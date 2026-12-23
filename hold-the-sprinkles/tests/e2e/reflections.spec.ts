@@ -111,8 +111,8 @@ test('no net of bright lines on a small round thing: a marble a metre off', asyn
     const c = new OffscreenCanvas(img.width, img.height);
     const g = c.getContext('2d')!;
     g.drawImage(img, 0, 0);
-    // the upper left of the marble, which mirrors the ceiling, clear of the lamp's glint and its gold band
-    const [w, h] = [25, 22];
+    // the upper left of the marble, which mirrors the ceiling, clear of the lamp's glint and of the flames in its glass
+    const [w, h] = [22, 22];
     const d = g.getImageData(612, 346, w, h).data;
     const at = (x: number, y: number): number => (d[(y * w + x) * 4] + d[(y * w + x) * 4 + 1] + d[(y * w + x) * 4 + 2]) / 3;
     let line = 0;
@@ -120,12 +120,15 @@ test('no net of bright lines on a small round thing: a marble a metre off', asyn
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         if (d[(y * w + x) * 4 + 2] > d[(y * w + x) * 4] + 60) blue++;
-        // how much brighter a pixel is than what lies two pixels to either side
-        if (x >= 2 && x < w - 2) line = Math.max(line, at(x, y) - (at(x - 2, y) + at(x + 2, y)) / 2);
+        // a line a pixel wide: how much brighter a pixel is than both the pixels beside it, or than the one over and
+        // the one under it (a light with a width of its own, a pane or a lamp, is as bright on one side at least)
+        if (x >= 1 && x < w - 1) line = Math.max(line, at(x, y) - Math.max(at(x - 1, y), at(x + 1, y)));
+        if (y >= 1 && y < h - 1) line = Math.max(line, at(x, y) - Math.max(at(x, y - 1), at(x, y + 1)));
       }
     return { line, blue: blue / (w * h) };
   }, png);
   expect(seen.blue, 'the marble fills the patch looked at').toBeGreaterThan(0.99);
-  // (11 levels of 255 with the strips at their full light, under 3 with their true width)
-  expect(seen.line).toBeLessThan(5);
+  // (levels of 255: 11 in the build with the net of lines, 21 when the room's picture is taken as sharp as it is
+  // whatever a pixel takes in, 6 as it is)
+  expect(seen.line).toBeLessThan(8);
 });

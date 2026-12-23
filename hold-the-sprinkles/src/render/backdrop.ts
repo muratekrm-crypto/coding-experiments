@@ -1,31 +1,29 @@
-// The diner around the donut: backdrop only. One full-screen triangle drawn at
-// the far plane after everything solid; the fragment shader works out what the
-// view ray sees. The plate and the counter are found by intersecting planes; the
-// room beyond is painted by direction alone, soft and low in contrast, because
-// at this scale the walls are kilometres away. The ceiling fan hangs straight
-// above the plate: it turns lazily, and a gust called with the Fan Remote spins
-// it up. Its blades blur into a faint disc as it speeds up, so it never
-// flickers (the brief's flash threshold), and with reduced flashing they blur
-// sooner and fainter. Across the room, beyond the plate, the customer at
-// Table 7 sits at the counter with the coffee mug and the napkin dispenser
-// (render/customer.ts; glsl.ts tableSeven, which the glaze's reflection of the
-// room draws too): soft shapes over the room, under the plate. At the ending,
-// while the giant hand has the plate up (render/ending.ts), the room, the
-// counter and Table 7 are seen turned and dropped away around the plate; the
-// plate itself does not move.
+// The diner around the donut, as the player looks at it: backdrop only. One full-screen triangle drawn at the far
+// plane after everything solid; the fragment shader works out what the view ray meets. The plate and the counter are
+// found by intersecting planes, lit by the rig and polished enough to show the room; past the counter's edge the ray
+// is looked up in the picture the game has drawn of the diner (room.ts), out of focus and as a box whose walls stand
+// right from wherever the player is. The ceiling fan hangs straight above the plate: it turns lazily, and a gust
+// called with the Fan Remote spins it up. Its blades blur into a faint disc as it speeds up, so it never flickers
+// (the brief's flash threshold), and with reduced flashing they blur sooner and fainter. At the ending, while the
+// giant hand has the plate up (render/ending.ts), the room, the counter and Table 7 are seen turned and dropped away
+// around the plate; the plate itself does not move.
 
 import { BufferAttribute, BufferGeometry, GLSL3, Matrix3, Mesh, RawShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
 import { R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
-import { HASH, HEADER, LIGHTING } from './glsl.ts';
+import { SEAT } from './customer.ts';
+import { EYE, FAN, KEY_LAMP, LAMP, PAINT, SHELL, STOOLS, toWorld } from './diner.ts';
+import { HEADER, LIGHTING } from './glsl.ts';
 
 const c = (hex: string, k = 1): string => {
   const [r, g, b] = linearRgb(hex);
   return `vec3(${(r * k).toFixed(4)}, ${(g * k).toFixed(4)}, ${(b * k).toFixed(4)})`;
 };
 
+const v3 = (a: readonly number[]): string => `vec3(${a.map((x) => x.toFixed(2)).join(', ')})`;
+
 export const PLATE_Y = -R_TUBE - 0.25;
-export const COUNTER_Y = -R_TUBE - 4.5;
+export const COUNTER_Y = SHELL.top;
 /** The plate's rim: where the flat part ends, and its edge. */
 export const PLATE_FLAT = R_MAJOR + R_TUBE + 38;
 export const PLATE_R = R_MAJOR + R_TUBE + 92;
@@ -47,10 +45,8 @@ void main() {
 const FRAG = /* glsl */ `
 ${HEADER}
 ${LIGHTING}
-${HASH}
 in vec3 vDir;
 out vec4 fragColor;
-uniform float uNeonLevel;
 uniform float uFanAngle;   // the ceiling fan's turn, radians
 uniform float uFanBlur;    // 0 blades seen sharp .. 1 a faint even disc
 uniform mat3 uRoomRot;     // the room as the plate sees it (the identity unless the plate is up)
@@ -58,104 +54,92 @@ uniform float uRoomLift;   // how far the plate is up off the counter, metres
 uniform float uRoomDrop;   // ... and how far the room's horizon has dropped with it (a slope)
 
 const float PLATE_Y = ${PLATE_Y.toFixed(3)};
-const float COUNTER_Y = ${COUNTER_Y.toFixed(3)};
 const float PLATE_FLAT = ${PLATE_FLAT.toFixed(1)};
 const float PLATE_R = ${PLATE_R.toFixed(1)};
 const float R_MAJOR = ${R_MAJOR.toFixed(1)};
 const float R_TUBE = ${R_TUBE.toFixed(1)};
+const vec3 POOL = ${v3(toWorld([KEY_LAMP[0], KEY_LAMP[1] - SHELL.top, KEY_LAMP[2]]))};
 
-const vec3 C_CEIL = ${c('#F6E7CE')};
-const vec3 C_WALL = ${c('#EAD4B6')};
-const vec3 C_BOOTH_FAR = ${c('#7FB3AC')};
-const vec3 C_COUNTER = ${c('#BFE3D0')};
+const vec3 C_COUNTER = ${c('#A6DCC2')};
+const vec3 C_EDGE = ${c('#D6D8D8')};
 const vec3 C_PLATE = ${c('#FAFAF7')};
-const vec3 C_SHADE = ${c('#D7263D')};
-const vec3 C_FAN = ${c('#A9876A')};
+const float TAU = 6.283185307;
+const float STOOLS_R = ${STOOLS.dist.toFixed(1)};
+const float STOOL_STEP = ${((2 * Math.PI) / STOOLS.n).toFixed(6)};
+const float STOOL_Y = ${STOOLS.y.toFixed(1)};
+const vec2 STOOL_HALF = vec2(${STOOLS.half.map((x) => x.toFixed(1)).join(', ')});
+const float STOOL_ROUND = ${STOOLS.round.toFixed(1)};
+const float STOOL_RIM = ${STOOLS.rim.toFixed(1)};
+const vec2 STOOL_FREE = vec2(${SEAT.az.toFixed(5)}, ${STOOLS.free.toFixed(3)});   // where the customer sits, and how far either side is free
+const vec3 C_STOOL = ${c(PAINT.stool)};
+// (what of the ceiling's light each throws back, against the ceiling)
+const vec3 C_FAN = vec3(0.56, 0.42, 0.32);
+const vec3 C_HUB = vec3(0.42, 0.3, 0.22);
+const vec3 LAMP_AT = ${v3(KEY_LAMP.map((x, i) => x - EYE[i]))};   // from the picture's eye (room axes)
+const float LAMP_SHADE = ${LAMP.shade.toFixed(1)};
+const float FAN_Y = ${FAN.y.toFixed(1)};
+const float FAN_R = ${FAN.radius.toFixed(1)};
 
-// The pendant lamps as the room shows them (the glaze reflects the same, glsl.ts lampsAt): a cherry shade
-// on its cord, and the lit bowl under it. Light in units of the key's colour, and how much of the view
-// the lamp's shade and cord cover (0..1).
-vec4 pendants(vec3 d, out float glow) {
-  vec4 o = vec4(0.0);
-  glow = 0.0;
-  if (d.y < 0.03) return o;
-  for (int row = 0; row < ROW_N; row++) {
-    for (int j = -1; j <= 1; j++) {
-      float k;
-      vec4 l = lampNear(d, row, j, k);
-      if (k <= 0.0) continue;
-      // the soft glow round it: the bloom setting's halo, drawn in the room itself
-      float gc = length(d - l.xyz) / l.w;
-      glow += k * exp(-gc * gc * 0.35) * 0.25;
-      // the lamp's own frame on the sky: x across, y up, in units of its radius
-      vec3 ax = normalize(cross(vec3(0.0, 1.0, 0.0), l.xyz));
-      vec3 ay = cross(l.xyz, ax);
-      vec2 q = vec2(dot(d, ax), dot(d, ay)) / l.w;
-      float bowl = (1.0 - smoothstep(0.9, 1.0, length(q))) * step(q.y, 0.1);
-      float shade = (1.0 - smoothstep(1.15, 1.25, length(vec2(q.x, (q.y - 0.1) * 1.3)))) * step(0.1, q.y);
-      float cord = (1.0 - smoothstep(0.03, 0.06, abs(q.x))) * step(0.9, q.y) * (1.0 - smoothstep(6.0, 7.0, q.y));
-      o.rgb += vec3(bowl * k * smoothstep(0.03, 0.1, d.y));
-      o.a = max(o.a, max(shade, cord) * smoothstep(0.03, 0.1, d.y));
-    }
-  }
-  glow *= smoothstep(0.03, 0.1, d.y);
-  return o;
+// The ceiling fan over the donut, against the ceiling (col): a hub and four blades of dark wood, in whatever light the
+// ceiling round them has, as far out of focus as the rest. Spun up by a gust, each blade smears along its round until
+// it meets the next: a faint even disc (still plainly a fan, never a flicker). The lamp over the counter hangs lower and
+// stays in front of it, where the picture has it: in the way q from the picture's own eye.
+vec3 fan(vec3 o, vec3 d, vec3 q, vec3 col) {
+  float t = (FAN_Y - o.y) / d.y;
+  vec2 p = (o.xz + d.xz * t) / FAN_R;
+  float r = length(p);
+  if (r > 1.2) return col;
+  float soft = ROOM_BLUR * t / FAN_R;
+  float next = 1.5707963 * r;                 // from blade to blade, along the round
+  float a = abs(fract((atan(p.y, p.x) - uFanAngle) / 1.5707963 + 0.5) - 0.5) * next;   // ... and from the nearest
+  float w = 0.07 + 0.05 * r;                  // half a blade's width, wider at the tip
+  float m = max(soft, uFanBlur * 0.5 * next); // half of what it smears over
+  float blade = (max(min(a + m, w) - max(a - m, -w), 0.0) + max(a + m - next + w, 0.0)) / (2.0 * m);
+  blade = min(blade, 1.0) * (1.0 + uFanBlur) * (1.0 - smoothstep(1.0 - soft, 1.0 + soft, r));
+  float hub = 1.0 - smoothstep(0.16 - soft, 0.16 + soft, r);
+  float shown = smoothstep(LAMP_SHADE * 0.95, LAMP_SHADE * 1.1, length(q.xz * (LAMP_AT.y / q.y) - LAMP_AT.xz));
+  return mix(col, col * mix(C_FAN, C_HUB, hub), max(min(blade, 1.0), hub) * shown);
 }
 
-// The room, by direction. Everything here is far away and deliberately soft.
-vec3 room(vec3 d) {
-  float up = d.y;
-  float az = atan(d.z, d.x);
-  vec3 col = mix(C_BOOTH_FAR * 0.8, C_WALL, smoothstep(-0.03, 0.07, up));
-  col = mix(col, C_CEIL * 1.05, smoothstep(0.24, 0.42, up));
-  col *= 0.9 + 0.1 * smoothstep(-0.2, 0.9, up);
-  // a chrome trim line where the booths meet the wall, barely there
-  col += vec3(0.05) * (1.0 - smoothstep(0.0, 0.012, abs(up - 0.02)));
-  col *= uRoomTint;
+// The room beyond the counter from o along d (world axes): the game's own picture of it (room.ts), and a soft glow
+// round its lamps and, after dark, its neon, as much as the bloom setting asks.
+vec3 roomSeen(vec3 o, vec3 d) {
+  vec3 q = roomWay(roomAxes(o), roomAxes(d));
+  vec3 col = roomTexel(q, 0.0);
+  if (uHalo > 0.0) col += max(roomTexel(q, 3.6) - uHaloFrom, vec3(0.0)) * (uHalo * 0.3);
+  return d.y > 0.5 ? fan(o, d, q, col) : col;
+}
 
-  // the window, on the side the fill light comes from: three tall panes (the glaze reflects the same, glsl.ts)
-  float wAz = atan(uFillDir.z, uFillDir.x);
-  float da = wrapAngle(az - wAz);
-  float win = windowAt(d, 0.0);
-  vec3 sky = uWindowCol * (1.15 + 0.5 * smoothstep(0.05, 0.3, up));
-  col = mix(col, sky, win * 0.92);
-  // the pendants' light pooled on the wall (the glaze reflects the same, glsl.ts wallWash), softer here
-  // (Low reflects none of it, glsl.ts envLite, and draws none)
-  if (uFullRoom > 0.5) col += uKeyCol * C_LAMP * WASH_GAIN * 0.45 * wallWash(d, 0.0) * (1.0 - win);
-  // window glow spilling onto the wall
-  col += uFillCol * 0.1 * exp(-da * da * 2.2) * smoothstep(-0.1, 0.1, up) * (1.0 - smoothstep(0.3, 0.6, up));
-
-  // the neon sign hanging in the window: a pink ring over an aqua bar, its glow with the bloom setting
-  col += neonAt(d, 0.0, uHalo) * uNeonLevel;
-
-  // the ceiling's light strips and the pendant lamps over the counter, the ones the glaze reflects; a soft
-  // glow round each lamp with the bloom setting
-  float px = length(fwidth(d));
-  col = mix(col, uSkyCol * STRIP_SEEN, 0.6 * stripsAt(d, 0.0, px) * (1.0 - smoothstep(0.85, 0.9, up)));
-  // the cove light round the top of the wall: warm, but paler than its reflection, so it reads as a light
-  col = mix(col, mix(uKeyCol * C_LAMP, uSkyCol, 0.5) * COVE_SEEN, coveAt(d, 0.0, px));
-  float glow;
-  vec4 pl = pendants(d, glow);
-  col = mix(col, C_SHADE * uSkyCol * 0.9, pl.a);
-  col += uKeyCol * C_LAMP * (LAMP_GAIN * pl.rgb + 0.6 * glow * uHalo);
-
-  // the ceiling fan, straight above the plate: a hub and four blades; spun up by a gust, the blades
-  // smear round into a disc (still plainly a fan, never a flicker)
-  if (up > 0.9) {
-    vec2 fp = d.xz / up;
-    float fr = length(fp);
-    float fa = atan(fp.y, fp.x) - uFanAngle;
-    float q = fract(fa / 1.5707963 + 0.5) - 0.5;
-    float across = abs(q) * 1.5707963 * fr;
-    float span = smoothstep(0.016, 0.024, fr) * (1.0 - smoothstep(0.12, 0.128, fr));
-    float bw = mix(0.013, 0.06, uFanBlur);
-    float blade = (1.0 - smoothstep(bw - 0.002, bw + 0.002, across)) * span * mix(1.0, 0.5, uFanBlur);
-    float disc = span * 0.4 * uFanBlur;
-    float hub = 1.0 - smoothstep(0.016, 0.02, fr);
-    float cover = max(max(blade, disc) * 0.85, hub);
-    col = mix(col, C_FAN * (0.8 + 0.2 * up), cover);
-  }
-  return col;
+// The stools round the counter, as far as they show over its edge: padded backs with a bright rim, as much out of
+// focus as the rest, but as near as they are, so they pass before the room behind them as one walks. How much of
+// what is behind them they hide comes back in a. o, d: the world's axes; way: d along the counter (a unit), across: its length.
+vec4 stools(vec3 o, vec3 d, vec2 way, float across) {
+  float along = dot(o.xz, way);
+  float s = sqrt(max(STOOLS_R * STOOLS_R - dot(o.xz, o.xz) + along * along, 0.0)) - along;
+  float y = o.y + d.y / across * s;
+  if (y > STOOL_Y + STOOL_HALF.y + 40.0) return vec4(0.0);
+  vec2 p = o.xz + way * s;
+  float at = atan(p.y, p.x) - STOOL_FREE.x;
+  float k = floor(at / STOOL_STEP);
+  float mid = (k + 0.5) * STOOL_STEP;
+  // (none where the customer sits)
+  if (abs(mid - TAU * round(mid / TAU)) < STOOL_FREE.y) return vec4(0.0);
+  vec2 q = vec2((at - mid) * STOOLS_R, y - STOOL_Y);
+  vec2 e = abs(q) - STOOL_HALF + STOOL_ROUND;
+  float sd = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - STOOL_ROUND;
+  float soft = ROOM_BLUR * s;
+  float cover = 1.0 - smoothstep(-soft, soft, sd);
+  if (cover <= 0.0) return vec4(0.0);
+  // a round pad: it turns up to the lamps toward its top and away at its sides, with the lamps soft in its vinyl
+  float up = clamp(q.y / STOOL_HALF.y, 0.0, 1.0);
+  float round1 = q.x / STOOL_HALF.x;
+  vec3 lit = diffuseLight(normalize(vec3(-way.x, 0.25 + 1.6 * up * up, -way.y)));
+  vec3 col = C_STOOL * lit * (0.86 + 0.3 * up) * (1.0 - 0.28 * round1 * round1);
+  col += uKeyCol * (0.12 * smoothstep(0.62, 0.86, up) * (1.0 - smoothstep(0.1, 0.75, abs(round1))));
+  // the metal round it
+  float rim = smoothstep(-soft - STOOL_RIM, soft - STOOL_RIM, sd);
+  col = mix(col, C_EDGE * lit * (0.8 + 0.4 * up), rim * 0.9);
+  return vec4(applyFog(col, s * 0.35), cover);
 }
 
 void main() {
@@ -164,26 +148,6 @@ void main() {
   // the room and the counter as the plate sees them (they move while the plate is up; the plate does not)
   vec3 dr = uRoomRot * d;
   vec3 orr = uRoomRot * o + vec3(0.0, uRoomLift, 0.0);
-  vec3 col = room(normalize(vec3(dr.x, dr.y + uRoomDrop, dr.z)));
-  float tc = -1.0;
-  if (dr.y < -1e-4) {
-    // the counter: mint laminate with a fine fleck, fading into the room's haze
-    tc = (COUNTER_Y - orr.y) / dr.y;
-    vec3 pc = orr + dr * tc;
-    float fleck = vnoise(pc.xz * 0.35) * 0.5 + vnoise(pc.xz * 0.045) * 0.5;
-    vec3 counter = C_COUNTER * (0.9 + 0.14 * fleck);
-    float rc = length(pc.xz);
-    // contact shadow of the plate, softer and fainter as it goes up
-    float shade = 0.3 * (1.0 - 0.7 * clamp(uRoomLift / 170.0, 0.0, 1.0));
-    counter *= 1.0 - shade * (1.0 - smoothstep(PLATE_R - 6.0 - uRoomLift * 0.3, PLATE_R + 34.0 + uRoomLift * 0.6, rc));
-    counter *= diffuseLight(vec3(0.0, 1.0, 0.0)) * 0.62;
-    // a soft sheen from the lamps
-    counter += uKeyCol * 0.05 * power(max(dot(reflect(dr, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
-    float keep = exp(-tc * 0.00035);
-    col = mix(mix(C_BOOTH_FAR * 0.8, C_WALL, 0.35) * uRoomTint, counter, keep);
-    col = applyFog(col, tc * 0.5);
-  }
-  // the plate, where the ray meets it
   float tp = -1.0;
   vec3 pp = vec3(0.0);
   float r = 1e9;
@@ -192,11 +156,48 @@ void main() {
     pp = o + d * tp;
     r = length(pp.xz);
   }
-  bool onPlate = tp > 0.0 && r < PLATE_R;
-  // the customer at Table 7, the mug and the napkin dispenser, on the counter beyond the plate (glsl.ts); they
-  // turn and drop away with the room while the plate is up
-  col = tableSeven(col, orr, dr, onPlate ? tp : (tc > 0.0 ? tc : 1e9), 0.0);
-  if (onPlate) {
+  float plateEdge = tp > 0.0 ? 1.0 - smoothstep(PLATE_R - 1.5, PLATE_R, r) : 0.0;
+  vec3 col = vec3(0.0);
+  if (plateEdge < 1.0) {
+    // the counter: mint laminate, polished, a pool of lamplight on it, out to its bright edge; the edge is as far out
+    // of focus as the room behind it (measured as an angle, so it is as soft from wherever one looks)
+    float across = max(length(dr.xz), 1e-5);
+    vec2 way = dr.xz / across;
+    float along = dot(orr.xz, way);
+    float toEdge = sqrt(max(COUNTER_R * COUNTER_R - dot(orr.xz, orr.xz) + along * along, 0.0)) - along;
+    float edge = ((COUNTER_TOP - orr.y) / toEdge - dr.y / across) / ROOM_BLUR;   // 0 at the edge, 1 a blur's width inside it
+    float cover = smoothstep(-1.0, 1.0, edge);
+    vec3 way3 = normalize(vec3(dr.x, dr.y + uRoomDrop, dr.z));
+    if (cover < 1.0) {
+      col = roomSeen(orr, way3);
+      if (dr.y < 0.03) {
+        vec4 st = stools(orr, way3, way, across);
+        col = mix(col, st.rgb, st.a);
+      }
+    }
+    if (cover > 0.0) {
+      float tc = min((COUNTER_TOP - orr.y) / min(dr.y, -1e-4), toEdge / across);
+      vec3 pc = orr + dr * tc;
+      float rc = length(pc.xz);
+      // contact shadow of the plate, softer and fainter as it goes up
+      float shade = 0.3 * (1.0 - 0.7 * clamp(uRoomLift / 170.0, 0.0, 1.0));
+      shade = 1.0 - shade * (1.0 - smoothstep(PLATE_R - 6.0 - uRoomLift * 0.3, PLATE_R + 34.0 + uRoomLift * 0.6, rc));
+      vec3 toLamp = (POOL - vec3(pc.x, 0.0, pc.z)) / POOL.y;
+      float pool = 1.0 / dot(toLamp, toLamp);
+      vec3 lit = (diffuseLight(vec3(0.0, 1.0, 0.0)) - uKeyCol * 0.9) + uKeyCol * 0.95 * pool * sqrt(pool);
+      vec3 counter = C_COUNTER * lit * (0.8 * shade);
+      vec3 refl = vec3(dr.x, -dr.y, dr.z);
+      float fres = 0.04 + 0.34 * pow5(1.0 + dr.y);
+      counter = mix(counter, envColorFrom(pc, refl, 0.17) * shade, fres);
+      // the metal round it: a bright line, a dark one under it
+      float rim = 1.0 - smoothstep(0.1, 1.5, abs(edge - 0.6));
+      counter = mix(counter, C_EDGE * lit * 1.05, rim * 0.85);
+      col = mix(col, applyFog(counter, tc * 0.25), cover);
+    }
+    vec4 seven = tableSeven(roomAxes(orr), roomAxes(way3));
+    col = mix(col, seven.rgb, seven.a);
+  }
+  if (plateEdge > 0.0) {
     vec2 rd = pp.xz / max(r, 1e-3);
     // the rim rises from the flat part; tilt the normal there
     float rim = smoothstep(PLATE_FLAT, PLATE_R - 14.0, r) * (1.0 - smoothstep(PLATE_R - 10.0, PLATE_R, r));
@@ -205,13 +206,12 @@ void main() {
     // the donut's own soft shadow, a ring under the tube
     float under = abs(r - R_MAJOR);
     plate *= 1.0 - 0.42 * (1.0 - smoothstep(R_TUBE - 30.0, R_TUBE + 34.0, under));
-    // a glaze of light across the ceramic
+    // the room in the ceramic's glaze
     vec3 refl = reflect(d, n);
     float fres = 0.04 + 0.96 * pow5(1.0 - max(dot(-d, n), 0.0));
-    plate += envColorFrom(pp, refl, 0.0) * fres * 0.35;
+    plate += envColorFrom(pp, refl, 0.1) * fres * 0.5;
     plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
-    float edge = 1.0 - smoothstep(PLATE_R - 1.5, PLATE_R, r);
-    col = mix(tc > 0.0 ? col : applyFog(col, tp), applyFog(plate, tp), edge);
+    col = mix(col, applyFog(plate, tp), plateEdge);
   }
   // under the spotlight on the last sprinkle the room goes down (render/spotlight.ts)
   col *= spotRoom();
@@ -225,7 +225,6 @@ export interface Backdrop {
   uCamUp: IUniform<Vector3>;
   uCamFwd: IUniform<Vector3>;
   uTan: IUniform<Vector2>;
-  uNeonLevel: IUniform<number>;
   uFanAngle: IUniform<number>;
   uFanBlur: IUniform<number>;
   uRoomRot: IUniform<Matrix3>;
@@ -240,7 +239,6 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   const uCamUp = { value: new Vector3(0, 1, 0) };
   const uCamFwd = { value: new Vector3(0, 0, -1) };
   const uTan = { value: new Vector2(1, 1) };
-  const uNeonLevel = { value: 1 };
   const uFanAngle = { value: 0 };
   const uFanBlur = { value: 0 };
   const uRoomRot = { value: new Matrix3() };
@@ -250,7 +248,7 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
     glslVersion: GLSL3,
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop },
+    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop },
     defines: hdr ? { HDR_TARGET: 1 } : {},
     depthWrite: false,
   });
@@ -258,5 +256,5 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 9;
-  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop };
+  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop };
 }

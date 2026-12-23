@@ -30,16 +30,18 @@ export interface ZoneDef {
 // Values are the brief's starting values up to zone 5. Zones 6 to 10 pay less than its $0.30, $0.60, $1.25, $2.50 and
 // $5.00: the later hours were too rich for the pace bands (D187, D239).
 export const ZONES: ZoneDef[] = [
-  { id: 1, key: 'classic', share: 0.001, topping: 0, valueMc: 1_000, frosting: '#FF9EC0', glazeTint: '#FFD3E3', blendCap: [0, 0.65] },
+  { id: 1, key: 'classic', share: 0.001, topping: 0, valueMc: 1_000, frosting: '#FF9EC0', glazeTint: '#FFD3E3', blendCap: [0, 0.7] },
   { id: 2, key: 'chocolate', share: 0.003, topping: 1, valueMc: 2_000, frosting: '#F2B880', glazeTint: '#FFE2C2', blendCap: [1, 0.15] },
-  { id: 3, key: 'confetti', share: 0.006, topping: 2, valueMc: 4_000, frosting: '#C9B4F4', glazeTint: '#E8DDFF', blendCap: [0.05, 0.35] },
-  { id: 4, key: 'hundreds', share: 0.015, topping: 3, valueMc: 8_000, frosting: '#9FE3C8', glazeTint: '#D5F7EA', blendCap: [0.25, 1] },
+  // zones 3 and 4 have paler cleaned glazes than they began with (#E8DDFF, #D5F7EA): halfway between them the two were
+  // within 9.4 ΔE of the frosting's own blend in golden-hour light
+  { id: 3, key: 'confetti', share: 0.006, topping: 2, valueMc: 4_000, frosting: '#C9B4F4', glazeTint: '#EDE4FF', blendCap: [0.05, 0.25] },
+  { id: 4, key: 'hundreds', share: 0.015, topping: 3, valueMc: 8_000, frosting: '#9FE3C8', glazeTint: '#DAFAEE', blendCap: [0.2, 1] },
   { id: 5, key: 'stars', share: 0.025, topping: 4, valueMc: 15_000, frosting: '#8FC4F7', glazeTint: '#CFE7FF', blendCap: [1, 1] },
   { id: 6, key: 'pearls', share: 0.05, topping: 5, valueMc: 28_000, frosting: '#7A4A34', glazeTint: '#B98463', blendCap: [1, 0.3] },
   // zone 7's cleaned glaze is a clearer cream: #FFF7E3 was within 7 ΔE of the frosting in golden-hour light
-  { id: 7, key: 'crunch', share: 0.1, topping: 6, valueMc: 56_000, frosting: '#FBE9C2', glazeTint: '#FFFDF5', blendCap: [0.05, 0.5] },
-  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 104_000, frosting: '#B9DF86', glazeTint: '#E0F5C0', blendCap: [0.5, 1] },
-  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 185_000, frosting: '#5A56B8', glazeTint: '#9C99E6', blendCap: [0.75, 1] },
+  { id: 7, key: 'crunch', share: 0.1, topping: 6, valueMc: 56_000, frosting: '#FBE9C2', glazeTint: '#FFFDF5', blendCap: [0.1, 0.5] },
+  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 104_000, frosting: '#B9DF86', glazeTint: '#E0F5C0', blendCap: [0.6, 1] },
+  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 185_000, frosting: '#5A56B8', glazeTint: '#9C99E6', blendCap: [0.6, 1] },
   { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 400_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E', blendCap: [1, 0] },
 ];
 

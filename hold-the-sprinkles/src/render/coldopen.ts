@@ -13,7 +13,7 @@ import { passProp, SPAWN } from '../content/pass.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, ringAt, surfaceFrame, surfacePoint, uvOfPoint } from '../sim/geom.ts';
 import { getLocale, t } from '../i18n/index.ts';
 import { MeshBuilder } from './build.ts';
-import { RAIL_CHECK, orderCheck, railPlace, wrapOnto } from './pass.ts';
+import { RAIL_CHECK, checkCurl, orderCheck, railPlace, wrapOnto } from './pass.ts';
 import { RAIL_MAX } from '../sim/tickets.ts';
 import { checkStamp, STAMP_AT } from './signs.ts';
 import { makeSolidMaterial } from './solid.ts';
@@ -301,14 +301,10 @@ function quad(share: number, scale: number, out: number): BufferGeometry {
   const zc = top - h * STAMP_AT;
   const zs = (q: number): number => zc + (q - zc) * scale;
   const bottom = top - h * share;
-  const corners = [
-    [x + out, (-w / 2) * scale, zs(bottom)],
-    [x + out, (w / 2) * scale, zs(bottom)],
-    [x + out, (w / 2) * scale, zs(top)],
-    [x + out, (-w / 2) * scale, zs(top)],
-  ];
-  b.color('#FFFFFF', 0.12).push().translate(0, PLACE.y, 0).rotate(2, PLACE.tilt);
-  b.texQuad(corners[0], corners[1], corners[2], corners[3], { u0: 0, v0: 1 - share, u1: 1, v1: 1 });
+  const lie = (up: number): number => checkCurl(up) + x + out;
+  b.mat('paper', '#FFFFFF').push().translate(0, PLACE.y, 0).rotate(2, PLACE.tilt);
+  // it hangs with the curl of every check on the rail (passprops.ts)
+  b.sheet(1, 6, (p, q) => [lie(1 - share + share * q), (p - 0.5) * w * scale, zs(bottom + (top - bottom) * q)], { size: [w, h * share], uv: (p, q) => [p, 1 - share + share * q] });
   b.pop();
   wrapOnto(b, RAIL.x / R_MAJOR, RAIL.y / R_TUBE, RAIL.facing);
   return b.geometry();

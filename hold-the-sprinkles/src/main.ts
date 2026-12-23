@@ -724,6 +724,7 @@ async function boot(): Promise<void> {
       title.hide();
       hud.root.classList.remove('title-open');
       mode = 'play';
+      renderer.begin();
       onBreak = false;
       halted = false;
       game.quiet = false;

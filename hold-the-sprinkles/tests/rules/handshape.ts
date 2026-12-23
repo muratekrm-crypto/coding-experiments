@@ -116,9 +116,11 @@ export function silhouette(hand: Hand): Silhouette {
       sx.push(((_v.x / _v.w) * 0.5 + 0.5) * MASK_W);
       sy.push((0.5 - (_v.y / _v.w) * 0.5) * MASK_H);
     }
-    for (let t = 0; t + 2 < pos.count; t += 3) {
-      if (!ok[t] || !ok[t + 1] || !ok[t + 2]) continue;
-      fill(mask, sx[t], sy[t], sx[t + 1], sy[t + 1], sx[t + 2], sy[t + 2]);
+    const index = (o.geometry as BufferGeometry).getIndex();
+    for (let t = 0; t + 2 < (index ?? pos).count; t += 3) {
+      const [i, j, k] = index ? [index.getX(t), index.getX(t + 1), index.getX(t + 2)] : [t, t + 1, t + 2];
+      if (!ok[i] || !ok[j] || !ok[k]) continue;
+      fill(mask, sx[i], sy[i], sx[j], sy[j], sx[k], sy[k]);
     }
   });
   let n = 0;

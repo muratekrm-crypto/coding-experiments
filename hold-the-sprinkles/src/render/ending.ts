@@ -19,11 +19,9 @@ import { ENDING_SHOW, PLATE_HAND, PLATE_LIFT } from '../content/ending.ts';
 import { R_MAJOR } from '../sim/geom.ts';
 import { PLATE_R, PLATE_Y } from './backdrop.ts';
 import { MeshBuilder, ellipsoid, wire } from './build.ts';
+import { WEAR } from './person.ts';
 import { SKIN } from './rig.ts';
 import { makeSolidMaterial } from './solid.ts';
-
-const SLEEVE = '#5A6A7E';
-const CUFF = '#E9E4DA';
 
 /** How far the plate goes up at the top of the lift, metres (the room's horizon drops PLATE_LIFT.drop with it). */
 export const LIFT_METRES = 170;
@@ -112,7 +110,7 @@ export function buildPlateHand(k = PLATE_HAND.scale): MeshBuilder {
     56 * k,
     16,
   );
-  b.color(CUFF, 0.3);
+  b.color(WEAR.cuff, 0.3);
   wire(
     b,
     at([
@@ -124,7 +122,7 @@ export function buildPlateHand(k = PLATE_HAND.scale): MeshBuilder {
   );
   // ...and the sleeve, off up to the customer: it ends where it does whatever the hand's size,
   // inside the camera's reach from the Pass (the far rim and the sleeve's end are 1.5 km off)
-  b.color(SLEEVE, 0.2);
+  b.color(WEAR.sleeve, 0.2);
   wire(b, [[170 * k, 240 * k, 14 * k], PLATE_HAND.sleeveEnd], 86 * k, 18);
   return b;
 }

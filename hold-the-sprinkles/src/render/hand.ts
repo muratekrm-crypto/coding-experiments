@@ -23,8 +23,8 @@
 //   them all, a dinner fork with a mint handle held out low, tines up, trembling
 //   harder the warmer it is and dipping on each tick; with the needle it leans
 //   toward what it feels.
-// The steel is brushed (solid.ts, `brushed`): satin, with the room in it only as
-// a blur, so no facet flashes white.
+// The models are in handtools.ts. Their steel is brushed (solid.ts): satin, with the
+// room in it only as a blur, so no facet flashes white.
 //
 // At rest a tool only drifts with a slow breath. With reduced motion only what
 // tells the player something moves: the tweezers' pinch, the brush's dab, the
@@ -33,319 +33,14 @@
 // is in hand at once.
 
 import { Group, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, type IUniform } from 'three';
-import { FORK_ACCENT, TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
 import { saw } from '../platform/sights.ts';
-import { MeshBuilder } from './build.ts';
+import type { MeshBuilder } from './build.ts';
+import { ARM, ARM_OPEN, ARM_SHUT, VAC_LEN, bladeModel, brushModel, dGripModel, forkModel, poleModel, remoteLights, remoteModel, tweezerArm, tweezerHeel, vacLamp, vacModel } from './handtools.ts';
 import { makeSolidMaterial } from './solid.ts';
-
-/** The tools' accents, from the tool table. */
-const STEEL = TOOLS[TOOL_TWEEZERS].accent;
-const BUTTER = TOOLS[TOOL_BRUSH].accent;
-const AQUA = TOOLS[TOOL_SCRAPER].accent;
-const CHERRY = TOOLS[TOOL_VAC].accent;
-const PINK = TOOLS[TOOL_FAN].accent;
-const MINT = FORK_ACCENT;
-/** The rest of each model: steel shades, wood, rubber, the remote's dark case. */
-const STEEL_DARK = '#8E97A3';
-const WOOD = '#B07A4A';
-const BUTTER_TIP = '#E9B23C';
-const CHERRY_DARK = '#A51D2F';
-const RUBBER = '#3A3F47';
-const CASE = '#33373E';
-const SMOKE = '#BCCDD8';
-const LAMP = '#6FF0DD';
-const WHITE = '#FAFAF7';
-
-/** Gloss of the brushed steel (solid.ts): satin for bodies, nearly polished for tips and edges. */
-const SATIN = 0.9;
-const POLISHED = 0.98;
+import { growGrain } from './surface.ts';
 
 /** What the hand shows while the fork is held (the tools are 0 to 5). */
 const SHOWN_FORK = 9;
-
-/** A tapered flat bar along x, from width w0 at x0 to w1 at x1, thickness t, centred on y = yc. */
-function taper(b: MeshBuilder, x0: number, w0: number, x1: number, w1: number, t: number, yc = 0): void {
-  const h = t / 2;
-  const a0 = yc - w0 / 2;
-  const a1 = yc + w0 / 2;
-  const c0 = yc - w1 / 2;
-  const c1 = yc + w1 / 2;
-  b.quad([x0, a0, h], [x1, c0, h], [x1, c1, h], [x0, a1, h]);
-  b.quad([x0, a1, -h], [x1, c1, -h], [x1, c0, -h], [x0, a0, -h]);
-  b.quad([x0, a0, -h], [x1, c0, -h], [x1, c0, h], [x0, a0, h]);
-  b.quad([x0, a1, h], [x1, c1, h], [x1, c1, -h], [x0, a1, -h]);
-  b.quad([x0, a0, h], [x0, a1, h], [x0, a1, -h], [x0, a0, -h]);
-  b.quad([x1, c1, h], [x1, c0, h], [x1, c0, -h], [x1, c1, -h]);
-}
-
-/** A rod of radius r from (x0, y0) to (x1, y1) in the model's x-y plane. */
-function rod(b: MeshBuilder, x0: number, y0: number, x1: number, y1: number, r: number, segs = 8): void {
-  const a = Math.atan2(y1 - y0, x1 - x0);
-  b.push().translate(x0, y0, 0).rotate(2, a).rotate(1, Math.PI / 2);
-  b.cyl(0, 0, 0, Math.hypot(x1 - x0, y1 - y0), r, segs);
-  b.pop();
-}
-
-/**
- * A dinner fork in its own frame: x from the end of the handle to the tips of the tines, y across, z through.
- * A diner's fork: a thick mint handle, a steel neck and four steel tines.
- */
-function forkModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.color(MINT, 0.5);
-  taper(b, 0, 0.021, 0.06, 0.018, 0.0062);
-  taper(b, 0.06, 0.018, 0.1, 0.012, 0.0062);
-  b.color(STEEL, SATIN);
-  taper(b, 0.1, 0.009, 0.135, 0.0078, 0.003);
-  taper(b, 0.135, 0.0078, 0.155, 0.025, 0.003);
-  // four tines, each a little narrower at the tip
-  b.color(STEEL, POLISHED);
-  for (let i = 0; i < 4; i++) taper(b, 0.155, 0.0045, 0.205, 0.0028, 0.003, (i - 1.5) * 0.0068);
-  return b;
-}
-
-/** The vac's length from the grip end to its mouth, metres. */
-const VAC_LEN = 0.34;
-
-/** Blade length, strip width at the hinge and at the tip, and thickness, metres. */
-const L = 0.17;
-const W0 = 0.021;
-const W1 = 0.0072;
-const T = 0.0046;
-/** Half-gap at the tips when open and when pinched, metres. */
-const OPEN = 0.0155;
-const SHUT = 0.0006;
-/** Length of the joined end behind the hinge. */
-const BUTT = 0.02;
-/** Segments along a blade; the knurled grip is every other one between GRIP0 and GRIP1 (shares of the length). */
-const BLADE_N = 24;
-const GRIP0 = 0.28;
-const GRIP1 = 0.6;
-
-/**
- * One blade in the tool's frame: x from the hinge toward the tip, y the side
- * the blade sits on (the tweezers open along y), z across the strip.
- */
-function blade(side: 1 | -1): MeshBuilder {
-  const b = new MeshBuilder();
-  const n = BLADE_N;
-  const pts: { x: number; c: number; w: number; t: number }[] = [];
-  for (let i = 0; i <= n; i++) {
-    const s = i / n;
-    const x = s * L;
-    // the blades leave the joint with a kink, run straight, and the tips turn back in
-    const kink = Math.min(1, s / 0.16);
-    const bow = 0.0028 * kink * kink * (3 - 2 * kink) - (s > 0.84 ? ((s - 0.84) / 0.16) ** 2 * 0.0026 : 0);
-    pts.push({ x, c: side * (T / 2 + bow), w: W0 + (W1 - W0) * s ** 1.6, t: T });
-  }
-  for (let i = 0; i < n; i++) {
-    const a = pts[i];
-    const z = pts[i + 1];
-    const mid = (i + 0.5) / n;
-    // the grip: ridges standing proud of the strip, darker grooves between them
-    const grip = mid > GRIP0 && mid < GRIP1;
-    const ridge = grip && i % 2 === 0;
-    const ta = grip ? T * (ridge ? 1.6 : 1.25) : a.t;
-    const tz = grip ? ta : z.t;
-    b.color(grip && !ridge ? STEEL_DARK : STEEL, mid > 0.86 ? POLISHED : SATIN);
-    const ao = a.c + (side * ta) / 2;
-    const ai = a.c - (side * a.t) / 2;
-    const zo = z.c + (side * tz) / 2;
-    const zi = z.c - (side * z.t) / 2;
-    const aw = a.w / 2;
-    const zw = z.w / 2;
-    // outer face, inner face, and the two edges (winding flips with the side)
-    const q = (p0: number[], p1: number[], p2: number[], p3: number[]): void => {
-      if (side > 0) b.quad(p0, p1, p2, p3);
-      else b.quad(p3, p2, p1, p0);
-    };
-    q([a.x, ao, aw], [z.x, zo, zw], [z.x, zo, -zw], [a.x, ao, -aw]);
-    q([a.x, ai, -aw], [z.x, zi, -zw], [z.x, zi, zw], [a.x, ai, aw]);
-    q([a.x, ai, aw], [z.x, zi, zw], [z.x, zo, zw], [a.x, ao, aw]);
-    q([a.x, ao, -aw], [z.x, zo, -zw], [z.x, zi, -zw], [a.x, ai, -aw]);
-    if (grip) {
-      // the steps up and down at either end of a ridge
-      q([a.x, a.c + (side * T) / 2, aw], [a.x, ao, aw], [a.x, ao, -aw], [a.x, a.c + (side * T) / 2, -aw]);
-      q([z.x, zo, zw], [z.x, z.c + (side * T) / 2, zw], [z.x, z.c + (side * T) / 2, -zw], [z.x, zo, -zw]);
-    }
-  }
-  const e = pts[n];
-  b.color(STEEL, POLISHED);
-  const eo = e.c + (side * e.t) / 2;
-  const ei = e.c - (side * e.t) / 2;
-  const q2 = (p0: number[], p1: number[], p2: number[], p3: number[]): void => {
-    if (side > 0) b.quad(p0, p1, p2, p3);
-    else b.quad(p3, p2, p1, p0);
-  };
-  q2([e.x, eo, e.w / 2], [e.x, ei, e.w / 2], [e.x, ei, -e.w / 2], [e.x, eo, -e.w / 2]);
-  return b;
-}
-
-/** The brush's length from the grip end to the tips of the bristles, metres. */
-const BRUSH_LEN = 0.205;
-
-/**
- * The pastry brush along +x from the grip end: a wooden handle dipped in yellow
- * at the end, a flat steel ferrule, and a wide flat head of yellow bristles. The
- * head's broad face is the model's y (it faces the eye, as the tweezers' V does).
- */
-function brushModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.push().rotate(1, Math.PI / 2);
-  b.color(WOOD, 0.35).cyl(0, 0, 0.016, 0.105, 0.0085, 10);
-  b.color(BUTTER, 0.5).cyl(0, 0, 0, 0.022, 0.0093, 10);
-  b.pop();
-  // flat parts: width along the model's z, thickness along y
-  b.push().rotate(0, Math.PI / 2);
-  b.color(STEEL, SATIN);
-  taper(b, 0.1, 0.019, 0.112, 0.024, 0.0125);
-  taper(b, 0.112, 0.024, 0.138, 0.04, 0.0125);
-  b.color(BUTTER, 0.25);
-  taper(b, 0.138, 0.041, 0.19, 0.05, 0.0105);
-  b.color(BUTTER_TIP, 0.2);
-  taper(b, 0.19, 0.05, BRUSH_LEN, 0.048, 0.0085);
-  b.pop();
-  return b;
-}
-
-/**
- * The table-crumb vac along +x from the grip end: rubber grip, cherry body with
- * a carry loop on its back, smoky bin, steel nozzle, dark mouth.
- */
-function vacModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.push().rotate(1, Math.PI / 2);
-  b.color(CHERRY_DARK, 0.4).cyl(0, 0, 0, 0.095, 0.014, 12);
-  b.color(RUBBER, 0.1).cyl(0, 0, 0.018, 0.072, 0.0152, 12);
-  b.color(CHERRY, 0.5).lathe(
-    [
-      [0.014, 0.09],
-      [0.025, 0.115],
-      [0.035, 0.143],
-      [0.037, 0.176],
-      [0.035, 0.19],
-    ],
-    18,
-    false,
-  );
-  b.color(SMOKE, 0.7).cyl(0, 0, 0.19, 0.242, 0.034, 18);
-  b.color(STEEL, SATIN).cyl(0, 0, 0.242, 0.255, 0.029, 16);
-  b.color(STEEL_DARK, SATIN).lathe(
-    [
-      [0.024, 0.255],
-      [0.017, 0.295],
-      [0.0125, 0.327],
-      [0.0115, VAC_LEN],
-    ],
-    14,
-    false,
-  );
-  b.color('#1A1C20', 0.1).cyl(0, 0, VAC_LEN - 0.003, VAC_LEN, 0.0105, 14);
-  b.pop();
-  // the carry loop over the motor: a cherry arc from the back of the body to its middle
-  b.color(CHERRY_DARK, 0.45);
-  const cx = 0.135;
-  const cy = 0.03;
-  const r = 0.036;
-  const segs = 8;
-  for (let i = 0; i < segs; i++) {
-    const a0 = (i / segs) * Math.PI;
-    const a1 = ((i + 1) / segs) * Math.PI;
-    rod(b, cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, 0.0055, 6);
-  }
-  // the switch on the loop's front foot
-  b.color(RUBBER, 0.2).box(0.172, 0.036, 0, 0.012, 0.008, 0.012);
-  return b;
-}
-
-/** The remote's length from the grip end to its window, metres. */
-const REMOTE_LEN = 0.15;
-/** The antenna: where it leaves the case (x, y), its angle up from the case toward the front (radians) and its length. */
-const ANT_X = REMOTE_LEN - 0.012;
-const ANT_Y = 0.011;
-const ANT_UP = 0.85;
-const ANT_LEN = 0.06;
-
-/**
- * The Fan Remote along +x from the grip end, buttons up (+y): a dark case with a
- * pink stripe, one big pink button and a few small white ones, a dark window at
- * the front, and a stubby steel antenna with a pink ball on its tip.
- */
-function remoteModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  const L = REMOTE_LEN;
-  b.color(CASE, 0.5).box(L / 2, 0, 0, L, 0.022, 0.044);
-  b.color(RUBBER, 0.3).box(L / 2, -0.012, 0, L - 0.008, 0.004, 0.04);
-  b.color(PINK, 0.5).box(L * 0.83, 0.0115, 0, 0.014, 0.0012, 0.0442);
-  // the window at the front
-  b.color('#1A1C20', 0.9).box(L - 0.001, 0.0, 0, 0.004, 0.012, 0.03);
-  // the big button, and two rows of small ones nearer the grip
-  b.color(PINK, 0.55).sphere(L * 0.6, 0.0115, 0, 0.0115, 12, 6);
-  b.color(WHITE, 0.3);
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) b.box(L * (0.24 + r * 0.12), 0.012, (c - 1) * 0.012, 0.008, 0.003, 0.008);
-  // the antenna, standing up and forward from the front corner, the way the remote points
-  b.push().translate(ANT_X, ANT_Y, 0.012).rotate(2, ANT_UP).rotate(1, Math.PI / 2);
-  b.color(STEEL, SATIN).cyl(0, 0, -0.004, ANT_LEN, 0.0024, 8);
-  b.color(STEEL_DARK, SATIN).cyl(0, 0, -0.004, 0.012, 0.0042, 8);
-  b.pop();
-  return b;
-}
-
-/** The remote's window and the ball on its antenna: lit for a moment when a gust is called, or not. */
-function remoteLights(lit: boolean): MeshBuilder {
-  const b = new MeshBuilder();
-  b.color(lit ? PINK : '#3A1A1C', lit ? 2.8 : 0.4).box(REMOTE_LEN + 0.0015, 0.0, 0, 0.002, 0.01, 0.026);
-  b.push().translate(ANT_X, ANT_Y, 0.012).rotate(2, ANT_UP).rotate(1, Math.PI / 2);
-  b.color(PINK, lit ? 2.6 : 0.55).sphere(0, 0, ANT_LEN + 0.004, 0.0068, 10, 6);
-  b.pop();
-  return b;
-}
-
-/** The vac's lamp on top of the body: lit (glowing) or not. */
-function vacLamp(lit: boolean): MeshBuilder {
-  const b = new MeshBuilder();
-  b.color(lit ? LAMP : '#2C5E59', lit ? 2.6 : 0.3).box(0.2, 0.036, 0, 0.012, 0.005, 0.008);
-  return b;
-}
-
-/** The scraper's blade, one metre across (y) so its width can be set by scaling; it stands on z = 0. */
-function bladeModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.color(STEEL, SATIN).box(0, 0, 0.062, 0.012, 1, 0.096);
-  // the honed edge along the bottom, and the aqua rail along the top that the pole is bolted to
-  b.color(STEEL_DARK, POLISHED).box(0, 0, 0.008, 0.0135, 1.0, 0.016);
-  b.color(AQUA, 0.45).box(-0.004, 0, 0.12, 0.03, 1.01, 0.026);
-  return b;
-}
-
-/** The scraper's pole, one metre long along +x from the blade's bracket to the grip. */
-function poleModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.push().rotate(1, Math.PI / 2);
-  b.color(STEEL, SATIN).cyl(0, 0, -0.02, 0.06, 0.022, 10);
-  b.color(WOOD, 0.35).cyl(0, 0, 0.06, 1.0, 0.016, 10);
-  b.pop();
-  return b;
-}
-
-/** How far the scraper's D-grip reaches past the top of the pole, metres. */
-const DGRIP_LEN = 0.085;
-
-/**
- * The scraper's D-grip in its own frame: x on along the pole past its top, y
- * across (the blade's width). A shaft, two cheeks opening out, and a bar across:
- * the top of a snow shovel, in aqua.
- */
-function dGripModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.color(AQUA, 0.45);
-  rod(b, -0.03, 0, 0.022, 0, 0.0175, 10);
-  for (const side of [-1, 1]) rod(b, 0.02, side * 0.007, DGRIP_LEN - 0.005, side * 0.042, 0.008, 8);
-  b.push().translate(DGRIP_LEN, 0, 0).rotate(0, -Math.PI / 2);
-  b.cyl(0, 0, -0.05, 0.05, 0.0115, 10);
-  b.pop();
-  return b;
-}
 
 export interface HandMotion {
   /** Ground speed, metres per second. */
@@ -423,6 +118,8 @@ export class Hand {
   /** 0..1: the scraper's shove while it is pushed, eased; and its lean while loaded. */
   private shove = 0;
   private load = 0;
+  /** The parts of the tools whose turn to be made has not come yet (makeParts). */
+  private readonly unmade: { shown: number; mesh: Mesh; model: () => MeshBuilder }[] = [];
   private readonly bladeA: Mesh;
   private readonly bladeB: Mesh;
   private readonly local = new Matrix4();
@@ -452,61 +149,61 @@ export class Hand {
   private readonly az = new Vector3();
 
   constructor(shared: Record<string, IUniform>, hdr: boolean) {
-    const mat = makeSolidMaterial(shared, hdr, { doubleSide: true, noFog: true, brushed: { grain: 'x' } });
-    // the scraper's blade is brushed along its width
-    const bladeMat = makeSolidMaterial(shared, hdr, { doubleSide: true, noFog: true, brushed: { grain: 'y' } });
-    this.bladeA = new Mesh(blade(1).geometry(), mat);
-    this.bladeB = new Mesh(blade(-1).geometry(), mat);
-    // The joined end: both strips welded into one rounded butt.
-    const joint = new MeshBuilder();
-    joint.color(STEEL, SATIN).box(-BUTT / 2 + 0.002, 0, 0, BUTT, T * 2, W0);
-    joint.cyl(-BUTT + 0.002, 0, -W0 / 2, W0 / 2, T, 14);
-    const jointMesh = new Mesh(joint.geometry(), mat);
-    for (const m of [this.bladeA, this.bladeB, jointMesh]) {
-      m.frustumCulled = false;
-      this.tool.add(m);
-    }
+    const mat = makeSolidMaterial(shared, hdr, { doubleSide: true, noFog: true, under: shared.uUnderHand });
+    const part = (shown: number, model: () => MeshBuilder): Mesh => {
+      const mesh = new Mesh(undefined, mat);
+      mesh.frustumCulled = false;
+      this.unmade.push({ shown, mesh, model });
+      return mesh;
+    };
+    this.bladeA = part(0, () => tweezerArm(1));
+    this.bladeB = part(0, () => tweezerArm(-1));
+    this.tool.add(this.bladeA, this.bladeB, part(0, tweezerHeel));
     this.tool.matrixAutoUpdate = false;
     this.scene.add(this.tool);
-    const brushMesh = new Mesh(brushModel().geometry(), mat);
-    brushMesh.frustumCulled = false;
-    this.brush.add(brushMesh);
+    this.brush.add(part(1, brushModel));
     this.brush.matrixAutoUpdate = false;
     this.brush.visible = false;
     this.scene.add(this.brush);
-    this.lampOn = new Mesh(vacLamp(true).geometry(), mat);
-    this.lampOff = new Mesh(vacLamp(false).geometry(), mat);
-    for (const m of [new Mesh(vacModel().geometry(), mat), this.lampOn, this.lampOff]) {
-      m.frustumCulled = false;
-      this.vac.add(m);
-    }
+    this.lampOn = part(3, () => vacLamp(true));
+    this.lampOff = part(3, () => vacLamp(false));
+    this.vac.add(part(3, vacModel), this.lampOn, this.lampOff);
     this.vac.matrixAutoUpdate = false;
     this.vac.visible = false;
     this.scene.add(this.vac);
-    this.irOn = new Mesh(remoteLights(true).geometry(), mat);
-    this.irOff = new Mesh(remoteLights(false).geometry(), mat);
-    for (const m of [new Mesh(remoteModel().geometry(), mat), this.irOn, this.irOff]) {
-      m.frustumCulled = false;
-      this.remote.add(m);
-    }
+    this.irOn = part(5, () => remoteLights(true));
+    this.irOff = part(5, () => remoteLights(false));
+    this.remote.add(part(5, remoteModel), this.irOn, this.irOff);
     this.remote.matrixAutoUpdate = false;
     this.remote.visible = false;
     this.scene.add(this.remote);
-    this.fork = new Mesh(forkModel().geometry(), mat);
-    this.fork.frustumCulled = false;
+    this.fork = part(SHOWN_FORK, forkModel);
     this.fork.matrixAutoUpdate = false;
     this.fork.visible = false;
     this.scene.add(this.fork);
-    this.blade = new Mesh(bladeModel().geometry(), bladeMat);
-    this.pole = new Mesh(poleModel().geometry(), mat);
-    this.dgrip = new Mesh(dGripModel().geometry(), mat);
+    this.blade = part(2, bladeModel);
+    this.pole = part(2, poleModel);
+    this.dgrip = part(2, dGripModel);
     for (const m of [this.blade, this.pole, this.dgrip]) {
-      m.frustumCulled = false;
       m.matrixAutoUpdate = false;
       m.visible = false;
       this.scene.add(m);
     }
     this.camera.matrixAutoUpdate = false;
+  }
+
+  /**
+   * Make what is not made yet: all of the tool that is shown, and of the others a part a frame, from the first frame
+   * on, behind the title (after the detail of the surfaces, which is made the same way).
+   */
+  private makeParts(): void {
+    let spare = growGrain() ? 0 : 1;
+    for (let i = this.unmade.length - 1; i >= 0; i--) {
+      const { shown, mesh, model } = this.unmade[i];
+      if (shown !== this.shown && spare-- <= 0) continue;
+      mesh.geometry = model().geometry();
+      this.unmade.splice(i, 1);
+    }
   }
 
   /** A brush stroke: a quick dab and sweep, shorter as strokes come faster. */
@@ -580,6 +277,7 @@ export class Hand {
         saw('toolSwap');
       }
     }
+    this.makeParts();
     if (this.swap < 1) this.swap = Math.min(1, this.swap + dt / (motion.calm > 0 ? 0.001 : 0.26));
     const restTo = motion.resting ? 1 : 0;
     this.rest = motion.calm > 0 ? restTo : this.rest + (restTo - this.rest) * Math.min(1, dt * 10);
@@ -682,9 +380,9 @@ export class Hand {
     this.hinge.set(0.112 + hx - punch * 0.004, -0.088 + hy - punch * 0.003, -0.315 - punch * 0.018);
     this.tips.set(0.036 + hx * 0.4 - punch * 0.004, -0.052 + hy - punch * 0.006 + flick * 0.008, -0.44 - punch * 0.024 + flick * 0.006);
     // The blades open along a direction between "up" and "toward the eye", so both the V and a face show.
-    this.frame(this.tool, worldFromCamera, 0, Math.cos(0.7), Math.sin(0.7), L);
-    const half = OPEN + (SHUT - OPEN) * pinch;
-    const angle = Math.atan(half / L);
+    this.frame(this.tool, worldFromCamera, 0, Math.cos(0.7), Math.sin(0.7), ARM);
+    const half = ARM_OPEN + (ARM_SHUT - ARM_OPEN) * pinch;
+    const angle = Math.atan(half / ARM);
     this.bladeA.rotation.z = angle;
     this.bladeB.rotation.z = -angle;
   }

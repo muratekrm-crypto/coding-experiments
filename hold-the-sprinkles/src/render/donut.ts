@@ -25,7 +25,7 @@ import { FEEDBACK_CAPS } from '../content/feedback.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { PATTERNS, PATTERN_GLSL, PATTERN_STEP, patternCover } from './pattern.ts';
 import { TONE } from './tone.ts';
-import { RING_NOISE_GLSL } from './ringnoise.ts';
+import { RING_NOISE, RING_NOISE_GLSL } from './ringnoise.ts';
 import { FAR_DEPTHS, FAR_ELEVATIONS, candyFarColour, farLookOf, paintedShape } from './shapes.ts';
 import { ZONE_BLEND_GLSL, srgbOf } from './zoneblend.ts';
 
@@ -759,23 +759,26 @@ void main() {
   // Seen from far off a pixel covers many swells: they average out to a flat surface a little rougher,
   // instead of breaking the reflection into blotches (fpc: cells under one pixel).
   float fpc = max(length(gx), length(gy));
-  float calm = 1.0 - smoothstep(0.35, 1.6, fpc);
-  vec2 wv = (ringNoiseD(cc.x, RN_SWELL, cc.y * 0.31, vec2(0.0)).yz * 0.03 + ringNoiseD(cc.x, RN_DIMPLE, cc.y * 1.7, vec2(31.0)).yz * 0.05 * (1.0 - clean) * uDetail) * calm;
+  float calm = 1.0 - smoothstep(0.1, 0.8, fpc);
+  vec2 wv = (ringNoiseD(cc.x, RN_SWELL, cc.y * ${RING_NOISE.swell}, vec2(0.0)).yz * 0.022 + ringNoiseD(cc.x, RN_DIMPLE, cc.y * 1.7, vec2(31.0)).yz * 0.05 * (1.0 - clean) * uDetail) * calm;
   float lipRound = onGrid ? 0.0 : exp(-lip * 0.5);                 // the glaze rolls over at its lip
   // the bead's side faces away from the covered ground
   vec2 tilt = wv - beadDir * bead * 0.55;
   vec3 Ng = normalize(N + Tu * tilt.x + Tv * (tilt.y + lipRound * 0.5 * (sideA ? 1.0 : -1.0)));
   // cleaned glaze is a shade lighter and clearer; near its lip the glaze thins and the dough shows through
-  vec3 base = mix(frost, tint, 0.2 * clean);
+  vec3 base = mix(frost, tint, 0.12 * clean);
   // worked glaze with only a few pieces left on it is smeared, a shade darker (sugar dust): read from afar
   // as not yet clean, where the pieces themselves are too small to see
   base *= 1.0 - 0.18 * workedW * (1.0 - fill);
   base *= mix(vec3(1.0), uDough * 1.6, lipRound * 0.35);
   vec3 dl = diffuseLight(Ng);
   float ndv = max(dot(Ng, V), 0.0);
-  // reflectance of sugar glaze head-on is a few percent; at a grazing look it is held under 0.3 so far
+  // reflectance of sugar glaze head-on is a few percent (a wet coat over it when clean); at a grazing look it is held to 0.4 so far
   // glaze keeps its zone's colour
-  float fr = min(fresnel(0.035, ndv), 0.3);
+  float fr = min(fresnel(mix(0.045, 0.1, clean), ndv), 0.4);
+  // ... and covered glaze has little of the room in it, scuffed as it is and with pieces lying all over it. On a pale
+  // frosting that hardly shows; over a deep one the full few percent of a bright room would lie as a grey light.
+  fr *= mix(mix(0.3, 1.0, smoothstep(0.1, 0.45, dot(frost, vec3(0.2126, 0.7152, 0.0722)))), 1.0, clean);
   // A hint of translucency: light that went into the glaze comes back out coloured, so the glaze keeps
   // its colour in the shade instead of going grey.
   float kw = clamp(dot(Ng, uKeyDir) * 0.5 + 0.5, 0.0, 1.0);
@@ -794,19 +797,22 @@ void main() {
   }
   glaze *= 1.0 - blob;
 
-  // Gloss: cleaned glaze is a wet mirror of the room (the lamps and the window sharp in it), covered glaze
-  // a dull scuffed sheen. That contrast is the reward.
-  float rough = mix(0.55, mix(0.18, 0.03, calm), clean * clean);
+  // Gloss: cleaned glaze is thick wet sugar with the room in it (the lamps soft discs, the window its shape),
+  // covered glaze a dull scuffed sheen. That contrast is the reward. (What the glaze shows is softer than its
+  // swell bends it, so a lamp is one glow in it and never a row of streaks; where the swells are too far off to be seen
+  // one by one, they blur what the glaze shows instead.)
+  float rough = mix(0.55, mix(0.34, 0.2, calm), clean * clean);
   float spec = (1.0 - occl) * (1.0 - blob * 0.7);
   // covered glaze is rough and mostly hidden: the room's outline is all it shows; the whole room comes in
-  // as the glaze is cleaned (and the many lamps are not paid for under the sprinkles)
+  // as the glaze is cleaned
   vec3 rdir = reflect(-V, Ng);
   reflW = turning(rdir);   // (the dough beside the lip has returned by now)
   vec3 envR = envLite(rdir, rough);
   float roomIn = smoothstep(0.35, 0.65, clean);
-  if (roomIn > 0.0 && uFullRoom > 0.5) envR = mix(envR, envColorFrom(vWorld, rdir, rough), roomIn);
+  if (roomIn > 0.0) envR = mix(envR, envColorFrom(vWorld, rdir, rough), roomIn);
   glaze += envR * fr * spec;
-  glaze += uKeyCol * specTerm(Ng, V, uKeyDir, mix(16.0, 420.0, clean)) * mix(0.06, 0.4, clean) * spec;
+  // the lamp overhead in what does not show the room (in cleaned glaze it is there, in the room's own picture)
+  glaze += uKeyCol * specTerm(Ng, V, uKeyDir, mix(16.0, 60.0, clean)) * (0.06 * (1.0 - roomIn)) * spec;
   glaze += uKeyCol * specTerm(Ng, V, uKeyDir, 40.0) * 0.06 * clean * spec;
   // the bead's crest: a thin bright line of light along the edge
   glaze += (uKeyCol * 0.35 + envR * 0.3) * bead * spec * (0.5 + 0.5 * fr);

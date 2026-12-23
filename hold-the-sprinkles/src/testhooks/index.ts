@@ -225,6 +225,8 @@ export interface TestHooks {
   dinerView(): { lift: number; mug: number; out: number; figure: number; sips: number };
   /** Staging only: the customer at Table 7 begins to lift the mug now (unless a lift is under way). */
   sip(): void;
+  /** Staging only: how much of the customer and of the mug is at the table for the next frame drawn (0..1: as they fade out and in; they ease back by themselves). */
+  dinerFade(figure: number, mug: number): void;
   /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
   owe(mc: number): void;
   /**
@@ -321,7 +323,9 @@ export interface TestHooks {
    * of every instanced draw in it (`instances` is the near field's pieces alone); `textures` and `geometries`, what three.js
    * holds on the graphics card; `glowing`, the
    * tiles the straggler glow lights; `glowPhase`, where in its swell the glow was (0 at its faintest, 0.5 at its
-   * fullest; src/render/straggler.ts), and `glowSwell`, the share it was down by.
+   * fullest; src/render/straggler.ts), and `glowSwell`, the share it was down by; `roomSteps` and `roomPictures`, the
+   * steps and the whole pictures of the diner drawn so far (render/room.ts), `sevenDrawn`, those of Table 7
+   * (render/seven.ts), and `roomBytes`, the graphics card's memory both hold.
    */
   render(): Record<string, number>;
   feedback(): Record<string, unknown>;
@@ -713,7 +717,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       need().frame(0);
     },
     repaint() {
-      need().parts.renderer.timePicture(1);
+      need().parts.renderer.repaint();
     },
     play(ticks, input, frameDt = 0) {
       const gm = need();
@@ -1067,6 +1071,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     sip() {
       need().parts.renderer.customer.sipNow();
     },
+    dinerFade(figure, mug) {
+      Object.assign(need().parts.renderer.customer, { figure, mug });
+    },
     owe(mc) {
       need().sim.s.debt += Math.max(0, Math.floor(mc));
     },
@@ -1229,7 +1236,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const cm = r.camera.matrixWorld.elements;
       const cold = r.coldOpen.probe();
       live.count(r.scene, r.hand.scene);
-      return { ...r.stats, live: live.n, textures: r.gl.info.memory.textures, geometries: r.gl.info.memory.geometries, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], upX: cm[4], upY: cm[5], upZ: cm[6], rightX: cm[0], rightY: cm[1], rightZ: cm[2], handFov: r.hand.camera.fov, hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, confettiAloft: party.confettiAloft, ballFromPass: party.ballFromPass, ballTurn: party.ballTurn };
+      return { ...r.stats, live: live.n, textures: r.gl.info.memory.textures, geometries: r.gl.info.memory.geometries, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], upX: cm[4], upY: cm[5], upZ: cm[6], rightX: cm[0], rightY: cm[1], rightZ: cm[2], handFov: r.hand.camera.fov, hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, confettiAloft: party.confettiAloft, ballFromPass: party.ballFromPass, ballTurn: party.ballTurn, roomSteps: r.room.stats.steps, roomPictures: r.room.stats.pictures, roomBytes: r.room.stats.bytes + r.seven.stats.bytes, sevenDrawn: r.seven.stats.drawn };
     },
     feedback() {
       const gm = need();

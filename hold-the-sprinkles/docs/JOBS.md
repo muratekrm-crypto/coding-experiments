@@ -526,7 +526,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-21** The tools in the hand and the Pass, made to be looked at (D468): a builder of rounded and
   bevelled shapes with smooth normals and occlusion worked out when they are made; kinds of surface told
   apart (steel, chrome, enamel, wood, rubber, paper, glass, bristles); the six tools, the fork, every piece
-  of the Pass from every side, the signs and the 25 finds.
+  of the Pass from every side, the signs and the 25 finds. *Ran 2026-12-23, merged* (D486 to D489).
 - **M7-23** The machines, the crew and the giant's hands (D468; after M7-21, with its builder and its
   surfaces): the Glazier and its driver with a face, the busbots, the ants and their boxes, the inlets, the
   posts and tubes, the flies, the housefly, the party, the hand at the drip and at the ending.
@@ -601,7 +601,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-20** The diner as a real room, and its light on everything (D468): modelled in code, drawn by the
   game into its own textures, out of focus as through a macro lens, and reflected by everything from the
   same textures, on Low as on High; the customer at Table 7 as a person across the room; the colours, the
-  haze and the four times of day.
+  haze and the four times of day. *Ran 2026-12-23, merged* (D483 to D485).
 - **M7-22** The glaze, the candy, shadows, and the donut from afar (D468; after M7-20): thick wet glaze with
   depth, the edge where work stopped as a lip of glaze and not a stepped strip, a highlight and a shadow
   with a direction on every piece, soft shadows of the tools, the machines and the crew, zone borders

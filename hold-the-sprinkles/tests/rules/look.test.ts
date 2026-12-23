@@ -10,8 +10,9 @@ import { describe, expect, it } from 'vitest';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
-import { STAGE_LIGHT, hexLinear, type Light } from '../../src/render/daylight.ts';
-import { GROUND_ALBEDO, lightOn } from '../../src/render/rig.ts';
+import { STAGE_LIGHT, blankLight, hexLinear, mixLight, type Light } from '../../src/render/daylight.ts';
+import { PAINT } from '../../src/render/diner.ts';
+import { lightOn } from '../../src/render/rig.ts';
 import { PATTERNS, patternCover, patternMark } from '../../src/render/pattern.ts';
 import { toneMap } from '../../src/render/tone.ts';
 import { blendFrosting, blendTint } from '../../src/render/zoneblend.ts';
@@ -44,8 +45,9 @@ const onTilted = (l: Light): number => TILTED.reduce((s, n) => s + lum(lightOn(l
 
 /** A step of the ease between two stages, as the clock blends them: every field in proportion. */
 function blend(a: Light, b: Light, t: number): Light {
-  const m3 = (x: readonly number[], y: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => x[i] + (y[i] - x[i]) * t) as [number, number, number];
-  return { ...a, key: m3(a.key, b.key), fill: m3(a.fill, b.fill), sky: m3(a.sky, b.sky), exposure: a.exposure + (b.exposure - a.exposure) * t };
+  const out = blankLight();
+  mixLight(a, b, t, out);
+  return out;
 }
 
 /**
@@ -156,11 +158,11 @@ describe('the light on the glaze', () => {
     expect(Math.abs(onUp(STAGE_LIGHT[1]) / onUp(STAGE_LIGHT[0]) - 1)).toBeGreaterThanOrEqual(0.1);
   });
 
-  it('lights the room with fog of its own density in each time of day, light enough to keep the far donut', () => {
+  it('lays haze of its own on the donut in each time of day, thin enough to keep the far side\'s colour: a quarter of the view at 400 m, no more', () => {
     for (const d of DAYLIGHT) {
       expect(d.fogDensity, d.id).toBeGreaterThan(0);
-      // at 100 m, more of the donut's own colour is left than fog laid over it
-      expect(Math.exp(-d.fogDensity * 100), d.id).toBeGreaterThan(0.5);
+      // (400 m is across the hole: the far side went to milk when the haze took half the view and more there, M7-20)
+      expect(1 - Math.exp(-d.fogDensity * 400), d.id).toBeLessThanOrEqual(0.25);
     }
   });
 });
@@ -169,8 +171,8 @@ describe('the palette', () => {
   it('uses the brief\'s starting values where they belong', () => {
     expect(ZONES[0].frosting).toBe('#FF9EC0');
     expect(TOPPINGS[0].variants.map((v) => v.color)).toEqual(['#E8364F', '#FF8A2B', '#FFD23F', '#3DBE6C', '#3D8BFF', '#9B5DE5']);
-    const mint = hexLinear('#BFE3D0');
-    for (let i = 0; i < 3; i++) expect(GROUND_ALBEDO[i]).toBeCloseTo(mint[i], 3);
+    // the diner's own (render/diner.ts): the counter's mint, the booths' teal, cherry, butter, chrome, the neon's aqua and pink
+    expect([PAINT.counter, PAINT.booth, PAINT.cherry, PAINT.butter, PAINT.chrome, PAINT.aquaTube, PAINT.pinkTube]).toEqual(['#BFE3D0', '#1F7A78', '#D7263D', '#FFD25A', '#C9CED6', '#3FE0D0', '#FF4FA3']);
   });
 
   it('gives every zone a frosting of its own', () => {

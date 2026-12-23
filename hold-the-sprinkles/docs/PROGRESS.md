@@ -1041,18 +1041,31 @@ the work does not wait for the answer.
 
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
-  user asked for (D468): M7-20 (the diner as a real room, and its light; running since 2026-12-23 at about
-  06:12 UTC) and after it M7-22 (glaze, candy, shadows, the donut from afar); M7-21 (the tools in the hand
-  and the Pass; running since about 07:37 UTC) and after it M7-23 (machines, crew, the giant's hands); then
-  M7-27 (the effects and the aim marks) and M7-24 (the title, the cold open, the ending). Beside them, in
-  the main session, the whole browser step on main. Then M7-4b; then M7-14, the final independent review,
-  with its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report,
-  and the demo. Done: M7-1, M7-16, M7-15, M7-17,
+  user asked for (D468). Its first two jobs are merged (M7-20, the diner as a real room and its light;
+  M7-21, the tools in the hand and the Pass). Now M7-22 (glaze, candy, shadows, the donut from afar) and
+  M7-23 (machines, crew, the giant's hands), side by side; then M7-27 (the effects and the aim marks) and
+  M7-24 (the title, the cold open, the ending). Beside them, in the main session, the whole browser step on
+  main. Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6, `npm ci &&
+  npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16, M7-15, M7-17,
   LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451),
   M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453),
   M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the known-failure sweep, D462
   and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
-  D473) and M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475).
+  D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475), M7-20 (D483 to
+  D485) and M7-21 (D486 to D489).
+- Merged 2026-12-23 at about 13:53 UTC: M7-20 and M7-21 (tiers 5 and 4, D483 to D489), the first two jobs of
+  the graphics pass the user asked for. The diner is a real room, modelled in code and drawn by the game,
+  out of focus, into textures of its own, and the glaze, the plate and all metal reflect it, on Low as at
+  High; the customer at Table 7 reads as a person; the candy on the opening view has its palette's own
+  colours; the tools, the whole Pass and the 25 finds are made anew, rounded, each surface its own. The
+  densest views keep to the budgets (179 draw calls, 1.06 million triangles, 126,644 instances); a frame is
+  4 to 25% cheaper to draw than before at High and about as dear on Low, in software drawing; the page can
+  be played after 1.3 to 1.5 s; the heap keeps still (0.2% in half an hour). On the merged tree `npm run
+  check` passed 11 of 11 steps, and the specs of the room, the shaders and their numbers, the reflections,
+  the look, honesty, the far field, the feedback, the diner and what a frame allocates passed but for one
+  test: the step in colour where the pieces near the player hand over to their far picture, at High, is over
+  its limit by a hair (3.912 against 3.908); ART-011 is open again until M7-22 has mended it. The whole
+  browser step follows beside the next two jobs.
 - Recorded 2026-12-23 at about 12:41 UTC: the timed browser tests on the merged tree (e86c448b), beside two
   jobs: six of seven passed (the densest views at 177 draw calls, 0.99 million triangles and 126,879
   instances; 3.9 ms of script a frame; the heap 0.4% larger after a second half hour; 2.1 s to playing; 5.6

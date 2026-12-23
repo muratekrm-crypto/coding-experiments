@@ -391,6 +391,8 @@ test.describe('a picture lost while playing', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.evaluate(() => window.__hts!.locale('en'));
     await restoreContext(page);
+    // (the first frame back makes the diner's picture again and counts that too, room.spec.ts: the one after it is compared)
+    await draw(page);
     await draw(page);
     const now = await page.evaluate(() => ({ r: window.__hts!.render(), honest: window.__hts!.honesty() }));
     for (const k of ['calls', 'triangles', 'instances', 'fieldDraws', 'width', 'height'] as const) expect(now.r[k], k).toBe(was[k]);

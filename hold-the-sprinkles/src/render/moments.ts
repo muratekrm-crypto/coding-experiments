@@ -25,6 +25,7 @@ import { saw } from '../platform/sights.ts';
 import { MeshBuilder, ellipsoid, wire } from './build.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { standAt } from './placed.ts';
+import { WEAR } from './person.ts';
 import { SKIN } from './rig.ts';
 import { makeSolidMaterial } from './solid.ts';
 
@@ -98,8 +99,6 @@ const MUG_WHITE = '#EFE6D6';
 const MUG_FOOT = '#C9B496';
 const MUG_STRIPE = '#B8463A';
 const COFFEE = '#3A2213';
-const SLEEVE = '#5A6A7E';
-const CUFF = '#E9E4DA';
 const FLY_DARK = '#3D3C40';
 const FLY_BAND = '#8C7B5A';
 const FLY_EYE = '#8A1D12';
@@ -220,9 +219,9 @@ function buildMug(): MeshBuilder {
   const wrist = [13, barY + 17, 44];
   const elbow = [30, barY + 150, 8];
   wire(b, [wrist, [16, barY + 30, 38]], 9, 14);
-  b.color(CUFF, 0.3);
+  b.color(WEAR.cuff, 0.3);
   wire(b, [[16, barY + 30, 38], [17.5, barY + 36, 35.5]], 12.5, 16);
-  b.color(SLEEVE, 0.2);
+  b.color(WEAR.sleeve, 0.2);
   wire(b, [[17.5, barY + 36, 35.5], elbow], 15, 16);
   return b;
 }

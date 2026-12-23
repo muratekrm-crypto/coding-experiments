@@ -75,6 +75,9 @@ async function look(page: Page): Promise<void> {
     w.__noPaint = false;
     window.__strict.on = true;
     window.__hts!.draw();
+    // what the game draws for itself, the diner's picture and Table 7's (src/render/room.ts, seven.ts), was made in frames
+    // that painted nothing: once more, painted
+    window.__hts!.repaint();
     window.__strict.on = false;
     w.__noPaint = true;
   });

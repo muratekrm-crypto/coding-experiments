@@ -21,433 +21,14 @@ import { findDist, findU, findV } from '../sim/finds.ts';
 import { R_MAJOR, R_TUBE, surfacePoint } from '../sim/geom.ts';
 import { FIND_OUT, FIND_TAKEN, type Sim } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
-import { MeshBuilder, wire } from './build.ts';
+import { MeshBuilder, rect } from './build.ts';
+import { buildFind, print, specimenCard } from './findmodels.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { wrapOnto } from './pass.ts';
 import { standAt } from './placed.ts';
 import { makeSolidMaterial } from './solid.ts';
 
-const CHROME = '#C9CED6';
-const GOLD = '#E3B341';
-const BRASS = '#C9A24A';
-const PAPER = '#FBF7EE';
-const INK = '#2A1712';
-const CHERRY = '#D7263D';
-const TEAL = '#1F7A78';
-const BUTTER = '#FFD25A';
-
-/** Points along an arc in the plane z = h, from angle a0 to a1 (radians), n steps. */
-function arc(cx: number, cy: number, rad: number, a0: number, a1: number, n: number, h: number): number[][] {
-  const out: number[][] = [];
-  for (let i = 0; i <= n; i++) {
-    const a = a0 + ((a1 - a0) * i) / n;
-    out.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, h]);
-  }
-  return out;
-}
-
-/** A flat slab from z0 to z1 over a polygon (counter-clockwise, star-shaped about its mean point). */
-function slab(b: MeshBuilder, pts: readonly (readonly number[])[], z0: number, z1: number): void {
-  let cx = 0;
-  let cy = 0;
-  for (const p of pts) {
-    cx += p[0];
-    cy += p[1];
-  }
-  cx /= pts.length;
-  cy /= pts.length;
-  for (let i = 0; i < pts.length; i++) {
-    const [x0, y0] = pts[i];
-    const [x1, y1] = pts[(i + 1) % pts.length];
-    b.tri(cx, cy, z1, x0, y0, z1, x1, y1, z1);
-    b.tri(cx, cy, z0, x1, y1, z0, x0, y0, z0);
-    b.quad([x0, y0, z0], [x1, y1, z0], [x1, y1, z1], [x0, y0, z1]);
-  }
-}
-
-/** A small square dot on a face: centre (x, y, z) on the face, normal axis and sign. */
-function pip(b: MeshBuilder, x: number, y: number, z: number, axis: 0 | 1 | 2, size: number): void {
-  const t = 0.004;
-  b.box(x, y, z, axis === 0 ? t : size, axis === 1 ? t : size, axis === 2 ? t : size);
-}
-
-/** Lying down: the builder's local z axis along +x, its axis `h` above the glaze. */
-function lieDown(b: MeshBuilder, x: number, h: number): MeshBuilder {
-  return b.push().translate(x, 0, h).rotate(1, Math.PI / 2);
-}
-
-/** Every find's model, by id: the object lying on the glaze, z up, centred on the origin. */
-export const FIND_MODELS: Readonly<Record<string, (b: MeshBuilder) => void>> = {
-  birthdayCandle(b) {
-    lieDown(b, -0.2, 0.03);
-    for (let i = 0; i < 8; i++) b.color(i % 2 === 0 ? '#FF8FB8' : '#FFF6E8', 0.35).cyl(0, 0, i * 0.05, (i + 1) * 0.05, 0.03, 12);
-    b.color(INK, 0.2).cyl(0, 0, 0.4, 0.43, 0.005, 6);
-    b.pop();
-  },
-  contactLens(b) {
-    b.color('#A8DDEB', 0.78).lathe(
-      [
-        [0.105, 0.0],
-        [0.1, 0.012],
-        [0.08, 0.03],
-        [0.045, 0.042],
-        [0.0, 0.046],
-      ],
-      20,
-    );
-  },
-  raisin(b) {
-    b.color('#4A2433', 0.5)
-      .push()
-      .translate(0, 0, 0.04)
-      .scale(1.4, 1, 0.7)
-      .sphere(0, 0, 0, 0.06, 10, 6)
-      .pop();
-    b.color('#3A1A28', 0.45).sphere(0.05, 0.02, 0.035, 0.035, 8, 5).sphere(-0.05, -0.015, 0.035, 0.038, 8, 5);
-  },
-  button(b) {
-    b.color('#E8DCC0', 0.5).lathe(
-      [
-        [0.11, 0.0],
-        [0.11, 0.02],
-        [0.1, 0.026],
-        [0.085, 0.022],
-        [0.0, 0.018],
-      ],
-      24,
-    );
-    b.color(INK, 0.2);
-    for (const [x, y] of [
-      [-0.025, -0.025],
-      [0.025, -0.025],
-      [0.025, 0.025],
-      [-0.025, 0.025],
-    ])
-      b.cyl(x, y, 0.012, 0.0215, 0.012, 8);
-  },
-  fortuneSlip(b) {
-    b.color(PAPER, 0.15).box(0, 0, 0.003, 0.34, 0.075, 0.004);
-    b.color('#B23A3A', 0.1).box(-0.06, 0, 0.0055, 0.16, 0.012, 0.001).box(0.075, 0, 0.0055, 0.07, 0.012, 0.001);
-  },
-  paperUmbrella(b) {
-    lieDown(b, -0.18, 0.036);
-    b.color('#E8D2A6', 0.2).cyl(0, 0, 0, 0.38, 0.006, 6);
-    b.color('#FF5FA2', 0.2).lathe(
-      [
-        [0.006, 0.2],
-        [0.036, 0.235],
-        [0.03, 0.33],
-        [0.006, 0.35],
-      ],
-      10,
-    );
-    b.color(BUTTER, 0.2).lathe(
-      [
-        [0.03, 0.33],
-        [0.022, 0.343],
-        [0.006, 0.352],
-      ],
-      10,
-    );
-    b.pop();
-  },
-  guitarPick(b) {
-    const pts: number[][] = [];
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      // a rounded triangle, one corner sharper: the tip points along -x
-      const r = 0.12 * (1 + 0.16 * Math.cos(3 * (a - Math.PI))) * (1 + 0.1 * Math.cos(a - Math.PI));
-      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-    }
-    b.color('#E36A2E', 0.6);
-    slab(b, pts, 0, 0.012);
-  },
-  tinyScrew(b) {
-    lieDown(b, -0.075, 0.02);
-    const prof: [number, number][] = [[0.0, 0.0]];
-    for (let i = 0; i <= 12; i++) prof.push([i % 2 === 0 ? 0.009 : 0.013, 0.004 + i * 0.0085]);
-    b.color(CHROME, 0.92).lathe(prof, 10, false);
-    b.lathe(
-      [
-        [0.012, 0.106],
-        [0.028, 0.11],
-        [0.028, 0.12],
-        [0.02, 0.13],
-        [0.0, 0.132],
-      ],
-      14,
-    );
-    b.color('#5A5F66', 0.4).box(0, 0, 0.131, 0.05, 0.007, 0.006);
-    b.pop();
-  },
-  scratchCard(b) {
-    b.color('#FFD25A', 0.3).box(0, 0, 0.0025, 0.36, 0.24, 0.005);
-    b.color(CHERRY, 0.3).box(-0.15, 0, 0.0055, 0.04, 0.22, 0.002);
-    b.color('#B8BCC4', 0.85).box(0.03, 0, 0.0055, 0.22, 0.13, 0.002);
-    // scratched off: three of the same, which is how it won
-    b.color(CHERRY, 0.4);
-    for (const x of [-0.04, 0.03, 0.1]) b.cyl(x, 0, 0.006, 0.0075, 0.024, 10);
-  },
-  die(b) {
-    const s = 0.18;
-    const h = s / 2;
-    b.color('#FAFAF7', 0.45).box(0, 0, h, s, s, s);
-    b.color(INK, 0.3);
-    const q = 0.045;
-    const ps = 0.03;
-    // six on top
-    for (const x of [-q, q]) for (const y of [-0.05, 0, 0.05]) pip(b, x, y, s, 2, ps);
-    // three on +x, two on +y, four on -x, five on -y
-    for (const k of [-1, 0, 1]) pip(b, h, k * q, h + k * q, 0, ps);
-    for (const k of [-1, 1]) pip(b, k * q, h, h + k * q, 1, ps);
-    for (const y of [-q, q]) for (const z of [-q, q]) pip(b, -h, y, h + z, 0, ps);
-    for (const [x, z] of [
-      [-q, -q],
-      [q, -q],
-      [0, 0],
-      [-q, q],
-      [q, q],
-    ])
-      pip(b, x, -h, h + z, 1, ps);
-  },
-  pearlEarring(b) {
-    b.color('#F4EFE6', 0.75).sphere(0.02, 0, 0.055, 0.055, 14, 9);
-    b.color(GOLD, 0.92).sphere(-0.03, 0, 0.08, 0.012, 8, 4);
-    // the hook, curling down from the cap onto the glaze
-    wire(
-      b,
-      [
-        [-0.035, 0, 0.075],
-        [-0.07, 0, 0.06],
-        [-0.1, 0.01, 0.035],
-        [-0.115, 0.03, 0.012],
-        [-0.11, 0.055, 0.005],
-        [-0.09, 0.07, 0.005],
-      ],
-      0.004,
-    );
-  },
-  bottleCap(b) {
-    const teeth = 21;
-    b.color('#A82A33', 0.6);
-    for (let i = 0; i < teeth * 2; i++) {
-      const a0 = (i / (teeth * 2)) * Math.PI * 2;
-      const a1 = ((i + 1) / (teeth * 2)) * Math.PI * 2;
-      const r0 = i % 2 === 0 ? 0.125 : 0.112;
-      const r1 = i % 2 === 0 ? 0.112 : 0.125;
-      b.quad(
-        [Math.cos(a0) * r0, Math.sin(a0) * r0, 0],
-        [Math.cos(a1) * r1, Math.sin(a1) * r1, 0],
-        [Math.cos(a1) * 0.11, Math.sin(a1) * 0.11, 0.035],
-        [Math.cos(a0) * 0.11, Math.sin(a0) * 0.11, 0.035],
-      );
-    }
-    b.color('#C8323C', 0.7).lathe(
-      [
-        [0.11, 0.035],
-        [0.095, 0.04],
-        [0.0, 0.041],
-      ],
-      teeth * 2,
-      false,
-    );
-    b.color('#FAFAF7', 0.4).lathe(
-      [
-        [0.06, 0.0418],
-        [0.045, 0.0418],
-      ],
-      24,
-      false,
-    );
-  },
-  appointmentCard(b) {
-    b.color(PAPER, 0.15).box(0, 0, 0.002, 0.34, 0.21, 0.004);
-    b.color(TEAL, 0.3).box(0, 0.075, 0.0045, 0.34, 0.05, 0.001);
-    b.color('#8A8A8A', 0.1);
-    for (const [y, w] of [
-      [0.015, 0.24],
-      [-0.025, 0.18],
-      [-0.065, 0.22],
-    ])
-      b.box(-0.03 + (0.24 - w) / -2, y, 0.0045, w, 0.012, 0.001);
-  },
-  paperclip(b) {
-    const h = 0.005;
-    const pts: number[][] = [[0.08, -0.015, h]];
-    pts.push(...arc(-0.07, 0, 0.015, -Math.PI / 2, -Math.PI * 1.5, 6, h));
-    pts.push(...arc(0.1, 0.04, 0.025, -Math.PI / 2, Math.PI * 0.85, 10, h));
-    // half as large again: a wire this thin is lost at a step's distance
-    b.color(CHROME, 0.92).push().scale(1.5, 1.5, 1.5);
-    wire(b, pts, 0.005);
-    b.pop();
-  },
-  marble(b) {
-    b.color('#3FA3E0', 0.8).sphere(0, 0, 0.1, 0.1, 16, 10);
-    b.color('#FFD25A', 0.6).push().translate(0, 0, 0.1).rotate(0, 0.6).scale(1.02, 0.22, 1.02).sphere(0, 0, 0, 0.1, 16, 6).pop();
-  },
-  seashell(b) {
-    const n = 14;
-    const hx = -0.1;
-    const lo = (-65 * Math.PI) / 180;
-    const hi = (65 * Math.PI) / 180;
-    const inner: number[][] = [];
-    const outer: number[][] = [];
-    for (let j = 0; j <= 2 * n; j++) {
-      const a = lo + ((hi - lo) * j) / (2 * n);
-      const rib = j % 2 === 1 ? 0.01 : 0;
-      inner.push([hx + 0.1 * Math.cos(a), 0.1 * Math.sin(a), 0.045 + rib]);
-      outer.push([hx + 0.2 * Math.cos(a), 0.2 * Math.sin(a), 0.004 + rib * 0.6]);
-    }
-    b.color('#F4B89A', 0.35);
-    for (let j = 0; j < 2 * n; j++) {
-      const p = inner[j];
-      const q = inner[j + 1];
-      b.tri(hx, 0, 0.02, p[0], p[1], p[2], q[0], q[1], q[2]);
-      b.quad(inner[j], outer[j], outer[j + 1], inner[j + 1]);
-    }
-    b.color('#E59E80', 0.3).box(hx - 0.01, 0, 0.012, 0.04, 0.09, 0.022);
-  },
-  stamp(b) {
-    b.color(PAPER, 0.15).box(0, 0, 0.0015, 0.2, 0.24, 0.003);
-    b.color('#2E6FB0', 0.25).box(0, 0, 0.0035, 0.16, 0.2, 0.001);
-    b.color(CHERRY, 0.3).cyl(0.03, 0.04, 0.003, 0.0045, 0.035, 12);
-    b.color('#FAFAF7', 0.2).box(-0.03, -0.06, 0.0045, 0.07, 0.014, 0.001);
-  },
-  domino(b) {
-    b.color('#1E1A1A', 0.55).box(0, 0, 0.025, 0.34, 0.17, 0.05);
-    b.color('#FAFAF7', 0.4).box(0, 0, 0.0505, 0.006, 0.15, 0.002);
-    for (const side of [-1, 1]) for (const dx of [-0.04, 0.04]) for (const y of [-0.05, 0, 0.05]) b.cyl(side * 0.085 + dx, y, 0.049, 0.0515, 0.012, 8);
-  },
-  key(b) {
-    b.color(BRASS, 0.88);
-    b.push().translate(-0.17, 0, 0);
-    b.lathe(
-      [
-        [0.06, 0.0],
-        [0.06, 0.014],
-        [0.03, 0.014],
-        [0.03, 0.0],
-      ],
-      18,
-      false,
-    );
-    b.pop();
-    b.box(-0.105, 0, 0.007, 0.02, 0.05, 0.014);
-    b.box(0.045, 0, 0.007, 0.31, 0.03, 0.014);
-    for (const [x, d] of [
-      [0.08, 0.016],
-      [0.11, 0.022],
-      [0.14, 0.012],
-      [0.17, 0.02],
-    ])
-      b.box(x, -0.015 - d / 2, 0.007, 0.022, d, 0.014);
-  },
-  watchBattery(b) {
-    b.color(CHROME, 0.92).lathe(
-      [
-        [0.075, 0.0],
-        [0.08, 0.004],
-        [0.08, 0.026],
-        [0.074, 0.03],
-        [0.06, 0.03],
-        [0.058, 0.034],
-        [0.0, 0.034],
-      ],
-      28,
-    );
-    b.color('#5A5F66', 0.5).box(0, 0, 0.0345, 0.04, 0.008, 0.001).box(0, 0, 0.0345, 0.008, 0.04, 0.001);
-  },
-  oldCoin(b) {
-    b.color('#B8924A', 0.85).lathe(
-      [
-        [0.11, 0.0],
-        [0.115, 0.004],
-        [0.115, 0.016],
-        [0.108, 0.02],
-        [0.095, 0.02],
-        [0.093, 0.016],
-        [0.0, 0.016],
-      ],
-      28,
-    );
-    b.push().translate(0, 0, 0.014).scale(1, 0.8, 0.12).sphere(0, 0, 0, 0.05, 12, 6).pop();
-  },
-  weddingRing(b) {
-    const R = 0.11;
-    const r = 0.02;
-    const prof: [number, number][] = [];
-    for (let i = 0; i <= 14; i++) {
-      const t = -Math.PI / 2 + (i / 14) * Math.PI * 2;
-      prof.push([R + r * Math.cos(t), r + r * Math.sin(t)]);
-    }
-    b.color('#E8B84A', 0.93).lathe(prof, 28, false);
-  },
-  goldTooth(b) {
-    lieDown(b, -0.03, 0.05);
-    b.color(GOLD, 0.9);
-    b.push().translate(0, 0, 0.07).scale(1, 0.9, 0.8).sphere(0, 0, 0, 0.05, 12, 8).pop();
-    for (const [x, y] of [
-      [-0.022, -0.02],
-      [0.022, -0.02],
-      [0.022, 0.02],
-      [-0.022, 0.02],
-    ])
-      b.sphere(x, y, 0.1, 0.02, 8, 4);
-    for (const x of [-0.02, 0.02])
-      b.push()
-        .translate(x, 0, 0)
-        .lathe(
-          [
-            [0.0, -0.06],
-            [0.018, -0.01],
-            [0.025, 0.04],
-          ],
-          8,
-          false,
-        )
-        .pop();
-    b.pop();
-  },
-  cufflink(b) {
-    lieDown(b, -0.03, 0.06);
-    b.color(CHROME, 0.92).lathe(
-      [
-        [0.0, -0.018],
-        [0.05, -0.018],
-        [0.06, -0.014],
-        [0.06, 0.0],
-      ],
-      20,
-    );
-    b.color('#151214', 0.7).lathe(
-      [
-        [0.0, -0.0185],
-        [0.042, -0.0185],
-      ],
-      20,
-      false,
-    );
-    b.color(CHROME, 0.92).cyl(0, 0, 0, 0.05, 0.008, 8);
-    b.box(0, 0, 0.056, 0.016, 0.09, 0.016);
-    b.pop();
-  },
-  hair(b) {
-    const pts: number[][] = [];
-    for (let i = 0; i <= 16; i++) {
-      const x = -0.4 + (0.8 * i) / 16;
-      pts.push([x, 0.06 * Math.sin((x / 0.4) * Math.PI * 1.2), 0.004]);
-    }
-    b.color('#2B1B14', 0.4);
-    wire(b, pts, 0.004, 5);
-  },
-};
-
-/** Draw find `k` into a builder at its current transform. */
-export function buildFind(k: number, b: MeshBuilder): void {
-  const model = FIND_MODELS[FINDS[k].id];
-  if (!model) throw new Error(`no model for find ${FINDS[k].id}`);
-  model(b);
-}
+export { FIND_MODELS, buildFind } from './findmodels.ts';
 
 /** Each find's turn on the glaze, from its index: the same every time it is drawn. */
 function facing(k: number): number {
@@ -500,18 +81,6 @@ export function shelfPlace(k: number): { top: number; y: number } {
   throw new Error(`no place on the shelf for find ${k}`);
 }
 
-/** The Hair on the shelf: taped to a white card that leans back, since a hair alone would not be seen. */
-function specimenCard(b: MeshBuilder): void {
-  b.push().rotate(1, -0.3);
-  b.color(PAPER, 0.15).box(0, 0, 0.05, 0.003, 0.075, 0.1);
-  const pts: number[][] = [];
-  for (let i = 0; i <= 14; i++) pts.push([0.0025, -0.03 + (0.06 * i) / 14, 0.05 + 0.014 * Math.sin(i * 0.9) + 0.006 * Math.sin(i * 2.3)]);
-  b.color('#2A1A12', 0.5);
-  wire(b, pts, 0.0011, 4);
-  b.color('#DDE3E8', 0.6).box(0.0024, 0.021, 0.05, 0.0012, 0.012, 0.034);
-  b.pop();
-}
-
 /**
  * Find `k` standing in its place on the shelf, with a label on the board's edge below it, in the shelf's
  * frame. `model`: the find as it lies on the glaze (buildFind).
@@ -542,7 +111,14 @@ export function shelfPiece(k: number, model: MeshBuilder): MeshBuilder {
     p[1] = p[1] * s + dy;
     p[2] = p[2] * s + dz;
   });
-  return item.color(TAG, 0.12).box(0.162, y, top - 0.02, 0.004, 0.05, 0.026);
+  // its label, pinned to the board's edge
+  item.push().translate(0.1555, y, top - 0.02).face();
+  item.mat('paper', TAG).slab(rect(0.05, 0.026, 0.004, 2), 0, 0.0035, 0.0012, { steps: 1, open: 'back' });
+  item.color('#6B4A2E', 0.1);
+  print(item, -0.019, -0.0015, 0.034, 0.004, k % 11, 0.0042);
+  print(item, -0.019, -0.0075, 0.022, 0.003, (k * 3) % 11, 0.0042);
+  item.mat('brass', '#E2CB94').push().translate(0, 0.0085, 0.0035).rivet(0.0022, 6).pop();
+  return item.pop();
 }
 
 /** Finds farther than this from the camera are not drawn (they are smaller than a pixel well before). */
@@ -634,10 +210,11 @@ export class FindsView {
   private readonly pieces: (MeshBuilder | null)[] = [];
   /** How many finds are made: the model and the piece of the shelf of each. */
   private made = 0;
-  /** The Lost & Found shelf: all the finds in one mesh, and `corners`, the ones it draws. */
+  /** The Lost & Found shelf: all the finds in one mesh; `links`, every triangle of it, and `shown`, the ones it draws (its index). */
   private shelfMesh: Mesh | null = null;
-  private corners = new Uint16Array(0);
-  /** Where each find's corners begin in that mesh (and after the last one's, where they end). */
+  private links: Uint16Array | Uint32Array = new Uint16Array(0);
+  private shown: Uint16Array | Uint32Array = this.links;
+  /** Where each find's part of `links` begins (and after the last one's, where it ends). */
   private readonly from = new Uint32Array(FINDS.length + 1);
   /** Per find: 1 while the shelf shows it. */
   private readonly onShelf = new Uint8Array(FINDS.length);
@@ -727,30 +304,14 @@ export class FindsView {
 
   /** The shelf's mesh, every find on it (those whose turn has not come yet are made now). */
   private makeShelf(): Mesh {
-    const from = this.from;
     for (let k = 0; k < FINDS.length; k++) {
       this.make(k);
-      from[k + 1] = from[k] + this.pieces[k]!.pos.length / 3;
+      this.from[k + 1] = this.from[k] + this.pieces[k]!.idx.length;
     }
-    const n = from[FINDS.length];
-    if (n > 65_536) throw new Error(`the shelf has ${n} corners, too many for 16-bit indices`);
-    const pos = new Float32Array(n * 3);
-    const nor = new Float32Array(n * 3);
-    const col = new Float32Array(n * 4);
-    for (let k = 0; k < FINDS.length; k++) {
-      const p = this.pieces[k]!;
-      pos.set(p.pos, from[k] * 3);
-      nor.set(p.nor, from[k] * 3);
-      col.set(p.col, from[k] * 4);
-      this.pieces[k] = null;
-    }
-    this.corners = new Uint16Array(n);
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(pos, 3));
-    g.setAttribute('normal', new BufferAttribute(nor, 3));
-    g.setAttribute('color', new BufferAttribute(col, 4));
-    g.setIndex(new BufferAttribute(this.corners, 1));
-    g.computeBoundingSphere();
+    const g = MeshBuilder.join(this.pieces as MeshBuilder[]);
+    this.pieces.fill(null);
+    this.shown = g.getIndex()!.array as Uint16Array | Uint32Array;
+    this.links = this.shown.slice();
     const m = new Mesh(g, this.solid);
     m.matrixAutoUpdate = false;
     m.visible = false;
@@ -783,7 +344,7 @@ export class FindsView {
     const m = this.shelfMesh ?? this.makeShelf();
     let drawn = 0;
     for (let k = 0; k < had.length; k++) {
-      if (had[k] === 1) for (let i = this.from[k]; i < this.from[k + 1]; i++) this.corners[drawn++] = i;
+      if (had[k] === 1) for (let i = this.from[k]; i < this.from[k + 1]; i++) this.shown[drawn++] = this.links[i];
     }
     m.geometry.setDrawRange(0, drawn);
     m.geometry.getIndex()!.needsUpdate = true;
@@ -820,7 +381,10 @@ export class FindsView {
       const u = findU(sim, k);
       const v = findV(sim, k);
       surfacePoint(u, v, 0, _p);
-      const camD = Math.hypot(_p[0] - f.cam.x, _p[1] - f.cam.y, _p[2] - f.cam.z);
+      const dx = _p[0] - f.cam.x;
+      const dy = _p[1] - f.cam.y;
+      const dz = _p[2] - f.cam.z;
+      const camD = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (camD > DRAW_RANGE && t < 0) {
         if (m) m.visible = false;
         continue;

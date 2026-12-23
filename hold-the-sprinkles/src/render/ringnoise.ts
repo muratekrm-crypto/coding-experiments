@@ -16,7 +16,7 @@ import { GU } from '../sim/geom.ts';
 /** Each noise's scale round the ring as the look asks for it, lattice steps a cell. */
 export const RING_NOISE = {
   /** The slow swell of the glaze, in which reflections move, and the dimples of covered glaze on it. */
-  swell: 0.31,
+  swell: 0.16,
   dimple: 1.7,
   /** The drip line under the last row of sprinkles: its waves, its ripples, its long tongues. */
   drip: 0.085,

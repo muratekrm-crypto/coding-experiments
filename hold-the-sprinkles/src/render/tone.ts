@@ -10,7 +10,7 @@
  * Where the toe ends and where the shoulder starts (linear light, after the exposure), and how much the
  * shoulder takes out of a colour as it rolls it toward white.
  */
-export const TONE = { toe: 0.1, start: 0.8, desaturation: 0.15 } as const;
+export const TONE = { toe: 0.1, start: 0.86, desaturation: 0.12 } as const;
 
 const glslFloat = (x: number): string => {
   const s = String(x);

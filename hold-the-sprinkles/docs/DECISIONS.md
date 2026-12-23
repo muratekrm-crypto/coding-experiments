@@ -7948,3 +7948,104 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* a higher limit on the sum (new objects could hide under it); the least of several pages, or
     a longer time at work before the measuring (the engine's mood changes from run to run, and in the middle
     of one).
+- **D483. The diner is a model the game draws into textures of its own, and everything shiny shows those
+  textures (M7, job M7-20; ART-001, ART-002, WLD-039; replaces how D273 and D310 draw the room; D312's costs
+  no longer hold).**
+  - *Why.* The user asked for better graphics (D468). The room was worked out by formulas, for every pixel
+    anew: so it could only be a box with stripes, each shape more would have cost every pixel, and Low had a
+    plainer room still.
+  - *What.* `src/render/diner.ts` holds the plan of the diner as numbers, `roombuilder.ts` and
+    `dinermodel.ts` build the model from it (88,520 triangles): the wall of windows with the street and the
+    neon donut, the booths, the back bar with the kitchen's order window, the end with the door, the pie
+    counter, the stools. `room.ts` draws it, from a point over the plate, into a cube texture through a
+    round blur of 0.7 degrees, as a macro lens would show it, with six blurrier levels under it for rough
+    surfaces. Low and High show the same room, at 256 and 384 pixels a side.
+  - *Who shows what.* The candy, covered glaze, the dough and matt props take the room as nine harmonics
+    worked out from the plan. Clean glaze, the plate, the counter and chrome read the texture, corrected for
+    where the surface stands, with Table 7 over it, on every preset. The counter, the stools and the ceiling
+    fan are near enough to shift as the player walks: the backdrop's shader draws those.
+  - *A new time of day* is drawn into a second texture in twelve steps and faded in over the six seconds of
+    the change (D168). At rest there is one texture.
+  - *No floating-point targets:* light is packed into eight bits, since not every browser can draw into the
+    others or smooth them. A test in `tests/e2e/room.spec.ts` takes those abilities away and finds the same
+    room.
+  - *What it costs.* Table 7 drawn again: 2 draw calls and 13,915 triangles. A step of a new time of day
+    with it: at most 6 and 45,748. The whole room in one frame: 50 and 126,237, on the first frame, when a
+    shift is opened at another time of day, when the preset changes and after a lost picture. Drawn by the
+    processor (seven views, both jobs of this merge together), a frame costs 4 to 25% less than before at
+    High, and from 31% less to 3% more on Low. 3 MB of memory on Low and 7 at High, at most 7 and 16 while
+    the light changes.
+  - *Rejected:* a picture or an HDRI file (an asset; what D273 said against cube maps does not hold for one
+    the game draws itself); reading the harmonics back from the graphics chip (it stalls it); the room as
+    models in every frame (the triangles).
+- **D484. The customer is a small blurred picture of a model: somebody with a mug, and no face (M7, job
+  M7-20; WLD-040; replaces how D309 draws them; keeps its timings and D308's places).**
+  - *Why.* Soft shapes one behind the other, each see-through, read as a grey ghost.
+  - *What.* `src/render/person.ts` models hair, collar, jumper, arms, a hand, the mug and the table, with no
+    features in the face. `seven.ts` draws them into a picture of their own, blurs it by 1.1 degrees (half
+    as much again as the room) and stands it where the table is, so that they shift against the wall as the
+    player walks. It is drawn again only while it is in view and the eye has moved 0.8 m, the mug is lifted
+    or the light changes.
+  - *Rejected:* a face (the brief: "a soft silhouette"); a smaller blur (at High one could still make out
+    features). D309 turned a mesh down because its edges stay sharp; blurred in a picture they do not.
+- **D485. The light, the haze and the glaze are fitted to the palette (M7, job M7-20; ART-001, ART-004,
+  ART-010, ART-011, WLD-041; amends D272, D274 and D275; keeps D168).**
+  - *Why.* On the opening view the candy was 8.5 to 20.5 Delta E from its own palette, the haze took 36 to
+    65% of what one sees at 400 m, and the lamps showed in the clean glaze as thin wriggling lines.
+  - *What.* The bloom starts at 1.25 (0.92 before) with a gain of 0.8 (0.32), so that lamps glow and no veil
+    lies on candy and paper. The haze takes 15 to 24% at 400 m. Clean glaze has a roughness of 0.2 near and
+    0.34 far (0.03 to 0.18), reflects at most 0.4 (0.3) and swells more calmly, so that a lamp is one soft
+    glow in it. Covered glaze on the dark frostings gives back less of the room.
+  - *Zones 3 and 4* have paler cleaned glazes (`#EDE4FF`, `#DAFAEE`): half clean, they were too near their
+    own frosting at golden hour. `blendCap` in `src/content/zones.ts` is fitted anew for zones 1, 3, 4, 7, 8
+    and 9.
+  - *Two checks read otherwise now,* as what they read is gone: the haze may take at most a quarter at 400 m
+    (it was: at least half the colour left at 100 m), and the room's colours and the window's edge come from
+    the plan, not from the formulas.
+  - *Rejected:* one weaker reflection under the pieces for every frosting (zone 8's near and far colours
+    came 6.41 apart, of 6 allowed).
+  - *Open:* at High the step in colour where the pieces near the player hand over to their far picture is
+    3.912 where `tests/e2e/field.spec.ts` allows 3.908 (3.23 on main before): the light brings out colours,
+    and a difference between the two with them. The limit stays, the test fails until job M7-22, which makes
+    both anew, has mended it.
+- **D486. One material draws everything the mesh builder makes, in sixteen kinds of surface (M7, job M7-21;
+  ART-006, ART-008, FIND-002; builds on D283).**
+  - *Why.* The user asked for better graphics (D468). Every tool and prop was of one plastic, with flat
+    faces and sharp edges.
+  - *What.* `src/render/build.ts` makes rounded and bevelled parts with shared normals and darkens seams and
+    the space under lids when a model is made (`occlude`). Each corner names its kind of surface: chrome,
+    steel, brass, enamel, wood, paper, glass and so on (`surface.ts`, with a detail texture made in code).
+    What a kind does with the light is a row of numbers in `WAYS` (`solid.ts`). The six tools
+    (`handtools.ts`), the Pass from every side (`passprops.ts`) and the 25 finds (`findmodels.ts`) are made
+    with them.
+  - *One shader and no branches for a look:* drawing in software runs both sides of every branch, and each
+    further shader has to be compiled before the title. So each costly step (a look at the room, a lamp's
+    glint, the sum of the light) stands in the shader once, and the kinds are numbers. No value is passed
+    `flat` (D481), so every triangle must be of one kind: `tests/rules/models.test.ts` holds that.
+  - *What it costs.* Draw calls as before; the whole Pass 44,976 triangles, a tool 1,400 to 6,400, a find at
+    most 1,968. Close to one prop that fills the view a frame costs more than the 10% the job allowed
+    itself: the back of the Supply Locker 43%, the plaque board 9 to 35%, the chute 17%, the shelf 14 to 26%
+    (software drawing, test preset); each is still far cheaper than a view over covered ground, and the open
+    Pass costs 6% more.
+  - *A check that reads otherwise now:* the marble is a cat's-eye with a pane of soft light in it, and
+    `tests/e2e/reflections.spec.ts` took the edge of that light for one of the thin lines it is there to
+    find (D453). A line is now a pixel brighter than both its neighbours, by 8 levels of 255: 11 in the
+    build with that fault, 21 when a reflection is taken as sharp as it can be, 6 as it is.
+- **D487. Models are built from the inside out and drawn from the outside in (M7, job M7-21).**
+  - *What.* `MeshBuilder.join` puts the triangles made last first: case, door, handle are built in that
+    order, and the handle hides the door behind it before the door is lit. The Pass is one mesh with its
+    parts in order round the ring, and only the run from the first part in view to the last is drawn. Code
+    that takes a range of triangles by the order of building must allow for the reversal.
+  - *Rejected:* sorting by distance from the middle (it gained nothing more).
+- **D488. Only what the first picture needs is made at the start (M7, job M7-21; TECH-053).**
+  - *What.* The tool in the hand is made at once. Behind the title comes the surfaces' detail, a layer a
+    frame, then the other tools, a part a frame, and the finds, one a frame. If play begins sooner,
+    `renderer.begin()` finishes the detail in that frame. The start takes about 0.15 s more of the processor
+    than before: the page can be played after 1.34 and 1.47 s (two runs on a quiet machine; 1.37 before;
+    budget 3 s), and after 5.4 to 5.7 s where a processor compiles and paints (8.4 before).
+- **D489. Chrome is #D2D7DE on the Pass and on the tools' chrome parts, not the starting value #C9CED6 (M7,
+  job M7-21; ART-013).**
+  - *Why.* Polished metal shows the pink glaze it stands on, and at the starting value it passed for pink
+    plastic. For the same reason only part of the glaze's colour shows in it (`src/render/under.ts`: 0.4 in
+    the hand, 0.6 on the Pass). The brief calls its palette starting values. The tool table, the tools'
+    steel parts, the finds and the interface keep #C9CED6.

@@ -177,8 +177,40 @@ export function enamelPlate(text: () => string, bg: string, fg: string, size: nu
     g.fillStyle = bg;
     const b = Math.max(4, Math.round(h * 0.07));
     g.fillRect(b, b, w - b * 2, h - b * 2);
+    fired(g, w, h, b);
     signText(g, text(), w, h, { ...plateType(h, size), color: fg });
   };
+}
+
+/** What the kiln and the years leave on an enamel plate: the colour a little deeper toward its foot, a thin light line where the coats meet, and a screw in each corner. */
+function fired(g: CanvasRenderingContext2D, w: number, h: number, b: number): void {
+  const down = g.createLinearGradient(0, b, 0, h - b);
+  down.addColorStop(0, 'rgba(255,255,255,0.1)');
+  down.addColorStop(0.45, 'rgba(255,255,255,0)');
+  down.addColorStop(1, 'rgba(59,34,24,0.12)');
+  g.fillStyle = down;
+  g.fillRect(b, b, w - b * 2, h - b * 2);
+  g.strokeStyle = 'rgba(255,255,255,0.28)';
+  g.lineWidth = 1;
+  g.strokeRect(b + 0.5, b + 0.5, w - b * 2 - 1, h - b * 2 - 1);
+  const r = Math.max(2.6, h * 0.026);
+  const [x0, y0] = [b + r * 2.1, b + r * 2.1];
+  for (const [x, y, turn] of [[x0, y0, 0.5], [w - x0, y0, 1.9], [x0, h - y0, 2.6], [w - x0, h - y0, 1.1]]) {
+    g.fillStyle = 'rgba(59,34,24,0.4)';
+    g.beginPath();
+    g.arc(x, y + r * 0.35, r * 1.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#B9BEC6';
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#4A4038';
+    g.lineWidth = Math.max(0.9, r * 0.34);
+    g.beginPath();
+    g.moveTo(x - Math.cos(turn) * r * 0.8, y - Math.sin(turn) * r * 0.8);
+    g.lineTo(x + Math.cos(turn) * r * 0.8, y + Math.sin(turn) * r * 0.8);
+    g.stroke();
+  }
 }
 
 /** Pale green guest-check paper with its red double rule under the header and faint ruled lines. */
@@ -476,6 +508,17 @@ export function paperNote(text: () => string, color = '#3B2218', bg = '#FAFAF7')
   return (g, w, h) => {
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
+    // it was folded once each way
+    for (const [x, y, dx, dy] of [[w * 0.52, 0, 0, h], [0, h * 0.5, w, 0]]) {
+      for (const [off, tone] of [[0, 'rgba(59,34,24,0.1)'], [1.5, 'rgba(255,255,255,0.7)']] as const) {
+        g.strokeStyle = tone;
+        g.lineWidth = 1.5;
+        g.beginPath();
+        g.moveTo(x + (dy ? off : 0), y + (dx ? off : 0));
+        g.lineTo(x + dx + (dy ? off : 0), y + dy + (dx ? off : 0));
+        g.stroke();
+      }
+    }
     signText(g, text(), w, h, { ...noteType(h), color });
   };
 }

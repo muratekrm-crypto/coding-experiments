@@ -12,7 +12,8 @@ import { SPAWN } from '../../src/content/pass.ts';
 import { CustomerClock, DISPENSER, FADE, FIGURE, MUG, SEAT, SIP, SIP_LENGTH, leftArm, poseAt, rightShoulder, seatFrame, worldOf } from '../../src/render/customer.ts';
 import { STAGE_LIGHT, hexLinear, type Light } from '../../src/render/daylight.ts';
 import { MUG_H, MUG_R } from '../../src/render/moments.ts';
-import { FILL_DIR, KEY_DIR, SKIN, lightOn, skinOn } from '../../src/render/rig.ts';
+import { SHELL, WINDOW, toWorld } from '../../src/render/diner.ts';
+import { KEY_DIR, SKIN, lightOn, skinOn } from '../../src/render/rig.ts';
 import { toneMap } from '../../src/render/tone.ts';
 import { R_MAJOR, R_TUBE, surfacePoint } from '../../src/sim/geom.ts';
 
@@ -166,9 +167,8 @@ describe('Table 7: what stands there', () => {
     const eye = [0, 0, 0];
     surfacePoint(SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE, 1.7, eye);
     const az = (p: readonly number[]): number => Math.atan2(p[2] - eye[2], p[0] - eye[0]);
-    const wAz = Math.atan2(FILL_DIR[2], FILL_DIR[0]);
-    // the panes: 1.5 panes of 0.34 rad each side of the window's middle (glsl.ts windowAt)
-    const leftEdge = wAz - 1.5 * 0.34;
+    // the left pane's outer edge, where the plan has it (diner.ts WINDOW)
+    const leftEdge = az(toWorld([Math.max(...WINDOW.panes) + WINDOW.half, WINDOW.sill, SHELL.w1]));
     const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
     const l = leftArm();
     const spots = [
@@ -223,13 +223,18 @@ function seen(c: readonly number[]): { h: number; c: number; l: number } {
   return { h: (Math.atan2(b, a) * 180) / Math.PI, c: Math.hypot(a, b), l: L };
 }
 
-/** The old hand: its colour lit as anything else is, hazed at 0.45 of the glaze's haze (render/ending.ts before M6-18). */
+/**
+ * The old hand: its colour lit as anything else is, hazed at 0.45 of the glaze's haze (render/ending.ts before M6-18),
+ * which was three to four times as thick then, and cooler (src/content/daylight.ts before M7-20: OLD_HAZE).
+ */
 function oldHand(l: Light, n: readonly [number, number, number], metres: number): [number, number, number] {
   const a = hexLinear('#C99B7E');
   const lit = lightOn(l, n);
   const fog = 1 - Math.exp(-metres * 0.45 * l.fogDensity);
   return [0, 1, 2].map((i) => a[i] * lit[i] * (1 - fog) + l.fog[i] * fog * l.exposure) as [number, number, number];
 }
+
+const OLD_HAZE = { morning: { fog: hexLinear('#DCE5F0').map((x) => x * 0.78), fogDensity: 0.0026 }, closing: { fog: hexLinear('#A08CC0').map((x) => x * 0.62), fogDensity: 0.0022 } } as const;
 
 describe('the giant\'s skin under every light', () => {
   const albedo = hexLinear(SKIN.albedo);
@@ -264,8 +269,9 @@ describe('the giant\'s skin under every light', () => {
   it('where the old hand went mauve under the closing light and grey in the morning (the check fails it)', () => {
     let mauve = 0;
     let grey = 0;
-    const closing = STAGE_LIGHT[DAYLIGHT.findIndex((d) => d.id === 'closing')];
-    const morning = STAGE_LIGHT[0];
+    const then = (l: Light, haze: { fog: readonly number[]; fogDensity: number }): Light => ({ ...l, fog: [haze.fog[0], haze.fog[1], haze.fog[2]], fogDensity: haze.fogDensity });
+    const closing = then(STAGE_LIGHT[DAYLIGHT.findIndex((d) => d.id === 'closing')], OLD_HAZE.closing);
+    const morning = then(STAGE_LIGHT[0], OLD_HAZE.morning);
     for (const n of NORMALS) {
       for (const m of METRES) {
         const c = seen(oldHand(closing, n, m));

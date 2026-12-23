@@ -20,19 +20,24 @@ import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type
 import { popcount16 } from '../sim/hash.ts';
 import { candySlot } from '../sim/worldgen.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
-import { CustomerClock, poseAt } from './customer.ts';
+import { CustomerClock } from './customer.ts';
 import { Beacons } from './beacons.ts';
 import { linearRgb } from './build.ts';
 import { DaylightClock, lightShare } from './daylight.ts';
 import { PostFx, type PostQuality } from './post.ts';
 import { ViewShake, shakeAngle } from './shake.ts';
-import { FILL_DIR, KEY_DIR, groundOf } from './rig.ts';
+import { roomHarmonics, type Harmonics } from './harmonics.ts';
+import { FILL_DIR, KEY_DIR } from './rig.ts';
+import { nightOf } from './diner.ts';
+import { Room, STEPS, type RoomQuality } from './room.ts';
+import { TableSeven, type SevenQuality } from './seven.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM, pourWidth } from './fx.ts';
 import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
 import { Hand, type HandMotion } from './hand.ts';
+import { UnderLight } from './under.ts';
 import { Juice } from './juice.ts';
 import { Sheens } from './sheen.ts';
 import { GlossTrail } from './trail.ts';
@@ -46,6 +51,7 @@ import { ColdOpenView, coldCamera, newColdPose, type ColdView } from './coldopen
 import { PartyView } from './party.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
+import { finishGrain } from './surface.ts';
 import { stragglerPhase, stragglerSwell } from './straggler.ts';
 import { GlazierView, type GlazierPose } from './vehicles.ts';
 import { SwarmView } from './swarm.ts';
@@ -63,27 +69,28 @@ export interface QualityPreset {
   aniso: number;
   /** The frame after it is drawn (post.ts): Low has none (no full-screen pass at all). */
   post: PostQuality;
-  /**
-   * The room as the glaze and the props reflect it (glsl.ts, envColor): the whole of it (the pendant rows,
-   * the strips, the wall's pools, the window's panes, the neon), or on Low only its outline (envLite: the
-   * gradients, the cove light, the window as one soft patch and the lamp overhead), at a fraction of the
-   * cost per pixel. Sprinkles and dough reflect the outline on every preset.
-   */
-  fullRoom: boolean;
+  /** The diner's picture (room.ts) and Table 7's (seven.ts): how large they are and how finely drawn. The room is the same on every preset. */
+  room: RoomQuality;
+  seven: SevenQuality;
 }
+
+const ROOM_FINE: RoomQuality = { size: 384, capture: 608, taps: 28 };
+const ROOM_PLAIN: RoomQuality = { size: 256, capture: 448, taps: 16 };
+const SEVEN_FINE: SevenQuality = { width: 512, height: 352, taps: 32 };
+const SEVEN_PLAIN: SevenQuality = { width: 320, height: 224, taps: 20 };
 
 // The near field reaches `radius`, handing its pieces to the frosting over the last `fade` metres (field.ts).
 // High's reach is 15 m: every tile any part of which lies within it is drawn, and in the densest zone that
 // keeps the live instances under the brief's 150,000 (tests/e2e/field.spec.ts measures it).
 export const PRESETS: Record<PresetId, QualityPreset> = {
-  high: { field: { radius: 15, fade: 4, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2, aniso: 3, post: { bloomLevels: 5 }, fullRoom: true },
-  medium: { field: { radius: 13, fade: 3.5, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5, aniso: 3, post: { bloomLevels: 4 }, fullRoom: true },
-  low: { field: { radius: 8.5, fade: 2.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: false },
-  // Software rendering in automated tests: small but still honest (the painted band takes over sooner). The
-  // whole room in reflections, as Medium and High; no post pass, which in software adds about an eighth
-  // to a long browser test (the ending's: 3.0 min without it, 3.4 with it, 2.6 before the look had one).
+  high: { field: { radius: 15, fade: 4, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2, aniso: 3, post: { bloomLevels: 5 }, room: ROOM_FINE, seven: SEVEN_FINE },
+  medium: { field: { radius: 13, fade: 3.5, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5, aniso: 3, post: { bloomLevels: 4 }, room: ROOM_FINE, seven: SEVEN_FINE },
+  low: { field: { radius: 8.5, fade: 2.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, room: ROOM_PLAIN, seven: SEVEN_PLAIN },
+  // Software rendering in automated tests: small but still honest (the painted band takes over sooner). No post
+  // pass, which in software adds about an eighth to a long browser test (the ending's: 3.0 min without it, 3.4
+  // with it, 2.6 before the look had one).
   // The screens and tests/e2e/look.spec.ts ask for High, post pass and all.
-  test: { field: { radius: 4.5, fade: 1.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: true },
+  test: { field: { radius: 4.5, fade: 1.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, room: ROOM_PLAIN, seven: SEVEN_PLAIN },
 };
 
 /** For tests: the near field drawn round another point (surface u, v), with other radii (renderer.holdField). */
@@ -224,7 +231,6 @@ function lightRig(): Record<string, IUniform> {
   };
   // the morning light to begin with; the renderer follows progress from there (render/daylight.ts)
   const day = DAYLIGHT[0];
-  const rest = poseAt(0);
   return {
     uCamPos: { value: v3(0, 0, 0) },
     uTime: { value: 0 },
@@ -233,30 +239,22 @@ function lightRig(): Record<string, IUniform> {
     uFillDir: { value: v3(...FILL_DIR).normalize() },
     uFillCol: { value: col(...day.fill) },
     uSkyCol: { value: col(...day.sky) },
-    uGroundCol: { value: v3(0, 0, 0) },
-    uWindowCol: { value: col(day.window, 1) },
-    uRoomTint: { value: col(day.room, 1) },
+    // the light the room throws back, and the room as a rough surface reflects it (render/harmonics.ts)
+    uRoomLight: { value: new Float32Array(12) },
+    uRoomShine: { value: new Float32Array(27) },
     uFogCol: { value: col(...day.fog) },
     uFogDensity: { value: day.fogDensity },
     uExposure: { value: day.exposure },
     uBrightness: { value: 1 },
     uPost: { value: 0 },
     uHalo: { value: 1 },
-    uFullRoom: { value: 1 },
+    uHaloFrom: { value: 1 },
     uNeon: { value: col('#FF4FA3', day.neon) },
     uShade: { value: new Vector4(0, 0, 0, 1) },
     uShadeK: { value: 0 },
     uSpot: { value: new Vector4(0, 0, 0, SPOT.wide) },
     uSpotK: { value: 0 },
     uSpotLevels: { value: v3(SPOT.dim, SPOT.room, SPOT.lift) },
-    // the customer at Table 7 (render/customer.ts): at the table, the mug on it, the right arm and the mug at rest
-    uSevenOn: { value: new Vector2(1, 1) },
-    uSevenElbow: { value: v3(...rest.elbow) },
-    uSevenWrist: { value: v3(...rest.wrist) },
-    uSevenTip: { value: v3(...rest.tip) },
-    uSevenMug: { value: v3(...rest.mugAt) },
-    uSevenMugAxis: { value: v3(...rest.mugAxis) },
-    uSevenMugSide: { value: v3(...rest.mugSide) },
   };
 }
 
@@ -281,11 +279,13 @@ function cellY(v: number): number {
   return (v + V_MAX) / DV;
 }
 
-/** The neon's colour in the rig (linear), and the window sign's level in the morning (1 at closing time). */
+/** The neon's colour in the rig (linear). */
 const NEON_PINK = linearRgb('#FF4FA3');
-const NEON_SIGN_MIN = 0.6;
+/** Steps a second (room.ts STEPS) in which the diner is drawn in the light it is about to ease into: done before any of it shows. */
+const ROOM_STEPS_PER_S = 24;
 
 const _v3 = new Vector3();
+const _v4 = new Vector3();
 const _buf = new Vector2();
 
 /** The eye in the Glazier's seat: this far behind the player's spot (over the seat) and this high, metres. */
@@ -383,10 +383,17 @@ export class GameRenderer {
   readonly daylight = new DaylightClock();
   /** The customer at Table 7: when they lift the mug, whether it is on the table, whether they are at it. */
   readonly customer = new CustomerClock();
-  /** The lift and the reach the customer's pose was last written for (-1: none yet). */
-  private customerLift = -1;
-  private customerOut = -1;
+  /** The diner: its picture, which the backdrop shows and everything shiny reflects (render/room.ts), ... */
+  readonly room: Room;
+  /** The customer at Table 7, as drawn over it (render/seven.ts), ... */
+  readonly seven: TableSeven;
+  /** ... and the light it throws on things, in numbers (render/harmonics.ts): what uRoomLight and uRoomShine hold. */
+  private readonly harmonics: Harmonics;
+  /** For tests: the steps of the diner's picture made when a frame was last painted by hand (repaint). */
+  private roomPainted = -1;
   private readonly clearCol = new Color();
+  /** The glaze as lit, under the player and under the Pass: what a shiny thing shows where it looks down (under.ts). */
+  private readonly under = new UnderLight();
   /** The light narrowed to a spotlight on the last sprinkle (render/spotlight.ts). */
   readonly spot = new SpotlightClock();
   readonly glazier: GlazierView;
@@ -537,6 +544,10 @@ export class GameRenderer {
     this.gl.autoClear = false;
     this.gl.setClearColor(new Color('#EAD4B6'), 1);
     this.shared = lightRig();
+    this.room = new Room(this.gl);
+    this.seven = new TableSeven(this.gl);
+    Object.assign(this.shared, this.room.uniforms, this.seven.uniforms);
+    this.harmonics = { reflect: this.shared.uRoomShine.value as Float32Array, light: this.shared.uRoomLight.value as Float32Array };
     this.post = new PostFx(this.gl, this.shared, opts.antialias);
     this.tex = new WorldTextures(this.gl);
     // the straggler glow: where (the tile flags), how strong on the pieces and on the glaze, and its colour
@@ -544,6 +555,9 @@ export class GameRenderer {
     this.shared.uFieldAt = { value: new Vector4(0, 0, 0, 0) };
     this.shared.uStraggler = { value: new Vector3(0, 0, 0) };
     this.shared.uStragglerCol = { value: new Vector3(...linearRgb(STRAGGLER_GLOW)) };
+    this.shared.uUnder = this.under.here;
+    this.shared.uUnderHand = this.under.hand;
+    this.shared.uUnderPass = this.under.pass;
     // the Fan Remote's swath, on the glaze and on the pieces lying in it (glsl.ts, GUST)
     this.shared.uGust = { value: new Vector4(0, 0, 3, 30) };
     this.shared.uGustDir = { value: new Vector4(1, 0, 0, 0) };
@@ -601,6 +615,8 @@ export class GameRenderer {
       letGo(this.scene, seen);
       letGo(this.hand.scene, seen);
       this.post.dispose();
+      this.room.letGo();
+      this.seven.letGo();
     });
   }
 
@@ -691,31 +707,14 @@ export class GameRenderer {
     const room = 1 + (SPOT.room - 1) * this.spot.share;
     (this.shared.uFogCol.value as Vector3).set(...l.fog).multiplyScalar(room);
     this.shared.uFogDensity.value = l.fogDensity;
-    (this.shared.uGroundCol.value as Vector3).set(...groundOf(l));
+    roomHarmonics(l, this.harmonics);
+    this.room.setLight(this.daylight.from, this.daylight.to, this.daylight.eased, this.daylight.turn);
     this.shared.uExposure.value = l.exposure;
     const [r, g, b] = NEON_PINK;
     (this.shared.uNeon.value as Vector3).set(r * l.neon, g * l.neon, b * l.neon);
-    // the sign in the window burns brighter toward closing time; it is never off
-    this.backdrop.uNeonLevel.value = NEON_SIGN_MIN + (1 - NEON_SIGN_MIN) * l.neon;
-    (this.shared.uWindowCol.value as Vector3).set(...l.window);
-    (this.shared.uRoomTint.value as Vector3).set(...l.room);
+    this.shared.uHaloFrom.value = 0.95 - 0.45 * nightOf(l);
     this.gl.setClearColor(this.clearCol.setRGB(l.clear[0] * room, l.clear[1] * room, l.clear[2] * room), 1);
-  }
-
-  /** The customer at Table 7 into the shaders' uniforms: at the table, the mug on it, and the pose (only when the lift moved). */
-  private applyCustomer(): void {
-    const c = this.customer;
-    (this.shared.uSevenOn.value as Vector2).set(c.figure, c.mug);
-    if (c.lift === this.customerLift && c.out === this.customerOut) return;
-    this.customerLift = c.lift;
-    this.customerOut = c.out;
-    const p = poseAt(c.lift, c.out);
-    (this.shared.uSevenElbow.value as Vector3).set(...p.elbow);
-    (this.shared.uSevenWrist.value as Vector3).set(...p.wrist);
-    (this.shared.uSevenTip.value as Vector3).set(...p.tip);
-    (this.shared.uSevenMug.value as Vector3).set(...p.mugAt);
-    (this.shared.uSevenMugAxis.value as Vector3).set(...p.mugAxis);
-    (this.shared.uSevenMugSide.value as Vector3).set(...p.mugSide);
+    this.under.light(l);
   }
 
   /** The spotlight's circle and how far the light has narrowed (render/spotlight.ts). */
@@ -761,6 +760,8 @@ export class GameRenderer {
     const kinds = new Map<Material, [Mesh, Camera, Scene]>();
     // (the near field takes up a kind of piece's material when some are near)
     for (const a of this.assets) kinds.set(a.material, [new Mesh(a.lods[0], a.material), this.camera, this.scene]);
+    // (the diner's picture is drawn outside the frame: with the first one here, and again whenever its light changes)
+    for (const m of [...this.room.drawsWith(), ...this.seven.drawsWith()]) kinds.set(m.material as Material, [m, this.camera, this.scene]);
     for (const [scene, camera] of [[this.scene, this.camera], [this.hand.scene, this.hand.camera]] as const) {
       scene.traverse((o) => {
         const m = o as Mesh;
@@ -781,6 +782,11 @@ export class GameRenderer {
       }
     }
     if (!over()) this.compiled = true;
+  }
+
+  /** The title is gone: the detail of the surfaces, still being made if the title was up for a few frames only, is finished now. */
+  begin(): void {
+    finishGrain();
   }
 
   /** Redraw the text on signs (fonts arrived, or the language changed). */
@@ -951,6 +957,30 @@ export class GameRenderer {
   }
 
   /**
+   * For tests: the last frame's picture painted now, after frames that were advanced without painting (tests/e2e/
+   * paint.ts). What the game draws for itself in such frames, the diner's picture, was not painted either, so it is
+   * drawn again if any of it was made since the last time.
+   */
+  repaint(): void {
+    if (this.lost) return;
+    if (this.room.stats.steps !== this.roomPainted) this.room.stale();
+    this.room.ready(STEPS);
+    this.roomPainted = this.room.stats.steps;
+    this.seven.stale();
+    this.readySeven();
+    this.timePicture(1);
+  }
+
+  /** Table 7 as the eye sees it now, as the room stands to the plate (render/ending.ts turns and lifts it). */
+  private readySeven(): void {
+    const b = this.backdrop;
+    _v3.copy(this.shared.uCamPos.value as Vector3).applyMatrix3(b.uRoomRot.value);
+    _v3.y += b.uRoomLift.value;
+    _v4.copy(this.fwd).applyMatrix3(b.uRoomRot.value);
+    this.seven.ready(_v3, _v4, this.customer, this.daylight);
+  }
+
+  /**
    * For tests: what the last frame's scene costs to draw, in software rendering the work of the rasteriser too:
    * the scene drawn `n` times as the last frame drew it (made to finish each time by reading a pixel back), and
    * again without the donut's frosting and without the near field. Median milliseconds of each; the frosting's own
@@ -1011,7 +1041,8 @@ export class GameRenderer {
     const buf = this.gl.getDrawingBufferSize(_buf);
     // reduced motion takes the tilt-shift away (docs/SPEC.md, the comfort options)
     this.post.configure(PRESETS[this.presetId].post, buf.x, buf.y, this.bloom * 100, this.reduceFlashing, !this.reducedMotion);
-    this.shared.uFullRoom.value = PRESETS[this.presetId].fullRoom ? 1 : 0;
+    this.room.configure(PRESETS[this.presetId].room);
+    this.seven.configure(PRESETS[this.presetId].seven);
     const aspect = this.width / this.height;
     this.camera.aspect = aspect;
     this.camera.fov = verticalFov(this.hfov, aspect);
@@ -1834,6 +1865,7 @@ export class GameRenderer {
     if (spotFrom === 0 && this.spot.k > 0) saw('spotlight');
     if (spotMoved) this.applySpot();
     if (this.daylight.update(this.dayHeld ?? lightShare(sim), dt) || spotMoved) this.applyDaylight();
+    this.under.update(sim.world, view.u, view.v);
     this.beacons.update(sim, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
@@ -1876,7 +1908,6 @@ export class GameRenderer {
     // The customer at Table 7: the mug leaves the table while the small moment has it, the customer leans in
     // while the giant hand is out for the plate, and now and then (not with reduced motion) lifts the mug.
     this.customer.update(dt, this.moments.seen.mug, this.ending.seen.hand, this.reducedMotion);
-    this.applyCustomer();
     this.backdrop.uRoomRot.value.copy(this.ending.roomRot);
     this.backdrop.uRoomLift.value = this.ending.roomLift;
     this.backdrop.uRoomDrop.value = this.ending.roomDrop;
@@ -1922,7 +1953,11 @@ export class GameRenderer {
       return;
     }
     const gl = this.gl;
+    // The diner's picture, while its light changes, and Table 7's, when the player has walked a step or the customer
+    // moves: drawn once and kept, and counted with the frame that draws them.
     gl.info.reset();
+    this.room.ready(Math.ceil(dt * ROOM_STEPS_PER_S));
+    this.readySeven();
     // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
     // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
     // (the hand tools are put away; the fork is held out from the seat in first person) or travelling.
@@ -1960,6 +1995,8 @@ export class GameRenderer {
 
   dispose(): void {
     this.post.dispose();
+    this.room.letGo();
+    this.seven.letGo();
     this.placed.dispose();
     this.finds.dispose();
     this.moments.dispose();

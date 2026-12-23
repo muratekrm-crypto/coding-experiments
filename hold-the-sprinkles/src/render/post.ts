@@ -52,10 +52,13 @@ export interface PostQuality {
 }
 
 /** Bloom at the setting's 100%: the share of the blurred bright light added back over the scene. */
-export const BLOOM_GAIN = 0.32;
-/** Where light starts to bloom (after exposure, in the tone curve's units) and how soft the knee is. */
-export const BLOOM_THRESHOLD = 0.92;
-export const BLOOM_KNEE = 0.45;
+export const BLOOM_GAIN = 0.8;
+/**
+ * Where light starts to bloom (after exposure, in the tone curve's units) and how soft the knee is: above anything the
+ * room's light makes of glaze, candy and paper, so that lamps, neon and glints glow and no veil lies over the colours.
+ */
+export const BLOOM_THRESHOLD = 1.25;
+export const BLOOM_KNEE = 0.3;
 /** With reduced flashing: no light blooms as if it were brighter than this. */
 export const BLOOM_CAP_CALM = 1.6;
 const BLOOM_CAP = 24;

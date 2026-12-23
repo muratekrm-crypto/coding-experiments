@@ -96,7 +96,7 @@ describe('the Lost & Found shelf', () => {
       for (const k of taken) sim.s.finds[k] = FIND_TAKEN;
       frame(1);
       expect(view.shelved).toBe(taken.length);
-      expect(cornersOf(view), `finds ${taken.join(', ')}`).toEqual(taken.flatMap(onTheDonut));
+      expectSame(cornersOf(view), taken.flatMap(onTheDonut), `finds ${taken.join(', ')}`);
     }
   });
 });
@@ -132,25 +132,36 @@ function cornersOf(view: FindsView): number[] {
   return out;
 }
 
-/** Find `k` on the shelf, where the shelf stands in the diner. */
+/** Find `k` on the shelf, where the shelf stands in the diner: its triangles as they are drawn, last made first (MeshBuilder.join). */
 function onTheDonut(k: number): number[] {
   const b = piece(k);
   const prop = passProp('shelf');
   wrapOnto(b, prop.x / R_MAJOR, prop.y / R_TUBE, prop.facing);
-  return [...new Float32Array(b.pos)];
+  const p = new Float32Array(b.pos);
+  const out: number[] = [];
+  for (let t = b.idx.length - 3; t >= 0; t -= 3) for (const c of b.idx.slice(t, t + 3)) out.push(p[c * 3], p[c * 3 + 1], p[c * 3 + 2]);
+  return out;
+}
+
+/** The same numbers in the same order (said by where they first differ: there are tens of thousands). */
+function expectSame(got: readonly number[], want: readonly number[], what?: string): void {
+  expect(got.length, what).toBe(want.length);
+  expect(got.findIndex((x, i) => x !== want[i]), what).toBe(-1);
 }
 
 describe('nothing is made in the middle of play (D466)', () => {
   it('makes a find a frame from the first frame on, and none when one is uncovered, picked up or put back', () => {
     const sim = newSim();
     const { view, frame } = shelfView(sim);
-    const tri = vi.spyOn(MeshBuilder.prototype, 'tri');
+    // whatever a model is made of goes through one of these: a point of a surface, a triangle of its own
+    const made = [vi.spyOn(MeshBuilder.prototype, 'vert'), vi.spyOn(MeshBuilder.prototype, 'tri')];
     const moved = vi.spyOn(MeshBuilder.prototype, 'mapVertices');
-    const work = (): number => tri.mock.calls.length + moved.mock.calls.length;
+    const parts = (): number => made[0].mock.calls.length + made[1].mock.calls.length;
+    const work = (): number => parts() + moved.mock.calls.length;
     for (let i = 1; i <= FINDS.length; i++) {
-      const before = tri.mock.calls.length;
+      const before = parts();
       frame(1);
-      expect(tri.mock.calls.length, `frame ${i}`).toBeGreaterThan(before);
+      expect(parts(), `frame ${i}`).toBeGreaterThan(before);
       // one find: moved to its place on the shelf, and with the shelf to where that stands
       expect(moved.mock.calls.length, `frame ${i}`).toBe(2 * i);
     }
@@ -182,6 +193,6 @@ describe('nothing is made in the middle of play (D466)', () => {
     frame(1, 5);
     expect(view.drawn).toBe(1);
     expect(view.shelved).toBe(FINDS.length - 1);
-    expect(cornersOf(view)).toEqual(FINDS.flatMap((_, k) => (k === 5 ? [] : onTheDonut(k))));
+    expectSame(cornersOf(view), FINDS.flatMap((_, k) => (k === 5 ? [] : onTheDonut(k))));
   });
 });

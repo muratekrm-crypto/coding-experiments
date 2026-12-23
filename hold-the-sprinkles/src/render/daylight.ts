@@ -34,6 +34,8 @@ export interface Light {
   clear: [number, number, number];
   /** How thick the fog is (per metre). */
   fogDensity: number;
+  /** The sun through the window onto the far side of the room (room.ts). */
+  sun: [number, number, number];
   /** The street through the window, and the tint of the room's walls and booths. */
   window: [number, number, number];
   room: [number, number, number];
@@ -60,6 +62,7 @@ function lightOf(d: DaylightStage): Light {
     fog: hexLinear(...d.fog),
     clear: hexLinear(d.fog[0]),
     fogDensity: d.fogDensity,
+    sun: hexLinear(...d.sun),
     window: hexLinear(d.window),
     room: hexLinear(d.room),
     neon: d.neon,
@@ -76,14 +79,19 @@ export function stageAt(share: number): number {
   return DAYLIGHT.length - 1;
 }
 
-function blank(): Light {
-  return { key: [0, 0, 0], fill: [0, 0, 0], sky: [0, 0, 0], fog: [0, 0, 0], clear: [0, 0, 0], fogDensity: 0, window: [0, 0, 0], room: [0, 0, 0], neon: 0, exposure: 1 };
+/** A light with nothing in it yet, for mixLight to fill. */
+export function blankLight(): Light {
+  return { key: [0, 0, 0], fill: [0, 0, 0], sky: [0, 0, 0], fog: [0, 0, 0], clear: [0, 0, 0], fogDensity: 0, sun: [0, 0, 0], window: [0, 0, 0], room: [0, 0, 0], neon: 0, exposure: 1 };
 }
 
-const TRIPLES = ['key', 'fill', 'sky', 'fog', 'clear', 'window', 'room'] as const;
+const TRIPLES = ['key', 'fill', 'sky', 'fog', 'clear', 'sun', 'window', 'room'] as const;
 
-function mix(a: Light, b: Light, w: number, out: Light): void {
-  for (const f of TRIPLES) for (let i = 0; i < 3; i++) out[f][i] = a[f][i] + (b[f][i] - a[f][i]) * w;
+/** The light w of the way from a to b, every part of it in proportion, into `out`. */
+export function mixLight(a: Light, b: Light, w: number, out: Light): void {
+  for (let n = 0; n < TRIPLES.length; n++) {
+    const f = TRIPLES[n];
+    for (let i = 0; i < 3; i++) out[f][i] = a[f][i] + (b[f][i] - a[f][i]) * w;
+  }
   out.neon = a.neon + (b.neon - a.neon) * w;
   out.fogDensity = a.fogDensity + (b.fogDensity - a.fogDensity) * w;
   out.exposure = a.exposure + (b.exposure - a.exposure) * w;
@@ -94,20 +102,32 @@ export class DaylightClock {
   /** The stage shown, or being eased into. */
   stage = 0;
   /** What is drawn this frame. */
-  readonly now: Light = blank();
+  readonly now: Light = blankLight();
+  /** What the light eases from (the light it was in when the step was crossed); at rest nobody reads it. */
+  readonly from: Light = blankLight();
+  /** How far it has eased from there into `stage`'s own light: `now` is that far between the two. 1 at rest. */
+  eased = 1;
+  /** Counts up whenever an ease begins or the light is set at once: `from` and `to` are the same lights as long as it stays. */
+  turn = 0;
   /** Progress of the ease into `stage`, 0 to 1. */
   private k = 1;
-  private readonly from: Light = blank();
 
   constructor() {
     this.snap(0);
+  }
+
+  /** What the light eases into, or is. */
+  get to(): Light {
+    return STAGE_LIGHT[this.stage];
   }
 
   /** Start in the stage for this share at once (a shift loaded or begun). */
   snap(share: number): void {
     this.stage = stageAt(share);
     this.k = 1;
-    mix(STAGE_LIGHT[this.stage], STAGE_LIGHT[this.stage], 0, this.now);
+    this.eased = 1;
+    this.turn++;
+    mixLight(STAGE_LIGHT[this.stage], STAGE_LIGHT[this.stage], 0, this.now);
   }
 
   /**
@@ -118,16 +138,18 @@ export class DaylightClock {
     const want = stageAt(share);
     if (want !== this.stage) {
       // a step crossed: ease from whatever is drawn now
-      mix(this.now, this.now, 0, this.from);
+      mixLight(this.now, this.now, 0, this.from);
       this.stage = want;
       this.k = 0;
+      this.turn++;
     }
     if (this.k >= 1) return false;
     this.k = Math.min(1, this.k + dt / STAGE_EASE);
     const to = STAGE_LIGHT[this.stage];
     // at the end of the ease the light is the stage's own, to the last bit
-    if (this.k >= 1) mix(to, to, 0, this.now);
-    else mix(this.from, to, this.k * this.k * (3 - 2 * this.k), this.now);
+    this.eased = this.k >= 1 ? 1 : this.k * this.k * (3 - 2 * this.k);
+    if (this.k >= 1) mixLight(to, to, 0, this.now);
+    else mixLight(this.from, to, this.eased, this.now);
     return true;
   }
 }
