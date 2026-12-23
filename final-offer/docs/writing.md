@@ -1,0 +1,62 @@
+# Final Offer: writing guide
+
+## The voice
+
+Dry, warm, fast. The narrator is on nobody's side and likes everybody. A joke is one plain sentence that means exactly what it says, one step to the side of what you expected. No exclamation of its own funniness, no winks.
+
+Lengths: a trick at most 12 words (a stage direction plus a quote may take 16), a customer at most 14, Hikmet the tea man at most 16. Shorter is better. British spelling. Curly quotes for speech; stage directions without quotes.
+
+## What works (keep to this level)
+
+| For | Line |
+|---|---|
+| Special Price | “Special price. Today only. Also tomorrow.” |
+| | “This is my morning price.” (It is four in the afternoon.) |
+| Silly Price | You say a number. A pigeon falls off the roof. |
+| Pour Tea | “Tea. No, no, you already said yes.” |
+| Come Back, My Friend! | You run out in your socks. “MY FRIEND!” |
+| Sit, Sit! | You push a stool behind their knees. Physics does the rest. |
+| Fine. Go. | “Go. The door is there. It is a very cheap door.” |
+| Swear on My Mother | “On my mother!” (Your mother, two shops down: “WHAT?”) |
+| It Belonged to a Sultan | “A sultan sat on this.” (It is a lamp.) |
+| Lower Your Voice | “Do not tell the others.” There are no others. |
+| Miss Just-Looking, leaving | She looks at the next shop. Hard. |
+| … at a silly price | “I’m just looking at the number. It’s a lot of number.” |
+| The Man on the Phone, home | “She says get it, but look sad.” |
+| Mr. Half-Price, entering | “Half.” You have not said a price yet. “Half of whatever it is.” |
+| The Contrarian, fainting | “I refuse to faint.” He faints. “I’m not fainting,” says the floor. |
+| The Napper, high price | He wakes up, hears the price, and goes back to sleep on purpose. |
+| The Critic, gone | “Two stars. The tea was hot.” |
+| The Gambler, ruined | He has bet his hat, his house, and his other hat. |
+| Auntie Pockets, paying | She pays with your own coins. They are still warm. |
+
+## How a character stays a character
+
+Every customer has one obsession, and every line of theirs passes through it: the phone, the half, the nap, the review. If a line could be said by somebody else, throw it away. They are never stupid; they are very consistent.
+
+Each customer needs, at least:
+
+| Key | When | Lines |
+|---|---|---|
+| `hi` | they walk in (first time) | 2 |
+| `again` | they walk in and remember you (sold dear, sold cheap, walked out, was family) | 4 |
+| `back` | a step back | 4 |
+| `home` | they come home | 3 |
+| `lo` `mid` `hi$` | the price goes up: cheap, dear, absurd | 2 + 3 + 3 |
+| `door` | they stand on the doorstep | 2 |
+| `shake` | between two shakes | 2 |
+| `gone` | they leave for good | 2 |
+| `sold` | they pay | 3 |
+| `soft` | their soft spot is touched | 1 |
+| `stool` | their gift works, from the stool | 3 |
+
+A trick needs 3 lines, the most common ones (Special Price, Silly Price, Pour Tea) 8.
+
+## Rules
+
+- What is funny is what people **do**, want or cannot admit. Never where they come from, what they believe, how they speak, look, or earn. No accents. No “mysterious East”. No jokes about anyone being cheated: customers enjoy the theatre as much as you do, and they always get what they came for.
+- No real brands, people, films, games, songs, politics, religion, alcohol, or memes. Nothing that needs a year to be understood.
+- Nobody is called sir, madam, brother or sister as a joke about politeness; “my friend” is what this shopkeeper says to everyone.
+- Turkish names and objects (Rıfat, Nazlı, Hikmet, çay as tea) appear as themselves, spelled right, unexplained and unmocked.
+- A line never explains the rules. Rules have their own, plain sentences: subject, verb, number. One word per thing: *back, closer, home, tile, doorstep, bead, string, quick, shake, favour, regular, soft spot*.
+- Read every line aloud after the line that came before it. If it still works the tenth time, keep it.
