@@ -277,7 +277,7 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 - `matrixWorld` is yours: nothing updates it. Whoever culls by hand sets `frustumCulled = false`.
 - What throws a shadow needs a second mesh in `casters` with `materials.get({ depth: true, … })`. After a movement call `ctx.view.touch(z, radius)`, or the shadow stays behind.
 - `ctx.view.passes.add((camera, pass, detail) => …)` runs before each view is drawn: `eye`, `mirror`, and for the sun `inside` (up to three times, once per kind of way in), `outside` and `front`. Set `visible` and `instanceCount` there. `detail` stretches the distances at which light versions begin.
-- Everything on the graphics card is freed by whoever made it. After 200 rounds of coming and going the numbers in `__sc.perf()` have to be the old ones.
+- Everything on the graphics card is freed by whoever made it. After many rounds of coming and going the numbers in `__sc.perf()` have to be the old ones (`tests/render/browser.mjs`: 60 rounds every time, 200 at a milestone).
 
 ### 7.1 Packs
 

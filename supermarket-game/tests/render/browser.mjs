@@ -3,7 +3,7 @@
  *
  *     node tests/render/browser.mjs                       everything
  *     node tests/render/browser.mjs variants costs        only these parts
- *     node tests/render/browser.mjs rounds --rounds 200
+ *     node tests/render/browser.mjs rounds --rounds 200    60 unless given: what is left behind once shows in those too
  *
  * variants   every way to draw a thing, in both looks and on all levels: no message, and within the budgets
  * rounds     furniture, rooms, looks and exhibits come and go, the context is lost, the window changes: nothing stays behind
@@ -12,7 +12,7 @@
 import { parseArgs } from 'node:util';
 import { openGame } from '../../tools/lib/browser.mjs';
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { rounds: { type: 'string', default: '200' } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { rounds: { type: 'string', default: '60' } } });
 const PARTS = { variants, rounds, costs };
 const BUDGET = { calls: 250, triangles: 900_000, textureMB: 260 };
 let failures = 0;
