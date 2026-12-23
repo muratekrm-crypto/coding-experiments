@@ -3,13 +3,7 @@ import type { Beat, Case, Query } from '../../story/types.ts';
 
 /** While the old man only sits there, the son does the talking. */
 const onBench = (q: Query): boolean => q.here('silas') === 'bench' && q.verdict('c01', 'sidney') !== 'refused';
-const sonAnswers: Beat[] = [
-  { mood: 'scarf', who: 'silas' },
-  {
-    if: q => q.said('c01.sidney.for.b'), then: [{ say: 'c01.sidney.for.c' }],
-    else: [{ if: q => q.said('c01.sidney.for.a'), then: [{ say: 'c01.sidney.for.b' }], else: [{ say: 'c01.sidney.for.a' }] }],
-  },
-];
+const sonAnswers: Beat[] = [{ mood: 'scarf', who: 'silas' }, { say: 'c01.sidney.for', round: true }];
 /** The same few seconds, whoever brings them to him. */
 const turnsRound: Beat[] = [
   { mood: 'back', who: 'silas' }, { act: 'clack', who: 'silas' }, { mood: 'teeth', who: 'silas' }, { say: 'c01.silas.first' }, { say: 'c01.silas.sixty' },

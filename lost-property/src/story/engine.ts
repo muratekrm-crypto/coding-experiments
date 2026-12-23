@@ -658,7 +658,7 @@ export class Story {
   private run(beats: Beat[]): void { for (const b of beats) this.beat(b); }
   private beat(b: Beat): void {
     if ('if' in b) return this.run(b.if(this.q) ? b.then : b.else ?? []);
-    if ('say' in b) return this.say(b.say, b);
+    if ('say' in b) return b.round ? this.sayNext(b.say, b.who, true, b) : this.say(b.say, b);
     if ('arrive' in b) return this.arrive(b.arrive, b.at ?? 'hatch');
     if ('leave' in b) return this.leave(b.leave, b.how);
     if ('call' in b) return this.at(b.call) === 'away' ? this.arrive(b.call, 'hatch') : this.toHatch(b.call, b);
@@ -751,10 +751,10 @@ export class Story {
     const key = this.find(who, [name]);
     if (beats) this.run(beats); else if (key) this.say(key, { who });
   }
-  private sayNext(key: Key, who: PersonId, round = false): void {
+  private sayNext(key: Key, who?: PersonId, round = false, how: Saying = {}): void {
     const n = Math.max(1, this.ix.strings.list(key).length), turn = this.save.turns[key] ?? 0;
     this.save.turns[key] = round ? (turn + 1) % n : Math.min(turn + 1, n);
-    this.sayLine(key, Math.min(turn, n - 1), { who });
+    this.sayLine(key, Math.min(turn, n - 1), { ...how, ...(who ? { who } : {}) });
   }
   private sayIf(key: Key): boolean { const is = this.ix.strings.has(key); if (is) this.say(key, {}); return is; }
   private say(key: Key, how: Saying): void { for (let i = 0; i < Math.max(1, this.ix.strings.list(key).length); i++) this.sayLine(key, i, how); }

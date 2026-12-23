@@ -67,10 +67,10 @@ export const c02: Case = {
       moods: { 'show.c02.letter': 'letter', 'show.tom.dad': 'boots', 'show.tom.ran': 'boots', 'try.c02.coat': 'c02.coat', wrong: 'boots', settled: 'boots' },
       scenes: {
         after: [
-          { take: 'c02.letter', by: 'pruett' }, { mood: 'c02.coat', who: 'pruett' }, { act: 'feels-pocket', who: 'pruett' }, { say: 'c02.pruett.home', mood: 'window' },
+          { take: 'c02.letter', by: 'pruett' }, { mood: 'c02.coat', who: 'pruett' }, { act: 'feels-pocket', who: 'pruett' }, { say: 'c02.pruett.home', mood: 'c02.coat+window' },
           {
             if: q => q.here('tom') !== 'away',
-            then: [{ say: 'c02.tom.two' }, { say: 'c02.pruett.bag', mood: 'smile' }, { take: 'c02.mints', by: 'tom' }, { leave: 'pruett' }, { leave: 'tom' }],
+            then: [{ say: 'c02.tom.two' }, { act: 'gives-bag', who: 'pruett' }, { say: 'c02.pruett.bag', mood: 'c02.coat+smile' }, { take: 'c02.mints', by: 'tom' }, { leave: 'pruett' }, { leave: 'tom' }],
             else: [{ take: 'c02.mints', by: 'pruett' }, { leave: 'pruett' }],
           },
         ],

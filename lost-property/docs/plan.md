@@ -40,7 +40,7 @@ spoiler-free pictures and lines to the user.
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| 1.1 | 4 | People: Silas, Tom, Pruett | `src/people/{silas,tom,pruett}.ts` | 0.8 | sheet of all moods beside the anchors | doing |
+| 1.1 | 4 | People: Silas, Tom, Pruett | `src/people/{silas,tom,pruett}.ts` | 0.8 | sheet of all moods beside the anchors | done |
 | 1.2 | 4 | People: Violet, Tilda, Tarrant | `src/people/{violet,tilda,tarrant}.ts` | 0.8 | same | done |
 | 1.3 | 4 | Things: teeth, both cigarette cases, steel spectacles | `src/cases/{c01,c04}/things.ts`, `src/finds/spectacles.ts` | 0.1 | `tools/sheet.mjs`: every side high/low; every clue legible at 1080p and 720p | todo |
 | 1.4 | 4 | Things: overcoat with pockets, ring; the gifts of the ninety-day shelf | `src/cases/{c02,c03}/things.ts`, `src/things/gifts.ts` | 0.1 | same | todo |

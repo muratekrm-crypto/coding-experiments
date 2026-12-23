@@ -400,7 +400,7 @@ test('hints: three steps for every open question, and none for what must be foun
 
 test('only poses are asked for that the portraits have', () => {
   const POSES: Record<string, string> = {
-    sidney: 'salesman glance shut sheepish', silas: 'scarf c01.teeth down back teeth', tom: 'sorry c02.coat shelf.coat pockets found', pruett: 'letter boots window c02.coat smile',
+    sidney: 'salesman glance shut sheepish', silas: 'scarf c01.teeth down back teeth', tom: 'sorry c02.coat shelf.coat pockets found', pruett: 'letter boots window c02.coat c02.coat+window c02.coat+smile',
     violet: 'corrects cornered c03.ring glove shelf.ring', nora: 'laugh remember ring ribbon', tilda: 'sells reads biscuit nobiscuit still', tarrant: 'opens compares well alone',
   };
   const ix = new Index(game), wrong: string[] = []; let seen = 0;

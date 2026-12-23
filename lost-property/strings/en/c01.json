@@ -43,11 +43,7 @@
     },
     "try.c01.teeth": "Not so soon after breakfast.",
     "bench": "Not in front of people.",
-    "for": {
-      "a": "You can ask me. I like being asked.",
-      "b": "He says no. You can see it in the cap.",
-      "c": "He’ll tell me at home. With a pencil."
-    },
+    "for": ["You can ask me. I like being asked.", "He says no. You can see it in the cap.", "He’ll tell me at home. With a pencil.", "He heard you. That’s him shouting.", "That was a yes. Or it’s the wool."],
     "good": ["They’re Dad’s.", "He won’t come up. Since Thursday he’ll only sell you lamb."],
     "weak": ["“Refused.” It doesn’t say what for.", "Dad. It’ll have to be you."],
     "wrong": "There you are, Dad. Now turn round.",

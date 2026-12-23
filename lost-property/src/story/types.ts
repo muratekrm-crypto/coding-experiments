@@ -100,7 +100,7 @@ export type By = 'letter' | 'paper' | 'phone' | 'tube';
 
 /** One step of a scene. Lines wait for the player's click; nothing is ever skipped on its own. */
 export type Beat =
-  | { say: Key; who?: PersonId; mood?: Mood; by?: By } // all lines of the key; the speaker is found in the key
+  | { say: Key; who?: PersonId; mood?: Mood; by?: By; /** one line each time it comes, in turn */ round?: true } // otherwise all lines of the key; the speaker is found in the key
   | { mood: Mood; who?: PersonId }
   | { arrive: PersonId; at?: Exclude<Place, 'away'> } // default: the hatch; whoever stands there sits down
   | { leave: PersonId; how?: string }
