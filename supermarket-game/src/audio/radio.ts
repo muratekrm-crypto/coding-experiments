@@ -143,17 +143,14 @@ export function placeIn(track: Track, time: number): { section: string; bar: num
 
 /* ------------------------------------------------------------------ in the room */
 
-const RADIO = /radio/;
-/** Without counter and without radio: where one expects it, beside the door. */
+/** Without a radio: where one expects it, beside the door. */
 const USUAL: Spot = { x: 6.6, y: 1.1, z: -1.4 };
 
-/** The radio, if there is one among the furniture; else the end of the counter where the clerk can reach the knob. */
+/** The loudspeaker of the radio, which stands on a piece of furniture and goes with it. */
 export function radioSpot({ shop }: Pick<WorldState, 'shop'>): Spot {
-  const pieces = Object.values(shop.furniture);
-  const own = pieces.find(({ kind }) => RADIO.test(kind));
-  if (own) return { x: own.x, y: Math.min(1.6, furniture.get(own.kind).h), z: own.z };
-  const counter = pieces.find(({ kind }) => furniture.get(kind).till);
-  if (!counter) return USUAL;
-  const { w, d } = furniture.get(counter.kind);
-  return { ...toWorld({ x: w / 2 - 0.25, z: 0.2 - d / 2 }, counter), y: 1.05 };
+  for (const piece of Object.values(shop.furniture)) {
+    const { radio } = furniture.get(piece.kind);
+    if (radio) return { ...toWorld(radio, piece), y: radio.y };
+  }
+  return USUAL;
 }

@@ -64,9 +64,11 @@ export function whyNotHere(state: WorldState, derived: Derived, wish: Wish): Rea
 
   if (spec.stands === 'ceiling') {
     if (room.roof === 'sky') return 'needs_ceiling';
-    return others.some((other) => hangs(other) && overlaps(areaOf(other), area)) ? 'furniture_in_the_way' : null;
+    return others.some((other) => furniture.get(other.kind).stands === 'ceiling' && overlaps(areaOf(other), area)) ? 'furniture_in_the_way' : null;
   }
-  if (spec.stands === 'wall' && !hasWallBehind(derived.walls, area, wish, spec.h)) return 'needs_wall';
+  if (leans(wish) && !hasWallBehind(derived.walls, area, wish, topOf(wish))) return 'needs_wall';
+  if (others.some((other) => isAboveAnother(wish, other) && overlaps(areaOf(other), area))) return 'furniture_in_the_way';
+  if (spec.stands === 'hung') return null;
   if (isInDoorway(area)) return 'blocks_door';
   const standing = others.filter((other) => !hangs(other));
   if (standing.some((other) => overlaps(areaOf(other), area))) return 'furniture_in_the_way';
@@ -78,16 +80,38 @@ export function whyNotHere(state: WorldState, derived: Derived, wish: Wish): Rea
 
 /** The same question for the whole shop as it stands, after a wall has gone or come. */
 export function isShopSound(state: WorldState, derived: Derived): boolean {
-  const standing = Object.values(state.shop.furniture).filter((piece) => !hangs(piece));
-  const lean = standing.filter(({ kind }) => furniture.get(kind).stands === 'wall');
+  const pieces = Object.values(state.shop.furniture);
+  const standing = pieces.filter((piece) => !hangs(piece));
   return (
-    lean.every((piece) => hasWallBehind(derived.walls, areaOf(piece), piece, furniture.get(piece.kind).h)) &&
+    pieces.filter(leans).every((piece) => hasWallBehind(derived.walls, areaOf(piece), piece, topOf(piece))) &&
     isAllInReach(derived.freeFloor, standing, peopleOf(state))
   );
 }
 
-export function hangs({ kind }: Pick<Piece, 'kind'>): boolean {
-  return furniture.get(kind).stands === 'ceiling';
+type OfKind = Pick<Piece, 'kind'>;
+
+/** From the ceiling or on a wall: the floor below is free. */
+export function hangs({ kind }: OfKind): boolean {
+  const { stands } = furniture.get(kind);
+  return stands === 'ceiling' || stands === 'hung';
+}
+
+/** Needs a wall behind it. */
+function leans({ kind }: OfKind): boolean {
+  const { stands } = furniture.get(kind);
+  return stands === 'wall' || stands === 'hung';
+}
+
+function topOf({ kind }: OfKind): number {
+  const { bottom = 0, h } = furniture.get(kind);
+  return bottom + h;
+}
+
+/** One of the two is hung on a wall, and they would touch if they were in the same place. Lamps hang further out. */
+function isAboveAnother(one: OfKind, other: OfKind): boolean {
+  const [a, b] = [furniture.get(one.kind), furniture.get(other.kind)];
+  if ((a.stands !== 'hung' && b.stands !== 'hung') || a.stands === 'ceiling' || b.stands === 'ceiling') return false;
+  return (a.bottom ?? 0) < topOf(other) && (b.bottom ?? 0) < topOf(one);
 }
 
 export function areaOf(piece: Standing): Rect {

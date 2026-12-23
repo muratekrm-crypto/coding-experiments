@@ -110,7 +110,7 @@ export function buildGrid(state: WorldState, derived: Derived): WalkGrid {
   const own = Object.keys(shop.rooms) as RoomId[];
   for (const piece of Object.values(shop.furniture)) {
     const spec = furniture.get(piece.kind);
-    if (spec.stands !== 'ceiling') solids.push(footprint(spec, piece));
+    if (spec.stands !== 'ceiling' && spec.stands !== 'hung') solids.push(footprint(spec, piece));
   }
   for (const door of doors) solids.push(...leafOf(door, solids));
   const text = `${solids.map(({ x, z }) => `${x},${z}`).join(' ')} ${own.map((id) => `${id}:${shop.rooms[id]?.use}`).join(' ')}`;

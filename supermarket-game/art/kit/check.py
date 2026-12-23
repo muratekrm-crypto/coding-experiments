@@ -101,8 +101,10 @@ def size(built):
     if not d.overhang:
         for k in (0, 1):
             c = (hi[k] + lo[k]) / 2
+            if k == 1 and d.stands == "hung":
+                c = hi[1] - d.wall
             if abs(c) > t:
-                out.append(f"origin: the middle is {c * 1000:.0f} mm off in {'xy'[k]}, it should be the middle of the footprint")
+                out.append(f"origin: the {'back' if k == 1 and d.stands == 'hung' else 'middle'} is {c * 1000:.0f} mm off in {'xy'[k]}, it should be at the {'wall' if k == 1 and d.stands == 'hung' else 'middle of the footprint'}")
     elif abs(hi[0] + lo[0]) / 2 > t:
         out.append(f"origin: the middle is {(hi[0] + lo[0]) * 500:.0f} mm off in x, it should be the middle of the footprint")
     return out
@@ -297,7 +299,8 @@ def levels(built):
     out = []
     if "levels" not in spec:
         return out
-    occ = Occluder([q for _, q in _all_parts(built)], 10.0)
+    # a closed door is in nobody's way: it opens before a hand goes in
+    occ = Occluder([q for where, q in _all_parts(built) if not where.startswith(("door", "handle"))], 10.0, glass=True)
     V, cast = occ.V, occ.tree.ray_cast
     for k, l in enumerate(spec["levels"]):
         a = math.radians(90 * l["side"])

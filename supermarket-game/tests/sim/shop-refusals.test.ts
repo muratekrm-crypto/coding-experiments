@@ -112,6 +112,7 @@ const cases = {
   needs_wall() {
     const sim = shopWith({ cash: 1e6 });
     refused(sim, { type: 'furniture.buy', kind: 'wall_shelf', x: 1.5, z: -3.25, rot: 0 }, 'needs_wall');
+    refused(sim, { type: 'furniture.buy', kind: 'wall_clock', x: 1.75, z: -3.25, rot: 0 }, 'needs_wall');
     // Turned away from the wall, and in front of the window.
     refused(sim, { type: 'furniture.buy', kind: 'wall_shelf', x: 1.5, z: -5.75, rot: 2 }, 'needs_wall');
     refused(sim, { type: 'furniture.buy', kind: 'wall_shelf', x: 2.5, z: -0.25, rot: 2 }, 'needs_wall');
@@ -135,9 +136,16 @@ const cases = {
     refused(sim, { type: 'carton.put', x: 6, z: -4, heading: 0 }, 'furniture_in_the_way');
     must(sim, { type: 'furniture.buy', kind: 'pendant_lamp', x: 2.25, z: -2.25, rot: 0 });
     refused(sim, { type: 'furniture.buy', kind: 'pendant_lamp', x: 2.25, z: -2.25, rot: 1 }, 'furniture_in_the_way');
+    // A clock hangs above a shelf and beside a lamp, but not in another clock. A shelf fits below it.
+    must(sim, { type: 'furniture.buy', kind: 'wall_clock', x: 3.75, z: -5.75, rot: 0 });
+    must(sim, { type: 'furniture.buy', kind: 'pendant_lamp', x: 3.75, z: -5.75, rot: 0 });
+    must(sim, { type: 'furniture.buy', kind: 'wall_shelf', x: 3.5, z: -5.75, rot: 0 });
+    refused(sim, { type: 'furniture.buy', kind: 'wall_clock', x: 3.75, z: -5.75, rot: 0 }, 'furniture_in_the_way');
     // A shelf leans on the wall that would have to come down.
-    const rich = shopWith({ cash: 1e6, furniture: [{ kind: 'wall_shelf', x: 7.75, z: -3, rot: 3 }] });
-    refused(rich, { type: 'room.buy', room: 'tailor' }, 'furniture_in_the_way');
+    for (const leaning of [{ kind: 'wall_shelf' as const, x: 7.75, z: -3, rot: 3 as const }, { kind: 'wall_clock' as const, x: 7.75, z: -3.25, rot: 3 as const }]) {
+      const rich = shopWith({ cash: 1e6, furniture: [leaning] });
+      refused(rich, { type: 'room.buy', room: 'tailor' }, 'furniture_in_the_way');
+    }
   },
   carton_in_the_way: () => refused(shopWith({ cartons: [carton(PEAS, 3, -3)] }), { type: 'furniture.buy', kind: 'low_aisle_shelf', x: 3, z: -3, rot: 0 }, 'carton_in_the_way'),
   somebody_there() {

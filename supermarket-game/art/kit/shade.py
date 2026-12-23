@@ -32,7 +32,7 @@ def hemisphere(n):
 class Occluder:
     """Everything that throws shade on a piece: its own parts and the planes of the building it touches."""
 
-    def __init__(self, parts, reach, planes=(), lift=0.0015, ghosts=True):
+    def __init__(self, parts, reach, planes=(), lift=0.0015, ghosts=True, glass=False):
         from mathutils import Vector
         from mathutils.bvhtree import BVHTree
         self.V = Vector
@@ -50,7 +50,7 @@ class Occluder:
 
         for p in parts:
             for f in p.f:
-                if f.flags & GLASS:
+                if f.flags & GLASS and not glass:
                     continue
                 add([p.v[i] for i in f.i], p.sheet, 1.0)
             if ghosts:
@@ -102,8 +102,8 @@ def surroundings(d):
     out = []
     if d.stands in ("floor", "wall", "opening"):
         out.append(("z", 0.0))
-    if d.stands == "wall":
-        out.append(("y", dp / 2))
+    if d.wall is not None:
+        out.append(("y", d.wall))
     if d.stands == "opening":
         out += [("x", -w / 2), ("x", w / 2), ("z", h)]
     if d.stands == "ceiling":

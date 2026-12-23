@@ -6,13 +6,14 @@ import type { FurnitureSpec, Ink } from '../../data/types';
 import { CELL, footprint, isInside, runsAlongX, toTurn, toWorld, type Placed, type Point, type Rect } from '../../shared/grid';
 import { forward, headingOfTurn, headingTo } from '../../shared/heading';
 import type { Body } from '../../sim/state/people';
+import { hangs } from '../../sim/systems/placing';
 import { cartonsInRacks, insideOf, slotId, type Carton, type Piece } from '../../sim/state/shop';
 import type { Derived, WorldState } from '../../sim/types';
 import { markOf } from './goods';
 import type { Pen } from './pen';
 
 const GROUP_INK: Record<FurnitureSpec['group'], Ink> = {
-  shelving: 'mint', display: 'butter', counters: 'apricot', storage: 'sand', light: 'lamp',
+  shelving: 'mint', display: 'butter', counters: 'apricot', storage: 'sand', light: 'lamp', signs: 'coral', comfort: 'leaf', cold: 'sky',
 };
 const ROLE_INK: Record<Body['role'], Ink> = { shopper: 'berry', staff: 'bottle', pedestrian: 'clay' };
 
@@ -102,11 +103,11 @@ function strip(at: Placed, half: number, a: number, b: number, c: number, d: num
   return { x: [Math.min(one.x, other.x), Math.max(one.x, other.x)], z: [Math.min(one.z, other.z), Math.max(one.z, other.z)] };
 }
 
-/** What hangs from the ceiling is a small circle on top. */
+/** What hangs is a small circle on top. */
 export function drawFurniture(pen: Pen, { shop }: WorldState): void {
   const inRacks = cartonsInRacks(shop);
   const pieces = Object.values(shop.furniture).map((piece) => ({ piece, spec: furniture.get(piece.kind) }));
-  for (const { piece, spec } of pieces.filter((entry) => entry.spec.stands !== 'ceiling')) {
+  for (const { piece, spec } of pieces.filter((entry) => !hangs(entry.piece))) {
     pen.rect(footprint(spec, piece), { fill: GROUP_INK[spec.group], line: 'ink', width: 1.5 });
     for (const side of spec.access) {
       const at = { ...piece, rot: toTurn(piece.rot + side) };
@@ -120,7 +121,7 @@ export function drawFurniture(pen: Pen, { shop }: WorldState): void {
     pen.text(hasRoomForName ? `${piece.id} ${spec.name}` : String(piece.id), back, { size: hasRoomForName ? 12 : 10, bold: true, on: GROUP_INK[spec.group] });
     drawPoints(pen, piece, spec);
   }
-  for (const { piece } of pieces.filter((entry) => entry.spec.stands === 'ceiling')) {
+  for (const { piece } of pieces.filter((entry) => hangs(entry.piece))) {
     pen.circle(piece, 9 / pen.scale, { fill: piece.on ? 'lamp' : 'milk', line: 'ink' });
     pen.text(String(piece.id), piece, { size: 10, bold: true });
   }

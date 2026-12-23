@@ -1,0 +1,24 @@
+{
+  "department_sign": {
+    "name": "Department sign",
+    "price": 1200,
+    "w": 1, "d": 0.5, "h": 1,
+    "stands": "ceiling",
+    "sight": 0,
+    "access": [],
+    "colours": [
+      { "part": "board", "inks": ["bottle", "tomato", "teal", "navy", "mustard", "milk"] }
+    ]
+  },
+  "blackboard": {
+    "name": "Blackboard",
+    "price": 900,
+    "w": 0.5, "d": 0.5, "h": 1.15,
+    "stands": "floor",
+    "sight": 1.1,
+    "access": [0, 2],
+    "colours": [
+      { "part": "frame", "inks": ["oak", "pine", "walnut", "tomato", "teal"] }
+    ]
+  }
+}

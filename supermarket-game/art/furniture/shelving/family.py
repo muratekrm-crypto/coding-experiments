@@ -69,4 +69,4 @@ def makers_plate(at, name="EIDE & SON", line="Ternsea   No. 7"):
     """The carpenter's enamel plate."""
     if not near():
         return None
-    return nameplate(name, at, 0.15, 0.040, "enamel_bottle", "enamel_paper", line=line, text_height=0.0125)
+    return nameplate(name, at, 0.15, 0.040, "enamel_bottle", "enamel_paper", line=line, text_height=0.0125, fine=0.035)

@@ -221,7 +221,7 @@ class Stage:
         elif kind == "brushed":
             stretch, scale, amount, bump = (0.02, 1), 900, 0.2 * k, 0.12 * k
         elif kind == "terrazzo":
-            stretch, scale, amount, bump = (1, 1), 55, 0.5, 0.0
+            stretch, scale, amount, bump = (1, 1), 64 / size, 0.34 * k, 0.0
         elif kind == "card":
             stretch, scale, amount, bump = (0.10, 1), 330, 0.10, 0.12
         elif kind in ("paper", "plaster", "weave", "knit", "denim", "rubber", "stone", "leather", "hammered"):
@@ -234,7 +234,7 @@ class Stage:
         if kind != "terrazzo":
             t.inputs["Detail"].default_value = 3
         nt.links.new(mp.outputs[0], t.inputs["Vector"])
-        fac = t.outputs["Distance"] if kind == "terrazzo" else t.outputs[0]
+        fac = t.outputs["Color"] if kind == "terrazzo" else t.outputs[0]     # chips of stone, each with a tone of its own
         r = n.new("ShaderNodeMapRange")
         r.inputs[1].default_value, r.inputs[2].default_value = 0.3, 0.7
         r.inputs[3].default_value, r.inputs[4].default_value = 1 - amount, 1 + amount * 0.45
@@ -316,7 +316,7 @@ class Stage:
             nt.links.new(b.outputs[0], add.inputs[0]); nt.links.new(em.outputs[0], add.inputs[1])
             last = add.outputs[0]
             if flags & LAMP:
-                e2 = n.new("ShaderNodeEmission"); e2.inputs[0].default_value = (1, .8, .5, 1); e2.inputs[1].default_value = 1.2
+                e2 = n.new("ShaderNodeEmission"); nt.links.new(color, e2.inputs[0]); e2.inputs[1].default_value = 1.0      # as in the game: its ink once more
                 a2 = n.new("ShaderNodeAddShader")
                 nt.links.new(last, a2.inputs[0]); nt.links.new(e2.outputs[0], a2.inputs[1])
                 last = a2.outputs[0]
@@ -542,12 +542,12 @@ def sheet(built, path, label=None, tints=None, tile=560, samples=40, look="game"
     if d.kind == "goods" and not (closeup or built.extra.get("closeup")):
         closeup = dict(at=(0, -dp / 2, h * .8), distance=max(w, h) * 1.6, yaw=28, pitch=20)
     big = max(w, h, dp)
-    wall = dp / 2 + 0.002 if d.stands == "wall" else None
+    wall = d.wall + 0.002 if d.wall is not None else None
     hole = (w / 2, h, -dp / 2 + 0.012, dp / 2 - 0.012) if d.stands == "opening" else None
-    st = Stage(look, wall=wall, samples=samples, opening=hole)
+    st = Stage(look, wall=wall, samples=samples, opening=hole, floor=None if d.stands in ("ceiling", "hung") else "floor")     # lamps are seen from below
     if hasattr(st, "floor_ao"):
         st.floor_ao.inputs["Distance"].default_value = min(0.6, big * 0.5)
-    c = (0, 0, h / 2)
+    c = (0, d.wall - dp / 2 if d.stands == "hung" else 0, h / 2)
     r = math.sqrt(w * w + h * h + dp * dp) / 2
     fov = 28.0
     dist = r / math.sin(math.radians(fov / 2)) * 1.06

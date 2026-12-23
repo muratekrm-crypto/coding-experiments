@@ -12,7 +12,8 @@ export function checkFurniture(content: Content, report: Report): void {
     name: text(24),
     price: nullOr(steps(5, 0, 1_000_000)),
     w: steps(CELL, CELL, 6), d: steps(CELL, CELL, 6), h: number(0.05, 3.2),
-    stands: oneOf(['floor', 'wall', 'ceiling']),
+    stands: oneOf(['floor', 'wall', 'ceiling', 'hung']),
+    bottom: optional(number(0.3, 3)),
     sight: number(0, 3.2),
     access: list(side, 0, 4),
     storage: optional(oneOf(STORAGE, 'storage')),
@@ -31,6 +32,7 @@ export function checkFurniture(content: Content, report: Report): void {
     })),
     colours: optional(list(object({ part: text(20), inks: list(oneOf(Object.keys(content.palette), 'ink'), 1) }), 1, 3)),
     lamp: optional(object({ y: number(0, 3.2), reach: number(0.5, 10), strength: number(0.1, 5) })),
+    radio: optional(place),
     watts: optional(number(1, 5000)),
     cards: optional(steps(1, 1, 500)),
   }) satisfies Rule;
@@ -42,14 +44,17 @@ export function checkFurniture(content: Content, report: Report): void {
     for (const [id, piece] of Object.entries(kinds)) {
       if (seen.has(id)) report(`${at}.${id}`, 'exists twice');
       seen.add(id);
-      checkPiece(piece, `${at}.${id}`, report);
+      checkPiece(piece, content, `${at}.${id}`, report);
     }
   }
 }
 
-function checkPiece(piece: Omit<FurnitureSpec, 'id' | 'group'>, at: string, report: Report): void {
+function checkPiece(piece: Omit<FurnitureSpec, 'id' | 'group'>, content: Content, at: string, report: Report): void {
   const levels = piece.levels ?? [];
   if (piece.sight > piece.h) report(`${at}.sight`, 'is above the top of the piece');
+  if ((piece.stands === 'hung') !== (piece.bottom !== undefined)) report(at, piece.bottom === undefined ? 'hangs on a wall and needs a bottom' : 'has a bottom, but does not hang on a wall');
+  if ((piece.bottom ?? 0) + piece.h > content.ceiling) report(at, 'reaches above the ceiling');
+  if (piece.lamp && (piece.lamp.y > content.ceiling || (piece.stands === 'ceiling' && piece.lamp.y < content.ceiling - piece.h))) report(`${at}.lamp.y`, 'lies outside the lamp');
   if (levels.length > 0 !== (piece.storage !== undefined)) report(at, 'needs both storage and levels, or neither');
   if (piece.till) {
     const { belt, tray, bag } = piece.till;

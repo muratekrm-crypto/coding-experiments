@@ -85,6 +85,22 @@
     "cobble":          { "number": 76, "ink": "steel",  "roughness": 0.7, "metal": 0, "coat": 0,   "grain": "cobble",   "grainSize": 1.2,  "grainStrength": 1, "grainReach": 45 },
     "paving":          { "number": 77, "ink": "oat",    "roughness": 0.8, "metal": 0, "coat": 0,   "grain": "slabs",    "grainSize": 1.2,  "grainStrength": 1, "grainReach": 45 },
     "roof_tile":       { "number": 78, "ink": "clay",   "roughness": 0.82, "metal": 0, "coat": 0,   "grain": "roof",     "grainSize": 1.2,  "grainStrength": 1, "grainReach": 90 },
-    "straw":           { "number": 79, "ink": "pine",   "roughness": 0.8, "metal": 0, "coat": 0,   "grain": "straw",    "grainSize": 0.16, "grainStrength": 0.9, "grainReach": 7 }
+    "straw":           { "number": 79, "ink": "pine",   "roughness": 0.8, "metal": 0, "coat": 0,   "grain": "straw",    "grainSize": 0.16, "grainStrength": 0.9, "grainReach": 7 },
+
+    "belt":           { "number": 150, "ink": "soot",     "roughness": 0.82, "metal": 0, "coat": 0,    "grain": "rubber",     "grainSize": 0.1,  "grainStrength": 0.35 },
+    "felt_bottle":    { "number": 151, "ink": "bottle",   "roughness": 0.95, "metal": 0, "coat": 0,    "grain": "felt",       "grainSize": 0.12, "grainStrength": 0.4 },
+    "fabric_oat":     { "number": 152, "ink": "oat",      "roughness": 0.92, "metal": 0, "coat": 0,    "grain": "weave",      "grainSize": 0.06, "grainStrength": 0.6 },
+    "plastic_cream":  { "number": 153, "ink": "paper",    "roughness": 0.36, "metal": 0, "coat": 0.4,  "grain": "smooth",     "grainSize": 0.2,  "grainStrength": 0.1 },
+    "plastic_apricot":{ "number": 154, "ink": "apricot",  "roughness": 0.36, "metal": 0, "coat": 0.4,  "grain": "smooth",     "grainSize": 0.2,  "grainStrength": 0.1 },
+    "chrome":         { "number": 155, "ink": "ice",      "roughness": 0.18, "metal": 0.7, "coat": 0,    "grain": "smooth",     "grainSize": 0.2,  "grainStrength": 0.05 },
+    "glow_amber":     { "number": 156, "ink": "mustard",  "roughness": 0.3,  "metal": 0, "coat": 0.4,  "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+    "terrazzo_fine":  { "number": 157, "ink": "oat",      "roughness": 0.26, "metal": 0, "coat": 0.4,  "second": "milk", "grain": "terrazzo", "grainSize": 0.32, "grainStrength": 0.65 },
+    "fabric_cocoa":   { "number": 158, "ink": "cocoa",    "roughness": 0.94, "metal": 0, "coat": 0,    "grain": "weave",      "grainSize": 0.06, "grainStrength": 0.6 },
+    "paint_gold":     { "number": 159, "ink": "brass",    "roughness": 0.6,  "metal": 0, "coat": 0.05, "grain": "brushwork",  "grainSize": 0.4,  "grainStrength": 0.7 },
+    "paint_umber":    { "number": 160, "ink": "cocoa",    "roughness": 0.64, "metal": 0, "coat": 0.05, "grain": "brushwork",  "grainSize": 0.4,  "grainStrength": 0.5 },
+    "slate":          { "number": 161, "ink": "soot",     "roughness": 0.92, "metal": 0, "coat": 0,    "grain": "stone",      "grainSize": 0.5,  "grainStrength": 0.25 },
+    "chalk":          { "number": 162, "ink": "milk",     "roughness": 0.98, "metal": 0, "coat": 0,    "grain": "plaster",    "grainSize": 0.12, "grainStrength": 0.8 },
+    "leaf_dark":      { "number": 163, "ink": "moss",     "roughness": 0.4,  "metal": 0, "coat": 0.35, "grain": "leather",    "grainSize": 0.5,  "grainStrength": 0.3 },
+    "soil":           { "number": 164, "ink": "walnut",   "roughness": 0.98, "metal": 0, "coat": 0,    "grain": "stone",      "grainSize": 0.1,  "grainStrength": 0.9 }
   }
 }

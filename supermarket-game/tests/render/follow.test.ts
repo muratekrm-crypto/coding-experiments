@@ -1,7 +1,7 @@
 /** The picture follows the state: furniture, lamps and rooms are where the simulation says. */
 import { Scene, type Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
-import { rooms } from '../../src/data/index';
+import { CEILING, furniture as specs, rooms } from '../../src/data/index';
 import { createBuilding, type Building } from '../../src/render/building/building';
 import { createFeet } from '../../src/render/feet';
 import { createFurniture } from '../../src/render/furniture';
@@ -13,11 +13,13 @@ import { createWorkshop, materialsFor, pointAt, type Corner, type ThingSpec } fr
 
 const block: ThingSpec = { box: [[-0.5, 0, -0.25], [0.5, 1.4, 0.25]] };
 
-function furnish(isCalm = false) {
+const hand: [Corner, Corner] = [[-0.01, 0, -0.01], [0.01, 0.1, 0.01]];
+
+function furnish(isCalm = false, more: Record<string, ThingSpec> = {}) {
   const sim = startPreset('slice', { cash: 1_000_000 });
-  const workshop = createWorkshop({ wall_shelf: block, low_aisle_shelf: block, pendant_lamp: { box: [[-0.2, 0, -0.2], [0.2, 0.3, 0.2]] } });
+  const workshop = createWorkshop({ wall_shelf: block, low_aisle_shelf: block, pendant_lamp: { box: [[-0.2, 0, -0.2], [0.2, 0.3, 0.2]] }, ...more });
   const furniture = createFurniture(workshop.solids, createFeet(new Scene()), () => isCalm);
-  const follow = (dt = 1 / 60) => furniture.follow(sim.state.shop, sim.derived.layout, dt);
+  const follow = (dt = 1 / 60) => furniture.follow(sim.state, sim.derived.layout, dt);
   const add = (x: number, z: number) => {
     const bought = sim.do({ type: 'furniture.buy', kind: 'low_aisle_shelf', x, z, rot: 0 });
     if (!bought.ok) throw new Error(bought.reason);
@@ -26,6 +28,16 @@ function furnish(isCalm = false) {
   const at = (piece: number) => pointAt(furniture.get(piece)!.matrix, 0, 0, 0);
   follow();
   return { sim, workshop, furniture, follow, add, at };
+}
+
+/** The shop with a clock on the wall at the right. */
+function withClock() {
+  const turning = { kind: 'turn' as const, pivot: [0, 0.2, 0] as Corner, axis: [0, 0, -1] as Corner, limits: [0, 2 * Math.PI] as [number, number], box: hand };
+  const shop = furnish(true, { wall_clock: { box: [[-0.2, 0, -0.25], [0.2, 0.4, -0.15]], moving: { hour: turning, minute: turning, second: turning } } });
+  const bought = shop.sim.do({ type: 'furniture.buy', kind: 'wall_clock', x: 7.75, z: -2.25, rot: 3 });
+  if (!bought.ok) throw new Error(bought.reason);
+  shop.follow();
+  return { ...shop, clock: bought.piece };
 }
 
 describe('furniture', () => {
@@ -58,6 +70,48 @@ describe('furniture', () => {
     expect([furniture.get(piece), workshop.solids.count]).toEqual([null, before]);
   });
 
+  it('hangs from the ceiling or on the wall at the height the tables say', () => {
+    const { sim, at } = furnish(true);
+    const lamp = Object.values(sim.state.shop.furniture).find(({ kind }) => kind === 'pendant_lamp')!;
+    expect(at(lamp.id)[1]).toBeCloseTo(CEILING - specs.get('pendant_lamp').h, 3);
+    const { at: atClock, clock } = withClock();
+    expect(atClock(clock)[1]).toBeCloseTo(specs.get('wall_clock').bottom!, 3);
+  });
+
+  it('shows the time of the shop on a clock', () => {
+    const { sim, workshop, follow } = withClock();
+    sim.state.clock.time = 14.5 * 3600;
+    follow();
+    const drawn = workshop.look([5, 2.4, -2.25], [7.75, 2.4, -2.25]);
+    const tip = (name: string) => pointAt(drawn.find(({ shape }) => shape.endsWith(name))!.place, 0, 1, 0)[1] - specs.get('wall_clock').bottom! - 0.2;
+    expect(tip('minute')).toBeCloseTo(-1, 2);
+    expect(tip('hour')).toBeCloseTo(Math.cos((2.5 / 12) * 2 * Math.PI), 2);
+  });
+
+  it('deals out the copies of a kind, and each piece keeps its own', () => {
+    const { sim, furniture } = furnish(true, { low_aisle_shelf_b: block });
+    const pieces = Object.values(sim.state.shop.furniture).filter(({ kind }) => kind === 'low_aisle_shelf');
+    const names = pieces.map(({ id }) => furniture.get(id)!.shape.name);
+    expect(names).toEqual(pieces.map(({ id }) => (id % 2 ? 'low_aisle_shelf_b' : 'low_aisle_shelf')));
+    expect(new Set(names).size).toBe(2);
+  });
+
+  it('has the radio on the counter with its knobs as the state says, and takes it along', () => {
+    const socket: Corner = [0.5, 0.9, 0.3];
+    const knob = { kind: 'turn' as const, pivot: [0, 0.1, 0] as Corner, axis: [0, 0, -1] as Corner, limits: [0, 4.72] as [number, number], box: hand };
+    const { sim, furniture, follow } = furnish(true, {
+      dots_counter: { ...block, sockets: { radio: { at: socket } } },
+      radio: { box: [[-0.15, 0, -0.06], [0.15, 0.2, 0.06]], moving: { pointer: knob, tune: knob, volume: knob, keys_on: { ...knob, kind: 'slide', limits: [0, 0.004] } } },
+    });
+    const counter = Object.values(sim.state.shop.furniture).find(({ kind }) => kind === 'dots_counter')!;
+    const where = () => pointAt(furniture.radio!.matrix, 0, 0, 0);
+    expect(where()).toEqual([counter.x + 0.5, 0.9, counter.z + 0.3]);
+    counter.x -= 1;
+    follow();
+    expect(where()).toEqual([counter.x + 0.5, 0.9, counter.z + 0.3]);
+    expect(furnish().furniture.radio).toBeNull();
+  });
+
   it('is simply there for those who want little movement', () => {
     const { follow, add, at } = furnish(true);
     const piece = add(2, -8);
@@ -69,7 +123,7 @@ describe('furniture', () => {
     const { sim, workshop, furniture, follow } = furnish();
     const [count, other] = [workshop.solids.count, startPreset('slice')];
     furniture.reset();
-    furniture.follow(other.state.shop, sim.derived.layout, 0);
+    furniture.follow(other.state, sim.derived.layout, 0);
     expect(workshop.solids.count).toBe(count);
     for (const { id } of Object.values(other.state.shop.furniture)) if (furniture.get(id)) expect(furniture.get(id)!.matrix.elements[13]).toBeLessThan(2.5);
     furniture.reset();

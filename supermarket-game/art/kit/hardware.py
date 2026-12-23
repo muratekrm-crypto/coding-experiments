@@ -138,10 +138,10 @@ def ring_path(at, r, segs=10, plane="xz"):
 
 
 def nameplate(text, at, width, height, mat="enamel_milk", ink="enamel_ink", slot=0, raised=0.0, screws_mat="brass", thick=0.0025,
-              text_height=None, border=True, line=None, corner=None, face="caprasimo", text_width=None, name="plate"):
+              text_height=None, border=True, line=None, corner=None, face="caprasimo", text_width=None, fine=0.012, name="plate"):
     """An enamel plate on a surface facing the viewer: domed edge, line round it, lettering, two screws.
 
-    at    middle of the plate on the surface. line is an optional second, smaller line of text.
+    at    middle of the plate on the surface. line is an optional second, smaller line of text. fine: see `letters`; 0.03 for small plates.
     """
     x, y, z = at
     corner = height * 0.18 if corner is None else corner
@@ -153,7 +153,7 @@ def nameplate(text, at, width, height, mat="enamel_milk", ink="enamel_ink", slot
         t = max(0.0009, height * 0.022)
         out.append(line_frame((x - width / 2 + m, x + width / 2 - m), (z - height / 2 + m, z + height / 2 - m), f, t, ink, corner * 0.7))
     th = text_height or height * (0.42 if not line else 0.34)
-    out.append(letters(text, x, z + (height * 0.12 if line else 0), f, th, ink, face=face, raised=raised, width=text_width))
+    out.append(letters(text, x, z + (height * 0.12 if line else 0), f, th, ink, face=face, raised=raised, width=text_width, fine=fine))
     if line and near():
         out.append(letters(line, x, z - height * 0.25, f, height * 0.12, ink, face="grotesk", fine=0.03))
     if screws_mat and near():

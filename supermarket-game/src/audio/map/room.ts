@@ -5,7 +5,7 @@ import { HOUR, seasonOf } from '../../shared/calendar';
 import { isInside } from '../places';
 import type { Chance, Hit, Loop, SoundMap } from '../rules';
 import type { Spot } from '../space';
-import { CLOCK } from './day';
+import { clockSpot } from './day';
 import { stirring } from './people';
 
 /** Under the window, on the left as one comes in. */
@@ -67,7 +67,8 @@ export const room: SoundMap = {
     const { player, shop } = ctx.sim.state;
     const list: Loop[] = [{ key: 'room', sound: 'room_tone', db: isEvening(ctx) || ctx.sim.state.clock.phase === 'morning' ? -8 : -6.5 }];
     const stir = stirring();
-    if (stir < BUSY) list.push({ key: 'clock', sound: 'clock_tick', at: CLOCK, db: -4 - 1.5 * stir, fade: 2.5 });
+    const clock = clockSpot(shop);
+    if (clock && stir < BUSY) list.push({ key: 'clock', sound: 'clock_tick', at: clock, db: -4 - 1.5 * stir, fade: 2.5 });
     if (stir < BUSY) {
       const far = (piece: { x: number; z: number }) => Math.hypot(piece.x - player.x, piece.z - player.z);
       const lamps = Object.values(shop.furniture).filter((piece) => piece.on && catalogue.get(piece.kind).lamp && far(piece) < LAMPS.near);

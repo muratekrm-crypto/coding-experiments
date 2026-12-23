@@ -59,11 +59,13 @@ Then `slats`, `tongue_groove`, `grid`, `basket`, `cloth`, `surface` for free sha
 
 **Moving parts.** `m = p.moving("door", pivot, axis, (0, 100))`, then `m.add(…)` with the parts in their place at rest. `kind="slide"` for drawers, `parent="door"` for a flap in a door, `shade_at=` if it is mostly seen in another position (flaps of a carton). See `building/shop_door.py`.
 
+**Copies.** For what stands in rows, register the same function also as `name_b` and `name_c`, and let `copy_of(p)` in `furniture/common.py` choose another scar. The game deals them out by itself.
+
 **Sockets.** `p.socket("lamp", at, heading, pitch)`: a named point where the game puts something. Heading 0 looks to the front, 90 to the right.
 
 ## Shade
 
-Openness is baked into the points: 1 in the open, less where the piece, the floor or the wall behind it (`stands="wall"`) covers the sky. Large faces get extra loops where shade changes; you only see to it that the budget has room for them. If a corner shows no soft dark line, things do not really touch, or the budget is used up.
+Openness is baked into the points: 1 in the open, less where the piece, the floor or the wall behind it (`stands="wall"`, or `"hung"` for what hangs there without touching the floor) covers the sky. Large faces get extra loops where shade changes; you only see to it that the budget has room for them. If a corner shows no soft dark line, things do not really touch, or the budget is used up.
 
 ## Typical mistakes
 

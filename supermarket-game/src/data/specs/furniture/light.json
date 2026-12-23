@@ -2,7 +2,7 @@
   "pendant_lamp": {
     "name": "Pendant lamp",
     "price": 1800,
-    "w": 0.5, "d": 0.5, "h": 0.4,
+    "w": 0.5, "d": 0.5, "h": 0.93,
     "stands": "ceiling",
     "sight": 0,
     "access": [],
@@ -10,6 +10,32 @@
     "watts": 60,
     "colours": [
       { "part": "shade", "inks": ["tomato", "milk", "mustard", "teal", "bottle", "coral"] }
+    ]
+  },
+  "globe_lamp": {
+    "name": "Globe lamp",
+    "price": 2200,
+    "w": 0.5, "d": 0.5, "h": 0.9,
+    "stands": "ceiling",
+    "sight": 0,
+    "access": [],
+    "lamp": { "y": 2.45, "reach": 3, "strength": 0.8 },
+    "watts": 40,
+    "colours": [
+      { "part": "fitting", "inks": ["mustard", "milk", "teal", "tomato", "ink"] }
+    ]
+  },
+  "tube_lamp": {
+    "name": "Tube lamp",
+    "price": 1500,
+    "w": 1.5, "d": 0.5, "h": 0.66,
+    "stands": "ceiling",
+    "sight": 0,
+    "access": [],
+    "lamp": { "y": 2.61, "reach": 4.5, "strength": 1.2 },
+    "watts": 80,
+    "colours": [
+      { "part": "reflector", "inks": ["bottle", "milk", "teal", "mustard", "tomato"] }
     ]
   }
 }

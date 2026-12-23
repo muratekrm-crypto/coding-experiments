@@ -345,6 +345,8 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 
 - All solids together are one draw call for what is solid, one for glass and one per map for shadows, however many there are. `Solid` (`src/render/solids/solids.ts`) also has `paint`, `wrap` (a pattern), `glow` (lamps and lit signs), `shade` (deep in a shelf), `label` and `show`. Shadows and mirrors follow by themselves.
 - **A new pack** of furniture or building parts: the file from `art/kit` in `public/packs`, its name in `src/render/solids/packs.ts`. `ctx.view.solids.shapes.add(await loadPack(…))` adds one later. A piece of furniture appears as soon as there is a shape named like its kind (`ctx.view.furniture.missing` lists the kinds without one), a door as soon as there is one named like its opening in `rooms.json`; until then the building has a plain door.
+- **Copies.** What stands in rows may have further shapes called `wall_shelf_b` and `wall_shelf_c`: the same piece with the same sockets and other scars. The number of the piece decides which one it shows.
+- A model counts from its lowest edge: `stands: 'ceiling'` puts that at ceiling − `h`, `'hung'` at `bottom`, everything else on the floor. A piece with parts called `hour`, `minute` and `second` shows the time by itself, and the radio stands on the socket `radio` of a counter (`ctx.view.furniture.radio`, its sound comes from the socket `speaker`).
 - `ctx.view.furniture.get(piece)` is the `Solid` of a piece, `ctx.view.doors.get('shop_door')` that of a door.
 - The light version begins at eight times the radius of a thing, never nearer than 2.2 m, and that times `detail` of the quality level.
 - Rooms and fronts are built in code, `src/render/building`, with `MeshBuilder` from `building/mesh.ts`.

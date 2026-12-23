@@ -1,16 +1,19 @@
 /** Shops to begin with: the one Dot left, and situations for tests and pictures (src/test/presets.ts). */
-import type { ShopStart } from './types';
+import type { ShopStart, StartPiece } from './types';
 
 const rooms: ShopStart['rooms'] = {
   shop: { use: 'sales', floor: 'old_boards', wall: 'paint_oat' },
   back: { use: 'storage', floor: 'old_boards', wall: 'paint_paper' },
 };
 
+/** Dot bought one drum of mint for everything that is made of wood, and it lasted forty-one years. */
+const paintedByDot = (pieces: StartPiece[]): StartPiece[] => pieces.map((piece) => (piece.kind.includes('shelf') || piece.kind === 'aisle_end' ? { colours: ['mint', 'oak'], ...piece } : piece));
+
 /** A year of dust: a few shelves, a few tins, some cartons in the back room, and the first delivery on the pavement. */
 export const day1: ShopStart = {
   rooms,
   front: 'as_found',
-  furniture: [
+  furniture: paintedByDot([
     { kind: 'dots_counter', x: 6.25, z: -4 },
     { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 },
     {
@@ -29,7 +32,8 @@ export const day1: ShopStart = {
     { kind: 'pendant_lamp', x: 1.75, z: -3.25 },
     { kind: 'pendant_lamp', x: 5.75, z: -2.25 },
     { kind: 'pendant_lamp', x: 4.25, z: -7.75 },
-  ],
+    { kind: 'wall_clock', x: 5.75, z: -5.75 },
+  ]),
   cartons: [
     { product: 'osk_garden_peas', x: 5.2, z: 1 },
     { product: 'osk_chopped_tomatoes', x: 5.2, z: 1, y: 0.282, heading: 0.12 },
@@ -45,7 +49,7 @@ export const day1: ShopStart = {
 export const slice: ShopStart = {
   rooms,
   front: 'as_found',
-  furniture: [
+  furniture: paintedByDot([
     { kind: 'dots_counter', x: 6.25, z: -4 },
     { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 },
     {
@@ -94,7 +98,8 @@ export const slice: ShopStart = {
     { kind: 'pendant_lamp', x: 6.25, z: -2.25 },
     { kind: 'pendant_lamp', x: 4.25, z: -7.75, on: false },
     { kind: 'cardboard_cage', x: 6.5, z: -9.25 },
-  ],
+    { kind: 'wall_clock', x: 5.75, z: -5.75 },
+  ]),
   cartons: [
     { product: 'osk_garden_peas', x: 3.1, z: -2.6, open: true, count: 7 },
     { product: 'osk_garden_peas', rack: 8, level: 0, index: 0 },
@@ -114,7 +119,7 @@ export const slice: ShopStart = {
 export const week2: ShopStart = {
   rooms,
   front: 'as_found',
-  furniture: [
+  furniture: paintedByDot([
     { kind: 'dots_counter', x: 6.25, z: -4 },
     { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 },
     {
@@ -264,7 +269,8 @@ export const week2: ShopStart = {
     { kind: 'pendant_lamp', x: 3.25, z: -3.25 },
     { kind: 'pendant_lamp', x: 6.25, z: -2.25 },
     { kind: 'pendant_lamp', x: 4.25, z: -7.75 },
-  ],
+    { kind: 'wall_clock', x: 5.75, z: -5.75 },
+  ]),
   cartons: [
     { product: 'osk_chopped_tomatoes', rack: 16, level: 0, index: 0 },
     { product: 'osk_garden_peas', rack: 16, level: 0, index: 1 },

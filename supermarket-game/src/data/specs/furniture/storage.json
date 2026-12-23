@@ -17,6 +17,24 @@
       { "part": "frame", "inks": ["steel", "teal", "mustard", "tomato"] }
     ]
   },
+  "wide_storage_rack": {
+    "name": "Wide storage rack",
+    "price": 6000,
+    "w": 2, "d": 0.5, "h": 2.05,
+    "stands": "wall",
+    "sight": 2.05,
+    "access": [0],
+    "storage": "carton",
+    "levels": [
+      { "side": 0, "y": 0.12, "h": 0.44, "w": 1.96, "d": 0.47, "front": 0.24, "cartons": 4 },
+      { "side": 0, "y": 0.61, "h": 0.44, "w": 1.96, "d": 0.47, "front": 0.24, "cartons": 4 },
+      { "side": 0, "y": 1.1,  "h": 0.44, "w": 1.96, "d": 0.47, "front": 0.24, "cartons": 4 },
+      { "side": 0, "y": 1.59, "h": 0.44, "w": 1.96, "d": 0.47, "front": 0.24, "cartons": 4 }
+    ],
+    "colours": [
+      { "part": "frame", "inks": ["steel", "teal", "mustard", "tomato"] }
+    ]
+  },
   "cardboard_cage": {
     "name": "Cardboard cage",
     "price": 2000,

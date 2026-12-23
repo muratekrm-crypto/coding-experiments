@@ -29,23 +29,25 @@ function checkStart(content: Content, start: ShopStart, at: string, report: Repo
     wall.openings.filter((opening) => opening.kind === 'door').map((door) => doorZone(wall, door)),
   );
 
-  const placed: { at: string; area: Rect; hangs: boolean }[] = [];
+  const placed: { at: string; area: Rect; lamp: boolean; hangs: boolean; low: number; high: number }[] = [];
   start.furniture.forEach((piece, i) => {
     const place = `${at}.furniture[${i}]`;
     const spec = kinds[piece.kind];
     if (!spec) return report(place, `is the unknown kind ${piece.kind}`);
     const pose: Placed = { x: piece.x, z: piece.z, rot: piece.rot ?? 0 };
     const area = footprint(spec, pose);
-    const hangs = spec.stands === 'ceiling';
+    const lamp = spec.stands === 'ceiling';
+    const hangs = lamp || spec.stands === 'hung';
+    const [low, high] = [spec.bottom ?? 0, (spec.bottom ?? 0) + spec.h];
     const room = owned.find((candidate) => contains(candidate, area));
     if (!isOnGrid(area)) report(place, `(${piece.kind}) does not lie on the grid`);
     if (!room) report(place, `(${piece.kind}) does not stand in one of the rooms`);
-    else if (spec.stands === 'wall' && !backsOnto(room, area, pose)) report(place, `(${piece.kind}) does not stand with its back to a wall`);
+    else if ((spec.stands === 'wall' || spec.stands === 'hung') && !backsOnto(room, area, pose)) report(place, `(${piece.kind}) does not stand with its back to a wall`);
     if (!hangs && doorways.some((doorway) => overlaps(doorway, area))) report(place, `(${piece.kind}) blocks a door`);
     for (const other of placed) {
-      if (other.hangs === hangs && overlaps(other.area, area)) report(place, `(${piece.kind}) overlaps ${other.at}`);
+      if (other.lamp === lamp && low < other.high && other.low < high && overlaps(other.area, area)) report(place, `(${piece.kind}) overlaps ${other.at}`);
     }
-    placed.push({ at: place, area, hangs });
+    placed.push({ at: place, area, lamp, hangs, low, high });
     checkStock(piece, spec, packageOf, place, report);
   });
 

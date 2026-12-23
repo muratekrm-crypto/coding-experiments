@@ -1,10 +1,14 @@
+from furniture.common import copy_of, matchboard, ring_stain
 from furniture.shelving.family import *
 from kit import *
 
 
 @piece("wall_shelf", group="shelving", spec="furniture/shelving:wall_shelf", stands="wall")
+@piece("wall_shelf_b", group="shelving", spec="furniture/shelving:wall_shelf", stands="wall")
+@piece("wall_shelf_c", group="shelving", spec="furniture/shelving:wall_shelf", stands="wall")
 def wall_shelf(p):
-    """Dot's wall shelf: five boards, forty-one years old. The middle board is newer than the others."""
+    """Dot's wall shelf: five boards, forty-one years old. The middle board is newer than the others; in another copy the lowest, and a third still shows where a tin stood."""
+    odd = (2, None, 0)[copy_of(p)]
     w, h, d = p.w, p.h, p.deep
     levels = p.spec["levels"]
     tops = [l["y"] for l in levels]
@@ -20,13 +24,15 @@ def wall_shelf(p):
     p.add(left, right)
     p.add(tenons(-w / 2, (-0.12, 0.12), tops, "left"), tenons(w / 2, (-0.12, 0.12), tops, "right"))
 
-    p.add(tongue_groove(inside, (tops[0] - 0.034, crown), 6, (back, back + 0.018), PAINT, FRAME, groove=0.009, depth=0.006, back=False, name="back"))
+    p.add(matchboard(inside, (tops[0] - 0.034, crown), 6, (back, back + 0.018), PAINT, FRAME, name="back"))
     for k, top in enumerate(tops):
-        newer = k == 2
-        p.add(shelf_board(inside, front, back + 0.004, top, "wood_oak" if newer else WOOD, 0 if newer else BOARDS, f"board_{k}"))
+        newer = k == odd
+        p.add(shelf_board(inside, front, back + 0.004, top, ("wood_oak" if odd else "wood_pine") if newer else WOOD, 0 if newer else BOARDS, f"board_{k}"))
         p.add(price_rail(inside, front, top, f"rail_{k}"))
         rail_socket(p, k, 0, front, top)
 
+    if copy_of(p) == 1:
+        p.add(ring_stain((0.235, 0.055, tops[2]), 0.048), ring_stain((0.310, 0.010, tops[2]), 0.048, 0.0016))
     # skirting under the lowest board, set back so that toes fit under it
     p.add(block(inside, (-d / 2 + 0.055, -d / 2 + 0.075), (FOOT + 0.006, tops[0] - 0.034), PAINT, FRAME, hide="left right top back", name="skirt"))
     # head and crown

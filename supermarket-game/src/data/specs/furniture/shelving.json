@@ -57,5 +57,45 @@
       { "part": "frame", "inks": ["milk", "mint", "sky", "butter", "teal", "ink"] },
       { "part": "boards", "inks": ["paper", "oat", "pine", "oak", "walnut"] }
     ]
+  },
+  "wide_wall_shelf": {
+    "name": "Wide wall shelf",
+    "price": 8000,
+    "w": 2, "d": 0.5, "h": 2.1,
+    "stands": "wall",
+    "sight": 2.1,
+    "access": [0],
+    "storage": "shelf",
+    "levels": [
+      { "side": 0, "y": 0.14, "h": 0.34, "w": 1.94, "d": 0.43, "front": 0.235, "slots": 4 },
+      { "side": 0, "y": 0.52, "h": 0.34, "w": 1.94, "d": 0.43, "front": 0.235, "slots": 4 },
+      { "side": 0, "y": 0.9,  "h": 0.34, "w": 1.94, "d": 0.43, "front": 0.235, "slots": 4 },
+      { "side": 0, "y": 1.28, "h": 0.34, "w": 1.94, "d": 0.43, "front": 0.235, "slots": 4 },
+      { "side": 0, "y": 1.66, "h": 0.34, "w": 1.94, "d": 0.43, "front": 0.235, "slots": 4 }
+    ],
+    "colours": [
+      { "part": "frame", "inks": ["milk", "mint", "sky", "butter", "teal", "ink"] },
+      { "part": "boards", "inks": ["paper", "oat", "pine", "oak", "walnut"] }
+    ]
+  },
+  "corner_shelf": {
+    "name": "Rounded end shelf",
+    "price": 3000,
+    "w": 0.5, "d": 0.5, "h": 2.1,
+    "stands": "wall",
+    "sight": 2.1,
+    "access": [0],
+    "storage": "shelf",
+    "levels": [
+      { "side": 0, "y": 0.14, "h": 0.34, "w": 0.3, "d": 0.43, "front": 0.235, "slots": 1 },
+      { "side": 0, "y": 0.52, "h": 0.34, "w": 0.3, "d": 0.43, "front": 0.235, "slots": 1 },
+      { "side": 0, "y": 0.9,  "h": 0.34, "w": 0.3, "d": 0.43, "front": 0.235, "slots": 1 },
+      { "side": 0, "y": 1.28, "h": 0.34, "w": 0.3, "d": 0.43, "front": 0.235, "slots": 1 },
+      { "side": 0, "y": 1.66, "h": 0.34, "w": 0.3, "d": 0.43, "front": 0.235, "slots": 1 }
+    ],
+    "colours": [
+      { "part": "frame", "inks": ["milk", "mint", "sky", "butter", "teal", "ink"] },
+      { "part": "boards", "inks": ["paper", "oat", "pine", "oak", "walnut"] }
+    ]
   }
 }

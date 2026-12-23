@@ -188,7 +188,7 @@ describe('the test API', () => {
     const api = createTestApi(app);
     api.newGame({ preset: 'slice', seed: 7, bot: true });
     expect(api.state()).toMatchObject({ seed: 7, clock: { day: 2 }, player: { bot: true } });
-    expect(Object.keys(api.state().shop.furniture)).toHaveLength(14);
+    expect(Object.keys(api.state().shop.furniture)).toHaveLength(15);
     api.do({ type: 'shop.open' });
     await api.advance(30, { fps: 0 });
     const saved = api.save();

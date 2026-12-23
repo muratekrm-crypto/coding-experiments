@@ -1,0 +1,37 @@
+{
+  "bench": {
+    "name": "Bench",
+    "price": 2800,
+    "w": 1.5, "d": 0.5, "h": 0.85,
+    "stands": "floor",
+    "sight": 0.8,
+    "access": [0],
+    "colours": [
+      { "part": "slats", "inks": ["oak", "pine", "walnut", "tomato", "teal", "mustard"] },
+      { "part": "iron", "inks": ["bottle", "ink", "teal", "milk"] }
+    ]
+  },
+  "big_plant": {
+    "name": "Big plant",
+    "price": 1600,
+    "w": 0.5, "d": 0.5, "h": 1.7,
+    "stands": "floor",
+    "sight": 0.6,
+    "access": [],
+    "colours": [
+      { "part": "pot", "inks": ["mustard", "teal", "tomato", "milk", "navy"] }
+    ]
+  },
+  "wall_clock": {
+    "name": "Wall clock",
+    "price": 1400,
+    "w": 0.5, "d": 0.5, "h": 0.4,
+    "stands": "hung",
+    "bottom": 2.2,
+    "sight": 0,
+    "access": [],
+    "colours": [
+      { "part": "case", "inks": ["bottle", "tomato", "mustard", "milk", "navy"] }
+    ]
+  }
+}

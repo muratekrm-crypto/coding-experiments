@@ -175,7 +175,7 @@ export const view: Module = {
       ctx.view.touch();
     }
     doors.follow(clock.phase === 'open', dt);
-    furniture.follow(shop, derived.layout, dt);
+    furniture.follow(ctx.sim.state, derived.layout, dt);
     const areOther = lamps.follow(shop, derived.layout);
     daylight.follow(clock.time / HOUR, lamps.on, areOther, dt);
     building.setLamps(daylight.now.lamps * 0.8);

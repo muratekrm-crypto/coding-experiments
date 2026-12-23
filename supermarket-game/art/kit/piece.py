@@ -26,7 +26,7 @@ def piece(name, group, size=None, tris=None, kind="solids", stands="floor", spec
     size     width, height, depth in metres; left out when `spec` names an entry of the tables
     tris     most triangles (near, far)
     stands   'floor', 'wall' (floor and a wall behind it), 'opening' (door and window: between wall, wall and lintel),
-             'ceiling' (its top hangs there) or 'free'
+             'ceiling' (its top hangs there), 'hung' (on a wall, z = 0 is its lower edge) or 'free'
     shaded   whether floor and walls darken it; packages are shaded by the shelf they stand on instead
     reach    how far shade works: 0.7 m for furniture, a few centimetres for goods
     scale    1 for furniture, about 0.1 for packages: size of the steps in which shade is measured
@@ -55,14 +55,16 @@ class Definition:
         self.shaded = shaded if shaded is not None else kind != "goods"
         self.labels = label if label is not None else bool(self.spec and "label" in self.spec)
         self.overhang = overhang
+        # y of the wall behind it. What is hung may be flatter than its footprint: it touches the wall, not the middle
+        self.wall = {"wall": self.size[2] / 2, "hung": (self.spec or {}).get("d", self.size[2]) / 2}.get(stands)
 
 
 class Moving:
     """A part with its own pivot. axis is the direction it turns about (right-handed) or slides along."""
 
-    def __init__(self, name, pivot, axis, limits, kind, parent, shade_at):
+    def __init__(self, name, pivot, axis, limits, kind, parent, shade_at, shades=True):
         self.name, self.pivot, self.axis, self.limits, self.kind = name, tuple(pivot), tuple(axis), tuple(limits), kind
-        self.parent, self.shade_at = parent, shade_at
+        self.parent, self.shade_at, self.shades = parent, shade_at, shades
         self.parts: list[Part] = []
 
     def add(self, *parts, slot=None):
@@ -100,16 +102,17 @@ class Piece:
         """Adds parts (or lists of parts). slot 1 to 3 makes their colour one the player can choose."""
         _add(self.parts, parts, slot)
 
-    def moving(self, name, pivot=(0, 0, 0), axis=(0, 0, 1), limits=(0, 90), kind="turn", parent=None, shade_at=0):
+    def moving(self, name, pivot=(0, 0, 0), axis=(0, 0, 1), limits=(0, 90), kind="turn", parent=None, shade_at=0, shades=True):
         """A part that turns about `axis` through `pivot` (degrees) or slides along it (kind='slide', metres).
 
         It is built in its place at rest, value 0. parent: another moving part that carries it.
         shade_at: the value at which its shade is measured, for instance flaps that lie open.
+        shades: False for what never rests, like the hands of a clock: it leaves no shade on what lies behind it.
         Call it again with the name alone to add more to it.
         """
         m = self.moving_parts.get(name)
         if m is None:
-            m = self.moving_parts[name] = Moving(name, pivot, axis, limits, kind, parent, shade_at)
+            m = self.moving_parts[name] = Moving(name, pivot, axis, limits, kind, parent, shade_at, shades)
         return m
 
     def socket(self, name, at, heading=0.0, pitch=0.0):
@@ -226,7 +229,7 @@ def build(definition, levels=2):
         for q in everything:
             if not q.f:
                 raise ValueError(f"{d.name}: part '{q.name}' has no faces")
-        occ = shade.Occluder(everything, d.reach, shade.surroundings(d) if d.shaded else (), 0.0015 * d.scale)
+        occ = shade.Occluder([q for m, q in shown if m is None or m.shades], d.reach, shade.surroundings(d) if d.shaded else (), 0.0015 * d.scale)
         used = sum(q.triangles() for q in everything)
         room = max(0, d.tris[level] - used)
         budget = min(room, int(d.tris[level] * d.loops)) if d.scale >= 0.3 else 0

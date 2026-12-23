@@ -1,18 +1,24 @@
 /** Keeps the furniture in the picture the same as in the state: what is built appears, what is moved or sold goes. */
-import { furniture as specs } from '../data/index';
-import type { FurnitureKind, Ink } from '../data/types';
+import { CEILING, furniture as specs } from '../data/index';
+import type { FurnitureKind, FurnitureSpec, Ink } from '../data/types';
 import { headingOfTurn } from '../shared/heading';
 import type { Piece, ShopState } from '../sim/state/shop';
+import type { WorldState } from '../sim/types';
 import type { Feet, Foot } from './feet';
+import { createRadio, type Radio } from './radio';
 import type { Solid, Solids } from './solids/solids';
 
+type Seen = Pick<WorldState, 'shop' | 'clock' | 'radio'>;
+
 export interface Furniture {
-  /** Once per picture, before anything is drawn. `layout` is that of the simulation; `isNew` when another world begins. */
-  follow(shop: ShopState, layout: number, dt: number): void;
+  /** Once per picture, before anything is drawn. `layout` is that of the simulation. */
+  follow(state: Seen, layout: number, dt: number): void;
   /** Everything as it is, without movement: after a load. */
   reset(): void;
   /** The handle of a piece, for the outline and for moving parts. null if it has no model. */
   get(piece: number): Solid | null;
+  /** The radio on the counter, with the socket `speaker`. null without counter or model. */
+  readonly radio: Solid | null;
   /** Kinds that stand in the shop but have no model. */
   readonly missing: readonly FurnitureKind[];
   dispose(): void;
@@ -21,8 +27,10 @@ export interface Furniture {
 interface Shown {
   piece: Piece;
   solid: Solid;
-  /** Its dark line on the floor. Lamps hang. */
+  /** Its dark line on the floor; null for what hangs. */
   foot: Foot | null;
+  /** It stands on this piece and goes with it. */
+  radio: Radio | null;
   x: number;
   z: number;
   rot: number;
@@ -36,25 +44,39 @@ interface Shown {
 const FALL = 0.11;
 const GIVE = 0.13;
 const HEIGHT = 0.07;
+const TURN = 2 * Math.PI;
+/** Endings of the names of shapes that show the same kind. */
+const COPIES = ['', '_b', '_c'];
+
+/** Height of the lowest edge over the floor, from where every model counts. */
+function heightOf({ stands, bottom = 0, h }: FurnitureSpec): number {
+  if (stands === 'ceiling') return CEILING - h;
+  return stands === 'hung' ? bottom : 0;
+}
 
 export function createFurniture(solids: Solids, feet: Feet, isCalm: () => boolean): Furniture {
   const shown = new Map<number, Shown>();
   const moving = new Set<Shown>();
   const missing = new Set<FurnitureKind>();
+  /** Pieces with hands that show the time. */
+  const clocks = new Set<Solid>();
   const place = { x: 0, y: 0, z: 0, heading: 0, size: 1 };
+  let seconds = 0;
   let known = -1;
   let knownShapes = -1;
   let isNew = true;
 
   function stand(one: Shown, height: number): void {
-    const { piece, solid, foot } = one;
-    const { lamp, w, d, h } = specs.get(piece.kind);
+    const { piece, solid, foot, radio } = one;
+    const spec = specs.get(piece.kind);
+    const { stands, w, d } = spec;
     place.x = piece.x;
-    // Lamps hang: their height is that of the lamp's light, the model counts from its lower edge.
-    place.y = (lamp ? lamp.y - h / 2 : 0) + height;
+    // What hangs from the ceiling is pushed up to it instead of falling.
+    place.y = heightOf(spec) + (stands === 'ceiling' ? -height : height);
     place.z = piece.z;
     place.heading = headingOfTurn(piece.rot);
     solid.moveTo(place);
+    radio?.stand();
     foot?.set(piece.x, piece.z, w, d, place.heading, 0.85 - 5 * height);
   }
 
@@ -70,8 +92,27 @@ export function createFurniture(solids: Solids, feet: Feet, isCalm: () => boolea
   function remove(id: number, one: Shown): void {
     one.solid.remove();
     one.foot?.remove();
+    one.radio?.solid.remove();
+    clocks.delete(one.solid);
     moving.delete(one);
     shown.delete(id);
+  }
+
+  /** Hour and minute as in the shop, where an hour is a minute. The second hand goes like ours, or it would be a fan. */
+  function tell(time: number, dt: number): void {
+    seconds = (seconds + dt) % 60;
+    const minutes = Math.floor(time / 60);
+    for (const clock of clocks) {
+      clock.move('hour', ((minutes / 720) % 1) * TURN);
+      clock.move('minute', ((minutes / 60) % 1) * TURN);
+      clock.move('second', (Math.floor(seconds) / 60) * TURN);
+    }
+  }
+
+  /** What comes in rows has copies with other scars. Its number decides, so every piece keeps its own. */
+  function shapeOf({ kind, id }: Piece): string {
+    const copies = COPIES.map((copy) => kind + copy).filter(solids.has);
+    return copies[id % copies.length] ?? kind;
   }
 
   /** Who is there, and who is not any more. Only when the layout has changed. */
@@ -84,16 +125,18 @@ export function createFurniture(solids: Solids, feet: Feet, isCalm: () => boolea
         missing.add(piece.kind);
         continue;
       }
-      const solid = solids.add(piece.kind, place, { inks: piece.colours });
-      const foot = specs.get(piece.kind).lamp ? null : feet.add();
-      const one: Shown = { piece, solid, foot, x: piece.x, z: piece.z, rot: piece.rot, on: !piece.on, colours: piece.colours, since: null };
+      const solid = solids.add(shapeOf(piece), place, { inks: piece.colours });
+      const { stands, radio } = specs.get(piece.kind);
+      const foot = stands === 'ceiling' || stands === 'hung' ? null : feet.add();
+      const one: Shown = { piece, solid, foot, radio: radio ? createRadio(solids, solid) : null, x: piece.x, z: piece.z, rot: piece.rot, on: !piece.on, colours: piece.colours, since: null };
       shown.set(piece.id, one);
+      if (solid.shape.moving.some(({ name }) => name === 'minute')) clocks.add(solid);
       put(one);
     }
   }
 
   return {
-    follow(shop, layout, dt) {
+    follow({ shop, clock, radio }, layout, dt) {
       if (layout !== known || solids.shapes.version !== knownShapes || isNew) {
         known = layout;
         knownShapes = solids.shapes.version;
@@ -111,6 +154,7 @@ export function createFurniture(solids: Solids, feet: Feet, isCalm: () => boolea
           one.on = piece.on;
           solid.glow(piece.on ? 1 : 0);
         }
+        one.radio?.follow(radio);
       }
       for (const one of moving) {
         one.since = (one.since ?? 0) + dt;
@@ -123,11 +167,16 @@ export function createFurniture(solids: Solids, feet: Feet, isCalm: () => boolea
         moving.delete(one);
         stand(one, 0);
       }
+      tell(clock.time, dt);
     },
     reset() {
       isNew = true;
     },
     get: (piece) => shown.get(piece)?.solid ?? null,
+    get radio() {
+      for (const { radio } of shown.values()) if (radio) return radio.solid;
+      return null;
+    },
     get missing() {
       return [...missing];
     },

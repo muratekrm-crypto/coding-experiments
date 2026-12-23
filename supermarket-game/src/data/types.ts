@@ -156,8 +156,13 @@ export interface FurnitureSpec {
   w: number;
   d: number;
   h: number;
-  /** 'wall': on the floor, back to a wall. 'ceiling': hangs, the floor below stays free. */
-  stands: 'floor' | 'wall' | 'ceiling';
+  /**
+   * 'wall': on the floor, back to a wall. 'ceiling': hangs from there, `h` is all of it down to its lowest edge.
+   * 'hung': on a wall at the height `bottom`. The floor below both stays free.
+   */
+  stands: 'floor' | 'wall' | 'ceiling' | 'hung';
+  /** Lower edge above the floor, for what is hung on a wall. */
+  bottom?: number;
   /** Up to this height it hides what is behind it. */
   sight: number;
   /** Sides from which people use it, as directions at rotation 0: 0 front, 1 its +x side, 2 back, 3 its −x side. */
@@ -172,6 +177,8 @@ export interface FurnitureSpec {
   /** Up to three parts whose colour can be chosen; the first ink is the usual one. */
   colours?: { part: string; inks: Ink[] }[];
   lamp?: Lamp;
+  /** Music comes out of it: the middle of the loudspeaker, relative to the piece. */
+  radio?: { x: number; y: number; z: number };
   /** Power it takes while it is on. */
   watts?: number;
   /** How many flat cartons it takes, for a cardboard cage. */

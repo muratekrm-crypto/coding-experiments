@@ -1,10 +1,15 @@
+from furniture.common import copy_of, matchboard, ring_stain
 from furniture.shelving.family import *
 from kit import *
 
 
 @piece("low_aisle_shelf", group="shelving", spec="furniture/shelving:low_aisle_shelf")
+@piece("low_aisle_shelf_b", group="shelving", spec="furniture/shelving:low_aisle_shelf")
+@piece("low_aisle_shelf_c", group="shelving", spec="furniture/shelving:low_aisle_shelf")
 def low_aisle_shelf(p):
-    """Goods on both long sides, chest high, with panelled ends. One can see over it, and it can be walked round."""
+    """Goods on both long sides, chest high, with panelled ends. One can see over it, and it can be walked round.
+    One board was replaced once, in every copy another one, or none."""
+    odd = (5, None, 1)[copy_of(p)]
     w, h, d = p.w, p.h, p.deep
     levels = [l for l in p.spec["levels"] if l["side"] == 0]
     tops = [l["y"] for l in levels]
@@ -17,9 +22,9 @@ def low_aisle_shelf(p):
 
     def half(k0):
         """Everything one customer sees; the other side is the same, turned round."""
-        out = [tongue_groove(inside, (base, crown), 6, (middle, middle + 0.016), PAINT, FRAME, groove=0.009, back=False, name="back")]
+        out = matchboard(inside, (base, crown), 6, (middle, middle + 0.016), PAINT, FRAME, name="back")
         for k, top in enumerate(tops):
-            newer = k0 + k == 5
+            newer = k0 + k == odd
             out += [shelf_board(inside, front, middle + 0.004, top, "wood_oak" if newer else WOOD, 0 if newer else BOARDS, f"board_{k0 + k}"),
                     price_rail(inside, front, top, f"rail_{k0 + k}")]
         out.append(block(inside, (-d / 2 + 0.055, -d / 2 + 0.075), (FOOT + 0.006, base), PAINT, FRAME, hide="left right top back", name="skirt"))
@@ -47,15 +52,16 @@ def low_aisle_shelf(p):
         p.add(block(x, (-d / 2 + stile, d / 2 - stile), (crown - 0.085, crown), PAINT, FRAME, b, [f"bottom-{outer}"], hide=("front", "back", "top"),
                     grain="y", name="rail_high"))
         t = 0.013
-        panel = tongue_groove((-d / 2 + stile, d / 2 - stile), (0.15, crown - 0.085), 7, (0, 0.010), PAINT, FRAME, groove=0.009, name="panel", back=True)
-        panel = panel.turn("z", 90 * way).at(way * (w / 2 - t), 0, 0)
-        p.add(panel)
+        panel = matchboard((-d / 2 + stile, d / 2 - stile), (0.15, crown - 0.085), 7, (0, 0.010), PAINT, FRAME, back=True)
+        p.add([q.turn("z", 90 * way).at(way * (w / 2 - t), 0, 0) for q in panel])
     plate = makers_plate((0, 0, 0))
     if plate:
         p.add([q.turn("z", 90).at(w / 2, 0, crown - 0.0425) for q in plate if q])
 
     top = board(w, (-d / 2, d / 2), h - crown, WOOD, BOARDS, at=(0, 0, crown), edge="round", bevel=0.012, back_edge="round", name="crown")
     p.add(top)
+    if copy_of(p) == 1:
+        p.add(ring_stain((-0.21, 0.16, h), 0.043))
     for x in (-1, 1):
         for y in (-1, 1):
             p.add(foot((x * (w / 2 - 0.021), y * (d / 2 - 0.045)), 0.019, FOOT + 0.002, segs=8))

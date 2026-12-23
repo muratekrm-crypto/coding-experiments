@@ -28,7 +28,7 @@ it('cash: goods over the scanner, a note on the tray, neat change, a tip and a b
   sim.tick();
   const [laid] = eventsOf(sim, 'till.laid');
   expect(laid).toMatchObject({ product: PEAS, place: { at: 0.4 }, left: 3, torn: false });
-  expect(laid?.point).toEqual({ x: counter.x + belt.x - 0.4, y: belt.y, z: counter.z + belt.width / 4 });
+  expect(laid?.point).toEqual({ x: counter.x + belt.x - 0.4, y: belt.y, z: counter.z + belt.z + belt.width / 4 });
   sim.tick();
   expect(till.belt[0]?.at).toBeCloseTo(0.4 - belt.speed / 10);
 

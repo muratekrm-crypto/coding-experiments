@@ -29,6 +29,10 @@ const MISTAKES: [what: string, plant: (c: Content) => unknown, expected: string]
   ['a board on a side nobody uses', (c) => (c.furniture.storage!.storage_rack!.levels![3]!.side = 2), 'storage_rack.levels[3] faces a side nobody can use'],
   ['a till with nowhere to stand', (c) => delete c.furniture.counters!.dots_counter!.points!.customer, 'counters.dots_counter.points has no customer, which a till needs'],
   ['a belt that is too long', (c) => (c.furniture.counters!.dots_counter!.till!.belt.length = 1.4), 'counters.dots_counter.till sticks out of the piece'],
+  ['a clock without a height', (c) => delete c.furniture.comfort!.wall_clock!.bottom, 'comfort.wall_clock hangs on a wall and needs a bottom'],
+  ['a bench that floats', (c) => (c.furniture.comfort!.bench!.bottom = 0.5), 'comfort.bench has a bottom, but does not hang on a wall'],
+  ['a plant in the ceiling', (c) => (c.furniture.comfort!.big_plant!.bottom = 2), 'comfort.big_plant reaches above the ceiling'],
+  ['a light outside its lamp', (c) => (c.furniture.light!.globe_lamp!.h = 0.5), 'light.globe_lamp.lamp.y lies outside the lamp'],
 
   ['an unknown brand', (c) => (c.products[0]!.brand = 'pesk'), 'products.osk_garden_peas.brand names the brand "pesk"'],
   ['a price of 82 cents', (c) => (c.products[0]!.price = 82), 'products.osk_garden_peas.price is 82, which is not a multiple of 5'],
@@ -39,6 +43,7 @@ const MISTAKES: [what: string, plant: (c: Content) => unknown, expected: string]
 
   ['a shelf in front of the door', (c) => Object.assign(c.starts.day1!.furniture[5]!, { x: 6.5, z: -0.5 }), 'starts.day1.furniture[5] (low_aisle_shelf) blocks a door'],
   ['two lamps in one place', (c) => Object.assign(c.starts.day1!.furniture[8]!, { x: 1.75, z: -3.25 }), 'starts.day1.furniture[8] (pendant_lamp) overlaps starts.day1.furniture[7]'],
+  ['a clock in a clock', (c) => c.starts.day1!.furniture.push({ kind: 'wall_clock', x: 4.75, z: -5.75 }, { kind: 'wall_clock', x: 4.75, z: -5.75 }), '(wall_clock) overlaps'],
   ['a wall shelf without a wall', (c) => (c.starts.day1!.furniture[4]!.x = 1.25), 'starts.day1.furniture[4] (wall_shelf) does not stand with its back to a wall'],
   ['more tins than fit', (c) => (c.starts.slice!.furniture[2]!.goods!['4:0']![1] = 41), 'starts.slice.furniture[2].goods.4:0 holds 41 and 0 gone, but has room for 40'],
   ['two cartons in one place', (c) => Object.assign(c.starts.slice!.cartons[2]!, { index: 0 }), 'starts.slice.cartons[2] lies where another carton lies'],

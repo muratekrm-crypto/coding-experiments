@@ -221,7 +221,7 @@ describe('a day on the air', () => {
     expect(shop.log('leave')[0]!.time - shop.log('part').at(-1)!.time).toBeLessThan(3);
     expect(shop.music()).toMatchObject({ part: 'morning', song: null, next: null });
     // From now on it comes from the counter.
-    expect(shop.places.at(-1)).toMatchObject({ y: 1.05 });
+    expect(shop.places.at(-1)).toMatchObject({ y: 1.03 });
 
     shop.sim.do({ type: 'shop.open' });
     await shop.pass(600, () => shop.sim.state.clock.phase === 'evening');

@@ -63,6 +63,8 @@ export interface Solids {
 }
 
 const UP = new Vector3(0, 1, 0);
+/** Radius of parts whose movement nobody sees in the shadows, so they are not drawn again for it: keys, needles, the hands of a clock. */
+const SMALL = 0.13;
 
 export function matrixOf({ x, y = 0, z, heading = 0, size = 1 }: Place, target: Matrix4): Matrix4 {
   target.makeRotationY(heading);
@@ -167,7 +169,7 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
       if (held === now.value) return;
       now.value = held;
       parts.forEach(placePart);
-      if (shadow && isShown) changed(matrix.elements[14] as number, shape.radius);
+      if (shadow && isShown && now.part.shape.radius > SMALL) changed(matrix.elements[14] as number, shape.radius);
     },
     highlight(isOn) {
       if (look.highlight === (isOn ? 1 : 0)) return;
