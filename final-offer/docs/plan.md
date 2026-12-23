@@ -107,7 +107,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | running |
 | 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | running |
 | 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | running |
-| 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | open |
+| 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | running |
 | 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | open |
 | 40b | **Puppets: Big Names B.** Duchess and Dog, Admiral, Philosopher, the Landlord on his feet | 3 | `src/art/figures/bigB.ts` | 12, 07b | as 12 | open |
 | 41 | **Goods of Tuesday to Thursday: rules** (21) | 2 | `src/content/goods/{tue,wed,thu}.ts`, their test | 08 | as 08 | open |
@@ -122,7 +122,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 50 | **Music of the week.** Tuesday, Wednesday, Thursday, night market, Big Name, the Buyer; the ensemble that shrinks and returns | 3 | `src/audio/pieces/**` | 18 | eight pieces, four layers each, no loop seam; mix-downs measured | open |
 | 51 | **Lines II.** Tuesday's cast; Tea House, Tall Tales | 3 | `src/content/lines/{tue,tricks2}.ts` | 16 | as 16 | done |
 | 52 | **Lines III.** Wednesday's and Thursday's cast; the Crowd | 3 | `src/content/lines/{wed,thu,tricks3}.ts` | 16 | as 16 | done |
-| 53 | **Lines IV.** Big Names, the Cat, the Buyer, the landlord | 3 | `src/content/lines/{big,buyer}.ts` | 16 | as 16 | open |
+| 53 | **Lines IV.** Big Names, the Cat, the Buyer, the landlord | 3 | `src/content/lines/{big,buyer}.ts` | 16 | as 16 | running |
 | 54 | **Profile.** Memory of customers, unlocks, records, what a lost run leaves behind | 3 | `src/app/profile.ts`, `src/content/unlocks.ts`, tests | 09, 11 | unlocks fire once, survive reload, old saves load | open |
 | 55 | **Balance I** | 4 | numbers in `src/content/**`, `content.md`, `docs/balance.md` | all rules | targets of design 17 for season 1 | open |
 | 56 | **The Week: review and fixes** | | | all | milestone checklist; a new player wins a run and reaches the ending | open |
