@@ -19,7 +19,7 @@ Everything that has to be done, in order, with proof for each step. A new sessio
 
 **One task, step by step (lead).**
 
-1. Brief a new agent (Agent tool, `isolation: "worktree"`, setting `worktree.baseRef: "head"` in the user settings so that it starts from the current work). The brief names: task id, base commit, this plan's entry, documents and sections to read, files it owns, interfaces to keep, the check, the scratch folder, the two attribution lines for commits.
+1. Write the brief as `briefs/<id>.md` (goal in depth, direction, check), commit it, then start a new agent (Agent tool, `isolation: "worktree"`, setting `worktree.baseRef: "head"` in the user settings so that it starts from the current work). The prompt names: task id, base commit, the brief, the scratch folder, what changed since the brief was written, and the two attribution lines for commits.
 2. When it hands in: read the diff summary, merge its branch into the working branch with `git merge --squash`, run `npm run check`, `npm run build` and the task's check **yourself**, look at the pictures yourself.
 3. Not good enough: send the same agent a list of what to fix. A task that fails twice goes one level up to a new agent.
 4. Good: commit as `<id>: <what exists now>`, push, set the status here, remove the worktree and its branch.

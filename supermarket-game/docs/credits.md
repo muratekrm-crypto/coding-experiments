@@ -70,4 +70,14 @@ All CC0 1.0 from OpenGameArt; the licence was read on each page on 23 December 2
 | Solo Seagull Sound Effects | Rango Mango | `solo-seagull-sound-effects` |
 | Various Paper Sound Effects | Luckius | `various-paper-sound-effects` |
 
+## Instruments for the music
+
+Single notes recorded by real players, all dedicated to the public domain (CC0 1.0); our own scores, playing, room and mix. The licence was read on the makers' pages on 23 December 2026.
+
+| Library | Author | Source |
+|---|---|---|
+| VSCO 2 Community Edition | Versilian Studios (Sam Gossner) | https://versilian-studios.com/vsco-community/ |
+| Versilian Community Sample Library 1.2.2 | Versilian Studios (Sam Gossner) | https://versilian-studios.com/vcsl/ |
+| Spanish Classical Guitar, Drawbar Organ, Percussive Organ, Clarinet | FreePats project (Roberto, Tyler and Kaili Dence, Strix SoundFont Team) | https://freepats.zenvoid.org/ |
+
 Not used, although free: packs whose pages also list a licence with attribution duties, so that the terms stay simple.
