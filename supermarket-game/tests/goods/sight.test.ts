@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { slotPacking } from '../../src/data/fitting';
 import { furniture, packages, products } from '../../src/data/index';
 import type { ProductId } from '../../src/data/types';
-import { takenPlaces } from '../../src/shared/packing';
+import { pack, takenPlaces } from '../../src/shared/packing';
 import { createRng, int, pick, range } from '../../src/shared/rng';
 import { NOTHING, PANEL, RANK, sightOf } from '../../src/render/goods/sight';
 
@@ -25,6 +25,24 @@ function meets(from: number[], way: number[], { low, high }: Box): number {
   }
   return enters <= leaves ? enters : Infinity;
 }
+
+describe('light in a slot', () => {
+  it('gets past the fold of a bag and the neck of a bottle', () => {
+    const room = { w: 0.5, d: 0.5, h: 0.32, left: NOTHING, right: NOTHING };
+    const item = { w: 0.114, h: 0.2, d: 0.085, stack: 1 };
+    const packing = pack(room, item);
+    const taken = takenPlaces(packing, 0, packing.capacity);
+    const covers = (shoulder?: number) => sightOf(packing, shoulder === undefined ? item : { ...item, shoulder }, taken, room);
+    const [block, bag] = [covers(), covers(0.16)];
+    // The first row stands free either way, those behind it are covered up to where the bag before them grows narrower.
+    expect(block.units.filter(({ cover }) => cover <= 0)).toHaveLength(packing.columns);
+    expect(bag.units.filter(({ cover }) => cover <= 0)).toHaveLength(packing.columns);
+    expect(Math.max(...block.units.map(({ cover }) => cover))).toBeCloseTo(0.2);
+    expect(Math.max(...bag.units.map(({ cover }) => cover))).toBeCloseTo(0.16);
+    // What one can see does not change with it.
+    expect(bag.units.map(({ place, rank }) => [place, rank])).toEqual(block.units.map(({ place, rank }) => [place, rank]));
+  });
+});
 
 describe('sight into a slot', () => {
   it('reaches nothing that is left out, from wherever one looks', () => {

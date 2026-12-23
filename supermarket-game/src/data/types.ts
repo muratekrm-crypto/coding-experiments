@@ -69,6 +69,8 @@ export interface PackageSpec extends Packable {
   name: string;
   /** Round in plan, seen from above. */
   round: boolean;
+  /** Metres up to which it fills its measure; above that it grows narrower and lets light past to what stands behind it. */
+  shoulder?: number;
   label: LabelArea;
 }
 

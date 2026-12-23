@@ -29,11 +29,11 @@ export function checkLook(content: Content, report: Report): void {
   keyed(
     object({
       name: text(24), w: size, h: size, d: size, round: flag, stack: steps(1, 1, 8),
-      lean: optional(number(1, 20)), apart: optional(number(0.001, 0.1)),
+      lean: optional(number(1, 20)), apart: optional(number(0.001, 0.1)), shoulder: optional(size),
       label: object({ map: oneOf(['wrap', 'panels', 'face']), around: number(0.03, 1), from: number(0, 0.4), to: number(0.02, 0.4) }),
     }),
   )(content.packages, 'packages', report);
-  for (const [name, { w, h, d, round, stack, lean, label }] of Object.entries(content.packages)) {
+  for (const [name, { w, h, d, round, stack, lean, shoulder = h, label }] of Object.entries(content.packages)) {
     const at = `packages.${name}`;
     const { map, around } = label;
     const room = map === 'face' ? w : map === 'panels' ? w + d : round ? Math.PI * w : 2 * (w + d);
@@ -42,6 +42,7 @@ export function checkLook(content: Content, report: Report): void {
     if (map === 'panels' && (round || around < room - 0.001)) report(`${at}.label`, 'covers panels, so it needs corners and a width of w + d');
     if (lean && stack > 1) report(at, 'leans and can therefore not be stacked');
     if (round && w !== d) report(at, 'is round, but not as deep as it is wide');
+    if (shoulder > h) report(`${at}.shoulder`, 'lies above the top of the package');
   }
 
   const surface = { name: text(30), material: oneOf(Object.keys(content.materials), 'material'), ink };

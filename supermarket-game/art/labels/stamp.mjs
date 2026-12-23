@@ -18,7 +18,9 @@ export async function stampOf(ids) {
   for (const name of files.toSorted()) hash.update(name).update(readFileSync(join(DRAWINGS, name)));
   for (const product of products.all.filter(({ id }) => ids.includes(id))) {
     const { id, name, brand, size, carton } = product;
-    hash.update(JSON.stringify([id, name, brands.get(brand).name, size, carton, packages.get(product.package)]));
+    // Where a package grows narrower matters to the light behind it, not to its label.
+    const { shoulder: _, ...shape } = packages.get(product.package);
+    hash.update(JSON.stringify([id, name, brands.get(brand).name, size, carton, shape]));
   }
   return hash.update(JSON.stringify(palette)).digest('hex').slice(0, 12);
 }

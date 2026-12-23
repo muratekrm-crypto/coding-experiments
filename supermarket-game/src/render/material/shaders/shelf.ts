@@ -42,8 +42,15 @@ float packageLight(vec3 normal, vec4 shelf, vec4 beside, float height) {
   light *= 1.0 - 0.5 * exp(-height / 0.005);
   // The look brightens corners, because light is thrown back and forth in them. Between goods in print there is less of that.
   light = pow(clamp(light, 0.0, 1.0), 1.5);
-  // A gap is never black where it begins: a little gets in between two boxes, and goes out on the way to the back.
-  return max(light, 0.17 * exp(-max(shelf.x, 0.0) / 0.07));
+  // The board above is lit by the tops before it and throws that down again, so the second row and the last one are dim,
+  // but never black. The lower the gap, the less of it comes in; between two boxes it goes out on the way down.
+  float deep = max(shelf.x, 0.0);
+  float up = max(shelf.y, 0.0);
+  float bounce = 0.34 * up / (up + 0.45 * deep + 0.02) * exp(-deep / 0.5);
+  if (shelf.z > 0.0) bounce *= shelf.w / (max(shelf.w, 0.001) + shelf.z);
+  light += bounce * (1.0 - light) * mix(0.6, 1.0, max(normal.y, 0.0));
+  // A gap is not black where it begins either.
+  return max(light, 0.17 * exp(-deep / 0.07));
 }
 
 /**

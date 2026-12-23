@@ -40,6 +40,8 @@ export interface Size {
   w: number;
   d: number;
   h: number;
+  /** Above this height it grows narrower, `h` unless given. */
+  shoulder?: number;
 }
 
 export interface Seen {
@@ -50,7 +52,7 @@ export interface Seen {
   depth: number;
   /** Metres from its foot up to the board above, NO_BOARD if there is none. */
   ceiling: number;
-  /** How high above its foot the goods before it reach; 0 or less: nothing stands before it. */
+  /** How high above its foot the goods before it keep the light away; 0 or less: nothing stands before it. */
   cover: number;
   /** Metres from its middle forward to the back of what covers it, or to the front edge. */
   reach: number;
@@ -127,6 +129,8 @@ export function sightOf(packing: Packing, item: Size, taken: readonly number[], 
   const zOf = (row: number) => places[row * columns * packing.layers]?.z ?? 0;
   const slack = room.w / Math.max(1, columns) - item.w;
   const top = room.h ?? NO_BOARD;
+  /** The fold of a bag and the neck of a bottle hide what is behind them, but light gets past. */
+  const narrow = item.h - (item.shoulder ?? item.h);
 
   const units: Seen[] = [];
   for (const place of taken) {
@@ -165,7 +169,7 @@ export function sightOf(packing: Packing, item: Size, taken: readonly number[], 
       while (first < row && at(first, column) < EPSILON) first++;
       if (row === first + 1) rank = RANK.behind;
     }
-    units.push({ place, rank, depth, ceiling: top - (room.h === null ? 0 : foot), cover: cover - foot, reach, left, right, cornerLeft, cornerRight, isUnder });
+    units.push({ place, rank, depth, ceiling: top - (room.h === null ? 0 : foot), cover: (cover > 0 ? cover - narrow : 0) - foot, reach, left, right, cornerLeft, cornerRight, isUnder });
   }
 
   const curtains: Curtain[] = [];
@@ -192,7 +196,7 @@ export function sightOf(packing: Packing, item: Size, taken: readonly number[], 
       if (next < 0 || next >= columns) return clamp(beside(step < 0 ? room.left : room.right, -zOf(row))[0] / Math.max(cover, item.h));
       return clamp(at(row, next) / Math.max(cover, item.h));
     };
-    curtains.push({ left: closed(-1), right: closed(1), x: ((column + 0.5) / columns - 0.5) * room.w, w: room.w / columns, depth, cover, reach });
+    curtains.push({ left: closed(-1), right: closed(1), x: ((column + 0.5) / columns - 0.5) * room.w, w: room.w / columns, depth, cover: cover > 0 ? cover - narrow : 0, reach });
   }
 
   const edge = (column: number): Edge => ({
