@@ -1,8 +1,8 @@
-/** Goods in a basket: src/render/people/contents.ts. */
+/** Goods in a basket and in a paper bag: src/render/people/contents.ts. */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { packages } from '../../src/data/index';
-import { BASKET, Contents, isInside } from '../../src/render/people/contents';
+import { BAG, bagShape, BASKET, Contents, isInside } from '../../src/render/people/contents';
 
 /** The box a package takes in the basket: from the matrix that draws it. */
 function boxOf({ w, h, d }, { x, y, z, turn }) {
@@ -19,13 +19,13 @@ function boxOf({ w, h, d }, { x, y, z, turn }) {
 const all = packages.all;
 const LITRES = 1000;
 /** Shopping of up to nine units of very different size, always the same for one number, but no more than half of what the basket holds. */
-function shopping(seed) {
+function shopping(seed, most = 10) {
   const sizes = [];
   let litres = 0;
   for (let k = 0; k < 9; k++) {
     const size = all[(seed * 7 + k * (seed + 3) * 5) % all.length];
     litres += size.w * size.h * size.d * LITRES;
-    if (litres > 10) break;
+    if (litres > most) break;
     sizes.push(size);
   }
   return sizes;
@@ -74,5 +74,45 @@ describe('nine units in a basket', () => {
     const { low, high } = boxOf(bottle, contents.add(bottle));
     expect(high.y - low.y).toBeCloseTo(0.28, 2);
     expect(Math.max(high.x, -low.x)).toBeGreaterThan(0.13);
+  });
+});
+
+describe('goods in a paper bag', () => {
+  it('are inside the paper, clear of the cords, and look out at the top when it is full', () => {
+    let [placed, wanted, looking] = [0, 0, 0];
+    for (let seed = 0; seed < 80; seed++) {
+      const contents = new Contents(BAG);
+      let isLooking = false;
+      for (const size of shopping(seed, 4)) {
+        wanted++;
+        const lying = contents.add(size);
+        if (!lying) continue;
+        placed++;
+        const { low, high } = boxOf(size, lying);
+        expect(Math.max(high.x, -low.x)).toBeLessThan(BAG.w / 2 - 0.004);
+        expect(Math.max(high.z, -low.z)).toBeLessThan(BAG.d / 2 - 0.004);
+        expect(low.y).toBeGreaterThan(BAG.floor - 1e-4);
+        // The cords go up in one line from the rim to the hand.
+        if (low.x < 0.05 && high.x > -0.05) expect(high.y).toBeLessThan(0.347);
+        isLooking ||= high.y > BAG.h;
+      }
+      if (isLooking) looking++;
+    }
+    expect(wanted).toBeGreaterThan(150);
+    expect(placed / wanted).toBeGreaterThan(0.9);
+    expect(looking).toBeGreaterThan(10);
+  });
+
+  it('give it a belly', () => {
+    const contents = new Contents(BAG);
+    const tin = packages.get('tin');
+    const lying = [];
+    expect(bagShape(lying)).toBe('shopping_bag');
+    lying.push(contents.add(packages.get('flat_tin')));
+    expect(bagShape(lying)).toBe('shopping_bag');
+    lying.push(contents.add(tin));
+    expect(bagShape(lying)).toBe('shopping_bag_half');
+    for (let k = 0; k < 4; k++) lying.push(contents.add(tin));
+    expect(bagShape(lying)).toBe('shopping_bag_full');
   });
 });

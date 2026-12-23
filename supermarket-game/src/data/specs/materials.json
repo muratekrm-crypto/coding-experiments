@@ -120,6 +120,14 @@
     "glass_frost":    { "number": 175, "ink": "ice",      "roughness": 0.35, "metal": 0, "coat": 1,    "grain": "hammered",   "grainSize": 0.12, "grainStrength": 0.9, "opacity": 0.55 },
     "mirror":         { "number": 176, "ink": "ice",      "roughness": 0.06, "metal": 1, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
 
+    "kraft":          { "number": 190, "ink": "sand",     "roughness": 0.8,  "metal": 0, "coat": 0.04, "grain": "paper",      "grainSize": 0.3,  "grainStrength": 1 },
+    "label_varnish":  { "number": 191, "ink": "milk",     "roughness": 0.34, "metal": 0, "coat": 0.5,  "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.2 },
+    "label_matt":     { "number": 192, "ink": "milk",     "roughness": 0.85, "metal": 0, "coat": 0,    "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.8 },
+    "label_tin":      { "number": 193, "ink": "milk",     "roughness": 0.26, "metal": 0, "coat": 0.7,  "grain": "tin",        "grainSize": 0.3,  "grainStrength": 0.2 },
+    "label_film":     { "number": 194, "ink": "milk",     "roughness": 0.2,  "metal": 0, "coat": 0.8,  "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+    "foil":           { "number": 195, "ink": "ice",      "roughness": 0.3,  "metal": 1, "coat": 0,    "grain": "tin",        "grainSize": 0.1,  "grainStrength": 0.8 },
+    "jam":            { "number": 196, "ink": "plum",     "roughness": 0.05, "metal": 0, "coat": 1,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+
     "nail":           { "number": 200, "ink": "blush",    "second": "milk", "roughness": 0.34, "metal": 0, "coat": 0.3,  "grain": "skin",       "grainSize": 0.2,  "grainStrength": 0.7 },
     "watch_dial":     { "number": 201, "ink": "paper",    "roughness": 0.3,  "metal": 0, "coat": 1,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
     "skin_hand":      { "number": 202, "ink": "blush",    "second": "coral", "roughness": 0.56, "metal": 0, "coat": 0,   "grain": "skin",       "grainSize": 0.2,  "grainStrength": 0.86 }
