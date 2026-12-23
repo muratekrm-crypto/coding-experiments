@@ -944,7 +944,7 @@ interface TestApi {
 | --- | --- |
 | `tools/accept` | May this be taken in? The check, the build and what fits the changed files; what fails is tried once more by itself. `--detach` comes back at once |
 | `tools/day` | Does a whole day work in the page: every command accepted, every action heard, the same world as in Node, a save that goes on? With a picture of each moment |
-| `tools/hands` | Can a person do it with mouse and keyboard only, with the pointer lock and without? |
+| `tools/hands` | Can a person do it with mouse and keyboard only, from the title to the second morning, with the pointer lock and without? |
 | `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; stuck, broke, idle? |
 | `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
 | `tools/strip` | How does it move? |

@@ -1,32 +1,41 @@
 /**
- * Plays the first day in the page like a person: walks, looks, clicks, holds, turns the wheel. Not one command.
+ * Plays the first day in the page like a person, with a real mouse and real keys: walks, looks, clicks, holds, turns the
+ * wheel. Not one command: those of window.__sc are taken away before it begins.
  *
  *   node tools/hands.mjs                       twice at once: with the pointer lock, and with the free cursor
  *   node tools/hands.mjs --lock refused        only one of them: acted or refused
  *   node tools/hands.mjs --cartons 5 --log     more cartons unpacked; every step with its time
  *
+ * New game on the title; cartons from the pavement to the shelf, a price, the sign, the till until cash and card have
+ * been had or the evening comes, a refill, the sign again; the day sheet, printed, read and torn off; tomorrow's order
+ * on the clipboard; the light switches, the stairs, the night. Then the page is loaded again: Continue, light, and a
+ * carton that was ordered.
+ * With the lock the sheet comes into the hand of whoever stands at the till; with the cursor somebody fetches it there.
+ *
  * It reads the state of the game only to know where things are, as eyes would. Then it points at them, and what the
- * game says it is aimed at has to be the thing that is meant. Cartons from the pavement to the shelf, a price, the
- * sign, the till until cash and card have been had, a refill, the sign again, the stairs.
+ * game says it is aimed at has to be the thing that is meant.
  *
  * Without a picture (?blind=1), so it says nothing about looks, and nothing about how it feels.
- * There is no page for ordering yet: the order for the second day is a command, the only one, and the last line says so.
  * Ends with 1 if a hand could not do what it wanted.
  */
 import { parseArgs } from 'node:util';
 import { sitDown } from '../tests/game/driver.mjs';
 import { importGame } from './lib/sim.mjs';
 
-const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, seed: { type: 'string', default: '3' }, log: { type: 'boolean', default: false } } });
+const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, log: { type: 'boolean', default: false } } });
 const CARTONS = Number(values.cartons);
 /** The counter is served until so many have paid, and at least one of each way. */
 const SERVED = 3;
 /** Nobody stands at the till for longer than this without a customer to come: hours on the clock. */
-const LATEST = 17;
+const LATEST = 18.6;
 const SIGN = { x: 6.5, y: 1.74, z: 0.2 };
+/** So many seconds at the till are more than a day has. */
+const LONGEST = 900;
+/** Seconds until something that was begun has to have happened. */
+const PATIENCE = 20;
 const STAIRS = { x: -0.25, y: 1.1, z: -8 };
 
-const game = await importGame('src/sim/kernel.ts', 'tools/bots/body.ts', 'src/data/index.ts', 'src/sim/state/shop.ts', 'src/sim/state/tills.ts', 'src/sim/systems/cartons.ts', 'src/sim/look/shelves.ts', 'tools/bots/places.ts');
+const game = await importGame('src/sim/kernel.ts', 'tools/bots/body.ts', 'src/data/index.ts', 'src/sim/state/shop.ts', 'src/sim/state/tills.ts', 'src/sim/systems/cartons.ts', 'src/sim/look/shelves.ts', 'tools/bots/places.ts', 'src/render/building/fittings.ts');
 
 const names = { acted: 'pointer lock', refused: 'free cursor' };
 const locks = values.lock === 'both' ? ['acted', 'refused'] : [values.lock];
@@ -36,8 +45,17 @@ if (locks.some((lock) => !(lock in names))) throw new Error('--lock is acted, re
 async function play(lock) {
   const begin = performance.now();
   const wrong = [];
-  const hand = await sitDown({ preset: 'day1', lock, seed: Number(values.seed) });
+  const hand = await sitDown({ title: true, lock, click: false });
   const { page } = hand;
+  /** From here on nobody can help from outside. */
+  const lockOut = () => page.evaluate(() => {
+    for (const name of ['do', 'load', 'newGame', 'hour']) {
+      window.__sc[name] = () => {
+        throw new Error(`A person has no __sc.${name}()`);
+      };
+    }
+    for (const name of ['place', 'lookAt']) delete window.__sc.player[name];
+  });
   const say = (words) => values.log && console.log(`${names[lock]} ${((performance.now() - begin) / 1000).toFixed(0).padStart(4)} s  ${words}`);
   const state = () => page.evaluate(() => __sc.state());
   /** Time passes at ten pictures a second while nothing has to be aimed at. */
@@ -185,9 +203,10 @@ async function play(lock) {
     await hand.record(0.5);
     await expect('stepping behind the till', ({ tills }) => tills[till.id].operator === 0);
     await pointAt('the counter', isCounter, places);
-    while (!(await isEnough())) {
+    for (let i = 0; !(await isEnough()); i++) {
+      if (i > LONGEST) throw new Error('standing at the till, nothing happens any more');
       const { clock } = await state();
-      if (clock.phase !== 'open' && clock.phase !== 'closing') return;
+      if (clock.phase !== 'open' && clock.phase !== 'closing') break;
       const aim = await hand.aim();
       const move = aim?.offers.find(({ key, verb, unless }) => key === 'MouseLeft' && verb !== 'Serve' && !unless);
       if (!move) {
@@ -204,7 +223,167 @@ async function play(lock) {
     await expect('stepping away from the till', ({ tills }) => tills[till.id].operator !== 0);
   };
 
+  /* ---------------------------------------------------------------- pages */
+
+  const screens = () => page.evaluate(() => [...document.querySelectorAll('.screen:not([data-leaving])')].map((screen) => screen.getAttribute('aria-label')));
+  const onPage = (selector, options) => page.locator('.screen:not([data-leaving])').locator(selector, options).first();
+  const button = (words) => onPage('button', { hasText: words });
+  const until = async (what, isTrue) => {
+    for (let i = 0; i < PATIENCE * 2; i++) {
+      if (await isTrue()) return;
+      await wait(0.5);
+    }
+    throw new Error(`${what} did not happen within ${PATIENCE} seconds; open: ${(await screens()).join(', ') || 'no page'}`);
+  };
+
+  /** Brings the cursor there, turns the wheel until it is in sight, and presses the left button. */
+  const click = async (thing, what) => {
+    if ((await thing.count()) === 0) throw new Error(`there is no ${what}; open: ${(await screens()).join(', ') || 'no page'}`);
+    for (let i = 0; i < 40; i++) {
+      const box = await thing.boundingBox();
+      const at = box && { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      if (at && at.y > 0 && at.y < hand.height) {
+        await hand.moveTo(at.x, at.y);
+        const isOnTop = await thing.evaluate((element, { x, y }) => element.contains(document.elementFromPoint(x, y)), at);
+        if (isOnTop) {
+          await page.mouse.down();
+          await page.mouse.up();
+          await hand.step(6);
+          return;
+        }
+      } else if (i === 0) await hand.moveTo(hand.width / 2, hand.height / 2);
+      await hand.wheel(at && at.y < hand.height / 2 ? 1 : -1);
+      await hand.step(6);
+    }
+    throw new Error(`cannot get at the ${what} with the mouse`);
+  };
+
+  /** Without a page the mouse belongs to the view again: by itself, or, after the title, with a click. */
+  const backInShop = async (isFirst) => {
+    await until('getting back into the shop', async () => (await screens()).length === 0);
+    await hand.step(20);
+    if ((await hand.now()).mode === 'waiting') {
+      if (!isFirst) wrong.push('after a page the mouse does not come back by itself');
+      await hand.press('left');
+    }
+    const mode = lock === 'refused' ? 'free' : 'locked';
+    await until(`the mouse for the view (${mode})`, async () => (await hand.now()).mode === mode);
+  };
+
+  const beginNew = async () => {
+    await lockOut();
+    if (await button('Continue').count()) wrong.push('there is something to continue before anybody has played');
+    await click(button('New game'), 'button for a new game');
+    await until('the first morning', async () => (await screens()).length === 0);
+    await expect('the first morning', ({ clock }) => clock.day === 1 && clock.phase === 'morning');
+    await backInShop(true);
+    say('a new game');
+  };
+
+  const goOn = async (left) => {
+    wrong.push(...(await hand.errors()));
+    await hand.reload();
+    await lockOut();
+    await click(button('Continue'), 'button to continue');
+    await until('waking up', async () => (await screens()).length === 0);
+    const now = await state();
+    for (const part of ['shop', 'money', 'orders', 'stats', 'prices', 'changes']) {
+      if (JSON.stringify(now[part]) !== JSON.stringify(left[part])) wrong.push(`after loading the page again "${part}" is not what it was`);
+    }
+    await expect('going on where one was', ({ clock }) => clock.day === left.clock.day && clock.phase === left.clock.phase);
+    await backInShop(true);
+    say('the page was loaded again, and goes on');
+  };
+
+  const readSheet = async () => {
+    const now = await state();
+    const [till] = Object.values(now.tills);
+    const piece = now.shop.furniture[till.id];
+    const behind = game.standAt(piece, 'operator');
+    if (lock === 'acted') await go(behind, 0.25);
+    else {
+      // Nobody is there: it hangs in the till until somebody takes it.
+      await until('the printing', () => page.evaluate(() => __sc.day.sheet === 'ready'));
+      if ((await screens()).length > 0) wrong.push('the day sheet comes into the hand of somebody who is not at the till');
+      await go(behind, 0.25);
+      offers(await pointAt('the till', (target) => target.kind === 'furniture' && target.piece === till.id, [{ x: piece.x, y: 0.9, z: piece.z }, { x: piece.x, y: 0.8, z: piece.z + 0.3 }, { x: piece.x + 0.4, y: 0.85, z: piece.z }]), 'Take the day sheet');
+      await hand.key('KeyE');
+    }
+    await until('the day sheet', async () => (await screens()).includes('Day sheet'));
+    const lines = () => page.evaluate(() => document.querySelector('.daysheet-paper')?.querySelectorAll('p, h3').length ?? 0);
+    const first = await lines();
+    await wait(1.2);
+    const then = await lines();
+    if (then <= first) wrong.push('the till does not print line by line');
+    await click(button('Print faster'), 'button to print faster');
+    await until('the end of the printing', async () => (await button('Tear it off').count()) > 0);
+    const text = (await onPage('.daysheet-paper').textContent()) ?? '';
+    for (const words of ['Sales', 'In the till tonight', 'People', 'Small Changes']) if (!text.includes(words)) wrong.push(`the day sheet says nothing about "${words}"`);
+    // Back to its beginning, as whoever reads it would.
+    const area = onPage('.daysheet .scroll-area');
+    const scrolled = () => area.evaluate((element) => element.scrollTop);
+    const end = await scrolled();
+    if (end > 0) {
+      const { x, y, width, height } = await area.boundingBox();
+      await hand.moveTo(x + width / 2, Math.min(hand.height - 40, y + height / 2));
+      await hand.wheel(6);
+      await wait(0.5);
+      if ((await scrolled()) >= end) wrong.push('the day sheet cannot be scrolled with the wheel');
+    }
+    await click(button('Tear it off'), 'button to tear it off');
+    await wait(1);
+    if ((await page.evaluate(() => __sc.day.sheet)) !== 'torn') throw new Error('the day sheet was not torn off');
+    say(`the day sheet: ${await lines()} lines, ${then - first} of them in the first second`);
+  };
+
+  /** Two cartons of the first thing on the list, one of the last. Returns what was ordered. */
+  const order = async () => {
+    await click(button('Order for tomorrow'), 'button to the order');
+    await until('the clipboard', async () => (await screens()).join() === 'Order');
+    const steppers = onPage('.clipboard').locator('[role=spinbutton]');
+    const many = await steppers.count();
+    if (many < 2) throw new Error(`only ${many} things can be ordered`);
+    for (const [line, presses] of [[0, 2], [many - 1, 1]]) {
+      const stepper = steppers.nth(line);
+      const what = await stepper.getAttribute('aria-label');
+      for (let i = 0; i < presses; i++) await click(stepper.locator('.stepper-sign').last(), `sign for more, ${what}`);
+      if (Number(await stepper.getAttribute('aria-valuenow')) < presses) throw new Error(`${presses} clicks do not order ${presses}: ${what}`);
+    }
+    const { orders: { form }, money: { cash } } = await state();
+    await click(button('Order for'), 'button to send the order');
+    await expect('sending the order', ({ orders, money }) => orders.underway.length === 1 && money.cash < cash);
+    await backInShop(false);
+    const products = Object.keys(form).filter((product) => form[product] > 0);
+    say(`ordered: ${products.join(', ')}`);
+    return products;
+  };
+
+  /** All the switches on the walls. */
+  const lights = async (on) => {
+    const { shop } = await state();
+    const pieces = Object.values(shop.furniture);
+    let pressed = 0;
+    for (const id of Object.keys(shop.rooms)) {
+      const spec = game.rooms.get(id);
+      const lamps = spec.use === 'outside' ? [] : game.lampsIn(spec, pieces);
+      const place = lamps.some((lamp) => lamp.on !== on) && game.switchOf(spec, pieces);
+      if (!place) continue;
+      const { side: { axis, sign: into, at }, along, y } = place;
+      const [spot, out] = axis === 2 ? [{ x: along, z: at }, { x: 0, z: into }] : [{ x: at, z: along }, { x: into, z: 0 }];
+      await before(spot, out, 0.7);
+      const isIt = (target) => target.kind === 'switch' && target.room === id;
+      offers(await pointAt(`the light switch, ${id}`, isIt, [{ ...spot, y }, { ...spot, y: y + 0.04 }]), on ? 'Switch on' : 'Switch off');
+      await hand.key('KeyE');
+      await expect(`the light, ${id}`, (now) => lamps.every((lamp) => now.shop.furniture[lamp.id].on === on));
+      pressed++;
+    }
+    if (pressed === 0) wrong.push(`no light switch to switch ${on ? 'on' : 'off'}`);
+    say(`the lamps are ${on ? 'on' : 'out'}, ${pressed} switches`);
+  };
+
+  let buyers = [];
   try {
+    await beginNew();
     for (let i = 0; i < CARTONS; i++) {
       const carton = await nextCarton('pavement');
       if (!carton) break;
@@ -224,30 +403,34 @@ async function play(lock) {
     const ways = await paid();
     say(`${ways.length} customers have paid: ${ways.join(', ')}`);
     if ((await state()).clock.phase === 'open') await sign('Close the shop', ['closing', 'evening']);
-    for (let i = 0; i < 90 && (await state()).clock.phase !== 'evening'; i++) await wait(2);
-    await expect('the evening', ({ clock }) => clock.phase === 'evening');
-    const ordered = await page.evaluate(() => {
-      const { type: product } = { type: Object.values(__sc.state().shop.furniture).flatMap(({ slots = [] }) => slots.flat()).find(({ product: is }) => is).product };
-      return [__sc.do({ type: 'order.write', product, cartons: 1 }), __sc.do({ type: 'order.send' })];
-    });
-    if (ordered.some(({ ok }) => !ok)) wrong.push(`the order was refused: ${JSON.stringify(ordered)}`);
+    // Whoever is still in the shop wants to pay, and nobody may stand in the door. With the cursor one waits far from the till.
+    const isDone = async () => Object.values((await state()).shoppers).every(({ doing }) => doing === 'leaves' || doing === 'away');
+    if (!(await isDone())) await serve(isDone);
+    if (lock === 'refused') await go({ x: 3.7, z: -0.8 });
+    await until('the evening', async () => (await state()).clock.phase === 'evening');
+    buyers = await paid();
+    await readSheet();
+    const products = await order();
+    await lights(false);
     await go({ x: 0.7, z: -8 });
     offers(await pointAt('the stairs', (target) => target.kind === 'door' && target.door === 'stairs_door', [STAIRS, { ...STAIRS, y: 1.4 }]), 'Go up to bed');
-    await hand.key('KeyE', 1);
-    await expect('going to bed', ({ clock }) => clock.phase === 'morning');
-    if (!Object.values((await state()).shop.cartons).some(({ at }) => at.where === 'pavement')) wrong.push('what was ordered has not come');
+    await hand.key('KeyE');
+    await until('waking up on the next day', async () => (await state()).clock.day === 2 && (await screens()).length === 0);
     say('the next morning');
+    await goOn(await state());
+    await lights(true);
+    const came = await nextCarton('pavement');
+    if (!came || !products.includes(came.product)) throw new Error(`what was ordered has not come: ${products.join(', ')}`);
+    await stock(came);
   } catch (error) {
     wrong.push(error.message);
   }
-  const buyers = await paid().catch(() => []);
   wrong.push(...hand.problems, ...(await hand.errors().catch(() => [])));
   await hand.close();
-  console.log(`${names[lock]}: ${wrong.length === 0 ? 'a whole day' : 'not a whole day'}, ${buyers.length} customers served${hasBoth(buyers) ? '' : ', not both ways of paying'} (${((performance.now() - begin) / 1000).toFixed(0)} s)`);
+  console.log(`${names[lock]}: ${wrong.length === 0 ? 'from the title to the second morning' : 'did not get through'}, ${buyers.length} customers served${hasBoth(buyers) ? '' : ', not both ways of paying'} (${((performance.now() - begin) / 1000).toFixed(0)} s)`);
   for (const line of new Set(wrong)) console.log(`- ${line}`);
   return wrong;
 }
 
 const results = await Promise.all(locks.map(play));
-console.log('By command, not by hand: the order (there is no page for it yet).');
 process.exitCode = results.flat().length > 0 ? 1 : 0;

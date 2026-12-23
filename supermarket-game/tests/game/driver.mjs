@@ -11,6 +11,8 @@
 import { openGame } from '../../tools/lib/browser.mjs';
 
 export const FPS = 60;
+/** Pixels, somewhat more than src/game/input/drag.ts needs to see a drag in it. */
+const SHORTEST = 8;
 /** Radians for each pixel, as in src/game/input/look.ts. */
 const PER_PIXEL = 0.0021;
 const PER_DRAGGED = 0.0034;
@@ -26,9 +28,10 @@ const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - 
  *   'refused'  no: the cursor is the aim
  * `blind`: without a picture, which is much faster. The mouse is in the middle of the picture at the beginning and has
  * been clicked once, as every game begins.
+ * `title`: no situation but the game itself, with its title and the shops this browser has kept. Leave out the click then.
  */
-export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, width = 1280, height = 720, seed = 1, click = true } = {}) {
-  const game = await openGame({ query: { test: 1, preset, seed, ...(blind && { blind: 1 }) }, width, height });
+export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, width = 1280, height = 720, seed = 1, click = true, title = false } = {}) {
+  const game = await openGame({ query: { test: 1, ...(title ? { keep: 1, title: 1 } : { preset, seed }), ...(blind && { blind: 1 }) }, width, height });
   const { page, problems } = game;
   await page.evaluate(prepare, lock);
   let [x, y] = [width / 2, height / 2];
@@ -101,6 +104,8 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
         if (now.mode === 'locked') {
           await push(right / PER_PIXEL, down / PER_PIXEL);
         } else {
+          // So short a way would not turn the view: it is a click, and puts down what one carries.
+          if ((Math.abs(right) + Math.abs(down)) / PER_DRAGGED < SHORTEST) return;
           await moveTo(width / 2, height / 2);
           await page.mouse.down({ button: 'right' });
           await hand.step();
@@ -163,6 +168,15 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
       return page.screenshot(file ? { path: file } : {});
     },
     errors: () => page.evaluate(() => __sc.errors()),
+    /** The browser loads the page again. What it has kept is still there. */
+    async reload() {
+      await page.reload();
+      await page.waitForFunction(() => window.__sc);
+      await page.evaluate(() => window.__sc.ready);
+      await page.evaluate(prepare, lock);
+      await moveTo(width / 2, height / 2);
+      await hand.step();
+    },
     close: game.close,
   };
 

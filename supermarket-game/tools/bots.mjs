@@ -12,9 +12,10 @@
  * every day instead of one a week, and all that was on offer, `--json <file>` keeps everything. The chart goes to .shots/bots.png.
  *
  * Ends with 1 if a day does not end, the books are wrong, somebody goes broke without warning, or average or expert
- * get stuck or go broke at all. Under each table: what people went without and why, and for the first seed what would
- * have helped and could be paid within two days, bills set aside (tools/bots/offers.ts says what counts as help). What a bot cannot judge: whether it is fun, whether a player would find it, and
- * everything a page is needed for.
+ * get stuck or go broke at all. Under each table: what people went without and why, what came of the small changes the
+ * day sheets tell of, and for the first seed what would have helped and could be paid within two days, bills set aside
+ * (tools/bots/offers.ts says what counts as help). What a bot cannot judge: whether it is fun, whether a player would
+ * find it, and everything a page is needed for.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
@@ -89,6 +90,8 @@ const COLUMNS = [
   ['goods', 6, (_, of) => money(of((r) => r.goods))], ['closing', 8, (_, of) => money(of((r) => r.closing))], ['sold out', 9, (_, of) => of((r) => r.stockouts).toFixed(1)], ['looks', 6, (_, of) => Math.round(of((r) => r.looks))],
   ['goods on sale', 14, (_, of) => Math.round(of((r) => r.range))], ['name', 5, (_, of) => Math.round(of((r) => r.name))], ['minutes', 8, (_, of) => of((r) => r.minutes.morning + r.minutes.open + r.minutes.evening).toFixed(1)],
 ];
+/** Under each table a line from each of these, of all seeds together. Whoever has one more thing to say about the runs adds it at the end. */
+const SUMMARY = [tellMissed, tellChanges];
 for (const id of who) {
   const mine = runs.filter((run) => run.who === id);
   console.log(`\n${id}${mine.length > 1 ? `, average of ${mine.length} seeds` : ''}`);
@@ -100,7 +103,7 @@ for (const id of who) {
     const row = COLUMNS.map(([, width, make]) => cell(make({ day }, (of) => mean(records.map(of))), width)).join('');
     console.log(`${row}   ${usual(records.flatMap(({ unlocks }) => unlocks)) || '·'} | ${usual(records.map(({ goal, goalCents }) => (goal ? `${goal} ƒ${money(goalCents)}` : 'nothing')))}`);
   }
-  tellMissed(mine);
+  for (const tell of SUMMARY) tell(mine);
   if (days <= 7 || values.all) tellOffers(mine[0]);
   else {
     const few = mine[0].days.flatMap(({ day }, i) => (inReach(mine[0].days, i).length < 2 ? [day] : []));
@@ -121,6 +124,16 @@ function tellMissed(mine) {
   const share = (count) => `${Math.round((100 * count) / Math.max(1, wanted))} %`;
   const list = Object.entries(reasons).toSorted((a, b) => b[1] - a[1]).map(([why, count]) => `${why} ${share(count)}`);
   console.log(`  missed: ${share(total)} of ${wanted} things on the lists: ${list.join(', ')}${away > 0 ? `; ${away} people were turned away` : ''}`);
+}
+
+/** What came of moving, pricing, lighting and pairing goods, as the day sheets say it. */
+function tellChanges(mine) {
+  const all = mine.flatMap((run) => run.days);
+  const sum = (key) => all.reduce((total, { changes }) => total + changes[key], 0);
+  const [more, fewer, same, early] = ['more', 'fewer', 'same', 'early'].map(sum);
+  const total = more + fewer + same + early;
+  const evenings = all.filter(({ changes }) => changes.more + changes.fewer > 0).length;
+  console.log(`  changes: ${total === 0 ? 'none that a day sheet could tell of' : `${total} on the day sheets: ${more} brought more, ${fewer} fewer, ${same} the same, ${early} too early to tell; an effect to read on ${evenings} of ${all.length} evenings`}`);
 }
 
 /** What helps, evening by evening, of one seed: in reach within two days, and what is still too dear. */

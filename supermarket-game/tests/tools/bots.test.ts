@@ -12,7 +12,8 @@ import { describeOnce, SIM } from '../lib/once.mjs';
 const line: Offer = { what: 'Baking', cents: 1000, use: '4 new products', days: 0 };
 const day = (number: number, changes: Partial<DayRecord> = {}): DayRecord => ({
   day: number, customers: 12, buyers: 10, takings: 5000, goods: 2000, costs: 100, invested: 0, profit: 1500, cash: 40_000, forecast: 30_000, stockouts: 0, looks: 50, range: 8, name: 45,
-  unlocks: [], goal: null, goalCents: null, free: 30_000, minutes: { morning: 2, open: 7, evening: 1 }, metres: 300, lost: 0, closing: 42_000, freeAtClosing: 36_000, wanted: 60, missed: {}, offers: [line, { ...line, what: 'Rack' }], ...changes,
+  unlocks: [], goal: null, goalCents: null, free: 30_000, minutes: { morning: 2, open: 7, evening: 1 }, metres: 300, lost: 0, closing: 42_000, freeAtClosing: 36_000, wanted: 60, missed: {}, offers: [line, { ...line, what: 'Rack' }],
+  changes: { more: 0, fewer: 0, same: 0, early: 0 }, ...changes,
 });
 const run = (days: DayRecord[], changes: Partial<Run> = {}): Run => ({ who: 'average', seed: 1, days, stuckOn: null, refused: {}, lostWays: [], wrong: [], ...changes });
 

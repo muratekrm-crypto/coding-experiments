@@ -4,6 +4,7 @@ import type { ProductId } from '../../src/data/types';
 import { daySheet } from '../../src/sim/state/daysheet';
 import { forecastSunday, weeklyRent } from '../../src/sim/state/money';
 import { shelvesOf } from '../../src/sim/look/shelves';
+import { smallChanges } from '../../src/sim/systems/changes';
 import type { Sim, SimEvent } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
 import { startPreset } from '../../src/test/presets';
@@ -51,7 +52,12 @@ export interface DayRecord {
   missed: Record<string, number>;
   /** Everything on sale that evening: tools/bots/offers.ts. */
   offers: Offer[];
+  /** What the day sheet can say about things that were moved, priced, lit or paired. */
+  changes: ChangesTold;
 }
+
+/** Changes by what people did after them: looked or bought more, only fewer, the same, or too few came to tell. */
+export type ChangesTold = Record<'more' | 'fewer' | 'same' | 'early', number>;
 
 /** Real seconds after which a day that does not end is taken for a dead end. */
 const LONGEST = 3600;
@@ -140,9 +146,20 @@ export function playDay(sim: Sim, keeper: Keeper, { each, alwaysTicks = false }:
       range: new Set(shelvesOf(sim).all.map(({ place }) => state.shop.furniture[place.piece]?.slots[place.level]?.[place.index]).flatMap((slot) => (slot && slot.count > 0 ? [slot.product] : []))).size,
       name: Math.round(state.town.reputation), unlocks, goal: keeper.goal?.what ?? null, goalCents: keeper.goal?.cents ?? null, free: state.money.cash - weeklyRent(state),
       minutes: { morning: minutes.morning / 60, open: minutes.open / 60, evening: minutes.evening / 60 }, metres: Math.round(body.metres - from), lost, wanted, missed,
-      closing: evening?.closing ?? state.money.cash, freeAtClosing: evening?.freeAtClosing ?? 0, offers: evening?.offers ?? [],
+      closing: evening?.closing ?? state.money.cash, freeAtClosing: evening?.freeAtClosing ?? 0, offers: evening?.offers ?? [], changes: changesTold(sim, day),
     },
   };
+}
+
+/** Goods that are new in the shop do not count: there is nothing to compare them with. */
+function changesTold({ state }: Sim, day: number): ChangesTold {
+  const told: ChangesTold = { more: 0, fewer: 0, same: 0, early: 0 };
+  for (const { from, looks, sold } of smallChanges(state, day)) {
+    if (from === null) continue;
+    const isOneOf = (effect: 'more' | 'fewer' | 'same') => looks === effect || sold === effect;
+    told[isOneOf('more') ? 'more' : isOneOf('fewer') ? 'fewer' : isOneOf('same') ? 'same' : 'early']++;
+  }
+  return told;
 }
 
 /** Products of our lines that were here once and stand on no shelf now. */
