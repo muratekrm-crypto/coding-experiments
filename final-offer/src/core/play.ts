@@ -95,7 +95,9 @@ export function once(h: Hand, card: Card, pick: readonly number[], way: Way): vo
   if (!h.live || dizzy(h)) return
   s.happened++
   if (h.emit) h.emit({ e: 'happen', uid: card.uid, id: card.id, n: way.n, of: way.of, by: h.by })
-  const t = h.forTrick(card, pick, way.strength, way.noBack)
+  // It may happen later, or again: what has left your hand by then is not chosen.
+  const chosen = trickDef(card.id).choose?.hand ? pick.filter((uid) => s.hand.includes(uid)) : pick
+  const t = h.forTrick(card, chosen, way.strength, way.noBack)
   trickDef(card.id).play(t)
   if (card.ribbon) ribbonDef(card.ribbon).play?.(t.as(`ribbon:${card.ribbon}`, t.now))
   dizzy(h)

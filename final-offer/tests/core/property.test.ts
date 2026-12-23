@@ -3,6 +3,7 @@ import { act, callOdds, clone, describe as wordsOf, legal, preview, priceOf, reg
 import type { Action, GameEvent, Haggle, RunState } from '../../src/core/index.ts'
 import { everything } from './fixtures/all.ts'
 import { anyRun, generator, oneOf, playOn } from './fixtures/random.ts'
+import { compare, watcher } from './fixtures/watcher.ts'
 
 /**
  * Random legal play with every customer, goods, regular, ribbon, shopkeeper, season and trick there is, in any combination.
@@ -57,6 +58,13 @@ describe('random play', () => {
       if (run.haggle) tableIsSound(run.haggle)
       if (roll(8) === 0) for (const action of actions) act(clone(run), action)
     })
+  })
+
+  always('whoever hears all events never has to look at the state', RUNS / 2, (seed) => {
+    const run = anyRun(seed, everything)
+    const { seen, hear } = watcher()
+    Object.assign(seen, { favours: run.favours, biscuits: run.biscuits })
+    playOn(run, generator(seed), (now) => { if (now.haggle && now.haggle.phase !== 'look' && (now.haggle.phase !== 'done' || now.biscuits > 0)) compare(now, seen) }, hear)
   })
 
   always('the same seed and the same actions give the same run; a copy and a loaded one go on in the same way', RUNS / 2, (seed) => {
@@ -144,12 +152,9 @@ describe('the number on the card is the change of the price', () => {
       const { id } = run.haggle.cards[action.uid]!
       const printed = /\+<(-?\d+)>/.exec(wordsOf(run, action.uid, plain).line)
       const real = firstCoins(run, action, id)
-      if (printed && real !== undefined && comesFirst(id)) need(near(Number(printed[1]), real, 0.5), `${id} says +${printed[1]}, but brings ${real}`)
+      if (printed && real !== undefined) need(near(Number(printed[1]), real, 0.5), `${id} says +${printed[1]}, but brings ${real}`)
     })
   })
-
-  /** Tricks whose coins are a condition or a flip away are not on the way of the first one. */
-  const comesFirst = (id: string): boolean => !['tear', 'pat', 'tea'].includes(id)
 
   /** What the first coin number of a trick brings, if nothing has changed the price before it. */
   function firstCoins(run: RunState, action: Action, id: string): number | undefined {

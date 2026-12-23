@@ -112,7 +112,7 @@ function pullAndFlip(h: Hand): boolean {
   s.out = false
   s.tile = Math.min(s.tile, s.reach)
   s.other = Math.min(s.other, s.reach)
-  if (h.emit) h.emit({ e: 'saved', tile: s.tile, by: saver.by })
+  if (h.emit) h.emit({ e: 'saved', tile: s.tile, other: s.other, by: saver.by })
   return true
 }
 
