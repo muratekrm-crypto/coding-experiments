@@ -2,6 +2,8 @@
 import table from './sounds.json';
 
 export type SoundId = keyof typeof table;
+/** Not in the pack, but made at the moment it is played. */
+export type OwnId = `voice.${string}`;
 
 /** What a sound belongs to. It decides loudness (docs/style.md 4.2), bus, and who gives way when many sound at once. */
 export type Kind = 'hands' | 'till' | 'room' | 'steps' | 'people' | 'interface' | 'ambience';

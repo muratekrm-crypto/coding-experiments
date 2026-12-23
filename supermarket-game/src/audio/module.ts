@@ -16,16 +16,19 @@ import { maps as allMaps } from './maps';
 import { createMixer, type Mixer, type Veil, type Volumes } from './mixer';
 import type { Harmony } from './notes';
 import { render, type Rendered, type Scripted } from './offline';
-import { createPlayer } from './player';
+import { createPlayer, type Own } from './player';
 import type { AnyRule, Hit, Rule, SoundMap, SoundOptions } from './rules';
 import { createSongClock, type SongClock, type SongPlace } from './song';
 import { createHouse, type Ear, type House, type Spot } from './space';
 import { createSpeaker, type Speaker } from './speaker';
 import { RATE, type SoundId } from './table';
+import type { Voice } from './voices';
 
 export interface Audio {
   /** Plays one sound. `why` goes into the diary. Where a rule in map/ can say it, write a rule. */
   play(id: SoundId, options?: SoundOptions, why?: string): void;
+  /** Plays samples that were made just now, on the volume of the voices. null if nothing is heard. */
+  speak(samples: Float32Array, rate: number, own: Own, why: string): Pick<Voice, 'stop'> | null;
   /** The chord that sounds now; null for the key of the house. A song that plays sets it by itself: see `song`. */
   setHarmony(harmony: Harmony | null): void;
   readonly song: SongClock;
@@ -219,6 +222,7 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
 
       ctx.audio = {
         play: (id, options = {}, why = 'asked') => void player.play(id, options, why),
+        speak: (samples, rate, options, why) => player.speak(samples, rate, options, why),
         setHarmony(harmony) {
           own = harmony;
           player.harmony = song.now?.chord ?? own;

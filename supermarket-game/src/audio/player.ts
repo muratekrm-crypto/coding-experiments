@@ -43,13 +43,26 @@ const SILENCE = decibels(-48);
 const LOOP_FADE = 0.9;
 /** Seconds that a sound may wait for the one before it (`apart`). After that it would no longer belong to what one sees. */
 const LONGEST_WAIT = 0.6;
+/** How many people are heard at once. */
+const MOST_SPEAK = 5;
 /** A page is narrow: its edges are not at the ears. */
 const PAGE = 0.4;
+
+/** A sound that is not in the pack. */
+export interface Own {
+  /** For the diary: `voice.name`. */
+  name: string;
+  /** Asked again in every picture: who speaks walks on. Without it, it is ourselves. */
+  at?: () => Spot | null;
+  caption?: string;
+}
 
 export interface Player extends Ears {
   /** null while there is nothing to play on: everything goes on, but silently. */
   use(desk: Desk | null, not?: Played['not']): void;
   play(id: SoundId, options: SoundOptions, why: string): Voice | null;
+  /** Plays what somebody has just made, such as a voice: see `Own`. */
+  speak(samples: Float32Array, rate: number, own: Own, why: string): Voice | null;
   /** All loops that sound now. Those that are not in the list any more fade out. */
   loops(list: readonly Loop[]): void;
   /** Once per frame: `now` in seconds, `tick` for the diary. */
@@ -70,7 +83,7 @@ export function createPlayer(seed: number, remembers?: number): Player {
   const melodies = new Map<string, Melody>();
   const began = new Map<string, number>();
   const looping = new Map<string, { voice: Voice; loop: Loop }>();
-  const placed = new Map<Voice, { at: Spot; to?: Spot }>();
+  const placed = new Map<Voice, { at: Spot | (() => Spot | null); to?: Spot }>();
   const diary = createDiary(remembers);
   const captions = createCaptions();
 
@@ -156,6 +169,33 @@ export function createPlayer(seed: number, remembers?: number): Player {
       return voice;
     },
 
+    speak(samples, rate, { name, at, caption }, why) {
+      const spot = at?.();
+      const heard = hear(spot ?? undefined);
+      const entry: Played = {
+        time: round(time), tick, id: `voice.${name}`, take: 0, why, db: round(20 * Math.log10(heard.gain)), pan: round(heard.pan), rate: 1, delay: 0, not: '',
+      };
+      let voice: Voice | null = null;
+      if (at && !spot) entry.not = 'too far';
+      else if (heard.gain < SILENCE) entry.not = 'too far';
+      else {
+        const seconds = samples.length / rate;
+        if (caption) captions.tell({ text: caption, weight: 0, pan: heard.pan, distance: heard.distance, seconds }, time);
+        if (!desk || !voices) entry.not = not;
+        else {
+          const buffer = desk.mixer.context.createBuffer(1, samples.length, rate);
+          buffer.getChannelData(0).set(samples);
+          voice = voices.play({
+            id: entry.id, buffer, start: 0, length: seconds, loop: false, when: 0, rate: 1, gain: 1, bus: 'people', weight: 6, most: MOST_SPEAK, line: '', heard, outside: isOutside(spot ?? undefined),
+          });
+          if (!voice) entry.not = 'no room';
+          else if (at) placed.set(voice, { at });
+        }
+      }
+      diary.write(entry);
+      return voice;
+    },
+
     loops(list) {
       if (!desk || !voices) return;
       const wanted = new Set(list.map(({ key }) => key));
@@ -195,7 +235,10 @@ export function createPlayer(seed: number, remembers?: number): Player {
       const clock = desk.mixer.context.currentTime;
       for (const [voice, { at, to }] of placed) {
         if (voice.until < clock) placed.delete(voice);
-        else if (to) voice.hear(hear(between(at, to, (clock - voice.from) / (voice.until - voice.from))));
+        else if (typeof at === 'function') {
+          const spot = at();
+          if (spot) voice.hear(hear(spot));
+        } else if (to) voice.hear(hear(between(at, to, (clock - voice.from) / (voice.until - voice.from))));
         else if (moved) voice.hear(hear(at));
       }
       if (!moved) return;

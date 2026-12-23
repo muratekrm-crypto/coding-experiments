@@ -126,9 +126,11 @@ describe('many people', () => {
       player.play(sound, options, why);
     }
     const last = new Map<SoundId, number>();
-    for (const { id, take, not } of player.diary.read()) {
+    for (const { id: named, take, not } of player.diary.read()) {
       // 'blocked': there is no loudspeaker here, but it would be heard.
       if (not !== 'blocked') continue;
+      // The maps never speak: only voices have names of their own.
+      const id = named as SoundId;
       if (sounds[id].at.length > 1 && !sounds[id].pitch) expect(take, id).not.toBe(last.get(id));
       last.set(id, take);
     }

@@ -1,0 +1,77 @@
+/* What people say, on a scrap of paper at their shoulder. module.ts moves `.said`; the paper in it moves by itself. */
+
+.layer-said {
+  z-index: calc(var(--layer-pins) + 1);
+}
+
+.said {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.said[hidden] {
+  display: none;
+}
+
+.said-paper {
+  --from: left 50%;
+  padding: 0.45rem 0.85rem 0.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+  rotate: var(--tilt);
+  transform-origin: 0 var(--tail);
+  animation: said-in var(--t-slide) var(--ease-paper);
+}
+.said[data-side='left'] .said-paper {
+  transform-origin: 100% var(--tail);
+}
+.said[data-side='above'] .said-paper {
+  transform-origin: var(--tail) 100%;
+}
+
+/* The corner that points at the speaker, cut from the same paper. */
+.said-tail {
+  position: absolute;
+  z-index: -1;
+  width: 0.75rem;
+  height: 1rem;
+  background: var(--stock);
+}
+.said[data-side='right'] .said-tail {
+  right: calc(100% - 1px);
+  top: calc(var(--tail) - 0.5rem);
+  clip-path: polygon(100% 0, 0 62%, 100% 100%);
+}
+.said[data-side='left'] .said-tail {
+  left: calc(100% - 1px);
+  top: calc(var(--tail) - 0.5rem);
+  clip-path: polygon(0 0, 100% 62%, 0 100%);
+}
+.said[data-side='above'] .said-tail {
+  top: calc(100% - 1px);
+  left: calc(var(--tail) - 0.5rem);
+  width: 1rem;
+  height: 0.75rem;
+  clip-path: polygon(0 0, 40% 100%, 100% 0);
+}
+
+.said[data-leaves] .said-paper {
+  translate: 0 0.4rem;
+  opacity: 0;
+  transition: translate var(--t-slide), opacity var(--t-slide);
+}
+@keyframes said-in {
+  from { scale: 0.82; opacity: 0; }
+}
+:root[data-motion='less'] .said-paper {
+  rotate: none;
+  animation-name: said-fade;
+}
+:root[data-motion='less'] .said[data-leaves] .said-paper {
+  translate: none;
+}
+@keyframes said-fade {
+  from { opacity: 0; }
+}

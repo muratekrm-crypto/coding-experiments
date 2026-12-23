@@ -1,14 +1,14 @@
 /** Everything that sounds at this moment. There is room for so many; when it is full, the least important one gives way. */
 import { glide, type Mixer } from './mixer';
 import type { Heard } from './space';
-import type { Bus, SoundId } from './table';
+import type { Bus, OwnId, SoundId } from './table';
 
 export const MOST_VOICES = 32;
 /** Seconds in which a voice that has to stop is gone: too short to notice, too long to click. */
 const LEAVE = 0.012;
 
 export interface VoiceOrder {
-  id: SoundId;
+  id: SoundId | OwnId;
   buffer: AudioBuffer;
   /** Seconds in the buffer. */
   start: number;
@@ -32,7 +32,7 @@ export interface VoiceOrder {
 }
 
 export interface Voice {
-  readonly id: SoundId;
+  readonly id: SoundId | OwnId;
   readonly line: string;
   readonly weight: number;
   readonly from: number;

@@ -1,12 +1,13 @@
 /** What was played and why, or why not: `__sc.sounds()`. */
-import type { SoundId } from './table';
+import type { OwnId, SoundId } from './table';
 
 export interface Played {
   /** Seconds since the page was opened. */
   time: number;
   /** Tick of the simulation. */
   tick: number;
-  id: SoundId;
+  /** `voice.` is somebody who speaks: made while playing, not from the pack. */
+  id: SoundId | OwnId;
   take: number;
   /** The event, the cue or the loop that asked for it. */
   why: string;

@@ -852,6 +852,29 @@ view.fx?.scraps(box, { of: 'card', count: 5, out, floor: y });           // card
 - With `lessMotion` a puff is one cloud that stands still, and there are no scraps.
 - Chance has its own row of dice here and never touches that of the simulation.
 
+### 7.17 Voices and remarks
+
+| Where | |
+|---|---|
+| `src/data/text/remarks.ts` | all words, in lists by reason (`RemarkKey` of the rules, and a few more such as `greets`, `goodbye`, `short`) |
+| `src/ui/remarks/occasions.ts` | which event makes whom say or hum what, and how urgent it is. Pure |
+| `src/ui/remarks/words.ts` | chooses a line that fits person, kind, product and reason, and that nobody has said today |
+| `src/ui/remarks/layout.ts` | places at most three slips: whole, off the aim, the prompt, the plates and each other, and off faces where it can. Pure |
+| `src/ui/remarks/greet.ts`, `idle.ts` | saying hello with E; a sniff, a cough or a whistled bar now and then |
+| `src/audio/voice` | the voices, made at run time: `art/sound/voices/README.md` |
+
+```ts
+ctx.voices.say(id, 'Forty for jam?', 'asks');   // melody of the sentence, and the mouth moves; returns seconds
+ctx.voices.let(id, 'sigh');                     // without words; 0 is the player, −id the child in the pram of id
+ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound made at run time, heard like the rest
+```
+
+`say` is heard but not shown. Whoever wants a slip as well raises an event and adds a case to `occasions.ts`.
+
+**A new line** is one row: `{ says: '{price} for {thing}? I had to sit down.', by: ['pensioner'], after: ['purse'] }`. `by` are kinds or regulars, `after` reasons, `at` inside or outside, `hours` from and to. `{thing}`, `{price}`, `{is}`, `{was}`, `{has}`, `{it}`, `{they}` and `{is that}` bend to one or many. 40 characters with the longest name that fits; a line too long for a product is not used for it. Lines without conditions must remain for every key: `tests/remarks/words.test.ts` asks for all kinds, products and groups.
+
+**In tests:** `__sc.remark(id, 'dear', { product, price })` lets somebody speak, `__sc.remarks()` tells what hangs where.
+
 ## 8. Files the page may use
 
 Tested against the real viewer's own copy in December 2026:

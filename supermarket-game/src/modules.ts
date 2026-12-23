@@ -5,6 +5,7 @@
 import type { Module } from './app';
 import { createSound } from './audio/module';
 import { createMusic } from './audio/music';
+import { createVoicesOfPeople } from './audio/voice/module';
 import { createFirstPerson } from './game/module';
 import { createStocking } from './game/stock/module';
 import { createSwitches } from './game/switches';
@@ -15,6 +16,7 @@ import { people } from './render/people/module';
 import { picture, view } from './render/view';
 import { createSaving } from './save/module';
 import { createInterface } from './ui/module';
+import { createRemarks } from './ui/remarks/module';
 
 export const modules: Module[] = [
   // Input and first person: src/game
@@ -33,8 +35,10 @@ export const modules: Module[] = [
   // Sound: src/audio
   createSound(),
   createMusic(),
+  createVoicesOfPeople(),
 
   // Interface: src/ui
+  createRemarks(), // what people say and how it hangs beside them, moved before the interface draws
   createInterface(),
 
   // Saved shops: src/save. Last, so that everybody else has heard of the evening before it is written down.
