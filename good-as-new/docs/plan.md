@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.12 baked light and the corner, 0.10 hands bench, 1.21 noises, 1.22 liquids and street sounds, 1.23 voices, 1.24 music, 1.29 words (second round after a fresh reader), 1.27 paper interface. Next: the three looks (0.09), then the one-bolt build (0.11); in the gaps 1.19, 1.15 |
+| **Doing** | 0.12 baked light and the corner, 0.10 hands bench, 1.22 liquids and street sounds (being checked), 1.23 voices, 1.24 music, 1.29b words (second pen after two blind readings), 1.27 paper interface. Next: the three looks (0.09), then the one-bolt build (0.11) and the listening room (0.14); in the gaps 1.19, 1.15. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
