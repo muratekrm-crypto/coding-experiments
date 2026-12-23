@@ -16,7 +16,7 @@ export interface Word {
 export const glossary: readonly Word[] = [
   // ---- the carpet
   { id: 'back', sign: 'back', title: 'Back', text: 'Steps toward the door, one tile each. A step past the doorstep takes them out.', said: /(?<=[\d}] |\bsteps? )back\b/, explained: /toward the door/ },
-  { id: 'closer', sign: 'closer', title: 'Closer', text: 'Steps toward your counter, one tile each.', said: /\bcloser\b/, explained: /toward you/ },
+  { id: 'closer', sign: 'closer', title: 'Closer', text: 'Steps toward your counter, one tile each.', said: /\bcloser\b(?! to\b)/, explained: /toward you/ },
   { id: 'home', sign: 'home', title: 'Home', text: 'Back at your counter: the price is multiplied by the number they carry, which is then gone.', said: /\bhome\b|\bhomecomings?\b/i },
   { id: 'counter', sign: 'home', title: 'The counter', text: 'Tile 0, where you stand. Walking up to it is a homecoming; standing there is not.', said: /\bcounter\b/ },
   { id: 'tile', sign: 'tile', title: 'Tile', text: 'One place on the carpet. Tile 0 is your counter, the last one is the doorstep.', said: /\btiles?\b/ },
@@ -27,7 +27,7 @@ export const glossary: readonly Word[] = [
   { id: 'good-carpet', sign: 'number', title: 'The good carpet', text: 'When every number has been brought home, they all come back, each 1 higher.', said: /\bgood carpets?\b/ },
   { id: 'doorstep', sign: 'door', title: 'Doorstep', text: 'The last tile. If your next trick takes a bead and they still stand there, they leave.', said: /\bdoorstep\b/ },
   { id: 'leave', sign: 'door', title: 'Out the door', text: 'The customer leaves, and the last call begins.', said: /\bwalks? out\b|\bout (?:of )?the door\b|\bthrough the door\b/ },
-  { id: 'stay', sign: 'stay', title: 'Cannot leave', text: 'Steps and beads that would send them out leave them standing on the doorstep instead.', said: /\bcannot leave\b/ },
+  { id: 'stay', sign: 'stay', title: 'Cannot leave', text: 'Steps and beads that would send them out leave them standing on the doorstep instead.', said: /\b(?:cannot|nobody can) leave\b/ },
 
   // ---- beads and moves
   { id: 'bead', sign: 'bead', title: 'Bead', text: 'A trick takes one unless it says otherwise. After the last bead of a string, the customer moves.', said: /\b[Bb]eads?\b/ },

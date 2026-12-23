@@ -121,8 +121,6 @@ export class Hand {
     const x = this.num(n) * (this.now?.strength ?? 1)
     return x < 0 ? Math.floor(x) : Math.ceil(x)
   }
-  /** Pays so many times as much: ×2 at half strength is ×1.5. */
-  private factor(n: number | string): number { return 1 + (this.num(n) - 1) * (this.now?.strength ?? 1) }
   /** Nothing but steps happens now. */
   private get mute(): boolean { return !this.live || (this.now?.feet ?? false) }
 
@@ -166,7 +164,7 @@ export class Hand {
   pays(times: number): void { if (!this.mute && this.s.shook) this.s.shook.times *= times }
   paysLater(more: number): void { if (!this.mute && this.s.shook) this.s.shook.later += more }
   /** The last call of this customer pays so many times as much, half price too. */
-  callPays(times: number | string): void { if (!this.mute) this.s.lastPays *= this.factor(times) }
+  callPays(times: number | string): void { if (!this.mute) this.s.lastPays *= 1 + (this.num(times) - 1) * (this.now?.strength ?? 1) }
   /** The one who is not being moved goes to a tile. */
   other(tile: number): void { if (!this.mute) moveOther(this, tile) }
   /** You can reach so many tiles farther with this customer. */
