@@ -109,7 +109,11 @@ Everything random comes from five streams kept in the save: who comes, goods, of
 
 1. Every customer has a **rent**, a plain number that depends only on the day and on whether they are the first, second or third (`RENT` in `tune.ts`, then rules that change it). It is shown at the door, on the tag, and on every choice that ends a haggle.
 2. **Price at least the rent:** he takes it. You get 1 favour, and 1 more for every full doubling: `1 + floor(log2(price / rent))`.
-3. **Price below the rent, or no sale:** he eats a **biscuit**. You start with 3; the plate has room for 4. No favours. A sale below the rent is still a sale: soft spots, memory and receipts count.
-4. **No biscuit left:** the shop is his, the run is over.
-5. Some customers bring no rent (`rent: 0`): no favours for the price, and no biscuit lost.
-6. Nothing else keeps the money. All sales of a run are added up for the last curtain.
+3. **Price at least half the rent:** he breaks a **biscuit** in two, eats one half and puts the other back. No favours.
+4. **Price below half the rent, or no sale:** he eats a whole biscuit. No favours.
+5. You start with 3 biscuits; the plate has room for 4. Halves count: what is left is a number like 2.5. If less is left than he wants, he eats that. **No biscuit left:** the shop is his, the run is over.
+6. A sale below the rent is still a sale: soft spots, memory and receipts count.
+7. Some customers bring no rent (`rent: 0`): no favours for the price, and no biscuit lost.
+8. Nothing else keeps the money. All sales of a run are added up for the last curtain.
+
+So there is one ladder, and every rung is a doubling: half the rent (half a biscuit saved), the rent (all of it, and 1 favour), twice the rent (2 favours), four times (3) … *Half price* is exactly one rung down.
