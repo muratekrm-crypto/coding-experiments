@@ -11,7 +11,7 @@ Before you start, read `docs/plan.md` ("How we work", and your row), then the do
 - Your files read well: small functions, clear names, comments only where the reason is not obvious.
 
 **How to work**
-- Run `npm ci` first (a fresh worktree has no `node_modules`).
+- Your worktree starts from `main`, which does not have the game. First run `git merge --ff-only claude/quirky-faraday-51rrbn` in it, then `cd final-offer && npm ci`.
 - Playwright and Chromium are installed globally: a `.cjs`/`.mjs` script can `createRequire` and `require('playwright')`; `chromium.launch()` needs no options; never run `playwright install`. Software rendering is slow: prefer small viewports and step the clock by hand instead of waiting. Screenshots only you look at: deviceScaleFactor 1.
 - Look at what you make. Read your screenshots as images, name the three weakest things, fix them, look again; at least two rounds.
 - Four cores are shared by several builders: one browser at a time, no watchers or servers left running, stop only processes you started (by their pid), no single command much longer than a minute. Use your own port if you need a server.

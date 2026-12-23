@@ -20,10 +20,12 @@ Commands (run inside `final-offer/`): `npm run dev`, `npm run build`, `npm test`
 ## 2. Layers
 
 ```
-content ──▶ core ◀── sim            core knows nothing about the outside
-   │          ▲
-   ▼          │ state, events, preview, describe
-  app ──▶ view ──▶ art, audio
+core ◀── content ◀── sim             core knows nothing about the outside
+  ▲          ▲
+  │          │  state, events, preview, describe; names and texts
+  view ──▶ art, audio                art and audio know nothing about rules
+  ▲
+  app ──▶ everything except sim
 ```
 
 - `src/core` the rules. Pure and deterministic: no DOM, no `Math.random`, no `Date`, no imports from anywhere else in `src`.

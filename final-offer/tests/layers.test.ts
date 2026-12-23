@@ -12,7 +12,7 @@ const allowed: Record<string, string[]> = {
   sim: ['core', 'content'],
   art: [],
   audio: [],
-  view: ['core', 'art', 'audio'],
+  view: ['core', 'content', 'art', 'audio'],
   app: ['core', 'content', 'view', 'art', 'audio'],
 }
 const pure = ['core', 'content', 'sim']
