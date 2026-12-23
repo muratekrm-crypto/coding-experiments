@@ -8094,3 +8094,10 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* a pipe in the open air above the glaze, for the inlets' tubes go into the donut; a slower or
     longer ride, for the brief says two seconds; the calm look for everyone, for at speed the plain one is
     what shows that one is moving.
+- **D493. The compass strip shows only while something is on it (M7; UI-015).**
+  - *Why.* At the Pass, where a shift starts, and whenever everything it marks lies behind the player, it
+    was an empty dark bar under the counter: in the first minutes nearly always.
+  - *What.* It fades out and in within the interface's 150 ms (`.hud-compass.empty`); what hangs under it
+    keeps its place, so nothing jumps (`tests/e2e/hudlayout.spec.ts`).
+  - *Rejected:* a scale of degrees or points of the compass to fill it: the donut has neither, and neither
+    would tell a player anything.

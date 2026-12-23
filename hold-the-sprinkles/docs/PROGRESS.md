@@ -1053,6 +1053,11 @@ the work does not wait for the answer.
   known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
   budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
   and D475), M7-20 (D483 to D485), M7-21 (D486 to D489) and M7-28 (D491 and D492).
+- Done 2026-12-23 at about 17:09 UTC, in the main session: the compass strip under the counter shows only
+  while something is on it (D493). At the Pass, and whenever all it marks lies behind the player, it was an
+  empty dark bar. It fades out and in within the interface's 150 ms and nothing else moves. `npm run check`
+  PASS 11/11; the browser specs that touch the display (hudlayout, tickets, type, perkview, the screens of
+  the display) 22 passed.
 - Merged 2026-12-23 at about 16:50 UTC: the ride down a tube (M7-28, in the main session, D491 and D492). It
   was two seconds of a teal page that a player sees all shift long; now one goes through a clear pipe in the
   donut, crumb behind it and candy alongside, whose far mouth opens on the place the trip goes to. Two

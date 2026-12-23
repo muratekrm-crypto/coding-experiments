@@ -1997,6 +1997,10 @@ button:focus-visible,
 .hud-compass.hidden {
   display: none;
 }
+/* nothing to point at (at the Pass, or with everything behind the player): no strip, rather than an empty bar */
+.hud-compass.empty {
+  opacity: 0;
+}
 .compass-tick {
   position: absolute;
   left: 50%;

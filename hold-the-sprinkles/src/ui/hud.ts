@@ -559,7 +559,7 @@ export class Hud {
     this.forkGauge = new ForkGauge(this.root);
 
     // A strip under the counter: where the Pass, the inlets and posts, and the waypoint lie.
-    this.compass = el('div', 'hud-compass', this.root);
+    this.compass = el('div', 'hud-compass empty', this.root);
     this.compass.setAttribute('aria-hidden', 'true');
     el('div', 'compass-tick', this.compass);
 
@@ -1594,7 +1594,9 @@ export class Hud {
    * by their bearing from where the camera looks: where each lies as seen
    * from the player (compassdata.ts). The Pass, the waypoint and the tickets
    * carry a name and a distance (the walk on the frosting unrolled, as the
-   * map measures it), written again only when the whole metres change.
+   * map measures it), written again only when the whole metres change. With
+   * nothing on it the strip is not shown: a new hire at the Pass has nowhere
+   * to be pointed to yet.
    */
   private updateCompass(f: HudFrame): void {
     const s = f.sim.s;
@@ -1636,6 +1638,7 @@ export class Hud {
       this.iconHalf = -1;
       for (const sh of this.marksShown) sh.w = -1;
     }
+    let seen = 0;
     for (let i = 0; i < this.compassMarks.length; i++) {
       const m = this.compassMarks[i];
       this.marksShown[i].on = false;
@@ -1651,6 +1654,7 @@ export class Hud {
       const show = dist > 2 && Math.abs(rel) <= COMPASS_HALF;
       m.classList.toggle('hidden', !show);
       if (!show) continue;
+      seen++;
       // turning left (positive yaw) moves things to the right of the strip
       const x = compassX(rel);
       const d = mk.label ? Math.round(dist) : -1;
@@ -1672,6 +1676,7 @@ export class Hud {
         this.compassLabels[i].textContent = mk.label ? t(mk.label, { d: t('unit.m', { v: fmtInt(d) }), n: fmtInt(mk.n) }) : '';
       }
     }
+    this.compass.classList.toggle('empty', seen === 0);
     this.layoutLabels(n);
   }
 

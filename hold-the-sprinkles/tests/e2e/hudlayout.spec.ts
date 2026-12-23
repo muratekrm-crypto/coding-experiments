@@ -14,7 +14,9 @@
 
 import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { tIn, type Locale } from '../../src/i18n/index.ts';
+import { SPAWN } from '../../src/content/pass.ts';
+import { t, tIn, type Locale } from '../../src/i18n/index.ts';
+import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { FULLEST, LATE, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 
@@ -70,6 +72,40 @@ test.describe('the heads-up display at each text size (CMF-030, CMF-032)', () =>
     await fullest(page, 'hud-1024x600');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
   });
+});
+
+test('the compass strip is there while it has something to point at, and nothing else moves when it comes or goes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?test=1&fresh');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  // the strip's opacity, the names on it, and where the counter and the hint line stand
+  const at = (off: number, yaw: number): Promise<{ strip: number; marks: string[]; others: number[] }> =>
+    page.evaluate(
+      ([off, yaw, u, v]) => {
+        const h = window.__hts!;
+        h.overlay('none');
+        h.teleport(u + off, v);
+        h.look(yaw, -0.2);
+        h.advance(0.4, 10);
+        const strip = document.querySelector('.hud-compass')!;
+        for (const a of strip.getAnimations()) a.finish();
+        const top = (s: string): number => document.querySelector(s)!.getBoundingClientRect().top;
+        return {
+          strip: Number(getComputedStyle(strip).opacity),
+          marks: [...strip.querySelectorAll('.compass-mark:not(.hidden)')].map((m) => m.textContent ?? ''),
+          others: [top('.hud-counter'), top('.hint')],
+        };
+      },
+      [off, yaw, SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE] as const,
+    );
+  const start = await at(0, 0);
+  const back = await at(12 / R_MAJOR, Math.PI);
+  const away = await at(12 / R_MAJOR, 0);
+  expect([start.strip, start.marks], 'at the Pass, a new shift').toEqual([0, []]);
+  expect([back.strip, back.marks], 'twelve metres off, looking back at it').toEqual([1, [t('hud.compass.pass', { d: t('unit.m', { v: '12' }) })]]);
+  expect([away.strip, away.marks], 'and with the back to it').toEqual([0, []]);
+  expect(back.others).toEqual(start.others);
+  expect(away.others).toEqual(start.others);
 });
 
 test('the money that pops, with each of its notes, covers no word of the wages it stands on and reaches no other piece (M7-19)', async ({ page }) => {
