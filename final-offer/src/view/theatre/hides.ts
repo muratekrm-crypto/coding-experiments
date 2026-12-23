@@ -29,9 +29,10 @@ export interface Hides {
   /** A picture of our own, for what the art kit has no words for: soft shadows, glows. `scale` 0 follows the screen. */
   own(box: { x: number; y: number; w: number; h: number }, scale: number, paint: (ctx: Ctx, scale: number) => Canvas | void): Skin
   ownSprite(skin: Skin): Sprite
-  /** The screen has changed: everything is painted again, a little every frame. */
+  /** The screen has changed: everything is painted again, a little with every `tick`. */
   fit(sharpness: number): void
-  tick(): void
+  /** True while there is more to do. */
+  tick(): boolean
   remove(): void
 }
 
@@ -95,8 +96,9 @@ export function createHides(sharpness: number): Hides {
       for (const entry of waiting) {
         waiting.delete(entry)
         repaint(entry)
-        if (!--left) return
+        if (!--left) break
       }
+      return waiting.size > 0
     },
     remove() {
       for (const { skin } of entries.splice(0)) skin.texture.destroy(true)

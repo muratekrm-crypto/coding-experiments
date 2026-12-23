@@ -170,7 +170,9 @@ void main() {
   lit *= 1. - uBleed.z * smoothstep(.55, 1.5, dot(corner, corner));
 
   float below = (p.y - uHouse.x) / (720. - uHouse.x);
-  vec3 hall = uHall * (1. - .55 * below) + beams * mix(.34, .1, smoothstep(0., .8, below)) * (1. - uHall);
+  // The hall: what falls off the stage, and the dust in it. Lighter further down, or nobody would see the heads.
+  float aisle = (p.x - 640.) / 760.;
+  vec3 hall = uHall * mix(.62, 1.5, smoothstep(.25, 1., below)) * (1. - .35 * aisle * aisle) + beams * mix(.32, .12, smoothstep(0., .8, below)) * (1. - uHall);
   vec3 c = mix(lit, hall, smoothstep(uHouse.x - .7, uHouse.x + .7, p.y));
   c += (hash(gl_FragCoord.xy) - .5) / 160.;
   finalColor = vec4(c, 1.) * uWeave.w;

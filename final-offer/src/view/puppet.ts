@@ -2,9 +2,9 @@
 import { Container, Matrix, type Sprite } from 'pixi.js'
 import { createRig, piecesOf, type Rig, type Shown } from '../art/rig.ts'
 import type { Act, Art, FigureDef, MoodId, Pose } from '../art/types.ts'
-import type { Motion, Motions, Random } from './engine/index.ts'
+import type { Motion, Motions, Random, View } from './engine/index.ts'
 import { FocusFilter } from './theatre/focus.ts'
-import type { Hides } from './theatre/hides.ts'
+import type { Hides, Skin } from './theatre/hides.ts'
 
 export interface PuppetOptions {
   figure: FigureDef
@@ -22,13 +22,14 @@ export interface PuppetOptions {
 }
 
 /** What a puppet has to know about the theatre in every frame. */
-export interface Around { lamp: { x: number; y: number }; sharpness: number }
+export interface Around { lamp: { x: number; y: number }; view: Pick<View, 'scale' | 'sharpness'> }
 
 export interface Puppet {
   /** In stage pixels. Its children belong to the puppet. */
   readonly view: Container
   readonly rig: Rig
   readonly id: string
+  readonly size: number
   /** Where the feet are. */
   readonly x: number
   readonly y: number
@@ -75,6 +76,8 @@ const chatter: Act = { length: 0.2, beats: [{ at: 0, push: { jaw: 260, head: 26 
 export function createPuppet({ figure, hides, motion, random, x, y, size = 1, facing = 1, mood = 'curious', ghost = false }: PuppetOptions): Puppet {
   const rig = createRig({ ...figure, acts: { ...idling, chatter, ...figure.acts } }, mood)
   const view = new Container()
+  const rod = view.addChild(new Container({ children: [hides.ownSprite(rodShadow(hides))] }))
+  rod.visible = !ghost
   const body = view.addChild(new Container())
   const filter = new FocusFilter()
   const parts = rig.shown.map((shown) => createPart(shown, hides, size, figure.unlit === true))
@@ -106,6 +109,14 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
     return { x: place.x + place.dir * size * m[4], y: place.y + body.y + size * m[5] }
   }
 
+  /** The rod is pushed against the hide from behind, so its shadow runs away from the lamp. */
+  function holdRod(lamp: { x: number; y: number }): void {
+    const [, , , , x, y] = rig.find('body')
+    rod.position.set(x * size, y * size + body.y - 60 * size)
+    const at = { x: place.x + place.dir * rod.x, y: place.y + rod.y }
+    rod.rotation = Math.atan2(at.y - lamp.y, (at.x - lamp.x) * place.dir)
+  }
+
   function idle(seconds: number): void {
     if (glance > 0 && (glance -= seconds) <= 0) aimEyes()
     still -= seconds
@@ -124,7 +135,7 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
   }
 
   const puppet: Puppet = {
-    view, rig, id: figure.id,
+    view, rig, size, id: figure.id,
     get x() { return feet() },
     get y() { return place.y },
     get facing() { return place.dir },
@@ -187,7 +198,7 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
     },
     talk(ms) { words = ms / 1000 },
     at: point,
-    update(ms, { lamp, sharpness }) {
+    update(ms, { lamp, view: size }) {
       const seconds = ms / 1000
       idle(seconds)
       speak(seconds)
@@ -198,9 +209,10 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
       const push = 0.55 * away ** 1.5
       view.position.set(place.x + (place.x - lamp.x) * push, place.y + (place.y - 150 - lamp.y) * push + 60 * away ** 1.5)
       view.scale.set(grown * (Math.abs(place.facing) < 0.06 ? 0.06 : place.facing), grown)
-      filter.sharpness = sharpness
+      filter.view = size
       filter.presence = Math.min(1, presence)
       for (const part of parts) part.show()
+      holdRod(lamp)
       for (const [hand, sprite] of held) sprite.setFromMatrix(matrix.set(...rig.find(hand)))
     },
     remove() {
@@ -208,8 +220,30 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
       filter.destroy()
     },
   }
-  puppet.update(0, { lamp: { x, y }, sharpness: 1 })
+  puppet.update(0, { lamp: { x, y }, view: { scale: 1, sharpness: 1 } })
   return puppet
+}
+
+const rods = new WeakMap<Hides, Skin>()
+
+/** A long soft shadow that begins at 0,0 and dies away to the right. */
+function rodShadow(hides: Hides): Skin {
+  let skin = rods.get(hides)
+  if (!skin) {
+    skin = hides.own({ x: 0, y: -9, w: 250, h: 18 }, 0.75, (ctx) => {
+      for (let x = 0; x < 250; x += 2) {
+        const far = x / 250
+        const wide = 2.4 + far * 6.6
+        const g = ctx.createLinearGradient(0, -wide, 0, wide)
+        const alpha = 0.34 * (1 - far) ** 1.3
+        for (const [at, share] of [[0, 0], [0.5, 1], [1, 0]] as const) g.addColorStop(at, `rgba(70,30,60,${alpha * share})`)
+        ctx.fillStyle = g
+        ctx.fillRect(x, -wide, 2, wide * 2)
+      }
+    })
+    rods.set(hides, skin)
+  }
+  return skin
 }
 
 /** Legs stick out in front, as with any doll on a shelf. */

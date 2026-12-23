@@ -16,22 +16,24 @@ interface Setting {
   /** Light from the street: a share of what the day gives, and the least there must be. */
   street: number
   least: number
+  /** How far the light of the street reaches into the shop. */
+  spill: number
   vignette: number
   beams: number
   /** The row of small lights on the front edge, and with it the runner. */
   front: number
 }
 
-const full: Setting = { x: 610, y: 205, reach: 700, strength: 1, street: 1, least: 0, vignette: 0.46, beams: 0.1, front: 1 }
+const full: Setting = { x: 610, y: 205, reach: 640, spill: 190, strength: 1, street: 1, least: 0, vignette: 0.56, beams: 0.14, front: 1 }
 const moods: Record<LightMood, Setting> = {
   full,
   /** Two of them, and the dark. */
-  shake: { x: 640, y: 262, reach: 400, strength: 1, street: 0.1, least: 0, vignette: 1, beams: 0.3, front: 0.3 },
+  shake: { x: 640, y: 262, reach: 330, spill: 160, strength: 1, street: 0.04, least: 0, vignette: 1, beams: 0.3, front: 0.24 },
   /** Only the door is left. */
-  lastcall: { x: 760, y: 470, reach: 620, strength: 0.1, street: 1.5, least: 0.95, vignette: 0.5, beams: 0.42, front: 0.13 },
-  gone: { x: 610, y: 440, reach: 620, strength: 0.2, street: 0.12, least: 0, vignette: 0.7, beams: 0.2, front: 0.1 },
+  lastcall: { x: 520, y: 452, reach: 700, spill: 340, strength: 0.23, street: 1.5, least: 1, vignette: 0.5, beams: 0.3, front: 0.13 },
+  gone: { x: 610, y: 440, reach: 620, spill: 120, strength: 0.32, street: 0.12, least: 0, vignette: 0.7, beams: 0.2, front: 0.1 },
   half: { ...full, y: 250, reach: 610, strength: 0.66, vignette: 0.7, front: 0.6 },
-  dark: { x: 610, y: 520, reach: 500, strength: 0, street: 0, least: 0, vignette: 1, beams: 0, front: 0 },
+  dark: { x: 610, y: 520, reach: 500, spill: 120, strength: 0, street: 0, least: 0, vignette: 1, beams: 0, front: 0 },
 }
 
 /** What stands in the street: morning sun, white noon, dusk, night, fog, lanterns. */
@@ -61,7 +63,7 @@ export interface Lighting {
   readonly hall: { colour: number; strength: number }
   /** Somebody takes the lamp away and comes back with another one; at once with `ms` 0. */
   setDay(day: Lamp, ms?: number): Motion
-  setMood(mood: LightMood, ms?: number): Motion
+  setMood(mood: LightMood, ms?: number, at?: { x: number; reach: number }): Motion
   /** The lamp flares, 0 to 1, and a wave runs through the cloth from a point. */
   flare(size: number, at?: { x: number; y: number }): void
   wave(at: { x: number; y: number }, strength: number): void
@@ -111,9 +113,9 @@ export function createLighting(motion: Motions, settings: Settings, first: Lamp 
         () => motion.to(away, { aside: 0, dim: 0 }, ms * 0.58, 'out'),
       )
     },
-    setMood(next, ms = 700) {
+    setMood(next, ms = 700, at) {
       mood = next
-      return motion.to(now, { ...moods[next] }, ms, 'inOut')
+      return motion.to(now, { ...moods[next], ...at }, ms, 'inOut')
     },
     flare(size, at) {
       heat = Math.max(heat, size * (settings.noFlash ? 0.12 : 0.62))
@@ -135,6 +137,7 @@ export function createLighting(motion: Motions, settings: Settings, first: Lamp 
       look.lamp.reach = now.reach
       look.lamp.strength = Math.max(0, now.strength * (1 - away.dim) * flicker + heat * Math.min(1, now.strength + 0.3))
       look.street.strength = Math.max(outside[day].strength * now.street, now.least) * (1 - away.dim * 0.8) * (1 + quick(time * 0.7) * 0.02)
+      look.street.reach = now.spill
       look.vignette = now.vignette
       look.beams = now.beams + heat * 0.35
       look.glow = 0.2 + heat * 0.25

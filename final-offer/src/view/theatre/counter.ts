@@ -5,7 +5,7 @@ import { boxOfArt } from '../../art/hide.ts'
 import { prop } from '../../art/props.ts'
 import { people } from '../../art/sets/people.ts'
 import { shop } from '../../art/sets/shop.ts'
-import type { Motion, Motions } from '../engine/index.ts'
+import type { Motion, Motions, Stage } from '../engine/index.ts'
 import { focusPull } from './focus.ts'
 import type { Hides } from './hides.ts'
 import { goodsAt } from './place.ts'
@@ -25,7 +25,7 @@ const goodsHeight = 92
 /** A heap that stays a heap: rows of four, three, two, one. */
 const heap = [4, 3, 2, 1].flatMap((n, row) => Array.from({ length: n }, (_, i) => ({ x: 112 + (i - (n - 1) / 2) * 27, y: goodsAt.y - row * 19 })))
 
-export function createCounter({ hides, motion, sharpness }: { hides: Hides; motion: Motions; sharpness: () => number }): Counter {
+export function createCounter({ hides, motion, stage }: { hides: Hides; motion: Motions; stage: Stage }): Counter {
   const view = new Container()
   const glassViews = view.addChild(new Container())
   view.addChild(hides.sprite(shop.counter))
@@ -48,7 +48,7 @@ export function createCounter({ hides, motion, sharpness }: { hides: Hides; moti
       const old = on
       on = undefined
       const steps: (() => Motion | void)[] = []
-      if (old) steps.push(() => focusPull(motion, old, { sharpness: sharpness(), from: 1, to: 0, ms: 220, faint: 0 }), () => old.destroy({ children: true }))
+      if (old) steps.push(() => focusPull(motion, old, { view: stage.view, from: 1, to: 0, ms: 220, faint: 0 }), () => old.destroy({ children: true }))
       if (id) {
         const art = goodsArt[id]?.art
         if (!art) throw new Error(`theatre: no goods "${id}"`)
@@ -56,7 +56,7 @@ export function createCounter({ hides, motion, sharpness }: { hides: Hides; moti
         const size = Math.min(1, goodsHeight / box.h, 104 / box.w)
         const thing = new Container({ children: [hides.sprite(art, { size })], scale: size })
         on = thing
-        steps.push(() => { shelf.addChild(thing) }, () => focusPull(motion, thing, { sharpness: sharpness(), ms: 360 }))
+        steps.push(() => { shelf.addChild(thing) }, () => focusPull(motion, thing, { view: stage.view, ms: 360 }))
       }
       return motion.sequence(...steps)
     },

@@ -44,14 +44,15 @@ interface Head {
 
 /** The row nearest to the stage sits higher and further back; the front row is large and cut off by the edge of the picture. */
 const rows = [
-  { y: 716, size: 0.62, gap: 58, dark: 0.55 },
-  { y: 748, size: 0.86, gap: 84, dark: 0.32 },
+  { y: 712, size: 0.62, gap: 58, dark: 0.5 },
+  { y: 746, size: 0.86, gap: 84, dark: 0.2 },
 ]
 
-/** The middle belongs to the hand of cards, the left corner to the landlord: there heads sink down. */
+/** The middle belongs to the hand of cards, the left corner to the landlord: there heads sink down. To the right the house rises. */
 function dip(x: number): number {
-  const middle = Math.max(0, 1 - Math.abs(x - 640) / 390)
-  return Math.min(1, middle * 2.2) * 30
+  const right = Math.max(0, x - 960) / 320
+  if (right > 0) return -64 * Math.min(1, right) ** 0.8
+  return 22 * Math.min(1, (960 - x) / 130) - 30 * Math.max(0, 1 - Math.abs(x - 272) / 60)
 }
 
 export function createAudience({ hides, random }: { hides: Hides; random: Random }): Audience {
@@ -74,8 +75,8 @@ export function createAudience({ hides, random }: { hides: Hides; random: Random
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.drawImage(shape.canvas, 0, 0)
       ctx.globalCompositeOperation = 'destination-out'
-      for (const drop of [1.6, 2.6, 4]) {
-        ctx.globalAlpha = drop < 2 ? 1 : 0.55
+      for (const drop of [6.5, 4.6, 3, 1.8]) {
+        ctx.globalAlpha = 0.5
         ctx.drawImage(canvas, 0, drop * scale)
       }
       ctx.globalAlpha = 1
@@ -140,14 +141,14 @@ export function createAudience({ hides, random }: { hides: Hides; random: Random
   function throwHat(head: Head, level: number): void {
     const { hat } = head
     if (!hat || hat.flight) return
-    hat.flight = { vx: (random() - 0.5) * 190, vy: -(560 + random() * 320) * Math.min(1.1, level), spin: (random() - 0.5) * 9 }
+    hat.flight = { vx: (random() - 0.5) * 190, vy: -(430 + random() * 270) * Math.min(1.1, level), spin: (random() - 0.5) * 9 }
   }
 
   function fly(head: Head, seconds: number): void {
     const { hat } = head
     if (!hat?.flight) return
     const { flight, view: thing, home } = hat
-    flight.vy += 1500 * seconds
+    flight.vy += 1350 * seconds
     thing.x += (flight.vx * seconds) / head.view.scale.x
     thing.y += (flight.vy * seconds) / head.size
     thing.rotation += flight.spin * seconds

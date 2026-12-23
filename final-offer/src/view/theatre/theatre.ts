@@ -50,6 +50,8 @@ export interface Theatre {
   enter(puppet: Puppet, spot: Spot): Motion
   /** Tile by tile; every tile flashes under their feet, or stays lit. */
   walk(puppet: Puppet, spot: Spot, options?: { ms?: number; keepLit?: boolean }): Motion
+  /** A new, finer runner under everybody's feet. Whoever stands on it has to jump. */
+  roll(values: readonly number[], weave: Weave): Motion
   /** Through the door and away. */
   leave(puppet: Puppet, ms?: number): Motion
   /** Takes somebody off the stage without a word. */
@@ -86,7 +88,7 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
   show.filters = [lamp]
   show.filterArea = new Rectangle(0, 0, 1280, 720)
   const scenery: Scenery = createScenery({ hides, motion, random })
-  const counter = createCounter({ hides, motion, sharpness: () => stage.view.sharpness })
+  const counter = createCounter({ hides, motion, stage })
   const door = createDoor({ hides, motion })
   const layer = (): Container => new Container()
   const [guests, behindCounter, actors] = [layer(), layer(), layer()]
@@ -130,13 +132,23 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
     }
   }
 
+  function recede(presence: number, solid: number, ms = 700): void {
+    for (const puppet of puppets) if (puppet.view.parent === guests) void motion.to(puppet as { presence: number }, { presence }, ms, 'inOut')
+    for (const far of [guests, scenery.back]) void motion.to(far, { alpha: solid }, ms, 'inOut')
+  }
+
   const theatre: Theatre = {
     view, runner, counter, door, audience, lighting, hides, puppets,
     get keeper() { return keeper },
     day: lighting.setDay,
     lights(mood, ms) {
       if (mood === 'lastcall' || mood === 'shake') audience.hush()
-      return lighting.setMood(mood, ms)
+      else audience.hush(false)
+      const guest = main()
+      const alone = mood === 'shake' && keeper !== undefined && guest !== undefined
+      // For a handshake everything else goes away from the cloth, and the dark closes in on the two of them, wherever they stand.
+      recede(alone ? 0.42 : resting, alone ? 0.3 : 1, ms)
+      return lighting.setMood(mood, ms, alone ? { x: (keeper!.x + guest.x) / 2, reach: 220 + Math.abs(guest.x - keeper!.x) * 0.3 } : undefined)
     },
     flare(size, at) {
       lighting.flare(size, at)
@@ -159,12 +171,12 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
       puppet.presence = 0
       puppet.put(xOf(runner.values.length - 1))
       return motion.sequence(
-        () => motion.parallel(door.swing(1, 260), puppet.focus(1, 420)),
+        () => motion.parallel(door.swing(1, 260), motion.to(puppet as { presence: number }, { presence: 1 }, 620, 'inOut')),
         () => {
           puppet.kick('hop', 0.5)
           lighting.wave(puppet.at('body'), 0.3)
         },
-        () => motion.wait(200),
+        () => motion.wait(160),
         () => theatre.walk(puppet, spot, { ms: 230 }),
       )
     },
@@ -181,6 +193,16 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
         else runner.step(tile)
       }, 'linear')
       return motion.parallel(arrived, steps)
+    },
+    roll(values, finer) {
+      const waiting = new Set(actors.children)
+      return runner.roll(values, finer, (x) => {
+        for (const puppet of puppets) {
+          if (!waiting.has(puppet.view) || x < puppet.x - 34) continue
+          waiting.delete(puppet.view)
+          puppet.kick('hop')
+        }
+      })
     },
     leave(puppet, ms = 900) {
       puppet.setMood('leaving')
@@ -237,7 +259,7 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
     goods: counter.goods,
     glasses: counter.glasses,
     extras: counter.extras,
-    onlookers: scenery.onlookers,
+    onlookers: (count) => scenery.onlookers(count, seated.map(({ puppet }) => puppet !== undefined)),
     watch(point) {
       attention = point
       lookAgain = 0
@@ -247,7 +269,7 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
       hides.fit(sharpness)
       hides.tick()
       lighting.update(ms, sharpness)
-      const around = { lamp: lighting.look.lamp, sharpness }
+      const around = { lamp: lighting.look.lamp, view: stage.view }
       lookAgain -= ms
       if (lookAgain <= 0) {
         lookAgain = 400

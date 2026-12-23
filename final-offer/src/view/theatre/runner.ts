@@ -9,6 +9,7 @@ import { runnerBox } from './place.ts'
 export interface Runner {
   readonly view: Container
   readonly values: readonly number[]
+  readonly weave: Weave
   /** Middle of a tile. Tile 0 is home, the last one is the doorstep; one past it is the door. */
   x(tile: number): number
   /** The tile under a point, or undefined. */
@@ -49,7 +50,7 @@ interface Tile {
 }
 
 const { x: left, y: top, w: width, h: height } = runnerBox
-const numberSize = 31
+const numberSize = 34
 
 export const tileLabel = (value: number): string => `×${Number(value.toFixed(2)).toString()}`
 
@@ -88,7 +89,7 @@ export function createRunner({ hides, motion, random }: { hides: Hides; motion: 
     glow.position.set(0, height / 2)
     glow.blendMode = 'add'
     glow.alpha = 0
-    const number = tile.addChild(new Label(tileLabel(value), 'name', { size: count > 7 ? 27 : numberSize, fill: '#fff4d2', outline: 5, anchor: [0.5, 0.5] }))
+    const number = tile.addChild(new Label(tileLabel(value), 'name', { size: count > 7 ? 28 : numberSize, fill: '#fff8e0', outline: 5.5, anchor: [0.5, 0.5] }))
     number.position.set(0, height / 2 + 0.5)
     tile.position.set(placeOf(i, count), top)
     return { view: tile, cloth, number, bare, glow, value, flash: 0, held: 0, away: false }
@@ -119,6 +120,7 @@ export function createRunner({ hides, motion, random }: { hides: Hides; motion: 
   const runner: Runner = {
     view,
     get values() { return tiles.map(({ value }) => value) },
+    get weave() { return weave },
     x: (tile) => placeOf(tile),
     tileAt(x) {
       const i = Math.floor((x - left) / tileWidth())
@@ -265,10 +267,10 @@ export function createRunner({ hides, motion, random }: { hides: Hides; motion: 
       time += ms / 1000
       tiles.forEach((tile, i) => {
         tile.flash = Math.max(0, tile.flash - ms / 620)
-        const best = i === bestTile && !tile.away && i > 0 ? 0.62 + Math.sin(time * 2.6) * 0.1 : 0
-        const light = Math.max(best, tile.held, tile.flash * tile.flash)
+        const best = i === bestTile && !tile.away && i > 0
+        const light = Math.max(best ? 0.42 + Math.sin(time * 2.6) * 0.08 : 0, tile.held, tile.flash * tile.flash)
         tile.glow.alpha = light
-        tile.number.tint = best || light > 0.3 ? '#ffffff' : '#e9cfa6'
+        tile.number.tint = best || light > 0.3 ? '#ffffff' : '#eccf9f'
       })
     },
   }

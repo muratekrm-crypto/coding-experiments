@@ -2,6 +2,7 @@
 import { glue, placed } from '../art.ts'
 import { curve, limb, loop, oval, poly } from '../path.ts'
 import type { Art, Dye, SetDef, Sheet } from '../types.ts'
+import { house } from './house.ts'
 import { people } from './people.ts'
 
 const numbers = (n: number): number[] => Array.from({ length: n }, (_, i) => i)
@@ -173,9 +174,9 @@ const street: Sheet[] = [
 
 export type Weave = 'plain' | 'fine' | 'royal'
 const weaves: Record<Weave, { dyes: [Dye, Dye]; last: Dye; trim: Dye }> = {
-  plain: { dyes: [['#d33049', '#9a1a3c'], ['#1c93a0', '#0e566f']], last: ['#f0a321', '#c26a12'], trim: 'bone' },
-  fine: { dyes: [['#7a45b4', '#4c2784'], ['#2c56b8', '#1c2f78']], last: ['#f0a321', '#c26a12'], trim: 'saffron' },
-  royal: { dyes: [['#b8213f', '#74102f'], ['#5a1f5e', '#34113f']], last: ['#ffc437', '#d17a10'], trim: 'saffron' },
+  plain: { dyes: [['#c42745', '#8a1537'], ['#167f90', '#0b4a63']], last: ['#e08c1a', '#ab540f'], trim: 'bone' },
+  fine: { dyes: [['#6f3dab', '#43207a'], ['#2550ae', '#182a70']], last: ['#e08c1a', '#ab540f'], trim: 'saffron' },
+  royal: { dyes: [['#b8213f', '#74102f'], ['#5a1f5e', '#34113f']], last: ['#e59a1c', '#b45f0e'], trim: 'saffron' },
 }
 const tileCache = new Map<string, Art>()
 
@@ -201,8 +202,8 @@ function drawTile(w: number, h: number, weave: Weave, place: 'home' | 'odd' | 'e
     ],
     lines: [{ d: zigzag(5.6, -3), w: 1.5, taper: 'none' }, { d: zigzag(h - 5.6, 3), w: 1.5, taper: 'none' }],
     rows: [
-      { d: `M10,12.4L${w - 10},12.4`, gap: 9.4 * finer, r: 1.5 * finer },
-      { d: `M10,${h - 12.4}L${w - 10},${h - 12.4}`, gap: 9.4 * finer, r: 1.5 * finer },
+      // The middle stays calm: there stands the number.
+      ...[12.6, h - 12.6].flatMap((y) => [[8, side + 13], [w - side - 13, w - 8]].map(([from, to]) => ({ d: `M${from},${y}L${to},${y}`, gap: 9 * finer, r: 1.6 * finer }))),
       ...(weave === 'royal' ? [{ d: `M${side + 9},${h / 2 - 7}L${side + 9},${h / 2 + 7}`, gap: 7, r: 1.7 }, { d: `M${w - side - 9},${h / 2 - 7}L${w - side - 9},${h / 2 + 7}`, gap: 7, r: 1.7 }] : []),
     ],
     holes: [side, w - side].map((x) => ({ x, y: h / 2, r: weave === 'plain' ? 6 : 7, shape: weave === 'royal' ? 'star' as const : 'diamond' as const })),
@@ -225,6 +226,7 @@ export const shop = {
 
 const listed = (name: string, arts: readonly Art[]): SetDef[] => arts.map((art, i) => ({ id: `${name}${i + 1}`, art }))
 export const sets: SetDef[] = [
+  ...(['drape', 'panel', 'pelmet', 'balcony'] as const).map((id) => ({ id, art: house[id] })),
   ...(['bay', 'counter', 'wall', 'steps', 'leaf', 'street', 'fringe', 'roll'] as const).map((id) => ({ id, art: shop[id] })),
   ...listed('ware', wares), ...listed('lappet', lappets), ...listed('lantern', lanterns),
   ...listed('extra', people.extras), ...listed('passer', people.passers), ...listed('onlooker', people.onlookers), ...listed('head', people.hallHeads.map(({ art, hat }) => glue(art, hat ?? []))),

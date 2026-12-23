@@ -1,6 +1,6 @@
 // The focus pull: how near something is to the cloth. Everything that comes and goes in this game does it this way.
 import { Filter, UniformGroup, type Container } from 'pixi.js'
-import type { Motion, Motions } from '../engine/index.ts'
+import type { Motion, Motions, View } from '../engine/index.ts'
 import { program } from './light.ts'
 import { focusSource } from './shaders.ts'
 
@@ -19,7 +19,7 @@ export class FocusFilter extends Filter {
   readonly #soft: UniformGroup
   #presence = 1
   #ghost = 0
-  #sharpness = 1
+  #view: Pick<View, 'scale' | 'sharpness'> = { scale: 1, sharpness: 1 }
 
   constructor({ shade = [0.24, 0.13, 0.27], blur = 24, faint = 0.4 }: FocusLook = {}) {
     const soft = new UniformGroup({ uSoft: { value: new Float32Array(4), type: 'vec4<f32>' }, uShade: { value: new Float32Array(shade), type: 'vec3<f32>' } })
@@ -43,10 +43,10 @@ export class FocusFilter extends Filter {
     this.#aim()
   }
 
-  /** Device pixels for one stage pixel. */
-  set sharpness(sharpness: number) {
-    if (sharpness === this.#sharpness) return
-    this.#sharpness = sharpness
+  /** The size of the stage on the screen. */
+  set view(view: Pick<View, 'scale' | 'sharpness'>) {
+    if (view === this.#view) return
+    this.#view = view
     this.#aim()
   }
 
@@ -55,18 +55,20 @@ export class FocusFilter extends Filter {
     const blur = this.#look.blur * away ** 1.45
     const grey = away * away * (3 - 2 * away)
     this.enabled = away > 0.004 || this.#ghost > 0
+    const { scale, sharpness } = this.#view
+    const pixels = blur * sharpness
     // Steps, or the size of the picture would change with every frame.
-    const fine = blur < 1.6 ? 1 : blur < 4 ? 0.66 : blur < 10 ? 0.4 : 0.25
-    this.resolution = Math.max(0.2, this.#sharpness * fine)
-    this.padding = Math.ceil(blur * this.#sharpness) + 2
+    this.resolution = (sharpness / scale) * (pixels < 3 ? 1 : pixels < 6 ? 0.66 : pixels < 12 ? 0.4 : 0.25)
+    this.padding = Math.ceil(blur * scale) + 2
     const values = this.#soft.uniforms.uSoft as Float32Array
-    values.set([blur * this.#sharpness, Math.min(1, grey * 1.25), 1 - (1 - this.#look.faint) * grey, this.#ghost])
+    values.set([blur * scale, Math.min(1, grey * 1.25), 1 - (1 - this.#look.faint) * grey, this.#ghost])
     this.#soft.update()
   }
 }
 
 export interface FocusPull extends FocusLook {
-  sharpness: number
+  /** `stage.view`. */
+  view: Pick<View, 'scale' | 'sharpness'>
   /** From where to where; 0 to 1 by default. */
   from?: number
   to?: number
@@ -75,23 +77,23 @@ export interface FocusPull extends FocusLook {
   near?: number
 }
 
-/** Brings any picture to the cloth, or takes it away: cards, signs, menus. The view grows around its own 0,0. */
-export function focusPull(motion: Motions, view: Container, { sharpness, from = 0, to = 1, ms = 320, near = 0.7, ...look }: FocusPull): Motion {
+/** Brings any picture to the cloth, or takes it away: cards, signs, menus. It grows around its own 0,0. */
+export function focusPull(motion: Motions, thing: Container, { view, from = 0, to = 1, ms = 320, near = 0.7, ...look }: FocusPull): Motion {
   const filter = new FocusFilter(look)
-  filter.sharpness = sharpness
-  const before = view.filters
-  const size = { x: view.scale.x, y: view.scale.y }
-  view.filters = [...(before ?? []), filter]
+  filter.view = view
+  const before = thing.filters
+  const size = { x: thing.scale.x, y: thing.scale.y }
+  thing.filters = [...(before ?? []), filter]
   return motion.sequence(
     () => motion.tween(ms, (t) => {
       const presence = from + (to - from) * t
       const grown = 1 + near * (1 - presence) ** 1.6
       filter.presence = Math.min(1, presence)
-      view.scale.set(size.x * grown, size.y * grown)
+      thing.scale.set(size.x * grown, size.y * grown)
     }, to > from ? 'bump' : 'in'),
     () => {
-      if (to < 1 || view.destroyed) return
-      view.filters = before as never
+      if (to < 1 || thing.destroyed) return
+      thing.filters = before as never
       filter.destroy()
     },
   )

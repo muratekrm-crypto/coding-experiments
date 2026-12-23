@@ -17,8 +17,8 @@ export interface Scenery {
   readonly rail: Container
   /** Light that the hanging lamps give; lies on the finished picture. */
   readonly halos: Container
-  /** How many people look in from the arches. */
-  onlookers(count: number): void
+  /** How many people look in from the arches. They stand where nobody sits, as long as there is room. */
+  onlookers(count: number, taken: readonly boolean[]): void
   /** Everything that hangs starts to swing. */
   stir(force: number): void
   /** How busy the street behind the arches is, from 0 (Friday) to 1. */
@@ -34,9 +34,8 @@ interface Hanging { view: Sprite; halo?: Sprite | undefined; angle: number; spee
 const lampPlaces = [[66, 0, 0.8], [272, 1, 0.86], [366, 3, 0.8], [452, 2, 0.8], [828, 4, 0.78], [1098, 0, 0.62]] as const
 const haloColours = ['#ff7a5a', '#ffd25a', '#b58cff', '#ff6a78', '#8fe08a', '#ff7a5a']
 
-/** Where onlookers stand: two in every arch, the middle ones first, then a second row. */
-const spots = [2, 1, 3, 0, 4].flatMap((bay) => [-34, 30].map((off) => ({ x: seatXs[bay]! + off, y: seatY + 4, size: 0.92 })))
-  .concat([2, 1, 3, 0, 4].flatMap((bay) => [-4, 50].map((off) => ({ x: seatXs[bay]! + off - 14, y: seatY - 26, size: 0.86 }))))
+/** Where onlookers stand in an arch: two side by side, then two behind them who have to stretch. */
+const spots = [{ x: -32, y: 4, size: 0.84 }, { x: 30, y: 0, size: 0.8 }, { x: 2, y: -34, size: 0.78 }, { x: 52, y: -30, size: 0.76 }]
 
 export function createScenery({ hides, motion, random }: { hides: Hides; motion: Motions; random: Random }): Scenery {
   const back = new Container()
@@ -68,9 +67,9 @@ export function createScenery({ hides, motion, random }: { hides: Hides; motion:
   })
   const walkers = street.addChild(new Container())
 
-  const bays = hides.own({ x: 50, y: 4, w: 1100, h: 404 }, 0.8, (ctx, scale) => {
+  const bays = hides.own({ x: -20, y: 4, w: 1170, h: 404 }, 0.8, (ctx, scale) => {
     const p = painted(shop.bay, scale)
-    for (const x of [seatXs[0]! - shop.bayWidth, ...seatXs]) ctx.drawImage(p.canvas, x + p.x, 402 + p.y, p.w, p.h)
+    for (const x of [-1, 0, 1, 2, 3, 4, 5].map((bay) => seatXs[0]! + (bay - 1) * shop.bayWidth)) ctx.drawImage(p.canvas, x + p.x, 402 + p.y, p.w, p.h)
     return softCopy(ctx.canvas, 1.7)
   })
   arcade.addChild(hides.ownSprite(bays)).alpha = 0.82
@@ -152,12 +151,15 @@ export function createScenery({ hides, motion, random }: { hides: Hides; motion:
 
   const scenery: Scenery = {
     back, rail, halos, traffic: 1, shine: 1,
-    onlookers(count) {
-      const wanted = Math.min(count, spots.length)
+    onlookers(count, taken) {
+      const order = [4, 0, 2, 3, 1].sort((a, b) => Number(taken[a] ?? false) - Number(taken[b] ?? false))
+      const wanted = Math.min(count, order.length * spots.length)
       while (watching.length < wanted) {
-        const spot = spots[watching.length]!
+        const i = watching.length
+        const { x, y, size } = spots[Math.floor(i / order.length)]!
+        const spot = { x: seatXs[order[i % order.length]!]! + x, y: seatY + y, size }
         const view = hides.ownSprite(lookers[(watching.length * 5 + 1) % lookers.length]!)
-        crowd.addChildAt(view, spot.size < 0.9 ? 0 : crowd.children.length)
+        crowd.addChildAt(view, 0)
         const one = { view, wobble: wander(Math.floor(random() * 1e6)), x: spot.x, y: spot.y, up: 0 }
         view.scale.set((watching.length % 3 ? 1 : -1) * spot.size, spot.size)
         watching.push(one)
@@ -185,7 +187,7 @@ export function createScenery({ hides, motion, random }: { hides: Hides; motion:
         if (view.destroyed) continue
         view.position.set(x + wobble(time * 0.3) * 5, y + (1 - up) * 70 + wobble(time * 0.5 + 9) * 2)
         view.rotation = wobble(time * 0.24 + 4) * 0.04
-        view.alpha = Math.min(1, up) * 0.74
+        view.alpha = Math.min(1, up) * 0.6
       }
     },
   }
