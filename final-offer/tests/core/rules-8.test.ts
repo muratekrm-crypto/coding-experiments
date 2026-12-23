@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { register, stake } from '../../src/core/index.ts'
+import { register, stake, tune } from '../../src/core/index.ts'
 import { table } from '../kit.ts'
 import { everyday } from './fixtures/everyday.ts'
 import { customer, goods, regular, ribbon, trick } from './fixtures/probe.ts'
@@ -219,7 +219,7 @@ describe('11 The landlord', () => {
 
   it('11.1 rules may change the rent', () => {
     regular('landlord', { rent: (rent) => rent * 0.9 })
-    expect(table({ stools: ['landlord'] }).s.rent).toBe(270)
+    expect(table({ stools: ['landlord'] }).s.rent).toBe(Math.round(tune.RENT[0]![0]! * 0.9))
   })
 
   it('says beforehand what a price is worth here', () => {

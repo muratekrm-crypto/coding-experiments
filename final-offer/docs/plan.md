@@ -87,7 +87,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 16 | **Monday's lines.** All spoken lines for Monday's cast, base, Doorstep, signatures. | 3 | `src/content/lines/{mon,tricks1}.ts`, `tests/content/lines*` | | table of `writing.md` complete; the lead reads all of them | done (544 lines, all read; `node tools/lines.mjs`) |
 | 16b | **Voice.** The line picker. | 3 | `src/app/voice.ts`, `tests/app/voice.test.ts` | 02, 16 | no line twice in a simulated run while unused ones are left; every line fits its moment in ten printed haggles | running |
 | 17 | **Scenes around a haggle.** Title, morning, doors, choice of trick, seat, evening, end of the run. | 3 | `src/view/scenes/{title,morning,doors,offer,seat,evening,over}.ts` | 07, 09, 11 | mouse-only and keyboard-only run from title to end; every scene could be a store screenshot | open |
-| 18 | **Sound for Monday.** Haggle music with distance layers, handshake drummer, door and evening pieces, all effects, voices of Monday's cast. | 3 | `src/audio/pieces/{monday,evening}.ts`, `src/audio/{cues,voices}.ts` | 04, 10 | every event of a haggle has a sound; mix-down of a played haggle, loudness within 3 dB | open |
+| 18 | **Sound for Monday.** Haggle music with distance layers, handshake drummer, door and evening pieces, all effects, voices of Monday's cast. | 3 | `src/audio/pieces/{monday,evening}.ts`, `src/audio/{cues,voices}.ts` | 04, 10 | every event of a haggle has a sound; mix-down of a played haggle, loudness within 3 dB | running |
 | 19 | **Bots and balance report.** Careless, average, expert; report on tricks, gifts, customers, decisions. | 3 | `src/sim/**`, `tools/sim.mjs`, `tests/sim/**` | 06, 08, 11 | 1,000 average Mondays in a minute on four cores; report names outliers | open |
 | 20 | **First steps.** Hikmet's eleven lines, the stacked first customer, hover cards, glossary. | 3 | `src/app/teach.ts`, `src/content/lines/hikmet.ts`, `src/view/engine/hover.ts` | 10, 16, 17 | a new agent who knows nothing explains the rules correctly after two customers | open |
 | 21 | **Monday: review and fixes.** Critic review, then fix tasks by level. | | | all | milestone checklist | open |
@@ -108,7 +108,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | done |
 | 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | done |
 | 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | done |
-| 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | running |
+| 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | done |
 | 40b | **Puppets: Big Names B.** Duchess and Dog, Admiral, Philosopher, the Landlord on his feet | 3 | `src/art/figures/bigB.ts` | 12, 07b | as 12 | running |
 | 41 | **Goods of Tuesday to Thursday: rules** (21) | 2 | `src/content/goods/{tue,wed,thu}.ts`, their test | 08 | as 08 | open |
 | 42 | **Goods of Tuesday to Thursday: art** (21) and the shop | 2 | `src/art/goods/{tue,wed,thu}.ts` | 15 | sheet; every item recognisable at 80 px | done |
@@ -116,7 +116,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 44 | **The night market** | 3 | `src/view/scenes/market.ts`, `src/art/sets/night.ts` | 11, 17 | buy, forget, re-deal, stool, by mouse and by keys | open |
 | 45 | **The alley.** Sixteen encounters: rules, scene, art, text | 3 | `src/content/alley.ts`, `src/view/scenes/alley.ts`, `src/art/sets/alley.ts`, test | 11, 44 | both choices of each tested; each has its own picture | open |
 | 46 | **Friday: rules.** The Buyer, purse, three acts, endings | 4 | `src/core/friday.ts`, `src/content/customers/buyer.ts`, tests | 11 | every road to every ending tested; expert bots win 60 to 80 % of the Fridays they reach | open |
-| 47 | **The Buyer: puppet** without light, and with light at last | 4 | `src/art/figures/buyer.ts` | 12 | the change from shadow to colour, as a strip | open |
+| 47 | **The Buyer: puppet** without light, and with light at last | 4 | `src/art/figures/buyer.ts` | 12 | the change from shadow to colour, as a strip | running |
 | 48 | **Friday on stage and the three endings** | 4 | `src/view/scenes/{friday,endings}.ts` | 10, 46, 47 | all endings played by hand; a reader who does not know the story can retell it | open |
 | 49 | **Letters, closing shops, the emptying street** | 3 | `src/content/letters.ts`, `src/view/scenes/letter.ts`, evening scene | 17 | Monday to Thursday tell one story in order | open |
 | 50 | **Music of the week.** Tuesday, Wednesday, Thursday, night market, Big Name, the Buyer; the ensemble that shrinks and returns | 3 | `src/audio/pieces/**` | 18 | eight pieces, four layers each, no loop seam; mix-downs measured | open |
