@@ -1,0 +1,40 @@
+/**
+ * What others ask of the goods on the screen. This file is the agreement between those who draw them (this folder) and
+ * those who aim, carry, serve and shop: src/game, src/render/people, src/render/hands.
+ */
+import type { Matrix4 } from 'three';
+import type { ProductId } from '../../data/types';
+
+/** Something of the goods one can point at. `front`: the unit a hand would take next. `all`: everything in the slot. */
+export type GoodsTarget = { slot: string; part: 'front' | 'all' } | { tag: string } | { carton: number };
+
+/** One package that is moved by somebody: in a hand, in a basket, on the belt, in a bag, in the air. */
+export interface Unit {
+  readonly product: ProductId;
+  /** The matrix is copied. Its origin is the middle of the underside of the package, its front looks along +z. */
+  moveTo(place: Matrix4): void;
+  /** 1 in the open, less in the shade of a basket or a bag. */
+  shade(openness: number): void;
+  highlight(isOn: boolean): void;
+  /** Back to the pool. The handle is dead afterwards. */
+  remove(): void;
+}
+
+export interface Goods {
+  /** The outline around one of the goods, a price tag or a carton; null for none. */
+  mark(target: GoodsTarget | null): void;
+  /**
+   * Where the carton, the tray or the flat cartons are that the player carries, in the world. Said in every frame by
+   * whoever moves the hands: src/game/carry, later the hands themselves. null: goods wait in front of the camera.
+   */
+  hold(place: Matrix4 | null): void;
+  /** A package that is nowhere in the state, or whose place somebody else decides. */
+  unit(product: ProductId): Unit;
+}
+
+declare module '../view' {
+  interface View {
+    /** Set by the module `goods`. Not there on stages without goods. */
+    goods?: Goods;
+  }
+}

@@ -351,6 +351,8 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 
 ### 7.7 Goods on the screen
 
+`src/render/goods/types.ts` says what others may ask: `ctx.view.goods.mark(target)`, `.hold(matrix)`, `.unit(product)`. How to draw packages with labels:
+
 ```ts
 const shapes = createShapes();                                                        // solids/shapes.ts
 shapes.add(await loadPack<SolidsMeta>('packs/goods.wasm'));                           // pack.ts
