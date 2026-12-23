@@ -60,6 +60,37 @@ Each customer needs, at least (speaker `cust:looker`, occasions as below):
 | `habit.wall` | the Ghost goes out past the doorstep and comes home through the wall (`habit` is a CHARM trick going through him) | 3 |
 | `habit.nothing` | the Rival finds nothing to undo (`habit` is when he undoes your last trick) | 3 |
 | `empty` | Auntie Pockets comes home and has to empty her pockets on the counter | 3 |
+| `habit` | the Interpreter: the trick before this one has been translated and arrives | 6 |
+| `habit` `habit.back` `habit.eat` | the Matriarch: you were charming, and Another Plate goes into your pile; the string ends and nobody has eaten; you eat a plate | 4 + 3 + 3 |
+| `habit.up` `habit.down` `habit.same` | the Man of Round Numbers rounds the price: up, down, or it was round already | 3 each |
+| `habit.leash` | the Duchess: the leash is tight and she follows (`habit.back`, `habit.closer`: the dog has changed its mind) | 3 |
+| `habit.back` `habit.closer` | the Admiral staggers with the floor | 3 each |
+| `habit` | the Philosopher asks, and the numbers on the carpet change places | 4 |
+| `habit` `habit.paid` | the Landlord, Shopping: a PRICE trick brings half while the rent is not paid; it brings half as much again once it is | 3 each |
+| `habit` `habit.closer` | the Cat goes to a tile of its choice; a silent bead has brought it closer | 3 each |
+
+A Big Name is on the stage for longer and has more of the common ones: `back` 6, `home` 5, `high` 5, `absurd` 5, `shake` 3. So has the Cat, which brings no rent and therefore has no `low` and no `again.cheap`.
+
+Friday has occasions of its own. Those marked *in order* are said from the first line to the last, not drawn. The Buyer has at most eight words a line, no contractions and no exclamation marks.
+
+| Speaker | Occasion | When | Lines |
+|---|---|---|---|
+| `cust:buyer` | `enter` | the only customer of the day walks in | 3 |
+| | `act.1` `act.2` `act.3` | an act begins: its question and the line that goes with it, both, *in order* | 2 each |
+| | `buys` | end of a string in act I: they buy the last trick you played | 6 |
+| | `chair` | end of a string in act II: a regular is offered a better chair | 4 |
+| | `stays` | the same, but the Buyer came home on that string | 3 |
+| | `final` | every move in act III; “Final offer” is in all of them | 6 |
+| | `back` `home` `door` `shake` | as with everybody else, but quieter each act | 5, 5, 3, 4, *in order* |
+| | `high` `absurd` | the price has passed the rent; it is close to the purse | 3, 3 |
+| | `purse` | the price is higher than the purse | 3 |
+| | `walk` | tile by tile to the door | 4, *in order* |
+| | `called` | they have been called back | 3, *in order* |
+| | `stay` | they sit down on the last stool | 3, *in order* |
+| `landlord` | `biscuit` | he holds out the plate: first line first, then one for every further biscuit | 6 |
+| | `biscuit.half` | only half a biscuit is left | 2 |
+| `street` | `empty` | Friday morning | 5, *in order* |
+| | `quiet` `sold` `open` | the ending in which they walk; they own the shop; they stay | 4, 5, 6, *in order* |
 
 An occasion that can never happen is left out: the Kid's one coin is always below the rent, so he has eight lines for `low` and none for `high`, `absurd` and `again.dear`. A customer may meet any goods in any shop on any day, so a line names neither the goods, the shopkeeper nor the weekday. The shopkeeper speaks without contractions, customers mostly with them. To read everything in one table: `node tools/lines.mjs mon tricks1`.
 

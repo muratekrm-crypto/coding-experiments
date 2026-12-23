@@ -41,7 +41,7 @@ export const lines: Lines = {
       'He says nothing at all. “Word for word,” she says, very pale.',
       '“He has recalled his ambassador,” she says. “That’s him.”',
       '“I’ve been with him for twenty years,” she says. “That was a NEW word.”',
-      'He folds his sash, puts it on the floor and lies down. “Yes,” she says.',
+      'He folds his sash and lies down on it. “Yes,” she says.',
     ],
     habit: [
       '“I’ve told him what you meant. You’d said something else.”',
@@ -162,7 +162,7 @@ export const lines: Lines = {
   'cust:round': {
     enter: [
       '“Good morning.” He counts it on his fingers. “Two. Lovely.”',
-      'He walks in at exactly ten. He has been outside since nine minutes to.',
+      'He walks in at exactly ten. He has been outside since five to.',
     ],
     'again.dear': ['“Last time cost me everything. Everything is a very round number.”'],
     'again.cheap': ['“I told people what I paid. I stopped at ten people.”'],
@@ -543,7 +543,7 @@ export const lines: Lines = {
       'He wraps it in his newspaper, and walks home reading the outside.',
       'The money comes out of his slipper. You take it with two fingers.',
     ],
-    soft: ['He does the sum again, in crumbs. “Mm,” he says. It is a new one.'],
+    soft: ['He does the sum again, in crumbs. “Mm.” It is a new one.'],
     stool: [
       'He looks at the rent, and breaks a corner off it.',
       'He is reading. He has forgotten to hold out his hand.',
@@ -598,7 +598,7 @@ export const lines: Lines = {
       'It comes a little closer, to ignore you better.',
     ],
     door: [
-      'It wants to go out. You open the door. It wants you to hold it.',
+      'It wants to leave. You open the door. It wants you to hold it.',
       'It sits down exactly in the doorway. The door will have to wait.',
     ],
     shake: [
