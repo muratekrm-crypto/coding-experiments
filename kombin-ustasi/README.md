@@ -1,11 +1,36 @@
 # Kombin Ustası
 
-Kıyafetlerini ve saatlerini bir kez sayarsın, sonra "kombin yap: şık" demen yeter.
-Bu bir uygulama değil, Claude ya da ChatGPT'ye yapıştırılan tek bir Türkçe prompt.
+Kıyafetlerini ve saatlerini bir kez sayarsın, sonra "kombin yap: şık" demen yeter. İki hâli var:
 
-**Prompt:** [kombin-promptu.md](kombin-promptu.md)
+- **Uygulama:** [uygulama/](uygulama/). claude.ai'de açılan bir sayfa. Dolabını kendisi saklar, kombini çizerek gösterir.
+- **Prompt:** [kombin-promptu.md](kombin-promptu.md). Claude ya da ChatGPT'ye yapıştırılan tek bir Türkçe metin.
 
-## Kurulum
+## Uygulama
+
+- Kıyafetler ve saatler yazarak ya da fotoğrafla bir kez eklenir; kişinin hesabında özel olarak saklanır.
+- Stil seçilip "Kombin yap"a basılır. Claude kombini yalnızca o dolaptan kurar, sayfa da mankende gösterir.
+- Haftalık plan, valiz listesi, "Alayım mı?", eksik parçalar ve kombin puanlama vardır.
+- Kirli, terzide ya da pili bitmiş gibi işaretlenen parçalar kombine girmez. Haftalık plan ve valiz, yıkanıp ütülenebilecekleri hesaba katar.
+
+Sayfa derleme istemeyen düz HTML, CSS ve JavaScript'tir; claude.ai artifact'i olarak çalışır. Dosyalar:
+
+| Dosya | İşi |
+|---|---|
+| `index.html`, `stil.css` | Sayfa düzeni ve görünüm |
+| `bilgi.js` | Moda bilgisi, Claude'a giden metinler, cevapları okuma ve temizleme |
+| `cizim.js` | Kıyafet, saat ve manken çizimleri |
+| `app.js` | Kayıt, Claude çağrıları, ekranlar |
+
+Kendi artifact'inde yayımlarken beş dosyayı birlikte koy ve şu yetenekleri tanımla:
+
+```json
+{"db": {}, "user": {}, "sample": {"images": true, "webSearch": true}, "assets": {}, "ui": {"claims": "all"}, "dictation": {}, "downloads": true}
+```
+
+claude.ai dışında, örneğin `index.html` doğrudan açılınca yalnızca önizleme olarak çalışır: kayıt sayfa
+kapanınca silinir, Claude kombin kuramaz, parçalar elle seçilir.
+
+## Promptun kurulumu
 
 Düğme adları İngilizce arayüze göre yazıldı.
 
@@ -28,14 +53,14 @@ Düğme adları İngilizce arayüze göre yazıldı.
 Promptu sohbetin ilk mesajı olarak yapıştır. Kayıt yalnızca o sohbette kalır. Yeni sohbet açarsan
 promptun altına son `DOLAP KAYDI`'nı da yapıştır.
 
-## Kayıt nasıl kalıcı oluyor
+## Promptta kayıt nasıl kalıcı oluyor
 
 Bir prompt tek başına sohbetler arasında bir şey saklayamaz. Bu yüzden yapay zekâ dolabını kodlu bir
 metin bloğu olarak tutar (ÜST1, AYK2, SAAT1…), sen de o bloğu projeye eklersin. Projedeki her yeni
 sohbet dolabını oradan okur. Yeni parça alınca söyle, sonra "kaydet" yaz ve projedeki dosyayı yenisiyle
 değiştir.
 
-## Kullanım
+## Promptun kullanımı
 
 İlk mesaj dağınık olabilir:
 
@@ -57,7 +82,7 @@ Sonrası için birkaç örnek:
 
 - Fotoğraftan ton ve kumaş yanlış okunabilir. `~` işaretli bilgiler tahmindir, düzeltmen yeter.
 - Gerçek hava durumuna yalnızca internete bakabilen bir sohbette bakabilir.
-- Trend notu Aralık 2026 tarihli; prompttaki 10. bölümden güncellenir.
+- Trend notu Aralık 2026 tarihli; promptta 10. bölümden, uygulamada `bilgi.js` içinden güncellenir.
 - Claude'un yeni proje sürümünde talimat sınırı 16.000 karakter ve prompt buna çok yakın. Ekleme
   yaparsan başka yerden kısalt. Saymak için:
 

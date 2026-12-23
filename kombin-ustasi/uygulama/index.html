@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kombin Ustası</title>
+<meta name="claude:search" content="Türkçe dijital dolap ve kombin uygulaması. Kişi kıyafetlerini, ayakkabılarını ve saatlerini yazarak ya da fotoğrafla bir kez kaydeder, stil seçer, Claude o dolaptan kombin kurar. Kombin renkli bir stüdyo fonunda, parçaların kendi renkleriyle çizilen bir mankende görünür. Haftalık plan, valiz listesi, alışveriş kararı, eksik parça ve puanlama araçları vardır. Gardırop, outfit planner, sanal stilist.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600..800&family=Figtree:wght@400..700&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-kombin" viewBox="0 0 24 24"><path d="M12 8.500V7.300a2.100 2.100 0 1 0-2.100-2.100M12 8.500 3.200 15.200c-1 .8-.5 2.300.8 2.300h16c1.300 0 1.800-1.500.8-2.300Z"/></symbol>
+<symbol id="i-dolap" viewBox="0 0 24 24"><path d="M5 3h14v16H5zM12 3v16M9.500 10v2M14.500 10v2M7 19v2M17 19v2"/></symbol>
+<symbol id="i-saat" viewBox="0 0 24 24"><path d="M9 7l.7-4h4.600L15 7M9 17l.7 4h4.600l.7-4M12 9.500V12l1.800 1.200"/><circle cx="12" cy="12" r="5.600"/></symbol>
+<symbol id="i-profil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 21c.6-4.300 3.600-6.500 7.500-6.500s6.900 2.200 7.500 6.500"/></symbol>
+<symbol id="i-foto" viewBox="0 0 24 24"><path d="M3.500 7.500h4L9 5h6l1.500 2.500h4v12h-17z"/><circle cx="12" cy="13" r="3.600"/></symbol>
+<symbol id="i-mik" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
+<symbol id="i-kapat" viewBox="0 0 24 24"><path d="M5.500 5.500l13 13M18.500 5.500l-13 13"/></symbol>
+</defs></svg>
+<div id="tanim"></div>
+
+<claude-header class="tepe" role="banner">
+  <a class="marka" href="#kombin">Kombin Ustası</a>
+  <nav class="menu ust" aria-label="Bölümler">
+    <a href="#kombin">Kombin</a><a href="#dolap">Dolap</a><a href="#saatler">Saatler</a><a href="#profil">Profil</a>
+  </nav>
+</claude-header>
+<div id="serit" class="serit" role="status" hidden></div>
+
+<main>
+<section class="kombin" id="g-kombin">
+  <div class="istek" id="g-aciliyor"><h1>Dolabın açılıyor</h1><p class="soluk">Kıyafetlerin ve saatlerin geliyor.</p></div>
+
+  <div class="istek" id="g-ilk" hidden>
+    <h1 id="ilk-baslik">Önce dolabını doldur</h1>
+    <p id="ilk-metin">Kıyafetlerini, ayakkabılarını ve saatlerini aklına geldiği gibi yaz ya da fotoğrafını ekle. Bir kez yeter; sonra yalnızca stil söylersin.</p>
+    <button type="button" class="etiket" id="ilk-bitti" data-is="ilkBitti" hidden>Stilimi seçeyim</button>
+    <div data-ekle="ilk"></div>
+  </div>
+
+  <form class="istek" id="g-istek" hidden autocomplete="off">
+    <h1>Hangi stil?</h1>
+    <p class="soluk" id="ozet"></p>
+    <div id="merkez" hidden></div>
+    <div class="etiketler" id="stiller" role="group" aria-label="Stil"></div>
+    <label class="alan" for="istek-metin">Eklemek istediğin
+      <span class="yazi"><input id="istek-metin" type="text" maxlength="400" placeholder="akşam yemeği, mavi gömleğimle"><button type="button" class="mik" data-is="mik" data-alan="istek-metin" aria-label="Konuşarak yaz" hidden><svg class="ikon"><use href="#i-mik"/></svg></button></span>
+    </label>
+    <div class="ikili">
+      <label class="alan" for="ortam">Ortam<select id="ortam"></select></label>
+      <label class="alan" for="hava">Hava<select id="hava"></select></label>
+    </div>
+    <p class="not" id="hava-notu" hidden></p>
+    <div class="dugmeler">
+      <button class="etiket" id="yap">Kombin yap</button>
+      <button type="button" class="metin-dugme" id="kendim" data-is="kendim">Kendim seçeyim</button>
+    </div>
+    <div id="ai-yok" class="not" hidden></div>
+  </form>
+
+  <div class="sahne" id="sahne">
+    <div class="kunye"><h2 id="s-ad"></h2><p id="s-alt"></p></div>
+    <div id="resim"></div>
+    <button type="button" class="dur" id="dur" data-is="dur" hidden>Durdur</button>
+  </div>
+
+  <div class="sonuc" id="sonuc"></div>
+  <section class="araclar" id="araclar" hidden aria-labelledby="arac-baslik"><h2 id="arac-baslik">Dolabınla başka ne yapalım?</h2><div class="arac-liste" id="arac-liste"></div></section>
+  <section class="gecmis" id="gecmis" hidden aria-labelledby="gecmis-baslik"><h2 id="gecmis-baslik">Giydiklerin ve beğendiklerin</h2><div class="serit-mini" id="gecmis-liste"></div></section>
+</section>
+
+<section class="sayfa dolap" id="g-dolap" hidden>
+  <div class="yan">
+    <h1>Dolabın</h1>
+    <p class="soluk" id="dolap-ozet"></p>
+    <div data-ekle="dolap"></div>
+  </div>
+  <div class="ana">
+    <div class="suzgec">
+      <label class="alan" for="ara">Ara<input id="ara" type="search" placeholder="siyah, keten, bot"></label>
+      <label class="alan" for="suz">Göster<select id="suz"><option value="">Hepsi</option><option value="yok">Hazır olmayanlar</option><option value="yeni">Hiç giyilmeyenler</option></select></label>
+    </div>
+    <div id="kirliler" class="kirliler" hidden></div>
+    <div id="raylar"></div>
+    <p id="dolap-bos" class="bos" hidden></p>
+  </div>
+</section>
+
+<section class="sayfa saatler" id="g-saatler" hidden>
+  <div class="yan">
+    <h1>Saat kutun</h1>
+    <p class="soluk" id="saat-ozet"></p>
+    <div data-ekle="saat"></div>
+  </div>
+  <div class="ana"><ul class="kutu" id="kutu"></ul></div>
+</section>
+
+<section class="sayfa profil" id="g-profil" hidden>
+  <div class="yan">
+    <h1>Profilin</h1>
+    <p>Hepsi isteğe bağlı. Yazdıkların renk, kalıp ve saat ölçüsü seçiminde kullanılır.</p>
+    <p class="soluk" id="profil-durum" role="status"></p>
+  </div>
+  <div class="ana">
+    <form id="profil-formu" class="alanlar" autocomplete="off">
+      <label class="alan" for="p-tarz">Giyim tarzı<select id="p-tarz" data-p="tarz"><option value="">Belirtme</option><option>kadın giyim</option><option>erkek giyim</option><option>ikisi de</option></select></label>
+      <label class="alan" for="p-sehir">Şehir<input id="p-sehir" data-p="sehir" maxlength="40" placeholder="İzmir"></label>
+      <label class="alan" for="p-boy">Boy<input id="p-boy" data-p="boy" maxlength="20" placeholder="175 cm"></label>
+      <label class="alan" for="p-beden">Beden<input id="p-beden" data-p="beden" maxlength="40" placeholder="M, pantolon 32"></label>
+      <label class="alan" for="p-bilek">Bilek çevresi<input id="p-bilek" data-p="bilek" maxlength="20" placeholder="17 cm"></label>
+      <label class="alan" for="p-ten">Ten<input id="p-ten" data-p="ten" maxlength="40" placeholder="buğday"></label>
+      <label class="alan" for="p-sac">Saç<input id="p-sac" data-p="sac" maxlength="40" placeholder="koyu kahve"></label>
+      <label class="alan tam" for="p-sever">Severim<input id="p-sever" data-p="sever" maxlength="300" placeholder="lacivert, bol kalıp, gümüş takı"></label>
+      <label class="alan tam" for="p-sevmez">Pek sevmem<input id="p-sevmez" data-p="sevmez" maxlength="300" placeholder="dar pantolon"></label>
+      <label class="alan tam" for="p-asla">Asla giymem<input id="p-asla" data-p="asla" maxlength="300" placeholder="leopar, topuklu"></label>
+    </form>
+    <h2>Dolap kaydın</h2>
+    <p>Bütün dolabın tek metin olarak. Başka bir sohbette kombin istemek ya da yedeklemek için al. Elinde eski bir kayıt varsa Dolap sayfasındaki kutuya yapıştır.</p>
+    <div class="dugmeler"><button type="button" class="dugme" data-is="kopyala">Kaydı kopyala</button><button type="button" class="dugme" data-is="indir" id="indir" hidden>Dosya olarak indir</button></div>
+    <textarea id="kayit-metni" class="kayit-metni" rows="8" readonly aria-label="Dolap kaydı" hidden></textarea>
+    <p class="not">Dolabını yalnızca sen görürsün; bu sayfayı paylaşsan da başkası kendi boş dolabını açar. Fotoğrafların sayfanın deposunda durur, sayfayı düzenleme izni verdiğin kişiler onları görebilir.</p>
+  </div>
+</section>
+</main>
+
+<nav class="menu alt" aria-label="Bölümler">
+  <a href="#kombin"><svg class="ikon"><use href="#i-kombin"/></svg>Kombin</a><a href="#dolap"><svg class="ikon"><use href="#i-dolap"/></svg>Dolap</a><a href="#saatler"><svg class="ikon"><use href="#i-saat"/></svg>Saatler</a><a href="#profil"><svg class="ikon"><use href="#i-profil"/></svg>Profil</a>
+</nav>
+
+<dialog id="d-parca" aria-labelledby="dp-baslik"></dialog>
+<dialog id="d-sec" aria-labelledby="ds-baslik"></dialog>
+<dialog id="d-stil" aria-labelledby="dt-baslik"></dialog>
+<dialog id="d-arac" aria-labelledby="da-baslik"></dialog>
+<div id="bildirim" class="bildirim" role="status" hidden></div>
+<div id="sesli" class="gizli" aria-live="polite"></div>
+
+<script src="cizim.js"></script>
+<script src="bilgi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
