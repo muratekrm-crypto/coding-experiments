@@ -55,7 +55,7 @@
 | 0.08a | 4 | Corner: Keklik outside | done |
 | 0.08b | 4 | Corner: engine front and bay | done |
 | 0.08c | 3 | Corner: the room | done |
-| 0.08d | 4 | Corner: Sabri and your hand | doing |
+| 0.08d | 4 | Corner: Sabri and your hand | done |
 | 0.09a | 4 | Look A: puppet film | todo |
 | 0.09b | 4 | Look B: printed poster | todo |
 | 0.09c | 4 | Look C: painted chunky | todo |
