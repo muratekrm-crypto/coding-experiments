@@ -3,7 +3,7 @@ import { middleOf } from '../../sim/systems/cartons';
 import type { Carton, CartonPlace, ShopState } from '../../sim/state/shop';
 import { placeInRack } from '../../sim/state/shop';
 import { isThrown } from '../../game/player';
-import { FLAP, FLAPS, PUT, STORE, TUCK } from '../../render/goods/pace';
+import { FLAP, FLAPS, PUT, STORE, TOSS, TUCK } from '../../render/goods/pace';
 import type { SoundMap } from '../rules';
 import type { Spot } from '../space';
 
@@ -44,7 +44,7 @@ export const cartons: SoundMap = {
 
     'cards.dropped'({ piece, count }, { sim }) {
       const cage = piece === null ? undefined : sim.state.shop.furniture[piece];
-      return { sound: 'cards_drop', at: cage && { x: cage.x, y: 0.5, z: cage.z }, pitch: count > 4 ? -2 : 0, db: count > 1 ? 0 : -3 };
+      return { sound: 'cards_drop', at: cage && { x: cage.x, y: 0.5, z: cage.z }, delay: TOSS, pitch: count > 4 ? -2 : 0, db: count > 1 ? 0 : -3 };
     },
   },
 

@@ -104,33 +104,36 @@ export type Place = (target: Pose) => number | void;
 
 /**
  * A curve that leaves `from` upwards by `rise` metres and comes to `to` from the side the numbers `outX` and `outZ` name:
- * the direction out of the shelf, so that nothing is carried through a board. Out of a carton it goes straight up to
- * `over` first, and to a low board it goes across and then dives in front of the shelf. `t` goes from 0 to 1.
+ * the direction out of the shelf, so that nothing is carried through a board. Out of a carton it goes up along its walls to
+ * `over` first, even if that leans, and to a low board it goes across and then dives in front of the shelf. `t` goes from
+ * 0 to 1.
  */
 export function fly(from: Pose, to: Pose, t: number, rise: number, outX: number, outZ: number, target: Pose, over = -Infinity): Pose {
-  const lift = Math.max(0, over - from.y);
-  const top = from.y + lift;
-  const up = lift === 0 ? 0 : lift / (lift + Math.hypot(to.x - from.x, to.y - top, to.z - from.z));
-  mixTurn(from, to, t * t * (3 - 2 * t), target);
+  const { qx, qy, qz, qw } = from;
+  // What stands upright in the carton points the way the walls do.
+  const upright = Math.max(0.5, 1 - 2 * (qx * qx + qz * qz));
+  const lift = Math.max(0, over - from.y) / upright;
+  const [x, top, z] = [from.x + 2 * (qx * qy - qw * qz) * lift, from.y + upright * lift, from.z + 2 * (qy * qz + qw * qx) * lift];
+  const up = lift === 0 ? 0 : lift / (lift + Math.hypot(to.x - x, to.y - top, to.z - z));
   if (t < up) {
-    target.x = from.x;
-    target.y = from.y + (lift * t) / up;
-    target.z = from.z;
-    return target;
+    const share = t / up;
+    copyPose(from, target);
+    return Object.assign(target, { x: from.x + (x - from.x) * share, y: from.y + (top - from.y) * share, z: from.z + (z - from.z) * share });
   }
   const u = (t - up) / (1 - up);
   const s = 1 - u;
+  mixTurn(from, to, u * u * (3 - 2 * u), target);
   if (over > to.y) {
     const across = 1 - s * s;
-    target.x = from.x + (to.x - from.x) * across;
+    target.x = x + (to.x - x) * across;
     target.y = top + 4 * s * u * HOP - (top - to.y) * u ** DIVE;
-    target.z = from.z + (to.z - from.z) * across;
+    target.z = z + (to.z - z) * across;
     return target;
   }
   const [a, b, c, d] = [s * s * s, 3 * s * s * u, 3 * s * u * u, u * u * u];
-  target.x = a * from.x + b * from.x + c * (to.x + outX * OUT) + d * to.x;
+  target.x = (a + b) * x + c * (to.x + outX * OUT) + d * to.x;
   target.y = a * top + b * (top + rise) + c * (to.y + 0.3 * rise) + d * to.y;
-  target.z = a * from.z + b * from.z + c * (to.z + outZ * OUT) + d * to.z;
+  target.z = (a + b) * z + c * (to.z + outZ * OUT) + d * to.z;
   return target;
 }
 const OUT = 0.14;
@@ -139,7 +142,16 @@ const HOP = 0.06;
 const DIVE = 6;
 
 /** Metres by which goods pass over the edge of a carton. */
-export const EDGE = 0.012;
+const EDGE = 0.012;
+
+/** The height at which something passes over all four edges of a carton, however that leans. */
+export function overEdges({ y, qx, qy, qz, qw }: Pose, { w, h, d }: { w: number; h: number; d: number }): number {
+  const [right, up, ahead] = [2 * (qx * qy + qw * qz), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz - qw * qx)];
+  return y + h * up + (w * Math.abs(right) + d * Math.abs(ahead)) / 2 + EDGE;
+}
+
+/** Metres between something and the edge of a board before it slides in, or after it has come out. */
+export const BEFORE = 0.012;
 
 /** Metres above the board while something slides in, so that nothing scrapes, and how high it flies. */
 const HOVER = 0.004;
@@ -165,7 +177,23 @@ export function flyIn(from: Pose, to: Pose, seconds: number, time: number, out: 
   return Object.assign(target, { x, y, z });
 }
 
-/** Straight out of the shelf first, then in an arc: the way in, walked backwards. `t` from 0 to 1. */
-export function flyOut(from: Pose, to: Pose, t: number, outX: number, outZ: number, target: Pose, over?: number): Pose {
-  return fly(to, from, 1 - arrive(t), 0.06, outX, outZ, target, over);
+/**
+ * Straight out of the shelf first, `out` metres until it is in front of the edge, then in an arc: the way in, walked
+ * backwards. `t` from 0 to 1.
+ */
+export function flyOut(from: Pose, to: Pose, t: number, out: number, outX: number, outZ: number, target: Pose, over?: number): Pose {
+  copyPose(from, entry);
+  entry.x += outX * out;
+  entry.y += out > 0 ? HOVER : 0;
+  entry.z += outZ * out;
+  const pulled = out > 0 ? PULLED : 0;
+  if (t >= pulled) {
+    // Not at once as quick as it gets: right in front of the shelf it may have to go up a long way.
+    return fly(to, entry, 1 - held((t - pulled) / (1 - pulled)) ** 1.5, 0.06, outX, outZ, target, over);
+  }
+  const share = Math.max(0, t / pulled) ** 1.5;
+  copyPose(from, target);
+  return Object.assign(target, { x: from.x + (entry.x - from.x) * share, y: from.y + (entry.y - from.y) * share, z: from.z + (entry.z - from.z) * share });
 }
+/** The part of the time on the way out in which something is still between two boards. */
+const PULLED = 0.36;

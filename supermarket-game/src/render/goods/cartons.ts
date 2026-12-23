@@ -17,7 +17,7 @@ import { createCards, FLAPS_IN_HANDS, FLAPS_OPEN, MODEL } from './cards';
 import { arrive, glide, held } from './ease';
 import type { Labels } from './labels';
 import { FLAP, FLAPS, PUT, STORE } from './pace';
-import { copyPose, createPose, EDGE, mixTurn, poseOf, standAt, within, type Place, type Pose } from './pose';
+import { copyPose, createPose, mixTurn, overEdges, poseOf, standAt, within, type Place, type Pose } from './pose';
 import { NO_BOARD } from './sight';
 import { TRAY } from './tray';
 
@@ -71,6 +71,8 @@ export interface Cartons {
   landed(carton: number): void;
   opened(carton: number, now: number): void;
   flattened(carton: number, by: number, now: number): void;
+  /** Flat ones go from an arm into a cage. */
+  tossed(by: number, count: number, cage: number, inside: number, now: number): void;
   /** Units that are swept into it: their places stay empty until then. */
   expect(carton: number, units: readonly Waiting[]): void;
   /** Units that are poured out of it: they lie in it until it is their turn. */
@@ -467,6 +469,9 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
       if (view.bunch) crowd.remove(view.bunch);
       cards.fold(solid, pose, { w, h, d }, carton.product, by, now);
     },
+    tossed(...toss) {
+      if (!cartons.isCalm) cards.toss(...toss);
+    },
     expect(id, units) {
       if (cartons.isCalm) return;
       const view = views.get(id);
@@ -498,7 +503,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     },
     outOf(id, index, pose) {
       const view = views.get(id) ?? leaving.get(id)?.view;
-      return cartons.placeOf(id, index, pose) && view ? view.pose.y + insideOf(view.carton).h + EDGE : undefined;
+      return cartons.placeOf(id, index, pose) && view ? overEdges(view.pose, insideOf(view.carton)) : undefined;
     },
     hold(matrixOfHands) {
       holding = matrixOfHands ? poseOf(matrixOfHands.elements, holding ?? createPose()) : null;

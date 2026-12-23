@@ -3,7 +3,7 @@
  * A new step begins from where the hand is and with the speed it has, at any moment, so nothing ever jumps. Everything is
  * worked out as the eye sees it, and the left hand as if it were a right one.
  */
-import { Quaternion, Vector3, type PerspectiveCamera } from 'three';
+import { Quaternion, Vector3, type Matrix4, type PerspectiveCamera } from 'three';
 import { socketOf, type Socket } from './grip';
 import type { Side } from './pack';
 import type { Rig } from './rig';
@@ -27,6 +27,8 @@ export interface Goal {
   depth: number;
   /** It lies on something that is in both hands: then it is never too far away, and the arm is where it is drawn. */
   isHeld: boolean;
+  /** Where the thing is that the hand has there, always at the same spot of it. */
+  on: Matrix4 | null;
   /** How far the elbow may be above the hand, as a sine. Nobody lifts it to hold something, but one reaches into a carton from above. */
   rise: number;
 }
@@ -44,6 +46,8 @@ export interface Step {
   bow?: readonly [up: number, out: number];
   /** It meets something hard at the end of its way: it is quickest there and stops at once. */
   hits?: boolean;
+  /** The hand still has the thing that it goes to: it stays with it, wherever that is in the next picture. */
+  keeps?: boolean;
   /** In the picture in which the step begins. */
   begins?(): void;
 }
@@ -99,8 +103,14 @@ function reachTo(far: number): number {
   return far <= free ? far : free + (most - free) * (1 - Math.exp((free - far) / (most - free)));
 }
 
+/** Where the hand touches something that is there in the world. */
+export function touchOf({ position }: PerspectiveCamera, at: Vector3, into: Vector3): Vector3 {
+  const far = into.subVectors(at, position).length();
+  return into.multiplyScalar(reachTo(far) / Math.max(far, 1e-6)).add(position);
+}
+
 const axes = { x: new Vector3(), y: new Vector3(), z: new Vector3() };
-const [turning, inverse] = [new Quaternion(), new Quaternion()];
+const [turning, turned, inverse, size] = [new Quaternion(), new Quaternion(), new Quaternion(), new Vector3()];
 
 /** The turn as an axis times an angle. */
 function logOf({ x, y, z, w }: Quaternion, into: Vector3): Vector3 {
@@ -142,7 +152,7 @@ export function createLimb(side: Side, rig: Rig): Limb {
   const now = createPlace();
   /** Where the goal is, and where it will be a moment later. */
   const [there, soon] = [createPlace(), createPlace()];
-  const goal: Goal = { isSeen: false, socket: 'wrist', at: new Vector3(), fingers: new Vector3(0, 0, -1), palm: new Vector3(0, -1, 0), shape: SHAPES.loose, depth: 1, isHeld: false, rise: LOW };
+  const goal: Goal = { isSeen: false, socket: 'wrist', at: new Vector3(), fingers: new Vector3(0, 0, -1), palm: new Vector3(0, -1, 0), shape: SHAPES.loose, depth: 1, isHeld: false, on: null, rise: LOW };
   /** What lay between hand and goal when the step began, and the speeds of the hand against it. */
   const away = { wrist: new Vector3(), turn: new Vector3(), shape: new Float64Array(SHAPE_SIZE), depth: 0, over: 0, rise: 0 };
   const speed = createSpeeds();
@@ -154,6 +164,8 @@ export function createLimb(side: Side, rig: Rig): Limb {
   /** How fast the goal itself has moved since the last picture, as the eye sees it, and how fast the world has because the eye moves. */
   const [drift, turns] = [{ wrist: new Vector3(), turn: new Vector3() }, { wrist: new Vector3(), turn: new Vector3() }];
   const before = { eye: new Vector3(), look: new Quaternion(), isKnown: false };
+  /** What the hand has been on in the last picture, and how fast its goal goes there. */
+  const [held, along] = [{ at: new Vector3(), turn: new Quaternion(), is: false }, { wrist: new Vector3(), turn: new Vector3() }];
   let belongs: Belongs = 'eye';
   const last = createPlace();
   const [v, socket] = [new Vector3(), new Vector3()];
@@ -164,7 +176,7 @@ export function createLimb(side: Side, rig: Rig): Limb {
   let rested = 0;
 
   function look(step: Step, seconds: number, eye: PerspectiveCamera, into: Place): void {
-    Object.assign(goal, { isSeen: false, isHeld: false, socket: 'wrist', depth: 1, shape: SHAPES.loose, rise: LOW });
+    Object.assign(goal, { isSeen: false, isHeld: false, on: null, socket: 'wrist', depth: 1, shape: SHAPES.loose, rise: LOW });
     step.aim(goal, seconds);
     const { at, fingers, palm } = goal;
     if (!goal.isSeen) {
@@ -192,9 +204,30 @@ export function createLimb(side: Side, rig: Rig): Limb {
 
   const whereBelongs = (): Belongs => (goal.isHeld ? 'held' : goal.isSeen ? 'eye' : 'world');
 
-  /** From here on the difference to the new goal melts away. */
-  function setOff(step: Step, eye: PerspectiveCamera): void {
+  /** From where the hand was in the last picture to the same spot of the thing where that is now. */
+  function goAlong(on: Matrix4, eye: PerspectiveCamera): void {
+    mirror(v.copy(now.wrist), turned.copy(now.hand));
+    v.applyQuaternion(before.look).add(before.eye).sub(held.at).applyQuaternion(turning.copy(held.turn).invert());
+    turned.premultiply(before.look).premultiply(turning);
+    on.decompose(held.at, held.turn, size);
+    v.applyQuaternion(held.turn).add(held.at).sub(eye.position).applyQuaternion(inverse.copy(eye.quaternion).invert());
+    turned.premultiply(held.turn).premultiply(inverse);
+    mirror(v, turned);
+    now.wrist.copy(v);
+    now.hand.copy(turned);
+  }
+
+  function mirror(at: Vector3, turn: Quaternion): void {
+    if (side !== 'left') return;
+    at.x *= -1;
+    turn.set(turn.x, -turn.y, -turn.z, turn.w);
+  }
+
+  /** From here on the difference to the new goal melts away. `isLate`: the hand is where it was in the last picture. */
+  function setOff(step: Step, eye: PerspectiveCamera, isLate: boolean): void {
     look(step, 0, eye, there);
+    const isWithIt = step.keeps && isLate && held.is && before.isKnown && goal.on !== null;
+    if (isWithIt && goal.on) goAlong(goal.on, eye);
     look(step, GLIMPSE, eye, soon);
     away.wrist.subVectors(now.wrist, there.wrist);
     logOf(turning.copy(there.hand).invert().premultiply(now.hand), away.turn);
@@ -216,8 +249,13 @@ export function createLimb(side: Side, rig: Rig): Limb {
     for (const one of [drift.wrist, drift.turn]) one.set(0, 0, 0);
     belongs = next;
     if (hasHit) for (const one of [speed.wrist, speed.turn]) one.set(0, 0, 0);
-    speed.wrist.addScaledVector(v.subVectors(soon.wrist, there.wrist), -1 / GLIMPSE);
-    speed.turn.addScaledVector(logOf(turning.copy(there.hand).invert().premultiply(soon.hand), v), -1 / GLIMPSE);
+    if (isWithIt) {
+      speed.wrist.sub(along.wrist);
+      speed.turn.sub(along.turn);
+    } else {
+      speed.wrist.addScaledVector(v.subVectors(soon.wrist, there.wrist), -1 / GLIMPSE);
+      speed.turn.addScaledVector(logOf(turning.copy(there.hand).invert().premultiply(soon.hand), v), -1 / GLIMPSE);
+    }
     for (let i = 0; i < SHAPE_SIZE; i++) {
       away.shape[i] = (now.shape[i] as number) - (there.shape[i] as number);
       speed.shape[i] = (moves.shape[i] as number) - ((soon.shape[i] as number) - (there.shape[i] as number)) / GLIMPSE;
@@ -227,8 +265,16 @@ export function createLimb(side: Side, rig: Rig): Limb {
     step.begins?.();
   }
 
+  /** Steps that take no time are none. */
+  function nextStep(): Step {
+    while (steps.length > 1 && steps[0]?.lasts === 0) steps.shift()?.begins?.();
+    return steps[0] as Step;
+  }
+
   function moveOn(step: Step, eye: PerspectiveCamera): void {
     look(step, passed, eye, there);
+    held.is = goal.on !== null;
+    goal.on?.decompose(held.at, held.turn, size);
     const { takes, shapes = takes, bow, hits } = step;
     const u = takes > 0 ? Math.min(1, passed / takes) : 1;
     const [far, fast] = hits ? [leftOfHit(u), swungOfHit(u) * takes] : [left(u), swung(u) * takes];
@@ -251,6 +297,8 @@ export function createLimb(side: Side, rig: Rig): Limb {
     look(step, passed + GLIMPSE, eye, soon);
     moves.wrist.subVectors(soon.wrist, there.wrist).divideScalar(GLIMPSE);
     logOf(turning.copy(there.hand).invert().premultiply(soon.hand), moves.turn).divideScalar(GLIMPSE);
+    along.wrist.copy(moves.wrist);
+    along.turn.copy(moves.turn);
     for (let i = 0; i < SHAPE_SIZE; i++) moves.shape[i] = ((soon.shape[i] as number) - (there.shape[i] as number)) / GLIMPSE;
     // A hand that hits is quickest at the end.
     const u = passed / takes;
@@ -278,13 +326,9 @@ export function createLimb(side: Side, rig: Rig): Limb {
   function tellTurns(eye: PerspectiveCamera, dt: number): void {
     inverse.copy(eye.quaternion).invert();
     turning.copy(inverse).multiply(before.look);
-    v.copy(now.wrist);
-    if (side === 'left') v.x *= -1;
+    mirror(v.copy(now.wrist), turned);
     v.applyQuaternion(before.look).add(before.eye).sub(eye.position).applyQuaternion(inverse);
-    if (side === 'left') {
-      v.x *= -1;
-      turning.set(turning.x, -turning.y, -turning.z, turning.w);
-    }
+    mirror(v, turning);
     turns.wrist.subVectors(v, now.wrist).divideScalar(dt).clampLength(0, CARRIED.far);
     logOf(turning, turns.turn).divideScalar(dt).clampLength(0, CARRIED.wide);
   }
@@ -309,19 +353,19 @@ export function createLimb(side: Side, rig: Rig): Limb {
       const step = steps.at(-1);
       steps = step ? [step] : [];
       isNew = false;
-      for (const one of [moves.wrist, moves.turn, drift.wrist, drift.turn]) one.set(0, 0, 0);
+      for (const one of [moves.wrist, moves.turn, drift.wrist, drift.turn, along.wrist, along.turn]) one.set(0, 0, 0);
       moves.shape.fill(0);
       before.isKnown = false;
     },
     frame(eye, dt) {
-      let step = steps[0];
-      if (!step) return;
+      if (steps.length === 0) return;
+      let step = isNew ? nextStep() : (steps[0] as Step);
       // Where the goal was in the last picture, if it is still the same one.
       let isSame = !isNew && before.isKnown;
       if (dt > 0 && before.isKnown) tellTurns(eye, dt);
       last.wrist.copy(there.wrist);
       last.hand.copy(there.hand);
-      if (isNew) setOff(step, eye);
+      if (isNew) setOff(step, eye, true);
       passed += dt;
       rested += dt;
       while (step.lasts !== undefined && passed >= step.lasts && steps.length > 1) {
@@ -333,9 +377,9 @@ export function createLimb(side: Side, rig: Rig): Limb {
         isSame = false;
         if (step.hits) hasHit = true;
         steps.shift();
-        step = steps[0] as Step;
+        step = nextStep();
         passed = 0;
-        setOff(step, eye);
+        setOff(step, eye, false);
         passed = over;
       }
       moveOn(step, eye);

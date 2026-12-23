@@ -6,17 +6,41 @@ import type { Furniture } from '../furniture';
 import type { Solid, Solids } from '../solids/solids';
 import { arrive, glide } from './ease';
 import type { Labels } from './labels';
-import { FOLD, TUCK } from './pace';
+import { FOLD, TOSS, TUCK } from './pace';
 import { copyPose, createPose, mixTurn, poseOf, standAt, within, type Pose } from './pose';
 
 /** Size of the model of a carton, which is stretched to what each product needs, and of a flat one. */
 export const MODEL = { w: 0.42, h: 0.32, d: 0.3 };
-const FLAT = { w: 0.72, h: 0.62, d: 0.0105 };
+export const FLAT = { w: 0.72, h: 0.62, d: 0.0105 };
 /** How far each flap of an open carton hangs down, in radians, and in which of the two pairs it swings: first those on top. */
 export const FLAPS_OPEN = [['flap_front', 3.8, 0], ['flap_back', 3.87, 0], ['flap_left', 3.58, 1], ['flap_right', 3.7, 1]] as const;
 
 /** The same in the hands of the player: the far one stands and leans back, those at the sides are pressed down under the palms. */
 export const FLAPS_IN_HANDS: Readonly<Record<string, number>> = { flap_front: 4.15, flap_back: 2.82, flap_left: 3.7, flap_right: 3.7 };
+
+/** In the cage they lean so far against the back, as a rule. */
+export const LEANS = 0.06;
+/** Lying it looks up, on its edge it looks to the front. */
+const UPRIGHT = Math.PI / 2;
+
+/** Seen from the lowest of them: number i of those under an arm. */
+export const onArm = (i: number, target: Pose) => standAt(target, 0, i * FLAT.d, 0, 0);
+/** And in the cage: on the long edge and leaning against the back, no two quite alike. */
+export function inCage(i: number, target: Pose): Pose {
+  const tilt = LEANS + 0.006 * (((i * 5) % 4) - 1.5);
+  const half = FLAT.h / 2;
+  return standAt(target, 0.012 * (((i * 7) % 5) - 2), half * Math.cos(tilt), i * FLAT.d - half * Math.sin(tilt) + half * 0.05, 0, tilt - UPRIGHT);
+}
+
+/** Up from under the arm, over and in; `t` goes from 0 to 1. The hand of the player goes the same way. */
+export function tossed(from: Pose, to: Pose, t: number, target: Pose): Pose {
+  const way = glide(t);
+  mixTurn(from, to, way, target);
+  target.x = from.x + (to.x - from.x) * way;
+  target.y = from.y + (to.y - from.y) * way + 0.12 * Math.sin(Math.PI * way);
+  target.z = from.z + (to.z - from.z) * way;
+  return target;
+}
 
 /** One that is being folded and tucked under the arm. */
 interface Folding {
@@ -27,6 +51,19 @@ interface Folding {
   product: ProductId;
   since: number;
   by: number;
+}
+
+/** Some on their way from an arm into a cage. */
+interface Toss {
+  solids: Solid[];
+  products: (ProductId | null)[];
+  /** Where the arm was, and which of those under it they were. */
+  from: Pose;
+  lowest: number;
+  cage: number;
+  /** The place of the first one in there. */
+  first: number;
+  since: number;
 }
 
 interface Stack {
@@ -43,6 +80,8 @@ export interface Cards {
   follow(state: WorldState, now: number, holding: Pose | null): void;
   /** Takes over the solid of an open, empty carton. */
   fold(solid: Solid, from: Pose, size: { w: number; h: number; d: number }, product: ProductId, by: number, now: number): void;
+  /** They leave an arm for a cage, and are the last `count` of those `inside` then. */
+  toss(by: number, count: number, cage: number, inside: number, now: number): void;
   /** Nothing is on its way any more. */
   settle(): void;
   reset(): void;
@@ -53,14 +92,12 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
   /** By the number of whoever carries them, and by that of the cage. */
   const [arms, cages] = [new Map<number, Stack>(), new Map<number, Stack>()];
   const foldings: Folding[] = [];
+  const tosses: Toss[] = [];
   /** What is printed on those that were folded, or have just left an arm. */
   const folded: (ProductId | null)[] = [];
-  const [arm, goal, own, spot] = [createPose(), createPose(), createPose(), createPose()];
+  const [arm, goal, own, spot, start, end] = [createPose(), createPose(), createPose(), createPose(), createPose(), createPose()];
   const matrix = new Matrix4();
   const [point, turn, scale] = [new Vector3(), new Quaternion(), new Vector3()];
-  /** Lying it looks up, on its edge it looks to the front. */
-  const UPRIGHT = Math.PI / 2;
-
   const show = (solid: Solid, { x, y, z, qx, qy, qz, qw }: Pose) => solid.moveTo(matrix.compose(point.set(x, y, z), turn.set(qx, qy, qz, qw), scale.set(1, 1, 1)));
 
   /** Where the first one under an arm is: outside of the left hip, on its edge, looking away from the body. */
@@ -123,14 +160,6 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
     stack.version = labels.version;
   }
 
-  const onArm = (i: number, target: Pose) => void standAt(target, 0, i * FLAT.d, 0, 0);
-  /** On the long edge and leaning against the back, no two quite alike. */
-  function inCage(i: number, target: Pose): void {
-    const tilt = 0.05 + 0.006 * ((i * 5) % 4);
-    const half = FLAT.h / 2;
-    standAt(target, 0.012 * (((i * 7) % 5) - 2), half * Math.cos(tilt), i * FLAT.d - half * Math.sin(tilt) + half * 0.05, 0, tilt - UPRIGHT);
-  }
-
   function carry(state: WorldState, by: number, count: number, holding: Pose | null): void {
     let busy = 0;
     for (const folding of foldings) if (folding.by === by) busy++;
@@ -186,6 +215,25 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
     flat?.remove();
   }
 
+  /** How many of those in this cage are still in the air. `goal` is where the cage has its first one. */
+  function followTosses(cage: number, now: number): number {
+    let flying = 0;
+    for (let i = tosses.length - 1; i >= 0; i--) {
+      const { solids, products, from, lowest, cage: into, first, since } = tosses[i] as Toss;
+      if (into !== cage) continue;
+      const t = (now - since) / TOSS;
+      if (t >= 1) {
+        for (const solid of solids) solid.remove();
+        folded.push(...products.toReversed());
+        tosses.splice(i, 1);
+        continue;
+      }
+      flying += solids.length;
+      solids.forEach((solid, n) => show(solid, tossed(within(from, onArm(lowest + n, own), start), within(goal, inCage(first + n, own), end), t, spot)));
+    }
+    return flying;
+  }
+
   const cards: Cards = {
     follow(state, now, holding) {
       const { player: { hands: { left } }, bodies, shop } = state;
@@ -208,7 +256,9 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       sweep(arms);
       for (const id in shop.cages) {
         const solid = furniture.get(Number(id));
-        if (solid?.socket('cards', matrix)) setStack(cages, Number(id), shop.cages[id] ?? 0, state, poseOf(matrix.elements, goal), inCage);
+        if (!solid?.socket('cards', matrix)) continue;
+        poseOf(matrix.elements, goal);
+        setStack(cages, Number(id), Math.max(0, (shop.cages[id] ?? 0) - followTosses(Number(id), now)), state, goal, inCage);
       }
       sweep(cages);
       // Whoever left an arm has found a cage by now, or lies at the kerb and is gone.
@@ -218,9 +268,21 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       folded.push(product);
       foldings.push({ solid, flat: null, from: { ...from }, size, product, since: now, by });
     },
+    toss(by, count, cage, inside, now) {
+      const stack = arms.get(by);
+      if (!stack) return;
+      const products = stack.products.slice(-count);
+      const solids = products.map((product) => {
+        const solid = prints.add('carton_flat', matrix.identity(), { shadow: false });
+        solid.label(product ? labels.layerOf('carton', product) : labels.bareCarton);
+        return solid;
+      });
+      tosses.push({ solids, products, from: { ...stack.at }, lowest: stack.products.length - products.length, cage, first: inside - products.length, since: now });
+    },
     settle() {
       foldings.forEach(drop);
-      foldings.length = 0;
+      for (const { solids } of tosses) for (const solid of solids) solid.remove();
+      foldings.length = tosses.length = 0;
     },
     reset() {
       cards.settle();
@@ -231,7 +293,7 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       folded.length = 0;
     },
     get count() {
-      let count = foldings.length;
+      let count = foldings.length + tosses.reduce((sum, { solids }) => sum + solids.length, 0);
       for (const stacks of [arms, cages]) for (const { solids } of stacks.values()) count += solids.length;
       return count;
     },

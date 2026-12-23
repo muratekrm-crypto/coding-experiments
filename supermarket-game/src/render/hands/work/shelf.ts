@@ -1,6 +1,7 @@
 /** One hand at a shelf: face up, turn a price, take a package and put it back. */
 import { Matrix4, Vector3 } from 'three';
 import { PUSH } from '../../goods/pace';
+import { BEFORE } from '../../goods/pose';
 import { handOn } from '../grab';
 import type { Goal, Step } from '../limb';
 import { shapeOf } from '../shape';
@@ -119,7 +120,7 @@ export const set: Maker = (tools, order) => {
   const grab = tools.grabOf(order);
   const lands = secondsTo('place', 'lands');
   const deep = order.target && typeof order.target !== 'function' ? (order.target.deep ?? 0) : 0;
-  const edge = grab.thing.d / 2 + 0.012 + deep;
+  const edge = grab.thing.d / 2 + BEFORE + deep;
   const stand = (goal: Goal, before: number, off: number, isOpen: boolean) => {
     handOn(goal, grab, standing(spot.read(), at.copy(spot.at).addScaledVector(spot.out, before), place));
     goal.at.addScaledVector(goal.palm, -off).addScaledVector(spot.out, off * 0.6);

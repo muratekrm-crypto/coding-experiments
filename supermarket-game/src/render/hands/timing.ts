@@ -17,7 +17,7 @@ export const MOMENTS = {
   /** The heel of the hand comes down. */
   flatten: { hits: 200 },
   /** Cardboard from under the arm. */
-  drop: { lands: 170 },
+  drop: { lands: 380 },
 
   /* At a shelf. */
   face: { grips: 90 },
@@ -36,6 +36,14 @@ export const MOMENTS = {
   /** The lever is all the way over; after that it goes back. */
   pull: { grips: 90, lands: 330 },
   tear: { grips: 80, tears: 150, lands: 380 },
+  /** A bag by its handles, until it stands. */
+  carry: { grips: 100, lands: 460 },
+  /** The drawer is in. */
+  shut: { grips: 80, lands: 200 },
+  /** What lies in the tray is in the hand, and in the drawer. */
+  gather: { grips: 110, lands: 300 },
+  /** The stamp is on the paper, and stands again where it was. */
+  stamp: { grips: 90, hits: 260, lands: 480 },
 
   /* Everything else. */
   tap: { hits: 100 },
@@ -50,5 +58,8 @@ export const MOMENTS = {
 export type Action = keyof typeof MOMENTS;
 /** What can happen: `grips`, `lands`, `hits`, … */
 export type Moment = { [K in Action]: keyof (typeof MOMENTS)[K] }[Action];
+
+/** The share of these times that somebody in a hurry needs. */
+export const hurry = (quick = 1): number => Math.min(1, Math.max(0.5, quick));
 
 export const secondsTo = <A extends Action>(action: A, moment: keyof (typeof MOMENTS)[A]): number => (MOMENTS[action][moment] as number) / 1000;

@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01 to A05, A03b, A08 to A16, A18, B01, B02, B03, B13 and the first part of B12 are done; merged in a state others can build on: A06 (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow), A07 (people walk, reach, take, unpack at the counter, pay; five small things for the checkout follow) and B06 (the player's hands with 30 actions, `ctx.view.hands`, architecture 7.13; those of the checkout are being finished). Running since 23 December 2026: A06, A07, A17, B04, B06, B07, B08, B10, B20, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, foundation. A01 to A05, A03b, A08 to A16, A18, B01, B02, B03, B04, B06, B13 and the first part of B12 are done; merged in a state others can build on: A06 (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow) and A07 (people walk, reach, take, unpack at the counter, pay; five small things for the checkout follow). Running since 23 December 2026: A06, A07, A17, B07, B08, B10, B20, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** Dot is nobody's aunt: the player is the child who counted change at her counter on Saturdays (`design.md` 1). Invented names are checked before use (`names.md`). Prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -185,7 +185,7 @@ Level 4 · after: B03 · **doing**
 **Check.** Pictures with and without at three hours; a stranger names five things about Dot. 25,000 triangles, 2 draw calls.
 
 #### B04 The street through the glass
-Level 4 · after: A03, A05 · **doing**
+Level 4 · after: A03, A05 · **done** (15 draw calls for all passes, 8 for the eye, almost 60,000 triangles; still open: no sound for the bus stop, the plain side wall of the corner house)
 **Goal.** What one sees through the window and on the doorstep: pavement, cobbles, five dark fronts across the street, lamps, wires, a slice of harbour, sky; day, dusk and night.
 **Files.** `art/street/**`, `src/render/street/**`.
 **Check.** View from inside at four hours and from the pavement back to the shop at dusk. Budget: 60,000 triangles, 12 draw calls.
@@ -197,7 +197,7 @@ Level 4 · after: A06, A07 · **todo**
 **Check.** Portraits at 1.5 m, line-up at 8 m told apart by an agent from silhouettes, strips of each walk.
 
 #### B06 Hands
-Level 4 · after: A05, A08 · **doing**
+Level 4 · after: A05, A08 · **done** (B08 takes over `hands.ts` and `work/till.ts` for two-handed scanning; still to be judged: evening light, lowest shelf)
 **Goal.** The player's arms and hands: model, finger skeleton, poses and moves for carrying, pouring, scanning, coins, lever, tag, broom handle, glasses; they lag, settle and react.
 **Files.** `art/hands/**`, `src/render/hands/**`, `src/stages/hands.ts`.
 **Check.** Strips of every action from the player's eye. Fingers touch what they hold. No clipping at any field of view from 50 to 80.

@@ -55,7 +55,7 @@ export interface Solid {
   /** For printed shapes: how much water the card has drawn, from the foot up. 0 dry, 1 soaked. */
   soak(share: number): void;
   show(isShown: boolean): void;
-  /** Where a named point of the shape is now. False if it has none of this name. */
+  /** Where a named point of the shape is now. If a part that slides has the same name, the point goes with it. False if there is none. */
   socket(name: string, target: Matrix4): boolean;
   /** From now on it takes this along, until it is removed itself. Returns how to take it off again. */
   carry(thing: Carried): () => void;
@@ -224,6 +224,8 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
       if (!socket) return false;
       const { at, heading = 0, pitch = 0 } = socket;
       target.makeRotationAxis(UP, heading).multiply(step.makeRotationX(-pitch)).setPosition(...at);
+      const slides = parts.find(({ part }) => part.name === name && part.kind === 'slide');
+      if (slides) target.premultiply(slides.carried);
       target.premultiply(matrix);
       return true;
     },

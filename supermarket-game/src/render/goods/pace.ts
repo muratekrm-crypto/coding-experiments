@@ -39,6 +39,8 @@ export const FLAP = 0.26;
 /** An empty carton goes flat, and is under the arm. */
 export const FOLD = 0.24;
 export const TUCK = 0.42;
+/** From under the arm into the cage. */
+export const TOSS = 0.38;
 
 /** A price tag turns over. */
 export const FLIP = 0.2;

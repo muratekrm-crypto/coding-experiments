@@ -8,12 +8,12 @@ import { TICK } from '../app';
 import { footfall } from '../audio/map/walking';
 import { PUT, STORE } from '../render/goods/pace';
 import { headingOfTurn } from '../shared/heading';
-import { insideOf, placeInRack, roomIn } from '../sim/state/shop';
+import { insideOf, placeInRack, roomIn, type Carton } from '../sim/state/shop';
 import { carriedBy, middleOf } from '../sim/systems/cartons';
 import type { SimEvent } from '../sim/types';
 import { createBody } from './camera/body';
 import { lendEyes } from './camera/lend';
-import { createCarry, type CarryParts } from './carry/carry';
+import { createCarry, type CarryParts, type Held } from './carry/carry';
 import { createGhost, type Ghost } from './carry/ghost';
 import { findSpot, neat, weightOf, type Spot } from './carry/spot';
 import './cursor.css';
@@ -344,16 +344,22 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     },
   };
 
+  /** Where a carton stands. null: it does not. */
+  function standsAt(at: Carton['at']): Held | null {
+    const rack = at.where === 'rack' ? ctx.sim.state.shop.furniture[at.piece] : undefined;
+    if (rack && at.where === 'rack') {
+      const { rot, ...place } = placeInRack(rack, at.level, at.index);
+      return { ...place, heading: headingOfTurn(rot), pitch: 0, roll: 0 };
+    }
+    return 'x' in at ? { x: at.x, y: at.y, z: at.z, heading: at.heading, pitch: 0, roll: 0 } : null;
+  }
+
   /** What was in the hands or came into them, for the movement between there and here. */
   function handle(event: SimEvent): void {
     const { shop } = ctx.sim.state;
     if (event.type === 'carton.taken' && event.by === 0) {
-      const { from } = event;
-      const rack = from.where === 'rack' ? shop.furniture[from.piece] : undefined;
-      if (rack && from.where === 'rack') {
-        const { rot, ...at } = placeInRack(rack, from.level, from.index);
-        carry.receive({ ...at, heading: headingOfTurn(rot), pitch: 0, roll: 0 });
-      } else if ('x' in from) carry.receive({ x: from.x, y: from.y, z: from.z, heading: from.heading, pitch: 0, roll: 0 });
+      const from = standsAt(event.from);
+      if (from) carry.receive(from, event.carton);
     } else if (event.type === 'slot.swept' && event.isNew && event.by === 0) {
       const front = ctx.sim.derived.slots.get(event.slot)?.front;
       if (front) carry.receive({ x: front.x, y: front.y - 0.1, z: front.z, heading: headingOfTurn(front.rot), pitch: 0, roll: 0 });
@@ -361,6 +367,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       const carton = shop.cartons[event.carton];
       // The goods show how it gets there, and it is heard when it stands. A throw is there already.
       const left = event.type === 'carton.stored' ? STORE : carry.isLanding ? 0 : PUT;
+      const to = carton && standsAt(carton.at);
+      if (to && left > 0) carry.leave(carton.id, to, left);
       if (carton) dip = { weight: weightOf(carton, roomIn(carton)), left };
     }
   }

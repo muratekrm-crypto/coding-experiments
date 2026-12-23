@@ -1,11 +1,12 @@
 /** Both hands at a carton or tray: take it, put it down, open it, pour out of it and sweep into it, stamp it flat. */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { cartonPacking, trayPacking } from '../../../data/fitting';
+import { LEANS, onArm, tossed } from '../../goods/cards';
 import { DIPS, FOLD, LANDS, POUR_PER_SECOND, PUT, REACHES, STORE, TAKE, TUCK } from '../../goods/pace';
-import { copyPose, createPose, EDGE, flyIn, flyOut, poseOf, standAt, within, type Pose } from '../../goods/pose';
+import { BEFORE, copyPose, createPose, flyIn, flyOut, overEdges, poseOf, standAt, within, type Pose } from '../../goods/pose';
 import { handOn } from '../grab';
 import type { Goal, Step } from '../limb';
-import { but, mixShapes, shapeOf, SHAPES } from '../shape';
+import { mixShapes, shapeOf, SHAPES } from '../shape';
 import { secondsTo } from '../timing';
 import type { Order } from '../types';
 import { ease, put, SOME, type Maker, type Tools } from './work';
@@ -18,9 +19,9 @@ const STAMP = shapeOf({ index: [-4, -8, 14, 8], middle: [0, -10, 14, 8], ring: [
 /** Pushes a flap: the fingers a little bent, pads ahead. */
 const PUSH = shapeOf({ index: [-4, 14, 18, 10], middle: [0, 16, 20, 10], ring: [3, 18, 22, 12], little: [8, 20, 24, 12], thumb: [2, 0, 8, 6, 8] });
 
-/** They go to it while it comes, and then they have it. */
-export const take: Maker = ({ onCarton }) => {
-  const step = (side: 'right' | 'left'): Step => ({ takes: secondsTo('take', 'grips'), lasts: secondsTo('take', 'grips'), aim: (goal) => onCarton(side, goal) });
+/** They go to it while it comes, and then they have it. One that is still on its way down they have not let go of yet. */
+export const take: Maker = ({ carton, onCarton }) => {
+  const step = (side: 'right' | 'left'): Step => ({ takes: secondsTo('take', 'grips'), lasts: secondsTo('take', 'grips'), keeps: !carton.isIn, aim: (goal) => onCarton(side, goal) });
   return { steps: { right: [step('right')], left: [step('left')] } };
 };
 
@@ -40,12 +41,13 @@ function setDown(seconds: number): Maker {
       return place.makeRotationFromQuaternion(turn.slerpQuaternions(start, end, t)).setPosition(v);
     };
     const steps = (side: 'right' | 'left'): Step[] => [
-      { takes: 0.05, lasts: seconds, aim: (goal, t) => tools.onCarton(side, goal, follow(t)) },
+      { takes: 0.05, lasts: seconds, keeps: true, aim: (goal, t) => tools.onCarton(side, goal, follow(t)) },
       {
         takes: 0.13, lasts: 0.09, shapes: 0.08,
         aim(goal) {
           tools.onCarton(side, goal, follow(1));
           // Off the card before they come back.
+          goal.on = null;
           goal.at.addScaledVector(goal.palm, -0.05).addScaledVector(UP, 0.03);
           goal.shape = SHAPES.open;
         },
@@ -156,10 +158,11 @@ function stream(tools: Tools, order: Order, isOut: boolean): ReturnType<Maker> {
     const { leaves, lands, inCarton, onBoard, deep } = flight;
     const { x, z } = spot.out;
     placeInCarton(inCarton, start);
-    const over = (tools.carton.place.elements[13] as number) + tools.carton.size.h + EDGE;
+    const over = overEdges(inBox, tools.carton.size);
     const share = Math.min(1, Math.max(0, (time - leaves) / (lands - leaves)));
-    if (isOut) flyIn(start, onBoard, time - leaves, lands - leaves, thing.d / 2 + 0.012 + deep, x, z, pose, over);
-    else flyOut(onBoard, start, share, x, z, pose, over);
+    const out = thing.d / 2 + BEFORE + deep;
+    if (isOut) flyIn(start, onBoard, time - leaves, lands - leaves, out, x, z, pose, over);
+    else flyOut(onBoard, start, share, out, x, z, pose, over);
     hold(goal, isOut ? share : 1 - share);
   }
 
@@ -297,17 +300,36 @@ export const flatten: Maker = (tools, { target }) => {
   return { steps: { right, left } };
 };
 
-/** Cardboard from under the left arm, with a push of the flat hand. */
-export const drop: Maker = (tools, { target }) => {
-  const spot = tools.spot(target);
+/** Cardboard from under the left arm: the flat of the hand on it all the way, and a last push. */
+export const drop: Maker = ({ cards, onCards, spot }, { target }) => {
+  const { at, out } = spot(target);
   const lands = secondsTo('drop', 'lands');
-  const flat = but(SHAPES.flat, { thumb: [0, -14, 0, 4, 6] });
-  const push = (goal: Goal, near: number) => put(goal, spot, { socket: 'palm', at: [-0.05, 0.05, near], fingers: [0.25, 0.35, -0.9], palm: [0.25, -0.15, -0.95], shape: flat });
+  const to = standAt(createPose(), at.x, at.y, at.z, Math.atan2(out.x, out.z), LEANS - Math.PI / 2);
+  // If there are none it only goes there.
+  const has = cards.count > 0;
+  const from = has ? within(poseOf(cards.place.elements, createPose()), onArm(cards.count - 1, createPose()), createPose()) : to;
+  const [pose, outermost] = [createPose(), { place: new Matrix4(), count: 1 }];
+  const [ahead, up] = [out.clone().multiplyScalar(-0.86).setY(-0.5), out.clone().multiplyScalar(-0.4).setY(0.9)];
+  const follow = (goal: Goal, t: number) => {
+    const { x, y, z, qx, qy, qz, qw } = tossed(from, to, t, pose);
+    outermost.place.compose(v.set(x, y, z), turned.set(qx, qy, qz, qw), ONE);
+    onCards(goal, outermost);
+    goal.isHeld = false;
+    // The fingers look ahead under the arm, and up when it stands.
+    goal.fingers.lerpVectors(ahead, up, ease(t));
+  };
   return {
     steps: {
       left: [
-        { takes: lands, lasts: lands, hits: true, bow: [0.05, 0], aim: (goal) => push(goal, 0.03) },
-        { takes: 0.08, lasts: 0.1, aim: (goal) => push(goal, 0.0) },
+        { takes: has ? 0.05 : lands, lasts: lands, keeps: has, aim: (goal, t) => follow(goal, has ? t / lands : 1) },
+        {
+          takes: 0.12, lasts: 0.08, shapes: 0.08,
+          aim(goal) {
+            follow(goal, 1);
+            goal.at.addScaledVector(goal.palm, -0.05);
+            goal.shape = SHAPES.open;
+          },
+        },
       ],
     },
   };

@@ -5,9 +5,9 @@ import type { Sim, SimEvent } from '../../sim/types';
 import { besideOf } from '../solids/copies';
 import type { Cartons } from './cartons';
 import { held } from './ease';
-import type { Hands } from './hands';
+import type { Hands, Leave } from './hands';
 import { DIPS, LANDS, POUR_PER_SECOND, PUSH, REACHES, SWAP, SWAP_ALL, SWAP_OUT, SWEEP, TAKE, TAKE_APART } from './pace';
-import { copyPose, createPose, type Pose } from './pose';
+import { BEFORE, copyPose, createPose, type Pose } from './pose';
 import type { Slots } from './slots';
 import type { Stream } from './stream';
 import type { Tags } from './tags';
@@ -24,19 +24,21 @@ export interface Actors {
 const AWAY = { ahead: 0.45, down: 0.35 };
 
 export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Actors, event: SimEvent, now: number, isThere: boolean): void {
-  /** Where a unit stands, and the direction out of its shelf. */
+  /** Where a unit stands, the direction out of its shelf, and how far it is until it is in front of the edge. */
   const standing = (slot: string, product: ProductId, place: number) => {
     const from = createPose();
     if (!slots.poseOf(slot, product, place, from)) return null;
-    const heading = slots.get(slot)?.heading ?? 0;
-    return { from, x: Math.sin(heading), z: Math.cos(heading) };
+    const { heading = 0, place: { front } = {} } = slots.get(slot) ?? {};
+    const [x, z] = [Math.sin(heading), Math.cos(heading)];
+    const { d } = packages.get(products.get(product).package);
+    return { from, x, z, out: front ? Math.max(0, (front.x - from.x) * x + (front.z - from.z) * z + d / 2 + BEFORE) : 0 };
   };
-  const thrown = (from: Pose, x: number, z: number, product: ProductId, delay: number) => {
+  const thrown = ({ from, x, z, out }: Pick<Leave, 'from' | 'x' | 'z' | 'out'>, product: ProductId, delay: number) => {
     const goal = copyPose(from, createPose());
     goal.x += x * AWAY.ahead;
     goal.z += z * AWAY.ahead;
     goal.y -= AWAY.down;
-    hands.leave({ product, from, x, z, delay, to: (target) => void copyPose(goal, target), shrinks: true }, now);
+    hands.leave({ product, from, x, z, out, delay, to: (target) => void copyPose(goal, target), shrinks: true }, now);
   };
 
   switch (event.type) {
@@ -139,10 +141,10 @@ export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Act
         slots.release(slot, places);
         places.forEach((place, i) => {
           const stood = standing(slot, product, place);
-          if (stood) thrown(stood.from, stood.x, stood.z, product, (i * SWEEP) / places.length);
+          if (stood) thrown(stood, product, (i * SWEEP) / places.length);
         });
       } else if (carton !== null) {
-        cartons.lastPlaces(carton, count).forEach((pose, i) => thrown(pose, 0, 0, product, (i * SWEEP) / count));
+        cartons.lastPlaces(carton, count).forEach((pose, i) => thrown({ from: pose, x: 0, z: 0, out: 0 }, product, (i * SWEEP) / count));
       }
       return;
     }
@@ -154,6 +156,9 @@ export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Act
       return;
     case 'carton.flattened':
       cartons.flattened(event.carton, event.by, now);
+      return;
+    case 'cards.dropped':
+      if (event.piece !== null) cartons.tossed(event.by, event.count, event.piece, event.inside, now);
       return;
     case 'price.changed':
     case 'price.ruled':

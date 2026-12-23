@@ -1,10 +1,10 @@
 /**
  * The player's hands at work: `?stage=hands`. Every scene goes on and on, once as fast as in the game and once at a fifth
- * of that. Keys: 1 to 0 and - for a scene, S for one speed only, T for the next tone of skin, B for the other build,
+ * of that. Keys: 1 to 0, - and = for a scene, S for one speed only, T for the next tone of skin, B for the other build,
  * arrows up and down for the angle of view, left and right for the hour. `&show=pour` begins with that one.
  * Scripts: `await __sc.hands.show('pour')`, then `__sc.advance(…)`; time is then always that of the game.
  */
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import type { Ctx, Module, Stage } from '../app';
 import { packages, products } from '../data/index';
 import { slice } from '../data/starts';
@@ -15,16 +15,17 @@ import { goods } from '../render/goods/module';
 import type { Unit } from '../render/goods/types';
 import { hands } from '../render/hands/module';
 import { pointOf, TAG } from '../render/hands/plain';
-import type { Place } from '../render/hands/types';
+import type { Movable, Place } from '../render/hands/types';
+import type { Solid } from '../render/solids/solids';
 import { picture, view } from '../render/view';
 import { HOUR } from '../shared/calendar';
 import { headingOfTurn } from '../shared/heading';
 import { findSlot, slotId, type Slot } from '../sim/state/shop';
 import { standAt } from '../sim/state/tills';
 
-const NAMES = ['carton', 'pour', 'pick', 'face', 'open', 'scan', 'keys', 'money', 'card', 'house', 'looks'] as const;
+const NAMES = ['carton', 'pour', 'pick', 'face', 'open', 'scan', 'keys', 'money', 'card', 'house', 'looks', 'bag'] as const;
 type SceneName = (typeof NAMES)[number];
-const KEYS = '1234567890-';
+const KEYS = '1234567890-=';
 
 declare module '../test/api' {
   interface TestApi {
@@ -52,7 +53,13 @@ let scene: Scene | null = null;
 let passed = 0;
 let next = 0;
 let rounds = 0;
+/** Metres the drawer runs, and from its named point to its front. */
+const OPEN = 0.27;
+const FRONT = { out: 0.09, down: 0.03 };
+/** Metres from the foot of a bag to the hand that carries it. */
+const HANG = 0.353;
 const units: Unit[] = [];
+const solids: Solid[] = [];
 
 /* ------------------------------------------------------------------ the shop */
 
@@ -193,9 +200,13 @@ const makers: Record<SceneName, (ctx: Ctx) => Scene> = {
       [1.2, () => ctx.do({ type: 'carton.open' })],
       [2.6, () => holding(ctx, 0, true)],
       [2.8, () => ctx.do({ type: 'carton.flatten' })],
-      [4.6, () => ctx.do({ type: 'cards.drop' })],
+      [4.4, () => {
+        const { x, z } = pieceOf(ctx, 'cardboard_cage');
+        stand(ctx, x, z + 1, { x, y: 0.8, z });
+      }],
+      [4.9, () => ctx.do({ type: 'cards.drop' })],
     ],
-    lasts: 5.8,
+    lasts: 6.2,
   }),
 
   scan(ctx) {
@@ -234,17 +245,81 @@ const makers: Record<SceneName, (ctx: Ctx) => Scene> = {
     return { begin: () => (letGo(ctx), look()), beats: every(7, 0.5, 0.17, (i) => ctx.view.hands?.play('press', { target: spot(`key_${((i * 5) % 6) + 1}`) })), lasts: 3 };
   },
 
+  /** Out of the open drawer into the palm, over to the customer, what the tray holds into the drawer, and that is shut. */
   money(ctx) {
     const { spot, look, piece } = atCounter(ctx, 'cash_100');
     const customer = { ...standAt(piece, 'customer'), y: 1.08 };
-    const pieces = [100, 20, 5, 500];
+    const open = (share: number) => ctx.view.furniture.get(piece.id)?.move('drawer', OPEN * share);
+    let [dx, dz] = [0, 0];
+    const cash = (value: number): Place => {
+      const { x, y, z } = spot(`cash_${value}`);
+      return { x: x + dx, y, z: z + dz };
+    };
+    const front = (): Place => {
+      const { x, y, z } = spot('drawer');
+      return { x: x + (dx / OPEN) * FRONT.out, y: y - FRONT.down, z: z + (dz / OPEN) * FRONT.out };
+    };
+    const change = [100, 20, 5, 500];
+    let pieces: (Solid | undefined)[] = [];
+    let paid: { solid: Solid; at: Vector3 }[] = [];
+    const taken: (() => void)[] = [];
+    const inDrawer = new Matrix4();
+    const heap: Movable = { moveTo: (place) => paid.forEach(({ solid, at }) => solid.moveTo(place.clone().multiply(lies.makeTranslation(at)))) };
+    const lies = new Matrix4();
+    // Coins lie in the hollow, a note over them along the hand, between thumb and ring finger.
+    const coinIn = (i: number) => new Matrix4().makeRotationX(Math.PI).setPosition(0.008 * (i % 2), -0.009 - 0.0022 * i, 0.01 * (i - 1));
+    const noteIn = new Matrix4().makeRotationX(Math.PI).multiply(new Matrix4().makeRotationY(0.25)).setPosition(0.01, -0.026, -0.012);
     return {
       begin: () => (letGo(ctx), look()),
       beats: [
-        ...every(4, 0.6, 0.34, (i) => ctx.view.hands?.play(i < 3 ? 'coin' : 'note', { target: spot(`cash_${pieces[i]}`) })),
-        [2.4, () => ctx.view.hands?.play('give', { to: customer })],
+        [0.05, () => {
+          clear();
+          taken.splice(0).forEach((take) => take());
+          open(0);
+          const closed = spot('drawer');
+          open(1);
+          const now = spot('drawer');
+          [dx, dz] = [now.x - closed.x, now.z - closed.z];
+          pieces = change.map((value) => add(ctx, value < 500 ? `coin_${value}` : `note_${value}`, cash(value)));
+          const { x, y, z } = spot('tray');
+          paid = [200, 50, 50].flatMap((value, i) => {
+            const at = new Vector3(0.025 * (i - 1), 0, 0.012 * (i % 2));
+            const solid = add(ctx, `coin_${value}`, { x, y, z });
+            return solid ? [{ solid, at }] : [];
+          });
+          heap.moveTo(new Matrix4().setPosition(x, y, z));
+        }],
+        [0.4, () => ctx.view.hands?.offer(true)],
+        ...every(4, 0.6, 0.34, (i) => {
+          const thing = pieces[i];
+          ctx.view.hands?.play(i < 3 ? 'coin' : 'note', {
+            target: cash(change[i] as number), ...(thing && { thing }),
+            at(moment) {
+              if (moment === 'lands' && thing && ctx.view.hands) taken.push(ctx.view.hands.keep(thing, 'left', 'palm', i < 3 ? coinIn(i) : noteIn));
+            },
+          });
+        }),
+        [2.6, () => {
+          ctx.view.hands?.offer(false);
+          ctx.view.hands?.play('give', {
+            to: customer,
+            at() {
+              taken.splice(0).forEach((take) => take());
+              for (const solid of pieces) solid?.show(false);
+            },
+          });
+        }],
+        [3.6, () => ctx.view.hands?.play('gather', { target: spot('tray'), to: cash(50), thing: heap })],
+        [4.3, () => ctx.view.hands?.play('shut', {
+          target: front,
+          moves(share) {
+            open(1 - share);
+            const { x, y, z } = cash(50);
+            heap.moveTo(inDrawer.makeTranslation(x - dx * share, y, z - dz * share));
+          },
+        })],
       ],
-      lasts: 4,
+      lasts: 5.6,
     };
   },
 
@@ -289,6 +364,35 @@ const makers: Record<SceneName, (ctx: Ctx) => Scene> = {
     };
   },
 
+  /** The stamp on a card, and a bag from its well to the customer. */
+  bag(ctx) {
+    const { spot, look, piece } = atCounter(ctx, 'scanner');
+    const heading = headingOfTurn(piece.rot) + Math.PI;
+    const near = (right: number, ahead: number): Place => {
+      const { x, y, z } = spot('scanner');
+      return { x: x + Math.cos(heading) * right - Math.sin(heading) * ahead, y: y - 0.0135, z: z - Math.sin(heading) * right - Math.cos(heading) * ahead, heading };
+    };
+    const [stands, paper] = [near(0.17, -0.21), near(-0.06, -0.21)];
+    const handles = (at: Place): Place => ({ ...at, y: at.y + HANG, heading });
+    let stamp: Solid | undefined;
+    let bag: Solid | undefined;
+    const hung: Movable = { moveTo: (place) => bag?.moveTo(place.clone().multiply(new Matrix4().makeTranslation(0, -HANG, 0))) };
+    return {
+      begin: () => (letGo(ctx), look()),
+      beats: [
+        [0.05, () => {
+          clear();
+          add(ctx, 'friend_card', paper);
+          stamp = add(ctx, 'rubber_stamp', stands);
+          bag = add(ctx, 'shopping_bag_half', { ...spot('bag'), heading });
+        }],
+        ...every(2, 0.5, 0.7, () => ctx.view.hands?.play('stamp', { target: stands, over: paper, ...(stamp && { thing: stamp }) })),
+        [2.3, () => ctx.view.hands?.play('carry', { target: handles(spot('bag')), to: handles(near(-0.15, 0.36)), thing: hung })],
+      ],
+      lasts: 4,
+    };
+  },
+
   looks: (ctx) => ({
     begin: () => (letGo(ctx), stand(ctx, 4.2, -1.7, { x: 4.2, y: 1.4, z: -5.7 })),
     beats: [
@@ -304,8 +408,16 @@ const makers: Record<SceneName, (ctx: Ctx) => Scene> = {
 /* ------------------------------------------------------------------ the page */
 
 function clear(): void {
-  for (const unit of units) unit.remove();
-  units.length = 0;
+  for (const one of [...units, ...solids]) one.remove();
+  units.length = solids.length = 0;
+}
+
+/** What others build for the counter, if it is there. */
+function add(ctx: Ctx, shape: string, { x, y, z, heading = 0 }: Place): Solid | undefined {
+  if (!ctx.view.solids.has(shape)) return undefined;
+  const solid = ctx.view.solids.add(shape, new Matrix4().makeRotationY(heading).setPosition(x, y, z));
+  solids.push(solid);
+  return solid;
 }
 
 function begin(ctx: Ctx): void {

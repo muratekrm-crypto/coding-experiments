@@ -13,7 +13,7 @@ const cabinet: ThingSpec = {
     door: { kind: 'turn', pivot: [-0.5, 0, 0.25], axis: [0, 1, 0], limits: [-2, 0], box: [[0, 0, 0], [1, 2, 0.02]] },
     drawer: { kind: 'slide', pivot: [0, 0.2, 0], axis: [0, 0, 1], limits: [0, 0.4], box: [[-0.4, 0, -0.2], [0.4, 0.2, 0.2]] },
   },
-  sockets: { handle: { at: [0.4, 1, 0.3], heading: Math.PI / 2 } },
+  sockets: { handle: { at: [0.4, 1, 0.3], heading: Math.PI / 2 }, drawer: { at: [0, 0.3, 0.2] }, door: { at: [0, 1, 0.3] } },
 };
 const crate: ThingSpec = { box: [[-0.2, 0, -0.2], [0.2, 0.4, 0.2]] };
 const QUARTER = Math.PI / 2;
@@ -73,6 +73,18 @@ describe('a solid', () => {
     expect(pointAt(place, 0, 0, 0)).toEqual([1.6, 1, -0.3]);
     expect(pointAt(place, 0, 0, 1)).toEqual([0.6, 1, -0.3]);
     expect(solid.socket('hook', place)).toBe(false);
+  });
+
+  it('goes with the part that slides and has its name, and stays where one turns', () => {
+    const { solids } = createWorkshop({ cabinet });
+    const solid = solids.add('cabinet', { x: 2, z: 0, heading: Math.PI });
+    const place = new Matrix4();
+    solid.move('drawer', 0.3);
+    solid.move('door', -1);
+    solid.socket('drawer', place);
+    expect(pointAt(place, 0, 0, 0)).toEqual([2, 0.3, -0.5]);
+    solid.socket('door', place);
+    expect(pointAt(place, 0, 0, 0)).toEqual([2, 1, -0.3]);
   });
 
   it('tells when something that stops the sun has moved, and only then', () => {

@@ -31,9 +31,10 @@ interface Handled {
 
 interface Way {
   from: Pose;
-  /** Direction out of the shelf. */
+  /** Direction out of the shelf, and metres until it is in front of the edge. */
   x: number;
   z: number;
+  out: number;
   start: number;
   time: number;
 }
@@ -50,10 +51,11 @@ interface Flyer extends Way {
 
 export interface Leave {
   product: ProductId;
-  /** Where it stood, and the direction out of the shelf. */
+  /** Where it stood, the direction out of the shelf, and metres until it is in front of the edge. */
   from: Pose;
   x: number;
   z: number;
+  out: number;
   delay: number;
   time?: number;
   /** Where it goes if no hand asks for it. */
@@ -119,7 +121,7 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
       if (from >= 0) {
         const [flyer] = flyers.splice(from, 1) as [Flyer];
         crowd.remove(flyer.bunch);
-        if (!isFetched) one.way = { from: flyer.from, x: flyer.x, z: flyer.z, start: flyer.start, time: flyer.time };
+        if (!isFetched) one.way = { from: flyer.from, x: flyer.x, z: flyer.z, out: flyer.out, start: flyer.start, time: flyer.time };
       }
       units.add(one);
       counts[kind]++;
@@ -151,9 +153,9 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
       };
     },
 
-    leave({ product, from, x, z, delay, time: takes = TAKE, to, isFree = false, shrinks = false }, now) {
+    leave({ product, from, x, z, out, delay, time: takes = TAKE, to, isFree = false, shrinks = false }, now) {
       if (hands.isCalm) return;
-      const way: Way = { from: copyPose(from, createPose()), x, z, start: now + delay, time: takes };
+      const way: Way = { from: copyPose(from, createPose()), x, z, out, start: now + delay, time: takes };
       if (isFree) {
         // Whoever heard of it first may have asked for the unit already.
         for (const one of units) {
@@ -237,6 +239,6 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
     },
   };
 
-  const along = ({ from, x, z }: Way, to: Pose, t: number, over?: number) => flyOut(from, to, held(t), x, z, pose, over);
+  const along = ({ from, x, z, out }: Way, to: Pose, t: number, over?: number) => flyOut(from, to, held(t), out, x, z, pose, over);
   return hands;
 }

@@ -15,7 +15,7 @@ import type { Bunch, Crowd } from './crowd';
 import { give } from './ease';
 import { endOf, offsetOf, rearrange, type Arrival, type Stand } from './lanes';
 import { PUSH, SETTLE } from './pace';
-import { copyPose, createPose, flyIn, standAt, type Place, type Pose } from './pose';
+import { BEFORE, copyPose, createPose, flyIn, standAt, type Place, type Pose } from './pose';
 import { closedOf, KIND } from './shades';
 import { NOTHING, PANEL, RANK, sightOf, type Edge, type Seen, type Sight } from './sight';
 import type { GoodsTarget } from './types';
@@ -269,7 +269,7 @@ export function createSlots(crowd: Crowd): Slots {
       [around.depth, around.ceiling, around.cover, around.beside] = IN_THE_OPEN;
       if (flight && now < flight.lands) {
         let over: number | undefined;
-        const out = spec.d / 2 + 0.012 - (packing.places[place]?.z ?? 0) - offset.z;
+        const out = spec.d / 2 + BEFORE - (packing.places[place]?.z ?? 0) - offset.z;
         if (now < flight.lands - PUSH) {
           const source = sources.get(flight.source);
           if (source) over = source(start, now, around) ?? undefined;

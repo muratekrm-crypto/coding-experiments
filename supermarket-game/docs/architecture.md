@@ -342,7 +342,7 @@ Kinds: `solids` (furniture, building, props), `goods` (packages and loose goods)
 
 ### 7.2 Vertices
 
-All meshes of a pack share the blocks `position, normal, uv, mat, index`; `meta.meshes[name]` gives `lods: [{ v: [first, count], i: [first, count] }]`, `bounds`, `sockets` (named points with a heading) and `moving` (parts with their own pivot, such as a door or a lever).
+All meshes of a pack share the blocks `position, normal, uv, mat, index`; `meta.meshes[name]` gives `lods: [{ v: [first, count], i: [first, count] }]`, `bounds`, `sockets` (named points with a heading; one that has the name of a sliding part goes with that part) and `moving` (parts with their own pivot, such as a door or a lever).
 
 | Block | Type | Content |
 |---|---|---|
@@ -668,7 +668,7 @@ export const createPlants = (): Module => ({
 - `on: 'anywhere'` counts when the thing aimed at has nothing for this button. `behind` in a thing names a second one for the buttons it has no use for: the goods behind their price tag.
 - Give commands through `player.act`: it tells the simulation where the player stands right now, and says a refusal on the prompt. The words for the reasons of the rules are in `interact/words.ts`; `when` may also return words of its own. If all verbs fail for one reason, the prompt says it once.
 - The simulation hears `player.pose` once per tick, as late as possible, and before each command. If the state has the player somewhere else than was last told (a load, a scene, `__sc.player.place`), the first person goes there without a movement.
-- The way of a carton from the hands to the floor or into a rack belongs to the goods on the screen: it takes `PUT` or `STORE` (`render/goods/pace.ts`), and then it is heard and felt. `carry` says where the hands are (`goods.hold`), brings a carton into them and flies a throw. Whoever hears of `carton.put` asks `isThrown(ctx)` whether it stands already.
+- The way of a carton from the hands to the floor or into a rack belongs to the goods on the screen: it takes `PUT` or `STORE` (`render/goods/pace.ts`), and then it is heard and felt. `carry` says where the hands are (`goods.hold`), brings a carton into them and flies a throw. One that is taken again before it stands turns round where it is. Whoever hears of `carton.put` asks `isThrown(ctx)` whether it stands already.
 - The shop door opens for the player on the screen only (`src/game/door.ts`): the simulation knows no `door.opened` of theirs. It asks for the sounds of `src/audio/map/doors.ts` itself, as the steps ask `footfall` in `src/audio/map/walking.ts`, so that leaf, foot and sound share one number.
 - With a free cursor the right button turns the view when it is moved and does its verb when it is held still; the wheel turns what is under the cursor if that has a verb for it, otherwise the view.
 - Tests: `tests/game/lab.ts` runs all of it in Node with keys and mouse in the hands of the test, a whole shop in 50 ms. `tests/game/driver.mjs` plays with the real mouse and keyboard of a browser, with the pointer lock and with one that refuses it (the lock itself is acted by the page, because a browser without a window falls behind with a mouse it has caught; `lock: 'browser'` takes the real one for short tests); `node tests/game/tour.mjs` walks along all furniture with it and measures.
@@ -693,17 +693,21 @@ press({ view, player }, { slot }) {
 | `take`, `put`, `store` | `put`, `store`: where the carton comes to stand | | grips 80; lands 130; lands 240 |
 | `open`, `flatten` | none: the carton in the hands. Otherwise the middle of its top | `size` | grips 50, tears 100; hits 200 |
 | `pour`, `sweep` | the unit on the board, one call for each | `product, inCarton, later` | grips 83, lands 283; grips 120, lands 340 |
-| `drop` | where the cards go | | lands 170 |
+| `drop` | the middle of the outermost card where it will stand, `heading` to where it looks | | lands 380 |
 | `face` | front edge of the board, middle of the row | `size.h`: how tall the goods are | grips 90 |
 | `price` | middle of the tag, on its paper | `size, way` | grips 70 |
 | `pick`, `place` | the unit on the board | `product` | grips 120; lands 200 |
-| `scan` | the unit on the belt | `over` glass or scale, `to` its place in the bag, `product, thing` | grips 90, reads 200, lands 370 |
+| `scan` | the unit on the belt | `over` glass or scale, `to` its place in the bag, `product, thing`, `quick`: 0.6 for all of it in 0.6 of the time | grips 90, reads 200, lands 370 |
 | `press` | the key | `hand` | hits 80 |
 | `coin`, `note` | in the drawer | `to`: without it into the open left hand; `thing` | grips 80, lands 190; 200 |
 | `give` | | `to`: the hand of the customer | lands 180 |
 | `card` | where the card lies | `to, thing` | grips 90, lands 230 |
 | `pull` | the knob, as a function | `moves(share)` | grips 90, lands 330 |
 | `tear` | the edge of the paper | `to, thing, way` | grips 80, tears 150, lands 380 |
+| `stamp` | the stamp, where it stands | `over`: the card; `thing` | grips 90, hits 260, lands 480 |
+| `gather` | the middle of the tray | `to`: the compartment, `thing`: all that lies there, as one | grips 110, lands 300 |
+| `shut` | middle of the front of the drawer, as a function | `moves(share)`: 0 as it is, 1 shut | grips 80, lands 200 |
+| `carry` | top of the handles of a bag | `to`: where they are when it stands, `thing` | grips 100, lands 460 |
 | `tap`, `turn` | switch (a cord, if it hangs high), knob | `way` | hits 100; grips 90 |
 | `flip` | middle of the sign | `size, moves(share), hand`: the right one brings the right edge round, the left one the left | grips 90, lands 290 |
 | `lift`, `lower` | | stay up until `lower` or `stop()` | lands 250; 220 |
@@ -736,10 +740,17 @@ hands.play('coin', { target: compartment, thing: coin, at(moment) {
   if (moment === 'lands') leave.push(hands.keep(coin, 'left', 'palm', lies));   // a heap: `lies` differs for each coin
 } });
 // Space: the hand goes over with them, and they change hands when it is there.
+hands.offer(false);
 hands.play('give', { to: customerHand, at: () => leave.splice(0).forEach((take) => take()) });
 ```
 
-A tool such as the lever does not go with the hand; the hand goes with it: `target: () => knob` and `moves: (share) => solid.move('lever', …)`.
+Seen from the palm x is to the right, −y is up and −z along the fingers. Coins lie well at `makeRotationX(π).setPosition(0.008 · (i % 2), −0.009 − 0.0022 · i, 0.01 · (i % 3 − 1))`, a note over them at `makeRotationX(π) · makeRotationY(0.25)` with the position (0.01, −0.026, −0.012), each further one 0.0015 higher.
+
+`hands.offer(true)` when the drawer opens: the left palm stays in the picture until `offer(false)`, however long somebody counts.
+
+The matrix a `thing` gets is that of the point `target` names. For most it is their own origin; a bag is held by its handles, so its foot is that much lower: `moveTo: (place) => bag.moveTo(place.clone().multiply(down))`. It goes straight up out of its well first, hangs, swings a little and is upright when it lands, with its front where the heading of `to` looks.
+
+A tool such as the lever does not go with the hand; the hand goes with it: `target: () => pointOf(ctx, till, 'lever')` and `moves: (share) => solid.move('lever', …)`. If the hand is called away, a lever springs back and a drawer rolls shut by itself, through the same `moves`. `pointOf` follows the part that has the name of the point: `lever` and `drawer`, but not `cash_…`, which are measured in the closed drawer.
 
 **One gesture flows into the next.** Just call `play` again, at any moment:
 
@@ -752,7 +763,7 @@ Take, put, open, pour and the like without a carton in the hands move nothing, b
 
 **If the state refuses.** Normally ask first and play after: `act` answers in the same picture, and the hands need no more than that. If a gesture began before the answer was known (a hold with a ring, a drag along the belt), `playing.stop()`: the hand opens and goes, moments that have not come yet never come, the thing stays where the hand let go, and you put it where the state has it. What the state holds comes back into the hand by itself. After a jump in time call nothing: `reset` and `settle()` put everything in place.
 
-**The plain gestures** hang on the events of the simulation in `plain.ts`, one `case` for each. Whoever writes a verb with a better one takes the line out of there, or both play. A new action is a number in `timing.ts`, a function in `work/` and a line in `work/list.ts`: a `Maker` says for each hand in steps where a part of it (`socket`) shall be, how it is turned and which shape it has; springs, elbow and shoulder do the rest. `grip.ts` closes fingers around a package or an edge until they touch, `grab.ts` keeps one grip per package.
+**The plain gestures** hang on the events of the simulation in `plain.ts`, one `case` for each. Whoever writes a verb with a better one takes the line out of there, or both play. A new action is a number in `timing.ts`, a function in `work/` and a line in `work/list.ts`; `tests/hands/together.test.mjs` runs hands and goods in the same pictures and measures how far one slips from the other. A `Maker` says for each hand in steps where a part of it (`socket`) shall be, how it is turned and which shape it has; springs, elbow and shoulder do the rest. `grip.ts` closes fingers around a package or an edge until they touch, `grab.ts` keeps one grip per package.
 
 **How it is drawn.** Both arms are one skinned mesh and one draw call with 8,757 triangles, joints in a texture. Goals live in the space of the eye, so hands do not swim when the view turns. They are drawn nearer to the eye by a common share, which looks the same but does not sink into shelves: forearms more, fingers less, nothing at all while they hold a carton. They cast no shadow, take the light of the place where they are, and write `IN_HAND` as their mark, so that the outline goes behind them. A second draw call, `shade.ts`, darkens a held carton right beside the fingers; for that hands are the last of the solid things. Skin and build are the settings `skin` and `build`. The model comes from `art/hands` (`build.py`), its materials are the rows 200 to 202.
 

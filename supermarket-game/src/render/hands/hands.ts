@@ -10,22 +10,24 @@ import { HOUR } from '../../shared/calendar';
 import type { ProductId } from '../../data/types';
 import { insideOf, roomIn } from '../../sim/state/shop';
 import { carriedBy } from '../../sim/systems/cartons';
+import { FLAT } from '../goods/cards';
 import type { Unit } from '../goods/types';
 import { createArm, type Arm } from './arm';
 import type { Drawn } from './draw';
 import { createGrabs, handOn, type Grab } from './grab';
 import { socketOf, type Socket } from './grip';
 import { createHold, holdCarton, holdTray, type CartonHold, type Hold, type Size } from './hold';
-import { createLimb, type Goal, type Limb, type Step } from './limb';
+import { createLimb, touchOf, type Goal, type Limb, type Step } from './limb';
 import { SIDES, type Side } from './pack';
 import type { Rig } from './rig';
 import type { Shade } from './shade';
 import { but, SHAPES } from './shape';
-import { MOMENTS, type Action, type Moment } from './timing';
+import { createSwing, type Swing } from './swing';
+import { hurry, MOMENTS, type Action, type Moment } from './timing';
 import type { Hands, Movable, Order, Playing, Target } from './types';
 import { makers } from './work/list';
 import { DISH } from './work/till';
-import { createSpot, SOME, standing, type Tools, type Work } from './work/work';
+import { createSpot, SOME, standing, type Spot, type Tools, type Work } from './work/work';
 
 export interface HandsOptions {
   rig: Rig;
@@ -44,7 +46,7 @@ export interface AllHands {
 }
 
 /** What a hand does when it has nothing to do. */
-type Base = 'rest' | 'carton' | 'cards' | 'unit';
+type Base = 'rest' | 'carton' | 'cards' | 'unit' | 'offer';
 
 /** Seconds: to a carton that comes, back to what it holds, and down out of the picture. */
 const COMES = 0.13;
@@ -77,8 +79,10 @@ interface Due {
 /** Done to the carton or tray in both hands. */
 const WITH_CARTON: ReadonlySet<Action> = new Set<Action>(['take', 'put', 'store', 'open', 'flatten', 'pour', 'sweep']);
 const MONEY: ReadonlySet<Action | undefined> = new Set(['coin', 'note']);
-/** Where a hand waits for a moment in case there is more to do, and how long. */
-const WAITING = { x: 0.15, y: -0.235, z: -0.5, seconds: 0.5 };
+/** Where a hand waits for a moment in case there is more to do, and how long; `beside` the open palm a little further out. */
+const WAITING = { x: 0.165, beside: 0.2, y: -0.215, z: -0.47, seconds: 0.5 };
+/** An empty hand shows its back, all of its fingers and the thumb. Seen from the side it could as well be a foot. */
+const IDLE = { fingers: [-0.1, 0.3, -1], palm: [-0.15, -1, -0.45] } as const;
 /** Seconds after which a package lies in the hand as it should, wherever it came from. */
 const JOINS = 0.09;
 
@@ -94,11 +98,39 @@ interface Loose {
   falls: boolean;
 }
 
+interface Carried {
+  thing: Movable;
+  inHand: Matrix4;
+  order: Order;
+  unit?: Unit;
+  /** Where it is laid down. */
+  goes?: () => Vector3;
+  swing?: Swing;
+}
+
+interface Kept {
+  thing: Movable;
+  side: Side;
+  socket: Socket;
+  lies: Matrix4;
+  /** How it came into this hand. */
+  from: Matrix4 | null;
+  passed: number;
+}
+
+interface Rolling {
+  moves(share: number): void;
+  from: number;
+  to: number;
+  passed: number;
+  time: number;
+}
+
 const [ONE, UP] = [new Vector3(1, 1, 1), new Vector3(0, 1, 0)];
 /** Where the front of something looks. */
 const headingOf = (elements: readonly number[]) => Math.atan2(elements[8] as number, elements[10] as number);
-/** Between the shoulders and the eyes the left hip is here: ahead, to the left, down. The hand lies on the cardboard there. */
-const HIP = { ahead: 0.27, left: 0.36, down: 0.62 };
+/** Where the left hand presses flat cartons against the hip, seen from the middle of the lowest: x is to the back, z down to its lower edge. */
+const PRESSES = { x: -0.09, z: -0.13, fingers: [-0.86, 0, 0.5] } as const;
 /** The middle of a hand that holds a package, as the eye sees it, and lower for each metre that a tall one stands over it. */
 const HELD = new Vector3(0.215, -0.2, -0.46);
 const LOWER = 0.35;
@@ -112,8 +144,12 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   const running: Partial<Record<Side, Running>> = {};
   const due: Due[] = [];
   const loose: Loose[] = [];
-  const kept = new Set<{ thing: Movable; side: Side; socket: Socket; lies: Matrix4 }>();
-  const carton = { place: new Matrix4(), size: { w: 0.42, h: 0.32, d: 0.3 } as Size, isOpen: false, isTray: false };
+  const kept = new Set<Kept>();
+  /** What was carried last, and where it was in the picture. */
+  const laid: { thing: Movable | null; place: Matrix4 } = { thing: null, place: new Matrix4() };
+  const carton = { place: new Matrix4(), size: { w: 0.42, h: 0.32, d: 0.3 } as Size, isOpen: false, isTray: false, get isIn() { return base.right === 'carton'; } };
+  /** Flat ones under the left arm. */
+  const cards = { place: new Matrix4(), count: 0 };
   const holds = new Map<string, CartonHold>();
   const hold: Hold = createHold();
   const watch = { hour: 0, minute: 0 };
@@ -121,7 +157,11 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   let ctx: Ctx | null = null;
   let weight = 0;
   /** A package that belongs to somebody else and goes with the right hand for a while. */
-  let carried: { thing: Movable; inHand: Matrix4; order: Order; unit?: Unit } | null = null;
+  let carried: Carried | null = null;
+  /** Levers and drawers on the rest of their way. */
+  const rolling: Rolling[] = [];
+  /** The left hand stays open in the picture. */
+  let isOffering = false;
   /** What the simulation says is in the right hand. */
   let inHand: { product: ProductId; unit: Unit | null; grab: Grab } | null = null;
   /** It is still where the hand is going to take it from. */
@@ -145,6 +185,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     const out = side === 'right' ? 1 : -1;
     goal.socket = 'wrist';
     goal.isHeld = true;
+    goal.on = place;
     goal.at.set(wrist.x * out, wrist.y, wrist.z).applyMatrix4(place);
     goal.fingers.set(fingers.x * out, fingers.y, fingers.z).transformDirection(place);
     goal.palm.set(palm.x * out, palm.y, palm.z).transformDirection(place);
@@ -158,20 +199,21 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     const out = side === 'right' ? 1 : -1;
     Object.assign(goal, { isSeen: true, socket: 'pads', shape: SHAPES.loose });
     goal.at.set(out * Math.min(0.17, edge * eye.aspect * 0.5), -edge - 0.07, -far);
-    goal.fingers.set(-0.25 * out, 0.35, -1);
-    goal.palm.set(-0.45 * out, -1, -0.2);
+    idle(goal, out);
   }
 
-  /** The flat of the left hand on the cardboard under its arm. */
-  function onCards(goal: Goal): void {
-    const m = eye.matrixWorld.elements;
-    const heading = Math.atan2(-(m[8] as number), -(m[10] as number));
-    const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
-    const { ahead, left, down } = HIP;
+  function idle({ fingers, palm }: Goal, out: number): void {
+    fingers.set(IDLE.fingers[0] * out, IDLE.fingers[1], IDLE.fingers[2]);
+    palm.set(IDLE.palm[0] * out, IDLE.palm[1], IDLE.palm[2]);
+  }
+
+  /** The flat of the left hand on the outermost of `count` cards. */
+  function onCards(goal: Goal, { place, count } = cards): void {
+    const { x, z, fingers } = PRESSES;
     Object.assign(goal, { socket: 'palm', shape: OVER_CARDS, isHeld: true });
-    goal.at.set(eye.position.x + sin * ahead + cos * left, eye.position.y - down, eye.position.z + cos * ahead - sin * left);
-    goal.fingers.set(sin * 0.86, -0.5, cos * 0.86);
-    goal.palm.set(-cos, -0.12, sin);
+    goal.at.set(x, FLAT.d * count + 0.001, z).applyMatrix4(place);
+    goal.fingers.set(...fingers).transformDirection(place);
+    goal.palm.set(0, -1, 0).transformDirection(place);
   }
 
   /** In front of the player, upright, its label turned a little outwards. */
@@ -186,7 +228,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   }
 
   const bases: Record<Base, (side: Side, goal: Goal) => void> = {
-    rest: atRest, carton: onCarton, cards: (_, goal) => onCards(goal),
+    rest: atRest, carton: onCarton, cards: (_, goal) => onCards(goal), offer: (_, goal) => palmUp(goal),
     unit(_, goal) {
       if (!inHand) return;
       handOn(goal, inHand.grab, placeOfHeld(matrix));
@@ -211,10 +253,11 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
       const goal = weightOf(found, roomIn(found));
       weight += (goal - weight) * (base.right === 'carton' ? 1 - Math.exp(-FEELS * dt) : 1);
     }
-    if (at && found) carton.place.compose(v.set(at.x, at.y, at.z), q.setFromEuler(angles.set(at.pitch, at.heading, at.roll, 'YXZ')), ONE);
+    cards.count = left?.kind === 'cards' ? left.count : 0;
+    if (at) (found ? carton : cards).place.compose(v.set(at.x, at.y, at.z), q.setFromEuler(angles.set(at.pitch, at.heading, at.roll, 'YXZ')), ONE);
     // Thrown: it flies on without them.
     if (found && at && !player.carry.isBusy) return { right: 'carton', left: 'carton' };
-    return { right: right?.kind === 'product' ? 'unit' : 'rest', left: left?.kind === 'cards' ? 'cards' : 'rest' };
+    return { right: right?.kind === 'product' ? 'unit' : 'rest', left: isOffering ? 'offer' : left?.kind === 'cards' ? 'cards' : 'rest' };
   }
 
   /** Asked for in the picture in which it was taken, the package flies into the hand by itself. */
@@ -239,7 +282,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   };
 
   const tools: Tools = {
-    eye, grabs, carton, onCarton, home, palmUp,
+    eye, grabs, carton, onCarton, cards, onCards, home, palmUp,
     spot: (target) => createSpot(eye, target),
     grabOf(order) {
       const product = order.product;
@@ -249,18 +292,39 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     fetch(place) {
       fetching = place;
     },
-    carry(order, how) {
+    carry(order, how, as) {
       join();
-      if (!order.thing) return;
-      const lies = 'inverse' in how ? how.inverse : placeOf('right', 'wrist', new Matrix4()).invert().multiply(standing(how, how.at, matrix));
-      carried = { thing: order.thing, inHand: lies, order };
+      const { thing, to } = order;
+      if (!thing) return;
+      const isGrab = 'inverse' in how;
+      const spot = isGrab ? createSpot(eye, order.target) : how.read();
+      const goes = to && (as === 'lands' || !isGrab) ? { goes: wayTo(to) } : {};
+      placeOf('right', 'wrist', own);
+      if (isGrab) {
+        carried = { thing, inHand: how.inverse, order, ...goes };
+        own.multiply(how.inverse);
+      } else {
+        // As it lies there. Far away the hand touches it where it is seen, and it comes to the hand.
+        const lies = own.clone().invert();
+        carried = { thing, inHand: lies.multiply(standing(spot, touchOf(eye, spot.at, v), own)), order, ...goes };
+        const last = due.findLast((one) => one.order === order);
+        if (as === 'hangs' && last) carried.swing = createSwing(spot.at, headingOfSpot(spot), headingOfSpot(createSpot(eye, to ?? order.target)), last.left);
+      }
+      apart.by.copy(spot.at).sub(v.setFromMatrixPosition(own));
+      apart.passed = 0;
     },
     letGo(falls = 0) {
       if (!carried) return;
-      const { thing, inHand: lies, order: { to }, unit } = carried;
-      if (falls > 0 && to) loose.push({ thing, from: placeOf('right', 'wrist', new Matrix4()).multiply(lies), to: wayTo(to), passed: 0, time: falls, falls: true });
+      const { thing, order, unit, goes, swing } = carried;
+      const place = placeOfCarried(new Matrix4());
+      if (falls > 0 && order.to) loose.push({ thing, from: place, to: wayTo(order.to), passed: 0, time: falls, falls: true });
+      // Laid down, and not let go of on the way: it lies there exactly.
+      else if (goes && due.some((one) => one.order === order && one.left < JOINS)) thing.moveTo(swing ? swing.place(goes(), 1, place) : place.setPosition(goes()));
       unit?.remove();
       carried = null;
+    },
+    runOut(moves, from, to, time) {
+      if (from !== to) rolling.push({ moves, from, to, passed: 0, time });
     },
   };
 
@@ -281,11 +345,10 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     get lasts() { return base[side] === 'rest' ? WAITING.seconds : 0; },
     aim(goal) {
       const out = side === 'right' ? 1 : -1;
-      const { x, y, z } = WAITING;
+      const { x, beside, y, z } = WAITING;
       Object.assign(goal, { isSeen: true, socket: 'pads', shape: SHAPES.loose });
-      goal.at.set(x * out, y, z);
-      goal.fingers.set(-0.3 * out, 0.12, -1);
-      goal.palm.set(-0.5 * out, -1, -0.1);
+      goal.at.set((isOffering ? beside : x) * out, y, z);
+      idle(goal, out);
     },
   });
 
@@ -302,6 +365,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     if (run.sides.size === 0) run.work.ends?.();
   }
 
+  const headingOfSpot = ({ out }: Spot) => Math.atan2(out.x, out.z);
   const wayTo = (target: Target) => {
     const spot = createSpot(eye, target);
     return () => spot.read().at;
@@ -314,13 +378,22 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     join();
     if (!carried) return;
     if (carried.unit) return tools.letGo();
-    const { thing, inHand: lies, order: of } = carried;
+    const { thing, order: of } = carried;
     const { to } = of;
     const last = due.findLast((one) => one.order === of);
     // Money without a place to go to belongs into the other hand.
     const goes = to ? wayTo(to) : MONEY.has(last?.of.action) ? intoPalm : null;
-    if (of !== order && goes && last) loose.push({ thing, from: placeOf('right', 'wrist', new Matrix4()).multiply(lies), to: goes, passed: 0, time: Math.max(0.02, last.left), falls: false });
+    if (of !== order && goes && last) loose.push({ thing, from: placeOfCarried(new Matrix4()), to: goes, passed: 0, time: Math.max(0.02, last.left), falls: false });
     carried = null;
+  }
+
+  function roll(dt: number): void {
+    for (const one of rolling) {
+      one.passed += dt;
+      const t = Math.min(1, one.passed / one.time);
+      one.moves(one.from + (one.to - one.from) * t * (2 - t));
+    }
+    for (let i = rolling.length - 1; i >= 0; i--) if ((rolling[i] as Rolling).passed >= (rolling[i] as Rolling).time) rolling.splice(i, 1);
   }
 
   const nothing = (action: Action): Playing => ({ action, isOn: false, stop: () => undefined });
@@ -331,8 +404,10 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     return base.right === 'carton' || (ctx !== null && carriedBy(ctx.sim.state, 0) !== null);
   }
 
-  function play(action: Action, order: Order = {}): Playing {
+  function play(action: Action, given: Order = {}): Playing {
     if (!ctx) return nothing(action);
+    // A stamp goes back to where it stood.
+    const order = action === 'stamp' ? { to: given.target, ...given } : given;
     const hand = order.hand ?? (LEFT_HANDED.has(action) ? 'left' : 'right');
     const before = running[hand];
     if (before?.action === action && before.work.again?.(order)) {
@@ -367,7 +442,8 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   }
 
   function expect(run: Running, order: Order): void {
-    for (const [moment, milliseconds] of Object.entries(MOMENTS[run.action])) due.push({ left: milliseconds / 1000, moment: moment as Moment, order, of: run });
+    const share = run.action === 'scan' ? hurry(order.quick) : 1;
+    for (const [moment, milliseconds] of Object.entries(MOMENTS[run.action])) due.push({ left: (milliseconds / 1000) * share, moment: moment as Moment, order, of: run });
   }
 
   function finish(run: Running): void {
@@ -381,6 +457,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   function goOn(dt: number): void {
     const runs = new Set(Object.values(running));
     let isLeaning = false;
+    roll(dt);
     for (const run of runs) {
       run.work.frame?.(dt);
       if (run.work.isOver?.()) finish(run);
@@ -413,22 +490,53 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   }
 
   function keep(thing: Movable, side: Side, socket: Socket, lies = new Matrix4()): () => void {
-    const one = { thing, side, socket, lies: lies.clone() };
+    // Straight from the other hand it comes to lie well, instead of being there at once.
+    const from = laid.thing === thing ? placeOf(side, socket, new Matrix4()).invert().multiply(laid.place) : null;
+    const one: Kept = { thing, side, socket, lies: lies.clone(), from, passed: 0 };
     kept.add(one);
     return () => void kept.delete(one);
   }
 
-  function movePackages(dt: number): void {
-    for (const { thing, side, socket, lies } of kept) thing.moveTo(placeOf(side, socket, matrix).multiply(lies));
-    placeOf('right', 'wrist', own);
+  /** The package that goes with the right hand, `dt` seconds after the last picture. */
+  function placeOfCarried(into: Matrix4, dt = 0): Matrix4 {
+    placeOf('right', 'wrist', into);
     const lies = carried?.inHand ?? inHand?.grab.inverse;
-    if (lies) own.multiply(lies);
-    if (apart.passed < JOINS) {
-      apart.passed += dt;
-      const rest = Math.max(0, 1 - apart.passed / JOINS) ** 2;
-      own.setPosition(v.setFromMatrixPosition(own).addScaledVector(apart.by, rest));
+    if (lies) into.multiply(lies);
+    if (apart.passed < JOINS) into.setPosition(v.setFromMatrixPosition(into).addScaledVector(apart.by, (1 - apart.passed / JOINS) ** 2));
+    // To a place that is further away than an arm is long it goes the last bit by itself, along the line of sight.
+    const { goes, order } = carried ?? {};
+    const last = goes && due.findLast((one) => one.order === order);
+    const share = last ? Math.min(1, Math.max(0, 1 - (last.left - dt) / JOINS)) : 0;
+    v.setFromMatrixPosition(into);
+    if (last) v.lerp(goes(), share);
+    return carried?.swing ? carried.swing.place(v, share, into) : into.setPosition(v);
+  }
+
+  function movePackages(dt: number): void {
+    for (const one of kept) {
+      const { thing, side, socket, lies, from } = one;
+      placeOf(side, socket, matrix);
+      one.passed += dt;
+      const t = Math.min(1, one.passed / JOINS);
+      if (from && t < 1) {
+        const turn = turned.setFromRotationMatrix(from).slerp(q.setFromRotationMatrix(lies), t);
+        matrix.multiply(own.makeRotationFromQuaternion(turn).setPosition(v.setFromMatrixPosition(from).lerp(way.setFromMatrixPosition(lies), t)));
+      } else {
+        matrix.multiply(lies);
+      }
+      thing.moveTo(matrix);
     }
-    if (carried) carried.thing.moveTo(own);
+    apart.passed += dt;
+    placeOfCarried(own, dt);
+    if (carried?.swing) {
+      carried.swing.follow(v.setFromMatrixPosition(own), dt);
+      placeOfCarried(own, dt);
+    }
+    if (carried) {
+      carried.thing.moveTo(own);
+      laid.thing = carried.thing;
+      laid.place.copy(own);
+    }
     if (inHand?.unit && inHand.unit !== carried?.thing) inHand.unit.moveTo(fetching ?? own);
     for (let i = loose.length - 1; i >= 0; i--) {
       const one = loose[i] as Loose;
@@ -461,6 +569,8 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   function settle(): void {
     due.length = loose.length = 0;
     tools.letGo();
+    for (const run of new Set(Object.values(running))) run.work.ends?.();
+    roll(Infinity);
     fetching = null;
     for (const side of SIDES) {
       delete running[side];
@@ -471,6 +581,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
 
   const offer: Hands = {
     play, keep, placeOf, settle,
+    offer: (isOn) => void (isOffering = isOn),
     doing: (side) => running[side]?.action ?? null,
     get script() { return script; },
     get triangles() { return drawn.triangles; },
@@ -484,6 +595,9 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
       base.right = base.left = 'rest';
       // Another shop, and everything in it is new.
       kept.clear();
+      for (const side of SIDES) delete running[side];
+      rolling.length = 0;
+      isOffering = false;
       settle();
     },
     frame(given, dt) {

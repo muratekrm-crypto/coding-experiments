@@ -35,7 +35,7 @@ export interface Order {
   target?: Target;
   /** Where it takes it, for actions with two ends: the bag, the scale, the hand of a customer. */
   to?: Target;
-  /** On the way there: the glass of the scanner. */
+  /** On the way there: the glass of the scanner, the card under the stamp. */
   over?: Target;
   /** What is held. Fingers close around the shape of its package. */
   product?: ProductId;
@@ -44,8 +44,9 @@ export interface Order {
   /** Seconds that it comes later than this call, if many are poured or swept at once. */
   later?: number;
   /**
-   * What goes with the right hand, for `scan`, `coin`, `note`, `card` and `tear`: from `grips` to `lands` the hands move it in
-   * every picture, before and after that whoever has it. A package needs its `product` too, so that the fingers fit.
+   * What goes with the right hand, for `scan`, `coin`, `note`, `card`, `tear`, `carry`, `gather` and `stamp`: from `grips` to
+   * `lands` the hands move it in every picture, before and after that whoever has it. A package needs its `product` too, so
+   * that the fingers fit.
    */
   thing?: Movable;
   /** Metres of something that is not a package: an edge, a sign, a key. */
@@ -53,7 +54,9 @@ export interface Order {
   /** Which way it is turned: 1 up or to the right, −1 the other way. */
   way?: 1 | -1;
   hand?: Side;
-  /** For `pull` and `flip`, in every picture while it lasts: how far the lever is, from 0 to 1 and back, or the sign, from 0 to 1. */
+  /** For `scan`: all of it, moments included, in this share of the time. 1 unless given, 0.6 is as fast as one can follow. */
+  quick?: number;
+  /** For `pull`, `shut` and `flip`, in every picture while it lasts: how far the lever is, from 0 to 1 and back, or the drawer or the sign, from 0 to 1. */
   moves?(share: number): void;
   /** In the picture in which something is touched or let go, as MOMENTS says. It comes even if other work has begun by then. */
   at?(moment: Moment): void;
@@ -73,6 +76,8 @@ export interface Hands {
    * jump; what they hold they take up again afterwards. The same action again goes on with it: pouring, facing, pressing.
    */
   play(action: Action, order?: Order): Playing;
+  /** The left hand stays in the picture with its palm up, for as long as change is counted into it. What it does meanwhile it does from there. */
+  offer(isOn: boolean): void;
   /** What this hand does now, or null if it only holds something or rests. */
   doing(side: Side): Action | null;
   /**

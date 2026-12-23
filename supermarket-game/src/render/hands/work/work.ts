@@ -40,10 +40,14 @@ export interface Tools {
   eye: PerspectiveCamera;
   grabs: Grabs;
   spot(target: Target | undefined): Spot;
-  /** The carton or tray in both hands, and where; also for a moment after it is gone. */
-  readonly carton: { place: Matrix4; size: Size; isOpen: boolean; isTray: boolean };
+  /** The carton or tray in both hands, and where; also for a moment after it is gone. `isIn`: they have it. */
+  readonly carton: { place: Matrix4; size: Size; isOpen: boolean; isTray: boolean; readonly isIn: boolean };
   /** The hand on its side of the carton at `place`, as it holds it now or would hold it. */
   onCarton(side: Side, goal: Goal, place?: Matrix4): void;
+  /** The flat ones under the left arm: where the lowest is, and how many. */
+  readonly cards: { readonly place: Matrix4; readonly count: number };
+  /** The left hand on the outermost of them, or on others. */
+  onCards(goal: Goal, cards?: { readonly place: Matrix4; readonly count: number }): void;
   /** The right hand goes on with this step, for actions that decide while they last. */
   go(step: Step): void;
   /** Whatever this hand holds, or down out of the picture. */
@@ -53,10 +57,15 @@ export interface Tools {
   grabOf(order: Order): Grab;
   /** What the simulation has put into the right hand already still stands there until the hand carries it. */
   fetch(place: Matrix4): void;
-  /** The thing of the order goes with the right hand from now on: held as this package is, or as it lies at this spot. */
-  carry(order: Order, how: Grab | Spot): void;
+  /**
+   * The thing of the order goes with the right hand from now on: held as this package is, or as it lies at this spot. `lands`:
+   * it is laid down at `to`, not dropped. `hangs`: from the hand, straight down.
+   */
+  carry(order: Order, how: Grab | Spot, as?: 'lands' | 'hangs'): void;
   /** It stays there, or falls to where it should go within so many seconds. */
   letGo(falls?: number): void;
+  /** A lever or a drawer goes the rest of its way without the hand. */
+  runOut(moves: (share: number) => void, from: number, to: number, seconds: number): void;
 }
 
 export type Maker = (tools: Tools, order: Order, hand: Side) => Work;

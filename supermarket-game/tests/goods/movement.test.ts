@@ -1,14 +1,15 @@
 /** How goods get from place to place: at once, one after the other, through no board and through nobody else. */
-import { Matrix4 } from 'three';
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Ctx } from '../../src/app';
 import { maps } from '../../src/audio/maps';
 import { createPlayer } from '../../src/audio/player';
 import type { AnyRule, Hit } from '../../src/audio/rules';
-import { slotPacking } from '../../src/data/fitting';
+import { cartonPacking, slotPacking } from '../../src/data/fitting';
 import { furniture, packages, products } from '../../src/data/index';
 import type { ProductId } from '../../src/data/types';
-import { LANDS, POUR_PER_SECOND, REACHES, SWAP, TAKE } from '../../src/render/goods/pace';
+import { LANDS, POUR_PER_SECOND, REACHES, SWAP, TAKE, TOSS } from '../../src/render/goods/pace';
+import { createPose, flyIn, flyOut, overEdges, poseOf, standAt, within } from '../../src/render/goods/pose';
 import type { SlotView } from '../../src/render/goods/slots';
 import { takenPlaces } from '../../src/shared/packing';
 import { frontOf, insideOf } from '../../src/sim/state/shop';
@@ -228,6 +229,19 @@ describe('taking', () => {
     expect(shop.goods.counts.hand).toBe(0);
   });
 
+  it('leaves the unit to a hand that fetches it: it is where the hand says, from the first picture on', () => {
+    const { shop, name } = shopWith(TINS, { count: 10, isCarrying: false });
+    shop.do({ type: 'slot.take', slot: name, count: 1, into: 'hand' });
+    const unit = shop.offer.unit(TINS, 'hand', true);
+    const bunch = shop.goods.crowd.bunches.at(-1);
+    for (let i = 0; i < 20; i++) {
+      unit.moveTo(new Matrix4().makeTranslation(3.2 - 0.03 * i, 1.2, -4.7));
+      shop.show(FRAME);
+      const { x, y, z } = posesOf(bunch)[0]!;
+      expect([x, y, z].map((value) => Math.round(value * 1000) / 1000)).toEqual([Math.round((3.2 - 0.03 * i) * 1000) / 1000, 1.2, -4.7]);
+    }
+  });
+
   it('goes to where the hand must be if nobody asks, and nothing stays in the air', () => {
     const { shop, name } = shopWith(TINS, { count: 10, isCarrying: false });
     const { bunches } = shop.kept();
@@ -239,6 +253,78 @@ describe('taking', () => {
     shop.rest(1);
     expect(shop.goods.hands.flying).toBe(0);
     expect(shop.kept().bunches).toBe(bunches);
+  });
+});
+
+/** A product for each package that fits on this board. */
+const packed = [...new Map(products.all.filter(({ id }) => {
+  try {
+    return slotPacking('wall_shelf', LEVEL, id).capacity > 0;
+  } catch {
+    return false;
+  }
+}).map(({ id, package: kind }) => [kind, id])).values()];
+
+describe('cardboard', () => {
+  it('goes from under the arm into the cage and does not jump there', () => {
+    const shop = openGoods(startPreset('slice'));
+    const { state } = shop.sim;
+    for (const id in state.shop.cartons) delete state.shop.cartons[id];
+    const cage = Object.values(state.shop.furniture).find(({ kind }) => kind === 'cardboard_cage')!;
+    shop.do({ type: 'player.pose', x: cage.x, z: cage.z + 1, heading: Math.PI, pitch: 0, crouched: false });
+    // Wide enough to see one's own hip.
+    Object.assign(shop.eye, { fov: 160 }).updateProjectionMatrix();
+    shop.eye.position.set(cage.x, 1.62, cage.z + 1);
+    shop.eye.rotation.x = -0.9;
+    state.player.hands.left = { kind: 'cards', count: 3 };
+    state.shop.cages[cage.id] = 2;
+    shop.rest(0.2);
+    const [first, all] = [shop.drawn('cartons'), () => shop.drawn('cartons').toSorted((a, b) => a.z - b.z)];
+    expect(first).toHaveLength(5);
+    shop.do({ type: 'cards.drop', piece: cage.id });
+    let before = first;
+    let most = 0;
+    for (let t = 0; t < TOSS + 3 * FRAME; t += FRAME) {
+      shop.show(FRAME);
+      const now = all();
+      expect(now).toHaveLength(5);
+      expect(shop.goods.counts.cards).toBe(5);
+      for (const a of now) most = Math.max(most, Math.min(...before.map((b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z))));
+      before = now;
+    }
+    expect(most).toBeGreaterThan(0.02);
+    expect(most).toBeLessThan(0.18);
+    // One behind the other, a thickness apart.
+    const { z } = all()[0]!;
+    all().forEach((one, i) => expect(Math.abs(one.z - z - i * 0.0105)).toBeLessThan(0.008));
+  });
+});
+
+describe('on the way out', () => {
+  it.each(packed)('%s goes through no board, into a carton that is higher than the one above', (product) => {
+    const { shop, slot, name, carton, view } = shopWith(product, { count: slotPacking('wall_shelf', LEVEL, product).capacity });
+    carton.count = 0;
+    shop.show();
+    const { front } = view().place;
+    const { d, h } = sizeOf(product);
+    const board = furniture.get('wall_shelf').levels![LEVEL]!.h!;
+    const there = new Set(shop.goods.crowd.bunches);
+    const before = slot.count;
+    shop.do({ type: 'slot.sweep', slot: name });
+    expect(slot.count).toBeLessThan(before);
+    let [seen, highest] = [0, 0];
+    for (let t = 0; t < 1; t += 1 / 120) {
+      shop.show(1 / 120);
+      for (const { y, z } of shop.goods.crowd.bunches.filter((bunch) => !there.has(bunch)).flatMap(posesOf)) {
+        highest = Math.max(highest, y - front.y);
+        if (z - d / 2 > front.z) continue;
+        seen++;
+        expect(y).toBeGreaterThan(front.y - 0.0005);
+        expect(y + h).toBeLessThan(front.y + board);
+      }
+    }
+    expect(seen).toBeGreaterThan(20);
+    expect(highest).toBeGreaterThan(board);
   });
 });
 
@@ -297,5 +383,30 @@ describe('too much at once', () => {
     expect(view().until).toBe(0);
     expect(own(view()).every(({ z }) => z < 0)).toBe(true);
     expect(shop.goods.counts.shelf).toBe(slot.count);
+  });
+});
+
+describe('the walls of a carton', () => {
+  it.each([0, -0.17, 0.12])('are not in the way of goods, leaning by %f', (lean) => {
+    const box = poseOf(new Matrix4().makeRotationFromEuler(new Euler(lean, 0.7, 0.03, 'YXZ')).setPosition(1, 0.9, -2).elements, createPose());
+    const back = new Matrix4().compose(new Vector3(box.x, box.y, box.z), new Quaternion(box.qx, box.qy, box.qz, box.qw), new Vector3(1, 1, 1)).invert();
+    const board = standAt(createPose(), 1.3, 1.1, -2.9, 0);
+    const [from, now, at] = [createPose(), createPose(), new Vector3()];
+    for (const product of [TINS, JARS, BOXES]) {
+      const packing = cartonPacking(product);
+      for (const { x, y, z } of packing.places) {
+        within(box, standAt(createPose(), x, y, z, 0, packing.lean), from);
+        const over = overEdges(box, packing);
+        for (let t = 0; t <= 1; t += 0.02) {
+          for (const fly of [() => flyIn(from, board, t, 1, 0.1, 0, 1, now, over), () => flyOut(board, from, t, 0.1, 0, 1, now, over)]) {
+            const { x: nx, y: ny, z: nz } = fly();
+            at.set(nx, ny, nz).applyMatrix4(back);
+            const isInside = at.y < packing.h && Math.abs(at.x) < packing.w / 2 + 0.05 && Math.abs(at.z) < packing.d / 2 + 0.05;
+            // There it only goes up and down.
+            if (isInside) expect(Math.hypot(at.x - x, at.z - z)).toBeLessThan(0.004);
+          }
+        }
+      }
+    }
   });
 });

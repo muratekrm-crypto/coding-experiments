@@ -101,7 +101,7 @@ export function createGoods({ shapes, plates, labels, closeups, layers, printer,
         cartons.mark(target && 'carton' in target ? target.carton : null);
       },
       hold: cartons.hold,
-      unit: (product, kind = 'other') => hands.unit(product, kind),
+      unit: (product, kind = 'other', isFetched = false) => hands.unit(product, kind, isFetched),
     },
     follow({ state, derived }, now) {
       if (version !== labels.version) {

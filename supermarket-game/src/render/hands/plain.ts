@@ -12,7 +12,9 @@ import { isThrown } from '../../game/player';
 import { headingOfTurn } from '../../shared/heading';
 import { findSlot, placeInRack, type CartonPlace } from '../../sim/state/shop';
 import { standAt } from '../../sim/state/tills';
+import { inCage } from '../goods/cards';
 import { POUR_PER_SECOND, SWEEP } from '../goods/pace';
+import { createPose, poseOf, within } from '../goods/pose';
 import type { RungUp } from '../../sim/systems/tills';
 import type { SimEvent } from '../../sim/types';
 import type { Hands, Place, Target } from './types';
@@ -52,7 +54,7 @@ function placeOf({ sim: { state } }: Ctx, at: CartonPlace): Place | null {
   return { x, y, z, heading: headingOfTurn(rot) };
 }
 
-/** A named point of a piece of furniture, wherever its moving parts are now. */
+/** A named point of a piece of furniture. That of a drawer or a lever goes with it. */
 export function pointOf(ctx: Ctx, piece: number, name: string): Place | undefined {
   return ctx.view.furniture.get(piece)?.socket(name, matrix) ? pointAt(matrix) : undefined;
 }
@@ -60,6 +62,13 @@ export function pointOf(ctx: Ctx, piece: number, name: string): Place | undefine
 function pointAt({ elements }: Matrix4, up = 0): Place {
   const [x, y, z] = elements.slice(12) as [number, number, number];
   return { x, y: y + up, z };
+}
+
+/** The outermost of the flat cartons in a cage. */
+function inCageOf({ view }: Ctx, { piece, inside }: By<'cards.dropped'>): Place | null {
+  if (piece === null || !view.furniture.get(piece)?.socket('cards', matrix)) return null;
+  const { x, y, z } = within(poseOf(matrix.elements, createPose()), inCage(inside - 1, createPose()), createPose());
+  return { x, y, z, heading: Math.atan2(matrix.elements[8], matrix.elements[10]) };
 }
 
 /** What the player looks at, if it is one of these. */
@@ -95,7 +104,7 @@ export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
     case 'cards.dropped': {
       const { eye, pose } = ctx.player;
       hands.play('drop', {
-        target: aimed(ctx, 'furniture', 'floor') ?? { x: eye.x + Math.sin(pose.heading) * 0.8, y: eye.y - 0.9, z: eye.z + Math.cos(pose.heading) * 0.8 },
+        target: inCageOf(ctx, event) ?? aimed(ctx, 'floor') ?? { x: eye.x + Math.sin(pose.heading) * 0.8, y: eye.y - 0.9, z: eye.z + Math.cos(pose.heading) * 0.8 },
       });
       return;
     }

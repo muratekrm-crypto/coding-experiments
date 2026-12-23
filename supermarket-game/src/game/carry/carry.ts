@@ -46,8 +46,10 @@ export interface Carry {
 /** For whoever moves the player. */
 export interface CarryParts extends Carry {
   readonly wound: number | null;
-  /** Something comes into the hands from there. */
-  receive(from: Held): void;
+  /** Something comes into the hands from there; the carton they have just set down from wherever it is by now. */
+  receive(from: Held, carton?: number): void;
+  /** That carton is on its way out of the hands to there, for so many seconds. The goods show it. */
+  leave(carton: number, to: Held, seconds: number): void;
   /** Another world. */
   reset(): void;
   aimAt(spot: Spot | ReasonCode | null): void;
@@ -107,6 +109,8 @@ const smooth = (from: number, to: number, value: number) => {
   const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return share * share * (3 - 2 * share);
 };
+/** How the goods let it down: src/render/goods/cartons.ts. */
+const SETS = 0.05;
 const contact: Contact = { distance: 0, nx: 0, nz: 0, isSeam: false };
 
 export function createCarry(ctx: Ctx): CarryParts {
@@ -116,6 +120,7 @@ export function createCarry(ctx: Ctx): CarryParts {
   let ahead = AHEAD;
   let lastHeading: number | null = null;
   let movement: Movement | null = null;
+  let leaving: { carton: number; from: Held; to: Held; seconds: number; passed: number } | null = null;
   let spot: Spot | ReasonCode | null = null;
   let wound: number | null = null;
   /** The wound-up arms, as they are seen: they follow, and go back by themselves. */
@@ -181,6 +186,14 @@ export function createCarry(ctx: Ctx): CarryParts {
     };
   }
 
+  /** Where the goods have the carton that has just been set down. */
+  function onItsWay({ from, to, seconds, passed }: NonNullable<typeof leaving>): Held {
+    const share = smooth(0, seconds, passed);
+    const at = blend(from, to, share, 0);
+    at.y += SETS * Math.sin(Math.PI * share);
+    return at;
+  }
+
   function step(rest: Held, dt: number): Held {
     if (!movement) return rest;
     movement.passed += dt;
@@ -239,11 +252,19 @@ export function createCarry(ctx: Ctx): CarryParts {
       const carton = carriedBy(ctx.sim.state, 0);
       return carton ? tossTo(ctx.sim.state, ctx.sim.derived.walkFloor, carton, last.eye, last.heading, share) : 'nothing_in_hands';
     },
-    receive(from) {
+    receive(from, id) {
       const carton = carriedBy(ctx.sim.state, 0);
-      movement = { kind: 'in', other: { ...from }, seconds: COMES + HEAVY * (carton ? weightOf(carton, roomIn(carton)) : 0), passed: -WAITS };
+      const seconds = COMES + HEAVY * (carton ? weightOf(carton, roomIn(carton)) : 0);
+      // Before it stands the hands are still at it, so nobody waits for them.
+      const isThere = !leaving || leaving.carton !== id || leaving.passed >= leaving.seconds;
+      movement = { kind: 'in', other: leaving && !isThere ? onItsWay(leaving) : { ...from }, seconds, passed: isThere ? -WAITS : 0 };
+      leaving = null;
+    },
+    leave(carton, to, seconds) {
+      leaving = { carton, from: { ...now }, to, seconds, passed: 0 };
     },
     reset() {
+      leaving = null;
       [movement, spot, wound, lastHeading, drawn, leant, isHolding] = [null, null, null, null, 0, 0, false];
       [swing.at, swing.speed, sag.at, sag.speed, ahead] = [0, 0, 0, 0, AHEAD];
     },
@@ -252,6 +273,7 @@ export function createCarry(ctx: Ctx): CarryParts {
     },
     frame(_, dt, hands) {
       last = hands;
+      if (leaving) leaving.passed += dt;
       const { left, right } = ctx.sim.state.player.hands;
       const isFlying = movement?.land !== undefined;
       isHolding = right?.kind === 'carton' || left?.kind === 'cards';
