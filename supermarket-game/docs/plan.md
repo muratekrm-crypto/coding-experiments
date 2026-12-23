@@ -2,7 +2,8 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. Running since 23 December 2026: A01, A05, A06, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17 and B01 to B13.
+**Now:** milestone 1, foundation. A01 is done. Running since 23 December 2026: A02, A05, A06, A10, A11, A15, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17 and B01 to B13.
+**Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`).
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
 ## How to run it
@@ -24,7 +25,7 @@ Everything that has to be done, in order, with proof for each step. A new sessio
 3. Not good enough: send the same agent a list of what to fix. A task that fails twice goes one level up to a new agent.
 4. Good: commit as `<id>: <what exists now>`, push, set the status here, remove the worktree and its branch.
 
-Run up to five tasks at a time as long as their files do not overlap. The two render slots (`tools/slot.mjs`) keep the machine usable. Tasks in one milestone may start as soon as what they are "after" is done.
+Run up to seven tasks at a time as long as their files do not overlap; at most two of them may be of the kind that computes all the time (Blender, music). The two render slots (`tools/slot.mjs`) keep the machine usable. Tasks in one milestone may start as soon as what they are "after" is done.
 
 **Status:** `todo`, `doing`, `check` (handed in, lead is checking), `done`, `redo` (failed once).
 
@@ -46,13 +47,13 @@ Run up to five tasks at a time as long as their files do not overlap. The two re
 ## A. Foundation
 
 #### A01 Core
-Level 5 · after: none · **doing**
+Level 5 · after: none · **done**
 **Goal.** The project and the kernel every feature plugs into: Vite, strict TypeScript, Vitest, lint; shared helpers (random streams, money, grid, packing, text); `WorldState`, commands, events, systems, clock; types and validation for all content; first specs for rooms, furniture, packages, materials; module list, main loop with fixed ticks and interpolation; test API; pack container in Python and TypeScript; `tools/slot`, `tools/setup.sh`, `tools/shot`.
 **Files.** Root configuration, `index.html`, `src/main.ts`, `src/modules.ts`, `src/shared/**`, `src/sim/{types,kernel,registry}.ts`, `src/sim/systems/{index,clock}.ts`, `src/data/**`, `src/test/**`, `src/render/pack.ts`, `art/kit/pack.py`, `tools/{slot,shot}.mjs`, `tools/setup.sh`, `tools/lib/**`, `tests/core/**`.
-**Check.** `npm run check` under a minute, `npm run build` clean. Same seed and commands give the same state hash after a day, another seed does not. `pack()` keeps every package on every shelf inside its slot, without overlap, ordered front to back (property test). A pack written in Python reads back the same in TypeScript. Four `shot` calls at once never run more than two browsers.
+**Check.** `npm run check` under a minute, `npm run build` clean. Same seed and commands give the same state hash after a day, another seed does not. `pack()` keeps every package on every shelf inside its slot, without overlap, ordered front to back (property test). A pack written in Python reads back the same in TypeScript. Of four `shot` calls at once never more than two draw. (Was: never more than two browsers. Those that wait keep an idle page open, which costs memory but no processor; measured by the lead: four open, two drawing.)
 
 #### A02 Engine and material
-Level 5 · after: A01 · **todo**
+Level 5 · after: A01 · **doing**
 **Goal.** The renderer: one world material fed by the material table, colour slots and a detail texture array; packs into batches; building shell from the room data with openings; moving parts; highlight; sun with a stable shadow map; sky and hour curves; anti-aliasing, tone and optional extras; quality levels with automatic resolution; the `look` interface through which a treatment replaces shading, grading and finishing.
 **Files.** `src/render/**` except `goods/ light/ people/ street/ hands/ fx/`, `src/stages/furniture.ts`, `art/textures/**`, `public/tex/**`, `tests/render/**`.
 **Check.** 300 pieces of furniture in at most 25 draw calls. Pictures at 8, 12, 17 and 21 o'clock hold up next to each other. Context loss, resize and 200 rounds of adding and removing leave texture and geometry counts where they were. No console message.
@@ -100,13 +101,13 @@ Level 3 · after: A01 · **todo**
 **Check.** The stage page at 1280 × 720 and 1920 × 1080, at 100 and 150 % text, passes `style.md` 2 item by item. Everything reachable by keyboard. Contrast measured.
 
 #### A10 Shop simulation
-Level 4 · after: A01 · **todo**
+Level 4 · after: A01 · **doing**
 **Goal.** The shop as rules: rooms, furniture, slots, cartons, pouring, taking, sweeping, facing up; orders and deliveries; costs, fair prices and tags; money book; phases of the day; statistics.
 **Files.** `src/sim/systems/{shop,slots,cartons,orders,prices,money,day,stats}.ts`, `src/data/economy.ts`, `tests/sim/shop*`.
 **Check.** Nothing appears or vanishes: goods and money add up after 10,000 random valid and invalid commands. Every refusal has a reason. A day runs from morning to evening by commands alone.
 
 #### A11 Walking
-Level 4 · after: A01 · **todo**
+Level 4 · after: A01 · **doing**
 **Goal.** Bodies that move like people: walk grid with clearance, routes, keeping right, waiting, squeezing past, queue places, doors, prams and wheelchairs that need width.
 **Files.** `src/sim/nav/**`, `src/sim/systems/{bodies,movement}.ts`, `tests/sim/nav*`.
 **Check.** 40 people in the full shop for a day: nobody stuck for more than 5 s, no overlap over 10 cm for more than 0.5 s, no walking through furniture; changing the layout while they walk works; under 0.4 ms per tick.
@@ -130,7 +131,7 @@ Level 4 · after: A01 · **todo**
 **Check.** The loudness table passes `style.md` 4.2. An event log of a scripted day has a sound for every audible event. Offline renders show no clicks and no clipping with 30 sounds at once.
 
 #### A15 Label engine
-Level 4 · after: A01 · **todo**
+Level 4 · after: A01 · **doing**
 **Goal.** Packaging as a system: brands as graphic ideas with rules, illustrations from shapes, layout for wraps and faces, small print, printing character; builds sheets for the game and preview rows. Four brands, twelve products at final quality.
 **Files.** `src/label/**`, `art/labels/**`, `public/labels/**`, `src/stages/labels.ts`, `tests/label/**`.
 **Check.** Each label is read correctly by an agent that sees it at the size it has at 2 m. Four brands side by side look like four companies. Sheets rebuild identically.

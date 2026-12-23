@@ -29,14 +29,16 @@ export function checkLook(content: Content, report: Report): void {
     object({
       name: text(24), w: size, h: size, d: size, round: flag, stack: steps(1, 1, 8),
       lean: optional(number(1, 20)), apart: optional(number(0.001, 0.1)),
-      label: object({ around: number(0.03, 1), from: number(0, 0.4), to: number(0.02, 0.4) }),
+      label: object({ map: oneOf(['wrap', 'panels', 'face']), around: number(0.03, 1), from: number(0, 0.4), to: number(0.02, 0.4) }),
     }),
   )(content.packages, 'packages', report);
   for (const [name, { w, h, d, round, stack, lean, label }] of Object.entries(content.packages)) {
     const at = `packages.${name}`;
-    const girth = round ? Math.PI * w : 2 * (w + d);
+    const { map, around } = label;
+    const room = map === 'face' ? w : map === 'panels' ? w + d : round ? Math.PI * w : 2 * (w + d);
     if (label.from >= label.to || label.to > h) report(`${at}.label`, 'does not lie between the bottom and the top of the package');
-    if (label.around > girth + 0.001) report(`${at}.label.around`, `is ${label.around}, but the package is only ${girth.toFixed(3)} around`);
+    if (around > room + 0.001) report(`${at}.label.around`, `is ${around}, but a label of this kind has only ${room.toFixed(3)} there`);
+    if (map === 'panels' && (round || around < room - 0.001)) report(`${at}.label`, 'covers panels, so it needs corners and a width of w + d');
     if (lean && stack > 1) report(at, 'leans and can therefore not be stacked');
     if (round && w !== d) report(at, 'is round, but not as deep as it is wide');
   }

@@ -12,6 +12,8 @@ const MISTAKES: [what: string, plant: (c: Content) => unknown, expected: string]
   ['a missing field', (c) => Reflect.deleteProperty(c.materials.rubber!, 'coat'), 'materials.rubber has no coat'],
   ['a field nobody knows', (c) => Object.assign(c.packages.tub!, { colour: 'red' }), 'packages.tub has an unknown field colour'],
   ['a label higher than its package', (c) => (c.packages.pot!.label.to = 0.2), 'packages.pot.label does not lie between the bottom and the top'],
+  ['a label wider than its face', (c) => (c.packages.bar!.label.around = 0.2), 'packages.bar.label.around is 0.2, but a label of this kind has only 0.150'],
+  ['panels on something round', (c) => Object.assign(c.packages.canister!.label, { map: 'panels', around: 0.228 }), 'packages.canister.label covers panels, so it needs corners'],
   ['a stack of leaning bags', (c) => (c.packages.pillow_bag!.stack = 2), 'packages.pillow_bag leans and can therefore not be stacked'],
   ['an id with capitals', (c) => (c.packages.TeaPot = c.packages.tin!), 'packages.TeaPot is not a lower snake case id'],
 

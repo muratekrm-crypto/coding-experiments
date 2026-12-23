@@ -56,11 +56,25 @@ export interface PackageSpec extends Packable {
   name: string;
   /** Round in plan, seen from above. */
   round: boolean;
+  label: LabelArea;
+}
+
+/**
+ * The printed area of a package. Its picture is always 2 : 1 and is stretched over `around` × (`to` - `from`)
+ * metres; a label drawn for an area of that shape is not distorted. `from` and `to` are heights.
+ */
+export interface LabelArea {
   /**
-   * The printed area that the 2 : 1 label picture is stretched over: `around` is its width laid flat, with the
-   * middle in front; `from` and `to` are heights. A label drawn for around × (to - from) metres is not distorted.
+   * wrap    laid around the package with the middle of the picture in front
+   * panels  for things with corners: the left part of the picture, w / (w + d) of it, is the front, the rest is the
+   *         side to the right of it (+x). The back repeats the front and the left side the right one.
+   * face    the front; the back repeats it
    */
-  label: { around: number; from: number; to: number };
+  map: 'wrap' | 'panels' | 'face';
+  /** Width of the area laid flat. For panels exactly w + d. */
+  around: number;
+  from: number;
+  to: number;
 }
 
 /* ------------------------------------------------------------------ building */

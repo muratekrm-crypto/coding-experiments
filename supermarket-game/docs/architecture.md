@@ -173,15 +173,19 @@ All meshes of a pack share the blocks `position, normal, uv, mat, index`; `meta.
 | `mat` | u8 × 4 | material number, colour slot (0 fixed, 1 to 3 chosen per piece), edge (how convex, for wear and highlights), flags (1 label, 2 lamp glass, 4 glass, 8 cloth that sways) |
 | `joints`, `weights` | u8 × 4 each | people only, weights normalised |
 
-`src/data/specs/materials.json` lists the materials: number, name, ink, roughness, metal, coat, grain (name of a layer in the detail texture array), grain size and strength. Blender code refers to materials by name.
+`src/data/specs/materials.json` lists the materials: number, name, ink, roughness, metal, coat, grain (name of a layer in the detail texture array), grain size and strength. Blender code refers to materials by name. Whoever needs a new material adds a row at the end of its kind, with a number from the block of the task: A02 60 to 79, A05 80 to 109, A06 110 to 149; later tasks get theirs in their brief.
 
 ### 7.3 People
 
-One skeleton for everybody, about 30 joints with Unreal-style names (`pelvis, spine_01 … head, clavicle_l, upperarm_l, lowerarm_l, hand_l, thumb_l, fingers_l, thigh_l, calf_l, foot_l, ball_l`, the same with `_r`). A person is a recipe: body, head, hair, garments, accessories, inks, height, walk style. Parts of all people sit in one batch, joint matrices in one texture. The hands of the player have their own skeleton with full fingers.
+One skeleton for everybody, about 34 joints with Unreal-style names (`pelvis, spine_01 … head, clavicle_l, upperarm_l, lowerarm_l, hand_l, thumb_l, fingers_l, thigh_l, calf_l, foot_l, ball_l`, the same with `_r`). A person is a recipe: body, head, hair, garments, accessories, inks, height, walk style. Parts of all people sit in one batch, joint matrices in one texture. The hands of the player have their own skeleton with full fingers.
 
 ### 7.4 Labels
 
 Sheets of 2048 × 2048 with 32 labels of 512 × 256, cut into the layers of the array at load time. `labels/index.json` maps a product to sheet and cell.
+
+How the picture lies on a package is written in `packages.json` and explained at `LabelArea` in `src/data/types.ts`; the shapes in `art/goods` and the layouts in `src/label` both follow it. `wrap` goes around with its middle in front, `panels` shows front and right side and repeats them behind, `face` covers the front only. On `uv`, u runs to the right and v upwards over the whole picture. Tops, lids and seams take a material, or continue the colour of the picture's upper or lower edge, so labels end in a plain or striped edge.
+
+The picture is pressed or stretched to fill 512 × 256. Whoever draws a label draws it for an area of `around` × (`to` − `from`) metres and scales it at the end.
 
 ## 8. Files the page may use
 
