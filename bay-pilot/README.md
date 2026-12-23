@@ -69,7 +69,7 @@ js/sim/flight.js     uçuş fiziği
 js/game/             menü, görevler, ekran göstergeleri, kumanda, ses, kamera
 data/                hazır harita verisi (77 MB, uçarken parça parça yüklenir)
 tools/               bu veriyi kaynaklardan yeniden üreten betikler
-tests/               uçuş fiziği testi
+tests/               uçuş fiziği ve görüntü kalitesi ayarı testleri
 dev.html             motoru menüsüz açan deneme sayfası (?x=&y=&z=&yaw=&hour=)
 ```
 
@@ -90,6 +90,16 @@ node tests/flight.test.mjs
 | En yüksek düz uçuş hızı | 128 knot | 126 knot |
 | Motorsuz süzülme | 9,0 : 1 | yaklaşık 9 : 1 |
 | Kalkış koşusu | 844 ft | 960 ft |
+
+## Görüntü kalitesi testi
+
+```bash
+node tests/quality.test.mjs
+```
+
+Otomatik kalite ayarını 28 farklı hayali makinede dener: hızlı ve yavaş ekran kartları,
+30–120 Hz ekranlar, pil tasarrufu, ara sıra takılmalar. Görüntü akıcı kalmalı, gereksiz yere
+bulanıklaşmamalı.
 
 ## Bilinen sınırlar
 
