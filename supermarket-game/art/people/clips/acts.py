@@ -115,7 +115,7 @@ def idle_pocket():
     w = TAU / 8
     a.add('hips', lambda t: np.stack([0.008 * np.sin(w * t), 0.0015 * np.sin(2 * w * t), 0.003 * np.sin(w * t + 1)], 1))
     a.add('turn_hips', lambda t: np.stack([0 * t, 1.2 * np.sin(w * t + 0.6), 1.0 * np.sin(w * t)], 1))
-    a.key(0, **side('r', ik=1, curl=0.10, curl2=0.12, thumb=0.10, pole=-8, **by_wrist((-0.084, 0.968, 0.160), (0.34, -0.94, 0.02), (0.16, 0.05, -1))))
+    a.key(0, **side('r', ik=1, curl=0.10, curl2=0.12, thumb=0.10, pole=-8, **by_wrist((-0.056, 0.966, 0.168), (0.26, -0.90, -0.66), (0.34, 0.05, -0.94))))
     a.key(0, **side('l', ik=1, curl=0.62, curl2=0.66, thumb=0.45, pole=-46, **by_wrist((0.240, 1.000, 0.012), (-0.34, -0.50, 0.80), (-0.90, 0.40, -0.10))))
     # the head keeps time while the lips are pointed
     a.key(0, look=(3, -1, 3.5)).key(1.4, look=(-12, 0, 2)).key(2.2, look=(-13, 0, 1.6))
@@ -123,7 +123,7 @@ def idle_pocket():
         a.key(2.6 + 0.62 * i, look=(-11 + 5 * i, 4.5, 2 + 1.2 * i)).key(2.91 + 0.62 * i, look=(-10 + 5 * i, -1.5, 2.5 + 1.2 * i))
     a.key(5.6, look=(9, -2, 5)).key(6.6, look=(8, -1, 5)).key(7.5, look=(4, -1, 3.6))
     a.key(2.2, brow=0).key(2.8, brow=5).key(4.8, brow=5).key(5.4, brow=0)
-    a.hold_body('r', 'pelvis').hold_body('l', 'pelvis')
+    a.hold_body('r', 'belly').hold_body('l', 'pelvis')
     a.say((0, 'smile'), (2.3, 'whistle'), (5.1, 'smile'))
     return blink(a, 1.2, 5.3)
 
@@ -568,10 +568,17 @@ def scratch_head():
     a.about = 'at a loss: scratches the back of the head'
     a.key(0.1, look=(0, 0, 0)).key(0.50, look=(6, 9, 7)).key(1.65, look=(7, 8, 8)).key(2.3, look=(0, 0, 0))
     a.key(0.1, back=(1.5, 0, 0), hips=(0, -0.006, 0)).key(0.55, back=(3, 0, -3), hips=(0.012, -0.010, 0)).key(1.65, back=(3, 0, -3), hips=(0.012, -0.010, 0)).key(2.3, back=(1.5, 0, 0), hips=(0, -0.006, 0))
-    a.key(0, r_ik=0, r_at=(-0.30, 1.30, 0.20), r_f=(0.10, 0.85, -0.1), r_p=(0.9, 0, -0.3), r_pole=40, r_curl=0.22).key(0.58, r_ik=1, r_at=(-0.128, 1.700, -0.055), r_f=(0.66, 0.42, -0.62), r_p=(0.70, -0.62, 0.36), r_pole=62, r_curl=0.42, r_curl2=0.55, r_thumb=0.2)
+    # the hand is led all the way: up past the shoulder, over the ear, and down the same way
+    up = [(0.24, (-0.330, 1.170, 0.250), (0.05, 0.55, 0.83), (0.60, 0.40, -0.40), 14), (0.42, (-0.325, 1.480, 0.170), (0.22, 0.97, 0.05), (0.92, -0.18, 0.20), 40),
+          (0.60, (-0.128, 1.700, -0.055), (0.66, 0.42, -0.62), (0.70, -0.62, 0.36), 62)]
+    down = [(1.66, *up[2][1:]), (1.90, *up[1][1:]), (2.12, *up[0][1:])]
+    a.key(0, r_ik=0, r_at=(-0.280, 0.900, 0.160), r_f=(0, -0.3, 0.95), r_p=(0.70, 0.60, 0.20), r_pole=0, r_curl=0.22)
+    for t, at, f, p, pole in up + down:
+        a.key(t, r_ik=1, r_at=at, r_f=f, r_p=p, r_pole=pole)
+    a.key(0.42, r_curl=0.22, r_curl2=-1).key(0.60, r_curl=0.42, r_curl2=0.55, r_thumb=0.2)
     for i in range(4):
         a.key(0.70 + 0.24 * i, r_at=(-0.120, 1.716, -0.048), r_curl=0.30).key(0.82 + 0.24 * i, r_at=(-0.132, 1.692, -0.062), r_curl=0.50)
-    a.key(1.66, r_ik=1).key(2.35, r_ik=0, r_at=(-0.30, 1.25, 0.22), r_curl=0.22, r_curl2=-1, r_pole=10)
+    a.key(2.12, r_curl=0.22, r_curl2=-1).key(2.45, r_ik=0, r_at=(-0.280, 0.900, 0.160), r_f=(0, -0.3, 0.95), r_p=(0.70, 0.60, 0.20), r_pole=0)
     a.key(0.3, r_shrug=(0, 0)).key(0.6, r_shrug=(13, 0)).key(1.65, r_shrug=(13, 0)).key(2.2, r_shrug=(0, 0))
     a.key(0.3, brow=0, brow_l=0, frown=0).key(0.6, brow=3, brow_l=7, frown=4).key(1.7, brow=3, brow_l=7, frown=4).key(2.2, brow=0, brow_l=0, frown=0)
     a.key(0.4, lids=0).key(0.6, lids=0.25).key(1.6, lids=0.25).key(1.9, lids=0)
@@ -676,7 +683,7 @@ def turn_step(name, m, about):
     a.key(0.06, turn_hips=(0, 0, 0)).key(0.16, turn_hips=(0, -m * 2, 0)).key(0.50, turn_hips=(1.5, m * 40, 0)).key(0.84, turn_hips=(1, m * 86, 0)).key(1.0, turn_hips=(0, m * 91, 0)).key(1.2, turn_hips=(0, m * 90, 0))
     a.key(0.04, back=(1.5, 0, 0)).key(0.36, back=(3, m * 21, m * 2)).key(0.62, back=(3, m * 16, 0)).key(0.95, back=(1.5, -m * 3, 0)).key(1.2, back=(1.5, 0, 0))
     # weight first goes to the other leg
-    a.key(0.02, hips=(0, -0.006, 0)).key(0.20, hips=(-m * 0.038, -0.016, 0.0)).key(0.38, hips=(-m * 0.030, -0.008, 0.004)).key(0.60, hips=(0.0, -0.024, -0.044)).key(0.78, hips=(0.0, -0.010, -0.034)).key(1.0, hips=(0, -0.012, 0.004)).key(1.2, hips=(0, -0.006, 0))
+    a.key(0.02, hips=(0, -0.006, 0)).key(0.20, hips=(-m * 0.038, -0.016, 0.0)).key(0.38, hips=(-m * 0.030, -0.008, 0.004)).key(0.60, hips=(0.0, -0.013, -0.044)).key(0.78, hips=(0.0, -0.004, -0.034)).key(1.0, hips=(0, -0.012, 0.004)).key(1.2, hips=(0, -0.006, 0))
     a.key(0.1, l_arm=(3, 7, -8), r_arm=(3, 7, -8)).key(0.45, **{f'{near}_arm': (-7, 11, -8), f'{far}_arm': (14, 11, -8)}).key(0.85, **{f'{near}_arm': (6, 9, -8), f'{far}_arm': (0, 9, -8)}).key(1.2, l_arm=(3, 7, -8), r_arm=(3, 7, -8))
     a.lag(l_arm=0.10, r_arm=0.10)
     blink(a, 0.10)

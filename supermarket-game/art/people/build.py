@@ -26,13 +26,13 @@ from cloth import GAME, MATERIALS  # noqa: E402
 from look import INKS, ROOT, TABLE  # noqa: E402
 from mouth import CELLS  # noqa: E402
 from pack import write_pack  # noqa: E402
-from person import Person, brows, leans, load, orders  # noqa: E402
+from person import Person, brows, leans, load, orders, stoop  # noqa: E402
 from rot import to_quat  # noqa: E402
 from strip import fit, person_floor  # noqa: E402
 
 RIG = body.RIG
 #: The same for every part of everybody, so that all parts of a person change to their light version together. Arms reach out.
-BOUNDS = [[-0.55, 0, -0.45], [0.55, 1.8, 0.45]]
+BOUNDS = [[-0.55, 0, -0.45], [0.55, 1.9, 0.45]]
 NEAR, FAR = 7000, 2500                  # triangles of a person, docs/style.md 1.8
 GRID, FINE = 65536, 16384               # steps per metre of points and of cloth coordinates: finer digits only make files larger
 TURN, MOST = 8, 4095                    # rotations in steps of 8 / 32767, a hundredth of a degree; one more than 4095 would not fit
@@ -145,12 +145,16 @@ def put_body(blocks, person):
 
 
 def sizes(person):
-    """Height of the head and of the eyes when somebody stands in their usual posture."""
-    shape = person.shape(np.broadcast_to(RIG.frame, (len(RIG), 3, 3)), RIG.at[0])
+    """Height of the head and of the eyes when somebody stands in their usual posture. A hat does not count, but the head
+    below it does, though its skin is left out."""
+    world = np.broadcast_to(RIG.frame, (len(RIG), 3, 3))
+    shape = person.shape(world, RIG.at[0])
     floor = person_floor(person)
     v, part = next((v, p) for name, p, _, v, _ in shape if name == 'head')
     eye = part.mat[:, 0] == MATERIALS.index('eye')
-    top = max(float(v[:, 1].max()) for name, _, _, v, _ in shape if name in ('head', 'hair'))
+    head = person.build.matrices(stoop(person.posture, world)[None], RIG.at[:1])[0][RIG['head']]
+    tops = [float(v[:, 1].max()) for name, _, _, v, _ in shape if name in ('head', 'hair')]
+    top = max(tops + ([head[1] @ [0, person.head.y(1.0), -0.012, 1]] if person.recipe.get('hat') else []))
     return round(top - floor, 2), round(float(v[eye, 1].mean()) - floor, 2)
 
 
@@ -160,7 +164,8 @@ def check(recipe, height, eyes):
     for name, is_ in (('height', height), ('eyes', eyes)):
         if abs(recipe.get(name, 0) - is_) > 0.011:
             wrong.append(f'"{name}": {is_}')
-    for w in recipe['wear'] + recipe.get('items', []):
+    shocks = [{'inks': [q[k] for k in ('ink', 'second') if k in q]} for q in (recipe.get('hair'), recipe.get('beard')) if q]
+    for w in recipe['wear'] + recipe.get('items', []) + shocks + ([recipe['hat']] if recipe.get('hat') else []):
         wrong += [f'no ink "{x}"' for x in w['inks'] if x and x not in INKS]
         if w.get('pattern') and w['pattern'] not in TABLE:
             wrong.append(f'no material "{w["pattern"]}"')
@@ -177,7 +182,10 @@ def put_person(blocks, meshes, name):
     for o in orders(recipe):
         shape = f'{name}.{o.name}' if o.own else f'{o.name}.{o.key}'
         if shape not in meshes:
-            meshes[shape] = dict(bounds=BOUNDS, lods=[put_part(blocks, o.make(far), far) for far in (False, True)])
+            made = [o.make(far) for far in (False, True)]
+            if not any(map(len, made)):
+                continue                        # all of the hair is under a scarf
+            meshes[shape] = dict(bounds=BOUNDS, lods=[put_part(blocks, p, far) for far, p in enumerate(made)])
         for far in (0, 1):
             count[far] += meshes[shape]['lods'][far]['i'][1] // 3
         parts.append(dict(part=o.name, shape=shape, inks=o.look.inks, **({'pattern': o.look.pattern} if o.look.pattern else {})))

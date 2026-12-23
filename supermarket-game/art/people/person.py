@@ -9,16 +9,18 @@ import numpy as np
 import body
 import hair as hairdresser
 import hands
+import headwear
 import items
+import gowns
+import knitwear
+import outdoors
 import wardrobe
 import weights
 from cache import remember
-from cloth import GAME, MATERIALS, Part, is_far, join, level
+from cloth import GAME, MATERIALS, Part, is_far, join, level, sunk
 from head import head_of
 from rig import SPECS, Build
 from rot import euler, rx, rz
-
-BARE = {'rolled': 0.285, 'short': 0.330, 'long': 0.034}
 
 
 def load(name):
@@ -26,9 +28,18 @@ def load(name):
     return {**json.load(open(os.path.join(SPECS, name + '.json'))), 'id': name}
 
 
-def _head_skin(numbers, triangles, throat, hidden):
+def shaped(r):
+    """A recipe whose build and posture are written out: those of its `base`, with its own numbers in place of the common ones."""
+    own = r.get('build', {})
+    base = json.load(open(os.path.join(SPECS, 'builds.json')))[own['base']] if 'base' in own else {}
+    return {**r, 'build': {'scale': {**base.get('scale', {}), **own.get('scale', {})}}, 'posture': {**base.get('posture', {}), **r.get('posture', {})}}
+
+
+def _head_skin(numbers, triangles, throat, hidden, hat=None):
+    """hidden: style and numbers of hair that covers the skull; hat: the same of something worn on top."""
     h = head_of(numbers)
-    p = h.skin(triangles, throat, hide=hidden and _scalp(numbers, hidden))
+    over = [f for f in (hidden and _scalp(numbers, hidden), hat and _covers(numbers, hat)) if f]
+    p = h.skin(triangles, throat, hide=(lambda q: np.min([f(q) for f in over], axis=0)) if over else None, pieces=2 if hat else 1)
     n = p.n
     mid = (p.mark & 1) > 0
     p.v[mid, 0] = 0
@@ -42,6 +53,11 @@ def _head_skin(numbers, triangles, throat, hidden):
 def _scalp(numbers, hidden):
     style, more = hidden
     return remember_volume(numbers, style, more)
+
+
+def _covers(numbers, hat):
+    kind, more = hat
+    return headwear.HATS[kind](head_of(numbers), None, **more)
 
 
 _volumes = {}
@@ -72,8 +88,8 @@ def head_weights(h, v):
     return w
 
 
-def _face(numbers):
-    """Eyes, lids and brows of one side with their twins."""
+def _face(numbers, hat=None, ears=True):
+    """Eyes, lids, brows and ears of one side with their twins. Ears under a scarf or under long hair are left out."""
     h, far = head_of(numbers), is_far()
     parts = []
     J = weights.J
@@ -81,10 +97,11 @@ def _face(numbers):
     def fixed(v, t, n, mat, slot, joint, uv=None, flags=0):
         p = Part(v, t, n, uv, mat, slot, flags=flags).hold(joint)
         return p
-    v, t, n, openness = h.ear(6 if far else 12)
-    a = fixed(v, t, n, 'skin', 1, 'head', np.stack([h.warmth(v), v[:, 1]], 1))
-    a.open[:] = openness
-    parts += [a, a.flipped()]
+    if ears and (not hat or _covers(numbers, hat).beyond(h.ear_at[None])[0] > 0):
+        v, t, n, openness = h.ear(6 if far else 12)
+        a = fixed(v, t, n, 'skin', 1, 'head', np.stack([h.warmth(v), v[:, 1]], 1))
+        a.open[:] = openness
+        parts += [a, a.flipped()]
     v, t, n = h.eye(*((3, 7) if far else (4, 12)))
     e = fixed(v, t, n, 'eye', 0, 'head')
     parts += [e, e.flipped()]
@@ -99,10 +116,10 @@ def _face(numbers):
     return join(*parts)
 
 
-def _mouth(numbers, triangles, throat, hidden):
+def _mouth(numbers, triangles, throat, hidden, hat=None):
     """The patch that carries the drawn mouth. It takes shade, warmth and joints from the skin it lies on, so that nobody
     sees where it ends. Its first coordinates belong to the drawing, so the warmth goes where others keep their edge."""
-    skin = remember(_head_skin, numbers, triangles, throat, hidden, tag='far' if is_far() else '')
+    skin = remember(_head_skin, numbers, triangles, throat, hidden, *([hat] if hat else []), tag='far' if is_far() else '')
     v, t, uv, under, share = head_of(numbers).mouth(skin.v, skin.t, *((3, 3, 0.0025) if is_far() else (6, 5)))
     take = lambda x: np.einsum('pk,pk...->p...', share, x[skin.t[under]])
     n = take(skin.n)
@@ -111,12 +128,22 @@ def _mouth(numbers, triangles, throat, hidden):
     return m
 
 
-def _hair(numbers, style, fine, more):
-    return hairdresser.STYLES[style](head_of(numbers), fine, **more)
+def _hair(numbers, style, fine, more, hat=None):
+    with hairdresser.below(hat and _covers(numbers, hat)):
+        return hairdresser.STYLES[style](head_of(numbers), fine, **more)
+
+
+def _hat(numbers, kind, fine, more):
+    return headwear.HATS[kind](head_of(numbers), fine, **more)
 
 
 def _beard(numbers, style, fine, more):
-    return hairdresser.moustache(head_of(numbers), fine, kind=style, **more)
+    h = head_of(numbers)
+    if style not in hairdresser.BEARDS:
+        return hairdresser.moustache(h, fine, kind=style, **more)
+    p = hairdresser.beard(h, fine, kind=style, **more)
+    p.w = head_weights(h, p.v)              # it goes with the chin when somebody talks
+    return p
 
 
 def _hands(bare):
@@ -137,8 +164,13 @@ def _item(numbers, kind, more, bun):
     raise KeyError(kind)
 
 
+def tailor(kind):
+    """The function that makes a garment."""
+    return next(getattr(room, kind) for room in (wardrobe, knitwear, outdoors, gowns) if hasattr(room, kind))
+
+
 def _garment(kind, fine, more):
-    return getattr(wardrobe, kind)(**more, **({'fine': fine} if fine else {}))
+    return tailor(kind)(**more, **({'fine': fine} if fine else {}))
 
 
 class Look:
@@ -149,10 +181,8 @@ class Look:
 
 
 #: Share of its triangles that a piece keeps for people far away.
-LIGHT = dict(head=0.30, mouth=0.30, hair=0.42, beard=0.45, shoe=0.30, apron=0.40)
+LIGHT = dict(head=0.30, mouth=0.30, hair=0.42, beard=0.45, hat=0.50, shoe=0.30, boot=0.30, apron=0.40)
 CLOTHES = 0.44
-#: The light version throws the shadow for both. It lies this far (metres) inside the other, or it would shade it in patches.
-INSIDE = 0.005
 
 
 class Order:
@@ -168,12 +198,9 @@ class Order:
             parts = []
             for fn, args, code in self.steps:
                 args = [x.of(LIGHT.get(self.name, CLOTHES) if far else 1.0) if isinstance(x, Fine) else x for x in args]
-                parts.append(remember(fn, *args, code=code, tag='far' if far else ''))
-        part = mend(join(*parts))
-        if far:
-            thick = ~np.isin(part.mat[:, 0], [MATERIALS.index(k) for k in ('metal', 'wood', 'glass')])
-            part.v = part.v - part.n * INSIDE * thick[:, None]
-        return part
+                p = remember(fn, *args, code=code, tag='far' if far else '')
+                parts.append(sunk(p) if far and fn is not _face else p)         # eyes and brows would become too small
+        return mend(join(*parts))
 
     @property
     def key(self):
@@ -197,28 +224,36 @@ def _shock(r):
 
 def orders(r):
     """The pieces of a recipe, from the skin outwards."""
-    num, wear, hs = r['head'], r.get('wear', []), r.get('hair')
-    sleeves = next((w.get('with', {}).get('sleeves') for w in wear if w['part'] in ('shirt', 'dress')), 'long')
+    num, wear, hs = r['head'], wardrobe.beneath(r.get('wear', [])), r.get('hair')
+    throat, bare = wardrobe.leaves(wear)
+    face = [num, Fine(r.get('fine', 1300)), r.get('throat', throat)]
     more = (hs or {}).get('with', {})
     hidden = (hs['style'], more) if hs and hs['style'] in hairdresser.COVERS else None
+    hat = r.get('hat')
+    under = [[hat['part'], hat.get('with', {})]] if hat else []
+    long = bool(hs and hs['style'] in hairdresser.OVER_EARS)
     skin = r['skin']
     brows = r.get('brows', hs['ink'] if hs else 'soot')
-    out = [Order('head', Look([skin, brows]), (_head_skin, [num, Fine(r.get('fine', 1300)), r.get('throat', 1.300), hidden], None), (_face, [num], None), own=True),
-           Order('mouth', Look([skin]), (_mouth, [num, Fine(r.get('fine', 1300)), r.get('throat', 1.300), hidden], None), own=True),
-           Order('hands', Look([skin]), (_hands, [r.get('bare', BARE[sleeves])], None))]
+    out = [Order('head', Look([skin, brows]), (_head_skin, [*face, hidden, *under], None), (_face, [num, *(under or [None] * long), *[False] * long], None), own=True),
+           Order('mouth', Look([skin]), (_mouth, [*face, hidden, *under], None), own=True),
+           Order('hands', Look([skin]), (_hands, [r.get('bare', bare)], None))]
     bun = None
     if hs:
-        out.append(Order('hair', _shock(hs), (_hair, [num, hs['style'], Fine(hs.get('fine', 600)), more], None), own=True))
+        out.append(Order('hair', _shock(hs), (_hair, [num, hs['style'], Fine(hs.get('fine', 600)), more, *under], None), own=True))
         if hs['style'] == 'bun':
             bun = hairdresser.volume_of(head_of(num), 'bun', **more).bun
     if r.get('beard'):
         q = r['beard']
         out.append(Order('beard', _shock(q), (_beard, [num, q['style'], Fine(q.get('fine', 150)), q.get('with', {})], None), own=True))
     for w in wear:
-        make = getattr(wardrobe, w['part'])
+        make = tailor(w['part'])
         usual = inspect.signature(make).parameters.get('fine')
         fine = usual and Fine(w.get('fine', usual.default))
-        out.append(Order(w['part'], Look(w['inks'], w.get('pattern')), (_garment, [w['part'], fine, w.get('with', {})], make)))
+        inks = [skin, *w['inks']] if w['part'] == 'legs' else w['inks']
+        out.append(Order(w['part'], Look(inks, w.get('pattern')), (_garment, [w['part'], fine, w.get('with', {})], make)))
+    if hat:
+        fine = Fine(hat.get('fine', inspect.signature(headwear.HATS[hat['part']]).parameters['fine'].default))
+        out.append(Order('hat', Look(hat['inks'], hat.get('pattern')), (_hat, [num, hat['part'], fine, hat.get('with', {})], None), own=True))
     for w in r.get('items', []):
         out.append(Order(w['part'], Look(w['inks']), (_item, [num, w['part'], w.get('with', {}), bun], None), own=True))
     return out
@@ -227,7 +262,7 @@ def orders(r):
 class Person:
     def __init__(self, recipe, far=False):
         """far: the light version."""
-        r = self.recipe = recipe if isinstance(recipe, dict) else load(recipe)
+        r = self.recipe = shaped(recipe if isinstance(recipe, dict) else load(recipe))
         self.head = head_of(r['head'])
         b = r.get('build', {})
         self.build = Build(body.RIG, b.get('scale'), self.head.pivots())

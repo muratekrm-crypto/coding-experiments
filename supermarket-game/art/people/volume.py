@@ -190,7 +190,8 @@ class Globe:
 
 
 def smin(a, b, k):
-    if k <= 0:
+    """The nearer of two, melted together where they differ by less than k (one number, or one per point)."""
+    if np.ndim(k) == 0 and k <= 0:
         return np.minimum(a, b)
     h = np.maximum(k - np.abs(a - b), 0) / k
     return np.minimum(a, b) - h * h * k * 0.25

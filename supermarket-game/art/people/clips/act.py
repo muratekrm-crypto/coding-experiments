@@ -354,20 +354,26 @@ def falls(push, loop, quick=9.0, damped=0.8, steps=6):
 
 
 def hang(world, loop, slack=np.radians(5.0)):
-    """Cloth round the legs. The front is pushed by a thigh that comes forward, the back by one that goes back, each side
-    for itself; for the rest it hangs straight down. Nothing here depends on how the hips are turned or bent.
-    slack: how far a leg swings inside the cloth before it touches it."""
+    """Cloth round the legs. The front is pushed by a thigh that comes forward, the back by one that goes back, or by the heel
+    of somebody who crouches, each side for itself; for the rest it hangs straight down. Nothing here depends on how the
+    hips are turned or bent. slack: how far a leg swings inside the cloth before it touches it."""
     J = RIG.index
     ahead = unit(world[:, J['pelvis'], :, 2] * [1, 0, 1])
     left = np.cross([0.0, 1, 0], ahead)
     H = np.stack([left, np.broadcast_to([0.0, 1, 0], left.shape), ahead], -1)
+    under = {}
+    for s, _ in SIDES:
+        heel = sum(world[:, J[f'{a}_{s}']] @ b for a, b in (('thigh', RIG.offset[J[f'calf_{s}']]), ('calf', RIG.offset[J[f'foot_{s}']]), ('foot', np.array([0, -0.03, -0.085]))))
+        near = np.clip((0.58 - np.linalg.norm(heel, axis=1)) / 0.16, 0, 1)              # only a deep bend brings it under the cloth
+        under[s] = near * np.arctan2(-np.sum(heel * ahead, 1), -heel[:, 1])
     for s, m in SIDES:
         d = -world[:, J[f'thigh_{s}'], :, 1]
         x, y, z = np.sum(d * left, 1) * m, d[:, 1], np.sum(d * ahead, 1)
         swing = np.arctan2(z, -y)
         wide = np.degrees(falls(0.8 * np.arctan2(x, np.hypot(y, z)), loop))
-        for name, way in (('front', 1), ('back', -1)):
-            angle = np.degrees(falls(way * swing - slack, loop)) * way
+        heels = np.maximum(under[s], 0.8 * np.maximum(under['l'], under['r']))
+        for name, way, push in (('front', 1, swing - slack), ('back', -1, np.maximum(-swing - slack, heels))):
+            angle = np.degrees(falls(push, loop)) * way
             world[:, J[f'skirt_{name}_{s}']] = H @ rx(-angle) @ rz(m * wide)
 
 

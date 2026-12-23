@@ -13,8 +13,8 @@
   },
   "resting": { "brow_l": [4, 7], "brow_r": [0, 9] },
   "mouth": "rest",
-  "hair": { "style": "wreath", "ink": "steel", "second": "oat", "fine": 500 },
-  "beard": { "style": "brush", "ink": "steel", "second": "oat" },
+  "hair": { "style": "wreath", "ink": "clay", "second": "milk", "fine": 500 },
+  "beard": { "style": "brush", "ink": "clay", "second": "milk" },
   "build": {
     "scale": {
       "pelvis": [0.92, 1, 0.92], "spine_01": [0.9, 1.06, 0.9], "spine_02": [0.88, 1.06, 0.9], "spine_03": [0.88, 1.06, 0.92], "belly": [1, 1, 1.1],
@@ -27,7 +27,6 @@
   "posture": { "spine_02": [7, 0, 0], "spine_03": [11, 0, 0], "neck": [12, 0, 0], "head": [-25, 0, 0], "clavicle_l": [0, 0, -7] },
   "idle": "idle_behind",
   "walk": "walk_old",
-  "throat": 1.3,
   "fine": 1170,
   "wear": [
     { "part": "shirt", "inks": ["milk", "milk", "oat"], "fine": 150, "with": { "neck": "collar", "sleeves": "long", "under": true } },

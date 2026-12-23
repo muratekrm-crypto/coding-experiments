@@ -1,12 +1,28 @@
 """Hair, beards and moustaches: thick locks that follow the skull, melted together like modelling clay.
 Every style is built for the head it sits on, so it fits every head. A lock is thin where it leaves the skin and
 grows full later; that, an uneven line and a few loose ends are what keeps hair from looking like a cap."""
+from contextlib import contextmanager
+
 import numpy as np
 
 from cloth import Dress, Part, is_far, join, nothing, sew
 from head import EYES
 from items import rod
-from volume import along, capsule, curve, ellipsoid, gradient, groove, path, ramp, settle, smin, union
+from mesher import Gone
+from volume import Stack, curve, ellipsoid, gradient, groove, path, ramp, smin, union
+
+
+_hat = {'on': None}
+
+
+@contextmanager
+def below(cover):
+    """While this lasts, hair is made for a head with a hat on it: `cover` is the volume where the hat lies."""
+    before, _hat['on'] = _hat['on'], cover
+    try:
+        yield
+    finally:
+        _hat['on'] = before
 
 
 class Scalp:
@@ -83,18 +99,47 @@ class Scalp:
         return uv
 
 
+def _parted(parting, back=-0.045):
+    """Grain of hair that falls to both sides of a parting, `parting` metres left of the middle, and behind from the whorl."""
+    def uv(p):
+        x, z = p[:, 0] - parting, p[:, 2] - back
+        return np.stack([np.where(z > 0, z, 0.075 * np.arctan2(z, np.abs(x) + 1e-6)), p[:, 1] - 0.5 * np.abs(x)], 1)
+    return uv
+
+
+def _tousled(s, back=-0.040, wave=0.0):
+    """Grain of hair that falls from the whorl in all directions."""
+    whorl = s.c + [0.006, 0.10, back]
+
+    def uv(p):
+        q = p - whorl
+        far = np.linalg.norm(q, axis=1)
+        return np.stack([np.arctan2(q[:, 0], q[:, 2]) * 0.085 + wave * np.sin(far * 60), far], 1)
+    return uv
+
+
 def _mirror(f):
     return lambda p: f(np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1))
 
 
-def _finish(head, f, lo, hi, fine, small=0.0065, large=0.035, wish=None, sink=0.0035, step=0.0055, half=True, joint='head', spread=0.012, slot=1, grain=None):
+def _finish(head, f, lo, hi, fine, small=0.0065, large=0.035, wish=None, sink=0.0035, step=0.0055, half=True, joint='head', spread=0.012, slot=1, grain=None, seams=()):
     uv = grain or (lambda q: np.stack([q[:, 2], q[:, 1]], 1))
     if is_far():
         fine_hair = f
         f = lambda p: fine_hair(p) - 0.003          # or the thin edge sinks into the coarse skull
-    p = sew(f, lo, hi, step, fine / 2 if half else fine, cuts=[(lambda q: -sink - head.volume(q), None)], half=half,
-            region=lambda c: np.zeros(len(c), int), dress=(Dress(uv, 'hair', slot),),
-            around=lambda q: np.minimum(f(q), head.volume(q)), small=small, large=large, wish=wish, spread=spread, pieces=4)
+    cuts, near = [(lambda q: -sink - head.volume(q), None)], [f, head.volume]
+    hat = _hat['on']
+    if hat:
+        free = f
+        f = lambda p: np.maximum(free(p), hat.solid(p) + 0.001 - 0.7 * np.maximum(hat.beyond(p), 0))         # pressed flat at the edge
+        cuts.append((lambda q: -hat.beyond(q) - (0.020 if is_far() else 0.007), None))                                               # under which it goes on a little
+        near.append(hat)
+        fine *= 0.6
+    try:
+        p = sew(f, lo, hi, step, fine / 2 if half else fine, cuts=cuts, seams=seams, half=half, region=lambda c: np.zeros(len(c), int), dress=(Dress(uv, 'hair', slot),),
+                around=lambda q: np.min([g(q) for g in near], axis=0), small=small, large=large, wish=wish, spread=spread, pieces=4)
+    except Gone:
+        return nothing()            # all of it is under the scarf
     return p.hold(joint)
 
 
@@ -103,6 +148,8 @@ def strand(points, thick, thin=0.0009, sides=3, rings=7, slot=1):
     if is_far():
         return nothing()
     line = curve(points, 8)
+    if _hat['on'] and _hat['on'].beyond(line).min() < 0.003:
+        return nothing()
     line = line[np.round(np.linspace(0, len(line) - 1, rings)).astype(int)]
     p = rod(line, [thick * 0.8, thick, thick * 0.85, thick * 0.5, thin], sides, mat='hair', slot=slot, caps=False)
     s = np.repeat(np.arange(len(p.v) // sides), sides) * 0.012
@@ -242,8 +289,187 @@ def moustache(head, fine=150, wide=1.0, thick=1.0, droop=0.0, kind='brush'):
     return p
 
 
-STYLES = {'bun': bun, 'wreath': wreath}
-COVERS = {'bun'}            # styles that hide the skin of the skull
+def short(head, fine=620, parting=32, full=1.0, line=0.0):
+    """A short cut: swept over from a parting, cropped at the sides, tapering into the nape. line: how far the hairline has
+    gone back, degrees."""
+    s = Scalp(head)
+    k = parting
+    locks = [s.comb([(a, b, c, h * (full if h > 5 else 1)) for a, b, c, h in q]) for q in (
+        # from the parting over the top to the right: a wave over the forehead, then flatter and flatter
+        [(k - 2, 49 + line, 7, 2), (k - 16, 53 + line, 15, 14), (-6, 51 + line, 18, 23), (-30, 43 + line, 17, 21), (-52, 33 + line / 2, 14, 14), (-67, 21, 10, 6), (-78, 8, 7, 2)],
+        [(k - 1, 64, 7, 2), (4, 69, 16, 16), (-36, 63, 18, 20), (-70, 46, 17, 14), (-86, 29, 13, 8), (-94, 13, 8, 3)],
+        [(k, 82, 8, 3), (-60, 86, 17, 14), (-112, 70, 18, 15), (-116, 48, 16, 11), (-116, 26, 13, 7), (-113, 6, 9, 2)],
+        # the smaller half
+        [(k + 3, 49 + line, 7, 2), (k + 15, 43 + line / 2, 13, 12), (60, 33, 14, 13), (75, 20, 11, 8), (83, 8, 7, 2.5)],
+        [(k + 4, 65, 7, 2), (58, 60, 15, 13), (86, 46, 15, 13), (98, 29, 13, 8), (103, 12, 8, 2.5)],
+        [(k + 8, 84, 8, 3), (112, 74, 16, 14), (126, 54, 15, 11), (128, 31, 13, 7), (126, 8, 9, 2)],
+        # down from the whorl
+        [(178, 78, 13, 6), (178, 58, 16, 13), (180, 36, 15, 11), (181, 12, 13, 8), (181, -12, 10, 5), (181, -30, 7, 1.5)],
+        [(158, 75, 13, 6), (150, 52, 15, 13), (150, 28, 14, 9), (151, 4, 12, 6), (152, -21, 8, 2)],
+        [(-158, 75, 13, 6), (-150, 52, 15, 13), (-149, 28, 14, 9), (-150, 4, 12, 6), (-151, -21, 8, 2)])]
+    up = lambda *q: [(a, b + line * max(0, np.cos(np.radians(a)))) for a, b in q]
+    cap = s.cap(0.0020, 0.0052, up((-180, -37), (-156, -37), (-130, -34), (-112, -26), (-102, -14), (-95, -2), (-89, 2), (-83, -3), (-79, -14), (-73, -12), (-68, 8), (-60, 22), (-44, 33), (-20, 40),
+                                   (0, 41), (k, 45), (k + 12, 40), (54, 29), (64, 14), (72, -10), (78, -14), (83, -3), (89, 2), (95, -1), (102, -14), (112, -26), (130, -34), (156, -38), (180, -37)))
+    under = union(0.0028, *locks)
+    f = lambda p: smin(under(p), cap(p), 0.005)
+    return f if fine is None else _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=_parted(0.115 * np.sin(np.radians(parting))))
+
+
+def mop(head, fine=640, wild=1.0, long=1.0, full=1.0):
+    """Hair that has been slept on: tufts from one whorl in all directions, a ragged fringe, and one that stands up."""
+    s = Scalp(head)
+    locks = []
+    for i in range(15):
+        w = -180 + 24 * i + 7 * np.sin(2.3 * i + 0.4)
+        a, j = abs(w), np.sin(3.7 * i + 1.0)
+        end = np.interp(a, [0, 40, 62, 80, 108, 130, 180], [24, 24, 12, 0, -14, -30, -36]) * 1.0 + 4 * j
+        end = 40 - (40 - end) * long
+        turn = wild * (13 if i % 2 else -9) * (1 + 0.4 * j)
+        mid = 0.5 * (62 + end)
+        lift = 0.010 * full
+        locks.append(s.lock([(w * 0.55 + 70 * np.sign(w) * (a > 70), 74, 0.001), (w * 0.94, 60, lift), (w, mid, lift * 1.25), (w + 0.5 * turn, end + 12, lift * (0.95 + 0.4 * wild * (i % 3 == 1))), (w + turn, end, 0.003 + 0.006 * wild * (i % 3 == 1))],
+                            [0.012, 0.0185, 0.0200, 0.0150, 0.0035], 3))
+    # over the top, across the whorl
+    for w, a, b in ((-20, 78, 58), (100, 80, 56), (-130, 80, 58)):
+        locks.append(s.lock([(w + 180, a, 0.004), (w, 86, 0.014 * full), (w, 0.5 * (a + b), 0.013 * full), (w + 10 * wild, b, 0.008 * full)], [0.014, 0.0205, 0.0195, 0.0100], 3))
+    # the one that stands up
+    locks.append(s.lock([(150, 70, 0.006), (168, 76, 0.017 * wild + 0.003), (205, 80, 0.032 * wild)], [0.0105, 0.0090, 0.0028], 3))
+    cap = s.cap(0.0030, 0.0100 * full, [(-180, -36), (-152, -36), (-126, -30), (-108, -18), (-98, -6), (-90, -1), (-82, -4), (-76, -8), (-70, 6), (-60, 22), (-40, 34), (0, 40), (40, 34),
+                                        (60, 22), (70, 6), (76, -8), (82, -4), (90, -1), (98, -6), (108, -18), (126, -30), (152, -36), (180, -36)], rough=2.0)
+    under = union(0.0045, *locks)
+    f = lambda p: smin(under(p), cap(p), 0.007)
+    return f if fine is None else _finish(head, f, (-0.19, 1.36, -0.26), (0.19, 1.94, 0.23), fine, half=False, grain=_tousled(s, wave=0.006 * wild))
+
+
+def bob(head, fine=720, long=0.0, parting=0.030, fringe=0.0, full=1.0, flip=0.0, strands=1.0):
+    """Straight hair that hangs to the jaw, parted `parting` metres left of the middle. long: metres longer (or shorter);
+    fringe: 1 cuts it straight above the brows; flip: metres that the ends turn outwards."""
+    W, D, k = head.W, head.D, head.r['height']
+    end = head.chin + 0.030 - long
+    back = -0.045
+    side = 0.1130 * W + 0.0150 * full
+    rows = [(end, side - 0.005 + flip, 0.082 * D + flip, back - 0.004), (end + 0.030, side + 0.002 + 0.35 * flip, 0.088 * D, back - 0.002), (EYES - 0.030, side + 0.002, 0.090 * D, back - 0.002), (EYES + 0.050, side - 0.012, 0.088 * D, back)]
+    curtain = Stack(rows)
+
+    def flow(p):
+        """Which lock a hair belongs to; it stays the same all along the hair. They come from the parting in front and from the
+        whorl at the back, where both sides meet at 0."""
+        x, z = p[:, 0] - parting, p[:, 2] - back
+        q = np.where(z > 0, z, 0.075 * np.arctan2(z, np.abs(x) + 1e-6)) + 0.1178
+        return (q + 0.010 * np.sin(q * 41) * np.where(x < 0, 1, -0.6) * np.minimum(q / 0.03, 1)) / 0.0500
+
+    def solid(p):
+        q = flow(p)
+        comb = strands * 0.0050 * (np.abs(np.sin(np.pi * q)) ** 0.7 - 0.72)
+        top = head.base(p) - 0.0145 * full * (0.75 + 0.25 * ramp(EYES + 0.13 * k - p[:, 1], 0, 0.06)) + 0.0060 * np.exp(-0.5 * ((p[:, 0] - parting) / 0.0060) ** 2) * ramp(p[:, 2], -0.030, 0.0) * ramp(p[:, 1], EYES + 0.07, EYES + 0.11)
+        d = smin(top, curtain(p), 0.030)
+        ends = end + 0.0060 * np.abs(np.cos(np.pi * q)) - p[:, 1]
+        return -smin(-(d - comb * ramp(p[:, 1], EYES + 0.165 * k, EYES + 0.120 * k)), -ends, 0.006)
+    # what is left free of the face: an egg, open downwards; its top is the hairline or the fringe
+    crown = 0.104 * k * (1 - fringe) + 0.050 * k * fringe
+    egg = ellipsoid((parting * 0.35 * (1 - fringe), EYES - 0.030, 0.130 * D), (0.0880 * W, 0.030 + crown, 0.100 * D))
+    chin = lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) - 0.0800 * W, 0.030 * D - p[:, 2]), p[:, 1] - EYES + 0.030)
+    brows = lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) - 0.0780 * W, 0.045 - p[:, 2]), p[:, 1] - EYES - 0.050 * k)
+
+    def f(p):
+        free = np.minimum(egg(p), chin(p))
+        if fringe:
+            free = np.minimum(free, brows(p))
+        return -smin(-solid(p), free, 0.008)
+    if fine is None:
+        return f
+    valleys = lambda p: np.sin(np.pi * flow(p)) * np.clip((p[:, 0] - parting) / 0.004, -1, 1)
+    grain = lambda p: np.stack([0.05 * flow(p), p[:, 1] + 0.5 * np.abs(p[:, 0])], 1)
+    return _finish(head, f, (-0.19, end - 0.02, -0.25), (0.19, 1.92, 0.22), fine, half=False, grain=grain, seams=() if is_far() else (valleys,))
+
+
+def curls(head, fine=800, size=1.0, full=1.0, line=0.0):
+    """Curls, each a ball of its own on a layer of short hair. size: of the balls; full: how far they stand off. line: degrees
+    the hairline has gone back."""
+    s = Scalp(head)
+    way, low = zip(*[(-180, -30), (-140, -30), (-112, -20), (-98, -4), (-88, 6), (-76, 2), (-66, 18), (-40, 40 + line), (0, 46 + line), (40, 40 + line), (66, 18), (76, 2), (88, 6), (98, -4), (112, -20), (140, -30), (180, -30)])
+    cap = s.cap(0.0030, 0.0040 + (0.0200 if is_far() else 0.0090) * full, list(zip(way, low)))
+    if fine is None:
+        return cap
+    if is_far():
+        lumps = lambda p: cap(p) - 0.0040 * np.sin(p[:, 0] * 130) * np.sin(p[:, 1] * 130 + 1) * np.sin(p[:, 2] * 130)
+        return _finish(head, lumps, (-0.19, 1.36, -0.26), (0.19, 1.94, 0.23), fine, half=False)
+    n = int(round(84 / size ** 1.7))
+    hat, balls = _hat['on'], []
+    for i in range(n):
+        up = np.degrees(np.arcsin(1 - 2 * (i + 0.5) / n))
+        w = (i * 137.508 + 180) % 360 - 180
+        above = up - np.interp(w, way, low)
+        if above < 5:
+            continue
+        near = min(1, above / 24)
+        r = 0.0345 * size * (1 + 0.10 * np.sin(2.4 * i)) * (0.70 + 0.30 * near)
+        c = s.at(w, up, 0.010 * full * near - 0.46 * r + 0.004 * np.sin(5.1 * i + 1))
+        if hat and hat.beyond(c[None])[0] < 0.4 * r:
+            continue
+        balls.append((c, r, i))
+    base = _finish(head, cap, (-0.17, 1.36, -0.25), (0.17, 1.92, 0.22), max(fine - 21 * len(balls), 90), half=False)
+    return join(base, *[_ball(c, r, c - s.c, 0.7 * i) for c, r, i in balls]).hold('head')
+
+
+def _ball(c, r, out, turn):
+    """The outer half of a curl, a little wound up."""
+    sides, rings = 7, [0.0, 0.62, 1.22]
+    z = out / np.linalg.norm(out)
+    x = np.cross([0.0, 1.0, 0.0], z)
+    x = x / np.linalg.norm(x) if np.linalg.norm(x) > 1e-6 else np.array([1.0, 0.0, 0.0])
+    y = np.cross(z, x)
+    n = [z[None]]
+    for k, a in enumerate(rings[1:]):
+        w = 2 * np.pi * (np.arange(sides) + 0.5 * k) / sides + turn
+        n.append(np.sin(a) * (np.cos(w)[:, None] * x + np.sin(w)[:, None] * y) + np.cos(a) * z)
+    n = np.concatenate(n)
+    j, i = np.arange(sides), (np.arange(sides) + 1) % sides
+    t = [np.stack([0 * j, 1 + j, 1 + i], 1), np.stack([1 + j, 1 + sides + j, 1 + i], 1), np.stack([1 + i, 1 + sides + j, 1 + sides + i], 1)]
+    flat = (n - z * (n @ z)[:, None]) @ np.stack([x, y], 1)
+    uv = np.stack([np.arctan2(flat[:, 1], flat[:, 0]) * 0.008 + 0.013 * turn, np.linalg.norm(flat, axis=1) * r], 1)
+    p = Part(c + n * r * np.array([1.0, 0.92, 1.0]), np.concatenate(t), n, uv, 'hair', 1)
+    p.open[:] = 0.45 + 0.55 * np.clip(n @ z, 0, 1)
+    return p
+
+
+def beard(head, fine=360, long=0.0, full=1.0, kind='full', lip='brush'):
+    """A beard of one piece with carved strands. kind: 'full' from ear to ear, 'chin' for the chin alone. long: metres that hang
+    below the chin. lip: the moustache that goes with it, or None."""
+    W, m, chin = head.W, head.mouth_at, head.chin - head.r['chin_drop']
+    x, y = zip(*{'full': [(0, m + 0.012), (0.018, m + 0.011), (0.032, m + 0.004), (0.056, m + 0.012), (0.082, m + 0.036), (0.100, EYES - 0.024), (0.114, EYES + 0.012), (0.140, EYES + 0.014)],
+                 'chin': [(0, m - 0.012), (0.024, m - 0.010), (0.036, m - 0.020), (0.050, m - 0.060), (0.140, m - 0.090)]}[kind])
+    x = np.array(x) * W
+    front = head.face(0.0, chin + 0.014, head.base)[2]
+    behind = 0.004 if kind == 'full' else front - 0.062
+    body_ = ellipsoid((0, chin + 0.010 - 0.45 * long, front - 0.022), ((0.056 if kind == 'full' else 0.034) * W * (0.6 + 0.4 * full), 0.030 + 0.62 * long, 0.034 * full))
+
+    def f(p):
+        a = np.abs(p[:, 0])
+        inside = np.interp(a, x, y) - p[:, 1]
+        hole = np.sqrt((p[:, 0] / 0.0250) ** 2 + ((p[:, 1] - m + 0.0035) / 0.0100) ** 2)
+        inside = np.minimum(inside, (hole - 1) * 0.010 + 10 * np.maximum(0.03 - p[:, 2], 0))
+        inside = np.minimum(inside, p[:, 2] - behind - 0.6 * np.maximum(chin + 0.02 - p[:, 1], 0))        # it ends before the ear
+        t = 0.0018 + 0.0105 * full * ramp(inside, 0, 0.024) * (1 - 0.45 * ramp(a, 0.075 * W, 0.110 * W))
+        d = head.base(p) - t
+        d = smin(d, np.maximum(body_(p), -inside), 0.026)
+        fan = np.arctan2(p[:, 0], m + 0.10 - p[:, 1])
+        d = d - 0.0022 * (np.abs(np.sin(fan * 15 + 0.6 * np.sin(fan * 9 + 60 * p[:, 1]))) - 0.6) * ramp(inside, 0.004, 0.018)
+        return -smin(-d, inside, 0.0030)
+    if kind == 'full':
+        under = lambda p: np.maximum(f(p), chin - 0.016 - long * 1.2 - p[:, 1])
+    else:
+        under = f
+    parts = [_finish(head, under, (-0.02, chin - 0.05 - long * 1.2, -0.02), (0.15, EYES + 0.03, 0.19), fine, small=0.0055, large=0.026, step=0.0042, grain=lambda p: np.stack([0.09 * np.arctan2(p[:, 0], m + 0.10 - p[:, 1]), p[:, 1]], 1))]
+    if lip:
+        parts.append(moustache(head, 130, kind=lip))
+    return join(*parts)
+
+
+STYLES = {'bun': bun, 'wreath': wreath, 'short': short, 'mop': mop, 'bob': bob, 'curls': curls}
+COVERS = {'bun', 'short', 'mop', 'bob', 'curls'}            # styles that hide the skin of the skull
+BEARDS = {'full', 'chin'}                                   # everything else is a moustache
+OVER_EARS = {'bob'}
 
 
 def volume_of(head, style, **more):

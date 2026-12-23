@@ -61,7 +61,7 @@ def field(p, skirt=0.0, belly=1.0):
         th = ramp(low, -0.055, 0.105) * (1 - on)              # wrists hang at the height of the thighs
         h = 0.044 + 0.022 * (1 - ramp(q[:, 2], -0.036, 0.044))
         knee = ramp((0.476 - q[:, 1] - 0.10 * (q[:, 2] - 0.006)) / h, -1, 1)
-        foot = ramp(0.092 - q[:, 1], -0.040, 0.020)
+        foot = ramp(0.100 - q[:, 1], -0.040, 0.020)
         leg = th * ramp(q[:, 0], -0.012, 0.012) * (1 - skirt)
         w[:, J[f'thigh_{s}']] += leg * (1 - knee)
         w[:, J[f'calf_{s}']] += leg * knee * (1 - foot)

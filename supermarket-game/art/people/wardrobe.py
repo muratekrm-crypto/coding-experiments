@@ -10,6 +10,53 @@ from volume import Stack, bell, both, capsule, cut, ellipsoid, gradient, ramp, s
 
 HEM = (0.0045, 0.026)
 
+#: Metres of bare arm above the wrist.
+BARE = {'long': 0.034, 'rolled': 0.278, 'short': 0.330}
+#: Neck, depth of its opening and sleeves of whatever is worn next to the skin, if a recipe says nothing.
+USUAL = {'shirt': ('collar', 1.238, 'long'), 'dress': ('collar', 1.238, 'short'), 'boilersuit': ('open', 1.215, 'long'), 'jumper': ('round', 1.215, 'long')}
+
+
+def leaves(wear):
+    """What clothes leave of the skin: down to which height one sees the throat, and how much of the arm. The skin goes on
+    a little way under the cloth."""
+    throat, bare = 1.200, 0.330
+    for w in wear:
+        more = w.get('with', {})
+        if w['part'] in USUAL:
+            neck, low, sleeves = (more.get(k, v) for k, v in zip(('neck', 'low', 'sleeves'), USUAL[w['part']]))
+            throat = max(throat, low - 0.033 if neck in ('open', 'vee') else 1.300)
+            bare = min(bare, BARE[sleeves])
+        elif w['part'] in ('coat', 'jacket', 'cardigan'):
+            throat = max(throat, 1.300 if more.get('front') == 'closed' else 0)
+            bare = min(bare, BARE['long'])
+    return throat, bare
+
+
+def beneath(wear):
+    """The same clothes, each with the numbers that follow from the others: a shirt under a jacket is a wedge of cloth with
+    a collar, trousers begin a hand's breadth above the hem of a coat and end in high boots. Numbers of a recipe come first."""
+    seen = {'cardigan': 1.03, 'jumper': 1.17, 'jacket': 1.02, 'coat': 1.06}
+    out = []
+    for i, w in enumerate(wear):
+        more = {}
+        for o in wear[i + 1:]:
+            numbers = o.get('with', {})
+            if w['part'] == 'shirt' and o['part'] in seen or w['part'] == 'jumper' and o['part'] in ('jacket', 'coat') or w['part'] == 'dress' and o['part'] == 'coat':
+                more['under'] = numbers['low'] - 0.05 if 'low' in numbers else seen[o['part']]
+            if w['part'] == 'skirt' and o['part'] in ('jumper', 'jacket', 'coat'):
+                more['under'] = round(numbers.get('hem', {'jumper': 0.835, 'jacket': 0.785, 'coat': 0.470}[o['part']]) + 0.07, 3)
+            if w['part'] in ('shirt', 'trousers') and o['part'] == 'apron':
+                more['apron'] = True
+        for o in wear:
+            hem = o.get('with', {}).get('hem', {'coat': 0.470, 'skirt': 0.400, 'dress': 0.420}.get(o['part'], 1.0))
+            if w['part'] == 'trousers' and hem < 0.70:
+                more['waist'] = round(hem + 0.24, 3)
+            shaft = o.get('with', {}).get('high', 0.300) if o['part'] == 'boot' else 0
+            if w['part'] in ('trousers', 'boilersuit') and shaft > 0.22:
+                more['tuck'] = shaft
+        out.append({**w, 'with': {**more, **w.get('with', {})}})
+    return out
+
 
 def ridge(x):
     """Folds of cloth: round backs, narrow valleys. One fold per unit."""
@@ -58,7 +105,7 @@ def sleeve(upper, elbow, wrist, folds=1.0, end=WRIST, stack=1.0, tuck=0.0):
 
 
 LEG = [  # height, half width, half depth, middle (z), power, middle (x): a straight trouser leg
-    (0.030, 0.056, 0.064, -0.004, 2.0, 0.102), (0.110, 0.057, 0.064, -0.006, 2.0, 0.102), (0.230, 0.059, 0.064, -0.012, 2.0, 0.101),
+    (0.030, 0.056, 0.069, -0.011, 2.0, 0.102), (0.110, 0.057, 0.067, -0.010, 2.0, 0.102), (0.230, 0.059, 0.064, -0.012, 2.0, 0.101),
     (0.360, 0.061, 0.066, -0.011, 2.0, 0.100), (0.476, 0.063, 0.068, 0.002, 2.0, 0.098), (0.600, 0.069, 0.076, 0.003, 2.0, 0.097),
     (0.700, 0.0725, 0.084, 0.001, 2.0, 0.1000), (0.790, 0.0800, 0.090, -0.001, 2.0, 0.0945), (0.880, 0.084, 0.094, -0.004, 2.0, 0.090),
 ]
@@ -70,9 +117,10 @@ def hips(ease):
     return both(0.10, lambda p: smin(leg(p, ease), seat(p), 0.05))
 
 
-def torso(ease=0.010, low=0.004, waist=0.0, folds=1.0, drape=0.0, over=0.019, throat=None):
+def torso(ease=0.010, low=0.004, waist=0.0, folds=1.0, drape=0.0, over=0.019, throat=None, shape=hang):
     """Trunk of anything worn on the upper body. It climbs up the neck a little, so that a neckline is a plain cut.
-    over: room above the hips; None for cloth that is tucked in. throat: room around the neck."""
+    over: room above the hips; None for cloth that is tucked in. throat: room around the neck. shape: what the cloth
+    would be without folds; a volume that takes its ease."""
     room = loose(ease, low, waist)
     yoke = body.yoke(ease)
     neck = body.neck(ease * 0.75 if throat is None else throat)
@@ -87,7 +135,7 @@ def torso(ease=0.010, low=0.004, waist=0.0, folds=1.0, drape=0.0, over=0.019, th
         if drape:
             a = np.arctan2(p[:, 0], p[:, 2] + 0.01)
             e = e + drape * (1 - ramp(p[:, 1], 0.78, 1.06)) * np.cos(7 * a + 0.6)
-        return hang(p, e)
+        return shape(p, e)
 
     def f(p):
         d = smin(smin(trunk(p), yoke(p), 0.045), neck(p), 0.035)
@@ -95,11 +143,17 @@ def torso(ease=0.010, low=0.004, waist=0.0, folds=1.0, drape=0.0, over=0.019, th
     return f
 
 
-def top(ease=0.010, low=0.004, waist=0.0, arm=(0.012, 0.014, 0.012), folds=1.0, end=WRIST, k=0.045, drape=0.0, stack=1.0, over=0.019, throat=None, tuck=0.0):
-    """Trunk and sleeves."""
-    t = torso(ease, low, waist, folds, drape, over, throat)
+def top(ease=0.010, low=0.004, waist=0.0, arm=(0.012, 0.014, 0.012), folds=1.0, end=WRIST, k=0.045, drape=0.0, stack=1.0, over=0.019, throat=None, tuck=0.0,
+        shape=hang):
+    """Trunk and sleeves. They melt together on top of the shoulder; in the armpit they meet in a crease, or a raised arm
+    would pull up a web of cloth."""
+    t = torso(ease, low, waist, folds, drape, over, throat, shape)
     s = sleeve(*arm, folds=folds, end=end, stack=stack, tuck=tuck)
-    return lambda p: smin(t(p), s(np.where(p[:, 0:1] < 0, p * [-1, 1, 1], p)), k)
+
+    def f(p):
+        pit = ramp(SHOULDER[1] - p[:, 1], 0.020, 0.075)
+        return smin(t(p), s(np.where(p[:, 0:1] < 0, p * [-1, 1, 1], p)), k * (1 - 0.72 * pit))
+    return f
 
 
 def armhole(p):
@@ -133,10 +187,22 @@ def below(y):
 NECK = (1.366, 0.34)      # where a collar is sewn on: height beside the neck, and how much it falls towards the front
 
 
+def beside_neck(ease):
+    """The height of a neckline beside the neck, just above the shoulders of cloth with so much ease."""
+    return 1.351 + ease
+
+
+def sinks(z, slope):
+    """How much lower than beside the neck a neckline runs. slope: one number, or one for the front and one for the back."""
+    front, back = slope if isinstance(slope, (tuple, list)) else (slope, slope)
+    z = np.asarray(z) + 0.020
+    return np.where(z > 0, front, back) * z
+
+
 def neckline(y=NECK[0], slope=NECK[1], throat=0.006):
     """Cuts the cloth round the neck, higher at the back. The cut climbs away from the neck and never meets the shoulders."""
     neck = body.neck(throat)
-    return lambda p: p[:, 1] - (y - slope * (p[:, 2] + 0.020)) - 1.1 * np.maximum(neck(p), 0)
+    return lambda p: p[:, 1] - (y - sinks(p[:, 2], slope)) - 1.1 * np.maximum(neck(p), 0)
 
 
 def ring(f, a, lift=0.0, up=0.0, y=NECK[0], slope=NECK[1]):
@@ -147,10 +213,22 @@ def ring(f, a, lift=0.0, up=0.0, y=NECK[0], slope=NECK[1]):
     c = np.array([0, 0, -0.026])
     for _ in range(60):
         p = c + way * r[:, None]
-        p[:, 1] = y - slope * (p[:, 2] + 0.020) + up
+        p[:, 1] = y - sinks(p[:, 2], slope) + up
         r = r - np.clip(f(p) - lift, -0.015, 0.015) * 0.7
     p = c + way * r[:, None]
-    p[:, 1] = y - slope * (p[:, 2] + 0.020) + up
+    p[:, 1] = y - sinks(p[:, 2], slope) + up
+    return p
+
+
+def rim(f, cut, a):
+    """The edge that a neckline leaves in the cloth, at angles from the front."""
+    a = np.asarray(a, float)
+    way = np.stack([np.sin(a), np.zeros_like(a), np.cos(a)], 1)
+    r, y = np.full(len(a), 0.040), np.full(len(a), 1.350)
+    for _ in range(90):
+        p = np.array([0, 0, -0.026]) + way * r[:, None]
+        p[:, 1] = y
+        r, y = r - np.clip(f(p), -0.015, 0.015) * 0.6, y - np.clip(cut(p), -0.010, 0.010) * 0.6
     return p
 
 
@@ -214,25 +292,28 @@ def smooth_strip(rows, way, slot, mat, open_, edge=None, closed=False):
 
 
 def collar(f, stand=0.024, fall=0.034, point=0.056, gap=0.10, spread=0.40, lift=0.0055, slot=2, steps=8, mat='cloth', off=0.0030,
-           y=NECK[0], slope=NECK[1], open_=0.0, thick=0.0045, front=0.75, root=-0.007):
+           y=NECK[0], slope=NECK[1], open_=0.0, thick=0.0045, front=0.75, root=-0.007, beside=1.0, behind=0.003):
     """A turned-down collar: stands up from the seam, folds over and lies on the shoulders. gap: half opening in front
     (radians). point: length of the leaf at its tips, which look sideways by `spread`. open_: how far the front falls
-    away from the neck when the shirt is worn open. front: height of the stand there."""
+    away from the neck when the shirt is worn open. front: height of the stand there. beside: share of the fall that is left
+    over the shoulders, where a big collar would stand off. behind: how much higher it lies in the nape, where coarse
+    cloth bridges the hollow."""
     a = gap + (np.pi - gap) * np.linspace(0, 1, 5 if is_far() else steps) ** 1.15
     way = np.stack([np.sin(a), np.zeros_like(a), np.cos(a)], 1)
     side = np.stack([np.cos(a), np.zeros_like(a), -np.sin(a)], 1)
     fore = np.exp(-0.5 * ((a - gap) / 0.80) ** 2)
     tip = np.exp(-0.5 * ((a - gap) / 0.34) ** 2)
+    lift = lift + behind * np.clip(-1.3 * np.cos(a), 0, 1)
     high = stand * (1 - (1 - front) * fore)
     away = open_ * fore
-    # worn open, the stand goes down inside the shirt; outside one would see it beside the leaf
-    base = ring(f, a, -0.004 if open_ else off * 0.4, root, y, slope)
+    # worn open, the stand goes down inside the shirt, in front; outside one would see it beside the leaf
+    base = ring(f, a, -0.004 if open_ else off * 0.4, -0.007 + (root + 0.007) * np.clip(1.5 * np.cos(a) + 0.4, 0, 1), y, slope)
     fold = ring(f, a, off + away * 0.7, high, y, slope)
     if open_:
         base += (fold - base) * (0.92 * np.exp(-0.5 * ((a - gap) / 0.42) ** 2))[:, None]      # it ends where the leaf begins
     crest = ring(f, a, off + thick + away, high - 0.0015, y, slope)
     # the leaf goes down from the fold and slides over whatever is in its way
-    length = fall + (point - fall) * tip
+    length = (fall + (point - fall) * tip) * (1 - (1 - beside) * np.sin(a) ** 4)
     go = np.array([0, -1.0, 0]) + way * 0.16 + side * (tip * spread)[:, None]
     go /= np.linalg.norm(go, axis=1, keepdims=True)
     edge = crest.copy()
@@ -344,21 +425,24 @@ def tube_band(f, at, width, thick, slot=2, sides=10, mat='cloth', tight=0.0, ins
 # --- garments ---------------------------------------------------------------------------------------------------
 
 def front_only(wide=0.088, low=1.03):
-    """What can be seen of a shirt under something else."""
-    return lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) - wide - 0.06 * ramp(p[:, 1], 1.24, 1.34), low - p[:, 1]), 0.0 - p[:, 2])
+    """What can be seen of a shirt under something else: a wedge that narrows downwards."""
+    return lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) - (0.030 + (wide - 0.030) * ramp(p[:, 1], low, 1.24)) - 0.06 * ramp(p[:, 1], 1.24, 1.34), low - p[:, 1]), 0.0 - p[:, 2])
 
 
-def shirt(fine=900, neck='collar', sleeves='long', hem=0.845, tucked=False, ease=0.010, under=False, detail=True, buttons=5, low=1.238, apron=False):
+def shirt(fine=900, neck='collar', sleeves='long', hem=0.845, tucked=False, ease=0.010, under=False, detail=True, buttons=5, low=1.238, apron=False, shape=None):
     """neck: 'collar' (buttoned) or 'open' down to `low`. sleeves: 'long', 'rolled' or 'short'. under: only what shows
-    under a jumper, cardigan or jacket. apron: leaves out what a bib apron hides."""
+    under something with an open neck, down to this height. apron: leaves out what a bib apron hides. shape: a volume in place of the usual
+    trunk, for dresses."""
     end = {'long': WRIST - 0.040, 'rolled': 0.202, 'short': 0.185}[sleeves]
     arm = {'long': (0.012, 0.015, 0.0070 if under else 0.0100), 'rolled': (0.013, 0.015, 0.012), 'short': (0.015, 0.018, 0.012)}[sleeves]
-    g = top(ease, -0.004 if tucked else 0.006, 0.0 if tucked else 0.002, arm, end=end, over=None if tucked or under else 0.019, throat=0.0055, tuck={'long': 0.004, 'rolled': 0.002, 'short': 0.0}[sleeves])
+    loose_ = (0.0, 0.0) if shape else (-0.004, 0.0) if tucked else (0.006, 0.002)
+    g = top(ease, *loose_, arm, end=end, over=None if tucked or under or shape else 0.019, throat=0.0055, tuck={'long': 0.004, 'rolled': 0.002, 'short': 0.0}[sleeves],
+            shape=shape or hang, folds=1.0)
     wide = 0.040
     v = vee(low, NECK[0] - 0.012, wide, 0.9)
     if neck == 'open':
         # the open front lies on the chest
-        f = lambda p: g(p) + 0.0060 * np.exp(-np.maximum(-v(p), 0) / 0.022) * ramp(p[:, 1], low - 0.02, low + 0.03) * (p[:, 2] > -0.03)
+        f = lambda p: g(p) + 0.0060 * np.exp(-np.maximum(-v(p), 0) / 0.022) * ramp(p[:, 1], low - 0.02, low + 0.03) * ramp(p[:, 2], -0.015, 0.025)
     else:
         f = g
     y0 = 0.925 if tucked else hem
@@ -366,12 +450,13 @@ def shirt(fine=900, neck='collar', sleeves='long', hem=0.845, tucked=False, ease
     if neck == 'open':
         cuts.append((v, (0.0035, 0.010)))
     if under:
-        cuts.append((front_only(), None))
+        cuts.append((front_only(low=1.03 if under is True else under), None))
     if apron:
         cuts.append((behind_apron(), None))
-    parts = [sew(f, triangles=fine / 2, cuts=cuts, seams=[] if under else [armhole], region=lies_on_arm, dress=TWO, wish=finer_at_elbow(end), weigh=dict(skirt=0.0 if tucked else 1.0), **SEW)]
+    room = {**SEW, 'lo': (-0.02, min(hem, 0.79) - 0.05, -0.24 if shape else -0.20), 'hi': (0.60, 1.42, 0.25 if shape else 0.22)}
+    parts = [sew(f, triangles=fine / 2, cuts=cuts, seams=[] if under else [armhole], region=lies_on_arm, dress=TWO, wish=finer_at_elbow(end), weigh=dict(skirt=0.0 if tucked else 1.0), **room)]
     if neck == 'collar':
-        parts.append(collar(f, gap=0.13, stand=0.027 if under else 0.024, fall=0.028 if under else 0.034, lift=0.0050))
+        parts.append(collar(f, gap=0.13, stand=0.027 if under else 0.024, fall=0.028 if under else 0.034, lift=0.0050, behind=0.0 if under else 0.003))
     else:
         r = ring(f, [0.65], 0.0)[0]
         parts.append(collar(f, gap=float(np.arcsin(min(wide / np.hypot(r[0], r[2] + 0.026), 0.95))) - 0.02, open_=0.006, spread=0.75, point=0.062, fall=0.036, stand=0.022, front=0.45, root=-0.026))
@@ -389,64 +474,7 @@ def shirt(fine=900, neck='collar', sleeves='long', hem=0.845, tucked=False, ease
             p = onto(f, np.stack([0 * ys, ys, 0 * ys], 1), (0, 0, 1), 0.0, 0.2)
             g, _ = gradient(f, p)
             for a, b in zip(p, g):
-                parts.append(button(a, b * [0, 1, 1], 0.0068, 0.0028).weigh())
-    return join(*parts)
-
-
-def edge_line(f, low, high, wide, power, hem=None, slit=0.0, count=(4, 5), y=NECK[0], slope=NECK[1], turn=4, inset=0.0):
-    """The line of a front opening from the hem up to a V-neck and round the back of the neck."""
-    pts = []
-    if hem is not None:
-        ys = np.linspace(hem, low - 0.02, count[0])
-        xs = slit * np.clip((0.900 - ys) / 0.11, 0, 1.2) ** 1.4 + inset
-        pts.append(np.stack([xs, ys, 0 * ys], 1))
-    ys = np.linspace(low + 0.012, high - 0.012, count[1])
-    xs = wide * np.clip((ys - low) / (high - low), 0, 1.3) ** power + inset
-    pts.append(np.stack([xs, ys, 0 * ys], 1))
-    side = onto(f, np.concatenate(pts), (0, 0, 1), 0.0, 0.22)
-    top_ = side[-1]
-    a0 = np.arctan2(top_[0], top_[2] + 0.026)
-    a = np.linspace(a0, np.pi, turn + 2)[2:]
-    return np.concatenate([side, ring(f, a, 0.0, -inset, y, slope)])
-
-
-def cardigan(fine=1050, hem=0.795, low=1.090, buttons=4, pockets=True, patches=True, detail=True, ease=0.021, belt=0.044):
-    """A knitted cardigan with ribbed bands, two pockets and patches on the elbows. Slot 2 is the rib."""
-    end = WRIST - 0.050
-    f = top(ease, 0.008, 0.002, (0.0225, 0.0245, 0.0200), end=end, over=0.027, folds=1.15, stack=1.2, throat=0.0165, tuck=0.0085)
-    high, wide, power = 1.345, 0.066, 0.75
-
-    def opening(p):
-        w = wide * np.clip((p[:, 1] - low) / (high - low), 0, 1.3) ** power
-        slit = 0.030 * np.clip((0.900 - p[:, 1]) / 0.11, 0, 1.2) ** 1.4
-        # the band covers the edge of the cloth
-        return np.where(p[:, 2] > -0.02, np.maximum(w, slit) + 0.008 - np.abs(p[:, 0]), -0.05)
-    cuts = [(above(hem, 0.03), (0.006, 0.022)), (end_of_sleeve(end), None), (neckline(1.350, throat=0.0165), None), (opening, None)]
-    ribs = lambda p: hem + belt + 0.03 * p[:, 2] - p[:, 1]
-
-    def region(c):
-        return np.where(lies_on_arm(c), 1, np.where(ribs(c) > 0, 2, 0))
-    main = sew(f, triangles=fine / 2, cuts=cuts, seams=[armhole, ribs], region=region, dress=(Dress(round_trunk, 'knit'), Dress(round_arm, 'knit'), Dress(round_trunk, 'rib', 2)),
-               wish=finer_at_elbow(end), lo=(-0.02, 0.74, -0.22), hi=(0.60, 1.42, 0.24), step=0.0085, weigh=dict(skirt=1.0))
-    parts = [main]
-    # one band runs up the front, round the neck and down again
-    line = edge_line(f, low, high, wide, power, hem + 0.004, 0.030, y=1.358, inset=0.004)
-    parts.append(ribbon(f, line, 0.028, 0.0045, 0.0045, columns=15, slot=2, mat='rib', sink=0.013).weigh(skirt=1.0).mirrored(weld=False))
-    parts.append(tube_band(body.arm(0.0165), WRIST - 0.016, 0.046, 0.0020, slot=2, mat='rib', tight=0.0040, close=body.arm(0.0096)))
-    if pockets:
-        c = onto(f, np.array([[0.092, 0.905, 0.0]]), (0.12, 0, 1), 0.0, 0.25)[0]
-        q = patch(f, c, (0.30, 0, 1), (0, 1, 0), 0.050, 0.052, 0.0055, nx=3 if detail else 2, ny=2, bulge=0.004, slot=1, mat='knit').weigh(skirt=1.0)
-        parts += [q, q.flipped()]
-    if patches:
-        c = arm_point(UPPER + 0.010, 0.012, -0.05)
-        q = oval(f, c, body.ARM @ np.array([0.28, 0, -1.0]), body.ARM @ np.array([0, 1.0, 0]), 0.034, 0.058, 0.0055, sides=8, slot=3, mat='leather').weigh()
-        parts += [q, q.flipped()]
-    if detail and buttons:
-        ys = np.linspace(low - 0.018, 0.895, buttons)
-        p = onto(f, np.stack([np.zeros(buttons), ys, np.zeros(buttons)], 1), (0, 0, 1), 0.0055, 0.2)
-        g, _ = gradient(f, p)
-        for a, b in zip(p, g):
-            parts.append(button(a, b * [0, 1, 1], 0.0088, 0.0034, slot=3, mat='leather').weigh(skirt=1.0))
+                parts.append(button(a, b * [0, 1, 1], 0.0068, 0.0028).weigh(skirt=0.0 if tucked else 1.0))
     return join(*parts)
 
 
@@ -459,9 +487,12 @@ def bowtie(size=0.052, wide=0.040, y=1.338, fat=0.62):
     return p
 
 
-def trousers(fine=700, ease=0.012, turn_up=0.0, bottom=0.056, waist=0.935, folds=1.0, wide=0.0, crease=0.0, apron=False):
+def trousers(fine=700, ease=0.012, turn_up=0.0, bottom=0.056, waist=0.935, folds=1.0, wide=0.0, crease=0.0, apron=False, tuck=None):
     """Straight legs with a knee that has been sat in and cloth that rests on the shoe. turn_up: width of a turned-up
-    end (slot 2). crease: height of a pressed fold in front. apron: leaves out what a bib apron hides."""
+    end (slot 2). crease: height of a pressed fold in front. apron: leaves out what a bib apron hides. tuck: height of the
+    boots they are tucked into."""
+    if tuck:
+        bottom, thin = tuck - 0.035, body.leg(0.0035)
     rows = [(a, b + wide * w, c + wide * w, d, 2.0, x) for (a, b, c, d, _, x), w in zip(LEG, (1, 1, 0.8, 0.6, 0.4, 0.2, 0.05, 0, 0))]
     leg = Stack(rows)
     seat = body.seat(ease * 0.7)
@@ -482,10 +513,14 @@ def trousers(fine=700, ease=0.012, turn_up=0.0, bottom=0.056, waist=0.935, folds
             e = e + folds * 0.006 * hip * ridge((y + 0.55 * q[:, 0]) / 0.064)
         if crease:
             e = e + crease * (np.exp(-np.abs(a) / 0.22) + 0.6 * np.exp(-(np.pi - np.abs(a)) / 0.22)) * ramp(y, bottom, bottom + 0.05) * (1 - ramp(y, 0.70, 0.86))
-        d = smin(leg(q, e), seat(q), 0.05)
+        d = leg(q, e)
+        if tuck:                                # cloth that is drawn in by the boot and bulges over it
+            into = ramp(y, tuck - 0.004, tuck + 0.050)
+            d = thin(q) + (d - thin(q)) * into - 0.0070 * np.exp(-0.5 * ((y - tuck - 0.040) / 0.020) ** 2)
+        d = smin(d, seat(q), 0.05)
         o = smin(leg(q * m, ease * 0.75), seat(q * m), 0.05)
         return smin(smin(d, o, 0.012), trunk(p, ease), 0.045)
-    cuts = [(below(waist), HEM if waist > 0.95 else None), (above(bottom, 0.30), None if turn_up else (0.005, 0.0))]
+    cuts = [(below(waist), HEM if waist > 0.95 else None), (above(bottom, 0.0 if tuck else 0.30), None if turn_up or tuck else (0.005, 0.0))]
     if apron:
         shape = apron_shape(less=0.085)
         cuts.append((lambda p: -np.maximum(shape(p), 0.665 - p[:, 1]), None))
@@ -555,7 +590,7 @@ def apron(fine=640, ease=0.014, bib=1.225, bottom=0.470, half=0.350, folds=1.0, 
 
         def way(p):                         # on the bib in front, under the collar at the shoulder
             d = under(p)
-            return d + (np.minimum(f(p) - d, 0)) * (1 - ramp(p[:, 1], bib + 0.005, 1.275))
+            return d + (np.minimum(f(p) - d, 0)) * (1 - ramp(p[:, 1], bib + 0.005, 1.275)) - 0.003 * ramp(p[:, 1], 1.285, 1.315)
         pts = np.array([[0.053, bib - 0.036, 0.13], [0.058, bib - 0.004, 0.125], [0.080, 1.285, 0.080], [0.094, 1.325, 0.005], [0.071, 1.330, -0.062], [0.028, 1.3230, -0.099], [0.0, 1.3220, -0.103]])
         s = ribbon(way, pts, 0.022, 0.0045, columns=9, slot=1).weigh()
         s.v[np.abs(s.v[:, 0]) < 3e-3, 0] = 0
@@ -566,7 +601,7 @@ def apron(fine=640, ease=0.014, bib=1.225, bottom=0.470, half=0.350, folds=1.0, 
         parts += [b, b.flipped()]
     if pocket:
         c = onto(f, np.array([[0, 0.845, 0.0]]), (0, 0, 1), 0.0, 0.25)[0]
-        q = patch(f, c, (0, 0, 1), (0, 1, 0), 0.118, 0.074, 0.005, nx=6 if detail else 3, ny=3 if detail else 2, bulge=0.004, gape=0.017, slot=1)
+        q = patch(f, c, (0, 0, 1), (0, 1, 0), 0.118, 0.074, 0.005, nx=6 if detail else 3, ny=3 if detail else 2, bulge=0.004, gape=0.021, slot=1)
         parts.append(q.weigh(skirt=1.0))
     if strings:
         a = np.linspace(half / 0.170 - 0.02, np.pi, 5)
@@ -579,8 +614,8 @@ def apron(fine=640, ease=0.014, bib=1.225, bottom=0.470, half=0.350, folds=1.0, 
     return join(*parts)
 
 
-def bow(f, at, way, size, wide, slot=1, tails=0.0, mat='cloth', lift=0.006, fat=0.5):
-    """A tied bow: two loops, a knot, two tails."""
+def bow(f, at, way, size, wide, slot=1, tails=0.0, mat='cloth', lift=0.006, fat=0.5, loops=True):
+    """A tied bow: two loops, a knot, two tails. Without loops it is the knot of a scarf, with two broad ends."""
     way = np.asarray(way, float) / np.linalg.norm(way)
     c = onto(f, np.asarray([at], float), way, lift, 0.1)[0]
     up = np.array([0, 1.0, 0]) - way * way[1]
@@ -624,8 +659,16 @@ def bow(f, at, way, size, wide, slot=1, tails=0.0, mat='cloth', lift=0.006, fat=
             d = fat * size * 0.55 * np.sin(np.pi * (0.10 + 0.86 * u)) ** 0.8
             m = c + side * s * (0.004 + r) - up * (0.10 * r * u)
             rows.append([m + up * w - way * 0.001, m + up * w * 0.55 + way * d, m + way * d * 1.08, m - up * w * 0.55 + way * d, m - up * w - way * 0.001])
-        strip(rows, way)
-        if tails and not is_far():
+        if loops:
+            strip(rows, way)
+        if tails and not loops:
+            rows = []
+            for u, w in ((0.0, 0.22), (0.25, 0.62), (0.70, 0.95), (1.0, 0.30)):
+                m = c + side * s * (0.004 + tails * 0.52 * u) - up * (tails * u) + way * (0.004 + 0.012 * np.sin(np.pi * u * 0.8))
+                g = side * up[1] * wide * w * 0.5 + up * s * wide * w * 0.18
+                rows.append([m + g, m + way * 0.004, m - g])
+            strip(rows, way)
+        elif tails and not is_far():
             rows = []
             for u in np.linspace(0, 1, 4):
                 m = c + side * s * (0.006 + tails * 0.20 * u + 0.004 * np.sin(5 * u)) - up * (tails * u) + way * (0.004 + 0.008 * np.sin(np.pi * u))
@@ -643,7 +686,19 @@ def bow(f, at, way, size, wide, slot=1, tails=0.0, mat='cloth', lift=0.006, fat=
 
 # --- shoes --------------------------------------------------------------------------------------------------------
 
-def shoe(fine=150, long=1.0, wide=1.0, high=0.085, toe=1.0, heel=0.012, laces=2, slot=1, detail=True):
+SHAFT = [  # height, half width, half depth, middle (z), power, middle (x): a boot round the calf
+    (0.060, 0.0415, 0.052, -0.014, 2.0, 0.102), (0.120, 0.0440, 0.0510, -0.017, 2.0, 0.101), (0.200, 0.0530, 0.0580, -0.018, 2.0, 0.100),
+    (0.300, 0.0625, 0.0675, -0.016, 2.0, 0.100), (0.380, 0.0655, 0.0705, -0.012, 2.0, 0.099),
+]
+
+
+def boot(fine=200, high=0.300, mat='leather', laces=0, rim=0.016, toe=1.08, wide=1.05):
+    """A shoe with a shaft up to the calf. mat: 'leather' or 'rubber'. rim: width of a band at the top in slot 3. Trousers go
+    into it with `tuck`, or over it."""
+    return shoe(fine, 1.0, wide, high, toe, laces=laces, mat=mat, shaft=True, rim=rim)
+
+
+def shoe(fine=150, long=1.0, wide=1.0, high=0.085, toe=1.0, heel=0.012, laces=2, slot=1, detail=True, mat='leather', shaft=False, rim=0.0):
     """A stout round shoe with a welt and a heel."""
     c = body.AT['foot_l']
     x0 = 0.103
@@ -653,10 +708,15 @@ def shoe(fine=150, long=1.0, wide=1.0, high=0.085, toe=1.0, heel=0.012, laces=2,
                   ellipsoid((x0 - 0.001, 0.047, 0.020), (0.0400 * wide, 0.046, 0.090)),
                   ellipsoid((x0 - 0.002, 0.046, -0.036), (0.0370 * wide, 0.052, 0.043)),
                   capsule((x0 - 0.002, 0.060, -0.022), (x0 - 0.003, 0.150, -0.020), 0.041, 0.043))
+    if shaft:
+        low, leg = upper, Stack([r for r in SHAFT if r[0] < high + 0.09])
+        crease = lambda p: 0.0030 * np.exp(-0.5 * ((p[:, 1] - 0.118) / 0.022) ** 2) * ridge((p[:, 1] + 0.35 * p[:, 2]) / 0.026)
+        upper = lambda p: smin(low(p), leg(p) - crease(p), 0.030)
     floor = 0.020
-    cuts = [(lambda p: floor - p[:, 1], None), (lambda p: p[:, 1] - high - 0.05 * (-p[:, 2] - 0.02) - 1.6 * np.maximum(p[:, 2] - 0.004, 0), (0.005, 0.0))]
-    main = sew(upper, (0.03, -0.01, -0.12), (0.18, 0.17, 0.22), 0.0055, fine, cuts=cuts, half=False, region=lambda q: np.zeros(len(q), int),
-               dress=(Dress(flat, 'leather', slot),), small=0.008, large=0.05, spread=0.02)
+    opening = (lambda p: p[:, 1] - high - 0.12 * p[:, 2]) if shaft else (lambda p: p[:, 1] - high - 0.05 * (-p[:, 2] - 0.02) - 1.6 * np.maximum(p[:, 2] - 0.004, 0))
+    cuts = [(lambda p: floor - p[:, 1], None), (opening, (0.005, 0.020) if shaft else (0.005, 0.0))]
+    main = sew(upper, (0.01, -0.01, -0.13), (0.20, high + 0.09, 0.22), 0.0055, fine, cuts=cuts, half=False, region=lambda q: np.zeros(len(q), int),
+               dress=(Dress(flat, mat, slot),), small=0.008, large=0.05, spread=0.02)
     # the sole: an outline that stands out a little
     k = 8 if is_far() else 14
     a = 2 * np.pi * np.arange(k) / k
@@ -705,6 +765,12 @@ def shoe(fine=150, long=1.0, wide=1.0, high=0.085, toe=1.0, heel=0.012, laces=2,
         sole.t = sole.t[np.all((sole.t >= k), 1) & np.any(sole.t < 2 * k, 1)]
         sole = sole.compact()
     parts = [main, sole]
+    if rim and shaft and not is_far():
+        k = np.arange(11) % 10
+        a = 2 * np.pi * k / 10
+        way = np.stack([np.sin(a), 0 * a, np.cos(a)], 1)
+        ring = lambda up, lift: onto(upper, np.array([0.100, high, -0.014]) + way * 0.02 + np.stack([0 * a, up + 0.12 * (way[:, 2] * 0.066 - 0.014), 0 * a], 1), way, lift, 0.12)
+        parts.append(smooth_strip([ring(-rim, 0.0005), ring(-rim + 0.003, 0.0045), ring(0.001, 0.0045), ring(0.003, -0.003)], way, 3, mat, [0.6, 1.0, 1.0, 0.5]))
     if detail and laces and not is_far():
         for q in range(laces):
             z = 0.050 + 0.023 * q

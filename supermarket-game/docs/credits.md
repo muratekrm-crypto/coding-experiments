@@ -35,10 +35,12 @@ The florin sign is our own drawing.
 
 ## Movement
 
-| Asset | Author | Licence | Source | Use |
-|---|---|---|---|---|
-| Universal Animation Library (standard) | Quaternius | CC0 1.0 | https://opengameart.org/content/universal-animation-library | base clips, retargeted to our skeleton and edited |
-| Universal Animation Library 2 (standard) | Quaternius | CC0 1.0 | https://opengameart.org/content/universal-animation-library-2 | base clips, retargeted to our skeleton and edited |
+All movements in the game are our own keys (`art/people/clips`). Two free libraries stood beside them as a measure while they were made; nothing of them is in the game.
+
+| Asset | Author | Licence | Source |
+|---|---|---|---|
+| Universal Animation Library (standard) | Quaternius | CC0 1.0 | https://opengameart.org/content/universal-animation-library |
+| Universal Animation Library 2 (standard) | Quaternius | CC0 1.0 | https://opengameart.org/content/universal-animation-library-2 |
 
 ## Sound sources
 

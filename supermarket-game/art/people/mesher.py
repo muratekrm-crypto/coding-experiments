@@ -579,7 +579,7 @@ class Skin:
                 if t is None:
                     continue
                 e = [math.dist(self.P[t[k]], self.P[t[(k + 1) % 3]]) for k in range(3)]
-                h = 2 * self.area_of(t) / max(e)
+                h = 2 * self.area_of(t) / max(*e, 1e-12)
                 if h > 0.09 * max(e) and self.faces_out(*t):
                     continue
                 k = e.index(min(e))
@@ -675,6 +675,10 @@ def shading(f, v, size):
     return n / np.linalg.norm(n, axis=1, keepdims=True)
 
 
+class Gone(Exception):
+    """The cuts have left nothing of the surface."""
+
+
 def within(g, zone):
     """A cut that only counts inside a zone (a volume)."""
     return lambda p: np.minimum(g(p), -zone(p))
@@ -697,6 +701,8 @@ def skin(f, lo, hi, step, triangles, cuts=(), seams=(), half=True, small=0.006, 
         s.slice(k)
         if k < len(cuts):
             s.drop(k)
+    if not s.F:
+        raise Gone
     s.largest(pieces)
     # what was cut off or fell off must not count any more
     left = cKDTree(s.arrays()[0])

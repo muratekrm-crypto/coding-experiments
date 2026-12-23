@@ -127,6 +127,22 @@ it('poses people exactly as the workshop does', () => {
   }
 });
 
+it.each(names)('never throws a hand or a foot of %s', (id) => {
+  const ends = ['hand_l', 'hand_r', 'foot_l', 'foot_r'].map((joint) => rig.joints.indexOf(joint));
+  const thrown = [];
+  for (const [name, { frames, loop }] of Object.entries(clips)) {
+    let before;
+    for (let frame = 0; frame < frames + (loop ? 1 : 0); frame++) {
+      const place = pose(id, name, (frame % frames) / fps);
+      const now = ends.map((joint) => place(joint, restOf(joint)));
+      const speed = before ? Math.max(...now.map((point, k) => point.distanceTo(before[k]))) * fps : 0;
+      if (speed > 6) thrown.push(`${name}, frame ${frame}: ${speed.toFixed(1)} m/s`);
+      before = now;
+    }
+  }
+  expect(thrown).toEqual([]);
+});
+
 it('has clips that close, with marks and mouths inside them', () => {
   const hand = rig.joints.indexOf('hand_r');
   for (const [name, { frames, loop, about, marks = [], mouth = [], goals = [], touch = [] }] of Object.entries(clips)) {

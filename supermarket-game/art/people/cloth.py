@@ -4,6 +4,7 @@ Everything is made in the rest pose; weights come from one field over space, the
 from contextlib import contextmanager
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 import body
 import weights
@@ -128,6 +129,36 @@ def join(*parts):
     return Part(np.concatenate([p.v for p in parts]), np.concatenate([p.t + k for p, k in zip(parts, n)]),
                 np.concatenate([p.n for p in parts]), np.concatenate([p.uv for p in parts]), np.concatenate([p.mat for p in parts]),
                 w=None if any(p.w is None for p in parts) else np.concatenate([p.w for p in parts]), open=np.concatenate([p.open for p in parts]))
+
+
+#: The light version throws the shadow for both. It lies this far (metres) inside the other, or it would shade it in patches.
+INSIDE = 0.005
+
+
+def sunk(part, depth=INSIDE):
+    """The piece `depth` metres inside its own surface. Points at one place go together, or seams would open, and what is
+    thinner than that keeps its two sides apart."""
+    if not len(part.t):
+        return part
+    _, place = np.unique(np.round(part.v, 5) + 0.0, axis=0, return_inverse=True)
+    place = place.ravel()
+    out = np.stack([np.bincount(place, part.n[:, k]) for k in range(3)], 1)
+    out = (out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-9))[place]
+    a = part.v[part.t]
+    face = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0])
+    face /= np.maximum(np.linalg.norm(face, axis=1, keepdims=True), 1e-12)
+    grid = np.array([(i, j, 6 - i - j) for i in range(7) for j in range(7 - i)]) / 6
+    dots, face = np.einsum('gk,tkd->tgd', grid, a).reshape(-1, 3), np.repeat(face, len(grid), 0)
+    room = np.full(len(part.v), np.inf)
+    for i, near in enumerate(cKDTree(dots).query_ball_point(part.v, 3 * depth)):
+        d = part.v[i] - dots[near]
+        deep = d @ out[i]
+        other = (face[near] @ out[i] < -0.4) & (deep > 0) & (np.linalg.norm(d - deep[:, None] * out[i], axis=1) < 0.004 + 0.4 * deep)
+        if other.any():
+            room[i] = deep[other].min()
+    solid = np.isin(part.mat[:, 0], [MATERIALS.index(k) for k in ('metal', 'wood', 'glass')])
+    part.v = part.v - out * (np.minimum(depth, 0.42 * room) * ~solid)[:, None]
+    return part
 
 
 # --- cloth coordinates ----------------------------------------------------------------------------------

@@ -25,8 +25,6 @@
   "posture": { "spine_02": [-2, 0, 0], "upperarm_l": [0, 0, 7] },
   "idle": "idle_pocket",
   "walk": "walk_heavy",
-  "throat": 1.205,
-  "bare": 0.278,
   "fine": 1010,
   "wear": [
     { "part": "shirt", "inks": ["milk", "sea", "oat"], "pattern": "cloth_stripe", "fine": 550, "with": { "neck": "open", "sleeves": "rolled", "buttons": 4, "apron": true } },

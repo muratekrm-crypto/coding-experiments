@@ -242,8 +242,9 @@ class Head:
 
     # --- meshes ----------------------------------------------------------------------------------------
 
-    def skin(self, triangles=1300, throat=1.285, step=0.0042, hide=None, spread=0.015):
-        """Half of the head with neck, cut off under the collar. hide: a volume of hair; skin deep inside is left out.
+    def skin(self, triangles=1300, throat=1.285, step=0.0042, hide=None, spread=0.015, pieces=1):
+        """Half of the head with neck, cut off under the collar. hide: a volume of hair or a hat; skin deep inside is left out,
+        and what remains may be in two pieces, a face and a throat.
         Triangles go where the outline turns: jaw, cheek, brow. A face is seen from 1.5 m, and corners give it away."""
         e, W = self.eye_at, self.W
         tip = self.nose_tip
@@ -263,10 +264,10 @@ class Head:
             return np.minimum(np.abs(p[:, 0]) - half, 1.352 - p[:, 1])
         cuts = [lambda p: np.maximum(throat + (1.318 - throat) * ramp(-p[:, 2], -0.060, 0.020) - p[:, 1], chest(p))]
         if hide is not None:
-            deep = 0.015 if is_far() else 0.0070
+            deep = (0.030 if pieces > 1 else 0.015) if is_far() else 0.0070         # few triangles need more overlap below a hat
             cuts.append(lambda p: -deep - hide(p))
         size = dict(step=step * 1.6, small=0.012, large=0.12, spread=0.03, rounds=14) if is_far() else dict(step=step, small=0.0050, large=0.040, spread=spread, rounds=9)
-        return skin(self.volume, (-0.02, throat - 0.03, -0.17), (0.19, self.y(1.0) + 0.05, 0.21), triangles=triangles / 2, cuts=cuts, wish=wish, **size)
+        return skin(self.volume, (-0.02, throat - 0.03, -0.17), (0.19, self.y(1.0) + 0.05, 0.21), triangles=triangles / 2, cuts=cuts, wish=wish, pieces=pieces, **size)
 
     def warmth(self, p):
         """0 plain, 1 rosy: cheeks, nose, ears, chin, a touch around the eyes."""

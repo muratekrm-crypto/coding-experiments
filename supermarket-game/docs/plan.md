@@ -81,7 +81,7 @@ Level 4 · after: A01 · **done**
 **Check.** A full build in under a minute. Sizes match the specs to 5 mm. The checker finds planted mistakes. The preview sheet passes `style.md` 5.
 
 #### A06 People: body, skeleton, clips
-Level 5 · after: A05 · **doing** (started early with its own previews; packs once A01 is merged)
+Level 5 · after: A05 · **doing** (merged: skeleton, 33 clips, Greet and Fenwick, and the wardrobe: eight heads with hair, beards, caps, hats and scarves, coats, dresses, boiler suit, jumpers, short trousers, five builds; at most 6,902 triangles near and 2,015 far. Still coming: a command for portraits, line-ups and strips, the clip `sweep`, the rebuild from an empty cache)
 **Goal.** The pipeline that makes every person: one skeleton; bodies in several builds and ages; heads with real features; garments with thickness that follow the body; hair; weights; clips from the two CC0 libraries retargeted and edited, plus our own (reach high, middle, low, basket, pay, look around, carry); recipes that assemble a person. Two finished people as proof.
 **Files.** `art/people/**`, `art/sources.json`, `tools/fetch-sources.mjs`, `public/packs/people*`, `src/data/specs/people/**`.
 **Check.** Turntables and strips of walk, reach low and high, carry, pay and talk for both people: no broken joints, no cloth through skin, planted feet, a face one would remember. Within the triangle budget.

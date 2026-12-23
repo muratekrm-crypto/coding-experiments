@@ -372,7 +372,7 @@ poser.socket('grip_r', matrix);                                                 
 
 **Joints.** 38 that clips move, in the order of `meta.rig.joints`, parents first: `pelvis, spine_01, spine_02, spine_03, neck, head, belly, clavicle, upperarm, lowerarm, hand, thigh, calf, foot` (the first 21, `rig.core`: people far away need no others), then `ball, fingers_01, fingers_02, thumb, jaw, lid, brow, skirt_front, skirt_back`. From `clavicle` on all but `jaw` exist twice, `_l` before `_r`. A person looks to +z, the left hand is at +x, the soles stand at y = 0. In the rest pose the arms hang 38° off the body. Joints of arms and hands have their y axis along the bone, back to the shoulder; all others have the axes of the world.
 
-**Cloth round the legs.** Aprons, skirts, coats and every hem that is worn over the trousers hang from `skirt_front` and `skirt_back`, left and right, which sit in the hips. A thigh that comes forward pushes the front, one that goes back the back, and then the cloth falls, a little late. The workshop works that out (`hang` in `clips/act.py`) and writes it into the clips like the turns of any other joint; the game has nothing to add.
+**Cloth round the legs.** Aprons, skirts, coats and every hem that is worn over the trousers hang from `skirt_front` and `skirt_back`, left and right, which sit in the hips. A thigh that comes forward pushes the front, one that goes back the back, in a crouch the heels do, and then the cloth falls, a little late. The workshop works that out (`hang` in `clips/act.py`) and writes it into the clips like the turns of any other joint; the game has nothing to add.
 
 **Helpers.** Six more joints that no clip moves, rows 38 to 43: `shoulder` (between `clavicle` and `upperarm`), `elbow` (`upperarm`, `lowerarm`), `knee` (`thigh`, `calf`), each left and right. A helper sits where the second of its two joints sits, is turned halfway between what both have turned away from the rest pose, and has the mean of both sizes. They keep the volume of a bent limb. `pose.ts` computes them (`turnHelpers`); `rig.helpers` lists the pairs.
 
@@ -386,12 +386,12 @@ poser.socket('grip_r', matrix);                                                 
 4. `touch`: a hand that rests on the own body finds that place on every body: hip, pocket, folded arms, a carton before the belly.
 5. `goals`: a hand that takes or sets down something goes to one place in the room, whoever does it, and `shift` moves that place. Between the second and the third frame of a goal the hand is there. Who is too short goes up to 6 cm on tiptoe; what still lacks after that stays a gap, so choose the clip by height.
 
-**Clips** run at 30 frames a second. `clip.marks` names the moments the game acts on, `clip.mouth` when the mouth changes (`rest` is the usual mouth of the person), `clip.contacts` when each foot carries weight. Heights are above the floor, distances in front of the pelvis. A leg that carries is almost straight: 7° remain in the knee, 12° in `walk_heavy`, 16° in `walk_old`. All that end start and end in the usual stance, except where the table says otherwise.
+**Clips** run at 30 frames a second. `clip.marks` names the moments the game acts on, `clip.mouth` when the mouth changes (`rest` is the usual mouth of the person), `clip.contacts` when each foot carries weight. Heights are above the floor, distances in front of the pelvis. A leg that carries is almost straight: 7° remain in the knee, 12° in `walk_heavy`, 16° in `walk_old`. No hand and no foot goes faster than 6 m/s in any clip; the test sees to that. All that end start and end in the usual stance, except where the table says otherwise.
 
 | Clip | Seconds | What the game has to know |
 |---|---|---|
 | `idle_1, idle_2, idle_3` | loop 6, 9, 7 | at ease; changes the leg; rocks on the toes and sighs |
-| `idle_pocket, idle_behind` | loop 8, 9 | a hand in the pocket, humming; hands behind the back, inspecting |
+| `idle_pocket, idle_behind` | loop 8, 9 | a hand in the pocket of an apron, humming; hands behind the back, inspecting |
 | `look_around` | 3.6 | left, then right |
 | `reach_high` | 1.9, `grab` at 0.80 | right hand, 1.76 m high, 0.46 m in front: for things on the board at 1.66 m |
 | `reach_middle` | 1.5, `grab` at 0.60 | right hand, 1.16 m high, 0.54 m in front: boards at 0.90 and 1.28 m |
@@ -431,11 +431,15 @@ Walks stay on the spot; the game moves the person. Both numbers count for legs o
 | `skin, brows` | inks |
 | `head` | numbers of the modelled head: `width, jaw, chin, double, cheeks, jowls, age, nose` (a kind), `nose_out, ears, eye_gap, lid, brow, mouth` … all in `art/people/head.py` |
 | `resting, mouth` | degrees by which brows and lids rest elsewhere; usual mouth |
-| `hair, beard` | `style`, `ink`, `second` for streaks of another ink (grey hair is steel with oat; steel alone looks blue in a warm room), numbers in `with` |
-| `build.scale` | size per joint `[x, y, z]`; the right side follows the left |
-| `posture` | degrees per joint: `[bend, turn, lean]` |
+| `hair, beard` | `style`, `ink`, `second` for streaks of another ink (grey hair is clay with milk, or steel with oat; steel alone looks blue in a warm room), numbers in `with`. Styles: `bun, wreath, short, mop, bob, curls`; beards `full, chin`, moustaches `brush, walrus, curl` |
+| `hat` | `part` (`cap, hat, headscarf`), `inks`, `pattern`, numbers in `with`. Hair ends under it by itself |
+| `build.base` | a body of `builds.json`: `thin, heavy, broad, tall, child, stooped, old`. It brings sizes and a posture |
+| `build.scale` | size per joint `[x, y, z]`, instead of that of the base; the right side follows the left |
+| `posture` | degrees per joint: `[bend, turn, lean]`, instead of that of the base |
 | `idle, walk` | usual clips |
-| `wear, items` | `part` (a garment of `wardrobe.py`, a thing of `items.py`), `inks` of the slots 1 to 3, `pattern` (a material with `second`), numbers in `with` |
+| `wear, items` | `part`, `inks` of the slots 1 to 3, `pattern` (a material with `second`), numbers in `with`. To wear: `shirt, jumper, cardigan, jacket, coat, dress, skirt, trousers, boilersuit, apron, legs` (bare, in socks or stockings), `shoe, boot, bowtie`, listed from the skin outwards; what is hidden is left out by itself. Items: `spectacles, spoon, pencil` |
+
+What can be chosen of every garment, hat and hair style stands in `art/people/README.md`.
 
 The key of the file is what `look` names in the simulation. `cast.people[id]` keeps of it what the game needs: name, height, eyes, usual clips, mouth, and `parts` with shape, inks and pattern. Budget: 7,000 triangles near, 2,500 far; about 100 KB per person in the pack, clips together 110 KB. Turns lie in the file as differences from frame to frame, because that packs better.
 
