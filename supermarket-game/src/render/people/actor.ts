@@ -15,7 +15,7 @@ import { Gaze, type Surroundings } from './gaze';
 import { Hands } from './hands';
 import { newFooting, type Kit } from './kit';
 import { chance, mannerOf, type Manner } from './manner';
-import { SIDES, type Footing } from './puppet';
+import { SIDES, soft, type Footing } from './puppet';
 import { newRoot, TICK, Track, type Plan, type Root } from './track';
 
 /** The longest step in which feet are moved, in seconds. */
@@ -25,6 +25,9 @@ const CAUGHT_UP = 1.5;
 /** Part of a round that nobody walks in one step of time, and seconds in which arms go from one round to the next. */
 const LEAP = 0.12;
 const CROSSES = 0.3;
+/** How somebody stands whose hands have something to do at a counter, and for so many seconds after the last of it. */
+const READY = 'idle_1';
+const WORKS = 4;
 /** Seconds after which cloth has come to rest. */
 const RESTS = 0.3;
 /** Hips come down softly over this many metres before a leg is quite long. */
@@ -40,6 +43,12 @@ const TWIST = 0.6;
 const ORDINARY = 'walk_easy';
 /** Seconds that a nod takes. */
 const NOD = 0.55;
+/** Radians and seconds of one shake of the head, and how bad the mood looks meanwhile. */
+const SHAKES = 0.24;
+const SHAKE = 0.45;
+const FROWNS = 0.68;
+/** Radians by which somebody with a bag in the hand leans to the other side. */
+const LEANS_AWAY = 0.035;
 /** Standing about: these take turns with the way the person usually stands. */
 const IDLES = ['idle_1', 'idle_2', 'idle_3'] as const;
 
@@ -106,6 +115,9 @@ export class Actor {
   /** How much it makes itself thin, 0 to 1, and seconds since it began to nod. */
   private thin = 0;
   private nodded = 9;
+  private shaken = 0;
+  /** When a hand last had something to do. */
+  private worked = -9;
   /** Part of a round by which an ordinary walk is ahead of its own. */
   private armsAhead = 0;
   private mood = 0;
@@ -153,6 +165,7 @@ export class Actor {
     this.attention.reset(body.heading);
     this.wonder = this.push.ahead = this.push.aside = this.thin = 0;
     this.nodded = 9;
+    this.worked = -9;
     this.mood = body.mood;
     this.hasBasket = isBasket(body) ? 1 : 0;
     this.hasBag = hasSomething(body) ? 1 : 0;
@@ -191,8 +204,8 @@ export class Actor {
     this.hands.load.follow(body, tick * TICK);
     const { left } = body.hands;
     const { drawn } = this;
-    // Whoever is about to stand still puts the basket down already.
-    this.hands.standAt(around.counterAt(body), left?.kind === 'basket' && left.goods.length > 0 && body.speed < SLOW, drawn.x, drawn.z, body.heading);
+    const basket = left?.kind === 'basket' ? (left.goods.length > 0 ? 'full' : 'empty') : null;
+    this.hands.standAt(around.counterAt(body), basket, body.speed < SLOW, drawn.x, drawn.z, body.heading);
     this.gaze.choose(body, this.manner, body.speed > 0.35, around);
     // The eyes get there first.
     if (this.gaze.nods) this.nodded = -0.3;
@@ -221,13 +234,14 @@ export class Actor {
         clips: this.kit.cast.clips, fps: this.kit.cast.fps, manner, height: this.person.height * this.size, hasBasket: isBasket(body),
         isHolding: body.hands.right !== null, isLaden: carriesCarton(body) || (body.hands.left !== null && !isBasket(body)), walks: this.feet.mode === 'walk',
       });
+      if (act?.hand) this.worked = this.now;
       if (act?.hand) this.hands.begin(act, act.target ? (this.around?.thingAt(act.target) ?? null) : null, body);
     }
     this.gesture = body.gesture;
     this.acts.tidy(this.now);
 
     const near = (now: number, to: number, settles: number) => now + (to - now) * (1 - Math.exp(-dt / settles));
-    this.hasBasket = near(this.hasBasket, isBasket(body) ? 1 : 0, 0.12);
+    this.hasBasket = near(this.hasBasket, isBasket(body) || this.hands.isLowering ? 1 : 0, 0.12);
     this.hasBag = near(this.hasBag, hasSomething(body) ? 1 : 0, 0.14);
     this.hasCarton = near(this.hasCarton, carriesCarton(body) ? 1 : 0, 0.12);
     this.holds = near(this.holds, holdsProduct(body) ? 1 : 0, 0.14);
@@ -252,7 +266,7 @@ export class Actor {
     const talks = this.gesture?.kind === 'talk' && this.acts.list.some(({ clip }) => clip.loop);
     const level = this.voice ? this.voice() : talks ? murmur(this.now + manner.offset, manner.seed) : null;
     const usual = this.clipMouth() ?? this.person.mouth;
-    this.face.update(dt, manner, this.mood, this.wonder > 0.1 ? 1 : 0, level, usual, body.gait === 'squeeze' ? 0.5 : 0);
+    this.face.update(dt, manner, Math.min(this.mood, -FROWNS * this.much('shake')), this.wonder > 0.1 ? 1 : 0, level, usual, body.gait === 'squeeze' ? 0.5 : 0);
   }
 
   private step(dt: number): void {
@@ -338,6 +352,15 @@ export class Actor {
   private changeIdle(dt: number): void {
     const { idle, body, manner } = this;
     idle.part = Math.min(1, idle.part + dt / 0.9);
+    if (this.now < this.worked + WORKS && this.hands.isAtCounter) {
+      // Nobody puts the hands behind the back between one thing on a counter and the next.
+      idle.until = this.worked + WORKS;
+      if (idle.now === READY || idle.part < 1) return;
+      idle.before = idle.now;
+      idle.now = READY;
+      idle.part = 0;
+      return;
+    }
     if (this.now < idle.until || idle.part < 1 || this.feet.mode === 'walk') return;
     idle.count++;
     const luck = chance(manner.seed, 600 + idle.count);
@@ -387,7 +410,7 @@ export class Actor {
     for (let k = this.acts.list.length - 1; k >= 0; k--) {
       const act = this.acts.list[k] as Act;
       const { mouth } = act.clip;
-      if (!mouth || act.clip.loop || Acts.share(act, this.now) < 0.5) continue;
+      if (!mouth || act.clip.loop || act.mask === 'none' || Acts.share(act, this.now) < 0.5) continue;
       const frame = Acts.frame(act, this.now, fps);
       let shown = 'rest';
       for (const [from, name] of mouth) if (from <= frame) shown = name;
@@ -406,12 +429,25 @@ export class Actor {
   }
 
   get hasBasketOn(): boolean {
-    return isBasket(this.body) || this.hands.puts(this.now);
+    return isBasket(this.body) || this.hands.puts(this.now) || this.hands.isLowering;
   }
 
-  /** The basket comes from this place onto the arm, or goes back there. */
+  get hasBagOn(): boolean {
+    return this.body.hands.left?.kind === 'bag';
+  }
+
+  /** The basket or bag comes from this place onto the arm, or goes back there. */
   bringBasket(place: Matrix4, isBack: boolean): void {
     this.hands.bringBasket(place, isBack, this.now, this.root.x * this.size, this.root.z * this.size);
+  }
+
+  get goesForBag(): boolean {
+    return this.hands.goesForBag;
+  }
+
+  /** The left hand goes for the bag that stands at this place, and has it after so many seconds; if it is on its way already, only the place is new. */
+  bringBag(place: Matrix4, seconds: number): void {
+    this.hands.takeBag(place, seconds, this.now);
   }
 
   /** Where it is drawn. */
@@ -429,7 +465,10 @@ export class Actor {
 
   /** Puts the puppet into the pose of this moment and writes its joints. The puppet stays like this until the next one. */
   pose(target: Float32Array, at: number): void {
-    const { kit: { puppet, masks, cast }, feet, idle, manner, hasBasket, hasBag, hasCarton, swings, now } = this;
+    const { kit: { puppet, masks, cast }, feet, idle, manner, hasCarton, swings, now } = this;
+    const lowered = soft(this.hands.low);
+    const hasBasket = this.hasBasket * (1 - lowered);
+    const hasBag = Math.max(this.hasBag, this.hasBasket * lowered);
     const { index } = puppet;
     const { walking } = feet;
     const low = Math.max(0, -this.mood);
@@ -460,11 +499,16 @@ export class Actor {
     for (const act of this.acts.list) {
       const share = Acts.share(act, now);
       if (share <= 0) continue;
+      const frame = Acts.frame(act, now, cast.fps);
+      const shift = act.hand && act.name !== 'pay' ? null : ZERO;
       const isFull = act.mask === 'all' && walking > 0;
-      puppet.play(act.clip, Acts.frame(act, now, cast.fps), share, isFull ? masks.upper : masks[act.mask], false, act.hand && act.name !== 'pay' ? null : ZERO);
+      puppet.play(act.clip, frame, isFull ? share * (1 - walking) : share, masks[act.mask], false, shift);
+      // Legs that walk off leave the rest of the body to it.
+      if (isFull) puppet.play(act.clip, frame, share, masks.upper, false, shift);
     }
     // An arm with a weight on it hangs, and swings less.
-    if (hasBag > 0.01) puppet.play(this.clip('idle_1'), this.idleFrame('idle_1'), hasBag * (1 - 0.45 * swings), masks.left);
+    // A weight in the hand: the shoulders keep the balance.
+    if (hasBag > 0.01) puppet.bend(index.spine_01 as number, 0, 0, LEANS_AWAY * hasBag);
     if (hasBasket > 0.01) {
       // Whatever the rest of it does, the arm with the basket stays where it is.
       puppet.play(this.clip('basket_stand'), this.idleFrame('basket_stand'), hasBasket, masks.left);
@@ -530,16 +574,18 @@ export class Actor {
     if (down > 0) puppet.shift(0, -down, 0);
     for (const side of SIDES) puppet.plant(side, planted[side]);
     puppet.keepTouch();
+    this.shaken = this.shake();
     this.turnHead();
     this.makeThin();
     puppet.keepGoals();
-    this.hands.apply(puppet, this.place, root.heading, now, isBasket(this.body), this.holds, this.weighs);
+    this.hands.apply(puppet, this.place, root.heading, now, this.hasBasketOn ? 'basket' : this.hasBagOn ? 'bag' : null, hasBasket, hasBag, this.holds, this.weighs);
 
     this.drape();
 
     /* the face */
     const { face, attention } = this;
-    puppet.slideEyes(attention.eyeYaw * 0.0085, attention.eyePitch * 0.008);
+    // Eyes stay where they look when the head says no.
+    puppet.slideEyes((attention.eyeYaw - this.shaken) * 0.0085, attention.eyePitch * 0.008);
     // The lids go down with the eyes.
     const follows = Math.max(0, -attention.eyePitch) * 0.55;
     puppet.moveFace(Math.max(face.lid, Math.min(0.6, face.lid + follows)), Math.max(face.lid, Math.min(0.6, face.lid + follows)), face.browLeft, face.browRight, face.frown, face.jaw);
@@ -569,17 +615,19 @@ export class Actor {
   }
 
   private turnHead(): void {
-    const { kit: { puppet }, attention: { headYaw, chestYaw }, manner, nodded } = this;
+    const { kit: { puppet }, attention: { chestYaw }, manner, nodded, shaken } = this;
+    const headYaw = this.attention.headYaw + shaken;
     const nod = nodded > 0 && nodded < NOD ? Math.sin((nodded / NOD) * Math.PI) ** 2 * 0.3 : 0;
     const headPitch = this.attention.headPitch - nod;
     const { index } = puppet;
+    const nods = this.much('nod');
     puppet.turnAll(index.spine_02 as number, q1.setFromAxisAngle(UP, chestYaw * 0.45));
     puppet.turnAll(index.spine_03 as number, q1.setFromAxisAngle(UP, chestYaw * 0.55));
     // A clip may move the head a little. What is more than that belongs to the back, and the head does not go along.
     puppet.facing(index.head as number, v1, v2);
     const turned = Math.atan2(v1.x, v1.z);
     const rest = headYaw - turned + clamp(turned - chestYaw, 0.12);
-    const pitch = headPitch - beyond(Math.asin(clamp(v1.y, 1)), 0.1);
+    const pitch = headPitch - beyond(Math.asin(clamp(v1.y, 1)), 0.1 + 0.4 * nods);
     const roll = -0.75 * beyond(Math.asin(clamp(v2.y, 1)), 0.05);
     v1.set(Math.cos(headYaw), 0, -Math.sin(headYaw));
     // Deep down the back helps too.
@@ -588,6 +636,20 @@ export class Actor {
     puppet.turnAll(index.neck as number, q1.setFromAxisAngle(UP, rest * 0.4).premultiply(q2.setFromAxisAngle(v1, (-pitch - deep) * 0.4)));
     v2.set(Math.sin(headYaw), 0, Math.cos(headYaw));
     puppet.turnAll(index.head as number, q1.setFromAxisAngle(UP, rest * 0.6).premultiply(q2.setFromAxisAngle(v1, (-pitch - deep) * 0.6)).premultiply(q2.setFromAxisAngle(v2, manner.tip - headYaw * 0.06 + roll)));
+  }
+
+  /** How much of a nod or a shake of the head is to be seen that somebody was told to give. */
+  private much(of: 'nod' | 'shake'): number {
+    const act = this.acts.list.findLast(({ name }) => name === of);
+    return act ? Acts.share(act, this.now) : 0;
+  }
+
+  /** Radians to the left: a head that says no, twice, and less the second time. */
+  private shake(): number {
+    const act = this.acts.list.findLast(({ name }) => name === 'shake');
+    if (!act) return 0;
+    const since = this.now - (act.times[0] as number);
+    return SHAKES * Math.sin((since / SHAKE) * Math.PI * 2) * Math.max(0.3, 1 - 0.5 * since) * Acts.share(act, this.now);
   }
 
   /** How much the arms have to do besides swinging: 0 to 1. */

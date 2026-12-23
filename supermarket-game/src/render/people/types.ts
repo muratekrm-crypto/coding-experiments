@@ -25,8 +25,13 @@ export interface People {
    */
   bringBasket(id: number, way: 'from' | 'to', place: { x: number; y: number; z: number; heading?: number }): void;
   /**
+   * The paper bag that somebody takes in the left hand stands at this place. Said at `till.paid`, the hand sets out for it and has
+   * its cords at `till.bagTaken`; said at `till.bagTaken`, it is there at once. If nobody says it, the bag stands at `baskets.customer` of the till.
+   */
+  bringBag(id: number, place: { x: number; y: number; z: number; heading?: number }): void;
+  /**
    * Copies where something of somebody is in the room into `target`: `crown`, `remark` above the head, `grip_l` and `grip_r`
-   * in the hands, `basket` on the arm. False if there is no such body, or no basket.
+   * in the hands, `pen` for a `counter_pen` in the right hand, `basket` on the arm. False if there is no such body, or no basket.
    */
   socket(id: number, name: string, target: Matrix4): boolean;
 }

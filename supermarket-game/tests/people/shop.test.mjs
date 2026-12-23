@@ -1,5 +1,8 @@
 /** People where they belong: in a shop, led by the simulation, round shelves and past each other (docs/briefs/A07.md). */
 import { describe, expect, it } from 'vitest';
+import { Vector3 } from 'three';
+import { standAt } from '../../src/sim/state/tills';
+import { nextMove } from '../../src/sim/till/clerk';
 import { startPreset } from '../../src/test/presets';
 import { follow, kit, watchFeet } from './troupe.mjs';
 
@@ -105,5 +108,45 @@ describe('somebody who takes something', () => {
       for (const foot of [feet.l, feet.r]) farthest = Math.max(farthest, Math.hypot(foot.x - root.x, foot.z - root.z));
     });
     expect(farthest).toBeLessThan(0.3);
+  });
+});
+
+describe('the customers of a morning', () => {
+  it('never throw a hand from one place to another', () => {
+    const sim = startPreset('week2');
+    const { state } = sim;
+    const [till] = Object.values(state.tills);
+    const post = standAt(state.shop.furniture[till.id], 'operator');
+    sim.do({ type: 'shop.open' });
+    sim.do({ type: 'player.pose', x: post.x, z: post.z, heading: 0, pitch: 0, crouched: false });
+    sim.do({ type: 'till.enter', till: till.id });
+    let rests = 0;
+    const served = {
+      state,
+      tick() {
+        const move = rests-- > 0 ? null : nextMove(state, till);
+        if (move && sim.do(move).ok) rests = 10;
+        sim.tick();
+        sim.drain();
+      },
+    };
+    const show = follow(served);
+    show.skip(2400);
+    const last = new Map();
+    const seen = new Set();
+    let fastest = 0;
+    show.advance(30, ({ hands }, _, id) => {
+      const { gesture } = state.bodies[id] ?? {};
+      if (gesture && state.tick <= gesture.start + (gesture.duration ?? 0)) seen.add(gesture.kind);
+      for (const side of ['left', 'right']) {
+        const now = new Vector3().setFromMatrixPosition(hands[side]);
+        const key = `${id} ${side}`;
+        if (last.has(key)) fastest = Math.max(fastest, now.distanceTo(last.get(key)) * 60);
+        last.set(key, now);
+      }
+    });
+    expect([...seen]).toEqual(expect.arrayContaining(['reach', 'put', 'pay', 'scratch']));
+    // One of them has 0.4 s from the side of the body into the basket and onto the counter.
+    expect(fastest).toBeLessThan(12);
   });
 });

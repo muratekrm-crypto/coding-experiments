@@ -4,11 +4,11 @@
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Body } from '../../sim/state/people';
-import { Contents, type Lying, type Size } from './contents';
+import { BAG, bagShape, Contents, type Lying, type Size } from './contents';
 import { soft } from './puppet';
 import { gripOn, sizeOf } from './things';
 
-/** What it hangs on: a hand, or the basket. */
+/** What it hangs on: a hand, or the basket (or bag) of the left one. */
 export type Holder = 'right' | 'left' | 'basket';
 
 export interface Item {
@@ -39,6 +39,9 @@ export interface Grasp {
   until: number;
 }
 
+/** What goods lie in: a basket, or the paper bag they go home in. */
+export type VesselKind = 'basket' | 'bag';
+
 /** Seconds into the basket, and until a thing lies in the hand as it should. */
 const FALLS = 0.17;
 const SETTLES = 0.12;
@@ -49,7 +52,10 @@ export class Load {
   readonly items: Item[] = [];
   /** What the right hand has when it closes. */
   readonly grasp: Grasp = { thing: new Matrix4(), own: new Matrix4(), until: -1 };
-  private readonly contents = new Contents();
+  /** The shape of the bag that suits what is in it. */
+  shape: ReturnType<typeof bagShape> = 'shopping_bag';
+  private vessel: VesselKind = 'basket';
+  private contents = new Contents();
   private isDisturbed = false;
 
   reset(body: Body, now: number): void {
@@ -69,6 +75,7 @@ export class Load {
   follow({ hands: { left, right } }: Body, now: number): void {
     const { items } = this;
     const stowed = left?.kind === 'basket' || left?.kind === 'bag' ? left.goods : NONE;
+    if ((left?.kind === 'bag') !== (this.vessel === 'bag')) this.change(left?.kind === 'bag' ? 'bag' : 'basket');
     const held = right?.kind === 'product' ? right.product : left?.kind === 'product' ? left.product : null;
 
     // Who is still there? The order in the basket is that of the state.
@@ -103,6 +110,16 @@ export class Load {
     }
     if (held !== null && !free) this.add(held, false, now);
     for (const product of isNew) this.add(product, true, now);
+    if (this.vessel === 'bag' && isNew.length > 0) this.shape = bagShape(items.map(({ lying }) => lying));
+  }
+
+  /** Whoever has paid has a bag instead of the basket, and everything in it has another place. */
+  private change(vessel: VesselKind): void {
+    this.vessel = vessel;
+    this.contents = new Contents(vessel === 'bag' ? BAG : undefined);
+    for (const item of this.items.filter(({ isStowed }) => isStowed)) this.drop(item);
+    this.isDisturbed = false;
+    this.shape = 'shopping_bag';
   }
 
   /** `lets` is when the right hand lets go of what belongs into the basket, or null if it is not about to. */

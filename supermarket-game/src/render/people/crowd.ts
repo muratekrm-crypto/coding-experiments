@@ -197,7 +197,7 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     },
     socket(id, name, target) {
       const one = shown.get(id);
-      const place = name === 'basket' ? (one?.actor.hasBasketOn ? one.actor.hands.basket : undefined) : one?.sockets.get(name);
+      const place = name === 'basket' ? (one?.actor.hasBasketOn ? one.actor.hands.basket : undefined) : name === 'pen' ? one?.actor.hands.pen : one?.sockets.get(name);
       if (place) target.copy(place);
       return place !== undefined;
     },

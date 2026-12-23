@@ -541,6 +541,11 @@ export class Puppet {
     return target.copy(grip).multiply(this.figure.scale[hand] as Vector3).applyQuaternion(this.body.turns[hand] as Quaternion).add(this.body.places[hand] as Vector3);
   }
 
+  /** How much wider, higher and deeper than usual the hips are. */
+  get wide(): Vector3 {
+    return this.figure.scale[0] as Vector3;
+  }
+
   /** Metres that are missing from the shoulder to a thing at `at`, held by a hand that is turned like `turn`. Below 0 the arm is long enough. */
   missing(side: Side, at: Vector3, turn: Quaternion): number {
     const { figure: { limbs, scale }, body } = this;

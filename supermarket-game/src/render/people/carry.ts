@@ -1,4 +1,4 @@
-/** Draws what people carry: the basket on the arm, and the units in hand and basket. Where they are says src/render/people/load.ts. */
+/** Draws what people carry: the basket on the arm or the paper bag in the hand, and the units in hand, basket and bag. Where they are says src/render/people/load.ts. */
 import type { Unit } from '../goods/types';
 import type { Solid } from '../solids/solids';
 import type { View } from '../view';
@@ -6,7 +6,9 @@ import type { Actor } from './actor';
 import type { Item } from './load';
 
 interface Carried {
-  basket: Solid | null;
+  /** A basket or a bag, and which shape of it. */
+  vessel: Solid | null;
+  shape: string | null;
   units: Map<Item, Unit>;
 }
 
@@ -47,34 +49,36 @@ export function createCarry(view: View): Carry {
 
   return {
     draw(actor) {
-      const { id, hands, hasBasketOn: has } = actor;
+      const { id, hands } = actor;
+      const shape = actor.hasBasketOn ? 'basket' : actor.hasBagOn ? hands.load.shape : null;
       let one = all.get(id);
       if (!one) {
-        if (!has && hands.load.items.length === 0) return;
-        all.set(id, (one = { basket: null, units: new Map() }));
+        if (!shape && hands.load.items.length === 0) return;
+        all.set(id, (one = { vessel: null, shape: null, units: new Map() }));
       }
-      if (has) {
-        one.basket ??= hung(view);
-        one.basket.moveTo(hands.basket);
-      } else if (one.basket) {
-        one.basket.remove();
-        one.basket = null;
+      if (shape !== one.shape) {
+        one.vessel?.remove();
+        one.vessel = shape && hung(view, shape);
+        one.shape = shape;
       }
+      one.vessel?.moveTo(hands.basket);
       drawUnits(actor, one);
     },
     drop(id) {
       const one = all.get(id);
       if (!one) return;
-      one.basket?.remove();
+      one.vessel?.remove();
       for (const unit of one.units.values()) unit.remove();
       all.delete(id);
     },
   };
 }
 
-function hung({ solids }: View): Solid {
-  const basket = solids.add('basket', { x: 0, y: -9, z: 0, heading: 0 }, { inks: ['tomato'], shadow: false });
-  basket.move('front', APART);
-  basket.move('back', -APART);
-  return basket;
+function hung({ solids }: View, shape: string): Solid {
+  const vessel = solids.add(shape, { x: 0, y: -9, z: 0, heading: 0 }, { inks: ['tomato'], shadow: false });
+  // The cords of a bag meet in the hand.
+  if (shape !== 'basket') return vessel;
+  vessel.move('front', APART);
+  vessel.move('back', -APART);
+  return vessel;
 }

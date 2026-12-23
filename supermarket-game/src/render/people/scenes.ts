@@ -13,8 +13,9 @@ export type SceneName = (typeof SCENES)[number];
 export interface SceneOptions {
   /** Metres per second, for whoever walks. */
   speed?: number;
-  /** Who plays, where only one does. */
+  /** Who plays, where only one does, and with what in the left hand. */
   look?: string;
+  carries?: 'basket' | 'bag';
 }
 
 /** A small play: who is in it, from where it is best seen, and what happens in every tick. */
@@ -61,6 +62,9 @@ function lead(body: Body, x: number, z: number, isLast: boolean, facing: number 
   return isThere && (!isLast || (body.speed < 0.05 && Math.abs(error) < 0.06));
 }
 
+/** Six things on the arm or in the hand. */
+const laden = (kind: 'basket' | 'bag'): Partial<Body> => ({ hands: { left: { kind, goods: Array.from({ length: 6 }, (_, k) => unit(k * 2 + 1)) }, right: null } });
+
 const gesture = (tick: number, kind: GestureKind, seconds: number | null, target: Gesture['target'] = null): Gesture => ({ kind, start: tick, duration: seconds === null ? null : Math.round(seconds * 10), target });
 
 type Maker = (bodies: Scene['bodies'], options: SceneOptions & { speed: number }) => Omit<Scene, 'bodies'>;
@@ -100,10 +104,11 @@ const makers: Record<SceneName, Maker> = {
     const kinds: [GestureKind, number, Gesture['target']][] = [
       ['reach', 0.9, { x: 0, y: 1.72, z: 0.55 }], ['reach', 0.7, { x: 0, y: 1.1, z: 0.55 }], ['reach', 1.2, { x: 0, y: 0.25, z: 0.5 }], ['put', 0.6, null], ['pay', 2.4, { x: 0, y: 0.95, z: 0.55 }],
       ['talk', 3, null], ['wave', 2, null], ['sigh', 1.5, null], ['look', 1.2, null], ['kneel', 3, null],
+      ['sign', 0.8, { x: -0.05, y: 0.95, z: 0.55 }], ['receive', 0.9, { x: -0.05, y: 1.1, z: 0.5 }], ['nod', 1.1, null], ['point', 1.5, { x: 0, y: 0.93, z: 0.6 }], ['shake', 0.9, null],
     ];
     kinds.forEach((_, k) => add(bodies, { x: 2 + k * 0.95, z: 2, mood: 0.2, hands: { left: k < 4 ? { kind: 'basket', goods: [] } : null, right: null } }));
     return {
-      camera: { pos: [6.3, 1.6, 8.6], look: [6.3, 0.85, 2], fov: 44 },
+      camera: { pos: [8.7, 1.6, 10.8], look: [8.7, 0.85, 2], fov: 46 },
       lead(tick) {
         kinds.forEach(([kind, seconds, target], k) => {
           const body = bodies.get(FIRST + k) as Body;
@@ -114,8 +119,8 @@ const makers: Record<SceneName, Maker> = {
     };
   },
 
-  eight(bodies, { speed, look }) {
-    const body = add(bodies, { x: 6, z: 2, pace: speed, heading: Math.PI / 2, ...(look ? { look } : {}) });
+  eight(bodies, { speed, look, carries }) {
+    const body = add(bodies, { x: 6, z: 2, pace: speed, heading: Math.PI / 2, ...(look ? { look } : {}), ...(carries ? laden(carries) : {}) });
     let at = 0;
     return {
       camera: { pos: [6, 1.62, 6.4], look: [6, 0.8, 2], fov: 52 },
@@ -134,8 +139,8 @@ const makers: Record<SceneName, Maker> = {
     };
   },
 
-  legs(bodies, { speed, look }) {
-    const body = add(bodies, { x: 4, z: 2, pace: speed, heading: 0, ...(look ? { look } : {}) });
+  legs(bodies, { speed, look, carries }) {
+    const body = add(bodies, { x: 4, z: 2, pace: speed, heading: 0, ...(look ? { look } : {}), ...(carries ? laden(carries) : {}) });
     const ways = [{ x: 7.5, z: 2, facing: Math.PI / 2 }, { x: 7.5, z: 2, facing: -Math.PI / 2 }, { x: 4, z: 2, facing: -Math.PI / 2 }, { x: 4, z: 2, facing: 0.2 }];
     let way = 0;
     let rests = 8;

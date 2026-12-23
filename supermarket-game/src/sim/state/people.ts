@@ -65,6 +65,13 @@ export type GestureKind =
   | 'put'
   | 'queue'
   | 'pay'
+  // Writes at the target; takes what is held out there and puts it into a pocket, or holds out the hand for it if there is
+  // no duration; points at it; nods or shakes the head at whoever is next to them.
+  | 'sign'
+  | 'receive'
+  | 'point'
+  | 'nod'
+  | 'shake'
   | 'talk'
   | 'wave'
   | 'sigh'

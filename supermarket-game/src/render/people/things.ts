@@ -67,6 +67,8 @@ export interface Counter {
   out: Readonly<{ x: number; z: number }>;
   /** Where a basket has room meanwhile, and how it is turned. */
   basket: Readonly<{ x: number; y: number; z: number; turn: number }>;
+  /** This is the place of whoever is served. */
+  isFirst: boolean;
 }
 
 /** The counter in front of whoever stands here to unpack, or null. */
@@ -86,6 +88,7 @@ export function counterAt({ shop: { furniture }, tills }: Pick<WorldState, 'shop
       top: spec.till.tray.y,
       gap: (atX, atZ) => toLocal({ x: atX, z: atZ }, piece).z - spec.d / 2,
       out: { x: outX, z: outZ },
+      isFirst: first < second,
       basket: { ...toWorld(basket, piece), y: basket.y, turn: (toTurn(piece.rot) * Math.PI) / 2 },
     };
   }

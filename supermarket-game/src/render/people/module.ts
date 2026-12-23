@@ -7,6 +7,7 @@ import type { Ctx, Module } from '../../app';
 import { furniture, materials, street } from '../../data/index';
 import type { Body } from '../../sim/state/people';
 import { frontOf, findSlot } from '../../sim/state/shop';
+import { visitOf } from '../../sim/state/tills';
 import { loadPack } from '../pack';
 import { createShapes, type Shapes } from '../solids/shapes';
 import { createCast, loosenEyes, type PeopleMeta } from './cast';
@@ -14,7 +15,7 @@ import { createCrowd, type Crowd } from './crowd';
 import type { Somebody, Surroundings } from './gaze';
 import { createKit } from './kit';
 import { counterAt, thingAt } from './things';
-import type { Plan } from './track';
+import { TICK, type Plan } from './track';
 import type { People } from './types';
 
 export interface PeopleOptions {
@@ -71,6 +72,18 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
     crowd?.actors.get(id)?.bringBasket(spot, way === 'to');
   };
 
+  /** Seconds until the hand has the bag. */
+  function untilBag(id: number): number {
+    const { state } = ctxNow.sim;
+    const busy = visitOf(state, id)?.visit.busy ?? 0;
+    return Math.max(TICK, (busy - state.tick - 1) * TICK);
+  }
+  const bringBag: People['bringBag'] = (id, { x, y, z, heading = 0 }) => {
+    const actor = crowd?.actors.get(id);
+    spot.makeRotationY(heading).setPosition(x, y, z);
+    actor?.bringBag(spot, actor.hasBagOn ? TICK : untilBag(id));
+  };
+
   return {
     id: 'people',
     needsView: true,
@@ -93,6 +106,7 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
           if (actor) actor.lookAt = at;
         },
         bringBasket,
+        bringBag,
         socket: made.socket,
       };
     },
@@ -107,6 +121,16 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
     },
 
     event(ctx, event) {
+      if (event.type === 'till.paid') {
+        // The bag stands on the edge of the counter by now, where the basket was.
+        const body = ctx.sim.state.bodies[event.customer];
+        const counter = body && counterAt(ctx.sim.state, body);
+        // Unless somebody has said already where it is.
+        if (!counter || crowd?.actors.get(event.customer)?.goesForBag !== false) return;
+        const { x, y, z, turn } = counter.basket;
+        bringBag(event.customer, { x, y, z, heading: turn });
+        return;
+      }
       const { type, id, piece } = event as { type: string; id?: number; piece?: number };
       if (id === undefined) return;
       // The minds say it when something has caught the eye of a shopper.

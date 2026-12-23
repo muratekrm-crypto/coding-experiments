@@ -35,6 +35,7 @@ export function createKit(cast: Cast): Kit {
     head: mask((name) => (['neck', 'head', 'jaw'].includes(name) ? 1 : name.startsWith('spine') ? 0.5 : 0)),
     walk: mask((name) => (isArm(name) ? 0 : 1)),
     arms: mask((name) => (isArm(name) ? 1 : 0)),
+    none: mask(() => 0),
     carton: mask((name) => (isArm(name) ? 1 : name.startsWith('spine') ? 0.8 : 0)),
   };
   const strides = new Map<string, Stride>();

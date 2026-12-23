@@ -6,8 +6,8 @@ import type { Gesture } from '../../sim/state/people';
 import type { Clip } from './cast';
 import { chance, type Manner } from './manner';
 
-/** Which joints a clip has: everybody's masks are in actor.ts. */
-export type MaskName = 'all' | 'upper' | 'right' | 'left' | 'head';
+/** Which joints a clip has: everybody's masks are in kit.ts. */
+export type MaskName = 'all' | 'upper' | 'right' | 'left' | 'head' | 'none';
 
 export interface Point {
   x: number;
@@ -41,6 +41,13 @@ export interface Act {
 }
 
 const TICK = 0.1;
+/** The frames of `scratch_head` up to which the hand is on its way up, and from which on it is there. */
+const OVER_THE_EAR = [6, 13] as const;
+/** Seconds that somebody who signs, or takes something, needs for it if nobody says so, and part of them until the hand has it. */
+const USUAL = 0.9;
+const TAKEN = 0.45;
+/** Seconds of a smile after a nod. */
+const SMILES = 0.8;
 
 /** What acts.ts has to know about the person and what it holds. */
 export interface Situation {
@@ -119,9 +126,7 @@ export class Acts {
     }
     const start = gesture.start * TICK;
     const long = gesture.duration === null ? Infinity : gesture.duration * TICK;
-    const { target } = gesture;
-    // The minds may know more of them than this list.
-    const kind: string = gesture.kind;
+    const { kind, target } = gesture;
     const isFree = !s.hasBasket && !s.isLaden && !s.isHolding;
     switch (kind) {
       case 'reach':
@@ -131,6 +136,23 @@ export class Acts {
         return s.hasBasket ? this.stow(start, long, now, s) : null;
       case 'pay':
         return this.pay(start, long, target, now, s);
+      case 'sign':
+      case 'point':
+      case 'receive':
+        return target ? this.overCounter(kind, start, long, target, now, s) : null;
+      case 'shake': {
+        this.yield(now, 0.2);
+        const ends = start + (Number.isFinite(long) ? long : USUAL);
+        // actor.ts turns the head.
+        return this.add({ name: 'shake', clip: s.clips.nod as Clip, mask: 'none', times: [start, ends], frames: [0, 0], loops: false, comes: 0.1, goes: 0.2, ends, target: null, hand: null, at: Infinity, leads: false });
+      }
+      case 'nod': {
+        const act = this.once(start, 'nod', 'head', 1, now, s);
+        // The smile stays a little longer.
+        act.times.push((act.ends += SMILES));
+        act.frames.push(act.clip.frames - 1);
+        return act;
+      }
       case 'talk':
         return this.loop(start, long, ['talk_1', 'talk_2', 'talk_3'][Math.floor(luck * (s.hasBasket || s.isLaden ? 2 : 3))] as string, now, s, 0.3);
       case 'wave':
@@ -142,7 +164,7 @@ export class Acts {
       case 'watch':
         return s.hasBasket || s.isLaden ? null : this.once(start, 'look_at_watch', 'upper', 1, now, s);
       case 'scratch':
-        return s.isHolding ? null : this.once(start, 'scratch_head', 'upper', 1, now, s);
+        return s.isHolding ? null : this.scratch(start, 1, now, s);
       case 'fold':
         return isFree ? this.loop(start, long, 'wait_folded', now, s, 0.5) : null;
       case 'kneel':
@@ -151,7 +173,7 @@ export class Acts {
         return s.clips.sweep ? this.loop(start, long, 'sweep', now, s, 0.3) : null;
       case 'look':
         // Something is weighed up: now and then a hand goes to the head.
-        return !target && luck < 0.4 && !s.isHolding ? this.once(start, 'scratch_head', 'upper', 1.25, now, s) : null;
+        return !target && luck < 0.4 && !s.isHolding ? this.scratch(start, 1.25, now, s) : null;
       default:
         return null;
     }
@@ -173,7 +195,7 @@ export class Acts {
     const back = (clip.frames - 1 - grab) / s.fps / 1.2;
     return this.add({
       name, clip, mask: s.walks ? 'upper' : 'all', times: [start, at, at + back], frames: [first, grab, clip.frames - 1], loops: false,
-      comes: Math.min(0.24, lasts * 0.4), goes: 0.32, ends: at + back, target, hand, at, leads: true,
+      comes: Math.min(0.24, lasts * (hand === 'give' ? 0.6 : 0.4)), goes: 0.32, ends: at + back, target, hand, at, leads: true,
     });
   }
 
@@ -200,7 +222,22 @@ export class Acts {
     this.yield(now, 0.25);
     return this.add({
       name: 'pay', clip, mask: 'upper', times: [start, at, Math.max(start + lasts, at + 0.5)], frames: [lasts < 1.2 ? 24 : 0, coins, clip.frames - 1], loops: false,
-      comes: 0.25, goes: 0.3, ends: Math.max(start + lasts, at + 0.5), target, hand: 'give', at, leads: false,
+      comes: Math.min(0.35, (at - start) * 0.75), goes: 0.3, ends: Math.max(start + lasts, at + 0.5), target, hand: 'give', at, leads: false,
+    });
+  }
+
+  /**
+   * The right hand writes or points, until the time is over; or it takes something and goes into the pocket. Without a time it
+   * points, or is held out, until something else begins. hands.ts leads it there; the clip has only where the pocket is.
+   */
+  private overCounter(name: 'sign' | 'point' | 'receive', start: number, long: number, target: Point, now: number, s: Situation): Act {
+    const isOpen = !Number.isFinite(long) && name !== 'sign';
+    const lasts = Number.isFinite(long) ? long : USUAL;
+    this.yield(now, 0.25);
+    return this.add({
+      name, clip: s.clips.idle_pocket as Clip, mask: name === 'receive' && !isOpen ? 'right' : 'none', times: [start, start + lasts], frames: [0, 0], loops: false,
+      comes: Math.min(0.3, lasts * 0.4), goes: 0.35, ends: isOpen ? Infinity : start + lasts + 0.35, target, hand: 'give',
+      at: isOpen ? Infinity : start + lasts * (name === 'receive' ? TAKEN : 1), leads: false,
     });
   }
 
@@ -220,6 +257,16 @@ export class Acts {
     const clip = s.clips[name] as Clip;
     const ends = start + (clip.frames - 1) / s.fps / speed;
     return this.add({ name, clip, mask, times: [start, ends], frames: [0, clip.frames - 1], loops: false, comes: 0.2, goes: 0.3, ends, target: null, hand: null, at: Infinity, leads: false });
+  }
+
+  /** Between two frames of its clip the forearm turns over at once. They are left out: one act brings the hand up, and the next one takes over. */
+  private scratch(start: number, speed: number, now: number, s: Situation): Act {
+    const act = this.once(start, 'scratch_head', 'upper', speed, now, s);
+    const [last, first] = OVER_THE_EAR;
+    const at = (frame: number) => start + frame / s.fps / speed;
+    const isThere = at(first) + 0.1;
+    this.list.splice(-1, 0, { ...act, times: [start, at(last)], frames: [0, last], ends: isThere, goes: 0.01 });
+    return Object.assign(act, { times: [at(last - 2), at(first), act.ends], frames: [first, first, act.clip.frames - 1], comes: isThere - at(last - 2) });
   }
 
   /** Down on a knee, for as long as it takes. */

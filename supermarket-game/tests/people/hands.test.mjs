@@ -2,16 +2,23 @@
 import { Matrix4, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { slotPacking } from '../../src/data/fitting';
-import { BASKET } from '../../src/render/people/contents';
+import { tillRules } from '../../src/data/tills';
+import { BAG, BASKET } from '../../src/render/people/contents';
+import { counterAt } from '../../src/render/people/things';
 import { takenPlaces } from '../../src/shared/packing';
 import { frontOf, unitAt } from '../../src/sim/state/shop';
 import { standAt, tillSpecOf } from '../../src/sim/state/tills';
+import { nextMove } from '../../src/sim/till/clerk';
 import { startPreset } from '../../src/test/presets';
-import { follow, FPS } from './troupe.mjs';
+import { cast, follow, FPS, placeOf } from './troupe.mjs';
 
 const LEVELS = [0, 1, 2, 3, 4];
 /** Metres from the front of the shelf at which people stop. */
 const AWAY = 0.45;
+const KNEE = cast.rig.joints.indexOf('calf_l');
+const [ELBOW, SHOULDER] = ['lowerarm_r', 'upperarm_r'].map((name) => cast.rig.joints.indexOf(name));
+const FINGERS = cast.rig.joints.indexOf('fingers_02_r');
+const FINGERTIPS = new Vector3(...cast.rig.at[FINGERS]).add(new Vector3(-0.02, -0.032, 0.012));
 
 const middle = (matrix, height = 0) => new Vector3(0, height, 0).applyMatrix4(matrix);
 
@@ -179,7 +186,7 @@ describe.each(['fenwick', 'halloran'])('%s at a counter', (look) => {
 });
 
 describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].map((point) => [look, point])))("%s at Dot's counter, at the point `%s`", (look, point) => {
-  const found = { missed: [], stands: [], inWood: 0, fastest: 0 };
+  const found = { missed: [], fronts: [], stands: [], inWood: 0, fastest: 0 };
   let counter = null;
   beforeAll(() => {
     const sim = startPreset('slice', { bot: true });
@@ -211,6 +218,7 @@ describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].ma
       if (errand?.kind !== 'give' || gesture?.kind !== 'put' || Math.abs(time - errand.at) > 0.009) return;
       const places = [gesture.target, ...(gesture.others ?? [])];
       const held = errand.items.filter(({ item }) => item.by === 'right');
+      for (const { item } of held) found.fronts.push(new Vector3(0, 0, 1).transformDirection(item.place).z);
       if (held.length === places.length) found.missed.push(...held.map(({ item }, i) => middle(item.place).distanceTo(new Vector3(places[i].x, places[i].y, places[i].z))));
     });
   });
@@ -218,6 +226,11 @@ describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].ma
   it('puts two and three things at once where the simulation has them', () => {
     expect(found.missed.length).toBeGreaterThanOrEqual(5);
     for (const one of found.missed) expect(one).toBeLessThan(0.03);
+  });
+
+  it('shows their fronts to whoever serves', () => {
+    // The other side of this counter is towards -z.
+    for (const front of found.fronts) expect(front).toBeLessThan(-0.99);
   });
 
   it('has the basket on the edge of the counter meanwhile, and not in the hand', () => {
@@ -229,5 +242,178 @@ describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].ma
   it('lifts the hand over the edge and never reaches through the wood', () => {
     expect(found.inWood).toBeLessThan(0.03);
     expect(found.fastest).toBeLessThan(10);
+  });
+});
+
+describe.each(['fenwick', 'halloran'])('%s, who has paid', (look) => {
+  const found = { goes: [], hangs: 0, hand: 0, bag: 0, knee: 9, shape: '', seen: 0 };
+  beforeAll(() => {
+    const sim = startPreset('slice', { bot: true });
+    const { bodies, shop, tills } = sim.state;
+    for (const id of Object.keys(bodies)) delete bodies[id];
+    const counter = Object.values(shop.furniture).find(({ kind }) => kind === 'dots_counter');
+    const till = tills[counter.id];
+    const [operator, post] = ['operator', 'customer'].map((point) => standAt(counter, point));
+    sim.do({ type: 'player.pose', ...operator, heading: 0, pitch: 0, crouched: false });
+    sim.do({ type: 'till.enter', till: till.id });
+    const goods = ['vob_garden_peas', 'bramble_end_plum_jam', 'fennimore_breakfast_tea', 'vob_chopped_tomatoes'].map((product) => ({ product, best: null, sticker: null, slot: null }));
+    const { id } = sim.do({ type: 'body.place', body: { look, x: post.x, z: post.z, heading: Math.PI, hands: { left: { kind: 'basket', goods }, right: null } } });
+    sim.do({ type: 'till.join', till: till.id, by: id, payer: { patience: 60, way: 'round' } });
+    let play = null;
+    const serve = () => {
+      const move = sim.state.tick % 6 === 0 ? nextMove(sim.state, till) : null;
+      if (move) sim.do(move);
+      sim.tick();
+      for (const { type } of sim.drain()) {
+        // As src/render/people/module.ts has it.
+        if (type === 'till.paid') {
+          const { x, y, z, turn } = counterAt(sim.state, bodies[id]).basket;
+          play.actors.get(id).bringBag(new Matrix4().makeRotationY(turn).setPosition(x, y, z), tillRules.customer.secondsToBag - 0.1);
+        }
+        if (type === 'till.done') sim.do({ type: 'body.walk', id, goal: { to: 'away' } });
+      }
+    };
+    play = follow({ state: sim.state, tick: serve });
+    let [last, wasBag, wasOn] = [null, null, 0];
+    play.advance(14, (actor, matrices, who) => {
+      if (who !== id) return;
+      const { hands } = actor;
+      const [hand, vessel] = [middle(hands.left), middle(hands.basket)];
+      if (last) found.hand = Math.max(found.hand, hand.distanceTo(last) * FPS);
+      last = hand;
+      if (actor.hasBasketOn) wasOn = vessel.y;
+      else if (found.goes.length === 0) found.goes.push(wasOn);
+      if (!actor.hasBagOn) return;
+      if (wasBag) found.bag = Math.max(found.bag, vessel.distanceTo(wasBag) * FPS);
+      wasBag = vessel;
+      found.hangs = Math.max(found.hangs, middle(hands.basket, 0.3534).distanceTo(hand));
+      const knee = placeOf(actor, matrices, KNEE, new Vector3(...cast.rig.at[KNEE])).applyMatrix4(hands.basket.clone().invert());
+      if (Math.abs(knee.x) < BAG.w / 2 && knee.y > 0 && knee.y < BAG.h) found.knee = Math.min(found.knee, Math.abs(knee.z) - BAG.d / 2);
+      found.shape = hands.load.shape;
+      found.seen = hands.load.items.filter(({ by, lying }) => by === 'basket' && lying).length;
+    });
+  });
+
+  it('has the empty basket below the edge of the counter before it is gone', () => {
+    expect(found.goes[0]).toBeLessThan(0.92 - 0.33);
+  });
+
+  it('takes the bag by its cords and never lets go of them', () => {
+    expect(found.seen).toBe(4);
+    expect(found.shape).not.toBe('shopping_bag');
+    expect(found.hangs).toBeLessThan(0.02);
+    expect(found.hand).toBeLessThan(6);
+    expect(found.bag).toBeLessThan(6);
+  });
+
+  it('does not walk with a knee in it', () => {
+    expect(found.knee).toBeGreaterThan(0.05);
+  });
+});
+
+describe.each(['fenwick', 'halloran'])('%s, who is served', (look) => {
+  /** Does this at the counter, and what `see` says about every picture of it. */
+  function act(kind, seconds, at, see, then = null) {
+    const sim = startPreset('slice', { bot: true });
+    const { bodies, shop } = sim.state;
+    for (const id of Object.keys(bodies)) delete bodies[id];
+    const counter = Object.values(shop.furniture).find((piece) => piece.kind === 'dots_counter');
+    const post = standAt(counter, 'customer');
+    const { id } = sim.do({ type: 'body.place', body: { look, x: post.x, z: post.z, heading: Math.PI, hands: { left: null, right: null } } });
+    const play = follow(sim);
+    play.advance(1);
+    const target = new Vector3(counter.x + at[0], at[1], counter.z + at[2]);
+    const start = sim.state.tick / 10;
+    const all = [];
+    // After a gesture without an end, another one.
+    for (const [one, long] of then ? [[kind, null], then] : [[kind, seconds]]) {
+      bodies[id].gesture = one && { kind: one, start: sim.state.tick, duration: long === null ? null : long * 10, target: ['nod', 'shake'].includes(one) ? null : { x: target.x, y: target.y, z: target.z } };
+      play.advance(long === null ? seconds : long + 0.8, (actor, matrices) => all.push({ time: actor.time - start, ...see(actor, target, matrices) }));
+    }
+    return { all, post };
+  }
+  const fastest = (all) => Math.max(...all.slice(1).map(({ hand }, k) => hand.distanceTo(all[k].hand) * FPS));
+
+  it('writes on the paper with the point of the pen', () => {
+    // The point of `counter_pen`, art/till/tools.py.
+    const { all } = act('sign', 0.8, [0.1, 0.95, 0.12], ({ hands }, target) => ({ hand: middle(hands.right), point: new Vector3(0, 0.0063, 0.069).applyMatrix4(hands.pen).sub(target) }));
+    const writes = all.filter(({ time }) => time > 0.32 && time < 0.8);
+    for (const { point: { x, y, z } } of writes) {
+      expect(Math.abs(x)).toBeLessThan(0.045);
+      expect(Math.abs(z)).toBeLessThan(0.02);
+      expect(y).toBeGreaterThan(-0.001);
+      expect(y).toBeLessThan(0.007);
+    }
+    expect(writes.filter(({ point }) => point.y < 0.001).length / writes.length).toBeGreaterThan(0.75);
+    const [xs, zs] = ['x', 'z'].map((axis) => writes.map(({ point }) => point[axis]));
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0.045);
+    expect(Math.max(...zs) - Math.min(...zs)).toBeGreaterThan(0.006);
+    expect(fastest(all)).toBeLessThan(9);
+  });
+
+  it('takes what is held out, and has the hand in the pocket at the end', () => {
+    const { all, post } = act('receive', 0.9, [0.05, 1.08, 0.2], ({ hands }, target) => ({ hand: middle(hands.right), missed: middle(hands.right).distanceTo(target) }));
+    const there = all.filter(({ time }) => Math.abs(time - 0.405) < 0.03);
+    for (const { missed } of there) expect(missed).toBeLessThan(0.02);
+    const { hand } = all.findLast(({ time }) => time < 0.95);
+    expect(Math.hypot(hand.x - post.x, hand.z - post.z)).toBeLessThan(0.3);
+    expect(hand.y).toBeLessThan(1);
+    expect(fastest(all)).toBeLessThan(9);
+  });
+
+  it('pays with the elbow down, and then has the hand below the top of the counter', () => {
+    const { all } = act('pay', 0.8, [0.235, 0.93, 0.165], (actor, target, matrices) => ({
+      hand: middle(actor.hands.right),
+      high: placeOf(actor, matrices, ELBOW, new Vector3(...cast.rig.at[ELBOW])).y - placeOf(actor, matrices, SHOULDER, new Vector3(...cast.rig.at[SHOULDER])).y,
+    }));
+    expect(Math.max(...all.map(({ high }) => high))).toBeLessThan(-0.06);
+    expect(all.at(-1).hand.y).toBeLessThan(0.85);
+    expect(fastest(all)).toBeLessThan(9);
+  });
+
+  it('nods, twice, and smiles', () => {
+    const head = cast.rig.joints.indexOf('head');
+    const crown = new Vector3(...cast.rig.at[head]).add(new Vector3(0, 0, 0.2));
+    const { all } = act('nod', 1.1, [0, 0, 0], (actor, _target, matrices) => ({ face: actor.face.mouth, low: placeOf(actor, matrices, head, crown).y }));
+    const deeps = all.filter(({ low }, k) => k > 0 && k < all.length - 1 && low < all[k - 1].low && low <= all[k + 1].low && low < all[0].low - 0.02);
+    expect(deeps.length).toBeGreaterThanOrEqual(2);
+    expect(all.filter(({ face }) => face === 'smile').length).toBeGreaterThan(0.8 * FPS);
+  });
+
+  it('holds out the open hand until there is something in it, and does not come twice', () => {
+    const see = ({ hands }, target) => ({ hand: middle(hands.right), missed: middle(hands.right).distanceTo(target) });
+    const { all, post } = act('receive', 1.5, [0.05, 1.08, 0.2], see, ['receive', 0.9]);
+    for (const { missed } of all.filter(({ time }) => time > 0.45 && time < 1.9)) expect(missed).toBeLessThan(0.012);
+    const { hand } = all.findLast(({ time }) => time < 2.45);
+    expect(Math.hypot(hand.x - post.x, hand.z - post.z)).toBeLessThan(0.3);
+    expect(fastest(all)).toBeLessThan(9);
+  });
+
+  it('takes the hand back when nothing comes', () => {
+    const { all, post } = act('receive', 1.5, [0.05, 1.08, 0.2], ({ hands }) => ({ hand: middle(hands.right) }), [null, 0]);
+    const { hand } = all.at(-1);
+    // Beside the leg, not in the pocket.
+    expect(hand.y).toBeLessThan(0.85);
+    expect(Math.abs(hand.x - post.x)).toBeGreaterThan(0.12);
+    expect(fastest(all)).toBeLessThan(9);
+  });
+
+  it('points with the fingers over a thing, for as long as nothing else begins', () => {
+    const { all } = act('point', 2, [-0.05, 0.93, 0.05], (actor, target, matrices) => ({ hand: middle(actor.hands.right), tips: placeOf(actor, matrices, FINGERS, FINGERTIPS).sub(target) }), [null, 0]);
+    for (const { tips } of all.filter(({ time }) => time > 0.4 && time < 2)) {
+      expect(Math.hypot(tips.x, tips.z)).toBeLessThan(0.03);
+      expect(tips.y).toBeGreaterThan(0.03);
+      expect(tips.y).toBeLessThan(0.11);
+    }
+    expect(all.at(-1).tips.y).toBeLessThan(0);
+    expect(fastest(all)).toBeLessThan(9);
+  });
+
+  it('shakes the head twice with drawn brows, and the eyes stay where they were', () => {
+    const { all } = act('shake', 0.9, [0, 0, 0], ({ shaken, face }) => ({ shaken, frown: face.frown }));
+    const turns = all.filter(({ shaken }, k) => k > 0 && k < all.length - 1 && Math.abs(shaken) > 0.05 && Math.sign(shaken - all[k - 1].shaken) !== Math.sign(all[k + 1].shaken - shaken));
+    expect(turns.length).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...all.map(({ frown }) => frown))).toBeGreaterThan(0.1);
+    expect(all.at(-1).shaken).toBe(0);
   });
 });

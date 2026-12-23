@@ -3,7 +3,7 @@
  * to or wait for, somebody who comes near, the way ahead, and in quiet moments this and that. No three.js here.
  */
 import { headingTo, turnBetween } from '../../shared/heading';
-import type { Body } from '../../sim/state/people';
+import type { Body, Gesture } from '../../sim/state/people';
 import { chance, type Manner } from './manner';
 import type { Point } from './acts';
 import type { Counter, Thing } from './things';
@@ -79,6 +79,11 @@ export class Gaze {
     const { tick } = around;
     const { gesture } = body;
     const isOn = gesture && (gesture.duration === null || tick <= gesture.start + gesture.duration + 1);
+    const meant = isOn && !(gesture.target && (gesture.kind === 'nod' || gesture.kind === 'shake')) && isMeant(gesture, tick) ? this.nearest(body, around, NEAR, Math.PI / 2) : null;
+    if (meant) {
+      this.person(meant, 'answer', 0.7);
+      return;
+    }
     if (isOn && gesture.target && gesture.kind !== 'sweep' && gesture.kind !== 'talk') {
       this.at(gesture.target, `${gesture.kind} ${gesture.start}`, gesture.kind === 'look' ? 1 : 0.7);
       return;
@@ -228,4 +233,12 @@ export class Gaze {
   private freely(yaw: number, pitch: number, key: string, haste: number): void {
     Object.assign(this.now, { isFree: true, yaw, pitch, key, haste });
   }
+}
+
+/** Whether eyes are on whoever is there, not on the thing it is about: thanks and answers go to people, and whoever waits looks up now and then. */
+function isMeant({ kind, start, duration }: Gesture, tick: number): boolean {
+  if (kind === 'nod' || kind === 'shake') return true;
+  if (kind !== 'receive' && kind !== 'point') return false;
+  if (duration !== null) return kind === 'receive' && tick > start + duration * 0.6;
+  return (tick - start) % 22 > 12;
 }

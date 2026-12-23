@@ -564,9 +564,14 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 | `reach` with a target | the right hand is on the unit that stands there when `duration` is over, whatever its height; 0.7 s, 0.9 s above 1.5 m, 1.2 s below 0.6 m |
 | `hands` gain a unit in that tick | it stays in the hand. `put` without a target brings it into the basket, or it is carried in the hand |
 | `put` with a target | the unit in the hand is there when `duration` is over; with an empty hand the last one of the basket is taken out first, then give it 0.8 s |
-| `put` with a target on a counter | one leans over it, for as long as one unit follows the other, and reaches 1 m ahead or 0.6 m to the side. What lies farther away or behind is laid down nearer by, so `heading` has to be towards the counter. `others` has further places for the same movement, one per unit; the units leave the basket in the state when they lie there |
-| a basket with goods in it, at `customer` or `queue` of a till | the basket stands on the edge (`till.baskets`), the left hand steadies it, and it comes back onto the arm when it is empty. Hands go over the edge and not through the wood (`counterAt` in `things.ts`) |
+| `put` with a target on a counter | one leans over it, for as long as one unit follows the other, and reaches 1 m ahead or 0.6 m to the side. What lies farther away or behind is laid down nearer by, so `heading` has to be towards the counter. What is laid down has its front to the other side of the counter (−z). `others` has further places for the same movement, one per unit; the units leave the basket in the state when they lie there |
+| a basket with goods in it, at `customer` or `queue` of a till | the basket stands on the edge (`till.baskets`), the left hand steadies it, and it comes back onto the arm when it is empty. Hands go over the edge and not through the wood (`counterAt` in `things.ts`). Whoever is served lets it hang from the hand then, out of sight of the clerk, because the state takes it away with `till.paid` |
+| a bag in `hands.left` | it hangs from the left hand beside the leg, in the shape that suits what is in it (`bagShape`), with the goods at their places (`new Contents(BAG)`). At `till.paid` the hand sets out for `till.baskets.customer`, and has the cords at `till.bagTaken` |
 | `pay` with a target | the same, and the coins lie there after 0.72 of `duration` |
+| `sign` with a target | the right hand has a pen on the paper there after 0.3 s at most, and writes until `duration` is over. The pen itself is drawn by whoever draws the slip, at the socket `pen` |
+| `receive` with a target | the open hand is there after 0.45 of `duration`, closes, and is in the pocket at the end: what it takes hangs at `grip_r` until then. Without a `duration` the open hand is held out until something else begins; if that is `receive` with a `duration`, it stays where it is, and takes it |
+| `point` with a target | the fingers of the right hand are 8 cm over it, for `duration` or until something else begins |
+| `nod`, `shake` | two nods and a smile; two shakes of the head with drawn brows. At the target, or at whoever is nearest |
 | `look` with a unit in the hand | holds it before the eyes |
 | `talk`, `wave`, `sigh`, `shrug`, `kneel`, `queue`, … | clips; a target is what the eyes are on, otherwise whoever is meant |
 
@@ -577,9 +582,10 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 | `voice(id, level)` | the mouth moves with a function that says how loud the voice is, 0 to 1; null ends it. Without one, `talk` moves it by itself |
 | `lookAt(id, point)` | eyes, head and shoulders go there, whatever the mind is at; null ends it |
 | `bringBasket(id, 'from' \| 'to', place)` | the basket on the arm comes from there, or goes there. Say it when `hands.left` has changed; events `basket.taken` and `basket.returned` do it for the stack |
-| `socket(id, name, matrix)` | where `crown`, `remark`, `grip_l`, `grip_r` or `basket` is now |
+| `bringBag(id, place)` | the paper bag they are about to take stands there, not at `till.baskets.customer`. Say it at `till.paid` |
+| `socket(id, name, matrix)` | where `crown`, `remark`, `grip_l`, `grip_r`, `basket` or `pen` (a `counter_pen` in the right hand) is now |
 
-`?stage=people` shows them without a simulation. Rules of movement lie in modules without a renderer, and `tests/people/troupe.mjs` lets them play in Node: `feet.ts` plans every step, `hands.ts` leads the right hand, `contents.ts` packs the basket, `attention.ts` turns eyes, head and shoulders in this order, `cloth.ts` lets aprons and coats follow the legs as they are planted, with the rule of the workshop (`hang` in `art/people/clips/act.py`).
+`?stage=people` shows them without a simulation. Rules of movement lie in modules without a renderer, and `tests/people/troupe.mjs` lets them play in Node: `feet.ts` plans every step, `hands.ts` leads the right hand, `contents.ts` packs the basket and the bag, `attention.ts` turns eyes, head and shoulders in this order, `cloth.ts` lets aprons and coats follow the legs as they are planted, with the rule of the workshop (`hang` in `art/people/clips/act.py`).
 
 ### 7.9 Camera and outline
 

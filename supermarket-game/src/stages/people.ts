@@ -3,9 +3,10 @@
  * 4 a walk in the figure of an eight, 5 there and back with a turn on the spot, 6 shelves and a basket. `&show=eight`
  * begins with that one. The mouse turns, the wheel comes closer. These people are not in the simulation; they are led by
  * src/render/people/scenes.ts.
- * Scripts: `await __sc.people.show('eight')`.
+ * Scripts: `await __sc.people.show('eight', { look: 'halloran', carries: 'bag' })`.
  */
 import type { Ctx, Stage } from '../app';
+import { goods } from '../render/goods/module';
 import { createPeople } from '../render/people/module';
 import { createScene, SCENES, type Scene, type SceneName, type SceneOptions } from '../render/people/scenes';
 import { picture, view } from '../render/view';
@@ -78,6 +79,7 @@ export const stage: Stage = {
       },
     },
     crowd,
+    goods,
     picture,
   ],
 };
