@@ -236,6 +236,7 @@ for (const [trouble, codes] of TROUBLES) {
 
     on.database.trouble = null;
     assert.equal((await comeBack(on, '1')).step, 3, 'also when the database is back');
+    await later(5); // Nobody opens a new tab while the last one is still saving.
     await play(visit(on), '1', 4, 5);
     assert.deepEqual([(await comeBack(on, '1')).step, (await comeBack(on, '1', { spare: true })).step], [5, 4]);
     assert.equal(on.small.texts.size, 0, 'the small store is empty again');
