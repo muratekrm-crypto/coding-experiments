@@ -7,7 +7,7 @@ import body
 import wardrobe
 import weights
 from body import SHOULDER, WRIST
-from cloth import Dress, Part, is_far, join, onto, patch, round_arm, round_trunk, sew
+from cloth import EDGE, Dress, Part, is_far, join, onto, patch, round_arm, round_trunk, sew
 from gowns import buttoned, hanging, waistband
 from items import rod
 from volume import Stack, gradient, ramp
@@ -199,7 +199,11 @@ def lapels(f, low, high, wide, power, width, slot, lift=0.0055, thick=0.0045):
         p = wardrobe.smooth_strip([crest, edge], g, slot, 'cloth', [1.0, 0.98])
     else:
         rows = [line - g * 0.005 + side * 0.002, line + g * lift * 0.6 - side * 0.0010, crest, mid, edge, edge - h * thick - go * 0.001]
-        p = wardrobe.smooth_strip(rows, g, slot, 'cloth', [0.35, 0.75, 1.0, 1.0, 0.98, 0.35], [0, 60, 120, 0, 200, 0])
+        p = wardrobe.smooth_strip(rows, g, slot, 'cloth', [0.35, 0.75, 1.0, 1.0, 0.98, 0.35], [0, 60, 120, 0, 200, 0], thin=EDGE)
+        # So is the fold along the opening, which would look up at the lamp all the way down.
+        k = len(line)
+        q = p.n[3 * k:4 * k] + EDGE * p.n[k:2 * k]
+        p.n[:3 * k] = np.tile(q / np.linalg.norm(q, axis=1, keepdims=True), (3, 1))
     return p.weigh(skirt=1.0).mirrored(weld=False)
 
 
@@ -214,7 +218,7 @@ def lip(f, points, wide, high):
     inner = p - side * wide
     h, _ = gradient(f, inner)
     inner = inner - h * (f(inner) + 0.0016)[:, None]
-    q = wardrobe.smooth_strip([inner, p + g * high - side * 0.002, p + g * high * 0.7 + side * 0.0004, p - g * 0.003 + side * 0.0006], g, 1, 'cloth', [0.92, 1.0, 0.95, 0.40], [0, 120, 160, 0])
+    q = wardrobe.smooth_strip([inner, p + g * high - side * 0.002, p + g * high * 0.7 + side * 0.0004, p - g * 0.003 + side * 0.0006], g, 1, 'cloth', [0.92, 1.0, 0.95, 0.40], [0, 120, 160, 0], thin=0.8)      # where a coat closes one sees a line
     q.uv = round_trunk(q.v)                # the pattern of the coat runs on
     return q.weigh(skirt=1.0)
 

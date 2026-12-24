@@ -9,6 +9,7 @@ CELLS = ['rest', 'smile', 'grin', 'open_1', 'open_2', 'open_3', 'oh', 'doubt', '
 ACROSS = 4
 CELL = (128, 128)           # pixels
 WIDE, HIGH = 33.0, 31.0     # half size of a cell in millimetres on an average face
+TOP = 16.5                  # what is drawn lies below this: above comes the nose
 
 
 def bez(*p, n=40):

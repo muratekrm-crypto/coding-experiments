@@ -11,6 +11,8 @@ EYES = 1.565        # height of the eye line of an average head in the rest pose
 #: Degrees: where on the ball the edge of a closed lid lies, below its middle; how far the shell goes up from that edge; and
 #: how far the lashes bend beyond it. They stand off, so a closed eye is a dark line, and hide what the lid leaves of the ball.
 CLOSED, LID_WIDE, LASHES = -47.5, 118, 8
+#: Metres that skin comes forward on one metre upwards where the upper lip ends and the nose begins.
+STEEP = 0.9
 
 DEFAULT = dict(
     width=1.0, height=1.0, depth=1.0,      # the whole head
@@ -255,12 +257,14 @@ class Head:
         e, W = self.eye_at, self.W
         tip = self.nose_tip
         covered = 0.0 if hide is None else 1.0
+        # A pointed nose turns as much as a round one, on half the way.
+        fine = 0.46 if self.r['nose'] in ('round', 'potato', 'broad') else 0.60
 
         def wish(v, n):
             w = 1 + (0.25 + 0.9 * covered) * ramp(-v[:, 2], -0.02, 0.06)
             w = w * (1 + 0.5 * covered * ramp(v[:, 1], EYES + 0.05, EYES + 0.11))
             w = w * (1 - 0.30 * bell(v, (e[0], e[1] - 0.004, e[2]), (0.026, 0.024, 0.05)))
-            w = w * (1 - 0.34 * bell(v, tip - [0, 0, 0.006], (0.024, 0.022, 0.03)))
+            w = w * (1 - fine * bell(v, tip - [0, 0, 0.006], (0.024, 0.022, 0.03)))
             return w * (1 + 2.2 * ramp(1.385 - v[:, 1], 0, 0.05))
         # the cut slopes: low in front, high at the back; what is left of the chest is no more than an open collar shows
         low = np.minimum(throat, 1.352)
@@ -272,7 +276,7 @@ class Head:
         if hide is not None:
             deep = (0.030 if pieces > 1 else 0.015) if is_far() else 0.0070         # few triangles need more overlap below a hat
             cuts.append(lambda p: -deep - hide(p))
-        size = dict(step=step * 1.6, small=0.012, large=0.12, spread=0.03, rounds=14) if is_far() else dict(step=step, small=0.0050, large=0.040, spread=spread, rounds=9)
+        size = dict(step=step * 1.6, small=0.012, large=0.12, spread=0.03, rounds=14) if is_far() else dict(step=step, small=0.0034, large=0.040, spread=spread, rounds=9)
         return skin(self.volume, (-0.02, throat - 0.03, -0.17), (0.19, self.y(1.0) + 0.05, 0.21), triangles=triangles / 2, cuts=cuts, wish=wish, pieces=pieces, **size)
 
     def crooked(self, p):
@@ -294,6 +298,16 @@ class Head:
         for _ in range(4):
             q = p - (self.crooked(q) - q)
         return q
+
+    def calm(self, p, n, much=0.7):
+        """Normals round the eyes, eased towards those of a head without sockets. Lamps hang above, and in a dark face everything
+        small that looks up is a smear of light, above all the shelf below the eye. What is hollow there, `shade` tells."""
+        q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
+        g, _ = gradient(self.base, p)
+        g /= np.linalg.norm(g, axis=1, keepdims=True)
+        k = much * bell(q, self.eye_at + [0.002, -0.008, 0.010], (0.017, 0.016, 0.030))[:, None]
+        n = n * (1 - k) + g * k
+        return n / np.linalg.norm(n, axis=1, keepdims=True)
 
     def warmth(self, p):
         """0 plain, 1 rosy: cheeks, nose, ears, chin, a touch around the eyes."""
@@ -402,9 +416,15 @@ class Head:
         v, n = np.concatenate(v), np.concatenate(n)
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         w = across + 1
-        # Rounder than it is, a closed eye looks like a ball that has been stuck on: turned a little to where a closed lid looks.
+        # Lamps hang above. A lid with the normals of its ball looks up at them when it is open, and shines in a dark face like
+        # paint; closed, it looks like a ball that has been stuck on. So most of its normal is that of the face there, turned
+        # a little to where it looks when it is closed, because the same normals have to do for both.
         up = np.repeat([r[0] for r in rows], w)
-        n = n + (0.35 + 0.55 * ramp(up, 10, 45))[:, None] * [0, np.sin(shut), np.cos(shut)]
+        ahead, _ = gradient(self.base, (self.eye_at + [0, 0, 0.012])[None])
+        ahead = ahead[0] * [1, 0, 1] / np.linalg.norm(ahead[0] * [1, 0, 1]) + [0, 0.06, 0]        # so much that one still sees a lid
+        c, d = np.cos(shut), np.sin(shut)
+        later = np.array([[1, 0, 0], [0, c, d], [0, -d, c]]) @ ahead       # what looks ahead once the lid is closed
+        n = n + (2.2 + 0.5 * ramp(up, 10, 45))[:, None] * (ahead + 0.35 * later)
         if not far:
             n[3 * w:4 * w] += [0, -0.5 * np.cos(m), 0.5 * np.sin(m)]
         n /= np.linalg.norm(n, axis=1, keepdims=True)
@@ -414,9 +434,10 @@ class Head:
         c, d = np.cos(shut), np.sin(shut)
         down = np.array([[1, 0, 0], [0, c, -d], [0, d, c]])                 # turned from open to closed
         closed = v @ down.T + self.eye_at
-        openness = 0.45 + 0.55 * shade(self.volume, closed, n @ down.T)
-        # It lies in the hollow of the eye: towards its corners and towards the crease it is as dark as the skin there.
-        openness *= (0.58 + 0.42 * np.tile(np.cos(th), len(rows)) ** 0.6) * (1 - 0.30 * ramp(up, 28, 78))
+        openness = 0.6 + 0.4 * shade(self.volume, closed, n @ down.T)
+        # It lies in the hollow of the eye: towards its corners and towards the crease it is as dark as the skin there. Not
+        # more than that, because shade makes skin redder, and a red lid is a painted one.
+        openness *= (0.66 + 0.34 * np.tile(np.cos(th), len(rows)) ** 0.6) * (1 - 0.25 * ramp(up, 28, 78))
         if not far:
             openness[3 * w:4 * w] *= 0.8
         tilt = np.radians(self.r['lid_tilt'])
@@ -460,6 +481,7 @@ class Head:
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         openness = shade(self.volume, np.concatenate([rows[1], rows[1], rows[2], rim]), np.concatenate([g, g, gm, gr]))
         openness *= np.repeat([0.45, 0.80, 1.0, 1.0], across + 1)
+        n = self.calm(v, n)
         w = across + 1
         i, k = np.meshgrid(np.arange(3), np.arange(across), indexing='ij')
         a = (i * w + k).ravel()
@@ -501,11 +523,9 @@ class Head:
 
     def mouth(self, v, t, across=6, down=5, lift=0.0007):
         """A patch that lies on the finished skin (v, t) and carries the drawing: its points, triangles, coordinates of
-        the drawing, and for every point the triangle of the skin under it with the shares of its three corners."""
-        from mouth import HIGH, WIDE
-        x, y = np.meshgrid(np.linspace(0, 1, across + 1), np.linspace(0, 1, down + 1))
-        uv = np.stack([x.ravel(), y.ravel()], 1)
-        at = (uv - 0.5) * 2 * np.array([WIDE * self.r['mouth'], HIGH]) / 1000 + [0, self.mouth_at]
+        the drawing, and for every point the triangle of the skin under it with the shares of its three corners.
+        It ends where the drawings end, and always below the nose: seen from above, a patch that climbs up there shows its back."""
+        from mouth import HIGH, TOP, WIDE
         a, b, c = (v[t[:, k]] for k in range(3))
         n = np.cross(b - a, c - a)
         front = np.flatnonzero((n[:, 2] > 1e-9) & (a[:, 2] > 0.02))
@@ -518,6 +538,16 @@ class Head:
             z = np.sum(w * np.stack([a[:, 2], b[:, 2], c[:, 2]], 1), 1)
             k = int(np.argmax(np.where(w.min(1) > -1e-6, z, -1)))
             return k, np.clip(w[k], 0, 1) / np.clip(w[k], 0, 1).sum(), z[k]
+        x = np.linspace(-1, 1, across + 1) * WIDE * self.r['mouth'] / 1000
+        rise = np.arange(0, TOP + 0.25, 0.5) / 1000
+        tops = []
+        for one in x:
+            z = np.array([below(np.array([one, self.mouth_at + y]))[2] for y in rise])
+            steep = np.flatnonzero(np.diff(z) > 0.0005 * STEEP)
+            tops.append(rise[max(steep[0] - 1, 0)] if len(steep) else rise[-1])
+        up = np.linspace(-HIGH / 1000, np.array(tops), down + 1)
+        at = np.stack([np.tile(x, down + 1), up.ravel() + self.mouth_at], 1)
+        uv = np.stack([np.tile(np.linspace(0, 1, across + 1), down + 1), up.ravel() * 500 / HIGH + 0.5], 1)
         found = [below(q) for q in at]
         under, share = front[[k for k, _, _ in found]], np.array([w for _, w, _ in found])
         m = n[under] / np.linalg.norm(n[under], axis=1, keepdims=True)

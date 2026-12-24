@@ -230,6 +230,11 @@ def shade(volume, v, n, reach=0.09):
     return np.clip(o, 0.05, 1)
 
 
+#: The thickness of cloth is thinner than a pixel. With normals of its own it would look at the lamp behind its owner and be a
+#: row of sparks, so it looks almost where the cloth looks: its normal and this share of the way outwards.
+EDGE = 0.3
+
+
 def sew(f, lo, hi, step, triangles, cuts=(), seams=(), region=None, dress=(Dress(),), around=None, half=True, weigh=None,
         pucker=0.55, **mesh):
     """cuts: pairs (volume that stays, hem) with hem = None or (thickness, depth of the turned-in cloth).
@@ -331,21 +336,21 @@ def sew(f, lo, hi, step, triangles, cuts=(), seams=(), region=None, dress=(Dress
             r2 = settle(lambda q: f(q) + float(np.mean(thick)), r2, (), 3, 0.004)
             if half:
                 r1[mid, 0] = r2[mid, 0] = 0
-            e0 = out * 0.8 + m * 0.6
-            e1 = out * 0.6 - m * 0.8
+            e0 = e1 = m + out * EDGE            # what is turned in begins anew
             u = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
             k = len(run)
-            uv = np.concatenate([np.stack([u, np.full(k, x)], 1) for x in (0.0, 0.004, 0.03)])
+            uv = np.concatenate([np.stack([u, np.full(k, x)], 1) for x in (0.0, 0.004, 0.004, 0.03)])
             i = np.arange(k - 1)
             a, b = i, i + 1
             tr = [np.stack([b, a, a + k], 1), np.stack([b, a + k, b + k], 1)]
             if deep.max() > 0:
-                tr += [np.stack([b + k, a + k, a + 2 * k], 1), np.stack([b + k, a + 2 * k, b + 2 * k], 1)]
+                tr += [np.stack([b + 2 * k, a + 2 * k, a + 3 * k], 1), np.stack([b + 2 * k, a + 3 * k, b + 3 * k], 1)]
             tr = np.concatenate(tr)
             r = of[[next(j for j, x in enumerate(t.tolist()) if run[0] in x)]][0]
-            h = Part(np.concatenate([p, r1, r2]), tr, np.concatenate([e0, e1, -m]) / np.linalg.norm(np.concatenate([e0, e1, -m]), axis=1, keepdims=True),
-                     uv, dress[r].mat, dress[r].slot, open=np.concatenate([np.full(k, 0.95), np.full(k, 0.45), np.full(k, 0.10)]))
-            h.mat[:, 2] = np.concatenate([np.full(k, 180), np.full(k, 60), np.zeros(k, int)])
+            e = np.concatenate([e0, e1, -m, -m])
+            h = Part(np.concatenate([p, r1, r1, r2]), tr, e / np.linalg.norm(e, axis=1, keepdims=True), uv, dress[r].mat, dress[r].slot,
+                     open=np.repeat([0.95, 0.45, 0.45, 0.10], k))
+            h.mat[:, 2] = np.repeat([180, 60, 60, 0], k)
             parts.append(h if deep.max() > 0 else h.compact())
     for q in parts:
         q.weigh(**(weigh or {}))

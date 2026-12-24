@@ -115,7 +115,10 @@ def spectacles(head, size=1.0, kind='round', slot=1, low=0.0, out=0.0, segments=
         if kind == 'wing':          # up and out at the temples
             up = np.clip(np.cos(a) * 0.75 + np.sin(a) * 0.55, 0, 1) ** 2
             x, y = x + 0.26 * r * k * up, y + 0.42 * r * k * up
-        return c + np.stack([x * np.cos(bend), y, -x * np.sin(bend) + y * np.sin(tilt)], 1)
+        p = c + np.stack([x * np.cos(bend), y, -x * np.sin(bend) + y * np.sin(tilt)], 1)
+        for _ in range(8):          # beside a broad nose the rim lies on the wing, not in it
+            p[:, 2] += np.clip(bar - head.volume(p), 0, 0.004)
+        return p
     parts = [rod(ring(1.0), bar, sides, closed=True, slot=slot)]
     if glass and not far:
         p = ring(0.97)

@@ -80,9 +80,9 @@ def _head_skin(numbers, triangles, throat, hidden, hat=None):
     n = p.n
     mid = (p.mark & 1) > 0
     p.v[mid, 0] = 0
-    q = Part(p.v, p.t, n, np.stack([h.warmth(p.v), p.v[:, 1]], 1), 'skin', 1)
+    q = Part(p.v, p.t, h.calm(p.v, n), np.stack([h.warmth(p.v), p.v[:, 1]], 1), 'skin', 1)
     from cloth import shade
-    q.open = shade(h.volume, q.v, q.n)
+    q.open = shade(h.volume, q.v, n)
     q.w = head_weights(h, q.v)
     q = q.mirrored()
     q.v = h.crooked(q.v)
@@ -149,7 +149,7 @@ def _face(numbers, hat=None, ears=True):
     if not far:
         parts += [fixed(*h.spark(side), 'paper', 0, 'head') for side in (1, -1)]
     v, t, n, openness, closed, lashes = h.lid(6 if far else 8)
-    l = fixed(v, t, n, 'skin', 1, 'lid_l', np.stack([h.warmth(closed) + 0.16, v[:, 1]], 1))
+    l = fixed(v, t, n, 'skin', 1, 'lid_l', np.stack([h.warmth(closed) + 0.04, v[:, 1]], 1))
     l.open[:] = openness
     if lashes.any():
         l.mat[np.unique(t[lashes])] = [MATERIALS.index('rubber'), 0, 0, 0]

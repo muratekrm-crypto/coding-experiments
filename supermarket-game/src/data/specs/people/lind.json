@@ -13,7 +13,7 @@
   },
   "resting": { "brow_l": [1, 0], "brow_r": [7, -3], "lid_l": 7 },
   "mouth": "rest",
-  "hair": { "style": "bun", "ink": "milk", "fine": 260 },
+  "hair": { "style": "bun", "ink": "milk", "fine": 260, "with": { "full": 0.35 } },
   "build": {
     "base": "old",
     "scale": {
@@ -25,7 +25,7 @@
   "posture": { "spine_02": [-2, 0, 0], "spine_03": [0, 0, 0], "neck": [3, 0, 0], "head": [0, 0, 0], "clavicle_l": [0, 0, -3], "upperarm_l": [0, 0, 5] },
   "idle": "idle_1",
   "walk": "walk_old",
-  "fine": 960,
+  "fine": 850,
   "wear": [
     { "part": "jumper", "inks": ["oat", "oat", "oat"], "fine": 260, "with": { "neck": "roll" } },
     { "part": "coat", "inks": ["mustard", "navy", "navy"], "with": { "hem": 0.5, "flare": 0.095, "folds": 0.9, "low": 1.215, "pockets": "flap", "buttons": 4, "lapel": 0.045 } },

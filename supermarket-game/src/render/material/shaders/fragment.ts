@@ -157,7 +157,14 @@ void main() {
   float distance = length(s.view);
   s.view /= distance;
   s.face = normalize(vNormal);
-#ifdef TWO_SIDED
+#if defined(TWO_SIDED) && defined(SKINNED)
+  // Along the outline of a body triangles stand on edge, and single samples show the far side of one. Turned round like the
+  // inside of a collar, it would look at the lamp behind its owner and be a bright dot. So what hardly looks away only stops
+  // doing so.
+  float toward = dot(s.face, s.view);
+  float inside = gl_FrontFacing ? 0.0 : smoothstep(0.2, 0.45, -toward);
+  s.face = normalize(mix(s.face - 2.0 * min(toward, 0.0) * s.view, -s.face, inside));
+#elif defined(TWO_SIDED)
   if (!gl_FrontFacing) s.face = -s.face;
 #endif
   s.normal = s.face;
@@ -226,10 +233,11 @@ void main() {
   vec3 bendY = dFdy(s.face);
   s.bend = min(0.5 * (dot(bendX, bendX) + dot(bendY, bendY)), 0.25);
 #ifdef SKINNED
-  // The seam of a coat is thinner than a pixel. It would catch the lamp behind its owner in one pixel and miss it in the next.
-  float seam = min(12.0 * max(s.bend - 0.015, 0.0), 0.85);
-  s.face = normalize(mix(s.face, s.view, seam));
-  s.normal = normalize(mix(s.normal, s.view, seam));
+  // The wire of spectacles is thinner than a pixel. It would catch a lamp in one pixel and miss it in the next. Skin and cloth,
+  // which do not shine, would only get dark dots along their outlines, and eyes are to keep their glint.
+  float wire = min(12.0 * max(s.bend - 0.015, 0.0), 0.85) * step(0.2, vSurface.x) * (1.0 - smoothstep(0.42, 0.50, vSurface.x));
+  s.face = normalize(mix(s.face, s.view, wire));
+  s.normal = normalize(mix(s.normal, s.view, wire));
 #endif
   s.roughness = calm(s.roughness, s);
 #else

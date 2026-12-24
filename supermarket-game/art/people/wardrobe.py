@@ -5,7 +5,7 @@ import numpy as np
 
 import body
 from body import LOWER, SHOULDER, UPPER, WRIST, arm_axis, arm_point
-from cloth import ROUND, Dress, Part, button, flat, is_far, join, onto, oval, patch, ribbon, round_arm, round_leg, round_trunk, sew
+from cloth import EDGE, ROUND, Dress, Part, button, flat, is_far, join, onto, oval, patch, ribbon, round_arm, round_leg, round_trunk, sew
 from volume import Stack, bell, both, capsule, cut, ellipsoid, gradient, ramp, settle, smin, union
 
 HEM = (0.0045, 0.026)
@@ -272,8 +272,9 @@ def finer_at_elbow(end):
 
 # --- collars, cuffs, bands ------------------------------------------------------------------------------------
 
-def smooth_strip(rows, way, slot, mat, open_, edge=None, closed=False):
-    """Rows of points joined to a skin, with normals from its shape. way: a direction it looks to, per column."""
+def smooth_strip(rows, way, slot, mat, open_, edge=None, closed=False, thin=0.0):
+    """Rows of points joined to a skin, with normals from its shape. way: a direction it looks to, per column.
+    thin: between the last two rows lies the thickness of the cloth, which looks outwards by this share (`EDGE` in `cloth.py`)."""
     rows = [np.asarray(r, float) for r in rows]
     k = len(rows[0])
     v = np.concatenate(rows)
@@ -293,6 +294,9 @@ def smooth_strip(rows, way, slot, mat, open_, edge=None, closed=False):
     best = int(np.argmax(open_))
     if np.sum(n[best * k:(best + 1) * k] * way) < 0:
         t, n = t[:, ::-1], -n
+    if thin:
+        q = n[-3 * k:-2 * k] + thin * n[-2 * k:-k]
+        n[-2 * k:] = np.tile(q / np.linalg.norm(q, axis=1, keepdims=True), (2, 1))
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(rows[best], axis=0), axis=1))])
     h = np.concatenate([[0], np.cumsum([np.linalg.norm(b - a, axis=1).mean() for a, b in zip(rows, rows[1:])])])
     uv = np.concatenate([np.stack([s, np.full(k, y)], 1) for y in h])
@@ -350,17 +354,17 @@ def collar(f, stand=0.024, fall=0.034, point=0.056, gap=0.10, spread=0.40, lift=
         return p.weigh().mirrored()
     # the inside of the stand and the leaf meet in a sharp edge: two skins
     inner = smooth_strip([base, fold], -way, slot, mat, [0.30, 0.62], [0, 0])
-    p = smooth_strip([fold, crest, mid, edge, under], way + [0, 0.3, 0], slot, mat, [0.85, 1.0, 1.0, 0.98, 0.35], [80, 150, 0, 200, 0])
+    p = smooth_strip([fold, crest, mid, edge, under], way + [0, 0.3, 0], slot, mat, [0.85, 1.0, 1.0, 0.98, 0.35], [80, 150, 0, 200, 0], thin=EDGE)
     p = join(inner, p)
     back = np.abs(p.v[:, 0]) < 1e-3
     p.v[back, 0] = 0
     p.n[back, 0] = 0
     p.uv[:, 0] -= p.uv[:, 0].max()
     # the short front edge of the leaf
-    e = Part(np.array([crest[0], mid[0], edge[0], under[0], fold[0]]), [(0, 1, 4), (1, 3, 4), (1, 2, 3)], np.tile(-side[0] + way[0] * 0.3, (5, 1)), None, mat, slot, open=np.array([1, 1, 1, .4, .5]))
+    e = Part(np.array([crest[0], mid[0], edge[0], under[0], fold[0]]), [(0, 1, 4), (1, 3, 4), (1, 2, 3)], np.tile(way[0] - side[0] * EDGE, (5, 1)), None, mat, slot, open=np.array([1, 1, 1, .4, .5]))
     x = e.v[e.t]
     cr = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
-    bad = np.sum(cr * e.n[0], 1) < 0
+    bad = np.sum(cr * side[0], 1) > 0
     e.t[bad] = e.t[bad][:, ::-1]
     return join(p.weigh(), e.weigh()).mirrored()
 

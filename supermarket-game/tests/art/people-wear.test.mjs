@@ -200,6 +200,36 @@ describeOnce('closed eyes', NEEDS, () => {
   });
 });
 
+describeOnce('faces under a lamp', NEEDS, () => {
+  const SKINS = ['skin_blush', 'skin_sand', 'skin_oak', 'skin_clay', 'skin_cocoa'];
+  /** Normals are whole numbers of 16 bits. */
+  const ONE = 32767;
+  /** From above, as one sees somebody who looks at their goods. */
+  const ABOVE = new Vector3(0, Math.sin(0.7), Math.cos(0.7));
+  const shapeOf = (id, wanted) => meshes[people[id].parts.find(({ part }) => part === wanted).shape];
+
+  it.each(names)('has the mouth of %s below the nose: no back of it shows from above', (id) => {
+    for (const { v: [first], i: [from, corners] } of shapeOf(id, 'mouth').lods) {
+      let least = 1;
+      for (let k = from; k < from + corners; k += 3) {
+        const [a, b, c] = [0, 1, 2].map((n) => new Vector3().fromArray(position, (first + index[k + n]) * 3));
+        least = Math.min(least, b.sub(a).cross(c.sub(a)).normalize().dot(ABOVE));
+      }
+      expect(least).toBeGreaterThan(0);
+    }
+  });
+
+  it.each(names)('has open lids for %s that do not look up at the lamp', (id) => {
+    const lids = new Set(SIDES.map((side) => numberOf(`lid_${side}`)));
+    const inks = new Set(SKINS.map((name) => materials.get(name).number));
+    const { v: [first, count] } = shapeOf(id, 'head').lods[0];
+    const up = [];
+    for (let k = first; k < first + count; k++) if (lids.has(joints[k * 4]) && inks.has(mat[k * 4])) up.push(normal[k * 4 + 1] / ONE);
+    expect(up.length).toBeGreaterThan(0);
+    expect(up.reduce((sum, y) => sum + y, 0) / up.length).toBeLessThan(0.5);
+  });
+});
+
 /** Whether somebody who looks from `way` has this triangle before a point. */
 function hits(at, way, [a, b, c]) {
   const [one, two] = [b.clone().sub(a), c.clone().sub(a)];
