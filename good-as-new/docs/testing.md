@@ -78,6 +78,10 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 `GAN_E2E=1 npm test` also runs the tools' own browser tests, about a minute and a half.
 
+## The listening room
+
+`listen.html` plays every sound of the game by itself, in Turkish and English, for whoever can hear: ill against healthy, marks, and notes to copy (`npm run dev`, then `/listen.html`; it is also in the build). Its words are in `src/content/listen.ts`, what makes each tape sound is in `src/listen/`; a tape without a source doesn't compile. `node tools/play.mjs tools/plays/listen.play.mjs` presses every button with a real mouse and measures each of them at the loudspeakers, about ten minutes; `--query only=hands` takes one shelf. A new voice in the game needs a tape here.
+
 ## The shop in words
 
 The whole loop can be played in a terminal: somebody comes in, you listen, test, name a price, shake hands, mend or botch it, give the car back, and see who returns. Every act goes through the game's own commands, so what is learned here holds for the finished game.

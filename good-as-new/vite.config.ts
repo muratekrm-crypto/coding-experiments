@@ -156,7 +156,7 @@ export default defineConfig(({ mode }) => {
       // three alone is above the default limit of 500 kB.
       chunkSizeWarningLimit: 1000,
       rolldownOptions: {
-        input: [join(root, 'index.html'), ...(bench ? benchPages() : [])],
+        input: [join(root, 'index.html'), join(root, 'listen.html'), ...(bench ? benchPages() : [])],
         output: {
           entryFileNames: 'js/[name]-[hash].js',
           chunkFileNames: 'js/[name]-[hash].js',

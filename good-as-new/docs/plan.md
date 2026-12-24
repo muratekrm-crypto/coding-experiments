@@ -63,7 +63,7 @@
 | 0.11 | 4 | One-bolt build | doing |
 | 0.12 | 3 | Baked light | done |
 | 0.13 | 3 | The sound of hands | done |
-| 0.14 | 2 | Listening room: every sound on one page | doing |
+| 0.14 | 2 | Listening room: every sound on one page | done |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 
