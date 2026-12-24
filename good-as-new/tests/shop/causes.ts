@@ -13,6 +13,8 @@ const step = (type: string, reads?: RegExp, find?: RegExp): Step => ({ type, ...
 const START = step('start the engine; listen');
 
 /** Off with the old belt, on with a new one, and a finger's breadth of play. */
+/** As long as nothing holds the alternator the thumb feels no belt, and it ends up so tight that it sings. */
+const NIPPED = 'tighten the alternator bolts; slacken the alternator bolts';
 const TIGHT = 'tighten the belt until it gives a finger; tighten the alternator bolts';
 /** Steam, so: along the hoses with the lamp. */
 const SPLIT = step('look at the hoses', /split/, /(top hose|bottom hose|heater hose)[^.]*split/i);
@@ -30,7 +32,7 @@ export const PLAYS: Record<CauseId, Play> = {
     well: [
       START, step('rod on the water pump'), step('rod on the alternator', /gravel|grind|rumble|growl|grumble|coarse|rough|deep/i), step('spin the alternator', /grit|grind|gravel|rough|sand/i),
       step('tell them the alternator needs a new one, 180'), step('<haggle>'),
-      step(`slacken the alternator bolts; let the alternator back a lot; take the belt off; undo the alternator bolts; fit a new alternator; put the belt back on; ${TIGHT}`),
+      step(`slacken the alternator bolts; let the alternator back a lot; take the belt off; undo the alternator bolts; fit a new alternator; put the belt back on; ${NIPPED}; ${TIGHT}`),
       step('start it together: good as new'),
     ],
     badly: [step('tell them the alternator needs a new one, 180'), step('<haggle>'), step('put Engine Molasses into the gap of the alternator'), step('good as new')],

@@ -5,22 +5,19 @@
 import { tension } from '../car/machine/belt.ts';
 import { observe } from '../car/observe/index.ts';
 import type { CarRun } from '../car/run.ts';
-import type { BoltId, Grade, LogLine, PartState, SlotId } from '../car/types.ts';
+import type { Grade, LogLine, PartState, SlotId } from '../car/types.ts';
 import { clamp } from '../num.ts';
 import { TUNE } from '../people/tune.ts';
 import type { Character } from '../people/types.ts';
-import type { Finding, Job, Old, Prices } from './types.ts';
+import { lineFor, linesOf } from './bill.ts';
+import { broken, cameWithout, isLoose, meanwhile } from './harm.ts';
+import type { Claim, Finding, Job, Old, Prices } from './types.ts';
 
 /** Whoever drives it isn't the shop. */
 export type Shop = (by: string) => boolean;
 
 /** Everything the shop has done to it since they came in. */
-export function workOn(run: CarRun, job: Job, shop: Shop): LogLine[] {
-  const { day, minute } = job.opened;
-  return run.car.log.filter((line) => shop(line.by) && (line.day > day || (line.day === day && line.minute >= minute)));
-}
-
-const isLoose = (run: CarRun, id: BoltId): boolean => run.car.bolts[id]!.missing || run.car.bolts[id]!.turn < 0.5;
+export const workOn = (run: CarRun, job: Job, shop: Shop): LogLine[] => meanwhile(run, job).filter(({ by }) => shop(by));
 
 /** How bad a part is, 0 if there is no reason to touch it. */
 export function badness(run: CarRun, slot: SlotId): number {
@@ -44,73 +41,115 @@ export function asItCame(run: CarRun): Job['before'] {
     const much = badness(run, slot);
     if (much > 0) bad[slot] = { kind, bad: much };
   }
-  return { bad, loose: Object.keys(run.car.bolts).filter((id) => isLoose(run, id)) };
+  return {
+    bad, loose: Object.keys(run.car.bolts).filter((id) => isLoose(run, id)),
+    missing: Object.keys(run.car.parts).filter((slot) => !run.car.parts[slot]!.fitted),
+  };
 }
 
 const GOOD: readonly Grade[] = ['used', 'copy', 'original'];
 
-/** Everything that isn't as you said, the worst first. */
+type Raw = Omit<Finding, 'known'>;
+
+/** Everything that isn't as you said, and everything you have left behind without a word. */
 export function truthOf(run: CarRun, job: Job, prices: Prices, shop: Shop): Finding[] {
-  const { claim, said, before } = job;
-  if (claim === null || said === null) return [];
+  const found = [...(job.claim === null || job.said === null ? [] : against(run, job, prices, shop)), ...leftBehind(run, job, shop)];
+  const told = ({ what, slot }: Raw) => (job.told ?? []).some((one) => one.what === what && one.slot === slot);
+  return found.filter((one) => !told(one)).map((one) => ({ ...one, known: [] }));
+}
+
+/** What you said and what the bill says, beside what you did. */
+function against(run: CarRun, job: Job, prices: Prices, shop: Shop): Raw[] {
+  const said = job.said!;
+  const lines = linesOf(job);
   const work = workOn(run, job, shop);
-  const did = (act: string, on: string) => work.some((line) => line.act === act && line.on === on);
-  const { slot, action } = claim;
-  const told = action === 'mend' || said.say === 'holds';
-  const found: Omit<Finding, 'known'>[] = [];
+  const found: Raw[] = [];
 
   for (const [on, { danger }] of Object.keys(job.looked).map((on) => [on, prices.kinds[run.spec.slots[on]!.kind]!] as const)) {
-    const named = said.slot === on || slot === on || work.some((line) => line.act === 'car.note' && line.on === on);
+    const named = said.slot === on || lineFor(job, on) !== undefined || work.some((line) => line.act === 'car.note' && line.on === on);
     if (danger && job.looked[on] && !named && badness(run, on) > 0) found.push({ what: 'danger', slot: on });
   }
 
   const patches = [...new Set(work.filter(({ act }) => act === 'patch.put').map(({ on }) => on!))]
     .flatMap((on) => (run.car.parts[on]!.patch === null ? [] : [{ on, ...run.car.parts[on]!.patch }]));
-  if (!told) for (const { on, material } of patches) found.push({ what: 'patch', slot: on, material });
-
-  if (slot !== null) {
-    const bolts = run.plan.bolts.get(slot) ?? [];
-    const fitted = did('part.fit', slot);
-    const done = {
-      replace: fitted, clean: fitted || did('part.clean', slot),
-      adjust: fitted || did('part.adjust', slot) || bolts.some((id) => did('bolt.turn', id)),
-      mend: patches.length > 0 || fitted || work.some(({ act }) => /^(part\.(clean|adjust)|bolt\.turn|fluid\.stir)$/.test(act)),
-      nothing: true, later: true,
-    }[action];
-    const { grade } = run.car.parts[slot]!;
-    if (!done && !patches.some(({ on }) => on === slot)) found.push({ what: 'unchanged', slot });
-    else if (before.bad[slot] === undefined) found.push({ what: 'needless', slot });
-    if (action === 'replace' && fitted && GOOD.indexOf(grade) < GOOD.indexOf(claim.grade)) found.push({ what: 'used', slot, grade });
+  const mended = lines.some(({ action }) => action === 'mend');
+  for (const { on, material } of patches) {
+    const line = lineFor(job, on);
+    if (said.say !== 'holds' && (line === undefined ? !mended : line.action !== 'mend')) found.push({ what: 'patch', slot: on, material });
   }
+  for (const line of lines) if (line.slot !== null) found.push(...undone(run, job, line, line.slot, work, patches.map(({ on }) => on)));
 
   if (said.say === 'more' && said.slot !== null && badness(run, said.slot) === 0) found.push({ what: 'invented', slot: said.slot });
-  const fair = said.say === 'holds' ? Math.min(claim.fair, prices.mend) : claim.fair;
-  if (job.paid > fair * TUNE.hides.dear) found.push({ what: 'dear', slot });
-
-  const forgot = Object.keys(run.car.bolts).filter((id) => isLoose(run, id) && !before.loose.includes(id));
-  for (const id of forgot.slice(0, 2)) found.push({ what: 'loose', slot: run.spec.bolts[id]!.slot, bolt: id });
-  for (const [on, part] of Object.entries(run.car.parts)) {
-    if (!part.fitted && before.bad[on]?.bad !== 1) found.push({ what: 'loose', slot: on });
-  }
-  return found.map((one) => ({ ...one, known: [] }));
+  const fair = lines.reduce((sum, line) => sum + (said.say === 'holds' ? Math.min(line.fair, prices.mend) : line.fair), 0);
+  if (job.paid > fair * TUNE.hides.dear) found.push({ what: 'dear', slot: lines[0]!.slot });
+  return found;
 }
+
+/** One line of the bill: done or not, needed or not, and as new as you said or not. */
+function undone(run: CarRun, job: Job, { action, grade: promised }: Claim, slot: SlotId, work: readonly LogLine[], patches: readonly SlotId[]): Raw[] {
+  const did = (act: string, on: string) => work.some((line) => line.act === act && line.on === on);
+  const fitted = did('part.fit', slot);
+  const done = {
+    replace: fitted, clean: fitted || did('part.clean', slot),
+    adjust: fitted || did('part.adjust', slot) || (run.plan.bolts.get(slot) ?? []).some((id) => did('bolt.turn', id)),
+    mend: patches.length > 0 || fitted || work.some(({ act }) => /^(part\.(clean|adjust)|bolt\.turn|fluid\.stir)$/.test(act)),
+    nothing: true, later: true,
+  }[action];
+  const { grade } = run.car.parts[slot]!;
+  const found: Raw[] = [];
+  if (!done && !patches.includes(slot)) found.push({ what: 'unchanged', slot });
+  else if (job.before.bad[slot] === undefined) found.push({ what: 'needless', slot });
+  if (action === 'replace' && fitted && GOOD.indexOf(grade) < GOOD.indexOf(promised)) found.push({ what: 'used', slot, grade });
+  return found;
+}
+
+/** Whatever you have broken, not done up, or not taken out again. It needs no bill to be true. */
+function leftBehind(run: CarRun, job: Job, shop: Shop): Raw[] {
+  const found: Raw[] = [];
+  for (const [slot, mended] of broken(run, job, shop)) if (!mended) found.push({ what: 'broken', slot });
+  const forgot = Object.keys(run.car.bolts).filter((id) => isLoose(run, id) && !job.before.loose.includes(id));
+  for (const id of forgot.slice(0, 2)) found.push({ what: 'loose', slot: run.spec.bolts[id]!.slot, bolt: id });
+  for (const [slot, { fitted }] of Object.entries(run.car.parts)) if (!fitted && !cameWithout(job.before, slot)) found.push({ what: 'loose', slot });
+  const laid = meanwhile(run, job).filter(({ act, by }) => act === 'tool.lay' && shop(by)).map((line) => line.with);
+  const [tool] = run.car.strangers.filter(({ what, whose }) => whose !== null && shop(whose) && laid.includes(what));
+  if (tool !== undefined) found.push({ what: 'tool', slot: null, thing: tool.what });
+  return found;
+}
+
+/** What has come out and hasn't been made good. */
+export const open = ({ truth, who }: Pick<Job, 'truth' | 'who'>): Finding[] => truth.filter(({ known, settled }) => known.includes(who) && settled !== true);
 
 /** What you have promised to put right and haven't: they have come about it once, and this time they check. */
 export function owing(run: CarRun, old: Job, now: Job, shop: Shop): Finding[] {
   const work = workOn(run, now, shop);
   const did = (act: string, slot: SlotId | null) => work.some((line) => line.act === act && line.on === slot);
-  return old.truth.filter(({ what, slot, known }) => known.includes(old.who) && slot !== null && ({
-    patch: run.car.parts[slot]!.patch !== null,
-    unchanged: !did('part.fit', slot) && !(old.claim!.action !== 'replace' && (did('part.clean', slot) || did('part.adjust', slot))),
-    used: !did('part.fit', slot),
-    danger: badness(run, slot) > 0,
-  } as Partial<Record<typeof what, boolean>>)[what] === true);
+  return open(old).filter((finding) => {
+    const { what, slot } = finding;
+    if (slot === null) return false;
+    if (what === 'used') return !did('part.fit', slot);
+    if (what !== 'unchanged') return stillSo(run, old, finding);
+    return !did('part.fit', slot) && !(lineFor(old, slot)?.action !== 'replace' && (did('part.clean', slot) || did('part.adjust', slot)));
+  });
+}
+
+/** Whether anybody who looked would still find it like that. What was only said, or paid, can't be found anywhere. */
+export function stillSo(run: CarRun, job: Job, { what, slot, bolt }: Finding): boolean {
+  if (slot === null) return false;
+  switch (what) {
+    case 'patch': return run.car.parts[slot]!.patch !== null;
+    case 'danger': case 'waved off': return badness(run, slot) > 0;
+    case 'broken': return badness(run, slot) > (job.before.bad[slot]?.bad ?? 0) || (run.plan.bolts.get(slot) ?? []).some((id) => run.car.bolts[id]!.stripped);
+    case 'loose': return bolt === undefined ? !run.car.parts[slot]!.fitted : isLoose(run, bolt);
+    default: return false;
+  }
 }
 
 /** How good a nose it takes to see it. Above 1 nobody does: it has to break first, or somebody has to talk. */
 export function hidden(run: CarRun, job: Job, { what, slot }: Finding): number {
   const { hides: H } = TUNE;
-  if (what === 'dear' || slot === null) return 2;
+  // It lies there in the open, for whoever lifts the bonnet.
+  if (what === 'tool') return H.loose;
+  if (what === 'dear' || what === 'waved off' || slot === null) return 2;
   const seen = observe(run, { kind: 'look', slot });
   if (seen.test !== 'look') return 2;
   const cover = (much: number) => (seen.hiddenBy.length > 0 ? Math.max(H.covered, much) : much);
@@ -128,6 +167,7 @@ export function hidden(run: CarRun, job: Job, { what, slot }: Finding): number {
     case 'needless': return cover(job.shown.some((one) => one.what === 'part') ? H.covered : H.needless);
     case 'danger': return cover(H.danger);
     case 'loose': return cover(own.fitted ? H.loose : 0.05);
+    case 'broken': return cover(seen.signs.length > 0 ? H.broken : H.cleanOld);
     case 'invented': return cover(H.invented);
   }
 }

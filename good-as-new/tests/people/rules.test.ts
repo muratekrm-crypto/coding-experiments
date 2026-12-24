@@ -11,6 +11,7 @@ import type { LineId, Notice } from '../../src/sim/index.ts';
 import { tell } from '../../src/sim/people/tell.ts';
 import { TUNE } from '../../src/sim/people/tune.ts';
 import { stream } from '../../src/sim/rng.ts';
+import { DOOR_SCENES } from './door.ts';
 import { live } from './life.ts';
 import { MECHANICS, month } from './mechanics.ts';
 import { LEAD, lied, Scene } from './scene.ts';
@@ -289,7 +290,7 @@ scene('the other ways of not telling the truth, and what they come back with', (
 
   const loose = agreed('fikret');
   loose.one.fit(loose.slot);
-  loose.one.act({ type: 'bolt.turn', bolt: boltOf(loose.one, 'clamp_pos'), to: 0 });
+  loose.one.act({ type: 'bolt.turn', bolt: boltOf(loose.one, 'clamp_pos'), to: 0.12 });
   loose.one.say('new');
 
   const invented = agreed('fikret');
@@ -396,7 +397,7 @@ scene('every way of making good is worth something, and the one they wanted is w
 scene('for some an apology is enough, once', () => {
   const one = lied('zeki');
   one.amends('sorry', one.job.id);
-  assert.deepEqual([one.job.outcome, one.find('amends.accepts')!.matched], ['settled', true]);
+  assert.equal(one.job.outcome, 'let go');
   one.mend(LEAD);
   one.do({ type: 'car.break', car: one.car, cause: LEAD });
   one.back();
@@ -457,6 +458,10 @@ scene('somebody who has every reason to brings you something, once', () => {
   return [one];
 });
 
+// ——— Giving it back ———
+
+for (const [name, play] of Object.entries(DOOR_SCENES)) scene(name, play);
+
 // ——— What the words can count on ———
 
 test('every line is said by somebody, with its facts and no others', () => {
@@ -470,7 +475,7 @@ test('every line is said by somebody, with its facts and no others', () => {
 
 test('docs/people-logic.md has every line with its facts, and no others', () => {
   const page = readFileSync(new URL('../../docs/people-logic.md', import.meta.url), 'utf8');
-  const rows = [...page.matchAll(/^\| `([a-z]+\.[a-z_]+)` \|.*\| ([^|]*) \|$/gm)];
+  const rows = [...page.matchAll(/^\| `([a-z_]+\.[a-z_]+)` \|.*\| ([^|]*) \|$/gm)];
   assert.deepEqual(rows.map(([, line]) => line).sort(), Object.keys(LINES).sort());
   for (const [, line, facts] of rows) assert.deepEqual([...facts!.matchAll(/`(\w+)`/g)].map(([, name]) => name).sort(), [...LINES[line as LineId]].sort(), line);
 });

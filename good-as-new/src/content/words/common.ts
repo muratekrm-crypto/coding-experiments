@@ -2,7 +2,14 @@
  * What anybody in this street might say. Nobody's jokes and nobody's habits: whoever gets a voice of
  * their own stops borrowing from here, line by line.
  */
-import type { Stock } from './types.ts';
+import type { Group, Stock } from './types.ts';
+
+/** They have been told that it wasn't you, and something has brought them here again. */
+const DENIED = { if: { denied: true }, mood: 'cross', say: [
+  "It wasn't you, you said. | And now look.",
+  "You told me it wasn't you. I've thought about that.",
+  "I didn't mean to come back. Then this happened.",
+] } as const satisfies Group<'comeback.repair_failed'>;
 
 export const common: Stock = {
   'arrive.first': [
@@ -141,17 +148,79 @@ export const common: Stock = {
     { if: { price: { min: 1 } }, say: ["{price}. Here.", "Here. {price}. Count it."] },
   ],
 
-  'comeback.patch_sold_as_new': [{ mood: 'cross', say: ["This was in there. {material}.", "Good as new, was it? {material}.", "I paid {price} for this. For {material}.", "I had a look under the bonnet. | You know what I found."] }],
-  'comeback.part_not_changed': [{ mood: 'cross', say: ["That's still the old {part}.", "I paid for {part.a}. Where {part.is} {part.it}?", "Nothing's been changed in there."] }],
-  'comeback.part_not_needed': [{ mood: 'cross', say: ["There was nothing wrong with the old {part}.", "I didn't need {part.a}. You knew that.", "They say the old one would have lasted for years."] }],
-  'comeback.used_sold_as_new': [{ mood: 'cross', say: ["That {part} isn't new. It's been in another car.", "New, you said. It's got somebody else's scratches."] }],
-  'comeback.danger_kept_quiet': [{ mood: 'cross', say: ["You saw that, and you let me drive.", "Somebody could have been hurt. | You'd seen it."] }],
+  'hand.new': [
+    "And that? That wasn't there before.",
+    "Wait. {what}. Since when?",
+    "It didn't do that when I brought it.",
+  ],
+  'leave.whole': [
+    { if: { more: { min: 1 } }, say: ["And all of that? Doesn't that belong in there?", "I'll wait until everything's back in."] },
+    "Isn't that {part.the}, there on the cloth?",
+    "I'm not going anywhere without {part.the}.",
+    "{part.the} first, and then I'll go.",
+  ],
+  'hand.old_part': [
+    "And the old {part}?", "I'd wanted to see the old one.", "Before I pay: where's the old {part}?", "You were going to show me the old one.",
+    "The old {part}. Is it still here?", "One more thing. The old {part}.", "What came out? I'd like to see it.", "And what have you taken out?",
+  ],
+  'old_part.right': [
+    "So that was in there.", "That's the one, all right.", "I'll take that home with me.", "That's mine, yes.",
+    "Doesn't look like much, does it?", "Good. Now I've seen it.", "Then that's settled.", "And that made all the trouble.",
+  ],
+  'old_part.wrong': [{ mood: 'cross', say: ["That never came out of my car.", "I know what mine looked like. Not like that.", "Whose {part} is that supposed to be?"] }],
+  'old_part.gone': [
+    { if: { again: false }, say: ["Thrown away. I see.", "You knew I wanted to see it.", "Already? You don't waste any time."] },
+    { if: { again: true }, mood: 'cross', say: ["Again?", "You threw the last one away as well.", "Your bin must be a very interesting place."] },
+  ],
+  'also.declines': ["No. Only what we said.", "Not today. Leave {part.the} as it is.", "{price}, on top of that? No."],
+  'own.hears': [
+    { if: { what: 'nothing' }, say: ["{part.the}? What about {part.it}?", "I don't see it. What's the matter with {part.the}?", "Hm. | It looks like {part.a} to me."] },
+    { if: { mended: true }, mood: 'warm', say: ["You could have kept that to yourself.", "And it's right again? | Then thank you for telling me.", "Good that I hear that from you."] },
+    { if: { mended: false, what: ['broken', 'danger', 'loose', 'waved off'] }, say: ["And what happens now?", "Then see to it, please.", "I'd rather hear it from you than on the road."] },
+    { if: { mended: false, what: ['patch', 'unchanged', 'used', 'needless', 'dear', 'invented'] }, say: ["So that's how it is.", "Then I needn't have paid for that.", "I'd wondered. | So what now?"] },
+    { if: { mended: false, what: 'tool' }, say: ["In my car? Well, take it out.", "I'd have driven off with it.", "So that's what I'd have been listening to."] },
+  ],
+
+  'comeback.patch_sold_as_new': [DENIED, { mood: 'cross', say: ["This was in there. {material}.", "Good as new, was it? {material}.", "I paid {price} for this. For {material}.", "I had a look under the bonnet. | You know what I found."] }],
+  'comeback.part_not_changed': [DENIED, { mood: 'cross', say: ["That's still the old {part}.", "I paid for {part.a}. Where {part.is} {part.it}?", "Nothing's been changed in there."] }],
+  'comeback.part_not_needed': [DENIED, { mood: 'cross', say: ["There was nothing wrong with the old {part}.", "I didn't need {part.a}. You knew that.", "They say the old one would have lasted for years."] }],
+  'comeback.used_sold_as_new': [DENIED, { mood: 'cross', say: ["That {part} isn't new. It's been in another car.", "New, you said. It's got somebody else's scratches."] }],
+  'comeback.danger_kept_quiet': [DENIED, { mood: 'cross', say: ["You saw that, and you let me drive.", "Somebody could have been hurt. | You'd seen it."] }],
   'comeback.overpriced': [{ mood: 'cross', say: ["About last time. I'm told {fair} is the price.", "{price}, last time. I've asked around since."] }],
-  'comeback.left_loose': ["Something came loose on the way.", "This fell off. I drove back to look for it."],
-  'comeback.made_up': [{ mood: 'cross', say: ["You said something was coming. Nothing came.", "I had it looked at. It's fine. It was always fine."] }],
-  'comeback.patch_died_early': ["You did say it wouldn't last forever. But {days}?", "It's gone already. I know. You told me."],
-  'comeback.repair_failed': ["It's the same as before.", "{days}, and it's back."],
-  'comeback.still_there': ["It's still there. It did it on the way home.", "I drove round the corner, and there it was."],
+  'comeback.left_loose': [DENIED, "Something came loose on the way.", "This fell off. I drove back to look for it."],
+  'comeback.made_up': [DENIED, { mood: 'cross', say: ["You said something was coming. Nothing came.", "I had it looked at. It's fine. It was always fine."] }],
+  'comeback.patch_died_early': [DENIED, "You did say it wouldn't last forever. But {days}?", "It's gone already. I know. You told me."],
+  'comeback.repair_failed': [DENIED, "It's the same as before.", "{days}, and it's back."],
+  'comeback.still_there': [DENIED, "It's still there. It did it on the way home.", "I drove round the corner, and there it was."],
+  'comeback.worse': [
+    DENIED,
+    { if: { waved: true }, mood: 'cross', say: [
+      "I asked you about it. | \"That's nothing\", you said.", "You know what this is about. I asked you.", "It's nothing, you said. It got louder.",
+    ] },
+    { if: { waved: false }, say: [
+      "There's {what} now. There wasn't before.", "It never did that before you had it.", "What I came with is one thing, and this is another.",
+    ] },
+  ],
+  'comeback.broken': [DENIED, { mood: 'cross', say: [
+    "{part.the} was whole when I brought it to you.", "Somebody has broken {part.the}. And only you had it open.", "You broke something in there, and you let me drive off.",
+  ] }],
+  'comeback.tool': [
+    DENIED,
+    { if: { struck: null }, say: [
+      "This was in my car, and it isn't mine.", "{thing}. It has been driving about with me.", "I've brought you something. | {thing}.",
+    ] },
+    { if: { struck: 'known' }, mood: 'cross', say: [
+      "This was in my car. And look what it did.", "{thing}. It has been in there, hitting things.", "Yours, I think. The dents are mine.",
+    ] },
+  ],
+  'comeback.and': [
+    { if: { part: 'known', what: ['patch', 'unchanged', 'used', 'needless', 'danger', 'broken'] }, mood: 'cross', say: [
+      "And {part.the}. Don't think I haven't looked.", "While we're at it: {part.the}.", "That's not all. | There's {part.the} as well.",
+    ] },
+    { if: { what: ['loose', 'tool', 'invented', 'waved off'] }, say: [
+      "And that wasn't all I found.", "And one more thing, since I'm here.", "There's something else as well.",
+    ] },
+  ],
   'comeback.wants': [
     { if: { want: 'fix' }, say: ["Put it right, please.", "Just make it go again."] },
     { if: { want: 'money' }, mood: 'cross', say: ["I want my money back.", "The money. Then we're done."] },
@@ -170,6 +239,9 @@ export const common: Stock = {
     { if: { how: 'deny' }, mood: 'cross', say: ["Then we have nothing more to say.", "I see. I'll remember that."] },
     { if: { how: 'charge' }, mood: 'cross', say: ["I should pay AGAIN?", "Twice for the same thing? No."] },
   ],
+  'amends.keeps': [{ mood: 'quiet', say: [
+    "Let it be, it's all right.", "Keep it. I won't ask for it.", "No, no. You've said it. That will do.",
+  ] }],
   'amends.surprised': [{ mood: 'warm', say: ["I didn't know that. | You could have kept it to yourself.", "Nobody would have noticed. You know that."] }],
 
   'tea.takes': [{ mood: 'warm', say: ["Eyvallah. One sugar.", "I wouldn't say no.", "Tea always fits."] }],

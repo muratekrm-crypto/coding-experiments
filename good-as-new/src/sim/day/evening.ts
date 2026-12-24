@@ -68,7 +68,7 @@ function leaveUnfinished(game: Here, { who, car, job }: Caller): void {
   }
   // Nobody leaves a car with you for three weeks. You come in on a Sunday, or they go elsewhere.
   if (state.jobs.find(({ id }) => id === job)!.stage === 'work' && (apart || trusts) && state.money >= DAYS.sunday) onSunday(game, car);
-  else game.send({ type: 'job.off', job: job! });
+  else game.send({ type: 'job.off', job: job!, towed: true });
 }
 
 /** Whoever the plan had meant for this week and who found no place, but has the fault, has it seen to elsewhere. */

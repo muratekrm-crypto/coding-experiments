@@ -33,15 +33,22 @@ export function weeks(seed: number, visits = 4): Heard[] {
     play.hand(job, 'free');
   };
 
+  /** They may have a question on their way out, and it gets no answer. */
+  const leave = (job: Visit): void => {
+    while (job.stage !== 'done') play.do({ type: 'job.off', job: job.id });
+  };
+
   const settle = (who: PersonId, job: Visit): void => {
     const old = state.jobs.find(({ id }) => id === job.back)!;
-    play.amends(old.id, roll.pick<Amends>([...(old.sorry ? [] : ['sorry', 'sorry'] as const), 'money', 'deny', 'charge']));
+    const how = roll.pick<Amends>([...(old.sorry ? [] : ['sorry', 'sorry'] as const), 'money', 'deny', 'charge']);
+    // Nobody wants money back that they never paid.
+    play.amends(old.id, how === 'money' && old.paid === 0 ? 'deny' : how);
     if (roll.chance(0.5)) play.scene(...mixed(row('sabri.after', 6)));
     if (old.outcome !== 'settled' && job.stage === 'talk') {
       play.amends(old.id, 'fix');
       properly(job, causes[who]);
     }
-    if (job.stage !== 'done') play.do({ type: 'job.off', job: job.id });
+    leave(job);
   };
 
   const visit = (who: PersonId): void => {
@@ -73,7 +80,7 @@ export function weeks(seed: number, visits = 4): Heard[] {
     play.hand(job, say, say === 'more' ? 'alternator' : undefined);
     // It is still there. So once more, and properly.
     if (job.stage === 'work' && cause !== null) properly(job, cause);
-    if (job.stage === 'work') return play.do({ type: 'job.off', job: job.id });
+    if (job.stage === 'work') return leave(job);
     if (roll.chance(0.5)) play.scene(...mixed(row(`${who}.leaves`, 4)));
     const evening: Partial<Record<Sentence, SceneId>> = { new: 'sabri.evening.4', holds: 'sabri.evening.2', free: 'sabri.evening.3' };
     if (roll.chance(0.6)) play.scene(evening[say] ?? 'sabri.evening.6', ...mixed([...row('sabri.quiet', 9), ...row('sabri.shouts', 8)]));

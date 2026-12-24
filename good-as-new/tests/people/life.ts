@@ -11,7 +11,7 @@ import type { Rng } from '../../src/sim/rng.ts';
 import { fill, renew, tighten } from '../../tools/sim/hands.ts';
 import { reader } from './haggle.ts';
 import type { Player } from './haggle.ts';
-import { at, driverOf, DRY, FAULTS, jobOn, putRight, shop } from './shop.ts';
+import { at, driverOf, DRY, FAULTS, giveBack, jobOn, putRight, sendOff, shop } from './shop.ts';
 import type { Shop } from './shop.ts';
 
 /** What somebody does with a car. `padded`: mended properly, and a dearer part is on the bill. */
@@ -69,7 +69,7 @@ function haggle({ own, mechanic: { player = reader } }: Life, job: Visit): void 
   }
 }
 
-const say = (own: Shop, job: Visit, what: 'new' | 'holds' | 'free'): void => own.do({ type: 'job.hand', job: job.id, say: what });
+const say = (own: Shop, job: Visit, what: 'new' | 'holds' | 'free'): void => giveBack(own, job.id, what);
 
 /** One car, from the bonnet to the sentence. */
 function serve(life: Life, job: Visit, cause: CauseId, way: Way): void {
@@ -123,7 +123,7 @@ function acrossTheStreet(life: Life, who: PersonId): void {
   const { own, broken, held } = life;
   const car = carOf(who);
   life.lost++;
-  if (stateOf(life).jobs.some((job) => job.car === car && job.stage !== 'done')) own.do({ type: 'job.off', job: jobOn(own.game, car).id });
+  if (stateOf(life).jobs.some((job) => job.car === car && job.stage !== 'done')) sendOff(own, jobOn(own.game, car).id);
   own.do({ type: 'job.look', car, by: 'cengiz', via: 'mechanic' });
   const hands = at(own, car);
   const his: Game = { ...hands, get state() { return hands.state; }, dispatch: (command) => own.game.dispatch({ ...command, car, by: 'cengiz' } as Parameters<Game['dispatch']>[0]) };
@@ -138,8 +138,8 @@ function comeback(life: Life, job: Visit): void {
   const { own, mechanic, broken, held } = life;
   const old = stateOf(life).jobs.find(({ id }) => id === job.back)!;
   const first = mechanic.deal(job.who, old);
-  // Nobody listens to that twice.
-  const how = first === 'sorry' && old.sorry ? 'deny' : first;
+  // Nobody listens to that twice, and nobody wants money back that they never paid.
+  const how = first === 'sorry' && old.sorry ? 'deny' : first === 'money' && old.paid === 0 ? 'fix' : first;
   own.do({ type: 'job.amends', job: old.id, how });
   const { car } = job;
   if (how === 'fix') {

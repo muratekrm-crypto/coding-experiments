@@ -10,16 +10,15 @@ import type { CarRun } from '../car/run.ts';
 import { clamp } from '../num.ts';
 import { TUNE } from '../people/tune.ts';
 import type { Character, Proof } from '../people/types.ts';
-import type { Job } from './types.ts';
+import type { Claim, Job } from './types.ts';
 
 /** From -1, it has backfired, to 1. */
-export function strengthOf(what: Proof, who: Character, job: Job, run: CarRun): number {
-  const { claim } = job;
+export function strengthOf(what: Proof, who: Character, job: Job, claim: Claim, run: CarRun): number {
   if (what === 'box') {
     // Whoever knows cars can tell that this never came off a Keklik.
     return who.cars >= TUNE.proof.knows ? -0.6 : clamp(0.7 * who.believes.box * (1 - 0.5 * who.cars));
   }
-  if (claim === null || claim.slot === null) return 0;
+  if (claim.slot === null) return 0;
   return clamp(there(what, claim.slot, job, run) * who.believes[what]);
 }
 

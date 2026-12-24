@@ -6,7 +6,7 @@ import { ways } from '../../src/content/words/pick.ts';
 import { choices, linesOf, SCENES, scene, VOICES, words, you } from '../../src/content/words/index.ts';
 import type { SceneId, Told } from '../../src/content/words/index.ts';
 import type { LineId, PersonId } from '../../src/sim/index.ts';
-import { ABOUT, ABOUTS, before, can, factsOf, IDS, people, said } from './cases.ts';
+import { ABOUT, ABOUTS, before, BORROWED, can, factsOf, IDS, people, said } from './cases.ts';
 
 const count = (bubble: string): number => bubble.split(/\s+/).filter((word) => word !== '').length;
 
@@ -26,7 +26,7 @@ describe('enough to say', () => {
         for (const about of ABOUTS) {
           for (const one of before(line, facts)) {
             const { from, all } = choices(said(who, line, facts), about, one);
-            if (from !== who || all.length < 3) few.push(`${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
+            if ((from !== who && !BORROWED.includes(line)) || all.length < 3) few.push(`${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
           }
         }
       }

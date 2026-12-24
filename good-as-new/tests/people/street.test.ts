@@ -6,7 +6,7 @@ import type { PersonId } from '../../src/sim/index.ts';
 import { live } from './life.ts';
 import type { Mechanic } from './life.ts';
 import { MECHANICS, month } from './mechanics.ts';
-import { at, comeIn, FAULTS, jobOn, nights, shop } from './shop.ts';
+import { at, comeIn, FAULTS, giveBack, jobOn, nights, shop } from './shop.ts';
 import type { Shop } from './shop.ts';
 
 /** Tape on a lead, and "good as new". */
@@ -18,7 +18,7 @@ function lie(own: Shop, who: PersonId): void {
   if (jobOn(own.game, car).stage === 'haggle') own.do({ type: 'job.shake', job: id, move: 'clap', on: 'theirs' });
   own.do({ type: 'job.near', job: id, who, here: false });
   FAULTS['lead_cracked']!.botch(at(own, car), slot);
-  own.do({ type: 'job.hand', job: id, say: 'new' });
+  giveBack(own, id, 'new');
 }
 
 const know = ({ game: { state } }: Shop): PersonId[] =>

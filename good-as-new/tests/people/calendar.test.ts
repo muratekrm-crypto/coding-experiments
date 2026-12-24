@@ -56,14 +56,14 @@ test('whoever left it at “sorry” comes again when the same patch gives up', 
   const id = patched(own);
   const job = own.game.state.jobs.find((one) => one.id === id)!;
   own.do({ type: 'job.amends', job: id, how: 'sorry' });
-  assert.equal(job.outcome, 'settled');
+  assert.equal(job.outcome, 'let go');
   for (let day = 0; day < 30 && own.game.state.desk.due.length === 0; day++) {
     drive(own, 1, 'fikret', 0.8);
     own.do({ type: 'clock.sleep' });
   }
   assert.equal(own.game.state.cars['their car']!.parts['belt']!.patch?.life, 0);
   assert.equal(own.game.state.desk.due[0]?.job, id);
-  assert.notEqual(job.outcome, 'settled');
+  assert.equal(job.outcome, 'found out');
 });
 
 test('whoever has had it done elsewhere has nothing to say to you any more', () => {

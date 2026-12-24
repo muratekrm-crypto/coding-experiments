@@ -35,8 +35,9 @@ export interface PeopleShape {
 type Here = Inside<PeopleShape>;
 
 const about = (job: number, whom: PersonId) => ({ job, whom });
-const isLie = ({ what, known }: Finding): boolean => what !== 'loose' && known.length > 0;
-const STORY: Partial<Record<Gap, StoryKind>> = { danger: 'danger', dear: 'dear', loose: 'failed' };
+/** A slip isn't a lie. */
+const isLie = ({ what, known }: Finding): boolean => what !== 'loose' && what !== 'tool' && known.length > 0;
+const STORY: Partial<Record<Gap, StoryKind>> = { danger: 'danger', dear: 'dear', loose: 'failed', broken: 'failed', tool: 'failed' };
 
 function hear(game: Here, event: JobEvent): void {
   const { state } = game;
@@ -75,6 +76,13 @@ function hear(game: Here, event: JobEvent): void {
       at.word = Math.min(at.word, at.most[event.job] ?? 1);
       if (!state.talk.stories.some(({ job }) => job === event.job)) begin(state, 'lie', event.who, about(event.job, event.who));
       return;
+    case 'job.kept':
+      // They would never say so. Those they have tea with hear it all the same.
+      feel(at, 'kept');
+      at.word = Math.min(at.word, at.most[event.job] ?? 1);
+      if (!state.talk.stories.some(({ job }) => job === event.job)) begin(state, 'lie', event.who, about(event.job, event.who));
+      return;
+    case 'job.old_part': return event.give === 'cloth' ? feel(at, 'old') : undefined;
     case 'job.denied': return feel(at, event.how === 'deny' ? 'denied' : 'charged');
     case 'job.settled': {
       const { word } = at;
@@ -90,16 +98,19 @@ function hear(game: Here, event: JobEvent): void {
   }
 }
 
-function truth(game: Here, at: PersonState, { job, who, owner, what, via, before }: Extract<JobEvent, { type: 'truth.out' }>): void {
+function truth(game: Here, at: PersonState, { job, who, owner, what, via, before, quiet }: Extract<JobEvent, { type: 'truth.out' }>): void {
   const { state } = game;
   const { word } = at;
   const { scar } = TUNE.amends;
+  // What they find when they go through the rest of the bill is no second first time.
+  const more = who === owner && at.most[job] !== undefined && quiet !== true;
   if (who === owner) at.most[job] ??= word * (1 - (via === 'told' ? scar.told : scar.caught));
   // Somebody else's car, or told by you before they found out: it hurts, but not like that.
-  const much = who === owner ? (via === 'told' ? 0.3 : 1) : 0.4;
+  // What you kept quiet about while you made good the rest counts double.
+  const much = (quiet === true ? 2 : 1) * (who === owner ? (via === 'told' ? 0.3 : 1) : 0.4);
   for (const [i, one] of what.entries()) {
     // Two lies about one car aren't twice as bad. The first is what they can't get over.
-    feel(at, one, (i === 0 ? 1 : 0.3) * much * (one === 'needless' ? 1.4 - word : 1));
+    feel(at, one, (i === 0 && !more ? 1 : 0.3) * much * (one === 'needless' ? 1.4 - word : 1));
   }
   if (via === 'told') return;
   const kind = STORY[what[0]!] ?? 'lie';

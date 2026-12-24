@@ -5,7 +5,7 @@
  */
 import { demirkuyu } from '../../src/content/people/index.ts';
 import { createGame } from '../../src/sim/index.ts';
-import type { Act, Action, CarId, CauseId, Command, Game, GameEvent, PersonId, PlaceKind, SlotId, Visit, Weather } from '../../src/sim/index.ts';
+import type { Act, Action, CarId, CauseId, Command, Game, GameEvent, PersonId, PlaceKind, Sentence, SlotId, Visit, Weather } from '../../src/sim/index.ts';
 import { fill, manage, renew, takeOff, tighten, work } from '../../tools/sim/hands.ts';
 
 export const DRY: readonly Weather[] = [{ day: 24, night: 14, rain: 0 }];
@@ -142,6 +142,25 @@ export function comeIn(own: Shop, who: PersonId, cause: CauseId | null, { car = 
   if (days > 0) own.do({ type: 'car.age', car, days, driver: driverOf(game, who), weather: DRY });
   own.do({ type: 'job.open', car });
   return car;
+}
+
+/**
+ * You give it back, and whoever has a question first hears the same sentence once more. They get their
+ * old part if it lies there. What it is that they hear, nobody owns up to in here.
+ */
+export function giveBack({ game, heard, do: send }: Shop, job: number, say: Sentence, slot?: SlotId): void {
+  for (let asked = 0; asked < 4 && game.state.jobs.find(({ id }) => id === job)!.stage !== 'done'; asked++) {
+    const before = heard.length;
+    send({ type: 'job.hand', job, say, ...(slot === undefined ? {} : { slot }) });
+    if (!heard.slice(before).some((event) => event.type === 'line.said' && (event.line === 'hand.old_part' || event.line === 'hand.new'))) return;
+  }
+}
+
+/** They go without a deal, and what they ask on the way out gets no answer. Half a car is towed. */
+export function sendOff({ game, do: send }: Shop, job: number): void {
+  const left = () => game.state.jobs.find(({ id }) => id === job)!;
+  for (let asked = 0; asked < 3 && left().stage !== 'done'; asked++) send({ type: 'job.off', job });
+  if (left().stage !== 'done') send({ type: 'job.off', job, towed: true });
 }
 
 export const driverOf = (game: Game, who: PersonId): string =>

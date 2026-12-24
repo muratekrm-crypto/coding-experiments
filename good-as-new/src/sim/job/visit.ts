@@ -4,7 +4,8 @@ import { answer, tell, workBefore } from '../people/tell.ts';
 import type { Saying } from '../people/tell.ts';
 import { TUNE } from '../people/tune.ts';
 import type { PersonId } from '../people/types.ts';
-import { complain, grumble, owe } from './back.ts';
+import { complain, grumble, owe } from './amends.ts';
+import { costOf } from './bill.ts';
 import { agree } from './deal.ts';
 import { carOf, driverOf, isOwner, isShop, jobOf, kindOf, said, trustOf, who } from './inside.ts';
 import type { Here, JobCommand } from './inside.ts';
@@ -62,7 +63,7 @@ export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ??
   else if (word < TUNE.street.watches) said(game, id, 'arrive.watches', {}, job.id);
   if (agreed === undefined) return;
   const part = kindOf(run, agreed.slot);
-  job.claim = { ...agreed, part, fair: fairPrice(game.content.prices, part, agreed.action, agreed.grade) };
+  job.claim = { ...agreed, part, fair: fairPrice(game.content.prices, part, agreed.action, agreed.grade), cost: costOf(game.content.prices, { part, action: agreed.action }) };
   agree(game, job, agreed.price);
 }
 

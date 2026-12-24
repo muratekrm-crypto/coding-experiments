@@ -4,7 +4,7 @@
  * how it ended. Money is in lira.
  */
 import type { Trouble } from '../car/age.ts';
-import type { BoltId, CarId, Grade, KindId, MaterialId, SlotId } from '../car/types.ts';
+import type { BoltId, CarId, Grade, KindId, MaterialId, SlotId, ThingId } from '../car/types.ts';
 import type { Action, How, Sentence } from '../people/lines.ts';
 import type { Sign, SignKind } from '../people/notice.ts';
 import type { Ask, PersonId, Proof, Want } from '../people/types.ts';
@@ -41,6 +41,10 @@ export interface Claim {
   price: number;
   /** What the street would call right for it. */
   fair: number;
+  /** What the part costs you, by how new it is. Null where nothing has to be bought. */
+  cost?: Record<Grade, number> | null;
+  /** What they'll pay for this line, once hands have been shaken on it. */
+  agreed?: number;
 }
 
 /** Where what you said and what you did part company. */
@@ -59,7 +63,19 @@ export type Gap =
   /** Not a lie. You forgot. */
   | 'loose'
   /** "Something else is coming." Nothing was. */
-  | 'invented';
+  | 'invented'
+  /** It was whole when it came. Not a lie as long as you say so. */
+  | 'broken'
+  /** Not a lie either. A spanner of yours is still in there. */
+  | 'tool'
+  /** "And that?" "That's nothing." It was something. */
+  | 'waved off';
+
+/** By the ears of whoever drives it: what is gone or clearly weaker since it came, and what is new or clearly stronger. */
+export interface Felt {
+  better: Sign[];
+  worse: Sign[];
+}
 
 export interface Finding {
   what: Gap;
@@ -67,8 +83,22 @@ export interface Finding {
   material?: MaterialId;
   grade?: Grade;
   bolt?: BoltId;
+  thing?: ThingId;
+  /** For what was waved off: what they had heard. */
+  sign?: SignKind;
   /** Who knows. */
   known: PersonId[];
+  /** You have made this good. */
+  settled?: boolean;
+  /** You made something else good, and kept quiet about this. */
+  quiet?: boolean;
+}
+
+/** The old part, for whoever has asked for it: what they have been given, or told. */
+export interface OldPart {
+  slot: SlotId;
+  /** `asked`: they'll want it. `waits`: they stand there with an open hand. */
+  how: 'asked' | 'waits' | 'cloth' | 'box' | 'gone';
 }
 
 /** How somebody came to know. */
@@ -83,6 +113,8 @@ export type Outcome =
   | 'found out'
   /** Made good, one way or another. */
   | 'settled'
+  /** They have left it with you, and you know it. */
+  | 'let go'
   /** They took the car and went. */
   | 'left';
 
@@ -103,8 +135,9 @@ export interface Job {
   who: PersonId;
   opened: Moment;
   stage: 'talk' | 'haggle' | 'work' | 'done';
-  /** The job they have come back about. */
+  /** The job they have come back about, and what about it. */
   back: number | null;
+  came?: Pick<Due, 'about' | 'slot'>;
   /** You are doing this one for nothing, to make good. */
   owed: boolean;
 
@@ -122,7 +155,7 @@ export interface Job {
   tea: boolean;
 
   /** What the car was like when it came. */
-  before: { bad: Record<SlotId, Old>; loose: BoltId[] };
+  before: { bad: Record<SlotId, Old>; loose: BoltId[]; missing?: SlotId[] };
   /** How often you have tested anything, and what you have looked at: true if it had something to show you. */
   tests: number;
   looked: Record<SlotId, boolean>;
@@ -131,23 +164,42 @@ export interface Job {
   /** What sits in it now that wasn't made for cars. */
   patched: Record<SlotId, MaterialId>;
 
+  /** The first thing on the bill. */
   claim: Claim | null;
+  /** What came on top of it, two at most, and what you have just put out your hand for a second time. */
+  also?: Claim[];
+  extra?: Claim | null;
   /** How far they don't believe it, 0 to 1, and what you have shown them. */
   doubt: number;
-  shown: { what: Proof; strength: number }[];
+  shown: { what: Proof; strength: number; slot?: SlotId | null }[];
   shake: Shake | null;
   /** What was agreed. */
   price: number | null;
 
   said: ({ say: Sentence; slot: SlotId | null } & Moment) | null;
+  /** When they took it without a deal. */
+  gone?: Moment;
+  /** They want to go and can't yet: it lies in pieces, or they have just asked you something. */
+  going?: 'apart' | 'asks';
+  /** What they have asked you about while you both stood there. */
+  wondered?: Sign[];
+  /** What you have owned up to before they drove off, and what of it you still have to put right. */
+  told?: { slot: SlotId | null; what: Gap }[];
+  owes?: SlotId[];
+  old?: OldPart;
   paid: number;
   /** What was true. */
   truth: Finding[];
-  /** What they will still notice on the way home. */
+  /** What they will still notice on the way home, and what they will notice for the first time. */
   rest: SignKind | null;
+  fresh?: SignKind;
   outcome: Outcome;
   /** You have told them that you are sorry. */
   sorry: boolean;
+  /** "That wasn't me." */
+  denied?: boolean;
+  /** The day by which they have been through the whole bill, now that one thing on it has turned out to be a lie. */
+  combs?: number;
   /** Days somebody may expect of it. */
   promised: number;
 }
@@ -162,13 +214,15 @@ export interface Due {
   /** -1 to 1. */
   mood: number;
   /** What they have in their hand. */
-  holds: { what: 'patch' | 'part' | 'bolt'; id: MaterialId | KindId | BoltId } | null;
+  holds: { what: 'patch' | 'part' | 'bolt' | 'thing'; id: MaterialId | KindId | BoltId | ThingId } | null;
   wants: Want;
   /** What it is about: a gap that has come out, or something that gave up. */
-  about: Gap | 'died' | 'failed' | 'still';
+  about: Gap | 'died' | 'failed' | 'still' | 'worse';
   slot: SlotId | null;
   /** You have asked them to come, so nothing needs to be settled first. */
   asked: boolean;
+  /** You have told them before that it wasn't you, and this is why they come all the same. */
+  denied?: boolean;
 }
 
 /** What only matters until tomorrow, or until the next visit. */

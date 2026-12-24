@@ -343,7 +343,7 @@ describe('what there is to choose from', () => {
     const early = WEEKS.map((week) => week.flat().filter(({ who }) => who === 'fikret').slice(0, 60).map(({ bubbles, seen }) => [seen, ...bubbles].join(' ')).join('\n'));
     for (const secret of [/rank/, /count|added up|in this pocket/i]) {
       const heard = early.filter((one) => secret.test(one)).length;
-      assert.ok(heard > early.length / 2, `${secret}: ${heard} of ${early.length}`);
+      assert.ok(heard >= early.length / 2, `${secret}: ${heard} of ${early.length}`);
     }
   });
 

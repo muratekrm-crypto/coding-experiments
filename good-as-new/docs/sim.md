@@ -104,7 +104,7 @@ After turning one: `npm run check`, then read `node tools/sim/fairness.ts` (caus
 - `Signals` holds more than the contract asks: `engine`, `belt`, `wheels`, `sparks`, `smells`, `lamps.head`, and `hz` on every noise.
 - `observe` changes nothing. The command `car.test` also leaves behind what the test would (a wet belt, a clamp that sits better) and takes its minutes. An engine that runs lives through these minutes as well, and not one more: a test that stopped early took less time.
 - Fair means: for five cars of each cause, of all ages and owners, some fact is at least two noticeable steps apart, a second one at least one and a half, and the sentences differ too.
-- The log keeps 600 lines and counts repeats. `car.note` remembers what somebody said about the car.
+- The log keeps 600 lines and counts repeats. How `much` a `bolt.turn` says is how far somebody meant to pull; a thread that has gone is a line of its own, `bolt.stripped`. `car.note` remembers what somebody said about the car.
 
 - Reading a log or a diary: what a machine says to warn somebody (`engine.baked`, `engine.laboured`, `fluid.runs`, `cylinder.back`) is an event, but no `Trouble`. Nobody tells it as a story afterwards.
 - Old saves get what is new in `LiveState` in `runFor` and `cool`, and go on where they were. The format hasn't changed otherwise.

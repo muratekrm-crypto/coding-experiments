@@ -2,6 +2,7 @@
 import type { Impression } from '../../sim/people/lines.ts';
 import type { When } from '../../sim/people/notice.ts';
 import type { PersonId } from '../../sim/people/types.ts';
+import { things } from '../things.ts';
 import * as english from './english.ts';
 import { fikretSays } from './fikret.ts';
 import { hash } from './hash.ts';
@@ -41,7 +42,7 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
   const at = facts['when'] as When | 'sometimes' | null | undefined;
   const place = (facts['place'] ?? null) as string | null;
   switch (name) {
-    case 'part': return value == null ? null : english.part(value as string)[shape as ''] ?? null;
+    case 'part': case 'struck': return value == null ? null : english.part(value as string)[shape as ''] ?? null;
     case 'place': return place;
     // Only an answer knows whether there is something else as well.
     case 'when': return at == null ? null : moment('when', at, place, about, who, 'also' in facts);
@@ -65,6 +66,7 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
     // Nobody talks about you to your face as if you were somebody else.
     case 'who': case 'to': return value === 'you' ? null : about.names[value as string] ?? 'somebody';
     case 'whom': return value === who ? null : about.names[value as string] ?? 'somebody';
+    case 'thing': return things[value as string]?.name ?? null;
     case 'with': return typeof value === 'string' ? value : null;
     case 'car': return about.car;
     default: return null;

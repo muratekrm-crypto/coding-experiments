@@ -3,7 +3,7 @@ import { demirkuyu } from '../../src/content/people/index.ts';
 import { createGame, loadGame } from '../../src/sim/index.ts';
 import type { Action, Caller, Content, GameEvent, Plan, PlannedDay, PlannedVisit, SlotId, Visit } from '../../src/sim/index.ts';
 import { reader } from '../people/haggle.ts';
-import { FAULTS, at, jobOn, shop } from '../people/shop.ts';
+import { FAULTS, at, giveBack, jobOn, shop } from '../people/shop.ts';
 import type { Shop } from '../people/shop.ts';
 import { characterOf } from '../../src/sim/people/opinion.ts';
 
@@ -73,8 +73,8 @@ export class Yard {
     const hands = at(this.own, job.car);
     const { slot, mend } = FAULTS['plug_fouled']!;
     mend(hands, slot(hands));
-    this.do({ type: 'job.hand', job: job.id, say: 'new' });
-    if (jobOn(this.own.game, job.car).stage === 'work') this.do({ type: 'job.hand', job: job.id, say: 'free' });
+    giveBack(this.own, job.id, 'new');
+    if (jobOn(this.own.game, job.car).stage === 'work') giveBack(this.own, job.id, 'free');
   }
 
   /** The whole day, decently. */

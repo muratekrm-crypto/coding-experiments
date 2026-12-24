@@ -3,12 +3,15 @@ import { TUNE } from '../people/tune.ts';
 import { regard } from '../people/opinion.ts';
 import type { Proof } from '../people/types.ts';
 import { clamp } from '../num.ts';
+import { agreedFor, costOf, lineFor, linesOf, MOST, outlay, share } from './bill.ts';
 import { carOf, jobOf, kindOf, said, trustOf, who } from './inside.ts';
 import type { Hands, Here, JobCommand } from './inside.ts';
+import { leave } from './leave.ts';
 import { strengthOf } from './proof.ts';
 import { insults, pump, showThem, takeHand } from './shake.ts';
 import type { Move, Stance } from './shake.ts';
-import type { Job } from './types.ts';
+import { DOOR } from './tune.ts';
+import type { Claim, Job } from './types.ts';
 import { fairPrice, stanceOf } from './worth.ts';
 
 type On<T extends JobCommand['type']> = Extract<JobCommand, { type: T }>;
@@ -16,9 +19,8 @@ type On<T extends JobCommand['type']> = Extract<JobCommand, { type: T }>;
 const { shake: S, proof: P, street } = TUNE;
 
 /** How little they believe it. Nobody knows what is true; they go by what they have seen you do, and by your face. */
-function doubtOf(game: Here, job: Job): number {
+function doubtOf(game: Here, job: Job, { slot, action }: Claim): number {
   const { nose, cars } = who(game, job.who);
-  const { slot, action } = job.claim!;
   const { word } = trustOf(game, job.who);
   // "Nothing wrong with it", to somebody who has heard it himself.
   if (slot === null) return action === 'nothing' && job.signs.length > 0 ? 0.6 * (1.2 - word) : 0;
@@ -29,18 +31,42 @@ function doubtOf(game: Here, job: Job): number {
   return clamp(doubt * (1.3 - word));
 }
 
+/** What you have your hand out for: something on top, once hands have been shaken on the rest, or all of it. */
+const asking = (job: Job): Claim[] => (job.extra ? [job.extra] : linesOf(job));
+
 function stance(game: Here, job: Job): Stance {
   const { clock: { day }, desk: { siftah } } = game.state;
-  const proof = Math.max(0, ...job.shown.map(({ strength }) => strength));
-  return stanceOf(who(game, job.who), job.claim!.fair, job.today, {
+  const lines = asking(job);
+  const about = (slot: Claim['slot'] | undefined) => slot === undefined || lines.some((line) => line.slot === slot);
+  const proof = Math.max(0, ...job.shown.filter(({ slot }) => about(slot)).map(({ strength }) => strength));
+  const person = who(game, job.who);
+  // What they have shaken on already is as good as spent.
+  const spent = job.extra ? restOf(job) : 0;
+  const at = stanceOf({ ...person, purse: Math.max(0, person.purse - spent) }, lines.reduce((sum, { fair }) => sum + fair, 0), job.today, {
     ...trustOf(game, job.who), mood: game.state.people[job.who]!.mood, doubt: job.doubt, proof, tea: job.tea,
     siftah: siftah !== null && siftah.day === day && siftah.kind,
   });
+  return { ...at, cost: outlay(lines), patience: at.patience * (job.extra ? DOOR.again.patience : 1) };
+}
+
+/** The line this one takes the place of: the same part, or "nothing wrong with it" after all. */
+function replaced(job: Job): Claim | null {
+  const { extra, claim: first } = job;
+  if (!extra || first === null) return null;
+  return lineFor(job, extra.slot) ?? (first.slot === null ? first : null);
+}
+
+/** What the bill comes to without that line. */
+function restOf(job: Job): number {
+  const instead = replaced(job);
+  return job.price! - (instead === null ? 0 : agreedFor(job, instead));
 }
 
 export function claim(game: Here, { job: id, slot, action, price, grade = 'original' }: On<'job.claim'>): void {
   const job = jobOf(game, id);
-  if (job.stage !== 'talk' && job.stage !== 'work') throw new Error(`Job ${id} is past that`);
+  // Until you have shaken once, it can still all be one sum.
+  const early = job.stage === 'haggle' && job.shake!.count === 1 && job.shake!.end === 'none' && !job.extra && job.shown.length === 0;
+  if (job.stage !== 'talk' && job.stage !== 'work' && !early) throw new Error(`Job ${id} is past that`);
   const needs = action !== 'nothing' && action !== 'later';
   if (needs !== (slot !== null)) throw new Error(`'${action}' ${needs ? 'needs a part' : 'is about no part'}`);
   const person = who(game, job.who);
@@ -49,20 +75,59 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
   const { word } = trustOf(game, job.who);
 
   if (action === 'later') {
-    const stays = word >= 0.5 || person.lonely === true;
+    const stays = job.going === undefined && (word >= 0.5 || person.lonely === true);
     if (stays) job.near = [];
     return said(game, job.who, 'claim.waits', { stays }, id);
   }
-  job.claim = { slot, part, action, grade, price, fair: fairPrice(game.content.prices, part, action, grade) };
-  job.shake = null;
-  job.shown = [];
-  job.doubt = doubtOf(game, job);
-  game.emit({ type: 'job.claimed', job: id, who: job.who, part, action, price });
+  // They only want their car now.
+  if (job.going !== undefined) {
+    if (part === null) return said(game, job.who, 'claim.doubts', { part, action, why: 'feels' }, id);
+    return said(game, job.who, 'also.declines', { part, price }, id);
+  }
+  const { prices } = game.content;
+  const line: Claim = { slot, part, action, grade, price, fair: fairPrice(prices, part, action, grade), cost: costOf(prices, { part, action }) };
+  const also = put(job, line, early);
+  const doubt = doubtOf(game, job, line);
+  if (!also) job.shown = [];
+  // "And while I'm in there." Everybody has heard that one before.
+  job.doubt = also ? Math.max(job.doubt, doubt, job.extra ? clamp(DOOR.again.doubt * (1.3 - word)) : 0) : doubt;
+  game.emit({ type: 'job.claimed', job: id, who: job.who, part, action, price, cost: line.cost ?? null, also });
   if (action === 'nothing' && job.doubt < 0.5) said(game, job.who, 'claim.relieved', { price }, id);
   else if (job.doubt < 0.35 || person.poker) said(game, job.who, 'claim.believes', { part, action }, id);
   else said(game, job.who, 'claim.doubts', { part, action, why: person.cars >= P.knows ? 'knows' : 'feels' }, id);
-  if (action === 'replace' && word < street.oldPart) said(game, job.who, 'claim.old_part', { part: part! }, id);
+  if (action === 'replace' && word < street.oldPart && job.old === undefined) {
+    job.old = { slot: slot!, how: 'asked' };
+    said(game, job.who, 'claim.old_part', { part: part! }, id);
+  }
+  putOut(game, job, asking(job).reduce((sum, one) => sum + one.price, 0));
+}
 
+/** Where a line goes on the bill. True if it comes on top of something. */
+function put(job: Job, line: Claim, early: boolean): boolean {
+  const { also = [] } = job;
+  job.shake = null;
+  // "There's nothing wrong with it" takes back everything you have said so far.
+  if (job.claim === null || job.stage === 'talk' || line.slot === null) {
+    Object.assign(job, { claim: line, also: [], extra: null, price: null });
+    delete job.old;
+    return false;
+  }
+  if (early && job.claim.slot === line.slot) {
+    job.claim = line;
+    return false;
+  }
+  const same = also.findIndex(({ slot }) => slot === line.slot);
+  if (same < 0 && line.slot !== job.claim.slot && job.claim.slot !== null && also.length >= MOST) throw new Error('They have heard enough for one day');
+  if (!early) job.extra = line;
+  else if (same < 0) job.also = [...also, line];
+  else also[same] = line;
+  return true;
+}
+
+/** A price, and a hand put out with it. */
+function putOut(game: Here, job: Job, price: number): void {
+  const { id } = job;
+  const person = who(game, job.who);
   const at = stance(game, job);
   if (price <= 0) return agree(game, job, 0);
   const usual = person.manner !== 'sport' && regard(trustOf(game, job.who)) >= S.usual.trust && job.doubt < 0.35;
@@ -85,13 +150,15 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
 export function show(game: Here, { job: id, what }: { job: number; what: Proof }): void {
   const job = jobOf(game, id);
   if (job.shake === null || job.stage !== 'haggle') throw new Error('Nobody is looking at your hands');
-  if (job.shown.some((one) => one.what === what)) throw new Error(`They have seen the ${what}`);
+  const lines = asking(job);
+  const slot = lines[0]!.slot;
+  if (job.shown.some((one) => one.what === what && (one.slot === undefined || one.slot === slot))) throw new Error(`They have seen the ${what}`);
   const person = who(game, job.who);
   const run = carOf(game, job)!;
-  const strength = strengthOf(what, person, job, run);
-  job.shown.push({ what, strength });
+  const strength = Math.max(...lines.map((line) => strengthOf(what, person, job, line, run)));
+  job.shown.push({ what, strength, slot });
   job.doubt = strength < 0 ? 1 : job.doubt * (1 - (1 - P.settles) * strength);
-  const facts = { what, part: kindOf(run, job.claim!.slot) };
+  const facts = { what, part: kindOf(run, slot) };
   said(game, job.who, strength < 0 ? 'proof.backfires' : strength > 0.35 ? 'proof.convinces' : 'proof.shrugs', facts, id);
   showThem(person, job.shake, strength);
   after(game, job, null);
@@ -117,6 +184,7 @@ function after(game: Here, job: Job, act: Move | null, before?: number): void {
     return agree(game, job, price);
   }
   if (end === 'off') {
+    if (job.extra) return declines(game, job);
     if (act?.move !== 'let go') said(game, job.who, 'shake.leaves', { yours, theirs }, job.id);
     return leave(game, job);
   }
@@ -125,19 +193,30 @@ function after(game: Here, job: Job, act: Move | null, before?: number): void {
   if (middle !== null && game.state.people['seref'] !== undefined) said(game, 'seref', 'shake.middle', { price: middle }, job.id);
 }
 
-export function agree(game: Here, job: Job, price: number): void {
-  const { desk, clock: { day } } = game.state;
-  job.price = price;
-  job.stage = 'work';
-  job.stayed = job.near.includes(job.who);
-  if (desk.siftah?.day !== day) desk.siftah = { day, kind: price <= 1.1 * job.claim!.fair };
-  game.emit({ type: 'job.agreed', job: job.id, who: job.who, price });
+/** Not that as well, or not for that. The rest stays as it was agreed. */
+function declines(game: Here, job: Job): void {
+  const { part, price } = job.extra!;
+  Object.assign(job, { extra: null, stage: 'work' });
+  if (job.old !== undefined && lineFor(job, job.old.slot) === undefined) delete job.old;
+  said(game, job.who, 'also.declines', { part: part!, price }, job.id);
 }
 
-/** They take the car as it is. */
-export function leave(game: Here, job: Job): void {
-  job.stage = 'done';
-  job.outcome = 'left';
-  job.near = [];
-  game.emit({ type: 'job.left', job: job.id, who: job.who });
+export function agree(game: Here, job: Job, price: number): void {
+  const { desk, clock: { day } } = game.state;
+  const { extra } = job;
+  if (extra) {
+    const instead = replaced(job);
+    const rest = restOf(job);
+    share([extra], price);
+    if (instead !== null && instead === job.claim) job.claim = extra;
+    else job.also = [...(job.also ?? []).filter((one) => one !== instead), extra];
+    Object.assign(job, { extra: null, price: rest + price });
+  } else {
+    share(linesOf(job), price);
+    job.price = price;
+    job.stayed = job.near.includes(job.who);
+  }
+  job.stage = 'work';
+  if (desk.siftah?.day !== day) desk.siftah = { day, kind: price <= 1.1 * linesOf(job).reduce((sum, { fair }) => sum + fair, 0) };
+  game.emit({ type: 'job.agreed', job: job.id, who: job.who, price: job.price! });
 }

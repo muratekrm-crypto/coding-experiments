@@ -11,7 +11,7 @@ import { stream } from '../../src/sim/rng.ts';
 import type { Rng } from '../../src/sim/rng.ts';
 import { renew } from '../../tools/sim/hands.ts';
 import { reader } from '../people/haggle.ts';
-import { at, jobOn, shop } from '../people/shop.ts';
+import { at, giveBack, jobOn, sendOff, shop } from '../people/shop.ts';
 import type { Shop } from '../people/shop.ts';
 import { lookOver } from './faults.ts';
 import type { Found } from './faults.ts';
@@ -174,12 +174,12 @@ function talk(life: Life, job: Visit): void {
     const said = own.heard.findLast((event) => event.type === 'line.said' && event.line === 'comeback.wants' && event.job === id);
     const { want } = (said as Extract<GameEvent, { type: 'line.said' }>).facts as { want: Want };
     const first = habit.deal(want, old, state.money);
-    // Nobody listens to that twice.
-    const how = first === 'sorry' && old.sorry ? 'deny' : first;
+    // Nobody listens to that twice, and nobody wants money back that they never paid.
+    const how = first === 'sorry' && old.sorry ? 'deny' : first === 'money' && old.paid === 0 ? 'fix' : first;
     own.do({ type: 'job.amends', job: old.id, how });
     if (how === 'fix' || (job.stage as string) === 'done') return;
     // They have what they came for, and somebody else looks after the car.
-    return own.do({ type: 'job.off', job: id });
+    return sendOff(own, id);
   }
   if (habit.ownsUp === true) {
     for (const old of state.jobs.filter((one) => one.who === job.who && isOpenLie(one))) ownUp(life, old);
@@ -194,7 +194,7 @@ function talk(life: Life, job: Visit): void {
   haggle(life, job);
 }
 
-const say = (own: Shop, job: Visit, what: 'new' | 'holds' | 'free'): void => own.do({ type: 'job.hand', job: job.id, say: what });
+const say = (own: Shop, job: Visit, what: 'new' | 'holds' | 'free'): void => giveBack(own, job.id, what);
 
 /** What was agreed on is what goes in. */
 function fromTheShelf(hands: Game, claim: Visit['claim']): Game {
@@ -325,7 +325,7 @@ function day(life: Life, save: (moment: Moment) => void): void {
       own.do({ type: life.roll.chance(0.5) ? 'day.wait' : 'day.later', visit: waits.id });
     } else if (open.length > 0 && !late) {
       const could = open.find((one) => canPayFor(life, jobOf(one)));
-      if (could === undefined && open.length === 2) own.do({ type: 'job.off', job: open[0]!.job! });
+      if (could === undefined && open.length === 2) sendOff(own, open[0]!.job!);
       else if (could === undefined && callers.some(({ stage }) => stage === 'expected')) own.do({ type: 'day.rest' });
       else if (could === undefined) shut();
       else if (jobOf(could).stage === 'talk') talk(life, jobOf(could));

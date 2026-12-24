@@ -7,6 +7,12 @@ import type { Character, LineId, PersonId, Said } from '../../src/sim/index.ts';
 export const { people } = demirkuyu;
 export const IDS = Object.keys(LINES) as LineId[];
 
+/** Younger than the voices. Until each of them has words of their own for these, they borrow what the street says. */
+export const BORROWED: readonly LineId[] = [
+  'hand.new', 'leave.whole', 'hand.old_part', 'old_part.right', 'old_part.wrong', 'old_part.gone', 'also.declines', 'own.hears',
+  'comeback.worse', 'comeback.broken', 'comeback.tool', 'comeback.and', 'amends.keeps',
+];
+
 export const ABOUT: About = {
   seed: 1,
   names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
@@ -20,6 +26,7 @@ export const ABOUTS: readonly About[] = [
 ];
 
 const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
+const GAPS = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless', 'waved off', 'invented', 'loose', 'tool'];
 const SIGNS = ['noise', 'start', 'steam', 'thirst', 'smell', 'limp', 'flat', 'lamp', 'died'];
 const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'sometimes', null];
 const LOUD = [0.2, 0.5, 1].map((loud) => ({ kind: 'squeal', rhythm: 'even', rate: 4, loud, sure: 0.9 }));
@@ -35,6 +42,7 @@ const VALUES: Record<string, readonly unknown[]> = {
   material: ['tape', 'tights', 'gum'], grade: ['used', 'copy'], fair: [40, 125], promised: [5], want: ['fix', 'money', 'sorry', 'heart'],
   wanted: ['fix', 'heart'], matched: [true, false], to: ['melek', 'seref', 'riza', 'zeki'],
   story: ['lie', 'danger', 'insult', 'dear', 'failed', 'held', 'free', 'amends'], whom: ['hayri', 'fikret', null],
+  denied: [false, true], waved: [true, false], more: [0, 3], again: [true, false], mended: [true, false], thing: ['spanner', 'rag'], struck: [null, 'fan'],
 };
 
 /** Where a fact means something else in one line. */
@@ -50,6 +58,7 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
   'hand.takes': { price: [0, 175] },
   'hand.pays': { price: [0, 40, 175], with: [null, 'fish', 'labour', 'the roll'] },
   'amends.accepts': { how: ['fix', 'money', 'sorry'] }, 'amends.surprised': { how: ['fix', 'money', 'sorry'] }, 'amends.refuses': { how: ['deny', 'charge'] },
+  'own.hears': { what: ['nothing', ...GAPS] }, 'comeback.and': { what: GAPS, part: ['belt', 'lead', null] },
   'street.gift': { with: ['a barometer', 'sunflower seeds', 'cheese'] },
   'gossip.tells': { part: ['belt', null], price: [175, null] },
 };
@@ -58,6 +67,9 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
 function possible(line: LineId, facts: Record<string, unknown>): boolean {
   if (facts['place'] != null && facts['when'] !== 'cold' && facts['when'] !== 'warm') return false;
   if (facts['also'] != null && facts['also'] === facts['when']) return false;
+  if (line === 'own.hears' && facts['what'] === 'nothing') return facts['mended'] === false;
+  // What was left in there, or only said, has no part to it.
+  if (line === 'comeback.and' && facts['part'] === null) return ['tool', 'waved off'].includes(facts['what'] as string);
   if (line === 'gossip.tells') return (facts['whom'] === null) === (facts['price'] === null);
   return true;
 }
@@ -66,8 +78,9 @@ function possible(line: LineId, facts: Record<string, unknown>): boolean {
 const EXTRA: { readonly [L in LineId]?: readonly Record<string, unknown>[] } = {
   'claim.doubts': [{ part: null, action: 'nothing', why: 'feels' }, { part: null, action: 'nothing', why: 'knows' }],
   // The road doesn't always leave a culprit.
-  'comeback.repair_failed': [{ part: null, price: 175, days: 3, how: 'towed' }],
-  'comeback.still_there': [{ part: null, price: 0, days: 1, how: 'wheels', what: 'noise' }],
+  'comeback.repair_failed': [{ part: null, price: 175, days: 3, how: 'towed', denied: false }],
+  'comeback.still_there': [{ part: null, price: 0, days: 1, how: 'wheels', denied: false, what: 'noise' }],
+  'comeback.worse': [{ part: null, price: 0, days: 1, how: 'wheels', denied: false, what: 'steam', waved: false }],
 };
 
 export function factsOf(line: LineId): Record<string, unknown>[] {

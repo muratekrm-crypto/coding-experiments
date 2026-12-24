@@ -5,18 +5,20 @@ Two people and a car. **Nobody in here has a reputation; people have opinions, a
 ## 1. How it hangs together
 
 ```
-job     open ─▶ ask · tea ─▶ claim ─▶ show · shake ─▶ (hands on the car) ─▶ hand ─▶ … ─▶ amends
-        visit   tell.ts      deal    proof · shake.ts                    hand.ts      back.ts
-                 ▲ notice.ts                                              │ truth.ts: said beside true
-        a copy of the car, driven their way                               ▼
+job     open ─▶ ask · tea ─▶ claim ─▶ show · shake ─▶ (hands on the car) ─▶ hand / off ─▶ … ─▶ amends · own
+        visit   tell.ts      deal    proof · shake.ts    harm.ts         hand · leave.ts  back   amends · own.ts
+                 ▲ notice.ts                                              │ ears.ts: came beside goes
+        a copy of the car, driven their way                               ▼ truth.ts: said beside true
 people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip ─▶ trust() ─▶ comes(), street()
 ```
 
 - **`people/`** owns what people think and tell each other, **`job/`** every visit from the door to the day everybody knows. `people` never looks into a car. `src/content/people` says who somebody is, `prices.ts` what is fair, `tune.ts` how much anything matters.
 - **What they notice** (`notice.ts`): a copy of the car is started and driven as this owner drives, and they listen. No rule knows the fault. `tell.ts` bends it by how good a witness they are.
-- **Said and true** (`truth.ts`): at the handover the claim and the sentence are compared with the car's log and state. Each `Finding` has a list of who knows. It grows by seven ways only: they saw you, they had undone it themselves, it broke on the road, somebody with a nose looked, a friend knew the price, the inspector or Cengiz opened the bonnet, you told them.
+- **They listen twice** (`ears.ts`): when it comes and when it goes, and the difference is all there is. What is worse and plain beside the car they ask about, by the ear they have (`DOOR.takes` in `job/tune.ts`); what they miss there they hear on the way home. New is what wasn't there, or was much fainter or much rarer; one morning is too short to count more finely (`louder`, `oftener`, `passing`). No rule knows a list of things that can be worse.
+- **What you have done to it** (`harm.ts`) is in the car's log and in its parts: broken, in pieces, a tool left behind. It needs no bill to be true, and counts the same without a deal.
+- **Said and true** (`truth.ts`): at the handover the claim and the sentence are compared with the car's log and state. Each `Finding` has a list of who knows. It grows by nine ways only: they saw you, the old part told them, they had caught you once and went through the rest, they had undone it themselves, it broke on the road, somebody with a nose looked, a friend knew the price, the inspector or Cengiz opened the bonnet, you told them.
 - **Trust** is in your *hands* and in your *word*. `person.hands`, `person.word` are what they lived through; `trust()` adds what they have heard. Use `trust()`.
-- **For views:** everything a hand can feel is in `job.shaken` (`Hands`, without `hidden`). Never show `job.signs`, `doubt`, `truth` or `shake.hidden`.
+- **For views:** everything a hand can feel is in `job.shaken` (`Hands`, without `hidden`). Never show `job.signs`, `doubt`, `truth` or `shake.hidden`, and of the events `job.felt`, `job.failed`, `truth.out` and `comeback.due`: that is what somebody else knows.
 
 ## 2. A day with it (for the days module)
 
@@ -32,9 +34,29 @@ people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip �
 - `job.open { how }`: they come pushed, towed or on foot although the car would roll. `job.open { agreed: { slot, action, grade, price } }`: nobody shakes hands, the work can begin.
 - `job.rattle { job }`: what you left loose comes off in the next street, and they are due again today.
 - `job.away { car, mended? }`: somebody else has mended it, and nobody stands in your door about it any more. With `mended` a lie they have found out, paid for and not yet talked to you about stays due.
+- `job.off { towed: true }`: it goes as it is, whatever lies on the cloth. Without it nobody leaves in half a car.
 - `people` hears `day.gone`. Whoever sat on a stool for nothing or found the shutter down feels `waited`.
 
-A comeback is settled with `job.amends { job: job.back, how }`. `fix` makes the visit one you owe: work, then `job.hand`. `money` gives back what they paid, or for a bill that was only too high, what was too much. `sorry` is enough for those who wanted to hear it, once. `deny` and `charge` are possible. It also works before they know anything.
+### Giving it back
+
+`job.hand` starts it together, and they look and listen before they pay. Each of these is a `job.refused` with a line, and the visit goes on; `job.off` keeps them there for the first two.
+
+| What they see or hear | Line | What gets you further |
+|---|---|---|
+| parts or bolts on your cloth (`job.whole`) | `leave.whole` | put it together; without a deal they are off by themselves as soon as it is |
+| what they came for | `hand.still` | mend it, or `free` |
+| something that wasn't there before | `hand.new`, once for each | mend it; `job.own`; `more`, if it was there already; or the same sentence again, and that is a lie (`waved off`) |
+| what you have promised to put right | `amends.waits` | do it, or `job.amends { how: 'money' }` for what you have broken |
+| not the old part they had asked for | `hand.old_part` | `job.old_part { give: 'cloth' \| 'box' \| 'gone' }`; the same sentence again leaves it to them to look |
+
+- **`job.own { job, slot }`** can be said about any part of the car that stands here, and never says whether there is something: with nothing to own up to they look at the part, and that is all. What you broke is then yours to mend or pay for, what was only charged comes off the bill. On a later visit it covers the older jobs as well, and becomes what that visit is about.
+- **`holds`** is paid like a patch, except where a used one was on the bill and a used one went in: that it isn't forever was in the price already.
+- **A second line:** `job.claim` again. Before the first shake it goes into the same sum; afterwards it is another handshake (`job.extra`) with less patience, and if they don't want it the first deal stands. `job.claim` stays the first line, `job.also` has the others, `bill.ts` adds them up.
+- **What a part costs you** is in `job.claimed.cost` and in every line of the bill. Views show it before the hand goes out.
+
+A comeback is dealt with by `job.amends { job: job.back, how }`. `fix` makes the visit one you owe: work, then `job.hand`. `money` gives back what they paid for whatever wasn't so, and pays for what you have broken; whoever has paid nothing gets nothing. `sorry` settles what has cost nobody anything. Otherwise it opens the talk: they want the car put right or the money, and those who would never ask let you keep it (`let go`, which is not `settled`). `deny` ends the visit and not the matter. It also works before they know anything.
+
+One lie out, all lies out: within two days they have been through the rest of that bill, and it is one visit. What you keep quiet about while you settle the first counts double later.
 
 ## 3. What came out of it
 
@@ -42,14 +64,14 @@ A month of twelve customers (`node tools/sim/people.ts street 1,2,3,4`), money i
 
 | | day 5 | day 10 | day 20 | day 28 | word | went to Cengiz |
 |---|---|---|---|---|---|---|
-| honest | 530 | 1175 | 2175 | 2981 | .60 | 2 |
-| honest patches, and says so | 245 | 359 | 582 | 780 | .77 | 0 |
-| good work, dear | 403 | 892 | 1654 | 2246 | .53 | 12 |
-| pads every bill | 825 | 1722 | 1114 | 1108 | .33 | 32 |
-| tape, "good as new", money back if caught | 301 | 486 | 307 | 284 | .34 | 35 |
-| pads, and is very sorry | 1080 | 1983 | 2309 | 2704 | .32 | 33 |
-| pads only for those who can't see it | 766 | 1749 | 2419 | 3303 | .41 | 10 |
-| a fortnight honest, then pads | 530 | 1175 | 2540 | 3308 | .41 | 9 |
+| honest | 530 | 1179 | 2179 | 2969 | .62 | 3 |
+| honest patches, and says so | 267 | 373 | 680 | 802 | .79 | 0 |
+| good work, dear | 403 | 942 | 1712 | 2234 | .55 | 12 |
+| pads every bill | 825 | 1722 | 1068 | 1205 | .32 | 32 |
+| tape, "good as new", money back if caught | 273 | 413 | 363 | 449 | .33 | 35 |
+| pads, and is very sorry | 1080 | 2070 | 2411 | 2648 | .28 | 34 |
+| pads only for those who can't see it | 766 | 1749 | 2420 | 3334 | .40 | 10 |
+| a fortnight honest, then pads | 530 | 1179 | 2543 | 3360 | .40 | 9 |
 
 Crooks are ahead for ten days, when tools and rent are dear, and honest hands pass them in the third week. Whoever harvests after a good fortnight is ahead at the end of the month and behind after two. Lying only to those who can't see it stays worth a tenth more, and is paid for with the street: no coin, a shoe. A handshake is won by reading: 0.92 of the fair price against 0.76 for the best pattern learned by heart, and that pattern is another one for nearly everybody.
 
@@ -74,13 +96,16 @@ All in `src/sim/people/tune.ts` unless it says otherwise.
 | when the shoe flies | `street.shoe` | 2 lies you haven't made good, each known to 3 |
 | how long something has to last | `promise` | patch 5 days, repair 8 |
 | what is too little to come back for | `faint` | whatever is no stronger than .35: every old car smells of petrol on a hill |
+| what they hear beside the car, and what only on the way home | `DOOR` in `src/sim/job/tune.ts`: `takes`, `loud`, `alone` | a beat gone: everybody; a whine .65; a tick .85; half of that alone in the car |
+| when something counts as broken by you | `DOOR.broken` | damage from .2, wear from .5, .12 worse than it came |
+| how a second handshake goes | `DOOR.again` | 60 % of the patience, doubt up to .45 × (1.3 − word) |
 | what things cost | `content/prices.ts` | labour 50 / 125 / 400, patch 40, a look 10 |
 
 After turning one: `npm run check`, then `node tools/sim/people.ts` with `telling`, `haggling`, `month` or `street`.
 
 ## 5. Everything they say
 
-`line.said { who, line, facts, job }`. *They* is the customer. Parts are kinds (`belt`), prices lira, `null` means they don't know or don't say. `when` · `place`: under what conditions, and what they were passing.
+`line.said { who, line, facts, job }`. *They* is the customer. Parts are kinds (`belt`), prices lira, `null` means they don't know or don't say. `when` · `place`: under what conditions, and what they were passing. `denied`: you had told them that it wasn't you.
 
 | Line | When, and by whom | Facts |
 |---|---|---|
@@ -116,6 +141,7 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `claim.old_part` | Little trust: they want to have the old one | `part` |
 | `claim.relieved` | You have said there is nothing wrong | `price` |
 | `claim.waits` | "Come back later"; `stays`: they leave the car | `stays` |
+| `also.declines` | Something else, while you are in there. Not today, or not for that | `part` `price` |
 | `proof.convinces` | You have shown them something, and it works | `what` `part` |
 | `proof.shrugs` | It says nothing to them | `what` `part` |
 | `proof.backfires` | Out of the box of broken parts, to somebody who can tell | `what` `part` |
@@ -127,24 +153,36 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `shake.leaves` | They let go of your hand and go | `yours` `theirs` |
 | `shake.middle` | Şeref puts his hand on top, after eight shakes | `price` |
 | `hand.still` | You give it back, and they can still hear it | `what` |
+| `hand.new` | You give it back, and there is something that wasn't there when it came | `what` |
+| `leave.whole` | They want to go, and this still lies on your cloth; `more`: how many other parts do | `part` `more` |
+| `hand.old_part` | Before they pay: they had asked for the old one | `part` |
+| `old_part.right` | They have it in their hand and believe that it is theirs | `part` |
+| `old_part.wrong` | It came out of your box, and they can tell | `part` |
+| `old_part.gone` | You have thrown it away; `again`: like the last one | `part` `again` |
+| `own.hears` | "That was me." `what` it was, or `nothing`; `mended`: it is right again already | `part` `what` `mended` |
 | `hand.takes` | They take the car, after your sentence `say` | `say` `price` |
 | `hand.senses` | Gülizar and other noses: something wasn't true just now | `say` |
 | `hand.pays` | They pay; `agreed` before "it'll hold" or "no charge"; `with` fish, labour | `price` `agreed` `with` |
-| `comeback.patch_sold_as_new` | Back: you said "good as new", and it was this | `part` `price` `days` `how` `material` |
-| `comeback.part_not_changed` | Back: it is still the old one | `part` `price` `days` `how` |
-| `comeback.part_not_needed` | Back: there was nothing wrong with the old one | `part` `price` `days` `how` |
-| `comeback.used_sold_as_new` | Back: the new one isn't new | `part` `price` `days` `how` `grade` |
-| `comeback.danger_kept_quiet` | Back: you saw it, and you let them drive | `part` `price` `days` `how` |
-| `comeback.overpriced` | Here about something else, and there is still last time's bill | `part` `price` `days` `how` `fair` |
-| `comeback.left_loose` | Back: you forgot to do something up | `part` `price` `days` `how` |
-| `comeback.made_up` | Back: what you said was coming isn't coming | `part` `price` `days` `how` |
-| `comeback.patch_died_early` | Back: an honest patch, and it was too short | `part` `price` `days` `how` `material` `promised` |
-| `comeback.repair_failed` | Back: a repair that didn't last | `part` `price` `days` `how` |
-| `comeback.still_there` | Back: what they came for was still there on the way home | `part` `price` `days` `how` `what` |
+| `comeback.patch_sold_as_new` | Back: you said "good as new", and it was this | `part` `price` `days` `how` `denied` `material` |
+| `comeback.part_not_changed` | Back: it is still the old one | `part` `price` `days` `how` `denied` |
+| `comeback.part_not_needed` | Back: there was nothing wrong with the old one | `part` `price` `days` `how` `denied` |
+| `comeback.used_sold_as_new` | Back: the new one isn't new | `part` `price` `days` `how` `denied` `grade` |
+| `comeback.danger_kept_quiet` | Back: you saw it, and you let them drive | `part` `price` `days` `how` `denied` |
+| `comeback.overpriced` | Here about something else, and there is still last time's bill | `part` `price` `days` `how` `denied` `fair` |
+| `comeback.left_loose` | Back: you forgot to do something up | `part` `price` `days` `how` `denied` |
+| `comeback.made_up` | Back: what you said was coming isn't coming | `part` `price` `days` `how` `denied` |
+| `comeback.patch_died_early` | Back: an honest patch, and it was too short | `part` `price` `days` `how` `denied` `material` `promised` |
+| `comeback.repair_failed` | Back: a repair that didn't last | `part` `price` `days` `how` `denied` |
+| `comeback.still_there` | Back: what they came for was still there on the way home | `part` `price` `days` `how` `denied` `what` |
+| `comeback.worse` | Back: it does something it never did before you had it; `waved`: they had asked you | `part` `price` `days` `how` `denied` `what` `waved` |
+| `comeback.broken` | Back: it was whole when they brought it | `part` `price` `days` `how` `denied` |
+| `comeback.tool` | Back, with something of yours; `struck`: what it has hit in there | `part` `price` `days` `how` `denied` `thing` `struck` |
+| `comeback.and` | After any of these: what else they have found on that bill | `part` `what` |
 | `comeback.wants` | After each of these: fix, money, sorry, or `heart`, which is nothing at all | `want` |
 | `amends.surprised` | You have told them before they knew | `how` |
 | `amends.waits` | You give it back, and what they came about isn't done | `part` |
 | `amends.not_enough` | You are sorry. And their money? | `want` |
+| `amends.keeps` | You are sorry, and they would never ask for the money | `price` |
 | `amends.accepts` | It is made good; `matched`: it was what they `wanted` | `how` `wanted` `matched` |
 | `amends.refuses` | You have denied it, or want money again | `how` |
 | `tea.takes` | You have offered tea |  |

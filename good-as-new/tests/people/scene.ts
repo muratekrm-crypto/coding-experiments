@@ -1,7 +1,7 @@
 /** One customer, one car, and you. Everything a rule needs to be tried on, in few words. */
-import type { Act, Action, Amends, Ask, CarId, CauseId, Command, Facts, Grade, LineId, PersonId, Proof, Said, Sentence, SlotId, Visit } from '../../src/sim/index.ts';
+import type { Act, Action, Amends, Ask, BoltId, CarId, CauseId, Command, Facts, Grade, LineId, PersonId, Proof, Said, Sentence, SlotId, Visit } from '../../src/sim/index.ts';
 import { manage, renew, work } from '../../tools/sim/hands.ts';
-import { at, comeIn, FAULTS, jobOn, nights, shop } from './shop.ts';
+import { at, comeIn, FAULTS, giveBack, jobOn, nights, shop } from './shop.ts';
 import type { Shop } from './shop.ts';
 
 export interface Setting {
@@ -42,6 +42,8 @@ export class Scene {
     const hands = at(this.own, this.car);
     for (const act of acts) work(hands, ...manage(hands, act));
   }
+  /** One turn too many. It creaks, it gives, and then the thread is gone. */
+  strip(bolt: BoltId): void { for (let pull = 0; pull < 3; pull++) this.act({ type: 'bolt.turn', bolt, to: 1.45 }); }
   /** The same, but it wasn't you. */
   others(by: PersonId, act: Act): void { this.do({ ...act, car: this.car, by }); }
   /** A new one, or not so new, and everything back on. */
@@ -60,7 +62,9 @@ export class Scene {
     if (this.job.stage === 'haggle') this.do({ type: 'job.shake', job: this.job.id, move: 'clap', on: 'theirs' });
   }
   alone(): void { this.do({ type: 'job.near', job: this.job.id, who: this.who, here: false }); }
-  say(say: Sentence, slot?: SlotId): void { this.do({ type: 'job.hand', job: this.job.id, say, ...(slot === undefined ? {} : { slot }) }); }
+  hand(say: Sentence, slot?: SlotId): void { this.do({ type: 'job.hand', job: this.job.id, say, ...(slot === undefined ? {} : { slot }) }); }
+  /** The same, and once more to whoever has a question first. */
+  say(say: Sentence, slot?: SlotId): void { giveBack(this.own, this.job.id, say, slot); }
   nights(count: number): void { nights(this.own, count); }
   /** They stand there again. */
   back(): void { this.do({ type: 'job.open', car: this.car, who: this.who }); }

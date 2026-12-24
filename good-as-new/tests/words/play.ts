@@ -255,7 +255,10 @@ export class Play {
   hand(job: Visit, say: Sentence, slot?: SlotId): void {
     this.see('You start it together.');
     this.you(you.SAY[say]);
-    this.do({ type: 'job.hand', job: job.id, say, ...(slot === undefined ? {} : { slot }) });
+    const command = { type: 'job.hand', job: job.id, say, ...(slot === undefined ? {} : { slot }) } as const;
+    this.do(command);
+    // They wanted to see the old part first. If it lies there they can have it.
+    if (job.old?.how === 'waits') this.do(command);
   }
 
   amends(job: number, how: Amends): void {

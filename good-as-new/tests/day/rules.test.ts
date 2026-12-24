@@ -7,7 +7,7 @@ import { createGame, dateOf } from '../../src/sim/index.ts';
 import type { Visit } from '../../src/sim/index.ts';
 import { DAYS } from '../../src/sim/day/tune.ts';
 import { renew } from '../../tools/sim/hands.ts';
-import { FAULTS, at } from '../people/shop.ts';
+import { FAULTS, at, giveBack } from '../people/shop.ts';
 import { HABITS } from './habits.ts';
 import { play } from './play.ts';
 import { full, visit, week, Yard } from './yard.ts';
@@ -275,7 +275,8 @@ function unchangedClutch(who: string | null, car: string | null): { yard: Yard; 
   const job = yard.greet();
   yard.agree(job, 600, { slot: 'clutch', action: 'replace' });
   FAULTS['belt_slack']!.botch(at(yard.own, job.car), 'belt');
-  yard.do({ type: 'job.hand', job: job.id, say: 'new' });
+  // Nevzat has asked for the old clutch, and hears that it is gone.
+  giveBack(yard.own, job.id, 'new');
   assert.equal(job.outcome, 'found out');
   return { yard, job };
 }

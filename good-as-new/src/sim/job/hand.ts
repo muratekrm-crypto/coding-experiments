@@ -1,32 +1,26 @@
 /** You give it back: the engine is started, you say one sentence, they pay. */
-import { observe } from '../car/observe/index.ts';
-import type { SlotId } from '../car/types.ts';
 import type { CarRun } from '../car/run.ts';
+import type { SlotId } from '../car/types.ts';
 import type { Sentence } from '../people/lines.ts';
-import { notice, still, together } from '../people/notice.ts';
+import { notice, still } from '../people/notice.ts';
 import type { Sign } from '../people/notice.ts';
 import { workBefore } from '../people/tell.ts';
 import { TUNE } from '../people/tune.ts';
 import type { PersonId } from '../people/types.ts';
-import { owe, reveal, settle } from './back.ts';
+import { owe, settle } from './amends.ts';
+import { comeAbout, reveal } from './back.ts';
+import { lineFor, linesOf, paidFor } from './bill.ts';
+import { beside, compare, listens, stillPlain } from './ears.ts';
+import { broken, worked } from './harm.ts';
 import { carOf, driverOf, isOwner, isShop, jobOf, kindOf, pay, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
-import { owing, truthOf, workOn } from './truth.ts';
-import type { Finding, Gap, Job } from './types.ts';
+import { askedNow, asks, isApart, onTheWayHome, wavedOff } from './leave.ts';
+import { asksForOld, toldByOld } from './old-part.ts';
+import { open, owing, truthOf, workOn } from './truth.ts';
+import type { Felt, Finding, Gap, Job } from './types.ts';
 
-/** What you know to be untrue while you say it. */
-const LIES: readonly Gap[] = ['patch', 'unchanged', 'used', 'invented'];
-
-/** Whether what they came for can be heard, or the key says it, while you both stand there. */
-function plain(run: CarRun, sign: Sign): boolean {
-  if (sign.what === 'start') {
-    const seen = observe(run, { kind: 'key' });
-    return seen.test === 'key' && !run.live.running && (!seen.key.starts || seen.key.clicks > 0);
-  }
-  if (sign.noise === undefined) return false;
-  const { kind, beat, loud } = sign.noise;
-  return together(run).heard.some((one) => one.kind === kind && one.beat === beat && one.loud > 0.6 * loud);
-}
+/** What you know to be untrue while you say it. That you have broken something you may not know yourself. */
+const LIES: readonly Gap[] = ['patch', 'unchanged', 'used', 'invented', 'waved off'];
 
 export function hand(game: Here, { job: id, say, slot = null }: { job: number; say: Sentence; slot?: SlotId | null }): void {
   const job = jobOf(game, id);
@@ -37,43 +31,80 @@ export function hand(game: Here, { job: id, say, slot = null }: { job: number; s
     job.owed = false;
   }
   if (job.stage !== 'work' || job.claim === null) throw new Error(`Job ${id} has not been agreed`);
-  const { claim } = job;
-  const person = who(game, job.who);
   const run = carOf(game, job)!;
+  const refuses = (): void => game.emit({ type: 'job.refused', job: id, who: job.who });
+  if (isApart(game, job, run)) return refuses();
+
   const [sign] = job.signs;
-  const { day, minute } = game.state.clock;
-
-  const there = sign !== undefined && plain(run, sign);
-  if (there && say !== 'free' && (claim.action !== 'nothing' || job.owed)) {
+  const there = sign !== undefined && stillPlain(beside(run), sign);
+  if (there && say !== 'free' && (job.claim.action !== 'nothing' || job.owed)) {
     said(game, job.who, 'hand.still', { what: sign.what }, id);
-    game.emit({ type: 'job.refused', job: id, who: job.who });
-    return;
+    return refuses();
+  }
+  const now = listens(game, job, run);
+  const felt = compare(job.signs, now);
+  const signs = asks(game, job, run, felt);
+  // Nobody can be talked into driving off in a car that doesn't start.
+  const stands = signs.some(({ what }) => what === 'start') && say !== 'free';
+  if (askedNow(game, job, signs)) return refuses();
+  if (stands) {
+    said(game, job.who, 'hand.new', { what: 'start' }, id);
+    return refuses();
   }
 
-  const old = job.owed ? jobOf(game, job.back!) : null;
-  const [undone] = old === null || old.outcome === 'settled' ? [] : owing(run, old, job, isShop(game, job));
-  if (undone !== undefined) {
-    said(game, job.who, 'amends.waits', { part: kindOf(run, undone.slot)! }, id);
-    game.emit({ type: 'job.refused', job: id, who: job.who });
-    return;
+  const old = job.back === null ? null : jobOf(game, job.back);
+  const waits = notYet(game, job, old, run);
+  if (waits !== undefined) {
+    said(game, job.who, 'amends.waits', { part: kindOf(run, waits)! }, id);
+    return refuses();
   }
+  if (asksForOld(game, job)) return refuses();
+  handOver(game, job, run, { say, slot, there, now, felt, signs, old });
+}
 
+/** What you have promised to put right, about this car or the last time, and haven't. */
+function notYet(game: Here, job: Job, old: Job | null, run: CarRun): SlotId | undefined {
+  const shop = isShop(game, job);
+  const owed = old === null || old.outcome === 'settled' ? [] : owing(run, old, job, shop);
+  const [first] = job.owed ? owed : owed.filter(({ slot }) => (job.owes ?? []).includes(slot!));
+  if (first !== undefined) return first.slot!;
+  const hurt = broken(run, job, shop);
+  return (job.owes ?? []).find((slot) => hurt.get(slot) === false);
+}
+
+interface Handing {
+  say: Sentence;
+  slot: SlotId | null;
+  there: boolean;
+  now: readonly Sign[];
+  felt: Felt;
+  signs: readonly Sign[];
+  old: Job | null;
+}
+
+function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, felt, signs, old }: Handing): void {
+  const { id } = job;
+  const person = who(game, job.who);
+  const shop = isShop(game, job);
+  const { prices } = game.content;
   const agreed = job.price!;
-  const { mend } = game.content.prices;
-  job.said = { say, slot, day, minute };
-  // Whoever admits that it is only a patch gets paid for a patch. That is what the truth costs.
-  job.paid = say === 'free' ? 0 : say === 'holds' && claim.action !== 'mend' ? Math.min(agreed, mend) : agreed;
-  const work = workOn(run, job, isShop(game, job));
-  for (const line of work) {
+  const lines = linesOf(job);
+  const pays = lines.map((line) => paidFor(run, job, line, say, prices));
+  job.said = { say, slot, ...moment(game) };
+  lines.forEach((line, i) => { line.agreed = pays[i]!; });
+  job.paid = pays.reduce((sum, one) => sum + one, 0);
+  for (const line of workOn(run, job, shop)) {
     const patch = line.act === 'patch.put' ? run.car.parts[line.on!]!.patch : null;
     if (patch !== null) job.patched[line.on!] = patch.material;
   }
-  job.truth = truthOf(run, job, game.content.prices, isShop(game, job));
-  const told = claim.action === 'mend' || say === 'holds';
+  job.truth = [...truthOf(run, job, prices, shop), ...wavedOff(game, job, run, signs)];
+  const told = lines.some(({ action }) => action === 'mend') || say === 'holds';
   job.promised = told ? TUNE.promise.patch : TUNE.promise.repair;
   // An old car smells of petrol a little on every hill. That brings nobody back.
-  const felt = sign !== undefined && sign.strength > TUNE.faint;
-  job.rest = felt && (there || still(sign, notice(run, driverOf(game, person), []))) ? sign.what : null;
+  const [sign] = job.signs;
+  const strong = sign !== undefined && sign.strength > TUNE.faint;
+  const heard = worked(run, job, shop) || (game.state.desk.roads[job.car] ?? []).length === 0 ? now : notice(run, driverOf(game, person), []);
+  job.rest = strong && (there || still(sign, heard)) ? sign.what : null;
   job.outcome = 'running';
   const here = job.near;
   Object.assign(job, { stage: 'done', near: [] });
@@ -86,9 +117,20 @@ export function hand(game: Here, { job: id, say, slot = null }: { job: number; s
     pay(game, Math.round(job.paid * (1 - share)), 'job');
   }
   game.emit({ type: 'job.handed', job: id, who: job.who, say, paid: job.paid, told, minutes: TUNE.minutes.hand });
-  if (old !== null) settle(game, old, 'fix');
+  game.emit({ type: 'job.felt', job: id, who: job.who, ...felt });
+  if (old !== null && old.outcome !== 'settled') madeGood(game, job, old);
 
   comesOut(game, job, here);
+  onTheWayHome(game, job, run, felt);
+}
+
+const moment = ({ state: { clock: { day, minute } } }: Here) => ({ day, minute });
+
+/** What brought them, or what you told them about it, is put right. Or it has only been talked about. */
+function madeGood(game: Here, job: Job, old: Job): void {
+  const money = open(old).some(({ what }) => what === 'needless' || what === 'dear');
+  if (job.owed || (job.owes !== undefined && !money)) return settle(game, old, 'fix');
+  if (job.owes !== undefined && old.outcome === 'found out' && !who(game, job.who).poker) comeAbout(game, old, open(old), 1);
 }
 
 /** Some of it comes out while they still stand there. */
@@ -97,7 +139,8 @@ function comesOut(game: Here, job: Job, here: readonly PersonId[]): void {
   const saw = (id: PersonId, { what, slot }: Finding) =>
     (what === 'patch' && job.watched.some((one) => one.who === id && one.slot === slot))
     // To see that nothing is being changed you have to know which end is the engine.
-    || (what === 'unchanged' && id === job.who && job.stayed && person.cars >= 0.1);
+    || (what === 'unchanged' && id === job.who && job.stayed && person.cars >= 0.1)
+    || (id === job.who && toldByOld(game, job, what, slot));
   for (const id of new Set([job.who, ...here, ...job.watched.map((one) => one.who)])) {
     reveal(game, job, id, job.truth.filter((finding) => saw(id, finding)), 'seen');
   }
@@ -106,8 +149,8 @@ function comesOut(game: Here, job: Job, here: readonly PersonId[]): void {
   const own = workBefore(run.car.log, isOwner(game, job), job.opened)?.on;
   const theirs = own === undefined ? null : run.spec.bolts[own]?.slot ?? (run.spec.slots[own] === undefined ? null : own);
   const { claim } = job;
-  if (theirs !== null && claim?.slot != null && claim.slot !== theirs && !(run.plan.bolts.get(claim.slot) ?? []).includes(own!)) {
-    reveal(game, job, job.who, job.truth.filter(({ what }) => LIES.includes(what) || what === 'needless'), 'own hand');
+  if (theirs !== null && claim?.slot != null && lineFor(job, theirs) === undefined && !(run.plan.bolts.get(claim.slot) ?? []).includes(own!)) {
+    reveal(game, job, job.who, job.truth.filter(({ what }) => (LIES.includes(what) && what !== 'waved off') || what === 'needless'), 'own hand');
   }
   if (person.cars >= 0.75) reveal(game, job, job.who, job.truth.filter(({ what }) => what === 'dear'), 'price');
 

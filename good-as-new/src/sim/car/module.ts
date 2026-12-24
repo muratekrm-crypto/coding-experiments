@@ -268,6 +268,8 @@ function doIt(game: Here, command: Act & { car: CarId; by: Who }): void {
     for (const outcome of outcomes) game.emit({ ...outcome, car: id, by });
     return;
   }
+  // How hard somebody meant to pull says nothing about what became of the thread.
+  for (const outcome of outcomes) if (outcome.type === 'bolt.stripped') write(game, run.car, { by, act: outcome.type, on: outcome.bolt });
   write(game, run.car, { by, act: command.type, ...gist(command) });
   outcomes.forEach((outcome, i) => {
     // The clock is moved once, by the act itself and not by what spills on the way.

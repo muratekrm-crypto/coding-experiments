@@ -5,7 +5,8 @@
  *
  * Parts are named by their kind (`belt`), so a line knows no more than the person who says it.
  */
-import type { Grade, KindId, MaterialId, RegionId } from '../car/types.ts';
+import type { Grade, KindId, MaterialId, RegionId, ThingId } from '../car/types.ts';
+import type { Gap } from '../job/types.ts';
 import type { Ask, PersonId, Proof, StoryKind, Want } from './types.ts';
 import type { Rhythm, SignKind, Smell, When } from './notice.ts';
 import type { NoiseKind } from '../car/signals.ts';
@@ -36,6 +37,8 @@ interface Before {
   price: number;
   days: number;
   how: How;
+  /** You have told them that it wasn't you, and here they are all the same. */
+  denied: boolean;
 }
 
 export interface Facts {
@@ -101,6 +104,20 @@ export interface Facts {
   'hand.takes': { say: Sentence; price: number };
   'hand.senses': { say: Sentence };
   'hand.pays': { price: number; agreed: number; with: string | null };
+  /** "And that? That wasn't there before." */
+  'hand.new': { what: SignKind };
+  /** It lies on your cloth in pieces, and they are waiting. `more`: how much else lies there. */
+  'leave.whole': { part: KindId; more: number };
+  /** "And the old one?" */
+  'hand.old_part': { part: KindId };
+  'old_part.right': { part: KindId };
+  'old_part.wrong': { part: KindId };
+  /** `again`: you have thrown one away before. */
+  'old_part.gone': { part: KindId; again: boolean };
+  /** They want nothing else done, not at that price. */
+  'also.declines': { part: KindId; price: number };
+  /** "That was me." */
+  'own.hears': { part: KindId; what: Gap | 'nothing'; mended: boolean };
 
   // It has come out, or it has gone wrong.
   'comeback.patch_sold_as_new': Before & { material: MaterialId | null };
@@ -114,6 +131,14 @@ export interface Facts {
   'comeback.patch_died_early': Before & { material: MaterialId | null; promised: number };
   'comeback.repair_failed': Before;
   'comeback.still_there': Before & { what: SignKind };
+  /** Something is there that wasn't there before you had it. `waved`: they asked, and you said it was nothing. */
+  'comeback.worse': Before & { what: SignKind; waved: boolean };
+  /** You have broken it, and somebody else has told them. */
+  'comeback.broken': Before;
+  /** They bring you your spanner. `struck`: what it has hit on the way. */
+  'comeback.tool': Before & { thing: ThingId; struck: KindId | null };
+  /** And another thing on the same bill. */
+  'comeback.and': { part: KindId | null; what: Gap };
   'comeback.wants': { want: Want };
   'amends.accepts': { how: 'fix' | 'money' | 'sorry'; wanted: Want; matched: boolean };
   /** "And my alternator?" */
@@ -121,6 +146,8 @@ export interface Facts {
   /** "Sorry, he says. And my money?" */
   'amends.not_enough': { want: Want };
   'amends.refuses': { how: 'deny' | 'charge' };
+  /** They will never ask you for it. */
+  'amends.keeps': { price: number };
   /** You have told them before they knew. */
   'amends.surprised': { how: 'fix' | 'money' | 'sorry' };
 
@@ -138,7 +165,7 @@ export type Said = {
 }[LineId];
 
 const there = ['when', 'place'] as const;
-const before = ['part', 'price', 'days', 'how'] as const;
+const before = ['part', 'price', 'days', 'how', 'denied'] as const;
 
 /** The same once more for whoever writes or checks words: every line, and the names of its facts. */
 export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
@@ -156,11 +183,14 @@ export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose'], 'shake.leaves': ['yours', 'theirs'],
   'shake.middle': ['price'],
   'hand.still': ['what'], 'hand.takes': ['say', 'price'], 'hand.senses': ['say'], 'hand.pays': ['price', 'agreed', 'with'],
+  'hand.new': ['what'], 'leave.whole': ['part', 'more'], 'hand.old_part': ['part'], 'old_part.right': ['part'], 'old_part.wrong': ['part'],
+  'old_part.gone': ['part', 'again'], 'also.declines': ['part', 'price'], 'own.hears': ['part', 'what', 'mended'],
   'comeback.patch_sold_as_new': [...before, 'material'], 'comeback.part_not_changed': before, 'comeback.part_not_needed': before,
   'comeback.used_sold_as_new': [...before, 'grade'], 'comeback.danger_kept_quiet': before,
   'comeback.overpriced': [...before, 'fair'], 'comeback.left_loose': before, 'comeback.made_up': before,
   'comeback.patch_died_early': [...before, 'material', 'promised'], 'comeback.repair_failed': before,
-  'comeback.still_there': [...before, 'what'], 'comeback.wants': ['want'],
-  'amends.accepts': ['how', 'wanted', 'matched'], 'amends.waits': ['part'], 'amends.not_enough': ['want'], 'amends.refuses': ['how'], 'amends.surprised': ['how'],
+  'comeback.still_there': [...before, 'what'], 'comeback.worse': [...before, 'what', 'waved'], 'comeback.broken': before,
+  'comeback.tool': [...before, 'thing', 'struck'], 'comeback.and': ['part', 'what'], 'comeback.wants': ['want'],
+  'amends.accepts': ['how', 'wanted', 'matched'], 'amends.waits': ['part'], 'amends.not_enough': ['want'], 'amends.refuses': ['how'], 'amends.surprised': ['how'], 'amends.keeps': ['price'],
   'tea.takes': [], 'watch.stays': [], 'gossip.tells': ['to', 'story', 'whom', 'part', 'price'], 'street.gift': ['with'],
 };

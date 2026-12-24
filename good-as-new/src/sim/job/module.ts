@@ -5,11 +5,15 @@
 import type { CarEvent } from '../car/module.ts';
 import type { ClockEvent } from '../clock.ts';
 import type { Happening, Module } from '../game.ts';
-import { amends, away, look, morning, rattle, road } from './back.ts';
-import { claim, leave, shake, show } from './deal.ts';
+import { amends } from './amends.ts';
+import { away, look, morning, rattle, road } from './back.ts';
+import { claim, shake, show } from './deal.ts';
 import { hand } from './hand.ts';
 import { isOwner, jobOf, pay } from './inside.ts';
 import type { Here, JobShape, JobState } from './inside.ts';
+import { leave, watchTheDoor } from './leave.ts';
+import { give } from './old-part.ts';
+import { own } from './own.ts';
 import { ask, near, open, tea } from './visit.ts';
 
 const DAY = 24 * 60;
@@ -57,10 +61,12 @@ export const job: Module<JobShape, JobState> = {
   commands: {
     'job.open': open, 'job.ask': ask, 'job.tea': tea, 'job.near': near,
     'job.claim': claim, 'job.show': show, 'job.shake': shake, 'job.hand': hand,
-    'job.off': (game, { job: id }) => leave(game, jobOf(game, id)),
+    'job.own': own, 'job.old_part': give,
+    'job.off': (game, { job: id, towed }) => leave(game, jobOf(game, id), towed),
     'job.amends': amends, 'job.look': look, 'job.rattle': rattle, 'job.away': away,
     'money.move': (game, { amount, what }) => pay(game, amount, what),
   },
+  tick: watchTheDoor,
   hear(game, event: Happening) {
     // A game without people is still a game.
     if (game.content.people === undefined) return;

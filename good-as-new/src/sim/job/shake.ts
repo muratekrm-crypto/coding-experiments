@@ -28,6 +28,8 @@ export interface Shake {
   /** Nobody outside the rules looks in here. What shows of it is in `tells`. */
   hidden: {
     fair: number;
+    /** What the parts cost you. */
+    cost?: number | undefined;
     /** The most they would pay, and what they have on them. */
     limit: number;
     purse: number;
@@ -60,6 +62,8 @@ export function round(price: number): number {
 /** How they stand there when they take your hand (`worth.ts`). */
 export interface Stance {
   fair: number;
+  /** What the parts cost you, which Şeref knows as well as you do. */
+  cost?: number | undefined;
   /** What they think it is worth. */
   worth: number;
   limit: number;
@@ -75,13 +79,13 @@ export const insults = (who: Character, price: number, { worth }: Stance): boole
 
 /** They take your hand and say their first number. */
 export function takeHand(who: Character, price: number, stance: Stance): Shake {
-  const { fair, limit, purse, patience, bluff, doubts } = stance;
+  const { fair, cost = 0, limit, purse, patience, bluff, doubts } = stance;
   const { starts, offers } = playOf(who);
   const lives = limit * starts;
   const shake: Shake = {
     count: 1, yours: price, theirs: Math.min(price, round(lives * offers * (1 - bluff))), opened: price, middle: null,
     tells: { grip: 'firm', brows: 'level', shoulders: 'level', feet: 'you' }, end: 'none', price: 0,
-    hidden: { fair, limit, purse, lives, patience, bluff, doubts },
+    hidden: { fair, cost, limit, purse, lives, patience, bluff, doubts },
   };
   if (shake.theirs >= price) close(shake, price);
   else shake.tells = tellsOf(who, shake);
@@ -153,11 +157,17 @@ function answer(who: Character, shake: Shake): void {
   shake.tells = tellsOf(who, shake);
 }
 
-/** "Let's find the middle." He knows what is fair, so shouting louder doesn't move him. */
+/**
+ * "Let's find the middle." He knows what is fair, so shouting louder doesn't move him. And nobody has
+ * ever heard of a middle that lies outside, or that has you paying for the part yourself.
+ */
 function callSeref(shake: Shake): void {
-  const { fair, limit } = shake.hidden;
-  const between = clamp((shake.yours + shake.theirs) / 2, fair * (1 - seref), fair * (1 + seref));
-  shake.middle = round(clamp(between, shake.theirs, Math.max(shake.theirs, limit)));
+  const { yours, theirs, hidden: { fair, cost = 0, limit, purse } } = shake;
+  const least = Math.max(theirs, yours > cost ? cost : 0);
+  // They haven't got that much on them, and he knows it.
+  if (least > purse) return;
+  const between = clamp((yours + theirs) / 2, fair * (1 - seref), fair * (1 + seref));
+  shake.middle = clamp(round(clamp(between, least, Math.max(least, limit))), least, yours);
 }
 
 /** Clap, and it is his number, unless you'd rather take theirs. Anything else, and three hands come apart. */

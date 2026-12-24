@@ -19,13 +19,16 @@ test('twenty days are 44 to 52 visits', () => {
 test('it comes back, on foot and on the hook', () => {
   const backs = mean(all.map((one) => one.backs.length));
   assert.ok(backs >= 10 && backs <= 18, `${backs} came back`);
-  assert.ok(all.every(({ weeks }) => weeks.reduce((sum, { hook }) => sum + hook, 0) > 0), 'nobody came on the tow truck');
+  // Some are back before it has had time to break.
+  const towed = all.filter(({ weeks }) => weeks.some(({ hook }) => hook > 0)).length;
+  assert.ok(towed >= all.length - 1, `only in ${towed} lives anybody came on the tow truck`);
 });
 
-test('the money is there in the third week, and a week later there is less than they think', () => {
+test('the money is there after the third week, and a week later there is less than they think', () => {
   const days = all.map(({ tin }) => tin.findIndex((left) => left >= PRICE) + 1);
   const there = mean(days.map((day) => (day === 0 ? 20 : day)));
-  assert.ok(there >= 13 && there <= 16.5, `on days ${days.join(', ')}`);
+  // Two days later than when "I'm sorry" still brought back whoever had paid five hundred for nothing.
+  assert.ok(there >= 13 && there <= 18, `on days ${days.join(', ')}`);
   for (const { tin, seed } of all) {
     // What a day has brought up to the best one, and what it brings from there on.
     const top = tin.findIndex((left) => left >= PRICE);

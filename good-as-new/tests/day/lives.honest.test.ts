@@ -28,9 +28,10 @@ test('whoever is honest sees a handful of people again, and has nearly enough in
   for (const one of honest) assert.ok(share(one) >= 0.7 && share(one) <= 1.1, `${one.seed}: ${share(one)}`);
 });
 
-test('whoever is careless has half of it, or a little more', () => {
+test('whoever is careless has about half of it', () => {
+  // What a nut on the bench does they hear on the way home, and somebody else's hour goes into it.
   const end = mean(careless.map(share));
-  assert.ok(end >= 0.5 && end <= 0.8, `${end.toFixed(2)} of the price`);
+  assert.ok(end >= 0.45 && end <= 0.8, `${end.toFixed(2)} of the price`);
 });
 
 test('nobody is too poor for a belt', () => {

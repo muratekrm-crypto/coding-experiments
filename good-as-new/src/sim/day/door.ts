@@ -160,7 +160,9 @@ export function hearLeft(game: Here, job: number): void {
   const { jobs, days } = game.state;
   const back = jobs.find(({ id }) => id === jobs.find((one) => one.id === job)!.back);
   // You were sorry, and it does run. So they drive home with it, the way it is.
-  if (back !== undefined && back.outcome === 'settled' && back.sorry && !days.cars[caller.car]!.stands) return gone(game, caller, 'left');
+  if (back !== undefined && ((back.outcome === 'settled' && back.sorry) || back.outcome === 'let go') && !days.cars[caller.car]!.stands) return gone(game, caller, 'left');
+  // It does something it didn't do before you had it, and that is something they'll tell you, and nobody else.
+  if (dueOf(game, caller.car) !== undefined && !days.cars[caller.car]!.stands) return gone(game, caller, 'left');
   leave(game, caller, 'left');
 }
 

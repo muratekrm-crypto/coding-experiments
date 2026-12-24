@@ -101,6 +101,8 @@ export const TUNE = {
     died: [-0.12, 0, -0.2],
     failed: [-0.3, -0.05, -0.4],
     still: [-0.25, -0.05, -0.3],
+    /** It came home with something it hadn't had before. You stood beside it and didn't say a word. */
+    worse: [-0.3, -0.05, -0.5],
     /** They can hear that you are lying, and not about what. */
     sensed: [0, -0.15, -0.2],
     // The day it comes out.
@@ -112,10 +114,17 @@ export const TUNE = {
     danger: [-0.2, -0.85, -1],
     loose: [-0.25, 0, -0.3],
     invented: [-0.05, -0.45, -0.4],
+    broken: [-0.3, -0.4, -0.7],
+    tool: [-0.1, -0.03, -0.1],
+    'waved off': [-0.15, -0.5, -0.6],
     // And what you do then.
     fixed: [0.1, 0.25, 0.5],
     paidBack: [0, 0.3, 0.5],
     sorry: [0, 0.15, 0.3],
+    /** They have the old one in their hand, and it is theirs. */
+    old: [0, 0.08, 0.1],
+    /** They won't ask for it. That isn't the same as being content. */
+    kept: [0, 0.08, 0.2],
     denied: [0, -0.5, -0.6],
     charged: [0, -0.35, -0.5],
   },
@@ -164,7 +173,7 @@ export const TUNE = {
   /** Finding out by looking: a nose of this size sees it. */
   hides: {
     covered: 0.92, within: 1.1, patch: 0.3, care: 0.35, changed: 0.55, cleanOld: 0.8, used: 0.7, needless: 0.82,
-    danger: 0.45, loose: 0.3, invented: 0.6,
+    danger: 0.45, loose: 0.3, invented: 0.6, broken: 0.5,
     /** How much harder somebody looks who doesn't trust you, and somebody standing at the roadside. */
     distrust: 0.12, roadside: 0.3,
     /** How likely a friend who knows cars gets up to look at something that cost 200. */
