@@ -15,8 +15,7 @@ export const fx: Module = {
   reset() {
     all?.reset();
   },
-  frame({ view }, dt) {
-    all?.setShapes(view.look.silhouettes ?? false);
+  frame(_ctx, dt) {
     all?.frame(dt);
   },
 };

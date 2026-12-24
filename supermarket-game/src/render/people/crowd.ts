@@ -168,7 +168,6 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       matrix.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
       frustum.setFromProjectionMatrix(matrix);
       let isMoved = false;
-      const { steps } = view.look;
       for (const [id, one] of shown) {
         const { actor } = one;
         const { root, size: tall } = actor;
@@ -178,8 +177,6 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
         const every = far < CLOSE || frustum.intersectsSphere(sphere) ? 1 + SELDOM.filter((limit) => far > limit).length : 6;
         const late = (tick + alpha) * TICK - actor.time;
         if ((pictures + id) % every !== 0 && late < 0.25) continue;
-        // Some looks move everything in steps.
-        if (steps && late < 1 / steps - 0.002) continue;
         actor.move(tick, alpha);
         draw(one);
         touch(root.z * tall, 1.2);

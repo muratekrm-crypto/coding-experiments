@@ -24,7 +24,6 @@ export interface AllFx extends Fx {
   /** Another world: the air is clear. */
   reset(): void;
   setCalm(isCalm: boolean): void;
-  setShapes(hasShapes: boolean): void;
   dispose(): void;
 }
 
@@ -64,7 +63,6 @@ export function createFx({ world, uniforms, passes }: { world: Scene; uniforms: 
   /** When the last of them is gone. */
   let until = 0;
   let isCalm = false;
-  let shapes = false;
   let dice = 1;
 
   /** −1 to 1. The same shop shows the same dust: nothing here belongs to the simulation. */
@@ -149,13 +147,6 @@ export function createFx({ world, uniforms, passes }: { world: Scene; uniforms: 
     reset: clear,
     setCalm(is) {
       isCalm = is;
-    },
-    setShapes(hasShapes) {
-      if (hasShapes === shapes) return;
-      shapes = hasShapes;
-      if (hasShapes) material.defines.SHAPES = 1;
-      else delete material.defines.SHAPES;
-      material.needsUpdate = true;
     },
     dispose() {
       passes.delete(hook);

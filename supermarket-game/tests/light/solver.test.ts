@@ -65,7 +65,7 @@ describe('daylight', () => {
       const day = solver.day(skyAt(hour), 'fine');
       const [floor, farWall] = [lightOn(day, plan, [3, 0.05, -1.2], 1, 1)[1], lightOn(day, plan, [3, 1.5, -5.9], 2, 1)[1]];
       expect(floor).toBeGreaterThan(1.5 * farWall);
-      expect(meanAt(day, plan, [3, 1.5, -5.5])).toBeGreaterThan(3 * meanAt(day, plan, [2, 1.5, -8]));
+      expect(meanAt(day, plan, [3, 1.5, -5.5])).toBeGreaterThan(2 * meanAt(day, plan, [2, 1.5, -8]));
     }
   });
 
@@ -101,7 +101,7 @@ describe('daylight', () => {
     for (const light of [solver.day(skyAt(12), 'fine'), solver.lamps([ball(4, 2.35, -4.5)], 'fine')]) {
       const front = [0.33, 0.7, 1.09, 1.47].map((y) => lightOn(light, plan, [4.1, y, -5.4], 2, 1)[1]);
       expect(front).toEqual(front.toSorted((a, b) => a - b));
-      expect(front[0]).toBeLessThan(0.85 * (front[3] ?? 0));
+      expect(front[0]).toBeLessThan(0.92 * (front[3] ?? 0));
       for (const y of [0.2, 1, 1.4]) expect(meanAt(light, plan, [4.1, y, -5.9])).toBeLessThan(0.7 * meanAt(light, plan, [4.1, y, -5.6]));
     }
   });

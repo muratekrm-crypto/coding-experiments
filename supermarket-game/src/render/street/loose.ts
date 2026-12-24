@@ -39,7 +39,7 @@ function buildWire(w: Writer, { from, to, sag, bulbs = 0, missing = [], washing 
     w.tube([at(t, -0.012), at(t, 0.055)], 0.019, 4, socket);
     // A socket without a lamp is a socket without a lamp.
     if (missing.includes(i)) continue;
-    w.tube([at(t, 0.05), at(t, 0.095), at(t, 0.145)], [0.014, 0.038, 0.012], 5, { material: 'enamel_milk', ink: 'butter', blown }, true);
+    w.tube([at(t, 0.05), at(t, 0.095), at(t, 0.145)], [0.014, 0.038, 0.012], 5, { material: 'lamp_glass', ink: 'butter', isLit: true, blown }, true);
   }
 
   const along = [(to[0] - from[0]) / long, (to[2] - from[2]) / long] as const;

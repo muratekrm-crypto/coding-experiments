@@ -1,6 +1,6 @@
 /**
  * Draws pictures. The scene goes, in linear light, into a target of its own with several samples per pixel; the finishing
- * pass of the look turns that into colours on the canvas. Nothing here is made anew per picture.
+ * pass turns that into colours on the canvas. Nothing here is made anew per picture.
  */
 import {
   Color, DataArrayTexture, HalfFloatType, LinearMipmapLinearFilter, NoToneMapping, PerspectiveCamera, Scene, WebGLRenderer, WebGLRenderTarget,
@@ -10,7 +10,7 @@ import type { Log } from '../log';
 import { freeOnlyWhatIsThere } from './context';
 import { createEnvironment, type Environment } from './environment';
 import { createFinish, type Finish } from './finish';
-import type { Look } from './look/look';
+import { seenFrom, uniforms as look } from './look/look';
 import { createGrain, type Grain } from './material/grain';
 import { createMaterials, type Materials } from './material/materials';
 import { textureBytes } from './memory';
@@ -43,12 +43,11 @@ export interface Engine {
   scale: number;
   readonly quality: Quality;
   setQuality(quality: Quality): void;
-  setLook(look: Look): void;
   /** One picture. False if there was nothing to draw on. */
   draw(brightnessAt: (x: number, y: number, z: number) => number): boolean;
   /** Called after every picture. */
   onDraw: () => void;
-  /** Resolves when the textures of the present look and level are there. */
+  /** Resolves when the textures of the present level are there. */
   settled(): Promise<unknown>;
   textureBytes(): number;
   dispose(): void;
@@ -56,7 +55,6 @@ export interface Engine {
 
 export interface EngineOptions {
   root: HTMLElement;
-  look: Look;
   quality: Quality;
   log: Log;
   /** Looks for mistakes in shaders, which makes the first picture slow. */
@@ -66,7 +64,7 @@ export interface EngineOptions {
 /** The outline is as wide as this part of the picture's height. */
 const OUTLINE = 400;
 
-export function createEngine({ root, look: firstLook, quality: firstQuality, log, isTest }: EngineOptions): Engine {
+export function createEngine({ root, quality: firstQuality, log, isTest }: EngineOptions): Engine {
   // Messages of three.js go where all mistakes go. That a context was lost is none: it comes back.
   setConsoleFunction((type, message, ...details: unknown[]) => {
     if (type !== 'log' && !message.includes('Context')) log.error('three', [message, ...details].join(' '));
@@ -84,8 +82,7 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
 
   const hasMultiDraw = renderer.extensions.has('WEBGL_multi_draw');
   let quality = firstQuality;
-  let look = firstLook;
-  const materials = createMaterials({ hasMultiDraw, first: look, detail: quality });
+  const materials = createMaterials({ hasMultiDraw, detail: quality });
   const { uniforms } = materials;
   const [world, casters] = [new Scene(), new Scene()];
   // Whoever adds something sets its matrix; walking through everything per picture is for nothing.
@@ -93,10 +90,11 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
   casters.matrixWorldAutoUpdate = false;
   const eye = new PerspectiveCamera(58, 16 / 9, 0.05, 460);
   const sun = createSun(uniforms, quality.sunMap);
-  const sky = createSky(uniforms, look);
+  const sky = createSky(uniforms);
   world.add(sky.mesh);
   const environment = createEnvironment(uniforms);
-  const finish = createFinish(look);
+  const finish = createFinish();
+  finish.setGloss(quality.gloss);
   const grain = createGrain(renderer, uniforms.uGrain, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   let loading: Promise<unknown> = Promise.resolve();
   /** What goes wrong while loading is written down; surfaces then stay as they are. */
@@ -104,7 +102,6 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
     loading = Promise.all([loading, more.catch((error: unknown) => log.error('view.grain', error))]);
   };
   inTime(grain.setSize(quality.grain));
-  look.start?.();
 
   /** Whoever draws many things lists what each view sees, right before three.js looks at the scene. */
   const passes = new Set<PassHook>();
@@ -143,7 +140,7 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
     inTime(grain.restore().then(() => environment.forget()));
   }, { signal: stop.signal });
 
-  /** Canvas and target follow the page, the quality level and the look, right before a picture, so that nothing flickers. */
+  /** Canvas and target follow the page and the quality level, right before a picture, so that nothing flickers. */
   function fit(): boolean {
     wanted.ratio = devicePixelRatio;
     const ratio = Math.min(wanted.ratio, Math.max(1, quality.ratio));
@@ -157,25 +154,23 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
       finish.uniforms.uSize.value.set(width, height);
     }
     const [w, h] = [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
-    const count = look.silhouettes ? 2 : 1;
-    const isSoft = look.softened ?? false;
-    if (target && target.samples === quality.samples && target.textures.length === count && target.texture.generateMipmaps === isSoft) {
+    const isSoft = quality.gloss;
+    if (target && target.samples === quality.samples && target.texture.generateMipmaps === isSoft) {
       if (target.width !== w || target.height !== h) target.setSize(w, h);
     } else {
       target?.dispose();
-      target = new WebGLRenderTarget(w, h, { type: HalfFloatType, samples: quality.samples, count, resolveDepthBuffer: false });
-      target.textures.forEach((texture, i) => (texture.name = i === 0 ? 'scene' : 'shapes'));
+      target = new WebGLRenderTarget(w, h, { type: HalfFloatType, samples: quality.samples, resolveDepthBuffer: false });
+      target.texture.name = 'scene';
       target.texture.generateMipmaps = isSoft;
       if (isSoft) target.texture.minFilter = LinearMipmapLinearFilter;
     }
-    finish.uniforms.uScene.value = target.textures[0] ?? null;
-    finish.uniforms.uShapes.value = target.textures[1] ?? null;
+    finish.uniforms.uScene.value = target.texture;
     return true;
   }
 
   /** Those of the materials, the rows of batches, and what the scene is drawn into. */
   function texturesInUse(): Set<Texture> {
-    const textures = new Set<Texture>(target?.textures);
+    const textures = new Set<Texture>(target ? [target.texture] : []);
     for (const { uniforms: own } of materials.all) {
       for (const { value } of Object.values(own)) if ((value as Texture | null)?.isTexture) textures.add(value as Texture);
     }
@@ -209,18 +204,9 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
     setQuality(next) {
       quality = next;
       materials.setDetail(quality);
+      finish.setGloss(quality.gloss);
       sun.setSize(quality.sunMap);
       inTime(grain.setSize(quality.grain));
-      environment.forget();
-    },
-    setLook(next) {
-      look.stop?.();
-      look = next;
-      look.start?.();
-      materials.setLook(look);
-      sky.setLook(look);
-      finish.setLook(look);
-      inTime(grain.load(look.grain));
       environment.forget();
     },
     draw(brightnessAt) {
@@ -234,9 +220,13 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
       begin('mirror');
       if (quality.gloss) environment.draw(renderer, world, brightnessAt);
       begin('eye');
+      seenFrom(uniforms.uEye.value);
       renderer.setRenderTarget(target);
       renderer.clear();
+      // The smaller pictures are for the hem around lamps, and by day no lamp has one.
+      if (target) target.texture.generateMipmaps = quality.gloss && look.uDay.value < 1;
       renderer.render(world, eye);
+      if (target) target.texture.generateMipmaps = quality.gloss;
       // As wide on every screen.
       finish.uniforms.uOutlineWidth.value = marks.size > 0 ? Math.max(1.5, size.height / OUTLINE) : 0;
       finish.draw(renderer);
@@ -249,10 +239,9 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
       for (const texture of texturesInUse()) sum += textureBytes(texture);
       // The scene is also kept with all its samples and with depth; the environment twice.
       const { width = 0, height = 0, samples = 0 } = target ?? {};
-      return sum + width * height * samples * (8 * (target?.textures.length ?? 1) + 4) + textureBytes(uniforms.uEnvironment.value);
+      return sum + width * height * samples * 12 + textureBytes(uniforms.uEnvironment.value);
     },
     dispose() {
-      look.stop?.();
       stop.abort();
       observer.disconnect();
       target?.dispose();

@@ -1,5 +1,5 @@
 /**
- * What scripts can do with the picture: `__sc.camera(…)`, `__sc.look(…)`, `__sc.quality(…)`,
+ * What scripts can do with the picture: `__sc.camera(…)`, `__sc.quality(…)`,
  * `__sc.settled()`, `__sc.perf()`, `__sc.pixels()`, and `__sc.view`.
  */
 import type { Ctx } from '../app';
@@ -30,8 +30,6 @@ declare module '../test/api' {
     view: View;
     /** Puts the camera on a tripod and takes a picture; null goes back to the eyes of the player. */
     camera(place: Tripod | null): void;
-    /** Changes the look: an id from src/render/look/list.ts. Resolves when a picture with all its textures is drawn. */
-    look(id: string): Promise<void>;
     /** Draws on this level from now on. Without it, tests and pictures get the best one. */
     quality(level: Level): Promise<void>;
     /** Waits for textures that are being loaded, for example after a lost context, and draws a picture with them. */
@@ -79,10 +77,6 @@ export function addTestFunctions(ctx: Ctx, engine: Engine, { level, use, script,
       void test.advance(0);
     },
     settled,
-    look(id) {
-      ctx.view.useLook(id);
-      return settled();
-    },
     quality(next) {
       use(next);
       return settled();

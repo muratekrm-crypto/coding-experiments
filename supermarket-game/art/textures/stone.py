@@ -132,15 +132,18 @@ def slabs():
 
 @layer("terrazzo", 0.8)
 def terrazzo():
-    """Chips of marble in cement, ground flat: white ones are the second ink, the others darker or lighter cement."""
+    """
+    Chips of marble in cement, ground flat: white ones are the second ink, the others darker or lighter cement. Most of it is
+    cement, and few chips are dark: it lies on the counter, where people look all day for what is small and matters.
+    """
     mask, tone, du, dv = np.zeros_like(U), np.ones_like(U), np.zeros_like(U), np.zeros_like(U)
-    for seed, count, share, small in ((131, 100, 0.42, 0.10), (132, 52, 0.45, 0.08), (133, 28, 0.36, 0.06)):
+    for seed, count, share, small in ((131, 100, 0.26, 0.12), (132, 52, 0.3, 0.1), (133, 28, 0.24, 0.08)):
         chips = Cells(seed, count, shake=0.95, du=0.004 * noise(seed + 9, 10, 60, 0.5))
         which, shade = chips.random(), chips.random()
         there = step(chips.edge, small, small + 0.03 * count / 20) * (which < share)
         white = shade > 0.45
-        mask = mask * (1 - there) + there * white
-        look = np.where(white, 0.93 + 0.12 * shade, np.where(shade < 0.24, 0.52 + shade * 0.5, 0.78 + 0.5 * (shade - 0.24)))
+        mask = mask * (1 - there) + 0.6 * there * white
+        look = np.where(white, 0.96 + 0.06 * shade, np.where(shade < 0.08, 0.66 + shade, 0.88 + 0.3 * (shade - 0.08)))
         tone = tone * (1 - there) + there * look
     cloud = noise(134, 1, 8, 1)
     fine = noise(135, 60, 250, 0)

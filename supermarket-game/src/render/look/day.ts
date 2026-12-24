@@ -4,7 +4,7 @@
  * by how full the shade is: a long orange one from the right in the morning, a short pale one in a bright shop at noon, a
  * long golden one from the left before closing time, and after that blue, with lamps in it.
  */
-import type { HourCurves } from '../hours';
+import type { HourCurves } from './hours';
 
 export const hours: HourCurves = {
   keys: [
@@ -17,8 +17,8 @@ export const hours: HourCurves = {
     { at: 13, turn: -10, height: 24, sun: [5.0, 4.3, 3.2], zenith: [0.36, 0.67, 1.18], horizon: [1.02, 1.14, 1.24], street: [0.8, 0.74, 0.64], indoors: 1.18, outdoors: 0.66, lamps: 0, stars: 0 },
     { at: 15, turn: -19, height: 20, sun: [5.0, 3.85, 2.4], zenith: [0.3, 0.57, 1.02], horizon: [0.94, 1.0, 1.02], street: [0.7, 0.6, 0.48], indoors: 1.14, outdoors: 0.68, lamps: 0, stars: 0 },
     { at: 17, turn: -28, height: 11, sun: [4.9, 2.7, 1.05], zenith: [0.24, 0.42, 0.78], horizon: [0.96, 0.78, 0.6], street: [0.56, 0.42, 0.3], indoors: 1.14, outdoors: 0.72, lamps: 0, stars: 0 },
-    { at: 18.5, turn: -41, height: 6.5, sun: [3.2, 1.4, 0.42], zenith: [0.18, 0.28, 0.58], horizon: [1, 0.6, 0.38], street: [0.38, 0.26, 0.21], indoors: 1.22, outdoors: 0.84, lamps: 0.3, stars: 0 },
-    { at: 19.5, turn: -52, height: 2.4, sun: [1.7, 0.55, 0.14], zenith: [0.1, 0.16, 0.38], horizon: [0.84, 0.4, 0.27], street: [0.18, 0.14, 0.15], indoors: 1.42, outdoors: 1.05, lamps: 0.8, stars: 0 },
+    { at: 18.5, turn: -41, height: 6.5, sun: [3.2, 1.4, 0.42], zenith: [0.18, 0.28, 0.58], horizon: [1, 0.6, 0.38], street: [0.38, 0.26, 0.21], indoors: 1.22, outdoors: 0.84, lamps: 0.6, stars: 0 },
+    { at: 19.5, turn: -52, height: 2.4, sun: [1.7, 0.55, 0.14], zenith: [0.1, 0.16, 0.38], horizon: [0.84, 0.4, 0.27], street: [0.18, 0.14, 0.15], indoors: 1.42, outdoors: 1.05, lamps: 1, stars: 0 },
     { at: 20.25, turn: -62, height: -3, sun: [0, 0, 0], zenith: [0.036, 0.075, 0.21], horizon: [0.24, 0.18, 0.25], street: [0.05, 0.052, 0.08], indoors: 1.55, outdoors: 1.55, lamps: 1, stars: 0.2 },
     { at: 21, turn: -75, height: -9, sun: [0, 0, 0], zenith: [0.012, 0.032, 0.1], horizon: [0.036, 0.075, 0.17], street: [0.016, 0.023, 0.045], indoors: 1.7, outdoors: 2, lamps: 1, stars: 0.8 },
     { at: 23, turn: -82, height: -14, sun: [0, 0, 0], zenith: [0.008, 0.02, 0.072], horizon: [0.024, 0.052, 0.13], street: [0.011, 0.016, 0.034], indoors: 1.8, outdoors: 2.3, lamps: 1, stars: 1 },

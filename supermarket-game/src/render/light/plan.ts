@@ -1,7 +1,7 @@
 /** From rooms, furniture and stock to boxes and panels for the solver. No kind is named here: all follows from the specs. */
 import { cartonPacking, slotPacking } from '../../data/fitting';
-import { furniture as specs, street } from '../../data/index';
-import type { FurnitureSpec, Level, RoomId } from '../../data/types';
+import { furniture as specs, rooms, street } from '../../data/index';
+import type { FurnitureSpec, Level, Outside, RoomId } from '../../data/types';
 import { rotate, toWorld, type Span } from '../../shared/grid';
 import { placeInRack, type Carton, type Piece, type ShopState } from '../../sim/state/shop';
 import { blockAt, gapsOf, isOutside, type Gap, type House } from '../building/house';
@@ -13,6 +13,8 @@ const WALL = 0.5;
 /** Metres of the street that get light from the shop, and of what lies left and right of our front. */
 const AHEAD = 2.5;
 const BESIDE = 1.5;
+/** Metres of a yard behind our rear windows that the light has to know. */
+const BEHIND = 0.5;
 /** Goods and cartons of all kinds, seen from afar. */
 const GOODS: Rgb = [0.42, 0.35, 0.28];
 const CARD: Rgb = [0.45, 0.31, 0.18];
@@ -92,15 +94,23 @@ function cartonsOf(cartons: ShopState['cartons']): string {
   return text;
 }
 
+/** Out of doors: the street, and a yard as long as nobody has bought it and put a roof of glass over it. */
+function isOpenAir(side: RoomId | Outside, owned: (id: RoomId) => boolean): boolean {
+  if (isOutside(side)) return side === 'street' || side === 'side_street';
+  return rooms.get(side).roof === 'glass' && !owned(side);
+}
+
 /** Rooms, windows and doors. */
 function shellOf(house: House): Omit<Plan, 'things'> {
   const inner = house.rooms.filter(({ spec }) => spec.use !== 'outside');
   const [xs, zs] = [inner.map(({ spec }) => spec.x), inner.map(({ spec }) => spec.z)];
   const [x0, x1] = [Math.min(...xs.map(([from]) => from)) - WALL, Math.max(...xs.map(([, to]) => to)) + WALL];
   const [z0, z1] = [Math.min(...zs.map(([from]) => from)) - WALL, Math.max(...zs.map(([, to]) => to)) + WALL];
-  const [x, z] = [x0 - BESIDE, z0];
+  const yards = rooms.all.filter(({ id, x: [from, to], z: [, front] }) => isOpenAir(id, house.owned) && from < x1 && to > x0 && front >= z0);
+  const [x, z] = [x0 - BESIDE, Math.min(z0, ...yards.map(({ z: [, front] }) => front - BEHIND))];
   const far = Math.max(x1 + BESIDE, x1 >= street.sideStreet[0] ? x1 + AHEAD : 0);
   const outside: Box[] = [[x, BOTTOM, street.pavement[0], far, 9, z1 + AHEAD], [street.sideStreet[0], BOTTOM, z, Math.max(far, street.sideStreet[0]), 9, z1 + AHEAD]];
+  for (const yard of yards) outside.push([yard.x[0], BOTTOM, yard.z[0], yard.x[1], 9, yard.z[1]]);
 
   const white = inkColour('milk');
   const spaces: Space[] = inner.map(({ spec, floor, wall }) => ({
@@ -116,7 +126,7 @@ function shellOf(house: House): Omit<Plan, 'things'> {
 function addHole(gap: Gap, owned: (id: RoomId) => boolean, spaces: Space[], panes: Pane[]): void {
   const { sides, span, wall, opening: { kind, sill, top } } = gap;
   const ours = sides.filter((side) => !isOutside(side) && owned(side));
-  const leadsOut = sides.some((side) => side === 'street' || side === 'side_street');
+  const leadsOut = sides.some((side) => isOpenAir(side, owned));
   if (ours.length === 0 || (ours.length === 1 && !leadsOut)) return;
   const at = (y: Span, through: Span): Box => {
     const { x, z } = blockAt(gap, span, y, through);
@@ -124,7 +134,7 @@ function addHole(gap: Gap, owned: (id: RoomId) => boolean, spaces: Space[], pane
   };
   spaces.push({ box: at([sill === 0 ? BOTTOM : sill, top], wall), wall: inkColour('milk'), floor: inkColour(sill === 0 ? 'sand' : 'oak'), roof: inkColour('milk') });
   if (!leadsOut) return;
-  const outer = isOutside(sides[1]) ? wall[1] : wall[0];
+  const outer = isOpenAir(sides[1], owned) ? wall[1] : wall[0];
   panes.push({ box: at([sill === 0 ? BOTTOM : sill, top], [outer, outer]), clear: kind === 'window' ? CLEAR.window : CLEAR.door });
   if (kind === 'door') panes.push({ box: at([BOTTOM, GLASS_FROM], [outer, outer]), clear: 0 });
 }

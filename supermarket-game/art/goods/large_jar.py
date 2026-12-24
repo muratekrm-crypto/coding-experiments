@@ -4,6 +4,13 @@ import math
 from kit import *
 
 
+def _front(part, *tags):
+    """Without these at the back: from afar nobody sees that side, and it pays for what one does see."""
+    deep = max(y for _, y, _ in part.v) * 0.6
+    part.f = [f for f in part.f if not (f.tag in tags and sum(part.v[i][1] for i in f.i) / len(f.i) > deep)]
+    return part
+
+
 def _jar(p, neck_top, is_open=True):
     """Everything below the lid. Slot 1 is what is inside: one closed surface with the gloss of glass on it, which lets light
     through. Real glass is only the empty bit at the neck, which a cloth covers (is_open). Returns height and radius where the lid sits."""
@@ -31,7 +38,7 @@ def _jar(p, neck_top, is_open=True):
     else:                                                           # no underside: nobody sees it from afar
         jar = lathe([(g, 0), (g, a), (g, b), (g * 0.84, lid)], 14, "jam", slot=1, far_segs=7, ranks=[1, 1, 0], tags=["foot", "wall", "shoulder"], name="filled")
         jar.sheet = True
-        p.add(label_area(jar, p.spec, "wall"))
+        p.add(label_area(jar if is_open else _front(jar, "foot", "shoulder"), p.spec, "wall"))
     return lid, g * 0.86
 
 
@@ -63,9 +70,13 @@ def large_jar(p):
         bow = tube([(0.0010, -r * 1.10, tie), (0.0085, -r * 1.16, tie - 0.0130)], 0.0009, 3, "card", name="end")
         p.add(cloth, inner, top, string, bow)
     else:
-        cloth = lathe([(r * 1.15, lid - 0.0052), (r * 1.02, H, "s"), (0, H)], 14, "cotton", slot=2, far_segs=6, name="cloth")
+        # The white hem is what one still sees of the folds from four metres. The top is one flat face, not a fan.
+        cloth = lathe([(r * 1.15, lid - 0.0052), (r * 1.13, lid - 0.0022), (r * 1.02, H, "s")], 14, "cotton", slot=2, far_segs=6, tags=["hem", "skirt"], name="cloth")
+        cloth = cloth.paint(slot=0, tag="hem")
+        rim = sorted({v for v in cloth.v if v[2] > H - 1e-6}, key=lambda v: math.atan2(v[1], v[0]))
+        top = decal(rim, "top", "cotton", 2, name="top")
         cloth.sheet = True
-        p.add(cloth)
+        p.add(_front(cloth, "hem"), top)
     p.colours({"content": "berry", "cloth": "mustard"}, "jam")
     p.closeup(at=(0, -p.w * 0.2, H * 0.84), distance=0.26, yaw=26, pitch=22)
 

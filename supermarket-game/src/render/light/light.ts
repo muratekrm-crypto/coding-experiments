@@ -40,8 +40,6 @@ export interface Light extends VolumeSocket {
   luminanceAt(x: number, y: number, z: number): number;
   /** Another world. */
   reset(): void;
-  /** hourAt() answers differently from now on. */
-  changeSky(): void;
   /** For tests and pictures: waits until the light is as good as it gets for the last moment. True if that changed anything. */
   settle(): Promise<boolean>;
   dispose(): void;
@@ -62,7 +60,7 @@ const LAMP_LIGHT = 3.4;
 /** Lamps shine a little further than they are of use, so that no edge is seen where their light ends. */
 const LAMP_REACH = 1.3;
 /** This much of what falls straight down also goes up through or over a shade. */
-const ABOVE_SHADE = 0.12;
+const ABOVE_SHADE = 0.2;
 /** By day nobody notices most of it. */
 const LAMPS_BY_DAY = 0.12;
 /** Seconds from one light to the next. */
@@ -94,7 +92,7 @@ export function createLight({ renderer, uniforms, hourAt, onError }: LightOption
 
   /** What the light is made for. Each has a number that grows with every change. */
   let [house, layout, lamps]: [House | null, number, readonly Lamp[] | null] = [null, -1, null];
-  let [placeNumber, skyNumber, lampNumber] = [0, 0, 0];
+  let [placeNumber, lampNumber] = [0, 0];
   let plan: Plan | null = null;
   let isPlanNew = false;
   let lit: Lit[] = [];
@@ -120,7 +118,7 @@ export function createLight({ renderer, uniforms, hourAt, onError }: LightOption
   const stop = new AbortController();
   renderer.domElement.addEventListener('webglcontextrestored', () => (mixedAt = NaN), { signal: stop.signal });
 
-  const dayStamp = () => `${placeNumber} ${skyNumber}`;
+  const dayStamp = () => `${placeNumber}`;
   const lampStamp = () => `${placeNumber} ${lampNumber}`;
   const get = (name: string, stamp: string) => {
     const found = solutions.get(name);
@@ -325,10 +323,6 @@ export function createLight({ renderer, uniforms, hourAt, onError }: LightOption
       layout = -1;
       isReady = false;
       before = 0;
-    },
-    changeSky() {
-      skyNumber++;
-      isOrdered = false;
     },
     async settle() {
       if (!last || last.house.rooms.length === 0) return false;

@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import brush  # noqa: E402, F401
 import cloth  # noqa: E402, F401
 import drawings  # noqa: E402, F401
 import metal  # noqa: E402, F401

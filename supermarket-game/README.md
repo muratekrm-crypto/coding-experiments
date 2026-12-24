@@ -37,7 +37,7 @@ The top of `tools/shot.mjs` lists its options: camera, hour, size, a script to r
 
 In a browser, `?plan=1&preset=slice` shows the plan and `?stage=<name>` a review page. `?stage=labels` shows labels on their packages, on shelves and on cartons. With `?test=1` time stands still and a script plays through `window.__sc`, see `src/test/api.ts`.
 
-`?stage=furniture` is the review page of the renderer: keys 1 to 5 change what is shown (three hundred solids with moving parts, a shelf of labels, all materials, the shop, every way to draw a thing), L the look, the arrows the hour. `?quality=low` and `?look=<id>` work everywhere.
+`?stage=furniture` is the review page of the renderer: keys 1 to 5 change what is shown (three hundred solids with moving parts, a shelf of labels, all materials, the shop, every way to draw a thing), the arrows the hour. `?quality=low` works everywhere.
 
 ```
 node tests/render/browser.mjs       the renderer in a real browser: draw calls, memory, texture fetches, comings and goings,
@@ -84,5 +84,4 @@ node tools/loudness.mjs --coverage             lists events that have no sound a
 | a material | a row in `src/data/specs/materials.json`, see `docs/architecture.md` 7.2 | |
 | a grain for materials | a function in `art/textures`, then `python art/textures/build.py <name>` | `grains` in `materials.json` |
 | models of furniture, doors, building parts | a pack from `art/kit` in `public/packs` | `src/render/solids/packs.ts` |
-| a look | a folder in `src/render/look`, like `base` | `src/render/look/list.ts` |
 | a function for scripts | `ctx.test`, in the `init` of a module | |

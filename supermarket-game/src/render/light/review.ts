@@ -2,7 +2,7 @@
 import { InstancedBufferAttribute, InstancedBufferGeometry, GLSL3, Mesh, PlaneGeometry, RawShaderMaterial, Sphere, SphereGeometry, Vector3 } from 'three';
 import { CEILING } from '../../data/index';
 import { LIGHT_DEFINES } from '../material/materials';
-import { lightShader } from '../material/shaders/light';
+import { lightShader, volumeShader } from '../material/shaders/light';
 import type { Exhibit } from '../review/exhibit';
 import type { View } from '../view';
 import { CELL } from './scene';
@@ -14,16 +14,9 @@ const STEPS = [0.5, 0.45, 0.5] as const;
 const defines = () => ({ ...LIGHT_DEFINES, SUN_TAPS: 1 });
 const head = /* glsl */ `
 precision highp float;
+${volumeShader}
 ${lightShader}
 layout(location = 0) out vec4 oLight;
-#ifdef SHAPES
-layout(location = 1) out vec4 oShape;
-#endif
-`;
-const tail = /* glsl */ `
-#ifdef SHAPES
-  oShape = vec4(0.0);
-#endif
 `;
 
 const ballVertex = /* glsl */ `
@@ -48,7 +41,6 @@ in vec3 vNormal;
 flat in vec3 vAt;
 void main() {
   oLight = vec4(0.8 * lightFrom(volumeAt(vAt, vec3(0.0)), normalize(vNormal)), 1.0);
-  ${tail}
 }
 `;
 
@@ -72,12 +64,10 @@ in vec3 vAt;
 void main() {
   ivec3 cell = ivec3(((vAt - uVolumeMin) * uVolumeScale).xzy * vec3(textureSize(uVolumeRed, 0)));
   oLight = vec4(0.8 * vec3(texelFetch(uVolumeRed, cell, 0).w, texelFetch(uVolumeGreen, cell, 0).w, texelFetch(uVolumeBlue, cell, 0).w), 1.0);
-  ${tail}
 }
 `;
 
-function put({ world, materials, look }: View, name: string, geometry: InstancedBufferGeometry | PlaneGeometry, material: RawShaderMaterial): () => void {
-  if (look.silhouettes) material.defines.SHAPES = 1;
+function put({ world, materials }: View, name: string, geometry: InstancedBufferGeometry | PlaneGeometry, material: RawShaderMaterial): () => void {
   Object.assign(material.uniforms, materials.uniforms);
   geometry.boundingSphere = new Sphere();
   const mesh = new Mesh(geometry, material);

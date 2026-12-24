@@ -1,61 +1,90 @@
 /**
- * A look is a way to draw the whole game: how surfaces answer to light, what the finished picture looks like, how the
- * light changes over the day, what materials are like. One folder next to this file and one line in list.ts.
- * Only one look is on at a time, and it can be changed while the game runs.
+ * The look of the game: a product photograph from 1974 that one can walk into, in the low sun of a harbour far up in the
+ * north. How surfaces answer to light is in solid.ts, skin.ts and glass.ts, the sky in sky.ts, the film in finish.ts, the
+ * hours of the day in day.ts, and what a material is to the light in kinds.ts.
  */
-import type { IUniform } from 'three';
-import type { Ink, MaterialSpec } from '../../data/types';
+import { Vector2, Vector3, Vector4 } from 'three';
 import type { Lamps } from '../lamps';
-import type { GrainSet } from '../material/grain';
-import type { HourCurves, HourNow } from './hours';
+import type { HourNow } from './hours';
 
-export interface Look {
-  /** Lower snake case: ?look=<id>, `ctx.view.useLook(id)`. */
-  id: string;
-  /**
-   * GLSL: `vec3 shade(Surface s, Light l)` and `vec4 shadeGlass(Surface s, Light l)`. Both structs are described in
-   * material/shaders/fragment.ts. The result is linear light, for glass multiplied with the opacity in w.
-   */
-  shade: string;
-  /** GLSL: `vec3 sky(vec3 direction)`, linear light. The uniforms are described in sky/sky.ts. */
-  sky: string;
-  /**
-   * GLSL: `vec3 finish(vec2 at)`, the colour of a pixel on the screen from 0 to 1, still linear. `sceneAt(at)` gives the
-   * light of the scene, `softAt(at, level)` the same out of focus, `shapeAt(at)` what `shape` has left. See finish.ts.
-   */
-  finish: string;
-  /**
-   * GLSL: `vec4 shape(Surface s, float distance)`, four half floats for shapeAt(). Unless given they are the normal, from
-   * 0 to 1, and the distance in metres. The sky leaves (0.5, 0.5, 0.5, 10000), glass what is behind it.
-   */
-  shape?: string;
-  /**
-   * GLSL: `vec3 contact(vec3 left)`, what is left of the light under and right beside what stands on a floor or a board, and
-   * between goods, from 0 to 1; what is drawn there is multiplied with it. Unless given it is soft. No uniforms.
-   */
-  contact?: string;
-  /** Uniforms of its own, for all of the above. Their names begin with uOwn, and the GLSL declares them. */
-  uniforms?: Record<string, IUniform>;
-  /** Runs whenever it is turned on, for pictures it needs in its uniforms. They may arrive later. */
-  start?(): void;
-  /** Runs when another one is turned on: free what start() has made. */
-  stop?(): void;
-  /** Sun, sky, exposure and lamps from morning to night. */
-  hours: HourCurves;
-  /** Runs before every picture, for uniforms of its own that change with the day: the light of the moment, its hour, and the lamps of the shop that are on. */
-  follow?(now: HourNow, hour: number, lamps: Lamps['on']): void;
-  /** Changes materials: another grain, more varnish, other inks. */
-  material?(spec: MaterialSpec): MaterialSpec;
-  /** What an ink turns into in the shade, as "#RRGGBB". Then `Surface.shadeInk` holds the partner of the ink; otherwise the ink itself. */
-  shades?: Readonly<Record<Ink, string>>;
-  /** Grain pictures of its own, for all or some of the grains; those of art/textures unless given. */
-  grain?: GrainSet;
-  /** Asks for `shape` and shapeAt(): lines around things, haze, a blurred far and near. Costs a second target. */
-  silhouettes?: boolean;
-  /** Asks for softAt(): a shine around lamps, a blurred far and near. Costs a row of smaller pictures. */
-  softened?: boolean;
-  /** Asks for `Surface.own`: a structure worked out from it goes with the thing, however it moves and bends. */
-  rides?: boolean;
-  /** People, hands and goods move in this many steps per second; smoothly unless given. */
-  steps?: number;
+/** So many lamps of the shop draw a pool with an edge at the same time. */
+export const POOLS = 8;
+
+const lamps = Array.from({ length: POOLS * 2 }, () => new Vector4());
+
+/** What the look tells its shaders beside the light itself. */
+export const uniforms = {
+  /** 1 by day, 0 when only lamps are on. */
+  uDay: { value: 1 },
+  /** Lamps of the shop: place, and 1 if one shines to all sides; then half its length along x and z, and its strength. */
+  uPoolCount: { value: 0 },
+  uPools: { value: lamps },
+  // Everything below follows from the hour and is the same for every pixel, so it is worked out here and not a million times.
+  /** 1 when only lamps are on, 0 by day. */
+  uNight: { value: 0 },
+  /** How much of the colour of the light one leaves out who reads print. */
+  uKnown: { value: 0 },
+  /** The light at which shade begins, and what goods in a shelf get more of it. */
+  uDim: { value: 1 },
+  uShelf: { value: 1 },
+  /** How far an ink in the shade goes towards indigo. */
+  uViolet: { value: 0 },
+  uSunBright: { value: 0 },
+  /** What the film makes of a place: darkest and brightest, how much of that holds at night, and per unit of light. */
+  uBright: { value: new Vector4() },
+  /** The three parts of the film for daylight, see developed() in room.ts. */
+  uGrey: { value: new Vector4() },
+  uGold: { value: new Vector2() },
+  uNightInk: { value: new Vector3() },
+  uLampInk: { value: new Vector3() },
+  /** The same film for small machines: what it makes of the light itself, of its brightness, and of an ink in the shade. */
+  uPlainTint: { value: new Vector3() },
+  uPlainGrey: { value: new Vector3() },
+  uPlainShade: { value: new Vector3() },
+  /** 1 for the shop at night, seen from the street, and how bright the street is for the eye. */
+  uLantern: { value: 0 },
+  uAhead: { value: 1 },
+};
+
+const luminance = ({ x, y, z }: { x: number; y: number; z: number }) => 0.2126 * x + 0.7152 * y + 0.0722 * z;
+const smooth = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Before every picture: the light of the moment, and the lamps of the shop that are on. */
+export function follow(now: HourNow, on: Lamps['on']): void {
+  uniforms.uDay.value = smooth(0.08, 0.5, luminance(now.horizon));
+  const day = uniforms.uDay.value;
+  // While the sun is low and golden, not around noon.
+  const gold = day * (now.sun.x > 0 ? smooth(0.5, 0.75, 1 - now.sun.z / now.sun.x) : 1);
+  const night = 1 - day;
+  uniforms.uNight.value = night;
+  uniforms.uKnown.value = 0.6 * day + 0.88 * night;
+  uniforms.uDim.value = 1.43 * day + 3.33 * night;
+  uniforms.uShelf.value = 1.3 * day + 1.95 * night;
+  uniforms.uViolet.value = 0.33 * day + 0.67 * night;
+  uniforms.uSunBright.value = luminance(now.sun);
+  uniforms.uBright.value.set(0.5 * day + 0.2 * night, 2.6 * day + 1.25 * night, night, 1.43 * day + 2.94 * night);
+  uniforms.uGrey.value.set(day + 0.86 * night, 0.14 * night, 0.05 * day, 0);
+  uniforms.uGold.value.set(day - 0.4 * gold, -0.45 * gold);
+  uniforms.uNightInk.value.set(0.66, 0.88, 1.36).multiplyScalar(night);
+  uniforms.uLampInk.value.set(0.46, 0.12, -0.58).multiplyScalar(night);
+  const part = day - 0.625 * gold;
+  uniforms.uPlainTint.value.set(1.21, 1.25, 1.275).multiplyScalar(part).add(uniforms.uNightInk.value);
+  uniforms.uPlainGrey.value.set(1.05, 1, 0.9).multiplyScalar(day - part).addScalar(-0.25 * part);
+  uniforms.uPlainShade.value.set(0.95, 0.92, 1.42 * day + 1.5 * night);
+  uniforms.uPoolCount.value = uniforms.uDay.value < 1 ? Math.min(POOLS, on.length) : 0;
+  for (let i = 0; i < uniforms.uPoolCount.value; i++) {
+    const { x, y, z, isOpen, half, strength } = on[i] as Lamps['on'][number];
+    lamps[2 * i]?.set(x, y, z, isOpen ? 1 : 0);
+    lamps[2 * i + 1]?.set(half.x, half.z, strength, 0);
+  }
+}
+
+/** Before every picture, and before those that polished things mirror: whether the eye is in the shop or in the street. */
+export function seenFrom({ z }: { z: number }): void {
+  uniforms.uLantern.value = z > 0.3 ? Math.min(1, 2.6 * uniforms.uNight.value) : 0;
+  // From indoors the street is bright, but a film can take it.
+  uniforms.uAhead.value = 0.76 + 0.24 * smooth(-0.3, 0.3, z);
 }

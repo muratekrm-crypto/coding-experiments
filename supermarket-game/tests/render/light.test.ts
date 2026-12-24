@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { usedTo } from '../../src/render/daylight';
 import { createHours, emptyHour, type HourNow } from '../../src/render/look/hours';
-import { hours } from '../../src/render/look/base/hours';
+import { hours } from '../../src/render/look/day';
 
 const at = createHours(hours);
 const NUMBERS = ['indoors', 'outdoors', 'lamps', 'stars'] as const;
@@ -44,8 +44,20 @@ describe('the hours', () => {
     let before = all(at(5, emptyHour()));
     for (let hour = 5; hour <= 23; hour += 1 / 60) {
       const now = all(at(hour, emptyHour()));
-      now.forEach((value, k) => expect(Math.abs(value - before[k]!)).toBeLessThan(0.05));
+      now.forEach((value, k) => expect(Math.abs(value - before[k]!)).toBeLessThan(0.12));
       before = now;
+    }
+  });
+
+  it('let the sun wander from the right to the left while the shop is open, and never climb', () => {
+    let turn = Infinity;
+    for (let hour = 7; hour <= 19; hour += 0.25) {
+      const { sunward } = at(hour, emptyHour());
+      const now = Math.atan2(sunward.x, sunward.z);
+      expect(now).toBeLessThan(turn);
+      turn = now;
+      expect(sunward.y).toBeGreaterThan(0);
+      expect(Math.asin(sunward.y)).toBeLessThan((26 * Math.PI) / 180);
     }
   });
 

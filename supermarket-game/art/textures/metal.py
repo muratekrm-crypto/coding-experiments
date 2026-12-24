@@ -1,7 +1,7 @@
 """Metal and enamel, rubber, paper and card."""
 import numpy as np
 
-from field import U, V, Cells, bend, noise, step
+from field import V, Cells, U, bend, noise, per, step
 from layers import Layer, layer, relief
 
 
@@ -19,33 +19,32 @@ def enamel():
     return Layer(tone=1 + 0.012 * wave, rough=0.16 * wipes * step(noise(204, 1, 4, 1), -0.2, 1.4) + 0.05 * wave, lean=relief(peel + 1.4 * wave, 0.14))
 
 
-@layer("brushed", 0.3)
-def brushed():
-    lines = noise(211, 40, 256, 0.15, along=60)
-    cloud = noise(212, 1, 8, 1, along=2)
-    return Layer(tone=1 + 0.05 * lines + 0.03 * cloud, rough=0.09 * lines + 0.05 * cloud, lean=relief(lines, 0.16))
+def crumpled(seed, across, amount, crease=0.5):
+    """Foil pressed onto something: flat facets that lean every way, with creases between them."""
+    warp = 0.012
+    big = Cells(seed, across, shake=0.95, du=warp * noise(seed + 1, 3, 18, 1), dv=warp * noise(seed + 2, 3, 18, 1))
+    small = Cells(seed + 3, across * 3, shake=0.95)
+    lean = [amount * (per(big.own, seed + 4 + k) - 0.5) + 0.45 * amount * (per(small.own, seed + 8 + k) - 0.5) for k in (0, 1)]
+    line = np.exp(-(big.edge / 0.05) ** 2) + 0.5 * np.exp(-(small.edge / 0.07) ** 2)
+    du, dv = relief(line, 0.3)
+    return line, (lean[0] + crease * du, lean[1] + crease * dv)
 
 
 @layer("hammered", 0.25)
 def hammered():
-    """Hammer finish: shallow round dents close to each other."""
-    dents = Cells(221, 22, shake=0.6)
-    height = np.minimum(dents.near, 0.7) ** 2
-    return Layer(tone=1 + 0.10 * (height - height.mean()), rough=0.05 * noise(222, 2, 30, 0.8), lean=relief(height, 0.3))
+    """Hammer finish: shallow round dents close to each other, on a sheet that is not quite flat."""
+    line, lean = crumpled(1221, 7, 0.1, 0.33)
+    dents = Cells(1222, 15, shake=0.7)
+    height = np.minimum(dents.near, 0.75) ** 2
+    du, dv = relief(height, 0.13)
+    return Layer(tone=1 + 0.07 * (height - height.mean()), rough=0.05 * line, lean=(0.5 * lean[0] + du, 0.5 * lean[1] + dv))
 
 
 @layer("tin", 0.3)
 def tin():
-    """Tinplate: rolled, with fine scratches from the shelves it has stood in."""
-    rolled = noise(231, 20, 200, 0.4, along=40)
-    scratch = np.zeros_like(U)
-    rng = np.random.default_rng(232)
-    for _ in range(46):
-        x, y, turn, long = rng.random(), rng.random(), rng.uniform(-0.5, 0.5), rng.uniform(0.04, 0.2)
-        du, dv = (U - x + 0.5) % 1 - 0.5, (V - y + 0.5) % 1 - 0.5
-        a, b = du * np.cos(turn) + dv * np.sin(turn), dv * np.cos(turn) - du * np.sin(turn)
-        scratch = np.maximum(scratch, np.exp(-((b / 0.0011) ** 2)) * step(long - np.abs(a), 0, 0.03) * rng.uniform(0.3, 1))
-    return Layer(tone=1 + 0.03 * rolled + 0.10 * scratch, rough=0.05 * rolled + 0.25 * scratch, lean=relief(rolled + 3 * scratch, 0.07))
+    """Tinplate: a thin sheet that has been bent around something and leans a little another way everywhere."""
+    line, lean = crumpled(1231, 9, 0.13, 0.33)
+    return Layer(tone=1 + 0.05 * line, rough=0.08 * line, lean=lean)
 
 
 @layer("rubber", 0.2)

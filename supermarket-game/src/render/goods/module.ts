@@ -86,13 +86,12 @@ export const goods: Module = {
     ticks++;
   },
 
-  frame({ sim, view }, dt) {
+  frame({ sim }, dt) {
     if (!all) return;
     const began = performance.now();
     now += dt;
     if (ticks > JUMP) all.settle();
     ticks = 0;
-    shades?.setLook(view.look);
     all.follow(sim, now);
     script = performance.now() - began;
   },

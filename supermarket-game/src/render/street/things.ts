@@ -107,14 +107,14 @@ export function createThings(solids: Solids, feet: Feet): Things {
     shade('cat', at, catFoot);
   }
 
-  /** It lies along the gutter and goes a few metres with every gust, never the same way twice. */
+  /** It lies along our gutter, where the lamps reach it, and goes a few metres with every gust, never the same way twice. */
   function placeBag(time: number): void {
     const span = 46;
     const gone = time * 0.11 + 1.6 * Math.sin(time * 0.21) + 0.9 * Math.sin(time * 0.083 + 1);
     const speed = 0.11 + 1.6 * 0.21 * Math.cos(time * 0.21) + 0.9 * 0.083 * Math.cos(time * 0.083 + 1);
     const x = -14 + ((((gone + 21) % span) + span) % span);
     const hop = Math.max(0, speed - 0.18) * 0.9 * Math.abs(Math.sin(time * 2.6));
-    const z = 4.6 + 1.5 * Math.sin(x * 0.31) + 0.5 * Math.sin(x * 1.1);
+    const z = 4.05 + 0.3 * Math.sin(x * 0.31) + 0.15 * Math.sin(x * 1.1);
     bag.moveTo({ x, y: groundAt(x, z) + 0.012 + hop, z, heading: x * 2.4 });
   }
 

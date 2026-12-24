@@ -10,7 +10,6 @@
  *   --plan [words]        the plan view for developers; words: plot, or names of its layers, joined by commas
  *   --seed <number>       1 unless given
  *   --hour <hour>         17.5 is half past five
- *   --look <name>         art treatment
  *   --player <x,z,h[,p]>  where the player stands; heading and pitch in degrees, 0 looks to the street, 180 into the shop
  *   --camera <x,y,z,x,y,z[,fov]>  free camera: from here, to there
  *   --run <file or code>  JavaScript for the page, before the picture: "await __sc.advance(60, { fps: 0 })"
@@ -33,7 +32,7 @@ const { values: options } = parseArgs({
   // --plan may stand alone.
   args: process.argv.slice(2).flatMap((word, i, all) => (word === '--plan' && (all[i + 1] ?? '--').startsWith('--') ? ['--plan', '1'] : [word])),
   options: {
-    preset: text, stage: text, plan: text, seed: text, hour: text, look: text, player: text, camera: text, run: text, advance: text,
+    preset: text, stage: text, plan: text, seed: text, hour: text, player: text, camera: text, run: text, advance: text,
     strip: text, step: text, size: text, sharp: text, out: text,
   },
 });
@@ -48,10 +47,9 @@ try {
   const { page, problems } = game;
   const numbers = (list) => list.split(',').map(Number);
   await page.evaluate(
-    async ({ hour, look, player, camera, code, advance }) => {
+    async ({ hour, player, camera, code, advance }) => {
       const api = window.__sc;
       if (hour !== undefined) api.hour(hour);
-      if (look) await api.look(look);
       if (player) api.player.place(player[0], player[1], (player[2] * Math.PI) / 180, ((player[3] ?? 0) * Math.PI) / 180);
       if (camera) api.camera({ pos: camera.slice(0, 3), look: camera.slice(3, 6), fov: camera[6] });
       if (code) await new Function(`return (async () => { ${code}\n })()`)();
@@ -59,7 +57,6 @@ try {
     },
     {
       hour: options.hour && Number(options.hour),
-      look: options.look,
       player: options.player && numbers(options.player),
       camera: options.camera && numbers(options.camera),
       code: options.run && (existsSync(options.run) ? readFileSync(options.run, 'utf8') : options.run),

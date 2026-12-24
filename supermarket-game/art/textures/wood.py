@@ -69,16 +69,6 @@ def plywood():
     return Layer(tone=tone, rough=0.05 * fibre, lean=relief(height, 0.07))
 
 
-@layer("brushwork", 0.4)
-def brushwork():
-    """Paint laid on with a brush: ridges along the stroke, and strokes that begin and end."""
-    bristle = noise(31, 14, 150, 0.7, along=16)
-    stroke = noise(32, 3, 12, 1.2, along=5)
-    lines = bend(bristle, 0, 0.004 * noise(33, 2, 6, 1))
-    height = lines * (0.55 + 0.45 * step(stroke, -1.2, 1.4)) + 0.5 * stroke
-    return Layer(tone=1 + 0.03 * lines + 0.035 * stroke, rough=0.05 * lines + 0.03 * stroke, lean=relief(height, 0.24))
-
-
 @layer("straw", 0.16)
 def straw():
     """Plaited: flat strands, over two and under two."""

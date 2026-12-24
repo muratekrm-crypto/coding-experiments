@@ -6,8 +6,6 @@ import {
   BufferAttribute, CustomBlending, DoubleSide, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor,
   RawShaderMaterial, Sphere, SrcColorFactor, ZeroFactor, type Scene,
 } from 'three';
-import { CONTACT, dressContact } from '../contact';
-import type { Look } from '../look/look';
 import { shelfShader } from '../material/shaders/shelf';
 import type { Bunch } from './crowd';
 
@@ -55,11 +53,7 @@ in vec2 vAt;
 flat in vec4 vSize;
 flat in vec4 vGap;
 layout(location = 0) out vec4 oLight;
-#ifdef SHAPES
-layout(location = 1) out vec4 oShape;
-#endif
 ${shelfShader}
-${CONTACT}
 void main() {
   float light;
   // What little there is behind the goods has met wood and card, and is warm.
@@ -86,10 +80,7 @@ void main() {
     float near = clamp(1.0 - away / ${REACH.toFixed(3)}, 0.0, 1.0);
     light = 1.0 - vSize.w * near * near;
   }
-  oLight = vec4(contact(tint * light), 1.0);
-#ifdef SHAPES
-  oShape = vec4(1.0);
-#endif
+  oLight = vec4(tint * light, 1.0);
 }
 `;
 
@@ -97,7 +88,6 @@ export interface Shades {
   /** Those of all bunches one sees. */
   write(bunches: readonly Bunch[]): void;
   show(isShown: boolean): void;
-  setLook(look: Look): void;
   dispose(): void;
 }
 
@@ -111,13 +101,11 @@ export function createShades(world: Scene): Shades {
   let room = 0;
   let rows: InstancedBufferAttribute[] = [];
   let count = 0;
-  let look: Look | null = null;
 
   const material = new RawShaderMaterial({
     name: 'shades of goods', glslVersion: GLSL3, vertexShader, fragmentShader, side: DoubleSide,
     transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: ZeroFactor, blendDst: SrcColorFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
   });
-  dressContact(material, fragmentShader);
   const mesh = new Mesh(geometry, material);
   mesh.name = 'shades of goods';
   mesh.matrixAutoUpdate = false;
@@ -162,11 +150,6 @@ export function createShades(world: Scene): Shades {
     },
     show(isShown) {
       mesh.visible = isShown && count > 0;
-    },
-    setLook(next) {
-      if (next === look) return;
-      look = next;
-      dressContact(material, fragmentShader, look);
     },
     dispose() {
       mesh.removeFromParent();

@@ -1,7 +1,5 @@
 /** The part of the renderer that needs no graphics card, and a few things made of plain bars to put into it. */
 import { Matrix4, Object3D, PerspectiveCamera, Scene, Vector3 } from 'three';
-import { base } from '../../src/render/look/base/base';
-import type { Look } from '../../src/render/look/look';
 import { MeshBuilder } from '../../src/render/building/mesh';
 import { createMaterials } from '../../src/render/material/materials';
 import type { List, Pack } from '../../src/render/pack';
@@ -54,8 +52,8 @@ export function packOf(name: string, things: Record<string, ThingSpec>): Pack<So
   return { kind: 'solids', name, blocks, meta };
 }
 
-export function materialsFor(first: Look = base) {
-  return createMaterials({ hasMultiDraw: true, first, detail: LEVELS.high });
+export function materialsFor() {
+  return createMaterials({ hasMultiDraw: true, detail: LEVELS.high });
 }
 
 /** One range as the graphics card is told to draw it. */

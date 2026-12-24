@@ -324,7 +324,7 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 
 ## 7. Rendering
 
-- **One material for the world.** Every solid mesh carries, per vertex: position, normal, detail coordinates in metres, a material number and baked shade (ambient occlusion). A small table (from `src/data/specs/materials.json`, the single source for Blender and shader) turns the number into ink, roughness, metal, coat and grain. Colour variants replace table rows per instance. This keeps the style in one place, makes the three art treatments switchable (`render/look/*`), and lets furniture be drawn in a few batches.
+- **One material for the world.** Every solid mesh carries, per vertex: position, normal, detail coordinates in metres, a material number and baked shade (ambient occlusion). A small table (from `src/data/specs/materials.json`, the single source for Blender and shader) turns the number into ink, roughness, metal, coat and grain. Colour variants replace table rows per instance. This keeps the style in one place (`render/look/*`, 7.10), and lets furniture be drawn in a few batches.
 - **Labels** live in a texture array, one layer per product, 512 × 256. Every package shape maps its wrap to that rectangle. Goods are drawn instanced, one draw per shape and level of detail; units on far shelves use the light version.
 - **Signs and lettering** in the world are shapes, letter by letter (7.14); prices are instanced digits.
 - **Light:** one sun, an **irradiance volume** for everything else (sky through the real windows, bounce, lamps, with blocking by furniture), computed in a worker when the layout or the hour changes and blended over; an environment capture for gloss; contact shade under and inside furniture (7.5). No other real-time lights. Furniture, people and building throw shadows, packages do not. The shadow maps are grids that lean with the light, so that uprights are columns and shelves are rows and their shadows have straight edges: one map for the street and one for each kind of way into the rooms (front, glass roof, side street). A picture of the front of the house makes the edge of a patch of sun softer the further it is from its window. `src/render/sun.ts` explains it.
@@ -334,7 +334,7 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 
 **One picture.** The module `view` prepares it: it places the camera, follows rooms, furniture and lamps of the state, and works out sun, sky and exposure. Then come the `frame` hooks of goods, people and everything else, listed between `view` and `picture` in `src/modules.ts`. The module `picture` draws: shadow maps that are out of date, now and then the small picture that polished things mirror, the scene, the finishing pass.
 
-`ctx.view` (interface `View` in `src/render/view.ts`) offers `world` and `casters` (the scene, and what stops the sun), `materials`, `solids`, `furniture`, `doors`, `feet`, `volume`, `lamps`, `fittings`, `house`, `hour`, `camera`, `passes`, `marks`, `look`, `quality`. Rules for whoever adds a mesh of their own:
+`ctx.view` (interface `View` in `src/render/view.ts`) offers `world` and `casters` (the scene, and what stops the sun), `materials`, `solids`, `furniture`, `doors`, `feet`, `volume`, `lamps`, `fittings`, `house`, `hour`, `camera`, `passes`, `marks`, `quality`. Rules for whoever adds a mesh of their own:
 
 - `matrixWorld` is yours: nothing updates it. Whoever culls by hand sets `frustumCulled = false`.
 - What throws a shadow needs a second mesh in `casters` with `materials.get({ depth: true, … })`. After a movement call `ctx.view.touch(z, radius)`, or the shadow stays behind.
@@ -483,7 +483,7 @@ ctx.view.volume.brightnessAt(x, y, z);                 // [red, green, blue] of 
 - **Form.** Three textures, one per colour, four half floats per cell; x runs fastest, then z, then y, so that heights are layers. The four numbers c say what a **white, matt surface** facing n sends back: `c0 * n.x + c1 * n.y + c2 * n.z + c3`. Sun that arrives directly is not in it, the shader adds that; what it throws back is.
 - **Sampling.** The shader asks half a cell in front of the surface. Walls are two cells thick: each half holds the light in front of it, so nothing leaks and no corner goes dark. Beyond the box the light fades within half a metre to that of the street, `outsideLight()` in `light/sky.ts`; when a lamp shines out of the window, the pavement gets it from the volume.
 - **From the specs.** Boards, sides and backs stop light, a rack of wire stops a fifth, and things without boards are blocks up to their `sight`. A lamp much longer than wide is a line of light. `lamp.shines: 'around'` is for lamps without a shade; all others throw most of it down. A new piece needs nothing else. Our lamp in the street stands in `STREET_LAMPS` (`solver.ts`) and in `town.lamps`: whoever moves one moves both.
-- **Not honest on purpose.** Daylight counts for seven times more indoors, so that shop and street are both well lit in one picture. Lamps count for an eighth of their light by day, but in full where the day does not get to (`GLOOM` in `mixer.ts`): a room without windows needs its lamp at noon too. Surfaces send back less colour than they have, and less of the light of lamps, which keeps islands islands. Green and blue inks take warm light without most of its colour (`forInk()` in `material/shaders/light.ts`), so mint does not turn khaki.
+- **Not honest on purpose.** Daylight counts for seven times more indoors, so that shop and street are both well lit in one picture. Lamps count for an eighth of their light by day, but in full where the day does not get to (`GLOOM` in `mixer.ts`): a room without windows needs its lamp at noon too. Surfaces send back less colour than they have, and less of the light of lamps, which keeps islands islands. Green and blue inks take warm light without most of its colour (`cool` in `look/solid.ts`), so mint does not turn khaki.
 - **Where the street ends.** Bars, woodwork and glass in the outer quarter metre of an opening have the light of the street, like the front beside them; the inner quarter metre lies half way to the light of the room. `scene.ts` lists these cells as `mouths`, for every pane there is: a new window needs nothing. Only what is written into the volume is changed (`harmonics.ts`), never the light that goes through, so a room stays as bright as it was.
 - **Around a shade** (`lamp.shines` not `'around'`) half a metre of air has only light that has met a wall or the ceiling before (`solver.ts`), or the enamel would mirror the bulb that it hides.
 - **The first picture** waits for the first light; until then nothing is drawn. In test mode `advance()` waits for the fine one, so pictures are always the same.
@@ -621,17 +621,30 @@ ctx.view.doors.get('shop_door')?.move('door', angle);  // radians, within the li
 - The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked. What has the highlight `IN_HAND` (`finish.ts`) covers it and gets none: the hands, a solid after `hold(true)`, goods that were asked for as `'hand'` or `'basket'`.
 - Set `ctx.ui.pins.project` (9.1) with `ctx.view.eye`.
 
-### 7.10 Looks
+### 7.10 The look
 
-A look is a folder in `src/render/look` and a line in `look/list.ts`; `?look=<id>` starts with it, `ctx.view.useLook(id)` changes it. `Look` in `look/look.ts` describes all of it:
+There is one, in `src/render/look`: a product photograph from 1974 that one can walk into, in the low sun of a harbour far up in the north. `style.md` 1.7 says what it asks of things; this chapter says how it is made.
 
-- GLSL: `vec3 shade(Surface s, Light l)` and `vec4 shadeGlass(Surface s, Light l)`, `vec3 sky(vec3 direction)`, `vec3 finish(vec2 at)`. The structs are explained in `material/shaders/fragment.ts`; `calm(roughness, s)` keeps gloss from glittering on thin edges.
-- `hours`: sun, sky, exposure and lamps as keys over the day. `material(spec)`: other inks, varnish or grain per material. `grain`: grain pictures of its own. `shades`: what each ink turns into in the shade (`s.shadeInk`).
-- For lines, mist and a blurred far and near: `silhouettes: true` keeps normal and distance of every pixel (`shapeAt(at)` in `finish`; `shape` may keep something else), `softened: true` keeps the scene out of focus (`softAt(at, level)`). `rides: true` gives `s.own`, the place of a point on its own thing: a structure worked out from it moves and bends with a sleeve or a tin and needs no picture. `l.most` says where most light comes from and how much of it does. On everything but glass `s.opacity` is what `material` puts there, so a look can tell its stuffs apart. `uniforms` whose names begin with `uOwn`, `start()` and `stop()` for pictures of its own. `steps` for movement in steps.
-- `contact`: how the shade is drawn under and between things (`feet.ts`, `goods/shades.ts`), soft unless given. `follow(now, hour, lamps)` runs before every picture, for uniforms that change with the day or need to know where the lamps of the shop hang. `Light.around` and `Light.from` say how much light comes from all sides and from where most of it comes, before any ink is asked.
-- `print` works with colours as they appear on the screen: its `shade` divides them by the exposure, its `finish` multiplies again. So a border between two inks stays where it is while eyes get used to the light.
-- **`model`, the model town:** `kinds.ts` sorts every material into one of thirteen stuffs (paint, wood, foil, cloth, skin, card …), `shade.ts` treats each in its own way, `hours.ts` changes only the keys at which the lamp beside the table stands elsewhere than the sun. Its grain pictures come from `python art/textures/model/build.py [names] --sheet a.png`, whose functions lie in `handmade.py`; a grain it does not have is that of every look. The lamp before each shop front has a middle (`lampAt`): whoever adds a room with a front of its own adds it there.
-- `src/render/review/lines.ts` uses all of these at once, to prove that they work: `?look=review_lines` on the review page.
+| File | What it says |
+|---|---|
+| `solid.ts` | everything solid on medium and high: ambient, sun, shade that turns indigo, print that is never burnt out, wool, hair, varnish, wax, metal, the glass of lamps. `throughRoom()` is the air between thing and eye. Goods have a polish of their own in it (`polishOfGoods`), without the picture of the room |
+| `plain.ts` | the same `solid()` for low: one short path through all kinds of surface, with the same inks, shade and hold on print. Whoever changes a colour in `solid.ts` looks here too |
+| `skin.ts` | skin and eyes: light that goes in and comes out red, fill for faces with the window behind them, more of it for dark skin |
+| `glass.ts` | panes, bottles, jars |
+| `room.ts` | what the volume tells about a place (`Room`: mean, main direction, share, `bright`), `developed()` (the film: gold in the sun and blue in the shade by day, amber under lamps and indigo beyond them at night), `poolAt()` (the edge of a lamp's light), `inStreet()` (sky, street lamps, and what sunlit paving throws back at the foot of a wall), `inCorner()` |
+| `front.ts` | windows and street as polished things mirror them, by formula |
+| `sky.ts`, `finish.ts` | painted sky and clouds; film curve, a red hem around lamps, grain |
+| `day.ts`, `hours.ts` | the keys of the day (sun, sky, street, exposure, lamps), and the way between them |
+| `kinds.ts` | which materials take light in a way of their own. The kind travels in front of the point of `metal`: cloth 2, floor 4, hair 6, matt 8, eye 10, paint 12, lamp 14 |
+| `look.ts` | uniforms, and `follow(now, lamps)`, which sets them before every picture: `uDay`, up to eight lamps of the shop (`uPools`), and everything that follows from the hour alone, so that no pixel works it out again; `seenFrom(eye)`: is it in the shop or in the street |
+
+- **The socket** is `vec3 shade(Surface s, Light l)`, `vec4 shadeGlass(Surface s, Light l)`, `vec3 sky(vec3 direction)` and `vec3 finish(vec2 at)`; the structs are explained in `material/shaders/fragment.ts`. `calm(roughness, s)` keeps gloss from glittering on thin edges; `s.bend` says how much a surface turns within the pixel.
+- **What only some things need** stands behind `ONLY_IF(…)`, a loop that runs once or not at all. A plain `if` around arithmetic costs both ways on many drivers. What medium and high have and low has not stands in `#ifdef GLOSS`: windows and lamps that are mirrored sharply, brush marks, grain that one feels, ripples in the sun, pools of light with an edge, the hem around lamps.
+- **What is alike for many pixels** is asked for once: by the hour in `look.ts`, and for goods at their corners. `volumeAt()` runs in the vertex shader for everything in a shelf, because a cell of the volume is three times as wide as a tin.
+- **Inside and outside** (`outdoors`, 0 or 1) are treated apart: in the street lamps and sky are enough, indoors the volume tells everything. The shop seen from the dark street is a third case, `uLantern`: one warm lamp behind the panes. It depends on where the eye stands, so from inside nothing changes.
+- **Knowing a colour.** Eyes know the colour of milk in any light. `known` is how much of the colour of the light is left out: 0.2 for walls and floor, 0.5 for cloth, 0.7 for hair, 0.6 by day and 0.88 at night for print. Whoever finds something too orange or too blue turns this and not the ink.
+- **Grain pictures** are made by `python art/textures/build.py [names] --sheet a.png`.
+- **To change it:** look at `node tools/milestone.mjs --set looks`, at faces at the counter and at labels in the sun before and after. `node tools/perf.mjs` says what it costs.
 
 ### 7.11 What it costs
 
@@ -639,18 +652,18 @@ Budget: 250 draw calls, 900,000 triangles, 260 MB of textures, 6 ms of script, e
 
 Within that, two limits of their own, counted apart in the same picture: 300 solids with the house around them take at most 25 draw calls (17 now, 11 at low), and the street behind them at most 20 at high and medium and 10 at low for all passes together, of which at most 12 for the eye (15, 10 and 8 now). A picture for which the sun has moved draws all its maps again: then the street takes up to 18 at high and medium and 12 at low, two more than its limit, and the test does not see that.
 
-Fetches of an opaque pixel indoors: 3 volume, 1 grain or label, 1 mirror, 1 front of the house, 2 shadow map, so never more than 8. In the street the front falls away, in the shade of a wall all of the sun does. Counted in pictures, at most and on average:
+Fetches of an opaque pixel indoors: 3 volume (goods take them at their corners), 1 grain or label, 1 for what peels or grows moss, 1 mirror, 1 front of the house, 2 shadow map, so never more than 8. In the street the front falls away, in the shade of a wall all of the sun does. Counted in pictures, at most and on average:
 
 | Variant | high, medium | low |
 |---|---|---|
-| plain and `batched` (rooms, furniture) | 8 (6.0) | 6 (4.7) |
-| `instanced` + `labels` (goods) | 6 (5.5) | 5 (4.5) |
-| `batched` + `skinned` (people) | 7 (6.3) | 5 (4.7) |
-| `glass`, `twoSided` | 7 (7.0) | 5 (5.0) |
+| plain and `batched` (rooms, furniture) | 8 (5.4 and 6.6) | 6 (4.7 and 5.3) |
+| `instanced` + `labels` (goods) | 4 (3.3) | 3 (2.7) |
+| `batched` + `skinned` (people) | 6 (5.9) | 5 (4.9) |
+| `glass`, `twoSided` | 8 (5.9), 6 (5.8) | 6 (4.4), 5 (4.9) |
 | `depth`, `mark`, sky, `feet` | 0 | 0 |
-| finishing pass | 1, and 17 more while something is outlined | the same |
+| finishing pass | 1, 4 more while lamps are on, 17 more while something is outlined | 1, and the 17 |
 
-The table of materials is read per vertex: 3 fetches, 2 more for a chosen pattern, 6 for `batched`, 12 for `skinned`.
+The table of materials is read per vertex: 3 fetches, 2 more for a chosen pattern, 6 for `batched`, 12 for `skinned`, 3 of the volume for goods.
 
 Milliseconds for a shelf of labels at 960 × 540 without a graphics card, the best of two runs on four shared processors. No graphics card has been measured yet:
 
@@ -658,6 +671,12 @@ Milliseconds for a shelf of labels at 960 × 540 without a graphics card, the be
 |---|---|---|---|---|
 | high | 294 | 297 | 274 | 353 |
 | low | 254 | 244 | 222 | 278 |
+
+What the look costs above a plain one (matt body, one gloss, no colour in the shade), in the same run at 640 × 360, drawn by the processor, for the eight views, the shop at 21:00 and the street at 13:00: high +1 to +14 %, low −10 to +3 %. What that rests on:
+
+- An early `return` or a plain `if` does not keep the rest from being worked out, here and on some drivers: what only a few pixels need stands in `ONLY_IF`, its textures too.
+- Whatever follows from the hour alone is a uniform (`look.ts`).
+- Low has a `solid()` of its own (`plain.ts`). Half of its price was never in the colours but in relief, grain of the film and pictures of wear that nobody saw.
 
 Building the house anew takes 40 to 60 ms of script for shop and back room, with all its boards, mouldings and letters: once when something is bought or painted, never while a colour is being chosen.
 
@@ -1027,7 +1046,7 @@ interface TestApi {
 | `tools/day` | Does a whole day work in the page: every command answered as in Node, the same world to the last digit every two minutes and at the end, every action heard, a save that goes on? With a picture of each moment |
 | `tools/hands` | Can a person do it with mouse and keyboard only, from the title to the second morning, with the pointer lock and without? |
 | `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; stuck, broke, idle? |
-| `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
+| `tools/milestone` | How does it look? The same views each time beside those of the time before. `--set looks` takes the eight views the look is judged by, with the same people and goods every time |
 | `tools/strip` | How does it move? |
 | `tools/ladder` | What there is to buy in the first year, from which day and for how much, and who can afford it when: the plan in `tools/lib/ladder.mjs`, which a test holds the data against |
 | `tools/play` | For somebody who plays by writing (`docs/briefs/critic.md`): a page stays open and takes orders in plain words, "look 30 0; walk ahead 1.5; film pour 12 0.1 ( hold left 1.2 ); sounds". Real mouse and keys, nothing told that is not to be seen or heard |

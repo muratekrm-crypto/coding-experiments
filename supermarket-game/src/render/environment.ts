@@ -6,6 +6,7 @@ import {
   CubeCamera, HalfFloatType, LinearMipmapLinearFilter, Vector3, WebGLCoordinateSystem, WebGLCubeRenderTarget,
   type PerspectiveCamera, type Scene, type WebGLRenderer,
 } from 'three';
+import { seenFrom } from './look/look';
 import type { WorldUniforms } from './material/materials';
 
 export interface Box {
@@ -76,7 +77,7 @@ export function createEnvironment(uniforms: WorldUniforms): Environment {
       }
       if (side === SIDES) return;
       eye.copy(uEye.value);
-      uEye.value.set(...at);
+      seenFrom(uEye.value.set(...at));
       if (isUrgent) while (side < SIDES) capture(renderer, world);
       else capture(renderer, world);
       uEye.value.copy(eye);

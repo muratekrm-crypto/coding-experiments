@@ -1,3 +1,5 @@
+import { volumeShader } from './light';
+
 /**
  * Vertex shader of everything solid. Where a point stands and which colours it has comes from one of three places:
  * BATCHED reads a texture per piece, INSTANCED reads attributes per instance, otherwise the points say so themselves.
@@ -136,23 +138,22 @@ out vec3 vNormal;
 out vec2 vUv;
 out vec3 vInk;
 out vec3 vSecond;
-#ifdef SHADES
-uniform vec3 uShades[INKS];
-out vec3 vShade;
-out vec3 vSecondShade;
-#endif
 out vec4 vSurface;                 // roughness, metal, coat, opacity
 out vec4 vGrain;                   // layer, strength, kind, 1 / metres it reaches; with labels: layer, water, height, 1 + the gloss it keeps or 0
 out vec4 vTone;                    // openness, edge, glow, highlight
 flat out float vPiece;
-#ifdef OWN
-out vec3 vOwn;
-#endif
 #ifdef SHELVED
 out vec4 vShelf;                   // metres: behind the front edge, up to the board, up to the top of what is before it, forward to that
 out vec4 vFacing;                  // normal in its own frame, height above its foot
 flat out vec4 vBeside;             // what stands left, right and on top; free corners: 1 left, 2 right
 flat out vec2 vFront;              // where its front looks, along x and z of the world
+// The light of the volume. Its cells are three times as wide as a tin, so the corners are enough, and thousands of pixels
+// are spared three fetches each.
+out vec4 vRed;
+out vec4 vGreen;
+out vec4 vBlue;
+out float vOutdoors;
+${volumeShader}
 #endif
 
 uniform float uTime;
@@ -195,9 +196,6 @@ void main() {
 #ifndef DEPTH
   vPiece = dice(piece.number);
   vPosition = world;
-#ifdef OWN
-  vOwn = position;
-#endif
   vNormal = normalize(mat3(piece.place) * away);
 
   int number = int(mat.x + 0.5);
@@ -225,19 +223,12 @@ void main() {
   }
   vInk = inkOf(ink);
   vSecond = other > -0.5 ? inkOf(other) : vInk;
-#ifdef SHADES
-  vShade = uShades[int(ink + 0.5)];
-  vSecondShade = other > -0.5 ? uShades[int(other + 0.5)] : vShade;
-#endif
 
   vSurface = vec4(first.zw, second.x, third.z);
   // Worn: here the edge says how far the second ink shows through, polished by hands and feet.
   float edge = mat.z / 255.0;
   if ((flags & 16) != 0) {
     vInk = mix(vInk, vSecond, edge);
-#ifdef SHADES
-    vShade = mix(vShade, vSecondShade, edge);
-#endif
     vSurface.x *= 1.0 - 0.3 * edge;
     edge = 0.0;
   }
@@ -269,6 +260,11 @@ void main() {
   int beside = int(iShelf.w + 0.5);
   vBeside = vec4(vec2(beside & 15, (beside >> 4) & 15) / 15.0, (beside >> 8) & 1, beside >> 9);
   vFront = normalize(piece.place[2].xz);
+  mat3x4 volume = volumeAt(world, vNormal);
+  vRed = volume[0];
+  vGreen = volume[1];
+  vBlue = volume[2];
+  vOutdoors = outdoors;
 #endif
   float glow = second.y * piece.look.y;
   if ((flags & 2) != 0) glow = max(glow, piece.look.y);

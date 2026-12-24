@@ -68,6 +68,14 @@ Then `slats`, `tongue_groove`, `grid`, `basket`, `cloth`, `surface` for free sha
 
 Openness is baked into the points: 1 in the open, less where the piece, the floor or the wall behind it (`stands="wall"`, or `"hung"` for what hangs there without touching the floor) covers the sky. Large faces get extra loops where shade changes; you only see to it that the budget has room for them. If a corner shows no soft dark line, things do not really touch, or the budget is used up.
 
+## Five lines about the light (`style.md` 1.7 has all ten)
+
+- **Choose a material for what the thing is made of, not for its colour.** Enamel, painted wood, bare wood, card, cloth and metal each take light in their own way, and the name decides it.
+- **One small glossy place, the rest matt.** Large faces have a roughness of 0.45 and more, unless they are enamel, glass or tile. Metal deep in a shelf is `tinplate`, or it turns black.
+- **Paint no light and no shade.** Shade turns an ink towards indigo by itself: never choose a darker ink for the underside or the back.
+- **What shines is seen to shine:** a bulb or an inner side of `lamp_glass` with `flags=LAMP` that one sees from where people stand.
+- **An edge below 3 mm glitters at 2 m.** Make it thicker or leave it out; grain is gone at 5 m, so what counts there is outline and ink.
+
 ## Typical mistakes
 
 - **Faces nobody sees.** Two boards that touch each hide a face: name it, `hide="left right back"`. The checker complains if a hidden face can be seen after all.

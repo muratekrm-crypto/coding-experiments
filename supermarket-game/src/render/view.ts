@@ -19,8 +19,7 @@ import { createGovernor } from './governor';
 import { createLamps, type Lamps } from './lamps';
 import type { HourNow } from './look/hours';
 import { createLight, type Light } from './light/light';
-import { looks } from './look/list';
-import type { Look } from './look/look';
+import { follow as followHour } from './look/look';
 import type { Materials } from './material/materials';
 import { loadPack, type Pack } from './pack';
 import type { PassHook } from './passes';
@@ -84,8 +83,6 @@ export interface View {
   readonly marks: Set<unknown>;
   /** Something that stops the sun has moved: at z, with this radius, or anywhere. Solids say so by themselves. */
   touch(z?: number, radius?: number): void;
-  readonly look: Look;
-  useLook(id: string): void;
   /** What the present level draws. */
   readonly quality: Quality;
   /** Frees everything on the graphics card. */
@@ -124,15 +121,13 @@ export const view: Module = {
 
   async init(ctx) {
     const wanted = new URLSearchParams(location.search);
-    let look = findLook(wanted.get('look') ?? (looks[0] as Look).id);
-    const engine = start(ctx, look);
+    const engine = start(ctx);
     const { materials, world, casters, renderer, eye, sun, environment, passes, marks } = engine;
     const shapes = createShapes();
-    const [packs] = await Promise.all([Promise.all(solidPacks.map((name) => loadPack<SolidsMeta>(`packs/${name}.wasm`))), engine.grain.load(look.grain)]);
+    const [packs] = await Promise.all([Promise.all(solidPacks.map((name) => loadPack<SolidsMeta>(`packs/${name}.wasm`))), engine.grain.load()]);
     for (const pack of packs) shapes.add(pack);
     const solids = createSolids({ name: 'solids', shapes, materials, world, casters, passes, marks });
     const feet = createFeet(world);
-    feet.setLook(look);
     const furniture = createFurniture(solids, feet, () => ctx.settings.get('lessMotion'));
     const doors = createDoors(solids);
     const alphabet = createAlphabet(packs.find(({ name }) => name === 'letters') as Pack<LettersMeta>);
@@ -144,7 +139,7 @@ export const view: Module = {
     const lamps = createLamps();
     const camera = createCameraSocket(eye);
     const light = createLight({ renderer, uniforms: materials.uniforms, hourAt: (hour, target) => daylight.at(hour, target), onError: (error) => ctx.log.error('view.light', error) });
-    const daylight = createDaylight(engine, light, look);
+    const daylight = createDaylight(engine, light);
     parts = { engine, building, street, doors, furniture, signs, fittings, lamps, camera, daylight, light };
 
     ctx.view = {
@@ -157,16 +152,6 @@ export const view: Module = {
         return building.house;
       },
       touch: sun.touch,
-      get look() {
-        return look;
-      },
-      useLook(id) {
-        look = findLook(id);
-        engine.setLook(look);
-        daylight.setLook(look);
-        light.changeSky();
-        feet.setLook(look);
-      },
       get quality() {
         return engine.quality;
       },
@@ -221,7 +206,7 @@ export const view: Module = {
     const hour = moment.hour ?? clock.time / HOUR;
     const isOther = light.follow({ shop, house: building.house, layout: derived.layout, lamps: lamps.on, hour, dt });
     daylight.follow(hour, isOther, dt);
-    ctx.view.look.follow?.(daylight.now, hour, lamps.on);
+    followHour(daylight.now, lamps.on);
     building.setLamps(daylight.now.lamps * 0.8 * moment.sign, daylight.now.lamps * 0.8 * moment.lamps);
     fittings.follow(building.house, shop, derived.layout, clock, daylight.now.lamps * moment.sign, moment.out);
     street.follow({ hour, strength: daylight.now.lamps, time: ctx.settings.get('lessMotion') ? 0 : engine.materials.uniforms.uTime.value, eye: engine.eye, ...ourLights(building.house, lamps.on), ...(moment.sign < 0.5 && { signs: [] }) });
@@ -269,9 +254,9 @@ async function photograph(ctx: Ctx, engine: Engine): Promise<void> {
 }
 
 /** Without a graphics card nothing can be shown. Then at least it is said why. */
-function start(ctx: Ctx, look: Look): Engine {
+function start(ctx: Ctx): Engine {
   try {
-    return createEngine({ root: ctx.root, look, quality: LEVELS.high, log: ctx.log, isTest: ctx.test !== null });
+    return createEngine({ root: ctx.root, quality: LEVELS.high, log: ctx.log, isTest: ctx.test !== null });
   } catch (error) {
     const note = document.createElement('p');
     note.className = 'no-picture';
@@ -308,10 +293,4 @@ function followQuality(ctx: Ctx, engine: Engine, forced: string | null): (level:
     last = time;
   };
   return use;
-}
-
-function findLook(id: string): Look {
-  const found = looks.find((one) => one.id === id);
-  if (!found) throw new Error(`There is no look "${id}". There are: ${looks.map((one) => one.id).join(', ')}`);
-  return found;
 }

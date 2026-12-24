@@ -10,17 +10,9 @@ import {
 import { grains } from '../../data/index';
 import { createScreen } from '../screen';
 
-/** Pictures of a look of its own, for some of the grains. The others stay as they are. */
-export interface GrainSet {
-  /** Under public/, for example `tex/enamel`. */
-  folder: string;
-  /** Names from "grains" in materials.json. For each there is `<folder>/<name>.webp`, 1024 × 1024, made like those of art/textures. */
-  layers: readonly string[];
-}
-
 export interface Grain {
-  /** Loads what is missing and shows the new set when all of it is there. Until the first one, surfaces are plain. */
-  load(set?: GrainSet): Promise<void>;
+  /** Loads the pictures and shows them when all are there. Until then surfaces are plain. */
+  load(): Promise<void>;
   /** Texels along each side of a layer. */
   setSize(size: 256 | 512): Promise<void>;
   /** The array was lost with its context: makes it again from the pictures in memory. */
@@ -66,9 +58,8 @@ export function createGrain(renderer: WebGLRenderer, slot: IUniform<DataArrayTex
 
   let target: WebGLArrayRenderTarget | null = null;
   let size: 256 | 512 = 512;
-  let wanted: GrainSet | undefined;
   /** What is shown or on its way, and when it is there. */
-  let coming: { set: GrainSet | undefined; size: number; done: Promise<void> } | null = null;
+  let coming: { size: number; done: Promise<void> } | null = null;
   /** Counts what was asked for: only the last wish is fulfilled. */
   let wish = 0;
 
@@ -84,10 +75,9 @@ export function createGrain(renderer: WebGLRenderer, slot: IUniform<DataArrayTex
     return loading;
   }
 
-  async function make(set: GrainSet | undefined): Promise<void> {
+  async function make(): Promise<void> {
     const mine = ++wish;
-    const own = new Set(set?.layers);
-    const files = grains.map((name) => fetchPicture(`${own.has(name) ? (set as GrainSet).folder : FOLDER}/${name}.webp`));
+    const files = grains.map((name) => fetchPicture(`${FOLDER}/${name}.webp`));
     const blobs = await Promise.all(files);
     if (mine !== wish) return;
     const next = new WebGLArrayRenderTarget(size, size, grains.length, {
@@ -129,8 +119,8 @@ export function createGrain(renderer: WebGLRenderer, slot: IUniform<DataArrayTex
 
   /** Makes the array anew if it is not what it should be. */
   async function update(): Promise<void> {
-    if (coming?.set === wanted && coming?.size === size) return coming.done;
-    const next = { set: wanted, size, done: make(wanted) };
+    if (coming?.size === size) return coming.done;
+    const next = { size, done: make() };
     coming = next;
     try {
       await next.done;
@@ -141,10 +131,7 @@ export function createGrain(renderer: WebGLRenderer, slot: IUniform<DataArrayTex
   }
 
   return {
-    load(set) {
-      wanted = set;
-      return update();
-    },
+    load: update,
     async setSize(edge) {
       size = edge;
       if (coming) await update();

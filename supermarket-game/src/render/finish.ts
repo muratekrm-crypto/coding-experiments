@@ -1,7 +1,7 @@
 /** The last step of every picture: from the light of the scene to colours on the screen, with the outline around what is marked. */
 import { Camera, Scene, Vector2, Vector3, type IUniform, type Texture, type WebGLRenderer } from 'three';
-import type { Look } from './look/look';
-import { swapLook } from './look/swap';
+import { finish as film } from './look/finish';
+import { uniforms as look } from './look/look';
 import { inkColour } from './material/inks';
 import { glass, glassShader } from './overlay/glass';
 import { createScreen } from './screen';
@@ -17,7 +17,6 @@ export const exposure: IUniform<number> = { value: 1 };
 
 export interface FinishUniforms {
   uScene: IUniform<Texture | null>;
-  uShapes: IUniform<Texture | null>;
   /** Pixels of the finished picture. */
   uSize: IUniform<Vector2>;
   uExposure: IUniform<number>;
@@ -29,7 +28,8 @@ export interface FinishUniforms {
 
 export interface Finish {
   readonly uniforms: FinishUniforms;
-  setLook(look: Look): void;
+  /** Softness around lamps, from smaller pictures of the scene. */
+  setGloss(hasGloss: boolean): void;
   /** Onto the canvas. */
   draw(renderer: WebGLRenderer): void;
   dispose(): void;
@@ -45,13 +45,12 @@ void main() {
 }
 `;
 
-const fragmentShader = (look: string) => /* glsl */ `
+const fragmentShader = /* glsl */ `
 precision highp float;
 precision highp int;
 in vec2 vAt;
 layout(location = 0) out vec4 oColour;
 uniform sampler2D uScene;
-uniform sampler2D uShapes;
 uniform vec2 uSize;
 uniform float uExposure;
 uniform float uTime;
@@ -59,20 +58,10 @@ uniform vec3 uOutline;
 uniform float uOutlineWidth;
 
 vec4 sceneAt(vec2 at) {
-  return texture(uScene, at);
+  return textureLod(uScene, at, 0.0);
 }
 
-/** The same, softer with every level: 1 is half as sharp, 5 is a wash of light. Needs Look.softened. */
-vec4 softAt(vec2 at, float level) {
-  return textureLod(uScene, at, level);
-}
-
-/** What the look has written down about the surface there: see Look.shape. Needs Look.silhouettes. */
-vec4 shapeAt(vec2 at) {
-  return texture(uShapes, at);
-}
-
-${look}
+${film}
 
 ${glassShader}
 
@@ -97,44 +86,39 @@ void main() {
     colour = mix(colour, uOutline, markedAround(uOutlineWidth) * free);
   }
   if (uGlass.x > 0.0) colour = clamp(theatre(colour, vAt), 0.0, 1.0);
-  vec3 shown = mix(colour * 12.92, 1.055 * pow(max(colour, 1e-6), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, colour));
+  // The steps of the screen, with roots instead of a power: nobody can tell, and it is drawn for every pixel.
+  vec3 root = sqrt(colour);
+  vec3 root4 = sqrt(root);
+  vec3 shown = mix(colour * 12.92, 0.66665 * root + 0.67889 * root4 - 0.32142 * sqrt(root4) - 0.02424 * colour, step(0.0031308, colour));
   // Less than one step of the screen, so that skies show no bands.
   float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
   oColour = vec4(shown + dither / 255.0, 1.0);
 }
 `;
 
-export function createFinish(first: Look): Finish {
+export function createFinish(): Finish {
   const uniforms: FinishUniforms = {
     uScene: { value: null },
-    uShapes: { value: null },
     uSize: { value: new Vector2(1, 1) },
     uExposure: exposure,
     uTime: { value: 0 },
     uOutline: { value: new Vector3(...inkColour('lamp')) },
     uOutlineWidth: { value: 0 },
   };
-  const screen = createScreen('finish', { ...uniforms, ...glass });
+  const screen = createScreen('finish', { ...uniforms, ...glass, uDay: look.uDay });
   const { material, geometry } = screen;
   const scene = new Scene();
   scene.matrixWorldAutoUpdate = false;
   scene.add(screen);
   const camera = new Camera();
-  material.vertexShader = vertexShader;
-
-  let look: Look | null = null;
-
-  function setLook(next: Look): void {
-    swapLook(material, look, next);
-    look = next;
-    material.fragmentShader = fragmentShader(look.finish);
-    material.needsUpdate = true;
-  }
-  setLook(first);
+  Object.assign(material, { vertexShader, fragmentShader });
 
   return {
     uniforms,
-    setLook,
+    setGloss(hasGloss) {
+      material.defines = hasGloss ? { GLOSS: 1 } : {};
+      material.needsUpdate = true;
+    },
     draw(renderer) {
       renderer.setRenderTarget(null);
       renderer.render(scene, camera);

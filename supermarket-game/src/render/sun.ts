@@ -70,6 +70,8 @@ const SPREAD = 0.0115;
 /** A wall keeps so many texels away from its own shadow, but never more than so many metres. */
 const KEEP = 3;
 const FURTHEST = 0.03;
+/** The fronts across the street lie flat on their map: nearer than this they are full of fine lines. Nobody comes close enough to see the gap. */
+const KEEP_ACROSS = 6;
 /** Metres a shadow three metres long may be behind the sun. */
 const BEHIND = 0.003;
 
@@ -135,7 +137,7 @@ export function createSun(uniforms: WorldUniforms, startSize: number): Sun {
     const tile = (uSunTiles.value[i] as Vector4).set(left / 2, lower / height(), right / 2, upper / height());
     toTile.makeScale(tile.z - tile.x, tile.w - tile.y, 1).setPosition(tile.x, tile.y, 0);
     (uSunMaps.value[i] as Matrix4).multiplyMatrices(toTile, maps[name]);
-    uSunKeep.value[i] = Math.min(FURTHEST, KEEP * texel);
+    uSunKeep.value[i] = name === 'across' ? KEEP_ACROSS * texel : Math.min(FURTHEST, KEEP * texel);
   }
 
   /**

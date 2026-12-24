@@ -5,8 +5,8 @@
  *     node tests/render/browser.mjs variants costs        only these parts
  *     node tests/render/browser.mjs rounds --rounds 200    60 unless given: what is left behind once shows in those too
  *
- * variants   every way to draw a thing, in both looks and on all levels: no message, and within the budgets
- * rounds     furniture, rooms, looks and exhibits come and go, the context is lost, the window changes: nothing stays behind
+ * variants   every way to draw a thing, on all levels: no message, and within the budgets
+ * rounds     furniture, rooms, levels and exhibits come and go, the context is lost, the window changes: nothing stays behind
  * costs      texture fetches per pixel, and what a picture takes here: whole, without sun shadows, without the finishing pass
  */
 import { parseArgs } from 'node:util';
@@ -48,41 +48,38 @@ async function play(options, script) {
 
 async function variants() {
   await play({ query: { test: 1, stage: 'furniture' }, width: 640, height: 360 }, async (page) => {
-    for (const look of ['enamel', 'review_lines']) {
-      for (const level of ['high', 'medium', 'low']) {
-        const seen = await page.evaluate(async ([id, quality]) => {
-          await __sc.look(id);
-          await __sc.quality(quality);
-          const all = {};
-          const { world, casters, eye } = __sc.view;
-          // Whatever is drawn says so itself. A mesh of the street without its name would count among the solids.
-          const street = { all: 0, eye: 0 };
-          const count = (_renderer, _scene, camera) => {
-            street.all++;
-            if (camera === eye) street.eye++;
-          };
-          for (const scene of [world, casters]) scene.traverse((thing) => void (thing.name.startsWith('street ') && (thing.onBeforeRender = count)));
-          for (const what of ['crowd', 'labels', 'materials', 'variants', 'shop']) {
-            await __sc.furniture.show(what);
-            // The first picture also makes programs and takes in the whole room for reflections.
-            await __sc.advance(0.2, { fps: 5 });
-            Object.assign(street, { all: 0, eye: 0 });
-            await __sc.advance(0.2, { fps: 5 });
-            all[what] = { ...__sc.perf(), street: street.all, streetForEye: street.eye };
-          }
-          return all;
-        }, [look, level]);
-        const most = (key) => Math.max(...Object.values(seen).map((perf) => perf[key]));
-        const solids = seen.crowd.calls - seen.crowd.street;
-        check(
-          Object.entries(BUDGET).every(([key, limit]) => most(key) <= limit) && solids <= SOLIDS && seen.crowd.level === level,
-          `${look}, ${level}: 300 solids in ${solids} calls without the street; at most ${most('calls')} calls, ${most('triangles')} triangles, ${most('textureMB')} MB, ${most('programs')} programs, ${most('script')} ms of script`,
-        );
-        check(
-          most('streetForEye') > 0 && most('street') <= STREET[level] && most('streetForEye') <= STREET.eye,
-          `${look}, ${level}: the street in at most ${most('street')} calls, ${most('streetForEye')} of them for the eye`,
-        );
-      }
+    for (const level of ['high', 'medium', 'low']) {
+      const seen = await page.evaluate(async (quality) => {
+        await __sc.quality(quality);
+        const all = {};
+        const { world, casters, eye } = __sc.view;
+        // Whatever is drawn says so itself. A mesh of the street without its name would count among the solids.
+        const street = { all: 0, eye: 0 };
+        const count = (_renderer, _scene, camera) => {
+          street.all++;
+          if (camera === eye) street.eye++;
+        };
+        for (const scene of [world, casters]) scene.traverse((thing) => void (thing.name.startsWith('street ') && (thing.onBeforeRender = count)));
+        for (const what of ['crowd', 'labels', 'materials', 'variants', 'shop']) {
+          await __sc.furniture.show(what);
+          // The first picture also makes programs and takes in the whole room for reflections.
+          await __sc.advance(0.2, { fps: 5 });
+          Object.assign(street, { all: 0, eye: 0 });
+          await __sc.advance(0.2, { fps: 5 });
+          all[what] = { ...__sc.perf(), street: street.all, streetForEye: street.eye };
+        }
+        return all;
+      }, level);
+      const most = (key) => Math.max(...Object.values(seen).map((perf) => perf[key]));
+      const solids = seen.crowd.calls - seen.crowd.street;
+      check(
+        Object.entries(BUDGET).every(([key, limit]) => most(key) <= limit) && solids <= SOLIDS && seen.crowd.level === level,
+        `${level}: 300 solids in ${solids} calls without the street; at most ${most('calls')} calls, ${most('triangles')} triangles, ${most('textureMB')} MB, ${most('programs')} programs, ${most('script')} ms of script`,
+      );
+      check(
+        most('streetForEye') > 0 && most('street') <= STREET[level] && most('streetForEye') <= STREET.eye,
+        `${level}: the street in at most ${most('street')} calls, ${most('streetForEye')} of them for the eye`,
+      );
     }
   });
 }
@@ -168,13 +165,12 @@ async function rounds() {
           await __sc.furniture.show(what);
           await __sc.advance(0);
         }
-        for (const look of ['review_lines', 'enamel']) await __sc.look(look);
         for (const level of ['low', 'high']) await __sc.quality(level);
         if (round === 0) result.before = now();
       }
       return { ...result, after: now() };
     }, [turns, counts]);
-    same(`${turns} rounds of exhibits, looks and levels`, before, after);
+    same(`${turns} rounds of exhibits and levels`, before, after);
   });
 }
 

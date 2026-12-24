@@ -2,8 +2,8 @@
  * The shop windows as a formula. What a waxed board, a tin or an eye shows of them is worked out from where they really
  * are, bars and all, so no picture of them has to be fetched. All three are alike, see building/window.ts.
  */
-import { rooms, walls } from '../../../data/index';
-import { nth } from '../../street/nth';
+import { rooms, walls } from '../../data/index';
+import { nth } from '../street/nth';
 
 const windows = walls.all.filter(({ id }) => id === 'front').flatMap(({ openings }) => openings.filter(({ kind }) => kind === 'window')).toSorted((a, b) => a.from - b.from);
 const { from, to, sill, top } = nth(windows, 0);
@@ -38,13 +38,11 @@ const float BAR = ${number(POST)};
 
 /** Share of bright glass around this point of the window, for a picture of it that is out of focus by \`blur\` metres. */
 float glassAt(vec2 at, float left, float blur) {
-  float x = at.x - left - ${number((to - from) / 2)};
-  float side = ${number((to - from) / 2 - POST)};
-  float whole = (smoothstep(-blur, blur, x + side) - smoothstep(-blur, blur, x - side)) * (smoothstep(-blur, blur, at.y - SILL) - smoothstep(-blur, blur, at.y - HIGHEST));
+  float x = abs(at.x - left - ${number((to - from) / 2)});
   float bars = 1.0 / (1.0 + 16.0 * blur);
-  float thin = min(blur, 0.024);
-  whole *= 1.0 - bars * (1.0 - smoothstep(0.028 - thin, 0.028 + blur, abs(abs(x) - 0.5 * EVERY)));
-  return whole * (1.0 - bars * (1.0 - smoothstep(0.022 - thin, 0.022 + blur, abs(at.y - ${number(TRANSOM + 0.022)}))));
+  // Straight ramps for soft edges: on something round and waxed nobody can tell.
+  vec4 edges = clamp(vec4(${number((to - from) / 2 - POST)} - x, ${number((HIGHEST - sill - POST) / 2)} - abs(at.y - ${number((HIGHEST + sill + POST) / 2)}), abs(x - 0.5 * EVERY) - 0.028, abs(at.y - ${number(TRANSOM + 0.022)}) - 0.022) * (0.6 / blur) + 0.5, 0.0, 1.0);
+  return edges.x * edges.y * (1.0 - bars + bars * edges.z) * (1.0 - bars + bars * edges.w);
 }
 
 /** What lies in this direction. x: light of a window, y: the dark wall that it is in. */
@@ -54,19 +52,17 @@ vec2 frontIn(vec3 position, vec3 ray, float roughness) {
   vec2 at = position.xy + ray.xy * way;
   float blur = way * roughness * roughness * 1.1 + 0.01;
   float ahead = smoothstep(0.02, 0.2, ray.z);
-  return vec2(glassAt(at, windowOf(position.x), blur), step(-0.1, at.y) * step(at.y, 3.3) * exp(-0.5 * blur)) * ahead;
+  return vec2(glassAt(at, windowOf(position.x), blur), step(-0.1, at.y) * step(at.y, 3.3) / (1.0 + 0.5 * blur)) * ahead;
 }
 
 /**
  * The same on painted wood. A brush leaves waves, and they show a window from far more places than a mirror would. So it lies
  * on every upright board as a soft bright shape with its bars in it, half as large as the window itself, and wanders while one walks.
  */
-float glassOn(vec3 position, vec3 ray) {
-  if (position.z > 0.2) return 0.0;
+vec2 onPaint(vec3 position, vec3 ray) {
   float left = windowOf(position.x);
   float x = 2.0 * position.x + 0.7 * (PANES - position.z) * ray.x / (max(ray.z, 0.0) + 0.35) + 0.25 * position.y - left;
-  x = mod(x, ${number(to - from + 2.6)}) + left;
-  return glassAt(vec2(x, 1.5 + 2.0 * (position.y - 0.7) + 0.3 * ray.y), left, 0.09) * smoothstep(-0.05, 0.2, ray.z);
+  return vec2(mod(x, ${number(to - from + 2.6)}) + left, 1.5 + 2.0 * (position.y - 0.7) + 0.3 * ray.y);
 }
 
 /** The colour behind the panes at this height of the ray: fronts in the sun, and the sky over them. */
@@ -84,6 +80,25 @@ vec3 streetIn(vec3 position, vec3 ray, float roughness) {
   float sun = max(uSun.y, 0.0);
   vec3 low = mix(0.3 * uHorizon + 0.3 * uSunColour * sun, 0.34 * uHorizon + 0.14 * uSunColour * sun, smoothstep(-blur, blur * 0.5, ray.y));
   return mix(low, sky * 1.15, smoothstep(roofs - blur, roofs + blur, ray.y));
+}
+
+/** Street lamps in enamel and glass: long upright streaks, as in the door of a car. */
+vec3 lampsIn(vec3 position, vec3 mirrored, float roughness) {
+  vec3 sum = vec3(0.0);
+  vec2 ray = mirrored.xz;
+  float level = max(length(ray), 0.05);
+  float sharp = 2.0 / max(roughness * roughness * roughness, 0.012);
+  for (int i = 0; i < uLampCount; i++) {
+    vec4 kind = uLamps[2 * i + 1];
+    // Lit windows leave no streak.
+    if (kind.w > 0.99) continue;
+    vec3 at = uLamps[2 * i].xyz - position;
+    float away = max(length(at.xz), 0.05);
+    float apart = mirrored.y / level - at.y / away;
+    float beside = max(1.0 - dot(ray, at.xz) / (level * away), 0.0) * sharp;
+    sum += kind.rgb * (1.0 - kind.w) / ((1.0 + beside * (1.0 + 0.5 * beside)) * (1.0 + 7.0 * apart * apart) * (1.0 + 0.03 * away * away));
+  }
+  return sum;
 }
 
 /** Old panes are not flat: each gathers the sun in one slow fold, and the more the further it falls. */

@@ -1,6 +1,6 @@
 # Small Change: style
 
-Rules for everything that is seen, read or heard. An asset that is good but breaks a rule here is not finished. Section 1.7 is filled in after the art trials; until then sections 1.1 to 1.6 bind all treatments.
+Rules for everything that is seen, read or heard. An asset that is good but breaks a rule here is not finished. Section 1.7 has the numbers.
 
 ## 1. The world
 
@@ -71,22 +71,38 @@ All colours come from these 34 inks. Tints and shades come from light, not from 
 | Cost against the plain look, drawn here by the processor | high +39 %, low +34 % | high +9 %, low +24 % | high +1 to 27 %, low +8 to 40 % |
 | 180 products, 64 pieces of furniture, 48 people | needs the right materials, nothing else | needs second inks and flatter labels | needs structure made for every single thing |
 
-**Why.** It is the only one in which light tells the hour, goods look as if one could buy them, and people look back at you. It asks nothing of an asset but the right materials, so it can be finished everywhere. Its danger is to look like anybody's toy advert. Against that it takes from the others:
+**Why.** It is the only one in which light tells the hour, goods look as if one could buy them, and people look back at you. It asks nothing of an asset but the right materials, so it can be finished everywhere. From Print it has shade that is another colour, lamps with an edge, a painted sky, and labels that never lose; from Model town cloth, handled metal, paint that shows the brush, and matt faces.
 
-1. *(Print)* **Shade is another colour, never a dirty one.** Walls out of the sun, the depth of a shelf and the folds of cloth go towards indigo and violet, not towards khaki and black; in the evening more than at noon.
-2. *(Print)* **After dark a lamp has a pool** with an edge one can see, on wall, floor and ceiling, and what lies beyond it is indigo.
-3. *(Print)* **The sky is painted:** flat clouds in two or three tones, pink and violet at dusk.
-4. *(Print)* **Labels never lose.** In any light at least the contrast of the plain look; in the far third of a view fewer tones and less gloss, so that near things step forward.
-5. *(Model town)* **Cloth is knitted, woven or felted** when it is an arm's length away, with a structure that rides on the garment.
-6. *(Model town)* **Rims, lids and foil are metal** that somebody has handled.
-7. *(Model town)* **Paint shows the brush,** calmly, along the board, and wears where hands and bags go.
-8. *(Model town)* **Faces are matt** like powder. Gloss is for eyes and the tip of a nose.
+**Ten rules for everybody who makes things.** The numbers are those of `materials.json`; the shader does the rest (`architecture.md` 7.10).
 
-Not taken: ink lines, halftone, light in steps, creased walls, movement on twos.
+1. **Light belongs to the game.** No light, no shade and no gloss is ever painted into a picture, an ink or a label. Baked openness is the only exception, and the kit makes it. The hour is told by light alone: long orange windows from the right at 7:30, short pale ones at 13:00, long golden ones from the left at 17:00, indigo with islands of amber at 21:00. Look at your thing at these four hours.
+2. **A material is chosen for what the thing is made of, never for its colour.** The name decides how it takes light:
 
-**To be repaired in Enamel itself:** labels that burn out in low sun; tins that are too dark; shaded walls that look greenish; hair and hats that turn orange under a lamp; dark skin that turns grey by day; the muddy window at dusk; the price: at most 15 % above the plain look on high, nothing on low.
+   | What it is | Material | Roughness | Coat | Metal |
+   |---|---|---|---|---|
+   | Sheet metal with a glassy skin: lamps, signs, scales | `enamel_*` | 0.30 | 0.6 | 0 |
+   | Painted furniture and doors | `wood_paint_*` | 0.50 | 0.15 | 0 |
+   | Bare wood | `wood_*` | 0.45 to 0.72 | up to 0.25 | 0 |
+   | Glazed clay, tiles | `ceramic`, `tile` | 0.20 | 0.7 to 0.8 | 0 |
+   | Moulded plastic | `plastic_*` | 0.36 to 0.44 | 0.15 to 0.4 | 0 |
+   | Walls, card, paper | `wall_paint`, `plaster`, `card`, `paper` | 0.72 to 0.94 | 0 | 0 |
+   | Clothes | `cotton`, `denim`, `wool`, `cloth_*`, `felt` | 0.88 to 0.96 | 0 | 0 |
+   | Hair | `hair_*` | 0.60 | 0.1 | 0 |
+   | Bare metal in the open | `steel`, `brass`, `chrome` | 0.18 to 0.45 | 0 | 0.7 to 1 |
+   | Metal that stands in a shelf | `tinplate`, `label_tin`, `foil` | 0.26 to 0.28 | 0 | 0.3 to 0.6 |
 
-*B17 replaces this chapter's lower half by ten rules with numbers for everybody who makes things for the game.*
+3. **Three glosses are enough in one thing:** something matt (0.8 and more), something between, and one small glossy place (0.3 and less) that the eye finds first. At most a fifth of its surface is glossy. Large faces, from a palm upwards, are never below 0.45 unless they are enamel, glass, tile or a polished counter.
+4. **Metal is either metal or not.** 0.7 to 1 in the open. Deep in a shelf a pure metal would mirror a dark corner and turn black: a third is enough there. Wire and tube thinner than 6 mm: `steel` or `brass`, never `chrome`.
+5. **Structure is for near.** Grain is complete up to a quarter of its reach and gone at the end of it: 5 m unless the material says otherwise, 6 m for cloth, 7 to 9 m for painted walls and furniture, 26 m for the floor, 45 m for cobbles. One repeat of it is 14 to 30 cm on clothes, 40 to 90 cm on furniture, 1 to 1.6 m on floors and walls. Whatever has to be recognised at 5 m is shape or ink, not grain.
+6. **Shade changes an ink, so leave it alone.** Out of the light an ink keeps its brightness and goes a third of the way to indigo by day and two thirds at night. White, cream and mint are allowed to be large because of that. Never choose a darker or greyer ink *because it stands in the shade*; on more than a palm nothing is darker than `soot`.
+7. **A label is print, never a lamp.** White on it is `milk`; the light on it is held below 1.22 (everything else in the sun goes up to 5), so that it is never burnt out. The name differs from its ground by at least 3 to 1 in brightness, the picture by 2 to 1. At 2 and 4 m, at 7:30, 13:00 and 21:00 it has to show at least the contrast of a plain, evenly lit print.
+8. **Skin is matt,** 0.52 to 0.58, without coat; only eyes (0.1) and the tip of the nose shine. Skin of every tone is judged at the counter with the window behind it, at 9:00, 13:00 and 21:00: eyes, brows and mouth can be read, and nothing in the face is grey or black.
+9. **What shines is seen to shine.** Every lamp has a bulb or an inner side of `lamp_glass` with `flags=LAMP`, and one of them can be seen from where people stand. A shade ends its light between 65 and 72 degrees from the vertical: what hangs or stands beyond that line belongs to the night, so place lamps in threes over goods and singly over people.
+10. **An edge is either seen or left out.** At 2 m a pixel is 2 mm wide: bevels, seams and wires below 3 mm glitter there. The light version of a thing keeps outline and ink and loses everything below 10 mm.
+
+**Not in this game:** ink lines, halftone over the picture, light in steps, creased walls, movement on twos, bloom around anything but a lamp.
+
+**What it may cost:** eight texture fetches per pixel, six on low; on high at most 15 % above the plain picture it was measured against, on low no more than that picture. Low is the same game with the same hours, inks and labels: it leaves out what polished things mirror, the brush in the paint and the edge of a pool of light, not what things are.
 
 ### 1.8 Budgets
 

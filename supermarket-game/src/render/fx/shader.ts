@@ -2,7 +2,7 @@
  * Dust and scraps. Each is one square with numbers that are written once, when it comes into being; where it is, how large
  * and how it lies follows from the time alone. Dust turns towards the eye, scraps tumble until they lie flat.
  */
-import { lightShader } from '../material/shaders/light';
+import { lightShader, volumeShader } from '../material/shaders/light';
 
 export const vertexShader = /* glsl */ `
 precision highp float;
@@ -11,6 +11,7 @@ uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform float uNow;
 uniform vec3 uFxInks[INKS];
+${volumeShader}
 ${lightShader}
 
 in vec2 position;
@@ -74,14 +75,16 @@ void main() {
   vec3 ink = uFxInks[int(iLook.z + 0.5)];
   mat3x4 volume = volumeAt(at, vec3(0.0, 0.3, 0.0));
   // Dust is seen because it catches the light from above, more of it than the ground below.
-  vec3 light = forInk(lightFrom(volume, normal), ink) * (isScrap ? 1.0 : 1.25);
+  vec3 light = lightFrom(volume, normal) * (isScrap ? 1.0 : 1.25);
   light += uSunColour * sunAt(at, vec3(0.0)) * (isScrap ? max(dot(normal, uSun), 0.0) : 0.7);
   if (uLampCount > 0 && outdoors > 0.0) {
     vec3 diffuse;
     vec3 gloss;
     outdoorLamps(at, normal, normal, 1.0, diffuse, gloss);
-    light += outdoors * mix(diffuse, forInk(diffuse, ink), 0.45);
+    light += outdoors * diffuse;
   }
+  // Half of the colour of the light is known and left out, as on everything small: see known in look/room.ts.
+  light = mix(light, vec3(dot(light, vec3(0.2126, 0.7152, 0.0722))), 0.5);
   vLook.rgb = ink * light;
   vAt = corner;
   if (!isScrap) vAt = position;
@@ -96,9 +99,6 @@ in vec2 vAt;
 flat in vec4 vLook;
 flat in vec3 vKind;
 layout(location = 0) out vec4 oLight;
-#ifdef SHAPES
-layout(location = 1) out vec4 oShape;
-#endif
 
 float dice(float number) {
   return fract(sin(number * 78.233) * 43758.5453);
@@ -131,8 +131,5 @@ void main() {
   }
   if (cover < 0.004) discard;
   oLight = vec4(colour * cover, cover);
-#ifdef SHAPES
-  oShape = vec4(0.0);
-#endif
 }
 `;

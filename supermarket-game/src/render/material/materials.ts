@@ -5,8 +5,8 @@ import {
 } from 'three';
 import { grains, street } from '../../data/index';
 import { CELL, UP } from '../light/scene';
-import type { Look } from '../look/look';
-import { swapLook } from '../look/swap';
+import { material as asSeen } from '../look/kinds';
+import { uniforms as ofLook } from '../look/look';
 import { INKS, inkColours } from './inks';
 import { depthShader, fragmentShader, markShader } from './shaders/fragment';
 import { vertexShader } from './shaders/vertex';
@@ -41,8 +41,6 @@ export interface WorldUniforms {
   uTime: IUniform<number>;
   uTable: IUniform<Texture>;
   uInks: IUniform<Float32Array>;
-  /** What the inks turn into in the shade, if the look says so. */
-  uShades: IUniform<Float32Array>;
   uGrain: IUniform<DataArrayTexture | Texture | null>;
   /** For meshes that are neither batched nor instanced: highlight, glow, openness, label. Own meshes bring their own. */
   uLook: IUniform<ArrayLike<number>>;
@@ -108,27 +106,24 @@ export interface Materials {
   readonly table: MaterialTable;
   /** The same material for the same variant, unless `own` brings uniforms of its own. Those who bring them dispose of it. */
   get(variant: Variant, own?: Record<string, IUniform>): RawShaderMaterial;
-  setLook(look: Look): void;
   setDetail(detail: ShaderDetail): void;
   /** All that exist, for the count of memory. */
   readonly all: ReadonlySet<RawShaderMaterial>;
   dispose(): void;
 }
 
-export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { hasMultiDraw: boolean; first: Look; detail: ShaderDetail }): Materials {
+export function createMaterials({ hasMultiDraw, detail: startDetail }: { hasMultiDraw: boolean; detail: ShaderDetail }): Materials {
   const table = createTable();
   const all = new Set<RawShaderMaterial>();
   const shared = new Map<string, RawShaderMaterial>();
-  let look = first;
   let detail = startDetail;
-  table.fill(look.material);
+  table.fill(asSeen);
 
   const uniforms: WorldUniforms = {
     uEye: { value: new Vector3() },
     uTime: { value: 0 },
     uTable: { value: table.texture },
     uInks: { value: inkColours() },
-    uShades: { value: inkColours(look.shades) },
     uGrain: { value: plainGrain() },
     uLook: { value: [0, 1, 1, 0] },
     uSun: { value: new Vector3(0, 1, 0) },
@@ -166,13 +161,12 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
     const { batched, instanced, skinned, labels, glass, twoSided, across, depth, mark } = variant;
     const flags: Record<string, boolean | undefined> = {
       BATCHED: batched, MULTI_DRAW: batched && hasMultiDraw, INSTANCED: instanced, SKINNED: skinned, LABELS: labels,
-      GLASS: glass, TWO_SIDED: twoSided || glass, DEPTH: depth, MARK: mark, GLOSS: detail.gloss, SHAPES: look.silhouettes,
-      SHADES: look.shades !== undefined, ACROSS: across, OWN: look.rides, SHELVED: instanced && labels && !depth && !mark,
+      GLASS: glass, TWO_SIDED: twoSided || glass, DEPTH: depth, MARK: mark, GLOSS: detail.gloss, ACROSS: across, SHELVED: instanced && labels && !depth && !mark,
     };
     material.defines = { ...LIGHT_DEFINES, INKS, WEAR: grains.indexOf('wear'), SUN_TAPS: detail.sunTaps };
     for (const [name, isOn] of Object.entries(flags)) if (isOn) material.defines[name] = 1;
     material.vertexShader = vertexShader;
-    material.fragmentShader = depth ? depthShader : mark ? markShader : fragmentShader(look.shade, look.shape);
+    material.fragmentShader = depth ? depthShader : mark ? markShader : fragmentShader;
     material.needsUpdate = true;
   }
 
@@ -181,7 +175,7 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
     const material = new RawShaderMaterial({
       name: Object.keys(variant).filter((name) => variant[name as keyof Variant]).join(' ') || 'plain',
       glslVersion: GLSL3,
-      uniforms: { ...uniforms, ...look.uniforms, ...own },
+      uniforms: { ...uniforms, ...ofLook, ...own },
     });
     // A wall without thickness still has to stop the sun.
     if (depth || glass || twoSided || mark) material.side = DoubleSide;
@@ -223,16 +217,6 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
       const material = shared.get(key) ?? create(variant);
       shared.set(key, material);
       return material;
-    },
-    setLook(next) {
-      // Each of them takes itself off the list on the way.
-      const before = [...all];
-      for (const material of before) swapLook(material, look, next);
-      for (const material of before) all.add(material);
-      look = next;
-      table.fill(look.material);
-      uniforms.uShades.value = inkColours(look.shades);
-      writeAll();
     },
     setDetail(next) {
       if (next.gloss === detail.gloss && next.sunTaps === detail.sunTaps) return;

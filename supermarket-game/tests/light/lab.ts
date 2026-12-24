@@ -8,7 +8,7 @@ import { BOTTOM, CELL, LAYERS, UP, type Plan, type Rgb, type Triple } from '../.
 import { skyOf, type Sky } from '../../src/render/light/sky';
 import type { Lit } from '../../src/render/light/solver';
 import { createHours, emptyHour } from '../../src/render/look/hours';
-import { hours } from '../../src/render/look/base/hours';
+import { hours } from '../../src/render/look/day';
 import type { Piece, ShopState } from '../../src/sim/state/shop';
 import { startPreset } from '../../src/test/presets';
 

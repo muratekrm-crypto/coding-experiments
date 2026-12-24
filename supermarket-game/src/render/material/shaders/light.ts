@@ -1,3 +1,26 @@
+/** The light of the volume at one place. Goods ask for it at their corners, everything else at every pixel. */
+export const volumeShader = /* glsl */ `
+uniform highp sampler3D uVolumeRed;
+uniform highp sampler3D uVolumeGreen;
+uniform highp sampler3D uVolumeBlue;
+uniform vec3 uVolumeMin;
+uniform vec3 uVolumeScale;         // 1 / size of the box in metres
+uniform vec3 uVolumeBias;          // half a cell: so far a point moves out of its surface before it asks
+uniform vec4 uOutside[3];          // the same harmonics for everything outside the box
+
+/** 1 out of doors: before our front, round the corner, and wherever the volume ends. What stands in the window and looks out belongs to the street. */
+float outdoors = 0.0;
+
+mat3x4 volumeAt(vec3 position, vec3 normal) {
+  vec3 at = (position + normal * uVolumeBias - uVolumeMin) * uVolumeScale;
+  vec3 beyond = max(abs(at - 0.5) - 0.5, 0.0) / uVolumeScale;
+  float outside = clamp(2.0 * max(beyond.x, max(beyond.y, beyond.z)), 0.0, 1.0);
+  outdoors = max(outside, max(smoothstep(FRONT - 0.2, FRONT - 0.02, position.z + 0.2 * max(normal.z, 0.0)), smoothstep(CORNER - 0.2, CORNER - 0.02, position.x)));
+  mat3x4 inside = mat3x4(texture(uVolumeRed, at.xzy), texture(uVolumeGreen, at.xzy), texture(uVolumeBlue, at.xzy));
+  return inside * (1.0 - outside) + mat3x4(uOutside[0], uOutside[1], uOutside[2]) * outside;
+}
+`;
+
 /**
  * Everything a surface can ask about light. All values are "what a white, matt surface would send back", so that
  * an ink only has to be multiplied with them.
@@ -6,13 +29,8 @@
  * that faces n the light is x * n.x + y * n.y + z * n.z + w. Their layers lie one above the other: z of the texture is y.
  */
 export const lightShader = /* glsl */ `
-uniform highp sampler3D uVolumeRed;
-uniform highp sampler3D uVolumeGreen;
-uniform highp sampler3D uVolumeBlue;
-uniform vec3 uVolumeMin;
-uniform vec3 uVolumeScale;         // 1 / size of the box in metres
-uniform vec3 uVolumeBias;          // half a cell: so far a point moves out of its surface before it asks
-uniform vec4 uOutside[3];          // the same harmonics for everything outside the box
+/** Both ways of an \`if\` are paid for on many cards. What stands behind this is really left out where nobody needs it. */
+#define ONLY_IF(is) for (bool isOnce = (is); isOnce; isOnce = false)
 
 uniform vec3 uSun;                 // direction towards it
 uniform vec3 uSunColour;
@@ -43,37 +61,8 @@ uniform vec4 uLamps[LAMPS * 2];    // see outdoorLamps()
 #define SUNWARD uSun
 #endif
 
-/** 1 out of doors: before our front, round the corner, and wherever the volume ends. */
-float outdoors = 0.0;
-
-mat3x4 volumeAt(vec3 position, vec3 normal) {
-  vec3 at = (position + normal * uVolumeBias - uVolumeMin) * uVolumeScale;
-  vec3 beyond = max(abs(at - 0.5) - 0.5, 0.0) / uVolumeScale;
-  float outside = clamp(2.0 * max(beyond.x, max(beyond.y, beyond.z)), 0.0, 1.0);
-  outdoors = max(outside, max(smoothstep(FRONT - 0.2, FRONT - 0.02, position.z), smoothstep(CORNER - 0.2, CORNER - 0.02, position.x)));
-  mat3x4 inside = mat3x4(texture(uVolumeRed, at.xzy), texture(uVolumeGreen, at.xzy), texture(uVolumeBlue, at.xzy));
-  return inside * (1.0 - outside) + mat3x4(uOutside[0], uOutside[1], uOutside[2]) * outside;
-}
-
 vec3 lightFrom(mat3x4 volume, vec3 direction) {
   return max(vec4(direction, 1.0) * volume, 0.12 * vec3(volume[0].w, volume[1].w, volume[2].w));
-}
-
-/** Where most of the light of a place comes from. A single lamp far away would give 1, a cloudy sky over snow 0. */
-vec4 mostFrom(mat3x4 volume) {
-  vec4 all = volume * vec3(0.2126, 0.7152, 0.0722);
-  float most = length(all.xyz);
-  return vec4(all.xyz / max(most, 1e-5), clamp(most / max(all.w, 1e-5), 0.0, 1.0));
-}
-
-/**
- * Eyes know the colour of a thing in any light. Warm light turns red and yellow things deeper, but it would turn mint into
- * khaki: green and blue inks get most of it without its colour.
- */
-vec3 forInk(vec3 light, vec3 ink) {
-  float cool = smoothstep(-0.03, 0.1, (ink.b - ink.r) / max(max(ink.r, ink.g), max(ink.b, 0.02)));
-  float warm = clamp(1.0 - light.b / max(light.r, 1e-4), 0.0, 1.0);
-  return mix(light, vec3(dot(light, vec3(0.2126, 0.7152, 0.0722))), 0.85 * cool * smoothstep(0.0, 0.3, warm));
 }
 
 /** Soft edges run along columns and rows of the map, and both kinds get softer by two samples across the corner. */
@@ -89,8 +78,10 @@ float shadowAt(vec3 at) {
 /** 1 in the sun, 0 in shadow. */
 #ifdef ACROSS
 float sunAt(vec3 position, vec3 normal) {
-  vec3 at = position + vec3(normal.x, 0.4 * length(normal.xz), normal.z) * uSunKeep[4] + vec3(0.0, 0.0025, 0.0);
-  at = (uSunMaps[4] * vec4(at, 1.0)).xyz;
+  vec3 at = (uSunMaps[4] * vec4(position + normal * 0.4 * uSunKeep[4], 1.0)).xyz;
+  // These walls lie flat on their map, and height is depth on it: what is less than a hand higher throws no shadow. Without
+  // that they would be full of fine lines.
+  at.z -= uSunKeep[4] * 0.055;
   vec2 edge = min(at.xy - uSunTiles[4].xy, uSunTiles[4].zw - at.xy) - 2.0 * uSunTexel;
   return min(edge.x, edge.y) < 0.0 ? 1.0 : shadowAt(at);
 }
@@ -172,11 +163,14 @@ void outdoorLamps(vec3 position, vec3 normal, vec3 mirrored, float roughness, ou
     if (square > 330.0) continue;
     vec3 towards = way * inversesqrt(square);
     float away = kind.w < 0.5 ? 0.12 + 0.88 * smoothstep(-0.25, 0.55, towards.y) : max(-towards.z, 0.0);
+    if (away <= 0.0) continue;
     // Nothing is left after eighteen metres, and right at the lamp it does not grow without end.
     float fading = 1.0 - square / 330.0;
     vec3 light = kind.rgb * (away * fading * fading / (square + 2.0));
     diffuse += light * max(0.12 + 0.88 * dot(normal, towards), 0.0);
-    gloss += light * pow(max(dot(mirrored, towards), 0.0), sharp) * (sharp + 2.0) * 0.16;
+    // As good as a power, for a third of its price.
+    float beside = (1.0 - dot(mirrored, towards)) * sharp;
+    gloss += light * ((sharp + 2.0) * 0.16 / (1.0 + beside * (1.0 + beside * (0.5 + 0.2 * beside))));
   }
 }
 
@@ -185,9 +179,13 @@ void outdoorLamps(vec3 position, vec3 normal, vec3 mirrored, float roughness, ou
  * the water it is thicker than in the street, so it counts for more behind the last houses.
  */
 vec3 throughAir(vec3 light, vec3 view, float distance) {
-  float haze = max(distance - 60.0, 0.0);
-  float air = 1.0 - exp(-(max(distance - 14.0, 0.0) + 2.4 * haze * haze / (haze + 60.0)) * uAir);
-  float toSun = max(-dot(view, uSun), 0.0);
-  return mix(light, uHorizon + uSunColour * (0.093 * pow(toSun, 6.0)), air);
+  ONLY_IF(distance > 14.0) {
+    float haze = max(distance - 60.0, 0.0);
+    float air = 1.0 - exp(-(distance - 14.0 + 2.4 * haze * haze / (haze + 60.0)) * uAir);
+    float toSun = max(-dot(view, uSun), 0.0);
+    toSun *= toSun * toSun;
+    light = mix(light, uHorizon + uSunColour * (0.093 * toSun * toSun), air);
+  }
+  return light;
 }
 `;

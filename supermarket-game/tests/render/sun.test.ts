@@ -6,7 +6,7 @@ import type { RoomId } from '../../src/data/types';
 import { waysIn } from '../../src/render/building/building';
 import type { House } from '../../src/render/building/house';
 import { createHours, emptyHour } from '../../src/render/look/hours';
-import { hours } from '../../src/render/look/base/hours';
+import { hours } from '../../src/render/look/day';
 import { createSun } from '../../src/render/sun';
 import { materialsFor } from './workshop';
 

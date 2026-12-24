@@ -11,15 +11,14 @@ import type { Engine } from './engine';
 import type { Box } from './environment';
 import type { Light } from './light/light';
 import { outsideLight } from './light/sky';
+import { hours as day } from './look/day';
 import { createHours, emptyHour, type HourNow } from './look/hours';
-import type { Look } from './look/look';
 
 export interface Daylight {
   /** This moment. */
   readonly now: HourNow;
-  /** Any other hour of the day in the present look. */
+  /** Any other hour of the day. */
   at(hour: number, target: HourNow): HourNow;
-  setLook(look: Look): void;
   /** Other rooms, or other walls. */
   enter(house: House): void;
   /** Once per picture, when the camera stands and the light is there. `isOther` says that the rooms are not lit as they were. */
@@ -47,10 +46,10 @@ export function usedTo(white: number): number {
   return white < least ? (least / Math.max(0.05, white)) ** 0.35 : 1;
 }
 
-export function createDaylight(engine: Engine, light: Pick<Light, 'luminanceAt'>, look: Look): Daylight {
+export function createDaylight(engine: Engine, light: Pick<Light, 'luminanceAt'>): Daylight {
   const now = emptyHour();
   const { eye, environment, sun, sky, finish, materials: { uniforms } } = engine;
-  let hours = createHours(look.hours);
+  const hours = createHours(day);
   let house: House | null = null;
   let mirroredAt = -1;
   /** Where the eye is: a room of ours, or the street. */
@@ -89,9 +88,6 @@ export function createDaylight(engine: Engine, light: Pick<Light, 'luminanceAt'>
   return {
     now,
     at: (hour, target) => hours(hour, target),
-    setLook(next) {
-      hours = createHours(next.hours);
-    },
     enter(next) {
       house = next;
       place = null;

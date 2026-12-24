@@ -1,17 +1,15 @@
 /**
  * The renderer for review: `?stage=furniture`. Keys: 1 three hundred solids with moving parts, 2 packages with labels on a
  * shelf, 3 every material, 4 the shop, 5 every way to draw a thing, 6 everybody from the pack of people, 7 every clip;
- * L the next look; arrows change the hour. The mouse turns, the wheel comes closer. `&show=labels` begins with that part.
+ * arrows change the hour. The mouse turns, the wheel comes closer. `&show=labels` begins with that part.
  * Scripts: `await __sc.furniture.show('crowd')`, `await __sc.furniture.show('people', { x: 4, z: -2, heading: 0 })`.
  */
 import type { Ctx, Stage } from '../app';
 import { HOUR } from '../shared/calendar';
-import { looks } from '../render/look/list';
 import { loadPack } from '../render/pack';
 import { createCrowd } from '../render/review/crowd';
 import type { Exhibit } from '../render/review/exhibit';
 import { createLabelled } from '../render/review/labelled';
-import { lines } from '../render/review/lines';
 import { showClips, showPeople, type Spot } from '../render/review/people';
 import { createSwatches } from '../render/review/swatches';
 import { createVariants } from '../render/review/variants';
@@ -83,7 +81,6 @@ function listen(ctx: Ctx): void {
     const hours = { ArrowRight: 0.5, ArrowLeft: -0.5 }[key];
     if (what) void show(ctx, what);
     if (hours) ctx.do({ type: 'clock.set', time: ctx.sim.state.clock.time + hours * HOUR });
-    if (key.toLowerCase() === 'l') ctx.view.useLook((looks[(looks.indexOf(ctx.view.look) + 1) % looks.length] ?? lines).id);
   });
   addEventListener('pointermove', ({ buttons, movementX, movementY }) => {
     if (buttons === 0) return;
@@ -96,9 +93,6 @@ function listen(ctx: Ctx): void {
     if (shown) place(ctx, shown);
   }, { passive: true });
 }
-
-// Before anything starts, so that ?look=review_lines finds it.
-looks.push(lines);
 
 export const stage: Stage = {
   preset: 'slice',
