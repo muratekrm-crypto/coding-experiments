@@ -82,7 +82,11 @@ export function factsOf(line: LineId): Record<string, unknown>[] {
 
 /** What may have been said before it, as far as it changes what comes next. */
 export function before(line: LineId, facts: Record<string, unknown>): Before[] {
-  if (line === 'shake.offers') return facts['count'] as number > 2 ? [{ moved: true }, { moved: false }, { event: true }] : [{ moved: true }, { moved: false }];
+  if (line === 'shake.offers') {
+    const gap = facts['yours'] as number > 3 * (facts['theirs'] as number);
+    return facts['count'] as number > 2 ? [{ gap }, { moved: false }, { gap, event: true }] : [{ gap }, { moved: false }];
+  }
+  if (line === 'hand.pays') return [{ taught: true }, { taught: false }];
   if (line === 'shake.deal' && facts['whose'] !== 'middle') return [{}, { far: true }];
   // Only the lamp ever comes first where there is something else as well, and only for the lamp is it a question when.
   if (line === 'telling.also' && facts['what'] === 'lamp') return [{ lamp: 'after' }, { lamp: 'first', first: true }, { lamp: 'last' }];

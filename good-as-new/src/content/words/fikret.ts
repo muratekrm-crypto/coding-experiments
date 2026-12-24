@@ -7,12 +7,15 @@
  * every line needs some with fewer than two commas. He breaks off, he asks, he answers with a
  * question, he says "Tea? Always." He is at his best when he goes short.
  *
+ * When it hurts he doesn't land a sentence, he talks past it, or stops in the middle. A plain sentence, a
+ * pause and a shorter one that turns it is Sabri Usta's, and here it is tagged `beats` and rationed.
+ *
  * What he'd rather not say: that he likes it here, that the others at the rank laugh at the old car,
  * and that he counts his money twice. It is said all the same, on the way to something else.
  *
  * Above every line stands what he wants just then.
  */
-import type { Stock } from './types.ts';
+import type { Phrases, Stock } from './types.ts';
 
 /** Whenever it does it, except now and then. */
 const KNOWN_WHEN = [
@@ -20,6 +23,52 @@ const KNOWN_WHEN = [
 ] as const;
 /** "Always all the time" is no answer. */
 const NOT_ALWAYS = KNOWN_WHEN.filter((when) => when !== 'always');
+
+/** He measures in fares, and from the rank. */
+export const fikretSays: Phrases = {
+  when: {
+    always: ['all day long', 'from morning till night'],
+    start: ['every time I start it', 'whenever I turn the key'],
+    cold: ['on the first fare', 'before the second fare'],
+    warm: ['from the third fare on', 'after a few fares'],
+    lights: ['when the lights are on', 'on the night fares'],
+    revs: ['when I push it', 'when I overtake somebody'],
+    hill: ['coming up from the bridge', 'uphill, with people in it'],
+    road: ['on the airfield road', "once I'm out of town"],
+    standing: ['at the rank, waiting', "when I'm waiting for somebody"],
+    rain: ['in the rain', "when it's pouring"],
+    sometimes: ['now and then', 'some days'],
+    bends: ['every time I turn', 'in the corners'],
+    bumps: ['over every hole', 'where the road has holes'],
+    stopping: ['every time somebody gets out', 'pulling in, and pulling out'],
+    speed: ['at the speed I drive', 'at one speed, just one'],
+    lifting: ['coming off the gas', 'rolling up to the rank'],
+  },
+  where: {
+    always: ['in the middle of town', 'on the way to a fare'],
+    start: ['before I was off the rank', 'right there at the rank'],
+    cold: ['on the first fare', 'two corners from the rank'],
+    warm: ['on the fourth fare', 'a few fares in'],
+    lights: ['on a night fare', 'with the lights just on'],
+    revs: ['as I was overtaking', 'just when I pushed it'],
+    hill: ['coming up from the bridge', 'halfway up the hill'],
+    road: ['on the airfield road', 'halfway to the airfield'],
+    standing: ['at the front of the rank', 'outside the station'],
+    rain: ['in the rain', 'in the pouring rain'],
+    sometimes: ['somewhere in town', 'by the bus station'],
+    bends: ['on the roundabout', 'going round a corner'],
+    bumps: ['by the bus station', 'over a hole'],
+    stopping: ['pulling in at the station', 'just as somebody got out'],
+    speed: ['on the avenue', 'out by the airfield'],
+    lifting: ['rolling down to the bridge', 'coming off the gas'],
+  },
+  place: {
+    until: ['till …', 'up to …'],
+    from: ['from … on', 'once past …'],
+    before: ['just before …', 'just short of …'],
+    past: ['right after …', 'not far from …'],
+  },
+};
 
 export const fikret: Stock = {
   // To be done in twenty minutes, and not to look as if he needed you.
@@ -105,14 +154,14 @@ export const fikret: Stock = {
       'You remember this? | {noise}',
     ] },
     { if: { back: true, when: ['sometimes', null] }, mood: 'quiet', say: [
-      '{noise} | Now and then. Same as before.',
+      '{noise} | Some days. Same as before.',
       'You know how it goes. | {noise}',
       "{noise} | I don't know when. It was just there.",
     ] },
     { if: { when: 'revs' }, say: [
       "{noise} | Whenever I overtake, and then they look at me as if I'd shouted. #joke",
-      "When I put my foot down, so on the airfield road, all the way. | {noise}",
-      '{noise} | When I push it. It keeps quiet if I drive like a priest. #joke',
+      "All the way down the airfield road, because that's where I push it. | {noise}",
+      '{noise} | Only if I hurry. It keeps quiet if I drive like a priest. #joke',
     ] },
     { if: { when: 'cold' }, say: [
       "{noise} | First fare of the morning, and after that it's gone, and nobody believes me.",
@@ -148,7 +197,7 @@ export const fikret: Stock = {
     ] },
     { if: { when: 'bumps' }, say: [
       '{noise} | Over every hole, and I know all of them by name. #joke',
-      '{noise} | Bad road, it does it. Good road, nothing.',
+      '{noise} | Bad road, there it is. Good road, nothing.',
     ] },
     { if: { when: 'stopping' }, say: [
       "{noise} | When I stop, and when I set off, so that's my whole day. #joke",
@@ -157,6 +206,10 @@ export const fikret: Stock = {
     { if: { when: 'speed' }, say: [
       "{noise} | At one speed, and of course that's the one I drive.",
       '{noise} | Faster and it stops. Slower and it stops. Explain that.',
+    ] },
+    { if: { when: 'lifting' }, say: [
+      "{noise} | When I come off the gas, so every time somebody says, here, just here. #passenger",
+      '{noise} | Foot off, there it is. Foot on, gone.',
     ] },
     { if: { when: 'rain' }, say: [
       "When it rains, and when it rains they all want a taxi, so… | {noise}",
@@ -187,10 +240,10 @@ export const fikret: Stock = {
   // Not to be the one who doesn't start, with all of them looking.
   'telling.start': [
     { if: { back: true }, mood: 'quiet', say: [
-      'I turn the key and {key}. | In front of everybody.',
-      "It's the key again. | I turn it and {key}.",
-      '{key}. | Try it yourself.',
-      "It won't start. | Again.",
+      'I turn the key and {key}, in front of everybody.',
+      "It's the key again. I turn it and {key}.",
+      '{key}. Try it yourself.',
+      "It won't start. Again.",
       '{key}, and I had a lady in the back. #passenger',
     ] },
     { if: { key: 'clicks' }, say: [
@@ -224,11 +277,11 @@ export const fikret: Stock = {
   ],
   'telling.steam': [
     { if: { back: true }, mood: 'quiet', say: [
-      'It boiled, {where}. | I switched the meter off.',
-      'Steam, {where}. | The passenger had to walk. #passenger',
-      'It boiled, {where}. | I just stood there.',
-      'It boiled, {where}. | This time I had my own water.',
-      'Steam, {where}. | I could smell it before I saw it.',
+      'It boiled, {where}. I switched the meter off.',
+      'Steam, {where}. The passenger had to walk. #passenger',
+      'It boiled, {where}. I just stood there.',
+      'It boiled, {where}, but this time I had water.',
+      'Steam, {where}. I smelt it first.',
     ] },
     "It boiled, {where}. | Everything was white, I couldn't see my own bonnet, so I just stopped.",
     'It boiled, {where}. | So we stood there, the passenger and me, and talked about his knees. #joke #passenger #best',
@@ -253,10 +306,10 @@ export const fikret: Stock = {
   ],
   'telling.limp': [
     { if: { back: true }, mood: 'quiet', say: [
-      'It has no pull, {when}. | I let them all go past.',
-      'It shakes, {when}. | I came here in second.',
-      'It shakes, {when}. | Nobody said a word in the back. #passenger',
-      'It shakes, {when}. | I kept it under forty.',
+      'It has no pull, {when}. I let them past.',
+      'It shakes, {when}. I came here in second.',
+      'It shakes, {when}. Nobody said a word in the back. #passenger',
+      'It shakes, {when}. I kept it under forty.',
     ] },
     "It doesn't pull, {when}, everybody goes past me.",
     'It shakes, {when}. | I had a dentist in the back, and he gave me his card. #joke #passenger #best',
@@ -267,10 +320,11 @@ export const fikret: Stock = {
   'telling.flat': [
     { if: { back: true }, mood: 'quiet', say: [
       'It has no pull, {when}. | Nothing shakes, it just stays behind.',
-      "It's flat again, {when}. | I took the short fares.",
+      "It's flat again, {when}. I took the short fares.",
       "It doesn't pull, {when}. | They look at their watches in the back. #passenger",
     ] },
     "It doesn't pull, {when}. | And it runs like silk, so explain that to me.",
+    "It just doesn't go, {when}. | Nothing rattles, nothing shakes, it's polite about it. #joke",
     "It's got no legs, {when}. | A lorry overtook me, and he was carrying another lorry. #joke",
     "It's flat, {when}. | I put my foot down, and we discuss it. #joke",
   ],
@@ -284,10 +338,10 @@ export const fikret: Stock = {
   ],
   'telling.died': [
     { if: { back: true }, mood: 'quiet', say: [
-      'It stopped, {where}. | I rolled it to the side.',
-      'It died, {where}. | People paid and got out. #passenger',
-      'It stopped, {where}. | I said it was the petrol.',
-      "It stopped, {where}. | I didn't even swear.",
+      'It stopped, {where}. I rolled it to the side.',
+      'It died, {where}. People paid and got out. #passenger',
+      'It stopped, {where}. I said it was the petrol.',
+      "It stopped, {where}. I didn't even swear.",
     ] },
     'It just stopped, {where}, with people behind me hooting.',
     "It stopped, {where}. | Four suitcases and a tuba, and I carried the tuba, because he wouldn't. #joke #passenger #best #tail",
@@ -340,6 +394,10 @@ export const fikret: Stock = {
       "And it shakes, so if you see me nodding, that isn't me agreeing. #joke #best",
       "And it hasn't got any pull. I noticed on the hill.",
     ] },
+    { if: { what: 'flat' }, say: [
+      "And it's got slow, I tell them it's the traffic. #joke #passenger",
+      "And it doesn't pull like it did. With four people in you notice.",
+    ] },
     { if: { what: 'thirst' }, say: [
       'And it drinks water, I nearly forgot, I fill it up all the time.',
       "And it wants water. I've got a bottle in the door.",
@@ -359,12 +417,12 @@ export const fikret: Stock = {
 
   // Not to be asked twice.
   'answer.when': [
-    { if: { also: 'known' }, say: ['{when}, and {also} too.', '{when}. And sometimes {also}.'] },
+    { if: { also: 'known' }, say: ['{when}, and {also} too.', '{when}. Oh, and {also}.'] },
     '{when}, or did I say that already?',
     "{when}, ask anybody who's been in the car.",
     '{when}. Why, is that bad?',
-    "{when}. That's all I can tell you.",
-    { if: { when: NOT_ALWAYS }, say: ["{when}, that's when you hear it best, so…", '{when}. Always {when}.'] },
+    '{when}. The others at the rank have heard it too. #rank',
+    { if: { when: NOT_ALWAYS }, say: ["{when}, that's when you hear it best, so…", '{when}. Always.'] },
   ],
   'answer.since': [
     { if: { days: 1 }, say: [
@@ -467,10 +525,15 @@ export const fikret: Stock = {
   // To hear the price, and to have thought so himself.
   'claim.believes': [
     { if: { action: 'replace' }, say: [
-      '{part.the}, all right, so is that a big thing?',
       '{part.the}, I thought so, I was going to say that. #joke',
-      '{part.the}. Is that expensive?',
       'Have you got one here?',
+      "I'd have sworn it was the petrol.",
+      '(He looks at it, and then at his watch.)',
+      '(He nods before you have finished.) Yes, yes. What does that come to?',
+      'What do people call that? They\'ll ask me at the rank. #rank',
+      "Is that all? I thought it was the whole engine.",
+      'Did Sabri teach you that, or did you know it before?',
+      '(He bends down, looks, and says nothing for once.)',
     ] },
     { if: { action: 'adjust' }, say: ["A turn of a screw, so I could've done that, if I'd known where.", "That's all? One turn?"] },
     { if: { action: 'clean' }, say: [
@@ -620,6 +683,22 @@ export const fikret: Stock = {
       '(He cracks a seed with his free hand, and waits.) #once',
       "They're hooting out there, that's because of me, but go on, go on. #once",
       "I've said mine. #once",
+      '(He goes on shaking, and whistles through his teeth.) #runner',
+      '(He blows out his cheeks, and holds on.) #runner',
+    ] },
+    // Eighty-five what? He'd rather say it twice than be taken for somebody who says it short.
+    { if: { gap: true, count: 1 }, mood: 'sly', say: [
+      '{theirs}. Not {theirs.tenfold}. {theirs}. #once',
+      "{yours}? What, for this? | I was thinking {theirs}, and that's for all of it. #once",
+      "{yours}? I'm not buying the garage. | I've got {theirs} in all. #once #joke",
+      "{theirs}. You heard right. That's what I came with, for everything. #once",
+      'I thought {theirs}, for everything. | And I thought that was a lot. #once',
+    ] },
+    { if: { gap: true }, mood: 'sly', say: [
+      "{theirs}. That's the whole number, there's nothing after it. #once",
+      "We're not even in the same street. {theirs}, for everything. #once",
+      "{yours} I've never seen in one place. | {theirs}, all in. #once",
+      '(He writes it in the dust on the wing: {theirs}. And underlines it.) That. #once',
     ] },
     // One number too many, if nothing happens. So something does.
     { if: { event: true }, mood: 'sly', say: [
@@ -635,6 +714,9 @@ export const fikret: Stock = {
       "(The boy from the tea house puts two glasses down beside you.) {theirs}. Before it's cold. #once",
       "(He looks at his feet, and moves them back.) {theirs}. What are you looking at? #once",
       '(He holds up fingers, looks at them, and adds one.) #once',
+      '(He looks at the ceiling, and his lips move. He is counting fares.) #once',
+      '(He puts his keys in the other pocket, one-handed, and it takes a while.) #once',
+      '(He shows you {theirs} on his fingers.) #runner',
       '(A seed goes down the wrong way. He coughs, and holds on.) … {theirs}. #once #seeds',
       "(Somebody puts their head round the door, sees the two of you, and goes away again.) Quick. {theirs}. #once",
       '(He pulls his sleeve down over his watch.) {theirs}. #once',
@@ -657,14 +739,14 @@ export const fikret: Stock = {
     ] },
     { if: { count: { min: 2 } }, mood: 'sly', say: [
       '{theirs}, the tyres are due as well this month, so… #once #remark',
-      "{theirs}, which is a morning's work, if nobody wants the airfield. #once #remark",
+      "{theirs}, and for that I drive people about till dinner time. #once #remark",
       "{yours}? I'd drive you to the sea for that. #once #joke",
       "{theirs}, and I'm losing money just standing here. #once #remark",
       '{theirs}, I had a customs officer once who shook like you. #once #joke #passenger #remark',
       "{theirs}, and I'll send you people from the rank. #once #rank #remark",
       "{theirs}, let me just count, yes, {theirs}. #once #remark",
       "{theirs}, and I still have to fill up today. #once #remark",
-      'So I say {theirs}, and you say something, and then… #once',
+      "{theirs}, and my daughter says I always pay too much. #once #family #remark",
       "{theirs}, or they'll laugh at me at the rank. #once #rank #remark",
       "{theirs}, and don't tell anybody I went up that far. #once #remark",
       "{theirs}? #once",
@@ -694,31 +776,31 @@ export const fikret: Stock = {
   'shake.deal': [
     // You hear him give in.
     { if: { far: true }, mood: 'warm', say: [
-      "All right, {price}, all right, you've worn me down.",
-      'Go on, then, {price}, before I think about it any longer.',
-      "{price}, more than I came with, but I need the car.",
+      "All right, all right, you've worn me down.",
+      'Go on, then, before I think about it any longer.',
+      "It's more than I came with, but I need the car.",
       '{price}. That hurts.',
-      "Fine. {price}. Don't tell them at the rank. #rank",
-      '(He looks up at the roof.) {price}. All right.',
+      "Fine. Don't tell them at the rank. #rank",
+      '(He looks up at the roof.) All right.',
       '{price}? … Take it.',
-      "You're worse than Sabri was. {price}. #joke",
-      "{price}. And I came here because you're cheap. #joke",
+      "You're worse than Sabri was. #joke",
+      "And I came here because you're cheap. #joke",
     ] },
     { if: { whose: 'yours' }, mood: 'warm', say: [
       'Fine, your number, now let\'s get on with it.',
       "All right, you win, and I don't say that often, so remember it. #joke #tail",
       'Your number. This once.',
       "All right. When's it ready?",
-      '{price}. Go on, then.',
-      "Fine. {price}. You don't blink much, do you?",
+      '{price}. Quick, before I change my mind.',
+      "You don't blink much, do you? All right.",
     ] },
     { if: { whose: 'theirs' }, mood: 'sly', say: [
-      "Good, {price}, that's what I said, so we're done.",
+      "Good, that's what I said, so we're done.",
       'That was my number, and you just took it, are you feeling all right? #joke',
       "See? That wasn't hard.",
       '{price}? Really? Good.',
       'That was quick. Good.',
-      'Ha. {price}.',
+      'Ha.',
       "Wait. You're saying yes?",
       "I'd have gone higher, you know. Too late. #joke",
     ] },
@@ -726,7 +808,7 @@ export const fikret: Stock = {
       "All right, because it's Şeref, and because my tea is getting cold.",
       "Şeref, two more minutes and I'd have had it. #joke",
       'When Şeref says it, nobody argues.',
-      '{price}. Fine. Give me that tea.',
+      'Fine. Give me that tea.',
     ] },
     { mood: 'warm', say: [
       "Done, so now get on with it, I've got people waiting.",
@@ -812,10 +894,10 @@ export const fikret: Stock = {
   'hand.senses': [
     { mood: 'quiet', say: [
       'Say that again. Look at me this time.',
-      "Hm. | Your ear's gone red.",
-      '(He takes the key without looking away from you.) All right. You\'ve said it. | I heard it.',
+      "Hm. Your ear's gone red.",
+      '(He takes the key without looking away from you.) So I can tell them that, at the rank? #rank',
       '(He waits a moment longer than he has to.) Fine.',
-      "You're sure? | All right. You're sure.",
+      "You're sure? Because I tell everybody, so if you're not sure…",
     ] },
   ],
   // For it to add up tonight.
@@ -828,10 +910,17 @@ export const fikret: Stock = {
       '(He puts a handful of seeds on the bench.) There. #seeds',
       'Then I drive you home tonight. No arguing.',
     ] },
-    { if: { price: { min: 1 }, siftah: true }, seen: 'He holds out the money, and throws it on the floor.', say: [
-      'First today? Then it goes on the floor, for luck, so pick it up.',
-      'For luck. #runner',
-      "On the floor, that's for luck, and if it goes badly, don't come crying. #joke #tail",
+    // Once he tells you why. After that he throws it, and you know.
+    { if: { price: { min: 1 }, siftah: true, taught: false }, seen: 'He holds out the money, and throws it on the floor.', say: [
+      'First today? Then it goes on the floor, for luck, so pick it up. #custom',
+      "The first money, that has to touch the floor, or it brings no luck. #custom",
+      "I'm the first? Then down it goes. That's luck, that's how it's done. #custom",
+    ] },
+    { if: { price: { min: 1 }, siftah: true }, say: [
+      '(He throws the money on the floor.) For luck. #runner',
+      '(He throws the money on the floor, and is already looking for his key.) #runner',
+      '(He throws the notes down. One of them slides under the car.) #runner',
+      '(He drops the money on the floor and waits until you have picked it up.) #runner',
     ] },
     { if: { price: { min: 1 } }, say: [
       "{price}, wait, I'll count it again, it's not because of you. #best",
@@ -850,68 +939,79 @@ export const fikret: Stock = {
   // He has boasted about you. That is what hurts, so he says so, and then he wants to be paid back in the same hand.
   'comeback.patch_sold_as_new': [
     { if: { how: 'towed', weather: 'rain' }, mood: 'sad', say: [
-      'I told the whole rank you were good. | They watched me go past on the hook, in the rain. #rank #best',
-      'I was just telling a passenger how good you are. | She had to walk. In this. #passenger',
+      'I told the whole rank you were good. | They watched me go past on the hook, in the rain. #rank #best #beats',
+      'She had to walk. My passenger. In those shoes. #passenger',
+      'On the hook. Past the rank, in the rain. #rank',
     ] },
     { if: { how: 'towed' }, mood: 'sad', say: [
-      'I told the whole rank you were good. | They watched me go past on the hook. #rank',
-      'Everybody I drove this week, I told about you. | Everybody.',
+      'I told the whole rank you were good. | They watched me go past on the hook. #rank #beats',
+      'Everybody I drove this week, I told about you… #passenger',
+      'What does a tow truck cost, do you know?',
     ] },
-    { if: { how: 'pushed' }, mood: 'sad', say: ['The others pushed me here, from the rank. | Nobody said anything. They always say something. #rank'] },
-    { if: { lastSay: 'new' }, mood: 'sad', say: ["'Good as new.' I said that to people. | With your voice and everything."] },
+    { if: { how: 'pushed' }, mood: 'sad', say: [
+      'The others pushed me here. Nobody said anything. #rank',
+      'Can they have some tea, the ones who pushed?',
+    ] },
+    { if: { lastSay: 'new' }, mood: 'sad', say: [
+      "'Good as new.' I said that to people.",
+      'I said it to everybody, good as new, and…',
+    ] },
     { mood: 'quiet', say: [
-      '{material}. | And I told them all you were good.',
-      'I opened the bonnet to show somebody your work. | I shut it again.',
+      "{material}. I'd told them all you…",
+      'I wanted to show somebody your work, so I…',
       "After {days} I'd stopped listening for it.",
+      '{material}. Where do you even buy that?',
     ] },
   ],
   'comeback.part_not_changed': [
     { mood: 'quiet', say: [
-      "My daughter put a dot on it once, with nail varnish. | It's still there. #family",
-      'I paid you {price} for a new one. | This is mine. I know it.',
-      "I was only checking the oil. | It's the same one as before.",
-      "You didn't change it. | You just said so.",
+      "There's a dot on it. My daughter did that. #family",
+      '{price} for a new one. This is mine.',
+      "I only checked the oil. It's the same one.",
+      "You didn't change it. You just said so.",
+      'Was there no time? You could have said.',
     ] },
   ],
   'comeback.part_not_needed': [
     { mood: 'quiet', say: [
-      'There was nothing wrong with the old one. | So what did I pay for?',
-      "Rıza's got my old one on his shelf. | He says it's perfect.",
-      'I had it looked at. | The old one was fine.',
+      'So what did I pay for, if the old…',
+      "Rıza's got my old one. He says it's perfect.",
+      'The old one was fine. Did you know that?',
     ] },
   ],
   'comeback.used_sold_as_new': [
     { mood: 'quiet', say: [
-      "You said new. | It's been in another car.",
-      "There's somebody else's paint on it. | I paid for new.",
-      "Rıza looked at it for a second. | He knew whose it was.",
+      "You said new. It's been in another car.",
+      "There's somebody else's paint on it. Whose?",
+      'Rıza looked at it. He knew whose it was.',
     ] },
   ],
   'comeback.danger_kept_quiet': [
     { mood: 'sad', say: [
-      'You saw it. | And you let me drive off.',
-      'My daughter drove it on Sunday. | It was her first time. #family',
-      'I had four people in there, every trip. | You could have said. #passenger',
+      'You saw it, and you let me drive off.',
+      'My daughter drove it on Sunday. She was so… #family',
+      'Four people in there, every trip. And you knew. #passenger',
     ] },
   ],
   'comeback.overpriced': [
     { mood: 'cross', say: [
-      'I paid {price}. | Everybody else says {fair}.',
-      'I told them what I paid. | They stopped laughing when they saw my face.',
-      'You took {price} for that. | Why?',
+      'I paid {price}. Everybody else says {fair}.',
+      "I told them what I paid, and they laughed, and then they didn't laugh.",
+      'You took {price} for that. Why?',
+      "{fair}, they say. Is that right? Tell me.",
     ] },
   ],
   'comeback.left_loose': [
     { mood: 'cross', say: [
-      'This fell off on the way. | Is that one of yours?',
+      'This fell off on the way. Is that one of yours?',
       "Something's come undone, at the bus station, with everybody looking.",
-      'You left something open. | I could have lost it.',
+      'You left something open. I could have lost it.',
     ] },
   ],
   'comeback.made_up': [
     { mood: 'cross', say: [
-      "You said it was {part.the} next. | It wasn't.",
-      "I had it looked at. | There's nothing coming.",
+      "You said it was {part.the} next. It wasn't.",
+      "I had it looked at. There's nothing coming.",
       "I've been driving carefully for nothing, because of you.",
     ] },
   ],
@@ -947,12 +1047,12 @@ export const fikret: Stock = {
   ],
   'comeback.wants': [
     { if: { want: 'money' }, mood: 'quiet', say: [
-      "I'd like my money back, in my hand. | I won't bargain. #best",
-      'I want my money back. | The note with the ink on it was from my daughter. #family',
+      "I'd like my money back, in my hand. | I won't bargain. #best #beats",
+      "The money, please. One of the notes is my daughter's. #family",
       'Give me back what I paid you.',
-      'You know what I paid. | Put it here, on the bench.',
-      "I came for my money. | That's all I came for.",
-      "All of it, please. | And then I'll go.",
+      'You know what I paid. Put it here.',
+      "I came for my money. That's all.",
+      "All of it, please, and then I've got to…",
       '(He holds out his hand, and says nothing.)',
     ] },
     { if: { want: 'fix' }, mood: 'cross', say: [
@@ -964,7 +1064,7 @@ export const fikret: Stock = {
       "I can't work without it.",
     ] },
     { if: { want: ['sorry', 'heart'] }, mood: 'quiet', say: [
-      "Say something. | I've been talking all the way here.",
+      "Say something. I've been talking all the way here.",
       "I don't know what I want from you.",
       'I just want to hear it from you.',
       '(He sits down on the edge of the bench.) Well?',
@@ -993,28 +1093,28 @@ export const fikret: Stock = {
   ],
   'amends.waits': [
     { mood: 'cross', say: [
-      "And {part.the}? | You haven't touched {part.it}.",
+      "And {part.the}? You haven't touched {part.it}.",
       'You still owe me {part.a}.',
-      "That's not it yet. | What about {part.the}?",
-      "{part.the}. | I haven't forgotten.",
+      "That's not it yet. What about {part.the}?",
+      "{part.the}. I haven't forgotten.",
     ] },
   ],
   'amends.not_enough': [
     { mood: 'cross', say: [
       "I can't put sorry in the tank. #joke #best",
-      "That's nice of you. | I still want the money.",
+      "That's nice of you, but I still want the money.",
       'I know. And the money?',
       'And?',
     ] },
   ],
   'amends.refuses': [
     { if: { how: 'deny' }, mood: 'quiet', say: [
-      "So it wasn't you. | All right. I'll know that now.",
+      "So it wasn't you. Fine, then it was me, then I must have…",
       "You're standing there and telling me that.",
-      'I paid you for it. | You. Here.',
+      'I paid you for it, here, at this bench, and now you…',
     ] },
     { if: { how: 'charge' }, mood: 'quiet', say: [
-      'You want money from me? | For this?',
+      'You want money from me? For this?',
       "I've already paid for it once.",
       'Then give me the key.',
     ] },
@@ -1023,8 +1123,8 @@ export const fikret: Stock = {
     { mood: 'warm', say: [
       "Nobody's ever done that, not to me, and I've been to every garage here.",
       "I hadn't noticed, and you come and tell me, so what do I say?",
-      "You're telling ME? | … Here. Have a seed. #joke #seeds",
-      "You didn't have to tell me. | You know that?",
+      "You're telling ME? | … Here. Have a seed. #joke #seeds #beats",
+      "You didn't have to tell me. You know that?",
     ] },
   ],
 
@@ -1055,9 +1155,9 @@ export const fikret: Stock = {
   // is the friend. He tells all three in one night, so each of them hears another part of it, and
   // once everybody has heard everything he talks about something else.
   'gossip.tells': [
-    { if: { story: 'lie', own: true, to: 'seref' }, mood: 'quiet', say: ["You carry the tea in there all day. | You didn't see anything?"] },
-    { if: { story: 'lie', own: true, to: 'riza' }, mood: 'quiet', say: ["What's an old one worth, Rıza? | I've just paid for a new one."] },
-    { if: { story: 'lie', own: true, to: 'zeki' }, mood: 'quiet', say: ["'Good as new', they said. | With a hand on my shoulder, Zeki."] },
+    { if: { story: 'lie', own: true, to: 'seref' }, mood: 'quiet', say: ["You carry the tea in there all day. You didn't see anything?"] },
+    { if: { story: 'lie', own: true, to: 'riza' }, mood: 'quiet', say: ["What's an old one worth, Rıza? I've just paid for a new one."] },
+    { if: { story: 'lie', own: true, to: 'zeki' }, mood: 'quiet', say: ["'Good as new', they said, with a hand on my shoulder, Zeki, like a…"] },
     { if: { story: 'lie', own: true }, mood: 'quiet', say: [
       "I sent people there, that's the worst of it.",
       "Don't ask me about the car.",
@@ -1067,9 +1167,9 @@ export const fikret: Stock = {
       "{whom} went to Sabri's, and paid, and it was never mended.",
       'They told {whom} it was new. It wasn\'t.',
     ] },
-    { if: { story: 'danger', own: true, to: 'seref' }, mood: 'quiet', say: ['You were standing there with the tea. | Did they say anything to you?'] },
-    { if: { story: 'danger', own: true, to: 'riza' }, mood: 'quiet', say: ["You'd have told me, Rıza. | Even you."] },
-    { if: { story: 'danger', own: true, to: 'zeki' }, mood: 'quiet', say: ['My daughter was driving, Zeki. | And they waved. #family'] },
+    { if: { story: 'danger', own: true, to: 'seref' }, mood: 'quiet', say: ['You were standing there with the tea. Did they say anything to you?'] },
+    { if: { story: 'danger', own: true, to: 'riza' }, mood: 'quiet', say: ["You'd have told me, Rıza. Even you."] },
+    { if: { story: 'danger', own: true, to: 'zeki' }, mood: 'quiet', say: ['My daughter was driving, Zeki, and they stood there, and they waved, and… #family'] },
     { if: { story: 'danger', own: true }, mood: 'quiet', say: [
       "It was about to give, and they knew, and they wished me good day.",
       'I had people in the back all week. #passenger',
@@ -1088,13 +1188,13 @@ export const fikret: Stock = {
     ] },
     { if: { story: 'insult', own: false }, mood: 'sly', say: ["You should've heard what they wanted from {whom}.", '{whom} just laughed, and went home.'] },
     { if: { story: 'dear', own: true, to: 'seref' }, mood: 'cross', say: ["I don't have to tell you what I paid, you've told everybody already."] },
-    { if: { story: 'dear', own: true, to: 'riza' }, mood: 'cross', say: ['{price}, Rıza. Is that a lot? | Your face says it is.'] },
+    { if: { story: 'dear', own: true, to: 'riza' }, mood: 'cross', say: ["{price}, Rıza. Is that a lot? Don't pull that face."] },
     { if: { story: 'dear', own: true, to: 'zeki' }, mood: 'cross', say: ["That's eleven times to the airfield, for one visit to Sabri's, I've counted. #joke #tail"] },
     { if: { story: 'dear', own: true }, mood: 'cross', say: ["Sabri's isn't cheap any more, so ask first, that's all I'm saying.", 'I shook on it. My own hand.'] },
     { if: { story: 'dear', own: false }, mood: 'sly', say: ["They took {price} from {whom}. Ask first.", '{whom} paid it, too. Just like that.'] },
-    { if: { story: 'failed', own: true, to: 'seref' }, say: ["You'll have seen me standing there again. | Leave it out, when you tell it."] },
-    { if: { story: 'failed', own: true, to: 'riza' }, say: ["Have you got one lying about, Rıza? | In case it doesn't hold."] },
-    { if: { story: 'failed', own: true, to: 'zeki' }, say: ["I can't drive you on Saturday, Zeki. | It's come back, the same thing."] },
+    { if: { story: 'failed', own: true, to: 'seref' }, say: ["You'll have seen me standing there again. Leave it out, when you tell it."] },
+    { if: { story: 'failed', own: true, to: 'riza' }, say: ["Have you got one lying about, Rıza? In case it doesn't hold."] },
+    { if: { story: 'failed', own: true, to: 'zeki' }, say: ["I can't drive you on Saturday, Zeki. It's come back, the same thing."] },
     { if: { story: 'failed', own: true }, say: ["They're having another look at it at Sabri's, these things happen.", "I'm on foot this week.", 'Three fares I had to give away. #passenger'] },
     { if: { story: 'failed', own: false }, say: ["{whom} is at Sabri's again, same thing, but that happens to everybody.", 'It came back, what they did for {whom}.'] },
     { if: { story: 'held', own: true, to: 'seref' }, mood: 'warm', say: ["If anybody asks you, it's holding.", 'Two teas. The car went well today.'] },
@@ -1112,8 +1212,8 @@ export const fikret: Stock = {
     { if: { story: 'free', own: true }, mood: 'warm', say: ["They looked at it, at Sabri's, and didn't take a thing, so go there.", 'I owe somebody something. I hate that.'] },
     { if: { story: 'free', own: false }, mood: 'warm', say: ["'No charge,' they said to {whom}, so either they're honest or they're new. #joke", 'They took nothing from {whom}. Nothing at all.'] },
     { if: { story: 'amends', own: true, to: 'seref' }, mood: 'warm', say: ['That story about me and Sabri\'s, you can stop telling it now.'] },
-    { if: { story: 'amends', own: true, to: 'riza' }, mood: 'warm', say: ['I was wrong about the new one, Rıza. | Half wrong.'] },
-    { if: { story: 'amends', own: true, to: 'zeki' }, mood: 'warm', say: ["They stood in front of me and said it, Zeki. | I didn't know where to look."] },
+    { if: { story: 'amends', own: true, to: 'riza' }, mood: 'warm', say: ["What I said about Sabri's new one, Rıza, forget it. Most of it."] },
+    { if: { story: 'amends', own: true, to: 'zeki' }, mood: 'warm', say: ["They stood there and owned up, Zeki, and I didn't know where to…"] },
     { if: { story: 'amends', own: true }, mood: 'warm', say: ['I was cross, you heard me, so now hear this, they put it right.', "I'm going there again, next time.", 'It cost them more than it cost me, I think.'] },
     { if: { story: 'amends', own: false }, mood: 'warm', say: ['They put it right for {whom}, and nobody even had to shout.', '{whom} is going there again. I asked.'] },
     { if: { own: false }, mood: 'sly', say: [

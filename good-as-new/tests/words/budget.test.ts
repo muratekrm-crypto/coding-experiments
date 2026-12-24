@@ -6,7 +6,7 @@ import type { About, Told } from '../../src/content/words/index.ts';
 import { ways } from '../../src/content/words/pick.ts';
 import { MOTIFS, TURNS } from '../../src/content/words/types.ts';
 import type { Tag } from '../../src/content/words/types.ts';
-import { BACK, BEATS, chained, MOST, OTHERS } from '../../src/content/words/wit.ts';
+import { BACK, BEATS, chained, FORMS, MOST, OTHERS } from '../../src/content/words/wit.ts';
 import type { LineId, PersonId } from '../../src/sim/index.ts';
 import { ABOUT, ABOUTS, before, can, factsOf, IDS, said } from './cases.ts';
 import { twice, visitsIn, weeks, winks } from './chance.ts';
@@ -72,12 +72,12 @@ describe('over many visits', () => {
     assert.ok(out > 0 && out < all.length / 2, `${out} of ${all.length}`);
   });
 
-  test('Hayri Bey names two numbers, and nobody is quiet four times running', () => {
+  test('Hayri Bey names two numbers, and after two that go unanswered something happens', () => {
     for (const who of TWO) for (const visit of of(who)) {
       const offers = visit.filter(({ line }) => line === 'shake.offers');
       const numbers = offers.filter(({ bubbles }) => /twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred/i.test(bubbles.join(' '))).length;
       if (who === 'hayri') assert.ok(numbers <= 2, show(visit));
-      assert.doesNotMatch(offers.map(({ bubbles, seen }) => (bubbles.length === 0 && seen === null ? '-' : '+')).join(''), /----/, show(visit));
+      assert.doesNotMatch(offers.map(({ bubbles, seen }) => (bubbles.length === 0 && seen === null ? '-' : '+')).join(''), /---/, show(visit));
     }
   });
 
@@ -96,7 +96,8 @@ describe('nobody hears the same thing twice', () => {
   });
 
   test('except for what they are supposed to say every time, and there is little of that', () => {
-    for (const who of Object.keys(VOICES)) assert.ok(stock(who).filter(({ tags }) => tags.includes('runner')).length <= 6, who);
+    // What one only sees may come again: nobody quotes a gesture.
+    for (const who of Object.keys(VOICES)) assert.ok(stock(who).filter(({ say, tags }) => say !== '' && tags.includes('runner')).length <= 6, who);
   });
 
   test('two people who start on the same day are told it in other words', () => {
@@ -171,6 +172,91 @@ describe('Sabri Usta', () => {
   });
 });
 
+describe('what the others leave to him', () => {
+  /** Where it hurts, where they part, and where they are telling something. */
+  const TENDER = /^(comeback|amends|gossip|hand)\.|^shake\.deal$|\.(talks|asides|leaves)\./;
+  /** Two that everybody quotes, and that are no turn: one is counting, the other has read a map all his life. */
+  const KEPT = ["Guess what they wanted at Sabri's. | Higher. Higher. Keep going.", 'My wife drove. I had the map. | We never got lost, and we never agreed.'];
+
+  test('two plain sentences with a pause between them, the second a short one, are noted as that', () => {
+    for (const who of TWO) {
+      const secret = stock(who).filter(({ line, say, tags }) => {
+        const [first, second] = say.split(' | ');
+        return TENDER.test(line) && second !== undefined && /\.$/.test(first!) && /^[^…].*\.$/.test(second) && second.split(' ').length <= 8 && !tags.includes('beats') && !KEPT.includes(say);
+      });
+      assert.deepEqual(secret.map(({ say }) => say), who === 'fikret' ? ["You've got something on your face. | Other side."] : []);
+    }
+    assert.ok(stock('fikret').filter(({ tags }) => tags.includes('beats')).length <= 7);
+  });
+
+  test('Hayri Bey does it once in a while, and Fikret hardly ever', () => {
+    let some = 0;
+    for (const script of SCRIPTS) for (const who of TWO) {
+      const seen = script.filter((one) => one.who === who);
+      const beats = having(seen, 'beats');
+      assert.ok(beats <= Math.ceil(seen.length / BEATS[who]!), `${who}: ${beats} of ${seen.length}`);
+      some += beats;
+    }
+    assert.ok(some > SCRIPTS.length, `${some}`);
+  });
+});
+
+describe('answers that could be a form', () => {
+  const share = (all: readonly Heard[], { line: where, says }: (typeof FORMS)[keyof typeof FORMS]): [forms: number, answers: number] => {
+    const answers = all.filter(({ line }) => where.test(line ?? ''));
+    return [answers.filter(({ way }) => says.test(way)).length, answers.length];
+  };
+
+  test('one in five begins with the part, and one handshake in four with the price said back', () => {
+    for (const [form, most] of [[FORMS.part, 5], [FORMS.price, 4]] as const) for (const who of TWO) {
+      let forms = 0;
+      for (const script of SCRIPTS) {
+        const [some, all] = share(script.filter((one) => one.who === who), form);
+        assert.ok(some <= Math.ceil(all / most), `${who}: ${some} of ${all}`);
+        forms += some;
+      }
+      assert.ok(forms > 0, `${who} never does`);
+    }
+  });
+
+  test('and there is enough else to say', () => {
+    for (const who of TWO) for (const { line, says } of Object.values(FORMS)) {
+      const all = stock(who).filter((one) => line.test(one.line));
+      assert.ok(all.filter(({ say }) => says.test(say)).length <= all.length / 4, who);
+    }
+  });
+});
+
+describe('the first money of the day', () => {
+  const pays = (who: PersonId, day: number, told: Told, seed = ABOUT.seed) =>
+    words(said(who, 'hand.pays', { price: 60, agreed: 60, with: null }), { ...ABOUT, seed, siftah: true, day, visit: day }, told);
+  const WHY = /luck\b.+|.+\bluck|first/i;
+
+  test('is explained once in a game, and after that it falls', () => {
+    for (const who of TWO) for (let seed = 1; seed <= 20; seed++) {
+      const told: Told = {};
+      const all = Array.from({ length: 30 }, (_, day) => pays(who, day + 1, told, seed));
+      assert.match(all[0]!.bubbles.join(' '), WHY, who);
+      for (const { bubbles, seen } of all.slice(1)) {
+        assert.match(seen ?? '', /floor|down/, who);
+        assert.ok(bubbles.length === 0 || bubbles.join(' ') === 'For luck.', bubbles.join(' '));
+      }
+      const quiet = all.slice(1).filter(({ bubbles }) => bubbles.length === 0).length;
+      assert.ok(quiet > 15, `${who}: ${quiet}`);
+    }
+    for (const script of SCRIPTS) for (const who of TWO) {
+      assert.ok(having(script.filter((one) => one.who === who), 'custom') <= 1);
+    }
+  });
+
+  test('whoever saw the opening has heard it already', () => {
+    const told: Told = {};
+    scene('hayri.opening.6', ABOUT, told);
+    assert.ok(['', 'For luck.'].includes(pays('hayri', ABOUT.day, told).bubbles.join(' ')));
+    assert.match(pays('fikret', ABOUT.day, told).bubbles.join(' '), WHY);
+  });
+});
+
 describe('Fikret goes short', () => {
   const spoken = of('fikret').map((visit) => visit.filter(({ bubbles, line }) => bubbles.length > 0 && line !== 'gossip.tells'));
 
@@ -192,7 +278,7 @@ describe('Fikret goes short', () => {
   });
 
   test('from the third number on something happens, or he keeps it to himself', () => {
-    const events = new Set(ways(linesOf(VOICES['fikret'], 'shake.offers')).filter((way) => way.if['event'] === true).map(({ say }) => say));
+    const events = new Set(ways(linesOf(VOICES['fikret'], 'shake.offers')).filter((way) => way.if['event'] === true || way.if['gap'] === true).map(({ say }) => say));
     let third = 0;
     for (const visit of of('fikret')) {
       const numbers = visit.filter(({ line, way, seen, bubbles }) => line === 'shake.offers' && (bubbles.length > 0 || seen !== null) && !STAYS.has(way || seen!));
@@ -214,7 +300,8 @@ describe('what there is to choose from', () => {
       const plain = some.filter(({ tags }) => !tags.includes('joke'));
       if (plain.length === 0) none.add(`${who} ${line} ${JSON.stringify(facts)}: only winks`);
       // His present is seeds. There is no other way to say it.
-      const rationed: readonly Tag[] = [...MOTIFS, ...TURNS];
+      // And what is told once in a game only comes up while it hasn't been.
+      const rationed: readonly Tag[] = [...MOTIFS, ...TURNS].filter((tag) => tag !== 'custom');
       if (line !== 'street.gift' && !plain.some(({ tags }) => !tags.some((tag) => rationed.includes(tag)))) none.add(`${who} ${line} ${JSON.stringify(facts)}: used up`);
     }
     assert.deepEqual([...none].slice(0, 20), []);

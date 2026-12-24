@@ -35,15 +35,17 @@ export interface Before {
   moved?: boolean;
   far?: boolean;
   event?: boolean;
+  gap?: boolean;
+  taught?: boolean;
   first?: boolean;
   lamp?: LampAt;
 }
 
 /** A line's facts and everything else a condition may ask for, side by side. */
-export function known({ who, facts }: Pick<Said, 'who' | 'facts'>, about: About, { moved = true, far = false, event = false, first = false, lamp }: Before = {}): Loose {
+export function known({ who, facts }: Pick<Said, 'who' | 'facts'>, about: About, { moved = true, far = false, event = false, gap = false, taught = true, first = false, lamp }: Before = {}): Loose {
   const loose = facts as Loose;
   return {
-    weather: about.weather, siftah: about.siftah, back: about.back, moved, far, event, first, lamp, lastSay: about.last?.say, lastTea: about.last?.tea, lastSettled: about.last?.settled,
+    weather: about.weather, siftah: about.siftah, back: about.back, moved, far, event, gap, taught, first, lamp, lastSay: about.last?.say, lastTea: about.last?.tea, lastSettled: about.last?.settled,
     own: loose['whom'] === who, ...loose['impression'] as object | undefined, ...loose,
   };
 }
@@ -56,10 +58,10 @@ export function choices(said: Said, about: About, before: Before = {}): { from: 
     : { from: 'anybody', all: fitting(linesOf(common, said.line), facts, about, said.who) };
 }
 
-/** So many shakes in a row somebody who doesn't move says nothing at all. */
-const SILENT = 2;
+/** So many shakes in a row somebody who doesn't move says nothing at all. After that something happens, or they speak. */
+const SILENT = 1;
 /** And so many never, whatever they have left to say. */
-const DUMB = 3;
+const DUMB = 2;
 /** Whoever hasn't got as many numbers in them as others. After that it is up to the hand. */
 const NUMBERS: Readonly<Record<PersonId, number>> = { hayri: 2 };
 const MANY = 4;
@@ -67,6 +69,8 @@ const MANY = 4;
 const PLAIN = 2;
 /** From here on a price is far from the last number they said themselves, and they have to give in out loud. */
 const FAR = 1.2;
+/** And from here on nobody would know whether eighty-five is all of it. */
+const GAP = 3;
 
 const offers = (who: PersonId): string => `${who}~offer`;
 const begun = (who: PersonId): string => `${who}~telling`;
@@ -100,6 +104,7 @@ function before(said: Said, about: About, told: Told): Before {
     const first = told[begun(said.who)]?.[0] !== visitOf(about);
     return said.line === 'telling.also' && said.facts.what === 'lamp' && !about.back ? { first, lamp: lampAt(about) } : { first };
   }
+  if (said.line === 'hand.pays') return { taught: told[`${said.who}#custom`] !== undefined };
   if (said.line !== 'shake.deal' || said.facts.whose !== 'yours') return {};
   const [visit, number] = told[offers(said.who)] ?? [];
   return { far: visit === visitOf(about) && said.facts.price >= FAR * number! };
@@ -118,17 +123,17 @@ const choiceOf = ({ who, line, facts }: Said, from: string): Choice =>
 
 /**
  * Two numbers, and from the third one on only if something happens with it, and not every time. Whoever
- * stays where they are, or has no more numbers in them, mostly keeps quiet, and now and then says
- * something else.
+ * stays where they are, or has no more numbers in them, keeps quiet, and the next time does something or
+ * says something else: you have named two numbers by then, and a third into the air is a bore.
  */
 function offer(said: Extract<Said, { line: 'shake.offers' }>, about: About, told: Told): Spoken {
-  const { who, facts: { count, theirs } } = said;
+  const { who, facts: { count, yours, theirs } } = said;
   const key = offers(who);
   const visit = visitOf(about);
   const [, number, quiet = 0, named = 0] = count === 1 ? [] : told[key] ?? [];
   const moved = named === 0 || (number !== theirs && named < (NUMBERS[who] ?? MANY));
   const event = moved && named >= PLAIN;
-  const found = choices(said, about, { moved, event });
+  const found = choices(said, about, { moved, event, gap: moved && yours > GAP * theirs });
   const nothing = worn(choiceOf(said, found.from), found.all, about, told);
   const waits = event ? quiet === 0 && hash(`${about.seed} ${visit} ${count}`) % 2 === 0 : !moved && quiet < SILENT;
   if (waits || (nothing && (event || !moved) && quiet < DUMB)) {

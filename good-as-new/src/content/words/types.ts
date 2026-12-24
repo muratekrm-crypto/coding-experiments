@@ -1,5 +1,6 @@
 /** What a line of dialogue is made of. How to add one is in docs/words.md. */
 import type { Facts, Impression, LineId, Sentence } from '../../sim/people/lines.ts';
+import type { When } from '../../sim/people/notice.ts';
 import type { PersonId } from '../../sim/people/types.ts';
 
 export type Weather = 'sun' | 'grey' | 'rain' | 'snow';
@@ -67,6 +68,10 @@ export type Known<L extends LineId> = Facts[L] & Partial<Impression> & {
   far?: boolean;
   /** For `shake.offers`: it is the third number or a later one, so something has to happen with it. */
   event?: boolean;
+  /** For `shake.offers`: your number is so far from theirs that a bare one could be heard wrongly. */
+  gap?: boolean;
+  /** For the first money of the day: they have told you already why it falls on the floor. */
+  taught?: boolean;
   /** For `telling`: nothing else about the car has been said in this visit. */
   first?: boolean;
   /** For the red lamp as something they mention as well: when it comes to them. */
@@ -88,15 +93,16 @@ export interface Group<L extends LineId> {
 
 /** What somebody keeps coming back to. A thing that was mentioned today, or in this visit, waits, if there is anything else to say. */
 export const MOTIFS = ['wife', 'baker', 'notebook', 'maps', 'school', 'car', 'passenger', 'rank', 'family', 'seeds'] as const;
-/** Ways of bending a sentence that wear out faster than any joke: once a visit. */
-export const TURNS = ['undercut', 'tail', 'remark'] as const;
+/** Ways of bending a sentence that wear out faster than any joke: once a visit. And a custom is explained once and never again. */
+export const TURNS = ['undercut', 'tail', 'remark', 'custom'] as const;
 /**
  * `joke` is anything with a wink: a twist, an afterthought, a comic image, a dry kicker. There are only so
  * many in a visit (`wit.ts`). `undercut` is a statement and then a tiny sentence that takes it back or
  * tops it, `tail` a comic afterthought behind the last comma, `remark` a number, a comma and something
  * about it. `once` is said once and then not for weeks. `best` has two chances where others have one.
- * `runner` is what somebody is supposed to say every time. `beats` is a short sentence, a pause and a
- * shorter one that lands, and Sabri Usta has only so many of those in him.
+ * `runner` is what somebody is supposed to say or do every time. `beats` is a plain sentence, a pause and
+ * a shorter one that quietly turns it: Sabri Usta has only so many of those in him, and the others fewer.
+ * `custom` says why the first money of the day goes on the floor.
  */
 export const TAGS = [...MOTIFS, ...TURNS, 'joke', 'once', 'best', 'runner', 'beats'] as const;
 export type Tag = (typeof TAGS)[number];
@@ -107,3 +113,15 @@ export type Tag = (typeof TAGS)[number];
  * `One sugar. … #joke #wife`, `(He counts it.) Here.`
  */
 export type Stock = { readonly [L in LineId]?: readonly (string | Group<L>)[] };
+
+type Pair = readonly [string, string];
+/**
+ * How somebody says when a car does something, and where it was. Two people who say it in the same words
+ * are one person. There are two of each, because nobody answers with what they have just said.
+ */
+export interface Phrases {
+  readonly when: Readonly<Record<When | 'sometimes', Pair>>;
+  readonly where: Readonly<Record<When | 'sometimes', Pair>>;
+  /** For whoever knows as far as which street. */
+  readonly place?: Readonly<Record<'until' | 'from' | 'before' | 'past', Pair>>;
+}

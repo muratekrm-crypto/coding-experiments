@@ -32,7 +32,7 @@ const TABLE = {
     ['Tuesday, ten past two.', 'The shutter goes up. A man with a hat was caught with his mouth open, and closes it.'],
     ['You must be the new one. | Hayri. I come here quite often.', 'You stand opposite each other. He holds his hat in both hands.', 'warm'],
     ['Is it all right?', 'It has been started for the second time, and is quiet. Now it is your turn to say something.', 'quiet'],
-    ["The first money of the day goes on the floor. | It's for luck.", 'He lets it drop, and looks after it.', 'warm'],
+    ["The first money of the day goes on the floor. | It's for luck. #custom", 'He lets it drop, and looks after it.', 'warm'],
   ],
   // To stay, and to be no trouble.
   'hayri.waits': [
@@ -55,13 +55,13 @@ const TABLE = {
   ],
   'hayri.talks': [
     ["This whole town is an old lake. That's why the quinces are so good.", 'You work, he watches.', 'warm'],
-    ['I drew the Black Sea on the blackboard for thirty-eight years. | It takes four strokes. #school #undercut', 'You work. His hand does it in the air.', 'warm'],
+    ['I drew the Black Sea on the blackboard for thirty-eight years. | It takes four strokes. #school #undercut #beats', 'You work. His hand does it in the air.', 'warm'],
     ['My wife drove. I had the map. | We never got lost, and we never agreed. #joke #wife', 'You work, he watches.', 'warm'],
     ['The baker cuts the loaf in half for me now. I never asked. #baker #undercut', 'It has been quiet for a while. Nothing should follow this.', 'sad'],
     ['The seat is still where my wife had it. I manage quite well. #wife #undercut', 'You are sitting in his car, with your knees against the wheel.', 'sad'],
     ["The river is low this year. They've found a bicycle in it. #joke", 'You work, he watches.'],
     ['I taught the mayor. He still thinks north is uphill. #joke #school', 'You work, he watches.', 'sly'],
-    ["At ten past two there used to be a train. | Now I'm the only one on time. #joke", 'He has looked at the clock.'],
+    ["At ten past two there used to be a train. | Now I'm the only one on time. #joke #beats", 'He has looked at the clock.'],
     ['Is it always this cold in here, or is it the door?', 'You work, he has turned up his collar.'],
   ],
   /** That lead nowhere. Whoever has company doesn't need a point. */
@@ -71,7 +71,7 @@ const TABLE = {
     ['Do you know anything about moths?', 'He is looking at the sleeve of his coat.'],
     ['There was a stork on the station roof on Sunday.', 'You work, he watches.', 'warm'],
     ["I always thought those would be heavier.", 'He has picked up a spanner, and puts it back where it was.'],
-    ["It smells of rain. | Or that's the oil.", 'He is standing in the open gate.'],
+    ["It smells of rain. Or that's the oil.", 'He is standing in the open gate.'],
     ['Somebody has parked very badly out there.', 'He is looking out through the gate.'],
     ["That tree has grown. I don't think anybody asked it to.", 'He is standing in the open gate.'],
   ],
@@ -86,7 +86,7 @@ const TABLE = {
   ],
   // Not to go yet.
   'hayri.leaves': [
-    ['Kolay gelsin. | I nearly said see you tomorrow.', 'He gets into the car.', 'warm'],
+    ['Kolay gelsin. | I nearly said see you tomorrow. #beats', 'He gets into the car.', 'warm'],
     ["Well, I'll go now. | Or is there anything you need from the baker's? #baker", 'He has paid, the engine runs, and he is still standing there.', 'warm'],
     ['', 'He raises his hat through the window, drives four metres, stops, and closes the window.', 'warm', 'does'],
     ["Thank you. | I'll come by and tell you how it runs.", 'He gets into the car.', 'warm'],
@@ -126,12 +126,12 @@ const TABLE = {
   ],
   /** Short, and about nothing. */
   'fikret.asides': [
-    ["Do you like football? | I don't.", 'You work. He has been quiet for a while.'],
+    ["Do you like football? I don't.", 'You work. He has been quiet for a while.'],
     ["There's a new barrier at the station. It doesn't open.", 'You work, he talks.'],
     ['I had fish at noon. Never again.', 'He has his hand on his stomach.'],
     ["What's that smell? Is that soup?", 'It comes from next door.'],
     ["You've got something on your face. | Other side.", 'You wipe it off, on the wrong side.', 'sly'],
-    ["My brother's moving house on Saturday. | I'm going to be busy. #joke #family", 'You work, he talks.', 'sly'],
+    ["My brother's moving house on Saturday. | I'm going to be busy. #joke #family #beats", 'You work, he talks.', 'sly'],
     ['Cold in here.', 'He rubs his hands.'],
     ['Is it Wednesday?', 'He is standing in front of the calendar.'],
   ],
@@ -144,13 +144,13 @@ const TABLE = {
     ["Kolay gelsin, and if anybody asks for me, I'm at the station.", 'He gets in.'],
     ['', 'Two short blasts of the horn, and a shell out of the window.', 'warm', 'does'],
     ["Right, I'm off, I've been here longer than I was at home today.", 'He gets in, and gets out again for his seeds.'],
-    ['Come by the rank some time. | Bring your own chair.', 'He gets in.', 'warm'],
+    ['Come by the rank some time. | Bring your own chair. #beats', 'He gets in.', 'warm'],
     ['Has anybody seen my key?', 'It is in the car.'],
   ],
   'fikret.tow': [
     ['', 'He stays in the cab of the tow truck with the window up. The wipers go. Then he gets out.', 'quiet', 'does'],
     ['', 'He puts what is left of the patch on your bench, exactly in the middle.', 'quiet', 'does'],
-    ["No tea. | I've got something to say first.", 'You have reached for the bell to the tea house.', 'quiet'],
+    ["No tea. I've got something to say first.", 'You have reached for the bell to the tea house.', 'quiet'],
   ],
 
   // ---- Sabri Usta ----------------------------------------------------------------------------

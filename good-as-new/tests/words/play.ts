@@ -184,7 +184,8 @@ export class Play {
     const due = state.desk.due.find((one) => one.who === who);
     if (due === undefined) throw new Error(`${who} has no reason to come back`);
     this.job = null;
-    this.see({ wheels: 'The car comes in by itself.', pushed: 'The car is pushed in.', towed: 'The car hangs on the tow truck.' }[due.how]);
+    const { name } = people[who]!;
+    this.see({ wheels: `${name} drives in, and stays at the wheel for a moment.`, pushed: `${name} is at the wheel, and the car is being pushed in.`, towed: `${name} comes in the tow truck. The car hangs behind it.` }[due.how]);
     if (due.how === 'towed') this.scene(who === 'hayri' ? 'hayri.tow.2' : 'fikret.tow.2');
     this.do({ type: 'job.open', car: due.car, who });
     return this.jobOf(who);

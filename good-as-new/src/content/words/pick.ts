@@ -6,7 +6,7 @@ import type { Loose } from './fill.ts';
 import { hash } from './hash.ts';
 import { MOTIFS, TURNS } from './types.ts';
 import type { About, Group, Mood, Tag, Told } from './types.ts';
-import { appear, beat, enter, room, tooLong, visitOf } from './wit.ts';
+import { answered, appear, beat, enter, filledIn, room, tooLong, visitOf } from './wit.ts';
 
 type Lines = readonly (string | Group<LineId>)[];
 
@@ -15,7 +15,7 @@ export const RESTS = 21;
 /** So many visits, this one included, nobody says the same thing again, if they have anything else. */
 const VISITS = 8;
 /** Days before somebody comes back to a thing, where a night isn't enough. */
-const APART: { readonly [tag in Tag]?: number } = { notebook: 6 };
+const APART: { readonly [tag in Tag]?: number } = { notebook: 6, custom: Infinity };
 
 export interface Way {
   /** Its place in the stock, which is what `told` remembers. */
@@ -63,8 +63,8 @@ export function fitting(lines: Lines, facts: Loose, about: About, who: PersonId)
     const seen = way.seen === undefined ? undefined : fill(way.seen, facts, about, who);
     return filled === null || seen === null ? [] : [{ ...way, seen, bubbles: filled === '' ? [] : filled.split(' | ') }];
   });
-  // Whoever has come back, won't move, gives in or begins with it only says what is written for that.
-  for (const [key, value] of [['back', true], ['moved', false], ['far', true], ['event', true], ['first', true], ['lamp', 'last']] as const) {
+  // Whoever has come back, won't move, gives in or begins with it only says what is written for that. And the first money of the day always falls.
+  for (const [key, value] of [['back', true], ['moved', false], ['gap', true], ['far', true], ['event', true], ['first', true], ['lamp', 'last'], ['siftah', true], ['taught', false]] as const) {
     const special = facts[key] === value ? all.filter((way) => way.if[key] === value) : [];
     if (special.length > 0) all = special;
   }
@@ -128,6 +128,7 @@ const rules = ({ who, line, key }: Choice, about: About, told: Told): readonly (
   ({ tags }) => !tags.includes('joke') || room(who, line, about, told),
   ({ tags }) => !tags.includes('beats') || beat(who, about, told),
   ({ tags }) => !mentioned(who, tags, about, told),
+  ({ say }) => !filledIn(who, line, say, about, told),
   (one) => !resting(who, key, one, about, told),
 ];
 
@@ -137,7 +138,7 @@ export const worn = (choice: Choice, all: readonly Fitting[], about: About, told
 
 /** Takes one and remembers it in `told`. */
 export function pick(choice: Choice, all: readonly Fitting[], about: About, told: Told): Fitting {
-  const { who, key, facts } = choice;
+  const { who, line, key, facts } = choice;
   const before = told[key] ?? [];
   const dice = `${about.seed} ${key} ${about.day} ${JSON.stringify(facts)}`;
   // Each rule gives way only where nothing else would be left to say.
@@ -158,5 +159,6 @@ export function pick(choice: Choice, all: readonly Fitting[], about: About, told
   told[key] = [...before.filter((id) => id !== best.id), best.id];
   remember(who, saidKey(key, best.id), about, told);
   note(who, best, about, told);
+  answered(who, line, best.say, about, told);
   return best;
 }

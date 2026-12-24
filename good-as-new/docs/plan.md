@@ -133,7 +133,7 @@
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
-| 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | doing |
+| 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
 | 1.25b | 4 | The door, second look: ears at the handover, whole cars, owning up, the old part, a second line on the bill | 1.31a, 2.15 | todo |
 | 1.25c | 4 | The echo: thanks for what you said you did, hearsay at the door, a no that says something, Hayri's notebook | 2.15 | todo |

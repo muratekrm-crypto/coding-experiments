@@ -86,7 +86,7 @@ export const slips: Record<RegionId, string> = {
   hub_rr: 'behind the back right wheel', cabin: 'under the dashboard', boot: 'in the boot', body: 'along the side',
 };
 
-/** After "it does it": when something is there. Whoever watched the road knows as far as where. */
+/** After "it does it": when something is there, for people without a voice. Whoever watched the road knows as far as where. */
 export function when(at: When | 'sometimes', place: string | null): string {
   if (place !== null) return at === 'cold' ? `until ${place}` : `from ${place} on`;
   return {
@@ -98,7 +98,7 @@ export function when(at: When | 'sometimes', place: string | null): string {
   }[at];
 }
 
-/** After "it stopped": where something was that happened once. */
+/** After "it stopped": where something was that happened once, for people without a voice. */
 export function where(at: When | 'sometimes', place: string | null): string {
   if (place !== null) return at === 'cold' ? `before ${place}` : `just past ${place}`;
   return {

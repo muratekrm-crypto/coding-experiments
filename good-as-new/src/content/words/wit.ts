@@ -4,6 +4,7 @@
  * end, where people laugh, and not spent on the price, where they count.
  */
 import type { PersonId } from '../../sim/people/types.ts';
+import { hash } from './hash.ts';
 import type { About, Tag, Told } from './types.ts';
 
 /** In one visit. Whoever isn't named here shares what is left with all the others. */
@@ -32,8 +33,7 @@ const spentBy = (who: PersonId, about: About, told: Told): number =>
 /** How many have to be left over after this line, for whoever has some of their own. */
 function kept(line: string, most: number): number {
   if (most <= 1) return /^shake\./.test(line) ? 1 : 0;
-  if (line === 'gossip.tells' || /^(claim|proof)\./.test(line)) return most - 1;
-  if (/^shake\./.test(line)) return 2;
+  if (line === 'gossip.tells' || /^(claim|proof|shake)\./.test(line)) return most - 1;
   return /^(hand|amends|street)\.|\.(leaves|overhears)$/.test(line) ? 0 : 1;
 }
 
@@ -58,9 +58,13 @@ export const chained = (bubbles: readonly string[]): boolean => bubbles.some((on
 export const tooLong = (who: PersonId, bubbles: readonly string[], told: Told): boolean =>
   CHAINS.includes(who) && told[chainKey(who)]?.[0] === 1 && chained(bubbles);
 
-/** One in so many times that Sabri Usta turns up he may say something in two beats, and never twice in a day. */
-export const BEATS: Readonly<Record<PersonId, number>> = { sabri: 4 };
-/** On which day it was, and how often he has turned up since. Nights and visits don't count. */
+/**
+ * One in so many times that somebody opens their mouth they may say something in two beats, and never
+ * twice in a day. It is Sabri Usta's way of talking. Hayri Bey does it once in a while and Fikret hardly
+ * ever: if all three did it wherever it hurts, one would hear the author.
+ */
+export const BEATS: Readonly<Record<PersonId, number>> = { sabri: 4, hayri: 40, fikret: 60 };
+/** On which day it was, and how often they have been heard since. Nights and visits don't count. */
 const beatsKey = (who: PersonId): string => `${who}~beats`;
 
 export function beat(who: PersonId, { day }: About, told: Told): boolean {
@@ -84,4 +88,26 @@ export function enter(who: PersonId, tags: readonly Tag[], bubbles: readonly str
   const visit = visitOf(about);
   const others = pairs(told[purse(who)]).filter(([one]) => one !== visit);
   told[purse(who)] = [[visit, spentBy(who, about, told) + 1], ...others].slice(0, OPEN).flat();
+}
+
+/** Answers that turn into a form to be filled in, and one in how many may be one. Counted, because dice would have three in a row. */
+export const FORMS = {
+  /** "The fan belt. Is that expensive?" */
+  part: { every: 6, line: /^claim\.(believes|doubts)$/, says: /^\{part/ },
+  /** "Eighty, then." */
+  price: { every: 5, line: /^shake\.deal$/, says: /\{price/ },
+} as const;
+
+const FORM = Object.entries(FORMS) as [keyof typeof FORMS, (typeof FORMS)[keyof typeof FORMS]][];
+const since = (who: PersonId, form: string, every: number, { seed }: About, told: Told): number =>
+  // Not everybody begins with one.
+  told[`${who}~${form}`]?.[0] ?? hash(`${form} ${seed} ${who}`) % every;
+
+export const filledIn = (who: PersonId, line: string, say: string, about: About, told: Told): boolean =>
+  FORM.some(([form, { every, line: where, says }]) => where.test(line) && says.test(say) && since(who, form, every, about, told) < every - 1);
+
+export function answered(who: PersonId, line: string, say: string, about: About, told: Told): void {
+  for (const [form, { every, line: where, says }] of FORM) {
+    if (where.test(line)) told[`${who}~${form}`] = [says.test(say) ? 0 : since(who, form, every, about, told) + 1];
+  }
 }

@@ -150,7 +150,10 @@ describe('told', () => {
   test('the same thing three days running, three times other words, and never twice in a row after that', () => {
     for (const who of ['hayri', 'fikret']) for (const [line, facts] of cases(who)) {
       const told: Told = {};
-      const heard = Array.from({ length: 9 }, (_, n) => words(said(who, line, facts), { ...ABOUT, day: ABOUT.day + n, visit: n }, told).bubbles.join(' | '));
+      const heard = Array.from({ length: 9 }, (_, n) => {
+        const { seen = '', bubbles } = words(said(who, line, facts), { ...ABOUT, day: ABOUT.day + n, visit: n }, told);
+        return [...(bubbles.length > 0 ? [] : [seen]), ...bubbles].join(' | ');
+      });
       assert.equal(new Set(heard.slice(0, 3)).size, 3, `${who} ${line} ${JSON.stringify(facts)}`);
       heard.forEach((one, i) => assert.ok(one === '' || one !== heard[i + 1], line));
     }

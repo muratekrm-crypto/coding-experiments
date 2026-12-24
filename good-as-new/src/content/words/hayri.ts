@@ -5,7 +5,7 @@
  * Above every line stands what he wants just then, and what he'd rather not say. If a new one doesn't
  * want that too, it is a joke of yours and not a sentence of his.
  */
-import type { Stock } from './types.ts';
+import type { Phrases, Stock } from './types.ts';
 
 /** Whenever it does it, except now and then. */
 const KNOWN_WHEN = [
@@ -13,6 +13,52 @@ const KNOWN_WHEN = [
 ] as const;
 /** "Always all the time" is no answer. */
 const NOT_ALWAYS = KNOWN_WHEN.filter((when) => when !== 'always');
+
+/** He measures in streets, crossings and minutes. */
+export const hayriSays: Phrases = {
+  when: {
+    always: ['the whole way here', 'in every single street'],
+    start: ['in the first few seconds', 'as soon as it starts'],
+    cold: ['for the first three streets', 'until the second crossing'],
+    warm: ['after ten minutes or so', 'from the second crossing on'],
+    lights: ['with the headlamps on', 'after dark'],
+    revs: ['when I press the pedal', 'whenever I hurry'],
+    hill: ['on the way uphill', 'on every hill'],
+    road: ['out beyond the last houses', 'on the long straight'],
+    standing: ['while I wait at crossings', 'at the red light'],
+    rain: ['on wet days', 'when the streets are wet'],
+    sometimes: ['on some days', 'every so often'],
+    bends: ['wherever the road turns', 'in the bends'],
+    bumps: ['on the cobbles', 'wherever the road is bad'],
+    stopping: ['at crossings, coming and going', 'whenever I stop or go'],
+    speed: ['at one particular speed', 'at one speed only'],
+    lifting: ['when I lift my foot', 'when I let it roll'],
+  },
+  where: {
+    always: ['on the way home', 'by the river'],
+    start: ['before I had left my street', 'as I turned the key'],
+    cold: ['two streets from my door', 'at the first crossing'],
+    warm: ['after a quarter of an hour', 'on the way back from the market'],
+    lights: ['after dark, by the station', 'as I put the lights on'],
+    revs: ['as I pulled out to pass the bus', 'on the avenue, when I hurried'],
+    hill: ['on the hill by the school', 'halfway up the hill'],
+    road: ['beyond the last houses', 'on the long straight'],
+    standing: ['at the second crossing', 'while I waited at the crossing'],
+    rain: ['in the rain, by the station', 'in all that rain'],
+    sometimes: ['somewhere near the station', 'on the way to the post office'],
+    bends: ['on the roundabout', 'in the bend by the river'],
+    bumps: ['on the cobbles', 'where the road is worst'],
+    stopping: ['as I braked for the crossing', 'just as I set off again'],
+    speed: ['on the avenue', 'in the middle of the avenue'],
+    lifting: ['as I let it roll downhill', 'when I lifted my foot'],
+  },
+  place: {
+    until: ['as far as …', 'between home and …'],
+    from: ['beyond …', 'only after …'],
+    before: ['just before …', 'a little way before …'],
+    past: ['just past …', 'a little way beyond …'],
+  },
+};
 
 export const hayri: Stock = {
   // Not to be in the way. He has been standing outside for hours.
@@ -49,7 +95,7 @@ export const hayri: Stock = {
       'It has nothing to do with last time. I wanted to say that.',
       'I told the baker that it was all settled. This is something else. #baker',
       "Good day. You needn't look so worried. It's something small.",
-      'This is a new one. We can leave the old one where it is.',
+      'What was between us is settled. This is only the car.',
     ] },
     // To be polite about last time.
     { if: { well: false }, say: [
@@ -78,14 +124,14 @@ export const hayri: Stock = {
   'telling.noise': [
     // And then not to have to do it a second time.
     { if: { back: true, when: KNOWN_WHEN }, mood: 'quiet', say: [
-      '{noise} | {when}, the same as before.',
-      "{noise} | {when}. I hadn't thought I'd need it again.",
+      '{noise} | It does that {when}, the same as before.',
+      "{noise} | I hadn't thought I would have to do it again.",
       "I'm sorry, it's this one again. | {noise}",
       'You know this one. | {noise}',
-      "{noise} | {when}. I was hoping I'd only imagined it.",
+      "{noise} | I was hoping I'd only imagined it.",
     ] },
     { if: { back: true, when: 'sometimes' }, mood: 'quiet', say: [
-      '{noise} | Now and then. One begins to hope, in between.',
+      '{noise} | Not all the time. One begins to hope, in between.',
       "{noise} | Not every time. I couldn't tell you when.",
       "It isn't doing it just now. | {noise}",
       "{noise} | It came back so quietly that I wasn't sure.",
@@ -115,12 +161,12 @@ export const hayri: Stock = {
     ] },
     { if: { when: 'start' }, say: [
       '{noise} | The moment it starts. The dog next door answers it. #joke',
-      "{noise} | When I turn the key, and then it's gone again.",
+      "{noise} | For the first few seconds, and then it's gone again.",
       '{noise} | Just as it starts. After that it behaves.',
     ] },
     { if: { when: 'lights' }, say: [
       '{noise} | With the lights on. I tried them in daylight as well, and people waved. #joke',
-      'When I put the lights on, so I try to be home before dark. | {noise}',
+      'It does that after dark, so I try to be home before supper. | {noise}',
     ] },
     { if: { when: 'revs' }, say: [
       'I pressed the pedal all the way, once. I apologised to the street. | {noise} #joke',
@@ -135,33 +181,40 @@ export const hayri: Stock = {
       "{noise} | At the crossing, when I'm waiting. The children turn round.",
       '{noise} | At every red light. Green is fine.',
     ] },
-    { if: { when: 'rain' }, say: ["{noise} | When it rains. When it's dry I have nothing to show you."] },
+    { if: { when: 'rain' }, say: ["{noise} | On wet days. On dry ones I have nothing to show you."] },
     { if: { when: 'bends' }, say: [
-      '{noise} | In every bend. I went round the quince four times, to be certain. #joke',
-      '{noise} | In the bends. On the avenue there is nothing.',
+      '{noise} | In every bend. I went round the roundabout four times, to be certain. #joke',
+      "{noise} | Wherever the road turns. I've drawn you the bend by the river. #maps",
     ] },
     { if: { when: 'bumps' }, say: [
-      "{noise} | Over every bump. I've marked them on a map. #joke",
-      '{noise} | Where the road is bad. Ours is bad from the baker to the school.',
+      "{noise} | Over every bump. I've marked them on a map. #joke #maps",
+      "{noise} | Where the road is bad. Ours is bad from the baker's to the school. #baker",
     ] },
     { if: { when: 'stopping' }, say: [
       '{noise} | When I stop. The bread slides forward, and then it does that.',
       '{noise} | At the crossing, when I brake, and again when I set off.',
     ] },
-    { if: { when: 'speed' }, say: ['{noise} | At one speed only. A little slower or a little faster, and it stops.'] },
-    { if: { when: 'hill' }, say: ["{noise} | Uphill. I've started going round by the river."] },
+    { if: { when: 'speed' }, say: [
+      '{noise} | At one speed only. A little slower or a little faster, and it stops.',
+      '{noise} | At one speed. I drove the whole avenue at it, to be sure.',
+    ] },
+    { if: { when: 'lifting' }, say: [
+      "It's quiet while I press the pedal. When I let it roll, it begins. | {noise}",
+      '{noise} | When I lift my foot. I thought it was glad to have a rest. #joke #car',
+    ] },
+    { if: { when: 'hill' }, say: ["{noise} | On the hill by the school. I've started going round by the river."] },
     { if: { when: 'sometimes' }, mood: 'quiet', say: [
       "{noise} | Perhaps it only does it when I'm alone. #joke",
       '{noise} | Very softly. I had to switch the radio off to hear it.',
       "It won't do it now, of course. This morning it did. | {noise}",
-      '{noise} | It did that twice, and then not at all.',
+      '{noise} | It does that twice, and then it says nothing for a day.',
       "It's a small one. You'd have to stand quite close. | {noise}",
       "{noise} | I'm not even sure that it's mine.",
       '{noise} | Did it do that when I drove in? You would have heard.',
     ] },
     { if: { loud: { min: 0.7 }, when: KNOWN_WHEN }, say: [
       "{noise} | It does that {when}. I'm sorry. It's loud. #joke",
-      "{noise} | {when}. Everybody in our street knows it by now.",
+      '{noise} | Everybody in our street knows it by now.',
     ] },
     // Some of these don't say when. Then you have to ask, which is what he'd like.
     { if: { when: KNOWN_WHEN }, say: [
@@ -169,7 +222,7 @@ export const hayri: Stock = {
       "{noise} | It does that {when}, and I've checked.",
       "{noise} | Is that any use to you? I can do it again.",
       "May I? I've practised. {when}: | {noise} #joke",
-      '{noise} | {when}. Do you know it?',
+      '{noise} | I hear it {when}. Do you know it?',
       '{noise} | The beginning was wrong, but the rest is right.',
       '{noise} | {when}. My neighbour took it for a bird. #joke',
     ] },
@@ -253,15 +306,15 @@ export const hayri: Stock = {
   // To be told that it isn't his driving.
   'telling.flat': [
     { if: { back: true }, mood: 'quiet', say: [
-      "It's tired again, {when}. | So am I, but I have a reason.",
+      "It's tired again, {when}. | Everybody overtook me on the way here.",
       'It has no strength, {when}. | It runs quite evenly, all the same.',
       "It doesn't pull, {when}. | I let the others go first.",
     ] },
     'It has no strength, {when}. | It runs quite evenly, like somebody who has given up. #joke',
     "It's tired, {when}. | I have timed it, from the baker's to the school. #baker",
-    "It doesn't pull, {when}. | The bus driver has begun to greet me from behind. #joke",
+    "It doesn't pull, {when}. | There's always a bus in front of me now. It used to be behind.",
     "It's slow, {when}. I drive as I always have.",
-    "It has lost some of its strength, {when}. | The hill by the school takes me a gear lower now.",
+    "It has lost some of its strength, {when}. | I take the hill by the school one gear lower now.",
   ],
   // For it not to be the kind that means something.
   'telling.lamp': [
@@ -331,7 +384,10 @@ export const hayri: Stock = {
     { if: { what: 'limp' }, say: [
       'It also shakes a little. You feel it in the seat.',
       'It trembles a bit, too. I thought that was my hands. #joke',
-      "And it isn't as strong as it was. On the flat you hardly notice.",
+    ] },
+    { if: { what: 'flat' }, say: [
+      "And it isn't as strong as it was. On level ground you hardly notice.",
+      'It has also become slow. I thought that was the petrol.',
     ] },
     { if: { what: 'lamp' }, say: [
       "And there's a red lamp, which I nearly forgot.",
@@ -380,11 +436,11 @@ export const hayri: Stock = {
   'answer.when': [
     { if: { when: 'sometimes' }, mood: 'quiet', say: [
       'Mostly when I drive home, and not on the way there.',
-      'I was afraid you would ask that. Now and then. #joke #undercut',
+      'I was afraid you would ask that. Every so often. #joke #undercut',
       "It comes and goes. I can't say more than that.",
       'When I think of something else, usually.',
     ] },
-    { if: { also: 'known' }, say: ['{when}, and a little {also}.', '{when}. Sometimes {also}, but softly.'] },
+    { if: { also: 'known' }, say: ['{when}, and a little {also}.', '{when}. And {also} too, but softly.'] },
     '{when}. I tried it twice, to be certain.',
     '{when}. Is that unusual?',
     '{when}, I think. Perhaps I said it too quickly.',
@@ -466,9 +522,14 @@ export const hayri: Stock = {
   'claim.believes': [
     { if: { action: 'replace' }, say: [
       "{part.the}. I'll look {part.it} up this evening.",
-      '{part.the}, I see. Is that a big job?',
+      "I'd suspected the other side, all this time.",
       'And you have one of those here?',
       '{part.the}. Would you show me where {part.it} {part.is}?',
+      '(He puts on his other glasses, bends down, and looks at it for a long time.)',
+      '(He nods a little too quickly.) Yes. Yes, of course.',
+      'What does one call that, if one has never seen one?',
+      'And would that be the price with everything?',
+      'I thought it was the radio. I had already forgiven it. #joke',
     ] },
     { if: { action: 'adjust' }, say: ["Only a small turn? Then I've been lucky.", "Oh, good. I'd thought it would be worse."] },
     { if: { action: 'clean' }, say: ["It's only dirt? I wash it every Sunday. #joke", "Then I'll wash it there as well from now on."] },
@@ -485,6 +546,9 @@ export const hayri: Stock = {
       'Thank you for finding it. I had looked everywhere.',
       'Good. Then please do that.',
       "I'd never have thought of that.",
+      'How long did it take you, to learn to hear that?',
+      'Then it can be helped. I had prepared myself for worse.',
+      'Do your hands ever get quite clean again?',
     ] },
   ],
   // Not to contradict you.
@@ -523,6 +587,8 @@ export const hayri: Stock = {
       'Good. Would you write that down for me, with the date? #joke',
       "Nothing. Well, that's very good. Isn't it?",
       "So I can simply drive home? | I'd rather expected to be here all afternoon.",
+      "I'd got quite used to worrying about it.",
+      'And if it comes back, may I come back as well?',
     ] },
   ],
   'claim.waits': [
@@ -605,6 +671,30 @@ export const hayri: Stock = {
       "That's really all I have with me. #once",
       '(He looks at the two hands as if one of them were not his.) #once',
       '(He takes his hat off with the other hand.) #once',
+      "(He counts the buttons on your overall. Or that's what it looks like.) #once",
+      '(He nods, but not at you. A former pupil has gone by.) #once',
+      '(He looks up at the lamp, and then at the clock.) #once',
+      '(The cat comes and looks at both of you, and lies down.) #once',
+      '(He clears his throat, and then he has nothing to say.) #once',
+      'Your hands are warm. Mine never are. #once',
+      '(The compressor starts. He waits politely until it has finished.) #once',
+      // When he has nothing left. A hand can wait without words, but not three times running without anything.
+      '(He goes on shaking, a little more slowly.) #runner',
+      '(He looks down at your two hands.) #runner',
+    ] },
+    // To be sure that you've understood him, and to be ashamed of it.
+    { if: { gap: true, count: 1 }, say: [
+      "I haven't got {yours}. | I'd thought of {theirs}, for everything. #once",
+      "{theirs}. I haven't left out a nought. | That is what I'd expected it to cost. #once",
+      "I've brought {theirs}, altogether. I'm afraid we are very far apart. #once",
+      "{theirs}. Not {theirs.tenfold}. | I should have asked before I came. #once",
+      'Was that {yours}? | Then I have misjudged it. I brought {theirs} altogether. #once',
+    ] },
+    { if: { gap: true }, say: [
+      "{theirs}, altogether. | I know that it's nowhere near {yours}. #once",
+      'I can go as far as {theirs}. | {yours} I can\'t do, not even in two halves. #once',
+      '(He shows you what is in his wallet.) {theirs}. That is all of it. #once',
+      '{theirs}, for the whole thing. | For me that would already be a great deal. #once',
     ] },
     { if: { count: 1 }, say: [
       "I'd thought of {theirs}, but I'm no expert. #once",
@@ -631,7 +721,7 @@ export const hayri: Stock = {
       '(He takes out his wallet, looks into it, and puts it away.) {theirs}? #once',
       '{theirs}. Did I say that too loudly? #once',
     ] },
-    { say: ['{theirs}. #runner', '{theirs}, then. #runner', '{theirs}, perhaps. #runner', "Let's say {theirs}. #runner"] },
+    { say: ['{theirs}. #runner', '{theirs}, perhaps. #runner', "Let's say {theirs}. #once", 'Then {theirs}. #once'] },
   ],
   'shake.not_yet': [
     "One moment, please. That's still too much for me.",
@@ -643,22 +733,24 @@ export const hayri: Stock = {
     // You hear him swallow.
     { if: { far: true }, say: [
       "{price} is more than I'd thought. But yes.",
-      "Well, if that's what it costs. {price}, then.",
-      '(He looks at the car for a while.) All right. {price}.',
-      "{price}. | I'd rather it was done properly.",
-      "Yes. It's a lot, but I can't do it myself.",
-      "{price}. | I was going to have the roof seen to. That can wait.",
-      '(He nods before he says it.) Yes. {price}.',
+      "Well, if that's what it costs.",
+      '(He looks at the car for a while.) All right.',
+      "I'd rather it was done properly. So, yes.",
+      "It's a lot of money. But I can't do it myself.",
+      'Yes. I was going to have the roof seen to. That can wait.',
+      '(He nods before he says it.) Yes.',
       "I'd hoped for a little less. But you know what it's worth.",
-      '{price}. | Please don\'t tell the baker. #joke #baker',
+      "{price}. | Please don't tell the baker. #joke #baker #beats",
+      '(He takes his hand back, looks at it, and gives it to you again.) Very well.',
     ] },
     { if: { whose: 'yours' }, say: [
-      'Yes. {price}. I can do that.',
+      'Yes. I can do that.',
       'All right, {price}.',
-      '{price} is fair, I think.',
-      "{price}. Let's leave it at that.",
-      '{price}, then. Thank you for being patient with me.',
-      'Yes. {price}. May I have my hand back? #joke',
+      "That's fair, I think.",
+      "Let's leave it at that.",
+      'Then we agree. Thank you for being patient with me.',
+      'Yes. May I have my hand back? #joke',
+      '(He nods, and goes on shaking for a moment.)',
     ] },
     { if: { whose: 'theirs' }, mood: 'warm', say: [
       "Really? That's very kind of you.",
@@ -675,8 +767,9 @@ export const hayri: Stock = {
       "Thank you, Şeref. I didn't know how to stop. #joke",
       'If you both think so. {price}.',
       'Thank you, Şeref. | Is one of those glasses mine?',
+      "Good. That's settled, then. Was it very loud, all that?",
     ] },
-    "Then we agree. I'm glad.",
+    "I'm glad. I never know when it's over.",
     "Good. When do you think it'll be ready?",
     'Agreed. Shall I leave you the key?',
     "Good. That wasn't so bad.",
@@ -761,10 +854,17 @@ export const hayri: Stock = {
       "That can't be right. Have you asked Sabri Usta?",
       'Then I owe you something. I\'ll remember it.',
     ] },
-    { if: { price: { min: 1 }, siftah: true }, seen: 'He holds out the money, and lets it fall on the floor.', say: [
-      'Am I the first today? Then the money goes on the floor, for luck.',
-      'For luck. #runner',
-      "It goes on the floor, for luck. I haven't been first since school. #joke #school",
+    // He explains it once, as he would to a class. After that it is only done.
+    { if: { price: { min: 1 }, siftah: true, taught: false }, seen: 'He holds out the money, and lets it fall on the floor.', say: [
+      'Am I the first today? Then the money goes on the floor, for luck. #custom',
+      "It goes on the floor, for luck. I haven't been first since school. #joke #school #custom",
+      "Leave it there for a moment. The day's first money has to lie there. #custom",
+    ] },
+    { if: { price: { min: 1 }, siftah: true }, say: [
+      '(He holds out the money, and lets it fall on the floor.) For luck. #runner',
+      '(He lets the money fall on the floor, and leaves it there.) #runner',
+      '(The notes fall on the floor. He straightens one with the tip of his shoe.) #runner',
+      '(He drops the money on the floor, quite carefully.) #runner',
     ] },
     { if: { price: { min: 1 } }, say: [
       'Do I pay you, or Sabri Usta?',
@@ -779,79 +879,99 @@ export const hayri: Stock = {
     ] },
   ],
 
-  // For you to know it, without his having to say what it is that you know.
+  // For you to know it, without his having to say what it is that you know. Mostly he doesn't find a good way to put it.
   'comeback.patch_sold_as_new': [
     { if: { how: 'towed' }, mood: 'sad', say: [
-      "The tow truck driver asked whose work it was. | I said I'd forgotten. #undercut",
-      "I'd never been in a tow truck. One sits very high. | You can see the river from there.",
+      "The tow truck driver asked whose work it was. | I said I'd forgotten. #undercut #beats",
+      "I'd never been in a tow truck. One sits very high.",
+      'They lifted it up at the front. My hat was on the seat.',
     ] },
-    { if: { how: 'pushed' }, mood: 'sad', say: ['Two of my old pupils pushed me here. | I told them it was my driving. #school'] },
-    { if: { lastSay: 'new' }, mood: 'sad', say: ["I had written 'as new'. | In ink. #notebook #undercut #best"] },
-    { if: { days: { min: 2 } }, mood: 'sad', say: ['It was quiet for {days}. | They were very nice days.'] },
-    { if: { lastTea: true }, mood: 'sad', say: ['You gave me tea that day. | It was good tea. #undercut'] },
+    { if: { how: 'pushed' }, mood: 'sad', say: [
+      'Two of my old pupils pushed me here. | I told them it was my driving. #school #beats',
+      "Two people pushed me here. I didn't ask them their names. I should have.",
+    ] },
+    { if: { lastSay: 'new' }, mood: 'sad', say: ["I had written 'as new'. | In ink. #notebook #undercut #best #beats"] },
+    { if: { days: { min: 2 } }, mood: 'sad', say: ['It was quiet for {days}. | They were very nice days. #beats'] },
+    { if: { lastTea: true }, mood: 'sad', say: ['You gave me tea that day. | It was good tea. #undercut #beats'] },
     { mood: 'sad', say: [
-      '(He holds it out to you.) There was {material} round it. | I thought you might want it back.',
-      "The baker asked me what that was. | I said: that's new. #baker #undercut",
-      '{material}. | I thought that belonged there.',
+      '(He holds it out to you.) There was {material} round it. | I thought you might want it back. #beats',
+      "The baker asked me what that was. | I said: that's new. #baker #undercut #beats",
+      '{material}. | I thought that belonged there. #beats',
+      'I found {material} in there. Should that be there?',
+      "Is that how it's done? I only ask because I don't know.",
+      "I don't understand it. It was so quiet, and then it wasn't.",
+      '(He holds it out to you.) This was in there. I suppose you know.',
     ] },
   ],
   'comeback.part_not_changed': [
     { mood: 'sad', say: [
-      "I'd put a small H on {part.the} once, in pencil. | It's still there. #undercut",
-      'I still have the old {part}, it turns out. | I expect something came up.',
-      "I'd said goodbye to the old {part} already. | I needn't have. #undercut",
+      "I'd put a small H on {part.the} once, in pencil. | It's still there. #undercut #beats",
+      'I still have the old {part}, it turns out. | I expect something came up. #beats',
+      "I'd said goodbye to the old {part} already. | I needn't have. #undercut #beats",
+      "I think that's the old {part}. Would you look with me?",
+      "I couldn't find the new {part}. I looked twice, with the handbook.",
+      'You did say you had changed {part.it}, {part.the}? I may have misheard.',
     ] },
   ],
   'comeback.part_not_needed': [
     { mood: 'sad', say: [
-      "I'm told the old one was in good health. | I'd have liked to keep it, then.",
-      "I'm told {part.the} {part.was} quite all right. | And I'd been so worried.",
-      'There was nothing wrong with the old {part}. | I suppose I should be glad.',
+      "I'm told the old one was in good health. | I'd have liked to keep it, then. #beats",
+      "I'm told {part.the} {part.was} quite all right. | And I'd been so worried. #beats",
+      'There was nothing wrong with the old {part}. | I suppose I should be glad. #beats',
+      'They say the old {part} was still good. Did you see that?',
+      'Why did the old {part} have to come out? I keep wondering.',
     ] },
   ],
   'comeback.used_sold_as_new': [
     { mood: 'sad', say: [
-      "Somebody has scratched their name on it. | I've been wondering who that was.",
-      "It isn't new, is it? | I wouldn't have minded, if you'd said.",
+      'Somebody has scratched their name on it. Do you know who?',
+      "It isn't new, is it? | I wouldn't have minded, if you'd said. #beats",
+      "There's chalk on it. Does a new one come with chalk?",
       "It's older than my car. I looked up the number.",
     ] },
   ],
   'comeback.danger_kept_quiet': [
     { mood: 'sad', say: [
-      "I'm told you had seen it. | I said no, you would have mentioned it.",
+      "I'm told you had seen it. | I said no, you would have mentioned it. #beats",
       "I'd taken the neighbour's girl to school that morning. She likes the front seat.",
-      "I drove home so slowly that day. | I don't know why. I didn't know anything.",
+      "I drove home so slowly that day. I don't know why.",
+      "Was it dangerous? I've been told that it was. I would have walked.",
     ] },
   ],
   'comeback.overpriced': [
     { mood: 'quiet', say: [
       "I found last time's slip. I thought I'd misread it.",
-      "I paid {price} last time. | I've been told that's a great deal.",
-      "I'm told it's {fair}. I said no, {price}. | There was a pause. #joke #undercut",
+      "I paid {price} last time. | I've been told that's a great deal. #beats",
+      "I'm told it's {fair}. I said no, {price}. | There was a pause. #joke #undercut #beats",
+      "Is {price} the usual price? I didn't like to ask.",
+      "Perhaps I don't know prices. They told me {fair}.",
     ] },
   ],
   'comeback.left_loose': [
     'A child ran after me with this. From {part.the}, I think.',
-    'I think this belongs to {part.the}. | I forget things too.',
-    'Something rolled across the road. | I thought it was a coin. I was rather pleased. #joke #undercut',
+    'I think this belongs to {part.the}. | I forget things too. #beats',
+    'Something rolled across the road. | I thought it was a coin. I was rather pleased. #joke #undercut #beats',
+    "Something was hanging down. I've tied it up with my scarf. Was that right?",
   ],
   'comeback.made_up': [
     { mood: 'sad', say: [
-      "What you said was coming hasn't come. | I'd kept my Saturdays free.",
-      "I listen for {part.the} every morning. | There's nothing to hear.",
+      "What you said was coming hasn't come. | I'd kept my Saturdays free. #beats",
+      "I listen for {part.the} every morning. | There's nothing to hear. #beats",
       "I'd warned the baker that I might be late. He keeps asking. #joke #baker #undercut",
+      "Nothing has happened to it. I'm glad, of course. But you did say…",
+      'I went to have it looked at, as you said. They asked what for.',
     ] },
   ],
   'comeback.patch_died_early': [
-    { if: { how: 'towed' }, say: ["You did say not forever. | I'd only thought: not on the bridge. #joke"] },
-    { if: { how: 'pushed' }, say: ['It let go at the crossing. They all got out and pushed. | You had said not forever.'] },
+    { if: { how: 'towed' }, say: ["You did say not forever. | I'd only thought: not on the bridge. #joke #beats"] },
+    { if: { how: 'pushed' }, say: ['It let go at the crossing. They all got out and pushed. | You had said not forever. #beats'] },
     "It's come off. I've brought you the pieces, in case they're useful.",
     'You said not forever. I had hoped for a little more than {days}.',
     "It held for {days}. I'd got as far as not thinking about it.",
   ],
   'comeback.repair_failed': [
     { if: { how: 'towed' }, say: ["I'm sorry to arrive like this. | I waved to people, so that nobody would worry."] },
-    { if: { how: 'pushed' }, say: ["They only pushed the last bit. | I'm sure you did it properly."] },
+    { if: { how: 'pushed' }, say: ["They only pushed the last bit. | I'm sure you did it properly. #beats"] },
     "It's back. I'm sorry. I had been so careful with it.",
     "I'm sure it was done properly. Perhaps it was me.",
     "{days}, and then the same again. I'm sorry.",
@@ -862,14 +982,16 @@ export const hayri: Stock = {
     'It did it on the way home. I went round twice to be sure.',
     "It hasn't gone, I'm afraid. I gave it a night to settle.",
     "I noticed it at the corner. I didn't want to disturb your supper.",
-    'I opened the window to enjoy the quiet. | And there it was.',
+    'I opened the window to enjoy the quiet. | And there it was. #beats',
   ],
   'comeback.wants': [
     { if: { want: 'heart' }, mood: 'sad', say: [
-      "(He says it to the car, not to you.) I don't want anything. | I only thought you should know.",
+      "(He says it to the car, not to you.) I don't want anything. | I only thought you should know. #beats",
       "I don't need the money back. | May I sit down for a moment?",
       "You needn't do anything. I was coming this way.",
       '(He waits. Then he straightens the calendar on the wall.)',
+      'I thought you would want to know.',
+      '(He turns his hat round by the brim, and waits for you to begin.)',
     ] },
     { if: { want: 'money' }, mood: 'quiet', say: [
       'I think I should ask for the money back.',
@@ -922,8 +1044,9 @@ export const hayri: Stock = {
   // Not to stand opposite somebody who is lying to him.
   'amends.refuses': [
     { if: { how: 'deny' }, mood: 'sad', say: [
-      'Nobody else has touched it. | But you would know, of course.',
-      "I see. Then I must have got it wrong. | I'll cross it out. #notebook",
+      'Nobody else has touched it. | But you would know, of course. #beats',
+      "I see. Then I must have got it wrong. | I'll cross it out. #notebook #beats",
+      "Then I don't know what to say. I'd thought we could… Good day.",
       "Of course. Good day. | … I've left my hat. #joke",
       '(He looks at you for a moment, and then at the floor.) I see.',
     ] },
@@ -935,9 +1058,9 @@ export const hayri: Stock = {
   ],
   'amends.surprised': [
     { mood: 'warm', say: [
-      "I hadn't noticed a thing. | Sit down. You're quite pale. #joke",
+      "I hadn't noticed a thing. | Sit down. You're quite pale. #joke #beats",
       'In thirty-eight years, four of my pupils did that. #school',
-      "I'd never have known. | Thank you.",
+      "I'd never have known. Thank you. And what do we do now?",
     ] },
   ],
 
@@ -950,7 +1073,7 @@ export const hayri: Stock = {
       "Thank you. I'll hold it for a while first.",
       "Yes, please. Is it Şeref's?",
       'If you have time for one.',
-      'Shall I go over and tell them? I know the way.',
+      "Shall I go over to Şeref's and order it? I know the way.",
       'Tea, yes. This would be my fifth today. #joke',
     ] },
   ],

@@ -3,9 +3,11 @@ import type { Impression } from '../../sim/people/lines.ts';
 import type { When } from '../../sim/people/notice.ts';
 import type { PersonId } from '../../sim/people/types.ts';
 import * as english from './english.ts';
+import { fikretSays } from './fikret.ts';
 import { hash } from './hash.ts';
+import { hayriSays } from './hayri.ts';
 import { noise } from './noise.ts';
-import type { About } from './types.ts';
+import type { About, Phrases } from './types.ts';
 import { visitOf } from './wit.ts';
 
 export type Loose = Readonly<Record<string, unknown>>;
@@ -15,10 +17,24 @@ const SLOT = /\{([a-z]+)(?:\.([a-z]+))?\}/g;
 
 const PRICES = ['price', 'yours', 'theirs', 'opened', 'agreed', 'fair'];
 
+/** Whoever has a voice has their own words for it. */
+const PHRASES: Readonly<Record<PersonId, Phrases>> = { hayri: hayriSays, fikret: fikretSays };
+
+/** `asked`: they have said it once today, so now they say it differently. */
+function moment(kind: 'when' | 'where', at: When | 'sometimes', place: string | null, about: About, who: PersonId, asked = false): string {
+  const own = PHRASES[who];
+  const pair = place === null ? own?.[kind][at]
+    : own?.place?.[kind === 'when' ? (at === 'cold' ? 'until' : 'from') : at === 'cold' ? 'before' : 'past'];
+  return pair === undefined ? english[kind](at, place)
+    : pair[(hash(`${kind} ${about.seed} ${visitOf(about)}`) + Number(asked)) % 2]!.replace('…', place ?? '');
+}
+
 function slot(name: string, shape: string, facts: Loose, about: About, who: PersonId): string | null {
   const value = facts[name];
   if (PRICES.includes(name)) {
     if (typeof value !== 'number' || value <= 0) return null;
+    // Eighty-five that could be eight hundred and fifty, said short. Where it couldn't, nobody has to say so.
+    if (shape === 'tenfold') return Math.abs(10 * value - (facts['yours'] as number)) <= value * 3 ? english.brisk(10 * value) : null;
     return shape === 'brisk' ? english.brisk(value) : english.number(value);
   }
   const back = (facts['days'] ?? facts['since']) as number | null | undefined;
@@ -27,9 +43,10 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
   switch (name) {
     case 'part': return value == null ? null : english.part(value as string)[shape as ''] ?? null;
     case 'place': return place;
-    case 'when': return at == null ? null : english.when(at, place);
-    case 'where': return at == null ? null : english.where(at, place);
-    case 'also': return value == null ? null : english.when(value as When, null);
+    // Only an answer knows whether there is something else as well.
+    case 'when': return at == null ? null : moment('when', at, place, about, who, 'also' in facts);
+    case 'where': return at == null ? null : moment('where', at, place, about, who);
+    case 'also': return value == null ? null : moment('when', value as When, null, about, who);
     case 'days': return back == null || back < 1 ? null : english.days(back);
     case 'ago': return back == null ? null : english.ago(back);
     // Further back than a week nobody means this Thursday.

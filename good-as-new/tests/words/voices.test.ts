@@ -140,9 +140,23 @@ describe('haggling', () => {
     }
   });
 
-  test('nobody is quiet four times in a row', () => {
+  test('after two shakes without a word or a gesture something happens', () => {
     for (const who of ['hayri', 'fikret']) for (const haggle of season(who)) {
-      assert.doesNotMatch(haggle.map(({ say, seen }) => (say + seen === '' ? '-' : '+')).join(''), /----/, who);
+      assert.doesNotMatch(haggle.map(({ say, seen }) => (say + seen === '' ? '-' : '+')).join(''), /---/, who);
+    }
+  });
+
+  test('where eighty-five could be eight hundred and fifty said short, they say that it is not', () => {
+    const PLAIN = /everything|all of it|\bin all\b|\ball in\b|altogether|whole|a nought|that is all|heard right|\bNot (one|two|three|four|five|six|seven|eight|nine)|nowhere near|not even in two halves|underlines|What, for this/i;
+    for (const who of ['hayri', 'fikret']) for (let seed = 1; seed <= 40; seed++) {
+      const told: Told = {};
+      const gap = (count: number, yours: number, theirs: number) => {
+        const { bubbles, seen = '' } = words(said(who, 'shake.offers', { count, yours, theirs }), { ...ABOUT, seed, visit: seed }, told);
+        return `${seen} ${bubbles.join(' ')}`;
+      };
+      assert.match(gap(1, 950, 85), PLAIN);
+      assert.match(gap(2, 900, 95), PLAIN);
+      assert.doesNotMatch(gap(1, 90, 50), PLAIN);
     }
   });
 
