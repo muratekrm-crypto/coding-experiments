@@ -178,7 +178,7 @@ Everything above is one bench with six bolts of its own. On the real car the sam
 
 ```ts
 const rules = new CarRules(game, 'aylin', hear);                 // the only door to the simulation; hear(event) gets its news
-const hands = new Verbs({ stage, view, models, packs: { hands, things }, player, foley, rules });
+const hands = new Verbs({ stage, view, models, packs: { hands, things, tools }, player, foley, rules });
 equip(hands);                                                     // every verb there is: verbs/all.ts
 player.docks = hands.docks;                                       // bay_front, bay_left, bay_right
 loop.on('input', (dt) => { player.frame(dt); hands.frame(dt); }); // in this order, all of them

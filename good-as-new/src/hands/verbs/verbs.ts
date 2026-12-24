@@ -8,7 +8,7 @@ import type { Ray } from 'three';
 import type { Foley } from '../../audio/foley.ts';
 import type { GestureHandler } from '../../input/gestures/gestures.ts';
 import type { GestureKind, Press } from '../../input/gestures/types.ts';
-import type { SlotId } from '../../sim/index.ts';
+import type { BoltId, SlotId } from '../../sim/index.ts';
 import type { Dock } from '../../world/camera/docks.ts';
 import type { Player } from '../../world/camera/player.ts';
 import type { CarModels, CarView } from '../../world/car/view.ts';
@@ -22,14 +22,13 @@ import type { Side } from '../limb.ts';
 import { LivingHand } from '../living.ts';
 import type { Model } from '../model.ts';
 import { Pair } from '../pair.ts';
-import { LONG, Spanner } from '../spanner.ts';
-import type { Tool } from '../spanner.ts';
+import { DRIVER, LONG } from '../spanner.ts';
 import { STAND, standAt } from '../stand.ts';
-import { Tube } from '../tools.ts';
+import { toolsFor } from '../tools.ts';
 import { whatIs } from '../touch.ts';
 import { Ways } from '../ways.ts';
 import { Work } from '../work.ts';
-import { CarBench } from './bench.ts';
+import { CarBench, toolFor } from './bench.ts';
 import { STANDS, dockOf, eyeAt } from './places.ts';
 import type { Stand } from './places.ts';
 import type { CarRules } from './rules.ts';
@@ -39,8 +38,8 @@ export interface VerbsOptions {
   readonly stage: Stage;
   readonly view: CarView;
   readonly models: CarModels;
-  /** `hands`, and `hand_first`, which has the spanner. */
-  readonly packs: { readonly hands: Model; readonly things: Model };
+  /** `hands`, `hand_first`, which has the spanner, and `tools`, the roll of the shop. */
+  readonly packs: { readonly hands: Model; readonly things: Model; readonly tools: Model };
   readonly player: Player;
   readonly foley: Foley;
   readonly rules: CarRules;
@@ -85,11 +84,11 @@ export class Verbs {
     standAt(eyeAt(this.#stand.eye, this.#root));
     this.docks = STANDS.map((stand) => dockOf(stand, this.#root));
     this.bench = new CarBench({ stage, view, models, spec: rules.spec, fitted: (slot) => rules.part(slot)?.fitted ?? true });
+    rules.is = (id) => this.bench.ownOf(id);
     const [metal, spanner] = [stage.materials.set(), packs.things.geometry('spanner')];
-    const sizes = [...new Set(this.bench.bolts.map(({ spot }) => spot.size))];
+    const sizes = new Set([13, ...this.bench.bolts.map(({ spot: { id } }) => toolFor(rules.spec.bolts[id]!)).map((tool) => (tool > LONG && tool < DRIVER ? tool - LONG : tool))]);
     const limb = (side: Side, caught: (size: number) => void) => {
-      const tools = new Map<number, Tool>(sizes.flatMap((size): [number, Tool][] => [[size, new Spanner(size, spanner, metal)], [size + LONG, new Tube(size, spanner, metal)]]));
-      return new Limb(side, new LivingHand(packs.hands, side === 'left' ? 'l' : 'r', stage.materials.set()), tools, stage, this.bench.tris, foley, caught);
+      return new Limb(side, new LivingHand(packs.hands, side === 'left' ? 'l' : 'r', stage.materials.set()), toolsFor(sizes, { spanner, tools: packs.tools, material: metal, book: stage.book }), stage, this.bench.tris, foley, caught);
     };
     this.work = new Work(this.bench, limb, new Flecks(stage), foley, rules);
     this.work.away = (bolt) => !this.reaches(bolt);
@@ -172,10 +171,15 @@ export class Verbs {
     return slots[slot]!.frees?.includes(id) === true && this.rules.part(slot).fitted;
   }
 
+  /** Whether what a bolt goes into is there. A cap goes onto something that always is. */
+  #there(id: BoltId): boolean {
+    return this.rules.is(id) !== null || this.rules.part(this.rules.spec.bolts[id]!.slot).fitted;
+  }
+
   /** Whether one can get at a bolt from here at all: what it holds is there, and an eye sees its head. */
   reaches({ spot: { id }, part }: Bolt): boolean {
     const { slot } = this.rules.spec.bolts[id]!;
-    if (!this.rules.part(slot).fitted || this.rules.covered(slot)) return false;
+    if (!this.#there(id) || this.rules.covered(slot)) return false;
     part.hole.updateWorldMatrix(true, false);
     const head = new Vector3(0, part.head + HEAD.above, 0).applyMatrix4(part.hole.matrixWorld);
     return head.distanceTo(new Vector3(...STAND.at)) < FAR && this.sees(head);
@@ -295,7 +299,7 @@ export class Verbs {
   /** Bolts somebody may want next from where they stand. */
   readonly #wanted = ({ spot: { id } }: { spot: { id: string } }): boolean => {
     const { slot } = this.rules.spec.bolts[id]!;
-    if (!this.rules.part(slot).fitted || this.rules.covered(slot)) return false;
+    if (!this.#there(id) || this.rules.covered(slot)) return false;
     return this.view.at(id, new Vector3()).distanceTo(new Vector3(...STAND.at)) < FAR;
   };
 

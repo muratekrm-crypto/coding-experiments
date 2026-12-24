@@ -98,8 +98,13 @@ export interface BoltPart {
   /** What is seen of a thread that has gone: a curl of metal beside the head, which it holds up on that side. */
   readonly curl: Object3D;
   readonly crooked: Quaternion;
-  /** Metres it comes up on its thread on the way from tight to out, for one that shows how loose it is. */
+  /** Metres it comes up on its thread on the way from tight to out, for one that shows how loose it is, and turns it makes meanwhile. */
   readonly comes?: number;
+  readonly winds?: number;
+  /** Metres above its seat where its tool sits. Left out: a ring round the middle of its head. */
+  readonly sits?: number;
+  /** A clip stays where it is and only lets go: it is never looser than this. */
+  readonly keeps?: number;
 }
 
 /** Something that gives a little under whoever pulls at it. */

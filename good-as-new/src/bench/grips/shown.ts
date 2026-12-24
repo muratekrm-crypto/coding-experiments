@@ -26,6 +26,7 @@ export const SHOWN: Readonly<Record<GripName, Shown>> = {
   lamp: { thing: 'lamp', at: [0.03, -0.06, 0.52], fingers: [-0.72, 0.42, 0.55], back: [0.30, 0.60, -0.72] },
   rag: { thing: 'rag', at: [0.03, -0.06, 0.52], fingers: [-0.70, 0.40, 0.60], back: [0.20, 0.85, -0.45] },
   bottle: { thing: 'bottle', at: [0.03, -0.06, 0.54], fingers: [-0.72, 0.42, 0.55], back: [0.30, 0.60, -0.72] },
+  cap: { at: [0.03, -0.06, 0.52], fingers: [-0.70, 0.36, 0.62], back: [0.20, 0.90, -0.40] },
   tea: { thing: 'tea', at: [0.03, -0.04, 0.50], fingers: [-0.70, 0.36, 0.62], back: [0.25, 0.90, -0.35] },
   nut: { thing: 'nut', at: [0.03, -0.04, 0.48], fingers: [-0.70, 0.36, 0.62], back: [0.25, 0.85, -0.45] },
   heavy: { thing: 'heavy', at: [0.09, -0.07, 0.55], fingers: [-0.42, 0.30, 0.85], back: [0.88, 0.25, -0.25] },

@@ -10,6 +10,7 @@ import { Foley } from '../audio/foley.ts';
 import { AudioGraph } from '../audio/graph.ts';
 import { cars } from '../content/cars/index.ts';
 import { loadModel } from '../hands/model.ts';
+import type { Model } from '../hands/model.ts';
 import { equip } from '../hands/verbs/all.ts';
 import { CarRules } from '../hands/verbs/rules.ts';
 import { Verbs } from '../hands/verbs/verbs.ts';
@@ -23,6 +24,7 @@ import { installTestApi, provide, testing, whenReady } from '../test/api.ts';
 import { cameraMarks, counters, onScreen } from '../test/three.ts';
 import { Player } from '../world/camera/player.ts';
 import { CarView, loadCar } from '../world/car/view.ts';
+import type { CarModels } from '../world/car/view.ts';
 import { DAYLIGHT } from '../world/render/daylight.ts';
 import { Models } from '../world/render/model.ts';
 import { Place, evenVolume } from '../world/render/place.ts';
@@ -45,7 +47,7 @@ function light(stage: Stage): void {
     },
   };
   // An inspection lamp hooked under the bonnet, in its middle: people lean in from three sides.
-  Object.assign(stage.lamp, { on: true, colour: '#ffdca8', strength: 1.5, angle: 0.8, reach: 4 });
+  Object.assign(stage.lamp, { on: true, colour: '#ffdca8', strength: 0.6, angle: 0.8, reach: 4 });
   stage.lamp.at.set(0.04, 1.62, -1.0);
   stage.lamp.to.set(-0.06, -0.92, -0.32).normalize();
 }
@@ -57,7 +59,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   fit();
   const base = import.meta.env.DEV ? '/' : new URL('..', import.meta.url).href;
   const models = new Models(stage.materials, stage.book);
-  const [car, own, things] = await Promise.all([loadCar(models, 'keklik'), loadModel(`${base}assets/packs/hands.wasm`), loadModel(`${base}assets/packs/hand_first.wasm`)]);
+  const [car, own, things, tools] = await Promise.all([loadCar(models, 'keklik'), ...['hands', 'hand_first', 'tools'].map((name) => loadModel(`${base}assets/packs/${name}.wasm`))] as const) as [CarModels, Model, Model, Model];
   await stage.load();
   light(stage);
 
@@ -104,7 +106,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
       return first === undefined ? null : { point: first.point, lean: true };
     },
   });
-  const verbs = new Verbs({ stage, view, models: car, packs: { hands: own, things }, player, foley, rules });
+  const verbs = new Verbs({ stage, view, models: car, packs: { hands: own, things, tools }, player, foley, rules });
   equip(verbs);
   player.docks = verbs.docks;
   const { work } = verbs;

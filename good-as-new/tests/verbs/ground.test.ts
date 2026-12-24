@@ -70,10 +70,11 @@ describe('one car, not two', () => {
 
   test('the stand-ins of the bolts stand where the car has its own', async () => {
     const l = await lab();
-    for (const { spot: { id }, hole } of l.bench.bolts) {
+    for (const { spot: { id }, hole, keeps } of l.bench.bolts) {
       hole.updateWorldMatrix(true, false);
       const far = new Vector3().setFromMatrixPosition(new Matrix4().copy(hole.matrixWorld)).distanceTo(place(l.view.bolt(id)));
-      assert.ok(far < 2e-3, `${id} is ${(far * 1000).toFixed(1)} mm off`);
+      // A driver sits on the screw of a clip, which is beside its middle.
+      assert.ok(far < (keeps === undefined ? 2e-3 : 0.035), `${id} is ${(far * 1000).toFixed(1)} mm off`);
     }
   });
 });
@@ -86,13 +87,13 @@ describe('no press is swallowed', () => {
       const [x, y] = [60 + ((i * 337) % 1160), 40 + ((i * 193) % 640)];
       l.moveTo(x, y, 0.2);
       l.until(() => !l.work.busy, 1.5);
-      const [heard, noted] = [l.sounds.length, l.work.notes.length];
+      const heard = l.sounds.length;
       l.browser.down();
       l.frame();
       if (!l.work.busy) deaf.push(`${x},${y}: nothing begins`);
       l.step(0.1);
       l.browser.up();
-      l.until(() => l.sounds.length > heard || l.work.notes.length > noted, 1.4);
+      l.until(() => l.sounds.length > heard, 1.4);
       if (l.sounds.length === heard) deaf.push(`${x},${y}: nothing is heard, over ${l.verbs.under(l.player.pointer.ray()).slot}`);
       l.until(() => !l.work.busy, 1.5);
     }

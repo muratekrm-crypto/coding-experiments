@@ -5,7 +5,7 @@
  * `src/hands/rounds.ts`. Run it after a change to the hand, to a grip or to one of these things.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { BoxGeometry, CylinderGeometry, Matrix4, MeshBasicMaterial } from 'three';
+import { BoxGeometry, CylinderGeometry, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import { FIST, HANDLE, palmAt } from '../../src/hands/arm.ts';
 import { Around, closeRound } from '../../src/hands/closing.ts';
@@ -18,7 +18,7 @@ import { LivingHand } from '../../src/hands/living.ts';
 import { Model } from '../../src/hands/model.ts';
 import { BODY, GRIP, PALM } from '../../src/hands/part.ts';
 import { ROUNDS } from '../../src/hands/rounds.ts';
-import { Spanner, ringOf } from '../../src/hands/spanner.ts';
+import { CAP, Spanner, THICK, ringOf } from '../../src/hands/spanner.ts';
 import { Book } from '../../src/world/render/book.ts';
 import { mergeStill } from '../../src/world/render/merge.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
@@ -52,6 +52,8 @@ export async function things(): Promise<Map<string, () => Closed>> {
   add('alternator', whole, GRIPS.heavy, new Matrix4().makeBasis(at.along, at.out, at.along.clone().cross(at.out)).setPosition(at.at.clone().add(BODY)));
 
   add('bottle', () => new CylinderGeometry(0.0245, 0.0245, 0.13, 28, 6).rotateZ(Math.PI / 2), GRIPS.bottle, new Matrix4().makeTranslation(HOLLOW.clone().negate()));
+  add('driver', () => new CylinderGeometry(0.0144, 0.0144, 0.13, 24, 8).applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), HANDLE)), GRIPS.lamp, new Matrix4().makeTranslation(FIST.clone().add(THICK).negate()));
+  add('cap', () => new CylinderGeometry(0.023, 0.024, 0.022, 28, 4).translate(0, -0.011, 0), GRIPS.cap, new Matrix4().makeTranslation(CAP.clone().negate()));
   return all;
 }
 

@@ -359,7 +359,7 @@ export class Work {
     if (task === null || task.order !== null) return;
     const { bolt, bolt: { where, thread } } = task;
     task.held = false;
-    const done = task.spent || (sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) : where === 'hole' && thread.turn > LINE.tight - 0.02);
+    const done = task.spent || (sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) || this.#slack(bolt) : where === 'hole' && thread.turn > LINE.tight - 0.02);
     if (done) return;
     if (sense === 'do up' && where === 'entering' && !this.sets(bolt)) bolt.seats = LINE.tight;
     // Pulled a little the wrong way on the way there, or let go of already.
@@ -372,9 +372,8 @@ export class Work {
   /** Has the hand do something as soon as it gets to it. */
   order(order: Order): void {
     const { bolt, sense, nips = false } = order;
-    const loose = bolt.in && this.holds(bolt) && bolt.thread.turn < TURN.seated;
     // What is that far already is left alone. Only an empty hole says that it is one.
-    if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || loose : bolt.where === 'hole' && bolt.thread.turn > (nips ? TURN.right : LINE.tight) - 0.02) return;
+    if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || this.#slack(bolt) : bolt.where === 'hole' && bolt.thread.turn > (nips ? TURN.right : LINE.tight) - 0.02) return;
     this.#orders.push(order);
   }
 
@@ -943,6 +942,17 @@ export class Work {
       if (by > 0.15) this.foley.bolt.creak(0.17, bolt.spot.size, clamp(by / 8, 0.1, 0.6), bolt.at.toArray());
     }
     this.#feel(dt, bolt, 0);
+    const { keeps } = bolt.part;
+    if (out && keeps !== undefined) {
+      // A clip stays on its hose and only lets go of it.
+      this.foley.bolt.spin(bolt.spot.size, LAST.turns, LAST.long, bolt.at.toArray());
+      bolt.thread.turn = keeps;
+      this.#machine.turn(bolt.spot.id, keeps);
+      this.note('slack', bolt.spot.id);
+      this.#learn(bolt);
+      this.#next(task, 'back');
+      return;
+    }
     if (out && this.holds(bolt) && !bolt.thread.stripped && bolt.thread.turn > TURN.hangs) {
       // What something pulls at doesn't come off just because somebody wants it looser. It runs out to its last threads and goes on holding.
       bolt.thread.turn = TURN.hangs;
@@ -954,8 +964,7 @@ export class Work {
       const seconds = this.#spin(bolt);
       bolt.rise(seconds);
       this.note('rise', bolt.spot.id);
-      this.done++;
-      if (bolt.spot.kind !== undefined) this.kinds.set(bolt.spot.kind, this.known(bolt) + 1);
+      this.#learn(bolt);
       this.#next(task, 'ride');
       return;
     }
@@ -966,6 +975,18 @@ export class Work {
       task.from = pull;
       this.#angle = this.#ring.value;
     }
+  }
+
+  /** One more of its kind. */
+  #learn({ spot: { kind } }: Bolt): void {
+    this.done++;
+    if (kind !== undefined) this.kinds.set(kind, (this.kinds.get(kind) ?? 0) + 1);
+  }
+
+  /** Whether a pull that undoes has nothing left to do there: something holds the bolt on its last threads, or it is a clip. */
+  #slack(bolt: Bolt): boolean {
+    const { keeps } = bolt.part;
+    return bolt.in && (keeps === undefined ? this.holds(bolt) && bolt.thread.turn < TURN.seated : bolt.thread.turn < keeps + 0.05);
   }
 
   /** Where the handle should be for a hand that has gone round by `angle`. Lifts the ring and sets it down again. */

@@ -3,7 +3,7 @@
  * load, what is hard, and where bolts and parts are put down. The hands move stand-ins; as long as they
  * have a bolt, the one of the car goes where its stand-in is, and otherwise the car shows it by itself.
  */
-import { Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
+import { Box3, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import type { BoltId, BoltSpec, CarSpec, SlotId } from '../../sim/index.ts';
 import type { CarModels, CarView } from '../../world/car/view.ts';
@@ -15,6 +15,7 @@ import type { Bolt } from '../bolts.ts';
 import { DISH_RADIUS } from '../dish.ts';
 import type { Side } from '../limb.ts';
 import { whereverIStand } from '../stand.ts';
+import { DRIVER, FINGERS, LONG, PINCH } from '../spanner.ts';
 import { TOWEL, dishShape } from '../things.ts';
 import { clothOver, highest } from '../tray.ts';
 import { finish, gripFor } from './grip.ts';
@@ -23,8 +24,26 @@ import { Layers, above, placesOf } from './metal.ts';
 import { STANDS } from './places.ts';
 import type { Stand } from './places.ts';
 
-/** Bolts a spanner goes on. Clips, screws and what has a thread of its own are other work. */
-export const spanned = ({ head, size }: BoltSpec): boolean => (head === 'bolt' || head === 'nut') && size >= 8;
+/**
+ * What it is done with: the size of a spanner, or another tool by its number (`spanner.ts`). A spark plug sits so
+ * deep that only a tube gets there, and an oil filter is turned like a lid.
+ */
+export function toolFor({ head, size }: BoltSpec): number {
+  if (head === 'screw' || (head === 'clip' && size > 0)) return DRIVER;
+  if (head === 'hand') return FINGERS;
+  if (head === 'clip') return PINCH;
+  if (head === 'self') return size === 0 ? FINGERS : size + LONG;
+  return size;
+}
+
+/** How big it sounds, in millimetres of spanner, where nobody has given it a size. */
+const SOUNDS = { screw: 8, clip: 7, hand: 16, self: 30, bolt: 13, nut: 13 } as const;
+/** A clip lets go of its hose from here on, and never comes off it. */
+const SLACK = 0.08;
+/** What is its own bolt comes up by so much, and turns so far, as the car shows it (`rig.ts`, `seats.ts`). */
+const OWN = { comes: 0.008, winds: 2.6 / (Math.PI * 2) } as const;
+/** Between seat and socket on something with a hexagon of its own. */
+const COLLAR = 0.011;
 
 /** Millimetres of ring for each millimetre of spanner, half of it: how thick the head is that a ring sits on (`bolts.ts`). */
 const RING = 0.0066 / 13;
@@ -46,9 +65,8 @@ class CarSpot implements Spot {
   #grips: Grips | null = null;
   #changes = -1;
 
-  constructor(id: BoltId, size: number, mount: Mount, metal: Layers, find: (side: Side) => Search<Found | null>) {
-    [this.id, this.size, this.mount, this.#metal, this.#find] = [id, size, mount, metal, find];
-    this.kind = `spanner ${size}`;
+  constructor(id: BoltId, size: number, kind: string, mount: Mount, metal: Layers, find: (side: Side) => Search<Found | null>) {
+    [this.id, this.size, this.kind, this.mount, this.#metal, this.#find] = [id, size, kind, mount, metal, find];
   }
 
   /** What has room keeps it, whatever comes off around it. The rest is worth another look when something has changed. */
@@ -161,30 +179,47 @@ export class CarBench implements Bench {
     const { nodes } = mould.pack;
     const places = placesOf(mould);
     return nodes.flatMap((node, i): BoltPart[] => {
-      if (!node.name.startsWith('bolt:') || node.mesh === null) return [];
+      if (!node.name.startsWith('bolt:')) return [];
       const id = node.name.slice('bolt:'.length);
       const bolt = spec.bolts[id];
       const slot = above(nodes, i, 'slot:');
       const part = slot === null ? null : this.view.part(slot);
-      if (bolt === undefined || part === null || !spanned(bolt)) return [];
-      const geometry = mould.geometry(node.mesh);
-      const { min, max } = geometry.boundingBox!;
+      if (bolt === undefined || slot === null || part === null) return [];
+      const { head, size } = bolt;
+      // One without a shape of its own is a part that is screwed in itself.
+      const own = node.mesh === null;
+      if (own && head !== 'self' && head !== 'hand') return [];
+      const shape = own ? shapeOf(mould, places, slot, places[i]!) : mould.geometry(node.mesh!).boundingBox!;
+      if (shape.isEmpty()) return [];
+      const place = head === 'clip' && size > 0 ? screwOf(mould.geometry(node.mesh!), shape, places[i]!) : places[i]!;
       // Where it belongs, on the part it hangs on and wherever that is just now.
       const hole = new Object3D();
       hole.name = `${id} hole`;
-      new Matrix4().multiplyMatrices(placeOf(places, nodes, slot!).invert(), places[i]!).decompose(hole.position, hole.quaternion, new Vector3());
-      part.add(hole);
+      const holder = own ? nodes[nodes.findIndex(({ name }) => name === `slot:${slot}`)]!.parent : nodes.findIndex(({ name }) => name === `slot:${slot}`);
+      new Matrix4().multiplyMatrices(places[holder]!.clone().invert(), place).decompose(hole.position, hole.quaternion, new Vector3());
+      (own ? part.parent! : part).add(hole);
       const object = new Object3D();
       object.name = id;
-      const [wide, long] = [(max.x - min.x) / 2, Math.max(0, -min.y)];
-      const stands = new Matrix4().multiplyMatrices(this.#root, places[i]!);
-      const [at, out] = [new Vector3(0, Math.max(max.y / 2, RING * bolt.size + 0.0004), 0).applyMatrix4(stands), new Vector3(0, 1, 0).transformDirection(stands)];
+      const { min, max } = shape;
+      const clip = head === 'clip';
+      const [wide, long] = clip ? [0.005, 0] : [(max.x - min.x) / 2, Math.max(0, -min.y)];
+      const stands = new Matrix4().multiplyMatrices(this.#root, place);
+      const tool = toolFor(bolt);
+      const sounds = size >= 8 ? size : SOUNDS[head];
+      const sits = tool < LONG ? undefined : tool < DRIVER ? COLLAR : clip ? 0.004 : max.y;
+      const [at, out] = [new Vector3(0, sits ?? Math.max(max.y / 2, RING * size + 0.0004), 0).applyMatrix4(stands), new Vector3(0, 1, 0).transformDirection(stands)];
       const mount: Mount = hangsOn(nodes, i, 'engine') ? 'engine' : slot === 'radiator' ? 'radiator' : 'body';
-      const spot = new CarSpot(id, bolt.size, mount, this.tris, (side) => gripFor({ at, out, size: bolt.size }, side, this.tris));
-      const comes = bolt.head === 'nut' ? COMES.nut : Math.min(COMES.most, Math.max(COMES.least, long * COMES.share));
-      return [{ spot, hole, object, nut: bolt.head === 'nut', head: max.y, wide, long, thick: bolt.size * 0.00031, comes, ...goneIn(material, hole, stands, wide, long) }];
+      const spot = new CarSpot(id, sounds, `${head} ${tool}`, mount, this.tris, (side) => gripFor({ at, out, tool }, side, this.tris));
+      const comes = own ? OWN.comes : head === 'nut' ? COMES.nut : Math.min(COMES.most, Math.max(COMES.least, long * COMES.share));
+      if (own) this.#own.set(id, { slot, inside: new Matrix4().multiplyMatrices(places[i]!.clone().invert(), placeOf(places, nodes, slot)) });
+      return [{
+        spot, hole, object, nut: head === 'nut', head: max.y, wide, long, thick: own ? Math.min(wide, 0.007 + 0.3 * (wide - 0.007)) : sounds * 0.00031, comes,
+        ...(own ? { winds: OWN.winds } : {}), ...(sits === undefined ? {} : { sits }), ...(clip ? { keeps: SLACK } : {}), ...goneIn(material, hole, stands, wide, long),
+      }];
     });
   }
+  /** Parts that are their own bolts: which they are, and where they are as seen from their thread. */
+  readonly #own = new Map<BoltId, { readonly slot: SlotId; readonly inside: Matrix4 }>();
 
   /** Where dish and cloth lie for whoever stands there. The cloth takes a while to fall over whatever is under it, so all of them are asked for while the car comes in. */
   #layFor({ dish: [x, z], cloth: { at: [a, b], turn } }: Stand): Laying {
@@ -233,17 +268,32 @@ export class CarBench implements Bench {
   hold(bolts: readonly Bolt[]): void {
     for (const [bolt, object] of this.#taken) {
       if (bolts.includes(bolt)) continue;
-      this.view.put(bolt.spot.id, object);
+      this.view.put(this.#name(bolt), object);
       this.#taken.delete(bolt);
     }
     for (const bolt of bolts) {
+      // A clip is loosened where it sits.
+      if (bolt.part.keeps !== undefined) continue;
       let object = this.#taken.get(bolt);
-      if (object === undefined || object.parent === null) this.#taken.set(bolt, (object = this.view.take(bolt.spot.id)));
+      if (object === undefined || object.parent === null) this.#taken.set(bolt, (object = this.view.take(this.#name(bolt))));
       const { position, quaternion } = bolt.part.object;
-      object.position.copy(position);
-      object.quaternion.copy(quaternion);
+      const own = this.#own.get(bolt.spot.id);
+      if (own === undefined) {
+        object.position.copy(position);
+        object.quaternion.copy(quaternion);
+      } else new Matrix4().compose(position, quaternion, ONE).multiply(own.inside).decompose(object.position, object.quaternion, new Vector3());
       object.updateMatrixWorld();
     }
+  }
+
+  /** What the car calls the thing that moves. */
+  #name({ spot: { id } }: Bolt): string {
+    return this.#own.get(id)?.slot ?? id;
+  }
+
+  /** The part that is this bolt. */
+  ownOf(id: BoltId): SlotId | null {
+    return this.#own.get(id)?.slot ?? null;
   }
 
   /** After the car has moved by itself (`view.update`): what the hands do to it comes on top. */
@@ -255,6 +305,39 @@ export class CarBench implements Bench {
       node.updateMatrixWorld(true);
     }
   }
+}
+
+const ONE = new Vector3(1, 1, 1);
+
+/** How big a part is with everything on it, as seen from `from`. */
+function shapeOf(mould: Mould, places: readonly Matrix4[], slot: SlotId, from: Matrix4): Box3 {
+  const box = new Box3();
+  const inside = from.clone().invert();
+  mould.pack.nodes.forEach((node, i) => {
+    if (node.mesh !== null && node.draw !== 'decal' && above(mould.pack.nodes, i, 'slot:') === slot) box.union(mould.geometry(node.mesh).boundingBox!.clone().applyMatrix4(inside.clone().multiply(places[i]!)));
+  });
+  return box;
+}
+
+/** The screw of a hose clip: what stands out furthest from its ring, turned so that one can get at it from above. */
+function screwOf(geometry: BufferGeometry, { min, max }: Box3, place: Matrix4): Matrix4 {
+  const p = geometry.getAttribute('position');
+  const [sum, at] = [new Vector3(), new Vector3()];
+  let [far, n] = [0, 0];
+  for (let i = 0; i < p.count; i++) far = Math.max(far, Math.hypot(p.getX(i), p.getZ(i)));
+  for (let i = 0; i < p.count; i++) {
+    at.fromBufferAttribute(p, i);
+    if (Math.hypot(at.x, at.z) < far * 0.93) continue;
+    sum.add(at);
+    n++;
+  }
+  sum.divideScalar(Math.max(1, n));
+  const radial = sum.clone().setY(0).normalize();
+  const along = new Vector3(0, 1, 0).cross(radial);
+  if (along.clone().transformDirection(place).y < 0) along.negate();
+  const half = Math.min(0.012, (max.y - min.y) * 0.8);
+  sum.addScaledVector(along, half);
+  return place.clone().multiply(new Matrix4().makeBasis(radial, along, radial.clone().cross(along)).setPosition(sum));
 }
 
 function placeOf(places: readonly Matrix4[], nodes: Mould['pack']['nodes'], slot: SlotId): Matrix4 {

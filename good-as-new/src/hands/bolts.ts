@@ -87,7 +87,12 @@ export class Bolt {
 
   /** Middle of a ring that lies on the bare hole, `above` metres over it. */
   rim(above: number, into = new Vector3()): Vector3 {
-    return this.ring(above - Math.max(0, this.part.head / 2 - this.#thick), into);
+    return this.ring(above - Math.max(0, this.#sits - this.#thick), into);
+  }
+
+  /** How high the ring is when it sits. It is thicker than most heads. */
+  get #sits(): number {
+    return this.part.sits ?? Math.max(this.part.head / 2, this.#thick);
   }
 
   /** Half of how thick the ring of its spanner is. It stands on what the head stands on. */
@@ -108,7 +113,7 @@ export class Bolt {
 
   /** Turns it has made on the way there. */
   get #unscrewed(): number {
-    return this.part.comes === undefined ? this.#last * LAST.turns : this.#out * LAST.shown;
+    return this.part.comes === undefined ? this.#last * LAST.turns : this.#out * (this.part.winds ?? LAST.shown);
   }
 
   /** Only on its last threads by now: the next pull takes it off. */
@@ -118,10 +123,9 @@ export class Bolt {
 
   /** Middle of the ring when the spanner sits on it, `drawn` metres out. */
   ring(drawn: number, into = new Vector3()): Vector3 {
-    const { hole, head } = this.part;
+    const { hole } = this.part;
     hole.updateWorldMatrix(true, false);
-    // The ring is thicker than most heads.
-    return into.set(0, Math.max(head / 2, this.#thick) + Math.max(drawn, this.#stands), 0).applyMatrix4(hole.matrixWorld);
+    return into.set(0, this.#sits + Math.max(drawn, this.#stands), 0).applyMatrix4(hole.matrixWorld);
   }
 
   rise(seconds: number): void {
@@ -257,7 +261,7 @@ export class Bolt {
 
   /** Puts what one sees where it is. `ring` is the frame of the spanner's ring, +y out. */
   place(dt: number, ring: { at: Vector3; turned: Quaternion }, base: Vector3): void {
-    const { object, hole, head } = this.part;
+    const { object, hole } = this.part;
     this.awake = Math.max(0, this.awake - dt);
     // The car draws those that sit in it by itself.
     if (this.lost || (this.part.comes !== undefined && !this.ours)) return;
@@ -272,7 +276,7 @@ export class Bolt {
     }
     if (this.where === 'ring') {
       object.quaternion.copy(ring.turned);
-      object.position.set(0, -head / 2, 0).applyQuaternion(ring.turned).add(ring.at);
+      object.position.set(0, -(this.part.sits ?? this.part.head / 2), 0).applyQuaternion(ring.turned).add(ring.at);
       this.#arrive(dt);
       return;
     }

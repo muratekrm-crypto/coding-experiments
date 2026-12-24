@@ -12,10 +12,10 @@ import type { ArmPose } from './arm.ts';
 import { leanBy } from './bay.ts';
 import { Carried, Wobble, clamp } from './ease.ts';
 import { HAND } from './feel.ts';
-import { OPEN, fist } from './holds.ts';
+import { OPEN, holding } from './holds.ts';
 import type { Goal } from './job.ts';
 import type { LivingHand } from './living.ts';
-import { gripOf, ringFrom } from './spanner.ts';
+import { FINGERS, gripOf, levers, ringFrom } from './spanner.ts';
 import { AHEAD, DEEP, RIGHT, STAND, whereverIStand } from './stand.ts';
 import type { Metal } from './tris.ts';
 import type { Held, Tool } from './spanner.ts';
@@ -162,6 +162,8 @@ export class Limb {
 
   /** The most comfortable way to put the fist round a handle there. */
   rollFor({ at, out, along, lean, elbow }: Pick<Goal, 'at' | 'out' | 'along' | 'lean' | 'elbow'>, size: number): number {
+    // What is turned on the spot is held one way only: the arc has the turn in it.
+    if (!levers(size)) return 0;
     const [p, turned] = [at.clone(), frameOf(along, out)];
     this.#across(p, turned);
     const [handle, grip] = [new Vector3(), new Quaternion()];
@@ -268,7 +270,7 @@ export class Limb {
     const next = this.#swap === null ? this.size : this.#swap.to;
     // Fingers are ahead of what they are going to hold: they close for a spanner that is still to come, and let go of one before it is gone.
     if (next === null) hand.hold((to.hold ?? OPEN).grip, (to.hold ?? OPEN).round);
-    else hand.hold(fist(roll).grip, fist(roll).round);
+    else hand.hold(holding(next, roll).grip, holding(next, roll).round);
     hand.closed = next === null && !to.bare ? 0 : to.closed - loosened;
     hand.step(dt);
     const own = this.#own;
@@ -369,7 +371,7 @@ export class Limb {
     if (swap.t < 1) return swap.t;
     this.#swap = null;
     if (this.size !== null) {
-      this.#foley.knock('steel', 0.12, this.seen.wrist.toArray());
+      if (this.size < FINGERS) this.#foley.knock('steel', 0.12, this.seen.wrist.toArray());
       this.#caught(this.size);
     }
     return 0;

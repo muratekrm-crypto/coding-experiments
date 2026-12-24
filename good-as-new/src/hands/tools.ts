@@ -2,11 +2,14 @@
  * What a fist holds that isn't a plain spanner. Everything here is made for the hand it is in: small tools are
  * longer than they would be in a drawer, or nobody would see them.
  */
-import { CylinderGeometry, Mesh, Vector3 } from 'three';
+import { CylinderGeometry, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import type { SceneMaterial } from '../world/render/materials.ts';
-import { LONG, Spanner, TUBE, ringOf } from './spanner.ts';
-import type { Held } from './spanner.ts';
+import { mergeStill } from '../world/render/merge.ts';
+import type { Book } from '../world/render/book.ts';
+import { DRIVER, FINGERS, LONG, Spanner, TUBE, placeSpanner, ringOf } from './spanner.ts';
+import type { Held, Tool } from './spanner.ts';
+import type { Model } from './model.ts';
 import { dressed } from './things.ts';
 
 /** Millimetres of wall round a nut. */
@@ -52,4 +55,51 @@ export class Tube extends Spanner {
     // It is stuck on last and comes off first.
     this.#tube.scale.set(1, Math.max(1e-3, share), 1);
   }
+}
+
+/** The driver of the shop's own roll, in the fist and not in the palm: so one sees blade and screw past the hand. */
+export class Driver implements Tool {
+  readonly object = new Object3D();
+
+  constructor(size: number, tools: Model, material: SceneMaterial, book: Book) {
+    const name = 'take:driver_flat';
+    const mesh = new Mesh(mergeStill(tools.parts([name], tools.node(name)), book), material);
+    // It lies on its side there, its blade towards +x. `placeSpanner` speaks of the tip and of the space a fist lives in.
+    const { ring, frame } = ringOf(size);
+    const turn = new Quaternion().setFromUnitVectors(new Vector3(-1, 0, 0), new Vector3(0, 1, 0).applyQuaternion(frame));
+    mesh.quaternion.copy(turn);
+    mesh.position.fromArray(tools.props(name).tip as number[]).applyQuaternion(turn).negate().add(ring);
+    this.object.add(mesh);
+    this.object.name = 'driver';
+  }
+
+  hold(held: Held, share = 1): void {
+    placeSpanner(held, this.object.position, this.object.quaternion);
+    this.object.scale.setScalar(Math.max(1e-3, share));
+  }
+}
+
+/** Nothing at all: a cap comes off with the fingers. */
+export class Bare implements Tool {
+  readonly object = new Object3D();
+
+  hold(): void {}
+}
+
+export interface Drawer {
+  readonly spanner: BufferGeometry;
+  readonly tools: Model;
+  readonly material: SceneMaterial;
+  readonly book: Book;
+}
+
+/** Everything a hand may need for these sizes. */
+export function toolsFor(sizes: Iterable<number>, { spanner, tools: roll, material, book }: Drawer): ReadonlyMap<number, Tool> {
+  const tools = new Map<number, Tool>();
+  for (const size of sizes) {
+    if (size >= FINGERS) tools.set(size, new Bare());
+    else if (size >= DRIVER) tools.set(size, new Driver(size, roll, material, book));
+    else tools.set(size, new Spanner(size, spanner, material)).set(size + LONG, new Tube(size, spanner, material));
+  }
+  return tools;
 }

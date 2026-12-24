@@ -107,6 +107,11 @@ export const GRIPS = {
     ended: true, at: [-0.6, -2.7, -8.6], out: [0, -0.98, -0.2], aim: [0, 0.2, -0.98], round: FOUR, tips: THUMB, holds: ['middle', 'ring'],
     open: { ...four(18, 24, 12, 7), thumb: WIDE }, shut: { ...four(66, 62, 34, 3), thumb: thumb([-0.52, -0.58, -0.62], [-0.76, 0.42, 0.50], 24, 30) },
   },
+  /** The lid of a jar: the palm over it, all five finger tips round its rim. */
+  cap: {
+    at: [-1.2, -5.8, -9.8], out: [0, -1, 0], aim: [0, 0, -1], round: [], tips: ALL, holds: TRIPOD,
+    open: { ...four(16, 34, 20, 10, 2), thumb: FACING }, shut: { ...four(38, 50, 30, 8, 2), thumb: thumb([-0.46, -0.70, -0.55], [-0.80, 0.30, 0.52], 16, 22) },
+  },
   /** As thick as an arm. */
   bottle: {
     ended: true, at: [-0.9, -2.35, -7.6], out: [-0.10, -0.98, -0.18], aim: [0.18, 0.16, -0.97], round: FOUR, tips: THUMB, holds: ['thumb', 'index', 'middle', 'ring'],

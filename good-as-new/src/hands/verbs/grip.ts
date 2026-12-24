@@ -14,7 +14,7 @@ import type { Grip } from '../bay.ts';
 import { MIRROR } from '../limb.ts';
 import type { Side } from '../limb.ts';
 import { leaves, seen, sleeveIn } from '../reach.ts';
-import { LONG, TUBE, gripOf, ringOf, sizeOf } from '../spanner.ts';
+import { FINGERS, LONG, PINCH, TUBE, gripOf, levers, ringOf, sizeOf } from '../spanner.ts';
 import { DEEP, RIGHT, STAND } from '../stand.ts';
 import type { Metal } from '../tris.ts';
 
@@ -35,10 +35,30 @@ const ELBOWS = [-60, -30, 0, 35, 65];
 /** So many of the best ones are asked whether they go through metal. */
 const ASKED = 26;
 /** What each line in the metal costs, and all the rest. From `bad` on a tube is tried, which costs a little itself: it has to be put on first. */
-const COSTS = { bad: 2.5, tube: 0.5, handle: 5, fist: 1.6, sleeve: 1.1, covers: 1.2, short: 1.4, high: 0.015 } as const;
+const COSTS = { bad: 2.5, tube: 0.5, handle: 5, fist: 1.6, sleeve: 1.1, covers: 1.2, short: 1.4, high: 0.015, across: 3.5 } as const;
+/** So far beyond the middle of the picture, as share of half its width, an arm may go before it is the other one's work. */
+const MIDDLE = 0.08;
 /** Knuckles, finger joints and the heel of a fist, as seen from the wrist of a right hand, and the lines between them that say where it is. */
 const FIST = [[0, 0, 0], [-0.036, 0, -0.088], [0.036, -0.006, -0.082], [-0.034, -0.05, -0.1], [0.032, -0.055, -0.088]].map((at) => new Vector3(...(at as [number, number, number])));
 const BONES = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 4]] as const;
+
+/** Where the lines run that say whether there is room round a cap, and above a screw. */
+const ROOM = { cap: 0.031, pinch: 0.014, high: 0.03, shaft: 0.006, haft: 0.02, from: 0.11, to: 0.245 } as const;
+
+/** What is turned on the spot needs room all round, whichever way the hand points: lines of six. */
+function roundIt(metal: Metal, at: Vector3, out: Vector3, tool: number): number {
+  const lines: [Vector3, Vector3][] = [];
+  for (let i = 0; i < 3; i++) {
+    const side = alongAt(out, i * 120 + 30);
+    const line = (r: number, from: number, to: number) => lines.push([at.clone().addScaledVector(side, r).addScaledVector(out, from), at.clone().addScaledVector(side, r).addScaledVector(out, to)]);
+    if (tool >= FINGERS) line(tool >= PINCH ? ROOM.pinch : ROOM.cap, 0, ROOM.high);
+    else {
+      line(ROOM.shaft, 0.004, ROOM.from);
+      line(ROOM.haft, ROOM.from, ROOM.to);
+    }
+  }
+  return lines.filter(([a, b]) => metal.crosses(a, b)).length;
+}
 
 /** How far the handle and what holds it would be in metal at that angle: lines of five. */
 function handleIn(metal: Metal, at: Vector3, out: Vector3, degrees: number, size: number): number {
@@ -79,7 +99,8 @@ interface Bolted {
   /** The middle of the ring when it sits on the head, and the way out of the thread. */
   readonly at: Vector3;
   readonly out: Vector3;
-  readonly size: number;
+  /** Of its spanner, or the number of another tool (`spanner.ts`). One with a tube is asked for nothing else. */
+  readonly tool: number;
 }
 
 /** Something long that stops every millisecond or so, and goes on when it is asked again. */
@@ -94,22 +115,24 @@ export function finish<T>(search: Search<T>): T {
 
 /** The best that a hand can do there, with a ring or, where that is bad, with a tube. Null where nothing fits on. */
 export function* gripFor(bolt: Bolted, side: Side, metal: Metal): Search<Found | null> {
-  const ring = yield* withTool(bolt, side, metal);
-  if (ring !== null && ring.cost < COSTS.bad) return ring;
-  const { at, out, size } = bolt;
+  const { at, out, tool: size } = bolt;
+  const own = yield* withTool(bolt, side, metal);
+  const ring = own === null || size < LONG ? own : { ...own, grip: { ...own.grip, tool: size } };
+  if (size >= LONG || (ring !== null && ring.cost < COSTS.bad)) return ring;
   const wide = out.clone().cross(alongAt(out, 0)).multiplyScalar(0.007);
   const [foot, top] = [at.clone().addScaledVector(out, 0.012), at.clone().addScaledVector(out, TUBE + 0.03)];
   if ([wide, wide.clone().negate()].some((side) => metal.crosses(foot.clone().add(side), top.clone().add(side)))) return ring;
-  const tube = yield* withTool({ at, out, size: size + LONG }, side, metal);
+  const tube = yield* withTool({ at, out, tool: size + LONG }, side, metal);
   if (tube === null || (ring !== null && ring.cost < tube.cost + COSTS.tube)) return ring;
   return { ...tube, grip: { ...tube.grip, tool: size + LONG }, cost: tube.cost + COSTS.tube };
 }
 
-function* withTool({ at, out, size }: Bolted, side: Side, metal: Metal): Search<Found | null> {
+function* withTool({ at, out, tool: size }: Bolted, side: Side, metal: Metal): Search<Found | null> {
   const n = 360 / STEP;
   const handles: number[] = [];
+  const all = levers(size) ? null : roundIt(metal, at, out, size);
   for (let i = 0; i < n; i++) {
-    handles.push(handleIn(metal, at, out, i * STEP, size));
+    handles.push(all ?? handleIn(metal, at, out, i * STEP, size));
     if (i % 6 === 5) yield;
   }
   let rows = rowsOf(handles.map((lines) => lines === 0)).filter(({ long }) => long >= LEAST);
@@ -141,7 +164,7 @@ function* withTool({ at, out, size }: Bolted, side: Side, metal: Metal): Search<
     const bend = wristBend(pose);
     const strain = Math.max(0, Math.abs(bend.up) - 0.4) * 2 + Math.max(0, Math.abs(bend.side) - 0.25) * 3 + (Math.abs(bend.up) + Math.abs(bend.side)) * 0.3;
     const cost = strain + leaves(pose.wrist, pose.elbow, pose.shoulder) + (Math.abs(lean[1]) + Math.abs(lean[2])) * 0.6
-      + Math.max(0, elbow - 40) * COSTS.high + covers(pose, mirror(at.clone(), side), eye) + (1 - long / STROKE) * COSTS.short;
+      + Math.max(0, elbow - 40) * COSTS.high + covers(pose, mirror(at.clone(), side), eye) + (1 - long / STROKE) * COSTS.short + Math.max(0, -MIDDLE - seen(pose.wrist).x) * COSTS.across;
     asked.push({ cost, grip });
   }
   asked.sort((a, b) => a.cost - b.cost);

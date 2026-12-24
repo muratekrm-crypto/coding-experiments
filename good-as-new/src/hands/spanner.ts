@@ -59,13 +59,46 @@ const rings = new Map<number, Ring>();
 export const LONG = 100;
 /** Metres of tube. */
 export const TUBE = 0.105;
+/** Screws and the clips of hoses are turned with a driver, that stands on them. */
+export const DRIVER = 200;
+/** What a whole hand turns, a cap, and what two fingers do: wing nuts and spring clips. */
+export const FINGERS = 300;
+export const PINCH = 400;
 /** What is in the fist. */
-export const sizeOf = (tool: number): number => tool % LONG;
+export const sizeOf = (tool: number): number => (tool < DRIVER ? tool % LONG : 13);
+/** Whether it has a handle that is pulled round, or is turned on the spot. */
+export const levers = (tool: number): boolean => tool < DRIVER;
+
+/** Metres from the tip of a driver to the middle of the fist, and those of a wrist that count for a pull. */
+const DRIVES = { long: 0.176, lever: 0.05 } as const;
+/** The thumb is the end of the fist that its blade comes out of, and the forearm goes off to the side. */
+const DOWN = new Vector3(-0.9333, 0, -0.3593).normalize();
+/** A handle as thick as a driver's lies this much further from the palm than that of a spanner. */
+export const THICK = new Vector3(0, -0.0076, -0.002);
+/** The top of a cap between thumb and fingers, as seen from the wrist, and what `arm.ts` calls the middle of a fist. */
+export const CAP = new Vector3(-0.012, -0.058, -0.098);
+const MIDDLE = new Vector3(-0.0064, -0.0317, -0.089);
+/** What two fingers hold, seen from the wrist, and the way out of its thread when they do: across the line from pad to pad. */
+const HELD = { at: new Vector3(-0.03, -0.069, -0.11), out: new Vector3(-0.701, 0.516, 0.39).normalize() } as const;
+
+/** What is turned on the spot has no arc: `along` is where the forearm goes, and with it the hand turns about the thread. */
+function onTheSpot(tool: number): Ring {
+  const fore = new Vector3(0, 0, 1);
+  const level = (out: Vector3) => fore.addScaledVector(out, -fore.dot(out)).normalize();
+  if (tool >= PINCH) return { ring: HELD.at, grip: MIDDLE, lever: DRIVES.lever, frame: framed(level(HELD.out), HELD.out) };
+  if (tool >= FINGERS) return { ring: CAP, grip: MIDDLE, lever: DRIVES.lever, frame: framed(fore, new Vector3(0, 1, 0)) };
+  const out = DOWN.clone().negate();
+  return { ring: DOWN.clone().multiplyScalar(DRIVES.long).add(THICK), grip: new Vector3(), lever: DRIVES.lever, frame: framed(level(out), out) };
+}
+
+const framed = (along: Vector3, out: Vector3): Quaternion => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(along, out, along.clone().cross(out)));
 
 /** The working end is always the one by the thumb. */
 export function ringOf(size: number): Ring {
   let known = rings.get(size);
-  if (known === undefined && size > LONG) {
+  if (known === undefined && size >= DRIVER) {
+    rings.set(size, (known = onTheSpot(size)));
+  } else if (known === undefined && size > LONG) {
     const own = ringOf(sizeOf(size));
     known = { ...own, ring: own.ring.clone().addScaledVector(OUT, -TUBE) };
     rings.set(size, known);
@@ -77,7 +110,7 @@ export function ringOf(size: number): Ring {
     const along = grip.clone().sub(ring).addScaledVector(out, -grip.clone().sub(ring).dot(out));
     const lever = along.length();
     along.normalize();
-    known = { ring, grip, lever, frame: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(along, out, along.clone().cross(out))) };
+    known = { ring, grip, lever, frame: framed(along, out) };
     rings.set(size, known);
   }
   return known;

@@ -65,8 +65,13 @@ export class CarRules implements Machine {
     return this.car.parts[slot]!;
   }
 
+  /** The part that is screwed in itself and is this bolt: a cap, a plug. It comes and goes with its thread. */
+  is: (bolt: BoltId) => SlotId | null = () => null;
+
   /** Turns a bolt to where it is now in the hand. */
   turn(bolt: BoltId, to: number): boolean {
+    const part = this.is(bolt);
+    if (part !== null && to > 0 && !this.part(part).fitted && this.on(part) !== null) return false;
     const own = this.bolt(bolt);
     // What has no thread left goes in the bin, and a new one comes out of the tin. So does one that somebody has lost.
     if ((own.missing || (own.stripped && own.turn < 0.1)) && to > 0) this.act({ type: 'bolt.fit', bolt });
@@ -76,6 +81,7 @@ export class CarRules implements Machine {
       if (this.act({ type: 'bolt.turn', bolt, to }) !== null) return false;
       if (this.bolt(bolt).turn === before) break;
     }
+    if (part !== null && to <= 0) this.off(part);
     return true;
   }
 

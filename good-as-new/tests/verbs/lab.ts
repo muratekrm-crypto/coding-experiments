@@ -21,7 +21,7 @@ import { spec, table } from '../car-view/lab.ts';
 import { Matrix4 } from 'three';
 
 const read = async (name: string) => parsePack(new Uint8Array(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url))));
-const packs = { body: await read('keklik_body'), bay: await read('keklik_bay'), hands: await read('hands'), things: await read('hand_first') };
+const packs = { body: await read('keklik_body'), bay: await read('keklik_bay'), hands: await read('hands'), things: await read('hand_first'), tools: await read('tools') };
 
 export const FRAME = 1 / 60;
 const CAR = 'car';
@@ -68,7 +68,7 @@ export async function lab({ game = arrived(), at = 'bay_front', done = 0 }: LabO
   const sounds: Sound[] = [];
   let time = 0;
   const foley = new Foley(new AudioGraph(), { heard: (event, args) => sounds.push({ t: time, event, args }) });
-  const verbs = new Verbs({ stage, view, models, packs: { hands: new Model(packs.hands), things: new Model(packs.things) }, player, foley, rules });
+  const verbs = new Verbs({ stage, view, models, packs: { hands: new Model(packs.hands), things: new Model(packs.things), tools: new Model(packs.tools) }, player, foley, rules });
   equip(verbs);
   for (const { spot: { kind } } of verbs.bench.bolts) if (kind !== undefined && done > 0) verbs.work.kinds.set(kind, done);
   verbs.work.done = done;
