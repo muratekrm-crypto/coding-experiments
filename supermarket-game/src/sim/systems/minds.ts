@@ -6,14 +6,14 @@ import type { RemarkKey } from '../../data/text/remarks.keys';
 import type { GroupId, ProductId } from '../../data/types';
 import { compare, compareSoon, goOn, putBack, take, ticks, turnToDoing, weigh } from '../mind/buy';
 import { isInTheStreet, isLedOut, isStreetDoor } from '../mind/doors';
-import { hasGoods, hasPaid, standInLine } from '../mind/pay';
+import { hasPaid, leaveUnpaid, standInLine } from '../mind/pay';
 import { bringPerson, type PersonWish } from '../mind/person';
 import { ask, comeCloser, finish, glance, hurry, listen, scan, think } from '../mind/plan';
 import { feelPlace } from '../mind/places';
 import { mark } from '../mind/say';
 import type { Score } from '../mind/score';
 import { decide } from '../mind/thought';
-import { comeUp, stepBack, turnAway, turnBack } from '../mind/outside';
+import { comeUp, findNoWayIn, stepBack, turnAway, turnBack } from '../mind/outside';
 import { comeIn, goAway, goOnLeaving, goOut, leaveOtherwise, leaveShop } from '../mind/visit';
 import { shelvesOf } from '../look/shelves';
 import { isWide } from '../nav/floor';
@@ -25,6 +25,7 @@ import { visitOf, type Place3 } from '../state/tills';
 import type { Exit, Goal } from '../state/walking';
 import { DONE, refuse, type SimContext, type SimSystem } from '../types';
 import { removeBody } from './bodies';
+import { walkTo } from './movement';
 
 declare module '../types' {
   interface WorldState {
@@ -119,6 +120,9 @@ function act(c: SimContext, shopper: Shopper, body: Body): void {
     case 'listens':
       return listen(c, shopper, body);
     case 'wonders':
+      // There was no way in for them.
+      if (shopper.record.entered === 0) return goAway(c, shopper);
+      return finish(c, shopper, body);
     case 'lingers':
       return finish(c, shopper, body);
     default:
@@ -133,6 +137,8 @@ const WALKS: Partial<Record<Shopper['doing'], Goal['to'][]>> = {
 function hasArrived(c: SimContext, shopper: Shopper, body: Body, goal: Goal): void {
   switch (shopper.doing) {
     case 'comes':
+      // Stands before a door that was too narrow from afar, and tries it.
+      if (goal.to === 'door' && goal.side === 'out') return void walkTo(c, shopper.id, { ...goal, side: 'in' });
       return comeIn(c, shopper, body);
     case 'goes':
       feelPlace(c, shopper, body, shopper.aim?.slot ?? null);
@@ -240,7 +246,8 @@ export const minds: SimSystem = {
       const found = find(c, id);
       if (!found) return;
       const [shopper, body] = found;
-      if (shopper.doing === 'goes') cannotGetThere(c, shopper, reason === 'gone' ? null : reason === 'unreachable' ? 'narrow' : 'crowded');
+      if (shopper.doing === 'comes' && goal.to === 'door' && reason === 'unreachable') findNoWayIn(c, shopper, body, goal.door, goal.side);
+      else if (shopper.doing === 'goes') cannotGetThere(c, shopper, reason === 'gone' ? null : reason === 'unreachable' ? 'narrow' : 'crowded');
       else if (shopper.doing === 'leaves' && goal.to === 'door') leaveOtherwise(c, shopper, body, goal.door);
       else if (shopper.doing === 'leaves' && goal.to === 'point') goOnLeaving(c, shopper, body);
       else if (shopper.doing === 'searches' || shopper.doing === 'asks') {
@@ -249,9 +256,11 @@ export const minds: SimSystem = {
         shopper.helper = null;
         turnToDoing(c, shopper, 'thinks', 0.1);
       } else if (shopper.doing === 'queues' && goal.to === 'queue') {
-        // No room at the end of the line: tries again in a moment.
-        shopper.patience -= seconds.lingers;
-        if (shopper.patience <= 0 || reason === 'gone') return leaveOrPay(c, shopper, body);
+        // No room at the end of the line: tries again in a moment. Not so often if there is no way at all.
+        const isShut = reason === 'unreachable';
+        shopper.patience -= seconds.lingers * (isShut ? 3 : 1);
+        if (reason === 'gone') return finish(c, shopper, body);
+        if (shopper.patience <= 0) return leaveUnpaid(c, shopper, body, goal.piece, isShut ? 'narrow' : 'waited');
         turnToDoing(c, shopper, 'lingers', seconds.lingers);
       }
     },
@@ -288,11 +297,6 @@ export const minds: SimSystem = {
     },
   },
 };
-
-function leaveOrPay(c: SimContext, shopper: Shopper, body: Body): void {
-  if (hasGoods(body) && shopper.patience > 0) finish(c, shopper, body);
-  else leaveShop(c, shopper, body);
-}
 
 /** No way through to the shelf, or no place to wait beside it: once more later, and then not any more. */
 function findNoRoom(c: SimContext, shopper: Shopper): void {

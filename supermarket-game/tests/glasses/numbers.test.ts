@@ -61,8 +61,8 @@ describe('the ticket', () => {
       if (today.seen === 0) expect(title).toMatch(/^(Nobody looked|Sold out)$/);
     }
     const dark = slips.filter(({ today, title }) => today.seen === 0 && title !== 'Sold out');
-    // Enough of them to say something: how many there are is up to the people of that day.
-    expect(dark.length).toBeGreaterThan(8);
+    // Enough of them to say something: how many there are is up to the people of that day, and 6 to 22 in thirty days tried.
+    expect(dark.length).toBeGreaterThan(4);
     expect(dark.filter(({ why, remedy }) => why && remedy).length / dark.length).toBeGreaterThan(0.95);
     expect(new Set(dark.map(({ why }) => why)).size).toBeGreaterThan(2);
   });

@@ -15,6 +15,8 @@ function expectGoodManners(report: Report): void {
   // Everybody tries another way after a few seconds, so nobody ever gives up in so short a time but in a real jam.
   expect(report.events['walk.failed stuck'] ?? 0).toBeLessThanOrEqual(1);
   expect(report.stuck.length).toBeLessThanOrEqual(report.hours * 12);
+  // The watch has nothing to do as long as the rest works.
+  expect(report.events['walk.helped']).toBeUndefined();
 }
 
 /** Milliseconds. It takes about one second, but not on a machine that is busy with something else. */

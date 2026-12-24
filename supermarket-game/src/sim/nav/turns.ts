@@ -119,15 +119,21 @@ function passesOf(it: Mover): Pass[] {
 
 function passOf(who: Mover, { route, at }: Walk, it: Mover): Pass | null {
   const near = (who.radius + it.radius) ** 2;
-  const last = Math.min(route.length / 2 - 1, at + SEES * 4);
+  const end = route.length / 2 - 1;
+  const last = Math.min(end, at + SEES * 4);
+  const part = at - Math.floor(at);
   for (let i = at; i <= last; i++) {
-    const here = i === at ? who : onRoute(route, i);
-    if ((here.x - it.x) ** 2 + (here.z - it.z) ** 2 >= near) continue;
+    // As onRoute() says, but this is asked too often to make a point each time.
+    const k = 2 * Math.floor(i);
+    const next = Math.min(k + 2, 2 * end);
+    const x = i === at ? who.x : (route[k] as number) + ((route[next] as number) - (route[k] as number)) * part;
+    const z = i === at ? who.z : (route[k + 1] as number) + ((route[next + 1] as number) - (route[k + 1] as number)) * part;
+    if ((x - it.x) ** 2 + (z - it.z) ** 2 >= near) continue;
     const [a, b] = [onRoute(route, i - 1), onRoute(route, i + 2)];
     const length = Math.max(1e-6, Math.hypot(b.x - a.x, b.z - a.z));
     // Already past.
-    const [x, z] = [(b.x - a.x) / length, (b.z - a.z) / length];
-    return i === at && (it.x - who.x) * x + (it.z - who.z) * z < -0.1 ? null : { who, far: (i - at) / 4, x, z };
+    const along = { x: (b.x - a.x) / length, z: (b.z - a.z) / length };
+    return i === at && (it.x - who.x) * along.x + (it.z - who.z) * along.z < -0.1 ? null : { who, far: (i - at) / 4, ...along };
   }
   return null;
 }

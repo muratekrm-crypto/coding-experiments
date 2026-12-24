@@ -4,7 +4,7 @@
  */
 import type { Point } from '../../shared/grid';
 import { turnBetween } from '../../shared/heading';
-import { awayFromWalls, roomAt, roomNear, type Floor } from './floor';
+import { awayFromWalls, footOf, roomAt, roomNear, type Floor } from './floor';
 import { closest, DT, face, type Mover } from './mover';
 
 /** Metres per second squared. */
@@ -129,10 +129,10 @@ function sidestep(me: Mover, floor: Floor, squeezes: boolean): void {
 }
 
 /**
- * Quick small steps out of a place where nobody can walk, past people but over everything else. True when it is there,
- * or as good as there on the way to a further place.
+ * Quick small steps out of a place where nobody can walk, past people but over everything else, and `isThrough` people,
+ * too. True when it is there, or as good as there on the way to a further place.
  */
-export function climb(me: Mover, x: number, z: number, isLast: boolean, floor: Floor): boolean {
+export function climb(me: Mover, x: number, z: number, isLast: boolean, floor: Floor, isThrough = false): boolean {
   const { walk: legs, body } = me;
   if (!legs || !body) return true;
   const dx = x - me.x;
@@ -147,10 +147,12 @@ export function climb(me: Mover, x: number, z: number, isLast: boolean, floor: F
   // For a step or two one does not turn round.
   spin(legs, distance < 0.5 && isLast ? 0 : turnBetween(me.heading, Math.atan2(dx, dz)), TURN_STANDING);
   turnBody(me, legs, me.heading + legs.spin * DT, floor);
-  const { wall } = me;
+  const { wall, near } = me;
   me.wall = -Infinity;
+  if (isThrough) me.near = [];
   me.speed = move(me, vx * DT, vz * DT, floor) / DT;
   me.wall = wall;
+  me.near = near;
   me.course = me.speed > 0.03 ? Math.atan2(me.vx, me.vz) : me.heading;
   body.gait = me.speed <= 0.03 ? 'stand' : Math.abs(turnBetween(me.heading, me.course)) < 0.35 ? 'walk' : 'shuffle';
   return false;
@@ -177,6 +179,7 @@ function turnBody(me: Mover, legs: { spin: number }, heading: number, floor: Flo
       face(me, heading);
       continue;
     }
+    if (me.blocker < 0) me.blocker = it.id;
     legs.spin = 0;
     const { vx, vz } = me;
     move(me, ((me.x - it.x) / distance) * AWAY, ((me.z - it.z) / distance) * AWAY, floor);
@@ -255,7 +258,7 @@ function move(me: Mover, dx: number, dz: number, floor: Floor): number {
       }
     }
   }
-  if (isBlocked(me, x, z)) {
+  if (isBlocked(me, x, z) || leavesFloor(me, me.x + x, me.z + z, floor)) {
     x = 0;
     z = 0;
   }
@@ -264,8 +267,17 @@ function move(me: Mover, dx: number, dz: number, floor: Floor): number {
   me.vx = x / DT;
   me.vz = z / DT;
   const far = Math.sqrt(x * x + z * z);
-  if (hit >= 0 && me.blocker < 0 && far < 0.4 * Math.sqrt(dx * dx + dz * dz)) me.blocker = hit;
+  // Who steps aside for somebody, and finds a wall there, is held up by them.
+  if (me.blocker < 0 && far < 0.4 * Math.sqrt(dx * dx + dz * dz)) me.blocker = hit >= 0 ? hit : me.evades;
   return far;
+}
+
+/**
+ * Legs could squeeze into a gap through which no way leads, between a door and a shelf perhaps, and what is behind it may
+ * be shut in. Nobody goes further than to where they still have a foot on the floor that is there for them.
+ */
+function leavesFloor({ ways, foot, wall }: Mover, x: number, z: number, floor: Floor): boolean {
+  return ways !== null && foot >= 0 && wall > 0 && footOf(floor, ways, { x, z }, wall) < 0;
 }
 
 function isBlocked(me: Mover, x: number, z: number): boolean {

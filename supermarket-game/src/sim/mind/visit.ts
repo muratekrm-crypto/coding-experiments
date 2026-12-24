@@ -5,12 +5,14 @@ import type { Body } from '../state/people';
 import type { DayOfVisits } from '../state/looks';
 import type { Shopper } from '../state/shoppers';
 import type { Exit } from '../state/walking';
+import { isOpenBetween, waysFor } from '../nav/floor';
 import { nodeAt, type Door } from '../nav/grid';
+import { wallOf } from '../nav/mover';
 import { countVisitor } from '../systems/stats';
 import { walkTo } from '../systems/movement';
 import type { SimContext } from '../types';
 import { turnToDoing } from './buy';
-import { metresTo, nearestDoor, quickestDoor, type Place } from './doors';
+import { isInTheStreet, metresTo, nearestDoor, quickestDoor, type Place } from './doors';
 import { luckOf } from './luck';
 import { mark } from './say';
 import { scoreOf } from './score';
@@ -58,9 +60,10 @@ export function goOnLeaving(c: SimContext, shopper: Shopper, body: Body): void {
  * There was no getting through to a door. Two who stand before each other, with prams above all, would do so until the
  * evening: whoever has room behind goes back a little first and lets the other one past. Whoever is almost there keeps at
  * it: people who turn round in front of a door and want to the other one are in the way of all the others, and then nobody
- * gets out. From further off there may be a better way.
+ * gets out. From further off there may be a better way. And whoever is outside already is out, whatever stands on the step.
  */
 export function leaveOtherwise(c: SimContext, shopper: Shopper, body: Body, tried: string): void {
+  if (isInTheStreet(c, body)) return goOut(c, shopper, body);
   const { folds, onFoot, squeezes, sideways } = arrivals.makesWay;
   // Three prams in one corner never get away from each other. By now somebody folds theirs up and carries it.
   if (shopper.blocked >= folds) body.radius = Math.min(body.radius, onFoot);
@@ -82,12 +85,14 @@ function roomBehind({ state, derived }: SimContext, body: Body): Place | null {
   const isClose = (other: Body) => metresTo(other, body) < body.radius + other.radius + arrivals.makesWay.close;
   const inTheWay = others.filter(isClose);
   if (inTheWay.length === 0) return null;
+  const { cost } = waysFor(derived.walkFloor, body);
   let best: Place | null = null;
   let most = 0;
   for (let i = 0; i < 16; i++) {
     const angle = (i * Math.PI) / 8;
     const place = { x: body.x + Math.sin(angle) * arrivals.makesWay.metres, z: body.z + Math.cos(angle) * arrivals.makesWay.metres };
-    if ((derived.walkGrid.clear[nodeAt(place.x, place.z)] ?? 0) < body.radius) continue;
+    // Not into a corner from which there is no way back, and not to the other side of a shelf.
+    if (!cost[nodeAt(place.x, place.z)] || !isOpenBetween(derived.walkFloor, body, place, wallOf(body.radius))) continue;
     const free = Math.min(...others.map((other) => metresTo(other, place) - other.radius - body.radius));
     if (free > most) [best, most] = [place, free];
   }

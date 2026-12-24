@@ -16,8 +16,9 @@ const COMFORT = 0.12;
 const SPARE = 0.015;
 /** Metres one saves by turning the shoulders. */
 const TURNED = 0.06;
-/** Metres one keeps to the side the route is on, although there is more room on the other one. */
+/** Metres one keeps to the side the route is on, although there is more room on the other one, and more the further over it is. */
 const KEEPS = 0.15;
+const CROSSES = 0.5;
 /** Points of the route beside somebody that lead straight past, and before and after which it comes back to where it was. */
 const PAST = 2;
 const BENDS = 5;
@@ -69,7 +70,7 @@ function passBy(me: Mover, walk: Walk, it: Mover, floor: Floor): boolean {
   const wanted = near + COMFORT;
   // Stays on the side where the route is, but only if one can get past there.
   const isFree = { right: rooms.right > least - SPARE, left: rooms.left > least - SPARE };
-  const prefers = isFree.right && isFree.left ? (beside >= 0 ? KEEPS : -KEEPS) : 0;
+  const prefers = isFree.right && isFree.left ? (beside >= 0 ? KEEPS : -KEEPS) + beside * CROSSES : 0;
   const isRight = Math.min(wanted, rooms.right) + prefers >= Math.min(wanted, rooms.left);
   const room = isRight ? rooms.right : rooms.left;
   me.round = it;
@@ -112,11 +113,11 @@ export function isStraight(floor: Floor, me: Mover, to: Point, far: number): boo
 
 /** The least free metres on one side of somebody: where a way bends round a corner that is not straight across. */
 function narrowest(floor: Floor, from: Point, right: Point, sign: 1 | -1, most: number): number {
-  let least = freeTowards(floor, from, right, sign, most);
+  let least = freeTowards(floor, from, right, sign, most, true);
   for (const turn of [-0.7, -0.35, 0.35, 0.7]) {
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     const side = { x: (right.x * cos - right.z * sin) * sign, z: (right.z * cos + right.x * sin) * sign };
-    least = Math.min(least, freeTowards(floor, from, side, 1, most));
+    least = Math.min(least, freeTowards(floor, from, side, 1, most, true));
   }
   return least;
 }

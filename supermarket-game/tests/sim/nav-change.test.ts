@@ -5,19 +5,10 @@ import { roomAt } from '../../src/sim/nav/floor';
 import type { Sim } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
 import { startPreset } from '../../src/test/presets';
-import { arrivals, aisle, bodyOf, deepest, play, put, send, shopWith } from './nav-helpers';
+import { arrivals, aisle, bodyOf, deepest, drop, play, put, send, shopWith } from './nav-helpers';
 import { must, withOutside } from './shop-helpers';
 import { startCrowd, wanderers } from './walk-lab';
 import { systems } from '../../src/sim/systems/index';
-
-/** Puts a shelf somewhere without asking whether it may stand there. */
-function drop(sim: Sim, piece: number, x: number, z: number): void {
-  Object.assign(sim.state.shop.furniture[piece]!, { x, z });
-  // Any purchase tells the world that the layout has changed. The first lamp hangs elsewhere already.
-  const lamps = Object.values(sim.state.shop.furniture).filter(({ kind }) => kind === 'pendant_lamp').length;
-  must(sim, { type: 'furniture.buy', kind: 'pendant_lamp', x: 7.25 - lamps / 2, z: -5.25, rot: 0 });
-  sim.drain();
-}
 
 describe('a shelf that is moved', () => {
   it('sends people another way', () => {

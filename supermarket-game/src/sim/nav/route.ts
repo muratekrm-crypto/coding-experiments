@@ -3,7 +3,7 @@
  * the right-hand side of aisles and doors, so that two who meet have already made room for each other.
  */
 import type { Point } from '../../shared/grid';
-import { awayFromWalls, isWide, roomNear, type Floor, type Ways } from './floor';
+import { awayFromWalls, isOpenBetween, isWide, roomAt, roomNear, type Floor, type Ways } from './floor';
 import { GROUND, STEP, nodeAt, pointOf, type Door } from './grid';
 import { priceOfLine, priceOfPeople, type Way } from './search';
 
@@ -18,13 +18,20 @@ const LEANS = 0.12;
 /** Metres before and behind a door in which one stays on one's side. */
 const DOORSTEP = 0.9;
 
+/** Metres of the room somebody needs that a line may take away to round a corner. */
+const CUTS = 0.1;
+/** Points before and behind a place where the line has to be drawn as it was found. */
+const AROUND = 3;
+
 /** Points STEP apart, as x, z, x, z, …; the first is `start` and the last is `end`. */
 export function drawRoute(floor: Floor, ways: Ways, radius: number, way: Way, start: Point, end: Point): number[] {
-  const points = spread(straighten(ways, way, start, end));
+  const found = spread(straighten(ways, way, start, end));
+  const points = found.slice();
   const last = points.length - 1;
   if (last >= 3) {
     keepRight(floor, points, radius);
     for (let round = 0; round < 5; round++) soften(floor, points, ways.need);
+    keepOnThisSide(floor, points, found, ways.need);
   }
   return points.flatMap(({ x, z }) => [Math.round(x * 1000) / 1000, Math.round(z * 1000) / 1000]);
 }
@@ -77,8 +84,8 @@ function keepRight(floor: Floor, points: Point[], radius: number): void {
   for (let round = 0; round < 3; round++) {
     shifts = shifts.map((shift, k) => (k === 0 || k === last ? 0 : (shift * 2 + (shifts[k - 1] as number) + (shifts[k + 1] as number)) / 4));
   }
-  keepOffPeople(floor, points, rights, shifts);
   for (const door of floor.grid.doors) stayInLane(points, rights, shifts, door, radius);
+  keepOffPeople(floor, points, rights, shifts);
   for (let k = 1; k < last; k++) {
     // One begins where one stands and ends where one wants to be.
     const shift = (shifts[k] as number) * Math.min(1, (k * STEP) / 0.9, ((last - k) * STEP) / 0.9);
@@ -121,15 +128,19 @@ function sideRoom(width: number, radius: number): number {
   return width < 1.1 ? width * 0.42 : Math.min(0.8, Math.max(width * 0.27, radius + 0.03));
 }
 
-/** Free metres to one side, up to the next solid thing or the kerb. */
-export function freeTowards(floor: Floor, { x, z }: Point, direction: Point, sign: 1 | -1, most = 2.5): number {
+/** With less room than this there may be something thinner than the grid is wide, such as the open leaf of a door. */
+const THIN = 0.15;
+
+/** Free metres to one side, up to the next solid thing or the kerb. Something very thin is only seen if one looks `exact`. */
+export function freeTowards(floor: Floor, { x, z }: Point, direction: Point, sign: 1 | -1, most = 2.5, exact = false): number {
   const { ground } = floor.grid;
   const begin = ground[nodeAt(x, z)];
   let far = 0;
   while (far < most) {
     const px = x + direction.x * sign * far;
     const pz = z + direction.z * sign * far;
-    const room = roomNear(floor, px, pz);
+    let room = roomNear(floor, px, pz);
+    if (exact && room < THIN) room = roomAt(floor, px, pz);
     if (room < 0.04) return Math.min(most, far + Math.max(0, room));
     if (begin !== GROUND.road && ground[nodeAt(px, pz)] === GROUND.road) return far;
     // Nothing is nearer than the room says, so it can be left out at once.
@@ -160,6 +171,27 @@ function stayInLane(points: Point[], rights: Point[], shifts: Float64Array, door
       shifts[i] = (shifts[i] as number) * (1 - pull) + wanted * pull;
     }
     return;
+  }
+}
+
+/**
+ * Beside the open leaf of a door, one point of the line may have been moved past it and the next one not. Then the line
+ * would lead right through: there it stays as it was found.
+ */
+function keepOnThisSide(floor: Floor, points: Point[], found: readonly Point[], need: number): void {
+  for (let k = 1; k < points.length; k++) {
+    const [a, b] = [points[k - 1] as Point, points[k] as Point];
+    if (Math.min(roomNear(floor, a.x, a.z), roomNear(floor, b.x, b.z)) > need + STEP) continue;
+    // One may begin and end where there is less room.
+    const [from, to] = [found[k - 1] as Point, found[k] as Point];
+    if (isOpenBetween(floor, a, b, Math.min(need, roomNear(floor, from.x, from.z), roomNear(floor, to.x, to.z)) - CUTS)) continue;
+    const first = Math.max(1, k - AROUND);
+    let isNew = false;
+    for (let i = first; i <= Math.min(points.length - 2, k + AROUND); i++) {
+      isNew ||= points[i] !== found[i];
+      points[i] = found[i] as Point;
+    }
+    if (isNew) k = Math.max(0, first - 2);
   }
 }
 

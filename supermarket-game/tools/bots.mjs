@@ -91,7 +91,7 @@ const COLUMNS = [
   ['goods on sale', 14, (_, of) => Math.round(of((r) => r.range))], ['name', 5, (_, of) => Math.round(of((r) => r.name))], ['minutes', 8, (_, of) => of((r) => r.minutes.morning + r.minutes.open + r.minutes.evening).toFixed(1)],
 ];
 /** Under each table a line from each of these, of all seeds together. Whoever has one more thing to say about the runs adds it at the end. */
-const SUMMARY = [tellMissed, tellChanges];
+const SUMMARY = [tellMissed, tellChanges, tellHelped];
 for (const id of who) {
   const mine = runs.filter((run) => run.who === id);
   console.log(`\n${id}${mine.length > 1 ? `, average of ${mine.length} seeds` : ''}`);
@@ -134,6 +134,12 @@ function tellChanges(mine) {
   const total = more + fewer + same + early;
   const evenings = all.filter(({ changes }) => changes.more + changes.fewer > 0).length;
   console.log(`  changes: ${total === 0 ? 'none that a day sheet could tell of' : `${total} on the day sheets: ${more} brought more, ${fewer} fewer, ${same} the same, ${early} too early to tell; an effect to read on ${evenings} of ${all.length} evenings`}`);
+}
+
+/** How often the watch had to help somebody who walks (src/sim/nav/watch.ts). It should have nothing to do. */
+function tellHelped(mine) {
+  const helped = mine.filter((run) => run.helped > 0).map((run) => `×${run.helped} with seed ${run.seed}`);
+  console.log(`  walking: the watch had to help ${helped.length === 0 ? 'nobody' : `${helped.join(', ')}: look for walk.helped`}`);
 }
 
 /** What helps, evening by evening, of one seed: in reach within two days, and what is still too dear. */

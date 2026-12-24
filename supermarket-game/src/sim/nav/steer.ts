@@ -95,6 +95,7 @@ export function steer(me: Mover, floor: Floor, stuck: number): void {
       }
     }
     if (least > wait) me.go = 0;
+    if (me.gx !== me.dx || me.gz !== me.dz) me.evades = nearestInFront(me, count);
   }
   holdBack(me, count, floor);
 }
@@ -148,10 +149,13 @@ function lookAround(me: Mover, floor: Floor): number {
       const right = { x: -me.tz, z: me.tx };
       // Two who walk meet half-way.
       const there = meets ? { x: me.x + x / 2, z: me.z + z / 2 } : it;
-      const onRight = freeTowards(floor, there, right, 1);
-      const onLeft = freeTowards(floor, there, right, -1);
-      const room = onRight + onLeft - me.wall - it.wall - 2 * SPARE;
-      if (room < near + 0.2) {
+      // More room than that is as good as any, so nobody has to look further.
+      const edges = me.wall + it.wall + 2 * SPARE;
+      const enough = near + 0.2 + edges;
+      const onRight = freeTowards(floor, there, right, 1, enough);
+      const onLeft = onRight < enough ? freeTowards(floor, there, right, -1, enough) : 0;
+      const room = onRight + onLeft - edges;
+      if (onRight + onLeft < enough) {
         const least = abreast(me, it, me.tx, me.tz) - TURNED;
         keep = Math.min(keep, Math.max(least + 0.01, room));
         narrow = room < near + 0.2 && room > least - SPARE && x * me.tx + z * me.tz > -0.3 && (meets || !it.going || it.speed < 0.15);
@@ -293,6 +297,7 @@ function squeezeBy(me: Mover, { x, z, meets, passes, mover }: Other, floor: Floo
     me.gx = vx / me.go;
     me.gz = vz / me.go;
   }
+  me.evades = mover.id;
   if (most < 0.25) me.blocker = mover.id;
 }
 
@@ -322,14 +327,18 @@ function holdBack(me: Mover, count: number, floor: Floor): void {
       if (most < 0.25) me.blocker = mover.id;
     }
   }
-  if (me.go === 0 && me.blocker < 0) {
-    let nearest = Infinity;
-    for (let i = 0; i < count; i++) {
-      const { x, z, mover } = others[i] as Other;
-      const distance = x * x + z * z;
-      if (distance >= nearest || x * me.dx + z * me.dz <= 0) continue;
-      nearest = distance;
-      me.blocker = mover.id;
-    }
+  if (me.go === 0 && me.blocker < 0) me.blocker = nearestInFront(me, count);
+}
+
+function nearestInFront(me: Mover, count: number): number {
+  let nearest = Infinity;
+  let found = -1;
+  for (let i = 0; i < count; i++) {
+    const { x, z, mover } = others[i] as Other;
+    const distance = x * x + z * z;
+    if (distance >= nearest || x * me.dx + z * me.dz <= 0) continue;
+    nearest = distance;
+    found = mover.id;
   }
+  return found;
 }

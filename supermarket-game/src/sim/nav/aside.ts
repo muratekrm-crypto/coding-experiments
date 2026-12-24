@@ -1,12 +1,12 @@
 /** Making way: standing people step closer to their shelf, and where only one fits through, the other goes back. */
 import type { Point } from '../../shared/grid';
-import { waysFor, type Floor } from './floor';
+import type { Floor } from './floor';
 import { pointOf } from './grid';
 import { abreast, type Mover } from './mover';
 import { addPerson, crowdFor, onRoute } from './plan';
 import { drawRoute, freeTowards } from './route';
 import type { Scene } from './scene';
-import { METRE, findNearest, stepOn, type Way } from './search';
+import { METRE, findNearest, type Way } from './search';
 
 /** Metres away at which somebody who wants to pass is noticed. */
 const NOTICES = 1.7;
@@ -67,12 +67,9 @@ export function goAside(scene: Scene, me: Mover, other: Mover): boolean {
  * file go back as well, so they are not in the way; `ends` are the places they have chosen.
  */
 export function wayAside(scene: Scene, me: Mover, other: Mover, file: Mover[] = [], ends: Point[] = []): Way | null {
-  const { floor, movers } = scene;
-  const { walk, body } = me;
-  if (!walk || !body || me.still || me.inLine >= 0) return null;
-  const ways = waysFor(floor, body);
-  const start = stepOn(ways, me);
-  if (start < 0) return null;
+  const { movers } = scene;
+  const { walk, ways, foot } = me;
+  if (!walk || !ways || foot < 0 || me.still || me.inLine >= 0) return null;
 
   const most = me.wide || other.wide ? GOES_BACK.wide : GOES_BACK.slim;
   const danger: Point[] = [{ x: other.x, z: other.z }];
@@ -88,7 +85,7 @@ export function wayAside(scene: Scene, me: Mover, other: Mover, file: Mover[] = 
   addPerson(crowd, other, me.radius + other.radius + 0.06, most * METRE);
   const search = (apart: number) => findNearest(
     ways,
-    start,
+    foot,
     most * METRE,
     (node) => {
       const { x, z } = pointOf(node);
@@ -142,9 +139,8 @@ export function fileAside(scene: Scene, me: Mover, other: Mover): Step[] | null 
 }
 
 export function takeAside({ floor, tick }: Scene, me: Mover, other: Mover, way: Way, isFile = false): void {
-  const { walk, body } = me;
-  if (!walk || !body) return;
-  const ways = waysFor(floor, body);
+  const { walk, ways } = me;
+  if (!walk || !ways) return;
   const end = pointOf(way.nodes[way.nodes.length - 1] as number);
   walk.route = drawRoute(floor, ways, me.radius, way, { x: me.x, z: me.z }, end);
   walk.at = 0;

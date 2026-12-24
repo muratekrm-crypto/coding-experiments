@@ -66,17 +66,22 @@ export function standInLine(c: SimContext, shopper: Shopper, body: Body): void {
   const first = patienceAtFirst(shopper);
   const sign = lines.signs.find(({ left }) => before > left * first && shopper.patience <= left * first);
   if (sign) gesture(c, body, sign.gesture, sign.seconds, null);
-  if (shopper.patience <= 0) {
-    body.mood = Math.max(-1, body.mood - 0.6);
-    hasWaitedTooLong(c, shopper);
-    giveUpInLine(c, piece, till, shopper.id);
-    return leaveShop(c, shopper, body);
-  }
+  if (shopper.patience <= 0) return leaveUnpaid(c, shopper, body, till.id, 'waited');
   if (!isInLine || state.tick % 2 !== 0 || !hasRoomAt(till)) return;
   if (standsAt(c, till.id, 0) !== shopper.id && standsAt(c, till.id, 1) !== shopper.id) return;
   const joined = c.do({ type: 'till.join', till: till.id, by: shopper.id, payer: payerOf(shopper) });
   if (joined.ok) turnToDoing(c, shopper, 'pays');
   else if (joined.reason === 'nothing_in_hands') leaveShop(c, shopper, body);
+}
+
+/** Has had enough of the line, or does not get to the counter at all. What it has found stays behind there. */
+export function leaveUnpaid(c: SimContext, shopper: Shopper, body: Body, number: number, why: 'waited' | 'narrow'): void {
+  const { shop, tills } = c.state;
+  const [piece, till] = [shop.furniture[number], tills[number]];
+  body.mood = Math.max(-1, body.mood - 0.6);
+  goesWithout(c, shopper, why);
+  if (piece && till) giveUpInLine(c, piece, till, shopper.id);
+  leaveShop(c, shopper, body);
 }
 
 /** How this person pays. */
@@ -108,15 +113,15 @@ export function hasPaid(c: SimContext, shopper: Shopper, body: Body, { outcome, 
   const { record } = shopper;
   record.waiting = Math.round(patience * (shopper.patience / Math.max(1, patienceAtFirst(shopper))) * 100) / 100;
   record.service = service;
-  if (outcome === 'impatient') hasWaitedTooLong(c, shopper);
+  if (outcome === 'impatient') goesWithout(c, shopper, 'waited');
   leaveShop(c, shopper, body);
 }
 
 /** Whatever it had found stays on the counter. It goes home without any of it, and that is how it will remember the visit. */
-function hasWaitedTooLong(c: SimContext, shopper: Shopper): void {
-  mark(c, shopper, 'waiting');
+function goesWithout(c: SimContext, shopper: Shopper, why: 'waited' | 'narrow'): void {
+  mark(c, shopper, why === 'waited' ? 'waiting' : 'narrow');
   shopper.record.waiting = 0;
-  for (const need of shopper.needs) if (need.end === 'got') need.end = 'waited';
+  for (const need of shopper.needs) if (need.end === 'got') need.end = why;
 }
 
 export function patienceAtFirst(shopper: Shopper): number {

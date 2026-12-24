@@ -1,7 +1,7 @@
 /** Everybody as numbers, for the length of one tick: read from the state at its beginning, written back at its end. */
 import type { Body } from '../state/people';
 import type { Walk } from '../state/walking';
-import { isWide, needOf } from './floor';
+import { isWide, needOf, type Ways } from './floor';
 import type { Door } from './grid';
 
 /** Seconds per tick. */
@@ -14,6 +14,9 @@ const YIELD = { people: 0.05, walls: 0.08 };
 const DEPTH = 0.6;
 /** Metres a pram or wheelchair is narrower on each side than the circle it needs to turn. */
 const SLENDER = 0.2;
+
+/** The room somebody's legs keep to a wall. It is a little less than what a way is planned with. */
+export const wallOf = (radius: number) => radius - YIELD.walls;
 
 export interface Mover {
   /** 0 is the player. */
@@ -42,6 +45,9 @@ export interface Mover {
   /** Free room it has to keep to walls, and the least it plans with. */
   wall: number;
   need: number;
+  /** The floor there is for it, and the point of that floor its feet are on: footOf() in floor.ts. The player goes anywhere. */
+  ways: Ways | null;
+  foot: number;
   /** On its way: it has a route and is not there yet. */
   going: boolean;
   /** Busy with its hands: it does not step aside. */
@@ -77,6 +83,8 @@ export interface Mover {
   roundTight: boolean;
   /** Who is in its way, or −1. */
   blocker: number;
+  /** Because of whom it does not go straight on, or −1. */
+  evades: number;
   /** Whom it squeezes past, or −1. */
   tight: number;
   /** Which side that is on: +1 left. */
@@ -97,8 +105,8 @@ const pool: Mover[] = [];
 
 function createMover(): Mover {
   return {
-    id: 0, body: null, walk: null, near: [], x: 0, z: 0, vx: 0, vz: 0, course: 0, heading: 0, speed: 0, radius: 0, halfWidth: 0, halfDepth: 0, fx: 0, fz: 1, wide: false, wall: 0, need: 0,
-    going: false, still: false, inLine: -1, dx: 0, dz: 0, want: 0, tx: 0, tz: 0, gx: 0, gz: 0, go: 0, rest: 0, ex: 0, ez: 0, round: null, side: 1, shiftX: 0, shiftZ: 0, shiftAt: 0, crosses: null, roundTight: false, blocker: -1, tight: -1, tightSide: 0, gap: false,
+    id: 0, body: null, walk: null, near: [], x: 0, z: 0, vx: 0, vz: 0, course: 0, heading: 0, speed: 0, radius: 0, halfWidth: 0, halfDepth: 0, fx: 0, fz: 1, wide: false, wall: 0, need: 0, ways: null, foot: -1,
+    going: false, still: false, inLine: -1, dx: 0, dz: 0, want: 0, tx: 0, tz: 0, gx: 0, gz: 0, go: 0, rest: 0, ex: 0, ez: 0, round: null, side: 1, shiftX: 0, shiftZ: 0, shiftAt: 0, crosses: null, roundTight: false, blocker: -1, evades: -1, tight: -1, tightSide: 0, gap: false,
     door: null, doorWay: 1, doorFar: 0, waits: false, waitsTurnOf: null,
   };
 }
@@ -121,8 +129,10 @@ export function takeMover(index: number, id: number, x: number, z: number, radiu
   mover.wide = isWide(radius);
   mover.halfWidth = mover.wide ? radius - SLENDER : radius;
   mover.halfDepth = mover.wide ? radius : radius * DEPTH;
-  mover.wall = radius - YIELD.walls;
+  mover.wall = wallOf(radius);
   mover.need = needOf(radius);
+  mover.ways = null;
+  mover.foot = -1;
   mover.going = false;
   mover.still = false;
   mover.inLine = -1;
@@ -145,6 +155,7 @@ export function takeMover(index: number, id: number, x: number, z: number, radiu
   mover.crosses = null;
   mover.roundTight = false;
   mover.blocker = -1;
+  mover.evades = -1;
   mover.tight = -1;
   mover.tightSide = 0;
   mover.gap = false;

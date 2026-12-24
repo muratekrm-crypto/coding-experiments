@@ -2,10 +2,11 @@
 import type { Point } from '../../shared/grid';
 import type { Goal } from '../state/walking';
 import type { Derived, WorldState } from '../types';
-import { waysFor, type Walker } from './floor';
+import { footOf, waysBetween, waysFor, type Walker } from './floor';
 import { lineAt, onLine } from './line';
+import { wallOf } from './mover';
 import { findPlace } from './places';
-import { METRE, findWay, stepOn } from './search';
+import { METRE, findWay } from './search';
 
 /** The state and what follows from it: a SimContext or a Sim. */
 interface World {
@@ -37,9 +38,10 @@ export function walkingTime(world: World, id: number, goal: Goal, from?: Point):
   const start = from ?? body;
   const place = placeFor(world, body, start, goal);
   if (!place) return Infinity;
-  const ways = waysFor(world.derived.walkFloor, body);
-  const [a, b] = [stepOn(ways, start, 0.8), stepOn(ways, place)];
-  const way = a < 0 || b < 0 ? null : findWay(ways, a, b);
+  const floor = world.derived.walkFloor;
+  const ways = waysFor(floor, body);
+  const [a, b] = [footOf(floor, ways, start, wallOf(body.radius)), footOf(floor, ways, place, wallOf(body.radius))];
+  const way = a < 0 || b < 0 ? null : findWay(waysBetween(floor, body, ways, a, b), a, b);
   return way ? (way.paid.at(-1) as number) / METRE / body.pace : Infinity;
 }
 

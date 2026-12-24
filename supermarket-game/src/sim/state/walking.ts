@@ -29,12 +29,23 @@ export interface Post extends Point {
   heading: number | null;
 }
 
-/** What the legs of one body are to do. Everybody has one; who was never sent anywhere has no goal. */
+/**
+ * What the legs of one body are to do. Everybody has one; who was never sent anywhere has no goal.
+ *
+ * What may hold together, at the end of every tick (checked by walksOf() in tests/sim/nav-helpers.ts):
+ * - Everybody stands on the floor there is for them (footOf() in nav/floor.ts), or is on the way out to it: `out`.
+ * - Without a goal one is `there`. With a goal and not `there` one has a route, or it is clear what one waits for: a turn
+ *   to look for a way (`look`, a second or two), a place that is taken (`second`), the line one stands in, somebody one has
+ *   made way for (`aside`), or the way `out`.
+ * - A route ends at the post, or a step aside from the way of somebody else.
+ * - Who comes `out` has no route and makes way for nobody. Who waits for a place is not there.
+ * - `trouble` is about one goal, and begins anew with the next one. `watch` is about the person, and no new goal resets it.
+ */
 export interface Walk {
   goal: Goal | null;
   /** Metres per second on this way. */
   pace: number;
-  /** Where it stands or is going to stand. Null as long as no way was looked for. */
+  /** Where it stands or is going to stand; with a new goal still the last place, until a way is looked for. */
   post: Post | null;
   /** It has arrived. It may have made way for a moment, but comes back by itself. */
   there: boolean;
@@ -44,7 +55,7 @@ export interface Walk {
   route: number[];
   /** How many points of it are behind. Not a whole number. */
   at: number;
-  /** Tick from which on it may look for a way. */
+  /** Tick from which on it may look for a way. Whoever has waited longest is next. */
   look: number;
   /** Wants a better way than this route, and walks on along it until then. */
   again: boolean;
@@ -55,11 +66,35 @@ export interface Walk {
   trouble: Trouble;
   /** Makes way for somebody. */
   aside: Aside | null;
-  /** The way out from under a shelf that was put there, as x, z, x, z, …; walls and shelves do not count on it. */
+  /** The way out from where there is no floor for it, as x, z, x, z, …; shelves do not count on it. */
   out: number[] | null;
   /** Whom it made way for last, and the tick until which that one goes first. */
   lets: { to: number; until: number } | null;
+  watch: Watch;
 }
+
+/** What the watch of nav/watch.ts knows about somebody. */
+export interface Watch {
+  /** Where they were when it began, and the last tick in which they wanted to get anywhere. */
+  x: number;
+  z: number;
+  last: number;
+  /** Ticks since then without getting on and without a reason. */
+  ticks: number;
+  /** Kinds of help they have had. */
+  step: number;
+  /** The last goal since then to which they knew no way. Whoever wants to get there once more has not got on, whatever they did in between. */
+  failed: Goal | null;
+}
+
+/**
+ * Nothing leads there; the place or person does not exist (any more); stuck for 15 s; waited 15 s for a place at a
+ * shelf, or the line at the till is as long as it can be.
+ */
+export type FailReason = 'unreachable' | 'gone' | 'stuck' | 'taken';
+
+/** What the watch does for somebody who does not get on, one after the other. */
+export type Help = 'way' | 'place' | 'goal' | 'out';
 
 /** What is known about not getting on. */
 export interface Trouble {
@@ -129,4 +164,6 @@ export interface WalkingState {
   floor: string;
   /** Where the player was a tick ago. */
   player: Point;
+  /** How often the watch had to help somebody. In a healthy shop that is never. */
+  helped: number;
 }

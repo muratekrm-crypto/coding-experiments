@@ -6,7 +6,7 @@ import type { Point, Rect } from '../../shared/grid';
 import { hashText } from '../../shared/hash';
 import { boxOfCarton, isLying } from '../systems/placing';
 import type { Derived, WorldState } from '../types';
-import { COLUMNS, GROUND, POINTS, ROWS, STEP, TOWN, distanceTo, forTiles, tileAt, type WalkGrid } from './grid';
+import { COLUMNS, GROUND, POINTS, ROWS, STEP, TOWN, columnOf, distanceTo, forTiles, nodeAt, pointOf, rowOf, tileAt, type WalkGrid } from './grid';
 
 declare module '../types' {
   interface Derived {
@@ -38,10 +38,13 @@ interface Box extends Point {
   reach: number;
 }
 
-/** What one kind of walker finds: where it fits through, and what it likes. */
+/**
+ * What one kind of walker finds: where it fits through, and what it likes. All of it hangs together with the street: a
+ * place that is wide enough but shut in is no floor, because whoever got there would never get out again.
+ */
 export interface Ways {
   need: number;
-  /** For every point 0 if it cannot stand there, otherwise COST for good ground and more for worse. */
+  /** For every point 0 if it does not get there from the street, otherwise COST for good ground and more for worse. */
   cost: Uint8Array;
   /** Points with the same number are connected; 0 cannot be walked on. */
   part: Uint16Array;
@@ -84,7 +87,7 @@ export function keep<T>(from: Floor | WalkGrid, name: string, make: () => T): T 
 }
 
 /** The grid with the cartons on it, for `derived`. */
-export function layFloor({ shop }: WorldState, { walkGrid: grid }: Derived): Floor {
+export function layFloor({ shop }: WorldState, { walkGrid: grid }: Pick<Derived, 'walkGrid'>): Floor {
   const boxes: Box[] = [];
   const near = new Map<number, Box[]>();
   const clear = grid.clear.slice();
@@ -166,11 +169,37 @@ export function awayFromWalls(floor: Floor, x: number, z: number): Point {
 export const COST = 8;
 const MOST = 250;
 
+/** Asked for everybody in every tick, so the names are not put together each time. */
+const names = new Map<number, Record<Walker['role'], string>>();
+
+function nameOf(need: number, role: Walker['role']): string {
+  let known = names.get(need);
+  if (!known) {
+    const name = `ways ${need.toFixed(2)}`;
+    known = { shopper: `${name} shopper`, staff: `${name} staff`, pedestrian: `${name} pedestrian` };
+    names.set(need, known);
+  }
+  return known[role];
+}
+
 export function waysFor(floor: Floor, { radius, role }: Walker): Ways {
   const need = needOf(radius);
-  return keep(floor, `ways ${need.toFixed(2)} ${role}`, () => {
+  return keep(floor, nameOf(need, role), () => {
     const cost = priceGround(floor, need, role);
-    return { need, cost, part: partsOf(cost) };
+    return { need, cost, part: leaveOutIslands(cost) };
+  });
+}
+
+/**
+ * The floor for the way from one of its points to another. Between two places in the shop it has no street: nobody walks
+ * out by one door with a basket on the arm and in again by the other one, only because it is too narrow or too full inside.
+ */
+export function waysBetween(floor: Floor, { radius, role }: Walker, ways: Ways, from: number, to: number): Ways {
+  const { ground } = floor.grid;
+  if (role !== 'shopper' || ground[from] !== GROUND.sales || ground[to] !== GROUND.sales) return ways;
+  return keep(floor, `${nameOf(needOf(radius), role)} inside`, () => {
+    const cost = ways.cost.map((price, node) => (ground[node] === GROUND.sales ? price : 0));
+    return { need: ways.need, cost, part: partsOf(cost).part };
   });
 }
 
@@ -192,18 +221,33 @@ function priceGround({ clear, grid: { ground } }: Floor, need: number, role: Wal
   return cost;
 }
 
-function partsOf(cost: Uint8Array): Uint16Array {
+/** Keeps only the largest part of the floor that hangs together: that is the street, with everything one gets to from there. */
+function leaveOutIslands(cost: Uint8Array): Uint16Array {
+  const { part, sizes } = partsOf(cost);
+  const street = sizes.indexOf(Math.max(...sizes));
+  for (let node = 0; node < POINTS; node++) {
+    if (part[node] === street) part[node] = 1;
+    else [part[node], cost[node]] = [0, 0];
+  }
+  return part;
+}
+
+/** Numbers the parts that hang together, from 1 on, and counts their points. */
+function partsOf(cost: Uint8Array): { part: Uint16Array; sizes: number[] } {
   const part = new Uint16Array(POINTS);
   const open = new Int32Array(POINTS);
+  const sizes = [0];
   let number = 0;
   for (let first = 0; first < POINTS; first++) {
     if (cost[first] === 0 || part[first] !== 0) continue;
     number++;
+    let size = 0;
     let count = 1;
     open[0] = first;
     part[first] = number;
     while (count > 0) {
       const node = open[--count] as number;
+      size++;
       const i = node % COLUMNS;
       const spread = (next: number) => {
         if (next < 0 || next >= POINTS || cost[next] === 0 || part[next] !== 0) return;
@@ -215,6 +259,48 @@ function partsOf(cost: Uint8Array): Uint16Array {
       spread(node - COLUMNS);
       spread(node + COLUMNS);
     }
+    sizes.push(size);
   }
-  return part;
+  return { part, sizes };
+}
+
+/* ------------------------------------------------------------------ where somebody stands */
+
+/** Metres from somebody to the point of the grid their feet are on, at most. */
+const FOOT = 0.6;
+
+/**
+ * The point of the grid somebody at this place has their feet on: the nearest one to which nothing is in between, or −1
+ * if there is none. Every way begins and ends at such a point. `wall` is the room their legs keep to walls.
+ */
+export function footOf(floor: Floor, { cost }: Ways, at: Point, wall: number): number {
+  const nearest = nodeAt(at.x, at.z);
+  // It has more room around it than it is away.
+  if (nearest >= 0 && cost[nearest] !== 0) return nearest;
+  const room = roomAt(floor, at.x, at.z);
+  if (room <= 0) return -1;
+  const least = Math.min(wall, room) - 0.02;
+  const [i0, i1] = [Math.max(0, columnOf(at.x - FOOT)), Math.min(COLUMNS - 1, columnOf(at.x + FOOT))];
+  const [j0, j1] = [Math.max(0, rowOf(at.z - FOOT)), Math.min(ROWS - 1, rowOf(at.z + FOOT))];
+  // One after the other, from the nearest one on. Mostly the first will do.
+  for (let [last, tried] = [-1, -1]; ;) {
+    let [nextFar, next] = [FOOT * FOOT, -1];
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const node = j * COLUMNS + i;
+        if (cost[node] === 0) continue;
+        const far = (TOWN.x[0] + i * STEP - at.x) ** 2 + (TOWN.z[0] + j * STEP - at.z) ** 2;
+        if (far < nextFar && (far > last || (far === last && node > tried))) [nextFar, next] = [far, node];
+      }
+    }
+    if (next < 0 || isOpenBetween(floor, at, pointOf(next), least)) return next;
+    [last, tried] = [nextFar, next];
+  }
+}
+
+/** Whether there is so much room all along the straight line between two places. */
+export function isOpenBetween(floor: Floor, from: Point, to: Point, least: number): boolean {
+  const parts = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.08);
+  for (let i = 1; i <= parts; i++) if (roomAt(floor, from.x + ((to.x - from.x) * i) / parts, from.z + ((to.z - from.z) * i) / parts) < least) return false;
+  return true;
 }

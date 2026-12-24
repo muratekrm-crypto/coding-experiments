@@ -9,6 +9,8 @@ export interface Scene {
   state: WorldState;
   walking: WalkingState;
   floor: Floor;
+  /** Furniture or cartons were moved since the last tick. */
+  isNew: boolean;
   /** The player first, unless a script plays that has no body; then by number. */
   movers: Mover[];
   byId: Map<number, Mover>;

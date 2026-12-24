@@ -50,6 +50,8 @@ export interface WalkGrid {
   key: string;
   /** Metres to the nearest solid thing for every point, 0 to FAR. */
   clear: Float32Array;
+  /** The same if there was no furniture: only walls, houses and what stands in the street. */
+  bare: Float32Array;
   ground: Uint8Array;
   /** Everything one cannot walk through. */
   solids: Rect[];
@@ -111,12 +113,14 @@ export function buildGrid(state: WorldState, derived: Derived): WalkGrid {
     }
   }
   const own = Object.keys(shop.rooms) as RoomId[];
+  const built = solids.length;
   for (const piece of Object.values(shop.furniture)) {
     const spec = furniture.get(piece.kind);
     if (spec.stands !== 'ceiling' && spec.stands !== 'hung') solids.push(footprint(spec, piece));
   }
   for (const door of doors) solids.push(...leafOf(door, solids));
   const text = `${solids.map(({ x, z }) => `${x},${z}`).join(' ')} ${own.map((id) => `${id}:${shop.rooms[id]?.use}`).join(' ')}`;
+  const furnished = solids.splice(built);
   solids.push(...neighbours());
 
   const ground = new Uint8Array(POINTS);
@@ -134,12 +138,15 @@ export function buildGrid(state: WorldState, derived: Derived): WalkGrid {
     if (room.use !== 'outside') pave(ground, room, shop.rooms[id]?.use === 'storage' ? GROUND.storage : GROUND.sales);
   }
 
-  const clear = new Float32Array(POINTS).fill(FAR);
-  for (const solid of solids) stamp(clear, solid);
-  for (let node = 0; node < POINTS; node++) if (ground[node] === GROUND.none) clear[node] = 0;
+  const bare = new Float32Array(POINTS).fill(FAR);
+  for (const solid of solids) stamp(bare, solid);
+  for (let node = 0; node < POINTS; node++) if (ground[node] === GROUND.none) bare[node] = 0;
+  const clear = bare.slice();
+  for (const solid of furnished) stamp(clear, solid);
+  solids.push(...furnished);
   const near = tiles(solids);
   closeGaps(clear, near);
-  return { key: hashText(text).map((part) => part.toString(36)).join(''), clear, ground, solids, near, doors };
+  return { key: hashText(text).map((part) => part.toString(36)).join(''), clear, bare, ground, solids, near, doors };
 }
 
 function doorOf({ id, joins }: Opening, area: Rect, alongX: boolean): Door {

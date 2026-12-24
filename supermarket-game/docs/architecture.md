@@ -175,7 +175,8 @@ Shoppers, staff, pedestrians and regulars share one body type in the state (`src
 | `walk.blocked { reason, by }` | not got on for 3 s because of `people`, or all places at the shelf are `taken`. It goes on trying. `by`: who is in the way, 0 the player, null nobody in particular |
 | `walk.failed { reason }` | gave up and stays where it is: `unreachable`, `gone`, `stuck` (15 s), `taken` (15 s at a shelf, or the line at the till is full). The mind has to think of something else |
 | `walk.excused { to }` | says excuse me to somebody who stands in the way |
-| `walk.rescued { from }` | stands where furniture arrived, or is shut in, and begins to come out: on foot, a second or two of quick steps, never in one jump. Until then `walks[id].out` is the way |
+| `walk.rescued { from }` | is off the floor, because furniture arrived or for any other reason, and begins to come out: on foot, a second or two of quick steps, never in one jump. Until then `walks[id].out` is the way |
+| `walk.helped { goal, how, at }` | the watch had to help somebody (see below). For tests and tools: it tells of a mistake, not of the shop |
 | `queue.joined`, `queue.reached`, `queue.left { piece }` | stands in line at `place`; has come to rest at `customer` (`place` 0) or `queue` (1), time for `till.join`; has another goal, or a moved shelf made the line shorter |
 | `door.opened { door }`, `door.passed { way }` | a closed door begins to open for somebody; somebody went `in` or `out` |
 
@@ -189,9 +190,15 @@ In the body, new at every tick and to be interpolated between two: `x, z`; `head
 | `walkingTime(world, id, goal, from?)`, `canGetTo()` in `nav/ask.ts` | seconds without other people, Infinity if no way leads there; up to 0.4 ms each in a full shop, so not for everybody at every tick |
 | `standsAt(world, till, 0 or 1)`, `lineOf(world, till)`, `hasArrived(world, id)` | who is at the till, who waits, whether somebody is where they were sent |
 | `addBody()`, `removeBody(c, id, why)` in `systems/bodies.ts` | removing somebody leaves cartons behind and books what they have not paid for as lost |
+| `shutOffFromWheels(world, wish)` in `nav/wheels.ts` | the sides of shelves, and tills, that prams and wheelchairs get to now and would not with this piece there. `isAllInReach()` in `systems/ways.ts` asks the same for people on foot, and `furniture.buy` refuses by it; this one is only for a warning. 5 to 15 ms: ask when the wish has changed, not in every frame |
+| `reasonOf(state, id)` in `nav/watch.ts` | why somebody on the way does not get on: `line`, `taken`, `aside`, `gesture`, `people`, or null |
 | `exitPoint(way)` in `nav/places.ts` | where people come from: round the corner at the end of a lane (7.15) |
 
 **The floor.** `derived.walkGrid` is made of rooms, walls and furniture: points 0.25 m apart with the free room around each; it is kept when only cartons move. `derived.walkFloor` adds the cartons on the floor. Between furniture people need a metre, prams and wheelchairs too; half a metre is closed to everybody, and `furniture.buy` refuses what would only leave that. Beside a carton 0.5 m are enough on foot. Where a way is wider than 2.4 m (`ROOMY` in `nav/route.ts`) nobody is drawn towards somebody who stands there. Only staff enter storage rooms. What depends on one floor alone is kept with `keep(floor, name, make)`, never in `derived`.
+
+**Only what hangs together with the street is floor.** Legs fit through a gap a little narrower than what a way is planned through, so a place can be free and still no way leads out of it. `waysFor(floor, body)` therefore knows, for each width, only the points one can get to from the street; the rest is an island and counts as closed. `footOf()` is the point of it on which somebody has their foot, nobody's legs take a step after which there is none, and whoever has none all the same is led out at once (`rescue.ts`). For somebody on this floor there is always a way to every other point of it. The one exception: a shopper in the shop does not go out by one door and in again by another to get to a shelf or a till (`waysBetween()`); where no other way is left, that is `unreachable`. What goal, post, route and `there` may be at the same time stands at `Walk` in `state/walking.ts`, and `walksOf(sim)` in `tests/sim/nav-helpers.ts` checks it for everybody: call it in every tick of a test that sends people about.
+
+**The watch** (`nav/watch.ts`) is a net that should have nothing to do. Whoever wants to get somewhere, has not come 2 m further for 12 s and has no reason one can see gets a new way, then another place, then has to give up the goal (`walk.failed`), and after 19 s is led there or out into the street, on foot. It is about the person: a new goal does not begin it anew, and whoever comes back to one to which they knew no way has not got on, whatever they did in between. With one other person close by it is four times, with more twenty times as patient. `state.walking.helped` counts, and `tools/bots.mjs` prints it. If it is not 0, look for the mistake, not for a wider net.
 
 On the plan: `?plan=grid,routes,queues,feet`, and `near:x:z:metres` to look closely. `node tools/lab-walking.mjs` plays whole days with a crowd without minds and reports jams, touches and speed.
 
@@ -211,7 +218,7 @@ Everything in sight gets points: height × facings × order × display × light 
 
 | Event | When, and what for |
 | --- | --- |
-| `shopper.entered { kind, party }`, `shopper.turnedAway` | through the door; or not let in, and on they walk: after 14 s before a packed shop (less than 2.2 m² of floor for each), after 40 s in line beside the door, after five tries to get through it, or when the shop closes |
+| `shopper.entered { kind, party }`, `shopper.turnedAway` | through the door; or not let in, and on they walk: after 14 s before a packed shop (less than 2.2 m² of floor for each), after 40 s in line beside the door, after five tries to get through it, when no way leads in for them (a pram before a gap that is too narrow: they shrug there and remark `narrow`), or when the shop closes |
 | `shopper.noticed { product, slot, point, isWanted, child }` | something has caught an eye. `child`: the little one in the pram has pointed at it |
 | `shopper.remarked { key, product, group, slot, reason, point }` | says something. Keys in `data/text/remarks.keys.ts`. `reason` is one of `misses` in `state/looks.ts`, or null: behind a `not_found` what was to blame, behind `dear` that the purse is too small |
 | `shopper.asked { of, group, product }`, `shopper.helped { by, knows }` | asks somebody of the shop, 0 is the player, and has got an answer |
@@ -230,6 +237,7 @@ Everything in sight gets points: height × facings × order × display × light 
 | too dear, without touching it, or stands with a pram before an aisle that is too narrow; gives up looking for something | `shrug` 1.7; `scratch` 2.6 |
 | asks | `talk` 1.6, the head of the other one |
 | in line, with 60, 35 and 12 % of the patience left | `watch` 2.4, `fold` 6, `sigh` 1.7 |
+| no way leads to the till, or not for as long as their patience lasts: puts everything down and goes | as when the line is too long |
 | stuck on the way out: after half a minute folds the pram up and carries it, and in the end squeezes past sideways | none; `radius` goes from 0.5 to 0.28, and then to 0.14 |
 
 **For the tools of the player** everything is in `look/report.ts`, worked out from the state when it is asked for; in the evening it is about the day that is over. `reportOn(world, slot)` has the one word why these goods go as they go (`verdict`), all factors (1 is ordinary), whether there is room for prams, and the tally of the block of slots with the same product; `mostLookedAtNeverBought`, `darkestCorner`, `missedGoods`, `floorUse`, and for the glasses `views` (who looks where) and `inEyesOf(world, id)`. Counts per slot and product are in `state.stats`.

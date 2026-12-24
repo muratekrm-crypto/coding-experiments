@@ -41,7 +41,7 @@ export function keepQueues(scene: Scene): void {
       if (line && mover && queueGoal(mover.walk?.goal) === piece) continue;
       queue.line.splice(place--, 1);
       // The till is gone, and with it the place of whoever stood in front.
-      if (!line && mover?.walk && queueGoal(mover.walk.goal) === piece) mover.walk.there = false;
+      if (!line && mover?.walk && queueGoal(mover.walk.goal) === piece) Object.assign(mover.walk, { there: false, look: scene.tick });
       c.emit('queue.left', { id, piece });
     }
     if (line) closeUp(scene, piece, queue, line);
@@ -49,7 +49,9 @@ export function keepQueues(scene: Scene): void {
     const room = line ? lengthOf(line) + 0.1 : Infinity;
     while ((queue.line.at(-1)?.far ?? 0) > room) {
       const { id } = queue.line.pop() as Queue['line'][number];
-      (byId.get(id) as Mover).inLine = -1;
+      const last = byId.get(id) as Mover;
+      last.inLine = -1;
+      if (last.walk) last.walk.look = scene.tick;
       c.emit('queue.left', { id, piece });
     }
     if (queue.line.length === 0) delete walking.queues[piece];
@@ -76,9 +78,15 @@ function closeUp(scene: Scene, piece: number, { line: waiting }: Queue, line: Li
     const wanted = before ? behind(line, far, before, me, one.gap + (tick < one.opens ? PASSAGE : 0)) : one.far < 0.1 || isFrontFree(scene, me, line) ? 0 : one.far;
     const isMoving = before !== null && before.speed > 0.05;
     const free = one.far - wanted;
-    if (free > (place === 0 ? 0.01 : isMoving ? MOVES.going : MOVES.standing) || free < -0.05 || !walk.post) {
+    if (free > (place === 0 ? 0.01 : isMoving ? MOVES.going : MOVES.standing) || free < -0.05 || !walk.post || scene.isNew) {
       one.far = wanted;
       walk.post = placeInLine(floor, me, line, wanted, place);
+      // It was on a longer way to the place it had before.
+      if (walk.route.length > 0 && !walk.aside) {
+        walk.route = [];
+        walk.look = tick;
+        me.going = false;
+      }
     }
     far = one.far;
     before = me;

@@ -62,12 +62,8 @@ export type NoPlace = 'gone' | 'unreachable' | 'taken';
 /** `at` is where it stands now. */
 export function findPlace(state: WorldState, floor: Floor, walker: Walker, at: Point, goal: Goal, taken: Taken): Place | NoPlace {
   const ways = waysFor(floor, walker);
-  const start = stepOn(ways, at);
-  const part = start < 0 ? -1 : (ways.part[start] as number);
-  const canGetTo = (place: Point) => {
-    const node = stepOn(ways, place, 0.4);
-    return node >= 0 && (part < 0 || ways.part[node] === part);
-  };
+  // Nothing is between a place with room around it and a point of the floor so near to it.
+  const canGetTo = (place: Point) => stepOn(ways, place, 0.4) >= 0;
   const exact = (post: Post | null): Place | NoPlace => {
     if (!post) return 'gone';
     const free = settle(floor, walker.radius, post);

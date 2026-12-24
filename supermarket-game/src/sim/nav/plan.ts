@@ -1,13 +1,13 @@
 /** Finds the place somebody wants to go to and the way there, round the people who stand about. */
 import type { Point } from '../../shared/grid';
 import type { Post, Walk } from '../state/walking';
-import { roomNear, waysFor, type Floor, type Ways } from './floor';
+import { footOf, roomNear, waysBetween, type Floor, type Ways } from './floor';
 import { COLUMNS, ROWS, STEP, TOWN, columnOf, rowOf } from './grid';
 import { abreast, type Mover } from './mover';
 import { findPlace, type NoPlace, type Taken } from './places';
 import { drawRoute, freeTowards } from './route';
 import type { Scene } from './scene';
-import { METRE, findWay, priceOfLine, stepOn, type Crowd } from './search';
+import { METRE, findWay, priceOfLine, type Crowd } from './search';
 
 /** Metres of detour somebody is worth who stands in the way: for people on foot, for wheels, in a queue, and after getting stuck. */
 const DETOUR = { slim: 4.5, wide: 7, line: 7, stuck: 14 };
@@ -58,16 +58,44 @@ export function choosePost(scene: Scene, me: Mover): NoPlace | null {
   return null;
 }
 
+/** Metres from the place somebody did not get to at which there is another one, and between the two. */
+const BESIDE = 0.6;
+const ELSEWHERE = 0.35;
+
+/** Sends somebody to another place for the same goal than the one they did not get to: beside it, if there is only that one. */
+export function chooseOther(scene: Scene, me: Mover): boolean {
+  const { walk, body, ways } = me;
+  if (!walk?.goal || !walk.post || !body || !ways) return false;
+  const { goal, post: last } = walk;
+  const usual = findPlace(scene.state, scene.floor, body, me, goal, () => false);
+  if (typeof usual === 'string') return false;
+  const { x, z, heading } = usual.post;
+  const taken = takenFor(scene, me);
+  const isElsewhere = (post: Point) => Math.hypot(post.x - last.x, post.z - last.z) > ELSEWHERE;
+  const place = findPlace(scene.state, scene.floor, body, me, goal, (px, pz) => !isElsewhere({ x: px, z: pz }) || taken(px, pz));
+  let post = typeof place === 'object' && isElsewhere(place.post) ? place.post : null;
+  for (let turn = 0; turn < 8 && !post; turn++) {
+    const angle = (turn * Math.PI) / 4;
+    const beside = { x: x + Math.sin(angle) * BESIDE, z: z + Math.cos(angle) * BESIDE, heading };
+    if (roomNear(scene.floor, beside.x, beside.z) >= me.need && footOf(scene.floor, ways, beside, me.wall) >= 0 && !taken(beside.x, beside.z)) post = beside;
+  }
+  if (!post) return false;
+  walk.route = [];
+  walk.post = post;
+  walk.second = false;
+  me.going = planWay(scene, me, post);
+  return me.going;
+}
+
 /** Finds the way to a place. False if there is none. */
 export function planWay(scene: Scene, me: Mover, post: Post): boolean {
-  const { walk, body } = me;
-  if (!walk || !body) return false;
+  const { walk, body, foot } = me;
+  if (!walk || !body || !me.ways || foot < 0) return false;
   const { floor } = scene;
-  const ways = waysFor(floor, body);
-  const start = stepOn(ways, me, 0.8);
-  const goal = stepOn(ways, post);
-  if (start < 0 || goal < 0) return false;
-  const way = findWay(ways, start, goal, crowdFor(scene.movers, me, walk.trouble.tries > 0));
+  const goal = footOf(floor, me.ways, post, me.wall);
+  if (goal < 0) return false;
+  const ways = waysBetween(floor, body, me.ways, foot, goal);
+  const way = findWay(ways, foot, goal, crowdFor(scene.movers, me, walk.trouble.tries > 0));
   if (!way) return false;
   walk.again = false;
   // Nobody turns round for a way that is hardly better, or they would do so again and again.

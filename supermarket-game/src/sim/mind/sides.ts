@@ -121,7 +121,7 @@ function startsOf(world: World): readonly Point[] {
   });
 }
 
-/** The floor for people of one width, and the point of it that is next to each of the starts, or −1 if they do not get in front of it. */
+/** The floor for people of one width, and the point of it that is next to each of the starts, or −1 if they do not get there from the street. */
 interface Reach {
   ways: Ways;
   nodes: readonly number[];
@@ -140,22 +140,15 @@ function reachOf(world: World, width: number): Reach {
   });
 }
 
-/** The number of the part of the floor that somebody is on; 0 if they are squeezed in where they do not fit. */
-const partUnder = ({ ways }: Reach, body: Point) => ways.part[stepOn(ways, body)] ?? 0;
-
 /** Whether there is a way to this side that is wide enough for this person. */
 export function getsTo(world: World, body: Body, { n }: Side): boolean {
-  const reach = reachOf(world, widthOf(body));
-  const part = partUnder(reach, body);
-  return part === 0 || reach.ways.part[reach.nodes[n] as number] === part;
+  return (reachOf(world, widthOf(body)).nodes[n] as number) >= 0;
 }
 
 /** Whether people get there from the street: those on foot, or `onWheels` those with a pram. */
 export function isWithinReach(world: World, { n }: Side, onWheels = false): boolean {
-  const { ways, nodes } = reachOf(world, onWheels ? WIDTHS.length - 1 : ON_FOOT);
-  const inside = nodes.slice(sidesOf(world).length);
-  const node = nodes[n] as number;
-  return inside.length === 0 || (node >= 0 && inside.some((start) => ways.part[start] === ways.part[node]));
+  const { nodes } = reachOf(world, onWheels ? WIDTHS.length - 1 : ON_FOOT);
+  return nodes.length === sidesOf(world).length || (nodes[n] as number) >= 0;
 }
 
 /** Metres that somebody goes back at most from a shelf to a place that is wide enough. */
@@ -164,16 +157,14 @@ const LONGEST_AISLE = 15;
 /** Where somebody has to stop for whom the way to a side is too narrow: as near to it as they get. Null if nobody gets there. */
 export function mouthOf(world: World, body: Body, side: Side): Stand | null {
   const width = widthOf(body);
-  const reach = reachOf(world, width);
-  const part = partUnder(reach, body);
-  if (part === 0) return null;
-  const mouths = keep(bareFloor(world), `mouths ${width} ${part}`, () => new Map<number, Stand | null>());
+  const { cost } = reachOf(world, width).ways;
+  const mouths = keep(bareFloor(world), `mouths ${width}`, () => new Map<number, Stand | null>());
   let mouth = mouths.get(side.id);
   if (mouth === undefined) {
     const { ground } = world.derived.walkGrid;
     const onFoot = reachOf(world, ON_FOOT);
     const start = onFoot.nodes[side.n] as number;
-    const back = start < 0 ? null : findNearest(onFoot.ways, start, LONGEST_AISLE * METRE, (node) => reach.ways.part[node] === part && ground[node] === GROUND.sales);
+    const back = start < 0 ? null : findNearest(onFoot.ways, start, LONGEST_AISLE * METRE, (node) => cost[node] !== 0 && ground[node] === GROUND.sales);
     const at = back && pointOf(back.nodes.at(-1) as number);
     mouth = at && { ...at, heading: headingTo(at, side) };
     mouths.set(side.id, mouth);
@@ -240,11 +231,7 @@ function nearestStart(world: World, body: Body, reach: Reach): number {
   const starts = startsOf(world);
   const heights = heightsNow(world);
   const { x, z } = body;
-  const part = partUnder(reach, body);
-  const squares = starts.map((start, n) => {
-    const node = reach.nodes[n] as number;
-    return node < 0 || (part !== 0 && reach.ways.part[node] !== part) ? Infinity : (start.x - x) ** 2 + (start.z - z) ** 2;
-  });
+  const squares = starts.map((start, n) => ((reach.nodes[n] as number) < 0 ? Infinity : (start.x - x) ** 2 + (start.z - z) ** 2));
   for (let tries = 0; tries < starts.length; tries++) {
     let nearest = -1;
     for (let n = 0; n < squares.length; n++) if ((squares[n] as number) < (squares[nearest] ?? Infinity)) nearest = n;

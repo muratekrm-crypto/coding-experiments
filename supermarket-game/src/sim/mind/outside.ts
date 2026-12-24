@@ -1,12 +1,13 @@
 /** On the pavement before the door: who goes in when, and where the others stand meanwhile. */
-import { arrivals } from '../../data/minds';
+import { arrivals, seconds } from '../../data/minds';
+import { canGetTo } from '../nav/ask';
 import { isWide } from '../nav/floor';
 import { nodeAt, type Door } from '../nav/grid';
 import type { Body } from '../state/people';
 import { openNeeds, type Shopper } from '../state/shoppers';
 import { stopWalking, walkTo } from '../systems/movement';
 import type { SimContext } from '../types';
-import { ticks, turnToDoing } from './buy';
+import { gesture, ticks, turnToDoing } from './buy';
 import { doorNamed, isPacked, metresTo, nearestDoor, quickestDoor, type Place } from './doors';
 import { finish } from './plan';
 import { mark } from './say';
@@ -172,6 +173,29 @@ function giveUp(c: SimContext, shopper: Shopper, body: Body): void {
   finish(c, shopper, body);
 }
 
+/**
+ * No way leads in for them: it is too narrow for a pram, or cartons stand in the door. From the end of the street nobody
+ * sees that, so they come up to it all the same. There they look for another door, or shrug and walk on.
+ */
+export function findNoWayIn(c: SimContext, shopper: Shopper, body: Body, id: string, side: 'in' | 'out'): void {
+  const door = doorNamed(c, id);
+  if (door && side === 'in' && metresTo(door, body) > letsOut.far) {
+    walkTo(c, shopper.id, { to: 'door', door: id, side: 'out' });
+    return;
+  }
+  const other = quickestDoor(c, body, { not: id });
+  if (other && other.id !== id && canGetTo(c, shopper.id, { to: 'door', door: other.id, side: 'in' })) {
+    walkTo(c, shopper.id, { to: 'door', door: other.id, side: 'in' });
+    return;
+  }
+  mark(c, shopper, 'narrow');
+  if (shopper.record.entered > 0) return finish(c, shopper, body);
+  shopper.until ||= c.state.tick;
+  countTurnedAway(c, shopper);
+  gesture(c, body, 'shrug', seconds.shrug, null);
+  turnToDoing(c, shopper, 'wonders', seconds.shrug);
+}
+
 /** Has gone out by one door to get round others, with a basket on the arm: in again. That is still the same visit. */
 export function turnBack(c: SimContext, shopper: Shopper, body: Body): void {
   turnToDoing(c, shopper, 'comes');
@@ -180,9 +204,11 @@ export function turnBack(c: SimContext, shopper: Shopper, body: Body): void {
 
 /** Has waited long enough to be let in, or stood in line when the shop closed. Whoever only came too late does not count. */
 export function turnAway(c: SimContext, shopper: Shopper): void {
-  if (shopper.until > 0) {
-    c.state.looks.today.visits.turnedAway++;
-    c.emit('shopper.turnedAway', { id: shopper.id, kind: shopper.kind, party: shopper.party });
-  }
+  if (shopper.until > 0) countTurnedAway(c, shopper);
   goAway(c, shopper);
+}
+
+function countTurnedAway(c: SimContext, { id, kind, party }: Shopper): void {
+  c.state.looks.today.visits.turnedAway++;
+  c.emit('shopper.turnedAway', { id, kind, party });
 }

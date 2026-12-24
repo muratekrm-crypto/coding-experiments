@@ -134,7 +134,8 @@ it.each([
   }
   expect(sim.state.clock.phase).toBe('evening');
   const [entered, left, turnedAway] = [only(events, 'shopper.entered'), only(events, 'shopper.left'), only(events, 'shopper.turnedAway')];
-  expect(entered.length).toBeGreaterThan(3);
+  // Between 3 and 7 of the 10 get past the player, depending on who comes when.
+  expect(entered.length).toBeGreaterThan(2);
   expect(left).toHaveLength(entered.length);
   expect(entered.length + turnedAway.length).toBe(10);
 });
