@@ -57,13 +57,15 @@ export interface CarRun {
   readonly cylinders: readonly Cylinder[];
   /** The bolts of each slot. Bolts and parts are changed in place and never replaced, so these stay true. */
   readonly bolts: ReadonlyMap<SlotId, readonly BoltState[]>;
+  /** The same for parts: they are looked up a million times a day, and `car.parts` is slow at that. */
+  readonly parts: ReadonlyMap<SlotId, PartState>;
   /** Slots that carry a patch. Whoever puts one on or takes one off calls `refresh`. */
   patched: readonly SlotId[];
   tell(incident: Incident): void;
 }
 
 export function part(run: CarRun, slot: SlotId): PartState {
-  const found = run.car.parts[slot];
+  const found = run.parts.get(slot);
   if (found === undefined) throw new Error(`A ${run.spec.name} has no slot '${slot}'`);
   return found;
 }
@@ -170,6 +172,7 @@ export function runFor(car: CarState, kit: CarContent, tell: (incident: Incident
     spec,
     kit,
     plan,
+    parts: new Map(Object.entries(car.parts)),
     bolts: new Map([...plan.bolts].map(([slot, ids]) => [slot, ids.map((id) => car.bolts[id]!)])),
     cylinders: spec.engine.cylinders.map((one, i) => ({
       n: i + 1,
