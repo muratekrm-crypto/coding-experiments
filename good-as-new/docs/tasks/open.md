@@ -6,7 +6,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 |---|---|
 | `Signals` has no turns of the propshaft, so noises with `sync: 'prop'` run free of the wheels | in the brief of 3.03 |
 | What each node of a car is made of (`PIECES` in `src/audio/machine.ts`) should come from `CarSpec` as soon as there is a second model | 3.03b |
-| Coil and washer bottle hang on the `bulkhead` in `slots.ts`/`metal.ts`, on the wings in the model. Only matters for sentences about places | 1.07 |
 | `assets-src/cars/keklik/skin.py` belongs in `assets-src/lib/` before a second car is built | second car |
 | The hand lamp seen from afar costs 460k triangles on low (limit 350k): simpler shapes for its shadow | 1.13 |
 | Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
@@ -80,3 +79,10 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The two new sentences of the papers ("Leave it till tomorrow", "That was me") stand in `SAYING` in `src/content/ui.ts`: they belong into `src/content/words/you.ts` with the rest of what one says | 1.30 |
 | Nobody can own up to Şeref: the paper only has the nod. What the player says to a fence is a scene of its own | 3.07 |
 | The third blind reader of the engine should get plugs and points closer up and lit: at 60 pixels the end that matters could only be read after enlarging | 1.07b |
+| The engine's own list (1.07): the slot `valve` should say `under: ['rocker_cover']`; oily, white, nested, creamy and torn have no numbers of their own yet; the words for damage don't know coil, water pump, carburettor and fuel pump; coil and washer bottle hang on the wings | 1.07b |
+| Turning the choke and the throttle by hand (`turn:choke`, `turn:throttle` in `keklik_bay`) isn't driven by anything; the new place at the belt (`bay_belt`) isn't used | 1.16, 1.16b, 1.30b |
+| Movements the director asks for and nobody has made, most needed first: Sabri lends, counts, shows the rod, pulls the chain · Hayri drops money, holds the passenger's door, gives with the other hand, his lid · Şeref brings a tray · Fikret stops drumming | 1.30c |
+| Sentences the director would like to have: somebody who comes back after a break of yours; Hayri offering tea from a flask with one lid; Fikret talking to his car; Sabri handing over any other spanner than the 13; Şeref the first time he comes in | in the brief of 1.29f |
+| Some scenes of the director never came up in a hundred games of the bots | 1.30 looks which, and whether that is a pity |
+| Thirty strangers have a wonderful line in `town.ts` (a magician on his way to a birthday, a goalkeeper of the second division, nine pigeons) and sentences anybody could say. Each needs one thing only theirs, seen and heard, before the first week is played: what they've brought, one habit, one answer | 2.22 a |
+| "Hayri never came back, and I missed him" (whoever had sold him a belt he didn't get). People one has wronged should be seen again, if only through the gate | 1.30, 2.22 |

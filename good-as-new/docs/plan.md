@@ -127,6 +127,7 @@
 | 1.09 | 3 | Tools | 1.01 | done |
 | 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | done |
 | 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | done |
+| 1.11b | 4 | The bride, her father, five tins | 1.11, 1.12, 1.04 | todo |
 | 1.12 | 4 | How they move | 1.10 | doing |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
 | 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | doing |
@@ -152,7 +153,7 @@
 | 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | doing |
 | 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | todo |
 | 1.30c | 4 | The cast: what the director says, done by people | 1.12, 1.30a | todo |
-| 1.30 | 5 | The slice from first light to tow truck | all | todo |
+| 1.30 | 5 | The slice from first light to the bouquet | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
 | 1.25b | 4 | The door, second look: ears at the handover, whole cars, owning up, the old part, a second line on the bill | 1.31a, 2.15 | done |
@@ -161,6 +162,9 @@
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | done |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | done |
 | 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | doing |
+| 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | todo |
+| 1.29f | 4 | The bride: rules, words and acts of the slice's last visit, and sentences nobody has written yet | 1.25f, 1.30a | todo |
+| 1.33 | 4 | You answer: nod, shake your head, do the noise yourself · a: rules and words · b: head, mouth and sound | a: 1.29f · b: 1.30b, a | todo |
 | 1.31c | 2 | The shop in words, third round: what two strangers typed in their first week | 1.25e, 1.30a | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
@@ -176,6 +180,7 @@
 **1.09** Spanner roll, ratchet, screwdrivers, rod, lamp, rag, bottle, tea glass, Scribbler, jack, stands, tray, pliers, hammer, tape and the other patch materials. *Owns:* `assets-src/tools/`. *Check:* contact sheet, naming test.
 **1.10** Parametric puppets: head with movable brows, lids, eyes and ten mouths; hair, hats, clothes, shoes; skeleton; poses on twos with surface boil. *Owns:* `assets-src/people/kit/`, `src/world/people/puppet*.ts`. *Check:* six random strangers that could not be confused; expression sheet; strip of a walk.
 **1.11** *Owns:* `assets-src/people/{sabri,hayri,fikret}.py`. *Check:* portraits; recognisable as silhouettes.
+**1.11b** A white dress of felt and tulle beside a pit; a glove that keeps your hand. *Owns:* `assets-src/people/bride*.py`, `assets-src/cars/keklik/wedding.py`, `src/world/people/clips/bride.ts`. *Check:* two readers without words say who she is and what has happened to the glove; one film with Hayri and Sabri.
 **1.12** Idles with habits, walks, sitting, talking, listening, impressions, pointing, tea, paying, getting in and out, shaking hands. *Owns:* `src/world/people/clips/`, `src/world/people/act.ts`. *Check:* strips; no sliding feet; each habit readable without sound.
 **1.13** *Owns:* `assets-src/light/shop.py`, `public/assets/light/`. *Check:* morning, noon, rain, evening; no leaks or blotches.
 **1.14** Street front, two facades opposite, arch in the distance, sky. *Owns:* `assets-src/street/front.py`. *Check:* view through the shutter at three times of day.
@@ -206,6 +211,9 @@
 **1.29d** Words for the new moments. *Owns:* `src/content/words/`. *Check:* a reader who can't tell deserved thanks from undeserved ones.
 **1.31b** The text version learns the calendar, understands what the four strangers typed, and its lamp shows instead of telling. *Owns:* `tools/shop/`. *Check:* at most three lines in a hundred missed; then strangers live a week.
 **1.25e** What people say agrees with what one sees, hears and feels. *Owns:* `src/sim/people/`, `src/sim/job/`, `src/sim/day/`. *Check:* sixteen causes, thirty seeds: whatever a customer reports is there for whoever looks for it; the balance stays.
+**1.25f** What let two strangers down while the people carried them. *Owns:* `src/sim/people/`, `src/sim/job/`. *Check:* each of the eight points as a test that fails today; the bots' table.
+**1.29f** Tins on strings, a quiet hose, a convoy at walking pace, a bouquet on the tarpaulin. *Owns:* `src/content/words/bride.ts`, `src/content/story/scenes/bride.ts`, `src/sim/day/convoy.ts`. *Check:* her visit to its end with four kinds of players; a stranger in words says when they knew.
+**1.33** *Owns:* `src/sim/people/{answer,mimic}.ts`; `src/input/gestures/nod.ts`, `src/world/mouth/`, `src/audio/mouth/`. *Check:* a: did two strangers answer people without being told they can? b: no false nod in ten minutes, the noise right in four goes for each of the twelve kinds.
 **1.31c** The text version says nothing that isn't so, and knows petrol. *Owns:* `tools/shop/`. *Check:* two lived weeks replayed, fewer than one line in a hundred missed.
 **1.30b** Everything that stood on a bench page of its own, in the frame of the first build: walking, light by the clock, cars that arrive and leave, loading in the right order. *Owns:* `src/app/`, `src/world/scenes/shop*`. *Check:* one car played from its arrival to its leaving, budgets at six places, nobody gets stuck.
 **1.30c** Every intent of the director becomes a way, a movement, a look and a voice, in a theatre that plays games lived in words. *Owns:* `src/world/scenes/cast*`, `src/world/people/clips/story.ts`. *Check:* the slice three times without a slide or a jam; a stranger understands nine moments of twelve without captions.
