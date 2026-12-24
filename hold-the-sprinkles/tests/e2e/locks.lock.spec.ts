@@ -54,6 +54,9 @@ async function begin(page: Page): Promise<void> {
   await page.evaluate(() => window.__hts!.freeze(true));
   await page.click('.overlay .btn');
   await lock(page, true);
+  // from the card's button, near the window's foot, to its middle, where the tests' small moves begin
+  await page.mouse.move(600, 400);
+  await tick(page);
   await page.evaluate((code) => new Function('h', code)(window.__hts!), `${own([['brush.unlock', 1], ['carry.apron', 5]])}\n past();\n${IN_ZONE(1, 1.5)}\n h.command({ t: 'tool', tool: 1 }); h.look(0, -1);`);
   await tick(page);
   expect(await state(page)).toMatchObject({ context: 'play', overlay: 'none', locked: true });

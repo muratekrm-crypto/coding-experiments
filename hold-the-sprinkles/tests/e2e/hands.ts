@@ -465,6 +465,10 @@ export class Hands {
     });
     if (cold.on) {
       if (cold.tick !== 0) throw new Error(`the world ran during the cold open: tick ${cold.tick}`);
+      // From the card's button, near the window's foot, to its middle: this mouse, unlike a player's, cannot leave the window, so from
+      // there it could not look down. A frame of the cold open drops the movement, as every frame of it does with a player's.
+      await this.centrePointer();
+      await this.page.evaluate(() => window.__hts!.advance(1 / 60, 60));
       await this.clickAt(this.x, this.y);
       const after = await this.page.evaluate(() => window.__hts!.state().cold);
       if (after !== null) throw new Error('a click did not skip the cold open');

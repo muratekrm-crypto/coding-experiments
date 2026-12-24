@@ -246,7 +246,9 @@ for (const preset of ['low', 'high'])
       return decodePng(await page.screenshot({ type: 'png' })).rgba;
     };
     let gone = 0;
-    for (const t of [5, 8.5]) {
+    // 9 m from the glaze and 58 m from it, both looking across the hole at the far side's grain, and at the highest, the whole
+    // of it from 510 m off (content/coldopen.ts; until M7-24 the camera went no farther than 58 m, and looked down from there)
+    for (const [t, most] of [[6.45, 3.3], [7.55, 3.3], [9.8, 2]] as const) {
       const a = await at(t - gone);
       const b = await at(1 / 60);
       gone = t + 1 / 60;
@@ -263,8 +265,9 @@ for (const preset of ['low', 'high'])
           n += 3;
         }
       console.log(`${preset}, ${t} s into the cold open: ${(step / n).toFixed(2)} from one pixel to the next, ${(change / n).toFixed(2)} a sixtieth of a second later (of 255)`);
-      // (static, with every piece and tile told apart from up there, came to 4 to 5 and 6 at five seconds, and to 8 to 10 over the Pass)
-      expect(step / n, `one pixel to the next, ${t} s in`).toBeLessThan(t === 5 ? 3.3 : 2);
+      // (static, with every piece and tile told apart from up there, comes to 3.8 and 3.9 on Low at the first two looks and to 4.8 and
+      // 4.4 on High; at the highest a pixel takes in too much ground to show it)
+      expect(step / n, `one pixel to the next, ${t} s in`).toBeLessThan(most);
       expect(change / n, `a few centimetres on, ${t} s in`).toBeLessThan(5);
     }
   });

@@ -641,6 +641,7 @@ export class Hud {
   setOverlay(mode: OverlayMode): void {
     this.overlayMode = mode;
     this.overlay.classList.toggle('hidden', mode === 'none');
+    this.overlay.classList.toggle('start', mode === 'start');
     this.overlay.classList.toggle('resume', mode === 'resume');
     this.overlay.classList.toggle('prompt', mode === 'prompt');
     // no play key works under a card or a prompt: what would invite one steps aside
@@ -1194,6 +1195,7 @@ export class Hud {
     const d = f.sim.d;
     const sh = this.shown;
     this.root.classList.toggle('reduced-motion', f.reducedMotion);
+    this.root.classList.toggle('ending-on', f.staging);
     this.drawCold(f);
 
     if (!this.coldOn && s.remaining !== sh.remaining) {

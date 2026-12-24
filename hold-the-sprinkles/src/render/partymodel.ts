@@ -247,31 +247,42 @@ function drape(a: number, q: number): number[] {
   const ring = BANNER_HALF - 0.08;
   const in1 = Math.min(1, Math.abs(y) / ring);
   const past = Math.max(0, Math.abs(y) - ring) / 0.08;
-  const slack = 0.05 * (1 - in1 * in1) + 0.02 * past;
+  const slack = 0.075 * (1 - in1 * in1) + 0.02 * past;
   // folds run down and inward from the rings, softer toward the middle
-  const pull = Math.exp(-(1 - in1) * 5);
-  const fold = 0.026 * pull * Math.sin((1 - in1) * 26 + (1 - q) * 3) * (0.4 + 0.6 * (1 - q));
-  const wave = 0.024 * Math.sin(y * 5.1 + 0.7 + (1 - q) * 0.7) + 0.011 * Math.sin(y * 11.3 - 1.1 - (1 - q) * 0.6);
+  const pull = Math.exp(-(1 - in1) * 2.6);
+  // (they fan out from the ring at the top: the lower down the cloth, the farther in from it each one lies)
+  const fan = (1 - in1) * 23 - (1 - q) * 4;
+  const fold = 0.036 * pull * Math.sin(fan) * (0.35 + 0.65 * (1 - q));
+  const wave = 0.03 * Math.sin(y * 5.1 + 0.7 + (1 - q) * 0.7) + 0.016 * Math.sin(y * 11.3 - 1.1 - (1 - q) * 0.6);
   return [fold + wave * (0.45 + 0.55 * (1 - q)) + 0.035 * past * past * q, y * (1 - 0.004), BANNER_Z0 + (BANNER_Z1 - BANNER_Z0) * q - slack * (0.75 + 0.25 * q)];
 }
 
+/** The columns and the rows the cloth is cut in, the same from in front, from behind and along its hem, so that none comes through another: closer toward the rings, where it is gathered. */
+const COLS: readonly number[] = Array.from({ length: 57 }, (_, i) => {
+  const x = i / 28 - 1;
+  return 0.5 + 0.5 * (1.45 * x - 0.45 * x * Math.abs(x));
+});
+const ROWS = 6;
+/** Half the way from its front to its back, metres (the hem goes round both). */
+const THICK = 0.0045;
+
 /** The banner's cloth from in front (its words are a texture of its own), in the banner's frame. */
 export function bannerFront(): MeshBuilder {
-  return new MeshBuilder().mat('cloth', '#FFFFFF').sheet(56, 8, (a, q) => {
+  return new MeshBuilder().mat('cloth', '#FFFFFF').sheet(COLS, ROWS, (a, q) => {
     const p = drape(a, q);
-    return [p[0] + 0.002, p[1], p[2]];
+    return [p[0] + THICK, p[1], p[2]];
   }, { size: [2.3, 0.4], uv: (a, q) => [a, q] });
 }
 
 /** Its plain back, the turned hem, the rings it hangs by. */
 export function bannerBack(): MeshBuilder {
   const b = new MeshBuilder();
-  b.mat('cloth', BUTTER).sheet(42, 5, (a, q) => {
+  b.mat('cloth', BUTTER).sheet(COLS, ROWS, (a, q) => {
     const p = drape(1 - a, q);
-    return [p[0] - 0.002, p[1], p[2]];
+    return [p[0] - THICK, p[1], p[2]];
   }, { size: [2.3, 0.4] });
-  for (const q of [0, 1]) b.mat('cloth', CHERRY).tube(Array.from({ length: 57 }, (_, i) => drape(i / 56, q)), 0.006, 6, { ends: 'round' });
-  for (const a of [0, 1]) b.tube(Array.from({ length: 7 }, (_, i) => drape(a, i / 6)), 0.006, 6, { ends: 'open' });
+  for (const q of [0, 1]) b.mat('cloth', CHERRY).tube(COLS.map((a) => drape(a, q)), 0.0065, 5, { ends: 'round' });
+  for (const a of [0, 1]) b.tube(Array.from({ length: ROWS + 1 }, (_, i) => drape(a, i / ROWS)), 0.0065, 6, { ends: 'open' });
   return b;
 }
 

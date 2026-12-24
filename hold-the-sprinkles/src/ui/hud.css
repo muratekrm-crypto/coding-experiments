@@ -62,6 +62,15 @@ textarea {
   opacity: 0;
 }
 
+/* The title's picture, before it is known whose donut stands in it (main.ts; job M7-24): then it fades up. */
+#view.to-come {
+  opacity: 0;
+}
+
+#view.comes {
+  transition: opacity var(--t-ui) var(--ease-out);
+}
+
 #ui {
   position: fixed;
   inset: 0;
@@ -1049,6 +1058,15 @@ button:focus-visible,
   opacity: 0;
 }
 
+/* While the ending plays (from the bell to its receipt), what has nothing left to say makes room for the giant's hand:
+   the way to things on the donut and the rates of a crew with nothing to do. All else stays (D174). */
+.hud-panel {
+  transition: opacity var(--t-ui) var(--ease-out);
+}
+.hud.ending-on :is(.hud-compass, .hud-panel) {
+  opacity: 0;
+}
+
 /* the counter's flourish with reduced motion: the wheels stay put and glow once */
 .wheels.glow .wheel {
   animation: wheel-glow 900ms ease-out;
@@ -1729,6 +1747,14 @@ button:focus-visible,
     visibility 0s linear var(--t-ui);
 }
 
+/* the clock-in card: low and small, the Pass behind it seen as it is (job M7-24) */
+.overlay.start {
+  align-items: flex-end;
+  box-sizing: border-box;
+  padding-bottom: 2rem;
+  background: transparent;
+}
+
 .overlay.prompt {
   background: transparent;
 }
@@ -1745,6 +1771,24 @@ button:focus-visible,
   gap: 0.5rem;
   padding: 1.6rem 2.6rem 1.8rem;
   background: var(--receipt);
+}
+
+.overlay.start .overlay-card {
+  gap: 0.15rem;
+  padding: 0.6rem 1.6rem 0.9rem;
+}
+
+.overlay.start .overlay-title {
+  font-size: 2.2rem;
+}
+
+.overlay.start .overlay-sub {
+  font-size: 1rem;
+}
+
+.overlay.start .btn {
+  margin-top: 0.35rem;
+  font-size: 1.3rem;
 }
 
 .overlay.prompt .overlay-card {

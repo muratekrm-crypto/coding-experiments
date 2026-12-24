@@ -3,7 +3,7 @@
 // is stepped (the world waits for control), and says in which frame each beat falls. Only a new shift
 // plays it; it ends by itself, or at once when skipped. Nothing here decides anything about the game.
 
-import { COLD_OPEN, STAMP_FLASH_SECS, STAMP_JOLT, coldEase as ease, coldTimeline, type ColdTimeline } from '../content/coldopen.ts';
+import { COLD_OPEN, LIFT_AIR, STAMP_FLASH_SECS, STAMP_JOLT, coldEase as ease, coldTimeline, type ColdTimeline } from '../content/coldopen.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import type { ColdView } from '../render/coldopen.ts';
 
@@ -105,7 +105,7 @@ export class ColdOpenClock {
     let beats = 0;
     if (at(line.print[0])) beats |= COLD_PRINT;
     if (at(line.stamp[1])) beats |= COLD_STAMP;
-    if (!this.view.reduced && at(line.lift[0])) beats |= COLD_LIFT;
+    if (!this.view.reduced && at(line.lift[0] + LIFT_AIR)) beats |= COLD_LIFT;
     if (at(line.hand[0])) beats |= COLD_HAND;
     const millions = Math.floor(coldCount(t1, line) / 1_000_000);
     if (millions !== this.lastMillions) {

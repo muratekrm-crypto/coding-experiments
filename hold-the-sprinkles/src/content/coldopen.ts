@@ -33,11 +33,11 @@ export const COLD_OPEN: ColdTimeline = {
   fadeIn: 0.5,
   print: [0.5, 2.3],
   stamp: [2.7, 3.0],
-  lift: [3.9, 8.4],
-  count: [4.4, 7.9],
-  down: [8.6, 10.6],
-  hand: [10.0, 10.8],
-  end: 11.0,
+  lift: [3.8, 9.3],
+  count: [5.0, 9.3],
+  down: [10.9, 14.7],
+  hand: [14.1, 14.9],
+  end: 15.0,
 };
 
 /**
@@ -56,21 +56,20 @@ export const COLD_OPEN_CALM: ColdTimeline = {
 };
 
 /**
- * Where the camera stands and looks, in the donut's own coordinates: u and v in radians (the Pass is at
- * 0, 0; +v runs out from the hole), h in metres above the frosting.
+ * Where the camera stands and looks.
  * - At the ticket: in front of the order on the rail at the Pass, eye to eye with it, easing a few
  *   centimetres closer while it prints.
- * - High: above and behind the Pass, looking in over it, across the frosting and the hole, to the far
- *   side of the ring.
+ * - High: out over the counter, across the donut from the customer at Table 7, who waits behind it: the whole
+ *   donut on its plate. (Until job M7-24 it stood 58 m over the Pass and looked down into the hole.)
  * The last shot is the player's own eyes at the spawn, facing the Pass (content/pass.ts SPAWN), where
  * control begins.
  */
 export const COLD_SHOTS = {
   /** The ticket's own place on the rail is drawn by render/pass.ts; the camera stands this far in front of it, metres (at the start, and once it has eased in). */
   ticketBack: [0.6, 0.5] as const,
-  high: { u: 0, v: 0.32, h: 58 },
-  highLook: { u: 0, v: -0.55, h: 0 },
-};
+  /** How far round the donut's axis from right across from the customer, radians; how far from the axis, how high over the donut's middle, and how high there it looks, metres (at 80 degrees across, 16:9); and how far up the picture, of the way from its middle to its top edge, the customer's head may come at most, in any view. */
+  high: { side: 0.38, out: 690, up: 225, look: 59, head: 0.93 },
+} as const;
 
 /** The timeline for the motion setting. */
 export function coldTimeline(reducedMotion: boolean): ColdTimeline {
@@ -84,6 +83,9 @@ export function coldEase(t: number, a: number, b: number): number {
   const x = (t - a) / (b - a);
   return x * x * (3 - 2 * x);
 }
+
+/** The air is heard once the camera has got away from the ticket and gathers speed, seconds into the lift. */
+export const LIFT_AIR = 1.2;
 
 /** The camera's jolt when the stamp lands, metres at a shake setting of 100% (none with reduced motion), and how long it lasts, seconds. */
 export const STAMP_JOLT = { amp: 0.012, secs: 0.35 } as const;

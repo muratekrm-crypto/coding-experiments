@@ -20,10 +20,14 @@ interface Bone {
 }
 
 /** Skin where the blood shows (tips, knuckles), in its folds, and a nail; all lit as skin (a gloss below nothing: solid.ts). */
-const WARM = '#D68A70';
-const FOLD = '#AE6B55';
-const NAIL = '#E3AE98';
-const NAIL_EDGE = '#EBD0C0';
+const WARM = '#D4705C';
+const FOLD = '#A65E4A';
+/** Skin another finger lies close to: what light gets there has been through both. */
+const DEEP = '#A85A42';
+/** Skin with a pad of fat under it, pressed pale: the heel of the hand, the balls of the fingers. */
+const PALE = '#DDAE94';
+const NAIL = '#DFA48E';
+const NAIL_EDGE = '#E8C2AE';
 const GLOSS = -0.25;
 
 /** A chain of bones through `joints`, `radii` thick at each. */
@@ -216,16 +220,16 @@ class Skin {
     const q = this.onto([x + (px / m) * cell, y + (py / m) * cell, z + (pz / m) * cell], e, 0, 1);
     const n = this.out(q, e);
     const [warm, open] = this.tone(q, n);
-    b.color(WARMTH[Math.round(warm * (WARMTH.length - 1))], GLOSS);
+    b.color(tint(warm, open), GLOSS);
     return b.vert(q[0], q[1], q[2], n[0], n[1], n[2], 1, 0, 0, 0, 0, 0, open);
   }
 
-  /** The colour of the skin at q, whose way out is `n`: redder where the blood shows and in its folds; and how open it lies. */
+  /** The colour of the skin at q, whose way out is `n`: from -1, pale, to 1, red with the blood under it and in its folds; and how open it lies. */
   private tone(q: V, n: V): [number, number] {
     // how far off the skin one is, a finger's breadth out along its slope
     const reach = this.soft * 1.4;
     const open = Math.min(1, Math.max(0, this.far(q[0] + n[0] * reach, q[1] + n[1] * reach, q[2] + n[2] * reach) / reach));
-    return [Math.min(1, Math.max(0, this.warm(q) + 0.35 * (1 - open))), 0.42 + 0.58 * open];
+    return [Math.min(1, Math.max(-1, this.warm(q) + 0.35 * (1 - open))), 0.42 + 0.58 * open];
   }
 
   /** A line of a joint: a soft furrow in the skin through these points, about `r` wide, that runs out at both ends; `depth`: how dark (1: a fold). */
@@ -245,7 +249,7 @@ class Skin {
         const q = this.onto([p[0] + side[0] * k * wide, p[1] + side[1] * k * wide, p[2] + side[2] * k * wide], r, this.lift * (1.4 * full - 0.4));
         const m = this.out(q, r);
         const [warm, open] = this.tone(q, m);
-        b.color(mixHex(mixHex(SKIN.albedo, WARM, warm), FOLD, dark * deep), GLOSS);
+        b.color(mixHex(tint(warm, open), FOLD, dark * deep), GLOSS);
         const l = lean * deep;
         return b.vert(q[0], q[1], q[2], m[0] + side[0] * l, m[1] + side[1] * l, m[2] + side[2] * l, 1, 0, 0, 0, 0, 0, open * (1 - 0.4 * dark * deep));
       }));
@@ -265,11 +269,12 @@ class Skin {
       const x = s * (t < 0 ? 0.86 + 0.14 * (1 + t) : 1 - 0.06 * t) * Math.sqrt(1 - 0.42 * t * t * t * t);
       const y = t * Math.sqrt(1 - (t < 0 ? 0.5 : 0.42) * s * s);
       const turn = x * 0.86;
-      const along = -0.5 * r + y * r * 0.92;
+      const along = -0.56 * r + y * r * 0.9;
       const p = [0, 1, 2].map((c) => tip[c] + ax[c] * along + (side[c] * Math.sin(turn) + over[c] * Math.cos(turn)) * r);
-      // its sides and its root lie in the skin; the free edge stands off it
+      // its sides and its root lie in the skin; its free edge ends short of the fingertip and comes down to it, or its
+      // rim would stand against the light as a pale line wherever the finger is seen from its tip
       const in1 = Math.min(1, 5 * Math.min(1 - Math.abs(s), 1 + t));
-      return this.onto(p, r * 0.1, r * (-0.06 + 0.11 * in1 * (2 - in1) + 0.05 * Math.max(0, t) * (1 - s * s)));
+      return this.onto(p, r * 0.1, r * (-0.06 + 0.1 * in1 * (2 - in1) - 0.04 * Math.max(0, q - 0.86) / 0.14));
     }, { size: [r, r], paint: (a: number, q: number) => {
       const s = a * 2 - 1;
       // the half moon at its root, and the free edge
@@ -287,8 +292,15 @@ const NAIL_ROWS: readonly number[] = [0, 0.03, 0.09, 0.16, 0.23, 0.3, 0.42, 0.55
 /** The twelve edges of a cell, by its corners (a corner's bits: x, y, z). */
 const EDGES: readonly (readonly [number, number])[] = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
 
-/** Skin from its own colour to its warmest, in steps. */
-const WARMTH: readonly string[] = Array.from({ length: 13 }, (_, i) => mixHex(SKIN.albedo, WARM, i / 12));
+/** Skin from its palest to its reddest, in steps (its own colour in the middle), each from lying open to shut in between others. */
+const REDS = 16;
+const SHUTS = 20;
+const TINTS: readonly string[] = Array.from({ length: (2 * REDS + 1) * (SHUTS + 1) }, (_, i) => {
+  const red = (i % (2 * REDS + 1)) / REDS - 1;
+  return mixHex(mixHex(SKIN.albedo, red < 0 ? PALE : WARM, Math.abs(red)), DEEP, (0.75 * Math.floor(i / (2 * REDS + 1))) / SHUTS);
+});
+/** The colour of skin `warm` (-1..1) that lies `open` (as tone() has them). */
+const tint = (warm: number, open: number): string => TINTS[Math.round((warm + 1) * REDS) + (2 * REDS + 1) * Math.round(Math.min(1, (1 - open) / 0.58) * SHUTS)];
 
 function mixHex(a: string, b: string, k: number): string {
   const part = (h: string, i: number): number => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
@@ -317,6 +329,12 @@ function close(p: V, of: readonly V[], reach: number): number {
   let k = 0;
   for (const q of of) k = Math.max(k, 1 - Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / reach);
   return k;
+}
+
+/** Skin is never one colour all over: soft blotches, about `size` across, -1..1. */
+function blotch(p: V, size: number): number {
+  const k = 3 / size;
+  return Math.sin(p[0] * k + 1.7 * Math.sin(p[2] * k * 0.63 + 0.8)) * Math.sin(p[1] * k * 0.9 + 1.3 * Math.sin(p[0] * k * 0.71 + 2.1)) * Math.sin(p[2] * k * 1.1 + 0.9);
 }
 
 /** A sleeve round the way from `a` to `b`: its cross-section `ry` and `rx` (along `across`), its folds, its cuff. */
@@ -424,7 +442,9 @@ export function* plateHand(end: V, cell = 5): Pieces {
   ];
   const thumb = [[108, 150, -36], [54, 74, -76], [4, 34, -76], [-52, 21.5, -58]];
   const tips = [...fingers.map((f) => f[2].b), thumb[3]];
-  const knuckles = [...fingers.flatMap((f) => [f[0].a, f[1].a]), thumb[1], thumb[2]];
+  const knuckles = [...fingers.flatMap((f) => [f[0].a, f[1].a, f[1].b]), thumb[1], thumb[2]];
+  // the heel of the hand, the ball of the thumb, and the cushions between a finger's joints
+  const pads = [[72, 122, 44], [52, 98, -46], ...fingers.flatMap((f) => [mix(f[1].a, f[1].b, 0.5), mix(f[0].a, f[0].b, 0.5)].map((c) => [c[0] - 16, c[1] + 5, c[2]]))];
   const skin = new Skin({
     soft: 26,
     palm: [
@@ -437,7 +457,7 @@ export function* plateHand(end: V, cell = 5): Pieces {
       { a: [122, 162, 32], b: [arm[0], arm[1], 44], ra: 40, rb: 44 },
     ],
     fingers: [...fingers, chain(thumb, [34, 26, 22.5, 18.5])],
-  }, (p) => 0.95 * close(p, tips, 40) + 0.5 * close(p, knuckles, 34));
+  }, (p) => 0.95 * close(p, tips, 40) + 0.75 * close(p, knuckles, 30) - 0.8 * close(p, pads, 38) + 0.2 * blotch(p, 60));
   yield* skin.wrap(b, cell, [-84, -72, -118], [186, 250, 96]);
   skin.nail(b, thumb[2], thumb[3], 18.5, [0.1, 1, -0.12]);
   // the lines: across the thumb's joint, where the thumb leaves the palm, across the palm, and round the wrist
@@ -479,7 +499,7 @@ export function* mugHand(bar: number, end: V, cell = 2): Pieces {
       { a: [24, y(44), 42], b: [29, y(84), 24], ra: 12.2, rb: 13.6 },
     ],
     fingers: [...fingers, chain(thumb, [9.4, 7.8, 6.8, 5.6])],
-  }, (p) => 0.95 * close(p, tips, 13) + 0.55 * close(p, knuckles, 11));
+  }, (p) => 0.95 * close(p, tips, 13) + 0.75 * close(p, knuckles, 10) + 0.2 * blotch(p, 20));
   yield* skin.wrap(b, cell, [-20, y(-26), 8], [50, y(82), 98]);
   for (const f of fingers) skin.nail(b, f[2].a, f[2].b, f[2].rb, [-1, -0.25, 0]);
   skin.nail(b, thumb[2], thumb[3], 5.6, [0.1, 0, 1]);

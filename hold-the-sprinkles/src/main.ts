@@ -771,6 +771,9 @@ async function boot(): Promise<void> {
       hud.root.classList.add('title-open');
       title.show();
     },
+    picture: (sim) => {
+      if (mode === 'title') game.setSim(sim, Game.SPAWN_YAW, Game.SPAWN_PITCH);
+    },
     extras: () => game.extras(),
     sim: () => game.sim,
     trouble: (kind) => {
@@ -1240,6 +1243,9 @@ async function boot(): Promise<void> {
   void fonts.then((ok) => {
     if (ok) renderer.redrawSigns();
   });
+  // The title's picture comes up once it is known whose donut stands in it (a moment: the slots are read, and the last
+  // shift's save); the buttons do not wait for it.
+  if (!skipTitle) canvas.classList.add('to-come');
   game.start();
   // the map's lookup tables are built while nothing much is happening, not on its first opening
   whenQuiet(() => map.prepare(game.sim));
@@ -1248,6 +1254,8 @@ async function boot(): Promise<void> {
   shift.preparing = false;
   if (skipTitle) await shift.startNow(1);
   else await shift.refresh();
+  const pictured = shift.showing;
+  void pictured.then(() => canvas.classList.replace('to-come', 'comes'));
   // the title answers from here on: what can wait until now, waited (its first click builds what is left of it)
   void audio.prepare();
 
@@ -1291,8 +1299,9 @@ async function boot(): Promise<void> {
       title,
     }, quality, params.get('bench'));
   }
-  // the page is up and its buttons work: now the graphics may be timed, if they have not been on this device
-  quality.ready();
+  // the page is up, its buttons work and its picture is there: now the graphics may be timed, if they have not been on
+  // this device
+  void pictured.then(() => quality.ready());
   // The menus' pictures are taken behind the title and while a menu is up, never at work; in software rendering, where
   // each takes a good part of a second, only those that a menu on screen is waiting for.
   const slow = isSoftware(device);

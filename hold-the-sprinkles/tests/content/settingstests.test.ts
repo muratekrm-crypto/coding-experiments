@@ -70,7 +70,7 @@ export const INVENTORY: Record<Key, Entry> = {
       ['finds.spec.ts', 'a find: its glint within range, then picked up: the sting, the card, a slower moment'],
       ['perks.spec.ts', 'milestones and house rules: the banner, fanfare and hit-pause'],
       ['look.spec.ts', 'the tilt-shift softens the top and bottom of the frame on High'],
-      [C, 'reduced motion: the confetti is already down and the mirror ball still; the game has no camera moves in menus'],
+      [C, 'reduced motion: the confetti is already down and the mirror ball still; the title, the one menu whose camera moves, stands still'],
       [C, 'with reduced motion always a fade'],
       ['ending.spec.ts', 'the ending with reduced motion'],
     ],

@@ -1,5 +1,6 @@
-// The title screen: Continue, New shift, Settings, Credits and the language on
-// the left; the three save slots as time cards on the right. It shows what the
+// The title screen: the game's sign, Continue, New shift, Settings and Credits
+// on the left; the three save slots as time cards along the foot, the language
+// over them; and between them the picture (render/titleshot.ts). It shows what the
 // slots hold and passes the player's choices on; the shift manager decides
 // what happens (app/shift.ts). Dialogs for confirmations and for telling the
 // player what happened to a save appear over it. When the browser has lost the
@@ -89,8 +90,10 @@ export class TitleScreen {
     this.root = el('div', 'title-screen hidden', parent);
     this.main = el('div', 'title-layout', this.root);
     const left = el('div', 'title-left', this.main);
-    this.name = el('h1', 'title-name', left);
-    this.diner = el('p', 'title-diner', left);
+    // the name on a sign of its own: the picture behind it stays clear of any wash
+    const sign = el('div', 'title-sign', left);
+    this.name = el('h1', 'title-name', sign);
+    this.diner = el('p', 'title-diner', sign);
     const menu = el('nav', 'title-menu', left);
     const button = (cls: string, fn: () => void): HTMLButtonElement => {
       const b = el('button', `title-btn ${cls}`, menu);
@@ -109,7 +112,17 @@ export class TitleScreen {
     this.btnReload = el('button', 'title-btn reload', this.pictureBox);
     this.btnReload.type = 'button';
     this.btnReload.addEventListener('click', () => host.reload());
-    this.lang = el('div', 'title-lang', left);
+    this.note = el('p', 'title-note', left);
+    this.note.setAttribute('role', 'status');
+    this.soundNote = el('p', 'title-note sound hidden', left);
+    this.soundNote.setAttribute('role', 'status');
+    this.qualityNote = el('p', 'title-note quality hidden', left);
+    this.qualityNote.setAttribute('role', 'status');
+
+    const right = el('section', 'title-cards', this.main);
+    const head = el('div', 'title-cards-top', right);
+    this.cardsTitle = el('h2', 'title-cards-head', head);
+    this.lang = el('div', 'title-lang', head);
     this.lang.setAttribute('role', 'radiogroup');
     for (const l of LOCALES) {
       const b = el('button', 'title-lang-btn', this.lang);
@@ -120,15 +133,6 @@ export class TitleScreen {
       b.textContent = LOCALE_NAMES[l];
       b.addEventListener('click', () => host.language(l));
     }
-    this.note = el('p', 'title-note', left);
-    this.note.setAttribute('role', 'status');
-    this.soundNote = el('p', 'title-note sound hidden', left);
-    this.soundNote.setAttribute('role', 'status');
-    this.qualityNote = el('p', 'title-note quality hidden', left);
-    this.qualityNote.setAttribute('role', 'status');
-
-    const right = el('section', 'title-cards', this.main);
-    this.cardsTitle = el('h2', 'title-cards-head', right);
     this.cardList = el('div', 'title-card-list', right);
     this.dialog = new Dialog(this.root, this.main);
     this.main.addEventListener('focusin', (e) => {
@@ -178,6 +182,9 @@ export class TitleScreen {
     this.drawQuality();
     setText(this.btnReload, t('app.reload'));
     this.render(this.state);
+    // the words of another language may take more lines above it: the button that has the focus stays in view
+    const now = document.activeElement;
+    if (now && this.shown && this.main.contains(now)) now.scrollIntoView({ block: 'nearest' });
   }
 
   /** What is the matter with the picture (job M7-1); `none` turns the title into the page without WebGL 2. */

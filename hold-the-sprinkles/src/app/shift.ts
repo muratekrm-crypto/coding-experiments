@@ -44,6 +44,8 @@ export interface ShiftParts {
   halt(): void;
   /** Back on the title. */
   ended(): void;
+  /** The title is up and no shift is open: this is the donut to show behind it (the picture only: nothing of it is played or saved). */
+  picture(sim: Sim): void;
   /** What the save keeps besides the simulation (camera, interface memory). */
   extras(): SaveExtras;
   /** The simulation being played. */
@@ -97,6 +99,10 @@ export class ShiftManager {
   private lastTrouble: 'full' | 'failed' | null = null;
   private busy = false;
   private leaving = false;
+  /** Whose donut stands behind the title: the slot and the order of its save, or '' for a new shift's. */
+  private pictured = '';
+  /** Done once the title's picture is the one it should be. */
+  showing: Promise<void> = Promise.resolve();
 
   constructor(parts: ShiftParts) {
     this.p = parts;
@@ -112,6 +118,38 @@ export class ShiftManager {
     const sl = this.p.slots;
     this.cards = sl.available ? await sl.cards() : Array.from({ length: SLOTS }, (_, i) => ({ slot: i + 1, state: { t: 'empty' as const }, busy: false, hasDamaged: false }));
     this.p.title.render({ cards: this.cards, continueSlot: this.continueSlot(), storage: this.storage, preparing: this.preparing });
+    if (!this.preparing) this.showing = this.showLast();
+  }
+
+  /** The save of the shift Continue opens: its slot and its order, '' without one. */
+  private lastSave(): string {
+    const c = this.cards.find((x) => x.slot === this.continueSlot());
+    return c && c.state.t === 'ok' ? `${c.slot}:${orderOf(c.state.info)}` : '';
+  }
+
+  /**
+   * The title's picture: the donut as far as the shift that Continue opens has come (docs/SPEC.md, "Onboarding"). Its
+   * save is read, never opened: the slot is not taken and nothing is written. Only a shift on the donut that is made
+   * already is shown; another one's (a Second Helping's) would hold the title up for a second.
+   */
+  private async showLast(): Promise<void> {
+    const free = (): boolean => this.slot === null && !this.busy && !this.leaving;
+    const last = this.lastSave();
+    if (!free() || last === this.pictured) return;
+    const world = this.p.sim().world;
+    if (last === '') {
+      this.pictured = '';
+      if (world.seed === this.p.newSeed()) this.p.picture(this.p.newSim(world));
+      return;
+    }
+    const slot = this.continueSlot()!;
+    const c = this.cards.find((x) => x.slot === slot)!;
+    if (c.state.t !== 'ok' || c.state.info.seed >>> 0 !== world.seed) return;
+    const res = await this.p.slots.load(slot, () => world).catch(() => null);
+    // (a shift may have been opened, or the slots read again, in the meantime)
+    if (!res || res.t !== 'ok' || !free() || this.lastSave() !== last || this.pictured === last) return;
+    this.pictured = last;
+    this.p.picture(res.restored.sim);
   }
 
   /** The slot Continue opens: the intact shift saved last (by order, not by the stamp: the clock may have been set back since). */
@@ -354,6 +392,7 @@ export class ShiftManager {
   private begin(slot: number, restored: Restored | null, writer: SlotWriter, fromBackup: boolean, start: Sim | null = null): void {
     this.slot = slot;
     this.writer = writer;
+    this.pictured = '';
     this.lastTrouble = null;
     const sim = restored ? restored.sim : (start ?? this.p.newSim(this.p.worldFor(this.p.newSeed())));
     this.log = restored ? RunLog.parse(restored.log, sim.s.tick) : new RunLog();
@@ -395,6 +434,8 @@ export class ShiftManager {
       this.writer = null;
       await this.p.slots.release(slot);
       await this.refresh();
+      // the shift just left stays behind the title as it is
+      if (this.continueSlot() === slot) this.pictured = this.lastSave();
     } finally {
       this.leaving = false;
       this.p.ended();

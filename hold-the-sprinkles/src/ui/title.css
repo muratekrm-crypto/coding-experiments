@@ -1,5 +1,5 @@
-/* The title screen (menu on the left, the three save slots as punch-clock time
-   cards on the right), the dialogs that appear over it, the Settings and Credits
+/* The title screen (the sign and the menu on the left, the three save slots as punch-clock time
+   cards along the foot, the picture between them), the dialogs that appear over it, the Settings and Credits
    screens, and the break card's buttons. Sizes are in rem (see ui/scale.ts). */
 
 /* --- the title ---------------------------------------------------------------- */
@@ -12,8 +12,8 @@
   overflow-y: auto;
   /* narrow is measured in rem, so a large text size reflows the page as a narrow window does (D348) */
   container: title / inline-size;
-  /* the donut stays in view on the right, behind the time cards */
-  background: linear-gradient(90deg, rgba(234, 212, 182, 0.96) 0%, rgba(234, 212, 182, 0.9) 40%, rgba(234, 212, 182, 0.45) 75%, rgba(234, 212, 182, 0.3) 100%);
+  /* no wash over the picture (job M7-24): every word on this screen stands on a sign, a card, a tag or a slip of
+     paper of its own, so it reads the same over a bright morning window and a street at night */
 }
 
 .title-screen.hidden {
@@ -39,13 +39,13 @@
 
 .title-layout {
   display: grid;
-  grid-template-columns: minmax(18rem, 27rem) minmax(20rem, 34rem);
-  justify-content: space-between;
-  align-items: center;
-  gap: 2rem 3rem;
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  gap: 1.2rem 2rem;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 2.5rem 4.5rem;
+  padding: 1.6rem 3rem 1.5rem;
 }
 
 .title-left {
@@ -54,31 +54,44 @@
   align-items: stretch;
 }
 
+.title-sign {
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.2rem 1.3rem 0.65rem 1.1rem;
+  background: var(--receipt);
+  border: var(--tag-line) solid var(--choc);
+  border-radius: var(--tag-radius);
+  box-shadow: var(--tag-drop) var(--tag-drop) 0 var(--choc);
+}
+
 .title-name {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 5rem;
+  /* (1.2: the accents of capitals and the shadow stay inside its own box) */
+  font-size: 4.1rem;
   line-height: 1.2;
   letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--choc);
-  text-shadow: 4px 4px 0 var(--butter);
+  text-shadow: 0.2rem 0.2rem 0 var(--butter);
 }
 
 .title-diner {
-  margin: 0.8rem 0 0;
+  margin: 0;
   font-family: var(--font-mono);
   font-weight: 500;
   font-size: 1rem;
+  line-height: 1.3;
   letter-spacing: 0.04em;
 }
 
 .title-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  margin-top: 2.2rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 1rem;
 }
 
 .title-btn {
@@ -97,7 +110,14 @@
 
 .title-btn.continue,
 .title-btn.new {
+  grid-column: 1 / -1;
   background: var(--butter);
+}
+
+.title-btn.settings,
+.title-btn.credits {
+  padding: 0.4rem 0.9rem;
+  font-size: 1.3rem;
 }
 
 .title-btn small {
@@ -131,7 +151,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-top: 1.6rem;
 }
 
 .title-lang-btn,
@@ -152,11 +171,22 @@
 }
 
 .title-note {
-  margin: 1.2rem 0 0;
-  min-height: 1.4em;
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0.9rem 0 0;
+  padding: 0.25rem 0.7rem;
   font-weight: 700;
   font-size: 1rem;
   line-height: 1.4;
+  background: var(--receipt);
+  border-radius: 6px;
+}
+
+/* nothing said: its line is kept, so that nothing below it moves */
+.title-note:empty {
+  min-height: 1.9rem;
+  background: none;
 }
 
 /* the sound waits for a key or a click: said under the menu while the gamepad is in use (job M6-24); so is what the
@@ -164,18 +194,16 @@
 .title-note.sound,
 .title-note.quality {
   margin-top: 0.4rem;
-  min-height: 0;
 }
 
 /* it comes and goes while the player may be reaching for a button: it takes no room of its own, so nothing moves */
 .title-note.quality {
-  margin-bottom: -2.8em;
-  min-height: 2.8em;
+  margin-bottom: -4rem;
 }
 
 /* with nothing said above it, it stands in that line's own place */
 .title-note:empty + .title-note.sound.hidden + .title-note.quality {
-  margin-top: -1.4em;
+  margin-top: -1.9rem;
 }
 
 .title-note.sound.hidden,
@@ -232,34 +260,57 @@
 /* --- the time cards ------------------------------------------------------------ */
 
 .title-cards {
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  align-items: stretch;
+  gap: 0.6rem;
 }
 
+.title-cards-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+}
+
+/* a tab over the first card */
 .title-cards-head {
   margin: 0;
+  padding: 0.1rem 0.7rem;
+  background: var(--receipt);
+  border-radius: 6px;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font-size: 1.3rem;
+  line-height: 1.3;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
+/* side by side along the foot: an empty one no taller than it needs to be, and one with a shift on it the wider */
 .title-card-list {
   display: flex;
-  flex-direction: column;
+  align-items: flex-end;
   gap: 1rem;
+}
+
+.title-card-list .timecard {
+  flex: 1.7 1 0;
+  min-width: 0;
+}
+
+.title-card-list .timecard.state-empty {
+  flex-grow: 1;
 }
 
 .timecard {
   display: grid;
-  grid-template-columns: 3.4rem minmax(0, 1fr);
+  grid-template-columns: 3rem minmax(0, 1fr);
   overflow: hidden;
   /* ruled card stock */
   background:
-    repeating-linear-gradient(180deg, transparent 0 1.55rem, rgba(31, 122, 120, 0.16) 1.55rem 1.62rem),
+    repeating-linear-gradient(180deg, transparent 0 1.35rem, rgba(31, 122, 120, 0.16) 1.35rem 1.42rem),
     var(--receipt);
   border: 3px solid var(--choc);
   border-radius: 8px;
@@ -268,6 +319,18 @@
 
 .timecard.busy {
   opacity: 0.75;
+}
+
+.timecard.state-empty .tc-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.9rem;
+}
+
+.timecard.state-empty .tc-actions {
+  flex-basis: 100%;
+  margin-top: 0.45rem;
 }
 
 .tc-stub {
@@ -309,7 +372,7 @@
 
 .tc-body {
   min-width: 0;
-  padding: 0.55rem 0.9rem 0.75rem;
+  padding: 0.45rem 0.9rem 0.7rem;
 }
 
 .tc-head {
@@ -370,7 +433,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.05rem 0.9rem;
-  margin: 0.35rem 0 0;
+  margin: 0.2rem 0 0;
 }
 
 .tc-line {
@@ -381,7 +444,7 @@
   font-family: var(--font-mono);
   font-weight: 500;
   font-size: 0.85rem;
-  line-height: 1.55rem;
+  line-height: 1.35rem;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -390,7 +453,7 @@
   margin: 0;
   font-weight: 700;
   font-size: 1rem;
-  line-height: 1.55rem;
+  line-height: 1.35rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -400,11 +463,11 @@
 }
 
 .tc-empty {
-  margin: 0.35rem 0 0;
+  margin: 0;
   font-family: var(--font-mono);
   font-weight: 500;
   font-size: 0.95rem;
-  line-height: 1.55rem;
+  line-height: 1.35rem;
 }
 
 .tc-note {
@@ -423,8 +486,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.55rem 0.6rem;
-  margin-top: 0.7rem;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .tc-main,
@@ -816,8 +879,27 @@
   display: none;
 }
 
-/* Narrow windows (or a large text size: 60rem is 960 px at 100%): the cards go under the menu and the page
-   scrolls; a slider goes under its name. */
+/* A small window: an empty card's two buttons still stand in one row, so the cards leave the donut its foot. */
+@container title (max-width: 72rem) {
+  .timecard.state-empty {
+    grid-template-columns: 2.3rem minmax(0, 1fr);
+  }
+  .timecard.state-empty .tc-body {
+    padding-inline: 0.6rem 0.4rem;
+  }
+  .timecard.state-empty .tc-actions {
+    gap: 0.4rem;
+  }
+  .timecard.state-empty .tc-main {
+    padding-inline: 0.7rem;
+  }
+  .timecard.state-empty .tc-small {
+    padding-inline: 0.45rem;
+  }
+}
+
+/* Narrow windows (or a large text size: 60rem is 960 px at 100%): one column, the cards under the menu one above
+   another, and the page scrolls; a slider goes under its name. */
 @container title (max-width: 60rem) {
   .title-layout {
     grid-template-columns: minmax(0, 34rem);
@@ -826,6 +908,13 @@
   }
   .title-name {
     font-size: 3.8rem;
+  }
+  .title-card-list {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .title-card-list .timecard {
+    flex: none;
   }
 }
 @container screen (max-width: 60rem) {

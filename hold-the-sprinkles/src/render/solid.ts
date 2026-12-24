@@ -280,7 +280,7 @@ void main() {
   if (skin) {
     // redder and darker in its folds, and at its edges the light comes through it
     float thin = (1.0 - ndv) * (1.0 - ndv);
-    diff = skinLight(albedo, n) * mix(vec3(0.6, 0.4, 0.36), vec3(1.0), open) + albedo * albedo * uKeyCol * (0.34 * thin * thin * open);
+    diff = skinLight(albedo, n) * mix(vec3(0.6, 0.4, 0.36), vec3(1.0), open) + albedo * albedo * uKeyCol * vec3(1.0, 0.62, 0.5) * (0.9 * thin * thin * open);
   }
 #ifdef USE_BOUNCE
   float bw = max(dot(n, uBounceDir) * 0.7 + 0.3, 0.0);

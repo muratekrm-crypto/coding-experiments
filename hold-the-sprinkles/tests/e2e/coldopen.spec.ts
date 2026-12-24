@@ -210,7 +210,7 @@ test('New Shift opens with the cold open: the ticket prints, the stamp lands, th
   const start = played[0].cam;
   const far = Math.max(...played.map((x) => dist(x.cam, start)));
   console.log(`the camera rose to ${far.toFixed(1)} m from where it began`);
-  expect(far).toBeGreaterThan(40);
+  expect(far).toBeGreaterThan(400);
   const top = played.findIndex((x) => dist(x.cam, start) === far);
   expect(top).toBeGreaterThan(landed);
 
@@ -406,9 +406,9 @@ test('the cold open in pictures, at the high preset (HTS_COLDOPEN_SHOTS=1)', asy
   const shots: [number, string][] = [
     [1.4, '1-ticket-prints'],
     [3.2, '2-stamp-lands'],
-    [5.6, '3-lift-counter'],
-    [8.5, '4-whole-donut'],
-    [10.5, '5-tweezers'],
+    [6.6, '3-lift-counter'],
+    [10, '4-whole-donut'],
+    [14.6, '5-tweezers'],
   ];
   let at = 0;
   for (const [t, name] of shots) {

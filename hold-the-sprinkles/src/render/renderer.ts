@@ -5,6 +5,7 @@
 import { Color, Group, Matrix4, Mesh, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type Camera, type IUniform, type InstancedMesh, type Material, type Object3D, type ShaderMaterial } from 'three';
 import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
+import { TITLE_SHOT } from '../content/title.ts';
 import { FEEDBACK } from '../content/feedback.ts';
 import { PASS_PROPS } from '../content/pass.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
@@ -14,7 +15,7 @@ import type { Settings } from '../platform/settings.ts';
 import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import type { GustPlan } from '../sim/fan.ts';
-import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
@@ -25,7 +26,7 @@ import { CustomerClock } from './customer.ts';
 import { Beacons } from './beacons.ts';
 import { CAST_DECK, CAST_DRIVER, CAST_GLAZIER, CAST_PLAYER, CAST_PROPS, CastMap } from './castmap.ts';
 import { linearRgb } from './build.ts';
-import { DaylightClock, lightShare } from './daylight.ts';
+import { DaylightClock, lightShare, stageAt } from './daylight.ts';
 import { PostFx, type PostQuality } from './post.ts';
 import { ViewShake, shakeAngle } from './shake.ts';
 import { roomHarmonics, type Harmonics } from './harmonics.ts';
@@ -51,8 +52,11 @@ import { FindsView, type FindsFrame } from './finds.ts';
 import { Making } from './making.ts';
 import { MomentsView, type DripView, type FlyPose, type MomentsFrame } from './moments.ts';
 import { EndingView } from './ending.ts';
-import { ColdOpenView, coldCamera, newColdPose, type ColdView } from './coldopen.ts';
+import { ColdOpenView, coldCamera, type ColdView } from './coldopen.ts';
+import { newPose, type ViewShape } from './shots.ts';
+import { titleCamera } from './titleshot.ts';
 import { PartyView } from './party.ts';
+import { PutBy } from './putby.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
 import { finishGrain } from './surface.ts';
@@ -145,6 +149,8 @@ export interface View {
   fan: GustPlan | null;
   /** A new shift's cold open, playing (app/coldopen.ts): it holds the camera until control begins. Null otherwise. */
   cold: ColdView | null;
+  /** The title is up: seconds since it came up; its own camera shows the whole donut (render/titleshot.ts). -1 at work. */
+  title: number;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -386,7 +392,15 @@ export class GameRenderer {
   /** The ride down a tube: the pipe the rider is in. */
   readonly tunnel: TunnelView;
   private readonly rideFrame: RideFrame = { t: 0, yaw: 0, pitch: 0, du: 0, dv: 0, from: 1, to: 1, calm: false };
-  private readonly coldPose = newColdPose();
+  /** The title's and the cold open's camera, and the shape of the view they are set up for. */
+  private readonly pose = newPose();
+  private readonly shape: ViewShape = { tanH: 1, tanV: 1 };
+  /** Where the camera stood when the title's benchmark last timed a picture (for tests). */
+  readonly timedFrom = new Vector3();
+  /** The view last drawn: the title's is timed as a view at work (timePicture). */
+  private shown: View | null = null;
+  /** The tool in the hand, out of the way of the giant's. */
+  private readonly putBy = new PutBy();
   /** The tool in the hand was drawn in the last frame (for tests). */
   handDrawn = false;
   /** The key light's colour before the mug dims it. */
@@ -697,6 +711,7 @@ export class GameRenderer {
     this.juice.clear();
     this.shake.clear();
     this.hand.reset(s.p.tool);
+    this.putBy.reset();
     this.setGhost(null, 0, 0, false, 0);
     this.crew.reset();
     this.glazier.hide();
@@ -710,6 +725,14 @@ export class GameRenderer {
     // the swath from where the gust is now to where it will stop, the fan that sent it still spun up
     this.fanBoost = s.gust !== null ? 1 : 0;
     if (s.gust !== null) this.setGustLeg(s.gust.u, s.gust.v, s.gust.yaw, s.gust.left);
+  }
+
+  /** The title's light, there at once: the time of day of the shift it shows, and closing time for a donut nobody has touched (content/title.ts). */
+  private lightTitle(sim: Sim, spotMoved: boolean): void {
+    const share = this.dayHeld ?? (sim.s.remaining === TOTAL_SPRINKLES ? TITLE_SHOT.untouched : lightShare(sim));
+    const there = stageAt(share) === this.daylight.stage && this.daylight.eased >= 1;
+    if (!there) this.daylight.snap(share);
+    if (!there || spotMoved) this.applyDaylight();
   }
 
   /** Copy the time of day's light into the shaders' uniforms (the key light is dimmed per frame by the mug). */
@@ -972,9 +995,61 @@ export class GameRenderer {
    * them (and one read before them, for all that was under way). Called right after frame(), so the picture left on
    * the canvas is that frame's again. It tells what the picture costs whatever the display's rhythm is
    * (app/autoquality.ts).
+   *
+   * Behind the title it is the view at work that is timed, from the player's eyes with the tool in the hand: the
+   * graphics are chosen for that one. The title's own picture is drawn over it before anybody sees it.
    */
   timePicture(n: number): number {
     if (this.lost) return 0;
+    const view = this.shown;
+    if (!view || view.title < 0) return this.timeDraws(n);
+    const title = view.title;
+    view.title = -1;
+    this.lookFrom(view);
+    this.handDrawn = true;
+    this.timedFrom.copy(this.camAt);
+    // (once for whatever has to be made for this view: a shader, a buffer's first way to the graphics chip)
+    this.drawPicture();
+    const ms = this.timeDraws(n);
+    view.title = title;
+    this.lookFrom(view);
+    this.handDrawn = false;
+    this.drawPicture();
+    return ms;
+  }
+
+  /** What the camera's place decides in the picture, for a view of the world as the last frame left it: the camera, the near field or none, the haze, the room's rays. */
+  private lookFrom(view: View): void {
+    this.placeCamera(view);
+    this.seeField();
+    this.seeThrough(view);
+    this.seeRoom();
+  }
+
+  /** The near field: from high over the glaze its modelled pieces are less than a pixel and only glitter, so they go over into the painted ones as the camera rises, the farthest first. */
+  private seeField(): void {
+    const eye = this.shared.uCamPos.value as Vector3;
+    const out = Math.sqrt(eye.x * eye.x + eye.z * eye.z) - R_MAJOR;
+    const near = this.fieldHeld?.at ? 1 : Math.min(1, Math.max(0, (FIELD_HEIGHT[1] - (Math.sqrt(out * out + eye.y * eye.y) - R_TUBE)) / (FIELD_HEIGHT[1] - FIELD_HEIGHT[0])));
+    this.field.group.visible = near > 0;
+    (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, this.field.bandFrom * near, this.field.bandTo * near);
+  }
+
+  /** The diner's haze: a camera out over the counter looks through less of it (shots.ts). */
+  private seeThrough(view: View): void {
+    this.shared.uFogDensity.value = this.daylight.now.fogDensity * (view.cold !== null || view.title >= 0 ? this.pose.haze : 1);
+  }
+
+  /** The rays into the room behind everything (backdrop.ts). */
+  private seeRoom(): void {
+    this.backdrop.uCamRight.value.copy(this.right);
+    this.backdrop.uCamUp.value.copy(this.up);
+    this.backdrop.uCamFwd.value.copy(this.fwd);
+    const tv = Math.tan((this.camera.fov * Math.PI) / 360);
+    this.backdrop.uTan.value.set(tv * this.camera.aspect, tv);
+  }
+
+  private timeDraws(n: number): number {
     const ctx = this.gl.getContext();
     const wait = (): void => ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, this.onePixel);
     wait();
@@ -996,7 +1071,7 @@ export class GameRenderer {
     this.roomPainted = this.room.stats.steps;
     this.seven.stale();
     this.readySeven();
-    this.timePicture(1);
+    this.timeDraws(1);
   }
 
   /** Table 7 as the eye sees it now, as the room stands to the plate (render/ending.ts turns and lifts it). */
@@ -1570,8 +1645,8 @@ export class GameRenderer {
   }
 
   private placeCamera(view: View): void {
-    if (view.cold) {
-      this.coldCamera(view.cold);
+    if (view.cold || view.title >= 0) {
+      this.stagedCamera(view);
       return;
     }
     if (view.riding) {
@@ -1628,16 +1703,9 @@ export class GameRenderer {
     }
     this.camAway = Math.hypot(at.x - _p[0], at.y - _p[1], at.z - _p[2]);
     if (view.trip === 2) this.zipCamera(view);
-    const r = this.right;
-    const u = this.up;
-    const w = this.fwd;
     // a shake of the view turns the camera a few pixels' worth (shake.ts; nothing at 0%)
     this.turnForShake();
-    this.camMatrix.set(r.x, u.x, -w.x, at.x, r.y, u.y, -w.y, at.y, r.z, u.z, -w.z, at.z, 0, 0, 0, 1);
-    this.camera.matrix.copy(this.camMatrix);
-    this.camera.matrixWorld.copy(this.camMatrix);
-    this.camera.matrixWorldInverse.copy(this.camMatrix).invert();
-    (this.shared.uCamPos.value as Vector3).copy(at);
+    this.setCamera();
   }
 
   /**
@@ -1655,17 +1723,31 @@ export class GameRenderer {
     this.right.crossVectors(w, u).normalize();
   }
 
-  /** A new shift's cold open holds the camera: at the ticket, lifting to show the donut, and down to the player's eyes. */
-  private coldCamera(c: ColdView): void {
-    const q = this.coldPose;
+  /**
+   * The camera is not the player's: a new shift's cold open holds it (at the ticket, lifting to show the donut, and down
+   * to the player's eyes), or the title does (the whole donut, the customer behind it).
+   */
+  private stagedCamera(view: View): void {
+    const q = this.pose;
+    const shape = this.shape;
+    shape.tanV = Math.tan((this.camera.fov * Math.PI) / 360);
+    shape.tanH = shape.tanV * this.camera.aspect;
+    const c = view.cold;
     // the stamp's jolt reaches the view through the shake setting (shake.ts)
-    coldCamera(c.t, coldTimeline(c.reduced), c.reduced, this.shake.scale(c.jolt), q);
+    if (c) coldCamera(c.t, coldTimeline(c.reduced), c.reduced, this.shake.scale(c.jolt), q, shape);
+    else titleCamera(view.title, this.reducedMotion, shape, q);
     this.right.set(q.right[0], q.right[1], q.right[2]);
     this.up.set(q.up[0], q.up[1], q.up[2]);
     this.fwd.set(q.fwd[0], q.fwd[1], q.fwd[2]);
-    this.turnForShake();
-    const at = this.camAt.set(q.pos[0], q.pos[1], q.pos[2]);
+    if (c) this.turnForShake();
+    this.camAt.set(q.pos[0], q.pos[1], q.pos[2]);
     this.camAway = 0;
+    this.setCamera();
+  }
+
+  /** The camera's matrices from where it is and which way it looks (camAt, fwd, up, right). */
+  private setCamera(): void {
+    const at = this.camAt;
     const r = this.right;
     const u = this.up;
     const w = this.fwd;
@@ -1777,6 +1859,7 @@ export class GameRenderer {
     this.time += dt;
     this.shared.uTime.value = this.time % 3600;
     this.shake.update(dt, this.shakeAt);
+    this.shown = view;
     this.placeCamera(view);
     this.viewSights(sim, view);
     this.rideDown(sim, view);
@@ -1794,15 +1877,9 @@ export class GameRenderer {
     const midU = held ? held[0] : over ? view.tripU : view.u;
     const midV = held ? held[1] : over ? view.tripV : view.v;
     // (the levels of detail go by how far the eye is, the field itself by where the player is)
-    const back = !held && !over && view.third > 0 && view.cold === null ? this.eyeBack : null;
+    const back = !held && !over && view.third > 0 && view.cold === null && view.title < 0 ? this.eyeBack : null;
     this.field.update(sim, midU, midV, back ? back.u : midU, back ? back.v : midV, back ? back.over : 0);
-    // (from high over the glaze, in the opening flight, a modelled piece is less than a pixel and only glitters: they go over into the
-    // painted ones as the camera rises, the farthest first)
-    const eye = this.shared.uCamPos.value as Vector3;
-    const out = Math.sqrt(eye.x * eye.x + eye.z * eye.z) - R_MAJOR;
-    const near = held ? 1 : Math.min(1, Math.max(0, (FIELD_HEIGHT[1] - (Math.sqrt(out * out + eye.y * eye.y) - R_TUBE)) / (FIELD_HEIGHT[1] - FIELD_HEIGHT[0])));
-    this.field.group.visible = near > 0;
-    (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, this.field.bandFrom * near, this.field.bandTo * near);
+    this.seeField();
     // the world's textures are sent again whole when the context comes back (restore)
     if (!this.lost) this.tex.sync(sim);
     // stragglers glow where the tile flags say, swelling slowly
@@ -1813,10 +1890,11 @@ export class GameRenderer {
     if (this.syncLive(sim, view.lastTicket, view.cold !== null)) this.atlas.redraw();
     this.coldOpen.update(view.cold);
 
+    const staged = view.cold !== null || view.title >= 0;
     // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.
-    // nothing is aimed at while the cold open holds the camera
+    // nothing is aimed at while the title or the cold open holds the camera
     const aim = sim.aim;
-    const aimOk = aim.ok && !view.cold;
+    const aimOk = aim.ok && !staged;
     this.pulse = Math.max(0, this.pulse - dt * 6);
     const idle = this.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 5.2);
     const pulse = Math.max(this.pulse, idle * 0.4);
@@ -1934,7 +2012,9 @@ export class GameRenderer {
     const spotMoved = this.spot.update(sim, view.u, view.v, dt);
     if (spotFrom === 0 && this.spot.k > 0) saw('spotlight');
     if (spotMoved) this.applySpot();
-    if (this.daylight.update(this.dayHeld ?? lightShare(sim), dt) || spotMoved) this.applyDaylight();
+    if (view.title >= 0) this.lightTitle(sim, spotMoved);
+    else if (this.daylight.update(this.dayHeld ?? lightShare(sim), dt) || spotMoved) this.applyDaylight();
+    this.seeThrough(view);
     this.under.update(sim.world, view.u, view.v);
     this.beacons.update(sim, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
@@ -1974,12 +2054,7 @@ export class GameRenderer {
     this.backdrop.uRoomLift.value = this.ending.roomLift;
     this.backdrop.uRoomDrop.value = this.ending.roomDrop;
 
-    // Backdrop rays.
-    this.backdrop.uCamRight.value.copy(this.right);
-    this.backdrop.uCamUp.value.copy(this.up);
-    this.backdrop.uCamFwd.value.copy(this.fwd);
-    const tv = Math.tan((this.camera.fov * Math.PI) / 360);
-    this.backdrop.uTan.value.set(tv * this.camera.aspect, tv);
+    this.seeRoom();
 
     standAt(view.u, view.v, p.yaw, this.feet);
     const hm = this.handMotion;
@@ -1993,7 +2068,9 @@ export class GameRenderer {
     hm.pushing = tool === TOOL_SCRAPER && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.05 ? 1 : 0;
     hm.resting = this.placing;
     // the cold open puts the tweezers in the hand: away until then, then coming up into view
-    hm.away = view.cold ? 1 - view.cold.hand : 0;
+    // (and at the ending the tool makes room for the giant's hand: putby.ts)
+    const by = this.putBy.update(view.ending, tool, (p.prevButtons & BTN_USE) !== 0, this.reducedMotion);
+    hm.away = view.cold ? 1 - view.cold.hand : by;
     hm.pulling = pulling ? 1 : 0;
     hm.fork = view.fork;
     hm.forkHeat = view.forkHeat;
@@ -2032,7 +2109,7 @@ export class GameRenderer {
     // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
     // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
     // (the hand tools are put away; the fork is held out from the seat in first person) or on the zipline.
-    this.handDrawn = view.trip !== 2 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!view.cold || view.cold.hand > 0);
+    this.handDrawn = view.trip !== 2 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!staged || (view.cold !== null && view.cold.hand > 0)) && hm.away < 1;
     this.drawPicture();
 
     const st = this.stats;
@@ -2072,7 +2149,7 @@ export class GameRenderer {
       casts.shape(view.u, view.v, view.rideYaw, CAST_GLAZIER);
       casts.box(view.u, view.v, c, s, CAST_DECK.x, 0, CAST_DECK.hl, sim.d.deckWidth / 2, CAST_DECK.r, CAST_DECK.z0, CAST_DECK.z1, 1);
       casts.shape(view.u, view.v, view.rideYaw, CAST_DRIVER);
-    } else if (view.trip === 0 && !view.cold) casts.shape(view.u, view.v, view.yaw, CAST_PLAYER, 1, 0.75);
+    } else if (view.trip === 0 && !view.cold && view.title < 0) casts.shape(view.u, view.v, view.yaw, CAST_PLAYER, 1, 0.75);
     for (let i = 0; i < PASS_PROPS.length; i++) {
       const p = PASS_PROPS[i];
       casts.shape(p.x / R_MAJOR, p.y / R_TUBE, p.facing, CAST_PROPS[p.id]);

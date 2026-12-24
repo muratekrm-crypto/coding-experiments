@@ -395,7 +395,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-24** The first and the last pictures (D468; after M7-20 and M7-22): the title over a view that shows
   the donut at its best, the cold open's pull-back that shows it whole, and the ending, composed as pictures
   with what the jobs before it built. (The compass strip, an empty dark bar in the first minutes, was named
-  here too: done in the main session, D493.)
+  here too: done in the main session, D493.) *Ran 2026-12-23, merged 2026-12-24* (D516).
 - **M7-27** The short-lived things (D468; after M7-22, may run beside M7-24): pops, dust, crumbs, the
   streams of the vac and the pour, a tile's gloss wipe, the gust, and the marks that show where a tool will
   work. Seen in still pictures on High on 2026-12-23: the brush leaves a plain circle under a flat white

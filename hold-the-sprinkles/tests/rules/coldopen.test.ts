@@ -7,12 +7,18 @@ import { COLD_OPEN, COLD_OPEN_CALM, coldTimeline, type ColdTimeline } from '../.
 import { PASS_PROPS, PLAYER_RADIUS, SPAWN, passProp } from '../../src/content/pass.ts';
 import { HOUSE_SEED, WORLD_GEN } from '../../src/content/zones.ts';
 import { COLD_DONE, COLD_HAND, COLD_LIFT, COLD_PRINT, COLD_STAMP, COLD_TALLY, ColdOpenClock, coldCount, coldFade } from '../../src/app/coldopen.ts';
-import { coldCamera, eyesShot, newColdPose, orderPoint } from '../../src/render/coldopen.ts';
+import { coldCamera, eyesShot, orderPoint } from '../../src/render/coldopen.ts';
+import { COUNTER_Y, PLATE_R, PLATE_Y } from '../../src/render/backdrop.ts';
+import { FIGURE, SEAT } from '../../src/render/customer.ts';
+import { verticalFov } from '../../src/render/renderer.ts';
+import { COMPOSED, newPose, type CamPose, type ViewShape } from '../../src/render/shots.ts';
 import { ViewShake } from '../../src/render/shake.ts';
-import { EYE_HEIGHT, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, colOf, rowOf, slotHash, slotU, slotV, surfDist, surfaceFrame, surfacePoint } from '../../src/sim/geom.ts';
+import { EYE_HEIGHT, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, colOf, rowOf, slotHash, slotU, slotV, surfDist, surfaceFrame, surfacePoint, uvOfPoint } from '../../src/sim/geom.ts';
 import { generateWorld } from '../../src/sim/worldgen.ts';
 
 const DEG = Math.PI / 180;
+/** The top of the customer's head, metres over the donut's middle. */
+const HEAD = COUNTER_Y + FIGURE.head.c[2] + FIGURE.head.r[2];
 /** The brief's limit on the cold open, seconds. */
 const LIMIT = 20;
 /** One step of a walking adult, metres: the nearest sprinkles are at most this far from where control begins. */
@@ -20,7 +26,7 @@ const STEP = 0.8;
 
 /** The camera at t, as the renderer places it (render/coldopen.ts), with no jolt. */
 function poseAt(t: number, line: ColdTimeline, reduced: boolean): { pos: number[]; fwd: number[]; up: number[] } {
-  const q = newColdPose();
+  const q = newPose();
   coldCamera(t, line, reduced, 0, q);
   return { pos: [...q.pos], fwd: [...q.fwd], up: [...q.up] };
 }
@@ -79,7 +85,7 @@ describe('the cold open (ONB-001)', () => {
       expect(line.hand[1]).toBeLessThanOrEqual(line.end);
       expect(line.down[1]).toBeLessThanOrEqual(line.end);
     }
-    expect(COLD_OPEN.end).toBe(11);
+    expect(COLD_OPEN.end).toBe(15);
     expect(COLD_OPEN_CALM.end).toBeLessThan(COLD_OPEN.end);
   });
 
@@ -120,7 +126,7 @@ describe('the cold open (ONB-001)', () => {
     expect(coldCount(mid, line)).toBeGreaterThan(TOTAL_SPRINKLES * 0.8);
   });
 
-  it('flies the camera with the motion on: from the ticket, up over the Pass to show the donut, and smoothly down to the eyes control begins with', () => {
+  it('flies the camera with the motion on: from the ticket, out over the counter to show the donut, and smoothly down to the eyes control begins with', () => {
     const line = COLD_OPEN;
     const start = poseAt(0, line, false);
     // in front of the order, half a metre or so, looking at it
@@ -131,22 +137,35 @@ describe('the cold open (ONB-001)', () => {
     const toTicket = [ticket[0] - start.pos[0], ticket[1] - start.pos[1], ticket[2] - start.pos[2]];
     const l = Math.hypot(...toTicket);
     expect((toTicket[0] * start.fwd[0] + toTicket[1] * start.fwd[1] + toTicket[2] * start.fwd[2]) / l).toBeGreaterThan(0.99);
-    // it lifts: tens of metres over the Pass at the top
+    // Out where the whole donut is a donut on a plate, half a kilometre off. What the eye takes for speed there is not
+    // metres but how fast the glaze goes by: metres a second over the metres to it (a walk at the start of a shift is 3.2 a second, a sprint 4.7).
     let top = 0;
-    let fastest = 0;
+    let rush = 0;
+    let jerk = 0;
     let turn = 0;
+    let roll = 0;
     let prev = start;
+    let last = [0, 0, 0];
     for (let t = 1 / 60; t <= line.end; t += 1 / 60) {
       const p = poseAt(t, line, false);
       top = Math.max(top, heightOverPass(p.pos));
-      fastest = Math.max(fastest, dist(p.pos, prev.pos));
+      const off = Math.hypot(p.pos[0] - R_MAJOR, p.pos[1], p.pos[2]) - R_TUBE;
+      const v = [0, 1, 2].map((i) => ((p.pos[i] - prev.pos[i]) * 60) / off);
+      rush = Math.max(rush, Math.hypot(...v));
+      jerk = Math.max(jerk, dist(v, last));
+      last = v;
       turn = Math.max(turn, Math.acos(Math.min(1, p.fwd[0] * prev.fwd[0] + p.fwd[1] * prev.fwd[1] + p.fwd[2] * prev.fwd[2])));
+      // its head stays up: level across, but for the lean the frosting under the eyes at the spawn has
+      roll = Math.max(roll, Math.abs(Math.asin((p.fwd[2] * p.up[0] - p.fwd[0] * p.up[2]) / Math.hypot(p.fwd[0], p.fwd[2]))));
       prev = p;
     }
-    expect(top).toBeGreaterThan(40);
-    // smooth: no jump between two frames at 60 a second (under a metre and 3 degrees, the lift's steepest)
-    expect(fastest).toBeLessThan(1);
-    expect(turn).toBeLessThan(3 * DEG);
+    console.log(`up to ${top.toFixed(0)} m; at most ${rush.toFixed(2)} of the way to the glaze a second, changing by ${jerk.toFixed(3)} a frame; ${((turn * 60) / DEG).toFixed(0)} degrees a second; ${(roll / DEG).toFixed(2)} degrees off level`);
+    expect(top).toBeGreaterThan(100);
+    expect(rush).toBeLessThan(3.5);
+    expect(jerk).toBeLessThan(0.15);
+    // (15 degrees a second: a slow look round)
+    expect(turn * 60).toBeLessThan(15 * DEG);
+    expect(roll).toBeLessThan(2 * DEG);
     // and it ends exactly on the first frame of control
     const end = poseAt(line.end, line, false);
     const ctl = controlView();
@@ -155,9 +174,77 @@ describe('the cold open (ONB-001)', () => {
       expect(end.fwd[i]).toBeCloseTo(ctl.fwd[i], 9);
       expect(end.up[i]).toBeCloseTo(ctl.up[i], 9);
     }
-    const eyes = { pos: new Float64Array(3), fwd: new Float64Array(3) };
+    const eyes = newPose();
     eyesShot(eyes);
     expect(dist([...eyes.pos], ctl.pos)).toBeLessThan(1e-9);
+  });
+
+  it('passes through nothing: over whatever stands on the Pass it is higher than that stands, and it stays clear of the glaze', () => {
+    const line = COLD_OPEN;
+    const uv = new Float64Array(2);
+    const from = poseAt(line.lift[0], line, false).pos;
+    const to = poseAt(line.end, line, false).pos;
+    let lowest = Infinity;
+    for (let t = line.lift[0]; t <= line.end; t += 1 / 120) {
+      const p = poseAt(t, line, false).pos;
+      const h = Math.hypot(Math.hypot(p[0], p[2]) - R_MAJOR, p[1]) - R_TUBE;
+      expect(h, `over the glaze at ${t.toFixed(2)} s`).toBeGreaterThan(1.2);
+      // (where it stands to begin with and to end with, a metre from the rail and at the player's own feet, it is among them)
+      if (dist(p, from) < 0.1 || dist(p, to) < 0.1 || h > 4) continue;
+      uvOfPoint(p[0], p[1], p[2], uv);
+      for (const prop of PASS_PROPS) {
+        // (its footprint: a capsule across its front)
+        const dx = uv[0] * R_MAJOR - prop.x;
+        const dy = uv[1] * R_TUBE - prop.y;
+        const across = -dx * Math.sin(prop.facing) + dy * Math.cos(prop.facing);
+        const front = dx * Math.cos(prop.facing) + dy * Math.sin(prop.facing);
+        if (Math.hypot(front, Math.max(0, Math.abs(across) - prop.half)) - prop.radius > 0.05) continue;
+        lowest = Math.min(lowest, h);
+        expect(h, `over the ${prop.id} at ${t.toFixed(2)} s`).toBeGreaterThan(2.6);
+      }
+    }
+    console.log(`lowest over a thing on the Pass: ${lowest.toFixed(1)} m`);
+  });
+
+  it('shows the whole donut, its plate and the customer at its highest, in every shape of window and field of view', () => {
+    // where a world point stands in the picture: -1 .. 1 across and up, null behind the camera
+    const seen = (q: CamPose, view: ViewShape, x: number, y: number, z: number): [number, number] | null => {
+      const d = [x - q.pos[0], y - q.pos[1], z - q.pos[2]];
+      const along = (a: Float64Array): number => d[0] * a[0] + d[1] * a[1] + d[2] * a[2];
+      const f = along(q.fwd);
+      return f > 0 ? [along(q.right) / f / view.tanH, along(q.up) / f / view.tanV] : null;
+    };
+    const shapes: [string, ViewShape][] = [['as composed', COMPOSED]];
+    for (const [w, h] of [[1280, 800], [1920, 1080], [2560, 1080], [1024, 768], [800, 1000]])
+      for (const fov of [60, 80, 110]) {
+        const tanV = Math.tan((verticalFov(fov, w / h) * DEG) / 2);
+        shapes.push([`${w} x ${h}, ${fov} degrees`, { tanV, tanH: (tanV * w) / h }]);
+      }
+    for (const [name, view] of shapes) {
+      const q = newPose();
+      coldCamera(COLD_OPEN.lift[1], COLD_OPEN, false, 0, q, view);
+      let wide = 0;
+      for (let a = 0; a < 360; a += 5) {
+        const c = Math.cos(a * DEG);
+        const s = Math.sin(a * DEG);
+        for (let b = 0; b < 360; b += 15) {
+          const r = R_MAJOR + R_TUBE * Math.cos(b * DEG);
+          const p = seen(q, view, c * r, R_TUBE * Math.sin(b * DEG), s * r);
+          expect(p, name).not.toBeNull();
+          expect(Math.max(Math.abs(p![0]), Math.abs(p![1])), `${name}: the donut`).toBeLessThan(0.98);
+          wide = Math.max(wide, Math.abs(p![0]));
+        }
+      }
+      // ... no speck in the middle of the room either (of a window wider than 16:9, that much of the 16:9 in its middle)
+      expect(wide * Math.max(1, (view.tanH / view.tanV) * (9 / 16)), name).toBeGreaterThan(0.3);
+      const plate = seen(q, view, Math.cos(SEAT.az) * -PLATE_R, PLATE_Y, Math.sin(SEAT.az) * -PLATE_R);
+      if (name === 'as composed') expect(Math.abs(plate![1]), 'the near rim of the plate').toBeLessThan(1);
+      // the customer, head and shoulders, beside the counter in the middle of the top edge
+      const head = seen(q, view, Math.cos(SEAT.az) * SEAT.dist, HEAD, Math.sin(SEAT.az) * SEAT.dist);
+      expect(Math.abs(head![0]), `${name}: the customer across`).toBeLessThan(0.9);
+      expect(head![1], `${name}: the customer's head`).toBeLessThan(1);
+      if (name === 'as composed') expect(Math.abs(head![0])).toBeGreaterThan(0.24);
+    }
   });
 
   it('with reduced motion never moves the camera smoothly: three still shots, cut in the middle of two plain fades', () => {

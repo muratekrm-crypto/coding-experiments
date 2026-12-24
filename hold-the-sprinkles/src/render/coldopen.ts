@@ -12,9 +12,12 @@ import { COLD_SHOTS, coldEase as ease, type ColdTimeline } from '../content/cold
 import { passProp, SPAWN } from '../content/pass.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, ringAt, surfaceFrame, surfacePoint, uvOfPoint } from '../sim/geom.ts';
 import { getLocale, t } from '../i18n/index.ts';
+import { COUNTER_Y } from './backdrop.ts';
 import { MeshBuilder } from './build.ts';
+import { FIGURE, SEAT } from './customer.ts';
 import { RAIL_CHECK, checkCurl, orderCheck, railPlace, wrapOnto } from './pass.ts';
 import { RAIL_MAX } from '../sim/tickets.ts';
+import { COMPOSED, FAR_HAZE, frameUp, norm, type CamPose, type ViewShape } from './shots.ts';
 import { checkStamp, STAMP_AT } from './signs.ts';
 import { makeSolidMaterial } from './solid.ts';
 
@@ -46,6 +49,9 @@ export const COLD_CHECK_PX = { w: CW, h: CH } as const;
 const RAIL = passProp('rail');
 const PLACE = railPlace(0, 1 + RAIL_MAX);
 
+/** The top of the customer's head over the donut's middle, metres. */
+const HEAD = COUNTER_Y + FIGURE.head.c[2] + FIGURE.head.r[2];
+
 const _q = new Float64Array(3);
 const _f = new Float64Array(9);
 const _uv = new Float64Array(2);
@@ -65,28 +71,19 @@ export function orderPoint(x: number, y: number, z: number, out: Float64Array): 
   surfacePoint(u, v, z, out);
 }
 
-/** The camera of the cold open: where it stands, and its frame (forward, up, right), world coordinates. */
-export interface ColdPose {
-  pos: Float64Array;
-  fwd: Float64Array;
+interface Shot extends Pick<CamPose, 'pos' | 'fwd'> {
+  /** Which way is up for whoever stands there. */
   up: Float64Array;
-  right: Float64Array;
+  haze: number;
 }
 
-export function newColdPose(): ColdPose {
-  return { pos: new Float64Array(3), fwd: new Float64Array(3), up: new Float64Array(3), right: new Float64Array(3) };
-}
+const shot = (): Shot => ({ pos: new Float64Array(3), fwd: new Float64Array(3), up: new Float64Array(3), haze: 1 });
 
-interface Shot {
-  pos: Float64Array;
-  fwd: Float64Array;
-}
-
-function norm(a: Float64Array): void {
-  const l = Math.hypot(a[0], a[1], a[2]) || 1;
-  a[0] /= l;
-  a[1] /= l;
-  a[2] /= l;
+/** Up is the frosting's normal under the shot's camera. */
+function standing(u: number, v: number, out: Shot): void {
+  surfaceFrame(u, v, _f);
+  for (let i = 0; i < 3; i++) out.up[i] = _f[6 + i];
+  out.haze = 1;
 }
 
 /** In front of the order, eye to eye with it, `back` metres out from its face. */
@@ -95,16 +92,29 @@ function ticketShot(back: number, out: Shot): void {
   orderPoint(RAIL_CHECK.x, 0, RAIL_CHECK.z, _q);
   for (let i = 0; i < 3; i++) out.fwd[i] = _q[i] - out.pos[i];
   norm(out.fwd);
+  uvOfPoint(out.pos[0], out.pos[1], out.pos[2], _uv);
+  standing(_uv[0], _uv[1], out);
 }
 
-/** High over the Pass, looking in across the frosting and the hole. */
-function highShot(out: Shot): void {
-  const a = COLD_SHOTS.high;
-  const b = COLD_SHOTS.highLook;
-  surfacePoint(a.u, a.v, a.h, out.pos);
-  surfacePoint(b.u, b.v, b.h, _q);
-  for (let i = 0; i < 3; i++) out.fwd[i] = _q[i] - out.pos[i];
-  norm(out.fwd);
+/** Out over the counter, across the donut from the customer: the whole donut on its plate. The narrower the view, the farther off, so that all of it stays in. */
+function highShot(view: ViewShape, out: Shot): void {
+  const S = COLD_SHOTS.high;
+  const far = Math.min(1.7, Math.max(0.75, COMPOSED.tanV / view.tanV, (0.75 * COMPOSED.tanH) / view.tanH));
+  const az = SEAT.az + Math.PI + S.side;
+  out.pos[0] = Math.cos(az) * S.out * far;
+  out.pos[1] = S.up * far;
+  out.pos[2] = Math.sin(az) * S.out * far;
+  const level = S.out * far;
+  // a view that takes in less, up and down, looks down less: the customer keeps their head
+  const head = Math.atan2(HEAD - out.pos[1], level + SEAT.dist * Math.cos(S.side));
+  const down = Math.min(Math.atan2(out.pos[1] - S.look, level), Math.atan(S.head * view.tanV) - head);
+  out.fwd[0] = -Math.cos(az) * Math.cos(down);
+  out.fwd[1] = -Math.sin(down);
+  out.fwd[2] = -Math.sin(az) * Math.cos(down);
+  out.up[0] = 0;
+  out.up[1] = 1;
+  out.up[2] = 0;
+  out.haze = FAR_HAZE;
 }
 
 /** The player's own eyes at the spawn, facing the Pass: the view control begins with (renderer.placeCamera). */
@@ -112,7 +122,7 @@ export function eyesShot(out: Shot): void {
   const u = SPAWN.x / R_MAJOR;
   const v = SPAWN.y / R_TUBE;
   surfacePoint(u, v, EYE_HEIGHT, out.pos);
-  surfaceFrame(u, v, _f);
+  standing(u, v, out);
   const cy = Math.cos(SPAWN.yaw);
   const sy = Math.sin(SPAWN.yaw);
   const cp = Math.cos(SPAWN.pitch);
@@ -120,60 +130,72 @@ export function eyesShot(out: Shot): void {
   for (let i = 0; i < 3; i++) out.fwd[i] = cp * (cy * _f[i] + sy * _f[3 + i]) + sp * _f[6 + i];
 }
 
-const _a: Shot = { pos: new Float64Array(3), fwd: new Float64Array(3) };
-const _b: Shot = { pos: new Float64Array(3), fwd: new Float64Array(3) };
+const _a = shot();
+const _b = shot();
 
-/** Between two shots, k of the way (positions in a straight line, the heading turned through the shortest way). */
-function blend(a: Shot, b: Shot, k: number, out: ColdPose): void {
-  for (let i = 0; i < 3; i++) {
-    out.pos[i] = a.pos[i] + (b.pos[i] - a.pos[i]) * k;
-    out.fwd[i] = a.fwd[i] + (b.fwd[i] - a.fwd[i]) * k;
-  }
-  norm(out.fwd);
+/** Still at one shot. */
+function stand(a: Shot, out: CamPose): void {
+  out.pos.set(a.pos);
+  out.fwd.set(a.fwd);
+  frameUp(out, a.up[0], a.up[1], a.up[2]);
+  out.haze = a.haze;
 }
 
+/** The high shot is this many times as far from the glaze as the player's eyes are (its logarithm). */
+const TIMES_OFF = Math.log(300);
+/** How much later it goes out than up: its share of the way out is its share of the way up to this power. */
+const AFTER = 1.7;
+
 /**
- * Where the camera is at `t` seconds into the cold open. It flies with the motion on; with reduced
- * motion it holds each shot still and cuts in the middle of each fade. `jolt` lifts it, metres (the stamp).
+ * Between a shot near the glaze and the high one, x of the way in time (0..1). A few steps off the glaze a metre is as
+ * much as a hundred of them high over it, so it is the distance's logarithm that eases from the one to the other: the
+ * glaze goes by at one pace all the way, slow to start and slow to stop. It goes up before it goes out, clear of
+ * whatever stands on the Pass, and it turns evenly the while.
  */
-export function coldCamera(t: number, line: ColdTimeline, reduced: boolean, jolt: number, out: ColdPose): void {
+function rise(near: Shot, high: Shot, x: number, out: CamPose): void {
+  const turn = x * x * (3 - 2 * x);
+  const up = (Math.exp(TIMES_OFF * turn) - 1) / (Math.exp(TIMES_OFF) - 1);
+  const away = Math.exp(AFTER * Math.log(up + 1e-9));
+  for (let i = 0; i < 3; i++) {
+    out.pos[i] = near.pos[i] + (high.pos[i] - near.pos[i]) * (i === 1 ? up : away);
+    out.fwd[i] = near.fwd[i] + (high.fwd[i] - near.fwd[i]) * turn;
+    _q[i] = near.up[i] + (high.up[i] - near.up[i]) * turn;
+  }
+  norm(out.fwd);
+  frameUp(out, _q[0], _q[1], _q[2]);
+  out.haze = near.haze + (high.haze - near.haze) * turn;
+}
+
+/** How far t is through [a, b], 0..1. */
+const through = (t: number, a: number, b: number): number => Math.min(1, Math.max(0, (t - a) / (b - a)));
+
+/**
+ * Where the camera is at `t` seconds into the cold open, in a view of this shape. It flies with the motion on; with
+ * reduced motion it holds each shot still and cuts in the middle of each fade. `jolt` lifts it, metres (the stamp).
+ */
+export function coldCamera(t: number, line: ColdTimeline, reduced: boolean, jolt: number, out: CamPose, view: ViewShape = COMPOSED): void {
   const [back0, back1] = COLD_SHOTS.ticketBack;
   if (reduced) {
     const cut1 = (line.lift[0] + line.lift[1]) / 2;
     const cut2 = (line.down[0] + line.down[1]) / 2;
     if (t < cut1) ticketShot(back1, _a);
-    else if (t < cut2) highShot(_a);
+    else if (t < cut2) highShot(view, _a);
     else eyesShot(_a);
-    blend(_a, _a, 0, out);
+    stand(_a, out);
   } else if (t < line.lift[0]) {
     ticketShot(back0 + (back1 - back0) * ease(t, line.print[0], line.print[1]), _a);
-    blend(_a, _a, 0, out);
-  } else if (t < line.lift[1]) {
-    ticketShot(back1, _a);
-    highShot(_b);
-    blend(_a, _b, ease(t, line.lift[0], line.lift[1]), out);
-  } else if (t < line.down[0]) {
-    highShot(_a);
-    blend(_a, _a, 0, out);
+    stand(_a, out);
   } else {
-    highShot(_a);
-    eyesShot(_b);
-    blend(_a, _b, ease(t, line.down[0], line.down[1]), out);
+    highShot(view, _b);
+    if (t < line.down[0]) {
+      ticketShot(back1, _a);
+      rise(_a, _b, through(t, line.lift[0], line.lift[1]), out);
+    } else {
+      eyesShot(_a);
+      rise(_a, _b, 1 - through(t, line.down[0], line.down[1]), out);
+    }
   }
-  // up is the frosting's normal under the camera, made square to the heading
-  uvOfPoint(out.pos[0], out.pos[1], out.pos[2], _uv);
-  surfaceFrame(_uv[0], _uv[1], _f);
-  const f = out.fwd;
-  const r = out.right;
-  r[0] = f[1] * _f[8] - f[2] * _f[7];
-  r[1] = f[2] * _f[6] - f[0] * _f[8];
-  r[2] = f[0] * _f[7] - f[1] * _f[6];
-  norm(r);
-  const u = out.up;
-  u[0] = r[1] * f[2] - r[2] * f[1];
-  u[1] = r[2] * f[0] - r[0] * f[2];
-  u[2] = r[0] * f[1] - r[1] * f[0];
-  for (let i = 0; i < 3; i++) out.pos[i] += u[i] * jolt;
+  for (let i = 0; i < 3; i++) out.pos[i] += out.up[i] * jolt;
 }
 
 /** The paper and the stamp: the order as it prints, and the stamp coming down onto it. */

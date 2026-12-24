@@ -1042,17 +1042,29 @@ the work does not wait for the answer.
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
-  hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar) and
-  M7-23 (machines, crew, the giant's hands). Now M7-27 (the effects and the aim marks) and M7-24 (the title,
-  the cold open, the ending), side by side; M7-29 (photographs in the menus, D515) was done beside them.
-  Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6, `npm ci && npm
-  run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10
-  (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451), M7-8
-  (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453), M7-11
-  (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the known-failure sweep, D462 and
-  D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
-  D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475), M7-20 (D483 to
-  D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510) and M7-23 (D511).
+  hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),
+  M7-23 (machines, crew, the giant's hands), M7-29 (photographs in the menus) and M7-24 (the title, the cold
+  open, the ending). Now M7-27 (the effects and the aim marks), the last of them, and then the whole browser
+  step on the tree they make. Then M7-4b; then M7-14, the final independent review, with its findings fixed;
+  last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1,
+  M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into
+  another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
+  gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the
+  known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
+  budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
+  and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510), M7-23
+  (D511), M7-29 (D515) and M7-24 (D516).
+- Merged 2026-12-24 at 00:40 UTC: M7-24 (tier 3, D516), the first and the last pictures. The title shows the
+  whole donut on its plate in the diner at closing time, with the customer behind it, in place of a pale
+  wash; with a shift saved it is that shift's own donut. The cold open pulls back until all of the donut is
+  in the picture and comes down to the player's eyes, 15 s in place of 11, still skipped by any key. In the
+  ending nothing stands before the giant's hand any more. `npm run check` PASS, 11 of 11 steps in 710 s. Its
+  first run on the merged tree failed two steps, both in the tests: a table that named a test by its old
+  title, and the real-input player, whose mouse started from the clock-in card's new place near the window's
+  foot and could not look down from there (a player's mouse can). The job had not run the real-mouse tests
+  (`*.lock.spec.ts`); all of them pass now, and the opening agrees with the reference as before (738
+  sprinkles for 761 at five minutes, 7,051 for 7,084 at fifteen). The title's picture costs about what the
+  view at work does, drawn in software: 652 and 683 ms for 633 and 669 on High, the best of nine.
 - Merged 2026-12-23 at about 23:40 UTC, done in the main session beside M7-24 and M7-27: M7-29 (D515) and
   the player's own shadow (D513). The Supply Locker, the Lost & Found and the Employee Handbook show
   photographs of the game's own models: 97 of them, taken once by a booth in the game, 3.0 MB of the 4 MB

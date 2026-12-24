@@ -38,6 +38,7 @@ interface State {
   player: { u: number; v: number; dist: number };
 }
 interface Drawn {
+  hand: number;
   endHand: number;
   endAway: number;
   endLift: number;
@@ -103,6 +104,18 @@ test('while the ending plays nothing is offered to be put down, and Interact put
     await page.keyboard.press('KeyE');
     await tick(page, 0.1);
     expect(await said(), `${at} s after the bell, Interact pressed`).toEqual([]);
+    // while the giant's hand has the plate, the tool is out of its way, and so is what the display has nothing left to say
+    // with (M7-24); the tool is back the moment the player reaches for one, and stays
+    if (at === ENDING_SHOW.up) {
+      await tick(page, 0.3);
+      expect((await drawn(page)).hand).toBe(0);
+      for (const what of ['.hud-compass', '.hud-panel']) await expect(page.locator(what)).toHaveCSS('opacity', '0');
+      await expect(page.locator('.hud-counter')).toBeVisible();
+      await hold(page, 'Digit2', 0.1);
+      expect((await drawn(page)).hand).toBe(1);
+      await hold(page, 'Digit1', 0.1);
+      expect((await drawn(page)).hand).toBe(1);
+    }
   }
 
   // the receipt put away, the clean donut is the player's, and so is the flag
@@ -110,6 +123,7 @@ test('while the ending plays nothing is offered to be put down, and Interact put
   expect((await state(page)).screen).toBe('ending');
   await page.keyboard.press('Escape');
   await tick(page, 0.2);
+  await expect(page.locator('.hud')).not.toHaveClass(/ending-on/);
   await expect(prompt).toContainText(flag);
   if ((await state(page)).context !== 'play') await page.click('.overlay');
   await tick(page, 0.1);

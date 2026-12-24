@@ -5149,7 +5149,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     `botDone` sound has no sight of its own (it asks nothing of the player). Sound captions would be a job
     of their own.
 - **D302. The cold open: 11 s (9.4 s with reduced motion), wordless, made of the game's own things and
-  sounds (M6, job M6-8; ONB-001).**
+  sounds (M6, job M6-8; ONB-001; its times and its pull-back replaced by D516).**
   - The brief: "A new shift opens with a wordless cold open of at most 20 seconds, which can be skipped: the
     ticket prints, the red stamp lands, the camera lifts to show the donut while the counter rolls up to
     31,415,926, and a pair of tweezers is put in the player's hand. Control begins at the Pass." The timing
@@ -5720,7 +5720,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     titles, and a key with no tag still goes unnoticed); asking Playwright for its list of tests (a content
     test would need the browser tools).
 - **D352. What reduced motion removes, test by test; the game has no camera moves in menus (M6, job M6-14;
-  VER-050, CMF-021).**
+  VER-050, CMF-021; the title's still view replaced by D516).**
   - The brief: "Reduced motion (removes slow-motion, hit-pause, tilt-shift, confetti and camera moves in
     menus)", and the tube "with reduced motion on it is always a fade". Each is shown: the slow moment after
     a find (`finds.spec.ts`), the hit-pause at a milestone (`perks.spec.ts`), the tilt-shift
@@ -8382,3 +8382,41 @@ Numbered, newest last. One or two sentences of reasoning each.
     other; the same on Low and on High, at the start and in the evening; taking them changes neither the
     game nor the next frame; a lost picture costs none; in the shipped game they are taken behind the title,
     none at work, and in an open menu first what it shows.
+- **D516. The first and the last pictures: the title, the cold open and the ending (M7, job M7-24,
+  2026-12-23; ONB-001, ONB-006, END-006, END-008, CMF-021, TECH-058; replaces the times and the pull-back of
+  D302 and the still title of D352; D174 and D452 stand).**
+  - *Why.* The user asked for better graphics (2026-12-23). The title hid the donut behind a pale wash, the
+    cold open ended looking down into a hole, and the tweezers stood in front of the giant's hand.
+  - *The title* has a camera of its own (`src/content/title.ts`, `src/render/titleshot.ts`): the whole donut
+    on its plate, at least half as wide as the picture, with the customer and the window behind it. No wash:
+    every word stands on a sign, a card or a slip of its own, the three time cards along the foot. The
+    camera drifts by 0.035 rad at most in 150 s and stands still with reduced motion.
+  - *Whose donut.* The one Continue opens, as far as it is and at its hour; its save is read and never
+    opened or written. With no shift saved an untouched donut stands there at closing time, the best of the
+    four lights. It stands there for a Second Helping too, on a freshly opened page: that one's sprinkles
+    come from another seed, and laying them would hold the title up for about a second.
+  - *The benchmark* behind the title still times the view at work, from the eyes at the Pass, and then puts
+    the title's picture back (D452).
+  - *The clock-in card* is small and low, so that the view behind it is seen.
+  - *The cold open* takes 15.0 s of the 20 the brief allows (11 before; 9.4 with reduced motion, as before).
+    The camera pulls back until the donut, its plate, the counter and the customer are all in the picture,
+    in every shape of window and every field of view, 690 m out and 225 m up at 16:9, and comes down to the
+    eyes control begins with. Its speed goes with its distance, so that nothing near it rushes past. With
+    reduced motion it only cuts.
+  - *The ending.* Nothing is taken away (D174): the camera, walking, looking and the tools are the player's.
+    The tool sinks out of the view while the giant's hand is there and is back in the very frame it is used
+    or changed (`src/render/putby.ts`). The compass and the crew's rates, which have nothing left to say,
+    fade from the bell to the receipt; the counter, the fund, the stars, the tool's card and the pouch stay.
+    The hand's skin is redder at its joints and finger ends and lets the light through at its rims, and the
+    banner hangs in folds.
+  - *Decided against.* A thinner wash on the title (still a veil over the picture); taking the camera at the
+    ending or hiding the whole display (D174); a shorter pull-back (it rushed).
+  - *Tests that had to follow.* The glaze's test for static (D509) looks from three places of the new
+    pull-back; in a scratch build with the smoothing of D509 taken out it fails at the first two of them on
+    Low and on High. The real-input player and the pointer tests put their mouse back to the middle of the
+    window after the clock-in card, whose button is near its foot now: their mouse, unlike a player's,
+    cannot leave the window, so from there it could not look down.
+  - *Held by* `tests/rules/titleshot.test.ts`, `putby.test.ts` and `coldopen.test.ts` (the whole donut, its
+    plate and the customer in the picture in every window; no jerk, no roll, through nothing),
+    `tests/e2e/title.spec.ts`, `coldopen.spec.ts`, `ending.spec.ts` and `comfort.spec.ts`. Pictures before
+    and after in `docs/screenshots/m7/pictures/`.

@@ -203,6 +203,7 @@ export class Game {
     lastTicket: false,
     fan: null,
     cold: null,
+    title: -1,
   };
   /** Where a gust would land now, while the Fan Remote is aimed (the view's `fan`). */
   private readonly fanPlan = newGustPlan();
@@ -514,6 +515,8 @@ export class Game {
       coldDone = (beats & COLD_DONE) !== 0;
     }
     v.cold = this.coldOpen.active ? this.coldOpen.view : null;
+    // the title's picture has a camera of its own, which drifts from where it stands as the title comes up
+    v.title = this.quiet ? Math.max(0, v.title) + dt : -1;
     const thirdTo = this.thirdPerson() ? 1 : 0;
     this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;

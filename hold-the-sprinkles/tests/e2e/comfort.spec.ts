@@ -1296,9 +1296,10 @@ test('reduce flashing: a ride down the tube holds to three flashes a second, fro
   }
 });
 
-test('reduced motion: the confetti is already down and the mirror ball still; the game has no camera moves in menus to remove', async ({ page }) => {
+test('reduced motion: the confetti is already down and the mirror ball still; the title, the one menu whose camera moves, stands still', async ({ page }) => {
   test.setTimeout(300_000);
-  // the title: a still picture behind it, with reduced motion off as on (it has no camera move to remove)
+  // the title: its picture drifts, very slowly and never rolling (M7-24; how slowly: tests/rules/titleshot.test.ts), and
+  // with reduced motion it stands still
   await page.goto('./?test=1&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title');
   await page.evaluate(() => window.__hts!.freeze(true));
@@ -1308,7 +1309,17 @@ test('reduced motion: the confetti is already down and the mirror ball still; th
   const view = (c: Cam): number[] => [c.camX, c.camY, c.camZ, c.fwdX, c.fwdY, c.fwdZ, c.rightX, c.rightY, c.rightZ];
   const t0 = view(await cam(page));
   await tick(page, 3, 10);
-  expect(view(await cam(page))).toEqual(t0);
+  const t1 = view(await cam(page));
+  expect(t1).not.toEqual(t0);
+  // (under a degree in three seconds, and the horizon level)
+  expect(t0[3] * t1[3] + t0[4] * t1[4] + t0[5] * t1[5]).toBeGreaterThan(Math.cos(Math.PI / 180));
+  expect(Math.abs(t1[7])).toBeLessThan(1e-6);
+  await set(page, { reducedMotion: true });
+  await tick(page, 0.1, 10);
+  const t2 = view(await cam(page));
+  await tick(page, 3, 10);
+  expect(view(await cam(page))).toEqual(t2);
+  await set(page, { reducedMotion: false });
   // the last sprinkle, every decoration of the Staff Party up, confetti and the mirror ball among them
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
