@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.10 hands bench (last piece: a pull that goes on, decision 16), 1.15 car view, 0.14 listening room; 1.01 final materials, 1.02 shop building, 1.10 puppets (the look is chosen: puppet film, decision 15); 1.04 the car from outside; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11 one-bolt build as soon as 0.10 is in, then the models of the slice (1.04, 1.07, 1.08, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | **0.11 one-bolt build** (with the hands already in its branch); 0.10 hands bench (last measurements), 1.15 car view, 0.14 listening room; 1.01 final materials (first part is in: walls, floor, enamel, seven hours), 1.02 shop building, 1.10 puppets; 1.04 the car from outside; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.04, 1.07, 1.08, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -60,7 +60,7 @@
 | 0.09b | 4 | Look B: printed poster | done, not taken |
 | 0.09c | 4 | Look C: painted chunky | done, not taken |
 | 0.10 | 4 | Hands bench: pull, turn, sweep | doing |
-| 0.11 | 4 | One-bolt build | todo |
+| 0.11 | 4 | One-bolt build | doing |
 | 0.12 | 3 | Baked light | done |
 | 0.13 | 3 | The sound of hands | done |
 | 0.14 | 2 | Listening room: every sound on one page | doing |
