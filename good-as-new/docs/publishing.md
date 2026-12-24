@@ -9,17 +9,18 @@ npm run preview                     # serves dist/ the way a plain web server do
 
 ## What the page is allowed to do
 
-The private page runs in a sandboxed frame with a strict content policy. *Tried* means: a small probe page did it with a real click in an emulation of that viewer, on 23 December 2026. *Told* means: the platform's guide says so and we have not tried it. Neither the game itself nor the real page has been tried yet.
+The private page runs in a sandboxed frame with a strict content policy. *Tried* means: done with real clicks and keys in an emulation of that viewer. On 23 December 2026 with a small probe page, on 24 December with the whole one-bolt build, this time with WebGL. *Told* means: the platform's guide says so and we have not tried it. The real page has only been seen with the listening room on it.
 
 | | |
 |---|---|
-| Tried, works | its own files by relative path, `fetch` of a `.wasm` pack, `DecompressionStream`; WebGL 2 draws; a worker and an audio worklet from files of its own; a second page beside `index.html`; `localStorage`; IndexedDB, kept when the page is opened again |
-| Tried, works after a click | sound, copying text, mouse lock, full screen |
-| Tried, not there | `crossOriginIsolated`, so no `SharedArrayBuffer` |
+| Tried, works | its own files by relative path, `fetch` of a `.wasm` pack, `DecompressionStream`; the whole shop in WebGL 2; a worker and an audio worklet from files of its own; a second page beside `index.html`, by a link or by `location.assign`, and back again; `localStorage`; IndexedDB, kept when the page is opened again, so *Continue* is there |
+| Tried, works after a click | sound, copying text, mouse lock, full screen and back; typing into a field with every Turkish letter, while the game leaves the keys alone |
+| Tried, works without mouse lock | looking round by moving the mouse, leaning in, turning the key, the pause |
+| Tried, not there | `crossOriginIsolated`, so no `SharedArrayBuffer`; reading the clipboard |
 | Told, works | what is stored belongs to one viewer and survives a new version, but storage may be missing |
-| Told, refused | any other host; `alert`, `confirm`, `prompt`, printing; downloads; reading the clipboard; frames of other sites; service workers; `window.open` for most viewers |
+| Told, refused | any other host; `alert`, `confirm`, `prompt`, printing; downloads; frames of other sites; service workers; `window.open` for most viewers |
 
-A second rehearsal on the same day, with the lit corner as a whole page (13 MB, 65 files): it starts, all files are found, no other error, but the emulation ran *without WebGL*, so it can't show a 3D picture. What it proves is everything except the picture. The picture is checked in our own browser from a sub-folder, and by the owner on the real page.
+What such a rehearsal can't tell: how fast it is (that computer has no graphics card and needs a second or more for a picture), how it sounds, and what a graphics driver on somebody's Windows thinks of our shaders. In a rehearsal press only what `elementFromPoint` finds under the pointer: at a picture a second the shutter takes half a minute to settle, and nothing on it can be chosen before.
 
 A real browser may still refuse mouse lock, full screen or copying. So: every dialog is drawn by the game, a save is exported by copying text (shown selected when copying is refused), nothing depends on mouse lock, and nothing is loaded from outside.
 
@@ -30,7 +31,7 @@ Served file types that we use: html, js, css, json, svg, png, jpg, webp, woff2, 
 ## Before a build goes out
 
 1. `npm run check`, then the plays of the milestone against `dist/` from a sub-folder.
-2. `dist/` in the emulated viewer (the lead has a tool for it): the mark `ready` is there, no error except that WebGL is missing, and the game says that politely on paper instead of staying black; first click gives sound. A plain page also gets the mark `fallback-reveal`; that alone is no fault, a missing `ready` is.
+2. `dist/` in the emulated viewer (the lead has a tool for it): the mark `ready` is there and no error; a new game starts, one car can be started and leant into, saving and *Continue* work, and so does the way to the listening room and back. A plain page also gets the mark `fallback-reveal`; that alone is no fault, a missing `ready` is.
 3. Total size and size of the first load, against design section 15.
 4. Read `dist/index.html`: title, `claude:search` description, no names of real people or firms.
 5. Publish all files of `dist/`; when replacing, remove files that no longer exist. Same link every time (it is in `plan.md`).
