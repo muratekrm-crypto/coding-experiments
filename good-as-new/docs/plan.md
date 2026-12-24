@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.05 inside the Keklik, 1.07 the engine (second round), 1.12 how they move, 1.14 the view through the door and the tow truck, 1.16 and 1.16b your hands on the real car, 1.25e what a week in words found, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
+| **Doing** | In worktrees: 1.05 inside the Keklik (second round), 1.12 how they move, 1.14 the view through the door and the tow truck, 1.16 and 1.16b your hands on the real car, 1.25e what a week in words found, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 20:05 UTC, the one-bolt build of commit `f1452bad`: M0 as it was closed, with the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -122,6 +122,7 @@
 | 1.04 | 4 | Keklik body | 1.01 | done |
 | 1.05 | 3 | Keklik cabin, glass, lamps | 1.04 | doing |
 | 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | done |
+| 1.07b | 3 | The engine, seen by somebody who knows engines: salts, clamps, small metal, cast letters, a lighter pack | 1.07 | todo |
 | 1.08 | 4 | Your hands | 1.01, 0.10 | done |
 | 1.09 | 3 | Tools | 1.01 | done |
 | 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | done |
@@ -168,6 +169,7 @@
 **1.04** Shell, doors, bonnet, boot, chrome, badges, plates, panel gaps, colour variants. *Owns:* `assets-src/cars/keklik/body.py`. *Check:* turntable of eight; highlights flow without dents; under 60k triangles.
 **1.05** Seats, dashboard with live needles, wheel, pedals, glass, lamps, junk. *Owns:* `assets-src/cars/keklik/cabin.py`. *Check:* driver's view, passenger's view; needles readable.
 **1.07** About 45 separate parts with bolts, worn and broken states, all anchors. *Owns:* `assets-src/engines/e1.py`, `assets-src/cars/keklik/bay.py`. *Check:* every slot, bolt and dock in the spec exists; exploded view; believable next to photographs of real bays; under 160k triangles.
+**1.07b** What gave the models away to a stranger who could name 41 pictures of 42. *Owns:* `assets-src/engines/`, `assets-src/cars/keklik/bay.py`. *Check:* a third stranger, the same pictures; none of the thirteen points comes up again; the pack under 4.5 MB.
 **1.08** Two rigged hands with sleeves, fourteen grips, dirt that builds up. *Owns:* `assets-src/hands/`, `src/hands/model.ts`, `src/hands/grips.ts`. *Check:* sheet of grips on real tools; no fingers through metal.
 **1.09** Spanner roll, ratchet, screwdrivers, rod, lamp, rag, bottle, tea glass, Scribbler, jack, stands, tray, pliers, hammer, tape and the other patch materials. *Owns:* `assets-src/tools/`. *Check:* contact sheet, naming test.
 **1.10** Parametric puppets: head with movable brows, lids, eyes and ten mouths; hair, hats, clothes, shoes; skeleton; poses on twos with surface boil. *Owns:* `assets-src/people/kit/`, `src/world/people/puppet*.ts`. *Check:* six random strangers that could not be confused; expression sheet; strip of a walk.
