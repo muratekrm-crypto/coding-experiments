@@ -11,17 +11,14 @@
  */
 import { Mesh, Object3D, Vector2, Vector3 } from 'three';
 import type { Ray } from 'three';
-import type { Foley } from '../../audio/foley.ts';
-import type { AudioGraph } from '../../audio/graph.ts';
 import { Machine } from '../../audio/machine.ts';
 import { Surroundings, placeOf } from '../../audio/room.ts';
 import { Street } from '../../audio/street.ts';
+import type { Scene, SceneKit } from '../../app/scene.ts';
 import { DOCK, Hands } from '../../hands/hands.ts';
 import { CarMachine } from '../../hands/machine.ts';
 import { loadModel } from '../../hands/model.ts';
 import type { Model } from '../../hands/model.ts';
-import type { Input } from '../../input/input.ts';
-import type { ControlSettings } from '../../input/settings.ts';
 import { loadGame, runFor, signals } from '../../sim/index.ts';
 import type { Game, GameEvent, Signals } from '../../sim/index.ts';
 import { aimAt } from '../camera/docks.ts';
@@ -35,7 +32,6 @@ import { DAYLIGHT, mixDaylight } from '../render/daylight.ts';
 import type { Daylight } from '../render/daylight.ts';
 import type { Slots } from '../render/palette.ts';
 import type { Opening } from '../render/place.ts';
-import type { Stage } from '../render/stage.ts';
 import { Cab } from './onebolt/cab.ts';
 import { Cabin } from './onebolt/cabin.ts';
 import type { Switch } from './onebolt/cab.ts';
@@ -96,18 +92,6 @@ const lightAt = (minute: number): Daylight =>
 /** Haze of a metre of air above the yard, twice what this morning has elsewhere. */
 const MIST = { value: 0.01 };
 
-export interface SceneKit {
-  readonly stage: Stage;
-  readonly input: Input;
-  readonly controls: ControlSettings;
-  readonly sound: AudioGraph;
-  readonly foley: Foley;
-  /** Where the folder `assets` is. */
-  readonly base: string;
-  /** Told a share from 0 to 1 while things arrive. */
-  arrived(share: number): void;
-}
-
 /** What the view keeps of itself in a save. */
 interface Place {
   nth: number;
@@ -134,7 +118,7 @@ function inShort(event: GameEvent): string {
   return [type, bolt ?? slot ?? on, (turn ?? to)?.toFixed(2)].filter((word) => word !== undefined).join(' ');
 }
 
-export class OneBolt {
+export class OneBolt implements Scene {
   readonly player: Player;
   readonly hands: Hands;
   readonly sabri: Sabri;
@@ -377,6 +361,13 @@ export class OneBolt {
     } else if (aim.what === 'bonnet') this.swing(!this.lid.shut);
     // From one place to another without a step back in between.
     else if (typeof aim.lean === 'string') player.goTo(aim.lean);
+  }
+
+  /** The ring sits on a bolt, the button is down, and nothing is pulled; or something is. */
+  get pull(): 'waits' | 'pulls' | null {
+    const { task, load } = this.hands.work;
+    if (task?.phase === 'swing') return 'pulls';
+    return task?.phase === 'on' && this.player.gestures.busy && Math.abs(load) < 0.25 ? 'waits' : null;
   }
 
   // ---- What there is left to do ---------------------------------------------------------------------
@@ -888,6 +879,16 @@ export class OneBolt {
     if (much === this.#bright) return;
     this.#bright = much;
     this.#shine();
+  }
+
+  /** The eye doesn't lean in by itself. */
+  set calm(on: boolean) {
+    this.hands.belting.calm = on;
+  }
+
+  /** The browser has let something be heard. */
+  wake(): void {
+    this.radio.wake();
   }
 
   /** For good: another one is about to be built. */
