@@ -90,6 +90,8 @@ export const TUNE = {
     dear: [0, -0.3, -0.4],
     /** You sent them home with it, or they went. */
     left: [-0.05, 0, -0.1],
+    /** They sat on that stool for an hour, or stood in front of a closed shutter. */
+    waited: [-0.04, -0.03, -0.2],
     /** "It'll hold. Not forever." */
     honest: [0, 0.08, 0.1],
     /** "No charge." And: "Nothing wrong with it", for a cup of tea. */
@@ -174,6 +176,8 @@ export const TUNE = {
   minutes: { open: 4, ask: 1, tea: 3, hand: 4 },
   /** Days somebody may expect of a patch you told them about, and of a repair. */
   promise: { patch: 5, repair: 8 },
+  /** What is no stronger than this and is still there afterwards brings nobody back. */
+  faint: 0.35,
 } as const;
 
 /** What can happen to somebody. */

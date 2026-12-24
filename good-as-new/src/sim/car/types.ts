@@ -795,6 +795,8 @@ export interface LiveState {
   /** Kilometres at which general wear was last added up. */
   worn: number;
   dice: number;
+  /** Minutes it has lived through already, with its owner, and the clock on the wall hasn't. */
+  ahead?: number;
   /** Null for a car that isn't on the loop. */
   road: OnTheRoad | null;
   hold: Hold;

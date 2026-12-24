@@ -28,7 +28,7 @@ import { twice, visitsIn, weeks, winks } from '../tests/words/chance.ts';
 import { autumn, Play, WET } from '../tests/words/play.ts';
 import type { Autumn, Heard } from '../tests/words/play.ts';
 
-/** A bit of cardboard under Fikret's belt, said to be as good as new. */
+/** Soap on Fikret's belt, said to be as good as new. */
 function packed(play: Play): Visit {
   const job = play.arrives('fikret', 'belt_slack');
   play.ask(job, 'when');
@@ -36,7 +36,7 @@ function packed(play: Play): Visit {
   play.look(job, 'belt');
   play.claim(job, 'belt', 'replace', 90);
   play.haggle(job, { shout: { after: 1, scenes: ['sabri.aloud.2', 'fikret.overhears.1'] } });
-  play.see('You send him for a walk, and fold a piece of cardboard under the old belt.');
+  play.see('You send him for a walk, and rub a piece of soap along the old belt.');
   play.do({ type: 'job.near', job: job.id, who: 'fikret', here: false });
   play.work(job, 'belt_slack', 'botch');
   play.hand(job, 'new');
@@ -84,7 +84,7 @@ const VISITS: readonly (readonly [title: string, play: (own: Autumn) => Heard[]]
     play.scene('fikret.leaves.1');
     return play.end('fikret', true);
   }],
-  ['Fikret. Cardboard, and "good as new"', (own) => {
+  ['Fikret. Soap, and "good as new"', (own) => {
     const play = new Play(7, own);
     packed(play);
     return play.end('fikret', true);
@@ -206,7 +206,7 @@ const VISITS: readonly (readonly [title: string, play: (own: Autumn) => Heard[]]
   ['Fikret. You tell him first. And how he comes after that', (own) => {
     const play = new Play(7, own);
     const old = play.before(() => packed(play));
-    play.see('There is cardboard under his belt, and he does not know. You lock up and walk to the rank.');
+    play.see('There is soap on his belt, and he does not know. You lock up and walk to the rank.');
     play.amends(old.id, 'money');
     play.see('He holds the lamp while you do it properly.');
     FAULTS['belt_slack']!.mend(at(play.own, old.car), 'belt');

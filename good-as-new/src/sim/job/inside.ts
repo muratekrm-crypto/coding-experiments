@@ -5,7 +5,7 @@ import type { CarRun } from '../car/run.ts';
 import type { CarContent, CarId, Driver, Grade, KindId, SlotId } from '../car/types.ts';
 import type { ClockState } from '../clock.ts';
 import type { Inside } from '../game.ts';
-import type { Action, Facts, LineId, Said, Sentence } from '../people/lines.ts';
+import type { Action, Facts, How, LineId, Said, Sentence } from '../people/lines.ts';
 import { characterOf, trust } from '../people/opinion.ts';
 import type { Trust } from '../people/opinion.ts';
 import type { Ask, Character, PeopleContent, PeopleState, PersonId, Proof } from '../people/types.ts';
@@ -21,9 +21,20 @@ export interface JobState {
 
 export type Amends = 'fix' | 'money' | 'sorry' | 'deny' | 'charge';
 
+export interface Agreed {
+  slot: SlotId;
+  action: Action;
+  grade: Grade;
+  price: number;
+}
+
 export type JobCommand =
-  /** Somebody stands in the door with a car that is already here. `since`: days it has been like this. */
-  | { type: 'job.open'; car: CarId; who?: PersonId; since?: number }
+  /**
+   * Somebody stands in the door with a car that is already here. `since`: days it has been like this.
+   * `how`: how they come, if that isn't what the road says. `agreed`: what it is and what it costs has
+   * been settled by others, so nobody shakes hands about it.
+   */
+  | { type: 'job.open'; car: CarId; who?: PersonId; since?: number; how?: How; agreed?: Agreed }
   /** Three questions a visit. */
   | { type: 'job.ask'; job: number; ask: Ask }
   | { type: 'job.tea'; job: number }
@@ -41,6 +52,10 @@ export type JobCommand =
   | { type: 'job.amends'; job: number; how: Amends }
   /** Somebody who knows cars opens the bonnet, before these people. */
   | { type: 'job.look'; car: CarId; by: PersonId; via: 'inspector' | 'mechanic'; before?: PersonId[] }
+  /** What you left loose comes off before they are out of the street. They turn round. */
+  | { type: 'job.rattle'; job: number }
+  /** They have had it done elsewhere, and nobody will stand at your door about it. */
+  | { type: 'job.away'; car: CarId }
   | { type: 'money.move'; amount: number; what: string };
 
 /** What a view may see of a handshake. */

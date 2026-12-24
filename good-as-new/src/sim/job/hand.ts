@@ -71,7 +71,9 @@ export function hand(game: Here, { job: id, say, slot = null }: { job: number; s
   job.truth = truthOf(run, job, game.content.prices, isShop(game, job));
   const told = claim.action === 'mend' || say === 'holds';
   job.promised = told ? TUNE.promise.patch : TUNE.promise.repair;
-  job.rest = sign !== undefined && (there || still(sign, notice(run, driverOf(game, person), []))) ? sign.what : null;
+  // An old car smells of petrol a little on every hill. That brings nobody back.
+  const felt = sign !== undefined && sign.strength > TUNE.faint;
+  job.rest = felt && (there || still(sign, notice(run, driverOf(game, person), []))) ? sign.what : null;
   job.outcome = 'running';
   const here = job.near;
   Object.assign(job, { stage: 'done', near: [] });

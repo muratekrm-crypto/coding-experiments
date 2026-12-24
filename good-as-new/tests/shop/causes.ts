@@ -24,7 +24,7 @@ export const PLAYS: Record<CauseId, Play> = {
       START, step('press the belt', /two fingers|no belt|hangs loose/), step('tell them the belt needs a new one, 70'), step('<haggle>'),
       step(`stop the engine; slacken the alternator bolts; fit a new belt; ${TIGHT}`), step('press the belt', /finger's breadth/), step('start it together: good as new'),
     ],
-    badly: [step('tell them the belt needs to be set, 60'), step('<haggle>'), step('stuff cardboard under the belt'), step('good as new')],
+    badly: [step('tell them the belt needs to be set, 60'), step('<haggle>'), step('rub soap on the belt'), step('good as new')],
   },
   alt_bearing: {
     well: [

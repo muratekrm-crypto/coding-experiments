@@ -1,0 +1,287 @@
+/** The rules of a day, one at a time. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { slice, whole } from '../../src/content/days.ts';
+import { demirkuyu } from '../../src/content/people/index.ts';
+import { createGame, dateOf } from '../../src/sim/index.ts';
+import { DAYS } from '../../src/sim/day/tune.ts';
+import { renew } from '../../tools/sim/hands.ts';
+import { at } from '../people/shop.ts';
+import { HABITS } from './habits.ts';
+import { play } from './play.ts';
+import { full, visit, week, Yard } from './yard.ts';
+
+test('twenty working days: Monday to Thursday and Saturday, inspection on 29 October, the end on New Year’s Eve', () => {
+  const dates = whole.days.map(({ on }) => dateOf(whole, on));
+  assert.equal(dates.length, 20);
+  dates.forEach(({ weekday }, i) => assert.equal(weekday, [0, 1, 2, 3, 5][i % 5]));
+  assert.deepEqual(dates[0], { day: 26, month: 9, weekday: 0 });
+  assert.deepEqual(dates[9], { day: 29, month: 10, weekday: 5 });
+  assert.deepEqual(dates[19], { day: 31, month: 12, weekday: 5 });
+  assert.equal(whole.days[9]!.inspector, 'rustu');
+  assert.ok(whole.sky.length >= whole.days.at(-1)!.on, 'a night without weather');
+});
+
+test('everything the plan wants can be built, or something in its place', () => {
+  for (const plan of [whole, slice]) {
+    for (const { id, causes, just = [], car } of plan.days.flatMap(({ visits }) => visits)) {
+      assert.ok(car === null || demirkuyu.town.cars[car] !== undefined, `${id}: no ${car}`);
+      for (const cause of [...causes, ...just]) {
+        const could = [cause, ...(plan.instead[cause] ?? [])];
+        assert.ok(could.some((one) => demirkuyu.causes[one] !== undefined), `${id}: ${cause}`);
+      }
+    }
+  }
+});
+
+test('what can’t be built yet is swapped, and the diary hears of it', () => {
+  const yard = new Yard(week([visit('gulizar', 'red', { causes: ['cv_worn'] })]));
+  yard.begin();
+  const [first] = yard.heard('day.swapped');
+  assert.deepEqual(first!.swaps.map(({ want }) => want), demirkuyu.cars['findik'] === undefined ? ['findik', 'cv_worn'] : ['cv_worn']);
+});
+
+test('no plan breaks what was fitted yesterday', () => {
+  const worn = { causes: ['points_worn'] };
+  const yard = new Yard(week([visit('fikret', 'taxi', worn)], [visit('fikret', 'taxi', { ...worn, at: 'noon' })])).begin();
+  const job = yard.greet();
+  const { points } = yard.state.cars['taxi']!.parts;
+  assert.ok(points!.wear > 0.7);
+  yard.agree(job, 60, { slot: 'points', action: 'replace' });
+  renew(at(yard.own, 'taxi'), 'points');
+  yard.serve(job);
+  yard.do({ type: 'day.end' });
+  yard.begin();
+  assert.deepEqual(yard.heard('day.swapped').at(-1)!.swaps.map(({ want }) => want), ['points_worn']);
+  assert.ok(yard.state.cars['taxi']!.parts['points']!.wear < 0.1, 'burnt again after a day');
+});
+
+test('across the street they find burnt points, and a melon', () => {
+  const yard = new Yard(week([visit('fikret', 'taxi', { causes: ['boot_roller'] })], [])).begin();
+  const job = yard.greet();
+  const { parts, strangers } = yard.state.cars['taxi']!;
+  assert.equal(strangers.length, 1);
+  // Not nearly as worn as anything else that is changed. But on a cold morning it is enough.
+  parts['points']!.wear = 0.62;
+  yard.do({ type: 'job.off', job: job.id });
+  yard.do({ type: 'day.end' });
+  assert.deepEqual(yard.heard('day.mended').at(-1)!.parts, ['points']);
+  assert.deepEqual(yard.state.cars['taxi']!.strangers, []);
+});
+
+test('a car at home lives every night once, and by the clock as soon as somebody has a hand on it', () => {
+  const game = createGame(demirkuyu, 1);
+  game.dispatch({ type: 'car.arrive', car: { id: 'cream', model: 'keklik', owner: 'hayri', odo: 80_000 } });
+  const car = game.state.cars['cream']!;
+  const evening = () => game.dispatch({ type: 'car.age', car: 'cream', days: 1, driver: demirkuyu.people['hayri']!.driver!, weather: [{ day: 20, night: 10, rain: 0 }] });
+  evening();
+  const before = JSON.stringify([car.parts, car.fluids, car.heat, car.battery, car.grime]);
+  game.dispatch({ type: 'clock.sleep' });
+  assert.equal(JSON.stringify([car.parts, car.fluids, car.heat, car.battery, car.grime]), before);
+  assert.ok(!('ahead' in car.live));
+  evening();
+  car.heat.engine = 80;
+  game.dispatch({ type: 'car.test', car: 'cream', by: 'you', test: { kind: 'dash' } });
+  game.dispatch({ type: 'clock.wait', minutes: 120 });
+  assert.ok(car.heat.engine < 60, `${car.heat.engine} °C after two hours in the shop`);
+});
+
+test('without a first morning there is no calendar', () => {
+  const game = createGame(demirkuyu, 1);
+  const before = JSON.stringify(game.state.days);
+  game.dispatch({ type: 'car.arrive', car: { id: 'cream', model: 'keklik', owner: 'hayri', odo: 80_000 } });
+  game.dispatch({ type: 'job.open', car: 'cream' });
+  game.dispatch({ type: 'job.off', job: 1 });
+  game.dispatch({ type: 'clock.sleep', days: 3 });
+  for (let i = 0; i < 60; i++) game.tick(1 / 60);
+  assert.equal(JSON.stringify(game.state.days), before);
+  assert.ok(game.drain().every(({ type }) => !/^(day|days|gap|rent)\./.test(type)));
+});
+
+test('nobody waits in an empty shop: the next one is there as soon as there is nothing left to do', () => {
+  const yard = new Yard(week([visit('hayri', 'cream'), visit('perihan', 'deluxe', { at: 'afternoon' })]), { passing: [] }).begin();
+  assert.equal(yard.at('door')?.who, 'hayri');
+  assert.ok(yard.state.clock.minute > 8 * 60, 'the clock has gone on to when they came');
+  yard.serve(yard.greet());
+  yard.look();
+  assert.equal(yard.at('door')?.who, 'perihan');
+  yard.serve(yard.greet());
+  yard.look();
+  assert.equal(yard.heard('day.quiet').length, 1);
+});
+
+test('nobody comes in the middle of a handshake, however late it gets', () => {
+  const yard = new Yard(week([visit('hayri', 'cream'), visit('perihan', 'deluxe')])).begin();
+  const job = yard.greet();
+  yard.do({ type: 'job.claim', job: job.id, slot: 'plug_1', action: 'clean', price: 100 });
+  assert.equal(job.stage, 'haggle');
+  yard.do({ type: 'clock.wait', minutes: 300 });
+  yard.look();
+  assert.equal(yard.at('door'), undefined);
+  assert.throws(() => yard.do({ type: 'day.end' }));
+  yard.do({ type: 'job.off', job: job.id });
+  yard.look();
+  assert.equal(yard.at('door')?.who, 'perihan');
+});
+
+test('two cars at once. The third sits down, and in the end goes across the street and is a little less yours', () => {
+  const yard = full('fikret', 'taxi');
+  const { id } = yard.at('door')!;
+  yard.do({ type: 'day.greet', visit: id });
+  const { until } = yard.at('stool')!;
+  assert.equal(yard.state.jobs.length, 2);
+  const { minute } = yard.state.clock;
+  const { word } = yard.state.people['fikret']!;
+  yard.do({ type: 'clock.wait', minutes: until - minute - 1 });
+  yard.look();
+  assert.equal(yard.at('stool')?.id, id, 'they said until when');
+  yard.do({ type: 'clock.wait', minutes: 2 });
+  yard.look();
+  assert.equal(yard.heard('day.gone').at(-1)?.why, 'tired');
+  assert.equal(yard.heard('day.across').at(-1)?.who, 'fikret');
+  assert.ok(yard.state.people['fikret']!.word < word);
+});
+
+test('whoever has come for company sits there all day', () => {
+  const yard = new Yard(week([visit('fikret', 'taxi'), visit('perihan', 'deluxe', { at: 'noon' }), visit('hayri', 'cream', { at: 'afternoon' })])).begin();
+  for (let i = 0; i < 2; i++) {
+    yard.agree(yard.greet());
+    yard.do({ type: 'day.rest' });
+    yard.look();
+  }
+  yard.greet();
+  yard.do({ type: 'clock.wait', minutes: 180 });
+  yard.look();
+  assert.equal(yard.at('stool')?.who, 'hayri');
+});
+
+test('“Could you come tomorrow?” works once', () => {
+  const yard = full('gulizar', 'red');
+  yard.do({ type: 'day.later', visit: yard.at('door')!.id });
+  assert.equal(yard.heard('day.gone').at(-1)?.why, 'tomorrow');
+  for (const { car } of yard.callers.filter(({ stage }) => stage === 'in')) yard.serve(yard.state.jobs.find((job) => job.car === car)!);
+  yard.do({ type: 'day.end' });
+  yard.begin();
+  const again = yard.callers.find(({ who }) => who === 'gulizar')!;
+  assert.equal(again.why, 'asked');
+  while (yard.at('door')?.who !== 'gulizar') {
+    yard.serve(yard.greet());
+    yard.look();
+  }
+  yard.do({ type: 'day.later', visit: again.id });
+  assert.equal(yard.heard('day.gone').at(-1)?.why, 'no');
+  assert.equal(yard.heard('day.across').at(-1)?.who, 'gulizar');
+});
+
+test('after six nobody else comes, and they come in the morning instead', () => {
+  const yard = new Yard(week([visit('hayri', 'cream'), visit('perihan', 'deluxe', { at: 'evening' })], [])).begin();
+  yard.agree(yard.greet());
+  yard.do({ type: 'clock.wait', minutes: DAYS.lastCall - yard.state.clock.minute });
+  yard.look();
+  const [gone] = yard.heard('day.gone');
+  assert.deepEqual([gone!.who, gone!.why, gone!.late], ['perihan', 'late', true]);
+  yard.serve(yard.state.jobs[0]!);
+  yard.do({ type: 'day.end' });
+  yard.do({ type: 'day.begin' });
+  assert.ok(yard.callers.some(({ who }) => who === 'perihan'));
+});
+
+test('a car that isn’t finished is there in the morning, with its job as it was', () => {
+  const yard = new Yard(week([visit('hayri', 'cream')], [])).begin();
+  const job = yard.greet();
+  yard.agree(job);
+  yard.do({ type: 'day.end' });
+  const [stays] = yard.heard('day.stays');
+  assert.equal(stays!.who, 'hayri');
+  assert.equal(job.stage, 'work');
+  yard.begin();
+  const caller = yard.callers.find(({ why }) => why === 'unfinished')!;
+  assert.equal(caller.job, job.id);
+  assert.equal(caller.stage, stays!.here ? 'in' : 'door');
+  if (!stays!.here) assert.equal(yard.greet().id, job.id);
+  yard.serve(yard.state.jobs.find(({ id }) => id === job.id)!);
+  assert.equal(yard.state.jobs.find(({ id }) => id === job.id)!.stage, 'done');
+});
+
+test('whoever finds no place comes on another day of the same week, or never does', () => {
+  const crowd = ['hayri', 'perihan', 'fikret'].map((who, i) => visit(who, ['cream', 'deluxe', 'taxi'][i]!));
+  const later = visit('rustu', 'seven', { at: 'evening' });
+  const moved = new Yard(week([...crowd, later], [])).day();
+  moved.begin();
+  assert.ok(moved.callers.some(({ who, why }) => who === 'rustu' && why === 'plan'));
+  const [monday, tuesday] = week([...crowd, later], []);
+  const never = new Yard([monday!, { ...tuesday!, on: 8 }]).day();
+  while (never.days.stage === 'gap') never.do({ type: 'day.pass' });
+  never.begin();
+  assert.ok(!never.callers.some(({ who }) => who === 'rustu'));
+  assert.ok(never.days.done.includes(later.id));
+});
+
+test('an empty day isn’t one: somebody nobody knows turns in', () => {
+  const yard = new Yard(week([])).begin();
+  assert.equal(yard.callers.length, DAYS.least);
+  assert.ok(yard.callers.every(({ who, why }) => why === 'lost' && demirkuyu.people[who] === undefined));
+});
+
+test('and if hardly anybody trusts you, Doktor Cengiz has oil changes he doesn’t want to do', () => {
+  const yard = new Yard(week([]));
+  for (const one of Object.values(yard.state.people)) Object.assign(one, { word: 0.1, hands: 0.1 });
+  yard.begin();
+  assert.ok(yard.callers.some(({ why }) => why === 'sent'));
+  const job = yard.greet();
+  assert.deepEqual([job.stage, job.price], ['work', whole.errand.price], 'there is nothing to haggle about');
+});
+
+test('rent: a week’s time, and then you do something for it', () => {
+  const yard = new Yard(week({ rent: 90 }, { rent: 90 }, { rent: 90 }, {}), { tin: 0 });
+  const evening = (): void => { yard.do({ type: 'day.begin' }); yard.do({ type: 'day.end' }); };
+  evening();
+  assert.deepEqual(yard.days.rent.owed, [90]);
+  assert.equal(yard.heard('rent.owed').length, 1);
+  evening();
+  assert.deepEqual(yard.days.rent.owed, [90], 'one Saturday is worth a night of bolts');
+  assert.equal(yard.heard('rent.worked').at(-1)?.what, 'bolts');
+  yard.do({ type: 'day.begin' });
+  assert.throws(() => yard.do({ type: 'rent.pay' }), /not enough/);
+  yard.do({ type: 'money.move', amount: 200, what: 'job' });
+  yard.do({ type: 'rent.pay' });
+  assert.deepEqual([yard.state.money, yard.days.rent.owed.length, yard.days.rent.today], [110, 0, 90], 'the oldest first');
+  yard.do({ type: 'rent.work', what: 'oil' });
+  yard.do({ type: 'day.end' });
+  yard.do({ type: 'day.begin' });
+  assert.ok(yard.callers.some(({ why }) => why === 'rent'), 'an oil change instead of rent');
+});
+
+test('weeks go by one day at a time, and nothing else can be done meanwhile', () => {
+  const [monday, next] = week([visit('hayri', 'cream')], []);
+  const yard = new Yard([monday!, { ...next!, on: 15 }]).day();
+  assert.equal(yard.days.stage, 'gap');
+  assert.throws(() => yard.do({ type: 'day.begin' }));
+  for (let left = 13; left >= 0; left--) {
+    yard.do({ type: 'day.pass' });
+    assert.equal(yard.heard('gap.day').at(-1)!.left, left);
+  }
+  assert.equal(yard.days.stage, 'shut');
+  assert.throws(() => yard.do({ type: 'day.pass' }));
+  yard.begin();
+  assert.equal(yard.state.clock.day, 15);
+});
+
+test('the inspector looks into the cars you have had, and everybody in the queue sees it', () => {
+  const yard = new Yard(week([visit('hayri', 'cream'), visit('perihan', 'deluxe', { at: 'noon' })], { visits: [], inspector: 'rustu' })).day();
+  yard.begin();
+  assert.deepEqual([...yard.days.queue].sort(), ['cream', 'deluxe']);
+  yard.do({ type: 'day.inspect', car: 'cream' });
+  assert.deepEqual(yard.days.queue, ['deluxe']);
+  assert.throws(() => yard.do({ type: 'day.inspect', car: 'cream' }));
+  yard.do({ type: 'day.end' });
+  assert.equal(yard.heard('day.inspected').length, 2, 'what nobody has looked at he does before he goes');
+});
+
+test('the slice is a Monday and the Monday after it', () => {
+  const { own } = play(HABITS.crooked, 1, { content: { ...demirkuyu, plan: slice } });
+  assert.deepEqual(own.heard.flatMap((event) => (event.type === 'day.began' ? [event.date] : [])), [{ day: 26, month: 9, weekday: 0 }, { day: 3, month: 10, weekday: 0 }]);
+  const back = own.heard.filter((event) => event.type === 'day.arrives' && event.why === 'back');
+  assert.ok(back.length >= 1, 'nobody has come back in the rain');
+  assert.equal(own.game.state.days.stage, 'over');
+});

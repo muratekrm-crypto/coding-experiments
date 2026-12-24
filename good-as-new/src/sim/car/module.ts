@@ -113,6 +113,13 @@ export function runOf(game: Here, id: CarId): CarRun {
   return run;
 }
 
+/** Somebody has a hand on it. From here on it lives by the clock on the wall again. */
+function atHand(game: Here, id: CarId): CarRun {
+  const run = runOf(game, id);
+  delete run.live.ahead;
+  return run;
+}
+
 /** Adds a line to the log. The same thing done again right away only counts up. */
 function write(game: Here, car: CarState, line: Omit<LogLine, 'day' | 'minute'>): void {
   const { day, minute } = game.state.clock;
@@ -205,7 +212,7 @@ function takes({ content: { minutes } }: Here, act: Act): number | undefined {
 
 /** Every act goes the same way: do it, tell everybody, write it down. */
 function doIt(game: Here, command: Act & { car: CarId; by: Who }): void {
-  const run = runOf(game, command.car);
+  const run = atHand(game, command.car);
   const { car: id, by } = command;
   const cost = takes(game, command);
   if (command.type === 'car.test') {
@@ -244,7 +251,7 @@ export const cars: Module<CarShape, CarsState> = {
       game.emit({ type: 'car.left', car });
     },
     'car.wake': (game, { car, awake }) => {
-      carOf(game, car).live.awake = awake;
+      atHand(game, car).live.awake = awake;
     },
     'car.world': (game, { car, ambient, rain, slope, cargo }) => {
       const { heat, live } = carOf(game, car);
@@ -257,7 +264,7 @@ export const cars: Module<CarShape, CarsState> = {
       breaks(carOf(game, car), game.rng('causes'));
     },
     'car.road': (game, { car, by, go }) => {
-      const run = runOf(game, car);
+      const run = atHand(game, car);
       const { road } = run.live;
       if (go === 'out') {
         setOut(run);
@@ -267,15 +274,17 @@ export const cars: Module<CarShape, CarsState> = {
       else if (road.turning === 0) road.turning = 1;
     },
     'car.finger': (game, { car, on }) => {
-      const run = runOf(game, car);
+      const run = atHand(game, car);
       if (on !== null) slotSpec(run, on);
       run.live.finger = on;
     },
-    'car.hold': (game, { car, hold }) => ask(runOf(game, car), hold),
+    'car.hold': (game, { car, hold }) => ask(atHand(game, car), hold),
     'car.age': (game, { car, days, driver, weather }) => {
       const who = game.content.drivers[driver];
       if (who === undefined) throw new Error(`Nobody knows the driver '${driver}'`);
+      const { live } = carOf(game, car);
       const troubles = ageCar(carOf(game, car), game.content, days, who, weather);
+      live.ahead = (live.ahead ?? 0) + days * 24 * 60;
       for (const { what } of troubles) write(game, carOf(game, car), { by: driver, act: what.type, on: 'slot' in what ? what.slot : undefined });
       game.emit({ type: 'car.aged', car, troubles });
     },
@@ -301,7 +310,13 @@ export const cars: Module<CarShape, CarsState> = {
     const { passed } = event as ClockEvent;
     for (const [id, { live }] of Object.entries(game.state.cars)) {
       // Whoever is out driving lives through every second of it.
-      if (live.road === null) wait(runOf(game, id), passed * 60);
+      if (live.road !== null) continue;
+      const { ahead = 0 } = live;
+      if (ahead > passed) live.ahead = ahead - passed;
+      else {
+        delete live.ahead;
+        if (passed > ahead) wait(runOf(game, id), (passed - ahead) * 60);
+      }
     }
   },
 };

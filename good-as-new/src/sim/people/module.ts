@@ -3,6 +3,7 @@
  * what happens to them from the jobs and never look into a car.
  */
 import type { ClockEvent, ClockState } from '../clock.ts';
+import type { DayEvent } from '../day/types.ts';
 import type { Happening, Inside, Module } from '../game.ts';
 import type { JobEvent, JobState } from '../job/inside.ts';
 import type { Finding, Gap } from '../job/types.ts';
@@ -110,6 +111,12 @@ function truth(game: Here, at: PersonState, { job, who, owner, what, via, before
   }
 }
 
+/** Nobody likes to be sent away. Those who come tomorrow have been asked, and that is something else. */
+function gone({ state }: Here, { who, why }: Extract<DayEvent, { type: 'day.gone' }>): void {
+  const at = state.people[who];
+  if (at !== undefined && (why === 'tired' || why === 'no' || why === 'shut')) feel(at, 'waited');
+}
+
 /** The night is over. Moods have settled, and everybody has had tea with somebody. */
 function morning(game: Here, days: number): void {
   const { state, content } = game;
@@ -161,6 +168,7 @@ export const people: Module<PeopleShape, PeopleState> = {
       const { minute, passed } = event as ClockEvent;
       const days = Math.ceil((passed - minute) / (24 * 60));
       if (days > 0) morning(game, days);
-    } else hear(game, event as JobEvent);
+    } else if (event.type === 'day.gone') gone(game, event as Extract<DayEvent, { type: 'day.gone' }>);
+    else hear(game, event as JobEvent);
   },
 };

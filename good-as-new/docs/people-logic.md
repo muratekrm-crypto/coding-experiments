@@ -27,6 +27,13 @@ people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip �
 5. Inspection: `job.look { car, by: 'rustu', via: 'inspector', before: [everybody in the queue] }`.
 6. A passer-by: `people.meet { id }`, then as everybody. Buying parts: `money.move`.
 
+`src/sim/day/` does all of this now ([days-logic.md](days-logic.md)). What it needed from here is there for anybody:
+
+- `job.open { how }`: they come pushed, towed or on foot although the car would roll. `job.open { agreed: { slot, action, grade, price } }`: nobody shakes hands, the work can begin.
+- `job.rattle { job }`: what you left loose comes off in the next street, and they are due again today.
+- `job.away { car }`: somebody else has mended it, and nobody stands in your door about it any more.
+- `people` hears `day.gone`. Whoever sat on a stool for nothing or found the shutter down feels `waited`.
+
 A comeback is settled with `job.amends { job: job.back, how }`. `fix` makes the visit one you owe: work, then `job.hand`. `money` gives back what they paid, or for a bill that was only too high, what was too much. `sorry` is enough for those who wanted to hear it, once. `deny` and `charge` are possible. It also works before they know anything.
 
 ## 3. What came out of it
@@ -66,6 +73,7 @@ All in `src/sim/people/tune.ts` unless it says otherwise.
 | when they stay away, wait, sit, give | `street` | .3 · watch below .33 · overnight from .6 · credit .53 · coin .56 · gift .7 |
 | when the shoe flies | `street.shoe` | 2 lies you haven't made good, each known to 3 |
 | how long something has to last | `promise` | patch 5 days, repair 8 |
+| what is too little to come back for | `faint` | whatever is no stronger than .35: every old car smells of petrol on a hill |
 | what things cost | `content/prices.ts` | labour 50 / 125 / 400, patch 40, a look 10 |
 
 After turning one: `npm run check`, then `node tools/sim/people.ts` with `telling`, `haggling`, `month` or `street`.

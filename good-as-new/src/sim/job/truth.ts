@@ -29,7 +29,7 @@ export function badness(run: CarRun, slot: SlotId): number {
   const { belt } = run.spec;
   // Where a gasket has burnt isn't a setting.
   const off = adjust === undefined || adjust.unit === 'port' ? 0 : Math.abs(own.adjust - adjust.right) / (adjust.high - adjust.low);
-  const slack = slot === belt.arm && tension(run) < 0.7 * belt.right ? 0.5 : 0;
+  const slack = slot === belt.arm && tension(run) < 0.7 ? 0.5 : 0;
   const loose = (run.plan.bolts.get(slot) ?? []).some((id) => isLoose(run, id)) ? 0.5 : 0;
   return clamp(Math.max(
     own.wear > 0.4 ? own.wear : 0, own.damage > 0.12 ? own.damage : 0, own.dirt > 0.35 ? own.dirt : 0,

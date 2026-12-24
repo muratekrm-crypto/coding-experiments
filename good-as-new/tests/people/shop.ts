@@ -5,7 +5,7 @@
  */
 import { demirkuyu } from '../../src/content/people/index.ts';
 import { createGame } from '../../src/sim/index.ts';
-import type { Act, Action, CarId, CauseId, Command, Game, GameEvent, PersonId, SlotId, Visit, Weather } from '../../src/sim/index.ts';
+import type { Act, Action, CarId, CauseId, Command, Game, GameEvent, PersonId, PlaceKind, SlotId, Visit, Weather } from '../../src/sim/index.ts';
 import { fill, manage, renew, takeOff, tighten, work } from '../../tools/sim/hands.ts';
 
 export const DRY: readonly Weather[] = [{ day: 24, night: 14, rain: 0 }];
@@ -46,9 +46,9 @@ const worst = (slots: readonly SlotId[], what: 'damage' | 'dirt' | 'adjust') => 
   return slots.reduce((a, b) => (parts[b]![what] > parts[a]![what] ? b : a));
 };
 /** Does something, and then everything that had to be done before it the other way round. */
-const properly = (game: Game, act: Act): void => work(game, ...manage(game, act));
+export const properly = (game: Game, act: Act): void => work(game, ...manage(game, act));
 /** Whatever holds this and has shaken loose or fallen into the road. */
-function snug(game: Game, slot: SlotId): void {
+export function snug(game: Game, slot: SlotId): void {
   const { model, bolts } = game.state.cars['car']!;
   for (const [bolt, { holds }] of Object.entries(game.content.cars[model]!.bolts)) {
     if (!holds.includes(slot)) continue;
@@ -56,7 +56,7 @@ function snug(game: Game, slot: SlotId): void {
     if (bolts[bolt]!.turn < 0.8) properly(game, { type: 'bolt.turn', bolt, to: 1 });
   }
 }
-const patch = (material: string, place: 'tube' | 'gap' | 'joint' | 'contact', tie?: string) => (game: Game, slot: SlotId): void =>
+export const patch = (material: string, place: PlaceKind, tie?: string) => (game: Game, slot: SlotId): void =>
   properly(game, { type: 'patch.put', slot, material, place, care: 0.8, ...(tie === undefined ? {} : { tie }) });
 
 export interface Fault {
@@ -72,7 +72,7 @@ export interface Fault {
 
 export const FAULTS: Record<CauseId, Fault> = {
   belt_slack: {
-    slot: () => 'belt', action: 'replace', look: true, botch: patch('card', 'gap'),
+    slot: () => 'belt', action: 'replace', look: true, botch: patch('soap', 'gap'),
     mend(game) { renew(game, 'belt'); tighten(game, 11); },
   },
   alt_bearing: {

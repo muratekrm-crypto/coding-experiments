@@ -5,10 +5,12 @@ import type { Saying } from '../people/tell.ts';
 import { TUNE } from '../people/tune.ts';
 import type { PersonId } from '../people/types.ts';
 import { complain, grumble, owe } from './back.ts';
-import { carOf, driverOf, isOwner, isShop, jobOf, said, trustOf, who } from './inside.ts';
+import { agree } from './deal.ts';
+import { carOf, driverOf, isOwner, isShop, jobOf, kindOf, said, trustOf, who } from './inside.ts';
 import type { Here, JobCommand } from './inside.ts';
 import { asItCame } from './truth.ts';
 import type { Job } from './types.ts';
+import { fairPrice } from './worth.ts';
 
 type On<T extends JobCommand['type']> = Extract<JobCommand, { type: T }>;
 
@@ -16,7 +18,7 @@ const QUESTIONS = 3;
 
 const speak = (game: Here, id: PersonId, { line, facts }: Saying, job: number): void => said(game, id, line, facts, job);
 
-export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ?? '', since }: On<'job.open'>): void {
+export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ?? '', since, how, agreed }: On<'job.open'>): void {
   const { state } = game;
   if (state.jobs.some((one) => one.car === car && one.stage !== 'done')) throw new Error(`The car '${car}' is already in the shop`);
   const run = carOf(game, { car });
@@ -46,7 +48,7 @@ export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ??
 
   // You have asked them to come, so there is nothing to talk about.
   if (due?.asked) owe(game, job);
-  else if (due !== null) complain(game, job, due);
+  else if (due !== null) complain(game, job, { ...due, how: how ?? due.how });
   else if (last === undefined) said(game, id, 'arrive.first', {}, job.id);
   else if (!grumble(game, job, last)) said(game, id, 'arrive.again', { visits: visits.length, days: day - last.opened.day, well: last.outcome === 'held' || last.outcome === 'running' }, job.id);
 
@@ -58,6 +60,10 @@ export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ??
   }
   if (leaves) said(game, id, 'arrive.leaves', {}, job.id);
   else if (word < TUNE.street.watches) said(game, id, 'arrive.watches', {}, job.id);
+  if (agreed === undefined) return;
+  const part = kindOf(run, agreed.slot);
+  job.claim = { ...agreed, part, fair: fairPrice(game.content.prices, part, agreed.action, agreed.grade) };
+  agree(game, job, agreed.price);
 }
 
 /** Days since the first time, as far as the road remembers. Otherwise since about a week, or since they had it from you. */

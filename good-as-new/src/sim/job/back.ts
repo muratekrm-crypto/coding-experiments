@@ -106,7 +106,7 @@ function mine(game: Here, job: Job, { what }: Trouble): SlotId | null | undefine
 export function road(game: Here, { car, troubles }: Extract<CarEvent, { type: 'car.aged' }>): void {
   const { state: { desk, jobs, clock: { day } } } = game;
   if (troubles.length > 0) desk.roads[car] = [...(desk.roads[car] ?? []), ...troubles.map((one) => ({ ...one, day: day + one.day }))].slice(-20);
-  const out = jobs.filter((job) => job.car === car && isOut(job) && ['running', 'held', 'found out'].includes(job.outcome));
+  const out = jobs.filter((job) => job.car === car && isOut(job) && (['running', 'held', 'found out'].includes(job.outcome) || isStillIn(game, job)));
   for (const job of out.reverse()) {
     for (const trouble of troubles) {
       const slot = mine(game, job, trouble);
@@ -117,6 +117,10 @@ export function road(game: Here, { car, troubles }: Extract<CarEvent, { type: 'c
   }
 }
 
+/** You were sorry, and they left it at that. It is still in there. */
+const isStillIn = (game: Here, job: Job): boolean =>
+  job.outcome === 'settled' && job.sorry && Object.keys(job.patched).some((slot) => carOf(game, job)!.car.parts[slot]!.patch !== null);
+
 function wentWrong(game: Here, job: Job, trouble: Trouble, slot: SlotId | null): void {
   const { day } = game.state.clock;
   const run = carOf(game, job)!;
@@ -126,6 +130,7 @@ function wentWrong(game: Here, job: Job, trouble: Trouble, slot: SlotId | null):
   // With the bonnet up at the roadside you see what you never looked for, and what broke is in your hand.
   const eyes = sees(run, job, person, TUNE.hides.roadside);
   const found = job.truth.filter((one) => one.what !== 'dear' && (one.slot === slot || eyes.includes(one)));
+  if (job.outcome === 'settled') job.outcome = 'found out';
   const wasOut = job.outcome === 'found out';
   reveal(game, job, job.who, found, 'road');
   if (job.outcome === 'found out') {
@@ -199,6 +204,20 @@ export function look(game: Here, { car, by, via, before = [] }: { car: string; b
     reveal(game, job, by, found, via, before);
     reveal(game, job, job.who, found, via);
   }
+}
+
+/** A wheel nut on the road, a hose that hangs down. You don't need a nose for that, and they aren't far yet. */
+export function rattle(game: Here, { job: id }: { job: number }): void {
+  const job = jobOf(game, id);
+  reveal(game, job, job.who, job.truth.filter(({ what }) => what === 'loose'), 'road');
+  const visit = game.state.desk.due.find((one) => one.job === id && one.about === 'loose');
+  if (visit !== undefined) visit.day = game.state.clock.day;
+}
+
+/** Whatever they had to say to you, they have said it to somebody else. */
+export function away({ state: { desk } }: Here, { car }: { car: string }): void {
+  desk.due = desk.due.filter((one) => one.car !== car);
+  delete desk.roads[car];
 }
 
 const before = (game: Here, old: Job, slot: SlotId | null, how: How) => ({

@@ -8,6 +8,8 @@ import type { CarCommand, CarEvent, CarsState } from './car/module.ts';
 import type { CarContent } from './car/types.ts';
 import { clock } from './clock.ts';
 import type { ClockCommand, ClockEvent, ClockState } from './clock.ts';
+import { days } from './day/module.ts';
+import type { DayCommand, DayContent, DayEvent, DaysState } from './day/types.ts';
 import { drive as driving } from './drive/module.ts';
 import type { DriveCommand, DriveEvent, DriveState } from './drive/module.ts';
 import { resume, start } from './game.ts';
@@ -20,13 +22,13 @@ import type { PeopleCommand, PeopleEvent } from './people/module.ts';
 import type { PeopleContent, PeopleState } from './people/types.ts';
 
 /** They tick and hear in this order. */
-const MODULES: readonly AnyModule[] = [clock, cars, job, people, driving];
+const MODULES: readonly AnyModule[] = [clock, cars, job, people, driving, days];
 
-export interface GameState extends Base, ClockState, CarsState, JobState, PeopleState, DriveState {}
-export type Command = ClockCommand | CarCommand | JobCommand | PeopleCommand | DriveCommand;
-export type GameEvent = ClockEvent | CarEvent | JobEvent | PeopleEvent | DriveEvent;
-/** Without people it is a game about cars alone, which is all that most tests and benches need. */
-export type Content = CarContent & Partial<PeopleContent & { prices: Prices }>;
+export interface GameState extends Base, ClockState, CarsState, JobState, PeopleState, DriveState, DaysState {}
+export type Command = ClockCommand | CarCommand | JobCommand | PeopleCommand | DriveCommand | DayCommand;
+export type GameEvent = ClockEvent | CarEvent | JobEvent | PeopleEvent | DriveEvent | DayEvent;
+/** Without people it is a game about cars alone, which is all that most tests and benches need. Without a plan nobody begins a day. */
+export type Content = CarContent & Partial<PeopleContent & { prices: Prices } & DayContent>;
 export type Game = AnyGame<GameState, Command, GameEvent, Content>;
 
 export const createGame = (content: Content, seed: number): Game => start(MODULES, content, seed);
@@ -51,6 +53,8 @@ export { describeCar, observe } from './car/observe/index.ts';
 export type { Beat, Cranking, Dash, Heard, Lying, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './car/observe/index.ts';
 export type { Noise, NoiseKind, Signals, Sync } from './car/signals.ts';
 export type * from './car/types.ts';
+export { dateOf, nextOf, skyOf, today } from './day/calendar.ts';
+export type * from './day/types.ts';
 export type { Drive } from './drive/module.ts';
 export { drivePace } from './drive/pace.ts';
 export { ask as askOf, setOut } from './drive/trip.ts';

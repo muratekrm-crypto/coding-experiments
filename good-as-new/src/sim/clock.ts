@@ -12,6 +12,8 @@ export interface Clock {
   day: number;
   /** Since midnight. */
   minute: number;
+  /** Only while somebody works on their own time. */
+  aside?: true;
 }
 
 export interface ClockState {
@@ -22,7 +24,12 @@ export type ClockCommand =
   /** Sit down with a tea until so much time has passed. */
   | { type: 'clock.wait'; minutes: number }
   /** Close the shutter. The next thing that happens is the morning, or a morning some days later. */
-  | { type: 'clock.sleep'; days?: number };
+  | { type: 'clock.sleep'; days?: number }
+  /**
+   * Doktor Cengiz on the other side of the street, or you on a Sunday: until this is over, whatever is
+   * done takes nobody's working day. Whoever begins it ends it before they let go of the game.
+   */
+  | { type: 'clock.aside'; on: boolean };
 
 export type ClockEvent =
   /** `passed` minutes went by, in the shop and for everything standing in it. */
@@ -56,8 +63,12 @@ export const clock: Module<ClockShape> = {
       const { minute } = game.state.clock;
       game.emit(pass(game.state.clock, Math.max(1, Math.round(days)) * DAY + OPENS - minute));
     },
+    'clock.aside': ({ state: { clock } }, { on }) => {
+      if (on) clock.aside = true;
+      else delete clock.aside;
+    },
   },
   hear(game, event: Happening) {
-    if (event.minutes !== undefined && event.minutes > 0) game.emit(pass(game.state.clock, event.minutes));
+    if (event.minutes !== undefined && event.minutes > 0 && game.state.clock.aside !== true) game.emit(pass(game.state.clock, event.minutes));
   },
 };

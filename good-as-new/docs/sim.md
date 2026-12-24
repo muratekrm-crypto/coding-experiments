@@ -22,7 +22,7 @@ command ─▶ game.ts ─▶ module: clock · car · drive ──────�
 - **The drive** (`src/sim/drive/`). `trip.ts` puts a car on the loop and takes it off, `wheel.ts` is whoever drives it for one step (keeps the lane, slows for bends, shifts, stops at the light, turns round), `pace.ts` a sensible foot for bots and tests, `lap.ts` a whole round heard place by place, `glide.ts` the few stretches an owner's memory needs. `drive.hold` changes only what it names; `gear: null` gives the gears back to the car.
 - **The road** is data (`content/places/loop.ts`): two lanes, each a closed line with a point at every metre (`at`, `pace`, `surface`, room to the `left` and `right`), named `places`, single `bumps`, and `surfaces` with how rough they are. `car/lane.ts` reads it; nothing else looks into it.
 - **Five numbers carry the feel:** `Signals.ride` has `bump` (front, rear), `sway`, `surge` in m/s² and `roll`, `pitch` in radians, `lift` in metres for whoever draws the body. To the right, forwards, up, leaning right and nose down are positive. The pipe, the bottle, the spanner live from these and are never told to make a noise: they run out of room. Dampers, tyres and joints can do the same: change an `AxleSpec` by what the parts have lost, in one place, `rideStep`.
-- **Time.** An act takes minutes (`minutes` in `content/cars/index.ts`); its event moves the clock; everything that isn't awake lives by `clock.moved`. Only a car with `live.awake` is ticked.
+- **Time.** An act takes minutes (`minutes` in `content/cars/index.ts`); its event moves the clock; everything that isn't awake lives by `clock.moved`. Only a car with `live.awake` is ticked. `clock.wait {minutes}` is a tea, `clock.sleep {days}` ends at eight in the morning. Between `clock.aside {on: true}` and `{on: false}` acts take nobody's working day: Cengiz at night, you on a Sunday. Whoever opens that closes it within the same command.
 - **Hearing.** A noise starts at a node; `reach` is the best way through the `links` of the metal, shares multiplied. Ears hear the nodes that give sound to the air, the rod hears one node, and what is far below the loudest is drowned.
 
 **Units.** °C · bar above the air outside · V, A · N, Nm · W · km · mm · litres a minute · km/h in wishes and signals, m/s inside · crank 0 to 2 turns, 0 is cylinder 1 firing. A part has `wear`, `damage`, `dirt` from 0 to 1 and `adjust` in the unit of its kind (`kinds.ts` says what each means). A bolt's `turn`: 0 out, 1 right, 1.4 stripped. `loud`: 0 to 1 at the source; a healthy car stays below 0.1 at the rod.
@@ -35,7 +35,7 @@ command ─▶ game.ts ─▶ module: clock · car · drive ──────�
 - **A system** (brakes, wheels, joints): a file in `machine/` with `slow` and `show`, a line in `SYSTEMS`, its slots by name in the spec. What the next step needs goes into `LiveState`, nothing into the run.
 - **A way of testing:** `Test` and `Observation` in `observe/types.ts`, a case in `observe/index.ts`. The compiler then asks for its words in `describe.ts`. Add it to `TRIALS`, and to `STEPS` the smallest difference nobody could miss. Compare two copies side by side when something is done to the car, so that chance cancels out.
 - **A material:** a row in `content/materials.ts`. Where it works follows from its numbers.
-- **A module** (people, jobs, days): its own folder with a `Module`: `init` for its keys of the state, `commands`, and if needed `tick` and `hear`. Then its place in `MODULES` and its types in `sim/index.ts`. `clock.ts` is the smallest example. A module changes only its own keys; to do something to a car it uses `send`.
+- **A module** (people, jobs, days with their rent): its own folder with a `Module`: `init` for its keys of the state, `commands`, and if needed `tick` and `hear`. Then its place in `MODULES` and its types in `sim/index.ts`. `clock.ts` is the smallest example. A module changes only its own keys; to do something to a car it uses `send`.
 
 ## 3. Constants worth tuning
 
@@ -82,7 +82,7 @@ After turning one: `npm run check`, then read `node tools/sim/fairness.ts` (caus
 
 - `state.rng` is a record, one number per purpose: a stream's memory has to be saved. Every car has dice of its own in `live.dice`, so one car never changes another's luck.
 - `ageCar` takes all of `CarContent`, because kinds and materials matter on the road as well. It returns `Trouble`s: what, which day, after how many km, in rain or not, how often, and what they did about it. `diary.ts` tells them.
-- Cars at home hear the clock too: standing changes next to nothing. Their driving comes from `car.age`.
+- Cars at home hear the clock too. `car.age` lives whole days, nights included, so it leaves the car `live.ahead` of the clock by as many minutes: these pass without it, or until somebody has a hand on the car.
 - `heat` has `rad`, `exhaust` and `soak` (how much hotter the iron round the fire is than the water) besides `engine` and `ambient`.
 - `valve_1` to `valve_8` are slots nobody can reach yet. A tappet set too tight has to burn something.
 - `engine.spark` is degrees late by timing and by points together. It used to know the timing only.

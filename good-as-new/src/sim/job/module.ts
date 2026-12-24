@@ -5,7 +5,7 @@
 import type { CarEvent } from '../car/module.ts';
 import type { ClockEvent } from '../clock.ts';
 import type { Happening, Module } from '../game.ts';
-import { amends, look, morning, road } from './back.ts';
+import { amends, away, look, morning, rattle, road } from './back.ts';
 import { claim, leave, shake, show } from './deal.ts';
 import { hand } from './hand.ts';
 import { isOwner, jobOf, pay } from './inside.ts';
@@ -58,7 +58,7 @@ export const job: Module<JobShape, JobState> = {
     'job.open': open, 'job.ask': ask, 'job.tea': tea, 'job.near': near,
     'job.claim': claim, 'job.show': show, 'job.shake': shake, 'job.hand': hand,
     'job.off': (game, { job: id }) => leave(game, jobOf(game, id)),
-    'job.amends': amends, 'job.look': look,
+    'job.amends': amends, 'job.look': look, 'job.rattle': rattle, 'job.away': away,
     'money.move': (game, { amount, what }) => pay(game, amount, what),
   },
   hear(game, event: Happening) {

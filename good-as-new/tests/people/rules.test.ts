@@ -348,6 +348,23 @@ scene('an honest patch that dies early is forgiven, and still has to be mended',
   return [one];
 });
 
+scene('a repair that doesn’t last is held against your hands, and not against your word', () => {
+  const one = new Scene('fikret', 'hose_split');
+  const slot = one.slot('hose_split');
+  one.look(slot);
+  one.agree(slot, 'replace', 70);
+  one.mend('hose_split', slot);
+  one.say('new');
+  assert.deepEqual(one.gaps, []);
+  const { hands, word } = one.person;
+  // You had the bonnet open, and the one below it was next.
+  Object.assign(one.state.cars[one.car]!.parts['hose_bottom']!, { wear: 0.95, damage: 0.5 });
+  returned(one);
+  assert.equal(one.find('comeback.repair_failed')!.part, 'hose');
+  assert.ok(one.person.hands < 0.8 * hands && one.person.word > 0.9 * word);
+  return [one];
+});
+
 scene('every way of making good is worth something, and the one they wanted is worth most', () => {
   const after = (how: 'money' | 'sorry' | 'deny') => {
     const one = returned(lied('rustu'));

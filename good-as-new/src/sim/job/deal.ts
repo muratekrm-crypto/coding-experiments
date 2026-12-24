@@ -125,7 +125,7 @@ function after(game: Here, job: Job, act: Move | null, before?: number): void {
   if (middle !== null && game.state.people['seref'] !== undefined) said(game, 'seref', 'shake.middle', { price: middle }, job.id);
 }
 
-function agree(game: Here, job: Job, price: number): void {
+export function agree(game: Here, job: Job, price: number): void {
   const { desk, clock: { day } } = game.state;
   job.price = price;
   job.stage = 'work';
