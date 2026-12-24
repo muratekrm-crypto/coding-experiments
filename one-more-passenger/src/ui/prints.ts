@@ -3,8 +3,9 @@ import { Painter, type Pic } from '../render/ink.ts';
 
 export type PrintBox = readonly [number, number, number, number];
 
-const W = 1024;
-const H = 1024;
+/** Sides of the sheet: as it starts, and as large as every graphics card takes it. */
+const FIRST = 1024;
+const MOST = 4096;
 const GAP = 3;
 
 /**
@@ -12,14 +13,20 @@ const GAP = 3;
  * pixel size at which it is shown, so that small letters stay sharp; after that it is a picture like any other.
  *
  * When the sheet is full it is wiped, and what is still in use is painted again: whoever draws a frame must then draw it once more
- * (`draw` below does that).
+ * (`draw` below does that). If one frame alone does not fit, as on a large screen with fine pixels, the sheet grows.
  */
 export class Prints {
   readonly source: TextureSource;
   /** Uploads so far, and frames that had to be drawn twice. */
   uploads = 0;
   wipes = 0;
+  /** Pixels along one side. */
+  get size(): number {
+    return this.side;
+  }
+  private readonly canvas: HTMLCanvasElement;
   private readonly g: CanvasRenderingContext2D;
+  private side = FIRST;
   private readonly done = new Map<string, Pic>();
   private x = GAP;
   private y = GAP;
@@ -30,8 +37,8 @@ export class Prints {
 
   constructor() {
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = canvas.height = this.side;
+    this.canvas = canvas;
     this.g = canvas.getContext('2d')!;
     this.source = new CanvasSource({ resource: canvas, scaleMode: 'linear', autoGenerateMipmaps: true });
   }
@@ -47,15 +54,16 @@ export class Prints {
   get(key: string, box: PrintBox, paint: (p: Painter) => void, zoom = 1): Pic {
     const have = this.done.get(key);
     if (have) return have;
-    const k = Math.min(this.scale * zoom, (W - GAP * 2) / (box[2] - box[0]), (H / 2) / (box[3] - box[1]));
+    const { side } = this;
+    const k = Math.min(this.scale * zoom, (side - GAP * 2) / (box[2] - box[0]), side / 2 / (box[3] - box[1]));
     const w = Math.ceil((box[2] - box[0]) * k);
     const h = Math.ceil((box[3] - box[1]) * k);
-    if (this.x + w + GAP > W) {
+    if (this.x + w + GAP > side) {
       this.x = GAP;
       this.y += this.row + GAP;
       this.row = 0;
     }
-    if (this.y + h + GAP > H) {
+    if (this.y + h + GAP > side) {
       this.full = true;
       return { box, uv: [0, 0, 0, 0] };
     }
@@ -67,7 +75,7 @@ export class Prints {
     g.clip();
     paint(new Painter(g, k));
     g.restore();
-    const pic: Pic = { box: [box[0], box[1], box[0] + w / k, box[1] + h / k], uv: [this.x / W, this.y / H, (this.x + w) / W, (this.y + h) / H] };
+    const pic: Pic = { box: [box[0], box[1], box[0] + w / k, box[1] + h / k], uv: [this.x / side, this.y / side, (this.x + w) / side, (this.y + h) / side] };
     this.done.set(key, pic);
     this.x += w + GAP;
     this.row = Math.max(this.row, h);
@@ -75,11 +83,15 @@ export class Prints {
     return pic;
   }
 
-  /** Runs `frame`, which draws everything there is to see and changes nothing else. Twice if the sheet overflowed. */
+  /** Runs `frame`, which draws everything there is to see and changes nothing else. Again if the sheet overflowed. */
   draw(frame: () => void): void {
     this.full = false;
     frame();
-    if (this.full) {
+    for (let again = false; this.full; again = true) {
+      if (again) {
+        if (this.side >= MOST) break;
+        this.grow();
+      }
       this.wipe();
       this.wipes++;
       this.full = false;
@@ -92,8 +104,14 @@ export class Prints {
     }
   }
 
+  private grow(): void {
+    this.side *= 2;
+    this.canvas.width = this.canvas.height = this.side;
+    this.source.resize(this.side, this.side, 1);
+  }
+
   private wipe(): void {
-    this.g.clearRect(0, 0, W, H);
+    this.g.clearRect(0, 0, this.side, this.side);
     this.done.clear();
     this.x = this.y = GAP;
     this.row = 0;
