@@ -166,13 +166,13 @@ def lamps(pack: Pack) -> None:
     # Over the engine, in line with the rail so that the hook gets past.
     at, turn, long = (0.68, 3.1, -1.42), (0, 90, 0.8), 1.25
     still.append(hung(tube_fitting(long, 'cream'), at, turn))
-    pack.add('lamp:tube_1', tube_glass(long), at=at, turn=turn, allow=('name', 'floating'))
+    pack.add('lamp:tube_1', tube_glass(long), at=at, turn=turn, allow=('floating',))
     for d in (-0.52, 0.52):
         still.append(chain(Curve(np.array([(at[0], at[1] + 0.085, at[2] + d), (PURLINS[2] - 0.045, BEAM_HIGH + 0.02, at[2] + d * 1.02)])), 0.115, 0.0065, seed=int(d * 10)).material('sheet', 'zinc'))
     # Over the tail. One chain went into something more urgent; the fan belt has held ever since.
     at, turn = (-0.24, 3.12, 1.9), (0, 0, -3.4)
     still.append(hung(tube_fitting(long, 'cream'), at, turn))
-    pack.add('lamp:tube_2', tube_glass(long), at=at, turn=turn, allow=('name', 'floating'))
+    pack.add('lamp:tube_2', tube_glass(long), at=at, turn=turn, allow=('floating',))
     still.append(chain(Curve(np.array([(at[0] - 0.5, at[1] + 0.12, at[2]), (PURLINS[1] - 0.05, BEAM_HIGH + 0.02, at[2] + 0.02)])), 0.115, 0.0065, seed=8).material('sheet', 'zinc'))
     x, y0, y1 = at[0] + 0.52, at[1] + 0.03, BEAM_HIGH - 0.03
     belt_ = np.array([(x - 0.045, y0, 1.9), (x + 0.045, y0, 1.9), (x + 0.03, (y0 + y1) / 2, 1.905), (x + 0.026, y1, 1.905), (x - 0.026, y1, 1.905), (x - 0.034, (y0 + y1) / 2, 1.905)])
@@ -181,7 +181,7 @@ def lamps(pack: Pack) -> None:
     # In the office, right under the joists.
     at, turn, long = (1.22, 2.09, -6.2), (0, 0.8, 0), 0.62
     still.append(hung(tube_fitting(long, 'grey_warm'), at, turn))
-    pack.add('lamp:tube_office', tube_glass(long), at=at, turn=turn, allow=('name', 'floating'))
+    pack.add('lamp:tube_office', tube_glass(long), at=at, turn=turn, allow=('floating',))
 
     bulb = lathe([(0, -0.03), (0.021, -0.024), (0.036, 0.0), (0.036, 0.012), (0.024, 0.044), (0.015, 0.064), (0, 0.064)], sides=12, wobble=0).smooth(80).material('glow', 'glow_warm', glow=True)
     holder = lathe([(0, 0.062), (0.018, 0.062), (0.0215, 0.064), (0.0205, 0.107), (0.012, 0.118), (0.0065, 0.13), (0, 0.132)], sides=9, wobble=0).material('bakelite', 'bakelite_black')
@@ -190,7 +190,7 @@ def lamps(pack: Pack) -> None:
     shade = lathe([(0.02, 0.097), (0.048, 0.077), (0.149, 0.016), (0.155, 0.014), (0.15, 0.022), (0.05, 0.085), (0.03, 0.103), (0.02, 0.105)], sides=14, closed=True, wobble=0).smooth(40)
     shade.dent((0.13, 0.036, 0.02), 0.06, 0.012, '-y').material('enamel', 'green_dark').material('enamel', 'cream', where=lambda p, n: n[:, 1] < -0.2).wear(bare=1.8)
     still.append(join(shade, holder).turn(z=4, x=-3).move(at))
-    pack.add('lamp:bulb_bench', bulb.copy(), at=at, turn=(-3, 0, 4), allow=('name', 'floating'))
+    pack.add('lamp:bulb_bench', bulb.copy(), at=at, turn=(-3, 0, 4), allow=('floating',))
     x, y, z = at + [0, 0.13, 0]
     still.append(cord([(x, 2.955, z), (x + 0.004, 2.88, z), (x + 0.03, 2.8, z + 0.01), (x - 0.028, 2.75, z + 0.016), (x - 0.02, 2.82, z - 0.012), (x + 0.034, 2.84, z - 0.004), (x + 0.012, 2.74, z + 0.004), (x, 2.62, z), (x, y - 0.005, z)], 0.006, 'bakelite_brown'))
     # Its cord, with a spark plug on it so that one finds it in the dark.
@@ -202,11 +202,11 @@ def lamps(pack: Pack) -> None:
     # In the loft, naked.
     at = np.array([0.9, 3.42, -6.2])
     still.append(holder.copy().move(at))
-    pack.add('lamp:bulb_loft', bulb.copy(), at=at, allow=('name', 'floating'))
+    pack.add('lamp:bulb_loft', bulb.copy(), at=at, allow=('floating',))
     still.append(cord([(0.9, 3.7, -6.2), (0.904, 3.62, -6.2), (0.9, 3.545, -6.2)], 0.0055, 'bakelite_brown'))
     pack.add('ceiling-lamps', join(still))
     glass = lathe([(0.04, 0.026), (0.043, 0.06), (0.03, 0.098), (0, 0.108)], sides=10, wobble=0).smooth(80).material('glow', 'glow_warm', glow=True)
-    pack.add('lamp:pit', glass.aim('x'), at=NICHE_LAMP, allow=('name', 'floating'))
+    pack.add('lamp:pit', glass.aim('x'), at=NICHE_LAMP, allow=('floating',))
 
 
 def niche_lamp() -> Shape:

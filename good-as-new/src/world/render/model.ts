@@ -262,6 +262,9 @@ interface Drawn {
   level: number;
 }
 
+/** A model comes new, unlit and undressed. Whoever knows better makes these visible. */
+const SHOWN_LATER = /^(is:(worn|broken)|glow|wear):/;
+
 /** Things that move by themselves, by their names or by what the pack says about them. */
 const moves = ({ name, props }: PackNode): boolean =>
   /^(door|bone):/.test(name) || ['spins', 'swings', 'slide'].some((key) => key in props);
@@ -313,6 +316,7 @@ export class Model extends Object3D {
       if (levels.length > 1 && node.skin === null) {
         mesh.add(new Thrower((off) => (levels.findLast(({ error }) => error <= off) as Copy).geometry, material));
       }
+      mesh.visible = !SHOWN_LATER.test(node.name);
       return { mesh, levels, level: 0 };
     });
   }
@@ -441,7 +445,7 @@ export class Model extends Object3D {
   /**
    * Draws everything that never moves against each other as one mesh: an engine bay of two hundred
    * parts costs a handful of calls. Doors, bones and whatever spins, swings or slides stay apart,
-   * and so do the nodes in `apart`, each with what hangs on it. The parts stay in the tree and can
+   * and so do the nodes in `apart`, each with what hangs on it, and what is hidden at first. The parts stay in the tree and can
    * be hit; `free` takes one out again.
    */
   bundle(apart: readonly string[] = []): void {
@@ -454,7 +458,7 @@ export class Model extends Object3D {
     pack.nodes.forEach((node, i) => {
       const anchor = alone.has(i) || moves(node) ? i : node.parent < 0 ? -1 : anchors[node.parent] as number;
       anchors.push(anchor);
-      if (node.mesh === null || node.skin !== null || node.draw !== 'set') return;
+      if (node.mesh === null || node.skin !== null || node.draw !== 'set' || SHOWN_LATER.test(node.name)) return;
       groups.set(anchor, [...(groups.get(anchor) ?? []), i]);
     });
     for (const [anchor, members] of groups) {

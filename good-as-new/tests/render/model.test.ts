@@ -225,6 +225,19 @@ test('a bundle draws the same with fewer calls', () => {
   assert.equal(new Set(shown(model).filter((m) => m !== model.meshOf('pane')).map(({ material }) => material)).size, 1);
 });
 
+test('a model comes new, unlit and undressed, and stays so when it is bundled', () => {
+  const pack = chest();
+  const states = ['is:new:knob', 'is:worn:knob', 'is:broken:knob', 'glow:knob', 'wear:taxi'].map((name) => node(name, 1, { mesh: 0 }));
+  const model = models.of(packOf([...pack.nodes, ...states], [...pack.meshes])).make();
+  const seen = () => states.map(({ name }) => name).filter((name) => model.meshOf(name)!.visible);
+  assert.deepEqual(seen(), ['is:new:knob']);
+  const { triangles } = model;
+  model.bundle();
+  assert.equal(model.triangles, triangles);
+  model.meshOf('glow:knob')!.visible = true;
+  assert.deepEqual(seen(), ['glow:knob'], 'what is hidden isn’t in the bundle and can be shown at any time');
+});
+
 test('a part taken out of a bundle is drawn once, and can be put back', () => {
   const model = models.of(chest()).make();
   model.bundle();

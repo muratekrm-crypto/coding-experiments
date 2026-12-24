@@ -77,6 +77,13 @@ The names are the contract between models, simulation and hands. Everything else
 | `patch:<SlotId>` | `pack.patch(slot, kind, at, aim)` | where a `tube`, `hole` or `link` gets mended |
 | `node:<NodeId>` | `pack.sound(id, at)` | where a sound comes out |
 | `bone:<name>` | `Skeleton` | made for you |
+| `is:new:<SlotId>`, `is:worn:…`, `is:broken:…` | `pack.add(…, parent='slot:<SlotId>')` | how a part looks in one state; what hangs on the slot itself is there in every state |
+| `glow:<id>` | `pack.add` | what shines while a lamp of a car is on: `material('glow', …, glow=True)`, a millimetre in front of the glass |
+| `lamp:<id>` | `pack.add` | the glass of a lamp that lights a room; the game gives it a material of its own |
+| `wear:<id>` | `pack.add` | what only some have on: a taxi's checkers, a customer's stickers |
+| `take:<id>`, `sit:<id>` | `pack.add` | in a room: what somebody can pick up, and what somebody can sit on (the node stands in the middle of the seat, −Z is the way one looks) |
+
+A model comes new, unlit and undressed: `is:worn`, `is:broken`, `glow:` and `wear:` are hidden until the game shows them.
 
 `paint_a`, `paint_b`, `skin`, `hair` … are colours the game sets later; `pack.slots(paint_a='mustard')` says how they look until then.
 

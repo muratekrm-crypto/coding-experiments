@@ -15,7 +15,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | in the briefs of 3.03 and 3.08 |
 | Trousers have no leg bones; standing up and walking are unsolved | 1.10 |
-| The drain of `corner_room` has no bottom (a plate stands in for it), the glass on Sabri's thigh has a pale halo, a pale streak lies on the tile ledge behind him | 1.02, 1.11 |
+| The glass on Sabri's thigh has a pale halo, a pale streak lies on the tile ledge behind him | 1.11 |
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
 | A pack that changes its colours but not its shape is only noticed by `assets-src/light/<scene>.py --check`, not by the game: run it before every milestone | lead |
 | The loop leaves the street through the arch (x −36) and comes back round the bend (x 32): both ends stay open for a car, also in the model of the street | 2.01 |
@@ -29,5 +29,5 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | A minute beside an engine (`wipe`, `warm`, `wait`) and a lap cost 15 to 27 % more than before 1.25d. Measure again when the frame does everything | 1.30 |
 | Şeref's radio, night from the street: the first sound comes after 49 seconds. `loose_tin` hardly differs between *clear* and *bad* | after the owner has listened |
 | What a stranger made of the materials (24 December, 29 of 32 right): the pompon on the key looks like foil, asphalt like coal, plain sheet metal like grey plastic from outside, leaves like a crumpled lump, rust too orange and too lumpy, a mirror milky. Dusty, oily and wet haven't been looked at since the last changes to the crafts | pompon and mirror 1.05, asphalt and leaves 2.01, sheet and rust 1.07, dirt 1.17 |
-| `assets-src/lib/pack.py` makes copies by share. It should stop at an error in millimetres, as the rule in `rendering.md` says | first of 1.02, 1.04, 1.07 that needs it |
+| `assets-src/lib/pack.py` makes copies by share and counts borders of colour as errors. Two better ways exist, `building_copies.py` and `cars/keklik/coarse.py`: one of them belongs into `lib/`, with an error in millimetres | 1.07 or the first after it |
 | Thin hair and fine relief turn into white specks on the knuckles and brows of somebody across the room | 1.10, 1.11 |

@@ -6,7 +6,8 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 # architecture.md, section 4; `bone:` is made by skeletons.
-PREFIXES = ('slot', 'bolt', 'dock', 'node', 'grip', 'patch', 'door', 'bone')
+PREFIXES = ('slot', 'bolt', 'dock', 'node', 'grip', 'patch', 'door', 'bone', 'is', 'glow', 'lamp', 'wear', 'take', 'sit')
+STATES = ('new', 'worn', 'broken')
 
 
 def check(pack) -> list[tuple[str, str]]:
@@ -37,6 +38,8 @@ def _names(pack, say, found) -> None:
         prefix, colon, rest = node.name.partition(':')
         if colon and (prefix not in PREFIXES or not rest):
             say(node, 'name', f"'{prefix}:' is not in the naming contract ({', '.join(PREFIXES)})")
+        if prefix == 'is' and rest.partition(':')[0] not in STATES:
+            say(node, 'name', f"'is:' goes on with {', '.join(STATES)}, and then with the slot")
         if node.name in seen:
             say(node, 'name', 'this name is used twice')
         seen.add(node.name)
