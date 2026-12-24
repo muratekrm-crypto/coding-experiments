@@ -27,6 +27,7 @@ import { Computer, withoutCard } from './computer.ts';
 import { HandCursor } from './hand-cursor.ts';
 import type { Loop } from './loop.ts';
 import { noPicture } from './no-picture.ts';
+import { Photo } from './photo.ts';
 import { PaperSounds } from './paper-sounds.ts';
 import { Saves } from './save.ts';
 import { Slate } from './slate.ts';
@@ -69,6 +70,7 @@ export class App {
   readonly #slate: Slate;
   readonly #ahead = new Vector3();
   readonly #computer: Computer;
+  readonly #photo = new Photo();
   /** What the settings said about the quality when somebody last looked. */
   #chosen: GameSettings['quality'] = 'auto';
   /** The browser has no graphics card to draw with. */
@@ -108,6 +110,7 @@ export class App {
       take: () => (this.#playing ? this.picture?.scene.save() ?? null : null),
       give: (state) => this.picture!.scene.open(state),
       glance: () => this.picture!.scene.glance(),
+      picture: () => this.#photo.last,
     });
     this.saves.registerView('place', () => this.picture?.scene.place(), (kept) => this.picture?.scene.stand(kept));
     this.#desk = new PaperSounds(this.sound, () => this.#ear());
@@ -149,7 +152,10 @@ export class App {
       this.#follow();
       const stage = this.picture?.stage;
       if (this.unseen) stage?.pass(dt);
-      else stage?.draw(dt);
+      else {
+        stage?.draw(dt);
+        if (this.#playing && this.picture !== null) this.#photo.frame(dt, this.picture.canvas);
+      }
     });
   }
 
@@ -208,7 +214,11 @@ export class App {
       stage, input: this.input, controls: this.controls, sound: this.sound, foley, base,
       arrived: (share) => arrived(share * 0.86),
     });
-    scene.done = () => { if (this.#playing) this.saves.autosave(); };
+    scene.done = () => {
+      if (!this.#playing) return;
+      this.saves.autosave();
+      this.#photo.done();
+    };
     this.picture = { canvas, stage, scene };
     this.#fit();
     // Programs are translated and the first picture is drawn while the shutter is still down.
@@ -275,6 +285,9 @@ export class App {
 
   #play(): void {
     this.#playing = true;
+    // Not before one stands upright in one's shop.
+    this.#photo.forget();
+    this.#photo.want(2.5);
     this.#runs = 0;
     this.#mentioned = false;
     this.ui.notices.take('next');
@@ -352,7 +365,9 @@ export class App {
       return;
     }
     picture.scene.frame(ui.covered || picture.stage.changing ? 0 : dt);
-    if (input.pressed('pause')) ui.pause();
+    if (!input.pressed('pause')) return;
+    ui.pause();
+    this.#photo.want();
   }
 
   #sim(dt: number): void {
