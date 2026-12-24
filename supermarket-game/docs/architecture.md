@@ -1090,6 +1090,14 @@ interface PointerDeal {
 - The camera sets `ctx.ui.pins.project`, which turns a point of the world into pixels and distance.
 - The interface adds `cues()` and `setting(name, value)` to `window.__sc`, and its own clock follows `advance()`. How to build pages: `src/ui/README.md`.
 
+### 9.2 Settings, keys, sounds in words
+
+- **A setting** is a line in `src/settings.ts`, a name in `src/data/text/settings.ts`, its part in `src/ui/screens/settings.parts.ts`, a control in `settings.tsx`, and what it does in `tests/ui/settings.effects.test.mjs`. That test fails for a line without an effect.
+- **A key** is a line in `ACTIONS` (`src/game/input/actions.ts`). `isToCome` keeps the key but hides the line: take it away with the task that makes it do something, and add the effect to the same test.
+- **Kept** in localStorage and, for frames that are refused it, as the record `settings` beside the shops. `settings.ready` comes before the title; `settings.kept()` before the page is left.
+- **On trial.** While the page is open the shop beside it is only looked at: `view.camera.aside` turns the camera and `view.hands.show(true)` holds up a hand; the simulation hears of neither.
+- **Sounds in words** (`src/ui/captions`): give `caption` and `weight` to whatever plays. 2 must be known and always gets a line, 1 is news once in 40 seconds, 0 is atmosphere and comes alone, now and then. With `at` an arrow follows it as one turns. `window.__sc.captions()` lists all that were told, and which were shown.
+
 ## 10. Saves
 
 One line of text per copy (`src/save/codec.ts`): checksum, a header that can be read alone (name, day, season, money, played time, picture, …) and the packed state. A copy is written whole, then the list of the shop names it, so an interruption leaves the old list and complete copies. Each of the five shops keeps its latest copy and three backups, one of them from the last evening. Written in the evening, at every open hour, after three quiet minutes, and when the page is hidden or closed.

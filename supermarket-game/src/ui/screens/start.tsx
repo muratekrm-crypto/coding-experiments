@@ -1,16 +1,15 @@
-/** The title over the living shop, the page behind Escape, and how loud everything is. */
+/** The title over the living shop, and the page behind Escape. */
 import type { ReadonlySignal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
 import { startWords as words } from '../../data/text/start';
+import type { ActionId } from '../../game/input/actions';
 import type { SavedShop } from '../../save/library';
-import type { Settings, SettingValues } from '../../settings';
 import { weekdayOf } from '../../shared/calendar';
+import { Icon } from '../icons/icon';
 import { florins } from '../money';
-import { Setting } from '../paper/page';
 import { Paper } from '../paper/paper';
 import { Button } from '../parts/button';
-import { Toggle } from '../parts/choice';
-import { Slider } from '../parts/slider';
+import { Key } from '../parts/key';
 import { after } from '../timers';
 import './start.css';
 
@@ -26,10 +25,10 @@ export interface StartProps {
   isKnown: ReadonlySignal<boolean>;
   onNew(): void;
   onGoOn(shop: string): void;
-  onSound(): void;
+  onSettings(): void;
 }
 
-export function Start({ shops, isKnown, onNew, onGoOn, onSound }: StartProps) {
+export function Start({ shops, isKnown, onNew, onGoOn, onSettings }: StartProps) {
   const [isList, setList] = useState(false);
   const [takesLong, setLong] = useState(false);
   useEffect(() => after(LOOKS, () => setLong(true)), []);
@@ -57,7 +56,7 @@ export function Start({ shops, isKnown, onNew, onGoOn, onSound }: StartProps) {
           {words.fresh}
         </Button>
         {others.length > 0 && <Button onPress={() => setList(!isList)}>{words.others}</Button>}
-        <Button onPress={onSound}>{words.sound}</Button>
+        <Button onPress={onSettings}>{words.settings}</Button>
       </div>
       {isList && (
         <ul class="start-list">
@@ -72,46 +71,57 @@ export function Start({ shops, isKnown, onNew, onGoOn, onSound }: StartProps) {
   );
 }
 
-type Loud = keyof typeof words.loud;
-const LOUD = Object.keys(words.loud) as Loud[];
-const percent = (value: number) => `${Math.round(value * 100)} %`;
+/* ---------------------------------------------------------------- Escape */
 
-export function Sound({ settings, close }: { settings: Settings; close(): void }) {
-  const [now, setNow] = useState(() => Object.fromEntries(LOUD.map((name) => [name, settings.get(name)])) as Pick<SettingValues, Loud>);
-  const [captions, setCaptions] = useState(settings.get('captions'));
-  return (
-    <Paper shape="slip" class="sound">
-      <h2 class="t-title">{words.sound}</h2>
-      {LOUD.map((name) => (
-        <Setting key={name} name={words.loud[name]}>
-          <Slider
-            label={words.loud[name]} value={now[name]} min={0} max={1} step={0.05} format={percent}
-            onChange={(value) => (settings.set(name, value), setNow({ ...now, [name]: value }))}
-          />
-        </Setting>
-      ))}
-      <Setting name={words.captions}>
-        <Toggle label={words.captions} on={captions} onChange={(on) => (settings.set('captions', on), setCaptions(on))} />
-      </Setting>
-      <div class="sound-end">
-        <Button look="main" hotkey="Enter" first onPress={close}>
-          {words.done}
-        </Button>
-      </div>
-    </Paper>
-  );
+const FORGOTTEN = ['clipboard', 'crouch', 'hurry', 'put_down', 'cursor'] as const;
+
+export interface MenuProps {
+  /** The key for it now; '' if it has none. */
+  codeOf(action: ActionId): string;
+  /** Why the glasses cannot be tried now. */
+  busy: string | null;
+  close(): void;
+  onSettings(): void;
+  onKeys(): void;
+  onLeave(): void;
+  /** Goes back and lifts them. */
+  onGlasses(): void;
 }
 
-/** Escape in the shop. */
-export function Menu({ close, onSound, onLeave }: { close(): void; onSound(): void; onLeave(): void }) {
+/** Escape in the shop: three ways to go on, and beside them the keys nobody finds alone. */
+export function Menu({ codeOf, busy, close, onSettings, onKeys, onLeave, onGlasses }: MenuProps) {
+  const { keys } = words;
+  const code = codeOf('glasses');
   return (
     <Paper shape="slip" class="menu">
-      <h2 class="t-title">{words.menu}</h2>
-      <Button look="main" hotkey="Enter" first onPress={close}>
-        {words.back}
-      </Button>
-      <Button onPress={onSound}>{words.sound}</Button>
-      <Button onPress={onLeave}>{words.leave}</Button>
+      <div class="menu-ways">
+        <h2 class="t-title">{words.menu}</h2>
+        <Button look="main" hotkey="Enter" first onPress={close}>
+          {words.back}
+        </Button>
+        <Button onPress={onSettings}>{words.settings}</Button>
+        <Button onPress={onLeave}>{words.leave}</Button>
+      </div>
+      <div class="menu-keys">
+        <div class="menu-glasses">
+          <Icon name="glasses" size={4.5} accent="lamp" />
+          <h3 class="t-title">{keys.glasses.name}</h3>
+          <Button class="menu-try" hotkey={code || undefined} unless={busy} onPress={onGlasses}>
+            {keys.glasses.press}
+          </Button>
+          <p class="t-lead">{keys.glasses.about}</p>
+          <p class="t-soft">{keys.glasses.how}</p>
+        </div>
+        <dl class="menu-list">
+          {FORGOTTEN.filter((id) => codeOf(id)).map((id) => (
+            <div key={id}>
+              <dt><Key code={codeOf(id)} /></dt>
+              <dd><b>{keys[id].name}</b> <span class="t-soft">{keys[id].about}</span></dd>
+            </div>
+          ))}
+        </dl>
+        <Button look="quiet" onPress={onKeys}>{keys.all}</Button>
+      </div>
     </Paper>
   );
 }

@@ -9,17 +9,27 @@ export const startWords = {
   /** "Wednesday, ƒ124.60 in the till" */
   shop: (day: string, money: string) => `${day}, ${money} in the till`,
   others: 'Another shop',
-  sound: 'Sound',
+  settings: 'Settings',
   full: {
     title: 'Five shops are kept',
     text: (day: number) => `The one that has slept longest is on day ${day}. It would make room.`,
     yes: 'Let it go',
     no: 'Keep them all',
   },
-  menu: 'The door is open',
+  /** True at any hour, open or shut. */
+  menu: 'Time stands still',
   back: 'Back to the shop',
   leave: 'Save and leave',
-  done: 'Done',
-  loud: { volume: 'All of it', volumeMusic: 'Music', volumeEffects: 'Things', volumeVoices: 'Voices', volumeAmbience: 'Street and sea' },
-  captions: 'Sounds in words',
+  /** Beside the buttons: what one forgets, or never finds. The first one stands alone, and large. */
+  keys: {
+    glasses: { name: 'Opera glasses', about: 'See where people look, what they pass by, and what they want.', how: 'Tap, or hold. Both hands have to be empty.', press: 'Try them now' },
+    clipboard: { name: 'Clipboard', about: 'Order goods for tomorrow' },
+    crouch: { name: 'Crouch', about: 'For the lowest shelf' },
+    hurry: { name: 'Hurry', about: 'Hold it while you walk' },
+    put_down: { name: 'Put down', about: 'Hold it longer to throw' },
+    cursor: { name: 'Free cursor', about: 'Point without turning your head' },
+    all: 'All keys',
+  },
+  /** Why not now. */
+  busy: { hands: 'Put down what you carry first', till: 'Not while somebody waits at the till' },
 } as const;

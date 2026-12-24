@@ -83,6 +83,8 @@ export interface Hands {
   offer(isOn: boolean): void;
   /** No: an empty hand comes up and sinks a little, one that holds a package sinks with it. A carton does it by itself: `carry`. */
   nod(): void;
+  /** The right hand comes into the picture and stays there, open, even while the game stands still: for whoever chooses how it looks. One that holds something is seen anyway. */
+  show(isOn: boolean): void;
   /** What this hand does now, or null if it only holds something or rests. */
   doing(side: Side): Action | null;
   /**

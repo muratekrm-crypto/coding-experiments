@@ -21,6 +21,8 @@ export interface CameraSocket {
   tripod: Tripod | null;
   /** The camera of a scene, before whoever holds it: the title, the night. null gives it back to them. */
   scene: Pose | null;
+  /** Radians to the left and up, on top of whatever is seen: looking around on trial from the page with the settings. Not held, it goes back. */
+  readonly aside: { heading: number; pitch: number; isHeld: boolean };
   /** Runs once per picture, before anything that depends on it. */
   place(ctx: Ctx, dt: number, alpha: number): void;
 }
@@ -34,6 +36,10 @@ export const plainPose: Pose = (eye, { sim, settings }) => {
   eye.fov = settings.get('fieldOfView');
 };
 
+/** Per second, and radians that nobody sees. */
+const GOES_BACK = 16;
+const NOTHING = 0.0005;
+
 export function createCameraSocket(eye: PerspectiveCamera): CameraSocket {
   let holder: Pose = plainPose;
   let fov = eye.fov;
@@ -41,17 +47,26 @@ export function createCameraSocket(eye: PerspectiveCamera): CameraSocket {
   const socket: CameraSocket = {
     tripod: null,
     scene: null,
+    aside: { heading: 0, pitch: 0, isHeld: false },
     use(pose) {
       holder = pose ?? plainPose;
     },
     place(ctx, dt, alpha) {
-      const { tripod, scene } = socket;
+      const { tripod, scene, aside } = socket;
       if (tripod) {
         eye.position.set(...tripod.pos);
         eye.up.set(0, 1, 0);
         eye.lookAt(...tripod.look);
         eye.fov = tripod.fov ?? ctx.settings.get('fieldOfView');
-      } else (scene ?? holder)(eye, ctx, dt, alpha);
+      } else {
+        (scene ?? holder)(eye, ctx, dt, alpha);
+        if (!aside.isHeld) {
+          const rest = Math.exp(-GOES_BACK * dt);
+          aside.heading = Math.abs(aside.heading) < NOTHING ? 0 : aside.heading * rest;
+          aside.pitch = Math.abs(aside.pitch) < NOTHING ? 0 : aside.pitch * rest;
+        }
+        if (aside.heading !== 0 || aside.pitch !== 0) eye.rotation.set(Math.min(1.5, Math.max(-1.5, eye.rotation.x + aside.pitch)), eye.rotation.y + aside.heading, eye.rotation.z, 'YXZ');
+      }
       if (eye.fov !== fov) {
         fov = eye.fov;
         eye.updateProjectionMatrix();

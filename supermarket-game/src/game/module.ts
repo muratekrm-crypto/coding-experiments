@@ -49,8 +49,8 @@ declare module '../test/api' {
     aim(): { target: Target; far: number; title?: string; offers: { key: string; verb: string; unless?: string | null }[] } | null;
     /** All things of a kind that could be pointed at from here, and their middles. */
     things(kind: TargetKind): { target: Target; x: number; y: number; z: number }[];
-    /** Where the player is in this picture, between two ticks, and how fast. */
-    now(): Pose & { eye: { x: number; y: number; z: number }; speed: number; mode: PointerMode };
+    /** Where the player is in this picture, between two ticks, how fast, and how much nearer everything looks. */
+    now(): Pose & { eye: { x: number; y: number; z: number }; speed: number; mode: PointerMode; zoom: number };
   }
 }
 
@@ -159,6 +159,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     const moved = mouse.take();
     const changes = drag.sift(input.take(), moved, dt, isFree);
     const forHands: Change[] = [];
+    /** For those who have no wheel. */
+    let notches = 0;
     for (const change of changes) {
       const { action, isDown, isLost } = change;
       if (action === 'crouch' || action === 'hurry') {
@@ -167,6 +169,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
         else latch.release(isLost);
       } else if (action === 'cursor') {
         if (isDown) toggle();
+      } else if (action === 'more' || action === 'less') {
+        if (isDown) notches += action === 'more' ? 1 : -1;
       } else forHands.push(change);
     }
     crouch.frame(dt);
@@ -190,7 +194,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     // Nothing slides away from under a hand that is at work near the edge.
     free.frame(view, dt, taste, keys, drag.isDragging || acts.isBusy('take') || acts.isBusy('take_back'));
     const flip = ctx.settings.get('invertWheel') ? -1 : 1;
-    return { changes: forHands, steps: rolled.steps * flip };
+    return { changes: forHands, steps: rolled.steps * flip + notches };
   }
 
   function turnHead(dt: number, moved: number): void {
@@ -210,8 +214,12 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   }
 
   function toggle(): void {
-    devices.pointer.toggle();
-    ctx.settings.set('freeCursor', devices.pointer.mode === 'free');
+    const { pointer } = devices;
+    if (pointer.mode === 'away') return;
+    // Asked before: the browser gives the lock up only a moment later.
+    const isFree = pointer.mode !== 'free';
+    pointer.toggle();
+    ctx.settings.set('freeCursor', isFree);
   }
 
   function goOn(dt: number, alpha: number, isStopped: boolean): void {
@@ -484,7 +492,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
         return { target: now.target, far: now.far, ...(prompt?.title !== undefined && { title: prompt.title }), offers: (prompt?.offers ?? []).map(({ key, verb, unless }) => ({ key, verb, ...(unless ? { unless } : {}) })) };
       };
       ctx.test.player.things = (kind) => [...(things.of(kind)?.boxes(ctx, 1) ?? [])].flatMap(({ target, x, y, z }) => (target ? [{ target, x, y, z }] : []));
-      ctx.test.player.now = () => ({ x: me.x, z: me.z, heading: view.heading, pitch: view.pitch, crouched: crouch.isOn, eye: { ...eye }, speed, mode: devices.pointer.mode });
+      ctx.test.player.now = () => ({ x: me.x, z: me.z, heading: view.heading, pitch: view.pitch, crouched: crouch.isOn, eye: { ...eye }, speed, mode: devices.pointer.mode, zoom: player.lens?.zoom ?? 1 });
     },
 
     reset() {

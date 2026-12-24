@@ -21,7 +21,7 @@ const nameOf = (product: ProductId): string => products.get(product).name;
 const inWords = (cents: number): string => (cents < 100 ? `${cents} cents` : `ƒ${(cents / 100).toFixed(2)}`);
 
 interface Named {
-  by: readonly (ActionId | 'MouseLeft' | 'MouseRight')[];
+  by: readonly ActionId[];
   does: string;
   skill: Skill;
 }
@@ -29,8 +29,8 @@ interface Named {
 /** Keys as they are named, until one knows them. */
 const KEYS = {
   leave: { by: ['use'], does: 'Step away', skill: 'till.leave' },
-  scan: { by: ['MouseLeft'], does: 'Scan, or hold and sweep', skill: 'till.scan' },
-  sweep: { by: ['MouseLeft'], does: 'Hold and sweep', skill: 'till.sweep' },
+  scan: { by: ['take'], does: 'Scan, or hold and sweep', skill: 'till.scan' },
+  sweep: { by: ['take'], does: 'Hold and sweep', skill: 'till.sweep' },
   picture: { by: ['money_1', 'money_6'], does: 'Which picture is it?', skill: 'till.weigh' },
   type: { by: ['money_1', 'money_10'], does: 'Type', skill: 'till.type' },
   ringUp: { by: ['hand_over'], does: 'Ring it up, or ask', skill: 'till.type' },
@@ -92,7 +92,7 @@ export function createLines(serving: Serving, practice: Practice, codeOf: (actio
   }
 
   const keysFor = (line: TillLine | null): typeof tillKeys.value =>
-    wanted(line).filter(({ skill }) => !practice.has(skill)).map(({ by, does }) => ({ keys: by.map((one) => (one === 'MouseLeft' || one === 'MouseRight' ? one : codeOf(one))), does }));
+    wanted(line).filter(({ skill }) => !practice.has(skill)).map(({ by, does }) => ({ keys: by.map(codeOf), does }));
 
   return {
     changed: () => void (isStale = true),

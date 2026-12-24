@@ -19,6 +19,7 @@ import { overlay } from './render/overlay/module';
 import { people } from './render/people/module';
 import { picture, view } from './render/view';
 import { createSaving } from './save/module';
+import { createCaptionLines } from './ui/captions/module';
 import { createGlassesSlips } from './ui/glasses/module';
 import { createInterface } from './ui/module';
 import { createRemarks } from './ui/remarks/module';
@@ -49,6 +50,7 @@ export const modules: Module[] = [
   createRemarks(), // what people say and how it hangs beside them, moved before the interface draws
   createInterface(),
   createGlassesSlips(),
+  createCaptionLines(), // sounds in words, after everything that is heard
 
   // Title, morning, evening and night: src/game/day
   createDay(),

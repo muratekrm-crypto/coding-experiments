@@ -163,6 +163,8 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
     prefer(free) {
       isFreeByChoice = free;
       if (free) leave();
+      // Chosen on a page: the view turns with the mouse as soon as the page has gone.
+      else if (isPage) wasLocked = true;
       settle();
     },
     give(toPage) {

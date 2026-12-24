@@ -111,20 +111,6 @@
   }
 }
 
-/* ------------------------------------------------------------------ settings */
-
-.settings {
-  padding: var(--s2) var(--s1) var(--s8);
-}
-.settings-keys {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
-  column-gap: var(--s12);
-}
-.settings-end {
-  margin-top: var(--s4);
-}
-
 /* ------------------------------------------------------------------ parts */
 
 .parts {

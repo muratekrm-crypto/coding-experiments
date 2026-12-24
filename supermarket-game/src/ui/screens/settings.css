@@ -1,0 +1,168 @@
+/* The settings: one sheet on the left, as high as the window, and the shop beside it. */
+
+.screen-hand:has(> .settings-sheet) {
+  inset: 0;
+  animation: none;
+}
+.screen-hand:has(> .settings-sheet)[data-leaving] {
+  animation: none;
+}
+.settings-shop {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.settings-shop:active {
+  cursor: grabbing;
+}
+.settings-sheet {
+  position: absolute;
+  inset: 0 auto 0 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, 60vw);
+  padding: var(--s6) var(--s8) var(--s3) var(--s8);
+  animation: settings-in var(--t-tear) var(--ease-paper) backwards;
+}
+[data-leaving] > .settings-sheet {
+  animation: settings-out var(--t-flip) ease-in forwards;
+}
+@keyframes settings-in {
+  from { translate: -100% 0; }
+}
+@keyframes settings-out {
+  to { translate: -100% 0; }
+}
+:root[data-motion='less'] .settings-sheet {
+  animation-name: fade;
+}
+/* Title and menu would look out from behind it, and the shop is what one wants to see. */
+.layer-screens:has(.screen:not([data-leaving]) > .settings-sheet) :is(.start, .screen-slip:has(> .menu)) {
+  visibility: hidden;
+}
+/* What the hands could do is not what this is about. */
+.layer-aim:has(~ .layer-screens .settings-sheet),
+.layer-hud:has(~ .layer-screens .settings-sheet) {
+  visibility: hidden;
+}
+.settings-sheet .page-head {
+  margin-bottom: var(--s3);
+}
+.settings-sheet .tabs {
+  justify-content: space-between;
+  gap: var(--s2);
+  border-bottom: var(--hair) solid var(--sand);
+}
+.settings-sheet .tab-face {
+  font-size: var(--size-lead);
+}
+.settings-sheet > .scroll {
+  flex: 1;
+  margin-inline: calc(-1 * var(--s1));
+}
+.settings {
+  padding: var(--s2) var(--s1) var(--s4);
+}
+.settings .setting {
+  min-height: 4.4rem;
+  padding: var(--s2) 0;
+}
+.settings .setting:has(> .toggle) {
+  grid-template-columns: 1fr auto;
+}
+.settings .setting-name {
+  font-size: 1.2rem;
+}
+.settings-ruler {
+  justify-self: stretch;
+}
+.settings .choice:has(> :nth-child(4)) {
+  display: grid;
+  grid-template-columns: auto auto;
+}
+.settings-end {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--s3) 0;
+  border-top: var(--hair) solid var(--sand);
+}
+/* Narrow paper, or large type: the name above, its control below. */
+@container (width < 30rem) {
+  .settings .setting:not(:has(> .toggle)) {
+    grid-template-columns: 1fr;
+    gap: var(--s1);
+  }
+  .settings-sheet .tab-face {
+    font-size: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------------ keys */
+
+.keys-how {
+  margin: var(--s2) 0;
+}
+.keys-group {
+  margin-top: var(--s4);
+}
+.keys-group > h2 {
+  color: var(--deep);
+}
+.keys-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  column-gap: var(--s8);
+}
+.keys-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  border-bottom: var(--hair) solid var(--sand);
+}
+.keys-line > .key-field {
+  min-width: 4.5rem;
+  border-bottom: 0;
+}
+.keys-line > .key,
+.keys-line > .mouse {
+  margin-right: 0.3rem;
+}
+.keys-wheel {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+.keys-line .key {
+  min-width: 1.7rem;
+  height: 1.7rem;
+  font-size: 1rem;
+  line-height: 1.8rem;
+}
+.keys-line .mouse {
+  width: 1.4rem;
+  height: 1.7rem;
+}
+.keys-line[data-wide] {
+  grid-column: 1 / -1;
+}
+.keys-swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  width: 100%;
+  margin-bottom: var(--s2);
+  padding: var(--s2) var(--s3);
+  background: var(--butter);
+}
+.keys-swap > div {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}

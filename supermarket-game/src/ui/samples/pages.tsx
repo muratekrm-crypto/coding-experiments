@@ -7,7 +7,7 @@ import { hideHud, showHud } from './hud';
 import { linesFor, OrderPage } from './order';
 import { PapersPage, SignsPage } from './papers';
 import { PartsPage } from './parts';
-import { SettingsPage } from './settings';
+import { settingsScreen } from './settings';
 
 type Make = (ctx: Ctx) => Omit<Screen, 'id'> | void;
 
@@ -21,7 +21,7 @@ const PAGES = {
   order_short: order(4),
   order_long: order(60),
   order_all: order(180),
-  settings: ({ ui, settings }) => ({ title: 'Settings', section: 'shop', view: (props) => <SettingsPage ui={ui} settings={settings} {...props} /> }),
+  settings: (ctx) => settingsScreen(ctx),
   daysheet: () => ({ title: 'Day sheet', section: 'money', kind: 'hand', pauses: false, walks: false, view: DaySheetSample }),
   parts: ({ ui }) => ({ title: 'Parts', section: 'orders', view: (props) => <PartsPage ui={ui} {...props} /> }),
   papers: () => ({ title: 'Papers', view: PapersPage }),
@@ -36,5 +36,5 @@ export function openPage(ctx: Ctx, name: PageName): void {
   ctx.ui.closeAll();
   hideHud(ctx.ui);
   const screen = (PAGES[name] as Make)(ctx);
-  if (screen) ctx.ui.show({ id: name, ...screen });
+  if (screen) ctx.ui.show({ ...screen, id: name });
 }

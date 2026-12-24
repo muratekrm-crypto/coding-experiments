@@ -8,19 +8,24 @@ import type { Ctx, Module } from '../../app';
 import { furniture as specs } from '../../data/index';
 import { notes } from '../../data/text/dot.slice';
 import { startWords } from '../../data/text/start';
+import { DEFAULT_SETTINGS } from '../../settings';
 import { HOUR } from '../../shared/calendar';
 import { toWorld } from '../../shared/grid';
 import type { GoodsTarget } from '../../render/goods/types';
 import { secondsTo } from '../../render/hands/timing';
 import type { Solid } from '../../render/solids/solids';
 import { slotId } from '../../sim/state/shop';
-import { carriedBy } from '../../sim/systems/cartons';
+import { operatedBy } from '../../sim/state/tills';
+import { areHandsFree, carriedBy } from '../../sim/systems/cartons';
 import type { Piece } from '../../sim/state/shop';
 import { Lids } from '../../ui/screens/bed';
 import { DaySheet } from '../../ui/screens/daysheet';
 import { sheetOf } from '../../ui/screens/daysheet.lines';
 import { OrderClipboard } from '../../ui/screens/order';
-import { Menu, Sound, Start } from '../../ui/screens/start';
+import { Menu, Start } from '../../ui/screens/start';
+import type { settingsScreen } from '../../ui/screens/settings';
+import type { Part } from '../../ui/screens/settings.parts';
+import type { Screen } from '../../ui/screens/stack';
 import type { Verb } from '../interact/verbs';
 import { partly } from '../player';
 import type { Target } from '../interact/things';
@@ -74,6 +79,9 @@ const LAMP = { each: 0.34, all: 1.7, key: 0.6 };
 const LATCH = { x: -0.38, y: 1.16, z: -0.045 };
 const LEAF = { ajar: 0.1, open: 0.7, rate: 9 };
 
+/** Per second: how fast the picture of the title follows the field of view. */
+const WIDENS = 14;
+
 type Scene = 'none' | 'title' | 'night';
 
 export function createDay(): Module {
@@ -83,6 +91,8 @@ export function createDay(): Module {
   /** Which shops there are to go on with. */
   const isKnown = signal(false);
   let scene: Scene = 'none';
+  /** Of the title: as much wider or narrower as the player has it, while they choose that. */
+  let wide = 1;
   /** Seconds in this scene, and how fast they go. */
   let time = 0;
   let speed = 1;
@@ -122,7 +132,7 @@ export function createDay(): Module {
     const { view, ui } = partly(ctx);
     if (ui) ui.hud.shown.value = next === 'none';
     if (!view) return;
-    view.camera.scene = next === 'title' ? (eye) => titleView(eye, time, isCalm()) : next === 'night' ? (eye) => nightView(eye, time, isCalm()) : null;
+    view.camera.scene = next === 'title' ? (eye) => titleView(eye, time, isCalm(), wide) : next === 'night' ? (eye) => nightView(eye, time, isCalm()) : null;
     view.moment.lamps = 1;
   }
 
@@ -148,7 +158,7 @@ export function createDay(): Module {
     ctx.music?.page('title');
     ctx.ui.show({
       id: 'start', title: startWords.title, kind: 'hand', walks: false, pauses: false, isQuiet: true, onEscape: () => true,
-      view: () => Start({ shops: ctx.save.shops, isKnown, onNew: () => void begin(), onGoOn: (shop) => leaveTitle(() => ctx.save.load(shop)), onSound: showSound }),
+      view: () => Start({ shops: ctx.save.shops, isKnown, onNew: () => void begin(), onGoOn: (shop) => leaveTitle(() => ctx.save.load(shop)), onSettings: () => void showSettings() }),
     });
   }
 
@@ -178,12 +188,32 @@ export function createDay(): Module {
     leaveTitle(() => ctx.save.begin({ game: { seed }, prepare: (sim) => void sim.do({ type: 'player.pose', ...FIRST_MORNING }) }));
   }
 
-  const showSound = () => void ctx.ui.show({ id: 'sound', title: startWords.sound, kind: 'slip', view: ({ close }) => Sound({ settings: ctx.settings, close }) });
+  /** Fetched when the first picture is there, so that it is at hand when somebody wants it. */
+  let settingsPage: Promise<(...how: Parameters<typeof settingsScreen>) => Screen> | null = null;
+  const fetchSettings = () => (settingsPage ??= import('../../ui/screens/settings').then((page) => page.settingsScreen));
+
+  async function showSettings(part?: Part): Promise<void> {
+    const screen = await fetchSettings();
+    ctx.ui.show(screen(ctx, { part, goesOn: scene === 'title' }));
+  }
+
+  /** Why the opera glasses stay down, in words. */
+  function glassesWait(): string | null {
+    const { state } = ctx.sim;
+    if (!areHandsFree(state.player.hands)) return startWords.busy.hands;
+    return operatedBy(state, 0)?.visits.length ? startWords.busy.till : null;
+  }
 
   function showMenu(): void {
     ctx.ui.show({
       id: 'menu', title: startWords.menu, kind: 'slip',
-      view: ({ close }) => Menu({ close, onSound: showSound, onLeave: () => void ctx.save.now().then(() => location.reload()) }),
+      view: ({ close }) => Menu({
+        close, codeOf: ctx.player.codeOf, busy: glassesWait(),
+        onSettings: () => void showSettings(),
+        onKeys: () => void showSettings('keys'),
+        onLeave: () => void Promise.all([ctx.save.now(), ctx.settings.kept()]).then(() => location.reload()),
+        onGlasses: () => (close(), partly(ctx).glasses?.raise()),
+      }),
     });
   }
 
@@ -450,6 +480,8 @@ export function createDay(): Module {
     frame(_, dt) {
       if (scene === 'title') {
         time += dt;
+        const isChoosing = partly(ctx).ui?.screens?.peek().some(({ id }) => id === 'settings');
+        wide += ((isChoosing ? ctx.settings.get('fieldOfView') / DEFAULT_SETTINGS.fieldOfView : 1) - wide) * (1 - Math.exp(-WIDENS * dt));
         goRound(ctx.sim);
       }
       putOut(dt);
@@ -473,6 +505,7 @@ export function createDay(): Module {
 
       // There is light: this picture is the first that shows the shop itself.
       if (partly(ctx).view?.isLit) ctx.root.classList.remove('starts');
+      if (isLit() && partly(ctx).ui?.show) fetchSettings().catch(() => (settingsPage = null));
 
       const wasMoving = lids.isMoving;
       lids.frame(dt, isLit());

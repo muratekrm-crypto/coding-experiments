@@ -24,7 +24,7 @@ const MOST = 3;
 /** Seconds: to find the slip, for each letter, and at least. */
 const READING = { find: 1.2, letter: 0.055, least: 2.3 };
 /** Of the edges of the interface around which slips make way. */
-const PLATES = '.prompt > *, .seen > *, .hud-part, .hud-note > *, .hud-carried > *, .till-strip > *';
+const PLATES = '.prompt > *, .seen > *, .hud-part, .hud-note > *, .hud-carried > *, .till-strip > *, .caption';
 const LOOK = 0.15;
 /** What is left of a remark without its words. */
 const WORDLESS: Readonly<Record<Feeling, SoundName>> = { says: 'hm', asks: 'hm', murmurs: 'hm', glad: 'ooh', cross: 'tut', tired: 'sigh' };

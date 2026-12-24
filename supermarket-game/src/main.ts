@@ -13,6 +13,7 @@ import { createApp, type Module, type Stage } from './app';
 import { prepareTitle, titleGame } from './game/day/title';
 import { modules as modulesOfTheGame } from './modules';
 import { beginPage } from './save/hot';
+import { openIndexed } from './save/places/indexed';
 import { browserStorage, createSettings } from './settings';
 import type { NewGame, Sim } from './sim/types';
 
@@ -46,10 +47,13 @@ async function start(): Promise<void> {
     play = found.play;
   }
 
-  const app = createApp({ modules, game, settings: createSettings(isTest ? null : browserStorage()), root });
+  // Scripts begin with the usual settings, unless they come as a player does.
+  const settings = isTest && !query.has('keep') ? createSettings(null) : createSettings(browserStorage(), openIndexed);
+  const app = createApp({ modules, game, settings, root });
   const { ctx } = app;
   if (play) ctx.newGame(game, play);
   addEventListener('error', ({ error, message }) => ctx.log.error('page', error ?? message));
+  addEventListener('pagehide', () => void settings.kept());
   addEventListener('unhandledrejection', ({ reason }) => ctx.log.error('page', reason));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ctx.pause('hidden');
@@ -69,6 +73,8 @@ async function start(): Promise<void> {
   if (!hasTitle || query.has('blind')) root.classList.remove('starts');
   const started = app
     .start()
+    // In time for the first words: nothing changes its size under the eyes.
+    .then(() => settings.ready)
     .then(() => (hasTitle ? ctx.day.title() : isTheGame ? ctx.save.goOn() : undefined))
     .then(() => app.frame(0));
   if (ctx.test) ctx.test.ready = started;

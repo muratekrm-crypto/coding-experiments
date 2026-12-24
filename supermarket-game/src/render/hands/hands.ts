@@ -47,7 +47,7 @@ export interface AllHands {
 }
 
 /** What a hand does when it has nothing to do. */
-type Base = 'rest' | 'carton' | 'cards' | 'basket' | 'unit' | 'offer';
+type Base = 'rest' | 'carton' | 'cards' | 'basket' | 'unit' | 'offer' | 'shown';
 
 /** Seconds: to a carton that comes, back to what it holds, and down out of the picture. */
 const COMES = 0.13;
@@ -157,6 +157,8 @@ const HELD = new Vector3(0.215, -0.2, -0.46);
 const LOWER = 0.35;
 /** Metres from the eye to a hand that has a basket in it. */
 const BESIDE = { ahead: 0.3, left: 0.3, down: 0.42 };
+/** Beside a page that covers the left half: the back of the hand, its share of the way from the middle to the edge, and metres. */
+const SHOWN = { across: 0.55, y: -0.05, z: -0.46, fingers: [-0.3, 0.86, -0.42], palm: [-0.32, -0.3, -0.9] } as const;
 const OVER_CARDS = but(SHAPES.flat, { index: [-3, 14, 18, 10], middle: [0, 16, 18, 10], ring: [2, 18, 20, 12], little: [6, 20, 20, 12], thumb: [4, -18, 2, 6, 8] });
 
 export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands {
@@ -186,6 +188,8 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   const rolling: Rolling[] = [];
   /** The left hand stays open in the picture. */
   let isOffering = false;
+  /** The right one is looked at. */
+  let isShown = false;
   /** What the simulation says is in the right hand. */
   let inHand: { product: ProductId; unit: Unit | null; grab: Grab } | null = null;
   /** It is still where the hand is going to take it from. */
@@ -265,6 +269,13 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
 
   const bases: Record<Base, (side: Side, goal: Goal) => void> = {
     rest: atRest, carton: onCarton, cards: (_, goal) => onCards(goal), basket: (_, goal) => onHandles(goal), offer: (_, goal) => palmUp(goal),
+    shown(_, goal) {
+      const { across, y, z, fingers, palm: looks } = SHOWN;
+      Object.assign(goal, { isSeen: true, socket: 'palm', shape: SHAPES.open });
+      goal.at.set(-z * Math.tan((eye.fov * Math.PI) / 360) * eye.aspect * across, y, z);
+      goal.fingers.set(...fingers);
+      goal.palm.set(...looks);
+    },
     unit(_, goal) {
       if (!inHand) return;
       handOn(goal, inHand.grab, placeOfHeld(matrix));
@@ -293,7 +304,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     if (at) (found ? carton : cards).place.compose(v.set(at.x, at.y, at.z), q.setFromEuler(angles.set(at.pitch, at.heading, at.roll, 'YXZ')), ONE);
     // Thrown: it flies on without them.
     if (found && at && !player.carry.isBusy) return { right: 'carton', left: 'carton' };
-    return { right: right?.kind === 'product' ? 'unit' : 'rest', left: isOffering ? 'offer' : left?.kind === 'cards' || left?.kind === 'basket' ? left.kind : 'rest' };
+    return { right: right?.kind === 'product' ? 'unit' : isShown ? 'shown' : 'rest', left: isOffering ? 'offer' : left?.kind === 'cards' || left?.kind === 'basket' ? left.kind : 'rest' };
   }
 
   /** Asked for in the picture in which it was taken, the package flies into the hand by itself. */
@@ -688,6 +699,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   const offer: Hands = {
     play, keep, placeOf, settle,
     offer: (isOn) => void (isOffering = isOn),
+    show: (isOn) => void (isShown = isOn),
     nod() {
       nodding.speed = NODS.speed;
       if (base.right === 'rest' && !running.right) limbs.right.go([{ ...waiting('right', NODS.seconds), takes: 0.12, lasts: NODS.seconds }, home('right')]);
@@ -707,7 +719,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
       kept.clear();
       for (const side of SIDES) delete running[side];
       rolling.length = 0;
-      isOffering = false;
+      isOffering = isShown = false;
       settle();
     },
     frame(given, dt) {
@@ -725,12 +737,15 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
       goOn(dt);
       shade.on(next.right === 'carton' ? carton : null);
       for (const side of SIDES) {
+        const wasShown = base[side] === 'shown';
         if (next[side] !== base[side]) {
           const isCarton = next[side] === 'carton';
           base[side] = next[side];
           if (!running[side]) limbs[side].go(isThrown ? [throws(side), home(side)] : isCarton ? [{ ...home(side), takes: COMES }] : [home(side)]);
         }
         limbs[side].frame(eye, dt);
+        // The game stands still: then it has no time to come and go in.
+        if ((wasShown || base[side] === 'shown') && given.paused && !running[side]) limbs[side].settle();
         drawArm(side);
       }
       passOn();

@@ -132,7 +132,7 @@ export function createPlayer(seed: number, remembers?: number): Player {
       };
 
       const tell = () => {
-        if (caption && heard.gain > SILENCE) captions.tell({ text: caption, weight, pan: heard.pan, distance: heard.distance, seconds: (sounds[id].at[take.index]?.[1] ?? 0) / 44100 }, time);
+        if (caption && heard.gain > SILENCE) captions.tell({ text: caption, weight, pan: heard.pan, distance: heard.distance, ...(at && { at }), seconds: (sounds[id].at[take.index]?.[1] ?? 0) / 44100 }, time);
       };
       let voice: Voice | null = null;
       if (start - wanted > LONGEST_WAIT) entry.not = 'too soon';
@@ -180,7 +180,7 @@ export function createPlayer(seed: number, remembers?: number): Player {
       else if (heard.gain < SILENCE) entry.not = 'too far';
       else {
         const seconds = samples.length / rate;
-        if (caption) captions.tell({ text: caption, weight: 0, pan: heard.pan, distance: heard.distance, seconds }, time);
+        if (caption) captions.tell({ text: caption, weight: 0, pan: heard.pan, distance: heard.distance, ...(spot && { at: spot }), seconds }, time);
         if (!desk || !voices) entry.not = not;
         else {
           const buffer = desk.mixer.context.createBuffer(1, samples.length, rate);

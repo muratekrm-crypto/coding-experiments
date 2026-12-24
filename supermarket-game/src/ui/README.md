@@ -194,7 +194,7 @@ export const openNotebook = (ui: Ui) =>
 
 ## Start, settings, day sheet
 
-`samples/settings.tsx` is a complete page with every kind of setting, `samples/daysheet.tsx` prints line by line, stamps and tears off. The menu puts itself behind Escape with `ui.pointer.menu = () => ui.show({ … })`. To ask before something is lost:
+`screens/settings.tsx` is the page with the settings, with every kind of control, `samples/daysheet.tsx` prints line by line, stamps and tears off. The menu puts itself behind Escape with `ui.pointer.menu = () => ui.show({ … })`. To ask before something is lost:
 
 ```tsx
 import type { Ui } from './ui';

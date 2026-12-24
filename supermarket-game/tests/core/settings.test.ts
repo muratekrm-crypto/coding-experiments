@@ -43,4 +43,79 @@ describe('settings', () => {
     settings.set('lessMotion', true);
     expect(settings.get('lessMotion')).toBe(true);
   });
+
+  describe('without localStorage, beside the shops', () => {
+    /** Stands in for IndexedDB. It answers when it is let. */
+    function slowPlace(kept: Record<string, string> = {}) {
+      let open: () => void = () => undefined;
+      const opened = new Promise<void>((resolve) => (open = resolve));
+      const place = { read: async (id: string) => kept[id] ?? null, write: async (id: string, text: string) => void (kept[id] = text) };
+      return { kept, open: () => (open(), new Promise((resolve) => setTimeout(resolve))), get: () => opened.then(() => place) };
+    }
+
+    it('come back after a reload, and whoever watches hears of it', async () => {
+      const first = slowPlace();
+      const before = createSettings(null, first.get);
+      before.set('textSize', 1.3);
+      before.set('keys', { crouch: 'KeyX' });
+      await first.open();
+      const again = slowPlace(first.kept);
+      const after = createSettings(null, again.get);
+      const heard: number[] = [];
+      after.watch('textSize', (size) => heard.push(size));
+      await again.open();
+      await after.ready;
+      expect(heard).toEqual([1, 1.3]);
+      expect(after.get('keys')).toEqual({ crouch: 'KeyX' });
+    });
+
+    it('leave alone what was chosen meanwhile', async () => {
+      const place = slowPlace({ settings: '{"textSize":1.5,"volume":0.1,"captions":true}' });
+      const settings = createSettings(null, place.get);
+      settings.set('volume', 0.5);
+      settings.set('captions', false);
+      await place.open();
+      await settings.ready;
+      expect([settings.get('volume'), settings.get('captions'), settings.get('textSize')]).toEqual([0.5, false, 1.5]);
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(JSON.parse(place.kept['settings'] ?? '')).toEqual({ textSize: 1.5, volume: 0.5 });
+    });
+
+    it('are not asked for where the quick place knows them, but written there too', async () => {
+      const place = slowPlace({ settings: '{"volume":0.1}' });
+      const settings = createSettings(memory({ 'small-change/settings': '{"volume":0.7}' }), place.get);
+      settings.set('fieldOfView', 80);
+      await place.open();
+      await settings.ready;
+      expect(settings.get('volume')).toBe(0.7);
+      expect(JSON.parse(place.kept['settings'] ?? '')).toEqual({ volume: 0.7, fieldOfView: 80 });
+    });
+
+    it('are safe before anybody leaves, even the last of many in a row', async () => {
+      const [begun, kept]: [string[], string[]] = [[], []];
+      let finish: () => void = () => undefined;
+      const slow = new Promise<void>((resolve) => (finish = resolve));
+      const settings = createSettings(null, async () => ({ read: async () => null, write: (_, text) => (begun.push(text), slow.then(() => void kept.push(text))) }));
+      await settings.ready;
+      for (const volume of [0.1, 0.2, 0.3]) settings.set('volume', volume);
+      await Promise.resolve();
+      expect(begun).toHaveLength(1);
+      let isSafe = false;
+      const all = settings.kept().then(() => (isSafe = true));
+      // At once: a page that is going away has no other turn.
+      expect(JSON.parse(begun.at(-1) ?? '')).toEqual({ volume: 0.3 });
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(isSafe).toBe(false);
+      finish();
+      await all;
+      expect(JSON.parse(kept.at(-1) ?? '')).toEqual({ volume: 0.3 });
+    });
+
+    it('do not matter where even that place is refused', async () => {
+      const settings = createSettings(null, () => Promise.reject(new Error('no')));
+      settings.set('volume', 0.3);
+      await settings.ready;
+      expect(settings.get('volume')).toBe(0.3);
+    });
+  });
 });

@@ -13,10 +13,10 @@ function lookFrom(eye: PerspectiveCamera, [x, y, z]: Spot, [toX, toY, toZ]: Spot
 }
 
 /** Across the street, a little to the right: the harbour behind the last roof, the lit shop, and below it stones that are quiet enough for words. Somebody stands there and breathes. */
-export function titleView(eye: PerspectiveCamera, seconds: number, isStill: boolean): void {
+export function titleView(eye: PerspectiveCamera, seconds: number, isStill: boolean, wide = 1): void {
   const sway = isStill ? 0 : Math.sin(seconds * 0.11);
   const breath = isStill ? 0 : Math.sin(seconds * 0.5) * 0.008;
-  lookFrom(eye, [9.8 + 0.4 * sway, 1.62 + breath, 9.6], [2.2 + 0.13 * sway, 1.3, 0], 56);
+  lookFrom(eye, [9.8 + 0.4 * sway, 1.62 + breath, 9.6], [2.2 + 0.13 * sway, 1.3, 0], 56 * wide);
 }
 
 /** The same street at night: the lamp that stays on, the dark shop, the window over it, the sky. The eyes go slowly up to the stars. */

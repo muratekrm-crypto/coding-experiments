@@ -259,7 +259,7 @@
   padding: var(--s1) 0;
   border-bottom: var(--hair) solid var(--sand);
 }
-.setting > :last-child:not(.slider) {
+.setting > :last-child:not(.slider, .settings-ruler) {
   justify-self: end;
 }
 /* The line of the form is the line of the field. */

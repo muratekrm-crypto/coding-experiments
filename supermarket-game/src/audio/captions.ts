@@ -1,5 +1,6 @@
 /** Sounds in words. The interface decides how they look; here one hears which of them are worth reading now. */
 import type { Weight } from './rules';
+import type { Spot } from './space';
 
 export interface Caption {
   text: string;
@@ -9,6 +10,8 @@ export interface Caption {
   pan: number;
   /** Metres. */
   distance: number;
+  /** Where it is, if it has a place: whoever turns round finds it. */
+  at?: Spot;
   /** Seconds it takes. */
   seconds: number;
 }

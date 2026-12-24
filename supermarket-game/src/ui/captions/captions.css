@@ -1,0 +1,51 @@
+/* Sounds in words: under the clock, one below the other. */
+
+.ui > .layer-captions {
+  inset: 7.2rem auto auto var(--s6);
+  overflow: visible;
+  z-index: var(--layer-hud);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  padding: 0.15rem 0.7rem;
+  animation: change-in var(--t-slide) var(--ease-paper);
+}
+/* Atmosphere is said softly, and what must be known aloud. */
+.caption[data-weight='0'] {
+  color: var(--cocoa);
+  font-size: var(--size-small);
+}
+.caption[data-weight='2'] {
+  padding-block: 0.3rem;
+  font-size: var(--size-lead);
+  font-weight: 700;
+}
+.caption-side {
+  display: none;
+  margin-right: 0.4rem;
+}
+.caption[data-angle$='deg'] > .caption-side {
+  display: block;
+}
+/* The arrow of the kit points to the right. */
+.caption-side > .icon {
+  rotate: calc(var(--angle, 0deg) - 90deg);
+}
+.caption-far {
+  margin-left: 0.4em;
+  color: var(--cocoa);
+  font-weight: 400;
+}
+/* The page with the settings covers the corner: there they stand beside it. */
+.ui > .layer-captions:has(~ .ui-pages .screen:not([data-leaving]) > .settings-sheet) {
+  top: var(--s6);
+  left: calc(min(40rem, 60vw) + var(--s6));
+}
+:root[data-motion='less'] .caption {
+  animation-name: fade;
+}

@@ -279,7 +279,7 @@ export const till: SoundMap = {
           // Whoever hands over hears that at once: the hand closes round it.
           ...(isCash ? [{ sound: 'rustle' as const, at: hands, db: 6, gap: 0 }] : []),
           ...given,
-          ...(times.stamp === null ? [] : [{ sound: 'ui_stamp' as const, bus: 'hands' as const, at: tray, delay: times.stamp, db: 5, weight: 2 as const, ...(by === 0 && { caption: 'A stamp comes down' }) }]),
+          ...(times.stamp === null ? [] : [{ sound: 'ui_stamp' as const, bus: 'hands' as const, at: tray, delay: times.stamp, db: 5, weight: 2 as const }]),
           ...(times.sweep === null ? [] : pile(tendered, ears, { at: tray, every: POURED, delay: times.sweep - secondsTo('gather', 'lands') + secondsTo('gather', 'grips'), most: MOST_SWEPT }).map((hit) => ({ ...hit, db: -5, weight: 0 as const }))),
           ...(times.shut === null ? [] : [{ sound: 'drawer_close' as const, at, delay: times.shut }]),
         ]),

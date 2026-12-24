@@ -38,19 +38,100 @@
   flex-wrap: wrap;
   gap: var(--s2);
 }
-.sound {
-  width: min(36rem, 100%);
-}
-.sound-end {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: var(--s6);
-}
+
+/* ------------------------------------------------------------------ Escape */
+
 .menu {
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  gap: var(--s8);
+  width: min(60rem, 100%);
+  max-height: 100%;
+  padding-block: var(--s6) var(--s6);
+  padding-right: var(--s8);
+}
+.menu-ways {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--s4);
-  width: min(26rem, 100%);
-  padding-bottom: var(--s8);
+}
+.menu-keys {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s4);
+  padding-left: var(--s8);
+  border-left: var(--hair) dashed var(--clay);
+}
+.menu-glasses {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+  align-self: stretch;
+  padding: var(--s4);
+  background: var(--butter);
+}
+.menu-glasses > .icon {
+  grid-row: span 2;
+}
+.menu-glasses > p {
+  grid-column: 2 / -1;
+}
+.menu-try .key {
+  min-width: 2rem;
+  height: 2rem;
+  margin-block: 0.2rem;
+  font-size: 1.35rem;
+  line-height: 2.15rem;
+}
+.menu-list {
+  align-self: stretch;
+}
+.menu-list > div {
+  display: grid;
+  grid-template-columns: 4.75rem 1fr;
+  align-items: center;
+  min-height: 2.4rem;
+  border-bottom: var(--hair) solid var(--sand);
+}
+.menu-list .key {
+  min-width: 1.8rem;
+  height: 1.8rem;
+  font-size: 1.05rem;
+  line-height: 1.9rem;
+}
+.menu-list dd {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+}
+.menu-list b {
+  font-weight: 700;
+}
+/* Large text on a small screen: everything stays in sight. */
+.screen-slip:has(> .menu) {
+  container-type: size;
+}
+@container (height < 40rem) {
+  .menu {
+    grid-template-columns: 17rem 1fr;
+    gap: var(--s4);
+    width: 100%;
+    padding-block: var(--s4) var(--s3);
+    padding-right: var(--s4);
+  }
+  .menu-ways {
+    gap: var(--s3);
+  }
+  .menu-keys {
+    gap: var(--s2);
+    padding-left: var(--s4);
+  }
+  .menu-glasses {
+    padding: var(--s2) var(--s3);
+  }
+  .menu-list > div {
+    min-height: 2.1rem;
+  }
 }
