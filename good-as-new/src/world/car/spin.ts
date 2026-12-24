@@ -144,10 +144,14 @@ function bladesOf(geometry: BufferGeometry, { spans }: Piece, axis: Vector3): Sh
   // Too small to be seen while it turns.
   if (whole < 0.04) return null;
   const isBlade = ({ near, far, there }: Lump) => there.size < SECTORS && far - near > whole * 0.3;
-  const blades = (finest as Lump[]).filter(isBlade);
-  if (blades.length === 0) return null;
+  const reach = (finest as Lump[]).filter(isBlade);
+  if (reach.length === 0) return null;
+  const tips = Math.max(...reach.map((one) => one.far));
+  const round = Math.max(...(finest as Lump[]).filter((one) => !isBlade(one) && one.near < tips * 0.5 && one.far < tips).map((one) => one.far), Math.min(...reach.map(({ near }) => near)));
+  // A ring that only the blades hold goes with them.
+  const goes = (one: Lump) => isBlade(one) || one.near > round;
+  const blades = (finest as Lump[]).filter(goes);
   const far = Math.max(...blades.map((one) => one.far));
-  const round = Math.max(...(finest as Lump[]).filter((one) => !isBlade(one) && one.far < far).map((one) => one.far), Math.min(...blades.map(({ near }) => near)));
 
   const steps = 12;
   const there = Array.from({ length: steps }, () => new Uint8Array(SECTORS));
@@ -172,7 +176,7 @@ function bladesOf(geometry: BufferGeometry, { spans }: Piece, axis: Vector3): Sh
   const [look] = [...tin].sort((a, b) => b[1] - a[1])[0] ?? [0];
   const outside = corners.map(polar).filter(({ r }) => r > round);
   const deep = outside.reduce((sum, { along }) => sum + along, 0) / Math.max(1, outside.length);
-  return { blades: [...new Set([...corners, ...others.flatMap((all) => all.filter(isBlade).flatMap((one) => one.corners))])], round, far, filled, deep, look };
+  return { blades: [...new Set([...corners, ...others.flatMap((all) => all.filter(goes).flatMap((one) => one.corners))])], round, far, filled, deep, look };
 }
 
 /** What hangs together, however often its corners are doubled for their normals. */
@@ -225,7 +229,7 @@ function veilOf({ round, far, filled, deep, look }: Shape, axis: Vector3, materi
       // Streaks run round, so they are long in the angle and short in the radius.
       const streak = wander(Math.cos(a) * 1.6 + 5, Math.sin(a) * 1.6 + 5, out * 15) - 0.5;
       const rim = smooth(0.8, 0.95, out) * 0.12;
-      picture[y * wide + x] = 255 * clamp(clamp(there, 0.12, 0.62) * (0.92 + 0.62 * streak) + rim) * smooth(1, 0.965, out);
+      picture[y * wide + x] = 255 * clamp(clamp(there, 0.12, 0.62) * (0.92 + 0.62 * streak) + rim) * smooth(1, 0.965, out) * smooth(0, 0.08, out);
     }
   }
   const ink = new DataTexture(picture, wide, high, RedFormat, UnsignedByteType);
