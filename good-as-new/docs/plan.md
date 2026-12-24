@@ -102,7 +102,7 @@
 
 | id | L | Task | Needs | Status |
 |---|:-:|---|---|---|
-| 1.01 | 4 | Final materials and palette | 0.09 | doing |
+| 1.01 | 4 | Final materials and palette | 0.09 | done |
 | 1.02 | 4 | The shop building | 1.01 | doing |
 | 1.03 | 3 | Shop furniture and clutter | 1.01 | todo |
 | 1.04 | 4 | Keklik body | 1.01 | doing |

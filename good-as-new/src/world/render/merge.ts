@@ -97,7 +97,7 @@ export function mergeStill(parts: readonly StillPart[], book: Book): BufferGeome
 export function cells(geometry: BufferGeometry, side: number): BufferGeometry[] {
   const position = geometry.getAttribute('position');
   const { index } = geometry;
-  const corners = index?.count ?? position.count;
+  const corners = Math.min(index?.count ?? position.count, geometry.drawRange.count);
   const found = new Map<number, number[]>();
   // Room for 2048 cells each way, which no place comes near.
   const cellOf = (sum: number) => Math.floor(sum / 3 / side) + 1024;

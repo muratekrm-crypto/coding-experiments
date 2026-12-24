@@ -19,6 +19,8 @@ export interface LightVolume {
   size: Vector3;
   /** What a full channel stands for, per component. */
   reach: Vector4;
+  /** How much of each component arrives at a point, from all around: for the eye, not for surfaces. */
+  levels(at: Vector3): Four;
   dispose(): void;
 }
 
@@ -40,6 +42,30 @@ export interface BakedLight {
   maps: Map<string, Lightmap>;
 }
 
+/** Reads the volume the way the graphics card does: between eight cells, and stored as a root. */
+export function levelsAt(alpha: Uint8Array, { low, size, cells, reach }: Pick<NonNullable<BakedIndex['volume']>, 'low' | 'size' | 'cells' | 'reach'>, p: Vector3): Four {
+  const place = [p.x, p.y, p.z].map((v, i) => {
+    const steps = (cells[i] as number) - 1;
+    const at = Math.min(1, Math.max(0, (v - (low[i] as number)) / (size[i] as number))) * steps;
+    const first = Math.min(Math.floor(at), Math.max(0, steps - 1));
+    return { first, part: at - first };
+  }) as [Step, Step, Step];
+  const component = (k: number): number => {
+    let sum = 0;
+    for (let corner = 0; corner < 8; corner++) {
+      const on = [corner & 1, (corner >> 1) & 1, corner >> 2] as const;
+      const share = place.reduce((w, { part }, i) => w * (on[i] === 1 ? part : 1 - part), 1);
+      if (share === 0) continue;
+      const [x, y, z] = place.map(({ first }, i) => first + (on[i] as number)) as [number, number, number];
+      sum += share * (alpha[((k * cells[2] + z) * cells[1] + y) * cells[0] + x] as number) / 255;
+    }
+    return sum * sum * (reach[k] as number);
+  };
+  return [component(0), component(1), component(2), component(3)];
+}
+
+interface Step { first: number; part: number }
+
 export async function loadBaked(pictures: Pictures, folder: string, name: string): Promise<BakedLight> {
   const index = (await (await loadFile(`${folder}${name}.json`)).json()) as BakedIndex;
   const maps = new Map<string, Lightmap>();
@@ -49,10 +75,12 @@ export async function loadBaked(pictures: Pictures, folder: string, name: string
   }
   let volume: LightVolume | null = null;
   if (index.volume !== undefined) {
-    const { file, low, size, cells: [x, y, z], reach } = index.volume;
-    const target: WebGL3DRenderTarget = await pictures.volume(`${folder}${file}`, [x, y, z * 4]);
+    const { file, low, size, cells, reach } = index.volume;
+    const [x, y, z] = cells;
+    const { target, alpha }: { target: WebGL3DRenderTarget; alpha: Uint8Array } = await pictures.volume(`${folder}${file}`, [x, y, z * 4]);
     volume = {
       texture: target.texture, low: new Vector3(...low), size: new Vector3(...size), reach: new Vector4(...reach),
+      levels: (at) => levelsAt(alpha, index.volume as NonNullable<BakedIndex['volume']>, at),
       dispose: () => target.dispose(),
     };
   }
@@ -72,7 +100,10 @@ export function evenVolume(parts: Readonly<Record<GlowName, { level: number; fro
   texture.format = RGBAFormat;
   texture.minFilter = texture.magFilter = LinearFilter;
   texture.needsUpdate = true;
-  return { texture, low: new Vector3(), size: new Vector3(1, 1, 1), reach: new Vector4(...reach), dispose: () => texture.dispose() };
+  return {
+    texture, low: new Vector3(), size: new Vector3(1, 1, 1), reach: new Vector4(...reach),
+    levels: () => GLOWS_IN_ORDER.map((name) => parts[name].level) as unknown as Four, dispose: () => texture.dispose(),
+  };
 }
 
 /** The hole daylight comes in through. Metres; it stands upright and looks along Z. */

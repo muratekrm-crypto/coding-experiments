@@ -39,7 +39,7 @@ function curl(): Points {
 }
 
 /** How many fluffs hang round a hand lamp. */
-const AT_LAMP = 26;
+const AT_LAMP = 12;
 
 export class Lint {
   readonly #many: Many;
@@ -48,7 +48,7 @@ export class Lint {
   readonly #lamp: HandLamp;
   #sun: Vector3 | null = null;
 
-  /** `count` fluffs in the beam that falls through the opening, or round the hand lamp if there is no sun. */
+  /** `count` fluffs in the beam that falls through the opening, or a few round the hand lamp if there is no sun. */
   constructor(stage: Stage, opening: Opening, count: number) {
     this.#opening = opening;
     this.#lamp = stage.lamp;
@@ -82,13 +82,12 @@ export class Lint {
 
   #move(step: number): void {
     const t = step / 12;
-    // Few round a lamp: that is where somebody looks for a loose nut.
-    const shown = this.#sun === null ? AT_LAMP : this.#many.count;
+    // Few round a lamp, and small: that is where somebody looks for a crack no wider than a hair.
+    const shown = this.#sun !== null ? this.#many.count : this.#lamp.on ? AT_LAMP : 0;
     for (let i = 0; i < this.#many.count; i++) {
       const r = (k: number) => luck(i, k + 3);
       const turn = new Quaternion().setFromAxisAngle(new Vector3(r(5) - 0.5, r(6) - 0.5, r(7) - 0.5).normalize(), r(8) * 6.28 + t * (r(9) - 0.5) * 0.9);
-      // What hangs round a lamp is seen from near by, and is smaller there.
-      const size = i >= shown ? 0 : (0.011 + 0.024 * r(4) ** 3) * (this.#sun === null ? 0.4 : 1);
+      const size = i >= shown ? 0 : (0.011 + 0.024 * r(4) ** 3) * (this.#sun === null ? 0.22 : 1);
       this.#many.move(i, new Matrix4().compose(this.#where(i, t), turn, new Vector3(size, size, size)));
     }
   }

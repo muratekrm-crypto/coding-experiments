@@ -103,14 +103,32 @@ vec3 lookShade(Surface s) {
 
   // ---- The lamp in the hand. What it lights up shines back, and that is how the underside of a
   // bonnet gets its glow and a dark engine its depth.
+  vec3 around = vec3(0.0);
   if (most(uLampColour) > 0.0) {
     vec3 way;
     float distance;
     vec3 lamp = lampLight(s.pos, way, distance);
-    if (most(lamp) > 0.0005) addLight(sum, s, way, lamp, lamplit(s.pos, s.plain, way, distance));
+    float lit = most(lamp) > 0.0005 ? lamplit(s.pos, s.plain, way, distance) : 0.0;
+    if (lit > 0.0) addLight(sum, s, way, lamp, lit);
     vec3 back = uLampAt + uLampTo * 0.62 - s.pos;
     float d2 = dot(back, back);
-    sum.body += uLampColour * vec3(1.0, 0.80, 0.58) * max(dot(s.normal, back / sqrt(d2)) * 0.8 + 0.2, 0.0) * s.open * 0.11 / (d2 + 0.12);
+    vec3 bounced = uLampColour * vec3(1.0, 0.80, 0.58);
+    // From there it goes on to the next wall, so what turns away from both is dark and not black.
+    sum.body += bounced * max(dot(s.normal, back / sqrt(d2)) * 0.72 + 0.28, 0.14) * s.open * 0.11 / (d2 + 0.12);
+    around = bounced * s.open / (1.0 + 2.0 * d2);
+    if (s.metal > 0.3) {
+      // Metal has no colour of its own to show, only what it mirrors, and by night that is this
+      // lamp, as big and soft as its reflector, and the wall it lights.
+      vec3 r = reflect(-s.eye, s.normal);
+      float wide = 0.15 + s.rough * 1.6;
+      float wall = smoothstep(0.55 - wide, 0.55 + wide * 0.6, dot(r, back / sqrt(d2)));
+      // What turns its back on that wall is on the other side of it: a bumper in front of the bonnet.
+      wall = mix(0.10, 1.0, wall) * smoothstep(-0.30, 0.25, dot(s.plain, back / sqrt(d2)));
+      sum.shine += bareMirror(s) * s.metal * around * wall;
+      sum.shine += bareMirror(s) * s.metal * lamp * highlight(s.normal, way, s.eye, s.along, max(s.rough, 0.5), s.streak) * mix(0.5, 1.6, lit);
+    }
+    // On varnish and enamel the reflector lies as a soft patch, or a mug by lamp would be a mug of felt.
+    if (s.coat > 0.4) sum.shine += s.coat * lamp * lit * highlight(s.coatNormal, way, s.eye, s.along, max(s.coatRough, 0.34), 0.0) * 0.10;
   }
 
   // ---- What shines.
@@ -125,7 +143,7 @@ vec3 lookShade(Surface s) {
   }
   sum.shine += roomIn(s, baked, freely);
   if (s.inside > 0.0 && (s.coat > 0.4 || s.metal > 0.5) && s.craft != 21) {
-    vec3 here = vec3(vRed.w, vGreen.w, vBlue.w) * smoothstep(0.35, 0.85, s.open) * s.inside;
+    vec3 here = (vec3(vRed.w, vGreen.w, vBlue.w) + around * 0.35) * smoothstep(0.35, 0.85, s.open) * s.inside;
     vec3 sheet = mix(vec3(lum(here)), here, 0.5) * vec3(0.94, 1.0, 1.08);
     float coated = s.coat * (0.05 + 0.95 * s.graze * fresnel(max(dot(s.coatNormal, s.eye), 0.0)));
     sum.shine += sheet * coated * smoothstep(0.4, 0.8, s.coat) * paper(s.pos, reflect(-s.eye, s.coatNormal), s.coatRough) * 9.0;

@@ -120,9 +120,13 @@ export class Pictures {
     return target;
   }
 
-  /** A picture whose tiles are piles of slices, first slice on top, as a volume: baked light. */
-  async volume(path: string, [x, y, z]: readonly [number, number, number]): Promise<WebGL3DRenderTarget> {
+  /**
+   * A picture whose tiles are piles of slices, first slice on top, as a volume: baked light. Its last
+   * channel comes back as numbers too, because how bright it is somewhere isn't only for shaders.
+   */
+  async volume(path: string, [x, y, z]: readonly [number, number, number]): Promise<{ target: WebGL3DRenderTarget; alpha: Uint8Array }> {
     const target = new WebGL3DRenderTarget(x, y, z, { depthBuffer: false });
+    const [slicePixels, alpha] = [new Uint8Array(x * y * 4), new Uint8Array(x * y * z)];
     target.texture.minFilter = target.texture.magFilter = LinearFilter;
     await this.#with(path, (width, height) => {
       if (width !== x * 2 || height !== y * z * 2) throw new Error(`${path} is ${width} × ${height}, not a volume of ${x} × ${y} × ${z}`);
@@ -131,9 +135,11 @@ export class Pictures {
       for (let slice = 0; slice < z; slice++) {
         this.#set('uFrom', [0, slice * y]);
         this.#screen.draw(this.#unpack, target, slice);
+        this.#renderer.readRenderTargetPixels(target, 0, 0, x, y, slicePixels);
+        for (let i = 0; i < x * y; i++) alpha[slice * x * y + i] = slicePixels[i * 4 + 3] as number;
       }
     });
-    return target;
+    return { target, alpha };
   }
 
   /** A grey picture as it is: letters and stains for decals. */

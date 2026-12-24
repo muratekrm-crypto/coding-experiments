@@ -14,6 +14,8 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { FreeCam } from '../test/api.ts';
+import { Bunch } from '../world/render/bunch.ts';
+import { Sight } from '../world/render/detail.ts';
 import type { SceneMaterial } from '../world/render/materials.ts';
 import { mergeStill } from '../world/render/merge.ts';
 import { Models, Seams } from '../world/render/model.ts';
@@ -138,8 +140,8 @@ export async function buildCorner(stage: Stage): Promise<Corner> {
 
   // ---- What stands still
   const still = new Map<string, Mesh<BufferGeometry, SceneMaterial>>();
-  const put = (name: string, geometry: BufferGeometry, material: SceneMaterial, region: string, { casts = true, mirrored = true } = {}): void => {
-    const mesh = new Mesh(geometry, material);
+  const put = (name: string, what: BufferGeometry | Bunch, material: SceneMaterial, region: string, { casts = true, mirrored = true } = {}): void => {
+    const mesh = what instanceof Bunch ? what : new Mesh(what, material);
     mesh.name = name;
     still.set(name, mesh);
     stage.join(mesh, { casts, mirrored, still: true });
@@ -152,8 +154,11 @@ export async function buildCorner(stage: Stage): Promise<Corner> {
   put('yard', mergeStill(lit.filter(isYard), book), materials.set({ still: true }), 'street');
   put('street', street(), materials.set({ still: true }), 'street', { casts: false });
   // The drain of the pack has no bottom: through its grid one would see the sky below.
-  const sump = { geometry: block(1.3, 0.05, 1.3, { round: 0, bow: 0 }).at(1.1, -0.16, -3.3).of('concrete', 'soot').geometry() };
-  put('things', mergeStill([...rest, sump], book), materials.set({ still: true }), 'room', { mirrored: false });
+  const sump = { levels: [{ error: 0, geometry: block(1.3, 0.05, 1.3, { round: 0, bow: 0 }).at(1.1, -0.16, -3.3).of('concrete', 'soot').geometry() }] };
+  // What has its light in the map has to keep its shape. All else may be coarser where it is far away.
+  const loose = rest.map(({ node, matrix, slots }) => ({ levels: room.levels(node), ...(matrix && { matrix }), ...(slots && { slots }) }));
+  const things = new Bunch([...loose, sump], book, materials.set({ still: true }));
+  put('things', things, things.material, 'room', { mirrored: false });
   put('marks', layMarks(lit, seams, book), materials.decal({ ink, lightmap }), 'room', { casts: false });
   for (const name of Object.keys(LAMPS)) put(name, mergeStill(room.still((n) => n === name), book), materials.set(), 'room', { casts: false });
 
@@ -223,7 +228,9 @@ export async function buildCorner(stage: Stage): Promise<Corner> {
     camera.updateMatrixWorld();
     if (hand.visible) new Matrix4().multiplyMatrices(camera.matrixWorld, inEye).decompose(hand.position, hand.quaternion, hand.scale);
     stage.scene.updateMatrixWorld();
-    for (const model of [body, bay, sabri, hand]) model.refine(camera, stage.renderer.domElement.height, stage.quality);
+    const { height } = stage.renderer.domElement;
+    for (const model of [body, bay, sabri, hand]) model.refine(camera, height, stage.quality);
+    things.refine(new Sight(camera, height, stage.quality));
   };
 
   return {

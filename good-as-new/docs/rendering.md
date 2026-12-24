@@ -30,12 +30,13 @@ stage.draw(dt);                                                    // once per f
 |---|---|
 | Anything solid | `materials.set()`: craft, colour and masks come with the vertices. Options: `slots`, `lightmap`, `still` (gets darker next to moving things), `grime`, `grimeMap`, `glow`, `twoSided` |
 | Panes, jars | `materials.glass({ tint, clean })` |
-| Tea, oil, puddles | `materials.liquid({ murk, stir })`; depth in `mask.x` |
+| Tea, oil, puddles | `materials.liquid({ murk, stir, dye })`; depth in `mask.x`. `dye: 1` for coolant, or nobody finds the leak in the shade |
 | Stains, letters | `materials.decal({ ink, lightmap })` on a bit of mesh with an attribute `ink`; the sheet `tex/decal/marks.webp` has eight |
 | The same thing often | `new Many(geometry, material, room, book)`, then `put(matrix, slots)` |
-| Leaning in | `stage.lens.lean` 0..1 and `stage.lens.focus` in metres |
+| Leaning in | `stage.lens.lean` 0..1 and `stage.lens.focus` in metres. From 0.35 on the eye also gets used to the light there, within half a second: `Look.eye` says to what and how much of the way (`render/eye.ts`) |
 | Hand lamp | `stage.lamp`: `on`, `at`, `to`, `strength`, `angle` |
 | A cut to another camera | `stage.blink()`, or the eye takes a second to get used to the light |
+| How bright it is somewhere | `place.volume.levels(point)`: the four baked components, on the processor |
 | A wall or a cupboard changed | `stage.touch()`; `settle()` also finishes reflections at once (loading screens, tests) |
 
 Share materials: every `set()` with options of its own is one more call. `materials.count` tells how many live. Dispose what you made; `Place`, `Many` and materials all have `dispose()`.
@@ -63,8 +64,8 @@ stage.join(car);
 | Fewer calls | `bundle(apart)` after everything stands where it belongs. Doors, bones and whatever `spins`, `swings` or `slides` stay apart by themselves, `apart` names more. `free('slot:battery')` takes a part out to be moved, `settle` puts it back. Both cost next to nothing |
 | Simpler copies far away | `car.refine(camera, pixelsHigh, stage.quality)` after the camera moved |
 | Places to lean in | `docksOf(car)` from `world/camera/docks.ts` |
-| Merge with the still set | `mould.still((name, above) => above.includes('still'), matrix)` gives what `mergeStill` takes; `Seams` puts it in the lightmap ("Files the baker writes") |
-| Glass, liquid, decal | The pack says so (`draw=`). Properties `tint`, `clean`, `murk`, `stir`, `part`, `fading` on the node set them; decals need `models.ink` and `uv1` as their place in the sheet |
+| Merge with the still set | `mould.still((name, above) => above.includes('still'), matrix)` gives what `mergeStill` takes, `mould.levels(part.node)` the copies for a `Bunch`; `Seams` puts it in the lightmap ("Files the baker writes") |
+| Glass, liquid, decal | The pack says so (`draw=`). Properties `tint`, `clean`, `murk`, `stir`, `dye`, `part`, `fading` on the node set them; decals need `models.ink` and `uv1` as their place in the sheet |
 
 `dispose()` a copy to give back its materials and bone textures; `models.dispose()` lets go of the packs.
 
@@ -82,7 +83,43 @@ The bench room at 1920×1080, `wide` (the most expensive view; limits in bracket
 
 Some frames cost more. One that refreshes a side of a reflection draws everything `mirrored` again, here up to 70,000 triangles. At 2560×1440 `high` takes 134 MB.
 
-Shadow maps are cheap if you say what stands still: `stage.join(object, { still: true })` for the building and everything merged. The sun's map draws those once and from then on only copies them, every frame while `stage.moving` is true and the sun shines, and draws what may move on top. The hand lamp's map can't be kept, so big still meshes are cut into cells of two metres and only those in the beam are drawn, on `low` only up to 3.5 m away. With everything moving, `low` takes 318,000 triangles in the sun and 270,000 to 330,000 leaning in with the lamp. From afar the lamp still costs 460,000 there, because the rack of samples and the car stand in its beam: the game needs coarser models on `low`. After you change something still, call `stage.touch()`. Set `moving` to false while nothing that throws a shadow moves. Reflections are refreshed one face per frame after a change; mark only big things as `mirrored`, small ones cost much there and nobody misses them.
+Shadow maps are cheap if you say what stands still: `stage.join(object, { still: true })` for the building and everything merged. The sun's map draws those once and from then on only copies them, every frame while `stage.moving` is true and the sun shines, and draws what may move on top. The hand lamp's map can't be kept, so big still meshes are cut into cells of two metres and only those in the beam are drawn, on `low` only up to 3.5 m away. After you change something still, call `stage.touch()`. Set `moving` to false while nothing that throws a shadow moves. Reflections are refreshed one face per frame after a change; mark only big things as `mirrored`, small ones cost much there and nobody misses them.
+
+### Coarser copies
+
+The corner of `bench/look.html` with the engine running, thousands of triangles / calls, with the first packs as they are and with copies in them as below:
+
+| `low`, 1920×1080 | morning | evening, bulb under the bonnet | lamp in the hand |
+|---|---|---|---|
+| `wide` as it is | 355 / 98 | **511** / 159 | **511** / 159 |
+| `wide` with copies | 206 / 98 | 292 / 153 | 292 / 153 |
+| `bay` with copies | 238 / 100 | 324 / 155 | 324 / 155 |
+| `lean` as it is | 303 / 76 | **459** / 147 | **528** / 204 |
+| `lean` with copies | 191 / 72 | 277 / 127 | 308 / 187 |
+
+`low` has 350,000 triangles for everything, shadows and reflections included, and the finest engine alone will be half of that. So every model brings two coarser copies of all it has above 150 triangles: `lods=(…)` when a part is added, or `pack.lods('*', …)` before writing.
+
+| Model | Finest | First copy | Second copy |
+|---|---|---|---|
+| Engine and bay | 160,000 | 70,000, at most **2 mm** off | 25,000, at most **6 mm** off |
+| Body of a car, closed or open | 60,000 | 27,000, 2 mm | 10,000, 6 mm |
+| Shop, everything in it | 130,000 | 55,000, 3 mm | 20,000, 10 mm |
+| Somebody | 28,000 | 12,000, 2 mm | 4,000, 6 mm |
+| A hand | 11,000 | 5,000, 1 mm | none |
+
+Where they are drawn, on a screen 1080 pixels high with `fov` 50:
+
+| | low | medium | high |
+|---|---|---|---|
+| Pixels a copy may be off | 4 | 1.5 | 0.8 |
+| 2 mm off, from | 0.6 m: leaning in | 1.5 m | 2.9 m |
+| 6 mm off, from | 1.7 m | 4.6 m | 8.7 m |
+| Copy that throws the shadow, at most off | 6 mm | 4 mm | 3 mm |
+
+- **Millimetres decide, not shares.** Every part of a bundle is chosen for itself, by the `error` in the pack and by how near its box is to the eye. A copy at 45 % that is 5 mm off is of no use near by: take 60 %, and if that is no good, none. Bolts and clips under 150 triangles need none, but two hundred of them are 17,000 triangles: make them plain from the start.
+- A copy keeps what is read: letters, numbers, the marks on a pulley. What shows a fault is a node of its own, without copies.
+- Nothing has to be done for shadows. A coarser copy throws them wherever nobody can tell (`render/thrower.ts`).
+- What has its light in a lightmap can't change its shape and is drawn as it is (`mergeStill`): keep it plain. All other furniture of a region goes into a `Bunch` (`render/bunch.ts`): one call like merged things, but each part with its copies. `src/bench/corner.ts` does it with everything loose in the room; call its `refine` where you call those of the models.
 
 ## Light
 
@@ -144,7 +181,7 @@ It has to run again after every change to `src/bench/room/`; the page says so if
 
 ## A look
 
-The look of the game is `src/world/looks/`, and every `Stage` has it: `crafts.ts` numbers, `surface.ts` what hands left behind, `shade.ts` light, `look.ts` lens and film. For a bench page `stage.setLook(look)` changes everything while running; `render/look.ts` documents the fields: picture folder, palette, the table of crafts, lens, film curve, a bend to every grade, and three pieces of GLSL.
+The look of the game is `src/world/looks/`, and every `Stage` has it: `crafts.ts` numbers, `surface.ts` what hands left behind, `shade.ts` light, `look.ts` lens and film. For a bench page `stage.setLook(look)` changes everything while running; `render/look.ts` documents the fields: picture folder, palette, the table of crafts, lens, the habit of the eye, film curve, a bend to every grade, and three pieces of GLSL.
 
 | Piece | May call |
 |---|---|

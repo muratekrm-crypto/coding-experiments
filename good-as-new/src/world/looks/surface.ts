@@ -57,7 +57,7 @@ void lookSurface(inout Surface s) {
   // A brush is never washed out quite clean: every stroke is a touch yellower or bluer than the last.
   // Its ridges are half drowned in varnish: gloss that jumps from stroke to stroke looks like wood.
   if (paint) {
-    s.coatNormal = normalize(mix(s.plain, s.coatNormal, 0.3));
+    s.coatNormal = normalize(mix(s.plain, s.coatNormal, 0.2));
     s.normal = normalize(mix(s.plain, s.normal, 0.5));
     s.colour *= mix(vec3(1.0), mix(vec3(1.05, 1.00, 0.91), vec3(0.94, 1.005, 1.05), smoothstep(0.15, 0.85, s.stroke)), s.near * (1.0 - s.metal));
   }
@@ -73,7 +73,9 @@ void lookSurface(inout Surface s) {
     s.coatNormal = normalize(mix(s.plain, s.coatNormal, mix(0.45, 1.0, s.near)));
   } else if (k == 22) {
     // Glaze is a pool on clay: it hides every roughness below, and lies deepest where a tile dips.
+    // Along a wall it mirrors the door and not the whole sky, or old tiles look like wet glass.
     s.normal = s.plain;
+    s.graze *= 0.12;
   } else if (k == 21) {
     // A floor that has been swept for fifty years has a dull shine and carries the door in it.
     float worn = smoothstep(0.75, 0.97, s.plain.y) * s.inside * smoothstep(1.0, 0.75, s.rough);

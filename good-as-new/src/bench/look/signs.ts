@@ -68,7 +68,7 @@ function film(parts: readonly Mesh[]): Shape {
   });
   return patch(rows, 8, (along, across) => {
     const at = path[Math.round(along * rows)] as { x: number; y: number; z: number };
-    const half = 0.005 + 0.012 * along ** 0.7 + 0.002 * Math.sin(along * 26);
+    const half = 0.0045 + 0.011 * along ** 0.7 + 0.0025 * Math.sin(along * 26);
     return [at.x + (across - 0.5) * 2 * half, at.y, at.z - 0.001 - 0.003 * Math.sin(across * Math.PI)];
   });
 }
@@ -98,5 +98,5 @@ export async function showSigns(stage: Stage, models: Models, bay: Model): Promi
   set(turned([[0.0095, 0], [0.0095, 0.0006], [0.0035, 0.0006]]).at(seat.x, seat.y, seat.z).of('steel', 'aluminium', 0.4));
 
   const wet = film(LEAK.over.map(mesh)).of('resin', 'coolant').wear((_p, _n, mask) => { mask[0] = 0.24; }).geometry();
-  stage.join(new Mesh(wet, stage.materials.liquid({ murk: 2, stir: 0 })), { casts: false });
+  stage.join(new Mesh(wet, stage.materials.liquid({ murk: 2, stir: 0, dye: 1 })), { casts: false });
 }

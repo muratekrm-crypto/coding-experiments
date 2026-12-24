@@ -15,6 +15,7 @@ import type { Pack, PackMesh, PackNode } from '../../src/world/render/pack.ts';
 import { FIRST_SLOT, colourIndex } from '../../src/world/render/palette.ts';
 import { QUALITY } from '../../src/world/render/quality.ts';
 import { sharedUniforms } from '../../src/world/render/shared.ts';
+import { Thrower } from '../../src/world/render/thrower.ts';
 
 const book = new Book();
 const materials = new Materials(book, sharedUniforms(book), QUALITY.high);
@@ -228,12 +229,7 @@ test('a part taken out of a bundle is drawn once, and can be put back', () => {
   const model = models.of(chest()).make();
   model.bundle();
   const bundle = shown(model).find((mesh) => mesh.name.endsWith('bundle') && mesh.parent === model)!;
-  const drawn = () => {
-    const index = bundle.geometry.index!;
-    let count = 0;
-    for (let i = 0; i < index.count; i += 3) if (index.getX(i) !== index.getX(i + 1)) count++;
-    return count;
-  };
+  const drawn = () => bundle.geometry.drawRange.count;
   const all = drawn();
   model.free('slot:knob').position.x = 4;
   assert.ok(model.meshOf('slot:knob')!.visible);
@@ -268,6 +264,37 @@ test('what is far away is drawn simpler', () => {
   assert.equal(count(30, 'high'), coarse.triangles);
   assert.equal(count(6, 'high'), fine.triangles);
   assert.equal(count(6, 'low'), coarse.triangles, 'low quality is content earlier');
+});
+
+test('every part of a bundle is only as fine as it has to be, and so is its shadow', () => {
+  const [fine, coarse] = [ball(0.1, 16), ball(0.1, 6)];
+  const pack = packOf(
+    [node('near', -1, { mesh: 0 }), node('far', -1, { mesh: 2, position: [0, 0, -20] })],
+    [{ ...fine, lods: [{ mesh: 1, error: 0.002 }] }, coarse, { ...fine, lods: [{ mesh: 1, error: 0.008 }] }],
+  );
+  const model = models.of(pack).make();
+  model.bundle();
+  const camera = new PerspectiveCamera(60, 16 / 9, 0.05, 100);
+  const count = (z: number) => {
+    camera.position.set(0, 0, z);
+    model.updateMatrixWorld();
+    model.refine(camera, 1080, 'high');
+    return model.triangles;
+  };
+  const one = fine.triangles + coarse.triangles;
+  assert.equal(count(0.3), one, 'the near one is too close');
+  assert.equal(count(5), coarse.triangles * 2);
+  assert.equal(count(-19.5), one, 'and from the other side it is the other one');
+  const bundle = shown(model).find(({ name }) => name.endsWith('bundle'))!;
+  const thrower = bundle.children.find((child) => child instanceof Thrower) as Thrower;
+  const thrown = () => thrower.geometry.drawRange.count / 3;
+  thrower.suit('high');
+  assert.equal(thrown(), one, 'its map shows 3 mm');
+  model.free('near');
+  assert.equal(thrown(), fine.triangles, 'what is taken out throws a shadow of its own');
+  model.settle('near');
+  thrower.suit('low');
+  assert.equal(thrown(), one);
 });
 
 test('parts are picked for merging by what they hang on', () => {

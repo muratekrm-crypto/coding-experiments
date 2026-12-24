@@ -119,6 +119,8 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
   const cam = (where: string | FreeCam) => {
     view = typeof where === 'string' ? known(Object.keys(VIEWS), 'camera', where) : 'free';
     corner.cam(typeof where !== 'string' ? where : where in CAMERAS ? where as CameraName : VIEWS[where] as FreeCam);
+    if (view === 'lean') stage.lens.lean = 0.5;
+    stage.blink();
     const charting = view in CHART_CAMERAS;
     if (chart.visible !== charting) {
       chart.visible = charting;

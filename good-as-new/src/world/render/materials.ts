@@ -176,9 +176,12 @@ export class Materials {
     return this.#over(this.#make('glass', { uGlass: { value: tint }, uClean: { value: clean } }, {}), DoubleSide);
   }
 
-  /** Surface of tea, oil, coolant, a puddle. `murk` 1 is tea in a glass, 8 old oil; `stir` moves it. */
-  liquid({ murk = 2, stir = 0.15 }: { murk?: number; stir?: number } = {}): SceneMaterial {
-    return this.#over(this.#make('liquid', { uMurk: { value: murk }, uStir: { value: stir } }, {}), FrontSide);
+  /**
+   * Surface of tea, oil, coolant, a puddle. `murk` 1 is tea in a glass, 8 old oil; `stir` moves it.
+   * `dye` 1 is coolant, which is made to be seen: its colour shines in the shadow too.
+   */
+  liquid({ murk = 2, stir = 0.15, dye = 0 }: { murk?: number; stir?: number; dye?: number } = {}): SceneMaterial {
+    return this.#over(this.#make('liquid', { uMurk: { value: murk }, uStir: { value: stir }, uDye: { value: dye } }, {}), FrontSide);
   }
 
   /**

@@ -5,6 +5,7 @@
  * The GLSL pieces replace whole functions. What they may call is listed in docs/rendering.md.
  */
 import type { CraftTable } from './craft.ts';
+import type { EyeHabit } from './eye.ts';
 import type { Grade, ToneCurve } from './grade.ts';
 import type { Palette } from './palette.ts';
 
@@ -38,6 +39,8 @@ export interface Look {
   outlines?: boolean;
   lens: Lens;
   tone: ToneCurve;
+  /** How the player's eye gets used to the light when it leans in. */
+  eye: EyeHabit;
   /** Bends the grade of the hour and week to the look. */
   grade?: (grade: Grade) => Grade;
 }

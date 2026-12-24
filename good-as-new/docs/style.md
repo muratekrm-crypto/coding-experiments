@@ -1,5 +1,18 @@
 # Style
 
+**For whoever builds a scene, in ten lines.** The rest of this page is for whoever builds a thing.
+
+1. Choose an hour, never write one: `stage.light = DAYLIGHT.morning`, or `mixDaylight(a, b, share)`. It brings sun, sky, haze, wetness, exposure and grade, and all belong together.
+2. The eye works by itself. It goes over between inside and outside; when `lens.lean` passes 0.35 it opens in dark hours and makes light whiter, within half a second. Set `lens.focus` to the distance of the thing that is looked at: there the light is measured.
+3. After every cut `stage.blink()`, or the eye needs a second to get used to the new place.
+4. You may set: `exposure`, both numbers by the same factor, 0.8 to 1.25, for the player's brightness; `inside.tubes` and `inside.fire`, `strength` only, when somebody switches a lamp; `stage.lamp`, the one lamp in a hand or a headlight.
+5. You may not set: `air.density`, the grade, the colours of an hour, the strength of `inside.door` and `bounce`. Haze also hangs in the room, and it lies on the blacks first.
+6. Don't brighten what is under a bonnet and don't add a light for chrome by night. The eye and the lamp do both.
+7. Measure it: by `morning` one pixel in a hundred is darker than 15 to 22 of 255, by `noon` than 14, by `rain` than 16. From 28 on the picture is milky, and the reason is nearly always haze: in the corner by `morning` a `density` of 0.05 for 0.005 makes 45 out of 20, a quarter more exposure only 22. Only `fog` may be milky.
+8. Every frame, after the camera moved: `refine` for every model and every `Bunch`. After something still was taken away or put back: `stage.touch()`.
+9. Coolant is `liquid({ dye: 1 })`. Pictures of the first part are no measure any more: `docs/look/`.
+10. **A scene that runs with the first part** keeps all its calls. Take out what it changed in an hour (`air: { …, density: 0.05 }` in the one-bolt build is ten times the haze of `morning`), its own light under the bonnet if it has one, and give coolant its dye.
+
 **A puppet film you can walk into.** Everything on screen was made by hand on a table, about a sixth of its size, by people whose fingers, brushes and wool were not, and filmed with a real camera in real light. Why this look and not another: decision 15. Where it lives: `src/world/looks/`. Where to see it: `bench/look.html`, and the pictures in [`docs/look/`](look/).
 
 Four sentences to build by:
@@ -109,13 +122,15 @@ The shop is dark, the door is bright. Shadows are never black: they take the blu
 
 **The lens.** Standing, everything is sharp, also a face on the other side of the shop. Leaning in (`stage.lens.lean`), what lies more than a third behind the thing in focus goes soft. Never what is looked at, never the player's hands.
 
+**The eye.** Across the room an hour keeps its colour. Under the bonnet the eye gets used to it: a third of the way to the light of noon in brightness and almost half in colour, so that a blue wire is blue by lamp and in the rain. Don't brighten or tint a thing to make it readable leaning in; that is the eye's work. Metal and enamel mirror the lamp in the hand and the wall it lights, so they need no light of their own at night either.
+
 ## 5. Age
 
 Masks do it, in every vertex: `open` (light reaches it), `bare` (rubbed), `dirt`, `oil`. No second texture, no painted dirt.
 
 - **Worn edges:** `bare` 0.3 is a rubbed edge, 0.6 shows what lies under it: steel under paint, brick under plaster, grey under rubber. The edge follows the picture of the craft, so give it to the corner and its neighbours, never to a single point.
 - **Dust comes from above, oil from below.** `grime` of a whole object does both by itself. `dirt` in the vertices is for hollows and for what hands don't reach.
-- **Water darkens and shines.** Under the open sky the hour does it (`wet`): dark ground, puddles in the hollows, rings of drops, lamps drawn out long. Give yards and streets real height, and leave the puddles to it.
+- **Water darkens and shines.** Under the open sky the hour does it (`wet`): dark ground, puddles in the hollows, rings of drops, lamps drawn out long. Give yards and streets real height, and leave the puddles to it. A liquid on something upright runs and glitters by itself; coolant is dyed (`dye: 1`) and shines in the shade, because a leak has to be found.
 - **New things are shiny and clean,** and look wrong in this street. Five years old is the default.
 
 ## 6. What moves

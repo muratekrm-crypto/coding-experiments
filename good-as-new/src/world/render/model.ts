@@ -14,8 +14,10 @@ import {
 } from 'three';
 import type { PerspectiveCamera, Texture } from 'three';
 import type { Book } from './book.ts';
+import { Bunch } from './bunch.ts';
+import { Sight } from './detail.ts';
+import type { Copy } from './detail.ts';
 import type { Grime, Materials, SceneMaterial } from './materials.ts';
-import { mergeStill } from './merge.ts';
 import type { StillPart } from './merge.ts';
 import { parsePack } from './pack.ts';
 import type { Pack, PackMesh, PackNode, Triple } from './pack.ts';
@@ -23,16 +25,12 @@ import { SLOTS } from './palette.ts';
 import type { Colour, Slots } from './palette.ts';
 import { loadFile } from './pictures.ts';
 import type { QualityName } from './quality.ts';
+import { Thrower } from './thrower.ts';
 import { ATTRIBUTES } from './vertex.ts';
 import type { AttributeName } from './vertex.ts';
 
 /** three.js has its own names for these two. */
 const RENAMED: Partial<Record<AttributeName, string>> = { joints: 'skinIndex', weights: 'skinWeight' };
-
-/** How many pixels a simpler copy may be off before the better one is taken. */
-const PIXELS_OFF: Readonly<Record<QualityName, number>> = { low: 2.4, medium: 1.2, high: 0.7 };
-/** A little more than that before it goes back, so nothing flickers at the border. */
-const STAY = 1.25;
 
 /** Slots that stay slots when parts are merged, so the whole can still be painted. */
 const UNPAINTED = Object.fromEntries(SLOTS.map((slot) => [slot, slot as string as Colour])) as Slots;
@@ -153,8 +151,8 @@ export class Mould {
     return mesh;
   }
 
-  /** The mesh of a node and its simpler copies, best first, with how far each is off in metres. */
-  levels(node: PackNode): Level[] {
+  /** The mesh of a node and its simpler copies, best first. */
+  levels(node: PackNode): Copy[] {
     if (node.mesh === null) return [];
     return [{ mesh: node.mesh, error: 0 }, ...this.mesh(node.mesh).lods].map(({ mesh, error }) => {
       const geometry = this.geometry(mesh);
@@ -219,15 +217,15 @@ class Dress {
 
   /** The material for a node. What sort of glass or liquid it is, its properties say. */
   of({ name, draw, props }: PackNode): SceneMaterial {
-    const { tint, clean, murk, stir, part, fading } = props as {
-      tint?: number; clean?: number; murk?: number; stir?: number; part?: readonly [number, number, number, number]; fading?: number;
+    const { tint, clean, murk, stir, dye, part, fading } = props as {
+      tint?: number; clean?: number; murk?: number; stir?: number; dye?: number; part?: readonly [number, number, number, number]; fading?: number;
     };
-    const key = draw === 'set' ? draw : JSON.stringify([draw, tint, clean, murk, stir, part, fading]);
+    const key = draw === 'set' ? draw : JSON.stringify([draw, tint, clean, murk, stir, dye, part, fading]);
     let material = this.#made.get(key);
     if (material !== undefined) return material;
     if (draw === 'set') material = this.#materials.set();
     else if (draw === 'glass') material = this.#materials.glass({ ...(tint !== undefined && { tint }), ...(clean !== undefined && { clean }) });
-    else if (draw === 'liquid') material = this.#materials.liquid({ ...(murk !== undefined && { murk }), ...(stir !== undefined && { stir }) });
+    else if (draw === 'liquid') material = this.#materials.liquid({ ...(murk !== undefined && { murk }), ...(stir !== undefined && { stir }), ...(dye !== undefined && { dye }) });
     else {
       const ink = this.#ink();
       if (ink === null) throw new Error(`${name} is a decal: give Models.ink its picture first`);
@@ -257,28 +255,11 @@ class Dress {
 
 // ---- One copy ---------------------------------------------------------------------------------
 
-/** One of the copies of a mesh, from fine to coarse, and how far it is off in metres. */
-interface Level {
-  geometry: BufferGeometry;
-  error: number;
-}
-
-/** What is drawn for a node, or for several that were bundled. */
+/** What is drawn for a node by itself. */
 interface Drawn {
   mesh: Mesh<BufferGeometry, SceneMaterial>;
-  levels: Level[];
+  levels: Copy[];
   level: number;
-}
-
-/** A part inside a bundle: where its corners are in the index of every level. */
-interface Bundled {
-  bundle: Bundle;
-  spans: { from: number; count: number }[];
-}
-
-interface Bundle extends Drawn {
-  /** The indices as merged, to put back what was taken out. */
-  whole: ArrayLike<number>[];
 }
 
 /** Things that move by themselves, by their names or by what the pack says about them. */
@@ -291,8 +272,9 @@ export class Model extends Object3D {
   readonly #nodes: Object3D[];
   readonly #byName = new Map<string, number>();
   readonly #drawn: (Drawn | null)[];
-  readonly #bundled = new Map<number, Bundled>();
-  readonly #bundles: Bundle[] = [];
+  /** Which bundle draws a node, and the node's place in it. */
+  readonly #bundled = new Map<number, { bundle: Bunch; place: number }>();
+  readonly #bundles: Bunch[] = [];
   readonly #weights = new Map<string, number>();
   readonly #skeletons: Skeleton[] = [];
 
@@ -327,6 +309,10 @@ export class Model extends Object3D {
       const mesh = node.skin === null ? new Mesh(first.geometry, material) : this.#skinned(node.skin, first.geometry, material);
       // The node stays an object of its own: a hidden mesh must not hide what hangs on it.
       (this.#nodes[i] as Object3D).add(mesh);
+      // What bends has no coarse copy for its shadow, or that would stand still.
+      if (levels.length > 1 && node.skin === null) {
+        mesh.add(new Thrower((off) => (levels.findLast(({ error }) => error <= off) as Copy).geometry, material));
+      }
       return { mesh, levels, level: 0 };
     });
   }
@@ -398,7 +384,7 @@ export class Model extends Object3D {
       const drawn = this.#drawn[i];
       if (drawn !== null && drawn !== undefined) drawn.mesh.material = dress.of(node);
       const bundle = this.#bundled.get(i)?.bundle;
-      if (bundle !== undefined) bundle.mesh.material = dress.of(node);
+      if (bundle !== undefined) bundle.material = dress.of(node);
     });
   }
 
@@ -474,28 +460,16 @@ export class Model extends Object3D {
     for (const [anchor, members] of groups) {
       if (members.length < 2) continue;
       const back = anchor < 0 ? new Matrix4() : (places[anchor] as Matrix4).clone().invert();
-      const parts = members.map((i) => ({ levels: (this.#drawn[i] as Drawn).levels, matrix: back.clone().multiply(places[i] as Matrix4) }));
-      const depth = Math.max(...parts.map(({ levels }) => levels.length));
-      const levels = Array.from({ length: depth }, (_, k) => {
-        const chosen = parts.map(({ levels, matrix }) => ({ ...(levels[Math.min(k, levels.length - 1)] as Level), matrix, slots: UNPAINTED }));
-        return { geometry: mergeStill(chosen, this.mould.book), error: Math.max(...chosen.map(({ error }) => error)), counts: chosen.map(({ geometry }) => (geometry.index as BufferAttribute).count) };
-      });
-      const node = pack.nodes[members[0] as number] as PackNode;
-      const mesh = new Mesh((levels[0] as Level).geometry, this.#dress.of(node));
-      mesh.name = `${this.name} bundle`;
-      mesh.raycast = () => {}; // The parts answer for themselves.
-      mesh.layers.mask = (this.#drawn[members[0] as number] as Drawn).mesh.layers.mask;
-      const bundle: Bundle = { mesh, levels, level: 0, whole: levels.map(({ geometry }) => (geometry.index as BufferAttribute).array.slice()) };
+      const bundle = new Bunch(members.map((i) => ({
+        levels: (this.#drawn[i] as Drawn).levels, matrix: back.clone().multiply(places[i] as Matrix4), slots: UNPAINTED,
+      })), this.mould.book, this.#dress.of(pack.nodes[members[0] as number] as PackNode));
+      bundle.name = `${this.name} bundle`;
+      bundle.raycast = () => {}; // The parts answer for themselves.
+      bundle.layers.mask = (this.#drawn[members[0] as number] as Drawn).mesh.layers.mask;
       this.#bundles.push(bundle);
-      (anchor < 0 ? this : this.#nodes[anchor] as Object3D).add(mesh);
-      const from = levels.map(() => 0);
-      members.forEach((i, m) => {
-        const spans = levels.map(({ counts }, k) => {
-          const span = { from: from[k] as number, count: counts[m] as number };
-          from[k] = span.from + span.count;
-          return span;
-        });
-        this.#bundled.set(i, { bundle, spans });
+      (anchor < 0 ? this : this.#nodes[anchor] as Object3D).add(bundle);
+      members.forEach((i, place) => {
+        this.#bundled.set(i, { bundle, place });
         (this.#drawn[i] as Drawn).mesh.visible = false;
       });
     }
@@ -513,19 +487,14 @@ export class Model extends Object3D {
 
   #release(name: string, free: boolean): Object3D {
     const object = this.find(name);
+    const changed = new Map<Bunch, number[]>();
     this.#nodes.forEach((node, i) => {
       const bundled = this.#bundled.get(i);
       if (bundled === undefined || !hangsOn(node, object)) return;
-      const { bundle: { levels, whole }, spans } = bundled;
       (this.#drawn[i] as Drawn).mesh.visible = free;
-      spans.forEach(({ from, count }, k) => {
-        const index = (levels[k] as Level).geometry.index as BufferAttribute;
-        // Triangles with three equal corners draw nothing, and nothing else has to move up.
-        for (let c = from; c < from + count; c++) index.array[c] = free ? 0 : (whole[k] as ArrayLike<number>)[c] as number;
-        index.addUpdateRange(from, count);
-        index.needsUpdate = true;
-      });
+      changed.set(bundled.bundle, [...(changed.get(bundled.bundle) ?? []), bundled.place]);
     });
+    for (const [bundle, places] of changed) bundle.show(places, !free);
     return object;
   }
 
@@ -533,28 +502,22 @@ export class Model extends Object3D {
 
   /** Chooses simpler copies for what is far away. `height` is the picture's, in pixels. Call it after the camera moved. */
   refine(camera: PerspectiveCamera, height: number, quality: QualityName): void {
-    const allowed = PIXELS_OFF[quality];
-    const pixels = height / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    const ball = new Sphere();
-    for (const drawn of [...this.#drawn, ...this.#bundles]) {
-      if (drawn === null || drawn.levels.length < 2) continue;
-      const { mesh, levels } = drawn;
-      const bounds = (levels[0] as Level).geometry.boundingSphere;
-      if (bounds === null) continue;
-      ball.copy(bounds).applyMatrix4(mesh.matrixWorld);
-      const perMetre = pixels / Math.max(camera.position.distanceTo(ball.center) - ball.radius, camera.near);
-      const fits = (level: number, limit: number) => ((levels[level] as Level).error * perMetre) <= limit;
-      let level = drawn.level;
-      while (level > 0 && !fits(level, allowed * STAY)) level--;
-      while (level < levels.length - 1 && fits(level + 1, allowed)) level++;
+    const sight = new Sight(camera, height, quality);
+    for (const drawn of this.#drawn) {
+      if (drawn === null || drawn.levels.length < 2 || !drawn.mesh.visible) continue;
+      const { mesh, levels, level: now } = drawn;
+      const { level, late } = sight.choose(sight.from(mesh), (levels[0] as Copy).geometry.boundingBox as Box3, levels.map(({ error }) => error), now);
+      if (!late && level <= now) continue;
       drawn.level = level;
-      mesh.geometry = (levels[level] as Level).geometry;
+      mesh.geometry = (levels[level] as Copy).geometry;
     }
+    for (const bundle of this.#bundles) bundle.refine(sight);
   }
 
   get triangles(): number {
-    return [...this.#drawn, ...this.#bundles].reduce((sum, drawn) => (
+    const alone = this.#drawn.reduce((sum, drawn) => (
       sum + (drawn?.mesh.visible === true ? (drawn.mesh.geometry.index as BufferAttribute).count / 3 : 0)), 0);
+    return this.#bundles.reduce((sum, { triangles }) => sum + triangles, alone);
   }
 
   /** Lets go of what only this copy has. The pack stays for others. */
@@ -562,7 +525,7 @@ export class Model extends Object3D {
     super.dispose();
     this.removeFromParent();
     if (this.#dress !== this.mould.plain) this.#dress.dispose();
-    for (const { levels } of this.#bundles) for (const { geometry } of levels) geometry.dispose();
+    for (const bundle of this.#bundles) bundle.dispose();
     for (const skeleton of this.#skeletons) skeleton.dispose();
   }
 }

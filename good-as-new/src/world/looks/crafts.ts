@@ -38,14 +38,14 @@ export const CRAFTS: CraftTable = {
   // Moulded, dipped and poured.
   rubber: craft({ picture: 'rubber', bump: 0.8, rough: [0.5, 0.8], low: [0.62, 0.62, 0.63], high: [1.5, 1.49, 1.47], far: 0.7, clouds: 0.22, hollow: 0.12, soak: 0.3, under: ['rubber', 'grey_dark'] }),
   bakelite: craft({ picture: 'gloss', bump: 1, rough: [0.34, 0.5], low: [0.7, 0.66, 0.62], high: [1.25, 1.22, 1.18], clouds: 0.18, coat: 0.55, coatRough: 0.16, soak: 0 }),
-  vinyl: craft({ picture: 'leather', bump: 0.8, rough: [0.34, 0.62], low: [0.6, 0.57, 0.55], high: [1.12, 1.12, 1.12], far: 0.5, clouds: 0.12, hollow: 0.25, soak: 0.05, under: ['weave', 'rag_grey'] }),
+  vinyl: craft({ picture: 'leather', bump: 0.6, rough: [0.3, 0.46], low: [0.74, 0.72, 0.71], high: [1.08, 1.08, 1.08], far: 0.3, clouds: 0.08, hollow: 0.12, coat: 0.6, coatRough: 0.2, soak: 0.05, under: ['weave', 'rag_grey'] }),
   resin: craft({ picture: 'gloss', bump: 1.1, rough: [0.3, 0.5], low: [0.65, 0.6, 0.56], high: [1.25, 1.22, 1.18], clouds: 0.2, coat: 1, coatRough: 0.03, soak: 0, deep: 0.25 }),
   lens: craft({ picture: 'gloss', bump: 0.8, rough: [0.3, 0.5], low: [0.9, 0.9, 0.9], high: [1.08, 1.08, 1.08], clouds: 0.05, coat: 1, coatRough: 0.03, soak: 0, deep: 0.9 }),
   porcelain: craft({ picture: 'gloss', bump: 0.8, rough: [0.4, 0.55], low: [0.92, 0.91, 0.89], high: [1.04, 1.04, 1.05], clouds: 0.04, coat: 1, coatRough: 0.05, bleed: 0.12, soak: 0, under: ['plaster', 'chalk'] }),
   glow: craft({ picture: 'gloss', bump: 0, rough: [0.5, 0.5], low: [1, 1, 1], high: [1, 1, 1], clouds: 0, soak: 0 }),
 
   // Cloth and wool with threads as thick as matches, and skin.
-  felt: craft({ picture: 'felt', bump: 0.7, rough: [0.94, 1], low: [0.62, 0.6, 0.59], high: [1.32, 1.32, 1.32], far: 0.6, clouds: 0.16, hollow: 0.35, fuzz: 1, soak: 0.45, under: ['weave', 'felt_brown'] }),
+  felt: craft({ picture: 'felt', bump: 0.45, rough: [0.94, 1], low: [0.8, 0.79, 0.78], high: [1.2, 1.2, 1.2], far: 0.6, clouds: 0.07, hollow: 0.15, fuzz: 1, soak: 0.45, under: ['weave', 'felt_brown'] }),
   knit: craft({ picture: 'knit', bump: 0.7, rough: [0.94, 1], low: [0.34, 0.31, 0.3], high: [1.45, 1.45, 1.45], far: 0.8, clouds: 0.12, hollow: 0.55, fuzz: 1, soak: 0.45 }),
   weave: craft({ picture: 'weave', bump: 0.55, rough: [0.84, 0.98], low: [0.55, 0.55, 0.57], high: [1.3, 1.3, 1.27], far: 0.6, clouds: 0.18, hollow: 0.4, fuzz: 0.4, soak: 0.45, under: ['weave', 'rag_grey'] }),
   hair: craft({ picture: 'yarn', bump: 0.6, rough: [0.72, 0.92], low: [0.42, 0.39, 0.38], high: [1.4, 1.39, 1.36], far: 0.8, clouds: 0.12, hollow: 0.5, fuzz: 0.9, streak: 0.3, soak: 0.4 }),

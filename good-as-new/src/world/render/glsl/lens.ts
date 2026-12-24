@@ -217,6 +217,7 @@ uniform highp sampler3D uFilm;
 uniform vec3 uFilm3;         // detail and scale of its axis, size
 uniform vec4 uLens4;         // bloom, vignette, grain, fringe
 uniform vec2 uSize;          // of the picture in pixels
+uniform vec3 uWhite;         // what makes white white again for an eye that got used to the light
 uniform float uClock;
 #ifdef BLURRED
   uniform highp sampler2D uBlurred;
@@ -254,7 +255,7 @@ void main() {
   c += textureLod(uBloomFrom, vAt, 0.0).rgb * vec3(1.0, 0.82, 0.66) * uLens4.x;
   vec2 far = mid * vec2(uSize.x / uSize.y, 1.0) / length(vec2(uSize.x / uSize.y, 1.0)) * 2.0;
   float dark = 1.0 - uLens4.y * smoothstep(0.25, 1.15, length(far));
-  c *= dark;
+  c *= dark * uWhite;
   vec3 place = clamp(log2(c * uFilm3.x + 1.0) * uFilm3.y, 0.0, 1.0);
   vec3 shown = textureLod(uFilm, (place * (uFilm3.z - 1.0) + 0.5) / uFilm3.z, 0.0).rgb;
   shown = lookFinish(shown, vAt);

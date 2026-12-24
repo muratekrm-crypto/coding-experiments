@@ -3,21 +3,25 @@
  * the game puts objects in it, tells it the light and the camera, and calls `draw` once a frame.
  */
 import {
-  Color, IcosahedronGeometry, InstancedMesh, Mesh, PerspectiveCamera, Scene, SkinnedMesh, Vector2, Vector3, WebGLRenderer,
+  Color, IcosahedronGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, SkinnedMesh, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import type { Object3D, WebGLArrayRenderTarget } from 'three';
 import { Book } from './book.ts';
 import { DAYLIGHT, between, shining, sunDirection } from './daylight.ts';
 import type { Daylight } from './daylight.ts';
+import { Eye } from './eye.ts';
 import { Lens } from './lens.ts';
 import { PUPPET_FILM } from '../looks/look.ts';
 import type { Look } from './look.ts';
+import { linear } from './palette.ts';
+import type { Rgb } from './palette.ts';
 import { Materials } from './materials.ts';
 import type { SceneMaterial } from './materials.ts';
 import { cells } from './merge.ts';
 import { Mirrors, MIRROR_LEVELS, MIRRORED } from './mirrors.ts';
 import { Pictures } from './pictures.ts';
 import { GLOWS_IN_ORDER, Place, evenVolume } from './place.ts';
+import type { GlowName } from './place.ts';
 import { AutoScale, QUALITY } from './quality.ts';
 import type { Quality, QualityName } from './quality.ts';
 import type { Regions } from './regions.ts';
@@ -25,6 +29,7 @@ import { Screen } from './screen.ts';
 import { Shades } from './shades.ts';
 import { CASTS, CASTS_STILL, Shadows } from './shadows.ts';
 import { sharedUniforms } from './shared.ts';
+import { Thrower } from './thrower.ts';
 
 export interface StageOptions {
   quality?: QualityName;
@@ -63,7 +68,7 @@ export interface HandLamp {
 const CELL = 2;
 
 const isBig = (object: Object3D): object is Mesh => object instanceof Mesh && !(object instanceof SkinnedMesh)
-  && !(object instanceof InstancedMesh) && (object.geometry.index?.count ?? 0) > 6000;
+  && !(object instanceof InstancedMesh) && Math.min(object.geometry.index?.count ?? 0, object.geometry.drawRange.count) > 6000;
 
 /** A cell of a big still mesh. Only shadow maps can see it. */
 class Cell extends Mesh {}
@@ -120,8 +125,9 @@ export class Stage {
   #height = 0;
   #density = 1;
   #clock = 0;
-  /** How far the eye is open right now. 0: it has not seen anything yet. */
-  #eye = 0;
+  /** How far the camera is open right now. 0: it has not seen anything yet. */
+  #exposure = 0;
+  readonly #eye = new Eye();
   /** Where the lamp was when its shadows were drawn. */
   readonly #lampWas = { at: new Vector3(), to: new Vector3(), angle: 0, reach: 0 };
   #sunStale = true;
@@ -196,12 +202,18 @@ export class Stage {
     dropCells(object); // It may have been here before, taking part in another way.
     const big: Mesh[] = [];
     object.traverse((child) => {
+      if (child instanceof Thrower) {
+        child.suit(this.#qualityName);
+        child.changed = false;
+      }
       const inCells = casts && still && isBig(child);
-      if (inCells) big.push(child);
-      if (casts && !still) child.layers.enable(CASTS);
+      const byAnother = child.children.some((other) => other instanceof Thrower);
+      if (inCells && !byAnother) big.push(child);
+      if (casts && !still && !byAnother) child.layers.enable(CASTS);
       else child.layers.disable(CASTS);
-      if (casts && still && !inCells) child.layers.enable(CASTS_STILL);
+      if (casts && still && !inCells && !byAnother) child.layers.enable(CASTS_STILL);
       else child.layers.disable(CASTS_STILL);
+      if (child instanceof Thrower) return;
       if (mirrored) child.layers.enable(MIRRORED);
       else child.layers.disable(MIRRORED);
     });
@@ -299,6 +311,17 @@ export class Stage {
 
   /** Tells the renderer that still things changed: reflections and shadows are made anew. */
   touch(): void {
+    const recut: Thrower[] = [];
+    this.scene.traverse((child) => {
+      if (!(child instanceof Thrower)) return;
+      child.suit(this.#qualityName);
+      if (child.changed && child.children.some((cell) => cell instanceof Cell)) recut.push(child);
+      child.changed = false;
+    });
+    for (const thrower of recut) {
+      dropCells(thrower);
+      throwInCells(thrower);
+    }
     this.#sunStale = this.#lampStale = this.#mirrorsStale = true;
   }
 
@@ -415,7 +438,8 @@ export class Stage {
 
   /** Gets the eye used to the light where the camera is, at once. After a cut. */
   blink(): void {
-    this.#eye = 0;
+    this.#exposure = 0;
+    this.#eye.blink();
   }
 
   #adapt(dt: number): void {
@@ -423,9 +447,34 @@ export class Stage {
     const of = (place: Place) => (place.openAir ? exposure.outside : exposure.inside);
     const wanted = between(of(this.#outside), of(this.#room), this.#room.share(this.camera.position));
     // Out of the dark it takes a moment, into the dark a while.
-    const pace = wanted < this.#eye ? 3.2 : 1.3;
-    this.#eye = this.#eye === 0 ? wanted : between(this.#eye, wanted, 1 - Math.exp(-dt * pace));
-    this.#shared.uExposure.value = this.#eye;
+    const pace = wanted < this.#exposure ? 3.2 : 1.3;
+    this.#exposure = this.#exposure === 0 ? wanted : between(this.#exposure, wanted, 1 - Math.exp(-dt * pace));
+    const { camera, lens } = this;
+    const looked = camera.getWorldDirection(new Vector3()).multiplyScalar(lens.focus).add(camera.position);
+    this.#eye.look(dt, this.#lightAt(looked), this.#exposure, lens.lean, this.#look.eye);
+    this.#shared.uExposure.value = this.#exposure * this.#eye.iris;
+    lens.white.set(...this.#eye.white);
+  }
+
+  /** Light on a small white ball at `p`: baked light and the hand lamp, without shadows and sun. */
+  #lightAt(p: Vector3): Rgb {
+    const sum: [number, number, number] = [0, 0, 0];
+    const add = (light: Rgb, share: number) => light.forEach((c, i) => { sum[i as 0 | 1 | 2] += c * share; });
+    const inside = this.#room === this.#outside ? 0 : this.#room.share(p);
+    for (const [place, share] of [[this.#room, inside], [this.#outside, 1 - inside]] as const) {
+      if (share === 0) continue;
+      const glows = place.openAir ? this.#light.outside : this.#light.inside;
+      place.volume.levels(p).forEach((level, i) => add(shining(glows[GLOWS_IN_ORDER[i] as GlowName]), level * share));
+    }
+    const { on, at, to, colour, strength, angle, reach } = this.lamp;
+    if (on) {
+      // The same beam as `lampLight` in glsl/light.ts, on a ball of which half is lit.
+      const way = p.clone().sub(at), far = way.length();
+      const beam = MathUtils.smoothstep(way.dot(to) / Math.max(far, 1e-3), Math.cos(angle), Math.cos(angle * 0.4));
+      const end = Math.max(0, 1 - (far / reach) ** 4);
+      add(linear(colour), (strength * beam * end * end * 0.5) / (far * far + 0.4));
+    }
+    return sum;
   }
 
   #drawShadows(): void {

@@ -183,7 +183,10 @@ export const liquidFragment = (look: LookCode): string => /* glsl */ `
 ${HEAD}
 uniform float uMurk;       // light lost per hand of depth
 uniform float uStir;       // height of the ripples
+uniform float uDye;        // how much of the light from all around its colour gives back
 ${look.surface}
+${look.shade}
+float skinOf(vec2 p) { return texture(uCraft, vec3(p, uGrimeLayer)).r; }
 void main() {
   vec3 eye = normalize(cameraPosition - vPos);
   vec3 plain = plainNormal();
@@ -192,29 +195,37 @@ void main() {
   vec4 b = texture(uCraft, vec3(p.yx * 0.17 - vec2(uClock * 0.017, -uClock * 0.019), uGrimeLayer));
   vec2 wave = vec2(a.r - b.r, b.w - a.w) * uStir * plain.y;
   vec3 n = normalize(plain + vec3(wave.x, 0.0, wave.y));
+  // Water on something upright runs. A leak is found because it glitters, so its skin is never
+  // still: beads that slide down, a new picture twelve times a second like all that moves.
+  float steep = 1.0 - smoothstep(0.35, 0.75, abs(plain.y)), sparks = 0.0;
+  if (steep > 0.0) {
+    vec3 side = normalize(cross(plain, vec3(0.0, 1.0, 0.0)) + vec3(1e-4, 0.0, 0.0)), up = cross(side, plain);
+    // Along the wall, not along the skin: its normal turns with every bulge and would tear the picture.
+    vec2 down = vec2(abs(plain.x) > abs(plain.z) ? vPos.z : vPos.x, vPos.y + floor(uClock * 12.0) / 12.0 * 0.11), q = down * vec2(5.0, 2.6);
+    float h = skinOf(q);
+    n = normalize(n + (side * (h - skinOf(q + vec2(0.012, 0.0))) + up * (h - skinOf(q + vec2(0.0, 0.012)))) * 1.6 * steep);
+    // A bead in every third field of 7 by 13 mm.
+    vec2 field = down / vec2(0.007, 0.013), of = floor(field);
+    vec3 luck = fract(sin(vec3(dot(of, vec2(12.99, 78.23)), dot(of, vec2(39.35, 11.14)), dot(of, vec2(73.16, 52.24)))) * 43758.5);
+    vec2 bead = (fract(field) - 0.25 - luck.xy * 0.5) * vec2(1.0, 1.86);
+    sparks = steep * step(0.66, luck.z) * smoothstep(0.24, 0.10, length(bead)) * smoothstep(0.9, 0.4, fwidth(field.x));
+  }
   Surface s = readSurface(vPos, eye, n, vUv, vTint.rgb, vTint.a, vec4(1.0, 0.0, 0.0, 0.0), vec4(0.0), vCraft.x, vCraft.y, vNormalIn.w);
   lookSurface(s);
-  s.coat = 1.0;
-  s.coatNormal = n;
-  s.normal = n;
-  s.coatRough = 0.03;
   float nv = max(dot(n, eye), 0.05);
   float murk = 1.0 - exp(-uMurk * vMask.x / (0.35 + 0.65 * nv));
-  float freely;
-  Lit sum = Lit(bakedLight(s, freely), vec3(0.0));
-  addLight(sum, s, uSunTo, uSunColour, sunlit(vPos, plain, s.inside));
-  vec3 to;
-  float distance;
-  vec3 lamp = lampLight(vPos, to, distance);
-  if (most(lamp) > 0.0005) addLight(sum, s, to, lamp, lamplit(vPos, plain, to, distance));
   float f = 0.04 + 0.96 * fresnel(nv);
-  vec3 light = sum.body * vTint.rgb * murk * (1.0 - f) + sum.shine;
-  light += surroundings(vPos, reflect(-eye, n), 0.03, s.inside) * f * freely;
-  // The window in it, which is what makes water look wet.
-  float clearly;
-  vec3 main = mainLight(clearly);
-  light += vec3(vRed.w, vGreen.w, vBlue.w) * clearly * f * highlight(n, main, eye, s.along, 0.2, 0.0) * 1.8;
-  oColour = vec4(squeezed(light), clamp(f + murk * (1.0 - f), 0.0, 1.0));
+  s.coat = 1.0;
+  s.metal = 0.0;
+  s.deep = 0.0;
+  s.coatNormal = s.normal = n;
+  s.coatRough = 0.03;
+  s.colour = vTint.rgb * murk * (1.0 - f);
+  // Coolant is dyed so that a leak is found: it collects light from all sides and shines with it,
+  // also where the block behind it lies in shadow.
+  vec3 level = vec3(vRed.w, vGreen.w, vBlue.w);
+  vec3 dyed = vTint.rgb * murk * uDye * level + sparks * level * 2.2;
+  oColour = vec4(squeezed(lookShade(s) + dyed), clamp(f + murk * (1.0 - f), 0.0, 1.0));
   writeShape(n, 251.0);
 }
 `;

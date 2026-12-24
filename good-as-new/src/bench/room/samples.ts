@@ -87,7 +87,7 @@ const THINGS: Record<CraftName, () => { colour: ColourName; thing: Shape }> = {
   ).of('knit', 'mustard').add(ball(0.0175, 18).bend(([x, y, z]) => {
     const w = wobble(x * 260, y * 260, z * 260);
     return [x * (1 + w[0] * 0.09), y * (1 + w[1] * 0.09), z * (1 + w[2] * 0.09)];
-  }).at(0, 0.104, 0).of('knit', 'wool_cream')) }),
+  }).at(0, 0.104, 0).of('felt', 'wool_cream')) }),
   weave: () => ({ colour: 'overall_blue', thing: patch(22, 36, (v, u) => {
     const a = u * Math.PI * 2;
     const h = v;
@@ -202,7 +202,7 @@ const THINGS: Record<CraftName, () => { colour: ColourName; thing: Shape }> = {
   asphalt: () => ({ colour: 'asphalt', thing: block(0.118, 0.055, 0.082, { round: 0.009, bow: 0, cells: 0.012 }).bend(([x, y, z]) => {
     const w = wobble(x * 60, y * 60, z * 60);
     const side = y < 0.02 ? 1 : 0.2;
-    return [x + w[0] * 0.006 * side, y + w[1] * 0.002, z + w[2] * 0.006 * side];
+    return [x + w[0] * 0.0025 * side, y + w[1] * 0.0006, z + w[2] * 0.0025 * side];
   }).at(0, 0.029, 0, 5, 20, -3).of('asphalt', 'asphalt').add(block(0.112, 0.003, 0.014, { round: 0.001, bow: 0, cells: 0.02 }).at(0, 0.0575, 0.012, 5, 20, -3).of('paint', 'chalk').wear((_p, _n, m) => { m[1] = 0.35; })) }),
   foil: () => {
     const r = dice(21);

@@ -40,6 +40,8 @@ export class Lens {
   /** Depth of field, 0 none to 1 full, and the distance in focus in metres. Only for leaning in. */
   lean = 0;
   focus = 1;
+  /** Factors for the three channels: what the eye takes for white by now. */
+  readonly white = new Vector3(1, 1, 1);
 
   constructor(screen: Screen, shared: SharedUniforms, look: Look, quality: Quality) {
     this.#screen = screen;
@@ -51,7 +53,7 @@ export class Lens {
       uBloomFrom: { value: null as Texture | null }, uBlurred: { value: null as Texture | null }, uFilm: { value: this.#film.texture },
       uFilm3: { value: new Vector3(LUT_DETAIL, 1 / Math.log2(LUT_REACH * LUT_DETAIL + 1), LUT_SIZE) },
       uLens: { value: new Vector4(0.05, 100, 1, 0) }, uLens4: { value: new Vector4(0, 0, 0, 0) }, uSize: { value: new Vector2(1, 1) },
-      uTexel: { value: new Vector2() }, uThreshold: { value: 0 }, uShare: { value: 1 }, uAspect: { value: 1 }, uLargest: { value: 0 },
+      uTexel: { value: new Vector2() }, uThreshold: { value: 0 }, uShare: { value: 1 }, uAspect: { value: 1 }, uLargest: { value: 0 }, uWhite: { value: this.white },
       uSqueeze, uClock,
     };
     this.#down = screenMaterial(BLOOM_DOWN, this.#uniforms);
