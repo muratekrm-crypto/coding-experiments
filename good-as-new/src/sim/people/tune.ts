@@ -2,7 +2,7 @@
  * Every number about people that is worth tuning, and nothing else. What one person is like is in
  * `src/content/people`, what things cost in `src/content/prices.ts`.
  */
-import type { Manner } from './types.ts';
+import type { Manner, Way } from './types.ts';
 
 /** How each manner of haggling plays. */
 export interface Play {
@@ -127,6 +127,8 @@ export const TUNE = {
     kept: [0, 0.08, 0.2],
     denied: [0, -0.5, -0.6],
     charged: [0, -0.35, -0.5],
+    /** "That was me." Before anybody had asked, and put right. Worth more than any bill you didn't write. */
+    owned: [0.05, 0.35, 0.4],
   },
   amends: {
     /** How much better the right thing does than another, for this person. */
@@ -135,18 +137,22 @@ export const TUNE = {
     again: 0.5,
     /** Making good never leaves you better off than before the lie: this much of your word stays lost. */
     scar: { caught: 0.12, told: 0.03 },
+    /** And more of it, if you had told them that it wasn't you. */
+    denied: 0.15,
   },
 
   /** What a story does to somebody who only hears it: hands and word, and how much of it is told at all. */
   rumours: {
     lie: [-0.08, -0.45, 1],
     danger: [-0.15, -0.6, 1],
+    denied: [-0.08, -0.45, 1],
     insult: [0, -0.1, 1],
     dear: [0, -0.12, 0.8],
     failed: [-0.15, 0, 0.75],
     held: [0.1, 0.08, 0.7],
     free: [0.03, 0.15, 0.9],
     amends: [0.04, 0.14, 0.9],
+    praise: [0, 0, 0.9],
   },
   talk: {
     /** What is left of a story each time it is told, and below what nobody passes it on. */
@@ -155,6 +161,12 @@ export const TUNE = {
     loses: { part: 0.6, price: 0.45 },
     /** Days until a story counts for half, and until nobody remembers it. */
     fades: 6, forgotten: 15,
+    /** That you denied it is told the next morning by whoever has a mouth, and loses next to nothing on the way. */
+    denied: { keeps: 0.95, fades: 8, forgotten: 40 },
+    /** Whoever has heard that you did trusts nothing they haven't seen: for so many days your word is worth no more than this to them. */
+    wary: { word: 0.32, days: 10 },
+    /** And praise is an answer to "how's the car". Nobody asks for long. */
+    praise: 6,
     /** Whoever has had a car with you believes others this much less. */
     own: 0.8,
     /** What a story about a lie still does once you have made good. */
@@ -180,6 +192,46 @@ export const TUNE = {
     curious: 0.6,
     /** A price this many times the fair one is one people talk about. */
     dear: 1.3,
+  },
+  /** What somebody would have noticed: when things happen, and what it smells like. Below that they can't say. */
+  senses: { when: 0.4, nose: 0.3,
+    /** A smell this strong gets through any cold, and after so many days nobody remembers what others have done to the car. */
+    stinks: 0.4, heard: 3 },
+  /** What gets back to you of what you did. */
+  echo: {
+    /** So many things a day at most, whatever they are, and one thank you among them that stops you. Only a car that wouldn't come tomorrow may go past as well. */
+    day: 2,
+    /** Working days within which you hear of a car, if you hear of it, and how long at most it is before they think of it. */
+    within: 3, thinks: 2,
+    /** Good news from Şeref: so often, and never two mornings running. Bad news he always has, but after so many mornings with something about you there is one with only tea. */
+    tea: 0.4, mornings: 2,
+    /** From this price on it has cost them a lot, and how likely somebody says something when it was cheap and when it was dear. */
+    dear: 150, speaks: { cheap: 0.65, dear: 0.95 },
+    /** What somebody does who has no habit of their own. */
+    anybody: ['hoots', 'crosses', 'passes'] satisfies readonly Way[],
+    /** What the postman has from somebody who was only passing through. */
+    away: 'a postcard',
+    /** For so many working days nothing comes back in the same way for the same reason. */
+    alike: 5,
+    /** Between these minutes somebody crosses the street or drives past, and so long they stand there. */
+    from: 9 * 60, to: 16 * 60, stands: 6,
+    /** What a story has to do to them before they mention it, for a bad one and for a good one, and how likely the good one is mentioned. */
+    weighs: { bad: 0.03, good: 0.02, says: 0.35 },
+    /** After so many have told you the same, the others only stand there and watch your hands. You know why. */
+    mouths: 3,
+    /** How likely somebody wants what a friend has had, and from which knowledge of cars on nobody does. */
+    wants: { chance: 0.35, knows: 0.55 },
+    /** How much more it hurts on the day it comes out if you had let them thank you. */
+    nodded: 1.3,
+  },
+  /** What it is needed for changes what is right. */
+  needs: {
+    /** Nights until they are back from there. */
+    trip: 3,
+    /** How much more a patch they knew about is worth once it has got them past that day. */
+    past: 2,
+    /** And how little a new part this dear is to somebody who sells the car. */
+    dear: 100, wasted: 0.3,
   },
   /** Working minutes it takes. */
   minutes: { open: 4, ask: 1, tea: 3, hand: 4 },

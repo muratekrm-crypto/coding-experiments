@@ -6,12 +6,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { demirkuyu } from '../../src/content/people/index.ts';
-import { LINES, trust } from '../../src/sim/index.ts';
-import type { LineId, Notice } from '../../src/sim/index.ts';
+import { createGame, lasts, LINES, needOf, trust } from '../../src/sim/index.ts';
+import type { Ask, LineId, Notice } from '../../src/sim/index.ts';
+import { serves } from '../../src/sim/people/needs.ts';
 import { tell } from '../../src/sim/people/tell.ts';
 import { TUNE } from '../../src/sim/people/tune.ts';
 import { stream } from '../../src/sim/rng.ts';
+import { play } from '../day/play.ts';
 import { DOOR_SCENES } from './door.ts';
+import { FOUR } from './echoes.ts';
 import { live } from './life.ts';
 import { MECHANICS, month } from './mechanics.ts';
 import { LEAD, lied, Scene } from './scene.ts';
@@ -74,7 +77,7 @@ scene('who has been at it: some say so, and some have never touched it and give 
   hayri.ask('who');
   assert.deepEqual([hayri.find('answer.who')!.who, hayri.find('answer.who')!.part], ['cengiz', 'clamp']);
   hayri.ask('did');
-  assert.equal(hayri.find('answer.nothing')!.ask, 'did');
+  assert.equal(hayri.find('answer.no')!.ask, 'did');
 
   const onur = new Scene('onur', LEAD, { first: (one) => one.others('onur', { type: 'part.clean', slot: 'clamp_pos', care: 1 }) });
   onur.ask('did');
@@ -84,6 +87,55 @@ scene('who has been at it: some say so, and some have never touched it and give 
   onur.ask('did');
   assert.deepEqual(onur.find('answer.did'), { part: 'clamp', act: 'part.clean' });
   return [hayri, onur];
+});
+
+scene('a no rules something out, if they would know', () => {
+  const none = (who: string, ask: Ask) => {
+    const one = new Scene(who, null);
+    one.ask(ask);
+    return { one, line: one.said().at(-1)!.line };
+  };
+  // Window down all day. A cold for eleven years.
+  const fikret = none('fikret', 'smell');
+  const hayri = none('hayri', 'smell');
+  // Nobody else drives it. The boss has six drivers.
+  const rustu = none('rustu', 'who');
+  const adem = none('adem', 'who');
+  assert.deepEqual([fikret, hayri, rustu, adem].map(({ line }) => line), ['answer.no', 'answer.unnoticed', 'answer.no', 'answer.unnoticed']);
+  // The radio is on, and it is a market day.
+  assert.equal(none('bayram', 'when').line, 'answer.unnoticed');
+  return [fikret.one, hayri.one, rustu.one, adem.one];
+});
+
+scene('what they need it for is up to them and the day', () => {
+  const why = (who: string, nights = 0) => {
+    const one = new Scene(who, LEAD, { first: (it) => { if (nights > 0) it.nights(nights); } });
+    one.ask('why');
+    return one;
+  };
+  const [zeki, late, hayri] = [why('zeki'), why('zeki', 3), why('hayri')];
+  const { day } = zeki.state.clock;
+  assert.deepEqual(zeki.find('answer.needs'), { what: 'wedding', until: (5 - ((day - 1) % 7) + 7) % 7 });
+  assert.equal(late.find('answer.needs')!.until, (zeki.find('answer.needs')!.until! - 3 + 7) % 7);
+  assert.deepEqual(hayri.find('answer.needs'), { what: 'daily', until: null });
+  return [zeki, late, hayri];
+});
+
+test('tape they know about that gets them past the day is worth more than a new part to somebody who sells', () => {
+  const [daily, wedding, sale] = [{ what: 'daily', until: null }, { what: 'wedding', until: 2 }, { what: 'sale', until: 1 }] as const;
+  const [patch, part] = [{ action: 'mend', price: 30 }, { action: 'replace', price: 240 }] as const;
+  assert.deepEqual([serves(daily, patch, 'holds'), serves(daily, part, 'new'), serves(wedding, part, 'new')], [1, 1, 1]);
+  assert.ok(serves(wedding, patch, 'holds') > 1.5 && serves(sale, part, 'new') < 0.5);
+  // And nobody expects more of it than that.
+  assert.deepEqual([lasts(daily, true), lasts(wedding, true), lasts(wedding, false), lasts(sale, false)], [TUNE.promise.patch, 2, TUNE.promise.repair, 1]);
+});
+
+test('whoever comes by once needs it for something, too, and those whose name says so for that', () => {
+  const game = createGame(demirkuyu, 1);
+  for (const id of ['the bride', 'Celal', 'Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet']) game.dispatch({ type: 'people.meet', id });
+  const need = (id: string) => needOf(game.state.people[id]!.character!, 1).what;
+  assert.deepEqual([need('the bride'), need('Celal')], ['wedding', 'sale']);
+  assert.ok(new Set(['Nuri', 'Ziya', 'Ferit', 'Orhan', 'Bahri', 'Nimet'].map(need)).size > 1);
 });
 
 scene('trust shows at the door: one leaves the car overnight, another wants to watch, and stays', () => {
@@ -394,6 +446,14 @@ scene('every way of making good is worth something, and the one they wanted is w
   return [money.one, sorry.one, deny.one, fix];
 });
 
+scene('whoever has thanked you for it, and seen you nod, says that as well', () => {
+  const one = lied('rustu');
+  one.state.echo.nodded.push(one.job.id);
+  returned(one).ask('since');
+  assert.equal(one.find('comeback.thanked')!.days, 1);
+  return [one];
+});
+
 scene('for some an apology is enough, once', () => {
   const one = lied('zeki');
   one.amends('sorry', one.job.id);
@@ -468,6 +528,9 @@ test('every line is said by somebody, with its facts and no others', () => {
   for (const [name, seed] of [['tape, and denies it', 1], ['honest', 3]] as const) {
     kept.push(...live(MECHANICS[name]!, month(seed, { days: 14 })).own.heard.filter((event) => event.type === 'line.said'));
   }
+  // And what comes back in between.
+  const { own } = play(FOUR.tape, 1, { until: 12 });
+  kept.push(...own.heard.filter((event) => event.type === 'line.said'));
   for (const { line, facts } of kept) assert.deepEqual(Object.keys(facts).sort(), [...LINES[line]].sort(), line);
   const said = new Set(kept.map(({ line }) => line));
   assert.deepEqual(Object.keys(LINES).filter((line) => !said.has(line as LineId)), []);

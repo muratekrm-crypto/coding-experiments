@@ -16,14 +16,89 @@ export const common: Stock = {
     "Kolay gelsin. Are you the one who has taken over from Sabri Usta?",
     "I saw the card in the tea house. So somebody took it.",
     "They said number fourteen. This is fourteen?",
+    "Kolay gelsin. I saw that the shutter was up.",
+    "Is there room for one more?",
+    "I was told to ask for the new one. That's you?",
+    "I nearly drove past. The sign's still the old one.",
+    "Good day. Do you look at cars, or only at those you know?",
+    "I'm only passing through. Have you got a moment?",
   ],
   'arrive.again': [
-    { if: { well: true }, mood: 'warm', say: ["It's me again. The last thing is fine. This is another thing.", 'Kolay gelsin. You remember the car?'] },
-    { if: { well: false }, say: ["It's me again. Let's not talk about last time.", "I wasn't sure I'd come back. Here I am."] },
+    { if: { well: true }, mood: 'warm', say: ["It's me again. The last thing is fine. This is another thing.", 'Kolay gelsin. You remember the car?',
+      "Kolay gelsin. That one's still good. It's about this one thing.", "Here I am again. You'll be getting tired of me.", "Good morning. No complaints. A question.",
+      "Same car, something else.", "I could have gone across the street. I didn't.", "You've still got my last one in your fingers, I think."] },
+    { if: { well: false }, say: ["It's me again. Let's not talk about last time.", "I wasn't sure I'd come back. Here I am.",
+      "I'm giving it one more try.", "It was on my way. Otherwise I don't know.", "Last time was last time. All right?"] },
   ],
-  'arrive.watches': ["I'll stay and watch, if you don't mind.", "I'll stand over here. I can see from here."],
+  'arrive.watches': [
+    "I'll stay and watch, if you don't mind.", "I'll stand over here. I can see from here.", "I've got time today. I'll stay.",
+    "Don't mind me. I'm only looking.", "I'd like to see what you do.", "I'm not leaving it alone in here.",
+  ],
   'arrive.leaves': [{ mood: 'warm', say: ['Keep it till tomorrow. The key is in it.', "I'll leave it with you. You'll know what to do."] }],
   // Nevzat, always.
+  'arrive.heard': [
+    { if: { story: 'denied' }, mood: 'cross', say: [
+      "You told {whom} it wasn't you. I'll stay and watch.",
+      "'Wasn't me.' That's what you said to {whom}, isn't it?",
+      "I want to see the old one this time. You know why.",
+      "I've heard what you say when somebody comes back.",
+      "I'll stay with the car. {from} said I should.",
+    ] },
+    { if: { thanked: true }, mood: 'cross', say: ["And you let {whom} thank you for it.", "{whom} had even said thank you, I hear."] },
+    { if: { story: 'lie' }, mood: 'quiet', say: [
+      "I've heard about {whom}. Don't do that with me.",
+      "{whom} paid {price}. I've heard what for.",
+      "{from} says I should look twice in here.",
+      "People are talking about you. I thought you should know.",
+      "I nearly didn't come. You know what they're saying.",
+    ] },
+    { if: { story: ['lie', 'danger'], what: 'patch', material: 'known' }, mood: 'quiet', say: ["{whom} paid {price} for {material}, I hear."] },
+    { if: { story: 'lie', what: 'unchanged' }, mood: 'quiet', say: ["{whom} paid for {part.a} and never got {part.it}, I hear."] },
+    { if: { story: 'lie', what: 'needless' }, mood: 'quiet', say: ["There was nothing wrong with the old {part}, {whom} says."] },
+    { if: { story: 'lie', what: 'used' }, mood: 'quiet', say: ["{whom} paid for a new {part}. It wasn't new, I hear."] },
+    { if: { story: 'danger' }, mood: 'cross', say: [
+      "You saw it, and you let {whom} drive. That's what they say.",
+      "They say you saw something, and said nothing.",
+      "{from} says somebody could have died.",
+      "If you see anything on mine, you say so. All right?",
+    ] },
+    { if: { story: 'dear' }, say: [
+      "{whom} paid {price}. I haven't got that.",
+      "{from} says I should ask the price twice.",
+      "You're dear, I hear.",
+      "Tell me the price first this time.",
+    ] },
+    { if: { story: 'insult' }, say: [
+      "{price}, you said to {whom}. They're still telling it.",
+      "One needs a strong heart for your prices, I hear.",
+      "{from} says I should sit down before you say a number.",
+      "I hear somebody walked out on you.",
+    ] },
+    { if: { story: 'failed' }, mood: 'quiet', say: [
+      "It didn't last long, what you did for {whom}.",
+      "{from} says something of yours gave up on the road.",
+      "I hear one of yours has come back.",
+      "It has to last this time. I've heard things.",
+    ] },
+    { if: { story: ['held', 'praise'] }, mood: 'warm', say: [
+      "{whom} is driving again, I see. That was you?",
+      "{from} says what you do stays done.",
+      "They speak well of you. I'm only passing it on.",
+      "I hear good things. I don't hear that often.",
+    ] },
+    { if: { story: 'free' }, mood: 'warm', say: [
+      "You took nothing from {whom}. Nobody does that.",
+      "{from} says you look at it, and if it's nothing, it's nothing.",
+      "I hear you send people home with their money.",
+      "Is it true that you sometimes take nothing?",
+    ] },
+    { if: { story: 'amends' }, mood: 'warm', say: [
+      "You put it right for {whom}, I hear. Good.",
+      "{from} says you made good in the end. That counts.",
+      "I hear one can talk to you, afterwards.",
+      "Everybody gets something wrong. Not everybody puts it right.",
+    ] },
+  ],
   'arrive.quiet': [
     { mood: 'cross', say: [
       "I didn't ask what's wrong. I asked what it costs to be quiet. #joke",
@@ -83,6 +158,13 @@ export const common: Stock = {
     "It won't be {part.a}, will it? I read the word somewhere.",
   ],
   // Adem, whose boss has told him what to say.
+  'telling.wants': [
+    "{from} got something done here. I want the same.",
+    "Whatever you did for {from}, do it for me.",
+    "I've been thinking since I heard about {from}. Do me {part.the}, too.",
+    { if: { action: 'replace' }, say: ["{from} got {part.a} from you. I want that, too.", "It's {part.the}, isn't it? It was with {from}."] },
+    { if: { action: ['adjust', 'clean', 'mend'] }, say: ["{from} says it was {part.the}. Then it'll be mine as well.", "You did something to {part.the} for {from}. Do mine, too."] },
+  ],
   'telling.hides': [
     { if: { what: 'work' }, mood: 'quiet', say: ["Somebody had a… Nobody's been at it, the boss says.", "It was only just… The boss says it's never been touched."] },
     { if: { what: 'sign' }, mood: 'quiet', say: ["And sometimes it also… The boss says that's fine.", "That's all. … That's all, yes."] },
@@ -99,9 +181,24 @@ export const common: Stock = {
   'answer.who': [{ if: { who: 'you' }, say: ["You did. {ago}.", "But that was you."] }, "{who}. {ago}.", "{who} had a look at it. It cost me."],
   'answer.smell': ["Yes. {smell}.", "Now that you say it: {smell}."],
   'answer.did': ["I tried something with {part.the}.", "I had it open for a moment. Only to look.", "A little. It didn't help."],
-  'answer.nothing': [
-    { if: { ask: 'when' }, say: ["I can't tell you when.", "I haven't kept track of it."] },
-    { if: { ask: ['who', 'smell', 'did'] }, say: ['No. Nothing.', 'Not that I know of.', "I'd like to help you, but no."] },
+  // They would know, so it rules something out.
+  'answer.no': [
+    { if: { ask: 'when' }, say: ["It doesn't. I'd have noticed.", "It isn't doing anything. I was listening the whole way.", 'Never, so far. I keep an eye on it.'] },
+    { if: { ask: 'who' }, say: ["Nobody. Nobody drives it but me.", "No. It's only ever been with me.", "Nobody's touched it. I'd have seen that."] },
+    { if: { ask: 'smell' }, say: ["No. I'd smell that, I drive with the window down.", "No smell. I have a good nose.", "Nothing. And I smell everything."] },
+    { if: { ask: 'did' }, say: ["No. I haven't touched it.", 'Nothing. I came straight here.', "I did nothing to it. I know what I don't know."] },
+  ],
+  // They wouldn't, so it doesn't.
+  'answer.unnoticed': [
+    { if: { ask: 'when' }, say: ["I couldn't tell you. I have the radio on.", "I don't keep track. I get in and I get out.", "I never look at the clock while I drive."] },
+    { if: { ask: 'who' }, say: ["I can't say. I'm not the only one who drives it.", "Not that I was told. Others drive it, too.", "You'd have to ask at home. It isn't only mine."] },
+    { if: { ask: 'smell' }, say: ["I couldn't say. I've got a cold.", "Don't ask me. I don't smell much.", "Perhaps. Everybody smells more than I do."] },
+  ],
+  'answer.needs': [
+    { if: { what: 'daily' }, say: ['Every day. For everything.', 'Work, and back again. Every day.', "I need it every morning. That's all."] },
+    { if: { what: 'wedding' }, say: ["There's a wedding {until}. We all have to fit in.", 'For a wedding, {until}. After that we can talk again.', 'It has to get us to a wedding. {until}.'] },
+    { if: { what: 'trip' }, say: ['Once more to Ankara and back. Then it can rest.', "I have to be in Ankara. I'm back {until}.", 'One long journey. To Ankara, and home again.'] },
+    { if: { what: 'sale' }, say: ["To sell it. Somebody's coming {until}.", "I'm selling it, {until}. It only has to start.", "Between you and me, it's being sold {until}."] },
   ],
   'answer.lies': [{ mood: 'sly', say: ['No. Nobody was {slip}, if you mean that.', "Me? No. I don't even know what's {slip}."] }],
 
@@ -182,8 +279,11 @@ export const common: Stock = {
   ],
 
   'comeback.patch_sold_as_new': [DENIED, { mood: 'cross', say: ["This was in there. {material}.", "Good as new, was it? {material}.", "I paid {price} for this. For {material}.", "I had a look under the bonnet. | You know what I found."] }],
-  'comeback.part_not_changed': [DENIED, { mood: 'cross', say: ["That's still the old {part}.", "I paid for {part.a}. Where {part.is} {part.it}?", "Nothing's been changed in there."] }],
-  'comeback.part_not_needed': [DENIED, { mood: 'cross', say: ["There was nothing wrong with the old {part}.", "I didn't need {part.a}. You knew that.", "They say the old one would have lasted for years."] }],
+  'comeback.part_not_changed': [DENIED, { mood: 'cross', say: [
+    "That's still the old {part}.", "I paid for {part.a}. Where {part.is} {part.it}?", "Nothing's been changed in there.",
+    "There's five years of dust on my new {part}.", "I'd put a mark on the old {part}. | The mark's still there.", "Tell me again about the new {part}.", "Somebody looked at the new {part}. They laughed.",
+  ] }],
+  'comeback.part_not_needed': [DENIED, { mood: 'cross', say: ["There was nothing wrong with the old {part}.", "I didn't need {part.a}. You knew that.", "They say the old one would have lasted for years.", "What was wrong with the old {part}? | Take your time."] }],
   'comeback.used_sold_as_new': [DENIED, { mood: 'cross', say: ["That {part} isn't new. It's been in another car.", "New, you said. It's got somebody else's scratches."] }],
   'comeback.danger_kept_quiet': [DENIED, { mood: 'cross', say: ["You saw that, and you let me drive.", "Somebody could have been hurt. | You'd seen it."] }],
   'comeback.overpriced': [{ mood: 'cross', say: ["About last time. I'm told {fair} is the price.", "{price}, last time. I've asked around since."] }],
@@ -221,11 +321,12 @@ export const common: Stock = {
       "And that wasn't all I found.", "And one more thing, since I'm here.", "There's something else as well.",
     ] },
   ],
+  'comeback.thanked': [{ mood: 'cross', say: ["I stood here and said thank you.", "And you let me thank you for it.", "I thanked you. You nodded.", "I came over here to thank you. I think about that."] }],
   'comeback.wants': [
-    { if: { want: 'fix' }, say: ["Put it right, please.", "Just make it go again."] },
-    { if: { want: 'money' }, mood: 'cross', say: ["I want my money back.", "The money. Then we're done."] },
-    { if: { want: 'sorry' }, mood: 'quiet', say: ["I'd like to hear what you have to say about that.", "Well?"] },
-    { if: { want: 'heart' }, mood: 'sad', say: ["I don't want anything. I only wanted to tell you.", "Leave it. I just wanted you to know."] },
+    { if: { want: 'fix' }, say: ["Put it right, please.", "Just make it go again.", "Once more. And this time all of it."] },
+    { if: { want: 'money' }, mood: 'cross', say: ["I want my money back.", "The money. Then we're done.", "You know what I paid.", "I'll wait here while you count it."] },
+    { if: { want: 'sorry' }, mood: 'quiet', say: ["I'd like to hear what you have to say about that.", "Well?", "I'm here for one sentence. | You know which."] },
+    { if: { want: 'heart' }, mood: 'sad', say: ["I don't want anything. I only wanted to tell you.", "Leave it. I just wanted you to know.", "I'm not angry. I'd rather be."] },
   ],
 
   'amends.accepts': [
@@ -244,12 +345,78 @@ export const common: Stock = {
   ] }],
   'amends.surprised': [{ mood: 'warm', say: ["I didn't know that. | You could have kept it to yourself.", "Nobody would have noticed. You know that."] }],
 
+  'thanks.says': [
+    { if: { why: 'work' }, mood: 'warm', say: [
+      "I was only passing. It's good. That's all.",
+      "Don't stop. I just wanted to say it's running.",
+      "It goes, it stops, it goes again. Thank you.",
+      "I don't usually say this. It's well done.",
+      "I've told them at home about {part.the}. They weren't interested.",
+      "Health to your hands. I mean it.",
+      "Do you know what I hear? The radio.",
+      "It did what a car should do. For {days}.",
+    ] },
+    { if: { why: 'work', action: 'replace' }, mood: 'warm', say: ["{part.a}, and it's another car."] },
+    { if: { why: 'work', gone: 'start' }, mood: 'warm', say: ["First turn. Every morning.", "I turn the key, and that's all I have to do now."] },
+    { if: { why: 'work', gone: 'noise' }, mood: 'warm', say: ["Not a sound. I had the window down to make sure.", "My neighbour asked whether I'd sold it. It's so quiet."] },
+    { if: { why: 'holds' }, mood: 'warm', say: [
+      "It's still on. I look every morning.",
+      "It's holding. I'd have bet against it.",
+      "It'll hold, you said. It's holding.",
+      "I look at it, it looks at me. It's still there.",
+      "You told me what it was, and it's just that. Thank you.",
+    ] },
+    { if: { why: 'nothing' }, mood: 'warm', say: [
+      "Nothing wrong with it, you said. Nothing has been.",
+      "I sleep again. Since you said it was nothing.",
+      "You could have told me anything. You said it was nothing.",
+      "It was nothing, and you said so. I tell everybody.",
+    ] },
+    { if: { why: 'free' }, mood: 'warm', say: [
+      "You took nothing. I've told a few people.",
+      "I still owe you something for that. Don't say no.",
+      "I haven't forgotten that. Nothing, you said.",
+      "I looked for the bill in the car. There wasn't one.",
+    ] },
+    { if: { need: 'wedding' }, mood: 'warm', say: ["We got there. The bride got there. Thank you.", "It held till after the wedding. It could have died then."] },
+    { if: { need: 'trip' }, mood: 'warm', say: ["There and back, and it didn't say a word.", "I'm back. I wasn't sure I would be."] },
+    { if: { need: 'sale' }, mood: 'sly', say: ["It's sold. They never asked a thing.", "It's somebody else's car now. It ran till the corner."] },
+    { if: { days: { min: 14 } }, mood: 'warm', say: ["It's been weeks. I'd nearly forgotten why I came to you.", "All these weeks, and nothing. I thought you should know."] },
+  ],
+  'thanks.through': [
+    { if: { why: 'work' }, mood: 'warm', say: [
+      "{from} says it's running. I'm to tell you.",
+      "Greetings from {from}. The car's fine.",
+      "{from} talks about nothing but {part.the}.",
+      "{from} is happy. I thought you'd like to hear it.",
+      "I met {from}. Driving, not pushing.",
+      "Whatever you did for {from}, they're singing.",
+    ] },
+    { if: { why: 'holds' }, mood: 'warm', say: [
+      "{from} says it's still holding, and still can't believe it.",
+      "It's holding, I'm to tell you. From {from}.",
+      "{from} opens the bonnet every morning. It's still there.",
+      "{from} liked that you said what it was.",
+    ] },
+    { if: { why: 'nothing' }, mood: 'warm', say: [
+      "You told {from} it was nothing. And it was nothing.",
+      "{from} says you said it was fine, and it's fine.",
+      "{from} still can't get over it. Nothing, you said.",
+    ] },
+    { if: { why: 'free' }, mood: 'warm', say: [
+      "You took nothing from {from}. The whole street knows.",
+      "{from} says you wouldn't take any money.",
+      "{from} wants to know what they owe you. I said tea.",
+    ] },
+  ],
   'tea.takes': [{ mood: 'warm', say: ["Eyvallah. One sugar.", "I wouldn't say no.", "Tea always fits."] }],
   'watch.stays': ["I'm fine here, thank you.", "I'll stay with the car."],
   'gossip.tells': [
-    { if: { story: ['lie', 'dear', 'insult', 'danger'] }, mood: 'quiet', say: ["At fourteen I'd look twice, that's all I'm saying.", "Have you heard what happened at number fourteen?"] },
+    { if: { story: ['lie', 'dear', 'insult', 'danger'] }, mood: 'quiet', say: ["At fourteen I'd look twice, that's all I'm saying.", "Have you heard what happened at number fourteen?", "I wouldn't go to fourteen just now.", "Ask {whom} about number fourteen."] },
     { if: { story: 'failed' }, say: ["It came back, what they mended at fourteen.", "Number fourteen has the same car in again."] },
-    { if: { story: ['held', 'free', 'amends'] }, mood: 'warm', say: ["You can go to number fourteen. I would.", "They're all right at fourteen. I hear."] },
+    { if: { story: 'denied' }, mood: 'cross', say: ["They did it, and then they said it wasn't them.", "To their face, at number fourteen. 'That wasn't me.'", "I wouldn't leave a car there and turn my back."] },
+    { if: { story: ['held', 'free', 'amends', 'praise'] }, mood: 'warm', say: ["You can go to number fourteen. I would.", "They're all right at fourteen. I hear.", "{whom} is happy with number fourteen.", "Somebody at fourteen knows what they're doing.", "I'd go to fourteen with mine."] },
   ],
+  'street.seref': ["Your name came up last night.", "It was you they talked about last night.", "I heard something about you last night."],
   'street.gift': [{ mood: 'warm', say: ["I brought you something. {with}.", "Here. {with}. Don't say anything."] }],
 };

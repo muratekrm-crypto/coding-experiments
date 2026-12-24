@@ -4,7 +4,8 @@
  * smell. The shop never looks at a cause, at what is true about a job, or at what a hand keeps hidden.
  */
 import { demirkuyu } from '../../src/content/people/index.ts';
-import { createGame, loadGame } from '../../src/sim/index.ts';
+import { page } from '../../src/content/words/index.ts';
+import { createGame, loadGame, notes } from '../../src/sim/index.ts';
 import type { Game } from '../../src/sim/index.ts';
 import { Bench } from './bench.ts';
 import type { Book } from './bench.ts';
@@ -88,8 +89,9 @@ export class Shop implements Shopful {
     if (job === null) return 'The page is empty. Nobody is here.';
     const { lines } = this.bench.book;
     const from = lines.findLastIndex(([, came]) => came.includes('gets out') || came.includes('Out gets') || came.includes('holds out the key'));
+    const theirs = page(notes(this.bench.game.state, job.id), job.who);
     const speech = lines.slice(Math.max(0, from)).flatMap(([, came]) => came.split('\n')).filter((one) => /^[^\s"][^":]*: "/.test(one) && !one.startsWith('You: '));
-    return `In your notebook: ${speech.length === 0 ? 'nothing yet.' : `\n${[...new Set(speech)].slice(0, 14).map((one) => `  ${one}`).join('\n')}`}`;
+    return `In your notebook: ${speech.length === 0 ? 'nothing yet.' : `\n${[...new Set(speech)].slice(0, 14).map((one) => `  ${one}`).join('\n')}`}${theirs.length === 0 ? '' : `\nIn the one that ${this.bench.person(job.who)} keeps:\n${theirs.map((one) => `  ${one}`).join('\n')}`}`;
   }
 
   /** The time, where you are, and whether it runs. */
@@ -226,6 +228,7 @@ export class Shop implements Shopful {
   // -- Telling it ------------------------------------------------------------------------------
 
   private withNews(text: string): string {
+    this.bench.street();
     const news = this.news.tell();
     return [text, news].filter((one) => one !== '').join('\n');
   }

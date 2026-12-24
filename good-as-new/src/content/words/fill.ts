@@ -52,6 +52,7 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
     case 'ago': return back == null ? null : english.ago(back);
     // Further back than a week nobody means this Thursday.
     case 'weekday': return back == null || back < 1 || back > 6 ? null : english.weekday(about.day - back);
+    case 'until': return typeof value === 'number' ? english.until(value, about.day) : null;
     case 'today': return english.weekday(about.day);
     case 'clock': return english.clock(about.minute);
     case 'times': return typeof value === 'number' ? english.times(value) : null;
@@ -64,8 +65,9 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
     case 'slip': return english.slips[value as string] ?? null;
     case 'material': return value == null ? null : english.materials[value as string] ?? null;
     // Nobody talks about you to your face as if you were somebody else.
-    case 'who': case 'to': return value === 'you' ? null : about.names[value as string] ?? 'somebody';
+    case 'who': case 'to': case 'from': return value === 'you' ? null : about.names[value as string] ?? 'somebody';
     case 'whom': return value === who ? null : about.names[value as string] ?? 'somebody';
+    case 'gone': return english.signs[value as 'noise'] ?? null;
     case 'thing': return things[value as string]?.name ?? null;
     case 'with': return typeof value === 'string' ? value : null;
     case 'car': return about.car;

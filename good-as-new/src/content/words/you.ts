@@ -8,6 +8,7 @@ export const ASK: Readonly<Record<Ask, string>> = {
   who: 'Who looked at it before?',
   smell: 'Any smell?',
   did: 'Did you do anything to it?',
+  why: 'What do you need it for?',
 };
 
 /** After pointing at a part, or at nothing. */
@@ -44,6 +45,9 @@ export const AMENDS: Readonly<Record<'fix' | 'money' | 'sorry' | 'deny' | 'charg
   deny: "That wasn't me.",
   charge: "That'll cost you again.",
 };
+
+/** While they thank you for it. */
+export const OWN = 'That was me.';
 
 export const TEA = 'Tea?';
 /** So that nobody watches your hands. */

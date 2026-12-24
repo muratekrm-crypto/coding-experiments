@@ -493,29 +493,38 @@ export const hayri: Stock = {
     'A little, yes. I put everything back, I think.',
     'I only wanted to see whether it was dirty.',
   ],
-  'answer.nothing': [
+  // It would be in the book.
+  'answer.no': [
     { if: { ask: 'when' }, mood: 'quiet', say: [
-      "I don't know. I used to give a zero for that answer. #joke #school #best",
-      "I can't tell you. I've tried to find a pattern.",
-      "I don't know. It wasn't doing it when I came in.",
-      "I'm sorry, I didn't look at the clock.",
-      "It's different every time.",
+      "It doesn't. I've been listening for it since this morning.",
+      "Not once today. I'd have written it down.",
+      "It isn't doing it any more. I was almost sorry.",
+      "Not at any time I know of, and I know most of them.",
     ] },
     { if: { ask: 'who' }, say: [
       'Only Sabri Usta, and that was another government. #joke', 'Nobody. I only wash it, on Sundays.', 'Nobody else. I came straight to you.',
-      "Nobody. I wouldn't know whom to ask.", "Nobody that I know of. It isn't locked, though.",
-    ] },
-    { if: { ask: 'smell' }, say: [
-      'Perhaps a little peppermint, but that would be me. #joke',
-      "No, I don't think so. I asked my neighbour as well.",
-      'No, not as far as I know.',
-      "I haven't noticed one. Should there be?",
-      'No. It smells the way it always has.',
+      "Nobody. I wouldn't know whom to ask.",
     ] },
     { if: { ask: 'did' }, say: [
       "Nothing. I'd have asked you first.", "No, I wouldn't know where to begin.", "No. I've dusted it. #joke",
       'Nothing at all. I was afraid of making it worse.', 'No. I only sat in it and listened.',
     ] },
+  ],
+  // It is the peppermint.
+  'answer.unnoticed': [
+    'Perhaps a little peppermint, but that would be me. #joke',
+    "I couldn't tell you. I've had a cold since Tuesday.",
+    "You're asking the wrong man. I don't even smell the milk.",
+    "I can't smell much any more. My neighbour does that for me.",
+    "It may well. I've had a cold for eleven years.",
+  ],
+  // To have been somewhere by ten.
+  'answer.needs': [
+    'To the baker and back. Every day. #baker',
+    "Every day. It isn't far, but it's every day.",
+    "Nothing in particular. I like to have been out by ten.",
+    "For the mornings. Four kilometres.",
+    "I don't have to be anywhere. That's why it has to start.",
   ],
 
   // For it to have a name, and for you to go on talking.
@@ -984,6 +993,15 @@ export const hayri: Stock = {
     "I noticed it at the corner. I didn't want to disturb your supper.",
     'I opened the window to enjoy the quiet. | And there it was. #beats',
   ],
+  // He thanked a liar, and he is ashamed of it as if it had been his fault.
+  'comeback.thanked': [
+    { mood: 'sad', say: [
+      "I had come across the street to thank you. I felt I should.",
+      'You nodded. I remember that you nodded.',
+      "I told the baker that I'd thanked you. #baker",
+      'I had been thinking for two days about how to thank you.',
+    ] },
+  ],
   'comeback.wants': [
     { if: { want: 'heart' }, mood: 'sad', say: [
       "(He says it to the car, not to you.) I don't want anything. | I only thought you should know. #beats",
@@ -1065,6 +1083,39 @@ export const hayri: Stock = {
   ],
 
   // Company.
+  // To have a reason to come over when there is nothing wrong.
+  'thanks.says': [
+    { if: { why: 'work' }, mood: 'warm', say: [
+      "Please don't stop. I only came over to say that it runs very well.",
+      "I drove to the river and back. There was no reason to.",
+      "I've been listening for {days}. I can't find anything.",
+      'It was {part.the}. I had thought it was me.',
+      'I wanted to say thank you. I was on this side anyway.',
+      'I told the baker about {part.the}. He gave me an extra roll. #baker',
+      'One forgets how a car is supposed to be.',
+    ] },
+    { if: { why: 'work', gone: 'start' }, mood: 'warm', say: ['It starts the first time. I still count to three before I try.'] },
+    { if: { why: 'work', gone: 'noise' }, mood: 'warm', say: ["It's so quiet now that I hear the clock in it."] },
+    { if: { why: 'holds' }, mood: 'warm', say: [
+      "It's still on. I look every morning.",
+      'You said that it would hold. It has held for {days}.',
+      'I open the bonnet before breakfast and say good morning to it.',
+      "You told me what it was. I found that very decent of you.",
+    ] },
+    { if: { why: 'nothing' }, mood: 'warm', say: [
+      "It was nothing, as you said. I've stopped listening for it.",
+      'I sleep again. I had been lying there listening to a parked car.',
+      "I'm glad it was nothing. I'm a little embarrassed as well.",
+      'You could have said something else. I would have believed you.',
+    ] },
+    { if: { why: 'free' }, mood: 'warm', say: [
+      "You didn't take anything. I've been thinking about that.",
+      'I still owe you for the other day. I know what you will say.',
+      "I've brought the money again. You needn't take it.",
+      'I told them at the bakery. They asked whether you were ill. #baker',
+    ] },
+    { if: { days: { min: 14 } }, mood: 'warm', say: ["It's been weeks, and it hasn't said a word. I thought you should know."] },
+  ],
   'tea.takes': [
     { mood: 'warm', say: [
       'One sugar. It used to be two, but somebody was counting. #joke #wife #best',

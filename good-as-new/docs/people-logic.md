@@ -49,7 +49,7 @@ people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip �
 | what you have promised to put right | `amends.waits` | do it, or `job.amends { how: 'money' }` for what you have broken |
 | not the old part they had asked for | `hand.old_part` | `job.old_part { give: 'cloth' \| 'box' \| 'gone' }`; the same sentence again leaves it to them to look |
 
-- **`job.own { job, slot }`** can be said about any part of the car that stands here, and never says whether there is something: with nothing to own up to they look at the part, and that is all. What you broke is then yours to mend or pay for, what was only charged comes off the bill. On a later visit it covers the older jobs as well, and becomes what that visit is about.
+- **`job.own { job, slot }`** can be said about any part of the car that stands here, and never says whether there is something: with nothing to own up to they look at the part, and that is all. What you broke is then yours to mend or pay for, what was only charged comes off the bill. On a later visit it covers the older jobs as well, and becomes what that visit is about. If they have only crossed the street to thank you, it covers the job they thank you for and those before: if there is something left to do they bring the car the next morning, and you put it right without a word (`Due.asked`); about money they come to talk, or you give it back on the spot with `job.amends`.
 - **`holds`** is paid like a patch, except where a used one was on the bill and a used one went in: that it isn't forever was in the price already.
 - **A second line:** `job.claim` again. Before the first shake it goes into the same sum; afterwards it is another handshake (`job.extra`) with less patience, and if they don't want it the first deal stands. `job.claim` stays the first line, `job.also` has the others, `bill.ts` adds them up.
 - **What a part costs you** is in `job.claimed.cost` and in every line of the bill. Views show it before the hand goes out.
@@ -73,7 +73,19 @@ A month of twelve customers (`node tools/sim/people.ts street 1,2,3,4`), money i
 | pads only for those who can't see it | 766 | 1749 | 2420 | 3334 | .40 | 10 |
 | a fortnight honest, then pads | 530 | 1179 | 2543 | 3360 | .40 | 9 |
 
-Crooks are ahead for ten days, when tools and rent are dear, and honest hands pass them in the third week. Whoever harvests after a good fortnight is ahead at the end of the month and behind after two. Lying only to those who can't see it stays worth a tenth more, and is paid for with the street: no coin, a shoe. A handshake is won by reading: 0.92 of the fair price against 0.76 for the best pattern learned by heart, and that pattern is another one for nearly everybody.
+In this month crooks are ahead for ten days, when tools and rent are dear, and honest hands pass them in the third week. Whoever harvests after a good fortnight is ahead at the end of the month and behind after two. Lying only to those who can't see it stays worth a tenth more, and is paid for with the street: no coin, a shoe. A handshake is won by reading: 0.92 of the fair price against 0.76 for the best pattern learned by heart, and that pattern is another one for nearly everybody.
+
+**In the whole game it is another story.** Twenty working days with their real cars, forty lives each (`node tools/sim/echo.ts lives <file> 1-40`, then `table <file>`). Mean and standard deviation, money in the tin:
+
+| | day 5 | day 10 | day 15 | day 20 | brought by the last week | ahead of honest on day 20 |
+|---|---|---|---|---|---|---|
+| honest | 383 ± 121 | 962 ± 191 | 1398 ± 278 | 2147 ± 278 | 749 ± 124 | |
+| honest patches, and says so | 114 ± 64 | 569 ± 109 | 777 ± 176 | 1183 ± 191 | 407 ± 102 | 0 of 40 |
+| pads every bill | 1319 ± 274 | 1846 ± 349 | 2394 ± 391 | 2652 ± 322 | 258 ± 310 | 37 of 40 |
+| tape, "good as new" | 432 ± 111 | 1000 ± 164 | 1583 ± 172 | 2320 ± 247 | 736 ± 137 | 28 of 40 |
+| both, with a good day now and then (`HABITS.crooked`) | 1164 ± 225 | 1763 ± 311 | 2226 ± 250 | 2508 ± 130 | 282 ± 229 | 34 of 40 |
+
+Padding makes its lead in the first five days and lives on it: in the second and third week it brings about what honest work does, and in the last a third of it. But twenty days are too few for honest hands to catch up. At the pace of the last week they would need about five more. What a crook loses by New Year's Eve is the street, not the money (`days-logic.md`). `tests/day/lives.crooked.test.ts` holds on to what is sure: the last week brings less than half of the first.
 
 ## 4. Numbers worth tuning
 
@@ -91,8 +103,14 @@ All in `src/sim/people/tune.ts` unless it says otherwise.
 | who finds out by looking | `hides` against `nose.car` | tape .3 to .65, under something .92, a good part changed .82 |
 | how often a friend has a look | `hides.curious` | 60 % for 200 lira |
 | how fast a story spreads and dies | `talks` in `content/people`, `talk` | days per friend; × .75 a mouth, stops at .4, half after 6 days, gone after 15 |
+| what a denial does | `rumours.denied`, `talk.denied`, `talk.wary`, `amends.denied` | every friend the next morning, × .95 a mouth, half after 8 days, gone after 40; for 10 days whoever has heard it takes your word for no more than .32, which is where the jobs make them watch and ask for the old part; making good afterwards is worth 15 % less |
 | how much hearsay weighs | `rumours`, `credit` in `content/people` | a lie −45 % word, a kept promise +8 % |
 | when they stay away, wait, sit, give | `street` | .3 · watch below .33 · overnight from .6 · credit .53 · coin .56 · gift .7 |
+| how much comes back in a day, and how soon | `echo.day`, `echo.within`, `echo.thinks` | 2 things at most, within 3 working days |
+| how often there is thanks, and good news with the tea | `echo.speaks`, `echo.tea`, `echo.mornings` | .65 for something cheap, .95 for something dear; .4 of the mornings, never two running |
+| when the same comes back in the same way | `echo.alike`, `echo.mouths` | not within 5 working days; the same story to your face 3 times |
+| what a nod costs once it comes out | `echo.nodded` | × 1.3 |
+| what owning up is worth | `feels.owned` | a word +.35, more than any bill you didn't write; after a lie only what `amends.scar.told` leaves |
 | when the shoe flies | `street.shoe` | 2 lies you haven't made good, each known to 3 |
 | how long something has to last | `promise` | patch 5 days, repair 8 |
 | what is too little to come back for | `faint` | whatever is no stronger than .35: every old car smells of petrol on a hill |
@@ -114,6 +132,7 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `arrive.quiet` | Nevzat, every time: it doesn't matter how, as long as it's quiet |  |
 | `arrive.leaves` | They trust you and leave the car overnight |  |
 | `arrive.watches` | They don't, and want to stay and watch |  |
+| `arrive.heard` | What they have heard about you, once, after they've said what the car does | `story` `from` `whom` `part` `price` `what` `material` `denied` `thanked` |
 | `telling.noise` | They do the noise with their mouth; `impression` is for `voice.ts` | `when` `place` `impression` |
 | `telling.start` | It doesn't start as it should; `key`: clicks, nothing, slow, long | `key` `times` |
 | `telling.steam` | It has boiled | `when` `place` `times` |
@@ -129,12 +148,15 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `telling.cousin` | Onur: his cousin says it is this | `part` |
 | `telling.expert` | Perihan "knows nothing about cars" and says a word too much | `part` |
 | `telling.hides` | Adem leaves something out, because of Nevzat | `what` |
+| `telling.wants` | You did it for `from`, and now they want it as well, whatever their own car has | `part` `action` `from` |
 | `answer.when` | Asked when; `also`: and at other times | `when` `place` `also` |
 | `answer.since` | Asked since when | `days` |
 | `answer.who` | Asked who was at it before you | `who` `part` `days` |
 | `answer.smell` | Asked about a smell, and there is one | `smell` |
 | `answer.did` | Asked what they did to it, and they say so | `part` `act` |
-| `answer.nothing` | There is nothing to say to that question | `ask` |
+| `answer.no` | It isn't so, and they would know | `ask` |
+| `answer.unnoticed` | They can't say, and why not belongs to them | `ask` |
+| `answer.needs` | Asked what they need it for. `until`: so many nights from now, null: every day | `what` `until` |
 | `answer.lies` | They deny it, with one detail too many: where it was | `ask` `slip` |
 | `claim.believes` | You have said what it is, and they believe it | `part` `action` |
 | `claim.doubts` | They don't, because they know cars or because they feel it | `part` `action` `why` |
@@ -178,6 +200,7 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `comeback.broken` | Back: it was whole when they brought it | `part` `price` `days` `how` `denied` |
 | `comeback.tool` | Back, with something of yours; `struck`: what it has hit in there | `part` `price` `days` `how` `denied` `thing` `struck` |
 | `comeback.and` | After any of these: what else they have found on that bill | `part` `what` |
+| `comeback.thanked` | Back, and they had thanked you, and you had nodded | `days` |
 | `comeback.wants` | After each of these: fix, money, sorry, or `heart`, which is nothing at all | `want` |
 | `amends.surprised` | You have told them before they knew | `how` |
 | `amends.waits` | You give it back, and what they came about isn't done | `part` |
@@ -185,7 +208,22 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `amends.keeps` | You are sorry, and they would never ask for the money | `price` |
 | `amends.accepts` | It is made good; `matched`: it was what they `wanted` | `how` `wanted` `matched` |
 | `amends.refuses` | You have denied it, or want money again | `how` |
+| `thanks.says` | It went well, as far as they know: for what you said you did. `why`: work, holds, nothing, free; `need`: it got them there | `why` `part` `action` `say` `days` `need` `gone` |
+| `thanks.through` | The same from a friend | `why` `part` `action` `say` `days` `from` |
 | `tea.takes` | You have offered tea |  |
 | `watch.stays` | You tried to get rid of them |  |
 | `gossip.tells` | At night, one to another; what they have forgotten is `null` | `to` `story` `whom` `part` `price` |
+| `street.seref` | Şeref, with the first tea: from last night's talk what you'd most like to know, or least | `story` `from` `whom` `part` `price` `what` `material` `denied` `thanked` |
 | `street.gift` | In the morning, from somebody who has every reason to | `with` |
+
+## 6. What comes back to you
+
+Whatever leaves your ramp you hear of within three working days, out of somebody's mouth or from the road, and never from the game. All of it is in `people/echo.ts` (when), `people/thanks.ts` (who, how, for what) and `people/hearsay.ts` (what is being said), and its state is `state.echo`.
+
+- **Thanks** (`echo.thanks`, `thanks.says`, `thanks.through`). How is character: Hayri Bey crosses the street, Fikret hoots, Salih leaves a fish, others say it on their next visit or send a friend, and of everybody there may only be the car that `passes`. `car` is the real one, so let it drive by as it is now. Strangers are gone when the week is over, so their thanks come by post. **`thanks.ts` doesn't know the truth.** It is given what you said, what they paid and what they need, and a test throws if it reads anything else: tape that holds is thanked for like a new part.
+- **The answer** (`echo.answer`, while `state.echo.here` is somebody). `nod`, and it hurts more on the day it comes out (`comeback.thanked`). `own`, and the jobs get `job.own` about the part they thank you for, or about `slot`: on the visit they are here for, or on the old job if they have only crossed the street. Saying nothing is no lie; after a few minutes they go on.
+- **Hearsay.** Somebody comes in and says what they have heard (`arrive.heard`), each of them once and the same story three people at most: after that they only stand there and watch your hands, and you know why. Şeref has it from the night with the first tea (`street.seref`): one thing, and nothing if nothing was said. If there was bad news about a second car, that comes with the tea of the morning after, and then it's old. After two mornings running with something about you there is one with only tea; what he had for you he still has the next day. The facts are those that were left when it got to them, so a story of the third mouth has no price any more.
+- **They want the same** (`telling.wants`): praise is a story, too (`praise`), and whoever has heard it and knows little about cars asks for the part it was about. Their own car may need something else.
+- **Not a mailbox.** Two things a day, whatever they are, at most one of them somebody who stops to thank you. Nobody interrupts a handshake or a conversation: who crosses does so while your hands are in another car. Only a car that would otherwise never be heard of may drive past as a third. Two silent cars never follow each other if anybody is left who could say something: then they go first, or a friend says it for the one who wouldn't. Whoever has found one thing out doesn't thank you for another. Perihan Hanım never says anything, and never stops saying it either, so her silence tells you nothing.
+
+**Pages** (`people/notes.ts`, `notes(state, job)`). Whoever writes everything down (`witness.when` 1, so Hayri Bey, and now and then a stranger) has seven mornings with them: date, sky, degrees, what it did, from which minute to which, what they were passing, how much water it took, and one line about something else. A copy of the car as it came was driven their way in the weather of each day. Before the day they say it began there is nothing, after a visit to you only the mornings since. It is written when they come in and is gone with the next visit after theirs. `page(rows, who)` in `content/words` puts it in words.

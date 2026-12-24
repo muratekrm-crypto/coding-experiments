@@ -61,7 +61,7 @@ New for this, next door: `clock.aside {on}` (work takes nobody's time: nights an
 
 ## 4. What comes out
 
-Ten seeds each, by the four mechanics in `tests/day/habits.ts`. Mean, and the least and most in brackets.
+Ten seeds each, by the four mechanics in `tests/day/habits.ts`. Mean, and the least and most in brackets. The money was counted again in forty lives each once the street had learned to answer (1.25c): honest 2147 on day 20, crooked 2508, patching 1183. That table, day by day, is in [`people-logic.md`](people-logic.md), section 3.
 
 | | visits | come back | of those on the hook | in the tin on day 20 | of the price |
 |---|---|---|---|---|---|

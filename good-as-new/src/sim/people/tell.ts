@@ -2,13 +2,17 @@
  * From what somebody has noticed to what they say. Everybody notices the same car, but not
  * everybody can say it: a good witness hands it on as it is, a bad one is wrong the way people are
  * wrong. They take a noise for its neighbour, lose count, or remember the hill and not the lamp.
+ *
+ * A "no" is as good as an answer if they would know. `knows` is the border between the two.
  */
 import { clamp } from '../num.ts';
 import type { NoiseKind } from '../car/signals.ts';
 import type { CarSpec, CarState, LogLine } from '../car/types.ts';
 import type { Rng } from '../rng.ts';
 import type { Facts, Impression, LineId } from './lines.ts';
+import { needOf } from './needs.ts';
 import type { Rhythm, Sign, When } from './notice.ts';
+import { TUNE } from './tune.ts';
 import type { Ask, Character } from './types.ts';
 
 /** One line, before anybody knows whose job it belongs to. */
@@ -115,26 +119,42 @@ export interface Known {
   owner: (by: string) => boolean;
 }
 
+/**
+ * Whether it would have struck them. Who keeps an eye on when things happen, who has a nose, and who is
+ * the only one at that wheel. What they did themselves everybody knows.
+ */
+function knows({ witness, nose, shares }: Character, ask: Ask): boolean {
+  switch (ask) {
+    case 'when': return witness.when >= TUNE.senses.when;
+    case 'smell': return nose.car >= TUNE.senses.nose;
+    case 'who': return shares !== true;
+    default: return true;
+  }
+}
+
 /** What they answer. A liar says one thing too many. */
 export function answer(who: Character, ask: Ask, known: Known): Saying {
   const { signs, since, car, spec, opened, word, owner } = known;
   const first = signs[0];
-  const nothing = say('answer.nothing', { ask });
+  const would = knows(who, ask);
+  const no = say(would ? 'answer.no' : 'answer.unnoticed', { ask });
   switch (ask) {
     case 'when': {
-      if (first === undefined) return nothing;
+      if (first === undefined) return no;
       const also = who.witness.when >= 0.4 ? first.when[1] ?? null : null;
       return say('answer.when', { ...whenAs(who, first), also });
     }
     case 'since': return say('answer.since', { days: who.witness.when >= 0.5 ? since : null });
     case 'smell': {
-      const smell = signs.find((sign) => sign.smell !== undefined)?.smell;
-      return smell === undefined ? nothing : say('answer.smell', { smell });
+      // Through a cold only the worst of it gets to anybody.
+      const smell = signs.find((sign) => sign.smell !== undefined && (would || sign.strength >= TUNE.senses.stinks))?.smell;
+      return smell === undefined ? no : say('answer.smell', { smell });
     }
     case 'who': case 'did': {
       const mine = ask === 'did';
       const line = workBefore(car.log, (by) => by !== 'car' && owner(by) === mine, opened);
-      if (line === undefined) return nothing;
+      // Whoever isn't alone with it has heard of what was done this week, and of nothing before.
+      if (line === undefined || (!would && opened.day - line.day > TUNE.senses.heard)) return no;
       const slot = spec.bolts[line.on ?? '']?.slot ?? line.on ?? '';
       const about = spec.slots[slot];
       if (who.honest + 0.6 * (word - 0.5) < 0.6) {
@@ -143,5 +163,6 @@ export function answer(who: Character, ask: Ask, known: Known): Saying {
       const part = about?.kind ?? null;
       return mine ? say('answer.did', { part, act: line.act }) : say('answer.who', { who: line.by, part, days: opened.day - line.day });
     }
+    case 'why': return say('answer.needs', needOf(who, opened.day));
   }
 }

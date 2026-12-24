@@ -1,7 +1,8 @@
 /**
  * How a story gets about: from mouth to mouth along real friendships, a day or two at each. Every
  * time it is told something falls off it, and after two weeks nobody remembers. Whoever has no
- * friends hears nothing.
+ * friends hears nothing. That you looked somebody in the eye and denied it is told first, whole, and
+ * for much longer.
  */
 import type { Rng } from '../rng.ts';
 import type { ClockState } from '../clock.ts';
@@ -20,6 +21,9 @@ export function begin(state: World, kind: StoryKind, by: PersonId, about: { whom
   return story;
 }
 
+const forgets = (kind: StoryKind): number =>
+  (kind === 'denied' ? TUNE.talk.denied.forgotten : kind === 'praise' ? TUNE.talk.praise : TUNE.talk.forgotten);
+
 export interface Told {
   from: PersonId;
   to: PersonId;
@@ -30,7 +34,7 @@ export interface Told {
 /** One day of tea. Returns who told whom what. */
 export function gossip(state: World, content: Partial<PeopleContent>, day: number): Told[] {
   const { stories } = state.talk;
-  const { keeps, stops, forgotten } = TUNE.talk;
+  const { keeps, stops, denied } = TUNE.talk;
   const told: Told[] = [];
   for (const [from, { heard }] of Object.entries(state.people)) {
     const { talks, poker } = characterOf(state, content, from);
@@ -38,18 +42,20 @@ export function gossip(state: World, content: Partial<PeopleContent>, day: numbe
     for (const { story: id, day: since, detail } of heard) {
       const story = stories.find((one) => one.id === id);
       if (story === undefined || detail < stops) continue;
+      const whole = story.kind === 'denied';
+      const left = detail * (whole ? denied.keeps : keeps);
       for (const [to, days] of Object.entries(talks)) {
         const friend = state.people[to];
-        if (friend === undefined || day < since + days || to === story.whom || friend.heard.some((one) => one.story === id)) continue;
+        if (friend === undefined || day < since + (whole ? 1 : days) || to === story.whom || friend.heard.some((one) => one.story === id)) continue;
         // Two friends on the same morning: the one who knows more is believed.
         const same = told.find((one) => one.to === to && one.story === story);
-        if (same === undefined) told.push({ from, to, story, detail: detail * keeps });
-        else if (detail * keeps > same.detail) Object.assign(same, { from, detail: detail * keeps });
+        if (same === undefined) told.push({ from, to, story, detail: left });
+        else if (left > same.detail) Object.assign(same, { from, detail: left });
       }
     }
   }
   for (const { from, to, story, detail } of told) state.people[to]!.heard.push({ story: story.id, from, day, detail });
-  state.talk.stories = stories.filter((one) => day - one.day <= forgotten);
+  state.talk.stories = stories.filter((one) => day - one.day <= forgets(one.kind));
   for (const person of Object.values(state.people)) {
     person.heard = person.heard.filter(({ story }) => state.talk.stories.some(({ id }) => id === story));
   }

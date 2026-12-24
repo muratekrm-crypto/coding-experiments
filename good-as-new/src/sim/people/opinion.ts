@@ -40,18 +40,23 @@ export function trust(state: World, content: Partial<PeopleContent>, id: PersonI
   const { talk: T, rumours } = TUNE;
   const { stories } = state.talk;
   let { hands, word } = person;
-  const been = stories.some(({ whom }) => whom === id) ? T.own : 1;
+  const been = stories.some(({ whom, kind }) => whom === id && kind !== 'praise') ? T.own : 1;
+  const denied = new Set(person.heard.flatMap(({ story: number }) => stories.filter(({ id: one, kind }) => one === number && kind === 'denied').map(({ job }) => job)));
+  let wary = false;
   for (const { story: number, from, day, detail } of person.heard) {
     const story = stories.find((one) => one.id === number);
     // What happened to themselves they know without being told.
     if (story === undefined || story.whom === id) continue;
+    // What you did is the smaller half of what you did and then denied.
+    if (denied.has(story.job) && (story.kind === 'lie' || story.kind === 'danger')) continue;
+    if (story.kind === 'denied' && !story.settled && state.clock.day - day <= T.wary.days) wary = true;
     const [onHands, onWord] = rumours[story.kind];
     const credit = from === null ? 1 : characterOf(state, content, from).credit;
-    const much = detail * credit * been * 0.5 ** ((state.clock.day - day) / T.fades) * (story.settled ? T.settled : 1);
+    const much = detail * credit * been * 0.5 ** ((state.clock.day - day) / (story.kind === 'denied' ? T.denied.fades : T.fades)) * (story.settled ? T.settled : 1);
     hands = moved(hands, onHands * much);
     word = moved(word, onWord * much);
   }
-  return { hands, word };
+  return { hands, word: wary ? Math.min(word, T.wary.word) : word };
 }
 
 /** One number for whoever needs one. Golden hands don't make up for a word that is worth nothing, nor the other way round. */
@@ -59,6 +64,8 @@ export const regard = ({ hands, word }: Trust): number => hands ** 0.4 * word **
 
 /** Whether they bring their car to you or to the man with the printer. */
 export function comes(state: World, content: Partial<PeopleContent>, id: PersonId): boolean {
+  // To their face you said it wasn't you. Nobody asks twice.
+  if (state.talk.stories.some(({ kind, whom, settled }) => kind === 'denied' && whom === id && !settled)) return false;
   // Somebody who comes for company comes for a long time.
   return regard(trust(state, content, id)) >= TUNE.street.comes * (characterOf(state, content, id).lonely ? 0.5 : 1);
 }

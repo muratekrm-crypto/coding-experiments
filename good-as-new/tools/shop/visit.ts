@@ -15,6 +15,7 @@ import type { Senses } from './senses.ts';
 import { cap, list, many, together } from './vary.ts';
 
 const OPENS = 8 * 60;
+const CLOSES = 18 * 60;
 
 const COMES: Record<Due['how'], readonly string[]> = {
   wheels: ['The car rolls in by itself.', 'It comes in on its own wheels.'],
@@ -253,7 +254,37 @@ export class Visits {
     return told;
   }
 
+  /** You let whoever is thanking you just now do so. Null: nobody is. */
+  nod(): string | null {
+    const { bench } = this;
+    const { here } = bench.game.state.echo;
+    if (here === null) return null;
+    bench.send({ type: 'echo.answer', how: 'nod' });
+    return this.say('nod', `You nod. ${bench.person(here.who)} nods.`, 'You nod, and go on working.');
+  }
+
+  /** To whoever is thanking you, or else to whoever has brought the car. `slot` null: what they are thanking you for. */
+  own(slot: SlotId | null): string {
+    const { bench } = this;
+    const { job } = bench;
+    const { echo: { here }, jobs } = bench.game.state;
+    if (here === null && (job === null || !this.here)) return this.absent()!;
+    if (job?.stage === 'haggle') return this.held();
+    if (slot === null && (here === null || jobs.find(({ id }) => id === here.job)!.claim?.slot == null)) return 'What was? Point at a part. (that was me, the belt)';
+    bench.send(here === null ? { type: 'job.own', job: job!.id, slot: slot! } : { type: 'echo.answer', how: 'own', ...(slot === null ? {} : { slot }) });
+    return `${slot === null ? '' : `You point at ${bench.the(slot)}.\n`}${this.news.me(you.OWN)}`;
+  }
+
   // -- Days ------------------------------------------------------------------------------------
+
+  /** What the street has for you until the evening. */
+  private evening(): void {
+    const { clock } = this.bench.game.state;
+    while (clock.minute < CLOSES) {
+      this.bench.street();
+      this.bench.send({ type: 'clock.wait', minutes: Math.min(60, CLOSES - clock.minute) });
+    }
+  }
 
   /** Whether the car may stay here tonight. */
   private stays(): string | null {
@@ -284,24 +315,34 @@ export class Visits {
     if (bench.job !== null) this.hands.stop();
     let slept = 0;
     let due: Due | undefined;
+    const told: string[] = [];
+    const tell = (): void => {
+      const text = this.news.street();
+      if (text !== '') told.push(count > 1 ? `Day ${state.clock.day}. ${text}` : text);
+    };
     for (; slept < count && due === undefined; slept++) {
       const sky = [SKIES[bench.weatherOn(state.clock.day)]];
       for (const [car, { owner }] of Object.entries(state.cars)) {
         if (state.jobs.some((one) => one.car === car && one.stage !== 'done')) continue;
         bench.send({ type: 'car.age', car, days: 1, driver: driverOf(owner), weather: sky });
       }
+      // They have driven all day by now. Whoever has come to grief doesn't hoot.
+      this.evening();
+      tell();
       bench.send({ type: 'clock.sleep' });
       if (bench.job === null) due = state.desk.due.find(({ day }) => day <= state.clock.day);
     }
-    bench.heard.splice(0);
-    const passed = slept === 1 ? this.say('one night', 'You pull down the shutter. A night.', 'Evening, night, morning.') : `${cap(many(slept, 'day'))} go by.`;
+    bench.street();
+    tell();
+    const street = told.map((one) => `\n${one}`).join('');
+    const nights = slept === 1 ? this.say('one night', 'You pull down the shutter. A night.', 'Evening, night, morning.') : `${cap(many(slept, 'day'))} go by.`;
     if (due === undefined) {
       const quiet = bench.job !== null ? `${this.name}'s car stands where it stood.` : this.say('nobody came', `Nobody has come back.`, `Of those you know, nobody stands at the door.`);
-      return together(passed, this.sky(), quiet, bench.job === null ? '(Type "next" for another customer.)' : '');
+      return together(nights, this.sky(), quiet, bench.job === null ? '(Type "next" for another customer.)' : '') + street;
     }
     const { car, who, how, holds } = due;
     const thing = holds === null ? '' : holds.what === 'patch' ? `, and in one hand, ${bench.game.content.materials[holds.id]!.name}` : holds.what === 'part' ? ', and something wrapped in newspaper' : ', and a nut between two fingers';
-    return `${together(passed, this.sky(), this.say(how, ...COMES[how]))}\n${this.open(car, who, '')}${thing === '' ? '' : ` There is a look${thing}.`}`;
+    return `${together(nights, this.sky(), this.say(how, ...COMES[how]))}${street}\n${this.open(car, who, '')}${thing === '' ? '' : ` There is a look${thing}.`}`;
   }
 
   /** Who stands beside you, and whose car it is. */

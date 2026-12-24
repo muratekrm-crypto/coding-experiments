@@ -5,6 +5,9 @@
  * Shares and qualities run from 0 to 1 unless a comment says otherwise, money is in lira.
  */
 import type { DriverId, KindId } from '../car/types.ts';
+import type { Page } from './notes.ts';
+import type { SignKind } from './notice.ts';
+import type { Left, Past } from './thanks.ts';
 
 export type PersonId = string;
 
@@ -86,6 +89,10 @@ export interface Character {
   expert?: boolean;
   /** Afraid of this person, and leaves out what they wouldn't like. */
   boss?: PersonId;
+  /** Somebody else drives it as well, or has a hand in it, so they can't swear to what was done to it. */
+  shares?: boolean;
+  /** What they need the car for, one for each week and then from the beginning. Without any: every day. */
+  needs?: readonly Need[];
 
   /** How much each kind of proof does with them. 1 is what it does with most people. */
   believes: Record<Proof, number>;
@@ -99,6 +106,12 @@ export interface Character {
   pays?: { with: string; share: number };
   /** Brings you this one day, if you've deserved it. */
   gift?: string;
+  /** How they let you know that it went well, the likeliest first. Without any it is up to chance. */
+  thanks?: readonly Way[];
+  /** What lies at your door when it is their way to leave something. */
+  leaves?: string;
+  /** Has the time to walk over and tell you what somebody else has said. */
+  drops?: true;
 
   /** How they drive, by the name of a driver. Null for those who don't. */
   driver: DriverId | null;
@@ -106,8 +119,11 @@ export interface Character {
   way: readonly (readonly [minutes: number, place: string])[];
 }
 
-/** What a story is about. The later ones are good. */
-export type StoryKind = 'lie' | 'danger' | 'insult' | 'dear' | 'failed' | 'held' | 'free' | 'amends';
+/**
+ * What a story is about. `denied`: you stood there and said it wasn't you. From `held` on they are good,
+ * and `praise` is only what somebody says who is content so far. It moves nobody's trust; that it held does.
+ */
+export type StoryKind = 'lie' | 'danger' | 'denied' | 'insult' | 'dear' | 'failed' | 'held' | 'free' | 'amends' | 'praise';
 
 /** Something about you that goes from mouth to mouth. */
 export interface Story {
@@ -120,6 +136,10 @@ export interface Story {
   day: number;
   /** You have made good, and that is part of it now. */
   settled: boolean;
+  /** They had thanked you for it, and you had nodded. */
+  thanked?: true;
+  /** How many have told it to your face. */
+  yours?: number;
 }
 
 /** A story as one person has it. */
@@ -130,7 +150,23 @@ export interface Hearsay {
   day: number;
   /** 1: all of it. What is missing below that is in `TUNE.talk`. */
   detail: number;
+  /** They have told you that they've heard. Nobody says it twice. */
+  said?: true;
 }
+
+/** How somebody lets you know. The last three without a word. */
+export type Way =
+  /** Comes over the street while you have your arms in another car. */
+  | 'crosses'
+  /** Is here about something else, and mentions it. */
+  | 'visit'
+  /** Has told a friend, and the friend tells you. */
+  | 'friend'
+  | 'hoots'
+  /** Something lies at the door in the morning. */
+  | 'leaves'
+  /** Says nothing at all. Only the car goes past. */
+  | 'passes';
 
 export interface PersonState {
   /** What they think of you from what they lived through themselves. For all of it, `trust`. */
@@ -154,11 +190,50 @@ export interface PeopleState {
     /** Somebody threw it, over these jobs. It lies there until you have made good. */
     shoe: { day: number; by: PersonId; jobs: number[] } | null;
   };
+  echo: Echo;
+}
+
+/** What has come back to you of what you did, and what is still on its way. */
+export interface Echo {
+  /** The working day this is about. */
+  number: number;
+  /** Cars that have left and of which you haven't heard. */
+  out: Left[];
+  /** What has got to you in the last days. */
+  lately: Past[];
+  /** Who means to let you know today, and from which minute on. */
+  next: { job: number; way: Way; by: PersonId; at: number }[];
+  /** Somebody has come in and hasn't finished saying what the car does. After that they may have something else to say. */
+  door: number | null;
+  /** Whoever stands there and has thanked you, waiting for a word. `until`: the minute they go on. Null: when the job they are here about is over. */
+  here: { job: number; who: PersonId; until: number | null } | null;
+  /** Thanks you have taken. */
+  nodded: number[];
+  /** What Şeref will tell you in the morning, and what is waiting for the morning after. `waited`: it has, and won't again. */
+  tea: { story: Story; from: PersonId; detail: number; waited: boolean }[];
+  /** What a car was like for its owner when it left, for the moment between that and the handshake. */
+  felt: { job: number; gone: SignKind | null; worse: boolean } | null;
+  /** What those have written down who are here and write everything down (`notes.ts`). */
+  pages: Page[];
+}
+
+/** What is known about people nobody knows. Everything else about them is mixed from the others. */
+export interface Strangers {
+  /** For those whose name says it already, and for all the others by lot. */
+  needs: Readonly<Record<PersonId, Need>>;
+  any: readonly Need[];
+  /** How they let you know, one of these, and what they leave. */
+  thanks: readonly (readonly Way[])[];
+  leaves: readonly string[];
 }
 
 export interface PeopleContent {
   people: Record<PersonId, Character>;
+  strangers?: Strangers;
 }
 
 /** What you can ask them. */
-export type Ask = 'when' | 'since' | 'who' | 'smell' | 'did';
+export type Ask = 'when' | 'since' | 'who' | 'smell' | 'did' | 'why';
+
+/** What somebody needs their car for. `daily` is the only one that never ends. */
+export type Need = 'daily' | 'wedding' | 'trip' | 'sale';

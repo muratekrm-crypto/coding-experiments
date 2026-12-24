@@ -169,6 +169,12 @@ export class Bench {
     this.heard.push(...this.game.drain());
   }
 
+  /** The street goes on while you work: whoever wants to look in does it now. */
+  street(): void {
+    this.game.tick(1 / 120);
+    this.heard.push(...this.game.drain());
+  }
+
   // -- Saying things ---------------------------------------------------------------------------
 
   /** The next way of saying this kind of thing. */

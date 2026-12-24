@@ -15,6 +15,6 @@ export function stranger(name: PersonId, people: Record<PersonId, Character>, ro
     manner, body: { ...body }, hands: 0.5, word: 0.5, witness: { ...witness }, believes: { ...a.believes },
     // They live elsewhere. What they think of you, they tell the man with the tea, if anybody.
     talks: roll.chance(0.5) ? { seref: 1 } : {}, credit: 0.6, wants: { ...a.wants },
-    driver: a.driver, way: a.way,
+    driver: a.driver, way: a.way, ...(a.shares === true ? { shares: true } : {}),
   };
 }

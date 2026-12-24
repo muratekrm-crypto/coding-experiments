@@ -24,7 +24,7 @@ export const street: Record<string, Character> = {
     witness: { kind: 0.5, rhythm: 0.6, when: 0.8, sure: 0.8 },
     believes: { part: 1.1, strip: 0.6, rag: 1.3, rod: 0.8, box: 0.9 },
     talks: { sabri: 1, perihan: 1, zeyno: 2, anahit: 2, gulizar: 2 }, credit: 0.9,
-    wants: { cheated: 'sorry', failed: 'fix' }, gift: 'soup',
+    wants: { cheated: 'sorry', failed: 'fix' }, gift: 'soup', drops: true,
     driver: null, way: [],
   },
   /** Could do your impression too, if you asked. */
@@ -37,7 +37,7 @@ export const street: Record<string, Character> = {
     believes: { part: 1, strip: 1.3, rag: 1, rod: 1.2, box: 0.2 },
     talks: { sabri: 1, melek: 2 }, credit: 0.8,
     wants: { cheated: 'sorry', failed: 'fix' },
-    driver: null, way: [],
+    drops: true, driver: null, way: [],
   },
   /** Quick, clean, dear, and he has never listened to an engine in his life. */
   cengiz: {
@@ -72,7 +72,7 @@ export const street: Record<string, Character> = {
     witness: { kind: 0.9, rhythm: 0.8, when: 0.5, sure: 1 },
     believes: { part: 1.4, strip: 0.8, rag: 0.8, rod: 0.6, box: 0 },
     talks: { riza: 1, vahit: 1, rustu: 4 }, credit: 0.9,
-    wants: { cheated: 'money', failed: 'fix' }, gift: 'a pullover',
+    wants: { cheated: 'money', failed: 'fix' }, gift: 'a pullover', drops: true,
     driver: null, way: [],
   },
   /** Would sell you his own impression, one previous owner, a doctor. */
@@ -85,7 +85,7 @@ export const street: Record<string, Character> = {
     believes: { part: 1.2, strip: 0.6, rag: 1, rod: 0.8, box: 0 },
     talks: { vahit: 1, fikret: 1, nevzat: 3 }, credit: 0.45,
     wants: { cheated: 'money', failed: 'fix' },
-    driver: 'riza', way: [[4, 'the weighbridge'], [10, 'the river']],
+    drops: true, driver: 'riza', way: [[4, 'the weighbridge'], [10, 'the river']],
   },
   /** His thumb is accurate to a tenth. So is he. */
   vahit: {
@@ -97,6 +97,6 @@ export const street: Record<string, Character> = {
     believes: { part: 1.5, strip: 0.3, rag: 0.8, rod: 1.3, box: 0 },
     talks: { sabri: 1 }, credit: 1,
     wants: { cheated: 'sorry', failed: 'fix' },
-    driver: null, way: [],
+    drops: true, driver: null, way: [],
   },
 };

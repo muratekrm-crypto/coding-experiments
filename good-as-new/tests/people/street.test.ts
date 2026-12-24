@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { comes, street, trust } from '../../src/sim/index.ts';
-import type { PersonId } from '../../src/sim/index.ts';
+import type { GameEvent, PersonId } from '../../src/sim/index.ts';
+import { TUNE } from '../../src/sim/people/tune.ts';
+import type { StoryKind } from '../../src/sim/people/types.ts';
 import { live } from './life.ts';
 import type { Mechanic } from './life.ts';
 import { MECHANICS, month } from './mechanics.ts';
@@ -61,6 +63,51 @@ test('nobody says what is not so: a lie nobody has found is known to nobody', ()
   nights(own, 10);
   assert.ok(jobOn(own.game, 'hayris').truth.some(({ what, known }) => what === 'patch' && known.length === 0));
   assert.deepEqual(know(own), []);
+});
+
+test('to deny it is a story of its own: told first, whole, and remembered longer than the lie', () => {
+  const own = shop(1);
+  lie(own, 'fikret');
+  nights(own, 1);
+  const { id, paid } = jobOn(own.game, 'fikrets');
+  const { state, content } = own.game;
+  own.do({ type: 'job.open', car: 'fikrets' });
+  const has = (who: PersonId, kind: StoryKind) => state.people[who]!.heard.find(({ story }) => state.talk.stories.some((one) => one.id === story && one.kind === kind));
+  const about = (event: GameEvent) => (event.type === 'line.said' && event.line === 'gossip.tells' && event.facts.story === 'denied' ? [event.facts] : []);
+  own.do({ type: 'job.amends', job: id, how: 'deny' });
+  own.do({ type: 'job.amends', job: id, how: 'deny' });
+  assert.equal(state.talk.stories.filter(({ kind }) => kind === 'denied').length, 1, 'said twice, told once');
+  nights(own, 3);
+  const told = own.heard.flatMap(about);
+  assert.ok(told.length > 5 && told.every(({ part, price, whom }) => part === 'lead' && price === paid && whom === 'fikret'), JSON.stringify(told));
+  assert.ok(has('seref', 'denied')!.detail > has('seref', 'lie')!.detail);
+  // Whoever has heard it wants to see the old part, and stays. The rules of the jobs go by their word of you.
+  const wary = Object.keys(state.people).filter((who) => who !== 'fikret' && has(who, 'denied') !== undefined);
+  assert.ok(wary.length >= 9 && wary.every((who) => trust(state, content, who).word < TUNE.street.watches), wary.join(', '));
+  assert.ok(!comes(state, content, 'fikret'));
+
+  nights(own, 14);
+  const know = (kind: StoryKind) => Object.keys(state.people).filter((who) => has(who, kind) !== undefined);
+  assert.deepEqual(know('lie'), []);
+  assert.ok(know('denied').length > 9);
+  assert.ok(!comes(state, content, 'fikret'), 'he comes back of his own free will');
+  // Money alone doesn't bring him back at once. It makes him somebody who can come back.
+  const { word } = state.people['fikret']!;
+  own.do({ type: 'job.amends', job: id, how: 'money' });
+  assert.ok(state.people['fikret']!.word > 2 * word);
+});
+
+test('to put it right after you have denied it is worth less than it was on the first day', () => {
+  const after = (...how: ('deny' | 'money')[]): number => {
+    const own = shop(1);
+    lie(own, 'fikret');
+    nights(own, 1);
+    const { id } = jobOn(own.game, 'fikrets');
+    own.do({ type: 'job.open', car: 'fikrets' });
+    for (const one of how) own.do({ type: 'job.amends', job: id, how: one });
+    return own.game.state.people['fikret']!.word;
+  };
+  assert.ok(after('deny', 'money') < 0.9 * after('money'));
 });
 
 test('from the worst name in town there is a way back within ten working days', () => {

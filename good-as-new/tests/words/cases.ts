@@ -3,6 +3,9 @@ import { demirkuyu } from '../../src/content/people/index.ts';
 import type { About, Before } from '../../src/content/words/index.ts';
 import { LINES } from '../../src/sim/index.ts';
 import type { Character, LineId, PersonId, Said } from '../../src/sim/index.ts';
+import { whyOf } from '../../src/sim/people/thanks.ts';
+import { TUNE } from '../../src/sim/people/tune.ts';
+import type { StoryKind } from '../../src/sim/people/types.ts';
 
 export const { people } = demirkuyu;
 export const IDS = Object.keys(LINES) as LineId[];
@@ -35,13 +38,13 @@ const VALUES: Record<string, readonly unknown[]> = {
   visits: [1, 2, 7], days: [1, 2, 6, 9, 30], well: [true, false], when: WHENS, place: [null, "the baker's"], impression: LOUD,
   key: ['clicks', 'nothing', 'slow', 'long'], times: [1, 2, 7], smell: ['rubber', 'petrol', 'sweet', 'oil', 'exhaust'],
   what: SIGNS, since: [1, 4, 7], rain: [true, false], part: PARTS, also: [null, 'lights', 'warm'],
-  who: ['you', 'cengiz', 'riza'], act: ['fluid.pour', 'bolt.turn', 'part.fit', 'patch.put'], ask: ['when', 'who', 'smell', 'did'], slip: ['belt', 'battery', 'hub_fl'],
+  who: ['you', 'cengiz', 'riza'], act: ['fluid.pour', 'bolt.turn', 'part.fit', 'patch.put'], ask: ['when', 'who', 'smell', 'did'], until: [null, 0, 1, 3, 4, 7], slip: ['belt', 'battery', 'hub_fl'],
   action: ['replace', 'adjust', 'clean', 'mend'], why: ['knows', 'feels'], price: [40, 75, 775], stays: [true, false],
   count: [1, 2, 3, 5, 8], yours: [40, 175, 1075], theirs: [35, 130, 850], opened: [200], whose: ['yours', 'theirs', 'middle'],
   say: ['new', 'holds', 'more', 'free'], agreed: [175], with: [null], how: ['wheels', 'pushed', 'towed'],
   material: ['tape', 'tights', 'gum'], grade: ['used', 'copy'], fair: [40, 125], promised: [5], want: ['fix', 'money', 'sorry', 'heart'],
   wanted: ['fix', 'heart'], matched: [true, false], to: ['melek', 'seref', 'riza', 'zeki'],
-  story: ['lie', 'danger', 'insult', 'dear', 'failed', 'held', 'free', 'amends'], whom: ['hayri', 'fikret', null],
+  story: ['lie', 'danger', 'denied', 'insult', 'dear', 'failed', 'held', 'free', 'amends', 'praise'], whom: ['hayri', 'fikret', null],
   denied: [false, true], waved: [true, false], more: [0, 3], again: [true, false], mended: [true, false], thing: ['spanner', 'rag'], struck: [null, 'fan'],
 };
 
@@ -51,7 +54,9 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
   'answer.since': { days: [1, 4, 7, null] },
   'answer.who': { days: [0, 1, 4, 30], part: ['belt', null] },
   'answer.did': { part: ['belt', 'pads', null] },
-  'claim.believes': { part: PARTS },
+  'answer.unnoticed': { ask: ['when', 'who', 'smell'] },
+  'answer.needs': { what: ['daily', 'wedding', 'trip', 'sale'] },
+  'claim.believes': { part: PARTS }, 'telling.wants': { action: ['replace', 'adjust', 'clean', 'mend'], from: ['bayram'] },
   'proof.convinces': { what: ['part', 'strip', 'rag', 'rod', 'box'] }, 'proof.shrugs': { what: ['part', 'strip', 'rag', 'rod', 'box'] },
   'proof.backfires': { what: ['box'] },
   'claim.relieved': { price: [0, 10] },
@@ -67,6 +72,7 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
 function possible(line: LineId, facts: Record<string, unknown>): boolean {
   if (facts['place'] != null && facts['when'] !== 'cold' && facts['when'] !== 'warm') return false;
   if (facts['also'] != null && facts['also'] === facts['when']) return false;
+  if (line === 'answer.needs') return (facts['what'] === 'daily') === (facts['until'] === null) && (facts['what'] !== 'trip' || facts['until'] === TUNE.needs.trip) && (facts['what'] !== 'sale' || facts['until'] !== 0);
   if (line === 'own.hears' && facts['what'] === 'nothing') return facts['mended'] === false;
   // What was left in there, or only said, has no part to it.
   if (line === 'comeback.and' && facts['part'] === null) return ['tool', 'waved off'].includes(facts['what'] as string);
@@ -83,7 +89,30 @@ const EXTRA: { readonly [L in LineId]?: readonly Record<string, unknown>[] } = {
   'comeback.worse': [{ part: null, price: 0, days: 1, how: 'wheels', denied: false, what: 'steam', waved: false }],
 };
 
+/** What somebody thanks you for: every sentence of yours with everything you can say you did. */
+const THANKED = (['replace', 'adjust', 'clean', 'mend', 'nothing'] as const).flatMap((action) => (['new', 'holds', 'more', 'free'] as const)
+  .filter((say) => action !== 'nothing' || say === 'new' || say === 'free')
+  .flatMap((say) => (action === 'nothing' ? [null] : ['belt', 'pads']).flatMap((part) => [1, 3, 26].map((days) => ({ why: whyOf({ action, say }), part, action, say, days })))));
+
+/** A story as it is after no, some, and many mouths. */
+const HEARSAY = (VALUES['story'] as StoryKind[]).flatMap((story) => {
+  const all = { story, from: 'bayram', whom: 'anahit', part: 'belt', price: 175, what: null, material: null, denied: story === 'denied', thanked: false };
+  const bad = story === 'lie' || story === 'danger' || story === 'denied';
+  const found = story === 'danger' ? [{ what: 'danger' }] : bad ? [{ what: 'patch', material: 'tape' }, { what: 'unchanged' }, { what: 'needless' }, { what: 'used' }, { what: 'invented' }] : [];
+  return [all, { ...all, from: 'anahit' }, ...found.map((one) => ({ ...all, ...one })), { ...all, part: null }, { ...all, part: null, price: null, whom: null }]
+    .flatMap((one) => (bad ? [one, { ...one, thanked: true }] : [{ ...one, price: story === 'free' ? null : one.price }]));
+});
+
+/** Lines whose facts hang together so closely that they are easier to list than to rule out. */
+const LISTED: { readonly [L in LineId]?: readonly Record<string, unknown>[] } = {
+  'thanks.says': THANKED.flatMap((one) => [null, 'wedding', 'trip', 'sale'].flatMap((need) => [null, 'noise', 'start'].map((gone) => ({ ...one, need, gone })))),
+  'thanks.through': THANKED.map((one) => ({ ...one, from: 'bayram' })),
+  'arrive.heard': HEARSAY, 'street.seref': HEARSAY,
+};
+
 export function factsOf(line: LineId): Record<string, unknown>[] {
+  const listed = LISTED[line];
+  if (listed !== undefined) return [...listed];
   const names = LINES[line] as readonly string[];
   const all = names.reduce<Record<string, unknown>[]>((so, name) => {
     const values = OTHERS[line]?.[name] ?? VALUES[name];
@@ -112,13 +141,19 @@ export const said = (who: PersonId, line: LineId, facts: Record<string, unknown>
 
 /** Whether the rules can ever let this person say this, going by who they are. */
 export function can(who: PersonId, line: LineId, facts: Record<string, unknown>): boolean {
-  const { from, winks, cousin, expert, boss, lonely, witness, honest, manner, cars, nose, poker, talks, gift, hurry, pays, wants, drama }: Character = people[who]!;
-  if (from === 'street') return line === 'gossip.tells' ? facts['whom'] !== who && facts['to'] === 'melek' : who === 'seref' && line === 'shake.middle';
+  const { from, winks, cousin, expert, boss, lonely, witness, honest, manner, cars, nose, poker, talks, gift, hurry, pays, wants, drama, shares, needs = ['daily'] }: Character = people[who]!;
+  if (from === 'street') return line === 'gossip.tells' ? facts['whom'] !== who && facts['to'] === 'melek' : who === 'seref' && (line === 'shake.middle' || line === 'street.seref');
+  // Whom nobody tells anything.
+  const hears = Object.values(people).some((one) => who in one.talks);
   if ('when' in facts) {
     const fair = witness.when >= 0.4 ? facts['when'] !== null && (facts['when'] !== 'sometimes' || (lonely === true && line === 'telling.noise')) : true;
     if (!fair || (facts['place'] !== null && witness.when < 0.8)) return false;
   }
   switch (line) {
+    case 'street.seref': return false;
+    case 'arrive.heard': case 'thanks.through': return hears && !poker;
+    case 'telling.wants': return hears && !poker && cars < TUNE.echo.wants.knows;
+    case 'thanks.says': return !poker && (facts['need'] === null || needs.includes(facts['need'] as 'trip'));
     case 'arrive.quiet': return winks === true;
     case 'arrive.leaves': return !lonely && hurry >= 0.3;
     case 'telling.cousin': return cousin !== undefined;
@@ -129,6 +164,9 @@ export function can(who: PersonId, line: LineId, facts: Record<string, unknown>)
     case 'telling.also': return drama >= 0.5 || (witness.kind >= 0.95 && witness.when >= 0.8);
     case 'answer.since': return (facts['days'] !== null) === (witness.when >= 0.5);
     case 'answer.lies': return honest < 0.9;
+    case 'answer.no': return { when: witness.when >= TUNE.senses.when, smell: nose.car >= TUNE.senses.nose, who: !shares }[facts['ask'] as 'when'] ?? true;
+    case 'answer.unnoticed': return !can(who, 'answer.no', facts);
+    case 'answer.needs': return needs.includes(facts['what'] as 'daily');
     case 'claim.waits': return !lonely || facts['stays'] === true;
     case 'proof.backfires': return cars >= 0.6;
     case 'shake.middle': return false;

@@ -159,6 +159,7 @@ export function visit({ database, small }: Disk, options: Partial<SavesOptions> 
       give: (state) => { here.game = JSON.parse(state) as Record<string, unknown>; },
       glance: () => ({ day: Number(here.game?.step ?? 0), minute: 500, money: 7 }),
       version: 1,
+      // Short, for the tests that wait for a database that never answers. A slow machine doesn't use it up: it is counted in turns.
       places: [new Database(database.find, 40), new SmallStore(small.find)],
       every: 60,
       rest: 150,

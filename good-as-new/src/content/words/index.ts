@@ -18,6 +18,7 @@ import { visitOf } from './wit.ts';
 
 export { aboutOf } from './about.ts';
 export { noise } from './noise.ts';
+export { page } from './notes.ts';
 export { called } from './called.ts';
 export { nextScene, SCENES, scene, spent } from './scenes.ts';
 export type { Scene, SceneId } from './scenes.ts';
@@ -82,6 +83,9 @@ const UNSAID: readonly LineId[] = ['arrive.watches', 'watch.stays', 'telling.not
 export const lampAt = (about: About): LampAt =>
   (['never', 'never', 'first', 'last', 'after', 'after'] as const)[hash(`lamp ${about.seed} ${visitOf(about)}`) % 6]!;
 
+/** A different person every time, and each of them once. You would notice if they all came in with the same words. */
+const ONCE: readonly LineId[] = ['arrive.first', 'arrive.again', 'arrive.watches', 'arrive.heard', 'telling.wants', 'thanks.says', 'thanks.through', 'comeback.thanked', 'comeback.part_not_changed', 'comeback.part_not_needed', 'comeback.wants'];
+
 const keepsQuiet = (mood: Mood = 'plain'): Spoken => ({ bubbles: [], mood });
 
 /**
@@ -119,7 +123,7 @@ function say(said: Said, { from, all }: ReturnType<typeof choices>, about: About
 
 /** Two people may use the same phrase. One person shouldn't twice. */
 const choiceOf = ({ who, line, facts }: Said, from: string): Choice =>
-  ({ who, line, key: `${who}/${line}${from === 'anybody' ? '*' : ''}`, facts: facts as Loose });
+  ({ who, line, key: `${from === 'anybody' && ONCE.includes(line) ? 'anybody' : who}/${line}${from === 'anybody' ? '*' : ''}`, facts: facts as Loose });
 
 /**
  * Two numbers, and from the third one on only if something happens with it, and not every time. Whoever

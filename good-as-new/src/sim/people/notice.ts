@@ -114,8 +114,8 @@ interface Round {
 
 const round = (run: CarRun, revs: number): Round => ({ shaken: glide(run, revs), strong: strength(run), pop: letsGo(fork(run)) });
 
-/** One morning: the key, a minute at the kerb, and the way to work. */
-function morning(run: CarRun, driver: Driver): { key: Sign['key'] | null; moments: Moment[]; loop: Round | null } {
+/** One morning: the key, a minute at the kerb, and the way to work. The `loop` takes longer to work out than all the rest. */
+function morning(run: CarRun, driver: Driver, loops = true): { key: Sign['key'] | null; moments: Moment[]; loop: Round | null } {
   const copy = fork(run);
   stop(copy);
   rest(copy, 9 * 3600);
@@ -151,12 +151,12 @@ function morning(run: CarRun, driver: Driver): { key: Sign['key'] | null; moment
       left -= stretch;
       minute += stretch;
       see(leg.road, minute);
-      if (copy.car.heat.engine > WARM) loop ??= round(copy, driver.revs);
+      if (loops && copy.car.heat.engine > WARM) loop ??= round(copy, driver.revs);
     }
   }
   cruise(copy, 20, 0, 0, 0);
   see('stand', minute);
-  return { key, moments, loop: loop ?? round(copy, driver.revs) };
+  return { key, moments, loop: loops ? loop ?? round(copy, driver.revs) : null };
 }
 
 /** Lets it turn, and takes the foot off. */
@@ -233,13 +233,15 @@ function minutesOf(moments: readonly Moment[], much: (one: Moment) => number, wh
   return when === 'cold' ? there.at(-1)?.minute ?? null : there[0]?.minute ?? null;
 }
 
+/** A beat that isn't there is only missed by somebody who is shaken by it. */
+const loudness = (kind: NoiseKind, beat: Beat) => (one: Moment): number =>
+  (kind === 'miss' && one.uneven < 0.4 ? 0 : Math.max(0, ...one.heard.filter((sound) => sound.kind === kind && sound.beat === beat).map(({ loud }) => loud)));
+
 function noises(moments: readonly Moment[]): Sign[] {
   const kinds = new Map<string, Heard>();
   for (const { heard } of moments) for (const one of heard) kinds.set(`${one.kind}/${one.beat}`, one);
   return [...kinds.values()].map(({ kind, beat, from, bright }): Sign => {
-    const much = (one: Moment) =>
-      // A beat that isn't there is only missed by somebody who is shaken by it.
-      (kind === 'miss' && one.uneven < 0.4 ? 0 : Math.max(0, ...one.heard.filter((sound) => sound.kind === kind && sound.beat === beat).map(({ loud }) => loud)));
+    const much = loudness(kind, beat);
     const best = moments.reduce((a, b) => (much(b) > much(a) ? b : a));
     // Whoever imitates it does it at the kerb, if it can be heard there.
     const kerb = moments.find((one) => (one.at === 'idle' || one.at === 'stand') && much(one) > 0.4 * much(best)) ?? best;
@@ -252,6 +254,10 @@ function noises(moments: readonly Moment[]): Sign[] {
   }).filter(({ noise }) => noise!.loud > FAINT);
 }
 
+const STEAM = ({ steam }: Moment): number => steam;
+const LIMP = ({ uneven }: Moment): number => uneven;
+/** Every charge lamp glows for a moment in the morning. */
+const LAMP = ({ lamp, minute }: Moment): number => (minute < 2 ? 0 : lamp);
 const SMELLS: readonly Smell[] = ['rubber', 'petrol', 'sweet', 'oil', 'exhaust'];
 
 function others(moments: readonly Moment[]): Sign[] {
@@ -261,10 +267,9 @@ function others(moments: readonly Moment[]): Sign[] {
     const top = most(much);
     if (top > from) signs.push({ what, strength: strength * Math.min(1, 0.4 + top), share: shareOf(moments, much), ...whenOf(moments, much), ...more });
   };
-  add('steam', ({ steam }) => steam, 0.12, 0.95);
-  add('limp', ({ uneven }) => uneven, 0.45, 0.6);
-  // Every charge lamp glows for a moment in the morning.
-  add('lamp', ({ lamp, minute }) => (minute < 2 ? 0 : lamp), 0.35, 0.5);
+  add('steam', STEAM, 0.12, 0.95);
+  add('limp', LIMP, 0.45, 0.6);
+  add('lamp', LAMP, 0.35, 0.5);
   for (const smell of SMELLS) add('smell', ({ smells }) => smells[smell], 0.3, 0.45, { smell });
   return signs;
 }
@@ -292,8 +297,50 @@ function fromTheRoad(troubles: readonly Trouble[]): Sign[] {
 }
 
 /** Everything there is to notice, what is hardest to miss first. */
-export function notice(run: CarRun, driver: Driver, troubles: readonly Trouble[]): Sign[] {
-  const { key, moments, loop } = morning(run, driver);
+export const notice = (run: CarRun, driver: Driver, troubles: readonly Trouble[]): Sign[] => signsOf(morning(run, driver), troubles);
+
+/** A sign, and between which minutes it was there. */
+export interface Timed {
+  sign: Sign;
+  /** Null: now and then, wherever the road asked for it. */
+  from: number | null;
+  /** Null: to the end. */
+  to: number | null;
+}
+
+/** Only the loop brings these out. */
+const LOOP: readonly When[] = ['bends', 'bumps', 'stopping', 'speed', 'lifting'];
+const isFromTheLoop = ({ what, when }: Sign): boolean => what === 'flat' || when.some((one) => LOOP.includes(one));
+
+/** What becomes of these signs on one morning, by somebody with a watch. */
+export function timed(run: CarRun, driver: Driver, troubles: readonly Trouble[], about: readonly Sign[]): Timed[] {
+  const way = morning(run, driver, about.some(isFromTheLoop));
+  // On an ordinary morning nobody switches the lights on and off, or revs it at the kerb.
+  const moments = way.moments.filter(({ at }) => at !== 'lights' && at !== 'revs');
+  return signsOf(way, troubles).map((sign) => {
+    if (sign.what === 'start') return { sign, from: 0, to: null };
+    const all = moments.map(muchOf(sign));
+    const there = all.map((one) => one > FAINT && one > 0.35 * Math.max(...all));
+    const first = there.indexOf(true);
+    if (first < 0) return { sign, from: null, to: null };
+    // Many a noise comes back at the kerb. By then they have written that it was gone.
+    const from = moments[first]!.minute;
+    return { sign, from, to: moments.find(({ at, minute }, i) => minute > from && at !== 'stand' && !there[i])?.minute ?? null };
+  });
+}
+
+function muchOf({ what, noise, smell }: Sign): (one: Moment) => number {
+  switch (what) {
+    case 'noise': return loudness(noise!.kind, noise!.beat);
+    case 'steam': return STEAM;
+    case 'limp': return LIMP;
+    case 'lamp': return LAMP;
+    case 'smell': return ({ smells }) => smells[smell!];
+    default: return () => 0;
+  }
+}
+
+function signsOf({ key, moments, loop }: ReturnType<typeof morning>, troubles: readonly Trouble[]): Sign[] {
   const there = [...noises(moments), ...others(moments), ...fromTheRoad(troubles)];
   const round = loop === null ? [] : fromTheLoop(loop, there.some(({ what }) => what === 'limp'));
   // What the loop has an answer for isn't asked of the way to work: there it is only sometimes there.

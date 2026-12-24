@@ -2,34 +2,43 @@
  * People as a module of the game: what they think of you and what they tell each other. They hear
  * what happens to them from the jobs and never look into a car.
  */
+import type { CarsState } from '../car/module.ts';
+import type { CarContent } from '../car/types.ts';
 import type { ClockEvent, ClockState } from '../clock.ts';
-import type { DayEvent } from '../day/types.ts';
+import type { DayContent, DayEvent, DaysState } from '../day/types.ts';
 import type { Happening, Inside, Module } from '../game.ts';
-import type { JobEvent, JobState } from '../job/inside.ts';
+import type { JobCommand, JobEvent, JobState } from '../job/inside.ts';
 import type { Finding, Gap } from '../job/types.ts';
 import { clamp } from '../num.ts';
+import * as echo from './echo.ts';
+import type { EchoCommand, EchoEvent } from './echo.ts';
+import { listen } from './hearsay.ts';
 import type { Said } from './lines.ts';
-import { feel, street } from './opinion.ts';
+import { needOf, serves } from './needs.ts';
+import { write } from './notes.ts';
+import { characterOf, feel, street } from './opinion.ts';
 import type { Signs } from './opinion.ts';
 import { stranger } from './stranger.ts';
 import { begin, gift, gossip, settle, shoe } from './talk.ts';
+import { silence } from './tally.ts';
 import { TUNE } from './tune.ts';
-import type { PeopleContent, PeopleState, PersonId, PersonState, StoryKind } from './types.ts';
+import type { Character, PeopleContent, PeopleState, PersonId, PersonState, Story, StoryKind } from './types.ts';
 
 /** Somebody walks in whom nobody here knows. They have only heard what people say. */
-export type PeopleCommand = { type: 'people.meet'; id: PersonId };
+export type PeopleCommand = { type: 'people.meet'; id: PersonId } | EchoCommand;
 
 export type PeopleEvent =
   | Said
+  | EchoEvent
   | { type: 'people.met'; who: PersonId }
   /** What the street looks like when you open the shutter. */
   | ({ type: 'street.morning'; shoeWas: 'thrown' | 'gone' | null; gift: { who: PersonId; with: string } | null } & Signs);
 
 export interface PeopleShape {
-  state: PeopleState & ClockState & JobState;
-  command: PeopleCommand;
+  state: PeopleState & ClockState & JobState & Partial<CarsState & DaysState>;
+  command: PeopleCommand | Extract<JobCommand, { type: 'job.own' }>;
   event: PeopleEvent;
-  content: PeopleContent;
+  content: PeopleContent & Partial<CarContent & Pick<DayContent, 'plan'>>;
 }
 
 type Here = Inside<PeopleShape>;
@@ -60,11 +69,13 @@ function hear(game: Here, event: JobEvent): void {
       } else if (event.told) feel(at, 'honest');
       return;
     }
-    case 'job.held':
+    case 'job.held': {
+      const { doubt, claim, said, opened } = state.jobs.find(({ id }) => id === event.job)!;
       // Whoever has heard you lie waits for the other shoe.
-      feel(at, 'held', state.jobs.find(({ id }) => id === event.job)!.doubt >= 1 ? 0.25 : 1);
+      feel(at, 'held', doubt >= 1 ? 0.25 : serves(needOf(characterOf(state, game.content, event.who), opened.day), claim!, said!.say));
       begin(state, 'held', event.who, about(event.job, event.who));
       return;
+    }
     case 'job.failed':
       feel(at, event.how);
       if (event.how !== 'died') begin(state, 'failed', event.who, about(event.job, event.who));
@@ -83,7 +94,14 @@ function hear(game: Here, event: JobEvent): void {
       if (!state.talk.stories.some(({ job }) => job === event.job)) begin(state, 'lie', event.who, about(event.job, event.who));
       return;
     case 'job.old_part': return event.give === 'cloth' ? feel(at, 'old') : undefined;
-    case 'job.denied': return feel(at, event.how === 'deny' ? 'denied' : 'charged');
+    case 'job.denied': {
+      feel(at, event.how === 'deny' ? 'denied' : 'charged');
+      if (event.how !== 'deny' || state.talk.stories.some(({ job, kind }) => job === event.job && kind === 'denied')) return;
+      nodded(game, begin(state, 'denied', event.who, about(event.job, event.who)));
+      // On the first day it would have cost less to put right.
+      at.most[event.job] = (at.most[event.job] ?? at.word) * (1 - TUNE.amends.denied);
+      return;
+    }
     case 'job.settled': {
       const { word } = at;
       // The second time they have heard it all before.
@@ -98,6 +116,40 @@ function hear(game: Here, event: JobEvent): void {
   }
 }
 
+/** "And they let me thank them for it." */
+function nodded({ state }: Here, story: Story): void {
+  if (state.echo.nodded.includes(story.job)) story.thanked = true;
+}
+
+/** What your work was like for its owner, and how it went from there. */
+function follow(game: Here, event: JobEvent): void {
+  const { state } = game;
+  // Whoever shows nothing doesn't show that you have stopped hearing from them, either.
+  const shows = 'who' in event && !characterOf(state, game.content, event.who).poker;
+  switch (event.type) {
+    case 'job.opened':
+      state.echo.door = event.job;
+      write(game, event.job);
+      if (event.back !== null) echo.forget(game, event.back);
+      return;
+    case 'job.felt': return echo.felt(game, event);
+    case 'job.handed': return echo.remember(game, event.job);
+    case 'job.sensed': return shows ? echo.hush(game, event.job) : undefined;
+    case 'truth.out': return shows && event.who === event.owner ? echo.forget(game, event.job) : undefined;
+    case 'job.failed': case 'comeback.due': case 'job.kept': case 'job.settled': case 'job.denied': case 'job.sorry': return shows ? echo.forget(game, event.job) : undefined;
+    case 'job.owned': {
+      const at = state.people[event.who];
+      echo.forget(game, event.job);
+      if (at === undefined || !event.mended) return;
+      // Whoever has heard a lie gets back what the truth leaves of it. Everybody else has a story to tell.
+      const most = at.most[event.job];
+      if (most === undefined) feel(at, 'owned');
+      else at.word = Math.max(at.word, most);
+      if (!state.talk.stories.some(({ job, kind }) => job === event.job && kind === 'amends')) begin(state, 'amends', event.who, about(event.job, event.who));
+    }
+  }
+}
+
 function truth(game: Here, at: PersonState, { job, who, owner, what, via, before, quiet }: Extract<JobEvent, { type: 'truth.out' }>): void {
   const { state } = game;
   const { word } = at;
@@ -106,8 +158,9 @@ function truth(game: Here, at: PersonState, { job, who, owner, what, via, before
   const more = who === owner && at.most[job] !== undefined && quiet !== true;
   if (who === owner) at.most[job] ??= word * (1 - (via === 'told' ? scar.told : scar.caught));
   // Somebody else's car, or told by you before they found out: it hurts, but not like that.
+  const thanked = who === owner && state.echo.nodded.includes(job) ? TUNE.echo.nodded : 1;
   // What you kept quiet about while you made good the rest counts double.
-  const much = (quiet === true ? 2 : 1) * (who === owner ? (via === 'told' ? 0.3 : 1) : 0.4);
+  const much = thanked * (quiet === true ? 2 : 1) * (who === owner ? (via === 'told' ? 0.3 : 1) : 0.4);
   for (const [i, one] of what.entries()) {
     // Two lies about one car aren't twice as bad. The first is what they can't get over.
     feel(at, one, (i === 0 && !more ? 1 : 0.3) * much * (one === 'needless' ? 1.4 - word : 1));
@@ -116,7 +169,7 @@ function truth(game: Here, at: PersonState, { job, who, owner, what, via, before
   const kind = STORY[what[0]!] ?? 'lie';
   const same = state.talk.stories.find((one) => one.job === job && one.kind === kind);
   if (same === undefined) {
-    begin(state, kind, who, about(job, owner), before);
+    nodded(game, begin(state, kind, who, about(job, owner), before));
   } else if (!at.heard.some((one) => one.story === same.id)) {
     at.heard.push({ story: same.id, from: null, day: state.clock.day, detail: 1 });
   }
@@ -134,7 +187,9 @@ function morning(game: Here, days: number): void {
   const { loses } = TUNE.talk;
   for (const person of Object.values(state.people)) person.mood *= 0.5 ** days;
   for (let ago = days - 1; ago >= 0; ago--) {
-    for (const { from, to, story, detail } of gossip(state, content, state.clock.day - ago)) {
+    const told = gossip(state, content, state.clock.day - ago);
+    listen(game, told);
+    for (const { from, to, story, detail } of told) {
       const { claim, paid } = state.jobs.find(({ id }) => id === story.job)!;
       const price = story.kind === 'insult' ? claim!.price : paid;
       const facts = {
@@ -157,12 +212,17 @@ export const people: Module<PeopleShape, PeopleState> = {
     people: Object.fromEntries(Object.entries(all).map(([id, { hands, word }]) =>
       [id, { hands, word, mood: 0, most: {}, heard: [], gave: null } satisfies PersonState])),
     talk: { stories: [], shoe: null },
+    echo: silence(),
   }),
   commands: {
     'people.meet': (game, { id }) => {
       const { state, content } = game;
       if (state.people[id] !== undefined || content.people[id] !== undefined) throw new Error(`${id} has been here before`);
-      const character = stranger(id, content.people, game.rng('strangers'));
+      const { needs, any, thanks, leaves } = content.strangers ?? { needs: {}, any: [], thanks: [], leaves: [] };
+      const need = needs[id] ?? (any.length > 0 ? game.rng('needs').pick(any) : 'daily');
+      const roll = game.rng('echo');
+      const own = thanks.length === 0 ? {} : { thanks: roll.pick(thanks), leaves: roll.pick(leaves) };
+      const character: Character = { ...stranger(id, content.people, game.rng('strangers')), ...(need === 'daily' ? {} : { needs: [need] }), ...own };
       const all = Object.keys(state.people);
       const { hands, word } = character;
       // Somebody at the station said something about you.
@@ -172,6 +232,10 @@ export const people: Module<PeopleShape, PeopleState> = {
       };
       game.emit({ type: 'people.met', who: id });
     },
+    'echo.answer': echo.answer,
+  },
+  tick(game) {
+    if (game.content.people !== undefined) echo.look(game);
   },
   hear(game, event: Happening) {
     if (game.content.people === undefined) return;
@@ -179,7 +243,14 @@ export const people: Module<PeopleShape, PeopleState> = {
       const { minute, passed } = event as ClockEvent;
       const days = Math.ceil((passed - minute) / (24 * 60));
       if (days > 0) morning(game, days);
-    } else if (event.type === 'day.gone') gone(game, event as Extract<DayEvent, { type: 'day.gone' }>);
-    else hear(game, event as JobEvent);
+    } else if (event.type === 'day.quiet') echo.quiet(game);
+    else if (event.type === 'day.gone') gone(game, event as Extract<DayEvent, { type: 'day.gone' }>);
+    else {
+      const about = event as JobEvent;
+      // Something is done about their car, so they have finished saying what it does.
+      if (game.state.echo.door !== null && about.type !== 'line.said' && about.type !== 'job.opened' && 'job' in about && about.job === game.state.echo.door) echo.come(game);
+      hear(game, about);
+      follow(game, about);
+    }
   },
 };

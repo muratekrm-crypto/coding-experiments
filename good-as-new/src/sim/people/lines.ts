@@ -7,7 +7,8 @@
  */
 import type { Grade, KindId, MaterialId, RegionId, ThingId } from '../car/types.ts';
 import type { Gap } from '../job/types.ts';
-import type { Ask, PersonId, Proof, StoryKind, Want } from './types.ts';
+import type { Why } from './thanks.ts';
+import type { Ask, Need, PersonId, Proof, StoryKind, Want } from './types.ts';
 import type { Rhythm, SignKind, Smell, When } from './notice.ts';
 import type { NoiseKind } from '../car/signals.ts';
 
@@ -41,6 +42,30 @@ interface Before {
   denied: boolean;
 }
 
+/** Thanks name what you said you did. `why`: which of the four sorts it is. */
+interface Thanked {
+  why: Why;
+  part: KindId | null;
+  action: Action;
+  say: Sentence;
+  days: number;
+}
+
+/** A story about you as somebody has it who wasn't there. Whatever has got lost on the way is null. */
+interface Hearsay {
+  story: StoryKind;
+  from: PersonId;
+  whom: PersonId | null;
+  part: KindId | null;
+  price: number | null;
+  /** For a lie: which. And what they found there, if it was a patch. */
+  what: Gap | null;
+  material: MaterialId | null;
+  /** You had said that it wasn't you, and you had let them thank you for it. */
+  denied: boolean;
+  thanked: boolean;
+}
+
 export interface Facts {
   // They come in.
   'arrive.first': object;
@@ -50,6 +75,8 @@ export interface Facts {
   /** "Keep it till tomorrow." */
   'arrive.leaves': object;
   'arrive.quiet': object;
+  /** What they have heard about you, once. */
+  'arrive.heard': Hearsay;
 
   // What the car does.
   'telling.noise': There & { impression: Impression };
@@ -68,6 +95,8 @@ export interface Facts {
   'telling.cousin': { part: KindId };
   'telling.expert': { part: KindId };
   'telling.hides': { what: 'work' | 'sign' | 'since' };
+  /** They want what you said you did for somebody else, whatever their own car has. `from`: whose car that was. */
+  'telling.wants': { part: KindId; action: Action; from: PersonId };
 
   // Asked, they answer.
   'answer.when': There & { also: When | null };
@@ -75,7 +104,12 @@ export interface Facts {
   'answer.who': { who: PersonId; part: KindId | null; days: number };
   'answer.smell': { smell: Smell };
   'answer.did': { part: KindId | null; act: string };
-  'answer.nothing': { ask: Ask };
+  /** It isn't so, and they would know. */
+  'answer.no': { ask: Ask };
+  /** It may be so or not. They can't say, and why not belongs to them: the radio, a cold, a wife who drives it. */
+  'answer.unnoticed': { ask: Ask };
+  /** What they need it for, and how many nights from now that is. Null: every day. */
+  'answer.needs': { what: Need; until: number | null };
   /** Not the truth, and with one detail too many. */
   'answer.lies': { ask: Ask; slip: RegionId };
 
@@ -140,6 +174,8 @@ export interface Facts {
   /** And another thing on the same bill. */
   'comeback.and': { part: KindId | null; what: Gap };
   'comeback.wants': { want: Want };
+  /** "And you let me thank you." */
+  'comeback.thanked': { days: number };
   'amends.accepts': { how: 'fix' | 'money' | 'sorry'; wanted: Want; matched: boolean };
   /** "And my alternator?" */
   'amends.waits': { part: KindId };
@@ -151,11 +187,18 @@ export interface Facts {
   /** You have told them before they knew. */
   'amends.surprised': { how: 'fix' | 'money' | 'sorry' };
 
+  // It went well, as far as they know.
+  /** `need`: what it had to get them to, if that is behind them. `gone`: what had brought them to you. */
+  'thanks.says': Thanked & { need: Need | null; gone: SignKind | null };
+  'thanks.through': Thanked & { from: PersonId };
+
   // The street.
   'tea.takes': object;
   'watch.stays': object;
   'gossip.tells': { to: PersonId; story: StoryKind; whom: PersonId | null; part: KindId | null; price: number | null };
   'street.gift': { with: string };
+  /** With the first tea of the day: of last night's talk what you'd most like to know, or least. */
+  'street.seref': Hearsay;
 }
 
 export type LineId = keyof Facts;
@@ -166,16 +209,19 @@ export type Said = {
 
 const there = ['when', 'place'] as const;
 const before = ['part', 'price', 'days', 'how', 'denied'] as const;
+const hearsay = ['story', 'from', 'whom', 'part', 'price', 'what', 'material', 'denied', 'thanked'] as const;
+const thanked = ['why', 'part', 'action', 'say', 'days'] as const;
 
 /** The same once more for whoever writes or checks words: every line, and the names of its facts. */
 export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'arrive.first': [], 'arrive.again': ['visits', 'days', 'well'], 'arrive.watches': [], 'arrive.leaves': [], 'arrive.quiet': [],
+  'arrive.heard': hearsay,
   'telling.noise': [...there, 'impression'], 'telling.start': ['key', 'times'], 'telling.steam': [...there, 'times'],
   'telling.thirst': ['times'], 'telling.smell': [...there, 'smell'], 'telling.limp': there, 'telling.flat': there, 'telling.lamp': there,
   'telling.died': [...there, 'times'], 'telling.service': [], 'telling.also': ['what'], 'telling.notes': ['since', 'rain'],
-  'telling.cousin': ['part'], 'telling.expert': ['part'], 'telling.hides': ['what'],
+  'telling.cousin': ['part'], 'telling.expert': ['part'], 'telling.hides': ['what'], 'telling.wants': ['part', 'action', 'from'],
   'answer.when': [...there, 'also'], 'answer.since': ['days'], 'answer.who': ['who', 'part', 'days'], 'answer.smell': ['smell'],
-  'answer.did': ['part', 'act'], 'answer.nothing': ['ask'], 'answer.lies': ['ask', 'slip'],
+  'answer.did': ['part', 'act'], 'answer.no': ['ask'], 'answer.unnoticed': ['ask'], 'answer.needs': ['what', 'until'], 'answer.lies': ['ask', 'slip'],
   'claim.believes': ['part', 'action'], 'claim.doubts': ['part', 'action', 'why'], 'claim.old_part': ['part'],
   'claim.relieved': ['price'], 'claim.waits': ['stays'],
   'proof.convinces': ['what', 'part'], 'proof.shrugs': ['what', 'part'], 'proof.backfires': ['what', 'part'],
@@ -190,7 +236,9 @@ export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'comeback.overpriced': [...before, 'fair'], 'comeback.left_loose': before, 'comeback.made_up': before,
   'comeback.patch_died_early': [...before, 'material', 'promised'], 'comeback.repair_failed': before,
   'comeback.still_there': [...before, 'what'], 'comeback.worse': [...before, 'what', 'waved'], 'comeback.broken': before,
-  'comeback.tool': [...before, 'thing', 'struck'], 'comeback.and': ['part', 'what'], 'comeback.wants': ['want'],
+  'comeback.tool': [...before, 'thing', 'struck'], 'comeback.and': ['part', 'what'], 'comeback.wants': ['want'], 'comeback.thanked': ['days'],
   'amends.accepts': ['how', 'wanted', 'matched'], 'amends.waits': ['part'], 'amends.not_enough': ['want'], 'amends.refuses': ['how'], 'amends.surprised': ['how'], 'amends.keeps': ['price'],
+  'thanks.says': [...thanked, 'need', 'gone'], 'thanks.through': [...thanked, 'from'],
   'tea.takes': [], 'watch.stays': [], 'gossip.tells': ['to', 'story', 'whom', 'part', 'price'], 'street.gift': ['with'],
+  'street.seref': hearsay,
 };

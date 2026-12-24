@@ -40,6 +40,10 @@ export const ago = (n: number): string =>
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const weekday = (day: number): string => WEEK[(((day - 1) % 7) + 7) % 7]!;
 
+/** So many days from today: "on Saturday". */
+export const until = (n: number, today: number): string =>
+  (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : n < 7 ? `on ${weekday(today + n)}` : `next ${weekday(today + n)}`);
+
 const PAST = ['', 'five past', 'ten past', 'a quarter past', 'twenty past', 'twenty-five past', 'half past'];
 const TO = ['', 'five to', 'ten to', 'a quarter to', 'twenty to', 'twenty-five to'];
 const hour = (h: number): string => SMALL[((h + 11) % 12) + 1]!;

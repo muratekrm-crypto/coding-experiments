@@ -7,10 +7,11 @@ import { materials } from '../../src/content/materials.ts';
 import { people } from '../../src/content/people/index.ts';
 import { things } from '../../src/content/things.ts';
 import { town } from '../../src/content/town.ts';
-import { aboutOf, called, words } from '../../src/content/words/index.ts';
+import { aboutOf, called, page, words } from '../../src/content/words/index.ts';
 import type { Told } from '../../src/content/words/index.ts';
 import type { CarId, CauseId, DateOf, Game, GameEvent, Happened, KindId, PersonId, Said, SlotId, Visit } from '../../src/sim/index.ts';
 import type { Trouble } from '../../src/sim/car/age.ts';
+import { notes } from '../../src/sim/index.ts';
 import { comes } from '../../src/sim/people/opinion.ts';
 import { lookOver } from '../../tests/day/faults.ts';
 import type { Found } from '../../tests/day/faults.ts';
@@ -27,11 +28,13 @@ const WRONG: Record<CauseId, string> = {
   belt_slack: 'a slack belt', alt_bearing: 'a dry bearing in the alternator', pump_bearing: 'a water pump on its last legs', hose_split: 'a split hose',
   cap_weak: 'a radiator cap that holds nothing back', lead_cracked: 'a cracked plug lead', manifold_leak: 'a leak at the manifold', tappet_loose: 'a loose tappet',
   clamp_dirty: 'a filthy battery clamp', plug_fouled: 'a sooty plug', head_gasket: 'a blown head gasket', plug_wet: 'plugs swimming in petrol', oil: 'old oil', nut_loose: 'a loose nut',
+  choke_rusty: 'a rusty choke', guide_worn: 'a valve that lets oil past',
   points_worn: 'burnt points', vacuum_leak: 'a split vacuum pipe', hanger_broken: 'an exhaust that hangs by a thread', trim_bent: 'a wheel trim that has lost its grip',
 };
 /** What is done about it without a new part. */
 const DONE: Record<CauseId, string> = {
   points_worn: 'set the points by a matchbox',
+  choke_rusty: 'clean the choke',
   tappet_loose: 'set the tappet', clamp_dirty: 'clean the clamp', plug_fouled: 'clean the plug', plug_wet: 'dry the plugs', belt_slack: 'tighten the belt', nut_loose: 'tighten a nut',
 };
 const PART: Record<KindId, string> = { dist_cap: 'distributor cap', rad_cap: 'radiator cap', lead: 'plug lead', clamp: 'battery clamp' };
@@ -49,8 +52,8 @@ export class Diary {
   private readonly told: Told = {};
   /** What was wrong with the car of each job when it came in. */
   private readonly found = new Map<number, Found[]>();
-  /** One paragraph for each visit, in the order they came. */
-  private visits: { job: number | null; dull: boolean; text: string[] }[] = [];
+  /** One paragraph for each visit, in the order they came. `page`: out of their own notebook. */
+  private visits: { job: number | null; dull: boolean; text: string[]; page: string[] }[] = [];
   private morning: string[] = [];
   private evening: string[] = [];
   /** Whose bonnet the inspector has had open today. */
@@ -80,6 +83,8 @@ export class Diary {
       case 'job.opened': return this.opens(event, game);
       case 'job.claimed': return this.claims(event, game);
       case 'line.said': return this.says(event, game);
+      case 'echo.thanks': return this.thanks(event, game);
+      case 'echo.answered': return this.meanwhile(event.how === 'nod' ? 'You nod.' : 'You tell them what you really did.');
       case 'job.shaken': return void (this.shaken = event.hands.count);
       case 'job.agreed': return this.agrees(event, game);
       case 'job.handed': return this.hands(event, game);
@@ -185,11 +190,28 @@ export class Diary {
       rent: `${name}, with a note from Sabri Usta. An oil change, and it goes against the rent.`,
     }[why];
     if (why === 'sent') this.sent++;
-    this.visits.push({ job: null, dull: why === 'sent' && this.sent > 1, text: [again.trim().replace(', pushing.', `, pushing the ${its}.`)] });
+    this.visits.push({ job: null, page: [], dull: why === 'sent' && this.sent > 1, text: [again.trim().replace(', pushing.', `, pushing the ${its}.`)] });
+  }
+
+  /** Of what comes back from the street whatever isn't said. Words have a line of their own. */
+  private thanks({ who, by, how, with: gift }: Of<'echo.thanks'>, game: Game): void {
+    const name = capital(this.known(who, game));
+    if (how === 'leaves') return void this.morning.push(`At the door: ${gift ?? 'nothing you could name'}, from ${name}.`);
+    // Whoever has brought a car has come in already.
+    const isHere = game.state.jobs.some((one) => one.who === by && one.stage !== 'done');
+    const text = { passes: `${name} drives past.`, hoots: `${name} drives past, and hoots.`, crosses: `${name} comes over the street.`, friend: isHere ? '' : `${capital(this.name(by, game))} looks in.`, visit: '' }[how];
+    if (text !== '') this.meanwhile(text);
+  }
+
+  /** While you have your arms in the last car that came. */
+  private meanwhile(text: string): void {
+    (this.visits.at(-1)?.text ?? this.morning).push(text);
   }
 
   private says(said: Of<'line.said'>, game: Game): void {
     const { line, job, who } = said;
+    if (line === 'street.seref') return void this.morning.push(`${capital(this.name(who, game))}, with the tea: ${this.quote(said, game)}`);
+    if (line === 'thanks.says' || line === 'thanks.through') return this.meanwhile(this.quote(said, game));
     if (line === 'gossip.tells') {
       const { story, to, whom, part } = said.facts;
       if (to === whom) return;
@@ -197,7 +219,7 @@ export class Diary {
       const bad = story === 'lie' || story === 'danger';
       const about = whom === null || whom === who ? (thing === '' ? '' : ` about${thing}`) : ` about ${this.name(whom, game)}${thing === '' ? '' : ` and${thing}`}`;
       const good = { held: 'that it held', free: 'that you took nothing for it', amends: 'that you made it good' }[story as string];
-      if (!bad && good === undefined) return;
+      if (bad ? about === '' : good === undefined) return;
       const text = `${capital(this.name(who, game))} tells ${this.name(to, game)}${bad ? about : ` ${good}`}.`;
       // A lie is the better story.
       if (this.rumour === null || (bad && !this.rumour.bad)) this.rumour = { text, bad };
@@ -206,7 +228,7 @@ export class Diary {
     const visit = this.visits.findLast((one) => one.job === job);
     if (visit === undefined) return;
     const first = line.startsWith('telling.') && !visit.dull && !visit.text.some((text) => text.startsWith('“'));
-    if (first || (line.startsWith('comeback.') && line !== 'comeback.wants') || line === 'amends.surprised' || line === 'shake.leaves') visit.text.push(this.quote(said, game));
+    if (first || (line.startsWith('comeback.') && line !== 'comeback.wants') || line === 'amends.surprised' || line === 'shake.leaves' || line === 'arrive.heard' || line === 'telling.wants' || line === 'own.hears') visit.text.push(this.quote(said, game));
   }
 
   // The work
@@ -214,7 +236,9 @@ export class Diary {
   private opens({ job, car }: Of<'job.opened'>, game: Game): void {
     this.found.set(job, lookOver(at({ game } as Parameters<typeof at>[0], car)));
     const visit = this.visits.at(-1);
-    if (visit !== undefined) visit.job = job;
+    if (visit === undefined) return;
+    visit.job = job;
+    visit.page = page(notes(game.state, job), game.state.jobs.find(({ id }) => id === job)!.who);
   }
 
   /** What it is, and what you say it is. */
@@ -371,7 +395,7 @@ export class Diary {
     const { queue, past } = this;
     if (past.length > 0) this.morning.push(`${list(past)} ${past.length === 1 ? 'turns' : 'turn'} in at the glass door across the street without slowing down.`);
     if (this.morning.length > 0) this.lines.push(`   ${this.morning.join(' ')}`);
-    for (const { text } of this.visits) this.lines.push(`   ${text.filter((one) => one !== '').join(' ')}`);
+    for (const { text, page: rows } of this.visits) this.lines.push(`   ${text.filter((one) => one !== '').join(' ')}`, ...rows.map((row) => `      | ${row}`));
     if (queue.length > 0) this.evening.unshift(`Rüştü Bey and his lamp. ${list(queue)} ${queue.length === 1 ? 'stands' : 'stand'} in the queue and ${queue.length === 1 ? 'leans' : 'lean'} over every bonnet.${this.evening.some((one) => one.startsWith('Rüştü Bey shows')) ? '' : ` ${capital(COUNT[queue.length] ?? String(queue.length))} times he finds nothing.`}`);
     this.lines.push(`   ${[...this.evening, `${left} in the tin.`].join(' ')}`);
     [this.morning, this.visits, this.queue, this.past, this.evening, this.dark] = [[], [], [], [], [], []];

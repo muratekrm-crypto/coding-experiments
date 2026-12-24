@@ -378,14 +378,17 @@ test('many finished actions give few saves, and the last of them is never forgot
   const here = visit(on);
   let written = 0;
   here.saves.on('saved', () => written++);
+  const began = performance.now();
   for (let step = 1; step <= 20; step++) {
     here.game!.step = step;
     here.saves.autosave();
     await later(5);
   }
-  await later(200);
-  assert.ok(written >= 2 && written <= 5, `${written} saves`);
+  // One at once, one after the last action, and in between one every 60 ms, however long a busy machine takes.
+  const most = 2 + (performance.now() - began) / 60;
+  for (let n = 0; n < 100 && (await comeBack(on, 'auto')).step !== 20; n++) await later(20);
   assert.equal((await comeBack(on, 'auto')).step, 20);
+  assert.ok(written >= 2 && written <= most, `${written} saves, and ${most.toFixed(1)} at most`);
 });
 
 test('nothing is saved before there is a game', async () => {

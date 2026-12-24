@@ -305,6 +305,13 @@ const PEOPLE: readonly Rule[] = [
   rule('give them tea', /\b(tea|cay|glass)\b/, (line, shop) => (line.has(/^ ?(tea|cay|glass of tea|offer|give|bring|make|serve|pour|order|have|drink|invite|fetch|get|call for)\b/) && !line.has(/\b(engine|motor|wing|cover|car|bonnet|ripples?|block|glass on|watch|test)\b/) ? shop.visits.tea() : null)),
   rule('send them for a walk', /^(send|get rid|tell (him|her|them|\w+( bey| hanim| usta)?) to (go|leave|wait|come back)|go for walk|make (him|her|them) (go|leave))\b/, (line, shop) => (line.has(/\b(home|back|away with car|for good)\b/) && !line.has(/\bback (later|tomorrow|in)\b/) ? shop.visits.off() : line.has(/\bback (later|tomorrow)\b/) ? shop.visits.claim(null, 'later', 0) : shop.visits.away())),
   rule('call them back', /^(call|fetch|wave|get|bring|invite) .*\b(back|over|in|owner|customer|him|her|them)\b/, (line, shop) => (/^get (back )?in$/.test(line.text) || shop.bench.names.all(line).length > 0 ? null : shop.visits.back())),
+  // The line has lost its "that" by now.
+  rule('that was me', /^(was me|own up|(tell (him|her|them|\w+( bey| hanim| usta)?) )(truth|what (i|you) (really )?did)|say what (i|you) (really )?did|be honest)\b/, (line, shop) => {
+    line.take(/^ ?(was me|own up( to| about)?|tell .*(truth|did)|say .* did|be honest( about)?)\b/);
+    const [slot = null] = shop.bench.names.all(line);
+    clear(line);
+    return shop.visits.own(slot);
+  }, true),
   rule("I'm sorry", /^(sorry|apologi[sz]e|say (that )?(i am |im |i )?(so )?sorry|tell .*sorry|its fault|it was me|admit|confess)\b/, (_, shop) => shop.visits.amends('sorry')),
   rule('give the money back', /^(refund|(give|pay|hand|return).*\bmoney\b.*|(give|pay) (him|her|them|everything) back|money back|here is money)\b/, (_, shop) => shop.visits.amends('money')),
   rule('put it right for nothing', /^((put|make|set) (it|this) right( for (nothing|free))?|fix it( for (free|nothing))?|make (it|this) good|offer to fix|promise to|say (i )?(will |ll )?(put it right|fix it)|repair it for (free|nothing)|(tell|promise) (him|her|them) (i )?(will |ll |youll )?(fix it|put it right|repair it)( for free| again)?)$/, (_, shop) => {
@@ -743,7 +750,7 @@ function depth(bench: Bench, slot: SlotId, among: readonly SlotId[]): number {
 const LOOK: readonly Rule[] = [
   rule('look for leaks', /^(look|check|search|see|watch|is|any|where|find)\b.*\b(leaks?|leaking|drips?|dripping|puddles?|wet( spots?| patch(es)?)?|stains?|losing water)\b/, (line, { bench, trying }) => (bench.names.all(copy(line)).some((slot) => slot !== 'block') ? null : trying.search(SEEPS.filter((slot) => bench.spec.slots[slot] !== undefined)))),
   rule('look at the smoke from the exhaust', /\b(smoke|fumes|vapou?r)\b/, (line, { bench, trying }) => (line.has(/\b(cigarette|pipe)\b/) ? null : together(bench.running ? '' : "The engine isn't running. Nothing comes out of anything.", trying.stand('rear')))),
-  rule('nod', /^(say )?(hello|hi|good (morning|day|evening)|thanks?( you)?|nod|bye|goodbye|merhaba|chat|small talk|talk)\b/, (_, { bench, visits }) => (visits.here ? `You nod. ${bench.person(bench.job!.who)} nods.` : null)),
+  rule('nod', /^(say )?(hello|hi|good (morning|day|evening)|thanks?( you)?|nod|bye|goodbye|merhaba|chat|small talk|talk)\b/, (_, { bench, visits }) => visits.nod() ?? (visits.here ? `You nod. ${bench.person(bench.job!.who)} nods.` : null)),
   rule('look at the gap of plug 2', /^(measure|check|look|inspect|test|see) .*\bgaps?\b/, (line, shop) => {
     line.take(/^ ?(measure|check|look|inspect|test|see)\b/);
     line.take(/\bgaps?\b/);

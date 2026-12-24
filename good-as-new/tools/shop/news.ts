@@ -21,6 +21,9 @@ const BODY = {
 /** What the street hears isn't said in the shop. Only what is said in front of you can be heard. */
 const AWAY: readonly Said['line'][] = ['gossip.tells'];
 
+/** What gets to you without a car over the pit: somebody drives past, or stands in the door for a moment. */
+const isStreet = (event: GameEvent): boolean => event.type === 'echo.thanks' || (event.type === 'line.said' && /^(thanks|street)\./.test(event.line));
+
 export class News {
   private readonly bench: Bench;
   constructor(bench: Bench) { this.bench = bench; }
@@ -39,6 +42,12 @@ export class News {
     return out.join('\n');
   }
 
+  /** Of a day on which nobody was here, what the street had for you. What the cars did out there nobody has seen. */
+  street(): string {
+    this.bench.heard.splice(0, Infinity, ...this.bench.heard.filter(isStreet));
+    return this.tell();
+  }
+
   says(who: PersonId, bubbles: readonly string[], mood: Mood): string {
     return `${this.bench.person(who)}${TONE[mood]}: "${bubbles.join(' ')}"`;
   }
@@ -48,6 +57,7 @@ export class News {
   private one(event: GameEvent): string {
     const { bench } = this;
     const say = (key: string, ...shapes: readonly string[]) => bench.say(key, ...shapes);
+    if (event.type === 'echo.thanks') return this.thanks(event);
     if ('car' in event && !bench.hasCar) return '';
     switch (event.type) {
       case 'line.said': return AWAY.includes(event.line) ? '' : this.speech(event);
@@ -71,12 +81,27 @@ export class News {
     }
   }
 
+  /** They let you know that it went well. Whoever says so in words does it in a line of their own. */
+  private thanks({ who, by, how, with: gift }: Extract<GameEvent, { type: 'echo.thanks' }>): string {
+    const { bench } = this;
+    const name = bench.person(who);
+    switch (how) {
+      case 'passes': return bench.say('passes', `Outside, ${name} drives past.`, `The car of ${name} goes past the gate.`);
+      case 'hoots': return bench.say('hoots', `Outside, ${name} drives past, and hoots.`, `A horn, twice. It is ${name}, going past.`);
+      case 'leaves': return gift === null ? '' : `At the door lies ${gift}. From ${name}.`;
+      case 'crosses': return `${bench.say('crosses', `${name} comes across the street, and stops beside you.`, `Somebody stands in the gate. It is ${name}.`)} (nod, or: that was me)`;
+      case 'friend': return bench.say('friend', `${bench.person(by)} looks in.`, `${bench.person(by)} stops at the gate.`);
+      case 'visit': return '';
+    }
+  }
+
   private speech(event: Said): string {
     const { bench } = this;
     const { state, content } = bench.game;
     const about = aboutOf(state, event, content.people!, bench.weatherOn(state.clock.day));
-    const { bubbles, mood } = words(event, about, bench.book.told);
+    const { bubbles, mood, seen } = words(event, about, bench.book.told);
     const name = bench.person(event.who);
+    if (seen !== undefined) return bubbles.length === 0 ? seen : `${seen}\n${this.says(event.who, bubbles, mood)}`;
     if (bubbles.length === 0) return bench.say('says nothing', `${name} says nothing.`, `${name} looks at you, and is silent.`, `Not a word from ${name}.`);
     return this.says(event.who, bubbles, mood);
   }

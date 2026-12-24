@@ -66,6 +66,10 @@ export type { Claim, Due, Finding, Gap, Job as Visit, Outcome as Ending, PartPri
 export { fairPrice } from './job/worth.ts';
 export { LINES } from './people/lines.ts';
 export type { Action, Facts, How, Impression, LineId, Said, Sentence } from './people/lines.ts';
+export { lasts, needOf } from './people/needs.ts';
+export type { Needed } from './people/needs.ts';
+export { notes } from './people/notes.ts';
+export type { Row } from './people/notes.ts';
 export type { Rhythm, Sign as Notice, SignKind, Smell, When } from './people/notice.ts';
 export { comes, regard, street, trust } from './people/opinion.ts';
 export type { Signs, Trust } from './people/opinion.ts';
