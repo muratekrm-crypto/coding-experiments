@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | **0.11 one-bolt build** (the hands are in, its pictures pass the queue); 1.01 the look, second part; 1.02 shop building; 1.04 the car from outside; 1.10 puppets; 1.15 car view; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.08, 1.07, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Two programs render at a time, so a new builder that draws starts only when one has finished. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | **0.11 one-bolt build** (the hands are in, its pictures pass the queue); 1.01 the look, second part; 1.02 shop building; 1.04 the car from outside; 1.08 your hands; 1.10 puppets; 1.15 car view; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.07, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Two programs render at a time, so a new builder that draws starts only when one has finished. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December the listening room; the one-bolt build goes to the same link, with the room as `listen.html` beside it |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -107,7 +107,7 @@
 | 1.04 | 4 | Keklik body | 1.01 | doing |
 | 1.05 | 3 | Keklik cabin, glass, lamps | 1.04 | todo |
 | 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | todo |
-| 1.08 | 4 | Your hands | 1.01, 0.10 | todo |
+| 1.08 | 4 | Your hands | 1.01, 0.10 | doing |
 | 1.09 | 3 | Tools | 1.01 | todo |
 | 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | doing |
 | 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | todo |
