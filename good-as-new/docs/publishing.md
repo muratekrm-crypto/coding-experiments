@@ -34,3 +34,5 @@ Served file types that we use: html, js, css, json, svg, png, jpg, webp, woff2, 
 3. Total size and size of the first load, against design section 15.
 4. Read `dist/index.html`: title, `claude:search` description, no names of real people or firms.
 5. Publish all files of `dist/`; when replacing, remove files that no longer exist. Same link every time (it is in `plan.md`).
+
+The listening room by itself is `listen.html` as `index.html` with its own scripts, style sheet and the four fonts it names: thirteen files, 0.9 MB. Its notes lie in `localStorage`, so they are still there when the game moves in.

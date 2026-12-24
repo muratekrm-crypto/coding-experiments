@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | **0.11 one-bolt build** (with the hands already in its branch); 0.10 hands bench (last measurements), 1.15 car view, 0.14 listening room; 1.01 final materials (first part is in: walls, floor, enamel, seven hours), 1.02 shop building, 1.10 puppets; 1.04 the car from outside; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.04, 1.07, 1.08, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | **0.11 one-bolt build** (the hands are in, its pictures pass the queue); 1.01 the look, second part; 1.02 shop building; 1.04 the car from outside; 1.10 puppets; 1.15 car view; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.08, 1.07, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Two programs render at a time, so a new builder that draws starts only when one has finished. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
-| **Published build** | none yet |
+| **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December the listening room; the one-bolt build goes to the same link, with the room as `listen.html` beside it |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
 
 ## How to work
