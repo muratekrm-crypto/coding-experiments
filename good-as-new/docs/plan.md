@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.07 the engine (second round), 1.09 tools, 1.12 how they move, 1.29d words (second round, after two readers), 1.31b a week in words. **The way to the slice comes before everything else:** 1.07, 1.09, 1.12, then 1.13, 1.14, 1.05, 1.16 to 1.20, 1.26, 1.30a, then 1.30. The processor is the narrow place, not the render slots: six builders at once fill it |
+| **Doing** | In worktrees: 1.05 inside the Keklik, 1.07 the engine (second round), 1.12 how they move, 1.25e what a week in words found, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 20:05 UTC, the one-bolt build of commit `f1452bad`: M0 as it was closed, with the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -147,7 +147,7 @@
 | 1.29 | 3 | Words for the slice | 1.25 | done |
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
-| 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | todo |
+| 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | doing |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
@@ -156,7 +156,7 @@
 | 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | done |
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | done |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | done |
-| 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | todo |
+| 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | doing |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
 

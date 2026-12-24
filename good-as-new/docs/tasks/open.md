@@ -69,3 +69,12 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | On the nineteenth day Sabri's own car comes in. What he says at the door and afterwards is his; how he tells it and how he pays is still anybody's | 3.09 |
 | Nevzat's thanks are written and may never be heard, because his car seldom comes back quiet in twenty days | 4.06 |
 | The wording of 1.29d's second round (strangers in a hurry, half the brackets) has not been read by a stranger yet | with the readers of 1.31b's second round |
+| The fingers of the Scribbler are `turn:scribbler.*` nodes in the pack `tools`: `turn` is a prefix of the contract, whoever measures moves them | 1.19 |
+| The shop still has tools of its own from 1.03 (`take:spanner_8/10/14`, hammer, pliers, wire brush, drivers, oil can, funnel, hand lamp, tea glass, sugar, chalk, scribbler): swap them for those of the pack `tools`. Spanners 16, 18, 20 and 22, the mallet and the hacksaw have no counterpart there yet | 1.13, 1.30 |
+| A stubby driver, sockets, the feeler gauge and chalk nearly vanish in the fist. Of the tools only the 10, the hammer, the pliers and a few others have been in a hand so far | 1.16 |
+| A tool in the hand has at most 2,000 triangles. The patches (`tape`, `wire`, `tin`, `putty`, …) have never lain on the car itself | 1.16, 1.20 |
+| Outlines of the tools at 60 pixels: about two in three are recognised by their shape alone; colour and lettering do the rest | accepted by the lead |
+| `weave` and `knit` are coarse on rag, tarp and glove | the lead, in `src/world/looks/` |
+| The moments every job passes through had two to five lines for strangers; believing, shaking on it, taking and paying now have seven or eight. The offers (`shake.offers`) still have five | 2.22 |
+| The shop in words still asks back at about one in five invented sentences ("let him drive", "is the battery charging?"), and somebody whose car is said to stand at home is then waved in | before the next round of strangers there |
+| A leaking head gasket makes no bubbles in the water yet | 5.04 |
