@@ -414,3 +414,34 @@ textarea.typed::placeholder { color: var(--grey-dark); opacity: 1; }
 .doing textarea.typed { height: calc(118 * var(--u)); padding: calc(7 * var(--u)) calc(9 * var(--u)); margin-bottom: calc(6 * var(--u)); }
 /* In the gap above the list, so that nothing moves when something is said. */
 .doing .said { position: absolute; left: calc(30 * var(--u)); right: calc(12 * var(--u)); bottom: calc(100% - 4 * var(--u)); font-size: calc(14 * var(--u)); line-height: 1.15; color: var(--purple); }
+
+/* ---- Wishes and complaints ---- */
+
+.complaints { background: rgba(15, 12, 10, .5); }
+.complaint { left: 50%; top: 50%; width: calc(816 * var(--u)); height: calc(672 * var(--u)); margin: calc(-336 * var(--u)) 0 0 calc(-408 * var(--u)); }
+.complaint > .on, .complaint .side { height: 100%; }
+.complaint .side { position: relative; padding: calc(26 * var(--u)) calc(52 * var(--u)) calc(16 * var(--u)) calc(60 * var(--u)); display: flex; flex-direction: column; }
+.complaint header { display: flex; justify-content: space-between; padding-bottom: calc(6 * var(--u)); line-height: 1.1; }
+.complaint h2 { font-size: calc(36 * var(--u)); font-weight: 800; line-height: 1; }
+.complaint header p { font-size: calc(16 * var(--u)); padding-top: calc(3 * var(--u)); }
+.complaint .serial { font-size: calc(19 * var(--u)); letter-spacing: .06em; color: var(--purple); }
+.complaint .beside { position: absolute; left: calc(410 * var(--u)); top: calc(24 * var(--u)); width: calc(200 * var(--u)); rotate: -4deg; text-align: center; font-size: calc(21 * var(--u)); line-height: 1.05; }
+.complaint .please { font-size: calc(17 * var(--u)); padding: calc(9 * var(--u)) 0 0; }
+.complaint .ruled { position: relative; }
+.complaint .ruled i { display: block; height: var(--line); }
+.complaint textarea { position: absolute; left: 0; top: calc(3 * var(--u)); width: 100%; height: 100%; margin: 0; padding: 0; border: 0; resize: none; overflow: hidden; background: transparent; font-size: calc(24 * var(--u)); line-height: var(--line); user-select: text; -webkit-user-select: text; cursor: text; }
+.complaint textarea::selection { background: var(--yellow); }
+.complaint .honest { font-size: calc(17 * var(--u)); padding: calc(12 * var(--u)) 0 0; }
+.complaint .honest b { font-weight: 800; }
+.foot-of-form { display: grid; grid-template-columns: auto auto 1fr; column-gap: calc(46 * var(--u)); align-items: baseline; margin-top: auto; }
+.foot-of-form .answer { font-size: calc(30 * var(--u)); line-height: 1; padding: calc(3 * var(--u)) 0; justify-self: start; }
+.foot-of-form .said { grid-column: 1 / -1; min-height: calc(23 * var(--u)); font-size: calc(15 * var(--u)); line-height: calc(23 * var(--u)); color: var(--purple); }
+.complaint .printer { margin-top: 0 !important; }
+.complaint .stamp { right: calc(38 * var(--u)); bottom: calc(26 * var(--u)); width: calc(158 * var(--u)); }
+.complaint .typing { position: relative; margin-top: calc(8 * var(--u)); }
+.complaint .along { height: calc(28 * var(--line)); line-height: var(--line); overflow: hidden; font-size: calc(12.5 * var(--u)); }
+.complaint .along p { overflow-wrap: anywhere; }
+.complaint .more { position: absolute; left: calc(100% + 10 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+.complaint .more.above { top: 0; rotate: -90deg; }
+.complaint .more.below { bottom: 0; rotate: 90deg; }
+.complaint [hidden] { display: none; }

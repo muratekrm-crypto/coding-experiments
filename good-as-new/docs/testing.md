@@ -91,6 +91,23 @@ node tools/sit.mjs /tmp/mine close
 
 Every line is real mouse and keyboard input, and a picture comes back. Between two lines the game stands still, and the browser with it, so somebody who thinks costs nothing. A line doesn't wait for a render slot: one of the two that are taken stands still for those seconds. `sit.txt` in the folder holds everything that was typed and shown. If a crash ever leaves a program standing still (`ps` shows `T`), `kill -CONT` it.
 
+## What a player copies
+
+*Wishes and complaints* on the pause screen gives a text: what somebody wrote, and below it what `src/app/diary.ts` has counted meanwhile. Nothing is stored and nothing is sent. How to read it:
+
+| Line | |
+|---|---|
+| How smooth | All places in the shop together. 60 pictures a second is 17 ms each. If *one in 20* is far above the middle, it stutters; if the middle itself is low, the card has too much to do |
+| Ready after | Since the page was asked for, so it holds the download. *Shaders* is the share that would still be there on a fast line |
+| Graphics card: NOT A REAL ONE | Hardware acceleration is off. Every other number on the sheet says nothing about the game |
+| Place by place | The longest first, one line for each quality. *Sharpness*: how far the automatic resolution had gone down in the end. A place that is slower than the others has something in its view that costs |
+| First two seconds after a break | After loading, a pause or a hidden page. Shaders that were not made ready show up here |
+| … pictures a second, behind the size of the screen | What the screen can show, guessed from the quickest pictures. 60 on a 144 Hz screen is a computer that is too slow, 60 on a 60 Hz screen is all there is |
+| Went wrong | The first ten kinds of error, each with file, line and column in the build; `console.error` counts, too |
+| Done last | The last sixty times something called `diary.note('bolt alt_arm 0.94')`, by the minutes in the shop. The same words with another number replace the line before for two seconds, so a bolt may say where it is while it turns |
+
+The clock is the browser's own (`requestAnimationFrame`), so a run in which the loop is moved by hand says nothing here; use `real()`.
+
 ## The listening room
 
 `listen.html` plays every sound of the game by itself, in Turkish and English, for whoever can hear: ill against healthy, marks, and notes to copy (`npm run dev`, then `/listen.html`; it is also in the build). Its words are in `src/content/listen.ts`, what makes each tape sound is in `src/listen/`; a tape without a source doesn't compile. `node tools/play.mjs tools/plays/listen.play.mjs` presses every button with a real mouse and measures each of them at the loudspeakers, about ten minutes; `--query only=hands` takes one shelf. A new voice in the game needs a tape here.

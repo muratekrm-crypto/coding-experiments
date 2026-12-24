@@ -9,6 +9,8 @@
  *
  * Each paper is a "camera" for the tools: `--cam verdict,title`. The names are the keys of `SCENES`.
  */
+import { Diary } from '../app/diary.ts';
+import type { Look, Page } from '../app/diary.ts';
 import { Loop } from '../app/loop.ts';
 import { Saves } from '../app/save.ts';
 import type { Entry, Notice, Slot } from '../app/save.ts';
@@ -23,6 +25,7 @@ import type { SavesLike } from '../ui/saving.ts';
 import { h } from '../ui/desk.ts';
 import type { PaperSound } from '../ui/desk.ts';
 import type { Card } from '../ui/papers/verdict.ts';
+import { ComplaintsScreen } from '../ui/screens/complaints.ts';
 import { ASKING, SAVING, SETTINGS } from '../content/ui.ts';
 import { ACTIONS, drawerWith, fakeSaves, JOBS, PRICES, QUESTIONS, SENTENCES, SPEECH } from './ui/fake.ts';
 import { drawShop, pictureFrom, THINGS } from './ui/world.ts';
@@ -211,6 +214,50 @@ const inDrawer = (is: Record<Slot, Entry['is']>) => () => {
   ui.drawer();
 };
 
+/** What the diary of somebody would say who has played for a while, on a computer that is all right or on one that isn't. */
+function somebodyPlayed(): Page {
+  let look: Look = { place: 'title', quality: 'high', sharp: 1 };
+  let now = 0;
+  const diary = new Diary({
+    look: () => look, works: () => ({ sound: long ? 'none' : 'running', trouble: long ? 'full' : null }),
+    here: () => ({ place: look.place, x: -1.04, z: 0.13, yaw: 212, day: 1, minute: 461 }),
+  });
+  diary.watch(window)();
+  diary.card({ getParameter: () => long ? 'ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)' : 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)', getExtension: () => null });
+  diary.arrived('letters', 610);
+  diary.shaders(2140);
+  diary.arrived('title', 8230);
+  const slow = long ? 2 : 1;
+  const watch = (place: string, quality: string, seconds: number) => {
+    look = { place, quality, sharp: long ? 0.75 : 1 };
+    for (let i = 0; i < seconds * 60; i++) diary.tick(now += (1000 / 60) * (i % 90 === 41 ? 2 : i % 700 === 300 ? 7 : 1) * slow);
+  };
+  watch('title', 'high', 9);
+  for (const [i, place] of ['standing', 'driver_window', 'front_left', 'man', 'standing', ...(long ? ['front', 'boot', 'floor', 'rear_right'] : [])].entries()) {
+    watch(place, long && i > 5 ? 'low' : 'high', 11 + i * 13);
+    for (const bolt of ['alt_arm', 'alt_pivot', 'alt_arm']) for (const how of long ? ['loose', 'out', 'in again'] : ['0.94']) diary.note(`bolt ${bolt} ${how}`);
+  }
+  if (long) {
+    const shader = 'THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false. Material Name: set Program Info Log: too many varyings in the fragment shader, more than this card can take';
+    for (let i = 0; i < 4000; i++) diary.error(i % 3 === 0 ? shader : new TypeError('Cannot read properties of undefined (reading ‘turn’)'));
+    for (let i = 0; i < 12; i++) diary.error(`A thing of kind ${i} went wrong`);
+    diary.lost();
+  }
+  return diary.page();
+}
+
+const LETTER = 'Kaputu açınca elim bir garip duruyor, sanki başkasının eli. Üstelik kayışı sıkarken İngiliz anahtarı şöyle bir titredi, ğıcır ğıcır öttü, ama öten ben değildim. ';
+/** Kept as long as the page is open, as in the game. */
+const written = { text: long ? `${LETTER.repeat(10).slice(0, 1500).trim()}` : '' };
+const complain = () => {
+  // As the shutter would have done it, if there was one.
+  input.suspend(true);
+  return new ComplaintsScreen(ui.desk, { page: somebodyPlayed(), written, closed: () => {
+    input.suspend(false);
+    happened.push(`written ${written.text.length}`);
+  } });
+};
+
 const SCENES: Record<string, () => unknown> = {
   'nothing': () => {},
   'subtitles': () => ui.subtitles.say(SPEECH[texts]),
@@ -239,6 +286,11 @@ const SCENES: Record<string, () => unknown> = {
     breakStorage('everything');
     if (useReal) await begin();
     else await begin({ code: 'full', level: 'warn', text: SAVING.full.text });
+  },
+  'complaints': complain,
+  'complaints-back': () => {
+    complain();
+    pick(2);
   },
   'loading': () => ui.loading().progress(0.63),
   'picture': chart('picture'), 'sound': chart('sound'), 'mouse': chart('mouse'), 'keys': chart('keys'), 'comfort': chart('comfort'), 'reading': chart('reading'),

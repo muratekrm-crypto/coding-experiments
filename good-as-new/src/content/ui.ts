@@ -389,3 +389,73 @@ export const SAVING = {
 
 /** Behind a notice that speaks of one certain save. */
 export const when = (glance: { day: number; minute: number }): string => `${moment(glance)}.`;
+
+// ---------------------------------------------------------------------------------------------
+// The complaints box
+// ---------------------------------------------------------------------------------------------
+
+const jerks = (times: number): string => (times === 1 ? '1 jerk' : `${number(times)} jerks`);
+
+/** Every office and many a shop has a small box for these. Sabri's has been empty since he put it up. */
+export const COMPLAINTS = {
+  /** On the shutter while the game is paused, and in small chalk behind it. */
+  menu: 'Wishes and complaints',
+  menuAbout: 'none so far',
+  title: 'Wishes and complaints',
+  turkish: 'Dilek ve şikâyet',
+  use: 'Form 7, for shops and ferries',
+  /** Nobody has ever filled one in. */
+  number: 'No. 000001',
+  please: 'What was wrong, or what do you wish for? In any language, as long as you like.',
+  /** Sabri has written this beside it. */
+  sabri: 'Write it down, please. I don’t hear so well.',
+  honest: 'Nothing is sent. It goes only where you paste it.',
+  along: 'What goes along with it is on the back.',
+  copy: 'Copy it',
+  turn: 'Turn it over',
+  turnBack: 'Turn it back',
+  shut: 'Put it away',
+  copied: 'Copied. Now paste it where the maker can read it.',
+  printer: 'Mürekkep Balığı Printing House, Demirkuyu · 500 sheets, sent instead of 500 job cards',
+
+  back: 'What goes along',
+  backAbout: 'Typed by the shop itself. This and what you wrote, and nothing else.',
+
+  /** The text that is copied: what somebody wrote, then the back. */
+  blank: '(Nothing was written on the front.)',
+  divider: '--- On the back, typed by the shop itself ---',
+
+  game: (build: string | null, played: string): string => `Good as New, ${build === null ? 'straight from the workbench' : `build ${build}`}. Time in the shop: ${played} min.`,
+  /** Metres and degrees, so that somebody else can go and stand there. */
+  stood: (place: string, when: string, x: string, z: string, yaw: string): string => `Where: ${place}, ${when} (x ${x}, z ${z}, turned ${yaw}°).`,
+  nowhere: 'Where: not in the shop yet.',
+  smooth: (rate: string, twentieth: string, hundredth: string, worst: string): string =>
+    `How smooth: ${rate} pictures a second. One in 20 took ${twentieth} ms, one in 100 took ${hundredth}, the worst ${worst}.`,
+  unseen: 'How smooth: nobody has looked long enough to say.',
+  ready: (title: string, letters: string, shaders: string): string => `Ready after ${title} s: first letter ${letters} s, shaders ${shaders} s.`,
+  card: (card: string, soft: boolean): string => `Graphics card: ${card}${soft ? '. NOT A REAL ONE, the processor draws' : ''}.`,
+
+  byPlace: 'Place by place (ms: one in 20, one in 100, the worst; a jerk is more than 50 ms):',
+  at: (place: string, quality: string, sharp: number, rate: string, twentieth: string, hundredth: string, worst: string, long: number, time: string): string =>
+    `${place}, ${quality}${sharp < 1 ? `, sharpness ${Math.round(sharp * 100)} %` : ''}: ${rate} a second, ${twentieth} / ${hundredth} / ${worst} ms, ${jerks(long)}, ${time} min`,
+  settling: (rate: string, worst: string, long: number): string => `first two seconds after a break: ${rate} a second, worst ${worst} ms, ${jerks(long)}`,
+  places: { title: 'the title', standing: 'on foot' } as Readonly<Record<string, string>>,
+  dock: (name: string): string => `at the ${name}`,
+  elsewhere: (places: number): string => `and ${places} more, where it was shorter`,
+
+  computer: (browser: string, system: string, cores: string, memory: string): string => `Computer: ${browser} on ${system}, ${cores} cores, ${memory} GB of memory.`,
+  screen: (size: string, density: string, screen: string, rate: string): string => `Window ${size} at ${density}, screen ${screen}, ${rate} pictures a second.`,
+  unknown: 'unknown',
+  sound: { locked: 'No sound yet.', starting: 'No sound yet.', running: 'Sound works.', none: 'No sound.' },
+  lock: { missing: 'Mouse can’t be captured.', never: 'Mouse never captured.', granted: 'Mouse captured.', refused: 'Mouse not given to the game.' },
+  saves: (trouble: string | null): string => (trouble === null ? 'Saving works.' : `Saving doesn’t work (${trouble}).`),
+  fullscreen: { missing: 'Full screen not allowed.', never: 'Full screen not used.', used: 'Full screen used.', refused: 'Full screen refused.' },
+  lost: (times: number): string => (times === 0 ? 'Picture never lost.' : `PICTURE LOST ${times} ×.`),
+
+  fine: 'Went wrong: nothing the shop has noticed.',
+  wrong: 'Went wrong:',
+  fault: (times: number, what: string, where: string): string => `${times} × ${what}${where === '' ? '' : ` (${where})`}`,
+  others: (times: number): string => `and ${times} × something else`,
+  idle: 'Done last: nothing worth a line.',
+  done: 'Done last, by the time in the shop:',
+} as const;

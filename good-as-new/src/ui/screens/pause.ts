@@ -4,7 +4,7 @@
  */
 import { h, Paper } from '../desk.ts';
 import type { Desk } from '../desk.ts';
-import { NOTICE, PAUSE } from '../../content/ui.ts';
+import { COMPLAINTS, NOTICE, PAUSE } from '../../content/ui.ts';
 import { clear, hex, stock } from '../look/colours.ts';
 import { dice } from '../look/dice.ts';
 import { printLine } from '../look/sheet.ts';
@@ -19,6 +19,8 @@ export interface PauseOptions {
   goOn(): void;
   drawer(): void;
   settings(): void;
+  /** Left out where nobody keeps a diary. */
+  complain?: (() => void) | undefined;
   title(): void;
   copyOut(): void;
 }
@@ -50,14 +52,15 @@ export class PauseScreen {
   #slip: Paper | null = null;
   #tape: Paper | null = null;
 
-  constructor(desk: Desk, { trouble, goOn, drawer, settings, title, copyOut }: PauseOptions) {
+  constructor(desk: Desk, { trouble, goOn, drawer, settings, complain, title, copyOut }: PauseOptions) {
     this.#desk = desk;
     this.#copyOut = copyOut;
     this.#shutter = new Shutter(desk, { down: 0.72 });
     this.element.append(h('div.dusk'), this.#shutter.element);
     this.#shutter.on.append(chalkMenu(desk, [
       { text: PAUSE.goOn, about: PAUSE.goOnAbout, do: goOn }, { text: PAUSE.drawer, do: drawer },
-      { text: PAUSE.settings, do: settings }, { text: PAUSE.title, about: PAUSE.titleAbout, do: title },
+      { text: PAUSE.settings, do: settings }, ...(complain === undefined ? [] : [{ text: COMPLAINTS.menu, about: COMPLAINTS.menuAbout, do: complain }]),
+      { text: PAUSE.title, about: PAUSE.titleAbout, do: title },
     ]));
     desk.screens.prepend(this.element);
     this.#sign = new Paper(desk, {

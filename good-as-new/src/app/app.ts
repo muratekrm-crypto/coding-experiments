@@ -25,6 +25,8 @@ import { Stage } from '../world/render/stage.ts';
 import { OneBolt } from '../world/scenes/onebolt.ts';
 import { Computer, withoutCard } from './computer.ts';
 import { HandCursor } from './hand-cursor.ts';
+import { Diary } from './diary.ts';
+import type { Look } from './diary.ts';
 import type { Loop } from './loop.ts';
 import { noPicture } from './no-picture.ts';
 import { Photo } from './photo.ts';
@@ -60,6 +62,8 @@ export class App {
   readonly controls: ControlSettings;
   readonly sound = new AudioGraph();
   readonly saves: Saves;
+  /** Counts what the form for complaints has on its back. */
+  readonly diary = new Diary({ look: () => this.#look(), here: () => this.#here(), works: () => ({ sound: this.sound.state, trouble: this.saves.trouble?.code ?? null }) });
   picture: Picture | null = null;
   /** For scripts: what the hands could be heard doing. */
   readonly heard: Heard[] = [];
@@ -100,6 +104,7 @@ export class App {
     this.#view = view;
     this.#papers = papers;
     this.loop = loop;
+    this.diary.watch(window);
     const settings = new Settings();
     // Every build has files of other names, so this is one of its own.
     this.#computer = new Computer(settings, import.meta.url.replace(/.*\//, ''));
@@ -120,6 +125,7 @@ export class App {
       cursor: () => this.picture?.scene.player.pointer ?? null,
       sound: (sound) => this.#desk.play(sound),
       changed: (game) => this.#changed(game),
+      diary: () => this.diary.page(),
       more: LISTEN ? { text: TITLE.listen, do: () => location.assign('listen.html') } : null,
       game: {
         begin: () => this.#begin(0),
@@ -164,11 +170,13 @@ export class App {
   async open(): Promise<void> {
     if (!this.#canDraw()) return;
     await this.ui.ready;
+    this.diary.arrived('letters');
     await this.#load();
     await this.ui.title();
     this.ui.loaded();
     this.#veiled = false;
     if (this.#bare) this.ui.notices.tell({ code: 'card', level: 'warn', text: ONCE.card });
+    this.diary.arrived('title');
   }
 
   /** A fresh canvas that can draw, or a sheet that says why not. */
@@ -195,6 +203,7 @@ export class App {
         return;
       } catch (error) {
         if (!(error instanceof TypeError || (error as Error).name === 'NetworkError')) console.error(error);
+        else this.diary.error(error);
         await new Promise<void>((again) => strip.failed(again));
       }
     }
@@ -219,10 +228,12 @@ export class App {
       this.saves.autosave();
       this.#photo.done();
     };
+    scene.note = (text) => this.diary.note(text);
     this.picture = { canvas, stage, scene };
     this.#fit();
     // Programs are translated and the first picture is drawn while the shutter is still down.
     await breath();
+    const began = performance.now();
     scene.stand(undefined);
     scene.view(0);
     await stage.prepare((share) => arrived(0.86 + 0.08 * share));
@@ -230,7 +241,10 @@ export class App {
     arrived(0.95);
     await breath();
     stage.draw(0);
-    await drawn(stage.renderer.getContext() as WebGL2RenderingContext);
+    const gl = stage.renderer.getContext() as WebGL2RenderingContext;
+    await drawn(gl);
+    this.diary.shaders(performance.now() - began);
+    this.diary.card(gl);
     stage.pace.shows(this.#computer.every);
     if (this.#computer.vain) stage.pace.giveUp();
     arrived(1);
@@ -245,6 +259,7 @@ export class App {
   // ---- The picture is gone ------------------------------------------------------------------------------
 
   #lost(): void {
+    this.diary.lost();
     const { scene, stage } = this.picture!;
     this.#again = stage.quality;
     this.#veiled = true;
@@ -270,6 +285,23 @@ export class App {
     const away = noPicture(this.#papers, 'lost', again);
     this.#view.firstElementChild?.addEventListener('webglcontextrestored', again);
     scene.stop();
+  }
+
+  // ---- What the diary wants to know ------------------------------------------------------------------------
+
+  #look(): Look | null {
+    const { picture, ui } = this;
+    if (picture === null || this.#veiled || (this.#playing && ui.covered)) return null;
+    const { stage, scene, canvas } = picture;
+    return { place: this.#playing ? scene.player.rig.dock?.id ?? 'standing' : 'title', quality: stage.quality, sharp: stage.lens.target.width / canvas.width };
+  }
+
+  #here(): ReturnType<Diary['page']>['here'] {
+    if (this.picture === null) return null;
+    const { scene } = this.picture;
+    const { dock, x, z, yaw } = scene.place();
+    const { day, minute } = scene.glance();
+    return { place: dock ?? 'standing', x, z, yaw: yaw * 180 / Math.PI, day, minute };
   }
 
   // ---- What the papers want -------------------------------------------------------------------------------

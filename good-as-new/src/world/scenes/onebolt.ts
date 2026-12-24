@@ -21,7 +21,7 @@ import type { Model } from '../../hands/model.ts';
 import type { Input } from '../../input/input.ts';
 import type { ControlSettings } from '../../input/settings.ts';
 import { loadGame, runFor, signals } from '../../sim/index.ts';
-import type { Game, Signals } from '../../sim/index.ts';
+import type { Game, GameEvent, Signals } from '../../sim/index.ts';
 import { aimAt } from '../camera/docks.ts';
 import { Player } from '../camera/player.ts';
 import { SABRI, buildSet } from '../corner/set.ts';
@@ -78,6 +78,12 @@ interface Place {
   pitch: number;
 }
 
+/** `bolt.turned alt_arm 0.94` */
+function inShort(event: GameEvent): string {
+  const { type, bolt, slot, on, turn, to } = event as GameEvent & { bolt?: string; slot?: string; on?: string; turn?: number; to?: number };
+  return [type, bolt ?? slot ?? on, (turn ?? to)?.toFixed(2)].filter((word) => word !== undefined).join(' ');
+}
+
 export class OneBolt {
   readonly player: Player;
   readonly hands: Hands;
@@ -90,6 +96,8 @@ export class OneBolt {
   signals: Signals;
   /** Something has been finished, so it is worth a save. */
   done: () => void = () => {};
+  /** Something for the diary. */
+  note: (text: string) => void = () => {};
 
   readonly #kit: SceneKit;
   readonly #set: CornerSet;
@@ -261,6 +269,7 @@ export class OneBolt {
       const on = running || wheel.wish === 'start' || controls.key !== 'off';
       this.game.dispatch({ type: 'car.wish', car: CAR, by: 'you', wish: on ? 'stop' : 'start' });
     }
+    this.note(`${what} used`);
     this.done();
   }
 
@@ -268,6 +277,7 @@ export class OneBolt {
 
   begin(nth: number): void {
     this.nth = nth;
+    this.note(`car ${nth}`);
     this.#become(newGame(nth));
     this.sabri.forget();
   }
@@ -365,6 +375,7 @@ export class OneBolt {
     this.hands.step(dt);
     this.#water.step(dt, this.#car.grime['belt']?.wet ?? 0, Math.min(1, now.rpm / 900));
     if (this.machine.said.length > 0) {
+      for (const event of this.machine.said) this.note(inShort(event));
       this.machine.said.length = 0;
       this.done();
     }

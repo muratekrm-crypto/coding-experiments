@@ -19,6 +19,7 @@ Everything the player reads was made by somebody on this street with what lay th
 | Shutter with paint and chalk; "Gone for tea" | Kemal the sign painter; the shop | title, pause, loading |
 | Drawer with folders and photos | you | saved games; what can be done with one is written on its folder |
 | Chart from a crate of grease | Kirpi Grease | settings |
+| Form No. 000001, yellow, two sides | Mürekkep Balığı, by mistake; the back is typed by the shop | wishes and complaints |
 
 The three brands are invented. A search on the web (23 Dec 2026) found no company of the trade with these names.
 
@@ -73,6 +74,15 @@ Arrows go to the next thing in that direction, Tab through all, Enter or Space t
 - A new shop asks when there is an old one, and offers a free folder or the oldest. If the drawer sticks, it says that nobody can see whether there is one.
 - Copying goes to the clipboard after a click. If the browser refuses, the text lies there marked. Putting in is a field to paste into. No dialogs of the browser, no downloads.
 - Two tabs find each other through a `BroadcastChannel`. Without one nobody is warned, and the last one to save wins.
+
+## Wishes and complaints
+
+Whoever plays writes what bothered them on the front; on the back stands what their computer did, and "Copy it" takes both. How to read what comes out: *What a player copies* in [`testing.md`](testing.md).
+
+- `src/app/diary.ts` counts and has no words. `inWords(page)` in `src/ui/screens/complaints.ts` makes the back out of it, `asText()` what is copied; both run in Node. The paper shows the same lines that are copied, so nothing goes along that could not be read. A new number needs a place in `Page`, a line in `inWords` and words in `COMPLAINTS`; together at most `LINES`.
+- `new ComplaintsScreen(desk, { page: diary.page(), written, closed })`. `written` is one object for as long as the page is open: what was typed is still there next time.
+- Writing stands on printed lines, so both sides move by whole lines, with the wheel, Page Up and Page Down. An arrow in the margin says that it goes on.
+- Scenes on the bench: `complaints`, `complaints-back`, with `?texts=long` the worst day anybody could have.
 
 ## Letters
 

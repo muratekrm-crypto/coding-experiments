@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -134,12 +135,23 @@ function benchPages(): string[] {
   return readdirSync(dir).filter((name) => name.endsWith('.html')).map((name) => join(dir, name));
 }
 
-export default defineConfig(({ mode }) => {
+/** Stands on the back of the complaints form, so that everybody talks about the same game. */
+function buildName(): string {
+  const day = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  try {
+    return `${day} UTC, ${execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: 'pipe' }).trim()}`;
+  } catch {
+    return `${day} UTC`; // Not every copy of the sources has its history with it.
+  }
+}
+
+export default defineConfig(({ mode, command }) => {
   const bench = mode === 'bench';
   const modules = join(root, 'node_modules');
   return {
     root,
     base: './',
+    define: { 'import.meta.env.VITE_BUILD': JSON.stringify(command === 'build' ? buildName() : '') },
     // Not in node_modules: worktrees share that folder and would overwrite each other's cache.
     cacheDir: '.vite',
     server: {

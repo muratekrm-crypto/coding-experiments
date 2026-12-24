@@ -3,6 +3,7 @@
  * docs/ui.md. Only this file loads the style sheet, so that everything else can be tested in Node.
  */
 import './ui.css';
+import type { Page } from '../app/diary.ts';
 import type { Notice, Slot } from '../app/save.ts';
 import type { Settings } from '../app/storage.ts';
 import type { Binding } from '../input/actions.ts';
@@ -32,6 +33,7 @@ import { openTin } from './papers/tin.ts';
 import type { InTin } from './papers/tin.ts';
 import { verdict } from './papers/verdict.ts';
 import type { Card, CardOptions } from './papers/verdict.ts';
+import { ComplaintsScreen } from './screens/complaints.ts';
 import { DrawerScreen } from './screens/drawer.ts';
 import { LoadingScreen } from './screens/loading.ts';
 import { PauseScreen } from './screens/pause.ts';
@@ -59,6 +61,8 @@ export interface UiOptions {
   changed?(game: Readonly<GameSettings>, controls: Readonly<ControlSettings>): void;
   /** Something on the title beside the game itself. */
   more?: { text: string; do(): void } | null;
+  /** What the shop has noticed by itself, for the back of the form. Without it there is no form. */
+  diary?(): Page;
   /** What the rest of the game does when somebody chooses something on a screen. */
   game: {
     begin(): void;
@@ -94,6 +98,9 @@ export class Ui {
   #drawer: DrawerScreen | null = null;
   #chart: SettingsScreen | null = null;
   #loading: LoadingScreen | null = null;
+  #complaint: ComplaintsScreen | null = null;
+  /** Kept until the page is closed, so that nobody has to write it twice. */
+  readonly #written = { text: '' };
   #between = false;
   #playing = false;
   readonly #off: (() => void)[] = [];
@@ -148,7 +155,7 @@ export class Ui {
 
   /** Whether a screen covers the game. The clock of the shop stands still then. */
   get covered(): boolean {
-    return this.#title !== null || this.#pause !== null || this.#drawer !== null || this.#chart !== null || this.#loading !== null || this.#between;
+    return this.#title !== null || this.#pause !== null || this.#drawer !== null || this.#chart !== null || this.#loading !== null || this.#complaint !== null || this.#between;
   }
 
   #cover(): void {
@@ -279,7 +286,7 @@ export class Ui {
 
   pause(): void {
     if (this.covered || !this.#playing) return;
-    const { saves, game } = this.#options;
+    const { saves, game, diary } = this.#options;
     this.#pause = new PauseScreen(this.desk, {
       trouble: saves.trouble,
       goOn: () => {
@@ -288,6 +295,7 @@ export class Ui {
       },
       drawer: () => this.drawer(),
       settings: () => this.chart(),
+      complain: diary === undefined ? undefined : () => this.complain(diary()),
       title: () => void this.#once(async () => {
         if (!(await mayLeave(saves, this.#asks, () => this.copyOut()))) return;
         this.#pause?.remove();
@@ -315,6 +323,18 @@ export class Ui {
       this.#cover();
       shutter.up(() => screen.remove());
     });
+  }
+
+  complain(page: Page): void {
+    if (this.#complaint !== null) return;
+    this.#complaint = new ComplaintsScreen(this.desk, {
+      page, written: this.#written,
+      closed: () => {
+        this.#complaint = null;
+        this.#cover();
+      },
+    });
+    this.#cover();
   }
 
   drawer(): void {

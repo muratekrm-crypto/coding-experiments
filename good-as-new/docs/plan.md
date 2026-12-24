@@ -64,7 +64,7 @@
 | 0.12 | 3 | Baked light | done |
 | 0.13 | 3 | The sound of hands | done |
 | 0.14 | 2 | Listening room: every sound on one page | done |
-| 0.15 | 3 | The complaints box: a note to the maker that says by itself how the game ran | doing |
+| 0.15 | 3 | The complaints box: a note to the maker that says by itself how the game ran | done |
 | 0.16 | lead | The first picture no longer freezes the page | done |
 | 0.17 | lead | The game finds its own pace on a slow computer | done |
 
