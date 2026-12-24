@@ -75,8 +75,11 @@ export class Works {
         Object.assign(this.foot, stage.lane(d.cx, d.cy + 34));
       }
     } else if (e.type === 'crew' && e.together && e.who === 0) {
-      bolted.hop('pea', 2);
-      sound.play('whistle', { mood: 'go', x: 300, gain: -7 });
+      // Without the whistle it was the foghorn that has called them.
+      if (this.has('pea')) {
+        bolted.hop('pea', 2);
+        sound.play('whistle', { mood: 'go', x: 300, gain: -7 });
+      }
     } else if (e.type === 'piston') {
       this.knock = 0;
       const at = this.place('piston');

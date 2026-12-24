@@ -11,6 +11,21 @@ export interface MenuModel {
   seconds: number;
   /** Most people on board so far. */
   best?: number;
+  /** There is another bus in the drawer. Then a tag hangs from the visor. */
+  before?: BusBefore | null;
+}
+
+/**
+ * whole: the one that was there before this one. mended: its save was damaged, but it can be read. copy: it cannot, or it was a smaller one; this is
+ * the last one that is known to have started. wreck: nothing can be read, and the text is all there is.
+ */
+export interface BusBefore {
+  kind: 'whole' | 'mended' | 'copy' | 'wreck';
+  trips: number;
+  seconds: number;
+  best: number;
+  /** Of a wreck: the text. */
+  text?: string;
 }
 
 /**
@@ -29,6 +44,8 @@ export interface MenuCalls {
   checkSave?: (text: string) => string | null;
   /** Replace the game by this save. Only after `checkSave` said null and the player said yes. null, or why it failed. */
   loadSave?: (text: string) => string | null | void;
+  /** Go on with the bus before. Not for a wreck. null, or why it failed. */
+  bringBack?: () => string | null | void;
   /** Throw everything away and begin again. The player has held the button for two seconds. */
   startOver?: () => void;
   sound?: (name: MenuSound, k?: number) => void;

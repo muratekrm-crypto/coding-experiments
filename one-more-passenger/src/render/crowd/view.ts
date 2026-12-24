@@ -6,21 +6,16 @@ import { peopleAtlas } from '../people/view.ts';
 import type { Look, Piece } from '../people/look.ts';
 import { COLS, NC, NODES, NR, ROWS } from './floor.ts';
 import { Flesh, type Knead } from './flesh.ts';
-import { BEAN, BUBBLE, digHole, HOLE, MAX_HOLES } from './holes.ts';
+import { Digger, type Bubble } from './dig.ts';
+import { HOLE, MAX_HOLES } from './holes.ts';
 import { LOOKS, looks, rowOf } from './looks.ts';
-import { Net, STRIDE, type Hit } from './net.ts';
+import { Net, SEATS, STRIDE, type Hit } from './net.ts';
 import { heightBits, heightOf } from './order.ts';
 import { paintGiants, PICTURES, SHAPE, SHEET, type Drawings } from './giants.ts';
 import { showFor, shownBy, type Show } from './show.ts';
 import { EXTRAS, fragment, MOUTHS, TEXELS, VERTEX } from './shader.ts';
 
-export interface Bubble {
-  x: number;
-  y: number;
-  r: number;
-  /** Any number that stays the same: makes them wobble differently. */
-  seed?: number;
-}
+export type { Bubble } from './dig.ts';
 
 export interface CrowdFrame {
   /** The inside of the bus: x, y, … of a closed line. Every vertical line may meet it twice. Live object, read in every frame. */
@@ -217,9 +212,13 @@ export class CrowdView {
   debug: false | 'number' | 'scramble' = false;
 
   private beans: readonly { x: number; y: number; r: number }[] = [];
+  private readonly digger = new Digger();
   private readonly buffer: Buffer;
   private readonly feelMap = new Uint8Array(FX * FY * 4);
   private readonly feelSource: BufferImageSource;
+  /** The numbers of all nodes once more, for pixels whose person comes from another place of the net. */
+  private readonly netSource: BufferImageSource;
+  private readonly seatSource: BufferImageSource;
   private readonly feel = new Float32Array(NODES * 4);
   private readonly count4 = new Int32Array(4);
   private readonly more = new Float32Array(4);
@@ -259,6 +258,12 @@ export class CrowdView {
     this.feelSource = new BufferImageSource({
       resource: this.feelMap, width: FX, height: FY, format: 'rgba8unorm', alphaMode: 'no-premultiply-alpha', scaleMode: 'linear', addressMode: 'clamp-to-edge', autoGenerateMipmaps: false,
     });
+    this.netSource = new BufferImageSource({
+      resource: this.net.out, width: (NC * STRIDE) / 4, height: NR, format: 'rgba32float', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', addressMode: 'clamp-to-edge', autoGenerateMipmaps: false,
+    });
+    this.seatSource = new BufferImageSource({
+      resource: this.net.seats, width: 64, height: SEATS / 64, format: 'rgba32float', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', addressMode: 'clamp-to-edge', autoGenerateMipmaps: false,
+    });
     this.buffer = new Buffer({ data: this.net.out, usage: BufferUsage.VERTEX | BufferUsage.COPY_DST, label: 'crowd net' });
     const index = new Uint16Array(COLS * ROWS * 6);
     for (let j = 0, k = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
@@ -287,7 +292,7 @@ export class CrowdView {
     });
     const shader = Shader.from({
       gl: { vertex: VERTEX, fragment: fragment(cells.length / 4), name: 'crowd' },
-      resources: { uAtlas: atlas, uNoise: noiseTexture(), uLooks: source, uFeel: this.feelSource, uGiants: noiseTexture(), crowdUniforms: this.uniforms },
+      resources: { uAtlas: atlas, uNoise: noiseTexture(), uLooks: source, uFeel: this.feelSource, uNet: this.netSource, uSeats: this.seatSource, uGiants: noiseTexture(), crowdUniforms: this.uniforms },
     });
     this.view = new PrintMesh({ geometry, shader, label: 'crowd' });
   }
@@ -298,6 +303,8 @@ export class CrowdView {
     geometry.destroy(true);
     shader?.destroy();
     this.feelSource.destroy();
+    this.netSource.destroy();
+    this.seatSource.destroy();
   }
 
   /** A shove at (x, y): speed in units/s for whoever stands there, fading over `r`. */
@@ -332,7 +339,7 @@ export class CrowdView {
     if (this.aboard < 0) this.aboard = goal;
     const gap = goal - this.aboard;
     if (gap !== 0) {
-      const go = Math.max(9 * dt, Math.abs(gap) * (1 - Math.pow(2, -dt / 0.11)));
+      const go = Math.max(16 * dt, Math.abs(gap) * (1 - Math.pow(2, -dt / 0.06)));
       this.aboard = Math.abs(gap) <= go ? goal : this.aboard + Math.sign(gap) * go;
     }
     const n = this.aboard;
@@ -345,11 +352,12 @@ export class CrowdView {
       floor.set(f.outline, n, f.door);
       this.laidFor = n;
     }
-    this.flesh.step(dt, f.ax ?? 0, f.ay ?? 0, f.knead ?? null);
-    // Close to bursting everybody trembles: by a part of a head, and by no more than a hand's breadth.
     const cell = Math.sqrt(floor.area / n);
-    net.lay(Math.min(1.3, cell * 0.06) * smooth(0.6, 1, strain), this.time, f.wave ?? null);
-    this.dig();
+    this.flesh.cell = cell;
+    this.flesh.step(dt, f.ax ?? 0, f.ay ?? 0, f.knead ?? null);
+    net.holeCount = this.digger.dig(floor, net.holes, this.bubbles, this.beans);
+    // Close to bursting everybody trembles: by a part of a head, and by no more than a hand's breadth.
+    net.lay(Math.min(1.3, cell * 0.06) * smooth(0.6, 1, strain), this.time, f.wave ?? null, dt);
     this.sense(strain, breath, f, dt);
     this.hang(n, f.door ?? 'left', dt);
     const total = Math.ceil(n - 1e-9);
@@ -357,6 +365,8 @@ export class CrowdView {
     net.write(this.feel);
     this.buffer.update();
     this.feelSource.update();
+    if (net.holeCount > 0) this.netSource.update();
+    if (net.seated) this.seatSource.update();
 
     // -- and the numbers for all
     this.count4[0] = net.ref;
@@ -374,6 +384,7 @@ export class CrowdView {
     this.grid[0] = net.cols;
     this.grid[1] = net.rows;
     this.grid[2] = this.density;
+    this.grid[3] = net.seated ? 1 : 0;
     const k = 1 - Math.pow(2, -dt / 0.07);
     this.startled = Math.max(0, this.startled - dt / 1.1);
     const to = f.lookAt ?? (this.startled > 0 ? { x: this.shoveX, y: this.shoveY } : null);
@@ -439,77 +450,53 @@ export class CrowdView {
     return true;
   }
 
-  private dig(): void {
-    const { net } = this;
-    const { floor, holes } = net;
-    let c = 0;
-    const add = (b: { x: number; y: number; r: number }, kind: number, seed: number): void => {
-      if (c >= MAX_HOLES || !(b.r > 0.5)) return;
-      const v = floor.unbend(b.x, b.y);
-      const u = floor.column(v);
-      const i = Math.min(COLS - 2, Math.floor(u));
-      const slope = (s: Float64Array): number => s[i]! + (s[i + 1]! - s[i]!) * (u - i);
-      const [a, d] = [slope(floor.slopeT), slope(floor.slopeB)];
-      const [ca, cd] = [1 / Math.sqrt(1 + a * a), 1 / Math.sqrt(1 + d * d)];
-      const walls = [[(b.y - floor.roofAt(u)) * ca, -a * ca, ca], [(floor.floorAt(u) - b.y) * cd, d * cd, -cd], [v - floor.lo, 1, 0], [floor.hi - v, -1, 0]] as const;
-      const w = walls.reduce((p, q) => (q[0] < p[0] ? q : p));
-      digHole({ x: b.x, y: b.y, r: b.r, kind, seed }, w[0], w[1], w[2], holes, c * HOLE);
-      c++;
-    };
-    for (const b of this.bubbles) add(b, BUBBLE, b.seed ?? 0);
-    for (const b of this.beans) add(b, BEAN, 0);
-    net.holeCount = c;
-  }
-
   /** What is felt where: pressure, relief beside a bubble, and the wave of the stadium. By node, and as a map for the faces. */
   private sense(strain: number, breath: number, f: CrowdFrame, dt: number): void {
     const { feel, feelMap, net } = this;
-    const { floor, px, py } = net;
-    const { rx, ry, s } = floor;
+    const { rx, ry, x, lo, hi } = net.floor;
+    const { tight } = this.flesh;
     const base = 0.14 + 0.66 * strain + 0.06 * breath * (0.4 + strain);
-    const wide = floor.hi - floor.lo;
     // It hits them at once, and they need a moment to get over it.
     const relax = 1 - Math.pow(2, -dt / 0.17);
     const wave = f.wave && f.wave.high > 0 ? f.wave : null;
-    for (let j = 0; j < NR; j++) {
-      for (let i = 1; i < COLS; i++) {
-        const o = j * NC + i;
-        const l = i === 1 ? 0 : 1;
-        const r = i === COLS - 1 ? 0 : 1;
-        const u = j === 0 ? 0 : NC;
-        const d = j === ROWS ? 0 : NC;
-        const ex = (px[o + r]! - px[o - l]!) / (rx[o + r]! - rx[o - l]!) - 1;
-        const ey = (py[o + d]! - py[o - u]!) / (ry[o + d]! - ry[o - u]!) - 1;
-        const q = o * 4;
-        const press = Math.max(0, Math.min(1, base - 2.4 * (ex + ey)));
-        feel[q] = press > feel[q]! || dt <= 0 ? press : feel[q]! + (press - feel[q]!) * relax;
-        feel[q + 1] = 0;
-        feel[q + 2] = wave ? wave.high * smooth(0.075, 0.02, Math.abs((px[o]! - floor.lo) / wide - wave.at)) : 0;
-      }
+    for (let o = 0, q = 0; o < NODES; o++, q += 4) {
+      const press = Math.max(0, Math.min(1, base + 2.4 * tight[o]!));
+      feel[q] = press > feel[q]! || dt <= 0 ? press : feel[q]! + (press - feel[q]!) * relax;
+      feel[q + 1] = 0;
+      feel[q + 2] = wave ? wave.high * smooth(0.075, 0.02, Math.abs((x[o % NC]! - lo) / (hi - lo) - wave.at)) : 0;
     }
     for (const b of this.bubbles) {
       if (!(b.r > 0.5)) continue;
       const far = b.r * 2.1;
       for (let o = 0; o < NODES; o++) {
-        const dx = px[o]! - b.x;
-        const dy = py[o]! - b.y;
+        const dx = rx[o]! - b.x;
+        const dy = ry[o]! - b.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < far * far) feel[o * 4 + 1] = Math.max(feel[o * 4 + 1]!, smooth(far, b.r * 1.15, Math.sqrt(d2)));
       }
     }
-    // The map runs evenly in s; the columns do not.
-    const up = s[COLS]! > s[0]!;
+    // The map is by person, and runs evenly in s and t: look up where such people are now.
+    const row = (NR >> 1) * NC;
+    const { t } = net;
+    const up = net.s[row + COLS]! > net.s[row]!;
     let c = up ? 1 : COLS - 1;
     for (let i = 0; i < FX; i++) {
       const v = (i + 0.5) / FX;
-      if (up) while (c < COLS - 2 && s[c + 1]! < v) c++;
-      else while (c > 2 && s[c - 1]! < v) c--;
+      if (up) while (c < COLS - 2 && net.s[row + c + 1]! < v) c++;
+      else while (c > 2 && net.s[row + c - 1]! < v) c--;
       const a = up ? c : c - 1;
-      const k = Math.max(0, Math.min(1, (v - s[a]!) / (s[a + 1]! - s[a]!)));
-      for (let j = 0; j < FY; j++) {
-        const o = (j * NC + a) * 4;
+      const k = Math.max(0, Math.min(1, (v - net.s[row + a]!) / (net.s[row + a + 1]! - net.s[row + a]!)));
+      for (let j = 0, r = 0; j < FY; j++) {
+        const h = (j + 0.5) / FY;
+        while (r < ROWS - 1 && t[(r + 1) * NC + a]! < h) r++;
+        const m = Math.max(0, Math.min(1, (h - t[r * NC + a]!) / (t[(r + 1) * NC + a]! - t[r * NC + a]!)));
+        const o = (r * NC + a) * 4;
         const q = (j * FX + i) * 4;
-        for (let h = 0; h < 3; h++) feelMap[q + h] = 127.5 * ((feel[o + h]! + feel[o + NC * 4 + h]!) * (1 - k) + (feel[o + 4 + h]! + feel[o + NC * 4 + 4 + h]!) * k);
+        for (let g = 0; g < 3; g++) {
+          const x0 = feel[o + g]! + (feel[o + 4 + g]! - feel[o + g]!) * k;
+          const x1 = feel[o + NC * 4 + g]! + (feel[o + NC * 4 + 4 + g]! - feel[o + NC * 4 + g]!) * k;
+          feelMap[q + g] = 255 * (x0 + (x1 - x0) * m);
+        }
       }
     }
   }
@@ -568,7 +555,7 @@ export class CrowdView {
       let r = p.size * 0.1;
       // Walk outwards by as much as is certainly still theirs.
       for (let k = 0; k < 7; k++) {
-        const h = net.at(p.x + c * r, p.y + s * r, hit, near, press);
+        const h = net.at(p.x + c * r, p.y + s * r, hit, press);
         if (h.id !== id) {
           r *= 0.9;
           break;

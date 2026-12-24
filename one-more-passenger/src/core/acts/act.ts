@@ -28,6 +28,8 @@ export interface Act<S extends object = object> {
   done?(w: World, s: S): boolean;
   /** Commands of its own. undefined = not mine. */
   command?(w: World, s: S, c: Command): Refusal | null | undefined;
+  /** Whatever the player has just done, in any act, has worked. */
+  touched?(w: World, s: S, c: Command): void;
   step?(w: World, s: S, dt: number): void;
 
   /** More buses. They run by the same rules as the one in the street; each needs a level of its own. */

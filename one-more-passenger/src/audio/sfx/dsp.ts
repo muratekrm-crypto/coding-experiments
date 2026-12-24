@@ -13,7 +13,10 @@ export type Slow<T> = Generator<void, T>;
 export const PIECE = 4095;
 
 export const TAU = Math.PI * 2;
-export const clamp = (x: number, lo = 0, hi = 1): number => (x < lo ? lo : x > hi ? hi : x);
+/** What is no number counts as `lo`: whatever the game says ends up at a knob of the sound card, and those throw. */
+export const clamp = (x: number, lo = 0, hi = 1): number => (x > hi ? hi : x >= lo ? x : lo);
+/** A number for the sound card, whatever comes in. */
+export const num = (x: number | undefined, or = 0): number => (Number.isFinite(x) ? x! : or);
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** 0 below a, 1 above b, smooth between. */
 export const smooth = (a: number, b: number, x: number): number => {

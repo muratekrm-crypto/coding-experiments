@@ -49,6 +49,13 @@ for (let e = 0; e < EVERY; e++) {
   BLEND.set([(-f + 2 * f * f - f ** 3) / 2, (2 - 5 * f * f + 3 * f ** 3) / 2, (f + 4 * f * f - 3 * f ** 3) / 2, (f ** 3 - f * f) / 2], e * 4);
 }
 
+/**
+ * How steep a dent may get: way by way along the skin, on roof and bottom, and on the walls. A dent as steep as that is still a dent. A
+ * steeper one is a fold, and in a belly with folds nobody could say who stands above whom: the crowd in it would be torn.
+ */
+const STEEP = 0.55;
+const STEEP_WALL = 0.36;
+
 const smoothBump = (d: number, w: number): number => {
   const t = 1 - (d * d) / (w * w);
   return t <= 0 ? 0 : t * t;
@@ -87,6 +94,8 @@ export class BellyBody {
   private readonly fx = new Float64Array(NODES);
   private readonly fy = new Float64Array(NODES);
   private readonly stiff = new Float64Array(NODES);
+  /** By weight: how much further than the next one it may be from its place. */
+  private readonly slack = new Float64Array(NODES);
   private left = 0;
   private fresh = true;
   /** Where the straps lie: both ends and how far they bow, by their number in STRAPS. */
@@ -275,6 +284,47 @@ export class BellyBody {
         vy[k]! *= 0.8;
       }
     }
+    this.smooth();
+  }
+
+  /** Where a dent gets too steep it gets wider instead: whoever is dragged along too far takes their neighbour with them. */
+  private smooth(): void {
+    const { dx, dy, vx, vy, slack } = this;
+    for (let turn = 0; turn < 8; turn++) {
+      let most = 0;
+      for (let q = 0; q < NODES; q++) {
+        // To and fro, so that it leans to neither side.
+        const k = turn & 1 ? NODES - 1 - q : q;
+        const c = k === NODES - 1 ? 0 : k + 1;
+        const x = dx[c]! - dx[k]!;
+        const y = dy[c]! - dy[k]!;
+        const l2 = x * x + y * y;
+        const most2 = slack[k]! * slack[k]!;
+        if (l2 <= most2) continue;
+        const far = Math.sqrt(l2) / slack[k]!;
+        most = Math.max(most, far);
+        const part = (1 - 1 / far) / 2;
+        dx[k]! += x * part;
+        dy[k]! += y * part;
+        dx[c]! -= x * part;
+        dy[c]! -= y * part;
+        // And they stop going further apart.
+        const away = ((vx[c]! - vx[k]!) * x + (vy[c]! - vy[k]!) * y) / l2;
+        if (away <= 0) continue;
+        vx[k]! += (x * away) / 2;
+        vy[k]! += (y * away) / 2;
+        vx[c]! -= (x * away) / 2;
+        vy[c]! -= (y * away) / 2;
+      }
+      if (most <= 1.001) return;
+    }
+    // What is left of it goes from all of them, evenly.
+    let most = 1;
+    for (let k = 0; k < NODES; k++) {
+      const c = k === NODES - 1 ? 0 : k + 1;
+      most = Math.max(most, Math.hypot(dx[c]! - dx[k]!, dy[c]! - dy[k]!) / slack[k]!);
+    }
+    for (const f of [dx, dy]) for (let k = 0; k < NODES; k++) f[k]! /= most;
   }
 
   private share(k: number): number {
@@ -350,6 +400,10 @@ export class BellyBody {
       const x = shape.skin[o]!;
       const y = shape.skin[o + 1]!;
       stiff[k] = 1 + 5 * ramp(y, m.bottom - m.h * 0.16, m.bottom - m.h * 0.02) + 7 * ramp(x, -m.w * 0.06, 0) * ramp(y, roof - 60, roof + 60);
+      const c = ((k + 1) % NODES) * EVERY * 2;
+      const [ex, ey] = [shape.skin[c]! - x, shape.skin[c + 1]! - y];
+      const l = Math.sqrt(ex * ex + ey * ey) || 1;
+      this.slack[k] = l * lerp(STEEP_WALL, STEEP, ramp(Math.abs(ex) / l, 0.2, 0.7));
     }
     for (let j = 0; j < STRAPS.length; j++) {
       const t = STRAPS[j]!;

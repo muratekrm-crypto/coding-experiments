@@ -56,15 +56,19 @@ Pictures go to `shots/t17/play/`.
 | `bursts` | overdoes it, at four sizes; saves the bus in the scream (SIZES) | the door stays shut; no reason given; somebody stays lying there |
 | `keep` | loads the page again in every phase; broken saves; no storage; hand-over | something is lost, or it does not go on |
 | `rough` | new window sizes mid-shove, lost focus, let go outside, hidden tab | a hand is stuck; something is outside of the picture |
-| `menu` | turns every knob, lever and paper on the visor | a setting does not arrive; a bad save is taken, a good one is not |
+| `menu` | turns every knob, lever and paper on the visor | a setting does not arrive; a bad save is taken, a good one is not; the bus before does not come back |
 | `act1` | a bot of `tools/bots` plays the whole act at 8x (BOT, SEED, UNTIL, FROM, SPEED) | picture and rules differ in any frame; refused commands; things pile up |
+| `act2` | over the hundred by mouse and arrow keys: air, a vent, conductors, groups, a burst; then the average bot to 2,000 (FROM, SHORT) | the same; the dough does not answer the hand |
+| `pushes` | hands in the dough at 300, 900 and 2,000: the sixteen upward pushes that once tore the crowd, then a wild minute; strips in `shots/t38/play` (SIZES, SECONDS, TO) | somebody is not drawn; heads that are not of about one size |
+| `swipe` | drags straight across a pocket of air, 0.15 to 3 s, three sizes, breathing in and out | a pocket does not go on in that direction |
+| `away` | does nothing, with a cord for the conductors; then closes the page for hours | no trip, or one while somebody is there; no sack, or two |
 
 Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by section, mean and worst, at SIZES aboard) and `listen`
 (the real game's sound, rendered in step with the clock into a WAV and a picture, with the loudness of every part of a trip; MIX, KNOBS).
 
 `lib.mjs` has the hands (`shove`, `mash`, `pull`, `buy`) and `sameBus`; `bots.mjs` brings any bot into the page.
 The game adds to `state()`: `game crowd hand sound hud lessons scene gadgets debut finale menu settings cost pilot mood ride`; to `do()`:
-`mood(id)` (that is what goes on at the next stop), `give(money)`, `reach(most aboard, seed)` (played by the rules alone, then shown), `part(id, levels)`, `forget(kind)` (they make their
+`mood(id)` (that is what goes on at the next stop), `give(money)`, `reach(most aboard, seed)` (played by the rules alone, then shown), `part(id, levels)`, `pocket(share, x, y)` (the only air in the belly), `forget(kind)` (they make their
 entrance again), `save()`, `load(text)`, `play(bot)`, `measure(true)` (ms by section in `state().cost`), `census()`, `hear([names])` (only
 these sounds from now on).
 
@@ -82,15 +86,30 @@ Everything goes through the game's own engine, on a sound card that writes into 
 ```
 node tools/audio/render.mjs pfft size=1 character=stutter      WAV, picture and numbers into shots/audio; --help for the rest
 node tools/audio/render.mjs knead bubble --muffle --sheet x    as heard from inside the bus; all on one picture
-node tools/audio/render.mjs --scenario dough                   a scripted scene: shift, evening, worst; Act II: dough, arrive, form-2, masses, worst-2 ...
-node tools/audio/check.mjs [15]                                levels, latency, muffle, worst mixes, hammering, the lab page; about 2 minutes
-node tools/audio/music.mjs                                     both songs: cues on the breath, do they stand out, tuning, level; about 4 minutes
+node tools/audio/render.mjs pop level=1 --depth 0              Act III: a sound on level 1, with the ear at depth 0, 1 or 2
+node tools/audio/render.mjs bite kind=hamam part=1             Act IV: a giant; `gesture what=wakes`, `rule kind=stadium laps=3`
+node tools/audio/render.mjs --scenario city                    a scripted scene, see below; --solo reed,extra for some of the band
+node tools/audio/check.mjs                                     every sound once, the worst mix of every act, the desk, the lab page: 70 s
+node tools/audio/check.mjs --act 3                             one act in depth (1 to 4; the ending belongs to 4): 10 to 25 s
+node tools/audio/check.mjs --live 60 | --all                   the lab page with a long hammering | everything
+node tools/audio/music.mjs                                     cues on the breath, do they stand out, level: the fullest page of every act: 50 s
+node tools/audio/music.mjs --act 4 | --all                     all pages of one song, and in tune: 1 min | everything
 npm run build -- lab-audio                                     dist/lab-audio.html, every sound on a pad: for ears
 ```
 
-A new sound is a recipe in `sfx/bank.ts` (or `DOUGH` in `sfx/act2.ts`), a method on `Sfx`, a row in `sfx/catalogue.ts`; tests, pads and checks
-then find it by themselves. A song is one file of score (`music/act2.ts`), read by `music.play(ACT_2)`. Its cues need `needs`: the pieces
-that must be made before it starts.
+Run the short ones always, `--act n` after touching act n, `--all` when the engine, the desk, the conductor or the band has changed.
+
+| Act | A round with band and effects | The band alone | Into it | The worst |
+| --- | --- | --- | --- | --- |
+| I | shift, evening | band, alone, light, packed, nervous, ride, title, shop, form, tempo, gasp, menu | | worst, hammer |
+| II | dough | alone-2 ... form-2, quick-2 | arrive | worst-2, masses |
+| III | belly | alone-3 ... form-3; heard from inside: packed-3-in, packed-3-deep | arrive-3 | worst-3, hammer-3; the walls: way-0..2, dither-0..2 |
+| IV | city, ending | alone-4 ... form-4; colour-pier ... colour-high-rise, districts; faster-4, wedding-4; thin-4, lone-4; credits | arrive-4 | worst-4, hammer-4 |
+
+A new sound is a recipe in `sfx/bank.ts` (or `DOUGH`, `PARCELS`, `CITY`, `THE_END` in the file of its act), a method on `Sfx`, a row in `sfx/catalogue.ts`;
+tests, pads and checks then find it by themselves. A song is one file of score (`music/act2.ts`), read by `music.play(ACT_2)`. Its cues need `needs`: the
+pieces that must be made before it starts. A song may have `colours` (Act IV): who has the tune, which neighbours play along, and what is in their hands, by
+the id of the district; `leaves` says who gets out when the city empties. A song with `ends` (the credits) keeps its own time and is played once.
 
 ## `window.__omp`
 

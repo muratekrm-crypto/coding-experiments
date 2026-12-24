@@ -1,7 +1,7 @@
 import { hash, Rng } from '../../engine/rng.ts';
 import { clamp, lerp } from '../sfx/dsp.ts';
 import { cents, EIGHTHS, LONG, type Line, type Mode, type Note } from './score.ts';
-import { levelOf, type Chair, type Leader, type Scene, type SceneRule, type Section, type Song } from './song.ts';
+import { CITY_CHAIRS, levelOf, type Chair, type Colour, type Leader, type Scene, type SceneRule, type Section, type Song } from './song.ts';
 
 // The arranger: from a page of the score and the mood in the bus to who plays what. Pure, and the same question always gets the same answer.
 
@@ -24,6 +24,10 @@ export interface Mood {
   scream: boolean;
   /** Act III: the bus in the belly and the one in that. Without the first there is no toy band, except where nobody is under way. */
   inside?: readonly Inner[];
+  /** Act IV: id of the district, `city.district`; null between two of them. */
+  district?: string | null;
+  /** Act IV: the share of the city that is aboard, 0..1: `1 - city.outside / 950_000`. The band is made of the same people. */
+  gone?: number;
 }
 
 /** One sound or one held note. Times in eighths from the start of the bar. */
@@ -84,8 +88,16 @@ export function seats(song: Song, m: Mood, now: ReadonlySet<Chair>): Set<Chair> 
     if (fillOf(m, levelOf(who)) >= from - (now.has(who) ? STAY : 0)) out.add(who);
   }
   if (m.scene === 'board' && m.streak >= 2) out.add('hands');
+  // One after the other gets in. Who has the tune of the district stays until it is nearly over.
+  const { leaves } = song.text, { gone = 0 } = m;
+  if (leaves && gone > 0) {
+    const own = colourOf(song, m)?.lead;
+    for (const who of out) if (gone >= (who === own ? Math.max(0.95, leaves[who] ?? 2) : leaves[who] ?? 2)) out.delete(who);
+  }
   return out;
 }
+
+const colourOf = (song: Song, m: Mood, page?: Section): Colour | null => song.text.colours?.[page?.colour ?? m.district ?? ''] ?? null;
 
 /** How full the bus is in which somebody sits; less than nothing if there is no such bus. In the menu and on the road the music box is always wound up. */
 const fillOf = (m: Mood, level: number): number => (level === 0 ? m.fill : m.inside?.[level - 1]?.fill ?? (level === 1 && m.scene !== 'board' ? 0 : -1));
@@ -99,7 +111,7 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
   const s = p.section, from = half === 0 ? 0 : LONG, to = half === 0 ? LONG : EIGHTHS;
   const dice = (who: string): Rng => new Rng(hash(`${song.id} ${p.count} ${half} ${who}`));
   const inside = (at: number): boolean => at >= from - 1e-6 && at < to - 1e-6;
-  const here = (who: Chair): boolean => p.all === true || band.has(who);
+  const here = (who: Chair): boolean => (!s.only || s.only.has(who)) && ((p.all === true && !CITY_CHAIRS.has(who)) || band.has(who));
   const strain = m.scene === 'board' && !p.all ? m.strain : 0;
   const nervous = strain >= (song.text.strain.grooves[0]?.[0] ?? 2);
   const swung = swing(song), first = song.text.first ?? 'lute';
@@ -128,11 +140,39 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
   // The second time round the two of them change places.
   const swap = reedIn && s.swap && p.pass % 2 === 1;
   // Whoever should lead and is not aboard is stood in for.
-  const lead = here(s.lead) ? s.lead : first;
-  const lineOf = (who: Leader): Line => (who === first && lead !== s.lead ? s[s.lead] : s[who]);
+  const colour = colourOf(song, m, s), taken = colour !== null && s.lead === 'box' && colour.lead !== 'box' && !p.all && !frantic && here(colour.lead) ? colour.lead : null;
+  const lead: Leader | null = taken ? null : here(s.lead) ? s.lead : first;
+  const lineOf = (who: Leader): Line => (taken ? (who === s.lead && p.bar < s.bars / 2 && s.name !== song.text.scenes.board.form.at(-1) ? NOBODY : s[who]) : who === first && lead !== s.lead ? s[s.lead] : s[who]);
   const melody = (n: Note, chair: Chair, vel: number): Play => sound(s.mode, n, chair, vel, swung);
+  /** Act IV: the tune of the page as they play it in this district. */
+  const tune = (who: Colour['lead'], c: Colour, notes: readonly Note[]): Play[] => {
+    const r = dice('tune'), list: Play[] = [];
+    let end = -1;
+    for (const n of notes) {
+      if (inside(n.at)) {
+        const one = { ...melody(n, who, wave(n.at) * 0.95), late: exact(n.at) ? (who === 'reed' ? 0.002 : 0) : r.normal(0.001, 0.004) }, up = 1200 * (c.oct ?? 0), plain = n.len >= 1 && !n.short && !tight(n.at) && n.at > 0;
+        one.pitch = one.pitch.map((x) => x + up);
+        one.upper! += up;
+        if (c.manner === 'short' && !tight(n.at)) one.short = true;
+        if (c.manner === 'slide' && (plain || tight(n.at))) one.slide = true;
+        if ((c.manner === 'turn' && plain) || (plain && r.chance(0.2))) one.mordent = true;
+        if (who === 'reed') one.tied = Math.abs(end - n.at) < 1e-6 && !n.short && !tight(n.at) && (n.at % 2 > 1e-6 || n.slide);
+        // What is plucked is kept alive by plucking it again.
+        const again = who === 'kanun' || who === 'mandolin' ? TREMBLE : who === 'lute' ? 1 / Math.max(eighth, 0.12) : 0, strokes = one.short || n.len < 1.5 || !again ? 1 : Math.max(2, Math.round(n.len * eighth * again));
+        for (let i = 0; i < strokes; i++) {
+          const u = i / strokes;
+          list.push(i === 0 ? { ...one, len: one.len / strokes } : { ...one, at: one.at + one.len * u, len: one.len / strokes, vel: one.vel * (0.42 + 0.3 * Math.sin(Math.PI * Math.min(1, u * 1.15))) * (i % 2 ? 0.86 : 1), late: r.normal(0, 0.003), slide: false, mordent: false });
+        }
+        if (who === 'lute' && tight(n.at)) list.push({ chair: 'lute', at: n.at, len: 2, late: 0, vel: 0.5, pitch: s.open[p.bar]!.out });
+      }
+      end = n.at + n.len;
+    }
+    return list;
+  };
 
-  if (here('lute')) {
+  if (taken) out.push(...tune(taken, colour!, s[s.lead][p.bar]!));
+
+  if (here('lute') && taken !== 'lute') {
     const r = dice('lute'), solo = !swap && lead === 'lute';
     const strum = (at: number, len: number, strong: boolean, vel: number, up = false): void => {
       out.push({ chair: 'lute', at: swung(at), len, late: exact(at) ? 0 : r.normal(0, 0.004), vel, pitch: s.open[p.bar]![at < LONG - 0.01 ? 'in' : 'out'].slice(0, strong ? 3 : 2), up });
@@ -165,7 +205,7 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
     if (nervous && half === 0 && !notes.some((n) => inside(n.at) && !n.strum)) for (let at = 0; at < LONG; at += 0.5) strum(at, 0.5, false, 0.3 + 0.03 * at, at % 1 > 0.2);
   }
 
-  if (reedIn) {
+  if (reedIn && taken !== 'reed') {
     const r = dice('reed'), nerve = song.nerve;
     const line = frantic ? nerve[p.count % nerve.length]! : swap ? s.lute[p.bar]! : s.reed[p.bar]!;
     const leads = frantic || swap || s.lead === 'reed';
@@ -183,10 +223,10 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
   }
 
   if (here('box')) {
-    const r = dice('box'), leads = lead === 'box';
+    const r = dice('box'), leads = lead === 'box', under = taken ? 0.62 : 1;
     for (const n of lineOf('box')[p.bar]!) {
       if (!inside(n.at)) continue;
-      const one = { ...melody(n, 'box', wave(n.at) * (leads ? 0.95 : 0.66)), late: exact(n.at) ? 0 : r.normal(0.002, 0.004) };
+      const one = { ...melody(n, 'box', wave(n.at) * (leads ? 0.95 : 0.66) * under), late: exact(n.at) ? 0 : r.normal(0.002, 0.004) };
       // With a full bus to be heard over, the other register: every key an octave lower as well.
       if (leads && m.fill > 0.75) one.pitch = [one.pitch[0]!, one.pitch[0]! - 1200];
       if (n.len >= 1 && !n.short && !tight(n.at) && n.at > 0 && r.chance(p.pass > 0 ? 0.3 : 0.12)) one.mordent = true;
@@ -194,7 +234,7 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
     }
   }
 
-  if (here('mandolin')) {
+  if (here('mandolin') && taken !== 'mandolin') {
     const r = dice('mandolin'), leads = lead === 'mandolin';
     for (const n of lineOf('mandolin')[p.bar]!) {
       if (!inside(n.at)) continue;
@@ -210,7 +250,7 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
 
   // Bottom
 
-  if (here('tuba')) {
+  if (here('tuba') && taken !== 'tuba') {
     const r = dice('tuba');
     for (const n of lineOf('tuba')[p.bar]!) {
       if (!inside(n.at)) continue;
@@ -238,6 +278,18 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
     if (half === 0 && !nervous) out.push({ chair: 'pad', at: 0, len: LONG, late: 0, vel: 0.5, pitch: v.in });
     if (half === 1) out.push({ chair: 'pad', at: LONG, len: 2.7, late: 0, vel: 1, pitch: v.out });
   }
+  // Act IV
+  if (here('kanun') && taken !== 'kanun' && s.lead === 'mandolin' && !p.all) for (const n of s.mandolin[p.bar]!) {
+    // Hand in hand with the mandolin, but it only says everything once.
+    if (inside(n.at)) out.push({ ...melody(n, 'kanun', wave(n.at) * 0.6), late: exact(n.at) ? 0 : dice(`kanun ${n.at}`).normal(0.002, 0.004) });
+  }
+  if (here('brass') && s.pad[p.bar] !== '0' && !p.all) {
+    // On the long beat the municipal brass gets up; when it is full they knock before that.
+    const v = s.voicing[p.bar]!;
+    if (half === 1) out.push({ chair: 'brass', at: LONG, len: p.bar % 4 === 3 ? 2.6 : 1.4, late: 0, vel: 1, pitch: v.out });
+    else if (m.fill > 0.75 && !nervous) for (const at of p.bar % 2 ? [4, 5] : [2]) out.push({ chair: 'brass', at: swung(at), len: 0.45, late: 0, vel: 0.5, pitch: v.in, short: true });
+  }
+  if (colour && !nervous) neighbours(colour);
   if (here('voices') && half === 1 && (p.bar % 4 === 3 || (p.bar % 2 === 1 && (m.fill > 0.9 || nervous)))) {
     // They only know one note, so they wait for a chord that has it.
     if (s.voicing[p.bar]!.out.some((c) => Math.abs(c % 1200) < 1)) out.push({ chair: 'voices', at: LONG, len: 3, late: 0, vel: nervous ? 0.9 : 0.75, pitch: [], what: 'haa' });
@@ -247,6 +299,29 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
   // Once is a surprise, every time is a tune: on most rounds only some of them come.
   if (half === 1 && over && over !== '.' && here('sea') && (p.intro || dice('sea').chance(p.pass > 0 ? 0.55 : 0.85))) {
     out.push({ chair: 'sea', at: over === 'h' ? LONG : LONG + 1, len: 3, late: 0, vel: 1, pitch: [], what: over === 'h' ? 'ferry' : 'gull' });
+  }
+
+  function neighbours(c: Colour): void {
+    if (here('extra')) {
+      const g = song.grooves[c.layer]!.drum, r = dice('extra');
+      for (const h of g[p.bar % g.length]!) {
+        const take = c.kit[h.what], fine = Math.abs((h.at * 2) % 1) > 1e-6;
+        if (!take || !inside(h.at) || (h.soft && (fine || h.at < LONG) && eighth < QUICK)) continue;
+        // They live here and need not shout; and between the call and the answer nobody should.
+        out.push({ chair: 'extra', at: swung(h.at), len: 0.5, late: exact(h.at) ? 0 : r.normal(0, 0.0035), vel: clamp((tight(h.at) && !h.soft ? 1 : (h.soft ? 0.5 : 0.8) * (h.at < LONG ? 0.78 : 1)) + r.range(-0.05, 0.05), 0.1, 1), pitch: [], what: take });
+      }
+    }
+    if (!here('bell') || !c.bell) return;
+    const { take, figure } = c.bell, r = dice('bell');
+    if (figure === 'tune') {
+      for (const n of s[s.lead][p.bar]!) if (inside(n.at) && !n.strum) out.push({ ...melody(n, 'bell', wave(n.at) * 0.8), what: take, late: exact(n.at) ? 0 : r.normal(0, 0.003) });
+      return;
+    }
+    for (const [at, k] of figure) {
+      if (!inside(at)) continue;
+      const all = s.voicing[p.bar]![at < LONG ? 'in' : 'out'].map((x) => ((x % 1200) + 1200) % 1200).sort((a, b) => a - b), i = k + (p.bar % 2);
+      out.push({ chair: 'bell', at: swung(at), len: 1, late: exact(at) ? 0 : r.normal(0, 0.003), vel: tight(at) ? 0.9 : 0.6, pitch: [all[i % all.length]! + 1200 * Math.floor(i / all.length)], what: take });
+    }
   }
 
   // Skins
@@ -272,6 +347,7 @@ export function arrange(song: Song, p: Place, half: 0 | 1, m: Mood, band: Readon
       if (big && h.what === 'D' && (m.fill > 0.5 || nervous)) out.push({ chair: 'drum', at: LONG, len: 0.5, late: 0.001, vel: 0.6, pitch: [], what: 'P' });
     }
   }
+  if (colour?.hush) for (const x of out) if (x.chair !== taken && x.chair !== 'extra' && x.chair !== 'bell' && !tight(x.at)) x.vel *= colour.hush;
   return song.text.toys ? [...out, ...toys(song, p, half, m, band, eighth)] : out;
 }
 
@@ -382,6 +458,7 @@ export function cadence(song: Song, mode: Mode, band: ReadonlySet<Chair>): Play[
   return out;
 }
 
+const NOBODY: Line = Array.from({ length: 16 }, () => []);
 const hit = (at: number, soft: boolean): { at: number; what: string; soft: boolean } => ({ at, what: 'C', soft });
 const SOME_CLAP = [hit(2, true), hit(4, true), hit(LONG, false)];
 const ALL_CLAP = [hit(0, false), hit(2, false), hit(4, false), hit(LONG, false), hit(8, true)];

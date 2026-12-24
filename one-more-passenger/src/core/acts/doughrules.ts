@@ -42,6 +42,18 @@ export type DoughEffect =
   | { type: 'plug'; share: number }
   /** They push from inside: every pocket goes towards the nearest way out. */
   | { type: 'scrum'; speed: number }
+  /** So many seconds after the player has last done anything the conductors pull the cord themselves, as soon as they have nothing left to do. On trips on which the player has had no hand at all they sell every ticket so many times. */
+  | { type: 'relief'; after: number; sells: number }
+  /** The first pocket of a trip that the hand presses out is worth so many times more, if it takes at least this share of the room. */
+  | { type: 'cork'; times: number; least: number }
+  /** Where two pockets meet and the hand has had one of them, they throw in this many times what the smaller one would bring at the door. */
+  | { type: 'fizz'; times: number }
+  /** The hand keeps this much of its strength while they breathe out, and makes only this share of the shock. */
+  | { type: 'glove'; warm: number; shock: number }
+  /** All conductors shove at once, now, and well. */
+  | { type: 'muster'; quality: number; on: { streak: number } }
+  /** Everybody turns round once: nobody stands behind any door, and the next one is there. */
+  | { type: 'waltz'; on: 'press' }
   // Stops
   /** It settles on every bar somewhere else, and stings on this beat unless the hand has pressed near it. After so many chases it leaves. */
   | { type: 'wasp'; chases: number; beat: number; near: number; shock: number; share: number }
@@ -76,19 +88,24 @@ export function gripOf(w: World, bus: Bus, s: Dough): Grip {
 }
 
 function newGrip(w: World, bus: Bus, s: Dough): Grip {
-  const g = { wide: 1, force: 1, glide: 1, lace: 0, suck: 0, roof: 0, vents: ventsOf(w, bus, s) };
+  const g = { wide: 1, force: 1, glide: 1, lace: 0, suck: 0, roof: 0, warm: AIR.hand.onExhale as number, gentle: 1, vents: ventsOf(w, bus, s) };
   for (const { effect: e } of w.live(bus).effects) {
     if (e.type === 'palm') [g.wide, g.force] = [g.wide * e.wide, g.force * e.force];
     if (e.type === 'oil') g.glide *= e.glide;
     if (e.type === 'lace') g.lace += e.speed;
     if (e.type === 'suck') g.suck += e.speed;
     if (e.type === 'flat') g.roof += e.press;
+    if (e.type === 'glove') [g.warm, g.gentle] = [Math.max(g.warm, e.warm), g.gentle * e.shock];
   }
   return g;
 }
 
 /** 0..1, for the length and the depth of the sound. */
 export const loudness = (share: number): number => Math.min(1, Math.max(0, share / AIR.full)) ** 0.7;
+
+/** The cork is still in: this pocket would be the one that it flies out with. */
+export const corkFor = (w: World, bus: Bus, share: number, mine: boolean): (InForce & { effect: Extract<DoughEffect, { type: 'cork' }> }) | undefined =>
+  mine ? effectsOf(w, bus, 'cork').find((x) => get(bus, x) === 0 && share >= x.effect.least) : undefined;
 
 /** Where a pocket gets out: what they throw in for it, in regular fares. */
 export function laughFor(w: World, bus: Bus, share: number, via: number, mine: boolean): number {
@@ -167,6 +184,8 @@ export const DOUGH_RULES: Rules<DoughEffect> = {
   oil: {},
   lace: {},
   suck: {},
+  glove: {},
+  fizz: {},
   organ: {},
   tune: {},
 
@@ -214,6 +233,36 @@ export const DOUGH_RULES: Rules<DoughEffect> = {
       const { vents } = gripOf(w, bus, s);
       for (const p of s.pockets) pushOut(p, vents, e.speed);
       w.emit({ type: 'scrum', level: bus.level, from: own.from });
+    },
+  },
+
+  cork: {},
+
+  relief: {
+    pay: (e, own, _w, bus, bill) => void (get(bus, own) > 0 && bus.trip.shoves + bus.trip.strokes === 0 && (bill.share *= e.sells)),
+  },
+
+  muster: {
+    happen(e, own, w, bus) {
+      const crew = effectsOf(w, bus, 'crew')[0];
+      if (!crew || bus.level > 0) return;
+      let n = 0;
+      for (let who = 0; who < crew.n && !crewRests(w, bus, crew.effect, crew.n); who++) {
+        const shove = helpingHand(w, bus, crew.from, e.quality, { rough: crew.effect.rough * (overtime(w, bus)?.rough ?? 1), own: crewParty(w, bus, crew.effect.armful) });
+        if (!shove) break;
+        n++;
+        w.emit({ type: 'crew', level: bus.level, who, together: true, shove });
+      }
+      w.emit({ type: 'mustered', level: bus.level, from: own.from, men: n });
+    },
+  },
+
+  waltz: {
+    happen(_e, own, w, bus) {
+      if (bus.phase !== 'board') return;
+      bus.sore = {};
+      bus.next = 0;
+      w.emit({ type: 'waltz', level: bus.level, from: own.from });
     },
   },
 
@@ -276,6 +325,24 @@ export const DOUGH_RULES: Rules<DoughEffect> = {
     tell: (_e, own, _w, bus) => ({ echoes: [0, 1, 2, 3].map((k) => get(bus, own, `.at${k}`)).filter((at) => at > 0).sort((a, b) => a - b) }),
   },
 };
+
+/** Whether the conductors have a cord of their own, and how long they wait before they use it. */
+export const reliefOf = (w: World, bus: Bus): (InForce & { effect: Extract<DoughEffect, { type: 'relief' }> }) | undefined => effectsOf(w, bus, 'relief')[0];
+/** They have pulled it: from now on this trip is theirs. */
+export const relieved = (bus: Bus, own: Own): void => void set(bus, own, '', 1);
+
+/** All that they can do is done. */
+export function crewDone(w: World, bus: Bus): boolean {
+  const crew = effectsOf(w, bus, 'crew')[0];
+  return !crew || crewRests(w, bus, crew.effect, crew.n);
+}
+/** Nobody has shoved anybody in, and nobody is going to. Then one of them does, or the bus would stand here all night. */
+export function oneOfThem(w: World, bus: Bus): void {
+  const crew = effectsOf(w, bus, 'crew')[0];
+  if (!crew) return;
+  const shove = helpingHand(w, bus, crew.from, 0.5, { rough: crew.effect.rough, own: crewParty(w, bus, crew.effect.armful) });
+  if (shove) w.emit({ type: 'crew', level: bus.level, who: 0, together: false, shove });
+}
 
 function flatness(e: Extract<DoughEffect, { type: 'flat' }>, w: World, bus: Bus): number {
   const s = doughOf(w);

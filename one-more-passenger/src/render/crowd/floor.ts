@@ -20,10 +20,10 @@ const HEM = 0.34;
 /** How far into the bus one notices a bulging wall, and how far a wall may bulge: parts of its length. Their ratio keeps the net from folding. */
 const FADE = 0.4;
 const BULGE = 0.1;
-/** Where the outline leans more than this (dx/dy) the wall ends and the corner begins. The next ones are for buses that would fold. */
-const LEANS = [0.35, 0.16, 0.06, 0];
+/** Where the outline leans more than this (dx/dy) the wall ends and the corner begins. In a bus that would fold that is earlier. */
+const LEAN = 0.35;
 /** Every triangle of the net has at least this part of the room its people should have. */
-const LEAST = 0.2;
+const LEAST = 0.3;
 
 export class Floor {
   /** By column: place in the flat bus, roof, floor, their slopes (dy/dx), and s. */
@@ -33,6 +33,8 @@ export class Floor {
   readonly slopeT = new Float64Array(NC);
   readonly slopeB = new Float64Array(NC);
   readonly s = new Float64Array(NC);
+  /** Part of the floor to the left of each column: s, counted from the left whichever side the cab is on. */
+  readonly left = new Float64Array(NC);
   /** By node (row * NC + column): where it lies in the real bus when nothing moves. */
   readonly rx = new Float64Array(NODES);
   readonly ry = new Float64Array(NODES);
@@ -42,12 +44,15 @@ export class Floor {
   /** Box round the real one. */
   readonly box = { x0: 0, y0: 0, x1: 1, y1: 1 };
   area = 1;
+  /** Sides of a box with as much room as the bus: of its length, and as high as it is on the average. */
+  wide = 1;
+  high = 1;
 
   private readonly ft = new Float64Array(FINE);
   private readonly fb = new Float64Array(FINE);
   /** The walls: how far off the upright, by height. */
-  private readonly left = new Float64Array(FINE);
-  private readonly right = new Float64Array(FINE);
+  private readonly wallL = new Float64Array(FINE);
+  private readonly wallR = new Float64Array(FINE);
   /** Where they would stand if they were upright. */
   private rear = 0;
   private front = 1;
@@ -58,12 +63,16 @@ export class Floor {
    * side they come from.
    */
   set(outline: ArrayLike<number>, n: number, door: 'left' | 'right' = 'left'): void {
-    // With upright walls (the last one) nothing can fold: every column stands to the right of the one before.
-    for (const lean of LEANS) {
-      this.stretch(outline, n, door, lean);
-      if (this.roomy()) return;
+    // With upright walls (`lean` = 0) nothing can fold: every column stands to the right of the one before. As a dent comes and goes the
+    // walls get upright little by little, and lean again: nobody jumps.
+    this.lean = Math.min(LEAN, this.lean * 1.05 + 0.004);
+    for (let i = 0; ; i++) {
+      this.stretch(outline, n, door, this.lean);
+      if (this.roomy() || this.lean === 0) return;
+      this.lean = i < 12 ? this.lean * 0.88 : 0;
     }
   }
+  private lean = LEAN;
 
   /** Room in each triangle at rest, twice its area: two by two, by the node at the upper left. */
   readonly room = new Float64Array(NODES * 2);
@@ -104,8 +113,8 @@ export class Floor {
 
     this.rear = x0;
     this.front = x1;
-    this.wall(this.left, outline, m, -1, x0, lean);
-    this.wall(this.right, outline, m, 1, x1, lean);
+    this.wall(this.wallL, outline, m, -1, x0, lean);
+    this.wall(this.wallR, outline, m, 1, x1, lean);
     if (this.flat.length < m) this.flat = new Float64Array(m * 2);
     const { flat } = this;
     let [lo, hi] = [Infinity, -Infinity];
@@ -158,7 +167,8 @@ export class Floor {
     for (let i = 2; i < COLS; i++) s[i] = sum += ((bot[i]! - top[i]! + bot[i - 1]! - top[i - 1]!) / 2) * (x[i]! - x[i - 1]!);
     this.area = sum;
     for (let i = 1; i < COLS; i++) {
-      s[i] = door === 'left' ? 1 - s[i]! / sum : s[i]! / sum;
+      this.left[i] = s[i]! / sum;
+      s[i] = door === 'left' ? 1 - this.left[i]! : this.left[i]!;
       const a = Math.max(1, i - 1);
       const b = Math.min(COLS - 1, i + 1);
       this.slopeT[i] = (top[b]! - top[a]!) / (x[b]! - x[a]!);
@@ -166,9 +176,11 @@ export class Floor {
     }
     // The hems know what their neighbours know.
     for (const [h, i, end] of [[0, 1, lo], [COLS, COLS - 1, hi]] as const) {
-      for (const f of [top, bot, s, this.slopeT, this.slopeB]) f[h] = f[i]!;
+      for (const f of [top, bot, s, this.left, this.slopeT, this.slopeB]) f[h] = f[i]!;
       x[h] = end;
     }
+    this.wide = x[COLS - 1]! - x[1]!;
+    this.high = sum / this.wide;
     this.lo = lo;
     this.hi = hi;
     const { rx, ry } = this;
@@ -220,14 +232,14 @@ export class Floor {
 
   /** What to add to x in the flat bus to get to the real one, at height y. */
   bend(x: number, y: number): number {
-    const { box, left, right } = this;
+    const { box, wallL, wallR } = this;
     const far = (box.x1 - box.x0) * FADE;
     const l = (x - this.rear) / far;
     const r = (this.front - x) / far;
     if (l >= 1 && r >= 1) return 0;
     let d = 0;
-    if (l < 1) d += this.off(left, y) * (l <= 0 ? 1 : 1 - l * l * (3 - 2 * l));
-    if (r < 1) d += this.off(right, y) * (r <= 0 ? 1 : 1 - r * r * (3 - 2 * r));
+    if (l < 1) d += this.off(wallL, y) * (l <= 0 ? 1 : 1 - l * l * (3 - 2 * l));
+    if (r < 1) d += this.off(wallR, y) * (r <= 0 ? 1 : 1 - r * r * (3 - 2 * r));
     return d;
   }
 

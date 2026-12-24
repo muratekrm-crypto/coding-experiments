@@ -34,6 +34,7 @@ export class Pause {
         return got.ok ? null : ERROR[got.why];
       },
       loadSave: (text) => play.load(text.trim()),
+      bringBack: () => play.bringBack(),
       startOver: () => play.startOver(),
       sound: (what, k) => void play.sound.play('visor', { what, k }),
     });
@@ -48,7 +49,7 @@ export class Pause {
     const { stats, time, best } = play.game.state;
     play.app.input.releaseAll();
     play.sound.pause(true);
-    this.menu!.open({ settings: play.settings.now, trips: stats.trips, seconds: time, best });
+    this.menu!.open({ settings: play.settings.now, trips: stats.trips, seconds: time, best, before: play.before() });
   }
 
   update(dt: number): void {

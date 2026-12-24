@@ -1,7 +1,7 @@
 import { hash, Rng } from '../engine/rng.ts';
 import { DEEPEST, OPEN, veil } from './depth.ts';
 import { Bank, type TakeName } from './sfx/bank.ts';
-import { clamp, dB, Noise } from './sfx/dsp.ts';
+import { clamp, dB, Noise, num } from './sfx/dsp.ts';
 import { HICAZ, newBreath, TimeLock, until, type Breath, type Tuning } from './sfx/timing.ts';
 
 export { airflow, lungs, note, until, type Breath, type Tuning } from './sfx/timing.ts';
@@ -217,8 +217,9 @@ export class AudioEngine {
     this.setVolume('master', this.volumes.master);
   }
 
-  /** Silences the street, not the buttons, so that a pause menu still clicks. `music`: how much of it stays, 0..1. */
-  pause(on: boolean, music = 0): void {
+  /** Silences the street, not the buttons, so that a pause menu still clicks. `share`: how much of the music stays, 0..1. */
+  pause(on: boolean, share = 0): void {
+    const music = num(share);
     if (on === this.paused && music === this.pausedBand) return;
     this.paused = on;
     this.pausedBand = music;
@@ -279,20 +280,29 @@ export class AudioEngine {
   }
 
   /** Once per frame, from `clock.onFrame`. */
-  update(frame: AudioFrame): void {
-    Object.assign(this.breath, frame.breath);
+  update(told: AudioFrame): void {
+    const frame = Number.isFinite(told.time) ? told : { ...told, time: this.time.game };
+    this.inhale(frame.breath);
     if (!this.offline) this.make();
     if (!this.ctx) return;
     const now = this.now;
-    this.time.tell(frame.time, now, frame.speed ?? 1);
+    this.time.tell(frame.time, now, Math.max(0, num(frame.speed, 1)));
     this.sweep(now);
     for (const id of BUSES) this.applyDucks(id, now);
     if (this.on) for (const fn of [...this.updaters]) fn(frame);
   }
 
+  /** Takes over what makes sense. A breath that is no number would be the end of the band. */
+  private inhale(b: Partial<Breath> = {}): void {
+    const { breath } = this;
+    breath.phase = num(b.phase, breath.phase);
+    if (num(b.period) > 0) breath.period = b.period!;
+    if (num(b.exhale) > 0 && b.exhale! < 1) breath.exhale = b.exhale!;
+  }
+
   /** Audio time of the next moment at which the bar reaches `phase`, for example `breath.exhale`. */
   nextPhase(phase: number): number {
-    return this.time.toAudio(this.time.game + until(this.breath, phase));
+    return num(this.time.toAudio(this.time.game + until(this.breath, num(phase))), this.now);
   }
 
   // Mixing desk
@@ -320,7 +330,7 @@ export class AudioEngine {
   /** Makes room: lowers a bus by `db` (negative) for `hold` seconds. Several at once do not add up; the deepest counts. */
   duck(bus: BusId, db: number, hold: number): void {
     if (!this.on) return;
-    this.strips![bus].ducks.push({ gain: dB(db), until: this.now + hold });
+    this.strips![bus].ducks.push({ gain: dB(Math.min(0, num(db))), until: this.now + num(hold) });
     this.applyDucks(bus, this.now);
   }
 
@@ -395,40 +405,40 @@ export class AudioEngine {
 
   /** Place on the screen → left and right. Never fully to one side: that is unpleasant with headphones. */
   pan(x: number | undefined): number {
-    return x === undefined ? 0 : clamp((x - 960) / 960, -1, 1) * 0.62;
+    return x === undefined ? 0 : clamp((num(x, 960) - 960) / 960, -1, 1) * 0.62;
   }
 
   /** Plays one take. Returns null when there is no sound, or no room for one this unimportant. */
   play(s: Shot): Voice | null {
     const ctx = this.ctx;
     if (!ctx || !this.on) return null;
-    const { delay = 0, vary = 1 } = s;
-    const away = s.inside || s.bus === 'ui' ? 0 : (s.level ?? 0) - this.deep;
+    const vary = num(s.vary, 1), delay = num(s.delay), cut = s.cut === undefined ? undefined : num(s.cut);
+    const away = s.inside || s.bus === 'ui' ? 0 : num(s.level) - this.deep;
     // Two walls in, a pin has dropped. And what is on another level gives way to what is on this one.
     if (away > 1.6) return null;
-    const rank = (s.rank ?? 1) - 3 * Math.min(1, Math.abs(away));
+    const rank = num(s.rank, 1) - 3 * Math.min(1, Math.abs(away));
     const now = this.now;
     if (!this.makeRoom(s, rank, now)) return null;
     const r = this.rng;
-    const i = s.i ?? this.choose(s.take);
-    const rate = (s.rate ?? 1) * 2 ** ((r.range(-0.5, 0.5) * vary) / 12);
-    const gain = dB((s.gain ?? 0) + r.range(-1, 1) * vary);
+    const i = s.i !== undefined && s.i >= 0 && s.i < this.bank.count(s.take) ? Math.floor(s.i) : this.choose(s.take);
+    const rate = Math.max(0.02, num(s.rate, 1)) * 2 ** ((r.range(-0.5, 0.5) * vary) / 12);
+    const gain = dB(Math.min(40, num(s.gain)) + r.range(-1, 1) * vary);
     const buffer = this.bank.buffer(s.take, i);
     const src = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rate });
     const amp = new GainNode(ctx, { gain });
     const nodes: AudioNode[] = [src];
-    if (s.dull !== undefined) nodes.push(new BiquadFilterNode(ctx, { type: 'lowpass', frequency: Math.min(s.dull, ctx.sampleRate / 2), Q: -3 }));
+    if (s.dull !== undefined) nodes.push(new BiquadFilterNode(ctx, { type: 'lowpass', frequency: clamp(s.dull, 10, ctx.sampleRate / 2), Q: -3 }));
     nodes.push(amp);
     if (s.x !== undefined) nodes.push(new StereoPannerNode(ctx, { pan: this.pan(s.x) }));
     for (let k = 1; k < nodes.length; k++) nodes[k - 1]!.connect(nodes[k]!);
     nodes[nodes.length - 1]!.connect(this.input(s.bus ?? 'effects', s.inside, s.level));
     const start = now + delay;
-    const length = Math.min(buffer.duration / rate, s.cut === undefined ? Infinity : s.cut + 0.08);
+    const length = Math.min(buffer.duration / rate, cut === undefined ? Infinity : cut + 0.08);
     src.start(delay > 0 ? start : 0);
     const v: Playing = {
       take: s.take, rank, start, end: start + length, nodes,
-      stop: (fade = 0.03) => {
-        const t = this.now;
+      stop: (wish = 0.03) => {
+        const t = this.now, fade = Math.max(0.001, num(wish, 0.03));
         if (t >= v.end) return;
         if (t < v.start) {
           src.stop(0);
@@ -441,8 +451,8 @@ export class AudioEngine {
         v.end = Math.min(v.end, t + fade * 1.5);
       },
     };
-    if (s.cut !== undefined && s.cut < length) {
-      amp.gain.setTargetAtTime(0, start + s.cut, 0.018);
+    if (cut !== undefined && cut < length) {
+      amp.gain.setTargetAtTime(0, start + cut, 0.018);
       src.stop(start + length);
     }
     this.voices.add(v);

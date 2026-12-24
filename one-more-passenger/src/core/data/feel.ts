@@ -109,5 +109,5 @@ export const FEEL = {
 /** The numbers of a bus with nothing bolted on. Acts replace some of them. */
 export const BASE: Sheet = {
   room: 15, hands: 1, bundle: 1, groups: 1, reach: 3, fare: 5, tempo: 1, exhale: 1, window: 1, shock: 1, settle: 1, swing: 1, sore: 1, press: 1, pace: 1, scream: 0.6,
-  salvage: 0.3, cheer: 10, work: FEEL.trip.shoves, draft: 1, stake: 1,
+  spill: FEEL.trip.spill, salvage: 0.3, cheer: 10, work: FEEL.trip.shoves, draft: 1, stake: 1,
 };

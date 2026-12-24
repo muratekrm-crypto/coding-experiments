@@ -11,6 +11,9 @@ const FOOT = LANE;
 const CAB = 471;
 /** Luggage, and what the roof rises when the bus is full, less what the springs give way. */
 const ROOF = 145;
+/** Between the top of all that and the edge of the picture. A round belly gets more: its shoulders stay below the money cloud and the sign, which hang there. */
+const AIR = 8;
+const AIR_DOUGH = 78;
 
 export interface Frame {
   x: number;
@@ -41,7 +44,11 @@ export class Camera {
 
   /** The zoom for a belly of this length and height, so that the luggage on the roof stays in the picture, too, when everybody holds their breath. */
   private fit(w: number, h: number): number {
-    return Math.max(this.least, Math.min(1.12, this.long / ((w + CAB) * SCALE), (FOOT - 8) / ((FLOOR_HEIGHT + h + ROOF) * SCALE)));
+    // People in a large belly are drawn `k` times as large: so much further away it may go, and they are still seen as well.
+    const least = this.least / Math.max(1, this.k);
+    // The tin gives at a size of about 1.4, and in a moment the bus is a dome.
+    const air = AIR + (AIR_DOUGH - AIR) * Math.max(0, Math.min(1, (this.k - 1) / 0.25));
+    return Math.max(least, Math.min(1.12, this.long / ((w + CAB) * SCALE), (FOOT - air) / ((FLOOR_HEIGHT + h + ROOF) * SCALE)));
   }
 
   /** Jump towards a place in the street. A pop 0.6, a burst -4 (away). */

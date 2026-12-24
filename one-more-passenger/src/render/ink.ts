@@ -600,6 +600,11 @@ void main() {
     vec2 wob = (texture(uNoise, (here + floor(uPress.x) * 37.0) / 220.0).gb - 0.5) * uPress.y * 2.6 * fwidth(vUv) / max(fwidth(vHere), vec2(1e-4));
     finalColor = texture(uAtlas, vUv + wob) * vMore.x;
     finalColor.rgb *= 1.0 + (n.r - 0.5) * 0.10;
+    // Its colour may have left it: y = how much, z = what is left of light and dark in the pale print, and that in the colour of the corner.
+    if (vMore.y > 0.0) {
+      float light = dot(finalColor.rgb, vec3(0.3, 0.55, 0.15)) / max(finalColor.a, 1e-3);
+      finalColor.rgb = mix(finalColor.rgb, mix(vCol, cInk, (1.0 - light) * vMore.z) * finalColor.a, vMore.y);
+    }
     return;
   }
   if (kind == 1) {
@@ -661,6 +666,8 @@ const FLOATS = 12;
 export class InkBatch {
   readonly view: PrintMesh;
   boil = 1;
+  /** Pictures drawn from now on lose their colour: `k` 0..1 of the way to a pale print in `color`, in which dark places stay darker by `keep`. `begin` ends it. */
+  wash: { color: number; k: number; keep: number } | null = null;
   private data = new Float32Array(4096 * FLOATS);
   private idx = new Uint32Array(8192);
   private n = 0;
@@ -700,6 +707,7 @@ export class InkBatch {
   /** `pinX, pinY`: halftone and grain move with this point. */
   begin(pinX = 0, pinY = 0): void {
     this.n = this.m = 0;
+    this.wash = null;
     this.pin[0] = pinX;
     this.pin[1] = pinY;
   }
@@ -781,8 +789,9 @@ export class InkBatch {
     const s = Math.sin(rot);
     const [x0, y0, x1, y1] = p.box;
     const [u0, v0, u1, v1] = p.uv;
+    const w = this.wash;
     const put = (px: number, py: number, u: number, v: number): number =>
-      this.corner(x + px * sx * c - py * sy * s, y + px * sx * s + py * sy * c, u, v, 0, 0, 0, 0, alpha, 0, 0, 0);
+      this.corner(x + px * sx * c - py * sy * s, y + px * sx * s + py * sy * c, u, v, 0, 0, 0, w?.color ?? 0, alpha, w?.k ?? 0, w?.keep ?? 0, 0);
     const a = put(x0, y0, u0, v0);
     put(x1, y0, u1, v0);
     put(x0, y1, u0, v1);
@@ -903,6 +912,18 @@ export const printShop = {
       if (performance.now() >= till) break;
     }
     return this.jobs.length === 0;
+  },
+  /** What `make` orders goes on a list of its own: whoever clears the shop's list cannot lose it. The owner has to do the work. */
+  apart<T>(make: () => T): { made: T; jobs: (() => void)[] } {
+    const { patient, jobs } = this;
+    this.patient = true;
+    this.jobs = [];
+    try {
+      return { made: make(), jobs: this.jobs };
+    } finally {
+      this.patient = patient;
+      this.jobs = jobs;
+    }
   },
 };
 

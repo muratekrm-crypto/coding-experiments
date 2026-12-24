@@ -39,14 +39,16 @@ export const DOUGH_SAID: Readonly<Record<DoughMoodId, { driver: readonly string[
   tunnel: { driver: ['Hello? Hello? Hello?', 'It shoves back. Listen.'], won: ['The tunnel shoves well.'], missed: ['Lights on. Nobody saw.'] },
 };
 
-/** The conductors: as one shoves, all together on the whistle, and with nothing to do. */
-export const CREW: Readonly<Record<'shoves' | 'together' | 'rests', readonly string[]>> = {
+/** The conductors: as one shoves, all together on the whistle, with nothing to do, as they pull their own cord, and with a sack for whoever was away. */
+export const CREW: Readonly<Record<'shoves' | 'together' | 'rests' | 'alone' | 'sack', readonly string[]>> = {
   shoves: [
     'Move along inside!', 'One behind the other!', 'There is space. I made it.', 'Do as he does!', 'Tickets later. Legs first.', 'Knees in, please!', 'Next! And his brother!',
     'I was a passenger once.', 'Breathe at home!', 'To the back! Which back?', 'Your bag has a seat.', 'It gives. It always gives.',
   ],
   together: ['And… hop!', 'All of us! Now!', 'Heave, gentlemen!'],
   rests: ['The rest is yours.', 'I only do the easy ones.', 'My tea break.'],
+  alone: ['Nobody there? We go.', 'Our cord. Our timetable.', 'Two tickets each. New rule.'],
+  sack: ['You were gone. We were not.', 'From the night shift.', 'Count it. We did, twice.'],
 };
 
 /** Somebody in the belly, after a pfffft: a little one, a big one, one that went by itself. */

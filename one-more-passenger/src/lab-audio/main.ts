@@ -1,14 +1,15 @@
 import tabela from '../../assets/font/TabelaDisplay.woff2';
+import { DISTRICTS } from '../../tools/audio/scenarios-act4.ts';
 import { SCENARIOS, type Scenario, type Stage } from '../../tools/audio/scenarios.ts';
 import { airflow, AudioEngine, BUSES, lungs, type VolumeId } from '../audio/engine.ts';
 import { defaults } from '../audio/sfx/catalogue.ts';
-import { ACT_1, ACT_2, ACT_3, CHAIRS, Music, type Chair, type Scene } from '../audio/music/index.ts';
+import { ACT_1, ACT_2, ACT_3, ACT_4, CHAIRS, Music, type Chair, type Scene } from '../audio/music/index.ts';
 import { Sfx, SOUNDS, type Bubble, type Knead, type Leaving, type SoundInfo } from '../audio/sfx/index.ts';
 import type { Squeeze } from '../audio/sfx/loops.ts';
 import { browserClock } from '../engine/clock.ts';
 import { css, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 
-// A page for ears (T13, T14, T35, T44): every sound on a pad, the band with all its moods, a shove and a belly to play with, and whole rounds. Not part of the game.
+// A page for ears (T13, T14, T35, T44, T53): every sound on a pad, the band with all its moods, a shove and a belly to play with, and whole rounds. Not part of the game.
 
 const audio = new AudioEngine().listen();
 const sfx = new Sfx(audio);
@@ -226,6 +227,13 @@ const seaside = rounder('A round of Act II, band and effects (66 s)', 'dough');
 const change = rounder('From Act I to Act II (60 s)', 'arrive');
 const within = rounder('A round of Act III, in and out, bands and effects (64 s)', 'belly');
 const another = rounder('From Act II to Act III (56 s)', 'arrive-3');
+const downtown = rounder('A round of Act IV, band and effects (72 s)', 'city');
+const avenue = rounder('From Act III to Act IV (51 s)', 'arrive-4');
+const tour = rounder('Ten districts, four bars each (2 min)', 'districts');
+const faster = rounder('The wedding band gets faster (42 s)', 'wedding-4');
+const thinner = rounder('The city empties (84 s)', 'thin-4');
+const theEnd = rounder('The ending, with the first of the credits (58 s)', 'ending');
+const names = rounder('The credits (2 min)', 'credits');
 
 // Act III: where the ear is, and how the small buses are
 
@@ -246,6 +254,13 @@ function walk(dt: number): void {
 }
 const inside = (): { fill: number; strain: number }[] => (ear.inner ? [{ fill: ear.fill, strain: ear.strain }, ...(ear.third ? [{ fill: ear.fill, strain: ear.strain }] : [])] : []);
 
+// Act IV: which district, and how much of the city has gone
+
+const PLACES = Object.keys(DISTRICTS);
+const town = { district: PLACES[0]!, gone: 0.1 };
+const cityNow = (): { district: string; gone: number } | object => (songNow === ACT_4 ? town : {});
+let songNow = ACT_1;
+
 // The band
 
 const tune = { scene: null as Scene | null, fill: 0.4, strain: 0, streak: 0, scream: false, solo: new Set<Chair>() };
@@ -259,18 +274,20 @@ function band(scene: Scene | null): void {
   tune.scene = scene;
   SCENES.forEach(([id], i) => sceneButtons[i]!.classList.toggle('on', id === scene));
   if (scene === null) music.end();
-  else music.set({ scene, fill: tune.fill, strain: tune.strain, inside: inside() });
+  else music.set({ scene, fill: tune.fill, strain: tune.strain, inside: inside(), ...cityNow() });
 }
 /** Which song; `intro` as for `music.play`. */
-const songs = [ACT_1, ACT_2, ACT_3].map((song, i) => {
-  const b = el('button', { textContent: `Act ${'I'.repeat(i + 1)}` });
+const SONGS = [ACT_1, ACT_2, ACT_3, ACT_4];
+const songs = SONGS.map((song, i) => {
+  const b = el('button', { textContent: `Act ${['I', 'II', 'III', 'IV'][i]}` });
   b.addEventListener('click', () => pick(song));
   return b;
 });
 function pick(song: typeof ACT_1, intro?: Parameters<Music['play']>[1]): void {
   music.play(song, intro);
   ear.inner = song === ACT_3;
-  songs.forEach((b, i) => b.classList.toggle('on', song === [ACT_1, ACT_2, ACT_3][i]));
+  songNow = song;
+  songs.forEach((b, i) => b.classList.toggle('on', song === SONGS[i]));
 }
 songs[0]!.classList.add('on');
 const does = (text: string, fn: () => void): HTMLButtonElement => {
@@ -395,6 +412,15 @@ root.append(el('main', {},
         c.addEventListener('change', () => void (ear.third = c.checked));
         return el('label', {}, 'third', c);
       })(), within, another)),
+  el('h2', { textContent: 'The city' }),
+  el('div', { className: 'top' },
+    el('div', { className: 'box' }, el('p', { textContent: 'The band of Act IV has a colour for every district: choose Act IV and Boarding below, then a district here. It gets thinner as the city empties.' }),
+      (() => {
+        const s = el('select', {}, ...PLACES.map((d) => el('option', { textContent: d })));
+        s.addEventListener('change', () => void (town.district = s.value));
+        return el('label', {}, 'district', s);
+      })(), slider('gone', 0, 1, town.gone, 0.005, (v) => void (town.gone = v)), tour, faster, thinner),
+    el('div', { className: 'box' }, el('p', { textContent: 'The ending needs a quiet room.' }), avenue, downtown, theEnd, names)),
   el('h2', { textContent: 'The band' }),
   el('div', { className: 'top' },
     el('div', { className: 'box' }, el('div', { className: 'row' }, ...songs, does('Flourish of Act II', () => (pick(ACT_2, ['open']), band('board')))), el('div', { className: 'row' }, ...sceneButtons), el('div', { className: 'beats' }, ...beats), where,
@@ -453,7 +479,7 @@ clock.onFrame((dt) => {
     sfx.kettle({ strain: Math.max(0, (lab.strain - 0.6) / 0.4) });
     sfx.tremble({ strain: Math.max(0, (lab.strain - 0.7) / 0.3) });
   }
-  if (tune.scene && !(stage && playing.music)) music.set({ fill: tune.fill, strain: tune.strain, scream: tune.scream, inside: inside() });
+  if (tune.scene && !(stage && playing.music)) music.set({ fill: tune.fill, strain: tune.strain, scream: tune.scream, inside: inside(), ...cityNow() });
   const s = audio.stats();
   calm.textContent = lab.strain >= 0.98 ? 'Too many: let it burst' : 'Everybody out';
   said.textContent = `${s.state === 'silent' ? 'Click anything to start the sound' : `Sound ${s.state}`}. ${s.voices} voices, ${s.nodes} nodes. ` +

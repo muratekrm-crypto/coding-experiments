@@ -4,6 +4,7 @@ import { loudness } from '../sfx/loudness.ts';
 import * as drums from './drums.ts';
 import * as reeds from './reeds.ts';
 import * as sea from './seaside.ts';
+import * as street from './street.ts';
 import * as toys from './toys.ts';
 import { bass, BASS_COUNT, bassHz, saz, SAZ_COUNT, sazHz, snap } from './strings.ts';
 
@@ -58,6 +59,24 @@ export const KIT = {
   cog: { n: 4, make: (r) => toys.cog(r) },
   pin: { n: toys.PIN_COUNT, make: (r, i) => toys.pin(r, i) },
   pea: { n: 2, make: (r) => toys.pea(r) },
+  // Act IV
+  horns: { n: street.HORNS_COUNT, sr: VOICE_SR, make: (r, i) => street.horns(r, i) },
+  kanun: { n: street.KANUN_COUNT, make: (r, i) => street.kanun(r, i) },
+  glass: { n: 1, make: (r) => street.bell(r, 'glass') },
+  bowl: { n: 1, make: (r) => street.bell(r, 'bowl') },
+  anvil: { n: 1, make: (r) => street.bell(r, 'anvil') },
+  carriage: { n: 1, make: (r) => street.bell(r, 'carriage') },
+  bing: { n: 1, make: (r) => street.bell(r, 'bing') },
+  block: { n: 1, make: (r) => street.bell(r, 'block') },
+  spoon: { n: 3, make: (r) => street.spoon(r) },
+  davul: { n: 2, make: (r) => street.davul(r) },
+  snapper: { n: 3, make: (r) => street.snapper(r) },
+  drip: { n: 3, make: (r) => street.drip(r) },
+  stomp: { n: 2, make: (r) => street.stomp(r) },
+  hiss: { n: 2, make: (r) => street.hiss(r) },
+  typing: { n: 4, make: (r) => street.typing(r) },
+  thump: { n: 2, make: (r) => street.thump(r) },
+  wheels: { n: 2, make: (r) => street.wheels(r) },
 } as const satisfies Record<string, Recipe>;
 
 export type KitName = keyof typeof KIT;

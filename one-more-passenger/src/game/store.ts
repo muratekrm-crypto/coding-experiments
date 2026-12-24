@@ -11,7 +11,8 @@ export interface Store {
   readonly lasting: boolean;
 }
 
-export const KEYS = { save: 'omp.save', spare: 'omp.save.before', settings: 'omp.settings' } as const;
+/** The game; the one that was there before it; the last one that is known to have started; when somebody went away, by the clock on the wall. */
+export const KEYS = { save: 'omp.save', spare: 'omp.save.before', good: 'omp.save.good', left: 'omp.left', settings: 'omp.settings' } as const;
 
 export function openStore(from: () => Storage = () => window.localStorage): Store {
   const memory = new Map<string, string>();

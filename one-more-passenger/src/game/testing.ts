@@ -1,6 +1,7 @@
 import { Mesh, type Container } from 'pixi.js';
 import { SOUND_IDS } from '../audio/sfx/index.ts';
 import { Game, play as playOn, SteadyHand, type Player } from '../core/index.ts';
+import type { Dough } from '../core/acts/air.ts';
 import { lookAhead, makeReady } from '../core/boarding.ts';
 import type { Hook } from '../engine/hook.ts';
 import type { OnTheRoad } from './index.ts';
@@ -91,6 +92,12 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
     });
     if (now) play.begin(play.game);
   });
+  /** This one pocket of air is in the belly, and no other: its share of the room, and where. */
+  hook.action('pocket', (share: number, x: number, y: number) => play.game.tamper((s, w) => {
+    const dough = s.layers['dough'] as unknown as Dough;
+    [dough.pockets, dough.leaving, dough.palm] = [[{ id: s.nextId++, x, y, vx: 0, vy: 0, size: share * w.live(s.bus).sheet.room, mine: false, fly: 0 }], [], null];
+    w.touch();
+  }));
   hook.action('save', () => play.game.save());
   hook.action('load', (text: string) => {
     const got = Game.load(text);

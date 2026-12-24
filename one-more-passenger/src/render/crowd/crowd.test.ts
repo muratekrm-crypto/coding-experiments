@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Flesh } from './flesh.ts';
 import { COLS, Floor, NC, NODES, NR, ROWS } from './floor.ts';
-import { digHole, HOLE, stepAside, stepBack } from './holes.ts';
+import { digHole, stepAside, stepBack } from './holes.ts';
 import { paintGiants, PICTURES, SHEET } from './giants.ts';
 import { LOOKS, looks, rowOf } from './looks.ts';
 import { Net, STRIDE } from './net.ts';
@@ -42,14 +42,15 @@ function net(outline: number[], n: number, door: 'left' | 'right' = 'left'): Net
   c.write(feel);
   return c;
 }
-/** Triangles that are inside out: whoever lives there is not seen. */
+/** Triangles that are inside out: whoever lives there is not seen. The net itself lies still, so it is about who is seen at its corners. */
 function folds(c: Net): number {
-  const { px, py } = c;
+  const { s: px, t: py } = c;
+  const sign = Math.sign(px[COLS]! - px[0]!);
   let sum = 0;
   for (let j = 0; j < ROWS; j++) for (let i = 1; i < COLS - 1; i++) {
     const o = j * NC + i;
     for (const [a, b, d] of [[o, o + 1, o + NC], [o + 1, o + NC + 1, o + NC]] as const) {
-      if ((px[b]! - px[a]!) * (py[d]! - py[a]!) - (px[d]! - px[a]!) * (py[b]! - py[a]!) <= 0) sum++;
+      if (((px[b]! - px[a]!) * (py[d]! - py[a]!) - (px[d]! - px[a]!) * (py[b]! - py[a]!)) * sign <= 0) sum++;
     }
   }
   return sum;
@@ -144,21 +145,25 @@ test('people make room for a bubble and for a bean, and all of them are still th
       assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-2);
     }
   }
-  assert.equal(HOLE, 12);
 });
 
 test('a shove walks through the bus, and dies away', () => {
   const c = net(SHAPES[0]![1], 1000);
   const flesh = new Flesh(c);
+  flesh.cell = Math.sqrt(c.floor.area / c.n);
   flesh.impulse(-940, -300, 1500, 0, 90);
   const row = (NR >> 1) * NC;
   const top = [0, 0];
+  const peak = [0, 0];
   for (let f = 0; f < 60; f++) {
     flesh.step(1 / 60, 0, 0, null);
-    for (const [q, i] of [[0, 12], [1, 34]] as const) if (Math.abs(c.ux[row + i]!) > 2 && !top[q]) top[q] = f + 1;
+    for (const [q, i] of [[0, 12], [1, 34]] as const) {
+      const far = Math.abs(c.ux[row + i]!);
+      if (far > peak[q]!) peak[q] = far, top[q] = f + 1;
+    }
   }
   assert.ok(top[0]! > 0 && top[1]! > top[0]!, `arrives at the rear in frame ${top[0]}, at the front in frame ${top[1]}`);
-  // Nodes that nothing held once drifted away for thousands of units, unseen, and pulled at their neighbours.
+  // Nodes along the roof that nothing drew back once drifted away for hundreds of units, and tore their neighbours apart.
   const most = (): number => Math.max(...c.ux.map(Math.abs), ...c.uy.map(Math.abs));
   for (let f = 0; f < 180; f++) flesh.step(1 / 60, 0, 0, null);
   assert.ok(most() < 3, `after four seconds still ${most()}`);

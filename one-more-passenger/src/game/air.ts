@@ -141,12 +141,18 @@ export class Air {
     this.speed = 0;
     return true;
   }
-  release(): void {
+  /** `at` = the pointer, as it was let go. */
+  release(at?: Spot): void {
     if (this.held !== null) {
       this.sound.play('vent', { open: false, x: this.see(this.stage.dough.belly!.vents[this.held]!).x });
       this.held = null;
     }
-    if (this.palm && !this.byKey) this.lift();
+    if (this.palm && !this.byKey) {
+      // Where it was let go counts, too: of a quick swipe that is half of it.
+      const p = at && this.find(at.x, at.y, 9);
+      if (p) this.give({ type: 'knead', x: p.x, y: p.y });
+      this.lift();
+    }
   }
   private lift(): void {
     if (!this.palm) return;
@@ -240,6 +246,20 @@ export class Air {
       sound.play('wobble', { size: 0.6, force: 0.4 + 0.5 * e.size, x: at.x, delay: 0.05 });
       const p = dough.spot(e.x, e.y);
       dough.cells!.impulse(p.x, p.y, 0, -500 * e.size, 200 * dough.belly!.scale);
+      if (e.coins > 0) {
+        // The soda siphon.
+        for (let i = 0; i < 4; i++) sound.play('coin', { step: 3 + 2 * i, value: 0.3, x: at.x, delay: 0.05 * i, gain: -4 });
+        fx.fareNumber(at.x, at.y - 40, e.coins, { size: 0.6, hold: 0.6 });
+      }
+    } else if (e.type === 'flick') this.flick(e);
+    else if (e.type === 'waltz') {
+      // Everybody turns round once: the left half goes up, the right half down.
+      const { scale } = dough.belly!;
+      for (const [x, y, dx, dy] of [[0.25, 0.5, 0, -1], [0.5, 0.8, 1, 0], [0.75, 0.5, 0, 1], [0.5, 0.2, -1, 0]] as const) {
+        const p = dough.spot(x, y);
+        dough.cells!.impulse(p.x, p.y, -420 * dx, 420 * dy, 260 * scale);
+      }
+      sound.play('patter', { count: 10, time: 0.45, x: 700, toX: 1200, gain: -4 });
     } else if (e.type === 'plugged' || e.type === 'pinned') {
       const l = this.lane(dough.spot(...this.pocketAt(e.pocket)));
       fx.pop(l.x, l.y, e.type === 'pinned' ? 'good' : 'dull', { angle: -Math.PI / 2, size: 1.2 });
@@ -265,6 +285,27 @@ export class Air {
     return p ? [p.x, p.y] : [0.5, 0.5];
   }
 
+  /** A swipe has sent one off: those in front of it duck, and it squeaks away. While they breathe out it only wobbles, and the driver says why. */
+  private flick(e: Extract<GameEvent, { type: 'flick' }>): void {
+    const { stage, sound, speech } = this;
+    const { dough } = stage;
+    const { scale } = dough.belly!;
+    const [a, b] = [dough.spot(e.x, e.y), dough.spot(e.x + e.dx / RULE.long, e.y + e.dy)];
+    const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const push = (e.well ? 700 : 260) * (0.5 + 0.5 * e.hard) * (0.6 + 0.4 * e.size);
+    dough.cells!.impulse(a.x, a.y, ((b.x - a.x) / d) * push, ((b.y - a.y) / d) * push, 210 * scale);
+    const { x } = this.see(a);
+    sound.play('wobble', { size: 0.4 + 0.6 * e.size, force: (e.well ? 0.5 : 0.25) + 0.5 * e.hard, x });
+    if (e.well) {
+      sound.play('pocket', { size: Math.min(1, 0.4 + e.size), x, gain: -2 });
+      stage.shake.add(0.03 + 0.08 * e.size * e.hard);
+    } else if (this.told < 3 && this.wrong > -6) {
+      this.told++;
+      this.wrong = -9;
+      speech.wrongWay();
+    }
+  }
+
   /** The best sound in the world. */
   private pfft(e: Extract<GameEvent, { type: 'pfft' }>): void {
     const { stage, sound, speech, hud } = this;
@@ -279,6 +320,11 @@ export class Air {
       flow: got ? (t) => got.flow(t) : (t) => (t > e.seconds ? 0 : 0.75 + 0.25 * Math.sin(t * 38)),
     });
     if (e.mine) this.out++;
+    if (e.cork) {
+      // The champagne cork is in front of all of it.
+      fx.pop(l.x, l.y, 'perfect', { angle: e.vent === null ? Math.PI : at.angle, size: 1.8 });
+      sound.play('pop', { grade: 'perfect', size: 1.8, x: s.x, gain: 3 });
+    }
     dough.look(at.x, at.y, 0.7 + e.seconds);
     stage.shake.add(0.05 + 0.2 * e.size);
     if (e.vent === null && crowd.guest) crowd.world.kick(crowd.guest.bean.id, -420 - 600 * e.size, -160 - 260 * e.size, -3 * e.size);

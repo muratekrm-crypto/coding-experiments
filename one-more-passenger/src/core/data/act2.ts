@@ -29,9 +29,22 @@ export const AIR = {
     /** What is left of its strength while they breathe out, and how soft the change is (parts of a bar). */
     onExhale: 0.22,
     soft: 0.05,
+    /**
+     * A hand that moves takes along what is this near to its middle, besides the pocket's own radius: on the way in at its own speed, on the
+     * way out no faster than `crawl`. Slower than `still` it only presses.
+     */
+    hold: 0.16,
+    crawl: 0.75,
+    still: 0.12,
     /** Shock per second of pressing them while they breathe out. */
     shock: 0.12,
   },
+  /**
+   * A swipe: whatever a hand crosses that is faster than `from` flies on in that direction, at `speed` (from the slowest swipe to one of
+   * `full`), and slides `glide` times as long as usual for so many `seconds`. While they breathe out it gets `onExhale` of that speed. A pocket
+   * that is sent within `aim` (cosine) of a vent finds it.
+   */
+  swipe: { from: 1.05, full: 3.5, speed: [1.8, 2.7], seconds: [0.45, 0.65], glide: 4, onExhale: 0.34, aim: 0.88, near: 0.1, memory: 0.06, shock: 0.02 },
   dough: {
     /** Seconds in which a moving pocket loses two thirds of its speed. */
     lag: 0.24,
@@ -65,6 +78,13 @@ export const AIR = {
   /** As many shoves is one that was pressed out worth to the mechanic. */
   work: 5,
 } as const;
+
+/**
+ * While nobody is there. In the game: this strain is enough for a conductor, and after so many seconds at one stop he leaves with whoever is in.
+ * With the game closed: from `least` seconds on, up to `most`, they put something aside, in trips like the last ones; most of it comes in the first
+ * hours (`slow`). Whoever plays earns as much in a few minutes.
+ */
+export const AWAY = { dread: 0.8, patience: 40, least: 300, most: 8 * 3600, trips: 6, slow: 2 } as const;
 
 /**
  * Who shoves when: every so many bars, in which of them, on which eighth. Everybody has a rhythm, and none of them has a good one.
@@ -111,19 +131,23 @@ export const ACT2 = {
       effects: [{ type: 'crew', upTo: 0.78, more: 0.02, armful: 0.028, rough: 0.3, trip: 3 }, { type: 'mod', stat: 'room', times: 1.03 }],
     },
     {
-      id: 'vent', name: 'Belly vent', about: 'A pipe through the roof, with a lid. Push the air there, and listen. It can be moved.', price: [10500, 28500, 96500, 504000], shown: { best: 125 }, slot: 'roof.mid',
+      id: 'vent', name: 'Belly vent', about: 'A pipe through the roof, with a lid. Push the air there, and listen. It can be moved.', price: [9000, 28500, 96500, 504000], shown: { best: 125 }, slot: 'roof.mid',
       effects: [{ type: 'vent' }, { type: 'mod', stat: 'room', times: 1.045 }],
     },
     {
-      id: 'panels', name: 'Rubber panel', about: 'The welder has bought rubber. He is a tailor now.', price: [13500, 25000, 48000, 86000, 210000, 682500], slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.11 }],
+      id: 'panels', name: 'Rubber panel', about: 'The welder has bought rubber. He is a tailor now.', price: [11500, 25000, 48000, 86000, 210000, 682500], slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.11 }],
     },
     {
-      id: 'snorkels', name: 'Snorkels', about: 'One for each. A shove drags in only three quarters of the air.', price: [17000], shown: { best: 125 }, slot: 'roof.front',
+      id: 'snorkels', name: 'Snorkels', about: 'One for each. A shove drags in only three quarters of the air.', price: [15000], shown: { best: 125 }, slot: 'roof.front',
       effects: [{ type: 'mod', stat: 'draft', times: 0.75 }, { type: 'mod', stat: 'room', times: 1.04 }],
     },
     {
       id: 'revolving', name: 'Revolving door', about: 'They come round by the armful: two more of each with every shove. Some go round twice.', price: [20500, 54500, 130000, 462000], shown: { best: 160 }, slot: 'door.top',
       effects: [{ type: 'mod', stat: 'bundle', add: 2 }, { type: 'mod', stat: 'room', times: 1.045 }],
+    },
+    {
+      id: 'cord', name: 'Second cord', about: 'Do nothing for a while, and the conductors pull away themselves. They sell every ticket twice.', price: [22000], shown: { best: 210 }, slot: 'rear.top',
+      effects: [{ type: 'relief', after: 20, sells: 2 }, { type: 'mod', stat: 'room', times: 1.03 }],
     },
     {
       id: 'pin', name: 'Rolling pin', about: 'From the bakery. A stroke takes along everything in its way, not only what is under the hand.', price: [26000], shown: { best: 210 }, slot: 'hand',
@@ -162,20 +186,48 @@ export const ACT2 = {
       effects: [{ type: 'pin', least: 0.025 }, { type: 'mod', stat: 'room', times: 1.045 }],
     },
     {
+      id: 'cork', name: 'Champagne cork', about: 'From a ship. The first big pfffft of a trip takes it along, and they pay three times for it.', price: [192000], shown: { best: 660 }, slot: 'door.top',
+      effects: [{ type: 'cork', times: 3, least: 0.02 }, { type: 'mod', stat: 'room', times: 1.03 }],
+    },
+    {
       id: 'organ', name: 'Organ pipes', about: 'For the vents. The bigger the pocket, the lower the note, and they pay for music.', price: [231000], needs: ['vent'], shown: { best: 870 }, slot: 'whistle',
       effects: [{ type: 'organ', times: 1.8 }, { type: 'mod', stat: 'room', times: 1.045 }],
+    },
+    {
+      id: 'net', name: 'Fishing net', about: 'Across the door. In the scream only every third falls out, and once a herring.', price: [280000], shown: { best: 870 }, slot: 'door.bottom',
+      effects: [{ type: 'mod', stat: 'spill', times: 0.35 }, { type: 'mod', stat: 'room', times: 1.03 }],
     },
     {
       id: 'hose', name: 'Fire hose of oil', about: 'Olive oil. The first five shoves of a trip slide in, and air glides twice as far.', price: [315000], shown: { best: 1150 }, slot: 'cab.nose',
       effects: [{ type: 'slick', on: 'start', shoves: 5, shock: 0.4 }, { type: 'oil', glide: 1.9 }, { type: 'mod', stat: 'room', times: 1.045 }],
     },
     {
+      id: 'skirt', name: 'Hovercraft skirt', about: 'Press a pocket out, and the bus floats a little: your next two shoves slide in.', price: [370000], shown: { best: 1150 }, slot: 'skirt.mid',
+      effects: [{ type: 'slick', on: 'press', shoves: 2, shock: 0.4 }, { type: 'mod', stat: 'room', times: 1.03 }],
+    },
+    {
+      id: 'foghorn', name: 'Foghorn', about: 'From the pier. After three perfect shoves in a row it calls, and all conductors shove at once.', price: [440000], shown: { best: 1150 }, slot: 'cab.roof',
+      effects: [{ type: 'muster', on: { streak: 3 }, quality: 0.85 }, { type: 'mod', stat: 'room', times: 1.03 }],
+    },
+    {
       id: 'piston', name: 'Piston', about: 'Every second breath it knocks the biggest pocket towards the nearest way out. Stand back.', price: [567000], shown: { best: 1500 }, slot: 'skirt.rear',
       effects: [{ type: 'piston', bars: 2, beat: 1, speed: 2.4 }, { type: 'mod', stat: 'room', times: 1.045 }],
     },
+    {
+      id: 'glove', name: 'Oven glove', about: 'The dough is hot. Now you can press while they breathe out, too, and nobody minds.', price: [680000], shown: { best: 1500 }, slot: 'hand',
+      effects: [{ type: 'glove', warm: 0.75, shock: 0 }, { type: 'mod', stat: 'room', times: 1.03 }],
+    },
+    {
+      id: 'siphon', name: 'Soda siphon', about: 'Press two pockets into one: it fizzes, and everybody throws in what they have in their hands.', price: [830000], shown: { best: 1500 }, slot: 'exhaust',
+      effects: [{ type: 'fizz', times: 1.5 }, { type: 'mod', stat: 'room', times: 1.03 }],
+    },
+    {
+      id: 'ballroom', name: 'Ballroom floor', about: 'Waxed. Press a pocket out, and all of them turn round once. Nobody stands behind a door.', price: [960000], shown: { best: 2000 }, slot: 'skirt.front',
+      effects: [{ type: 'waltz', on: 'press' }, { type: 'mod', stat: 'room', times: 1.03 }],
+    },
     // The one that never runs out.
     {
-      id: 'strip', name: 'One more strip', about: 'Of rubber. There is always one more strip.', price: [241500], more: 1.2, shown: { best: 870 }, until: { act: 'inside' }, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.06 }],
+      id: 'strip', name: 'One more strip', about: 'Of rubber. There is always one more strip.', price: [450000], more: 1.2, shown: { best: 1150 }, until: { act: 'inside' }, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.06 }],
     },
   ],
 
@@ -190,7 +242,7 @@ export const ACT2 = {
     { id: 'auction', at: 870, name: 'The fish auction', room: 1.055 },
     { id: 'ferry', at: 1150, name: 'The ferry queue', room: 1.055 },
     { id: 'bandstand', at: 1500, name: 'The bandstand', room: 1.11 },
-    { id: 'two-thousand', at: 2000, name: 'Two thousand', room: 1.1 },
+    { id: 'two-thousand', at: 2000, name: 'Two thousand' },
   ],
 
   // They come between those of Act I, each for the first time as soon as it is due.

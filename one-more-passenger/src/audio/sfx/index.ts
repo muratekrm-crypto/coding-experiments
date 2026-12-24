@@ -1,5 +1,5 @@
 import type { AudioEngine, Voice } from '../engine.ts';
-import { ParcelSounds } from './act3.ts';
+import { EndSounds } from './finale.ts';
 import { spotOf, type Where } from './desk.ts';
 import { clamp, lerp } from './dsp.ts';
 import { Crowd, Kettle, Motor, Squeeze, Tremble, Wail, type CrowdParams, type Loop, type MotorParams, type SqueezeParams, type StrainParams } from './loops.ts';
@@ -11,6 +11,8 @@ export type { CrowdParams, MotorParams, Squeeze, SqueezeParams, StrainParams } f
 export type { SpeakerId } from './voice.ts';
 export type { Where } from './desk.ts';
 export type { Bubble, BubbleParams, Call, Character, GroupKind, Knead, KneadParams, Leaving } from './act2.ts';
+export { GESTURES, GIANTS, type GestureSound, type Giant, type GiantKind, type GiantParams, type RuleSound } from './act4.ts';
+export { ENDING_SOUND } from './finale.ts';
 export { SOUNDS, SOUND_IDS, type ParamInfo, type SoundInfo } from './catalogue.ts';
 
 /** Who speaks. Default: anyone. */
@@ -41,7 +43,7 @@ export interface BurstPlan {
  * Every effect of the game, one function each. All are safe to call at any time: without sound they do nothing.
  * `kettle`, `tremble`, `motor` and `crowd` are states, not events: call them every frame, or whenever the value changes.
  */
-export class Sfx extends ParcelSounds {
+export class Sfx extends EndSounds {
   /** By level: each bus has its own. */
   private readonly on: { kettle?: Kettle; tremble?: Tremble; motor?: Motor; crowd?: Crowd }[] = [{}, {}, {}];
   private readonly squeezes = new Set<Squeeze>();
@@ -179,8 +181,8 @@ export class Sfx extends ParcelSounds {
    * The last chance, `seconds` (0.6) to the top. `stop()` it when the bus is saved. If it lasts longer than a second, as it does while the hand
    * is inside, a wail climbs all the way and the scream itself comes at the end.
    */
-  scream({ people = 20, seconds = 0.6, ...w }: { people?: number; seconds?: number } & Where = {}): { stop(fade?: number): void } {
-    const { audio } = this, x = w.x ?? 960, n = people > 25 ? 3 : people > 6 ? 2 : 1;
+  scream({ people = 20, seconds: wish = 0.6, ...w }: { people?: number; seconds?: number } & Where = {}): { stop(fade?: number): void } {
+    const { audio } = this, seconds = clamp(wish, 0, 60), x = w.x ?? 960, n = people > 25 ? 3 : people > 6 ? 2 : 1;
     if (seconds > 1 && audio.on) {
       const wail = new Wail(audio, spotOf(w), seconds, x), last = this.scream({ ...w, people, delay: (w.delay ?? 0) + seconds - 0.6 });
       this.wails.add(wail);
@@ -433,6 +435,10 @@ export class Sfx extends ParcelSounds {
   }
 
   // Tools
+
+  protected override alone(): void {
+    this.silence(0.05);
+  }
 
   private whole(k: number): boolean {
     return this.audio.on && this.audio.now >= this.broken[k]!;

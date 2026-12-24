@@ -57,7 +57,7 @@ export interface Person extends Rider {
 }
 
 /** So long it takes to become one of the many. */
-const SINK = 0.5;
+const SINK = 0.36;
 
 interface Perch {
   place: 'roof' | 'step';
@@ -938,6 +938,13 @@ export class Crowd {
       if (p.role === 'leaving') leaving++;
       if (p.entry) entering++;
     }
-    return { bodies: this.world.beans.length, drawn: this.drawn, outside: this.outside, loose, leaving, entering, walkers: this.walkers.count, guest: this.guest?.id ?? null };
+    // Of a hundred of the many: how small the small ones are, and how large the large ones (all but three on either side), in parts of the usual.
+    // Who is yet to squeeze in has no size.
+    const some: number[] = [];
+    for (let i = 0; i < 100 && this.soft; i++) some.push(this.one(i)?.r || NaN);
+    const there = some.filter((r) => r > 0).sort((a, b) => a - b);
+    const mean = there.reduce((a, b) => a + b, 0) / there.length;
+    const heads = there.length > 20 ? [there[3]! / mean, there.at(-4)! / mean].map((v) => Math.round(v * 100) / 100) : [1, 1];
+    return { bodies: this.world.beans.length, drawn: this.drawn, heads, outside: this.outside, loose, leaving, entering, walkers: this.walkers.count, guest: this.guest?.id ?? null };
   }
 }

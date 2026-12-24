@@ -29,6 +29,8 @@ function anything(r: Rng, game: Game): Command {
     [10, () => ({ type: 'knead', x: place(), y: place(), force: r.pick([undefined, 1, 1, 0.5, 0, 3]) })],
     [3, () => ({ type: 'lift' })],
     [game.inside ? 0.6 : 0.05, () => ({ type: 'dive', to: r.pick([0, 1, 1, 2, 2, -1, 0.5, NaN, 3]) })],
+    [game.city ? 0 : 0.3, () => ({ type: 'here' })],
+    [game.city ? 0 : 0.1, () => ({ type: 'away', seconds: r.pick([0, 299, 300, 4000, 1e9, -1, NaN, Infinity]) })],
     [0.3, () => ({ type: 'place', vent: r.pick([0, 1, 3, -1, 0.5]), x: place() })],
     [game.city ? 6 : 0.05, () => ({ type: 'stamp', u: place(), v: place() })],
     [game.city ? 6 : 0.05, () => ({ type: 'fold' })],
@@ -54,7 +56,7 @@ test('160,000 steps of random commands through four acts: never an impossible st
     if (!home) game.tamper((s) => {
       [s.money, s.best] = late < 0 ? [round * 5000, 9 + round * 9] : [late * 400_000, 100 + late * 180];
       if (deep) [s.money, s.best] = [(late + 10) * 9e6, 2000 + (late + 10) * 2600];
-      else if (late >= 0) s.parts = { weld: 10 + late * 2, vent: 1 + (late % 3), pin: 1, crew: 1, ...(late % 2 && { piston: 1, 'safety-pin': 1 }) };
+      else if (late >= 0) s.parts = { weld: 10 + late * 2, vent: 1 + (late % 3), pin: 1, crew: 1 + (late % 4), cord: 1, foghorn: 1, ballroom: 1, siphon: 1, cork: 1, ...(late % 2 && { piston: 1, 'safety-pin': 1 }) };
     });
     let { best } = game.state;
     let met = 0;
@@ -65,7 +67,9 @@ test('160,000 steps of random commands through four acts: never an impossible st
     let { act } = game.state;
     let phase = game.state.breath.bar + game.state.breath.phase;
     for (let i = 0; i < 4000; i++, steps++) {
-      if (r.chance(0.3)) {
+      // Once in each game in the belly nobody does anything for half a minute.
+      const quiet = !home && !deep && late >= 0 && i >= 1000 && i < 1600;
+      if (!quiet && r.chance(0.3)) {
         const c = anything(r, game);
         const { money } = game.state;
         // Writing all of it down is most of the work: every third time will do.
@@ -74,9 +78,9 @@ test('160,000 steps of random commands through four acts: never an impossible st
         assert.ok(no === null || (REFUSALS.includes(no) && (before === null || JSON.stringify(game.state) === before)), `${JSON.stringify(c)}: ${no}`);
         // In the city a shove can be the last one of a giant, and that is paid at once.
         if (c.type === 'endShove' && game.city) assert.ok(game.state.money >= money);
-        else if (c.type !== 'buy' && c.type !== 'pullAway') assert.equal(game.state.money, money);
+        else if (c.type !== 'buy' && c.type !== 'pullAway' && c.type !== 'away') assert.equal(game.state.money, money);
       }
-      game.step(r.pick([1 / 60, 1 / 30, 1 / 144, 0.05]));
+      game.step(quiet ? 0.05 : r.pick([1 / 60, 1 / 30, 1 / 144, 0.05]));
       const { state } = game;
       game.tamper((_s, w) => {
         const wrong = faults(w);
@@ -100,7 +104,7 @@ test('160,000 steps of random commands through four acts: never an impossible st
   const everything: GameEvent['type'][] = [
     'took', 'aimed', 'putBack', 'shoved', 'joined', 'walkedOn', 'cue', 'scream', 'spilled', 'rescued', 'burst', 'phase', 'paid', 'stop', 'hung', 'bought', 'record',
     'milestone', 'news', 'save', 'mood', 'antic', 'moodOver',
-    'act', 'gifts', 'air', 'merged', 'pfft', 'aired', 'crew', 'piston', 'pinned', 'plugged', 'scrum', 'placed',
+    'act', 'gifts', 'air', 'merged', 'pfft', 'aired', 'crew', 'piston', 'pinned', 'plugged', 'scrum', 'placed', 'flick', 'mustered', 'waltz', 'relief', 'sack',
     'calls', 'dived', 'folding', 'folded', 'shaken', 'guide',
     'district', 'emptied', 'planned', 'swallowed', 'packed', 'jam', 'unjammed', 'gesture', 'stamped', 'spatOut', 'walkedBack', 'ending',
   ];

@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT } from '../shot.mjs';
 
-const ALL = ['start', 'newcomer', 'evening', 'moods', 'bursts', 'keep', 'rough', 'menu', 'act1', 'act2'];
+const ALL = ['start', 'newcomer', 'evening', 'moods', 'bursts', 'keep', 'rough', 'menu', 'act1', 'act2', 'pushes', 'swipe', 'away'];
 
 const asked = process.argv.slice(2);
 const wrong = asked.filter((n) => !ALL.includes(n));

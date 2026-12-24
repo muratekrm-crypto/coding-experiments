@@ -74,6 +74,11 @@ export class Game {
     const read = unpack(save, book);
     return read.ok ? { ok: true, game: new Game(book, read.state) } : read;
   }
+  /** The same for a save that `load` calls damaged: if only a letter of it has changed, most of the time all of the game is still there. */
+  static mend(save: string, book = BOOK): Loaded {
+    const read = unpack(save, book, undefined, undefined, true);
+    return read.ok ? { ok: true, game: new Game(book, read.state) } : read;
+  }
 
   save(): string {
     return pack(this.w.state);
@@ -97,6 +102,7 @@ export class Game {
   /** Null = done. Otherwise nothing has changed, and this is why. */
   do(c: Command): Refusal | null {
     const answer = this.answer(c);
+    if (answer === null) for (const act of this.w.acts) act.touched?.(this.w, this.w.layer(act), c);
     this.tell();
     return answer;
   }
@@ -188,7 +194,7 @@ export class Game {
   get worth(): Receipt {
     const bus = this.w.focus;
     const riders = ridersOf(this.w, bus);
-    const fallen = hangingOut(bus, riders);
+    const fallen = hangingOut(bus, this.live(bus).sheet.spill, riders);
     return receiptOf(this.w, bus, riders.slice(0, riders.length - fallen.length), fallen);
   }
   /** What is going on at this stop. Null at most of them. */

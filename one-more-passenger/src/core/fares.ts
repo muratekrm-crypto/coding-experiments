@@ -12,6 +12,8 @@ export interface Bill {
   tips: number;
   /** Who comes along to the next stop. */
   people: number;
+  /** What reaches the purse of the fares, as a share. */
+  share: number;
 }
 
 export interface Receipt {
@@ -48,10 +50,10 @@ export function cramOf(fill: number, comfort: number): number {
 export const ridersOf = (w: World, bus: Bus): readonly Party[] =>
   w.acts.reduce<readonly Party[]>((list, act) => act.within?.(w, w.layer(act), bus) ?? list, bus.riders);
 
-/** In the scream the last ones in fall out at the back as the bus lurches away. Otherwise nobody does. */
-export function hangingOut(bus: Bus, riders: readonly Party[] = bus.riders): readonly Party[] {
+/** In the scream the last ones in fall out at the back as the bus lurches away, this share of them. Otherwise nobody does. */
+export function hangingOut(bus: Bus, spill: number, riders: readonly Party[] = bus.riders): readonly Party[] {
   if (bus.scream === null) return [];
-  const share = FEEL.trip.spill * room(riders);
+  const share = spill * room(riders);
   let i = riders.length;
   for (let load = 0; i > 1 && load < share; i--) load += riders[i - 1]!.load;
   return riders.slice(i);
@@ -63,7 +65,7 @@ export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.rid
   // Whoever fell out at the back does not squeeze anybody: a trip saved in the scream is a relief, not a feat.
   // And nobody pays for air.
   const cram = cramOf(packed - room(fallen) / sheet.room, bus.trip.comfort);
-  const bill: Bill = { tips: 0, people: heads(riders) };
+  const bill: Bill = { tips: 0, people: heads(riders), share: 1 };
   let mood = 0;
   for (const x of effects) {
     const before = bill.tips;
@@ -71,14 +73,15 @@ export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.rid
     if (x.from === bus.trip.mood) mood += bill.tips - before;
   }
   // Rounded as a running sum, so that the coins of all fares together are the sum of the fares to the coin.
+  const fare = sheet.fare * bill.share;
   let sum = 0;
   let given = 0;
   let plain = 0;
   const fares: Receipt['fares'] = [];
   for (const p of riders) {
     // Season tickets are for the comfortable ride. If they paid like the others, the best trip would be one without a shove.
-    sum += p.fare * sheet.fare * (p.season ? cram - 1 : cram);
-    if (!p.season) plain += p.fare * sheet.fare;
+    sum += p.fare * fare * (p.season ? cram - 1 : cram);
+    if (!p.season) plain += p.fare * fare;
     const coins = Math.round(sum) - given;
     given += coins;
     if (coins > 0) fares.push({ id: p.id, kind: p.kind, people: p.people, coins });

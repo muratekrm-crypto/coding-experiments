@@ -1,6 +1,8 @@
 import type { Rng } from '../../engine/rng.ts';
+import type { Container, TextureSource } from 'pixi.js';
 import type { InkBatch, Pic, PicAtlas } from '../ink.ts';
 import type { Look, PersonDraw } from '../people.ts';
+import type { CityLight } from './dusk/light.ts';
 
 /**
  * A setting = data + painters, and `extra` for what only lives there. Act I is `noon/`, Act II `seaside/`; `World` runs them all.
@@ -58,6 +60,23 @@ export interface Surroundings {
   fromScreen: (x: number) => number;
   /** All stops that may be in sight of this layer: where each begins, and which it is. */
   near: readonly { stop: Stop; place: number; x: number }[];
+  /** Only while acts change: nothing may be drawn on the other side of this x. */
+  edge?: { x: number; side: 'leaves' | 'comes' };
+}
+
+/** What a setting that plans ahead gets to know first of all, before anybody asks it for a stop. */
+export interface Outlook {
+  place: number;
+  way: number;
+  speed: number;
+  /** Lane units per stop, and those driven since the last one without coming nearer to the next. */
+  leg: number;
+  roam: number;
+  tail: number;
+  camera: { x: number; y: number; zoom: number };
+  /** Only while acts change. */
+  side?: 'leaves' | 'comes';
+  city?: CityLight | null;
 }
 
 /** Hooks of a setting's own life. Each draws into a batch that is there anyway: no draw calls of its own. */
@@ -83,6 +102,23 @@ export interface Extra {
   front(b: InkBatch, s: Surroundings, x: number): void;
   /** Arriving from another act, 0 .. 1. */
   welcome?(t: number): void;
+
+  // -- for a setting whose stops are not the same few again and again (`dusk`)
+  /** Runs before everything else in a frame. */
+  plan?(dt: number, o: Outlook): void;
+  /** The dress of stop number `place`. */
+  stop?(place: number): Stop;
+  /** On top of the town. */
+  town?(b: InkBatch, s: Surroundings): void;
+  /** Things of its own on the lane. */
+  lane?(s: Surroundings): void;
+  /** 0 .. 1: how late it is, for sky and street with `hours`. */
+  readonly hour?: number;
+  /** Views of its own, with pictures of its own: over the row, on the pavement, before the actors. */
+  readonly views?: { row: Container; lane: Container; front: Container };
+  /** Pictures that it has ordered since it was last asked. */
+  fresh?(): TextureSource[];
+  destroy?(): void;
 }
 
 export interface AtlasPlan {
@@ -132,6 +168,16 @@ export interface SkyStyle {
   sun?: number;
   /** `heat` covers the field; otherwise it is printed over it. */
   covers?: boolean;
+  /** The sky changes in the course of an act: from hour to hour, `at` 0 .. 1. `sunk` = how far the sun is below its place, `glare` = its colour. Then `field` and `ray` are not used. */
+  hours?: readonly SkyHour[];
+}
+
+export interface SkyHour {
+  at: number;
+  field: number;
+  ray: number;
+  sunk: number;
+  glare: number;
 }
 
 export interface GroundStyle {
@@ -140,6 +186,8 @@ export interface GroundStyle {
   /** The strip under the houses, behind the pavement. */
   back: number;
   mark: number;
+  /** What all this is at the end of the last hour. */
+  late?: { walk: number; road: number; back: number; mark: number };
 }
 
 export interface Rect {

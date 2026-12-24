@@ -87,11 +87,11 @@ export function doughScene({ pockets = [], ...rest }: { pockets?: { x: number; y
   const game = scene({ book: WHOLE, ...rest });
   game.tamper((s, w) => {
     s.act = 'dough';
-    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [] };
+    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [], idle: 0 };
     w.sync();
     restock(w);
     const { room } = w.live(s.bus).sheet;
-    layerOf(game).pockets = pockets.map(({ x, y, share }) => ({ id: s.nextId++, x, y, vx: 0, vy: 0, size: share * room, mine: false }));
+    layerOf(game).pockets = pockets.map(({ x, y, share }) => ({ id: s.nextId++, x, y, vx: 0, vy: 0, size: share * room, mine: false, fly: 0 }));
     w.touch();
   });
   return game;
@@ -116,7 +116,7 @@ export function insideScene({ fill = 0.7, best = 2600, parts = {}, guide = false
   const game = Game.start(seed, WHOLE);
   game.tamper((s, w) => {
     s.act = 'dough';
-    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [] };
+    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [], idle: 0 };
     s.act = 'inside';
     w.sync();
     s.layers['inside'] = w.act.begin(w);
@@ -158,7 +158,7 @@ export function cityScene({ at = 'pier', aboard = 0, parts = {}, money = 0, seed
   const before = DISTRICTS.slice(0, index);
   const all = peopleIn(DISTRICTS[index]!);
   game.tamper((s, w) => {
-    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [] };
+    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [], idle: 0 };
     s.act = 'inside';
     w.sync();
     s.layers['inside'] = w.act.begin(w);

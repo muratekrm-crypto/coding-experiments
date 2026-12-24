@@ -1,4 +1,5 @@
 import { Game, type Command, type GameEvent, type Refusal } from '../core/index.ts';
+import { busBefore, hasStarted, type Before } from './before.ts';
 import { BAND, ERROR } from '../core/data/text.ts';
 import type { GameApp } from '../engine/app.ts';
 import type { Hook } from '../engine/hook.ts';
@@ -70,6 +71,8 @@ export class OnTheRoad {
   private broken = false;
   private unwatch: () => void = () => {};
   private bodies = 0;
+  /** The mouse has moved, or a key was pressed: somebody is there, and the conductors keep their hands off the cord. */
+  private stirred = false;
 
   constructor(readonly app: GameApp, private readonly o: Options) {
     this.settings = new SettingsBox(o.store);
@@ -116,7 +119,10 @@ export class OnTheRoad {
   private open(saved: string | null): Game {
     if (saved) {
       const got = Game.load(saved);
-      if (got.ok) return got.game;
+      if (got.ok) {
+        hasStarted(this.o.store, got.game, saved);
+        return got.game;
+      }
       // Whatever it is, it is not thrown away: somebody may still be able to mend it.
       this.o.store.set(KEYS.spare, saved);
       this.broken = true;
@@ -163,6 +169,17 @@ export class OnTheRoad {
     this.replace(got.game);
     return null;
   }
+  /** Is there another bus in the drawer? */
+  before(): Before | null {
+    return busBefore(this.o.store, this.game);
+  }
+  /** Go on with that one. This one takes its place in the drawer. null, or why not, in words. */
+  bringBack(): string | null {
+    const game = this.before()?.game;
+    if (!game) return ERROR.invalid;
+    this.replace(game);
+    return null;
+  }
   startOver(): void {
     this.replace(Game.start(this.o.seed + Math.floor(this.game.state.time * 120) + 1));
   }
@@ -175,6 +192,18 @@ export class OnTheRoad {
   /** Into the drawer. The page also calls this when it goes away. */
   keep(): void {
     this.lessons.homeless = !this.o.store.set(KEYS.save, this.game.save());
+  }
+
+  /** Somebody goes away, and comes back: by the clock on the wall, that the game itself never looks at. The conductors may have a sack for them. */
+  leave(now: number): void {
+    this.keep();
+    this.o.store.set(KEYS.left, String(now));
+  }
+  back(now: number): void {
+    const left = Number(this.o.store.get(KEYS.left) ?? NaN);
+    this.o.store.drop(KEYS.left);
+    this.stirred = true;
+    if (left > 0 && now > left) this.game.do({ type: 'away', seconds: (now - left) / 1000 });
   }
 
   /** A setting has changed. */
@@ -235,6 +264,7 @@ export class OnTheRoad {
       hand.over = hud.move(x, y) ?? (hand.held ? null : moods.move(x, y) ? 'shoo' : gadgets.move(x, y) ? 'thing' : this.air.move(x, y) ? 'vent' : null);
     };
     input.events.on('move', (p) => {
+      this.stirred = true;
       if (pause.move(p.x, p.y)) hand.move(p.x, p.y);
       else point(p.x, p.y);
     });
@@ -255,7 +285,7 @@ export class OnTheRoad {
       point(p.x, p.y);
       hand.pulls = false;
       hud.up();
-      this.air.release();
+      this.air.release(p);
       hand.release();
     });
     input.events.on('wheel', (w) => void pause.wheel(w.x, w.y, w.delta));
@@ -267,6 +297,7 @@ export class OnTheRoad {
       this.air.over = null;
     });
     input.events.on('keydown', ({ code }) => {
+      this.stirred = true;
       if (pause.key(code) || hud.key(code)) return;
       const shift = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
       // Whoever holds somebody at the door chooses with the arrows where they go in. Else they are for the dough.
@@ -293,6 +324,8 @@ export class OnTheRoad {
     for (let n = this.stage.warp.steps(dt); n > 0; n--) {
       cost.begin();
       this.pilot?.step();
+      if (this.stirred) this.game.do({ type: 'here' });
+      this.stirred = false;
       this.game.step(dt);
       cost.mark('core');
       this.hand.step(dt);

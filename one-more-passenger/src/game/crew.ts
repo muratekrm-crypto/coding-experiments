@@ -59,6 +59,7 @@ export class Crew {
   private quiet = 6;
   private new = false;
   private rested = false;
+  private alone = 0;
   private readonly later: { at: number; fn: () => void }[] = [];
   /** Shoves so far: for tests. */
   shoves = 0;
@@ -108,6 +109,18 @@ export class Crew {
         this.after(0.5, () => this.say(0, GIFTS.conductor, 2.4));
         this.quiet = 7;
       }
+    } else if (e.type === 'relief') {
+      // On their own: the first of them says so, once in a while.
+      if (this.alone++ % 6 === 0) this.after(0.3, () => this.say(0, this.speech.line('alone', CREW.alone), 1.9));
+    } else if (e.type === 'sack') this.after(0.8, () => {
+      const { purse } = this.hud;
+      this.stage.fx.fareNumber(purse.mouth.x + 150, purse.mouth.y + 70, e.coins, { size: 0.8, hold: 1.6 });
+      for (let i = 0; i < 5; i++) this.sound.play('coin', { step: 2 * i, value: 0.5, x: 200, delay: 0.07 * i });
+      this.say(0, this.speech.line('sack', CREW.sack), 2.8);
+    });
+    else if (e.type === 'mustered') {
+      this.hud.bolted.hop('foghorn', 3);
+      this.sound.play('horn', { mood: 'proud', x: 1500, gain: 2 });
     } else if (e.type === 'bought' && e.part === 'crew') this.after(0.5, () => this.sound.play('whistle', { mood: 'ready', x: 200 }));
   }
   private after(seconds: number, fn: () => void): void {

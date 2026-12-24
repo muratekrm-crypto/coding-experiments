@@ -1,7 +1,14 @@
 // A sound card that only takes notes: enough WebAudio to run the engine and the band in Node, for tests.
 
 export class FakeParam {
-  value = 0;
+  private now = 0;
+  get value(): number {
+    return this.now;
+  }
+  set value(v: number) {
+    if (!Number.isFinite(v)) throw new Error(`Bad value: ${v}`);
+    this.now = v;
+  }
   defaultValue = 0;
   /** Planned movements: [time, value] */
   plan: [number, number][] = [];
@@ -21,6 +28,7 @@ export class FakeParam {
     return this.note(v, t);
   }
   cancelScheduledValues(t: number): this {
+    if (!Number.isFinite(t) || t < 0) throw new Error(`Bad cancel at ${t}`);
     this.plan = this.plan.filter((p) => p[0] < t);
     return this;
   }
@@ -63,6 +71,7 @@ export class FakeNode {
     this.connected = 0;
   }
   start(t = 0): void {
+    if (!Number.isFinite(t)) throw new Error('Bad start');
     if (t !== 0 && t < this.context.currentTime - 1e-6) throw new Error(`Started ${this.context.currentTime - t} s late`);
     this.start0 = Math.max(t, this.context.currentTime);
     this.context.started.push(this);

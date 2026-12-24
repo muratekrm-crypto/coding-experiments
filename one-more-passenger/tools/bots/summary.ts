@@ -43,7 +43,7 @@ export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>>
   },
   2: {
     careless: { ...busy, choice: [1, 4], minutes: [50, 75], stale: [0, 11] },
-    average: { ...busy, minutes: [40, 50], dry: [0, 4.5], flat: [0, 7], tripsPerPart: [1, 3] },
+    average: { ...busy, minutes: [39, 47], dry: [0, 3], stale: [0, 4.3], flat: [0, 7], tripsPerPart: [1, 3] },
     expert: { ...busy, minutes: [30, 42], dry: [0, 4] },
     gentle: { minutes: [40, 65] },
     deaf: { minutes: [32, 60] },

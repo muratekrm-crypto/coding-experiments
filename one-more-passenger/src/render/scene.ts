@@ -1,16 +1,19 @@
 import { Container, type Renderer } from 'pixi.js';
 import type { GameApp } from '../engine/app.ts';
 import { printShop } from './ink.ts';
+import { dusk } from './street/dusk/index.ts';
+import type { CityLight } from './street/dusk/light.ts';
 import { noon } from './street/noon/index.ts';
 import { seaside } from './street/seaside/index.ts';
-import { trip, type Trip } from './street/trip.ts';
+import { LEG, TOP_SPEED, trip, TRIP_SECONDS, type Trip } from './street/trip.ts';
 import type { GarageSpec, Setting, Stop } from './street/types.ts';
 import { LAYERS, World, type LayerName, type Moment, type Part } from './street/world.ts';
 
 export { KERB, LANE, WALK_TOP } from './street/backdrop.ts';
 export { LEG, trip, TRIP_SECONDS, type Trip, type TripPhase } from './street/trip.ts';
 export type { GarageSpec, Setting, Stop } from './street/types.ts';
-export { noon, seaside };
+export { cityLight, CityRide, DISTRICT_IDS, type CityLight, type DistrictId, type PlaceId } from './street/dusk/light.ts';
+export { dusk, noon, seaside };
 
 /** What the street needs to know, every frame. */
 export interface SceneState {
@@ -31,6 +34,12 @@ export interface SceneState {
   tail?: number;
   /** Shadows on the ground under whatever others put there: middle and half sizes. At most 8; the street adds its own. */
   shadows?: readonly { x: number; y: number; rx: number; ry: number }[];
+  /** Act IV only: which district is where, and which windows are still lit. `cityLight(game.city, …)` makes it. */
+  city?: CityLight | null;
+  /** The bus is on its way and does not know yet where to: hold `drive` at 0.5. What is behind goes on falling behind, the next stop comes no nearer. `CityRide` does both. */
+  cruise?: boolean;
+  /** By so much further away is the next stop than `drive` says, in parts of a ride at top speed. While nobody has said where to go it must be out of sight, and then it has to come from there. */
+  lead?: number;
 }
 
 export interface SceneLayer {
@@ -52,6 +61,8 @@ export const CROSSING_SECONDS = 4;
 const CROSSING = 14000;
 /** Milliseconds of painting per frame, for a setting that is ordered ahead. */
 const PAINT_MS = 3;
+/** On the road to a district that is still to be painted. */
+const HURRY_MS = 6;
 
 /**
  * The street, in the setting of an act. Fonts must be loaded first.
@@ -98,6 +109,10 @@ export class SceneView {
   private origin = 0;
   private since = 0;
   private arrival = 0;
+  /** Lane units of this ride that lead nowhere. */
+  private roam = 0;
+  /** And those by which the next stop is further away. */
+  private lead = 0;
   /** After a crossing: the place the caller still names. */
   private stale: number | null = null;
 
@@ -213,7 +228,7 @@ export class SceneView {
   }
   /** Where the lane of stop number `place` is now, seen from where it is at rest. Add it to the x of people who wait there. */
   stopX(place: number): number {
-    if (this.crossing === null) return (place - this.place - this.trip.way) * this.leg;
+    if (this.crossing === null) return (place - this.place - this.trip.way) * this.leg + (place > this.place ? this.lead : -this.roam);
     const run = this.trip.way * CROSSING;
     return place < this.arrival ? (place - this.arrival + 1) * this.leg - run : CROSSING - run + (place - this.arrival) * this.next!.leg;
   }
@@ -223,7 +238,7 @@ export class SceneView {
   }
   /** Lane units driven since the start: turns the wheels. */
   get distance(): number {
-    return this.crossing === null ? this.origin + (this.place - this.since + this.trip.way) * this.leg : this.origin + (this.place - this.since) * this.leg + this.trip.way * CROSSING;
+    return this.crossing === null ? this.origin + this.roam + (this.place - this.since + this.trip.way) * this.leg : this.origin + (this.place - this.since) * this.leg + this.trip.way * CROSSING;
   }
   get garage(): GarageSpec {
     return this.world.setting.garage;
@@ -249,9 +264,13 @@ export class SceneView {
   update(dt: number, state: SceneState): void {
     this.time += dt;
     // One step at a time: paint, or bring one picture to the GPU.
+    this.uploads.push(...this.world.fresh());
     if (this.uploads.length > 0) {
-      if (printShop.jobs.length > 0) printShop.work(PAINT_MS);
-      else (this.app.renderer as Renderer & { texture: { initSource(s: unknown): void } }).texture.initSource(this.uploads.shift()!);
+      if (printShop.jobs.length > 0) printShop.work(this.world.setting === dusk && this.trip.speed > 0 ? HURRY_MS : PAINT_MS);
+      else {
+        const source = this.uploads.shift()!;
+        if (!source.destroyed) (this.app.renderer as Renderer & { texture: { initSource(s: unknown): void } }).texture.initSource(source);
+      }
     }
     if (this.crossing !== null) {
       this.crossing += dt / CROSSING_SECONDS;
@@ -259,14 +278,21 @@ export class SceneView {
     }
     if (this.crossing === null) {
       if (this.stale !== null && state.place !== this.stale) this.stale = null;
-      this.place = this.stale === null ? state.place : this.arrival;
+      const place = this.stale === null ? state.place : this.arrival;
+      if (place !== this.place || state.drive <= 0) {
+        this.origin += this.roam;
+        this.roam = 0;
+      }
+      this.place = place;
+      if (state.cruise) this.roam += (this.leg * TOP_SPEED * dt) / (LEG * TRIP_SECONDS);
+      this.lead = ((state.lead ?? 0) * this.leg * TOP_SPEED) / LEG;
       this.trip = trip(this.stale === null ? state.drive : 0);
     } else this.trip = trip(this.crossing);
 
     const { speed, way } = this.trip;
     const m: Moment = {
       time: this.time, place: this.place, way, speed, run: this.distance, breath: state.breath, strain: state.strain, gloom: state.gloom ?? 0,
-      clear: state.clear ?? false, tail: state.tail ?? 0, eye: state.lookAt ?? { x: 620, y: 560 }, shadows: state.shadows ?? [], camera: this.camera, box: this.app.visible,
+      clear: state.clear ?? false, tail: state.tail ?? 0, eye: state.lookAt ?? { x: 620, y: 560 }, shadows: state.shadows ?? [], camera: this.camera, box: this.app.visible, roam: this.roam, lead: this.crossing === null ? this.lead : 0, city: state.city ?? null,
     };
     if (this.crossing === null) {
       this.world.update(dt, m);

@@ -7,7 +7,7 @@ import { faults } from './faults.ts';
 import { stateShape } from './state-shape.ts';
 
 /** Raise it when the state changes in a way that old saves do not fit, and say below how to read them. */
-export const VERSION = 5;
+export const VERSION = 6;
 
 type Old = Record<string, unknown>;
 /** Entry n turns the state of version n into that of n + 1. Once released, an entry never changes. */
@@ -27,6 +27,14 @@ const MIGRATIONS: Migrations = {
   3: (old) => ({ ...old, stats: { ...(old['stats'] as Old), dives: 0, folds: 0 } }),
   // Act IV: nobody has shoved a ferry yet.
   4: (old) => ({ ...old, stats: { ...(old['stats'] as Old), giants: 0 } }),
+  // A swipe sends air flying, and the conductors know how long nobody has touched anything. Nobody holds the button while a game is read: the hand is out of the dough.
+  5: (old) => {
+    const layers = old['layers'] as Record<string, Old>;
+    const s = layers['dough'];
+    if (!s) return old;
+    const pockets = (s['pockets'] as Old[]).map((p) => ({ ...p, fly: 0 }));
+    return { ...old, layers: { ...layers, dough: { ...s, pockets, palm: null, idle: 0 } } };
+  },
 };
 
 /** newer: from a later version of the game. damaged: something is missing or was changed. invalid: whole, but it makes no sense. */
@@ -42,14 +50,15 @@ export function pack(state: GameState, version = VERSION): string {
 const sum = (body: string): string => hash(body).toString(36).padStart(7, '0');
 const MOST = 4e6;
 
-export function unpack(save: string, book: Rulebook, version = VERSION, migrations = MIGRATIONS): Unpacked {
+/** `mend`: never mind the checksum. Whatever is in there still has to be complete and possible: a dent may cost a coin or two, but nothing else. */
+export function unpack(save: string, book: Rulebook, version = VERSION, migrations = MIGRATIONS, mend = false): Unpacked {
   const no = (why: SaveError, detail = ''): Unpacked => ({ ok: false, why, detail });
   // Mail and chat programs break long lines and add quotes.
   const text = save.slice(0, MOST).replace(/[\s"'`<>]/g, '');
   if (text === '') return no('empty');
   const [name, check, body] = text.split('.');
   if (name !== 'OMP' || !check) return no('not-a-save');
-  if (!body || sum(body) !== check) return no('damaged');
+  if (!body || (!mend && sum(body) !== check)) return no('damaged');
   try {
     let { v, state } = JSON.parse(decode(body)) as { v: number; state: Old };
     if (!Number.isInteger(v) || v < 1) return no('invalid', 'version');

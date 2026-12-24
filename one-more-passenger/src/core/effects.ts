@@ -19,7 +19,9 @@ export type Trigger =
   /** Every so many perfect ones without a dull one between them. */
   | { streak: number }
   /** A pocket of air gets out. */
-  | 'pfft';
+  | 'pfft'
+  /** Only when it was the player's hand that has pressed it out. */
+  | 'press';
 
 /**
  * What parts do and what people do, as data. A part's effects are in force from the day it is bolted on, a kind's while one
@@ -202,8 +204,8 @@ export function doorOpens(w: World, bus: Bus): void {
   for (const x of w.live(bus).effects) if (triggerOf(x) === 'start') x.rule.happen?.(x.effect, x, w, bus);
 }
 
-export function pocketLeaves(w: World, bus: Bus): void {
-  for (const x of w.live(bus).effects) if (triggerOf(x) === 'pfft') x.rule.happen?.(x.effect, x, w, bus);
+export function pocketLeaves(w: World, bus: Bus, mine: boolean): void {
+  for (const x of w.live(bus).effects) if (triggerOf(x) === 'pfft' || (mine && triggerOf(x) === 'press')) x.rule.happen?.(x.effect, x, w, bus);
 }
 
 /** A shove has gone in. What does it set off? */

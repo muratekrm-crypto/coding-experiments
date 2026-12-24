@@ -8,12 +8,12 @@ import { clamp01, hash, inRect, type Rect } from '../kit.ts';
 import { Prints, wrap, widthOf } from '../prints.ts';
 import { paintMenu, SHEET, slab, turnOf, V, type MenuArt } from './art.ts';
 import { Field, isFullscreen, setFullscreen, type Page } from './sheet.ts';
-import type { MenuCalls, MenuModel, MenuSettings, MenuSound, MenuSpot } from './types.ts';
+import type { BusBefore, MenuCalls, MenuModel, MenuSettings, MenuSound, MenuSpot } from './types.ts';
 import { HELP, W } from './words.ts';
 
 type Knob = 'music' | 'effects' | 'shake';
 type Lever = 'flash' | 'print' | 'wide' | 'full';
-type OnVisor = Knob | Lever | 'export' | 'import' | 'over' | 'resume';
+type OnVisor = Knob | Lever | 'export' | 'import' | 'over' | 'before' | 'resume';
 type Item = OnVisor | 'field' | 'go' | 'no';
 
 const KNOBS: readonly Knob[] = ['music', 'effects', 'shake'];
@@ -21,13 +21,13 @@ const LEVERS: readonly Lever[] = ['flash', 'print', 'wide', 'full'];
 const KEY = { flash: 'flash', print: 'print', wide: 'wideTiming', full: 'fullscreen' } as const;
 const NAME = { ...W, export: W.exportCard, import: W.importCard, resume: 'Resume' } as const;
 /** The order of Tab. */
-const ORDER: readonly OnVisor[] = [...KNOBS, ...LEVERS, 'export', 'import', 'over', 'resume'];
+const ORDER: readonly OnVisor[] = [...KNOBS, ...LEVERS, 'export', 'import', 'over', 'before', 'resume'];
 /** Where the arrows lead: left, right, up, down. Left and right turn a knob. */
 const WAY: Record<OnVisor, readonly [OnVisor | '', OnVisor | '', OnVisor, OnVisor]> = {
   music: ['', '', 'resume', 'effects'], effects: ['', '', 'music', 'shake'], shake: ['', '', 'effects', 'flash'],
   flash: ['shake', 'print', 'music', 'resume'], print: ['flash', 'wide', 'music', 'resume'], wide: ['print', 'full', 'effects', 'resume'], full: ['wide', 'over', 'effects', 'resume'],
   export: ['effects', 'export', 'resume', 'import'], import: ['effects', 'import', 'export', 'over'], over: ['full', 'over', 'import', 'resume'],
-  resume: ['shake', 'over', 'print', 'music'],
+  before: ['shake', 'resume', 'shake', 'music'], resume: ['before', 'over', 'print', 'music'],
 };
 const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const STEP = 0.05;
@@ -80,6 +80,7 @@ export class Menu {
   private time = 0;
   private settings: MenuSettings = { music: 0.7, effects: 0.8, shake: 1, flash: true, print: true, wideTiming: false, fullscreen: false };
   private numbers: readonly (readonly [string, string])[] = [];
+  private before: BusBefore | null = null;
   private focus: Item = 'resume';
   /** The keyboard was used last: show where it is. */
   private keys = false;
@@ -99,6 +100,8 @@ export class Menu {
   private message = '';
   private bad = false;
   private pasted = '';
+  /** What the paper shows is not this game, but one that cannot be read. */
+  private wreck = false;
   private wantField = false;
 
   private tear = 0;
@@ -191,7 +194,8 @@ export class Menu {
     if (m.settings.fullscreen !== this.settings.fullscreen) this.calls.change?.('fullscreen', this.settings.fullscreen);
     const whole = (n: number): string => Math.floor(n).toLocaleString('en-US');
     const min = Math.floor(m.seconds / 60);
-    this.numbers = [[W.trips, whole(m.trips)], [W.time, min < 60 ? `${min} min` : `${whole(min / 60)} h ${min % 60} min`], ...(m.best === undefined ? [] : [[W.best, whole(m.best)] as const])];
+    this.before = m.before ?? null;
+    this.numbers = [[W.trips, whole(m.trips)], [W.time, long(min)], ...(m.best === undefined ? [] : [[W.best, whole(m.best)] as const])];
     for (const k of KNOBS) this.turn[k].snap(turnOf(this.settings[k]));
     for (const l of LEVERS) this.lever[l].snap(this.settings[KEY[l]] ? 1 : -1);
     this.focus = 'resume';
@@ -339,7 +343,10 @@ export class Menu {
         this.repeat = { dir, wait: 0.36 };
         this.set(f, this.settings[f] + dir * STEP);
       } else if (!was && !this.hover && f === 'resume') this.go('resume');
-      else this.go(WAY[f as OnVisor][arrow] as OnVisor);
+      else {
+        const to = WAY[f as OnVisor][arrow] as OnVisor;
+        this.go(to === 'before' && !this.before ? 'shake' : to);
+      }
     }
     return true;
   }
@@ -357,8 +364,8 @@ export class Menu {
     return (KNOBS as readonly Item[]).includes(i);
   }
   private list(): readonly Item[] {
-    if (!this.page) return ORDER;
-    return this.page === 'done' ? ['go'] : this.page === 'replace' ? ['go', 'no'] : ['field', 'go', 'no'];
+    if (!this.page) return this.before ? ORDER : ORDER.filter((i) => i !== 'before');
+    return this.page === 'done' ? ['go'] : this.page === 'replace' || this.page === 'before' ? ['go', 'no'] : ['field', 'go', 'no'];
   }
   private local(x: number, y: number): [number, number] {
     return [(x - this.at.x) / this.at.scale, (y - this.at.y) / this.at.scale];
@@ -375,7 +382,7 @@ export class Menu {
     for (const k of KNOBS) if (Math.hypot(lx - V[k].x, ly - V[k].y) < (k === 'shake' ? V.small : V.knob) + 24) return k;
     for (const [i, l] of LEVERS.entries()) if (Math.abs(lx - V.switches[i]!) < 72 && Math.abs(ly - V.lever - 4) < 112) return l;
     const box = (r: { x: number; y: number; w: number; h: number }): boolean => Math.abs(lx - r.x) < r.w / 2 + 6 && Math.abs(ly - r.y) < r.h / 2 + 8;
-    return box(V.card) ? 'export' : box(V.envelope) ? 'import' : box(V.licence) ? 'over' : box(V.sign) ? 'resume' : null;
+    return box(V.card) ? 'export' : box(V.envelope) ? 'import' : box(V.licence) ? 'over' : this.before && box(V.tag) ? 'before' : box(V.sign) ? 'resume' : null;
   }
 
   // -------------------------------------------------------------------------------------------------------- what is done
@@ -428,11 +435,17 @@ export class Menu {
           return this.sound('no');
         }
         this.field.show(W.exportTitle, text, true);
+        this.wreck = false;
         return this.turnTo('export');
       }
       case 'import':
         this.field.show(W.importTitle, '', false);
         return this.turnTo('import');
+      case 'before':
+        if (this.before?.kind !== 'wreck') return this.turnTo('before');
+        this.field.show(W.wreck, this.before.text ?? '', true);
+        this.wreck = true;
+        return this.turnTo('export');
       case 'full': {
         const on = !isFullscreen();
         void setFullscreen(on).then((ok) => {
@@ -483,6 +496,12 @@ export class Menu {
       }
       this.turnTo('done');
       this.sound('yes');
+    } else if (this.page === 'before') {
+      const why = this.guard(() => this.calls.bringBack?.() ?? null);
+      if (why !== null) return this.tell(why, true);
+      this.before = null;
+      this.turnTo('done');
+      this.sound('yes');
     }
   }
   private guard(fn: () => string | null): string | null {
@@ -507,8 +526,8 @@ export class Menu {
     this.message = '';
     this.wantField = page === 'import';
     // Nobody loses a bus by pressing Enter once too often.
-    this.focus = page === 'import' ? 'field' : page === 'replace' ? 'no' : 'go';
-    if (page === 'replace' || page === 'done') this.field.hide();
+    this.focus = page === 'import' ? 'field' : page === 'replace' || page === 'before' ? 'no' : 'go';
+    if (page === 'replace' || page === 'before' || page === 'done') this.field.hide();
   }
   /** Back from the paper to the visor; from the last question, to the text. */
   private shut(): void {
@@ -522,7 +541,8 @@ export class Menu {
     this.wantField = false;
     this.slide.target = 0;
     this.field.hide();
-    this.focus = from === 'import' ? 'import' : 'export';
+    this.focus = from === 'import' ? 'import' : from === 'before' || this.wreck ? 'before' : 'export';
+    this.wreck = false;
     this.sound('hover');
   }
 
@@ -784,7 +804,17 @@ export class Menu {
   }
 
   private drawSign(): void {
-    const { back: b, art: { pic }, time } = this;
+    const { back: b, backPrint: t, art: { pic }, time } = this;
+    if (this.before) {
+      const r = V.tag;
+      const up = this.lift.get('before') ?? 0;
+      const rot = -0.035 + 0.02 * Math.sin(time * 1.5 + 1) + this.swing.value * 0.04;
+      const s = 1 + 0.045 * up - (this.held === 'before' ? 0.05 : 0);
+      b.pic(pic.tag!, { x: r.x, y: r.y, rot, sx: s });
+      const { kind, best } = this.before;
+      const lines = [[kind === 'wreck' ? W.wreck : W.before, 30, -8, 'Tabela Display'], [kind === 'wreck' ? '?' : `${W.best}: ${best.toLocaleString('en-US')}`, 26, 30, 'Tabela Text']] as const;
+      for (const [line, size, y, font] of lines) this.text(t, line, r.x + 20 * Math.cos(rot) - y * Math.sin(rot), r.y + 20 * Math.sin(rot) + y * Math.cos(rot), size, INK, { font, rot, scale: s });
+    }
     const g = V.sign;
     const a = this.swing.value * 0.05 + 0.006 * Math.sin(time * 1.3);
     const hot = this.lift.get('resume') ?? 0;
@@ -820,6 +850,7 @@ export class Menu {
       const r = i === 'export' ? V.card : V.envelope;
       p = box(r.x, r.y - 6, r.w + 24, r.h + 8);
     } else if (i === 'over') p = box(V.licence.x, V.licence.y - 4, V.licence.w, V.licence.h);
+    else if (i === 'before') p = box(V.tag.x, V.tag.y, V.tag.w, V.tag.h);
     else if (i === 'resume') p = box(V.sign.x, V.sign.y, V.sign.w + 16, V.sign.h);
     else if (i === 'field') return;
     else p = box(V.switches[LEVERS.indexOf(i)]!, V.lever + 5, 126, 214);
@@ -844,24 +875,26 @@ export class Menu {
     const put = (p: Pic, x: number, y: number, s = 1): void => b.pic(p, { x: x + dx, y: y + dy, rot, sx: s });
     put(pic.sheet!, 0, 0);
     const left = -SHEET.w / 2 + 46;
-    const asks = page === 'replace' || page === 'done';
-    const [title, note] = page === 'export' ? [W.exportTitle, W.exportNote] : page === 'import' ? [W.importTitle, W.importNote] : page === 'replace' ? [W.replaceTitle, ''] : [W.loaded.split('. ')[0] + '!', ''];
+    const asks = page === 'replace' || page === 'before' || page === 'done';
+    const [title, note] = page === 'export' ? (this.wreck ? [W.wreck, W.wreckNote] : [W.exportTitle, W.exportNote]) : page === 'import' ? [W.importTitle, W.importNote] : page === 'replace' ? [W.replaceTitle, ''] : page === 'before' ? [W.beforeTitle, ''] : [W.loaded.split('. ')[0] + '!', ''];
     this.text(t, title, left + dx, dy + (note ? -230 : -212), note ? 50 : 60, INK, { font: 'Tabela Display', align: 'left', rot });
     if (note) this.text(t, note, left + dx, dy - 194, 26, INK, { align: 'left', rot });
     if (asks) {
       // The postcard of the other bus: it stays, or it has arrived.
       const bob = 0.03 * Math.sin(this.time * 2.2);
       const card = this.art.pic.card!;
-      if (page === 'replace') {
+      if (page === 'replace' || page === 'before') {
+        const o = this.before;
+        const lines = page === 'replace' ? W.replaceNote : !o || o.kind === 'wreck' ? [] : [`${W.best}: ${o.best.toLocaleString('en-US')}`, `${o.trips.toLocaleString('en-US')} trips, ${long(Math.floor(o.seconds / 60))}`, W.beforeKind[o.kind]];
         b.pic(card, { x: -278 + dx, y: dy - 12, rot: rot - 0.06 + bob, sx: 1.16 });
-        W.replaceNote.forEach((l, i) => this.text(t, l, -82 + dx, dy - 52 + i * 46, i ? 30 : 38, INK, { align: 'left', font: i ? 'Tabela Text' : 'Tabela Display', rot }));
-        this.text(t, W.noWayBack, -82 + dx, dy + 86, 25, mix(TOMATO, INK, 0.35), { align: 'left', rot });
+        lines.forEach((l, i) => this.text(t, l, -82 + dx, dy - 52 + i * 46, i ? 30 : 38, INK, { align: 'left', font: i ? 'Tabela Text' : 'Tabela Display', rot }));
+        this.text(t, this.message || (page === 'replace' ? W.noWayBack : W.beforeSwap), -82 + dx, dy + 86, 25, mix(TOMATO, INK, 0.35), { align: 'left', rot });
       } else {
         b.pic(card, { x: dx, y: dy - 40, rot: rot - 0.03 + bob, sx: 1.25 });
         this.text(t, W.loaded.slice(W.loaded.indexOf('. ') + 2), dx, dy + 126, 34, INK, { rot });
       }
     } else if (this.message) this.text(t, this.message, dx, dy + 134, 32, this.bad ? mix(TOMATO, INK, 0.25) : mix(0x12a6a0, INK, 0.35), { font: 'Tabela Display', rot });
-    const go = page === 'export' ? W.copy : page === 'import' ? W.load : page === 'replace' ? W.replace : W.goOn;
+    const go = page === 'export' ? W.copy : page === 'import' ? W.load : page === 'replace' ? W.replace : page === 'before' ? W.bringBack : W.goOn;
     const no = page === 'export' ? W.back : page === 'import' ? W.cancel : W.keep;
     for (const i of ['go', 'no'] as const) {
       if (i === 'no' && page === 'done') continue;
@@ -878,16 +911,18 @@ export class Menu {
     const { x, y, scale: s } = this.at;
     const at = (p: { x: number; y: number }): { x: number; y: number } => ({ x: x + p.x * s, y: y + p.y * s });
     const places: Record<string, { x: number; y: number }> = {
-      music: at(V.music), effects: at(V.effects), shake: at(V.shake), export: at(V.card), import: at(V.envelope), over: at(V.licence), resume: at(V.sign),
+      music: at(V.music), effects: at(V.effects), shake: at(V.shake), export: at(V.card), import: at(V.envelope), over: at(V.licence), before: at(V.tag), resume: at(V.sign),
       go: at({ x: this.buttonX('go'), y: SHEET_Y + BUTTON_Y }), no: at({ x: this.buttonX('no'), y: SHEET_Y + BUTTON_Y }), field: at({ x: 0, y: SHEET_Y - 40 }),
     };
     LEVERS.forEach((l, i) => (places[l] = at({ x: V.switches[i]!, y: V.lever })));
     return {
-      open: this.opened, visible: this.view.visible, focus: this.focus, page: this.page, message: this.message, bad: this.bad, remark: this.remarkFor > 0 ? this.remark : '', tear: this.tear,
+      before: this.before && { ...this.before }, open: this.opened, visible: this.view.visible, focus: this.focus, page: this.page, message: this.message, bad: this.bad, remark: this.remarkFor > 0 ? this.remark : '', tear: this.tear,
       settings: { ...this.settings }, scale: s, places, atlas: `${this.art.source.width}x${this.art.source.height}`, uploads: this.prints.uploads, wipes: this.prints.wipes,
     };
   }
 }
+
+const long = (min: number): string => (min < 60 ? `${min} min` : `${Math.floor(min / 60).toLocaleString('en-US')} h ${min % 60} min`);
 
 /** The driver and his aunt, on the first day of the bus. */
 function family(): PersonDraw[] {

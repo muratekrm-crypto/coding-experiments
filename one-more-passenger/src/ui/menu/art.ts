@@ -18,6 +18,8 @@ export const V = {
   card: { x: 570, y: 152, w: 290, h: 164 },
   envelope: { x: 570, y: 366, w: 290, h: 164 },
   licence: { x: 570, y: 612, w: 292, h: 204 },
+  /** Hangs from the visor when there is another bus in the drawer. */
+  tag: { x: -412, y: 902, w: 296, h: 116 },
   sign: { x: 0, y: 916, w: 470, h: 116 },
 } as const;
 /** The paper that comes out for the saves: its middle is the origin. */
@@ -220,6 +222,14 @@ function controls(at: PicAtlas<string>): void {
     p.text(W.resume, 0, 26, 76, PAPER, { outline: 5, shadow: 5 });
     for (const k of [-1, 1]) p.line([k * 178, -2, k * 196, -2], 9, { color: SUNFLOWER, ends: [0.6, 0.6] }).solid(ell(k * (a - 34), -b + 15, 6), CHROME, 4, { shade: 0, slip: 0 });
     p.flecks(-a, -b, g.w, g.h, 0.8);
+  }, 1.15);
+  const q = V.tag;
+  at.add('tag', [-q.w / 2 - 12, -q.h / 2 - 40, q.w / 2 + 14, q.h / 2 + 16], (p) => {
+    const [a, b] = [q.w / 2, q.h / 2];
+    const s = [-a + 34, -b, -a + 34, -b, a, -b + 3, a, -b + 3, a - 2, b, a - 2, b, -a + 34, b - 2, -a + 34, b - 2, -a, b - 32, -a, b - 32, -a + 1, -b + 32, -a + 1, -b + 32];
+    p.blot(put(s, 5, 8), mix(INK, TURQUOISE, 0.1)).solid(s, mix(SUNFLOWER, PAPER, 0.4), 7, { shade: 0.45 });
+    p.solid(ell(-a + 26, 0, 11), TOMATO, 4.6, { shade: 0, slip: 0 }).blot(ell(-a + 26, 0, 5));
+    p.line([-a + 26, 0, -a + 30, -b, -a + 58, -b - 34], 5, { ends: [1, 1] });
   }, 1.15);
   at.add('link', [-12, -18, 12, 18], (p) => void p.line(ell(0, 0, 6.5, 12), 9, { closed: true, press: 0 }).line(ell(0, 0, 6.5, 12), 3.6, { closed: true, press: 0, color: CHROME }));
   at.add('esc', [-40, -26, 42, 30], (p) => void p.solid(slab(-31, -18, 62, 38, 9), PAPER, 5, { shade: 0.4, slip: 0.4 }).text('Esc', 0, 9.5, 26, INK, { font: text }), 1.2);

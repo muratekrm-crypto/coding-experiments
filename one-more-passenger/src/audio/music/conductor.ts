@@ -74,6 +74,12 @@ export class Conductor {
     return Math.abs(step) < STRIDE + (moved ? 0 : 1);
   }
 
+  /** No breath to follow: goes on by the sound card's clock at once. Before every `follow` with a phase of 0. */
+  alone(): void {
+    this.lastPhase = 0;
+    this.still = 2 * PATIENCE;
+  }
+
   /** Too fast to play in. */
   get rush(): boolean {
     return this.bar < RUSH;
@@ -180,6 +186,7 @@ export class Timeline {
   }
 
   private send(cue: Cue, t: number): void {
+    if (!Number.isFinite(t)) return;
     cue.run(t);
     this.sent.push({ cue, t });
   }

@@ -247,7 +247,7 @@ export const ERROR: Readonly<Record<SaveError | 'copy' | 'store' | 'broken' | 'g
   copy: 'Copy failed. Select the text by hand.',
   store: 'This browser will not keep a save. Export one.',
   /** A bubble of the driver: what was in the drawer does not open. */
-  broken: 'Your save broke. New bus!',
+  broken: 'Save broke. See pause menu.',
   graphics: 'This browser cannot draw the bus.',
   graphicsHelp: 'Turn on WebGL, or try another browser.',
   /** Something else went wrong before the first picture. */

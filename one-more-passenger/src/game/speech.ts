@@ -81,11 +81,25 @@ export class Speech {
     return this.deck(id, lines);
   }
 
+  /** All words go through here: they keep off the air that somebody may want to push, and off its way there. */
+  private put(text: string, x: number, y: number, o: Parameters<Hud['say']>[3]): void {
+    const { hud, stage } = this;
+    const { keepOff } = hud;
+    const before = keepOff.length;
+    if (stage.dough.on) for (const p of stage.dough.pockets) {
+      const at = stage.dough.see(p);
+      const r = p.r * SCALE * stage.camera.now.zoom;
+      if (r > 14) keepOff.push({ x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r });
+    }
+    hud.say(text, x, y, o);
+    keepOff.length = before;
+  }
+
   driver(text: string, o: { loud?: boolean; hold?: number } = {}): void {
     if (!text) return;
     this.words = text;
     const { x, y } = this.hud.places.driver;
-    this.hud.say(text, x - 34, y - 4, { who: 'driver', head: 66 * this.stage.scale, ...o });
+    this.put(text, x - 34, y - 4, { who: 'driver', head: 66 * this.stage.scale, ...o });
     this.driverRest = 4.5;
     this.said++;
   }
@@ -96,7 +110,7 @@ export class Speech {
     const s = p.role === 'aboard' ? this.stage.see(b.x, b.y - b.a * 0.25) : this.stage.seeStreet(b.x, b.y - b.a * 0.35);
     const v = this.stage.app.visible;
     if (s.x < v.x + 50 || s.x > v.x + v.width - 50) return;
-    this.hud.say(text, s.x, s.y, { who: `p${p.id}`, head: b.a * 0.95 * this.stage.scale, lean: p.role === 'queue' ? -1 : 0, ...o });
+    this.put(text, s.x, s.y, { who: `p${p.id}`, head: b.a * 0.95 * this.stage.scale, lean: p.role === 'queue' ? -1 : 0, ...o });
     this.crowdRest = 4.5 + 4 * this.rng.next();
     this.said++;
   }
@@ -105,8 +119,17 @@ export class Speech {
   private aboard(text: () => string, o: { loud?: boolean; hold?: number } = {}, test: (p: Person) => boolean = () => true): void {
     const { dough } = this.stage;
     if (dough.on) {
-      const at = dough.spot(0.25 + 0.6 * this.rng.next(), 0.35 + 0.5 * this.rng.next());
-      return this.many(text(), at, o);
+      // Whoever is far from the air: beside it there is something else to look at. And low enough for a bubble over them.
+      let best = { x: 0, y: 0 };
+      let most = -1;
+      for (let i = 0; i < 4; i++) {
+        const at = dough.spot(0.2 + 0.65 * this.rng.next(), 0.2 + 0.5 * this.rng.next());
+        const far = Math.min(1e6, ...dough.pockets.map((p) => Math.hypot(p.x - at.x, p.y - at.y) - p.r));
+        if (far <= most) continue;
+        most = far;
+        best = at;
+      }
+      return this.many(text(), best, o);
     }
     const p = this.anyone((q) => q.role === 'aboard' && !q.entry && test(q));
     if (p) this.speak(p, text(), o);
@@ -117,7 +140,7 @@ export class Speech {
     const c = stage.dough.someone(at.x, at.y);
     if (!c || !text) return;
     const s = stage.dough.see(c);
-    this.hud.say(text, s.x, s.y - 0.15 * c.r * stage.camera.now.zoom, { who: `c${c.id % 7}`, head: c.r * SCALE * stage.camera.now.zoom, ...o });
+    this.put(text, s.x, s.y - 0.15 * c.r * stage.camera.now.zoom, { who: `c${c.id % 7}`, head: c.r * SCALE * stage.camera.now.zoom, ...o });
     this.crowdRest = 4.5 + 4 * this.rng.next();
     this.said++;
   }

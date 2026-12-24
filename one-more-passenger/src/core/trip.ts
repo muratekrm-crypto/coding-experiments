@@ -80,7 +80,7 @@ export function pullAway(w: World, bus: Bus): Refusal | null {
   if (!mayPullAway(w, bus)) return 'too-empty';
   const { stats } = w.state;
   for (const act of w.acts) act.leaves?.(w, w.layer(act), bus, 'away');
-  const fallen = hangingOut(bus);
+  const fallen = hangingOut(bus, w.live(bus).sheet.spill);
   const receipt = receiptOf(w, bus, bus.riders.slice(0, bus.riders.length - fallen.length), fallen);
   if (fallen.length > 0) {
     getOff(w, bus, fallen, 'spilled');

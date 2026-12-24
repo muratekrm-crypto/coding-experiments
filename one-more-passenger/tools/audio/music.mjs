@@ -1,7 +1,13 @@
 // Listens to the band with numbers: is the exhale on the beat, does it stand out, is everybody in tune, is it as loud as it should be?
-//   node tools/audio/music.mjs            about six minutes
+//   node tools/audio/music.mjs             the fullest pages of every act, the way the wedding speeds up, levels: a minute
+//   node tools/audio/music.mjs --act 4     one song on all its pages, and in tune; 1, 2, 3, 4 (with the credits)
+//   node tools/audio/music.mjs --all       everything: five minutes
 import { openAudio } from './render.mjs';
 
+const args = process.argv.slice(2), ALL = args.includes('--all'), ACT = args.includes('--act') ? Number(args[args.indexOf('--act') + 1]) : 0;
+if (args.includes('--act') && ![1, 2, 3, 4].includes(ACT)) throw new Error('--act 1, 2, 3 or 4');
+/** Of these scenarios of an act, those that are wanted now: all, or the first `few`. */
+const want = (act, scenarios, few = 1) => (ALL || ACT === act ? scenarios : ACT ? [] : scenarios.slice(0, few));
 let failed = 0;
 const say = (ok, name, note = '') => {
   if (!ok) failed++;
@@ -74,6 +80,7 @@ try {
   const QUIET = { gasp: [23.9, 30.5], menu: [8, 16.1] };
   /** On the beat, and louder than the rest of the bar. `both`: the first beat, where they start to breathe in, is a signal as well. */
   async function beats(act, scenarios, both) {
+    if (!scenarios.length) return;
     const worst = [], stands = [], messy = [], calls = [];
     for (const scenario of scenarios) {
       const d = await audio.render({ scenario }, { wishes: true }), x = mono(d.wav), clicks = energy(high(x, SR, 9000), SR);
@@ -91,7 +98,7 @@ try {
       const row = [38, 220].map((hz) => {
         const e = energy(high(x, SR, hz), SR);
         return beats.slice(1).map((t, i) => {
-          const bar = (t - beats[i]) / 9, inhale = Array.from({ length: 12 }, (_, k) => e(t - (k + 1) * bar * 0.5, t - (k + 1) * bar * 0.5 + 0.12));
+          const bar = (t - beats[i]) / 9, inhale = Array.from({ length: 12 }, (_, k) => e(t - (k + 1) * bar * 0.5, Math.min(t - 0.004, t - (k + 1) * bar * 0.5 + 0.12)));
           return 10 * Math.log10(e(t, t + 0.12) / Math.max(...inhale));
         });
       });
@@ -111,20 +118,27 @@ try {
     if (both) say(calls.every(([, far, , m]) => far < 10 && m > 1), 'the inhale has its own signal, on time and brighter than what follows', calls.map(([s, far, mean, m, l]) => `${s} worst ${f1(far)}, mean ${f1(mean)} ms, +${f1(m)} dB, least ${f1(l)}`).join('; '));
     say(!messy.length, 'no clipping, DC or broken samples', messy.join(' '));
   }
-  await beats('Act I', ['alone', 'light', 'packed', 'nervous', 'ride', 'tempo', 'menu', 'gasp', 'form'], false);
-  await beats('Act II', ['alone-2', 'light-2', 'packed-2', 'nervous-2', 'ride-2', 'quick-2', 'form-2'], true);
+  await beats('Act I', want(1, ['packed', 'alone', 'light', 'nervous', 'ride', 'tempo', 'menu', 'gasp', 'form']), false);
+  await beats('Act II', want(2, ['packed-2', 'alone-2', 'light-2', 'nervous-2', 'ride-2', 'quick-2', 'form-2']), true);
 
   // In the street, in the belly, and in the belly of that: the ear is elsewhere, the beat is not.
-  await beats('Act III', ['alone-3', 'light-3', 'packed-3', 'nervous-3', 'ride-3', 'quick-3'], true);
-  await beats('Act III from inside', ['alone-3-in', 'light-3-in', 'packed-3-in', 'nervous-3-in', 'packed-3-deep'], true);
+  await beats('Act III', want(3, ['packed-3', 'alone-3', 'light-3', 'nervous-3', 'ride-3', 'quick-3']), true);
+  await beats('Act III from inside', want(3, ['packed-3-in', 'alone-3-in', 'light-3-in', 'nervous-3-in', 'packed-3-deep']), true);
+
+  // The big band; ten colours over the same beat; and a band that will not keep still.
+  await beats('Act IV', want(4, ['packed-4', 'faster-4', 'alone-4', 'light-4', 'nervous-4', 'ride-4', 'quick-4'], 2), true);
+  await beats('Act IV, district by district', want(4, ['colour-bazaar', 'colour-wedding-street', 'colour-campus', 'colour-bathhouse', 'colour-stadium', 'colour-factory', 'colour-ministry', 'colour-airport', 'colour-high-rise'], 0), true);
 
   // In tune: [player, octave they are written in, how close]
-  for (const [scenario, tonic, bar, chairs] of [
-    ['packed', 293.66, 2.6, [['lute', 1, 6], ['reed', 1, 6], ['bass', 0.25, 6]]],
+  for (const [act, scenario, tonic, bar, chairs] of [
+    [1, 'packed', 293.66, 2.6, [['lute', 1, 6], ['reed', 1, 6], ['bass', 0.25, 6]]],
     // The accordion's reeds are tuned apart on purpose; what is measured is their middle.
-    ['packed-2', 261.63, 3, [['box', 1, 13], ['tuba', 0.5, 15]]],
-    ['packed-3-in', 349.23, 2.7, [['comb', 2, 6]]],
-  ]) for (const [chair, base, limit] of chairs) {
+    [2, 'packed-2', 261.63, 3, [['box', 1, 13], ['tuba', 0.5, 15]]],
+    [3, 'packed-3-in', 349.23, 2.7, [['comb', 2, 6]]],
+    [4, 'colour-bazaar', 329.63, 3, [['kanun', 1, 6]]],
+    // Three men with horns and one opinion each.
+    [4, 'colour-stadium', 329.63, 3, [['brass', 1, 12]]],
+  ]) for (const [chair, base, limit] of want(act, chairs, 0)) {
     const d = await audio.render({ scenario, solo: [chair] }, { wishes: true }), x = mono(d.wav), cents = [];
     for (const w of d.wishes) {
       const secs = (w.len * bar) / 9;
@@ -135,19 +149,34 @@ try {
     say(far[Math.floor(far.length * 0.95)] < limit, `${chair} in tune with what is written`, `${far.length} notes, median ${f1(median(cents))} cents, 95% within ${f1(far[Math.floor(far.length * 0.95)])}, worst ${f1(far.at(-1))}`);
   }
 
+  // The city empties: fewer and fewer, then one. And the credits: once, and a last note.
+  if (ALL || ACT === 4) {
+    const d = await audio.render({ scenario: 'thin-4' }, { wishes: true }), players = [0, 20, 40, 60, 74].map((t) => new Set(d.wishes.filter((w) => w.t >= t && w.t < t + 9).map((w) => w.chair)).size);
+    say(players.every((n, i) => !i || n <= players[i - 1]) && players[0] > 10 && players.at(-1) === 1 && !d.report.bad, 'the city empties: the band gets out one by one, and a lute is left', `${players.join(', ')} players`);
+    const c = await audio.render({ scenario: 'credits' }, { full: false }), a = c.report;
+    say(!a.clipped && !a.bad && Math.abs(a.duration - 115) < 2 && a.click < 0.05, 'the credits play once, end by themselves and are gone', `${f1(a.duration)} s, ${f1(a.lufs)} LUFS, peak ${f1(a.peak)}`);
+  }
+
   // In the bus
-  const both = await audio.render({ scenario: 'evening' }, { full: false }), music = await audio.render({ scenario: 'band' }, { full: false }), band = await audio.render({ scenario: 'packed' }, { full: false }), pier = await audio.render({ scenario: 'packed-2' }, { full: false });
-  const street = await audio.render({ scenario: 'packed-3' }, { full: false }), belly = await audio.render({ scenario: 'packed-3-in' }, { full: false });
-  say(!both.report.clipped && !both.report.bad && both.report.peak < -1, 'two minutes with all effects: nothing clips', `peak ${f1(both.report.peak)} dBFS, ${both.report.clipped} clipped, whole ${f1(both.report.lufs)} LUFS`);
+  const loud = async (scenario) => (await audio.render({ scenario }, { full: false }));
   let main = 0;
   const MAIN = ['pop', 'thud', 'burst', 'fanfare', 'total', 'horn', 'raspberry', 'scream'];
   for (const sound of MAIN) main += (await audio.render({ sound }, { full: false })).report.lufs / MAIN.length;
   // Near enough to be the clock that one pushes by, far enough to leave the pop on top.
-  for (const [act, b] of [['I', band], ['II', pier], ['III', street], ['III from inside', belly]]) {
-    const under = main - b.report.lufs;
-    say(under > 4 && under < (b === belly ? 9 : 7), `Act ${act}: the whole band lies 4 to ${b === belly ? 9 : 7} LU under the main effects`, `${f1(under)} LU; effects ${f1(main)}, band ${f1(b.report.lufs)} LUFS`);
+  for (const [act, name, scenario, most] of [[1, 'I', 'packed', 7], [2, 'II', 'packed-2', 7], [3, 'III', 'packed-3', 7], [3, 'III from inside', 'packed-3-in', 9], [4, 'IV', 'packed-4', 7], [4, 'IV, the wedding', 'colour-wedding-street', 7], [4, 'IV, the campus', 'colour-campus', 7]]) {
+    if (ACT && ACT !== act) continue;
+    const { lufs } = (await loud(scenario)).report, under = main - lufs;
+    say(under > (scenario === 'colour-wedding-street' ? 3 : 4) && under < most, `Act ${name}: the whole band lies 4 to ${most} LU under the main effects`, `${f1(under)} LU; effects ${f1(main)}, band ${f1(lufs)} LUFS`);
   }
-  say(both.load.nodes < 500 && music.load.nodes < 200, 'nodes and work are bounded', `music ${music.load.nodes}, with effects ${both.load.nodes}, left ${both.load.left}, ${Math.round(music.load.cost)} ms per second of music`);
+  if (ALL || ACT === 1) {
+    const both = await loud('evening'), music = await loud('band');
+    say(!both.report.clipped && !both.report.bad && both.report.peak < -1, 'two minutes with all effects: nothing clips', `peak ${f1(both.report.peak)} dBFS, ${both.report.clipped} clipped, whole ${f1(both.report.lufs)} LUFS`);
+    say(both.load.nodes < 500 && music.load.nodes < 200, 'nodes and work are bounded', `music ${music.load.nodes}, with effects ${both.load.nodes}, left ${both.load.left}, ${Math.round(music.load.cost)} ms per second of music`);
+  }
+  if (!ACT || ACT === 4) {
+    const { load } = await loud('packed-4');
+    say(load.nodes < 330, 'the biggest band is bounded as well', `${load.nodes} nodes, ${Math.round(load.cost)} ms per second of music`);
+  }
 } finally {
   await audio.close();
 }

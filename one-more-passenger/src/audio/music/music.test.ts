@@ -122,7 +122,7 @@ test('arranger: same question, same answer; the scream leaves next to nothing; t
 const kit = new Kit(1);
 
 /** Seconds that some may take to speak: lips and lungs are not strings. */
-const SLOW: Partial<Record<(typeof KIT_NAMES)[number], number>> = { haa: 0.08, squeak: 0.02, tuba: 0.009, belch: 0.012, gull: 0.03, ferry: 0.06 };
+const SLOW: Partial<Record<(typeof KIT_NAMES)[number], number>> = { haa: 0.08, squeak: 0.02, tuba: 0.009, belch: 0.012, gull: 0.03, ferry: 0.06, horns: 0.012 };
 
 test('the kit: clean, one level, in tune', () => {
   for (const name of KIT_NAMES) {
@@ -134,7 +134,7 @@ test('the kit: clean, one level, in tune', () => {
       if (!loop) {
         assert.ok(top <= 0.971 && (loudness([data], sr).max > KIT_LEVEL - 0.5 || top > 0.96), `${id}: level`);
         assert.ok(Math.abs(data[0]!) < top * 0.01 && Math.abs(data[data.length - 1]!) < top * 0.01, `${id}: click`);
-        assert.ok(data.findIndex((v) => Math.abs(v) > top * 0.1) / sr < (SLOW[name] ?? 0.004), `${id}: slow`);
+        assert.ok(data.findIndex((v) => Math.abs(v) > top * 0.1) / sr < (SLOW[name] ?? 0.004), `${id}: slow, ${data.findIndex((v) => Math.abs(v) > top * 0.1) / sr}`);
       } else {
         let step = 0;
         for (let k = 1; k < data.length; k++) step = Math.max(step, Math.abs(data[k]! - data[k - 1]!));

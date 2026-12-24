@@ -1,22 +1,39 @@
 /**
- * What the crowd does as one soft mass: every node of the net hangs on its neighbours by springs, so a shove at the door walks
- * through the bus as a wave, comes back from the cab and dies away. Walls hold their people; along roof and floor they can slide.
- * Pure: no DOM, no Pixi.
+ * What the crowd does as one soft mass. How far everybody is off their place is a sum of standing waves over the bus: a few long ones and
+ * some short ones, each of which swings and dies away by itself. That is what makes it safe, whatever hands do and for however long:
+ *
+ * - Every wave is worked out exactly, so nothing can build up or explode, frames may be of any length, and all of it always comes home.
+ *   (There was a net of springs here before. Its nodes along the roof had nothing that drew them back: every push left them a little
+ *   further off, and in the end they had torn the crowd in two, for good.)
+ * - All waves end at the walls, so nobody is pushed through one.
+ * - The sum is never steeper than `STEEP`: two people side by side stay side by side, and nobody is stretched or pressed by more than that.
+ *   A harder push does not go further, the crowd is simply as tight as it gets.
+ *
+ * Each wave has a part that squeezes (it runs through the bus as a shock, and comes back from the cab) and a part that flows (people go round
+ * each other as dough does; nobody gets more or less room). Pure: no DOM, no Pixi.
  */
-import { COLS, NC, NODES, NR, ROWS } from './floor.ts';
-import type { Net } from './net.ts';
+import { COLS, NC, NODES, NR, ROWS, type Floor } from './floor.ts';
 
-/** Springs between neighbours (1/s²): a wave crosses the bus in √K / COLS seconds. */
-const SPRING = 5200;
-/** Pull back to the own place (1/s²), and what friction takes: from all motion (1/s), and from rubbing at neighbours (1/s). */
+/** Waves across the bus and from roof to floor, the still ones included. */
+const MX = 14;
+const MY = 9;
+const M = MX * MY;
+/** Speed of a shock: lengths of the bus per second, and heights. */
+const FAST = 1.57;
+const HIGH = 2.25;
+/** What draws everybody home (1/s²): in a shock, and in the flow, which has more friction as well and is slower to forget. */
 const HOME = 70;
-const DRAG = 2.2;
-const RUB = 15;
-/** The springs are stiff: never longer steps than this. */
-const STEP = 1 / 120;
-/** Two nodes come no closer than this part of their distance at rest, and go no further apart. */
-const NEAREST = 0.52;
-const FAREST = 1.75;
+const LAZY = 46;
+/** Friction (1/s): of all motion, and more for short waves. */
+const DRAG = 2.4;
+const RUB = 0.0042;
+const SYRUP = 4.6;
+/** The flow feels its neighbours only so much as a shock does. */
+const SOFT = 0.13;
+/** The steepest that the whole may get: change of the way by the way. At 1 somebody could be in two places. */
+export const STEEP = 0.4;
+/** People must not differ from their neighbours too much, or nobody would know what shape a face has: waves shorter than a few heads are flat. */
+const BLUNT = 0.6;
 
 export interface Knead {
   x: number;
@@ -29,149 +46,235 @@ export interface Knead {
   vy?: number;
 }
 
-export class Flesh {
-  /** Speed of each node. */
-  readonly vx = new Float64Array(NODES);
-  readonly vy = new Float64Array(NODES);
-  private readonly net: Net;
-  private left = 0;
-  private awake = 0;
+/** How one wave gets through a frame: x' = a x + b v, v' = c x + d v. */
+interface Swing {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+}
+function swing(ww: number, g: number, t: number): Swing {
+  const e = Math.exp(-g * t);
+  const q = ww - g * g;
+  const w = Math.sqrt(Math.abs(q)) + 1e-6;
+  // sin(wt) / w and cos(wt), or their like where friction wins.
+  const s = q >= 0 ? Math.sin(w * t) / w : Math.sinh(w * t) / w;
+  const c = q >= 0 ? Math.cos(w * t) : Math.cosh(w * t);
+  return { a: e * (c + g * s), b: e * s, c: -e * ww * s, d: e * (c - g * s) };
+}
 
-  constructor(net: Net) {
-    this.net = net;
+const pi = Math.PI;
+/** cos(n π v) for every row. */
+const cosV = new Float64Array(NR * MY);
+const sinV = new Float64Array(NR * MY);
+for (let j = 0; j < NR; j++) for (let n = 0; n < MY; n++) {
+  cosV[j * MY + n] = Math.cos((n * pi * j) / ROWS);
+  sinV[j * MY + n] = j === 0 || j === ROWS ? 0 : Math.sin((n * pi * j) / ROWS);
+}
+
+export class Flesh {
+  /** By node: how far whoever is here has come from their place, in units; and how much tighter it is than at rest (0 = as tight). */
+  readonly ux: Float64Array;
+  readonly uy: Float64Array;
+  readonly tight = new Float64Array(NODES);
+  /** Size of a head, in units: see `BLUNT`. */
+  cell = 1;
+  private readonly floor: Floor;
+  /** Height of every wave, across and down, and how fast it changes. */
+  private readonly ax = new Float64Array(M);
+  private readonly ay = new Float64Array(M);
+  private readonly bx = new Float64Array(M);
+  private readonly by = new Float64Array(M);
+  private readonly softM = new Float64Array(MX);
+  private readonly softN = new Float64Array(MY);
+  private readonly sinU = new Float64Array(NC * MX);
+  private readonly cosU = new Float64Array(NC * MX);
+  private readonly fx = new Float64Array(NR * MX);
+  private readonly fy = new Float64Array(NR * MX);
+  private readonly shock: Swing[] = [];
+  private readonly flow: Swing[] = [];
+  private madeFor = -1;
+  private flat = true;
+  /** How far the last hand was, to know how fast it moves. */
+  private hand: { x: number; y: number; vx: number; vy: number } | null = null;
+
+  /** Writes into `ux` and `uy` of the net. */
+  constructor(net: { floor: Floor; ux: Float64Array; uy: Float64Array }) {
+    this.floor = net.floor;
+    this.ux = net.ux;
+    this.uy = net.uy;
+  }
+
+  /** Middle of a place: part of the floor to the left of it, and of the height above. */
+  private at(x: number, y: number): [number, number] {
+    const { floor } = this;
+    const c = floor.column(floor.unbend(x, y));
+    const roof = floor.roofAt(c);
+    const v = (y - roof) / Math.max(1e-6, floor.floorAt(c) - roof);
+    const i = Math.min(COLS - 1, Math.floor(c));
+    return [floor.left[i]! + (floor.left[i + 1]! - floor.left[i]!) * (c - i), Math.max(0, Math.min(1, v))];
+  }
+
+  /** A blow with a round fist at (x, y): speed (fx, fy) in the middle, and `draw` · way towards the middle, fading over `r`. */
+  private hit(x: number, y: number, fx: number, fy: number, r: number, draw: number): void {
+    const { floor, bx, by } = this;
+    const [u, v] = this.at(x, y);
+    const [ru, rv] = [r / floor.wide, r / floor.high];
+    for (let m = 0, o = 0; m < MX; m++) {
+      const k = m * pi;
+      const gu = (m ? 2 : 1) * Math.sqrt(pi) * ru * Math.exp(-((k * ru) ** 2) / 4);
+      const [su, cu] = [Math.sin(k * u), Math.cos(k * u)];
+      for (let n = 0; n < MY; n++, o++) {
+        const l = n * pi;
+        const g = gu * (n ? 2 : 1) * Math.sqrt(pi) * rv * Math.exp(-((l * rv) ** 2) / 4);
+        const [sv, cv] = [Math.sin(l * v), Math.cos(l * v)];
+        bx[o]! += g * cv * (fx * su - (draw * r * k * ru * cu) / 2);
+        by[o]! += g * cu * (fy * sv - (draw * r * l * rv * cv) / 2);
+      }
+    }
+    this.flat = false;
   }
 
   /** A push at (x, y): units per second given to whoever stands there, fading over `r`. */
   impulse(x: number, y: number, fx: number, fy: number, r: number): void {
-    const { px, py } = this.net;
-    const k = 1 / (r * r);
-    for (let o = 0; o < NODES; o++) {
-      const dx = px[o]! - x;
-      const dy = py[o]! - y;
-      const q = (dx * dx + dy * dy) * k;
-      if (q > 6) continue;
-      const w = Math.exp(-q);
-      this.vx[o]! += fx * w;
-      this.vy[o]! += fy * w;
-    }
-    this.awake = 4;
+    this.hit(x, y, fx, fy, r, 0);
   }
 
   /** Everybody back to their place, at once. */
   still(): void {
-    this.vx.fill(0);
-    this.vy.fill(0);
-    this.net.ux.fill(0);
-    this.net.uy.fill(0);
-    this.awake = 0;
+    for (const f of [this.ax, this.ay, this.bx, this.by, this.ux, this.uy, this.tight]) f.fill(0);
+    this.flat = true;
+    this.hand = null;
   }
 
   /** `ax, ay` = the pull of driving and of leaning, units/s². */
   step(dt: number, ax: number, ay: number, knead: Knead | null): void {
-    if (ax * ax + ay * ay > 1 || knead) this.awake = 4;
-    if (this.awake <= 0) return;
-    this.awake -= dt;
-    this.left = Math.min(this.left + dt, 0.1);
-    while (this.left >= STEP * 0.999) {
-      this.left -= STEP;
-      this.go(STEP, ax, ay, knead);
-    }
-    // Nobody falls asleep out of their place.
-    if (this.awake <= 0) {
-      const { ux, uy } = this.net;
-      for (let o = 0; o < NODES; o++) if (Math.abs(ux[o]!) + Math.abs(uy[o]!) > 0.05) {
-        this.awake = 0.5;
-        break;
-      }
-    }
-  }
-
-  private go(h: number, ax: number, ay: number, knead: Knead | null): void {
-    const { vx, vy } = this;
-    const { ux, uy, px, py } = this.net;
-    const { slopeT, slopeB } = this.net.floor;
-    const keep = 1 / (1 + DRAG * h);
+    if (dt <= 0) return;
     if (knead) {
-      const { x, y, r, pull } = knead;
-      const k = 1 / (r * r);
-      const take = 1 - Math.exp(-h * 14 * pull);
-      const [hx, hy] = [knead.vx ?? 0, knead.vy ?? 0];
-      for (let o = 0; o < NODES; o++) {
-        const dx = x - px[o]!;
-        const dy = y - py[o]!;
-        const q = (dx * dx + dy * dy) * k;
-        if (q > 5) continue;
-        const w = Math.exp(-q);
-        vx[o]! += dx * w * pull * 900 * h + (hx - vx[o]!) * take * w;
-        vy[o]! += dy * w * pull * 900 * h + (hy - vy[o]!) * take * w;
-      }
-    }
-    for (let j = 1; j < ROWS; j++) {
-      for (let i = 2, o = j * NC + 2; i < COLS - 1; i++, o++) {
-        const lx = ux[o - 1]! + ux[o + 1]! + ux[o - NC]! + ux[o + NC]! - 4 * ux[o]!;
-        const ly = uy[o - 1]! + uy[o + 1]! + uy[o - NC]! + uy[o + NC]! - 4 * uy[o]!;
-        const wx = vx[o - 1]! + vx[o + 1]! + vx[o - NC]! + vx[o + NC]! - 4 * vx[o]!;
-        const wy = vy[o - 1]! + vy[o + 1]! + vy[o - NC]! + vy[o + NC]! - 4 * vy[o]!;
-        vx[o] = (vx[o]! + h * (SPRING * lx - HOME * ux[o]! + RUB * wx * 0.25 + ax)) * keep;
-        vy[o] = (vy[o]! + h * (SPRING * ly - HOME * uy[o]! + RUB * wy * 0.25 + ay)) * keep;
-      }
-    }
-    // Roof and floor: along the wall they follow the row beside them, a little late.
-    for (let i = 2; i < COLS - 1; i++) {
-      const a = i;
-      const b = ROWS * NC + i;
-      vx[a] = (vx[a]! + h * (SPRING * 0.5 * (ux[a + NC]! - ux[a]!) - HOME * 3 * ux[a]!)) * keep * keep;
-      vx[b] = (vx[b]! + h * (SPRING * 0.5 * (ux[b - NC]! - ux[b]!) - HOME * 3 * ux[b]!)) * keep * keep;
-      vy[a] = vx[a]! * slopeT[i]!;
-      vy[b] = vx[b]! * slopeB[i]!;
-    }
-    for (let j = 1; j < ROWS; j++) {
-      for (const [o, q] of [[j * NC + 1, j * NC + 2], [j * NC + COLS - 1, j * NC + COLS - 2]] as const) {
-        vx[o] = 0;
-        vy[o] = (vy[o]! + h * (SPRING * 0.5 * (uy[q]! - uy[o]!) - HOME * 3 * uy[o]!)) * keep * keep;
-      }
-    }
-    // Hems and corners belong to the wall. Without friction one push would send them off for ever, and their neighbours after them.
-    for (let o = 0; o < NODES; o += NC) vx[o] = vy[o] = vx[o + COLS] = vy[o + COLS] = 0;
-    for (const o of [1, COLS - 1, ROWS * NC + 1, ROWS * NC + COLS - 1]) vx[o] = vy[o] = 0;
-    for (let o = 0; o < NODES; o++) {
-      ux[o]! += vx[o]! * h;
-      uy[o]! += vy[o]! * h;
-    }
-    this.apart();
-    const { rx, ry } = this.net.floor;
-    for (let o = 0; o < NODES; o++) {
-      px[o] = rx[o]! + ux[o]!;
-      py[o] = ry[o]! + uy[o]!;
-    }
+      const last = this.hand ?? { x: knead.x, y: knead.y, vx: 0, vy: 0 };
+      // A hand that jumps has been put down somewhere else.
+      const far = Math.hypot(knead.x - last.x, knead.y - last.y) > knead.r * 1.5;
+      const k = 1 - Math.pow(2, -dt / 0.03);
+      last.vx += ((knead.vx ?? (far ? 0 : (knead.x - last.x) / dt)) - last.vx) * k;
+      last.vy += ((knead.vy ?? (far ? 0 : (knead.y - last.y) / dt)) - last.vy) * k;
+      last.x = knead.x;
+      last.y = knead.y;
+      this.hand = last;
+      const take = (1 - Math.exp(-dt * 14 * knead.pull)) * 1.6;
+      this.hit(knead.x, knead.y, last.vx * take, last.vy * take, knead.r, knead.pull * 900 * dt);
+    } else this.hand = null;
+    if (ax * ax + ay * ay > 1) this.flat = false;
+    if (this.flat) return;
+    this.swing(dt, ax, ay);
+    this.add();
   }
 
-  /** The net may be squeezed, never folded: or somebody would vanish in the fold. */
-  private apart(): void {
-    const { ux, uy, floor } = this.net;
-    const { rx, ry } = floor;
-    const { vx, vy } = this;
-    for (let j = 0; j < NR; j++) for (let i = 1, o = j * NC + 1; i < COLS - 1; i++, o++) {
-      const rest = rx[o + 1]! - rx[o]!;
-      const d = ux[o + 1]! - ux[o]!;
-      const lim = d < (NEAREST - 1) * rest ? (NEAREST - 1) * rest : d > (FAREST - 1) * rest ? (FAREST - 1) * rest : d;
-      if (lim === d) continue;
-      const c = (lim - d) / 2;
-      if (i > 1) ux[o]! -= c;
-      if (i < COLS - 2) ux[o + 1]! += c;
-      vx[o] = vx[o + 1] = (vx[o]! + vx[o + 1]!) / 2;
-    }
-    for (let i = 1; i < COLS; i++) {
-      const rest = ry[NC + i]! - ry[i]!;
-      for (let j = 0, o = i; j < ROWS; j++, o += NC) {
-        const d = uy[o + NC]! - uy[o]!;
-        const lim = d < (NEAREST - 1) * rest ? (NEAREST - 1) * rest : d > (FAREST - 1) * rest ? (FAREST - 1) * rest : d;
-        if (lim === d) continue;
-        const c = (lim - d) / 2;
-        if (j > 0) uy[o]! -= c;
-        if (j < ROWS - 1) uy[o + NC]! += c;
-        vy[o] = vy[o + NC] = (vy[o]! + vy[o + NC]!) / 2;
+  private swing(dt: number, px: number, py: number): void {
+    const { shock, flow, ax, ay, bx, by, floor } = this;
+    if (dt !== this.madeFor) {
+      this.madeFor = dt;
+      for (let m = 0, o = 0; m < MX; m++) for (let n = 0; n < MY; n++, o++) {
+        const kk = (m * pi * FAST) ** 2 + (n * pi * HIGH) ** 2;
+        shock[o] = swing(kk + HOME, (DRAG + RUB * kk) / 2, dt);
+        flow[o] = swing(kk * SOFT + LAZY, SYRUP + (RUB * kk) / 2, dt);
       }
     }
+    let most = 0;
+    for (let m = 0, o = 0; m < MX; m++) for (let n = 0; n < MY; n++, o++) {
+      if (o === 0) continue;
+      const kx = m / floor.wide;
+      const ky = n / floor.high;
+      const k = 1 / Math.sqrt(kx * kx + ky * ky);
+      const [c, s] = [kx * k, ky * k];
+      // Its two parts: along the wave it squeezes, across it flows.
+      let l = c * ax[o]! + s * ay[o]!;
+      let t = s * ax[o]! - c * ay[o]!;
+      const vl = c * bx[o]! + s * by[o]!;
+      const vt = s * bx[o]! - c * by[o]!;
+      const [p, q] = [shock[o]!, flow[o]!];
+      // The road pulls at everybody at once: that moves the place where they would come to rest.
+      let rest = 0;
+      if (n === 0 && m & 1) rest = ((4 / (m * pi)) * px) / ((m * pi * FAST) ** 2 + HOME);
+      if (m === 0 && n & 1) rest = ((4 / (n * pi)) * py) / ((n * pi * HIGH) ** 2 + HOME);
+      l -= rest;
+      const l1 = p.a * l + p.b * vl + rest;
+      const l2 = p.c * l + p.d * vl;
+      const t1 = q.a * t + q.b * vt;
+      const t2 = q.c * t + q.d * vt;
+      t = t1;
+      ax[o] = c * l1 + s * t;
+      ay[o] = s * l1 - c * t;
+      bx[o] = c * l2 + s * t2;
+      by[o] = s * l2 - c * t2;
+      most = Math.max(most, Math.abs(l1), Math.abs(t1), Math.abs(l2) * 0.05, Math.abs(t2) * 0.05);
+    }
+    if (most < 0.02) this.still();
+  }
+
+  /** The sum of all waves at every node; and if it is too steep, all of them get lower. */
+  private add(): void {
+    if (this.flat) return;
+    const { floor, ux, uy, ax, ay, bx, by, sinU, cosU, fx, fy, tight, softM, softN } = this;
+    const { wide, high } = floor;
+    for (let m = 0; m < MX; m++) softM[m] = Math.exp(-(((m * pi * this.cell * BLUNT) / wide) ** 2));
+    for (let n = 0; n < MY; n++) softN[n] = Math.exp(-(((n * pi * this.cell * BLUNT) / high) ** 2));
+    for (let i = 1; i < COLS; i++) {
+      const w = floor.left[i]! * pi;
+      const [s, c] = [Math.sin(w), Math.cos(w)];
+      let [s0, s1, c0, c1] = [0, s, 1, c];
+      for (let m = 0, a = i * MX; m < MX; m++, a++) {
+        sinU[a] = i === 1 || i === COLS - 1 ? 0 : s0 * softM[m]!;
+        cosU[a] = c0 * softM[m]!;
+        const [s2, c2] = [2 * c * s1 - s0, 2 * c * c1 - c0];
+        s0 = s1;
+        s1 = s2;
+        c0 = c1;
+        c1 = c2;
+      }
+    }
+    for (let j = 0, b = 0; j < NR; j++) for (let m = 0, o = 0; m < MX; m++, b++) {
+      let x = 0;
+      let y = 0;
+      for (let n = 0, q = j * MY; n < MY; n++, o++, q++) {
+        x += ax[o]! * cosV[q]! * softN[n]!;
+        y += ay[o]! * sinV[q]! * softN[n]!;
+      }
+      fx[b] = x;
+      fy[b] = y;
+    }
+    for (let j = 0; j < NR; j++) for (let i = 1, o = j * NC + 1; i < COLS; i++, o++) {
+      let x = 0;
+      let y = 0;
+      for (let m = 0, a = i * MX, b = j * MX; m < MX; m++, a++, b++) {
+        x += fx[b]! * sinU[a]!;
+        y += fy[b]! * cosU[a]!;
+      }
+      ux[o] = x;
+      uy[o] = y;
+    }
+    // How steep is it?
+    let steep = 0;
+    const down = ROWS / high;
+    for (let j = 0; j < NR; j++) {
+      const u = j === 0 ? 0 : NC;
+      const d = j === ROWS ? 0 : NC;
+      const kv = down / (u && d ? 2 : 1);
+      for (let i = 1, o = j * NC + 1; i < COLS; i++, o++) {
+        const l = i === 1 ? 0 : 1;
+        const r = i === COLS - 1 ? 0 : 1;
+        const ku = 1 / ((floor.left[i + r]! - floor.left[i - l]!) * wide);
+        const xx = (ux[o + r]! - ux[o - l]!) * ku;
+        const yx = (uy[o + r]! - uy[o - l]!) * ku;
+        const xy = (ux[o + d]! - ux[o - u]!) * kv;
+        const yy = (uy[o + d]! - uy[o - u]!) * kv;
+        const q = xx * xx + yx * yx + xy * xy + yy * yy;
+        if (q > steep) steep = q;
+        tight[o] = -xx - yy;
+      }
+    }
+    steep = Math.sqrt(steep);
+    if (steep <= STEEP) return;
+    const k = STEEP / steep;
+    for (const f of [ax, ay, bx, by, ux, uy, tight]) for (let i = 0; i < f.length; i++) f[i]! *= k;
   }
 }

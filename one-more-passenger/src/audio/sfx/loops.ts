@@ -1,7 +1,7 @@
 import type { AudioEngine, AudioFrame, BusId } from '../engine.ts';
 import { smallness } from '../depth.ts';
 import type { TakeName } from './bank.ts';
-import { clamp, dB, lerp, smooth } from './dsp.ts';
+import { clamp, dB, lerp, num, smooth } from './dsp.ts';
 import { airflow, lungs } from './timing.ts';
 
 // Sounds that last as long as something lasts. They are small chains of nodes whose knobs the game turns every frame.
@@ -45,9 +45,9 @@ export class Loop {
     return node;
   }
 
-  /** A looping take, entered at a random place so that no two starts are the same. */
-  protected layer(take: TakeName, to: AudioNode, gain = 0, rate = 1): Layer {
-    const buffer = this.audio.bank.buffer(take, 0);
+  /** A looping take, entered at a random place so that no two starts are the same. `i`: which one, if there are several. */
+  protected layer(take: TakeName, to: AudioNode, gain = 0, rate = 1, i = 0): Layer {
+    const buffer = this.audio.bank.buffer(take, i);
     const src = this.own(new AudioBufferSourceNode(this.ctx, { buffer, loop: true, playbackRate: rate }));
     // Smaller, once and for all: whoever turns the knob for speed need not know.
     if (this.spot.level) src.detune.value = 1200 * Math.log2(smallness(this.spot.level));
@@ -59,8 +59,9 @@ export class Loop {
     return l;
   }
 
+  /** All knobs are turned here. A value that is no number leaves the knob where it is. */
   protected to(p: AudioParam, value: number, tau = 0.04): void {
-    p.setTargetAtTime(value, this.audio.now, tau);
+    if (Number.isFinite(value) && tau > 0) p.setTargetAtTime(value, this.audio.now, tau);
   }
 
   at(x: number | undefined): void {
@@ -68,10 +69,10 @@ export class Loop {
   }
 
   /** Fades out and takes itself apart. */
-  stop(fade = 0.1): void {
+  stop(wish = 0.1): void {
     if (this.dead) return;
     this.dead = true;
-    const t = this.audio.now;
+    const t = this.audio.now, fade = Math.max(0.001, num(wish, 0.1));
     this.level.gain.cancelScheduledValues(t);
     this.level.gain.setTargetAtTime(0, t, fade / 4);
     const end = t + fade * 1.6;
@@ -281,6 +282,8 @@ export class Crowd extends Loop {
   private readonly lungs: Layer;
   /** Hundreds, and the hall they are in. Only there once they are. */
   private throng: Layer | null = null;
+  /** A city: more than any hall holds. Act IV begins with 50,000. */
+  private city: Layer | null = null;
   private readonly mouth: BiquadFilterNode;
   private readonly throat: BiquadFilterNode;
   private p: Required<CrowdParams> = { people: 0, mood: 0, x: 960, width: 900 };
@@ -320,15 +323,24 @@ export class Crowd extends Loop {
     const loud = dB(lerp(-20, -10, Math.min(1.25, size))) * voice;
     const fewG = smooth(2, 7, people) * (1 - 0.75 * smooth(18, 60, people)), manyG = smooth(12, 60, people);
     const calm = Math.sqrt(1 - 0.85 * smooth(0.35, 1, m));
+    // Of a whole city one hears less, not more: it is there all the time, and the band and the shove must get over it.
+    const sinks = people > 20_000 ? dB(-6 * smooth(4.3, 5.2, Math.log10(people))) : 1;
     this.to(this.few.amp.gain, loud * fewG * calm);
     // From 150 on, the few you could tell apart sink into the many: denser and deeper, and only a little louder, because there will be 2,000.
     const mass = smooth(150, 700, people);
     if (people > 150) this.throng ??= this.layer('throng', this.mouth);
-    this.to(this.many.amp.gain, loud * manyG * calm * Math.sqrt(1 - 0.75 * mass));
+    this.to(this.many.amp.gain, loud * sinks * manyG * calm * Math.sqrt(1 - 0.75 * mass));
     if (this.throng) {
-      this.to(this.throng.amp.gain, loud * Math.sqrt(mass) * calm * 1.12);
+      this.to(this.throng.amp.gain, loud * sinks * Math.sqrt(mass) * calm * 1.12);
       this.to(this.throng.src.playbackRate, lerp(1, 0.94, smooth(500, 2000, people)) * (1 + 0.1 * m) * (0.985 + 0.03 * full));
     }
+    if (people > 20_000) {
+      // The talk sinks into something like the sea; it is wide and low, and does not grow much between a town and a million.
+      const k = smooth(4.3, 6, Math.log10(people));
+      this.city ??= this.layer('multitude', this.mouth);
+      this.to(this.city.amp.gain, loud * lerp(0.4, 0.68, k) * (0.55 + 0.75 * out));
+      this.to(this.city.src.playbackRate, lerp(1.05, 0.88, k) * (0.97 + 0.06 * full));
+    } else if (this.city) this.to(this.city.amp.gain, 0, 0.3);
     this.to(this.alarm.amp.gain, loud * smooth(0.3, 1, m) * smooth(2, 25, people) * 1.05);
     // Voices rise with worry, and sag a little as the air runs out.
     const pitch = (1 + 0.14 * m) * (0.985 + 0.03 * full);

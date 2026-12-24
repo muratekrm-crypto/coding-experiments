@@ -59,8 +59,8 @@ async function main(handed: unknown): Promise<void> {
   installTests(hook, game);
   window.claude?.hot?.snapshot?.(() => ({ save: game.game.save() }));
   // A tab may be closed at any time, and a phone never says when.
-  document.addEventListener('visibilitychange', () => document.hidden && game.keep());
-  window.addEventListener('pagehide', () => game.keep());
+  document.addEventListener('visibilitychange', () => (document.hidden ? game.leave(Date.now()) : game.back(Date.now())));
+  window.addEventListener('pagehide', () => game.leave(Date.now()));
 
   if (placard) {
     // One picture after the other, a few in each frame, and the bus shows how far it has got.
@@ -90,7 +90,11 @@ async function main(handed: unknown): Promise<void> {
     }
     placard.destroy();
     game.pause.prepare();
-  } else markReady();
+    game.back(Date.now());
+  } else {
+    markReady();
+    game.back(Date.now());
+  }
 }
 
 const hot = window.claude?.hot;

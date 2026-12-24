@@ -74,6 +74,7 @@ async function main(): Promise<void> {
   let ms = 0;
   let frames = 0;
   let knead: CrowdFrame['knead'] = null;
+  let path: { at: number[][]; r: number; seconds: number; from: number } | null = null;
   const { clock, input } = app;
   const local = (x: number, y: number): { x: number; y: number } => ({ x: (x - 960) / set.z + set.x - box.x, y: (y - 540) / set.z + set.y - box.y });
 
@@ -91,6 +92,12 @@ async function main(): Promise<void> {
     }
     pockets.length = Math.min(pockets.length, set.bubbles);
     pockets.forEach((b) => (b.y += Math.sin(clock.time * 1.7 + b.seed! * 2) * 6 * dt));
+    if (path) {
+      const u = (clock.time - path.from) / path.seconds;
+      const i = Math.max(0, Math.min(path.at.length - 1.001, u * (path.at.length - 1)));
+      const [a, b] = [path.at[Math.floor(i)]!, path.at[Math.floor(i) + 1]!];
+      pockets.splice(0, pockets.length, { x: a[0]! + (b[0]! - a[0]!) * (i % 1), y: a[1]! + (b[1]! - a[1]!) * (i % 1), r: path.r, seed: 7 });
+    }
     crowd.bubbles = pockets;
     crowd.form = set.form;
     crowd.quality = set.quality;
@@ -173,6 +180,8 @@ async function main(): Promise<void> {
     c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(px), c.width), 0, 0);
     return c.toDataURL();
   });
+  /** One bubble of radius `r` along these places in `seconds`; nothing = the usual ones. */
+  hook.action('path', (at?: number[][], r = 80, seconds = 1) => void (path = at ? { at, r, seconds, from: clock.time } : null));
   hook.action('knead', (k: CrowdFrame['knead']) => void (knead = k));
   hook.action('debug', (on: CrowdView['debug']) => void (crowd.debug = on));
   hook.action('count', () => crowd.countDrawn());

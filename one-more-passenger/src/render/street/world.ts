@@ -6,6 +6,7 @@ import { PeopleView, restRing, type Mood, type PersonDraw } from '../people.ts';
 import { GroundPlane, ROW_Y, SkyPlane, wrap, wrapPin } from './backdrop.ts';
 import { Cat, drawLaundry, drawSteam, Pigeons, type Pics } from './life.ts';
 import { dressOf, LEG } from './trip.ts';
+import type { CityLight } from './dusk/light.ts';
 import type { AtlasPlan, Belt, Extra, GarageSpec, Item, Rect, Setting, Stop, Surroundings } from './types.ts';
 
 const HOME = { x: 960, y: 540 };
@@ -29,6 +30,11 @@ export interface Moment {
   eye: { x: number; y: number };
   shadows: readonly { x: number; y: number; rx: number; ry: number }[];
   camera: { x: number; y: number; zoom: number };
+  /** Lane units driven since the last stop without coming nearer to the next. */
+  roam?: number;
+  /** And by which the next stop is further away than `way` says. */
+  lead?: number;
+  city?: CityLight | null;
   box: Rect;
   /** Only while acts change. */
   part?: Part;
@@ -113,17 +119,25 @@ export class World {
       sky: box('sky', this.sky.view),
       far: box('far', this.far.view),
       town: box('town', this.town.view),
-      row: box('row', this.row.view, this.keepers.view, this.rails.view),
+      row: box('row', this.row.view, ...(this.extra?.views ? [this.extra.views.row] : []), this.keepers.view, this.rails.view),
       lane: lane.all,
       passing: box('passing', this.passing.view),
     };
     lane.below.addChild(this.ground.view, this.things.view);
     lane.above.addChild(this.near.view);
+    if (this.extra?.views) {
+      lane.below.addChild(this.extra.views.lane);
+      lane.above.addChild(this.extra.views.front);
+    }
   }
 
   depth(name: LayerName): number {
     const { setting: s } = this;
     return { sky: 0, far: s.far.depth, town: s.town.depth, row: s.rowDepth, lane: 1, passing: s.passing.depth }[name];
+  }
+  /** Pictures that were ordered meanwhile. */
+  fresh(): Texture['source'][] {
+    return this.extra?.fresh?.() ?? [];
   }
   /** All pictures, for the GPU. */
   get sources(): Texture['source'][] {
@@ -181,7 +195,7 @@ export class World {
   // ------------------------------------------------------------------------------------------------------------- places
 
   stop(place: number): Stop {
-    return this.setting.stops[dressOf(place, this.setting.stops.length)]!;
+    return this.extra?.stop?.(place) ?? this.setting.stops[dressOf(place, this.setting.stops.length)]!;
   }
   private tail(place: number): number {
     let t = this.tails.get(place);
@@ -238,7 +252,9 @@ export class World {
     const long = this.leg * depth;
     const from = Math.floor(way + (seen.x - 2600) / long);
     const to = Math.ceil(way + (seen.x + seen.width + 3900) / long);
-    for (let k = from; k <= to; k++) yield { place: place + k, ox: (k - way) * long };
+    const roam = (this.now.roam ?? 0) * depth;
+    const lead = (this.now.lead ?? 0) * depth;
+    for (let k = from; k <= to; k++) yield { place: place + k, ox: (k - way) * long + (k > 0 ? lead : -roam) };
   }
 
   update(dt: number, m: Moment): void {
@@ -253,8 +269,10 @@ export class World {
     const lungs = 0.5 - 0.5 * Math.cos(m.breath * Math.PI * 2);
     for (const k of this.tails.keys()) if (k < m.place - 1 || k > m.place + 1) this.tails.delete(k);
 
+    this.extra?.plan?.(dt, { place: m.place, way: m.way, speed, leg: this.leg, roam: m.roam ?? 0, tail: m.tail, camera: m.camera, side: part?.side, city: m.city });
+    const hour = this.extra?.hour ?? 0;
     this.aim(m.camera, part?.low);
-    this.sky.update(m.box, t, lungs, m.strain, this.flash, m.gloom, part?.open ?? 1, part?.sunk ?? 0);
+    this.sky.update(m.box, t, lungs, m.strain, this.flash, m.gloom, part?.open ?? 1, part?.sunk ?? 0, hour);
 
     // -- who lives where. Cat, pigeons and shopkeeper change stops while both are out of sight.
     const nearest = part ? part.stop : m.place + (m.way > 0.42 ? 1 : 0);
@@ -272,7 +290,7 @@ export class World {
       this.pigeons.scatter(960);
     }
     const lane = this.span('lane');
-    const lifeX = (nearest - m.place - m.way) * this.leg;
+    const lifeX = (nearest - m.place - m.way) * this.leg + (nearest > m.place ? (m.lead ?? 0) : -(m.roam ?? 0));
     const own = { x: lane.x - lifeX, y: lane.y, width: lane.width, height: lane.height };
     this.cat.update(dt, own, { x: m.eye.x - lifeX, y: m.eye.y });
     this.pigeons.update(dt, own);
@@ -281,13 +299,14 @@ export class World {
       const seen = this.span(name);
       return {
         time: t, wind, speed, run, strain: m.strain, eye: m.eye, pics, seen, fromScreen: (x) => (x - l.x) / l.scale.x,
-        near: name === 'row' ? [...this.reach(set.rowDepth, seen)].map((s) => ({ stop: this.stop(s.place), place: s.place, x: s.ox })) : [],
+        near: name === 'row' || (name === 'lane' && this.extra?.lane) ? [...this.reach(this.depth(name), seen)].map((s) => ({ stop: this.stop(s.place), place: s.place, x: s.ox })) : [],
+        ...(part && { edge: { x: (part.edge - l.x) / l.scale.x, side: part.side } }),
       };
     };
     this.extra?.update(dt, round('row', this.pics));
 
     this.belt(this.far, 'far', set.far, run, () => this.extra?.far(this.far, round('far', this.cityPics)));
-    this.belt(this.town, 'town', set.town, run);
+    this.belt(this.town, 'town', set.town, run, () => this.extra?.town?.(this.town, round('town', this.cityPics)));
 
     // -- the row of houses, with washing and steam
     {
@@ -345,7 +364,7 @@ export class World {
       const x = i.x + ox + back(i, place);
       if (i.shade && inside(x, i.shade, lane)) shadows.push({ x: x + 14, y: i.y + 5, rx: i.shade, ry: 13 });
     }
-    this.ground.update(street, run, speed, shadows);
+    this.ground.update(street, run, speed, shadows, hour);
     this.things.begin(...wrapPin(-run, 0));
     this.near.begin();
     for (const { place, ox } of stops) {
@@ -358,14 +377,20 @@ export class World {
     }
     this.cat.draw(this.cat.running ? this.near : this.things, this.pics, lifeX, t);
     this.pigeons.draw(this.near, this.pics, lifeX);
-    this.extra?.front(this.near, round('lane', this.pics), lifeX);
+    const lanes = round('lane', this.pics);
+    this.extra?.front(this.near, lanes, lifeX);
+    this.extra?.lane?.(lanes);
     this.things.end(t);
     this.near.end(t);
 
     // -- in front of everything, half way only
     {
       const d = set.passing.depth;
-      const ox = 960 + (0.5 - m.way) * this.leg * d;
+      const far = this.leg * d;
+      let ox = (0.5 - m.way) * far;
+      // On a road that goes on and on they come by again and again.
+      if (m.roam) ox = wrap(ox - m.roam * d + far / 2, far) - far / 2;
+      ox += 960;
       const seen = this.span('passing');
       this.passing.begin(...wrapPin(-run * d, 0));
       if (speed > 0 && !m.clear && !part) {
@@ -474,6 +499,7 @@ export class World {
     this.sky.destroy();
     this.ground.destroy();
     this.keepers.destroy();
+    this.extra?.destroy?.();
     for (const v of this.own) v.destroy({ children: true });
     for (const t of this.textures) t.destroy(true);
   }

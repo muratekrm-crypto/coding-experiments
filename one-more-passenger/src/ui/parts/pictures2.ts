@@ -312,6 +312,138 @@ const piston = (p: Painter): void => {
   puff(p, -110, -46, 9);
 };
 
+// ----------------------------------------------------------------------------------------------------------------- the late ones
+
+/** The conductors' own: too short for anybody else, with a tea bag on it. Hangs from the origin, about 70 × 112. */
+const shortCord = (p: Painter): void => {
+  p.line([-34, 10, 0, 6, 36, 10], 10, { ends: [1, 1] }).line([-34, 10, 0, 6, 36, 10], 4, { ends: [1, 1], color: TIN });
+  const rope = [2, 8, -2, 34, 3, 58];
+  rod(p, rope, 8, SUNFLOWER, L);
+  for (let y = 18; y < 56; y += 9) p.line([-3, y + 3, 5, y - 2], 2.4, { ends: [0.6, 0.6], color: GOLD });
+  // The grip: a hand has worn it.
+  p.solid([-8, 56, 14, 56, 18, 66, 15, 84, 3, 90, -9, 84, -13, 66], TOMATO, L, { shade: 0.5 });
+  shine(p, [-6, 76, -6, 66, -1, 62], F);
+  // And on the same string, tied on by somebody who had no hook, a cup.
+  p.line([-26, 10, -31, 40, -28, 66], F, { ends: [1, 1] });
+  p.line(ell(-47, 82, 8, 9), 9, { closed: true }).line(ell(-47, 82, 8, 9), 3.4, { closed: true, color: PAPER });
+  p.solid([-46, 68, -10, 67, -13, 92, -20, 100, -36, 101, -43, 93], PAPER, L - 0.6, { shade: 0.4 });
+  p.solid(ell(-28, 68, 17, 5), TEA, F, { shade: 0 });
+  p.line([-40, 82, -28, 85, -16, 82], F, { ends: [0.6, 0.6], color: DEEP });
+};
+
+/** From a ship, wired down. The foot at the origin, 60 × 104. */
+const cork = (p: Painter): void => {
+  p.solid([-20, 0, -23, -22, -21, -44, 21, -44, 23, -22, 20, 0, 0, 5], TAN, L, { shade: 0.6 });
+  for (const [x, y] of [[-10, -12], [6, -8], [12, -26], [-4, -30], [-13, -34]] as const) p.blot(ell(x, y, 2.4, 1.6), WOOD);
+  p.solid([-30, -48, -32, -66, -22, -82, 0, -88, 22, -82, 32, -66, 30, -48, 0, -43], TAN, L, { shade: 0.5 });
+  p.blot(ell(10, -58, 3, 2), WOOD).blot(ell(-15, -56, 2.6, 1.8), WOOD);
+  p.solid([-24, -76, -18, -84, 0, -90, 18, -84, 24, -76, 0, -70], SUNFLOWER, M, { shade: 0.35 });
+  p.solid([0, -87, 3, -81, 9, -81, 4, -78, 6, -73, 0, -76, -6, -73, -4, -78, -9, -81, -3, -81], TOMATO, 1.6, { shade: 0, slip: 0 });
+  // The wire, twisted by a sailor.
+  for (const k of [-1, 1]) p.line([k * 22, -76, k * 27, -58, k * 20, -44], 6, { ends: [1, 1] }).line([k * 22, -76, k * 27, -58, k * 20, -44], 2.2, { ends: [1, 1], color: TIN });
+  p.line([-24, -45, 0, -39, 24, -45], 6.4, { ends: [1, 1] }).line([-24, -45, 0, -39, 24, -45], 2.4, { ends: [1, 1], color: TIN });
+  p.line(ell(4, -32, 5, 7), 6, { closed: true }).line(ell(4, -32, 5, 7), 2, { closed: true, color: TIN });
+};
+
+/** Between two poles, with a herring. The middle at the origin, 108 × 88. */
+const net = (p: Painter): void => {
+  const s = [-46, -36, 0, -28, 46, -37, 40, 6, 22, 38, -2, 46, -24, 38, -41, 8];
+  p.solid(s, mix(MINT, PAPER, 0.45), F, { shade: 0.35 });
+  within(p, s, () => {
+    for (let k = -5; k < 6; k++) {
+      p.line([k * 16 - 44, -46, k * 16, 0, k * 16 + 40, 52], F, { color: DEEP });
+      p.line([k * 16 + 44, -46, k * 16, 0, k * 16 - 40, 52], F, { color: DEEP });
+    }
+  });
+  p.line(s, M, { closed: true });
+  for (const k of [-1, 1]) rod(p, [k * 48, -46, k * 43, 12], 8, WOOD, L);
+  for (const [x, y] of [[-29, -34], [-10, -31], [10, -31], [29, -34]] as const) p.solid(ell(x, y, 7.4, 6), TOMATO, M - 0.6, { shade: 0.35 });
+  // It did not want to go to the harbour either.
+  at(2, 17, 1, (q) => {
+    q.solid([-26, 0, -14, -10, 4, -11, 18, -4, 32, -13, 30, 0, 33, 12, 18, 4, 4, 10, -14, 10], TURQUOISE, L - 0.8, { shade: 0.45 });
+    q.line([-6, -8, -2, 0, -6, 8], F, { ends: [0.5, 0.5] });
+    q.solid(ell(-15, -2.5, 4.6), PAPER, 2.4, { shade: 0 }).blot(ell(-16, -2, 2));
+  }, -0.3)(p);
+};
+
+/** Blown up and pleased with itself. Origin in the middle of its top edge, 124 × 56. */
+const skirt = (p: Painter): void => {
+  p.solid([-52, 0, 52, 0, 62, 20, 58, 38, 60, 38, 46, 46, 32, 38, 16, 47, 0, 39, -16, 47, -32, 38, -46, 46, -60, 38, -62, 20], COAL, L, { shade: 0.3 });
+  for (const x of [-46, -31, -15.5, 0, 15.5, 31, 46]) p.line([x * 0.86, 5, x * 1.12, 20, x * 1.04, 38], F, { ends: [0.5, 0.5], color: mix(COAL, PAPER, 0.42) });
+  p.solid(rrect(-56, -9, 112, 15, 6), SUNFLOWER, L - 0.8, { shade: 0.4 });
+  for (const x of [-42, -21, 0, 21, 42]) p.line([x - 4, 4, x + 4, -7], 5.4, { ends: [1, 1], color: COAL });
+};
+const skirtBlows = (p: Painter): void => {
+  for (const [x, y, r] of [[-54, 52, 9], [-22, 58, 7.5], [16, 57, 9], [52, 52, 8]] as const) puff(p, x, y, r);
+  skirt(p);
+};
+
+/** The bell to the left, on its foot at the origin. 124 × 84. */
+const foghorn = (p: Painter): void => {
+  p.solid(rrect(4, -22, 34, 22, 4), DEEP, M + 0.6, { shade: 0.4 });
+  p.solid([-34, -56, 6, -50, 46, -47, 46, -23, 6, -22, -34, -14], TOMATO, L, { shade: 0.55 });
+  p.solid(ell(47, -35, 9, 14), DEEP_RED, M, { shade: 0.3 });
+  p.solid([-32, -59, -58, -76, -64, -36, -58, 3, -32, -12, -28, -36], SUNFLOWER, L, { shade: 0.5 });
+  p.solid(ell(-59, -36, 13, 38), COAL, L - 0.6, { shade: 0 });
+  p.line(arc(-59, -36, 13, 38, 0.6, 2.4, 8), F, { ends: [0.3, 0.3], color: GOLD });
+  p.line([-14, -53, -14, -19], 10, { ends: [1, 1] }).line([-14, -53, -14, -19], 4.4, { ends: [1, 1], color: SUNFLOWER });
+  shine(p, [2, -43, 34, -41], F + 0.4);
+  // A gull lives on it, and is deaf.
+  p.solid([10, -52, 16, -66, 32, -64, 44, -70, 38, -54, 24, -48], PAPER, M, { shade: 0.35 });
+  p.solid(ell(13, -70, 8.4, 8), PAPER, M, { shade: 0.2 }).solid([6, -71, -5, -67, 6, -65], SUNFLOWER, F, { shade: 0 }).blot(ell(11, -71.5, 1.8));
+};
+
+/** A mitten, singed. Hangs from its loop at the origin, 76 × 108. */
+const glove = (p: Painter): void => {
+  p.line(ell(16, 7, 6, 8), 7, { closed: true }).line(ell(16, 7, 6, 8), 2.6, { closed: true, color: TOMATO });
+  const s = [-20, 34, 24, 32, 30, 58, 28, 84, 16, 104, -4, 106, -17, 94, -20, 78, -32, 84, -43, 74, -40, 60, -24, 50];
+  p.solid(s, TURQUOISE, L, { shade: 0.55 });
+  within(p, s, () => {
+    for (let k = -3; k < 6; k++) p.line([k * 17 - 30, 30, k * 17 + 24, 110], 2.6, { color: DEEP }).line([k * 17 + 30, 30, k * 17 - 24, 110], 2.6, { color: DEEP });
+    p.blot([10, 112, 6, 98, 14, 92, 24, 88, 34, 78, 38, 100], COAL);
+  });
+  p.line(s, L, { closed: true });
+  // Somebody has sewn a heart on it.
+  p.solid([4, 88, -9, 74, -7, 64, 0, 63, 4, 68, 8, 63, 15, 64, 17, 74], TOMATO, M - 0.4, { shade: 0.35 });
+  p.solid(rrect(-25, 15, 54, 20, 6), PAPER, L - 0.6, { shade: 0.35 });
+  for (const x of [-15, -3, 9, 21]) p.line([x, 19, x - 1, 31], F, { ends: [0.6, 0.6], color: TOMATO });
+};
+
+/** On its foot at the origin, spout to the left. 72 × 112. */
+const siphon = (p: Painter): void => {
+  p.solid([-24, -4, -27, -40, -20, -60, -9, -72, 9, -72, 20, -60, 27, -40, 24, -4, 0, 1], GLASS, L, { shade: 0.35 });
+  const water = [-23, -6, -26, -40, 0, -44, 26, -41, 23, -6, 0, -2];
+  p.solid(water, MINT, F, { shade: 0.45, slip: 0.2 });
+  for (const [x, y, r] of [[-12, -16, 4.4], [4, -24, 5.4], [13, -12, 3.6], [-5, -34, 3.6], [15, -33, 3]] as const) p.line(ell(x, y, r), 2.4, { closed: true, color: PAPER });
+  p.line([0, -74, 0, -10], 2.6, { ends: [1, 1], color: DEEP });
+  for (const k of [-1, 1]) p.line([k * 25, -22, k * 8, -58], 2, { ends: [0.4, 0.4], color: DEEP });
+  p.solid(rrect(-13, -91, 26, 20, 5), TIN, L - 0.6, { shade: 0.5 });
+  rod(p, [-10, -84, -28, -84, -33, -72], 8, TIN, M + 0.6);
+  p.line([6, -91, 18, -103, 34, -98], 12, { ends: [1, 1] }).line([6, -91, 18, -103, 34, -98], 5.4, { ends: [1, 1], color: TOMATO });
+  p.solid(ell(0, -95, 8, 6), TOMATO, M, { shade: 0.3 });
+  for (const [x, y, r] of [[-37, -61, 3.2], [-43, -53, 2.6], [-35, -50, 3.6]] as const) p.solid(ell(x, y, r, r * 1.3), MINT, 2.4, { shade: 0 });
+  shine(p, [-17, -48, -13, -59, -7, -66], F);
+};
+
+/** A square of parquet, and what one does on it. The middle at the origin, 116 × 96. */
+const ballroom = (p: Painter): void => {
+  const s = [-34, -30, -34, -30, 40, -34, 40, -34, 56, 30, 56, 30, -56, 34, -56, 34];
+  p.solid(s, GOLD, L, { shade: 0.35 });
+  within(p, s, () => {
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) if ((i + k) % 2) {
+      const [y0, y1] = [-34 + i * 17, -34 + (i + 1) * 17];
+      const x = (u: number, y: number): number => (u - 2) * (20 + ((y + 34) / 68) * 9);
+      p.blot([x(k, y0), y0, x(k, y0), y0, x(k + 1, y0), y0, x(k + 1, y0), y0, x(k + 1, y1), y1, x(k + 1, y1), y1, x(k, y1), y1, x(k, y1), y1], WOOD);
+    }
+    p.line([-44, 22, -20, -22], 5, { ends: [0.3, 0.3], color: PAPER }).line([-30, 26, -14, -6], F, { ends: [0.3, 0.3], color: PAPER });
+  });
+  p.line(s, L, { closed: true });
+  // A pair of shoes that is dancing already, and a tin of wax.
+  for (const [x, y, rot, c] of [[-6, -6, -0.5, COAL], [15, 7, 0.35, COAL]] as const) at(x, y, 1, (q) => { q.solid([-6, -14, 5, -15, 8, -2, 6, 13, -1, 17, -8, 12, -9, -2], c, F, { shade: 0 }).solid(ell(-1, -8, 4.6, 5.6), TOMATO, 2, { shade: 0 }); shine(q, [2, 4, 1, 10], F); }, rot)(p);
+  p.line(arc(3, 0, 32, 20, 3.7, 5.6, 8), F + 0.6, { ends: [0.4, 1], color: TOMATO });
+  p.solid([-54, 6, -28, 5, -28, 25, -54, 27], TOMATO, M + 0.6, { shade: 0.4 }).solid(ell(-41, 6, 13.4, 5.4), STRAW, M - 0.4, { shade: 0.2 });
+};
+
 // ----------------------------------------------------------------------------------------------------------------------------- list
 
 export const PICTURES2: Readonly<Record<string, PartPicture>> = {
@@ -335,5 +467,13 @@ export const PICTURES2: Readonly<Record<string, PartPicture>> = {
   organ: { hang: hung(at(0, 122, 0.72, organ), -28, 46, 30, 44), bolt: { turn: false, box: [-128, -164, 6, 12], draw: at(-62, 6, 1, organ) } },
   hose: { hang: hung(at(4, 76, 0.94, hose), -4, 34), bolt: { anchor: 'cab.window', turn: false, box: [-58, 40, 62, 164], draw: at(0, 104, 0.94, hose) } },
   piston: { hang: hung(at(4, 118, 0.8, piston, Math.PI / 2), -14, 28, 16, 28), bolt: { anchor: 'rear.top', turn: false, box: [-168, 50, -24, 156], draw: at(-38, 112, 1, piston, -0.12) } },
+  cord: { hang: hung(at(4, 16, 0.94, shortCord), -26, 24, 34, 24), bolt: null },
+  cork: { hang: hung(at(0, 116, 0.98, cork, 0.06), -12, 32, 18, 32), bolt: null },
+  net: { hang: hung(at(0, 70, 0.98, net), -46, 28, 46, 28), bolt: null },
+  skirt: { hang: hung(at(0, 46, 0.96, skirtBlows), -44, 40, 44, 40), bolt: null },
+  foghorn: { hang: hung(at(4, 116, 0.92, foghorn), -40, 46, 44, 52), bolt: { anchor: 'roof.mid', box: [66, -92, 208, 14], draw: at(142, 2, 1, foghorn) } },
+  glove: { hang: hung(at(-10, 6, 1, glove), 6, 8), bolt: null },
+  siphon: { hang: hung(at(2, 119, 0.94, siphon), -8, 32, 20, 26), bolt: null },
+  ballroom: { hang: hung(at(0, 74, 0.94, ballroom), -32, 46, 38, 42), bolt: null },
   strip: { hang: hung(strip, -10, 24), bolt: null },
 };

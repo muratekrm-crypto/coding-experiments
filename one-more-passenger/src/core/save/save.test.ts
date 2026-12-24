@@ -52,7 +52,7 @@ const kneading = (seed: number, most: number): Game => {
 };
 
 test('the saves that players have are read, lack nothing, and go on: in the game as it is shown, and into the next acts', () => {
-  assert.ok(OLD.length >= 24);
+  assert.ok(OLD.length >= 27);
   for (const { name, text } of OLD) {
     const was = JSON.parse(decode(text.trim().split('.')[2]!)) as { v: number; state: Loose };
     assert.equal(`v${was.v}`, name.slice(0, 2));
@@ -67,7 +67,13 @@ test('the saves that players have are read, lack nothing, and go on: in the game
       if (was.v < 4) assert.deepEqual([state.stats.dives, state.stats.folds, state.layers['inside']], [0, 0, undefined], name);
       else assert.deepEqual(state.layers['inside'], was.state['layers'].inside, name);
       if (was.v < 5) assert.deepEqual([state.stats.giants, state.layers['city']], [0, undefined], name);
-      if (was.state['layers'].dough) assert.deepEqual(state.layers['dough'], was.state['layers'].dough, name);
+      const before = was.state['layers'].dough;
+      if (before) {
+        const now = state.layers['dough'] as unknown as Loose;
+        // Since version 6 air can fly, and somebody counts how long nobody has touched anything. Nobody has a hand in the dough after that.
+        const pockets = before.pockets.map((p: Loose) => ({ ...p, fly: 0 }));
+        assert.deepEqual(now, was.v < 6 ? { ...before, pockets, palm: null, idle: 0 } : before, name);
+      }
       play(read.game, new SteadyHand(1), { most: 70 });
       read.game.tamper((_s, w) => assert.deepEqual(faults(w), [], name));
       // Whoever has had a hundred aboard already gets into the belly with the next trip, as soon as there is one; and whoever has had two thousand, to the stop in it; and with fifty thousand, to the city.
@@ -115,8 +121,8 @@ test('in Act II as well: with a hand in the dough, air on its way out, and condu
     const game = kneading(round, dice.range(10, 60));
     // Until there is something going on in the belly, each time something else.
     const wanted = (['hand', 'leaving', 'pockets', 'mood'] as const)[round % 4]!;
-    const there = (): boolean => (wanted === 'hand' ? !!game.belly!.hand : wanted === 'mood' ? game.mood !== null && game.bus.phase === 'board' : game.belly![wanted].length > 0);
     const next = (['wasp', 'bridge', 'tunnel'] as const)[(round >> 2) % 3]!;
+    const there = (): boolean => (wanted === 'hand' ? !!game.belly!.hand : wanted === 'mood' ? game.mood?.id === next && game.bus.phase === 'board' : game.belly![wanted].length > 0);
     if (wanted === 'mood') game.tamper((s) => ([s.best, s.moods.seen] = [900, Object.fromEntries([...WHOLE.moods.keys()].filter((id) => id !== next).map((id) => [id, 1]))]));
     play(game, new SteadyHand(2), { until: there, most: 400 });
     assert.ok(there(), wanted);
@@ -130,6 +136,28 @@ test('in Act II as well: with a hand in the dough, air on its way out, and condu
     assert.equal(copy.save(), game.save());
   }
   assert.deepEqual([...seen].sort(), ['bridge', 'hand', 'leaving', 'pockets', 'tunnel', 'wasp']);
+});
+
+test('a save with a dent can often be mended; whatever comes out of it is complete and possible', () => {
+  const text = later().save();
+  const head = 'OMP.0000000.'.length;
+  let mended = 0;
+  const n = 150;
+  for (let i = 0; i < n; i++) {
+    const at = head + Math.floor(((i + 0.5) / n) * (text.length - head));
+    const dent = text.slice(0, at) + (text[at] === 'E' ? 'F' : 'E') + text.slice(at + 1);
+    if (dent === text) continue;
+    const load = Game.load(dent);
+    assert.ok(!load.ok && load.why === 'damaged');
+    const read = Game.mend(dent);
+    if (!read.ok) continue;
+    mended++;
+    read.game.tamper((_s, w) => assert.deepEqual(faults(w), []));
+    play(read.game, new SteadyHand(1), { most: 5 });
+  }
+  assert.ok(mended > n * 0.1, `${mended} of ${n}`);
+  assert.ok(!Game.mend(text.slice(0, text.length / 2)).ok && !Game.mend('two loaves').ok && !Game.mend('').ok);
+  assert.ok(Game.mend(text).ok);
 });
 
 test('the text may be broken into lines, quoted and padded on its way', () => {

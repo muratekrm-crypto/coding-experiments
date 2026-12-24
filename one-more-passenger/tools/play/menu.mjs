@@ -1,6 +1,6 @@
 // The visor in the real game: every knob, lever and paper on it, by mouse and by keys. The street waits meanwhile; a bad save is refused;
 // a good one brings the old bus back; the licence must be held until it is torn.
-import { expect, ready, sameBus, shove } from './lib.mjs';
+import { expect, ready, reload, sameBus, shove } from './lib.mjs';
 
 export default async (page, h) => {
   const menu = async () => (await h.state()).menu;
@@ -12,7 +12,7 @@ export default async (page, h) => {
     await h.mouse.up();
     await h.step(500);
   };
-  const text = () => h.eval(() => document.querySelector('textarea')?.value ?? null);
+  const field = () => h.eval(() => document.querySelector('textarea')?.value ?? null);
 
   await h.do('reach', 34, 5);
   await ready(h);
@@ -63,7 +63,7 @@ export default async (page, h) => {
   // The save as text.
   await click('export');
   expect((await menu()).page === 'export', 'the card shows the save');
-  const save = await text();
+  const save = await field();
   expect(save && save.length > 200, 'as text');
   await h.pageShot('t17/play/menu-export.jpg');
   await click('no');
@@ -131,5 +131,60 @@ export default async (page, h) => {
   sameBus(s, 'on the new bus');
   // The old one is still in the second drawer.
   expect(JSON.parse(await h.eval(() => JSON.stringify(Object.keys(localStorage)))).includes('omp.save.before'), 'the old bus is kept in the second drawer');
-  console.log('the visor: fine');
+
+  // The tag under the visor: the bus before this one, and it can be brought back. Then the new one hangs there.
+  const drawer = (key, value) => h.eval(([k, v]) => (v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v)), [key, value]);
+  const lookUp = async () => {
+    await h.key.press('Escape', 40);
+    await h.step(900);
+    return menu();
+  };
+  const bring = async (name) => {
+    await click('before');
+    expect((await menu()).page === 'before', 'the tag opens a paper');
+    await h.shot(`t39/menu-${name}.jpg`);
+    await click('go');
+    expect((await menu()).page === 'done', `it is brought back: ${(await menu()).message}`);
+    await h.key.press('Escape', 40);
+    await h.step(900);
+    return h.state();
+  };
+  let m = await lookUp();
+  expect(m.before?.kind === 'whole' && m.before.best === old.best, `the tag knows the old bus: ${JSON.stringify(m.before)}`);
+  await h.shot('t39/menu-tag.jpg');
+  s = await bring('whole');
+  expect(s.game.best === old.best, 'the torn bus is back');
+  sameBus(s, 'after it was brought back');
+
+  // A save that was damaged in the drawer.
+  const good = await h.do('save');
+  // Its sum is wrong, and all of it is there; how often a dent is that harmless, the tests of the core know.
+  const dent = (text) => text.replace(/^OMP\.\w+/, 'OMP.0000000');
+  const broken = [];
+  for (const [name, text, kinds] of [['dented', dent(good), ['mended']], ['cut', good.slice(0, good.length / 2), ['copy']], ['wreck', 'OMP.0000000.xyz', ['wreck']]]) {
+    if (name === 'wreck') await h.eval(() => localStorage.removeItem('omp.save.good'));
+    else await drawer('omp.save.good', good);
+    // Last of all, whatever the page itself writes as it goes away.
+    await h.eval((v) => {
+      for (const [who, what] of [[window, 'pagehide'], [document, 'visibilitychange']]) who.addEventListener(what, () => localStorage.setItem('omp.save', v));
+    }, text);
+    await reload(page, h);
+    s = await h.state();
+    expect(s.game.best < 12, `${name}: a new bus for now`);
+    m = await lookUp();
+    broken.push(`${name}: ${m.before?.kind}`);
+    expect(kinds.includes(m.before?.kind), `${name}: ${JSON.stringify(m.before)}`);
+    if (name === 'wreck') {
+      await click('before');
+      expect((await field()) === text, 'of a wreck there is the text');
+      await h.pageShot('t39/menu-wreck.jpg');
+      await click('no');
+      await h.key.press('Escape', 40);
+      await h.step(800);
+    } else {
+      s = await bring(name);
+      expect(s.game.best === old.best, `${name}: the old bus is back, ${s.game.best} for ${old.best}`);
+    }
+  }
+  console.log(`the visor: fine; ${broken.join(', ')}`);
 };

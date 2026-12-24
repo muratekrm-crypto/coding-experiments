@@ -104,13 +104,17 @@ heights; the belly counts as `AIR.long` = 2.4 times as long as high, whatever it
 | `leaving` | On their way out: they stay where they are and shrink, `done` 0..1; `vent` is its number, or null = through the door |
 | `vents` | Places along the roof, one for each level of the part `vent`. The player may drag them: `place {vent, x}` |
 | `hand` | Where the hand really is (it follows the mouse as fast as an arm can) and how deep, `press` 0..1. `reach` = how far it is felt |
-| `gives` | How willing the dough is: 1 while they breathe in, 0.22 while they breathe out. The hand should feel and look different |
+| `gives` | How willing the dough is: 1 while they breathe in, 0.22 while they breathe out (more with the oven glove). The hand should feel and look different |
+| `relief` | Seconds until the conductors pull their own cord, or null while they have none or somebody is there |
 | `air` | Share of the room that is air. Somewhere on the picture this must be plain, for it is what one loses |
 | `crew` | One entry per conductor: `who`, and in how many bars they shove again (`inBars`; null = they rest) |
 
 **The hand.** `knead {x, y, force?}` puts it in or moves it, on every mouse move; `lift` takes it out. There is one hand: with somebody at the door
 the answer is `hand-full`, and whoever takes somebody to the door has let go of the dough. Pockets go *away* from the hand and along with it, so
 one presses behind them, on the side away from the exit. Pressing while they breathe out shakes the bus (`shock.knead`) and moves little.
+A hand that goes *through* or close past a pocket, at more than `AIR.swipe.from`, sends it on in that direction: `swipe` in `air.ts` looks at the whole
+way since the last step, so no drag is too quick for it. The pocket flies for `AIR.swipe.seconds`; `AIR.swipe.aim` bends its way to a vent or door that lies
+ahead, and while they breathe out it gets `onExhale` of the speed. The picture has to send the last place of the mouse before `lift`.
 
 **Events**, besides those of Act I (sizes 0..1 are for eye and ear, 1 = a tenth of the room; `pfft`, `pocket`, `whistle`, `shout`, `boards` of the
 sound take them as they are):
@@ -119,12 +123,23 @@ sound take them as they are):
 |---|---|
 | `gifts` | Just before `act`: the mechanic bolts on what was left of the old wall (`parts`), and the hundredth passenger stays as the first conductor |
 | `air` | A shove has dragged air in at `opening`: a new pocket, or `into` one that is there |
-| `merged` | `gone` is now part of `pocket` |
-| `pfft` | It is getting out, for `seconds`: `vent` or null, `coins` for it, `mine` = the hand has pressed it (without that hardly anybody laughs). `aired` when it is over |
+| `merged` | `gone` is now part of `pocket`; `coins` if the soda siphon pays for it |
+| `flick` | The hand has sent `pocket` on: from `x, y` towards `dx, dy` (length 1), `hard` 0..1, `well` = they breathe in, `to` = the vent it is aimed at, -1 the door, null nowhere |
+| `mustered`, `waltz` | The foghorn has all conductors shove (`men`); the ballroom floor turns everybody once, `from` = the part |
+| `relief` | Nobody is there: the conductors have pulled away with `people`. The usual events of the trip follow |
+| `sack` | What they took in `hours` with the page closed: `coins`, already in the purse |
+| `pfft` | It is getting out, for `seconds`: `vent` or null, `coins` for it, `mine` = the hand has pressed it (without that hardly anybody laughs), `cork` = the champagne cork has gone with it. `aired` when it is over |
 | `crew` | A conductor (`who`) has shoved; the shove itself came just before as `shoved` with `by: 'crew'`. `together` = on the whistle. They bring people from further back, **not from the queue** |
 | `piston`, `pinned`, `plugged`, `scrum`, `placed` | The piston knocks; a pocket has burst instead of the bus; children have crawled into one; a team pushes from inside; a vent has moved |
 
 `shoved` may also come from `by: 'tunnel'` (the echo; it takes somebody from the queue).
+
+**Nobody there.** The part `cord` (Second cord) lets the conductors pull away after 20 s without a hand, at a safe load, and sell every ticket twice; a
+trip that the player has begun pays as ever. `here` says that somebody is there: the picture sends it when the mouse or a key moves, at most now and then.
+`away {seconds}` comes once, after the page was closed or hidden for that long; `AWAY` (`data/act2.ts`) says what the sack holds, about 6 usual trips
+at most. Seconds come from the picture, for the core has no clock of the wall. Neither makes a record, and neither works in Acts III and IV.
+
+**Triggers.** Parts may go off `on: 'press'`: air that the player's hand has pressed out. `'pfft'` is all air, also what finds its own way.
 
 **People.** `family` 4, `team` 11, `party` 25, `brass` 40: one entry in the queue, one in the hand, one shove; `party.people` says how many to draw.
 From the part `revolving` on, single people come by the armful, too. Doors: `gangway` (behind the cab) is new, with the part `second-belly`.
@@ -315,6 +330,7 @@ or loaded game, without a word about how it came to be), `note(event)`, `frame(d
 | `speech.ts`, `lessons.ts`, `title.ts` | Bubbles, the five lines of chalk, and when each sign comes in |
 | `finale.ts`, `cloth.ts` | The hundredth, and the open road after it |
 | `pause.ts`, `settings.ts`, `store.ts`, `placard.ts` | The menu's place, the knobs, the drawer, the loading picture |
+| `before.ts` | The bus before: what the drawer still has of a save that broke (`omp.save.before`), or of the last that was whole (`omp.save.good`, written at each start of the page), and whether `Game.mend` can read it. The pause menu shows it on a tag; whoever takes it back puts the present bus into the drawer instead. `omp.left` is when the page was left, for the sack |
 
 In a step of the clock: pilot, core, hand, crowd, bodies. In a frame: stage, show and speech, signs, hand, effects, sound. While the menu is
 open no time passes for any of them. `stage.warp` alone makes time slow or stand still; the core never knows.

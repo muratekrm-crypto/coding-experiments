@@ -1,7 +1,8 @@
 import { hash, Rng } from '../../engine/rng.ts';
 import type { AudioEngine, AudioFrame } from '../engine.ts';
-import { clamp, dB } from '../sfx/dsp.ts';
+import { clamp, dB, num } from '../sfx/dsp.ts';
 import { ACT_1 } from './act1.ts';
+import { CREDITS } from './credits.ts';
 import { arrange, cadence, ruleOf, seats, type Inner, type Mood, type Place, type Play } from './arrange.ts';
 import { Band } from './band.ts';
 import { AHEAD, Conductor, phaseAt, Timeline } from './conductor.ts';
@@ -12,6 +13,8 @@ import { compile, levelOf, type Chair, type Scene, type Song, type SongText } fr
 export { ACT_1 } from './act1.ts';
 export { ACT_2 } from './act2.ts';
 export { ACT_3 } from './act3.ts';
+export { ACT_4 } from './act4.ts';
+export { CREDITS } from './credits.ts';
 export { CHAIRS, compile, type Chair, type Scene, type SongText } from './song.ts';
 export type { Inner, Mood, Place, Play } from './arrange.ts';
 
@@ -49,6 +52,13 @@ export interface MusicState extends Partial<Mood> {
  *
  * How near each of them is follows from `Sfx.dive`.
  *
+ * Act IV: a district is a colour of the one song, and the band gets in like everybody else. When the city is empty there is one lute.
+ *
+ *   music.play(ACT_4);
+ *   music.set({ scene: 'board', fill, strain, scream, district: city.district, gone: 1 - city.outside / 950_000 });
+ *   music.end(1.2);                                        // `ending` with stage `empty`: the music stops
+ *   music.credits();                                       // a song of all four acts, once through, by its own clock; then `music.over` is true
+ *
  * Needs nothing else: it runs inside `audio.update`. The breath may change its pace at any time. If it stands still, as in a menu,
  * the band goes on at the last pace; `audio.pause(true, 1)` keeps it audible there.
  */
@@ -75,6 +85,8 @@ export class Music {
   private restart = false;
   /** Audio time until which the band lies on the floor. */
   private down = -1;
+  /** The last bar of a song that ends has been written. */
+  private finished = false;
   private lastHey = -10;
   /** Strain as the band feels it: quick to worry, slow to calm down, or every shove would make it change its mind. */
   private felt = 0;
@@ -108,6 +120,8 @@ export class Music {
     if (s.streak !== undefined) m.streak = s.streak;
     const cries = (): string => (m.inside ?? []).map((i) => (i.scream ? 1 : 0)).join(''), was = cries();
     if (s.inside !== undefined) m.inside = s.inside.slice(0, 2).map((i) => ({ fill: clamp(i.fill), strain: clamp(i.strain), scream: i.scream ?? false }));
+    if (s.district !== undefined) m.district = s.district;
+    if (s.gone !== undefined) m.gone = clamp(s.gone);
     m.scene = scene;
     m.scream = scream && scene === 'board';
     if (!this.on) this.on = true;
@@ -188,7 +202,19 @@ export class Music {
     this.coming = compile(song);
     this.intro = [...intro];
     this.kit.prefer(song.needs);
-    if (!this.on) this.change();
+    if (!this.on || this.finished) this.change();
+  }
+
+  /** The song under the names: everybody who has ever played, one act after the other, and a proper end. Whatever was going on stops. About two minutes; see `over`. */
+  credits(): void {
+    this.end(0.1);
+    this.play(CREDITS, []);
+    this.set({ scene: 'ride', fill: 1, strain: 0, streak: 0, scream: false, inside: [], district: null, gone: 0 });
+  }
+
+  /** A song that `ends` has done so, and its last note is gone. Until the next `set`. */
+  get over(): boolean {
+    return this.finished && this.band !== null && this.timeline.size === 0 && this.band.notes === 0;
   }
 
   /** For listening to single players; null = all. */
@@ -200,7 +226,7 @@ export class Music {
   end(fade = 0.3): void {
     this.on = false;
     if (!this.band) return;
-    this.stop(fade / 3);
+    this.stop(Math.max(0.003, num(fade, 0.3)) / 3);
     this.playing = null;
     this.places.clear();
   }
@@ -223,7 +249,7 @@ export class Music {
   private open(): Band {
     if (!this.band) {
       this.band = new Band(this.audio, this.kit, this.rng.fork('band'));
-      this.band.dress(this.song.text.tonic, this.song.text.tone, this.song.text.toys !== undefined);
+      this.band.dress(this.song.text.tonic, this.song.text.tone, this.song.text.toys !== undefined, this.song.text.colours !== undefined);
     }
     return this.band;
   }
@@ -235,7 +261,8 @@ export class Music {
     this.places.clear();
     for (const t of Object.values(this.turn)) Object.assign(t, { part: -1, pass: 0 });
     this.playing = null;
-    this.band?.dress(this.song.text.tonic, this.song.text.tone, this.song.text.toys !== undefined);
+    this.finished = false;
+    this.band?.dress(this.song.text.tonic, this.song.text.tone, this.song.text.toys !== undefined, this.song.text.colours !== undefined);
   }
 
   private update(f: AudioFrame): void {
@@ -251,8 +278,15 @@ export class Music {
       const f = this.feltIn[k] ?? 0;
       return f + (i.strain - f) * (1 - Math.exp(-dt / (i.strain > f ? 0.3 : 1.6)));
     });
-    const smooth = c.follow(audio.breath, f.time, now, audio.time, audio.latency);
+    // The credits breathe by themselves: a breath that stands still is a band that goes on without it.
+    const { ends, bar } = this.song.text;
+    if (ends) c.alone();
+    let smooth = c.follow(ends ? { phase: 0, period: bar, exhale: LONG / EIGHTHS } : audio.breath, f.time, now, audio.time, audio.latency);
+    // Somebody counts in, and they begin at the beginning.
+    const begins = ends === true && this.playing === null && !this.finished;
+    if (begins) (c.pos = Math.ceil(c.pos) + 1 - 0.1 / c.bar), (smooth = false);
     if (!smooth && this.down < 0) this.jumped();
+    if (begins) (this.from = Math.ceil(c.pos)), (this.next = this.from * 2);
     this.hurry();
     if (this.down >= 0) {
       // On the floor. The first bar line after the shock is the count-in.
@@ -267,9 +301,11 @@ export class Music {
     for (;;) {
       const bar = Math.floor(this.next / 2), half = (this.next % 2) as 0 | 1;
       const start = c.at(bar, half ? LONG : 0);
-      if (c.when(start, audio.time) > now + AHEAD + 0.1) break;
+      if (!(c.when(start, audio.time) <= now + AHEAD + 0.1)) break;
       // In a rush the next bar only seems near.
       if (this.rushed >= 0 && bar > c.pos) break;
+      if (this.song.text.ends && half === 0 && this.last(bar)) this.finished = true;
+      if (this.finished) break;
       this.write(bar, half);
       this.next++;
     }
@@ -363,7 +399,7 @@ export class Music {
     else if (this.intro.length > 0 && !this.coming) p = { section: song.sections[this.intro.shift()!]!, bar: 0, pass: 0, count: bar, all: true, intro: true };
     else if (before && this.playing === mood.scene && before.bar + 1 < before.section.bars) p = { ...before, bar: before.bar + 1, count: bar };
     else {
-      const t = this.turn[mood.scene], form = ruleOf(song, mood.scene).form;
+      const t = this.turn[mood.scene], { lone } = song.text, form = lone && mood.scene === 'board' && (mood.gone ?? 0) >= lone.from ? lone.form : ruleOf(song, mood.scene).form;
       t.part++;
       if (t.part >= form.length) (t.part = 0), t.pass++;
       p = { section: song.sections[form[t.part]!]!, bar: 0, pass: t.pass, count: bar };
@@ -371,6 +407,12 @@ export class Music {
     this.playing = mood.scene;
     this.places.set(bar, p);
     return p;
+  }
+
+  /** Is there nothing on the page before `bar`? */
+  private last(bar: number): boolean {
+    const before = this.places.get(bar - 1), { scene } = this.mood;
+    return before !== undefined && before.bar + 1 >= before.section.bars && this.turn[scene].part + 1 >= ruleOf(this.song, scene).form.length;
   }
 
   private write(bar: number, half: 0 | 1): void {

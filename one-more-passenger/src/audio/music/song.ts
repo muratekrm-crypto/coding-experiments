@@ -1,16 +1,38 @@
 import type { KitName } from './kit.ts';
+import type { BellName } from './street.ts';
 import { beat, chord, cents, EIGHTHS, harmony, line, LONG, ScoreError, type Harmony, type Hit, type Line, type Mode, type Note } from './score.ts';
 
 /**
  * Who may sit in the band. An act fills the chairs it wants (`joins`) and says how they sound (`tone`). `box` is the accordion with
  * the tune, `pad` the one that holds chords; `sea` is no player at all: gulls and the ferry.
  */
-export const CHAIRS = ['lute', 'reed', 'bass', 'pad', 'drum', 'jingle', 'hands', 'voices', 'box', 'mandolin', 'tuba', 'sea', 'comb', 'uke', 'felt', 'speck'] as const;
+export const CHAIRS = ['lute', 'reed', 'bass', 'pad', 'drum', 'jingle', 'hands', 'voices', 'box', 'mandolin', 'tuba', 'sea', 'comb', 'uke', 'felt', 'speck', 'brass', 'kanun', 'extra', 'bell'] as const;
 export type Chair = (typeof CHAIRS)[number];
 /** Act III: `comb` (music box), `uke` (a doll's lute) and `felt` (its drum) play in the belly, `speck` in the bus in there. All others in the street. */
+/** Act IV: the brass, the zither, and whatever the district beats time with, on something without a note (`extra`) and on something with one (`bell`). They only come for a song with `colours`. */
+export const CITY_CHAIRS: ReadonlySet<Chair> = new Set<Chair>(['brass', 'kanun', 'extra', 'bell']);
 export const levelOf = (who: Chair): 0 | 1 | 2 => (who === 'speck' ? 2 : who === 'comb' || who === 'uke' || who === 'felt' ? 1 : 0);
 /** Who can have the tune. */
 export type Leader = 'lute' | 'reed' | 'box' | 'mandolin' | 'tuba';
+
+/**
+ * What a district does to the song (Act IV): the page stays the same, but somebody else has the tune, and the neighbours join in. A colour takes over the pages that belong to
+ * the accordion; the others belong to whoever is written there.
+ */
+export interface Colour {
+  lead: Leader | 'kanun' | 'brass';
+  /** Octaves, for a leader who lives on another floor. */
+  oct?: number;
+  /** Everybody else plays this much softer, 0..1, but for the long beat: a campus is asleep. */
+  hush?: number;
+  /** Takes the notes short, slides into them, or leans on them with a turn. */
+  manner?: 'short' | 'slide' | 'turn';
+  /** Drums of the neighbours: a groove, and what each of its letters is here. It comes on top of the band's own. */
+  layer: string;
+  kit: Partial<Record<string, KitName>>;
+  /** Notes of the chord of the moment on something that rings: [eighth, which note, counted upwards]. Or the tune itself, an octave up. */
+  bell?: { take: BellName | 'comb'; figure: readonly (readonly [number, number])[] | 'tune' };
+}
 
 /** `title` also serves as idle, `shop` also as pause. */
 export type Scene = 'title' | 'board' | 'ride' | 'shop';
@@ -49,6 +71,10 @@ export interface SectionText {
   groove?: string;
   /** Bars with accordion, such as '00001111'. Default: all. */
   pad?: string;
+  /** A colour of its own, wherever the bus is. */
+  colour?: string;
+  /** Nobody else plays on this page, however full the bus. */
+  only?: readonly Chair[];
   /** When the form comes round again, lute and reed may change places. */
   swap?: boolean;
 }
@@ -92,6 +118,14 @@ export interface SongText {
   call?: number;
   /** Sections that lead into the song when it follows another one: `Music.play`. */
   arrive?: readonly string[];
+  /** Act IV: by district, see `Mood.district`. */
+  colours?: Record<string, Colour>;
+  /** Act IV: share of the city that is aboard, from which on a chair stays empty; whoever plays the tune of the district stays nearly to the end. */
+  leaves?: Partial<Record<Chair, number>>;
+  /** Act IV: from this share on there is only this page. */
+  lone?: { from: number; form: readonly string[] };
+  /** Is played through once, by its own clock and not by anybody's breath, and is over then: `Music.over`. */
+  ends?: boolean;
   /** Seconds a bar should last when the breath does not say, that is, before the first trip. */
   bar: number;
   modes: Record<string, Mode>;
@@ -138,6 +172,8 @@ export interface Section {
   groove: string | null;
   pad: string;
   swap: boolean;
+  colour: string | null;
+  only: ReadonlySet<Chair> | null;
   bars: number;
 }
 export interface Groove {
@@ -249,7 +285,7 @@ export function compile(text: SongText): Song {
     });
     sections[name] = {
       name, mode: m, lead: s.lead, ...parts, comb: parts.comb ?? (text.toys ? wind(m, parts[s.lead], voicing) : rest()), chords, voicing, open: chords.map((h) => ({ in: open(notes(m, h.in)), out: open(notes(m, h.out)) })),
-      groove: s.groove ?? null, pad: s.pad ?? '1'.repeat(chords.length), swap: s.swap ?? false, sea: s.sea ?? '', bars: chords.length,
+      groove: s.groove ?? null, pad: s.pad ?? '1'.repeat(chords.length), swap: s.swap ?? false, colour: s.colour ?? null, only: s.only ? new Set(s.only) : null, sea: s.sea ?? '', bars: chords.length,
     };
   }
   const grooves: Record<string, Groove> = {};
@@ -259,9 +295,10 @@ export function compile(text: SongText): Song {
   const known = (what: string, all: object, names: readonly string[]): void => {
     for (const n of names) if (!(n in all)) throw new ScoreError(`${text.id}: no ${what} "${n}"`);
   };
-  known('section', sections, [...Object.values(text.scenes).flatMap((s) => s.form), text.restart, ...(text.arrive ?? [])]);
+  known('section', sections, [...Object.values(text.scenes).flatMap((s) => s.form), text.restart, ...(text.arrive ?? []), ...(text.lone?.form ?? [])]);
+  known('colour', text.colours ?? {}, Object.values(text.sections).flatMap((s) => (s.colour ? [s.colour] : [])));
   known('groove', grooves, [
-    ...Object.values(text.scenes).flatMap((s) => s.grooves.map((g) => g[1])), ...text.strain.grooves.map((g) => g[1]),
+    ...Object.values(text.scenes).flatMap((s) => s.grooves.map((g) => g[1])), ...text.strain.grooves.map((g) => g[1]), ...Object.values(text.colours ?? {}).map((c) => c.layer),
     ...Object.values(text.sections).flatMap((s) => (s.groove ? [s.groove] : [])), ...[...(text.toys?.grooves ?? []), ...(text.toys?.strain ?? [])].map((g) => g[1]),
   ]);
   const c = text.cadence, end = harmony(c.chords)[0]!;

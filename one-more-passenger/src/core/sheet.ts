@@ -32,6 +32,8 @@ export interface Sheet {
   pace: number;
   /** Seconds of the last chance. */
   scream: number;
+  /** Share of the crowd that falls out at the back when one pulls away in the scream. */
+  spill: number;
   /** Share of the fares that a burst leaves. */
   salvage: number;
   /** The applause for a streak grows up to this many perfect shoves. */
@@ -48,7 +50,7 @@ export type Stat = keyof Sheet;
 /** What a number may be at most and at least, whatever is bolted on. */
 const LIMITS: Partial<Record<Stat, readonly [number, number]>> = {
   room: [1, 1e9], hands: [1, 12], bundle: [1, 1e7], groups: [1, 1e6], reach: [1, 8], tempo: [0.25, 4], exhale: [0.3, 5], window: [0.3, 3], settle: [0.1, 20],
-  shock: [0, 10], swing: [0, 4], sore: [0, 4], press: [0.2, 20], pace: [0.2, 20], scream: [0.2, 5], salvage: [0, 1], cheer: [0, 100],
+  shock: [0, 10], swing: [0, 4], sore: [0, 4], press: [0.2, 20], pace: [0.2, 20], scream: [0.2, 5], salvage: [0, 1], spill: [0, 1], cheer: [0, 100],
   work: [4, 60], draft: [0, 5], stake: [0, 100],
 };
 const WHOLE: readonly Stat[] = ['hands', 'bundle', 'groups', 'reach'];

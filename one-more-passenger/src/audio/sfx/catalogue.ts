@@ -1,4 +1,5 @@
 import type { BusId } from '../engine.ts';
+import { GESTURES, GIANTS } from './act4.ts';
 import type { Sfx } from './index.ts';
 
 /** The list of sounds as data: for the lab page, the render tool and tests. Ids are the names of the functions of `Sfx`. */
@@ -12,7 +13,7 @@ export type ParamInfo =
 export interface SoundInfo {
   id: SoundId;
   label: string;
-  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage' | 'Stops' | 'Dough' | 'Conductors and groups' | 'The bus inside';
+  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage' | 'Stops' | 'Dough' | 'Conductors and groups' | 'The bus inside' | 'The city' | 'The end';
   bus: BusId;
   /** shot: plays and ends. hold: from press to release. state: goes on until its value is 0 (motor: null). */
   kind: 'shot' | 'hold' | 'state';
@@ -28,6 +29,7 @@ const flag = (value: boolean): ParamInfo => ({ kind: 'flag', value });
 const who = choice(['anyone', 'dede', 'usta', 'abi', 'genc', 'abla', 'teyze', 'nine', 'cocuk']);
 const size = num(1, 0.6, 1.8);
 const deck = num(1, 0, 2, 1);
+const kind = choice(GIANTS);
 
 type Row = Omit<SoundInfo, 'id'>;
 const row = (group: Row['group'], kind: Row['kind'], label: string, about: string, params: Row['params'] = {}, bus: BusId = 'effects', sweep?: string): Row =>
@@ -114,6 +116,32 @@ const LIST = {
   tube: row('The bus inside', 'shot', 'Speaking tube', 'Go! Thoomp, three bends, clonk', { call: flag(true), level: deck }),
   doorbell: row('The bus inside', 'shot', 'Doorbell', 'It gets tight out there', { urgent: flag(false) }),
   calling: row('The bus inside', 'shot', 'Somebody calls', 'Knuckles on the inside of the glass', { first: flag(false) }),
+  // Act IV
+  giant: row('The city', 'hold', 'A building in the door', 'Every kind out of its own stuff', { kind, force: num(0.6), strain: num(0.3), door: num(0.4) }),
+  bite: row('The city', 'shot', 'Some of it is in', 'FWUMP, and what it says', { kind, part: num(0.4), grade: choice(['good', 'perfect', 'dull']), streak: num(1, 1, 9, 1), cry: flag(true), light: flag(false) }),
+  rebound: row('The city', 'shot', 'It leans back', 'Not this time', { kind, force: num(0.6) }),
+  wedged: row('The city', 'shot', 'Stuck', 'Three notes of door frame; or a cork', { free: flag(false) }),
+  swallowed: row('The city', 'shot', 'Swallowed', 'Lips, throat, belly, coins', { size: num(0.6), coins: flag(true) }),
+  packed: row('The city', 'shot', 'Packed', 'The biggest sigh of the game', { size: num(0.7) }),
+  jam: row('The city', 'shot', 'Jam', 'The apprentices need you', { free: flag(false) }),
+  spat: row('The city', 'shot', 'Spat out', 'A district comes out again; on top of a burst', { kind: choice(GIANTS, 'market'), size: num(0.7), back: flag(false) }),
+  district: row('The city', 'shot', 'District', 'It opens in its own voice; the shutters go down', { what: choice(['opens', 'emptied']), kind }),
+  rule: row('The city', 'state', 'The rule of the place', 'What one can hear of it all the time', {
+    kind, held: flag(true), lean: num(0.6, -1, 1), carpet: num(0, -1, 1), laps: num(0, 0, 4, 1), wave: num(0), noise: num(0), awake: num(0, 0, 4), dry: num(0.4), sticks: flag(false), stack: num(0), whistle: num(1, 0, 3), lag: num(6, 0, 12), floors: num(0, 0, 7, 1),
+    loose: flag(false),
+  }),
+  gesture: row('The city', 'shot', 'Gesture', 'What giants, districts and their parts do', { what: choice(GESTURES), n: num(0.5, 0, 12) }),
+  stamp: row('The city', 'shot', 'Stamp', 'Twice on the short beats; dry', { on: flag(true), n: num(1, 0, 9, 1), dry: flag(false) }),
+  // The ending
+  breeze: row('The end', 'state', 'Wind', 'A street with nobody in it', { force: num(0.6) }, 'effects', 'force'),
+  bag: row('The end', 'shot', 'Plastic bag', 'It has seen everything'),
+  driver: row('The end', 'shot', 'The driver', 'Handbrake, seat, a door that has never been used', { what: choice(['brake', 'seat', 'door', 'down', 'step', 'jacket'], 'door'), n: num(0, 0, 9, 1) }),
+  lastShove: row('The end', 'shot', 'The last shove', 'The first one'),
+  million: row('The end', 'shot', 'A million', 'One breath'),
+  rolling: row('The end', 'state', 'It rolls off', 'Nobody at the wheel', { speed: num(0.5) }, 'effects', 'speed'),
+  inecekVar: row('The end', 'shot', 'Inecek var!', 'From very deep inside', { again: flag(false) }),
+  sighOfAMillion: row('The end', 'shot', 'The sigh of a million', 'So be it'),
+  pouring: row('The end', 'state', 'Everybody out', 'By one door', { flow: num(0.7) }, 'effects', 'flow'),
 } as const satisfies Record<SoundId, Row>;
 
 export const SOUND_IDS = Object.keys(LIST) as SoundId[];

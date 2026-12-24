@@ -4,10 +4,11 @@ import { clamp, dB } from '../sfx/dsp.ts';
 import type { Play } from './arrange.ts';
 import { Clarinet, type Move } from './clarinet.ts';
 import type { Cue } from './conductor.ts';
-import type { Kit, KitName } from './kit.ts';
+import { KIT, type Kit, type KitName } from './kit.ts';
 import { REED_HZ } from './reeds.ts';
 import { BELCH_COUNT, belchHz, BOX_HZ, FERRY_HZ, MANDOLIN_COUNT, mandolinHz, MANDOLIN_LOW, MANDOLIN_STEP, TUBA_COUNT, tubaHz, TUBA_LOW, TUBA_STEP } from './seaside.ts';
-import { CHAIRS, levelOf, type Chair, type Tone } from './song.ts';
+import { CHAIRS, CITY_CHAIRS, levelOf, type Chair, type Tone } from './song.ts';
+import { BELL_HZ, type BellName, HORNS_COUNT, hornsHz, HORNS_LOW, HORNS_STEP, KANUN_COUNT, kanunHz, KANUN_LOW, KANUN_STEP } from './street.ts';
 import { BASS_COUNT, bassHz, BASS_LOW, BASS_STEP, SAZ_COUNT, sazHz, SAZ_LOW, SAZ_STEP } from './strings.ts';
 import { COMB_COUNT, combHz, COMB_LOW, COMB_STEP, PIN_COUNT, pinHz, PIN_LOW, PIN_STEP, UKE_COUNT, ukeHz, UKE_LOW, UKE_STEP } from './toys.ts';
 
@@ -29,6 +30,10 @@ export const MIX: Record<Chair, { gain: number; pan: number }> = {
   uke: { gain: -10, pan: 0.3 },
   felt: { gain: -6.5, pan: 0.06 },
   speck: { gain: -5, pan: 0.2 },
+  brass: { gain: -10, pan: 0.2 },
+  kanun: { gain: -7, pan: 0.32 },
+  extra: { gain: -5.5, pan: -0.34 },
+  bell: { gain: -10, pan: 0.46 },
 };
 const DRUMS: Record<string, { take: KitName; n: number; gain: number }> = {
   D: { take: 'dum', n: 3, gain: 2.5 }, T: { take: 'tek', n: 4, gain: -2 }, K: { take: 'ka', n: 4, gain: -4 }, P: { take: 'slap', n: 2, gain: -5 },
@@ -41,6 +46,8 @@ const FELT: typeof DRUMS = {
   D: { take: 'pom', n: 3, gain: 4 }, T: { take: 'pat', n: 3, gain: -3 }, K: { take: 'finger', n: 3, gain: -6 }, I: { take: 'collar', n: 2, gain: -3 }, J: { take: 'cog', n: 4, gain: -8 },
 };
 const SPECK: typeof DRUMS = { D: { take: 'pea', n: 2, gain: 1 }, K: { take: 'cog', n: 4, gain: -9 } };
+/** What the neighbours of Act IV have in their hands, in dB. */
+const HANDY: Partial<Record<KitName, number>> = { spoon: -3.5, davul: 2, snapper: -1, drip: -3, stomp: 0, hiss: -6, typing: -1.5, thump: 0, wheels: -2.5, clap: -3.5, shake: -2, tap: -2 };
 /** What the choir's "haa" is sung on. */
 const HAA_HZ = 293.66;
 /** Everybody together, in dB. The effects are what the game is played with; but the beat says when, and must be heard through all of them. */
@@ -50,8 +57,11 @@ export const MAX_NOTES = 40;
 /** The same for all toys together (Act III). They have their own, so that neither band takes the other's. */
 export const MAX_TOYS = 22;
 
+/** Bells ring in the octave they were cast for. */
+const fold = (rate: number): number => rate * 2 ** -Math.round(Math.log2(rate) * 0.999);
+
 /** Who is told to stop, and how fast (seconds) it dies away then. The others end by themselves. */
-const FADE: Partial<Record<Chair, number>> = { lute: 0.045, bass: 0.05, pad: 0.035, box: 0.022, mandolin: 0.03, tuba: 0.045 };
+const FADE: Partial<Record<Chair, number>> = { lute: 0.045, bass: 0.05, pad: 0.035, box: 0.022, mandolin: 0.03, tuba: 0.045, brass: 0.04, kanun: 0.05 };
 
 interface Strip {
   input: GainNode;
@@ -89,6 +99,7 @@ export class Band {
   private readonly sounds = new Set<Sound>();
   private reed: Clarinet | null = null;
   private counted = 0;
+  private city = false;
   private readonly ctx: BaseAudioContext;
   tonic = 293.66;
 
@@ -97,7 +108,7 @@ export class Band {
     this.out = new GainNode(ctx, { gain: 1 });
     this.door = new GainNode(ctx, { gain: dB(ALL) });
     this.out.connect(this.door).connect(audio.input('music'));
-    for (const c of CHAIRS) if (levelOf(c) === 0) this.sit(c, this.out);
+    for (const c of CHAIRS) if (levelOf(c) === 0 && !CITY_CHAIRS.has(c)) this.sit(c, this.out);
   }
 
   private sit(c: Chair, out: AudioNode): void {
@@ -118,8 +129,10 @@ export class Band {
   }
 
   /** Sits down for a song. `toys`: it has parts for the bands inside. They stay from then on. */
-  dress(tonic: number, tone: Partial<Record<Chair, Tone>> = {}, toys = false): void {
+  dress(tonic: number, tone: Partial<Record<Chair, Tone>> = {}, toys = false, city = false): void {
     this.tonic = tonic;
+    this.city = city;
+    if (city && !this.strips.brass) for (const c of CITY_CHAIRS) this.sit(c, this.out);
     if (toys && !this.insides.length) {
       for (const level of [1, 2]) {
         const g = new GainNode(this.ctx, { gain: dB(ALL) });
@@ -176,19 +189,26 @@ export class Band {
       return moves.map((m: Move) => at(p.at + m.at, p.late + m.late, m.run));
     }
     // Everything else: a sound that starts, and mostly also one moment at which it is told to stop.
+    // Its end may be sent off first: a short note that is late, in a bar that is suddenly quick. So each of the two asks if the other has been.
     let s: Sound | null = null, off = Infinity;
-    const starts = at(p.at, p.late, (t) => (s = this.begin(p, t, hz, pace)), () => {
+    const fade = p.what === 'belch' ? undefined : FADE[p.chair], tau = p.short ? Math.min(0.018, fade ?? 0) : (fade ?? 0);
+    const starts = at(p.at, p.late, (t) => {
+      s = this.begin(p, t, hz, pace);
+      if (s && off < Infinity) this.end(s, Math.max(t, off), tau);
+    }, () => {
       if (s) this.forget(s);
       s = null;
     });
-    const fade = FADE[p.chair];
-    if (fade === undefined || p.what === 'belch') return [starts];
-    const len = p.short ? p.len * 0.5 : p.len, tau = p.short ? Math.min(0.018, fade) : fade;
+    if (fade === undefined) return [starts];
+    const len = p.short ? p.len * 0.5 : p.len;
     return [starts, at(p.at + len, p.chair === 'pad' || p.chair === 'box' ? -0.012 : 0, (t) => {
-      if (s) this.end(s, (off = t), tau);
+      off = t;
+      if (s) this.end(s, t, tau);
     }, () => {
-      if (!s) return;
-      s.amp.gain.cancelScheduledValues(off);
+      const was = off;
+      off = Infinity;
+      if (!s || was === Infinity) return;
+      s.amp.gain.cancelScheduledValues(Math.max(was, s.start));
       // It rings on, until told otherwise. (`stop` counts as often as it is called; the last call holds.)
       s.end = s.src.reduce((e, x) => Math.max(e, x.loop ? Infinity : s!.start + x.buffer!.duration / x.playbackRate.value), 0);
       for (const x of s.src) x.stop(s.start + 60);
@@ -308,6 +328,28 @@ export class Band {
       const i = Math.round(clamp((12 * Math.log2(f / low)) / step, 0, n - 1));
       add(kit.ready(small ? 'pin' : 'comb', i), f / (small ? pinHz(i) : combHz(i)), t)?.connect(amp);
       amp.gain.value = vel ** 1.2;
+    } else if (p.chair === 'brass') {
+      for (const c of p.pitch) {
+        const f = hz(c), i = Math.round(clamp((12 * Math.log2(f / HORNS_LOW)) / HORNS_STEP, 0, HORNS_COUNT - 1));
+        add(kit.ready('horns', i), f / hornsHz(i), t)?.connect(amp);
+      }
+      amp.gain.value = vel ** 1.3 * (p.pitch.length > 1 ? 0.62 : 1.1);
+    } else if (p.chair === 'kanun') {
+      const f = hz(p.pitch[0]!), i = Math.round(clamp((12 * Math.log2(f / KANUN_LOW)) / KANUN_STEP, 0, KANUN_COUNT - 1)), rate = f / kanunHz(i), src = add(kit.ready('kanun', i), rate, t);
+      src?.connect(amp);
+      if (src && p.mordent) (src.playbackRate.setValueAtTime(hz(p.upper!) / kanunHz(i), t + 0.05), src.playbackRate.setValueAtTime(rate, t + 0.1));
+      amp.gain.value = vel ** 1.25;
+    } else if (p.chair === 'bell') {
+      const name = p.what as KitName;
+      if (name === 'comb') {
+        const f = hz(p.pitch[0]! + 1200), i = Math.round(clamp((12 * Math.log2(f / COMB_LOW)) / COMB_STEP, 0, COMB_COUNT - 1));
+        add(kit.ready('comb', i), f / combHz(i), t)?.connect(amp);
+      } else add(kit.ready(name), fold(hz(p.pitch[0]!) / BELL_HZ[name as BellName]), t)?.connect(amp);
+      amp.gain.value = vel ** 1.2;
+    } else if (p.chair === 'extra') {
+      const name = p.what as KitName;
+      add(kit.ready(name, rng.int(KIT[name].n)), rng.range(0.98, 1.02), t)?.connect(amp);
+      amp.gain.value = vel ** 1.3 * dB(HANDY[name] ?? 0);
     } else if (p.chair === 'uke') {
       (p.up ? [...p.pitch].reverse() : p.pitch).forEach((c, k) => {
         const f = hz(c), i = Math.round(clamp((12 * Math.log2(f / UKE_LOW)) / UKE_STEP, 0, UKE_COUNT - 1));
@@ -332,10 +374,17 @@ export class Band {
     return s;
   }
 
-  /** The oldest gives way. */
+  /**
+   * The oldest gives way. In the big band of the city, where it happens in every other bar: not one that is on its way out anyway, and rather a string that only
+   * rings by then than a note that is held, which would leave a hole.
+   */
   private steal(now: number, toy: boolean): void {
     let old: Sound | null = null;
-    for (const s of this.sounds) if (levelOf(s.chair) > 0 === toy && s.start < now && (!old || s.start < old.start)) old = s;
+    const held = (s: Sound): boolean => this.city && (s.chair === 'box' || s.chair === 'pad');
+    for (const s of this.sounds) {
+      if (levelOf(s.chair) > 0 !== toy || s.start >= now || (this.city && s.end <= now + 0.1)) continue;
+      if (!old || (held(old) === held(s) ? s.start < old.start : held(old))) old = s;
+    }
     if (old) this.end(old, Math.max(now, old.start), 0.01);
   }
 

@@ -1,7 +1,7 @@
 import { Buffer, BufferUsage, Geometry, Shader } from 'pixi.js';
 import { DOT_ANGLE, DOT_PITCH, GLSL_PRINT, noiseTexture, PrintMesh } from '../ink.ts';
 import { INK, mix, PAPER, rgb, SUNFLOWER, TURQUOISE } from '../palette.ts';
-import type { GroundStyle, Rect, SkyStyle } from './types.ts';
+import type { GroundStyle, Rect, SkyHour, SkyStyle } from './types.ts';
 
 const VERTEX = /* glsl */ `#version 300 es
 precision highp float;
@@ -78,7 +78,7 @@ uniform sampler2D uNoise;
 uniform vec4 uSky;   // turn, width of the rays 0..1, heat 0..1, flash 0..1
 uniform vec4 uBox;   // the window: x, y, width, height
 uniform vec4 uAir;   // rain clouds 0..1, how far the sky has opened 0..1, how far the sun is below its place
-out vec4 finalColor;
+${s.hours ? 'uniform vec4 uHour[3]; // field, ray, glare of the sun\n' : ''}out vec4 finalColor;
 ${GLSL_PRINT}
 void main() {
   vec4 n = texture(uNoise, grainAt(vP));
@@ -91,7 +91,7 @@ void main() {
   float e = k / turn * r + (texture(uNoise, vP / 1900.0).g - 0.5) * 14.0 + (n.r - 0.5) * 2.0;
   float aa = max(fwidth(vP.x), 0.5) * 0.7;
   float ray = smoothstep(aa, -aa, e);
-  vec3 col = mix(${v3(s.field)}, ${v3(s.ray)}, ray);
+  vec3 col = mix(${s.hours ? 'uHour[0].rgb, uHour[1].rgb' : `${v3(s.field)}, ${v3(s.ray)}`}, ray);
   // In the rain the sun is only an idea. Heat burns it away.
   col = mix(col, mix(${v3(DULL[0])}, ${v3(DULL[1])}, ray), uAir.x * (1.0 - 0.75 * uSky.z));
   // Paper glows through in the middle.
@@ -102,7 +102,7 @@ void main() {
   vec2 m = min(vP - uBox.xy, uBox.xy + uBox.zw - vP) / vec2(560.0, 420.0);
   float edge = 1.0 - clamp(min(m.x, m.y), 0.0, 1.0);
   col = mix(col, ${s.covers ? v3(s.heat) : `col * ${v3(s.heat)} * 1.02`}, halftone(vP, uSky.z * edge * edge * 0.62));
-${s.sun ? sunFragment(s.sun) : ''}  n.a *= 0.55; // The sky is large: fewer flecks than on small things.
+${s.sun ? sunFragment(s.sun, s.hours ? 'uHour[2].rgb' : undefined) : ''}  n.a *= 0.55; // The sky is large: fewer flecks than on small things.
   col = grain(col, n);
   // A new sky opens like a fan: along every ray at once, from the sun outwards, with an edge of bare paper.
   float cover = 1.0;
@@ -117,23 +117,39 @@ ${s.sun ? sunFragment(s.sun) : ''}  n.a *= 0.55; // The sky is large: fewer flec
 `;
 
 /** Bare paper with a loose ring round it. It dims in the rain, blushes under strain and jumps with a bang. */
-const sunFragment = (r: number): string => /* glsl */ `
+const sunFragment = (r: number, glare = v3(mix(SUNFLOWER, PAPER, 0.25))): string => /* glsl */ `
   float q = r - ${r.toFixed(1)} * (1.0 + 0.10 * uSky.w + 0.02 * (uSky.y - 0.5)) + (texture(uNoise, vP / 700.0).g - 0.5) * 9.0;
   float edgeW = max(fwidth(vP.x), 0.5) * 0.7;
   float under = 0.5 * smoothstep(-0.25, 1.1, dot(d, vec2(0.5, 0.866)) / ${r.toFixed(1)});
-  vec3 disc_ = mix(cPaper, ${v3(mix(SUNFLOWER, PAPER, 0.25))}, halftone(vP, under) * smoothstep(0.03, 0.14, under));
+  vec3 disc_ = mix(cPaper, ${glare}, halftone(vP, under) * smoothstep(0.03, 0.14, under));
   disc_ = mix(disc_, col, uAir.x * 0.6);
   col = mix(col, disc_, smoothstep(edgeW, -edgeW, q));
   col = mix(col, disc_, smoothstep(2.6 + edgeW, 2.6 - edgeW, abs(q - 17.0) + (n.r - 0.5) * 2.0) * 0.9);
 `;
 
+/** The sky between two of its hours. */
+export function skyAt(hours: readonly SkyHour[], at: number): SkyHour {
+  const n = hours.findIndex((h) => h.at >= at);
+  if (n <= 0) return hours[n < 0 ? hours.length - 1 : 0]!;
+  const [a, b] = [hours[n - 1]!, hours[n]!];
+  const t = (at - a.at) / (b.at - a.at);
+  return { at, field: mix(a.field, b.field, t), ray: mix(a.ray, b.ray, t), sunk: a.sunk + (b.sunk - a.sunk) * t, glare: mix(a.glare, b.glare, t) };
+}
+
 export class SkyPlane extends Plane {
   constructor(s: SkyStyle) {
-    super('sky', skyFragment(s), { uSky: 1, uBox: 1, uAir: 1 });
+    super('sky', skyFragment(s), s.hours ? { uSky: 1, uBox: 1, uAir: 1, uHour: 3 } : { uSky: 1, uBox: 1, uAir: 1 });
+    this.hours = s.hours ?? null;
   }
+  private readonly hours: readonly SkyHour[] | null;
   /** `breath` 0..1 = how full the lungs are. */
-  update(box: Rect, time: number, breath: number, strain: number, flash: number, gloom = 0, open = 1, sunk = 0): void {
+  update(box: Rect, time: number, breath: number, strain: number, flash: number, gloom = 0, open = 1, sunk = 0, hour = 0): void {
     const v = this.values.uSky!;
+    if (this.hours) {
+      const h = skyAt(this.hours, hour);
+      sunk += h.sunk;
+      [h.field, h.ray, h.glare].forEach((c, i) => this.values.uHour!.set(rgb(c), i * 4));
+    }
     this.values.uAir!.set([gloom, open, sunk, 0]);
     this.view.visible = open > 0;
     v[0] = (time * 0.012) % 1;
@@ -158,6 +174,8 @@ const FAR_KERB = 1178;
 export const MAX_SHADOWS = 14;
 const TILE = 80;
 
+const paint = (s: GroundStyle, what: 'walk' | 'road' | 'back' | 'mark'): string => (s.late ? `mix(${v3(s[what])}, ${v3(s.late[what])}, uHour.x)` : v3(s[what]));
+
 const groundFragment = (s: GroundStyle): string => /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vP;
@@ -165,7 +183,7 @@ uniform sampler2D uNoise;
 uniform vec4 uMove;    // lane offset for tiles, speed 0..1, dots offset (2)
 uniform vec4 uGrain;   // offset of the grain in noise texels (2), wobble offset, time
 uniform vec4 uShade[${MAX_SHADOWS}]; // x, y, rx, ry
-out vec4 finalColor;
+${s.late ? 'uniform vec4 uHour;    // how late it is, 0..1\n' : ''}out vec4 finalColor;
 ${GLSL_PRINT}
 float inkLine(float d, float w, float aa) { return smoothstep(w * 0.5 + aa, w * 0.5 - aa, abs(d)); }
 void main() {
@@ -177,7 +195,7 @@ void main() {
   float fast = smoothstep(0.25, 0.8, uMove.y);
   // The dots of the world, not of the screen. At speed they run together into flat tint.
   vec2 dp = vP + uMove.zw;
-  vec3 col = ${v3(s.back)};
+  vec3 col = ${paint(s, 'back')};
   float tone = 0.0;
   vec3 ink = ${v3(INK)};
   float line = 0.0;
@@ -188,12 +206,12 @@ void main() {
   if (top < 0.0) {
     tone = 0.55 * smoothstep(-34.0, 0.0, top);
   } else if (kerb < 0.0) {
-    col = ${v3(s.walk)};
+    col = ${paint(s, 'walk')};
     tone = 0.32 * smoothstep(18.0, 80.0, top);
     float seam = mod(x + top * 0.46 + wob * 6.0 + 40.0, ${TILE.toFixed(1)}) - 40.0;
     line = inkLine(seam, 2.2 + n.r * 1.6, aa) * (1.0 - fast);
   } else if (far < 0.0) {
-    col = ${v3(s.road)};
+    col = ${paint(s, 'road')};
     tone = 0.62 * smoothstep(52.0, 4.0, kerb) + 0.34 * smoothstep(-60.0, 0.0, far);
     // Dashes of worn paint.
     float dash = mod(x + (y - 1080.0) * 0.5, 240.0);
@@ -201,12 +219,12 @@ void main() {
     in_ = mix(in_, 0.62, fast);
     float band = smoothstep(aa, -aa, abs(y - 1081.0 + wob * 3.0) - 10.0 - (n.r - 0.5) * 2.0);
     float worn = smoothstep(0.62, 0.5, n.g * 0.6 + n.r * 0.4);
-    col = mix(col, ${v3(s.mark)}, band * in_ * mix(1.0, worn, 0.5));
+    col = mix(col, ${paint(s, 'mark')}, band * in_ * mix(1.0, worn, 0.5));
     tone *= 1.0 - band * in_;
   } else {
     // Our side of the road: seen in tall windows only.
     float step_ = far - 26.0;
-    col = ${v3(s.walk)};
+    col = ${paint(s, 'walk')};
     tone = step_ < 0.0 ? 0.42 : 0.10 + 0.7 * smoothstep(40.0, 900.0, step_);
     line = inkLine(step_, 5.0, aa);
     float row = floor(step_ / 118.0);
@@ -238,14 +256,15 @@ void main() {
 
 export class GroundPlane extends Plane {
   constructor(s: GroundStyle) {
-    super('ground', groundFragment(s), { uMove: 1, uGrain: 1, uShade: MAX_SHADOWS });
+    super('ground', groundFragment(s), { uMove: 1, uGrain: 1, uShade: MAX_SHADOWS, ...(s.late && { uHour: 1 }) });
   }
 
   /** `run` = lane units travelled since the start of the game. Everything is wrapped here, in doubles. No width: nothing to see. */
-  update(box: Rect, run: number, speed: number, shadows: readonly { x: number; y: number; rx: number; ry: number }[]): void {
+  update(box: Rect, run: number, speed: number, shadows: readonly { x: number; y: number; rx: number; ry: number }[], hour = 0): void {
     this.view.visible = box.width > 0;
     if (!this.view.visible) return;
     const m = this.values.uMove!;
+    this.values.uHour?.fill(hour);
     m[0] = wrap(run, TILE * 3);
     m[1] = speed;
     const [dx, dy] = wrapDots(run);

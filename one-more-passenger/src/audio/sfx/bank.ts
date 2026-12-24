@@ -1,8 +1,10 @@
 import { Rng } from '../../engine/rng.ts';
 import { DOUGH } from './act2.ts';
 import { PARCELS } from './act3.ts';
+import { CITY } from './act4.ts';
 import { clap } from '../music/drums.ts';
 import * as body from './body.ts';
+import { THE_END } from './finale.ts';
 import { dB, peak, SR, VOICE_SR, type Slow } from './dsp.ts';
 import { loudness } from './loudness.ts';
 import * as metal from './metal.ts';
@@ -117,6 +119,9 @@ export const RECIPES = {
   ...DOUGH,
   // Act III
   ...PARCELS,
+  // Act IV, and after it
+  ...CITY,
+  ...THE_END,
 } as const satisfies Record<string, Recipe>;
 
 export type TakeName = keyof typeof RECIPES;
