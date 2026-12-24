@@ -38,6 +38,8 @@ export class Ways {
   way: WayName = 'pull';
   /** Whether a ray is on something that a hand could take, too: then a bolt is only meant close by. */
   crowded: (ray: Ray) => boolean = () => false;
+  /** Whether a line goes on from one to the other, or only passes over it. */
+  alike: (first: Bolt, other: Bolt) => boolean = () => true;
   readonly #player: Player;
   readonly #work: Work;
   /** Presses something else has a better claim to. */
@@ -53,12 +55,13 @@ export class Ways {
   }
 
   /** The bolt a ray means, if any. */
-  under(ray: Ray, near = this.crowded(ray) ? NEAR_CROWDED : NEAR): Bolt | null {
+  under(ray: Ray, near = this.crowded(ray) ? NEAR_CROWDED : NEAR, like: Bolt | null = null): Bolt | null {
     const { pointer } = this.#player;
     const at = pointer.screen(ray.origin.clone().addScaledVector(ray.direction, 1))!;
     let best: Bolt | null = null;
     let least = near * pointer.size.y;
     for (const bolt of this.#work.bolts) {
+      if (like !== null && !this.alike(like, bolt)) continue;
       const seen = pointer.screen(bolt.ring(0));
       if (seen === null) continue;
       const far = seen.distanceTo(at);
@@ -72,7 +75,7 @@ export class Ways {
     const { over, dish, bolts, away } = this.#work;
     const meant = this.under(ray) ?? (over !== null && this.under(ray, NEAR_READY) === over ? over : null);
     if (meant !== null) return meant;
-    const lying = bolts.filter((bolt) => bolt.where === 'loose' && dish.things.has(bolt.loose) && ray.distanceToPoint(bolt.at) < 0.02 && !away(bolt));
+    const lying = bolts.filter((bolt) => bolt.where === 'loose' && (bolt.astray || dish.things.has(bolt.loose)) && ray.distanceToPoint(bolt.at) < 0.02 && !away(bolt));
     return lying.sort((a, b) => ray.distanceToPoint(a.at) - ray.distanceToPoint(b.at))[0] ?? null;
   }
 
@@ -132,7 +135,7 @@ export class Ways {
       },
       move: ({ moved, t }) => {
         if (bolt === null || moved === null) return;
-        if (opens && this.#drawOn((line ??= new Line(bolt, way, lying)), t, moved)) return;
+        if (opens && this.#drawOn(bolt, (line ??= new Line(bolt, way, lying, this.#work.known(bolt) >= LINE.nips)), t, moved)) return;
         const far = moved.length();
         const right = far < 1e-6 ? 0 : moved.dot(way) / far;
         // Nobody pulls quite straight. Within a wide fan the whole pull counts.
@@ -149,12 +152,12 @@ export class Ways {
   }
 
   /** Whether the cursor is past pulling, and draws a line over other bolts. */
-  #drawOn(line: Line, t: number, moved: Vector3): boolean {
+  #drawOn(first: Bolt, line: Line, t: number, moved: Vector3): boolean {
     const before = line.going;
-    const next = line.draw(t, moved, this.under(this.#player.pointer.ray(), NEAR_LINE));
+    const next = line.draw(t, moved, this.under(this.#player.pointer.ray(), NEAR_LINE, first));
     if (line.sense === null || !line.going) return false;
     if (!before) this.#work.goOn(line.sense);
-    for (const bolt of next) this.#work.order({ bolt, sense: line.sense, nips: line.sits && this.#work.known(bolt) >= LINE.nips });
+    for (const bolt of next) this.#work.order({ bolt, sense: line.sense, nips: line.nips });
     return true;
   }
 

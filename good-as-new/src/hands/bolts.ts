@@ -41,6 +41,10 @@ export class Bolt {
   awake = 0;
   /** Nobody knows where it is. The next one comes out of a tin. */
   lost = false;
+  /** It has missed the dish and is somewhere in the car. */
+  astray = false;
+  /** Degrees by which the handle has to stand otherwise than over the dish, to get at it there. */
+  aside = 0;
   #time = 0;
   #lasts = 1;
   #from = 0;
@@ -62,7 +66,7 @@ export class Bolt {
 
   /** Whether it is where the hands have put it, or has something about it that only they know. */
   get ours(): boolean {
-    return !this.lost && (this.where !== 'hole' || this.awake > 0 || this.gives !== 0 || this.thread.stripped);
+    return (!this.lost || this.astray) && (this.where !== 'hole' || this.awake > 0 || this.gives !== 0 || this.thread.stripped);
   }
 
   /** In its hole or on its way in. */
@@ -160,6 +164,8 @@ export class Bolt {
   /** The ring has it. */
   take(dish: Dish): void {
     dish.things.delete(this.loose);
+    this.astray = false;
+    this.aside = 0;
     this.where = 'ring';
     this.#leave();
   }
@@ -193,7 +199,8 @@ export class Bolt {
   recall(turn: number, stripped: boolean, dish: Dish, at: Vector3 | null): void {
     const { thread, loose } = this;
     dish.things.delete(loose);
-    this.awake = 0;
+    this.awake = this.aside = 0;
+    this.astray = false;
     this.lost = at === null;
     Object.assign(thread, { turn, stripped, load: 0 });
     this.seats = TURN.seated;
@@ -210,7 +217,8 @@ export class Bolt {
   /** In the dish at `at`, seen from its middle, and as if it had lain there for long. */
   lies(dish: Dish, at: Vector3): void {
     const { loose } = this;
-    this.lost = false;
+    this.lost = this.astray = false;
+    this.aside = 0;
     loose.put(at, new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
     loose.velocity.set(0, 0, 0);
     loose.spin.set(0, 0, 0);
@@ -264,7 +272,7 @@ export class Bolt {
     const { object, hole } = this.part;
     this.awake = Math.max(0, this.awake - dt);
     // The car draws those that sit in it by itself.
-    if (this.lost || (this.part.comes !== undefined && !this.ours)) return;
+    if ((this.lost && !this.astray) || (this.part.comes !== undefined && !this.ours)) return;
     if (!this.in) {
       this.part.curl.visible = false;
       [this.#hangs.value, this.#hangs.velocity] = [0, 0];

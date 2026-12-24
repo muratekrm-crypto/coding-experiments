@@ -35,6 +35,8 @@ export interface Sound {
   readonly t: number;
   readonly event: string;
   readonly args: readonly unknown[];
+  /** Where it comes from. */
+  readonly at: Vector3 | null;
 }
 
 /** A car that stands there with its bonnet open. `cause`: what is wrong with it. */
@@ -54,6 +56,8 @@ export interface LabOptions {
   readonly done?: number;
   /** For somebody who adds verbs of their own: one that nobody gets after them. */
   readonly own?: boolean;
+  /** Whether the eye stays where it is instead of leaning over. */
+  readonly cuts?: boolean;
 }
 
 let last: ReturnType<typeof build> | null = null;
@@ -62,9 +66,10 @@ let last: ReturnType<typeof build> | null = null;
  * There is one lab for all the tests of a file, as there is one shop for all the cars of a game: building it takes
  * seconds, and whatever another car might find left of the one before is worth finding here.
  */
-export async function lab({ game = arrived(), at = 'bay_front', done = 0, own = false }: LabOptions = {}) {
+export async function lab({ game = arrived(), at = 'bay_front', done = 0, own = false, cuts = true }: LabOptions = {}) {
   const l = own || last === null ? build(game) : last;
   if (!own) last = l;
+  l.player.rig.settings.cuts = cuts;
   l.begin(game, at, done);
   return l;
 }
@@ -87,7 +92,7 @@ function build(game: Game) {
   const { browser, player } = makePlayer({ world: { floor: { solids: [], ground: [] }, docks, start: { x: 0, z: -2.6, yaw: Math.PI } }, settings: { cuts: true } });
   const sounds: Sound[] = [];
   let time = 0;
-  const foley = new Foley(new AudioGraph(), { heard: (event, args) => sounds.push({ t: time, event, args }) });
+  const foley = new Foley(new AudioGraph(), { heard: (event, args, at) => sounds.push({ t: time, event, args, at: at === undefined ? null : new Vector3(...at) }) });
   const verbs = new Verbs({ stage, view, models, packs: { hands: new Model(packs.hands), things: new Model(packs.things), tools: new Model(packs.tools) }, player, foley, rules });
   const parts = equip(verbs);
 

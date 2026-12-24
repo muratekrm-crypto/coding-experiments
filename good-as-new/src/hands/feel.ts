@@ -101,8 +101,8 @@ export const PULL = {
 export const LINE = {
   /** Bolts of a kind somebody has done before it opens. */
   after: 2,
-  /** And before a line does the last bit as well, over those that sit already. It feels nothing: so tight does it go at most, and so many seconds it hangs on one. */
-  nips: 30, right: 1.02, most: 0.9,
+  /** And before a line does the last bit as well, over those that sit already. It feels nothing: so tight does it go, each up to that much differently, and so many seconds it hangs on one at most. */
+  nips: 30, right: 1.02, differs: 0.05, most: 0.9,
   /** So tight are they run down. That's where they begin to feel hard, and the rest is a pull of one's own. */
   tight: 0.8,
   /** Metres of pull that say which way is meant. */
@@ -111,6 +111,8 @@ export const LINE = {
   minds: 0.25,
   /** Metres from the press where nobody is pulling any more: that far the way of the pull, beside it, and as cosine what "beside" is. */
   reach: { undo: 0.24, 'do up': 0.12 }, aside: 0.1, fan: 0.5,
+  /** What is left of a pull of at least so many metres when a hand is back among neighbours that stand close by. */
+  back: [0.6, 0.045],
 } as const;
 
 /** Degrees a loose bolt is turned before the fingers can do the rest: with a second stroke, or in one. */

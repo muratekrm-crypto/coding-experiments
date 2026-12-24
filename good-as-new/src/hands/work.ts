@@ -39,7 +39,7 @@ const MIDDLE = 0.12;
 /** Seconds a hand takes to stop pulling. */
 const NIPPED = 0.05;
 /** Over the dish: the angle of the handle, how the shoulder leans and where the elbow goes, as in `Grip`. */
-const FETCHING = { right: { angle: 20, lean: [0.1, 0.3, 0], elbow: -90 }, left: { angle: 200, lean: [0, 0, 0], elbow: -60 } } as const;
+export const FETCHING = { right: { angle: 20, lean: [0.1, 0.3, 0], elbow: -90 }, left: { angle: 200, lean: [0, 0, 0], elbow: -60 } } as const;
 
 /** The rules of the game. `false` when the car says no. */
 export interface Machine {
@@ -67,6 +67,8 @@ export interface Order {
   readonly sense: Sense;
   /** And then the last bit, too, without feeling for it. */
   readonly nips?: boolean;
+  /** And how tight that is, for this one. */
+  readonly right?: number;
 }
 
 type Phase = 'go' | 'on' | 'swing' | 'ride' | 'flick' | 'fetch' | 'carry' | 'enter' | 'back';
@@ -306,6 +308,9 @@ export class Work {
   /** What this bolt goes into isn't there. */
   away: (bolt: Bolt) => boolean = () => false;
 
+  /** Whether this one misses the dish. Whoever says so sees to it from then on. */
+  slips: (bolt: Bolt) => boolean = () => false;
+
   /** One can get at it, but not see it just now. Nobody presses on what they don't see. */
   hides: (bolt: Bolt) => boolean = () => false;
 
@@ -377,7 +382,7 @@ export class Work {
     const { bolt, sense, nips = false } = order;
     // What is that far already is left alone. Only an empty hole says that it is one.
     if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || this.#slack(bolt) : bolt.where === 'hole' && bolt.thread.turn > (nips ? TURN.right : LINE.tight) - 0.02) return;
-    this.#orders.push(order);
+    this.#orders.push({ right: LINE.right + LINE.differs * Math.sin(this.done * 2.4 + this.#orders.length * 1.7), ...order });
   }
 
   /** What the bare hand does of its own accord when it is done with what it has, unless somebody wants something else. */
@@ -700,7 +705,7 @@ export class Work {
         const at = bolt.lost ? this.bay.dish.position : bolt.at;
         into.out.set(0, 1, 0).addScaledVector(AHEAD, -0.35).normalize();
         const { angle, lean, elbow } = FETCHING[this.limb.side];
-        into.along.copy(alongAt(into.out, angle));
+        into.along.copy(alongAt(into.out, angle + bolt.aside));
         into.at.copy(at).addScaledVector(into.out, 0.004);
         into.clear.set(0, HAND.clear, 0);
         leanBy(lean, into.lean);
@@ -800,7 +805,7 @@ export class Work {
       }
       // Until it begins to feel hard, and off again.
       const rise = soft(task.time / (0.2 * quick));
-      return -pullFor(order.nips === true ? LINE.right : LINE.tight + 0.02) * rise * (task.shift > 0 ? Math.max(0, 1 - (task.time - task.shift) / NIPPED) : 1);
+      return -pullFor(order.nips === true ? order.right ?? LINE.right : LINE.tight + 0.02) * rise * (task.shift > 0 ? Math.max(0, 1 - (task.time - task.shift) / NIPPED) : 1);
     }
     const { round, pull } = this.#wish;
     if (round === undefined) return pull - task.from;
@@ -881,7 +886,7 @@ export class Work {
     }
     if (order?.sense !== 'do up') return;
     // One without a thread never gets there.
-    const enough = order.nips === true ? load < 0.01 - TURN.right || thread.stripped || task.time > LINE.most : thread.turn > LINE.tight - 0.02 || task.time > 0.7;
+    const enough = order.nips === true ? load < 0.03 - (order.right ?? LINE.right) || thread.stripped || task.time > LINE.most : thread.turn > LINE.tight - 0.02 || task.time > 0.7;
     if (task.shift === 0 && enough) task.shift = task.time;
     if (task.shift > 0 && task.time >= task.shift + NIPPED) {
       this.note('nipped', id);
@@ -1033,6 +1038,11 @@ export class Work {
   }
 
   #toss(bolt: Bolt, with_: Vector3): void {
+    if (this.slips(bolt)) {
+      bolt.where = 'loose';
+      this.note('slips', bolt.spot.id);
+      return;
+    }
     const n = this.notes.length;
     const a = n * 2.39996;
     const to = new Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(bolt.part.long > 0.05 ? 0.008 : 0.026).setY(0.012);

@@ -67,8 +67,10 @@ const NOWHERE = new Vector3();
 const EDGE = 0.002;
 /** Metres beside a ray, a metre from the eye, at which something thin is looked for. */
 const BESIDES = [0.006, 0.012];
-/** Metres from the floor to the top of the trolley, and from its middle to what stands on the floor beside it. */
-const [TROLLEY, BESIDE] = [0.792, 0.5];
+/** Metres from the floor to the top of the trolley. */
+const TROLLEY = 0.792;
+/** And from its middle to what stands on the floor beside it. */
+export const BESIDE = 0.5;
 
 export class Verbs {
   readonly bench: CarBench;
@@ -131,6 +133,8 @@ export class Verbs {
     // A bolt under the pointer comes before everything else, as long as nothing is in the hand.
     this.ways = new Ways(player, this.work, () => !this.work.here || this.#tool !== null);
     this.ways.crowded = ({ origin, direction }) => this.bench.tris.whose(origin, direction, FAR + 0.4) !== null;
+    // What holds the same part comes off with it. Whatever else lies on the way is none of its business.
+    this.ways.alike = ({ spot: first }, { spot: other }) => first.kind === other.kind && rules.spec.bolts[first.id]!.holds.some((slot) => rules.spec.bolts[other.id]!.holds.includes(slot));
     this.recall();
   }
 
@@ -145,6 +149,10 @@ export class Verbs {
   add(verb: Verb): void {
     this.#verbs.unshift(verb);
     verb.recall?.();
+  }
+
+  verb(id: string): Verb | null {
+    return this.#verbs.find((verb) => verb.id === id) ?? null;
   }
 
   /** What is in the hand, by its name. */

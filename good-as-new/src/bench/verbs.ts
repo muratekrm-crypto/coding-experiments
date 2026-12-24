@@ -4,7 +4,7 @@
  * `?at=bay_left` leans in from the side, `?cause=belt_slack` breaks something first, `?done=5` starts with
  * hands that have done five bolts of every kind, `?run` with the engine running.
  */
-import { Raycaster, Vector3 } from 'three';
+import { Matrix4, Object3D, Raycaster, Vector3 } from 'three';
 import { Loop } from '../app/loop.ts';
 import { Foley } from '../audio/foley.ts';
 import { AudioGraph } from '../audio/graph.ts';
@@ -13,7 +13,7 @@ import { loadModel } from '../hands/model.ts';
 import type { Model } from '../hands/model.ts';
 import { equip } from '../hands/verbs/all.ts';
 import { CarRules } from '../hands/verbs/rules.ts';
-import { Verbs } from '../hands/verbs/verbs.ts';
+import { BESIDE, Verbs } from '../hands/verbs/verbs.ts';
 import { Bindings } from '../input/bindings.ts';
 import { Input } from '../input/input.ts';
 import { forScripts } from '../input/scripted.ts';
@@ -24,7 +24,6 @@ import { installTestApi, provide, testing, whenReady } from '../test/api.ts';
 import { cameraMarks, counters, onScreen } from '../test/three.ts';
 import { Player } from '../world/camera/player.ts';
 import { CarView, loadCar } from '../world/car/view.ts';
-import type { CarModels } from '../world/car/view.ts';
 import { DAYLIGHT } from '../world/render/daylight.ts';
 import { Models } from '../world/render/model.ts';
 import { Place, evenVolume } from '../world/render/place.ts';
@@ -59,8 +58,8 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   fit();
   const base = import.meta.env.DEV ? '/' : new URL('..', import.meta.url).href;
   const models = new Models(stage.materials, stage.book);
-  const [car, own, things, tools] = await Promise.all([loadCar(models, 'keklik'), ...['hands', 'hand_first', 'tools'].map((name) => loadModel(`${base}assets/packs/${name}.wasm`))] as const) as [CarModels, Model, Model, Model];
-  await stage.load();
+  const loaded = Promise.all(['hands', 'hand_first', 'tools'].map((name) => loadModel(`${base}assets/packs/${name}.wasm`))) as Promise<unknown> as Promise<[Model, Model, Model]>;
+  const [car, [own, things, tools], small] = await Promise.all([loadCar(models, 'keklik'), loaded, models.load('shop_small'), stage.load()]);
   light(stage);
 
   const spec = cars.cars.keklik!;
@@ -115,6 +114,15 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   work.done = parts.known = done;
   player.goTo(query.get('at') ?? 'bay_front');
 
+  // What is too big for the cloth goes on the trolley, and that stands beside whoever works.
+  const trolley = new Object3D();
+  trolley.matrixAutoUpdate = false;
+  const stands = small.make().find('trolley');
+  stands.position.set(0, 0, 0);
+  trolley.add(stands);
+  stage.scene.add(trolley);
+  const roll = () => trolley.matrix.copy(verbs.surface('floor')).multiply(new Matrix4().makeTranslation(0, 0, BESIDE));
+
   let free = false;
   let late = 0;
   loop.on('input', (dt) => {
@@ -131,6 +139,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   loop.on('view', (dt) => {
     view.update(rules.car, signals(run), dt);
     verbs.show();
+    roll();
     const { pointer, rig, gestures } = player;
     graph.listen(rig.eye.toArray(), stage.camera.getWorldDirection(ahead).toArray());
     cursor.style.transform = `translate(${pointer.at.x}px, ${pointer.at.y}px)`;
