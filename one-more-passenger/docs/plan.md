@@ -58,8 +58,8 @@ Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven me
 | T35 | 3 | Act II sounds and music (done early) | `src/audio/` | T20 | WAV checks | done |
 | T36 | 4 | Integrate; teach kneading without text | `src/game/`, `src/ui/` | T30–T35 | Real input through the act | done |
 | T37 | – | Milestone review | – | T36 | Critic | done |
-| T38 | 4 | Critic 2: pushing air must never smear or tear the crowd; bus over 2,000 stays in the picture | `src/render/crowd/`, `src/game/{crowd,camera}.ts` | T37 | Critic's recipe repeated, 60 s of pushing at 300, 900, 2,000: even cell sizes, clean strips | doing |
-| T39 | 3 | Critic 2: shop runs dry from 900, quick pushes fail in silence, crew stalls when left alone, damaged save copy cannot be restored | `src/core/acts/dough.ts`, `src/core/data/{act2,text2}.ts`, `src/ui/menu/`, bots | T37 | Core tests; bots: no 3 min without a buy; real quick drags work | doing |
+| T38 | 4 | Critic 2: pushing air must never smear or tear the crowd; bus over 2,000 stays in the picture | `src/render/crowd/`, `src/game/{crowd,camera}.ts` | T37 | Critic's recipe repeated, 60 s of pushing at 300, 900, 2,000: even cell sizes, clean strips | done |
+| T39 | 3 | Critic 2: shop runs dry from 900, quick pushes fail in silence, crew stalls when left alone, damaged save copy cannot be restored | `src/core/acts/dough.ts`, `src/core/data/{act2,text2}.ts`, `src/ui/menu/`, bots | T37 | Core tests; bots: no 3 min without a buy; real quick drags work | done |
 
 Review 2 (2026-12-24, Act II): 6.5/10, one serious point (smeared crowd after pushing air) and four medium: T38 and T39. See `reviews-2.md`.
 
@@ -72,7 +72,7 @@ Review 2 (2026-12-24, Act II): 6.5/10, one serious point (smeared crowd after pu
 | T42 | 4 | Interior world art, three depths | `src/render/interior/` | T37 | Shots at each depth | done |
 | T43 | 2 | Act III data and text | `src/core/data/act3.ts` | T40 | Data test | done |
 | T44 | 3 | Interior sound: outside muffled, inside close | `src/audio/` | T37 | WAV checks | done |
-| T45 | 4 | Integrate and teach | `src/game/`, `src/ui/` | T40–T44 | Real input through the act | todo |
+| T45 | 4 | Integrate and teach | `src/game/`, `src/ui/` | T40–T44 | Real input through the act | doing |
 | T46 | – | Milestone review | – | T45 | Critic | todo |
 
 ## M4 The City and the ending, 50,000 → 1,000,000
@@ -81,10 +81,10 @@ Review 2 (2026-12-24, Act II): 6.5/10, one serious point (smeared crowd after pu
 |---|---|---|---|---|---|---|
 | T50 | 4 | Rules: districts, persistent load, ten gimmicks | `src/core/acts/city.ts` | T46 | Core tests; population sums to 1,000,000; bots | done |
 | T51 | 4 | Giants as soft things: ten of them | `src/render/giants/` | T46 | Sheet and squash strips | done |
-| T52 | 3 | City map and emptying skyline | `src/render/street/`, `src/ui/map.ts` | T46 | Shots at 0, 50 and 100% | doing |
-| T53 | 3 | District music and sounds | `src/audio/` | T46 | WAV checks | doing |
+| T52 | 3 | City map and emptying skyline | `src/render/street/`, `src/ui/map.ts` | T46 | Shots at 0, 50 and 100% | done |
+| T53 | 3 | District music and sounds | `src/audio/` | T46 | WAV checks | done |
 | T54 | 4 | Integrate the districts | `src/game/` | T50–T53 | Real input through three districts, bot through all | todo |
-| T55 | 4 | The ending and credits | `src/game/ending.ts` | T54 | Strip; every person drawn; runs to the end | todo |
+| T55 | 4 | The ending and credits | `src/game/ending.ts` | T54 | Strip; every person drawn; runs to the end | doing |
 | T56 | – | Milestone review | – | T55 | Critic | todo |
 
 ## M5 Polish and balance
