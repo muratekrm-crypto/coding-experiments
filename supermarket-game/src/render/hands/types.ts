@@ -81,6 +81,8 @@ export interface Hands {
   play(action: Action, order?: Order): Playing;
   /** The left hand stays in the picture with its palm up, for as long as change is counted into it. What it does meanwhile it does from there. */
   offer(isOn: boolean): void;
+  /** No: an empty hand comes up and sinks a little, one that holds a package sinks with it. A carton does it by itself: `carry`. */
+  nod(): void;
   /** What this hand does now, or null if it only holds something or rests. */
   doing(side: Side): Action | null;
   /**

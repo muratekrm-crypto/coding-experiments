@@ -2,6 +2,8 @@
 export const startWords = {
   title: 'Small Change',
   under: 'A shop, a street, and where you put the tea.',
+  /** For whoever has to wait until it is known which shops there are. */
+  looking: 'One moment. I had the keys just now.',
   fresh: 'New game',
   goOn: 'Continue',
   /** "Wednesday, ƒ124.60 in the till" */

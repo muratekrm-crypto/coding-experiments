@@ -22,8 +22,8 @@ export interface Targets {
   radio: { piece: number };
   /** Somebody, by the number of the body. */
   person: { body: number };
-  /** The sign in the shop door, or a door that leads where one cannot walk to. */
-  door: { door: string; part: 'sign' | 'leaf' };
+  /** A door that leads where one cannot walk to. */
+  door: { door: string };
   /** Floor or pavement within reach. Where exactly is in `player.aim.at`. */
   floor: { kerb: boolean };
 }
@@ -62,6 +62,8 @@ export interface Description {
   title?: string;
   /** "18 of 40 · ƒ0.80" */
   detail?: string;
+  /** All that is said while the hands are at it: "18 of 40". */
+  brief?: string;
 }
 
 export interface Thing<K extends TargetKind = TargetKind> {
@@ -107,7 +109,7 @@ interface Tiles {
 const WIDE = TOWN.x[1] - TOWN.x[0] + 8;
 const tileOf = (x: number, z: number) => Math.floor(x - TOWN.x[0] + 4) + WIDE * Math.floor(z - TOWN.z[0] + 4);
 /** The widest margin there is, or a ray could miss a box in the next tile. */
-const EDGE = 0.12;
+const EDGE = 0.2;
 
 export interface Things {
   /** The same kind again takes the place of the earlier one. Returns a function that takes it away. */

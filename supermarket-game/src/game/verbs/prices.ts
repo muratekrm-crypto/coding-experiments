@@ -22,6 +22,7 @@ function turn(ctx: Ctx, target: Target<'tag'>, steps: number): boolean {
   const now = priceOf(ctx.sim.state, product);
   const step = ctx.player.isDown('hurry') ? LONG_STEP : STEP;
   const price = Math.min(economy.prices.highestTagCents, Math.max(STEP, now + steps * step));
+  if (price === now) ctx.player.refuse(steps < 0 ? 'It costs next to nothing already' : 'No tag has room for more');
   return price !== now && ctx.player.act({ type: 'price.set', product, price, slot: target.slot }).ok;
 }
 

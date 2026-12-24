@@ -86,7 +86,8 @@ describe('A gesture', () => {
       const playing = hands.play(action, { target: ahead(0.1, -0.2, 0.6), to: ahead(-0.1, -0.2, 0.6) });
       lab.run(1);
       playing.stop();
-      lab.run(1.2, () => {
+      // The right one waits longest for more to do.
+      lab.run(1.6, () => {
         for (const side of ['right', 'left']) {
           if (shown[side]) continue;
           // The highest a finger can be over the wrist.

@@ -11,7 +11,7 @@ import { cartonVerbs, floorVerbs, heldVerbs, placeVerbs, stackVerbs } from './ve
 import { faceVerbs } from './stock/face';
 import { pourVerbs } from './stock/pour';
 import { trayVerbs } from './stock/tray';
-import { doorVerbs, furnitureVerbs, radioVerbs } from './verbs/furniture';
+import { doorVerbs, furnitureVerbs, radioVerbs, signVerbs } from './verbs/furniture';
 import { priceVerbs } from './verbs/prices';
 
 export function addStandard(things: Things, verbs: Verbs, crowd: Crowd): void {
@@ -34,5 +34,6 @@ export function addStandard(things: Things, verbs: Verbs, crowd: Crowd): void {
   for (const verb of furnitureVerbs) verbs.add(verb);
   for (const verb of radioVerbs) verbs.add(verb);
   for (const verb of doorVerbs) verbs.add(verb);
+  for (const verb of signVerbs) verbs.add(verb);
   for (const verb of heldVerbs) verbs.add(verb);
 }

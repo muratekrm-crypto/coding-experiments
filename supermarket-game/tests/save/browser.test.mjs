@@ -164,6 +164,18 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
     await closed.close();
   });
 
+  it('are looked for before a new one is offered', { timeout: 30_000 }, async () => {
+    const slow = await page.context().newPage();
+    // An IndexedDB that never answers: after a few seconds it is given up.
+    await slow.addInitScript(() => Object.defineProperty(window, 'indexedDB', { get: () => ({ open: () => new EventTarget(), databases: async () => [] }) }));
+    await slow.goto(`${game.url}?blind=1`);
+    await slow.getByText('One moment. I had the keys just now.').waitFor();
+    expect(await slow.locator('.start button').count()).toBe(0);
+    await slow.getByRole('button', { name: 'New game' }).waitFor();
+    expect(await slow.getByText('One moment').count()).toBe(0);
+    await slow.close();
+  });
+
   it('are written without a script, too', { timeout: 30_000 }, async () => {
     const context = await page.context().browser().newContext({ viewport: { width: 640, height: 360 } });
     const player = await context.newPage();

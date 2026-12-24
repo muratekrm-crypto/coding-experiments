@@ -5,6 +5,7 @@
  */
 import { Euler, Matrix4, Quaternion, Vector3, type PerspectiveCamera } from 'three';
 import type { Ctx } from '../../app';
+import { follow as towards, type Spring } from '../../game/camera/spring';
 import { weightOf } from '../../game/carry/spot';
 import { HOUR } from '../../shared/calendar';
 import type { ProductId } from '../../data/types';
@@ -51,7 +52,7 @@ type Base = 'rest' | 'carton' | 'cards' | 'basket' | 'unit' | 'offer';
 /** Seconds: to a carton that comes, back to what it holds, and down out of the picture. */
 const COMES = 0.13;
 const BACK = 0.2;
-const DOWN = 0.3;
+const DOWN = 0.42;
 /** Seconds after which a hand that has gone down is not drawn any more. */
 const AWAY = 0.03;
 /** How soon hands feel that a carton has become lighter, per second. */
@@ -79,8 +80,12 @@ interface Due {
 /** Done to the carton or tray in both hands. */
 const WITH_CARTON: ReadonlySet<Action> = new Set<Action>(['take', 'put', 'store', 'open', 'flatten', 'pour', 'sweep']);
 const MONEY: ReadonlySet<Action | undefined> = new Set(['coin', 'note']);
-/** Where a hand waits for a moment in case there is more to do, and how long; `beside` the open palm a little further out. */
-const WAITING = { x: 0.165, beside: 0.2, y: -0.215, z: -0.47, seconds: 0.5 };
+/** Where a hand waits for a moment in case there is more to do; `beside` the open palm a little further out. */
+const WAITING = { x: 0.165, beside: 0.2, y: -0.215, z: -0.47 };
+/** Seconds it waits. They never leave together: the one that did the work is the last to go. */
+const WAITS: Record<Side, number> = { right: 0.85, left: 0.5 };
+/** For a refusal: metres per second downwards, how soon it is back, per second, and how long the empty hand is there. */
+const NODS = { speed: -0.8, rate: 18, seconds: 0.3 };
 /** An empty hand shows its back, all of its fingers and the thumb. Seen from the side it could as well be a foot. */
 const IDLE = { fingers: [-0.1, 0.3, -1], palm: [-0.15, -1, -0.45] } as const;
 /** Seconds after which a package lies in the hand as it should, wherever it came from. */
@@ -187,6 +192,8 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   let fetching: Matrix4 | null = null;
   const apart: Record<Side, Apart> = { right: { by: new Vector3(), turn: new Quaternion(), passed: JOINS }, left: { by: new Vector3(), turn: new Quaternion(), passed: JOINS } };
   let script = 0;
+  /** Metres the hands are lower than they would be. */
+  const nodding: Spring = { at: 0, speed: 0 };
 
   /* ---------------------------------------------------------------- what they hold */
 
@@ -249,7 +256,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   function placeOfHeld(into: Matrix4): Matrix4 {
     const { side = 0, high = 0, thing } = inHand?.grab ?? {};
     v.copy(HELD).applyMatrix4(eye.matrixWorld);
-    v.y -= LOWER * Math.max(0, (thing?.h ?? 0) - high - 0.06);
+    v.y += nodding.at - LOWER * Math.max(0, (thing?.h ?? 0) - high - 0.06);
     const m = eye.matrixWorld.elements;
     const heading = headingOf(m);
     into.makeRotationFromEuler(angles.set(-0.12, heading + 0.25, -0.06, 'YXZ'));
@@ -403,14 +410,14 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   }
 
   /** Low in the picture, open: whatever comes next begins from here. */
-  const waiting = (side: Side): Step => ({
+  const waiting = (side: Side, seconds = WAITS[side]): Step => ({
     takes: 0.2,
-    get lasts() { return base[side] === 'rest' ? WAITING.seconds : 0; },
+    get lasts() { return base[side] === 'rest' ? seconds : 0; },
     aim(goal) {
       const out = side === 'right' ? 1 : -1;
       const { x, beside, y, z } = WAITING;
       Object.assign(goal, { isSeen: true, socket: 'pads', shape: SHAPES.loose });
-      goal.at.set((isOffering ? beside : x) * out, y, z);
+      goal.at.set((isOffering ? beside : x) * out, y + nodding.at, z);
       idle(goal, out);
     },
   });
@@ -681,6 +688,10 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   const offer: Hands = {
     play, keep, placeOf, settle,
     offer: (isOn) => void (isOffering = isOn),
+    nod() {
+      nodding.speed = NODS.speed;
+      if (base.right === 'rest' && !running.right) limbs.right.go([{ ...waiting('right', NODS.seconds), takes: 0.12, lasts: NODS.seconds }, home('right')]);
+    },
     doing: (side) => running[side]?.action ?? null,
     get script() { return script; },
     get triangles() { return drawn.triangles; },
@@ -707,6 +718,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
       watch.hour = ((time / HOUR / 12) % 1) * 2 * Math.PI - Math.PI / 2;
       watch.minute = ((time / HOUR) % 1) * 2 * Math.PI - Math.PI / 2;
       now += dt;
+      towards(nodding, 0, NODS.rate, dt);
       const next = follow(ctx, dt);
       followHeld(ctx);
       const isThrown = base.right === 'carton' && next.right === 'rest' && ctx.player.carry.isBusy;

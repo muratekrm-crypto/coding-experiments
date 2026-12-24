@@ -24,9 +24,11 @@ export function createGreeting(ctx: Ctx, answer: (id: number, after: number) => 
   const looking = new Map<number, number>();
   let outlined: number | null = null;
 
-  /** Whoever we are serving has had a word with us, and at a till the key is for stepping away. */
-  const isServed = ({ sim: { state } }: Ctx, id: number) => operatedBy(state, 0)?.visits.some(({ customer }) => customer === id) ?? false;
-  const canGreet = (now: Ctx, id: number) => now.sim.state.bodies[id] !== undefined && !greeted.has(id) && !isServed(now, id);
+  /** At a till the key is for stepping away, whoever one looks at, and everybody there has a word with us anyway. */
+  const isServing = ({ sim: { state } }: Ctx) => operatedBy(state, 0) !== null;
+  /** Nor whoever is on the way out: they have had their goodbye. */
+  const isLeaving = ({ sim: { state } }: Ctx, id: number) => ['leaves', 'away'].includes(state.shoppers[id]?.doing ?? '');
+  const canGreet = (now: Ctx, id: number) => now.sim.state.bodies[id] !== undefined && !greeted.has(id) && !isServing(now) && !isLeaving(now, id);
   const outline = (now: Ctx, id: number | null) => {
     if (id === outlined) return;
     if (outlined !== null) now.view?.people?.highlight(outlined, false);

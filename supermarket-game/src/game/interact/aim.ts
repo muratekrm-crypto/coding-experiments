@@ -25,6 +25,11 @@ const PATIENCE = 0.1;
 /** Around everything, in metres, and more for each metre of distance. */
 const MARGIN = 0.012;
 const PER_METRE = 0.008;
+/**
+ * Where one points at nothing one could use, the thing that is missed by the least is meant: so many metres more for each metre
+ * of distance, about two fingers at arm's length. A cursor has wider margins already.
+ */
+const NEARLY = 0.032;
 /** For what is aimed at already: so much wider. */
 const KEEPS = 1.6;
 /** Metres a hand trembles. What it touches only at such a rim counts as further away, so nothing flickers at an edge. */
@@ -35,6 +40,8 @@ const MISSED = 0.35;
 /** Seconds the last thing stays when there is nothing else, as long as it is missed by no more than so many metres: who looks or clicks somewhere else does not mean it. */
 const LINGERS = 0.12;
 const SLIPS = 0.15;
+/** Metres at which one still means a thing by pressing. */
+const BEYOND = 5;
 /** Metres to the side at which the floor is still in reach. */
 const FLOOR_REACH = 2.45;
 /** Things whose front is seen flatter than this are seen from behind. */
@@ -46,6 +53,8 @@ export interface Aim {
   readonly now: Aimed | null;
   /** `width` makes all margins wider: more for a cursor on a trackpad than for the middle of the picture. */
   frame(ctx: Ctx, ray: Ray, dt: number, alpha: number, things: Things, use: (target: Target) => Use, width: number): Aimed | null;
+  /** What one means that is too far away: the same with a longer arm, for a press that has found nothing. */
+  beyond(ctx: Ctx, ray: Ray, alpha: number, things: Things, use: (target: Target) => Use): Target | null;
   forget(): void;
 }
 
@@ -69,7 +78,7 @@ export function createAim(): Aim {
       lost = 0;
     },
     frame(ctx, ray, dt, alpha, things, use, width) {
-      const best = find(ctx, ray, alpha, things, use, width, now);
+      const best = find(ctx, ray, alpha, things, use, width, now, REACH + PATIENCE);
       if (best) {
         now = { target: best.target, at: pointOn(ray, best.far), far: best.far, box: best.box };
         lost = 0;
@@ -79,18 +88,22 @@ export function createAim(): Aim {
       }
       return now;
     },
+    beyond(ctx, ray, alpha, things, use) {
+      const target = find(ctx, ray, alpha, things, use, 1, null, BEYOND)?.target;
+      return target && target.kind !== 'floor' && use(target) === 2 ? target : null;
+    },
   };
 }
 
-const isNear = (ray: Ray, { x, y, z }: Spot3) => (x - ray.x) ** 2 + (y - ray.y) ** 2 + (z - ray.z) ** 2 <= (REACH + PATIENCE) ** 2;
+const isNear = (ray: Ray, { x, y, z }: Spot3, reach: number) => (x - ray.x) ** 2 + (y - ray.y) ** 2 + (z - ray.z) ** 2 <= reach ** 2;
 
 /** One looks at its back, where it is closed. */
 const isBehind = (ray: Ray, box: ReadyBox) => facing(ray, box) < FROM_BEHIND && ray.dy > FROM_ABOVE;
 
-function find(ctx: Ctx, ray: Ray, alpha: number, things: Things, use: (target: Target) => Use, width: number, last: Aimed | null): Found | null {
+function find(ctx: Ctx, ray: Ray, alpha: number, things: Things, use: (target: Target) => Use, width: number, last: Aimed | null, reach: number): Found | null {
   const flat = Math.sqrt(ray.dx * ray.dx + ray.dz * ray.dz);
   const direction = flat > 1e-6 ? { x: ray.dx / flat, z: ray.dz / flat } : { x: 0, z: 0 };
-  const boxes = things.along(ctx, ray, direction, (REACH + 0.5) * flat, alpha);
+  const boxes = things.along(ctx, ray, direction, (reach + 0.4) * flat, alpha);
   const lastKey = last && keyOf(last.target);
 
   // First what hides the rest. Behind the goods on a board are only its back and the boards below and above.
@@ -104,17 +117,19 @@ function find(ctx: Ctx, ray: Ray, alpha: number, things: Things, use: (target: T
     else if (far < wall) [wall, wallPiece] = [far, box.piece];
   }
 
+  const isHidden = (box: ReadyBox, far: number) => far > wall + (box.piece !== undefined && box.piece === wallPiece ? 0.6 : 0.015) || (box.isOpenInFront === true && far > board + 0.02);
+
   const found: Found[] = [];
   for (const box of boxes) {
     const { target } = box;
-    if (!target || !isNear(ray, box.touch ?? box)) continue;
+    if (!target || !isNear(ray, box.touch ?? box, reach)) continue;
     if (box.isOpenInFront && isBehind(ray, box)) continue;
     const isLast = lastKey !== null && keyOf(target) === lastKey;
     const margin = ((box.margin ?? 0) + MARGIN) * width * (isLast ? KEEPS : 1);
     let far = enter(ray, box);
     let cost = far;
     if (far === Infinity) {
-      const most = margin + PER_METRE * width * (REACH + PATIENCE);
+      const most = margin + PER_METRE * width * reach;
       far = enter(ray, box, most);
       if (far === Infinity) continue;
       const missed = missedBy(ray, box);
@@ -124,17 +139,15 @@ function find(ctx: Ctx, ray: Ray, alpha: number, things: Things, use: (target: T
       cost = far + most + MISSED * (missed / allowed) + 0.02;
       if (isLast) cost -= AT_RIM / 2;
     } else if (lastKey !== null && !isLast && enter(ray, box, -Math.min(TREMBLES, box.halfW / 2, box.halfH / 2, box.halfD / 2)) === Infinity) cost += AT_RIM;
-    const isOwn = box.piece !== undefined && box.piece === wallPiece;
-    if (far > wall + (isOwn ? 0.6 : 0.015) || (box.isOpenInFront && far > board + 0.02)) continue;
+    if (isHidden(box, far)) continue;
     found.push({ box, target, far, cost });
   }
   const floor = floorAt(ray, wall);
   if (floor) found.push(floor);
-  if (found.length === 0) return null;
   found.sort((a, b) => a.cost - b.cost);
 
   // A step back is worth it for something one can use, but not across the room.
-  const least = (found[0] as Found).cost;
+  const least = found[0]?.cost ?? 0;
   let best: Found | null = null;
   let bestUse: Use = 0;
   for (const each of found) {
@@ -143,7 +156,24 @@ function find(ctx: Ctx, ray: Ray, alpha: number, things: Things, use: (target: T
     if (its > bestUse) [best, bestUse] = [each, its];
     if (bestUse === 2) break;
   }
-  return best ?? found.find(({ target }) => target.kind !== 'floor') ?? null;
+  return best ?? nearly() ?? found.find(({ target }) => target.kind !== 'floor') ?? null;
+
+  function nearly(): Found | null {
+    let closest: Found | null = null;
+    for (const box of boxes) {
+      const { target } = box;
+      if (!target || !isNear(ray, box.touch ?? box, reach) || (box.isOpenInFront && isBehind(ray, box))) continue;
+      const margin = ((box.margin ?? 0) + MARGIN) * width;
+      const far = enter(ray, box, margin + NEARLY * reach);
+      if (far === Infinity || isHidden(box, far)) continue;
+      const missed = missedBy(ray, box);
+      if (missed > margin + NEARLY * far) continue;
+      // Here the cost is what it is missed by, as an angle.
+      const cost = missed / Math.max(0.3, far);
+      if ((closest === null || cost < closest.cost) && use(target) === 2) closest = { box, target, far, cost };
+    }
+    return closest;
+  }
 }
 
 function floorAt(ray: Ray, wall: number): Found | null {

@@ -27,6 +27,8 @@ export interface Player {
   readonly aim: Aimed | null;
   /** Who has the mouse. In 'free' the cursor is the aim. */
   readonly mode: PointerMode;
+  /** From within the click on a page that closes for good with it: the mouse will belong to the view when the shop is there. */
+  catchMouse(): void;
   readonly things: Things;
   readonly verbs: Verbs;
   /** What is in the hands, on its way from and to them. */
@@ -62,7 +64,7 @@ declare module '../app' {
 }
 
 /** Without `?test=1`, a picture or an interface some parts of `ctx` are missing. */
-export type Partly = { [K in 'view' | 'audio' | 'ui' | 'glasses']: Ctx[K] | undefined };
+export type Partly = { [K in 'view' | 'audio' | 'ui' | 'glasses' | 'day']: Ctx[K] | undefined };
 /** The parts of `ctx` that need not be there: `?blind=1` has no picture, tests in Node have no interface and seldom glasses. */
 export const partly = (ctx: Ctx): Partly => ctx;
 

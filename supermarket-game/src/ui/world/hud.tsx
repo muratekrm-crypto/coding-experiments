@@ -58,7 +58,7 @@ function Clock({ time, woken, stays }: { time: ReadonlySignal<HudTime>; woken: R
     <Fading because={news} seconds={SECONDS.clock} woken={woken} stays={stays} class="hud-clock">
       <Paper shape="plate" stock="navy">
         <span class="hud-hour t-price">{now}</span>
-        <span class="hud-day">
+        <span class="hud-day" data-long={day.includes(',') || undefined}>
           <span class="t-strong">{weekday}</span>
           <span class="t-small t-soft">{day}</span>
         </span>

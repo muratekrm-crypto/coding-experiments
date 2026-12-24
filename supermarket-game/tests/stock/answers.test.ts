@@ -42,7 +42,7 @@ function empty(lab: Lab): void {
 const cases: [says: string, key: string, prepare: (lab: Lab, row: readonly string[]) => void][] = [
   ['Pour', 'MouseLeft', (lab, [a = '']) => void (hold(lab, PEAS, 12), before(lab, a))],
   ['Take back', 'MouseRight', (lab, [a = '']) => void (put(lab, a, PEAS, 9), hold(lab, PEAS, 5), before(lab, a))],
-  ['Open', 'MouseLeft', (lab, [a = '']) => {
+  ['Open and pour', 'MouseLeft', (lab, [a = '']) => {
     const id = hold(lab, PEAS, 12);
     (lab.state.shop.cartons[id] as { open: boolean }).open = false;
     before(lab, a);

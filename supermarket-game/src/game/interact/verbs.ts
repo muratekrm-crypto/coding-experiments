@@ -58,6 +58,8 @@ export interface Verb<K extends On = On> {
   chain?: string;
   /** A tap does something else than a hold, so it has to be held also by those who have chosen that one press starts and one ends. */
   mustHold?: true;
+  /** Whether the prompt says that it is held, where that does not follow from the rest: a short press has an answer of its own, too. */
+  isHeld?: boolean;
   /** Where the prompt names it: always, only with one way of looking, or never. */
   shown?: 'locked' | 'free' | 'never';
 }

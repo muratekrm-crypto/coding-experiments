@@ -17,6 +17,10 @@ export const HELP = `Orders, one after the other, with ; between them. Seconds a
   wait <seconds>
   look <right> [<up>]               turns the view, in degrees; negative is left and down
   walk ahead|back|left|right <seconds>          run ahead <seconds>
+  where                             where one stands, and what one points at
+  cartons                           where the full ones are, for go and see
+  go <x> <z>                        walks there, straight, in metres of the plan (src/data/specs/rooms.json)
+  see <x> <y> <z>                   looks there
   click [right]                     hold left|right <seconds>          wheel <notches>          up is positive
   key <name> [<seconds>]            e q v f c tab space enter escape shift up down 1 … 0
   point <x> <y>                     brings the cursor there, in pixels of the picture (in menus, or without a caught mouse)
@@ -26,6 +30,8 @@ export const HELP = `Orders, one after the other, with ; between them. Seconds a
   sounds                            what was to be heard since the last time you asked
   size <width> <height>             of the window
   reload                            as F5 does
+  customer cash|card|exact [<things>]
+                                    somebody stands at the counter with their basket at once, so that one need not wait
   complaints                        what the browser has to complain about`;
 
 /** The orders in a text; those in brackets belong to the one before them. */
@@ -77,6 +83,7 @@ export function createPlayer(hand, folder) {
   let heard = 0;
   /** Takes a picture whenever `every` seconds have passed. */
   let film = null;
+  let customers = 0;
 
   const picture = async () => {
     await page.evaluate(async () => {
@@ -130,7 +137,15 @@ export function createPlayer(hand, folder) {
         }
       });
     },
-    wait: ([seconds]) => pass(number(seconds, 'seconds')),
+    async wait([asked]) {
+      const seconds = number(asked, 'seconds');
+      if (film || seconds < 3) return pass(seconds);
+      // Nobody touches anything: with a third of the pictures the same happens in a third of the time.
+      const quick = Math.floor(seconds) - 1;
+      await page.evaluate((time) => window.__sc.advance(time, { fps: 20 }), quick);
+      played += quick;
+      return pass(seconds - quick);
+    },
     async look([right = '0', up = '0']) {
       const [across, along] = [number(right, 'degrees to the right'), number(up, 'degrees up')];
       const parts = Math.max(1, Math.ceil((Math.hypot(across, along) / FASTEST) * 30));
@@ -162,6 +177,24 @@ export function createPlayer(hand, folder) {
       await page.keyboard.up(WAYS[way]);
       await pass(0.1);
     },
+    async where() {
+      const { x, z, heading, pitch, eye } = await hand.now();
+      const degrees = (radians) => ((radians * 180) / Math.PI).toFixed(0);
+      const { target = null } = (await hand.aim()) ?? {};
+      return `at ${x.toFixed(2)} ${z.toFixed(2)}, looks ${degrees(heading)} degrees to the left of the street and ${degrees(pitch)} up, eyes at ${eye.y.toFixed(2)}, points at ${JSON.stringify(target)}`;
+    },
+    async cartons() {
+      const all = await page.evaluate(() => {
+        const { shop, player } = __sc.state();
+        return Object.values(shop.cartons).filter(({ count, at }) => count > 0 && at.x !== undefined).map(({ product, count, at }) => ({ product, count, x: at.x, y: at.y ?? 0, z: at.z, far: Math.hypot(at.x - player.x, at.z - player.z) }));
+      });
+      return all.toSorted((one, other) => one.far - other.far).slice(0, 12).map(({ product, count, x, y, z }) => `${product} ${count}: see ${x.toFixed(2)} ${(y + 0.2).toFixed(2)} ${z.toFixed(2)}`).join('\n') || 'none on a floor';
+    },
+    async go([x, z]) {
+      const path = await hand.walkTo(number(x, 'x'), number(z, 'z'));
+      played += (path?.length ?? 0) / 60;
+    },
+    see: ([x, y, z]) => hand.lookAt(number(x, 'x'), number(y, 'y'), number(z, 'z')),
     async run(words) {
       await page.keyboard.down('ShiftLeft');
       await ORDERS.walk(words);
@@ -226,6 +259,18 @@ export function createPlayer(hand, folder) {
       const side = (pan) => (Math.abs(pan) < 0.15 ? 'in front' : pan < 0 ? 'left' : 'right');
       return audible.length === 0 ? 'silence' : audible.map(({ id, db, pan, why, ...sound }) => `${at(sound).toFixed(1).padStart(7)} s  ${id.padEnd(22)} ${db.toFixed(0).padStart(4)} dB  ${side(pan).padEnd(8)}  ${why}`);
     },
+    async customer([way = 'cash', things = '5']) {
+      const wanted = { way: way === 'cash' ? 'round' : way, things: number(things, 'how many things'), nth: customers++ };
+      const BUSY = 'somebody is being served already';
+      let went = await page.evaluate(comes, wanted);
+      // Whoever has paid says goodbye first.
+      for (let i = 0; i < 20 && went === BUSY; i++) {
+        await pass(0.25);
+        went = await page.evaluate(comes, wanted);
+      }
+      if (went) throw new Error(went);
+      await pass(1 / 30);
+    },
     async size([width, height]) {
       await hand.resize(number(width, 'the width'), number(height, 'the height'));
       await pass(0.1);
@@ -256,4 +301,30 @@ export function createPlayer(hand, folder) {
       return [...lines, `(${Math.floor(played / 60)} min ${Math.round(played % 60)} s played; the mouse ${(await mode()) === 'locked' ? 'is caught by the game' : `is a cursor at ${Math.round(hand.cursor.x)}, ${Math.round(hand.cursor.y)}`})`];
     },
   };
+}
+
+/** Runs in the page. Whoever came like this before and has their bag makes room. */
+function comes({ way, things, nth }) {
+  const { state, do: act } = window.__sc;
+  const [till] = Object.values(state().tills);
+  if (!till) return 'there is no counter';
+  const isDone = (id) => window.__sc.events().some(({ type, customer }) => type === 'till.done' && customer === id);
+  if (window.lastOne !== undefined && isDone(window.lastOne)) {
+    act({ type: 'body.remove', id: window.lastOne });
+    delete window.lastOne;
+    // The counter hears of it with the next tick.
+    return 'somebody is being served already';
+  }
+  if (till.visits.length > 0) return 'somebody is being served already';
+  const { x, z } = state().shop.furniture[till.id];
+  const goods = Array.from({ length: things }, (_, i) => [
+    'vob_garden_peas', 'fennimore_breakfast_tea', 'bramble_end_plum_jam', 'dunkerby_butter_biscuits', 'ridolina_spaghetti', 'millrace_sugar', 'vob_chopped_tomatoes',
+  ][(i + nth * 3) % 7]);
+  const basket = { kind: 'basket', goods: goods.map((product) => ({ product, best: null, sticker: null, slot: null })) };
+  const look = ['halloran', 'commuter_case', 'child_satchel', 'pensioner_stick'][nth % 4];
+  const made = act({ type: 'body.place', body: { look, x: x - 0.12, z: z + 0.78, heading: Math.PI, hands: { left: basket, right: null } } });
+  if (!made.ok) return `nobody can stand there: ${made.reason}`;
+  window.lastOne = made.id;
+  const joined = act({ type: 'till.join', till: till.id, by: made.id, payer: { patience: 90, generous: 0, honest: true, way } });
+  return joined.ok ? '' : `not at the till: ${joined.reason}`;
 }

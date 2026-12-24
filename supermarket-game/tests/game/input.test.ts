@@ -268,6 +268,47 @@ describe('the pointer lock', () => {
     expect(page.pointer.mode).toBe('locked');
   });
 
+  it('asked for in the click that closes the title, it is there before the shop is, and belongs to the view after it', async () => {
+    const page = browser({ raw: true, plain: true });
+    page.pointer.give(true);
+    page.pointer.ask();
+    expect(page.asked).toEqual([]);
+    page.pointer.askAhead();
+    await settle();
+    // The title is still closing.
+    expect([page.pointer.mode, page.asked]).toEqual(['away', ['raw']]);
+    page.pointer.give(false);
+    expect(page.pointer.mode).toBe('locked');
+    // A page that comes later takes the mouse as ever, and gives it back.
+    page.pointer.give(true);
+    page.pointer.give(false);
+    await settle();
+    expect(page.pointer.mode).toBe('locked');
+  });
+
+  it.each([false, true])('refused there, the next click asks again, and only that one decides for the free cursor (old browser: %s)', async (isOld) => {
+    const page = browser({ raw: false, plain: false, isOld });
+    page.pointer.give(true);
+    page.pointer.askAhead();
+    await settle();
+    page.pointer.give(false);
+    await settle();
+    expect(page.pointer.mode).toBe('waiting');
+    page.pointer.ask();
+    await settle();
+    expect(page.pointer.mode).toBe('free');
+  });
+
+  it('Escape while the shop is still being built takes it back, without a menu', async () => {
+    const page = browser({ raw: true, plain: true });
+    page.pointer.give(true);
+    page.pointer.askAhead();
+    await settle();
+    page.escape();
+    page.pointer.give(false);
+    expect([page.pointer.mode, page.lost()]).toEqual(['waiting', 0]);
+  });
+
   it('a refusal just after Escape is only for the moment', async () => {
     const page = browser({ raw: true, plain: true });
     page.pointer.ask();

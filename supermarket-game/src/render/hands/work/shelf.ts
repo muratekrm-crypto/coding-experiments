@@ -60,6 +60,9 @@ export const price: Maker = (tools, order) => {
   const { w, h } = order.size ?? { w: 0.05, h: 0.03 };
   const grips = secondsTo('price', 'grips');
   let [turns, shown, since] = [order.way ?? 1, 0, -grips];
+  /** 0 to 1: one turn after the other. Then the fingers stay at the lower edge, or they would lie over the last digit for as long as that goes on. */
+  let row = 0;
+  let isRow = false;
   const step: Step = {
     takes: grips, shapes: grips,
     aim(goal) {
@@ -68,9 +71,9 @@ export const price: Maker = (tools, order) => {
       const on = Math.min(1, Math.abs(flick) * 1.6);
       const bend = 0.5 * flick;
       // At its lower right corner and from below, and off it between two turns: one wants to see the number.
-      const off = 1 - on;
+      const off = Math.max(1 - on, row);
       put(goal, spot, {
-        socket: 'pinch', at: [w / 2 + 0.036 + 0.01 * off, -h / 2 - 0.004 - 0.016 * off, 0.006 + 0.012 * off],
+        socket: 'pinch', at: [w / 2 + 0.036 + 0.01 * off + 0.006 * row, -h / 2 - 0.004 - 0.016 * off - 0.01 * row, 0.006 + 0.012 * off],
         fingers: [-0.34 + bend * 0.2, 0.52, -0.78 + bend * 0.3], palm: [-0.3, -0.78 + bend * 0.4, -0.5 - bend * 0.4], shape: CORNER, depth: DEPTH,
       });
     },
@@ -80,12 +83,14 @@ export const price: Maker = (tools, order) => {
     again(next) {
       spot.aim(next.target);
       turns += next.way ?? 1;
+      isRow = true;
       since = Math.min(since, 0);
       return true;
     },
     frame(dt) {
       since += dt;
       spot.glide(dt, 24);
+      row += (Number(isRow) - row) * smooth(20, dt);
       if (since > 0) shown += (turns - shown) * smooth(22, dt);
     },
     isOver: () => since > 0.42,

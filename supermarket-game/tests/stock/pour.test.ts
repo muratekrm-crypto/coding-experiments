@@ -72,6 +72,20 @@ describe('pouring', () => {
     expect(slotOf(lab, next).slot.count).toBeGreaterThan(4);
   });
 
+  it('of a tray takes half the time from the third in a row on, until one has done something else for a while', () => {
+    const stream = createStream();
+    const last = (slot: string, tick: number) => stream.poured({ slot, count: 40, tick, by: 0 })(39);
+    const [first, second, third, fourth] = [last('a', 0), last('b', 60), last('c', 130), last('d', 180)];
+    expect(second).toBe(first);
+    expect(third).toBeCloseTo(first / 2);
+    expect(fourth).toBe(third);
+    // Two events for one pour are one tray, and what customers and single tins do is none.
+    expect(stream.poured({ slot: 'd', count: 1, tick: 190, by: 0 })(5)).toBe(createStream().poured({ slot: 'd', count: 1, tick: 0, by: 0 })(5));
+    expect(last('e', 500)).toBe(first);
+    // Another shop begins at 0 again.
+    expect(last('a', 3)).toBe(first);
+  });
+
   it('gives a thump for each row that gets full, and a deeper one for the last', async () => {
     const { lab, slot } = await ready();
     lab.down('MouseLeft');

@@ -20,7 +20,7 @@ describe('the prompt says', () => {
     put(lab, b, TEA, 5);
     before(lab, a);
     lab.frame();
-    expect(says()).toEqual(['Garden Peas', expect.stringMatching(/^25 of 40 · ƒ\d+\.\d\d · (bargain|fair|dear)$/)]);
+    expect(says()).toEqual(['Garden Peas', expect.stringMatching(/^25 of 40 · ƒ\d+\.\d\d\s·\s(bargain|fair|dear)$/)]);
     hold(lab, PEAS, 12);
     before(lab, a);
     lab.frame();

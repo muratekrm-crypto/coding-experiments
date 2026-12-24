@@ -11,6 +11,7 @@ import { headingOfTurn, turnBetween } from '../shared/heading';
 import { insideOf, placeInRack, type Carton } from '../sim/state/shop';
 import { carriedBy, middleOf } from '../sim/systems/cartons';
 import type { SimEvent } from '../sim/types';
+import type { Prompt } from '../ui/ui';
 import { createBody } from './camera/body';
 import { lendEyes } from './camera/lend';
 import { createCarry, type CarryParts, type Held } from './carry/carry';
@@ -31,7 +32,7 @@ import type { PointerMode } from './input/pointer';
 import { createActs, type Acts } from './interact/acts';
 import { createAim, type Aimed, type Use } from './interact/aim';
 import { rayThrough, type Ray } from './interact/ray';
-import { createThings, type Target, type TargetKind } from './interact/things';
+import { createThings, isSame, type Target, type TargetKind } from './interact/things';
 import { createVerbs, type By } from './interact/verbs';
 import { wordsFor } from './interact/words';
 import { peopleNear, remember, type Crowd } from './move/crowd';
@@ -40,6 +41,7 @@ import { createWalker, SPEED, walk, type Someone } from './move/walk';
 import { partly, type Player, type Pose } from './player';
 import { BUTTONS, promptFor, type Said } from './prompt';
 import { addStandard } from './standard';
+import { createSign } from './things/sign';
 
 declare module '../test/api' {
   interface PlayerTestApi {
@@ -54,9 +56,12 @@ declare module '../test/api' {
 
 /** A cursor on a trackpad misses by more than the middle of the picture does. */
 const FREE_MARGIN = 1.5;
-/** Seconds for which the prompt repeats why a press was refused, and between two sounds for the same reason. */
+/** Seconds for which the prompt repeats why a press was refused, for which it does so wherever one looks by then, and between two sounds for the same reason. */
 const SAYS = 1.6;
+const STAYS = 1;
 const AGAIN = 0.45;
+/** Seconds after a press for which the hands count as being at work: whoever pours one by one need not read it all after each. */
+const AT_WORK = 0.7;
 /** Metres before the feet for what is put down without looking anywhere. */
 const BEFORE = 0.78;
 /** Slower than this one stands. */
@@ -97,7 +102,9 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   let ghost: Ghost | null = null;
   let ctx: Ctx;
   let marked: Target | null = null;
-  let said: (Said & { left: number }) | null = null;
+  let said: (Said & { left: number; at: Target | null; card: Prompt | null }) | null = null;
+  let refusals = 0;
+  let atWork = 0;
   /** The button whose press is answered at this moment. */
   let answering: By | null = null;
   let hasChanged = false;
@@ -229,7 +236,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       const [dx, dz] = [glide.x - me.x, glide.z - me.z];
       [wish.x, wish.z] = [(dx / time) * 1.3, (dz / time) * 1.3];
       glide.left -= dt;
-      if (glide.left < -0.4 || Math.hypot(dx, dz) < 0.02) glide = null;
+      // Whoever comes fast is there only once they stand.
+      if (glide.left < -0.4 || (Math.hypot(dx, dz) < 0.02 && Math.hypot(me.vx, me.vz) < 0.2)) glide = null;
     }
     const { state, derived } = ctx.sim;
     walk(me, wish, dt, derived.walkFloor, peopleNear(crowd, state.bodies, me, alpha, near, partly(ctx).view?.people), carry.load);
@@ -280,6 +288,13 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       if (choice) best = 1;
     }
     return best;
+  }
+
+  /** A press at something one could use if one stood nearer is answered, too. */
+  function tellTooFar(by: 'take' | 'use', alpha: number): void {
+    if (player.lens?.isUp || devices.pointer.mode === 'waiting') return;
+    const target = aim.beyond(ctx, rayNow(), alpha, things, (each) => (verbs.chooseFor(ctx, each, by)?.why === null ? 2 : 0));
+    if (target) refuse('out_of_reach');
   }
 
   function look(dt: number, alpha: number): Aimed | null {
@@ -339,13 +354,16 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     if (said && (said.left -= dt) <= 0) said = null;
 
     const target = mode === 'locked' || mode === 'free' ? (now?.target ?? null) : null;
+    if (said && said.left < SAYS - STAYS && !isSame(said.at, target)) said = null;
+    atWork = acts.chain ? AT_WORK : atWork - dt;
     const isUseful = target !== null && useOf(target) > 0;
     if (marked && (!isUseful || marked.kind !== target.kind)) things.of(marked.kind)?.mark?.(ctx, null);
     marked = isUseful ? target : null;
     if (marked) things.of(marked.kind)?.mark?.(ctx, marked as never);
 
     if (!ui) return;
-    const prompt = promptFor(ctx, target, { things, verbs, bindings: input.bindings, mode, said });
+    const prompt = said?.card && said.left > SAYS - STAYS ? said.card : promptFor(ctx, target, { things, verbs, bindings: input.bindings, mode, said, isAtWork: atWork > 0 });
+    if (said) said.card ??= prompt;
     ui.prompt(prompt);
     ui.held(acts.share);
     if (mode === 'free') ui.pointer.aim('free', mouse.x, mouse.y);
@@ -363,9 +381,18 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   /* ---------------------------------------------------------------- what the others get */
 
   function refuse(why: string): void {
-    const words = wordsFor(ctx, why, player.aim?.target ?? null);
-    if (!said || said.words !== words || said.left < SAYS - AGAIN) partly(ctx).ui?.cue('refuse');
-    said = { by: answering, words, left: SAYS };
+    const at = player.aim?.target ?? null;
+    const words = wordsFor(ctx, why, at);
+    if (said && said.words === words && said.left >= SAYS - AGAIN) {
+      said.left = SAYS;
+      return;
+    }
+    const { ui, view: picture } = partly(ctx);
+    ui?.cue('refuse');
+    carry.nod();
+    picture?.hands?.nod();
+    // Of nothing in particular it is said for a moment only.
+    said = { by: answering, words, left: at ? SAYS : STAYS, times: ++refusals, at, card: null };
   }
 
   let pressed: readonly ActionId[] = [];
@@ -375,6 +402,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     lens: null,
     get aim() { return player.lens?.isUp ? far : aim.now; },
     get mode() { return devices.pointer.mode; },
+    catchMouse: () => devices.pointer.askAhead(),
     get carry() { return carry; },
     codeOf: (action) => devices.input.bindings.codeOf(action),
     isDown: (action) => (action === 'hurry' ? hurry.isOn : action === 'crouch' ? crouch.isOn : devices.input.isDown(action)),
@@ -382,7 +410,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     act(command) {
       tell();
       const result = ctx.do(command);
-      if (!result.ok) refuse(result.reason);
+      if (result.ok) said = null;
+      else refuse(result.reason);
       return result;
     },
     dip: (weight) => body.dip(weight),
@@ -434,6 +463,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       carry = createCarry(ctx);
       acts = createActs(verbs, (_, why) => refuse(why));
       addStandard(things, verbs, crowd);
+      things.add(createSign(() => door.angle));
       devices = make(ctx, (mode) => {
         // From here on the aim is somewhere else, and nothing the hand did before counts for it.
         devices.look.settle();
@@ -466,7 +496,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       remember(crowd, ctx.sim.state.bodies);
       door.reset();
       drag.end();
-      [said, glide, turning, dip, spotKey] = [null, null, null, null, ''];
+      [said, glide, turning, dip, spotKey, atWork] = [null, null, null, null, '', 0];
       player.lean({ x: 0, y: 0, z: 0 });
       told = { ...told, x: Number.NaN };
       adopt();
@@ -508,7 +538,11 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
         const presses = changes.filter(({ isDown }) => isDown);
         answering = presses.length === 1 ? (presses[0]?.action ?? null) : turned !== 0 ? 'wheel' : (acts.chain?.by ?? null);
         const unused = acts.frame(ctx, now?.target ?? null, changes, turned, dt, tell);
-        if (devices.pointer.mode === 'free') for (const action of unused) if (action === 'take' || action === 'take_back') drag.begin(action);
+        const isFree = devices.pointer.mode === 'free';
+        for (const action of unused) {
+          if (isFree && (action === 'take' || action === 'take_back')) drag.begin(action);
+          else if (now === null && (action === 'take' || action === 'use')) tellTooFar(action, alpha);
+        }
       } else acts.drop(ctx);
       const held = carry.frame(ctx, dt, { eye, heading: view.heading, pitch: view.pitch, bob: body.offset.up, speed });
       answering = null;

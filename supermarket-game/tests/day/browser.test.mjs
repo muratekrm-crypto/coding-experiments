@@ -36,6 +36,8 @@ describe.skipIf(!hasBrowser())('the first day in a browser', () => {
 
   it('begins with the title and one press', { timeout: 30_000 }, async () => {
     expect(await now()).toMatchObject({ screens: ['Small Change'] });
+    // It looks for shops that were kept before it offers a new one.
+    await page.locator('.start button').first().waitFor();
     await page.keyboard.press('Enter');
     await pass(3);
     const first = await now();
@@ -69,12 +71,13 @@ describe.skipIf(!hasBrowser())('the first day in a browser', () => {
     const before = await now();
     expect(before.screens).toEqual(['Order']);
     const offered = await page.evaluate(() => __sc.state().orders.offered[0]);
-    await page.locator('.coupon .button').first().click();
+    // Its place stays empty, so the second half of a double click is for nobody.
+    await page.locator('.coupon .button').first().dblclick();
     await pass(0.4);
     const { line, row, coupons } = await page.evaluate(() => ({
       line: __sc.state().orders.open.at(-1),
       row: document.activeElement?.closest('tr')?.querySelector('th')?.textContent,
-      coupons: document.querySelectorAll('.coupon').length,
+      coupons: document.querySelectorAll('.coupon:not(.coupon-gone)').length,
     }));
     expect({ line, row }).toEqual({ line: offered, row: 'Plain Flour' });
     expect(coupons).toBe(1);

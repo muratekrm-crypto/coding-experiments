@@ -15,8 +15,10 @@
  * Closes by itself when it has had no orders for an hour. Between pictures it holds no render slot.
  */
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, request } from 'node:http';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -29,7 +31,8 @@ const { values, positionals: [what = 'help', ...orders] } = parseArgs({ allowPos
 /** Milliseconds without an order until the page closes. */
 const IDLE = 3_600_000;
 const home = join(ROOT, '.cache/play');
-const socketPath = join(home, `${values.name}.sock`);
+/** Not beside the log: the path of a socket has room for 107 letters, and the folder of a worktree alone takes 90. */
+const socketPath = join(tmpdir(), `small-change-${createHash('sha1').update(join(home, values.name)).digest('hex').slice(0, 12)}.sock`);
 const log = join(home, `${values.name}.log`);
 
 const ask = (path, body = '') => new Promise((done, failed) => {

@@ -1,6 +1,6 @@
 /**
  * Dust and scraps. Each is one square with numbers that are written once, when it comes into being; where it is, how large
- * and how it lies follows from the time alone. Dust turns towards the eye, scraps tumble until they lie flat.
+ * and how it lies follows from the time alone. Dust and motes turn towards the eye, scraps tumble until they lie flat.
  */
 import { squeezeShader } from '../look/squeeze';
 import { lightShader, volumeShader } from '../material/shaders/light';
@@ -19,11 +19,11 @@ in vec2 position;
 in vec4 iFrom;     // x, y, z, when it begins
 in vec4 iWay;      // metres per second, seconds it lasts
 in vec4 iLook;     // metres at first and in the end, number of the ink, how thick
-in vec4 iFall;     // drag per second, metres per second at which it falls in the end, when it comes to lie, turns until then
+in vec4 iFall;     // drag per second, metres per second at which it falls in the end, when it comes to lie, turns until then; below 0 a mote, turns a second
 
 out vec2 vAt;
 flat out vec4 vLook; // colour, how thick
-flat out vec3 vKind; // seed, 1 for scraps, age from 0 to 1
+flat out vec3 vKind; // seed, 1 for scraps and 2 for motes, age from 0 to 1
 
 float dice(float number) {
   return fract(sin(number * 78.233) * 43758.5453);
@@ -38,6 +38,7 @@ void main() {
   }
   float seed = fract(iFrom.w * 7.31 + iFrom.x * 13.7 + iWay.x * 31.1 + iWay.z * 17.9) * 91.7;
   bool isScrap = iFall.w > 0.0;
+  bool isMote = iFall.w < 0.0;
   float t = min(seconds, iFall.z);
   float slowed = (1.0 - exp(-iFall.x * t)) / iFall.x;
   vec3 at = iFrom.xyz + iWay.xyz * slowed;
@@ -70,6 +71,11 @@ void main() {
     // It stands in the air before it goes, and goes softly.
     vLook.a = iLook.w * smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.35, 1.0, age));
   }
+  float glint = 0.0;
+  if (isMote) {
+    glint = 0.5 + 0.5 * sin(6.2832 * -iFall.w * seconds + seed);
+    vLook.a = iLook.w * (0.35 + 0.65 * glint) * smoothstep(0.0, 0.1, age) * (1.0 - smoothstep(0.45, 1.0, age));
+  }
   vec4 seen = viewMatrix * vec4(at, 1.0);
   // Right before the eye it would be a curtain.
   vLook.a *= smoothstep(0.12, 0.3, -seen.z);
@@ -77,7 +83,9 @@ void main() {
   mat3x4 volume = volumeAt(at, vec3(0.0, 0.3, 0.0));
   // Dust is seen because it catches the light from above, more of it than the ground below.
   vec3 light = lightFrom(volume, normal) * (isScrap ? 1.0 : 1.25);
-  light += uSunColour * sunAt(at, vec3(0.0)) * (isScrap ? max(dot(normal, uSun), 0.0) : 0.7);
+  float sun = sunAt(at, vec3(0.0));
+  light += uSunColour * sun * (isScrap ? max(dot(normal, uSun), 0.0) : isMote ? 0.7 + 1.2 * glint * glint : 0.7);
+  if (isMote) vLook.a = min(1.0, vLook.a * (1.0 + 1.2 * sun));
   if (uLampCount > 0 && outdoors > 0.0) {
     vec3 diffuse;
     vec3 gloss;
@@ -89,7 +97,7 @@ void main() {
   vLook.rgb = ink * light;
   vAt = corner;
   if (!isScrap) vAt = position;
-  vKind = vec3(seed, isScrap ? 1.0 : 0.0, age);
+  vKind = vec3(seed, isScrap ? 1.0 : isMote ? 2.0 : 0.0, age);
   gl_Position = projectionMatrix * seen;
 }
 `;
@@ -131,6 +139,7 @@ void main() {
     float shade = smoothstep(-0.05, 0.05, cloud(vAt + vec2(0.06, 0.2), vKind.x, vKind.z));
     colour *= mix(0.78, 1.08, shade);
   }
+  if (vKind.y > 1.5) cover *= 1.0 - smoothstep(0.45, 1.0, length(vAt));
   if (cover < 0.004) discard;
   oLight = vec4(squeezed(colour) * cover, cover);
 }

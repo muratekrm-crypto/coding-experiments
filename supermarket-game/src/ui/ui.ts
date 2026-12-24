@@ -30,6 +30,12 @@ export interface Prompt {
   detail?: string;
   /** Two at most. */
   offers: readonly Offer[];
+  /** Why the last press was refused, if none of the offers says it. */
+  reason?: string;
+  /** Another number than before: a press was refused, and the card shakes once. */
+  refused?: number;
+  /** While something goes on, only this is shown, small and out of the way: "18 of 40". */
+  brief?: string;
 }
 
 export interface Aim {
@@ -216,7 +222,7 @@ export function createUi(ctx: Pick<Ctx, 'pause' | 'resume'>, showQuestion: (ui: 
 
 function samePrompt(a: Prompt | null, b: Prompt | null): boolean {
   if (a === b) return true;
-  if (!a || !b || a.title !== b.title || a.detail !== b.detail || a.offers.length !== b.offers.length) return false;
+  if (!a || !b || a.title !== b.title || a.detail !== b.detail || a.reason !== b.reason || a.refused !== b.refused || a.brief !== b.brief || a.offers.length !== b.offers.length) return false;
   return a.offers.every((offer, i) => {
     const other = b.offers[i];
     return offer.key === other?.key && offer.verb === other.verb && offer.unless === other.unless && offer.hold === other.hold;

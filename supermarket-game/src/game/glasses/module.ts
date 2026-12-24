@@ -128,8 +128,7 @@ export function createGlasses(): Module {
   function press(): void {
     const { left, right } = ctx.sim.state.player.hands;
     if (!latch.isOn && (left || right)) {
-      partly(ctx).ui?.slip('The glasses need both hands');
-      partly(ctx).ui?.cue('refuse');
+      ctx.player.refuse('The glasses need both hands');
       return;
     }
     const was = latch.isOn;

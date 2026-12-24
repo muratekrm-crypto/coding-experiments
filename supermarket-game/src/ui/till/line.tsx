@@ -15,7 +15,8 @@ import './till.css';
 const READ = 2.6;
 const SEEN = 2.2;
 
-export function TillLayer() {
+/** `isAway`: a page has the mouse and the keys, so none of them is named here. */
+export function TillLayer({ isAway }: { isAway: boolean }) {
   const line = tillLine.value;
   const words = tillWords.value;
   const card = tillCard.value;
@@ -35,7 +36,7 @@ export function TillLayer() {
             <Paper>{words.text}</Paper>
           </p>
         )}
-        <Keys />
+        {!isAway && <Keys />}
         {card && <Regular card={card} />}
         {line && (
           <Paper class="till-paper" aria-label="At the till">

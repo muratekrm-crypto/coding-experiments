@@ -28,7 +28,7 @@ interface Row {
   cartons: number;
 }
 
-/** More coupons than these do not fit under a list one still wants to read. The others come up when one is gone. */
+/** More coupons than these do not fit under a list one still wants to read. The others hang there the next time. */
 const COUPONS = 4;
 /** Days ahead the wholesaler tells of. */
 const AHEAD = 3;
@@ -51,10 +51,10 @@ function rowsOf({ sim: { state } }: Ctx): Row[] {
 const goodsOf = ({ id }: Line) => products.all.filter(({ line }) => line === id);
 
 /** A line of goods as a coupon: what is in it, and what it costs once. */
-function Coupon({ line, cash, onTake }: { line: Line; cash: number; onTake(): void }) {
+function Coupon({ line, cash, isGone, onTake }: { line: Line; cash: number; isGone: boolean; onTake(): void }) {
   const goods = goodsOf(line).map(({ name }) => name).join(', ');
   return (
-    <Paper shape="ticket" stock="butter" class="coupon">
+    <Paper shape="ticket" stock="butter" class={isGone ? 'coupon coupon-gone' : 'coupon'}>
       <h3>{line.name}</h3>
       <p class="t-small">{goods}</p>
       <Button cost={line.fee} hint={goods} unless={line.fee > cash && words.short(florins(line.fee - cash))} onPress={onTake}>
@@ -69,10 +69,11 @@ export function OrderClipboard({ ctx, close }: { ctx: Ctx; close(): void }) {
   const [turn, setTurn] = useState(0);
   const again = () => setTurn((before) => before + 1);
   const sheet = useRef<HTMLDivElement>(null);
-  const [taken, setTaken] = useState(0);
+  /** How many goods the last line had that was taken on, and how many lines that makes. */
+  const [taken, setTaken] = useState({ goods: 0, lines: 0 });
   // What was taken on stands at the end of the list, and one wants to order it at once.
   useLayoutEffect(() => {
-    const group = taken > 0 && [...(sheet.current?.querySelectorAll<HTMLElement>('.table-group') ?? [])].at(-1);
+    const group = taken.lines > 0 && [...(sheet.current?.querySelectorAll<HTMLElement>('.table-group') ?? [])].at(-1);
     const list = group && group.closest('.scroll-inside')?.parentElement;
     if (!group || !list) return;
     list.scrollTop = group.offsetTop;
@@ -84,7 +85,9 @@ export function OrderClipboard({ ctx, close }: { ctx: Ctx; close(): void }) {
   const { cost, fee, cartons } = previewOrder(state);
   const total = cost + fee;
   const onTheWay = orders.underway.flatMap((order) => order.lines).reduce((sum, line) => sum + line.cartons, 0);
-  const offers = orders.offered.map((id) => lines.get(id)).slice(0, COUPONS);
+  // What is torn off leaves its place empty: no other coupon comes up under a pointer that clicks twice.
+  const [hung] = useState(() => orders.offered.slice(0, COUPONS));
+  const offers = hung.map((id) => ({ line: lines.get(id), isGone: !orders.offered.includes(id) }));
   const soon = lines.all.filter(({ id, from }) => from !== null && from > clock.day && from <= clock.day + AHEAD && !orders.open.includes(id) && !orders.offered.includes(id));
   const canRepeat = cartons === 0 && Object.keys(orders.last).length > 0;
 
@@ -124,9 +127,10 @@ export function OrderClipboard({ ctx, close }: { ctx: Ctx; close(): void }) {
 
   const takeOn = (line: Line) => {
     if (!ctx.do({ type: 'line.open', line: line.id }).ok) return cue('refuse');
-    ctx.ui.slip(words.taken(line.name, goodsOf(line).length));
+    // It is torn off the board, and its goods come up in the list.
+    cue('tear');
     again();
-    setTaken((before) => before + 1);
+    setTaken((before) => ({ goods: goodsOf(line).length, lines: before.lines + 1 }));
   };
 
   return (
@@ -143,20 +147,21 @@ export function OrderClipboard({ ctx, close }: { ctx: Ctx; close(): void }) {
         </header>
         <Table first label={words.goods} rows={rows} columns={columns} keyOf={({ id }) => id} groupOf={({ line }) => line} marked={({ cartons: many }) => many > 0} empty="" />
         {offers.length + soon.length > 0 && (
-          <section class="clipboard-more" aria-label={words.more}>
+          // A click beside a coupon leaves the focus where it is, in the list.
+          <section class="clipboard-more" aria-label={words.more} onMouseDown={(event) => event.target === event.currentTarget && event.preventDefault()}>
             <p class="clipboard-soon t-small">
-              <span>{offers.length > 0 && words.more}</span>
+              <span>{offers.some(({ isGone }) => !isGone) && words.more}</span>
               {soon[0] && <span class="t-strong">{words.soon(DAYS[weekdayOf(soon[0].from ?? clock.day)], soon.filter(({ from }) => from === soon[0]?.from).map(({ name }) => name).join(', '))}</span>}
             </p>
-            {offers.map((line) => (
-              <Coupon key={line.id} line={line} cash={money.cash} onTake={() => takeOn(line)} />
+            {offers.map(({ line, isGone }) => (
+              <Coupon key={line.id} line={line} cash={money.cash} isGone={isGone} onTake={() => takeOn(line)} />
             ))}
           </section>
         )}
         <div class="clipboard-foot">
           <p class="t-small">
             {fee > 0 && words.fee(florins(fee), florins(economy.orders.minimumCents))}
-            {fee === 0 && onTheWay > 0 && words.underway(onTheWay)}
+            {fee === 0 && taken.goods > 0 && cartons === 0 ? words.taken(taken.goods) : fee === 0 && onTheWay > 0 && words.underway(onTheWay)}
           </p>
           <Button hotkey="Escape" onPress={close}>
             {words.away}

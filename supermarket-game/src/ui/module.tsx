@@ -157,7 +157,7 @@ function Layers({ state, time, aimHidden, place, held }: LayersProps) {
     <>
       <div class="layer layer-pins" ref={(layer) => void (layer && ui.pins.mount(layer))} />
       <HudLayer hud={ui.hud} time={time} woken={woken} />
-      <TillLayer />
+      <TillLayer isAway={ui.pointer.taken.value} />
       <AimLayer offered={offered} hidden={aimHidden} place={place} held={held} />
       <ScreensLayer ui={ui} />
       <SlipsLayer slips={slips} />

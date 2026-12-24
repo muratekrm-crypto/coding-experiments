@@ -64,6 +64,7 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
     toggle: () => change(mode === 'free' ? 'locked' : 'free'),
     give: (toPage: boolean) => (toPage ? change('away') : mode === 'away' ? change('locked') : undefined),
     prefer: () => undefined,
+    askAhead: () => undefined,
   };
   const devices: Devices = {
     input, wheel, look, pointer,

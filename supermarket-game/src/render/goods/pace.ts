@@ -42,6 +42,8 @@ export const sweptAt = (n: number, count: number): number => n * Math.min(1 / PO
 const TIPS = 0.5;
 const SLIDES_FIRST = 14;
 export const tippedAt = (n: number): number => TIPS * (1 - Math.exp(-n / SLIDES_FIRST));
+/** From this one on, trays that are tipped one after the other, none of them so many tenths of a second after the last, take this part of their time. */
+export const IN_A_ROW = { from: 3, ticks: 200, quick: 0.5 } as const;
 /** The last column begins to slide this much later than the first when a row is faced up. */
 export const WAVE = 0.16;
 export const SLIDE = 0.2;

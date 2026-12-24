@@ -1,6 +1,6 @@
 /**
  * What one feels of stocking: a board gives way a little under every row and more under the last one, the knees with it, and
- * dust rises along its edge; an empty carton goes flat in a cloud of its own. All of it at the moment at which it is seen
+ * dust rises along its edge; an empty carton goes flat, and specks of it hang in the light. All of it at the moment at which it is seen
  * and heard to happen.
  */
 import type { Ctx } from '../../app';
@@ -70,7 +70,7 @@ export function stamped(event: EventOf<'carton.flattened'>): Due {
       const spot = 'x' in at ? { x: at.x, y: at.y + h * 0.2, z: at.z } : { x: eye.x + sin * 0.5, y: eye.y - 0.62, z: eye.z + cos * 0.5 };
       // Pressed out on both sides, and over the front edge.
       for (const side of [-1, 1]) {
-        fx?.puff({ x: spot.x + cos * side * w * 0.5 * SIDES, y: spot.y, z: spot.z - sin * side * w * 0.5 * SIDES }, { size: 0.36, count: 2, out: { x: cos * side * 1.1, y: 0.5, z: -sin * side * 1.1 }, strength: 0.7, lasts: 0.85 });
+        fx?.motes({ x: spot.x + cos * side * w * 0.5 * SIDES, y: spot.y + 0.03, z: spot.z - sin * side * w * 0.5 * SIDES }, { count: 9, loose: 0.07, out: { x: cos * side * 0.7, y: 0.6, z: -sin * side * 0.7 } });
       }
       fx?.scraps(spot, { of: 'card', count: 4, out: { x: sin * 0.5, y: 0.8, z: cos * 0.5 }, floor: 'x' in at ? at.y : 0 });
     },
@@ -85,7 +85,7 @@ export function slapped({ piece, count }: EventOf<'cards.dropped'>): Due {
       const cage = piece === null ? undefined : ctx.sim.state.shop.furniture[piece];
       ctx.player.dip(0.1 + 0.05 * count);
       if (!cage) return;
-      fxOf(ctx)?.puff({ x: cage.x, y: 0.76, z: cage.z }, { size: 0.2 + 0.015 * count, count: 2 + Math.floor(count / 3), wide: 0.25, out: { x: 0, y: 0.9, z: 0 }, strength: 0.6 });
+      fxOf(ctx)?.motes({ x: cage.x, y: 0.8, z: cage.z }, { count: 5 + count, loose: 0.2, out: { x: 0, y: 0.9, z: 0 } });
     },
   };
 }

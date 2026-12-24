@@ -54,8 +54,20 @@ describe('aim', () => {
     };
     expect(reachOf({})).toBeGreaterThan(0.015);
     expect(reachOf(tag)).toBeGreaterThan(reachOf({}) + 0.02);
-    expect(reachOf(tag, 1.5)).toBeGreaterThan(reachOf(tag) * 1.3);
-    expect(reachOf(tag, 1.5)).toBeLessThan(0.12);
+    expect(reachOf(tag, 1.5)).toBeGreaterThan(reachOf(tag) * 1.15);
+    expect(reachOf(tag, 1.5)).toBeLessThan(0.15);
+  });
+
+  it('means what is missed by the least where there is nothing else to use, and nothing further away than two fingers', () => {
+    const missedBy = (cm: number) => Math.atan2(0.15 + cm / 100, 1.8);
+    const carton = [box('carton', 0, 1.8, 0.15)];
+    expect(table(carton).at(missedBy(5))).toBe('carton');
+    expect(table(carton).at(missedBy(12))).toBeNull();
+    // Only what one can use, and not through a wall.
+    expect(table(carton, () => 1).at(missedBy(5))).toBeNull();
+    expect(table([...carton, box(null, 0, 1.2, 0.6)]).at(missedBy(5))).toBeNull();
+    // Whatever is hit and of use comes first.
+    expect(table([...carton, box('hit', 0.27, 2.3, 0.04)]).at(Math.atan2(0.27, 2.3))).toBe('hit');
   });
 
   it('a real hit is always worth more than a near miss', () => {

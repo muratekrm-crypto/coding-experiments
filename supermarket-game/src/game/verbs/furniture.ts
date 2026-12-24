@@ -1,6 +1,7 @@
 /** Lamps, the cage for cardboard, the radio, and the sign and stairs of the house. */
 import type { Ctx } from '../../app';
 import { furniture as specs } from '../../data/index';
+import { carriedBy } from '../../sim/systems/cartons';
 import type { Target } from '../interact/things';
 import type { Verb } from '../interact/verbs';
 import { STAIRS } from '../things/house';
@@ -50,11 +51,21 @@ const radioTurn: Verb<'radio'> = {
 
 const phase = ({ sim }: Ctx) => sim.state.clock.phase;
 
-const sign: Verb<'door'> = {
-  id: 'door.sign', on: 'door', by: 'take',
-  says: (ctx) => (phase(ctx) === 'morning' ? 'Open the shop' : 'Close the shop'),
-  when: (ctx, { part }) => part === 'sign' && (phase(ctx) === 'morning' || phase(ctx) === 'open'),
-  press: (ctx) => void ctx.player.act({ type: phase(ctx) === 'morning' ? 'shop.open' : 'shop.close' }),
+/** Whoever comes through the door with a carton opens that, and not the shop. */
+const hasHand = (ctx: Ctx) => carriedBy(ctx.sim.state, 0) === null || 'hands_full';
+
+const open: Verb<'sign'> = {
+  id: 'sign.open', on: 'sign', by: 'take', says: 'Open the shop',
+  when: (ctx) => phase(ctx) === 'morning' && hasHand(ctx),
+  press: (ctx) => void ctx.player.act({ type: 'shop.open' }),
+};
+
+/** Seconds: a double click must not end the day that has just begun. */
+const CLOSES = 0.5;
+const close: Verb<'sign'> = {
+  id: 'sign.close', on: 'sign', by: 'take', says: 'Close the shop', takes: CLOSES, mustHold: true,
+  when: (ctx) => phase(ctx) === 'open' && hasHand(ctx),
+  press: (ctx) => void ctx.player.act({ type: 'shop.close' }),
 };
 
 /** Until the evening has pages of its own. */
@@ -66,4 +77,5 @@ const bed: Verb<'door'> = {
 
 export const furnitureVerbs = [lamp, cage];
 export const radioVerbs = [radioSwitch, radioTurn];
-export const doorVerbs = [sign, bed];
+export const doorVerbs = [bed];
+export const signVerbs = [open, close];

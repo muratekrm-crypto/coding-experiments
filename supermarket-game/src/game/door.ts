@@ -15,8 +15,12 @@ const WIDE = 0.95;
 const BEFORE = { inside: 2.3, outside: 1.7 };
 /** It stays open as long as one stands in its way. */
 const IN_THE_WAY = 1.15;
-/** Seconds of walking before one reaches it. */
+/**
+ * Seconds of walking before one reaches it. Whoever looks at the sign may want to turn that, and it must not swing away from
+ * their hand: then the door waits longer, and hurries if they want to go out after all.
+ */
 const SOON = 0.95;
+const AT_SIGN = { soon: 0.5, opens: 0.26, inTheWay: 0.8 } as const;
 /** Seconds to open, until it begins to close, and to close. */
 const OPENS = 0.42;
 const WAITS = 0.45;
@@ -33,7 +37,11 @@ export interface ShopDoor {
   tick(ctx: Ctx): void;
   /** 0 to 1. */
   readonly open: number;
+  /** Radians the leaf stands open. */
+  readonly angle: number;
 }
+
+const angleOf = (open: number) => OPEN * open * open * (3 - 2 * open);
 
 export function createShopDoor(): ShopDoor {
   /** For the player alone. */
@@ -50,17 +58,20 @@ export function createShopDoor(): ShopDoor {
 
   const othersOpen = ({ sim }: Ctx) => sim.state.walking.doors[DOOR]?.open ?? 0;
 
-  function wants({ x, z }: Point, speed: { x: number; z: number }): boolean {
+  function wants({ x, z }: Point, speed: { x: number; z: number }, isAtSign: boolean): boolean {
     const [aside, far] = [Math.abs(x - MIDDLE.x), z - MIDDLE.z];
     if (aside > WIDE || far > BEFORE.outside || far < -BEFORE.inside) return false;
-    if (Math.abs(far) < (far < 0 ? IN_THE_WAY : 0.5)) return mine > 0 || Math.abs(far) < 0.75;
+    if (Math.abs(far) < (far >= 0 ? 0.5 : isAtSign && mine === 0 ? AT_SIGN.inTheWay : IN_THE_WAY)) return mine > 0 || Math.abs(far) < 0.75;
     const towards = -Math.sign(far) * speed.z;
-    return towards > 0.4 && Math.abs(far) / towards < SOON;
+    return towards > 0.4 && Math.abs(far) / towards < (isAtSign && far < 0 ? AT_SIGN.soon : SOON);
   }
 
   return {
     get open() {
       return Math.max(0, shown);
+    },
+    get angle() {
+      return angleOf(Math.max(0, shown));
     },
     reset() {
       [mine, left, isOpening, hasRung, before, now, shown, bell] = [0, 0, false, false, 0, 0, -1, 0];
@@ -70,7 +81,8 @@ export function createShopDoor(): ShopDoor {
     },
     frame(ctx, dt, alpha, at, speed) {
       const { view, audio } = partly(ctx);
-      const isWanted = wants(at, speed);
+      const isAtSign = ctx.player.aim?.target.kind === 'sign';
+      const isWanted = wants(at, speed, isAtSign);
       const others = before + (now - before) * alpha;
       const say = (what: 'opens' | 'rings' | 'shuts') => {
         for (const { sound, ...options } of doorSounds(DOOR, what, at.z > MIDDLE.z ? 'in' : 'out')) audio?.play(sound, options, 'the player at the door');
@@ -84,7 +96,7 @@ export function createShopDoor(): ShopDoor {
       else left = Math.max(0, left - dt);
       if (isOpening && !isWanted && left === 0) isOpening = false;
       const from = mine;
-      mine = isOpening ? Math.min(1, mine + dt / OPENS) : Math.max(0, mine - dt / CLOSES);
+      mine = isOpening ? Math.min(1, mine + dt / (isAtSign ? AT_SIGN.opens : OPENS)) : Math.max(0, mine - dt / CLOSES);
       if (mine >= RINGS && !hasRung && isOpening) {
         hasRung = true;
         if (others === 0) say('rings');
@@ -101,7 +113,7 @@ export function createShopDoor(): ShopDoor {
       if (open === shown && bell === 0) return;
       shown = open;
       const solid = view?.doors.get(DOOR);
-      solid?.move('door', OPEN * open * open * (3 - 2 * open));
+      solid?.move('door', angleOf(open));
       bell = bell < 0.02 ? 0 : bell * Math.exp(-2.4 * dt);
       swing += dt;
       solid?.move('bell', bell === 0 ? 0 : 0.24 * bell * Math.sin(swing * 21));

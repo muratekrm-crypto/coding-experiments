@@ -3,7 +3,7 @@
  * simulation only the commands a player could give, and shows what lies between them.
  */
 import { signal } from '@preact/signals';
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import type { Ctx, Module } from '../../app';
 import { furniture as specs } from '../../data/index';
 import { notes } from '../../data/text/dot.slice';
@@ -11,6 +11,7 @@ import { startWords } from '../../data/text/start';
 import { HOUR } from '../../shared/calendar';
 import { toWorld } from '../../shared/grid';
 import type { GoodsTarget } from '../../render/goods/types';
+import { secondsTo } from '../../render/hands/timing';
 import type { Solid } from '../../render/solids/solids';
 import { slotId } from '../../sim/state/shop';
 import { carriedBy } from '../../sim/systems/cartons';
@@ -22,6 +23,7 @@ import { OrderClipboard } from '../../ui/screens/order';
 import { Menu, Sound, Start } from '../../ui/screens/start';
 import type { Verb } from '../interact/verbs';
 import { partly } from '../player';
+import type { Target } from '../interact/things';
 import { STAIRS } from '../things/house';
 import { isGlowing, whatIsNext, type Next, type NoteName, type Seen } from './guide';
 import { duskAt, LATE, morningAt, nightAt, NIGHT, QUIET } from './hours';
@@ -35,6 +37,8 @@ export interface Day {
   title(): Promise<void>;
   /** Where the evening is: nothing yet, the last quiet, the sheet hangs in the till, it was torn off. */
   readonly sheet: Seen['sheet'];
+  /** What the first days show the way to. */
+  readonly next: Next;
   /** The hour one sees, if it is not that of the clock. */
   readonly hour: number | null;
 }
@@ -63,21 +67,32 @@ const HURRY = 6;
 /** Seconds from one lamp to the next on the way to bed, for all of them together at most, and for the key before them. */
 const LAMP = { each: 0.34, all: 1.7, key: 0.6 };
 
+/**
+ * The door to the stairs: where the hand finds its latch, in metres of the door itself; how far it gives way then, and how far
+ * it is open when the eyes close, in radians; and how soon it is there, per second.
+ */
+const LATCH = { x: -0.38, y: 1.16, z: -0.045 };
+const LEAF = { ajar: 0.1, open: 0.7, rate: 9 };
+
 type Scene = 'none' | 'title' | 'night';
 
 export function createDay(): Module {
   let ctx: Ctx;
   const lids = createLids();
   const shut = signal(0);
+  /** Which shops there are to go on with. */
+  const isKnown = signal(false);
   let scene: Scene = 'none';
   /** Seconds in this scene, and how fast they go. */
   let time = 0;
   let speed = 1;
   /** Seconds since the last customer left, since one woke up, and since the sign was turned; null: that is not now. */
+  /** Radians the door to the stairs stands open, and will. */
+  const leaf = { at: 0, goal: 0, after: 0 };
   let dusk: { closed: number; seconds: number } | null = null;
   let dawn: { seconds: number; opened: number | null } | null = null;
   let isLate = false;
-  let seen: Seen = { hasPoured: false, sheet: 'none', till: null };
+  let seen: Seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: null };
   /** Lines that were printed while nobody stood there. */
   let printed = 0;
   let glow: { next: Next; seconds: number; key: string } = { next: { thing: null, note: null }, seconds: 0, key: '' };
@@ -114,8 +129,9 @@ export function createDay(): Module {
   /** What one sees when nothing special is going on. */
   function forget(): void {
     [dusk, dawn, isLate, printed, noted] = [null, null, false, 0, null];
-    seen = { hasPoured: false, sheet: 'none', till: tillOf() };
+    seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: tillOf() };
     unglow();
+    shutStairs();
     ribbon?.show(null, 0);
     const { view, ui } = partly(ctx);
     if (ui?.hud.note) ui.hud.note.value = null;
@@ -127,16 +143,18 @@ export function createDay(): Module {
   /** A new build has replaced the page: then one is back where one stood, without a title. */
   async function title(): Promise<void> {
     if (await ctx.save.comeBack()) return;
+    void ctx.save.ready.then(() => (isKnown.value = true));
     enter('title');
     ctx.music?.page('title');
     ctx.ui.show({
       id: 'start', title: startWords.title, kind: 'hand', walks: false, pauses: false, isQuiet: true, onEscape: () => true,
-      view: () => Start({ shops: ctx.save.shops, onNew: () => void begin(), onGoOn: (shop) => leaveTitle(() => ctx.save.load(shop)), onSound: showSound }),
+      view: () => Start({ shops: ctx.save.shops, isKnown, onNew: () => void begin(), onGoOn: (shop) => leaveTitle(() => ctx.save.load(shop)), onSound: showSound }),
     });
   }
 
   function leaveTitle(open: () => Promise<{ ok: boolean }>): void {
     if (lids.isMoving) return;
+    ctx.player.catchMouse();
     ctx.ui.close('start');
     showLids();
     lids.blink(async () => {
@@ -177,9 +195,32 @@ export function createDay(): Module {
     const { x, z } = ctx.player.pose;
     const far = (piece: Piece) => Math.hypot(piece.x - x, piece.z - z);
     const lamps = Object.values(ctx.sim.state.shop.furniture).filter(({ kind, on }) => on && specs.get(kind).lamp).toSorted((a, b) => far(b) - far(a));
+    openStairs();
     // Once round the shop, as every evening: the door first.
     partly(ctx).audio?.play('key_turn', { at: { x: 6.5, y: 1.4, z: 0 }, caption: 'The key, twice round' }, 'the round before bed');
     round = { lamps, each: Math.min(LAMP.each, LAMP.all / Math.max(1, lamps.length)), since: -LAMP.key };
+  }
+
+  /** The hand is at the latch, and the door gives way: so much is seen of a press that begins the night. */
+  function openStairs(): void {
+    const { view, audio } = partly(ctx);
+    const { matrix } = view?.doors.get(STAIRS) ?? {};
+    const [x, y, z] = matrix ? new Vector3(LATCH.x, LATCH.y, LATCH.z).applyMatrix4(matrix).toArray() : [0, LATCH.y, -8];
+    view?.hands?.play('tap', { target: { x, y, z } });
+    audio?.play('door_open', { at: { x, y, z }, db: -9, delay: secondsTo('tap', 'hits') }, 'the door to the stairs');
+    Object.assign(leaf, { goal: LEAF.ajar, after: secondsTo('tap', 'hits') });
+  }
+
+  function moveLeaf(dt: number): void {
+    leaf.after -= dt;
+    if (leaf.at === leaf.goal || leaf.after > 0) return;
+    leaf.at = Math.abs(leaf.goal - leaf.at) < 0.001 ? leaf.goal : leaf.at + (leaf.goal - leaf.at) * (1 - Math.exp(-LEAF.rate * dt));
+    partly(ctx).view?.doors.get(STAIRS)?.move('door', leaf.at);
+  }
+
+  function shutStairs(): void {
+    Object.assign(leaf, { at: 0, goal: 0, after: 0 });
+    partly(ctx).view?.doors.get(STAIRS)?.move('door', 0);
   }
 
   /** One lamp after the other. They only look dark: nobody's switches are touched, and in the morning they burn as before. */
@@ -198,8 +239,10 @@ export function createDay(): Module {
 
   function goUp(): void {
     round = null;
+    leaf.goal = LEAF.open;
     partly(ctx).audio?.play('upstairs', { delay: 0.1 }, 'the player goes up');
     lids.blink(() => {
+      shutStairs();
       enter('night');
       ctx.music?.page('night');
     });
@@ -297,8 +340,14 @@ export function createDay(): Module {
       noted = next.note;
       ui.hud.note.value = noted ? { by: 'dot', text: notes[noted] } : null;
     }
-    // What one points at has its outline already.
-    const isAimed = ['carton', 'slot', 'tag'].includes(ctx.player.aim?.target.kind ?? '');
+    // What one points at has its outline already, and keeps it.
+    const target = ctx.player.aim?.target;
+    const isAimed = ['carton', 'slot', 'tag'].includes(target?.kind ?? '');
+    if (target && next.thing && isSolid(target, next.thing)) {
+      if (glowing !== solidOf(next)) unglow();
+      glowing = null;
+      return;
+    }
     const isPage = ui?.pointer.taken.peek() ?? false;
     const found = isGlowing(glow.seconds) && !isPage ? solidOf(next) : null;
     const wanted = found === 'goods' && isAimed ? null : found;
@@ -308,6 +357,9 @@ export function createDay(): Module {
     if (wanted === 'goods') partly(ctx).view?.goods?.mark(targetOf(next));
     else wanted?.highlight(true);
   }
+
+  const isSolid = (target: Target, thing: NonNullable<Next['thing']>): boolean =>
+    ('piece' in thing && 'piece' in target && target.piece === thing.piece) || ('door' in thing && (target.kind === 'sign' ? thing.door === 'shop_door' : target.kind === 'door' && target.door === thing.door));
 
   const targetOf = ({ thing }: Next): GoodsTarget | null =>
     thing && 'carton' in thing ? thing : thing && 'slot' in thing ? { slot: thing.slot, part: 'all' } : null;
@@ -339,6 +391,9 @@ export function createDay(): Module {
 
   const day: Day = {
     title,
+    get next() {
+      return glow.next;
+    },
     get sheet() {
       return seen.sheet;
     },
@@ -381,7 +436,8 @@ export function createDay(): Module {
     },
 
     event(_, event) {
-      if (event.type === 'slot.poured' && event.by === 0) seen.hasPoured = true;
+      if (event.type === 'slot.poured' && event.by === 0 && carriedBy(ctx.sim.state, 0)?.count === 0) seen.hasEmptied = true;
+      if (event.type === 'till.paid') seen.hasServed = true;
       if (event.type === 'day.closed') {
         dawn = null;
         dusk = { closed: ctx.sim.state.clock.time / HOUR, seconds: 0 };
@@ -397,6 +453,7 @@ export function createDay(): Module {
         goRound(ctx.sim);
       }
       putOut(dt);
+      moveLeaf(dt);
       const { view, ui } = partly(ctx);
       if (scene === 'night' && !lids.isMoving) {
         const before = time;

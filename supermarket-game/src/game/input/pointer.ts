@@ -25,6 +25,11 @@ export interface Pointer {
   readonly mode: PointerMode;
   /** From within a click or a key press: asks for the lock, unless the player or the browser prefers a free cursor. */
   ask(): void;
+  /**
+   * From within the click that closes a page for good: asks now, because the browser forgets that click after a few seconds, and
+   * a shop can take longer than that. If it says no, the next click asks again as if nothing had been.
+   */
+  askAhead(): void;
   /** From one way of looking to the other. */
   toggle(): void;
   /** The setting: a free cursor by choice. */
@@ -61,6 +66,8 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
   /** We have ended the lock ourselves. */
   let isOurs = false;
   let isAsking = false;
+  /** The page that has the mouse is about to close, so the lock may come before that. */
+  let isAhead = false;
   /** For browsers whose request returns nothing: the events tell how it went. */
   let told: { yes(): void; no(why: Error): void } | null = null;
   let mode: PointerMode = 'waiting';
@@ -84,7 +91,7 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
   }
 
   async function ask(isSecond = false): Promise<void> {
-    if (isPage || isFreeByChoice || answer === 'refused' || isLocked() || isAsking) return;
+    if ((isPage && !isAhead) || isFreeByChoice || answer === 'refused' || isLocked() || isAsking) return;
     isAsking = true;
     try {
       if (answer !== 'plain') {
@@ -99,7 +106,8 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
       await request();
       answer = 'plain';
     } catch {
-      if (!hasWorked) answer = 'refused';
+      if (isAhead) answer = null;
+      else if (!hasWorked) answer = 'refused';
       else if (!isSecond) later(() => mode === 'waiting' && void ask(true), AGAIN);
     } finally {
       isAsking = false;
@@ -119,7 +127,7 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
       isLost = false;
       told?.yes();
       // Too late: somebody has opened a page meanwhile, or chosen the cursor.
-      if (isPage || isFreeByChoice) leave();
+      if ((isPage && !isAhead) || isFreeByChoice) leave();
       settle();
       return;
     }
@@ -139,6 +147,10 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
       return mode;
     },
     ask: () => void ask(),
+    askAhead() {
+      isAhead = isPage;
+      void ask();
+    },
     toggle() {
       if (isPage) return;
       isFreeByChoice = mode !== 'free';
@@ -157,6 +169,7 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
       if (toPage === isPage) return;
       if (toPage) wasLocked = mode === 'locked' || isLost;
       isPage = toPage;
+      isAhead = false;
       if (toPage) leave();
       settle();
       if (!toPage && wasLocked) void ask();

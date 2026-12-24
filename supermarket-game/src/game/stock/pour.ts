@@ -25,15 +25,18 @@ function takeBack(ctx: Ctx, target: Aimed, grip: Grip): void {
   stream(grip, () => ctx.player.act({ type: 'slot.sweep', slot: target.slot, count: 1 }).ok && slotOf(ctx, target)?.slot.count !== 0);
 }
 
+/** And after that the same press goes on into pouring. */
+export function tearOpen(ctx: Ctx, _: unknown, grip: Grip): void {
+  if (ctx.player.act({ type: 'carton.open' }).ok) grip.wait = TEARS;
+}
+
 const open: SlotVerb = {
-  id: 'slot.open', on: 'slot', by: 'take', says: 'Open', chain: 'pour',
+  id: 'slot.open', on: 'slot', by: 'take', says: 'Open and pour', chain: 'pour', isHeld: true,
   when(ctx, target) {
     const carton = carried(ctx);
     return !!carton && !carton.open && carton.count > 0 && fits(ctx, target, carton);
   },
-  press(ctx, _, grip) {
-    if (ctx.player.act({ type: 'carton.open' }).ok) grip.wait = TEARS;
-  },
+  press: tearOpen,
 };
 
 const pourIn: SlotVerb = {
@@ -87,7 +90,9 @@ const keep: SlotVerb = {
     const slot = slotOf(ctx, target)?.slot;
     if (!slot || slot.count > 0) return false;
     const carton = carried(ctx);
-    return carton ? carton.product !== slot.product && fits(ctx, target, carton) === true : slot.product !== null;
+    // With a closed one the key would open it anywhere else.
+    if (carton) return carton.open && carton.product !== slot.product && fits(ctx, target, carton) === true;
+    return slot.product !== null;
   },
   press(ctx, target) {
     const product = carried(ctx)?.product ?? null;

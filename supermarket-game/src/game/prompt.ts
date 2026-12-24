@@ -16,6 +16,8 @@ const MOST = 2;
 export interface Said {
   by: By | null;
   words: string;
+  /** Counts the refusals. */
+  times: number;
 }
 
 export interface PromptOptions {
@@ -24,14 +26,20 @@ export interface PromptOptions {
   bindings: Bindings;
   mode: PointerMode;
   said: Said | null;
+  /** Something goes on at what one points at: no more is said than how far it is. */
+  isAtWork?: boolean;
 }
 
 const LOOK: Prompt = { offers: [{ key: 'MouseLeft', verb: 'Look around' }] };
 
-export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bindings, mode, said }: PromptOptions): Prompt | null {
+/** With nothing to point at there is still a reason. */
+const only = ({ words, times }: Said): Prompt => ({ offers: [], reason: words, refused: times });
+
+export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bindings, mode, said, isAtWork = false }: PromptOptions): Prompt | null {
   // Through the opera glasses a slot has its own ticket, in the same place.
   if (mode === 'waiting') return partly(ctx).glasses?.slot ? null : LOOK;
-  if (!target || mode === 'away') return null;
+  if (mode === 'away') return null;
+  if (!target) return said && only(said);
   const chosen: { by: By; choice: Choice }[] = [];
   for (const by of BUTTONS) {
     const choice = verbs.choose(ctx, target, by);
@@ -48,10 +56,14 @@ export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bind
     const { by, choice: { verb, target: own, why } } = each;
     const unless = said && said.by === by ? said.words : why === null ? null : wordsFor(ctx, why, own);
     const key = by === 'wheel' ? 'MouseWheel' : bindings.codeOf(by);
-    const holds = verb.takes !== undefined || verb.mustHold !== undefined || (verb.hold !== undefined && verb.chain !== undefined);
+    const holds = verb.isHeld ?? (verb.takes !== undefined || verb.mustHold !== undefined || (verb.hold !== undefined && verb.chain !== undefined));
     offers.push({ key, verb: typeof verb.says === 'string' ? verb.says : verb.says(ctx, own), hold: holds, unless });
   }
-  if (offers.length === 0) return null;
-  const { title, detail } = things.of(target.kind)?.describe?.(ctx, target as never) ?? {};
-  return { ...(title !== undefined && { title }), ...(detail !== undefined && { detail }), offers };
+  if (offers.length === 0 && !said) return null;
+  const { title, detail, brief } = things.of(target.kind)?.describe?.(ctx, target as never) ?? {};
+  const isTold = !said || offers.some(({ unless }) => unless === said.words);
+  return {
+    ...(title !== undefined && { title }), ...(detail !== undefined && { detail }), offers,
+    ...(said && { refused: said.times }), ...(!isTold && { reason: said.words }), ...(isAtWork && !said && brief !== undefined && offers.some(({ unless }) => unless === null) && { brief }),
+  };
 }

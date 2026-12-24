@@ -17,6 +17,8 @@ const ORDER = 230;
 const DUST = { size: 0.16, count: 3, strength: 0.6, lasts: 0.75, drag: 7 } as const;
 /** Drag per second, metres per second at which they fall in the end, turns on the way, metres. */
 const SCRAPS = { paper: { drag: 5, falls: 0.7, turns: 2, size: 0.03, ink: 'milk' }, card: { drag: 2.4, falls: 2.6, turns: 3, size: 0.024, ink: 'sand' } } as const;
+/** Metres across. They hang rather than fall. */
+const MOTES = { size: 0.0032, count: 8, loose: 0.05, strength: 0.4, lasts: 1.3, drag: 5, falls: 0.035 } as const;
 const STILL: Spot3 = { x: 0, y: 0, z: 0 };
 
 export interface AllFx extends Fx {
@@ -109,6 +111,25 @@ export function createFx({ world, uniforms, passes }: { world: Scene; uniforms: 
         const own = size * (0.85 + 0.25 * chance());
         look.setXYZW(one, own * 0.35, own, inkNumber(ink), strength);
         fall.setXYZW(one, DUST.drag, -0.015, 1e3, 0);
+      }
+      send(first, count);
+    },
+
+    motes(at, { ink = 'milk', count: wanted = MOTES.count, loose = MOTES.loose, out = STILL, strength = MOTES.strength, lasts = MOTES.lasts } = {}) {
+      if (isCalm) return;
+      const count = Math.min(16, Math.max(1, Math.round(wanted)));
+      const first = next;
+      const fast = 0.12 + 0.5 * Math.hypot(out.x, out.y, out.z);
+      for (let i = 0; i < count; i++) {
+        const share = 0.55 + 0.45 * chance();
+        const one = add(
+          at.x + chance() * loose, at.y + chance() * loose * 0.4, at.z + chance() * loose,
+          out.x * share + chance() * fast, out.y * share + (0.3 + 0.7 * chance()) * fast, out.z * share + chance() * fast, lasts * (1 + 0.35 * chance()),
+        );
+        const own = MOTES.size * (1 + 0.45 * chance());
+        look.setXYZW(one, own, own, inkNumber(ink), strength);
+        // Below 0: turns a second, and it lights up at each of them.
+        fall.setXYZW(one, MOTES.drag, MOTES.falls, 1e3, -(1.2 + 0.7 * chance()));
       }
       send(first, count);
     },

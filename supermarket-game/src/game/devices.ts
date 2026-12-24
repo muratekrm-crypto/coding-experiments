@@ -11,7 +11,7 @@ export interface Devices {
   wheel: Wheel;
   look: FreeLook;
   mouse: Mouse;
-  pointer: Pick<Pointer, 'mode' | 'toggle' | 'give' | 'prefer'>;
+  pointer: Pick<Pointer, 'mode' | 'toggle' | 'give' | 'prefer' | 'askAhead'>;
 }
 
 /** `onLost`: the browser has taken the pointer lock away. */
@@ -27,5 +27,5 @@ export const devicesOfPage: MakeDevices = (ctx, onChange, onLost) => {
 export const noDevices: MakeDevices = () => ({
   input: createInput(), wheel: createWheel(), look: createFreeLook(),
   mouse: { x: 0, y: 0, width: 1600, height: 900, take: () => ({ right: 0, down: 0 }) },
-  pointer: { mode: 'locked', toggle: () => undefined, give: () => undefined, prefer: () => undefined },
+  pointer: { mode: 'locked', toggle: () => undefined, give: () => undefined, prefer: () => undefined, askAhead: () => undefined },
 });

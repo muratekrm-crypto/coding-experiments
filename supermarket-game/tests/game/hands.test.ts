@@ -171,7 +171,7 @@ describe('stocking', () => {
     const held = lab.state.shop.cartons[carton];
     if (held) held.open = false;
     before(lab, id);
-    expect(verbsOf(lab)[0]).toBe('Open');
+    expect(verbsOf(lab)[0]).toBe('Open and pour');
     lab.down('MouseLeft');
     lab.run(0.9);
     expect(held?.open).toBe(true);

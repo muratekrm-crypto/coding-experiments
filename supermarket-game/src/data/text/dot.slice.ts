@@ -34,7 +34,8 @@ export const called: Record<string, string> = {
 export const notes = {
   cartons: 'These are yours now. Mind your back.',
   shelf: 'Pour. Tins do not mind where. People do.',
-  sign: 'Turn me when you are ready. Not before.',
+  sign: 'The sign in the door: turn it when you are ready.',
+  serve: 'Stand behind it, dear. They are too polite to ask.',
   till: 'It prints by itself. Let it finish its sentence.',
   order: 'Clipboard, dear. What is not ordered does not come.',
   bed: 'Up the stairs. The light goes out by itself. Almost.',

@@ -132,7 +132,9 @@ async function play(lock) {
     offers(taken, 'Take');
     await hand.press('left');
     await expect('taking a carton', ({ player }) => player.hands.right?.carton === carton.id);
-    await hand.key('KeyE');
+    // It comes into the hands first.
+    await hand.record(0.3);
+    await hand.press('left');
     await expect('opening the carton in the hands', ({ shop }) => shop.cartons[carton.id].open);
     await hand.record(0.4);
     for (let i = 0; i < 4; i++) {
@@ -184,8 +186,9 @@ async function play(lock) {
 
   const sign = async (verb, after) => {
     await go({ x: 6.5, z: -1 });
-    offers(await pointAt('the sign', (target) => target.kind === 'door' && target.part === 'sign', [SIGN]), verb);
-    await hand.press('left');
+    offers(await pointAt('the sign', (target) => target.kind === 'sign', [SIGN]), verb);
+    // Closing is held.
+    await hand.press('left', verb === 'Close the shop' ? 0.7 : undefined);
     await expect(verb, ({ clock }) => after.includes(clock.phase));
     say(verb);
   };
@@ -234,13 +237,17 @@ async function play(lock) {
     for (let i = 0; i < patience * 2; i++) {
       if (await isTrue()) return;
       await wait(0.5);
+      // Pages go on with the pictures of the browser, and without a picture of the game a minute is over before ten of those.
+      await hand.arrive();
     }
-    throw new Error(`${what} did not happen within ${patience} seconds; open: ${(await screens()).join(', ') || 'no page'}`);
+    const buttons = await page.locator('.screen:not([data-leaving]) button').allInnerTexts();
+    throw new Error(`${what} did not happen within ${patience} seconds; open: ${(await screens()).join(', ') || 'no page'}${buttons.length > 0 ? `, with ${buttons.slice(0, 6).map((words) => words.replace(/\s+/g, ' ').trim()).join(' / ')}` : ''}`);
   };
 
   /** Brings the cursor there, turns the wheel until it is in sight, and presses the left button. */
   const click = async (thing, what) => {
-    if ((await thing.count()) === 0) throw new Error(`there is no ${what}; open: ${(await screens()).join(', ') || 'no page'}`);
+    // The title looks first which shops there are.
+    await until(`the ${what}`, async () => (await thing.count()) > 0);
     for (let i = 0; i < 40; i++) {
       const box = await thing.boundingBox();
       const at = box && { x: box.x + box.width / 2, y: box.y + box.height / 2 };

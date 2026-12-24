@@ -3,9 +3,10 @@ import math
 from kit import *
 
 PAINT = "wood_paint_teal"
+SUNK = 0.002        # metres a word of the sign goes under the enamel; src/render/building/doors.ts slides it that far
 
 
-@piece("shop_door", group="building", size=(1.2, 2.3, 0.14), tris=(3200, 700), overhang=0.16, stands="opening")
+@piece("shop_door", group="building", size=(1.2, 2.3, 0.14), tris=(3500, 860), overhang=0.16, stands="opening")
 def shop_door(p):
     """The door of Quill's: one large pane with three small coloured ones above, a brass kick plate polished by boots,
     a letter flap, a bell on a spring, and the sign that is turned by hand every morning.
@@ -69,6 +70,7 @@ def shop_door(p):
     p.view("from inside", at=(0, 0, h / 2), distance=5.0, yaw=155, pitch=9)
     p.view("bell", at=(0.32, 0.08, 2.12), distance=0.95, yaw=150, pitch=-6)
     p.view("open", at=(0, 0.2, h / 2), distance=5.2, yaw=28, pitch=12, pose=dict(open_, sign=140))
+    p.view("closed", at=(0, 0, 1.55), distance=1.05, yaw=-22, pitch=6, pose=dict(sign=180, words=SUNK, words_behind=SUNK))
 
 
 def _sun(x, z, rays=7):
@@ -168,7 +170,11 @@ def _bell(p, d, h, head):
 
 
 def _sign(p, x, y, bar):
-    """OPEN to the street, CLOSED to the shop. Turning it by half a turn swaps them."""
+    """The same word to the street and to the shop. OPEN at rest; the parts `words` and `words_behind` at SUNK say CLOSED.
+
+    Each of them has a word on one side of the board, and the other word under the enamel of the other side: sliding through
+    the board swaps them, in the middle of the half turn, when nobody sees a face.
+    """
     top = bar - 0.013
     hang = (x, y + 0.028, top + 0.004)
     door = p.moving("door")
@@ -183,8 +189,10 @@ def _sign(p, x, y, bar):
                 end_tags=("back", "front"), name="sign"))
     word = lambda text, ink, height: [letters(text, 0, zc, -t / 2, height, ink, fine=0.018)] + (
         [line_frame((-w / 2 + 0.009, w / 2 - 0.009), (zc - h / 2 + 0.009, zc + h / 2 - 0.009), -t / 2, 0.0026, ink, 0.015)] if p.near else [])
-    s.add([q.at(x, hang[1], 0) for q in word("OPEN", "enamel_bottle", 0.062)])
-    s.add([q.turn("z", 180).at(x, hang[1], 0) for q in word("CLOSED", "enamel_tomato", 0.045)])
+    for name, way in (("words", 1), ("words_behind", -1)):
+        m = p.moving(name, (x, hang[1], zc), (0, way, 0), (0, SUNK), kind="slide", parent="sign", shades=False)
+        m.add([q.turn("z", 0 if way == 1 else 180).at(x, hang[1], 0) for q in word("OPEN", "enamel_bottle", 0.062)])
+        m.add([q.turn("z", 180 if way == 1 else 0).at(x, hang[1] - way * SUNK, 0) for q in word("CLOSED", "enamel_tomato", 0.045)])
     if p.near:
         for q in (-1, 1):
             s.add(tube([(x + q * w * 0.36, hang[1], zc + h / 2 - 0.004), (x, hang[1], hang[2])], 0.0016, 4, "wool", caps=False, name="cord"))

@@ -23,7 +23,7 @@ type By<K extends SimEvent['type']> = Extract<SimEvent, { type: K }>;
 
 /** Metres from the middle of the front edge of a slot to its price, as src/game/things/slots.ts has it. */
 export const TAG = { below: 0.02, before: 0.012, w: 0.052, h: 0.032 };
-/** The sign in the shop door, and how far its middle is over its socket. */
+/** The sign in the shop door, and how far the middle of what turns is over the middle of the board. */
 const SIGN = { w: 0.3, h: 0.225, up: 0.04 };
 
 const matrix = new Matrix4();
@@ -56,9 +56,9 @@ export function pointOf(ctx: Ctx, piece: number, name: string): Place | undefine
   return ctx.view.furniture.get(piece)?.socket(name, matrix) ? pointAt(matrix) : undefined;
 }
 
-function pointAt({ elements }: Matrix4, up = 0): Place {
+function pointAt({ elements }: Matrix4): Place {
   const [x, y, z] = elements.slice(12) as [number, number, number];
-  return { x, y: y + up, z };
+  return { x, y, z };
 }
 
 /** The outermost of the flat cartons in a cage. */
@@ -161,9 +161,12 @@ export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
       return;
     case 'phase.changed': {
       // At closing time it turns by itself.
-      if (!aimed(ctx, 'door') || !ctx.view.doors.get('shop_door')?.socket('sign', matrix)) return;
-      // The door turns the sign itself, as quickly as the hand.
-      if (event.to === 'open' || event.to === 'closing') hands.play('flip', { target: { ...pointAt(matrix, SIGN.up), heading: Math.PI }, size: SIGN, hand: event.to === 'open' ? 'right' : 'left' });
+      if (ctx.player.aim?.target.kind !== 'sign') return;
+      const [box] = ctx.player.things.of('sign')?.boxes(ctx, 1) ?? [];
+      if (!box) return;
+      // The door turns the sign itself, as quickly as the hand. The leaf may stand open.
+      const { x, y, z, heading } = box;
+      if (event.to === 'open' || event.to === 'closing') hands.play('flip', { target: { x, y: y + SIGN.up, z, heading: heading + Math.PI }, size: SIGN, hand: event.to === 'open' ? 'right' : 'left' });
       return;
     }
     default:

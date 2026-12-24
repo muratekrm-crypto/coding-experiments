@@ -12,7 +12,7 @@ export interface Doors {
   readonly models: ReadonlySet<string>;
   /** After the building was built anew. */
   hang(house: House): void;
-  /** Turns the sign of the shop to OPEN or CLOSED. */
+  /** Turns the sign of the shop to OPEN or CLOSED: the same word on both faces, so that it also says so to those inside. */
   follow(isOpen: boolean, dt: number): void;
   /** Another game: its sign hangs as it hangs, and nobody turns it. */
   reset(): void;
@@ -23,15 +23,24 @@ export interface Doors {
 /** Metres from the outer face of the wall to the middle of the frame. */
 const DEPTH = 0.23;
 const INKS: Record<string, readonly Ink[]> = { back_door: ['bottle'], stairs_door: ['milk'] };
+/** Metres by which the parts `words` and `words_behind` slide through the board, and it says CLOSED: art/building/shop_door.py. */
+const SUNK = 0.002;
 /** The sign turns when a hand is at it, and as quickly as the hand: see `flip` in hands/timing.ts. */
 const [GRIPS, LANDS] = [secondsTo('flip', 'grips'), secondsTo('flip', 'lands')];
 
 export function createDoors(solids: Solids): Doors {
   const models = new Set(walls.all.flatMap(({ openings }) => openings).filter(({ kind, id }) => kind === 'door' && solids.has(id)).map(({ id }) => id));
   const shown = new Map<string, Solid>();
-  /** 0 is OPEN towards the street, 1 is CLOSED. It goes from the second to the third, for so many seconds already. */
+  /** 0 is OPEN, 1 is CLOSED. It goes from the second to the third, for so many seconds already. */
   let [sign, from, wanted, since] = [1, 1, 1, LANDS];
   let isNew = true;
+
+  /** Its word changes in the middle of the turn, when one sees only the edge of it. */
+  function turnSign(): void {
+    const door = shown.get('shop_door');
+    door?.move('sign', sign * Math.PI);
+    for (const word of ['words', 'words_behind']) door?.move(word, sign > 0.5 ? SUNK : 0);
+  }
 
   return {
     models,
@@ -49,7 +58,7 @@ export function createDoors(solids: Solids): Doors {
         if (there) there.paint(inks);
         else shown.set(gap.opening.id, solids.add(gap.opening.id, placeOf(gap), { inks }));
       }
-      shown.get('shop_door')?.move('sign', sign * Math.PI);
+      turnSign();
     },
     follow(isOpen, dt) {
       const goal = isOpen ? 0 : 1;
@@ -58,7 +67,7 @@ export function createDoors(solids: Solids): Doors {
       if (sign === wanted) return;
       since += dt;
       sign = from + (wanted - from) * ease((since - GRIPS) / (LANDS - GRIPS));
-      shown.get('shop_door')?.move('sign', sign * Math.PI);
+      turnSign();
     },
     reset() {
       isNew = true;

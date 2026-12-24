@@ -50,6 +50,8 @@ export interface CarryParts extends Carry {
   readonly load: number;
   /** Something comes into the hands from there; the carton they have just set down from wherever it is by now. */
   receive(from: Held, carton?: number): void;
+  /** What was asked for is not possible: whatever is held gives way a little, and is back at once. */
+  nod(): void;
   /** That carton is on its way out of the hands to there, for so many seconds. The goods show it. */
   leave(carton: number, to: Held, seconds: number): void;
   /** Another world. */
@@ -101,6 +103,8 @@ const RIGHTS_ITSELF = { light: 17, heavy: 10 };
 /** Metres by which the arms hang lower under it; and more in the first step, for each metre per second one gets faster. */
 const HANGS = { light: 0, heavy: 0.075 };
 const DRAGS = { light: 0, heavy: 0.17 };
+/** A refusal, in metres per second: between one and two centimetres down. */
+const NODS = { light: -0.75, heavy: -0.45 };
 /** How much the knees feel of it when it arrives. */
 const KNEES = 0.7;
 /**
@@ -284,6 +288,10 @@ export function createCarry(ctx: Ctx): CarryParts {
       const isThere = !leaving || leaving.carton !== id || leaving.passed >= leaving.seconds;
       movement = { kind: 'in', other: leaving && !isThere ? onItsWay(leaving) : { ...from }, seconds, passed: isThere ? -WAITS : 0 };
       leaving = null;
+    },
+    nod() {
+      const carton = carriedBy(ctx.sim.state, 0);
+      if (carton) sag.speed = by(weightOf(carton), NODS);
     },
     leave(carton, to, seconds) {
       leaving = { carton, from: { ...now }, to, seconds, passed: 0 };

@@ -4,6 +4,7 @@ import { carriedBy, areHandsFree, onTopOf } from '../../sim/systems/cartons';
 import type { Carton } from '../../sim/state/shop';
 import type { Spot } from '../carry/spot';
 import type { Verb, Why } from '../interact/verbs';
+import { tearOpen } from '../stock/pour';
 
 const carried = (ctx: Ctx): Carton | null => carriedBy(ctx.sim.state, 0);
 
@@ -25,8 +26,9 @@ const take: Verb<'carton'> = {
   press: (ctx, { carton }) => void ctx.player.act({ type: 'carton.take', carton }),
 };
 
+/** Whoever tries the key on one that stands there finds it opening, but it is not named: the button for it is that of the hands. */
 const openThere: Verb<'carton'> = {
-  id: 'carton.open', on: 'carton', by: 'use', says: 'Open',
+  id: 'carton.open', on: 'carton', by: 'use', says: 'Open', shown: 'never',
   when(ctx, { carton: id }) {
     const { shop } = ctx.sim.state;
     const carton = shop.cartons[id];
@@ -49,14 +51,23 @@ const flattenThere: Verb<'carton'> = {
 
 /* ------------------------------------------------------------------ the one in the hands */
 
+/**
+ * The button that uses what is in the hands opens a closed one, wherever one looks, and held it goes on into pouring as soon
+ * as one looks at a place for it: src/game/stock/pour.ts.
+ */
 const openHeld: Verb<'anywhere'> = {
-  id: 'held.open', on: 'anywhere', by: 'use', says: 'Open',
+  // One press does not go on by itself on the way to the shelf.
+  id: 'held.open', on: 'anywhere', by: 'take', chain: 'pour', mustHold: true, isHeld: false,
+  // Over other cartons it has to say which one.
+  says: (ctx, target) => (target?.kind === 'carton' ? 'Open yours' : 'Open the carton'),
   when(ctx) {
     const carton = carried(ctx);
     return !!carton && !carton.open;
   },
-  press: (ctx) => void ctx.player.act({ type: 'carton.open' }),
+  press: tearOpen,
 };
+/** Nothing else is on this key there, and somebody may try it. */
+const openHeldToo: Verb<'anywhere'> = { ...openHeld, id: 'held.open.use', by: 'use', shown: 'never', chain: undefined } as Verb<'anywhere'>;
 
 const isEmpty = (ctx: Ctx) => carried(ctx)?.count === 0;
 const flatten = (ctx: Ctx) => void ctx.player.act({ type: 'carton.flatten' });
@@ -126,7 +137,7 @@ const kerb: Verb<'floor'> = {
 };
 
 export const cartonVerbs = [take, openThere, flattenThere];
-export const heldVerbs = [openHeld, flattenHeld, flattenHeldToo, drop];
+export const heldVerbs = [openHeld, openHeldToo, flattenHeld, flattenHeldToo, drop];
 export const placeVerbs = [store('take'), store('take_back'), store('put_down')];
 export const floorVerbs = [putOn('floor'), kerb, dropThere];
 export const stackVerbs = [putOn('carton')];

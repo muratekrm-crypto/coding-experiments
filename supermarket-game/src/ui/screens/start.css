@@ -19,8 +19,14 @@
 }
 .start-under {
   margin: var(--s1) 0 var(--s6);
+  min-height: 1lh;
+}
+/* The line and the buttons below it: both at once, when it is known which. */
+.start-comes {
+  animation: fade var(--t-slide);
 }
 .start-row {
+  min-height: 3.5rem;
   display: flex;
   align-items: center;
   gap: var(--s4);

@@ -1,8 +1,10 @@
 /** The checkout: everything at the counter that one sees and does. Rules are in src/sim/till, sounds in src/audio/map/till.ts. */
 import type { Ctx, Module } from '../../app';
 import { products } from '../../data/index';
+import { tillRules } from '../../data/tills';
 import type { ProductId } from '../../data/types';
 import type { Piece } from '../../sim/state/shop';
+import { standAt } from '../../sim/state/tills';
 import type { Target } from '../interact/things';
 import { partly } from '../player';
 import { createArmful, type Armful } from './armful';
@@ -13,7 +15,7 @@ import { createPractice, type Practice } from './practice';
 import { createSeat, type Seat } from './seat';
 import { createServing, hasInHand, type Serving } from './serving';
 import { createDeals, createMoney, createPictures, createWares } from './things';
-import { addTillVerbs } from './verbs';
+import { addTillVerbs, wayTo } from './verbs';
 
 declare module '../../test/api' {
   interface TestApi {
@@ -24,11 +26,21 @@ declare module '../../test/api' {
 
 const pieceOf = ({ sim }: Ctx, id: number): Piece | null => sim.state.shop.furniture[id] ?? null;
 
+/** Seconds: whoever walks for longer than a step means to go. */
+const GOES = 0.4;
+/** Seconds for the way up to the counter that is still missing, and until that is given up. */
+const COMES = { within: 0.2, most: 0.6 };
+const WAYS = ['walk_ahead', 'walk_back', 'walk_left', 'walk_right'] as const;
+
 export function createCheckout(): Module {
   const counters = new Map<number, Counter>();
   /** Counters have come, gone or been moved. */
   let isNew = true;
   let isAtWork = false;
+  /** Seconds for which the player has been walking behind a counter without a pause; null while they still walk as they came. */
+  let walked: number | null = null;
+  /** On the way to step in there. */
+  let coming: { till: number; left: number } | null = null;
   let serving: Serving;
   let practice: Practice;
   let lines: Lines;
@@ -37,6 +49,21 @@ export function createCheckout(): Module {
 
   /** Whoever serves does not switch off the radio because it stands behind the tray. The customer is meant only while there is something to hand over. */
   const isWork = (target: Target): boolean => target.kind === 'ware' || target.kind === 'picture' || target.kind === 'money' || target.kind === 'deal' || (target.kind === 'person' && serving.visit?.customer === target.body && serving.visit.stage === 'cash' && hasInHand(serving.visit));
+
+  /** As the rules see it: they hear of a step once per tick. */
+  const isThere = ({ sim: { state } }: Ctx, piece: Piece) => wayTo(piece, state.player).metres <= tillRules.reach.stepsIn;
+
+  /** In as soon as one is near enough. */
+  function step(ctx: Ctx, dt: number): void {
+    if (!coming) return;
+    const { till } = coming;
+    const piece = pieceOf(ctx, till);
+    if ((coming.left -= dt) < 0 || !piece) coming = null;
+    else if (isThere(ctx, piece)) {
+      coming = null;
+      ctx.player.act({ type: 'till.enter', till });
+    }
+  }
 
   function clear(): void {
     for (const counter of counters.values()) counter.remove();
@@ -82,7 +109,15 @@ export function createCheckout(): Module {
       things.add(createPictures(serving));
       things.add(createMoney(serving));
       things.add(createDeals(ctx, serving, counters));
-      addTillVerbs(verbs, { serving, practice });
+      addTillVerbs(verbs, {
+        serving, practice,
+        come(till) {
+          const piece = pieceOf(ctx, till);
+          if (piece && !isThere(ctx, piece)) ctx.player.glideTo(standAt(piece, 'operator'), COMES.within);
+          coming = { till, left: COMES.most };
+          step(ctx, 0);
+        },
+      });
       if (!ctx.test) return;
       ctx.test.sellLoose = (ids) => {
         for (const id of ids) products.get(id).loose = true;
@@ -90,6 +125,7 @@ export function createCheckout(): Module {
       };
     },
     reset() {
+      coming = null;
       clear();
       arm.reset();
       serving.forget();
@@ -137,9 +173,13 @@ export function createCheckout(): Module {
       arm.frame(dt);
       serving.frame(dt);
       if (serving.areHandsFull) partly(ctx).glasses?.lower();
+      step(ctx, dt);
       const isBusy = serving.till !== null && serving.till.visits.length > 0;
       if (isBusy !== isAtWork) ctx.player.things.only(isBusy ? isWork : null);
       isAtWork = isBusy;
+      if (!serving.till) walked = null;
+      else if (!WAYS.some((way) => ctx.player.isDown(way))) walked = 0;
+      else if (walked !== null && (walked += dt) > GOES) ctx.player.act({ type: 'till.leave' });
       practice.frame(dt, serving.isAwaited);
       seat.frame(dt, serving.till && pieceOf(ctx, serving.till.id));
       lines.frame();

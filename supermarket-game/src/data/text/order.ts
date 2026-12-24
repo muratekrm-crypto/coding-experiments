@@ -30,6 +30,6 @@ export const orderWords = {
   /** What comes in the next days: "Thursday: From the sea" */
   soon: (day: string, names: string) => `${day}: ${names}`,
   takeOn: 'Take on',
-  taken: (line: string, goods: number) => `${line}: ${plural(goods, 'new kind')} on the list.`,
+  taken: (goods: number) => `${plural(goods, 'new kind')} on the list.`,
   sent: (cartons: number) => `${plural(cartons, 'carton')}, on the pavement tomorrow morning.`,
 } as const;

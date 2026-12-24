@@ -141,10 +141,10 @@ describe('saying hello', () => {
     expect(heard).toHaveLength(1);
     expect(lab.offers.map(({ verb }) => verb)).not.toContain('Greet');
   });
-  it('not to whoever we are serving: they have been looked in the eye', async () => {
-    const { lab, id } = await meet();
+  it('not from behind our till, where the same key steps away', async () => {
+    const { lab } = await meet();
     const till = Object.values(lab.state.tills)[0]!;
-    Object.assign(till, { operator: 0, visits: [{ customer: id, stage: 'goods' }] });
+    Object.assign(till, { operator: 0, visits: [] });
     lab.frame();
     expect(lab.offers.map(({ verb }) => verb)).not.toContain('Greet');
     Object.assign(till, { operator: null, visits: [] });

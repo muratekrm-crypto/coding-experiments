@@ -90,7 +90,7 @@ describe('up and down', () => {
     lab.run(0.5);
     lab.tap('KeyV');
     expect(glassesOf(lab).isUp).toBe(false);
-    expect(lab.slips).toEqual(['The glasses need both hands']);
+    expect(lab.prompt).toMatchObject({ reason: 'The glasses need both hands' });
   });
 
   it('a page and another shop take them down', async () => {

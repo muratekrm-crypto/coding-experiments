@@ -40,9 +40,24 @@ export interface Scraps {
   lasts?: number;
 }
 
+export interface Motes {
+  ink?: Ink;
+  /** 1 to 16. */
+  count?: number;
+  /** Metres to every side over which they begin. */
+  loose?: number;
+  /** Metres per second at which they set off; they soon only hang. */
+  out?: Spot3;
+  /** How clearly one sees them out of the sun, 0 to 1. In it they glint. */
+  strength?: number;
+  lasts?: number;
+}
+
 export interface Fx {
   /** A small cloud of dust that swells, stands still and is gone. */
   puff(at: Spot3, puff?: Puff): void;
+  /** Fine specks that hang in the air, turn, and catch the light. */
+  motes(at: Spot3, motes?: Motes): void;
   /** Scraps that fly off, tumble, come to lie and are gone. */
   scraps(at: Spot3, scraps: Scraps): void;
   /** How many clouds and scraps one sees at this moment. */

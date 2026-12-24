@@ -1,7 +1,7 @@
 /** Cartons and trays that stand somewhere, and the free places in racks for the one that is carried. */
 import { furniture, products } from '../../data/index';
 import { headingOfTurn } from '../../shared/heading';
-import { carriedBy, middleOf } from '../../sim/systems/cartons';
+import { carriedBy, middleOf, onTopOf } from '../../sim/systems/cartons';
 import { cartonsInRacks, frontOf, insideOf, placeInRack, roomIn, slotId } from '../../sim/state/shop';
 import type { Thing } from '../interact/things';
 import { markGoods } from './outline';
@@ -11,13 +11,16 @@ export const cartons: Thing<'carton'> = {
   asked: 'change',
   *boxes({ sim: { state } }) {
     for (const carton of Object.values(state.shop.cartons)) {
+      // Whoever points at a pile means the one on top: nothing can be done with the others before it is gone.
+      let top = carton;
+      for (let next = onTopOf(state.shop, top); next; next = onTopOf(state.shop, top)) top = next;
       const middle = middleOf(state.shop, carton);
       if (!middle) continue;
       const { at } = carton;
       const { w, d, h } = insideOf(carton);
       const piece = at.where === 'rack' ? state.shop.furniture[at.piece] : undefined;
       const heading = piece && at.where === 'rack' ? headingOfTurn(placeInRack(piece, at.level, at.index).rot) : 'heading' in at ? at.heading : 0;
-      yield { target: { kind: 'carton', carton: carton.id }, ...middle, heading, halfW: w / 2, halfH: h / 2, halfD: d / 2, ...(piece && { piece: piece.id }) };
+      yield { target: { kind: 'carton', carton: top.id }, ...middle, heading, halfW: w / 2, halfH: h / 2, halfD: d / 2, ...(piece && { piece: piece.id }) };
     }
   },
   describe({ sim: { state } }, { carton: id }) {

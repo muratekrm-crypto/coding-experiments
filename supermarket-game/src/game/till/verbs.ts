@@ -1,7 +1,10 @@
 /** Which button does what behind a counter. */
 import type { Ctx } from '../../app';
 import { tillRules } from '../../data/tills';
-import { standAt, tillSpecOf, type Visit } from '../../sim/state/tills';
+import type { Point } from '../../shared/grid';
+import { headingOfTurn } from '../../shared/heading';
+import type { Piece } from '../../sim/state/shop';
+import { servedAt, standAt, tillSpecOf, type Visit } from '../../sim/state/tills';
 import { areHandsFree } from '../../sim/systems/cartons';
 import type { ActionId } from '../input/actions';
 import type { Target } from '../interact/things';
@@ -15,12 +18,25 @@ const MONEY_KEYS = ['money_1', 'money_2', 'money_3', 'money_4', 'money_5', 'mone
 /** Held on a compartment: seconds until the next coin follows, and from then on between two. */
 const REPEATS = { first: 0.36, next: 0.14 };
 
+/** Metres from the place behind the counter from which E walks the rest, and how far in front of that place one is still behind the counter. */
+const COMES = { from: 2.1, front: 0.3 };
+
 interface Parts {
   serving: Serving;
   practice: Practice;
+  /** Walks up to this counter and then steps in. */
+  come(till: number): void;
 }
 
-export function addTillVerbs(verbs: Verbs, { serving, practice }: Parts): void {
+/** Metres to the place of whoever serves here, and whether one stands on that side of the counter. */
+export function wayTo(piece: Piece, { x, z }: Point): { metres: number; isBehind: boolean } {
+  const post = standAt(piece, 'operator');
+  const front = headingOfTurn(piece.rot);
+  const [dx, dz] = [x - post.x, z - post.z];
+  return { metres: Math.hypot(dx, dz), isBehind: Math.sin(front) * dx + Math.cos(front) * dz < COMES.front };
+}
+
+export function addTillVerbs(verbs: Verbs, { serving, practice, come }: Parts): void {
   const isServing = () => serving.till !== null;
   /** Whoever looks around through the opera glasses while nobody is there does not mean the counter. */
   const isWorking = (ctx: Ctx) => isServing() && (serving.visit !== null || !partly(ctx).glasses?.isUp);
@@ -33,11 +49,12 @@ export function addTillVerbs(verbs: Verbs, { serving, practice }: Parts): void {
     when({ sim: { state }, player: { pose } }, target) {
       const piece = state.shop.furniture[target.piece];
       if (!piece || !tillSpecOf(piece) || serving.till?.id === target.piece) return false;
-      const post = standAt(piece, 'operator');
-      if (Math.hypot(post.x - pose.x, post.z - pose.z) > tillRules.reach.stepsIn) return 'From behind the counter';
+      const { metres, isBehind } = wayTo(piece, pose);
+      if (metres > tillRules.reach.stepsIn && !isBehind) return 'From behind the counter';
+      if (metres > COMES.from) return 'A step closer';
       return areHandsFree(state.player.hands) || 'hands_full';
     },
-    press: (ctx, { piece }) => void ctx.player.act({ type: 'till.enter', till: piece }),
+    press: (_, { piece }) => come(piece),
   };
 
   /** Whoever steps behind the counter looks at who is waiting there, and not at the wood. */
@@ -49,9 +66,26 @@ export function addTillVerbs(verbs: Verbs, { serving, practice }: Parts): void {
       // From before the counter one can only greet them.
       return isHere === true;
     },
-    press({ sim: { state }, player }, { body }) {
+    press({ sim: { state } }, { body }) {
       const till = Object.values(state.tills).find(({ visits }) => visits.some(({ customer }) => customer === body));
-      if (till) player.act({ type: 'till.enter', till: till.id });
+      if (till) come(till.id);
+    },
+  };
+
+  /** Somebody waits, and one is behind that counter: then it does not matter where one looks. */
+  const waitsFor = ({ sim: { state }, player: { pose } }: Ctx) =>
+    Object.values(state.tills).find((till) => {
+      const piece = state.shop.furniture[till.id];
+      if (till.operator !== null || !piece || !servedAt(till)) return false;
+      const { metres, isBehind } = wayTo(piece, pose);
+      return isBehind && metres <= COMES.from;
+    });
+  const enterHere: Verb<'anywhere'> = {
+    id: 'till.enter_here', on: 'anywhere', by: 'use', says: 'Serve here',
+    when: (ctx) => !isServing() && areHandsFree(ctx.sim.state.player.hands) && waitsFor(ctx) !== undefined,
+    press(ctx) {
+      const till = waitsFor(ctx);
+      if (till) come(till.id);
     },
   };
 
@@ -171,6 +205,7 @@ export function addTillVerbs(verbs: Verbs, { serving, practice }: Parts): void {
   verbs.add(noGlasses, true);
   verbs.add(enter);
   verbs.add(enterFor, true);
+  verbs.add(enterHere, true);
   verbs.add(leave);
   verbs.add(scan);
   verbs.add(picture);

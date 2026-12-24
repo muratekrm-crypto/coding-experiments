@@ -729,12 +729,18 @@ export const createPlants = (): Module => ({
 - `takes: 0.6` asks for a hold of so many seconds and shows the ring; `grip.share` sets the ring by hand; `inTurn(grip, 1 / 12, act)` does something twelve times a second at any picture rate. Verbs with the same `chain` follow each other while the button is held, from slot to slot or from opening a carton to pouring; only they count as aims meanwhile.
 - `things.only(test)` leaves only some targets for as long as it is said: whoever serves does not switch off the radio behind the tray.
 - `on: 'anywhere'` counts when the thing aimed at has nothing for this button. `behind` in a thing names a second one for the buttons it has no use for: the goods behind their price tag.
+- **One button for what is in the hands.** The left one always uses it: a closed carton opens, anywhere, and at a shelf the same press, held, goes on into pouring; an empty one is flattened with the next press. E is only for what one looks at (keep a place, greet, step in and away). What undoes a lot is held (`takes`), what begins something is one press: `sign.open`, `sign.close`.
+- **No is an answer, too.** `player.refuse(why)` lets the card at the aim shake once and what is in the hands nod by a centimetre (`carry.nod`, `hands.nod`); the view never moves for it. The reason stands for a second even if one has looked away. A press that means nothing is silent, except towards something that is just out of reach: `beyond()` in `interact/aim.ts` finds it, and the answer is 'Too far away'.
+- **The aim is kind.** Without a hit the nearest thing within a finger's width counts (`nearly()`), and of a pile of cartons the uppermost is meant wherever one points.
+- **The mouse** is caught within the click that closes the title (`player.catchMouse`, `pointer.askAhead`): a browser lets a page have it only for a few seconds after a click, and a shop can take longer than that. If it says no there, the next click asks again.
 - Give commands through `player.act`: it tells the simulation where the player stands right now, and says a refusal on the prompt. The words for the reasons of the rules are in `interact/words.ts`; `when` may also return words of its own. If all verbs fail for one reason, the prompt says it once.
 - The simulation hears `player.pose` once per tick, as late as possible, and before each command. If the state has the player somewhere else than was last told (a load, a scene, `__sc.player.place`), the first person goes there without a movement.
 - The way of a carton from the hands to the floor or into a rack belongs to the goods on the screen: it takes `PUT` or `STORE` (`render/goods/pace.ts`), and then it is heard and felt. `carry` says where the hands are (`goods.hold`), brings a carton into them and flies a throw. One that is taken again before it stands turns round where it is. Whoever hears of `carton.put` asks `isThrown(ctx)` whether it stands already.
+- The sign turns the same word to both sides (`doors.ts`), and whoever wants to turn it means the whole leaf as long as there is nothing else to do. The door waits a little longer for somebody who looks at the sign (`AT_SIGN`), or it would carry it away.
 - The shop door opens for the player on the screen only (`src/game/door.ts`): the simulation knows no `door.opened` of theirs. It asks for the sounds of `src/audio/map/doors.ts` itself, as the steps ask `footfall` in `src/audio/map/walking.ts`, so that leaf, foot and sound share one number.
 - With a free cursor the right button turns the view when it is moved and does its verb when it is held still; the wheel turns what is under the cursor if that has a verb for it, otherwise the view.
 - Tests: `tests/game/lab.ts` runs all of it in Node with keys and mouse in the hands of the test, a whole shop in 50 ms. `tests/game/driver.mjs` plays with the real mouse and keyboard of a browser, with the pointer lock and with one that refuses it (the lock itself is acted by the page, because a browser without a window falls behind with a mouse it has caught; `lock: 'browser'` takes the real one for short tests); `node tests/game/tour.mjs` walks along all furniture with it and measures.
+- To play it yourself without a window: `node tools/play.mjs start`, then `do "go 6.5 -1; see 6.5 1.7 0; click; shot"`; `help` lists the orders, `customer cash` brings somebody to the counter. **How an action feels in numbers** says `TABLE=table.txt npx vitest run tests/game/table.test.mjs`: for every action the milliseconds from the press to the first thing that moves, the first word, sound and event, until all stands still again and until the next press counts.
 
 ### 7.13 The hands of the player
 
@@ -891,6 +897,7 @@ view.fx?.puff({ x, y, z });                                              // a sm
 view.fx?.puff(edge, { out: { x: sin * 0.5, y: 0.04, z: cos * 0.5 },      // pushed out of a shelf, along 0.4 m of its edge
   wide: 0.2, count: 3, size: 0.05, strength: 0.3, lasts: 0.55 });
 view.fx?.puff(broom, { ink: 'clay', size: 0.3, count: 4, wide: 0.3 });   // sweeping
+view.fx?.motes(box, { count: 9, loose: 0.07, out });                   // specks of dust, seen where the sun falls on them
 view.fx?.scraps(edge, { of: 'paper', count: 3, floor: 0 });              // a till roll is torn: paper sails
 view.fx?.scraps(box, { of: 'card', count: 5, out, floor: y });           // cardboard flies, tumbles and lies
 ```
@@ -898,7 +905,7 @@ view.fx?.scraps(box, { of: 'card', count: 5, out, floor: y });           // card
 - `at` is where it comes from, `out` how fast it is pushed away in metres per second. The air stops it at once, so it gets a tenth of that far. Without `out` it swells on the spot. `wide` goes to both sides of `out`, level.
 - `ink` is one of the palette: `oat` for dust and `sand` for cardboard unless given. Dust of a colour close to the ground is not seen; take a paler one. It is lit where it is, like everything else.
 - `floor` is the height on which scraps come to lie. Without it they are gone before they land.
-- **Few and large.** Three clouds of 16 cm say more than thirty small ones. Something that happens many times a minute gets a `strength` below 0.4, and nothing gets a cloud that hides what the hands are doing.
+- **Few and large.** Three clouds of 16 cm say more than thirty small ones. What happens at every carton is no cloud at all but a few `motes`, or it looks like popcorn at the tenth. Something that happens many times a minute gets a `strength` below 0.4, and nothing gets a cloud that hides what the hands are doing.
 - Do it when it is seen and heard, not at the press: `src/game/stock/feel.ts` keeps a list of what is due.
 - All of it is one draw call, and none while the air is clear. There is room for 96 clouds and scraps at once (`count` tells); the oldest make room. A call writes its numbers once, after that only the time goes on in the shader. Not in mirrors, no shadow, over glass and hands.
 - With `lessMotion` a puff is one cloud that stands still, and there are no scraps.
@@ -912,7 +919,7 @@ view.fx?.scraps(box, { of: 'card', count: 5, out, floor: y });           // card
 | `src/ui/remarks/occasions.ts` | which event makes whom say or hum what, and how urgent it is. Pure |
 | `src/ui/remarks/words.ts` | chooses a line that fits person, kind, product and reason, and that nobody has said today |
 | `src/ui/remarks/layout.ts` | places at most three slips: whole, off the aim, the prompt, the plates and each other, and off faces where it can. Pure |
-| `src/ui/remarks/greet.ts`, `idle.ts` | saying hello with E, except to whoever is at our till: they say something by themselves (`steps_up`); a sniff, a cough or a whistled bar now and then |
+| `src/ui/remarks/greet.ts`, `idle.ts` | saying hello with E, but not from behind our till, where E steps away and people say something by themselves (`steps_up`); a sniff, a cough or a whistled bar now and then |
 | `src/audio/voice` | the voices, made at run time: `art/sound/voices/README.md` |
 
 ```ts
@@ -935,11 +942,11 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 
 | when | what |
 |---|---|
-| title | A shop of its own (`titleGame`), never saved, seen from across the street. *New game* and *Continue* change the world behind closed lids (`lids.ts`), which open as soon as there is light. |
-| morning | `guide.ts` finds the next thing to do from the state: cartons, an empty slot, the sign. It gets its outline if nobody has done it after a while, and on the first two days a note from Dot. |
+| title | A shop of its own (`titleGame`), never saved, seen from across the street. The buttons come when `ctx.save.ready` says which shops there are, never before. *New game* and *Continue* change the world behind closed lids (`lids.ts`), which open as soon as there is light. |
+| morning | `guide.ts` finds the next thing to do from the state: cartons, an empty slot, the sign. It gets its outline if nobody has done it after a while, and on the first two days a note from Dot. On the first day also the counter, while the very first customer waits at it alone. |
 | `day.closed` | Seven seconds of dusk, then the till prints. Whoever stands near with free hands gets the sheet at once (`src/ui/screens/daysheet.tsx`); for all others it hangs in the till. |
 | clipboard | Tomorrow's order (`src/ui/screens/order.tsx`), at any hour with Tab. Below the list the lines of goods that are offered hang as coupons (`line.open`), four at most, and beside them what comes in the next three days. Whatever was taken on comes up in the list at once. |
-| stairs door | The lamps go out one by one, then the house from across the street, then `day.end` and a save. |
+| stairs door | The hand is at the latch at once and the door gives way. The lamps go out one by one, then the house from across the street, then `day.end` and a save. |
 
 - What stands on the sheet is worked out by `sheetOf()` in `daysheet.lines.ts`, without drawing. Its lines come from `daySheet()`, `smallChanges()` and `look/report.ts`; the money lines add up from the morning to the evening. While they are printed `ctx.ui.hud.counted` runs along.
 - Notes and outlines are only for shops that are saved. Presets, stages and most tests see none.
@@ -980,6 +987,8 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 | `pace.ts` | all durations, read by `src/audio/map/till.ts` as well. Those of the hands are in `timing.ts` (7.13) |
 
 **A press is never lost.** `player.act` first, then the picture: the rules have it in the same frame, and the thing may still be flying. What comes too early (the customer still looks for the money) is a wish: three are kept for 1.3 s, a finger taps, and they come true one after the other. Whoever is faster than the hands gets faster hands: `quickAfter(seconds)`. Everything also goes with a cursor and nothing but clicks: the open hand can be clicked once there is enough in it, and until then the coins behind it are meant. Through the opera glasses one sees no counter: the first press takes them down, and it counts, as does every one after it, as soon as the hands are free. From the money to the bag both hands have something in them (`serving.areHandsFull`), and the glasses stay where they are.
+
+**In and out.** E at the counter, from anywhere behind it, walks the last two metres by itself, and as soon as somebody waits it does not matter where one looks; whoever walks for longer than a step is gone from it, as with E.
 
 **Words about keys** go when they are not needed any more. `practice.ts` counts what the hands have done, up to three times each, in the setting `known`; so nobody is told again in another shop. `practice.has('till.give')` says whether the words can go. They come back for whoever hesitates for four seconds while everything waits for them, and go again with the next movement.
 

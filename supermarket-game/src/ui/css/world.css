@@ -71,6 +71,17 @@
   left: auto;
   right: 1.75rem;
 }
+/* Lower and further out than the card: the hand works between it and the aim. */
+.prompt-brief {
+  left: 5.5rem;
+  top: 4.5rem;
+}
+.aim[data-side='left'] .prompt-brief {
+  right: 5.5rem;
+}
+.prompt-brief .paper {
+  padding: 0.1rem var(--s2);
+}
 /* It can be read in the very picture in which the aim has changed. */
 @keyframes prompt-in {
   from { translate: -0.3rem 0; opacity: 0.6; }
@@ -167,6 +178,10 @@
   border-left: var(--line) solid var(--butter);
   line-height: 1.25;
   white-space: nowrap;
+}
+.hud-day[data-long] {
+  /* Autumn 28, year 10 */
+  width: 10.4rem;
 }
 .hud-money {
   position: relative;

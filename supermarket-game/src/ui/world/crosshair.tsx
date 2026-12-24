@@ -1,6 +1,8 @@
 /** The middle of the picture, or the cursor: a small mark, and beside it what the hands could do now. */
 import type { ReadonlySignal } from '@preact/signals';
 import type { RefObject } from 'preact';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { shake } from '../motion';
 import { Key } from '../parts/key';
 import { Paper } from '../paper/paper';
 import type { Prompt } from '../ui';
@@ -19,6 +21,12 @@ export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
   // Several things that fail for one reason: it stands once below them.
   const [first, ...others] = prompt?.offers ?? [];
   const shared = first?.unless && others.length > 0 && others.every(({ unless }) => unless === first.unless) ? first.unless : null;
+  const reason = prompt?.reason ?? shared;
+  const refused = prompt?.refused;
+  const card = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (refused) shake(card.current);
+  }, [refused]);
   return (
     <div class="layer layer-aim" hidden={hidden.value}>
       <div ref={place} class="aim">
@@ -27,8 +35,15 @@ export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
           <circle r="2.7" class="aim-dot" />
           <circle ref={held} r="11" class="aim-held" pathLength="1" transform="rotate(-90)" />
         </svg>
-        {prompt && (
-          <div class="prompt" key={prompt.title}>
+        {prompt?.brief !== undefined && (
+          <div class="prompt prompt-brief" key="brief">
+            <Paper>
+              <span class="t-strong t-numbers">{prompt.brief}</span>
+            </Paper>
+          </div>
+        )}
+        {prompt && prompt.brief === undefined && (
+          <div ref={card} class="prompt" key={prompt.title}>
             <Paper>
               {prompt.title && (
                 <p class="prompt-title">
@@ -36,7 +51,7 @@ export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
                   {prompt.detail && <span class="t-soft t-numbers"> {prompt.detail}</span>}
                 </p>
               )}
-              <div class="prompt-offers">
+              {prompt.offers.length > 0 && <div class="prompt-offers">
               {prompt.offers.map(({ key, verb, unless, hold }) => (
                 <p key={key + verb} class="prompt-offer" data-off={unless ? true : undefined}>
                   <Key code={key} />
@@ -47,8 +62,8 @@ export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
                   </span>
                 </p>
               ))}
-              </div>
-              {shared && <p class="prompt-reason">{shared}</p>}
+              </div>}
+              {reason && <p class="prompt-reason">{reason}</p>}
             </Paper>
           </div>
         )}
