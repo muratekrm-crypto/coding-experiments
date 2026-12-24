@@ -112,7 +112,7 @@ The percentages are takings against those of `design.md` 9. Margin 32.5 % after 
 
 - The first week has come alive: something new on five of the first six days, and twice the takings on day 6. Nobody stands before an empty page on the first evening any more.
 - Three to six quiet days follow, because the lines between (dairy on day 3, pots, produce) do not exist yet, and eight from day 14 on for the same reason. The average player has ƒ220 to ƒ265 lying idle from day 3 to day 5: that is the money for the fridge.
-- The average player earns ƒ55 to ƒ60 a day in the third week and has only ƒ75 to ƒ146 free on day 20: whoever fills every new shelf to the edge has the money in the cartons. The tailor's shop is a decision then, as it should be.
+- The average player earns ƒ55 to ƒ60 a day in the third week and has only ƒ75 to ƒ146 free on day 20: whoever fills every new shelf to the edge has the money in the cartons. This bot spends 60 % of what is free, and was a few florins short of the tailor's shop. After closing it had ƒ120 to ƒ260 every evening from day 7 on, before it ordered: somebody who wants the room and orders less has it in the second week. It is a decision, as it should be.
 - Two of three careless players are below nothing by ƒ1 and ƒ14 on a rent day. A shop that sells for ƒ50 a day and pays ƒ60 rent a week has no room for any mistake. That is for C18.
 
 ## Weeks on end
