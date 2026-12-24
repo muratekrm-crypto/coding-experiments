@@ -25,8 +25,9 @@ export interface Scripted {
   harmony?: Harmony;
   /** Music from a file, from so many seconds on. */
   song?: { url: string; from?: number; db?: number };
-  /** Where the radio stands, from which it comes. Without one it goes straight into the ears. */
+  /** Where the radio stands, from which it comes, or the piano upstairs. Without either it goes straight into the ears. */
   radio?: Spot;
+  piano?: Spot;
   /** Everything that sounds without end from now on, as the rules say it. */
   loops?: readonly Loop[];
   /** The doors that stand open from now on. */
@@ -52,7 +53,7 @@ export async function render(bank: Bank, script: readonly Scripted[], seconds: n
   player.house(house, doors);
   player.use({ mixer, bank });
   const chain = createChain(mixer);
-  chain.radio(script.some(({ radio }) => radio));
+  chain.through(script.some(({ radio }) => radio) ? 'radio' : script.some(({ piano }) => piano) ? 'upstairs' : 'straight');
   const songs = new Map<string, AudioBuffer>();
   for (const { song } of script) if (song && !songs.has(song.url)) songs.set(song.url, await context.decodeAudioData(await (await fetch(song.url)).arrayBuffer()));
 
@@ -63,7 +64,7 @@ export async function render(bank: Bank, script: readonly Scripted[], seconds: n
   const act = (time: number, steps: readonly Scripted[]) => {
     for (const step of steps) {
       ear = step.ear ?? ear;
-      radio = step.radio ?? radio;
+      radio = step.radio ?? step.piano ?? radio;
       if (step.loops) loops = [...step.loops];
       if (!step.doors) continue;
       doors.clear();

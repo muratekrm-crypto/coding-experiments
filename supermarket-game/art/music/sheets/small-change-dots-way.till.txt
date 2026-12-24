@@ -1,0 +1,68 @@
+SMALL CHANGE, DOT'S WAY: the till over every chord
+
+Notes the scanner may play (small letters: only in passing), and the notes of the tune that are held for longer than half a
+beat. None of the first lies a semitone beside one of the second. Written by `node tools/music.mjs till`.
+
+     at  chord     scanner                                                  tune, held
+ 0:00.9  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 D5
+ 0:03.1  Eb6       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    C5 F4
+ 0:05.3  Cm7       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    B♭4 E♭5
+ 0:07.5  F13       F5 g5 A5 C6 D6 F6 g6 A6 C7 D7                            D5 F4
+ 0:09.7  Bb/D      F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 F5
+ 0:11.9  G7/B      F5 G5 a5 B5 D6 F6 G6 a6 B6 D7                            G5 F5
+ 0:14.1  Cm7/Bb    E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭5 B♭4
+ 0:16.3  F7/A      E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                C5 F4
+ 0:18.7  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 D5
+ 0:20.8  Bb9/Ab    F5 g5 A♭5 B♭5 C6 D6 F6 g6 A♭6 B♭6 C7 D7                  C5 F4
+ 0:22.9  Eb/G      E♭5 f5 G5 B♭5 c6 E♭6 f6 G6 B♭6 c7 E♭7                    B♭4 G5
+ 0:25.1  Cm7b5     E♭5 G♭5 a♭5 B♭5 C6 E♭6 G♭6 a♭6 B♭6 C7 E♭7                G♭5 E♭5
+ 0:27.3  Bb/F      F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          F5 D5
+ 0:29.4  G7        e5 F5 G5 a5 B5 D6 e6 F6 G6 a6 B6 D7 e7                   G5 D5
+ 0:31.5  Cm7       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭5
+ 0:32.9  F7        E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                C5
+ 0:33.6  Bb6       F5 G5 B♭5 c6 D6 F6 G6 B♭6 c7 D7                          B♭4 F4
+ 0:36.0  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 D5
+ 0:38.0  Eb6       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    C5 F4
+ 0:40.1  Cm7       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    B♭4 E♭5
+ 0:42.1  F13       F5 g5 A5 C6 D6 F6 g6 A6 C7 D7                            D5 F4
+ 0:44.3  Bb/D      F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 F5
+ 0:46.3  G7b9/B    F5 G5 B5 c6 D6 F6 G6 B6 c7 D7                            G5
+ 0:47.8  G7b9/B    F5 G5 A♭5 B5 D6 F6 G6 A♭6 B6 D7                          F5
+ 0:48.4  Cm7       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭5 B♭4
+ 0:50.5  F9sus     E♭5 F5 G5 B♭5 C6 d6 E♭6 F6 G6 B♭6 C7 d7 E♭7              C5
+ 0:52.0  F7        E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                F4
+ 0:52.7  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 D5
+ 0:54.8  Bb9/Ab    F5 g5 A♭5 B♭5 C6 D6 F6 g6 A♭6 B♭6 C7 D7                  C5 F4
+ 0:56.8  Eb/G      E♭5 f5 G5 B♭5 c6 E♭6 f6 G6 B♭6 c7 E♭7                    B♭4 G5
+ 0:59.4  Cm7b5     E♭5 f5 g5 B♭5 C6 E♭6 f6 g6 B♭6 C7 E♭7                    F5 G5
+ 1:01.0  Cm7b5     E♭5 G♭5 a♭5 B♭5 C6 E♭6 G♭6 a♭6 B♭6 C7 E♭7                G♭5 E♭5
+ 1:03.9  Bb/F      F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          F5 D5
+ 1:06.0  G7        e5 F5 G5 a5 B5 D6 e6 F6 G6 a6 B6 D7 e7                   G5 D5
+ 1:08.1  Cm7       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭5 F5
+ 1:08.8  Cm7       f5 G5 B♭5 C6 d6 f6 G6 B♭6 C7 d7                          D5
+ 1:09.4  F7        E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                C5
+ 1:10.1  Bb6       F5 G5 B♭5 c6 D6 F6 G6 B♭6 c7 D7                          B♭4
+ 1:12.5  Ebm9      E♭5 F5 G♭5 a♭5 B♭5 D♭6 E♭6 F6 G♭6 a♭6 B♭6 D♭7 E♭7        B♭5
+ 1:14.5  Ab13      E♭5 F5 A♭5 b♭5 C6 E♭6 F6 A♭6 b♭6 C7 E♭7                  A♭5 F5
+ 1:16.5  Dbmaj9    E♭5 F5 A♭5 b♭5 C6 D♭6 E♭6 F6 A♭6 b♭6 C7 D♭7 E♭7          A♭5
+ 1:18.5  Gbmaj7    e♭5 G♭5 a♭5 B♭5 D♭6 e♭6 G♭6 a♭6 B♭6 D♭7 e♭7              G♭5
+ 1:19.2  Gbmaj7    e♭5 F5 a♭5 B♭5 D♭6 e♭6 F6 a♭6 B♭6 D♭7 e♭7                F5 D♭5
+ 1:20.6  Cm7b5     E♭5 G♭5 a♭5 B♭5 C6 E♭6 G♭6 a♭6 B♭6 C7 E♭7                G♭5
+ 1:22.7  F7b9      E♭5 F5 A5 C6 d♭6 E♭6 F6 A6 C7 d♭7 E♭7                    F5
+ 1:23.7  F7b9      E♭5 F5 G♭5 A5 C6 E♭6 F6 G♭6 A6 C7 E♭7                    C5
+ 1:24.6  Bbmaj7    F5 g5 A5 B♭5 c6 D6 F6 g6 A6 B♭6 c7 D7                    D5
+ 1:26.7  F9sus     E♭5 F5 G5 B♭5 C6 d6 E♭6 F6 G6 B♭6 C7 d7 E♭7              C5
+ 1:28.3  F7        E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                F4
+ 1:29.1  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 D5
+ 1:31.2  Bb9/Ab    F5 g5 A♭5 B♭5 C6 D6 F6 g6 A♭6 B♭6 C7 D7                  C5 F4
+ 1:33.2  Eb/G      E♭5 f5 G5 B♭5 c6 E♭6 f6 G6 B♭6 c7 E♭7                    B♭4 G5
+ 1:35.5  Cm7b5     E♭5 G♭5 a♭5 B♭5 C6 E♭6 G♭6 a♭6 B♭6 C7 E♭7                G♭5 E♭5
+ 1:37.5  Bb/F      F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          F5 D5
+ 1:39.6  G7        e5 F5 G5 a5 B5 D6 e6 F6 G6 a6 B6 D7 e7                   G5 D5
+ 1:41.6  Cm7       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭5
+ 1:43.0  F7        E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                C5
+ 1:43.7  Bb6       F5 G5 B♭5 c6 D6 F6 G6 B♭6 c7 D7                          B♭4 F4
+ 1:46.2  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4 D5
+ 1:48.4  Eb6/Bb    E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    C5 F4
+ 1:50.6  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4
+ 1:52.8  Bb6       F5 G5 B♭5 c6 D6 F6 G6 B♭6 c7 D7                          D5

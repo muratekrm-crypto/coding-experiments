@@ -1,5 +1,5 @@
 /**
- * What Ternsea FM plays, and when. The recordings and their beats and chords lie in public/audio/music under the same id;
+ * What Ternsea FM plays, and when, and what Dot plays upstairs before the shop is open. The recordings and their beats and chords lie in public/audio/music under the same id;
  * how they are written and built: art/music/README.md. A new piece needs one entry here and nothing else.
  */
 import type { Season, Weekday } from '../shared/calendar';
@@ -16,6 +16,10 @@ export interface Song {
   by: string;
   mood: Mood;
   parts: readonly DayPart[];
+  /** Who plays it. 'upstairs': Dot in the flat above the shop, whatever the radio does. Otherwise a station. */
+  from?: 'upstairs';
+  /** Another performance of the song with this id: whoever chooses that one may get this one. */
+  like?: string;
   /** Everything below narrows it down; what is left out does not matter. A song that is narrower comes first when it fits. */
   seasons?: readonly Season[];
   weekdays?: readonly Weekday[];
@@ -51,7 +55,26 @@ const songs: readonly Song[] = [
 
 export const stations: readonly Station[] = [{ id: 'ternsea', name: 'Ternsea FM', songs }];
 
-/** The song of this id, on any station. */
+/** What lies on Dot's piano. */
+export const sheets: readonly Song[] = [
+  { id: 'small-change-dots-way', title: "Small Change, Dot's way", by: 'Dot, upstairs', mood: 'warm', parts: ['morning'], from: 'upstairs' },
+  { id: 'before-opening', title: 'Before Opening', by: 'Dot, upstairs', mood: 'calm', parts: ['morning'], from: 'upstairs' },
+  { id: 'before-opening-again', title: 'Before Opening, another morning', by: 'Dot, upstairs', mood: 'calm', parts: ['morning'], from: 'upstairs', like: 'before-opening' },
+  { id: 'the-crate-on-saturday', title: 'The Crate on Saturday', by: 'Dot, upstairs', mood: 'light', parts: ['morning'], from: 'upstairs' },
+];
+
+/** In which order, on a day of its own, on a weekday, or as usual. The first of the usual ones comes again if a morning is very long. */
+export const mornings: Readonly<Partial<Record<Weekday | number, readonly string[]>> & { usual: readonly string[] }> = {
+  1: ['small-change-dots-way', 'before-opening', 'the-crate-on-saturday'],
+  wed: ['small-change-dots-way', 'before-opening', 'the-crate-on-saturday'],
+  fri: ['the-crate-on-saturday', 'before-opening', 'small-change-dots-way'],
+  sat: ['the-crate-on-saturday', 'before-opening', 'small-change-dots-way'],
+  usual: ['before-opening', 'small-change-dots-way', 'the-crate-on-saturday'],
+};
+
+/** All there is, whoever plays it. */
+export const allSongs: readonly Song[] = [...stations.flatMap((station) => station.songs), ...sheets];
+
 export function songOf(id: string): Song | undefined {
-  return stations.flatMap((station) => station.songs).find((song) => song.id === id);
+  return allSongs.find((song) => song.id === id);
 }

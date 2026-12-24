@@ -1,5 +1,5 @@
 /**
- * What people can whistle along to: the leading part of every song in art/music/sheets, as numbers for the game.
+ * What people can whistle along to: the leading part of every song on the radio, from art/music/sheets, as numbers for the game.
  *
  *   node art/sound/voices/tunes.mjs     writes src/audio/voice/tunes.json
  */
@@ -13,7 +13,9 @@ const read = (...path) => JSON.parse(readFileSync(join(ROOT, ...path), 'utf8'));
 
 /** For each song: start, end and MIDI number of each note, in a row. Seconds count from the beginning of the file. */
 export function readTunes() {
-  const songs = readdirSync(join(ROOT, 'art/music/sheets')).filter((name) => name.endsWith('.tune.json')).toSorted();
+  // What Dot plays upstairs (a track with phrases) is over before anybody is in the shop.
+  const isHers = (name) => Boolean(read('public/audio/music', name.replace('.tune.json', '.json')).phrases);
+  const songs = readdirSync(join(ROOT, 'art/music/sheets')).filter((name) => name.endsWith('.tune.json') && !isHers(name)).toSorted();
   return Object.fromEntries(songs.map((name) => {
     const id = name.replace('.tune.json', '');
     const { notes } = read('art/music/sheets', name);

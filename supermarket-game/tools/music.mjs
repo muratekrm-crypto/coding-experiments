@@ -8,6 +8,10 @@
  *                                     art/music/sheets/<song>.till.txt, and a picture of 14 goods over Low Tide Bossa
  *     node tools/music.mjs noon       one minute at the counter at noon, as it is heard: loudness of every bus,
  *                                     .shots/noon/*.wav and noon.png
+ *     node tools/music.mjs morning    one minute of Dot's piano as it is heard on the street, at the door, at the counter,
+ *                                     at the foot of the stairs and in the yard, against fridge, sea, lamps and a tin put
+ *                                     down: loudness, and octave by octave; .shots/morning/*.wav and morning.png.
+ *                                     --piece the-crate-on-saturday, --from 30
  */
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -82,7 +86,8 @@ async function day() {
     await page.evaluate(() => window.__sc.musicPage('title'));
     await pass(170);
     await page.evaluate(() => window.__sc.musicPage(null));
-    await pass(8);
+    // Dot plays one piece, looks for the next, and is in the middle of it when the sign is turned.
+    await pass(220);
     await give({ type: 'shop.open' });
     if (options.includes('--off')) {
       await pass(900, '__sc.state().clock.time > 10 * 3600');
@@ -120,12 +125,12 @@ async function day() {
 /* ------------------------------------------------------------------ the scanner against the tune */
 
 async function till() {
-  const { createMelody, rangeOf, createRng } = await importGame('src/audio/notes.ts', 'src/audio/takes.ts', 'src/shared/rng.ts');
+  const { createMelody, rangeOf, createRng, allSongs } = await importGame('src/audio/notes.ts', 'src/audio/takes.ts', 'src/shared/rng.ts', 'src/data/songs.ts');
   const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
   const nameOf = (note) => `${NAMES[note % 12]}${Math.floor(note / 12) - 1}`;
   const range = rangeOf('scan');
   let wrong = 0;
-  for (const song of ['small-change', 'low-tide-bossa', 'cash-up']) {
+  for (const { id: song } of allSongs) {
     const { title, chords } = read(`public/audio/music/${song}.json`);
     const { beat, notes } = read(`art/music/sheets/${song}.tune.json`);
     const rows = chords.map(({ t, end, name, tones, scale }) => {
@@ -229,9 +234,44 @@ async function noon() {
   return look('noon', { names: ['all', ...Object.keys(parts), 'all, paused'] }, folder);
 }
 
+/* ------------------------------------------------------------------ one minute in the morning */
+
+async function morning() {
+  const { maps, createSim, getPreset, PIANO, mornings } = await importGame('src/audio/maps.ts', 'src/sim/kernel.ts', 'src/test/presets.ts', 'src/audio/upstairs.ts', 'src/data/songs.ts');
+  const valueOf = (name, usual) => (options.includes(name) ? options[options.indexOf(name) + 1] : usual);
+  const [piece, from, SECONDS] = [valueOf('--piece', 'before-opening'), Number(valueOf('--from', 0)), 60];
+  const sim = createSim({ seed: 1, ...getPreset('slice').game });
+  // LUFS the piano should have there; null: hardly to be heard.
+  const places = {
+    street: { x: 3.9, z: 2.2, heading: Math.PI, wanted: -30 }, door: { x: 6.5, z: -0.8, heading: Math.PI }, shop: { x: 4, z: -3, heading: Math.PI, wanted: -31 }, counter: { x: 7.3, z: -3.6, heading: -Math.PI / 2 },
+    stairs: { x: 0.8, z: -8, heading: -Math.PI / 2, wanted: -28 }, yard: { x: 4, z: -12, heading: 0 },
+  };
+  const fridge = { key: 'fridge', sound: 'fridge', at: { x: 7.4, y: 0.3, z: -5.2 } };
+  const game = await openGame({ query: { test: 1, preset: 'slice', blind: 1 } });
+  const folder = join(ROOT, '.shots/morning');
+  mkdirSync(folder, { recursive: true });
+  try {
+    for (const [place, { x, z, heading }] of Object.entries(places)) {
+      Object.assign(sim.state.player, { x, z, heading });
+      const loops = [...maps.flatMap((map) => map.loops?.({ sim, music: { sea: 0, aside: 1 } }) ?? []), fridge];
+      const start = { time: 0, ear: { x, y: 1.62, z, heading } };
+      const piano = { time: 0, song: { url: `./audio/music/${piece}.mp3`, from }, piano: PIANO };
+      const tins = [6, 6.4, 7.1, 30, 30.5, 31].map((time) => ({ time, id: 'pour_tin', options: { at: { x: x + Math.sin(heading) * 0.8, y: 1.1, z: z + Math.cos(heading) * 0.8 }, gap: 0, db: -2 } }));
+      const versions = { piano: [start, piano], room: [{ ...start, loops }], tins: [start, ...tins], all: [{ ...start, loops }, piano, ...tins] };
+      for (const [name, script] of Object.entries(versions)) {
+        const { channels } = await game.page.evaluate(([steps, seconds]) => window.__sc.renderSounds(steps, seconds), [script, SECONDS]);
+        for (const [side, text] of channels.entries()) writeFileSync(join(folder, `${place}-${name}.${side}.f32`), Buffer.from(text, 'base64'));
+      }
+    }
+  } finally {
+    await game.close();
+  }
+  return look('morning', { title: read(`public/audio/music/${piece}.json`).title, from, first: from === 0 && piece === mornings[1][0], tune: read(`art/music/sheets/${piece}.tune.json`).notes, places: Object.entries(places).map(([name, { wanted = null }]) => ({ name, wanted })), names: ['piano', 'room', 'tins', 'all'] }, folder);
+}
+
 /* ------------------------------------------------------------------ */
 
-const commands = { day, till, noon };
+const commands = { day, till, noon, morning };
 if (!commands[command]) {
   console.error(`Say which: ${Object.keys(commands).join(', ')}`);
   process.exit(2);

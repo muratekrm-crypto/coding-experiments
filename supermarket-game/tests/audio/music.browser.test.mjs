@@ -20,7 +20,7 @@ it('every file is there', () => {
   const { stings } = JSON.parse(readFileSync(join(FOLDER, 'stings.json'), 'utf8'));
   expect(stings).toHaveLength(28);
   for (const { file } of stings) expect(statSync(join(FOLDER, file)).size).toBeGreaterThan(5000);
-  for (const id of ['small-change', 'low-tide-bossa', 'cash-up']) expect(existsSync(join(FOLDER, `${id}.mp3`))).toBe(true);
+  for (const id of ['small-change', 'low-tide-bossa', 'cash-up', 'small-change-dots-way', 'before-opening', 'before-opening-again', 'the-crate-on-saturday']) expect(existsSync(join(FOLDER, `${id}.mp3`))).toBe(true);
 });
 
 describe.skipIf(!hasBrowser())('music in the browser', () => {

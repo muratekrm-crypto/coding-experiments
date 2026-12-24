@@ -166,12 +166,14 @@ export const street: SoundMap = {
     const { player } = ctx.sim.state;
     const hour = hourOutside(ctx);
     const hums = !inside && ourLamp && hour > LAMP.hours[0] && hour < LAMP.hours[1] && Math.hypot(ourLamp.x - player.x, ourLamp.z - player.z) < LAMP.near;
+    // While Dot plays one listens past them. From ../music.ts, which is not there on every stage.
+    const aside = 3 * ((ctx as { music?: { aside: number } }).music?.aside ?? 0);
     const more = (what: keyof typeof INDOORS) => (inside ? INDOORS[what] - (isOpen ? OPEN_DOOR : 0) : 0);
     return [
-      { key: 'street', sound: 'street', at: outside(ctx, 0, 0.5), db: more('street') + at.town.street },
+      { key: 'street', sound: 'street', at: outside(ctx, 0, 0.5), db: more('street') + at.town.street - aside },
       { key: 'wind', sound: 'wind', at: outside(ctx, -2, 1), db: more('wind') - 5 + 11 * at.wind },
       // Down the street, where it ends at the quay.
-      { key: 'sea', sound: 'sea', at: outside(ctx, -5, 2), db: (inside ? 0 : 9) + more('sea') + at.town.sea + 2 * at.wind - 1 },
+      { key: 'sea', sound: 'sea', at: outside(ctx, -5, 2), db: (inside ? 0 : 9) + more('sea') + at.town.sea + 2 * at.wind - 1 - aside },
       ...(hums ? [{ key: 'street lamp', sound: 'lamp_hum' as const, at: { x: ourLamp.x, y: LAMP.y, z: ourLamp.z }, db: LAMP.db }] : []),
     ];
   },

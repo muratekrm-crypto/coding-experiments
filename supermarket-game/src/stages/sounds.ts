@@ -12,7 +12,8 @@ import { stingKinds, type StingFile } from '../audio/stings';
 import { soundIds, sounds, type Kind, type SoundId } from '../audio/table';
 import { rangeOf } from '../audio/takes';
 import { palette } from '../data';
-import { stations } from '../data/songs';
+import { PIANO } from '../audio/upstairs';
+import { allSongs } from '../data/songs';
 import { createRng } from '../shared/rng';
 
 /** We stand in the middle of the shop and look at the back wall. */
@@ -25,7 +26,7 @@ const PLACES: Readonly<Record<string, Spot | undefined>> = {
   'in the back room': { x: 3, y: 1, z: -8.5 },
   'in the street': { x: 4, y: 1, z: 3 },
 };
-const SONGS = new Map(stations.flatMap(({ songs }) => songs).map(({ id, title }) => [title, id]));
+const SONGS = new Map(allSongs.map(({ id, title }) => [title, id]));
 const KINDS: Readonly<Record<Kind, string>> = { hands: 'Hands and goods', till: 'The till', room: 'The shop', steps: 'Feet', people: 'What others do', interface: 'Paper and buttons', ambience: 'In the air' };
 
 const humming = new Set<SoundId>();
@@ -179,6 +180,7 @@ function build(ctx: Ctx): void {
   for (const [text, seconds] of [['from the beginning', 0], ['half a minute in', 30], ['the last ten seconds', -10]] as const) button(from, text, () => void ctx.music.jump(seconds));
   const over = group('Over it');
   flip(over, 'from the radio on the counter', (on) => audio.radioAt(on ? { x: 6.6, y: 1.1, z: -1.4 } : null));
+  flip(over, 'from the piano upstairs', (on) => audio.radioAt(on ? PIANO : null, 'upstairs'));
   flip(over, 'somebody talks to us', (on) => audio.dialogue(on));
   flip(over, 'through opera glasses', (on) => audio.glasses(on));
   const notes = group('Five notes, in the key of the song and on its beat');

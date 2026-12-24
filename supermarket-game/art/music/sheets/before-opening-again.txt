@@ -1,0 +1,101 @@
+BEFORE OPENING, ANOTHER MORNING
+performed by Dot, upstairs
+
+The same piece, played again and not copied: a little slower, other breaths, and the lower voice gives other answers, one
+of them upwards. At the end it says two notes instead of one. The game takes whichever it did not take the day before;
+nobody has to notice.
+
+Listen for
+  0:08  the lower voice goes up before it comes down; on the other morning it only came down.
+  0:16  the second question does not wait: it moves on every beat.
+  0:40  the answer begins high, on B flat.
+  1:50  the lower voice asks as the upper one did in the beginning.
+  2:19  two notes as an answer instead of one.
+
+Key Bb    4/4    63 beats a minute    first eighth of a beat: 50 %    2:27.1
+Form  asks 8 | again 8 | both 8 | turned 8 | left 4
+Foot  *: chord, both+1: waltz, both+3: waltz, both+5: waltz, asks+5: touch, asks+7: touch, again+6: waltz, again+7: touch, turned+5: touch    (section+bar; lib/upright.py)
+
+How to read: C4 is middle C. w h q e s are whole to sixteenth notes, a dot adds half, t is a triplet eighth, r a rest, [ ] a chord, ( ) an upbeat.
+~ slur, _ tie, - full length, ' short, > accent, ^ scoop, / slide, % ghost, $ rolled, { } grace note, a comma is a breath. < and > lead to the next loudness.
+Guitar patterns: b thumb on the bass string, a the other bass string, 1 to 6 that string, & takes the coming chord. Drums: one sign per eighth, . none, g ghost,
+o soft, x normal, X accent; for the stirring brush 0 to 9 is the speed of the hand. Patterns repeat until the section or the next pattern; a number in brackets after a player is the bar where that line begins.
+
+====================================================================================================
+asks   8 bars   0:00.3
+====================================================================================================
+  chords          | Bb | Cm7/Bb | Eb/Bb | F7/A |
+                  | Gm7 | Ebm6/Gb | Bb6/F | F7 |
+  tune            | mp D5h.~ F5q~ | Eb5h~ C5h, | rw | rw |
+                  | D5q~ Eb5q~ D5q~ G5q~ | Eb5h.~ C5q, | rw | rw |
+  lower           | mp rw | rw | rq G4q~ Bb4q~ G4q~ | A4h., rq |
+                  | rw | rw | rq Bb4q~ A4q~ G4q~ | A4h., rq |
+  left            | p [Bb2 F3]w | [Bb2 G3]w | Bb2q [Eb3 Bb3]h. | [A2 Eb3 C4]h. rq |
+                  | [G2 F3 Bb3]w | [Gb2 Eb3 Bb3]w | [F2 D3]w | F2q [Eb3 C4]h rq |
+
+====================================================================================================
+again   8 bars   0:32.8
+====================================================================================================
+  chords          | Bb | Am7b5:2 D7b9:2 | Ebmaj7 | F7/Eb |
+                  | Bb6/D | Ebm6 | Bb6/F:2 F9:2 | Bb |
+  tune            | mp D5h.~ F5q~ | Eb5h~ C5h, | rw | rw |
+                  | mf D5h.~ G5q~ | > Eb5q.~ D5e~ C5h, | rw | rw |
+  lower           | mp rw | rw | rq Bb4q~ G4h~ | A4h~ F4q, rq |
+                  | rw | rw | rq G4q~ Bb4q~ A4q~ | Bb4h., rq |
+  left            | p Bb2h [F3 D4]h | [A2 G3]h [D3 F#3]h | Eb3w | [Eb3 C4]h. rq |
+                  | D3h [F3 Bb3]h | Eb3h [Gb3 Bb3]h | F2h [Eb3 C4]h | Bb2q [F3 D4]h rq |
+
+====================================================================================================
+both   8 bars   1:04.5
+====================================================================================================
+  chords          | Ebmaj7 | F7/Eb | Dm7 | Gm7 |
+                  | Cm7 | Ebm6/Gb | Bb/F | F9 |
+  tune            | mf G5h~ F5q~ Eb5q~ | F5h., rq | F5h~ Eb5q~ D5q~ | D5h., rq |
+                  | mp Eb5h~ F5q~ G5q~ | Gb5h., rq | rq F5q~ D5h~ | > Eb5h~ C5q, rq |
+  lower           | p Bb4h~ A4q~ G4q~ | A4h., rq | A4h~ G4q~ F4q~ | F4h., rq |
+                  | G4h~ A4q~ Bb4q~ | Bb4h., rq | rw | rw |
+  left            | p Eb3w | Eb3h C4q rq | D3w | G2h Bb3q rq |
+                  | C3w | Gb2h Eb3q rq | F2h [D3 Bb3]h | [F2 Eb3 G3]h rh |
+
+====================================================================================================
+turned   8 bars   1:34.8
+====================================================================================================
+  chords          | Bb | Cm7/Bb | Eb/Bb | F7/A |
+                  | Gm7 | Ebm6/Gb | Bb/F:2 F7:2 | Bb |
+  tune            | mp rw | rw | rq G5h~ Eb5q~ | F5h., rq |
+                  | rw | rw | rq D5q~ C5h~ | Bb4h., rq |
+  lower           | mf D4h.~ F4q~ | Eb4h~ C4h, | rw | rw |
+                  | D4q~ Eb4q~ D4q~ G4q~ | Eb4h.~ C4q, | mp rq F4q~ Eb4h~ | D4h., rq |
+  left            | p [Bb2 F3]w | [Bb2 G3]w | Bb2q [Eb3 G3]h. | [A2 Eb3 C4]h. rq |
+                  | [G2 F3 Bb3]w | [Gb2 Eb3 Bb3]w | F2h A3h | Bb2q F3h rq |
+
+====================================================================================================
+left   4 bars   2:06.4
+====================================================================================================
+  chords          | Bb | Cm7/Bb | Bb | Bb |
+  tune            | p D5h.~ F5q~ | Eb5h~ C5h, | rw | rw |
+  lower           | p rw | rw | rw | rq F4q~ D4h |
+  left            | p [Bb2 F3]w | [Bb2 G3]w | rw | [Bb2 F3]w |
+
+====================================================================================================
+Measured
+====================================================================================================
+  seconds      147.15
+  lufs         -25.5
+  true_peak    -10.74
+  slope        7.71
+  uneven       {125: -20.3, 157: -16.7, 198: -13.0, 250: -4.4, 315: 1.9, 397: 5.6, 500: 11.8, 630: 15.7, 794: 12.2, 1000: 11.4, 1260: 14.8, 1587: 9.5, 2000: 15.5, 2520: 7.9, 3175: 3.2, 4000: -2.5, 5040: -10.8, 6350: -16.4, 8000: -25.4}
+  below60      -59.9
+  till_band    -4.7
+  short_term   (-89.8, -21.1)
+  sections     {'asks': -26.7, 'again': -25.6, 'both': -25.3, 'turned': -23.7, 'left': -31.2}
+  clicks       []
+  lead         {'asks': (11.1, 384, 1724), 'again': (12.1, 382, 1724), 'both': (16.5, 515, 1724), 'turned': (11.1, 255, 1724), 'left': (8.7, 341, 1536)}
+  stretch      3.03
+  glue         5.85
+  glue_mean    0.63
+  limiter      0.0
+  mp3          {'seconds': 147.149, 'lufs': -25.5, 'true_peak': -10.73, 'kB': 1150}
+  tuning tune        20 notes measured, worst 5.0 cents, mean 0.8, more than 12 cents off: 0
+  tuning lower       22 notes measured, worst 5.5 cents, mean -1.0, more than 12 cents off: 0
+  tuning left        33 notes measured, worst 2.1 cents, mean 0.5, more than 12 cents off: 0

@@ -92,6 +92,6 @@ Single notes recorded by real players, all dedicated to the public domain (CC0 1
 | Versilian Community Sample Library 1.2.2 | Versilian Studios (Sam Gossner) | https://versilian-studios.com/vcsl/ |
 | Spanish Classical Guitar, Drawbar Organ, Percussive Organ, Clarinet | FreePats project (Roberto, Tyler and Kaili Dence, Strix SoundFont Team) | https://freepats.zenvoid.org/ |
 
-Files used: `https://s3.amazonaws.com/VersilianStudios/VSCO-2.1-XRNI-20170216.zip` (34 of its instruments), `https://www.dropbox.com/s/t9i75ur4i0x0n1j/VCSL-1.2.2-RC.zip?dl=1` (1,712 of its files), and the SFZ downloads linked on the FreePats pages. They are only raw material: none of them is in this repository.
+Files used: `https://s3.amazonaws.com/VersilianStudios/VSCO-2.1-XRNI-20170216.zip` (34 of its instruments), `https://www.dropbox.com/s/t9i75ur4i0x0n1j/VCSL-1.2.2-RC.zip?dl=1` (1,712 of its files), and the SFZ downloads linked on the FreePats pages. They are only raw material: none of them is in this repository. Dot's piano is the "Upright Piano, Yamaha" of the second library (the "Upright 1" of the first is the same instrument with more noise); what forty years by the sea have done to it is worked out in `art/music/lib/upright.py`.
 
 Not used, although free: packs whose pages also list a licence with attribution duties, so that the terms stay simple.

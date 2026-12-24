@@ -17,6 +17,8 @@ export interface Track extends SongTrack {
   /** Seconds, with the last note faded. */
   duration: number;
   sections: readonly { name: string; t: number; end: number; bars: number }[];
+  /** Where somebody who plays alone could stop: from the first note of a phrase until the hands are up. home: it ends where it belongs. */
+  phrases?: readonly { t: number; end: number; home: boolean }[];
 }
 
 /* ------------------------------------------------------------------ the programme */

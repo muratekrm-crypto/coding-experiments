@@ -3,9 +3,11 @@
     VOICES   = {part: dict(player=Player(…), inst=(kind, args, kwargs), desk=dict(level=…, pan=…, …))}
     DRUMS    = dict(player=Player(…), desk={lane: dict(…)})
     MASTER   = dict(lufs=…, eq=…, …)     LEAD = {section: part}     LOOP = (section, section) or None
-    RIDE     = {section or "section+bar": dB}, the whole band, if it rises too far or too little"""
+    HOUSE    = the module with its room and its desk, if it is not lib/mix.py     PEDAL, FOOT, SLIPS: for a piano, lib/upright.py
+    RIDE     = {section or "section+bar": dB}, the whole band, if it rises too far or too little
+    LISTEN   = {"section+bar:beat": what to listen for there}, for the sheet"""
 from .config import SR, CACHE, HERE
-from . import dsp, bank, mix, kit
+from . import dsp, bank, mix, kit, upright
 from .winds import Wind
 from .struck import Struck
 from .modelled import String, Tines
@@ -14,8 +16,8 @@ from .player import Band, _rng
 import hashlib, json, time, zlib
 import numpy as np
 
-KINDS = dict(wind=Wind, struck=Struck, string=String, tines=Tines, organ=Organ)
-_SRC = hashlib.md5(b"".join((HERE / "lib" / f).read_bytes() for f in ("dsp.py", "bank.py", "winds.py", "struck.py", "modelled.py", "kit.py", "note.py"))).hexdigest()
+KINDS = dict(wind=Wind, struck=Struck, string=String, tines=Tines, organ=Organ, upright=upright.Upright)
+_SRC = hashlib.md5(b"".join((HERE / "lib" / f).read_bytes() for f in ("dsp.py", "bank.py", "winds.py", "struck.py", "modelled.py", "kit.py", "note.py", "upright.py"))).hexdigest()
 
 
 def _cached(key, make):
@@ -43,6 +45,8 @@ def perform(piece, S=None):
         for n in N:
             if piece.VOICES[part]["inst"][0] != "wind" and n.t + n.d > fine and "'" not in n.marks:
                 n.d = end - n.t
+    if hasattr(piece, "PEDAL"):                                     # both hands and the foot on one keyboard
+        upright.hands(S, band, notes, piece.PEDAL, getattr(piece, "SLIPS", None))
     if hasattr(piece, "touch_up"):
         piece.touch_up(S, band, notes, hits)
     return S, band, notes, hits, end
@@ -80,16 +84,19 @@ def render(piece, only=None, quiet=False):
         def make():
             return kit.play({lane: H}, end + pre, seed=zlib.crc32((S.title + lane).encode()) % 100000)[lane], 0.0
         stems[name], _ = _cached(repr((lane, H, round(end, 4))), make)
-    D = mix.Desk(end + pre + 0.3, **getattr(piece, "ROOM", {}))
+    if S.foot:                                                      # a piano: the strings that nobody has struck answer while the pedal is down
+        spans = [(a + pre, b + pre) for a, b in S.foot]; dry = {k: v for k, v in stems.items()}
+        stems["foot"], _ = _cached(repr((spans, spec, [(p, notes[p]) for p in dry])), lambda: (upright.open_strings(sum(dry.values()), spans, end + pre), 0.0))
+    house = getattr(piece, "HOUSE", mix); D = house.Desk(end + pre + 0.3, **getattr(piece, "ROOM", {}))
     for name, x in stems.items():
-        d = dict(piece.DRUMS["desk"][name[6:]] if name.startswith("drums ") else piece.VOICES[name]["desk"])
+        d = dict(piece.DRUMS["desk"][name[6:]] if name.startswith("drums ") else piece.FOOT if name == "foot" else piece.VOICES[name]["desk"])
         if "ride" in d:
             d["ride"] = ride(S, band, pre, d["ride"])
         D.add(name, x, **d)
     whole = D.sum()
     if getattr(piece, "RIDE", None):                               # the hand on the last fader: how far the piece rises as a whole
         t, v = zip(*ride(S, band, pre, piece.RIDE)); g = dsp.smooth(np.interp(np.arange(0, len(whole) + 441, 441) / SR, t, v), 121); whole = whole * 10 ** (np.interp(np.arange(len(whole)), np.arange(len(g)) * 441, g) / 20)[:, None]
-    y, info = mix.master(whole, **piece.MASTER)
+    y, info = house.master(whole, **piece.MASTER)
     if not quiet:
         print(f"  mixed {time.time() - t0:.0f}s", info)
     return dict(S=S, band=band, notes=notes, hits=hits, desk=D, sound=y, info=info, pre=pre, end=end, stretch=stretch)

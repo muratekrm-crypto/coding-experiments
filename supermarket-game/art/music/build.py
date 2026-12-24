@@ -1,4 +1,4 @@
-"""Builds the music: python art/music/build.py [small_change low_tide_bossa cash_up stings] [--no-sheet]
+"""Builds the music: python art/music/build.py [small_change low_tide_bossa cash_up … stings] [--no-sheet]
 
 For every piece: public/audio/music/<name>.mp3 and .json (what the game needs to know), a sheet for people
 (art/music/sheets/<name>.txt and .png, the tune as played in .tune.json), and the list of recordings used in art/sources.music.json.
@@ -14,16 +14,16 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw
 
-PIECES = ["small_change", "low_tide_bossa", "cash_up"]
+PIECES = ["small_change", "low_tide_bossa", "cash_up", "small_change_dots_way", "before_opening", "before_opening_again", "the_crate_on_saturday"]
 NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 
 
-def mp3(x, path, title, by, rate="112k"):
+def mp3(x, path, title, by, rate="112k", channels=2, album="Ternsea FM"):
     wav = CACHE / (path.stem + "-out.wav"); sf.write(wav, x / 0.95, SR, subtype="PCM_24")        # the encoder turns everything down by a twentieth
     path.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", rate, "-compression_level", "0", "-ar", "44100", "-ac", "2", "-metadata", f"title={title}",
-                    "-metadata", f"artist={by}", "-metadata", "album=Ternsea FM", "-metadata", "comment=performed by " + by, "-id3v2_version", "3", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(path)], check=True)
-    wav.unlink(); back = CACHE / (path.stem + "-back.wav"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), str(back)], check=True); y, _ = sf.read(back, always_2d=True); back.unlink(); return y
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", rate, "-compression_level", "0", "-ar", "44100", "-ac", str(channels), "-metadata", f"title={title}",
+                    "-metadata", f"artist={by}", "-metadata", f"album={album}", "-metadata", "comment=performed by " + by, "-id3v2_version", "3", "-fflags", "+bitexact", "-flags:a", "+bitexact", str(path)], check=True)
+    wav.unlink(); back = CACHE / (path.stem + "-back.wav"); subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), str(back)], check=True); y, _ = sf.read(back, always_2d=True); back.unlink(); return y if y.shape[1] == 2 else np.repeat(y, 2, 1)
 
 
 def seam(x, R, piece, fade=0.05):
@@ -58,16 +58,45 @@ def data(name, x, R, piece, rep):
                 sections=[dict(name=n, t=round(a, 3), end=round(e, 3), bars=b) for (n, a, e), (_, b) in zip(check.sections(R), S.sections)], loop=None, beats=beats, chords=ch)
 
 
+def phrases(R, piece, D, longest=9.4):
+    """Where somebody at an instrument could stop without it sounding like an accident: [{t, end, home}, …]. From t, the first
+    note of a phrase, to `end`, when its last note has been heard and the next one has not begun. home: it ends where it belongs.
+    An upbeat, or somebody looking for a note, is not a phrase."""
+    every = sorted((n for N in R["notes"].values() for n in N), key=lambda n: n.t); lead = [n for N in {p for L in piece.LEAD.values() for p in L} for n in R["notes"][N] if "%" not in n.marks]; lead.sort(key=lambda n: n.t); out, t = [], every[0].t
+    for a, b in zip(lead, lead[1:] + [None]):
+        t = a.t if t is None else t
+        if not a.last or (b and (b.t < a.t + .1 or a.t + a.up - t < 1.6)):
+            continue
+        if b is None:
+            end = min(D["duration"], a.t + 4.0)
+        else:
+            first = min((n.t for n in every if b.t - .12 < n.t <= b.t), default=b.t); end = min(first - .025, a.t + a.up + .8)
+        c = next(c for c in D["chords"] if c["t"] <= a.t + .05 < c["end"]); out.append(dict(t=round(max(0, t - .04), 3), end=round(float(end), 3), home=c["root"] == D["keyRoot"] and a.p % 12 in c["tones"])); t = None
+    far = max(p["end"] - p["t"] for p in out)
+    if far > longest:
+        raise ValueError(f"{D['id']}: {far:.1f} s without a place to stop")
+    return out
+
+
 def tidy(text):
     text = re.sub(r"(?<![\w#b])(ppp|pp|p|mp|mf|ff|f)(?=[(\[{A-G])", r"\1 ", text)
     return [" ".join(b.split()) for b in text.replace("\n", " ").strip().strip("|").split("|")]
 
 
+def listen(S, piece, D):
+    """What to listen for, by minute and second: the piece names section+bar:beat, so that the times stay true."""
+    o = []
+    for place, text in getattr(piece, "LISTEN", {}).items():
+        sec, _, rest = place.partition("+"); bar, _, beat = rest.partition(":"); t = D["beats"][S.start[sec] + (int(bar or 1) - 1) * S.metre + int(beat or 1) - 1]
+        o.append(f"  {int(t // 60)}:{int(t % 60):02d}  {text}")
+    return ["Listen for", *o, ""] if o else []
+
+
 def sheet_text(S, piece, rep, tune, D):
     """The score as a musician would like to get it."""
-    o = [f"{S.title.upper()}", f"performed by {S.by}", "", (sys.modules[piece.__name__].__doc__ or "").strip().split("\n", 1)[1].strip(), "",
+    o = [f"{S.title.upper()}", f"performed by {S.by}", "", (sys.modules[piece.__name__].__doc__ or "").strip().split("\n", 1)[1].strip(), "", *listen(S, piece, D),
          f"Key {S.key}    {S.metre}/4    {S.tempo} beats a minute    first eighth of a beat: {piece.BAND.get('swing', .5) * 100:.0f} %    {int(D['duration'] // 60)}:{D['duration'] % 60:04.1f}",
-         "Form  " + " | ".join(f"{n} {b}" for n, b in S.sections), "",
+         "Form  " + " | ".join(f"{n} {b}" for n, b in S.sections), *(["Foot  " + ", ".join(f"{k}: {w}" for k, w in piece.PEDAL.items()) + "    (section+bar; lib/upright.py)"] if S.foot else []), "",
          "How to read: C4 is middle C. w h q e s are whole to sixteenth notes, a dot adds half, t is a triplet eighth, r a rest, [ ] a chord, ( ) an upbeat.",
          "~ slur, _ tie, - full length, ' short, > accent, ^ scoop, / slide, % ghost, $ rolled, { } grace note, a comma is a breath. < and > lead to the next loudness.",
          "Guitar patterns: b thumb on the bass string, a the other bass string, 1 to 6 that string, & takes the coming chord. Drums: one sign per eighth, . none, g ghost,",
@@ -121,7 +150,9 @@ def build(name, sheet=True):
     if P.LOOP:
         x, loop = seam(x, R, P)
     R["sound"] = x; sources(name); rep = check.report(R, P); D = data(name, x, R, P, rep); D["loop"] = loop; out = name.replace("_", "-")
-    y = mp3(x, OUT / f"{out}.mp3", D["title"], D["by"]); rep["mp3"] = dict(seconds=round(len(y) / SR, 3), lufs=round(dsp.lufs(y), 2), true_peak=round(dsp.true_peak(y), 2), kB=(OUT / f"{out}.mp3").stat().st_size // 1024)
+    if hasattr(P, "PEDAL"):
+        D["phrases"] = phrases(R, P, D)
+    y = mp3(x, OUT / f"{out}.mp3", D["title"], D["by"], **getattr(getattr(P, "HOUSE", None), "FILE", {})); rep["mp3"] = dict(seconds=round(len(y) / SR, 3), lufs=round(dsp.lufs(y), 2), true_peak=round(dsp.true_peak(y), 2), kB=(OUT / f"{out}.mp3").stat().st_size // 1024)
     D["truePeak"] = rep["mp3"]["true_peak"]; (OUT / f"{out}.json").write_text(compact(D))
     line = [p for p in P.VOICES if R["notes"].get(p)]
     if sheet:

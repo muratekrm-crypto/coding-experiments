@@ -44,6 +44,8 @@ TONAL = {
     "harp":         (VSCO / "Harp.xrni", r"ksharp_(?P<n>[a-g]#?\d)_(?P<v>mp|mf|f)()"),
     "glockenspiel": (IND / "Glockenspiel", r"glock_(?P<v>soft|medium|loud)_(?P<n>[A-G]#?\d)_(?P<r>\d+)"),
     "piano":        (VSCO / "VSUpright1.xrni", r"ur1_(?P<n>[a-g]#?\d)_(?P<v>pp|mf|f)_rr(?P<r>\d)"),
+    "upright":      (VCSL / "Chordophones/Zithers/Upright Piano, Yamaha/Sustains", r"Sus_(?P<n>[A-G]#?\d)_vl(?P<v>\d)_rr(?P<r>\d)"),
+    "upright_release": (VCSL / "Chordophones/Zithers/Upright Piano, Yamaha/Releases", r"Rel_(?P<n>[A-G]#?\d)_vl(?P<v>\d)_rr(?P<r>\d)"),
     "vibes":        (IND / "Vibraphone" / "Soft Mallets", r"Vibes_soft_(?P<n>[A-G]#?\d)_v(?P<v>\d)_rr(?P<r>\d)"),
     "vibes_hard":   (IND / "Vibraphone" / "Hard Mallets", r"Vibes_hard_(?P<n>[A-G]#?\d)_v(?P<v>\d)_rr(?P<r>\d)"),
     "marimba":      (VSCO / "Marimba.xrni", r"outrigger_(?P<n>[a-g]#?\d)_(?P<v>\w+)_(?P<r>\d+)"),
@@ -56,7 +58,7 @@ TONAL = {
     "harmonica":    (VCSL / "Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Vib", r"_(?P<n>[A-G]#?\d)()"),
 }
 _ORDER = {"soft": 1, "medium": 2, "loud": 3, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5}
-STRUCK = {"guitar", "bass", "harp", "glockenspiel", "piano", "vibes", "vibes_hard", "marimba", "hand_chimes", "fm_piano",
+STRUCK = {"guitar", "bass", "harp", "glockenspiel", "piano", "upright", "vibes", "vibes_hard", "marimba", "hand_chimes", "fm_piano",
           "violins_pizz", "violas_pizz", "cellos_pizz", "flute_short", "clarinet_short"}
 BARS = {"glockenspiel", "vibes", "vibes_hard", "marimba", "hand_chimes"}
 

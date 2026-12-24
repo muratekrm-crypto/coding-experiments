@@ -1,0 +1,116 @@
+THE CRATE ON SATURDAY
+performed by Dot, upstairs
+
+A two-step that favours one leg: the left hand's second chord comes half a beat late, as if it had to come round the
+counter first. The tune counts coins into a hand, the same coin over other chords: one, two, and three. In the middle it
+walks a little without counting; then the left hand stops and lets the right one show what it can do; and at the end
+somebody is a coin short, looks, and has it after all.
+
+Listen for
+  0:00  the left hand alone. Its second chord comes half a beat late: that is the leg that hurts.
+  0:05  the tune counts on one note. No pedal in the whole two-step but for the stroll.
+  0:07  the bass walks straight here and lame again a bar later; the limp is in every other bar only.
+  0:19  the one long climb, over a diminished chord, and down again to the cadence.
+  0:26  the second time round she turns the corner with a triplet.
+  0:43  the pedal, and long notes. The left hand forgets to limp.
+  1:03  the left hand plays two strokes and stops; the right one runs in eighths until the bar is full.
+  1:09  a finger slips off the edge of a key, in the middle of the run, and the run goes on.
+  1:25  three notes of the left thumb slide down under the held note, and do it again two bars later.
+  1:46  one, two, and nothing: a coin is missing. She looks, and there it is.
+
+Key F    4/4    101 beats a minute    first eighth of a beat: 60 %    1:51.3
+Form  comes 2 | counts 8 | again 8 | strolls 8 | shows 8 | once 8 | short 4
+Foot  *: dry, strolls: halves    (section+bar; lib/upright.py)
+
+How to read: C4 is middle C. w h q e s are whole to sixteenth notes, a dot adds half, t is a triplet eighth, r a rest, [ ] a chord, ( ) an upbeat.
+~ slur, _ tie, - full length, ' short, > accent, ^ scoop, / slide, % ghost, $ rolled, { } grace note, a comma is a breath. < and > lead to the next loudness.
+Guitar patterns: b thumb on the bass string, a the other bass string, 1 to 6 that string, & takes the coming chord. Drums: one sign per eighth, . none, g ghost,
+o soft, x normal, X accent; for the stirring brush 0 to 9 is the speed of the hand. Patterns repeat until the section or the next pattern; a number in brackets after a player is the bar where that line begins.
+
+====================================================================================================
+comes   2 bars   0:00.3
+====================================================================================================
+  chords          | F6 | F6 |
+  left            | mf F2e'- re re [A3 D4]e'% C3e'- re [A3 D4]e'% re | F2e'- re re [A3 D4]e'% C3e'- re [A3 D4]e'% re |
+
+====================================================================================================
+counts   8 bars   0:05.3
+====================================================================================================
+  chords          | F6 | D7 | Gm7 | C9 |
+                  | F7 | Bb6 | Bdim7:2 F/C:2 | C7:2 F6:2 |
+  tune            | mp D5e'- re D5e' re re C#5e~ D5e'- re | C5q.~ A4e~ F#4q'- rq, | D5e'- re D5e' re re C#5e~ D5e'- re | Bb4q.~ G4e~ E4q'- rq, |
+                  | D5e'- re Eb5e' re re D5e~ Eb5e'- re | mf D5q.~ F5e~ D5e~ Bb4e~ G4q', | Ab4e~ B4e~ D5e~ F5e- C5q~ A4q~ | > Bb4e~ A4e~ G4e~ E4e~ F4e'- re rq, |
+  left            | mp F2e'- re re [A3 D4]e'% C3e'- re [A3 D4]e'% re | D3q'- [F#3 C4]q'% A2q'- [F#3 C4]q'% | G2e'- re re [F3 Bb3]e'% D3e'- re [F3 Bb3]e'% re | C3q'- [Bb3 E4]q'% G2q'- [Bb3 E4]q'% |
+                  | F2e'- re re [A3 Eb4]e'% C3e'- re [A3 Eb4]e'% re | Bb2q'- [G3 D4]q'% F2q'- [G3 D4]q'% | B2q'- [Ab3 D4]q'% C3q'- [A3 C4]q'% | C3q'- [Bb3 E4]q'% F2e'- re rq |
+
+====================================================================================================
+again   8 bars   0:24.5
+====================================================================================================
+  chords          | F6 | D7 | Gm7 | C9 |
+                  | F7 | Bb6 | Bdim7:2 F/C:2 | C7:2 F7:2 |
+  tune            | mp D5e'- re D5e' re re C#5e~ D5e'- re | C5t~ D5t~ C5t~ A4q~ F#4q'- rq, | D5e'- re D5e' re re C#5e~ D5e'- re | Bb4e~ B4e~ C5e~ G4e~ E4q'- rq, |
+                  | < D5e'- re Eb5e' re re D5e~ Eb5e'- re | mf F5q.~ G5e~ F5e~ D5e~ Bb4q', | Ab4e~ B4e~ D5e~ F5e- C5q~ A4q~ | Bb4e~ A4e~ G4e~ E4e~ F4e'- re Eb5q~ |
+  left            | mp F2e'- re re [A3 D4]e'% C3e'- re [A3 D4]e'% re | D3q'- [F#3 C4]q'% A2q'- [F#3 C4]q'% | G2e'- re re [F3 Bb3]e'% D3e'- re [F3 Bb3]e'% re | C3q'- [Bb3 E4]q'% G2q'- E2q'- |
+                  | F2e'- re re [A3 Eb4]e'% C3e'- re [A3 Eb4]e'% re | Bb2q'- [G3 D4]q'% F2q'- [G3 D4]q'% | B2q'- [Ab3 D4]q'% C3q'- [A3 C4]q'% | C3q'- [Bb3 E4]q'% F2q- [A3 Eb4]q~ |
+
+====================================================================================================
+strolls   8 bars   0:43.6
+====================================================================================================
+  chords          | Bb | Eb9 | F6 | D7b9 |
+                  | G9 | G13 | C9sus | C9 |
+  tune            | mf F5h~ D5q~ Bb4q~ | Db5h.~ Bb4q, | C5q~ A4q~ F5h~ | Eb5h.~ C5q, |
+                  | B4q~ D5q~ F5h~ | E5h.~ B4q, | > D5h~ C5q~ Bb4q~ | mp G4q.~ Bb4e~ E4q', rq |
+  left            | p Bb2h- [F3 D4]q~ F2q | Eb3h- [G3 Db4]q~ Bb2q | F2h- [A3 D4]q~ C3q | D3h- [F#3 C4]q~ A2q |
+                  | G2h- [F3 B3]q~ D3q | G2h- [F3 B3]q~ D3q | C3h- [Bb3 D4]q~ G2q | C3q- [Bb3 E4]q' G2e'- re C3e'- re |
+
+====================================================================================================
+shows   8 bars   1:03.7
+====================================================================================================
+  chords          | F6 | D7 | Gm7 | C9 |
+                  | F7 | Bb6 | Bdim7:2 F/C:2 | C7:2 F6:2 |
+  tune            | mp D5e'- re C#5e~ D5e~ F5e~ D5e~ C5e~ A4e~ | F#4e'- re A4e~ C5e~ Eb5e~ C5e~ D5q', | D5e'- re C#5e~ D5e~ G5e~ D5e~ Bb4e~ G4e~ | E4e'- re G4e~ Bb4e~ D5e~ Bb4e~ C5q', |
+                  | < Eb5e'- re D5e~ Eb5e~ F5e~ Eb5e~ C5e~ A4e~ | mf Bb4e'- re D5e~ F5e~ G5e~ F5e~ D5q', | Ab4t~ B4t~ D5t~ F5q-~ C5q~ A4q~ | > Bb4e~ D5e~ G4e~ E4e~ F4e'- re rq, |
+  left            | mp F2e'- [A3 D4]e' rq rh | D3e'- [F#3 C4]e' rq rh | G2e'- [F3 Bb3]e' rq rh | C3e'- [Bb3 E4]e' rq rh |
+                  | F2e'- [A3 Eb4]e' rq rh | Bb2e'- [G3 D4]e' rq rh | B2q'- [Ab3 D4]q'% C3q'- [A3 C4]q'% | C3q'- [Bb3 E4]q'% F2e'- re C3e'- re |
+
+====================================================================================================
+once   8 bars   1:22.5
+====================================================================================================
+  chords          | F6 | D7 | Gm7 | C9 |
+                  | F7 | Bb6 | Bdim7:2 F/C:2 | C7:2 F6:2 |
+  tune            | mp D5e'- re D5e' re re C#5e~ D5e'- re | C5q.~ A4e~ F#4q'- rq, | D5e'- re D5e' re re C#5e~ D5e'- re | Bb4q.~ G4e~ E4q'- rq, |
+                  | < D5e'- re Eb5e' re re D5e~ Eb5e'- re | mf D5q.~ F5e~ G5e~ D5e~ Bb4q', | Ab4e~ B4e~ D5e~ F5e- C5q~ A4q~ | > Bb4e~ A4e~ G4e~ E4e~ F4e'- re rq, |
+  inner           | p rw | rq E4e~ Eb4e~ D4q' rq | rw | rq D4e~ Db4e~ C4q' rq |
+                  | rw | rq Bb4e' re rh | rw | rw |
+  left            | mp F2e'- re re [A3 D4]e'% C3e'- re [A3 D4]e'% re | D3q'- [F#3 C4]q'% A2q'- [F#3 C4]q'% | G2e'- re re [F3 Bb3]e'% D3e'- re [F3 Bb3]e'% re | C3q'- [Bb3 E4]q'% G2q'- [Bb3 E4]q'% |
+                  | F2e'- re re [A3 Eb4]e'% C3e'- re [A3 Eb4]e'% re | Bb2q'- [G3 D4]q'% F2q'- [G3 D4]q'% | B2q'- [Ab3 D4]q'% C3q'- [A3 C4]q'% | C3q'- [Bb3 E4]q'% F2e'- re C3e'- re |
+
+====================================================================================================
+short   4 bars   1:41.8
+====================================================================================================
+  chords          | F6 | F6 | F6 | F6 |
+  tune            | mp D5e'- re D5e' re re C#5e~ D5e'- re | C5q.~ A4e~ F4q'- rq, | p D5e'- re D5e'- re rh | rq mp D5e'- re rh |
+  left            | mp F2e'- re re [A3 D4]e'% C3e'- re [A3 D4]e'% re | F2q'- [A3 D4]q'% C3q'- rq | rw | rq [F2 C3 A3]e'- re rh |
+
+====================================================================================================
+Measured
+====================================================================================================
+  seconds      111.35
+  lufs         -24.6
+  true_peak    -10.08
+  slope        6.13
+  uneven       {125: -15.8, 157: -14.0, 198: -8.6, 250: -7.2, 315: -2.8, 397: 3.1, 500: 14.3, 630: 13.3, 794: 10.3, 1000: 11.5, 1260: 13.5, 1587: 8.5, 2000: 12.4, 2520: 6.0, 3175: 2.8, 4000: -1.9, 5040: -9.6, 6350: -14.4, 8000: -21.3}
+  below60      -62.7
+  till_band    -4.3
+  short_term   (-31.7, -20.5)
+  sections     {'comes': -31.3, 'counts': -24.8, 'again': -23.5, 'strolls': -24.3, 'shows': -24.3, 'once': -24.4, 'short': -28.7}
+  clicks       []
+  lead         {'counts': (15.0, 308, 1536), 'again': (14.5, 312, 1724), 'strolls': (11.2, 334, 1536), 'shows': (16.4, 321, 1724), 'once': (13.9, 309, 1724), 'short': (11.8, 349, 1292)}
+  stretch      3.06
+  glue         6.26
+  glue_mean    0.82
+  limiter      0.0
+  mp3          {'seconds': 111.35, 'lufs': -24.6, 'true_peak': -9.99, 'kB': 870}
+  tuning tune        49 notes measured, worst 7.3 cents, mean -0.6, more than 12 cents off: 0
+  tuning inner        7 notes measured, worst 1.1 cents, mean 0.5, more than 12 cents off: 0
+  tuning left        45 notes measured, worst 2.0 cents, mean 0.5, more than 12 cents off: 0

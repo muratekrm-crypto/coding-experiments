@@ -1,8 +1,10 @@
 /**
- * Puts music on the air: the title song on the title page, Ternsea FM on the counter for the rest of the day, and the
- * five notes of the title for small moments. What comes next is decided in radio.ts, what there is in src/data/songs.ts.
+ * Puts music on the air: the title song on the title page, Dot's piano upstairs in the morning, Ternsea FM on the counter
+ * for the rest of the day, and the five notes of the title for small moments. What comes next is decided in radio.ts and
+ * upstairs.ts, what there is in src/data/songs.ts.
  *
- * The station goes on while nobody listens. Whoever switches the radio on again is in the middle of a song.
+ * The station goes on while nobody listens: whoever switches the radio on again is in the middle of a song. Dot plays
+ * whether the radio is on or not, and never against it.
  */
 import type { Ctx, Module } from '../app';
 import { stations, songOf, type DayPart, type Moment, type Song } from '../data/songs';
@@ -15,6 +17,7 @@ import { createProgramme, fits, phraseEnd, placeIn, radioSpot, SIGNAL, type Trac
 import type { Spot } from './space';
 import { USUAL_VOLUME } from '../sim/systems/radio';
 import { createStings, type StingFile, type StingKind, type Stings, type Told } from './stings';
+import { createRecital, lastNote, phraseBegin, PIANO } from './upstairs';
 
 /** Pages that have music of their own, whatever the clock in the shop says. */
 export type Page = 'title' | 'night';
@@ -26,10 +29,19 @@ export interface Music {
   sting(kind: StingKind, caption?: string): void;
   /** Out of turn: a wish, a festival. null ends it. Afterwards the programme goes on. */
   play(id: string | null): void;
+  /**
+   * For a scene: false, and Dot takes her hands off the keys at once, in the middle of a bar, or does not begin. true, and
+   * she goes on with the phrase she was in. It lasts until somebody says otherwise or another game begins.
+   */
+  upstairs(on: boolean): void;
+  /** She plays just now. Then nobody walks about up there. */
+  readonly atPiano: boolean;
   /** Seconds from the beginning of the song, or below 0 from its end. False if none is on the air. */
   jump(seconds: number): boolean;
   /** How much of the sea one hears because of the music, 0 to 1: src/audio/map/radio.ts. */
   readonly sea: number;
+  /** How far the sea and the street step back while Dot plays, 0 to 1: src/audio/map/street.ts. */
+  readonly aside: number;
   readonly now: MusicNow;
 }
 
@@ -94,20 +106,24 @@ export const moments: { [K in EventType]?: (event: EventOf<K>, ctx: Ctx) => { ki
 const CAPTIONS: Readonly<Record<StingKind, string>> = { stamp: 'Five notes: a stamp', pairing: 'Five notes: these two belong together', lamp: 'Five notes: a light goes on', chapter: 'Five notes: a new chapter' };
 
 const FOLDER = './audio/music/';
-/** Decibels of the radio in each part of the day. In the morning one hears it as if through a wall. */
-const LEVELS: Readonly<Record<DayPart, number>> = { title: 0, morning: -9, open: 0, closing: -1, evening: -2, night: -9 };
+/** Decibels of the radio in each part of the day. */
+const LEVELS: Readonly<Record<DayPart, number>> = { title: 0, morning: 0, open: 0, closing: -1, evening: -2, night: -9 };
 /** The five notes are made louder than the songs. As a signal between two of them they are softer. */
 const SIGNAL_LEVEL = -11;
 /** The radio while the five notes sound over it. */
 const DUCK = -5;
 /** Seconds: a song is left at the end of a phrase between these two, and takes so long to go. */
 const LEAVE = { slow: { least: 1.5, most: 12, fade: 3 }, quick: { least: 0.2, most: 2.5, fade: 1.6 } } as const;
+/** Dot lifts her hands a moment before the next phrase would begin, and the dampers take the rest. */
+const HANDS_OFF = { before: 0.28, fade: 0.32, atOnce: 0.14 } as const;
 /** A song with so few seconds left is not cut off. */
 const NEARLY = 20;
 /** Seconds of quiet before the first song of a part of the day: the bell on the door and the first steps come first. */
 const FIRST = [2.5, 4.5] as const;
 /** Seconds of sea between two rounds of the title song, and before the first. */
 const SEA = { between: 9, first: 0.4 } as const;
+/** Seconds in which the sea and the street step back for the piano, and come again. */
+const ASIDE = 2.5;
 /** Seconds of real time after which a song that does not move on counts as broken. */
 const STUCK = 8;
 const LOG_LENGTH = 800;
@@ -124,13 +140,20 @@ type OnAir = Extract<Air, { kind: 'song' }>;
 export function createMusic({ programme: hasProgramme = true }: { programme?: boolean } = {}): Module {
   const rng = createRng(3, 'music');
   const programmes = new Map(stations.map((station) => [station.id, createProgramme(station.songs, rng)]));
+  const recital = createRecital(rng);
   const tracks = new Map<string, Track>();
   const loading = new Set<string>();
   const log: Aired[] = [];
   const isTitle = (song: Song) => song.parts.includes('title');
+  const isDots = (song: Song) => song.from === 'upstairs';
 
   let page: Page | null = null;
   let part: DayPart | null = null;
+  /** When this part of the day began. */
+  let since = 0;
+  /** Dot may play; and the song she has already been announced with. */
+  let mayPlay = true;
+  let announced: Air | null = null;
   let air: Air = { kind: 'quiet', left: 0 };
   let stings: Stings | null = null;
   /** Seconds that music has been on the air, and when the clock on the wall was looked at last. */
@@ -146,7 +169,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
   let isSignalling = false;
   let moved = { time: -1, at: 0 };
 
-  let [level, duckedUntil, lookAt, pathFrom, sea] = [NaN, 0, 0, 0, 0];
+  let [level, duckedUntil, lookAt, pathFrom, sea, aside] = [NaN, 0, 0, 0, 0, 0];
   let spot: Spot | 'title' | null = null;
 
   const programmeOf = (ctx: Ctx) => programmes.get(ctx.sim.state.radio.station) ?? [...programmes.values()][0];
@@ -177,6 +200,12 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     if (part === 'title') {
       const title = stations.flatMap(({ songs }) => songs).find(isTitle);
       air = title ? { kind: 'breath', song: title, left: soon ?? SEA.between, signal: false, wished: false } : { kind: 'quiet', left: Infinity };
+    } else if (part === 'morning' && hasProgramme) {
+      const isFirst = soon !== undefined;
+      const next = recital.next(ctx.sim.state.clock.day, clock, isFirst);
+      // The title may still be fading while the eyes open.
+      if (next) air = { kind: 'breath', song: next.song, left: isFirst ? Math.max(soon, since + next.wait - clock) : next.wait, signal: false, wished: false };
+      else air = { kind: 'quiet', left: 60 };
     } else {
       const next = hasProgramme ? programmeOf(ctx)?.next(momentOf(ctx.sim.state, part ?? 'morning'), clock) : null;
       if (next) air = { kind: 'breath', song: next.song, left: soon ?? next.wait, signal: soon === undefined && next.signal, wished: false };
@@ -192,15 +221,20 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
   function turn(ctx: Ctx, next: DayPart): void {
     const isQuick = part === 'title' || next === 'title';
     const isFirst = part === null;
-    part = next;
+    [part, since] = [next, clock];
     note(ctx, 'part', next);
+    if (next === 'title') recital.forget();
     if (air.kind !== 'song') {
       if (air.kind === 'breath' && air.wished) return;
-      plan(ctx, next === 'title' ? SEA.first : isFirst ? undefined : range(rng, ...FIRST));
+      plan(ctx, next === 'title' ? SEA.first : isFirst && next !== 'morning' ? undefined : range(rng, ...FIRST));
       return;
     }
     if (air.wished || (next !== 'title' && fits(air.song, momentOf(ctx.sim.state, next)))) {
       air.leave = null;
+      return;
+    }
+    if (isDots(air.song) && !isQuick) {
+      air.leave = isHeard ? { at: lastNote(air.track, air.time) - HANDS_OFF.before, fade: HANDS_OFF.fade } : { at: air.time, fade: 0 };
       return;
     }
     const { least, most, fade } = isQuick ? LEAVE.quick : LEAVE.slow;
@@ -209,7 +243,8 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
   }
 
   function over(ctx: Ctx, { song }: OnAir): void {
-    programmeOf(ctx)?.aired(song.id, clock);
+    if (isDots(song)) recital.played(song, clock);
+    else programmeOf(ctx)?.aired(song.id, clock);
     hush(ctx);
   }
 
@@ -224,7 +259,8 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     ctx.log.error('music.song', new Error(`${song.title} does not play: ${reasonOf(error)}`));
     note(ctx, 'failed', song.id, air.kind === 'song' ? air.time : 0);
     tracks.delete(song.id);
-    programmeOf(ctx)?.broken(song.id, clock);
+    if (isDots(song)) recital.broken(song);
+    else programmeOf(ctx)?.broken(song.id, clock);
     hush(ctx, 0.3);
     // The title page has only this one: it is tried again after a while. The radio takes the next.
     plan(ctx, part === 'title' ? 30 : range(rng, ...FIRST));
@@ -233,11 +269,13 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
   /* ---------------------------------------------------------------- on the air */
 
   const canSound = ({ speaker, state }: Audio) => speaker !== null && state === 'running';
-  const isAudible = ({ audio, sim }: Ctx) => canSound(audio) && (!hasProgramme || part === 'title' || (sim.state.radio.on && sim.state.radio.volume > 0));
+  const isUpstairs = () => air.kind !== 'quiet' && isDots(air.song);
+  const isAudible = ({ audio, sim }: Ctx) => canSound(audio) && (!hasProgramme || part === 'title' || (isUpstairs() ? mayPlay : sim.state.radio.on && sim.state.radio.volume > 0));
 
   function breathe(ctx: Ctx, breath: Extract<Air, { kind: 'breath' }>, passed: number): void {
     // The title song waits for the first click: nobody shall miss its beginning.
     if (part === 'title' && !isAudible(ctx)) return;
+    if (isDots(breath.song) && !mayPlay) return;
     breath.left -= passed;
     if (breath.signal && breath.left <= SIGNAL) {
       breath.signal = false;
@@ -265,7 +303,8 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
         note(ctx, 'off', on.song.id, on.time);
         hush(ctx, 0.12);
       }
-      if (part !== 'title') on.time += passed;
+      // The station goes on without us. So does Dot, unless she has stopped herself.
+      if (part !== 'title' && (mayPlay || !isDots(on.song))) on.time += passed;
       hasEnded = on.time >= on.track.duration;
     }
     if (hasEnded) {
@@ -287,6 +326,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     const { speaker, song } = ctx.audio;
     if (!speaker) return;
     const from = on.time > 0.5 ? on.time : 0;
+    const isBack = isDots(on.song) && from === phraseBegin(on.track, from);
     setPath(ctx);
     [isStarting, isSignalling, hasEnded] = [true, false, false];
     setLevel(ctx, 0.02);
@@ -296,7 +336,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     void speaker
       .play(`${FOLDER}${on.song.id}.mp3`, {
         from,
-        fade: from > 0 ? 0.6 : 0.1,
+        fade: from === 0 ? 0.1 : isBack ? 0.05 : 0.6,
         onEnd: () => void (hasEnded = air === on),
         onFail: (error) => void (failure = air === on ? (error ?? 'the file is broken') : failure),
       })
@@ -310,7 +350,9 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
         isHeard = true;
         moved = { time: -1, at: performance.now() };
         song.follow(on.track, () => speaker.time);
-        if (part !== 'title' && from === 0) ctx.audio.tell({ text: `On the radio: ${on.song.title}`, weight: 0, pan: 0, distance: 0, seconds: 4 });
+        if (part === 'title' || announced === on || (from > 0 && !isDots(on.song))) return;
+        announced = on;
+        ctx.audio.tell({ text: isDots(on.song) ? 'Upstairs, a piano' : `On the radio: ${on.song.title}`, weight: 0, pan: 0, distance: 0, seconds: 4 });
       });
   }
 
@@ -331,7 +373,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
   }
 
   function setLevel(ctx: Ctx, seconds: number): void {
-    const knob = part === 'title' || !hasProgramme ? 1 : volumeCurve(ctx.sim.state.radio.volume) / volumeCurve(USUAL_VOLUME);
+    const knob = part === 'title' || !hasProgramme || isUpstairs() ? 1 : volumeCurve(ctx.sim.state.radio.volume) / volumeCurve(USUAL_VOLUME);
     const isDucked = clock < duckedUntil;
     const next = knob * decibels(LEVELS[part ?? 'open'] + (isSignalling ? SIGNAL_LEVEL : 0) + (isDucked ? DUCK : 0));
     if (Math.abs(next - level) < 1e-4 || !ctx.audio.speaker) return;
@@ -339,13 +381,18 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     ctx.audio.speaker.level(next, seconds);
   }
 
-  /** The radio stands where it stands; on the title page there is none. While a song goes, it goes from where it was. */
+  /** The radio stands where it stands, and so does the piano; on the title page there is neither. While a song goes, it goes from where it was. */
   function setPath(ctx: Ctx): void {
     const isLeaving = air.kind === 'song' && air.leave !== null;
     if (!hasProgramme || isLeaving || clock < pathFrom) return;
     if (part === 'title') {
       if (spot !== 'title') ctx.audio.radioAt(null);
       spot = 'title';
+      return;
+    }
+    if (isUpstairs()) {
+      if (spot !== PIANO) ctx.audio.radioAt(PIANO, 'upstairs');
+      spot = PIANO;
       return;
     }
     const next = radioSpot(ctx.sim.state);
@@ -362,6 +409,12 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     const coda = air.track.sections.at(-1);
     const rising = coda ? (air.time - coda.t) / Math.max(1, air.track.duration - coda.t) : 0;
     return Math.max(0, Math.min(1, Math.max(1 - air.time / 6, rising)));
+  }
+
+  /** One listens before the first note, and for the whole piece. Slowly, so that nobody notices it as a hand on a knob. */
+  function step(seconds: number): void {
+    const listens = isUpstairs() && mayPlay && (air.kind === 'song' || (air.kind === 'breath' && air.left < ASIDE));
+    aside = Math.max(0, Math.min(1, aside + (listens ? seconds : -seconds) / ASIDE));
   }
 
   function told(ctx: Ctx, given: Told | null, caption?: string): void {
@@ -391,6 +444,15 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     }
     air = { kind: 'breath', song, left: 0, signal: false, wished: true };
     want(ctx, song);
+  }
+
+  function upstairs(ctx: Ctx, on: boolean): void {
+    if (on === mayPlay) return;
+    mayPlay = on;
+    if (on || air.kind !== 'song' || !isDots(air.song)) return;
+    note(ctx, 'off', air.song.id, air.time);
+    if (isHeard || isStarting) hush(ctx, HANDS_OFF.atOnce);
+    air.time = phraseBegin(air.track, air.time);
   }
 
   function jump(seconds: number): boolean {
@@ -431,8 +493,15 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
         sting: (kind, caption) => sting(ctx, kind, caption),
         play: (id) => play(ctx, id),
         jump,
+        upstairs: (on) => upstairs(ctx, on),
+        get atPiano() {
+          return air.kind === 'song' && isDots(air.song) && mayPlay;
+        },
         get sea() {
           return sea;
+        },
+        get aside() {
+          return aside;
         },
         get now() {
           return now(ctx);
@@ -459,6 +528,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
 
     reset() {
       stings?.clear();
+      mayPlay = true;
     },
 
     event(ctx, event) {
@@ -489,6 +559,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
       told(ctx, stings?.frame(clock, under(), ctx.audio.song.now) ?? null);
       setLevel(ctx, clock < duckedUntil ? 0.1 : 0.7);
       sea = seaNow();
+      step(passed);
     },
   };
 }

@@ -1,0 +1,142 @@
+SMALL CHANGE, DOT'S WAY
+performed by Dot, upstairs
+
+The band plays it as a waltz for a street. She plays it as something she has counted by for forty years: first the
+tune alone, almost with one finger; then a tenor that sinks by steps under it, D, B, B flat, A; then both hands. In the
+twelfth bar of the tune one note is a half step smaller than one expects, and that is the one she cannot find: she tries
+the white key below it, the white key above it, and it was the black one between them. When the place comes round again
+she leans on it. At the end she counts to two and keeps the third coin in her hand for a bar.
+
+Listen for
+  0:00  one hand, nearly one finger. No pedal: each note stops when the key comes up, and one hears the wood of it.
+  0:09  the left hand comes in with single notes that sink by half steps, D, B, B flat, A; the tune does not notice.
+  0:24  G, and in the next bar G flat: the note this is about, the first time without any trouble.
+  0:36  both hands now. The second and third beat stay well behind the tune.
+  0:48  a finger beside the key, for a tenth of a second. She does not go back for it.
+  0:58  the left hand stops halfway through the bar, because the right one does not know what comes.
+  0:59  looking: the white key below, the white key above, then the black one between them. Two seconds, no joke in it.
+  1:12  the only high place. Where the tune holds still a third answers it below, each time a step lower.
+  1:35  the same G flat, and now she leans on it, over a chord that rolls up to it.
+  1:50  two coins of three; a bar of nothing; then the third, with the last chord.
+
+Key Bb    3/4    87 beats a minute    first eighth of a beat: 56 %    2:02.0
+Form  alone 8 | joins 8 | way 11 | look 1 | on 5 | middle 8 | home 8 | coda 5
+Foot  alone: dry, alone+5: touch, joins: waltz, way: waltz, look: dry, on: waltz, middle+1: bar, middle+2: waltz, middle+3: bar, middle+4: waltz, middle+5: bar, middle+6: waltz, middle+7: bar, middle+8: waltz, home: waltz, coda: waltz, coda+3: touch, coda+4: bar    (section+bar; lib/upright.py)
+
+How to read: C4 is middle C. w h q e s are whole to sixteenth notes, a dot adds half, t is a triplet eighth, r a rest, [ ] a chord, ( ) an upbeat.
+~ slur, _ tie, - full length, ' short, > accent, ^ scoop, / slide, % ghost, $ rolled, { } grace note, a comma is a breath. < and > lead to the next loudness.
+Guitar patterns: b thumb on the bass string, a the other bass string, 1 to 6 that string, & takes the coming chord. Drums: one sign per eighth, . none, g ghost,
+o soft, x normal, X accent; for the stirring brush 0 to 9 is the speed of the hand. Patterns repeat until the section or the next pattern; a number in brackets after a player is the bar where that line begins.
+
+====================================================================================================
+alone   8 bars   0:01.0
+====================================================================================================
+  chords          | Bb | Eb6 | Cm7 | F13 |
+                  | Bb/D | G7/B | Cm7/Bb | F7/A |
+  tune            | mp (F4q-) Bb4q.~ A4e~ D5q~ | C5h, F4q- | Bb4q.~ A4e~ Eb5q~ | D5h, F4q- |
+                  | Bb4q.~ A4e~ F5q- | < G5h~ F5q~ | mf Eb5q.~ D5e~ Bb4q~ | > C5h, mp F4q- |
+  left            | p rh. | rh. | rh. | rh. |
+                  | D4h. | B3h. | Bb3h. | A3h rq |
+
+====================================================================================================
+joins   8 bars   0:18.8
+====================================================================================================
+  chords          | Bb | Bb9/Ab | Eb/G | Cm7b5 |
+                  | Bb/F | G7 | Cm7:2 F7:1 | Bb6 |
+  tune            | mp Bb4q.~ A4e~ D5q~ | C5h, F4q- | Bb4q.~ A4e~ G5q- | Gb5h~ Eb5q, |
+                  | < F5q.~ Eb5e~ D5q~ | mf G5h~ D5q, | > Eb5q.~ D5e~ C5q~ | mp Bb4h, F4q- |
+  left            | p [Bb3 F4]h. | [Ab3 D4]h. | [G3 Eb4]h. | [C3 Bb3]h. |
+                  | [F3 D4]h. | G3q [B3 F4]h | C3q [Bb3 Eb4]q [A3 Eb4]q | Bb2q [F3 D4]h, |
+
+====================================================================================================
+way   11 bars   0:36.0
+====================================================================================================
+  chords          | Bb | Eb6 | Cm7 | F13 |
+                  | Bb/D | G7b9/B | Cm7 | F9sus:2 F7:1 |
+                  | Bb | Bb9/Ab | Eb/G |
+  tune            | mf Bb4q.~ A4e~ D5q~ | C5h, F4q- | {A4} Bb4q.~ A4e~ Eb5q~ | D5h, F4q- |
+                  | Bb4q~ C5t~ Bb4t~ A4t~ F5q- | < G5h~ F5q~ | f Eb5q.~ D5e~ Bb4q~ | > C5h, mf F4q- |
+                  | Bb4q.~ A4e~ D5q~ | C5h, F4q- | Bb4q.~ A4e~ G5q-, |
+  inner           | p rh. | rq G4h | rh. | rq [Eb4 A4]h, |
+                  | rh. | rq B4h | rq G4h | rq G4q rq |
+                  | rh. | rh. | rh. |
+  left            | p Bb2q [F3 D4]h | Eb3q Bb3h | C3q [G3 Eb4]h | F3q C4h |
+                  | D3q [Bb3 F4]q C#3q | B2q [Ab3 F4]h | C3q [Bb3 Eb4]h | F3q [Bb3 Eb4]q [A3 Eb4]q |
+                  | Bb2q [F3 D4]h | Ab2q [F3 D4]h | G2q [Eb3 Bb3]q rq |
+
+====================================================================================================
+look   1 bars   0:59.4
+====================================================================================================
+  chords          | Cm7b5 |
+  tune            | mp F5e re G5e re mf Gb5q |
+
+====================================================================================================
+on   5 bars   1:01.8
+====================================================================================================
+  chords          | Cm7b5 | Bb/F | G7 | Cm7:2 F7:1 |
+                  | Bb6 |
+  tune            | mf Gb5h~ Eb5q, | F5q.~ Eb5e~ D5q~ | G5h~ D5q, | > Eb5t~ F5t~ Eb5t~ D5q~ C5q~ |
+                  | mp Bb4h., |
+  inner           | p rq C5h | rq Bb4h | rq B4h | rq G4q rq |
+                  | rq G4h |
+  left            | p C3q [Bb3 Eb4]h | F2q [F3 D4]h | G2q [F3 D4]h | C3q [Bb3 Eb4]q [A3 Eb4]q |
+                  | Bb2q [F3 D4]h, |
+
+====================================================================================================
+middle   8 bars   1:12.5
+====================================================================================================
+  chords          | Ebm9 | Ab13 | Dbmaj9 | Gbmaj7 |
+                  | Cm7b5 | F7b9 | Bbmaj7 | F9sus:2 F7:1 |
+  tune            | mf Bb5h.- | Ab5q.~ Gb5e~ F5q~ | Ab5h.- | Gb5q~ F5q~ Db5q, |
+                  | > Gb5h.- | mp F5q.~ Eb5e~ C5q~ | D5h., | p C5h, mp F4q- |
+  inner           | pp rq Db5q~ Bb4q, | C5h. | rq C5q~ Ab4q, | Bb4h. |
+                  | rq Bb4q~ Gb4q, | A4h. | rq A4q~ F4q, | rq G4q rq |
+  left            | p Eb3q [Bb3 Gb4]h | Ab2q Gb3h | Db3q [Ab3 F4]h | Gb2q [Db3 Bb3]h |
+                  | C3q [Gb3 Eb4]h | F3q [C4 Eb4]h | Bb2q [F3 D4]h | F3q [Bb3 Eb4]q [A3 Eb4]q |
+
+====================================================================================================
+home   8 bars   1:29.2
+====================================================================================================
+  chords          | Bb | Bb9/Ab | Eb/G | Cm7b5 |
+                  | Bb/F | G7 | Cm7:2 F7:1 | Bb6 |
+  tune            | mf Bb4q.~ A4e~ D5q~ | C5h, F4q- | < Bb4q.~ A4e~ G5q-, | f Gb5h~ Eb5q, |
+                  | mf F5q.~ Eb5e~ D5q~ | G5h~ D5q, | > Eb5q.~ D5e~ C5q~ | mp Bb4h, p F4q- |
+  inner           | p rh. | rh. | rh. | rq C5h |
+                  | rq Bb4h | rq B4h | rq G4q rq | rq G4q rq |
+  left            | p Bb2q [F3 D4]h | Ab2q [F3 D4]h | G2q [Eb3 Bb3]h | [C3 Bb3 Eb4]h.$ |
+                  | F2q [F3 D4]q F#2q | G2q [F3 D4]h | C3q [Bb3 Eb4]q [A3 Eb4]q | Bb2q [F3 D4]h, |
+
+====================================================================================================
+coda   5 bars   1:46.2
+====================================================================================================
+  chords          | Bb | Eb6/Bb | Bb | Bb6 |
+                  | Bb6 |
+  tune            | p Bb4q.~ A4e~ D5q~ | C5h, F4q- | Bb4q.~ A4e rq | rh pp D5q_ |
+                  | D5h. |
+  inner           | p rh. | rh. | rh. | rh pp G4q_ |
+                  | G4h. |
+  left            | p Bb2q [F3 D4]h | Bb2q [G3 Eb4]h | [F3 D4]h rq | rh pp [Bb2 F3 D4]q$_ |
+                  | [Bb2 F3 D4]h. |
+
+====================================================================================================
+Measured
+====================================================================================================
+  seconds      122.04
+  lufs         -24.0
+  true_peak    -9.3
+  slope        5.42
+  uneven       {125: -15.6, 157: -15.0, 198: -9.5, 250: -7.9, 315: -0.7, 397: 1.4, 500: 14.6, 630: 13.4, 794: 10.0, 1000: 13.3, 1260: 13.0, 1587: 10.7, 2000: 13.1, 2520: 7.3, 3175: 1.8, 4000: -4.2, 5040: -9.6, 6350: -13.8, 8000: -22.3}
+  below60      -59.7
+  till_band    -3.5
+  short_term   (-35.2, -20.2)
+  sections     {'alone': -24.5, 'joins': -25.1, 'way': -22.5, 'look': -26.7, 'on': -24.0, 'middle': -24.7, 'home': -23.3, 'coda': -27.6}
+  clicks       []
+  lead         {'alone': (13.7, 321, 1724), 'joins': (8.5, 321, 1724), 'way': (12.7, 321, 1724), 'look': (194.5, 645, 1724), 'on': (8.1, 449, 1724), 'middle': (7.4, 396, 2051), 'home': (8.9, 321, 1724), 'coda': (6.3, 342, 1292)}
+  stretch      3.03
+  glue         5.95
+  glue_mean    0.82
+  limiter      0.0
+  mp3          {'seconds': 122.04, 'lufs': -24.0, 'true_peak': -9.64, 'kB': 954}
+  tuning tune        40 notes measured, worst 6.7 cents, mean 0.6, more than 12 cents off: 0
+  tuning inner       15 notes measured, worst 4.6 cents, mean -1.1, more than 12 cents off: 0
+  tuning left        43 notes measured, worst 3.6 cents, mean 0.0, more than 12 cents off: 0

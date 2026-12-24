@@ -1,0 +1,46 @@
+BEFORE OPENING, ANOTHER MORNING: the till over every chord
+
+Notes the scanner may play (small letters: only in passing), and the notes of the tune that are held for longer than half a
+beat. None of the first lies a semitone beside one of the second. Written by `node tools/music.mjs till`.
+
+     at  chord     scanner                                                  tune, held
+ 0:00.3  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          D5 F5
+ 0:04.2  Cm7/Bb    E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭5 C5
+ 0:08.2  Eb/Bb     E♭5 f5 G5 B♭5 c6 E♭6 f6 G6 B♭6 c7 E♭7                    G4 B♭4
+ 0:12.1  F7/A      E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                A4
+ 0:16.2  Gm7       F5 G5 a5 B♭5 c6 F6 G6 a6 B♭6 c7                          D5 E♭5 G5
+ 0:20.1  Ebm6/Gb   E♭5 f5 G♭5 a♭5 B♭5 C6 E♭6 f6 G♭6 a♭6 B♭6 C7 E♭7          E♭5 C5
+ 0:24.1  Bb6/F     F5 G5 B♭5 c6 D6 F6 G6 B♭6 c7 D7                          B♭4
+ 0:26.2  Bb6/F     F5 G5 a5 c6 D6 F6 G6 a6 c7 D7                            A4 G4
+ 0:28.1  F7        E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                A4
+ 0:32.8  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          D5 F5
+ 0:36.6  Am7b5     E♭5 f5 G5 A5 C6 E♭6 f6 G6 A6 C7 E♭7                      E♭5
+ 0:38.5  D7b9      E♭5 G♭5 A5 C6 D6 E♭6 G♭6 A6 C7 D7 E♭7                    C5
+ 0:40.5  Ebmaj7    E♭5 f5 G5 B♭5 c6 D6 E♭6 f6 G6 B♭6 c7 D7 E♭7              B♭4 G4
+ 0:44.3  F7/Eb     E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                A4 F4
+ 0:48.3  Bb6/D     F5 G5 B♭5 c6 D6 F6 G6 B♭6 c7 D7                          D5 G5
+ 0:52.1  Ebm6      f5 G♭5 a♭5 B♭5 C6 f6 G♭6 a♭6 B♭6 C7                      E♭5 D5 C5
+ 0:56.1  Bb6/F     F5 G5 B♭5 c6 D6 F6 G6 B♭6 c7 D7                          G4
+ 0:58.0  F9        E♭5 F5 G5 C6 d6 E♭6 F6 G6 C7 d7 E♭7                      B♭4 A4
+ 0:59.9  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          B♭4
+ 1:04.4  Ebmaj7    E♭5 f5 G5 B♭5 c6 D6 E♭6 f6 G6 B♭6 c7 D7 E♭7              B♭4 G5
+ 1:06.2  Ebmaj7    E♭5 f5 G5 a5 C6 E♭6 f6 G6 a6 C7 E♭7                      A4 F5 G4 E♭5
+ 1:08.0  F7/Eb     E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                A4 F5
+ 1:11.7  Dm7       F5 g5 A5 C6 F6 g6 A6 C7                                  A4 F5 E♭5 G4 D5 F4
+ 1:15.3  Gm7       F5 G5 a5 B♭5 c6 D6 F6 G6 a6 B♭6 c7 D7                    D5 F4
+ 1:19.1  Cm7       E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    G4 E♭5
+ 1:20.9  Cm7       E♭5 f5 G5 C6 d6 E♭6 f6 G6 C7 d7 E♭7                      A4 F5 B♭4 G5
+ 1:22.7  Ebm6/Gb   E♭5 G♭5 a♭5 B♭5 C6 E♭6 G♭6 a♭6 B♭6 C7 E♭7                B♭4 G♭5
+ 1:26.4  Bb/F      F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          F5 D5
+ 1:30.1  F9        E♭5 F5 G5 A5 C6 E♭6 F6 G6 A6 C7 E♭7                      E♭5 C5
+ 1:34.8  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          D4 F4
+ 1:38.5  Cm7/Bb    E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭4 C4
+ 1:42.3  Eb/Bb     E♭5 f5 G5 B♭5 c6 E♭6 f6 G6 B♭6 c7 E♭7                    G5 E♭5
+ 1:46.1  F7/A      E♭5 F5 g5 A5 C6 d6 E♭6 F6 g6 A6 C7 d7 E♭7                F5
+ 1:50.2  Gm7       F5 G5 a5 B♭5 c6 F6 G6 a6 B♭6 c7                          D4 E♭4 G4
+ 1:53.9  Ebm6/Gb   E♭5 f5 G♭5 a♭5 B♭5 C6 E♭6 f6 G♭6 a♭6 B♭6 C7 E♭7          E♭4 C4
+ 1:57.8  Bb/F      F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          F4 D5
+ 1:59.7  F7        E♭5 F5 g5 A5 C6 E♭6 F6 g6 A6 C7 E♭7                      E♭4 C5
+ 2:01.6  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          D4 B♭4 D5 F5
+ 2:10.4  Cm7/Bb    E♭5 f5 G5 B♭5 C6 E♭6 f6 G6 B♭6 C7 E♭7                    E♭5 C5
+ 2:14.8  Bb        F5 g5 B♭5 c6 D6 F6 g6 B♭6 c7 D7                          F4 D4

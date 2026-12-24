@@ -48,8 +48,8 @@ const chances: Chance[] = [
   },
   {
     name: 'upstairs',
-    // Dot, in slippers. In a busy shop nobody looks up.
-    every: (ctx) => (isCalm(ctx) ? (isMorning(ctx) || isEvening(ctx) ? [45, 120] : [110, 300]) : null),
+    // Dot, in slippers, unless she sits at the piano. In a busy shop nobody looks up.
+    every: (ctx) => (isCalm(ctx) && !ctx.music?.atPiano ? (isMorning(ctx) || isEvening(ctx) ? [45, 120] : [110, 300]) : null),
     play(_, random) {
       const steps = 4 + Math.floor(random() * 5);
       const [x, z, way] = [2 + random() * 4, -1.5 - random() * 3, random() * 6.28];

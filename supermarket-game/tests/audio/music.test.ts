@@ -8,23 +8,37 @@ import { createSongClock } from '../../src/audio/song';
 import type { PlaySong } from '../../src/audio/speaker';
 import { pickSting, stingKinds, untilBeat, type StingFile } from '../../src/audio/stings';
 import { rangeOf } from '../../src/audio/takes';
-import { stations } from '../../src/data/songs';
+import { street } from '../../src/audio/map/street';
+import { PIANO } from '../../src/audio/upstairs';
+import { allSongs } from '../../src/data/songs';
 import { HOUR } from '../../src/shared/calendar';
 import { createRng, range } from '../../src/shared/rng';
 import { createSim } from '../../src/sim/kernel';
 import { getPreset } from '../../src/test/presets';
 import { systems } from '../../src/sim/systems/index';
+import beforeOpeningAgainTune from '../../art/music/sheets/before-opening-again.tune.json';
+import beforeOpeningTune from '../../art/music/sheets/before-opening.tune.json';
 import bossaTune from '../../art/music/sheets/low-tide-bossa.tune.json';
 import cashUpTune from '../../art/music/sheets/cash-up.tune.json';
+import crateTune from '../../art/music/sheets/the-crate-on-saturday.tune.json';
+import dotsWayTune from '../../art/music/sheets/small-change-dots-way.tune.json';
 import titleTune from '../../art/music/sheets/small-change.tune.json';
+import beforeOpeningAgain from '../../public/audio/music/before-opening-again.json';
+import beforeOpening from '../../public/audio/music/before-opening.json';
 import bossa from '../../public/audio/music/low-tide-bossa.json';
 import cashUp from '../../public/audio/music/cash-up.json';
+import crate from '../../public/audio/music/the-crate-on-saturday.json';
+import dotsWay from '../../public/audio/music/small-change-dots-way.json';
 import title from '../../public/audio/music/small-change.json';
 import stingList from '../../public/audio/music/stings.json';
 
-const files: Record<string, Track & { swing: number; chords: { name: string }[] }> = { 'small-change': title, 'low-tide-bossa': bossa, 'cash-up': cashUp };
-const tunes: Record<string, { beat: number; notes: { t: number; end: number; p: number }[] }> = { 'small-change': titleTune, 'low-tide-bossa': bossaTune, 'cash-up': cashUpTune };
-const ids = stations.flatMap(({ songs }) => songs.map(({ id }) => id));
+const files: Record<string, Track & { swing: number; chords: { name: string }[] }> = {
+  'small-change': title, 'low-tide-bossa': bossa, 'cash-up': cashUp, 'small-change-dots-way': dotsWay, 'before-opening': beforeOpening, 'before-opening-again': beforeOpeningAgain, 'the-crate-on-saturday': crate,
+};
+const tunes: Record<string, { beat: number; notes: { t: number; end: number; p: number }[] }> = {
+  'small-change': titleTune, 'low-tide-bossa': bossaTune, 'cash-up': cashUpTune, 'small-change-dots-way': dotsWayTune, 'before-opening': beforeOpeningTune, 'before-opening-again': beforeOpeningAgainTune, 'the-crate-on-saturday': crateTune,
+};
+const ids = allSongs.map(({ id }) => id);
 const trackOf = (id: string) => files[id]!;
 const stingFiles = stingList.stings as StingFile[];
 
@@ -34,7 +48,7 @@ describe('the till and the songs', () => {
   it.each(ids)('%s: over no chord does the scanner find a note that rubs against the tune', (id) => {
     const { beat, notes } = tunes[id]!;
     const { chords, duration } = trackOf(id);
-    expect(notes.length).toBeGreaterThan(100);
+    expect(notes.length).toBeGreaterThan(70);
     expect(chords.at(-1)!.end).toBeCloseTo(duration, 1);
     for (const { t, end, name, tones, scale, root } of chords) {
       expect(new Set(tones).size, `${name} at ${t}`).toBeGreaterThanOrEqual(2);
@@ -188,7 +202,8 @@ async function openShop({ preset = 'slice', lengthOf = (id: string) => trackOf(i
     ctx, sim, audio, pass, heard, levels, stops, places, captions, errors, song,
     music: () => ctx.test!.music(),
     log: (...what: Aired['what'][]) => ctx.test!.music().log.filter((entry) => what.length === 0 || what.includes(entry.what)),
-    stand: () => void (stands = true),
+    stand: (on = true) => void (stands = on),
+    reset: () => module.reset!(ctx),
     /** The first click. */
     click() {
       [audio.speaker, audio.state] = [speaker, 'running'];
@@ -211,7 +226,7 @@ afterEach(() => {
 });
 
 describe('a day on the air', () => {
-  it('has the title song on the title page, the bossa by day, Cash Up in the evening, and quiet in the morning and at night', async () => {
+  it('has the title song on the title page, Dot in the morning, the bossa by day, Cash Up in the evening, and quiet at night', async () => {
     const shop = await openShop();
     shop.ctx.music.page('title');
     await shop.pass(170);
@@ -227,11 +242,13 @@ describe('a day on the air', () => {
     await shop.pass(15);
     expect(shop.log('leave')).toHaveLength(1);
     expect(shop.log('leave')[0]!.time - shop.log('part').at(-1)!.time).toBeLessThan(3);
-    expect(shop.music()).toMatchObject({ part: 'morning', song: null, next: null });
-    // From now on it comes from the counter.
-    expect(shop.places.at(-1)).toMatchObject({ y: 1.03 });
+    expect(shop.music()).toMatchObject({ part: 'morning', song: 'before-opening', audible: true });
+    expect(shop.places.at(-1)).toEqual(PIANO);
 
     shop.sim.do({ type: 'shop.open' });
+    await shop.pass(20);
+    // From now on it comes from the counter.
+    expect(shop.places.at(-1)).toMatchObject({ y: 1.03 });
     await shop.pass(600, () => shop.sim.state.clock.phase === 'evening');
     await shop.pass(200);
     const byPart = (part: string) => new Set(shop.log('start').filter((entry) => entry.part === part).map(({ id }) => id));
@@ -372,6 +389,189 @@ describe('a day on the air', () => {
   });
 });
 
+describe('Dot upstairs', () => {
+  /** On the way from the title page into a morning. */
+  async function wakeUp(day: number) {
+    const shop = await openShop();
+    shop.sim.do({ type: 'clock.set', day });
+    shop.sim.drain();
+    shop.ctx.music.page('title');
+    await shop.pass(30);
+    shop.ctx.music.page(null);
+    return shop;
+  }
+
+  it('begins the first morning with the title tune, some seconds after the band has gone, and is announced once', async () => {
+    const shop = await wakeUp(1);
+    await shop.pass(12);
+    const [leave] = shop.log('leave');
+    const start = shop.log('start').at(-1)!;
+    expect(start.id).toBe('small-change-dots-way');
+    const stands = shop.log('part').at(-1)!.time;
+    expect(start.time - stands).toBeGreaterThanOrEqual(6);
+    expect(start.time - stands).toBeLessThanOrEqual(9.5);
+    expect(start.time - leave!.time).toBeGreaterThan(3);
+    expect(shop.places.at(-1)).toEqual(PIANO);
+    expect(shop.song.now?.chord).toBeTruthy();
+    await shop.pass(110);
+    expect(shop.captions).toEqual(['Upstairs, a piano']);
+    // After it she looks for the next sheet. The station has nothing to say in the morning.
+    await shop.pass(75);
+    expect(shop.music()).toMatchObject({ song: 'before-opening-again', audible: true });
+    expect(shop.captions).toEqual(['Upstairs, a piano', 'Upstairs, a piano']);
+    expect(shop.log('signal')).toEqual([]);
+  });
+
+  it('lets the sea and the street step back before her first note, slowly, and come again when she has stopped', async () => {
+    const shop = await wakeUp(1);
+    const seen: number[] = [];
+    const watch = async (steps: number) => {
+      for (let i = 0; i < steps; i++) {
+        await shop.pass(0.5);
+        seen.push(shop.ctx.music.aside);
+      }
+    };
+    await watch(4);
+    expect(seen.at(-1)).toBe(0);
+    while (!shop.ctx.music.atPiano) await watch(1);
+    expect(seen.at(-1)).toBeGreaterThan(0.75);
+    await watch(40);
+    expect(seen.at(-1)).toBe(1);
+    const loud = (aside: number) => Object.fromEntries(street.loops!({ sim: shop.sim, music: { aside } } as never).map(({ key, db }) => [key, db!]));
+    const [before, now] = [loud(0), loud(1)];
+    expect([before.sea! - now.sea!, before.street! - now.street!, before.wind! - now.wind!]).toEqual([expect.closeTo(3), expect.closeTo(3), 0]);
+
+    shop.sim.do({ type: 'shop.open' });
+    await watch(40);
+    expect(seen.at(-1)).toBe(0);
+    for (const [i, value] of seen.entries()) expect(Math.abs(value - (seen[i - 1] ?? 0))).toBeLessThan(0.3);
+  });
+
+  it.each([[5, 'the-crate-on-saturday'], [6, 'the-crate-on-saturday'], [7, 'before-opening-again']])('on day %i she begins with %s', async (day, id) => {
+    const shop = await wakeUp(day);
+    await shop.pass(12);
+    expect(shop.log('start').at(-1)!.id).toBe(id);
+  });
+
+  // Twenty moments, spread over her three pieces.
+  it.each([[1, 7], [2, 7], [5, 6]])('on day %i ends the phrase whenever the sign is turned, and only then the radio begins', async (day, times) => {
+    const shop = await openShop();
+    for (let i = 0; i < times; i++) {
+      shop.sim.do({ type: 'clock.set', day });
+      shop.ctx.music.page('title');
+      await shop.pass(3);
+      shop.ctx.music.page(null);
+      await shop.pass(15, () => shop.ctx.music.atPiano && shop.music().audible);
+      const { song, duration } = shop.music();
+      const track = trackOf(song!);
+      shop.ctx.music.jump(3 + (duration! - 12) * ((i + 0.37) / times));
+      await shop.pass(0.5);
+      const turned = shop.log().at(-1)!.time;
+      shop.sim.do({ type: 'shop.open' });
+      await shop.pass(28, () => shop.music().audible && !shop.ctx.music.atPiano);
+
+      const news = shop.log().filter(({ time }) => time >= turned);
+      const open = news.find(({ what, id }) => what === 'part' && id === 'open')!;
+      const leave = news.find(({ what }) => what === 'leave')!;
+      const radio = news.find(({ what, part }) => what === 'start' && part === 'open')!;
+      expect(leave.id).toBe(song);
+      expect(leave.time - open.time).toBeLessThanOrEqual(10);
+      const ends = track.phrases!.map(({ end }) => Math.abs(end - 0.28 - leave.at));
+      const isAtRest = !track.phrases!.some(({ t, end }) => t <= leave.at && leave.at < end);
+      expect(isAtRest || Math.min(...ends) < 0.15, `${song} at ${leave.at}`).toBe(true);
+      expect(shop.stops.at(-1)).toBeLessThan(0.5);
+      // Then the bell and some steps, and then the counter.
+      expect(radio.id).toBe('low-tide-bossa');
+      expect(radio.time - leave.time).toBeGreaterThan(2.5);
+      expect(radio.time - leave.time).toBeLessThan(6);
+      expect(shop.places.at(-1)).toMatchObject({ y: 1.03 });
+    }
+    expect(shop.errors).toEqual([]);
+  });
+
+  it('does not care whether the radio is on, and at what volume', async () => {
+    const shop = await wakeUp(2);
+    shop.sim.do({ type: 'radio.turn', volume: 0.1 });
+    shop.sim.do({ type: 'radio.switch', on: false });
+    await shop.pass(15);
+    expect(shop.music()).toMatchObject({ song: 'before-opening', audible: true });
+    expect(shop.levels.at(-1)).toBeCloseTo(1, 5);
+    shop.sim.do({ type: 'shop.open' });
+    await shop.pass(30);
+    expect(shop.music()).toMatchObject({ part: 'open', song: 'low-tide-bossa', audible: false });
+    expect(shop.heard.filter(({ url }) => url.includes('bossa'))).toEqual([]);
+  });
+
+  it('waits with a page that is hidden, and goes on where she was', async () => {
+    const shop = await wakeUp(1);
+    await shop.pass(40);
+    const before = shop.music().time!;
+    shop.audio.state = 'resting';
+    shop.stand();
+    await shop.pass(60);
+    shop.stand(false);
+    shop.audio.state = 'running';
+    await shop.pass(2);
+    expect(shop.music()).toMatchObject({ song: 'small-change-dots-way', audible: true });
+    expect(shop.music().time! - before).toBeLessThan(3);
+    expect(shop.captions).toEqual(['Upstairs, a piano']);
+    expect(shop.errors).toEqual([]);
+  });
+
+  it('plays on when a morning is loaded into a morning, and otherwise what belongs there', async () => {
+    const shop = await wakeUp(1);
+    await shop.pass(40);
+    shop.reset();
+    await shop.pass(5);
+    expect(shop.log('start').filter(({ part }) => part === 'morning')).toHaveLength(1);
+    expect(shop.music()).toMatchObject({ song: 'small-change-dots-way', audible: true });
+    // From there to a Saturday at noon, and by way of the title page into its morning.
+    shop.sim.do({ type: 'clock.set', day: 6, phase: 'open', time: 12 * HOUR });
+    shop.reset();
+    await shop.pass(20);
+    expect(shop.music()).toMatchObject({ part: 'open', song: 'low-tide-bossa', audible: true });
+    shop.ctx.music.page('title');
+    await shop.pass(10);
+    shop.sim.do({ type: 'clock.set', day: 6 });
+    shop.reset();
+    shop.ctx.music.page(null);
+    await shop.pass(14);
+    expect(shop.music()).toMatchObject({ part: 'morning', song: 'the-crate-on-saturday', audible: true });
+    expect(shop.errors).toEqual([]);
+  });
+
+  it('takes her hands off the keys for a scene, at once, and goes on with the phrase afterwards', async () => {
+    const shop = await wakeUp(1);
+    await shop.pass(45);
+    const { time } = shop.music();
+    expect(shop.ctx.music.atPiano).toBe(true);
+    shop.ctx.music.upstairs(false);
+    expect(shop.music().audible).toBe(false);
+    expect(shop.ctx.music.atPiano).toBe(false);
+    expect(shop.stops.at(-1)).toBeLessThan(0.2);
+    await shop.pass(30);
+    expect(shop.music().audible).toBe(false);
+    expect(shop.song.now).toBeNull();
+    shop.ctx.music.upstairs(true);
+    await shop.pass(0.5);
+    const again = shop.heard.at(-1)!;
+    expect(again.url).toContain('small-change-dots-way');
+    expect(trackOf('small-change-dots-way').phrases!.map(({ t }) => t)).toContain(again.from);
+    expect(time! - again.from).toBeGreaterThanOrEqual(0);
+    expect(time! - again.from).toBeLessThan(10);
+    expect(shop.captions).toEqual(['Upstairs, a piano']);
+
+    // A morning without a piano.
+    const quiet = await wakeUp(2);
+    quiet.ctx.music.upstairs(false);
+    await quiet.pass(60);
+    expect(quiet.music()).toMatchObject({ song: null, next: 'before-opening' });
+    quiet.sim.do({ type: 'shop.open' });
+    await quiet.pass(15);
+    expect(quiet.music()).toMatchObject({ song: 'low-tide-bossa', audible: true });
+  });
+});
+
 describe('the five notes over the radio', () => {
   it('lower it for as long as they take, and are written down for those who cannot hear them', async () => {
     const shop = await openShop();
@@ -389,6 +589,7 @@ describe('the five notes over the radio', () => {
 
   it('never sound twice at once: the larger one waits a little, the smaller one is left out', async () => {
     const shop = await openShop();
+    shop.ctx.music.upstairs(false);
     await shop.pass(1);
     for (const kind of ['stamp', 'stamp', 'chapter', 'lamp'] as const) shop.ctx.music.sting(kind);
     await shop.pass(6);

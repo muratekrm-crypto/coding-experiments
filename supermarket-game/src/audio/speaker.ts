@@ -1,6 +1,7 @@
 /**
  * Music from files, streamed by audio elements. In the shop it comes from a small radio: no bass, no brilliance, a
- * little hoarse, and from its place on the counter. On the title page it has the full range.
+ * little hoarse, and from its place on the counter. Dot's piano comes through boards and plaster, and on the street out
+ * of a window. On the title page music has the full range.
  */
 import { glide, type Mixer } from './mixer';
 import type { Heard } from './space';
@@ -16,12 +17,14 @@ export interface PlaySong {
   onFail?: (error: unknown) => void;
 }
 
-/** From the songs to the desk, on any context: straight, or through the little radio at its place in the room. */
+/** 'straight' into the ears, out of the little 'radio' at its place in the room, or from 'upstairs' through ceiling and window. */
+export type Way = 'straight' | 'radio' | 'upstairs';
+
+/** From the songs to the desk, on any context. */
 export interface Chain {
   input: GainNode;
-  /** true: the little radio. false: straight into the ears. */
-  radio(on: boolean): void;
-  /** Where the radio stands, as the ear hears it. */
+  through(way: Way): void;
+  /** Where it comes from, as the ear hears it. */
   hear(heard: Heard): void;
   /** Factor for all songs, for the knob of the radio and for what is said over it. `seconds` it takes, about. */
   level(gain: number, seconds?: number): void;
@@ -49,6 +52,9 @@ interface Deck {
   fail: ((error: unknown) => void) | null;
 }
 
+/** A piano is louder than a radio: by so much, before the ceiling takes most of it, and before the window does. */
+const [BOARDS, WINDOW] = [3, 5.4];
+
 export function createChain({ context: live, buses, rooms }: Mixer): Chain {
   const input = new GainNode(live);
   const plain = new GainNode(live, { gain: 0 });
@@ -65,6 +71,9 @@ export function createChain({ context: live, buses, rooms }: Mixer): Chain {
   const warm = new WaveShaperNode(live, { curve: hoarse(), oversample: '2x' });
   // What the filters take away in loudness, so that a song is as loud on the counter as in its file.
   const radio = new GainNode(live, { gain: 1.3 });
+  // Boards, a carpet on top, plaster and laths below: they swing along with the low middle and keep the hammers for
+  // themselves. The same numbers as BOARDS in art/music/lib/flat.py. How much is lost on which way: space.ts.
+  const boards = new GainNode(live, { gain: 0 });
   const muffle = new BiquadFilterNode(live, { type: 'lowpass', frequency: 20000, Q: 0.3 });
   const place = new GainNode(live);
   const pan = new StereoPannerNode(live);
@@ -72,21 +81,46 @@ export function createChain({ context: live, buses, rooms }: Mixer): Chain {
   let last: AudioNode = input.connect(mono);
   for (const filter of filters) last = last.connect(filter);
   last.connect(warm).connect(radio).connect(muffle);
+  const wood = [
+    new BiquadFilterNode(live, { type: 'highpass', frequency: 110, Q: -3 }),
+    new BiquadFilterNode(live, { type: 'peaking', frequency: 190, Q: 0.8, gain: 6 }),
+    new BiquadFilterNode(live, { type: 'peaking', frequency: 360, Q: 1, gain: 2 }),
+    new BiquadFilterNode(live, { type: 'peaking', frequency: 600, Q: 1, gain: 3 }),
+    new BiquadFilterNode(live, { type: 'lowpass', frequency: 2400, Q: -4.4 }),
+  ];
+  last = mono;
+  for (const filter of wood) last = last.connect(filter);
+  last.connect(boards).connect(muffle);
+  // Out of the window comes all of it but the weight: that stays in the room.
+  const pane = new GainNode(live, { gain: 0 });
+  mono.connect(new BiquadFilterNode(live, { type: 'highpass', frequency: 150, Q: -3 })).connect(pane).connect(muffle);
   muffle.connect(place).connect(pan).connect(buses.music);
   muffle.connect(send);
   send.connect(rooms.inside.input);
 
+  let isUpstairs = false;
+  let airy = 0;
+  /** Both ways carry the same sound at the same time, so what one of them gives up the other gets. */
+  function share(seconds?: number): void {
+    glide(boards.gain, isUpstairs ? BOARDS * (1 - airy) : 0, live, seconds);
+    glide(pane.gain, isUpstairs ? WINDOW * airy : 0, live, seconds);
+  }
+
   return {
     input,
-    radio(on) {
-      glide(plain.gain, on ? 0 : 1, live, 0.15);
-      glide(radio.gain, on ? 1.3 : 0, live, 0.15);
+    through(way) {
+      glide(plain.gain, way === 'straight' ? 1 : 0, live, 0.15);
+      glide(radio.gain, way === 'radio' ? 1.3 : 0, live, 0.15);
+      isUpstairs = way === 'upstairs';
+      share(0.15);
     },
     hear(heard) {
       glide(place.gain, heard.gain, live);
       glide(send.gain, heard.gain * heard.wet, live);
       glide(pan.pan, heard.pan, live);
       glide(muffle.frequency, Math.min(20000, heard.cutoff), live);
+      airy = heard.airy ?? 0;
+      if (isUpstairs) share();
     },
     level(gain, seconds = 0.2) {
       glide(input.gain, gain, live, seconds / 3);

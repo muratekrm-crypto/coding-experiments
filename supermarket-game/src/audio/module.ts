@@ -36,8 +36,8 @@ export interface Audio {
   readonly speaker: Speaker | null;
   /** Calls once the speaker is there. Returns a function that ends the waiting. */
   onSpeaker(listener: (speaker: Speaker) => void): () => void;
-  /** Where the radio stands. null: it has no place in the room, as on the title page. */
-  radioAt(spot: Spot | null): void;
+  /** Where the music comes from: out of the radio, or from upstairs. null: it has no place in the room, as on the title page. */
+  radioAt(spot: Spot | null, by?: 'radio' | 'upstairs'): void;
   dialogue(on: boolean): void;
   glasses(on: boolean): void;
   /** false: the game may stand still, but one does not hear it, as on the title page. */
@@ -236,9 +236,10 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
           else waiting.add(listener);
           return () => void waiting.delete(listener);
         },
-        radioAt(spot) {
+        radioAt(spot, by = 'radio') {
           radio = spot;
-          speaker?.radio(spot !== null);
+          speaker?.through(spot ? by : 'straight');
+          hearRadio(ctx);
         },
         dialogue(on) {
           veil.dialogue = on;

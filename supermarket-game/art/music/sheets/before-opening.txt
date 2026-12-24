@@ -1,0 +1,108 @@
+BEFORE OPENING
+performed by Dot, upstairs
+
+Two voices. The upper one asks something in two bars, the lower one thinks and answers in two. The bass stays on B flat as
+long as it can, and only the ground under the same few notes changes. In the middle they say something together, in
+sixths, as people do who have known each other long: twice it sinks, the third time it goes up instead, to G and G flat. Then
+the lower one asks and the upper one answers, and at the end the question is left lying for a bar, and all it gets is one note.
+The rests are written; they belong to the shop.
+
+Listen for
+  0:00  two bars of question. Every note is let ring until the harmony moves, and then the pedal changes and not before.
+  0:07  the lower voice answers after a rest, as if it had to think. The B flat in the bass has not moved for three bars.
+  0:28  a rest of a good second. The shop is meant to be heard in it.
+  0:34  the same question on darker ground: A half diminished, D seven. The tune only adds one passing note.
+  0:52  the answer comes home to B flat for the first time.
+  1:00  both voices together, in sixths, sinking; the fullest place of the piece, and still not loud.
+  1:14  the third time it goes up instead: G, then G flat, with G flat in the bass too.
+  1:30  the lower voice asks now, in the middle of the keyboard, and the upper one answers.
+  2:01  the question once more, softer. After it a whole bar in which nothing happens.
+  2:14  one note as an answer. She lets it ring until it has gone.
+
+Key Bb    4/4    66 beats a minute    first eighth of a beat: 50 %    2:21.7
+Form  asks 8 | again 8 | both 8 | turned 8 | left 4
+Foot  *: chord, both+1: waltz, both+3: waltz, both+5: waltz    (section+bar; lib/upright.py)
+
+How to read: C4 is middle C. w h q e s are whole to sixteenth notes, a dot adds half, t is a triplet eighth, r a rest, [ ] a chord, ( ) an upbeat.
+~ slur, _ tie, - full length, ' short, > accent, ^ scoop, / slide, % ghost, $ rolled, { } grace note, a comma is a breath. < and > lead to the next loudness.
+Guitar patterns: b thumb on the bass string, a the other bass string, 1 to 6 that string, & takes the coming chord. Drums: one sign per eighth, . none, g ghost,
+o soft, x normal, X accent; for the stirring brush 0 to 9 is the speed of the hand. Patterns repeat until the section or the next pattern; a number in brackets after a player is the bar where that line begins.
+
+====================================================================================================
+asks   8 bars   0:00.3
+====================================================================================================
+  chords          | Bb | Cm7/Bb | Eb/Bb | F7/A |
+                  | Gm7 | Ebm6/Gb | Bb6/F | F7 |
+  tune            | mp D5h.~ F5q~ | Eb5h~ C5h, | rw | rw |
+                  | D5h.~ G5q~ | Eb5h.~ C5q, | rw | rw |
+  lower           | mp rw | rw | rq G4h~ Eb4q~ | F4h., rq |
+                  | rw | rw | rq Bb4h~ G4q~ | A4h., rq |
+  left            | p [Bb2 F3]w | [Bb2 G3]w | Bb2q [Eb3 Bb3]h. | [A2 Eb3 C4]h. rq |
+                  | [G2 F3 Bb3]w | [Gb2 Eb3 Bb3]w | [F2 D3]w | F2q [Eb3 C4]h rq |
+
+====================================================================================================
+again   8 bars   0:30.5
+====================================================================================================
+  chords          | Bb | Am7b5:2 D7b9:2 | Ebmaj7 | F7/Eb |
+                  | Bb6/D | Ebm6 | Bb6/F:2 F9:2 | Bb |
+  tune            | mp D5h.~ F5q~ | Eb5q.~ D5e~ C5h, | rw | rw |
+                  | mf D5h.~ G5q~ | > Eb5h.~ C5q, | rw | rw |
+  lower           | mp rw | rw | rq G4h~ Eb4q~ | F4h~ A4q, rq |
+                  | rw | rw | rq Bb4q~ G4q~ A4q~ | Bb4h., rq |
+  left            | p Bb2h [F3 D4]h | [A2 G3]h [D3 F#3]h | Eb3w | [Eb3 C4]h. rq |
+                  | D3h [F3 Bb3]h | Eb3h [Gb3 Bb3]h | F2h [Eb3 C4]h | Bb2q [F3 D4]h rq |
+
+====================================================================================================
+both   8 bars   1:00.9
+====================================================================================================
+  chords          | Ebmaj7 | F7/Eb | Dm7 | Gm7 |
+                  | Cm7 | Ebm6/Gb | Bb/F | F9 |
+  tune            | mf G5h~ F5q~ Eb5q~ | F5h., rq | F5h~ Eb5q~ D5q~ | D5h., rq |
+                  | mp Eb5h~ F5q~ G5q~ | Gb5h., rq | rq F5q~ D5h~ | > Eb5h~ C5q, rq |
+  lower           | p Bb4h~ A4q~ G4q~ | A4h., rq | A4h~ G4q~ F4q~ | F4h., rq |
+                  | G4h~ A4q~ Bb4q~ | Bb4h., rq | rw | rw |
+  left            | p Eb3w | Eb3h C4q rq | D3w | G2h Bb3q rq |
+                  | C3w | Gb2h Eb3q rq | F2h [D3 Bb3]h | [F2 Eb3 G3]h rh |
+
+====================================================================================================
+turned   8 bars   1:30.1
+====================================================================================================
+  chords          | Bb | Cm7/Bb | Eb/Bb | F7/A |
+                  | Gm7 | Ebm6/Gb | Bb/F:2 F7:2 | Bb |
+  tune            | mp rw | rw | rq G5h~ Eb5q~ | F5h., rq |
+                  | rw | rw | rq D5q~ C5h~ | Bb4h., rq |
+  lower           | mf D4h.~ F4q~ | Eb4h~ C4h, | rw | rw |
+                  | D4h.~ G4q~ | Eb4h.~ C4q, | mp rq F4q~ Eb4h~ | D4h., rq |
+  left            | p [Bb2 F3]w | [Bb2 G3]w | Bb2q [Eb3 G3]h. | [A2 Eb3 C4]h. rq |
+                  | [G2 F3 Bb3]w | [Gb2 Eb3 Bb3]w | F2h A3h | Bb2q F3h rq |
+
+====================================================================================================
+left   4 bars   2:01.1
+====================================================================================================
+  chords          | Bb | Cm7/Bb | Bb | Bb |
+  tune            | p D5h.~ F5q~ | Eb5h~ C5h, | rw | rw |
+  lower           | p rw | rw | rw | rq D4h. |
+  left            | p [Bb2 F3]w | [Bb2 G3]w | rw | [Bb2 F3]w |
+
+====================================================================================================
+Measured
+====================================================================================================
+  seconds      141.71
+  lufs         -24.0
+  true_peak    -7.88
+  slope        7.11
+  uneven       {125: -19.5, 157: -15.8, 198: -12.0, 250: -2.8, 315: 2.4, 397: 2.9, 500: 11.5, 630: 16.1, 794: 10.7, 1000: 9.8, 1260: 14.4, 1587: 9.7, 2000: 14.2, 2520: 7.2, 3175: 2.7, 4000: -2.9, 5040: -9.5, 6350: -14.9, 8000: -24.2}
+  below60      -59.0
+  till_band    -5.0
+  short_term   (-85.0, -19.5)
+  sections     {'asks': -25.8, 'again': -24.3, 'both': -23.3, 'turned': -22.3, 'left': -29.7}
+  clicks       []
+  lead         {'asks': (7.6, 336, 1724), 'again': (11.3, 360, 1724), 'both': (14.9, 391, 1724), 'turned': (10.3, 270, 1724), 'left': (8.1, 293, 1536)}
+  stretch      3.03
+  glue         6.11
+  glue_mean    0.61
+  limiter      0.0
+  mp3          {'seconds': 141.715, 'lufs': -24.0, 'true_peak': -7.78, 'kB': 1107}
+  tuning tune        19 notes measured, worst 4.5 cents, mean 0.8, more than 12 cents off: 0
+  tuning lower       19 notes measured, worst 6.2 cents, mean -1.4, more than 12 cents off: 0
+  tuning left        29 notes measured, worst 2.1 cents, mean 0.7, more than 12 cents off: 0

@@ -29,6 +29,8 @@ export interface Heard {
   wet: number;
   /** Metres it travelled. */
   distance: number;
+  /** Of a sound from the flat: the share that comes out of the window there and not through boards. */
+  airy?: number;
 }
 
 /** In the hands, or in the head. */
@@ -51,8 +53,29 @@ const PANE = [13, 750] as const;
 const LEAF = [11, 1100] as const;
 /** Half a metre of brick. */
 const WALL = [24, 380] as const;
+/** Boards with a carpet on them, and plaster underneath. */
+const CEILING = [11, 1500] as const;
+/** The ceiling of the ground floor: what lies higher than CARPET, over the house, is in the flat. */
+const [PLASTER, CARPET] = [3.2, 3.5];
+/** The flat has a window to the street, a hand's breadth open, and none to the yard: that gets what goes through the roof. */
+const AJAR = [4, 4800] as const;
+/** The stairwell carries like a horn, and the door at its foot has a gap underneath. */
+const STAIRS = [10, 1300] as const;
+const ROOF = [18, 420] as const;
+/** What lies under the flat. */
+const UNDER = ['shop', 'back'] as const satisfies readonly RoomId[];
 /** More openings than this in a row are not worth following. */
 const FAR = 4;
+
+/** One way from a sound to the ear. */
+interface Reach {
+  db: number;
+  distance: number;
+  cutoff: number;
+  /** Where it seems to come from. */
+  towards: Spot;
+  airy?: number;
+}
 
 /** Decibels at a distance. A small shop: nothing is lost within arm's reach, and little across the room. */
 export function fall(metres: number): number {
@@ -74,6 +97,7 @@ const sizeOf = new Map<string, number>(rooms.all.map(({ id, x, z }) => [id, (x[1
 
 export function createHouse(owned: Owned): House {
   const gates = readGates(owned);
+  const down = readDown(gates);
   const paths = new Map<string, Gate[][]>();
 
   const roomAt = (x: number, z: number): Place => {
@@ -107,6 +131,42 @@ export function createHouse(owned: Owned): House {
     return found;
   }
 
+  /** The way that loses least. The sound has come `before` metres already. */
+  function best(ear: Ear, source: Spot, before: number, open?: ReadonlySet<string>): Reach {
+    const straight = before + Math.hypot(source.x - ear.x, source.y - ear.y, source.z - ear.z);
+    const [from, to] = [roomAt(ear.x, ear.z), roomAt(source.x, source.z)];
+    if (from === to) return { db: fall(straight), distance: straight, cutoff: 20000, towards: source };
+    let least: Reach = { db: fall(straight) - WALL[0], distance: straight, cutoff: WALL[1], towards: source };
+    for (const way of ways(from, to)) {
+      let [at, distance, lost, cutoff]: [Spot, number, number, number] = [ear, before, 0, 20000];
+      let towards: Spot | null = null;
+      for (const gate of way) {
+        const through = crossing(gate, source);
+        distance += Math.hypot(through.x - at.x, through.y - at.y, through.z - at.z);
+        const [db, top] = open?.has(gate.id) ? gate.open : gate.shut;
+        lost += db;
+        cutoff = Math.min(cutoff, top);
+        towards ??= beyond(ear, through, source);
+        at = through;
+      }
+      distance += Math.hypot(source.x - at.x, source.y - at.y, source.z - at.z);
+      const db = fall(distance) - lost;
+      if (db > least.db) least = { db, distance, cutoff, towards: towards ?? source };
+    }
+    return least;
+  }
+
+  /** Out of the flat by one of its ways, and from there as if it sounded on that spot. */
+  function outOf({ id, area, y, shut, open: wide, isWindow }: Down, ear: Ear, source: Spot, open?: ReadonlySet<string>): Reach {
+    // A ceiling sounds where the straight line meets it; a door or a window where it is.
+    const share = Math.max(0, Math.min(1, (y - ear.y) / (source.y - ear.y)));
+    const on = { x: ear.x + (source.x - ear.x) * share, y, z: ear.z + (source.z - ear.z) * share };
+    const spot = { x: within(area.x, on.x), y, z: within(area.z, on.z) };
+    const [lost, cutoff] = open?.has(id) ? wide : shut;
+    const reach = best(ear, spot, Math.hypot(source.x - spot.x, source.y - spot.y, source.z - spot.z), open);
+    return { ...reach, db: reach.db - lost, cutoff: Math.min(reach.cutoff, cutoff), airy: isWindow ? 1 : 0 };
+  }
+
   return {
     roomAt,
 
@@ -127,45 +187,42 @@ export function createHouse(owned: Owned): House {
     },
 
     hear(ear, source, open) {
-      const straight = Math.hypot(source.x - ear.x, source.y - ear.y, source.z - ear.z);
-      const [from, to] = [roomAt(ear.x, ear.z), roomAt(source.x, source.z)];
-      let best = from === to ? { db: fall(straight), distance: straight, cutoff: 20000, towards: source } : { db: fall(straight) - WALL[0], distance: straight, cutoff: WALL[1] as number, towards: source };
-      if (from !== to) {
-        for (const way of ways(from, to)) {
-          let [at, distance, lost, cutoff]: [Spot, number, number, number] = [ear, 0, 0, 20000];
-          let towards: Spot | null = null;
-          for (const gate of way) {
-            const through = crossing(gate, source);
-            distance += Math.hypot(through.x - at.x, through.y - at.y, through.z - at.z);
-            const [db, top] = open?.has(gate.id) ? gate.open : gate.shut;
-            lost += db;
-            cutoff = Math.min(cutoff, top);
-            towards ??= beyond(ear, through, source);
-            at = through;
-          }
-          distance += Math.hypot(source.x - at.x, source.y - at.y, source.z - at.z);
-          const db = fall(distance) - lost;
-          if (db > best.db) best = { db, distance, cutoff, towards: towards ?? source };
-        }
-      }
-
-      const [dx, dz] = [best.towards.x - ear.x, best.towards.z - ear.z];
+      const isUpstairs = source.y > CARPET && ear.y < CARPET && UNDER.some((room) => room === roomAt(source.x, source.z));
+      const reach = isUpstairs ? together(ear, down.map((gate) => outOf(gate, ear, source, open))) : best(ear, source, 0, open);
+      const [dx, dz] = [reach.towards.x - ear.x, reach.towards.z - ear.z];
       const flat = Math.hypot(dx, dz);
       const [ahead, right] = flat < 1e-6 ? [1, 0] : [(dx * Math.sin(ear.heading) + dz * Math.cos(ear.heading)) / flat, (dz * Math.sin(ear.heading) - dx * Math.cos(ear.heading)) / flat];
       // Close to the head left and right lose their meaning, and hands would jump about.
       const near = Math.min(1, flat / 0.8);
       const behind = Math.max(0, -ahead) * near;
       // Air and shoulders take the high tones.
-      const air = 20000 / (1 + (best.distance / 16) ** 2) / (1 + 0.8 * behind);
+      const air = 20000 / (1 + (reach.distance / 16) ** 2) / (1 + 0.8 * behind);
+      const isHere = !isUpstairs && roomAt(ear.x, ear.z) === roomAt(source.x, source.z);
       return {
-        gain: 10 ** ((best.db - behind) / 20),
+        gain: 10 ** ((reach.db - behind) / 20),
         pan: right * near * 0.78,
-        cutoff: Math.min(best.cutoff, air),
-        wet: 0.09 + 0.3 * (1 - Math.exp(-best.distance / 6)) + (from === to ? 0 : 0.1),
-        distance: best.distance,
+        cutoff: Math.min(reach.cutoff, air),
+        wet: 0.09 + 0.3 * (1 - Math.exp(-reach.distance / 6)) + (isHere ? 0 : 0.1),
+        distance: reach.distance,
+        ...(reach.airy !== undefined && { airy: reach.airy }),
       };
     },
   };
+}
+
+type Down = Pick<Gate, 'id' | 'area' | 'y' | 'shut' | 'open'> & { isWindow?: boolean };
+
+/** How one hears the flat: through the ceiling, down the stairs, out of the window, and hardly at the back. */
+function readDown(gates: readonly Gate[]): Down[] {
+  const { x } = rooms.get('shop');
+  const ceilings = UNDER.map((room) => ({ id: `over_${room}`, area: rooms.get(room), y: PLASTER, shut: CEILING, open: CEILING }));
+  const stairs = gates.filter(({ joins }) => joins.includes('flat')).map(({ id, area, y, open }) => ({ id, area, y, shut: STAIRS, open }));
+  return [
+    ...ceilings,
+    ...stairs,
+    { id: 'flat_window', area: { x: [1.3, 6.5], z: [0.6, 0.6] }, y: 4.9, shut: AJAR, open: FREE, isWindow: true },
+    { id: 'roof', area: { x, z: [-10.4, -10.4] }, y: 5, shut: ROOF, open: ROOF },
+  ];
 }
 
 function readGates(owned: Owned): Gate[] {
@@ -200,8 +257,18 @@ function beyond(ear: Spot, through: Spot, source: Spot): Spot {
   return { x: between(through.x, source.x), y: between(through.y, source.y), z: between(through.z, source.z) };
 }
 
+const within = ([from, to]: readonly [number, number], value: number) => Math.max(from, Math.min(to, value));
+
 /** The point of an opening that lies nearest to the straight way: it slides along with whoever passes. */
 function crossing({ area, y }: Gate, source: Spot): Spot {
-  const inside = ([from, to]: readonly [number, number], value: number) => Math.max(from, Math.min(to, value));
-  return { x: inside(area.x, source.x), y, z: inside(area.z, source.z) };
+  return { x: within(area.x, source.x), y, z: within(area.z, source.z) };
+}
+
+/** Several ways at once: they add up, and none takes over from another when one walks. */
+function together(ear: Ear, all: readonly Reach[]): Reach {
+  const powers = all.map(({ db }) => 10 ** (db / 10));
+  const whole = powers.reduce((sum, power) => sum + power, 0);
+  const mean = (value: (reach: Reach) => number) => all.reduce((sum, reach, i) => sum + (value(reach) * (powers[i] ?? 0)) / whole, 0);
+  const side = (axis: 'x' | 'y' | 'z') => mean(({ towards }) => towards[axis] - ear[axis]) + ear[axis];
+  return { db: 10 * Math.log10(whole), distance: mean(({ distance }) => distance), cutoff: Math.exp(mean(({ cutoff }) => Math.log(cutoff))), airy: mean(({ airy = 0 }) => airy), towards: { x: side('x'), y: side('y'), z: side('z') } };
 }

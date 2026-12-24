@@ -71,7 +71,7 @@ _TOK = re.compile(r"\{[^}]*\}|\[[^\]]*\][whqestT.+]*[~_\-'>^/%$*!]*|[A-Gr](?:[#b
 class Score:
     def __init__(self, title, by, key, metre, tempo):
         self.title, self.by, self.key, self.metre, self.tempo = title, by, key, metre, tempo
-        self.sections = []; self.start = {}; self.harmony = []; self.parts = {}; self.text = []; self.lanes = {}
+        self.foot = []; self.sections = []; self.start = {}; self.harmony = []; self.parts = {}; self.text = []; self.lanes = {}
 
     def form(self, text):
         b = 0
