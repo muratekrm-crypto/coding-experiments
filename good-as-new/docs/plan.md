@@ -118,7 +118,7 @@
 | 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | doing |
 | 1.08 | 4 | Your hands | 1.01, 0.10 | doing |
 | 1.09 | 3 | Tools | 1.01 | todo |
-| 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | doing |
+| 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | done |
 | 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | todo |
 | 1.12 | 4 | How they move | 1.10 | todo |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
