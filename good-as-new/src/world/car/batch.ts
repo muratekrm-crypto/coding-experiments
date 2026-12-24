@@ -26,6 +26,8 @@ const UNPAINTED = Object.fromEntries(SLOTS.map((slot) => [slot, slot as string a
 const PIXELS_OFF: Readonly<Record<QualityName, number>> = { low: 2.4, medium: 1.2, high: 0.7 };
 /** Parts smaller than this many pixels are left out. */
 const SPECK: Readonly<Record<QualityName, number>> = { low: 3.2, medium: 2, high: 1.3 };
+/** A hose or a lead shows every corner of its outline against whatever is behind it, so its copies count as so many times further off. */
+const BENT = 2;
 /** Metres: what is smaller throws no shadow that anybody would miss. */
 const NO_SHADE = 0.016;
 /** Metres round the view in which parts are already drawn, so one that comes into view is there. */
@@ -155,6 +157,7 @@ export class Batch {
     let extra = (whole.index as BufferAttribute).count;
     this.pieces = parts.map(({ name: part, at, levels, other, cut = false }, i): Piece => {
       const from = vertex;
+      const counts = other === undefined ? 1 : BENT;
       const spans: Piece['spans'][number][] = levels.map(({ geometry, error }, level) => {
         const { count } = geometry.getAttribute('position');
         const share = other?.share(level);
@@ -167,7 +170,7 @@ export class Batch {
           weights[o + 1] = w;
         }
         vertex += count;
-        const span = { from: corner, count: (geometry.index as BufferAttribute).count, error };
+        const span = { from: corner, count: (geometry.index as BufferAttribute).count, error: error * counts };
         corner += span.count;
         return span;
       });
@@ -176,7 +179,7 @@ export class Batch {
       if (levels.length === 1) {
         for (const { index, error } of coarser(first, cut)) {
           simpler.push({ index: index.map((v) => v + from), to: extra });
-          spans.push({ from: extra, count: index.length, error });
+          spans.push({ from: extra, count: index.length, error: error * counts });
           extra += index.length;
         }
       }
