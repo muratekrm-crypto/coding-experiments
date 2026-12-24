@@ -12,13 +12,16 @@ const SIZE = BOX.low.map((low, i) => Math.ceil((BOX.high[i]! - low) / CELL)) as 
 
 export class Tris {
   readonly #corners: Float32Array;
+  /** What each triangle is made of, as `mat` says it. */
+  readonly #crafts: Uint8Array;
   readonly #cells = new Map<number, number[]>();
 
   constructor(parts: readonly StillPart[]) {
     const corners: number[] = [];
+    const crafts: number[] = [];
     const p = [new Vector3(), new Vector3(), new Vector3()] as const;
     for (const { geometry, matrix } of parts) {
-      const [position, index] = [geometry.getAttribute('position'), geometry.index!];
+      const [position, mat, index] = [geometry.getAttribute('position'), geometry.getAttribute('mat'), geometry.index!];
       for (let i = 0; i < index.count; i += 3) {
         p.forEach((corner, k) => {
           corner.fromBufferAttribute(position, index.getX(i + k));
@@ -30,6 +33,7 @@ export class Tris {
         });
         if (range.some(([low, high], k) => high < 0 || low >= SIZE[k]!)) continue;
         const at = corners.length / 9;
+        crafts.push(mat.getX(index.getX(i)));
         for (const corner of p) corners.push(corner.x, corner.y, corner.z);
         const [x, y, z] = range.map(([low, high], k) => [Math.max(0, low), Math.min(SIZE[k]! - 1, high)] as const);
         for (let a = x![0]; a <= x![1]; a++) for (let b = y![0]; b <= y![1]; b++) for (let c = z![0]; c <= z![1]; c++) {
@@ -41,6 +45,7 @@ export class Tris {
       }
     }
     this.#corners = new Float32Array(corners);
+    this.#crafts = new Uint8Array(crafts);
   }
 
   #key(x: number, y: number, z: number): number {
@@ -49,14 +54,19 @@ export class Tris {
 
   /** Metres from `from` along `way` to the first metal, or null if there is none within `most`. */
   cast(from: Vector3, way: Vector3, most: number): number | null {
+    return this.meets(from, way, most)?.far ?? null;
+  }
+
+  /** The same, with what is met there as a number in `CRAFT_NAMES`. */
+  meets(from: Vector3, way: Vector3, most: number): { readonly far: number; readonly craft: number } | null {
     let best = most;
-    let found = false;
+    let found = -1;
     // From cell to cell, in steps too short to jump over one.
     const step = CELL * 0.45;
     let last = -1;
     const done = new Set<number>();
     for (let far = 0; far <= most + step; far += step) {
-      if (found && far > best + CELL) break;
+      if (found >= 0 && far > best + CELL) break;
       const [x, y, z] = [from.x + way.x * far, from.y + way.y * far, from.z + way.z * far];
       const [a, b, c] = [Math.floor((x - BOX.low[0]) / CELL), Math.floor((y - BOX.low[1]) / CELL), Math.floor((z - BOX.low[2]) / CELL)];
       if (a < 0 || b < 0 || c < 0 || a >= SIZE[0] || b >= SIZE[1] || c >= SIZE[2]) continue;
@@ -69,11 +79,11 @@ export class Tris {
         const hit = this.#hit(i, from, way);
         if (hit !== null && hit < best) {
           best = hit;
-          found = true;
+          found = i;
         }
       }
     }
-    return found ? best : null;
+    return found < 0 ? null : { far: best, craft: this.#crafts[found]! };
   }
 
   /** Whether the line between two points goes through metal. */

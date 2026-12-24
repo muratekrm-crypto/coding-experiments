@@ -24,8 +24,8 @@ import { Stage } from '../world/render/stage.ts';
 import { DISH, DOOR, ROOM, WINDOW, nut } from './room/furniture.ts';
 import { LOOKS } from './room/looks.ts';
 import { CAR_AT, parts } from './room/parts.ts';
-import { dice } from './room/shape.ts';
-import type { Shape } from './room/shape.ts';
+import { dice } from '../world/corner/shape.ts';
+import type { Shape } from '../world/corner/shape.ts';
 
 const FOLDER = 'bench/light/';
 const LIGHTS = Object.keys(DAYLIGHT) as DaylightName[];

@@ -1,6 +1,6 @@
 /** A plump little saloon that is nobody's model: a big enamel body to judge light and reflections on. */
-import { all, ball, block, patch, ring, tube, turned, wobble } from './shape.ts';
-import type { P3, Shape } from './shape.ts';
+import { all, ball, block, patch, ring, tube, turned, wobble } from '../../world/corner/shape.ts';
+import type { P3, Shape } from '../../world/corner/shape.ts';
 
 const NOSE = -1.84;
 const TAIL = 1.82;

@@ -6,8 +6,8 @@ import type { DaylightName } from '../../world/render/daylight.ts';
 import type { Grime, SceneMaterial } from '../../world/render/materials.ts';
 import type { Stage } from '../../world/render/stage.ts';
 import { samples } from '../room/samples.ts';
-import { all, block } from '../room/shape.ts';
-import type { Shape } from '../room/shape.ts';
+import { all, block } from '../../world/corner/shape.ts';
+import type { Shape } from '../../world/corner/shape.ts';
 
 /** Where the chart stands and which way it looks: the door is to its left, as for somebody at the bench. */
 const AT = new Vector3(-0.35, 0, 0.4);

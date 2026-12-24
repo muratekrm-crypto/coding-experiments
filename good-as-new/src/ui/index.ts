@@ -10,7 +10,7 @@ import type { Bindings } from '../input/bindings.ts';
 import type { ControlSettings } from '../input/settings.ts';
 import { moment, NOTICE, TWICE } from '../content/ui.ts';
 import { Cursor, cursorAddress } from './cursor.ts';
-import { Desk } from './desk.ts';
+import { Desk, h } from './desk.ts';
 import type { PaperSound } from './desk.ts';
 import type { GameCursor } from './finger.ts';
 import { colourSheet } from './look/colours.ts';
@@ -36,6 +36,7 @@ import { DrawerScreen } from './screens/drawer.ts';
 import { LoadingScreen } from './screens/loading.ts';
 import { PauseScreen } from './screens/pause.ts';
 import { SettingsScreen } from './screens/settings.ts';
+import { Shutter } from './screens/shutter.ts';
 import type { TabName } from './screens/settings.ts';
 import { TitleScreen } from './screens/title.ts';
 import { mayBegin, mayLeave, openFolder, Twice } from './saving.ts';
@@ -56,6 +57,8 @@ export interface UiOptions {
   sound?(sound: PaperSound): void;
   /** After every change, and once at the beginning. */
   changed?(game: Readonly<GameSettings>, controls: Readonly<ControlSettings>): void;
+  /** Something on the title beside the game itself. */
+  more?: { text: string; do(): void } | null;
   /** What the rest of the game does when somebody chooses something on a screen. */
   game: {
     begin(): void;
@@ -91,6 +94,7 @@ export class Ui {
   #drawer: DrawerScreen | null = null;
   #chart: SettingsScreen | null = null;
   #loading: LoadingScreen | null = null;
+  #between = false;
   #playing = false;
   readonly #off: (() => void)[] = [];
 
@@ -144,7 +148,7 @@ export class Ui {
 
   /** Whether a screen covers the game. The clock of the shop stands still then. */
   get covered(): boolean {
-    return this.#title !== null || this.#pause !== null || this.#drawer !== null || this.#chart !== null || this.#loading !== null;
+    return this.#title !== null || this.#pause !== null || this.#drawer !== null || this.#chart !== null || this.#loading !== null || this.#between;
   }
 
   #cover(): void {
@@ -165,6 +169,8 @@ export class Ui {
   }
 
   #notice(notice: Notice): void {
+    // It is safe, only elsewhere, and there is nothing to do about it: no reason to disturb somebody at work.
+    if (notice.code === 'second') return;
     const safe = notice.code === 'safe';
     // From here on the game is only in this tab. `saves.trouble` says so too, but a moment later.
     const only = LASTING.includes(notice.code);
@@ -210,22 +216,24 @@ export class Ui {
     return this.#loading;
   }
 
+  /** Away with it. When a game was going on, that is what comes from behind the shutter. */
   loaded(): void {
-    this.#loading?.remove();
+    if (this.#playing) this.#loading?.up();
+    else this.#loading?.remove();
     this.#loading = null;
     this.#cover();
   }
 
   /** Shows the title, with the last game to go on with. */
   async title(): Promise<void> {
-    const { saves, game } = this.#options;
+    const { saves, game, more } = this.#options;
     this.#playing = false;
     const entries = await saves.list();
     const last = entries.filter(({ is, save }) => is === 'held' && save !== null).sort((a, b) => b.save!.at - a.save!.at)[0];
     const stuck = last === undefined && entries.some(({ is }) => is === 'unknown');
     this.#title?.remove();
     this.#title = new TitleScreen(this.desk, {
-      last: last === undefined ? null : moment(last.save!), stuck,
+      last: last === undefined ? null : moment(last.save!), stuck, opening: this.#loading !== null, more: more ?? null,
       goOn: () => void this.#open(last?.slot ?? 'auto'),
       begin: () => void this.#once(async () => {
         if (!(await mayBegin(saves, this.#asks))) return;
@@ -290,6 +298,23 @@ export class Ui {
       copyOut: () => void this.copyOut(),
     });
     this.#cover();
+  }
+
+  /** The shutter comes down, behind it the shop becomes another one, and it goes up again. */
+  between(work: () => void): void {
+    if (this.covered) return;
+    this.#between = true;
+    this.#cover();
+    const screen = h('div.screen');
+    const shutter = new Shutter(this.desk, { down: 1 });
+    screen.append(shutter.element);
+    this.desk.screens.prepend(screen);
+    shutter.down(() => {
+      work();
+      this.#between = false;
+      this.#cover();
+      shutter.up(() => screen.remove());
+    });
   }
 
   drawer(): void {

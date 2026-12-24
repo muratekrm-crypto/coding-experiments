@@ -59,6 +59,8 @@ export function person(r: Rig, slow = 1) {
       r.step(holds);
       r.browser.up();
       r.step(0.15);
+      // Whoever was quicker than the ring still gets what they pulled.
+      until(() => !r.hands.work.busy, 0.3);
     },
 
     /**

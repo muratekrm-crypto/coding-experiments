@@ -1,5 +1,5 @@
 /** Gives every piece of the room a place of its own in one picture of baked light. */
-import type { P3, Shape } from './shape.ts';
+import type { P3, Shape } from '../../world/corner/shape.ts';
 
 /** A flat patch of light that several layers share: a wall with its tiles and pipes. */
 export interface Sheet {

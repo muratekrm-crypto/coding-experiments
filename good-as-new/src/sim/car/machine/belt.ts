@@ -5,7 +5,7 @@
 import { clamp, line, toward } from '../../num.ts';
 import { mend } from '../patch.ts';
 import { wetAt } from '../places.ts';
-import { held, part, slotSpec } from '../run.ts';
+import { grip, held, part, slotSpec, stays } from '../run.ts';
 import type { CarRun } from '../run.ts';
 import { supply } from './electric.ts';
 import { omega, sound } from './system.ts';
@@ -16,14 +16,21 @@ const STRETCH = 1.5;
 /** Nm a dry bearing puts up at worst, and a sound one always does. */
 const DRY = 2.6;
 const FREE = 0.1;
-/** Grip of its bolts below which the alternator falls back by its own weight. */
-const FALLS = 0.05;
 /** Tension below which a belt simply hangs. */
 const HANGS = 0.14;
 /** Turns of the lever below which an alternator hasn't been put anywhere by anybody. */
 const LEFT = 0.9;
 /** Hours at 3000 turns a minute that a bearing lives at the pull it likes. */
 const BEARING_LIFE = 8700;
+
+/**
+ * How much of where it was put the alternator keeps. In a hand all of it. Finger tight is enough for
+ * it to stay where the bar has left it, as long as nothing turns. Without a nut it falls back by its own weight.
+ */
+function keeps(run: CarRun): number {
+  const { arm } = run.spec.belt;
+  return run.live.hand === arm ? 1 : stays((run.bolts.get(arm) ?? []).map(grip));
+}
 
 /** 1 is right, 0 hangs loose, 2 sings. */
 export function tension(run: CarRun): number {
@@ -33,13 +40,12 @@ export function tension(run: CarRun): number {
   if (!lever.fitted) return 0;
   // Something else tied round the pulleys is as tight as whoever tied it could pull.
   if (!belt.fitted || belt.damage >= 1) return 0.75 * mend(run, slot, 'tension');
-  // Finger tight is enough for it to stay where the bar has left it, as long as nothing turns. With no nut at all it falls back.
-  const stays = held(run, arm) > FALLS ? lever.adjust : 0;
-  return Math.max(0, stays - STRETCH * belt.wear);
+  return Math.max(0, lever.adjust * keeps(run) - STRETCH * belt.wear);
 }
 
-/** Turns of the lever the bolts can hold against a belt that pulls at it. */
+/** Turns of the lever that bolts, or a hand, can hold against a belt that pulls at it. */
 function holdsOut(run: CarRun): number {
+  if (run.live.hand === run.spec.belt.arm) return Infinity;
   const grips = line(held(run, run.spec.belt.arm), 0.1, 0.45);
   return grips < 1 ? 1.1 * grips : Infinity;
 }
@@ -48,7 +54,7 @@ function holdsOut(run: CarRun): number {
 export function hangs(run: CarRun): 'free' | 'long' | null {
   if (!part(run, run.spec.belt.slot).fitted || tension(run) > HANGS) return null;
   // Bolts that are done up hold it. Loose ones only where somebody has put it, and nobody puts it as far back as it falls.
-  return holdsOut(run) === Infinity || (held(run, run.spec.belt.arm) > FALLS && part(run, run.spec.belt.arm).adjust > LEFT) ? 'long' : 'free';
+  return holdsOut(run) === Infinity || (keeps(run) > 0.5 && part(run, run.spec.belt.arm).adjust > LEFT) ? 'long' : 'free';
 }
 
 /** Newtons with which the belt presses itself into the pulleys. */

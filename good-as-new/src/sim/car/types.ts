@@ -824,6 +824,8 @@ export interface LiveState {
   pipe: Swing;
   /** A finger or a thumb that stays on something. */
   finger: SlotId | null;
+  /** What a hand holds where it is, whatever its bolts do. Missing while nobody holds anything. */
+  hand?: SlotId;
   /** Soapy water on something, for so many seconds more. */
   soap: { slot: SlotId; left: number } | null;
 }

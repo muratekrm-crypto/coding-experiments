@@ -1,6 +1,7 @@
 /** What the hand is asked to be next, by whoever has it. */
 import { Vector3 } from 'three';
 import type { Fingers } from './hand.ts';
+import type { Side } from './limb.ts';
 
 export interface Goal {
   /**
@@ -34,8 +35,17 @@ export function goal(): Goal {
   };
 }
 
+/** Fills in where a bare hand waits. */
+export interface Hint {
+  (into: Goal): void;
+  /** Whose hand. The right one if nothing is said. */
+  readonly side?: Side;
+}
+
 /** Something the hand is busy with that isn't a bolt. */
 export interface Job {
+  /** Whose hand. The right one if nothing is said. */
+  readonly side?: Side;
   /** Fills in where the hand should be. `false` when it is done. */
   step(dt: number, into: Goal): boolean;
   /** Something else comes first: leave everything as one could find it. */

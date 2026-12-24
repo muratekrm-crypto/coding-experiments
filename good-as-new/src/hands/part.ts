@@ -54,6 +54,8 @@ export class Alternator {
   readonly rock = new Wobble();
   stands = 0;
   rocked = 0;
+  /** What it is being rocked about, seen from its pivot: another bolt that still holds it. */
+  readonly about = new Vector3();
   /** Where it is in the world, once it's off. */
   readonly way = new Carried();
   /** How it turns in the grip, tips forward and pulls the hand down with it. */
@@ -74,7 +76,7 @@ export class Alternator {
   }
 
   #measure(): number[] {
-    const position = this.bay.alternatorMesh.geometry.getAttribute('position') as BufferAttribute;
+    const position = this.bay.alternatorShape.getAttribute('position') as BufferAttribute;
     const p = new Vector3();
     return Array.from({ length: LIES.touches - LIES.still + 1 }, (_, i) => {
       const turn = new Quaternion().setFromAxisAngle(Z, (LIES.still + i) * DEGREE);
@@ -99,13 +101,18 @@ export class Alternator {
     };
   }
 
+  /** How far that moves its foot, in the space of the engine. */
+  get shift(): Vector3 {
+    return this.about.clone().sub(this.about.clone().applyAxisAngle(Z, this.rock.value * DEGREE));
+  }
+
   /** Where it belongs, as the middle of its body and its turn. */
   home(into: { at: Vector3; turned: Quaternion }): void {
     const { object } = this.bay.mounts.engine;
     object.updateMatrixWorld();
     const swing = new Quaternion().setFromAxisAngle(Z, (this.lean.value + this.rock.value) * DEGREE);
     into.turned.copy(object.quaternion).multiply(swing);
-    into.at.copy(BODY).applyQuaternion(swing).add(this.bay.pivot).applyMatrix4(object.matrixWorld);
+    into.at.copy(BODY).applyQuaternion(swing).add(this.bay.pivot).add(this.shift).applyMatrix4(object.matrixWorld);
   }
 
   /** Where its middle belongs. */
@@ -180,7 +187,7 @@ export class Alternator {
   #show(): void {
     const { object } = this;
     if (this.place === 'on') {
-      object.position.copy(this.bay.pivot);
+      object.position.copy(this.bay.pivot).add(this.shift);
       object.quaternion.setFromAxisAngle(Z, (this.lean.value + this.rock.value) * DEGREE);
       return;
     }

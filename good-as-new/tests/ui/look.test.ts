@@ -31,7 +31,8 @@ test('nothing on paper takes longer than it may', () => {
     const text = readFileSync(root + file, 'utf8');
     for (const [, name, ms] of text.matchAll(/motion\.run\([^;]*?, '([\w ]+)', (\d+),/g)) {
       // A sign on a string goes on swinging while everything on the screen can be used already.
-      assert.ok(name === 'swing' || Number(ms) <= LONGEST, `${file}: ${name}, ${ms} ms`);
+      // The shutter of the title is pushed up once, after loading, and all that is on it answers from the first frame.
+      assert.ok(name === 'swing' || name === 'opening' || Number(ms) <= LONGEST, `${file}: ${name}, ${ms} ms`);
     }
   }
   assert.doesNotMatch(readFileSync(`${root}src/ui/ui.css`, 'utf8'), /transition|animation|@keyframes/, 'time belongs to the loop');

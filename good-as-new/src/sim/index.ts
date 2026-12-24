@@ -47,7 +47,7 @@ export { signals, step as stepCar, wait as waitCar } from './car/machine/index.t
 export { drive } from './car/driver.ts';
 export { poseOf } from './car/lane.ts';
 export type { Pose } from './car/lane.ts';
-export { fork, runFor } from './car/run.ts';
+export { fork, runFor, stays } from './car/run.ts';
 export type { CarRun, Incident } from './car/run.ts';
 export { describeCar, observe } from './car/observe/index.ts';
 export type { Beat, Cranking, Dash, Heard, Lying, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './car/observe/index.ts';

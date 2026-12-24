@@ -17,9 +17,12 @@ export const SLAT = 31;
 export interface ShutterOptions {
   /** How much of the height it covers, 0 to 1. */
   down: number;
-  /** With the name of the game on it. */
+  /** With the name of the game on it, and as many slats above as the window has room for. */
   painted?: boolean;
 }
+
+/** How far down the title hangs: under it one sees who is in the shop already. */
+export const TITLE_DOWN = 0.62;
 
 /** Letters as a sign painter sets them: each a little its own, on a line that climbs. */
 function letters(pen: Pen, text: string, x: number, y: number, size: number, roll: () => number, draw: (letter: string) => void): number {
@@ -142,7 +145,8 @@ function weep(pen: Pen, x: number, y: number, unit: number, roll: () => number):
   }
 }
 
-function draw(canvas: HTMLCanvasElement, width: number, height: number, unit: number, painted: boolean): void {
+/** `above`: so much of the height is over the edge of the window when the shutter hangs where it belongs. */
+function draw(canvas: HTMLCanvasElement, width: number, height: number, unit: number, painted: boolean, above: number): void {
   const density = Math.min(1.5, window.devicePixelRatio || 1);
   canvas.width = Math.ceil(width * density);
   canvas.height = Math.ceil(height * density);
@@ -166,7 +170,10 @@ function draw(canvas: HTMLCanvasElement, width: number, height: number, unit: nu
     [layer.width, layer.height] = [canvas.width, canvas.height];
     const brush = layer.getContext('2d')!;
     brush.scale(density, density);
-    sign(brush, width, height, unit);
+    brush.save();
+    brush.translate(0, above);
+    sign(brush, width, height - above, unit);
+    brush.restore();
     brush.globalCompositeOperation = 'destination-out';
     const slat = SLAT * unit;
     // Worn along the ridges, more towards the bottom where the thing is grabbed.
@@ -254,6 +261,9 @@ export class Shutter {
   readonly #desk: Desk;
   readonly #options: ShutterOptions;
   #size = '';
+  #shut = false;
+  /** How far below its place it hangs, in pixels. */
+  #low = 0;
 
   constructor(desk: Desk, options: ShutterOptions) {
     this.#desk = desk;
@@ -271,21 +281,55 @@ export class Shutter {
     if (size === this.#size && !anyway) return;
     this.#size = size;
     this.element.style.height = `${this.height}px`;
-    draw(this.#canvas, window.innerWidth, Math.ceil(this.height), this.#desk.unitOf(this.#desk.screens), this.#options.painted === true);
+    const painted = this.#options.painted === true;
+    const above = painted ? this.#above : 0;
+    this.#canvas.style.top = `${-above}px`;
+    draw(this.#canvas, window.innerWidth, Math.ceil(this.height) + above, this.#desk.unitOf(this.#desk.screens), painted, above);
+    if (this.#shut) this.#hang(this.#above);
+  }
+
+  #hang(low: number): void {
+    this.#low = low;
+    this.element.style.transform = `translateY(${low}px)`;
+  }
+
+  get #above(): number {
+    return Math.ceil(window.innerHeight - this.height);
+  }
+
+  /** Lets it hang down to the floor. */
+  shut(): this {
+    this.#shut = true;
+    return this;
+  }
+
+  /** From the floor to where it belongs, by the arms of somebody who has done it every morning. */
+  raise(step?: (t: number) => void): void {
+    this.#shut = false;
+    this.draw();
+    this.#desk.sound('shutter.up', this.element, 0.6);
+    this.#desk.motion.run(this, 'opening', 620, (t) => 1 - (1 - t) ** 2.4, (t) => {
+      this.#hang(this.#above * (1 - t));
+      step?.(t);
+    });
   }
 
   down(done?: () => void): void {
     this.draw();
     const { height } = this;
     this.#desk.sound('shutter.down', this.element, this.#options.down);
-    this.#desk.motion.run(this, 'pose', 190, drops, (t) => { this.element.style.transform = `translateY(${-height * (1 - t)}px)`; }, done);
+    this.#desk.motion.run(this, 'pose', 190, drops, (t) => this.#hang(-height * (1 - t)), done);
   }
 
   up(done?: () => void): void {
-    const { height } = this;
+    // From wherever it hangs, also when it was only just on its way there.
+    this.#desk.motion.stop(this);
+    this.#shut = false;
+    const from = this.#low;
+    const way = this.height * 1.04 + from;
     this.#desk.sound('shutter.up', this.element, this.#options.down);
     this.element.classList.add('answered');
-    this.#desk.motion.run(this, 'pose', 190, leaves, (t) => { this.element.style.transform = `translateY(${-height * 1.04 * t}px)`; }, () => {
+    this.#desk.motion.run(this, 'pose', 190, leaves, (t) => this.#hang(from - way * t), () => {
       this.element.remove();
       done?.();
     });

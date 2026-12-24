@@ -2,8 +2,8 @@
 import { CRAFT_NAMES } from '../../world/render/craft.ts';
 import type { CraftName } from '../../world/render/craft.ts';
 import type { ColourName } from '../../world/render/palette.ts';
-import { all, ball, block, cut, dice, patch, ring, tube, turned, wobble } from './shape.ts';
-import type { P2, P3, Shape } from './shape.ts';
+import { all, ball, block, cut, dice, patch, ring, tube, turned, wobble } from '../../world/corner/shape.ts';
+import type { P2, P3, Shape } from '../../world/corner/shape.ts';
 
 export interface Sample { name: CraftName; colour: ColourName; ball: Shape; thing: Shape }
 

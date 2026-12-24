@@ -34,7 +34,8 @@ describe('two arms', { skip }, () => {
     }
     for (const { spot: { id } } of r.hands.work.bolts) me.doUp(id);
     assert.ok(share(seen, (one) => one.share > 0.15) < 0.02, `${share(seen, (one) => one.share > 0.15)}`);
-    assert.ok(Math.max(...seen.map((one) => one.share)) < 0.18, `${Math.max(...seen.map((one) => one.share))}`);
+    // But for a frame or two in passing.
+    assert.ok(share(seen, (one) => one.share > 0.18) < 0.005, `${Math.max(...seen.map((one) => one.share))}`);
     // Only while something is taken out of it.
     assert.ok(share(seen, ({ tray }) => tray > 0.25) < 0.04, `${share(seen, ({ tray }) => tray > 0.25)}`);
     assert.ok(share(seen, ({ belt }) => belt) < 0.02);

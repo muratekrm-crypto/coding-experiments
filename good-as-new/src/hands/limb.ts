@@ -67,6 +67,9 @@ export class Limb {
   readonly #foley: Foley;
   readonly #caught: (size: number) => void;
   readonly #mirror = new Matrix4();
+  /** Everything that is drawn of it: the arm, in its mirror if it is the left one, and the tools. */
+  readonly #arm = new Object3D();
+  readonly #tools = new Object3D();
   /** What `carried` speaks of: the ring of this spanner, or the wrist. */
   #holds: number | null = 13;
   /** The way out of where the hand is now. */
@@ -87,20 +90,37 @@ export class Limb {
     this.#metal = metal;
     this.#foley = foley;
     this.#caught = caught;
-    for (const { object } of spanners.values()) stage.join(object);
-    if (side === 'right') {
-      for (const object of hand.objects) stage.join(object);
-      return;
+    this.#arm.name = `${side} arm`;
+    this.#tools.name = `${side} tools`;
+    this.#arm.add(...hand.objects);
+    this.#tools.add(...[...spanners.values()].map(({ object }) => object));
+    if (side === 'left') {
+      const { x, z } = RIGHT;
+      const far = 2 * NOSE.dot(RIGHT);
+      this.#mirror.set(1 - 2 * x * x, 0, -2 * x * z, far * x, 0, 1, 0, 0, -2 * x * z, 0, 1 - 2 * z * z, far * z, 0, 0, 0, 1);
     }
-    const { x, z } = RIGHT;
-    const far = 2 * NOSE.dot(RIGHT);
-    this.#mirror.set(1 - 2 * x * x, 0, -2 * x * z, far * x, 0, 1, 0, 0, -2 * x * z, 0, 1 - 2 * z * z, far * z, 0, 0, 0, 1);
-    const glass = new Object3D();
-    glass.name = 'left arm';
-    glass.matrixAutoUpdate = false;
-    glass.matrix.copy(this.#mirror);
-    glass.add(...hand.objects);
-    stage.join(glass);
+    for (const each of [this.#arm, this.#tools]) {
+      each.matrixAutoUpdate = false;
+      stage.join(each);
+    }
+    this.show(false, new Matrix4());
+  }
+
+  /** Whether there is anything to be seen of it, and by how much all of it is moved as one. */
+  show(shown: boolean, moved: Matrix4): void {
+    this.#arm.matrix.multiplyMatrices(moved, this.#mirror);
+    this.#tools.matrix.copy(moved);
+    for (const each of [this.#arm, this.#tools]) {
+      each.visible = shown;
+      each.matrixWorldNeedsUpdate = true;
+    }
+  }
+
+  /** Where wrist, elbow and shoulder are in the picture, or null while there is nothing to be seen. */
+  get drawn(): { readonly wrist: Vector3; readonly elbow: Vector3; readonly shoulder: Vector3 } | null {
+    const { wrist, elbow, shoulder } = this.pose;
+    const as = (at: Vector3) => at.clone().applyMatrix4(this.#arm.matrix);
+    return this.#arm.visible ? { wrist: as(wrist), elbow: as(elbow), shoulder: as(shoulder) } : null;
   }
 
   /** Where a hand is, passed through the mirror. The same way goes back again. */
@@ -115,6 +135,12 @@ export class Limb {
   /** Where the arm comes from when it leans by so much. The left one mirrors that, too. */
   shoulder(lean: readonly [number, number, number] = [0, 0, 0]): Vector3 {
     return leanBy(lean, new Vector3()).add(SHOULDER);
+  }
+
+  /** The same as it is in the shop, for a bare hand that has to come from there. */
+  root(lean: Vector3): Vector3 {
+    const at = SHOULDER.clone().add(lean);
+    return this.side === 'left' ? at.applyMatrix4(this.#mirror) : at;
   }
 
   /** The most comfortable way to put the fist round a handle there. */
@@ -134,8 +160,12 @@ export class Limb {
     this.#swap = { to: size, t: Math.max(size === null ? 0.32 : 0, this.#swap === null || this.#swap.t > 0.5 ? 0 : this.#swap.t) };
   }
 
-  /** At once, for the first frame. */
+  /** At once, with the spanner of the size most bolts have: nobody has seen where it was before. */
   put(goal: Goal): void {
+    this.size = this.#holds = 13;
+    this.#swap = null;
+    this.to = 'rest';
+    for (const each of [this.bend, this.#slide, ...this.#sway]) each.value = each.velocity = 0;
     this.carried.put(goal.at, frameOf(goal.along, goal.out));
     this.#roll.value = goal.roll;
     this.#lean.forEach((lean, i) => { lean.value = goal.lean.getComponent(i); });
@@ -190,14 +220,15 @@ export class Limb {
       const held = heldAt(own, turned, this.size, this.side === 'right' ? this.bend.value : -this.bend.value);
       const [at, grip] = [new Vector3(), new Quaternion()];
       gripOf(held, at, grip);
-      at.addScaledVector(held.along, this.#slide.step(dt, 0.005 * Math.tanh(strain / 0.03), 7, 0.6));
+      at.addScaledVector(held.along, this.#slide.step(dt, 0.012 * Math.tanh(strain / 0.05), 7, 0.6));
       reachWith(at, grip, roll, shoulder, ELBOW, pose);
     }
     this.hand.place(pose);
     this.hand.pointing = this.#points.step(dt, to.pointing, 5, 0.9);
     this.hand.fingers(dt, (to.closed - loosened) * (1 - 0.5 * Math.sin(Math.PI * change)), to.fingers);
 
-    for (const [each, { object }] of this.spanners) object.visible = each === this.size;
+    // On its way between pocket and fist it would go right through the wrist. It is seen from where the fingers close round it.
+    for (const [each, { object }] of this.spanners) object.visible = each === this.size && (change < 0.16 || change > 0.84);
     if (this.size === null) return;
     const spanner = this.spanners.get(this.size)!;
     spanner.hold(heldAt(carried.at, this.turned, this.size, this.bend.value));

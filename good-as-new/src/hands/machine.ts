@@ -1,13 +1,15 @@
 /** The car behind the picture: the real rules, asked by name. */
 import { cars } from '../content/cars/index.ts';
-import { createGame, observe, runFor } from '../sim/index.ts';
+import { createGame, observe, runFor, stays } from '../sim/index.ts';
 import type { Game, GameEvent } from '../sim/index.ts';
 import type { Command } from '../sim/index.ts';
+import type { Machine } from './work.ts';
 
 const CAR = 'bench';
 
-export class CarMachine {
-  readonly game: Game;
+export class CarMachine implements Machine {
+  /** Another one may take its place, with a car of the same name in it. `Hands.recall` then looks at that. */
+  game: Game;
   readonly #id: string;
   /** Everything the rules said, in order. */
   readonly said: GameEvent[] = [];
@@ -63,6 +65,21 @@ export class CarMachine {
 
   adjust(slot: string, to: number): boolean {
     return this.#do({ type: 'part.adjust', car: this.#id, by: 'you', slot, to });
+  }
+
+  /** The same while it still moves, so that one hears it: as often as one likes, for nothing. `held` by a hand it needs no bolts. */
+  lean(slot: string, to: number, held: boolean): void {
+    this.#do({ type: 'car.lean', car: this.#id, slot, to, held });
+  }
+
+  /** What the rules believe to be in a hand. */
+  get hand(): string | null {
+    return this.#car.live.hand ?? null;
+  }
+
+  /** From 0 to 1, whether something stays where it is left with its bolts that tight. */
+  stays(grips: readonly number[]): number {
+    return stays(grips);
   }
 
   /** Millimetres the belt gives under a thumb. About 10 is right. */

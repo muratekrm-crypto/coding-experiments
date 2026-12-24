@@ -1,0 +1,363 @@
+/**
+ * The frame the whole game lives in: letters and paper, loading, title and pause, settings that are
+ * kept, sound that waits for the first click, saves, and a picture that may be lost and come back.
+ * What is played inside it is a scene (`src/world/scenes/`), and nothing in here knows a bolt.
+ *
+ *     const app = new App(view, papers, loop);
+ *     await app.open();                      // from the first letter to the title
+ */
+import { Vector3, setConsoleFunction } from 'three';
+import { AudioGraph } from '../audio/graph.ts';
+import type { BusId, Spot } from '../audio/graph.ts';
+import { Foley } from '../audio/foley.ts';
+import type { FoleyEvent } from '../audio/foley.ts';
+import { ONCE, TITLE } from '../content/ui.ts';
+import { Bindings } from '../input/bindings.ts';
+import { Input } from '../input/input.ts';
+import { DEFAULT_SETTINGS, readSettings } from '../input/settings.ts';
+import type { ControlSettings } from '../input/settings.ts';
+import { testing } from '../test/api.ts';
+import { Ui } from '../ui/index.ts';
+import type { GameSettings } from '../ui/settings.ts';
+import type { QualityName } from '../world/render/quality.ts';
+import { Stage } from '../world/render/stage.ts';
+import { OneBolt } from '../world/scenes/onebolt.ts';
+import { HandCursor } from './hand-cursor.ts';
+import type { Loop } from './loop.ts';
+import { noPicture } from './no-picture.ts';
+import { PaperSounds } from './paper-sounds.ts';
+import { Saves } from './save.ts';
+import { Slate } from './slate.ts';
+import { Settings } from './storage.ts';
+
+/** What three.js asks of a canvas. Asked here first, because it would complain aloud. */
+const WISHES: WebGLContextAttributes = {
+  alpha: true, depth: false, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false,
+  powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false,
+};
+const WORLD: readonly Exclude<BusId, 'rod' | 'interface'>[] = ['engine', 'hands', 'street', 'voices', 'music'];
+
+/** The picture and everything in it. Lost and made anew as one. */
+interface Picture {
+  readonly canvas: HTMLCanvasElement;
+  readonly stage: Stage;
+  readonly scene: OneBolt;
+}
+
+export interface Heard {
+  readonly t: number;
+  readonly event: FoleyEvent;
+  readonly args: readonly unknown[];
+}
+
+export class App {
+  readonly loop: Loop;
+  readonly ui: Ui;
+  readonly input: Input;
+  readonly controls: ControlSettings;
+  readonly sound = new AudioGraph();
+  readonly saves: Saves;
+  picture: Picture | null = null;
+  /** For scripts: what the hands could be heard doing. */
+  readonly heard: Heard[] = [];
+  readonly #view: HTMLElement;
+  readonly #papers: HTMLElement;
+  readonly #desk: PaperSounds;
+  readonly #cursor: HandCursor;
+  readonly #slate: Slate;
+  readonly #ahead = new Vector3();
+  #playing = false;
+  /** Something hangs in front of all of it, so nothing has to be drawn. */
+  #veiled = true;
+  /** How far down one bends to look under the half open shutter. */
+  #bent = 1;
+  #level = -1;
+  #muted = false;
+  /** Seconds this car has run as it should, and whether the next one has been mentioned. */
+  #runs = 0;
+  #mentioned = false;
+  /** Set by a script that has put the camera somewhere else. */
+  watching = false;
+  /** Nobody looks at these frames. Only a script says so. */
+  unseen = false;
+
+  constructor(view: HTMLElement, papers: HTMLElement, loop: Loop) {
+    // It mentions a lost context there, which the player is told on paper. What it warns of still gets through.
+    setConsoleFunction((type, message, ...more) => {
+      if (type !== 'log') console[type](message, ...more);
+    });
+    this.#view = view;
+    this.#papers = papers;
+    this.loop = loop;
+    const settings = new Settings();
+    this.controls = readSettings(settings.read('controls') ?? DEFAULT_SETTINGS);
+    const bindings = new Bindings({ load: () => settings.read('keys'), save: (keys) => settings.write('keys', keys) });
+    this.input = new Input({ canvas: view, window, document }, bindings);
+    this.saves = new Saves({
+      take: () => (this.#playing ? this.picture?.scene.save() ?? null : null),
+      give: (state) => this.picture!.scene.open(state),
+      glance: () => this.picture!.scene.glance(),
+    });
+    this.saves.registerView('place', () => this.picture?.scene.place(), (kept) => this.picture?.scene.stand(kept));
+    this.#desk = new PaperSounds(this.sound, () => this.#ear());
+    this.#cursor = new HandCursor(papers);
+    this.ui = new Ui({
+      root: papers, saves: this.saves, settings, controls: this.controls, input: this.input,
+      cursor: () => this.picture?.scene.player.pointer ?? null,
+      sound: (sound) => this.#desk.play(sound),
+      changed: (game) => this.#changed(game),
+      more: LISTEN ? { text: TITLE.listen, do: () => location.assign('listen.html') } : null,
+      game: {
+        begin: () => this.#begin(0),
+        opened: () => this.#play(),
+        resumed: () => {},
+        left: () => {
+          this.#playing = false;
+          this.picture?.scene.begin(0);
+          this.picture?.scene.stand(undefined);
+        },
+      },
+    });
+    this.#slate = new Slate(this.ui.hints, bindings);
+    this.saves.watch(document, window);
+    for (const event of ['pointerdown', 'keydown'] as const) addEventListener(event, () => void this.#unlock(), { capture: true });
+    document.addEventListener('visibilitychange', () => this.sound.pause(document.visibilityState === 'hidden'));
+    addEventListener('resize', () => this.#fit());
+
+    loop.on('input', (dt) => this.#input(dt));
+    loop.on('sim', (dt) => this.#sim(dt));
+    loop.on('view', (dt) => this.#show(dt));
+    loop.on('render', (dt) => {
+      if (this.#veiled) return;
+      const stage = this.picture?.stage;
+      if (this.unseen) stage?.pass(dt);
+      else stage?.draw(dt);
+    });
+  }
+
+  // ---- From the first letter to the title ----------------------------------------------------------
+
+  async open(): Promise<void> {
+    if (!this.#canDraw()) return;
+    await this.ui.ready;
+    await this.#load();
+    await this.ui.title();
+    this.ui.loaded();
+    this.#veiled = false;
+  }
+
+  /** A fresh canvas that can draw, or a sheet that says why not. */
+  #canDraw(): HTMLCanvasElement | null {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'display:block;width:100%;height:100%';
+    if (canvas.getContext('webgl2', WISHES) === null) {
+      noPicture(this.#papers, 'missing');
+      return null;
+    }
+    this.#view.replaceChildren(canvas);
+    return canvas;
+  }
+
+  /** Builds the shop behind the shutter. A file that doesn't come can be asked for again. */
+  async #load(): Promise<void> {
+    const strip = this.ui.loading();
+    for (;;) {
+      try {
+        await this.#build((share) => strip.progress(share));
+        return;
+      } catch (error) {
+        if (!(error instanceof TypeError || (error as Error).name === 'NetworkError')) console.error(error);
+        await new Promise<void>((again) => strip.failed(again));
+      }
+    }
+  }
+
+  async #build(arrived: (share: number) => void): Promise<void> {
+    const canvas = this.#view.firstElementChild as HTMLCanvasElement;
+    const { settings } = this.ui;
+    // A script that only plays and doesn't look says `?quality=low` and is done in half the time.
+    const wanted = testing ? new URLSearchParams(location.search).get('quality') as QualityName | null : null;
+    const stage = new Stage(canvas, { quality: wanted ?? (settings.quality === 'auto' ? 'high' : settings.quality), autoScale: !testing });
+    const base = import.meta.env.DEV ? '/' : new URL(/* @vite-ignore */ '..', import.meta.url).href;
+    const foley = new Foley(this.sound, testing ? { heard: (event, args) => void this.heard.push({ t: this.loop.time, event, args }) } : {});
+    const scene = await OneBolt.build({
+      stage, input: this.input, controls: this.controls, sound: this.sound, foley, base,
+      arrived: (share) => arrived(share * 0.86),
+    });
+    scene.done = () => { if (this.#playing) this.saves.autosave(); };
+    this.picture = { canvas, stage, scene };
+    this.#fit();
+    // Programs are translated and the first picture is drawn while the shutter is still down.
+    await breath();
+    scene.stand(undefined);
+    scene.view(0);
+    await stage.prepare((share) => arrived(0.86 + 0.08 * share));
+    stage.settle();
+    arrived(0.95);
+    await breath();
+    stage.draw(0);
+    await drawn(stage.renderer.getContext() as WebGL2RenderingContext);
+    arrived(1);
+    canvas.addEventListener('webglcontextlost', () => this.#lost());
+  }
+
+  #fit(): void {
+    const { stage } = this.picture ?? {};
+    stage?.resize(window.innerWidth, window.innerHeight, (window.devicePixelRatio || 1) * this.ui.settings.sharpness);
+  }
+
+  // ---- The picture is gone ------------------------------------------------------------------------------
+
+  #lost(): void {
+    const { scene } = this.picture!;
+    this.#veiled = true;
+    const kept = { state: scene.save(), place: scene.place() };
+    this.saves.autosave();
+    this.picture = null;
+    let gone = false;
+    const again = (): void => {
+      if (gone) return;
+      gone = true;
+      const canvas = this.#canDraw();
+      away();
+      if (canvas === null) return;
+      void this.#load().then(() => {
+        const fresh = this.picture!.scene;
+        fresh.nth = kept.place.nth;
+        fresh.open(kept.state);
+        fresh.stand(kept.place);
+        this.ui.loaded();
+        this.#veiled = false;
+      });
+    };
+    const away = noPicture(this.#papers, 'lost', again);
+    this.#view.firstElementChild?.addEventListener('webglcontextrestored', again);
+    scene.stop();
+  }
+
+  // ---- What the papers want -------------------------------------------------------------------------------
+
+  #begin(nth: number): void {
+    const { scene } = this.picture!;
+    scene.begin(nth);
+    scene.stand(undefined);
+    this.saves.begin();
+    this.#play();
+    scene.greet();
+  }
+
+  #play(): void {
+    this.#playing = true;
+    this.#runs = 0;
+    this.#mentioned = false;
+    this.ui.notices.take('next');
+  }
+
+  /** When Sabri has said all he had to say about this one, there is another. */
+  #next(dt: number): void {
+    const { scene } = this.picture!;
+    this.#runs = scene.ear.verdict === 'quiet' ? this.#runs + dt : 0;
+    if (this.#mentioned || this.#runs < 7) return;
+    this.#mentioned = true;
+    const wave = (): void => this.ui.between(() => this.#begin(scene.nth + 1));
+    this.ui.notices.tell({ code: 'next', level: 'warn', text: ONCE.next }, [{ text: ONCE.another, do: wave }]);
+  }
+
+  #changed(game: Readonly<GameSettings>): void {
+    this.sound.volume(game.master);
+    this.#level = -1;
+    this.sound.level('interface', game.interface);
+    const { picture } = this;
+    if (picture === null) return;
+    picture.scene.brightness = game.brightness;
+    if (game.quality !== 'auto' && game.quality !== picture.stage.quality) void picture.stage.setQuality(game.quality);
+    this.#fit();
+  }
+
+  async #unlock(): Promise<void> {
+    // Escape and Shift are keys, too, but no browser takes them for a wish to hear something.
+    if (navigator.userActivation?.isActive === false) return;
+    const worked = await this.sound.unlock();
+    if (worked) this.ui.notices.take('mute');
+    if (worked || this.#muted) return;
+    this.#muted = true;
+    this.ui.notices.tell({ code: 'mute', level: 'aside', text: ONCE.mute });
+  }
+
+  #ear(): { at: Spot; ahead: Spot } {
+    const camera = this.picture?.stage.camera;
+    if (camera === undefined) return { at: [0, 1.6, 0], ahead: [0, 0, -1] };
+    return { at: camera.position.toArray(), ahead: camera.getWorldDirection(this.#ahead).toArray() };
+  }
+
+  // ---- Every frame -------------------------------------------------------------------------------------------
+
+  #input(dt: number): void {
+    const { picture, ui, input } = this;
+    if (picture === null || this.watching) {
+      input.frame(dt);
+      return;
+    }
+    picture.scene.frame(ui.covered ? 0 : dt);
+    if (input.pressed('pause')) ui.pause();
+  }
+
+  #sim(dt: number): void {
+    this.#desk.frame(dt);
+    const { picture, ui } = this;
+    if (picture === null) return;
+    // Behind the title the morning goes on without anybody. A pause stops it.
+    if (!ui.covered) {
+      picture.scene.step(dt);
+      this.#slate.step(dt, picture.scene);
+      this.#next(dt);
+    } else if (!this.#playing) picture.scene.idle(dt);
+    // Under a half open shutter one hears the street a little.
+    this.#hush(dt, !ui.covered ? 1 : this.#playing ? 0 : 0.45);
+  }
+
+  /** The world goes quiet behind a screen, and comes back with the shutter. */
+  #hush(dt: number, goal: number): void {
+    if (this.#level === goal) return;
+    const now = this.#level < 0 ? goal : this.#level + Math.sign(goal - this.#level) * dt / 0.25;
+    this.#level = Math.abs(goal - now) < dt / 0.25 ? goal : now;
+    for (const bus of WORLD) this.sound.level(bus, this.ui.settings[bus] * this.#level);
+  }
+
+  #show(dt: number): void {
+    const { picture, ui } = this;
+    if (picture !== null) {
+      const { player } = picture.scene;
+      const bent = this.#playing ? 0 : 1;
+      this.#bent = this.ui.settings.calm ? bent : this.#bent + (bent - this.#bent) * (1 - Math.exp(-dt / 0.2));
+      if (!this.watching) picture.scene.view(dt, this.#bent);
+      const { pointer, gestures } = player;
+      const hidden = ui.covered || ui.desk.finger.own !== null || this.watching || (!this.input.lock.held && this.input.cursor === null);
+      this.#cursor.show(dt, hidden ? null : pointer.at, !hidden && picture.scene.under !== null, gestures.busy);
+    }
+    ui.frame(dt);
+  }
+}
+
+/** The page with nothing but noises is made elsewhere and isn't in every build. */
+const LISTEN = Object.keys(import.meta.glob('../../listen.html', { query: '?raw' })).length > 0;
+
+/**
+ * Resolves when the graphics card has done what it was told. The first picture takes longest, and
+ * whoever goes on before that finds everything else in the browser waiting behind it, even the saves.
+ */
+async function drawn(gl: WebGL2RenderingContext): Promise<void> {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (fence === null) return;
+  gl.flush();
+  const began = performance.now();
+  while (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost() && performance.now() - began < 30_000) {
+    await new Promise((done) => setTimeout(done, 16));
+  }
+  gl.deleteSync(fence);
+}
+
+/** Lets the browser show what is there, also in a tab nobody looks at. */
+const breath = (): Promise<void> => new Promise((done) => {
+  setTimeout(done, 0);
+});

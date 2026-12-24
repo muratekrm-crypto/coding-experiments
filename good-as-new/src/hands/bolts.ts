@@ -8,7 +8,7 @@ import type { BoltPart, Spot } from './bay.ts';
 import { Loose, ballsOf } from './dish.ts';
 import type { Dish } from './dish.ts';
 import { GRAVITY, HAND, SPIN, TURN } from './feel.ts';
-import { clamp, soft } from './ease.ts';
+import { Wobble, clamp, soft } from './ease.ts';
 import { Thread } from './thread.ts';
 
 export type Where = 'hole' | 'rising' | 'ring' | 'loose' | 'entering';
@@ -24,6 +24,9 @@ export class Bolt {
   angle = 0;
   drawn = 0;
   readonly loose: Loose;
+  /** Degrees its head gives way to somebody who leans on what it holds. */
+  gives = 0;
+  readonly #twitch = new Wobble();
   /** The dish has heard it once. */
   rang = false;
   #time = 0;
@@ -65,12 +68,22 @@ export class Bolt {
     return into.copy(UP).transformDirection(this.part.hole.matrixWorld);
   }
 
+  /** Middle of a ring that lies on the bare hole, `above` metres over it. */
+  rim(above: number, into = new Vector3()): Vector3 {
+    return this.ring(above - Math.max(0, this.part.head / 2 - this.#thick), into);
+  }
+
+  /** Half of how thick the ring of its spanner is. It stands on what the head stands on. */
+  get #thick(): number {
+    return (0.0066 * this.spot.size) / 13 + 0.0004;
+  }
+
   /** Middle of the ring when the spanner sits on it, `drawn` metres out. */
   ring(drawn: number, into = new Vector3()): Vector3 {
-    const { hole, head, spot } = this.part;
+    const { hole, head } = this.part;
     hole.updateWorldMatrix(true, false);
-    // The ring is thicker than most heads and stands on what the head stands on.
-    return into.set(0, Math.max(head / 2, (0.0066 * spot.size) / 13 + 0.0004) + drawn, 0).applyMatrix4(hole.matrixWorld);
+    // The ring is thicker than most heads.
+    return into.set(0, Math.max(head / 2, this.#thick) + drawn, 0).applyMatrix4(hole.matrixWorld);
   }
 
   rise(seconds: number): void {
@@ -78,6 +91,18 @@ export class Bolt {
     this.#time = 0;
     this.#lasts = seconds;
     this.#from = this.angle;
+  }
+
+  /** On its way in it turns round and comes out again. Gives the seconds that takes. */
+  turnBack(): number {
+    const far = this.drawn / this.travel;
+    // How long ago it would have set out from the bottom, to be there now.
+    const t = (Math.sqrt(0.45 ** 2 + 4 * 0.55 * far) - 0.45) / (2 * 0.55);
+    this.where = 'rising';
+    this.#time = t * this.#lasts;
+    this.#from = this.angle - SPIN.turns * Math.PI * 2 * far;
+    this.#grab.left = 0;
+    return (1 - t) * this.#lasts;
   }
 
   enter(seconds: number): void {
@@ -120,6 +145,23 @@ export class Bolt {
     loose.spin.copy(spin);
     dish.things.add(loose);
     return time;
+  }
+
+  /** As it was found: in its hole, however tight, or in the dish at `at`. */
+  recall(turn: number, stripped: boolean, dish: Dish, at: Vector3): void {
+    const { thread, loose } = this;
+    dish.things.delete(loose);
+    Object.assign(thread, { turn, stripped, load: 0 });
+    this.seats = TURN.seated;
+    [this.angle, this.drawn] = [0, 0];
+    this.#grab.left = 0;
+    this.where = turn > 0 ? 'hole' : 'loose';
+    if (turn > 0) return;
+    loose.put(at, new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
+    loose.velocity.set(0, 0, 0);
+    loose.spin.set(0, 0, 0);
+    this.rang = true;
+    dish.things.add(loose);
   }
 
   /** One frame of what it does alone. Says when it is all the way out or in. */
@@ -178,7 +220,8 @@ export class Bolt {
       return;
     }
     hole.updateWorldMatrix(true, false);
-    new Matrix4().compose(new Vector3(0, this.drawn, 0), new Quaternion().setFromAxisAngle(UP, this.angle), one)
+    const twitch = this.#twitch.step(dt, this.gives, 11, 0.2) * (Math.PI / 180);
+    new Matrix4().compose(new Vector3(0, this.drawn, 0), new Quaternion().setFromAxisAngle(UP, this.angle + twitch), one)
       .premultiply(hole.matrixWorld).decompose(object.position, object.quaternion, new Vector3());
     if (this.where === 'entering') this.#arrive(dt);
   }

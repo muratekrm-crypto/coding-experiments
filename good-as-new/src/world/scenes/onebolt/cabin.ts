@@ -1,0 +1,146 @@
+/**
+ * The inside of the car as one sees it with an arm through the window. The pack's own dashboard is
+ * made for a car that drives past; here one looks at it for a quarter of the game, so the wheel and
+ * the dials are made anew and the rest gets what a dashboard has.
+ */
+import { BufferAttribute, BufferGeometry, Mesh, Object3D } from 'three';
+import type { Model } from '../../../hands/model.ts';
+import type { Signals } from '../../../sim/index.ts';
+import { all, block, cut, ring, tube, turned } from '../../corner/shape.ts';
+import type { P3, Shape } from '../../corner/shape.ts';
+import { craftIndex } from '../../render/craft.ts';
+import type { Stage } from '../../render/stage.ts';
+import { facing } from './facing.ts';
+
+const WHEEL = { at: [-0.34, 0.85, -0.154], tilt: 56.4, r: 0.197 } as const;
+const DIALS: readonly P3[] = [[-0.41, 0.905, -0.3135], [-0.27, 0.905, -0.3135]];
+/** Everything of the pack in here that isn't soft goes: wheel, dials, needles. */
+const GONE = { low: [-0.56, 0.63, -0.325], high: [-0.125, 1.045, -0.04] } as const;
+
+/** What is left of the pack's cabin. */
+function rest(model: Model): BufferGeometry {
+  const whole = model.geometry('cabin');
+  const [position, mat] = [whole.getAttribute('position'), whole.getAttribute('mat')];
+  const index = whole.index!;
+  const soft = craftIndex('vinyl');
+  const goes = (v: number): boolean => mat.getX(v) !== soft && [position.getX(v), position.getY(v), position.getZ(v)]
+    .every((x, k) => x > GONE.low[k]! && x < GONE.high[k]!);
+  const kept: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    if (!corners.every(goes)) kept.push(...corners);
+  }
+  const geometry = new BufferGeometry();
+  for (const [name, attribute] of Object.entries(whole.attributes)) geometry.setAttribute(name, attribute);
+  return geometry.setIndex(new BufferAttribute(new Uint32Array(kept), 1));
+}
+
+function wheel(): Shape {
+  const { r } = WHEEL;
+  const around = (radius: number, from: number, to: number, n: number, y = 0): P3[] =>
+    Array.from({ length: n }, (_, i) => {
+      const a = from + ((to - from) * i) / (n - 1);
+      return [Math.sin(a) * radius, y, Math.cos(a) * radius];
+    });
+  const whole = around(r, 0, Math.PI * 2, 65).slice(0, 64);
+  // Hollows for the fingers, on the inside where one doesn't see them and feels them.
+  const rim = tube(whole, (t) => 0.0098 + 0.0006 * Math.sin(t * Math.PI * 2 * 48), { segments: 12, steps: 3, loop: true }).of('bakelite', 'cream', 0.25);
+  const spoke = (side: 1 | -1): Shape => tube([[side * 0.03, -0.022, -0.004], [side * 0.09, -0.021, -0.012], [side * (r - 0.003), -0.001, -0.02]],
+    (t) => 0.0125 - 0.003 * t, { segments: 12, steps: 8, flat: 0.5 }).of('bakelite', 'cream', 0.25);
+  // The ring one blows the horn with: half a circle, towards the driver's knees.
+  const horn = tube(around(0.118, -1.72, 1.72, 28, -0.012), 0.0031, { segments: 8, steps: 3 }).of('chrome', 'chrome');
+  const foot = (a: number): Shape => tube([[0, -0.02, 0], [Math.sin(a) * 0.118, -0.012, Math.cos(a) * 0.118]], 0.0026, { segments: 6 }).of('chrome', 'chrome');
+  const hub = all(
+    turned([[0.05, -0.085], [0.046, -0.04], [0.039, -0.026], [0.032, -0.014], [0.029, -0.012]], { segments: 36 }).of('bakelite', 'cream', 0.25),
+    turned([[0.029, -0.014], [0.0285, -0.008], [0.026, -0.0065], [0.0245, -0.0075]], { segments: 36 }).of('chrome', 'chrome'),
+    turned([[0.025, -0.009], [0.018, -0.0062], [0, -0.0045]], { segments: 32 }).of('resin', 'tomato', 0.4),
+  );
+  // A bird, small and round, as on the front of the car.
+  const bird = cut([[-0.012, 0.002], [-0.009, -0.006], [0.001, -0.0085], [0.0085, -0.004], [0.0095, 0.002], [0.014, 0.0045], [0.0085, 0.0065], [0.005, 0.0085], [0.001, 0.004]], 0.002, { round: 0.0006 })
+    .at(0, 0, 0, 90, 0, 0).at(0, -0.004, 0).of('chrome', 'chrome');
+  return all(rim, spoke(1), spoke(-1), horn, foot(-1.45), foot(1.45), hub, bird).at(0, 0, 0, WHEEL.tilt).at(...WHEEL.at);
+}
+
+/** `from` and `to` in degrees, clockwise from straight up. */
+const SWEEP = { from: -125, to: 125 } as const;
+
+function dial(red: readonly [number, number]): Shape {
+  const marks: Shape[] = [];
+  const mark = (a: number, long: number, wide: number, colour: 'ink' | 'red', r = 0.0445): void => {
+    marks.push(block(wide, long, 0.0009, { round: 0, bow: 0 }).at(0, r - long / 2, 0.0012).at(0, 0, 0, 0, 0, -a).of('paper', colour));
+  };
+  for (let i = 0; i <= 20; i++) {
+    const share = i / 20;
+    const a = SWEEP.from + (SWEEP.to - SWEEP.from) * share;
+    mark(a, i % 4 === 0 ? 0.0105 : 0.0055, i % 4 === 0 ? 0.0021 : 0.0011, 'ink');
+    if (share >= red[0] && share <= red[1]) mark(a, 0.0028, 0.0075, 'red', 0.0482);
+  }
+  return all(
+    facing([[0.0495, 0.0015], [0.052, 0.0062], [0.0555, 0.0066], [0.0585, 0.003], [0.059, -0.012]], { segments: 48 }).of('chrome', 'chrome'),
+    facing([[0, 0.0008], [0.05, 0.0004]], { segments: 40, round: 0 }).of('enamel', 'cream'),
+    ...marks,
+  );
+}
+
+const needle = (): Shape => all(
+  cut([[-0.0016, -0.012], [0.0016, -0.012], [0.0007, 0.0375], [-0.0007, 0.0375]], 0.0012, { round: 0.0003 }).at(0, 0, 0.003).of('paint', 'red'),
+  facing([[0, 0.0062], [0.0045, 0.0055], [0.006, 0.003], [0.006, 0.001]], { segments: 18 }).of('bakelite', 'bakelite_black'),
+);
+
+/** What a dashboard has: a bright line along its edge, a wireless, a box for gloves that never held any. */
+function trimmings(): Shape {
+  const edge: P3[] = [[-0.678, 0.7625, -0.3435], [-0.408, 0.7805, -0.3435], [-0.136, 0.7905, -0.3435], [0.136, 0.7905, -0.3435], [0.408, 0.7805, -0.3435], [0.678, 0.7625, -0.3435]];
+  const line = tube(edge, 0.0031, { segments: 8, steps: 4 }).of('chrome', 'chrome');
+  const round = (x: number, y: number, r: number): Shape => facing([[0, 0.016], [r * 0.8, 0.0155], [r, 0.012], [r, 0]], { segments: 22 }).at(x, y, -0.34).of('bakelite', 'cream', 0.2);
+  const radio = all(
+    block(0.2, 0.062, 0.012, { round: 0.004, bow: 0 }).at(0, 0.86, -0.336).of('bakelite', 'bakelite_brown', 0.2),
+    block(0.112, 0.03, 0.006, { round: 0.002, bow: 0 }).at(0, 0.866, -0.3315).of('enamel', 'cream'),
+    block(0.0016, 0.024, 0.002, { round: 0, bow: 0 }).at(-0.018, 0.866, -0.3278).of('paint', 'red'),
+    ...Array.from({ length: 9 }, (_, i) => block(0.0011, i % 2 === 0 ? 0.0085 : 0.005, 0.0012, { round: 0, bow: 0 }).at(-0.044 + i * 0.011, 0.8745, -0.3282).of('paper', 'ink')),
+    round(-0.078, 0.862, 0.0125), round(0.078, 0.862, 0.0125),
+  );
+  const lid = ring(1, 4, Math.PI / 4).map(([x, y]): readonly [number, number] => [x * 0.155 * Math.SQRT1_2 * 1.42, y * 0.045 * Math.SQRT1_2 * 1.42]);
+  const gloves = all(
+    cut(lid, 0.008, { round: 0.003, corner: 0.012 }).at(0.42, 0.845, -0.338).of('vinyl', 'oil_black'),
+    facing([[0, 0.012], [0.006, 0.011], [0.0085, 0.006], [0.0085, 0]], { segments: 18 }).at(0.42, 0.868, -0.333).of('chrome', 'chrome'),
+  );
+  return all(line, radio, gloves);
+}
+
+export class Cabin {
+  readonly #needles: readonly Object3D[];
+  readonly #at = [0, 0];
+  #time = 0;
+
+  constructor(stage: Stage, body: Model) {
+    const metal = stage.materials.set();
+    const home = new Object3D();
+    home.name = 'cabin';
+    const slots = stage.materials.set({ slots: body.pack.slots });
+    home.add(new Mesh(rest(body), slots));
+    home.add(new Mesh(all(
+      wheel(), trimmings(), ...DIALS.map((at, i) => dial(i === 0 ? [0.8, 1] : [0, 0.1]).at(...at)),
+    ).geometry(), metal));
+    const hand = needle().geometry();
+    this.#needles = DIALS.map((at) => {
+      const one = new Object3D();
+      one.position.set(...at);
+      one.add(new Mesh(hand, metal));
+      home.add(one);
+      return one;
+    });
+    stage.join(home, { still: false });
+  }
+
+  /** The petrol wakes up with the key. Nothing here says what is wrong. */
+  step(dt: number, on: boolean, { shake }: Signals): void {
+    this.#time += dt;
+    const goals = [0, on ? 0.42 : 0];
+    this.#needles.forEach((one, i) => {
+      this.#at[i]! += (goals[i]! - this.#at[i]!) * (1 - Math.exp(-dt / 0.45));
+      const shivers = shake.amp * 0.02 * Math.sin(this.#time * (31 + i * 7)) * Math.sin(this.#time * 13);
+      const share = Math.max(0, this.#at[i]! + (i === 0 ? Math.abs(shivers) : shivers));
+      one.rotation.z = -((SWEEP.from + (SWEEP.to - SWEEP.from) * share) * Math.PI) / 180;
+    });
+  }
+}

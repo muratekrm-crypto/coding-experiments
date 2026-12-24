@@ -58,13 +58,22 @@ export class Belt {
   readonly #wide: number;
   readonly #thick: number;
   readonly #z: number;
-  /** How deep a thumb is in the upper piece, and where on it. */
+  /** How deep a finger is in the upper piece, and which way it pushes. */
   readonly #dent = new Wobble();
+  readonly push = new Vector3(0, -1, 0);
   readonly #hum = new Wobble();
   dented = 0;
   tight = 1;
+  /** Metres the finger has it out of its line now. */
+  get depth(): number {
+    return this.#dent.value;
+  }
+
   /** How far the loose end stands off towards the player. */
   off = 0;
+  /** Metres it has run round, and how far it whips about between the pulleys while it does. */
+  went = 0;
+  whip = 0;
 
   constructor(stage: Stage, still: readonly [Round, Round], end: Round, { long, wide, thick, z }: { long: number; wide: number; thick: number; z: number }) {
     this.#rounds = [still[0], still[1], end];
@@ -100,10 +109,11 @@ export class Belt {
   }
 
   step(dt: number): void {
-    const { least, most, calm } = BELT.hum;
-    const beat = mix(least, most, clamp(this.tight / 2, 0, 1));
+    const { least, most, calm, rings } = BELT.hum;
+    const taut = clamp(this.tight / 2, 0, 1);
+    const beat = mix(least, most, taut);
     this.#dent.step(dt, this.dented, this.dented > 0 ? 9 : beat, this.dented > 0 ? 0.8 : calm);
-    this.#hum.step(dt, 0, beat, calm);
+    this.#hum.step(dt, 0, beat, mix(calm, rings, taut));
     this.draw();
   }
 
@@ -111,31 +121,51 @@ export class Belt {
   top(share: number, into = new Vector3()): Vector3 {
     const all = pieces(this.#rounds);
     const { at } = this.#along(all, 1, share);
-    return into.set(at.x, at.y + this.#thick / 2, this.#z + this.off * share);
+    return into.set(at.x, at.y + this.#thick / 2, at.z + this.#z + this.off * share);
   }
 
-  #along(all: readonly Piece[], i: number, t: number): { at: Vector2; out: Vector2 } {
+  #along(all: readonly Piece[], i: number, t: number): { at: Vector3; out: Vector3 } {
     const { from, to } = all[i]!;
     const way = to.clone().sub(from);
     const far = Math.max(1e-6, way.length());
     way.divideScalar(far);
-    const out = new Vector2(way.y, -way.x);
-    // What it has too much hangs mostly in the upper piece, and more where there is more room.
-    const free = this.slack * [0.22, 0.56, 0.22][i]!;
-    const hang = Math.sqrt((3 * far * free) / 8 + (3 * free * free) / 8);
-    const at = from.clone().lerp(to, t);
-    const sag = hang * 4 * t * (1 - t);
+    const out = new Vector3(way.y, -way.x, 0);
+    // What it has too much hangs mostly in the upper piece, and more where there is more room. A finger takes it up.
+    const taken = clamp(Math.abs(this.#dent.value) / BELT.takes, 0, 1);
+    const free = this.slack * [0.22, 0.56, 0.22][i]! * (1 - taken);
+    const hang = Math.sqrt((3 * far * free) / 8 + (3 * free * free) / 8) * BELT.shows;
+    const line = from.clone().lerp(to, t);
+    const at = new Vector3(line.x, line.y, 0);
+    // Long before it is off its pulleys it is too long to be straight.
+    const loose = BELT.sags * clamp(1 - this.tight / BELT.straight, 0, 1) * (1 - taken) * [0.4, 1, 0.4][i]!;
+    const sag = (hang + loose) * 4 * t * (1 - t);
     // The upper one hangs inwards, the others are pushed out by the stiffness of the rubber.
     if (i === 1) at.y -= sag;
-    else if (i === 2) at.addScaledVector(out, sag * 0.9).add(new Vector2(0, -sag * 0.5));
+    else if (i === 2) at.addScaledVector(out, sag * 0.9).add(new Vector3(0, -sag * 0.5, 0));
     else at.addScaledVector(out, sag * 0.4);
     if (i === 1) {
       const { at: where } = BELT;
       const tent = t < where ? t / where : (1 - t) / (1 - where);
-      at.y -= this.#dent.value * (1 - (1 - tent) ** 1.35);
+      at.addScaledVector(this.push, this.#dent.value * (1 - (1 - tent) ** 1.35));
     }
     at.addScaledVector(out, this.#hum.value * Math.sin(Math.PI * t) * [0.6, 1, 0.8][i]!);
+    if (this.whip > 0) {
+      // A wave that goes along with it, on one that stands. Neither fits into the other, so it never repeats.
+      const wave = Math.sin(this.went * 17 + i * 2) * 0.7 + Math.sin(this.went * 29 - Math.PI * 2 * t) * 0.4;
+      at.addScaledVector(out, this.whip * BELT.whips * Math.sin(Math.PI * t) * [0.5, 1, 0.8][i]! * wave);
+    }
     return { at, out };
+  }
+
+  /** Goes on by so many metres. */
+  run(metres: number): void {
+    this.went = (this.went + metres) % (this.#long * 1000);
+    const uv = this.mesh.geometry.getAttribute('uv') as BufferAttribute;
+    for (let i = 0; i < RINGS; i++) {
+      const u = alongRing(i, this.#long, this.went);
+      for (let v = i * SECTION.length * 2; v < (i + 1) * SECTION.length * 2; v++) uv.setX(v, u);
+    }
+    uv.needsUpdate = true;
   }
 
   draw(): void {
@@ -153,7 +183,7 @@ export class Belt {
       for (let k = 1; k <= FREE; k++) {
         const t = k / (FREE + 1);
         const { at } = this.#along(all, i, t);
-        line.push(new Vector3(at.x, at.y, this.#z + this.off * (i === 1 ? t : i === 2 ? 1 - t : 0)));
+        line.push(at.setZ(at.z + this.#z + this.off * (i === 1 ? t : i === 2 ? 1 - t : 0)));
       }
     });
     const position = this.mesh.geometry.getAttribute('position') as BufferAttribute;
@@ -177,6 +207,12 @@ export class Belt {
   }
 }
 
+/** Where the picture of the rubber is at a ring. There and back, so that it has no seam. */
+function alongRing(i: number, long: number, went: number): number {
+  const share = (((i / RINGS - went / long) % 1) + 1) % 1;
+  return Math.abs(share * 2 - 1) * long * 0.5;
+}
+
 function ribbon(long: number, wide: number, thick: number): BufferGeometry {
   const sides = SECTION.length;
   const count = RINGS * sides * 2;
@@ -188,17 +224,17 @@ function ribbon(long: number, wide: number, thick: number): BufferGeometry {
   const mask = new Uint8Array(count * 4);
   const index: number[] = [];
   for (let i = 0; i < RINGS; i++) {
-    // There and back, so that the pattern has no seam.
-    const u = Math.abs(((i * 2) / RINGS) - 1) * long * 0.5;
+    const u = alongRing(i, long, 0);
     for (let k = 0; k < sides; k++) {
       for (let j = 0; j < 2; j++) {
         const v = (i * sides + k) * 2 + j;
         uv.set([u, (k + j) * (wide + thick) * 0.4], v * 2);
-        mat.set(BELT.skin, v * 4);
-        mask.set([170, k === 0 ? 40 : 90, k > 2 ? 90 : 60, 0], v * 4);
+        mat.set(k === 0 ? BELT.back : BELT.skin, v * 4);
+        // As even as it is: spots on it would stand still while it runs.
+        mask.set(k === 0 ? [255, 0, 40, 0] : [170, 90, k > 2 ? 90 : 60, 0], v * 4);
       }
       const [a, b] = [(i * sides + k) * 2, (((i + 1) % RINGS) * sides + k) * 2];
-      index.push(a, a + 1, b, b, a + 1, b + 1);
+      index.push(a, b, a + 1, b, b + 1, a + 1);
     }
   }
   geometry.setAttribute('uv', new BufferAttribute(uv, 2));

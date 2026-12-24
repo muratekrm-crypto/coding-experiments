@@ -66,6 +66,8 @@ export class Rig implements View {
   readonly look = { yaw: 0, pitch: 0 };
   /** Other things may shake the camera with this, in metres. It never goes further than the player allows. */
   readonly shake = new Vector3();
+  /** Something small may make the picture narrower for as long as one looks at it. 1 is as it was, a half shows it twice as large. */
+  lens = 1;
 
   /** What the camera shows. */
   readonly eye = new Vector3();
@@ -249,7 +251,7 @@ export class Rig implements View {
     this.eye.copy(this.#base.eye).add(moved);
     this.yaw = this.#base.yaw + this.#followYaw.value;
     this.pitch = clamp(this.#base.pitch + this.#followPitch.value + dip * NOD * settings.shake, -Math.PI / 2, Math.PI / 2);
-    this.fov = this.#base.fov;
+    this.fov = this.lens === 1 ? this.#base.fov : (2 * Math.atan(Math.tan((this.#base.fov * RAD) / 2) * this.lens)) / RAD;
   }
 
   apply(camera: PerspectiveCamera): void {

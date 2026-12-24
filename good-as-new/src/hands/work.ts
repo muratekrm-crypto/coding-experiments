@@ -15,7 +15,7 @@ import { Wobble, clamp, mix, soft } from './ease.ts';
 import { CRACK, GIVE, HAND, HURRY, LEARN, LINE, LOAD, PULL, SAVES, SPIN, SWING, TURN, TURNS } from './feel.ts';
 import type { Flecks } from './flecks.ts';
 import { goal } from './job.ts';
-import type { Goal, Job } from './job.ts';
+import type { Goal, Hint, Job } from './job.ts';
 import type { Limb, Side } from './limb.ts';
 import type { Sense } from './line.ts';
 import { ringOf } from './spanner.ts';
@@ -35,6 +35,8 @@ const FETCHING = { right: { angle: -50, lean: [0, 0.3, 0.3] }, left: { angle: 15
 /** The rules of the game. `false` when the car says no. */
 export interface Machine {
   turn(bolt: string, to: number): boolean;
+  /** How it is by the rules: 0 out, 1 right. */
+  bolt(id: string): { readonly turn: number; readonly stripped: boolean };
 }
 
 /** What the player wants of the bolt in hand, from the press on. */
@@ -89,6 +91,16 @@ interface Task {
   shift: number;
   /** May come all the way out in this pull. */
   fresh: boolean;
+  /** This press has run it in and does no more than that. Making it fast is a pull of its own. */
+  spent: boolean;
+  /** What the pull has turned out to mean. */
+  sense: Sense | null;
+  /** The press was on an empty hole, so its bolt is brought, unless the pull undoes. */
+  errand: boolean;
+  /** The press was on the bolt in the dish. Then the way it goes is the way back, and no pull. */
+  lying: boolean;
+  /** Let go of before the ring sat, or right after. What was pulled by then still counts. */
+  owed: boolean;
 }
 
 export interface Note {
@@ -107,6 +119,10 @@ export class Work {
   time = 0;
   /** Bolts done so far. A hand gets quicker by it. */
   done = 0;
+  /** The player is where these hands can work, or on the way there. */
+  here = true;
+  /** The hands are there, too. Until then whatever they are asked for has to wait. */
+  out = true;
   /** For the eye: how far it is pushed, and a blow it should feel, 0 to 1. */
   readonly push = new Vector3();
   blow = 0;
@@ -141,6 +157,10 @@ export class Work {
   #load = 0;
   readonly #pull = new Vector3();
   #strained = false;
+  /** When somebody pressed last. */
+  #since = 0;
+  /** Metres the hand has slid along the shaft, a little behind the cursor. */
+  #slid = 0;
   #loosened = 0;
 
   constructor(bay: Bay, limb: (side: Side, caught: (size: number) => void) => Limb, flecks: Flecks, foley: Foley, machine: Machine) {
@@ -189,6 +209,42 @@ export class Work {
     return (1 - SAVES * this.skill) * (1 - HURRY.each * Math.min(HURRY.most, this.#orders.length));
   }
 
+  /** Forgets what was going on and finds every bolt as the rules have it. */
+  recall(): void {
+    this.#leaveJob();
+    this.#task = null;
+    this.#orders.length = 0;
+    this.#aim = this.#gone = null;
+    this.#pull.set(0, 0, 0);
+    this.#load = 0;
+    this.bolts.forEach((bolt, i) => {
+      const { turn, stripped } = this.#machine.bolt(bolt.spot.id);
+      bolt.recall(turn, stripped, this.dish, new Vector3(Math.cos(i * 2.4), 0, Math.sin(i * 2.4)).multiplyScalar(0.026).setY(0.036 + 0.012 * i));
+    });
+    // What lies in the dish has come to rest long ago.
+    for (let t = 0; t < 1.2; t += 1 / 60) this.dish.step(1 / 60);
+    this.pocket();
+  }
+
+  /** Lets go of everything there was to do. */
+  drop(): void {
+    this.#orders.length = 0;
+    this.#leaveTask();
+    this.#aim = null;
+  }
+
+  /** Nobody sees the hands: whatever they still had is where it belongs, and they begin anew from where they rest. */
+  pocket(): void {
+    this.drop();
+    this.#leaveJob();
+    this.#idle = HAND.lingers;
+    this.#take('right');
+    for (const limb of Object.values(this.limbs)) {
+      this.#rest(limb, this.#goal);
+      limb.put(this.#goal);
+    }
+  }
+
   get busy(): boolean {
     return this.#task !== null || this.#orders.length > 0 || this.#job !== null;
   }
@@ -206,18 +262,26 @@ export class Work {
     return this.#load;
   }
 
+  /** The bolt a ring is held over, ready to go down. */
+  get over(): Bolt | null {
+    return this.bolts.find(({ spot: { id } }) => this.#task === null && this.limb.to === `ready ${id}`) ?? null;
+  }
+
   /** Whether something still pulls at what this bolt holds, so it won't spin out in one go. */
   holds: (bolt: Bolt) => boolean = () => false;
+
+  /** What this bolt holds is set by hand before it is made fast. So by itself it goes in no further than that still moves. */
+  sets: (bolt: Bolt) => boolean = () => false;
 
   /** What this bolt goes into isn't there. */
   away: (bolt: Bolt) => boolean = () => false;
 
   /** Fills in where the bare hand waits, while the cursor is on something it could take hold of. */
-  hint: ((into: Goal) => void) | null = null;
+  hint: Hint | null = null;
 
-  /** The way out of the bolt in hand and the way its handle points, as they are now. */
-  handle(): { out: Vector3; along: Vector3 } {
-    return { out: this.#goal.out, along: this.#goal.along };
+  /** The way the handle of a bolt points in the middle of its arc. What a pull means is measured against that. */
+  middle(bolt: Bolt): Vector3 {
+    return alongAt(bolt.out(), mix(...this.gripOn(bolt).arc, 0.5));
   }
 
   /** Where the cursor is, every frame. */
@@ -229,15 +293,17 @@ export class Work {
     this.#aim = aim;
   }
 
-  /** Takes hold of a bolt. From now on `wish` says how it is pulled. */
-  grab(bolt: Bolt): void {
+  /** Takes hold of a bolt, or of the one that is `lying` in the dish. From now on `wish` says how it is pulled. */
+  grab(bolt: Bolt, lying = false): void {
     this.#orders.length = 0;
+    this.#since = this.time;
     this.#wish = { pull: 0, speed: 0, strain: 0 };
     this.#strained = false;
+    this.#slid = 0;
     const now = this.#task;
-    if (now !== null && now.bolt === bolt && now.order === null && !now.asked) Object.assign(now, { held: true, asked: true });
-    else if (now !== null && now.bolt === bolt && now.phase === 'on' && now.order === null) Object.assign(now, { held: true, from: 0, best: 0, shift: 0 });
-    else this.#begin(bolt, null);
+    if (now !== null && now.bolt === bolt && now.order === null && !now.asked) Object.assign(now, { held: true, asked: true, lying });
+    else if (now !== null && now.bolt === bolt && now.phase === 'on' && now.order === null) Object.assign(now, { held: true, from: 0, best: 0, shift: 0, spent: false, sense: null, owed: false });
+    else Object.assign(this.#begin(bolt, null), { lying });
   }
 
   wish(wish: Wish): void {
@@ -246,7 +312,12 @@ export class Work {
 
   /** Lets go. Whatever has begun ends in a way that makes sense. */
   release(): void {
-    if (this.#task !== null) this.#task.held = false;
+    const task = this.#task;
+    if (task === null) return;
+    task.held = false;
+    const { phase, time } = task;
+    // A loose bolt swings as soon as the ring is on it, so the end of a quick pull may well come then.
+    task.owed = (phase === 'go' || ((phase === 'on' || phase === 'swing') && time < PULL.owed)) && this.#meant(task) !== null;
   }
 
   /**
@@ -258,9 +329,9 @@ export class Work {
     if (task === null || task.order !== null) return;
     const { bolt, bolt: { where, thread } } = task;
     task.held = false;
-    const done = sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) : where === 'hole' && thread.turn > LINE.tight - 0.02;
+    const done = task.spent || (sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) : where === 'hole' && thread.turn > LINE.tight - 0.02);
     if (done) return;
-    if (sense === 'do up' && where === 'entering') bolt.seats = LINE.tight;
+    if (sense === 'do up' && where === 'entering' && !this.sets(bolt)) bolt.seats = LINE.tight;
     // Pulled a little the wrong way on the way there, or let go of already.
     if (task.phase === 'swing' && sense === 'do up') this.#next(task, 'on');
     if (task.phase === 'back') this.#orders.unshift({ bolt, sense });
@@ -272,8 +343,8 @@ export class Work {
   order(order: Order): void {
     const { bolt, sense } = order;
     const loose = bolt.in && this.holds(bolt) && bolt.thread.turn < TURN.seated;
-    // What is that far already is left alone.
-    if (sense === 'undo' ? !bolt.in || loose : bolt.where === 'hole' && bolt.thread.turn > LINE.tight - 0.02) return;
+    // What is that far already is left alone. Only an empty hole says that it is one.
+    if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || loose : bolt.where === 'hole' && bolt.thread.turn > LINE.tight - 0.02) return;
     this.#orders.push(order);
   }
 
@@ -282,7 +353,7 @@ export class Work {
     this.#leaveTask();
     this.#orders.length = 0;
     this.#job = job;
-    this.#take('right');
+    this.#take(job.side ?? 'right');
     this.limb.tool(null);
   }
 
@@ -307,8 +378,8 @@ export class Work {
     this.#blowIn = { left: 2 / 60, much };
   }
 
-  crumbs(at: Vector3, count: number): void {
-    this.#flecks.fall(at, count);
+  crumbs(at: Vector3, count: number, coarse = 1): void {
+    this.#flecks.fall(at, count, null, coarse);
   }
 
   #leaveJob(): void {
@@ -325,9 +396,18 @@ export class Work {
   step(dt: number): void {
     this.time += dt;
     this.#stepBolts(dt);
-    if (this.#task === null && this.#orders.length > 0) this.#begin(this.#orders[0]!.bolt, this.#orders.shift()!);
     this.#pull.set(0, 0, 0);
     this.#load = 0;
+    if (this.out) this.#stepHands(dt);
+    for (const bolt of this.bolts) bolt.place(dt, { at: this.limb.carried.at, turned: this.limb.turned }, this.bay.dish.position);
+    this.#shake(dt);
+    this.dish.step(dt);
+    this.#flecks.step(dt);
+    this.#listen();
+  }
+
+  #stepHands(dt: number): void {
+    if (this.#task === null && this.#orders.length > 0) this.#begin(this.#orders[0]!.bolt, this.#orders.shift()!);
     const to = this.#goal;
     to.fingers = null;
     let where: string;
@@ -346,11 +426,6 @@ export class Work {
     this.#loosened = Math.max(0, this.#loosened - dt * 1.6);
     this.limb.go(dt, to, where, { quick: this.quick, strain: this.#task?.phase === 'on' ? this.#wish.strain : 0, loosened: this.#loosened });
     this.#goOther(dt);
-    for (const bolt of this.bolts) bolt.place(dt, { at: this.limb.carried.at, turned: this.limb.turned }, this.bay.dish.position);
-    this.#shake(dt);
-    this.dish.step(dt);
-    this.#flecks.step(dt);
-    this.#listen();
   }
 
   #stepBolts(dt: number): void {
@@ -369,7 +444,7 @@ export class Work {
           this.#next(mine, 'flick');
         } else {
           this.#toss(bolt, bolt.out().multiplyScalar(bolt.pop));
-          if (mine !== null) this.#finish(mine);
+          if (mine !== null) this.#empties(mine);
         }
       } else {
         this.foley.bolt.seat(size, bolt.at.toArray());
@@ -382,6 +457,8 @@ export class Work {
           mine.from = this.#wish.round === undefined ? this.#wish.pull + clamp(-this.#wish.pull, 0, pullFor(TURN.right)) : 0;
           mine.shift = this.#wish.round?.angle ?? 0;
           mine.best = 0;
+          mine.spent = this.sets(bolt);
+          mine.errand = false;
         }
       }
     }
@@ -389,27 +466,27 @@ export class Work {
 
   // ---- A bolt -----------------------------------------------------------------------------------
 
-  #begin(bolt: Bolt, order: Order | null): void {
+  #begin(bolt: Bolt, order: Order | null): Task {
     this.#leaveJob();
     this.#leaveTask(bolt);
     this.#take(this.sideOf(bolt));
     const task: Task = {
-      bolt, order, phase: 'go', time: 0, held: true, asked: true, down: false, from: 0, jump: null, tight: 0, turned: 0, lifted: false, full: false, best: 0, strokes: 0, shift: 0, fresh: true,
+      bolt, order, phase: 'go', time: 0, held: true, asked: true, down: false, from: 0, jump: null, tight: 0, turned: 0, lifted: false, full: false, best: 0, strokes: 0, shift: 0, fresh: true, spent: false, sense: null, errand: !bolt.in, lying: false, owed: false,
     };
-    if (bolt.where === 'ring') task.phase = 'carry';
+    if (!bolt.in && order?.sense === 'undo') this.#gone = bolt;
+    else if (bolt.where === 'ring') task.phase = 'carry';
     else if (!bolt.in) task.phase = 'fetch';
-    else if (!this.#at(bolt)) this.#angle = this.#restAngle(bolt);
+    else if (this.limb.to === `on ${bolt.spot.id}` ? order === null && !this.#free(bolt) : order !== null || this.limb.to !== `ready ${bolt.spot.id}`) {
+      // Where the ring sits it stays, as long as a pull has room. If not it is set anew now, before anybody pulls: later the hand would go against them.
+      this.#angle = this.#starts(this.gripOn(bolt), order?.sense);
+    }
     this.#ring.value = this.#angle;
     this.#ring.velocity = 0;
     this.#task = task;
     this.limb.tool(bolt.spot.size);
     // What the hand answers with in the very frame of the press.
     this.#goal.closed = 1.12;
-  }
-
-  /** Whether the handle is on this bolt already, or over it. */
-  #at({ spot: { id } }: Bolt): boolean {
-    return this.limb.to === `ready ${id}` || this.limb.to === `on ${id}`;
+    return task;
   }
 
   /** Leaves the bolt in hand in a state that makes sense. */
@@ -434,14 +511,67 @@ export class Work {
     task.down = false;
   }
 
-  /** Share of its arc at which the handle begins: with room for the way it will most likely go. */
-  #starts({ where, thread }: Bolt): number {
-    return where === 'hole' && thread.turn > 0.9 && !thread.stripped ? 0.12 : 0.78;
+  /** Angle at which the handle begins: at one end for a way that is known, and with room for both for a person. */
+  #starts({ arc }: Grip, sense: Sense | null = null): number {
+    return mix(...arc, sense === null ? 0.5 : PULL.starts[sense]);
   }
 
-  /** The same in degrees. */
-  #restAngle(bolt: Bolt): number {
-    return mix(...this.gripOn(bolt).arc, this.#starts(bolt));
+  /** Whether the handle, as it lies, has room both ways. */
+  #free(bolt: Bolt): boolean {
+    const [low, high] = this.gripOn(bolt).arc;
+    return Math.abs((this.#ring.value - low) / (high - low) - 0.5) < PULL.room;
+  }
+
+  /** What a pull that has gone on for a dozen pixels means, or null while it could be either. */
+  #meant(task: Task): Sense | null {
+    if (task.order !== null || !task.asked || this.#wish.round !== undefined || (task.lying && (task.errand || task.spent))) return null;
+    // This press has run it in. Only pulled up from where it began it comes out again.
+    if (task.spent) return this.#wish.pull > PULL.means ? 'undo' : null;
+    const pull = this.#wish.pull - task.from;
+    return Math.abs(pull) < PULL.means ? null : pull > 0 ? 'undo' : 'do up';
+  }
+
+  /** A press on an empty hole may still turn into a pull that undoes. The bolt waits a moment for that. */
+  #sure(task: Task): boolean {
+    return task.order !== null || task.lying || this.#wish.round !== undefined || this.#meant(task) !== null || this.time - this.#since > PULL.looks;
+  }
+
+  /**
+   * The pull undoes, and there is nothing to undo any more. So no bolt is brought: what the hand has
+   * begun ends in a way that makes sense, and then the ring finds the hole empty.
+   */
+  #breakOff(task: Task): void {
+    const { bolt } = task;
+    task.sense = 'undo';
+    this.#gone = bolt;
+    if (bolt.where === 'entering') {
+      const seconds = bolt.turnBack();
+      if (seconds > 0.03) this.foley.bolt.spin(bolt.spot.size, (SPIN.turns * seconds) / SPIN.long, seconds, bolt.at.toArray());
+      return this.#next(task, 'ride');
+    }
+    if (bolt.where === 'ring') this.#toss(bolt, this.limb.carried.velocity);
+    this.#look(task);
+  }
+
+  /** The ring goes to the hole its bolt has left. */
+  #look(task: Task): void {
+    const { bolt } = task;
+    this.#angle = this.#ring.value = this.#starts(this.gripOn(bolt));
+    this.#next(task, 'go');
+  }
+
+  /** It ticks once on bare metal: empty. */
+  #tick(task: Task): void {
+    const { bolt, bolt: { spot: { id, mount } } } = task;
+    this.foley.knock('steel', 0.2, bolt.rim(0).toArray());
+    this.note('empty', id);
+    this.bay.mounts[mount].knock(bolt.out().multiplyScalar(-0.008));
+    this.#finish(task);
+  }
+
+  /** Whether the pull goes on: somebody holds it, or was quicker than the ring. */
+  #holding(task: Task): boolean {
+    return task.held || (task.owed && task.time < PULL.owed);
   }
 
   #stepTask(dt: number, task: Task, into: Goal): string {
@@ -451,6 +581,11 @@ export class Work {
     this.#handle(bolt, into);
     into.closed = 1;
     const auto = task.order !== null;
+    if (task.errand && task.sense === null) {
+      // The first clear pull counts. Whoever has done it up and draws back over the hole on the way to the next one hasn't changed their mind.
+      task.sense = this.#meant(task);
+      if (task.sense === 'undo') this.#breakOff(task);
+    }
     switch (task.phase) {
       case 'go': {
         // First over it, then down onto it. From nearby that is one movement.
@@ -458,13 +593,19 @@ export class Work {
           task.down = true;
           this.limb.carried.send(0.055 * this.quick);
         }
-        bolt.ring(task.down ? 0 : HAND.ready, into.at);
+        if (bolt.in) bolt.ring(task.down ? 0 : HAND.ready, into.at);
+        else bolt.rim(task.down ? 0 : HAND.ready, into.at);
         if (task.down && this.limb.carried.left < 0.0012 && this.size === size) {
+          if (!bolt.in) {
+            this.#tick(task);
+            return `on ${id}`;
+          }
           this.#contact(bolt);
           this.#next(task, 'on');
           return this.#stepTask(0, task, into);
         }
-        if (!task.held && !auto && !task.down) this.#task = null;
+        // Let go of before it was there: it sits down on it all the same, unless the cursor has gone on.
+        if (!task.held && !task.owed && !auto && !task.down && bolt.in && this.#away > 0.12) this.#task = null;
         return task.down ? `on ${id}` : `ready ${id}`;
       }
       case 'on': {
@@ -497,7 +638,8 @@ export class Work {
         into.along.addScaledVector(into.out, -into.along.dot(into.out)).normalize();
         into.closed = 0.9;
         if (bolt.where === 'ring' && (task.time > 0.055 || this.#orders.length > 0)) this.#toss(bolt, this.limb.carried.velocity);
-        if (task.time > 0.12 || this.#orders.length > 0) this.#finish(task);
+        if (this.#orders.length > 0) this.#finish(task);
+        else if (task.time > 0.12) this.#empties(task);
         return `flick ${id}`;
       }
       case 'fetch': {
@@ -520,16 +662,17 @@ export class Work {
         return `fetch ${id}`;
       }
       case 'carry': {
-        this.#angle = this.#ring.value = this.#restAngle(bolt);
+        this.#angle = this.#ring.value = this.#starts(this.gripOn(bolt));
         this.#handle(bolt, into);
         bolt.ring(Math.min(bolt.travel, HAND.rides) + 0.006, into.at);
         // A long one is let go of in front of its hole and slides in by itself.
         if (bolt.travel > HAND.rides) into.at.y += 0.08;
         if (!task.asked && this.#aim !== bolt && this.#away > 0.12) this.#leaveTask();
-        else if (task.asked && bolt.where === 'ring' && this.limb.to === `carry ${id}` && this.limb.carried.left < 0.006) {
+        else if (task.asked && this.#sure(task) && bolt.where === 'ring' && this.limb.to === `carry ${id}` && this.limb.carried.left < 0.006) {
           const seconds = this.#spin(bolt);
           bolt.enter(seconds);
-          if (task.order !== null) bolt.seats = LINE.tight;
+          if (this.sets(bolt)) bolt.seats = TURN.loose;
+          else if (task.order !== null) bolt.seats = LINE.tight;
           this.#next(task, 'enter');
         }
         return `carry ${id}`;
@@ -550,6 +693,12 @@ export class Work {
         return `on ${id}`;
       }
     }
+  }
+
+  /** The bolt is out for good. One that was brought against its will leaves a hole to look at. */
+  #empties(task: Task): void {
+    if (task.errand) this.#look(task);
+    else this.#finish(task);
   }
 
   #finish(task: Task): void {
@@ -617,15 +766,18 @@ export class Work {
       if (task.jump <= 1e-6) this.#letGo(task);
       return;
     }
-    if (order === null && !task.held) return this.#next(task, 'back');
-    if (Math.abs(this.#wish.strain) > 0.03 && order === null && !this.#strained) {
-      this.#strained = true;
-      this.foley.knock('steel', 0.22, bolt.at.toArray());
-      this.note('strain', id);
+    if (order === null && !this.#holding(task)) return this.#next(task, 'back');
+    const sense = this.#meant(task);
+    if (sense !== null && sense !== task.sense) {
+      task.sense = sense;
+      if (task.spent) Object.assign(task, { spent: false, from: 0 });
     }
-    const pull = this.#pulled(task);
-    const before = thread.load;
+    if (order === null) this.#slip(dt, bolt);
+    let pull = this.#pulled(task);
+    if (task.spent) pull = clamp(pull, -pullFor(TURN.loose), 0);
+    const [before, tight] = [thread.load, thread.turn];
     const news = thread.step(dt, pull, this.quick);
+    if (tight < TURN.last && thread.turn >= TURN.last && news !== 'strip') this.note('last', id);
     const crept = thread.crept() / DEGREE;
     this.#ring.value = Math.max(this.gripOn(bolt).arc[0] - 4, this.#ring.value + crept);
     if (thread.stripped && this.#ring.value <= this.gripOn(bolt).arc[0] - 3.9) this.#ring.value = this.#angle;
@@ -634,7 +786,8 @@ export class Work {
     const load = thread.load;
     const size1 = Math.abs(load);
     this.#feel(dt, bolt, load);
-    if (size1 > 0.22) this.foley.bolt.creak(size1, size, clamp(Math.abs(crept) * 1.4 + thread.strain * 0.25, 0, 1), bolt.at.toArray());
+    // One without a thread goes round without any hold, but not without a sound.
+    if (size1 > 0.22 || (thread.stripped && crept !== 0)) this.foley.bolt.creak(size1, size, clamp(Math.abs(crept) * 1.4 + thread.strain * 0.25, 0, 1), bolt.at.toArray());
     if (Math.abs(before) < 0.12 && size1 >= 0.12) this.note('load', id);
     into.closed = 1.02 + 0.07 * Math.min(1.3, size1);
     // Rust gives in crumb by crumb.
@@ -668,6 +821,17 @@ export class Work {
       this.note('nipped', id);
       this.#finish(task);
     }
+  }
+
+  /** A pull along the handle turns nothing: the hand slides on the shaft, and one hears skin on steel. */
+  #slip(dt: number, bolt: Bolt): void {
+    const { pull, strain } = this.#wish;
+    const left = strain - this.#slid;
+    this.#slid += left * (1 - Math.exp(-dt / 0.06));
+    if (pull !== 0 || Math.abs(left) < 0.003) return;
+    this.foley.wipe(clamp(Math.abs(left) / 0.05, 0.15, 0.8), 'iron', bolt.at.toArray());
+    if (!this.#strained) this.note('strain', bolt.spot.id);
+    this.#strained = true;
   }
 
   /** The bolt lets go. */
@@ -708,7 +872,7 @@ export class Work {
     } else if (order === null) {
       const further = pull - task.from;
       wanted += Math.min(further, further < PULL.out ? further : PULL.out + (further - PULL.out) * 0.3) / lever / DEGREE;
-      out = task.held && task.fresh && task.time > 0.05 && (further > PULL.out || speed > PULL.flick);
+      out = this.#holding(task) && task.fresh && task.time > 0.05 && (further > PULL.out || speed > PULL.flick);
     }
     this.#ring.step(dt, clamp(wanted, low - 3, high + 4), 1 / CRACK.swing, 0.86);
     const by = this.#ring.value - before;
@@ -726,7 +890,7 @@ export class Work {
       this.#next(task, 'ride');
       return;
     }
-    if ((order !== null || !task.held) && task.time > 0.16 * (order === null ? 1 : this.quick)) this.#next(task, 'back');
+    if ((order !== null || !this.#holding(task)) && task.time > 0.16 * (order === null ? 1 : this.quick)) this.#next(task, 'back');
     // Pulled back the other way it's a bolt to be tightened again.
     if (order === null && round === undefined && task.held && pull - task.from < -0.03 && task.time > 0.12) {
       this.#next(task, 'on');
@@ -779,12 +943,14 @@ export class Work {
     const { thread, spot } = bolt;
     const way = new Vector3().crossVectors(this.#goal.out, this.#goal.along);
     this.#load = load;
-    this.#pull.copy(way).multiplyScalar(load);
-    const hard = clamp((Math.abs(load) - 0.82) / 0.5, 0, 1.2) + (load > 0 ? thread.strain * 0.7 : 0);
+    // Past its warning everything shows that something is about to give: hand, handle, and the engine that leans along.
+    const last = load < 0 ? clamp((-load - TURN.warning) / (TURN.stripped - TURN.warning), 0, 1) : 0;
+    this.#pull.copy(way).multiplyScalar(load * (1 + 1.4 * last));
+    const hard = clamp((Math.abs(load) - 0.82) / 0.5, 0, 1.2) + (load > 0 ? thread.strain * 0.7 : last);
     const t = this.time * Math.PI * 2;
     const tremor = hard * 0.0042 * (Math.sin(t * 9.3) + 0.6 * Math.sin(t * 13.7 + 1));
     const [beat, calm] = Math.abs(load) > 0.2 ? SWING.handleLoaded : SWING.handle;
-    this.limb.bend.step(dt, LOAD.bend * load * (1 + 0.12 * Math.abs(load)) + tremor, beat, calm);
+    this.limb.bend.step(dt, LOAD.bend * load * (1 + 0.12 * Math.abs(load) + 0.35 * last) + tremor, beat, calm);
     this.#mounted = spot.mount;
   }
   #mounted: Mount = 'engine';
@@ -796,13 +962,13 @@ export class Work {
     Object.assign(into, { closed: 0.93, bare: false, pointing: 0 });
     this.limb.bend.step(dt, 0, ...SWING.handle);
     const bolt = this.#aim;
-    if (bolt !== null) {
+    if (bolt !== null && this.here) {
       if (bolt.where === 'hole') {
         const { id, size } = bolt.spot;
         this.#take(this.sideOf(bolt));
         this.limb.tool(size);
         if (this.limb.to !== `ready ${id}`) {
-          this.#angle = this.#restAngle(bolt);
+          this.#angle = this.#starts(this.gripOn(bolt));
           this.#ring.value = this.#angle;
         }
         this.#handle(bolt, into);
@@ -812,13 +978,12 @@ export class Work {
       }
       // An empty hole: its bolt is fetched before anybody has to ask.
       if (bolt.where === 'loose' && bolt.loose.still > 0 && bolt !== this.#gone && this.#rests > HAND.waits) {
-        this.#begin(bolt, null);
-        Object.assign(this.#task!, { held: false, asked: false });
-        return this.#stepTask(0, this.#task!, into);
+        const task = Object.assign(this.#begin(bolt, null), { held: false, asked: false });
+        return this.#stepTask(0, task, into);
       }
     }
-    if (this.hint !== null) {
-      this.#take('right');
+    if (this.hint !== null && this.here) {
+      this.#take(this.hint.side ?? 'right');
       this.limb.tool(null);
       into.bare = true;
       into.clear.set(0, HAND.clear, 0);
@@ -827,7 +992,7 @@ export class Work {
       return `near ${into.where}`;
     }
     // For a moment it stays where it is: most of the time something else comes right away.
-    if (this.#idle < HAND.lingers && this.limb.to !== '') {
+    if (this.#idle < HAND.lingers && this.limb.to !== '' && this.here) {
       // The goal still says where a ring or a wrist belongs, whatever the hand holds in the middle of a change.
       into.bare = bare;
       if (!bare) return this.limb.to;
@@ -869,14 +1034,15 @@ export class Work {
     const other = this.limbs[this.limb.side === 'right' ? 'left' : 'right'];
     const into = this.#other;
     other.bend.step(dt, 0, ...SWING.handle);
-    const next = this.#orders.find(({ bolt }) => bolt.spot.grips[this.limb.side] === undefined)?.bolt;
-    if (next === undefined || !next.in) {
+    const order = this.#orders.find(({ bolt }) => bolt.spot.grips[this.limb.side] === undefined);
+    if (order === undefined || !order.bolt.in) {
       this.#rest(other, into);
       other.go(dt, into, 'rest');
       return;
     }
+    const { bolt: next, sense } = order;
     const grip = next.spot.grips[other.side]!;
-    this.#hold(next, grip, other, into, mix(...grip.arc, this.#starts(next)));
+    this.#hold(next, grip, other, into, this.#starts(grip, sense));
     next.ring(HAND.ready * 2, into.at);
     other.tool(next.spot.size);
     other.go(dt, into, `ready ${next.spot.id}`, { quick: this.quick, strain: 0, loosened: 0 });

@@ -36,26 +36,36 @@ test('rust gives in bit by bit: a pull that was broken off counts', () => {
   assert.fail('It never came');
 });
 
-test('an ear has a third of a second between too tight and stripped', () => {
+test('nobody ruins a thread before they have had a second to notice', () => {
   const thread = new Thread(plain, TURN.seated);
   let warned: number | null = null;
   for (let t = 0; t < 3; t += FRAME) {
     const news = thread.step(FRAME, -1);
     if (warned === null && thread.turn >= TURN.warning) warned = t;
-    if (news === 'strip') return assert.ok(t - warned! >= 1 / 3, `${t - warned!}`);
+    if (news === 'strip') return assert.ok(t - warned! >= 0.9, `${t - warned!}`);
   }
   assert.fail('It never stripped');
 });
 
 test('stopping early leaves it loose, stopping in time leaves it right', () => {
-  const pull = (metres: number) => {
+  const pull = (metres: number, seconds = 0.7) => {
     const thread = new Thread(plain, TURN.seated);
-    for (let t = 0; t < 0.7; t += FRAME) thread.step(FRAME, -metres * Math.min(1, t / 0.25));
+    for (let t = 0; t < seconds; t += FRAME) thread.step(FRAME, -metres * Math.min(1, t / 0.25));
     return thread.turn;
   };
   assert.ok(pull(0.03) < 0.8, `${pull(0.03)}`);
   assert.ok(Math.abs(pull(0.056) - 1) < 0.06, `${pull(0.056)}`);
-  assert.ok(pull(0.12) >= TURN.stripped, `${pull(0.12)}`);
+  assert.ok(pull(0.12, 2) < TURN.stripped, `${pull(0.12, 2)}`);
+  assert.ok(pull(0.14, 2) >= TURN.stripped, `${pull(0.14, 2)}`);
+});
+
+test('a pull the wrong way does no harm to a bolt that is tight, unless somebody hangs on it', () => {
+  const thread = new Thread(plain, 0.95);
+  for (let t = 0; t < 0.8; t += FRAME) thread.step(FRAME, -0.3);
+  for (let t = 0; t < 0.2; t += FRAME) thread.rest(FRAME);
+  assert.ok(thread.turn <= LOAD.enough + 1e-3 && !thread.stripped, `${thread.turn}`);
+  for (let t = 0; t < 2.6 && !thread.stripped; t += FRAME) thread.step(FRAME, -0.3);
+  assert.ok(thread.stripped, `${thread.turn}`);
 });
 
 test('a tired thread never gets hard, and gives up without a warning in the hand', () => {

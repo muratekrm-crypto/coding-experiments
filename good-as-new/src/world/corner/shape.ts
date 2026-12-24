@@ -4,10 +4,10 @@
  * the test light is baked. Rows of a patch run along V, the direction of the grain.
  */
 import { BufferAttribute, BufferGeometry, Euler, Matrix3, Matrix4, Quaternion, ShapeUtils, Vector2, Vector3 } from 'three';
-import { craftIndex } from '../../world/render/craft.ts';
-import type { CraftName } from '../../world/render/craft.ts';
-import { colourIndex } from '../../world/render/palette.ts';
-import type { ColourName, SlotName } from '../../world/render/palette.ts';
+import { craftIndex } from '../render/craft.ts';
+import type { CraftName } from '../render/craft.ts';
+import { colourIndex } from '../render/palette.ts';
+import type { ColourName, SlotName } from '../render/palette.ts';
 
 export type P3 = readonly [number, number, number];
 export type P2 = readonly [number, number];

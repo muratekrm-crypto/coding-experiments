@@ -60,7 +60,7 @@
 | 0.09b | 4 | Look B: printed poster | done, not taken |
 | 0.09c | 4 | Look C: painted chunky | done, not taken |
 | 0.10 | 4 | Hands bench: pull, turn, sweep | done |
-| 0.11 | 4 | One-bolt build | doing |
+| 0.11 | 4 | One-bolt build | done |
 | 0.12 | 3 | Baked light | done |
 | 0.13 | 3 | The sound of hands | done |
 | 0.14 | 2 | Listening room: every sound on one page | done |

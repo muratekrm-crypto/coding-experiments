@@ -4,7 +4,7 @@ import type { Desk } from '../desk.ts';
 import { DRAWER, TITLE } from '../../content/ui.ts';
 import { chalkMenu } from './menu.ts';
 import type { Choice } from './menu.ts';
-import { Shutter } from './shutter.ts';
+import { Shutter, TITLE_DOWN } from './shutter.ts';
 
 export interface TitleOptions {
   /** The game to go on with, as "Day 3, 14:10". Null if there is none. */
@@ -15,6 +15,10 @@ export interface TitleOptions {
   begin(): void;
   drawer(): void;
   settings(): void;
+  /** Something beside the game, at the end of the line. */
+  more?: Choice | null;
+  /** Up from the floor, because the shop has only just been opened. */
+  opening?: boolean;
 }
 
 export class TitleScreen {
@@ -22,20 +26,31 @@ export class TitleScreen {
   readonly #desk: Desk;
   readonly #shutter: Shutter;
   #let: () => void;
-  #gap = h('div.gap');
 
-  constructor(desk: Desk, { last, stuck = false, goOn, begin, drawer, settings }: TitleOptions) {
+  constructor(desk: Desk, { last, stuck = false, goOn, begin, drawer, settings, more = null, opening = false }: TitleOptions) {
     this.#desk = desk;
-    this.#shutter = new Shutter(desk, { down: 0.965, painted: true });
+    this.#shutter = new Shutter(desk, { down: TITLE_DOWN, painted: true });
     this.element.setAttribute('aria-label', TITLE.name.join(' '));
-    this.element.append(this.#gap, this.#shutter.element);
+    const dusk = h('div.dusk');
+    this.element.append(this.#shutter.element);
     const choices: Choice[] = [
       ...(last === null && !stuck ? [] : [{ text: TITLE.goOn, about: last ?? DRAWER.unknown, do: goOn }]),
       { text: TITLE.begin, do: begin }, { text: TITLE.drawer, do: drawer }, { text: TITLE.settings, do: settings },
+      ...(more === null ? [] : [more]),
     ];
-    this.#shutter.on.append(chalkMenu(desk, choices));
+    const menu = chalkMenu(desk, choices);
+    this.#shutter.on.append(menu);
     desk.screens.prepend(this.element);
-    this.#shutter.draw();
+    if (opening) {
+      this.element.append(dusk);
+      this.#shutter.raise((t) => {
+        dusk.style.opacity = String(0.3 * (1 - t));
+        // Whoever clicks a word means the word, so there is none as long as it could still move away from under the mouse.
+        menu.style.opacity = String(Math.min(1, Math.max(0, (t - 0.9) * 10)));
+        menu.style.pointerEvents = t < 0.97 ? 'none' : '';
+        if (t === 1) dusk.remove();
+      });
+    } else this.#shutter.draw();
     this.#let = desk.finger.take({ element: this.element, keys: 'screen', takesMouse: true });
     desk.finger.mark(desk.finger.choices([this.element])[0] ?? null, desk.finger.byKey);
   }
@@ -47,7 +62,6 @@ export class TitleScreen {
   /** The shutter goes up, and there is the shop. */
   up(done?: () => void): void {
     this.#let();
-    this.#gap.remove();
     this.#shutter.up(() => {
       this.element.remove();
       done?.();

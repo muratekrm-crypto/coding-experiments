@@ -21,17 +21,24 @@ export const LOAD = {
   quick: 0.036,
   /** Metres for each further unit. Slow, because that is where tight, right and too tight are. */
   fine: 0.1,
+  /** The same for a thread that is past its warning: it gives, but nobody ruins one before they know what they are doing. */
+  last: 0.2,
   /** Load per second at most: a flick still shows how the handle takes it. */
   climb: 13,
-  /** The same above 1.1. An ear needs a third of a second between there and 1.4. */
-  warning: 0.8,
+  /** The same above 1.1, where it takes a full second to ruin it. */
+  warning: 0.3,
+  /** One that was tight already goes no further than this in one pull, unless somebody hangs on it for so many seconds. */
+  tight: 0.9, enough: 1.15, hangs: 1,
   /** The turn of the hand against the ring, per unit of load. */
   bend: 0.135,
   most: 1.55,
 } as const;
 
-/** Where a bolt stands. The machine only counts `turn`; these are the marks on it that a hand can feel. */
-export const TURN = { loose: 0.45, seated: 0.55, right: 1, warning: 1.1, stripped: 1.4 } as const;
+/**
+ * Where a bolt stands. The machine only counts `turn`; these are the marks on it that a hand can feel.
+ * At `last` whoever else is in the room has noticed.
+ */
+export const TURN = { loose: 0.45, seated: 0.55, right: 1, warning: 1.1, last: 1.2, stripped: 1.4 } as const;
 
 export const CRACK = {
   /** Holds on this long at full load: least, and more for a tight one. */
@@ -45,17 +52,30 @@ export const CRACK = {
 } as const;
 
 export const SEIZED = { hold: 1.22, stick: 0.75, creep: 0.05 } as const;
-/** A tired thread never gets hard: load no longer climbs with the pull, and the bolt keeps turning. */
-export const TIRED = { soft: 0.82, most: 0.96, gone: 1.18 } as const;
+/** A tired thread never gets hard: load no longer climbs with the pull, and the bolt keeps turning, so much a second at most. */
+export const TIRED = { soft: 0.82, most: 0.96, gone: 1.18, turns: 0.8 } as const;
 
 export const PULL = {
   /** Further pull after the crack that takes the bolt all the way out, and the speed that does it at once. */
   out: 0.026,
   flick: 0.42,
   /** This share of the pull in the right direction is enough to count in full. */
-  sloppy: 0.5,
-  /** Less than this pulls along the handle, and the spanner can't answer. */
-  along: 0.3,
+  sloppy: 0.3,
+  /**
+   * Less than this pulls along the handle: the spanner can't answer, and the hand slides on its shaft. Narrow, because
+   * straight up is only 0.27 beside the handle of `alt_arm`, and up is how everybody pulls there.
+   */
+  along: 0.15,
+  /** Metres of pull that say which way is meant, a dozen pixels. */
+  means: 0.0085,
+  /** Shares of its arc at which the handle begins when it is known which way it goes. For a person it begins in the middle. */
+  starts: { undo: 0.12, 'do up': 0.78 },
+  /** So far from the middle, as such a share, it still has room both ways: tightening takes 13 degrees, and 25 to ruin it. */
+  room: 0.22,
+  /** Over an empty hole a press gets so many seconds to become a pull that undoes, before the bolt goes in. */
+  looks: 0.12,
+  /** However quick a pull was, the ring gets so many seconds on the bolt for it. */
+  owed: 0.2,
 } as const;
 
 /** A pull that goes on over other bolts. */
@@ -69,7 +89,7 @@ export const LINE = {
   /** Seconds of pulling the other way after which that is meant. */
   minds: 0.25,
   /** Metres from the press where nobody is pulling any more: that far the way of the pull, beside it, and as cosine what "beside" is. */
-  reach: { undo: 0.2, 'do up': 0.12 }, aside: 0.1, fan: 0.5,
+  reach: { undo: 0.24, 'do up': 0.12 }, aside: 0.1, fan: 0.5,
 } as const;
 
 /** Degrees a loose bolt is turned before the fingers can do the rest: with a second stroke, or in one. */
@@ -119,13 +139,41 @@ export const LEARN = 9;
 /** How much of the time a practised hand saves. */
 export const SAVES = 0.42;
 
+/** Leaning on the alternator while its bolts still hold it. */
+export const HELD = {
+  /** Metres of pull that are all one can do, and the share of it from which iron answers. */
+  hard: 0.06, answers: 0.5,
+  /** Degrees it turns about the only bolt that holds, and with both of them. */
+  one: 1, both: 0.08,
+  /**
+   * Degrees the head of a bolt gives, crumbs a second that fall from it, and how coarse they are: whoever can't hear the
+   * creak has nothing but them, two metres away. The one that has rusted in has more of everything.
+   */
+  gives: 1.6, crumbs: 10, coarse: 1.7, seized: { gives: 2.6, crumbs: 26, coarse: 2.3 },
+} as const;
+
 export const BELT = {
   /** Where a finger meets the upper piece, from the pump to the alternator. */
   at: 0.52,
-  /** Swings per second of a slack and of a tight one, and how fast they die away. */
-  hum: { least: 7, most: 27, calm: 0.1 },
-  /** Kind, colour and shine of old rubber, as the pack has it. */
-  skin: [8, 55, 128, 0],
+  /** Swings per second of a slack and of a tight one, and how fast they die away. A tight one goes on for a moment, like a string. */
+  hum: { least: 7, most: 22, calm: 0.1, rings: 0.035 },
+  /** Kind, colour and shine of old rubber, as the pack has it, and of its back, which is dusty and worn grey. */
+  skin: [8, 55, 128, 0], back: [8, 10, 100, 0],
+  /**
+   * How much more it shows than the rules say: hanging, and under a finger while the eye doesn't lean in. When it does,
+   * by so much, one sees the truth and it is as large.
+   */
+  shows: 1.5, lens: 1 / 1.5,
+  /** Seconds the eye takes to lean in, and back. */
+  leans: 0.25,
+  /** Metres the upper piece hangs without any tension, and the tension from which it is straight. */
+  sags: 0.026, straight: 0.7,
+  /** Metres of finger after which nothing hangs any more. */
+  takes: 0.006,
+  /** A slack one that runs whips about by this much more than it would, or nobody would see it from where one stands. */
+  whips: 2.2,
+  /** Speed a tight one trembles with when a finger lets go of it. */
+  trembles: 0.32,
   /** Degrees the alternator swings from hanging in its bracket to where the belt is just straight. */
   hangs: 6.5,
   /** Degrees more for each turn of the lever beyond that. The rubber gives that much. */

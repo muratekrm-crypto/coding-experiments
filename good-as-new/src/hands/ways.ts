@@ -8,7 +8,7 @@
  * They only read gestures and say what is wished. That a bolt creaks, holds and jumps is not
  * theirs to decide.
  */
-import { Plane, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import type { Ray } from 'three';
 import type { Press } from '../input/gestures/types.ts';
 import type { Player } from '../world/camera/player.ts';
@@ -24,8 +24,8 @@ export const WAYS: readonly WayName[] = ['pull', 'turn'];
 const NEAR = 0.05;
 /** The same where the bolt sits on something else a hand could take hold of. */
 export const NEAR_CROWDED = 0.034;
-/** So near the hand already goes there. Nothing else happens yet, so it may well be mistaken. */
-const NEAR_READY = 0.11;
+/** The same while the ring is still over that bolt: what one sees is what one means. */
+const NEAR_READY = 0.075;
 /** A line is never as exact as a click. */
 const NEAR_LINE = 0.062;
 /**
@@ -66,23 +66,32 @@ export class Ways {
     return best;
   }
 
+  /** What a press there takes hold of: what the ray means, what the hand is over at that moment, or one that lies in the dish. */
+  #pressed(ray: Ray): Bolt | null {
+    const { over, dish, bolts, away } = this.#work;
+    const meant = this.under(ray) ?? (over !== null && this.under(ray, NEAR_READY) === over ? over : null);
+    if (meant !== null) return meant;
+    const lying = bolts.filter((bolt) => bolt.where === 'loose' && dish.things.has(bolt.loose) && !away(bolt) && ray.distanceToPoint(bolt.at) < 0.02);
+    return lying.sort((a, b) => ray.distanceToPoint(a.at) - ray.distanceToPoint(b.at))[0] ?? null;
+  }
+
   /** Once a frame, after the player has moved. */
   frame(dt: number): void {
     const { pointer, gestures } = this.#player;
     // A press without any movement never becomes a gesture, but the ring is on the bolt all the same.
     if (this.#holding && !gestures.busy) this.#let();
     const ray = pointer.ray();
-    this.#work.look(ray, this.#taken({ ray }) ? null : (this.under(ray) ?? this.#next(ray)), dt);
+    this.#work.look(ray, this.#taken({ ray }) ? null : this.under(ray), dt);
   }
 
-  #next(ray: Ray): Bolt | null {
-    const bolt = this.under(ray, NEAR_READY);
-    return bolt?.where === 'hole' ? bolt : null;
-  }
-
-  #hold(bolt: Bolt): void {
+  #hold(bolt: Bolt, lying = false): void {
     this.#holding = true;
-    this.#work.grab(bolt);
+    this.#work.grab(bolt, lying);
+  }
+
+  /** Whether a press meant the bolt in the dish and not the hole it belongs in. Carrying one from there is no pull. */
+  #lies(bolt: Bolt, { ray }: Press): boolean {
+    return bolt.where === 'loose' && this.under(ray, NEAR_READY) !== bolt;
   }
 
   #let(): void {
@@ -92,7 +101,7 @@ export class Ways {
 
   #bolt(press: Press, way: WayName): Bolt | null {
     if (this.way !== way || press.mode !== 'hand' || this.#taken(press)) return null;
-    return this.under(press.ray);
+    return this.#pressed(press.ray);
   }
 
   #listenPull(): void {
@@ -102,23 +111,27 @@ export class Ways {
     let then = 0;
     let line: Line | null = null;
     let opens = false;
+    let lying = false;
+    // One way always undoes a bolt and the opposite one does it up, wherever its handle happens to lie.
+    const [way, shaft] = [new Vector3(), new Vector3()];
     this.#player.gestures.on('pull', {
       grab: (press) => {
         bolt = this.#bolt(press, 'pull');
         if (bolt === null) return null;
         [last, speed, then, line] = [0, 0, 0, null];
         opens = this.#work.done >= LINE.after;
-        this.#hold(bolt);
-        const [at, out] = [bolt.ring(0), bolt.out()];
-        // On the plane the handle swings in, unless one looks along it.
-        const flat = Math.abs(out.dot(press.ray.direction)) > 0.4;
-        return { at, plane: new Plane().setFromNormalAndCoplanarPoint(flat ? out : press.ray.direction, at) };
+        lying = this.#lies(bolt, press);
+        this.#hold(bolt, lying);
+        // What one sees of a way is what counts of it, however slanted it lies. Otherwise two thumbs of mouse would be three of pull.
+        const ahead = press.ray.direction;
+        shaft.copy(this.#work.middle(bolt));
+        way.crossVectors(bolt.out(), shaft);
+        for (const each of [way, shaft]) each.addScaledVector(ahead, -each.dot(ahead)).normalize();
+        return { at: bolt.ring(0) };
       },
       move: ({ moved, t }) => {
         if (bolt === null || moved === null) return;
-        const { out, along } = this.#work.handle();
-        const way = new Vector3().crossVectors(out, along);
-        if (opens && this.#drawOn((line ??= new Line(bolt, way.clone())), t, moved)) return;
+        if (opens && this.#drawOn((line ??= new Line(bolt, way, lying)), t, moved)) return;
         const far = moved.length();
         const right = far < 1e-6 ? 0 : moved.dot(way) / far;
         // Nobody pulls quite straight. Within a wide fan the whole pull counts.
@@ -127,7 +140,7 @@ export class Ways {
         const dt = t - then;
         if (dt > 0) speed += ((pull - last) / dt - speed) * Math.min(1, dt / 0.04);
         [last, then] = [pull, t];
-        this.#work.wish({ pull, speed, strain: moved.dot(along) * (counts === 0 ? 1 : 0.35) });
+        this.#work.wish({ pull, speed, strain: moved.dot(shaft) * (counts === 0 ? 1 : 0.35) });
       },
       end: () => this.#let(),
       cancel: () => this.#let(),

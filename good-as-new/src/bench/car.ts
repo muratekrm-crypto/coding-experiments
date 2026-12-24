@@ -24,7 +24,7 @@ import type { SceneMaterial } from '../world/render/materials.ts';
 import type { ColourName } from '../world/render/vertex.ts';
 import { buildCorner, LIGHT_NAMES } from './corner.ts';
 import type { LightName } from './corner.ts';
-import { ball } from './room/shape.ts';
+import { ball } from '../world/corner/shape.ts';
 
 const CAMERAS: Readonly<Record<string, FreeCam>> = {
   front: { p: [0.05, 1.5, -2.95], t: [0, 0.68, -1.4], fov: 48 },

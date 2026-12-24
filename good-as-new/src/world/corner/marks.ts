@@ -1,10 +1,10 @@
 /** Stains, tracks and scribbles on floor and walls, cut from `marks.webp`. They follow what they lie on. */
 import { BufferAttribute, BufferGeometry, Mesh, Raycaster, Vector3 } from 'three';
-import type { Book } from '../../world/render/book.ts';
-import { mergeStill } from '../../world/render/merge.ts';
-import type { PackPart, Seams } from '../../world/render/model.ts';
-import { craftIndex, colourIndex } from '../../world/render/vertex.ts';
-import type { ColourName, CraftName } from '../../world/render/vertex.ts';
+import type { Book } from '../render/book.ts';
+import { mergeStill } from '../render/merge.ts';
+import type { PackPart, Seams } from '../render/model.ts';
+import { craftIndex, colourIndex } from '../render/vertex.ts';
+import type { ColourName, CraftName } from '../render/vertex.ts';
 
 /** Four to a row, as in assets-src/textures/decals.py. */
 const SHEET = ['oil', 'drops', 'tyre', 'damp', 'soot', 'runs', 'scuffs', 'tally'] as const;

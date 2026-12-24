@@ -70,6 +70,11 @@ export type CarCommand =
   | { type: 'car.hold'; car: CarId; hold: Partial<Hold> }
   /** A finger or a thumb that stays on something, a pinched pipe or a sheet of tin, until it is taken away. */
   | { type: 'car.finger'; car: CarId; on: SlotId | null }
+  /**
+   * Something one adjusts, while a hand still moves it or its own weight does. As long as it is `held` it stays there
+   * without any bolts. It costs no time and nobody writes it down: what was done is said by `part.adjust`, once it has been let go.
+   */
+  | { type: 'car.lean'; car: CarId; slot: SlotId; to: number; held: boolean }
   | { type: 'car.age'; car: CarId; days: number; driver: DriverId; weather: readonly Weather[] };
 
 type On<T> = T extends unknown ? T & { car: CarId; by?: Who; minutes?: number } : never;
@@ -313,6 +318,12 @@ export const cars: Module<CarShape, CarsState> = {
       const run = atHand(game, car);
       if (on !== null) slotSpec(run, on);
       run.live.finger = on;
+    },
+    'car.lean': (game, { car, slot, to, held }) => {
+      const run = atHand(game, car);
+      acts.adjustPart(run, slot, to);
+      if (held) run.live.hand = slot;
+      else delete run.live.hand;
     },
     'car.hold': (game, { car, hold }) => ask(atHand(game, car), hold),
     'car.age': (game, { car, days, driver, weather }) => {

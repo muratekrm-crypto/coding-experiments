@@ -84,6 +84,13 @@ export class Model {
     this.update();
   }
 
+  /** Turns one node back to how the pack was made. */
+  rest(name: string): void {
+    const i = this.#index(name);
+    this.nodes[i]!.quaternion.set(...this.pack.nodes[i]!.rotation);
+    this.update();
+  }
+
   /** How far a pose turns each node it names. */
   turns(pose: string): Map<Object3D, Quaternion> {
     const turns = this.pack.poses.get(pose);

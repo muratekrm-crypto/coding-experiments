@@ -40,7 +40,8 @@ export class Flecks {
     return this.#chance / 2147483647;
   }
 
-  fall(from: Vector3, count: number, out: Vector3 | null = null): void {
+  /** `coarse` 1 is dust and crumbs. Rust that sits deep comes off in flakes. */
+  fall(from: Vector3, count: number, out: Vector3 | null = null, coarse = 1): void {
     for (let i = 0; i < count; i++) {
       const fleck = this.#all[this.#next]!;
       this.#next = (this.#next + 1) % MOST;
@@ -50,7 +51,7 @@ export class Flecks {
       fleck.at.copy(from).addScaledVector(side, 0.009);
       fleck.velocity.copy(side).multiplyScalar(0.12 + this.#dice() * 0.5);
       fleck.spin.set(this.#dice() - 0.5, this.#dice() - 0.5, this.#dice() - 0.5).multiplyScalar(40);
-      fleck.size = 0.0009 + this.#dice() ** 2 * 0.0026;
+      fleck.size = (0.0009 + this.#dice() ** 2 * 0.0026) * coarse;
       fleck.left = 0.5 + this.#dice() * 0.35;
     }
   }

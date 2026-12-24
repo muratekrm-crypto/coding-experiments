@@ -14,9 +14,10 @@ export interface Kind {
 
 /** What a pull of so many metres would be, were there no end to what the bolt takes. */
 export function loadOf(pull: number): number {
-  const { quick, fine } = LOAD;
+  const { quick, fine, last } = LOAD;
   const far = Math.abs(pull);
-  const load = far < quick ? 0.8 * (far / quick) : 0.8 + (far - quick) / fine;
+  let load = far < quick ? 0.8 * (far / quick) : 0.8 + (far - quick) / fine;
+  if (pull < 0 && load > TURN.warning) load = TURN.warning + ((load - TURN.warning) * fine) / last;
   return Math.sign(pull) * Math.min(LOAD.most, load);
 }
 
@@ -33,6 +34,9 @@ export class Thread {
   #creep = 0;
   /** It had gone past right during this pull. */
   #ticked = false;
+  /** How tight it was when this pull began, and seconds somebody has hung on it since. */
+  #began = 0;
+  #hangs = 0;
 
   constructor(kind: Kind, turn: number) {
     this.kind = kind;
@@ -64,6 +68,8 @@ export class Thread {
   step(dt: number, pull: number, quick = 1): 'crack' | 'right' | 'strip' | null {
     let wanted = loadOf(pull);
     const { kind } = this;
+    if (this.load > -0.05) [this.#began, this.#hangs] = [this.turn, 0];
+    if (this.#began >= LOAD.tight && this.#hangs < LOAD.hangs) wanted = Math.max(wanted, -LOAD.enough);
     if (wanted > 0) wanted = Math.min(wanted, this.hold * 1.04);
     else if (this.stripped) wanted = Math.max(wanted, -0.14);
     else if (kind.tired && wanted < -TIRED.soft) wanted = Math.max(-TIRED.most, -TIRED.soft + (wanted + TIRED.soft) * 0.25);
@@ -78,6 +84,7 @@ export class Thread {
       if (wanted < 0 && size < TURN.warning && -load > TURN.warning) load = -TURN.warning - 1e-4;
     }
     this.load = load;
+    if (load < -TURN.warning) this.#hangs += dt;
     return load >= 0 ? this.#undo(dt, quick) : this.#tighten(dt, -pull);
   }
 
@@ -102,7 +109,7 @@ export class Thread {
     if (this.kind.tired) {
       // It feels like almost there for ever, and the bolt goes on turning.
       const reached = -this.load < TIRED.soft ? -this.load : TIRED.soft + Math.max(0, pull - LOAD.quick) / LOAD.fine;
-      this.turn = Math.max(before, Math.min(reached, before + LOAD.warning * dt));
+      this.turn = Math.max(before, Math.min(reached, before + TIRED.turns * dt));
       if (this.turn >= TIRED.gone) return this.#strip();
     } else this.turn = Math.max(before, Math.min(LOAD.most, -this.load));
     this.#creep -= (this.turn - before) * (this.turn > TURN.right ? 0.55 : 0.3);

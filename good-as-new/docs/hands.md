@@ -6,7 +6,11 @@ Six bolts, the alternator and its belt, all of them the real ones in the real ba
 
 ## A pull
 
-Press on a bolt and pull the way the spanner should go, about the length of a thumb. Within 60° of the right direction the pull counts in full, along the handle not at all, and the other way is the other job: a tight bolt gets tighter. On an empty hole or a bolt in the tray a press brings the bolt and runs it in.
+Press on a bolt and pull the way the spanner should go, about the length of a thumb. Within 70° of the right direction the pull counts in full, and the other way is the other job: a tight bolt gets tighter. On an empty hole or a bolt in the tray a press brings the bolt and runs it in.
+
+**For every bolt one way always undoes it and the opposite one does it up**, tight, snug or loose. Both are measured against the handle in the middle of its arc (`work.middle(bolt)`), never against how it happens to lie. **A pull begins where the hand is.** Before the press the handle lies in the middle of its arc, with room both ways, so the ring stays on and the hand never goes against the mouse. One that was left near an end by the last pull is set anew at the press, before anybody pulls. After a dozen pixels it is clear what is meant (`PULL.means`). A pull that was over before the ring sat is carried out all the same. Only along the handle nothing turns: there the hand slides on the shaft, and one hears it. `tests/hands/senses.test.ts` pulls all six in eight directions.
+
+**Over an empty hole it holds as well.** Resting there, a press alone or a pull that does up brings the bolt. The first clear pull counts, and when that is one that undoes, the errand is broken off: a bolt that isn't in the hand yet stays where it lies, one that is goes back into the dish, one on its way in turns round and comes out. Then the ring ticks once on the bare hole (`empty` in the notes): nothing there. A line that undoes ticks on every empty hole it passes and goes on. A bolt taken out of the dish and carried to its hole goes in, whichever way that is. `tests/hands/empty.test.ts`.
 
 Belt and alternator are taken with the bare hand. Resting the cursor on them is enough for the hand to put the spanner away.
 
@@ -14,8 +18,8 @@ Belt and alternator are taken with the bare hand. Resting the cursor on them is 
 
 Press, pull the first bolt and, **without letting go**, draw on over its neighbours: they do what the first one did.
 
-- **The pull says which way.** The first clear pull (3 cm) decides between out and in, never how tight the bolt is. So it also works from a bolt that is half tight or has a tired thread. Starting back over the bolt isn't a change of mind, a quarter of a second of pulling the other way is. A first bolt that is out can only go in.
-- **It begins where nobody pulls any more:** 10 cm out and more than 60° beside the pull, or straight on, over another bolt at least 20 cm away (12 cm for doing up). A hand that shoots past the mark when a bolt gives therefore takes nothing with it, unless a bolt sits just there: `alt_arm` is 18 cm from `alt_pivot`, right in the way of its pull. Until then everything is the pull it always was, also when the cursor passes over a neighbour. Neighbours passed on the way count once the line has begun.
+- **The pull says which way.** The first clear pull (3 cm) decides between out and in, never how tight the bolt is. So it also works from a bolt that is half tight or has a tired thread. Starting back over the bolt isn't a change of mind, a quarter of a second of pulling the other way is. An empty hole listens to the pull like any other; without a clear one the line brings bolts.
+- **It begins where nobody pulls any more:** 10 cm out and more than 60° beside the pull, or straight on, over another bolt at least 24 cm away (12 cm for doing up). A hand that shoots past the mark when a bolt gives therefore takes nothing with it, not even `housing_bolt_1`, 20 cm from `alt_arm` and right in the way of its pull. Until then everything is the pull it always was, also when the cursor passes over a neighbour. Neighbours passed on the way count once the line has begun.
 - **Out:** each one cracks and runs out, one after another. The two that the belt pulls at only get loose.
 - **In:** each one is run down to 0.8, where it begins to feel hard. The last nip of each is a pull of one's own.
 - What is that far already is left alone, and the hands finish what was drawn after the button is up. The next press on a bolt takes them off the rest.
@@ -65,6 +69,8 @@ One looks past one's own arms at the thing one is working on, so they get as lit
 - **A hand with nothing to do** stays where it was for a moment, then rests low at its own edge.
 - The left hand is the right one in a mirror (`limb.ts`), until there is a real one.
 
+- **They belong to the eye** (`presence.ts`). On the way in nothing is seen of them until 60 % of it, then both come up from below, each at its own edge, whatever they did last. On the way out they sink within the first fifth, before anybody could see where a sleeve ends. Whatever they still held is back where it belongs.
+
 ## Something heavy in the hand
 
 The fingers go round a part: each closes until it touches (`ROUND` in `part.ts`), the thumb on the near side, the others on the far one, and nothing is lifted before they are there. Its weight pulls the hand down two centimetres, turns the part a little in the grip and tips its heavy end forward. It is laid down on its ear, rolls over by a finger's width inside the hand, lies still, and only then do the fingers open.
@@ -94,7 +100,7 @@ All numbers with their reasons are in `feel.ts`. Nothing is played from a record
 |---|---|
 | under 0.8 | the ring moves on easily, the creak is low |
 | 1 | a tiny give, the engine settles back a hair, then the handle bends and nothing moves |
-| 1.1 to 1.4 | the bolt begins to move again *under* the load, the creak climbs, the hand trembles. At least a third of a second |
+| 1.1 to 1.4 | the bolt begins to move again *under* the load, the creak climbs, handle, hand and engine tremble. It takes a second at least and twice the way. A bolt that was tight when the pull began goes no further than 1.15 in it, unless somebody hangs on it for a second |
 | 1.4 | it gives, all at once |
 
 A **seized** bolt creeps before it cracks, and a pull that was broken off counts. A **tired thread** never gets hard: the bend stops growing while the ring goes on. That's the warning.
@@ -115,17 +121,22 @@ loop.on('sim', (dt) => hands.step(dt));                         // 1/60 s
 
 | The player | What happens |
 |---|---|
-| presses on the belt and holds | a finger pushes it in as far as `press` in the rules says. `machine.give()` has the same in mm; 8 to 13 is right |
+| presses on the belt and holds | a finger pushes it as far as `press` in the rules says, across the view and towards the engine, with the hand on the far side, so that nothing hides the bend. Meanwhile the eye leans in by a third (`rig.lens`). `machine.give()` has the same in mm; 8 to 13 is right. At 1280×720, 25 mm are 35 pixels, 12 are 17 and 4 are 6 |
+| looks at it | without a finger a slack one hangs, one that is right is straight; a tight one trembles for a moment when it is let go |
 | undoes `alt_arm` and `alt_pivot` | they stay in while the belt pulls at them, and loose is enough to lever |
-| drags the alternator to the right, or left | levers it out, or lets it in. From a slack belt to a right one is about 50 pixels, in small steps |
+| drags the alternator to the right, or left | levers it out, or lets it in, and an engine that runs meanwhile sounds like it (`car.lean`, up to 20 times a second). From a slack belt to a right one is about 50 pixels, in small steps |
+| leans on it while a bolt still holds it | it turns by a hair about that bolt: held by the lower one its top moves, held by the upper one its foot, by both hardly anything. Every bolt that holds creaks from its own place, more with the pull, its head gives a degree or two and crumbs fall from it, most of all from the seized one (`HELD` in `feel.ts`) |
+| puts a bolt back in | it is run in to where the alternator still moves, and stays there however far that press pulls. A pull of its own makes it fast |
 | does both up | the belt stays as it was set |
+| takes a bolt out altogether | the alternator falls back, and stays there |
+| presses on anything else | nothing, unless the scene says so in `onAct`: `hands.touch(hands.under(ray))` taps it with a finger, and it sounds like what it is |
 
 `tests/hands/job.test.ts` does exactly this job in a game with `belt_slack`: 35 mm before, 10.6 after.
 
 - **`Hands` brings its own bay and body** and puts them into the stage. Don't draw those two packs a second time.
 - **`CarMachine` calls `game.drain()`** whenever it turns something, so what it heard is in `machine.said`. Drain your own news before `hands.step`, or read them there.
 - **Bolts are read from the game once**, when `Hands` is made. The belt and the alternator are read all the time, so another `car.break` on the same car is seen at once. If the game itself moves a bolt, set `bolt.thread.turn` of that one in `hands.work.bolts`.
-- **For scripts:** `hands.point('alt_arm')` is a place in the world for `hit`; `alt_arm+0.15` is fifteen centimetres further the way that undoes it. `hands.work.notes` says what happened and when. `bench/hands.play.mjs` has the whole choreography to copy from.
+- **For scripts:** `hands.point('alt_arm')` is a place in the world for `hit`; `alt_arm+0.15` is fifteen centimetres further the way that undoes it, as the player sees it: that is what counts of a pull, however slanted the handle's way lies. `hands.work.notes` says what happened and when. `bench/hands.play.mjs` has the whole choreography to copy from.
 - `model.ts` is a loader for skinned packs of its own. When `src/world/render/model.ts` can do the same, it can go.
 
 Where to change things:
@@ -133,6 +144,8 @@ Where to change things:
 - `machine.ts` is the only place that knows the rules. It sends commands and asks what is possible; `Hands` never decides that a part may come off.
 - `bay.ts` has the table of bolts: size, what it shakes, and for each hand the arc in which the handle has room. **A new bolt needs a line there.** Arcs and shoulders were searched with `tests/hands/clearance.ts`, which counts how many edges of hand, sleeve and spanner are inside metal.
 - `work.ts` runs one bolt after another from orders or from a pull and says which hand does it; `limb.ts` is one arm with its own spanners and gets it there; `ways.ts` is nothing but gestures, and `line.ts` knows when a pull has become a line.
+- **The finger on the belt**, for whoever draws a hand to it: `belting.where` is where its tip is, `belting.way` the way it pushes, `belting.depth` how far it has the rubber out of its line, in metres, all of it in the world. `belting.tests` is true while it is on it.
+- **`belting.calm = true`** keeps the eye from leaning in, for players who want a calm picture. Then the belt shows 1.5 times what the rules say, and on the screen it is the same (`BELT.shows`, `BELT.lens`).
 - `belting.ts` and `part.ts` are jobs for a bare hand (`job.ts`). A new kind of part is a new job.
 - `hands.practice` makes the hand quicker, never the bolt: ways get shorter by up to 42 %, load, crack and flight stay.
 

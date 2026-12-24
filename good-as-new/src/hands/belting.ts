@@ -2,16 +2,17 @@
  * Belt and alternator together: swinging the one tightens the other, and neither comes off before
  * its turn. Here is what a press on them means, and the two jobs that belong to the belt.
  */
-import { Matrix4, Plane, Ray, Vector2, Vector3 } from 'three';
+import { Matrix4, Plane, Quaternion, Ray, Vector2, Vector3 } from 'three';
 import type { Press } from '../input/gestures/types.ts';
 import type { Player } from '../world/camera/player.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { palmAt } from './arm.ts';
-import { leanBy } from './bay.ts';
+import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
 import { Belt } from './belt.ts';
 import type { Round } from './belt.ts';
+import type { Bolt } from './bolts.ts';
 import { clamp, soft } from './ease.ts';
-import { BELT, HAND } from './feel.ts';
+import { BELT, HAND, HELD } from './feel.ts';
 import type { Goal, Job } from './job.ts';
 import type { CarMachine } from './machine.ts';
 import type { Model } from './model.ts';
@@ -21,13 +22,22 @@ import type { Work } from './work.ts';
 const DEGREE = Math.PI / 180;
 /** The tip of the first finger when it is stretched out, and where thumb and finger pinch, seen from the wrist. */
 const TIP = new Vector3(-0.034, -0.033, -0.183);
-/** The way the back of a hand faces that presses, and of one that pinches. */
-const PRESSES = new Vector3(-0.1, 0.8, 0.6);
+/**
+ * The hand that tests the belt is on its far side, as the player sees it, and reaches back over it with one finger, so
+ * that it hides nothing of what the finger does. The way its back faces and its arm goes off: as shares of the push, of
+ * the player's right, and of the way to the eye.
+ */
+const PRESSES = { back: [0.35, 0.1, 0.9], fore: [0.72, 0.62, 0.34] } as const;
+/** How far beside the middle of the rubber the tip of that finger is, against the push. */
+const HOOKS = 0.006;
+/** The way the back of a hand faces that pinches. */
 const PINCHES = new Vector3(-0.8, 0.4, 0.35);
 const PINCH = new Vector3(-0.036, -0.052, -0.118);
-/** How far the shoulder comes along for the one and for the other. */
+/** How far the shoulder comes along for the one and for the other. For the first it's as low as the front of the car allows, so that the arm comes from the side, where one's own shoulder is. */
 const PINCHING = [-0.08, 0.08, 0.16] as const;
-const TOUCHING = [-0.08, 0, 0.05] as const;
+const TOUCHING = [0.12, 0.15, 0.65] as const;
+/** Turns of the lever, and seconds, after which the rules hear again where it stands. An ear is no finer than that. */
+const TELLS = { by: 0.02, every: 0.05 } as const;
 /** Where the loose end hangs when it is over nothing. */
 const HANGS: Round = { x: -0.106, y: 0.162, r: 0.03 };
 
@@ -52,6 +62,8 @@ export class Belting {
   readonly #pivot: readonly [number, number];
   readonly #frame = new Matrix4();
   #rests = 0;
+  /** Seconds since the rules last heard where the alternator stands. */
+  #told = 0;
   readonly #cursor = new Vector2();
   #job: Moving | Lever | Pinch | null = null;
 
@@ -68,10 +80,35 @@ export class Belting {
     mesh.position.copy(model.node('slot:belt').position);
     work.bay.mounts.engine.object.add(mesh);
     work.holds = ({ spot: { id } }) => id.startsWith('alt_') && this.on;
+    work.sets = ({ spot: { id } }) => id.startsWith('alt_');
     work.away = ({ spot: { id } }) => id.startsWith('alt_') && this.alternator.place !== 'on';
     this.alternator.lean.value = this.alternator.stands = this.#angle(this.adjust);
     this.step(0);
     this.#listen();
+  }
+
+  /** As the rules have it now, at once. */
+  recall(): void {
+    const { alternator, belt, work } = this;
+    this.#job = null;
+    this.lever = this.end = null;
+    this.letGo();
+    if (this.machine.part('alternator').fitted) {
+      if (alternator.place !== 'on') alternator.putOn();
+      alternator.lean.value = alternator.stands = this.#angle(this.adjust);
+      alternator.lean.velocity = 0;
+    } else {
+      if (alternator.place === 'on') alternator.takeOff();
+      alternator.place = 'cloth';
+      alternator.way.put(alternator.rest.at, alternator.rest.turned);
+      alternator.still();
+      alternator.carry(0, alternator.rest.at, alternator.rest.turned, 0);
+    }
+    work.hint = null;
+    belt.dented = 0;
+    this.tests = false;
+    belt.end = this.on ? this.pulley : HANGS;
+    this.step(0);
   }
 
   get on(): boolean {
@@ -83,15 +120,11 @@ export class Belting {
     return 1.5 * this.machine.part('belt').wear;
   }
 
-  /** Share of a proper hold the two bolts have on it. */
-  get #held(): number {
-    const grips = this.work.bolts.filter(({ spot: { id } }) => id.startsWith('alt_')).map(({ where, thread }) => (where !== 'hole' ? 0 : thread.stripped ? 0.3 : thread.turn));
-    return grips.reduce((sum, grip) => sum + Math.min(1, grip), 0) / grips.length;
-  }
-
-  /** Where the alternator stands, in turns of the lever. With nothing to hold it, it falls back. */
+  /** Where the alternator stands, in turns of the lever. Two loose bolts hold it wherever it is left, a loose one alone doesn't. */
   get adjust(): number {
-    return this.lever ?? this.machine.part('alternator').adjust * clamp((this.#held - 0.1) / 0.35, 0, 1);
+    if (this.lever !== null) return this.lever;
+    const grips = this.work.bolts.filter(({ spot: { id } }) => id.startsWith('alt_')).map(({ where, thread }) => (where !== 'hole' ? 0 : thread.stripped ? 0.3 : Math.min(1, thread.turn)));
+    return Math.min(this.machine.part('alternator').adjust, BELT.most * this.machine.stays(grips));
   }
 
   /** 1 is right, 0 hangs. */
@@ -112,9 +145,16 @@ export class Belting {
     return Math.min(BELT.most, now < BELT.slack ? (now / BELT.slack) * free : free + (now - BELT.slack) / BELT.turn);
   }
 
-  /** The two bolts are loose enough for it to swing. */
-  get swings(): boolean {
-    return this.work.bolts.every(({ spot: { id }, where, thread }) => !id.startsWith('alt_') || where !== 'hole' || thread.stripped || thread.turn <= 0.5);
+  /** The bolts that still hold it. Without any it swings. */
+  get holding(): readonly Bolt[] {
+    return this.work.bolts.filter(({ spot: { id }, where, thread }) => id.startsWith('alt_') && where === 'hole' && !thread.stripped && thread.turn > 0.5);
+  }
+
+  /** Where a bolt is, seen from the pivot of the alternator, in the space of the engine. */
+  from(bolt: Bolt): Vector3 {
+    const { bay } = this.work;
+    bay.mounts.engine.object.updateWorldMatrix(true, false);
+    return bay.mounts.engine.object.worldToLocal(bolt.ring(0)).sub(bay.pivot);
   }
 
   /** The alternator's pulley as it stands now. */
@@ -122,15 +162,55 @@ export class Belting {
     const a = (this.alternator.lean.value + this.alternator.rock.value) * DEGREE;
     const [px, py] = this.#pivot;
     const [x, y] = [this.#pulley.x - px, this.#pulley.y - py];
-    return { x: px + x * Math.cos(a) - y * Math.sin(a), y: py + x * Math.sin(a) + y * Math.cos(a), r: this.#pulley.r };
+    const { shift } = this.alternator;
+    return { x: px + shift.x + x * Math.cos(a) - y * Math.sin(a), y: py + shift.y + x * Math.sin(a) + y * Math.cos(a), r: this.#pulley.r };
+  }
+
+  // ---- The finger that tests it, for whoever draws a hand to it ---------------------------------
+
+  /** The way it pushes, in the world: across the view, at a right angle to the belt as the eye sees it, towards the engine. */
+  get way(): Vector3 {
+    const [from, to] = [this.world(this.belt.top(0)), this.world(this.belt.top(1))];
+    const eye = to.clone().lerp(from, 0.5).sub(new Vector3(...EYE.at)).normalize();
+    return to.sub(from).cross(eye).normalize();
+  }
+
+  /** Where its tip is, on the near side of the belt, with the rubber as far out of its line as it is now. */
+  get where(): Vector3 {
+    return this.spot.addScaledVector(this.way, -HOOKS);
+  }
+
+  /** Metres it has the belt out of its line. */
+  get depth(): number {
+    return this.belt.depth;
+  }
+
+  /** Whether the finger is on it. For as long as it is the eye leans in, unless somebody wants a calm picture. */
+  tests = false;
+  calm = false;
+  #leans = 0;
+
+  /** Share of its way the eye has leaned in, and how much larger that shows what it looks at. */
+  #lean(dt: number): number {
+    const { rig } = this.#player;
+    const goal = this.tests && !this.calm && !rig.settings.cuts ? 1 : 0;
+    this.#leans += clamp(goal - this.#leans, -dt / BELT.leans, dt / BELT.leans);
+    return (rig.lens = 1 + (BELT.lens - 1) * soft(this.#leans));
+  }
+
+  /** Metres of belt one sees for what the rules say it gives. On the screen it is the same with a calm picture and without. */
+  shown(metres: number): number {
+    return metres * BELT.shows * this.#player.rig.lens;
   }
 
   /** Once a frame, before the hand. */
   step(dt: number): void {
     const { alternator, belt } = this;
+    this.#lean(dt);
     if (alternator.place === 'on') {
       alternator.stands = this.#angle(this.adjust);
       alternator.step(dt);
+      this.#tell(dt);
     }
     belt.tight = this.tension;
     const over = this.on && this.end === null;
@@ -148,6 +228,23 @@ export class Belting {
     belt.step(dt);
     belt.mesh.updateWorldMatrix(true, false);
     this.#frame.copy(belt.mesh.matrixWorld);
+  }
+
+  /** Pulled by a hand or fallen back by itself, it is where it is: the engine that runs meanwhile sounds like it, and it doesn't spring back. */
+  #tell(dt: number): void {
+    const { adjust, machine } = this;
+    const held = this.lever !== null;
+    this.#told += dt;
+    const news = held !== (machine.hand !== null);
+    if (!news && (this.#told < TELLS.every || Math.abs(adjust - machine.part('alternator').adjust) < TELLS.by)) return;
+    this.#told = 0;
+    machine.lean('alternator', adjust, held);
+  }
+
+  /** As far as the rules know nobody holds it any more. For a save, too: who opens it has their hands free. */
+  letGo(): void {
+    const { machine } = this;
+    if (machine.hand !== null) machine.lean('alternator', machine.part('alternator').adjust, false);
   }
 
   /** From the plane of the belt into the world. */
@@ -190,7 +287,7 @@ export class Belting {
         const at = meant === 'belt' ? this.spot : this.alternator.middle;
         return meant === 'belt' ? { at, plane: new Plane().setFromNormalAndCoplanarPoint(new Vector3(0, 0, -1), at) } : { at };
       },
-      move: ({ moved, ray }) => this.#job?.drag(moved, ray),
+      move: ({ moved, ray, offset }) => this.#job?.drag(moved, ray, offset.length() / this.#player.pointer.size.y),
     });
   }
 
@@ -207,10 +304,12 @@ export class Belting {
       into.closed = 0.3;
       return;
     }
-    const at = this.spot;
-    at.y += 0.025;
-    if (this.on) this.touch(at, into);
-    else this.pinch(at, into);
+    if (this.on) this.touch(this.where.addScaledVector(AHEAD, -0.025), into);
+    else {
+      const at = this.spot;
+      at.y += 0.025;
+      this.pinch(at, into);
+    }
     into.where = meant;
     into.closed = this.on ? 0.95 : 0.4;
     into.pointing *= 0.8;
@@ -220,7 +319,9 @@ export class Belting {
   touch(at: Vector3, into: Goal): void {
     Object.assign(into, { where: 'touch', closed: 1, pointing: 1 });
     leanBy(TOUCHING, into.lean);
-    palmAt(at, TIP, PRESSES, this.work.shoulder.add(into.lean).sub(at).normalize(), into);
+    const { way } = this;
+    const [back, fore] = [PRESSES.back, PRESSES.fore].map(([push, right, near]) => way.clone().multiplyScalar(push).addScaledVector(RIGHT, right).addScaledVector(AHEAD, -near));
+    palmAt(at, TIP, back!, fore!, into);
   }
 
   /** The hand with the belt between thumb and finger. */
@@ -267,7 +368,13 @@ export class Belting {
 class Lever implements Job {
   readonly #all: Belting;
   readonly #from: number;
-  readonly #swings: boolean;
+  /** The bolts that hold it down. */
+  readonly #holding: readonly Bolt[];
+  /** Degrees it gives all the same, about the only one that does. */
+  readonly #gives: number;
+  /** Seconds somebody has been leaning on what doesn't budge, and crumbs that are due. */
+  #leans = 0;
+  #crumbs = 0;
   #moved = 0;
   #held = true;
   #pulled = false;
@@ -277,7 +384,12 @@ class Lever implements Job {
   constructor(all: Belting) {
     this.#all = all;
     this.#from = all.adjust;
-    this.#swings = all.swings;
+    this.#holding = all.holding;
+    const [only, second] = this.#holding;
+    const foot = only !== undefined && second === undefined && only.spot.id !== 'alt_pivot';
+    // Held by its top it is the foot that moves, and that is the other way round.
+    all.alternator.about.copy(foot ? all.from(only) : new Vector3());
+    this.#gives = second !== undefined ? HELD.both : foot ? -HELD.one : HELD.one;
   }
 
   drag(moved: Vector3 | null, _ray: Ray): void {
@@ -292,11 +404,18 @@ class Lever implements Job {
   leave(): void {
     const all = this.#all;
     all.alternator.rocked = 0;
+    for (const bolt of this.#holding) {
+      // A head that has given a little snaps back, and shakes off what was left.
+      if (Math.abs(bolt.gives) > 1) all.work.crumbs(bolt.ring(0), bolt.spot.seized ? 5 : 2, (bolt.spot.seized ? HELD.seized : HELD).coarse);
+      bolt.gives = 0;
+    }
     if (all.lever === null) return;
-    // Nothing but friction holds it now, and that gives a little.
-    all.machine.adjust('alternator', all.lever * 0.97);
-    all.work.note('set', 'alternator');
+    const { lever } = all;
     all.lever = null;
+    all.letGo();
+    // Nothing but friction holds it now, and that gives a little.
+    all.machine.adjust('alternator', lever * 0.97);
+    all.work.note('set', 'alternator');
   }
 
   step(dt: number, into: Goal): boolean {
@@ -305,21 +424,23 @@ class Lever implements Job {
     into.where = 'hold';
     into.closed = this.#pulled ? 1 : 0.3;
     alternator.hold(into);
-    if (!work.there(0.008) && !this.#pulled) return this.#held || this.#time < 0.3;
+    if (!work.there(0.008) && !this.#pulled) return this.#held || this.#time < 0.6;
+    if (!this.#pulled) work.foley.knock('aluminium', 0.12, alternator.middle.toArray());
     this.#pulled = true;
     if (!this.#held) {
       this.leave();
       return false;
     }
-    if (!this.#swings) {
-      // Bolted down: the whole engine comes along, and nothing else.
-      const much = clamp(this.#moved / 0.06, -1, 1);
+    if (this.#holding.length > 0) {
+      // Bolted down: the whole engine comes along, and iron answers where it is held.
+      const much = clamp(this.#moved / HELD.hard, -1, 1);
       if (!this.#refused && Math.abs(much) > 0.5) {
         this.#refused = true;
         work.foley.knock('aluminium', 0.3, alternator.middle.toArray());
         work.note('refused', 'alternator');
       }
-      alternator.rocked = much * 0.3;
+      alternator.rocked = much * this.#gives;
+      this.#answer(dt, much);
       work.strain(new Vector3(-much * 0.9, 0, 0));
       into.closed += 0.06 * Math.abs(much);
       return true;
@@ -340,6 +461,26 @@ class Lever implements Job {
     into.closed += 0.05 * clamp(tight, 0, 1.5);
     return machine.part('alternator').fitted;
   }
+
+  /** What still holds it creaks from its own place, its head gives a little, and crumbs fall from it. */
+  #answer(dt: number, much: number): void {
+    const { work } = this.#all;
+    const hard = Math.abs(much);
+    this.#leans = hard > HELD.answers ? this.#leans + dt : 0;
+    // Whoever goes on leaning hears and sees less and less of it: nothing gives any further.
+    const fresh = Math.exp(-this.#leans / 0.7);
+    const before = this.#crumbs;
+    if (hard > 0.3) this.#crumbs += dt * hard * hard * (0.15 + 0.85 * fresh);
+    for (const bolt of this.#holding) {
+      const { size, seized } = bolt.spot;
+      const { gives, crumbs, coarse } = seized ? HELD.seized : HELD;
+      if (hard > 0.15) work.foley.bolt.creak(hard * Math.min(1, bolt.thread.turn) * (seized ? 1 : 0.85), size, clamp((seized ? 0.45 : 0.25) * hard * fresh, 0, 1), bolt.ring(0).toArray());
+      // It sticks, and then it gives all at once.
+      bolt.gives = -Math.sign(much * this.#gives) * (hard > HELD.answers ? gives : 0.2 * hard);
+      const due = Math.floor(this.#crumbs * crumbs) - Math.floor(before * crumbs);
+      if (due > 0) work.crumbs(bolt.ring(0), due, coarse);
+    }
+  }
 }
 
 type Mode = 'touch' | 'walk' | 'loose' | 'leave';
@@ -352,6 +493,7 @@ class Pinch implements Job {
   #mode: Mode;
   /** Metres, in the plane of the belt. */
   readonly #moved = new Vector3();
+  #far = 0;
   readonly #grip: Vector3;
   #down = 0;
   #walked = 0;
@@ -367,8 +509,10 @@ class Pinch implements Job {
     this.#grip = all.plane(all.spot);
   }
 
-  drag(moved: Vector3 | null, _ray: Ray): void {
+  /** `far` in heights of the picture, which stays true while the eye leans in under a cursor that rests. */
+  drag(moved: Vector3 | null, _ray: Ray, far = 0): void {
     if (moved !== null) this.#moved.copy(moved);
+    this.#far = far;
   }
 
   release(): void {
@@ -378,11 +522,15 @@ class Pinch implements Job {
   leave(): void {
     if (this.#all.belt.dented > 0) this.#up();
     this.#all.end = null;
+    this.#all.tests = false;
   }
 
   #up(): void {
     const { belt, work, tension } = this.#all;
     belt.dented = 0;
+    this.#all.tests = false;
+    // A tight one is a string. The others have nothing to tremble with.
+    belt.let(BELT.trembles * clamp(tension - 1, 0, 1));
     work.foley.knock('rubber', 0.12 + 0.12 * Math.min(2, tension), this.#all.spot.toArray());
     work.note('let go', 'belt');
   }
@@ -398,20 +546,23 @@ class Pinch implements Job {
     this.#time += dt;
     switch (this.#mode) {
       case 'touch': {
-        const at = all.spot;
+        const at = all.where;
         const arrived = work.there(0.008);
         if (arrived && this.#down === 0) {
           work.foley.knock('rubber', 0.1, at.toArray());
           work.note('touch', 'belt');
         }
         if (arrived || this.#down > 0) this.#down += dt;
+        all.tests = this.#down > 0 && this.#held;
         // It gives as much as the rules say, a little more for somebody who leans on it.
-        const lean = clamp(this.#moved.length() / 0.08, 0, 1) * 0.2;
-        belt.dented = (machine.give() / 1000) * soft(this.#down / 0.14) * (1 + lean);
-        if (this.#down === 0) at.y += 0.004;
+        const lean = clamp(this.#far / 0.12, 0, 1) * 0.2;
+        belt.push.copy(all.way).applyQuaternion(work.bay.mounts.engine.object.getWorldQuaternion(new Quaternion()).invert());
+        belt.dented = all.shown(machine.give() / 1000) * soft(this.#down / 0.14) * (1 + lean);
+        if (this.#down === 0) at.addScaledVector(all.way, -0.004);
         all.touch(at, into);
-        if (all.tension <= 0.02 && belt.slack > 0.002 && this.#held && this.#moved.length() > 0.02 && this.#down > 0) {
+        if (all.tension <= 0.02 && belt.slack > 0.002 && this.#held && this.#far > 0.03 && this.#down > 0) {
           belt.dented = 0;
+          all.tests = false;
           this.#next('walk');
         } else if (!this.#held && (this.#down > 0.2 || (this.#down === 0 && this.#time > 0.5))) {
           if (this.#down > 0) this.#up();

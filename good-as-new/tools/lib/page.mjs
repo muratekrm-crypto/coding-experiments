@@ -5,6 +5,9 @@ import { takeSlot } from './lock.mjs';
 import { serve } from './serve.mjs';
 import { holdStill, offspring } from './still.mjs';
 
+/** Milliseconds a look at the page takes at most. When more have gone by, somebody had borrowed the slot and this program stood still. */
+const LOOKS = 5000;
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Takes what `pageOptions` returns. `slot` is how it comes to its place among those who draw. */
@@ -23,7 +26,8 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
 
   /** Waits for the handle and for everything the page still loads. Stops at the first problem. */
   async function ready() {
-    const end = Date.now() + timeout * 1000;
+    let left = timeout * 1000;
+    let last = Date.now();
     // Only noted, not awaited: a page that hangs has to be able to say what it hangs on.
     const watch = () => page.evaluate(() => {
       const watched = window;
@@ -40,7 +44,10 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
       if (state === 'ready') return;
       if (state === 'failed') throw new Error(`${path} is not ready: ${why}`);
       if (problems.length > 0 && state === 'no handle') throw new Error(`${path} did not start`);
-      if (Date.now() > end) {
+      const now = Date.now();
+      left -= Math.min(now - last, LOOKS);
+      last = now;
+      if (left < 0) {
         throw new Error(state === 'no handle'
           ? `${path} has no window.__gan after ${timeout} s. Does it call installTestApi(loop)?`
           : `${path} is not ready after ${timeout} s, still waiting for ${waiting.join(', ')}`);

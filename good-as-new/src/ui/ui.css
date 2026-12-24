@@ -271,11 +271,21 @@ textarea.typed::placeholder { color: var(--grey-dark); opacity: 1; }
 .menu .word { filter: url(#gan-chalk); }
 .menu .about.false { display: none; }
 .menu .about { font-size: calc(25 * var(--u)); padding-left: calc(20 * var(--u)); filter: url(#gan-chalk); }
-.title .menu { left: 50%; margin-left: calc(-440 * var(--u)); bottom: calc(38 * var(--u)); }
-.title .gap { position: absolute; inset: auto 0 0 0; height: 5%; background: linear-gradient(var(--soot), var(--mustard)); }
+/* One line, on the slats above the rail. */
+.title .menu { left: 0; right: 0; bottom: calc(24 * var(--u)); flex-flow: row wrap; justify-content: center; }
+.title .dusk { pointer-events: none; }
 .dusk { position: absolute; inset: 0; background: var(--soot); opacity: .42; }
 .pause .menu { left: 50%; margin-left: calc(-440 * var(--u)); top: calc(150 * var(--u)); }
 .pause .menu p { font-size: calc(42 * var(--u)); padding-top: calc(8 * var(--u)); padding-bottom: calc(9 * var(--u)); }
+/* A window higher than wide has slats to spare and letters too small to read. */
+@media (max-aspect-ratio: 1/1) {
+  .title .menu { flex-flow: column; align-items: center; bottom: calc(44 * var(--u)); }
+  .title .menu p { font-size: calc(76 * var(--u)); padding-block: calc(14 * var(--u)); }
+  .title .menu .about { font-size: calc(46 * var(--u)); }
+  .pause .menu { top: calc(440 * var(--u)); }
+  .pause .menu p { font-size: calc(72 * var(--u)); }
+  .pause .menu .about { font-size: calc(42 * var(--u)); }
+}
 .gone { left: 50%; margin-left: calc(92 * var(--u)); top: calc(150 * var(--u)); width: calc(350 * var(--u)); transform-origin: 50% calc(-70 * var(--u)); }
 .gone > .on { padding: calc(38 * var(--u)) calc(20 * var(--u)) calc(30 * var(--u)); text-align: center; }
 .gone .big { font-size: calc(48 * var(--u)); line-height: 1; }
@@ -292,8 +302,9 @@ textarea.typed::placeholder { color: var(--grey-dark); opacity: 1; }
 
 /* ---- Loading ---- */
 
-.loading .dusk { opacity: .55; }
-.scribble { left: 50%; top: 50%; width: calc(860 * var(--u)); height: calc(212 * var(--u)); margin: calc(-116 * var(--u)) 0 0 calc(-430 * var(--u)); }
+.loading .dusk { opacity: .3; }
+/* Above the name of the game, which is far down while the shutter is shut. */
+.scribble { left: 50%; top: calc(34 * var(--u)); width: calc(860 * var(--u)); height: calc(212 * var(--u)); margin-left: calc(-430 * var(--u)); }
 .scribble > .on { height: 100%; }
 .trace { position: absolute; left: 0; top: 0; }
 .scribble .doing { position: absolute; left: calc(34 * var(--u)); bottom: calc(14 * var(--u)); font-size: calc(28 * var(--u)); line-height: 1; }

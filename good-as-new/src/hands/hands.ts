@@ -1,5 +1,6 @@
 /** The whole of it: a bay to work in, a hand to work with, and a way to steer it. */
 import { Vector3 } from 'three';
+import type { Ray } from 'three';
 import { Bay, EYE, alongAt } from './bay.ts';
 import type { Foley } from '../audio/foley.ts';
 import type { Dock } from '../world/camera/docks.ts';
@@ -12,7 +13,10 @@ import type { CarMachine } from './machine.ts';
 import { Limb } from './limb.ts';
 import type { Side } from './limb.ts';
 import { Model } from './model.ts';
+import { Presence } from './presence.ts';
 import { Spanner } from './spanner.ts';
+import { Touch, whatIs } from './touch.ts';
+import type { Found } from './touch.ts';
 import { NEAR_CROWDED, Ways } from './ways.ts';
 import { Work } from './work.ts';
 
@@ -24,6 +28,10 @@ export interface HandsOptions {
   readonly player: Player;
   readonly foley: Foley;
   readonly machine: CarMachine;
+  /** Parts of the body the scene draws itself, or not at all. */
+  readonly leave?: ReadonlySet<string>;
+  /** Doors that aren't open, as the pack calls them: `door:fr`. */
+  readonly shut?: readonly string[];
 }
 
 export class Hands {
@@ -32,26 +40,38 @@ export class Hands {
   readonly ways: Ways;
   readonly belting: Belting;
   readonly #player: Player;
+  readonly #presence = new Presence();
 
-  constructor({ stage, packs, player, foley, machine }: HandsOptions) {
+  constructor({ stage, packs, player, foley, machine, leave, shut }: HandsOptions) {
     this.#player = player;
-    this.bay = new Bay(stage, packs.bay, packs.body);
+    this.bay = new Bay(stage, packs.bay, packs.body, leave, shut);
     const metal = stage.materials.set();
     const limb = (side: Side, caught: (size: number) => void) => {
       const spanners = new Map([10, 13, 17].map((size) => [size, new Spanner(size, packs.hand.geometry('spanner'), metal)]));
       return new Limb(side, new Hand(new Model(packs.hand.pack), stage), spanners, stage, this.bay.tris, foley, caught);
     };
     this.work = new Work(this.bay, limb, new Flecks(stage), foley, machine);
-    for (const { spot: { id }, thread } of this.work.bolts) thread.turn = machine.bolt(id).turn;
     this.belting = new Belting(stage, this.work, machine, player, packs.bay);
     // Whatever is nearer wins, and a bolt sits on top of what it holds.
-    this.belting.free = ({ ray }) => this.ways.under(ray, NEAR_CROWDED) === null;
-    this.ways = new Ways(player, this.work, (press) => this.belting.free(press) && this.belting.meant(press) !== null);
+    this.belting.free = ({ ray }) => this.work.here && this.ways.under(ray, NEAR_CROWDED) === null;
+    this.ways = new Ways(player, this.work, (press) => !this.work.here || (this.belting.free(press) && this.belting.meant(press) !== null));
+    this.recall();
+  }
+
+  /**
+   * Reads everything anew from the rules: another game has begun or an old one was opened. A bolt
+   * that is half loose is found half loose, and what is out lies in the dish.
+   */
+  recall(): void {
+    this.work.recall();
+    this.belting.recall();
+    this.#presence.hide();
+    this.#show();
   }
 
   /**
    * Where something is that a script may point at: a bolt by its name, `alt_arm+0.1` ten centimetres
-   * along the way that undoes it (`-` does it up), `alt_arm@30` on the circle of its handle; or `dish`, `cloth`, `alternator`, `belt`,
+   * along the way that undoes it as the player sees it (`-` does it up), `alt_arm@30` on the circle of its handle; or `dish`, `cloth`, `alternator`, `belt`,
    * and where those two belong: `bracket`, `pulley`.
    */
   point(name: string): Vector3 | null {
@@ -67,7 +87,19 @@ export class Hands {
     const [at, out] = [bolt.ring(0), bolt.out()];
     if (how === undefined) return at;
     if (how === '@') return at.addScaledVector(alongAt(out, Number(much)), 0.12);
-    return at.addScaledVector(out.cross(alongAt(out, this.work.angle)), how === '+' ? Number(much) : -Number(much));
+    const ahead = at.clone().sub(this.#player.rig.eye).normalize();
+    const way = out.cross(this.work.middle(bolt));
+    return at.addScaledVector(way.addScaledVector(ahead, -way.dot(ahead)).normalize(), how === '+' ? Number(much) : -Number(much));
+  }
+
+  /** What is under the cursor where nothing can be worked on. */
+  under(ray: Ray): Found {
+    return whatIs(this.bay, ray);
+  }
+
+  /** Taps it with a finger, so that no press stays without an answer. */
+  touch(found: Found): void {
+    this.work.start(new Touch(this.work, found));
   }
 
   /**
@@ -84,8 +116,22 @@ export class Hands {
 
   /** Right after `player.frame`, so the hand answers in the frame of the input. */
   frame(dt: number): void {
+    const { rig } = this.#player;
+    const { work } = this;
+    const [here, out] = [rig.dock?.id === DOCK.id, work.out];
+    if (work.here && !here) work.drop();
+    work.here = here;
+    this.#presence.frame(dt, rig, here);
+    this.#show();
+    if (out && !work.out) work.pocket();
     this.ways.frame(dt);
     this.belting.frame(dt);
+  }
+
+  #show(): void {
+    const { shown, moved } = this.#presence;
+    this.work.out = shown;
+    for (const limb of Object.values(this.work.limbs)) limb.show(shown, moved);
   }
 
   step(dt: number): void {

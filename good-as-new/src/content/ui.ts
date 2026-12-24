@@ -116,6 +116,8 @@ export const TITLE = {
   begin: 'New game',
   drawer: 'Saved games',
   settings: 'Settings',
+  /** To the page with nothing but noises, if this build has one. */
+  listen: 'Only listen',
 } as const;
 
 export const PAUSE = {
@@ -134,6 +136,38 @@ export const LOADING = {
   steps: ['Sweeping the floor', 'Putting the kettle on', 'Hanging up the spanners', 'Waking the street'],
   failed: 'Something didn’t load.',
   again: 'Try again',
+} as const;
+
+/** On a sheet of plain paper in front of the shutter, when there is no picture at all. */
+export const NO_PICTURE = {
+  /** The browser has no WebGL 2, or keeps it to itself. */
+  missing: {
+    title: 'Too dark to work',
+    text: 'This game draws a workshop in 3D, and this browser won’t let it. (It asks for something called WebGL 2.) One of these usually helps:',
+    helps: [
+      'Switch on “hardware acceleration” in the settings of your browser, then start it again.',
+      'Open the game in another browser. Chrome, Edge, Firefox and Safari can all do it.',
+      'If the computer is an old one, an update of its graphics driver may help.',
+    ],
+  },
+  /** It could, and then the graphics card gave up. */
+  lost: {
+    title: 'The lights went out',
+    text: 'The graphics card has stopped drawing. Your game is safe, and goes on where it was as soon as there is a picture again.',
+    helps: [
+      'Most of the time it comes back by itself within a few seconds.',
+      'If not, close other games and videos, and try again.',
+    ],
+    again: 'Try again',
+  },
+} as const;
+
+/** Small slips, each said once. */
+export const ONCE = {
+  mute: 'There is no sound on this computer right now. You can play all the same: watch the belt, the lamp and the tea.',
+  /** When this one runs and nobody has anything left to say about it. */
+  next: 'There is another white one outside. That one squeals as well.',
+  another: 'Wave it in',
 } as const;
 
 export const DRAWER = {

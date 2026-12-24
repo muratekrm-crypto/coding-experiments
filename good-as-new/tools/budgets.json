@@ -7,6 +7,7 @@
     "harness": { "page": "bench/harness.html", "cams": ["front", "side"], "lights": ["noon", "lamp"] },
     "room": { "page": "bench/room.html", "cams": ["wide", "bench", "close"], "lights": ["noon", "evening"] },
     "corner": { "page": "bench/corner.html", "cams": ["wide", "bay", "man"], "lights": ["morning", "evening"] },
+    "onebolt": { "page": "index.html", "cams": ["wide", "bay", "window", "man"], "lights": [] },
     "look": { "page": "bench/look.html", "cams": ["wide", "bay", "lean"], "lights": ["morning", "evening", "lamp"] }
   }
 }

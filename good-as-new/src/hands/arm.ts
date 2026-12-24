@@ -87,11 +87,14 @@ export function wristBend({ wrist, hand, elbow }: ArmPose): { up: number; side: 
   return { up: Math.atan2(d.y, d.z), side: Math.atan2(d.x, Math.hypot(d.y, d.z)) };
 }
 
-/** A bare hand whose `part` (seen from the wrist) is at `at`, its back facing `back` and its arm going off towards `fore`. */
-export function palmAt(at: Vector3, part: Vector3, back: Vector3, fore: Vector3, into: { at: Vector3; out: Vector3; along: Vector3 }): void {
+/**
+ * A bare hand whose `part` (seen from the wrist) is at `at`, its back facing `back` and its arm going
+ * off towards `fore`. `side` is 1 for a right hand and -1 for a left one, which is the same in a mirror.
+ */
+export function palmAt(at: Vector3, part: Vector3, back: Vector3, fore: Vector3, into: { at: Vector3; out: Vector3; along: Vector3 }, side: 1 | -1 = 1): void {
   into.out.copy(back).normalize();
   w.copy(fore).addScaledVector(into.out, -fore.dot(into.out)).normalize();
-  into.along.copy(into.out).cross(w);
+  into.along.copy(into.out).cross(w).multiplyScalar(side);
   into.at.copy(at).addScaledVector(into.along, -part.x).addScaledVector(into.out, -part.y).addScaledVector(w, -part.z);
 }
 

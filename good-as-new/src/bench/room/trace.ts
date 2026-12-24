@@ -1,5 +1,5 @@
 /** A tiny ray tracer over triangles: enough for corners in shade and a test bake of one room. */
-import type { Shape } from './shape.ts';
+import type { Shape } from '../../world/corner/shape.ts';
 
 const LEAF = 4;
 

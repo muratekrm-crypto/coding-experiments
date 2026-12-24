@@ -66,7 +66,7 @@ describe('two ways over the same six bolts', { skip }, () => {
     r.step(0.4);
     me.doUp('housing_bolt_1', 0.02);
     assert.ok(r.machine.bolt('housing_bolt_1').turn < 0.7);
-    me.doUp('housing_bolt_1', 0.13, 0.6);
+    me.doUp('housing_bolt_1', 0.16, 1.4);
     assert.ok(r.machine.bolt('housing_bolt_1').stripped);
   });
 

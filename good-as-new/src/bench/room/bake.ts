@@ -15,7 +15,7 @@ import { COLOUR_NAMES, PALETTE, SLOT_DEFAULTS, SLOTS, linear } from '../../world
 import { BULB, DOOR, ROOM, STOVE, TUBE_LAMP } from './furniture.ts';
 import { LIGHT_SIDE, parts } from './parts.ts';
 import type { Parts } from './parts.ts';
-import type { P3, Shape } from './shape.ts';
+import type { P3, Shape } from '../../world/corner/shape.ts';
 import { Tracer, hemisphere, shadeCorners } from './trace.ts';
 
 const THREADS = 2;

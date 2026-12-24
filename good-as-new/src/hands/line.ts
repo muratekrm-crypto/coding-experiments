@@ -5,7 +5,7 @@
  */
 import type { Vector3 } from 'three';
 import type { Bolt } from './bolts.ts';
-import { LINE, TURN } from './feel.ts';
+import { LINE, PULL, TURN } from './feel.ts';
 
 export type Sense = 'undo' | 'do up';
 
@@ -20,18 +20,22 @@ export class Line {
   /** The way that undoes it, as its handle stood then. */
   readonly #way: Vector3;
   readonly #seen: Set<Bolt>;
+  readonly #lying: boolean;
+  readonly #empty: boolean;
   /** When it began to be pulled the other way. */
   #turnedAt: number | null = null;
   /** Passed while the cursor could still have been pulling. They count once it turns out it wasn't. */
   readonly #passed: Bolt[] = [];
 
-  constructor(first: Bolt, way: Vector3) {
+  /** `lying`: the first one was taken out of the dish, and that can only go in. */
+  constructor(first: Bolt, way: Vector3, lying = false) {
     this.#first = first;
     this.#turn = first.thread.turn;
     this.#way = way;
     this.#seen = new Set([first]);
-    // One that is out can only go in.
-    this.sense = first.in ? null : 'do up';
+    this.sense = lying ? 'do up' : null;
+    this.#lying = lying;
+    this.#empty = !first.in;
   }
 
   /** `t` seconds after the press the cursor is `moved` metres from there and over that bolt. Gives the ones to be done from now on. */
@@ -51,8 +55,12 @@ export class Line {
     // Once it has given it was undone, wherever the cursor goes after that.
     const undone = this.#turn > 0 && (where === 'rising' || where === 'ring' || where === 'loose' || thread.turn < Math.min(this.#turn, TURN.loose + 0.01));
     if (undone) this.sense = 'undo';
-    else if (this.#turn > 0 && Math.abs(along) > LINE.means) this.#mean(t, along > 0 ? 'undo' : 'do up');
-    if (this.sense === null || far < LINE.aside) return;
+    // Along the handle nothing is meant, however far somebody goes.
+    else if (!this.#lying && Math.abs(along) > Math.max(LINE.means, PULL.along * far)) this.#mean(t, along > 0 ? 'undo' : 'do up');
+    if (far < LINE.aside) return;
+    // From an empty hole without a clear pull: whoever draws there wants bolts in it.
+    if (this.sense === null && this.#empty) this.sense = 'do up';
+    if (this.sense === null) return;
     const right = (this.sense === 'undo' ? along : -along) / far;
     // Beside the fan of a pull there is nothing to pull at. Within it a hand shoots past the mark when a
     // bolt gives, so it has to get to another one out there.

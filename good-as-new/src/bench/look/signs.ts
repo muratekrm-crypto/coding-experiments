@@ -7,8 +7,8 @@ import { BufferAttribute, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import type { Model, Models } from '../../world/render/model.ts';
 import type { Stage } from '../../world/render/stage.ts';
-import { patch, turned } from '../room/shape.ts';
-import type { P3, Shape } from '../room/shape.ts';
+import { patch, turned } from '../../world/corner/shape.ts';
+import type { P3, Shape } from '../../world/corner/shape.ts';
 
 /** The crack: which lead, and from where to where along it, metres. */
 const CRACK = { lead: 'slot:coil_lead', from: 0.236, to: 0.286 } as const;

@@ -3,9 +3,9 @@ import { GLOWS } from '../../world/render/craft.ts';
 import type { CraftName } from '../../world/render/craft.ts';
 import type { ColourName } from '../../world/render/palette.ts';
 import type { Piece, Sheet } from './atlas.ts';
-import { all, ball, block, cut, dice, patch, ring, tube, turned, wobble } from './shape.ts';
-import type { P2, P3, Shape } from './shape.ts';
-import { Shape as Made } from './shape.ts';
+import { all, ball, block, cut, dice, patch, ring, tube, turned, wobble } from '../../world/corner/shape.ts';
+import type { P2, P3, Shape } from '../../world/corner/shape.ts';
+import { Shape as Made } from '../../world/corner/shape.ts';
 
 export const ROOM = { x: 3, z: 2.5, height: 3.25, wall: 0.28, tiles: 1.32 };
 export const DOOR = { left: -0.9, right: 2.3, height: 2.62 };

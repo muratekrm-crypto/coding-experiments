@@ -30,7 +30,7 @@ input.suspend(true);                                            // while a menu 
 player.change({ floor, docks, blocks });                        // a car came in, the bonnet was opened
 ```
 
-Settings (`src/input/settings.ts`) may be changed while running. Anything that shakes the camera goes through `rig.shake` or `rig.jolt()`, which the player's setting limits.
+Settings (`src/input/settings.ts`) may be changed while running. Anything that shakes the camera goes through `rig.shake` or `rig.jolt()`, which the player's setting limits. `rig.lens` below 1 makes the picture narrower for as long as one looks at something small.
 
 ## An action
 

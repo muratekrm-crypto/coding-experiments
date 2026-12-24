@@ -1,8 +1,8 @@
 /** The other side of the yard, seen through the door: a row of workshops that are still half asleep. */
 import type { BufferGeometry } from 'three';
-import type { ColourName } from '../../world/render/vertex.ts';
-import { all, ball, block, dice, patch, tube, turned, wobble } from '../room/shape.ts';
-import type { Shape } from '../room/shape.ts';
+import type { ColourName } from '../render/vertex.ts';
+import { all, ball, block, dice, patch, tube, turned, wobble } from './shape.ts';
+import type { Shape } from './shape.ts';
 
 /** Where the fronts across stand, and the ground up to the yard of the pack. */
 export const ACROSS = 19.8;

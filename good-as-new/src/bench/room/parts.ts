@@ -7,8 +7,8 @@ import { RACK, furniture } from './furniture.ts';
 import type { Furniture } from './furniture.ts';
 import { samples } from './samples.ts';
 import type { Sample } from './samples.ts';
-import { all, dice } from './shape.ts';
-import type { P3, Shape } from './shape.ts';
+import { all, dice } from '../../world/corner/shape.ts';
+import type { P3, Shape } from '../../world/corner/shape.ts';
 
 /** Side of the picture of baked light in pixels. */
 export const LIGHT_SIDE = 1024;

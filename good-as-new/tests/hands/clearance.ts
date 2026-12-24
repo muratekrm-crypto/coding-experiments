@@ -38,7 +38,7 @@ export function count(mesh: Mesh, solids: readonly Tris[], keep: (at: Vector3) =
 /** The alternator as it lies there now, which is metal like the rest. */
 function alternator({ hands: { bay } }: Rig): Tris {
   bay.alternatorMesh.updateWorldMatrix(true, false);
-  return new Tris([{ geometry: bay.alternatorMesh.geometry, matrix: bay.alternatorMesh.matrixWorld }] as never);
+  return new Tris([{ geometry: bay.alternatorShape, matrix: bay.alternatorMesh.matrixWorld }] as never);
 }
 
 /** `near`: metres around the ring within which the spanner may touch, because that is what it's for. */

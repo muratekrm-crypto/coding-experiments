@@ -3,6 +3,7 @@
  * Every number that matters from one step to the next lies in the `CarState`, so a run can be
  * thrown away and made again at any moment.
  */
+import { line } from '../num.ts';
 import { cool, offTheRoad } from './still.ts';
 import type {
   BoltId, BoltState, CarContent, CarSpec, CarState, CylinderSpec, CylinderState, Fluid, Limit, LiveState, MaterialId,
@@ -103,6 +104,16 @@ export function held(run: CarRun, slot: SlotId): number {
   let sum = 0;
   for (const one of bolts) sum += grip(one);
   return sum / bolts.length;
+}
+
+/**
+ * Whether something that one adjusts stays where it is left, from 0 to 1. A little friction in all
+ * of its bolts is enough for that. Without one of them the others have to be tight.
+ */
+export function stays(grips: readonly number[]): number {
+  if (grips.length === 0) return 1;
+  const mean = grips.reduce((sum, one) => sum + one, 0) / grips.length;
+  return Math.max(line(Math.min(...grips), 0.1, 0.2), line(mean, 0.3, 0.45));
 }
 
 export function refresh(run: CarRun): void {

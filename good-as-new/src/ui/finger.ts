@@ -398,7 +398,11 @@ export class Finger {
     const means = this.#host.means(event.code);
     if (event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'Space' || means.includes('act')) {
       if (this.marked === null) {
-        if (screen) mine();
+        // The mouse has left the lines: the key finds its way back to the first, and says so before it chooses.
+        if (screen) {
+          mine();
+          if (!event.repeat) this.first();
+        }
         return;
       }
       mine();

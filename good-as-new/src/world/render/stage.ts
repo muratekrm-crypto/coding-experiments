@@ -410,18 +410,23 @@ export class Stage {
 
   // ---- Every frame -----------------------------------------------------------------------------
 
+  /** Time that passes for clock and eye without a picture of it: `draw` does it by itself, a tool that skips pictures has to say so. */
+  pass(dt: number): void {
+    this.#clock += dt;
+    this.#shared.uClock.value = this.#clock;
+    this.camera.updateMatrixWorld();
+    this.#adapt(dt);
+  }
+
   /** `dt` in seconds; 0 draws the same moment again. */
   draw(dt: number): void {
     if (this.#crafts === null) return;
-    this.#clock += dt;
-    this.#shared.uClock.value = this.#clock;
+    this.pass(dt);
     if (this.#autoScale) {
       const before = this.#auto.scale;
       if (this.#auto.update(dt) !== before) this.#fit();
     }
     this.scene.updateMatrixWorld();
-    this.camera.updateMatrixWorld();
-    this.#adapt(dt);
     this.#open();
     this.shades.update(this.camera.position);
     this.#drawShadows();

@@ -15,7 +15,7 @@ import type { QualityName } from '../../world/render/quality.ts';
 import { Stage } from '../../world/render/stage.ts';
 import { CAMERAS, LIGHT_NAMES, buildCorner } from '../corner.ts';
 import type { CameraName, LightName } from '../corner.ts';
-import { ball } from '../room/shape.ts';
+import { ball } from '../../world/corner/shape.ts';
 
 const CAMERA_NAMES = Object.keys(CAMERAS) as CameraName[];
 const IDLE = 13;

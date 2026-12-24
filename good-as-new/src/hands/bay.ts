@@ -57,8 +57,11 @@ export const EYE = { at: [0, 1.34, -2.08], to: [-0.1, 0.68, -1.6], fov: 46 } as 
 export const AHEAD = new Vector3(...EYE.to).sub(new Vector3(...EYE.at)).normalize();
 export const RIGHT = AHEAD.clone().cross(new Vector3(0, 1, 0)).normalize();
 
-/** The dish stands on whatever is highest there. */
-const DISH_AT = { x: 0, z: -1.792 } as const;
+/**
+ * The dish stands on whatever is highest there: beside the fan, so that belt, fan and pulleys lie open in the picture,
+ * and between the hose and the bolt of the radiator.
+ */
+const DISH_AT = { x: 0.09, z: -1.81 } as const;
 export const CLOTH = { at: new Vector3(-0.445, 0, -1.79), wide: 0.27, deep: 0.135 } as const;
 
 /** One bolt or nut of the bench, in the pack's words. */
@@ -79,6 +82,9 @@ export interface BoltPart {
 /** Something on rubber: leans under a load and rings when it goes. */
 class Mounted {
   readonly object = new Object3D();
+  /** What it does by itself, on top of that: a running engine. Metres, and how far it rolls about the crank. */
+  readonly shake = new Vector3();
+  roll = 0;
   readonly #rest: Vector3;
   readonly #swing = [new Wobble(), new Wobble(), new Wobble()] as const;
   readonly #beat: readonly [number, number];
@@ -99,9 +105,9 @@ class Mounted {
     x.step(dt, push.x * this.#give, beat, calm);
     y.step(dt, push.y * this.#give * 0.6, beat * 1.25, calm);
     z.step(dt, push.z * this.#give, beat * 1.1, calm);
-    this.object.position.set(x.value, y.value, z.value).add(this.#rest);
+    this.object.position.set(x.value, y.value, z.value).add(this.#rest).add(this.shake);
     // It turns a little about its feet as well, which is most of what one sees at the top.
-    this.object.rotation.set(z.value * 0.9, 0, -x.value * 0.9);
+    this.object.rotation.set(z.value * 0.9, 0, -x.value * 0.9 + this.roll);
   }
 
   knock(push: Vector3): void {
@@ -118,17 +124,24 @@ export class Bay {
   readonly bolts: readonly BoltPart[];
   readonly alternator = new Object3D();
   readonly alternatorMesh: Mesh;
+  /** All of it, its pulley too, for whoever has to know how big it is. */
+  readonly alternatorShape: BufferGeometry;
   /** Where the alternator turns, in the space of the engine. */
   readonly pivot: Vector3;
   /** All still metal, for whoever has to know what is where. */
   readonly tris: Tris;
   readonly heights: Heights;
   readonly dish: Mesh;
+  readonly cloth: Mesh;
   /** Height of the cloth in its middle. */
   readonly clothTop: number;
+  /** What goes round with the engine about its own z axis, by its name in the pack. */
+  readonly turning: ReadonlyMap<string, Object3D>;
 
-  constructor(stage: Stage, bay: Model, body: Model) {
+  /** `leave` names what the scene draws itself, or not at all: a window that is wound down. `shut` names doors that stay shut. */
+  constructor(stage: Stage, bay: Model, body: Model, leave: ReadonlySet<string> = new Set(), shut: readonly string[] = []) {
     body.pose('open');
+    for (const door of shut) body.rest(door);
     const { materials, book } = stage;
     const still = materials.set({ still: true });
     const own = materials.set();
@@ -140,7 +153,8 @@ export class Bay {
 
     const bolts = new Set(SPOTS.map(({ id }) => `bolt:${id}`));
     const mounted = { engine: bay.node('engine'), radiator: bay.node('slot:radiator') } as const;
-    const skip = (name: string) => bolts.has(name) || name === 'slot:alternator' || name === 'slot:belt';
+    const turns = new Set(bay.pack.nodes.filter(({ props }) => props.spins === 'z').map(({ name }) => name));
+    const skip = (name: string) => bolts.has(name) || turns.has(name) || name === 'slot:alternator' || name === 'slot:belt';
     const rest = bay.pack.nodes.filter(({ parent }) => parent < 0).map(({ name }) => name).filter((name) => name !== 'engine' && name !== 'slot:radiator');
 
     this.mounts = { engine: new Mounted('engine', mounted.engine.position), radiator: new Mounted('radiator', mounted.radiator.position) };
@@ -150,9 +164,10 @@ export class Bay {
       this.mounts[name].object.add(mesh(`${name} still`, bay.parts(names, mounted[name])));
       solid.push(...bay.parts(names, null));
     }
-    const car = [...rest.flatMap((name) => bay.parts(bay.below(name), null)), ...body.parts(body.pack.nodes.map(({ name }) => name), null)];
+    const shown = body.pack.nodes.map(({ name }) => name).filter((name) => !leave.has(name));
+    const car = [...rest.flatMap((name) => bay.parts(bay.below(name), null)), ...body.parts(shown, null)];
     stage.join(mesh('car', car), { still: true, mirrored: true });
-    const glass = body.parts(body.pack.nodes.map(({ name }) => name), null, 'glass');
+    const glass = body.parts(shown, null, 'glass');
     stage.join(mesh('glass', glass, materials.glass({ tint: 0.2, clean: 0.6 })), { casts: false });
 
     // The alternator comes off, so it's a thing of its own that turns about its lower bolt.
@@ -160,9 +175,23 @@ export class Bay {
     this.pivot = alternator.position.clone();
     this.alternator.name = 'alternator';
     this.alternator.position.copy(this.pivot);
-    this.alternatorMesh = mesh('alternator body', bay.parts(bay.below('slot:alternator', (name) => bolts.has(name)), alternator), own);
+    this.alternatorMesh = mesh('alternator body', bay.parts(bay.below('slot:alternator', (name) => bolts.has(name) || turns.has(name)), alternator), own);
+    this.alternatorShape = mergeStill(bay.parts(bay.below('slot:alternator', (name) => bolts.has(name)), alternator), book);
     this.alternator.add(this.alternatorMesh);
     this.mounts.engine.object.add(this.alternator);
+
+    this.turning = new Map([...turns].map((name) => {
+      const node = bay.node(name);
+      const parts = bay.parts(bay.below(name), node);
+      const wheel = mesh(name, parts, own);
+      const ofAlternator = name.startsWith('alternator');
+      const [home, frame] = ofAlternator ? [this.alternator, alternator] : [this.mounts.engine.object, mounted.engine];
+      new Matrix4().multiplyMatrices(frame.matrixWorld.clone().invert(), node.matrixWorld).decompose(wheel.position, wheel.quaternion, new Vector3());
+      home.add(wheel);
+      // A hand may bump into them all the same.
+      if (!ofAlternator) solid.push(...bay.parts(bay.below(name), null));
+      return [name, wheel];
+    }));
 
     this.bolts = SPOTS.map((spot) => {
       const name = `bolt:${spot.id}`;
@@ -191,7 +220,7 @@ export class Bay {
     this.dish.position.set(DISH_AT.x, this.#highest(DISH_AT.x, DISH_AT.z, DISH_RADIUS) + 0.0018, DISH_AT.z);
     stage.join(this.dish);
     this.heights = new Heights([this.tris, new Tris(bay.parts(bay.below('slot:alternator'), null))], this.dish.position);
-    const cloth = new Mesh(this.#cloth(), own);
+    const cloth = this.cloth = new Mesh(this.#cloth(), own);
     cloth.name = 'cloth';
     cloth.position.set(CLOTH.at.x, 0, CLOTH.at.z);
     stage.join(cloth);

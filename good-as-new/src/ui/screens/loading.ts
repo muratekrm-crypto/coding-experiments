@@ -10,7 +10,7 @@ import { clear, hex, ink, stock } from '../look/colours.ts';
 import { dice, wander } from '../look/dice.ts';
 import { printLine } from '../look/sheet.ts';
 import { choosable } from '../papers/marks.ts';
-import { Shutter } from './shutter.ts';
+import { Shutter, TITLE_DOWN } from './shutter.ts';
 
 const noise = wander(dice(21), 0.006);
 
@@ -38,7 +38,7 @@ export class LoadingScreen {
 
   constructor(desk: Desk) {
     this.#desk = desk;
-    this.#shutter = new Shutter(desk, { down: 1 });
+    this.#shutter = new Shutter(desk, { down: TITLE_DOWN, painted: true }).shut();
     desk.screens.append(this.element);
     // The shutter is down and nobody has turned the light on yet.
     this.element.append(this.#shutter.element, h('div.dusk'));
@@ -135,6 +135,14 @@ export class LoadingScreen {
 
   get done(): boolean {
     return this.#drawn >= 1;
+  }
+
+  /** Everything is there, and somebody was in the middle of something. */
+  up(): void {
+    this.#let();
+    this.#strip.away('right');
+    this.element.querySelector('.dusk')?.remove();
+    this.#shutter.up(() => this.element.remove());
   }
 
   remove(): void {

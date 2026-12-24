@@ -73,16 +73,16 @@ describe('a pull that goes on', { skip }, () => {
   });
 
   test('a hand that shoots past the mark when a bolt gives takes nothing with it', async () => {
-    // Not from alt_pivot: the next one sits just where the hand ends up, and that is a line.
-    for (const id of ORDER.filter((one) => one !== 'alt_pivot')) {
+    for (const id of ORDER) {
       const r = await rig('pull', 50);
       const me = person(r);
       const before = Object.fromEntries(ORDER.map((one) => [one, turn(r, one)]));
       me.go(id, 0.35);
       r.browser.down();
       r.frame();
-      me.go(`${id}+0.26`, 0.25);
-      r.step(0.15);
+      me.go(`${id}+0.2`, 0.25);
+      // The one that has rusted in takes its time.
+      r.step(id === 'alt_pivot' ? 0.9 : 0.15);
       r.browser.up();
       r.step(2.5);
       assert.ok(turn(r, id) < 0.5, `${id}: ${turn(r, id)}`);
