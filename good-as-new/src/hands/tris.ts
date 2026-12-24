@@ -2,12 +2,17 @@
  * All still metal as a heap of triangles in a grid of cells: what is under a ray, and what a line
  * goes through. Asked a few times a frame, and thousands of times by the tests.
  */
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import type { StillPart } from '../world/render/merge.ts';
 
 const CELL = 0.025;
+export interface Box {
+  readonly low: readonly [number, number, number];
+  readonly high: readonly [number, number, number];
+}
 /** Of the car, only the front end is worth a grid. */
-const BOX = { low: [-0.9, 0.2, -2.0], high: [0.9, 1.7, -0.75] } as const;
+const BOX: Box = { low: [-0.9, 0.2, -2.0], high: [0.9, 1.7, -0.75] };
+const STILL = new Matrix4();
 
 /** What a hand asks of all that is hard here. */
 export interface Metal {
@@ -18,14 +23,41 @@ export interface Metal {
   crosses(a: Vector3, b: Vector3): boolean;
 }
 
-export class Tris implements Metal {
+/**
+ * A net spread over the metal, looked at from straight above: how high whatever is under each of its knots
+ * stands. One look at every triangle does all of them, where a ray for each would ask for the same one again and again.
+ */
+export interface Net {
+  /** From the world to the net: x counts its columns, z its rows, and y are metres still. */
+  readonly matrix: Matrix4;
+  readonly columns: number;
+  readonly rows: number;
+  /** What doesn't reach the lower one doesn't count, and nothing above the upper one is there. */
+  readonly between: readonly [number, number];
+  /** Row by row. Where nothing is it keeps what it was filled with. */
+  readonly high: Float64Array;
+}
+export interface Ground {
+  tops(net: Net): void;
+}
+
+/** A net with a knot every so many metres, turned about the vertical, its first knot at that place in the world. */
+export function netOver({ x, z }: { readonly x: number; readonly z: number }, turn: number, step: number, columns: number, rows: number, between: readonly [number, number]): Net {
+  const [across, along] = [Math.cos(turn) * step, Math.sin(turn) * step];
+  const matrix = new Matrix4().set(across, 0, along, x, 0, 1, 0, 0, -along, 0, across, z, 0, 0, 0, 1).invert();
+  return { matrix, columns, rows, between, high: new Float64Array(columns * rows).fill(between[0]) };
+}
+
+export class Tris implements Metal, Ground {
   /** Three corners for each triangle, one after the other. */
   readonly #corners: Float64Array;
-  /** What each triangle is made of, as `mat` says it. */
+  /** What each triangle is made of, as `mat` says it, and which of the parts it belongs to. */
   readonly #crafts: Uint8Array;
+  readonly #parts: Uint16Array;
   /** The box all of it lies in, as many cells as it takes. */
   readonly #low = [Infinity, Infinity, Infinity] as [number, number, number];
   readonly #size = [0, 0, 0] as [number, number, number];
+  readonly #cell: number;
   /** Where in `#inside` the triangles of a cell begin. They end where those of the next cell begin. */
   readonly #first: Int32Array;
   readonly #inside: Int32Array;
@@ -33,61 +65,114 @@ export class Tris implements Metal {
   readonly #asked: Uint32Array;
   #ray = 0;
 
-  constructor(parts: readonly StillPart[]) {
-    const corners: number[] = [];
-    const crafts: number[] = [];
-    const p = [new Vector3(), new Vector3(), new Vector3()] as const;
-    const high = [-Infinity, -Infinity, -Infinity];
-    for (const { geometry, matrix } of parts) {
-      const [position, mat, index] = [geometry.getAttribute('position'), geometry.getAttribute('mat'), geometry.index!];
-      const all = new Float64Array(position.count * 3);
-      for (let i = 0; i < position.count; i++) {
-        p[0].fromBufferAttribute(position, i);
-        if (matrix !== undefined) p[0].applyMatrix4(matrix);
-        p[0].toArray(all, i * 3);
+  /** `within`: what lies outside of that isn't worth a grid. */
+  constructor(parts: readonly StillPart[], { within = BOX, cell = CELL }: { readonly within?: Box; readonly cell?: number } = {}) {
+    this.#cell = cell;
+    let [most, points] = [0, 0];
+    for (const { geometry } of parts) {
+      most += geometry.index!.count / 3;
+      points = Math.max(points, geometry.getAttribute('position').count);
+    }
+    const [corners, crafts, owners, all] = [new Float64Array(most * 9), new Uint8Array(most), new Uint16Array(most), new Float64Array(points * 3)];
+    const [lowX, lowY, lowZ] = within.low;
+    const [highX, highY, highZ] = within.high;
+    let [minX, minY, minZ, maxX, maxY, maxZ] = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    let n = 0;
+    for (let part = 0; part < parts.length; part++) {
+      const { geometry, matrix } = parts[part]!;
+      const [position, mat] = [geometry.getAttribute('position'), geometry.getAttribute('mat')];
+      const [from, index, kinds] = [position.array, geometry.index!.array, mat.array];
+      const [wide, each] = [position.itemSize, mat.itemSize];
+      const e = (matrix ?? STILL).elements;
+      const [a, b, c, d, f, g, h, i, j, k, l, m] = [e[0]!, e[4]!, e[8]!, e[12]!, e[1]!, e[5]!, e[9]!, e[13]!, e[2]!, e[6]!, e[10]!, e[14]!];
+      for (let v = 0, o = 0, to = 0; v < position.count; v++, o += wide, to += 3) {
+        const x = from[o]!;
+        const y = from[o + 1]!;
+        const z = from[o + 2]!;
+        all[to] = a * x + b * y + c * z + d;
+        all[to + 1] = f * x + g * y + h * z + i;
+        all[to + 2] = j * x + k * y + l * z + m;
       }
-      for (let i = 0; i < index.count; i += 3) {
-        const at = [index.getX(i) * 3, index.getX(i + 1) * 3, index.getX(i + 2) * 3] as const;
-        const near = BOX.low.every((low, k) => Math.max(all[at[0] + k]!, all[at[1] + k]!, all[at[2] + k]!) >= low && Math.min(all[at[0] + k]!, all[at[1] + k]!, all[at[2] + k]!) <= BOX.high[k]!);
-        if (!near) continue;
-        crafts.push(mat.getX(index.getX(i)));
-        for (const o of at) for (let k = 0; k < 3; k++) {
-          const value = all[o + k]!;
-          corners.push(value);
-          this.#low[k] = Math.min(this.#low[k]!, Math.max(value, BOX.low[k]!));
-          high[k] = Math.max(high[k]!, Math.min(value, BOX.high[k]!));
+      for (let t = 0; t < index.length; t += 3) {
+        const p = index[t]! * 3;
+        const q = index[t + 1]! * 3;
+        const r = index[t + 2]! * 3;
+        const px = all[p]!;
+        const qx = all[q]!;
+        const rx = all[r]!;
+        const left = Math.min(px, qx, rx);
+        const right = Math.max(px, qx, rx);
+        if (right < lowX || left > highX) continue;
+        const py = all[p + 1]!;
+        const qy = all[q + 1]!;
+        const ry = all[r + 1]!;
+        const under = Math.min(py, qy, ry);
+        const over = Math.max(py, qy, ry);
+        if (over < lowY || under > highY) continue;
+        const pz = all[p + 2]!;
+        const qz = all[q + 2]!;
+        const rz = all[r + 2]!;
+        const front = Math.min(pz, qz, rz);
+        const rear = Math.max(pz, qz, rz);
+        if (rear < lowZ || front > highZ) continue;
+        const o = n * 9;
+        corners[o] = px; corners[o + 1] = py; corners[o + 2] = pz;
+        corners[o + 3] = qx; corners[o + 4] = qy; corners[o + 5] = qz;
+        corners[o + 6] = rx; corners[o + 7] = ry; corners[o + 8] = rz;
+        crafts[n] = kinds[index[t]! * each]!;
+        owners[n] = part;
+        n++;
+        if (left < minX) minX = left;
+        if (under < minY) minY = under;
+        if (front < minZ) minZ = front;
+        if (right > maxX) maxX = right;
+        if (over > maxY) maxY = over;
+        if (rear > maxZ) maxZ = rear;
+      }
+    }
+    [this.#corners, this.#crafts, this.#parts] = [corners.slice(0, n * 9), crafts.slice(0, n), owners.slice(0, n)];
+    this.#asked = new Uint32Array(n);
+    if (n > 0) {
+      const high = [Math.min(maxX, highX), Math.min(maxY, highY), Math.min(maxZ, highZ)];
+      this.#low = [Math.max(minX, lowX), Math.max(minY, lowY), Math.max(minZ, lowZ)];
+      for (let k = 0; k < 3; k++) this.#size[k] = Math.floor((high[k]! - this.#low[k]!) / cell) + 1;
+    }
+    const [w, h, d] = this.#size;
+    this.#first = new Int32Array(w * h * d + 1);
+    // Counts first and fills then.
+    this.#sort(null);
+    const first = this.#first;
+    for (let i = 1; i < first.length; i++) first[i]! += first[i - 1]!;
+    this.#inside = new Int32Array(first[first.length - 1]!);
+    this.#sort(first.slice());
+  }
+
+  /** Goes through all cells a triangle may touch: counts them for the one after, or, once it is known where each cell begins, writes it down there. */
+  #sort(next: Int32Array | null): void {
+    const [corners, first, inside, cell] = [this.#corners, this.#first, this.#inside, this.#cell];
+    const h = this.#size[1];
+    const d = this.#size[2];
+    const count = this.#crafts.length;
+    const from = new Int32Array(3);
+    const to = new Int32Array(3);
+    for (let i = 0; i < count; i++) {
+      for (let k = 0, o = i * 9; k < 3; k++, o++) {
+        const a = corners[o]!;
+        const b = corners[o + 3]!;
+        const c = corners[o + 6]!;
+        const last = this.#size[k]! - 1;
+        const low = this.#low[k]!;
+        from[k] = Math.min(last, Math.max(0, Math.floor((Math.min(a, b, c) - low) / cell)));
+        to[k] = Math.min(last, Math.max(0, Math.floor((Math.max(a, b, c) - low) / cell)));
+      }
+      for (let x = from[0]!; x <= to[0]!; x++) for (let y = from[1]!; y <= to[1]!; y++) {
+        const row = (x * h + y) * d;
+        for (let at = row + from[2]!; at <= row + to[2]!; at++) {
+          if (next === null) first[at + 1]!++;
+          else inside[next[at]!++] = i;
         }
       }
     }
-    this.#corners = new Float64Array(corners);
-    this.#crafts = new Uint8Array(crafts);
-    this.#asked = new Uint32Array(crafts.length);
-    if (crafts.length > 0) for (let k = 0; k < 3; k++) this.#size[k] = Math.floor((high[k]! - this.#low[k]!) / CELL) + 1;
-    [this.#first, this.#inside] = this.#sort();
-  }
-
-  /** Counts first and fills then. */
-  #sort(): [Int32Array, Int32Array] {
-    const [w, h, d] = this.#size;
-    const first = new Int32Array(w * h * d + 1);
-    const each = (does: (cell: number, i: number) => void) => {
-      const t = this.#corners;
-      const [low, high] = [[0, 0, 0], [0, 0, 0]] as [number[], number[]];
-      for (let i = 0; i < this.#crafts.length; i++) {
-        for (let k = 0; k < 3; k++) {
-          const [a, b, c] = [t[i * 9 + k]!, t[i * 9 + 3 + k]!, t[i * 9 + 6 + k]!];
-          const cell = (value: number) => Math.min(this.#size[k]! - 1, Math.max(0, Math.floor((value - this.#low[k]!) / CELL)));
-          [low[k], high[k]] = [cell(Math.min(a, b, c)), cell(Math.max(a, b, c))];
-        }
-        for (let a = low[0]!; a <= high[0]!; a++) for (let b = low[1]!; b <= high[1]!; b++) for (let c = low[2]!; c <= high[2]!; c++) does((a * h + b) * d + c, i);
-      }
-    };
-    each((cell) => { first[cell + 1]!++; });
-    for (let i = 1; i < first.length; i++) first[i]! += first[i - 1]!;
-    const inside = new Int32Array(first[first.length - 1]!);
-    const next = first.slice();
-    each((cell, i) => { inside[next[cell]!++] = i; });
-    return [first, inside];
   }
 
   /** How many triangles of it there are here at all. */
@@ -99,15 +184,77 @@ export class Tris implements Metal {
     return this.meets(from, way, most)?.far ?? null;
   }
 
-  meets(from: Vector3, way: Vector3, most: number): { readonly far: number; readonly craft: number } | null {
+  /** `part` counts them as they were given. */
+  meets(from: Vector3, way: Vector3, most: number): { readonly far: number; readonly craft: number; readonly part: number } | null {
     const hit = this.#through(from, way, most, false);
-    return hit < 0 ? null : { far: this.#far, craft: this.#crafts[hit]! };
+    return hit < 0 ? null : { far: this.#far, craft: this.#crafts[hit]!, part: this.#parts[hit]! };
   }
 
   crosses(a: Vector3, b: Vector3): boolean {
     line.copy(b).sub(a);
     const far = line.length();
     return far >= 1e-6 && this.#through(a, line.divideScalar(far), far, true) >= 0;
+  }
+
+  tops({ matrix, columns, rows, between: [least, most], high }: Net): void {
+    if (this.#crafts.length === 0) return;
+    // Only the cells the net lies over.
+    const back = matrix.clone().invert();
+    const [near, far] = [new Vector3(Infinity, Infinity, Infinity), new Vector3(-Infinity, -Infinity, -Infinity)];
+    for (let i = 0; i < 8; i++) {
+      line.set((i & 1) * (columns - 1), i & 2 ? most : least, (i >> 2) * (rows - 1)).applyMatrix4(back);
+      near.min(line);
+      far.max(line);
+    }
+    const from = near.toArray().map((at, k) => Math.max(0, Math.floor((at - this.#low[k]!) / this.#cell)));
+    const to = far.toArray().map((at, k) => Math.min(this.#size[k]! - 1, Math.floor((at - this.#low[k]!) / this.#cell)));
+    const [t, e] = [this.#corners, matrix.elements];
+    const [, h, d] = this.#size;
+    this.#ray++;
+    for (let a = from[0]!; a <= to[0]!; a++) for (let b = from[1]!; b <= to[1]!; b++) for (let c = from[2]!; c <= to[2]!; c++) {
+      const at = (a * h + b) * d + c;
+      for (let n = this.#first[at]!; n < this.#first[at + 1]!; n++) {
+        const i = this.#inside[n]!;
+        if (this.#asked[i] === this.#ray) continue;
+        this.#asked[i] = this.#ray;
+        for (let k = 0, o = i * 9; k < 9; k += 3, o += 3) {
+          const x = t[o]!;
+          const y = t[o + 1]!;
+          const z = t[o + 2]!;
+          seen[k] = e[0]! * x + e[4]! * y + e[8]! * z + e[12]!;
+          seen[k + 1] = e[1]! * x + e[5]! * y + e[9]! * z + e[13]!;
+          seen[k + 2] = e[2]! * x + e[6]! * y + e[10]! * z + e[14]!;
+        }
+        const ay = seen[1]!;
+        const by = seen[4]!;
+        const cy = seen[7]!;
+        if (Math.max(ay, by, cy) < least) continue;
+        const ax = seen[0]!;
+        const az = seen[2]!;
+        const ux = seen[3]! - ax;
+        const uz = seen[5]! - az;
+        const vx = seen[6]! - ax;
+        const vz = seen[8]! - az;
+        const det = ux * vz - uz * vx;
+        // It stands upright, and has no top.
+        if (Math.abs(det) < 1e-9) continue;
+        const left = Math.max(0, Math.ceil(ax + Math.min(0, ux, vx)));
+        const right = Math.min(columns - 1, Math.floor(ax + Math.max(0, ux, vx)));
+        const front = Math.max(0, Math.ceil(az + Math.min(0, uz, vz)));
+        const rear = Math.min(rows - 1, Math.floor(az + Math.max(0, uz, vz)));
+        for (let row = front; row <= rear; row++) for (let column = left; column <= right; column++) {
+          const px = column - ax;
+          const pz = row - az;
+          const u = (px * vz - pz * vx) / det;
+          if (u < 0 || u > 1) continue;
+          const v = (ux * pz - uz * px) / det;
+          if (v < 0 || u + v > 1) continue;
+          const top = ay + u * (by - ay) + v * (cy - ay);
+          const knot = row * columns + column;
+          if (top < most && top > high[knot]!) high[knot] = top;
+        }
+      }
+    }
   }
 
   /** How far away the triangle is that was met last. */
@@ -125,7 +272,7 @@ export class Tris implements Metal {
       const at = ray[k]!;
       const along = ray[k + 3]!;
       const low = this.#low[k]!;
-      const high = low + this.#size[k]! * CELL;
+      const high = low + this.#size[k]! * this.#cell;
       if (along < 1e-12 && along > -1e-12) {
         if (at < low || at > high) return -1;
         continue;
@@ -142,10 +289,10 @@ export class Tris implements Metal {
       const at = ray[k]!;
       const along = ray[k + 3]!;
       const inside = at + along * enters - this.#low[k]!;
-      cell[k] = Math.min(this.#size[k]! - 1, Math.max(0, Math.floor(inside / CELL)));
+      cell[k] = Math.min(this.#size[k]! - 1, Math.max(0, Math.floor(inside / this.#cell)));
       step[k] = along > 0 ? 1 : -1;
-      wide[k] = Math.abs(along) < 1e-12 ? Infinity : CELL / Math.abs(along);
-      next[k] = Math.abs(along) < 1e-12 ? Infinity : ((cell[k]! + (along > 0 ? 1 : 0)) * CELL + this.#low[k]! - at) / along;
+      wide[k] = Math.abs(along) < 1e-12 ? Infinity : this.#cell / Math.abs(along);
+      next[k] = Math.abs(along) < 1e-12 ? Infinity : ((cell[k]! + (along > 0 ? 1 : 0)) * this.#cell + this.#low[k]! - at) / along;
     }
     let [best, found] = [most, -1];
     for (;;) {
@@ -173,16 +320,28 @@ export class Tris implements Metal {
   #hit(i: number, { x: ox, y: oy, z: oz }: Vector3, { x: dx, y: dy, z: dz }: Vector3): number {
     const t = this.#corners;
     const o = i * 9;
-    const [ax, ay, az] = [t[o]!, t[o + 1]!, t[o + 2]!];
-    const [ux, uy, uz] = [t[o + 3]! - ax, t[o + 4]! - ay, t[o + 5]! - az];
-    const [vx, vy, vz] = [t[o + 6]! - ax, t[o + 7]! - ay, t[o + 8]! - az];
-    const [px, py, pz] = [dy * vz - dz * vy, dz * vx - dx * vz, dx * vy - dy * vx];
+    const ax = t[o]!;
+    const ay = t[o + 1]!;
+    const az = t[o + 2]!;
+    const ux = t[o + 3]! - ax;
+    const uy = t[o + 4]! - ay;
+    const uz = t[o + 5]! - az;
+    const vx = t[o + 6]! - ax;
+    const vy = t[o + 7]! - ay;
+    const vz = t[o + 8]! - az;
+    const px = dy * vz - dz * vy;
+    const py = dz * vx - dx * vz;
+    const pz = dx * vy - dy * vx;
     const det = ux * px + uy * py + uz * pz;
     if (Math.abs(det) < 1e-14) return -1;
-    const [sx, sy, sz] = [ox - ax, oy - ay, oz - az];
+    const sx = ox - ax;
+    const sy = oy - ay;
+    const sz = oz - az;
     const u = (sx * px + sy * py + sz * pz) / det;
     if (u < 0 || u > 1) return -1;
-    const [qx, qy, qz] = [sy * uz - sz * uy, sz * ux - sx * uz, sx * uy - sy * ux];
+    const qx = sy * uz - sz * uy;
+    const qy = sz * ux - sx * uz;
+    const qz = sx * uy - sy * ux;
     const v = (dx * qx + dy * qy + dz * qz) / det;
     if (v < 0 || u + v > 1) return -1;
     const far = (vx * qx + vy * qy + vz * qz) / det;
@@ -192,4 +351,5 @@ export class Tris implements Metal {
 
 const line = new Vector3();
 const ray = new Float64Array(6);
+const seen = new Float64Array(9);
 const [cell, step, wide, next] = [new Int32Array(3), new Int32Array(3), new Float64Array(3), new Float64Array(3)];

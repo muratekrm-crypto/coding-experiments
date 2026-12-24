@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { DoubleSide, Mesh, MeshBasicMaterial, Ray, Raycaster, Vector3 } from 'three';
+import { Mesh, MeshBasicMaterial, Ray, Vector3 } from 'three';
 import type { Object3D } from 'three';
 import { DOCK } from '../../src/hands/hands.ts';
 import { Model } from '../../src/hands/model.ts';
+import { Tris } from '../../src/hands/tris.ts';
 import { SABRI } from '../../src/world/corner/set.ts';
 import { Book } from '../../src/world/render/book.ts';
 import { mergeStill } from '../../src/world/render/merge.ts';
@@ -19,7 +20,11 @@ import { missing } from './rig.ts';
 
 const skip = missing.length > 0 && `needs ${missing.join(', ')}`;
 const pack = (name: string) => parsePack(new Uint8Array(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url))));
-const material = new MeshBasicMaterial({ side: DoubleSide });
+const material = new MeshBasicMaterial();
+/** The whole car, and not only what a hand gets at. */
+const WHOLE = { within: { low: [-2, -1, -4], high: [2, 3, 4] }, cell: 0.05 } as const;
+/** What a ray through it may meet, in this order. */
+const BONNET = 0;
 
 /** The car as it stands there, the bonnet for itself, and the old man on his stool. */
 async function shop() {
@@ -32,7 +37,7 @@ async function shop() {
   const bonnet = parts(body!, lid);
   const panes = new Mesh(mergeStill(body!.parts(names, null, 'glass'), book), material);
   const rest = parts(body!, names);
-  const car = [bonnet, rest, panes, parts(bay!, bay!.pack.nodes.map(({ name }) => name))];
+  const car = new Tris([bonnet, rest, panes, parts(bay!, bay!.pack.nodes.map(({ name }) => name))].map(({ geometry }) => ({ geometry })), WHOLE);
   const materials = new Proxy({}, { get: () => () => material }) as Materials;
   const sabri = new Models(materials, book).of(await pack('sabri_sits')).make();
   sabri.position.set(...SABRI.at);
@@ -52,7 +57,7 @@ async function shop() {
   const him = ['head', 'cardigan', 'overalls'].flatMap((name) => corners(sabri.meshOf(name)!, 97)).filter(({ y }) => y > 0.7);
   // Doors, roof and glass, but neither wheels nor what is under the car.
   const cabin = corners(rest, 211).concat(corners(panes, 37)).filter(({ y, z }) => y > 0.4 && z > -0.3 && z < 1.5);
-  return { car, bonnet, him, sheet: corners(bonnet, 61), cabin };
+  return { car, him, sheet: corners(bonnet, 61), cabin };
 }
 
 /** Where one can stand, all over the floor. */
@@ -67,28 +72,24 @@ function* places(): Generator<Vector3> {
 
 describe('what is meant', { skip }, () => {
   test('from anywhere on the floor the radio can be reached, and the bonnet is for one thing at a time', async () => {
-    const { car, bonnet, sheet } = await shop();
-    const caster = new Raycaster();
+    const { car, sheet } = await shop();
     const dial = new Vector3(2.68, 0.99, -0.95);
     let [heard, closed] = [0, 0];
     for (const eye of places()) {
-      const seen = (at: Vector3): Object3D | null => {
+      const hidden = (at: Vector3): boolean => {
         const way = at.clone().sub(eye);
-        caster.set(eye, way.clone().normalize());
-        caster.far = way.length() - 0.02;
-        return caster.intersectObjects(car, false)[0]?.object ?? null;
+        const far = way.length() - 0.02;
+        return car.cast(eye, way.normalize(), far) !== null;
       };
       const at = (point: Vector3): Ray => new Ray(eye, point.clone().sub(eye).normalize());
       // From the door he sits in front of it.
-      if (seen(dial) === null && eye.z < 1) {
+      if (!hidden(dial) && eye.z < 1) {
         heard++;
         for (const state of ['lean', 'done', 'shut'] as const) assert.equal(meant(at(dial), state)?.what, 'radio', eye.toArray().join());
       }
       // Its hinges are down in the bay.
       for (const point of sheet.filter(({ y }) => y > 1)) {
-        caster.set(eye, at(point).direction);
-        caster.far = 9;
-        if (caster.intersectObjects(car, false)[0]?.object !== bonnet || eye.z > -0.7) continue;
+        if (car.meets(eye, at(point).direction, 9)?.part !== BONNET || eye.z > -0.7) continue;
         closed++;
         // Done or not is the only thing that decides, and not where on it somebody clicks.
         assert.deepEqual((['lean', 'done'] as const).map((state) => meant(at(point), state)?.what), ['bay', 'bonnet'], `from ${eye.toArray()} at ${point.toArray()}`);
@@ -98,26 +99,20 @@ describe('what is meant', { skip }, () => {
   });
 
   test('wherever one sees the old man, a click means him, on the bonnet the engine, and behind it the seat', async () => {
-    const { car, bonnet, him, sheet, cabin } = await shop();
-    const caster = new Raycaster();
+    const { car, him, sheet, cabin } = await shop();
     let [clicks, lids, seats] = [0, 0, 0];
     for (const eye of places()) {
       const from = eye.toArray().map((x) => x.toFixed(2)).join();
-      const first = (way: Vector3, far: number) => {
-        caster.set(eye, way);
-        caster.far = far;
-        return caster.intersectObjects(car, false)[0]?.object ?? null;
-      };
       for (const at of him) {
         const way = at.clone().sub(eye);
         const far = way.length();
-        if (first(way.normalize(), far) !== null) continue;
+        if (car.cast(eye, way.normalize(), far) !== null) continue;
         clicks++;
         assert.equal(meant(new Ray(eye, way))?.lean, false, `from ${from} to him at ${at.toArray().map((x) => x.toFixed(2))}`);
       }
       for (const at of sheet) {
         const way = at.clone().sub(eye).normalize();
-        if (first(way, 9) !== bonnet) continue;
+        if (car.meets(eye, way, 9)?.part !== BONNET) continue;
         lids++;
         const { lean } = meant(new Ray(eye, way)) ?? {};
         // Whoever sees its hinge through the driver's window is at the window already.
@@ -125,11 +120,9 @@ describe('what is meant', { skip }, () => {
       }
       for (const at of cabin) {
         const way = at.clone().sub(eye).normalize();
-        caster.set(eye, way);
-        caster.far = 9;
-        const [hit] = caster.intersectObjects(car, false);
+        const hit = car.meets(eye, way, 9);
         // Only what is seen from outside, and not by looking through the open bay.
-        if (hit === undefined || hit.object === bonnet || hit.point.distanceTo(at) > 0.03) continue;
+        if (hit === null || hit.part === BONNET || eye.clone().addScaledVector(way, hit.far).distanceTo(at) > 0.03) continue;
         seats++;
         assert.equal(meant(new Ray(eye, way))?.lean, WINDOW.id, `from ${from} to the cabin at ${at.toArray().map((x) => x.toFixed(2))}`);
       }

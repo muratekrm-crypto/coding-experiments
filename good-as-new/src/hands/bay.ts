@@ -15,6 +15,7 @@ import type { Side } from './limb.ts';
 import { GIVE, GONE, SWING } from './feel.ts';
 import { Wobble } from './ease.ts';
 import type { Model } from './model.ts';
+import { Once } from './once.ts';
 import { AHEAD, DEEP, RIGHT } from './stand.ts';
 import { TOWEL, curlShape, dishShape, studShape } from './things.ts';
 import type { Towel } from './things.ts';
@@ -168,6 +169,10 @@ export class Mounted implements Giving {
   }
 }
 
+const shapes = new Once<BufferGeometry>();
+const heaps = new Once<Tris>();
+const trisOf = (parts: readonly StillPart[]): Tris => heaps.get(parts, null, () => new Tris(parts));
+
 export class Bay implements Bench {
   readonly mounts: Readonly<Record<Mount, Mounted>>;
   readonly bolts: readonly BoltPart[];
@@ -202,7 +207,7 @@ export class Bay implements Bench {
     const own = materials.set();
     this.paint = materials.set({ still: true, slots: { ...bay.pack.slots, ...body.pack.slots } });
     const mesh = (name: string, parts: readonly StillPart[], material = still): Mesh => {
-      const one = new Mesh(mergeStill(parts, book), material);
+      const one = new Mesh(shapes.get(parts, book, () => mergeStill(parts, book)), material);
       one.name = name;
       return one;
     };
@@ -234,7 +239,8 @@ export class Bay implements Bench {
     this.alternator.name = 'alternator';
     this.alternator.position.copy(this.pivot);
     this.alternatorMesh = mesh('alternator body', bay.parts(bay.below('slot:alternator', (name) => bolts.has(name) || turns.has(name)), alternator), own);
-    this.alternatorShape = mergeStill(bay.parts(bay.below('slot:alternator', (name) => bolts.has(name)), alternator), book);
+    const whole = bay.parts(bay.below('slot:alternator', (name) => bolts.has(name)), alternator);
+    this.alternatorShape = shapes.get(whole, book, () => mergeStill(whole, book));
     this.alternator.add(this.alternatorMesh);
     this.mounts.engine.object.add(this.alternator);
 
@@ -271,14 +277,14 @@ export class Bay implements Bench {
       const [wide, long] = [(max.x - min.x) / 2, Math.max(0, -min.y)];
       return { spot, hole, object, nut, head: max.y, wide, long, thick: spot.size * 0.00031, ...goneIn(own, hole, node.matrixWorld, wide, long) };
     });
-    this.tris = new Tris([...solid, ...car]);
+    this.tris = trisOf([...solid, ...car]);
     for (const { object } of Object.values(this.mounts)) stage.join(object);
 
     this.dish = new Mesh(dishShape(), own);
     this.dish.name = 'dish';
     this.dish.position.set(DISH_AT.x, highest(this.tris, DISH_AT.x, DISH_AT.z, DISH_RADIUS) + 0.0018, DISH_AT.z);
     stage.join(this.dish);
-    this.heights = new Heights([this.tris, new Tris(bay.parts(bay.below('slot:alternator'), null))], this.dish.position);
+    this.heights = new Heights([this.tris, trisOf(bay.parts(bay.below('slot:alternator'), null))], this.dish.position);
     this.cloth = new Mesh<BufferGeometry>(undefined, own);
     this.cloth.name = 'cloth';
     this.lay(USUAL);

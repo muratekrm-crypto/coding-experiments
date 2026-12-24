@@ -116,13 +116,17 @@ export function clothShape(wide: number, deep: number, ground: (x: number, z: nu
     ] as const;
   }));
   const under = flat.map(([x, z]) => ground(x, z) + 0.0031);
-  let high = [...under];
+  let [high, next] = [Float64Array.from(under), new Float64Array(under.length)];
   for (let n = 0; n < 90; n++) {
-    high = high.map((_, k) => {
-      const [i, j] = [k % columns, Math.floor(k / columns)];
-      const beside = [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]].filter(([a, b]) => a! >= 0 && a! < columns && b! >= 0 && b! < rows).map(([a, b]) => high[at(a!, b!)]!);
-      return Math.max(under[k]!, beside.reduce((sum, one) => sum + one, 0) / beside.length - 0.00002);
-    });
+    for (let j = 0, k = 0; j < rows; j++) for (let i = 0; i < columns; i++, k++) {
+      let [sum, beside] = [0, 0];
+      if (i > 0) { sum += high[k - 1]!; beside++; }
+      if (i < columns - 1) { sum += high[k + 1]!; beside++; }
+      if (j > 0) { sum += high[k - columns]!; beside++; }
+      if (j < rows - 1) { sum += high[k + columns]!; beside++; }
+      next[k] = Math.max(under[k]!, sum / beside - 0.00002);
+    }
+    [high, next] = [next, high];
   }
   const points = flat.map(([x, z], k) => {
     const [u, v] = [us[k % columns]!, vs[Math.floor(k / columns)]!];

@@ -21,12 +21,14 @@ function geometryOf({ attributes, index }: PackMesh): BufferGeometry {
   return geometry.setIndex(new BufferAttribute(index, 1));
 }
 
+/** Two models of one pack are made of the same shapes. */
+const geometries = new WeakMap<PackMesh, BufferGeometry>();
+
 export class Model {
   readonly pack: Pack;
   /** Every node as an object, in the order of the pack. Without meshes: those are made when asked for. */
   readonly nodes: readonly Object3D[];
   readonly #names: ReadonlyMap<string, number>;
-  readonly #geometries = new Map<number, BufferGeometry>();
 
   constructor(pack: Pack) {
     this.pack = pack;
@@ -74,8 +76,9 @@ export class Model {
   }
 
   #geometry(mesh: number): BufferGeometry {
-    let geometry = this.#geometries.get(mesh);
-    if (geometry === undefined) this.#geometries.set(mesh, (geometry = geometryOf(this.pack.meshes[mesh]!)));
+    const own = this.pack.meshes[mesh]!;
+    let geometry = geometries.get(own);
+    if (geometry === undefined) geometries.set(own, (geometry = geometryOf(own)));
     return geometry;
   }
 
