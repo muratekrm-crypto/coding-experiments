@@ -296,6 +296,8 @@ Briefs for M4: all written (`tasks/4.01.md` to `4.13.md`); 4.14 follows `tasks/r
 | 5.15 | 4 | Week 4 to the endings in one piece | all | todo |
 | 5.16 | 3 | Blind diagnosis, round 5 · balance to the ending · strict critic | 5.15 | todo |
 
+Briefs for M5: all written (`tasks/5.01.md` to `5.15.md`); 5.16 follows `tasks/review.md`. The rules of 5.04 a need no pictures and may run ahead, after 4.04.
+
 ## M6 "Good as new"
 
 *Playable end: the finished game.*
@@ -316,6 +318,4 @@ Briefs for M4: all written (`tasks/4.01.md` to `4.13.md`); 4.14 follows `tasks/r
 | 6.12 | 2 | Desktop package proof | M5 | todo |
 | 6.13 | 4 | Final strict critic, rounds until clean | all | todo |
 
-Written so far for M4: the rules, which need no pictures and may run ahead ([`4.04`](tasks/4.04.md), [`4.07`](tasks/4.07.md) a, [`4.09`](tasks/4.09.md)).
-
-Later milestones get their exact files, contracts and checks in `docs/tasks/<id>.md` before they start; tasks may be split there but the numbers in design section 15 stay.
+The briefs of M6 are written when M5 is standing, out of what the critics have said by then. Tasks may be split in their briefs, but the numbers in design section 15 stay.
