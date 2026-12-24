@@ -63,7 +63,8 @@ h2 { margin: 0; font-weight: 400; }
 .tape canvas { position: absolute; inset: 0; }
 .name { position: absolute; left: 21px; top: 3px; font: 17.5px/25px Marker, sans-serif; white-space: nowrap; transform-origin: 0 50%; }
 .marks { position: absolute; right: 5px; top: 4px; display: flex; gap: 1px; }
-.marks svg { width: 21px; height: 22px; padding: 2px; background: #f3ead2; box-shadow: 0 1px 2px rgb(0 0 0 / .4); rotate: 4deg; }
+/* Written on the spine with the same pen, over whatever stood there. */
+.marks svg { width: 21px; height: 22px; padding: 1px; background: rgb(243 234 210 / .8); rotate: 4deg; }
 .marks svg:nth-child(2n) { rotate: -5deg; }
 .sign path { fill: none; stroke: currentColor; stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; }
 .sign.right { color: #2c6b48; }
@@ -104,16 +105,18 @@ h2.name { position: relative; left: 0; top: 0; font: 27px/1.1 Marker, sans-serif
 .sense { font-size: 18px; }
 .mind b { font-weight: 800; color: var(--tomato); }
 .doubt { font: 17px/1.25 Marker, sans-serif; color: var(--tomato); padding-left: 11px; border-left: 3px solid var(--tomato); }
-.versions, .stands { display: flex; flex-wrap: wrap; gap: 3px 13px; margin: 8px 0; }
-.version { display: inline-flex; align-items: center; gap: 3px; font: 18.5px/1.25 Marker, sans-serif; padding: 1px 1px 2px; border-bottom: 2px dotted #7b7663; }
-.version[aria-pressed='true'], .stand[aria-pressed='true'] { border-bottom: 3px solid var(--tomato); }
+.versions, .stands { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 7px; margin: 9px 0; }
+.version { display: inline-flex; align-items: center; gap: 3px; font: 18.5px/1.25 Marker, sans-serif; }
+/* Slips to be laid on the card. The one that counts lies there in ink. */
+.version, .stand { padding: 1px 8px 2px; background: #f6eed8; box-shadow: 0 1px 2px rgb(60 40 20 / .55); }
+.version[aria-pressed='true'], .stand[aria-pressed='true'] { background: #2b3a4f; color: #fff6dc; }
 .version svg { width: 17px; height: 17px; }
-.version:hover, .stand:hover { color: #7a2114; }
+.version:hover:not([aria-pressed='true']), .stand:hover:not([aria-pressed='true']) { background: #fffbec; }
+.version[aria-pressed='true'] svg { background: #f3ead2; }
 .of { font-weight: 800; }
-.stands { column-gap: 9px; font-size: 16px; }
-.stand { border-bottom: 2px dotted #7b7663; }
+.stands { font-size: 16px; }
 .sides { display: flex; margin: 10px 0; background: #1c1916; padding: 4px; box-shadow: inset 0 2px 3px #000; }
-.side { flex: 1; height: 38px; font: 21px/1 Marker, sans-serif; color: #b5a888; }
+.side { flex: 1; height: 38px; font: 21px/1 Marker, sans-serif; color: #e2d6b6; background: linear-gradient(#3d3831, #2a2621); }
 .side[aria-pressed='true'] { color: #fff6dc; background: linear-gradient(#c2452f, #96301f); box-shadow: 0 1px 0 #e58a6c inset, 0 2px 3px #000; }
 .side + .side[aria-pressed='true'] { background: linear-gradient(#3f7d58, #2b5a3e); box-shadow: 0 1px 0 #83b796 inset, 0 2px 3px #000; }
 .dial { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
@@ -171,7 +174,7 @@ h2.name { position: relative; left: 0; top: 0; font: 27px/1.1 Marker, sans-serif
 }
 
 /* A low window: the card with everything on it still has to fit beside the rack. */
-@media (max-height: 790px) and (min-width: 941px) {
+@media (max-height: 850px) and (min-width: 941px) {
   .desk { top: 4px; }
   .shortcuts { display: none; }
   .card { padding: 13px 16px 9px; }
@@ -180,4 +183,8 @@ h2.name { position: relative; left: 0; top: 0; font: 27px/1.1 Marker, sans-serif
   .stamp { height: 42px; }
   .versions, .stands, .dial { margin: 5px 0; }
   .foot { margin-top: 10px; }
+}
+@media (max-height: 745px) and (min-width: 941px) {
+  .desk { zoom: .88; }
+  #room { grid-template-columns: minmax(0, 1fr) 356px; padding-top: 8px; gap: 8px 22px; }
 }

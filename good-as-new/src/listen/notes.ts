@@ -65,7 +65,7 @@ export class Notes {
             const note = this.#notes.get(key);
             if (!note || note.mark !== mark) continue;
             const line = note.line.trim();
-            rows.push(`- ${tape.name[lang]}${choice ? `, ${choice.name[lang]}` : ''} [${key}]${line ? `: ${line}` : ''}`);
+            rows.push(`- ${tape.name[lang]}${choice ? ` (${choice.name[lang]})` : ''} [${key}]${line ? `: ${line}` : ''}`);
           }
         }
         if (rows.length > 0) blocks.push(`${shelf[lang]}\n${rows.join('\n')}`);

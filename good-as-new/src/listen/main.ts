@@ -230,6 +230,7 @@ function deal(): void {
 
   versions.replaceChildren();
   versions.hidden = !tape.choices;
+  if (tape.choices) make('span', versions, 'of', `${PAGE.which[lang]}:`);
   for (const one of tape.choices ?? []) {
     const it = button(versions, 'version', () => vary(one.id));
     it.dataset['choice'] = one.id;
@@ -294,8 +295,8 @@ function show(): void {
   rack.show(tape.id, runs);
   start.classList.toggle('runs', runs);
   start.textContent = (runs ? PAGE.stop : PAGE.play)[lang];
-  for (const it of versions.children) {
-    const id = (it as HTMLElement).dataset['choice']!;
+  for (const it of versions.querySelectorAll<HTMLElement>('.version')) {
+    const id = it.dataset['choice']!;
     it.setAttribute('aria-pressed', String(id === setting.choice));
     it.querySelector('svg')?.remove();
     const { mark } = notes.of(keyOf(tape, id));
@@ -391,7 +392,7 @@ loop.on('sim', (dt) => {
 loop.on('render', (dt) => {
   recorder.draw(dt, graph.tap, playing !== null, tape, looks(shelfOf(tape), tape), lang);
   const who = playing?.now ? NEIGHBOURS[playing.now]?.[lang] : null;
-  const text = graph.state === 'none' ? PAGE.silent[lang] : who ? `${PAGE.now[lang]}: ${who}` : tape.sides && playing ? tape.sides[setting.side][lang] : '';
+  const text = graph.state === 'none' ? PAGE.silent[lang] : who || (tape.sides && playing) ? `${PAGE.now[lang]}: ${who || tape.sides![setting.side][lang]}` : '';
   if (now.textContent !== text) now.textContent = text;
 });
 provide({
