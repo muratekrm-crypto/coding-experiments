@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.15 car view, 1.23 voices, 1.27 paper interface, 1.29c words (third pen after a third blind reading), the first blind round with the shop in words, 2.15 days and 2.19 road (both rules only, pulled forward). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); after 2.15 the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 0.09a, b, c the three looks and 0.10 hands bench (all four in their last round), 1.15 car view, 1.23 voices, 1.27 paper interface, 1.29c words, 2.15 days and 2.19 road (both rules only, pulled forward). The first blind round is over: 12 of 12 verdicts right, and "the game taught me to lie" (decision 14). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); after 2.15: 1.25b, 1.25c, 1.31b; after 2.19: 1.25d, then 3.03; a second round of strangers; then the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
