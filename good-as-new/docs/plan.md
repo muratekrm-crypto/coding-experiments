@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.09a, b, c the three looks and 0.10 hands bench (all four in their last round), 1.15 car view, 1.23 voices, 1.27 paper interface, 1.29c words, 2.15 days and 2.19 road (both rules only, pulled forward). The first blind round is over: 12 of 12 verdicts right, and "the game taught me to lie" (decision 14). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); after 2.15: 1.25b, 1.25c, 1.31b; after 2.19: 1.25d, then 3.03; a second round of strangers; then the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 0.09a, c two of the three looks and 0.10 hands bench (last pictures; 0.09b has handed in), 1.15 car view, 1.23 voices, 1.27 paper interface, 1.25d fair engines, 1.29e a short round of words, 2.15 days. The road and the last six faults of week 1 (2.19) are in, rules only. The first blind round is over: 12 of 12 verdicts right, and "the game taught me to lie" (decision 14). Next: fresh judges for the looks, pick look and hands, then the one-bolt build (0.11), final materials (1.01) and the listening room (0.14); after 2.15: 1.25b, 1.25c, 1.31b; after 1.25d: 3.03; a second round of strangers; then the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -133,11 +133,11 @@
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
-| 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | todo |
+| 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | doing |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
 | 1.25b | 4 | The door, second look: ears at the handover, whole cars, owning up, the old part, a second line on the bill | 1.31a, 2.15 | todo |
 | 1.25c | 4 | The echo: thanks for what you said you did, hearsay at the door, a no that says something, Hayri's notebook | 2.15 | todo |
-| 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | todo |
+| 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | doing |
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | todo |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
