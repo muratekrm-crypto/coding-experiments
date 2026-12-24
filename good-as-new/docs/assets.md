@@ -81,6 +81,7 @@ The names are the contract between models, simulation and hands. Everything else
 | `glow:<id>` | `pack.add` | what shines while a lamp of a car is on: `material('glow', …, glow=True)`, a millimetre in front of the glass |
 | `lamp:<id>` | `pack.add` | the glass of a lamp that lights a room; the game gives it a material of its own |
 | `wear:<id>` | `pack.add` | what only some have on: a taxi's checkers, a customer's stickers |
+| `turn:<id>.<part>` | `node.add` | a part of a tool that moves by itself: `axis` and `turns` (from, to in degrees) or `slides` (from, to in metres) say how; with neither it is there to be moved by whoever knows better |
 | `take:<id>`, `sit:<id>` | `pack.add` | in a room: what somebody can pick up, and what somebody can sit on (the node stands in the middle of the seat, −Z is the way one looks) |
 
 A model comes new, unlit and undressed: `is:worn`, `is:broken`, `glow:` and `wear:` are hidden until the game shows them.

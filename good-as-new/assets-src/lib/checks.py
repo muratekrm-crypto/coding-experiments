@@ -6,7 +6,7 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 # architecture.md, section 4; `bone:` is made by skeletons.
-PREFIXES = ('slot', 'bolt', 'dock', 'node', 'grip', 'patch', 'door', 'bone', 'is', 'glow', 'lamp', 'wear', 'take', 'sit')
+PREFIXES = ('slot', 'bolt', 'dock', 'node', 'grip', 'patch', 'door', 'bone', 'is', 'glow', 'lamp', 'wear', 'take', 'sit', 'turn')
 STATES = ('new', 'worn', 'broken')
 
 
