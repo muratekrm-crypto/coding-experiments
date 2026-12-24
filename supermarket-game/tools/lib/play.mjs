@@ -217,12 +217,14 @@ export function createPlayer(hand, folder) {
       }
     },
     async sounds() {
-      const all = await page.evaluate(() => window.__sc.sounds());
+      const { all, tick } = await page.evaluate(() => ({ all: window.__sc.sounds(), tick: window.__sc.state()?.tick ?? 0 }));
       const since = all.filter(({ time }) => time > heard);
       heard = all.at(-1)?.time ?? heard;
+      // The clock of the sounds runs on while a picture is being drawn; what counts for the one who plays is the time of the game.
+      const at = (sound) => Math.max(0, played - (tick - sound.tick) / 10);
       const audible = since.filter(({ not }) => not === '');
       const side = (pan) => (Math.abs(pan) < 0.15 ? 'in front' : pan < 0 ? 'left' : 'right');
-      return audible.length === 0 ? 'silence' : audible.map(({ time, id, db, pan, why }) => `${time.toFixed(1).padStart(7)} s  ${id.padEnd(22)} ${db.toFixed(0).padStart(4)} dB  ${side(pan).padEnd(8)}  ${why}`);
+      return audible.length === 0 ? 'silence' : audible.map(({ id, db, pan, why, ...sound }) => `${at(sound).toFixed(1).padStart(7)} s  ${id.padEnd(22)} ${db.toFixed(0).padStart(4)} dB  ${side(pan).padEnd(8)}  ${why}`);
     },
     async size([width, height]) {
       await hand.resize(number(width, 'the width'), number(height, 'the height'));

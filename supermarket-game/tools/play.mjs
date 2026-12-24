@@ -75,7 +75,9 @@ async function serve() {
     lock: values.free ? 'refused' : 'acted', blind: false, width, height, seed: values.seed, click: Boolean(values.preset),
     ...(values.preset ? { preset: values.preset } : { title: true }), ...(values.built && { built: resolve(values.built) }),
   });
-  const player = createPlayer(hand, join(ROOT, '.shots/play', values.name));
+  const pictures = join(ROOT, '.shots/play', values.name);
+  rmSync(pictures, { recursive: true, force: true });
+  const player = createPlayer(hand, pictures);
   await hand.rest();
   let turn = Promise.resolve();
   const close = async () => {
