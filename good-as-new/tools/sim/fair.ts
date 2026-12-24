@@ -7,7 +7,7 @@
  */
 import { cars } from '../../src/content/cars/index.ts';
 import { observe } from '../../src/sim/index.ts';
-import type { CarRun, CauseId, DriverId, Heard, Observation, Test } from '../../src/sim/index.ts';
+import type { CarRun, CauseId, DriverId, Heard, Lying, Observation, Test } from '../../src/sim/index.ts';
 import { bring, coldIdle, filled, hotIdle, without } from './lab.ts';
 
 export interface Trial {
@@ -31,6 +31,7 @@ const four = (id: string): string[] => [1, 2, 3, 4].map((n) => `${id}_${n}`);
 
 const CLAMPS = ['clamp_pos', 'clamp_neg'];
 const HOSES = ['hose_top', 'hose_bottom', 'hose_heater'];
+const TINS = ['heat_shield', 'plate_front', 'plate_rear', 'trim_fl', 'trim_fr', 'trim_rl', 'trim_rr'];
 
 /** The ways of testing of docs/design/faults.md that say something about these causes. */
 export const TRIALS: readonly Trial[] = [
@@ -71,6 +72,21 @@ export const TRIALS: readonly Trial[] = [
   trial('key', { kind: 'key' }),
   trial('lights on', { kind: 'lights' }),
   trial('feeler gauge', { kind: 'feeler' }),
+  lamp('points', ['points'], { off: ['dist_cap', 'rotor'] }),
+  // A slot of each corner of the engine bay where something can lie.
+  lamp('corners of the engine bay', ['fuse_box', 'battery', 'fuel_pump', 'belt']),
+  lamp('hangers', ['hanger_1', 'hanger_2', 'hanger_3']),
+  trial('once round the loop', { kind: 'drive' }, { engine: 'hot' }),
+  trial('over the grating', { kind: 'drive', place: 'grating' }, { engine: 'hot' }),
+  trial('round the quince', { kind: 'drive', place: 'quince' }, { engine: 'hot' }),
+  trial('shake the tail pipe', { kind: 'shake', slot: 'tailpipe' }),
+  trial('shake shields, plates and trims', TINS.map((slot) => ({ kind: 'shake', slot }))),
+  trial('finger on the tin', TINS.map((slot) => ({ kind: 'finger', slot })), { engine: 'hot' }),
+  trial('open the boot', { kind: 'boot' }),
+  trial('soapy water on the joints', ['vac_pipe', 'intake', 'manifold_gasket'].map((slot) => ({ kind: 'soap', slot })), { engine: 'hot' }),
+  trial('pinch the pipe', { kind: 'pinch', slot: 'vac_pipe' }, { engine: 'hot' }),
+  trial('turn the distributor', { kind: 'dist' }, { engine: 'hot' }),
+  trial('let go of the gas, hot', { kind: 'rev' }, { engine: 'hot' }),
   trial('wait until warm', { kind: 'warm' }, { engine: 'filled' }),
 ];
 
@@ -84,6 +100,7 @@ const STEPS: Record<string, number> = {
   rubber: 0.15, petrol: 0.2, sweet: 0.15, exhaust: 0.15,
   degrees: 15, puffs: 0.15, buzz: 0.15, gritty: 0.15, minutes: 4,
   hard: 0.25, perished: 0.3, coasts: 1.5, drops: 40, gaps: 0.15, quieter: 0.15, pops: 0.3, dead: 0.5,
+  pulls: 0.15, gives: 4, knocks: 0.15, sinks: 50, evener: 0.12, bubbles: 0.15, early: 30, late: 60,
   seconds: 1.5, clicks: 2, dims: 0.3, idle: 0.2, high: 0.2, lamp: 0.25,
   'press.mm': 5, 'play.mm': 0.7, 'cranking.rpm': 60, 'lamps.charge': 0.12,
   'dip.water': 0.15, 'dip.oil': 0.3, 'dip.petrol': 0.1, 'dip.ring': 0.4,
@@ -147,6 +164,10 @@ export function facts(seen: Observation): Facts {
         if (minutes !== undefined && i === 0) all.set(`${at} first`, `${of}, ${where}`);
         all.set(`${at}: ${of}, ${where}`, much === undefined ? WORD : much / step(of, of));
         if (minutes !== undefined) all.set(`${at}: ${of}, minutes`, minutes / STEPS['minutes']!);
+      } else if (typeof one === 'object' && one !== null && 'whose' in one) {
+        const { what, where } = one as Lying;
+        all.set(at, WORD);
+        all.set(`${at}: ${what}, ${where}`, WORD);
       } else if (typeof one === 'object' && one !== null && 'sign' in one) {
         const { sign, much } = one as { sign: string; much: number };
         all.set(`${at}: ${sign}`, much / STEPS['much']!);
@@ -157,7 +178,15 @@ export function facts(seen: Observation): Facts {
     });
   };
   for (const [key, value] of Object.entries(seen)) if (key !== 'test' && key !== 'name' && key !== 'slot') walk(value, seen.test, key, seen.test);
+  // On a drive one waits for a noise, wherever on the way it comes and whatever it keeps time with.
+  if (seen.test === 'drive') {
+    for (const one of Object.values(seen.places).flat()) {
+      const key = `drive.anywhere: ${one.kind}`;
+      all.set(key, Math.max(number(all.get(key)), felt(one.loud) / STEPS['loud']!));
+    }
+  }
   // People notice what changes, more than what is.
+  if ('then' in seen) all.set(`${seen.test}: evener`, (seen.mood.uneven - seen.then.uneven) / STEPS['evener']!);
   for (const [was, is] of PAIRS) {
     for (const [key, value] of [...all]) {
       const [head, tail] = [`${seen.test}.${was}: `, `${seen.test}.${is}: `];
@@ -296,5 +325,11 @@ export const SPLITS: readonly (readonly [CauseId, CauseId, readonly string[]])[]
   ['lead_cracked', 'tappet_loose', ['mist in the dark', 'swap a lead, wet']],
   ['hose_split', 'pump_bearing', ['wipe and run', 'rock the fan']],
   ['hose_split', 'cap_weak', ['wipe and run']],
+  ['points_worn', 'plug_fouled', ['turn the distributor', 'pull the leads', 'lamp on the plugs']],
+  ['points_worn', 'vacuum_leak', ['pinch the pipe', 'turn the distributor', 'soapy water on the joints']],
+  ['hanger_broken', 'boot_roller', ['shake the tail pipe', 'open the boot', 'over the grating']],
+  ['hanger_broken', 'tool_left', ['shake the tail pipe', 'lamp on the corners of the engine bay']],
+  ['boot_roller', 'tool_left', ['open the boot', 'lamp on the corners of the engine bay']],
+  ['loose_tin', 'tappet_loose', ['finger on the tin', 'feeler gauge']],
   ['tappet_loose', 'manifold_leak', ['wait until warm', 'feeler gauge', 'lamp on the manifold gasket']],
 ];

@@ -9,7 +9,7 @@ import { stand } from './finite.ts';
 const { slots, bolts, regions } = cars.cars['keklik']!;
 const names = {
   slot: Object.keys(slots), bolt: Object.keys(bolts), region: Object.keys(regions),
-  material: Object.keys(cars.materials), cause: Object.keys(cars.causes), driver: Object.keys(cars.drivers),
+  thing: Object.keys(cars.things), material: Object.keys(cars.materials), cause: Object.keys(cars.causes), driver: Object.keys(cars.drivers),
 };
 const FLUIDS: readonly Fluid[] = ['coolant', 'oil', 'fuel', 'brake'];
 const TESTS: readonly Test[] = TRIALS.flatMap(({ tests }) => tests);
@@ -38,6 +38,8 @@ const ACTS: { [T in Act['type']]: (rng: Rng) => Extract<Act, { type: T }> } = {
   'fluid.stir': (rng) => ({ type: 'fluid.stir', fluid: rng.pick(FLUIDS), material: rng.pick(names.material) }),
   'car.wipe': (rng) => ({ type: 'car.wipe', region: rng.pick(names.region), care: rng.range(-0.5, 1.5) }),
   'car.splash': (rng) => ({ type: 'car.splash', region: rng.pick(names.region), amount: rng.range(-0.5, 1.5) }),
+  'tool.lay': (rng) => ({ type: 'tool.lay', what: rng.pick(names.thing), where: rng.pick(names.region) }),
+  'tool.take': (rng) => ({ type: 'tool.take', what: rng.pick(names.thing), where: rng.pick(names.region) }),
   'car.test': (rng) => ({ type: 'car.test', test: rng.pick(TESTS) }),
   'car.controls': (rng) => ({
     type: 'car.controls',
@@ -66,10 +68,22 @@ export function whim(rng: Rng, car = 'car'): Command {
   return { ...ACTS[kind](rng), car, by: 'somebody' };
 }
 
+/** Somebody at the wheel who has never seen one. The bonnet is open and other people work on it all the while. */
+function wheel(game: Game, rng: Rng): Command {
+  if (game.state.drive === null) return { type: 'drive.begin', car: 'car', by: 'somebody', with: rng.chance(0.3) ? ['somebody else'] : [] };
+  if (rng.chance(0.1)) return { type: 'drive.end' };
+  if (rng.chance(0.15)) return { type: 'drive.back' };
+  return {
+    type: 'drive.hold', gas: rng.range(-1, 2), brake: rng.chance(0.3) ? rng.next() : 0, steer: rng.chance(0.4) ? rng.range(-2, 2) : 0,
+    clutch: rng.chance(0.2) ? rng.next() : 0, gear: rng.chance(0.6) ? null : rng.int(6) - 1, engine: rng.chance(0.9), lights: rng.chance(0.5),
+  };
+}
+
 /** So many whims, with a little time after each. */
 export function abuse(game: Game, rng: Rng, times: number): void {
   for (let i = 0; i < times; i++) {
-    game.dispatch(whim(rng));
+    if (rng.chance(0.03)) game.dispatch({ type: 'car.finger', car: 'car', on: rng.chance(0.5) ? rng.pick(names.slot) : null });
+    game.dispatch(rng.chance(game.state.drive === null ? 0.05 : 0.4) ? wheel(game, rng) : whim(rng));
     game.tick(rng.range(0, 1.5));
   }
 }

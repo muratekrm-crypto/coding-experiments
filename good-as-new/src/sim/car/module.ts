@@ -11,14 +11,15 @@ import type { Trouble } from './age.ts';
 import { build } from './build.ts';
 import type { NewCar } from './build.ts';
 import { drive } from './driver.ts';
+import { ask, comeIn, setOut } from '../drive/trip.ts';
 import { step, wait } from './machine/index.ts';
 import { afterTest, observe } from './observe/index.ts';
 import type { Observation, Test } from './observe/index.ts';
-import { runFor } from './run.ts';
+import { runFor, slotSpec } from './run.ts';
 import type { CarRun, Incident } from './run.ts';
 import type {
-  AtTheWheel, BoltId, CarContent, CarId, CarState, CauseId, Controls, DriverId, Fluid, Grade, LogLine, MaterialId,
-  RegionId, SlotId, Weather, Who,
+  AtTheWheel, BoltId, CarContent, CarId, CarState, CauseId, Controls, DriverId, Fluid, Grade, Hold, LogLine, MaterialId,
+  RegionId, SlotId, ThingId, Weather, Who,
 } from './types.ts';
 
 export interface CarsState {
@@ -47,6 +48,9 @@ export type Act =
   | { type: 'car.controls'; set: Partial<Controls> }
   /** Or: "Start it!", "Hold three thousand!" */
   | { type: 'car.wish'; wish: AtTheWheel['wish']; aim?: number }
+  /** Something is put down in the car, or taken out of it. Whatever still lies there when it leaves goes with it. */
+  | { type: 'tool.lay'; what: ThingId; where: RegionId }
+  | { type: 'tool.take'; what: ThingId; where: RegionId }
   /** Something said about it, true or not. It changes nothing, but it is remembered. */
   | { type: 'car.note'; on?: SlotId; said: string };
 
@@ -59,6 +63,11 @@ export type CarCommand =
   /** What is around it. */
   | { type: 'car.world'; car: CarId; ambient?: number; rain?: number; slope?: number; cargo?: number }
   | { type: 'car.break'; car: CarId; cause: CauseId }
+  /** Out on the loop, round to go the other way, and home. Then what whoever drives asks for. */
+  | { type: 'car.road'; car: CarId; by: Who; go: 'out' | 'back' | 'in' }
+  | { type: 'car.hold'; car: CarId; hold: Partial<Hold> }
+  /** A finger or a thumb that stays on something, a pinched pipe or a sheet of tin, until it is taken away. */
+  | { type: 'car.finger'; car: CarId; on: SlotId | null }
   | { type: 'car.age'; car: CarId; days: number; driver: DriverId; weather: readonly Weather[] };
 
 type On<T> = T extends unknown ? T & { car: CarId; by?: Who; minutes?: number } : never;
@@ -135,6 +144,7 @@ function gist(act: Act): Pick<LogLine, 'on' | 'much' | 'with' | 'said'> {
     case 'fluid.stir': return { on: act.fluid, with: act.material };
     case 'car.wipe': return { on: act.region, much: act.care };
     case 'car.splash': return { on: act.region, much: act.amount };
+    case 'tool.lay': case 'tool.take': return { on: act.where, with: act.what };
     case 'car.test': return { with: act.test.kind };
     case 'car.controls': return { with: Object.keys(act.set).join(' ') };
     case 'car.wish': return { with: act.wish };
@@ -142,7 +152,7 @@ function gist(act: Act): Pick<LogLine, 'on' | 'much' | 'with' | 'said'> {
   }
 }
 
-function perform(game: Here, run: CarRun, act: Act): Outcome[] {
+function perform(game: Here, run: CarRun, act: Act, by: Who): Outcome[] {
   switch (act.type) {
     case 'bolt.turn': return acts.turnBolt(run, act.bolt, act.to);
     case 'bolt.fit': return acts.fitBolt(run, act.bolt);
@@ -159,6 +169,8 @@ function perform(game: Here, run: CarRun, act: Act): Outcome[] {
     case 'fluid.stir': return acts.stir(run, act.fluid, act.material);
     case 'car.wipe': return acts.wipe(run, act.region, act.care);
     case 'car.splash': return acts.splash(run, act.region, act.amount);
+    case 'tool.lay': return acts.lay(run, act.what, act.where, by);
+    case 'tool.take': return acts.take(run, act.what, act.where);
     case 'car.controls': return takeOver(run, act.set);
     case 'car.wish': return wish(run, act.wish, act.aim ?? 0);
     case 'car.test': case 'car.note': return [];
@@ -167,13 +179,19 @@ function perform(game: Here, run: CarRun, act: Act): Outcome[] {
 
 /** A hand on the controls ends whatever the last one at the wheel had in mind. */
 function takeOver(run: CarRun, set: Partial<Controls>): Outcome[] {
-  run.live.wheel.wish = 'nothing';
-  Object.assign(run.live.controls, set);
+  const { wheel, controls, road } = run.live;
+  // Somebody else holds the wheel out there, and says what they want with "hold".
+  if (road === null) wheel.wish = 'nothing';
+  Object.assign(controls, set);
   return [];
 }
 
 function wish(run: CarRun, what: AtTheWheel['wish'], aim: number): Outcome[] {
-  const { wheel, controls } = run.live;
+  const { wheel, controls, road, hold } = run.live;
+  if (road !== null) {
+    hold.engine = what !== 'stop' && what !== 'nothing';
+    return [];
+  }
   if (what === 'start') Object.assign(wheel, { time: 0, tries: 0, foot: 0 });
   if (what === 'rev' || what === 'drive') wheel.foot = controls.throttle;
   Object.assign(wheel, { wish: what, aim });
@@ -197,7 +215,7 @@ function doIt(game: Here, command: Act & { car: CarId; by: Who }): void {
     game.emit({ type: 'car.observed', seen, car: id, by, ...(cost === undefined ? {} : { minutes: cost }) });
     return;
   }
-  const outcomes = perform(game, run, command);
+  const outcomes = perform(game, run, command, by);
   if (outcomes.some(({ type }) => type === 'act.blocked')) {
     for (const outcome of outcomes) game.emit({ ...outcome, car: id, by });
     return;
@@ -238,6 +256,22 @@ export const cars: Module<CarShape, CarsState> = {
       if (breaks === undefined) throw new Error(`Nobody knows the cause '${cause}'`);
       breaks(carOf(game, car), game.rng('causes'));
     },
+    'car.road': (game, { car, by, go }) => {
+      const run = runOf(game, car);
+      const { road } = run.live;
+      if (go === 'out') {
+        setOut(run);
+        write(game, run.car, { by, act: 'car.road' });
+      } else if (road === null) throw new Error(`The car '${car}' isn't on the road`);
+      else if (go === 'in') comeIn(run);
+      else if (road.turning === 0) road.turning = 1;
+    },
+    'car.finger': (game, { car, on }) => {
+      const run = runOf(game, car);
+      if (on !== null) slotSpec(run, on);
+      run.live.finger = on;
+    },
+    'car.hold': (game, { car, hold }) => ask(runOf(game, car), hold),
     'car.age': (game, { car, days, driver, weather }) => {
       const who = game.content.drivers[driver];
       if (who === undefined) throw new Error(`Nobody knows the driver '${driver}'`);
@@ -249,7 +283,7 @@ export const cars: Module<CarShape, CarsState> = {
     'part.off': doIt, 'part.on': doIt, 'part.fit': doIt, 'part.swap': doIt, 'part.clean': doIt, 'part.adjust': doIt,
     'patch.put': doIt, 'patch.off': doIt,
     'fluid.pour': doIt, 'fluid.drain': doIt, 'fluid.stir': doIt,
-    'car.wipe': doIt, 'car.splash': doIt, 'car.test': doIt, 'car.controls': doIt, 'car.wish': doIt, 'car.note': doIt,
+    'car.wipe': doIt, 'car.splash': doIt, 'tool.lay': doIt, 'tool.take': doIt, 'car.test': doIt, 'car.controls': doIt, 'car.wish': doIt, 'car.note': doIt,
   },
 
   tick(game, dt) {
@@ -265,6 +299,9 @@ export const cars: Module<CarShape, CarsState> = {
   hear(game, event: Happening) {
     if (event.type !== 'clock.moved') return;
     const { passed } = event as ClockEvent;
-    for (const id of Object.keys(game.state.cars)) wait(runOf(game, id), passed * 60);
+    for (const [id, { live }] of Object.entries(game.state.cars)) {
+      // Whoever is out driving lives through every second of it.
+      if (live.road === null) wait(runOf(game, id), passed * 60);
+    }
   },
 };

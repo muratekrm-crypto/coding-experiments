@@ -8,6 +8,8 @@ import type { CarCommand, CarEvent, CarsState } from './car/module.ts';
 import type { CarContent } from './car/types.ts';
 import { clock } from './clock.ts';
 import type { ClockCommand, ClockEvent, ClockState } from './clock.ts';
+import { drive as driving } from './drive/module.ts';
+import type { DriveCommand, DriveEvent, DriveState } from './drive/module.ts';
 import { resume, start } from './game.ts';
 import type { AnyModule, Base, Game as AnyGame } from './game.ts';
 import type { JobCommand, JobEvent, JobState } from './job/inside.ts';
@@ -18,11 +20,11 @@ import type { PeopleCommand, PeopleEvent } from './people/module.ts';
 import type { PeopleContent, PeopleState } from './people/types.ts';
 
 /** They tick and hear in this order. */
-const MODULES: readonly AnyModule[] = [clock, cars, job, people];
+const MODULES: readonly AnyModule[] = [clock, cars, job, people, driving];
 
-export interface GameState extends Base, ClockState, CarsState, JobState, PeopleState {}
-export type Command = ClockCommand | CarCommand | JobCommand | PeopleCommand;
-export type GameEvent = ClockEvent | CarEvent | JobEvent | PeopleEvent;
+export interface GameState extends Base, ClockState, CarsState, JobState, PeopleState, DriveState {}
+export type Command = ClockCommand | CarCommand | JobCommand | PeopleCommand | DriveCommand;
+export type GameEvent = ClockEvent | CarEvent | JobEvent | PeopleEvent | DriveEvent;
 /** Without people it is a game about cars alone, which is all that most tests and benches need. */
 export type Content = CarContent & Partial<PeopleContent & { prices: Prices }>;
 export type Game = AnyGame<GameState, Command, GameEvent, Content>;
@@ -41,12 +43,17 @@ export type { Act } from './car/module.ts';
 export type { Outcome, Why } from './car/acts.ts';
 export { signals, step as stepCar, wait as waitCar } from './car/machine/index.ts';
 export { drive } from './car/driver.ts';
+export { poseOf } from './car/lane.ts';
+export type { Pose } from './car/lane.ts';
 export { fork, runFor } from './car/run.ts';
 export type { CarRun, Incident } from './car/run.ts';
 export { describeCar, observe } from './car/observe/index.ts';
-export type { Beat, Cranking, Dash, Heard, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './car/observe/index.ts';
+export type { Beat, Cranking, Dash, Heard, Lying, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './car/observe/index.ts';
 export type { Noise, NoiseKind, Signals, Sync } from './car/signals.ts';
 export type * from './car/types.ts';
+export type { Drive } from './drive/module.ts';
+export { drivePace } from './drive/pace.ts';
+export { ask as askOf, setOut } from './drive/trip.ts';
 export type { Amends, Hands, JobEvent } from './job/inside.ts';
 export { round } from './job/shake.ts';
 export type { Move, Shake } from './job/shake.ts';

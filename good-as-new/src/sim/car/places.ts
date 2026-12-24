@@ -40,6 +40,9 @@ export function wetAt(run: CarRun, slot: SlotId): number {
   return clamp(run.car.grime[slotSpec(run, slot).region]!.wet);
 }
 
+/** How hard the road shakes a car, against an ordinary one. */
+export const jolts = (run: CarRun): number => run.kit.loop.surfaces[run.live.under].shakes;
+
 /** How much the engine shakes its mounts: 0 still, 1 a teaspoon jumps out of the glass. */
 export function shaking(run: CarRun): number {
   const { rpm, uneven } = run.live.mean;

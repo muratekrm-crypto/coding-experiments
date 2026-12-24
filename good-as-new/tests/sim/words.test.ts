@@ -10,7 +10,8 @@ import { work } from '../../tools/sim/hands.ts';
 import { arrive, bring, coldIdle, hotIdle, live, machine, RAIN } from '../../tools/sim/lab.ts';
 
 const SPOTS: readonly Spot[] = ['front', 'left', 'right', 'cabin', 'under', 'rear'];
-const { slots, nodes } = cars.cars['keklik']!;
+const { slots, nodes, tins } = cars.cars['keklik']!;
+const TINS = tins.map(({ slot }) => slot);
 const touch = (kind: 'heat' | 'buzz' | 'wet' | 'play' | 'look'): Test[] => Object.keys(slots).map((slot) => ({ kind, slot }));
 
 /** Every kind of test. Whoever adds one is told by the compiler to add it here. */
@@ -42,6 +43,13 @@ const ALL: { [K in Test['kind']]: Extract<Test, { kind: K }>[] | Test[] } = {
   feeler: [{ kind: 'feeler' }],
   warm: [{ kind: 'warm' }],
   dash: [{ kind: 'dash' }],
+  drive: [{ kind: 'drive' }, { kind: 'drive', place: 'grating' }, { kind: 'drive', place: 'quince' }],
+  shake: ['tailpipe', 'hanger_2', ...TINS, 'battery'].map((slot) => ({ kind: 'shake', slot })),
+  finger: TINS.map((slot) => ({ kind: 'finger', slot })),
+  boot: [{ kind: 'boot' }],
+  soap: ['vac_pipe', 'intake', 'manifold_gasket'].map((slot) => ({ kind: 'soap', slot })),
+  pinch: [{ kind: 'pinch', slot: 'vac_pipe' }, { kind: 'pinch', slot: 'fuel_hose' }],
+  dist: [{ kind: 'dist' }],
 };
 
 const tell = (run: CarRun, one: Test): string => cars.describe(observe(run, one));

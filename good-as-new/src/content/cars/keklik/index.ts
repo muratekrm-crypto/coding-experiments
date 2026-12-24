@@ -63,6 +63,7 @@ export const keklik: CarSpec = {
     filter: 'air_filter',
     intake: 'intake',
     vacuum: 'vac_pipe',
+    leaksInto: 4,
     points: 'points',
     timing: 'dist_body',
   },
@@ -97,7 +98,11 @@ export const keklik: CarSpec = {
     gives: 35,
     takes: { ignition: 4, lights: 11, magnet: 12 },
   },
-  exhaust: { manifold: 'manifold', gasket: 'manifold_gasket', silencer: 'silencer', tail: 'tail' },
+  exhaust: {
+    manifold: 'manifold', gasket: 'manifold_gasket', silencer: 'silencer', tail: 'tail',
+    hangers: [{ slot: 'hanger_1', carries: 0.25 }, { slot: 'hanger_2', carries: 0.4 }, { slot: 'hanger_3', carries: 0.35 }],
+    mass: 14, room: { up: 0.0135, along: 0.032 }, meets: 'floor',
+  },
   road: {
     mass: 960,
     gears: [15.4, 9.3, 6.1, 4.1],
@@ -105,5 +110,21 @@ export const keklik: CarSpec = {
     drag: 0.8,
     clutch: 'clutch',
     carries: 160,
+    // Soft springs, thin tyres, and a live axle that is heavier than what stands in front.
+    ride: {
+      front: { mass: 75, spring: 27_000, damper: 1800 },
+      rear: { mass: 110, spring: 29_000, damper: 1800 },
+      tyres: 340_000,
+      base: 2.42, high: 0.53,
+      leans: 25_000, sways: 1450, arm: 0.42, inertia: 320,
+      circle: 4.6,
+    },
   },
+  tins: [
+    { slot: 'heat_shield', by: 'engine', beats: 2, rings: 68, holds: 40 },
+    { slot: 'plate_front', by: 'engine', beats: 2, rings: 84, holds: 40 },
+    { slot: 'plate_rear', by: 'engine', beats: 2, rings: 56, holds: 36 },
+    // Four clips ring it at every turn of the wheel.
+    ...['fl', 'fr', 'rl', 'rr'].map((corner) => ({ slot: `trim_${corner}`, by: 'wheel', beats: 4, rings: 26, holds: 20 }) as const),
+  ],
 };

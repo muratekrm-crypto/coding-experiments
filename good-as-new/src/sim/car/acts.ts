@@ -9,7 +9,7 @@ import { fresh } from './build.ts';
 import { tempOf } from './places.ts';
 import { bolt, grip, held, part, refresh, slotSpec } from './run.ts';
 import type { CarRun } from './run.ts';
-import type { BoltId, Fluid, Grade, MaterialId, PartState, PlaceKind, RegionId, SlotId } from './types.ts';
+import type { BoltId, Fluid, Grade, MaterialId, PartState, PlaceKind, RegionId, SlotId, Stranger, ThingId, Who } from './types.ts';
 
 export type Why =
   /** Something hides it. */
@@ -39,6 +39,7 @@ export type Outcome =
   | { type: 'fluid.spilled'; fluid: Fluid; litres: number; hot: number }
   | { type: 'fluid.stirred'; fluid: Fluid; material: MaterialId }
   | { type: 'region.wiped' | 'region.splashed'; region: RegionId }
+  | { type: 'tool.laid' | 'tool.taken'; what: ThingId; where: RegionId; whose: Who | null }
   /** Nothing was done, and this is why. `stops` names what is in the way. */
   | { type: 'act.blocked'; on: string; why: Why; stops: string[] };
 
@@ -284,4 +285,20 @@ export function splash(run: CarRun, region: RegionId, amount: number): Outcome[]
   if (at === undefined) throw new Error(`A ${run.spec.name} has no region '${region}'`);
   at.wet = clamp(at.wet + amount);
   return [{ type: 'region.splashed', region }];
+}
+
+/** Puts something down in the car. */
+export function lay(run: CarRun, what: ThingId, where: RegionId, whose: Who): Outcome[] {
+  if (run.kit.things[what] === undefined || run.spec.regions[where]?.shelf === undefined) return blocked(what, 'never');
+  run.car.strangers.push({ what, where, whose, at: [0, 0, 0], goes: [0, 0, 0], knock: 0 });
+  return [{ type: 'tool.laid', what, where, whose }];
+}
+
+/** Takes something out that lies there. */
+export function take(run: CarRun, what: ThingId, where: RegionId): Outcome[] {
+  const { strangers } = run.car;
+  const i = strangers.findIndex((one) => one.what === what && one.where === where);
+  if (i < 0) return blocked(what, 'off');
+  const [{ whose }] = strangers.splice(i, 1) as [Stranger];
+  return [{ type: 'tool.taken', what, where, whose }];
 }

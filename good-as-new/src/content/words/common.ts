@@ -26,7 +26,7 @@ export const common: Stock = {
   ],
 
   'telling.noise': [
-    { if: { when: ['cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain'] }, say: [
+    { if: { when: ['cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting'] }, say: [
       'It goes like this, {when}: | {noise}',
       '{noise} | {when}. You hear it?',
       '{noise} | Something like that. {when}.',
@@ -47,6 +47,10 @@ export const common: Stock = {
   'telling.limp': [
     "It shakes, {when}. And it has no strength.", 'It has no strength, {when}. | The mirror shows me two of everybody. #joke',
     { if: { when: null }, say: ['It has no strength. The whole car trembles.', 'It shakes.'] },
+  ],
+  'telling.flat': [
+    "It runs, but it's tired, {when}.", "It has no strength, {when}. | I change down, and the hill still wins. #joke",
+    { if: { when: null }, say: ["It runs, and it doesn't pull.", "It's got slower. I'm sure of it."] },
   ],
   'telling.lamp': [
     'A red lamp comes on, {when}.', "There's a red lamp, {when}. | I hit the dashboard. It came back. #joke",

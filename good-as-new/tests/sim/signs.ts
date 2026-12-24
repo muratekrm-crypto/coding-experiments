@@ -1,11 +1,15 @@
 /**
- * The signs docs/design/faults.md lists for the ten causes, as questions to a car. This is the only
+ * The signs docs/design/faults.md lists for the causes there are, as questions to a car. This is the only
  * place where a cause and what it sounds like stand side by side.
  */
 import { observe } from '../../src/sim/index.ts';
 import type { CarRun, Heard, NoiseKind, Observation, Test } from '../../src/sim/index.ts';
 import { cruise, stop, wait } from '../../src/sim/car/machine/index.ts';
-import { hold } from '../../src/sim/car/observe/trials.ts';
+import { answersAt, buzzes } from '../../src/sim/car/machine/loose.ts';
+import { hold, live } from '../../src/sim/car/observe/trials.ts';
+import { drivePace } from '../../src/sim/drive/pace.ts';
+import { roll } from '../../src/sim/rng.ts';
+import { ask, setOut } from '../../src/sim/drive/trip.ts';
 import { coldIdle, filled, hotIdle, without } from '../../tools/sim/lab.ts';
 
 /** What the ear, the eye, the hand and the nose find, and what shows in use. */
@@ -48,6 +52,34 @@ function mornings(run: CarRun): { failed: number; clicked: number; started: numb
   }
   return count;
 }
+
+const round = (run: CarRun, place?: string) => see(run, place === undefined ? { kind: 'drive' } : { kind: 'drive', place });
+const allRound = (run: CarRun) => Object.values(round(run).places).flat();
+/** How loud something strikes on the way that comes from one of these zones of the car. */
+const strikes = (all: ReturnType<typeof allRound>, ...from: RegExp[]): number =>
+  Math.max(0, ...all.filter((one) => one.kind === 'clunk' && from.some((zone) => zone.test(one.from))).map((one) => one.loud));
+/** The seconds the starter turned, on one morning after the other. */
+const turned = (run: CarRun, times: number): number[] => Array.from({ length: times }, () => {
+  cruise(run, 60, 9, 0, 0.3);
+  stop(run);
+  // Looking at a car uses up none of its luck, and every morning has luck of its own.
+  roll(run.live, 'dice');
+  return see(run, { kind: 'key' }).key.seconds;
+});
+/** Whether something has moved by itself since it was put there. */
+function wanders(run: CarRun): boolean {
+  const where = () => JSON.stringify(run.car.strangers.map(({ where: region, at }) => [region, at]));
+  const was = where();
+  setOut(run);
+  for (let i = 0; i < 40 * 10; i++) {
+    drivePace(run, 0.1);
+    live(run, 0.1);
+  }
+  return where() !== was;
+}
+const BAY = [/bulkhead|battery|belt|side of the engine|top of the engine|front of the engine/];
+const corners = (run: CarRun) => ['fuse_box', 'battery', 'fuel_pump', 'belt'].flatMap((slot) => see(run, { kind: 'look', slot }).things);
+const TINS = ['heat_shield', 'plate_front', 'plate_rear', 'trim_fl', 'trim_fr', 'trim_rl', 'trim_rr'];
 
 export const SIGNS: Record<string, readonly Sign[]> = {
   belt_slack: [
@@ -158,6 +190,92 @@ export const SIGNS: Record<string, readonly Sign[]> = {
       wait(cold, 20);
       return see(cold, { kind: 'smell' }).smells.exhaust > 0.12;
     }],
+  ],
+
+  points_worn: [
+    ['ear', 'pops when the foot comes off', ({ hot }) => loud(allRound(hot), 'pop') > 0.12],
+    ['use', 'pulls badly', ({ hot }) => round(hot).pulls < 1.4],
+    ['use', 'turns for a long time now and then before it starts', ({ stands }) => Math.max(...turned(stands, 8)) > 2.2],
+    ['use', 'runs hot on a long hill', ({ hot }) => {
+      for (let i = 0; i < 90; i++) cruise(hot, 10, 50 / 3.6, 0.065, 0.5);
+      return see(hot, { kind: 'dash' }).temp > 0.58;
+    }],
+    ['hand', 'picks up when the distributor is turned a little earlier', ({ hot }) => see(hot, { kind: 'dist' }).early > 30],
+    ['eye', 'has burnt faces under the cap', ({ stands }) => signs(without(stands, ['dist_cap', 'rotor']), 'points').includes('burnt')],
+  ],
+
+  vacuum_leak: [
+    ['ear', 'hisses, thin and steady', ({ cold }) =>
+      see(cold, { kind: 'listen', from: 'left' }).heard.some(({ kind, beat, bright, loud: much }) =>
+        kind === 'hiss' && beat === 'steady' && bright > 0.8 && much > 0.15)],
+    ['ear', 'stops hissing when the pipe is pinched', ({ hot }) => {
+      const { before, after } = see(hot, { kind: 'pinch', slot: 'vac_pipe' });
+      return loud(before, 'hiss') > 0.15 && loud(after, 'hiss') < 0.05;
+    }],
+    ['use', 'idles too fast', ({ hot }) => see(hot, { kind: 'listen', from: 'front' }).mood.rpm > 890],
+    ['use', 'calms down when the pipe is pinched', ({ hot }) => see(hot, { kind: 'pinch', slot: 'vac_pipe' }).sinks > 60],
+    ['hand', 'runs more evenly with soapy water on the place', ({ hot }) => {
+      const { mood, then } = see(hot, { kind: 'soap', slot: 'vac_pipe' });
+      return mood.uneven > then.uneven + 0.12;
+    }],
+    ['eye', 'lets one corner of the tea tremble', ({ hot }) => see(hot, { kind: 'tea' }).pattern === 'one corner'],
+  ],
+
+  hanger_broken: [
+    ['ear', 'thumps under the floor over the grating, and never while it stands', ({ hot }) =>
+      strikes(round(hot, 'grating').places['grating']!, /under the floor/) > 0.12
+        && loud(see(hot, { kind: 'stand', from: 'cabin' }).heard, 'clunk') === 0],
+    ['ear', 'thumps when somebody brakes hard', ({ hot }) => {
+      const { live: now } = hot;
+      setOut(hot);
+      now.speed = 12;
+      Object.assign(now.controls, { gear: 3, clutch: 0 });
+      let struck = 0;
+      ask(hot, { gas: 0, brake: 1 });
+      live(hot, 3, () => (struck = Math.max(struck, now.pipe.knock)) > 0.3);
+      return struck > 0.3;
+    }],
+    ['hand', 'lets the tail pipe swing until it knocks', ({ stands }) => {
+      const { gives, knocks } = see(stands, { kind: 'shake', slot: 'tailpipe' });
+      return gives > 20 && knocks > 0.2;
+    }],
+    ['eye', 'is torn', ({ stands }) => ['hanger_1', 'hanger_2', 'hanger_3'].some((slot) => signs(stands, slot).includes('torn'))],
+  ],
+
+  boot_roller: [
+    ['ear', 'thunks in the boot round every bend', ({ hot }) => {
+      const { places } = round(hot);
+      return ['bends', 'quince'].every((place) => strikes(places[place]!, /the boot/) > 0.08);
+    }],
+    ['eye', 'lies in the boot', ({ stands }) => see(stands, { kind: 'boot' }).things.length > 0],
+    ['use', 'never lies where it lay before', ({ hot }) => wanders(hot)],
+  ],
+
+  loose_tin: [
+    ['ear', 'buzzes in one narrow band of revs or speed', ({ hot }) => allRound(hot).some(({ kind, bright, between: { rpm, kmh } }) =>
+      kind === 'rattle' && bright > 0.8 && ((rpm !== null && rpm[1] - rpm[0] < 500) || (kmh !== null && kmh[1] - kmh[0] < 12)))],
+    ['hand', 'rattles when it is shaken', ({ stands }) => TINS.some((slot) => see(stands, { kind: 'shake', slot }).knocks > 0.2)],
+    ['use', 'is silent with a finger on it', ({ hot }) => TINS.some((slot) => {
+      const { live: now, spec } = hot;
+      const tin = spec.tins.find((one) => one.slot === slot)!;
+      const turns = answersAt(hot, tin);
+      if (tin.by === 'engine') now.mean.rpm = 60 * turns;
+      else now.speed = turns * spec.road.wheel * 2 * Math.PI;
+      const was = buzzes(hot, tin);
+      now.finger = slot;
+      const is = buzzes(hot, tin);
+      now.finger = null;
+      return was > 0.3 && is === 0;
+    })],
+  ],
+
+  tool_left: [
+    ['ear', 'clanks or slides about under the bonnet', ({ hot }) => {
+      const all = allRound(hot);
+      return strikes(all, ...BAY) > 0.1;
+    }],
+    ['eye', 'lies in a corner of the engine bay', ({ stands }) => corners(stands).length > 0],
+    ['use', 'never lies where it lay before', ({ hot }) => wanders(hot)],
   ],
 
   tappet_loose: [

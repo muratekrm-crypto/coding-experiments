@@ -1,9 +1,10 @@
 /**
  * Ways for a car to be broken. A cause damages parts, a little differently each time, and leaves
- * what the damage has left behind by then. That is all it does. It doesn't know what it sounds or
+ * what the damage has left behind by then; or it puts something where it doesn't belong. That is all it does. It doesn't know what it sounds or
  * smells like, and nobody else knows its name: signs come from the machine running with these parts.
  */
-import type { BoltId, CarState, Cause, Grime, PartState, RegionId, SlotId } from '../sim/car/types.ts';
+import type { BoltId, CarState, Cause, Grime, PartState, RegionId, SlotId, ThingId, Who } from '../sim/car/types.ts';
+import type { Rng } from '../sim/rng.ts';
 
 function part(car: CarState, slot: SlotId): PartState {
   const found = car.parts[slot];
@@ -21,6 +22,12 @@ function soil(car: CarState, region: RegionId, what: keyof Grime, much: number):
   const at = car.grime[region];
   if (at === undefined) throw new Error(`${car.model} has no region ${region}`);
   at[what] = Math.max(at[what], much);
+}
+
+/** Puts something down somewhere, a hand's breadth this way or that. */
+function leave(car: CarState, roll: Rng, what: ThingId, where: RegionId, whose: Who | null): void {
+  const at: [number, number, number] = [roll.range(-0.04, 0.04), roll.range(-0.04, 0.04), 0];
+  car.strangers.push({ what, where, whose, at, goes: [0, 0, 0], knock: 0 });
 }
 
 export const causes: Record<string, Cause> = {
@@ -99,6 +106,52 @@ export const causes: Record<string, Cause> = {
     slacken(car, nut, 0);
     if (roll.chance(0.5)) car.bolts[nut]!.missing = true;
     soil(car, 'manifold', 'soot', roll.range(0.3, 0.6));
+  },
+
+  /** Burnt faces, and a gap that has closed as the heel wore down. All four plugs have the same soot from it. */
+  points_worn(car, roll) {
+    const points = part(car, 'points');
+    points.wear = roll.range(0.74, 0.84);
+    points.adjust = roll.range(0.245, 0.275);
+    const soot = roll.range(0.38, 0.42);
+    for (let n = 1; n <= 4; n++) part(car, `plug_${n}`).dirt = soot + roll.range(0, 0.02);
+  },
+
+  /** The rubber has gone hard and opened at the end where it bends down to the manifold. */
+  vacuum_leak(car, roll) {
+    const pipe = part(car, 'vac_pipe');
+    pipe.damage = roll.range(0.33, 0.44);
+    pipe.wear = Math.max(pipe.wear, roll.range(0.7, 0.9));
+  },
+
+  /** One of three has torn, and the others have the whole weight. */
+  hanger_broken(car, roll) {
+    const [gone, others] = roll.chance(0.6) ? ['hanger_2', ['hanger_1', 'hanger_3']] : ['hanger_3', ['hanger_1', 'hanger_2']];
+    Object.assign(part(car, gone), { damage: 1, wear: roll.range(0.7, 0.95) });
+    for (const other of others) {
+      const own = part(car, other);
+      Object.assign(own, { damage: Math.max(own.damage, roll.range(0.02, 0.1)), wear: Math.max(own.wear, roll.range(0.45, 0.65)) });
+    }
+  },
+
+  /** Shopping that never got to the kitchen. */
+  boot_roller(car, roll) {
+    leave(car, roll, roll.pick(['bottle', 'melon', 'marble', 'tin_can']), 'boot', car.owner);
+  },
+
+  /** The screws of a shield or a plate have shaken loose, or the clips of a wheel trim have lost their grip. */
+  loose_tin(car, roll) {
+    if (roll.chance(0.25)) {
+      part(car, roll.pick(['trim_fl', 'trim_fr', 'trim_rl', 'trim_rr'])).damage = roll.range(0.7, 0.85);
+      return;
+    }
+    const [screws, count] = roll.pick([['shield_screw', 3], ['shield_screw', 3], ['plate_front_screw', 2], ['plate_rear_screw', 2]] as const);
+    for (let n = 1; n <= count; n++) slacken(car, `${screws}_${n}`, roll.range(0.1, 0.3));
+  },
+
+  /** Whoever worked on it last has one tool less than before. */
+  tool_left(car, roll) {
+    leave(car, roll, roll.pick(['spanner', 'spanner', 'screwdriver', 'bolt']), roll.pick(['bulkhead', 'bulkhead', 'battery']), roll.pick(['cengiz', 'cengiz', null]));
   },
 
   /** A lock nut that let go, and a screw that turned back. */

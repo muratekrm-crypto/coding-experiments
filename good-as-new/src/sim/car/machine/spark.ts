@@ -8,6 +8,7 @@ import { mend } from '../patch.ts';
 import { wetAt } from '../places.ts';
 import { part } from '../run.ts';
 import type { CarRun, Cylinder } from '../run.ts';
+import { sound } from './system.ts';
 import type { System } from './system.ts';
 
 /** kV of a healthy coil, and that a healthy lead keeps in. */
@@ -31,10 +32,34 @@ export function coilGives(run: CarRun): number {
   }
   // Points that never open or never shut give no spark at all.
   const { points } = run.spec.engine;
-  const gap = part(run, points).adjust;
+  const { adjust: gap, wear } = part(run, points);
   const opens = line(gap, 0.08, 0.28) * line(gap, 0.95, 0.65);
-  return COIL * whole * opens * (1 - 0.25 * part(run, points).wear) * line(run.live.volts, 4.5, 11);
+  return COIL * whole * opens * (1 - 0.25 * wear) * line(run.live.volts, 4.5, 11);
 }
+
+/**
+ * How often burnt points let the current through at all. While the starter takes most of what the
+ * battery has, there is little left to get past the burnt faces, and one turns and turns.
+ */
+function passes(run: CarRun): number {
+  const burnt = line(part(run, run.spec.engine.points).wear, 0.55, 0.9);
+  return burnt === 0 ? 1 : 1 - Math.min(0.93, 4 * burnt * line(run.live.volts, 12.4, 11));
+}
+
+/** Degrees by which points that hardly open open late. */
+const LAZY = 26;
+
+/** Degrees the spark comes too late. Below zero it comes too early. */
+export function lateness(run: CarRun): number {
+  const { timing, points } = run.spec.engine;
+  return part(run, timing).adjust + LAZY * (1 - line(part(run, points).adjust, 0.1, 0.4));
+}
+
+/** Share of a push that is left when the spark comes at the wrong moment. Late, it chases a piston that is on its way down. */
+export const timely = (late: number): number => Math.max(0.3, 1 - (late > 0 ? 0.001 : 0.0006) * late * late);
+
+/** How likely a late spark finds enough to burn. On a shut throttle there is little in the cylinder, and it runs out of time. */
+export const catches = (late: number, fill: number): number => 1 - 0.75 * line(late, 5, 15) * line(fill, 0.17, 0.12);
 
 /** kV the way from the coil to the plug keeps in. */
 function leadHolds(run: CarRun, cylinder: Cylinder): number {
@@ -54,7 +79,7 @@ export function sparkAt(run: CarRun, cylinder: Cylinder, fill: number, gives: nu
   const arrives = (gives * (1 - 0.7 * plug.damage)) / (1 + 5 * plug.dirt ** 3 + 1.2 * now.soaked ** 2);
   const holds = leadHolds(run, cylinder);
   return {
-    chance: line(Math.min(arrives, holds) - asks, -1.3, 1.3),
+    chance: passes(run) * line(Math.min(arrives, holds) - asks, -1.3, 1.3),
     leak: line(Math.min(arrives, asks + 1.3) - holds, -1.3, 1.3),
   };
 }
@@ -67,6 +92,9 @@ export const ignition: System = {
     const { mean } = run.live;
     if (mean.rpm < 200) return;
     const hours = dt / 3600;
+    // Burnt points go on burning, and what they lose at the heel closes the gap.
+    const points = part(run, run.spec.engine.points);
+    points.adjust = Math.max(Math.min(0.1, points.adjust), points.adjust - 0.004 * line(points.wear, 0.6, 1) * (mean.rpm / 3000) * hours);
     for (const cylinder of run.cylinders) {
       const { plug, now, spec } = cylinder;
       if (!plug.fitted) continue;
@@ -83,7 +111,12 @@ export const ignition: System = {
 
   show(run, out) {
     const { live, spec } = run;
-    out.engine.spark = part(run, spec.engine.timing).adjust + 12 * (1 - line(part(run, spec.engine.points).adjust, 0.1, 0.4));
+    out.engine.spark = lateness(run);
+    // Lit too early, a full charge goes off all at once and hammers on the piston.
+    sound(out, {
+      id: 'pings', kind: 'rattle', at: spec.slots[spec.engine.head]!.node, sync: 'cam', phase: 0, rate: 4, hz: live.rpm / 30,
+      loud: live.running ? 0.6 * line(-out.engine.spark, 5, 13) * line(live.mean.fill, 0.42, 0.75) : 0, bright: 0.7, rough: 0.4,
+    });
     const { node } = spec.slots[spec.engine.cylinders[0]!.lead]!;
     for (const { n, now, spec: { fires, lead } } of run.cylinders) {
       if (now.snap < 0.02) continue;

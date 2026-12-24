@@ -5,6 +5,7 @@
 import type { Mishap, Reaction, Trouble } from '../../sim/car/age.ts';
 import type { CarSpec, SlotId } from '../../sim/car/types.ts';
 import { materials } from '../materials.ts';
+import { things } from '../things.ts';
 
 const FLUIDS = { coolant: 'water', oil: 'oil', fuel: 'petrol', brake: 'brake fluid' };
 
@@ -23,6 +24,8 @@ function happened(what: Mishap, name: (slot: SlotId) => string): string {
     case 'belt.thrown': return `${name(what.slot)}: thrown off`;
     case 'cylinder.dead': return `Cylinder ${what.cylinder} went dead, its plug soaked`;
     case 'patch.failed': return `${name(what.slot)}: the ${materials[what.material]!.name} ${materials[what.material]!.dies[what.why]}`;
+    case 'thing.struck': return `${name(what.slot)}: hit by ${things[what.what]!.name}`;
+    case 'thing.lost': return `They lost ${things[what.what]!.name} on the road`;
     case 'start.failed': return what.cranks ? "It turned over but wouldn't catch" : "The starter wouldn't turn";
     case 'fluid.topped': return `They poured in ${what.litres.toFixed(1)} litres of ${FLUIDS[what.fluid]}`;
   }

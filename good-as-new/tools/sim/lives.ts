@@ -40,6 +40,8 @@ export const SPOTS: readonly Spot[] = [
   { name: 'for a belt', cause: 'belt_slack', slot: () => 'belt', place: 'link', job: 'tension', instead: 'belt' },
   { name: 'on the belt', cause: 'belt_slack', slot: () => 'belt', place: 'gap', job: 'hush' },
   { name: 'bearing', cause: 'alt_bearing', slot: () => 'alternator', place: 'gap', job: 'hush' },
+  { name: 'vacuum pipe', cause: 'vacuum_leak', slot: () => 'vac_pipe', place: 'tube', job: 'seal' },
+  { name: 'hanger', cause: 'hanger_broken', slot: worst(numbered('hanger', 3), 'damage'), place: 'link', job: 'tension' },
   { name: 'tappet', cause: 'tappet_loose', slot: worst(numbered('tappet', 8), 'adjust'), place: 'gap', job: 'hush' },
 ];
 

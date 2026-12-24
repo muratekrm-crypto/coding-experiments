@@ -8,6 +8,7 @@ import { InAir, Listener, Seats, engineOf } from '../../src/audio/machine.ts';
 import { InIron } from '../../src/audio/rod.ts';
 import { fork, signals } from '../../src/sim/index.ts';
 import type { CarRun, NodeId, Noise as Heard, Signals } from '../../src/sim/index.ts';
+import { live } from '../../src/sim/car/observe/trials.ts';
 import { numbers, seams } from '../../tools/audio/analyse.ts';
 import { sticksOut } from '../../tools/audio/ears.ts';
 import { beats, heard, play } from '../../tools/audio/machine.ts';
@@ -155,9 +156,16 @@ test('on the right spot the fault is all you hear, in the air it is only one thi
 test('the rod goes from one place to the next without a click', () => {
   const { run } = brokenCar('alt_bearing', 'cold');
   const times = Array.from({ length: 16 }, (_, k) => 0.5 + k * 0.25);
-  const { rod } = play(fork(run), 4.6, { alone: true, rod: (t) => (Math.floor(t / 0.25) % 2 === 0 ? 'pump' : 'alternator') });
+  // A quarter of a second is nearly seven strokes of this engine, so one time in eight most changes fall on
+  // a stroke, and that isn't a click. A click would be there wherever in its beat the engine is.
+  const found = [0, 0.03, 0.06, 0.09, 0.12].map((later) => {
+    const own = fork(run);
+    live(own, later);
+    const { rod } = play(own, 4.6, { alone: true, rod: (t) => (Math.floor(t / 0.25) % 2 === 0 ? 'pump' : 'alternator') });
+    return seams(rod, RATE, times);
+  }).sort((a, b) => a - b);
   // It lifts off first: the moment of the change is quieter than what is around it.
-  assert.ok(seams(rod, RATE, times) < 3, `${seams(rod, RATE, times).toFixed(1)} dB`);
+  assert.ok(found[2]! < 2.5, `${found.map((one) => one.toFixed(1)).join(' ')} dB`);
 });
 
 const one = (more: Partial<Heard>): Heard =>

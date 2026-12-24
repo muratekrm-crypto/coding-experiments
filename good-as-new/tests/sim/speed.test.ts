@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { observe, signals } from '../../src/sim/index.ts';
+import { drivePace, observe, signals } from '../../src/sim/index.ts';
 import type { Game } from '../../src/sim/index.ts';
 import { CAUSES } from '../../tools/sim/fair.ts';
 import { arrive, bring, coldIdle, live, machine, RAIN } from '../../tools/sim/lab.ts';
@@ -39,6 +39,30 @@ test('a live car takes less than a fiftieth of the time it lives through, everyt
     }
   });
   assert.ok(took < seconds * 1000 * 0.02, `${((took / seconds) / 10).toFixed(2)} % of real time`);
+});
+
+test('a car on the road, with things that knock and buzz, takes a small part of one percent', () => {
+  const away = (): Game => {
+    const game = arrive(4);
+    for (const cause of ['hanger_broken', 'boot_roller', 'loose_tin']) game.dispatch({ type: 'car.break', car: 'car', cause });
+    game.dispatch({ type: 'car.wake', car: 'car', awake: true });
+    game.dispatch({ type: 'car.wish', car: 'car', by: 'you', wish: 'start' });
+    for (let i = 0; i < 300; i++) game.tick(1 / 60);
+    game.dispatch({ type: 'drive.begin', car: 'car', by: 'you' });
+    return game;
+  };
+  const seconds = 60;
+  const took = costs(away, (game) => {
+    const run = machine(game);
+    for (let i = 0; i < seconds * 60; i++) {
+      if (i % 6 === 0) drivePace(run, 0.1);
+      game.tick(1 / 60);
+      signals(run);
+    }
+    assert.ok(run.live.road!.driven > 300, 'it drives');
+  });
+  // Alone on a machine it is 0.15 %. Others at work beside it make that twice as much.
+  assert.ok(took < seconds * 1000 * 0.004, `${((took / seconds) / 10).toFixed(2)} % of real time`);
 });
 
 test('thirteen cars live three weeks in under a second and a half', () => {

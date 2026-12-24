@@ -8,7 +8,9 @@
 import type { Stock } from './types.ts';
 
 /** Whenever it does it, except now and then. */
-const KNOWN_WHEN = ['cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain'] as const;
+const KNOWN_WHEN = [
+  'cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting',
+] as const;
 /** "Always all the time" is no answer. */
 const NOT_ALWAYS = KNOWN_WHEN.filter((when) => when !== 'always');
 
@@ -134,6 +136,19 @@ export const hayri: Stock = {
       '{noise} | At every red light. Green is fine.',
     ] },
     { if: { when: 'rain' }, say: ["{noise} | When it rains. When it's dry I have nothing to show you."] },
+    { if: { when: 'bends' }, say: [
+      '{noise} | In every bend. I went round the quince four times, to be certain. #joke',
+      '{noise} | In the bends. On the avenue there is nothing.',
+    ] },
+    { if: { when: 'bumps' }, say: [
+      "{noise} | Over every bump. I've marked them on a map. #joke",
+      '{noise} | Where the road is bad. Ours is bad from the baker to the school.',
+    ] },
+    { if: { when: 'stopping' }, say: [
+      '{noise} | When I stop. The bread slides forward, and then it does that.',
+      '{noise} | At the crossing, when I brake, and again when I set off.',
+    ] },
+    { if: { when: 'speed' }, say: ['{noise} | At one speed only. A little slower or a little faster, and it stops.'] },
     { if: { when: 'hill' }, say: ["{noise} | Uphill. I've started going round by the river."] },
     { if: { when: 'sometimes' }, mood: 'quiet', say: [
       "{noise} | Perhaps it only does it when I'm alone. #joke",
@@ -234,6 +249,19 @@ export const hayri: Stock = {
     "It runs unevenly, {when}. | I've started leaving ten minutes earlier.",
     'It has no strength, {when}. | A bicycle overtook me, and waved. #joke',
     'It stumbles, {when}. | And then it goes on as if nothing had happened.',
+  ],
+  // To be told that it isn't his driving.
+  'telling.flat': [
+    { if: { back: true }, mood: 'quiet', say: [
+      "It's tired again, {when}. | So am I, but I have a reason.",
+      'It has no strength, {when}. | It runs quite evenly, all the same.',
+      "It doesn't pull, {when}. | I let the others go first.",
+    ] },
+    'It has no strength, {when}. | It runs quite evenly, like somebody who has given up. #joke',
+    "It's tired, {when}. | I have timed it, from the baker's to the school. #baker",
+    "It doesn't pull, {when}. | The bus driver has begun to greet me from behind. #joke",
+    "It's slow, {when}. I drive as I always have.",
+    "It has lost some of its strength, {when}. | The hill by the school takes me a gear lower now.",
   ],
   // For it not to be the kind that means something.
   'telling.lamp': [

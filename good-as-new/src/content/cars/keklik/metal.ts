@@ -80,24 +80,39 @@ export const links: CarSpec['links'] = [
   ['boot', 'floor', 0.5],
 ];
 
-/** The wind of the fan carries drips backwards, so the lowest wet spot is never where it starts. */
+/**
+ * The wind of the fan carries drips backwards, so the lowest wet spot is never where it starts. What
+ * has been left lying under the bonnet goes the other way: whoever brakes sends it to the belt.
+ */
 export const regions: CarSpec['regions'] = {
   filler: { where: 'round the radiator filler', below: 'radiator' },
   radiator: { where: 'on the radiator', below: null },
   hose_top: { where: 'at the front of the engine, high up', below: 'pump' },
   pump: { where: 'round the water pump', below: 'block' },
   hose_bottom: { where: 'along the bottom hose', below: null },
-  belt: { where: 'behind the belt', below: null },
+  belt: {
+    where: 'behind the belt', below: null,
+    shelf: { node: 'front', wide: 0.3, long: 0.1, shakes: 1.5, soft: 0, turns: 'fan' },
+  },
   alternator: { where: 'on the alternator', below: null },
   rocker: { where: 'on the rocker cover', below: 'block' },
   plugs: { where: 'between the leads and plugs', below: 'left' },
   carb: { where: 'round the carburettor', below: 'left' },
-  left: { where: 'down the left side of the engine', below: 'sump' },
+  left: {
+    where: 'down the left side of the engine', below: 'sump',
+    shelf: { node: 'block', wide: 0.12, long: 0.5, shakes: 1.5, soft: 0.1, edge: { to: 'belt', over: 1.1 } },
+  },
   manifold: { where: 'on the exhaust side of the engine', below: 'sump' },
   block: { where: 'down the engine block', below: 'sump' },
   sump: { where: 'under the sump', below: null },
-  battery: { where: 'round the battery', below: null },
-  bulkhead: { where: 'on the bulkhead', below: 'gearbox' },
+  battery: {
+    where: 'round the battery', below: null,
+    shelf: { node: 'battery', wide: 0.1, long: 0.24, shakes: 1.9, soft: 0, edge: { to: 'belt', over: 1.4 } },
+  },
+  bulkhead: {
+    where: 'on the bulkhead', below: 'gearbox',
+    shelf: { node: 'bulkhead', wide: 0.9, long: 0.16, shakes: 1.8, soft: 0, edge: { to: 'left', over: 1.5 } },
+  },
   gearbox: { where: 'under the gearbox', below: null },
   pipe: { where: 'on the exhaust pipe', below: null },
   tail: { where: 'on the silencer', below: null },
@@ -108,7 +123,7 @@ export const regions: CarSpec['regions'] = {
   hub_fr: { where: 'inside the front right wheel', below: null },
   hub_rl: { where: 'inside the rear left wheel', below: null },
   hub_rr: { where: 'inside the rear right wheel', below: null },
-  cabin: { where: 'in the cabin', below: null },
-  boot: { where: 'in the boot', below: null },
+  cabin: { where: 'in the cabin', below: null, shelf: { node: 'floor', wide: 1.1, long: 0.6, shakes: 1, soft: 0.9 } },
+  boot: { where: 'in the boot', below: null, shelf: { node: 'boot', wide: 1.1, long: 0.7, shakes: 1, soft: 0.5 } },
   body: { where: 'on the bodywork', below: null },
 };

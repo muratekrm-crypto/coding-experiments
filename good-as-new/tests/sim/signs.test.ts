@@ -1,5 +1,5 @@
 /**
- * Every sign that docs/design/faults.md lists for the ten causes has to come out of the machine by
+ * Every sign that docs/design/faults.md lists for the causes there are has to come out of the machine by
  * itself, and a healthy car of the same age, with the same owner, must not show it.
  */
 import assert from 'node:assert/strict';

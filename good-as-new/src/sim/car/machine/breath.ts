@@ -6,7 +6,10 @@ import { clamp, line } from '../../num.ts';
 import { mend } from '../patch.ts';
 import { held, part } from '../run.ts';
 import type { CarRun, Cylinder } from '../run.ts';
-import type { PartState } from '../types.ts';
+import type { PartState, SlotId } from '../types.ts';
+
+/** How much richer an engine idles than it runs. */
+const IDLES = 0.17;
 
 /** Share of its own volume a cylinder takes in at this speed with nothing in the way. */
 export function breathes(rpm: number): number {
@@ -20,12 +23,30 @@ export function flows(pressure: number): number {
   return pressure < 0.53 ? 1 : Math.sqrt(Math.max(0, 1 - ((pressure - 0.53) / 0.47) ** 2));
 }
 
+/** What of a leak is left while a finger holds it shut, or soapy water is sucked into it. */
+const PINCHED = 0.04;
+const SOAPED = 0.35;
+
+/** Air that gets in at a pipe or a joint behind the throttle, as an opening like that of the throttle. */
+export function leaksAt(run: CarRun, slot: SlotId): number {
+  const { vacuum, intake } = run.spec.engine;
+  const own = part(run, slot);
+  const open = slot === vacuum ? (own.fitted ? 0.02 * own.damage : 0.02) : slot === intake ? 0.03 * (1 - held(run, slot)) : 0;
+  if (open <= 0) return 0;
+  const { finger, soap } = run.live;
+  return open * (1 - mend(run, slot, 'seal')) * (finger === slot ? PINCHED : 1) * (soap?.slot === slot ? SOAPED : 1);
+}
+
+interface Openings {
+  throttle: number;
+  leaks: number;
+}
+
 /** Air that gets past the throttle: with the carburettor's blessing, and through leaks behind it. */
-export function openings(run: CarRun): { throttle: number; leaks: number } {
+export function openings(run: CarRun): Openings {
   const { engine } = run.spec;
   const { controls } = run.live;
   const carb = part(run, engine.carb);
-  const vacuum = part(run, engine.vacuum);
   const pedal = part(run, engine.throttle).fitted ? controls.throttle * (1 - part(run, engine.throttle).damage) : 0;
   // Pulling the choke also props the throttle open a little: the fast idle.
   const choke = part(run, engine.choke).fitted ? controls.choke : 0;
@@ -33,9 +54,15 @@ export function openings(run: CarRun): { throttle: number; leaks: number } {
   const throttle = carb.fitted
     ? (engine.idle * carb.adjust * (1 + 0.9 * choke) + (1 - engine.idle) * pedal ** 1.8) * filter
     : 0;
-  const pipe = vacuum.fitted ? 0.02 * vacuum.damage * (1 - mend(run, engine.vacuum, 'seal')) : 0.02;
-  const joint = 0.03 * (1 - held(run, engine.intake)) * (1 - mend(run, engine.intake, 'seal'));
-  return { throttle, leaks: pipe + joint };
+  return { throttle, leaks: leaksAt(run, engine.vacuum) + leaksAt(run, engine.intake) };
+}
+
+/**
+ * How lean or rich a cylinder has it, against the mixture they all share. Air from a leak hasn't been
+ * past the carburettor, and most of it ends up in the cylinder nearest to where it gets in.
+ */
+export function shareOf(run: CarRun, { n }: Cylinder, { throttle, leaks }: Openings): number {
+  return leaks === 0 ? 1 : 1 + ((n === run.spec.engine.leaksInto ? -0.36 : 0.12) * leaks) / (throttle + leaks);
 }
 
 /** What the carburettor mixes, as petrol per air. 1 is just right. */
@@ -46,7 +73,8 @@ export function mixes(run: CarRun): number {
   const choke = part(run, engine.choke).fitted ? controls.choke : 0;
   const starved = line(bowl, 0, 0.15);
   const strangled = 0.6 * part(run, engine.filter).dirt ** 2;
-  const mixed = 1.06 + 0.1 * line(throttle, 0.5, 1) + 0.9 * choke + strangled;
+  // At idle a carburettor gives a little more, because some of it never gets there.
+  const mixed = 1.06 + 0.1 * line(throttle, 0.5, 1) + IDLES * line(throttle, 0.07, 0.03) + 0.9 * choke + strangled;
   return mixed * starved * (throttle / (throttle + leaks + 1e-6));
 }
 

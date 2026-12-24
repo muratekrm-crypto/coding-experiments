@@ -69,6 +69,7 @@ function sayingOf(who: Character, sign: Sign, roll: Rng): Saying {
     case 'thirst': return say('telling.thirst', { times: often });
     case 'smell': return say('telling.smell', { ...there, smell: sign.smell! });
     case 'limp': return say('telling.limp', there);
+    case 'flat': return say('telling.flat', there);
     case 'lamp': return say('telling.lamp', there);
     case 'died': return say('telling.died', { ...there, times: often });
   }

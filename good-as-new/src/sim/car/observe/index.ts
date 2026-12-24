@@ -4,18 +4,20 @@
  * `afterTest`, and only the command does that.
  */
 import { clamp, line } from '../../num.ts';
+import { lap } from '../../drive/lap.ts';
 import { coveredBy } from '../acts.ts';
 import { tension } from '../machine/belt.ts';
 import { signals, rest, stop, wait } from '../machine/index.ts';
+import { answersAt, buzzes, shaken } from '../machine/loose.ts';
 import { shaking, tempOf } from '../places.ts';
 import { fork, held, part, slotSpec } from '../run.ts';
 import type { CarRun } from '../run.ts';
 import type { Grime, NodeId, PartState, SlotId } from '../types.ts';
-import { byEar, byRod, moodOf } from './ears.ts';
+import { byEar, byRod, closest, moodOf } from './ears.ts';
 import { crank, during, hold, live, running, warmUp } from './trials.ts';
-import type { Dash, Heard, Named, Observation, Spot, Stain, Test } from './types.ts';
+import type { Dash, Heard, Lying, Named, Observation, Spot, Stain, Test } from './types.ts';
 
-export type { Beat, Cranking, Dash, Heard, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './types.ts';
+export type { Beat, Cranking, Dash, Heard, Lying, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './types.ts';
 
 const named = (run: CarRun, slot: SlotId): Named => ({ slot, name: slotSpec(run, slot).name });
 
@@ -66,6 +68,37 @@ function trade(a: PartState, b: PartState): void {
   Object.assign(b, was);
 }
 
+/** What lies about in some regions of the car. */
+const lying = (run: CarRun, regions: readonly string[]): Lying[] =>
+  run.car.strangers.filter(({ where }) => regions.includes(where)).map(({ what, where, whose }) => {
+    const { name, signed } = run.kit.things[what]!;
+    return { what, name, where: run.spec.regions[where]!.where, whose: signed === true ? whose : null };
+  });
+
+/** A tin that has a chance of buzzing, at the revs at which it would. Others are held at something ordinary. */
+function buzzing(run: CarRun, slot: SlotId): { copy: CarRun; rpm: number } {
+  const copy = running(run);
+  const tin = run.spec.tins.find((one) => one.slot === slot);
+  const best = tin?.by === 'engine' ? answersAt(copy, tin) * 60 : 2200;
+  hold(copy, best, 3);
+  // A foot that hunts for the worst of it finds it within a few turns.
+  if (tin?.by === 'engine') {
+    for (let tries = 0; tries < 12 && buzzes(copy, tin) < 0.2; tries++) hold(copy, best + (tries % 2 === 0 ? 1 : -1) * 15 * tries, 0.4);
+  }
+  return { copy, rpm: copy.live.mean.rpm };
+}
+
+/** rpm, looked at long enough for the ups and downs to even out. */
+function settled(run: CarRun, seconds = 3): number {
+  live(run, 1.5);
+  let sum = 0;
+  for (let i = 0; i < 20; i++) {
+    live(run, seconds / 20);
+    sum += run.live.rpm / 20;
+  }
+  return sum;
+}
+
 function lookAt(run: CarRun, slot: SlotId): Observation {
   const own = part(run, slot);
   const spec = slotSpec(run, slot);
@@ -83,6 +116,7 @@ function lookAt(run: CarRun, slot: SlotId): Observation {
     signs: hidden ? [] : signs.sort((a, b) => b.much - a.much),
     stains: hidden ? [] : stains(run, [spec.region]),
     missing: hidden ? 0 : (run.plan.bolts.get(slot) ?? []).filter((id) => run.car.bolts[id]!.missing || run.car.bolts[id]!.turn < 0.02).length,
+    things: hidden ? [] : lying(run, [spec.region]),
     patch: hidden || patch === null ? null : {
       material: patch.material, name: run.kit.materials[patch.material]!.name, place: patch.place,
       state: patch.life <= 0 ? 'gone' : patch.life < 0.35 ? 'tired' : 'good',
@@ -109,6 +143,9 @@ function wipeAndRun(run: CarRun): Observation {
   }
   return { test: 'wipe', mood, shows };
 }
+
+/** Degrees a careful hand turns the distributor to see what that does. */
+const TWIST = 8;
 
 const front = (run: CarRun) => (out: ReturnType<typeof signals>): Heard[] => byEar(run, out, 'front');
 
@@ -139,7 +176,7 @@ export function observe(run: CarRun, test: Test): Observation {
     case 'tea': {
       const { uneven, runs, rpm } = moodOf(run);
       const ripples = shaking(run);
-      return { test: 'tea', mood: { uneven, runs, rpm }, ripples, pattern: uneven < 0.22 ? 'smooth' : uneven < 0.97 && ripples > 0.9 ? 'wild' : 'in threes' };
+      return { test: 'tea', mood: { uneven, runs, rpm }, ripples, pattern: uneven < 0.13 ? 'smooth' : uneven < 0.62 ? 'one corner' : uneven < 0.97 && ripples > 0.9 ? 'wild' : 'in threes' };
     }
     case 'heat': {
       const { manifold, gasket } = run.spec.exhaust;
@@ -333,6 +370,48 @@ export function observe(run: CarRun, test: Test): Observation {
       const minutes = warmUp(copy);
       return { test: 'warm', mood, minutes, degrees: copy.car.heat.engine, cold, hot: during(copy, 1, front(copy)) };
     }
+    case 'drive': {
+      const copy = running(run);
+      const mood = moodOf(copy);
+      const { places, pulls, home } = lap(copy, test.place);
+      return { test: 'drive', mood, home, pulls, where: run.kit.loop.places, places };
+    }
+    case 'shake': {
+      const { mm, loud } = shaken(run, test.slot) ?? { mm: 5 * line(held(run, test.slot), 0.6, 0), loud: 0 };
+      return { test: 'shake', ...named(run, test.slot), gives: mm, knocks: loud };
+    }
+    case 'finger': {
+      const { copy, rpm } = buzzing(run, test.slot);
+      const pressed = fork(copy);
+      pressed.live.finger = test.slot;
+      const beside = closest(run, slotSpec(run, test.slot).node);
+      const listen = (one: CarRun) => during(one, 1, () => byEar(one, signals(one), beside));
+      return { test: 'finger', ...named(run, test.slot), mood: moodOf(copy), rpm, before: listen(copy), after: listen(pressed) };
+    }
+    case 'boot':
+      return { test: 'boot', things: lying(run, ['boot']) };
+    case 'soap': case 'pinch': {
+      const copy = running(run);
+      const other = fork(copy);
+      if (test.kind === 'soap') other.live.soap = { slot: test.slot, left: 60 };
+      else other.live.finger = test.slot;
+      const was = settled(copy);
+      const is = settled(other);
+      const what = { ...named(run, test.slot), mood: moodOf(copy), then: moodOf(other), sinks: was - is };
+      if (test.kind === 'pinch') return { test: 'pinch', ...what, before: during(copy, 1, front(copy)), after: during(other, 1, front(other)) };
+      const { manifold, gasket } = run.spec.exhaust;
+      const blows = test.slot === manifold || test.slot === gasket ? Math.max(0, ...signals(copy).engine.gap) : 0;
+      return { test: 'soap', ...what, bubbles: copy.live.running ? blows : 0 };
+    }
+    case 'dist': {
+      const copy = running(run);
+      const turned = [0, -TWIST, TWIST].map((by) => {
+        const one = fork(copy);
+        part(one, one.spec.engine.timing).adjust += by;
+        return settled(one);
+      });
+      return { test: 'dist', mood: moodOf(copy), early: turned[1]! - turned[0]!, late: turned[2]! - turned[0]! };
+    }
     case 'dash':
       return { test: 'dash', mood: moodOf(run), ...dashOf(signals(run)) };
   }
@@ -347,6 +426,7 @@ export function describeCar(run: CarRun, from: Spot): string {
 export function afterTest(run: CarRun, test: Test): void {
   const at = (slot: SlotId) => run.car.grime[slotSpec(run, slot).region]!;
   if (test.kind === 'splash') at(run.spec.belt.slot).wet = 1;
+  if (test.kind === 'soap') run.live.soap = { slot: test.slot, left: 40 };
   if (test.kind === 'mist' || (test.kind === 'swap' && test.mist === true)) at(run.spec.engine.cylinders[0]!.lead).wet = 0.9;
   if (test.kind === 'wipe') for (const one of Object.values(run.car.grime)) Object.assign(one, { oil: one.oil * 0.2, dust: one.dust * 0.3, soot: 0, crust: 0, wet: 0 });
   if (test.kind === 'twist' && held(run, test.slot) < 0.6) part(run, test.slot).adjust = 0.97;

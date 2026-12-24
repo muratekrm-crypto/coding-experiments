@@ -4,8 +4,9 @@
  * game needs them. The same thing is always called the same, so that one clue has one meaning.
  */
 import type {
-  Beat, Cranking, Dash, Heard, Mood, Observation, Smells, Smoke, Spot, Stain,
+  Beat, Cranking, Dash, Heard, Lying, Mood, Observation, Smells, Smoke, Spot, Stain,
 } from '../../sim/car/observe/types.ts';
+import type { OnTheWay } from '../../sim/drive/lap.ts';
 import type { NoiseKind } from '../../sim/car/signals.ts';
 import type { PlaceKind, Sign } from '../../sim/car/types.ts';
 
@@ -103,6 +104,35 @@ function changes(before: readonly Heard[], after: readonly Heard[]): string {
   return told.sort((a, b) => b.much - a.much).slice(0, 2).map(({ how }) => how).join('; ');
 }
 
+/** Noises that somebody drives in time with don't need telling so. */
+const ONCE_MORE = [[2, ''], [4, ', two or three times']] as const;
+
+/** How one noise behaves on the way: where it is worst, and what it needs to be there at all. */
+function onTheWay(all: Record<string, OnTheWay[]>, where: Record<string, string>): string[] {
+  const by = new Map<string, { worst: OnTheWay; at: { place: string; loud: number }[] }>();
+  for (const [place, noises] of Object.entries(all)) {
+    for (const one of noises) {
+      const key = `${one.kind}, ${one.beat}`;
+      const told = by.get(key) ?? { worst: one, at: [] };
+      if (one.loud > told.worst.loud) told.worst = one;
+      // Something that goes on is told of where it goes on for longest.
+      if (!told.at.some((there) => there.place === place)) told.at.push({ place, loud: one.loud * (one.times > 0 ? 1 : one.share) });
+      by.set(key, told);
+    }
+  }
+  const alone = Object.keys(all).length === 1;
+  return [...by.values()].sort((a, b) => b.worst.loud - a.worst.loud).slice(0, 2).map(({ worst, at }) => {
+    const { between: { rpm, kmh }, times, beat, from } = worst;
+    const places = at.sort((a, b) => b.loud - a.loud).filter(({ loud }) => loud > 0.5 * at[0]!.loud).slice(0, 3).map(({ place }) => where[place]!);
+    const middle = ([low, high]: readonly [number, number], to: number) => Math.round((low + high) / 2 / to) * to;
+    const often = beat === 'once' ? grade(times, ', again and again', ...ONCE_MORE) : '';
+    const only = rpm !== null ? `, only round about ${middle(rpm, 100)} revs`
+      : kmh !== null ? `, only round about ${middle(kmh, 5)} kilometres an hour`
+        : alone ? '' : at.length > 5 ? ', all the way round' : `, ${list(places)}`;
+    return `${noise(worst)} from ${from}${only}${often}`;
+  });
+}
+
 // ---------------------------------------------------------------------------------------------
 // Eyes, nose and hands
 // ---------------------------------------------------------------------------------------------
@@ -144,6 +174,17 @@ const PLACES: Record<PlaceKind, string> = {
 const FROM: Record<Spot, string> = {
   front: 'in front of it', left: 'on its left', right: 'on its right', cabin: 'at the wheel', under: 'underneath', rear: 'behind it',
 };
+
+/** What the idle does when a hand is laid on something. */
+function answers(was: Mood, is: Mood, sinks: number): string {
+  const [turns, evener] = [grade(sinks, 'drops', [-40, 'rises'], [40, '']), was.uneven > is.uneven + 0.12];
+  if (turns === '') return evener ? 'the engine runs more evenly at once' : "the idle doesn't mind";
+  return `the idle ${turns} at once${evener ? ', and the engine runs more evenly' : ''}`;
+}
+
+/** 'a spanner, with a C scratched into it' */
+const thing = ({ name, whose }: Lying): string =>
+  `${name}${whose === null ? '' : whose === 'you' ? ', with your own mark on it' : `, marked with the letter ${whose.charAt(0).toUpperCase()}`}`;
 
 /** The most striking ones, place by place. */
 function stained(all: readonly Stain[], most = 3): string[] {
@@ -233,11 +274,12 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
   strip: ({ where, mood, heard: all, dead }) => say(
     `the needle on the ${where} draws ${all.length === 0
       ? 'a quiet line'
-      : list(all.slice(0, 3).map(({ kind, loud, beat }) => `${grade(loud, 'big ', [0.1, 'tiny '], [0.4, ''])}${SHAPES[kind]}, ${BEATS[beat]},`)).replace(/,$/, '')}`,
+      : all.slice(0, 3).map(({ kind, loud, beat }) => `${grade(loud, 'big ', [0.1, 'tiny '], [0.4, ''])}${SHAPES[kind]}, ${BEATS[beat]}`).join('; ')}`,
     !mood.runs ? engine(mood)
       : dead === 0 ? 'every beat of the engine leaves its puff' : `${count(dead)} beat${dead === 1 ? '' : 's'} in four ${dead === 1 ? 'is' : 'are'} only an empty outline`,
   ),
   tea: awake(({ ripples, pattern }) => say(
+    pattern === 'one corner' ? 'the tea trembles in one corner of the glass, and lies still in the others' :
     pattern === 'in threes' ? 'the tea ripples in threes, with a gap after every third ring'
       : pattern === 'wild' ? 'the tea slops about without any order'
         : `the tea trembles in even rings, ${grade(ripples, 'deep ones', [0.35, 'very fine ones'], [0.7, 'clear ones'])}`,
@@ -257,7 +299,7 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
   play: ({ name, mm }) =>
     say(`${name}: ${grade(mm, `rocks by ${count(mm)} millimetres`, [0.25, 'sits firmly'], [1.3, 'gives by a hair'])}`),
   smell: ({ smells: air }) => say(smells(air) || 'it smells of nothing in particular'),
-  look({ name, fitted, hiddenBy, signs, stains, missing, patch }) {
+  look({ name, fitted, hiddenBy, signs, stains, missing, patch, things }) {
     if (hiddenBy.length > 0) return say(`${name}: out of sight behind ${list(hiddenBy.map(the))}`);
     const all = [
       ...(fitted ? [] : ['lying on the cloth']),
@@ -265,7 +307,10 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
       ...(missing === 0 ? [] : [`${count(missing)} of its bolts missing`]),
       ...(patch === null ? [] : [`${patch.name} ${PLACES[patch.place]}, ${{ good: 'holding well', tired: 'near its end', gone: 'no longer holding' }[patch.state]}`]),
     ];
-    return say(`${name}: ${all.length === 0 ? 'nothing wrong to see' : all.join('; ')}`, stains.length === 0 ? '' : `there is ${list(stained(stains))}`);
+    return say(`${name}: ${all.length === 0 ? 'nothing wrong to see' : all.join('; ')}`, [
+      stains.length === 0 ? '' : `there is ${list(stained(stains))}`,
+      things.length === 0 ? '' : `somebody has left something there: ${list(things.map(thing))}`,
+    ].filter((one) => one !== '').join('; '));
   },
   wipe: awake(({ shows }) => {
     if (shows.length === 0) return say('wiped dry and run hot, everything stays dry');
@@ -343,6 +388,31 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
   },
   warm: awake(({ minutes: after, degrees, cold, hot }) =>
     say(`${after === 0 ? 'it is warm already' : `after ${minutes(after)} it is ${degrees > 75 ? 'hot' : 'no more than warm'}`}: ${changes(cold, hot)}`)),
+  drive: awake(({ home, pulls, where, places }) => {
+    const [first, ...more] = Object.keys(places);
+    const told = onTheWay(places, where);
+    return say(
+      `${more.length > 0 || first === undefined ? 'once round, at the wheel' : `${where[first]}, at the wheel`}: ${told.length === 0 ? 'nothing stands out' : told.join('; ')}`,
+      !home ? "it doesn't get to the end by itself"
+        : pulls === 0 ? '' : `with the foot down it ${grade(pulls, 'goes like a young one', [0.95, 'hardly gets away'], [1.4, 'feels tired and flat'], [3, 'pulls as it should'])}`,
+    );
+  }),
+  shake: ({ name, gives, knocks }) => say(`${name}, shaken by hand: ${grade(gives, `swings by ${count(gives / 10)} centimetres`, [0.6, 'sits firmly'], [15, 'gives a little'])}${
+    knocks > 0.3 ? ' and knocks against the floor' : knocks > 0.05 ? ' and rattles' : ''}`),
+  finger: awake(({ name, rpm, before, after }) =>
+    say(`at ${Math.round(rpm / 100) * 100} revs, with a finger on ${the(name)}: ${changes(before, after)}`)),
+  boot: ({ things }) => say(things.length === 0 ? 'the boot is open: nothing lies about in it' : `the boot is open; something lies loose in it: ${list(things.map(thing))}`),
+  soap: awake(({ name, mood, then, sinks, bubbles }) => say(`soapy water on ${the(name)}: ${
+    bubbles > 0.05 ? 'it froths at every second mark, and ' : ''}${answers(mood, then, sinks)}`)),
+  pinch: awake(({ name, mood, then, sinks, before, after }) => {
+    const hisses = (all: readonly Heard[]) => all.find(({ kind }) => kind === 'hiss')?.loud ?? 0;
+    return say(`${name}, pinched shut: ${answers(mood, then, sinks)}${
+      hisses(before) > 0.05 && hisses(after) < 0.5 * hisses(before) ? ', and the hiss stops' : ''}`);
+  }),
+  dist: awake(({ early, late }) => {
+    const does = (by: number) => grade(by, 'picks up', [-15, 'sags'], [25, 'stays about the same']);
+    return say(`the distributor turned a little earlier: the engine ${does(early)}`, `a little later: it ${does(late)}`);
+  }),
   dash: ({ mood, ...dash }) => say(engine(mood), `you see ${list(dials(dash))}`),
 };
 

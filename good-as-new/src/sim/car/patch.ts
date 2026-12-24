@@ -8,7 +8,7 @@
 import { clamp, line, mix } from '../num.ts';
 import { part, slotSpec } from './run.ts';
 import type { CarRun } from './run.ts';
-import { heatAt, rubbing, shaking, wetAt } from './places.ts';
+import { heatAt, jolts, rubbing, shaking, wetAt } from './places.ts';
 import type {
   Fluid, Job, Limit, Material, MaterialId, PartState, PatchState, PlaceKind, SlotId, Surroundings,
 } from './types.ts';
@@ -34,6 +34,9 @@ const LIFE: Record<Limit, { hours: number; steep: number }> = {
   oil: { hours: 300, steep: 2 },
   shaking: { hours: 60, steep: 3 },
 };
+
+/** How much of the manifold joint an hour of all the engine's shaking costs, handed on by something quite stiff. */
+const CRACKS = 0.25;
 
 /** Which rating counts when a place asks for a job. */
 const PLACES: Record<PlaceKind, readonly Job[]> = {
@@ -95,6 +98,12 @@ export function within(run: CarRun, fluid: Fluid, job: Job): number {
   return does;
 }
 
+/** How much shaking a link hands on that ought to swallow it: nothing if it is soft, or the right part. */
+export function handsOn(run: CarRun, slot: SlotId): number {
+  const { patch } = part(run, slot);
+  return patch === null ? 0 : (materialOf(run, patch.material).harms.stiff ?? 0) * mend(run, slot, 'tension');
+}
+
 /** What a place asks of whatever is stuck on it, limit by limit. */
 function stress(run: CarRun, slot: SlotId, own: PartState, around: Surroundings): Record<Limit, number> {
   const { live, car } = run;
@@ -105,7 +114,8 @@ function stress(run: CarRun, slot: SlotId, own: PartState, around: Surroundings)
     fuel: live.mean.rpm > 100 ? 0.25 : 0,
     brake: 30 * live.controls.brake,
     exhaust: 0.35 * live.mean.fill * Math.min(1, live.mean.rpm / 2500),
-    intake: live.mean.rpm > 100 ? 1 - live.manifold : 0,
+    // Suction pulls a patch on to the hole. All it can do is work it into the hole, bit by bit.
+    intake: live.mean.rpm > 100 ? 0.4 * (1 - live.manifold) : 0,
   }[press.of] * press.share;
   const { place, material } = own.patch!;
   // A small hole is easier to keep shut than a big one.
@@ -124,7 +134,7 @@ function stress(run: CarRun, slot: SlotId, own: PartState, around: Surroundings)
     water: wetAt(run, slot),
     petrol: around.petrol * (live.mean.rpm > 30 ? 1 : 0.3),
     oil: Math.max(oily, live.mean.rpm > 30 ? around.oil : around.oil * 0.3),
-    shaking: around.shake * (shaking(run) + 0.02 * live.speed) * (bends ? 6 : 1) + works,
+    shaking: around.shake * (shaking(run) + 0.02 * live.speed * jolts(run)) * (bends ? 6 : 1) + works,
   };
 }
 
@@ -178,7 +188,11 @@ function harm(run: CarRun, slot: SlotId, own: PartState, { harms }: Material, ho
   if (harms.glazes !== undefined && slot === spec.belt.slot && live.mean.rpm > 100) {
     own.wear = clamp(own.wear + harms.glazes * hours);
   }
-  if (harms.stiff !== undefined && run.kit.kinds[own.kind]!.bends === true) {
-    own.damage = clamp(own.damage + harms.stiff * 0.02 * hours * shaking(run));
-  }
+  if (harms.stiff === undefined || run.kit.kinds[own.kind]!.bends !== true) return;
+  own.damage = clamp(own.damage + harms.stiff * 0.02 * hours * shaking(run));
+  if (!spec.exhaust.hangers.some((one) => one.slot === slot)) return;
+  // An exhaust tied fast at one end shakes at the other, where it is bolted to the engine. The last port gets most of it.
+  const gasket = part(run, spec.exhaust.gasket);
+  gasket.adjust ||= run.cylinders.length;
+  gasket.damage = clamp(gasket.damage + CRACKS * handsOn(run, slot) * shaking(run) * hours);
 }

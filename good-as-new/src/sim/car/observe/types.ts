@@ -4,7 +4,8 @@
  * functions that make these don't know any.
  */
 import type { NoiseKind } from '../signals.ts';
-import type { MaterialId, NodeId, PlaceKind, RegionId, Sign, SlotId } from '../types.ts';
+import type { MaterialId, NodeId, PlaceId, PlaceKind, RegionId, Sign, SlotId, ThingId, Who } from '../types.ts';
+import type { OnTheWay } from '../../drive/lap.ts';
 
 /** Where somebody stands, or lies. */
 export type Spot = 'front' | 'left' | 'right' | 'cabin' | 'under' | 'rear';
@@ -58,6 +59,19 @@ export type Test =
   | { kind: 'lights' }
   /** The feeler gauge through all tappets, and a blade in the gap while it runs. */
   | { kind: 'feeler' }
+  /** Once round the loop, or over one place of it, listening at the wheel. */
+  | { kind: 'drive'; place?: PlaceId }
+  /** By hand: the end of the exhaust, a shield, a plate, a wheel trim. */
+  | { kind: 'shake'; slot: SlotId }
+  /** A finger on a sheet of tin, at the revs at which it is loudest. */
+  | { kind: 'finger'; slot: SlotId }
+  /** Open it and look. */
+  | { kind: 'boot' }
+  /** Soapy water on a joint, or a pipe pinched shut, while it runs. */
+  | { kind: 'soap'; slot: SlotId }
+  | { kind: 'pinch'; slot: SlotId }
+  /** The distributor turned a few degrees one way and the other while it runs. */
+  | { kind: 'dist' }
   /** Listen, wait until it is warm, listen again. */
   | { kind: 'warm' }
   | { kind: 'dash' };
@@ -92,6 +106,14 @@ export interface Cranking {
 export interface Named {
   slot: SlotId;
   name: string;
+}
+
+/** Something that lies about where it doesn't belong. `whose`: what is scratched into it. */
+export interface Lying {
+  what: ThingId;
+  name: string;
+  where: string;
+  whose: Who | null;
 }
 
 export interface Stain {
@@ -141,7 +163,7 @@ export type Observation =
   | { test: 'rod'; where: string; mood: Mood; heard: Heard[] }
   /** `dead`: how many of four beats leave no mark. */
   | { test: 'strip'; where: string; mood: Mood; heard: Heard[]; dead: number }
-  | { test: 'tea'; mood: Mood; ripples: number; pattern: 'smooth' | 'in threes' | 'wild' }
+  | { test: 'tea'; mood: Mood; ripples: number; pattern: 'smooth' | 'one corner' | 'in threes' | 'wild' }
   /** The hand held close: `puffs` is how hard gas blows against the palm, in beats. */
   | ({ test: 'heat'; degrees: number; puffs: number } & Named)
   | ({ test: 'buzz'; buzz: number; gritty: number } & Named)
@@ -152,6 +174,7 @@ export type Observation =
     test: 'look'; fitted: boolean; hiddenBy: string[]; signs: { sign: Sign; much: number }[]; stains: Stain[];
     /** Nuts and bolts that simply aren't there. */
     missing: number;
+    things: Lying[];
     patch: { material: MaterialId; name: string; place: PlaceKind; state: 'good' | 'tired' | 'gone' } | null;
   } & Named)
   /** In the order they turned up. */
@@ -178,4 +201,15 @@ export type Observation =
   /** Gaps in mm, and how much quieter it gets with the blade in the widest. */
   | { test: 'feeler'; mood: Mood; gaps: number[]; widest: number; quieter: number }
   | { test: 'warm'; mood: Mood; minutes: number; degrees: number; cold: Heard[]; hot: Heard[] }
-  | ({ test: 'dash'; mood: Mood } & Dash);
+  | ({ test: 'dash'; mood: Mood } & Dash)
+  /** `where`: what people say for each place. `pulls`: m/s² with the foot down on the straight. */
+  | { test: 'drive'; mood: Mood; home: boolean; pulls: number; where: Record<PlaceId, string>; places: Record<PlaceId, OnTheWay[]> }
+  /** `gives`: millimetres it moves under a hand. `knocks`: how loud it hits something then. */
+  | ({ test: 'shake'; gives: number; knocks: number } & Named)
+  | ({ test: 'finger'; mood: Mood; rpm: number; before: Heard[]; after: Heard[] } & Named)
+  | { test: 'boot'; things: Lying[] }
+  /** `sinks`: rpm lost by it. `bubbles`: how much blows out there. */
+  | ({ test: 'soap'; mood: Mood; then: Mood; sinks: number; bubbles: number } & Named)
+  | ({ test: 'pinch'; mood: Mood; then: Mood; sinks: number; before: Heard[]; after: Heard[] } & Named)
+  /** rpm gained with the spark a little earlier, and a little later. */
+  | { test: 'dist'; mood: Mood; early: number; late: number };

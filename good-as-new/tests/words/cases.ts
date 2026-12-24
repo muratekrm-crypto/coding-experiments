@@ -20,8 +20,8 @@ export const ABOUTS: readonly About[] = [
 ];
 
 const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
-const SIGNS = ['noise', 'start', 'steam', 'thirst', 'smell', 'limp', 'lamp', 'died'];
-const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'sometimes', null];
+const SIGNS = ['noise', 'start', 'steam', 'thirst', 'smell', 'limp', 'flat', 'lamp', 'died'];
+const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting', 'sometimes', null];
 const LOUD = [0.2, 0.5, 1].map((loud) => ({ kind: 'squeal', rhythm: 'even', rate: 4, loud, sure: 0.9 }));
 
 const VALUES: Record<string, readonly unknown[]> = {

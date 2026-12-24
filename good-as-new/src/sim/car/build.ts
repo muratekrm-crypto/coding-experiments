@@ -2,7 +2,8 @@
 import { clamp } from '../num.ts';
 import { stream } from '../rng.ts';
 import type { Rng } from '../rng.ts';
-import type { CarContent, CarSpec, CarState, KindSpec, LiveState, PartState, Who } from './types.ts';
+import { still } from './still.ts';
+import type { CarContent, CarState, KindSpec, PartState, Who } from './types.ts';
 
 export interface NewCar {
   id: string;
@@ -61,25 +62,5 @@ function used(kind: string, { life, adjust }: KindSpec, odo: number, roll: Rng):
 export function fresh(kind: string, { adjust }: KindSpec, grade: PartState['grade'], roll: Rng): PartState {
   return {
     kind, grade, wear: grade === 'used' ? roll.range(0.25, 0.55) : 0, damage: 0, dirt: 0, adjust: adjust?.right ?? 0, fitted: true, patch: null,
-  };
-}
-
-/** A machine at rest. */
-function still(spec: CarSpec, odo: number, dice: number): LiveState {
-  return {
-    awake: false,
-    controls: { key: 'off', throttle: 0, clutch: 0, brake: 0, choke: 0, gear: 0, handbrake: true, lights: false },
-    wheel: { wish: 'nothing', aim: 0, time: 0, tries: 0, foot: 0 },
-    world: { rain: 0, slope: 0, cargo: 0 },
-    running: false, rpm: 0, crank: 0.27, surge: 0,
-    cylinders: spec.engine.cylinders.map(() => ({ fill: 0, gas: 0, work: 0, push: 0, mean: 1, snap: 0, soaked: 0, dead: false })),
-    manifold: 1, film: 0, bowl: 1, unburnt: 0, pop: 0,
-    volts: 12.4, amps: 0, polar: 0, magnet: 0, drops: false, clicks: 0, pull: 0,
-    slip: 0, belt: 0,
-    water: 0, vents: 0, boiling: false, oil: 0,
-    speed: 0, rolled: 0,
-    mean: { rpm: 0, fill: 0, fuel: 0, raw: 0, drips: 0, mixture: 0, uneven: 0 },
-    smell: { rubber: 0, petrol: 0, sweet: 0, oil: 0, exhaust: 0 },
-    due: 0, worn: odo, dice,
   };
 }

@@ -5,6 +5,7 @@
  * come and go in both, and nobody takes them for the answer.
  */
 import { clamp } from '../../num.ts';
+import { comeIn } from '../../drive/trip.ts';
 import { drive } from '../driver.ts';
 import { signals, step, stop, wait } from '../machine/index.ts';
 import { fork } from '../run.ts';
@@ -29,6 +30,8 @@ export function live(run: CarRun, seconds: number, until: () => boolean = () => 
 export function running(run: CarRun): CarRun {
   const copy = fork(run);
   const { live: now } = copy;
+  // Whoever wants to look at something stops for it.
+  if (now.road !== null) comeIn(copy);
   if (!now.running) {
     Object.assign(now.wheel, { wish: 'start', time: 0, tries: 0, foot: 0 });
     live(copy, 28, () => now.wheel.wish !== 'start');

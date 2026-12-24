@@ -9,6 +9,7 @@ import { heatAt, thermostatOpen } from '../places.ts';
 import { held, part, slotSpec } from '../run.ts';
 import type { CarRun } from '../run.ts';
 import type { SlotId } from '../types.ts';
+import { lateness } from './spark.ts';
 import { sound } from './system.ts';
 import type { System } from './system.ts';
 
@@ -136,7 +137,9 @@ function stretch(run: CarRun, dt: number): void {
   const moving = flow(run);
   // Water that stands still turns to steam where it matters most, and steam carries nothing away.
   const hands = (90 + 1500 * moving ** 0.8) * line(coolant.level, 0.02, 0.5) + 25;
-  const fire = (INTO_IRON + AT_IDLE * Math.exp(-live.mean.fuel / 14_000)) * live.mean.fuel;
+  // Whatever burns late burns against the walls instead of pushing.
+  const late = 1 + 0.022 * Math.max(0, lateness(run));
+  const fire = (INTO_IRON + AT_IDLE * Math.exp(-live.mean.fuel / 14_000)) * live.mean.fuel * late;
   const iron = toward(heat.soak, fire / hands, dt, IRON / hands);
   const intoWater = fire - ((iron - heat.soak) * IRON) / dt;
   heat.soak = iron;

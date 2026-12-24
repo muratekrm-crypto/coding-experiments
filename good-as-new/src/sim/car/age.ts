@@ -109,6 +109,7 @@ export function ageCar(
       stranded = !travel(run, trip.legs, driver, sky.rain, diary);
       stop(run);
       Object.assign(live.controls, { handbrake: true, lights: false });
+      live.under = 'asphalt';
       live.world.slope = 0;
       heat.ambient = sky.night;
       live.world.rain = sky.rain * 0.5;
@@ -141,6 +142,7 @@ function travel(run: CarRun, legs: readonly Leg[], driver: Driver, rain: number,
   let worried = 0;
   const patience = 20 + 400 * (1 - driver.heed) ** 2;
   for (const leg of legs) {
+    live.under = leg.surface ?? 'asphalt';
     let stretch = STRETCH;
     for (let left = leg.minutes * 60; left > 0;) {
       // Whatever else people don't look at, they look at that needle.

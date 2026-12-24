@@ -2,7 +2,7 @@
  * What the machine gives off: everything an ear, an eye, a hand or a nose can get hold of. Sound,
  * picture, the tea on the bonnet, the tests and the bots all read this and nothing else.
  */
-import type { NodeId, SlotId } from './types.ts';
+import type { NodeId, PlaceId, SlotId, Surface } from './types.ts';
 
 /** The twelve kinds of noise (design/faults.md). `miss` is the beat that should be there and isn't. */
 export type NoiseKind =
@@ -93,6 +93,22 @@ export interface Signals {
   };
   /** Turns of the wheels, 0 to 1000. */
   wheels: number;
+  /**
+   * What the car feels of the road, and how its body lies. `bump`: m/s² up, over each axle. `sway` and
+   * `surge`: m/s² to the right and forward, so in a left-hand bend `sway` is below zero and everything
+   * loose goes right. `roll` and `pitch`: radians its right side and its nose hang low. `lift`: metres
+   * the body stands higher over each axle than at rest.
+   */
+  ride: {
+    bump: { front: number; rear: number };
+    sway: number;
+    surge: number;
+    roll: number;
+    pitch: number;
+    lift: { front: number; rear: number };
+  };
+  /** Only on the loop: where, on what, how the wheel is turned (-1 left, 1 right), and whether the traffic light shows red. */
+  road: { place: PlaceId | null; under: Surface; steer: number; red: boolean } | null;
   /** Ignition jumping where it shouldn't: visible in the dark. */
   sparks: { slot: SlotId; amount: number }[];
   /** What hangs in the air. */

@@ -94,7 +94,7 @@ export const exhaust: System = {
     run.cylinders.forEach(({ n, now, spec: { fires } }, i) => {
       const gap = out.engine.gap[i]!;
       // A dead cylinder still puffs, but there is nothing behind it.
-      const puff = gap * (0.35 + 1.1 * now.fill) * (0.35 + 0.65 * clamp(now.push));
+      const puff = gap * (0.3 + 1.2 * now.fill) * (0.35 + 0.65 * clamp(now.push));
       sound(out, {
         id: `blow_${n}`, kind: 'tick', at: node, sync: 'cam', phase: ((fires + 0.42) % 2) / 2, rate: 1, hz: live.rpm / 120,
         loud: 1.5 * puff, bright: 0.4, rough: 0.75,

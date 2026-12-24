@@ -148,7 +148,7 @@ test('materials are rated as the design rates them', () => {
   });
 });
 
-test('every cause breaks a car in its own way each time, and only by damage to parts', () => {
+test('every cause breaks a car in its own way each time, by damage to parts or by leaving something lying about', () => {
   for (const cause of Object.keys(cars.causes)) {
     const seen = new Set<string>();
     for (const seed of [1, 2, 3, 4]) {
@@ -157,10 +157,12 @@ test('every cause breaks a car in its own way each time, and only by damage to p
       game.dispatch({ type: 'car.break', car: 'car', cause });
       const after = machine(game).car;
       stand(after, cause);
-      const { parts, bolts: _, grime: __, ...rest } = after;
-      const { parts: was, bolts: ___, grime: ____, ...left } = before;
-      assert.deepEqual(rest, left, `${cause} touches more than parts, bolts and dirt`);
-      seen.add(JSON.stringify(Object.entries(parts).filter(([slot, part]) => JSON.stringify(part) !== JSON.stringify(was[slot]))));
+      const { parts, bolts, grime: _, strangers, ...rest } = after;
+      const { parts: was, bolts: held, grime: __, strangers: none, ...left } = before;
+      assert.equal(none.length, 0);
+      assert.deepEqual(rest, left, `${cause} touches more than parts, bolts, dirt and things`);
+      const changed = <T>(now: Record<string, T>, then: Record<string, T>) => Object.entries(now).filter(([id, one]) => JSON.stringify(one) !== JSON.stringify(then[id]));
+      seen.add(JSON.stringify([strangers, changed(parts, was), changed(bolts, held)]));
     }
     assert.equal(seen.size, 4, `${cause} is always the same`);
   }

@@ -209,7 +209,7 @@
 | 2.16 | 4 | Parts, tools and favours: Nurten, Rıza, Vahit, the shelf (pulled forward: the slice needs it) | 2.15 | todo |
 | 2.17 | 5 | Zeyno watches, learns, does chores | 2.15 | todo |
 | 2.18 | 4 | The notebook: findings, rules, drawings | 2.17, 1.27 | todo |
-| 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | doing |
+| 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | done |
 | 2.20 | 3 | Parts and hand moments for them | 2.19 | todo |
 | 2.21 | 4 | Test mechanics (honest, crooked, careless) and balance report | 2.15-2.17 | todo |
 | 2.22 | 4 | Words, week 1, two builders: a customers · b the street and Zeyno | 2.15, 2.17, 1.29b | todo |

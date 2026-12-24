@@ -2,13 +2,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cars } from '../../src/content/cars/index.ts';
-import { ageCar } from '../../src/sim/index.ts';
-import type { CarRun, PlaceKind } from '../../src/sim/index.ts';
+import { ageCar, signals } from '../../src/sim/index.ts';
+import type { CarRun, Driver, PlaceKind } from '../../src/sim/index.ts';
 import { mend } from '../../src/sim/car/patch.ts';
 import { waterLeaks } from '../../src/sim/car/machine/cooling.ts';
+import { strength } from '../../src/sim/car/machine/crank.ts';
+import { glide } from '../../src/sim/drive/glide.ts';
 import { stand } from './finite.ts';
 import { manage, work } from '../../tools/sim/hands.ts';
-import { arrive, DRY, live, machine, RAIN } from '../../tools/sim/lab.ts';
+import { arrive, coldIdle, DRY, hotIdle, live, machine, RAIN } from '../../tools/sim/lab.ts';
 import { lifeOf, LONGEST, patched, SPOTS } from '../../tools/sim/lives.ts';
 import type { Life, Spot } from '../../tools/sim/lives.ts';
 
@@ -82,6 +84,96 @@ test('putty on a hose is as good as new until it cracks', () => {
   assert.ok(mend(run, slot, 'seal') > 0.98 * before);
   live(game, 'bayram', 3);
   assert.equal(mend(machine(game), slot, 'seal'), 0);
+});
+
+test('tights for a hanger last for weeks, and so does tape or gum on the vacuum pipe', () => {
+  const others = ['hayri', 'bayram'];
+  all(lives('hanger', 'tights'), ({ days, works }) => days > 10 && works > 0.5);
+  all(lives('hanger', 'wire', others), ({ days, works }) => days > 20 && works > 0.7);
+  // Suction holds a patch on, and next to the carburettor it is cool. A taxi is another matter.
+  all(lives('vacuum pipe', 'tape', others), ({ days }) => days > 14);
+  all(lives('vacuum pipe', 'tape', ['fikret']), ({ days }) => days > 7);
+  all(lives('vacuum pipe', 'gum', others), ({ days, works }) => days > 7 && works > 0.5);
+});
+
+test('tights keep the exhaust off the floor on the whole loop, and wire hands the shaking on', () => {
+  const thumps = (material: string | null): boolean => {
+    const run = machine(material === null ? arrive(3) : patched(spot('hanger'), material, 3));
+    if (material === null) run.car.parts['hanger_2']!.damage = 1;
+    return glide(hotIdle(run), 0.5).some(({ heard }) => heard.kind === 'clunk');
+  };
+  assert.deepEqual([thumps(null), thumps('tights')], [true, false]);
+
+  const hums = (material: string) => signals(coldIdle(machine(patched(spot('hanger'), material, 3)))).noises.some(({ kind }) => kind === 'hum');
+  assert.deepEqual([hums('tights'), hums('wire')], [false, true]);
+  const joint = (material: string): number => {
+    const game = patched(spot('hanger'), material, 3);
+    live(game, 'bayram', 28);
+    return Math.max(...signals(coldIdle(machine(game))).engine.gap);
+  };
+  assert.equal(joint('tights'), 0);
+  assert.ok(joint('wire') > 0.05, 'four weeks of wire crack the manifold joint');
+});
+
+test('a patched vacuum pipe still lets a little in, and a finger stops a sheet of tin', () => {
+  const idle = (material: string | null) => {
+    const game = material === null ? arrive(3) : patched(spot('vacuum pipe'), material, 3);
+    return coldIdle(machine(game)).live.mean.mixture;
+  };
+  const [sound, taped] = [idle(null), idle('tape')];
+  assert.ok(taped < sound - 0.01 && taped > 0.7 * sound, `${taped} against ${sound}: lean, but it runs`);
+
+  const game = arrive(1);
+  game.dispatch({ type: 'car.break', car: 'car', cause: 'loose_tin' });
+  const run = hotIdle(machine(game));
+  const buzz = (): number => {
+    let most = 0;
+    for (let rpm = 800; rpm < 5000; rpm += 25) {
+      Object.assign(run.live, { rpm });
+      run.live.mean.rpm = rpm;
+      run.live.speed = (rpm / 5000) * 25;
+      for (const { kind, loud } of signals(run).noises) if (kind === 'rattle') most = Math.max(most, loud);
+    }
+    return most;
+  };
+  const { slot } = run.spec.tins.reduce((a, b) => (loosely(run, b.slot) > loosely(run, a.slot) ? b : a));
+  assert.ok(buzz() > 0.3);
+  run.live.finger = slot;
+  assert.equal(buzz(), 0);
+  run.live.finger = null;
+  assert.ok(buzz() > 0.3, 'as soon as the finger is gone it buzzes again');
+});
+
+/** How little is left of what holds a part. */
+const loosely = (run: CarRun, slot: string): number => {
+  const bolts = Object.entries(run.car.bolts).filter(([id]) => run.spec.bolts[id]!.holds.includes(slot)).map(([, { turn }]) => turn);
+  return Math.max(run.car.parts[slot]!.damage, 1 - Math.min(1, ...bolts));
+};
+
+test('burnt points set by the thickness of a matchbox card pull again for weeks', () => {
+  const game = arrive(3);
+  game.dispatch({ type: 'car.break', car: 'car', cause: 'points_worn' });
+  const pulls = (): number => strength(hotIdle(machine(game)));
+  const worn = pulls();
+  machine(game).car.parts['points']!.adjust = 0.38;
+  const set = pulls();
+  live(game, 'bayram', 7);
+  const week = pulls();
+  for (let day = 0; day < 28; day++) live(game, 'fikret', 1);
+  assert.ok(set > worn + 0.1 && week > worn + 0.08, `${worn}, set ${set}, after a week ${week}`);
+  assert.ok(machine(game).car.parts['points']!.adjust < 0.31, 'burnt faces go on burning, and the gap closes');
+});
+
+test('whoever drives over cobbles all day shakes the patches off sooner', () => {
+  const over = (surface: 'cobbles' | 'asphalt'): number => {
+    const game = patched(spot('hose'), 'putty', 3);
+    const slot = spot('hose').slot(machine(game));
+    const { trips, ...rest } = cars.drivers['bayram']!;
+    const driver: Driver = { ...rest, trips: trips.map((trip) => ({ ...trip, legs: trip.legs.map((leg) => ({ ...leg, surface })) })) };
+    ageCar(machine(game).car, cars, 3, driver, DRY);
+    return machine(game).car.parts[slot]!.patch!.life;
+  };
+  assert.ok(over('cobbles') < over('asphalt') - 0.1, `${over('cobbles')} and ${over('asphalt')}`);
 });
 
 test('a careless hand and a dirty place cost most of it', () => {

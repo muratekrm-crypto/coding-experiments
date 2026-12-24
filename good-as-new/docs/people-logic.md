@@ -87,6 +87,7 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `telling.thirst` | It needs water, and nobody knows where it goes | `times` |
 | `telling.smell` | It smells | `when` `place` `smell` |
 | `telling.limp` | It shakes and has no strength | `when` `place` |
+| `telling.flat` | It runs evenly and is tired all the same | `when` `place` |
 | `telling.lamp` | A red lamp | `when` `place` |
 | `telling.died` | It stopped on the road | `when` `place` `times` |
 | `telling.service` | Nothing is wrong, it is only time |  |

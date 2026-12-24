@@ -8,13 +8,16 @@ import { shaking, tempOf, wetAt } from '../places.ts';
 import { wearPatches } from '../patch.ts';
 import type { CarRun } from '../run.ts';
 import type { Signals } from '../signals.ts';
+import { flat } from '../still.ts';
 import { air, fuel, mileage, wetness } from './dirt.ts';
 import { belt, beltDrive, beltMean } from './belt.ts';
 import { cooling } from './cooling.ts';
 import { engine, idle, settle, turn } from './crank.ts';
 import { electric, electrics } from './electric.ts';
 import { exhaust, goesOff } from './exhaust.ts';
+import { loose, looseStep, settleDown } from './loose.ts';
 import { oil, oilPressure } from './oil.ts';
+import { rideStep, springs } from './ride.ts';
 import { crankLoad, gearFor, road, roadStep } from './road.ts';
 import { ignition } from './spark.ts';
 import type { System } from './system.ts';
@@ -22,7 +25,7 @@ import { valves } from './valves.ts';
 
 /** The order they are worked out in: from what drives to what is driven. */
 const SYSTEMS: readonly System[] = [
-  electrics, engine, ignition, valves, beltDrive, oil, exhaust, cooling, fuel, road, wetness, mileage, air,
+  electrics, engine, ignition, valves, beltDrive, oil, exhaust, cooling, fuel, road, springs, loose, wetness, mileage, air,
 ];
 
 /** Seconds between two looks at things that change slowly. */
@@ -39,8 +42,11 @@ export function step(run: CarRun, dt: number): void {
   electric(run, dt);
   const hangs = belt(run, dt);
   turn(run, dt, hangs, roadStep(run, dt));
+  rideStep(run, dt);
+  looseStep(run, dt);
   goesOff(run, dt);
   live.oil = toward(live.oil, oilPressure(run), dt, 0.35);
+  if (live.soap !== null && (live.soap.left -= dt) <= 0) live.soap = null;
   live.due += dt;
   if (live.due < OFTEN) return;
   slowly(run, live.due);
@@ -112,6 +118,7 @@ export function rest(run: CarRun, seconds: number): void {
 /** Key off, and everything that turned has come to rest. */
 export function stop(run: CarRun): void {
   Object.assign(run.live.controls, { key: 'off', throttle: 0, choke: 0, gear: 0 });
+  Object.assign(run.live, { road: null, under: 'asphalt' });
   run.live.wheel.wish = 'nothing';
   stand(run);
 }
@@ -121,8 +128,9 @@ function stand(run: CarRun): void {
   const { live } = run;
   Object.assign(live, {
     running: false, rpm: 0, surge: 0, manifold: 1, slip: 0, oil: 0, speed: 0, unburnt: 0, pop: 0,
-    magnet: 0, drops: false, clicks: 0, pull: 0,
+    magnet: 0, drops: false, clicks: 0, pull: 0, ride: flat(),
   });
+  settleDown(run);
   Object.assign(live.mean, { rpm: 0, fill: 0, fuel: 0, raw: 0, drips: 0, uneven: 0 });
   for (const now of live.cylinders) Object.assign(now, { gas: 0, work: 0, push: 0, snap: 0 });
 }
@@ -142,6 +150,8 @@ export function signals(run: CarRun): Signals {
     engine: { spark: 0, heat: 0, gap: [], hole: 0, oil: 1, starter: 0, lash: [], fan: 0 },
     belt: { slip: 0, load: 0, wet: 0, tension: 0, turns: 0 },
     wheels: 0,
+    ride: { bump: { front: 0, rear: 0 }, sway: 0, surge: 0, roll: 0, pitch: 0, lift: { front: 0, rear: 0 } },
+    road: null,
     sparks: [],
     smells: { rubber: 0, petrol: 0, sweet: 0, oil: 0, exhaust: 0 },
   };

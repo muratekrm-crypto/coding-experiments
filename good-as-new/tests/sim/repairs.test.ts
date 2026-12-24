@@ -7,11 +7,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { signals } from '../../src/sim/index.ts';
 import type { Act, Game, RegionId, SlotId } from '../../src/sim/index.ts';
+import { strength } from '../../src/sim/car/machine/crank.ts';
 import { byEar } from '../../src/sim/car/observe/ears.ts';
 import { hold } from '../../src/sim/car/observe/trials.ts';
 import { CAUSES } from '../../tools/sim/fair.ts';
 import { fill, manage, renew, takeOff, tighten, work } from '../../tools/sim/hands.ts';
-import { arrive, coldIdle, live, machine } from '../../tools/sim/lab.ts';
+import { arrive, coldIdle, hotIdle, live, machine } from '../../tools/sim/lab.ts';
 import { see, SIGNS, three } from './signs.ts';
 
 /** A finger's breadth of give in the belt. */
@@ -25,6 +26,11 @@ const four = (id: string, to = 4): SlotId[] => Array.from({ length: to }, (_, i)
 const rag = (game: Game, ...regions: RegionId[]): void => work(game, ...regions.map((region): Act => ({ type: 'car.wipe', region, care: 1 })));
 /** Does something, and then everything that had to be done before it the other way round. */
 const properly = (game: Game, act: Act): void => work(game, ...manage(game, act));
+
+/** Takes out whatever lies about in the car. */
+const clear = (game: Game): void => {
+  for (const { what, where } of [...machine(game).car.strangers]) work(game, { type: 'tool.take', what, where });
+};
 
 const HOSES = ['hose_top', 'hose_bottom', 'hose_heater'];
 
@@ -78,6 +84,32 @@ const REPAIRS: Record<string, (game: Game) => void> = {
     }
     rag(game, 'manifold');
   },
+  // A new set, opened by a blade to what the book says. The plugs burn themselves clean.
+  points_worn(game) {
+    const back = takeOff(game, 'points');
+    work(game, { type: 'part.fit', slot: 'points', grade: 'original' }, { type: 'part.adjust', slot: 'points', to: 0.4 }, ...back);
+  },
+  vacuum_leak(game) {
+    renew(game, 'vac_pipe');
+  },
+  hanger_broken(game) {
+    for (const slot of four('hanger', 3)) renew(game, slot);
+  },
+  boot_roller(game) {
+    clear(game);
+  },
+  loose_tin(game) {
+    const { spec, car: { bolts, parts } } = machine(game);
+    for (const { slot } of spec.tins) {
+      if (parts[slot]!.damage > 0.3) renew(game, slot);
+      for (const bolt of Object.keys(bolts).filter((id) => spec.bolts[id]!.holds.includes(slot) && bolts[id]!.turn < 1)) {
+        properly(game, { type: 'bolt.turn', bolt, to: 1 });
+      }
+    }
+  },
+  tool_left(game) {
+    clear(game);
+  },
   tappet_loose(game) {
     const slot = worst(game, four('tappet', 8), 'adjust');
     properly(game, { type: 'part.adjust', slot, to: 0.3 });
@@ -100,6 +132,38 @@ for (const cause of CAUSES) {
     }
   });
 }
+
+test('the idle screw hides a leak in the vacuum pipe, and is wrong as soon as somebody mends the pipe', () => {
+  const game = arrive(1);
+  game.dispatch({ type: 'car.break', car: 'car', cause: 'vacuum_leak' });
+  const idles = () => see(hotIdle(machine(game)), { kind: 'listen', from: 'front' }).mood;
+  const fast = idles().rpm;
+  const was = machine(game).car.parts['carb']!.adjust;
+  // Turned out until it idles as it should.
+  let screw = was;
+  for (; screw > 0.3 && idles().rpm > 830; screw -= 0.02) properly(game, { type: 'part.adjust', slot: 'carb', to: screw });
+  const hidden = idles();
+  assert.ok(fast > 890 && hidden.runs && hidden.rpm < 840, `${fast}, then ${hidden.rpm}`);
+  renew(game, 'vac_pipe');
+  const mended = idles();
+  assert.ok(mended.rpm < hidden.rpm - 40 && mended.rpm < 770, `mended it idles at ${mended.rpm}`);
+  properly(game, { type: 'part.adjust', slot: 'carb', to: was });
+  assert.ok(idles().rpm > mended.rpm + 60, 'with the screw where it was all is well');
+});
+
+test('a turn of the distributor helps burnt points a little, new points help for good', () => {
+  const [turnedOnly, mended] = [arrive(1), arrive(1)];
+  const pulls = (game: Game) => strength(hotIdle(machine(game)));
+  for (const game of [turnedOnly, mended]) game.dispatch({ type: 'car.break', car: 'car', cause: 'points_worn' });
+  const worn = pulls(turnedOnly);
+  properly(turnedOnly, { type: 'part.adjust', slot: 'dist_body', to: -8 });
+  REPAIRS['points_worn']!(mended);
+  const [little, good] = [pulls(turnedOnly), pulls(mended)];
+  assert.ok(little > worn + 0.03 && good > little + 0.05, `${worn}, turned ${little}, mended ${good}`);
+  // Whoever does both hears it rattle uphill, and has to turn it back.
+  properly(mended, { type: 'part.adjust', slot: 'dist_body', to: -8 });
+  assert.ok(signals(hotIdle(machine(mended))).engine.spark < -5);
+});
 
 test('a belt that is only tightened is quiet as well, but it still looks old', () => {
   const game = arrive(1);

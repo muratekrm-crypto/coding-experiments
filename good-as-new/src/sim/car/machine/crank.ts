@@ -9,11 +9,12 @@
  */
 import { clamp, line, toward } from '../../num.ts';
 import { roll } from '../../rng.ts';
+import { slotSpec } from '../run.ts';
 import type { CarRun, Cylinder } from '../run.ts';
-import { breathes, burns, flows, keeps, mixes, openings, thin, vapour } from './breath.ts';
+import { breathes, burns, flows, keeps, leaksAt, mixes, openings, shareOf, thin, vapour } from './breath.ts';
 import { wouldCrank } from './electric.ts';
-import { coilGives, sparkAt } from './spark.ts';
-import { TURN, omega } from './system.ts';
+import { catches, coilGives, lateness, sparkAt, timely } from './spark.ts';
+import { TURN, omega, sound } from './system.ts';
 import type { System } from './system.ts';
 
 /** Joules of petrol in a full charge for each joule of `work` it can do. */
@@ -89,12 +90,13 @@ function fire(run: CarRun, cylinder: Cylinder, gives: number): void {
   const { live, spec: { engine } } = run;
   const { now } = cylinder;
   const spark = sparkAt(run, cylinder, now.fill, gives);
-  const burn = burns(live.film * vapour(run));
+  const burn = burns(live.film * vapour(run) * shareOf(run, cylinder, openings(run)));
   const holds = keeps(run, cylinder);
-  const lit = roll(live, 'dice') < spark.chance * burn.chance && holds > 0.25;
+  const late = lateness(run);
+  const lit = roll(live, 'dice') < spark.chance * burn.chance * catches(late, now.fill) && holds > 0.25;
   // No two pushes of an engine are quite alike.
   now.push = lit ? burn.push * holds * (0.95 + 0.1 * roll(live, 'dice')) : 0;
-  now.work = engine.work * now.fill * thin(now.fill) * now.push;
+  now.work = engine.work * now.fill * thin(now.fill) * now.push * timely(late);
   now.mean += (now.push - now.mean) * 0.12;
   now.snap += ((roll(live, 'dice') < spark.leak ? 1 : 0) - now.snap) * 0.3;
   soak(now, lit ? 1 : 0, live.film, 1);
@@ -196,19 +198,24 @@ export function settle(run: CarRun, dt: number, rpm: number, asks: number, hangs
   const most = breathes(rpm);
   const spark = coilGives(run);
   const holds = run.cylinders.map((cylinder) => keeps(run, cylinder));
-  let fill = clamp(live.mean.fill, 0.08, most);
-  let has = 0;
-  let needs = 1;
-  for (let round = 0; round < 6; round++) {
+  const best = { fill: clamp(live.mean.fill, 0.08, most), share: 0 };
+  const tries = (fill: number): number => {
     live.controls.throttle = pedalFor(run, rpm, fill, most);
     live.film = mixes(run);
-    has = averagePush(run, fill, spark, holds);
-    needs = asks + hangs + friction(run, rpm, fill / most);
-    if (Math.abs(has / needs - 1) < 0.005) break;
-    fill = clamp(fill * clamp(needs / Math.max(1, has), 0.4, 2.5) ** 0.85, 0.05, most);
+    const share = averagePush(run, fill, spark, holds) / (asks + hangs + friction(run, rpm, fill / most));
+    if (Math.abs(share - 1) < Math.abs(best.share - 1)) Object.assign(best, { fill, share });
+    return share;
+  };
+  let { fill } = best;
+  for (let round = 0; round < 6; round++) {
+    const share = tries(fill);
+    if (Math.abs(share - 1) < 0.005) break;
+    // A weak spark drowns in a full cylinder. Whoever has the pedal on the floor and feels that eases off.
+    fill = fill === most && share < 1 ? 0.75 * most : clamp(fill * clamp(1 / Math.max(0.01, share), 0.4, 2.5) ** 0.85, 0.05, most);
   }
-  record(run, dt, rpm, fill, spark, holds);
-  return clamp(has / needs);
+  if (fill !== best.fill) tries(best.fill);
+  record(run, dt, rpm, best.fill, spark, holds);
+  return clamp(best.share);
 }
 
 /** The averaged engine with nobody on the pedal. Returns the speed it finds for itself. */
@@ -242,15 +249,32 @@ export function wouldStart(run: CarRun): { cranks: boolean; catches: boolean } {
   return { cranks: rpm > 60, catches: rpm > 60 && averagePush(run, breathes(200), coilGives(run), holds) > 45 };
 }
 
+/** Share of what an engine like this can do that this one still does with the foot down: 1 as it left the factory. */
+export function strength(run: CarRun): number {
+  const { live, spec: { engine } } = run;
+  const rpm = 3000;
+  const most = breathes(rpm);
+  const holds = run.cylinders.map((cylinder) => keeps(run, cylinder));
+  const spark = coilGives(run);
+  const was = [live.controls.throttle, live.film] as const;
+  live.controls.throttle = 1;
+  live.film = mixes(run);
+  const has = Math.max(...[1, 0.85, 0.7].map((share) => averagePush(run, share * most, spark, holds)));
+  [live.controls.throttle, live.film] = was;
+  return has / ((run.cylinders.length * engine.work * most * thin(most)) / (2 * TURN));
+}
+
 /** Nm all cylinders together give on average when they are `fill` full. `holds`: what `keeps` says of each. */
 function averagePush(run: CarRun, fill: number, spark: number, holds: readonly number[]): number {
-  const burn = burns(run.live.film * vapour(run));
   let sum = 0;
+  const air = openings(run);
+  const mixed = run.live.film * vapour(run);
   run.cylinders.forEach((cylinder, i) => {
+    const burn = burns(mixed * shareOf(run, cylinder, air));
     const alive = holds[i]! > 0.25 ? sparkAt(run, cylinder, fill, spark).chance * burn.chance : 0;
     sum += alive * burn.push * holds[i]!;
   });
-  return (sum * run.spec.engine.work * fill * thin(fill)) / (2 * TURN);
+  return (sum * run.spec.engine.work * fill * thin(fill) * timely(lateness(run))) / (2 * TURN);
 }
 
 /** How far down the pedal is for this much air. */
@@ -263,14 +287,15 @@ function pedalFor(run: CarRun, rpm: number, fill: number, most: number): number 
 /** Leaves the car as if it had run like this for a while. */
 function record(run: CarRun, dt: number, rpm: number, fill: number, gives: number, holds: readonly number[]): void {
   const { live } = run;
-  const burn = burns(live.film * vapour(run));
   const firings = (rpm / 120) * dt;
   const each = petrol(run, fill);
   live.mean.fuel = 0;
   live.mean.raw = 0;
   live.mean.drips = (each.drips * run.cylinders.length * rpm) / 120;
+  const air = openings(run);
   run.cylinders.forEach((cylinder, i) => {
     const { now } = cylinder;
+    const burn = burns(live.film * vapour(run) * shareOf(run, cylinder, air));
     const spark = sparkAt(run, cylinder, fill, gives);
     const alive = holds[i]! > 0.25 ? spark.chance * burn.chance : 0;
     now.fill = fill;
@@ -294,7 +319,8 @@ export const engine: System = {
 
   /** A cylinder that has gone quiet is news. */
   slow(run) {
-    if (!run.live.running) return;
+    // Whoever rolls along with the key off has asked for quiet.
+    if (!run.live.running || (run.live.road !== null && !run.live.hold.engine)) return;
     for (const { n, now, spec } of run.cylinders) {
       if (!now.dead && now.mean < 0.15) {
         now.dead = true;
@@ -315,6 +341,12 @@ export const engine: System = {
     out.load = live.rpm > 30 ? clamp(live.cylinders.reduce((sum, { fill }) => sum + fill, 0) / live.cylinders.length / 0.88) : 0;
     out.engine.heat = line(car.heat.engine, 20, 85);
     if (!live.running) return;
+    for (const slot of [spec.engine.vacuum, spec.engine.intake]) {
+      sound(out, {
+        id: `sucks_${slot}`, kind: 'hiss', at: slotSpec(run, slot).node, sync: 'free', phase: 0, rate: 0, hz: 0,
+        loud: 0.7 * line(leaksAt(run, slot), 0, 0.006) * (1 - live.manifold), bright: 0.92, rough: 0.08,
+      });
+    }
     for (const { n, now, spec: { fires } } of run.cylinders) {
       const missing = 1 - clamp(now.mean / 0.7);
       if (missing < 0.15) continue;

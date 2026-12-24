@@ -15,6 +15,13 @@ const SPOTS: Record<Spot, { at: readonly [number, number, number]; muffled: numb
   rear: { at: [0, 1.1, 2.4], muffled: 1 },
 };
 
+/** Where one stands to be closest to something. */
+export function closest(run: CarRun, node: NodeId): Spot {
+  const [x, , z] = run.spec.nodes[node]!.at;
+  const away = (spot: Spot): number => Math.hypot(SPOTS[spot].at[0] - x, SPOTS[spot].at[2] - z);
+  return (['front', 'left', 'right', 'rear'] as const).reduce((best, spot) => (away(spot) < away(best) ? spot : best));
+}
+
 export function moodOf(run: CarRun): Mood {
   const { running, mean } = run.live;
   return { runs: running, rpm: running ? mean.rpm : 0, uneven: running ? mean.uneven : 0 };
@@ -29,9 +36,10 @@ function beatOf({ sync, rate }: Noise): Beat {
   return sync === 'cam' ? 'every second mark' : 'every mark';
 }
 
-/** How much noise the engine itself makes, that everything else has to get past. */
+/** How much noise engine and tyres make by themselves, that everything else has to get past. */
 function din(out: Signals): number {
-  return out.rpm > 60 ? 0.1 + 0.2 * out.load + (0.25 * out.rpm) / 6000 : 0.02;
+  const rolls = (0.08 * out.speed) / 100;
+  return rolls + (out.rpm > 60 ? 0.1 + 0.2 * out.load + (0.25 * out.rpm) / 6000 : 0.02);
 }
 
 /** What is left once the loud has drowned the quiet. Loudest first. */

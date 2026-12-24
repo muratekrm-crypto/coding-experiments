@@ -6,6 +6,7 @@
  */
 import type { Trouble } from '../car/age.ts';
 import { chokeFor } from '../car/driver.ts';
+import { strength } from '../car/machine/crank.ts';
 import { cruise, rest, signals, stop } from '../car/machine/index.ts';
 import { byEar } from '../car/observe/ears.ts';
 import { crank, hold, live } from '../car/observe/trials.ts';
@@ -14,12 +15,19 @@ import { fork } from '../car/run.ts';
 import type { CarRun } from '../car/run.ts';
 import type { NoiseKind } from '../car/signals.ts';
 import type { Driver } from '../car/types.ts';
+import { glide } from '../drive/glide.ts';
+import type { Shaken } from '../drive/glide.ts';
 
 /** What a noise does over time, the way a mouth can do it. `gap`: a beat that should be there and isn't. */
 export type Rhythm = 'even' | 'drifts' | 'steady' | 'gap' | 'once' | 'ragged';
 
 /** When something is there, or there more than at other times. */
-export type When = 'always' | 'start' | 'cold' | 'warm' | 'lights' | 'revs' | 'hill' | 'road' | 'standing' | 'rain';
+export type When =
+  | 'always' | 'start' | 'cold' | 'warm' | 'lights' | 'revs' | 'hill' | 'road' | 'standing' | 'rain'
+  /** On the loop: round every bend, over every bump, whenever one stops or sets off, and at one speed and no other. */
+  | 'bends' | 'bumps' | 'stopping' | 'speed'
+  /** When the foot comes off the gas. */
+  | 'lifting';
 
 export type Smell = 'rubber' | 'petrol' | 'sweet' | 'oil' | 'exhaust';
 
@@ -33,6 +41,8 @@ export type SignKind =
   | 'smell'
   /** It shakes, and hasn't got its strength. */
   | 'limp'
+  /** It runs evenly, and hasn't got its strength all the same. */
+  | 'flat'
   | 'lamp'
   /** It stopped, or something in it did, and that was that. */
   | 'died';
@@ -78,6 +88,9 @@ const RHYTHMS: Record<Beat, Rhythm> = {
   drifts: 'drifts', steady: 'steady', once: 'once',
 };
 
+/** From this share of its strength on somebody who drives it every day finds it tired. */
+const TIRED = 0.8;
+
 function look(run: CarRun, at: Moment['at'], minute: number): Moment {
   const out = signals(run);
   // Several things may tick. The loudest is the one people tap their foot to.
@@ -89,8 +102,20 @@ function look(run: CarRun, at: Moment['at'], minute: number): Moment {
   };
 }
 
+/** What it is like out on the loop, once it is warm. */
+interface Round {
+  /** What the road shook out of it. */
+  shaken: Shaken[];
+  /** A pop when the foot came off, once it was warm. */
+  pop: Heard | null;
+  /** Share of its strength it has. */
+  strong: number;
+}
+
+const round = (run: CarRun, revs: number): Round => ({ shaken: glide(run, revs), strong: strength(run), pop: letsGo(fork(run)) });
+
 /** One morning: the key, a minute at the kerb, and the way to work. */
-function morning(run: CarRun, driver: Driver): { key: Sign['key'] | null; moments: Moment[] } {
+function morning(run: CarRun, driver: Driver): { key: Sign['key'] | null; moments: Moment[]; loop: Round | null } {
   const copy = fork(run);
   stop(copy);
   rest(copy, 9 * 3600);
@@ -99,7 +124,8 @@ function morning(run: CarRun, driver: Driver): { key: Sign['key'] | null; moment
   const { live: now } = copy;
   Object.assign(now.wheel, { wish: 'start', time: 0, tries: 0, foot: 0 });
   live(copy, 28, () => now.wheel.wish !== 'start');
-  if (!now.running) return { key: key ?? 'long', moments: [] };
+  let loop: Round | null = null;
+  if (!now.running) return { key: key ?? 'long', moments: [], loop };
   const moments: Moment[] = [];
   const see = (at: Moment['at'], minute = 0) => moments.push(look(copy, at, minute));
   see('caught');
@@ -120,16 +146,48 @@ function morning(run: CarRun, driver: Driver): { key: Sign['key'] | null; moment
     for (let left = leg.minutes; left > 0.01;) {
       const stretch = Math.min(left, minute < 6 ? 1 : minute < 20 ? 4 : 15);
       for (let gone = 0; gone < stretch - 0.01; gone++) {
-        if (!cruise(copy, 60 * Math.min(1, stretch - gone), leg.speed / 3.6, leg.slope, driver.revs).runs) return { key, moments };
+        if (!cruise(copy, 60 * Math.min(1, stretch - gone), leg.speed / 3.6, leg.slope, driver.revs).runs) return { key, moments, loop };
       }
       left -= stretch;
       minute += stretch;
       see(leg.road, minute);
+      if (copy.car.heat.engine > WARM) loop ??= round(copy, driver.revs);
     }
   }
   cruise(copy, 20, 0, 0, 0);
   see('stand', minute);
-  return { key, moments };
+  return { key, moments, loop: loop ?? round(copy, driver.revs) };
+}
+
+/** Lets it turn, and takes the foot off. */
+function letsGo(run: CarRun): Heard | null {
+  hold(run, 3200, 1);
+  run.live.wheel.wish = 'idle';
+  live(run, 2, () => run.live.pop > 0.3);
+  return byEar(run, signals(run), 'rear').find(({ kind }) => kind === 'pop') ?? null;
+}
+
+/** Signs from the loop. What strikes has struck in a bend, over a bump or on braking; what buzzes only did it at one speed. */
+function fromTheLoop({ shaken, pop, strong }: Round, shakes: boolean): Sign[] {
+  const signs = shaken.filter(({ heard }) => heard.loud > FAINT).map(({ heard: { kind, beat, loud, bright, from }, by, hz }): Sign => {
+    const most = Math.max(by.bends, by.bumps, by.stopping);
+    const when = (['bends', 'bumps', 'stopping'] as const).filter((one) => by[one] > 0.3 * most).sort((a, b) => by[b] - by[a]);
+    return {
+      what: 'noise', strength: Math.min(1, 0.3 + loud), when: when.length === 0 ? ['speed'] : when, minutes: null, share: 0.5,
+      noise: { kind, beat, rhythm: RHYTHMS[beat], rate: hz, loud, bright, from },
+    };
+  });
+  if (pop !== null) {
+    signs.push({
+      what: 'noise', strength: 0.3 + 0.5 * pop.loud, share: 0.5, when: ['lifting'], minutes: null,
+      noise: { kind: 'pop', beat: 'once', rhythm: 'once', rate: 0, loud: pop.loud, bright: pop.bright, from: pop.from },
+    });
+  }
+  // Whoever is shaken by a dead cylinder doesn't wonder where the strength has gone.
+  if (strong < TIRED && !shakes) {
+    signs.push({ what: 'flat', strength: Math.min(0.8, 0.45 + 2 * (TIRED - strong)), share: 1, when: ['revs', 'hill'], minutes: null });
+  }
+  return signs;
 }
 
 function shareOf(moments: readonly Moment[], much: (one: Moment) => number): number {
@@ -235,8 +293,12 @@ function fromTheRoad(troubles: readonly Trouble[]): Sign[] {
 
 /** Everything there is to notice, what is hardest to miss first. */
 export function notice(run: CarRun, driver: Driver, troubles: readonly Trouble[]): Sign[] {
-  const { key, moments } = morning(run, driver);
-  const signs = [...noises(moments), ...others(moments), ...fromTheRoad(troubles)];
+  const { key, moments, loop } = morning(run, driver);
+  const there = [...noises(moments), ...others(moments), ...fromTheRoad(troubles)];
+  const round = loop === null ? [] : fromTheLoop(loop, there.some(({ what }) => what === 'limp'));
+  // What the loop has an answer for isn't asked of the way to work: there it is only sometimes there.
+  const known = new Set(round.map(({ noise }) => `${noise?.kind}/${noise?.beat}`));
+  const signs = [...there.filter(({ noise }) => noise === undefined || !known.has(`${noise.kind}/${noise.beat}`)), ...round];
   if (key !== null) signs.push({ what: 'start', strength: 0.9, share: 1, when: ['start'], minutes: null, key });
   // The same thing seen in the shop and remembered from the road is one thing.
   const one = new Map<string, Sign>();

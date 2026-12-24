@@ -54,10 +54,10 @@ scene('what a car has only done on the road, they tell you all the same', () => 
 test('whatever they have noticed, there is a line for it', () => {
   const sign: Notice = { what: 'limp', strength: 1, when: ['hill'], minutes: 5, share: 0.5 };
   const of = (more: Partial<Notice>) => tell(people['bayram']!, [{ ...sign, ...more }], 2, false, stream({ one: 1 }, 'one'))[0]!;
-  for (const what of ['limp', 'lamp', 'died', 'steam', 'thirst'] as const) assert.equal(of({ what }).line, `telling.${what}`);
+  for (const what of ['limp', 'flat', 'lamp', 'died', 'steam', 'thirst'] as const) assert.equal(of({ what }).line, `telling.${what}`);
   const smells = of({ what: 'smell', smell: 'petrol' });
   assert.deepEqual([smells.line, 'smell' in smells.facts && smells.facts.smell], ['telling.smell', 'petrol']);
-  kept.push(...(['limp', 'lamp', 'died', 'steam', 'thirst'] as const).map((what) => of({ what })), smells);
+  kept.push(...(['limp', 'flat', 'lamp', 'died', 'steam', 'thirst'] as const).map((what) => of({ what })), smells);
 });
 
 scene('three questions a visit, and no more', () => {

@@ -55,6 +55,7 @@ export interface Facts {
   'telling.thirst': { times: number };
   'telling.smell': There & { smell: Smell };
   'telling.limp': There;
+  'telling.flat': There;
   'telling.lamp': There;
   'telling.died': There & { times: number };
   'telling.service': object;
@@ -143,7 +144,7 @@ const before = ['part', 'price', 'days', 'how'] as const;
 export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'arrive.first': [], 'arrive.again': ['visits', 'days', 'well'], 'arrive.watches': [], 'arrive.leaves': [], 'arrive.quiet': [],
   'telling.noise': [...there, 'impression'], 'telling.start': ['key', 'times'], 'telling.steam': [...there, 'times'],
-  'telling.thirst': ['times'], 'telling.smell': [...there, 'smell'], 'telling.limp': there, 'telling.lamp': there,
+  'telling.thirst': ['times'], 'telling.smell': [...there, 'smell'], 'telling.limp': there, 'telling.flat': there, 'telling.lamp': there,
   'telling.died': [...there, 'times'], 'telling.service': [], 'telling.also': ['what'], 'telling.notes': ['since', 'rain'],
   'telling.cousin': ['part'], 'telling.expert': ['part'], 'telling.hides': ['what'],
   'answer.when': [...there, 'also'], 'answer.since': ['days'], 'answer.who': ['who', 'part', 'days'], 'answer.smell': ['smell'],

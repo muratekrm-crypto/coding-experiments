@@ -3,10 +3,10 @@
  * Every number that matters from one step to the next lies in the `CarState`, so a run can be
  * thrown away and made again at any moment.
  */
-import type { NodeId } from './types.ts';
+import { offTheRoad } from './still.ts';
 import type {
   BoltId, BoltState, CarContent, CarSpec, CarState, CylinderSpec, CylinderState, Limit, LiveState, MaterialId,
-  PartState, RegionId, SlotId, SlotSpec,
+  NodeId, PartState, RegionId, SlotId, SlotSpec, ThingId,
 } from './types.ts';
 
 /** Something the machine does on its own, that somebody would tell you about. */
@@ -18,7 +18,10 @@ export type Incident =
   | { type: 'hose.burst'; slot: SlotId }
   | { type: 'belt.thrown'; slot: SlotId }
   | { type: 'cylinder.dead'; slot: SlotId; cylinder: number }
-  | { type: 'patch.failed'; slot: SlotId; material: MaterialId; why: Limit };
+  | { type: 'patch.failed'; slot: SlotId; material: MaterialId; why: Limit }
+  /** Something that lay about has got into something that turns, or has gone overboard. */
+  | { type: 'thing.struck'; slot: SlotId; what: ThingId }
+  | { type: 'thing.lost'; what: ThingId };
 
 /** One cylinder with everything that belongs to it. */
 export interface Cylinder {
@@ -41,6 +44,8 @@ export interface Plan {
   readonly reach: ReadonlyMap<NodeId, ReadonlyMap<NodeId, number>>;
   /** Every region, where its drips land, and how much rain gets there. */
   readonly regions: readonly { id: RegionId; below: RegionId | null; exposed: number }[];
+  /** The wheel bearings. */
+  readonly bearings: readonly SlotId[];
 }
 
 export interface CarRun {
@@ -99,7 +104,13 @@ const plans = new WeakMap<CarSpec, Plan>();
 
 function planOf(spec: CarSpec): Plan {
   let plan = plans.get(spec);
-  if (plan === undefined) plans.set(spec, (plan = { bolts: boltsBySlot(spec), reach: reach(spec), regions: regions(spec) }));
+  if (plan === undefined) {
+    plan = {
+      bolts: boltsBySlot(spec), reach: reach(spec), regions: regions(spec),
+      bearings: Object.keys(spec.slots).filter((slot) => spec.slots[slot]!.kind === 'bearing'),
+    };
+    plans.set(spec, plan);
+  }
   return plan;
 }
 
@@ -149,6 +160,9 @@ export function runFor(car: CarState, kit: CarContent, tell: (incident: Incident
     if (found === undefined) throw new Error(`A ${spec.name} has no slot '${slot}'`);
     return found;
   };
+  // A car from an old save has never been on the loop.
+  if (car.live.ride === undefined) Object.assign(car.live, offTheRoad());
+  car.live.controls.steer ??= 0;
   const plan = planOf(spec);
   const run: CarRun = {
     car,

@@ -25,6 +25,21 @@ test('whatever is wrong, everybody can say something that helps', () => {
   }
 });
 
+test('"in every bend" comes from bends, and "when I stop" from stopping', () => {
+  const brought = (cause: string) => {
+    const { signs: [first] } = witness('hayri', cause);
+    return { kind: first!.noise?.kind, when: first!.when };
+  };
+  const [boot, pipe, tin] = [brought('boot_roller'), brought('hanger_broken'), brought('loose_tin')];
+  assert.deepEqual([boot.kind, boot.when[0]], ['clunk', 'bends']);
+  assert.equal(pipe.kind, 'clunk');
+  assert.ok(pipe.when.includes('bumps') && pipe.when.includes('stopping') && !pipe.when.includes('bends'), pipe.when.join(' '));
+  assert.deepEqual([tin.kind, tin.when[0]], ['rattle', 'speed']);
+  // Late sparks make no noise a customer would notice first. It is slow to start, and it is tired.
+  assert.ok(witness('hayri', 'points_worn').signs.some(({ what }) => what === 'flat'));
+  assert.ok(witness('hayri', null).signs.every(({ what }) => what !== 'flat'));
+});
+
 test('they are wrong the way they are', () => {
   const said = (who: string) => gist(witness(who, 'belt_slack')).impression!;
   const noise = witness('hayri', 'belt_slack').signs[0]!.noise!;

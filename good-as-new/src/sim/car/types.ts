@@ -25,6 +25,10 @@ export type CauseId = string;
 export type DriverId = string;
 /** Whoever does something to a car: 'you', 'zeyno', 'cengiz', the owner. */
 export type Who = string;
+/** Something that can lie about in a car without being a part of it: a bottle, a spanner. */
+export type ThingId = string;
+/** A stretch of the loop with a name, such as `cobbles`. */
+export type PlaceId = string;
 
 export type Fluid = 'coolant' | 'oil' | 'fuel' | 'brake';
 
@@ -130,6 +134,25 @@ export interface RegionSpec {
   where: string;
   /** Where drips land next, null for the ground. */
   below: RegionId | null;
+  /** If something can lie there. */
+  shelf?: ShelfSpec;
+}
+
+/** A place where things that don't belong there come to lie. */
+export interface ShelfSpec {
+  /** The metal they knock against. */
+  node: NodeId;
+  /** Metres from side to side and from front to back. */
+  wide: number;
+  long: number;
+  /** How much harder than the body it shakes. Thin tin does, a floor with a carpet doesn't. */
+  shakes: number;
+  /** 0 bare metal, 1 thick carpet. */
+  soft: number;
+  /** Where something lands that gets over the edge, null for the road, and how fast it has to be for that, in m/s. */
+  edge?: { to: RegionId | null; over: number };
+  /** What turns in here. */
+  turns?: SlotId;
 }
 
 export interface CylinderSpec {
@@ -177,6 +200,8 @@ export interface EngineSpec {
   filter: SlotId;
   intake: SlotId;
   vacuum: SlotId;
+  /** The cylinder nearest to where the vacuum pipe goes in, counted from 1. It gets most of what leaks. */
+  leaksInto: number;
   points: SlotId;
   timing: SlotId;
 }
@@ -227,6 +252,54 @@ export interface ExhaustSpec {
   gasket: SlotId;
   silencer: SlotId;
   tail: NodeId;
+  /** What it hangs from, and how much of its weight each of them carries. */
+  hangers: readonly { slot: SlotId; carries: number }[];
+  /** kg of pipe and silencer. */
+  mass: number;
+  /** Metres it can swing up and along before it meets something, and the metal it meets. */
+  room: { up: number; along: number };
+  meets: NodeId;
+}
+
+/** One axle with what stands on it. All numbers are for both of its wheels together. */
+export interface AxleSpec {
+  /** kg of the wheels and what moves with them. */
+  mass: number;
+  /** N/m of the springs, and N per m/s of the dampers. */
+  spring: number;
+  damper: number;
+}
+
+/** What makes the body lean, nod and bounce. */
+export interface RideSpec {
+  front: AxleSpec;
+  rear: AxleSpec;
+  /** N/m of two tyres. */
+  tyres: number;
+  /** Metres from axle to axle, and of the centre of gravity over the road. */
+  base: number;
+  high: number;
+  /** Nm for each radian it leans, and for each radian a second. */
+  leans: number;
+  sways: number;
+  /** Metres from the line it leans about up to the centre of gravity. */
+  arm: number;
+  /** kg m² it takes to make it lean. */
+  inertia: number;
+  /** Metres: the smallest circle its rear axle can draw. */
+  circle: number;
+}
+
+/** A sheet of tin that is screwed on. Tight, nothing on the road makes it answer. Loose, it has a note of its own. */
+export interface TinSpec {
+  slot: SlotId;
+  /** What shakes it: the strokes of the engine, or the wheel it turns with. */
+  by: 'engine' | 'wheel';
+  /** Beats per turn of the crank or the wheel. */
+  beats: number;
+  /** Hz at which it rings when it hangs by a thread, and by how much each share of a hold raises that. */
+  rings: number;
+  holds: number;
 }
 
 export interface RoadSpec {
@@ -241,6 +314,7 @@ export interface RoadSpec {
   clutch: SlotId;
   /** Nm a good clutch carries. */
   carries: number;
+  ride: RideSpec;
 }
 
 export interface CarSpec {
@@ -260,6 +334,7 @@ export interface CarSpec {
   electric: ElectricSpec;
   exhaust: ExhaustSpec;
   road: RoadSpec;
+  tins: readonly TinSpec[];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -305,7 +380,82 @@ export interface Material {
   };
 }
 
-/** Breaks a car in one believable way, a little different each time. It only ever damages parts. */
+/** Something that rolls or slides about in a car. */
+export interface ThingSpec {
+  /** With its article: 'a bottle'. */
+  name: string;
+  kg: number;
+  /** Share of its weight it takes to move it: hardly any for what rolls, a lot for what is dragged. */
+  drag: number;
+  /** 0 like a rag, 1 like glass. */
+  hard: number;
+  /** Metres. What rolls turns once in about three times this, and 0 only slides. */
+  across: number;
+  /** Whoever owns one of these scratches a letter into it. */
+  signed?: true;
+}
+
+/** What a road is made of. */
+export type Surface = 'asphalt' | 'concrete' | 'cobbles' | 'grass';
+
+export interface SurfaceSpec {
+  /** Metres by which it goes up and down: from stone to stone, and over a few metres. */
+  short: number;
+  long: number;
+  /** Newtons it takes to roll over it, for each newton of weight. */
+  rolls: number;
+  /** Share of its weight a car can brake or turn with. */
+  grips: number;
+  /** How hard it shakes a car, against an ordinary road. */
+  shakes: number;
+}
+
+export interface RoadPoint {
+  /** Metres, Y up, in the space of the street. */
+  at: readonly [x: number, y: number, z: number];
+  /** From edge to edge. */
+  wide: number;
+  surface: Surface;
+  /** km/h at which people here take it. */
+  pace: number;
+}
+
+/** A point of the line a car keeps to. `left` and `right`: metres of road beside it. */
+export interface LanePoint {
+  at: readonly [x: number, y: number, z: number];
+  left: number;
+  right: number;
+  surface: Surface;
+  pace: number;
+}
+
+export interface Lane {
+  points: readonly LanePoint[];
+  /** Metres between two points. The last is followed by the first. */
+  step: number;
+  /** Metres along it where each place begins and ends. */
+  places: Record<PlaceId, { from: number; to: number }>;
+  /** Single sharp edges. */
+  bumps: readonly { at: number; long: number; high: number }[];
+  /** Metres along it to the line at the traffic light. */
+  light: number;
+}
+
+/** A road that ends where it begins. */
+export interface Loop {
+  /** Its middle, for whoever builds what stands along it. */
+  points: readonly RoadPoint[];
+  step: number;
+  /** What stands in the middle of the roundabout. */
+  island: { at: readonly [x: number, y: number, z: number]; radius: number };
+  /** One way round, and the other. */
+  lanes: readonly [Lane, Lane];
+  /** Where somebody is who is there, in words. `bends` is wherever else it goes round. */
+  places: Record<PlaceId, string>;
+  surfaces: Record<Surface, SurfaceSpec>;
+}
+
+/** Breaks a car in one believable way, a little different each time. It only damages parts, or leaves something lying in it. */
 export type Cause = (car: CarState, roll: Rng) => void;
 
 /** One stretch of a journey. */
@@ -316,6 +466,8 @@ export interface Leg {
   speed: number;
   /** Metres up per metre forward. */
   slope: number;
+  /** What it is paved with, if that isn't asphalt. */
+  surface?: Surface;
 }
 
 /** How somebody lives with a car. */
@@ -345,8 +497,10 @@ export interface CarContent {
   cars: Record<ModelId, CarSpec>;
   kinds: Record<KindId, KindSpec>;
   materials: Record<MaterialId, Material>;
+  things: Record<ThingId, ThingSpec>;
   causes: Record<CauseId, Cause>;
   drivers: Record<DriverId, Driver>;
+  loop: Loop;
   /** Puts what a test shows into a sentence or two. */
   describe: (seen: Observation) => string;
   /**
@@ -423,9 +577,14 @@ export interface Grime {
 
 /** Something in the car that isn't part of it. */
 export interface Stranger {
-  what: string;
+  what: ThingId;
   where: RegionId;
   whose: Who | null;
+  /** Metres to the right, to the back and up from the middle of where it lies, and how fast it moves that way. */
+  at: [number, number, number];
+  goes: [number, number, number];
+  /** How loud it struck something last, fading. */
+  knock: number;
 }
 
 export interface LogLine {
@@ -454,15 +613,33 @@ export interface Controls {
   brake: number;
   /** The knob: 0 in, 1 pulled out. */
   choke: number;
-  /** 0 is neutral. */
+  /** 0 is neutral, -1 reverse. */
   gear: number;
   handbrake: boolean;
   lights: boolean;
+  /** The steering wheel: -1 all the way to the left, 1 to the right. */
+  steer: number;
+}
+
+/** What whoever drives is asking for. Their hands and feet do the rest: clutch, gears, keeping to the lane. */
+export interface Hold {
+  /** 0 to 1. */
+  gas: number;
+  brake: number;
+  /** 1 as far to the right as one would at this speed, -1 to the left. At 0 the car keeps to its lane by itself. */
+  steer: number;
+  /** 1 pedal down: it only rolls. */
+  clutch: number;
+  /** A gear for whoever wants to change by hand, null for whoever doesn't. */
+  gear: number | null;
+  engine: boolean;
 }
 
 /** What somebody at the wheel is trying to do. Their hands and feet are the `controls`. */
 export interface AtTheWheel {
-  wish: 'nothing' | 'start' | 'idle' | 'rev' | 'drive' | 'stop';
+  wish: 'nothing' | 'start' | 'idle' | 'rev' | 'drive' | 'stop'
+    /** On the loop, after what `hold` asks for. */
+    | 'road';
   /** For `rev` turns a minute, for `drive` km/h. */
   aim: number;
   /** Seconds spent on this attempt, attempts so far, and what the foot has learned. */
@@ -500,6 +677,59 @@ export interface Mean {
   mixture: number;
   /** 0 all cylinders alike, 1 one of them does nothing. */
   uneven: number;
+}
+
+/** Where a car is on the loop. Its place is that of the middle of its rear axle. */
+export interface OnTheRoad {
+  /** 1 the way the loop is told, -1 the other way round. */
+  way: 1 | -1;
+  /** Metres along its lane. */
+  along: number;
+  /** Metres right of the middle of its lane. */
+  aside: number;
+  /** Radians its nose points to the left of where the lane goes. */
+  nose: number;
+  /** Metres it has driven since it set out. */
+  driven: number;
+  /** Seconds the traffic light still shows red. */
+  red: number;
+  /** How far into turning round: 0 not at all, then one number for each time it goes forward or back. */
+  turning: number;
+  /** Seconds into a change of gear, 0 when there is none, and the gear it is going to be. */
+  shifts: number;
+  into: number;
+}
+
+/** The body over one axle, and the wheels under it: metres from where they rest, and metres a second. */
+export interface Bounce {
+  body: number;
+  rises: number;
+  wheels: number;
+  jumps: number;
+  /** m/s² the body is thrown up with. */
+  bump: number;
+}
+
+/** How the body lies on its springs, and what whoever sits in it feels. */
+export interface Ride {
+  front: Bounce;
+  rear: Bounce;
+  /** Radians its right side hangs lower than its left, and a second. */
+  roll: number;
+  rolls: number;
+  /** m/s² to the right and forward. */
+  sway: number;
+  surge: number;
+}
+
+/** The exhaust on its hangers: metres up and forward from where it hangs, and metres a second. */
+export interface Swing {
+  up: number;
+  rises: number;
+  along: number;
+  goes: number;
+  /** How loud it hit something last, fading. */
+  knock: number;
 }
 
 /** The machine in motion. Whatever one step needs from the step before is in here. */
@@ -565,6 +795,17 @@ export interface LiveState {
   /** Kilometres at which general wear was last added up. */
   worn: number;
   dice: number;
+  /** Null for a car that isn't on the loop. */
+  road: OnTheRoad | null;
+  hold: Hold;
+  /** What is under its wheels. */
+  under: Surface;
+  ride: Ride;
+  pipe: Swing;
+  /** A finger or a thumb that stays on something. */
+  finger: SlotId | null;
+  /** Soapy water on something, for so many seconds more. */
+  soap: { slot: SlotId; left: number } | null;
 }
 
 export interface CarState {

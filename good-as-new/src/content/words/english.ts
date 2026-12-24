@@ -93,6 +93,8 @@ export function when(at: When | 'sometimes', place: string | null): string {
     always: 'all the time', start: 'when it starts', cold: "while it's cold", warm: "once it's warm", lights: 'with the lights on',
     revs: 'when I put my foot down', hill: 'uphill', road: 'on the open road', standing: "when I'm standing still",
     rain: 'when it rains', sometimes: 'now and then',
+    bends: 'in every bend', bumps: 'over every bump', stopping: 'whenever I stop or set off', speed: 'at one speed and no other',
+    lifting: 'when I take my foot off',
   }[at];
 }
 
@@ -103,6 +105,7 @@ export function where(at: When | 'sometimes', place: string | null): string {
     always: 'on the road', start: 'as soon as it started', cold: 'just after I set off', warm: 'when it was good and hot',
     lights: 'with the lights on', revs: 'when I put my foot down', hill: 'on the hill', road: 'out on the open road',
     standing: 'at the crossing', rain: 'in the rain', sometimes: 'on the road',
+    bends: 'in a bend', bumps: 'on a bad road', stopping: 'at the light', speed: 'on the way', lifting: 'when I took my foot off',
   }[at];
 }
 
@@ -113,7 +116,7 @@ export const smells: Record<Smell, string> = {
 /** "And there's …" */
 export const signs: Record<SignKind, string> = {
   noise: 'a noise', start: 'trouble with the starting', steam: 'steam', thirst: 'missing water', smell: 'a smell',
-  limp: 'a kind of shaking', lamp: 'a red lamp', died: 'the time it stopped',
+  limp: 'a kind of shaking', flat: 'no strength in it', lamp: 'a red lamp', died: 'the time it stopped',
 };
 
 /** "I turn the key and …" */

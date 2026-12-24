@@ -15,7 +15,9 @@
 import type { Stock } from './types.ts';
 
 /** Whenever it does it, except now and then. */
-const KNOWN_WHEN = ['cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain'] as const;
+const KNOWN_WHEN = [
+  'cold', 'warm', 'start', 'lights', 'revs', 'always', 'hill', 'road', 'standing', 'rain', 'bends', 'bumps', 'stopping', 'speed', 'lifting',
+] as const;
 /** "Always all the time" is no answer. */
 const NOT_ALWAYS = KNOWN_WHEN.filter((when) => when !== 'always');
 
@@ -140,6 +142,22 @@ export const fikret: Stock = {
       "{noise} | When I'm standing at the rank, and then they all turn round and look. #rank",
       "{noise} | When I'm waiting. And I wait a lot.",
     ] },
+    { if: { when: 'bends' }, say: [
+      "{noise} | Every time I turn, and a taxi does nothing but turn.",
+      '{noise} | In the bends. On the straight, not a word.',
+    ] },
+    { if: { when: 'bumps' }, say: [
+      '{noise} | Over every hole, and I know all of them by name. #joke',
+      '{noise} | Bad road, it does it. Good road, nothing.',
+    ] },
+    { if: { when: 'stopping' }, say: [
+      "{noise} | When I stop, and when I set off, so that's my whole day. #joke",
+      '{noise} | When I brake. Once, and then again when I go.',
+    ] },
+    { if: { when: 'speed' }, say: [
+      "{noise} | At one speed, and of course that's the one I drive.",
+      '{noise} | Faster and it stops. Slower and it stops. Explain that.',
+    ] },
     { if: { when: 'rain' }, say: [
       "When it rains, and when it rains they all want a taxi, so… | {noise}",
       "{noise} | In the rain. Dry, nothing.",
@@ -245,6 +263,16 @@ export const fikret: Stock = {
     "It jumps about, {when}. | Everything that was on the dashboard is on the floor now, my papers, everything.",
     'It has no pull, {when}. | The bus overtook me. The BUS.',
     'It shakes, {when}. | Is that dangerous?',
+  ],
+  'telling.flat': [
+    { if: { back: true }, mood: 'quiet', say: [
+      'It has no pull, {when}. | Nothing shakes, it just stays behind.',
+      "It's flat again, {when}. | I took the short fares.",
+      "It doesn't pull, {when}. | They look at their watches in the back. #passenger",
+    ] },
+    "It doesn't pull, {when}. | And it runs like silk, so explain that to me.",
+    "It's got no legs, {when}. | A lorry overtook me, and he was carrying another lorry. #joke",
+    "It's flat, {when}. | I put my foot down, and we discuss it. #joke",
   ],
   'telling.lamp': [
     "There's a red lamp, {when}. | I put a sticker over it, and now the sticker lights up. #joke",

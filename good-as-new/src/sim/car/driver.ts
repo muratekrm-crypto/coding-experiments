@@ -4,6 +4,7 @@
  * how much pedal for so many revs. What the machine does with that is its own business.
  */
 import { clamp, line } from '../num.ts';
+import { atTheWheel } from '../drive/wheel.ts';
 import type { CarRun } from './run.ts';
 
 /** Seconds on the key before giving it a rest, seconds of rest, and attempts before giving up. */
@@ -31,6 +32,7 @@ export function drive(run: CarRun, dt: number): void {
     return;
   }
   controls.choke = chokeFor(car.heat.engine);
+  if (wheel.wish === 'road') return onTheRoad(run, dt);
   if (!live.running || controls.key === 'start') return crankIt(run);
   if (wheel.wish === 'start') {
     wheel.wish = 'idle';
@@ -39,6 +41,31 @@ export function drive(run: CarRun, dt: number): void {
   }
   if (wheel.wish === 'idle') controls.throttle = 0;
   else hold(run, dt);
+}
+
+/** m/s from which the wheels turn an engine faster than any starter. */
+const ROLLS = 2.5;
+
+/** The same hands and feet, on the loop. The key is one more thing one can do on the way. */
+function onTheRoad(run: CarRun, dt: number): void {
+  const { live } = run;
+  const { wheel, controls, hold } = live;
+  atTheWheel(run, dt);
+  if (!hold.engine) {
+    controls.key = 'off';
+    return;
+  }
+  if (live.running && controls.key !== 'start') return;
+  if (!live.running && Math.abs(live.speed) > ROLLS && controls.key !== 'start') {
+    controls.key = 'on';
+    return;
+  }
+  controls.clutch = 1;
+  crankIt(run);
+  // Whoever has given up has given up. The next turn of the key is somebody's decision.
+  if (wheel.wish !== 'nothing') return;
+  Object.assign(wheel, { wish: 'road', tries: 0 });
+  hold.engine = false;
 }
 
 /** Key, listen, let go. Again, if it didn't. */

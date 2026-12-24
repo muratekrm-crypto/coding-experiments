@@ -18,6 +18,7 @@ function clatter(run: CarRun, slot: SlotId): number {
   if (!tappet.fitted) return 0;
   const dry = 0.35 * (1 - oilFilm(run));
   const play = tappet.adjust + dry - RIGHT;
+  if (play <= 0) return 0;
   return clamp(play / 0.5) ** 0.8 * (1 - 0.85 * within(run, 'oil', 'hush')) * (1 - 0.9 * mend(run, slot, 'hush'));
 }
 
