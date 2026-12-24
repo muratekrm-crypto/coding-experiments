@@ -4,7 +4,15 @@
  * is a soft shine that does not depend on the colour of the skin; dark skin lives from it.
  */
 export const skinShader = /* glsl */ `
+/** Blood swallows green and blue, whatever skin it runs under: coral below a light one, deep red brown below a dark one. */
+vec3 blood(vec3 skin) {
+  return vec3(skin.r, skin.g * vec2(0.4, 0.25));
+}
+
 vec3 skin(Surface s, Light l, Room room) {
+  // The table knows one red for everybody; here it becomes that of this skin.
+  float warmth = clamp(vGrain.z > 2.5 ? vTone.y : vUv.x, 0.0, 1.0) * vGrain.y;
+  s.ink += s.skin * warmth * (blood(vInk) - vSecond);
   // A face right under a lamp is lit, not burnt.
   room.bright = min(room.bright, 1.05) / (1.0 + 0.8 * max(room.here - 0.7, 0.0) * (1.0 - uDay));
   float facing = clamp(dot(s.normal, s.view), 0.02, 1.0);

@@ -33,6 +33,8 @@ interface Errand {
   /** Metres under and over the grip that a hand has between two boards. */
   low: number;
   high: number;
+  /** How much only the tips of the fingers get there, 0 to 1. */
+  tips: number;
   /** On a counter, with nothing above it: one leans over it. */
   isOver: boolean;
   /** Coins come out of the hand from then until then, in seconds after `at`. */
@@ -148,13 +150,28 @@ const RETURNS = 0.28;
 const WAITS = 2.5;
 /** Radians: how far shoulders turn and a back bends for a hand. */
 const TWISTS = 0.5;
-const LIFTS = 0.55;
+const LIFTS = 0.8;
 const BENDS = 0.5;
 /** And how far a back leans to the other side, so that this shoulder gets higher. */
-const LEANS = 0.4;
+const LEANS = 0.5;
 /** Metres: how far hips go over the toes, and heels rise. */
 const OVER = 0.12;
 const TOES = 0.075;
+/**
+ * What is higher than that is worth a step: hips go so many metres further, the right foot with them, a little over the floor, and
+ * so much stays between the belly and the shelf.
+ */
+const STEP = { hips: 0.14, foot: 0.2, high: 0.035, near: 0.2 };
+/**
+ * Whoever reaches no higher takes a thing so many metres over its foot. If that is not low enough, only the tips of the fingers
+ * get there: they point up, in radians, and draw it out by its front, which is so far before the middle of the grip and from the palm.
+ */
+const FOOT = 0.035;
+const TIPPED = { up: 1.1, front: 0.05, palm: 0.075 };
+/** A shoulder rises by this part of its height with all of the above; metres that a hand that lies flat is away from the wrist, and that tips bring. */
+const RISES_BY = 0.13;
+const LIES = 0.07;
+const BRINGS = 0.12;
 /** Part of the way from elbow to wrist at which the basket hangs, and how thick the arm is there. */
 const HANGS = { part: 0.72, thick: 0.036 };
 /** From the floor of the basket to the underside of its grips: the socket `hang` of art/props/basket.py. */
@@ -190,6 +207,8 @@ export class Hands {
   readonly load = new Load();
   /** Of somebody small, as they stand in the room. The arms of all others are long enough for a counter. */
   short: Reach | null = null;
+  /** How high this arm reaches, whoever it is. */
+  reach: Reach | null = null;
   /** In the room: what is held is measured against these. */
   readonly right = new Matrix4();
   readonly left = new Matrix4();
@@ -301,7 +320,7 @@ export class Hands {
   }
 
   /** What it has just begun with. */
-  get last(): Readonly<Pick<Errand, 'kind' | 'grip' | 'out' | 'isOver'>> | null {
+  get last(): Readonly<Pick<Errand, 'kind' | 'grip' | 'out' | 'isOver' | 'tips'>> | null {
     return this.errands.at(-1) ?? null;
   }
 
@@ -316,7 +335,7 @@ export class Hands {
     const { hand, at, seen: start } = act;
     let { target } = act;
     if (!hand) return;
-    const errand: Errand = { kind: hand, act, start, there: at, at, ends: at + STAYS + LEAVES, isEmpty: false, from: null, much: 0, size: ORDINARY, thing: new Matrix4(), grip: new Vector3(), out: new Vector3(), low: 0, high: 0, isOver: false, counts: { from: 0, until: 0 }, items: [], picks: start, had: 0 };
+    const errand: Errand = { kind: hand, act, start, there: at, at, ends: at + STAYS + LEAVES, isEmpty: false, from: null, much: 0, size: ORDINARY, thing: new Matrix4(), grip: new Vector3(), out: new Vector3(), low: 0, high: 0, tips: 0, isOver: false, counts: { from: 0, until: 0 }, items: [], picks: start, had: 0 };
     const { errands, load } = this;
     const held = load.in('right');
     if (errands.length > 2) errands.shift();
@@ -363,8 +382,13 @@ export class Hands {
     const { turn: facing, free } = thing ?? { turn: heading + Math.PI, free: 0.3 };
     errand.size = { w, h, d };
     errand.thing.makeRotationY(facing).setPosition(target.x, target.y, target.z);
-    const { x, y, z } = gripOn(errand.size);
-    errand.grip.set(x, y, z).applyMatrix4(errand.thing);
+    const { x, y: usual, z } = gripOn(errand.size);
+    errand.grip.set(x, usual, z).applyMatrix4(errand.thing);
+    // Whoever is short takes it further down, by its foot if need be, and with the tips of the fingers after that.
+    const short = this.reach && !errand.isOver ? Math.max(0, errand.grip.y - this.reach.shoulder * (1 + RISES_BY) - this.reach.arm + LIES) : 0;
+    const y = usual - Math.min(Math.max(0, usual - FOOT), short);
+    errand.grip.y += y - usual;
+    errand.tips = Math.min(1, (short - (usual - y)) / BRINGS);
     errand.out.set(Math.sin(facing), 0, Math.cos(facing));
     errand.low = y;
     errand.high = h + free - y;
@@ -544,6 +568,14 @@ export class Hands {
     palm.set(Math.cos(yaw), -0.12, -Math.sin(yaw));
     puppet.handTurn('r', fingers, palm, turn);
 
+    usually.copy(turn);
+    const tips = errand.tips * (isBack ? 1 - soft(Math.min(1, (now - at) / 0.25)) : 1);
+    if (tips > 0) {
+      const up = pitch + (TIPPED.up - pitch) * tips;
+      fingers.set(Math.sin(yaw) * Math.cos(up), Math.sin(up), Math.cos(yaw) * Math.cos(up));
+      puppet.handTurn('r', fingers, palm.addScaledVector(outward, -0.8 * tips), turn);
+      goal.addScaledVector(outward, TIPPED.front * tips).addScaledVector(fingers, -TIPPED.palm * tips);
+    }
     if (!errand.isOver) this.lean(puppet, amount);
     // The elbow hangs, but not into a counter.
     if (errand.isOver) elbow.set(-1, -0.3, -0.35);
@@ -553,11 +585,12 @@ export class Hands {
     if (!isBack) {
       // Where the thing will be in the hand, if it is there as it should be.
       const { grasp } = this.load;
-      hand.compose(grip, q1.copy(turnBack).invert().multiply(turn), ONE);
+      hand.compose(grip, q1.copy(turnBack).invert().multiply(usually), ONE);
       own.copy(hand).invert().multiply(thing);
       if (kind === 'take') {
         grasp.own.copy(own);
         grasp.thing.copy(thing);
+        grasp.tips = errand.tips;
         grasp.until = at + 0.15;
       } else {
         // It is given back as it will stand.
@@ -824,8 +857,12 @@ export class Hands {
     const flatly = Math.max(0.05, Math.hypot(goal.x - shoulder.x, goal.z - shoulder.z));
     if (above > 0) {
       const high = Math.min(1, above / 0.2) * amount;
-      const hips = high * Math.min(OVER, (gap * 0.8 * Math.hypot(above, flatly)) / flatly);
-      puppet.leanOver((hips * (goal.x - shoulder.x)) / flatly, -hips * 0.06, (hips * (goal.z - shoulder.z)) / flatly);
+      const hips = high * Math.min(OVER + STEP.hips, Math.max(0.05, goal.z - STEP.near), (gap * 0.8 * Math.hypot(above, flatly)) / flatly);
+      const steps = Math.max(0, hips - OVER) / STEP.hips;
+      const [aheadX, aheadZ] = [(goal.x - shoulder.x) / flatly, (goal.z - shoulder.z) / flatly];
+      // Off the floor on the way there and on the way back.
+      step.set(aheadX * steps * STEP.foot, 4 * amount * (1 - amount) * Math.min(1, steps * 4) * STEP.high, aheadZ * steps * STEP.foot);
+      puppet.leanOver(hips * aheadX, -hips * 0.06, hips * aheadZ, step);
       gap = Math.max(0, puppet.missing('r', goal, turn) + 0.02);
       puppet.turnAll(index.clavicle_r as number, q1.setFromAxisAngle(AHEAD, -high * Math.min(LIFTS, gap * 5)));
       gap = Math.max(0, puppet.missing('r', goal, turn) + 0.01);
@@ -845,14 +882,16 @@ export class Hands {
     if (gap <= 0) return;
     const [dx, dz] = [goal.x - shoulder.x, goal.z - shoulder.z];
     const flat = Math.max(0.05, Math.hypot(dx, dz));
-    const bend = amount * Math.min(BENDS, (gap * Math.hypot(flat, goal.y - shoulder.y)) / flat / 0.4);
+    // Under something high a bent back would only take the shoulder down.
+    const most = above > 0 ? Math.min(BENDS, (flat * BENDS) / Math.max(0.05, goal.y - shoulder.y)) : BENDS;
+    const bend = amount * Math.min(most, (gap * Math.hypot(flat, goal.y - shoulder.y)) / flat / 0.4);
     v1.set(dz / flat, 0, -dx / flat);
     turnBy(puppet, index.spine_01 as number, q1.setFromAxisAngle(v1, bend * 0.6));
     turnBy(puppet, index.spine_02 as number, q1.setFromAxisAngle(v1, bend * 0.4));
     // And what is still missing, the hips do.
     gap = puppet.missing('r', goal, turn) + 0.005;
-    if (above <= 0 || gap <= 0) return;
-    const more = amount * Math.min(0.05, gap * 1.6);
+    if (gap <= 0) return;
+    const more = amount * Math.min(above > 0 ? 0.05 : 0.1, gap * 1.6, flat);
     puppet.leanOver((more * dx) / flat, 0, (more * dz) / flat);
   }
 
@@ -1119,8 +1158,9 @@ const LEFT = new Vector3(1, 0, 0);
 const AHEAD = new Vector3(0, 0, 1);
 const ONE = new Vector3(1, 1, 1);
 const [v1, v2, v3, goal, outward, way, fingers, palm, elbow, from, is, ends] = Array.from({ length: 12 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
-const [q1, q2, q3, turn, turnBack, thumbUp] = Array.from({ length: 6 }, () => new Quaternion()) as [Quaternion, Quaternion, Quaternion, Quaternion, Quaternion, Quaternion];
+const [q1, q2, q3, turn, usually, turnBack, thumbUp] = Array.from({ length: 7 }, () => new Quaternion()) as [Quaternion, Quaternion, Quaternion, Quaternion, Quaternion, Quaternion, Quaternion];
 const v4 = new Vector4();
+const step = new Vector3();
 const [toPerson, toRoom, hand, own, whole] = [new Matrix4(), new Matrix4(), new Matrix4(), new Matrix4(), new Matrix4()];
 /** Back to front, and halfway there on the left. */
 const ROUND = new Matrix4().makeRotationY(Math.PI);

@@ -6,7 +6,7 @@
   "eyes": 1.62,
   "skin": "clay",
   "brows": "ink",
-  "iris": "walnut",
+  "iris": "cocoa",
   "head": {
     "odd": -0.7, "flush": 0.75, "width": 1.02, "height": 1.03, "crown": 0.4, "square": 2.3, "jaw": 1.05, "chin": 1.0, "cheeks": 0.4, "nose": "round",
     "nose_out": 1.1, "ears": 1.05, "eye": 1.05, "eye_gap": 1.0, "lid": 30, "bags": 1.0, "brow": 1.4, "brow_arch": 0.8, "mouth": 1.1, "age": 0.3
@@ -25,7 +25,7 @@
   "posture": { "spine_02": [2, 0, 0], "spine_03": [3, 0, 0], "neck": [4, 0, 0], "head": [-7, 0, 0], "clavicle_l": [0, 0, -5], "upperarm_l": [0, 0, 4] },
   "idle": "idle_3",
   "walk": "walk_easy",
-  "fine": 1010,
+  "fine": 990,
   "wear": [
     { "part": "jumper", "inks": ["apricot", "oat", "oat"], "fine": 1000, "with": { "ease": 0.03, "hem": 0.8, "belt": 0.06 } },
     { "part": "trousers", "inks": ["navy", "sky"], "pattern": "denim", "fine": 560, "with": { "turn_up": 0.075, "bottom": 0.064 } },

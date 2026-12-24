@@ -7,15 +7,21 @@ import type { Body, Gesture, GestureKind } from '../../sim/state/people';
 import type { Unit } from '../../sim/state/goods';
 import { chance } from './manner';
 
-export const SCENES = ['line', 'crowd', 'gestures', 'eight', 'legs', 'shelf'] as const;
+export const SCENES = ['line', 'crowd', 'gestures', 'eight', 'legs', 'shelf', 'faces'] as const;
 export type SceneName = (typeof SCENES)[number];
 
 export interface SceneOptions {
   /** Metres per second, for whoever walks. */
   speed?: number;
-  /** Who plays, where only one does, and with what in the left hand. */
+  /** Who plays, where only one does, and with what in the left hand. `commuter_cape#2,1` has the second and the first choice of the two rows of `vary`. */
   look?: string;
   carries?: 'basket' | 'bag';
+  /** `gestures`: metres between the rows, so that one can look at somebody from the side. */
+  apart?: number;
+  /** `faces`: where somebody stands, and which way they look. */
+  x?: number;
+  z?: number;
+  heading?: number;
 }
 
 /** A small play: who is in it, from where it is best seen, and what happens in every tick. */
@@ -103,14 +109,14 @@ const makers: Record<SceneName, Maker> = {
     };
   },
 
-  gestures(bodies, { look }) {
+  gestures(bodies, { look, apart = 0 }) {
     const kinds: [GestureKind, number, Gesture['target']][] = [
       ['reach', 0.9, { x: 0, y: 1.72, z: 0.55 }], ['reach', 0.7, { x: 0, y: 1.1, z: 0.55 }], ['reach', 1.2, { x: 0, y: 0.25, z: 0.5 }], ['put', 0.6, null], ['pay', 2.4, { x: 0, y: 0.95, z: 0.55 }],
       ['talk', 3, null], ['wave', 2, null], ['sigh', 1.5, null], ['look', 1.2, null], ['kneel', 3, null],
       ['sign', 0.8, { x: -0.05, y: 0.95, z: 0.55 }], ['receive', 0.9, { x: -0.05, y: 1.1, z: 0.5 }], ['nod', 1.1, null], ['point', 1.5, { x: 0, y: 0.93, z: 0.6 }], ['shake', 0.9, null],
       ['sweep', 3.5, null],
     ];
-    kinds.forEach((_, k) => add(bodies, { look: look ?? (LOOKS[k % 2] as string), x: 2 + k * 0.95, z: 2, mood: 0.2, hands: { left: k < 4 ? { kind: 'basket', goods: [] } : null, right: null } }));
+    kinds.forEach((_, k) => add(bodies, { look: look ?? (LOOKS[k % 2] as string), x: 2 + k * 0.95, z: 2 + (k % 3) * apart, mood: 0.2, hands: { left: k < 4 ? { kind: 'basket', goods: [] } : null, right: null } }));
     return {
       camera: { pos: [9.2, 1.6, 11.3], look: [9.2, 0.85, 2], fov: 49 },
       lead(tick) {
@@ -183,6 +189,13 @@ const makers: Record<SceneName, Maker> = {
         if (part === 39) turn++;
       },
     };
+  },
+
+  faces(bodies, { look, x = 6.4, z = -2.95, heading = Math.PI }) {
+    // Where customers stand while they pay: the window is behind them, and we are the clerk. With other numbers anywhere else.
+    add(bodies, { x, z, heading, ...(look ? { look } : {}) });
+    const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+    return { camera: { pos: [x + sin * 0.95, 1.6, z + cos * 0.95], look: [x, 1.5, z], fov: 40 }, lead() {} };
   },
 };
 

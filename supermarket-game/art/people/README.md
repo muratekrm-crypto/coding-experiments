@@ -5,7 +5,7 @@ Everybody in Ternsea is made here: bodies and heads are modelled as soft volumes
     python art/people/build.py                      everybody, every clip; checks budgets, writes the pack and tests/art/people.json
     python art/people/build.py --only halloran --out /tmp/greet.wasm
     python art/people/show.py line /tmp/line.png all          pictures, see below
-    npx vitest run tests/art/people.test.mjs         feet that slide, hands that miss, broken weights
+    npx vitest run tests/art/people*                 feet that slide, hands that miss, broken weights, cloth that flies
 
 `python` is one with `art/requirements.txt` (`$SC_PYTHON`). Finished parts are kept in `art/.cache` (or `$SC_CACHE`) by what they are made from, so a second build takes seconds.
 
@@ -25,7 +25,7 @@ While you try things out, a recipe may lie anywhere: all commands take a path th
     python art/people/show.py line    page.png all                       side by side, 8 m away, and once more as black shapes
     python art/people/show.py strip   page.png halloran walk_easy reach_high:90:shelf+packet pay@0,24,40,56:-35:counter
 
-Many people come on one page. **`--draft` first**: a picture takes seconds and needs no render slot, but has no shadows. Without it Cycles draws in a light like that of the shop, as soon as a slot is free. `--far` shows the light version, `--px 400` larger pictures, `--yaws=-28,12` other sides, `--mouth grin` another face. The words of a strip are clip@frames:yaw:props, all but the clip may be left out; `show.py --help` lists the props.
+Many people come on one page. **`--draft` first**: a picture takes seconds and needs no render slot, but has no shadows. Without it Cycles draws in a light like that of the shop, as soon as a slot is free. `--far` shows the light version, `--px 400` larger pictures, `--yaws=-28,12` other sides, `--mouth grin` another face, `--lids 1` closed eyes, `--above 35` children as the player sees them. The words of a strip are clip@frames:yaw:props, all but the clip may be left out; `show.py --help` lists the props.
 
 What counts in the end is the game: `?stage=furniture&show=people`, face at 1.5 m, whole figure at 3 and at 9 m, at 9 and at 21 o'clock.
 
@@ -83,7 +83,7 @@ A recipe lists `wear` from the skin outwards. Every garment fits every body and 
 | `dress` (cloth, collar, belt) | `neck`, `sleeves`, `low`, `hem`, `flare`, `belt`, `buttons`, `pockets` |
 | `skirt` (cloth, waistband, buttons) | `hem`, `flare`, `pleats`: how many, 0 for soft folds; `buttons`, `pockets`; `under`: the height up to which something else hides it |
 | `pinafore` (cloth, straps, buttons) | `hem`, `flare` |
-| `cape` (cloth, collar and hood, buttons) | `hem` before and behind, `sides` over the hands, `folds`, `hood` |
+| `cape` (cloth, collar and hood, buttons), a bell of oilskin with sleeves | `hem`, `room` at the hem, `wide` round the wrists, `folds`, `hood`. Arms stand off from it by themselves (`OFF`) |
 | `trousers` (cloth, turn-up) | `bottom`: 0.056 to the shoe, 0.50 shorts; `turn_up`, `crease`, `wide` |
 | `legs` (socks, rims and plaster) | `socks`: `[left, right]`, two heights, 0 for none; `stockings`; `scab`: a plaster on the left knee |
 | `shoe`, `boot` (upper, sole, laces or rim) | `high`, `laces`, `toe`; for boots `mat`: `leather`, `rubber`, and `rim`. Trousers go into boots that are higher than 0.22 |
@@ -100,6 +100,12 @@ A recipe lists `wear` from the skin outwards. Every garment fits every body and 
 - Everything is modelled on the **average body in the rest pose**; the build widens it afterwards. What must not widen (a button, a hem) says so in its weights.
 - Cloth is one layer with two sides. Hems and cuffs are folded over, so it looks thick. Skin under cloth is left out, so a garment has to cover what it promises.
 - Colour slots: 1 cloth with its pattern (inks 1 and 2), 2 the second cloth, 3 buttons and trim. The first detail coordinate of skin is warmth.
+- **Blood is no colour of its own.** Warmth says how much of it shows, `blood` in `src/render/look/skin.ts` makes its red from the ink of the skin (less green, much less blue): coral under a light one, deep red brown under a dark one. The drafts here use the same rule (`person.py`, `paint`). A new skin needs nothing but its ink. More than about 0.8 on the nose is a clown.
+- **Eyes, lids and the fold.** A lid is a shell of skin round the eyeball with dark lashes along its edge, thin towards both corners; above it lies a still `fold`, the crease. `lid` in a recipe says how far the open eye goes; how far the lid has to turn to cover all of it, `head.py` works out (`shut`) and the pack carries it, so nobody sets it. `--lids 0.5` and `--lids 1` in `show.py` show looking down and closed eyes. Look at both for every new head.
+- **Irises are dark**: `soot`, `walnut`, `cocoa` for most. The build refuses a light one for strangers, and in a dark face for everybody. Light eyes are a gift for one person who is known for them (`lind`).
+- **Curls are rolls**, as they come off the curlers: closed, round, with the grain of the hair going round each of them. Grain that runs over a lump like lines on a map looks carved.
+- **Wide clothes hold the arms off the body** (`OFF` in `wardrobe.py`, degrees). What hangs over an arm needs a sleeve: cloth that follows an arm without having one becomes a wing as soon as the hand goes up. `tests/art/people-wear.test.mjs` looks for that in every clip, and for hems, hands and closed lids.
+- **Nobody is too short for a board.** Clips are made for the average; `src/render/people/hands.ts` does the rest: hips, a step of the right foot, shoulder, side, toes, a lower grip, and in the end only the tips of the fingers. A new body needs nothing for it, but `tests/people/hands.test.mjs` tries the top and the lowest board with everybody.
 - **Clips are keys on readable channels**: where a hand goes, where the eyes look, on which leg the weight lies. A hand that touches the own body needs `touch`, a hand that takes something `reach`, or it will only fit the average. Hands that never let go in a loop, of a broom or later of a mop or a trolley, have a `reach` that begins before the clip and ends after it, as in `sweep`: then the game plays the whole body, and nothing else bends the back.
 - The **light version** starts at about 9 m, throws the shadow for both, and lies a few millimetres inside the near one (`sunk` in `cloth.py`).
 - No random numbers and no time: the same recipe gives the same bytes.

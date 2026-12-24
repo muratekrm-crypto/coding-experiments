@@ -10,7 +10,6 @@ from body import SHOULDER, WRIST
 from cloth import Dress, Part, is_far, join, onto, patch, round_arm, round_trunk, sew
 from gowns import buttoned, hanging, waistband
 from items import rod
-from rot import rz
 from volume import Stack, gradient, ramp
 
 COAT = [  # height, half width, half depth, middle
@@ -88,52 +87,54 @@ def jacket(fine=980, hem=0.785, front='open', low=1.080, lapel=0.052, collar=(0.
     return coat(fine, hem, front, low, lapel, collar, buttons=buttons, pockets=pockets, breast=breast, flare=flare, folds=folds, ease=ease, waist=waist, sleeve=sleeve, **more)
 
 
-CAPE = [  # height, half width, half depth, middle: one bell over trunk and arms that hang
-    (0.460, 0.356, 0.264, 0.004), (0.600, 0.344, 0.242, 0.000), (0.780, 0.326, 0.216, -0.004), (0.940, 0.306, 0.192, -0.007), (1.070, 0.284, 0.166, -0.009), (1.170, 0.258, 0.142, -0.010),
-    (1.245, 0.219, 0.119, -0.014), (1.295, 0.160, 0.099, -0.018), (1.330, 0.106, 0.080, -0.020), (1.360, 0.073, 0.067, -0.021),
+CAPE = [  # height, half width, half depth, middle: a bell that begins under the arms
+    (0.440, 0.352, 0.292, 0.003), (0.560, 0.330, 0.268, 0.001), (0.700, 0.297, 0.236, -0.001), (0.820, 0.265, 0.207, -0.003), (0.940, 0.231, 0.178, -0.005), (1.050, 0.198, 0.150, -0.005),
+    (1.130, 0.177, 0.131, -0.005), (1.200, 0.165, 0.117, -0.006), (1.255, 0.150, 0.102, -0.011), (1.305, 0.111, 0.081, -0.017), (1.350, 0.067, 0.063, -0.020),
 ]
 cape_stack = Stack(CAPE)
 
 
-def cape(fine=900, hem=0.560, sides=0.715, room=0.0, folds=1.0, buttons=4, hood=1.0, mat='cloth'):
-    """A rain cape: one bell of cloth over trunk and arms, closed at the throat, with a hood that lies on the back. The hands
-    look out at the sides, where it ends at `sides`; before and behind it hangs down to `hem`. room: metres wider. It is cut for arms that hang, and `_spread` then lifts it with those of the rest pose."""
-    def shape(p, _):
+def cape(fine=1050, hem=0.545, room=0.0, folds=1.0, buttons=5, hood=1.0, sleeve=WRIST - 0.036, wide=0.060, mat='cloth'):
+    """A rain cape with sleeves, as half the harbour wears it: oilskin in one wide bell from the shoulders to the thigh, with
+    a hood that lies on the back. The sleeves are as wide as the rest of it, `wide` metres of room round the wrist, so arms may
+    go wherever they like and the bell hangs on. room: metres wider at the hem. Arms stand off from it: `wardrobe.OFF`."""
+    def shape(p, ease):
         a = np.abs(np.arctan2(p[:, 0], p[:, 2] + 0.01))
-        down = np.clip((1.240 - p[:, 1]) / 0.54, 0, 1.2)
+        down = np.clip((1.150 - p[:, 1]) / 0.54, 0, 1.2)
         wave = np.cos(6.4 * a + 0.9 * np.sin(1.7 * a + 0.5) - 0.8 * (p[:, 1] - 0.6)) * ramp(a, 0.25, 0.75)
-        return cape_stack(p, room * down + folds * 0.0170 * wave * down)
-    f = wardrobe.torso(0.030, 0.0, 0.0, over=None, folds=0.0, throat=0.0210, shape=shape)
+        return cape_stack(p, ease - 0.026 + room * down + folds * 0.0170 * wave * down)
+    arm = (0.031, 0.043, wide)
+    f = wardrobe.top(0.026, 0.0, 0.0, arm, end=sleeve, over=None, folds=0.55, stack=0.0, throat=0.0210, shape=shape)
+    trunk, tube = wardrobe.torso(0.026, over=None, folds=0.0, throat=0.0210, shape=shape), wardrobe.sleeve(*arm, folds=0.0, end=sleeve)
+
+    def on_sleeve(p):
+        """Positive on the sleeves: they end where they meet the bell, far from the body."""
+        q = np.abs(p) * [1, 1, 0] + p * [0, 0, 1]
+        return np.minimum((q[:, 0] - SHOULDER[0]) * 0.86 - (q[:, 1] - SHOULDER[1]) * 0.51 - 0.004, trunk(q) - tube(q))
     y0, slope = wardrobe.beside_neck(0.030), (0.48, 0.12)
-    cuts = [(lambda p: hem + (sides - hem) * ramp(np.abs(p[:, 0]), 0.10, 0.31) - p[:, 1], (0.0060, 0.034)), (wardrobe.neckline(y0, slope, 0.0210), None)]
-    parts = [sew(f, (-0.02, hem - 0.06, -0.32), (0.44, 1.42, 0.32), 0.0095, fine / 2, cuts=cuts, region=lambda c: np.zeros(len(c), int), dress=(Dress(round_trunk, mat),)),
+    cuts = [(wardrobe.above(hem, 0.02), (0.0060, 0.034)), (wardrobe.end_of_sleeve(sleeve), (0.0060, 0.050)), (wardrobe.neckline(y0, slope, 0.0210), None)]
+    parts = [sew(f, (-0.02, hem - 0.05, -0.36 - room), (0.64, 1.42, 0.36 + room), 0.0090, fine / 2, cuts=cuts, seams=[on_sleeve], region=lambda c: on_sleeve(c) > 0,
+                 dress=(Dress(round_trunk, mat), Dress(round_arm, mat)), wish=wardrobe.finer_at_elbow(sleeve)),
              wardrobe.collar(f, 0.030, 0.040, 0.052, gap=0.10, spread=0.30, lift=0.0070, slot=1, off=0.0040, y=y0, slope=slope, front=0.80, thick=0.0055, steps=9, beside=0.72, mat=mat)]
     ys = np.concatenate([[1.322, 1.292], np.linspace(1.22, hem + 0.004, 4 if is_far() else 7)])
     parts.append(lip(f, np.stack([np.full(len(ys), 0.026), ys, 0 * ys], 1), 0.026, 0.0042))
     if not is_far():
-        parts += buttoned(f, np.linspace(1.285, 0.86, buttons), 0.008, 0.0105, lift=0.0030, sides=8)
+        parts += buttoned(f, np.linspace(1.285, hem + 0.16, buttons), 0.008, 0.0105, lift=0.0030, sides=8)
+        parts += _pockets(f, 'flap', 0.850, True)
     if hood:
         parts.append(_hood(f, hood, mat))
-    return _spread(join(*parts))
+    return _bell(join(*parts), on_sleeve)
 
 
-def _spread(part, hangs=30):
-    """Cloth that lies round arms that hang, `hangs` degrees below those of the rest pose: its sides go with the upper arms,
-    the middle and most of the hem with the trunk, and this undoes what the joints will do to it."""
-    v, n = part.v, part.n
-    left = np.where(v[:, 0] < 0, -1.0, 1.0)[:, None]
-    q, m = v * np.hstack([left, np.ones((len(v), 2))]), n * np.hstack([left, np.ones((len(v), 2))])
-    # What hangs from below the elbow stays behind when an arm goes up. Otherwise the whole side would stand like a wing.
-    share = ramp(q[:, 0], 0.070, 0.215) * (1 - 0.45 * ramp(SHOULDER[1] - q[:, 1], 0.32, 0.64))
-    turn = np.eye(3) + share[:, None, None] * (rz(-hangs) - np.eye(3))
-    back = np.linalg.inv(turn)
-    q = np.einsum('pij,pj->pi', back, q - share[:, None] * (SHOULDER - rz(-hangs) @ SHOULDER))
-    m = np.einsum('pij,pj->pi', back, m)
-    w = weights.field(np.clip(v, [-0.07, 0.0, -9.0], [0.07, 9.0, 9.0]), skirt=1.0) * (1 - share[:, None])
-    for side, on in (('l', left[:, 0] > 0), ('r', left[:, 0] < 0)):
-        w[on, weights.J[f'upperarm_{side}']] += share[on]
-    part.v, part.n = q * np.hstack([left, np.ones((len(v), 2))]), m * np.hstack([left, np.ones((len(v), 2))]) / np.linalg.norm(m, axis=1, keepdims=True)
-    part.w = w
+def _bell(part, on_sleeve):
+    """Cloth that stands off the body: what lies outside the sleeves is weighed as if it lay on the trunk, or it would take
+    itself for a piece of the arm and go up with it like a wing."""
+    v = part.v
+    near = np.minimum(np.abs(v[:, 0]), 0.140)
+    trunk = v.copy()
+    trunk[:, 0] = np.sign(v[:, 0]) * (np.abs(v[:, 0]) + (near - np.abs(v[:, 0])) * ramp(1.215 - v[:, 1], 0.0, 0.070))
+    on = ramp(on_sleeve(v), -0.034, 0.012)[:, None]
+    part.w = weights.field(v, skirt=1.0) * on + weights.field(trunk, skirt=1.0) * (1 - on)
     return part
 
 

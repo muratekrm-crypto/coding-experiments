@@ -41,7 +41,7 @@ const HEEL = { behind: 0.052, above: 0.004 };
 /** So far a body rises over its toes when an arm is too short. */
 const TIPTOE = 0.06;
 /** The sine of the angle from the floor to the ankle, seen from the toes, when a foot stands on them as high as it can. */
-const STEEP = 0.93;
+const STEEP = 0.96;
 /** Limbs are never stretched further than this part of their length. */
 const STRAIGHT = 0.9985;
 const UP = new Vector3(0, 1, 0);
@@ -50,8 +50,12 @@ const AHEAD = new Vector3(0, 0, 1);
 const NOTHING = new Vector3();
 /** Radians by which closed fingers and thumbs bend: art/people/clips/act.py. */
 const CURL = { first: 1.361, second: 1.466, thumb: 0.768, thumbOut: 0.07, thumbIn: 0.454 };
-/** Radians from an open lid to a closed one, from the same place. */
+/**
+ * Radians from an open lid to a closed one, as clips have it. Lids that only sink a little do so on every face alike; from
+ * a share of `SINKS` on they go down all the way, which is farther for wide eyes. `shut` in art/people/person.py does the same.
+ */
 const LID = 1.082;
+const SINKS = 0.55;
 
 const list = <T>(count: number, make: () => T) => Array.from({ length: count }, make);
 
@@ -441,10 +445,11 @@ export class Puppet {
     for (const side of SIDES) this.bendLeg(side);
   }
 
-  /** Moves the hips over feet that stay where they are. */
-  leanOver(x: number, y: number, z: number): void {
+  /** Moves the hips over feet that stay where they are; only the right one may take a step, by `foot`. */
+  leanOver(x: number, y: number, z: number, foot: Vector3 = NOTHING): void {
     const { body } = this;
     for (const side of SIDES) this.legs[side].goal.copy(body.places[this.legs[side].end] as Vector3);
+    this.legs.r.goal.addScaledVector(foot, this.rises);
     const middle = body.places[0] as Vector3;
     middle.x += x * this.rises;
     middle.y += y * this.rises;
@@ -635,12 +640,25 @@ export class Puppet {
   moveFace(lidLeft: number, lidRight: number, upLeft: number, upRight: number, frown: number, jaw: number): void {
     const { index, body: { turns } } = this;
     (turns[index.jaw as number] as Quaternion).multiply(q1.setFromAxisAngle(LEFT, jaw));
-    (turns[index.lid_l as number] as Quaternion).multiply(q1.setFromAxisAngle(LEFT, Math.max(-0.5, lidLeft) * LID));
-    (turns[index.lid_r as number] as Quaternion).multiply(q1.setFromAxisAngle(LEFT, Math.max(-0.5, lidRight) * LID));
+    this.closeLid(index.lid_l as number, lidLeft);
+    this.closeLid(index.lid_r as number, lidRight);
     q1.set(0, 0, Math.sin(-frown / 2), Math.cos(frown / 2)).multiply(q2.setFromAxisAngle(LEFT, -upLeft));
     (turns[index.brow_l as number] as Quaternion).multiply(q1);
     q1.set(0, 0, Math.sin(frown / 2), Math.cos(frown / 2)).multiply(q2.setFromAxisAngle(LEFT, -upRight));
     (turns[index.brow_r as number] as Quaternion).multiply(q1);
+  }
+
+  /** Adds to what the clip does with a lid, which turns about one axis of the head. */
+  private closeLid(lid: number, more: number): void {
+    const { index, body: { turns }, figure: { own, shut } } = this;
+    const head = turns[index.head as number] as Quaternion;
+    const { x, w } = q1.copy(head).conjugate().multiply(turns[lid] as Quaternion);
+    const { x: hangX, w: hangW } = own[lid] as Quaternion;
+    const hangs = 2 * Math.atan2(hangX, hangW);
+    const part = (2 * Math.atan2(x, w) - hangs) / LID + Math.max(-0.5, more);
+    const down = Math.min(1, Math.max(0, (part - SINKS) / (1 - SINKS)));
+    const all = hangs + Math.min(1, part) * LID + (shut - hangs - LID) * down * down * (3 - 2 * down);
+    (turns[lid] as Quaternion).copy(head).multiply(q1.setFromAxisAngle(LEFT, all));
   }
 
   /* ------------------------------------------------------------------ result */

@@ -6,7 +6,7 @@
   "eyes": 1.69,
   "skin": "cocoa",
   "brows": "ink",
-  "iris": "oak",
+  "iris": "soot",
   "head": {
     "odd": 0.8, "flush": 0.55, "width": 0.94, "height": 1.1, "depth": 0.98, "crown": 0.5, "square": 2.5, "jaw": 0.96, "chin": 1.0, "chin_out": 0.003,
     "cheeks": 0.1, "hollow": 0.6, "age": 0.4, "ridge": 0.5, "nose": "broad", "nose_out": 1.0, "nose_long": 0.95, "ears": 1.05, "eye": 1.0, "eye_gap": 0.98,
@@ -26,7 +26,7 @@
   "posture": { "spine_01": [5, 0, 0], "spine_02": [3, 0, 0], "neck": [5, 0, 0], "head": [-9, 0, 0] },
   "idle": "idle_1",
   "walk": "walk_brisk",
-  "fine": 1010,
+  "fine": 880,
   "wear": [
     { "part": "shirt", "inks": ["milk", "milk", "oat"], "fine": 100 },
     { "part": "coat", "inks": ["oat", "oat", "walnut"], "fine": 460, "with": { "front": "open", "belt": 0.038, "pockets": "welt", "waist": -0.012, "hem": 0.4, "flare": 0.02 } },

@@ -33,10 +33,19 @@ def load(name):
 
 
 def shaped(r):
-    """A recipe whose build and posture are written out: those of its `base`, with its own numbers in place of the common ones."""
+    """A recipe whose build and posture are written out: those of its `base`, with its own numbers in place of the common ones,
+    and arms that make room for what is worn."""
     own = r.get('build', {})
     base = json.load(open(os.path.join(SPECS, 'builds.json')))[own['base']] if 'base' in own else {}
-    return {**r, 'build': {'scale': {**base.get('scale', {}), **own.get('scale', {})}}, 'posture': {**base.get('posture', {}), **r.get('posture', {})}}
+    posture = {**base.get('posture', {}), **r.get('posture', {})}
+    off = max([wardrobe.OFF.get(w['part'], 0) for w in r['wear']], default=0)
+    if off:
+        for side, m in (('l', 1), ('r', -1)):
+            arm = f'upperarm_{side}'
+            if side == 'l' or arm in posture:           # the right side follows the left
+                bend, turn, lean = posture.get(arm, (0, 0, 0))
+                posture[arm] = [bend, turn, lean + m * off]
+    return {**r, 'build': {'scale': {**base.get('scale', {}), **own.get('scale', {})}}, 'posture': posture}
 
 
 def changed(r, change):
@@ -139,11 +148,17 @@ def _face(numbers, hat=None, ears=True):
     parts += [e, e.flipped()]
     if not far:
         parts += [fixed(*h.spark(side), 'paper', 0, 'head') for side in (1, -1)]
-    v, t, n = h.lid(*((6, 1) if far else (8, 2)))
-    l = fixed(v, t, n, 'skin', 1, 'lid_l', np.stack([np.full(len(v), 0.30), v[:, 1]], 1))
-    l.open[:] = 0.8
-    l.open[:9] = 0.5
+    v, t, n, openness, closed, lashes = h.lid(6 if far else 8)
+    l = fixed(v, t, n, 'skin', 1, 'lid_l', np.stack([h.warmth(closed) + 0.16, v[:, 1]], 1))
+    l.open[:] = openness
+    if lashes.any():
+        l.mat[np.unique(t[lashes])] = [MATERIALS.index('rubber'), 0, 0, 0]
     parts += [l, l.flipped()]
+    if not far:
+        v, t, n, openness = h.fold()
+        f = fixed(v, t, n, 'skin', 1, 'head', np.stack([h.warmth(v), v[:, 1]], 1))
+        f.open[:] = openness
+        parts += [f, f.flipped()]
     v, t, n = h.brow(4 if far else 5)
     b = fixed(v, t, n, 'hair', 2, 'brow_l', np.stack([v[:, 1], v[:, 0]], 1))
     parts += [b, b.flipped()]
@@ -313,6 +328,7 @@ class Person:
             self.build.scale[body.RIG[j]] = self.build.scale[body.RIG['head']]
         self.posture = r.get('posture', {})
         self.resting = r.get('resting', {})
+        self.lids = None                # what the clip says, or for all it says: 0 as they hang, 1 closed
         self.parts = []
         for o in orders(r):
             p = o.make(far)
@@ -322,10 +338,14 @@ class Person:
     def triangles(self):
         return {n: len(p.t) for n, p, _, _, _ in self.parts}
 
+    def settled(self, world):
+        """The turns of a clip with the posture and the resting face of this person."""
+        return shut(express(self.resting, stoop(self.posture, world)), self.resting, self.head.shut, self.lids)
+
     def shape(self, world, pelvis):
         """All parts posed: (name, part, look, points, normals)."""
         from rig import deform
-        world = express(self.resting, stoop(self.posture, world))
+        world = self.settled(world)
         m = self.build.matrices(world[None], np.asarray(pelvis, float)[None])[0]
         out = []
         for name, p, look, k, w in self.parts:
@@ -381,6 +401,25 @@ def express(resting, world):
     return out
 
 
+#: Degrees from open to closed as clips have it. Lids that only sink a little do so on every face alike; from a share of
+#: SINKS on they go down all the way, which is farther for wide eyes. `closeLid` in src/render/people/puppet.ts does the same.
+LID, SINKS = 62.0, 0.55
+
+
+def shut(world, resting, far, lids=None):
+    """Closes the lids of somebody whose lids turn `far` radians until they are closed."""
+    out = world.copy()
+    for s in 'lr':
+        i, hangs = body.RIG[f'lid_{s}'], np.radians(resting.get(f'lid_{s}', 0))
+        head = world[..., body.RIG['head'], :, :]
+        own = np.swapaxes(head, -1, -2) @ world[..., i, :, :]
+        part = (np.arctan2(own[..., 2, 1], own[..., 1, 1]) - hangs) / np.radians(LID) if lids is None else np.full(own.shape[:-2], float(lids))
+        more = np.clip((part - SINKS) / (1 - SINKS), 0, 1)
+        turn = hangs + np.minimum(part, 1) * np.radians(LID) + (far - hangs - np.radians(LID)) * more * more * (3 - 2 * more)
+        out[..., i, :, :] = head @ np.stack([rx(np.degrees(a)) for a in np.ravel(turn)]).reshape(own.shape)
+    return out
+
+
 def standing(**more):
     """A plain standing pose, hands relaxed."""
     from rig import local_to_world
@@ -403,7 +442,7 @@ def ground(shape):
 def paint(stage, shape, at=(0, 0, 0), mouth='rest', turn=0.0):
     """Puts a posed person on the stage."""
     import mouth as drawn
-    from look import linear
+    from look import TABLE, linear
     from rot import ry
     m = ry(turn)
     at = np.asarray(at, float)
@@ -423,7 +462,8 @@ def paint(stage, shape, at=(0, 0, 0), mouth='rest', turn=0.0):
             kind = MATERIALS[mk]
             if kind == 'skin':
                 w = np.clip(uv[:, :1], 0, 1)
-                col = linear(ink(slot)) * (1 - 0.62 * w) + linear('coral') * 0.62 * w
+                own = linear(ink(slot))
+                col = own * (1 - 0.62 * w) + own[[0, 1, 1]] * [1, 0.4, 0.25] * 0.62 * w           # `blood` in src/render/look/skin.ts
                 stage.add(name, b, a, c, colour=col * (0.55 + 0.45 * op[:, None]), rough=0.55)
             elif kind == 'eye':
                 own = ink(slot) if slot else 'ink'
@@ -438,4 +478,4 @@ def paint(stage, shape, at=(0, 0, 0), mouth='rest', turn=0.0):
                 stage.add(name, b, a, c, material=stage.mats['metal' + ink(slot)])
             else:
                 cloth = look.pattern if look.pattern and slot == 1 else GAME[kind]
-                stage.add(name, b, a, c, material=stage.fabric(cloth, ink(slot), ink(2)), uv=uv, colour=np.repeat(0.5 + 0.5 * op[:, None], 3, 1))
+                stage.add(name, b, a, c, material=stage.fabric(cloth, ink(slot) if slot else TABLE[cloth]['ink'], ink(2)), uv=uv, colour=np.repeat(0.5 + 0.5 * op[:, None], 3, 1))

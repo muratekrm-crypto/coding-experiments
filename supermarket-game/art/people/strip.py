@@ -4,14 +4,14 @@ import copy
 import numpy as np
 
 import body
-from person import Person, express, ground, paint, stoop
+from person import Person, ground, paint
 from rot import ry
 
 
 GRIP = np.array([-0.030, -0.088, 0.0])         # middle of a closed left hand, in the axes of the hand
 HEEL = -0.052                                  # where the heel touches the floor, behind the ankle
 TIPTOE = 0.060                                 # so far a body rises over its toes when an arm is too short
-STEEP = 0.93                                   # and no foot stands steeper on its toes than this
+STEEP = 0.96                                   # and no foot stands steeper on its toes than this
 
 
 def fit(person, clip, shift=(0, 0, 0)):
@@ -19,7 +19,7 @@ def fit(person, clip, shift=(0, 0, 0)):
     hands that go to a place in the room. shift: how far the real place is from the one the clip was made for.
     Returns the clip with the turns and the way of the pelvis of this person."""
     own = copy.copy(clip)
-    own.world = express(person.resting, stoop(person.posture, clip.world)).copy()
+    own.world = person.settled(clip.world)
     keep_feet(person, clip, own)
     if clip.meta.get('touch'):
         keep_touch(person, clip, own)

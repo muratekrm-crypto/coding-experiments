@@ -17,8 +17,10 @@ describe('a hop', () => {
   it('is not needed for what an arm can reach', () => {
     const child = { shoulder: 0.8, arm: 0.38 };
     expect(lacksTo(0.9, 0.45, child)).toBe(0);
-    expect(lacksTo(1.35, 0.45, child)).toBeGreaterThan(0.2);
-    expect(lacksTo(3, 0.45, child)).toBeLessThan(0.5);
+    expect(lacksTo(1.45, 0.45, child)).toBeGreaterThan(0.1);
+    // The tips of the fingers get further.
+    expect(lacksTo(1.45, 0.45, child, 1)).toBeLessThan(lacksTo(1.45, 0.45, child));
+    expect(lacksTo(3, 0.45, child)).toBeLessThan(0.6);
     expect(hopAt(0, 0)).toBe(0);
   });
 });

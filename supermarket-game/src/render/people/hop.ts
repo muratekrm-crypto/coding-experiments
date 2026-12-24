@@ -5,13 +5,16 @@
  */
 import type { Cast, Figure } from './cast';
 
-/** Metres that a shoulder rises with toes and a bent back, and that the hips go ahead of the feet. */
+/** Metres that a shoulder rises over a counter, the part of its height by which it does so under a board, and metres that the hips go ahead of where somebody stands, with a step. */
 const RISES = 0.11;
-const AHEAD = 0.12;
+const STRETCHES = 0.24;
+const AHEAD = 0.22;
 /** Metres that the middle of a held thing is away from the wrist. */
 const HAND = 0.07;
+/** And that the tips of the fingers get further up. */
+const TIPS = 0.06;
 /** Metres of a hop, at most, and what is not worth one. */
-const HOPS = 0.42;
+const HOPS = 0.56;
 const LEAST = 0.03;
 /** Half of what falls, in metres per second squared: a hop takes as long as it must. */
 const FALLS = 4.9;
@@ -35,9 +38,9 @@ export function reachOf({ rig: { joints, parents, at } }: Pick<Cast, 'rig'>, { l
   return { shoulder, arm: ((limbs[lower]?.length() ?? 0) + (limbs[hand]?.length() ?? 0)) * 0.97 + HAND };
 }
 
-/** Metres that lack to something `y` above the floor and `flat` away from the shoulder. */
-export function lacksTo(y: number, flat: number, { shoulder, arm }: Reach): number {
-  const over = y - shoulder - RISES - Math.sqrt(Math.max(0, arm * arm - Math.max(0, flat - AHEAD) ** 2));
+/** Metres that lack to something `y` above the floor and `flat` away from the shoulder. `tips` is how much of it the tips of the fingers do. */
+export function lacksTo(y: number, flat: number, { shoulder, arm }: Reach, tips = 0): number {
+  const over = y - TIPS * tips - shoulder * (1 + STRETCHES) - Math.sqrt(Math.max(0, arm * arm - Math.max(0, flat - AHEAD) ** 2));
   return over > LEAST ? Math.min(HOPS, over) : 0;
 }
 

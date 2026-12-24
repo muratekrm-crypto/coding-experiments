@@ -58,7 +58,9 @@ export function createLooks(people: Record<string, Pick<Person, 'kind' | 'vary'>
   return {
     of({ id, person, look }, others) {
       if (person && person in people) return { who: person, choice: [] };
-      if (look in people) return { who: look, choice: [] };
+      // For stages and pictures: `commuter_cape`, or with its choices `commuter_cape#2,1`.
+      const [who = '', choice] = look.split('#');
+      if (who in people) return { who, choice: choice?.split(',').map(Number) ?? [] };
       const known = given.get(id);
       if (known) return known;
       const chosen = chosenBy(id, look, others);

@@ -327,10 +327,11 @@ def mop(head, fine=640, wild=1.0, long=1.0, full=1.0):
         locks.append(s.lock([(w + 180, a, 0.004), (w, 86, 0.014 * full), (w, 0.5 * (a + b), 0.013 * full), (w + 10 * wild, b, 0.008 * full)], [0.014, 0.0205, 0.0195, 0.0100], 3))
     # the one that stands up
     locks.append(s.lock([(150, 70, 0.006), (168, 76, 0.017 * wild + 0.003), (205, 80, 0.032 * wild)], [0.0105, 0.0090, 0.0028], 3))
-    cap = s.cap(0.0030, 0.0068 * full, [(-180, -36), (-152, -36), (-126, -30), (-108, -18), (-98, -6), (-90, -1), (-82, -4), (-76, -8), (-70, 6), (-60, 22), (-40, 34), (0, 40), (40, 34),
+    # Thick enough that one never looks into a hole between two tufts.
+    cap = s.cap(0.0030, 0.0105 * full, [(-180, -36), (-152, -36), (-126, -30), (-108, -18), (-98, -6), (-90, -1), (-82, -4), (-76, -8), (-70, 6), (-60, 22), (-40, 34), (0, 40), (40, 34),
                                         (60, 22), (70, 6), (76, -8), (82, -4), (90, -1), (98, -6), (108, -18), (126, -30), (152, -36), (180, -36)], rough=2.0)
-    under = union(0.0034, *locks)
-    f = lambda p: smin(under(p), cap(p), 0.006)
+    under = union(0.0045, *locks)
+    f = lambda p: smin(under(p), cap(p), 0.009)
     return f if fine is None else _finish(head, f, (-0.19, 1.36, -0.26), (0.19, 1.94, 0.23), fine, half=False, grain=s)
 
 
@@ -377,8 +378,9 @@ def bob(head, fine=720, long=0.0, parting=0.030, fringe=0.0, full=1.0, flip=0.0,
 
 
 def curls(head, fine=800, size=1.0, full=1.0, line=0.0):
-    """Curls, each a ball of its own on a layer of short hair. size: of the balls; full: how far they stand off. line: degrees
-    the hairline has gone back."""
+    """Curls as they come off the curlers: short fat rolls on a layer of short hair, whose strands go round them. size: of the
+    rolls; full: how far they stand off. line: degrees the hairline has gone back. `fine` is for the hair below; the rolls
+    are as round as they have to be."""
     s = Scalp(head)
     way, low = zip(*[(-180, -30), (-140, -30), (-112, -20), (-98, -4), (-88, 6), (-76, 2), (-66, 18), (-40, 40 + line), (0, 46 + line), (40, 40 + line), (66, 18), (76, 2), (88, 6), (98, -4), (112, -20), (140, -30), (180, -30)])
     cap = s.cap(0.0030, 0.0040 + (0.0200 if is_far() else 0.0090) * full, list(zip(way, low)))
@@ -387,42 +389,65 @@ def curls(head, fine=800, size=1.0, full=1.0, line=0.0):
     if is_far():
         lumps = lambda p: cap(p) - 0.0040 * np.sin(p[:, 0] * 130) * np.sin(p[:, 1] * 130 + 1) * np.sin(p[:, 2] * 130)
         return _finish(head, lumps, (-0.19, 1.36, -0.26), (0.19, 1.94, 0.23), fine, half=False)
-    n = int(round(84 / size ** 1.7))
-    hat, balls = _hat['on'], []
-    for i in range(n):
-        up = np.degrees(np.arcsin(1 - 2 * (i + 0.5) / n))
-        w = (i * 137.508 + 180) % 360 - 180
-        above = up - np.interp(w, way, low)
-        if above < 5:
-            continue
-        near = min(1, above / 24)
-        r = 0.0345 * size * (1 + 0.10 * np.sin(2.4 * i)) * (0.70 + 0.30 * near)
-        c = s.at(w, up, 0.010 * full * near - 0.46 * r + 0.004 * np.sin(5.1 * i + 1))
+    n = int(round(56 / size ** 1.7))
+    hat, rolls = _hat['on'], []
+    places = [((i * 137.508 + 180) % 360 - 180, np.degrees(np.arcsin(1 - 2 * (i + 0.5) / n))) for i in range(n)]
+    # one row lies along the forehead
+    front = [(w, np.interp(w, way, low) + 4 + 2 * np.sin(2.1 * w)) for w in np.array([-61, -38, -14, 11, 36, 60]) * (1 if size < 1.2 else 1.1)]
+    places = [(w, up) for w, up in places if up - np.interp(w, way, low) > (18 if abs(w) < 70 else 5)] + front
+    for i, (w, up) in enumerate(places):
+        near = min(1, (up - np.interp(w, way, low)) / 24)
+        r = 0.0395 * size * (1 + 0.08 * np.sin(2.4 * i)) * (0.70 + 0.30 * near)
+        c = s.at(w, up, 0.010 * full * near - 0.46 * r + 0.003 * np.sin(5.1 * i + 1))
         if hat and hat.beyond(c[None])[0] < 0.4 * r:
             continue
-        balls.append((c, r, i))
-    base = _finish(head, cap, (-0.17, 1.36, -0.25), (0.17, 1.92, 0.22), max(fine - 21 * len(balls), 90), half=False)
-    return join(base, *[_ball(c, r, c - s.c, 0.7 * i) for c, r, i in balls]).hold('head')
+        rolls.append((c, r, _axes(c - s.c, 0.75 * np.sin(1.9 * i + 0.6) if near > 0.4 else 0.35 * np.sin(1.9 * i)), i))
+    parts = [_finish(head, cap, (-0.17, 1.36, -0.25), (0.17, 1.92, 0.22), fine, half=False)]
+    for c, r, axes, i in rolls:
+        p = _roll(c, r, axes, 0.031 * i)
+        # What lies deep in its neighbours or in the hair below is left out.
+        deep = np.minimum(np.min([_inside(p.v, *o) for o in rolls if o[3] != i], axis=0), cap(p.v) + 0.001)
+        p.t = p.t[(deep[p.t] > -0.0012).any(1)]
+        parts.append(p.compact() if len(p.t) else nothing())
+    return join(*parts).hold('head')
 
 
-def _ball(c, r, out, turn):
-    """The outer half of a curl, a little wound up."""
-    sides, rings = 7, [0.0, 0.62, 1.22]
+#: Half the length and half the width of a roll, against half its height.
+ROLL = np.array([1.26, 0.98, 1.0])
+
+
+def _axes(out, lean):
+    """Along a roll, across it, and out of the head. It lies level when lean is 0."""
     z = out / np.linalg.norm(out)
     x = np.cross([0.0, 1.0, 0.0], z)
     x = x / np.linalg.norm(x) if np.linalg.norm(x) > 1e-6 else np.array([1.0, 0.0, 0.0])
     y = np.cross(z, x)
-    n = [z[None]]
+    return np.stack([np.cos(lean) * x + np.sin(lean) * y, np.cos(lean) * y - np.sin(lean) * x, z])
+
+
+def _inside(p, c, r, axes, _):
+    """How far places are from the surface of a roll, about."""
+    return (np.linalg.norm((p - c) @ axes.T / ROLL, axis=1) - r) * 0.98
+
+
+def _roll(c, r, axes, at, sides=9, rings=(0.0, 0.47, 0.90, 1.28)):
+    """The outer half of a curl."""
+    n = [np.array([[0.0, 0.0, 1.0]])]
     for k, a in enumerate(rings[1:]):
-        w = 2 * np.pi * (np.arange(sides) + 0.5 * k) / sides + turn
-        n.append(np.sin(a) * (np.cos(w)[:, None] * x + np.sin(w)[:, None] * y) + np.cos(a) * z)
-    n = np.concatenate(n)
+        w = 2 * np.pi * (np.arange(sides) + 0.5 * k) / sides
+        n.append(np.stack([np.sin(a) * np.cos(w), np.sin(a) * np.sin(w), np.full(sides, np.cos(a))], 1))
+    u = np.concatenate(n)
     j, i = np.arange(sides), (np.arange(sides) + 1) % sides
-    t = [np.stack([0 * j, 1 + j, 1 + i], 1), np.stack([1 + j, 1 + sides + j, 1 + i], 1), np.stack([1 + i, 1 + sides + j, 1 + sides + i], 1)]
-    flat = (n - z * (n @ z)[:, None]) @ np.stack([x, y], 1)
-    uv = np.stack([np.arctan2(flat[:, 1], flat[:, 0]) * 0.008 + 0.013 * turn, np.linalg.norm(flat, axis=1) * r], 1)
-    p = Part(c + n * r * np.array([1.0, 0.92, 1.0]), np.concatenate(t), n, uv, 'hair', 1)
-    p.open[:] = 0.45 + 0.55 * np.clip(n @ z, 0, 1)
+    t = [np.stack([0 * j, 1 + j, 1 + i], 1)]
+    for k in range(len(rings) - 2):
+        a, b = 1 + k * sides, 1 + (k + 1) * sides
+        t += [np.stack([a + j, b + j, a + i], 1), np.stack([a + i, b + j, b + i], 1)]
+    v = u * ROLL * r
+    n = u / ROLL
+    # The strands go round the long axis: across them runs the way along the roll, along them the way round.
+    uv = np.stack([v[:, 0] + at, np.arctan2(u[:, 1], np.maximum(u[:, 2], 0.05)) * r], 1)
+    p = Part(c + v @ axes, np.concatenate(t), n / np.linalg.norm(n, axis=1, keepdims=True) @ axes, uv, 'hair', 1)
+    p.open[:] = 0.42 + 0.58 * np.clip(1.15 * u[:, 2], 0, 1)
     return p
 
 
@@ -486,6 +511,11 @@ def _braid(at, way, bend, long, thick, slot=1, turns=2.6):
     return join(*parts), line
 
 
+def _fringe(s, ways):
+    """Tufts over the forehead that lie side by side, so close that only shallow furrows are left between them."""
+    return union(0.0095, *[s.lock([(w, up, off) for (w, up), off in zip(q, (0.002, 0.0065, 0.0060, 0.0030))], [0.010, 0.0150, 0.0142, 0.0042], 3) for q in ways])
+
+
 def plaits(head, fine=620, long=0.150, thick=0.0165, out=1.0, bend=(0.25, -0.75, 0.05), full=1.0, up=-6, fringe=0.0):
     """Parted in the middle and plaited behind the ears. out: how far the plaits stand off, 0 for plaits that hang; they go
     with the head, so they must not be longer than the neck. fringe: millimetres of hair over the forehead."""
@@ -500,7 +530,7 @@ def plaits(head, fine=620, long=0.150, thick=0.0165, out=1.0, bend=(0.25, -0.75,
             [(176, -33, 6, 1.5), (156, -30, 13, 6), (134, -23, 13, 8), (115, up - 8, 11, 8)]]
     locks = [s.comb([(m * a, b, c, h * (1 + (full - 1) * min(1, h / 8))) for a, b, c, h in q]) for q in half for m in (1, -1)]
     if fringe:
-        locks += [s.lock([(w, 62, 0.002), (w * 1.04, 48, 0.011), (w * 1.08, 34, 0.010), (w * 1.12 + 3, 34 - fringe, 0.003)], [0.009, 0.0135, 0.0125, 0.0040], 3) for w in (-34, -17, 1, 18, 35)]
+        locks.append(_fringe(s, [[(w, 62), (w * 1.04, 48), (w * 1.08, 34), (w * 1.12 + 3, 34 - fringe)] for w in (-34, -17, 1, 18, 35)]))
     line = [(-180, -37), (-160, -39), (-128, -34), (-110, -24), (-101, -14), (-94, -3), (-88, 1), (-82, -4), (-77, -8), (-73, 1), (-67, 14), (-58, 27), (-42, 37), (-20, 41), (0, 43),
             (20, 41), (42, 37), (58, 27), (67, 14), (73, 1), (77, -8), (82, -4), (88, 1), (94, -3), (101, -14), (110, -24), (128, -34), (160, -39), (180, -37)]
     cap = s.cap(0.0024, 0.0055, line)
@@ -538,7 +568,7 @@ def tail(head, fine=620, up=34, long=0.215, thick=0.030, full=1.0, fringe=22, sw
             [(154, -40, 6, 1.5), (160, -22, 13, 7), (169, 0, 15, 11), (177, 22, 12, 10), (180, up - 6, 11, 8)]]
     locks = [s.comb([(m * a, b, c, h * (1 + (full - 1) * min(1, h / 8))) for a, b, c, h in q]) for q in half for m in (1, -1)]
     if fringe:
-        locks += [s.lock([(w, 66, 0.002), (w * 1.04, 52, 0.012), (w * 1.08, 38, 0.011), (w * 1.12 + 2, 44 - fringe, 0.003)], [0.010, 0.0145, 0.0135, 0.0040], 3) for w in (-40, -21, -2, 17, 37)]
+        locks.append(_fringe(s, [[(w, 66), (w * 1.04, 52), (w * 1.08, 38), (w * 1.12 + 2, 44 - fringe)] for w in (-40, -21, -2, 17, 37)]))
     line = [(-180, -37), (-160, -39), (-128, -36), (-110, -28), (-101, -16), (-94, -4), (-88, 0), (-82, -5), (-77, -9), (-73, 0), (-67, 14), (-58, 28), (-42, 39), (-20, 44), (0, 46),
             (20, 44), (42, 39), (58, 28), (67, 14), (73, 0), (77, -9), (82, -5), (88, 0), (94, -4), (101, -16), (110, -28), (128, -36), (160, -39), (180, -37)]
     cap = s.cap(0.0024, 0.0050, line)

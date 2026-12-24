@@ -23,7 +23,7 @@ import body  # noqa: E402
 import weights  # noqa: E402
 from act import FPS  # noqa: E402
 from cloth import GAME, MATERIALS  # noqa: E402
-from look import INKS, ROOT, TABLE  # noqa: E402
+from look import INKS, ROOT, TABLE, linear  # noqa: E402
 from mouth import CELLS  # noqa: E402
 from pack import write_pack  # noqa: E402
 from person import Person, brows, changed, leans, load, orders, stoop  # noqa: E402
@@ -176,7 +176,12 @@ def check(recipe, height, eyes):
     for kind in ('idle', 'walk'):
         if recipe[kind] not in acts.CLIPS:
             wrong.append(f'no clip "{recipe[kind]}"')
-    wrong += [f'no clip "{x}"' for x in recipe.get('idles', []) if x not in acts.CLIPS]
+    # Eyes are the darkest point of a face. An iris that is lighter than that is a rare gift, for somebody known for it.
+    iris, skin = (float(linear(x) @ [0.2126, 0.7152, 0.0722]) for x in (recipe.get('iris', 'cocoa'), recipe['skin']))
+    if iris > max(0.02, 0.65 * skin) and skin < 0.5:
+        wrong.append(f'the iris is a lamp in a face of {recipe["skin"]}')
+    if iris > 0.10 and 'kind' in recipe:
+        wrong.append('a light iris on a stranger')
     if 'kind' in recipe and recipe['kind'] not in KINDS:
         wrong.append(f'no kind "{recipe["kind"]}" (there are {", ".join(KINDS)})')
     return [f'{recipe["id"]}.json: {x}' for x in wrong]
@@ -214,9 +219,9 @@ def put_person(blocks, meshes, name):
     recipe = near.recipe
     height, eyes = sizes(near)
     about = dict(name=recipe['name'], row=put_body(blocks, near), floor=round(person_floor(near), 5), height=height, eyes=eyes,
-                 mouth=recipe.get('mouth', 'rest'), idle=recipe['idle'], walk=recipe['walk'], parts=parts)
+                 shut=round(near.head.shut, 4), mouth=recipe.get('mouth', 'rest'), idle=recipe['idle'], walk=recipe['walk'], parts=parts)
     wrong = check(recipe, height, eyes)
-    for key in ('kind', 'idles', 'held'):
+    for key in ('kind', 'held'):
         if key in recipe:
             about[key] = recipe[key]
     if 'vary' in recipe:

@@ -3,11 +3,14 @@ Head shape first (round, long, square, pear), then the nose, then everything els
 import numpy as np
 
 import body
-from cloth import is_far
+from cloth import is_far, shade
 from mesher import skin
 from volume import Blade, Globe, Stack, bell, both, capsule, curve, ellipsoid, gradient, groove, path, ramp, smin, union
 
 EYES = 1.565        # height of the eye line of an average head in the rest pose
+#: Degrees: where on the ball the edge of a closed lid lies, below its middle; how far the shell goes up from that edge; and
+#: how far the lashes bend beyond it. They stand off, so a closed eye is a dark line, and hide what the lid leaves of the ball.
+CLOSED, LID_WIDE, LASHES = -47.5, 118, 8
 
 DEFAULT = dict(
     width=1.0, height=1.0, depth=1.0,      # the whole head
@@ -37,6 +40,8 @@ class Head:
         self.W, self.D = r['width'], r['depth']
         self.eye_at = np.array([0.0445 * r['eye_gap'] * (0.6 + 0.4 * self.W), EYES + r['eye_y'], 0.0])
         self.eye_size = np.array([0.0112, 0.0156, 0.0156]) * r['eye']
+        #: Radians by which the lids turn from where they are made to closed.
+        self.shut = float(np.radians(r['lid'] - CLOSED))
         self.mouth_at = self.y(0.205) + r['mouth_y']
         self.nose_at = self.y(0.335) + r['nose_y']
         self.base = self._base()
@@ -296,7 +301,7 @@ class Head:
         W = self.W
         c = self.face(0.062 * W, self.y(0.335) + self.r['cheek_y'])
         w = 0.80 * bell(q, c, (0.024, 0.020, 0.030))
-        w = np.maximum(w, 0.95 * bell(q, self.nose_tip, (0.017, 0.015, 0.018)))
+        w = np.maximum(w, 0.78 * bell(q, self.nose_tip, (0.017, 0.015, 0.018)))
         w = np.maximum(w, 0.80 * bell(q, self.ear_at + [0.004, 0.004, 0], (0.026, 0.034, 0.024) * np.array(self.r['ears'])))
         w = np.maximum(w, 0.28 * bell(q, (0, self.y(0.04), 0.09 * self.D), (0.028, 0.018, 0.03)))
         w = np.maximum(w, 0.22 * bell(q, self.eye_at, (0.022, 0.020, 0.02)))
@@ -344,7 +349,7 @@ class Head:
     def eye(self, around=12, iris=True, pupil=27, edge=60):
         """A dark glossy ball flattened to an upright oval; only the front half is made. pupil, edge: degrees from the middle
         to where the ring of colour begins and ends. Gives points, triangles, normals, and which triangles are the ring."""
-        stops = [(0, pupil, 0), (pupil, edge, 1), (edge, 80, 0), (80, 97, 0)] if iris else [(0, 50, 0), (50, 97, 0)]
+        stops = [(0, pupil, 0), (pupil, edge, 1), (edge, 85, 0)] if iris else [(0, 50, 0), (50, 97, 0)]
         b = 2 * np.pi * np.arange(around) / around
         k = np.arange(around)
         j = (k + 1) % around
@@ -371,43 +376,95 @@ class Head:
         y = np.cross(c, x)
         b = 2 * np.pi * np.arange(6) / 6
         u = np.concatenate([[c], c + size * (np.cos(b)[:, None] * x + np.sin(b)[:, None] * y)])
-        u = u / np.linalg.norm(u, axis=1, keepdims=True) * 1.035
+        u = u / np.linalg.norm(u, axis=1, keepdims=True) * 1.015
         t = np.stack([np.zeros(6, int), 1 + np.arange(6), 1 + (np.arange(6) + 1) % 6], 1)
         return u * self.eye_size + self.eye_at * [side, 1, 1], t, np.tile([0, 0.35, 0.94], (7, 1))
 
-    def lid(self, across=10, down=4, thick=0.0021):
-        """The upper lid: a visor on the ball that turns about the axis through the corners of the eye.
-        In the rest pose it stands open by the recipe's angle."""
-        r = self.r
-        s = self.eye_size + [thick * 1.6, thick, thick]
-        inner = self.eye_size + [thick * 0.9, thick * 0.25, thick * 0.25]
-        margin = np.radians(r['lid'])
-        far = margin + np.radians(100)
-        th = np.linspace(-np.pi / 2, np.pi / 2, across + 1)
-        ph = margin + (far - margin) * np.linspace(0, 1, down + 1) ** 1.2
-        rows = [(inner, margin + 0.02, None), (self.eye_size + [thick * 1.5, thick * 0.65, thick * 0.65], margin - np.radians(3.0), None)]
-        rows += [(s, p, None) for p in ph]
+    def lid(self, across=8, thick=0.0021):
+        """The upper lid: half a shell round the ball that turns about the axis through the corners of the eye, wide enough to
+        cover all of it, and the lashes on its edge. It grows out of the corners without a step. Made as it stands open; how
+        open each place is and where it lies are those of the closed lid, because then one sees all of it.
+        Gives points, triangles, normals, how open each point is, where it lies when closed, and which triangles are lashes."""
+        far = across < 8
+        m, shut = np.radians(self.r['lid']), self.shut
+        th = np.radians(np.linspace(-90, 90, across + 1))
+        t = thick * (0.12 + 0.88 * np.sqrt(np.clip(np.cos(th), 0, 1)))
+        # degrees above the edge of the lid, thickness: lashes, the round edge, and up to behind the fold
+        rows = [(-LASHES, 1.3), (40, 1.0), (80, 1.0), (LID_WIDE, 1.0)] if far else [(2, 0.25), (0, 0.95), (-LASHES, 2.0), (0, 0.95), (5, 1.0), (32, 1.0), (74, 1.0), (LID_WIDE, 1.0)]
         v, n = [], []
-        tilt = np.radians(r['lid_tilt'])
-        for (q, p, _) in rows:
-            for a in th:
-                u = np.array([np.sin(a), np.cos(a) * np.sin(p), np.cos(a) * np.cos(p)])
-                v.append(u * q)
-                n.append(u / q)
-        v, n = np.array(v), np.array(n)
+        for up, k in rows:
+            p = m + np.radians(up * (np.cos(th) ** 0.5 if up < 0 and not far else 1))
+            u = np.stack([np.sin(th), np.cos(th) * np.sin(p), np.cos(th) * np.cos(p)], 1)
+            k = np.where(k > 1, 1 + (k - 1) * np.cos(th) ** 2.5, k)             # lashes run out into the corners
+            q = self.eye_size + (k * t)[:, None] * [1.6, 1, 1]
+            v.append(u * q)
+            n.append(u / q)
+        v, n = np.concatenate(v), np.concatenate(n)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
         w = across + 1
-        n[:w] = np.array([0, -1.0, 0.2])
-        n[w:2 * w] = n[w:2 * w] / np.linalg.norm(n[w:2 * w], axis=1, keepdims=True) * 0.6 + np.array([0, -0.8 * np.cos(margin), 0.8 * np.sin(margin) + 0.2])
-        t = []
-        for i in range(len(rows) - 1):
-            for k in range(across):
-                a, b = i * w + k, i * w + k + 1
-                t += [(a, b, b + w), (a, b + w, a + w)]
+        # Rounder than it is, a closed eye looks like a ball that has been stuck on: turned a little to where a closed lid looks.
+        up = np.repeat([r[0] for r in rows], w)
+        n = n + (0.35 + 0.55 * ramp(up, 10, 45))[:, None] * [0, np.sin(shut), np.cos(shut)]
+        if not far:
+            n[3 * w:4 * w] += [0, -0.5 * np.cos(m), 0.5 * np.sin(m)]
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        i, k = np.meshgrid([i for i in range(len(rows) - 1) if far or i != 2], np.arange(across), indexing='ij')
+        a = (i * w + k).ravel()
+        tris = np.stack([np.stack([a, a + 1, a + 1 + w], 1), np.stack([a, a + 1 + w, a + w], 1)], 1).reshape(-1, 3)
+        c, d = np.cos(shut), np.sin(shut)
+        down = np.array([[1, 0, 0], [0, c, -d], [0, d, c]])                 # turned from open to closed
+        closed = v @ down.T + self.eye_at
+        openness = 0.45 + 0.55 * shade(self.volume, closed, n @ down.T)
+        # It lies in the hollow of the eye: towards its corners and towards the crease it is as dark as the skin there.
+        openness *= (0.58 + 0.42 * np.tile(np.cos(th), len(rows)) ** 0.6) * (1 - 0.30 * ramp(up, 28, 78))
+        if not far:
+            openness[3 * w:4 * w] *= 0.8
+        tilt = np.radians(self.r['lid_tilt'])
         c, d = np.cos(tilt), np.sin(tilt)
-        m = np.array([[c, -d, 0], [d, c, 0], [0, 0, 1]])
-        n = n / np.linalg.norm(n, axis=1, keepdims=True) + [0, 0, 0.45]
-        n = n / np.linalg.norm(n, axis=1, keepdims=True)
-        return v @ m.T + self.eye_at, np.array(t), n @ m.T
+        lean = np.array([[c, -d, 0], [d, c, 0], [0, 0, 1]])
+        return v @ lean.T + self.eye_at, tris, n @ lean.T, openness, closed, tris[:, 0] < (0 if far else 2 * w)
+
+    def fold(self, across=8, wide=0.0068, high=0.0016):
+        """The fold above the lid: a soft roll of skin from one corner of the eye to the other, under which the lid goes when it
+        opens. Above, it runs out into the skin. Gives points, triangles, normals and how open each point is."""
+        th = np.radians(np.linspace(-66, 71, across + 1))
+        u = np.linspace(0, 1, across + 1)
+        full = np.sin(np.pi * u) ** 0.6
+        size = self.eye_size + 0.0021 * (0.12 + 0.88 * np.sqrt(np.cos(th)))[:, None] * [1.6, 1, 1]
+        # where the lid goes under the skin
+        a = np.radians(np.arange(0, 100, 0.5))
+        d = np.stack([np.sin(th)[:, None] * np.ones(len(a)), np.cos(th)[:, None] * np.sin(a), np.cos(th)[:, None] * np.cos(a)], 2)
+        p = d * size[:, None] + self.eye_at
+        free = self.volume(p.reshape(-1, 3)).reshape(p.shape[:2]) > 0
+        k = np.array([np.flatnonzero(f).max() if f.any() else 0 for f in free])
+        foot = p[np.arange(len(k)), k]
+        foot[1:-1] = 0.5 * foot[1:-1] + 0.25 * (foot[2:] + foot[:-2])
+        g, _ = gradient(self.volume, foot)
+        along = np.gradient(foot, axis=0)
+        along /= np.linalg.norm(along, axis=1, keepdims=True)
+        away = np.cross(g, along)
+        away *= np.sign(away[:, 1:2])
+
+        def on_skin(q):
+            for _ in range(6):
+                h, _ = gradient(self.volume, q)
+                q = q - h * self.volume(q)[:, None]
+            return q, gradient(self.volume, q)[0]
+        s = full[:, None]
+        rim, gr = on_skin(foot + away * wide * (0.25 + 0.75 * s))
+        mid, gm = on_skin(foot + away * wide * 0.42 * (0.25 + 0.75 * s))
+        rows = [foot - g * 0.0014 + away * 0.0004, foot + g * high * 0.62 * s - g * 0.0004 * (1 - s), mid + gm * (high * 1.05 * s - 0.0003 * (1 - s)), rim - gr * 0.0005]
+        soft = g - away * 0.9
+        lines = [soft, soft / np.linalg.norm(soft, axis=1, keepdims=True) + g * 0.6, gm, gr]
+        v, n = np.concatenate(rows), np.concatenate(lines)
+        n /= np.linalg.norm(n, axis=1, keepdims=True)
+        openness = shade(self.volume, np.concatenate([rows[1], rows[1], rows[2], rim]), np.concatenate([g, g, gm, gr]))
+        openness *= np.repeat([0.45, 0.80, 1.0, 1.0], across + 1)
+        w = across + 1
+        i, k = np.meshgrid(np.arange(3), np.arange(across), indexing='ij')
+        a = (i * w + k).ravel()
+        t = np.stack([np.stack([a, a + 1, a + 1 + w], 1), np.stack([a, a + 1 + w, a + w], 1)], 1).reshape(-1, 3)
+        return v, t, n, openness
 
     def brow(self, segs=8):
         """A tapered strip of hair that sits on the brow ridge."""

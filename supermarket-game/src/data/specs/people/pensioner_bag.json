@@ -13,7 +13,7 @@
   },
   "resting": { "brow_l": [2, 0], "brow_r": [8, -3], "lid_l": 4 },
   "mouth": "smile",
-  "hair": { "style": "curls", "ink": "lilac", "fine": 420, "with": { "full": 1.5 } },
+  "hair": { "style": "curls", "ink": "lilac", "fine": 158, "with": { "full": 1.4, "size": 1.13 } },
   "build": {
     "base": "heavy",
     "scale": {
@@ -25,10 +25,10 @@
   "posture": { "spine_02": [4, 0, 0], "spine_03": [8, 0, 0], "neck": [9, 0, 0], "head": [-19, 0, 0], "clavicle_l": [0, 0, -7], "upperarm_l": [0, 0, 5] },
   "idle": "idle_3",
   "walk": "walk_old",
-  "fine": 1010,
+  "fine": 880,
   "wear": [
-    { "part": "dress", "inks": ["sky", "milk", "milk"], "pattern": "cloth_flower", "fine": 500, "with": { "hem": 0.42, "flare": 0.03, "belt": 0 } },
-    { "part": "cardigan", "inks": ["berry", "berry", "milk"], "fine": 600, "with": { "patches": false, "hem": 0.83 } },
+    { "part": "dress", "inks": ["sky", "milk", "milk"], "pattern": "cloth_flower", "fine": 380, "with": { "hem": 0.42, "flare": 0.03, "belt": 0 } },
+    { "part": "cardigan", "inks": ["berry", "berry", "milk"], "fine": 420, "with": { "patches": false, "hem": 0.83 } },
     { "part": "legs", "inks": ["sand", "sand"], "with": { "stockings": true } },
     { "part": "shoe", "inks": ["walnut", "ink", "ink"], "with": { "high": 0.065, "laces": 0, "heel": 0.026 } }
   ],

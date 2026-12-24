@@ -98,7 +98,7 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     const look = looks.of(body, [...shown.values()].map((one) => one.look));
     const { who } = look;
     const person = cast.people[who] as Kit['cast']['people'][string];
-    const isItself = who === body.look || who === body.person;
+    const isItself = who === body.look.split('#')[0] || who === body.person;
     const actor = new Actor(kit, floorAt, who, body, isItself ? 1 : Math.min(SIZES[1], Math.max(SIZES[0], body.height / person.height)));
     const row = takeRow();
     const parts: number[] = [];

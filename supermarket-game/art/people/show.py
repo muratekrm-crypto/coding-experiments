@@ -93,7 +93,8 @@ class Show:
                 x, _, z = ry(y) @ [0, 0, head[2]]
                 paint(st, shape, ((i - (len(yaws) - 1) / 2) * step - x, -floor, -z), self.mouth(p), y)
             middle = head[1] - floor + 0.085 * p.build.scale[body.RIG['head']][1]
-            st.camera((0, middle + 0.02, 4), (0, middle, 0), fov=2 * np.degrees(np.arctan(high / 8)))
+            above = np.radians(self.ask.above)
+            st.camera((0, middle + 0.02 + 4 * np.sin(above), 4 * np.cos(above)), (0, middle, 0), fov=2 * np.degrees(np.arctan(high / 8)))
             self.keep(p.recipe['name'])
 
     def figures(self):
@@ -153,10 +154,14 @@ def main():
     ask.add_argument('--far', action='store_true', help='the light version, for whoever is more than 9 m away')
     ask.add_argument('--yaws')
     ask.add_argument('--mouth', help='one of the drawn mouths, see mouth.py')
+    ask.add_argument('--lids', type=float, help='0 as they hang, 1 closed, whatever the clip says')
+    ask.add_argument('--above', type=float, default=0, help='degrees from which one looks down on a face, 35 for a child')
     ask.add_argument('--px', type=int)
     ask.add_argument('--samples', type=int, default=16)
     a = ask.parse_args()
     people = [Person(load(name), a.far) for name in (everybody() if a.who == 'all' else a.who.split(','))]
+    for p in people:
+        p.lids = a.lids
     if not a.draft:
         slot()
     show = Show(people, a)

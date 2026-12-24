@@ -30,6 +30,8 @@ export function createPoser(cast: Cast): Poser {
       puppet.keepFeet();
       puppet.keepTouch();
       puppet.keepGoals();
+      // Lids that a clip closes cover the eye, however wide it is.
+      puppet.moveFace(0, 0, 0, 0, 0, 0);
       puppet.finish(target, at);
     },
     socket: (name, target) => puppet.socket(name, target),

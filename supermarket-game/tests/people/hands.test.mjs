@@ -17,9 +17,18 @@ const AWAY = 0.45;
 const KNEE = cast.rig.joints.indexOf('calf_l');
 const [ELBOW, SHOULDER] = ['lowerarm_r', 'upperarm_r'].map((name) => cast.rig.joints.indexOf(name));
 const FINGERS = cast.rig.joints.indexOf('fingers_02_r');
+/** On the hand, for a finger that points. */
 const FINGERTIPS = new Vector3(...cast.rig.at[FINGERS]).add(new Vector3(-0.02, -0.032, 0.012));
 
 const middle = (matrix, height = 0) => new Vector3(0, height, 0).applyMatrix4(matrix);
+
+/** Where the tips of open fingers are, on a hand that may only just get there. */
+const tipsOf = (hand) => new Vector3(0, -0.075, 0).applyMatrix4(hand);
+/** Metres from a point to a unit that stands there. */
+function besides(point, unit, { w, h, d }, turn) {
+  const { x, y, z } = point.clone().sub(new Vector3(unit.x, unit.y + h / 2, unit.z)).applyAxisAngle(new Vector3(0, 1, 0), -turn);
+  return Math.hypot(Math.max(0, Math.abs(x) - w / 2), Math.max(0, Math.abs(y) - h / 2), Math.max(0, Math.abs(z) - d / 2));
+}
 
 /** Somebody with a basket takes the first unit of a slot, the way the minds have it. */
 function take(look, level, aside) {
@@ -55,7 +64,7 @@ function take(look, level, aside) {
     if (last) found.fastest = Math.max(found.fastest, hand.distanceTo(last) * 60);
     last = hand;
     const errand = actor.hands.errands[0];
-    if (errand && errand.kind === 'take' && Math.abs(actor.time - errand.at) < 0.009) found.missed = Math.min(found.missed, hand.distanceTo(errand.grip));
+    if (errand && errand.kind === 'take' && Math.abs(actor.time - errand.at) < 0.009) found.missed = Math.min(found.missed, errand.tips > 0 ? besides(tipsOf(actor.hands.right), unit, errand.size, turn) : hand.distanceTo(errand.grip));
     // In front of the shelf, but at another height than the unit: there are boards.
     if (Math.abs(hand.y - unit.y - 0.07) > 0.2) found.inBoards = Math.max(found.inBoards, -hand.clone().sub(new Vector3(unit.x, 0, unit.z)).dot(out));
     const [item] = actor.hands.load.items;
@@ -75,6 +84,17 @@ it.each([['child_satchel', 3], ['child_plaits', 3], ['child_sister', 4]])('%s ho
   const { missed, fastest, jump } = take(look, level, 0);
   expect(missed).toBeLessThan(0.02);
   expect(Math.max(fastest, jump)).toBeLessThan(7);
+});
+
+// A hop of more than half a metre is what the smallest child would need for the last centimetres.
+it.each(Object.keys(cast.people))('%s touches what is on the top board and on the lowest one, without a hand in the boards', (look) => {
+  for (const level of [0, LEVELS.length - 1]) {
+    for (const aside of [0, 0.3, -0.3]) {
+      const { missed, inBoards } = take(look, level, aside);
+      expect(missed, `board ${level}, ${aside} m aside`).toBeLessThan(level > 0 && look === 'child_plaits' ? 0.1 : 0.02);
+      expect(inBoards).toBeLessThan(0.02);
+    }
+  }
 });
 
 describe.each(['fenwick', 'halloran', 'commuter_case', 'parent_jumper'])('%s at a shelf', (look) => {

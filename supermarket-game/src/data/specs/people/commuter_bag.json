@@ -23,7 +23,7 @@
   "posture": { "spine_01": [6, 0, 0], "spine_02": [2, 0, 0], "neck": [6, 0, 0], "head": [-10, 0, 0], "upperarm_l": [0, 0, 12], "upperarm_r": [0, 0, -2] },
   "idle": "idle_2",
   "walk": "walk_brisk",
-  "fine": 1010,
+  "fine": 910,
   "wear": [
     { "part": "jumper", "inks": ["milk", "milk", "milk"], "fine": 150, "with": { "neck": "roll", "ease": 0.011, "under": 1.165 } },
     { "part": "skirt", "inks": ["soot", "soot"], "fine": 280, "with": { "hem": 0.5, "flare": -0.01, "folds": 0.3 } },

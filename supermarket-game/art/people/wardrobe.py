@@ -16,6 +16,10 @@ BARE = {'long': 0.034, 'rolled': 0.278, 'short': 0.330}
 USUAL = {'shirt': ('collar', 1.238, 'long'), 'dress': ('collar', 1.238, 'short'), 'boilersuit': ('open', 1.215, 'long'), 'jumper': ('round', 1.215, 'long')}
 
 
+#: By how many degrees wide clothes keep the arms off the body, whatever the arms do.
+OFF = {'cape': 12}
+
+
 def leaves(wear):
     """What clothes leave of the skin: down to which height one sees the throat, and how much of the arm. The skin goes on
     a little way under the cloth."""

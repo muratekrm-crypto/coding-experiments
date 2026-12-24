@@ -25,7 +25,7 @@
   "posture": { "spine_01": [6, 0, 0], "spine_02": [8, 0, 0], "spine_03": [8, 0, 0], "neck": [10, 0, 0], "head": [-26, 0, 0], "clavicle_l": [0, 0, -8], "upperarm_l": [0, 0, 6] },
   "idle": "idle_1",
   "walk": "walk_old",
-  "fine": 1010,
+  "fine": 940,
   "wear": [
     { "part": "shirt", "inks": ["milk", "milk", "oat"], "fine": 100 },
     { "part": "jumper", "inks": ["mustard", "mustard", "mustard"], "fine": 140, "with": { "neck": "vee", "low": 1.18, "ease": 0.011, "under": 1.08 } },

@@ -67,7 +67,7 @@ def cardigan(fine=1050, hem=0.795, low=1.090, buttons=4, pockets=True, patches=T
 
 def jumper(fine=900, hem=0.835, neck='round', sleeves='long', ease=0.0195, belt=0.044, patches=False, detail=True, low=1.215, under=False, inside=False):
     """neck: 'round', 'roll' (turned down once) or 'vee' down to `low`. sleeves: 'long' or 'short'. under: only what shows
-    in the opening of a jacket or coat, down to this height. inside: only the collar and the forearms, for a cape."""
+    in the opening of a jacket or coat, down to this height. inside: only the collar and the forearms, for a cape with wide sleeves."""
     if under:
         ease, patches = min(ease, 0.0165), False
     end = WRIST - 0.050 if sleeves == 'long' else 0.170

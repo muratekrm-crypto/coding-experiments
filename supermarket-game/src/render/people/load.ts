@@ -37,6 +37,8 @@ export interface Grasp {
   readonly thing: Matrix4;
   readonly own: Matrix4;
   until: number;
+  /** How much only the tips of the fingers have hold of it, 0 to 1. */
+  tips: number;
 }
 
 /** What goods lie in: a basket, or the paper bag they go home in. */
@@ -51,7 +53,7 @@ const FORGOTTEN = 1.6;
 export class Load {
   readonly items: Item[] = [];
   /** What the right hand has when it closes. */
-  readonly grasp: Grasp = { thing: new Matrix4(), own: new Matrix4(), until: -1 };
+  readonly grasp: Grasp = { thing: new Matrix4(), own: new Matrix4(), until: -1, tips: 0 };
   /** The shape of the bag that suits what is in it. */
   shape: ReturnType<typeof bagShape> = 'shopping_bag';
   private vessel: VesselKind = 'basket';
@@ -183,7 +185,8 @@ export class Load {
     if (comes) {
       item.own.copy(grasp.own);
       item.place.copy(grasp.thing);
-      this.give(item, 'right', now, SETTLES);
+      // From the tips of the fingers it comes down into the hand.
+      this.give(item, 'right', now, SETTLES * (1 + grasp.tips));
       grasp.until = -1;
     }
     this.items.push(item);

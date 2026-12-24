@@ -25,7 +25,7 @@
   "posture": { "spine_01": [-4, 0, 0], "spine_03": [2, 0, 0], "upperarm_l": [0, 0, 10] },
   "idle": "idle_2",
   "walk": "walk_easy",
-  "fine": 1010,
+  "fine": 920,
   "wear": [
     { "part": "shirt", "inks": ["milk", "milk", "milk"], "fine": 286, "with": { "sleeves": "long", "buttons": 0, "tucked": true, "hem": 0.99 } },
     { "part": "pinafore", "inks": ["leaf", "leaf", "milk"], "fine": 330, "with": { "hem": 0.52, "flare": 0.075 } },

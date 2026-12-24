@@ -26,7 +26,7 @@
   "posture": { "spine_02": [4, 0, 0], "spine_03": [6, 0, 0], "neck": [6, 0, 0], "head": [-13, 0, 0], "clavicle_l": [0, 0, -8] },
   "idle": "idle_1",
   "walk": "walk_easy",
-  "fine": 1010,
+  "fine": 915,
   "wear": [
     { "part": "jacket", "inks": ["navy", "navy", "pine"], "fine": 880, "with": { "front": "closed", "hem": 0.72, "flare": 0.03, "pockets": "patch", "breast": false, "buttons": 4 } },
     { "part": "skirt", "inks": ["mustard", "mustard"], "fine": 380, "with": { "hem": 0.56, "pleats": 22, "flare": 0.045, "under": 0.745 } },

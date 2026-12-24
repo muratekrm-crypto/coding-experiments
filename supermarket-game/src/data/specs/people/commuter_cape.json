@@ -6,23 +6,22 @@
   "eyes": 1.56,
   "skin": "blush",
   "brows": "coral",
-  "iris": "moss",
+  "iris": "walnut",
   "head": {
     "odd": 0.6, "width": 1.02, "height": 0.98, "crown": 0.5, "square": 2.1, "jaw": 0.94, "chin": 0.95, "cheeks": 0.8, "nose": "round", "nose_out": 0.9,
     "ears": 1.1, "ear_out": 1.2, "eye": 1.08, "eye_gap": 1.05, "lid": 42, "brow": 1.0, "mouth": 1.15, "age": 0.0
   },
   "resting": { "brow_l": [2, 0], "brow_r": [7, 0] },
   "mouth": "whistle",
-  "hair": { "style": "curls", "ink": "coral", "fine": 520 },
+  "hair": { "style": "curls", "ink": "coral", "fine": 200 },
   "posture": { "spine_01": [4, 0, 0], "spine_02": [3, 0, 0], "neck": [4, 0, 0], "head": [-7, 0, 0] },
   "idle": "idle_1",
-  "idles": ["idle_1", "idle_2"],
   "walk": "walk_brisk",
   "fine": 1010,
   "wear": [
-    { "part": "jumper", "inks": ["oat", "oat", "oat"], "fine": 300, "with": { "neck": "roll", "ease": 0.012 } },
-    { "part": "cape", "inks": ["teal", "teal", "brass"], "fine": 800 },
-    { "part": "trousers", "inks": ["navy"], "fine": 340, "with": { "bottom": 0.046 } },
+    { "part": "jumper", "inks": ["oat", "oat", "oat"], "fine": 220, "with": { "neck": "roll", "ease": 0.012 } },
+    { "part": "cape", "inks": ["teal", "teal", "brass"], "fine": 660 },
+    { "part": "trousers", "inks": ["navy"], "fine": 290, "with": { "bottom": 0.046 } },
     { "part": "shoe", "inks": ["walnut", "ink", "ink"] }
   ],
   "hat": { "part": "cap", "inks": ["mustard", "mustard", "milk"], "fine": 330, "with": { "kind": "wool", "bobble": true } },

@@ -140,8 +140,10 @@ export class Actor {
     this.person = kit.cast.people[who] as Person;
     this.figure = kit.cast.figures[who] as Figure;
     this.belonging = this.person.held ? new Belonging(this.person.held) : null;
-    this.reach = this.person.kind === 'schoolchild' ? reachOf(kit.cast, this.figure) : null;
-    if (this.reach) this.hands.short = { shoulder: this.reach.shoulder * size, arm: this.reach.arm * size };
+    const { shoulder, arm } = reachOf(kit.cast, this.figure);
+    this.hands.reach = { shoulder: shoulder * size, arm: arm * size };
+    this.reach = this.person.kind === 'schoolchild' ? { shoulder, arm } : null;
+    if (this.reach) this.hands.short = this.hands.reach;
     this.manner = mannerOf(body.id, body.person ?? body.look);
     this.feet = new Feet(this.manner.first);
     this.going = {
@@ -290,7 +292,7 @@ export class Actor {
     // From the right shoulder.
     const aside = 0.16 * size;
     const flat = Math.hypot(errand.grip.x - x + Math.cos(heading) * aside, errand.grip.z - z - Math.sin(heading) * aside);
-    Object.assign(hop, { at, high: lacksTo((errand.grip.y - floor) / size, flat / size, reach) });
+    Object.assign(hop, { at, high: lacksTo((errand.grip.y - floor) / size, flat / size, reach, errand.tips) });
   }
 
   private step(dt: number): void {
@@ -391,8 +393,8 @@ export class Actor {
     const luck = chance(manner.seed, 600 + idle.count);
     const isFree = body.hands.left === null && body.hands.right === null && !this.isKept;
     const waits = body.gesture?.kind === 'queue' || body.waitsFor !== null;
-    const { idle: usual, idles = IDLES } = this.person;
-    const next = isFree && waits && luck < 0.3 ? 'wait_folded' : luck < (this.mood < -0.4 ? 0.1 : 0.55) && usual !== idle.now ? usual : (idles[Math.floor(chance(manner.seed, 700 + idle.count) * idles.length)] as string);
+    const usual = this.person.idle;
+    const next = isFree && waits && luck < 0.3 ? 'wait_folded' : luck < (this.mood < -0.4 ? 0.1 : 0.55) && usual !== idle.now ? usual : (IDLES[Math.floor(chance(manner.seed, 700 + idle.count) * IDLES.length)] as string);
     idle.until = this.now + 7 + 15 * chance(manner.seed, 800 + idle.count);
     if (next === idle.now) return;
     idle.before = idle.now;
@@ -400,9 +402,9 @@ export class Actor {
     idle.part = 0;
   }
 
-  /** Something keeps the arms from what needs both of them free: a thing of their own in one hand, or a cape over both. */
+  /** A thing of their own in one hand keeps the arms from what needs both of them free. */
   private get isKept(): boolean {
-    return this.belonging !== null || this.person.idles !== undefined;
+    return this.belonging !== null;
   }
 
   private putRoot(): void {

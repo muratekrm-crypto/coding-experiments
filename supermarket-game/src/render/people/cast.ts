@@ -57,12 +57,12 @@ export interface Person {
   /** Metres, standing in the usual posture. */
   height: number;
   eyes: number;
+  /** Radians by which the lids turn until they cover the whole eye. */
+  shut: number;
   /** Usual mouth, idle clip and walk. */
   mouth: string;
   idle: string;
   walk: string;
-  /** Between which clips it changes while it stands about, if not all of them suit what it wears. */
-  idles?: string[];
   parts: PersonPart[];
   /** Strangers: among which people of the town they belong, and what differs from one to the next who has this look. */
   kind?: KindId;
@@ -109,6 +109,8 @@ export interface Figure {
   /** Twelve numbers per joint, helpers included: from the rest pose to the axes of the joint. */
   bind: Float32Array;
   floor: number;
+  /** Radians by which the lids turn until they are closed. */
+  shut: number;
 }
 
 export interface Cast extends Omit<PeopleMeta, 'meshes'> {
@@ -125,7 +127,7 @@ const PER_JOINT = 14;
 export function createCast({ blocks, meta }: Pack<PeopleMeta>): Cast {
   const { hips, roots, bodies } = blocks as { hips: Float32Array; roots: Float32Array; bodies: Float32Array };
   const turns = addUp(blocks.turns as Int16Array, meta.clips);
-  const figures = Object.fromEntries(Object.entries(meta.people).map(([id, { row, floor }]) => [id, readFigure(meta.rig, bodies, row, floor)]));
+  const figures = Object.fromEntries(Object.entries(meta.people).map(([id, person]) => [id, readFigure(meta.rig, bodies, person)]));
   return { ...meta, turns, hips, roots, figures };
 }
 
@@ -140,7 +142,7 @@ function addUp(steps: Int16Array, clips: Record<string, Clip>): Int16Array {
   return turns;
 }
 
-function readFigure({ joints, parents, frames, helpers }: PeopleMeta['rig'], bodies: Float32Array, row: number, floor: number): Figure {
+function readFigure({ joints, parents, frames, helpers }: PeopleMeta['rig'], bodies: Float32Array, { row, floor, shut }: Person): Figure {
   const start = (joint: number) => (row * parents.length + joint) * PER_JOINT;
   const vectors = (from: number) => parents.map((_, joint) => new Vector3().fromArray(bodies, start(joint) + from));
   const quaternions = (from: number) => parents.map((_, joint) => new Quaternion().fromArray(bodies, start(joint) + from));
@@ -162,7 +164,7 @@ function readFigure({ joints, parents, frames, helpers }: PeopleMeta['rig'], bod
   };
   parents.forEach((_, joint) => write(joint, joint, scale[joint] as Vector3));
   helpers.forEach(([a, b], k) => write(parents.length + k, b, (scale[a] as Vector3).clone().add(scale[b] as Vector3).multiplyScalar(0.5)));
-  return { legs: (scale[joints.indexOf('thigh_l')] as Vector3).y, limbs, scale, lean, own, bind, floor };
+  return { legs: (scale[joints.indexOf('thigh_l')] as Vector3).y, limbs, scale, lean, own, bind, floor, shut };
 }
 
 /**

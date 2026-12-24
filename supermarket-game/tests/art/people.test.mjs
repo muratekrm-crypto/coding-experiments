@@ -50,7 +50,7 @@ it('has at least two strangers for every kind of people that come in', () => {
 });
 
 describe.each(names)('%s', (id) => {
-  const { parts, idle, idles = [], walk, mouth, vary = [], held } = people[id];
+  const { parts, idle, walk, mouth, vary = [], held } = people[id];
 
   it('keeps to the budget, near and far', () => {
     const triangles = (level) => parts.reduce((sum, { shape }) => sum + meshes[shape].lods[level].i[1] / 3, 0);
@@ -65,7 +65,7 @@ describe.each(names)('%s', (id) => {
       expect(inks.filter((ink) => ink && !(ink in palette)), shape).toEqual([]);
       if (pattern) expect(materials.get(pattern).number, shape).toBeGreaterThan(0);
     }
-    expect([idle, walk, ...idles].every((clip) => clip in clips) && mouths.includes(mouth)).toBe(true);
+    expect([idle, walk].every((clip) => clip in clips) && mouths.includes(mouth)).toBe(true);
   });
 
   it('has choices that differ, and one of what it holds', () => {

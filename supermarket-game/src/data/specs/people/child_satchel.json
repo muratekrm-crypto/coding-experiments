@@ -6,7 +6,7 @@
   "eyes": 1.05,
   "skin": "blush",
   "brows": "brass",
-  "iris": "sea",
+  "iris": "walnut",
   "head": {
     "odd": 0.8, "width": 1.04, "height": 0.94, "depth": 1.0, "top": 1.02, "crown": 0.6, "square": 2.2, "dome": 1.06, "soft": 1.1, "forehead": 0.004,
     "jaw": 0.9, "chin": 0.82, "cheeks": 1.15, "nose": "snub", "nose_out": 0.75, "nose_tip": 0.9, "ears": 1.05, "ear_out": 1.5, "eye": 1.22, "eye_gap": 1.06,
@@ -14,7 +14,7 @@
   },
   "resting": { "brow_l": [6, 0], "brow_r": [-1, 2] },
   "mouth": "grin",
-  "hair": { "style": "mop", "ink": "brass" },
+  "hair": { "style": "mop", "ink": "brass", "fine": 960 },
   "build": { "base": "child" },
   "throat": 1.3,
   "posture": { "spine_01": [-2, 0, 0], "spine_03": [4, 0, 0], "head": [-2, 0, 0] },
