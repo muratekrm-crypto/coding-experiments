@@ -157,6 +157,7 @@
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | done |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | done |
 | 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | doing |
+| 1.31c | 2 | The shop in words, third round: what two strangers typed in their first week | 1.25e, 1.30a | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
 
@@ -199,6 +200,7 @@
 **1.29d** Words for the new moments. *Owns:* `src/content/words/`. *Check:* a reader who can't tell deserved thanks from undeserved ones.
 **1.31b** The text version learns the calendar, understands what the four strangers typed, and its lamp shows instead of telling. *Owns:* `tools/shop/`. *Check:* at most three lines in a hundred missed; then strangers live a week.
 **1.25e** What people say agrees with what one sees, hears and feels. *Owns:* `src/sim/people/`, `src/sim/job/`, `src/sim/day/`. *Check:* sixteen causes, thirty seeds: whatever a customer reports is there for whoever looks for it; the balance stays.
+**1.31c** The text version says nothing that isn't so, and knows petrol. *Owns:* `tools/shop/`. *Check:* two lived weeks replayed, fewer than one line in a hundred missed.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
 
 ---
