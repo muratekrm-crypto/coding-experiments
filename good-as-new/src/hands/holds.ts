@@ -7,7 +7,7 @@
  */
 import { Vector3 } from 'three';
 import type { Closed } from './closing.ts';
-import { GRIPS } from './grips.ts';
+import { CAPPING, GRIPS } from './grips.ts';
 import type { Grip } from './grips.ts';
 import { JOINTS } from './pose.ts';
 import { ROUNDS } from './rounds.ts';
@@ -49,7 +49,7 @@ export function fist(roll: number): Hold {
 
 /** Round the handle of a driver, which is as round as it looks, and round a cap. */
 const DRIVING = known('driver', GRIPS.lamp);
-const CAPPED = known('cap', GRIPS.cap);
+const CAPPED = known('cap', CAPPING);
 
 /** Nothing in it, and nothing meant: as a hand is on its way. */
 export const OPEN: Hold = { grip: { ...GRIPS.rest, shut: GRIPS.nut.open }, round: null };

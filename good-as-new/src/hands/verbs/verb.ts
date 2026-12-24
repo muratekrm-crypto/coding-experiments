@@ -1,7 +1,7 @@
 /** What a verb is: something one can do to a car with one's hands. The manual is in docs/hands.md, "How a verb hooks in". */
 import type { Ray, Vector3 } from 'three';
 import type { GestureHandler } from '../../input/gestures/gestures.ts';
-import type { GestureKind, GestureTypes, Press } from '../../input/gestures/types.ts';
+import type { GestureKind, GestureTypes, Press, PullReport } from '../../input/gestures/types.ts';
 import type { SlotId } from '../../sim/index.ts';
 import type { Hint } from '../job.ts';
 import type { Found } from '../touch.ts';
@@ -15,11 +15,16 @@ export interface Under extends Found {
   readonly slot: SlotId | null;
   /** That part isn't on the car: it lies where the hands have put it. */
   readonly lies: boolean;
+  /** One that lies somewhere and belongs just there. */
+  readonly gap: SlotId | null;
 }
 
 /** One gesture a press may turn into, and what happens then. */
 export type Doing = {
   readonly [K in GestureKind]?: Omit<GestureHandler<K>, 'grab'> & { readonly spec: GestureTypes[K]['spec'] };
+} & {
+  /** For a verb that only `feels`: whether a hand that pulls that far still does so, as one does that turns a wheel. */
+  readonly stays?: (report: PullReport) => boolean;
 };
 
 export interface Verb {
@@ -29,6 +34,11 @@ export interface Verb {
    * every press belongs to the verbs of that thing, and nobody else is asked.
    */
   readonly tool?: string;
+  /**
+   * It only asks how something is, and does nothing to it. Such a verb gets a press before all the others,
+   * and as soon as somebody pulls in earnest it lets go, and the press is theirs.
+   */
+  readonly feels?: true;
   /**
    * Somebody presses there. The hand has to answer in this very frame: `work.start(job)`, and give back what
    * the press may become. Null means that there is nothing here for this verb, and the next one is asked.
@@ -40,6 +50,10 @@ export interface Verb {
   frame?(dt: number): void;
   /** Before the hands do, 60 times a second. */
   step?(dt: number): void;
+  /** Right after the car has moved by itself: what this does to it comes on top. */
+  show?(): void;
+  /** Dish and cloth have gone to another side of the car. */
+  moved?(): void;
   /** Another game, or the same one from a save: look at the car again, and hold nothing. */
   recall?(): void;
   /** Q, or something else comes first: let go of what you hold, where it makes sense. `true` if there was anything. */

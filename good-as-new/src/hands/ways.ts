@@ -36,6 +36,8 @@ const ROUND = 0.07;
 
 export class Ways {
   way: WayName = 'pull';
+  /** Whether a ray is on something that a hand could take, too: then a bolt is only meant close by. */
+  crowded: (ray: Ray) => boolean = () => false;
   readonly #player: Player;
   readonly #work: Work;
   /** Presses something else has a better claim to. */
@@ -51,7 +53,7 @@ export class Ways {
   }
 
   /** The bolt a ray means, if any. */
-  under(ray: Ray, near = NEAR): Bolt | null {
+  under(ray: Ray, near = this.crowded(ray) ? NEAR_CROWDED : NEAR): Bolt | null {
     const { pointer } = this.#player;
     const at = pointer.screen(ray.origin.clone().addScaledVector(ray.direction, 1))!;
     let best: Bolt | null = null;
@@ -60,7 +62,7 @@ export class Ways {
       const seen = pointer.screen(bolt.ring(0));
       if (seen === null) continue;
       const far = seen.distanceTo(at);
-      if (far < least && !this.#work.away(bolt)) [best, least] = [bolt, far];
+      if (far < least && !this.#work.hides(bolt) && !this.#work.away(bolt)) [best, least] = [bolt, far];
     }
     return best;
   }

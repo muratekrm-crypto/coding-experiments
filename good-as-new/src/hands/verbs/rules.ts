@@ -17,6 +17,10 @@ type Bare<A> = A extends unknown ? Omit<A, 'car' | 'by'> : never;
 
 /** From here on fingers are enough, and a bolt holds nothing any more. The rules say so (`acts.ts`), and this only asks before it tries. */
 const LOOSE = 0.15;
+/** Up to here something with a slot swings by hand. */
+const SWINGS = 0.5;
+/** Millimetres a belt has to give before somebody walks it over the edge of a pulley. */
+const WALKS = 18;
 /** Whose hands these are in the ledger. */
 const WHO = 'you';
 
@@ -104,17 +108,47 @@ export class CarRules implements Machine {
     const front = behind.filter((one) => this.part(one).fitted);
     if (front.length > 0) return { on: slot, why: 'behind', stops: front };
     const tight = fitted ? this.boltsOf(slot).filter((id) => this.holds(id)) : [];
-    return tight.length > 0 ? { on: slot, why: 'bolted', stops: tight } : null;
+    if (tight.length > 0) return { on: slot, why: 'bolted', stops: tight };
+    const taut = slot === this.spec.belt.slot ? this.#taut() : [];
+    return taut.length > 0 ? { on: slot, why: 'bolted', stops: taut } : null;
+  }
+
+  /** What keeps the belt so tight that nobody gets it over the edge of a pulley, off or on. The rules would let you. */
+  #taut(): readonly BoltId[] {
+    const { belt: { slot, arm }, slots } = this.spec;
+    if (!this.part(arm).fitted) return [];
+    const holds = (slots[arm]!.frees ?? []).filter((id) => this.grip(id) > SWINGS);
+    if (holds.length === 0) return [];
+    const { parts } = this.car;
+    const car = { ...this.car, parts: { ...parts, [slot]: { ...parts[slot]!, fitted: true } } };
+    return this.#gives(car) < WALKS ? holds : [];
+  }
+
+  /** The same belt once it is on or off: whatever tightens it has swung out of its way. */
+  slacken(slot: SlotId): void {
+    const { belt } = this.spec;
+    if (slot === belt.slot && this.part(belt.arm).fitted) this.adjust(belt.arm, 0);
   }
 
   boltsOf(slot: SlotId): readonly BoltId[] {
     return Object.entries(this.spec.bolts).filter(([, { holds }]) => holds.includes(slot)).map(([id]) => id);
   }
 
+  /** From 0 to 1, how much of a bolt holds. */
+  grip(id: BoltId): number {
+    const { turn, stripped, missing } = this.bolt(id);
+    return missing ? 0 : Math.min(1, turn) * (stripped ? 0.35 : 1);
+  }
+
+  /** What has come out of this car for something new, and how bad it was. */
+  get removed(): readonly { readonly slot: SlotId; readonly bad: number }[] {
+    const job = this.game.state.jobs.find(({ car, stage }) => car === this.id && stage !== 'done');
+    return Object.entries(job?.removed ?? {}).map(([slot, { bad }]) => ({ slot, bad }));
+  }
+
   /** Whether a bolt keeps in its place what it goes through. */
   holds(id: BoltId): boolean {
-    const { turn, stripped, missing } = this.bolt(id);
-    return !missing && Math.min(1, turn) * (stripped ? 0.35 : 1) > LOOSE;
+    return this.grip(id) > LOOSE;
   }
 
   /** Whether anybody could see it at all: something that covers it may still be on. */
@@ -138,7 +172,11 @@ export class CarRules implements Machine {
 
   /** Millimetres the belt gives under a thumb. About 10 is right. */
   give(): number {
-    const seen = observe(runFor(this.car, this.game.content), { kind: 'press' });
+    return this.#gives(this.car);
+  }
+
+  #gives(car: CarState): number {
+    const seen = observe(runFor(car, this.game.content), { kind: 'press' });
     if (seen.test !== 'press') throw new Error('The thumb was asked and something else answered');
     return seen.mm;
   }

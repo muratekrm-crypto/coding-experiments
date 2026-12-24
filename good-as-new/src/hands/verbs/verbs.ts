@@ -3,11 +3,11 @@
  * what the pointer is on and what is in the hand, asks the verbs in turn at every press, and lets the
  * hands move. Bolts under a spanner are at home here (`work.ts`), everything else is a `Verb`.
  */
-import { Matrix4, Vector3 } from 'three';
-import type { Ray } from 'three';
+import { Matrix4, Ray, Vector3 } from 'three';
+import type { Object3D } from 'three';
 import type { Foley } from '../../audio/foley.ts';
 import type { GestureHandler } from '../../input/gestures/gestures.ts';
-import type { GestureKind, Press } from '../../input/gestures/types.ts';
+import type { GestureKind, Press, PullReport } from '../../input/gestures/types.ts';
 import type { BoltId, SlotId } from '../../sim/index.ts';
 import type { Dock } from '../../world/camera/docks.ts';
 import type { Player } from '../../world/camera/player.ts';
@@ -15,6 +15,7 @@ import type { CarModels, CarView } from '../../world/car/view.ts';
 import type { Stage } from '../../world/render/stage.ts';
 import { alongAt } from '../bay.ts';
 import type { Bolt } from '../bolts.ts';
+import { Craning } from '../craning.ts';
 import type { Elsewhere } from '../elsewhere.ts';
 import { Flecks } from '../flecks.ts';
 import { Limb } from '../limb.ts';
@@ -22,13 +23,16 @@ import type { Side } from '../limb.ts';
 import { LivingHand } from '../living.ts';
 import type { Model } from '../model.ts';
 import { Pair } from '../pair.ts';
-import { DRIVER, LONG } from '../spanner.ts';
-import { STAND, standAt } from '../stand.ts';
+import { BAR, DRIVER, LONG } from '../spanner.ts';
+import { STAND, standAt, whereverIStand } from '../stand.ts';
 import { toolsFor } from '../tools.ts';
 import { whatIs } from '../touch.ts';
+import type { Found, Stuff } from '../touch.ts';
+import type { On } from '../tray.ts';
 import { Ways } from '../ways.ts';
 import { Work } from '../work.ts';
 import { CarBench, toolFor } from './bench.ts';
+import { Peeking } from './peeking.ts';
 import { STANDS, dockOf, eyeAt } from './places.ts';
 import type { Stand } from './places.ts';
 import type { CarRules } from './rules.ts';
@@ -46,14 +50,25 @@ export interface VerbsOptions {
 }
 
 const KINDS: readonly GestureKind[] = ['click', 'hold', 'pull', 'turn', 'sweep', 'rub', 'wrap'];
-/** An eye sees a head when one of these is free, metres above it and to its sides. */
-const HEAD = { above: 0.006, aside: 0.006 } as const;
+/** Metres above a head where an eye looks for it. */
+const HEAD = 0.006;
+/** Nobody sees these from anywhere. One can still feel them, no further away than this, if no more lines of hand and tool than that are in the metal. */
+const BLIND = { far: 1.5, through: 5 } as const;
 /** Metres from the eye to the furthest bolt somebody gets a spanner on without going elsewhere. */
 const FAR = 1.3;
+/** Metres somebody pulls who no longer only wants to feel something. */
+const PULLS = 0.045;
 /** Milliseconds a frame may spend on looking for grips nobody has asked for yet. */
 const LOOKS = 2;
 /** From this share of the way on nobody sees any more where dish and cloth were. */
 const MOVES = 0.5;
+const NOWHERE = new Vector3();
+/** Metres beside a ray, a metre from the eye, that still belong to a part whoever points at it. */
+const EDGE = 0.002;
+/** Metres beside a ray, a metre from the eye, at which something thin is looked for. */
+const BESIDES = [0.006, 0.012];
+/** Metres from the floor to the top of the trolley, and from its middle to what stands on the floor beside it. */
+const [TROLLEY, BESIDE] = [0.792, 0.5];
 
 export class Verbs {
   readonly bench: CarBench;
@@ -61,9 +76,18 @@ export class Verbs {
   readonly ways: Ways;
   readonly rules: CarRules;
   readonly view: CarView;
+  readonly models: CarModels;
+  /** Where things are that have come off. */
+  readonly scene: Object3D;
   readonly player: Player;
   /** The places to lean in, for whoever makes the room. */
   readonly docks: readonly Dock[];
+  /** The head that leans over for what hides. */
+  readonly craning: Craning;
+  readonly #peeking: Peeking;
+  /** How far, as things are, for each bolt that somebody has asked about. */
+  readonly #leans = new Map<BoltId, Vector3 | null>();
+  #changes = -1;
   readonly #pair: Pair;
   readonly #root: Matrix4;
   /** The newest first. */
@@ -72,13 +96,14 @@ export class Verbs {
   #laid: Stand = STANDS[0]!;
   /** What is in the hand, or null for a bare one, and for a spanner that comes by itself. */
   #tool: string | null = null;
-  /** The press everybody is being asked about, and who has it. */
+  /** The press everybody is being asked about, who has it, and whom it goes to when that turns into a pull. */
   #press: Press | null = null;
   #doing: Doing | null = null;
+  #then: { readonly under: Under; readonly verbs: readonly Verb[] } | null = null;
   #under: Under | null = null;
 
   constructor({ stage, view, models, packs, player, foley, rules }: VerbsOptions) {
-    [this.view, this.player, this.rules] = [view, player, rules];
+    [this.view, this.models, this.scene, this.player, this.rules] = [view, models, stage.scene, player, rules];
     view.root.updateWorldMatrix(true, false);
     this.#root = view.root.matrixWorld.clone();
     standAt(eyeAt(this.#stand.eye, this.#root));
@@ -86,17 +111,26 @@ export class Verbs {
     this.bench = new CarBench({ stage, view, models, spec: rules.spec, fitted: (slot) => rules.part(slot)?.fitted ?? true });
     rules.is = (id) => this.bench.ownOf(id);
     const [metal, spanner] = [stage.materials.set(), packs.things.geometry('spanner')];
-    const sizes = new Set([13, ...this.bench.bolts.map(({ spot: { id } }) => toolFor(rules.spec.bolts[id]!)).map((tool) => (tool > LONG && tool < DRIVER ? tool - LONG : tool))]);
+    const sizes = new Set([13, BAR, ...this.bench.bolts.map(({ spot: { id } }) => toolFor(rules.spec.bolts[id]!)).map((tool) => (tool > LONG && tool < DRIVER ? tool - LONG : tool))]);
     const limb = (side: Side, caught: (size: number) => void) => {
       return new Limb(side, new LivingHand(packs.hands, side === 'left' ? 'l' : 'r', stage.materials.set()), toolsFor(sizes, { spanner, tools: packs.tools, material: metal, book: stage.book }), stage, this.bench.tris, foley, caught);
     };
     this.work = new Work(this.bench, limb, new Flecks(stage), foley, rules);
     this.work.away = (bolt) => !this.reaches(bolt);
+    this.work.hides = (bolt) => this.hides(bolt);
     this.work.holds = (bolt) => this.#sets(bolt);
+    this.#peeking = new Peeking(this.bench.tris);
+    this.bench.leans = (at) => this.#peeking.by(at);
+    this.craning = new Craning(this.work, player.rig, (bolt) => {
+      const by = this.#lean(bolt);
+      return by !== null && by.lengthSq() === 0 ? null : by ?? new Vector3();
+    });
+    whereverIStand(() => this.#leans.clear());
     this.#pair = new Pair(this.work, player.rig);
     for (const kind of KINDS) this.#listen(kind);
     // A bolt under the pointer comes before everything else, as long as nothing is in the hand.
     this.ways = new Ways(player, this.work, () => !this.work.here || this.#tool !== null);
+    this.ways.crowded = ({ origin, direction }) => this.bench.tris.whose(origin, direction, FAR + 0.4) !== null;
     this.recall();
   }
 
@@ -132,30 +166,58 @@ export class Verbs {
     this.#tool = null;
   }
 
-  #asked(): Verb[] {
-    return this.#verbs.filter(({ tool = null }) => tool === this.#tool);
+  /** Whom that is for, in turn. One feels something before one does anything to it, unless it lies there to be fetched. */
+  #asked({ lies, gap }: Under): Verb[] {
+    const all = this.#verbs.filter(({ tool = null }) => tool === this.#tool);
+    const [feel, act] = [all.filter(({ feels }) => feels === true), all.filter(({ feels }) => feels !== true)];
+    return lies || gap !== null ? [...act, ...feel] : [...feel, ...act];
   }
 
   /** The same press comes once for every gesture there is. The verbs are asked only the first time. */
   #claim(press: Press): Doing | null {
     if (this.#press === press) return this.#doing;
     this.#press = press;
-    this.#doing = null;
+    this.#doing = this.#then = null;
     if (!this.work.here || press.mode !== 'hand' || (this.#tool === null && this.ways.meant(press.ray) !== null)) return null;
     const under = this.under(press.ray);
-    for (const verb of this.#asked()) {
+    const verbs = this.#asked(under);
+    for (const verb of verbs) {
       this.#doing = verb.grab(under, press);
-      if (this.#doing !== null) break;
+      if (this.#doing === null) continue;
+      if (verb.feels === true) this.#then = { under, verbs: verbs.filter(({ feels }) => feels !== true) };
+      break;
     }
     return this.#doing;
+  }
+
+  /** Whoever only wanted to feel something has pulled on: from now on somebody has it in the hand. */
+  #handOver(report: PullReport): void {
+    const [felt, then] = [this.#doing, this.#then];
+    if (felt === null || then === null || (report.moved?.length() ?? 0) < PULLS || felt.stays?.(report) === true) return;
+    this.#then = null;
+    for (const verb of then.verbs) {
+      const doing = verb.grab(then.under, report.press);
+      if (doing === null) continue;
+      felt.pull?.cancel?.(report);
+      this.#doing = doing;
+      doing.pull?.begin?.(report.press);
+      return;
+    }
   }
 
   #listen<K extends GestureKind>(kind: K): void {
     const now = (): Doing[K] | undefined => this.#doing?.[kind];
     const handler: GestureHandler<K> = {
-      grab: (press) => (this.#claim(press)?.[kind] as { spec: ReturnType<GestureHandler<K>['grab']> } | undefined)?.spec ?? null,
+      grab: (press) => {
+        const spec = (this.#claim(press)?.[kind] as { spec: ReturnType<GestureHandler<K>['grab']> } | undefined)?.spec ?? null;
+        // Whoever gets it next wants to know how far, and not only that.
+        return spec === null || kind !== 'pull' || this.#then === null ? spec : { at: this.#then.under.at, ...spec };
+      },
       begin: (press) => now()?.begin?.(press),
-      move: (report) => (now() as GestureHandler<K> | undefined)?.move?.(report),
+      move: (report) => {
+        if (kind === 'pull') this.#handOver(report as unknown as PullReport);
+        (now() as GestureHandler<K> | undefined)?.move?.(report);
+      },
       end: (report) => (now() as GestureHandler<K> | undefined)?.end?.(report),
       cancel: (report) => (now() as GestureHandler<K> | undefined)?.cancel?.(report),
     };
@@ -176,29 +238,80 @@ export class Verbs {
     return this.rules.is(id) !== null || this.rules.part(this.rules.spec.bolts[id]!.slot).fitted;
   }
 
-  /** Whether one can get at a bolt from here at all: what it holds is there, and an eye sees its head. */
-  reaches({ spot: { id }, part }: Bolt): boolean {
-    const { slot } = this.rules.spec.bolts[id]!;
-    if (!this.#there(id) || this.rules.covered(slot)) return false;
+  /** Whether one can get at a bolt from here at all: what it holds is there, and one sees it, leans over for it, or feels it. */
+  reaches(bolt: Bolt): boolean {
+    const { spot: { id } } = bolt;
+    if (!this.#there(id) || this.rules.covered(this.rules.spec.bolts[id]!.slot)) return false;
+    const [head, by] = [this.#head(bolt), this.#lean(bolt)];
+    const far = head.distanceTo(new Vector3(...STAND.at).add(by ?? NOWHERE));
+    if (by !== null) return far < FAR;
+    // What is done up from below needs a car that stands higher.
+    return far < BLIND.far && bolt.out().y > -0.5 && (this.bench.spots.get(id)!.through ?? 0) <= BLIND.through;
+  }
+
+  /** Whether nobody sees a bolt just now, and no finger has shown where it is. */
+  hides(bolt: Bolt): boolean {
+    return bolt !== this.craning.found && this.#peeking.sees(this.player.rig.eye, this.#head(bolt)) === 0;
+  }
+
+  #head({ part }: Bolt): Vector3 {
     part.hole.updateWorldMatrix(true, false);
-    const head = new Vector3(0, part.head + HEAD.above, 0).applyMatrix4(part.hole.matrixWorld);
-    return head.distanceTo(new Vector3(...STAND.at)) < FAR && this.sees(head);
+    return new Vector3(0, part.head + HEAD, 0).applyMatrix4(part.hole.matrixWorld);
+  }
+
+  /** Metres the head goes to see one, nought if none, null if that doesn't help. */
+  #lean(bolt: Bolt): Vector3 | null {
+    const { changes } = this.bench.tris;
+    if (changes !== this.#changes) this.#leans.clear();
+    this.#changes = changes;
+    let by = this.#leans.get(bolt.spot.id);
+    if (by === undefined) this.#leans.set(bolt.spot.id, (by = this.#peeking.by(this.#head(bolt))));
+    return by;
+  }
+
+  /** What something may lie on, as a place with its long side along x, the one who works there towards −z of the car's front. */
+  surface(on: On): Matrix4 {
+    if (on === 'cloth') return this.bench.cloth.matrixWorld;
+    const { at: [x, z], turn } = this.#laid.trolley;
+    const trolley = this.#root.clone().multiply(new Matrix4().makeTranslation(x, on === 'floor' ? 0 : TROLLEY, z)).multiply(new Matrix4().makeRotationY((turn * Math.PI) / 180));
+    return on === 'floor' ? trolley.multiply(new Matrix4().makeTranslation(0, 0, -BESIDE)) : trolley;
   }
 
   /** Whether nothing hard is between the eye and a point. */
   sees(at: Vector3): boolean {
-    const { eye } = this.player.rig;
-    if (!this.bench.tris.crosses(eye, at)) return true;
-    const aside = at.clone().sub(eye).cross(new Vector3(0, 1, 0)).setLength(HEAD.aside);
-    return !this.bench.tris.crosses(eye, at.clone().add(aside)) || !this.bench.tris.crosses(eye, at.clone().sub(aside));
+    return this.#peeking.sees(this.player.rig.eye, at) > 0;
   }
+
+  /** The nearest part that lies somewhere under a ray, for whoever has put them there to say. */
+  lying: (ray: Ray, most: number) => { readonly slot: SlotId; readonly far: number; readonly stuff: Stuff } | null = () => null;
+
+  /** What lies somewhere and belongs where a ray goes, for the same one to say. */
+  belongs: (ray: Ray, on: SlotId | null) => SlotId | null = () => null;
 
   /** What the pointer is on. */
   under(ray: Ray): Under {
     const found = whatIs(this.bench, ray);
     const far = found.at.distanceTo(ray.origin);
+    const lies = this.lying(ray, far);
+    if (lies !== null) return { ...lies, at: ray.at(lies.far, new Vector3()), ray: ray.clone(), lies: true, gap: null };
     const slot = this.bench.tris.whose(ray.origin, found.at.clone().sub(ray.origin).normalize(), far + 0.003);
-    return { ...found, ray: ray.clone(), far, slot, lies: false };
+    const beside = slot === null ? this.#beside(ray, far) : null;
+    return { ...found, far, slot, ...beside, ray: ray.clone(), lies: false, gap: this.belongs(ray, beside?.slot ?? slot) };
+  }
+
+  /** A wire in front of a wide wing is meant a little beside it, too. */
+  #beside(ray: Ray, far: number): Found & Pick<Under, 'far' | 'slot'> | null {
+    const right = ray.direction.clone().cross(new Vector3(0, 1, 0)).normalize();
+    const up = right.clone().cross(ray.direction);
+    for (const r of BESIDES) for (let i = 0; i < 6; i++) {
+      const a = (i / 3) * Math.PI;
+      const way = new Ray(ray.origin.clone(), ray.direction.clone().addScaledVector(right, r * Math.cos(a)).addScaledVector(up, r * Math.sin(a)).normalize());
+      const slot = this.bench.tris.whose(way.origin, way.direction, far);
+      if (slot === null) continue;
+      const found = whatIs(this.bench, way);
+      return { ...found, far: found.at.distanceTo(ray.origin), slot };
+    }
+    return null;
   }
 
   /**
@@ -231,19 +344,27 @@ export class Verbs {
     const ahead = middle.clone().sub(eye).normalize();
     const right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize();
     const up = right.clone().cross(ahead);
-    for (let i = 0; i < 120; i++) {
+    // Neither beside a bolt, where a press means the bolt, nor on its very edge, if that can be helped.
+    const near: Vector3[] = [];
+    for (let i = 0; i < 160; i++) {
       // Round and round, always a little further out.
       const [r, a] = [0.009 * Math.sqrt(i), i * 2.39996];
       const way = middle.clone().addScaledVector(right, r * Math.cos(a)).addScaledVector(up, r * Math.sin(a)).sub(eye).normalize();
-      if (this.bench.tris.whose(eye, way, 1.8) === slot) return eye.clone().addScaledVector(way, this.bench.tris.cast(eye, way, 1.8)!);
+      if (this.bench.tris.whose(eye, way, 1.8) !== slot) continue;
+      const at = eye.clone().addScaledVector(way, this.bench.tris.cast(eye, way, 1.8)!);
+      const free = this.ways.under(new Ray(eye.clone(), way)) === null;
+      const inside = [right, up].every((off) => [-EDGE, EDGE].every((much) => this.bench.tris.whose(eye, way.clone().addScaledVector(off, much).normalize(), 1.8) === slot));
+      if (free && inside) return at;
+      near[free ? 0 : 1] ??= at;
     }
-    return null;
+    return near[0] ?? near[1] ?? null;
   }
 
   // ---- Every frame --------------------------------------------------------------------------------
 
   /** Reads everything anew: another game has begun or an old one was opened. */
   recall(): void {
+    this.craning.stop();
     this.bench.read();
     this.work.recall();
     for (const verb of this.#verbs) verb.recall?.();
@@ -259,10 +380,14 @@ export class Verbs {
     // Somebody who goes round the car takes hands, dish and cloth along, once nobody sees them any more.
     if (wanted !== undefined && wanted !== this.#stand && !this.#pair.shown) {
       this.#stand = wanted;
+      this.craning.stop();
       standAt(eyeAt(wanted.eye, this.#root));
       this.work.pocket();
     }
-    if (this.#laid !== this.#stand && (rig.way === null || rig.way > MOVES)) this.bench.lay((this.#laid = this.#stand));
+    if (this.#laid !== this.#stand && (rig.way === null || rig.way > MOVES)) {
+      this.bench.lay((this.#laid = this.#stand));
+      for (const verb of this.#verbs) verb.moved?.();
+    }
     this.#pair.frame(dt, wanted !== undefined && wanted === this.#stand);
     if (this.player.input.pressed('putdown') && this.work.here) this.putDown();
     this.#hover();
@@ -278,7 +403,7 @@ export class Verbs {
     const ray = pointer.ray();
     if (this.#tool === null && this.ways.under(ray) !== null) return;
     this.#under = this.under(ray);
-    for (const verb of this.#asked()) {
+    for (const verb of this.#asked(this.#under)) {
       const hint = verb.hover?.(this.#under) ?? null;
       if (hint === null) continue;
       work.hint = hint;
@@ -291,6 +416,10 @@ export class Verbs {
     this.bench.read();
     for (const verb of this.#verbs) verb.step?.(dt);
     this.work.step(dt);
+    const { task } = this.work;
+    const bolt = task === null ? undefined : this.work.bolts.find(({ spot }) => spot.id === task.bolt);
+    if (bolt !== undefined) this.craning.after(bolt);
+    this.craning.step(dt, this.player.rig.settings.cuts);
     this.#pair.step(dt);
     this.bench.hold(this.work.bolts.filter(({ ours }) => ours));
     if (!this.work.busy) this.bench.prepare(LOOKS, this.#wanted);
@@ -306,5 +435,6 @@ export class Verbs {
   /** Right after `view.update`: what the hands do to the car on top of what it does by itself. */
   show(): void {
     this.bench.show();
+    for (const verb of this.#verbs) verb.show?.();
   }
 }

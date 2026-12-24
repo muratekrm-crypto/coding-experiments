@@ -107,12 +107,12 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
     },
   });
   const verbs = new Verbs({ stage, view, models: car, packs: { hands: own, things, tools }, player, foley, rules });
-  equip(verbs);
+  const parts = equip(verbs);
   player.docks = verbs.docks;
   const { work } = verbs;
   const done = Number(query.get('done') ?? 0);
   if (done > 0) for (const { spot: { kind } } of verbs.bench.bolts) work.kinds.set(kind!, done);
-  work.done = done;
+  work.done = parts.known = done;
   player.goTo(query.get('at') ?? 'bay_front');
 
   let free = false;

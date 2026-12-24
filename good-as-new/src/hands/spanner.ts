@@ -61,6 +61,8 @@ export const LONG = 100;
 export const TUBE = 0.105;
 /** Screws and the clips of hoses are turned with a driver, that stands on them. */
 export const DRIVER = 200;
+/** The bar one gets behind an alternator. It stands on its tip like a driver, and is pulled over. */
+export const BAR = 250;
 /** What a whole hand turns, a cap, and what two fingers do: wing nuts and spring clips. */
 export const FINGERS = 300;
 export const PINCH = 400;
@@ -70,7 +72,7 @@ export const sizeOf = (tool: number): number => (tool < DRIVER ? tool % LONG : 1
 export const levers = (tool: number): boolean => tool < DRIVER;
 
 /** Metres from the tip of a driver to the middle of the fist, and those of a wrist that count for a pull. */
-const DRIVES = { long: 0.176, lever: 0.05 } as const;
+const DRIVES = { long: 0.176, bar: 0.285, lever: 0.05 } as const;
 /** The thumb is the end of the fist that its blade comes out of, and the forearm goes off to the side. */
 const DOWN = new Vector3(-0.9333, 0, -0.3593).normalize();
 /** A handle as thick as a driver's lies this much further from the palm than that of a spanner. */
@@ -88,7 +90,7 @@ function onTheSpot(tool: number): Ring {
   if (tool >= PINCH) return { ring: HELD.at, grip: MIDDLE, lever: DRIVES.lever, frame: framed(level(HELD.out), HELD.out) };
   if (tool >= FINGERS) return { ring: CAP, grip: MIDDLE, lever: DRIVES.lever, frame: framed(fore, new Vector3(0, 1, 0)) };
   const out = DOWN.clone().negate();
-  return { ring: DOWN.clone().multiplyScalar(DRIVES.long).add(THICK), grip: new Vector3(), lever: DRIVES.lever, frame: framed(level(out), out) };
+  return { ring: DOWN.clone().multiplyScalar(tool === BAR ? DRIVES.bar : DRIVES.long).add(THICK), grip: new Vector3(), lever: DRIVES.lever, frame: framed(level(out), out) };
 }
 
 const framed = (along: Vector3, out: Vector3): Quaternion => new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(along, out, along.clone().cross(out)));

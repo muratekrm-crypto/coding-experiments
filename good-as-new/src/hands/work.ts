@@ -306,6 +306,9 @@ export class Work {
   /** What this bolt goes into isn't there. */
   away: (bolt: Bolt) => boolean = () => false;
 
+  /** One can get at it, but not see it just now. Nobody presses on what they don't see. */
+  hides: (bolt: Bolt) => boolean = () => false;
+
   /** Fills in where the bare hand waits, while the cursor is on something it could take hold of. */
   hint: Hint | null = null;
 
@@ -394,6 +397,17 @@ export class Work {
   /** Whether the bare hand has got to where its job wants it, to within so many metres. */
   there(near: number): boolean {
     return this.size === null && this.limb.to === `job ${this.#goal.where}` && this.limb.carried.left < near;
+  }
+
+  /** The same for a job that takes a tool of that number along. */
+  thereWith(tool: number, near: number): boolean {
+    return this.size === tool && this.limb.to === `job ${this.#goal.where}` && this.limb.carried.left < near;
+  }
+
+  /** The same for the other hand. */
+  thereToo(near: number): boolean {
+    const other = this.limbs[this.limb.side === 'right' ? 'left' : 'right'];
+    return other.size === null && other.to === `job ${this.#other.where}` && other.carried.left < near;
   }
 
   /** Where the bare arm comes from. */
@@ -1133,6 +1147,13 @@ export class Work {
     const other = this.limbs[this.limb.side === 'right' ? 'left' : 'right'];
     const into = this.#other;
     other.bend.step(dt, 0, ...SWING.handle);
+    Object.assign(into, { bare: true, hold: null });
+    if (this.#job?.other?.(dt, into) === true) {
+      other.tool(null);
+      other.go(dt, into, `job ${into.where}`, { quick: this.quick, strain: 0, loosened: 0, tight: 0 });
+      return;
+    }
+    into.bare = false;
     const order = this.#orders.find(({ bolt }) => bolt.spot.grips[this.limb.side] === undefined);
     if (order === undefined || !order.bolt.in) {
       other.go(dt, into, this.#rest(other, into));

@@ -10,7 +10,7 @@ import type { BufferGeometry } from 'three';
 import { FIST, HANDLE, palmAt } from '../../src/hands/arm.ts';
 import { Around, closeRound } from '../../src/hands/closing.ts';
 import type { Closed } from '../../src/hands/closing.ts';
-import { GRIPS } from '../../src/hands/grips.ts';
+import { CAPPING, GRIPS } from '../../src/hands/grips.ts';
 import type { Grip } from '../../src/hands/grips.ts';
 import { HOLLOW, ROLLS } from '../../src/hands/holds.ts';
 import { goal } from '../../src/hands/job.ts';
@@ -18,10 +18,14 @@ import { LivingHand } from '../../src/hands/living.ts';
 import { Model } from '../../src/hands/model.ts';
 import { BODY, GRIP, PALM } from '../../src/hands/part.ts';
 import { ROUNDS } from '../../src/hands/rounds.ts';
+import { OVERS, PINCHES, TUBE, TUBES } from '../../src/hands/verbs/hold.ts';
 import { CAP, Spanner, THICK, ringOf } from '../../src/hands/spanner.ts';
 import { Book } from '../../src/world/render/book.ts';
 import { mergeStill } from '../../src/world/render/merge.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
+
+/** Metres a palm lies over the middle of what is under it. */
+const HIGH = 0.032;
 
 const root = new URL('../../', import.meta.url);
 const load = async (name: string) => new Model(await parsePack(new Uint8Array(readFileSync(new URL(`public/assets/packs/${name}.wasm`, root)))));
@@ -53,7 +57,17 @@ export async function things(): Promise<Map<string, () => Closed>> {
 
   add('bottle', () => new CylinderGeometry(0.0245, 0.0245, 0.13, 28, 6).rotateZ(Math.PI / 2), GRIPS.bottle, new Matrix4().makeTranslation(HOLLOW.clone().negate()));
   add('driver', () => new CylinderGeometry(0.0144, 0.0144, 0.13, 24, 8).applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), HANDLE)), GRIPS.lamp, new Matrix4().makeTranslation(FIST.clone().add(THICK).negate()));
-  add('cap', () => new CylinderGeometry(0.023, 0.024, 0.022, 28, 4).translate(0, -0.011, 0), GRIPS.cap, new Matrix4().makeTranslation(CAP.clone().negate()));
+  add('cap', () => new CylinderGeometry(0.023, 0.024, 0.022, 28, 4).translate(0, -0.011, 0), CAPPING, new Matrix4().makeTranslation(CAP.clone().negate()));
+  // Whatever comes off a car, by how thick it is where a hand has it: between two fingers, under a palm, or in a fist.
+  for (const mm of PINCHES) add(`pinch ${mm}`, () => new BoxGeometry(0.022, 0.05, mm / 1000, 4, 8, 2), GRIPS.nut, hand.seat(GRIPS.nut).invert());
+  for (const mm of OVERS) {
+    const r = mm / 2000;
+    add(`over ${mm}`, () => new CylinderGeometry(1, 1, 0.13, 32, 6).rotateZ(Math.PI / 2).scale(1, HIGH, r).translate(0, -HIGH, 0), GRIPS.heavy, new Matrix4().makeTranslation(PALM.clone().negate()));
+  }
+  for (const mm of TUBES) {
+    const middle = TUBE.at.clone().addScaledVector(TUBE.out, mm / 2000);
+    add(`tube ${mm}`, () => new CylinderGeometry(mm / 2000, mm / 2000, 0.13, 24, 8).applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), HANDLE)), GRIPS.hose, new Matrix4().makeTranslation(middle.negate()));
+  }
   return all;
 }
 

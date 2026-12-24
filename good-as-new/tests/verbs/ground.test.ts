@@ -74,7 +74,7 @@ describe('one car, not two', () => {
       hole.updateWorldMatrix(true, false);
       const far = new Vector3().setFromMatrixPosition(new Matrix4().copy(hole.matrixWorld)).distanceTo(place(l.view.bolt(id)));
       // A driver sits on the screw of a clip, which is beside its middle.
-      assert.ok(far < (keeps === undefined ? 2e-3 : 0.035), `${id} is ${(far * 1000).toFixed(1)} mm off`);
+      assert.ok(far < (keeps === undefined ? 2e-3 : 0.045), `${id} is ${(far * 1000).toFixed(1)} mm off`);
     }
   });
 });

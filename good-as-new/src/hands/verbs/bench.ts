@@ -98,6 +98,12 @@ class CarSpot implements Spot {
     }
   }
 
+  /** Lines of tool, fist and sleeve in the metal, for the hand that has it easiest. Null as long as nobody has looked. */
+  get through(): number | null {
+    const known = SIDES.map((side) => this.#found.get(side)).filter((one) => one !== undefined);
+    return known.length < SIDES.length ? null : Math.min(...known.map(({ found }) => found?.through ?? Infinity));
+  }
+
   /** The hand that has it much easier gets it. Where both do about as well, either may. */
   get grips(): Grips {
     if (this.#grips !== null && this.#changes === this.#metal.changes) return this.#grips;
@@ -139,6 +145,8 @@ export class CarBench implements Bench {
   readonly cloth: Mesh;
   /** What goes round while an engine runs, by the name of its node. */
   readonly turning = new Map<string, Object3D>();
+  /** Metres somebody leans over to see a point, or null if that is no use. Asked when a hand looks for a way to it. */
+  leans: (at: Vector3) => Vector3 | null = () => null;
   readonly view: CarView;
   readonly #fitted: (slot: SlotId) => boolean;
   /** What of the car the mounts move. */
@@ -209,7 +217,7 @@ export class CarBench implements Bench {
       const sits = tool < LONG ? undefined : tool < DRIVER ? COLLAR : clip ? 0.004 : max.y;
       const [at, out] = [new Vector3(0, sits ?? Math.max(max.y / 2, RING * size + 0.0004), 0).applyMatrix4(stands), new Vector3(0, 1, 0).transformDirection(stands)];
       const mount: Mount = hangsOn(nodes, i, 'engine') ? 'engine' : slot === 'radiator' ? 'radiator' : 'body';
-      const spot = new CarSpot(id, sounds, `${head} ${tool}`, mount, this.tris, (side) => gripFor({ at, out, tool }, side, this.tris));
+      const spot = new CarSpot(id, sounds, `${head} ${tool}`, mount, this.tris, (side) => gripFor({ at, out, tool, by: this.leans(at) ?? undefined }, side, this.tris));
       const comes = own ? OWN.comes : head === 'nut' ? COMES.nut : Math.min(COMES.most, Math.max(COMES.least, long * COMES.share));
       if (own) this.#own.set(id, { slot, inside: new Matrix4().multiplyMatrices(places[i]!.clone().invert(), placeOf(places, nodes, slot)) });
       return [{

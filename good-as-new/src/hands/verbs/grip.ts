@@ -101,7 +101,10 @@ interface Bolted {
   readonly out: Vector3;
   /** Of its spanner, or the number of another tool (`spanner.ts`). One with a tube is asked for nothing else. */
   readonly tool: number;
+  /** Metres the head has gone to see it, and the shoulders with it. */
+  readonly by?: Vector3;
 }
+const NOWHERE = new Vector3();
 
 /** Something long that stops every millisecond or so, and goes on when it is asked again. */
 export type Search<T> = Generator<undefined, T, undefined>;
@@ -115,19 +118,19 @@ export function finish<T>(search: Search<T>): T {
 
 /** The best that a hand can do there, with a ring or, where that is bad, with a tube. Null where nothing fits on. */
 export function* gripFor(bolt: Bolted, side: Side, metal: Metal): Search<Found | null> {
-  const { at, out, tool: size } = bolt;
+  const { at, out, tool: size, by } = bolt;
   const own = yield* withTool(bolt, side, metal);
   const ring = own === null || size < LONG ? own : { ...own, grip: { ...own.grip, tool: size } };
   if (size >= LONG || (ring !== null && ring.cost < COSTS.bad)) return ring;
   const wide = out.clone().cross(alongAt(out, 0)).multiplyScalar(0.007);
   const [foot, top] = [at.clone().addScaledVector(out, 0.012), at.clone().addScaledVector(out, TUBE + 0.03)];
   if ([wide, wide.clone().negate()].some((side) => metal.crosses(foot.clone().add(side), top.clone().add(side)))) return ring;
-  const tube = yield* withTool({ at, out, tool: size + LONG }, side, metal);
+  const tube = yield* withTool({ at, out, tool: size + LONG, ...(by === undefined ? {} : { by }) }, side, metal);
   if (tube === null || (ring !== null && ring.cost < tube.cost + COSTS.tube)) return ring;
   return { ...tube, grip: { ...tube.grip, tool: size + LONG }, cost: tube.cost + COSTS.tube };
 }
 
-function* withTool({ at, out, tool: size }: Bolted, side: Side, metal: Metal): Search<Found | null> {
+function* withTool({ at, out, tool: size, by = NOWHERE }: Bolted, side: Side, metal: Metal): Search<Found | null> {
   const n = 360 / STEP;
   const handles: number[] = [];
   const all = levers(size) ? null : roundIt(metal, at, out, size);
@@ -142,7 +145,10 @@ function* withTool({ at, out, tool: size }: Bolted, side: Side, metal: Metal): S
     if (rows.length === 0 || least > 2) return null;
   }
   const pose = armPose();
-  const eye = new Vector3(...STAND.at);
+  // In the mirror of a left hand the head goes the other way.
+  const bent = mirrorWay(by.clone(), side).setLength(by.length());
+  const eye = new Vector3(...STAND.at).add(bent);
+  const shows = (point: Vector3) => seen(point.clone().sub(bent));
   const asked: { cost: number; grip: Grip }[] = [];
   const [handle, turned] = [new Vector3(), new Quaternion()];
   const reach = (degrees: number, grip: Grip, into: ArmPose, roll: number | null): number => {
@@ -159,12 +165,12 @@ function* withTool({ at, out, tool: size }: Bolted, side: Side, metal: Metal): S
     const arc = turns(from, long);
     const grip: Grip = { arc, lean, elbow };
     reach((arc[0] + arc[1]) / 2, grip, pose, null);
-    const end = seen(pose.shoulder);
+    const end = shows(pose.shoulder);
     if (end.deep > 0.02 && Math.abs(end.x) < 1.2 && Math.abs(end.y) < 1.2) continue;
     const bend = wristBend(pose);
     const strain = Math.max(0, Math.abs(bend.up) - 0.4) * 2 + Math.max(0, Math.abs(bend.side) - 0.25) * 3 + (Math.abs(bend.up) + Math.abs(bend.side)) * 0.3;
-    const cost = strain + leaves(pose.wrist, pose.elbow, pose.shoulder) + (Math.abs(lean[1]) + Math.abs(lean[2])) * 0.6
-      + Math.max(0, elbow - 40) * COSTS.high + covers(pose, mirror(at.clone(), side), eye) + (1 - long / STROKE) * COSTS.short + Math.max(0, -MIDDLE - seen(pose.wrist).x) * COSTS.across;
+    const cost = strain + leaves(...([pose.wrist, pose.elbow, pose.shoulder].map((joint) => joint.clone().sub(bent)) as [Vector3, Vector3, Vector3])) + (Math.abs(lean[1]) + Math.abs(lean[2])) * 0.6
+      + Math.max(0, elbow - 40) * COSTS.high + covers(pose, mirror(at.clone(), side), eye) + (1 - long / STROKE) * COSTS.short + Math.max(0, -MIDDLE - shows(pose.wrist).x) * COSTS.across;
     asked.push({ cost, grip });
   }
   asked.sort((a, b) => a.cost - b.cost);

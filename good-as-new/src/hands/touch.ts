@@ -16,7 +16,7 @@ import { reachFor } from './reach.ts';
 import { AHEAD, RIGHT, STAND, asSeen } from './stand.ts';
 import type { Work } from './work.ts';
 
-type Stuff = Parameters<Foley['knock']>[0];
+export type Stuff = Parameters<Foley['knock']>[0];
 
 const STUFF: Readonly<Partial<Record<CraftName, Stuff>>> = {
   paint: 'sheet', sheet: 'sheet', enamel: 'enamel', porcelain: 'enamel', cast: 'iron', rust: 'iron', steel: 'steel', chrome: 'steel', foil: 'steel', brass: 'brass',
@@ -40,7 +40,8 @@ export interface Found {
   readonly stuff: Stuff;
 }
 
-const stuffOf = (craft: number | undefined): Stuff => STUFF[CRAFT_NAMES[craft ?? -1] ?? 'resin'] ?? 'plastic';
+/** What something made of that sounds like. */
+export const stuffOf = (craft: number | undefined): Stuff => STUFF[CRAFT_NAMES[craft ?? -1] ?? 'resin'] ?? 'plastic';
 
 function first(ray: Ray, objects: readonly Object3D[]): { far: number; stuff: Stuff } | null {
   const hit = new Raycaster(ray.origin, ray.direction).intersectObjects([...objects], false)[0];

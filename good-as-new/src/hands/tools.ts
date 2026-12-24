@@ -7,7 +7,7 @@ import type { BufferGeometry } from 'three';
 import type { SceneMaterial } from '../world/render/materials.ts';
 import { mergeStill } from '../world/render/merge.ts';
 import type { Book } from '../world/render/book.ts';
-import { DRIVER, FINGERS, LONG, Spanner, TUBE, placeSpanner, ringOf } from './spanner.ts';
+import { BAR, DRIVER, FINGERS, LONG, Spanner, TUBE, placeSpanner, ringOf } from './spanner.ts';
 import type { Held, Tool } from './spanner.ts';
 import type { Model } from './model.ts';
 import { dressed } from './things.ts';
@@ -57,12 +57,12 @@ export class Tube extends Spanner {
   }
 }
 
-/** The driver of the shop's own roll, in the fist and not in the palm: so one sees blade and screw past the hand. */
+/** The driver of the shop's own roll, or its bar, in the fist and not in the palm: so one sees blade and screw past the hand. */
 export class Driver implements Tool {
   readonly object = new Object3D();
 
   constructor(size: number, tools: Model, material: SceneMaterial, book: Book) {
-    const name = 'take:driver_flat';
+    const name = size === BAR ? 'take:lever' : 'take:driver_flat';
     const mesh = new Mesh(mergeStill(tools.parts([name], tools.node(name)), book), material);
     // It lies on its side there, its blade towards +x. `placeSpanner` speaks of the tip and of the space a fist lives in.
     const { ring, frame } = ringOf(size);
@@ -70,7 +70,7 @@ export class Driver implements Tool {
     mesh.quaternion.copy(turn);
     mesh.position.fromArray(tools.props(name).tip as number[]).applyQuaternion(turn).negate().add(ring);
     this.object.add(mesh);
-    this.object.name = 'driver';
+    this.object.name = name.slice('take:'.length);
   }
 
   hold(held: Held, share = 1): void {
