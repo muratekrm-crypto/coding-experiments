@@ -19,6 +19,8 @@ export type DatabaseTrouble =
   /** The room runs out only when the transaction is about to end. */
   | 'full-late'
   | 'silent-open' | 'silent'
+  /** Answers at once, but the page has something else to do for longer than it is patient. */
+  | 'busy'
   /** Opens, but every transaction is aborted. */
   | 'aborts';
 
@@ -39,7 +41,9 @@ export class FakeDatabase {
     this.opened++;
     const request: Record<string, any> = { error: null, result: this.#connection() };
     if (this.trouble === 'silent-open') return request;
-    setImmediate(() => {
+    if (this.trouble === 'busy') setTimeout(() => { for (const until = performance.now() + 60; performance.now() < until;); });
+    const answer = this.trouble === 'busy' ? (work: () => void) => setTimeout(() => setImmediate(work)) : setImmediate;
+    answer(() => {
       if (this.trouble === 'private') {
         request.error = refusal('InvalidStateError');
         return request.onerror();

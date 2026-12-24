@@ -46,6 +46,7 @@ export type Finder<T> = () => T | null | undefined;
 
 const PREFIX = 'good-as-new/';
 const STORE = 'saves';
+const PIECES = 8;
 
 /** The big one. Its transactions are what makes a write whole. */
 export class Database implements Place {
@@ -74,13 +75,21 @@ export class Database implements Place {
     await this.#inTime(this.#run('readwrite', (store) => keys.map((key) => store.delete(key))));
   }
 
+  /** Waits in small pieces: a page that is busy for four seconds hears nobody, and that isn't the place's fault. */
   #inTime<T>(work: Promise<T>): Promise<T> {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
+      let pieces = PIECES;
+      let timer: ReturnType<typeof setTimeout>;
+      const wait = () => {
+        if (pieces-- > 0) {
+          timer = setTimeout(wait, this.#patience / PIECES);
+          return;
+        }
         // A connection that hangs once hangs for ever, so the next try gets a new one.
         this.#open = null;
         reject(new StorageFault('slow'));
-      }, this.#patience);
+      };
+      wait();
       work.then(resolve, (error: unknown) => reject(faulty(error))).finally(() => clearTimeout(timer));
     });
   }

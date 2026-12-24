@@ -295,10 +295,19 @@ test('a storage that doesn’t answer is never shown as empty slots', async () =
   await play(visit(on), '1', 1);
   on.database.trouble = 'silent';
   const here = visit(on);
-  const began = performance.now();
+  const opened = on.database.opened;
   assert.deepEqual((await here.saves.list()).map(({ is }) => is), ['unknown', 'unknown', 'unknown', 'unknown']);
-  assert.ok(performance.now() - began < 100, 'and it is waited for only once');
+  assert.equal(on.database.opened, opened + 1, 'and it is asked only once');
   assert.deepEqual((await comeBack(on, '1')).codes, ['unreachable']);
+});
+
+test('a page that is busy itself doesn’t blame the storage', async () => {
+  const on = disk();
+  await play(visit(on), '1', 1);
+  on.database.trouble = 'busy';
+  const here = visit(on);
+  assert.deepEqual((await here.saves.list()).map(({ is }) => is), ['empty', 'held', 'empty', 'empty']);
+  assert.deepEqual(here.codes(), []);
 });
 
 test('a connection the browser has closed is opened again', async () => {
