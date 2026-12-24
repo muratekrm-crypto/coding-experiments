@@ -31,3 +31,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | What a stranger made of the materials (24 December, 29 of 32 right): the pompon on the key looks like foil, asphalt like coal, plain sheet metal like grey plastic from outside, leaves like a crumpled lump, rust too orange and too lumpy, a mirror milky. Dusty, oily and wet haven't been looked at since the last changes to the crafts | pompon and mirror 1.05, asphalt and leaves 2.01, sheet and rust 1.07, dirt 1.17 |
 | `assets-src/lib/pack.py` makes copies by share and counts borders of colour as errors. Two better ways exist, `building_copies.py` and `cars/keklik/coarse.py`: one of them belongs into `lib/`, with an error in millimetres | 1.07 or the first after it |
 | Thin hair and fine relief turn into white specks on the knuckles and brows of somebody across the room | 1.10, 1.11 |
+| Faces, as a stranger saw them (24 December, 16 of 16 read right): lower lids are heavy shells and make everybody a little sleepy; a grey shade over the upper lip; Fikret's beard is a grey-white haze; skin still half a computer's | 1.11 |
+| The morning sun burns out whatever is light: a cream boot becomes a lamp, Zeyno's chin glows | 1.13 |
+| When the engine is right people want to shut the bonnet, and nothing happens. Shutting it is the end of a job, with a sound one remembers | 1.16 |
