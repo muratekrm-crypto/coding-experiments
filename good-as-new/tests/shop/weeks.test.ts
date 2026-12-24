@@ -1,6 +1,7 @@
 /** Living by the calendar, by typing: the shutter, the gate, the tin, and three weeks in ten lines. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { reveal } from '../../tools/shop/reveal.ts';
 import { Shop } from '../../tools/shop/shop.ts';
 import { live, TEMPERS } from './weeks.ts';
 
@@ -83,5 +84,9 @@ for (const [name, temper] of Object.entries(TEMPERS)) {
     const weeks = text.slice(text.indexOf('weeks go by'), text.indexOf('Monday 24 October'));
     assert.ok(weeks.length > 0 && weeks.split('\n').length <= 10, weeks);
     assert.equal(Shop.load(shop.save()).transcript(), text);
+    // What really was can still be told, also of cars that nobody here will see again.
+    const { cars, jobs } = shop.bench.game.state;
+    assert.ok(jobs.some(({ car }) => cars[car] === undefined));
+    for (const { day } of jobs.map(({ opened }) => opened)) assert.ok(reveal(shop).includes(shop.bench.date(day)));
   });
 }

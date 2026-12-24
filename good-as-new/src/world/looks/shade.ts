@@ -107,6 +107,8 @@ vec3 lookShade(Surface s) {
 
   // ---- The sun, with a seam of red where it ends.
   float sun = sunlit(s.pos, s.plain, s.inside);
+  // Light goes on a little way inside wax: on a head the day ends slowly. A line across the temple is paint.
+  if (s.bleed > 0.5) sun *= smoothstep(0.0, 0.4, dot(s.plain, uSunTo));
   if (sun > 0.0) {
     float lit = s.inside > 0.0 ? sun * mix(1.0, mix(0.08, 1.0, throughLeaves(s.pos)), s.inside) : sun;
     addLight(sum, s, uSunTo, uSunColour, lit);

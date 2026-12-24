@@ -99,9 +99,9 @@
   },
   "weave": {
    "file": "weave.webp",
-   "tile": 0.25,
+   "tile": 0.15,
    "slope": 1.3358,
-   "mean": 0.574
+   "mean": 0.573
   },
   "clay": {
    "file": "clay.webp",

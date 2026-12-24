@@ -59,7 +59,8 @@ export function reveal(shop: Shop): string {
         `    What wasn't as said: ${job.truth.map(({ what, slot }) => `${what}${slot === null ? '' : ` (${slot})`}`).join(', ') || 'nothing'}. How it ended: ${job.stage === 'done' ? job.outcome : `still ${job.stage}`}.`,
       );
     }
-    const log = state.cars[car]!.log.filter(({ by, act }) => by === 'you' && !/^car\.(test|wish|controls|note)$/.test(act));
+    // Whoever left at the gate, and whatever isn't rolling any more, has no car here to look into.
+    const log = (state.cars[car]?.log ?? []).filter(({ by, act }) => by === 'you' && !/^car\.(test|wish|controls|note)$/.test(act));
     const done = new Map<string, number>();
     for (const { act, on, with: what } of log) {
       const it = [act, on, what].filter((one) => one !== undefined).join(' ');

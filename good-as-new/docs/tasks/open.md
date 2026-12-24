@@ -74,7 +74,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | A stubby driver, sockets, the feeler gauge and chalk nearly vanish in the fist. Of the tools only the 10, the hammer, the pliers and a few others have been in a hand so far | 1.16 |
 | A tool in the hand has at most 2,000 triangles. The patches (`tape`, `wire`, `tin`, `putty`, …) have never lain on the car itself | 1.16, 1.20 |
 | Outlines of the tools at 60 pixels: about two in three are recognised by their shape alone; colour and lettering do the rest | accepted by the lead |
-| `weave` and `knit` are coarse on rag, tarp and glove | the lead, in `src/world/looks/` |
 | The moments every job passes through had two to five lines for strangers; believing, shaking on it, taking and paying now have seven or eight. The offers (`shake.offers`) still have five | 2.22 |
 | The shop in words still asks back at about one in five invented sentences ("let him drive", "is the battery charging?"), and somebody whose car is said to stand at home is then waved in | before the next round of strangers there |
 | A leaking head gasket makes no bubbles in the water yet | 5.04 |

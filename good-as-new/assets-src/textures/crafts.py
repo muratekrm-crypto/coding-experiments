@@ -368,9 +368,10 @@ def felt(rng):
     return relief, level(cloud(rng, 3, 30, 1)), level(over * 1.1 + under * 0.45 + clump * 0.9 + pills)
 
 
-@picture(0.25)
+@picture(0.15)
 def weave(rng):
-    # Twill: every thread passes over two and under one, one step further in each row.
+    # Twill: every thread passes over two and under one, one step further in each row. Four millimetres
+    # a thread: at seven a rag on the bench looked like the skin of a fish.
     count = 36
     u, v = grid()
     x = (u + cloud(rng, 2, 14, 1, along=3) * 0.0022) * count
@@ -392,7 +393,7 @@ def weave(rng):
     fuzz = np.minimum(fibres(rng, 1500, 0.07, 1.6), 1.5)
     loose = np.minimum(fibres(rng, 420, 0.13, 1.8), 1.5)
     relief = height * 1.26 + fuzz * 0.15 + loose * 0.25 + cloud(rng, 2, 8, 1.2) * 0.30
-    return relief, level(slub), np.clip(0.36 + height * 0.22 + np.where(over, 0.08, -0.05) + slub * 0.06 + fuzz * 0.08 + loose * 0.08, 0, 1)
+    return relief * 0.6, level(slub), np.clip(0.36 + height * 0.22 + np.where(over, 0.08, -0.05) + slub * 0.06 + fuzz * 0.08 + loose * 0.08, 0, 1)
 
 
 @picture(0.30)
