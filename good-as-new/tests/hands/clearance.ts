@@ -29,10 +29,10 @@ function edgesOf(mesh: Mesh): readonly (readonly [number, number])[] {
   return own;
 }
 
-export function count(mesh: Mesh, solids: readonly Tris[], keep: (at: Vector3) => boolean): number {
+export function count(mesh: Mesh, solids: readonly Tris[], keep: (at: Vector3, i: number) => boolean): number {
   mesh.updateWorldMatrix(true, false);
   const at = Array.from({ length: mesh.geometry.getAttribute('position').count }, (_, i) => mesh.getVertexPosition(i, new Vector3()).applyMatrix4(mesh.matrixWorld));
-  return edgesOf(mesh).filter(([a, b]) => keep(at[a]!) && solids.some((solid) => solid.crosses(at[a]!, at[b]!))).length;
+  return edgesOf(mesh).filter(([a, b]) => keep(at[a]!, a) && solids.some((solid) => solid.crosses(at[a]!, at[b]!))).length;
 }
 
 /** The alternator as it lies there now, which is metal like the rest. */
@@ -48,17 +48,16 @@ export function clash(r: Rig, near = 0.03): Clash {
   const part = [alternator(r)];
   const car = [bay.tris];
   const solids = [...car, ...part];
-  const [hand, sleeve, upper] = ['hand mesh', 'sleeve mesh', 'upper sleeve mesh'].map((name) => work.limb.hand.meshes.find((one) => one.name === name)!) as [Mesh, Mesh, Mesh];
-  const all = () => true;
+  const { mesh, cloth } = work.limb.hand;
   let spanner = 0;
   if (work.size !== null) {
     const { object } = work.limb.spanners.get(work.size)!;
     object.traverse((one: Object3D) => { if (one instanceof Mesh) spanner += count(one, solids, (at) => at.distanceTo(work.limb.carried.at) > near); });
   }
   return {
-    hand: count(hand, car, all),
-    part: count(hand, part, all),
-    sleeve: count(sleeve, solids, all) + count(upper, solids, all),
+    hand: count(mesh, car, (_, i) => !cloth(i)),
+    part: count(mesh, part, (_, i) => !cloth(i)),
+    sleeve: count(mesh, solids, (_, i) => cloth(i)),
     spanner,
   };
 }

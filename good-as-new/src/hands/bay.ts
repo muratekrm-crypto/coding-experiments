@@ -26,10 +26,12 @@ export interface Grip {
   /** Between which angles the handle has room, see `alongAt`. */
   readonly arc: readonly [number, number];
   /**
-   * Moves the shoulder outwards, up and ahead, so that the sleeve stays out of the car and leaves
-   * the picture where it hides nothing one works on.
+   * Moves the shoulder outwards, up and ahead, so that the sleeve stays out of the car. It leaves the
+   * picture near its own lower corner, or low at its own side, as the arm of whoever looks does.
    */
   readonly lean: readonly [number, number, number];
+  /** Where the elbow goes, see `elbowTo` in `arm.ts`. */
+  readonly elbow: number;
 }
 
 export interface Spot {
@@ -47,12 +49,12 @@ const DEGREE = Math.PI / 180;
 
 /** The bolts of the bench. Arcs were looked for with `tests/hands/clearance.ts`. */
 export const SPOTS: readonly Spot[] = [
-  { id: 'radiator_bolt_1', size: 10, mount: 'radiator', grips: { right: { arc: [32, 74], lean: [0.4, -0.3, 0.15] } } },
-  { id: 'radiator_bolt_2', size: 10, mount: 'radiator', grips: { left: { arc: [104, 148], lean: [0.1, -0.2, 0] } }, tired: true },
-  { id: 'housing_bolt_1', size: 13, mount: 'engine', grips: { right: { arc: [-26, 34], lean: [0.1, 0.2, 0.15] } } },
-  { id: 'shield_screw_1', size: 10, mount: 'engine', grips: { left: { arc: [152, 202], lean: [0.5, 0.3, 0.15] } } },
-  { id: 'alt_arm', size: 13, mount: 'engine', grips: { right: { arc: [28, 86], lean: [0.5, 0.2, 0] } } },
-  { id: 'alt_pivot', size: 17, mount: 'engine', grips: { right: { arc: [0, 45], lean: [0.3, 0.3, 0.45] } }, seized: true },
+  { id: 'radiator_bolt_1', size: 10, mount: 'radiator', grips: { right: { arc: [32, 74], lean: [0.1, 0.1, 0.12], elbow: -45 } } },
+  { id: 'radiator_bolt_2', size: 10, mount: 'radiator', grips: { left: { arc: [104, 148], lean: [0.2, 0.1, 0.24], elbow: -45 } }, tired: true },
+  { id: 'housing_bolt_1', size: 13, mount: 'engine', grips: { right: { arc: [-26, 34], lean: [0.2, -0.1, 0.12], elbow: 90 } } },
+  { id: 'shield_screw_1', size: 10, mount: 'engine', grips: { left: { arc: [152, 202], lean: [0.2, -0.1, 0.24], elbow: -60 } } },
+  { id: 'alt_arm', size: 13, mount: 'engine', grips: { right: { arc: [28, 86], lean: [0.1, 0.1, 0], elbow: -20 } } },
+  { id: 'alt_pivot', size: 17, mount: 'engine', grips: { right: { arc: [0, 45], lean: [0.2, -0.1, 0.12], elbow: 90 } }, seized: true },
 ];
 
 export const EYE = { at: [0, 1.34, -2.08], to: [-0.1, 0.68, -1.6], fov: 46 } as const;

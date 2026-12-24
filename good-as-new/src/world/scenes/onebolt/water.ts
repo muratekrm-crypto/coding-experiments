@@ -9,8 +9,8 @@ import type { Foley } from '../../../audio/foley.ts';
 import { palmAt } from '../../../hands/arm.ts';
 import { leanBy } from '../../../hands/bay.ts';
 import { Carried, clamp } from '../../../hands/ease.ts';
-import type { Fingers } from '../../../hands/hand.ts';
 import type { Hands } from '../../../hands/hands.ts';
+import { BOTTLE, HOLLOW } from '../../../hands/holds.ts';
 import type { Goal, Job } from '../../../hands/job.ts';
 import { dressed } from '../../../hands/things.ts';
 import type { Player } from '../../camera/player.ts';
@@ -28,9 +28,6 @@ const UPRIGHT = new Quaternion();
 /** The mouth over the belt. */
 const OVER = new Vector3(0.004, 0.062, -0.012);
 const MOUTH = new Vector3(0, TALL * 0.6, 0);
-/** Between thumb and fingers, seen from the wrist, with the bottle in it. */
-const HOLLOW = new Vector3(-0.006, -0.03 - WIDE, -0.088);
-const ROUND: Fingers = { thumb: 0.42, index: 0.58, middle: 0.6, ring: 0.62, little: 0.66 };
 /** Seconds water comes out at least and at most. */
 const POURS = [0.45, 1.4] as const;
 const DROPS = 72;
@@ -133,7 +130,7 @@ export class Water {
       work.hint = Object.assign((into: Goal) => {
         this.hold(into);
         into.at.addScaledVector(into.out, 0.04);
-        Object.assign(into, { where: 'water', closed: 0.3, fingers: null });
+        Object.assign(into, { where: 'water', closed: 0 });
       }, { side: 'left' } as const);
     }
     if (!gestures.busy) this.#job?.release();
@@ -155,7 +152,7 @@ export class Water {
     const fore = this.#hands.work.limbs.left.root(into.lean).sub(this.object.position).normalize();
     palmAt(this.object.position, HOLLOW, back, fore, into, -1);
     into.where = 'hold';
-    into.fingers = ROUND;
+    into.hold = BOTTLE;
   }
 
   /** The bottle is on its way: over the belt, or home. */
@@ -335,7 +332,6 @@ class Pouring implements Job {
         break;
     }
     water.hold(into);
-    if (into.closed < 1) into.fingers = null;
     return true;
   }
 }

@@ -8,11 +8,11 @@ import type { Player } from '../world/camera/player.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { Belting } from './belting.ts';
 import { Flecks } from './flecks.ts';
-import { Hand } from './hand.ts';
 import type { CarMachine } from './machine.ts';
 import { Limb } from './limb.ts';
 import type { Side } from './limb.ts';
-import { Model } from './model.ts';
+import { LivingHand } from './living.ts';
+import type { Model } from './model.ts';
 import { Presence } from './presence.ts';
 import { Spanner } from './spanner.ts';
 import { Touch, whatIs } from './touch.ts';
@@ -24,7 +24,7 @@ export const DOCK: Dock = { id: 'bay_front', at: EYE.at, to: EYE.to, fov: EYE.fo
 
 export interface HandsOptions {
   readonly stage: Stage;
-  readonly packs: { readonly bay: Model; readonly body: Model; readonly hand: Model };
+  readonly packs: { readonly bay: Model; readonly body: Model; readonly hands: Model; readonly things: Model };
   readonly player: Player;
   readonly foley: Foley;
   readonly machine: CarMachine;
@@ -49,8 +49,8 @@ export class Hands {
     this.bay = new Bay(stage, packs.bay, packs.body, leave, shut, apart);
     const metal = stage.materials.set();
     const limb = (side: Side, caught: (size: number) => void) => {
-      const spanners = new Map([10, 13, 17].map((size) => [size, new Spanner(size, packs.hand.geometry('spanner'), metal)]));
-      return new Limb(side, new Hand(new Model(packs.hand.pack), stage), spanners, stage, this.bay.tris, foley, caught);
+      const spanners = new Map([10, 13, 17].map((size) => [size, new Spanner(size, packs.things.geometry('spanner'), metal)]));
+      return new Limb(side, new LivingHand(packs.hands, side === 'left' ? 'l' : 'r', stage.materials.set()), spanners, stage, this.bay.tris, foley, caught);
     };
     this.work = new Work(this.bay, limb, new Flecks(stage), foley, machine);
     this.belting = new Belting(stage, this.work, machine, player, packs.bay);

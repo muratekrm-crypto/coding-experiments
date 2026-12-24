@@ -7,9 +7,10 @@ import type { BufferAttribute } from 'three';
 import { palmAt } from './arm.ts';
 import type { Bay } from './bay.ts';
 import { CLOTH, leanBy } from './bay.ts';
-import { Carried, Wobble, clamp } from './ease.ts';
+import { Carried, Wobble, clamp, mix } from './ease.ts';
 import { HAND, PART } from './feel.ts';
-import type { Fingers } from './hand.ts';
+import { GRIPS } from './grips.ts';
+import { OVER } from './holds.ts';
 import type { Goal, Job } from './job.ts';
 import type { Work } from './work.ts';
 
@@ -18,23 +19,22 @@ const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 
 /** Seen from its pivot: the middle of the body. */
-const BODY = new Vector3(0.005, 0.088, -0.04);
+export const BODY = new Vector3(0.005, 0.088, -0.04);
 const RADIUS = 0.061;
 /**
- * How a hand goes round it, as seen from the body: the palm on top of it, the fingers over the far
- * side, the thumb on the near one, and the forearm off to the right.
+ * How a hand goes round it, as seen from the body: the palm over the top of it, the fingers down the far
+ * side, the thumb on the near one, and the forearm off to where its owner stands.
  */
-const GRIP = { back: new Vector3(-0.07, 0.998, 0), fore: new Vector3(-0.937, -0.066, 0.342), at: new Vector3(-0.0045, 0.0638, 0.02) } as const;
-/** Where each finger touches it then. Found by closing them one by one until they did. */
-const ROUND: Fingers = { thumb: 0.22, index: 0.42, middle: 0.42, ring: 0.41, little: 0.46 };
-/** The same fingers before they close, and when they have let go. */
+export const GRIP = { back: new Vector3(0.259, 0.966, 0), fore: new Vector3(-0.8754, 0.2346, -0.4226), at: new Vector3(0.0141, 0.0527, -0.04) } as const;
+/** How far fingers are closed on their way round it, and when they have let go. */
+const COMES = 0.7;
 const OPEN = 0.3;
-/** Where the shoulder leans for that, in the car and over the cloth. */
-const LEANS = { car: [0.12, 0.15, 0.65], cloth: [0.3, 0.45, 0.65] } as const;
+/** Where the shoulder leans for that and where the elbow goes, in the car and over the cloth. */
+const LEANS = { car: { lean: [0.2, -0.1, 0.12], elbow: 40 }, cloth: { lean: [0, 0.3, 0], elbow: -75 } } as const;
 /** On the side of the body, away from both bolts. */
 const FLANK = new Vector3(0.042, 0.105, 0.01);
 /** The hollow of the open hand, seen from the wrist. */
-const PALM = new Vector3(-0.006, -0.027, -0.082);
+export const PALM = new Vector3(...GRIPS.heavy.at).divideScalar(100);
 /** The way it comes out from under its bracket, and the height it is carried at. */
 const OUT = new Vector3(-0.92, 0.38, -0.1).normalize();
 const CARRY = 0.945;
@@ -206,8 +206,9 @@ export class Alternator {
     const { at, turned } = this.#held();
     if (stays !== null) turned.copy(stays);
     const over = this.place === 'on' ? 0 : clamp((-1.42 - at.z) / 0.35, 0, 1);
-    leanBy([0, 1, 2].map((i) => LEANS.car[i]! + (LEANS.cloth[i]! - LEANS.car[i]!) * over) as [number, number, number], into.lean);
-    into.fingers = ROUND;
+    leanBy([0, 1, 2].map((i) => mix(LEANS.car.lean[i]!, LEANS.cloth.lean[i]!, over)) as [number, number, number], into.lean);
+    into.elbow = mix(LEANS.car.elbow, LEANS.cloth.elbow, over);
+    into.hold = OVER;
     palmAt(at.add(GRIP.at.clone().applyQuaternion(turned)), PALM, GRIP.back.clone().applyQuaternion(turned), GRIP.fore.clone().applyQuaternion(turned), into);
   }
 
@@ -297,14 +298,14 @@ export class Moving implements Job {
       case 'sit': {
         if (this.#round()) this.#rock(dt, spot);
         else {
-          into.closed = OPEN;
+          into.closed = COMES;
           if (!this.#held && this.#time > 0.4) this.#next('leave');
         }
         break;
       }
       case 'take': {
         if (!this.#round()) {
-          into.closed = OPEN;
+          into.closed = COMES;
           if (!this.#held && this.#time > 0.4) this.#next('leave');
         } else this.#next('close');
         break;
@@ -396,7 +397,7 @@ export class Moving implements Job {
         break;
       }
       case 'leave': {
-        into.closed = OPEN;
+        into.closed = part.place === 'on' ? HAND.slack : OPEN;
         if (part.place === 'cloth') part.settle(dt, false);
         if (this.#time > (part.place === 'cloth' ? 0.3 : 0.14)) {
           part.still();

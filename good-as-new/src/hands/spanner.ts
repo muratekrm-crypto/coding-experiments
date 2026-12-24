@@ -174,10 +174,18 @@ export class Spanner {
     this.object.name = `spanner ${size}`;
   }
 
-  hold(held: Held): void {
+  /** As it is when nobody pulls at it. */
+  get shape(): BufferGeometry {
+    return this.#mesh.geometry;
+  }
+
+  /** `share` of it is out of the fist, 0 to 1. */
+  hold(held: Held, share = 1): void {
     const { object } = this;
     placeSpanner(held, object.position, object.quaternion);
-    const { ring, lever } = ringOf(held.size);
+    const { ring, grip, lever } = ringOf(held.size);
+    object.position.add(point.copy(grip).multiplyScalar(1 - share).applyQuaternion(object.quaternion));
+    object.scale.setScalar(Math.max(1e-3, share));
     this.#bones.forEach((bone, i) => {
       const rest = this.#rest[i]!;
       const away = rest.clone().sub(ring);

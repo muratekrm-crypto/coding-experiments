@@ -16,7 +16,7 @@ import { parsePack } from '../../src/world/render/pack.ts';
 import type { Stage } from '../../src/world/render/stage.ts';
 import { makePlayer } from '../input/host.ts';
 
-const PACKS = ['keklik_bay', 'keklik_body', 'hand_first'] as const;
+const PACKS = ['keklik_bay', 'keklik_body', 'hands', 'hand_first'] as const;
 const path = (name: string) => new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url);
 
 /** The packs are built elsewhere. Without them there is nothing to work on. */
@@ -31,7 +31,7 @@ export interface Sound {
 const FRAME = 1 / 60;
 
 export async function rig(way: WayName = 'pull', done = 0, machine = new CarMachine()) {
-  const [bay, body, hand] = await Promise.all(PACKS.map(async (name) => new Model(await parsePack(new Uint8Array(readFileSync(path(name)))))));
+  const [bay, body, own, things] = await Promise.all(PACKS.map(async (name) => new Model(await parsePack(new Uint8Array(readFileSync(path(name)))))));
   const scene = new Scene();
   const material = new MeshBasicMaterial();
   const stage = {
@@ -42,7 +42,7 @@ export async function rig(way: WayName = 'pull', done = 0, machine = new CarMach
   const sounds: Sound[] = [];
   let time = 0;
   const foley = new Foley(new AudioGraph(), { heard: (event, args) => sounds.push({ t: time, event, args }) });
-  const hands = new Hands({ stage, packs: { bay: bay!, body: body!, hand: hand! }, player, foley, machine });
+  const hands = new Hands({ stage, packs: { bay: bay!, body: body!, hands: own!, things: things! }, player, foley, machine });
   hands.ways.way = way;
   hands.work.done = done;
 

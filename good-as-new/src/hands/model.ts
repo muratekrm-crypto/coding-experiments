@@ -65,10 +65,12 @@ export class Model {
     return this.pack.nodes[this.#index(name)]!.props;
   }
 
-  geometry(name: string): BufferGeometry {
+  /** `detail` counts the simpler copies; the last one if there aren't as many. */
+  geometry(name: string, detail = 0): BufferGeometry {
     const { mesh } = this.pack.nodes[this.#index(name)]!;
     if (mesh === null) throw new Error(`"${name}" of the pack "${this.pack.name}" has no mesh`);
-    return this.#geometry(mesh);
+    const { lods } = this.pack.meshes[mesh]!;
+    return this.#geometry(detail === 0 || lods.length === 0 ? mesh : lods[Math.min(detail, lods.length) - 1]!.mesh);
   }
 
   #geometry(mesh: number): BufferGeometry {

@@ -4,13 +4,14 @@
  * metal.
  */
 import { Quaternion, Vector3 } from 'three';
+import { RIGHT } from './bay.ts';
 
-/** Metres. The model's forearm ends inside the sleeve; from there on it is cloth. */
+/** Metres. */
 export const FOREARM = 0.27;
 /** Longer than anybody's, because the shoulder has to stay out of the picture. */
 export const UPPER = 0.42;
-/** The middle of the fist, in the space of the hand: its origin is the wrist, +z the forearm, −x the thumb, +y the back. */
-export const FIST = new Vector3(-0.011, -0.034, -0.0927);
+/** The middle of the fist, in the space of the hand: its origin is the wrist, +z the forearm, −x the thumb, +y the back. As the grip `spanner` has it. */
+export const FIST = new Vector3(-0.0064, -0.0317, -0.089);
 /** The way the handle runs through the fist, from the thumb to the little finger. */
 export const HANDLE = new Vector3(0.9333, 0, 0.3593).normalize();
 const FORE = new Vector3(0, 0, 1);
@@ -48,6 +49,17 @@ export function elbowOf(shoulder: Vector3, wrist: Vector3, fore: Vector3, down: 
   // An arm that is too short stretches a little at the shoulder instead of letting go.
   return into.copy(shoulder).addScaledVector(u, along + (far - reach)).addScaledVector(v, out);
 }
+
+/**
+ * Where the elbow of a right arm goes, in degrees: 0 out to its own side, 90 straight up, −90 down. It
+ * weighs more than the way the hand points: an elbow that goes wherever the hand likes belongs to
+ * somebody who stands somewhere else.
+ */
+export function elbowTo(degrees: number, into = new Vector3()): Vector3 {
+  const a = (degrees * Math.PI) / 180;
+  return into.copy(RIGHT).multiplyScalar(Math.cos(a) * WEIGHT).setY(Math.sin(a) * WEIGHT);
+}
+const WEIGHT = 7;
 
 /** How far the fist would have to roll round the handle for the straightest wrist. */
 function rollFor(grip: Quaternion, fore: Vector3): number {

@@ -23,7 +23,7 @@ import { DAYLIGHT } from '../world/render/daylight.ts';
 import { Place, evenVolume } from '../world/render/place.ts';
 import { Stage } from '../world/render/stage.ts';
 
-const PACKS = ['keklik_bay', 'keklik_body', 'hand_first'] as const;
+const PACKS = ['keklik_bay', 'keklik_body', 'hands', 'hand_first'] as const;
 /** Seconds of sound that are kept to be held against the picture. */
 const KEEP = 4000;
 
@@ -52,7 +52,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   addEventListener('resize', fit);
   fit();
   const base = import.meta.env.DEV ? '/' : new URL('..', import.meta.url).href;
-  const [bay, body, hand] = await Promise.all(PACKS.map((name) => loadModel(`${base}assets/packs/${name}.wasm`)));
+  const [bay, body, own, things] = await Promise.all(PACKS.map((name) => loadModel(`${base}assets/packs/${name}.wasm`)));
   await stage.load();
   light(stage);
 
@@ -78,7 +78,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
     },
   });
   const machine = new CarMachine();
-  const hands = new Hands({ stage, packs: { bay: bay!, body: body!, hand: hand! }, player, foley, machine });
+  const hands = new Hands({ stage, packs: { bay: bay!, body: body!, hands: own!, things: things! }, player, foley, machine });
   const { work, ways } = hands;
   const wanted = query.get('way');
   if (WAYS.some((name) => name === wanted)) ways.way = wanted as WayName;

@@ -1,0 +1,89 @@
+/**
+ * The way a bare hand gets somewhere nobody has thought of before: how its owner leans in, where the
+ * elbow goes and from where the hand comes, so that the wrist is straight, the arm comes in from its
+ * own side and nobody sees where it ends. Everything here is a right arm.
+ */
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { armPose, elbowTo, palmAt, reachBare, wristBend } from './arm.ts';
+import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
+import type { Tris } from './tris.ts';
+
+export interface Reach {
+  /** As in `Goal`. */
+  readonly lean: Vector3;
+  readonly elbow: number;
+  /** From the finger to where the arm comes from. */
+  readonly fore: Vector3;
+}
+
+const NOSE = new Vector3(...EYE.at);
+const HIGH = RIGHT.clone().cross(AHEAD);
+/** Half of the picture, a metre in front of the eye. */
+const WIDE = Math.tan((EYE.fov * Math.PI) / 360);
+const ASIDE = (WIDE * 16) / 9;
+const INS = [0, 0.12, 0.24, 0.36, 0.5];
+const UPS = [0, 0.15, 0.3];
+const ELBOWS = [-80, -50, -20, 10, 40];
+/** Round a sleeve. */
+const ROUND = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
+const SLEEVE = 0.045;
+/** So many of the best ones are asked whether they go through metal. */
+const ASKED = 10;
+
+/** Where something is in the picture, and how far ahead of the eye. */
+function seen(at: Vector3): { x: number; y: number; deep: number } {
+  const from = at.clone().sub(NOSE);
+  const deep = from.dot(AHEAD);
+  return { x: from.dot(RIGHT) / Math.max(0.01, deep) / ASIDE, y: from.dot(HIGH) / Math.max(0.01, deep) / WIDE, deep };
+}
+
+/** How bad it looks when the arm leaves the picture there. */
+function leaves(wrist: Vector3, elbow: Vector3, shoulder: Vector3): number {
+  for (let i = 0; i <= 24; i++) {
+    const { x, y, deep } = seen(i <= 12 ? wrist.clone().lerp(elbow, i / 12) : elbow.clone().lerp(shoulder, i / 12 - 1));
+    if (deep > 0.05 && Math.abs(x) < 1 && Math.abs(y) < 1) continue;
+    return Math.abs(x) < y ? 6 : x < 0 ? 4 : Math.max(0, y - 0.1) * 3;
+  }
+  return 8;
+}
+
+/**
+ * `at`: where `part` of the hand has to be, `back`: the way its back faces, `shoulder`: where the arm begins
+ * when nobody leans.
+ */
+export function reachFor(at: Vector3, part: Vector3, back: Vector3, shoulder: Vector3, metal: Tris): Reach {
+  const pose = armPose();
+  const place = { at: new Vector3(), out: new Vector3(), along: new Vector3() };
+  const turned = new Quaternion();
+  const found: { cost: number; reach: Reach; line: readonly [Vector3, Vector3, Vector3] }[] = [];
+  for (const ahead of INS) for (const up of UPS) for (const elbow of ELBOWS) {
+    // The further in, the further out to its side, or one would see where it ends.
+    const lean = leanBy([0.1 + 0.4 * ahead, up, ahead], new Vector3());
+    const from = shoulder.clone().add(lean);
+    const end = seen(from);
+    if (end.deep > 0.02 && Math.abs(end.x) < 1.2 && Math.abs(end.y) < 1.2) continue;
+    const down = elbowTo(elbow);
+    const fore = from.clone().sub(at).normalize();
+    for (let i = 0; i < 3; i++) {
+      palmAt(at, part, back, fore, place);
+      turned.setFromRotationMatrix(new Matrix4().makeBasis(place.along, place.out, place.along.clone().cross(place.out)));
+      reachBare(place.at, turned, from, down, pose);
+      if (i < 2) fore.copy(pose.elbow).sub(at).normalize();
+    }
+    const bend = wristBend(pose);
+    const strain = Math.max(0, Math.abs(bend.up) - 0.4) * 2 + Math.max(0, Math.abs(bend.side) - 0.25) * 3 + (Math.abs(bend.up) + Math.abs(bend.side)) * 0.3;
+    const line = [pose.wrist.clone(), pose.elbow.clone(), from] as const;
+    found.push({ cost: strain + leaves(...line) + (ahead + up) * 0.6, reach: { lean, elbow, fore }, line });
+  }
+  found.sort((a, b) => a.cost - b.cost);
+  const asked = found.slice(0, ASKED).map(({ cost, reach, line: [wrist, elbow, from] }) => {
+    const across = elbow.clone().sub(wrist).cross(AHEAD).normalize().multiplyScalar(SLEEVE);
+    const over = across.clone().cross(elbow.clone().sub(wrist).normalize());
+    const hits = ROUND.filter(([a, b]) => {
+      const off = across.clone().multiplyScalar(a).addScaledVector(over, b);
+      return metal.crosses(wrist.clone().add(off), elbow.clone().add(off)) || metal.crosses(elbow.clone().add(off), from.clone().add(off));
+    }).length;
+    return { cost: cost + hits * 0.5, reach };
+  });
+  return asked.reduce((best, one) => (one.cost < best.cost ? one : best)).reach;
+}

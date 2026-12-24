@@ -126,6 +126,8 @@ export const HAND = {
   open: 0.25,
   /** How far such a hand draws back from what it has just let go. */
   away: 0.05,
+  /** A hand that is laid round something without holding it: how far it is closed, and off it. */
+  slack: 0.85, laid: 0.004,
 } as const;
 
 export const SPIN = {

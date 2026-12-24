@@ -348,5 +348,16 @@ export default async ({ gan, state, key, click, moveTo, moveBy, wheel, step, dra
   await step(0.1);
   expect((await state()).own !== null && (await state()).turned === turned, 'while a question lies there the mouse moves on paper, not the head');
   await shot('walking');
+  // No cursor leads to a slip while the mouse turns the head, so the key that answers it is typed on it.
+  await show('notices');
+  await step(0.5);
+  await shot('slip-walking');
+  const slips = (await state()).notices.length;
+  for (const code of ['Enter', 'Backspace']) {
+    const before = (await state()).notices.length;
+    await key(code);
+    await until(`${code} answers the newest slip`, ({ notices }) => notices.length === before - 1);
+  }
+  expect((await state()).notices.length === slips - 2, 'one slip for each key');
   await loseLock();
 };

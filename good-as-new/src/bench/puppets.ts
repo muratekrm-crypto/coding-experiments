@@ -37,7 +37,7 @@ import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
 import { buildCorner } from './corner.ts';
 import type { Corner } from './corner.ts';
-import { all, block, wobble } from './room/shape.ts';
+import { all, block, wobble } from '../world/corner/shape.ts';
 
 const CAMERAS: Record<string, FreeCam> = {
   row: { p: [0, 1.25, -8.2], t: [0, 0.86, 0], fov: 24 },

@@ -14,6 +14,7 @@ from lib import Shape, Solid, join, lump
 from lib.shape import aiming, unit
 
 FINGERS = ('index', 'middle', 'ring', 'little')
+ARCH = {'index': 8.0, 'middle': 2.0, 'ring': -7.0, 'little': -17.0}      # how far the row of knuckles is bent
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,7 @@ class Build:
     knuckle: float = 0.5                   # how far the joints stand out: 0 a child, 1 an old man
     vein: float = 0.5
     lean: float = 0.5                      # 0 well padded, 1 skin and bone
+    plump: float = 0.0                     # flesh between the joints: 1 a child
 
 
 # Per finger: bend at the knuckle, middle and last joint, then sideways towards the little finger.
@@ -48,10 +50,9 @@ class Hand:
         self.angles, self.build = angles, build
         self.joints: dict[str, np.ndarray] = {}      # finger: root, two joints, middle of the tip
         self.backs: dict[str, np.ndarray] = {}       # per bone: which way its back looks
-        arch = {'index': 8.0, 'middle': 2.0, 'ring': -7.0, 'little': -17.0}
         for name in FINGERS:
             *bends, aside = angles[name]
-            s, a = np.radians(aside), np.radians(arch[name])
+            s, a = np.radians(aside), np.radians(ARCH[name])
             d = np.array([np.sin(s), 0, -np.cos(s)])
             up = unit(np.array([-np.sin(a), np.cos(a), 0]) - d * (d @ [-np.sin(a), np.cos(a), 0]))
             self._chain(name, build.root[name], d, up, bends, build.long[name])
@@ -117,6 +118,10 @@ class Hand:
         long = np.linalg.norm(np.diff(p, axis=0), axis=1)
         k = b.knuckle
         parts = [limb(p[i], p[i + 1], r[i] * (1 - 0.06 * b.lean), r[i + 1] * (1 - 0.06 * b.lean)) for i in range(3)]
+        if b.plump:
+            for i in range(3 if name == 'thumb' else 2):
+                r1 = (r[i] + r[i + 1]) / 2 * (0.97 + 0.12 * b.plump)
+                parts.append(limb(self.on(name, i, long[i] * 0.34, r[i] * 0.04), self.on(name, i, long[i] * 0.66, r[i] * 0.04), r1, r1 * 0.98))
         first = 1 if name == 'thumb' else 0
         for i in range(first, 2):                                                  # pads between the creases
             fat = r[i + 1] * (0.9 - 0.12 * b.lean)
@@ -252,8 +257,8 @@ class Hand:
             wide = 1.12 if name == 'thumb' else 1.0
             h.cut(_turned(egg((0, 0, 0), (r * 0.86 * wide, long * 0.52, r * 0.30)), m, self.on(name, 2, long * 0.82, r * 1.02)), r=0.0016)
 
-    def nails(self, colour: str, across=7) -> Shape:
-        """Five nails, curved like tiles, with half a day's oil under the front edge."""
+    def nails(self, colour: str, across=7, edge=('clay', 'rag_grey'), below=('resin', 'soot'), lift=0.0) -> Shape:
+        """Five nails, curved like tiles, with half a day's oil under the front edge. `lift` takes them out of their bed."""
         parts = []
         for name in (*FINGERS, 'thumb'):
             r, long = self.thick(name)[3], np.linalg.norm(self.joints[name][3] - self.joints[name][2])
@@ -262,7 +267,7 @@ class Hand:
             us, rows = np.linspace(-1, 1, across), [0, 0.12, 0.45, 0.78, 0.92, 1.0] if across > 5 else [0, 0.45, 0.8, 0.92, 1.0]
             def bed(t, u):
                 along = start + (end - start) * (t - 0.10 * u * u * (t > 0.5) + 0.12 * u * u * (t < 0.1))
-                high = r * (0.84 + 0.06 * np.sin(t * 3)) - r * 0.36 * u * u - r * 0.30 * max(0, t - 0.72)
+                high = r * (0.84 + lift + 0.06 * np.sin(t * 3)) - r * 0.36 * u * u - r * 0.30 * max(0, t - 0.72)
                 return self.on(name, 2, along, high, wide * u * (0.88 + 0.12 * np.sin(t * 2.6)))
             top = np.array([[bed(t, u) for u in us] for t in rows])
             down = np.array([self.backs[name][2]] * across)
@@ -271,7 +276,7 @@ class Hand:
             sheet = Shape.grid(np.concatenate([top, under[None], back[None]])[:, ::-1] * CM).smooth(70)
             sheet.material('clay', colour, 0.5)
             row, last = np.repeat(np.arange(len(rows) + 1), across - 1), len(rows) - 1
-            sheet.material('clay', 'rag_grey', 0.4, where=lambda c, n: row == last - 1).material('resin', 'soot', where=lambda c, n: row >= last)
+            sheet.material(*edge, 0.4, where=lambda c, n: row == last - 1).material(*below, where=lambda c, n: row >= last)
             sheet.wear(0, 0.5)
             self._stiff(sheet, name)
             parts.append(sheet)

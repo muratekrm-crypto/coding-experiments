@@ -63,6 +63,8 @@ export class Finger {
   marked: HTMLElement | null = null;
   /** Slips that can be reached whatever else lies open. */
   always: HTMLElement | null = null;
+  /** Answers the newest slip by a key, with its first or its last answer. False if there is none. */
+  answer: ((which: 'first' | 'last') => boolean) | null = null;
   /** The keyboard was used last: then the mark has to be stronger, because no cursor leads to it. */
   byKey = false;
 
@@ -132,6 +134,12 @@ export class Finger {
 
   get top(): KeyTaker | null {
     return this.#takers.at(-1) ?? null;
+  }
+
+  /** The mouse is locked and turns the head, so nothing leads it to a slip. */
+  get away(): boolean {
+    const cursor = this.#host.cursor();
+    return cursor?.locked === true && cursor.mode === 'look' && this.top === null;
   }
 
   mark(element: HTMLElement | null, byKey = this.byKey): void {
@@ -359,6 +367,11 @@ export class Finger {
       event.stopPropagation();
     };
     if (taker === null) {
+      if (this.away && !typing(document.activeElement)) {
+        const which = event.code === 'Enter' || event.code === 'NumpadEnter' ? 'first' : event.code === 'Backspace' ? 'last' : null;
+        if (which !== null && (event.repeat || this.answer?.(which) === true)) mine();
+        return;
+      }
       // Nothing lies open but perhaps a slip that wants to be read. Enter goes to it, Enter reads it.
       const slips = this.choices();
       if (slips.length === 0 || event.code !== 'Enter' || typing(document.activeElement)) return;

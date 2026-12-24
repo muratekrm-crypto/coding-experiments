@@ -14,6 +14,7 @@ import { Dish } from './dish.ts';
 import { Wobble, clamp, mix, soft } from './ease.ts';
 import { CRACK, GIVE, HAND, HURRY, LEARN, LINE, LOAD, PULL, SAVES, SPIN, SWING, TURN, TURNS } from './feel.ts';
 import type { Flecks } from './flecks.ts';
+import { OVER } from './holds.ts';
 import { goal } from './job.ts';
 import type { Goal, Hint, Job } from './job.ts';
 import type { Limb, Side } from './limb.ts';
@@ -23,14 +24,20 @@ import { loadOf } from './thread.ts';
 
 const DEGREE = Math.PI / 180;
 const UP = new Vector3(0, 1, 0);
-/** Where a hand with nothing to do is kept, right or left, up and ahead of the eye: low and at the edge of the picture. */
-const REST = { out: 0.21, up: -0.14, ahead: 0.5, lean: [0.4, 0.2, 0.3] } as const;
+/**
+ * Where a hand with nothing to do is kept, as the eye sees it: to its own side, up and ahead. The right one is whole in
+ * the picture, low in its corner. The left one is out of it, and so is whichever hand is getting something from a pocket.
+ */
+const REST = {
+  right: [0.184, -0.128, 0.557], left: [0.19, -0.46, 0.5], pocket: [0.24, -0.42, 0.5],
+  along: [0.87, -0.25, 0.42], out: [0.49, 0.44, -0.75], lean: [0, 0, 0], elbow: -50,
+} as const;
 /** So far to the side for each metre ahead the cursor has to look before the other hand comes up. */
 const MIDDLE = 0.12;
 /** Seconds a hand takes to stop pulling. */
 const NIPPED = 0.05;
-/** Over the dish: the angle of the handle, and how the shoulder leans, as in `Grip`. */
-const FETCHING = { right: { angle: -50, lean: [0, 0.3, 0.3] }, left: { angle: 156, lean: [0.4, 0.3, 0.15] } } as const;
+/** Over the dish: the angle of the handle, how the shoulder leans and where the elbow goes, as in `Grip`. */
+const FETCHING = { right: { angle: 20, lean: [0.1, 0.3, 0], elbow: -90 }, left: { angle: 200, lean: [0, 0, 0], elbow: -60 } } as const;
 
 /** The rules of the game. `false` when the car says no. */
 export interface Machine {
@@ -409,14 +416,12 @@ export class Work {
   #stepHands(dt: number): void {
     if (this.#task === null && this.#orders.length > 0) this.#begin(this.#orders[0]!.bolt, this.#orders.shift()!);
     const to = this.#goal;
-    to.fingers = null;
     let where: string;
     if (this.#task !== null) {
       to.bare = false;
-      to.pointing = 0;
       where = this.#stepTask(dt, this.#task, to);
     } else if (this.#job !== null) {
-      Object.assign(to, { bare: true, pointing: 0 });
+      Object.assign(to, { bare: true, hold: null });
       to.clear.set(0, HAND.clear, 0);
       if (!this.#job.step(dt, to)) this.#job = null;
       where = `job ${to.where}`;
@@ -645,11 +650,12 @@ export class Work {
       case 'fetch': {
         const { at } = bolt;
         into.out.set(0, 1, 0).addScaledVector(AHEAD, -0.35).normalize();
-        const { angle, lean } = FETCHING[this.limb.side];
+        const { angle, lean, elbow } = FETCHING[this.limb.side];
         into.along.copy(alongAt(into.out, angle));
         into.at.copy(at).addScaledVector(into.out, 0.004);
         into.clear.set(0, HAND.clear, 0);
         leanBy(lean, into.lean);
+        into.elbow = elbow;
         into.roll = this.limb.rollFor(into, size);
         into.closed = 0.92;
         if (!task.asked && this.#aim !== bolt && this.#away > 0.12) this.#leaveTask();
@@ -716,12 +722,13 @@ export class Work {
     bolt.out(into.out);
     into.along.copy(alongAt(into.out, degrees));
     leanBy(grip.lean, into.lean);
+    into.elbow = grip.elbow;
     into.clear.copy(into.out).multiplyScalar(HAND.clear).setY(HAND.clear);
     // A fist keeps its hold for the whole stroke, so this is asked once for its middle.
     let roll = this.#rolls.get(grip);
     if (roll === undefined) {
       const along = alongAt(into.out, (grip.arc[0] + grip.arc[1]) / 2);
-      this.#rolls.set(grip, (roll = limb.rollFor({ at: bolt.ring(0), out: into.out, along, lean: into.lean }, bolt.spot.size)));
+      this.#rolls.set(grip, (roll = limb.rollFor({ at: bolt.ring(0), out: into.out, along, lean: into.lean, elbow: into.elbow }, bolt.spot.size)));
     }
     into.roll = roll;
   }
@@ -959,7 +966,7 @@ export class Work {
 
   #hover(into: Goal, dt: number): string {
     const { bare } = into;
-    Object.assign(into, { closed: 0.93, bare: false, pointing: 0 });
+    Object.assign(into, { closed: 0.93, bare: false });
     this.limb.bend.step(dt, 0, ...SWING.handle);
     const bolt = this.#aim;
     if (bolt !== null && this.here) {
@@ -985,7 +992,7 @@ export class Work {
     if (this.hint !== null && this.here) {
       this.#take(this.hint.side ?? 'right');
       this.limb.tool(null);
-      into.bare = true;
+      Object.assign(into, { bare: true, hold: null });
       into.clear.set(0, HAND.clear, 0);
       this.hint(into);
       this.#idle = 0;
@@ -996,14 +1003,14 @@ export class Work {
       // The goal still says where a ring or a wrist belongs, whatever the hand holds in the middle of a change.
       into.bare = bare;
       if (!bare) return this.limb.to;
-      // Fingers that open where they are go through whatever is beside the thing they held.
-      if (this.limb.to !== 'away') into.at.addScaledVector(into.out, HAND.away);
-      into.closed = HAND.open;
+      // Fingers that open where they are go through whatever is beside the thing they held. Round something big they stay, and only get slack.
+      const slack = into.hold === OVER && into.closed > HAND.slack - 0.01;
+      if (this.limb.to !== 'away') into.at.addScaledVector(into.out, slack ? HAND.laid : HAND.away);
+      into.closed = slack ? HAND.slack : HAND.open;
       return 'away';
     }
     if (Math.abs(this.#across) > MIDDLE) this.#take(this.#across < 0 ? 'left' : 'right');
-    this.#rest(this.limb, into);
-    return 'rest';
+    return this.#rest(this.limb, into);
   }
 
   get #across(): number {
@@ -1011,22 +1018,26 @@ export class Work {
     return direction.dot(RIGHT) / Math.max(0.1, direction.dot(AHEAD));
   }
 
-  /** Low and at its own edge of the picture, where it hides nothing, and a little curious about the cursor. */
-  #rest(limb: Limb, into: Goal): void {
+  /** Low and at its own edge of the picture, where it hides nothing, and a little curious about the cursor. An empty hand gets its spanner first. */
+  #rest(limb: Limb, into: Goal): 'rest' | 'pocket' {
     const side = limb.side === 'right' ? 1 : -1;
-    if (limb.size === null) limb.tool(13);
-    Object.assign(into, { bare: false, pointing: 0, closed: 0.93 });
+    if (limb.size === null && limb.to === 'pocket' && limb.carried.left < 0.05) limb.has(13);
+    const where = limb.size === null ? 'pocket' : 'rest';
+    Object.assign(into, { bare: false, closed: 0.93, elbow: REST.elbow });
     const { direction } = this.#ray;
     const [up, t] = [RIGHT.clone().cross(AHEAD), this.time + side];
-    into.at.set(...EYE.at).addScaledVector(RIGHT, side * REST.out).addScaledVector(up, REST.up).addScaledVector(AHEAD, REST.ahead);
+    const eye = ([right, high, ahead]: readonly [number, number, number], to: Vector3) => to.addScaledVector(RIGHT, side * right).addScaledVector(up, high).addScaledVector(AHEAD, ahead);
+    eye(where === 'pocket' ? REST.pocket : REST[limb.side], into.at.set(...EYE.at));
     into.at.addScaledVector(direction, 0.06).addScaledVector(AHEAD, -0.06);
     into.at.add(new Vector3(Math.sin(t * 1.1) * 0.0012, Math.sin(t * 1.7) * 0.0018, 0));
-    into.out.copy(AHEAD).multiplyScalar(-1).addScaledVector(up, 0.4).normalize();
-    into.along.copy(RIGHT).multiplyScalar(side).addScaledVector(up, -0.5);
+    eye(REST.out, into.out.set(0, 0, 0)).normalize();
+    eye(REST.along, into.along.set(0, 0, 0));
     into.along.addScaledVector(into.out, -into.along.dot(into.out)).normalize();
     leanBy(REST.lean, into.lean);
-    into.clear.set(0, 0.06, 0);
+    // Over the front of the car, not through it.
+    into.clear.set(0, 0.16, 0);
     into.roll = limb.rollFor(into, limb.size ?? 13);
+    return where;
   }
 
   /** The other hand. When the next in line is hers, she's over it before it's her turn. */
@@ -1036,8 +1047,7 @@ export class Work {
     other.bend.step(dt, 0, ...SWING.handle);
     const order = this.#orders.find(({ bolt }) => bolt.spot.grips[this.limb.side] === undefined);
     if (order === undefined || !order.bolt.in) {
-      this.#rest(other, into);
-      other.go(dt, into, 'rest');
+      other.go(dt, into, this.#rest(other, into));
       return;
     }
     const { bolt: next, sense } = order;

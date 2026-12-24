@@ -8,10 +8,12 @@ import type { Foley } from '../audio/foley.ts';
 import { CRAFT_NAMES } from '../world/render/craft.ts';
 import type { CraftName } from '../world/render/craft.ts';
 import { palmAt } from './arm.ts';
-import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
+import { AHEAD, EYE, RIGHT } from './bay.ts';
 import type { Bay } from './bay.ts';
+import { FINGER, TIP } from './holds.ts';
 import type { Goal, Job } from './job.ts';
 import type { Side } from './limb.ts';
+import { reachFor } from './reach.ts';
 import type { Work } from './work.ts';
 
 type Stuff = Parameters<Foley['knock']>[0];
@@ -24,12 +26,8 @@ const STUFF: Readonly<Partial<Record<CraftName, Stuff>>> = {
 /** Soft things have to be hit harder to be heard at all. */
 const FORCE: Readonly<Partial<Record<Stuff, number>>> = { rubber: 0.5, cloth: 0.55, plastic: 0.34, wood: 0.3 };
 
-/** The tip of the first finger when it is stretched out, seen from the wrist, and the way the back of that hand faces. */
-const TIP = new Vector3(-0.034, -0.033, -0.183);
+/** The way the back of a hand faces that stretches out a finger. */
 const BACK = new Vector3(-0.1, 0.8, 0.6);
-/** Metres an arm reaches without its owner leaning in, and how far they lean at most. */
-const ARM = 0.56;
-const LEANS = 0.7;
 /** Metres in front of a thing where the finger stops first. */
 const BEFORE = 0.035;
 /** Seconds for the ways there, and on it. */
@@ -71,7 +69,8 @@ export class Touch implements Job {
   readonly side: Side;
   readonly #work: Work;
   readonly #found: Found;
-  readonly #lean = new Vector3();
+  readonly #lean: Vector3;
+  readonly #elbow: number;
   readonly #from: Vector3;
   #phase: 'near' | 'on' | 'back' = 'near';
   #time = 0;
@@ -81,10 +80,8 @@ export class Touch implements Job {
     [this.#work, this.#found] = [work, found];
     this.side = found.at.clone().sub(new Vector3(...EYE.at)).dot(RIGHT) < -0.02 ? 'left' : 'right';
     const limb = work.limbs[this.side];
-    // As far in as it takes, and a little up, so that the sleeve comes over the front of the car.
-    const far = limb.root(leanBy([0.05, 0.14, 0], this.#lean)).distanceTo(found.at);
-    leanBy([0.05, 0.14, Math.min(LEANS, Math.max(0, far - ARM))], this.#lean);
-    this.#from = limb.root(this.#lean).sub(found.at).normalize();
+    const { lean, elbow, fore } = reachFor(limb.mirror(found.at.clone()), TIP, BACK, limb.shoulder(), work.bay.tris);
+    [this.#lean, this.#elbow, this.#from] = [lean, elbow, limb.mirror(fore, true)];
   }
 
   leave(): void {}
@@ -110,7 +107,7 @@ export class Touch implements Job {
     const away = this.#phase === 'near' ? BEFORE : this.#phase === 'on' ? 0 : BEFORE * 1.4;
     palmAt(at.clone().addScaledVector(this.#from, away).addScaledVector(AHEAD, -away * 0.5), TIP, back, this.#from, into, mirror);
     into.lean.copy(this.#lean);
-    Object.assign(into, { where: this.#phase === 'on' ? 'touch' : this.#phase, pointing: 1, closed: 1 });
+    Object.assign(into, { where: this.#phase === 'on' ? 'touch' : this.#phase, hold: FINGER, closed: 1, elbow: this.#elbow });
     if (this.#phase === 'near' && (this.#work.there(0.012) || this.#time > LATE.near)) this.#next('on');
     else if (this.#phase === 'on') {
       if (!this.#knocked && (this.#work.there(0.004) || this.#time > LATE.on)) {

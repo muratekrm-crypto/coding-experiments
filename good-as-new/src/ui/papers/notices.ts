@@ -4,7 +4,7 @@
  */
 import { h, Paper } from '../desk.ts';
 import type { Desk } from '../desk.ts';
-import { NOTICE } from '../../content/ui.ts';
+import { KEYS, NOTICE } from '../../content/ui.ts';
 import { clear, hex, stock } from '../look/colours.ts';
 import { dice, seedOf } from '../look/dice.ts';
 import { printLine } from '../look/sheet.ts';
@@ -28,6 +28,8 @@ const MOST = 3;
 interface Slip {
   said: Said;
   paper: Paper;
+  /** What can be answered, from left to right. The last one only takes the slip away. */
+  answers: readonly HTMLElement[];
   /** Seconds it still lies there, or null until it is read. */
   left: number | null;
 }
@@ -37,12 +39,22 @@ export class Notices {
   readonly #pile: HTMLElement;
   #slips: Slip[] = [];
   #waiting: { said: Said; actions: readonly NoticeAction[]; last: string }[] = [];
+  /** The keys are typed over the answers. */
+  #keys = false;
 
   constructor(desk: Desk) {
     this.#desk = desk;
     this.#pile = h('div.notices', { 'aria-live': 'assertive' });
     desk.front.append(this.#pile);
     desk.finger.always = this.#pile;
+    desk.finger.answer = (which) => {
+      const answers = this.#slips.findLast(({ left }) => left === null)?.answers;
+      const one = which === 'first' ? answers?.[0] : answers?.at(-1);
+      if (one === undefined) return false;
+      desk.sound('pencil.mark', one, 0.3);
+      desk.finger.choose(one);
+      return true;
+    };
   }
 
   get shown(): readonly Said[] {
@@ -83,15 +95,21 @@ export class Notices {
       },
     });
     paper.text.append(h('p.typed', null, said.text));
-    const slip: Slip = { said, paper, left: warn ? null : readingTime(said.text) + 1.5 };
+    const answers: HTMLElement[] = [];
+    const slip: Slip = { said, paper, answers, left: warn ? null : readingTime(said.text) + 1.5 };
     if (warn) {
       const row = h('p.answers');
-      for (const [i, { text, do: work }] of [...actions, { text: last, do: () => {} }].entries()) {
-        const answer = h('span.pencil.answer', null, h('span', null, text));
+      const all = [...actions, { text: last, do: () => {} }];
+      for (const [i, { text, do: work }] of all.entries()) {
+        const words = h('span', null, text);
+        // Typed above it is the key that says so, for as long as the mouse turns the head.
+        const key = i === 0 ? 'Enter' : i === all.length - 1 ? KEYS.Backspace! : null;
+        const answer = h('span.pencil.answer', null, ...(key === null ? [] : [h('span.typed.with', { 'aria-hidden': 'true' }, key)]), words);
         choosable(desk, answer, text, () => {
           this.take(slip);
           work();
-        }, { on: answer.firstChild as HTMLElement, tool: 'pen', seed: i + 60 });
+        }, { on: words, tool: 'pen', seed: i + 60 });
+        answers.push(answer);
         row.append(answer);
       }
       paper.text.append(row);
@@ -111,14 +129,14 @@ export class Notices {
     if (next !== undefined) this.tell(next.said, next.actions, next.last);
   }
 
-  /** Reads the newest one that is still waiting for it. False if there is none. */
-  read(): boolean {
-    const slip = this.#slips.findLast(({ left }) => left === null);
-    if (slip !== undefined) this.take(slip);
-    return slip !== undefined;
-  }
-
   frame(dt: number): void {
+    const keys = this.#desk.finger.away;
+    if (keys !== this.#keys) {
+      this.#keys = keys;
+      this.#pile.classList.toggle('with-keys', keys);
+      // The keys take a line of their own, so the paper is cut again.
+      for (const { paper, answers } of this.#slips) if (answers.length > 0) paper.draw();
+    }
     for (const slip of this.#slips) {
       if (slip.left === null) continue;
       slip.left -= dt;

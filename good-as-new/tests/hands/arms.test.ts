@@ -4,6 +4,7 @@ import { describe, test } from 'node:test';
 import { Vector3 } from 'three';
 import { hidden } from '../../src/bench/cover.ts';
 import type { Hidden } from '../../src/bench/cover.ts';
+import { Touch, whatIs } from '../../src/hands/touch.ts';
 import { clash } from './clearance.ts';
 import { person } from './person.ts';
 import { missing, rig } from './rig.ts';
@@ -73,6 +74,45 @@ describe('two arms', { skip }, () => {
     assert.deepEqual([tray, bolts], [0, []]);
   });
 
+  test('an arm comes from its own lower corner or its own side, whatever it does', async () => {
+    const r = await rig('pull');
+    const me = person(r);
+    const { work, bay } = r.hands;
+    /** Where it leaves the picture, seen from its own side: 1 is the edge there, or the upper one. */
+    const leaves = () => {
+      const { wrist, elbow, shoulder } = work.limb.drawn!;
+      for (let i = 0; i <= 80; i++) {
+        const at = i <= 40 ? wrist.clone().lerp(elbow, i / 40) : elbow.clone().lerp(shoulder, i / 40 - 1);
+        const deep = -at.clone().applyMatrix4(r.camera.matrixWorldInverse).z;
+        const { x, y } = at.project(r.camera);
+        if (deep < 0.03 || Math.abs(x) > 1 || Math.abs(y) > 1) return { x: work.limb.side === 'left' ? -x : x, y };
+      }
+      return assert.fail('One sees where it ends');
+    };
+    const right = (what: string, high = 0.25) => {
+      const { x, y } = leaves();
+      assert.ok(x > 0.5 && y < high, `${what}: ${x.toFixed(2)} ${y.toFixed(2)}`);
+    };
+    for (const id of [...work.bolts.map(({ spot }) => spot.id), 'alternator', 'belt']) {
+      me.go(id, 0.35);
+      r.step(0.5);
+      right(`over ${id}`);
+      r.browser.down();
+      r.step(0.4);
+      right(`on ${id}`);
+      r.browser.up();
+      r.step(0.3);
+    }
+    // Anything else one may put a finger on, as far as an arm can go.
+    for (const x of [-0.6, -0.3, 0, 0.3, 0.6]) for (const y of [0.5, 0.1, -0.4]) {
+      r.moveTo((x + 1) * 640, (1 - y) * 360, 0.2);
+      work.start(new Touch(work, whatIs(bay, r.player.pointer.ray())));
+      me.until(() => work.limb.to === 'job touch', 1.5);
+      right(`a finger at ${x} ${y}`, Math.max(0.3, y + 0.1));
+      r.step(0.5);
+    }
+  });
+
   test('a cursor that wanders over everything never makes a hand jump', async () => {
     const r = await rig('pull');
     const me = person(r);
@@ -135,10 +175,11 @@ describe('two arms', { skip }, () => {
     me.go('alternator', 0.35);
     r.step(0.15);
     const { hand } = work.limb;
-    const open = hand.curl('middle');
+    const laid = hand.curl('middle');
+    assert.ok(laid < 0.9, 'The hand is laid round it, and no more');
     r.browser.down();
     r.step(0.4);
-    assert.ok(hand.curl('middle') > open + 0.2, 'The hand is still open');
+    assert.ok(hand.curl('middle') > laid + 0.1, 'The hand has not closed');
     for (const x of [70, -70, 70, -70]) me.by(x, 0, 0.14);
     me.go('cloth', 0.5);
     r.browser.up();

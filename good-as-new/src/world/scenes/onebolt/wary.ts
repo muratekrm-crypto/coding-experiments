@@ -28,8 +28,7 @@ export class Wary implements Job {
     if (this.#back) at.add(new Vector3(-0.05, 0.075, -0.07));
     belting.touch(at, into);
     into.where = this.#back ? 'back off' : 'near';
-    into.pointing = this.#back ? 0.2 : 0.9;
-    into.closed = this.#back ? 0.75 : 1;
+    into.closed = this.#back ? 0.3 : 0.9;
     return !this.#back || this.#time < 0.32;
   }
 }

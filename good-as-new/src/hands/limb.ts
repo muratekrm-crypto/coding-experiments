@@ -1,20 +1,20 @@
 /**
  * One of the two arms: a hand, its own set of spanners, and the way it gets to where it is wanted.
- * `work.ts` says where that is. The model is a right hand. The left one is the same hand in a
- * mirror that stands upright in front of the player's nose, so all sums are those of a right hand:
- * whatever goes in or out passes the mirror first.
+ * `work.ts` says where that is. All sums are those of a right hand. For the left one they are done in
+ * a mirror that stands upright in front of the player's nose: whatever goes in or out passes it first.
  */
 import { Matrix4, Object3D, Quaternion, Vector3 } from 'three';
 import type { Mesh } from 'three';
 import type { Foley } from '../audio/foley.ts';
 import type { Stage } from '../world/render/stage.ts';
-import { armPose, handleIn, reachBare, reachWith, rollAt, wristBend } from './arm.ts';
+import { armPose, elbowTo, handleIn, reachBare, reachWith, rollAt, wristBend } from './arm.ts';
 import type { ArmPose } from './arm.ts';
 import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
 import { Carried, Wobble, clamp } from './ease.ts';
 import { HAND } from './feel.ts';
-import type { Hand } from './hand.ts';
+import { OPEN, fist } from './holds.ts';
 import type { Goal } from './job.ts';
+import type { LivingHand } from './living.ts';
 import { gripOf, ringFrom } from './spanner.ts';
 import type { Tris } from './tris.ts';
 import type { Held, Spanner } from './spanner.ts';
@@ -23,11 +23,10 @@ export type Side = 'left' | 'right';
 
 const UP = new Vector3(0, 1, 0);
 const NOSE = new Vector3(...EYE.at);
-/** Where the arm comes from, and which way its elbow hangs. */
-const SHOULDER = NOSE.clone().addScaledVector(RIGHT, 0.36).add(new Vector3(0, -0.3, -0.05)).addScaledVector(AHEAD, -0.02);
-/** Whoever leans over an engine lifts the elbow, or the sleeve ends up in it. */
-const ELBOW = RIGHT.clone().multiplyScalar(0.5).add(UP).normalize();
-const POCKET = NOSE.clone().addScaledVector(RIGHT, 0.62).addScaledVector(AHEAD, 0.42);
+/** One's own shoulder: beside the eye and below it. Everything an arm does begins there, or it is somebody else's. */
+const SHOULDER = NOSE.clone().addScaledVector(RIGHT, 0.2).add(new Vector3(0, -0.26, -0.03));
+/** What sees the sleeve get slimmer on its way past. */
+const LOOK = { at: NOSE, ahead: AHEAD } as const;
 
 /** Where there is room to pass, upwards or past the outside, and how far a way may have to bow there. Not towards the eye: it would fill the picture. */
 const ROOMS = [[1, 0], [1, 0.8], [1, -0.6]].map(([up, aside]) => UP.clone().multiplyScalar(up!).addScaledVector(RIGHT, aside!).normalize());
@@ -56,7 +55,7 @@ export class Limb {
   /** As a right hand would be. `seen` has it as it is. */
   readonly pose = armPose();
   readonly spanners: ReadonlyMap<number, Spanner>;
-  readonly hand: Hand;
+  readonly hand: LivingHand;
   /** Between the ring and the hand. */
   readonly bend = new Wobble();
   /** Size in the hand, or null for a bare one. */
@@ -67,15 +66,18 @@ export class Limb {
   readonly #foley: Foley;
   readonly #caught: (size: number) => void;
   readonly #mirror = new Matrix4();
-  /** Everything that is drawn of it: the arm, in its mirror if it is the left one, and the tools. */
-  readonly #arm = new Object3D();
-  readonly #tools = new Object3D();
+  /** The same arm as it is in the shop. */
+  readonly #own = armPose();
+  /** Everything that is drawn of it. */
+  readonly #drawn = new Object3D();
   /** What `carried` speaks of: the ring of this spanner, or the wrist. */
   #holds: number | null = 13;
   /** The way out of where the hand is now. */
   readonly #clear = new Vector3();
+  /** The way out of where the way it is on began. */
+  readonly #from = new Vector3();
   readonly #swayed = new Quaternion();
-  readonly #points = new Wobble();
+  readonly #elbow = new Wobble();
   readonly #roll = new Wobble();
   readonly #lean = [new Wobble(), new Wobble(), new Wobble()] as const;
   readonly #sway = [new Wobble(), new Wobble()] as const;
@@ -83,44 +85,45 @@ export class Limb {
   /** Spanner being changed for another: 0 to 1. */
   #swap: { to: number | null; t: number } | null = null;
 
-  constructor(side: Side, hand: Hand, spanners: ReadonlyMap<number, Spanner>, stage: Stage, metal: Tris, foley: Foley, caught: (size: number) => void) {
+  constructor(side: Side, hand: LivingHand, spanners: ReadonlyMap<number, Spanner>, stage: Stage, metal: Tris, foley: Foley, caught: (size: number) => void) {
     this.side = side;
     this.hand = hand;
     this.spanners = spanners;
     this.#metal = metal;
     this.#foley = foley;
     this.#caught = caught;
-    this.#arm.name = `${side} arm`;
-    this.#tools.name = `${side} tools`;
-    this.#arm.add(...hand.objects);
-    this.#tools.add(...[...spanners.values()].map(({ object }) => object));
+    this.#drawn.name = `${side} arm`;
+    this.#drawn.matrixAutoUpdate = false;
+    // Its bones are where the work is. What moves the arm as a whole comes on top of that.
+    hand.mesh.bindMode = 'detached';
+    this.#drawn.add(hand.mesh, ...[...spanners.values()].map(({ object }) => object));
     if (side === 'left') {
       const { x, z } = RIGHT;
       const far = 2 * NOSE.dot(RIGHT);
       this.#mirror.set(1 - 2 * x * x, 0, -2 * x * z, far * x, 0, 1, 0, 0, -2 * x * z, 0, 1 - 2 * z * z, far * z, 0, 0, 0, 1);
     }
-    for (const each of [this.#arm, this.#tools]) {
-      each.matrixAutoUpdate = false;
-      stage.join(each);
-    }
+    stage.join(this.#drawn);
     this.show(false, new Matrix4());
   }
 
   /** Whether there is anything to be seen of it, and by how much all of it is moved as one. */
   show(shown: boolean, moved: Matrix4): void {
-    this.#arm.matrix.multiplyMatrices(moved, this.#mirror);
-    this.#tools.matrix.copy(moved);
-    for (const each of [this.#arm, this.#tools]) {
-      each.visible = shown;
-      each.matrixWorldNeedsUpdate = true;
-    }
+    this.#drawn.matrix.copy(moved);
+    this.#drawn.visible = shown;
+    this.#drawn.matrixWorldNeedsUpdate = true;
   }
 
   /** Where wrist, elbow and shoulder are in the picture, or null while there is nothing to be seen. */
   get drawn(): { readonly wrist: Vector3; readonly elbow: Vector3; readonly shoulder: Vector3 } | null {
-    const { wrist, elbow, shoulder } = this.pose;
-    const as = (at: Vector3) => at.clone().applyMatrix4(this.#arm.matrix);
-    return this.#arm.visible ? { wrist: as(wrist), elbow: as(elbow), shoulder: as(shoulder) } : null;
+    const { wrist, elbow, shoulder } = this.#own;
+    const as = (at: Vector3) => at.clone().applyMatrix4(this.#drawn.matrix);
+    return this.#drawn.visible ? { wrist: as(wrist), elbow: as(elbow), shoulder: as(shoulder) } : null;
+  }
+
+  /** A place, or a way, as a right hand would have it, and the same way back. */
+  mirror(at: Vector3, way = false): Vector3 {
+    if (this.side === 'right') return at;
+    return way ? at.transformDirection(this.#mirror) : at.applyMatrix4(this.#mirror);
   }
 
   /** Where a hand is, passed through the mirror. The same way goes back again. */
@@ -144,12 +147,12 @@ export class Limb {
   }
 
   /** The most comfortable way to put the fist round a handle there. */
-  rollFor({ at, out, along, lean }: Pick<Goal, 'at' | 'out' | 'along' | 'lean'>, size: number): number {
+  rollFor({ at, out, along, lean, elbow }: Pick<Goal, 'at' | 'out' | 'along' | 'lean' | 'elbow'>, size: number): number {
     const [p, turned] = [at.clone(), frameOf(along, out)];
     this.#across(p, turned);
-    const [grip, held] = [new Quaternion(), heldAt(p, turned, size, 0)];
-    gripOf(held, p, grip);
-    return rollAt(p, grip, SHOULDER.clone().add(lean), ELBOW);
+    const [handle, grip] = [new Vector3(), new Quaternion()];
+    gripOf(heldAt(p, turned, size, 0), handle, grip);
+    return rollAt(handle, grip, SHOULDER.clone().add(lean), elbowTo(elbow));
   }
 
   /** The tool that is wanted next. The hand changes it on the way. */
@@ -160,6 +163,14 @@ export class Limb {
     this.#swap = { to: size, t: Math.max(size === null ? 0.32 : 0, this.#swap === null || this.#swap.t > 0.5 ? 0 : this.#swap.t) };
   }
 
+  /** At once, where nobody sees it: a hand in a pocket. */
+  has(size: number): void {
+    this.#swap = null;
+    this.size = size;
+    this.#foley.knock('steel', 0.08, this.seen.wrist.toArray());
+    this.#caught(size);
+  }
+
   /** At once, with the spanner of the size most bolts have: nobody has seen where it was before. */
   put(goal: Goal): void {
     this.size = this.#holds = 13;
@@ -168,6 +179,7 @@ export class Limb {
     for (const each of [this.bend, this.#slide, ...this.#sway]) each.value = each.velocity = 0;
     this.carried.put(goal.at, frameOf(goal.along, goal.out));
     this.#roll.value = goal.roll;
+    this.#elbow.value = goal.elbow;
     this.#lean.forEach((lean, i) => { lean.value = goal.lean.getComponent(i); });
   }
 
@@ -184,15 +196,18 @@ export class Limb {
     const goal = this.#goalFor(to);
     if (where !== this.to) {
       const far = carried.at.distanceTo(goal.at);
-      const haste = where.startsWith('flick') ? 0.75 : where === 'rest' ? HAND.idles : 1;
+      const haste = where.startsWith('flick') ? 0.75 : where === 'rest' || where === 'pocket' ? HAND.idles : 1;
       const settle = (HAND.least + HAND.further * Math.sqrt(far)) * haste * quick;
       const [from, on] = [this.to.split(' '), where.split(' ')];
       const stays = from[1] === on[1] && from[1] !== undefined;
       if (!(stays && on[0] === 'on')) {
         // From the middle of a way there is nothing to draw back from.
         const much = stays ? 0 : Math.min(1, far / 0.1);
-        const still = carried.share < 0.3;
-        const leaves = this.#clear.multiplyScalar(still ? much : 0);
+        const settled = carried.share < 0.3;
+        if (settled) this.#from.copy(this.#clear);
+        // One that has only just set out, and has put its tool away since, hasn't got out of there yet.
+        const still = settled || (this.to === '' && carried.share > 0.6);
+        const leaves = this.#from.clone().multiplyScalar(still ? much : 0);
         // With another tool since a moment ago the hand is still on the way it was on.
         const comes = to.clear.clone().multiplyScalar(this.to === '' ? 1 : much);
         if (far > 0.05) this.#findRoom(goal, still, leaves, comes);
@@ -213,26 +228,50 @@ export class Limb {
     const roll = this.#roll.step(dt, to.bare ? this.#roll.value : nearest(to.roll, this.#roll.value), 3.1 / quick, 0.95);
     const shoulder = SHOULDER.clone();
     (['x', 'y', 'z'] as const).forEach((axis, i) => { shoulder[axis] += this.#lean[i]!.step(dt, to.lean[axis], 3, 0.95); });
+    const down = elbowTo(this.#elbow.step(dt, to.elbow, 3, 0.95));
     const [own, turned] = [carried.at.clone(), this.turned];
     this.#across(own, turned);
-    if (this.size === null) reachBare(own, turned, shoulder, ELBOW, pose);
+    if (this.size === null) reachBare(own, turned, shoulder, down, pose);
     else {
       const held = heldAt(own, turned, this.size, this.side === 'right' ? this.bend.value : -this.bend.value);
       const [at, grip] = [new Vector3(), new Quaternion()];
       gripOf(held, at, grip);
       at.addScaledVector(held.along, this.#slide.step(dt, 0.012 * Math.tanh(strain / 0.05), 7, 0.6));
-      reachWith(at, grip, roll, shoulder, ELBOW, pose);
+      reachWith(at, grip, roll, shoulder, down, pose);
     }
-    this.hand.place(pose);
-    this.hand.pointing = this.#points.step(dt, to.pointing, 5, 0.9);
-    this.hand.fingers(dt, (to.closed - loosened) * (1 - 0.5 * Math.sin(Math.PI * change)), to.fingers);
+    this.#settle(dt, to, roll, loosened);
 
-    // On its way between pocket and fist it would go right through the wrist. It is seen from where the fingers close round it.
-    for (const [each, { object }] of this.spanners) object.visible = each === this.size && (change < 0.16 || change > 0.84);
-    if (this.size === null) return;
-    const spanner = this.spanners.get(this.size)!;
-    spanner.hold(heldAt(carried.at, this.turned, this.size, this.bend.value));
-    if (change > 0) this.#fly(spanner.object, change);
+    const shows = this.#shows(change);
+    for (const [each, { object }] of this.spanners) object.visible = each === this.size && shows > 0;
+    if (this.size !== null) this.spanners.get(this.size)!.hold(heldAt(carried.at, this.turned, this.size, this.bend.value), shows);
+  }
+
+  /** Fingers, and the arm as it is in the shop. */
+  #settle(dt: number, to: Goal, roll: number, loosened: number): void {
+    const { hand, pose } = this;
+    const next = this.#swap === null ? this.size : this.#swap.to;
+    // Fingers are ahead of what they are going to hold: they close for a spanner that is still to come, and let go of one before it is gone.
+    if (next === null) hand.hold((to.hold ?? OPEN).grip, (to.hold ?? OPEN).round);
+    else hand.hold(fist(roll).grip, fist(roll).round);
+    hand.closed = next === null && !to.bare ? 0 : to.closed - loosened;
+    hand.step(dt);
+    const own = this.#own;
+    for (const [mine, theirs] of [[own.wrist, pose.wrist], [own.elbow, pose.elbow], [own.shoulder, pose.shoulder]] as const) {
+      mine.copy(theirs);
+      if (this.side === 'left') mine.applyMatrix4(this.#mirror);
+    }
+    own.hand.copy(pose.hand);
+    if (this.side === 'left') {
+      const [back, fore] = [new Vector3(0, 1, 0), new Vector3(0, 0, 1)].map((way) => way.applyQuaternion(pose.hand).transformDirection(this.#mirror)) as [Vector3, Vector3];
+      own.hand.setFromRotationMatrix(new Matrix4().makeBasis(back.clone().cross(fore), back, fore));
+    }
+    hand.place(own, LOOK);
+  }
+
+  /** How much there is of the spanner: it slips into a fist that is closed, and out of it before that opens. */
+  #shows(change: number): number {
+    if (this.#swap === null) return 1;
+    return change < 0.5 ? clamp((0.5 - change) / 0.18, 0, 1) : clamp((change - 0.5) / 0.3, 0, 1);
   }
 
   /** The way the ring or the hand is turned, with everything that shakes it. */
@@ -249,7 +288,7 @@ export class Limb {
 
   /** Everything that is drawn of the arm, without the tool. */
   get meshes(): readonly Mesh[] {
-    return this.hand.meshes;
+    return [this.hand.mesh];
   }
 
   /** Bows a way out as little as it takes for the hand to pass over the metal in between, not through it. */
@@ -280,11 +319,11 @@ export class Limb {
     if (to.bare === (this.size === null)) return { at, turned };
     const pose = armPose();
     this.#across(at, turned);
-    if (to.bare) reachBare(at, turned, SHOULDER, ELBOW, pose);
+    if (to.bare) reachBare(at, turned, SHOULDER, elbowTo(to.elbow), pose);
     else {
       const [p, grip] = [new Vector3(), new Quaternion()];
       gripOf(heldAt(at, turned, this.#swap?.to ?? 13, 0), p, grip);
-      reachWith(p, grip, to.roll, SHOULDER, ELBOW, pose);
+      reachWith(p, grip, to.roll, SHOULDER, elbowTo(to.elbow), pose);
     }
     const there = { at: new Vector3(), turned: new Quaternion() };
     this.#say(pose, there.at, there.turned);
@@ -318,14 +357,6 @@ export class Limb {
       this.#caught(this.size);
     }
     return 0;
-  }
-
-  /** Off to the side, where a pocket might be, and from there back into the hand, turning over once. */
-  #fly(object: Object3D, t: number): void {
-    const away = t < 0.5 ? (2 * t) ** 2 : (2 - 2 * t) ** 1.7;
-    const spin = new Quaternion().setFromAxisAngle(AHEAD, (t < 0.5 ? -1 : 1) * away * Math.PI * 1.4);
-    object.position.lerp(this.side === 'right' ? POCKET : POCKET.clone().applyMatrix4(this.#mirror), away);
-    object.quaternion.premultiply(spin);
   }
 }
 

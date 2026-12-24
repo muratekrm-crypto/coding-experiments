@@ -248,6 +248,9 @@ textarea.typed::placeholder { color: var(--grey-dark); opacity: 1; }
 .notice.warn .typed { color: var(--ink); }
 .notice .answers { display: flex; justify-content: flex-end; gap: calc(22 * var(--u)); padding-top: calc(5 * var(--u)); }
 .notice .answer { font-size: calc(23 * var(--u)); padding: 0; }
+.notice .answer .with { display: none; }
+.with-keys .notice .answer { display: flex; flex-direction: column; align-items: center; }
+.with-keys .notice .answer .with { display: block; font-size: calc(12.5 * var(--u)); line-height: 1; padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(1.5 * var(--u)); border: calc(1 * var(--u)) solid currentColor; opacity: 0.78; }
 
 /* ---- Slate ---- */
 

@@ -1,6 +1,6 @@
 /** What the hand is asked to be next, by whoever has it. */
 import { Vector3 } from 'three';
-import type { Fingers } from './hand.ts';
+import type { Hold } from './holds.ts';
 import type { Side } from './limb.ts';
 
 export interface Goal {
@@ -16,14 +16,14 @@ export interface Goal {
   roll: number;
   /** How far the shoulder leans over. */
   readonly lean: Vector3;
+  /** Where the elbow goes, see `elbowTo`. */
+  elbow: number;
   /** The way out of there, as far as a hand has to go before it is in the clear. */
   readonly clear: Vector3;
   /** How far the fingers are closed. */
   closed: number;
-  /** Where each of them ends up round something thicker than a handle. */
-  fingers: Fingers | null;
-  /** How far the first finger is stretched out. */
-  pointing: number;
+  /** What a bare hand holds, and how. Null for one that is only open. */
+  hold: Hold | null;
   /** A new name is a new way, with its own beginning and end. The same one just moves. */
   where: string;
 }
@@ -31,7 +31,7 @@ export interface Goal {
 export function goal(): Goal {
   return {
     at: new Vector3(), out: new Vector3(0, 1, 0), along: new Vector3(1, 0, 0), bare: false,
-    roll: 0, lean: new Vector3(), clear: new Vector3(), closed: 1, fingers: null, pointing: 0, where: '',
+    roll: 0, lean: new Vector3(), elbow: 0, clear: new Vector3(), closed: 1, hold: null, where: '',
   };
 }
 

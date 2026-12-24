@@ -13,6 +13,7 @@ import type { Round } from './belt.ts';
 import type { Bolt } from './bolts.ts';
 import { clamp, soft } from './ease.ts';
 import { BELT, HAND, HELD } from './feel.ts';
+import { FINGER, PINCH, STRAP, TIP } from './holds.ts';
 import type { Goal, Job } from './job.ts';
 import type { CarMachine } from './machine.ts';
 import type { Model } from './model.ts';
@@ -20,22 +21,19 @@ import { Alternator, Moving } from './part.ts';
 import type { Work } from './work.ts';
 
 const DEGREE = Math.PI / 180;
-/** The tip of the first finger when it is stretched out, and where thumb and finger pinch, seen from the wrist. */
-const TIP = new Vector3(-0.034, -0.033, -0.183);
 /**
  * The hand that tests the belt is on its far side, as the player sees it, and reaches back over it with one finger, so
  * that it hides nothing of what the finger does. The way its back faces and its arm goes off: as shares of the push, of
  * the player's right, and of the way to the eye.
  */
-const PRESSES = { back: [0.35, 0.1, 0.9], fore: [0.72, 0.62, 0.34] } as const;
+const PRESSES = { back: [-0.63, -0.44, 0.65], fore: [0.45, 0.54, 0.71] } as const;
 /** How far beside the middle of the rubber the tip of that finger is, against the push. */
 const HOOKS = 0.006;
 /** The way the back of a hand faces that pinches. */
 const PINCHES = new Vector3(-0.8, 0.4, 0.35);
-const PINCH = new Vector3(-0.036, -0.052, -0.118);
-/** How far the shoulder comes along for the one and for the other. For the first it's as low as the front of the car allows, so that the arm comes from the side, where one's own shoulder is. */
-const PINCHING = [-0.08, 0.08, 0.16] as const;
-const TOUCHING = [0.12, 0.15, 0.65] as const;
+/** How far the shoulder comes along for the one and for the other, and where the elbow goes: over the front of the car, not through it. */
+const TOUCHING = { lean: [0.1, 0.1, 0], elbow: 15 } as const;
+const PINCHING = { lean: [0, 0.2, 0], elbow: -15 } as const;
 /** Turns of the lever, and seconds, after which the rules hear again where it stands. An ear is no finer than that. */
 const TELLS = { by: 0.02, every: 0.05 } as const;
 /** Where the loose end hangs when it is over nothing. */
@@ -300,8 +298,9 @@ export class Belting {
     into.where = meant;
     if (meant === 'alternator') {
       alternator.hold(into);
-      into.at.addScaledVector(into.out, 0.03);
-      into.closed = 0.3;
+      // Laid round it, not yet holding it.
+      into.at.addScaledVector(into.out, HAND.laid);
+      into.closed = HAND.slack;
       return;
     }
     if (this.on) this.touch(this.where.addScaledVector(AHEAD, -0.025), into);
@@ -311,14 +310,13 @@ export class Belting {
       this.pinch(at, into);
     }
     into.where = meant;
-    into.closed = this.on ? 0.95 : 0.4;
-    into.pointing *= 0.8;
+    into.closed = this.on ? 0.8 : 0.2;
   }
 
   /** The hand with the first finger on it. */
   touch(at: Vector3, into: Goal): void {
-    Object.assign(into, { where: 'touch', closed: 1, pointing: 1 });
-    leanBy(TOUCHING, into.lean);
+    Object.assign(into, { where: 'touch', closed: 1, hold: FINGER, elbow: TOUCHING.elbow });
+    leanBy(TOUCHING.lean, into.lean);
     const { way } = this;
     const [back, fore] = [PRESSES.back, PRESSES.fore].map(([push, right, near]) => way.clone().multiplyScalar(push).addScaledVector(RIGHT, right).addScaledVector(AHEAD, -near));
     palmAt(at, TIP, back!, fore!, into);
@@ -326,8 +324,8 @@ export class Belting {
 
   /** The hand with the belt between thumb and finger. */
   pinch(at: Vector3, into: Goal): void {
-    Object.assign(into, { where: 'hold', closed: 0.86, pointing: 0 });
-    leanBy(PINCHING, into.lean);
+    Object.assign(into, { where: 'hold', closed: 1, hold: STRAP, elbow: PINCHING.elbow });
+    leanBy(PINCHING.lean, into.lean);
     palmAt(at, PINCH, PINCHES, this.work.shoulder.add(into.lean).sub(at).normalize(), into);
   }
 
@@ -422,7 +420,7 @@ class Lever implements Job {
     const { alternator, work, machine, belt } = this.#all;
     this.#time += dt;
     into.where = 'hold';
-    into.closed = this.#pulled ? 1 : 0.3;
+    into.closed = this.#pulled ? 1 : 0.7;
     alternator.hold(into);
     if (!work.there(0.008) && !this.#pulled) return this.#held || this.#time < 0.6;
     if (!this.#pulled) work.foley.knock('aluminium', 0.12, alternator.middle.toArray());

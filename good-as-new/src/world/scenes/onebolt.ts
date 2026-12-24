@@ -60,7 +60,7 @@ type P3 = readonly [number, number, number];
 const LAMP_AT = [0.552, 0.65, -1.842] as const;
 const TAIL_AT = [0.67, 0.67, 1.9] as const;
 /** What the packs of the hands are called. */
-const PACKS = ['keklik_bay', 'keklik_body', 'hand_first', 'keklik_first', 'plates'] as const;
+const PACKS = ['keklik_bay', 'keklik_body', 'hands', 'hand_first', 'keklik_first', 'plates'] as const;
 /** Front edge of the bonnet when it is down, and where the stay hooks into it. */
 const LATCH = [0, 0.93, -1.86] as const;
 const STAY = [0.6, 0.95, -1.4] as const;
@@ -162,7 +162,7 @@ export class OneBolt {
     const shares = { set: 0, packs: 0, look: 0 };
     const tell = () => arrived(shares.set * 0.45 + shares.packs * 0.35 + shares.look * 0.2);
     let here = 0;
-    const [set, [bay, body, hand, first, plates]] = await Promise.all([
+    const [set, [bay, body, own, things, first, plates]] = await Promise.all([
       buildSet(stage, { arrived: (share) => { shares.set = share; tell(); } }),
       Promise.all(PACKS.map((name) => loadModel(`${base}assets/packs/${name}.wasm`).then((model) => {
         shares.packs = ++here / PACKS.length;
@@ -171,7 +171,7 @@ export class OneBolt {
       }))),
       stage.load().then(() => { shares.look = 1; tell(); }),
     ]);
-    return new OneBolt(kit, set, { bay: bay!, body: body!, hand: hand! }, first!, plates!);
+    return new OneBolt(kit, set, { bay: bay!, body: body!, hands: own!, things: things! }, first!, plates!);
   }
 
   private constructor(kit: SceneKit, set: CornerSet, packs: ConstructorParameters<typeof Hands>[0]['packs'], first: Model, plates: Model) {
