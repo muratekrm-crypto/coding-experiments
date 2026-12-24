@@ -1,6 +1,6 @@
 # Style
 
-The look is being chosen in milestone 0 from three candidates that share the same shapes. Until `decisions.md` names the winner, sections 1 to 4 hold for all three.
+**Chosen: A, the puppet film** (decision 15 says why, and what it takes over from the other two). Task 1.01 rewrites this page around it. Until then sections 1 to 4 hold, with three corrections from the judges: heads are about a quarter of the height, walls and floors are calm, and every hour has its own palette.
 
 ## 1. Shapes (all candidates)
 
@@ -8,7 +8,7 @@ The look is being chosen in milestone 0 from three candidates that share the sam
 - **Hardware a third too big.** Bolt heads, clips, thread, stitches, screws. Fine detail is grouped, with calm areas between.
 - **Nothing ruler-straight, no razor edges.** Long edges bow by about half a percent, corners are rounded and rubbed. Repeated things vary in spacing, angle and wear.
 - **Real construction.** Sheet metal has thickness and folds, things are bolted, hung, glued or tied to something. Nothing floats, nothing passes through anything.
-- **People:** heads about a fifth of the height, big hands, small feet in important shoes. Asymmetric faces. Silhouette first: you can tell all twenty apart in black.
+- **People:** heads about a quarter of the height, big hands, small feet in important shoes. Asymmetric faces. Silhouette first: you can tell all twenty apart in black.
 - **Cars:** about 8 % shorter and 6 % taller than a real one, wheels a size too big, faces with character (lamps are eyes, the bumper is a mouth) without becoming cartoons.
 - **Real sizes** otherwise: a Keklik is 3.95 × 1.68 × 1.50 m, a shop door 3.2 m, a bench 0.86 m high.
 

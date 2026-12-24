@@ -314,4 +314,6 @@ All briefs of this milestone are written ([`3.01`](tasks/3.01.md) to [`3.15`](ta
 | 6.12 | 2 | Desktop package proof | M5 | todo |
 | 6.13 | 4 | Final strict critic, rounds until clean | all | todo |
 
+Written so far for M4: the rules, which need no pictures and may run ahead ([`4.04`](tasks/4.04.md), [`4.07`](tasks/4.07.md) a, [`4.09`](tasks/4.09.md)).
+
 Later milestones get their exact files, contracts and checks in `docs/tasks/<id>.md` before they start; tasks may be split there but the numbers in design section 15 stay.

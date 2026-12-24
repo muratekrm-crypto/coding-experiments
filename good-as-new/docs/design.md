@@ -294,7 +294,9 @@ Four weeks, five days each, one in each month from September to December. **Betw
 
 ## 12. Art direction
 
-### 12.1 The favourite: a puppet film you can walk into
+### 12.1 Chosen: a puppet film you can walk into
+(Decision 15: three finished trials, three fresh judges.)
+
 Everything is a **handmade miniature on a film set**. People are puppets with clay skin, wool hair, felt coats and swapped mouths, and they move on twos, twelve poses a second, like a real stop-motion film. Cars are oversized enamel models with brush strokes in the paint. Engines are cast and painted by hand. Oil is black resin. Smoke is cotton wool. Sparks are foil. Outside the arch the town is a model railway landscape with sponge trees and a painted sky.
 
 Why: it answers R15 (nobody will take it for an asset pack; every relative is grey semi-realism). It turns our limits into style: hand-built geometry, stepped animation and swapped faces are what stop-motion *is*. And it suits the theme: a world where everything was made, and mended, by hand.
