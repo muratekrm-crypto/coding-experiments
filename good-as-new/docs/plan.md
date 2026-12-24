@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | **0.11 one-bolt build**: rehearsed as it will go out, with the new body of the car (1.04), the complaints box (0.15), a pace of its own on slow computers (0.17) and photographs on saved games; first strangers are playing it. 1.03 furniture, 1.07 the engine, 1.08 your hands (done, waits for the build), 1.10 puppets; 1.25b the door, 1.25c the echo (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.07, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Two programs render at a time, so a new builder that draws starts only when one has finished. Beside it only rules that cost no rendering: 1.29d, 1.31b and 1.27b after 1.25b and 1.25c, then 1.30a (the slice in words), a second round of strangers, 3.03, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | **The first playable build is out** (0.11: one job on one car, the next one with another colour, plate and trouble); a third strict critic is playing it, and if nothing serious is left M0 is closed. In worktrees: 1.07 the engine, 1.08 your hands (second round, on the real car), 1.11 Sabri, Hayri and Fikret, 1.25c the echo (rules that the slice needs). **The way to the slice comes before everything else:** the models it still lacks (1.05, 1.09, 1.12, 1.13, 1.14, 1.18), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), then 1.30. Two programs render at a time, so a new builder that draws starts only when one has finished. Beside it only rules that cost no rendering: after 1.25c the writer 1.29d, 1.31b and 1.27b, then 1.30a (the slice in words), a second round of strangers, 2.16, 3.03, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
-| **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December the listening room; the one-bolt build goes to the same link, with the room as `listen.html` beside it |
+| **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 15:22 UTC, the one-bolt build of commit `27a0ae9f`, with the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
 
 ## How to work
@@ -119,7 +119,7 @@
 | 1.08 | 4 | Your hands | 1.01, 0.10 | doing |
 | 1.09 | 3 | Tools | 1.01 | todo |
 | 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | done |
-| 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | todo |
+| 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | doing |
 | 1.12 | 4 | How they move | 1.10 | todo |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
 | 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | todo |
