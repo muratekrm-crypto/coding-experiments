@@ -1,0 +1,98 @@
+/** The whole of it: a bay to work in, a hand to work with, and a way to steer it. */
+import { Vector3 } from 'three';
+import { Bay, EYE, alongAt } from './bay.ts';
+import type { Foley } from '../audio/foley.ts';
+import type { Dock } from '../world/camera/docks.ts';
+import type { Player } from '../world/camera/player.ts';
+import type { Stage } from '../world/render/stage.ts';
+import { Belting } from './belting.ts';
+import { Flecks } from './flecks.ts';
+import { Hand } from './hand.ts';
+import type { CarMachine } from './machine.ts';
+import { Limb } from './limb.ts';
+import type { Side } from './limb.ts';
+import { Model } from './model.ts';
+import { Spanner } from './spanner.ts';
+import { NEAR_CROWDED, Ways } from './ways.ts';
+import { Work } from './work.ts';
+
+export const DOCK: Dock = { id: 'bay_front', at: EYE.at, to: EYE.to, fov: EYE.fov, limits: { yaw: 2.4, pitch: 1.8 } };
+
+export interface HandsOptions {
+  readonly stage: Stage;
+  readonly packs: { readonly bay: Model; readonly body: Model; readonly hand: Model };
+  readonly player: Player;
+  readonly foley: Foley;
+  readonly machine: CarMachine;
+}
+
+export class Hands {
+  readonly bay: Bay;
+  readonly work: Work;
+  readonly ways: Ways;
+  readonly belting: Belting;
+  readonly #player: Player;
+
+  constructor({ stage, packs, player, foley, machine }: HandsOptions) {
+    this.#player = player;
+    this.bay = new Bay(stage, packs.bay, packs.body);
+    const metal = stage.materials.set();
+    const limb = (side: Side, caught: (size: number) => void) => {
+      const spanners = new Map([10, 13, 17].map((size) => [size, new Spanner(size, packs.hand.geometry('spanner'), metal)]));
+      return new Limb(side, new Hand(new Model(packs.hand.pack), stage), spanners, stage, this.bay.tris, foley, caught);
+    };
+    this.work = new Work(this.bay, limb, new Flecks(stage), foley, machine);
+    for (const { spot: { id }, thread } of this.work.bolts) thread.turn = machine.bolt(id).turn;
+    this.belting = new Belting(stage, this.work, machine, player, packs.bay);
+    // Whatever is nearer wins, and a bolt sits on top of what it holds.
+    this.belting.free = ({ ray }) => this.ways.under(ray, NEAR_CROWDED) === null;
+    this.ways = new Ways(player, this.work, (press) => this.belting.free(press) && this.belting.meant(press) !== null);
+  }
+
+  /**
+   * Where something is that a script may point at: a bolt by its name, `alt_arm+0.1` ten centimetres
+   * along the way that undoes it (`-` does it up), `alt_arm@30` on the circle of its handle; or `dish`, `cloth`, `alternator`, `belt`,
+   * and where those two belong: `bracket`, `pulley`.
+   */
+  point(name: string): Vector3 | null {
+    if (name === 'dish') return this.bay.dish.position.clone();
+    if (name === 'cloth') return this.belting.alternator.rest.at.clone();
+    if (name === 'alternator') return this.belting.alternator.flank;
+    if (name === 'belt') return this.belting.spot;
+    if (name === 'bracket') return this.belting.alternator.bracket;
+    if (name === 'pulley') return this.belting.over;
+    const [, id = '', how, much = ''] = /^(\w+?)(?:([@+-])(-?[\d.]+))?$/.exec(name) ?? [];
+    const bolt = this.work.bolts.find(({ spot }) => spot.id === id);
+    if (bolt === undefined) return null;
+    const [at, out] = [bolt.ring(0), bolt.out()];
+    if (how === undefined) return at;
+    if (how === '@') return at.addScaledVector(alongAt(out, Number(much)), 0.12);
+    return at.addScaledVector(out.cross(alongAt(out, this.work.angle)), how === '+' ? Number(much) : -Number(much));
+  }
+
+  /**
+   * How many bolts of this kind these hands have done, which whoever keeps the game knows. It makes
+   * them quicker, and from the third one on a pull may go on over other bolts. Counts on by itself.
+   */
+  get practice(): number {
+    return this.work.done;
+  }
+
+  set practice(bolts: number) {
+    this.work.done = bolts;
+  }
+
+  /** Right after `player.frame`, so the hand answers in the frame of the input. */
+  frame(dt: number): void {
+    this.ways.frame(dt);
+    this.belting.frame(dt);
+  }
+
+  step(dt: number): void {
+    const { rig } = this.#player;
+    this.belting.step(dt);
+    this.work.step(dt);
+    rig.shake.copy(this.work.push);
+    if (this.work.blow > 0) rig.jolt(this.work.blow);
+  }
+}

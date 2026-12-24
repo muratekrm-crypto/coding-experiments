@@ -1,0 +1,256 @@
+/**
+ * The place where the hands work: the open front of a car from its packs, with everything still in
+ * three meshes and everything a hand can move as an object of its own.
+ */
+import { Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
+import type { BufferGeometry } from 'three';
+import { mergeStill } from '../world/render/merge.ts';
+import type { StillPart } from '../world/render/merge.ts';
+import type { Stage } from '../world/render/stage.ts';
+import { DISH_RADIUS } from './dish.ts';
+import type { Side } from './limb.ts';
+import { GIVE, SWING } from './feel.ts';
+import { Wobble } from './ease.ts';
+import type { Model } from './model.ts';
+import { clothShape, dishShape, studShape } from './things.ts';
+import { Heights } from './heights.ts';
+import { Tris } from './tris.ts';
+
+/** What gives way under a load as one. */
+export type Mount = 'engine' | 'radiator';
+
+export interface Grip {
+  /** Between which angles the handle has room, see `alongAt`. */
+  readonly arc: readonly [number, number];
+  /**
+   * Moves the shoulder outwards, up and ahead, so that the sleeve stays out of the car and leaves
+   * the picture where it hides nothing one works on.
+   */
+  readonly lean: readonly [number, number, number];
+}
+
+export interface Spot {
+  /** Name of the bolt in the pack and in the machine. */
+  readonly id: string;
+  readonly size: number;
+  readonly mount: Mount;
+  /** For the hands that may do it. One in the middle is for either, so a line doesn't change hands twice. */
+  readonly grips: { readonly [side in Side]?: Grip };
+  readonly seized?: boolean;
+  readonly tired?: boolean;
+}
+
+const DEGREE = Math.PI / 180;
+
+/** The bolts of the bench. Arcs were looked for with `tests/hands/clearance.ts`. */
+export const SPOTS: readonly Spot[] = [
+  { id: 'radiator_bolt_1', size: 10, mount: 'radiator', grips: { right: { arc: [32, 74], lean: [0.4, -0.3, 0.15] } } },
+  { id: 'radiator_bolt_2', size: 10, mount: 'radiator', grips: { left: { arc: [104, 148], lean: [0.1, -0.2, 0] } }, tired: true },
+  { id: 'housing_bolt_1', size: 13, mount: 'engine', grips: { right: { arc: [-26, 34], lean: [0.1, 0.2, 0.15] } } },
+  { id: 'shield_screw_1', size: 10, mount: 'engine', grips: { left: { arc: [152, 202], lean: [0.5, 0.3, 0.15] } } },
+  { id: 'alt_arm', size: 13, mount: 'engine', grips: { right: { arc: [28, 86], lean: [0.5, 0.2, 0] } } },
+  { id: 'alt_pivot', size: 17, mount: 'engine', grips: { right: { arc: [0, 45], lean: [0.3, 0.3, 0.45] } }, seized: true },
+];
+
+export const EYE = { at: [0, 1.34, -2.08], to: [-0.1, 0.68, -1.6], fov: 46 } as const;
+/** Where the player looks and where their right goes in the world, seen from the front of the car. */
+export const AHEAD = new Vector3(...EYE.to).sub(new Vector3(...EYE.at)).normalize();
+export const RIGHT = AHEAD.clone().cross(new Vector3(0, 1, 0)).normalize();
+
+/** The dish stands on whatever is highest there. */
+const DISH_AT = { x: 0, z: -1.792 } as const;
+export const CLOTH = { at: new Vector3(-0.445, 0, -1.79), wide: 0.27, deep: 0.135 } as const;
+
+/** One bolt or nut of the bench, in the pack's words. */
+export interface BoltPart {
+  readonly spot: Spot;
+  /** Moves with what the bolt is screwed into. */
+  readonly hole: Object3D;
+  /** The bolt itself. Its +y points out of the thread, 0 is under the head. */
+  readonly object: Mesh;
+  readonly nut: boolean;
+  readonly head: number;
+  readonly wide: number;
+  /** Length of the shank. */
+  readonly long: number;
+  readonly thick: number;
+}
+
+/** Something on rubber: leans under a load and rings when it goes. */
+class Mounted {
+  readonly object = new Object3D();
+  readonly #rest: Vector3;
+  readonly #swing = [new Wobble(), new Wobble(), new Wobble()] as const;
+  readonly #beat: readonly [number, number];
+  readonly #give: number;
+
+  constructor(name: Mount, rest: Vector3) {
+    this.object.name = name;
+    this.#rest = rest.clone();
+    this.object.position.copy(rest);
+    this.#beat = SWING[name];
+    this.#give = GIVE[name];
+  }
+
+  /** `push` is a direction as long as the load. */
+  step(dt: number, push: Vector3): void {
+    const [x, y, z] = this.#swing;
+    const [beat, calm] = this.#beat;
+    x.step(dt, push.x * this.#give, beat, calm);
+    y.step(dt, push.y * this.#give * 0.6, beat * 1.25, calm);
+    z.step(dt, push.z * this.#give, beat * 1.1, calm);
+    this.object.position.set(x.value, y.value, z.value).add(this.#rest);
+    // It turns a little about its feet as well, which is most of what one sees at the top.
+    this.object.rotation.set(z.value * 0.9, 0, -x.value * 0.9);
+  }
+
+  knock(push: Vector3): void {
+    this.#swing.forEach((swing, i) => { swing.velocity += push.getComponent(i); });
+  }
+
+  get moved(): number {
+    return this.#swing.reduce((sum, { value }) => sum + Math.abs(value), 0);
+  }
+}
+
+export class Bay {
+  readonly mounts: Readonly<Record<Mount, Mounted>>;
+  readonly bolts: readonly BoltPart[];
+  readonly alternator = new Object3D();
+  readonly alternatorMesh: Mesh;
+  /** Where the alternator turns, in the space of the engine. */
+  readonly pivot: Vector3;
+  /** All still metal, for whoever has to know what is where. */
+  readonly tris: Tris;
+  readonly heights: Heights;
+  readonly dish: Mesh;
+  /** Height of the cloth in its middle. */
+  readonly clothTop: number;
+
+  constructor(stage: Stage, bay: Model, body: Model) {
+    body.pose('open');
+    const { materials, book } = stage;
+    const still = materials.set({ still: true });
+    const own = materials.set();
+    const mesh = (name: string, parts: readonly StillPart[], material = still): Mesh => {
+      const one = new Mesh(mergeStill(parts, book), material);
+      one.name = name;
+      return one;
+    };
+
+    const bolts = new Set(SPOTS.map(({ id }) => `bolt:${id}`));
+    const mounted = { engine: bay.node('engine'), radiator: bay.node('slot:radiator') } as const;
+    const skip = (name: string) => bolts.has(name) || name === 'slot:alternator' || name === 'slot:belt';
+    const rest = bay.pack.nodes.filter(({ parent }) => parent < 0).map(({ name }) => name).filter((name) => name !== 'engine' && name !== 'slot:radiator');
+
+    this.mounts = { engine: new Mounted('engine', mounted.engine.position), radiator: new Mounted('radiator', mounted.radiator.position) };
+    const solid: StillPart[] = [];
+    for (const name of ['engine', 'radiator'] as const) {
+      const names = bay.below(mounted[name].name, skip);
+      this.mounts[name].object.add(mesh(`${name} still`, bay.parts(names, mounted[name])));
+      solid.push(...bay.parts(names, null));
+    }
+    const car = [...rest.flatMap((name) => bay.parts(bay.below(name), null)), ...body.parts(body.pack.nodes.map(({ name }) => name), null)];
+    stage.join(mesh('car', car), { still: true, mirrored: true });
+    const glass = body.parts(body.pack.nodes.map(({ name }) => name), null, 'glass');
+    stage.join(mesh('glass', glass, materials.glass({ tint: 0.2, clean: 0.6 })), { casts: false });
+
+    // The alternator comes off, so it's a thing of its own that turns about its lower bolt.
+    const alternator = bay.node('slot:alternator');
+    this.pivot = alternator.position.clone();
+    this.alternator.name = 'alternator';
+    this.alternator.position.copy(this.pivot);
+    this.alternatorMesh = mesh('alternator body', bay.parts(bay.below('slot:alternator', (name) => bolts.has(name)), alternator), own);
+    this.alternator.add(this.alternatorMesh);
+    this.mounts.engine.object.add(this.alternator);
+
+    this.bolts = SPOTS.map((spot) => {
+      const name = `bolt:${spot.id}`;
+      const node = bay.node(name);
+      const geometry = bay.geometry(name);
+      geometry.computeBoundingBox();
+      const { min, max } = geometry.boundingBox!;
+      const hole = new Object3D();
+      hole.name = `${spot.id} hole`;
+      const home = spot.id.startsWith('alt_') ? this.alternator : this.mounts[spot.mount].object;
+      const frame = home === this.alternator ? alternator : mounted[spot.mount];
+      new Matrix4().multiplyMatrices(frame.matrixWorld.clone().invert(), node.matrixWorld).decompose(hole.position, hole.quaternion, new Vector3());
+      home.add(hole);
+      const nut = min.y > -0.002;
+      if (nut) hole.add(this.#stud(own, max.x * 0.5, max.y));
+      const object = new Mesh(geometry, own);
+      object.name = spot.id;
+      stage.join(object);
+      return { spot, hole, object, nut, head: max.y, wide: (max.x - min.x) / 2, long: Math.max(0, -min.y), thick: spot.size * 0.00031 };
+    });
+    this.tris = new Tris([...solid, ...car]);
+    for (const { object } of Object.values(this.mounts)) stage.join(object);
+
+    this.dish = new Mesh(dishShape(), own);
+    this.dish.name = 'dish';
+    this.dish.position.set(DISH_AT.x, this.#highest(DISH_AT.x, DISH_AT.z, DISH_RADIUS) + 0.0018, DISH_AT.z);
+    stage.join(this.dish);
+    this.heights = new Heights([this.tris, new Tris(bay.parts(bay.below('slot:alternator'), null))], this.dish.position);
+    const cloth = new Mesh(this.#cloth(), own);
+    cloth.name = 'cloth';
+    cloth.position.set(CLOTH.at.x, 0, CLOTH.at.z);
+    stage.join(cloth);
+    const lies = cloth.geometry.getAttribute('position');
+    let top = 0;
+    for (let i = 0; i < lies.count; i++) if (Math.abs(lies.getX(i)) < 0.05 && Math.abs(lies.getZ(i)) < 0.05) top = Math.max(top, lies.getY(i));
+    this.clothTop = top;
+    stage.scene.updateMatrixWorld(true);
+  }
+
+  #stud(material: Mesh['material'], r: number, high: number): Mesh {
+    const long = high * 1.6;
+    const stud = new Mesh(studShape(r, long), material);
+    stud.position.y = long / 2 - 0.002;
+    return stud;
+  }
+
+  /** The highest point of still metal in a round patch. */
+  #highest(x: number, z: number, r: number): number {
+    let most = 0;
+    for (let i = -r; i <= r; i += 0.004) for (let j = -r; j <= r; j += 0.004) {
+      if (Math.hypot(i, j) > r) continue;
+      const hit = this.tris.cast(new Vector3(x + i, 1, z + j), new Vector3(0, -1, 0), 0.4);
+      if (hit !== null) most = Math.max(most, 1 - hit);
+    }
+    return most;
+  }
+
+  /** The cloth lies on whatever is under it, but bridges the gaps. */
+  #cloth(): BufferGeometry {
+    const known = new Map<string, number>();
+    const at = (x: number, z: number): number => {
+      const [i, j] = [Math.round(x / 0.012), Math.round(z / 0.012)];
+      let high = known.get(`${i} ${j}`);
+      if (high === undefined) known.set(`${i} ${j}`, (high = Math.max(0.797, this.#highest(CLOTH.at.x + i * 0.012, CLOTH.at.z + j * 0.012, 0.012))));
+      return high;
+    };
+    return clothShape(CLOTH.wide, CLOTH.deep, (x, z) => {
+      let sum = 0;
+      let much = 0;
+      // Towards the higher ones, as cloth hangs from what it touches.
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+        const high = at(x + i * 0.012, z + j * 0.012);
+        const pull = Math.exp((high - 0.8) * 250);
+        sum += high * pull;
+        much += pull;
+      }
+      return sum / much;
+    });
+  }
+}
+
+/** So far to the player's right, up and ahead, as the world counts. */
+export function leanBy([right, up, ahead]: readonly [number, number, number], into: Vector3): Vector3 {
+  return into.set(0, up, ahead).addScaledVector(RIGHT, right);
+}
+
+/** The way of the handle at an angle: 0 to the player's right, growing anticlockwise as one looks at the bolt. */
+export function alongAt(out: Vector3, degrees: number, into = new Vector3()): Vector3 {
+  const right = into.copy(RIGHT).addScaledVector(out, -RIGHT.dot(out)).normalize();
+  return right.applyQuaternion(new Quaternion().setFromAxisAngle(out, degrees * DEGREE));
+}

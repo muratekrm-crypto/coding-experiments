@@ -1,0 +1,159 @@
+/**
+ * Every number the feeling hangs on. Seconds, metres and radians unless it says otherwise; a frame
+ * is 1/60 s. Load 1 is a bolt as tight as it should be.
+ *
+ * What a tight 13 does on paper, in frames from the press, and what these numbers were set to match:
+ *
+ *    0      fingers close, ring starts down
+ *    2-3    ring meets head: clink, half a millimetre of give
+ *    3-10   load: handle bends, engine leans a hair, the hand falls behind the cursor, creak climbs
+ *   10-16   stick: nothing turns, everything trembles
+ *   16      first tick of the crack
+ *   18      the bolt jumps, the handle springs back past straight, the engine swings, flecks fly
+ *   20      the eye feels it
+ *   24-28   ring lifts, fingers open
+ *   28-46   the bolt spins up out of its hole
+ *   46      pop, flick of the wrist
+ *   62      it rings in the tray, and settles by 80
+ */
+export const LOAD = {
+  /** Metres of pull at the hand for a load of 0.8. Up to there the pull is quick to answer. */
+  quick: 0.036,
+  /** Metres for each further unit. Slow, because that is where tight, right and too tight are. */
+  fine: 0.1,
+  /** Load per second at most: a flick still shows how the handle takes it. */
+  climb: 13,
+  /** The same above 1.1. An ear needs a third of a second between there and 1.4. */
+  warning: 0.8,
+  /** The turn of the hand against the ring, per unit of load. */
+  bend: 0.135,
+  most: 1.55,
+} as const;
+
+/** Where a bolt stands. The machine only counts `turn`; these are the marks on it that a hand can feel. */
+export const TURN = { loose: 0.45, seated: 0.55, right: 1, warning: 1.1, stripped: 1.4 } as const;
+
+export const CRACK = {
+  /** Holds on this long at full load: least, and more for a tight one. */
+  stick: [0.05, 0.09],
+  /** Load a bolt lets go at, times its turn. */
+  hold: 1,
+  /** The ring's own jump, on top of where the hand already wants to be. */
+  kick: 9,
+  /** Settles into its new place in this time. */
+  swing: 0.2,
+} as const;
+
+export const SEIZED = { hold: 1.22, stick: 0.75, creep: 0.05 } as const;
+/** A tired thread never gets hard: load no longer climbs with the pull, and the bolt keeps turning. */
+export const TIRED = { soft: 0.82, most: 0.96, gone: 1.18 } as const;
+
+export const PULL = {
+  /** Further pull after the crack that takes the bolt all the way out, and the speed that does it at once. */
+  out: 0.026,
+  flick: 0.42,
+  /** This share of the pull in the right direction is enough to count in full. */
+  sloppy: 0.5,
+  /** Less than this pulls along the handle, and the spanner can't answer. */
+  along: 0.3,
+} as const;
+
+/** A pull that goes on over other bolts. */
+export const LINE = {
+  /** Bolts of a kind somebody has done before it opens. */
+  after: 2,
+  /** So tight are they run down. That's where they begin to feel hard, and the rest is a pull of one's own. */
+  tight: 0.8,
+  /** Metres of pull that say which way is meant. */
+  means: 0.03,
+  /** Seconds of pulling the other way after which that is meant. */
+  minds: 0.25,
+  /** Metres from the press where nobody is pulling any more: that far the way of the pull, beside it, and as cosine what "beside" is. */
+  reach: { undo: 0.2, 'do up': 0.12 }, aside: 0.1, fan: 0.5,
+} as const;
+
+/** Degrees a loose bolt is turned before the fingers can do the rest: with a second stroke, or in one. */
+export const TURNS = { free: 48, whole: 78 } as const;
+
+/** With more waiting the hand saves this share of its time for each, up to so many. */
+export const HURRY = { each: 0.09, most: 4 } as const;
+
+/** Swings per second and how fast they die away. */
+export const SWING = {
+  handle: [13, 0.24], handleLoaded: [11, 0.9],
+  engine: [8.5, 0.11], radiator: [12, 0.16], shield: [15, 0.13],
+} as const;
+
+/** Metres things give under a full load. */
+export const GIVE = { engine: 0.0017, radiator: 0.0014, eye: 0.0014 } as const;
+
+export const HAND = {
+  /** Travel: least time, and more with the root of the way. Practice shortens it. */
+  least: 0.1, further: 0.3,
+  /** Height of the ring above a bolt the cursor is on. */
+  ready: 0.012,
+  /** The cursor rests this long on an empty hole before its bolt is fetched. */
+  waits: 0.12,
+  /** Heights of the picture a second. A faster cursor is only passing. */
+  passes: 0.35,
+  /** Seconds it stays where it was with nothing more to do, and how much longer it takes to go and rest. */
+  lingers: 0.4, idles: 1.7,
+  /** So far up, and so far along a bolt, a hand is clear of everything around it. */
+  clear: 0.12,
+  /** It goes along with a bolt only so far. A longer one comes out alone, or goes in. */
+  rides: 0.05,
+  /** How far the fingers of a hand with nothing in it are closed. */
+  open: 0.25,
+  /** How far such a hand draws back from what it has just let go. */
+  away: 0.05,
+} as const;
+
+export const SPIN = {
+  turns: 4, pitch: 0.0042, long: 0.35,
+  /** Degrees the handle waggles for each turn, and how far it winds back meanwhile for the flick after it. */
+  waggle: 3.6, winds: 13,
+} as const;
+export const GRAVITY = 9.81;
+/** Bolts after which a hand is about two thirds as good as it gets. */
+export const LEARN = 9;
+/** How much of the time a practised hand saves. */
+export const SAVES = 0.42;
+
+export const BELT = {
+  /** Where a finger meets the upper piece, from the pump to the alternator. */
+  at: 0.52,
+  /** Swings per second of a slack and of a tight one, and how fast they die away. */
+  hum: { least: 7, most: 27, calm: 0.1 },
+  /** Kind, colour and shine of old rubber, as the pack has it. */
+  skin: [8, 55, 128, 0],
+  /** Degrees the alternator swings from hanging in its bracket to where the belt is just straight. */
+  hangs: 6.5,
+  /** Degrees more for each turn of the lever beyond that. The rubber gives that much. */
+  gives: 1.1,
+  /** Metres at the hand for all of the first part, and for each turn of the lever after it. */
+  slack: 0.028, turn: 0.062,
+  /** The most a lever can do, as the rules have it. */
+  most: 2.6,
+  /** How far a finger pulls before it has the belt over the edge. */
+  walk: 0.035,
+} as const;
+
+/** The alternator, which has sat there for years. */
+export const PART = {
+  /** Degrees it rocks at first, and more with every time it has been rocked. */
+  rocks: 1.6, more: 1.3,
+  /** Metres at the hand for all of that, and metres of plain pull that count as rocking for as long as they last. */
+  reach: 0.05, tug: 0.09,
+  /** Rockings it takes. Steady pulling is worth so many a second. */
+  sticks: 3, steady: 3.2,
+  /** Share of `reach` one has to go back for it to count as the other way. */
+  back: 0.55,
+  /** It is heavy: every way takes this much longer than for an empty hand. */
+  weight: 1.75,
+  /** Metres it jumps when it lets go. */
+  pop: 0.055,
+  /** What its weight does to a hand: radians it turns in the grip and tips forward, metres it hangs lower. */
+  turns: 0.17, tips: 0.06, sinks: 0.022,
+  /** It is laid down with more care than anything else, and the hand stays on it until it lies still. */
+  lays: 1.35, stays: 0.24,
+} as const;
