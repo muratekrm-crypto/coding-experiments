@@ -31,7 +31,7 @@ Companion documents: `content.md` (calendar, cast, catalogue, furniture, events)
 | Discoveries | **60** pairings, 10 clashes, 12 recipes, 30 pins |
 | Events | **36** events and 4 festivals, 8 weekly moves by the rival, 8 story chapters |
 | Work upgrades | **24** |
-| Sound | **14** pieces of music (about 28 minutes), at least **170** sound effects, 8 voices |
+| Sound | **16** pieces of music (about 32 minutes), at least **170** sound effects, 8 voices |
 | After the year | open-ended play and 6 "postcard" challenges |
 
 ## 1. Setting and story
@@ -328,7 +328,7 @@ Everything can be rebound. **Without pointer lock** the cursor stays visible and
 
 ## 16. Sound and music in short
 
-The radio on the counter plays Ternsea FM: 14 pieces of our own, bossa, soft funk, library music and organ, in the room, through a small speaker. Every action has a sound with variations. The checkout plays in the key of the song. Voices are short, warm nonsense syllables with a voice for each person. Sea, gulls, rain on glass, fridges, the bell on the door. Silence is used on purpose, for the first minute and for snow. Details in `style.md`.
+The radio on the counter plays Ternsea FM: bossa, soft funk, library music and organ, all our own, in the room, through a small speaker. In the morning, before the sign is turned, it is silent, and one hears Dot play an old upright upstairs, through the ceiling. Every action has a sound with variations. The checkout plays in the key of the song. Voices are short, warm nonsense syllables with a voice for each person. Sea, gulls, rain on glass, fridges, the bell on the door. Silence is used on purpose, for the first minute and for snow. Details in `style.md`.
 
 ## 17. Saves, settings, difficulty, afterwards
 

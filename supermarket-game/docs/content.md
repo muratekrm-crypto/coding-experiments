@@ -374,7 +374,7 @@ Bulkhead's own goods (seen in flyers and other people's bags): grey-blue and yel
 
 **Festivals:** Regatta (14), Midsummer Fair (28), Harvest Supper (42), Midwinter Lights (56). Each has its own decoration in shop and street, special demand, a stall or table to run, a piece of music and a scene.
 
-## J. Music (14) and voices (8)
+## J. Music (16) and voices (8)
 
 | # | Title | "Performed by" | Kind | Use |
 |---|---|---|---|---|
@@ -386,12 +386,14 @@ Bulkhead's own goods (seen in flyers and other people's bags): grey-blue and yel
 | 6 | Bus at 9.30 | The Timetables | funk clavinet | day, busy |
 | 7 | Herring in Love | Captain's Quartet | sea waltz, accordion | day, rain |
 | 8 | Sixty Buns | The Draining Boards | quick step, clarinet | rush |
-| 9 | Before Opening | solo electric piano | slow, sparse | morning |
+| 9 | Before Opening | Dot, upstairs, on an old upright | slow, sparse; heard through the ceiling | morning |
 | 10 | Cash Up | double bass and brushes | slow swing | evening |
 | 11 | Regatta | Harbour Brass | brass and drums | festivals, spring and summer |
 | 12 | Long Table | everybody | round dance; begins with the four bars Nela hums (`cast.md`, thread 3) | Harvest Supper |
 | 13 | Snow on the Slipway | celesta and strings | quiet | winter, snow |
 | 14 | The Last Lamp | full band | finale, theme returns | ending, credits |
+| 15 | Small Change, Dot's way | Dot, upstairs | the title tune as somebody plays it who has known it for forty years | the first morning, then now and then |
+| 16 | The Crate on Saturday | Dot, upstairs | light, dry, a little lame | morning, Friday and Saturday |
 
 **Voices (8):** child, light, bright, warm, dry, deep, old high, old low; varied by pitch, speed and breath per person.
 
