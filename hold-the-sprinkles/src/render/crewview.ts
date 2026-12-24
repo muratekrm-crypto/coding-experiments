@@ -8,7 +8,7 @@
 // waits beside the Pass. The zipline is two towers and a cable straight across
 // the hole, from the day it is bought. Everything here reads state.
 
-import { Group, Mesh, type BufferGeometry, type IUniform, type Matrix4, type RawShaderMaterial } from 'three';
+import { Group, Mesh, Vector3, type BufferGeometry, type IUniform, type Matrix4, type RawShaderMaterial } from 'three';
 import { BOT_TUNING } from '../content/crew.ts';
 import { SPAWN } from '../content/pass.ts';
 import { wrapPi, wrapTau } from '../sim/dmath.ts';
@@ -16,6 +16,7 @@ import { BLOCKS_U, BLOCK_CELLS, blockCenterU, blockCenterV, botCellOf } from '..
 import { DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, V_MAX, ringAt, surfDist, surfacePoint } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { zipAnchor } from '../sim/travel.ts';
+import { CABLE_R, RIDE_AHEAD, ZipRide } from './zipride.ts';
 import { saw } from '../platform/sights.ts';
 import { MeshBuilder } from './build.ts';
 import { CAST_BOT, CAST_TOWER, type Casts } from './castmap.ts';
@@ -30,6 +31,8 @@ const LANE_CELLS = LANE_ROWS * SIDE;
 
 /** Height of the zipline's cable above the glaze at its towers, metres. */
 export const ZIP_TOP = 3.2;
+/** The trolley stops this far from the middle of a tower's wheel, metres. */
+const TOWER_CLEAR = 0.75;
 /** The nearest busbot is shown in all its detail, its brush turning, from this near on, metres. */
 const FULL_TO = 16;
 /** A bot on its small wheels: how it rolls and nods as it goes (radians, and radians a metre). */
@@ -106,6 +109,10 @@ export class CrewView {
   private readonly draw: BotDraw[] = [];
   private readonly towers: Mesh[] = [];
   private readonly cable: Mesh;
+  /** What the player rides on across it (zipride.ts), and where the cable runs from and to. */
+  private readonly ride: ZipRide;
+  private readonly cableA = new Vector3();
+  private readonly cableB = new Vector3();
 
   constructor(shared: Record<string, IUniform>, hdr: boolean, making: Making = new Making(true)) {
     this.mat = makeSolidMaterial(shared, hdr);
@@ -129,7 +136,11 @@ export class CrewView {
     surfacePoint(a0.u, a0.v, ZIP_TOP, _a);
     surfacePoint(a1.u, a1.v, ZIP_TOP, _b);
     const cb = new MeshBuilder();
-    cb.mat('steel', '#4A4F57', 0.85).tube([[_a[0], _a[1], _a[2]], [_b[0], _b[1], _b[2]]], 0.045, 6, { ends: 'open' });
+    cb.mat('steel', '#4A4F57', 0.85).tube([[_a[0], _a[1], _a[2]], [_b[0], _b[1], _b[2]]], CABLE_R, 6, { ends: 'open' });
+    this.cableA.set(_a[0], _a[1], _a[2]);
+    this.cableB.set(_b[0], _b[1], _b[2]);
+    this.ride = new ZipRide(this.mat, making);
+    this.group.add(this.ride.group);
     this.cable = this.fixed(new Mesh(cb.geometry(), this.mat));
     this.cable.matrix.identity();
     this.cable.matrixWorld.identity();
@@ -153,6 +164,17 @@ export class CrewView {
       d.set = false;
       d.gone = 0;
     }
+  }
+
+  /** The player rides the zipline: the eye at `eye` with `up` as its way up, looking toward the far tower (`from`: the anchor it left). Null: nobody does. */
+  rideZip(eye: Vector3 | null, up: Vector3, from: number, time: number): void {
+    if (!eye) return this.ride.hide();
+    const a = from === 0 ? this.cableA : this.cableB;
+    const b = from === 0 ? this.cableB : this.cableA;
+    const len = a.distanceTo(b);
+    const s = ((eye.x - a.x) * (b.x - a.x) + (eye.y - a.y) * (b.y - a.y) + (eye.z - a.z) * (b.z - a.z)) / len + RIDE_AHEAD;
+    // (it waits at either tower, and does not run through its wheel)
+    this.ride.show(a, b, up, Math.min(len - TOWER_CLEAR, Math.max(TOWER_CLEAR, s)), time);
   }
 
   /** `casts`: where their shadows go; `u`, `v`: where the player is; `calm`: reduced motion (nothing wobbles); `fed`: marked for each inlet a busbot is unloading into. */

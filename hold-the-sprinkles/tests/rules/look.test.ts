@@ -13,6 +13,7 @@ import { ZONES } from '../../src/content/zones.ts';
 import { STAGE_LIGHT, blankLight, hexLinear, mixLight, type Light } from '../../src/render/daylight.ts';
 import { PAINT } from '../../src/render/diner.ts';
 import { lightOn } from '../../src/render/rig.ts';
+import { MARK_K, MARK_K_HC, MARK_OF, markSides } from '../../src/render/marks.ts';
 import { PATTERNS, patternCover, patternMark } from '../../src/render/pattern.ts';
 import { toneMap } from '../../src/render/tone.ts';
 import { blendFrosting, blendTint } from '../../src/render/zoneblend.ts';
@@ -210,6 +211,28 @@ describe('the palette', () => {
           for (const [j, v] of kinds.entries()) expect(d[j], `${when}: zone ${z.id} ${v.key}`).toBeGreaterThanOrEqual(20);
           expect(d.reduce((s, x) => s + x, 0) / d.length, `${when}: zone ${z.id} mean`).toBeGreaterThanOrEqual(30);
           expect(dE(litLab(z.glazeTint, l), f), `${when}: zone ${z.id} glaze tint`).toBeGreaterThanOrEqual(10);
+        }
+      }
+    }
+  });
+
+  it('lets every aim mark stand 12 or more from every frosting and from its cleaned glaze, in every time of day and on the way between, whichever way its rim is turned; more with the high-contrast reticle', () => {
+    const shown = (c: readonly number[]): [number, number, number] => lab(toneMap([c[0], c[1], c[2]]).map((x) => Math.min(1, Math.max(0, x))));
+    const least = Math.min(...Object.values(MARK_OF));
+    for (const { when, l } of LIGHTS) {
+      const light = lightOn(l, UP);
+      for (const z of ZONES) {
+        const under = [hexLinear(z.frosting), hexLinear(z.glazeTint), ...NEIGHBOURS.filter((n) => n.z === z).map((n) => blendFrosting(z.id + n.dir * n.cap))];
+        for (const [i, a] of under.entries()) {
+          const lit = [a[0] * light[0], a[1] * light[1], a[2] * light[2]];
+          const bare = shown(lit);
+          for (const turned of [-1, 0, 1]) {
+            // the better of its two sides: the dark one or the lit lip
+            const far = (k: number): number => Math.max(...markSides(lit, k, turned).map((s) => dE(shown(s), bare)));
+            const plain = far(least * MARK_K);
+            expect(plain, `${when}: zone ${z.id}, ground ${i}, turned ${turned}`).toBeGreaterThanOrEqual(12);
+            expect(far(least * MARK_K_HC), `${when}: zone ${z.id}, ground ${i}, high contrast`).toBeGreaterThan(plain + 2);
+          }
         }
       }
     }

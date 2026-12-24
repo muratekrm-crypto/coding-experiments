@@ -401,7 +401,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   work. Seen in still pictures on High on 2026-12-23: the brush leaves a plain circle under a flat white
   wash, the gloss wipe is a pale square with hard edges, a popping candy goes off in a few small stars, the
   vac's and the scraper's marks are thin white lines, and the fan's strip lies as a white haze over half of
-  the view. With them the zipline's cable, a bare grey wedge.
+  the view. With them the zipline's cable, a bare grey wedge. *Ran 2026-12-23, merged 2026-12-24* (D518 to
+  D524).
 - **M7-28** The ride down a tube (D468; the main session, 2026-12-23): two seconds of a teal page that the
   player sees all shift long, and at its end the wrong place. *Ran 2026-12-23 in the main session, merged*
   (D491, D492).

@@ -10,10 +10,10 @@ import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt } from '../sim/geo
 import { BLAST_FLIGHT, BURST_CAP, BURST_LIFE, FLYER_CAP, SPARK_CAP, SPARK_LIFE, SPARK_LIFE_JITTER } from './fx.ts';
 
 /** Sparks thrown out of each piece, and sparks a second at most (so no more than SPARK_CAP ever fly at once). */
-export const SPARKS_PER_POP = 3;
+export const SPARKS_PER_POP = 8;
 export const SPARK_RATE = 600;
 /** Bursts a second at most (one per piece below it); none with reduced flashing. */
-export const BURST_RATE = 120;
+export const BURST_RATE = 100;
 /**
  * Pieces blown off a second at most, sampled from what the blasts really took
  * (the rest are gone at once, under the bursts). They share a model's pool of

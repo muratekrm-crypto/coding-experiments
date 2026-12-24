@@ -47,6 +47,43 @@ test('a first visit sees the whole donut from out over the counter, at closing t
   expect(at.hand).toBe(1);
 });
 
+test('the menu, the time cards and the language switch leave the whole donut to be seen, in windows of every common shape', async ({ page }) => {
+  await title(page);
+  for (const [w, h] of [[1280, 800], [1280, 720], [1536, 730], [1920, 950], [900, 1000]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => window.__hts!.draw());
+    const seen = await page.evaluate(
+      ([R, r]) => {
+        const c = window.__hts!.render() as Record<string, number>;
+        const tan = Math.tan((c.fov * Math.PI) / 360);
+        // the donut's skin, point by point, in page pixels
+        const on: [number, number][] = [];
+        for (let a = 0; a < 360; a += 3)
+          for (let b = 0; b < 360; b += 10) {
+            const out = R + r * Math.cos((b * Math.PI) / 180);
+            const d = [Math.cos((a * Math.PI) / 180) * out - c.camX, r * Math.sin((b * Math.PI) / 180) - c.camY, Math.sin((a * Math.PI) / 180) * out - c.camZ];
+            const f = d[0] * c.fwdX + d[1] * c.fwdY + d[2] * c.fwdZ;
+            const x = (d[0] * c.rightX + d[1] * c.rightY + d[2] * c.rightZ) / f / tan;
+            const y = (d[0] * c.upX + d[1] * c.upY + d[2] * c.upZ) / f / tan;
+            on.push([innerWidth / 2 + (x * innerHeight) / 2, ((1 - y) * innerHeight) / 2]);
+          }
+        const over: string[] = [];
+        for (const s of ['.title-sign', '.title-menu', '.title-cards-head', '.title-lang', '.timecard']) {
+          for (const e of document.querySelectorAll(s)) {
+            const q = e.getBoundingClientRect();
+            // (a hair's breadth under a card's upper edge is no loss)
+            const deep = Math.max(0, ...on.map(([x, y]) => (x > q.left && x < q.right && y > q.top && y < q.bottom ? Math.min(y - q.top, q.bottom - y) : 0)));
+            if (deep > innerHeight * 0.03) over.push(`${s} covers ${deep.toFixed(0)} px of it`);
+          }
+        }
+        return { over, outside: on.filter(([x, y]) => x < 0 || x > innerWidth || y < 0 || y > innerHeight).length };
+      },
+      [R_MAJOR, R_TUBE],
+    );
+    expect(seen, `${w} x ${h}`).toEqual({ over: [], outside: 0 });
+  }
+});
+
 test('with a shift saved, the donut is that shift, at its time of day; it is only shown: the save is as it was, and Continue opens it', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('./?test=1&fresh&preset=test');

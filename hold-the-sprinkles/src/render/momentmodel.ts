@@ -60,11 +60,39 @@ export const DROP_LEN = 1.3;
 /** A drop of coffee: round below, drawn out to a point above; z up, its bottom at 0. Dark, with the room and its lamps in it. */
 export function dropModel(): MeshBuilder {
   const b = new MeshBuilder();
-  b.mat('plastic', COFFEE, 0.85).turn([[0, 0], [0.16, 0.012], [0.3, 0.07], [0.41, 0.18], [0.46, 0.34], [0.45, 0.48], [0.385, 0.65], [0.28, 0.83], [0.17, 1.01], [0.08, 1.17], [0.028, 1.26], [0, DROP_LEN]], 26);
+  b.mat('plastic', COFFEE, 0.85).turn([[0, 0], [0.16, 0.012], [0.3, 0.07], [0.41, 0.18], [0.46, 0.34], [0.45, 0.48], [0.385, 0.65], [0.28, 0.83], [0.17, 1.01], [0.08, 1.17], [0.028, 1.26], [0, DROP_LEN]], 24);
   // the light through its foot, amber, and a window in its shoulder
-  b.mat('plastic', '#8A4A1C', 0.9).turn([[0.2, 0.012], [0.33, 0.075], [0.425, 0.175]], 26);
+  // (in bands, each a little darker than the one under it, as the coffee gets thicker toward the middle)
+  for (const [hex, a0, a1] of [['#824619', [0.2, 0.012], [0.33, 0.077]], ['#663919', [0.33, 0.077], [0.416, 0.166]], ['#4E2C17', [0.416, 0.166], [0.456, 0.27]]] as const) b.mat('plastic', hex, 0.9).turn([[a0[0] + 0.004, a0[1]], [a1[0] + 0.004, a1[1]]], 24);
   for (const [a, w] of [[0.6, 0.5], [0.6 + Math.PI, 0.5]] as const) {
     b.color('#FFF3DF', 1.9).turn([[0.468, 0.36], [0.458, 0.48], [0.4, 0.64]], 4, { from: a, to: a + w });
+  }
+  return b;
+}
+
+/**
+ * The crown a drop throws up as it lands: a thin wall of coffee, wider toward its lip, drawn out into points there with a bead on each.
+ * One metre in radius at its foot and one high; it is stretched as it rises and falls (moments.ts).
+ */
+export const CROWN_POINTS = 11;
+export function crownModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  // how high the lip stands at each point of the round, no two alike
+  const lip = (a: number): number => {
+    const k = a * CROWN_POINTS;
+    const n = Math.floor(k) % CROWN_POINTS;
+    const x = (k - Math.floor(k)) * 2 - 1;
+    return 0.5 + (0.3 + 0.2 * Math.abs(Math.sin(n * 2.4 + 1))) * Math.pow(1 - Math.abs(x), 1.6);
+  };
+  const at = (a: number, t: number): number[] => {
+    const h = lip(a) * t;
+    const r = 1 + 0.42 * h * h;
+    return [Math.cos(a * Math.PI * 2) * r, Math.sin(a * Math.PI * 2) * r, h];
+  };
+  b.mat('plastic', '#4A2814', 0.92).sheet(CROWN_POINTS * 6, 4, (a, t) => at(a, t), { both: true });
+  for (let n = 0; n < CROWN_POINTS; n++) {
+    const p = at((n + 0.5) / CROWN_POINTS, 1.02);
+    b.ball(p[0], p[1], p[2], 0.05 + 0.02 * Math.abs(Math.sin(n * 1.7)), 6, 4);
   }
   return b;
 }

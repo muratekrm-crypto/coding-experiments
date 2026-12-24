@@ -8,9 +8,11 @@
 //
 // When the test takes a picture, the last frame is painted then, once more and in full (the renderer's drawPicture, from the scene
 // as that frame set it up: no frame of the game is added). Why that is the picture it would have been: a frame of this renderer
-// begins with a cleared target and takes nothing painted from the frame before it; its only targets are the post
-// pass's, painted afresh in every frame; and all that lasts from frame to frame (textures, buffers, whatever is eased by drawn
-// time) is kept by calls that are still made. paint.spec.ts holds the two together, pixel for pixel.
+// begins with a cleared target and takes nothing painted from the frame before it; its targets are the post pass's, painted
+// afresh in every frame, and the few pictures the game draws for itself and keeps (the room, table 7, the shadows on the glaze),
+// which the renderer's repaint draws again: a new one belongs there too; and all that lasts from frame to frame (textures,
+// buffers, whatever is eased by drawn time) is kept by calls that are still made. paint.spec.ts holds the two together, pixel
+// for pixel.
 
 import type { BrowserContext, Locator, Page } from '@playwright/test';
 

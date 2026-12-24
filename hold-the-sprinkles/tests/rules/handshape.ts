@@ -4,7 +4,7 @@
 // the size each tool takes on screen and for comparing their outlines
 // (tests/rules/hand.test.ts).
 
-import { BufferGeometry, Matrix4, Mesh, Vector4 } from 'three';
+import { BufferGeometry, Matrix4, Mesh, Vector3, Vector4 } from 'three';
 import { Hand, type HandMotion } from '../../src/render/hand.ts';
 import { EYE_HEIGHT } from '../../src/sim/geom.ts';
 
@@ -61,6 +61,10 @@ export class HandRig {
       forkHeat: 0,
       forkTick: false,
       forkLean: 0,
+      // the main camera sees as wide as the hand's here, and the tool is aimed at a point ahead on the glaze
+      viewTan: Math.tan((this.hand.camera.fov * Math.PI) / 360),
+      aim: new Vector3(EYE_HEIGHT / Math.tan(-(opts.pitch ?? -0.35)), 0, 0),
+      aimed: true,
     };
     // the swap to the tool in hand: a second at 60 frames a second
     this.step(1);

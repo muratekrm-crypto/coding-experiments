@@ -14,8 +14,10 @@ import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
 import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
+import { zipAnchor } from '../sim/travel.ts';
+import { RIDE_RIGHT, RIDE_UP } from './zipride.ts';
 import type { GustPlan } from '../sim/fan.ts';
-import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, slotHash, slotU, slotV, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
@@ -45,6 +47,7 @@ import { Juice } from './juice.ts';
 import { Sheens } from './sheen.ts';
 import { GlossTrail } from './trail.ts';
 import { LaneGuide } from './lanes.ts';
+import { MARK_K, MARK_K_HC, MARK_OF, MARK_WIDTH, MARK_WIDTH_HC } from './marks.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, RAIL_CHECK, buildPass, makePassMeshes, newPassLive, railPlace } from './pass.ts';
 import { PhotoBooth, type BoothOrders, type Photo } from './photos.ts';
 import { POST_MOUTH, Placed, standAt } from './placed.ts';
@@ -319,6 +322,9 @@ const SWARM_PIECES_PER_FRAME = 4;
  * its heading, radians either way.
  */
 const WIND_RATE = 640;
+/** The vac's streaks of air a second (not with reduced motion), and a frame at the most. */
+const AIR_RATE = 95;
+const AIR_PER_FRAME = 8;
 /** Wind streaks started in one display frame at most. */
 export const WIND_PER_FRAME = 24;
 /** Pieces a second a gust throws up in front of the camera, and the most in one display frame. */
@@ -331,10 +337,10 @@ const GUST_SPREAD = 0.35;
  * comes round and once it is ready, and while a gust lands; the fan's reach
  * round the feet when the remote points beyond it.
  */
-const GUST_FOOT_COOLING = 0.35;
-const GUST_FOOT_READY = 0.55;
-const GUST_FOOT_LANDING = 0.6;
-const GUST_REACH_RING = 0.4;
+const GUST_FOOT_COOLING = MARK_OF.cooling;
+const GUST_FOOT_READY = MARK_OF.ready;
+const GUST_FOOT_LANDING = MARK_OF.landing;
+const GUST_REACH_RING = MARK_OF.reach;
 /**
  * The ceiling fan: its lazy turn and the most a gust adds (radians a second),
  * how fast that dies away (per second), and the speeds between which its blades
@@ -540,6 +546,9 @@ export class GameRenderer {
     forkHeat: 0,
     forkTick: false,
     forkLean: 0,
+    viewTan: 1,
+    aim: new Vector3(),
+    aimed: false,
   };
   /** Per inlet, the mouth slot its pulled pieces fly to (1..8), or -1: only posts near the player have one. */
   private readonly postSlot: number[] = [];
@@ -547,6 +556,11 @@ export class GameRenderer {
   private placing = false;
   /** The ceiling fan: how much of a gust's spin is left (0..1), and the heading of the last gust (for pieces it took as it ended). */
   private fanBoost = 0;
+  /** Streaks of air the vac's pull has earned and not drawn yet. */
+  private airOwed = 0;
+  /** On the zipline: which way is up across the cable, and the anchor the ride left. */
+  private readonly zipUp = new Vector3(0, 1, 0);
+  private zipFrom = 0;
   private gustYaw = 0;
   /** The gust on its way: where it touched down, its heading and how far it gets (a bounce starts it again from the edge). */
   private readonly gustLeg = { u: 0, v: 0, yaw: 0, run: 0 };
@@ -593,6 +607,11 @@ export class GameRenderer {
     this.shared.uGust = { value: new Vector4(0, 0, 3, 30) };
     this.shared.uGustDir = { value: new Vector4(1, 0, 0, 0) };
     this.shared.uGustK = { value: new Vector4(-1, 0, 0, 0) };
+    // the aim marks, the vac's cone (on the glaze, and on the pieces far off that hide it), and the ring of the tool in the hand where it runs over pieces (marks.ts)
+    this.shared.uMark = { value: new Vector2(MARK_K, MARK_WIDTH) };
+    this.shared.uCone = { value: new Vector4(0, 0, 1, 0) };
+    this.shared.uConeDir = { value: new Vector4(1, 0, 0.3, 0) };
+    this.shared.uRimAt = { value: new Vector4(0, 0, 0, 0) };
     // the feedback table's light over the glaze and the pieces (sheen.ts, trail.ts)
     const sheens = new Sheens();
     const trail = new GlossTrail();
@@ -719,6 +738,7 @@ export class GameRenderer {
     // the flies are at their places before the first frame: what they finish in its first tick leaps to them there
     this.swarm.update(sim, s.p.u, s.p.v, s.p.aimYaw, 0, this.reducedMotion);
     this.pulse = 0;
+    this.zipFrom = 0;
     this.pouchMix.fill(0);
     // what went down before the save is not poured again
     this.pourSeen = s.pourInlet >= 0 ? s.pourRunN : 0;
@@ -928,6 +948,7 @@ export class GameRenderer {
     this.shake.calm = s.reduceFlashing;
     this.reduceFlashing = s.reduceFlashing;
     this.highContrast = s.highContrastReticle;
+    (this.shared.uMark.value as Vector2).set(this.highContrast ? MARK_K_HC : MARK_K, this.highContrast ? MARK_WIDTH_HC : MARK_WIDTH);
     this.shared.uBrightness.value = 0.6 + (s.brightness / 100) * 0.4;
     // the bloom setting: the post pass's bloom, and on every preset the glow drawn round the lamps and the neon
     this.bloom = s.bloom / 100;
@@ -1061,8 +1082,8 @@ export class GameRenderer {
 
   /**
    * For tests: the last frame's picture painted now, after frames that were advanced without painting (tests/e2e/
-   * paint.ts). What the game draws for itself in such frames, the diner's picture, was not painted either, so it is
-   * drawn again if any of it was made since the last time.
+   * paint.ts). What the game draws for itself in such frames (the diner's picture, table 7's, the shadows on the
+   * glaze) was not painted either, so it is drawn again.
    */
   repaint(): void {
     if (this.lost) return;
@@ -1071,6 +1092,8 @@ export class GameRenderer {
     this.roomPainted = this.room.stats.steps;
     this.seven.stale();
     this.readySeven();
+    this.casts.stale();
+    this.casts.draw(this.gl);
     this.timeDraws(1);
   }
 
@@ -1162,10 +1185,19 @@ export class GameRenderer {
       const zone = sim.world.tileZone[tileOfCell(ev.cell)];
       const topping = ZONES[zone - 1].topping;
       // a piece of popping candy flies as itself; what is poured later is counted with its zone's topping
-      this.fx.pluck(pieceAsset(sim.world, ev.cell, ev.slot), (ev.cell << 4) | ev.slot, ev.index * 0.035);
+      let held = 0;
+      if (ev.index === 0) {
+        // the tweezers go to the first of them, and bring it up off the glaze with them (hand.ts)
+        const h = slotHash(ev.cell, ev.slot);
+        const pu = slotU(ev.cell, ev.slot, h);
+        const pv = slotV(ev.cell, ev.slot, h);
+        surfacePoint(pu, pv, TOPPINGS[topping].thickness * 0.5, _p);
+        surfaceFrame(pu, pv, _f);
+        held = this.hand.pluck(sim.d.pluckRate, _p[0], _p[1], _p[2], _v3.set(_f[6], _f[7], _f[8]), this.reducedMotion);
+      }
+      this.fx.pluck(pieceAsset(sim.world, ev.cell, ev.slot), (ev.cell << 4) | ev.slot, ev.index * 0.035, held);
       saw('flyer');
       this.pouchMix[topping]++;
-      if (ev.index === 0) this.hand.pluck(sim.d.pluckRate);
       this.pulse = 1;
     } else if (ev.t === 'stroke') {
       this.hand.stroke(sim.d.brushRate);
@@ -1419,6 +1451,19 @@ export class GameRenderer {
     }
     if (vac >= VAC_PIECES_PER_FRAME) this.fx.puff(vacId, vacAll - vac);
     if (post >= POST_PIECES_PER_FRAME) this.fx.puff(postId, postAll - post);
+  }
+
+  /** The vac at work: streaks of air and sugar dust set off from here and there in its cone, toward the nozzle. */
+  private drawAir(cone: Vector4, dir: Vector4): void {
+    const n = Math.min(AIR_PER_FRAME, Math.floor(this.airOwed));
+    this.airOwed -= n;
+    for (let k = 0; k < n; k++) {
+      // (evenly over the cone's ground, but few from close by the nozzle, where they all come together)
+      const r = cone.z * (0.35 + 0.65 * Math.sqrt(this.rnd()));
+      const a = Math.atan2(dir.y, dir.x) + (this.rnd() * 2 - 1) * dir.z * 0.92;
+      const v = cone.y * DV - V_MAX + (r * Math.sin(a)) / R_TUBE;
+      if (Math.abs(v) < V_MAX) this.fx.air(cone.x * DU + (r * Math.cos(a)) / ringAt(v), v);
+    }
   }
 
   /**
@@ -1813,7 +1858,12 @@ export class GameRenderer {
     const d2 = u.dot(w);
     u.addScaledVector(w, -d2).normalize();
     this.right.crossVectors(w, u).normalize();
-    a.set(a.x + ex * e, a.y + ey * e, a.z + ez * e);
+    // the rider hangs under the cable, a little to its left, so that the trolley runs ahead at the upper right of the view (zipride.ts)
+    const off = Math.min(1, t / 0.08, (1 - t) / 0.08);
+    const hang = off * off * (3 - 2 * off);
+    a.set(a.x + ex * e - (ux * RIDE_UP + (cyy * uz - cz * uy) * RIDE_RIGHT) * hang, a.y + ey * e - (uy * RIDE_UP + (cz * ux - cx * uz) * RIDE_RIGHT) * hang, a.z + ez * e - (uz * RIDE_UP + (cx * uy - cyy * ux) * RIDE_RIGHT) * hang);
+    this.zipUp.set(ux, uy, uz);
+    this.zipFrom = Math.abs(wrapPi(view.tripU - zipAnchor(0).u)) < 0.5 ? 1 : 0;
   }
 
   /** The view's own share of the feedback table: it rises with a hop and settles, it goes into a ride and comes out of it. */
@@ -1916,10 +1966,14 @@ export class GameRenderer {
     const p = sim.s.p;
     const tool = p.tool;
     const ring = this.donut.uRing.value as Vector4;
+    const rimAt = this.shared.uRimAt.value as Vector4;
+    rimAt.w = 0;
     if (aimOk && tool !== TOOL_SCRAPER) {
       const brush = tool === TOOL_BRUSH;
       const r = brush ? sim.d.brushRadius : sim.d.snapRadius + (sim.d.multiPluck > 1 ? 0.09 : 0);
-      ring.set(cellX(aim.u), cellY(aim.v), r, brush ? 0.8 : n > 0 ? 0.35 : 0.6);
+      ring.set(cellX(aim.u), cellY(aim.v), r, brush ? MARK_OF.brush : n > 0 ? MARK_OF.piece : MARK_OF.tweezers);
+      surfacePoint(aim.u, aim.v, 0, _p);
+      rimAt.set(_p[0], _p[1], _p[2], r);
     } else {
       ring.w = 0;
     }
@@ -1935,27 +1989,27 @@ export class GameRenderer {
       const sn = Math.sin(p.yaw);
       const ahead = TOOL_TUNING.bladeAhead;
       strip.set(cellX(view.u + (ahead * c) / ringAt(view.v)), cellY(view.v + (ahead * sn) / R_TUBE), sim.d.bladeWidth / 2, 0.07);
-      stripDir.set(c, sn, 0.55, p.load > 0 ? 1 : 0);
+      stripDir.set(c, sn, MARK_OF.strip, p.load > 0 ? 1 : 0);
     } else if (riding) {
       // the deck's footprint: what it clears, under and just around the deck
       const c = Math.cos(view.rideYaw);
       const sn = Math.sin(view.rideYaw);
       const ahead = TOOL_TUNING.deckAhead;
       strip.set(cellX(view.u + (ahead * c) / ringAt(view.v)), cellY(view.v + (ahead * sn) / R_TUBE), sim.d.deckWidth / 2, TOOL_TUNING.deckDepth / 2);
-      stripDir.set(c, sn, 0.4, sim.s.hopperN >= sim.d.hopperCap ? 0 : 1);
+      stripDir.set(c, sn, MARK_OF.deck, sim.s.hopperN >= sim.d.hopperCap ? 0 : 1);
     } else {
       stripDir.z = 0;
     }
     // the vac's cone: from the nozzle (vacNozzle ahead of the feet, along the aim) out to its range
-    const cone = this.donut.uCone.value as Vector4;
-    const coneDir = this.donut.uConeDir.value as Vector4;
+    const cone = this.shared.uCone.value as Vector4;
+    const coneDir = this.shared.uConeDir.value as Vector4;
     const vacking = tool === TOOL_VAC && view.trip === 0 && !this.placing;
     const pulling = vacking && (p.prevButtons & BTN_USE) !== 0;
     if (vacking) {
       const c = Math.cos(view.aimYaw);
       const sn = Math.sin(view.aimYaw);
       const noz = TOOL_TUNING.vacNozzle;
-      cone.set(cellX(view.u + (noz * c) / ringAt(view.v)), cellY(view.v + (noz * sn) / R_TUBE), sim.d.vacRange, pulling ? 0.7 : 0.45);
+      cone.set(cellX(view.u + (noz * c) / ringAt(view.v)), cellY(view.v + (noz * sn) / R_TUBE), sim.d.vacRange, pulling ? MARK_OF.pull : MARK_OF.cone);
       coneDir.set(c, sn, (sim.d.vacCone * Math.PI) / 180, pulling && !this.reducedMotion ? 1.3 : 0);
     } else {
       cone.w = 0;
@@ -1983,7 +2037,7 @@ export class GameRenderer {
     const g = scraping ? this.lanes.guide(view.u, view.v) : null;
     if (g) {
       guide.set(cellX(g.u), cellY(g.v), g.cos, g.sin);
-      guideS.set(0.42, 0, cellX(view.u), cellY(view.v));
+      guideS.set(MARK_OF.guide, 0, cellX(view.u), cellY(view.v));
     } else {
       guideS.x = 0;
     }
@@ -2000,6 +2054,7 @@ export class GameRenderer {
     this.findsFrame.reducedMotion = this.reducedMotion;
     this.finds.update(sim, dt, this.findsFrame);
     this.crew.update(sim, dt, casts, view.u, view.v, this.reducedMotion, this.placed.fed);
+    this.crew.rideZip(view.trip === 2 ? this.camAt : null, this.zipUp, this.zipFrom, this.time);
     // the small moments: the mug and its drip, the housefly and its shadow; the light dims while the mug is overhead
     const mf = this.momentsFrame;
     mf.playerU = view.u;
@@ -2036,6 +2091,8 @@ export class GameRenderer {
     this.juice.frame(sim, view.u, view.v, view.yaw, dt, this.blastOf, this.swarm, this.crew);
     this.swarm.update(sim, view.u, view.v, view.aimYaw, dt, this.reducedMotion);
     this.pulls(sim, view);
+    this.airOwed = pulling && !this.reducedMotion ? this.airOwed + dt * AIR_RATE : 0;
+    if (this.airOwed >= 1) this.drawAir(cone, coneDir);
     this.gustFx(sim, view, dt);
     this.turnFan(dt);
     (this.fx.uCamRight.value as Vector3).copy(this.right);
@@ -2077,6 +2134,12 @@ export class GameRenderer {
     hm.forkTick = view.forkTick;
     // with the needle, the fork leans toward what it feels
     hm.forkLean = sim.d.forkNeedle >= 1 && (sim.fork.target >= 0 || sim.fork.candy >= 0) ? sim.fork.bearing : 0;
+    hm.viewTan = Math.tan((this.camera.fov * Math.PI) / 360);
+    hm.aimed = aimOk;
+    if (aimOk) {
+      surfacePoint(aim.u, aim.v, 0.01, _p);
+      hm.aim.set(_p[0], _p[1], _p[2]);
+    }
     this.hand.update(dt, this.camMatrix, hm);
     this.making.step();
     if (tool === TOOL_VAC) {

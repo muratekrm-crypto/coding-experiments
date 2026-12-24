@@ -262,6 +262,11 @@ export class SlotWriter {
     return this.store !== null;
   }
 
+  /** A save is being made or written, or another waits behind it. */
+  get busy(): boolean {
+    return this.writing !== null || this.queuedRun !== null;
+  }
+
   /** Ticks of the newest save and the backups as they stand (for tests). */
   ticks(): { main: number | null; stage: number | null; ten: number | null; session: number | null } {
     return { main: this.main ? this.main.tick : null, stage: this.stageTick, ten: this.tenTick, session: this.sessionTick };

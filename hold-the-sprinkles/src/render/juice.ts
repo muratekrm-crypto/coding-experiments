@@ -13,7 +13,7 @@
 // reads the rules' state and events and decides nothing about the game.
 
 import type { IUniform } from 'three';
-import { FEEDBACK_CAPS } from '../content/feedback.ts';
+import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../content/feedback.ts';
 import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { popcount16 } from '../sim/hash.ts';
@@ -26,7 +26,7 @@ import { pieceAsset } from './field.ts';
 import { POST_MOUTH } from './placed.ts';
 import { SHEEN_WAVE, SHEEN_ZONE, Sheens } from './sheen.ts';
 import type { SwarmView } from './swarm.ts';
-import { GlossTrail } from './trail.ts';
+import { GlossTrail, WET_BLADE, WET_BRUSH, WET_VAC } from './trail.ts';
 
 /** Confetti papers in one zone's burst, and how far ahead of the player and how wide it falls (metres). */
 export const CONFETTI_BURST = 140;
@@ -38,6 +38,13 @@ const CONFETTI_CLEAR = 1.4;
 const TRAIL_PAD = 0.2;
 const TRAIL_MIN = 0.25;
 const TRAIL_MAX = 1.8;
+/**
+ * A finished tile stays wet about its middle: this far (metres), so near the player, and this many of those finished in a frame. (No
+ * farther: one circle bounds all that is wet, and a tile far off would have the glaze's shader look for wetness over the whole view.)
+ */
+const WET_TILE_R = 1.15;
+const WET_RANGE = 5;
+const WET_TILES = 2;
 /** Where a tile's stragglers leap to: the mouth of a busbot, a colony's box and the swarm's cloud are this high (metres). */
 const BOT_MOUTH = 0.35;
 const COLONY_MOUTH = 0.12;
@@ -109,6 +116,8 @@ export class Juice {
   private readonly leapUntil = new Float64Array(LEAP_SLOTS);
   private lastFxTime = 0;
   private seed = 0x2545f491;
+  /** Which way the brush was drawn last, 1 or -1. */
+  private stroke = 1;
 
   /** `sheens` and `trail` are made first: their uniforms go into the shared set before the glaze's and the pieces' materials. */
   constructor(fx: Effects, sheens: Sheens, trail: GlossTrail, shared: Record<string, IUniform>, hdr: boolean) {
@@ -127,6 +136,7 @@ export class Juice {
       uSheenGloss: sheens.uSheenGloss,
       uSheenWave: sheens.uSheenWave,
       uTrail: trail.uTrail,
+      uTrailWay: trail.uTrailWay,
       uTrailK: trail.uTrailK,
       uTrailB: trail.uTrailB,
     };
@@ -197,6 +207,7 @@ export class Juice {
     this.aloftK = 0;
     this.leapUntil.fill(0);
     this.lastFxTime = 0;
+    this.stroke = 1;
   }
 
   /**
@@ -300,6 +311,7 @@ export class Juice {
     const w = sim.world;
     const cap = Math.min(FEEDBACK_CAPS.leapsPerFrame, this.aloftRoom());
     const nt = this.nTiles;
+    let wetted = 0;
     for (let k = 0; k < nt; k++) {
       const tile = this.tiles[k];
       const tu = ((tile & (TU - 1)) * 8 + 4) * DU;
@@ -310,6 +322,10 @@ export class Juice {
       this.mouths[k] = near ? this.collector(sim, tile, this.srcs[k], swarm, crew) : -1;
       this.rest[k] = 0;
       this.drew[k] = 0;
+      if (near && wetted < WET_TILES && surfDist(u, v, tu, tv) <= WET_RANGE) {
+        this.trail.tile(tu, tv, WET_TILE_R, FEEDBACK_TIMES.tileWipe * 0.6);
+        wetted++;
+      }
       if (near) this.seen.leapTiles++;
       else this.seen.leapFar++;
     }
@@ -361,6 +377,7 @@ export class Juice {
    */
   private areaTools(sim: Sim, u: number, v: number, mark: Uint8Array): void {
     const f = sim.fx;
+    let by = 0;
     const w = sim.world;
     const p = sim.s.p;
     const cap = Math.min(FEEDBACK_CAPS.skitterPerFrame, this.aloftRoom());
@@ -382,6 +399,7 @@ export class Juice {
       const cv = -V_MAX + ((cell >>> GU_SHIFT) + 0.5) * DV;
       const du = wrapPi(cu - u) * ring;
       const dv = (cv - v) * R_TUBE;
+      by = src;
       n++;
       su += du;
       sv += dv;
@@ -402,7 +420,8 @@ export class Juice {
         const slot = 31 - Math.clz32(bit);
         const id = (cell << 4) | slot;
         if (drawn < cap) {
-          this.fx.skitter(pieceAsset(w, cell, slot), id, az + (this.rnd() - 0.5) * 0.7, (drawn / cap) * 0.016);
+          if (src === SRC_BRUSH) this.fx.skitter(pieceAsset(w, cell, slot), id, az + (this.rnd() - 0.5) * 0.7, (drawn / cap) * 0.016);
+          else this.fx.shove(pieceAsset(w, cell, slot), id, az + (this.rnd() - 0.5) * 0.3, src === SRC_RIDE ? p.rideV : Math.sqrt(p.ve * p.ve + p.vs * p.vs), (drawn / cap) * 0.016);
           drawn++;
         } else {
           rest++;
@@ -419,7 +438,13 @@ export class Juice {
     const mu = su / n;
     const mv = sv / n;
     const spread = Math.sqrt(Math.max(0, suu / n - mu * mu + svv / n - mv * mv));
-    this.trail.add(u + mu / ring, v + mv / R_TUBE, Math.min(TRAIL_MAX, Math.max(TRAIL_MIN, spread * 1.3 + TRAIL_PAD)));
+    // a blade wets the glaze as wide as it is; the brush and the vac as far as what they took lay apart. The brush is drawn across the
+    // view, one stroke this way, the next that way, never quite alike
+    const blade = by === SRC_SCRAPER ? sim.d.bladeWidth : by === SRC_RIDE ? sim.d.deckWidth : 0;
+    const r = blade > 0 ? blade * 0.5 + 0.03 : Math.min(TRAIL_MAX, Math.max(TRAIL_MIN, spread * 1.3 + TRAIL_PAD));
+    this.stroke = -this.stroke;
+    const way = by === SRC_BRUSH ? Math.atan2(mv, mu) + this.stroke * (0.9 + 0.5 * this.rnd()) : by === SRC_RIDE ? p.rideYaw : p.yaw;
+    this.trail.add(u + mu / ring, v + mv / R_TUBE, r, way, blade > 0 ? WET_BLADE : by === SRC_BRUSH ? WET_BRUSH : WET_VAC);
     saw('trail');
   }
 

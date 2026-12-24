@@ -289,13 +289,18 @@ export class CastMap {
     this.drawn++;
   }
 
-  /** The context is gone, and the picture with it: it is drawn again at the next frame. */
+  /** The picture is not to be trusted: it is drawn again at the next frame. */
+  stale(): void {
+    this.wasN = -1;
+    this.changed = true;
+  }
+
+  /** The context is gone, and the picture with it. */
   letGo(): void {
     this.target.dispose();
     this.geo.dispose();
     (this.mesh.material as RawShaderMaterial).dispose();
-    this.wasN = -1;
-    this.changed = true;
+    this.stale();
   }
 }
 

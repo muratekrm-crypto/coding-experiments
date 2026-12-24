@@ -10,12 +10,16 @@ export const TITLE_SHOT = {
   /** How far the camera stands from the donut's axis, and how high over its middle, metres (at the reference view: 80 degrees across, 16:9). */
   out: 530,
   up: 165,
-  /** The height over the donut's middle that the camera looks at, metres. */
-  look: 48,
+  /** Where the donut's near edge stands under the middle of the picture, as a share of half its height: on the upper edge of the time cards. */
+  foot: 0.66,
+  /** The same in a narrow view, where the cards stand one under the other and reach higher. */
+  footNarrow: 0.17,
   /** Where the donut's middle stands across the picture, -1 left .. 1 right: beside the menu where there is room for both, in the middle where there is not. */
   across: 0.27,
   /** A view narrower than this (width over height) has the donut in the middle. */
   besideFrom: 1.25,
+  /** The donut fills the same share of any view up to this wide. In a wider one it is no taller than here, or the time cards would cover it. */
+  widest: 1.65,
   /** The drift: the camera goes this far round the donut and back, radians, once in so many seconds. None with reduced motion. */
   drift: 0.035,
   driftSecs: 150,

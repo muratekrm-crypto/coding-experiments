@@ -1043,17 +1043,30 @@ the work does not wait for the answer.
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),
-  M7-23 (machines, crew, the giant's hands), M7-29 (photographs in the menus) and M7-24 (the title, the cold
-  open, the ending). Now M7-27 (the effects and the aim marks), the last of them, and then the whole browser
-  step on the tree they make. Then M7-4b; then M7-14, the final independent review, with its findings fixed;
-  last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1,
-  M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into
-  another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
+  M7-23 (machines, crew, the giant's hands), M7-29 (photographs in the menus), M7-24 (the title, the cold
+  open, the ending) and M7-27 (the effects and the aim marks), the last of them. Now M7-4b (the known issues
+  and the other documents); then M7-14, the final independent review, with its findings fixed; last M7-6,
+  `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16,
+  M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
+  game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
   gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the
   known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
   budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
   and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510), M7-23
-  (D511), M7-29 (D515) and M7-24 (D516).
+  (D511), M7-29 (D515), M7-24 (D516) and M7-27 (D518 to D524).
+- Merged 2026-12-24 at about 07:30 UTC: M7-27 (tier 3, D518 to D524), the last of the graphics jobs: the
+  things that last a moment, and the marks that show where a tool will work. The marks are rims pressed into
+  the glaze and stand out on every frosting; wet glaze is deeper in colour where the brush has been; a
+  finished tile is wiped by a band of light that crosses it; the pluck, the pour, the candy chains, the
+  gust, the coffee and the zipline are drawn anew (`docs/screenshots/m7/effects/`). With it go repairs to
+  four browser tests that read something else than they were there for (D517), and the title keeps the whole
+  donut above the time cards. `npm run check` passed 10 of its 11 steps (1,559 s, beside two other test
+  runs); in the eleventh, `tests/tools`, one test ran out of its two minutes, and the step passed when run
+  again (98 tests). Browser tests on the merged tree: the eight specs the merge touches (44 passed) and the
+  real-mouse tests (15 passed). Of the rest of the whole browser step one half had run before the last
+  repairs (337 passed, 14 skipped, and the three failures of D517); the other half is in the next entry. A
+  frame drawn in software costs what it did, but for the second in which every effect goes off at once (9%
+  more at 0.2 s, 19% at 0.4 s). Not measured: that cost on High and Medium.
 - Merged 2026-12-24 at 00:40 UTC: M7-24 (tier 3, D516), the first and the last pictures. The title shows the
   whole donut on its plate in the diner at closing time, with the customer behind it, in place of a pale
   wash; with a shift saved it is that shift's own donut. The cold open pulls back until all of the donut is

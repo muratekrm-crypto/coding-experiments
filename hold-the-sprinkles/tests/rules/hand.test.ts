@@ -4,10 +4,12 @@
 // filled into a mask of the 1280 x 800 view (handshape.ts); the accents are read from the models' colours.
 // The sounds are checked in tests/sound/tools.test.ts.
 
-import { BufferGeometry, Mesh } from 'three';
+import { Box3, BufferGeometry, Mesh, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FORK_ACCENT, TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { linearRgb } from '../../src/render/build.ts';
+import { PLUCK_GRAB, PLUCK_RISE, pluckRise } from '../../src/render/fx.ts';
+import { ARM } from '../../src/render/handtools.ts';
 import { FORK_SHOWN, HandRig, MASK_H, MASK_W, poseHand, shapeOverlap, silhouette } from './handshape.ts';
 
 /** Every model the hand shows on foot: the five hand tools and the fork (the Glazier puts them away). */
@@ -19,6 +21,9 @@ const SHOWN: [string, number][] = [
   ['remote', TOOL_FAN],
   ['fork', FORK_SHOWN],
 ];
+
+/** Straight up from the glaze where the rig stands. */
+const UP = new Vector3(0, 0, 1);
 
 /** Mask pixels to view pixels. */
 const PX = 1280 / MASK_W;
@@ -124,7 +129,7 @@ describe('the tools in the hand', () => {
       const after = apart(rest, r.step(0.25 - peak).pose());
       return { at, after };
     };
-    const pluck = moves(TOOL_TWEEZERS, (r) => r.hand.pluck(3), 0.05);
+    const pluck = moves(TOOL_TWEEZERS, (r) => void r.hand.pluck(3, 2.2, 0.1, 0.02, UP, false), 0.05);
     const stroke = moves(TOOL_BRUSH, (r) => r.hand.stroke(1), 0.07);
     const click = moves(TOOL_FAN, (r) => r.hand.click(), 0.07);
     for (const [n, m] of [
@@ -137,12 +142,72 @@ describe('the tools in the hand', () => {
     }
   });
 
+  it("the tweezers' tips go to the piece as the eye sees it, come up with it, and are back before the next click; the brush's dab lands in its ring", () => {
+    // where a point of the world lies in the hand's own picture (its camera sees as wide as the main one here)
+    const seen = (r: HandRig, p: Vector3): [number, number] => {
+      const q = p.clone().applyMatrix4(r.cam.clone().invert());
+      return [q.x / -q.z, q.y / -q.z];
+    };
+    // the middle between the two tips: a point at the far end of each blade
+    const tip = (r: HandRig): Vector3 => {
+      r.hand.scene.updateMatrixWorld(true);
+      const arms: Mesh[] = [];
+      r.hand.scene.traverseVisible((o) => {
+        if (o instanceof Mesh) arms.push(o);
+      });
+      const end = (m: Mesh): Vector3 => new Vector3(ARM, 0, 0).applyMatrix4(m.matrixWorld);
+      return end(arms[0]).add(end(arms[1])).multiplyScalar(0.5);
+    };
+    const off = (r: HandRig, p: Vector3): number => {
+      const a = seen(r, tip(r));
+      const b = seen(r, p);
+      return Math.hypot(a[0] - b[0], a[1] - b[1]);
+    };
+    for (const rate of [1, 3, 5, 8, 14]) {
+      const r = new HandRig(TOOL_TWEEZERS);
+      const piece = new Vector3(2.3, 0.12, 0.02);
+      const rest = off(r, piece);
+      const held = r.hand.pluck(rate, piece.x, piece.y, piece.z, UP, false);
+      const out = Math.min(0.18, Math.max(0.07, 0.55 / rate));
+      expect(held).toBeGreaterThan(0);
+      expect(held).toBeLessThan(out / 2);
+      const n = 60;
+      let near = 0;
+      for (let i = 1; i <= n; i++) {
+        const t = (out * i) / n;
+        r.hand.update(out / n, r.cam, r.motion);
+        if (t < held * PLUCK_GRAB || t > held) continue;
+        // on it, and up with it: under half a degree off, all the while they have it
+        near++;
+        expect(off(r, piece.clone().addScaledVector(UP, PLUCK_RISE * pluckRise(t, held))), `at ${rate}/s, ${(t * 1000).toFixed(0)} ms`).toBeLessThan(0.01);
+      }
+      expect(near).toBeGreaterThan(5);
+      // back where they rest, well before the next pluck can come
+      expect(Math.abs(off(r, piece) - rest)).toBeLessThan(0.004);
+      expect(out).toBeLessThan(1 / rate);
+    }
+    const b = new HandRig(TOOL_BRUSH);
+    const mid = (r: HandRig): Vector3 => {
+      r.hand.scene.updateMatrixWorld(true);
+      const box = new Box3().setFromObject(r.hand.scene.children.find((c) => c.visible)!);
+      return box.getCenter(new Vector3());
+    };
+    const before = seen(b, mid(b));
+    b.hand.stroke(6);
+    b.step(0.12);
+    b.hand.stroke(6);
+    b.step(0.04);
+    const after = seen(b, mid(b));
+    const ringAt = seen(b, b.motion.aim);
+    expect(Math.hypot(after[0] - ringAt[0], after[1] - ringAt[1])).toBeLessThan(0.6 * Math.hypot(before[0] - ringAt[0], before[1] - ringAt[1]));
+  });
+
   it('with reduced motion keeps only what tells the player something', () => {
     // the tweezers pinch on a pluck, but the tool does not jab: the blades turn, the tweezers stay put
     const tw = new HandRig(TOOL_TWEEZERS, { calm: true });
     const rest = tw.pose();
     const restMask = silhouette(tw.hand);
-    tw.hand.pluck(3);
+    expect(tw.hand.pluck(3, 2.2, 0.1, 0.02, UP, true)).toBe(0);
     tw.step(0.04);
     const pinched = tw.pose();
     // the group's own matrix: the joint (the third mesh) is not turned by the pinch

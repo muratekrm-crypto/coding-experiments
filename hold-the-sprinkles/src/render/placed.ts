@@ -16,15 +16,16 @@
 // place; job M7-16).
 
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, GLSL3, Group, Matrix4, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
+import { ZONES } from '../content/zones.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { colonyWorkCell } from '../sim/crew.ts';
-import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStand } from '../sim/geom.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStand, tileAt } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
 import { AntFiles, TRAIL_HALF, TRAIL_START, makeTrailMaterial } from './ants.ts';
 import { CAST_COLONY, CAST_FLAG, CAST_INLET, CAST_POST, type Casts } from './castmap.ts';
-import { FLAG_TOP, POST_MOUTH, colonyModel, domeGlass, flagModel, inletModel, postModel, streamModel, tubeGlass, whirlModel } from './crewmodel.ts';
+import { FLAG_TOP, POST_MOUTH, candyCorners, colonyModel, domeGlass, dressCandy, flagModel, inletModel, postModel, streamModel, tubeGlass, whirlModel } from './crewmodel.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { Making } from './making.ts';
 import { makeGlassMaterial, makeSolidMaterial } from './solid.ts';
@@ -259,12 +260,20 @@ class Copies {
   }
 }
 
+/** The topping of the zone a place lies in. */
+function toppingAt(sim: Sim, at: { u: number; v: number }): number {
+  return ZONES[sim.world.tileZone[tileAt(at.u, at.v)] - 1].topping;
+}
+
 /** The one of its kind nearest the player: the thing itself, the candy that goes round in it, and the glass. */
 class Showpiece {
   readonly meshes: readonly Mesh[];
   /** How far the candy has gone round, and how fast it goes now. */
   private turn = 0;
   private pace = 0;
+  /** The topping its candy is coloured as (-1: as it was made), and which corner is of which piece. */
+  private topping = -1;
+  private corners: Int8Array | null = null;
 
   private readonly geos: readonly BufferGeometry[];
   private readonly making: Making;
@@ -286,6 +295,15 @@ class Showpiece {
   rest(): void {
     this.turn = 0;
     this.pace = 0;
+  }
+
+  /** The candy in it is this topping's from now on (written once, when it changes: the next inlet is in another zone). */
+  dress(topping: number): void {
+    const geo = this.geos[1];
+    if (topping === this.topping || geo.index === null) return;
+    this.topping = topping;
+    this.corners ??= candyCorners(geo);
+    dressCandy(geo, this.corners, topping);
   }
 
   update(at: { u: number; v: number } | null, dt: number, pace: number): void {
@@ -504,6 +522,9 @@ export class Placed {
     // candy runs down a tube while something is put in at its top, and whirls in a post while that has something to take
     const down = inlet >= 0 && (s.pourInlet === inlet || s.unloadInlet === inlet || this.fed[inlet] === 1);
     this.inlet.update(inlet < 0 ? null : s.inlets[inlet], dt, down ? RUN : 0);
+    // the candy in them is that of the zone they stand in, which is what they are given
+    if (inlet >= 0) this.inlet.dress(toppingAt(sim, s.inlets[inlet]));
+    if (post >= 0) this.post.dress(toppingAt(sim, s.inlets[post]));
     this.post.update(post < 0 ? null : s.inlets[post], dt, post >= 0 && (sim.inletTarget[post] ?? -1) >= 0 ? (this.calm ? WHIRL / 5 : WHIRL) : 0);
     // the flies' flag turns on its pick to show the player the face of its pennant (edge-on it would vanish)
     this.flag.visible = s.flag !== null;

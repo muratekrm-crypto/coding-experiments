@@ -111,9 +111,10 @@ test('no net of bright lines on a small round thing: a marble a metre off', asyn
     const c = new OffscreenCanvas(img.width, img.height);
     const g = c.getContext('2d')!;
     g.drawImage(img, 0, 0);
-    // the upper left of the marble, which mirrors the ceiling, clear of the lamp's glint and of the flames in its glass
-    const [w, h] = [22, 22];
-    const d = g.getImageData(612, 346, w, h).data;
+    // the upper left of the marble, which mirrors the ceiling, clear of the lamp's glint and of the flames in its glass,
+    // and inside one ribbon of the glass: where two blues meet there is an edge, which is no light (D517)
+    const [w, h] = [12, 22];
+    const d = g.getImageData(616, 346, w, h).data;
     const at = (x: number, y: number): number => (d[(y * w + x) * 4] + d[(y * w + x) * 4 + 1] + d[(y * w + x) * 4 + 2]) / 3;
     let line = 0;
     let blue = 0;
@@ -128,7 +129,6 @@ test('no net of bright lines on a small round thing: a marble a metre off', asyn
     return { line, blue: blue / (w * h) };
   }, png);
   expect(seen.blue, 'the marble fills the patch looked at').toBeGreaterThan(0.99);
-  // (levels of 255: 11 in the build with the net of lines, 21 when the room's picture is taken as sharp as it is
-  // whatever a pixel takes in, 6 as it is)
+  // (levels of 255: 12 when the room's picture is taken as sharp as it is whatever a pixel takes in, 4 as it is)
   expect(seen.line).toBeLessThan(8);
 });

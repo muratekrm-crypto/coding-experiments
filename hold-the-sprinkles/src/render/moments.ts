@@ -23,7 +23,7 @@ import { DRIP_FALL_TICKS } from '../sim/moments.ts';
 import { TICK_HZ } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
 import { Making } from './making.ts';
-import { DROP_LEN, FLY_LEN, MUG_H, MUG_R, SHOULDER, dropModel, dropletModel, flyBody, flyFrontLegs, flyWings, mugModel, wingBlur } from './momentmodel.ts';
+import { DROP_LEN, FLY_LEN, MUG_H, MUG_R, SHOULDER, crownModel, dropModel, dropletModel, flyBody, flyFrontLegs, flyWings, mugModel, wingBlur } from './momentmodel.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { standAt } from './placed.ts';
 import { makeGlassMaterial, makeSolidMaterial } from './solid.ts';
@@ -83,7 +83,12 @@ const SHADE_R1 = 1.5;
 const SHADE_K0 = 0.12;
 const SHADE_K1 = 0.5;
 /** The splash: droplets, their gravity (m/s²), and how long the shadow takes to go after the landing. */
-export const SPLASH_N = 20;
+export const SPLASH_N = 19;
+/** The crown a landing throws up: how long it stands, how high and how wide it grows, metres. */
+const CROWN_SECS = 0.42;
+const CROWN_H = 1.15;
+const CROWN_R0 = 0.4;
+const CROWN_R1 = 1.25;
 const SPLASH_G = 22;
 const SHADE_OFF = 0.25;
 export { FLY_LEN, MUG_H, MUG_R };
@@ -162,6 +167,9 @@ export class MomentsView {
   private readonly wings: Mesh;
   private readonly blur: Mesh;
   private readonly droplets: Droplet[] = [];
+  private readonly crown: Mesh;
+  /** Seconds since the drip landed, for the rings that run out over its puddle (donut.ts). */
+  private readonly spillT: IUniform;
   private readonly dropletGeo: BufferGeometry;
   private readonly shade: Vector4;
   private readonly shadeK: IUniform;
@@ -216,6 +224,7 @@ export class MomentsView {
     this.blur = add(making.geo(wingBlur), this.blurMat, 6);
     this.mug = add(making.geo(mugModel), this.mugMat);
     this.drop = add(making.geo(dropModel), this.solid);
+    this.crown = add(making.geo(crownModel), this.solid);
     this.dropletGeo = making.geo(dropletModel);
     for (let i = 0; i < SPLASH_N; i++) this.droplets.push({ mesh: add(this.dropletGeo, this.solid), x: 0, y: 0, h: -1, vx: 0, vy: 0, vh: 0, size: 0.1 });
     this.group.matrixAutoUpdate = false;
@@ -223,6 +232,7 @@ export class MomentsView {
     this.shadeK = shared.uShadeK;
     this.spill = donut.uSpill.value as Vector4[];
     this.spillK = donut.uSpillK.value as Vector4;
+    this.spillT = donut.uSpillT;
   }
 
   /** On screen from this frame on: made now if its turn has not come (making.ts). */
@@ -253,12 +263,14 @@ export class MomentsView {
     this.landedFor = 0;
     saw('splash');
     this.seed = (this.tiles[0] * 2654435761) >>> 0 || 7;
-    for (const d of this.droplets) {
-      const a = this.rnd() * Math.PI * 2;
-      const sp = 2.5 + this.rnd() * 3.5;
-      d.x = 0;
-      d.y = 0;
-      d.h = 0.15;
+    for (let i = 0; i < this.droplets.length; i++) {
+      // off the points of the crown, all round
+      const d = this.droplets[i];
+      const a = ((i + 0.5 * this.rnd()) / this.droplets.length) * Math.PI * 2;
+      const sp = 2 + this.rnd() * 3.5;
+      d.x = Math.cos(a) * 0.5;
+      d.y = Math.sin(a) * 0.5;
+      d.h = 0.25;
       d.vx = Math.cos(a) * sp;
       d.vy = Math.sin(a) * sp;
       d.vh = 3 + this.rnd() * 4;
@@ -292,6 +304,7 @@ export class MomentsView {
     this.dim = 0;
     this.mug.visible = false;
     this.drop.visible = false;
+    this.crown.visible = false;
 
     // ---- the drip on its way ----
     if (drip.since >= 0 && drip.tiles.length > 0) {
@@ -356,7 +369,20 @@ export class MomentsView {
         this.shade.set(_p[0], _p[1], _p[2], SHADE_R1);
         this.shadeK.value = SHADE_K1 * (1 - t / SHADE_OFF);
       }
+      this.spillT.value = t;
       surfaceFrame(this.du, this.dv, _f);
+      if (t < CROWN_SECS) {
+        // up at once, spreading, and down into the puddle
+        const x = t / CROWN_SECS;
+        const wide = CROWN_R0 + (CROWN_R1 - CROWN_R0) * Math.sqrt(x);
+        const high = CROWN_H * 4 * Math.sqrt(x) * (1 - Math.sqrt(x));
+        surfacePoint(this.du, this.dv, -0.02, _p);
+        _m.makeBasis(_x.set(_f[0], _f[1], _f[2]), _y.set(_f[3], _f[4], _f[5]), _z.set(_f[6], _f[7], _f[8]));
+        _m.multiply(_s.makeScale(wide, wide, Math.max(0.02, high))).setPosition(_p[0], _p[1], _p[2]);
+        this.crown.matrix.copy(_m);
+        this.crown.matrixWorld.copy(_m);
+        this.show(this.crown);
+      }
       const ring = ringAt(this.dv);
       for (let i = 0; i < this.droplets.length; i++) {
         const d = this.droplets[i];

@@ -183,6 +183,13 @@ uniform int uSheenN;
 uniform vec3 uSheenGloss;           // the gloss's light
 uniform vec3 uSheenWave;            // the colour wave's light
 
+// How far past its sides a tile's wipe runs out (metres), and how much the glaze's own swells bend a band: a tile's (in
+// lengths of its way) and a rolling one (metres). A cleared tile is a dish, whose lean runs against the band's way: bent
+// by much more than this, all of its floor would light at the same moment.
+const float SHEEN_SOFT = 0.5;
+const float SHEEN_BEND = 0.15;
+const float SHEEN_ROLL_BEND = 3.3;
+
 // 0..1 across a band: soft at its leading edge, a longer tail behind.
 float sheenBand(float x) {
   if (x <= 0.0 || x >= 1.0) return 0.0;
@@ -198,34 +205,39 @@ vec2 sheenDelta(vec2 cc, vec2 c) {
   return vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (cc.y - c.y) * CELL_H);
 }
 
-// The light the sheens add at the point cc (cells) of a tile in \`zone\`, finished or not; \`waveOnly\`
-// for a piece (only the colour wave passes over pieces).
-vec3 sheenAt(vec2 cc, uint zone, bool done, bool waveOnly) {
+// The light the sheens add at the point cc (cells) of a tile in \`zone\`; \`waveOnly\` for a piece (only the colour wave passes over
+// pieces). \`wipe\`: that of the wipes over finished tiles, apart (none but on \`finished\` ground), for the glaze to end softly where finished ground ends (which only the
+// few pixels that have any of it need ask). \`lean\`: which way the glaze leans there (along u and v): the band is a lamp's light, and
+// bends with it.
+vec3 sheenAt(vec2 cc, uint zone, bool finished, vec2 lean, bool waveOnly, out vec3 wipe) {
   vec3 add = vec3(0.0);
+  wipe = vec3(0.0);
   for (int i = 0; i < SHEEN_SLOTS; i++) {
     if (i >= uSheenN) break;
     vec4 a = uSheen[i];
     vec4 k = uSheenK[i];
     if (k.x < 1.5) {
-      if (waveOnly || !done) continue;
-      float lx = cc.x - a.x;
-      lx -= GU * floor(lx / GU);
-      float ly = cc.y - a.y;
-      if (lx >= a.z || ly < 0.0 || ly >= a.w) continue;
-      float fx = lx / a.z;
-      float fy = ly / a.w;
+      if (waveOnly || !finished) continue;
+      // metres from the middle of the rect; past its sides the light runs out softly over what was finished before
+      vec2 half2 = 0.5 * a.zw * vec2((R_MAJOR + R_TUBE * sin(-V_MAX + cc.y * DV)) * DU, CELL_H);
+      vec2 d = sheenDelta(cc, a.xy + 0.5 * a.zw);
+      vec2 past = max(abs(d) - half2, 0.0);
+      float soft = 1.0 - smoothstep(0.0, SHEEN_SOFT, length(past));
+      if (soft <= 0.0) continue;
       int corner = int(k.w + 0.5);
-      if ((corner & 1) != 0) fx = 1.0 - fx;
-      if ((corner & 2) != 0) fy = 1.0 - fy;
-      // the band runs diagonally from the starting corner to the far one
-      float s = 0.5 * (fx + fy);
-      float front = k.y * 1.6 - 0.3;
-      add += uSheenGloss * (sheenBand((front - s) / 0.3 + 0.25) * k.z);
+      vec2 way = vec2((corner & 1) != 0 ? -1.0 : 1.0, (corner & 2) != 0 ? -1.0 : 1.0);
+      // the band runs from the starting corner to the far one, a little bowed, as a lamp's light is on something round
+      vec2 q = d / half2 * way;
+      float s = 0.5 + 0.25 * (q.x + q.y) + 0.035 * (q.x - q.y) * (q.x - q.y) + dot(lean * way, vec2(SHEEN_BEND));
+      float front = k.y * 1.5 - 0.25;
+      float x = (front - s) / (front > s ? 0.1 : 0.045);
+      float ends = smoothstep(0.0, 0.1, k.y) * (1.0 - smoothstep(0.88, 1.0, k.y));
+      wipe += uSheenGloss * (exp(-x * x) * k.z * soft * ends);
     } else {
       bool wave = k.x > 2.5;
       if (waveOnly && !wave) continue;
       if (uint(k.w + 0.5) != zone) continue;
-      float r = length(sheenDelta(cc, a.xy));
+      float r = length(sheenDelta(cc, a.xy)) + (wave ? 0.0 : dot(lean, vec2(SHEEN_ROLL_BEND)));
       add += (wave ? uSheenWave : uSheenGloss) * (sheenBand((a.z - r) / a.w) * k.z);
     }
   }

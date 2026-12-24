@@ -6,9 +6,11 @@
 // gives it (content/tools.ts), so the player knows what is in hand without
 // reading (docs/SPEC.md, "In the hand"):
 // - the plating tweezers (chrome): two steel blades open in a V, knurled grips,
-//   held out to the reticle; a pluck jabs, pinches and flicks back;
+//   held out to the reticle; a pluck reaches out along the eye's line until the tips lie on the sprinkle, closes on it,
+//   brings it up off the glaze with it (fx.ts, pluckRise) and lets it go to the pouch on the way back;
 // - the pastry brush (butter yellow): a wide flat head of yellow bristles on a
-//   short handle with a yellow-dipped end; a stroke dabs down, sweeps and turns;
+//   short handle with a yellow-dipped end; while it works it is held out over its ring, and a stroke dabs down in it,
+//   sweeps and turns;
 // - the bench scraper (aqua): its blade stands on the glaze where the rules clear
 //   (bladeAhead in front of the feet), with an aqua rail along its top; the pole
 //   runs up to an aqua D-grip low in the view, which shoves forward while it
@@ -35,6 +37,7 @@
 import { Group, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, type IUniform } from 'three';
 import { saw } from '../platform/sights.ts';
 import type { MeshBuilder } from './build.ts';
+import { PLUCK_GRAB, PLUCK_RISE, pluckRise } from './fx.ts';
 import { ARM, ARM_OPEN, ARM_SHUT, VAC_LEN, bladeModel, brushModel, dGripModel, forkModel, poleModel, remoteLights, remoteModel, tweezerArm, tweezerHeel, vacLamp, vacModel } from './handtools.ts';
 import { makeSolidMaterial } from './solid.ts';
 import { growGrain } from './surface.ts';
@@ -71,6 +74,11 @@ export interface HandMotion {
   forkHeat: number;
   forkTick: boolean;
   forkLean: number;
+  /** The tangent of half the main camera's upright field of view: what stands where in the view, for a tool that goes to it. */
+  viewTan: number;
+  /** Where the tool is aimed on the glaze, in the world, and whether it is aimed at any. */
+  aim: Vector3;
+  aimed: boolean;
 }
 
 /** A quick move out and a slower return: 0 at rest, 1 at the peak (at `peak` of the way through), smoothed. */
@@ -79,6 +87,11 @@ function outBack(t: number, peak: number): number {
   const x = t < peak ? t / peak : 1 - (t - peak) / (1 - peak);
   return x * x * (3 - 2 * x);
 }
+
+/** The tweezers have the piece until this share of a pluck has gone by: out, closed on it, and up with it (then back, empty). */
+const HOLD_TILL = 0.42;
+/** How far ahead of the eye the tips and the bristles are when they reach out to a place in the view, metres in the hand's own space. */
+const REACH = 0.5;
 
 /** How long the tool's dull jab lasts, seconds (the feedback table's "the tool gives a dull response"). */
 export const DULL_SECS = 0.22;
@@ -142,6 +155,16 @@ export class Hand {
   private swayX = 0;
   private swayY = 0;
   private bobAmp = 0;
+  /** The sprinkle the tweezers go to: where it lies in the world and which way is up there; none for a jab at nothing (press). */
+  private readonly piece = new Vector3();
+  private readonly pieceUp = new Vector3();
+  private toPiece = false;
+  /** 0..1: how far the brush is held out over its ring, eased; the seconds since its last stroke, and how long it stays out after one. */
+  private over = 0;
+  private sinceStroke = 1;
+  private linger = 0;
+  private readonly to = new Vector3();
+  private readonly reachTo = new Vector3();
   private readonly hinge = new Vector3();
   private readonly tips = new Vector3();
   private readonly ax = new Vector3();
@@ -209,7 +232,10 @@ export class Hand {
   /** A brush stroke: a quick dab and sweep, shorter as strokes come faster. */
   stroke(ratePerSec: number): void {
     this.dab = 0;
+    this.sinceStroke = 0;
     this.dabDur = Math.min(0.22, Math.max(0.09, 0.6 / Math.max(0.1, ratePerSec)));
+    // strokes that follow one another quickly are drawn without lifting the hand away between them
+    this.linger = ratePerSec > 2.5 ? 1.25 / ratePerSec : this.dabDur * 0.5;
     this.jabs++;
     saw('sweep');
   }
@@ -236,16 +262,25 @@ export class Hand {
   /** The service bell rung by hand: the tool held jabs down once, as a press on the bell (the bell row of the feedback table). */
   press(): void {
     this.jab = 0;
+    this.toPiece = false;
     this.jabDur = 0.16;
     this.jabs++;
     saw('bellPress');
   }
 
-  /** A pluck happened: jab, pinch and flick back. The animation shortens as the pluck rate rises. */
-  pluck(ratePerSec: number): void {
+  /**
+   * A pluck happened: out to the piece at (x, y, z) in the world (`up`: straight up there), a pinch, up with it and back. The
+   * animation shortens as the pluck rate rises. Returns the seconds the tips have the piece for (0 with reduced motion, `calm`: the
+   * piece then leaves by itself).
+   */
+  pluck(ratePerSec: number, x: number, y: number, z: number, up: Vector3, calm: boolean): number {
     this.jab = 0;
     this.jabDur = Math.min(0.18, Math.max(0.07, 0.55 / ratePerSec));
     this.jabs++;
+    this.toPiece = !calm;
+    this.piece.set(x, y, z);
+    this.pieceUp.copy(up);
+    return calm ? 0 : HOLD_TILL * this.jabDur;
   }
 
   /** Another game on screen: its tool is in the hand already, held still. What the hand was doing in the last one is over. */
@@ -255,6 +290,9 @@ export class Hand {
     this.twitch = this.lean = this.hum = this.kick = this.shove = this.load = 0;
     this.rest = this.bobAmp = this.swayX = this.swayY = 0;
     this.wasPulling = false;
+    this.toPiece = false;
+    this.over = 0;
+    this.sinceStroke = 1;
   }
 
   setAspect(aspect: number): void {
@@ -333,9 +371,9 @@ export class Hand {
       this.hum += ((pulling ? 1 : 0) - this.hum) * Math.min(1, dt * 14);
       this.poseVac(worldFromCamera, hx, hy, live);
     } else if (this.shown === 1) {
-      this.poseBrush(worldFromCamera, hx, hy, live);
+      this.poseBrush(worldFromCamera, motion, hx, hy, live, dt);
     } else {
-      this.poseTweezers(worldFromCamera, hx, hy, live);
+      this.poseTweezers(worldFromCamera, motion, hx, hy, live);
     }
     this.followCamera(worldFromCamera);
   }
@@ -366,19 +404,51 @@ export class Hand {
   }
 
   /**
-   * The tweezers held out from the lower right, the tips just below and right of the reticle, the V open
-   * toward the eye. A pluck: out to the sprinkle, pinch, and a little flick up and back as it comes away.
-   * With reduced motion only the pinch.
+   * `to`: where in the hand camera's space, REACH ahead of the eye, the point w of the world is seen. (The two cameras stand in one
+   * place, and only their fields of view differ.) False when it is not ahead of the eye.
    */
-  private poseTweezers(worldFromCamera: Matrix4, hx: number, hy: number, live: number): void {
+  private seenAt(worldFromCamera: Matrix4, w: Vector3, viewTan: number): boolean {
+    const v = this.to.copy(w).applyMatrix4(this.tmp.copy(worldFromCamera).invert());
+    if (v.z > -0.3) return false;
+    const k = (REACH / -v.z) * (Math.tan((this.camera.fov * Math.PI) / 360) / viewTan);
+    v.set(v.x * k, v.y * k, -REACH);
+    // (never farther across the view than an arm would go)
+    v.x = Math.max(-0.16, Math.min(0.2, v.x));
+    v.y = Math.max(-0.2, Math.min(0.12, v.y));
+    return true;
+  }
+
+  /**
+   * The tweezers held out from the lower right, the tips just below and right of the reticle, the V open
+   * toward the eye. A pluck: out until the tips lie on the sprinkle as the eye sees it, a pinch, up with it as it comes off the
+   * glaze, and back empty as it goes on to the pouch. With reduced motion only the pinch.
+   */
+  private poseTweezers(worldFromCamera: Matrix4, motion: HandMotion, hx: number, hy: number, live: number): void {
     const j = this.jab;
-    const punch = outBack(j, 0.3) * live;
-    const flick = (j < 0.45 ? 0 : outBack((j - 0.45) / 0.55, 0.4)) * live;
-    const pinch = j >= 1 ? 0 : j < 0.16 ? j / 0.16 : j < 0.6 ? 1 : 1 - (j - 0.6) / 0.4;
+    const grab = HOLD_TILL * PLUCK_GRAB;
+    const pinch = j >= 1 ? 0 : j < grab ? (j / grab) * (j / grab) : j < HOLD_TILL + 0.05 ? 1 : Math.max(0, 1 - (j - HOLD_TILL - 0.05) / 0.3);
     // Camera space: x right, y up, -z ahead. The joined end at the lower right; the tips under the reticle.
-    // the jab carries the whole tool toward the sprinkle; the flick tips it up as it comes away
-    this.hinge.set(0.112 + hx - punch * 0.004, -0.088 + hy - punch * 0.003, -0.315 - punch * 0.018);
-    this.tips.set(0.036 + hx * 0.4 - punch * 0.004, -0.052 + hy - punch * 0.006 + flick * 0.008, -0.44 - punch * 0.024 + flick * 0.006);
+    this.hinge.set(0.112 + hx, -0.088 + hy, -0.315);
+    this.tips.set(0.036 + hx * 0.4, -0.052 + hy, -0.44);
+    if (j < 1 && live > 0) {
+      if (this.toPiece) {
+        // up with the piece, as far as it has come (fx.ts lifts it by the same measure)
+        const at = this.reachTo.copy(this.piece).addScaledVector(this.pieceUp, PLUCK_RISE * pluckRise(j, HOLD_TILL));
+        if (this.seenAt(worldFromCamera, at, motion.viewTan)) {
+          const s = j < grab ? j / grab : 1;
+          const b = j < HOLD_TILL ? 0 : Math.min(1, (j - HOLD_TILL) / (0.94 - HOLD_TILL));
+          const r = s * (2 - s) * (1 - b * b * (3 - 2 * b));
+          const d = this.to.sub(this.tips).multiplyScalar(r);
+          this.tips.add(d);
+          this.hinge.addScaledVector(d, 0.82);
+        }
+      } else {
+        // a press at what is before it: a short jab
+        const punch = outBack(j, 0.3);
+        this.hinge.set(this.hinge.x - punch * 0.004, this.hinge.y - punch * 0.003, this.hinge.z - punch * 0.018);
+        this.tips.set(this.tips.x - punch * 0.004, this.tips.y - punch * 0.006, this.tips.z - punch * 0.024);
+      }
+    }
     // The blades open along a direction between "up" and "toward the eye", so both the V and a face show.
     this.frame(this.tool, worldFromCamera, 0, Math.cos(0.7), Math.sin(0.7), ARM);
     const half = ARM_OPEN + (ARM_SHUT - ARM_OPEN) * pinch;
@@ -388,16 +458,28 @@ export class Hand {
   }
 
   /**
-   * The pastry brush held lower and steeper than the tweezers, its broad yellow head toward the eye. A
-   * stroke: down onto the glaze, a short sweep across, the head turning with it. With reduced motion only
+   * The pastry brush held lower and steeper than the tweezers, its broad yellow head toward the eye. While it works it is held out
+   * over its ring; a stroke: down into it, a sweep across, the head turning with it. With reduced motion only
    * the dab down.
    */
-  private poseBrush(worldFromCamera: Matrix4, hx: number, hy: number, live: number): void {
+  private poseBrush(worldFromCamera: Matrix4, motion: HandMotion, hx: number, hy: number, live: number, dt: number): void {
     const d = this.dab;
     const dab = outBack(d, 0.35);
-    const sweep = d >= 1 ? 0 : Math.sin(d * Math.PI) * live;
+    const sweep = d >= 1 ? 0 : Math.sin(d * Math.PI * 2 - 0.6) * live;
     this.hinge.set(0.15 + hx, -0.17 + hy, -0.3);
-    this.tips.set(0.055 + hx * 0.4 + sweep * 0.016, -0.075 + hy - dab * 0.02, -0.42 - dab * 0.012);
+    this.tips.set(0.055 + hx * 0.4, -0.075 + hy, -0.42);
+    this.sinceStroke += dt;
+    const out = live > 0 && motion.aimed && this.sinceStroke < this.linger ? 1 : 0;
+    this.over += (out - this.over) * (1 - Math.exp(-dt * (out > 0 ? 32 : 40)));
+    if (this.over > 0.002 && motion.aimed && this.seenAt(worldFromCamera, motion.aim, motion.viewTan)) {
+      // (the bristles' ends spread a little below where the handle points; they land about the middle of the ring)
+      const to = this.to.sub(this.tips).multiplyScalar(this.over);
+      this.tips.add(to);
+      this.hinge.addScaledVector(to, 0.8);
+    }
+    this.tips.x += sweep * 0.022;
+    this.tips.y += (1 - dab) * 0.016 * this.over - dab * 0.02 * (1 - this.over);
+    this.tips.z -= dab * 0.012;
     // the head's face toward the eye, turning a little with the sweep
     const turn = 0.7 + sweep * 0.3;
     this.frame(this.brush, worldFromCamera, Math.sin(sweep * 0.35), Math.cos(turn), Math.sin(turn));

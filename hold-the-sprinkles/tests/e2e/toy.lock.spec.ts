@@ -303,8 +303,9 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
   await page.keyboard.press('Tab');
   await expect.poll(async () => (await state(page)).screen).toBe(null);
   await page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
+  // (the browser has the lock a moment before the page is told of it)
+  await expect.poll(async () => (await state(page)).locked).toBe(true);
   const s6 = await state(page);
-  expect(s6.locked).toBe(true);
   expect(s6.overlay).toBe('none');
   // nothing was bought on the way through
   expect(s6.money).toBe(s5.money);

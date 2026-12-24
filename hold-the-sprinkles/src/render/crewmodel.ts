@@ -5,7 +5,9 @@
 // is drawn for the nearest inlet and the nearest post only (placed.ts); the others have it painted on, and fewer
 // triangles besides (`fine` false).
 
-import { MeshBuilder, curve, rect, shape } from './build.ts';
+import type { BufferAttribute, BufferGeometry } from 'three';
+import { TOPPINGS } from '../content/toppings.ts';
+import { MeshBuilder, curve, linearRgb, rect, shape } from './build.ts';
 import { jimmy, seeded } from './glaziermodel.ts';
 
 const TEAL = '#1F7A78';
@@ -294,6 +296,29 @@ export function streamModel(): MeshBuilder {
     b.pop();
   }
   return b;
+}
+
+/** Which of the jimmies each corner of a tube's or a dome's candy belongs to (-1: the rest of the model), by its colour as it was made. */
+export function candyCorners(geo: BufferGeometry): Int8Array {
+  const col = geo.getAttribute('color').array;
+  const out = new Int8Array(col.length / 4).fill(-1);
+  const of = JIMMIES.map((h) => linearRgb(h));
+  for (let i = 0; i < out.length; i++) {
+    for (let k = 0; k < of.length; k++) if (Math.abs(col[i * 4] - of[k][0]) + Math.abs(col[i * 4 + 1] - of[k][1]) + Math.abs(col[i * 4 + 2] - of[k][2]) < 1e-4) out[i] = k;
+  }
+  return out;
+}
+
+/** The same candy in the colours of a topping: what goes down a tube is what was taken. `corners`: candyCorners of the model. */
+export function dressCandy(geo: BufferGeometry, corners: Int8Array, topping: number): void {
+  const col = geo.getAttribute('color') as BufferAttribute;
+  const of = TOPPINGS[topping].variants.map((v) => linearRgb(v.color));
+  for (let i = 0; i < corners.length; i++) {
+    if (corners[i] < 0) continue;
+    const c = of[corners[i] % of.length];
+    col.setXYZ(i, c[0], c[1], c[2]);
+  }
+  col.needsUpdate = true;
 }
 
 /** The candy whirling in a post's dome: a twister, wide at the top and narrow at the foot, some on the floor. */

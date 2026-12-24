@@ -34,6 +34,7 @@ import { FLASHES_PER_SECOND, FlashMeter, FullScreenMeter } from '../../tools/fla
 import { decodePng } from '../../tools/png.ts';
 import { LAST_CALL_SHORT } from '../../tools/balance/fixtures.ts';
 import { expect, test } from './fixtures.ts';
+import { LIN, deltaE, labOf } from './ground.ts';
 import { painting } from './paint.ts';
 import { ALL_CERTS, BUY, CLEAR_TO, IN_ZONE, LAST_ONE, PAST, PLUCK, SETTLED, hintsDone, own, plan } from './stage.ts';
 
@@ -263,21 +264,26 @@ test('the brush and the scraper: what they take skitters a short way before it l
   const wet = await feedback(page);
   await shot(page, 'brush-trail');
   const DISC = { x: 560, y: 415, width: 160, height: 50 };
-  const discGrey = async (): Promise<Float32Array> => {
+  const disc = async (): Promise<Uint8Array> => {
     await hideHud(page, true);
-    const g = grey(decodePng(await page.screenshot({ type: 'png', clip: DISC })));
+    const img = decodePng(await page.screenshot({ type: 'png', clip: DISC }));
     await hideHud(page, false);
-    return g;
+    return img.rgba;
   };
-  const wetGrey = await discGrey();
+  const wetDisc = await disc();
   await frames(page, 90);
   const dry = await feedback(page);
-  const dryGrey = await discGrey();
+  const dryDisc = await disc();
   await shot(page, 'brush-dry');
-  const diffs = Array.from(wetGrey, (g, i) => g - dryGrey[i]).sort((a, b) => a - b);
-  const brighter = diffs[diffs.length >> 1];
+  // how far the wet glaze's colour lies from the dry's, how much more colourful it is, and how much more light and shade there is in it
+  const px = wetDisc.length >> 2;
+  const rgb = (a: Uint8Array, i: number): [number, number, number] => [LIN[a[i * 4]], LIN[a[i * 4 + 1]], LIN[a[i * 4 + 2]]];
+  const mid = (of: (i: number) => number): number => Array.from({ length: px }, (_, i) => of(i)).sort((a, b) => a - b)[px >> 1];
+  const chroma = (a: Uint8Array, i: number): number => Math.hypot(labOf(rgb(a, i))[1], labOf(rgb(a, i))[2]);
+  const apart = mid((i) => deltaE(rgb(wetDisc, i), rgb(dryDisc, i)));
+  const richer = mid((i) => chroma(wetDisc, i) - chroma(dryDisc, i));
   const brushed = s1.removedBy[TOOL_BRUSH] - s0.removedBy[TOOL_BRUSH];
-  console.log(`[juice] brush: ${brushed} sprinkles in one stroke; skittering ${f1.skitter - f0.skitter} (most in a frame ${Math.max(...perFrame)}), puffs for ${f1.puffFor - f0.puffFor}; trail points laid ${f1.trail.laid - f0.trail.laid}, wet ${wet.trail.wet} after 0.2 s, ${dry.trail.wet} after 1.7 s; the disc's glaze ${brighter.toFixed(1)} grey levels brighter wet than dry (median)`);
+  console.log(`[juice] brush: ${brushed} sprinkles in one stroke; skittering ${f1.skitter - f0.skitter} (most in a frame ${Math.max(...perFrame)}), puffs for ${f1.puffFor - f0.puffFor}; trail points laid ${f1.trail.laid - f0.trail.laid}, wet ${wet.trail.wet} after 0.2 s, ${dry.trail.wet} after 1.7 s; the disc's glaze ${apart.toFixed(1)} dE from the same glaze dry, ${richer.toFixed(1)} more colourful (medians)`);
   expect(brushed).toBeGreaterThan(10);
   // every piece the brush took skittered or was in the frame's puff, at most the frame's cap of them skittering
   expect(f1.skitter - f0.skitter + (f1.puffFor - f0.puffFor)).toBe(brushed);
@@ -286,8 +292,10 @@ test('the brush and the scraper: what they take skitters a short way before it l
   expect(f1.trail.laid - f0.trail.laid).toBeGreaterThan(0);
   expect(wet.trail.wet).toBeGreaterThan(0);
   expect(dry.trail.wet).toBe(0);
-  // the wet glaze is brighter than the same glaze dry
-  expect(brighter).toBeGreaterThan(1);
+  // the wet glaze is seen to be wet: another colour than the same glaze dry by more than an eye needs (2.3), and that colour the
+  // deeper one, as of anything wet (a wet one that was only paler looked like mist on it)
+  expect(apart).toBeGreaterThan(2.3);
+  expect(richer).toBeGreaterThan(1);
 
   // the scraper: walking with the button held, the blade's strip skitters along its heading
   await page.evaluate((tool) => window.__hts!.command({ t: 'tool', tool }), TOOL_SCRAPER);

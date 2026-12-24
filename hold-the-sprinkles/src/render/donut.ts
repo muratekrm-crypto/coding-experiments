@@ -19,13 +19,14 @@ import { BufferAttribute, BufferGeometry, Data3DTexture, DataUtils, GLSL3, Group
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
-import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE, V_MAX } from '../sim/geom.ts';
+import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE, TV, V_MAX } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { CAST } from './castmap.ts';
 import { CRUMB_CELLS, DOUGH_LOOK, crumbTexture, dripTexture } from './crust.ts';
 import { KEY_DIR, LAMP } from './diner.ts';
 import { FEEDBACK_CAPS } from '../content/feedback.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
+import { MARKS } from './marks.ts';
 import { PATTERN_GLSL, PATTERN_STEP } from './pattern.ts';
 import { TONE } from './tone.ts';
 import { RING_NOISE, RING_NOISE_GLSL } from './ringnoise.ts';
@@ -197,6 +198,7 @@ uniform float uDensity;        // sprinkles per square metre on an untouched don
 uniform float uCyWrap;
 uniform vec3 uDough;
 uniform vec3 uDoughShadow;
+${MARKS}
 uniform vec4 uRing;            // aim ring: cell x, cell y, radius in metres, strength
 uniform vec4 uRing2;           // reach of what is being placed: cell x, cell y, radius in metres, strength
 uniform vec3 uRing2Col;
@@ -210,9 +212,11 @@ uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell
 uniform sampler2D uDrip;       // the drip line (crust.ts): cell rows of glaze past the last on the rim's side and on the hole's, and how these change
 uniform sampler2D uCrumb;      // the sponge (crust.ts): its slope both ways, how pale, how open
 uniform vec4 uTrail[${FEEDBACK_CAPS.trailPoints}];   // the glossy trail (trail.ts): per point its centre (cell x, y), radius (metres) and when it was laid
+uniform vec4 uTrailWay[${FEEDBACK_CAPS.trailPoints}];   // ... the way it was drawn (cos, sin in metres along u, v), what laid it (trail.ts WET_*), a seed
 uniform vec4 uTrailK;          // the trail's clock now, how long a point stays wet, how many points, how strong
 uniform vec4 uTrailB;          // a circle round all of them: centre (cell x, y), radius (metres)
 uniform vec4 uSpill[4];        // coffee from a drip, one rectangle per tile it fell for: centre cell x, cell y, half extents in metres (u, v)
+uniform float uSpillT;         // seconds since it landed
 uniform vec4 uSpillK;          // how wet it still is (1..0), how dark the ring it dries to (1..0), how many rectangles, a seed for its edge
 uniform vec3 uStraggler;       // the straggler glow: on the pieces, in a halo on the glaze about each, as a tint from far off
 uniform vec3 uStragglerCol;    // its colour
@@ -1144,18 +1148,73 @@ void main() {
   // pieces on it read as clean (D368).
   float wetClean = onGrid ? mix(1.0 - max(fillM, worked(pcs.a * kf)), openA * (1.0 - fillM), wA) : 0.0;
   if (uTrailK.z > 0.5 && wetClean > 0.05 && length(surfDelta(cc, uTrailB.xy)) < uTrailB.z) {
-    float wet = 0.0;
+    float most = 0.0;
+    int top = -1;
     for (int i = 0; i < ${FEEDBACK_CAPS.trailPoints}; i++) {
       if (float(i) >= uTrailK.z) break;
       float age = (uTrailK.x - uTrail[i].w) / uTrailK.y;
       if (age < 0.0 || age >= 1.0) continue;
-      float r = uTrail[i].z * (1.0 - 0.45 * age);
-      float d = length(surfDelta(cc, uTrail[i].xy));
-      wet = max(wet, (1.0 - smoothstep(0.55 * r, r, d)) * (1.0 - age) * (1.0 - age));
+      // (nothing of it here, or a wetter one already: most pixels, for most points)
+      float dry = (1.0 - age) * (1.0 - age);
+      if (dry <= most) continue;
+      vec2 d = surfDelta(cc, uTrail[i].xy);
+      if (dot(d, d) > 2.4 * uTrail[i].z * uTrail[i].z) continue;
+      vec4 way = uTrailWay[i];
+      vec2 q = vec2(dot(d, way.xy), way.x * d.y - way.y * d.x);      // along the way it was drawn, and across it
+      float r = uTrail[i].z * (1.0 - 0.35 * age);
+      // a stroke runs out in points where the bristles leave the glaze; a blade's band is even to its edge; the rest are pools
+      float a;
+      if (way.z > 0.5 && way.z < 1.5) {
+        float ragged = vnoise(vec2((q.y + 0.35 * q.x * q.x / r) * 26.0, way.w * 71.0));
+        a = (1.0 - smoothstep(0.8, 1.0, abs(q.y) / r)) * (1.0 - smoothstep(0.55 + 0.35 * ragged, 0.7 + 0.45 * ragged, abs(q.x) / r));
+      } else if (way.z > 1.5 && way.z < 2.5) a = (1.0 - smoothstep(0.96, 1.0, abs(q.y) / uTrail[i].z)) * (1.0 - smoothstep(0.35, 0.8, abs(q.x) / uTrail[i].z));
+      else a = 1.0 - smoothstep(0.45 * r, r, length(d));
+      a *= dry * min(age * 30.0, 1.0);
+      if (a > most) { most = a; top = i; }
     }
-    // wet glaze is a sharp mirror whatever the glaze round it reads as: the room's outline in it, the key's glint
-    vec3 wetLight = envLite(rdir, 0.04) * 0.45 + uKeyCol * specTerm(Ng, V, uKeyDir, 900.0) * 0.5 + vec3(0.018, 0.016, 0.013);
-    glaze += wetLight * (wet * wetClean * wetClean * uTrailK.w * spec);
+    if (top >= 0 && most > 0.02) {
+      float wet = most - 0.02;
+      vec4 by = uTrailWay[top];
+      vec2 d = surfDelta(cc, uTrail[top].xy);
+      vec2 at = vec2(dot(d, by.xy), by.x * d.y - by.y * d.x);
+      float bodyAge = (uTrailK.x - uTrail[top].w) / uTrailK.y;
+      float k = wetClean * wetClean * uTrailK.w * spec;
+      // the lines the tool drew in it, while a pixel is narrow enough to show them: hollows and ridges, lit on the side that faces the
+      // lamp, running level again as the glaze settles
+      float lines = 0.0;
+      float lean = 0.0;
+      if (by.z > 0.5 && by.z < 2.5 && wet > 0.08) {
+        bool brush = by.z < 1.5;
+        float fine = 1.0 - smoothstep(brush ? 0.004 : 0.008, brush ? 0.018 : 0.03, pxMaj);
+        if (fine > 0.0) {
+          // (a stroke is a little bowed, as a wrist draws it)
+          float y = brush ? at.y + 0.35 * at.x * at.x / 0.5 : at.y;
+          vec2 g = vec2(y * (brush ? 62.0 : 19.0) + by.w * 53.0, at.x * (brush ? 1.7 : 0.5) + by.w * 31.0);
+          float here = vnoise(g);
+          float there = vnoise(g + vec2(0.45, 0.0));
+          if (brush) {
+            // (finer hairs between; a blade's band, which can lie over half the view, has none)
+            vec2 g2 = vec2(y * 150.0 + by.w * 97.0, at.x * 2.6);
+            here += 0.45 * vnoise(g2);
+            there += 0.45 * vnoise(g2 + vec2(0.45, 0.0));
+          } else {
+            here += 0.22;
+            there += 0.22;
+          }
+          float settle = (1.0 - bodyAge) * fine * (brush ? 1.0 : 0.45);
+          lines = (here - 0.72) * settle;
+          lean = (there - here) * settle * clamp(dot(vec2(-by.y, by.x), toLamp) + 0.5, 0.3, 1.0);
+        }
+      }
+      // wet glaze is deeper in colour, and a sharp mirror whatever the glaze round it reads as: the bright things of the room in it (all
+      // of the room would only lie over it as a haze) and the key's glint
+      vec3 room = envLite(normalize(rdir + (Tu * -by.y + Tv * by.x) * (lean * 0.5)), 0.04);
+      float bright = smoothstep(0.45, 1.3, dot(room, vec3(0.2126, 0.7152, 0.0722)));
+      vec3 wetLight = room * (0.05 + 0.3 * bright) + uKeyCol * specTerm(Ng, V, uKeyDir, 900.0) * 0.5;
+      glaze = mix(glaze, vivid(glaze, 1.4) * 0.84, wet * wetClean * uTrailK.w);
+      glaze += wetLight * (wet * k * (1.0 + 1.1 * lines));
+      glaze *= 1.0 + clamp(lean * 1.5 - 0.35 * max(-lines, 0.0), -0.4, 0.5) * wet * wetClean * uTrailK.w;
+    }
   }
 
   // ---- sprinkles painted on top ----
@@ -1205,13 +1264,23 @@ void main() {
     vec2 sp = surfDelta(cc, uSpill[0].xy);
     d += (vnoise(sp * 0.9 + uSpillK.w) - 0.5) * 1.1 + (vnoise(sp * 3.1 + uSpillK.w * 1.9) - 0.5) * 0.35;
     float fw = max(length(ex) + length(ey), 0.002);
+    // it runs out from where it fell, in the first third of a second; rings run out over it after the crown has fallen in
+    float from = length(sp);
+    d = max(d, from - 0.6 - 9.0 * smoothstep(0.0, 0.35, uSpillT));
     float inside = 1.0 - smoothstep(-fw, fw, d);
+    float ringing = 0.0;
+    if (uSpillT < 1.6) {
+      float x2 = from - 2.6 * uSpillT;
+      ringing = cos(x2 * 13.0) * exp(-x2 * x2 * 1.6) * smoothstep(0.0, 0.12, uSpillT) * (1.0 - smoothstep(0.5, 1.6, uSpillT)) * (1.0 - smoothstep(0.03, 0.12, fw));
+    }
+    vec3 Nc = N;
+    if (ringing != 0.0) Nc = normalize(N + (Tu * sp.x + Tv * sp.y) * (0.45 * ringing / max(from, 0.05)));
     // Black diner coffee, read as coffee from across the glaze: its sky reflection is kept low and warm,
     // or at a glancing look the puddle turns the colour of the backdrop.
     vec3 coffee = vec3(0.16, 0.075, 0.03);
     float fc = pow5(1.0 - max(dot(N, V), 0.0));
-    vec3 wetCol = coffee * diffuseLight(N) * 0.9 + envColorFrom(vWorld, reflect(-V, N), 0.0) * vec3(1.0, 0.82, 0.66) * (0.04 + 0.3 * fc)
-                + uKeyCol * specTerm(N, V, uKeyDir, 240.0) * 0.6;
+    vec3 wetCol = coffee * diffuseLight(N) * 0.9 + envColorFrom(vWorld, reflect(-V, Nc), 0.0) * vec3(1.0, 0.82, 0.66) * (0.04 + 0.3 * fc)
+                + uKeyCol * (specTerm(Nc, V, uKeyDir, 240.0) * 0.6 + 0.12 * abs(ringing) * max(dot(Nc, uKeyDir), 0.0));
     col = mix(col, wetCol, inside * uSpillK.x * 0.94);
     // the ring a drying drop leaves, wide enough to see from a few metres off at a glancing look
     float off = (d + 0.3) / 0.3;
@@ -1222,7 +1291,25 @@ void main() {
 
   // Light passing over the glaze for the feedback table (glsl.ts SHEEN): a gloss wipe over finished tiles or
   // a finished zone, a colour wave over a new zone (over the pieces painted here too, as over the near field's)
-  if (uSheenN > 0 && onGrid) col += sheenAt(cc, zone, (flags & 2u) != 0u, false);
+  if (uSheenN > 0 && onGrid) {
+    vec3 wipe;
+    col += sheenAt(cc, zone, (flags & 2u) != 0u, tilt + poured, false, wipe);
+    if (wipe.x > 0.002) {
+      // how far inside finished ground: metres to the nearest of the four tiles about here that is not finished
+      vec2 tf = cc / 8.0 - 0.5;
+      ivec2 t0 = ivec2(floor(tf));
+      tf -= vec2(t0);
+      float open2 = 1.0;
+      for (int k = 0; k < 4; k++) {
+        ivec2 o = ivec2(k & 1, k >> 1);
+        ivec2 tt = ivec2((t0.x + o.x) & 511, clamp(t0.y + o.y, 0, ${TV - 1}));
+        if ((uint(texelFetch(uTileData, tt, 0).g * 255.0 + 0.5) & 2u) != 0u) continue;
+        vec2 gap = max(mix(tf - 0.5, 0.5 - tf, vec2(o)), 0.0) * 8.0 * m;
+        open2 = min(open2, length(gap) / 0.45);
+      }
+      col += wipe * (open2 * open2 * (3.0 - 2.0 * open2));
+    }
+  }
 
   // Stragglers glow (a perk; every tile at Last Call): a golden halo on the glaze about each piece, and
   // the pieces lit from within; from far off, where a pixel is wider than a halo and it would only
@@ -1237,46 +1324,52 @@ void main() {
     col = mix(col, sprAlbedo * 1.1 + uStragglerCol * 0.3, cover * uStraggler.x);
   }
 
-  // Aim ring on the surface.
+  // The aim marks (marks.ts): rims pressed into the glaze, each along the very line the rules clear to.
+  // What a pixel takes in across a line is asked along the way out from it, so that a rim is as wide on screen at any angle.
+  // The ring the tweezers catch in, and the brush's.
   if (uRing.w > 0.0) {
     vec2 rd = (cc - uRing.xy) * m;
     rd.x -= GU * m.x * round(rd.x / (GU * m.x));
     float rl = max(length(rd), 1e-5);
-    float dr = abs(rl - uRing.z);
-    // How far one pixel step moves across the ring: a line about two pixels wide at any angle.
     vec2 rn = rd / rl;
-    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
-    col = mix(col, vec3(1.0), uRing.w * (1.0 - smoothstep(fw * 0.7, fw * 1.4, dr)) * 0.75);
+    col = rim(col, rl - uRing.z, rn, toLamp, max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002), uRing.w);
   }
 
-  // Placing: how far the thing being placed reaches, a coloured ring with a faint wash inside.
+  // Placing: how far the thing being placed reaches, a rim with its colour lying within, thinning inward.
   if (uRing2.w > 0.0) {
     vec2 rd = surfDelta(cc, uRing2.xy);
     float rl = max(length(rd), 1e-5);
     vec2 rn = rd / rl;
     float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
-    float line = 1.0 - smoothstep(fw * 1.2, fw * 2.4, abs(rl - uRing2.z));
-    float inside = (1.0 - smoothstep(uRing2.z - fw, uRing2.z, rl)) * 0.16;
-    col = mix(col, uRing2Col, uRing2.w * max(line * 0.85, inside));
+    float within = uRing2.z - rl;
+    float dye = within > 0.0 ? 0.07 + 0.55 * exp(-within / max(0.05, fw * 2.5)) + 0.16 * exp(-within / 0.5) : 0.0;
+    col = mix(col, uRing2Col, uRing2.w * dye);
+    col = rim(col, -within, rn, toLamp, fw, uRing2.w);
   }
 
-  // The scraper's blade on the glaze: where it clears, before and while it acts.
+  // The scraper's blade on the glaze (and the Glazier's deck): where it clears, before and while it acts.
   if (uStripDir.z > 0.0) {
     vec2 d = surfDelta(cc, uStrip.xy);
     vec2 f = uStripDir.xy;
-    vec2 q = abs(vec2(dot(d, f), f.x * d.y - f.y * d.x)) - uStrip.wz;
+    vec2 p2 = vec2(dot(d, f), f.x * d.y - f.y * d.x);
+    vec2 q = abs(p2) - uStrip.wz;
     float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-    float fw = max(length(ex) + length(ey), 0.002) * 0.6;
-    float edge = 1.0 - smoothstep(fw * 0.7, fw * 1.6, abs(sd));
-    float fill = (1.0 - smoothstep(-fw, 0.0, sd)) * (0.12 + 0.16 * uStripDir.w);
-    col = mix(col, vec3(1.0), uStripDir.z * max(edge * 0.8, fill));
+    // straight out from the nearest side
+    vec2 w2 = max(q, 0.0);
+    w2 = (sd > 1e-5 ? w2 / sd : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0))) * vec2(p2.x < 0.0 ? -1.0 : 1.0, p2.y < 0.0 ? -1.0 : 1.0);
+    vec2 rn = f * w2.x + vec2(-f.y, f.x) * w2.y;
+    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
+    col = mix(col, vec3(1.0), uStripDir.z * (0.05 + 0.1 * uStripDir.w) * (1.0 - smoothstep(-fw, 0.0, sd)));
+    col = rim(col, sd, rn, toLamp, fw, uStripDir.z);
   }
 
-  // The vac's cone on the glaze: its outline, a faint wash, and while it pulls, arcs drawn in toward the nozzle.
+  // The vac's cone on the glaze: its rim, and while it pulls, threads of dust drawn in toward the nozzle.
   if (uCone.w > 0.0) {
     vec2 d = surfDelta(cc, uCone.xy);
     vec2 f = uConeDir.xy;
-    vec2 q = vec2(dot(d, f), abs(f.x * d.y - f.y * d.x));
+    vec2 q = vec2(dot(d, f), f.x * d.y - f.y * d.x);
+    float hand = q.y < 0.0 ? -1.0 : 1.0;
+    q.y = abs(q.y);
     float h = uConeDir.z;
     vec2 e = vec2(cos(h), sin(h));
     float R = uCone.z;
@@ -1288,40 +1381,58 @@ void main() {
     float dArc = within ? abs(r - R) : 1e3;
     bool inside = within && r <= R && q.x > 0.0;
     float sd = min(dSide, dArc) * (inside ? -1.0 : 1.0);
-    float fw = max(length(ex) + length(ey), 0.002) * 0.6;
-    float edge = 1.0 - smoothstep(fw * 0.7, fw * 1.6, abs(sd));
-    float wash = inside ? 0.09 : 0.0;
-    float flow = 0.0;
-    if (inside && uConeDir.w > 0.0) {
-      // arcs travelling in toward the apex
-      float k = fract(r * 2.2 + uTime * uConeDir.w);
-      flow = smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.1, 0.22, k)) * 0.22 * smoothstep(0.0, 0.6, r);
+    vec2 w2 = dArc < dSide ? q / max(r, 1e-4) : vec2(-e.y, e.x);
+    vec2 rn = f * w2.x + vec2(-f.y, f.x) * (w2.y * hand);
+    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
+    if (inside && uConeDir.w > 0.0 && pxMin < 0.05) {
+      float ang = atan(q.y * hand, max(q.x, 1e-4));
+      float run = r + uTime * uConeDir.w * 1.6;
+      float dust = vnoise(vec2(ang * 17.0 + 40.0, run * 1.3)) * vnoise(vec2(ang * 41.0 + 11.0, run * 2.1));
+      float thread = smoothstep(0.3, 0.62, dust) * smoothstep(0.05, 0.5, r) * (1.0 - smoothstep(0.75 * R, R, r));
+      col = mix(col, uSkyCol * 0.3 + vec3(0.7), uCone.w * thread * 0.3 * (1.0 - smoothstep(0.01, 0.05, pxMin)));
     }
-    col = mix(col, vec3(1.0), uCone.w * max(edge * 0.7, wash + flow));
+    // (the two sides run together at the nozzle: they begin a hand's breadth out from it)
+    col = rim(col, sd, rn, toLamp, fw, uCone.w * smoothstep(0.08, 0.4, r));
   }
 
-  // The Fan Remote's swath on the glaze. Before a gust: where it would land, outlined, washed in from
-  // where it touches down as far as the fan has come round, with chevrons the way it will run. While
-  // one blows: where it is landing, its front, and the ground still ahead of the front.
+  // The Fan Remote's swath on the glaze. Before a gust: where it would land, its rim and chevrons the way it will run, faint past
+  // where the fan has come round to. While one blows: the same ahead of its front, which rolls over the ground as a wave, a shade
+  // before it and light on its crest, the dust it stirred lying in lines behind.
   if (uGustDir.z > 0.0) {
     vec2 ab = gustFrame(cc);
     float a = ab.x;
     float b = ab.y;
     float L = uGust.w;
+    vec2 f = uGustDir.xy;
     vec2 q = vec2(abs(a - 0.5 * L) - 0.5 * L, abs(b) - uGust.z);
     float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-    float fw = max(length(ex) + length(ey), 0.002) * 0.6;
-    float edge = 1.0 - smoothstep(fw * 0.7, fw * 1.6, abs(sd));
+    vec2 w2 = q.x > q.y ? vec2(a < 0.5 * L ? -1.0 : 1.0, 0.0) : vec2(0.0, b < 0.0 ? -1.0 : 1.0);
+    vec2 rn = f * w2.x + vec2(-f.y, f.x) * w2.y;
+    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
     float inside = 1.0 - smoothstep(-fw, 0.0, sd);
     float front = uGustK.x;
     float ahead = front < 0.0 ? 1.0 : smoothstep(front - fw, front + fw, a);
     float washTo = uGustDir.w * L;
-    float wash = inside * ahead * 0.16 * (1.0 - smoothstep(washTo - fw, washTo + fw, a));
+    float ready = mix(1.0, 0.4, smoothstep(washTo - fw, washTo + fw, a));
     // chevrons every 3 m pointing on, drawn only where a pixel is narrow enough to show them
-    float cd = abs(fract((a + 0.6 * abs(b)) / 3.0) - 0.5) * 3.0 * 0.857;
-    float chev = inside * ahead * (1.0 - smoothstep(0.12, 0.12 + fw * 1.5, cd)) * 0.22 * (1.0 - smoothstep(0.25, 0.6, fw));
-    float band = front < 0.0 ? 0.0 : inside * (1.0 - smoothstep(0.4, 1.4, abs(a - front))) * 0.55;
-    col = mix(col, vec3(1.0), uGustDir.z * max(max(edge * 0.8, wash + chev), band));
+    vec2 cw2 = normalize(vec2(1.0, b < 0.0 ? -0.6 : 0.6));
+    vec2 cn = f * cw2.x + vec2(-f.y, f.x) * cw2.y;
+    float cfw = max(abs(dot(cn, ex)) + abs(dot(cn, ey)), 0.002);
+    float chev = inside * ahead * ready * (1.0 - smoothstep(0.2, 0.5, cfw));
+    if (chev > 0.0) {
+      // (each one broad groove, its dark side toward the player)
+      float cs = (fract((a + 0.6 * abs(b)) / 3.0) - 0.5) * 3.0 * 0.857;
+      col = rim(col, cs, cn, toLamp, max(cfw, 0.055), uGustDir.z * chev * 0.5);
+    }
+    col = rim(col, sd, rn, toLamp, fw * 1.3, uGustDir.z * ready * mix(1.0, ahead, step(0.0, front)));
+    if (front >= 0.0 && inside > 0.0 && a < front + 2.5 && a > front - 9.0) {
+      float x = a - front + 0.35 * (vnoise(vec2(b * 0.9, uTime * 3.0)) - 0.5);
+      float crest = exp(-(x + 0.25) * (x + 0.25) / 0.16);
+      float shadow = exp(-(x - 0.55) * (x - 0.55) / 0.22);
+      float wake = x < 0.0 ? exp(x / 2.2) * smoothstep(0.35, 0.75, vnoise(vec2(b * 5.0, a * 0.55))) : 0.0;
+      col *= 1.0 - inside * uGustDir.z * shadow * 0.45;
+      col = mix(col, uSkyCol * 0.2 + vec3(0.85, 0.82, 0.76), inside * uGustDir.z * min(crest * 0.55 + wake * 0.3, 0.7));
+    }
   }
 
   // The fan's reach round the feet, dashed, when the remote points beyond it (or at no glaze at all).
@@ -1330,10 +1441,9 @@ void main() {
     float rl = max(length(rd), 1e-5);
     vec2 rn = rd / rl;
     float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
-    float line = 1.0 - smoothstep(fw * 1.2, fw * 2.4, abs(rl - uGustReach.z));
     float k = fract(atan(rd.y, rd.x) * uGustReach.z / 1.6);
     float dash = smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.55, 0.63, k));
-    col = mix(col, vec3(1.0), uGustReach.w * line * dash);
+    col = rim(col, rl - uGustReach.z, rn, toLamp, fw * 1.3, uGustReach.w * dash);
   }
 
   // A faint dashed guide along the edge of the previous lane, fading away from the player.
@@ -1344,10 +1454,9 @@ void main() {
     float along = dot(d, f);
     vec2 nrm = vec2(-f.y, f.x);
     float fw = max(abs(dot(nrm, ex)) + abs(dot(nrm, ey)), 0.002);
-    float line = 1.0 - smoothstep(fw * 0.6, fw * 1.5, abs(across));
     float dash = smoothstep(0.1, 0.16, fract(along / 0.7)) * (1.0 - smoothstep(0.6, 0.66, fract(along / 0.7)));
     float near = 1.0 - smoothstep(8.0, 30.0, length(surfDelta(cc, uGuideS.zw)));
-    col = mix(col, vec3(1.0), uGuideS.x * line * dash * near);
+    col = rim(col, across, nrm, toLamp, fw * 0.8, uGuideS.x * dash * near);
   }
 
   col = applyFog(col, dist);
@@ -1435,13 +1544,12 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uStripDir: { value: new Vector4(1, 0, 0, 0) },
     uGuide: { value: new Vector4(0, 0, 1, 0) },
     uGuideS: { value: new Vector4(0, 0, 0, 0) },
-    uCone: { value: new Vector4(0, 0, 1, 0) },
-    uConeDir: { value: new Vector4(1, 0, 0.3, 0) },
     uGustReach: { value: new Vector4(0, 0, 20, 0) },
     uDrip: { value: dripTexture() },
     uCrumb: { value: crumbTexture() },
     uSpill: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 1, 1)) },
     uSpillK: { value: new Vector4(0, 0, 0, 0) },
+    uSpillT: { value: 0 },
     uDetail: { value: 1 },
     uAniso: { value: 3 },
   };

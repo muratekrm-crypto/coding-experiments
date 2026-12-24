@@ -200,6 +200,8 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     // (what waits for its turn to be made is in `making`, which every view has: it stands here once, under the first)
     /^renderer\.\w+(\.\w+)?\.making\.waiting\.\d+$/,
     /^renderer\.placed\.(inlets|posts|boxes)\.(room|corners|links|(at|shown)\.\d+)$/,
+    // (the candy in the nearest inlet and post is coloured anew where the next one stands in another zone)
+    /^renderer\.placed\.(inlet|post)\.(topping|corners)$/,
     /^renderer\.placed\.ants\.(fine|plain)\.((at|ahead|up)\.\d+|n)$/,
     /^renderer\.glazier\.(layers\.\d+|wide\.halves\.(split|count))$/,
     /^renderer\.party\.((solids|cloths)\.(ends\.\d+|up)|platesOld)$/,
@@ -210,11 +212,11 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     /^renderer\.(glazierPose|momentsFrame|eyeBack)\./,
     /^renderer\.placed\.(trailPos|trailAt|trailIdx)\.\d+$/,
   ],
-  ['lists read only as far as they are filled anew', /^renderer\.juice\.(tiles|srcs|near|restId|trail\.pts|sheens\.(pending|members))\.\d+$/],
+  ['lists read only as far as they are filled anew', /^renderer\.juice\.(tiles|srcs|near|restId|trail\.(pts|way)|sheens\.(pending|members))\.\d+$/],
   ['a wipe over the glaze: read only while it runs, and set as it starts', /^renderer\.juice\.sheens\.slots\.\d+\./],
   [
     'a gust and where it lands, a pour, a stroke, a ride between two places: read only while there is one, and set as it starts',
-    /^renderer\.(gustYaw|gustLeg\.\w+|gustFoot\.(u|v|yaw|len|fill)|fx\.streamWidth|hand\.(jabDur|dabDur)|seePoint\.\w+)$/,
+    /^renderer\.(gustYaw|gustLeg\.\w+|gustFoot\.(u|v|yaw|len|fill)|fx\.streamWidth|hand\.(jabDur|dabDur|linger)|seePoint\.\w+)$/,
     /^game\.(fanPlan\.\w+|view\.trip[UV])$/,
   ],
   ['a housefly: set as it comes in, and one found sitting may face any way', /^game\.fly\.(pose\.(u|v|h|heading|tilt)|f\.\w+|au|av|seed)$/],

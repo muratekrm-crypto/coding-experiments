@@ -12,8 +12,9 @@ import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { PLATE_HAND } from '../../src/content/ending.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
+import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ANTS_FINE, ANTS_PLAIN } from '../../src/render/ants.ts';
-import { MeshBuilder, type Pt } from '../../src/render/build.ts';
+import { MeshBuilder, linearRgb, type Pt } from '../../src/render/build.ts';
 import * as crew from '../../src/render/crewmodel.ts';
 import { handScale } from '../../src/render/ending.ts';
 import { PLATE_R, PLATE_Y } from '../../src/render/backdrop.ts';
@@ -27,6 +28,7 @@ import { verticalFov } from '../../src/render/renderer.ts';
 import { driverModel, wheelModel } from '../../src/render/staffmodel.ts';
 import { KINDS } from '../../src/render/surface.ts';
 import { NEAR_EYE, PART, SWARM_CAP } from '../../src/render/swarm.ts';
+import * as zipride from '../../src/render/zipride.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 
 const FULL_DECK = Math.max(...(CATALOG.find((c) => c.stat === 'deckWidth')!.values ?? []));
@@ -64,6 +66,9 @@ const MODELS: readonly (readonly [name: string, most: number, model: () => MeshB
   ['a colony farther off', 600, () => crew.colonyModel(false)],
   ["the flies' flag", 1_500, crew.flagModel],
   ["the zipline's tower", 1_400, () => crew.towerModel(3.2)],
+  ["the zipline's trolley and its strap", 1_900, zipride.trolleyModel],
+  ["a wheel of the zipline's trolley", 700, zipride.wheelModel],
+  ["the stretch of the zipline's cable near the rider", 7_800, zipride.cableModel],
   ['an ant close by', 260, () => crew.antModel(true).b],
   ['an ant farther off', 50, () => crew.antModel(false).b],
   ['a trained fly', 320, crew.flyModel],
@@ -72,6 +77,7 @@ const MODELS: readonly (readonly [name: string, most: number, model: () => MeshB
   ['its wings', 600, moments.flyWings],
   ['its wings in flight', 260, moments.wingBlur],
   ['a drop of coffee', 700, moments.dropModel],
+  ['the crown it throws up', 1_500, moments.crownModel],
   ['a droplet', 150, moments.dropletModel],
   ['the mug and the hand that lifts it', 32_000, mug],
   ['the hand that takes the plate', 34_000, plate],
@@ -95,6 +101,35 @@ const model = (name: string): MeshBuilder => {
   return b;
 };
 const triangles = (name: string): number => model(name).idx.length / 3;
+
+describe('the candy in the tubes and the domes', () => {
+  it("takes a topping's own colours, all of its pieces and nothing else, and can take another's after", () => {
+    for (const model of [crew.streamModel, crew.whirlModel]) {
+      const geo = model().geometry();
+      const col = geo.getAttribute('color');
+      const made = Float32Array.from(col.array);
+      const corners = crew.candyCorners(geo);
+      const share = corners.reduce((n, c) => n + (c >= 0 ? 1 : 0), 0) / corners.length;
+      expect(share).toBeGreaterThan(0.8);
+      for (const topping of [3, 7]) {
+        crew.dressCandy(geo, corners, topping);
+        const of = TOPPINGS[topping].variants.map((v) => linearRgb(v.color));
+        const seen = new Set<number>();
+        for (let i = 0; i < corners.length; i++) {
+          const c = [col.getX(i), col.getY(i), col.getZ(i)];
+          if (corners[i] < 0) expect(c).toEqual([made[i * 4], made[i * 4 + 1], made[i * 4 + 2]]);
+          else {
+            const k = of.findIndex((o) => Math.abs(o[0] - c[0]) + Math.abs(o[1] - c[1]) + Math.abs(o[2] - c[2]) < 1e-5);
+            expect(k).toBeGreaterThanOrEqual(0);
+            seen.add(k);
+          }
+          expect(col.getW(i)).toBe(made[i * 4 + 3]);
+        }
+        expect(seen.size).toBe(Math.min(8, of.length));
+      }
+    }
+  });
+});
 
 describe('what the machines, the crew, the moments and the party cost', () => {
   it('keeps each model to its triangles', () => {

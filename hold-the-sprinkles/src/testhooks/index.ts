@@ -448,6 +448,8 @@ export interface DriveResult {
 
 export interface SavingView {
   saves: number;
+  /** A save is under way, or another waits behind it. */
+  busy: boolean;
   /** The longest stretch of main-thread work in the last save, and over every save of this shift since it was opened. */
   lastBlockMs: number;
   longestBlockMs: number;
@@ -1487,7 +1489,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const sh = needShifts().shift();
       const w = sh.writer;
       if (!w) return null;
-      return { saves: w.saves, lastBlockMs: w.lastBlockMs, longestBlockMs: w.longestBlockMs, lastSavedAt: w.lastSavedAt, trouble: w.trouble, stored: w.stored, ticks: w.ticks(), logEntries: sh.log.entries.length };
+      return { saves: w.saves, busy: w.busy, lastBlockMs: w.lastBlockMs, longestBlockMs: w.longestBlockMs, lastSavedAt: w.lastSavedAt, trouble: w.trouble, stored: w.stored, ticks: w.ticks(), logEntries: sh.log.entries.length };
     },
     savePartsReady() {
       return needShifts().slots.pristine !== null;

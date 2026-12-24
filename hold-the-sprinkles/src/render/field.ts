@@ -47,6 +47,7 @@ import { linearRgb } from './build.ts';
 import { CAST } from './castmap.ts';
 import { MESH_U, MESH_V } from './donut.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
+import { MARKS } from './marks.ts';
 import { PATTERN_GLSL } from './pattern.ts';
 import { CANDY_GRANULES, CONTACT_GLSL, LOD_COUNT, TONED_GLSL, ballOf, buildCandyGeometry, buildSprinkleGeometry, groundOf, isThinShape, patternSpan, sugared, wholeSprinkle } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
@@ -160,6 +161,8 @@ centroid out vec3 vLocal;
 out float vPattern;
 out float vGlow;          // above nothing: a straggler that glows; below: in a shadow, by how much of the lamp's light is kept from it
 out float vGust;
+uniform vec4 uCone;       // the vac's cone (donut.ts): its nozzle (cell x, y), reach in metres, strength
+uniform vec4 uConeDir;    // its heading (cos, sin in metres along u, v), half its angle
 out vec3 vSheen;          // light a colour wave passing over the piece adds (glsl.ts SHEEN), as on the glaze
 #ifdef CANDY
 out float vSeed;
@@ -180,7 +183,7 @@ void main() {
   }
 #endif
   // In the Fan Remote's swath (and still ahead of a gust's front), as the glaze under it is drawn
-  // (donut.ts): the pieces along its rim and on its chevrons lit up, the rest paled where it is washed in.
+  // (donut.ts): the pieces along its rim and on its chevrons lit up, the rest as they are.
   vGust = 0.0;
   if (uGustDir.z > 0.0) {
     vec2 ab = gustFrame(at);
@@ -189,8 +192,22 @@ void main() {
       float rim = min(min(ab.x, L - ab.x), uGust.z - abs(ab.y));
       float chev = abs(fract((ab.x + 0.6 * abs(ab.y)) / 3.0) - 0.5) * 2.57;
       float washed = ab.x <= uGustDir.w * L ? 1.0 : 0.4;
-      float k = rim < 0.4 ? 1.0 : chev < 0.25 ? 0.75 * washed : 0.45 * washed;
+      float k = rim < 0.18 ? 0.5 * washed : chev < 0.2 ? 0.38 * washed : 0.0;
       vGust = min(1.0, uGustDir.z * 1.5) * k;
+    }
+  }
+  // The vac's cone, far off: there the pieces, seen flat, stand before the line pressed into the glaze between them, so those that lie on
+  // it take its light. (Near by the line itself is seen, and is finer.)
+  if (uCone.w > 0.0 && far > 5.0) {
+    vec2 d = sheenDelta(at, uCone.xy);
+    float r = length(d);
+    if (r < uCone.z + 0.4 && r > 1.0) {
+      float a = dot(d, uConeDir.xy);
+      float b = abs(uConeDir.x * d.y - uConeDir.y * d.x);
+      float side = b * cos(uConeDir.z) - a * sin(uConeDir.z);        // metres outside its nearer side
+      // (its far end lies across the way one looks, where a metre of ground is but a few pixels: a broader line there)
+      bool on = abs(r - uCone.z) < 0.013 * far ? side < 0.0 : abs(side) < 0.005 * far && r < uCone.z && a > 0.0;
+      if (on) vGust = max(vGust, min(uCone.w, 1.0) * 0.8 * smoothstep(5.0, 7.5, far));
     }
   }
   vec4 td = texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0);
@@ -199,7 +216,8 @@ void main() {
   vec2 held = castAt(off, far);
   vGlow = (flags & 4u) != 0u ? 1.0 : -held.r;
   vSheen = vec3(0.0);
-  if (uSheenN > 0) vSheen = sheenAt(at, uint(td.r * 255.0 + 0.5), (flags & 2u) != 0u, true);
+  vec3 wipe;
+  if (uSheenN > 0) vSheen = sheenAt(at, uint(td.r * 255.0 + 0.5), false, vec2(0.0), true, wipe);
   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
   float cr = cos(pl.rot), sr = sin(pl.rot);
   vec3 world;
@@ -279,6 +297,10 @@ vec3 candyFizz(vec3 n, int gi) {
 const FRAG = /* glsl */ `
 ${HEADER}
 ${LIGHTING}
+#ifdef IN_AIR
+const float AIR_UNDER = 0.55;     // how much of the light all round reaches its under side, against its top
+const float AIR_THROUGH = 0.14;
+#endif
 centroid in vec3 vN;
 centroid in float vTone;
 centroid in vec3 vWorld;
@@ -300,11 +322,18 @@ uniform float uGlow;
 uniform vec2 uSize;      // length and thickness of the piece, metres
 uniform float uSpan;     // the piece's extent along its length (model x), metres: what the patterns are laid out on
 uniform vec2 uBall;      // a ball's radius, or nothing
+#ifdef IN_AIR
+in vec3 vUp;
+#endif
 ${CANDY_GLSL}
 
 ${PATTERN_GLSL}
 ${CONTACT_GLSL}
 ${TONED_GLSL}
+#ifndef IN_AIR
+${MARKS}
+uniform vec4 uRimAt;     // the middle of the aim ring in the world, and its radius (0: none)
+#endif
 
 void main() {
   vec3 V = normalize(uCamPos - vWorld);
@@ -335,6 +364,14 @@ void main() {
   candyParts(n, V, uFinish, uFinish2, 1.0 + min(vGlow, 0.0), contactAt(vLocal.z / uSize.y, uFoot), rho, kd, kb, ks);
   vec3 col = albedo * kd + albedo * albedo * kb + ks;
   col += albedo * uGlow;
+#ifdef IN_AIR
+  // In the air (fx.ts) nothing touches it, so it has no foot in the shade: its under side is only turned away from the lamp and the room,
+  // and has the colour of the glaze thrown up at it instead; and what shines on its far side comes through a little.
+  vec3 upN = normalize(vUp);
+  float top = 0.5 + 0.5 * dot(n, upN);
+  col = (col - ks) * mix(AIR_UNDER, 1.0, top) + ks;
+  col += albedo * uGround.rgb * diffuseLight(upN) * (0.3 * (1.0 - top)) + albedo * albedo * uKeyCol * (AIR_THROUGH * max(-dot(n, uKeyDir), 0.0));
+#endif
 #ifdef CANDY
   col += candyFizz(n, gi);
 #endif
@@ -344,7 +381,14 @@ void main() {
   // a straggler lit from within: not shaded, as it gives light, and a little warmer
   col = mix(col, albedo * 1.1 + uStragglerCol * 0.3, max(vGlow, 0.0) * uStraggler.x);
   // in the Fan Remote's swath: lit toward white, as the glaze under it is (donut.ts)
-  col = mix(col, vec3(1.0), vGust * 0.85);
+  col = mix(col, vec3(1.0, 0.94, 0.84), vGust * 0.85);
+#ifndef IN_AIR
+  // the tool's ring where it runs over pieces: the same rim as on the glaze between them
+  if (uRimAt.w > 0.0) {
+    float rl = length(vWorld - uRimAt.xyz);
+    if (abs(rl - uRimAt.w) < 0.06) col = rim(col, rl - uRimAt.w, vec2(0.0), vec2(0.0), 0.002 * length(uCamPos - vWorld), 0.8);
+  }
+#endif
   col = applyFog(col, length(uCamPos - vWorld));
   col = mix(col, uFlat.rgb, uFlat.a);
   fragColor = finalize(col);

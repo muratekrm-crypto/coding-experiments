@@ -42,7 +42,7 @@ function donut(q: CamPose, view: ViewShape): [number, number, number, number] {
   return e;
 }
 
-const SIZES = [[1280, 800], [1280, 720], [1920, 1080], [1024, 768], [800, 1000], [2560, 1080], [3440, 1440]] as const;
+const SIZES = [[1280, 800], [1280, 720], [1536, 730], [1366, 640], [1920, 1080], [1024, 768], [800, 1000], [2560, 1080], [3440, 1440]] as const;
 
 describe('the picture behind the title', () => {
   it('is the donut: at least half as wide as the picture, and all of it across, in every window and field of view', () => {
@@ -52,14 +52,16 @@ describe('the picture behind the title', () => {
           const view = viewOf(w, h, fov);
           const q = newPose();
           titleCamera(t, false, view, q);
-          const [left, right, , top] = donut(q, view);
+          const [left, right, bottom, top] = donut(q, view);
           const name = `${w} x ${h}, ${fov} degrees, ${t} s`;
           // (of a window wider than 16:9, half of the 16:9 in its middle: half of all of it would leave no room above and below)
           expect(((right - left) / 2) * Math.max(1, w / h / (16 / 9)), name).toBeGreaterThanOrEqual(0.5);
           expect(left, name).toBeGreaterThan(-1);
           expect(right, name).toBeLessThan(1.02);
-          // its far side and what waits behind it are in the upper half
+          // its far side and what waits behind it are in the upper half, and the time cards along the foot cover none of it
+          // (where they stand in the page: tests/e2e/title.spec.ts)
           expect(top, name).toBeLessThan(0.75);
+          expect(bottom, name).toBeGreaterThan(w / h < TITLE_SHOT.besideFrom ? -0.2 : -0.73);
         }
   });
 

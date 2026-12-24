@@ -36,7 +36,7 @@ export const SHEEN_WAVE = 3;
  */
 export const GLOSS_COLOUR: readonly [number, number, number] = [1, 0.95, 0.84];
 export const WAVE_COLOUR: readonly [number, number, number] = [1, 0.78, 0.36];
-export const TILE_GLOSS = 0.22;
+export const TILE_GLOSS = 0.5;
 export const ZONE_GLOSS = 0.08;
 export const WAVE_LIGHT = 0.09;
 export const SHEEN_CALM = 0.6;

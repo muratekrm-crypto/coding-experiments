@@ -259,7 +259,9 @@ test('the heap after a second half hour of late game is within 10% of the heap a
   /** What is alive on the page after a full collection: its objects, and the buffers its typed arrays stand on (the masks, the textures' bytes). */
   const heap = async (): Promise<{ objects: number; buffers: number; nodes: number; textures: number; geometries: number }> => {
     // half an hour is played in one go, so what the page does between its frames is still waiting then: an autosave with
-    // its copy of the sprinkles (8 MB, let go of part by part), a stretch of the music. Let it finish.
+    // its copy of the sprinkles (8 MB, let go of part by part) and the next one behind it, a stretch of the music. Let it
+    // finish. (On a busy machine two saves take longer than any fixed wait: four seconds once caught 12.7 MB of them.)
+    await page.waitForFunction(() => !window.__hts!.saving()?.busy, undefined, { timeout: 120_000 });
     await page.waitForTimeout(4000);
     await cdp.send('HeapProfiler.collectGarbage');
     await page.waitForTimeout(500);

@@ -8391,6 +8391,12 @@ Numbered, newest last. One or two sentences of reasoning each.
     on its plate, at least half as wide as the picture, with the customer and the window behind it. No wash:
     every word stands on a sign, a card or a slip of its own, the three time cards along the foot. The
     camera drifts by 0.035 rad at most in 150 s and stands still with reduced motion.
+  - *In a wide window* the camera stood the nearer the wider the window, until the time cards covered the
+    front of the donut: 48 px of it at 1280 x 720, more in a browser's low wide window. Since 2026-12-24
+    (main session) it comes no nearer than in a window of 1.65 to 1, and looks down just so far that the
+    donut stands on the cards' upper edge (`foot` in `src/content/title.ts`). `tests/e2e/title.spec.ts` 'the
+    menu, the time cards and the language switch leave the whole donut to be seen, in windows of every
+    common shape' fails on the old camera.
   - *Whose donut.* The one Continue opens, as far as it is and at its hour; its save is read and never
     opened or written. With no shift saved an untouched donut stands there at closing time, the best of the
     four lights. It stands there for a Second Helping too, on a freshly opened page: that one's sprinkles
@@ -8420,3 +8426,74 @@ Numbered, newest last. One or two sentences of reasoning each.
     plate and the customer in the picture in every window; no jerk, no roll, through nothing),
     `tests/e2e/title.spec.ts`, `coldopen.spec.ts`, `ending.spec.ts` and `comfort.spec.ts`. Pictures before
     and after in `docs/screenshots/m7/pictures/`.
+- **D517. Four browser tests that read something else than they were there for (M7, main session,
+  2026-12-24; TECH-049, VER-042; adds to D453, D471 and D486).**
+  - *The memory test* reads the heap once the autosaves are written. On the tree with M7-24 the budget test
+    'the heap after a second half hour of late game is within 10% of the heap after the first' failed by a
+    hair: at its third opening 135.0 MB of buffers against 122.3, 10.003% more.
+  - *Why.* No leak: an autosave not yet written. Half an hour played in one call leaves two saves in hand,
+    each with its copy of the regions that changed; the test then waited four seconds, but with software
+    graphics the page can be behind with its drawing for up to two minutes, and the saves are written
+    between frames. Measured on Low: after three minutes of play 116.7 MB with one save written, 107.0 MB
+    half a second later with all of them written, and no change for twenty seconds more; the same shift
+    opened four times in a row 105.3, 107.0, 107.0 and 107.0 MB (the first step is the party's models, made
+    once).
+  - *So* the save writer says whether it is busy (`SlotWriter.busy`, `busy` in the hook `saving()`), and the
+    test waits for that and then reads. The limit of 10% stands as it was.
+  - *The two pictures that must be alike* (`tests/e2e/paint.spec.ts`: a page that paints only when it is
+    looked at against one that paints all along) differed by 87 pixels on Low and 336 on High, a strip under
+    the Pass seen from afar. The shadows on the glaze (D513) are a picture the game draws for itself and
+    keeps, and the last look drew the room's and table 7's again and not that one. It does now
+    (`Renderer.repaint`); no pixel differs. The game itself always drew it.
+  - *The marble* (`tests/e2e/reflections.spec.ts`: no net of bright lines on a small round thing) read 9.3
+    levels where 8 are allowed. No fault: since D515 its glass is made of ribbons with clean edges, and the
+    patch the test looked at lay over one of them. It looks inside one ribbon now: 4.3 levels, and 11.7 in a
+    scratch build whose reflections are taken as sharp as they can be. The limit is as it was.
+  - *The pointer* (`toy.lock.spec.ts`): the browser has the lock a moment before the page is told of it, so
+    the last look waits for the page to say so, as the first one in the same test did already.
+- **D518. The aim marks are rims pressed into the glaze (M7, job M7-27, 2026-12-23; ART-010, CMF-034).**
+  - *Why.* The marks that show where a tool will work were thin white lines, which vanished on the pale
+    frostings, and the pale wash inside them hid the very candy being aimed at.
+  - *What.* One family (`src/render/marks.ts`): a rim pressed into the glaze, its broad soft side in shade
+    in the glaze's own colour, its narrow lip lit by the lamp. Where a tool's ring runs over pieces, the
+    same rim is drawn on them. The high-contrast reticle is stronger and wider.
+  - *Decided against.* A dark side of one fixed depth: 9.9 ΔE from the cream frosting.
+  - *Held by* `tests/rules/look.test.ts`: every mark is 12 ΔE or more from every frosting and from its
+    cleaned glaze, at every time of day.
+- **D519. Far off, the candy carries the crumb vac's line (M7, job M7-27, 2026-12-24).**
+  - *Why.* On High and Medium real pieces stand 8 to 13 m away and hide a line pressed into the glaze, so
+    the far end of the vac's reach was not to be seen.
+  - *What.* Beyond some 6 m the pieces on the cone's line take its light, worked out once a corner in the
+    pieces' own shader, and the far end is drawn broader. Looked at in pictures on High; no test holds it.
+- **D520. Wet glaze is deeper in colour, not paler (M7, job M7-27, 2026-12-23; JUICE-003; replaces the look
+  of D400's trail).**
+  - *Why.* The pale shine a brush left behind looked like mist on the glaze.
+  - *What.* The glaze's own colour deepens where it is wet, the room's bright things stand in it, and the
+    brush's strokes (or the blade's band) level out as it dries.
+  - *Decided against.* A weaker version, 1.1 ΔE from dry glaze: not seen.
+  - *A test that asks the opposite now.* `tests/e2e/juice.spec.ts` asked for wet glaze to be brighter than
+    dry, which was the old look; it asks for more than 2.3 ΔE and a richer colour. Measured: 3.3 and 3.1.
+- **D521. A tile's wipe is a band that crosses its dish (M7, job M7-27, 2026-12-23; JUICE-007).**
+  - *The fault.* The band of light bent so much with the glaze that a cleared tile's hollow floor lit all at
+    once, a pale square with hard edges.
+  - *What.* It bends about a seventh as much and ends softly over the finished ground beside it.
+  - *Measured* as an edge: a step at the tile's border that is sharper than the light on either side of it,
+    2.5 grey levels at most. 1.9 now, 10.4 before among candy and 8.4 among finished tiles. *Decided
+    against:* any step across a border, for the band itself is a step.
+  - *Held by* the two gloss-wipe tests of `tests/e2e/effects.spec.ts`.
+- **D522. Only tiles finished within 5 m of the player stay wet (M7, job M7-27, 2026-12-24; adds to D457).**
+  - *Why.* The glaze's shader looks for wet places inside one circle round all of them. With tiles up to 14
+    m off in it, a view over wet frosting cost 497 ms where it had cost 375 (drawn in software).
+  - *What.* 5 m (`WET_RANGE`, `src/render/juice.ts`), beyond which the shine is not made out: 362 ms against
+    352. No test holds the figure; the comment beside it says what it is for.
+- **D523. The zipline is hung from (M7, job M7-27, 2026-12-23).**
+  - *Why.* On the way down it the cable was a bare grey wedge across the view.
+  - *What.* A cable twisted of three strands; the trolley's two wheels and a strap at the edge of the view;
+    the eye under the cable and to the left of it (`src/render/zipride.ts`).
+  - *Held by* `tests/rules/crewmodels.test.ts` for the size of the models only.
+- **D524. Tubes and domes carry their zone's candy (M7, job M7-27, 2026-12-23).**
+  - *What.* The candy that runs through an inlet's tube and lies under a post's dome has the colours of the
+    topping of the zone it stands in. It is coloured again when the zone changes, so no shader and no draw
+    call was added.
+  - *Held by* `tests/rules/crewmodels.test.ts` 'takes a topping's own colours, all of its pieces and nothing
+    else'.
