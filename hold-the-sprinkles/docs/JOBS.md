@@ -337,8 +337,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `tests/e2e/language.spec.ts` finds words left in the old language after a change of language, on the
   display and on every screen (D353); a pseudo-locale can use the same scan. Notes from M6-20: `fullHud` now
   puts up the widest sales slip too (D359), and `PIECES` names it. Pictures of all 18 screens at 1280 x 800
-  with the new counter and key tags are in `docs/screenshots/m6/diner/interface/`; the pictures in
-  `docs/screenshots/m6/layout/` and older folders show the old counter and buttons. At 150% text in 1280 x
+  with the new counter and key tags are in `docs/screenshots/m6/diner/interface/`; the pictures in older
+  folders show the old counter and buttons. At 150% text in 1280 x
   720 the money pop under the wages covers the stars plate (older than M6-20; now only tips, the drip, finds
   and a pour with no room for the slip pop there): the layout check does not stage the pop. In
   `layoutkit.ts`, `openAway` fails ("no away receipt") once the in-game settings screen has been opened:

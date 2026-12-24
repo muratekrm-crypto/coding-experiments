@@ -1056,6 +1056,15 @@ the work does not wait for the answer.
   order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to
   D510), M7-23 (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527), M7-31 (D529 to D531)
   and M7-30 (D537, D552 and D553).
+- 2026-12-24, about 20:30 UTC (main session, M7-6 begun): the gallery's thirteen pictures and the layout's
+  thirteen were taken anew from the finished game and looked at, and the two other engines tried with it:
+  the whole shift replayed in Firefox 162 and WebKitGTK 2.52 with the same state after all 27 parts, 36
+  views each, a real mouse, the shipped build (TECH-006, KNOWN_ISSUES section 4). The strict shader test
+  found nothing in its 18 views on High and on Low. Three of the gallery's scenes had to be staged again
+  (`tests/e2e/gallery.spec.ts`): the fixtures move with every change to prices, so a scene now takes a tube
+  inlet from elsewhere where none is free, waits for the fuse, and looks for gold leaf where some is left.
+  The display at 100% is pictured by the screenshot matrix alone (D461), so its eight old pictures in
+  `docs/screenshots/m6/layout/` are gone. Next: `npm ci && npm run verify` from a clean clone.
 - Committed 2026-12-24 at about 19:43 UTC: the colour-blind marks (main session, D556). What D552 had done
   to them mended the far view and spoiled the near one. They are painted at their own width again, and the
   two faults behind it are mended: the blur over a pixel counted what lies past a piece's ends, and the far

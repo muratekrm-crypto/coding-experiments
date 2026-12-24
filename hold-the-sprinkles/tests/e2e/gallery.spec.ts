@@ -194,9 +194,14 @@ const FIND = `
   h.overlay('none');
   const [fu, fv] = h.findsView(${MARBLE}).lies;
   must(h.state().finds[${MARBLE}] === 0, 'the marble has been found');
-  // the free tube inlet goes down a little way off, so that the pouch has somewhere to go
+  // a tube inlet goes down a little way off, so that the pouch has somewhere to go: a free one, or else the one farthest off
   h.teleport(fu + 14 / ring(fv), fv);
-  must(h.command({ t: 'place', kind: 'inlet', u: h.state().player.u, v: h.state().player.v }), 'the inlet was refused');
+  const here = { kind: 'inlet', u: h.state().player.u, v: h.state().player.v };
+  const inlets = h.inletsAt();
+  const far = (i) => Math.abs(Math.atan2(Math.sin(i[0] - fu), Math.cos(i[0] - fu)));
+  let index = -1;
+  for (let k = 0; k < inlets.length; k++) if (inlets[k][2] === 1 && (index < 0 || far(inlets[k]) > far(inlets[index]))) index = k;
+  must(h.command({ t: 'place', ...here }) || (index >= 0 && h.command({ t: 'move', index, ...here })), 'the inlet was refused');
   h.teleport(fu + 1.5 / ring(fv), fv);
   must(h.command({ t: 'tool', tool: 1 }), 'no brush');
   // the brush round and round over the spot, wider as it goes, until the marble lies bare and a little longer
@@ -243,9 +248,10 @@ const CHAIN = `
   const taken = h.state().plucked;
   for (let i = 0; i < 60 && h.state().plucked === taken; i++) h.play(1, { yaw: c.yaw, aimYaw: c.yaw, aimPitch: c.pitch, buttons: ${BTN_USE} }, 1 / 60);
   must(h.state().plucked !== taken, 'the piece was not plucked');
-  // a fifth of a second on, the eyes on the fuse as it runs down the vein
+  // a fifth to a half of a second on, fifteen of them bursting, the eyes on the fuse as it runs down the vein
   h.look(c.yaw - 0.2, c.pitch + 0.17);
   h.advance(0.2, 60, { drawEvery: 3 });
+  for (let i = 0; i < 6 && h.candyView().bursts < 15; i++) h.advance(0.05, 60, { drawEvery: 3 });
   must(h.candyView().bursts >= 15, 'the chain is out');`;
 
 /** Three hours in, nine seconds of driving in the coconut, the driver's view turned back over the lane. */
@@ -298,7 +304,7 @@ const DUSK = `
   h.advance(1, 5);
   must(h.render().daylight === ${DAYLIGHT.length - 1}, 'not the closing light: ' + h.render().daylight);`;
 
-/** Last Call, come by the crew's own work: six seconds in, by a patch of gold leaf that is left, the customer and the neon donut behind it. */
+/** Last Call, come by the crew's own work: five seconds in, on the gold leaf that is left, the customer behind its beacons. */
 const LAST_CALL = `
   h.fixture('lastCall');
   h.overlay('none');
@@ -307,12 +313,12 @@ const LAST_CALL = `
   must(h.state().lastCall >= 0, 'Last Call did not begin');
   must(h.command({ t: 'place', kind: 'flag', u: h.state().player.u, v: h.state().player.v }), 'the flag was refused');
   h.advance(4.5, 10, { drawEvery: 1000 });
-  // of the patches still left hereabouts the one with the most on it, three metres ahead
-  const patch = h.left(6000).rows.filter((r) => r.zone === 10 && Math.abs(r.u - ${136.4 * DEG}) < ${7 * DEG} && Math.abs(r.v) < ${12 * DEG}).sort((a, b) => b.left - a.left)[0];
+  // of the patches still left hereabouts the one with the most on it, six metres ahead
+  const patch = h.left(6000).rows.filter((r) => r.zone === 10 && Math.abs(r.u - ${218 * DEG}) < ${7 * DEG} && Math.abs(r.v - ${2 * DEG}) < ${12 * DEG}).sort((a, b) => b.left - a.left)[0];
   must(patch, 'no patch left there');
-  h.teleport(patch.u - ${3 * Math.cos(41 * DEG)} / (${R_MAJOR} + ${R_TUBE} * Math.sin(patch.v)), patch.v - ${3 * Math.sin(41 * DEG)} / ${R_TUBE});
-  h.look(${41 * DEG}, -0.12);
-  h.advance(1.4, 5);
+  h.teleport(patch.u - ${6 * Math.cos(135 * DEG)} / (${R_MAJOR} + ${R_TUBE} * Math.sin(patch.v)), patch.v - ${6 * Math.sin(135 * DEG)} / ${R_TUBE});
+  h.look(${135 * DEG}, -0.03);
+  h.advance(0.2, 10);
   // the crew goes on eating what is left: this patch is still here now
   const near = h.left(1).rows[0];
   must(near.dist < 5 && near.left > 100, 'nothing left close by: ' + JSON.stringify(near));

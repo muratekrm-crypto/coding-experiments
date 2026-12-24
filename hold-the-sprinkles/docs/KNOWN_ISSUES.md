@@ -196,11 +196,15 @@ long drip (D553).
   in software.
 - **A lost picture** (the graphics driver starts again, or the browser takes the graphics away) is only ever
   simulated in the tests. A real one, one while the donut is being made, and phones were not tried (D441).
-- **Browsers.** Every automated test runs in Chromium. On 2026-12-23 Firefox 162.0.2 and WebKitGTK 2.52.6
-  (Safari's engine) were tried by hand: the reference player's whole first shift, replayed, came to the same state
-  as in Node after each of its 27 ten-minute parts; the shipped build plays in both; six and five sprinkles were
-  plucked with a real mouse (D480, D481). Not tried: Safari itself; sound and a gamepad in either; any browser on
-  a real graphics card; a key let go while Cmd is held on a Mac (`docs/JOBS.md`, M7-13).
+- **Browsers.** Every automated test runs in Chromium. On 2026-12-24 Firefox 162.0.2 and WebKitGTK 2.52.6
+  (Safari's engine) were tried by hand with the finished game (ab373706): the reference player's whole first
+  shift, replayed, came to the same state as in Node after each of its 27 ten-minute parts; the shipped
+  build starts, plays, opens the Supply Locker, takes a break and goes on after a reload in both; five and
+  six sprinkles were plucked with a real mouse; and 36 views on High, Medium and Low look as they do in
+  Chromium, with not a word on the console (D480, D481). Where they differ it is by the grain of single
+  pixels, and on WebKit's title by words and cards that sit a pixel or two off. Not tried: Safari itself;
+  sound and a gamepad in either; any browser on a real graphics card; a key let go while Cmd is held on a
+  Mac (`docs/JOBS.md`, M7-13).
 - **Slopes.** On ground at 45 degrees the lowest contrasts are 20.8 for a piece, 30.1 for a zone's mean and 10.8
   for cleaned glaze, against margins of 20, 30 and 10; no test holds them there (D282).
 - **Two figures of the brief's field notes were taken as given**, not measured: about 20 microseconds an instance,
