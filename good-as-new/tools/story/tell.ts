@@ -7,15 +7,16 @@ import type { Beat, Speech } from '../../src/story/index.ts';
 
 /** Those the reader has met. For everybody else there is a name, and no guess. */
 const HE: ReadonlySet<PersonId> = new Set(['sabri', 'hayri', 'fikret', 'seref', 'cengiz']);
-/** Seconds before the same movement is worth a sentence again. */
-const AGAIN = 400;
-/** And before it is worth one in other words. */
+/** Seconds before the same movement is worth one in other words. */
 const SOON = 45;
+/** Somebody asks what they are doing, and they are doing what has been told. */
+const STILL = ['{who} is still at it.', '{who} has not finished with that yet.', '{who} is where {who} was a moment ago.', 'Nothing new about {who}.'] as const;
 export const cap = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 export class Teller {
   /** Whom the last sentence was about, and how often each act has been told. */
   #last: PersonId | null = null;
+  #day = 0;
   readonly #count: Record<string, number>;
   readonly #name: (who: PersonId) => string;
   /** "Şeref, from the tea house", once, and nothing after that. */
@@ -27,7 +28,17 @@ export class Teller {
     this.#count = count;
   }
 
-  /** What one sees. Something done twice is told in other words. */
+  /** The day the next sentences are about. What was told yesterday may be told again. */
+  day(day: number): void { this.#day = day; }
+
+  /** Whether that has been told today. From now on it has. */
+  #known(text: string): boolean {
+    const known = this.#count[`today ${text}`] === this.#day;
+    this.#count[`today ${text}`] = this.#day;
+    return known;
+  }
+
+  /** What one sees. Something done twice is told in other words, and where there are none it isn't told. */
   act(who: PersonId, does: ActId, owner: PersonId | null, at: number, asked = false): string {
     const { sees, row, pose } = ACTS[does];
     // Somebody sits. One says so once.
@@ -36,7 +47,11 @@ export class Teller {
     if (!asked && at - (this.#count[told] ?? -Infinity) < SOON) return '';
     this.#count[told] = at;
     const n = this.#count[does] = (this.#count[does] ?? 0) + 1;
-    const text = row === undefined ? sees[(n - 1) % sees.length]! : named(SCENES[row].note);
+    let text: string = row === undefined ? sees[(n - 1) % sees.length]! : named(SCENES[row].note);
+    if (this.#known(text)) {
+      if (!asked) return '';
+      text = STILL[(this.#count['still'] = (this.#count['still'] ?? -1) + 1) % STILL.length]!;
+    }
     const same = this.#last === who && HE.has(who);
     this.#last = who;
     return cap(text.replaceAll("{who}'s", same ? 'his' : `${this.#name(who)}'s`).replace('{who}', () => (same ? 'he' : HE.has(who) ? this.#first(who) : this.#name(who))).replaceAll('{who}', HE.has(who) ? 'he' : this.#name(who))
@@ -49,8 +64,7 @@ export class Teller {
     this.#last = who;
     // What the rules see somebody do, and what one has just seen him do, is one and the same.
     const same = acted?.type === 'act' && acted.who === who && acted.at === since;
-    const again = seen !== undefined && since - (this.#count[`at ${seen}`] ?? -Infinity) < AGAIN;
-    if (seen !== undefined) this.#count[`at ${seen}`] = since;
+    const again = seen !== undefined && this.#known(seen);
     return [
       ...(seen === undefined || same || again ? [] : [cap(seen)]),
       ...(bubbles.length === 0 ? [] : [how === 'chalk' ? `On the floor, in chalk: ${said}` : `${cap(name)}${mood === 'plain' || mood === 'loud' ? '' : `, ${ADVERB[mood]}`}: "${said}"`]),

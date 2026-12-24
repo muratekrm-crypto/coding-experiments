@@ -28,6 +28,7 @@ export const evening: readonly Scene[] = [
       {
         name: 'a word', does: [
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'nothing', says: ['sabri.plain.2', 'sabri.plain.8', 'sabri.plain.5'] },
+          { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'hands', says: ['sabri.plain.8', 'sabri.plain.5'], if: { played: 'the last car has gone', day: 'before' } },
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'street', says: 'sabri.evening.1', if: { all: [today('new'), { is: 'last', of: ['squeals', 'whines', 'limps'] }] } },
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'you', says: 'sabri.evening.5', if: today('dear') },
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'you', says: 'sabri.evening.3', if: today('free') },
@@ -64,7 +65,7 @@ export const evening: readonly Scene[] = [
     ],
   },
   {
-    id: 'the shutter comes down', about: 'the street goes out, from the top', rank: 'visit', cast: ['shop'], again: 'day', keeps: 40, on: { on: 'you.pulls' }, if: { all: [{ is: 'open' }, { is: 'number', of: 1 }, { not: { is: 'stage', of: 'haggle' } }] },
+    id: 'the shutter comes down', about: 'the street goes out, from the top', rank: 'visit', cast: ['shop', 'sabri'], again: 'day', keeps: 40, on: { on: 'you.pulls' }, if: { all: [{ is: 'open' }, { is: 'number', of: 1 }, { not: { is: 'stage', of: 'haggle' } }] },
     steps: [
       { name: 'wait for him', until: { any: [{ on: 'day.closed' }, { not: { played: 'the last car has gone', within: 400 } }, { played: 'sabri.shows rod' }, { played: 'sabri.sets rod' }, { played: 'sabri.goes home' }, { after: 25 }] } },
       // Nobody stays behind in the dark. Whoever is still here goes first.

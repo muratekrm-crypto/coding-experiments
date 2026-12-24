@@ -826,7 +826,8 @@ export class Director {
   #chats(): void {
     const { story, facts } = this;
     const { mouth, you } = story;
-    if (mouth.now !== null || mouth.turns.length > 0 || facts.loud || this.hushed || facts.shakes > 0 && facts.stage === 'haggle') return;
+    // Whoever has just been shown in says first what they have come for.
+    if (mouth.now !== null || mouth.turns.length > 0 || story.orders.length > 0 || facts.loud || this.hushed || facts.shakes > 0 && facts.stage === 'haggle') return;
     if (facts.silent < SMALL.reason) return;
     const key = `${you.job}`;
     const said = mouth.small[key] ?? 0;

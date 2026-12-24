@@ -29,7 +29,7 @@ const sabri: readonly Habit[] = [
   { who: 'sabri', does: 'sabri.post', at: ['post'], if: quiet, looks: 'street', rest: 480 },
   { who: 'sabri', does: 'sabri.tarp', at: ['tarp'], if: { all: [quiet, nobodyWorks, { not: { played: 'sabri.asks tarp', day: 'today' } }] }, rest: 1500, pull: 0.8 },
   { who: 'sabri', does: 'sabri.cat', at: ['stool'], if: { all: [quiet, { is: 'hour', of: { min: 9 } }] }, looks: 'nothing', rest: 2600, pull: 0.8 },
-  { who: 'sabri', does: 'sabri.lunch', at: ['his bench'], if: { is: 'hour', of: [12, 13] }, rest: 9000, pull: 6 },
+  { who: 'sabri', does: 'sabri.lunch', at: ['his bench'], if: { all: [{ is: 'hour', of: [12, 13] }, { not: { any: [{ played: 'sabri.beans', day: 'today' }, { played: 'sabri.soup', day: 'today' }] } }] }, rest: 9000, pull: 6 },
   { who: 'sabri', does: 'sabri.chews', at: ['stool'], if: { all: [{ played: 'sabri.lunch', within: 300 }, youWork] }, looks: 'hands', rest: 9000, pull: 8 },
   { who: 'sabri', does: 'sabri.dust', at: ['you'], if: { all: [quiet, { is: 'idle', of: { min: 20 } }] }, looks: 'you', rest: 2600 },
   { who: 'sabri', does: 'sabri.lips', at: ['stool'], if: { all: [quiet, theirs, { is: 'silent', of: { max: 10 } }] }, looks: 'owner', rest: 700, pull: 2 },

@@ -2,6 +2,7 @@
 import type { Thing } from '../../src/content/story/index.ts';
 import type { PersonId } from '../../src/sim/index.ts';
 import type { Stage } from './stage.ts';
+import { cap } from './tell.ts';
 
 const WHO: readonly (readonly [RegExp, PersonId])[] = [[/\b(sabri|old man|usta)\b/, 'sabri'], [/\b(hayri|bey|teacher|hat)\b/, 'hayri'], [/\b(fikret|taxi driver)\b/, 'fikret'], [/\b(seref|şeref|tea man)\b/, 'seref']];
 const meant = (line: string): PersonId | null => WHO.find(([word]) => word.test(line))?.[1] ?? null;
@@ -10,6 +11,32 @@ const meant = (line: string): PersonId | null => WHO.find(([word]) => word.test(
 const JUST_UP = 20;
 /** Minutes on the wall for every time you do nothing. */
 const WAITS = 5;
+
+/** Whoever is out there and does something that one can do out there. Null: for that one has to be in here. */
+export function outside(line: string, stage: Stage): string | null {
+  const text = line.toLowerCase().replace(/[.!?]+$/, '').trim();
+  const { shop, director } = stage;
+  const who = meant(text);
+  const { bench } = shop;
+  if (/^(come|go|walk|step|turn) (back|in|inside|home)\b|^(back|in|return)$/.test(text)) return stage.goesIn();
+  if (/^(go|step|walk|get) (out|outside)\b|^(stay|leave|wait) (out|outside|out here|there)?$/.test(text)) return 'You are out there already.';
+  if (who !== null && /^(run|go|walk|hurry|follow|call|shout|wave|look)\b/.test(text)) {
+    const at = director.people.find((one) => one.who === who)?.at;
+    if (at === undefined || at === 'away') {
+      stage.pass(6);
+      return bench.say('after them', 'You get as far as the corner. From there one sees a great many cars, and not that one.', 'At the corner you stop. Nobody turns round.');
+    }
+  }
+  if (/^(look|watch|listen)\b/.test(text)) {
+    stage.pass(3);
+    return bench.say('from out here', 'From out here it is a gate with a lamp in it, and over it a sign: GOOD AS NEW.', 'The street goes on to both sides. On one of them there is a tea house.', 'Somebody looks at you as one looks at somebody who has left the tap running.');
+  }
+  if (/^(go|walk|run|step|stroll|continue|cross|wander|turn|head|follow)\b/.test(text) && !/\b(engine|car|pit|bench|wheel|shop|sabri|front|under)\b/.test(text)) {
+    stage.pass(8);
+    return bench.say('further', 'You go as far as the corner. One can still read your sign from there, and so one goes back a little.', 'Past the tea house, and past a shop with nothing but buttons in it. Then you are in front of number fourteen again.', 'Once round the block. It is a small block.');
+  }
+  return null;
+}
 
 /** What comes of it is for the director to say. Null: it is about the car, or about the day. */
 export function typed(line: string, stage: Stage): string | null {
@@ -23,7 +50,14 @@ export function typed(line: string, stage: Stage): string | null {
     return /^(again|once|begin)/.test(text) ? 'Once more, then. (A new game: new.)' : 'The street is still there in the morning. (This is where the slice ends.)';
   }
 
-  if (/\b(chain|shutter)\b|^(open|open up|close|close up|lock up|pull)$/.test(text) && !/look/.test(text)) {
+  const raps = /^(rap|knock|tap|bang|hammer|drum)\b/.test(text);
+  // Behind a shutter that is down one can only knock, and be heard.
+  if (day !== 'open' && (raps || /^(shout|call|yell|say|hello|good morning|whistle|cough)\b/.test(text))) {
+    stage.you({ type: 'you.raps' });
+    stage.pass(4);
+    return raps ? 'You knock on the shutter, from inside. It is a good deal louder than you had meant it.' : 'You say something to the shutter, from inside. It rattles.';
+  }
+  if (/\b(chain|shutter)\b|^(open|open up|close|close up|lock up|pull)$/.test(text) && !/look/.test(text) && !raps) {
     if (day === 'over') return '';
     if (day === 'open') {
       if ((/\b(open|up)\b/.test(text) && !/close|lock/.test(text)) || director.story.now - (director.story.acts['shop.up'] ?? 0) < JUST_UP) return 'It is up.';
@@ -70,19 +104,16 @@ export function typed(line: string, stage: Stage): string | null {
     stage.pass(3);
     return now;
   }
-  if (/^(go|step|walk) (out|outside|into the street|away|for a walk)\b|^leave( the shop)?$/.test(text)) {
+  if (/^(go|step|walk|run|hurry) (out|outside|into the street|away|for a walk|(down|up|along) the street)\b|^leave( the shop)?$/.test(text) || (who !== null && /^(run|hurry|go|walk) after\b/.test(text))) {
     if (shop.bench.job?.stage === 'haggle') return 'There is a hand in yours. (hold, give, clap on theirs, or: let go)';
     stage.you({ type: 'you.leaves' });
+    if (who !== null) return outside(line, stage) ?? '';
     stage.pass(9);
     const { weather } = director.facts;
     return `You go out into the street, and let the ${weather === 'sun' ? 'sun' : weather === 'rain' ? 'rain' : 'wind'} on your face.`;
   }
-  if (/^(come|go|walk) (back|in|inside)( in| inside)?$/.test(text)) {
-    stage.you({ type: 'you.returns' });
-    stage.pass(4);
-    return 'You go back in.';
-  }
-  const thing: Thing | null = /\bnotebook\b/.test(text) ? 'notebook' : /\b(lid|thermos)\b/.test(text) ? 'thermos' : /\bball\b/.test(text) ? 'ball' : null;
+  if (/^(come|go|walk) (back|in|inside)( in| inside)?$/.test(text)) return 'You are in here already.';
+  const thing: Thing | null = /\bnotebook\b/.test(text) ? 'notebook' : /\bthermos\b/.test(text) || (/\blid\b/.test(text) && !/\b(filter|cleaner|air|radiator|tank|tin|pot|box|oil|distributor)\b/.test(text)) ? 'thermos' : /\bball\b/.test(text) ? 'ball' : null;
   if (thing !== null && /^(take|read|open|look|pick|drink|accept|roll|throw|give)/.test(text)) {
     stage.you({ type: 'you.takes', what: thing });
     stage.pass(3);
@@ -100,10 +131,15 @@ export function typed(line: string, stage: Stage): string | null {
     stage.pass(3);
     return '';
   }
-  if (/^(rap|knock|tap)\b/.test(text)) {
+  // They are going, and wait for the last bolt. What it is and what it costs nobody asks any more.
+  const { job } = shop.bench;
+  if (job?.going !== undefined && job.stage === 'talk' && /\b(good as new|will hold|no charge|as new)\b/.test(text)) {
+    return `There is nothing more to be said about it. ${cap(shop.bench.person(job.who))} would drive off, if everything in there were done up again. (is anything loose?)`;
+  }
+  if (raps) {
     stage.you({ type: 'you.raps' });
     stage.pass(2);
-    return 'You knock on the wing, twice.';
+    return shop.bench.hasCar ? 'You knock on the wing, twice.' : 'You knock on the bench, twice.';
   }
   if (/^nod\b/.test(text) && game.state.echo.here === null) {
     stage.you({ type: 'you.nods' });

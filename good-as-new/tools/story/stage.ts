@@ -22,12 +22,13 @@ import { Shop } from '../shop/shop.ts';
 import { costs } from './hands.ts';
 import { Overheard } from './overheard.ts';
 import { cap, Teller } from './tell.ts';
-import { typed } from './typed.ts';
+import { outside, typed } from './typed.ts';
 
 const CONTENT = { ...demirkuyu, plan };
 const BEAT = 0.25;
-/** So long anybody listens to people who have something to say. */
+/** So long anybody listens to people who have something to say, and watches how half a day goes by. */
 const LISTENS = 26;
+const HOURS = 30;
 /** Seconds in which nobody begins anything new. */
 const CALM = 1.5;
 /** Whatever you do takes at least that long. */
@@ -38,6 +39,8 @@ const HABITS = 1;
 export interface Logged {
   /** Seconds of play. */
   at: number;
+  /** The day on the calendar. */
+  day: number;
   beat: Beat;
 }
 
@@ -70,7 +73,7 @@ export class Stage {
   readonly #teller: Teller;
   readonly #count: Record<string, number>;
   /** Beats nobody has told yet, and what the shop said in between. */
-  #beats: Beat[] = [];
+  #beats: Logged[] = [];
   #asked: boolean;
   #sound: Signals | null = null;
   #listened = 0;
@@ -131,8 +134,13 @@ export class Stage {
     const { bench } = this.shop;
     if (this.over) return '[again, or: on]';
     if (this.game.state.days.stage !== 'open') return '[the shutter is down]';
-    return this.shop.status().replace(/^\[\w+ /, '[').replace(/ · (you are|the pit)/, (_, one: string) => ` · ${one}`) + (bench.hasCar ? '' : '');
+    const status = this.shop.status().replace(/^\[\w+ /, '[');
+    if (!this.outside) return status;
+    return bench.hasCar ? status.replace(/you are [^·\]]*?(?= · |\])/, 'you are in the street') : status.replace(' · ', ' · you are in the street · ');
   }
+
+  /** You have gone out, and nothing you have done since was done in here. */
+  get outside(): boolean { return this.director.facts.you === 'out'; }
 
   // ---- Time -----------------------------------------------------------------------------------------
 
@@ -152,9 +160,10 @@ export class Stage {
   }
 
   #collect(): void {
-    const beats = this.director.drain();
+    const { now: at, day } = this.director.story;
+    const beats = this.director.drain().map((beat) => ({ at, day, beat }));
     this.#beats.push(...beats);
-    this.log.push(...beats.map((beat) => ({ at: this.director.story.now, beat })));
+    this.log.push(...beats);
   }
 
   /** Until they have finished. */
@@ -222,18 +231,26 @@ export class Stage {
   #one(line: string): string {
     this.#teller.turn();
     const began = this.director.story.now;
-    const mine = typed(line, this);
-    const text = mine ?? this.#shops(line);
+    const out = this.outside ? outside(line, this) : null;
+    const mine = out ?? typed(line, this);
+    // Nobody can reach an engine from the street.
+    const text = mine ?? [this.outside ? this.goesIn() : '', this.#shops(line)].filter((one) => one !== '').join('\n');
     this.pass(Math.max(0, LEAST + began - this.director.story.now));
     this.settle();
     // Whoever is due comes in as soon as nobody else is going out.
     if (this.game.state.days.stage === 'open' && !this.shop.bench.hasCar && this.shop.week!.waiting.length === 0) {
       this.somebody();
-      this.settle();
+      this.settle(LISTENS + HOURS);
     }
     const told = [text, this.#tell(mine !== null)].filter((one) => one !== '').join('\n');
     if (told === '' && this.game.state.days.stage !== 'open') return this.shop.bench.say('dark', 'It is dark.', 'It is still dark.', 'Your eyes get used to it. There isn\'t more to see.');
     return told !== '' ? told : this.shop.bench.say('nothing', 'It is quiet.', 'Nobody says anything, and nobody minds.', 'The big hand of the clock over the bench jumps on by one.', 'You wait. So does the car.');
+  }
+
+  goesIn(): string {
+    this.you({ type: 'you.returns' });
+    this.pass(3);
+    return this.shop.bench.say('goes in', 'You go back in.', 'You go in again.', 'In again, then.');
   }
 
   /** The street gets a look in. */
@@ -266,12 +283,13 @@ export class Stage {
   /** What has been seen since the last time, a habit only where nothing else goes on. `idle`: you have done nothing but look. */
   #tell(idle: boolean): string {
     const beats = this.#beats.splice(0);
-    const staged = beats.some((beat) => beat.type === 'line' || (beat.type === 'act' && beat.own === 'scene'));
+    const staged = beats.some(({ beat }) => beat.type === 'line' || (beat.type === 'act' && beat.own === 'scene'));
     let habits = staged && !idle ? 0 : idle ? HABITS + 2 : HABITS;
     const owner = this.director.facts.owner || null;
-    return beats.flatMap((beat, i): string[] => {
+    return beats.flatMap(({ beat, day }, i): string[] => {
+      this.#teller.day(day);
       if (beat.type === 'notice') return [beat.text];
-      if (beat.type === 'line') return this.#teller.line(beat, beats[i - 1] ?? null);
+      if (beat.type === 'line') return this.#teller.line(beat, beats[i - 1]?.beat ?? null);
       if (beat.own === 'habit' && habits-- <= 0) return [];
       const text = this.#teller.act(beat.who, beat.does, owner, beat.at);
       return text === '' ? [] : [text];
@@ -281,6 +299,7 @@ export class Stage {
   /** What one sees who looks round: everybody, and what they are at. */
   round(only?: PersonId): string {
     const owner = this.director.facts.owner || null;
+    this.#teller.day(this.director.story.day);
     return this.director.people.filter(({ who, at }) => (only === undefined || who === only) && at !== 'away' && !['shop', 'street', 'cat'].includes(who)).map(({ who, does, at }) => {
       this.#teller.turn();
       const { bodies, now } = this.director.story;

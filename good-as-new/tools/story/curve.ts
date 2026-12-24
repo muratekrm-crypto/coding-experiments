@@ -25,7 +25,8 @@ export interface Curve {
 const keyOf = (beat: Beat): string => (beat.type === 'act' ? beat.does : beat.type === 'line' ? `${beat.id} ${beat.bubbles[0] ?? beat.seen ?? ''}` : beat.text);
 const jokes = (id: string): boolean => id in SCENES && SCENES[id as SceneId].tags.includes('joke');
 const funny = (beat: Beat): boolean => (beat.type === 'act' ? ACTS[beat.does].funny === true : beat.type === 'line' && jokes(beat.id));
-const plain = (beat: Beat): boolean => beat.type === 'act' && ACTS[beat.does].pose === true;
+/** Nothing anybody would mention, and nothing that was said. */
+const plain = (beat: Beat): boolean => (beat.type === 'act' && ACTS[beat.does].pose === true) || (beat.type === 'line' && beat.bubbles.length === 0 && beat.seen === undefined);
 
 /** `quiet`: seconds of silence that a scene has asked for, with the moment each of them began. */
 export function curveOf(log: readonly Logged[], quiet: readonly { at: number; lasts: number }[], seconds: number, ended: boolean): Curve {
@@ -54,11 +55,22 @@ export function curveOf(log: readonly Logged[], quiet: readonly { at: number; la
   return { minutes: seconds / 60, ended, rows, worst };
 }
 
+/** Whatever was to be seen or said most often on one day, worst first. Nobody wants to find anything in here that they remember. */
+export function oftenOf(log: readonly Logged[], most = 6): string[] {
+  const days = new Map<string, number>();
+  for (const { day, beat } of log) {
+    if (plain(beat) || beat.type === 'notice') continue;
+    const key = `day ${day}, ${keyOf(beat)}`;
+    days.set(key, (days.get(key) ?? 0) + 1);
+  }
+  return [...days].filter(([, times]) => times > 1).sort(([, a], [, b]) => b - a).slice(0, most).map(([key, times]) => `${times} × ${key}`);
+}
+
 export function curve(seed: number): string {
   return Object.entries(TEMPERS).map(([name, temper]) => {
     const { stage, ended } = plays(temper, seed);
     const { rows, worst, minutes } = curveOf(stage.log, stage.hushes, stage.director.story.now, ended);
     const lines = rows.map(({ fresh, funny: laughs, hush, what }, i) => `${String(i).padStart(3)}  ${'·'.repeat(Math.min(24, fresh)).padEnd(24)} ${'*'.repeat(laughs).padEnd(5)} ${hush >= HURTS ? `${hush.toFixed(0)} s` : '   '}  ${what}`);
-    return `${name}, ${minutes.toFixed(0)} minutes${ended ? '' : ', and it never ended'}. Longest without anything new ${worst.fresh.toFixed(0)} s, without anything funny ${worst.funny.toFixed(0)} s.\nmin  new                      funny quiet\n${lines.join('\n')}`;
+    return `${name}, ${minutes.toFixed(0)} minutes${ended ? '' : ', and it never ended'}. Longest without anything new ${worst.fresh.toFixed(0)} s, without anything funny ${worst.funny.toFixed(0)} s.\nMost often on one day: ${oftenOf(stage.log).join(' · ') || 'nothing twice'}\nmin  new                      funny quiet\n${lines.join('\n')}`;
   }).join('\n\n');
 }

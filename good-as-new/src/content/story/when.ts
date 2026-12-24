@@ -16,6 +16,8 @@ const today = (played: ActId): Cond => ({ played, day: 'today' });
 /** One stands in the pit. */
 const car: Cond = { not: { is: 'stage', of: 'none' } };
 const theirs: Cond = { all: [here('owner'), { is: 'near' }] };
+/** Their own, and they are here with it. */
+const own: Cond = { all: [{ is: 'owner', of: 'comer' }, { is: 'near' }] };
 const scream: Cond = { is: 'scream' };
 const steam: Cond = { any: [{ is: 'steam' }, { lately: 'engine.boiled', within: 60 }] };
 /** With an engine in it that runs, or that nobody has any reason to doubt. */
@@ -51,7 +53,9 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'hayri.collar': sky('rain', 'grey', 'snow'),
   'hayri.umbrella': rain,
   'hayri.headlamp': car,
-  'hayri.tail': theirs,
+  'hayri.tail': own,
+  'hayri.passenger door': own,
+  'hayri.sits car': own,
   'hayri.glass back': today('hayri.empty glass'),
   'hayri.drinks it': today('hayri.offers'),
   'hayri.wipes again': today('hayri.offers'),
@@ -65,6 +69,16 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
 
   'fikret.with it': scream,
   'fikret.chain': car,
+  'fikret.mirror': own,
+  'fikret.pats': own,
+  'fikret.pocket': own,
+  'fikret.boot': own,
+  'fikret.cloth': own,
+  'fikret.sign': own,
+  'fikret.mat': own,
+  'fikret.tyre': own,
+  'fikret.roof': own,
+  'fikret.to the car': { is: 'owner', of: 'comer' },
   'fikret.shell': today('fikret.seeds'),
   'fikret.offers seeds': here('hayri'),
   'fikret.sees him': here('sabri'),
@@ -77,7 +91,7 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'any.tarp': here('sabri'),
   'any.asks sabri': here('sabri'),
   'any.stays outside': rain,
-  'any.window': car,
+  'any.window': own,
   'any.pit': car,
   'any.gets in': drives,
   'any.drives off': drives,
@@ -90,6 +104,9 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'shop.sun': sun,
   'shop.dust': sun,
   'shop.stove': sun,
+  'shop.noon': sun,
+  'shop.grey light': sky('grey', 'snow'),
+  'shop.dark corners': here('sabri'),
   'shop.climbs': sun,
   'shop.long shadow': sun,
   'shop.afternoon': sun,
@@ -106,7 +123,7 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'street.quinces': car,
   'street.umbrella': rain,
   'street.gutter': rain,
-  'street.siesta': noRain,
+  'street.siesta': sun,
   'street.pavement': noRain,
   'gap.cloud': sky('grey', 'rain'),
   // Whoever is stuck somewhere doesn't roll by.
