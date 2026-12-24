@@ -27,7 +27,7 @@ export const HELP = `Orders, one after the other, with ; between them. Seconds a
   press <x> <y>                     the same, and clicks
   drag <x> <y> <x> <y>              with the left button held
   type <text>
-  sounds                            what was to be heard since the last time you asked
+  sounds                            what was to be heard since the last time you asked, and which song plays now
   size <width> <height>             of the window
   reload                            as F5 does
   customer cash|card|exact [<things>]
@@ -250,14 +250,19 @@ export function createPlayer(hand, folder) {
       }
     },
     async sounds() {
-      const { all, tick } = await page.evaluate(() => ({ all: window.__sc.sounds(), tick: window.__sc.state()?.tick ?? 0 }));
+      const { all, tick, song } = await page.evaluate(() => {
+        const { audible, title } = window.__sc.music?.() ?? {};
+        return { all: window.__sc.sounds(), tick: window.__sc.state()?.tick ?? 0, song: audible ? title : null };
+      });
       const since = all.filter(({ time }) => time > heard);
       heard = all.at(-1)?.time ?? heard;
       // The clock of the sounds runs on while a picture is being drawn; what counts for the one who plays is the time of the game.
       const at = (sound) => Math.max(0, played - (tick - sound.tick) / 10);
       const audible = since.filter(({ not }) => not === '');
       const side = (pan) => (Math.abs(pan) < 0.15 ? 'in front' : pan < 0 ? 'left' : 'right');
-      return audible.length === 0 ? 'silence' : audible.map(({ id, db, pan, why, ...sound }) => `${at(sound).toFixed(1).padStart(7)} s  ${id.padEnd(22)} ${db.toFixed(0).padStart(4)} dB  ${side(pan).padEnd(8)}  ${why}`);
+      const lines = audible.map(({ id, db, pan, why, ...sound }) => `${at(sound).toFixed(1).padStart(7)} s  ${id.padEnd(22)} ${db.toFixed(0).padStart(4)} dB  ${side(pan).padEnd(8)}  ${why}`);
+      // Songs are not in that list: they come from the radio, or through the ceiling.
+      return [...(lines.length === 0 ? ['nothing but the room'] : lines), song ? `music now: ${song}` : 'no music now'];
     },
     async customer([way = 'cash', things = '5']) {
       const wanted = { way: way === 'cash' ? 'round' : way, things: number(things, 'how many things'), nth: customers++ };
