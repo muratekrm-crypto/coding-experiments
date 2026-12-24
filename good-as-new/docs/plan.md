@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | **0.11 one-bolt build** (the lead has played it; last repairs); 0.15 the complaints box, so that the owner's computer tells what ours can't; 1.01 the look, second part; 1.02 shop building; 1.04 the car from outside; 1.08 your hands; 1.10 puppets; 1.15 car view; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.07, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Two programs render at a time, so a new builder that draws starts only when one has finished. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | **0.11 one-bolt build** (the lead has played it; last repairs); 0.15 the complaints box, so that the owner's computer tells what ours can't; 1.01 the look, second part; 1.02 shop building; 1.04 the car from outside; 1.08 your hands; 1.10 puppets; 1.15 car view; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11, then the models of the slice (1.07, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Two programs render at a time, so a new builder that draws starts only when one has finished. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, then 1.30a (the slice in words), a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December the listening room; the one-bolt build goes to the same link, with the room as `listen.html` beside it |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -133,6 +133,7 @@
 | 1.29 | 3 | Words for the slice | 1.25 | done |
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
+| 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | todo |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |

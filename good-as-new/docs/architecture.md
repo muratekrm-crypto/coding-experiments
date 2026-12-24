@@ -19,6 +19,7 @@ commands ─▶ Game (src/sim, pure, JSON state) ─▶ events + signals ─▶ 
 ```
 src/sim/       pure rules. No DOM, no three, no Math.random, no Date, no audio. Runs in Node.
 src/content/   data: car specs, people, lines, schedule, scores. Same purity.
+src/story/     scenes and the director: who does what next, and why. Same purity, imports sim and content.
 src/audio/dsp/ pure sample-generating code. Runs in Node and in the AudioWorklet.
 src/audio/     Web Audio graph, mixer, triggers
 src/world/     three.js: render/ camera/ set/ car/ people/ fx/ drive/ weather/
