@@ -150,7 +150,7 @@
 | 1.29 | 3 | Words for the slice | 1.25 | done |
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
-| 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | done |
+| 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | doing: second round, after two strangers |
 | 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | todo |
 | 1.30c | 4 | The cast: what the director says, done by people | 1.12, 1.30a | todo |
 | 1.30 | 5 | The slice from first light to the bouquet | all | todo |
