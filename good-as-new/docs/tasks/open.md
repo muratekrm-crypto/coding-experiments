@@ -19,3 +19,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The drain of `corner_room` has no bottom (a plate stands in for it), the glass on Sabri's thigh has a pale halo, a pale streak lies on the tile ledge behind him | 1.02, 1.11 |
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
 | A pack that changes its colours but not its shape is only noticed by `assets-src/light/<scene>.py --check`, not by the game: run it before every milestone | lead |
+| The loop leaves the street through the arch (x −36) and comes back round the bend (x 32): both ends stay open for a car, also in the model of the street | 2.01 |
+| `Signals.engine.spark` now has the points in it, not only the timing: the engine's voice must take it as "late and weak", and pops on lifting off belong to it (`live.pop`) | 1.30, 2.13 |
+| Bearings, pump, weak cap and manifold can't be heard at the wheel (true to life). The drive must not promise that every fault is heard there | 2.13 |
+| A lap takes 114 seconds with the light, not 80. If it feels long in 3D, shorten the straight, never the places | 2.13 |
