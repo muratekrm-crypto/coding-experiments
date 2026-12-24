@@ -28,3 +28,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `boot_roller` and `tool_left`: taking the thing out beats every other way. The choice there is what you say and write on the bill; people and prices have to carry it | 1.31b looks at it |
 | A minute beside an engine (`wipe`, `warm`, `wait`) and a lap cost 15 to 27 % more than before 1.25d. Measure again when the frame does everything | 1.30 |
 | Şeref's radio, night from the street: the first sound comes after 49 seconds. `loose_tin` hardly differs between *clear* and *bad* | after the owner has listened |
+| Stripes in the gloss of strongly curved enamel (air filter, rocker cover) shimmer when one moves sideways past them, and standing still they look a little like veins | whoever next works on `src/world/looks/surface.ts`; judge it on the real engine of 1.07 first |
+| The pompon on the key looks silvery at noon, the sample of asphalt like coal; dusty, oily and wet haven't been looked at since the last changes to the crafts | 1.05, 2.01, 1.17 |
+| `assets-src/lib/pack.py` makes copies by share. It should stop at an error in millimetres, as the rule in `rendering.md` says | first of 1.02, 1.04, 1.07 that needs it |
+| Thin hair and fine relief turn into white specks on the knuckles and brows of somebody across the room | 1.10, 1.11 |
