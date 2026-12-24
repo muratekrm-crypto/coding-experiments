@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { BEAT_DOWN, BEAT_LIFT, BEAT_RECEIPT, BEAT_TICKET, EndingClock } from '../../src/app/ending.ts';
-import { ENDING_SHOW, PLATE_HAND } from '../../src/content/ending.ts';
+import { ENDING_SHOW, LOOK_UP, PLATE_HAND } from '../../src/content/ending.ts';
 import { PLATE_R } from '../../src/render/backdrop.ts';
 import { handAway, handScale, plateLift, plateTurn, rimAhead } from '../../src/render/ending.ts';
 import { R_MAJOR } from '../../src/sim/geom.ts';
@@ -31,13 +31,13 @@ describe('the ending, in time', () => {
     c.reset(newSim());
     expect(c.t).toBe(-1);
     expect(c.staging).toBe(false);
-    expect(c.update(1)).toBe(0);
+    expect(c.update(1, 0)).toBe(0);
     expect(c.ticket).toBe(false);
     c.event({ t: 'ending', review: 4 });
     expect(c.staging).toBe(true);
     const seen: [number, number][] = [];
     for (let i = 0; i < 60 * 20; i++) {
-      const beats = c.update(1 / 60);
+      const beats = c.update(1 / 60, 0);
       if (beats !== 0) seen.push([beats, c.t]);
     }
     expect(seen.map((b) => b[0])).toEqual([BEAT_LIFT, BEAT_DOWN, BEAT_TICKET, BEAT_RECEIPT]);
@@ -52,11 +52,53 @@ describe('the ending, in time', () => {
   it('gives every beat crossed in one long frame together; a stopped world holds it', () => {
     const c = new EndingClock();
     c.event({ t: 'ending', review: 5 });
-    expect(c.update(0)).toBe(0);
-    expect(c.update(ENDING_SHOW.ticket)).toBe(BEAT_LIFT | BEAT_DOWN | BEAT_TICKET);
+    expect(c.update(0, 0)).toBe(0);
+    expect(c.update(ENDING_SHOW.ticket, 0)).toBe(BEAT_LIFT | BEAT_DOWN | BEAT_TICKET);
     expect(c.receiptDue).toBe(false);
-    expect(c.update(5)).toBe(BEAT_RECEIPT);
+    expect(c.update(5, 0)).toBe(BEAT_RECEIPT);
     expect(c.receiptDue).toBe(true);
+  });
+
+  it('holds the hand off for whoever looks down at the bell: until the view comes up, or for ten seconds, and not twice (D554)', () => {
+    const { reachIn } = ENDING_SHOW;
+    const down = LOOK_UP.pitch - 0.2;
+    const c = new EndingClock();
+    c.event({ t: 'ending', review: 4 });
+    for (let i = 0; i < 60 * 4; i++) expect(c.update(1 / 60, down)).toBe(0);
+    expect(c.t).toBe(reachIn);
+    expect(c.waiting).toBe(true);
+    expect(c.staging).toBe(true);
+    // (the confetti, thrown at the bell, falls on meanwhile)
+    expect(c.sinceBell).toBeCloseTo(4, 6);
+    // a stopped world changes nothing about that
+    c.update(0, 0);
+    expect(c.waiting).toBe(true);
+    // the eyes up: it goes on, and looking down again does not stop it
+    c.update(0.1, LOOK_UP.pitch);
+    expect(c.waiting).toBe(false);
+    expect(c.t).toBeCloseTo(reachIn + 0.1, 9);
+    c.update(0.5, down);
+    expect(c.waiting).toBe(false);
+    expect(c.t).toBeCloseTo(reachIn + 0.6, 9);
+    expect(c.sinceBell).toBeCloseTo(4.6, 6);
+    // never looked up: it comes all the same, and every beat falls once
+    for (const fps of [10, 60]) {
+      const d = new EndingClock();
+      d.event({ t: 'ending', review: 4 });
+      let secs = 0;
+      while (d.t <= reachIn && secs < 60) {
+        d.update(1 / fps, down);
+        secs += 1 / fps;
+      }
+      expect(secs, `at ${fps} frames a second`).toBeGreaterThan(reachIn + LOOK_UP.most);
+      expect(secs, `at ${fps} frames a second`).toBeLessThan(reachIn + LOOK_UP.most + 2.1 / fps);
+      expect(d.waiting).toBe(false);
+      expect(d.update(60, down)).toBe(BEAT_LIFT | BEAT_DOWN | BEAT_TICKET | BEAT_RECEIPT);
+      // a Second Helping's ending waits again
+      d.event({ t: 'ending', review: 4 });
+      d.update(reachIn + 1, down);
+      expect(d.waiting).toBe(true);
+    }
   });
 
   it('stages nothing for a game loaded after its ending: the ticket is up and no receipt is pushed at the player', () => {
@@ -66,7 +108,7 @@ describe('the ending, in time', () => {
     c.reset(sim);
     expect(c.ticket).toBe(true);
     expect(c.staging).toBe(false);
-    expect(c.update(60)).toBe(0);
+    expect(c.update(60, 0)).toBe(0);
     expect(c.takeReceipt()).toBe(false);
     // and another game afterwards starts from nothing
     c.reset(newSim());

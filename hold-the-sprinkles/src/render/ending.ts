@@ -1,7 +1,7 @@
 // The giant hand takes the plate (docs/SPEC.md, "The ending"; the timeline is
 // content/ending.ts, the clock app/ending.ts). The hand comes down out of the
-// ceiling to the rim of the plate, on the side the player was facing when they
-// rang the bell, takes hold of it, and the plate goes up, is turned a little
+// ceiling to the rim of the plate, on the side the player faces as it sets
+// out, takes hold of it, and the plate goes up, is turned a little
 // for the customer to look it over, and comes back down; the hand lets go and
 // goes back up. It is the hand that lifts the mug (render/moments.ts), as big
 // again as the plate is to the mug: the customer's at Table 7, who leans in for
@@ -144,8 +144,8 @@ export class EndingView {
 
   /**
    * Seconds since the bell (`t`, app/ending.ts), and the camera: where it is,
-   * where it looks and its up. The rim the hand takes is chosen once, on the
-   * first frame of the ending, along the way the camera faces.
+   * where it looks and its up. The rim the hand takes is chosen once, as the
+   * hand sets out, along the way the camera faces.
    */
   update(t: number, cam: Vector3, fwd: Vector3, up: Vector3, reduced: boolean): void {
     if (!(t >= 0)) this.placed = false;
@@ -154,7 +154,7 @@ export class EndingView {
       this.still();
       return;
     }
-    if (!this.placed) {
+    if (!this.placed && t > ENDING_SHOW.reachIn) {
       this.place(cam, fwd, up);
       this.placed = true;
     }

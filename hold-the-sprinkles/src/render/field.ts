@@ -45,6 +45,7 @@ import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { CAST } from './castmap.ts';
+import { CLEAR_GLSL } from './clear.ts';
 import { MESH_U, MESH_V } from './donut.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { MARKS } from './marks.ts';
@@ -164,6 +165,8 @@ out float vGust;
 uniform vec4 uCone;       // the vac's cone (donut.ts): its nozzle (cell x, y), reach in metres, strength
 uniform vec4 uConeDir;    // its heading (cos, sin in metres along u, v), half its angle
 out vec3 vSheen;          // light a colour wave passing over the piece adds (glsl.ts SHEEN), as on the glaze
+out vec3 vAx;             // the ways its model's x and z point (clear.ts)
+out vec3 vAz;
 #ifdef CANDY
 out float vSeed;
 #endif
@@ -251,6 +254,8 @@ void main() {
     vLocal = position;
   }
   vWorld = world;
+  vAx = pl.Tu * cr + pl.Tv * sr;
+  vAz = pl.N;
   int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
   vCol = uVar[variant] * (1.0 - 0.6 * held.g);
   vPattern = uVarPattern[variant];
@@ -310,6 +315,8 @@ in float vPattern;
 in float vGlow;
 in float vGust;
 in vec3 vSheen;
+in vec3 vAx;
+in vec3 vAz;
 out vec4 fragColor;
 uniform vec4 uFinish;     // what it is made of (toppings.ts): the glint, how narrow, the sheen, the room
 uniform vec4 uFinish2;    // ... light passing through, metal, pearl, tones of its own faces
@@ -330,6 +337,7 @@ ${CANDY_GLSL}
 ${PATTERN_GLSL}
 ${CONTACT_GLSL}
 ${TONED_GLSL}
+${CLEAR_GLSL}
 #ifndef IN_AIR
 ${MARKS}
 uniform vec4 uRimAt;     // the middle of the aim ring in the world, and its radius (0: none)
@@ -354,7 +362,9 @@ void main() {
   // asked here, where all four pixels of the quad run, not in the branch)
   vec2 pp = vLocal.xy / uSpan;
   vec2 pw = fwidth(pp);
-  if (vPattern > 0.5) albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, pp.x, pp.y, pw.x, pw.y));
+  if (vPattern > 0.5) albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, pp.x, pp.y, pw.x, pw.y, 0.0));
+  vec3 own = albedo;
+  float pxW = min(length(dFdx(vWorld)), length(dFdy(vWorld)));     // a pixel at the piece, metres
   // (what is clear shows the glaze it lies on in its deep faces, the more the less colour it has of its own)
   if (uFinish2.w > 0.5) {
     float pale = min(albedo.r, min(albedo.g, albedo.b)) / max(max(albedo.r, max(albedo.g, albedo.b)), 1e-3);
@@ -362,8 +372,22 @@ void main() {
   }
   vec3 kd, kb, ks;
   candyParts(n, V, uFinish, uFinish2, 1.0 + min(vGlow, 0.0), contactAt(vLocal.z / uSize.y, uFoot), rho, kd, kb, ks);
-  vec3 col = albedo * kd + albedo * albedo * kb + ks;
-  col += albedo * uGlow;
+  vec3 col = albedo * kd + albedo * albedo * kb;
+  // clear sugar, close by: what comes through it (clear.ts)
+  if (uGround.a > 0.0) {
+    float seen = uGround.a * (1.0 - smoothstep(0.005, 0.012, pxW));
+    if (seen > 0.0) {
+      vec3 az = normalize(vAz);
+      vec3 ax = normalize(vAx - az * dot(vAx, az));
+      vec3 ay = cross(az, ax);
+      float lamp = 1.0 + min(vGlow, 0.0);
+      vec3 day = diffuseShaded(az, lamp);
+      vec3 through = clearThrough(own, vLocal, vec3(dot(n, ax), dot(n, ay), dot(n, az)), vec3(dot(V, ax), dot(V, ay), dot(V, az)),
+                                  vec3(dot(uKeyDir, ax), dot(uKeyDir, ay), dot(uKeyDir, az)), uGround.rgb, day, lamp, pxW);
+      col = mix(col, (albedo * kd + albedo * albedo * kb) * CLEAR_BODY + through, seen);
+    }
+  }
+  col += ks + albedo * uGlow;
 #ifdef IN_AIR
   // In the air (fx.ts) nothing touches it, so it has no foot in the shade: its under side is only turned away from the lamp and the room,
   // and has the colour of the glaze thrown up at it instead; and what shines on its far side comes through a little.

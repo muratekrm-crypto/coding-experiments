@@ -1046,16 +1046,25 @@ the work does not wait for the answer.
   M7-23 (machines, crew, the giant's hands), M7-29 (photographs in the menus), M7-24 (the title, the cold
   open, the ending) and M7-27 (the effects and the aim marks), the last of them; then M7-4b (the known
   issues and the other documents). M7-14, the final independent review, ran in two halves, and the findings
-  of both are fixed. Now the second and third part of M7-30 (tier 4: rock candy that is clear, and the
-  glaze's last weak points); last M7-6, `npm ci && npm run verify` from a clean clone and the final report,
-  and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450),
-  M7-18 (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452),
-  M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457
-  to D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter,
-  D470), M7-12 (every budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the
-  drawing order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22
-  (D503 to D510), M7-23 (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527) and M7-31
-  (D529 to D531).
+  of both are fixed. M7-30 (candy to be seen from afar, clear rock candy, the glaze's last weak points) is
+  merged. Left: M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+  Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing
+  carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six
+  faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461),
+  M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470),
+  M7-12 (every budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing
+  order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to
+  D510), M7-23 (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527), M7-31 (D529 to D531)
+  and M7-30 (D537, D552 and D553).
+- Merged 2026-12-24 at about 19:10 UTC: the second and third part of M7-30 (tier 4) and the last of the
+  final review. Rock candy lets light through and shows the glaze below it, and the frosting paints its
+  pieces with the grain and the light of the models they take over from, so that no edge goes round the
+  player any more (D552); glaze stands round in the corner beside a drip (D553). The giant hand waits, ten
+  seconds at most, for a player who still looks down at the bell (D554), and a shift opened with the gamepad
+  alone says why it is silent (D555). Three small things: the swap button says when a new ticket comes only
+  later (D549), flying pieces no longer vanish in mid-air (D550), and "The picture is back." can be read on
+  a slow machine too (D551). `npm run check` passed, 11 of 11 steps, and beside it 61 browser tests of the
+  shaders, the comfort options, the ending, the Second Helping, the colours and the field.
 - Merged 2026-12-24 at about 17:37 UTC: the final review's findings, both halves (M7-14; main session, D538
   to D548). The tweezers' twelve later levels open one after another at prices that pay back for a player
   who plucks (D538; the whole matrix played again: 157 shifts, every gated band met on every donut). The

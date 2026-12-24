@@ -10,9 +10,10 @@ proof, is `M7-review-A.md`.
 
 ## Findings, most serious first
 
-None is about a fixed point, and none stops or loses a shift.
+None is about a fixed point, and none stops or loses a shift. Serious means here: wrong in something every player
+relies on.
 
-1. **Rows of the Supply Locker go on showing what was true before the last purchase** (moderate).
+1. **Rows of the Supply Locker go on showing what was true before the last purchase** (serious).
    - A row wrote its values and its reason for being locked again only when the row itself changed. What the
      brush needs, and how much the pouch holds after the tub, change with other purchases. So with the first
      upgrade of the game bought, the brush below it still said "Needs Quicker Fingers", when it needed Apron
@@ -30,33 +31,44 @@ None is about a fixed point, and none stops or loses a shift.
    - *Done* (D543): the wave waits until the view is clear and its zone is in sight, starts where the player
      stands and changes 24 to 38% of the view; the gloss is three times as bright. "Reduce flashing" keeps both
      as they were.
-4. **Nine flavour lines in English and two in Turkish take two lines** (minor).
-   - The brief gives them one. The shop's column holds 50 characters; the string test allowed 64.
-   - *Done* (D541): the eleven are written again, and the test holds the shop to 50.
-5. **The look hint comes back after the player has shown they know it** (minor).
-   - It was put back from under the first star's hint, after twenty sprinkles had been plucked.
-   - *Done* (D540): it goes for good with the first pluck.
-6. **The second ticket of the game promises a "$0.00 tip"** (minor).
+4. **Whoever rings the bell looking at it sees nothing of the giant hand** (moderate).
+   - The bell stands at waist height, and the show began at once and was over in ten seconds. With a level view the
+     staging was all there; with the view on the bell there was no hand and no room in any picture, and nothing on
+     the display said that anything was happening above.
+   - *Done* (D554): the hand holds off until the player looks up, ten seconds at most, and the hint line says "Look
+     up." The camera stays the player's.
+5. **The second ticket of the game promises a "$0.00 tip"** (minor).
    - Its tip is worth less than a cent.
    - *Done* (D540): under a cent it says "no tip".
-7. **Turkish: a house rule without its suffixes, and "[key] basın"** (minor).
-   - "Basmak" takes its object in the dative.
-   - *Done* (D542, in place of D337): "[key] tuşuna basın", and the rule is reworded.
+6. **The look hint comes back after the player has shown they know it** (minor).
+   - It was put back from under the first star's hint, after twenty sprinkles had been plucked.
+   - *Done* (D540): it goes for good with the first pluck.
+7. **Nine flavour lines in English and two in Turkish take two lines** (minor).
+   - The brief gives them one. The shop's column holds 50 characters; the string test allowed 64.
+   - *Done* (D541): the eleven are written again, and the test holds the shop to 50.
 8. **The Supply Locker opened with E is not closed by E** (minor).
    - Nor were the order tickets and the Time Clock, though the other three screens at the Pass were.
    - *Done* (D544): all six close with the key that opened them. The test written for it found a worse one,
      which neither reviewer had met: on the gamepad, the press of A that opened the Supply Locker also bought
      the row chosen there. Mended for the pad and for a player who binds Interact to Enter (D547).
-9. **In a window narrower than about 815 px the counter covers the active ticket** (minor).
-   - The three blocks at the top kept side by side.
-   - *Done* (D545): two columns up to 852 px.
-10. **In Turkish, with larger text, the compass strip lies over the corner of the crew panel** (minor).
-   - The panel was wider than its column.
-   - *Done* (D548): it stays in its column in both languages at every text size.
-11. **On the title, in windows up to about 770 px high, "Time cards" and the language buttons lie over the line
-   about the graphics** (minor).
-   - Once a shift is saved; the line took no room of its own.
-   - *Done* (D539): it stands in the upper right corner, under the line about the sound.
+9. **A shift started with the gamepad alone is silent, and nothing in play says why** (minor).
+   - Chrome starts no sound for a press of the pad. The title says so, but the first press of A already opens a
+     shift, and the line was gone with the title.
+   - *Done* (D555): the hint line says it once control begins, as long as no sound runs.
+10. **On the title, in windows up to about 770 px high, "Time cards" and the language buttons lie over the line
+    about the graphics** (minor).
+    - Once a shift is saved; the line took no room of its own.
+    - *Done* (D539): it stands in the upper right corner, under the line about the sound.
+11. **In Turkish the crew panel is wider than its column** (minor).
+    - Two long hints of a whole shift lay over its first names, and with larger text the compass strip over its
+      corner.
+    - *Done* (D548): it stays in its column in both languages at every text size.
+12. **Turkish: a house rule without its suffixes, and "[key] basın"** (minor).
+    - "Basmak" takes its object in the dative.
+    - *Done* (D542, in place of D337): "[key] tuşuna basın", and the rule is reworded.
+13. **In a window narrower than about 815 px the counter covers the active ticket** (minor).
+    - The three blocks at the top kept side by side.
+    - *Done* (D545): two columns up to 852 px.
 
 ## What was found met
 
@@ -85,6 +97,13 @@ None is about a fixed point, and none stops or loses a shift.
 - **The feedback table**: every row has its sight and its sound, but for the wave above; no big moment flashes
   the whole screen, and with "Reduce flashing" none passes three flashes a second.
 - **The papers**: README, store page draft, playtest plan and disclosure hold against "Deliverables".
+
+## Noted in passing
+
+- **Swapping a ticket.** In the reference shift a ticket that could be swapped hung in 77 of 261 minutes, and in none
+  would a swap have brought another in its place at once: the player who presses "Swap" gets an empty place until the
+  next ticket is due. Before the press nothing said so.
+  - *Done* (D549): the button reads "Swap for a later one" then.
 
 ## Not checked
 

@@ -579,7 +579,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   pixel there holds dozens of pieces. Candy larger than life is drawn there, always about the same size on
   the screen, and goes over into the true pieces on the way down; in play nothing changes. With it rock
   candy that is clear, the edge that goes round the player where its modelled pieces end, and four small
-  faults of the glaze, all from the list in `docs/KNOWN_ISSUES.md`.
+  faults of the glaze, all from the list in `docs/KNOWN_ISSUES.md`. *Ran 2026-12-24, merged* (the candy from
+  afar D537; the rock candy and the edge D552; the point beside a drip D553; the other three stay, each with
+  its reason, in `docs/KNOWN_ISSUES.md`).
 
 ## Tier 5: very hard
 
@@ -646,8 +648,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `ach.catalogOut.how` where the place is the Supply Locker (both settled, D525); VER-068's evidence stops
   at the first review, though M5's two are in `docs/reviews`. *Ran 2026-12-24 in two halves, merged:*
   `docs/reviews/M7-review-A.md` (the rules, the numbers and the proof) and `M7-review-B.md` (what the player
-  sees, hears and touches), seventeen findings, fifteen fixed and two recorded with their reasons (D532 to
-  D548).
+  sees, hears and touches), nineteen findings, seventeen fixed and two recorded with their reasons (D532 to
+  D548, D554, D555).
 
 ## Order of work
 
@@ -664,8 +666,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other, and after them LG-11 (the late
    prices, D456) and M7-12, which uses what M7-10 builds; then the graphics pass the user asked for (D468):
    M7-20 and after it M7-22, beside them M7-21 and after it M7-23, with M7-28 in the main session, then
-   M7-27 and M7-24, and M7-29; then M7-4b (*merged 2026-12-24*); then M7-30, and beside it M7-31 in the main
-   session (*merged 2026-12-24*) and M7-14 (the final review, in two halves, with the findings of both
-   fixed; *merged 2026-12-24*); last M7-6 (`npm ci && npm run verify` from a clean clone, and the final
-   report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
+   M7-27 and M7-24, and M7-29; then M7-4b (*merged 2026-12-24*); then M7-30 (*merged 2026-12-24*), and
+   beside it M7-31 in the main session (*merged 2026-12-24*) and M7-14 (the final review, in two halves,
+   with the findings of both fixed; *merged 2026-12-24*); last M7-6 (`npm ci && npm run verify` from a clean
+   clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit
+   (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

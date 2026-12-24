@@ -280,7 +280,7 @@ export const H = 800;
 export const HAND_X = 0.62 * W;
 const EYE = 1.7;
 
-export type Preset = 'test' | 'high';
+export type Preset = 'test' | 'low' | 'high';
 
 export interface Frame {
   rgba: Uint8Array;

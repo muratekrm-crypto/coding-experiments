@@ -12,7 +12,7 @@ import { POPPING_CANDY, TOPPINGS, type ToppingDef } from '../content/toppings.ts
 import { ZONES } from '../content/zones.ts';
 import { hash32, unit } from '../sim/hash.ts';
 import { linearRgb } from './build.ts';
-import { patternAt } from './pattern.ts';
+import { PATTERNS, patternAt } from './pattern.ts';
 
 class Tri {
   readonly pos: number[] = [];
@@ -821,10 +821,10 @@ interface Face {
   first: number;
 }
 const faces = new Map<string, Face[]>();
-/**
- * What the eye sees of a piece from afar, face by face: from five degrees up, every way round, with others in front of it, two and a half
- * deep (about how the ground lies some fifteen to twenty metres off).
- */
+/** A look from afar: from five degrees up, with others in front of the piece, two and a half deep (about how the ground lies some fifteen to twenty metres off). */
+const LOOK_AFAR = Math.PI / 36;
+const LOOK_DEEP = 2.5;
+/** What the eye sees of a piece from afar, face by face, every way round. */
 function facesSeen(tp: ToppingDef): Face[] {
   let out = faces.get(tp.id);
   if (out) return out;
@@ -835,8 +835,8 @@ function facesSeen(tp: ToppingDef): Face[] {
   const outline = outlineOf(tp);
   const thin = isThinShape(tp.shape);
   const folded = foldsOver(tp.shape);
-  const ce = Math.cos(Math.PI / 36);
-  const se = Math.sin(Math.PI / 36);
+  const ce = Math.cos(LOOK_AFAR);
+  const se = Math.sin(LOOK_AFAR);
   let all = 0;
   for (let i = 0; i < p.length; i += 9) {
     const u = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]];
@@ -854,7 +854,7 @@ function facesSeen(tp: ToppingDef): Face[] {
       if (nd < 0 && !thin) continue;
       w += Math.abs(nd) * (folded ? inSight(p, i, dx, dy, se) : 1);
     }
-    w *= Math.exp(-2.5 * aboveAt(outline, z));
+    w *= Math.exp(-LOOK_DEEP * aboveAt(outline, z));
     const tone = (Math.hypot(n[i], n[i + 1], n[i + 2]) + Math.hypot(n[i + 3], n[i + 4], n[i + 5]) + Math.hypot(n[i + 6], n[i + 7], n[i + 8])) / 3;
     out.push({ share: w, tone, first: i });
     all += w;
@@ -862,6 +862,87 @@ function facesSeen(tp: ToppingDef): Face[] {
   for (const f of out) f.share /= all;
   faces.set(tp.id, out);
   return out;
+}
+
+/** How much of the triangle that begins at `first` in the closest model's list of corners a pattern marks: looked at in four rows of little triangles. */
+function markOn(tp: ToppingDef, p: Float32Array, first: number, pattern: number): number {
+  if (pattern === 0) return 0;
+  const span = patternSpan(tp);
+  const cut = 4;
+  let on = 0;
+  for (let i = 0; i < cut; i++)
+    for (let j = 0; i + j < cut; j++) {
+      const u = (i + 1 / 3) / cut;
+      const v = (j + 1 / 3) / cut;
+      const x = p[first] * (1 - u - v) + p[first + 3] * u + p[first + 6] * v;
+      const y = p[first + 1] * (1 - u - v) + p[first + 4] * u + p[first + 7] * v;
+      if (patternAt(pattern, x / span, y / span)) on += 2 / (cut * (cut + 1));
+    }
+  return on;
+}
+
+/** How much of what is seen of a piece from afar a pattern marks (0 to 1). */
+export function markSeen(tp: ToppingDef, pattern: number): number {
+  const p = sprinkleModel(tp, 0).getAttribute('position').array as Float32Array;
+  return facesSeen(tp).reduce((sum, f) => sum + f.share * markOn(tp, p, f.first, pattern), 0);
+}
+
+/**
+ * The same of the piece as the frosting paints it (paintedShape: a capsule with upright sides), each of the marks `wider` at every edge:
+ * looked at the way facesSeen looks at the model.
+ */
+export function markPainted(tp: ToppingDef, pattern: number, wider: number): number {
+  const { a, b, h } = paintedShape(tp);
+  const cuts = 48;
+  let on = 0;
+  let all = 0;
+  const see = (x: number, y: number, w: number): void => {
+    all += w;
+    if (patternAt(pattern, x / (2 * (a + b)), y, wider)) on += w;
+  };
+  // its top
+  for (let i = 0; i < 4 * cuts; i++) {
+    const x = ((i + 0.5) / (2 * cuts) - 1) * (a + b);
+    const past = Math.max(0, Math.abs(x) - a);
+    const w = Math.sqrt(b * b - past * past);
+    for (const y of [-1, 1]) see(x, y, w * ((a + b) / (2 * cuts)) * Math.sin(LOOK_AFAR));
+  }
+  // its sides, every way round: where a look from the eye first meets the outline
+  const sides = (h * Math.cos(LOOK_AFAR) * (1 - Math.exp(-LOOK_DEEP))) / LOOK_DEEP;
+  for (let k = 0; k < 12; k++) {
+    const c = Math.cos(((k + 0.5) / 12) * Math.PI * 2);
+    const s = Math.sin(((k + 0.5) / 12) * Math.PI * 2);
+    const half = a * Math.abs(s) + b;
+    for (let i = 0; i < cuts; i++) {
+      const o = ((i + 0.5) / cuts) * 2 * half - half;   // how far to one side of its middle the look goes by
+      let t = -Infinity;
+      for (const m of [-a, a]) {
+        const d = o + m * s;
+        if (Math.abs(d) <= b) t = Math.max(t, m * c + Math.sqrt(b * b - d * d));
+      }
+      const flat = (Math.sign(s) * b - o * c) / s;
+      if (Math.abs(flat * c - o * s) <= a) t = Math.max(t, flat);
+      if (t > -Infinity) see(t * c - o * s, t * s + o * c, (sides * 2 * half) / cuts / 12);
+    }
+  }
+  return on / all;
+}
+
+/**
+ * How much wider (a share of the piece's length, at every edge) the frosting paints the marks of a pattern, for as much of a painted piece
+ * to be marked as is seen marked of the model: a half is two thirds of what is seen of a nut, and little is seen of the ends of a star.
+ */
+export function widerFor(tp: ToppingDef, pattern: number): number {
+  if (pattern === 0 || PATTERNS[pattern].across.length === 0) return 0;
+  const seen = markSeen(tp, pattern);
+  let lo = -0.2;
+  let hi = 0.2;
+  for (let i = 0; i < 10; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (markPainted(tp, pattern, mid) < seen) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
 }
 
 /** The colour (linear) of a face of a piece: by its tone, and what is clear shows the glaze it lies on (`ground`) in its deep faces, the more the less colour it has of its own. */
@@ -879,22 +960,10 @@ function faceColour(tp: ToppingDef, a: readonly number[], tone: number, ground: 
 export function tonedMean(tp: ToppingDef, a: readonly number[], ground: readonly number[], mark: readonly number[] = a, pattern = 0): [number, number, number] {
   if (tp.finish.tones === 0 && pattern === 0) return [a[0], a[1], a[2]];
   const p = sprinkleModel(tp, 0).getAttribute('position').array as Float32Array;
-  const span = patternSpan(tp);
   const out: [number, number, number] = [0, 0, 0];
   const c: [number, number, number] = [0, 0, 0];
-  const cut = 4;   // a face is looked at in this many rows of little triangles
-  const rows = pattern > 0 ? cut : 0;
   for (const f of facesSeen(tp)) {
-    let on = 0;
-    for (let i = 0; i < rows; i++)
-      for (let j = 0; i + j < cut; j++) {
-        const u = (i + 1 / 3) / cut;
-        const v = (j + 1 / 3) / cut;
-        const o = f.first;
-        const x = p[o] * (1 - u - v) + p[o + 3] * u + p[o + 6] * v;
-        const y = p[o + 1] * (1 - u - v) + p[o + 4] * u + p[o + 7] * v;
-        if (patternAt(pattern, x / span, y / span)) on += 2 / (cut * (cut + 1));
-      }
+    const on = markOn(tp, p, f.first, pattern);
     faceColour(tp, a, f.tone, ground, c);
     for (let k = 0; k < 3; k++) out[k] += f.share * (1 - on) * c[k];
     if (on === 0) continue;
@@ -920,6 +989,39 @@ export function toneShare(tp: ToppingDef, tone: number): number {
     piece += lumOf(tonedMean(tp, a, ground));
   }
   return face / piece;
+}
+
+/** How far the faces of a crumpled leaf lie from their mean brightness besides (as a share of it), as each shows another part of the room, the bright or the dark. */
+const LEAF_SPREAD = 0.6;
+/** One face in so many of a leaf catches the light: few are bright, and most a little duller than the mean. */
+const LEAF_LIT = 0.3;
+
+/** The faces of a painted piece: how bright its dull ones and its bright ones are, their mean being 1, and the share of the bright ones. */
+export function paintedFaces(tp: ToppingDef): { dull: number; bright: number; share: number } {
+  const metal = tp.finish.metal;
+  const spread = Math.sqrt(toneSpread(tp) ** 2 + (metal * LEAF_SPREAD) ** 2);
+  const share = 0.5 + (LEAF_LIT - 0.5) * metal;
+  return { dull: 1 - spread * Math.sqrt(share / (1 - share)), bright: 1 + spread * Math.sqrt((1 - share) / share), share };
+}
+
+/** How far the faces of a piece lie from its mean brightness, as seen from afar (root mean square, a share of it): nothing where all are of one tone. */
+function toneSpread(tp: ToppingDef): number {
+  if (tp.finish.tones === 0) return 0;
+  const ground = groundOf(tp);
+  const own = tp.variants.map((v) => sugared(linearRgb(v.color)));
+  const c: [number, number, number] = [0, 0, 0];
+  let sum = 0;
+  let of = 0;
+  for (const f of facesSeen(tp)) {
+    let t = 0;
+    for (const a of own) {
+      faceColour(tp, a, f.tone, ground, c);
+      t += lumOf(c);
+    }
+    sum += f.share * t;
+    of += f.share * t * t;
+  }
+  return Math.sqrt(Math.max(of - sum * sum, 0)) / sum;
 }
 
 /**

@@ -239,12 +239,10 @@ test('order tickets: the tutorial on the rail, spiked and printed; the screen by
   await expect(page.locator('.hud-prompt')).toContainText(promptStart('ticket.tut.pour.prompt'));
 
   // --- the screen and a swap -------------------------------------------------------------------
-  // staging: the reference shift to its first ticket after the tutorial, then the crew a little
-  // further, so that the next ticket in the deck can be dealt and a swap has something to give
+  // staging: the reference shift to its first ticket after the tutorial
   await page.evaluate(() => {
     const h = window.__hts!;
     h.fixture('5min', undefined, { ticket: true });
-    h.crewRemove(5_000);
     h.advance(0.3, 10);
   });
   expect((await state(page)).rail).toEqual(['hand50']);
@@ -260,6 +258,13 @@ test('order tickets: the tutorial on the rail, spiked and printed; the screen by
   await expect(card.locator('.card-note')).toHaveText(t('ticket.hand50.note'));
   const swap = card.locator('.card-swap');
   await expect(swap).toBeEnabled();
+  // no other ticket is ready to print yet: the button says that the new one comes later (D549)
+  await expect(swap).toHaveText(t('tickets.swapLater'));
+  // the crew a little further: the next ticket in the deck can be dealt, and a swap has something to give
+  await page.evaluate(() => {
+    window.__hts!.crewRemove(5_000);
+    window.__hts!.advance(0.5, 10);
+  });
   await expect(swap).toHaveText(t('tickets.swap'));
 
   // a click swaps: the next ticket prints in its place, and the button waits a minute

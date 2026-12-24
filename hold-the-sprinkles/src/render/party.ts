@@ -528,10 +528,10 @@ export class PartyView {
 
   /**
    * Every frame: the plates for what is held, the decorations up so far, the
-   * ball's turn and the confetti's fall. `ending` is seconds since the bell
+   * ball's turn and the confetti's fall. `sinceBell` is seconds since the bell
    * (-1 before it, Infinity for an ending not staged here).
    */
-  update(sim: Sim, ending: number, dt: number, reducedMotion: boolean): void {
+  update(sim: Sim, sinceBell: number, dt: number, reducedMotion: boolean): void {
     const s = sim.s;
     let changed = this.platesOld;
     for (let i = 0; i < this.held.length; i++) {
@@ -561,9 +561,9 @@ export class PartyView {
       this.placeBall();
     }
     // confetti is for the ending: none before the bell, and only if it was up to throw
-    const show = CONFETTI >= 0 && s.party > CONFETTI && ending >= 0;
+    const show = CONFETTI >= 0 && s.party > CONFETTI && sinceBell >= 0;
     this.confetti.mesh.visible = show;
-    if (show) this.confetti.set(reducedMotion || !Number.isFinite(ending) ? Infinity : ending - CONFETTI_START);
+    if (show) this.confetti.set(reducedMotion || !Number.isFinite(sinceBell) ? Infinity : sinceBell - CONFETTI_START);
   }
 
   /**

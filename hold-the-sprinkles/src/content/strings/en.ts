@@ -53,6 +53,7 @@ export const EN = {
   'hud.loadedBackup': 'Carrying on from the backup. The save that failed is kept in the slot.',
   'hud.pointerHint': 'Move the mouse to look around. Hold the left button to pluck.',
   'hud.pointerHint.pad': 'Look around with the right stick. Hold {use} to pluck.',
+  'hud.lookUp': 'Look up.',
   'hud.padStart': 'Press {key} to clock in',
   'hud.padResume': 'Press {key} to get back to work',
 
@@ -266,6 +267,7 @@ export const EN = {
   'tickets.sub': 'Optional jobs. Each pays the Gold Stars and the tip printed on it, and none of them expires.',
   'tickets.filled': '{n} of {total} filled',
   'tickets.swap': 'Swap',
+  'tickets.swapLater': 'Swap for a later one',
   'tickets.swapIn': 'Swap in {t}',
   'tickets.swap.locked': 'Management insists',
   'tickets.swap.noOther': 'Nothing else to deal yet',

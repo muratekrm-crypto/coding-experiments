@@ -18,7 +18,7 @@ export type PictureState = 'ok' | 'lost' | 'gone';
  */
 export const PICTURE_WAIT = 10;
 
-/** Seconds "The picture is back." stays up once it is. */
+/** Seconds "The picture is back." stays up, counted from the first frame that shows it. */
 export const PICTURE_BACK = 3;
 
 export class PictureNote {

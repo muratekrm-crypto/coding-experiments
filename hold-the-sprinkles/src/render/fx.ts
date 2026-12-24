@@ -191,6 +191,8 @@ out float vPattern;
 out float vGlow;          // the field's straggler glow (field.ts): a piece in flight has left its tile
 out float vGust;          // the field's Fan Remote swath (field.ts): likewise
 out vec3 vSheen;          // the field's colour wave (field.ts): likewise
+out vec3 vAx;             // the ways its model's x and z point (clear.ts)
+out vec3 vAz;
 out vec3 vUp;             // straight up from the glaze it left, which throws its colour up at it (field.ts, IN_AIR)
 #ifdef CANDY
 out float vSeed;
@@ -340,6 +342,10 @@ void main() {
   vN = pl.Tu * ln.x + pl.Tv * ln.y + pl.N * ln.z;
   vTone = length(normal);
   vUp = pl.N;
+  vec3 ax = turnAbout(vec3(cr, sr, 0.0), axis, tumble);
+  vec3 az = turnAbout(vec3(0.0, 0.0, 1.0), axis, tumble);
+  vAx = pl.Tu * ax.x + pl.Tv * ax.y + pl.N * ax.z;
+  vAz = pl.Tu * az.x + pl.Tv * az.y + pl.N * az.z;
   vWorld = world;
   int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
   vCol = uVar[variant];
@@ -828,7 +834,7 @@ interface Ring {
   mesh: Mesh;
   /** Latest death time in the buffer, so idle pools can be skipped. */
   until: number;
-  /** Pieces written over one still in the air (a ring overwrites its oldest): what the caps upstream are there to keep at zero. */
+  /** Pieces written over one still in the air (a ring overwrites its oldest, a full pool of flyers the next in turn): what the caps upstream are there to keep at zero. */
   cut: number;
   /** Spray not drawn because the pool was full (spray only). */
   full: number;
@@ -873,8 +879,8 @@ function spray(r: Ring, now: number, id: number, birth: number, dur: number, a: 
 
 /**
  * Written into the first free place from the head on, for a pool whose pieces live different lengths and so
- * come free out of turn (the confetti): a piece still falling or lying is never written over. False when every
- * place is taken (counted in `full`): the caller keeps the piece for later.
+ * come free out of turn (the confetti, the flyers): a piece still in the air or lying is never written over. False
+ * when every place is taken (counted in `full`): the caller keeps the piece for later.
  */
 function emitFree(r: Ring, now: number, id: number, birth: number, dur: number, a: number, b: number): boolean {
   const an = r.anim.array as Float32Array;
@@ -888,6 +894,14 @@ function emitFree(r: Ring, now: number, id: number, birth: number, dur: number, 
   }
   r.full++;
   return false;
+}
+
+/**
+ * A piece in flight: into the first free place too, as a pool holds flights of all lengths (a pluck's is done in a third
+ * of a straggler's), and with none free over the next in turn (counted in `cut`): a pluck or a pull is always drawn.
+ */
+function fly(r: Ring, now: number, id: number, birth: number, dur: number, a: number, b: number): void {
+  if (!emitFree(r, now, id, birth, dur, a, b)) emit(r, now, id, birth, dur, a, b);
 }
 
 /** Pieces of a pool alive now: still to set off, in the air, or (confetti) lying on the glaze. */
@@ -1120,7 +1134,7 @@ export class Effects {
    * tweezers' tips have it (hand.ts), 0 when it leaves by itself.
    */
   pluck(topping: number, id: number, delay: number, held = 0): void {
-    emit(this.flyers[topping], this.time, id, this.time + delay, PLUCK_FLIGHT, 0.1 * Math.min(0.75, held / PLUCK_FLIGHT), this.rnd());
+    fly(this.flyers[topping], this.time, id, this.time + delay, PLUCK_FLIGHT, 0.1 * Math.min(0.75, held / PLUCK_FLIGHT), this.rnd());
     emit(this.shine, this.time, id, this.time + delay + held * PLUCK_GRAB, DENT_LIFE, 0.062 + this.rnd() * 0.012, this.rnd());
     this.fired.flyer++;
     this.fired.shine++;
@@ -1134,7 +1148,7 @@ export class Effects {
   pour(topping: number, width: number, delay = 0): void {
     // any slot of the grid will do: only its variant (colour) and spin are used
     const id = (Math.floor(this.rnd() * 4096 * 1024) << 4) | Math.floor(this.rnd() * 16);
-    emit(this.flyers[topping], this.time, id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
+    fly(this.flyers[topping], this.time, id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
     this.fired.pour++;
   }
 
@@ -1149,7 +1163,7 @@ export class Effects {
    * suction post (uSuckTo). id is the sprinkle's slot ((cell << 4) | slot).
    */
   pull(topping: number, id: number, mouth: number, flight: number, delay = 0): void {
-    emit(this.flyers[topping], this.time, id, this.time + delay, flight, -1 - mouth, this.rnd());
+    fly(this.flyers[topping], this.time, id, this.time + delay, flight, -1 - mouth, this.rnd());
     this.fired.pull++;
   }
 
@@ -1218,20 +1232,20 @@ export class Effects {
    */
   skitter(topping: number, id: number, azimuth: number, delay = 0): void {
     const turn = azimuth / (2 * Math.PI);
-    emit(this.flyers[topping], this.time, id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SKITTER_KIND, turn - Math.floor(turn));
+    fly(this.flyers[topping], this.time, id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SKITTER_KIND, turn - Math.floor(turn));
     this.fired.skitter++;
   }
 
   /** A piece the scraper's blade or the Glazier's deck took is pushed along ahead of it at `speed` metres a second, then lifts into the pouch. */
   shove(topping: number, id: number, azimuth: number, speed: number, delay = 0): void {
     const turn = azimuth / (2 * Math.PI);
-    emit(this.flyers[topping], this.time, id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SHOVE_KIND + 0.001 + SHOVE_SPEED * Math.min(9.5, Math.max(0, speed)), turn - Math.floor(turn));
+    fly(this.flyers[topping], this.time, id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SHOVE_KIND + 0.001 + SHOVE_SPEED * Math.min(9.5, Math.max(0, speed)), turn - Math.floor(turn));
     this.fired.skitter++;
   }
 
   /** A finished tile's straggler leaps to its collector: 0 the pouch, 1.. uLeapTo[mouth - 1]. */
   leap(topping: number, id: number, mouth: number, delay = 0): void {
-    emit(this.flyers[topping], this.time, id, this.time + delay, LEAP_FLIGHT * (0.9 + 0.2 * this.rnd()), LEAP_KIND - mouth, this.rnd());
+    fly(this.flyers[topping], this.time, id, this.time + delay, LEAP_FLIGHT * (0.9 + 0.2 * this.rnd()), LEAP_KIND - mouth, this.rnd());
     this.fired.leap++;
   }
 

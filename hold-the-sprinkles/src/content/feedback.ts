@@ -172,8 +172,9 @@ export const FEEDBACK_CAPS = {
   /** Skittering pieces drawn per display frame (a brush stroke's worth: brush, scraper and deck); the rest are one puff a frame. */
   skitterPerFrame: 48,
   /**
-   * Leaping and skittering pieces in the air at once: they fly in the flyers' ring pools (fx.ts FLYER_CAP, 384 a
-   * topping) with the plucks, and past this the rest of a frame's are its puff, so that none is overwritten in flight.
+   * Leaping and skittering pieces in the air at once: they fly in the flyers' pools (fx.ts FLYER_CAP, 384 a topping,
+   * each piece in the first free place) with the plucks, and past this the rest of a frame's are its puff, so that none
+   * is overwritten in flight.
    * The pieces blown off by popping candy and by a gust each have a pool of their own (fx.ts).
    */
   flyersAloft: 320,

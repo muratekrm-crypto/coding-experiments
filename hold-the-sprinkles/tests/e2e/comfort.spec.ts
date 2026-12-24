@@ -1305,14 +1305,15 @@ test('reduce flashing: a ride down the tube holds to three flashes a second, fro
       }, i);
       if (i === 60) zones.splice(0, 2, ...(await page.evaluate(() => window.__hts!.rideView().zones)));
       const { rgba } = decodePng(await page.screenshot());
-      if (calm) fields.push(rgba);
+      fields.push(rgba);
       whole.push(rgba);
     }
     await painting(page, false);
     const f = fields.report();
     const w = whole.report();
-    console.log(`[the tube] reduce flashing ${calm ? 'on' : 'off'}, zone ${zones.join(' to ')}: ${calm ? `flashes a second ${f.flashesPerSecond}, ` : ''}the whole view: swings in a second ${w.maxSwings}, largest share together ${(100 * w.maxShare).toFixed(1)}%`);
+    console.log(`[the tube] reduce flashing ${calm ? 'on' : 'off'}, zone ${zones.join(' to ')}: flashes a second ${f.flashesPerSecond}, the whole view: swings in a second ${w.maxSwings}, largest share together ${(100 * w.maxShare).toFixed(1)}%`);
     expect(zones).toEqual([8, 10]);
+    // (the brief's limit is for the setting; the figure without it is printed for docs/KNOWN_ISSUES.md)
     if (calm) expect(f.flashesPerSecond).toBeLessThanOrEqual(FLASHES_PER_SECOND);
     // a flash of the whole view is a pair of opposite swings
     expect(w.maxSwings).toBeLessThan(2);

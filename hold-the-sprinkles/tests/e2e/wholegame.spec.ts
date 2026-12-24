@@ -220,7 +220,8 @@ test('the whole game: a full shift played to the ending on the live game, then t
   expect(JSON.parse(best!)[MODE_FIRST]).toBe(s.endTick);
 
   // The ending: the hand comes down to the rim, the plate goes up and is set down, the last ticket prints,
-  // the hand goes, and the receipt comes up by itself.
+  // the hand goes, and the receipt comes up by itself. (The player looks up from the bell: the hand holds off until then, D554.)
+  await page.evaluate(() => window.__hts!.look(-Math.PI / 2, 0));
   await until(page, ENDING_SHOW.reachIn + 0.8);
   let d = await drawn(page);
   expect(d.endHand).toBe(1);

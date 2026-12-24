@@ -27,6 +27,7 @@ import { FindCard } from './findcard.ts';
 import { intakeHolds } from './pourdata.ts';
 import { PlaqueCard } from './plaquecard.ts';
 import { PARTY, partyMc } from '../content/party.ts';
+import { LOOK_UP } from '../content/ending.ts';
 import { choiceNameKey } from '../content/music.ts';
 import { ForkGauge } from './forkgauge.ts';
 import { findsTaken } from './finddata.ts';
@@ -119,6 +120,8 @@ export interface HudFrame {
   bellDue: boolean;
   /** The ending is being played (app/ending.ts): no prompt stands under it; the keys do what they always do. */
   staging: boolean;
+  /** The giant hand holds off until the player looks up from the bell (app/ending.ts). */
+  lookUp: boolean;
   /** The music chosen at the jukebox (the settings' value), for its prompt. */
   music: string;
   /** After the bell: the last ticket has printed and hangs on the rail (app/ending.ts). */
@@ -442,6 +445,8 @@ export class Hud {
   private edgeTimer = 0;
   /** The call to ring the bell has been made for this clean donut. */
   private bellCalled = false;
+  /** The hint line asks the player to look up (the giant's hand waits to be seen). */
+  private lookUp = false;
   private first = true;
   private readonly counterValue: HTMLSpanElement;
   /** A new shift's cold open: the dark it fades in from (and, with reduced motion, cuts through), and the skip mark. */
@@ -750,10 +755,11 @@ export class Hud {
 
   /**
    * As queueHint, with words made by `words` when it shows, and made again whenever the language or the device
-   * changes while it is up (a hint that names a key names the cap of the device used last).
+   * changes while it is up (a hint that names a key names the cap of the device used last). `holds`: whether there
+   * is still something to say when its turn comes.
    */
-  queueText(id: string, seconds: number, words: () => string): void {
-    this.line.wait({ id, secs: seconds, kind: 'lasting', low: false, make: () => words });
+  queueText(id: string, seconds: number, words: () => string, holds: () => boolean = () => true): void {
+    this.line.wait({ id, secs: seconds, kind: 'lasting', low: false, make: () => (holds() ? words : null) });
   }
 
   /**
@@ -803,6 +809,7 @@ export class Hud {
     this.sincePluck = NAME_QUIET;
     this.pourOwed = this.unloadOwed = false;
     this.bellCalled = false;
+    this.lookUp = false;
     this.forkHintDue = false;
     this.fanHintDue = false;
     this.first = true;
@@ -1431,6 +1438,12 @@ export class Hud {
       this.bellCalled = true;
       if (f.target?.t !== 'bell') this.showHint('hud.ringBell', RING_HINT_SECONDS);
     } else if (!f.bellDue) this.bellCalled = false;
+    // the giant's hand comes from above, and waits a while for whoever still looks at the bell
+    if (f.lookUp !== this.lookUp) {
+      this.lookUp = f.lookUp;
+      if (f.lookUp) this.showHint('hud.lookUp', LOOK_UP.most, 'passing');
+      else this.dropHint('hud.lookUp');
+    }
     if (f.trip > 0 || f.hush || (f.staging && !f.placing)) prompt = '';
     else if (f.placing) {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;

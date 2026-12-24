@@ -9088,3 +9088,111 @@ Numbered, newest last. One or two sentences of reasoning each.
     that ends where the panel begins, which would not have helped the hint line.
   - *Held by* `tests/e2e/hudlayout.spec.ts` 'at every text size from 80 to 150% in steps of five, in both
     languages, what is up for long keeps apart, ...', in two windows, and `tests/rules/format.test.ts`.
+- **D549. The swap button says when the new ticket comes only later (M7, final review B, 2026-12-24;
+  ECO-034; beside D162).**
+  - *What was noted.* In the reference's shift a ticket that could be swapped hung on the rail in 77 of 261
+    minutes, and in none of them would a swap have brought another at once: the deck is dealt by progress,
+    and its next ticket was still waiting for its point. The player pressed "Swap" and got an empty place,
+    and nothing had said so.
+  - *Now* the button reads "Swap for a later one" while the deck has nothing ready, and "Swap" when another
+    ticket prints at once (`swapState` in `src/ui/ticketdata.ts`).
+  - *Rejected:* the next ticket dealt early to a player who swaps. The brief deals the deck "by progress,
+    not by the clock", and a press of a button would then bring stars forward.
+  - *Held by* `tests/rules/ticketdata.test.ts` 'reads locked on a tutorial ticket, ...' and
+    `tests/e2e/tickets.spec.ts` 'order tickets: ...'.
+- **D550. A flying piece takes the first free place of its pool (M7, 2026-12-24; JUICE-015, VER-045).**
+  - *How it was found.* The test of the caps at late-game rates calls a gust and holds the scraper. The gust
+    ran straight ahead and cleared the very glaze the scraper was coming to: the test passed on 23 to 26 of
+    the scraper's pieces, and with the prices of D538 on none. With the gust called to one side the scraper
+    sends up 934 pieces in three seconds, and 14 pieces in the air were written over, so they vanished in
+    mid-flight.
+  - *Why.* The pool was written round in turn, and the flights in it differ in length (a pluck 0.17 s, a
+    skittering piece 0.34, a straggler 0.55, a pull into a post 0.6). At full rates the turn came back to a
+    long flight that was not over, with free places beside it.
+  - *Now* a piece goes into the first free place from there on, as the confetti's papers do (`fly` in
+    `src/render/fx.ts`). One is written over only when all 384 of its model are in the air. In the same
+    scene none is.
+  - *The test* also asks whether the crackle sounds during its three seconds, not whether it begins in them:
+    the chain is lit just before.
+  - *Held by* `tests/e2e/feedback.spec.ts` 'caps at late-game rates, sight and sound together ...'.
+- **D551. "The picture is back." is counted from the first frame that shows it (M7, 2026-12-24; TECH-007;
+  beside D443).**
+  - *How it was found.* The browser test of a lost picture failed on a busy machine: the words were gone
+    before it looked. They stood for three seconds from the moment the browser gave the graphics back, and
+    the first frame after that makes every texture and shader again. Where that takes longer than three
+    seconds a player would never read them either.
+  - *Now* the three seconds begin with the first frame that shows the picture again (`src/main.ts`).
+  - *Held by* `tests/e2e/webgl.spec.ts` 'at work: said where the world was; ...', which lets more than three
+    seconds pass before it draws that frame, and reads the words with it.
+- **D552. Rock candy lets light through, and what the frosting paints has the grain of the models it takes
+  over from (M7, job M7-30, second part, 2026-12-24; ART-011, WLD-023; adds to D367 and D509).**
+  - *Why.* Up close rock candy looked like cut stone. And an edge went round the player where the models
+    end, 8 m off on Low and 15 m on High: past it the painted pieces ran into streaks and were of one shade
+    each. Zone 9 showed it best.
+  - *Clear sugar* (`src/render/clear.ts`). A look into a crystal is followed once: bent, through the sugar,
+    and out by the side or the floor it meets. It gathers the sugar's colour on the way and shows the glaze
+    below. Farther off, where a crystal is a few pixels wide, it goes over into plain faces.
+  - *The same grain.* The frosting paints pieces one by one as long as their standing height can be told,
+    not only their width on the ground, and their faces are dull or bright as the models' are, about the
+    same mean (`paintedFaces` in `src/render/shapes.ts`).
+  - *Two faults of the light that came out with it,* both where the game draws straight to the screen (Low).
+    The lift for uneven light could take a colour to full white, and the way back from the screen's curve
+    read that as a light some twenty times as bright as white: it stops at 0.98 now. And a pixel in which
+    several painted pieces fall was mixed as light, where the screen mixes what it shows: each painted
+    sample is lit and put through the screen's curve by itself now, and those are averaged. (Before that the
+    rock candy 20 m off came out up to 7.1 dE too light, at night in the colour-blind colours.)
+  - *The colour-blind marks* are painted so much wider or narrower that by reckoning they cover as much of a
+    painted piece as is seen of them on the model from afar (`widerFor` in `src/render/shapes.ts`; the
+    number travels beside the pattern's own in the palette). From 20 m on that is right: zone 7, day and
+    night, 4.6 and 5.4 dE before, 3.2 and 4.0 after; zone 9 2.6 and 3.7, 1.0 and 2.2. At 8 m, where every
+    piece is painted by itself, it is too much: zone 7 2.3 and 2.2 before, 4.8 and 4.6 after. All of it is
+    inside the test's limits; the near part is still to be mended.
+  - *What it costs* in software drawing, by turns with the build before, medians: on Low 0.9 to 1.3 of a
+    frame's time (gold leaf 0.91, rock candy close by 1.26), on High 1.2 to 1.4 in level views of zones 7
+    and 9 (the shortest frames 1.0 to 1.3; the machine was busy). From about 11 to 19 m off the pieces are
+    painted one by one now, which is the dearest way. On a graphics card it has not been measured.
+  - *Decided against.* One hard inner facet, broad sparks, and a strong difference between the lamp's side
+    and the other: noise at a few pixels a facet. Softened outlines on painted pieces: coconut, and gold
+    leaf on High, lost too much of their grain. The gloss given to one face in many: no gain once the white
+    was mended.
+  - *Held by* `tests/e2e/field.spec.ts` 'the grain of every topping is the same on both sides of the
+    hand-over' (Low and High), 'far colours agree with the near pieces ...' and 'every topping is as light
+    at each level of detail as close by: ...'; `tests/rules/farlook.test.ts` (the faces and the marks); and
+    the two scenes of rock candy in `tests/e2e/numbers.spec.ts`. The measure of the grain sees light and
+    dark, not hue.
+- **D553. Glaze stands round in the corner beside a drip (M7, job M7-30, third part, 2026-12-24; WLD-003;
+  beside D508).**
+  - *Why.* Beside a long drip the bare dough ended in a sharp point, and in zone 8 the edge had two square
+    steps.
+  - *Now* the line is filled wherever a ball of 1.3 m, rolled along it over the dough, cannot reach, and is
+    drawn as a curve through its steps (`src/render/crust.ts`, `donut.ts`).
+  - *Decided against.* A fillet for each drip by itself.
+  - *Held by* `tests/rules/crust.test.ts`: the deepest corner that a ball of 1 m cannot reach is under 0.15
+    m (3.54 m without the filling, 0.077 m with it).
+- **D554. The giant hand waits until the player looks up from the bell (M7, final review B, 2026-12-24;
+  END-006; adds to D174).**
+  - *What was found.* The hand came 0.8 s after the bell, wherever the player looked. The bell stands at
+    waist height: whoever looks at it as they ring it looks about 0.41 rad down, and saw nothing of the
+    hand, of the plate going up or of the room sinking behind it. It is the picture the whole shift leads up
+    to, and it plays once a donut.
+  - *Now* the ending's clock stands still at the moment the hand would come, for as long as the view is more
+    than 0.15 rad below level, and the hint line says "Look up." It goes on as soon as the view comes up, or
+    after ten seconds, and looking down again does not stop it. All that follows goes by the same clock, the
+    last ticket and the receipt too (`LOOK_UP` in `src/content/ending.ts`, `src/app/ending.ts`). The hand
+    takes the rim on the side the player faces as it sets out, not as the bell rang.
+  - *What does not wait.* The camera stays the player's, the world runs on, and the party's confetti, thrown
+    at the bell, falls by the time since the bell.
+  - *Rejected:* the view turned up for the player, for the camera is never taken over (D174).
+  - *Held by* `tests/rules/ending.test.ts` 'holds the hand off for whoever looks down at the bell: ...' and
+    `tests/e2e/ending.spec.ts` 'while the ending plays nothing is offered to be put down, ...'.
+- **D555. A shift opened with the gamepad alone says why it is silent (M7, final review B, 2026-12-24;
+  AUD-007, CMF-010; adds to D318 and D377).**
+  - *What was found.* Chrome starts no sound for a press of the gamepad (D318). The title says so (D377),
+    but "New shift" has the focus as the page opens: the first press of A opens a shift, and the line is
+    gone with the title. A player who touches nothing but the pad then played in silence and was never told
+    why.
+  - *Now* the title's own words come up on the hint line behind the hint on looking about, as long as the
+    pad is in use and no sound runs (`sayHints` in `src/main.ts`). A key or a click starts the sound and
+    takes them away.
+  - *Held by* `tests/e2e/gamepad.spec.ts` 'the title on the pad: ...', which opens a shift with A and reads
+    the line.

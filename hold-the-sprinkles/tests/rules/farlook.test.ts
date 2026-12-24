@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { TOPPINGS, type ToppingDef } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import { DENSITY, DU, DV, R_MAJOR, R_TUBE, SLOT_JITTER } from '../../src/sim/geom.ts';
-import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, ballOf, contactAt, farLookOf, isThinShape, sprinkleModel, toneShare, type Seen } from '../../src/render/shapes.ts';
+import { PATTERNS, patternByte, patternOf } from '../../src/render/pattern.ts';
+import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, ballOf, contactAt, farLookOf, isThinShape, markPainted, markSeen, paintedFaces, sprinkleModel, toneShare, widerFor, type Seen } from '../../src/render/shapes.ts';
 
 const CELL_U = R_MAJOR * DU;
 const CELL_V = R_TUBE * DV;
@@ -166,4 +167,36 @@ describe('the far field shows what the candy itself would', () => {
       }
     });
   }
+});
+
+describe('the faces of the pieces the frosting paints one by one (paintedFaces)', () => {
+  it('are bright and dull about the same mean, and all of one brightness where the modelled ones are', () => {
+    for (const tp of TOPPINGS) {
+      const { dull, bright, share } = paintedFaces(tp);
+      expect(bright * share + dull * (1 - share), tp.id).toBeCloseTo(1, 9);
+      expect(dull, tp.id).toBeGreaterThan(0.4);
+      if (tp.finish.tones === 0 && tp.finish.metal === 0) expect([dull, bright], tp.id).toEqual([1, 1]);
+      else expect(bright / dull, tp.id).toBeGreaterThan(1.2);
+    }
+  });
+});
+
+describe('the colour-blind marks on the pieces the frosting paints one by one (shapes.ts widerFor)', () => {
+  it('cover as much of a painted piece as is seen of them on the model, whatever its shape', () => {
+    let most = 0;
+    for (const z of ZONES) {
+      const tp = TOPPINGS[z.topping];
+      for (const v of tp.variants) {
+        if (v.pattern === 0) continue;
+        const seen = markSeen(tp, v.pattern);
+        // as the shaders read it from the palette
+        const back = patternOf(patternByte(v.pattern, widerFor(tp, v.pattern)));
+        expect(back.id, `${tp.id} ${v.key}`).toBe(v.pattern);
+        expect(Math.abs(markPainted(tp, back.id, back.wider) - seen), `${tp.id} ${v.key}: ${PATTERNS[v.pattern].key}`).toBeLessThan(0.04);
+        most = Math.max(most, Math.abs(markPainted(tp, v.pattern, 0) - seen));
+      }
+    }
+    // (a pistachio's half is two thirds of what is seen of it: painted as a half, the ground a few metres off was paler than at the feet)
+    expect(most).toBeGreaterThan(0.14);
+  });
 });

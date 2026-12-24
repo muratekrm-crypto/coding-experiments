@@ -495,6 +495,22 @@ test('the title on the pad: the focus starts on New shift and moves in reading o
   await tick(page, 0.25, 30);
   expect(await state(page)).toMatchObject({ context: 'play', overlay: 'none', running: true, device: 'pad' });
   await expect.poll(async () => (await hintCaps(page)).text).toBe('Look around with the right stick. Hold RT to pluck.');
+
+  // the title's word that there is no sound yet went with the title: after that hint the line says it here (D555)
+  const silent = 'No sound yet: the browser starts it at the first key press or click.';
+  const saidWithin = async (secs: number, text: string): Promise<boolean> => {
+    for (let s = 0; s < secs; s += 0.5) {
+      if ((await page.locator('.hint.show').allTextContents()).includes(text)) return true;
+      await tick(page, 0.5, 4);
+    }
+    return false;
+  };
+  expect(await saidWithin(12, silent), 'the hint line says why it is silent').toBe(true);
+  if (SHOTS) await shot(page, 'silent-hint', await around(page, '.hint', 16));
+  // a key starts the sound, and there is nothing left to say
+  await page.keyboard.press(IDLE_KEY);
+  await tick(page, 0.1, 30);
+  await expect(page.locator('.hint.show', { hasText: silent })).toHaveCount(0);
 });
 
 /** Open screen `name` with the hooks (the ones Interact opens where the player stands), drawn. */

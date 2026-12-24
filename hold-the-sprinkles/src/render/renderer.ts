@@ -146,8 +146,12 @@ export interface View {
   /** The small moments: the drip on its way and the housefly (app/moments.ts). */
   drip: DripView;
   fly: FlyPose;
-  /** Seconds since the bell ended the shift (app/ending.ts): -1 before it, Infinity for an ending not staged here. */
+  /**
+   * The ending's clock (app/ending.ts): seconds since the bell ended the shift, less what the hand held off for; -1 before it,
+   * Infinity for an ending not staged here. And the seconds since the bell itself.
+   */
   ending: number;
+  sinceBell: number;
   /** The last ticket hangs on the rail at the Pass. */
   lastTicket: boolean;
   /** The Fan Remote, aimed (in hand, or from the Glazier's seat): where a gust would land now (sim/fan.ts planGust); null when it is not aimed. */
@@ -2151,7 +2155,7 @@ export class GameRenderer {
     const handWas = this.ending.seen.hand;
     this.ending.update(view.ending, this.camAt, this.fwd, this.up, this.reducedMotion);
     if (!handWas && this.ending.seen.hand) saw('endingHand');
-    this.party.update(sim, view.ending, dt, this.reducedMotion);
+    this.party.update(sim, view.sinceBell, dt, this.reducedMotion);
     // The customer at Table 7: the mug leaves the table while the small moment has it, the customer leans in
     // while the giant hand is out for the plate, and now and then (not with reduced motion) lifts the mug.
     this.customer.update(dt, this.moments.seen.mug, this.ending.seen.hand, this.reducedMotion);

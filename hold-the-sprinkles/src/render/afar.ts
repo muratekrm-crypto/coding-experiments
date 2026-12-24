@@ -24,7 +24,6 @@
 import { Vector4 } from 'three';
 import type { ToppingDef, ToppingShape } from '../content/toppings.ts';
 import { CELL_H, DU, GU, R_MAJOR } from '../sim/geom.ts';
-import { PATTERN_STEP } from './pattern.ts';
 import { ZONE_BLEND } from './zoneblend.ts';
 
 /** How many sizes there are of them. The last but one is the title's, the last the flight's at its highest, and the title's in a small window. */
@@ -329,10 +328,10 @@ vec3 strewn(vec3 col, vec2 cell, Look o) {
 
       vec4 pal = texelFetch(uPalette, ivec2((((h2 >> 12u) & 255u) * uint(uZoneTint[z].w + 0.5)) >> 8u, z), 0);
       vec3 c = vivid(pal.rgb, AFAR_VIVID + 0.4 * uZoneMade2[z].y);
-      float id = floor(pal.a * 255.0 / ${PATTERN_STEP}.0 + 0.5);
+      float id = patternOf(pal.a).x;
       if (id > 0.5) {
         float ww = o.px / (2.0 * (a + (kind < 2 ? r : 0.0)));
-        c = mix(c, patternMark(c), patternMask(id, on.x, on.y, ww, ww));
+        c = mix(c, patternMark(c), patternMask(id, on.x, on.y, ww, ww, 0.0));
       }
       c *= tone;
       float rough = o.px / r;

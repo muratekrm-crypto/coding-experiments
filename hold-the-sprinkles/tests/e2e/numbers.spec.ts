@@ -19,7 +19,7 @@ import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_GUST, BTN_POUR, BTN_USE } from '../../src/sim/state.ts';
 import { expect, test } from './fixtures.ts';
 import { noPainting } from './paint.ts';
-import { LAST_ONE, PLUCK } from './stage.ts';
+import { IN_ZONE, LAST_ONE, PLUCK } from './stage.ts';
 import { barePowers, strayDifferences, strictShaders } from './strict.ts';
 
 const HELP = `
@@ -72,6 +72,9 @@ const SCENES: readonly (readonly [string, string])[] = [
   ['the Glazier again', `from('3h'); tool(4); h.advance(1, 10);`],
   ['a zone finished', `for (let i = 0; i < 1200 && h.feedback().confettiAlive === 0; i++) h.drive(1, { fps: 2 }); if (!h.feedback().confettiAlive) throw new Error('no zone finished in twenty minutes');`],
   ['a gust of the fan', `from('4h'); tool(5); h.teleport(h.state().player.u, 0.5); h.look(0, -0.2); h.advance(0.5, 10); hold(1, GUST); hold(12, 0); if (!h.state().fan.going) throw new Error('no gust: ' + h.state().fan.plan.why);`],
+  // (clear sugar, which light goes through, on the glaze and in the air)
+  ['rock candy close by', IN_ZONE(9)],
+  ['a piece of it plucked', `hold(6, USE);`],
   ["at the frosting's edge", `h.teleport(0.4, 1.95); h.look(1.2, -0.35); h.advance(0.5, 10);`],
   ['Last Call', `from('lastCall'); for (let i = 0; i < 300 && h.state().lastCall < 0; i++) h.advance(0.1, 10); h.advance(1, 10); if (h.render().beacons < 1) throw new Error('no beacons');`],
   ['the last one, with every decoration paid for', `${LAST_ONE}; h.grant(${partyMc(PARTY.length - 1)});`],

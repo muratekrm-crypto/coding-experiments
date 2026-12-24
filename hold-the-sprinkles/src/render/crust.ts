@@ -3,7 +3,7 @@
 // nine noises worked out for every pixel of the donut.
 //
 // The drip line. Glaze that runs down stops in round drops: a wavy edge, and from it fingers of glaze of all lengths, each
-// as wide as it is thick, round at its end, and rounded into the edge where it leaves it. For each step round the ring the
+// as wide as it is thick, round at its end, and round too in the corner where it leaves the edge. For each step round the ring the
 // table holds how far down the glaze goes on the rim's side and on the hole's, and how steeply that changes.
 //
 // The sponge. Dough that has been fried has a skin with bumps, crumbs and open pores: a tile of 16 cells a side, mip-mapped,
@@ -19,8 +19,8 @@ import { DV, GU, R_MAJOR, R_TUBE, V_MAX } from '../sim/geom.ts';
 
 /** Steps of the drip line round the ring. */
 export const DRIP_STEPS = GU;
-/** Metres of glaze below the last row of sprinkles where there is no finger, about; and the longest finger. */
-export const DRIP = { edge: 1.5, longest: 9 } as const;
+/** Metres of glaze below the last row of sprinkles where there is no finger, about; the longest finger; and the radius of the glaze that stands in the corner where a finger leaves the edge. */
+export const DRIP = { edge: 1.5, longest: 9, corner: 1.3 } as const;
 /** Cells a side of the sponge's tile, and its texels. */
 export const CRUMB_CELLS = 16;
 export const CRUMB_SIZE = 256;
@@ -39,10 +39,21 @@ function dice(seed: number): () => number {
   };
 }
 
-/** The larger of two, rounded where they meet, over a width k. */
-function smoothMax(a: number, b: number, k: number): number {
-  const h = Math.max(k - Math.abs(a - b), 0);
-  return Math.max(a, b) + (h * h) / (4 * k);
+/**
+ * The line with every corner filled that a ball of radius r, rolled along it over the bare dough, cannot reach into: glaze runs into a
+ * corner and stands in it round. (Pushed out by the ball, and back in by it.)
+ */
+function filled(line: Float64Array, cell: number, r: number): Float64Array {
+  const n = line.length;
+  const reach = Math.floor(r / cell);
+  const ball = Array.from({ length: reach + 1 }, (_, k) => Math.sqrt(r * r - (k * cell) ** 2));
+  const push = (from: Float64Array, way: 1 | -1): Float64Array =>
+    from.map((y, i) => {
+      let out = way * y + r;
+      for (let k = 1; k <= reach; k++) out = Math.max(out, way * from[(i + k) % n] + ball[k], way * from[(i + n - k) % n] + ball[k]);
+      return way * out;
+    });
+  return push(push(line, 1), -1);
 }
 
 /** One side's line, metres below the last row at each step round the ring, `cell` metres apart. */
@@ -72,10 +83,10 @@ function dripSide(seed: number, cell: number): Float64Array {
       const over = x - wide;
       const y = over < 0 ? long - wide + Math.sqrt(wide * wide - x * x) : long - wide - over * 9;
       const j = ((i % n) + n) % n;
-      line[j] = smoothMax(line[j], y, 1.6);
+      line[j] = Math.max(line[j], y);
     }
   }
-  return line;
+  return filled(line, cell, DRIP.corner);
 }
 
 /** The drip line: per step round the ring, how many cell rows of glaze there are past the last on the rim's side and on the hole's, and how many more each has a cell further on. */

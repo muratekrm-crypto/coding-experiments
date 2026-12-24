@@ -27,7 +27,7 @@ export class PutBy {
   /** `t`: seconds since the bell (app/ending.ts; -1 before it, Infinity long after). How far out of the view the tool is: 0 in the hand, 1 gone from sight. */
   update(t: number, tool: number, using: boolean, calm: boolean): number {
     const { reachIn, gone } = ENDING_SHOW;
-    if (t < reachIn || t >= gone + PUT_BY.rise) {
+    if (t <= reachIn || t >= gone + PUT_BY.rise) {
       this.reset();
       return 0;
     }

@@ -4,8 +4,9 @@
 // again, the hand goes, a new ticket prints (TABLE 7, "Actually... could I get
 // sprinkles on that?"), and the receipt comes up with the credits rolling over
 // it. All of it plays with the mechanics intact: the player walks and changes
-// tools meanwhile. One press of Escape puts the receipt away; the Time Clock
-// prints it again. The Hair found after the ending amends the review to five
+// tools meanwhile. For whoever still looks down at the bell the hand holds off
+// until they look up, and the hint line says to (D554). One press of Escape puts
+// the receipt away; the Time Clock prints it again. The Hair found after the ending amends the review to five
 // stars and earns its plaque: the shift carries on after the bell. So do the
 // orders for a find: they hang on under the last ticket and can be filled
 // (D532). With reduced motion the plate stays down and the credits do not roll.
@@ -94,12 +95,32 @@ test('while the ending plays nothing is offered to be put down, and Interact put
   expect(await said(), 'at the bell').toEqual([]);
 
   // off the Pass, where nothing else is in reach of Interact: the player walks away from the bell backwards
-  await page.evaluate((v) => {
-    const h = window.__hts!;
-    h.teleport(0.05, v);
-    h.look(Math.PI / 2, -0.45);
-  }, 6 / R_TUBE);
-  for (const at of [ENDING_SHOW.reachIn, ENDING_SHOW.up, ENDING_SHOW.receipt - 0.3]) {
+  const look = (pitch: number): Promise<void> => page.evaluate((p) => window.__hts!.look(Math.PI / 2, p), pitch);
+  await page.evaluate((v) => window.__hts!.teleport(0.05, v), 6 / R_TUBE);
+  await look(-0.45);
+  // with the eyes on the glaze the hand holds off, and the hint line says where to look (D554): that is all it says, and
+  // Interact puts nothing down here either
+  await until(page, ENDING_SHOW.reachIn);
+  await tick(page, 3);
+  expect((await state(page)).ending, 'the ending holds off').toBe(ENDING_SHOW.reachIn);
+  expect((await drawn(page)).endHand).toBe(0);
+  expect((await drawn(page)).hand, 'the tool is still in the hand').toBe(1);
+  expect(await said(), 'the hand holds off').toEqual([t('hud.lookUp')]);
+  await page.keyboard.press('KeyE');
+  await tick(page, 0.1);
+  expect(await said(), 'the hand holds off, Interact pressed').toEqual([t('hud.lookUp')]);
+  await page.evaluate(() => window.__hts!.locale('tr'));
+  await tick(page, 0.1);
+  expect(await said(), 'the hand holds off, in Turkish').toEqual([tIn('tr', 'hud.lookUp')]);
+  await page.evaluate(() => window.__hts!.locale('en'));
+  // looked up: the line is gone and the hand comes, and it goes on when they look down again
+  await look(0);
+  await tick(page, 0.2);
+  expect(await said(), 'the player looks up').toEqual([]);
+  expect((await state(page)).ending).toBeGreaterThan(ENDING_SHOW.reachIn);
+  expect((await drawn(page)).endHand).toBe(1);
+  await look(-0.45);
+  for (const at of [ENDING_SHOW.reachIn + 0.5, ENDING_SHOW.up, ENDING_SHOW.receipt - 0.3]) {
     await until(page, at);
     expect(await said(), `${at} s after the bell`).toEqual([]);
     // and the key does nothing: no ghost of a flag comes to hand

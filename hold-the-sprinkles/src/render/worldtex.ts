@@ -19,10 +19,11 @@
 //   zoneField 2048 x 512, R8 with mipmaps: the zones blended across their boundaries, a zone coordinate per
 //             quarter tile (zoneblend.ts), made once per world. The frosting's colour is read from it.
 //   palette   17 x 16, sRGB: row = zone id, column = variant colour, and in alpha
-//             the colour-blind pattern times PATTERN_STEP (pattern.ts; 0 when the
-//             option is off); columns 7 to 9 are two colours and their shares that
-//             stand for all of them (twoFor), 10 their mean, 11 to 16 the variants
-//             again, all four with the patterns' marks mixed in.
+//             the colour-blind pattern and how much wider its marks are painted
+//             (pattern.ts patternByte; 0 when the option is off); columns 7 to 9
+//             are two colours and their shares that stand for all of them
+//             (twoFor), 10 their mean, 11 to 16 the variants again, all four with
+//             the patterns' marks mixed in.
 //   candy     4096 x 1024, R8UI: 1 + the slot of each cell's piece of popping
 //             candy, 0 where there is none. Fixed for a world: sent once.
 
@@ -48,8 +49,8 @@ import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { saw } from '../platform/sights.ts';
 import { linearRgb } from './build.ts';
-import { PATTERN_STEP, patternMark } from './pattern.ts';
-import { candyFarColour, groundOf, sugared, tonedMean } from './shapes.ts';
+import { patternByte, patternMark } from './pattern.ts';
+import { candyFarColour, groundOf, sugared, tonedMean, widerFor } from './shapes.ts';
 import { FIELD_H, FIELD_W, zoneFieldBytes } from './zoneblend.ts';
 
 export const TILE_FLAG_INSTANCED = 1;
@@ -358,7 +359,8 @@ export class WorldTextures {
       lins.forEach((lin, i) => {
         const o = (z * PALETTE_W + i) * 4;
         lin.forEach((x, c) => put(o, x, c));
-        b[o + 3] = (patterns ? tp.variants[i].pattern : 0) * PATTERN_STEP;
+        const id = patterns ? tp.variants[i].pattern : 0;
+        b[o + 3] = patternByte(id, widerFor(tp, id));
       });
       // the variants again with their marks mixed in, their mean, and the two that stand for all of them
       // (a mark and the rest of its piece count as two)

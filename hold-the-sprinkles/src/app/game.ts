@@ -89,6 +89,7 @@ function hudFrameOf(sim: Sim): HudFrame {
     hush: false,
     bellDue: false,
     staging: false,
+    lookUp: false,
     music: '',
     lastTicket: false,
     cold: null,
@@ -203,6 +204,7 @@ export class Game {
     drip: this.drip,
     fly: this.fly.pose,
     ending: -1,
+    sinceBell: -1,
     lastTicket: false,
     fan: null,
     cold: null,
@@ -500,13 +502,14 @@ export class Game {
     this.parts.music?.update(this.sim, this.finale.hush > 0);
     // the ending, staged: the plate taken up and set down, the last ticket, then the receipt (while the world runs)
     if (this.running && !held) {
-      const beats = this.ending.update(worldDt);
+      const beats = this.ending.update(worldDt, v.pitch);
       if (beats & BEAT_LIFT) sfx.ending('lift');
       if (beats & BEAT_DOWN) sfx.ending('down');
       if (beats & BEAT_TICKET) sfx.ending('ticket');
       if (beats & BEAT_RECEIPT) sfx.ending('receipt');
     }
     v.ending = this.ending.t;
+    v.sinceBell = this.ending.sinceBell;
     v.lastTicket = this.ending.ticket;
     // a new shift's cold open: the beats in the ear, and control handed over at its end
     let coldDone = false;
@@ -605,6 +608,7 @@ export class Game {
     f.hush = this.finale.hush > 0;
     f.bellDue = this.finale.bellDue;
     f.staging = this.ending.staging;
+    f.lookUp = this.ending.waiting;
     f.music = effectiveMusic(st);
     f.lastTicket = this.ending.ticket;
     if (this.coldOpen.active) {

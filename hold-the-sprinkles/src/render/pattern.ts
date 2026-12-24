@@ -34,8 +34,19 @@ export const PATTERNS: readonly PatternDef[] = [
   { key: 'side', across: [], along: true, round: false },
 ];
 
-/** The painted field reads a variant's pattern from the palette's alpha, in steps of this (worldtex.ts). */
-export const PATTERN_STEP = 40;
+/**
+ * The painted field reads a variant's pattern from the palette's alpha (worldtex.ts): which one, in steps of 40, and between two of
+ * those by how many hundredths of the piece's length each of its marks is painted wider at every edge (patternOf in the shaders).
+ */
+const PATTERN_STEP = 40;
+const WIDER_STEP = 100;
+export function patternByte(id: number, wider = 0): number {
+  return id === 0 ? 0 : id * PATTERN_STEP + PATTERN_STEP / 2 + Math.max(-PATTERN_STEP / 2, Math.min(PATTERN_STEP / 2 - 1, Math.round(wider * WIDER_STEP)));
+}
+export function patternOf(byte: number): { id: number; wider: number } {
+  const id = Math.floor(byte / PATTERN_STEP);
+  return { id, wider: id === 0 ? 0 : (byte - (id + 0.5) * PATTERN_STEP) / WIDER_STEP };
+}
 
 /** Share of a piece's top a pattern marks (a band over x, the side over half the width). */
 export function patternCover(id: number): number {
@@ -66,27 +77,33 @@ const f = (x: number): string => {
 const edge = (x: number): number => (x <= -0.5 ? -1 : x >= 0.5 ? 1 : x);
 
 /** Whether a pattern marks this point of a piece: x along it, -0.5 to 0.5 from end to end, s across it (patternMask, seen from no distance). */
-export function patternAt(id: number, x: number, s: number): boolean {
+export function patternAt(id: number, x: number, s: number, wider = 0): boolean {
   const p = PATTERNS[id];
-  return (p.along && s >= 0) || p.across.some(([a, b]) => x >= edge(a) && x < edge(b));
+  return (p.along && s >= 0) || p.across.some(([a, b]) => x >= edge(a) - wider && x < edge(b) + wider);
 }
 
 /**
- * GLSL (ES 3.00): `float patternMask(float id, float x, float s, float wx, float ws)`, how much of a pixel the
- * mark covers, filtered over the pixel's footprint (wx along x, ws along s: what fwidth gives, or the painted
- * field's footprint), so that a stripe too thin for the pixel turns into its share of grey and never
- * shimmers; and `vec3 patternMark(vec3 c)`, the mark's colour.
+ * GLSL (ES 3.00): `float patternMask(float id, float x, float s, float wx, float ws, float wider)`, how much of a
+ * pixel the mark covers, filtered over the pixel's footprint (wx along x, ws along s: what fwidth gives, or the
+ * painted field's footprint), so that a stripe too thin for the pixel turns into its share of grey and never
+ * shimmers, each mark `wider` at every edge (shapes.ts widerFor; nothing on the models); `vec3 patternMark(vec3 c)`, the
+ * mark's colour; and `vec2 patternOf(float a)`, which pattern the palette's alpha names, and its `wider`.
  */
 export const PATTERN_GLSL = /* glsl */ `// Colour-blind patterns (src/render/pattern.ts): a mark on part of each piece.
 float bandCover(float x, float w, float a, float b) {
   return clamp((min(b, x + 0.5 * w) - max(a, x - 0.5 * w)) / w, 0.0, 1.0);
 }
-float patternMask(float id, float x, float s, float wx, float ws) {
+vec2 patternOf(float a) {
+  float byte = floor(a * 255.0 + 0.5);
+  float id = floor((byte + 0.5) / ${f(PATTERN_STEP)});
+  return vec2(id, id < 0.5 ? 0.0 : (byte - (id + 0.5) * ${f(PATTERN_STEP)}) / ${f(WIDER_STEP)});
+}
+float patternMask(float id, float x, float s, float wx, float ws, float wider) {
   wx = max(wx, 1e-4);
   ws = max(ws, 1e-4);
 ${PATTERNS.map((p, i) => {
   if (i === 0) return '  if (id < 0.5) return 0.0;';
-  const terms = p.along ? ['bandCover(s, ws, 0.0, 1.0)'] : p.across.map(([a, b]) => `bandCover(x, wx, ${f(edge(a))}, ${f(edge(b))})`);
+  const terms = p.along ? ['bandCover(s, ws, 0.0, 1.0)'] : p.across.map(([a, b]) => `bandCover(x, wx, ${f(edge(a))} - wider, ${f(edge(b))} + wider)`);
   return `  if (id < ${f(i + 0.5)}) return ${terms.join(' + ')};`;
 }).join('\n')}
   return 0.0;

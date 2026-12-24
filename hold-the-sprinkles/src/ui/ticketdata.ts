@@ -10,7 +10,7 @@ import { findDist, findU, findV } from '../sim/finds.ts';
 import { DU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, ROW_V, surfDist, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import { wrapTau } from '../sim/dmath.ts';
 import { FIND_OUT, MARK_NONE, TICKET_DONE, type RailTicket, type Sim } from '../sim/state.ts';
-import { chainSite, retargeted, swapRefusal, swapWait, ticketProgress, ticketStars } from '../sim/tickets.ts';
+import { chainSite, nextInDeck, retargeted, swapRefusal, swapWait, ticketProgress, ticketStars } from '../sim/tickets.ts';
 import { passProp } from '../content/pass.ts';
 import type { Target } from '../app/interact.ts';
 import { ZONES } from '../content/zones.ts';
@@ -246,10 +246,13 @@ function nearestOpenTile(sim: Sim, out: { u: number; v: number }): boolean {
   return open < Infinity;
 }
 
-/** What the swap button of the ticket at `slot` says, and whether it works now. */
+/**
+ * What the swap button of the ticket at `slot` says, and whether it works now. With no other ticket ready to print, the
+ * place stands empty until one is due, and the button says so before it is pressed (D549).
+ */
 export function swapState(sim: Sim, slot: number): { ok: boolean; text: string } {
   const why = swapRefusal(sim, slot);
-  if (why === null) return { ok: true, text: t('tickets.swap') };
+  if (why === null) return { ok: true, text: t(nextInDeck(sim) >= 0 ? 'tickets.swap' : 'tickets.swapLater') };
   if (why === 'tooSoon') return { ok: false, text: t('tickets.swapIn', { t: fmtDuration(Math.ceil(swapWait(sim))) }) };
   if (why === 'locked') return { ok: false, text: t('tickets.swap.locked') };
   return { ok: false, text: t('tickets.swap.noOther') };

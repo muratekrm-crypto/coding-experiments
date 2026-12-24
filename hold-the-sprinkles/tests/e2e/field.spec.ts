@@ -28,7 +28,7 @@ import { ALL_CERTS, IN_ZONE, SETTLED, own } from './stage.ts';
 // The world is painted only when a picture is taken (paint.ts): the picture read is of a view that stands still.
 test.use({ paint: 'looked at' });
 /** The near field per preset (renderer.ts PRESETS): its radius and the hand-over band's width. */
-const FIELD: Record<Preset, { radius: number; fade: number }> = { test: { radius: 4.5, fade: 1.5 }, high: { radius: 15, fade: 4 } };
+const FIELD: Record<Preset, { radius: number; fade: number }> = { test: { radius: 4.5, fade: 1.5 }, low: { radius: 8.5, fade: 2.5 }, high: { radius: 15, fade: 4 } };
 
 /** The pixels (every other one each way, left of the hand) whose ground lies between lo and hi metres from (u, v): index and distance. */
 function pixelsByDistance(cam: Cam, u: number, v: number, lo: number, hi: number): { i: number; d: number }[] {
@@ -45,6 +45,9 @@ function pixelsByDistance(cam: Cam, u: number, v: number, lo: number, hi: number
   }
   return out;
 }
+
+/** How much stronger, narrower or lower the spots the frosting paints may be than those of the models, or the other way round: more shows as an edge. */
+const GRAIN_AGREES = 1.35;
 
 /** L* of a pixel. */
 function lightness(rgba: Uint8Array, i: number): number {
@@ -201,6 +204,73 @@ for (const preset of ['test', 'high'] as const) {
     console.log(`[field] ${preset} pop: band pixels changing by dE > 10 for each 0.25 m the field moves: ${pops.join(', ')}; most ${(popShare * 100).toFixed(2)}%`);
     // a 0.25 m step hands over a 0.25 / fade share of the band's pieces, each to a drawing of the same piece
     expect(popMean, 'mean change of the band per 0.25 m').toBeLessThanOrEqual(2);
+  });
+}
+
+/**
+ * The grain of the ground in a list of pixels: how far its light and dark spots are from its mean (root mean square, CIE76), and how much of that lies between a
+ * pixel and the next one beside it and the next one below: the less, the wider and the taller the spots are.
+ */
+interface Spots {
+  strong: number;
+  beside: number;
+  below: number;
+}
+
+function spotsOf(f: Frame, px: { i: number }[]): Spots {
+  const lab = (i: number): number[] => labOf([LIN[f.rgba[i * 4]], LIN[f.rgba[i * 4 + 1]], LIN[f.rgba[i * 4 + 2]]]);
+  const off = (a: readonly number[], b: readonly number[]): number => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  const all = px.map((p) => lab(p.i));
+  const mean = [0, 1, 2].map((c) => all.reduce((t, x) => t + x[c], 0) / all.length);
+  let strong = 0;
+  let beside = 0;
+  let below = 0;
+  px.forEach((p, k) => {
+    strong += off(all[k], mean);
+    beside += off(all[k], lab(p.i + 1));
+    below += off(all[k], lab(p.i + W));
+  });
+  return { strong: Math.sqrt(strong / px.length), beside: Math.sqrt(beside / (2 * strong)), below: Math.sqrt(below / (2 * strong)) };
+}
+
+for (const preset of ['low', 'high'] as const) {
+  test(`the grain of every topping is the same on both sides of the hand-over: the same ground at its edge drawn as models and by the frosting (${preset})`, async ({ page }) => {
+    test.setTimeout(600_000);
+    const { radius: R } = FIELD[preset];
+    await open(page, preset);
+    const lines: string[] = [];
+    const off: string[] = [];
+    for (let zone = 1; zone <= 10; zone++) {
+      const at = await spot(page, zone, 3);
+      const u = at.u0 + (Math.min(at.run, 24) / 2) * 8 * DU;
+      await page.evaluate(([u, v]) => window.__hts!.teleport(u, v), [u, at.v0]);
+      await lookAhead(page, R);
+      const seen: Spots[] = [];
+      let px: { i: number; d: number }[] = [];
+      for (const radius of [R + 4, Math.max(1, R - 4)]) {
+        await page.evaluate(
+          (radius) => {
+            const h = window.__hts!;
+            h.field({ radius, fade: 0.01 });
+            h.draw();
+            h.draw();
+          },
+          radius,
+        );
+        const f = await frame(page, `grain-${preset}-${zone}-${radius > R ? 'models' : 'painted'}`);
+        if (!px.length) px = pixelsByDistance(f.cam, u, at.v0, R - 1, R + 1.5);
+        seen.push(spotsOf(f, px));
+      }
+      const [m, p] = seen;
+      lines.push(`  zone ${String(zone).padStart(2)}: strong ${m.strong.toFixed(1)} | ${p.strong.toFixed(1)}, beside ${m.beside.toFixed(2)} | ${p.beside.toFixed(2)}, below ${m.below.toFixed(2)} | ${p.below.toFixed(2)}  (${px.length} pixels)`);
+      for (const k of ['strong', 'beside', 'below'] as const) {
+        const by = p[k] / m[k];
+        if (by > GRAIN_AGREES || by < 1 / GRAIN_AGREES) off.push(`zone ${zone}, ${k}: ${m[k].toFixed(2)} as models, ${p[k].toFixed(2)} painted`);
+      }
+    }
+    await page.evaluate(() => window.__hts!.field(null));
+    console.log(`[field] ${preset}: the grain ${R} m off, models | painted:\n${lines.join('\n')}`);
+    expect(off, 'the spots of light and dark are of another strength or size where the frosting draws them').toEqual([]);
   });
 }
 

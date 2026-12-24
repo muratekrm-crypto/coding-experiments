@@ -59,6 +59,7 @@ export const TR: Record<StrKey, string> = {
   'hud.loadedBackup': 'Yedekten devam ediliyor. Açılamayan kayıt yuvada duruyor.',
   'hud.pointerHint': 'Bakmak için fareyi oynatın. Cımbızlamak için sol tuşu basılı tutun.',
   'hud.pointerHint.pad': 'Sağ çubukla etrafa bakın. Cımbızlamak için {use} basılı tutun.',
+  'hud.lookUp': 'Yukarı bakın.',
   'hud.padStart': 'Kart basmak için {key} tuşuna basın',
   'hud.padResume': 'İşe dönmek için {key} tuşuna basın',
 
@@ -272,6 +273,7 @@ export const TR: Record<StrKey, string> = {
   'tickets.sub': 'İsteğe bağlı işler. Her biri üstünde yazan Altın Yıldızları ve bahşişi öder; hiçbirinin süresi dolmaz.',
   'tickets.filled': '{n} / {total} fiş tamam',
   'tickets.swap': 'Değiştir',
+  'tickets.swapLater': 'Değiştir, yenisi sonra',
   'tickets.swapIn': '{t} sonra değişir',
   'tickets.swap.locked': 'Yönetim ısrarlı',
   'tickets.swap.noOther': 'Şimdilik başka fiş yok',

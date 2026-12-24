@@ -505,7 +505,10 @@ async function boot(): Promise<void> {
   // the world's as it is then (job M7-1).
   let picture: PictureState = 'ok';
   let goneTimer = 0;
-  /** Until when "The picture is back." stays up (performance.now(), ms). */
+  /**
+   * Until when "The picture is back." stays up (performance.now(), ms). Infinity until the first frame that shows it again:
+   * everything is made anew in that frame, and on a slow machine it can take longer than the words stand (D551).
+   */
   let backUntil = 0;
   /** The break card has come up once for the picture that has not come back. */
   let goneBreak = false;
@@ -543,7 +546,7 @@ async function boot(): Promise<void> {
     void renderer.compileAhead();
     clearTimeout(goneTimer);
     picture = 'ok';
-    backUntil = performance.now() + PICTURE_BACK * 1000;
+    backUntil = Infinity;
     showPicture();
   };
   canvas.addEventListener('webglcontextlost', pictureLost);
@@ -625,6 +628,7 @@ async function boot(): Promise<void> {
         if (hud.overlayShown === 'none' || hud.overlayShown === 'prompt') takeBreak();
       }
     }
+    if (backUntil === Infinity) backUntil = performance.now() + PICTURE_BACK * 1000;
     showPicture();
     // last, when all the frame's own work is behind it
     quality.end(mode === 'title' ? 'title' : onBreak ? 'break' : 'work', mode === 'play' && (game.staged || coldDue), performance.now() - game.frameBegan);
@@ -658,6 +662,8 @@ async function boot(): Promise<void> {
     lookHint = true;
     hud.showText(() => (padInUse() ? padLook() : t('hud.dragToLook')), 6, 'lasting', 'hud.dragToLook');
   };
+  /** The gamepad is in use, and there is no sound yet: the browser starts it at a key press or a click, not at a press of the pad. */
+  const soundWaits = (): boolean => padInUse() && !audio.running;
   const sayHints = (): void => {
     const h = hintsDue;
     hintsDue = null;
@@ -667,6 +673,9 @@ async function boot(): Promise<void> {
     // unless the pointer was refused already (the drag hint says how to look then, and the pointer's would not hold);
     // with the gamepad, its sticks and trigger
     else if (h.pointer && (padInUse() || !input.dragLook)) showLookHint();
+    // a shift opened with the gamepad alone is silent, as the browser starts no sound for its presses (D318): the title
+    // said so, and it is gone
+    if (soundWaits()) hud.queueText('title.soundPad', 8, () => t('title.soundPad'), soundWaits);
   };
   /**
    * Control begins (a shift opened, or its cold open over): at work at once when the pointer is held or not
@@ -1027,10 +1036,11 @@ async function boot(): Promise<void> {
   // frame); the title says when the sound waits for a key or a click (a key or a click, which starts it, also makes
   // the keyboard and mouse the device, so the note goes with it). The mouse or the keyboard taken up at work
   // after the gamepad, which needs no pointer, asks for the pointer inside that very press or click.
-  const soundNote = (): void => title.setSoundNote(padInUse() && !audio.running);
+  const soundNote = (): void => title.setSoundNote(soundWaits());
   input.onDevice((d) => {
     hud.relabel();
     soundNote();
+    if (d === 'kbm') hud.dropHint('title.soundPad');
     if (d === 'kbm' && mode === 'play' && input.context === 'play' && !input.locked && !input.dragLook && !input.lockPending && !screens.current && !coldHeld()) takePointer();
   });
   // Menus that are forms (the title, settings, credits, dialogs, the break card)

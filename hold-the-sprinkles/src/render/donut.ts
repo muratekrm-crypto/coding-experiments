@@ -28,10 +28,10 @@ import { KEY_DIR, LAMP } from './diner.ts';
 import { FEEDBACK_CAPS } from '../content/feedback.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { MARKS } from './marks.ts';
-import { PATTERN_GLSL, PATTERN_STEP } from './pattern.ts';
+import { PATTERN_GLSL } from './pattern.ts';
 import { TONE } from './tone.ts';
 import { RING_NOISE, RING_NOISE_GLSL } from './ringnoise.ts';
-import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, PIECE_SHADOW, PIECE_TOUCH, candyFarColour, farLookOf, paintedShape, shadeOf, touchMost, touchOf } from './shapes.ts';
+import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, PIECE_SHADOW, PIECE_TOUCH, candyFarColour, farLookOf, paintedShape, paintedFaces, shadeOf, touchMost, touchOf } from './shapes.ts';
 import { ZONE_BLEND_GLSL, srgbOf } from './zoneblend.ts';
 
 import { PALETTE_ALL, PALETTE_OWN, PALETTE_TWO, type WorldTextures } from './worldtex.ts';
@@ -183,6 +183,7 @@ uniform sampler2D uPieces;     // per cell: the colour sum of its pieces over 16
 uniform sampler2D uTileData;
 uniform sampler2D uPalette;
 uniform sampler2D uZoneField;  // the zones blended across their boundaries (zoneblend.ts)
+uniform vec3 uZoneFaces[11];   // how bright a painted piece's dull and its bright faces are, and how many of 256 are bright (shapes.ts paintedFaces)
 uniform vec4 uZoneShape[11];   // painted piece: half-length, radius, height (metres); the glaze its touch darkens (square metres)
 uniform vec4 uZoneFar[11];     // far pieces: outline from above (m^2); how high it is for its shadow (m), and the glaze that shades: per metre the
                                // shadow is long, and besides (shapes.ts shadeOf)
@@ -329,15 +330,22 @@ vec4 stripHit(vec2 c, vec2 ax, float a, vec2 t, float L) {
 
 // A painted piece's colour at d (metres from its middle along u and v) for a piece lying along ax and span
 // metres long, seen through a footprint w metres wide: its variant's colour, and in colour-blind mode its
-// pattern (the palette's alpha, worldtex.ts), laid out as on the instanced pieces (field.ts).
+// pattern (the palette's alpha, worldtex.ts), laid out as on the instanced pieces (field.ts), its marks as wide as covers as much.
 vec3 variantColor(uint zone, uint roll, vec2 d, vec2 ax, float span, float w) {
   uint n = uint(uZoneTint[zone].w + 0.5);
   vec4 p = texelFetch(uPalette, ivec2(int((roll * n) >> 8u), int(zone)), 0);
-  float id = floor(p.a * 255.0 / ${PATTERN_STEP}.0 + 0.5);
-  if (id < 0.5) return p.rgb;
+  vec2 pat = patternOf(p.a);
+  if (pat.x < 0.5) return p.rgb;
   float ww = w / span;
-  float mask = patternMask(id, dot(d, ax) / span, dot(d, vec2(-ax.y, ax.x)) / span, ww, ww);
+  float mask = patternMask(pat.x, dot(d, ax) / span, dot(d, vec2(-ax.y, ax.x)) / span, ww, ww, pat.y);
   return mix(p.rgb, patternMark(p.rgb), mask);
+}
+
+// A face of a painted piece (its top 0, its side to either hand 1 and 2) is lighter or darker than the piece, as those of what is cut, broken or grown
+// in faces are (shapes.ts, tones): which, its hash says.
+float faceTone(uint zone, uint h, uint face) {
+  vec3 f = uZoneFaces[zone];
+  return float(((h * 0x9E3779B1u) >> (8u + 8u * face)) & 255u) < f.z ? f.y : f.x;
 }
 
 // The edge of work (edgeOfWork): where its line runs, a cell's breadth off ground full to its edge, in what is left smoothed over the cells
@@ -444,6 +452,10 @@ vec3 litEnc(vec3 c, vec3 s, vec3 kdT, vec3 kbT, vec3 ksT, vec3 kdA, vec3 kbA, ve
   sq = a * a * s.x + b * b * s.y + d * d * s.z;
   return a * s.x + b * s.y + d * s.z;
 }
+// What is seen of a painted piece (its top, its sides to either hand), some of its sides taken for top, or of its top for sides.
+vec3 topAndSides(vec3 s, float toTop, float toSide) {
+  return vec3(s.x * (1.0 - toSide) + (s.y + s.z) * toTop, s.yz * (1.0 - toTop) + 0.5 * s.x * toSide);
+}
 // (sprEnc, sprSq: the pieces as they go on the screen, averaged, and their mean square, when screenMix; more: how much of the spread
 // round that mean shows up again in light, less what the pixels show of it already)
 // What the screen shows is averaged over many pixels, by the eye or a lens, as light, and light spread unevenly over them is more than
@@ -453,7 +465,8 @@ vec3 overGlaze(vec3 glaze, vec3 spr, vec3 sprEnc, vec3 sprSq, float cover, vec4 
     vec3 g = encodeS(glaze);
     vec3 e = mix(g, sprEnc, cover);
     vec3 v = max(mix(g * g, sprSq, cover) - e * e, vec3(0.0)) * more.w - more.xyz;
-    return decodeS(clamp(e + 0.6 * v / max(e, vec3(0.05)), vec3(0.0), vec3(1.0)));
+    // (and no colour is lifted to white by it: decodeS would take that for a light many times as bright, and what was pink would come out white)
+    return decodeS(clamp(e + 0.6 * v / max(e, vec3(0.05)), vec3(0.0), max(min(e, vec3(1.0)), vec3(0.98))));
   }
   return mix(glaze, spr, cover);
 }
@@ -539,8 +552,15 @@ void main() {
   float lip = 1e3;      // metres to where it ends: more than nothing on the glaze, less on the bare dough
   float iced = 1.0;
   if (!onGrid) {
-    vec4 drip = textureLod(uDrip, vec2(cx / GU, 0.5), 0.0);
-    vec2 line = sideA ? drip.xz : drip.yw;
+    // (a curve through the table's steps: straight from one to the next, a round corner is seen to have corners of its own)
+    int step0 = int(floor(cx - 0.5));
+    float f = cx - 0.5 - float(step0);
+    float o = 1.0 - f;
+    vec4 drip0 = texelFetch(uDrip, ivec2(step0 & 4095, 0), 0);
+    vec4 drip1 = texelFetch(uDrip, ivec2((step0 + 1) & 4095, 0), 0);
+    vec2 a = sideA ? drip0.xz : drip0.yw;
+    vec2 b = sideA ? drip1.xz : drip1.yw;
+    vec2 line = vec2(a.x + f * f * (3.0 - 2.0 * f) * (b.x - a.x) + f * o * (o * a.y - f * b.y), 6.0 * f * o * (b.x - a.x) + o * (1.0 - 3.0 * f) * a.y - f * (2.0 - 3.0 * f) * b.y);
     steep = line.y * CELL_H / m.x;
     lip = (line.x - min(pastA, pastB)) * CELL_H * inversesqrt(1.0 + steep * steep);
     float fpLip = 0.5 * (length(dcx * m) + length(dcy * m));
@@ -687,11 +707,15 @@ void main() {
   float nS = clamp(ceil(pxMaj / pxMin - 0.25), 1.0, uAniso);
   float pxEff = max(pxMaj / nS, pxMin);
   float pr = min(bRad, 0.01);
-  float wA = onGrid ? 1.0 - smoothstep(1.6 * pr, 3.4 * pr, pxEff) : 0.0;
+  // (at a low angle a piece shows its side: what stands up of it is laid out along the ground, and the footprint's long side lies along that)
+  float stands = 0.5 * hgt * cotE;
+  float wA = onGrid ? 1.0 - max(smoothstep(1.6 * pr, 3.4 * pr, pxMin), smoothstep(1.6, 3.4, pxEff / (pr + stands))) : 0.0;
 
   float coverA = 0.0;
   vec3 colA = vec3(0.0);
   vec3 seenA = vec3(0.0);   // of what the painted pieces show here: their tops, and their sides to either hand
+  vec3 colS[4];             // the same sample by sample, for the screen's own way of averaging: the colour there ...
+  vec4 seenS[4];            // ... what is seen of the piece, and how much of the sample it fills
   float shadeA = 0.0;       // how much of the lamp's light the pieces round about keep from the glaze here
   float touchA = 1.0;       // how much of the light from all round they leave it (shapes.ts PIECE_TOUCH)
   float openA = 1.0;        // nothing within a finger's breadth of a piece
@@ -802,7 +826,7 @@ void main() {
       vec3 part = vec3(1.0, 0.0, 0.0);
       if (best < pxEff) {
         cov = clamp(0.5 - best / pxEff, 0.0, 1.0);
-        col = isCandy(bestCS.x, bestCS.y, uint(bestCS.z)) ? uCandyFar : variantColor(zone, slotRoll(bestH), bestD, bestAx, span, pxEff);
+        col = isCandy(bestCS.x, bestCS.y, uint(bestCS.z)) ? uCandyFar : variantColor(zone, slotRoll(bestH), bestD, bestAx, span, pxEff) * faceTone(zone, bestH, 0u);
       }
       // Pieces have height: at a low angle the ones nearer the camera hide the ground behind them, over
       // sweep = h cot E toward the eye. Each piece of the sub-cells that strip crosses, a sub-cell a step, and
@@ -850,9 +874,10 @@ void main() {
               if (!foot && topAt > 0.0 && min(leaves((pc - at) * m, ax, aLen, bRad, toCam2), sweep) + perLayer * layerOf(slot) < topAt) continue;
               float top = foot ? cov : 0.0;
               cov = 1.0;
-              col = isCandy(cxi, cyi, slot) ? uCandyFar : variantColor(zone, slotRoll(h), sh.zw, ax, span, pxEff);
               vec2 q = sh.zw - ax * clamp(dot(sh.zw, ax), -aLen, aLen);
-              part = dot(Tu * q.x + Tv * q.y, acrossH) > 0.0 ? vec3(top, 1.0 - top, 0.0) : vec3(top, 0.0, 1.0 - top);
+              bool right = dot(Tu * q.x + Tv * q.y, acrossH) > 0.0;
+              col = isCandy(cxi, cyi, slot) ? uCandyFar : variantColor(zone, slotRoll(h), sh.zw, ax, span, pxEff) * faceTone(zone, h, right ? 1u : 2u);
+              part = right ? vec3(top, 1.0 - top, 0.0) : vec3(top, 0.0, 1.0 - top);
               hit = true;
               break;
             }
@@ -864,6 +889,8 @@ void main() {
       coverA += cov;
       colSum += col * cov;
       seenA += part * cov;
+      colS[k] = col;
+      seenS[k] = vec4(part, cov);
     }
     colA = coverA > 1e-4 ? colSum / coverA : vec3(0.0);
     seenA /= max(coverA, 1e-4);
@@ -892,6 +919,7 @@ void main() {
   float evenly = 1.0 + ${EVENLY.toFixed(3)} * pcs.a;       // (pcs.a: the share of the grid's places that have a piece)
   float hides = 1.0;        // the ground a piece hides at this angle
   float wTop = 1.0;
+  float toTop = 0.0, toSide = 0.0;     // of a painted piece's sides seen as top, or the other way about
   // The donut's own form, from afar. The lamp hangs over the Pass's side of the ring: the far side has two thirds of its light. The inside
   // of the hole sees the ring across from it and not the room.
   vec3 fromLamp = LAMP_AT - vWorld;
@@ -916,9 +944,9 @@ void main() {
     if (wA > 0.0) {
       // (as much of what the painted pieces show is tops as of the modelled ones from here: painted, a piece has its foot for a top)
       float foot = clamp(fl.x / hides, 0.05, 0.95);
-      float toTop = clamp((wTop - foot) / (1.0 - foot), 0.0, 1.0);
-      float toSide = clamp(1.0 - wTop / foot, 0.0, 1.0);
-      seenA = vec3(seenA.x * (1.0 - toSide) + (seenA.y + seenA.z) * toTop, seenA.yz * (1.0 - toTop) + 0.5 * seenA.x * toSide);
+      toTop = clamp((wTop - foot) / (1.0 - foot), 0.0, 1.0);
+      toSide = clamp(1.0 - wTop / foot, 0.0, 1.0);
+      seenA = topAndSides(seenA, toTop, toSide);
     }
     vec4 made = mix(uZoneMade[zone0], uZoneMade[zone0 + 1], zoneK);
     // (a glint, small and many times as bright as white, is held at white on the screen before it is averaged with what is round it; here it is
@@ -991,10 +1019,9 @@ void main() {
   vec4 more = vec4(0.0);
   if (cover > 1e-4 && screenMix()) {
     float farK = coverM * (1.0 - wA) / cover;
-    // the piece this pixel shows most of, or the painted piece here
-    vec3 e3 = litEnc(mix(own, colA, wA), mix(sM, seenA, wA), kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB, sprSq);
-    sprEnc = e3;
     if (farK > 0.0) {
+      // the piece this pixel shows most of
+      vec3 e3 = litEnc(own, sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB, sprSq);
       // Under a far pixel the samples fall on pieces of every colour the zone has: on the screen their mean is the mean of each
       // colour as it goes on the screen, a shade darker than the mean colour's. Two colours stand for all of them (worldtex.ts
       // twoFor), moved by as much as the pieces about here differ from the zone's, and more of the pixel is the one piece's the fewer lie
@@ -1006,9 +1033,8 @@ void main() {
       vec3 q1 = vec3(0.0), q2 = vec3(0.0);
       vec3 e1 = litEnc(max(one + moved, vec3(0.0)), sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB, q1);
       vec3 e2 = litEnc(max(two + moved, vec3(0.0)), sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB, q2);
-      float oneK = mix(1.0, ownK, farK);
-      sprEnc = mix(mix(e1, e2, share), e3, oneK);
-      sprSq = mix(mix(q1, q2, share), sprSq, oneK);
+      sprEnc = mix(mix(e1, e2, share), e3, ownK);
+      sprSq = mix(mix(q1, q2, share), sprSq, ownK);
       // A pixel's four samples are averaged on the screen: a quarter of what tells them apart is left from pixel to pixel where each falls
       // on another piece, all of it where pieces are many pixels wide (fitted by strewing pieces: tests/rules/farlook.test.ts). A painted
       // piece's pixels differ as the near field's do. (From afar there is no near field to go on from: all is averaged in light.)
@@ -1017,8 +1043,22 @@ void main() {
       vec3 differ = (e2 - e1) * (cover * ownK);
       more = vec4(differ * differ * share * (1.0 - share) * (1.0 - apart), apart) * farK;
     }
-    // (a modelled piece has a glint on it, and its faces are lit unevenly, where a painted one is of one shade)
-    more.xyz -= e3 * e3 * (PAINTED_SPREAD * cover * (1.0 - farK));
+    if (farK < 1.0) {
+      // The painted pieces under a pixel's samples, each lit by itself and then averaged as they go on the screen: mixed as light first, a
+      // pixel with a pale piece and a dark one in it came out paler than the screen shows such a pair of the near field's.
+      vec3 sum = vec3(0.0);
+      for (int k = 0; k < 4; k++) {
+        if (k >= int(nS)) break;
+        vec3 c = colS[k];
+        vec3 seen = topAndSides(seenS[k].xyz, toTop, toSide);
+        sum += seenS[k].w * encodeS(c * (kdT * seen.x + kdA * seen.y + kdB * seen.z) + c * c * (kbT * seen.x + kbA * seen.y + kbB * seen.z) + ksT * seen.x + ksA * seen.y + ksB * seen.z);
+      }
+      vec3 eA = sum / max(coverA * nS, 1e-4);
+      sprEnc = mix(eA, sprEnc, farK);
+      sprSq = mix(eA * eA, sprSq, farK);
+      // (a modelled piece has a glint on it, and its faces are lit unevenly, where a painted one is of one shade)
+      more.xyz -= eA * eA * (PAINTED_SPREAD * cover * (1.0 - farK));
+    }
   }
 
   // ---- the glaze, and the dough where it ends ----
@@ -1507,6 +1547,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
   };
   for (let e = 0; e < E; e++) for (let d = 0; d < D; d++) put(0, e, d, [1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0.002]);
   const afar: Vector4[] = [new Vector4(0.03, 0.01, 1, 0)];
+  const zoneFaces: Vector3[] = [new Vector3(1, 1, 0)];
   const zoneTint: Vector4[] = [new Vector4(1, 1, 1, 1)];
   const zoneFrost: Vector3[] = [new Vector3(1, 1, 1)];
   const zoneCap: Vector2[] = [new Vector2(0, 0)];
@@ -1515,6 +1556,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     const p = paintedShape(tp);
     zoneShape.push(new Vector4(p.a, p.b, p.h, touchOf(tp)));
     afar.push(afarUniform(tp));
+    const faces = paintedFaces(tp);
+    zoneFaces.push(new Vector3(faces.dull, faces.bright, faces.share * 256));
     const f = tp.finish;
     zoneMade.push(new Vector4(f.glint, f.sharp, f.sheen, f.room));
     zoneMade2.push(new Vector4(f.through, f.metal, f.pearl, touchMost(tp)));
@@ -1555,6 +1598,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uZoneMade2: { value: zoneMade2 },
     uSeen: { value: seenTex },
     uZoneTint: { value: zoneTint },
+    uZoneFaces: { value: zoneFaces },
     uZoneFrost: { value: zoneFrost },
     uZoneCap: { value: zoneCap },
     uZoneField: { value: tex.zoneField },

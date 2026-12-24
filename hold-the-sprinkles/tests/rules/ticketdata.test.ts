@@ -454,7 +454,7 @@ describe('the ticket radar: where each ticket can be worked', () => {
 });
 
 describe('the swap button', () => {
-  it('reads locked on a tutorial ticket, nothing to swap for, swap, then the wait in whole seconds', () => {
+  it('reads locked on a tutorial ticket, nothing to swap for, swap for a later one while none is ready, swap, then the wait in whole seconds', () => {
     const sim = newSim();
     run(sim, 1);
     expect(swapState(sim, 0)).toEqual({ ok: false, text: t('tickets.swap.locked') });
@@ -467,6 +467,8 @@ describe('the swap button', () => {
     expect(swapState(sim, 0)).toEqual({ ok: false, text: t('tickets.swap.noOther') });
     // with tickets still to come, it can be swapped (the slot stands empty until one is due: D162)
     sim.s.deck = rest;
+    expect(swapState(sim, 0)).toEqual({ ok: true, text: t('tickets.swapLater') });
+    // the next one's progress point come: it prints at once
     removeUntil(sim, 5_000);
     expect(swapState(sim, 0)).toEqual({ ok: true, text: t('tickets.swap') });
     expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);

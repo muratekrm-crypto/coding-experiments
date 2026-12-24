@@ -74,8 +74,9 @@ below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for
   page's own work, which the budget test times with the painting left out, takes 1.34 and 1.47 s (TECH-053, D488).
 - **Where no graphics card draws, the first bar of music comes 4.2 to 7.7 s after a mood is chosen**: the band
   mixes its first bars between frames, and a frame is slow there (D295).
-- **In Chrome a gamepad press alone cannot start the sound.** Chrome counts a click or a key as the player's leave
-  to make sound, and a gamepad press not; until the first click or key there is silence (D318).
+- **In Chrome a gamepad press alone cannot start the sound.** Chrome counts a click or a key as the player's
+  leave to make sound, and a gamepad press not; until the first click or key there is silence, and the title
+  and the hint line say why (D318, D377, D555).
 - **Some frames spend more than 8 ms of their 16.7 on the game's own work.** Over the reference player's whole
   shift, in processor time of the page: the last sprinkle 32 ms, the bell 39 (two fifths of it the test build's
   own check), a milestone's banner 10 to 15, an autosave 4 to 10, a page of the handbook 6 (D470, 2026-12-23; not
@@ -108,8 +109,8 @@ below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for
 
 ### The picture
 
-- **The tube ride flashes 5.5 times a second** without "Reduce flashing", and 1.5 with it, which holds it to the
-  brief's three (D492; `tests/e2e/comfort.spec.ts`).
+- **The tube ride flashes 5.5 times a second** without "Reduce flashing", and 2 with it, which holds it to
+  the brief's three (D492; `tests/e2e/comfort.spec.ts` prints both).
 - **A gust across the ring ends out of sight**: the glaze drops under the eye's horizon from about 14 m on, so the
   far end of the strip a gust clears cannot be seen while it blows (D215).
 - **At 150% text the reticle's hole is wider than the see-through part of the driver** in front of it, 8 pixels
@@ -127,22 +128,28 @@ below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for
 
 ### What the graphics pass leaves weak to the eye
 
-Looked at on 2026-12-24 in the build with every job of the pass merged: drawn in software, 1280 x 800, on High
-unless Low is named. The pictures are in `docs/screenshots/m7/weak/`.
+Looked at on 2026-12-24 in the build with every job of the pass merged: drawn in software, 1280 x 800, on
+High unless Low is named. The pictures are in `docs/screenshots/m7/weak/`. Mended since, with pictures
+before and after in `docs/screenshots/m7/afar/`: rock candy that looked like cut gems, the edge round the
+player where the modelled candy gives way to the painted (both D552), and the sharp point of dough beside a
+long drip (D553).
 
-- **Rock candy looks like cut gems**: flat, solid faces, where rock candy is clear (zone 9, up close).
-- **In zone 9 an edge shows all round the player** where the modelled rock candy gives way to the painted: about
-  8 m off on Low, 15 m on High.
-- **The border between two zones runs in square steps.** The pieces change from one kind to the next tile by tile,
-  about 2 m at a time: seen up close between zones 3 and 4, and from 20 to 30 m off between zones 2 and 3. Zone
-  10's border on the far wall shows the same steps, softened.
-- **Lanes left in zone 10 have ragged outlines** when seen from across the hole.
-- **Where a long drip leaves the rim of the frosting, the dough beside it ends in a sharp point.**
+- **The border between two zones runs in square steps.** The pieces change from one kind to the next tile by
+  tile, about 2 m at a time: seen up close between zones 3 and 4, and from 20 to 30 m off between zones 2
+  and 3. Zone 10's border on the far wall shows the same steps, softened. A piece belongs to the zone of its
+  tile, so the steps are true.
+- **Lanes left in zone 10 have ragged outlines** when seen from across the hole. The outline is what is
+  really left there, for the machines finish a zone tile by tile. Drawn smoother it would show covered
+  ground as clean.
 - **On High the light along the foot of a cleaned patch's edge is broken by notches**, a few pixels long.
+  They are the gaps between the diner's lit panes, mirrored in the rounded edge.
 - **Chrome near the glaze looks pink**, most of all in the golden hour: the time clock's post at the Pass.
-- **At the ending the hand's fingers are out of sight** behind the donut while it holds the plate: it takes the
-  rim across the hole, which cannot be seen from the Pass. While it reaches down they all show. The camera stays
-  the player's (D174, D531).
+  It mirrors pink glaze.
+- **Gold leaf and coconut are a little smoother where the frosting paints them** than as models, from 15 m
+  on at High: about four fifths of the grain (D552).
+- **At the ending the hand's fingers are out of sight** behind the donut while it holds the plate: it takes
+  the rim across the hole, which cannot be seen from the Pass. While it reaches down they all show. The
+  camera stays the player's (D174, D531).
 
 ## 4. What the tests could not measure, or were not run on
 

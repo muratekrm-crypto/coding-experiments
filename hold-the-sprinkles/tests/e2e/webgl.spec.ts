@@ -310,10 +310,16 @@ test.describe('a picture lost while playing', () => {
     });
     await expect(page.locator('.overlay-sub')).not.toHaveClass(/picture/);
 
-    // back: said for a moment, and the picture is made again from the rules' state as it is now
+    // back: said for a moment, counted from the first frame that shows it however long that frame took (read with that frame: on a
+    // busy machine the moment is over before the next look), and the picture is made again from the rules' state as it is now
     await restoreContext(page);
-    await draw(page);
-    await expect(note(page)).toHaveText(EN['picture.back']);
+    const said = await page.evaluate(() => {
+      const from = performance.now();
+      while (performance.now() - from < 3200) void 0;
+      window.__hts!.draw();
+      return document.querySelector('.picture-note')!.textContent;
+    });
+    expect(said).toBe(EN['picture.back']);
     const honest = await page.evaluate(() => window.__hts!.honesty());
     expect(honest).toMatchObject({ missing: 0, extra: 0, twice: 0, densityWrong: 0, colourWrong: 0, gpuMaskWrong: 0, gpuDensityWrong: 0, gpuColourWrong: 0 });
     expect(honest.drawn).toBeGreaterThan(0);

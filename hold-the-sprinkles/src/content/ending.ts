@@ -9,7 +9,7 @@
 // ui/ending.ts prints the receipt.
 
 export const ENDING_SHOW = {
-  /** The hand comes down out of the ceiling toward the rim of the plate, in the direction the player was facing... */
+  /** The hand comes down out of the ceiling toward the rim of the plate, in the direction the player is facing (LOOK_UP)... */
   reachIn: 0.8,
   /** ...and takes hold of the rim. */
   grip: 3.0,
@@ -29,6 +29,13 @@ export const ENDING_SHOW = {
   /** The receipt prints, and the credits roll over it. */
   receipt: 10.5,
 } as const;
+
+/**
+ * The hand holds off until it can be seen. Whoever rings the bell looks down at it, and the hand comes out of the ceiling: from
+ * `reachIn` on it waits up there, and the hint line says to look up, until the view has come up to about level (`pitch`, radians) or
+ * `most` seconds have gone by. The camera stays the player's (D174, D554).
+ */
+export const LOOK_UP = { pitch: -0.15, most: 10 } as const;
 
 /** How the plate moves while it is up (none of it with reduced motion). */
 export const PLATE_LIFT = {
