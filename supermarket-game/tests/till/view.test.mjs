@@ -122,6 +122,23 @@ describeOnce('a counter with a customer', NEEDS, () => {
     expect(marked()).toBe(0);
   });
 
+  it('is taken over by whoever steps behind it and looks at the one who waits, but not from before it', async () => {
+    const shop = await openTill({ stands: false });
+    const id = shop.visitor(SEVEN);
+    shop.run(0.3);
+    const [{ x, z }, them] = [shop.counter, shop.state.bodies[id]];
+    const face = { x: them.x, y: 1.4, z: them.z };
+    shop.place(them.x, them.z + 1.2, face);
+    shop.run(0.2);
+    expect(shop.offers.map(({ verb }) => verb)).not.toContain('Serve here');
+    shop.place(x, z - 1.1, face);
+    shop.run(0.2);
+    expect(shop.offers.map(({ verb }) => verb)).toEqual(['Serve here']);
+    shop.tap('KeyE');
+    shop.run(0.1);
+    expect(shop.till.operator).toBe(0);
+  });
+
   it('can be left at any moment, and one goes on where one was', async () => {
     for (const [i, at] of MOMENTS.entries()) {
       await interrupted(i % 2 ? 'card' : 'round', at, ({ app: { ctx }, till }, frame) => {

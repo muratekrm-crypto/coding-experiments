@@ -40,6 +40,21 @@ export function addTillVerbs(verbs: Verbs, { serving, practice }: Parts): void {
     press: (ctx, { piece }) => void ctx.player.act({ type: 'till.enter', till: piece }),
   };
 
+  /** Whoever steps behind the counter looks at who is waiting there, and not at the wood. */
+  const enterFor: Verb<'person'> = {
+    id: 'till.enter_for', on: 'person', by: 'use', says: 'Serve here',
+    when(ctx, { body }) {
+      const till = Object.values(ctx.sim.state.tills).find(({ operator, visits }) => operator === null && visits.some(({ customer }) => customer === body));
+      const isHere = till !== undefined && enter.when(ctx, { kind: 'furniture', piece: till.id });
+      // From before the counter one can only greet them.
+      return isHere === true;
+    },
+    press({ sim: { state }, player }, { body }) {
+      const till = Object.values(state.tills).find(({ visits }) => visits.some(({ customer }) => customer === body));
+      if (till) player.act({ type: 'till.enter', till: till.id });
+    },
+  };
+
   const leave: Verb<'anywhere'> = {
     // Said in the corner, with the other keys: lines.ts.
     id: 'till.leave', on: 'anywhere', by: 'use', says: 'Step away', shown: 'never',
@@ -155,6 +170,7 @@ export function addTillVerbs(verbs: Verbs, { serving, practice }: Parts): void {
 
   verbs.add(noGlasses, true);
   verbs.add(enter);
+  verbs.add(enterFor, true);
   verbs.add(leave);
   verbs.add(scan);
   verbs.add(picture);
