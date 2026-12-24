@@ -6,6 +6,9 @@
  *   cıyk-cıyk-cıyk        a fast one
  *   Tısssss.              one that doesn't beat
  *   PAT-PAT … PAT!        something is missing, loudly
+ *
+ * Nobody does it twice the same way. One beat more or less, a long vowel at the end, a start that goes
+ * wrong: none of that says anything about the car, so none of it may look as if it did.
  */
 import type { Impression } from '../../sim/people/lines.ts';
 import type { NoiseKind } from '../../sim/car/signals.ts';
@@ -101,19 +104,41 @@ const STYLES: Record<PersonId, Style> = {
 const WALKS = ['… ', ' ', '-', ' '];
 const STUMBLES = [' ', '… ', '-', ' '];
 
-function beats(one: string, twin: string, { rhythm, rate }: Impression, style: Style): string {
+const stretched = (word: string, by: number): string => word.replace(/([aıiouüy])(?=[^aıiouüy]*$)/, (vowel) => vowel.repeat(1 + by));
+
+/** How it came out this time. */
+interface Take {
+  more: number;
+  /** The last vowel. */
+  longer: number;
+  /** Gets as far as the first two letters, and starts again. */
+  trips: boolean;
+}
+const TAKES: readonly Partial<Take>[] = [
+  {}, { longer: 1 }, { more: 1 }, { trips: true }, { more: -1 }, { more: 1, longer: 2 }, { trips: true, more: -1 }, { more: -1, longer: 1 },
+];
+const takeOf = (vary: number): Take => ({ more: 0, longer: 0, trips: false, ...TAKES[vary % TAKES.length] });
+
+function beats(one: string, twin: string, { rhythm, rate }: Impression, style: Style, { more, longer }: Take): string {
   const fast = rate > 6;
   const slow = rate > 0 && rate < 2.5;
   const join = style.joins ?? (fast ? '-' : slow ? '… ' : ' ');
-  const count = Math.max(1, (fast ? 5 : slow ? 3 : 4) + (style.more ?? 0));
-  const say = (i: number) => ((style.loses || rhythm === 'ragged') && i % 3 === 1 ? twin : one);
+  const usual = Math.max(1, (fast ? 5 : slow ? 3 : 4) + (style.more ?? 0));
+  // Fewer than three, and you couldn't tell any more how it beats.
+  const count = Math.max(Math.min(usual, 3), usual + more);
+  const say = (i: number) => {
+    const word = (style.loses || rhythm === 'ragged') && i % 3 === 1 ? twin : one;
+    return i === count - 1 && longer > 0 ? stretched(word, longer) : word;
+  };
   const row = (joins: readonly string[]) => Array.from({ length: count }, (_, i) => say(i) + (i < count - 1 ? joins[i % joins.length]! : '')).join('');
   switch (rhythm) {
-    case 'once': return one;
+    case 'once': return longer > 0 ? stretched(one, longer) : one;
     // Two, a hole, one, and round again.
     case 'gap': {
-      const round = `${one}${join.trimEnd() === '…' ? ' ' : join}${one} … ${one}`;
-      return count > 4 ? `${round}${join.trimEnd() === '…' ? ' ' : join}${one} … ${one}` : round;
+      const next = join.trimEnd() === '…' ? ' ' : join;
+      const round = `${one}${next}${one} … `;
+      const last = longer > 0 ? stretched(one, longer) : one;
+      return `${count > 4 ? round.repeat(2) : round}${more > 0 ? one + next : ''}${last}`;
     }
     case 'drifts': return row(fast ? ['-', ' ', '-', '… '] : WALKS);
     case 'ragged': return row(STUMBLES);
@@ -121,11 +146,11 @@ function beats(one: string, twin: string, { rhythm, rate }: Impression, style: S
   }
 }
 
-const stretched = (word: string, by: number): string => word.replace(/([aıiouüy])(?=[^aıiouüy]*$)/, (vowel) => vowel.repeat(1 + by));
-
-export function noise(impression: Impression, who: PersonId): string {
+/** With the same `vary` it is always the same. */
+export function noise(impression: Impression, who: PersonId, vary = 0): string {
   const { kind, rhythm, sure } = impression;
   const style = STYLES[who] ?? {};
+  const take = takeOf(vary);
   const { one, twin, long } = (style.palm ? PALM : MOUTH)[kind];
   // He whispers what shakes the floor, and lets the whole street know what he can hardly feel.
   const loud = style.palm ? 1 - impression.loud : impression.loud + (style.louder ?? 0);
@@ -133,15 +158,16 @@ export function noise(impression: Impression, who: PersonId): string {
   let text: string;
   if (rhythm === 'steady') {
     const [head, tail] = long.split('~') as [string, string?];
-    text = tail === undefined ? head : head + tail.charAt(0).repeat(3 + (style.stretch ?? 0) + Math.max(0, style.more ?? 0)) + tail;
+    text = tail === undefined ? head : head + tail.charAt(0).repeat(3 + (style.stretch ?? 0) + Math.max(0, style.more ?? 0) + Math.max(-1, take.more) + take.longer) + tail;
   } else {
     const shape = (word: string) => {
       const held = style.stretch === undefined ? word : stretched(word, style.stretch);
       const shaken = style.trills ? held.replace(/([aıou])\1+/, (all) => [...all].join('-')) : held;
       return style.spits ? shaken + shaken.at(-1)! : shaken;
     };
-    text = beats(shape(one), shape(twin), impression, style);
+    text = beats(shape(one), shape(twin), impression, style, take);
   }
+  if (take.trips) text = `${text.slice(0, 2)}– ${text}`;
 
   const ends = sure < 0.3 && style.ends === undefined ? '…?' : style.ends ?? (loud >= 0.7 ? '!' : '.');
   if (loud >= 0.7) return text.toUpperCase() + ends;

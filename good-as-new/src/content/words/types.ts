@@ -6,6 +6,8 @@ export type Weather = 'sun' | 'grey' | 'rain' | 'snow';
 
 /** What a line may know besides its own facts. */
 export interface About {
+  /** Of the game: two people who start on the same day don't hear the same. */
+  seed: number;
   names: Readonly<Record<PersonId, string>>;
   /** 1 is a Monday. */
   day: number;
@@ -32,10 +34,13 @@ export interface Told {
   [line: string]: number[];
 }
 
+/** Before everything else, after it, with one hand on the car door, or not at all. */
+export type LampAt = 'first' | 'after' | 'last' | 'never';
+
 export type Mood = 'plain' | 'warm' | 'cross' | 'sad' | 'sly' | 'loud' | 'quiet';
 
 export interface Spoken {
-  /** Empty: they say nothing, and the hand and the face do the talking. */
+  /** Empty: they say nothing, and the hand and the face do the talking, or what is `seen`. */
   bubbles: string[];
   mood: Mood;
   /** What one sees with it, where the words alone would leave somebody lost. */
@@ -60,8 +65,12 @@ export type Known<L extends LineId> = Facts[L] & Partial<Impression> & {
   moved?: boolean;
   /** For `shake.deal`: they have shaken on far more than the last number they said themselves. */
   far?: boolean;
+  /** For `shake.offers`: it is the third number or a later one, so something has to happen with it. */
+  event?: boolean;
   /** For `telling`: nothing else about the car has been said in this visit. */
   first?: boolean;
+  /** For the red lamp as something they mention as well: when it comes to them. */
+  lamp?: LampAt;
   /** For gossip: it happened to whoever is telling it. */
   own?: boolean;
 };
@@ -80,18 +89,21 @@ export interface Group<L extends LineId> {
 /** What somebody keeps coming back to. A thing that was mentioned today, or in this visit, waits, if there is anything else to say. */
 export const MOTIFS = ['wife', 'baker', 'notebook', 'maps', 'school', 'car', 'passenger', 'rank', 'family', 'seeds'] as const;
 /** Ways of bending a sentence that wear out faster than any joke: once a visit. */
-export const TURNS = ['undercut', 'tail'] as const;
+export const TURNS = ['undercut', 'tail', 'remark'] as const;
 /**
  * `joke` is anything with a wink: a twist, an afterthought, a comic image, a dry kicker. There are only so
  * many in a visit (`wit.ts`). `undercut` is a statement and then a tiny sentence that takes it back or
- * tops it, `tail` a comic afterthought behind the last comma. `once` is said once and then not for weeks.
- * `best` goes first when there is a choice.
+ * tops it, `tail` a comic afterthought behind the last comma, `remark` a number, a comma and something
+ * about it. `once` is said once and then not for weeks. `best` has two chances where others have one.
+ * `runner` is what somebody is supposed to say every time. `beats` is a short sentence, a pause and a
+ * shorter one that lands, and Sabri Usta has only so many of those in him.
  */
-export const TAGS = [...MOTIFS, ...TURNS, 'joke', 'once', 'best'] as const;
+export const TAGS = [...MOTIFS, ...TURNS, 'joke', 'once', 'best', 'runner', 'beats'] as const;
 export type Tag = (typeof TAGS)[number];
 
 /**
- * One string is one thing to say. ` | ` begins the second bubble, and there is never a third. Tags
- * stand at the end: `One sugar. … #joke #wife`.
+ * One string is one thing to say. ` | ` begins the second bubble, and there is never a third. What one
+ * sees with it stands in brackets in front, and may be all there is. Tags stand at the end:
+ * `One sugar. … #joke #wife`, `(He counts it.) Here.`
  */
 export type Stock = { readonly [L in LineId]?: readonly (string | Group<L>)[] };

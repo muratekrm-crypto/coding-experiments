@@ -47,11 +47,11 @@ describe('three voices', () => {
     }
   });
 
-  test('Fikret runs on until he is hurt', () => {
+  test('Fikret runs on as often as he goes short, and when he is hurt he only goes short', () => {
     const calm = everything('fikret').filter(({ line, mood }) => !['quiet', 'sad'].includes(mood) && !/^(arrive\.watches|shake|amends|comeback)/.test(line));
     const hurt = everything('fikret').filter(({ line, mood }) => ['quiet', 'sad'].includes(mood) && line.startsWith('comeback'));
     const long = calm.filter((one) => longest(one) >= 9).length;
-    assert.ok(long >= calm.length * 0.85, `${long} of ${calm.length}`);
+    assert.ok(long >= calm.length * 0.4 && long <= calm.length * 0.65, `${long} of ${calm.length}`);
     const short = hurt.filter((one) => one.say.split(' | ').every((bubble) => count(bubble) <= 9)).length;
     assert.ok(short >= hurt.length * 0.8, `${short} of ${hurt.length}`);
   });
@@ -119,24 +119,30 @@ describe('haggling', () => {
   /** Three customs of forty days, one haggle a day. */
   const season = (who: PersonId) => SHAKES.map((offers) => {
     const told: Told = {};
-    return Array.from({ length: 40 }, (_, day) => offers.map((theirs, n) => ({
-      day, theirs, moved: n === 0 || theirs !== offers[n - 1], nth: new Set(offers.slice(0, n + 1)).size,
-      say: words(said(who, 'shake.offers', { count: n + 1, yours: 175, theirs }), { ...ABOUT, day, visit: day }, told).bubbles.join(' '),
-    })));
+    return Array.from({ length: 40 }, (_, day) => offers.map((theirs, n) => {
+      const { bubbles, seen = '' } = words(said(who, 'shake.offers', { count: n + 1, yours: 175, theirs }), { ...ABOUT, day, visit: day }, told);
+      return { day, theirs, moved: n === 0 || theirs !== offers[n - 1], nth: new Set(offers.slice(0, n + 1)).size, say: bubbles.join(' '), seen };
+    }));
   }).flat();
 
   const NUMBER = /thirty|forty|fifty|sixty|seventy/i;
 
-  test('nobody says the same number twice in a row, and Hayri Bey only has two in him', () => {
-    for (const who of ['hayri', 'fikret']) for (const haggle of season(who)) for (const { moved, say, theirs, nth } of haggle) {
-      if (moved && (who !== 'hayri' || nth <= 2)) assert.match(say, NUMBER, `${who} ${theirs}`);
-      else assert.doesNotMatch(say, NUMBER, `${who} ${theirs}`);
+  test('nobody says the same number twice in a row, and everybody only has two that come without a reason', () => {
+    for (const who of ['hayri', 'fikret']) for (const haggle of season(who)) {
+      const named: number[] = [];
+      for (const { moved, say, seen, theirs, nth } of haggle) {
+        const names = NUMBER.test(`${seen} ${say}`);
+        if (moved && nth <= 2) assert.ok(names, `${who} ${theirs}`);
+        if (names) named.push(theirs);
+      }
+      assert.equal(new Set(named).size, named.length, `${who} ${named.join(' ')}`);
+      if (who === 'hayri') assert.ok(named.length <= 2);
     }
   });
 
   test('nobody is quiet four times in a row', () => {
     for (const who of ['hayri', 'fikret']) for (const haggle of season(who)) {
-      assert.doesNotMatch(haggle.map(({ say }) => (say === '' ? '-' : '+')).join(''), /----/, who);
+      assert.doesNotMatch(haggle.map(({ say, seen }) => (say + seen === '' ? '-' : '+')).join(''), /----/, who);
     }
   });
 
@@ -159,7 +165,7 @@ describe('haggling', () => {
     }
   });
 
-  test('a quip is heard once in three weeks, and when they run out there is the number', () => {
+  test('a quip is heard once in three weeks, and when they run out there is the number, or nothing', () => {
     const quips = (who: PersonId) => of(who, 'shake.offers').filter(({ tags }) => tags.includes('once'));
     assert.ok(quips('fikret').length >= 26);
     assert.ok(quips('fikret').filter(({ tags }) => !tags.includes('joke')).length >= quips('fikret').length / 2);
@@ -171,7 +177,7 @@ describe('haggling', () => {
         const { bubbles } = words(said(who, 'shake.offers', { count: n, yours: 175, theirs: 100 + 5 * n }), { ...ABOUT, day, visit: day }, told);
         const say = bubbles.join(' ').replace(/a hundred( and [a-z-]+)?/i, '{theirs}');
         // Nothing at all is what Hayri Bey says after his second.
-        if (say === '' || /^(All right, |Say |Good, |Let's say )?\{theirs\}(, then|, perhaps)?\.$/.test(say)) bare++;
+        if (say === '' || /^(All right, |Say |Make it |Let's say )?\{theirs\}(, then|, perhaps)?\.$/.test(say)) bare++;
         else {
           assert.ok(day - (heard.get(say) ?? -99) >= 21, `${who}, day ${day}: ${say}`);
           heard.set(say, day);

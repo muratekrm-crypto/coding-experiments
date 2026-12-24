@@ -32,8 +32,8 @@ const spentBy = (who: PersonId, about: About, told: Told): number =>
 /** How many have to be left over after this line, for whoever has some of their own. */
 function kept(line: string, most: number): number {
   if (most <= 1) return /^shake\./.test(line) ? 1 : 0;
-  if (line === 'gossip.tells') return most - 1;
-  if (/^(claim|proof|shake)\./.test(line)) return 2;
+  if (line === 'gossip.tells' || /^(claim|proof)\./.test(line)) return most - 1;
+  if (/^shake\./.test(line)) return 2;
   return /^(hand|amends|street)\.|\.(leaves|overhears)$/.test(line) ? 0 : 1;
 }
 
@@ -47,8 +47,38 @@ export function room(who: PersonId, line: string, about: About, told: Told): boo
   return spentBy(who, about, told) < most - kept(line, most);
 }
 
-export function enter(who: PersonId, tags: readonly Tag[], about: About, told: Told): void {
+/** Whoever talks in chains of commas, and when they last said something, whether it was one. */
+const CHAINS: readonly PersonId[] = ['fikret'];
+const chainKey = (who: PersonId): string => `${who}~chain`;
+
+/** Two commas or more in one breath. */
+export const chained = (bubbles: readonly string[]): boolean => bubbles.some((one) => (one.match(/,/g) ?? []).length >= 2);
+
+/** It is his voice, not his rule: after a long one a short one. */
+export const tooLong = (who: PersonId, bubbles: readonly string[], told: Told): boolean =>
+  CHAINS.includes(who) && told[chainKey(who)]?.[0] === 1 && chained(bubbles);
+
+/** One in so many times that Sabri Usta turns up he may say something in two beats, and never twice in a day. */
+export const BEATS: Readonly<Record<PersonId, number>> = { sabri: 4 };
+/** On which day it was, and how often he has turned up since. Nights and visits don't count. */
+const beatsKey = (who: PersonId): string => `${who}~beats`;
+
+export function beat(who: PersonId, { day }: About, told: Told): boolean {
+  const [last, since = 0] = told[beatsKey(who)] ?? [];
+  return last === undefined || (last !== day && since >= BEATS[who]! - 1);
+}
+
+/** They were there, with words or without. */
+export function appear(who: PersonId, tags: readonly Tag[], { day }: About, told: Told): void {
+  if (BEATS[who] === undefined) return;
+  const [last, since = 0] = told[beatsKey(who)] ?? [];
+  if (tags.includes('beats')) told[beatsKey(who)] = [day, 0];
+  else if (last !== undefined) told[beatsKey(who)] = [last, since + 1];
+}
+
+export function enter(who: PersonId, tags: readonly Tag[], bubbles: readonly string[], about: About, told: Told): void {
   const wink = tags.includes('joke');
+  if (CHAINS.includes(who)) told[chainKey(who)] = [Number(chained(bubbles))];
   told[LAST] = [about.day, Number(wink)];
   if (!wink) return;
   const visit = visitOf(about);

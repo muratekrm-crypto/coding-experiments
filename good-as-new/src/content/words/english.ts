@@ -32,7 +32,8 @@ export function brisk(n: number): string {
 }
 
 export const times = (n: number): string => (n === 1 ? 'once' : n === 2 ? 'twice' : `${number(n)} times`);
-export const days = (n: number): string => (n === 1 ? 'one day' : `${number(n)} days`);
+/** Only somebody who is counting says seven days. */
+export const days = (n: number): string => (n === 1 ? 'one day' : n === 7 ? 'a week' : n === 14 ? 'two weeks' : `${number(n)} days`);
 export const ago = (n: number): string =>
   (n <= 0 ? 'earlier today' : n === 1 ? 'yesterday' : n === 7 ? 'a week ago' : n === 14 ? 'two weeks ago' : `${number(n)} days ago`);
 

@@ -18,10 +18,14 @@ export interface Heard {
   who: PersonId | null;
   /** None: they were asked for a number, and say nothing. */
   bubbles: string[];
+  /** What they do with it, or instead of it. */
+  seen: string | null;
   mood: Mood;
   /** Which line or scene it is, for those who are counting. */
   line: LineId | SceneId | null;
   tags: readonly Tag[];
+  /** As it stands in the stock, slots and all. */
+  way: string;
   visit: number;
   back: boolean;
 }
@@ -47,12 +51,13 @@ const TELLS: Record<string, string> = {
   dropped: 'shoulders drop', high: 'shoulders up', car: 'feet turn to the car', street: 'feet turn to the street',
 };
 
-/** What was chosen, by what is noted about it. */
-function tagsOf({ who, line }: Said, told: Told): readonly Tag[] {
+/** What was chosen: how it stands in the stock, and what is noted about it. */
+function chosen({ who, line }: Said, told: Told): Pick<Heard, 'tags' | 'way'> {
   const own = linesOf(VOICES[who], line);
   const id = told[`${who}/${line}`]?.at(-1);
   const theirs = id === undefined ? undefined : ways(own)[id];
-  return (theirs ?? ways(linesOf(common, line))[told[`${who}/${line}*`]!.at(-1)!]!).tags;
+  const { tags, say } = theirs ?? ways(linesOf(common, line))[told[`${who}/${line}*`]!.at(-1)!]!;
+  return { tags, way: say };
 }
 
 /** One shop, and everything that is said in it. */
@@ -91,7 +96,7 @@ export class Play {
   }
 
   private push(heard: Partial<Heard>, about?: About): void {
-    this.script.push({ who: null, bubbles: [], mood: 'plain', line: null, tags: [], visit: about?.visit ?? 0, back: about?.back ?? false, ...heard });
+    this.script.push({ who: null, bubbles: [], seen: null, mood: 'plain', line: null, tags: [], way: '', visit: about?.visit ?? 0, back: about?.back ?? false, ...heard });
   }
 
   /** What happened, for whoever only reads. */
@@ -113,11 +118,11 @@ export class Play {
     const about = this.about(SCENES[ids[0]!].who, this.job?.id ?? null);
     const id = nextScene(ids, about, this.told);
     if (id === null) return;
-    const { who, how, note, tags } = SCENES[id];
+    const { who, how, note, tags, say } = SCENES[id];
     const { bubbles, mood } = scene(id, about, this.told);
     this.see(note);
-    if (how === 'does') return;
-    this.push({ who, bubbles: how === 'chalk' ? bubbles.map((say) => `(in chalk) ${say}`) : bubbles, mood, line: id, tags }, about);
+    if (how === 'does') return this.push({ who, seen: note, line: id, tags }, about);
+    this.push({ who, bubbles: how === 'chalk' ? bubbles.map((say) => `(in chalk) ${say}`) : bubbles, mood, line: id, tags, way: say }, about);
   }
 
   /** Turns whatever has happened since last time into words. */
@@ -140,11 +145,13 @@ export class Play {
     }
     if (event.type !== 'line.said' || (event.line === 'gossip.tells' && event.who !== 'fikret' && event.who !== 'sabri')) return;
     const about = this.about(event.who, event.job);
-    if (event.line === 'gossip.tells') this.see(`Somewhere in town. ${about.names[event.who]}, to ${called(event.facts.to, about, this.told)}.`);
+    const to = event.line === 'gossip.tells' ? called(event.facts.to, about, this.told) : null;
     const said = this.been(event, about.day);
     const { bubbles, mood, seen } = words(said, about, this.told);
+    // Whoever has run out of things to tell about you isn't shown telling them.
+    if (to !== null && bubbles.length > 0) this.see(`Somewhere in town. ${about.names[event.who]}, to ${to}.`);
     if (seen !== undefined) this.see(seen);
-    this.push({ who: event.who, bubbles, mood, line: said.line, tags: bubbles.length === 0 ? [] : tagsOf(said, this.told) }, about);
+    this.push({ who: event.who, bubbles, seen: seen ?? null, mood, line: said.line, ...(bubbles.length + (seen ?? '').length > 0 ? chosen(said, this.told) : {}) }, about);
   }
 
   /** Every shop here is new, but not everybody who comes in is. */
@@ -166,6 +173,7 @@ export class Play {
 
   arrives(who: PersonId, cause: CauseId | null, days = 1): Visit {
     comeIn(this.own, who, cause, { days });
+    this.see(`${people[who]!.name} comes in.`);
     this.listen();
     return this.jobOf(who);
   }

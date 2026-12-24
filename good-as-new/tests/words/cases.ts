@@ -8,6 +8,7 @@ export const { people } = demirkuyu;
 export const IDS = Object.keys(LINES) as LineId[];
 
 export const ABOUT: About = {
+  seed: 1,
   names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
   day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null, visit: 3,
 };
@@ -81,10 +82,11 @@ export function factsOf(line: LineId): Record<string, unknown>[] {
 
 /** What may have been said before it, as far as it changes what comes next. */
 export function before(line: LineId, facts: Record<string, unknown>): Before[] {
-  if (line === 'shake.offers') return [{ moved: true }, { moved: false }];
+  if (line === 'shake.offers') return facts['count'] as number > 2 ? [{ moved: true }, { moved: false }, { event: true }] : [{ moved: true }, { moved: false }];
   if (line === 'shake.deal' && facts['whose'] !== 'middle') return [{}, { far: true }];
-  // Only the noise or the lamp ever comes first where there is something else as well.
-  if (line === 'telling.noise' || (line === 'telling.also' && facts['what'] === 'lamp')) return [{}, { first: true }];
+  // Only the lamp ever comes first where there is something else as well, and only for the lamp is it a question when.
+  if (line === 'telling.also' && facts['what'] === 'lamp') return [{ lamp: 'after' }, { lamp: 'first', first: true }, { lamp: 'last' }];
+  if (line === 'telling.noise') return [{}, { first: true }];
   return [{}];
 }
 

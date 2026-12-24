@@ -39,3 +39,30 @@ test('nobody does it like anybody else, and nobody talks for long', () => {
   const all = Object.keys(people).map((who) => noise(like({ rhythm: 'drifts', loud: 1 }), who));
   assert.ok(new Set(all).size >= 17, all.join('  '));
 });
+
+/** Every way somebody may do one noise. */
+const takes = (more: Partial<Impression>, who = 'hayri'): Set<string> => new Set(Array.from({ length: 40 }, (_, vary) => noise(like(more), who, vary)));
+
+test('nobody does it the same way every time, and with the same number always the same', () => {
+  for (const who of ['hayri', 'fikret']) for (const kind of KINDS) {
+    const rhythm = kind === 'miss' ? 'gap' : 'even';
+    assert.ok(takes({ kind, rhythm }, who).size >= 5, `${who} ${kind}`);
+    assert.equal(noise(like({ kind }), who, 7), noise(like({ kind }), who, 7));
+  }
+});
+
+test('however it comes out, it stays a clue: no way of doing one noise is a way of doing another', () => {
+  const apart = (all: readonly Set<string>[]) => all.forEach((one, i) => all.slice(i + 1).forEach((other) => assert.deepEqual([...one].filter((say) => other.has(say)), [])));
+  apart(KINDS.map((kind) => takes({ kind, rhythm: kind === 'miss' ? 'gap' : 'even' })));
+  for (const kind of KINDS) {
+    apart(RHYTHMS.map((rhythm) => takes({ kind, rhythm })));
+    apart([1.5, 4, 9].map((rate) => takes({ kind, rate })));
+    apart([0.2, 0.5, 1].map((loud) => takes({ kind, loud })));
+  }
+});
+
+test('nobody talks for longer than anybody can read', () => {
+  for (const who of Object.keys(people)) for (const kind of KINDS) for (const rhythm of RHYTHMS) for (const rate of [0, 4, 12]) for (const say of takes({ kind, rhythm, rate, loud: 1 }, who)) {
+    assert.ok(say.split(/\s+/).length <= 14, `${who}: ${say}`);
+  }
+});

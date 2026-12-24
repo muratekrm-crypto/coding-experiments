@@ -7,9 +7,9 @@
  */
 import type { PersonId } from '../../sim/people/types.ts';
 import { fill } from './fill.ts';
-import { mentioned, note, RESTS, untag } from './pick.ts';
+import { lately, mentioned, note, remember, RESTS, untag } from './pick.ts';
 import type { About, Mood, Spoken, Tag, Told } from './types.ts';
-import { room } from './wit.ts';
+import { appear, beat, room, tooLong } from './wit.ts';
 
 export interface Scene {
   readonly who: PersonId;
@@ -37,13 +37,14 @@ const TABLE = {
   // To stay, and to be no trouble.
   'hayri.waits': [
     ["Don't mind me. I'm reading your calendar. It's from the year before last. #joke", 'He is standing at the office wall.'],
-    ["I'm not in a hurry. I haven't been in a hurry for seven years.", 'You have looked up at him.'],
+    ["I'm not in a hurry. The bread is in the car already. #baker", 'You have looked up at him.'],
     ['Is that chair for customers, or is it for the cat? #joke', 'The cat is on it.'],
     ["I've moved your broom, so that nobody falls over it.", 'He has been waiting a long time.'],
     ['', 'He turns his hat once round by the brim, and looks at the lining as if something were written there.', 'quiet', 'does'],
     ['', 'He sits with both hands round the empty glass.', 'quiet', 'does'],
     ['What time do you close, usually?', 'He has looked at the clock, and at the door.', 'quiet'],
     ['Shall I hold something?', 'You have both hands full.', 'warm'],
+    ['My left shoe squeaks. That is not the car.', 'He has crossed the garage, slowly.'],
   ],
   'hayri.watches': [
     ["What is that one for? | You can tell me when you've finished.", 'You pick up a tool.'],
@@ -62,6 +63,17 @@ const TABLE = {
     ['I taught the mayor. He still thinks north is uphill. #joke #school', 'You work, he watches.', 'sly'],
     ["At ten past two there used to be a train. | Now I'm the only one on time. #joke", 'He has looked at the clock.'],
     ['Is it always this cold in here, or is it the door?', 'You work, he has turned up his collar.'],
+  ],
+  /** That lead nowhere. Whoever has company doesn't need a point. */
+  'hayri.asides': [
+    ["They're painting the post office. Green, I think.", 'You work, he looks out at the street.'],
+    ["I had lentils yesterday. There are some left.", 'You work, he watches.'],
+    ['Do you know anything about moths?', 'He is looking at the sleeve of his coat.'],
+    ['There was a stork on the station roof on Sunday.', 'You work, he watches.', 'warm'],
+    ["I always thought those would be heavier.", 'He has picked up a spanner, and puts it back where it was.'],
+    ["It smells of rain. | Or that's the oil.", 'He is standing in the open gate.'],
+    ['Somebody has parked very badly out there.', 'He is looking out through the gate.'],
+    ["That tree has grown. I don't think anybody asked it to.", 'He is standing in the open gate.'],
   ],
   'hayri.tea': [
     ["It's still too hot. I'll wait a little.", 'He holds the glass by the rim. Nobody is in a hurry.', 'warm'],
@@ -112,6 +124,17 @@ const TABLE = {
     ["They've all got newer ones at the rank, mine they call the museum. #rank", 'You work, he talks.', 'quiet'],
     ["I could take it somewhere else, but I'd have to explain it all again.", 'You work, he watches.', 'quiet'],
   ],
+  /** Short, and about nothing. */
+  'fikret.asides': [
+    ["Do you like football? | I don't.", 'You work. He has been quiet for a while.'],
+    ["There's a new barrier at the station. It doesn't open.", 'You work, he talks.'],
+    ['I had fish at noon. Never again.', 'He has his hand on his stomach.'],
+    ["What's that smell? Is that soup?", 'It comes from next door.'],
+    ["You've got something on your face. | Other side.", 'You wipe it off, on the wrong side.', 'sly'],
+    ["My brother's moving house on Saturday. | I'm going to be busy. #joke #family", 'You work, he talks.', 'sly'],
+    ['Cold in here.', 'He rubs his hands.'],
+    ['Is it Wednesday?', 'He is standing in front of the calendar.'],
+  ],
   /** After `sabri.aloud.2`, with your hand still in his. */
   'fikret.overhears': [
     ["What's he saying about my feet, there's nothing wrong with my feet.", 'His feet have turned to the car. He moves them back.', 'sly'],
@@ -121,10 +144,12 @@ const TABLE = {
     ["Kolay gelsin, and if anybody asks for me, I'm at the station.", 'He gets in.'],
     ['', 'Two short blasts of the horn, and a shell out of the window.', 'warm', 'does'],
     ["Right, I'm off, I've been here longer than I was at home today.", 'He gets in, and gets out again for his seeds.'],
+    ['Come by the rank some time. | Bring your own chair.', 'He gets in.', 'warm'],
+    ['Has anybody seen my key?', 'It is in the car.'],
   ],
   'fikret.tow': [
     ['', 'He stays in the cab of the tow truck with the window up. The wipers go. Then he gets out.', 'quiet', 'does'],
-    ['', 'No seeds. He puts what is left of the patch on your bench, exactly in the middle.', 'quiet', 'does'],
+    ['', 'He puts what is left of the patch on your bench, exactly in the middle.', 'quiet', 'does'],
     ["No tea. | I've got something to say first.", 'You have reached for the bell to the tea house.', 'quiet'],
   ],
 
@@ -135,11 +160,11 @@ const TABLE = {
   ],
   'sabri.opening': [
     ['', 'Behind you, two raps on metal. An old man gets up, stands his tea on the wing, points at you, then at the key.', 'plain', 'does'],
-    ["HE'S BEEN OUT THERE SINCE SEVEN. LET HIM DO HIS NOISE. #joke", "The compressor has just stopped, and the old man hasn't noticed. Everybody hears every word.", 'loud'],
-    ["I don't need you clever. | I need you quiet. #joke", 'Before you turn the key.'],
-    ["What does it say? | Don't tell me. Listen.", 'The engine runs, and his palm lies on the wing.'],
+    ["HE'S BEEN OUT THERE SINCE EIGHT. LET HIM DO HIS NOISE. #joke", "The compressor has just stopped, and the old man hasn't noticed. Everybody hears every word.", 'loud'],
+    ["I don't need you clever. | I need you quiet. #joke #beats", 'Before you turn the key.'],
+    ["What does it say? | Don't tell me. Listen. #beats", 'The engine runs, and his palm lies on the wing.'],
     ['Good. Now find out why.', 'You have found where it comes from.'],
-    ['Thirteen. | And not too tight.', 'Your first bolt. He holds out the spanner.'],
+    ['Thirteen. | And not too tight. #beats', 'Your first bolt. He holds out the spanner.'],
   ],
   /** He can't judge his own volume. The compressor runs, he whispers; it stops, he booms. 1 is answered by `hayri.overhears.1`, 2 by `fikret.overhears.1`. */
   'sabri.aloud': [
@@ -148,8 +173,8 @@ const TABLE = {
     ['…half a turn. If you…', 'The compressor runs, and only his moustache moves. You get this much of it.', 'quiet'],
     ['IS IT STILL RAINING? #joke', 'It has been drumming on the tin roof for an hour.', 'loud'],
     ["THAT ONE WAS EXPENSIVE. DON'T TELL THE CUSTOMER. #joke", 'You have stripped a thread. The customer is there.', 'loud'],
-    ["I know what it is. | I'm waiting till you do.", 'You have looked at him for help. For once it is exactly the right volume.', 'quiet'],
-    ["My wife says I shout. | I've never heard her complain. #joke", 'Tea, quiet street.', 'loud'],
+    ["I know what it is. | I'm waiting till you do. #beats", 'You have looked at him for help. For once it is exactly the right volume.', 'quiet'],
+    ["My wife says I shout. | I've never heard her complain. #joke #beats", 'Tea, quiet street.', 'loud'],
   ],
   /** On the floor, between his chair and the car. */
   'sabri.chalk': [
@@ -165,46 +190,73 @@ const TABLE = {
   ],
   /** What he puts into your hand. */
   'sabri.hands': [
-    ['It was a screwdriver once. | Handle on the bone.', 'He gives you a long rod, and shows you behind his own ear.'],
+    ['It was a screwdriver once. | Handle on the bone. #beats', 'He gives you a long rod, and shows you behind his own ear.'],
     ['Take mine. Yours is new.', 'He gives you his rag.'],
-    ['Fifty years in this pocket. | It sticks. Lift it.', 'He gives you the key to the shutter.', 'warm'],
+    ['Fifty years in this pocket. | It sticks. Lift it. #beats', 'He gives you the key to the shutter.', 'warm'],
     ["Drink. It's for your hands.", 'After a stuck bolt he puts a hot glass of tea into them.', 'warm'],
-    ["Hold that. | Till you know what's wrong.", 'He gives you a bad part, still warm from the engine.'],
+    ["Hold that. | Till you know what's wrong. #beats", 'He gives you a bad part, still warm from the engine.'],
   ],
-  /** Between the last car and the shutter. He says it at the right volume, and the day decides which. One of `sabri.plain` goes with it. */
+  /** Between the last car and the shutter. He says it at the right volume, and the day decides which. */
   'sabri.evening': [
-    ['Good as new, you said. | Was it?', "You said it today, and it wasn't. He looks at the car's empty place.", 'quiet'],
-    ['You told him. | I saw his face.', 'You have said "It\'ll hold. Not forever." His chair is a little closer to the car.', 'warm'],
-    ['You took nothing. | Melek will ask me why.', 'You have said "No charge."', 'sly'],
-    ['I said that too, once. | It rained that night.', 'You have said "Good as new" over a patch. The street is still dry.', 'quiet'],
-    ['Fikret asked who taught you. | I said nothing. Loudly. #joke', 'Fikret has paid more than he meant to.', 'sly'],
-    ["That one's mine. | Not today.", 'You have looked at the car under the tarpaulin.', 'quiet'],
+    ['Good as new, you said. | Was it? #beats', "You said it today, and it wasn't. He looks at the car's empty place.", 'quiet'],
+    ['You told him. | I saw his face. #beats', 'You have said "It\'ll hold. Not forever." His chair is a little closer to the car.', 'warm'],
+    ['You took nothing. | Melek will ask me why. #beats', 'You have said "No charge."', 'sly'],
+    ['I said that too, once. | It rained that night. #beats', 'You have said "Good as new" over a patch. The street is still dry.', 'quiet'],
+    ['Fikret asked who taught you. | I said nothing. Loudly. #joke #beats', 'Fikret has paid more than he meant to.', 'sly'],
+    ["That one's mine. | Not today. #beats", 'You have looked at the car under the tarpaulin.', 'quiet'],
     ['', "He moves his chair one hand's width towards the car, and sits down as if it had always stood there.", 'warm', 'does'],
   ],
-  /** Every evening one of these, or the riddles are only riddles. */
+  /** Most evenings. Whoever only ever says something deep is a calendar. Two of them he asks for as long as he lives. */
   'sabri.plain': [
     ["Shut the door. It's cold.", 'Evening. The last car has gone.'],
-    ['Is there any tea left?', 'Evening. He holds out his glass.'],
+    ['Is there any tea left? #runner', 'Evening. He holds out his glass.'],
     ['Leave the lamp on.', 'Evening. You are looking for the switch.'],
-    ['Have you eaten?', 'Evening. He is folding his newspaper.', 'warm'],
+    ['Have you eaten? #runner', 'Evening. He is folding his newspaper.', 'warm'],
     ['Where are my glasses?', 'Evening. They hang on the string round his neck.'],
     ["That's enough. Go home.", 'Evening. You have picked up another spanner.', 'warm'],
     ['My knee hurts. Good night.', 'Evening. He gets up in two goes.'],
+    ['Who moved my chair?', 'Evening. It stands where it always stands.'],
+    ["What's the time?", 'Evening. The clock hangs over his head.'],
+  ],
+  /** Shouted, and of some use. */
+  'sabri.shouts': [
+    ["WHO'S GOT THE BROOM?", 'It is leaning on his chair.', 'loud'],
+    ["THE TAP'S DRIPPING.", 'It is.', 'loud'],
+    ["THERE'S SOMEBODY PARKED ACROSS THE GATE.", 'He is standing at the gate with his back to you.', 'loud'],
+    ['MIND THE STEP.', 'Somebody has minded it for years.', 'loud'],
+    ['THE CAT WANTS TO GO OUT.', 'She sits at the shutter.', 'loud'],
+    ['TELL MELEK I\'M COMING.', 'The boy from the tea house has put his head in.', 'loud'],
+    ['TURN THAT RADIO DOWN.', 'It is the radio next door.', 'loud'],
+    ['IS THAT MY RAG?', 'It is his rag.', 'loud'],
+  ],
+  /** Without a word. Most of an evening is like this. */
+  'sabri.quiet': [
+    ['', 'He wipes a spanner that was clean already, and hangs it on the wrong hook.', 'plain', 'does'],
+    ['', 'He pours what is left of the tea into your glass, and looks into his own.', 'warm', 'does'],
+    ['', 'He pulls at the shutter, finds that it is down, and pulls at it again.', 'plain', 'does'],
+    ['', 'He has fallen asleep in his chair, with one hand on the wing of the car.', 'quiet', 'does'],
+    ['', 'He sweeps round your feet.', 'plain', 'does'],
+    ['', 'He folds his newspaper until it fits under the short leg of the bench.', 'plain', 'does'],
+    ['', 'He puts on his glasses, looks under the bonnet, and takes them off again.', 'quiet', 'does'],
+    ['', 'He takes his jacket off the nail, pats the car on the roof, and goes.', 'warm', 'does'],
+    ['', 'He cuts an apple in two, and puts one half on your bench.', 'warm', 'does'],
   ],
   /** The night it rains, and the morning after. */
   'sabri.rain': [
-    ["The post is humming. | It's raining, isn't it?", 'He has his palm on the iron post that holds up the roof. The first drops.', 'quiet'],
-    ["You're thinking about a car. | Which one?", 'It rains, and you have stopped working.', 'quiet'],
-    ["That's the tow truck. | It's turning in here.", 'His palm is flat on the floor. You hear nothing yet.', 'quiet'],
+    ["The post is humming. | It's raining, isn't it? #beats", 'He has his palm on the iron post that holds up the roof. The first drops.', 'quiet'],
+    ["You're thinking about a car. | Which one? #beats", 'It rains, and you have stopped working.', 'quiet'],
+    ["Tow truck. For us.", 'His palm is flat on the floor. You hear nothing yet.', 'quiet'],
     ['', 'He gets up, takes his tea off the wing, and makes room for the car.', 'quiet', 'does'],
     ["ASK HIM IF HE'S WET. #joke #best", 'The tow truck has stopped. Nobody has said anything for too long.', 'loud'],
   ],
   /** After the second word: the same car, the same customer. */
   'sabri.after': [
-    ['He listened a long time. | It was quiet.', 'You have made it good, and he has driven off.'],
-    ['Late. | But you said it.', 'You have told the truth, and late.', 'quiet'],
-    ['Sweep up. | Tomorrow it looks better.', 'The customer has gone. You are both looking at the floor.', 'quiet'],
+    ['He listened a long time. | It was quiet. #beats', 'You have made it good, and he has driven off.'],
+    ['Late. | But you said it. #beats', 'You have told the truth, and late.', 'quiet'],
+    ['Sweep up. Where\'s the pan?', 'The customer has gone. You are both looking at the floor.', 'quiet'],
     ['', 'He lays the bit of tape on the shelf, beside other bits of tape. They all have dates.', 'quiet', 'does'],
+    ['Come on. I\'m locking up.', 'You are still standing at the gate.'],
+    ['', 'He gets the other chair, and puts it next to his.', 'warm', 'does'],
   ],
 } as const satisfies Record<string, readonly Row[]>;
 
@@ -225,18 +277,31 @@ const groupOf = (id: SceneId): string => id.slice(0, id.lastIndexOf('.'));
 /** Its bubbles. None for something that is only done. Writes into `told` what they have been on about. */
 export function scene(id: SceneId, about: About, told: Told): Spoken {
   const { say, tags, mood, who } = SCENES[id];
-  told[played(id)] = [about.day];
-  if (say === '') return { bubbles: [], mood };
-  note(who, tags, about, told);
-  return { bubbles: fill(say, {}, about, who)!.split(' | '), mood };
+  remember(who, played(id), about, told);
+  if (say === '') {
+    appear(who, tags, about, told);
+    return { bubbles: [], mood };
+  }
+  const bubbles = fill(say, {}, about, who)!.split(' | ');
+  note(who, { tags, bubbles }, about, told);
+  return { bubbles, mood };
 }
 
-/** Whether they have been on about this today already, or it would be one wink too many. Then take another one. */
+/** Whether they have been on about this today already, or it would be one wink or one long sentence too many. Then take another one. */
 export const spent = (id: SceneId, about: About, told: Told): boolean => {
+  const { who, tags, say } = SCENES[id];
+  return mentioned(who, tags, about, told) || (tags.includes('joke') && !room(who, groupOf(id), about, told))
+    || (tags.includes('beats') && !beat(who, about, told)) || tooLong(who, say.split(' | '), told);
+};
+
+/** What somebody is supposed to say every evening may come again after a few. */
+const RUNS = 3;
+const rests = (id: SceneId, about: About, told: Told): boolean => {
   const { who, tags } = SCENES[id];
-  return mentioned(who, tags, about, told) || (tags.includes('joke') && !room(who, groupOf(id), about, told));
+  const days = about.day - (told[played(id)]?.[0] ?? -Infinity);
+  return tags.includes('runner') ? days < RUNS : days < RESTS || lately(who, played(id), about, told);
 };
 
 /** The first of these that hasn't been played lately and isn't spent. Null: then let it be quiet. */
 export const nextScene = (ids: readonly SceneId[], about: About, told: Told): SceneId | null =>
-  ids.find((id) => about.day - (told[played(id)]?.[0] ?? -Infinity) >= RESTS && !spent(id, about, told)) ?? null;
+  ids.find((id) => !rests(id, about, told) && !spent(id, about, told)) ?? null;

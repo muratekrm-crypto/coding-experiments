@@ -13,8 +13,8 @@ const ASKS: readonly Ask[] = ['when', 'since', 'who', 'smell', 'did'];
 const PROOFS: readonly Proof[] = ['part', 'strip', 'rag', 'rod', 'box'];
 const row = (group: string, count: number): SceneId[] => Array.from({ length: count }, (_, i) => `${group}.${i + 1}` as SceneId);
 
-/** Hayri Bey and Fikret by turns, four visits each, in one shop. */
-export function weeks(seed: number): Heard[] {
+/** Hayri Bey and Fikret by turns, so many visits each, in one shop. */
+export function weeks(seed: number, visits = 4): Heard[] {
   const roll = stream({ weeks: seed }, 'weeks');
   const own = autumn();
   const play = new Play(seed, own);
@@ -36,7 +36,7 @@ export function weeks(seed: number): Heard[] {
   const settle = (who: PersonId, job: Visit): void => {
     const old = state.jobs.find(({ id }) => id === job.back)!;
     play.amends(old.id, roll.pick<Amends>([...(old.sorry ? [] : ['sorry', 'sorry'] as const), 'money', 'deny', 'charge']));
-    if (roll.chance(0.5)) play.scene(...mixed(row('sabri.after', 3)));
+    if (roll.chance(0.5)) play.scene(...mixed(row('sabri.after', 6)));
     if (old.outcome !== 'settled' && job.stage === 'talk') {
       play.amends(old.id, 'fix');
       properly(job, causes[who]);
@@ -50,10 +50,10 @@ export function weeks(seed: number): Heard[] {
     const cause = who === 'hayri' && roll.chance(0.2) ? null : roll.pick(CAUSES);
     if (cause !== null) causes[who] = cause;
     const job = play.arrives(who, cause, 1 + roll.int(3));
-    if (roll.chance(0.4)) play.scene(...mixed(row(`${who}.waits`, 4)));
+    if (roll.chance(0.4)) play.scene(...mixed(row(`${who}.waits`, 7)));
     for (const ask of mixed(ASKS).slice(0, roll.int(4))) play.ask(job, ask);
     if (roll.chance(0.5)) play.tea(job);
-    if (roll.chance(0.3)) play.scene(...mixed(row(`${who}.watches`, 4)));
+    if (roll.chance(0.3)) play.scene(...mixed(row(`${who}.watches`, 5)));
     if (cause === null || roll.chance(0.05)) {
       play.claim(job, null, 'nothing', 0);
       if (roll.chance(0.5)) for (const id of ['sabri.aloud.1', 'hayri.overhears.1'] as const) if (who === 'hayri') play.scene(id);
@@ -66,21 +66,21 @@ export function weeks(seed: number): Heard[] {
       play.haggle(job, { shout: { after: 1, scenes }, player: roll.chance(0.5) ? reader : deaf });
     }
     if (job.stage !== 'work') return;
-    for (let n = roll.int(3); n > 0; n--) play.scene(...mixed(row(`${who}.talks`, 8)));
-    if (roll.chance(0.3)) play.scene(...mixed<SceneId>(['sabri.aloud.5', 'sabri.aloud.6', 'sabri.aloud.7']));
+    for (let n = roll.int(3); n > 0; n--) play.scene(...mixed([...row(`${who}.talks`, 8), ...row(`${who}.asides`, 8)]));
+    if (roll.chance(0.3)) play.scene(...mixed<SceneId>(['sabri.aloud.5', 'sabri.aloud.6', 'sabri.aloud.7', ...row('sabri.shouts', 8)]));
     if (cause !== null) play.work(job, cause, roll.chance(0.6) ? 'mend' : 'botch');
     const say = roll.pick<Sentence>(['new', 'new', 'holds', 'more', 'free']);
     play.hand(job, say, say === 'more' ? 'alternator' : undefined);
     // It is still there. So once more, and properly.
     if (job.stage === 'work' && cause !== null) properly(job, cause);
     if (job.stage === 'work') return play.do({ type: 'job.off', job: job.id });
-    if (roll.chance(0.5)) play.scene(...mixed(row(`${who}.leaves`, 3)));
+    if (roll.chance(0.5)) play.scene(...mixed(row(`${who}.leaves`, 4)));
     const evening: Partial<Record<Sentence, SceneId>> = { new: 'sabri.evening.4', holds: 'sabri.evening.2', free: 'sabri.evening.3' };
-    if (roll.chance(0.6)) play.scene(evening[say] ?? 'sabri.evening.6');
-    play.scene(...mixed(row('sabri.plain', 7)));
+    if (roll.chance(0.6)) play.scene(evening[say] ?? 'sabri.evening.6', ...mixed([...row('sabri.quiet', 9), ...row('sabri.shouts', 8)]));
+    if (roll.chance(0.7)) play.scene(...mixed(row('sabri.plain', 9)));
   };
 
-  for (let n = 0; n < 4; n++) for (const who of ['hayri', 'fikret'] as const) {
+  for (let n = 0; n < visits; n++) for (const who of ['hayri', 'fikret'] as const) {
     visit(who);
     play.nights(1 + roll.int(3), roll.chance(0.4) ? WET : undefined);
   }
@@ -96,3 +96,34 @@ export function visitsIn(script: readonly Heard[]): Heard[][] {
 
 export const winks = (all: readonly Heard[], who: (id: PersonId) => boolean): number =>
   all.filter((one) => who(one.who!) && one.tags.includes('joke')).length;
+
+/** So many of their own visits back nobody should hear them say it again. */
+export const WITHIN = 6;
+/** Shorter than this and anybody says it every day. */
+const WORDS = 3;
+
+/** The sentences of a line, slots left open. */
+export const sentences = (way: string): string[] => way.replaceAll('{noise}', '').split(/ \| |(?<=[.!?…])\s+/)
+  .map((one) => one.replace(/\{[^}]+\}/g, '…').trim())
+  .filter((one) => one.split(/\s+/).filter((word) => /[\p{L}\d]/u.test(word)).length >= WORDS);
+
+/** What somebody says that they have said within their last six visits, and how often, but for what they are supposed to say every time. Give it one game. */
+export function twice(script: readonly Heard[]): Map<string, number> {
+  const all = new Map<string, number>();
+  for (const who of new Set(script.map((one) => one.who))) {
+    const theirs = script.filter((one) => one.who === who && !one.tags.includes('runner'));
+    let at = 0;
+    let now = 0;
+    const last = new Map<string, number>();
+    for (const { way, seen, visit } of theirs) {
+      // The night after a visit still belongs to it.
+      if (visit !== 0 && visit !== now) [at, now] = [at + 1, visit];
+      for (const one of way === '' && seen !== null ? [`(${seen})`] : sentences(way)) {
+        const before = last.get(one);
+        if (before !== undefined && at - before < WITHIN) all.set(`${who}: ${one}`, (all.get(`${who}: ${one}`) ?? 0) + 1);
+        last.set(one, at);
+      }
+    }
+  }
+  return all;
+}

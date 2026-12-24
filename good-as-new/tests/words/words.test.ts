@@ -133,7 +133,7 @@ describe('nobody says too much', () => {
   });
 
   test('only words the street uses are Turkish, and only once you have earned it are you usta', () => {
-    const NAMES = ['Şeref', 'Rıza', 'RIZA'];
+    const NAMES = ['Şeref', 'ŞEREF', 'Rıza', 'RIZA'];
     for (const { say, line, who } of WRITTEN) {
       const foreign = say.match(/\S*[çğıöşüÇĞİÖŞÜ]\S*/g) ?? [];
       assert.deepEqual(foreign.filter((word) => !NAMES.includes(word.replace(/'s\b/, '').replace(/[^\p{L}]/gu, ''))), [], say);
@@ -152,7 +152,7 @@ describe('told', () => {
       const told: Told = {};
       const heard = Array.from({ length: 9 }, (_, n) => words(said(who, line, facts), { ...ABOUT, day: ABOUT.day + n, visit: n }, told).bubbles.join(' | '));
       assert.equal(new Set(heard.slice(0, 3)).size, 3, `${who} ${line} ${JSON.stringify(facts)}`);
-      heard.forEach((one, i) => assert.notEqual(one, heard[i + 1], line));
+      heard.forEach((one, i) => assert.ok(one === '' || one !== heard[i + 1], line));
     }
   });
 
@@ -180,6 +180,9 @@ describe('told', () => {
   });
 
   test('everybody in the street can open their mouth', () => {
-    for (const who of Object.keys(people)) for (const line of IDS) assert.ok(words(said(who, line, factsOf(line)[0]!), ABOUT, {}).bubbles.length > 0);
+    for (const who of Object.keys(people)) for (const line of IDS) {
+      const { bubbles, seen } = words(said(who, line, factsOf(line)[0]!), ABOUT, {});
+      assert.ok(bubbles.length > 0 || seen !== undefined, `${who} ${line}`);
+    }
   });
 });

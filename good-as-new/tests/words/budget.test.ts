@@ -1,22 +1,23 @@
 /** The budget for wit, and the habits that come with it. What a visit has too much of can be counted. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { choices, linesOf, SCENES, VOICES, words } from '../../src/content/words/index.ts';
+import { arrange, choices, linesOf, nextScene, scene, SCENES, VOICES, words } from '../../src/content/words/index.ts';
 import type { About, Told } from '../../src/content/words/index.ts';
 import { ways } from '../../src/content/words/pick.ts';
 import { MOTIFS, TURNS } from '../../src/content/words/types.ts';
 import type { Tag } from '../../src/content/words/types.ts';
-import { BACK, MOST, OTHERS } from '../../src/content/words/wit.ts';
+import { BACK, BEATS, chained, MOST, OTHERS } from '../../src/content/words/wit.ts';
 import type { LineId, PersonId } from '../../src/sim/index.ts';
 import { ABOUT, ABOUTS, before, can, factsOf, IDS, said } from './cases.ts';
-import { visitsIn, weeks, winks } from './chance.ts';
+import { twice, visitsIn, weeks, winks } from './chance.ts';
 import type { Heard } from './play.ts';
 
 const TWO = ['hayri', 'fikret'] as const;
 const stranger = (who: PersonId): boolean => MOST[who] === undefined;
 
-/** Eight visits a seed, by dice. */
-const WEEKS = Array.from({ length: 24 }, (_, seed) => visitsIn(weeks(seed + 1)));
+/** Sixteen visits a seed, by dice, and every seed is one game. */
+const SCRIPTS = Array.from({ length: 24 }, (_, seed) => weeks(seed + 1, 8));
+const WEEKS = SCRIPTS.map(visitsIn);
 const VISITS = WEEKS.flat();
 const of = (who: PersonId): Heard[][] => VISITS.map((visit) => visit.filter((one) => one.who === who)).filter((visit) => visit.length > 0);
 const show = (visit: readonly Heard[]): string => visit.map(({ who, line, tags, bubbles }) => `${who} ${line} [${tags.join(' ')}] ${bubbles.join(' | ')}`).join('\n');
@@ -27,6 +28,9 @@ const stock = (who: PersonId): { line: string; say: string; tags: readonly Tag[]
   ...IDS.flatMap((line) => ways(linesOf(VOICES[who], line)).map((way) => ({ line, ...way }))),
   ...Object.entries(SCENES).filter(([, one]) => one.who === who && one.say !== '').map(([line, one]) => ({ line, ...one })),
 ];
+
+/** What he says or does when he doesn't move. */
+const STAYS = new Set(ways(linesOf(VOICES['fikret'], 'shake.offers')).filter((way) => way.if['moved'] === false).map(({ say, seen }) => say || seen!));
 
 describe('over many visits', () => {
   test('three for Hayri Bey, four for Fikret, two for all the others, and one for whoever had to come back', () => {
@@ -73,7 +77,7 @@ describe('over many visits', () => {
       const offers = visit.filter(({ line }) => line === 'shake.offers');
       const numbers = offers.filter(({ bubbles }) => /twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred/i.test(bubbles.join(' '))).length;
       if (who === 'hayri') assert.ok(numbers <= 2, show(visit));
-      assert.doesNotMatch(offers.map(({ bubbles }) => (bubbles.length === 0 ? '-' : '+')).join(''), /----/, show(visit));
+      assert.doesNotMatch(offers.map(({ bubbles, seen }) => (bubbles.length === 0 && seen === null ? '-' : '+')).join(''), /----/, show(visit));
     }
   });
 
@@ -82,6 +86,120 @@ describe('over many visits', () => {
     assert.ok(new Set(reports).size >= 6);
     const bare = reports.filter((one) => !one.includes('notes')).length;
     assert.ok(bare > reports.length / 5, `${bare} of ${reports.length}`);
+  });
+});
+
+describe('nobody hears the same thing twice', () => {
+  test('nobody says a sentence again within six of their own visits', () => {
+    const all = new Set(SCRIPTS.flatMap((script) => [...twice(script).keys()]));
+    assert.deepEqual([...all], []);
+  });
+
+  test('except for what they are supposed to say every time, and there is little of that', () => {
+    for (const who of Object.keys(VOICES)) assert.ok(stock(who).filter(({ tags }) => tags.includes('runner')).length <= 6, who);
+  });
+
+  test('two people who start on the same day are told it in other words', () => {
+    for (const who of TWO) {
+      assert.ok(ways(linesOf(VOICES[who], 'arrive.first')).length >= 8, who);
+      const begins = SCRIPTS.map((script) => script.filter((one) => one.who === who && one.bubbles.length > 0).slice(0, 3).map(({ way }) => way).join('\n'));
+      assert.ok(new Set(begins).size >= begins.length - 1, `${who}: ${new Set(begins).size} of ${begins.length}`);
+      const doors = new Set(Array.from({ length: 60 }, (_, seed) => words(said(who, 'arrive.first', {}), { ...ABOUT, seed }, {}).bubbles.join(' ')));
+      assert.ok(doors.size >= 8, `${who}: ${doors.size}`);
+    }
+  });
+});
+
+describe('the red lamp', () => {
+  const lamps = (who: PersonId, about: About) => {
+    const told: Told = {};
+    const noise = { when: 'cold', place: null, impression: { kind: 'squeal', rhythm: 'even', rate: 4, loud: 0.5, sure: 0.9 } };
+    const lines = arrange([said(who, 'telling.noise', noise), said(who, 'telling.also', { what: 'lamp' }), said(who, 'telling.notes', { since: 2, rain: false })], about);
+    return { lines, spoken: lines.map((one) => words(one, about, told)), at: lines.findIndex(({ line }) => line === 'telling.also') };
+  };
+
+  test('comes first, later, at the car door, or not at all', () => {
+    for (const who of TWO) {
+      const all = Array.from({ length: 300 }, (_, visit) => lamps(who, { ...ABOUT, seed: visit, visit }));
+      const count = (is: (one: (typeof all)[number]) => boolean): number => all.filter(is).length / all.length;
+      const never = count(({ spoken, at }) => spoken[at]!.bubbles.length === 0);
+      assert.ok(never > 0.25 && never < 0.42, `${who}: ${never}`);
+      assert.ok(count(({ at }) => at === 0) > 0.1);
+      const door = all.filter(({ spoken, at }) => spoken[at]!.seen !== undefined);
+      assert.ok(door.length > 0.1 * all.length && door.every(({ lines, at }) => at === lines.length - 1));
+      assert.ok(new Set(all.map(({ spoken, at }) => spoken[at]!.bubbles.join(' '))).size >= 12, who);
+    }
+  });
+
+  test('is never kept back by somebody who came because of it, or has come back', () => {
+    for (const who of TWO) for (let visit = 0; visit < 40; visit++) {
+      const back = { ...ABOUT, visit, back: true };
+      assert.ok(words(said(who, 'telling.lamp', { when: 'warm', place: null }), { ...ABOUT, visit }, {}).bubbles.length > 0);
+      assert.ok(words(said(who, 'telling.also', { what: 'lamp' }), back, {}).bubbles.length > 0);
+    }
+  });
+});
+
+describe('Sabri Usta', () => {
+  test('whatever has a pause in it and then lands is noted as that', () => {
+    const secret = stock('sabri').filter(({ say, tags }) => say.includes(' | ') !== tags.includes('beats'));
+    assert.deepEqual(secret.map(({ say }) => say), []);
+  });
+
+  test('does that one time in four at most, and never twice in a day', () => {
+    let some = 0;
+    for (const script of SCRIPTS) {
+      const seen = script.filter((one) => one.who === 'sabri');
+      const beats = seen.filter(({ tags }) => tags.includes('beats')).length;
+      assert.ok(beats <= Math.ceil(seen.length / BEATS['sabri']!), `${beats} of ${seen.length}\n${show(seen)}`);
+      some += beats;
+    }
+    assert.ok(some > SCRIPTS.length / 2, `${some}`);
+    const told: Told = {};
+    const row = ['sabri.evening.1', 'sabri.evening.2', 'sabri.after.1'] as const;
+    assert.equal(nextScene(row, ABOUT, told), 'sabri.evening.1');
+    scene('sabri.evening.1', ABOUT, told);
+    assert.equal(nextScene(row, { ...ABOUT, visit: 4 }, told), null);
+    for (const id of ['sabri.quiet.1', 'sabri.plain.1', 'sabri.shouts.1'] as const) scene(id, ABOUT, told);
+    assert.equal(nextScene(row, ABOUT, told), null);
+    assert.equal(nextScene(row, { ...ABOUT, day: ABOUT.day + 1 }, told), 'sabri.evening.2');
+  });
+
+  test('half of what he has is a gesture, a shout, or about supper', () => {
+    const all = Object.entries(SCENES).filter(([, one]) => one.who === 'sabri');
+    assert.ok(all.filter(([, { tags }]) => !tags.includes('beats') && !tags.includes('joke')).length > all.length / 2);
+  });
+});
+
+describe('Fikret goes short', () => {
+  const spoken = of('fikret').map((visit) => visit.filter(({ bubbles, line }) => bubbles.length > 0 && line !== 'gossip.tells'));
+
+  test('at most every other time has he two commas in one breath', () => {
+    for (const visit of spoken) {
+      const long = visit.filter(({ bubbles }) => chained(bubbles)).length;
+      assert.ok(long <= Math.ceil(visit.length / 2), `${long} of ${visit.length}\n${show(visit)}`);
+    }
+    const all = spoken.flat();
+    const long = all.filter(({ bubbles }) => chained(bubbles)).length;
+    assert.ok(long > all.length / 6 && long < all.length * 0.45, `${long} of ${all.length}`);
+  });
+
+  test('a number, a comma and a remark once in a handshake', () => {
+    const offers = ways(linesOf(VOICES['fikret'], 'shake.offers'));
+    const secret = offers.filter(({ say, tags }) => /^\{theirs\}, (?!then\.)/.test(say) !== tags.includes('remark'));
+    assert.deepEqual(secret.map(({ say }) => say), []);
+    for (const visit of of('fikret')) assert.ok(having(visit, 'remark') <= 1, show(visit));
+  });
+
+  test('from the third number on something happens, or he keeps it to himself', () => {
+    const events = new Set(ways(linesOf(VOICES['fikret'], 'shake.offers')).filter((way) => way.if['event'] === true).map(({ say }) => say));
+    let third = 0;
+    for (const visit of of('fikret')) {
+      const numbers = visit.filter(({ line, way, seen, bubbles }) => line === 'shake.offers' && (bubbles.length > 0 || seen !== null) && !STAYS.has(way || seen!));
+      for (const { way } of numbers.slice(2)) assert.ok(events.has(way), way);
+      third += numbers.slice(2).length;
+    }
+    assert.ok(third > 10, `${third}`);
   });
 });
 
@@ -135,9 +253,10 @@ describe('what there is to choose from', () => {
   });
 
   test('what he keeps to himself can be heard in his first two visits', () => {
-    const early = WEEKS.map((week) => week.flat().filter(({ who }) => who === 'fikret').slice(0, 60).map(({ bubbles }) => bubbles.join(' ')).join('\n'));
+    const early = WEEKS.map((week) => week.flat().filter(({ who }) => who === 'fikret').slice(0, 60).map(({ bubbles, seen }) => [seen, ...bubbles].join(' ')).join('\n'));
     for (const secret of [/rank/, /count|added up|in this pocket/i]) {
-      assert.ok(early.filter((one) => secret.test(one)).length > early.length / 2, `${secret}`);
+      const heard = early.filter((one) => secret.test(one)).length;
+      assert.ok(heard > early.length / 2, `${secret}: ${heard} of ${early.length}`);
     }
   });
 
@@ -153,7 +272,14 @@ describe('what there is to choose from', () => {
   test('every evening Sabri has something ordinary to say', () => {
     const plain = Object.entries(SCENES).filter(([id]) => id.startsWith('sabri.plain.')).map(([, one]) => one);
     assert.ok(plain.length >= 6);
-    assert.ok(plain.every(({ tags }) => tags.length === 0));
+    assert.ok(plain.every(({ tags }) => tags.every((tag) => tag === 'runner')));
+  });
+
+  test('once everybody has heard it, there is no gossip about it', () => {
+    const told: Told = {};
+    const heard = Array.from({ length: 6 }, (_, day) => ['seref', 'riza', 'zeki'].map((to) =>
+      words(said('fikret', 'gossip.tells', { to, story: 'held', whom: 'fikret', part: 'belt', price: 175 }), { ...ABOUT, day, visit: null }, told).bubbles.join(' '))).flat().filter((say) => say !== '');
+    assert.ok(heard.length >= 6 && new Set(heard).size === heard.length, heard.join('\n'));
   });
 
   test('gossip depends on who is listening', () => {

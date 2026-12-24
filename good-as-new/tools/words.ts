@@ -11,6 +11,7 @@
  *   node tools/words.ts all hayri       everything one voice has (hayri, fikret, sabri, seref, anybody)
  *   node tools/words.ts count           how much of it is plain, and how much ends on a wink
  *   node tools/words.ts budget [seeds]  how many winks a visit has, over that many weeks
+ *   node tools/words.ts thin [seeds]    what somebody says twice within six visits, over that many weeks: there is too little of it
  *   node tools/words.ts noises          every noise, the way each of them does it
  *
  * A `*` in front of a line is a wink. Blind, nobody sees it.
@@ -23,7 +24,7 @@ import { LINES } from '../src/sim/index.ts';
 import type { LineId, NoiseKind, PersonId, Visit } from '../src/sim/index.ts';
 import { stream } from '../src/sim/rng.ts';
 import { at, FAULTS } from '../tests/people/shop.ts';
-import { visitsIn, weeks, winks } from '../tests/words/chance.ts';
+import { twice, visitsIn, weeks, winks } from '../tests/words/chance.ts';
 import { autumn, Play, WET } from '../tests/words/play.ts';
 import type { Autumn, Heard } from '../tests/words/play.ts';
 
@@ -57,6 +58,7 @@ const VISITS: readonly (readonly [title: string, play: (own: Autumn) => Heard[]]
     play.show(job, 'part');
     play.haggle(job);
     play.scene('hayri.watches.1');
+    play.scene('hayri.asides.4');
     play.scene('hayri.talks.1');
     play.work(job, 'belt_slack', 'mend');
     play.scene('hayri.opening.5');
@@ -122,15 +124,15 @@ const VISITS: readonly (readonly [title: string, play: (own: Autumn) => Heard[]]
   }],
   ['Hayri Bey. The wrong part', (own) => {
     const play = new Play(13, own);
-    const job = play.arrives('hayri', 'belt_slack');
+    const job = play.arrives('hayri', 'tappet_loose');
     play.ask(job, 'smell');
     play.claim(job, 'water_pump', 'replace', 150);
     play.haggle(job);
     play.see('You open the bonnet, wait a bit, and close it. You have done nothing.');
     play.scene('hayri.waits.1', 'hayri.waits.4');
     play.hand(job, 'new');
-    play.see('This time you look properly, and change the belt.');
-    play.work(job, 'belt_slack', 'mend');
+    play.see('This time you listen properly, and set one valve.');
+    play.work(job, 'tappet_loose', 'mend');
     play.hand(job, 'free');
     play.scene('hayri.leaves.4');
     return play.end('hayri', false);
@@ -140,7 +142,6 @@ const VISITS: readonly (readonly [title: string, play: (own: Autumn) => Heard[]]
     const job = play.arrives('fikret', 'alt_bearing');
     play.ask(job, 'when');
     play.scene('fikret.talks.7');
-    play.see('A new alternator costs about two hundred in this street.');
     play.claim(job, 'alternator', 'replace', 950);
     play.see('You take an old one out of the box of broken parts.');
     play.show(job, 'box');
@@ -185,14 +186,14 @@ const VISITS: readonly (readonly [title: string, play: (own: Autumn) => Heard[]]
     FAULTS['lead_cracked']!.mend(at(play.own, first.car), lead);
     play.nights(3);
     play.weather = 'sun';
-    const second = play.arrives('hayri', 'belt_slack');
+    const second = play.arrives('hayri', 'manifold_leak');
     play.look(second, 'alternator');
     play.claim(second, 'alternator', 'replace', 160);
     play.see('You take an old one out of the box of broken parts.');
     play.show(second, 'box');
     play.haggle(second);
-    play.see('You change the belt, and say nothing about it. The alternator stays where it is.');
-    play.work(second, 'belt_slack', 'mend');
+    play.see('You put in a new gasket, and say nothing about it. The alternator stays where it is.');
+    play.work(second, 'manifold_leak', 'mend');
     play.hand(second, 'new');
     play.nights(2);
     play.see('At the yearly inspection, Rüştü Bey opens the bonnet and tells him.');
@@ -210,20 +211,20 @@ const VISITS: readonly (readonly [title: string, play: (own: Autumn) => Heard[]]
     play.see('He holds the lamp while you do it properly.');
     FAULTS['belt_slack']!.mend(at(play.own, old.car), 'belt');
     play.nights(2);
-    const job = play.arrives('fikret', 'hose_split');
+    const job = play.arrives('fikret', 'plug_fouled');
     play.ask(job, 'who');
-    const hose = play.slot(job, 'hose_split');
-    play.look(job, hose);
-    play.claim(job, hose, 'replace', 95);
-    play.show(job, 'rag');
+    const plug = play.slot(job, 'plug_fouled');
+    play.look(job, plug);
+    play.claim(job, plug, 'clean', 45);
+    play.show(job, 'part');
     play.haggle(job);
     play.scene('fikret.waits.6');
-    play.scene('fikret.talks.4');
-    play.work(job, 'hose_split', 'mend');
+    play.scene('fikret.asides.5');
+    play.work(job, 'plug_fouled', 'mend');
     play.hand(job, 'new');
     play.scene('fikret.leaves.3');
     play.scene('sabri.evening.5');
-    play.scene('sabri.plain.6');
+    play.scene('sabri.quiet.9');
     return play.end('fikret', true);
   }],
 ];
@@ -234,8 +235,12 @@ function read(title: string, script: readonly Heard[], blind: boolean, from: num
   console.log(`\n${blind ? 'VISIT' : title}\n${'-'.repeat(blind ? 5 : title.length)}`);
   let last: PersonId | null = null;
   let n = from;
-  for (const { who, bubbles, mood, tags } of script) {
+  for (const { who, bubbles, seen, mood, tags, line } of script) {
+    // It has just been said what they do.
+    if (bubbles.length === 0 && seen !== null) continue;
     if (who === null || bubbles.length === 0) {
+      // Whoever leaves something out doesn't say so. Only in a handshake is it an answer.
+      if (who !== null && line !== 'shake.offers') continue;
       const what = who === null ? bubbles[0]! : `${nameOf(who)} says nothing.`;
       console.log(`${' '.repeat(16)}(${blind ? what.replace(/Hayri Bey|Fikret|Sabri|Şeref/g, 'Somebody') : what})`);
       if (who === null) last = null;
@@ -258,6 +263,15 @@ function visits(which: readonly string[], blind: boolean, own = autumn()): void 
     const script = play(own);
     if (which.length === 0 || which.includes(String(i + 1))) n = read(`${i + 1}. ${title}`, script, blind, n);
   });
+}
+
+/** One game of eight visits each per seed, and the memory goes along. */
+function thin(seeds: number): void {
+  const all = new Map<string, number>();
+  for (let seed = 1; seed <= seeds; seed++) for (const [say, n] of twice(weeks(seed, 8))) all.set(say, (all.get(say) ?? 0) + n);
+  const list = [...all].sort(([, a], [, b]) => b - a);
+  for (const [say, n] of list) console.log(`${String(n).padStart(5)}  ${say}`);
+  console.log(`${list.length} sentences, ${list.reduce((sum, [, n]) => sum + n, 0)} times, in ${seeds} games`);
 }
 
 function budget(seeds: number): void {
@@ -308,6 +322,7 @@ switch (what) {
     break;
   }
   case 'weeks': read(`Weeks, seed ${more[0] ?? 1}`, weeks(Number(more[0] ?? 1)), false, 0); break;
+  case 'thin': thin(Number(more[0] ?? 100)); break;
   case 'budget': budget(Number(more[0] ?? 100)); break;
   case 'quiz': case 'quiz-key': quiz(Number(more[0] ?? 1), what === 'quiz-key'); break;
   case 'all': {

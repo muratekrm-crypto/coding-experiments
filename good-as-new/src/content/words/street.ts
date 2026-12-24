@@ -9,6 +9,8 @@ export const seref: Stock = {
       "{price}. I've got nine more glasses to bring round.",
       "{price}. | You'd have got there in an hour, the two of you. #joke",
       "That's enough shaking. {price}, and your tea's getting cold.",
+      '{price}. Who takes sugar?',
+      '{price}. | I have to be at the bank in five minutes.',
     ] },
   ],
   'tea.takes': [
@@ -28,11 +30,11 @@ export const seref: Stock = {
   ],
 };
 
-/** He tells his wife at noon and Vahit over the dice. He thinks he is whispering. Five words, unless he shouts. */
+/** He tells his wife at noon and Vahit over the dice. He thinks he is whispering. Five words, unless he shouts, and as often as not they are about supper. */
 export const sabri: Stock = {
   'gossip.tells': [
-    { if: { story: ['lie', 'dear', 'insult'] }, mood: 'quiet', say: ['They lied. Under my sign.', 'I was there. | I said nothing.', "It's my name on that."] },
-    { if: { story: 'danger' }, mood: 'quiet', say: ['They saw it. | They said nothing.', 'My hand was on it. | I took it away.', 'Give me the bread.'] },
+    { if: { story: ['lie', 'dear', 'insult'] }, mood: 'quiet', say: ['They lied. Under my sign.', 'I was there. | I said nothing. #beats', "It's my name on that.", 'Is there any soup?'] },
+    { if: { story: 'danger' }, mood: 'quiet', say: ['They saw it. | They said nothing. #beats', 'My hand was on it. | I took it away. #beats', 'Give me the bread.', "I'm not hungry.", 'Not now.'] },
     { if: { story: 'failed' }, mood: 'loud', say: [
       'THE WORK WAS CLEAN. IT CAME BACK ANYWAY.',
       "IT CAME BACK. EVERYTHING COMES BACK. DON'T LOOK SO SAD. #joke",

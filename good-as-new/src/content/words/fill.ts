@@ -3,8 +3,10 @@ import type { Impression } from '../../sim/people/lines.ts';
 import type { When } from '../../sim/people/notice.ts';
 import type { PersonId } from '../../sim/people/types.ts';
 import * as english from './english.ts';
+import { hash } from './hash.ts';
 import { noise } from './noise.ts';
 import type { About } from './types.ts';
+import { visitOf } from './wit.ts';
 
 export type Loose = Readonly<Record<string, unknown>>;
 
@@ -35,7 +37,9 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
     case 'today': return english.weekday(about.day);
     case 'clock': return english.clock(about.minute);
     case 'times': return typeof value === 'number' ? english.times(value) : null;
-    case 'noise': return facts['impression'] === undefined ? null : noise(facts['impression'] as Impression, who);
+    case 'noise': return facts['impression'] === undefined ? null
+      // One further with every visit, so that the next one never sounds exactly like the last.
+      : noise(facts['impression'] as Impression, who, hash(`mouth ${about.seed} ${who}`) + visitOf(about));
     case 'smell': return value == null ? null : english.smells[value as 'oil'];
     case 'what': return english.signs[value as 'noise'] ?? null;
     case 'key': return value == null ? null : english.keys[value as 'long'];

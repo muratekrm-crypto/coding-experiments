@@ -4,7 +4,7 @@ import type { PersonId } from '../../sim/people/types.ts';
 import type { About, Weather } from './types.ts';
 
 export function aboutOf(
-  { jobs, clock: { day, minute }, people }: GameState, said: Pick<Said, 'who' | 'job'>,
+  { seed, jobs, clock: { day, minute }, people }: GameState, said: Pick<Said, 'who' | 'job'>,
   names: Readonly<Record<PersonId, { name: string }>>, weather: Weather, car = 'Keklik',
 ): About {
   const now = jobs.find(({ id }) => id === said.job);
@@ -13,6 +13,7 @@ export function aboutOf(
   const last = before.find(({ id }) => id === now?.back) ?? before.at(-1);
   const strangers = Object.entries(people).flatMap(([id, { character }]) => (character === undefined ? [] : [[id, character] as const]));
   return {
+    seed,
     names: Object.fromEntries([...Object.entries(names), ...strangers].map(([id, { name }]) => [id, name])),
     day, minute, weather, car, visit: said.job,
     siftah: !jobs.some((one) => one.id !== said.job && one.said?.day === day && one.paid > 0),
