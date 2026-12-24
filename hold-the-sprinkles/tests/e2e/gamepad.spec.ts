@@ -11,6 +11,7 @@ import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { passProp } from '../../src/content/pass.ts';
+import { t } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_POUR, BTN_USE } from '../../src/sim/state.ts';
 import { expect, fullDisk, test } from './fixtures.ts';
@@ -296,6 +297,43 @@ test('glyphs follow the device used last and are redrawn at once; a stick restin
   if (SHOTS) await shot(page, 'handbook-controls', await around(page, '.screen.handbook .hb-sheet', 0));
 });
 
+test('how to look and pluck is said once: the hint goes with the first pluck, and does not come back from under the first star\'s', async ({ page }) => {
+  await atWorkByPad(page);
+  await tick(page, 0.2, 30);
+  const known = t('hud.pointerHint.pad', { use: 'RT' });
+  const hint = page.locator('.hud > .hint');
+  await expect(hint).toHaveClass(/\bshow\b/);
+  expect((await hintCaps(page)).text).toBe(known);
+  // ten sprinkles plucked, in well under the hint's six seconds, and the twenty seconds after them
+  const said = await page.evaluate((use) => {
+    const h = window.__hts!;
+    const line = document.querySelector('.hud > .hint')!;
+    const seen: string[] = [];
+    const note = (): void => {
+      const now = line.classList.contains('show') ? line.textContent! : '';
+      if (seen.at(-1) !== now) seen.push(now);
+    };
+    note();
+    for (let i = 0; i < 40 && Number(h.state().pouchN) < 10; i++) {
+      const tg = h.nearestTarget()!;
+      h.look(tg.yaw, tg.pitch);
+      h.play(22, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: use }, 0);
+      h.advance(1 / 60, 60, { drawEvery: 1e9 });
+      note();
+    }
+    if (Number(h.state().pouchN) < 10) throw new Error('ten sprinkles were not plucked');
+    for (let i = 0; i < 100; i++) {
+      h.advance(0.2, 10, { drawEvery: 1e9 });
+      note();
+    }
+    return seen;
+  }, BTN_USE);
+  expect(said[0]).toContain('Look around');
+  expect(said[1]).toBe('');
+  expect(said).toContain(t('hint.firstStar'));
+  expect(said.slice(1).filter((s) => s.includes('Look around'))).toEqual([]);
+});
+
 test("the tutorial tickets' lines name the button of the device in use: the pad's trigger to pluck, its Y for the Supply Locker", async ({ page }) => {
   await page.addInitScript(plugInPad);
   await staged(page, '');
@@ -538,6 +576,76 @@ test('every screen at the Pass on the pad: opened by its button where it has one
   await atWork(page);
 });
 
+test('the press of A that opens something chooses nothing in it, nor does the stick still held from walking there: nothing is bought at the locker, no ticket swapped at the rail, no rule taken at the board, and the Time Clock and the map at a tube\'s mouth stay open; the next press is the first that counts (D547)', async ({ page }) => {
+  // at two hours, with the tube pass bought, money for anything on show and stars to spare
+  await atWorkByPad(page, `${PASS}
+  h.grant(50_000_000_000);
+  ${BUY}
+  if (!h.state().levels['legs.tubePass']) buy('legs.tubePass');
+  h.advance(3, 4);`);
+  const stand = (x: number, y: number, yaw: number): Promise<void> =>
+    page.evaluate(([u, v, yaw]) => {
+      window.__hts!.teleport(u, v);
+      window.__hts!.look(yaw, -0.2);
+      window.__hts!.advance(0.25, 20, { drawEvery: 1e9 });
+    }, [x / R_MAJOR, y / R_TUBE, yaw] as const);
+  /** What a press could change. */
+  const things = async () => {
+    const st = await state(page);
+    return { levels: st.levels, rail: st.rail, perks: st.perks, inlets: st.inlets };
+  };
+  // something that can be bought is chosen in the locker, which keeps its row from one opening to the next
+  await padPress(page, PAD.Y);
+  const sale = (await page.locator('.screen.catalog .menu-page:not(.hidden) .cat-row.affordable:not(.hidden)').first().getAttribute('data-item'))!;
+  await catTo(page, sale);
+  expect((await catRows(page)).at, 'rows above the one chosen').toBeGreaterThan(0);
+  await padPress(page, PAD.B);
+  await atWork(page);
+  for (const [id, name] of [['locker', 'catalog'], ['rail', 'tickets'], ['board', 'perks'], ['clock', 'clock']] as const) {
+    const p = passProp(id);
+    // half a metre before it, on the side of the pad's middle, looking at it
+    const near = 1 - 0.5 / Math.hypot(p.x, p.y);
+    await stand(p.x * near, p.y * near, Math.atan2(p.y, p.x));
+    const was = await things();
+    // walked up to, the stick pushed forward until a moment after the button: held on in a menu it goes up the rows, by
+    // the browser's own clock, which the frozen one does not stop
+    await padStick(page, 'L', 0, -1);
+    await padPress(page, PAD.A);
+    for (let i = 0; i < 4; i++) {
+      await page.waitForTimeout(150);
+      await tick(page, 0.05, 20);
+    }
+    expect.soft((await state(page)).screen, `${id}: A`).toBe(name);
+    expect.soft(await things(), `${id}: A`).toEqual(was);
+    const rows = id === 'locker' ? await catRows(page) : null;
+    if (rows) expect.soft(rows.items[rows.at], 'the row chosen').toBe(sale);
+    await padStick(page, 'L', 0, 0);
+    // the same button again presses what is chosen: the row on sale, the first ticket's swap, the first rule, or Close
+    await padPress(page, PAD.A);
+    await tick(page, 0.2, 10);
+    if (id === 'clock') await atWork(page);
+    else {
+      expect(await things(), `${id}: A again`).not.toEqual(was);
+      await padPress(page, PAD.B);
+      await atWork(page);
+    }
+  }
+  // a tube's mouth out on the glaze, the pouch poured out there and the back turned to it: the map opens and stays; A on
+  // oneself closes it (D124)
+  const [u, v] = await page.evaluate(() => {
+    const i = window.__hts!.inletsAt().find((i) => i[2] === 1)!;
+    return [i[0], i[1]] as const;
+  });
+  await stand(u * R_MAJOR, v * R_TUBE - 1, -Math.PI / 2);
+  for (let i = 0; i < 20 && (await page.evaluate(() => Number(window.__hts!.state().pouchN))) > 0; i++) await tick(page, 1, 10);
+  await padPress(page, PAD.A);
+  await tick(page, 0.2, 10);
+  expect((await state(page)).screen, 'the tube: A').toBe('map');
+  await padPress(page, PAD.A);
+  await tick(page, 0.2, 10);
+  await atWork(page);
+});
+
 test('the break card and what opens over it, on the pad: Menu opens it, focus on its first button; Settings and the handbook open with A and B comes back to the card; two presses close every menu from anywhere', async ({ page }) => {
   await atWorkByPad(page, PASS);
   await padPress(page, PAD.MENU);
@@ -628,8 +736,9 @@ async function catTo(page: Page, id: string): Promise<void> {
 const level = async (page: Page, id: string): Promise<number> => (await state(page)).levels[id] ?? 0;
 
 test('the Supply Locker on the pad: the d-pad goes down the rows, A buys, A held buys again, a purchase refused says why, the bumpers turn the pages, X takes out what a row places', async ({ page }) => {
-  // a fresh shift at the Pass with the wages for the tweezers' first two levels and a little over, and an inlet permit
-  const wages = price('tweezers.speed', 1) + price('tweezers.speed', 2) + 1_000;
+  // a fresh shift at the Pass with the wages for the first two of Forgiving Tips' levels (none waits for another item)
+  // and a little over, and an inlet permit
+  const wages = price('tweezers.snap', 1) + price('tweezers.snap', 2) + 1_000;
   await atWorkByPad(
     page,
     `${BUY}
@@ -645,24 +754,24 @@ test('the Supply Locker on the pad: the d-pad goes down the rows, A buys, A held
   // the first page, its focused row ringed
   await expect(page.locator('.screen.catalog .menu-tab.current')).toHaveAttribute('data-branch', 'hands');
   expect(await focused(page, '.screen.catalog')).toMatchObject({ cls: expect.stringContaining('cat-buy'), inside: true, ring: true });
-  await catTo(page, 'tweezers.speed');
+  await catTo(page, 'tweezers.snap');
   if (SHOTS) await shot(page, 'catalog-focus-pad');
 
   // A: bought, one level
   await padPress(page, PAD.A);
   await tick(page, 0.1, 30);
-  expect(await level(page, 'tweezers.speed')).toBe(1);
+  expect(await level(page, 'tweezers.snap')).toBe(1);
   // A held: after a moment it buys again, and stops quietly when the wages run out (the next level costs more)
   await padHold(page, PAD.A);
   await tick(page, 1.5, 30);
   await padRelease(page, PAD.A);
-  expect(await level(page, 'tweezers.speed')).toBe(2);
-  expect((await state(page)).money).toBe(money0 - price('tweezers.speed', 1) - price('tweezers.speed', 2));
+  expect(await level(page, 'tweezers.snap')).toBe(2);
+  expect((await state(page)).money).toBe(money0 - price('tweezers.snap', 1) - price('tweezers.snap', 2));
   await expect(page.locator('.screen.catalog .menu-message')).toHaveText('');
   // A once more: refused, and the locker says why
   await padPress(page, PAD.A);
   await tick(page, 0.1, 30);
-  expect(await level(page, 'tweezers.speed')).toBe(2);
+  expect(await level(page, 'tweezers.snap')).toBe(2);
   await expect(page.locator('.screen.catalog .menu-message')).toHaveText('Not enough wages yet.');
   if (SHOTS) await shot(page, 'catalog-refused-pad', await around(page, '.screen.catalog .menu-foot', 8));
 

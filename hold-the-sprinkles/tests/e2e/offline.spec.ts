@@ -22,6 +22,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import type { Page } from '@playwright/test';
+import { SPAWN, passProp } from '../../src/content/pass.ts';
 import { PROD_URL, expect, test } from './fixtures.ts';
 
 /** How long the shift is played, in seconds of real time. */
@@ -108,6 +109,14 @@ async function look(page: Page, fromX: number, fromY: number, dx: number, dy: nu
   await page.mouse.up({ button: 'middle' });
   await page.waitForTimeout(300);
 }
+
+/** The drag that turns the view by a quarter, pixels. */
+const QUARTER_PX = 982;
+/** How far to the left of where a new shift looks the Time Clock stands, degrees. */
+const CLOCK_TURN = (() => {
+  const clock = passProp('clock');
+  return ((Math.atan2(clock.y - SPAWN.y, clock.x - SPAWN.x) - SPAWN.yaw) * 180) / Math.PI;
+})();
 
 /** What the reticle says, as a player reads it: out of reach, on sprinkles, or on bare glaze. */
 const reticle = async (page: Page): Promise<'far' | 'target' | 'bare'> => {
@@ -274,9 +283,12 @@ test('the production build asks only for its own files, all while it loads, and 
   await toggle('KeyH', 'handbook');
   await toggle('KeyT', 'tickets');
 
-  // the Time Clock stands at the Pass, a few steps forward and to the left of where a shift starts
+  // the Time Clock stands at the Pass, forward and to the left of where a shift starts: turn to it and walk up to it
+  // (the tutorial's line stands there until a prop is looked at: D540)
+  const toClock = Math.round((CLOCK_TURN / 90) * QUARTER_PX);
+  await look(page, 900, 300, -toClock, 0);
   let steps = 0;
-  for (; steps < 30 && !(await promptText(page)).includes('Time Clock'); steps++) await step(page, ['KeyW', 'KeyA'], 90);
+  for (; steps < 30 && !(await promptText(page)).includes('Time Clock'); steps++) await step(page, ['KeyW'], 90);
   expect(await promptText(page)).toContain('Time Clock');
   for (let i = 0; i < 3 && !(await screen('timeclock').isVisible()); i++) {
     await page.keyboard.press('KeyE');
@@ -287,10 +299,11 @@ test('the production build asks only for its own files, all while it loads, and 
   await expect(screen('timeclock')).toBeHidden();
   await backToWork(page);
 
-  // back to where the shift started, turn round to the sprinkles (half a turn) and look down at the glaze
-  for (let i = 0; i < steps; i++) await step(page, ['KeyS', 'KeyD'], 90);
-  await look(page, 150, 400, 982, 0);
-  await look(page, 150, 400, 982, 0);
+  // back to where the shift started, turn round to the sprinkles (half a turn from there) and look down at the glaze
+  for (let i = 0; i < steps; i++) await step(page, ['KeyS'], 90);
+  await look(page, 300, 300, toClock, 0);
+  await look(page, 150, 400, QUARTER_PX, 0);
+  await look(page, 150, 400, QUARTER_PX, 0);
   await look(page, 640, 200, 0, 280);
 
   // a few minutes of the job: pluck into the pouch, walk back to the chute at the Pass (the pouch empties itself

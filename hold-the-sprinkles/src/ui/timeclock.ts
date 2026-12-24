@@ -179,12 +179,19 @@ export class TimeClockScreen {
     else if (n === 'accept' && !pressFocused(this.foot)) this.closeBtn.focus({ preventScroll: true });
   }
 
+  /** Interact, which opened it at the clock, closes it again from the keyboard (the pad's A presses what is chosen). */
+  action(a: Action): boolean {
+    if (!this.isOpen || a !== 'interact' || this.host.pad()) return false;
+    this.host.close();
+    return true;
+  }
+
   /** The footer names the keys, or the pad's buttons, of the device used last. */
   private drawHelp(): void {
     const h = this.host;
     const text = h.pad()
       ? t('clock.help.pad', { up: padMark('D↑'), down: padMark('D↓'), left: padMark('D←'), right: padMark('D→'), act: padMark('A'), back: padMark('B') })
-      : t('clock.help.kbm', { up: keyMark(h.glyph('moveF')), down: keyMark(h.glyph('moveB')), close: keyMark(h.glyph('pause')) });
+      : t('clock.help.kbm', { up: keyMark(h.glyph('moveF')), down: keyMark(h.glyph('moveB')), close: keyMark(h.glyph('interact')) });
     if (this.help.dataset.text === text) return;
     this.help.dataset.text = text;
     fillRich(this.help, text);

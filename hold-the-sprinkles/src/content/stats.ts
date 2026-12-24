@@ -136,8 +136,8 @@ export const STAT_DEFAULTS = {
   candyGap: 0,
   /** A chain finishes every tile it passes through with this share or less left (0: never). */
   chainSweep: 0,
-  /** A chain set off with the tweezers is paid as hand-plucked. */
-  handChains: 0,
+  /** What a chain set off with the tweezers is paid is multiplied by this. */
+  handChains: 1,
   /** Suction posts light the popping candy inside their circle. */
   postCandy: 0,
   /** An uncovered find's glint is seen, and the find marked on the map, from this far away (metres). */
@@ -242,7 +242,7 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   rideOnPour: 'flag',
   candyGap: 'count',
   chainSweep: 'pct',
-  handChains: 'flag',
+  handChains: 'mult',
   postCandy: 'flag',
   glintRange: 'm',
   crewReports: 'flag',

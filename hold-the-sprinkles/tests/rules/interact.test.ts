@@ -96,6 +96,48 @@ describe('Interact', () => {
     expect(both).toBeGreaterThan(2);
   });
 
+  it('knows whether the player looks at the prop that answers: at the chute, facing it, the shelf beside them does, unseen', () => {
+    const sim = newSim();
+    const it = new Interact();
+    const at = (x: number, y: number): void => {
+      sim.s.p.u = x / R_MAJOR;
+      sim.s.p.v = y / R_TUBE;
+    };
+    const chute = passProp('chute');
+    const shelf = passProp('shelf');
+    const toward = (p: { x: number; y: number }, x: number, y: number): number => Math.atan2(p.y - y, p.x - x);
+    // where the walk from the start to the chute ends: a little over a metre short of it
+    const way = Math.hypot(SPAWN.x - chute.x, SPAWN.y - chute.y);
+    const x = chute.x + ((SPAWN.x - chute.x) / way) * 1.2;
+    const y = chute.y + ((SPAWN.y - chute.y) / way) * 1.2;
+    at(x, y);
+    it.update(sim, toward(chute, x, y), -0.5);
+    expect(it.target).toEqual({ t: 'finds' });
+    expect(it.looked).toBe(false);
+    it.update(sim, toward(shelf, x, y), -0.3);
+    expect(it.target).toEqual({ t: 'finds' });
+    expect(it.looked).toBe(true);
+    // with their back to it: in the line of sight, but behind
+    it.update(sim, toward(shelf, x, y) + Math.PI, -0.3);
+    expect(it.target).toEqual({ t: 'finds' });
+    expect(it.looked).toBe(false);
+    // every prop with something to open, from a metre in front of it: looked at
+    for (const id of ['locker', 'clock', 'rail', 'shelf', 'plaques', 'jukebox'] as const) {
+      const p = passProp(id);
+      const px = p.x + Math.cos(p.facing);
+      const py = p.y + Math.sin(p.facing);
+      at(px, py);
+      it.update(sim, toward(p, px, py), -0.2);
+      expect(it.target, id).not.toBeNull();
+      expect(it.looked, id).toBe(true);
+    }
+    // out on the frosting nothing answers, and nothing is looked at
+    at(14, 0);
+    it.update(sim, Math.PI, -0.3);
+    expect(it.target).toBeNull();
+    expect(it.looked).toBe(false);
+  });
+
   it('keeps the house rules chalkboard out of reach where a shift starts, so the first Interact there is not taken by it', () => {
     const sim = newSim();
     const it = new Interact();

@@ -34,7 +34,7 @@ import {
   type Sim,
 } from '../../src/sim/index.ts';
 import { findDist, findU, findV } from '../../src/sim/finds.ts';
-import { filledTickets, progressText, swapState, ticketPlace, ticketTarget, ticketText, tutorialPrompt } from '../../src/ui/ticketdata.ts';
+import { filledTickets, progressText, swapState, ticketPlace, ticketTarget, ticketText, tutorialFirst, tutorialPrompt } from '../../src/ui/ticketdata.ts';
 import { aimAtNearest, newSim, own, run } from './helpers.ts';
 
 afterEach(() => setLocale('en'));
@@ -99,7 +99,8 @@ describe('order ticket text', () => {
       const table = (loc === 'en' ? EN : TR) as Record<string, string>;
       for (let k = 0; k < TICKETS.length; k++) {
         const def = TICKETS[k];
-        for (const tip of [0, 4_270]) {
+        // no tip, one under a cent (the second ticket of a shift, printed after a few sales), one that prints
+        for (const tip of [0, 999, 1_000, 4_270]) {
           const rt = fresh(sim, k, tip);
           const x = ticketText(sim, rt);
           // a party order names its party, by its stars (D162)
@@ -115,7 +116,8 @@ describe('order ticket text', () => {
           expect(x.frac, def.id).toBe(0);
           expect(x.progress, def.id).toBe(t(def.kind === 'chain' ? 'ticket.chainBest' : 'ticket.progress', { got: '0', need: fmtInt(def.count) }));
           expect(x.stars, def.id).toBe(def.stars);
-          expect(x.tip, def.id).toBe(tip > 0 ? t('ticket.tip', { tip: fmtMoney(tip) }) : t('ticket.noTip'));
+          expect(x.tip, def.id).toBe(tip >= 1_000 ? t('ticket.tip', { tip: fmtMoney(tip) }) : t('ticket.noTip'));
+          expect(x.tip, def.id).not.toMatch(/0[.,]00/);
           for (const v of [x.table, x.order, x.where, x.note, x.progress, x.tip]) expect(v, def.id).not.toMatch(/[{}\n]/);
         }
       }
@@ -150,7 +152,7 @@ describe('order ticket text', () => {
 
 describe('tutorial prompts', () => {
   it('prompts each tutorial ticket in one line, naming the binding its action is on', () => {
-    // the three that go after one action come before the Pass's reminder of the locker; the tile's comes last
+    // the three that go after one action lead; the tile's, which can stand for minutes, gives way to a little more
     const want: Record<string, ReturnType<typeof tutorialPrompt>> = {
       'tut.pluck': { key: 'ticket.tut.pluck.prompt', glyph: 'use', lead: true },
       'tut.pour': { key: 'ticket.tut.pour.prompt', glyph: 'interact', lead: true },
@@ -186,6 +188,29 @@ describe('tutorial prompts', () => {
     expect(tutorialPrompt(sim, false)).toBeNull();
     sim.s.rail = [];
     expect(tutorialPrompt(sim, false)).toBeNull();
+  });
+
+  it("puts the tutorial's line before what the Pass's props open: all but the prop its ticket is about, and one that is looked at", () => {
+    const sim = newSim();
+    const line = (id: string) => {
+      sim.s.rail = [fresh(sim, T(id))];
+      return tutorialPrompt(sim, false)!;
+    };
+    const opens = ['catalog', 'clock', 'tickets', 'perks', 'finds', 'plaques', 'jukebox'] as const;
+    for (const id of ['tut.pluck', 'tut.pour', 'tut.buy', 'tut.tile']) {
+      const tp = line(id);
+      // nothing for Interact to do: the line, and not the standing reminder of the Supply Locker's key
+      expect(tutorialFirst(tp, null, false), id).toBe(true);
+      for (const target of opens)
+        for (const looked of [false, true]) {
+          const own = id === 'tut.buy' && target === 'catalog';
+          expect(tutorialFirst(tp, target, looked), `${id} at ${target}${looked ? ', looked at' : ''}`).toBe(!own && !looked);
+        }
+      // a free inlet to put down is something to do once: before the line that can stand for minutes
+      expect(tutorialFirst(tp, 'place', false), id).toBe(id !== 'tut.tile');
+      // what lies on the frosting, and the ways off it, keep their own prompts
+      for (const target of ['zip', 'find', 'tube', 'pickup', 'home', 'bell'] as const) expect(tutorialFirst(tp, target, false), `${id} at ${target}`).toBe(false);
+    }
   });
 
   it('drops the prompt once the action has been done once, while the ticket stays on the rail', () => {

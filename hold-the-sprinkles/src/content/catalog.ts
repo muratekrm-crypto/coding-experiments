@@ -61,6 +61,11 @@ export interface CatalogItem {
   /** [item id, level] pairs that must be owned before the first level is offered. */
   requires?: readonly (readonly [string, number])[];
   /**
+   * What a later level needs besides the level before it: [from this level on, [item id, level]]. A level opens
+   * where it begins to be worth its price, and not hours before (the tweezers' own levels, D538).
+   */
+  needsFrom?: readonly (readonly [number, readonly [string, number]])[];
+  /**
    * The share of the donut (0 to 1) that must be clear before the first level is offered: the item
    * arrives with the progress, not with the money, and its card says when (LG-7). A beat tied to
    * progress lands at the same share on every run, where a bought one lands wherever the money is.
@@ -82,7 +87,7 @@ export interface CatalogItem {
 }
 
 export const CATALOG: readonly CatalogItem[] = [
-  { id: 'tweezers.speed', branch: 'hands', group: 'tweezers', stat: 'pluckRate', kind: 'rate', values: [3.2, 5.0, 5.5, 6.05, 6.7, 7.4], price: [0.15, 0.17, 200, 2300, 8000, 25_000] },
+  { id: 'tweezers.speed', branch: 'hands', group: 'tweezers', stat: 'pluckRate', kind: 'rate', values: [3.2, 5.0, 5.5, 6.05, 6.7, 7.4], price: [0.15, 0.17, 200, 1200, 8000, 30_000], needsFrom: [[3, ['paper.premium', 1]], [4, ['paper.premium', 2]], [5, ['tweezers.multi', 1]], [6, ['tweezers.multi', 3]]] },
   { id: 'tweezers.snap', branch: 'hands', group: 'tweezers', stat: 'snapRadius', kind: 'convenience', values: [0.065, 0.08, 0.1, 0.13], price: [0.25, 0.3, 520, 11_000], worth: 0.04 },
   { id: 'tweezers.multi', branch: 'hands', group: 'tweezers', stat: 'multiPluck', kind: 'rate', values: [2, 3, 4], price: [3600, 15_000, 30_000], requires: [['tweezers.speed', 4], ['tweezers.snap', 3]] },
   { id: 'brush.unlock', branch: 'hands', group: 'brush', stat: 'brushUnlocked', kind: 'unlock', values: [1], price: [3], requires: [['tweezers.speed', 1], ['carry.apron', 1]] },
@@ -133,7 +138,7 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'crew.posts', branch: 'crew', group: 'posts', stat: 'postsUnlocked', kind: 'unlock', values: [1], price: [70_000], opensAt: 0.047, requires: [['crew.bots', 1]] },
   { id: 'crew.postCount', branch: 'crew', group: 'posts', stat: 'postCount', kind: 'rate', values: [1, 3, 5, 7], price: [100_000, 850_000, 4_800_000, 24_000_000], requires: [['crew.posts', 1]] },
   { id: 'crew.postRadius', branch: 'crew', group: 'posts', stat: 'postRadius', kind: 'convenience', values: [12, 14.5, 17, 20, 24], price: [100_000, 550_000, 1_400_000, 1_400_000, 18_000_000], requires: [['crew.posts', 1]], worth: 0.05 },
-  { id: 'crew.postPull', branch: 'crew', group: 'posts', stat: 'postPull', kind: 'rate', values: [62, 85, 105, 135], price: [850_000, 1_200_000, 1_600_000, 8_500_000], requires: [['crew.postCount', 2]] },
+  { id: 'crew.postPull', branch: 'crew', group: 'posts', stat: 'postPull', kind: 'rate', values: [62, 85, 105, 135], price: [850_000, 1_200_000, 1_600_000, 7_500_000], requires: [['crew.postCount', 2]] },
   { id: 'crew.flies', branch: 'crew', group: 'flies', stat: 'fliesUnlocked', kind: 'unlock', values: [1], price: [5_500_000], opensAt: 0.33, requires: [['crew.postCount', 2], ['paper.cert', 8]] },
   { id: 'crew.swarm', branch: 'crew', group: 'flies', stat: 'flySwarm', kind: 'rate', values: [0.4, 0.5, 0.6, 0.7, 0.8, 0.9], price: [5_500_000, 5_500_000, 8_500_000, 8_500_000, 9_000_000, 10_000_000], requires: [['crew.flies', 1]] },
   { id: 'crew.flag', branch: 'crew', group: 'flies', stat: 'flyFlag', kind: 'unlock', values: [1], price: [9_000_000], opensAt: 0.45, requires: [['crew.flies', 1], ['crew.swarm', 2]], worth: 0.05 },
@@ -143,7 +148,7 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'paper.tileBonus', branch: 'paperwork', group: 'pay', stat: 'tileBonus', kind: 'value', values: [0.1, 0.15, 0.2, 0.25, 0.3], price: [3, 9, 200, 1100, 10_000], requires: [['brush.radius', 1]] },
   { id: 'paper.zoneBonus', branch: 'paperwork', group: 'pay', stat: 'zoneBonus', kind: 'value', values: [0.2, 0.3, 0.4], price: [50, 650, 30_000], requires: [['paper.cert', 1]] },
   { id: 'paper.tips', branch: 'paperwork', group: 'pay', stat: 'tipMult', kind: 'value', values: [1.5, 2.0, 2.5, 3.0], price: [3900, 30_000, 200_000, 26_000_000], requires: [['paper.cert', 3]] },
-  { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [2, 2.5, 3, 3.5, 4], price: [250, 520, 5000, 20_000, 30_000], requires: [['tweezers.speed', 3]] },
+  { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [3, 5, 8, 12, 16], price: [150, 520, 5000, 80_000, 250_000], opensAt: 0.002, requires: [['tweezers.speed', 2]], needsFrom: [[4, ['paper.cert', 5]], [5, ['paper.cert', 6]]] },
 ];
 
 /**

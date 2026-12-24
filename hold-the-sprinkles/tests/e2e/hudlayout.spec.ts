@@ -18,7 +18,7 @@ import { SPAWN } from '../../src/content/pass.ts';
 import { t, tIn, type Locale } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { FULLEST, LATE, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
+import { FULLEST, LATE, fitHud, fullHud, hudLook, hudWords, settle, smallText, staged } from './layoutkit.ts';
 
 // The world is painted only when a picture is taken (paint.ts): what is measured is the display's boxes and words.
 test.use({ paint: 'looked at' });
@@ -32,8 +32,8 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 85 });
 }
 
-/** The display staged at its fullest (with and without a milestone's banner): nothing found. */
-async function fullest(page: Page, name: string, lang: Locale = 'en', textScale = 100): Promise<void> {
+/** The display staged at its fullest (with and without a milestone's banner): nothing found. `least`: the pieces to be seen. */
+async function fullest(page: Page, name: string, lang: Locale = 'en', textScale = 100, least = FULLEST): Promise<void> {
   await staged(page, LATE, { lang, textScale, preset: 'high' });
   const words = hudWords(lang);
   for (const banner of [false, true]) {
@@ -44,7 +44,7 @@ async function fullest(page: Page, name: string, lang: Locale = 'en', textScale 
     // the counter, the compass (or the banner), the rail, the wages, the stars, a card (or two), the tool card, the
     // stat, the pouch, the prompt, the fork, the clock, the reticle and its name, and where there is room the hint
     // (it waits under a banner in a short display), the debt, the rate panel and the performance lines
-    expect(Object.keys(look.boxes).length, 'pieces seen').toBeGreaterThanOrEqual(FULLEST);
+    expect(Object.keys(look.boxes).length, 'pieces seen').toBeGreaterThanOrEqual(least);
     expect(await layoutProblems(page), `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
     // body text 16 px and nothing under 12 px, times the text size (CMF-031, CMF-030)
     expect((await smallText(page, '.hud', textScale)).problems, `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
@@ -71,6 +71,115 @@ test.describe('the heads-up display at each text size (CMF-030, CMF-032)', () =>
     await page.setViewportSize({ width: 1024, height: 600 });
     await fullest(page, 'hud-1024x600');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
+  });
+  test('in a window hardly wide enough for its three columns, 856 x 600', async ({ page }) => {
+    await page.setViewportSize({ width: 856, height: 600 });
+    await fullest(page, 'hud-856x600');
+  });
+});
+
+test('at every text size from 80 to 150% in steps of five, in both languages, what is up for long keeps apart, with the longest hint and without: the rate panel stays in its column (D548)', async ({ page }) => {
+  test.setTimeout(480_000);
+  await staged(page, LATE, { preset: 'test' });
+  // no debt over the panel and no performance lines under it, so that it stands where it stands in most of a shift
+  await page.evaluate(() => {
+    window.__hts!.settings({ perfOverlay: false, shiftClock: false });
+    window.__hts!.advance(0.2, 10);
+  });
+  const found: string[] = [];
+  let panels = 0;
+  let hints = 0;
+  for (const lang of ['en', 'tr'] as const) {
+    const words = hudWords(lang);
+    await page.evaluate((l) => window.__hts!.locale(l), lang);
+    for (const [w, h] of [
+      [1280, 800],
+      [1024, 768],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      for (let ts = 80; ts <= 150; ts += 5) {
+        await page.evaluate((n) => window.__hts!.settings({ textScale: n }), ts);
+        for (const hint of [false, true]) {
+          await page.evaluate(
+            ([key, on]) => {
+              const h = window.__hts!;
+              // the hint of the size before has run out; one put up now stays for the look
+              if (on) h.hudShow({ hint: key, secs: 1 });
+              h.advance(on ? 0.15 : 1.5, 20);
+            },
+            [words.hint, hint] as const,
+          );
+          await fitHud(page);
+          await page.evaluate(() => {
+            for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+          });
+          const look = await hudLook(page);
+          if (look.boxes.panel) panels++;
+          if (hint && look.boxes.hint) hints++;
+          for (const problem of look.problems) found.push(`${lang}, ${w} x ${h}, ${ts}%${hint ? ', a hint up' : ''}: ${problem}`);
+        }
+      }
+    }
+  }
+  expect(found).toEqual([]);
+  expect(panels, 'looks with the rate panel up').toBeGreaterThan(80);
+  expect(hints, 'looks with the longest hint up').toBe(60);
+});
+
+test.describe('in a window too narrow for three columns (852 px and less at 100%): two, the tickets under the counter, and the prompt over the bottom tags across it (D545)', () => {
+  for (const [w, h, lang, ts] of [
+    [852, 600, 'en', 100],
+    [800, 600, 'tr', 100],
+    [704, 560, 'tr', 100],
+    [1024, 768, 'en', 150],
+  ] as const) {
+    test(`${w} x ${h} at ${ts}%, in ${lang}: at its fullest nothing lies on anything`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      // the hint line waits for a card at the right, the stars for one that needs their room, and the stat that flashes stands for the
+      // tool card and the fork's gauge
+      const name = `hud-narrow-${w}x${h}-${ts}-${lang}`;
+      await fullest(page, name, lang, ts, 11);
+      // the flash gone: the gauge, in the tool card's place
+      await page.evaluate(() => {
+        const e = document.querySelector('.stat-flash')!;
+        e.classList.remove('show');
+        e.removeAttribute('style');
+      });
+      await fitHud(page);
+      await shot(page, `${name}-fork`);
+      const look = await hudLook(page);
+      expect(look.problems, `${name}, the fork's gauge`).toEqual([]);
+      expect(Object.keys(look.boxes), 'the gauge for the tool card').toContain('fork');
+      expect(Object.keys(look.boxes), 'the gauge for the tool card').not.toContain('tool');
+      // two columns: the counter and the tickets at the left, the wages at the right
+      expect(look.boxes.counter[0]).toBeCloseTo(look.boxes.compass[0], 0);
+      expect(look.boxes.counter[2]).toBeLessThan(look.boxes.wages[0]);
+    });
+  }
+
+  test('640 x 480: the first minute, and four hours in, nothing lies on anything', async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 640, height: 480 });
+    for (const [name, stage] of [
+      ['first', `h.overlay('none'); h.advance(1.5, 10);`],
+      ['4h', `h.fixture('4h'); h.overlay('none'); h.advance(1.5, 4);`],
+    ] as const) {
+      await staged(page, stage, { preset: 'high' });
+      await page.evaluate(() => {
+        const h = window.__hts!;
+        h.hudShow({ hint: 'Look around with the mouse. Hold the left button to pluck the sprinkle under the reticle.', secs: 60 });
+        h.advance(0.3, 20);
+      });
+      await settle(page);
+      await shot(page, `hud-narrow-640x480-${name}`);
+      const look = await hudLook(page);
+      for (const piece of ['counter', 'rail', 'wages', 'pouch', 'tool', 'hint']) expect(Object.keys(look.boxes), name).toContain(piece);
+      // (this small, a line may cross the edge of the middle that is kept free elsewhere; the reticle stays clear)
+      expect(look.problems.filter((x) => !x.endsWith('over the middle of the view')), name).toEqual([]);
+      expect(await layoutProblems(page), name).toEqual([]);
+      expect((await smallText(page, '.hud', 100)).problems, name).toEqual([]);
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), name).toBe('16px');
+    }
   });
 });
 

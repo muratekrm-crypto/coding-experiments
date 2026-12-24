@@ -10,8 +10,13 @@ export const TITLE_SHOT = {
   /** How far the camera stands from the donut's axis, and how high over its middle, metres (at the reference view: 80 degrees across, 16:9). */
   out: 530,
   up: 165,
-  /** Where the donut's near edge stands under the middle of the picture, as a share of half its height: on the upper edge of the time cards. */
+  /** Where the donut's near edge stands under the middle of the picture, as a share of half its height: on the upper edge of the time cards of empty slots. */
   foot: 0.66,
+  /**
+   * The card of a slot with a shift in it is taller: the donut stands on the upper edge of the tallest that is before it, and the camera so
+   * much further off that what is behind the donut keeps its place over it; but never higher up than this.
+   */
+  footLeast: 0.05,
   /** The same in a narrow view, where the cards stand one under the other and reach higher. */
   footNarrow: 0.17,
   /** Where the donut's middle stands across the picture, -1 left .. 1 right: beside the menu where there is room for both, in the middle where there is not. */

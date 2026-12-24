@@ -248,6 +248,8 @@ export async function openGame(sim: Sim) {
   const hud = new Hud(new StubElement() as unknown as HTMLElement);
   const game = new Game(sim, { renderer, input, controls, hud, audio: heard.engine, sfx, settings });
   game.setSim(sim, Game.SPAWN_YAW, Game.SPAWN_PITCH);
+  // clocked in and at work, as main.ts leaves it: no card before the view
+  hud.setOverlay('none');
   canvas.lose();
   return { game, renderer, controls, hud, sfx, heard, settings };
 }

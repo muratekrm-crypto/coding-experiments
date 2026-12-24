@@ -21,6 +21,7 @@ import {
   clearDirty,
   colonyIdle,
   freeToPlace,
+  missingNeed,
   nextPrice,
   pay,
   removeBits,
@@ -134,7 +135,49 @@ describe('buying from the catalog', () => {
         const req = CATALOG[idx(id)];
         expect(item.price[0], `${item.id} after ${id} ${lv}`).toBeGreaterThanOrEqual(req.price[lv - 1]);
       }
+      for (const [from, [id, lv]] of item.needsFrom ?? []) {
+        expect(item.price[from - 1], `${item.id} ${from} after ${id} ${lv}`).toBeGreaterThanOrEqual(CATALOG[idx(id)].price[lv - 1]);
+      }
     }
+  });
+
+  it('offers a later level only once what it needs is owned (D538)', () => {
+    const rows = CATALOG.filter((item) => item.needsFrom !== undefined);
+    expect(rows.map((item) => item.id)).toEqual(['tweezers.speed', 'paper.premium']);
+    for (const item of rows) {
+      for (const [from, [id, lv]] of item.needsFrom!) {
+        const sim = newSim();
+        sim.s.remaining = 1_000_000; // whatever the share of the donut it waits for
+        sim.s.money = 1e15;
+        const all = Object.fromEntries(CATALOG.map((c) => [c.id, levelCount(c)]));
+        // every other row owned, and the one it needs a level short
+        own(sim, { ...all, [item.id]: from - 1, [id]: lv - 1 });
+        expect(missingNeed(sim, item), `${item.id} ${from}`).toEqual([id, lv]);
+        expect(buyRefusal(sim, idx(item.id)), `${item.id} ${from}`).toBe('locked');
+        expect(buy(sim, idx(item.id)), `${item.id} ${from}`).toBe(false);
+        // the level before it does not wait for it
+        own(sim, { ...all, [item.id]: from - 2, [id]: lv - 1 });
+        expect(missingNeed(sim, item), `${item.id} ${from - 1}`).not.toEqual([id, lv]);
+        own(sim, { ...all, [item.id]: from - 1, [id]: lv });
+        expect(missingNeed(sim, item), `${item.id} ${from}`).toBe(null);
+        expect(buy(sim, idx(item.id)), `${item.id} ${from}`).toBe(true);
+        expect(sim.s.levels[idx(item.id)]).toBe(from);
+      }
+    }
+  });
+
+  it('can always be bought out: whatever is on offer leads to every level there is', () => {
+    const sim = newSim();
+    sim.s.remaining = 1_000_000;
+    for (let bought = 1; bought > 0; ) {
+      bought = 0;
+      for (let i = 0; i < CATALOG.length; i++) {
+        sim.s.money = 1e15;
+        if (buy(sim, i)) bought++;
+      }
+      sim.ev.length = 0;
+    }
+    expect(CATALOG.filter((item, i) => sim.s.levels[i] < levelCount(item)).map((item) => item.id)).toEqual([]);
   });
 
   it('opens a zone with its certificate; nothing in an uncertified zone can be removed', () => {

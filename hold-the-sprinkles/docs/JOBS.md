@@ -630,19 +630,24 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed. Note
   from M6-16: since the gust's pieces fly in a pool of their own, a gust starts fewer of them (789 in 3 s
   against 1,703, as many in the air at once; D426): look at its spray, and make the gust's pool larger if it
-  reads thin. Note from M6-25a: zone 7's cream frosting reads grey-olive by the edge in the morning light
-  (`docs/screenshots/m6/art/edge-1280x800.jpg`; its unfinished tiles blend toward zone 8's green, `blendCap`
-  in `src/content/zones.ts`): look at it. Notes from M6-25b: names written in more than one way, not
-  glossary terms: `cat.group.fork` 'Dowsing fork', `hb.fork.title` 'The dowsing fork', `hb.ctl.fork` and
-  `perk.forkCandy.rule` against the item 'Dowsing Fork' (while `hb.fan.title` writes 'The Fan Remote');
-  `cat.group.fan` 'Fan remote'; `hb.tubes.l1` 'tube pass' against 'Tube Pass'; `ach.firstFind.name` 'Lost
-  and Found' against 'Lost & Found'; "stars" for Gold Stars in `perks.short` and `ach.refund.how`, which can
-  be read as the sugar stars (settled 2026-12-24, D525). At Last Call, busbots done one after another keep
-  the busbot's line up (each renews its 6 s, D435), so hints queued behind it wait longer: looked at on
-  2026-12-24 on three donuts, played by the reference: the line is up 59 to 71 s in a whole shift and 13 s
-  at a stretch at most, so nothing was changed. Notes from M7-11: "stars" for Gold Stars also in
-  `perks.earned`; "catalog" in `ach.catalogOut.how` where the place is the Supply Locker (both settled,
-  D525); VER-068's evidence stops at the first review, though M5's two are in `docs/reviews`.
+  reads thin (looked at on 2026-12-24: a front of flying pieces with streaks of air runs ahead of the bare
+  glaze and reads well, so nothing was changed). Note from M6-25a: zone 7's cream frosting reads grey-olive
+  by the edge in the morning light (`docs/screenshots/m6/art/edge-1280x800.jpg`; its unfinished tiles blend
+  toward zone 8's green, `blendCap` in `src/content/zones.ts`): look at it (right since the graphics pass,
+  D527). Notes from M6-25b: names written in more than one way, not glossary terms: `cat.group.fork`
+  'Dowsing fork', `hb.fork.title` 'The dowsing fork', `hb.ctl.fork` and `perk.forkCandy.rule` against the
+  item 'Dowsing Fork' (while `hb.fan.title` writes 'The Fan Remote'); `cat.group.fan` 'Fan remote';
+  `hb.tubes.l1` 'tube pass' against 'Tube Pass'; `ach.firstFind.name` 'Lost and Found' against 'Lost &
+  Found'; "stars" for Gold Stars in `perks.short` and `ach.refund.how`, which can be read as the sugar stars
+  (settled 2026-12-24, D525). At Last Call, busbots done one after another keep the busbot's line up (each
+  renews its 6 s, D435), so hints queued behind it wait longer: looked at on 2026-12-24 on three donuts,
+  played by the reference: the line is up 59 to 71 s in a whole shift and 13 s at a stretch at most, so
+  nothing was changed. Notes from M7-11: "stars" for Gold Stars also in `perks.earned`; "catalog" in
+  `ach.catalogOut.how` where the place is the Supply Locker (both settled, D525); VER-068's evidence stops
+  at the first review, though M5's two are in `docs/reviews`. *Ran 2026-12-24 in two halves, merged:*
+  `docs/reviews/M7-review-A.md` (the rules, the numbers and the proof) and `M7-review-B.md` (what the player
+  sees, hears and touches), seventeen findings, fifteen fixed and two recorded with their reasons (D532 to
+  D548).
 
 ## Order of work
 
@@ -660,8 +665,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    prices, D456) and M7-12, which uses what M7-10 builds; then the graphics pass the user asked for (D468):
    M7-20 and after it M7-22, beside them M7-21 and after it M7-23, with M7-28 in the main session, then
    M7-27 and M7-24, and M7-29; then M7-4b (*merged 2026-12-24*); then M7-30, and beside it M7-31 in the main
-   session (*merged 2026-12-24*) and the first half of M7-14 (the final review: the rules, the numbers and
-   the proof); then its second half (what the player sees, hears and touches), with the findings of both
-   fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and the final report) and the demo.
-   M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
+   session (*merged 2026-12-24*) and M7-14 (the final review, in two halves, with the findings of both
+   fixed; *merged 2026-12-24*); last M7-6 (`npm ci && npm run verify` from a clean clone, and the final
+   report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

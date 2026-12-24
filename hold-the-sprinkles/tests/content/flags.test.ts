@@ -101,6 +101,12 @@ describe('flags and unlocks', () => {
         expect(isBuilt(id), `${item.id} needs ${id}`).toBe(true);
         expect(lv, `${item.id} needs ${id} ${lv}`).toBeLessThanOrEqual(levelCount(CATALOG[catalogIndex(id)]));
       }
+      // (what a later level needs says so for a level there is, and not for the first)
+      for (const [from, [id, lv]] of item.needsFrom ?? []) {
+        expect(from > 1 && from <= levelCount(item), `${item.id} from level ${from}`).toBe(true);
+        expect(isBuilt(id), `${item.id} ${from} needs ${id}`).toBe(true);
+        expect(lv, `${item.id} ${from} needs ${id} ${lv}`).toBeLessThanOrEqual(levelCount(CATALOG[catalogIndex(id)]));
+      }
     }
     // a built perk waits only for a built row
     for (const perk of PERKS) {

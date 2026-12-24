@@ -1453,14 +1453,15 @@ button:focus-visible,
   }
 }
 
-/* The small Time Clock panel: who removes how much, and the trend. */
+/* The small Time Clock panel: who removes how much, and the trend. Its words and figures are as short as they are, and
+   its gaps as narrow, so that it stays in its column in both languages (D548). */
 .hud-panel {
   display: grid;
-  grid-template-columns: auto auto 1rem auto;
-  column-gap: 0.5rem;
+  grid-template-columns: auto auto 0.9rem auto;
+  column-gap: 0.4rem;
   row-gap: 0.1rem;
   align-items: center;
-  padding: 0.3rem 0.7rem;
+  padding: 0.3rem 0.5rem;
   font-size: 0.85rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -1476,7 +1477,7 @@ button:focus-visible,
 
 .panel-who {
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   font-size: 0.75rem;
 }
 
@@ -1487,8 +1488,8 @@ button:focus-visible,
 
 .panel-trend {
   display: inline-flex;
-  width: 1rem;
-  height: 1rem;
+  width: 0.9rem;
+  height: 0.9rem;
 }
 
 .panel-trend svg {
@@ -2558,5 +2559,117 @@ button:focus-visible,
      come are on the tickets screen, and where it wants the player is under the compass */
   .rail-list > .check:not(.leaving) ~ .check :is(.check-order, .check-where, .check-meter) {
     display: none;
+  }
+}
+
+/* Hardly wide enough for three columns (1280 px at 150% text among them): the two at the sides a little narrower, so
+   that the counter stands clear of them. */
+@container hud (min-width: 53.26rem) and (max-width: 55rem) {
+  .hud > * {
+    --side: 16.2rem;
+  }
+}
+
+/* Narrow: no room for three columns (53.25rem; ui/hud.ts, NARROW_REM). Two stay: at the left the counter, the compass
+   under it and the tickets under that, folded as in a short window; at the right the wages and what goes with them.
+   What is said for a moment stands over the two bottom tags, as wide as the window: the prompt, the hint line over
+   it. The fork's gauge and the stat that flashes (over the gauge) take the tool card's place while they are up, a milestone's
+   banner the tickets'; a pour's money pops on the wages (no slip: ui/hud.ts, slipRoom). These lines come after the short window's
+   and hold in one that is both. */
+@container hud (max-width: 53.25rem) {
+  .hud > * {
+    --side: 16rem;
+    --low: calc(var(--edge) + max(var(--dock-h, 3.2rem), var(--pouch-h, 3.4rem)) + var(--gap));
+    --under-compass: calc(var(--under-counter) + 1.45rem + var(--gap));
+  }
+  .hud-counter {
+    left: var(--x0);
+    transform: none;
+  }
+  .hud-compass {
+    left: var(--x0);
+    width: var(--side);
+    transform: none;
+  }
+  .hud-rail {
+    top: var(--under-compass);
+  }
+  .rail-list > .check:not(.leaving) ~ .check :is(.check-order, .check-where, .check-meter) {
+    display: none;
+  }
+  .hud-banner {
+    top: var(--under-compass);
+    left: calc(var(--x0) + var(--side) / 2);
+    width: var(--side);
+  }
+  .hud.banner-up .hud-rail {
+    visibility: hidden;
+  }
+  .hud:not(.ending-on):is(.banner-up, :has(> .hint.show)) > .hud-compass:not(.empty) {
+    opacity: 1;
+  }
+  .hud-prompt,
+  .hud > .hint,
+  .hud.banner-up > .hint {
+    left: var(--x0);
+    right: var(--x0);
+    top: auto;
+    width: fit-content;
+    max-width: none;
+    margin-inline: auto;
+    transform: none;
+  }
+  .hud-prompt {
+    bottom: var(--low);
+  }
+  .hud > .hint {
+    bottom: calc(var(--low) + max(2.4rem, var(--prompt-h, 0px)) + var(--gap));
+  }
+  .hud-fork {
+    left: var(--x0);
+    bottom: var(--edge);
+    max-width: var(--side);
+    transform: translate(0, 0.4rem);
+  }
+  .hud-fork.show {
+    transform: none;
+  }
+  /* (the card keeps its room under them, so that the prompt line, which stands on it, does not move) */
+  .hud:has(> .hud-fork.show) .hud-tool,
+  .hud-dock:has(> .stat-flash.show) > .hud-tool,
+  .hud:has(> .hud-dock > .stat-flash.show) > .hud-fork {
+    visibility: hidden;
+  }
+  .stat-flash {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: max-content;
+    max-width: var(--side);
+  }
+  .hud-clock .clock-label {
+    display: none;
+  }
+  /* a card at the right that would reach the prompt line takes the stars' place too (a find's tag says its own) */
+  .hud-right.crowded .hud-stars {
+    display: none;
+  }
+  .reticle-name {
+    box-sizing: border-box;
+    width: max-content;
+    max-width: max(7.5rem, 100cqw - 2 * (var(--edge) + var(--side) + var(--gap)));
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* Narrow and short: the first ticket alone (the others are on the tickets screen), and the hint line down in the
+   prompt's place while there is no prompt. */
+@container hud (max-width: 53.25rem) and (max-height: 37rem) {
+  .rail-list > .check:not(.leaving) ~ .check {
+    display: none;
+  }
+  .hud:not(:has(> .hud-prompt.show)) > .hint {
+    bottom: var(--low);
   }
 }

@@ -65,6 +65,96 @@ const pluck = (page: Page, n: number, until = ''): Promise<void> =>
     [n, BTN_USE, until] as const,
   );
 
+/** Stand `off` metres from a prop of the Pass, on the way to it from where a shift starts, and look at it or at another. */
+const standAt = (page: Page, id: 'chute' | 'locker', off: number, at: 'chute' | 'locker' | 'shelf'): Promise<void> => {
+  const p = passProp(id);
+  const way = Math.hypot(SPAWN.x - p.x, SPAWN.y - p.y);
+  const x = p.x + ((SPAWN.x - p.x) / way) * off;
+  const y = p.y + ((SPAWN.y - p.y) / way) * off;
+  const q = passProp(at);
+  return page.evaluate(
+    ([u, v, yaw]) => {
+      const h = window.__hts!;
+      h.teleport(u, v);
+      h.look(yaw, -0.35);
+      h.advance(0.2, 10);
+    },
+    [x / R_MAJOR, y / R_TUBE, Math.atan2(q.y - y, q.x - x)] as const,
+  );
+};
+
+test("the tutorial's lines lead at the Pass, where some prop is in reach nearly everywhere: they go before what Interact would open there, but not before a prop that is looked at", async ({ page }) => {
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  await page.evaluate(() => window.__hts!.freeze(true));
+  await page.click('.overlay');
+  await backToPlay(page);
+  await tick(page, 0.3);
+  const prompt = page.locator('.hud-prompt');
+  const onRail = (id: string): Promise<void> =>
+    page.evaluate((want) => {
+      const h = window.__hts!;
+      for (let i = 0; i < 20 && !(h.state().rail as string[]).includes(want); i++) h.advance(0.1, 10);
+      if (!(h.state().rail as string[]).includes(want)) throw new Error('no ' + want + ' on the rail');
+    }, id);
+
+  // clocked in, facing the chute: the first ticket's line, though the shelf beside it is what Interact would open; the
+  // shelf says so to who looks at it, and to anyone there once a sprinkle has been plucked and the line has gone
+  const shelf = t('hud.openLostFound', { key: 'E' });
+  await standAt(page, 'chute', 1.2, 'chute');
+  await expect(prompt).toContainText(promptStart('ticket.tut.pluck.prompt'));
+  await standAt(page, 'chute', 1.2, 'shelf');
+  await expect(prompt).toHaveText(shelf);
+  await page.evaluate(([u, v]) => window.__hts!.teleport(u, v), [SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE] as const);
+  await pluck(page, 1);
+  await standAt(page, 'chute', 1.2, 'chute');
+  await expect(prompt).toHaveText(shelf);
+  await page.evaluate(([u, v]) => window.__hts!.teleport(u, v), [SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE] as const);
+  await pluck(page, 30, 'tut.pluck');
+  await onRail('tut.pour');
+  // (the one plucked first went down the chute just now, before this ticket asked for ten)
+  await pluck(page, 3);
+  // the second ticket's tip is worth less than a cent: "no tip", and not "$0.00"
+  const tip = await page.evaluate(() => (window.__hts!.state().railTips as number[])[0]);
+  expect(tip).toBeGreaterThan(0);
+  expect(tip).toBeLessThan(1000);
+  await expect(page.locator('.hud-rail .check:not(.leaving) .check-tip')).toHaveText(t('ticket.noTip'));
+
+  // the ten sold at the chute, and still there, facing it: the Lost & Found's shelf is what Interact would open, and
+  // the third ticket's line is what the prompt says, naming the Supply Locker's key; at the locker, its own prompt
+  await standAt(page, 'chute', 1.2, 'chute');
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    for (let i = 0; i < 40 && Number(h.state().pouchN) > 0; i++) h.advance(0.2, 10);
+  });
+  await onRail('tut.buy');
+  await tick(page, 0.5);
+  const buy = t('ticket.tut.buy.prompt', { key: 'Tab' });
+  await expect(prompt).toHaveText(buy);
+  await standAt(page, 'chute', 1.2, 'shelf');
+  await expect(prompt).toHaveText(shelf);
+  await standAt(page, 'locker', 1, 'locker');
+  await expect(prompt).toHaveText(t('hud.openCatalog', { key: 'E' }));
+
+  // something bought: the tile's line, in the same way
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    h.grant(1_000_000);
+    h.command({ t: 'buy', item: 'tweezers.snap' });
+  });
+  await onRail('tut.tile');
+  await tick(page, 0.5);
+  const tile = t('ticket.tut.tile.prompt');
+  await standAt(page, 'chute', 1.2, 'chute');
+  await expect(prompt).toHaveText(tile);
+  await standAt(page, 'chute', 1.2, 'shelf');
+  await expect(prompt).toHaveText(shelf);
+  // in the middle of the Pass, out of every prop's reach, it goes before the reminder of the Supply Locker's key
+  await page.evaluate(([u, v]) => window.__hts!.teleport(u, v), [SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE] as const);
+  await tick(page, 0.3);
+  await expect(prompt).toHaveText(tile);
+});
+
 test('order tickets: the tutorial on the rail, spiked and printed; the screen by T, Escape and Interact; a swap and its minute; the compass', async ({ page }) => {
   // it plays the tutorial frame by frame: 3.8 minutes alone in software rendering (2026-12-21), too close to the
   // default 4 to finish beside another worker (D381); 4.9 minutes of its 8 in the M6 exit's first verify, beside a

@@ -165,11 +165,11 @@ export class Juice {
         } else this.seen.leapOver++;
         break;
       case 'zoneDone':
-        this.sheens.roll(SHEEN_ZONE, ev.zone, sim.s.p.u, sim.s.p.v);
+        this.sheens.roll(SHEEN_ZONE, ev.zone);
         if (!this.reducedMotion) this.confettiZones++;
         break;
       case 'cert':
-        this.sheens.roll(SHEEN_WAVE, ev.zone, sim.s.p.u, sim.s.p.v);
+        this.sheens.roll(SHEEN_WAVE, ev.zone);
         break;
       case 'pourStart':
       case 'unloadStart':

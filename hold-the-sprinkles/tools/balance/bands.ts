@@ -753,6 +753,26 @@ export function paybackBands(r: RunResult): BandResult[] {
     pass: outliers === 0,
     gate: true,
   });
+  // the tweezers' own levels, bought with no payback in view (a model player plucks for orders alone once it has a
+  // brush): judged as what they are for, by what they pay a player who plucks (D538). Only a level that pays back too
+  // slowly is a fault of its price. One that pays back in seconds was open for an hour or more before the random fifth
+  // came upon it, and a player who plucks would have bought it then: those are told and not judged
+  const hand = r.purchases
+    .filter((p) => p.plucking !== null && p.payback === Infinity)
+    .map((p) => ({ name: `${p.item} ${p.level}`, t: p.tick / 60, s: p.plucking!, half: own.find((x) => x.h === Math.floor(p.tick / 60 / (30 * MIN))) }))
+    .filter((p) => p.half !== undefined)
+    .map((p) => ({ ...p, times: p.s / p.half!.med }))
+    .sort((a, b) => b.times - a.times);
+  const slow = hand.filter((p) => p.times > 3);
+  const quick = hand.filter((p) => p.s < 20);
+  const told = (p: (typeof hand)[number]): string => `${p.name} at ${fmtClock(p.t)} ${fmtClock(p.s)}, ${p.times.toFixed(1)}x`;
+  out.push({
+    id: 'payback.plucking',
+    text: "the tweezers' own levels bought with no payback in view, judged by what they pay a player who plucks without a pause: none over 3x the median payback of its half hour (bought so late that they pay back in under 20 s: told, not judged)",
+    value: `${slow.length} of ${hand.length}${slow.length ? ': ' + slow.map(told).join(', ') : hand.length ? `; the slowest ${told(hand[0])}` : ''}${quick.length ? `; under 20 s ${quick.map(told).join(', ')}` : ''}`,
+    pass: slow.length === 0,
+    gate: true,
+  });
   // levels whose worth is the player's own time: not judged by payback, only shown (D198)
   const time = timeSavers(r);
   const random = time.filter((p) => p.why === 'random').length;

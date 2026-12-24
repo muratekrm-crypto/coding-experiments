@@ -4,8 +4,8 @@
 import { CATALOG, findItem } from '../content/catalog.ts';
 import { TOOLS, TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../content/tools.ts';
 import { moneyStep } from '../i18n/format.ts';
-import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
-import { MC_PER_DOLLAR } from '../i18n/format.ts';
+import { catKey, fmtInt, fmtMoney, fmtMoneyShort, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
+import { aCentOrMore } from '../i18n/format.ts';
 import { saw } from '../platform/sights.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, surfDist } from '../sim/geom.ts';
 import { SPAWN } from '../content/pass.ts';
@@ -36,7 +36,7 @@ import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
 import { NAME_QUIET, reticleNameKey } from './reticledata.ts';
 import { SLIP_STAY, addSale, slipText, type Sale, type SlipCredit } from './slipdata.ts';
-import { ticketPlace, ticketTarget, tutorialPrompt, type TutorialPrompt } from './ticketdata.ts';
+import { ticketPlace, ticketTarget, tutorialFirst, tutorialPrompt, type TutorialPrompt } from './ticketdata.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { footStats, toolFoot } from './tooldata.ts';
 import { itemValues } from './values.ts';
@@ -95,6 +95,8 @@ export interface HudFrame {
   last: LastPrompt;
   /** What Interact would do here (app/interact.ts), and placement mode. */
   target: Target;
+  /** Whether that target is a prop of the Pass the player looks at (app/interact.ts). */
+  looked: boolean;
   placing: PlaceKind | null;
   placeWhy: RefuseReason | 'far' | null;
   /** The player stands where the catalog can be opened. */
@@ -156,6 +158,8 @@ const BANNER_RANK: Record<BannerKind, number> = { milestone: 0, lastCall: 1, las
  */
 const HINT_UNDER_BANNER_REM = 46;
 const BANNER_AT_RAIL_REM = 40;
+/** The width under which it is narrow (hud.css): two columns, and the prompt and the hint line over the bottom tags across the window. */
+const NARROW_REM = 53.25;
 /** The gap between neighbouring pieces, rem (hud.css, --gap). */
 const GAP_REM = 0.6;
 
@@ -728,6 +732,11 @@ export class Hud {
     this.drawHint();
   }
 
+  /** What the hint under `id` says is known: it keeps its time on the line, and does not come back from under another. */
+  spendHint(id: string): void {
+    this.line.spend(id);
+  }
+
   /**
    * A hint that waits its turn: shown at the end of this frame if nothing else
    * is on screen by then, or once what is there has gone (the first find's
@@ -860,9 +869,11 @@ export class Hud {
   /**
    * While a card is up at the right, the column must stop short of the pouch: if it reaches it, what is owed,
    * the rate panel and the performance lines step aside until no card is up (measured again the next frame), and if that is
-   * not room enough for two cards, the plaque gives way to the find's tag and waits for it to go.
+   * not room enough for two cards, the plaque gives way to the find's tag and waits for it to go. Where the display is narrow
+   * the column stops short of the prompt line, which stands over the pouch there. Every frame, and by a test that has
+   * put pieces up by hand.
    */
-  private fitRight(): void {
+  fitRight(): void {
     const up = this.plaqueCard.index >= 0 || this.findCard.find >= 0;
     if (!up) {
       if (this.crowded) {
@@ -872,11 +883,18 @@ export class Hud {
       return;
     }
     const gap = GAP_REM * (parseFloat(document.documentElement.style.fontSize) || 16);
-    if (this.right.offsetTop + this.right.offsetHeight + gap <= this.pouch.offsetTop) return;
+    const under = this.narrow() && this.prompt.classList.contains('show') ? this.prompt : this.pouch;
+    if (this.right.offsetTop + this.right.offsetHeight + gap <= under.offsetTop) return;
     if (!this.crowded) {
       this.crowded = true;
       this.right.classList.add('crowded');
     } else if (this.plaqueCard.index >= 0 && this.findCard.find >= 0) this.plaqueCard.giveWay();
+  }
+
+  /** The display is too narrow for three columns (a narrow window, or a large text size): hud.css's own rule, read here. */
+  private narrow(): boolean {
+    const px = parseFloat(document.documentElement.style.fontSize) || 16;
+    return this.root.clientWidth <= NARROW_REM * px;
   }
 
   /** The display is shorter than `rem` root ems (a short window, or a large text size): less room at the sides. */
@@ -1007,8 +1025,9 @@ export class Hud {
     this.slipCredit.classList.toggle('hidden', tx.credit === null);
   }
 
-  /** Whether the right-hand column stops short of the slip (a gap between). */
+  /** Whether the right-hand column stops short of the slip (a gap between). In a narrow display the prompt line stands there. */
   private slipRoom(): boolean {
+    if (this.narrow()) return false;
     const gap = GAP_REM * (parseFloat(document.documentElement.style.fontSize) || 16);
     return this.right.offsetTop + this.right.offsetHeight + gap <= this.slip.offsetTop;
   }
@@ -1126,7 +1145,7 @@ export class Hud {
       case 'ticketDone':
         // money is shown rounded down to the cent: a tip under a cent (an early ticket, printed when
         // the last ten minutes had earned next to nothing) would pop as +$0.00, so it is paid quietly
-        if (ev.mc >= MC_PER_DOLLAR / 100) {
+        if (aCentOrMore(ev.mc)) {
           this.popMoney(ev.mc, 'hud.popTip');
         }
         break;
@@ -1145,7 +1164,7 @@ export class Hud {
       case 'find':
         // its card slides in at the side; any dollars it paid also pop on the wages
         this.findCard.show(ev.find, ev.stars, ev.mc);
-        if (ev.mc >= MC_PER_DOLLAR / 100) {
+        if (aCentOrMore(ev.mc)) {
           this.popMoney(ev.mc, null);
         }
         if (sim && findsTaken(sim) === 1) this.queueHint('hint.firstFind', 6);
@@ -1196,12 +1215,12 @@ export class Hud {
         }
         break;
       case 'flyShooed':
-        if (ev.mc >= MC_PER_DOLLAR / 100) {
+        if (aCentOrMore(ev.mc)) {
           this.popMoney(ev.mc, 'hud.popTip');
         }
         break;
       case 'drip':
-        if (ev.mc >= MC_PER_DOLLAR / 100) {
+        if (aCentOrMore(ev.mc)) {
           this.popMoney(ev.mc, 'hud.popDrip');
         }
         if (sim && sim.s.momentN[MOMENT_MUG] === 1 && ev.n > 0) this.queueHint('hint.firstDrip', 6);
@@ -1428,6 +1447,9 @@ export class Hud {
     else if (f.last === 'switch') prompt = this.words('hud.pluckLastSwitch', f.tweezersGlyph);
     else if (f.target?.t === 'home') prompt = this.words('hud.home', key);
     else if (f.target?.t === 'bell') prompt = this.words(f.bellDue ? 'hud.bellEnd' : 'hud.bell', key);
+    // what the tutorial's ticket asks for goes before what the Pass's props open, unless one is looked at: some prop
+    // is in reach nearly everywhere there
+    else if (tp && tutorialFirst(tp, f.target?.t ?? null, f.looked)) prompt = this.tutorial(tp, f);
     else if (f.target?.t === 'catalog') prompt = this.words('hud.openCatalog', key);
     else if (f.target?.t === 'clock') prompt = this.words('hud.openClock', key);
     else if (f.target?.t === 'zip') prompt = this.words('hud.zip', key);
@@ -1439,11 +1461,9 @@ export class Hud {
     else if (f.target?.t === 'finds') prompt = this.words('hud.openLostFound', key);
     else if (f.target?.t === 'plaques') prompt = this.words('hud.openPlaques', key);
     else if (f.target?.t === 'jukebox') prompt = this.words('hud.jukebox', key, t(choiceNameKey(f.music) as StrKey));
-    else if (tp?.lead) prompt = this.tutorial(tp, f);
     // at the end the Supply Locker's reminder would only stand in the way of the last one and the bell
     else if (f.atCatalog && s.lastOne < 0) prompt = this.words('hud.openCatalog', f.catalogGlyph);
     else if (f.target?.t === 'place') prompt = this.words(READY_PROMPT[f.target.kind], key, '', f.target.free);
-    else if (tp) prompt = this.tutorial(tp, f);
     if (prompt !== sh.prompt) {
       sh.prompt = prompt;
       if (prompt) fillRich(this.prompt, prompt);
@@ -1513,8 +1533,10 @@ export class Hud {
     }
     // the hint on the line counts down; a hint that waits for its turn (or one covered, to come back) shows
     // once the line is free (a notice with nothing left to say by then is passed over)
-    // where the display is short, the hint line waits while a milestone's banner hangs where it would go
-    const held = this.bannerTimer > 0 && this.short(HINT_UNDER_BANNER_REM) && !this.short(BANNER_AT_RAIL_REM);
+    // where the display is short, the hint line waits while a milestone's banner hangs where it would go; where it is
+    // narrow, while a card is up at the right, which comes down to where the line stands there
+    const tagUp = this.plaqueCard.index >= 0 || this.findCard.find >= 0;
+    const held = (tagUp && this.narrow()) || (this.bannerTimer > 0 && this.short(HINT_UNDER_BANNER_REM) && !this.short(BANNER_AT_RAIL_REM));
     if (held !== this.hintHeld) {
       this.hintHeld = held;
       this.drawHint();
@@ -1812,7 +1834,7 @@ export class Hud {
   }
 
   private fillPanel(rows: readonly RateRow[]): void {
-    const key = rows.map((r) => `${r.who}${fmtRate(r.perSec)}${r.trend}${fmtMoney(r.mcPerMin)}`).join('|');
+    const key = rows.map((r) => `${r.who}${fmtRate(r.perSec)}${r.trend}${fmtMoneyShort(r.mcPerMin)}`).join('|');
     if (key === this.panelKey) return;
     this.panelKey = key;
     this.panel.textContent = '';
@@ -1823,7 +1845,7 @@ export class Hud {
       el('span', 'panel-rate', line).textContent = t('unit.perSec', { v: fmtRate(r.perSec) });
       const tr = el('span', `panel-trend trend-${r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : 'flat'}`, line);
       if (r.trend !== 0) tr.innerHTML = arrow(r.trend > 0 ? 'up' : 'down');
-      el('span', 'panel-money', line).textContent = t('fmt.perMin', { v: fmtMoney(r.mcPerMin) });
+      el('span', 'panel-money', line).textContent = t('fmt.perMin', { v: fmtMoneyShort(r.mcPerMin) });
     }
   }
 }

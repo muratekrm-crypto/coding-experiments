@@ -81,6 +81,17 @@ export function fmtMoney(mc: number, locale: Locale): string {
   return '$' + fmtCompact(Math.floor(cents / 100), locale);
 }
 
+/** A money rate where there is little room (the heads-up display's rate panel): with cents under $1,000, whole dollars from there on. */
+export function fmtMoneyShort(mc: number, locale: Locale): string {
+  const cents = Math.floor(mc / 1000);
+  return cents < 100_000 ? fmtMoney(mc, locale) : '$' + fmtCount(Math.floor(cents / 100), locale);
+}
+
+/** Whether a sum prints as a cent or more: money is rounded down to the cent, and "$0.00" is never worth saying. */
+export function aCentOrMore(mc: number): boolean {
+  return mc >= MC_PER_DOLLAR / 100;
+}
+
 /**
  * How far fmtMoney writes this much out: the same number for two sums exactly when their words are the same, so a sum
  * on screen that grows in every frame is made into words only when they change.

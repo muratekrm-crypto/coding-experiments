@@ -45,7 +45,8 @@ import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS
 import { Hand, type HandMotion } from './hand.ts';
 import { UnderLight } from './under.ts';
 import { Juice } from './juice.ts';
-import { Sheens } from './sheen.ts';
+import { SIGHT_FRAME, Sheens } from './sheen.ts';
+import { zoneAhead } from './sight.ts';
 import { GlossTrail } from './trail.ts';
 import { LaneGuide } from './lanes.ts';
 import { MARK_K, MARK_K_HC, MARK_OF, MARK_WIDTH, MARK_WIDTH_HC } from './marks.ts';
@@ -155,6 +156,10 @@ export interface View {
   cold: ColdView | null;
   /** The title is up: seconds since it came up; its own camera shows the whole donut (render/titleshot.ts). -1 at work. */
   title: number;
+  /** Where the time cards before the donut begin on the title: how far under the middle of the picture, as a share of half its height. */
+  titleCards: number;
+  /** Something stands before the view (a menu, the clock-in or break card, the title, the cold open): a light that passes once waits for it (sheen.ts). */
+  covered: boolean;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -1710,6 +1715,24 @@ export class GameRenderer {
     }
   }
 
+  /**
+   * A colour wave waits until its zone is in sight (sheen.ts): while one does, a few rays a frame through the picture, in
+   * turn over the whole of it, and the zone each one meets.
+   */
+  private lookForZone(sim: Sim, covered: boolean): void {
+    const sheens = this.juice.sheens;
+    sheens.held = covered;
+    for (let n = 0; n < SIGHT_FRAME; n++) {
+      const k = sheens.looksFor();
+      if (k < 0) return;
+      const tan = Math.tan((this.camera.fov * Math.PI) / 360) * 0.92;
+      const x = (((k % 6) + 0.5) / 3 - 1) * tan * this.camera.aspect;
+      const y = (((k / 6) | 0) + 0.5) / 2 - 1;
+      _v3.copy(this.fwd).addScaledVector(this.right, x).addScaledVector(this.up, y * tan).normalize();
+      sheens.sight(zoneAhead(this.camAt, _v3, sim.world.tileZone));
+    }
+  }
+
   private placeCamera(view: View): void {
     if (view.cold || view.title >= 0) {
       this.stagedCamera(view);
@@ -1801,7 +1824,7 @@ export class GameRenderer {
     const c = view.cold;
     // the stamp's jolt reaches the view through the shake setting (shake.ts)
     if (c) coldCamera(c.t, coldTimeline(c.reduced), c.reduced, this.shake.scale(c.jolt), q, shape);
-    else titleCamera(view.title, this.reducedMotion, shape, q);
+    else titleCamera(view.title, this.reducedMotion, shape, q, view.titleCards);
     this.right.set(q.right[0], q.right[1], q.right[2]);
     this.up.set(q.up[0], q.up[1], q.up[2]);
     this.fwd.set(q.fwd[0], q.fwd[1], q.fwd[2]);
@@ -2112,6 +2135,7 @@ export class GameRenderer {
       this.pourSeen = sim.s.pourRunN;
     }
     this.candyPops(sim, view, dt);
+    this.lookForZone(sim, view.covered);
     this.juice.frame(sim, view.u, view.v, view.yaw, dt, this.blastOf, this.swarm, this.crew);
     this.swarm.update(sim, view.u, view.v, view.aimYaw, dt, this.reducedMotion);
     this.pulls(sim, view);

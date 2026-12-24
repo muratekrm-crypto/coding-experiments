@@ -50,7 +50,7 @@ export const PERKS: readonly PerkDef[] = [
   { id: 'ticketRadar', price: 5, sets: { ticketRadar: 1 }, note: 'The compass marks the nearest place each active ticket can be worked.' },
   { id: 'swapAnytime', price: 4, sets: { ticketSwapFree: 1 }, note: 'Tickets can be swapped with no wait.' },
   { id: 'chainSweep', price: 13, needs: CANDY, sets: { chainSweep: 0.1 }, note: 'A chain finishes every tile it passes through that has 10% or less left.' },
-  { id: 'handChains', price: 9, needs: CANDY, sets: { handChains: 1 }, note: 'A chain set off with the tweezers is paid as hand-plucked.' },
+  { id: 'handChains', price: 9, needs: CANDY, sets: { handChains: 3 }, note: 'A chain set off with the tweezers pays three times as much.' },
   { id: 'glintRange', price: 8, sets: { glintRange: 30 }, note: 'Uncovered finds glint from 30 m instead of a few metres.' },
   { id: 'rideOnPour', price: 8, needs: ['ride.unlock', 1], sets: { rideOnPour: 1 }, note: 'The Glazier empties its whole hopper at any inlet it drives past, without slowing down.' },
   { id: 'fanBounce', price: 12, needs: ['fan.unlock', 1], sets: { fanBounce: 1 }, note: 'A gust that reaches the frosting edge comes back once.' },

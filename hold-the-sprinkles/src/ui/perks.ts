@@ -160,11 +160,13 @@ export class PerksScreen {
     const key = pad ? 'pad' : `kbm:${this.host.glyph('moveF')}:${this.host.glyph('moveB')}:${this.host.glyph('interact')}`;
     if (key === this.helpKey) return;
     this.helpKey = key;
+    // Interact on Enter: that key chooses here, so the one named for closing is Escape
+    const closer = this.host.glyph(this.host.glyph('interact') === 'Enter' ? 'pause' : 'interact');
     fillRich(
       this.help,
       pad
         ? t('perks.help.pad', { up: padMark('D↑'), down: padMark('D↓'), act: padMark('A'), back: padMark('B') })
-        : t('perks.help.kbm', { up: keyMark(this.host.glyph('moveF')), down: keyMark(this.host.glyph('moveB')), enter: keyMark('Enter'), close: keyMark(this.host.glyph('interact')) }),
+        : t('perks.help.kbm', { up: keyMark(this.host.glyph('moveF')), down: keyMark(this.host.glyph('moveB')), enter: keyMark('Enter'), close: keyMark(closer) }),
     );
   }
 }

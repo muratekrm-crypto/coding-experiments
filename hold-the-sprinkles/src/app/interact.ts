@@ -24,6 +24,7 @@ import { TOOL_RIDE } from '../content/tools.ts';
 import { atCatalog, atPass } from '../sim/catalog.ts';
 import { atBell } from '../sim/endgame.ts';
 import { findInReach } from '../sim/finds.ts';
+import { wrapPi } from '../sim/dmath.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, castAim, surfDist } from '../sim/geom.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { boardingInlet, travelling, zipAnchorInReach } from '../sim/travel.ts';
@@ -73,8 +74,10 @@ export interface Ghost {
   radius: number;
 }
 
+type PropId = (typeof PASS_PROPS)[number]['id'];
+
 /** Distance from the player's feet to a prop of the Pass. */
-function propDist(sim: Sim, id: (typeof PASS_PROPS)[number]['id']): number {
+function propDist(sim: Sim, id: PropId): number {
   const p = sim.s.p;
   const prop = passProp(id);
   // Props stand in metres around the centre of the pad, as the rules place the chute.
@@ -82,7 +85,7 @@ function propDist(sim: Sim, id: (typeof PASS_PROPS)[number]['id']): number {
 }
 
 /** The props at the Pass that open a screen (or, at the jukebox, change the music), and what Interact does at each. */
-const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
+const PROP_TARGETS: readonly [PropId, Target][] = [
   ['locker', { t: 'catalog' }],
   ['clock', { t: 'clock' }],
   ['rail', { t: 'tickets' }],
@@ -91,6 +94,19 @@ const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
   ['plaques', { t: 'plaques' }],
   ['jukebox', { t: 'jukebox' }],
 ];
+
+/** How far beside the line of sight, on the ground, the middle of a prop may stand and still be looked at, metres. */
+const LOOKED_AT = 0.5;
+
+/** Whether the player's eyes are on a prop of the Pass: ahead of them, and near the line of sight. */
+function looksAt(sim: Sim, id: PropId, yaw: number): boolean {
+  const prop = passProp(id);
+  const x = prop.x - wrapPi(sim.s.p.u) * R_MAJOR;
+  const y = prop.y - sim.s.p.v * R_TUBE;
+  const c = Math.cos(yaw);
+  const s = Math.sin(yaw);
+  return x * c + y * s > 0 && Math.abs(y * c - x * s) <= LOOKED_AT;
+}
 
 const _hit = new Float64Array(2);
 
@@ -105,6 +121,12 @@ export class Interact {
   private pickupAt = -1;
   readonly ghost: Ghost = { on: false, ok: false, u: 0, v: 0, why: null, radius: 0 };
   target: Target = null;
+  /**
+   * Whether `target` is a prop of the Pass that the player looks at. Interact does the same either way (the nearest
+   * prop answers, wherever the eyes are); the prompt line asks, while a tutorial ticket has a line of its own to say.
+   */
+  looked = false;
+  private prop: PropId | null = null;
   /** Where the reticle meets the frosting within placing reach (or ok = false). */
   private readonly aim = { ok: false, u: 0, v: 0 };
 
@@ -140,10 +162,13 @@ export class Interact {
         g.ok = g.why === null;
       }
       this.target = null;
+      this.looked = false;
       return;
     }
     g.on = false;
+    this.prop = null;
     this.target = this.findTarget(sim, staging);
+    this.looked = this.prop !== null && looksAt(sim, this.prop, aimYaw);
   }
 
   private findTarget(sim: Sim, staging: boolean): Target {
@@ -166,13 +191,17 @@ export class Interact {
       if (d <= passProp(id).range + 0.4 && d < near) {
         near = d;
         prop = PROP_TARGETS[i][1];
+        this.prop = id;
       }
     }
     // the service bell from the end on, within the rules' own reach of it: the nearest prop goes first,
     // but with the donut clean and the order not yet up, ringing it is all there is to do, so the bell
     // does (the Supply Locker beside it is nearer from some of the places a player rings it from)
     const orderUp = s.remaining === 0 && s.endTick < 0;
-    if (s.lastOne >= 0 && atBell(sim) && (orderUp || propDist(sim, 'bell') < near)) prop = { t: 'bell' };
+    if (s.lastOne >= 0 && atBell(sim) && (orderUp || propDist(sim, 'bell') < near)) {
+      prop = { t: 'bell' };
+      this.prop = 'bell';
+    }
     if (prop) return prop;
     if (sim.d.zipline >= 1 && zipAnchorInReach(sim) >= 0) return { t: 'zip' };
     // an uncovered find within reach, the nearest: picked up by hand, or reached down for from the seat

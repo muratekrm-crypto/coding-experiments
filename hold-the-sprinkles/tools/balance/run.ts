@@ -407,10 +407,10 @@ async function matrix(): Promise<void> {
     runRows.push([r.model, seedName(r.seed), r.draw, n(f.pluck), n(f.sale), n(f.purchase), n(f.brush), n(f.tile), n(f.inlet), n(f.cert2), n(f.crew), n(f.scraper), b10, b30, sh(30), sh(60), sh(120), sh(180), sh(240), n(r.lastCall), n(r.finish), n(r.secs), playerShareMin(r).min.toFixed(4), Math.round(r.ms)]);
   }
   writeFileSync(join(outDir, 'runs.csv'), csv(runRows));
-  const buyRows: (string | number)[][] = [['model', 'seed', 'draw', 'minute', 'item', 'level', 'price_usd', 'payback_s', 'saves_s_a_minute', 'why']];
+  const buyRows: (string | number)[][] = [['model', 'seed', 'draw', 'minute', 'item', 'level', 'price_usd', 'payback_s', 'saves_s_a_minute', 'plucking_payback_s', 'why']];
   for (const r of all)
     for (const p of r.purchases)
-      buyRows.push([r.model, seedName(r.seed), r.draw, (p.tick / 3600).toFixed(2), p.item, p.level, (p.mc / 100_000).toFixed(2), p.payback === null || !Number.isFinite(p.payback) ? '' : p.payback.toFixed(0), p.saves === null ? '' : p.saves.toFixed(1), p.why]);
+      buyRows.push([r.model, seedName(r.seed), r.draw, (p.tick / 3600).toFixed(2), p.item, p.level, (p.mc / 100_000).toFixed(2), p.payback === null || !Number.isFinite(p.payback) ? '' : p.payback.toFixed(0), p.saves === null ? '' : p.saves.toFixed(1), p.plucking === null ? '' : p.plucking.toFixed(0), p.why]);
   writeFileSync(join(outDir, 'purchases.csv'), csv(buyRows));
   const sampleRows: (string | number)[][] = [['model', 'seed', 'draw', 'minute', 'share', 'removed_player', 'removed_crew', 'removed_nobody', 'earned_usd', 'money_usd', 'tool', 'top_zone', 'colonies', 'inlets']];
   for (const r of all)
@@ -477,7 +477,7 @@ async function matrix(): Promise<void> {
   }
   L.push('');
   L.push('What is gated, where the brief leaves it open:', '');
-  L.push("- Payback (D93, D107, D108): every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136).");
+  L.push("- Payback (D93, D107, D108): every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136). The tweezers' own among them (speed, multi-pluck, the hand premium) are judged by what they pay a player who plucks: the model players pluck for orders alone once they have a brush (D538).");
   L.push("- A new tool about 1.5 times ahead (D212): on the tools' rates, the power budget's own unit: the new tool's work rate as it opens against the tool in use with the levels owned then (the fan, a second source, with the Glazier against the Glazier alone), at least 1.35; and in play never behind: what the new tool takes a second at work in its first five minutes against the old tool in the five before, at least 1.", '');
   L.push('Why the rows marked *(reported)* are shown and fail nothing (none is a band that was missed and let through):', '');
   for (const b of judged[0]) if (!b.gate) L.push(`- ${REPORTED[b.id]}`);

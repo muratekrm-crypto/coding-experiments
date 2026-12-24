@@ -364,14 +364,14 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     reduced: 'no confetti; the wipe stays, as light, and the shake follows its own setting',
   },
   cert: {
-    sight: 'A colour wave rolls once across the new zone, from the nearest of it to the farthest; its outline draws itself on the map; a note says it went through.',
+    sight: 'A colour wave rolls once across the new zone, from the nearest of it to the farthest, as soon as nothing stands before the view and the zone is in it; its outline draws itself on the map; a note says it went through.',
     seen: ['wave', 'mapOutline', 'hint'],
     sound: ['chord', 'stamp'],
     weight: 4,
     secs: 2.4,
     size: 1,
     shake: 0,
-    cap: { limit: '8 sheens; 4 outlines waiting for the map', merge: 'certificates bought together roll together; the map plays the waiting outlines together' },
+    cap: { limit: '8 sheens; 4 outlines waiting for the map', merge: 'the waves of certificates bought together roll one after the other, each when its own zone is in view; the map plays the waiting outlines together' },
   },
   milestone: {
     sight: 'Counter digits flip with overshoot; a ticket banner; the light shifts if a time-of-day step was crossed (the time of day moves on with the milestones, so a step is crossed only at one); an 80 ms hit-pause; the view shakes a little.',

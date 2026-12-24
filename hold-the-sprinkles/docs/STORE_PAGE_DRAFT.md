@@ -32,8 +32,8 @@ rates. The counter only goes down. In English, and in Turkish as *Sade Olsun*.
 
 About 4 hours 20 minutes to the last sprinkle at a steady pace, about 3 hours 25 minutes for an expert who always
 buys the best value, and about 6 hours 15 minutes for a casual player who buys the cheapest thing on offer. These
-are the game's model players, measured by its balance simulator on five donuts (4:15 to 4:26, 3:22 to 3:29 and
-6:09 to 6:17; `docs/BALANCE.md`), not the times of people: no person's time has been measured yet. A Second
+are the game's model players, measured by its balance simulator on five donuts (4:19 to 4:25, 3:20 to 3:30
+and 6:11 to 6:17; `docs/BALANCE.md`), not the times of people: no person's time has been measured yet. A Second
 Helping is extra.
 
 ## Comfort

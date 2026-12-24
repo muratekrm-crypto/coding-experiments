@@ -6,6 +6,7 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three';
 import { TICKETS } from '../content/tickets.ts';
 import { FONT_STACK } from '../content/type.ts';
+import { aCentOrMore } from '../i18n/format.ts';
 import { fmtInt, fmtMoney, perkKey, t, ticketOrderText, zoneNameKey } from '../i18n/index.ts';
 import type { RailTicket } from '../sim/state.ts';
 
@@ -388,7 +389,7 @@ export function railLettering(measure: Measure, rt: Pick<RailTicket, 'k' | 'tip'
     head: letter(measure, { ...CHECK_TYPE.head(h), text: def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table }), room }),
     ask: letter(measure, { ...CHECK_TYPE.line(h), text: ticketOrderText(rt), room, wrap: true, most: ASK_LINES }),
     zone: def.kind === 'colour' ? letter(measure, { ...CHECK_TYPE.zone(h), text: t(zoneNameKey(rt.zone)), room }) : null,
-    tip: letter(measure, { ...CHECK_TYPE.tip(h), text: rt.tip > 0 ? fmtMoney(rt.tip) : t('ticket.noTip'), room, beside: star * 2.6 }),
+    tip: letter(measure, { ...CHECK_TYPE.tip(h), text: aCentOrMore(rt.tip) ? fmtMoney(rt.tip) : t('ticket.noTip'), room, beside: star * 2.6 }),
     star,
   };
 }

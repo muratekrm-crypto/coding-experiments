@@ -6,6 +6,8 @@
 // on the way is locks.lock.spec.ts and pause.lock.spec.ts.
 
 import type { Page } from '@playwright/test';
+import { passProp } from '../../src/content/pass.ts';
+import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, test } from './fixtures.ts';
 import { AT_THE_PASS } from './layoutkit.ts';
 import { PAD, padHold, padPress, padRelease, plugInPad } from './pad.ts';
@@ -86,6 +88,118 @@ test('every screen opened at work is left by Escape, by B and by a click on its 
       }
       expect(await state(page), `${name}, ${way}`).toEqual(AT_WORK);
     }
+  }
+});
+
+test('what Interact opened at the Pass, Interact closes: the locker, the rail, the clock, the shelf, the board and the plaques, each straight back to work; the pad\'s A, which presses what is chosen in them, does not', async ({ page }) => {
+  test.setTimeout(240_000);
+  await atThePass(page);
+  const props = [
+    ['locker', 'catalog'],
+    ['rail', 'tickets'],
+    ['clock', 'clock'],
+    ['shelf', 'lostfound'],
+    ['board', 'perks'],
+    ['plaques', 'plaques'],
+  ] as const;
+  for (const [id, name] of props) {
+    const p = passProp(id);
+    // half a metre before it, on the side of the pad's middle, looking at it
+    const r = Math.hypot(p.x, p.y);
+    const [x, y] = [p.x * (1 - 0.5 / r), p.y * (1 - 0.5 / r)];
+    await page.evaluate(([u, v, yaw]) => {
+      window.__hts!.teleport(u, v);
+      window.__hts!.look(yaw, -0.2);
+    }, [x / R_MAJOR, y / R_TUBE, Math.atan2(p.y, p.x)] as const);
+    await tick(page, 0.2);
+    for (let again = 0; again < 2; again++) {
+      await page.keyboard.press('KeyE');
+      await tick(page);
+      expect(await state(page), `${id}: E`).toMatchObject({ screen: name, context: 'menu', running: true });
+      // the foot names a key that is bound (the clock's, Interact: nothing else opens it)
+      if (name === 'clock') expect(await page.locator('.screen:not(.hidden) .menu-help kbd, .screen:not(.hidden) .menu-help .key').allTextContents()).toContain('E');
+      await page.keyboard.press('KeyE');
+      await tick(page);
+      expect(await state(page), `${id}: E again`).toEqual(AT_WORK);
+    }
+    await padPress(page, PAD.A);
+    await tick(page);
+    expect((await state(page)).screen, `${id}: A`).toBe(name);
+    // the pad's A presses what is chosen: at the clock that is the close button; in the others something of the screen's
+    // own, and one press does not leave
+    const closing = await page.evaluate(() => document.activeElement?.classList.contains('menu-close') === true);
+    expect(closing, `${id}: the close button is chosen`).toBe(id === 'clock');
+    await padPress(page, PAD.A);
+    await tick(page);
+    expect((await state(page)).screen, `${id}: A again`).toBe(closing ? null : name);
+    if (!closing) await padPress(page, PAD.B);
+    await tick(page);
+    expect(await state(page), `${id}: ${closing ? 'A' : 'B'}`).toEqual(AT_WORK);
+  }
+});
+
+test('with Interact bound to Enter, the press that opens something at the Pass chooses nothing in it, and there Enter presses what is chosen, as the foot of the screens says (D547)', async ({ page }) => {
+  test.setTimeout(240_000);
+  await atThePass(page);
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    h.settings({ bindings: { interact: ['key:Enter', 'pad:b0'] } });
+    h.grant(50_000_000_000);
+    h.advance(0.2, 10, { drawEvery: 1e9 });
+  });
+  /** What a press could change. */
+  const things = (): Promise<unknown> =>
+    page.evaluate(() => {
+      const { levels, rail, perks } = window.__hts!.state();
+      return { levels, rail, perks };
+    });
+  // a row on sale is the chosen one in the locker, which keeps it from one opening to the next
+  await page.keyboard.press('Tab');
+  await tick(page);
+  await page.locator('.screen.catalog .menu-page:not(.hidden) .cat-row.affordable:not(.hidden) .cat-buy').first().focus();
+  await page.keyboard.press('Tab');
+  await tick(page);
+  expect(await state(page)).toEqual(AT_WORK);
+  for (const [id, name] of [['locker', 'catalog'], ['rail', 'tickets'], ['board', 'perks']] as const) {
+    const p = passProp(id);
+    const near = 1 - 0.5 / Math.hypot(p.x, p.y);
+    await page.evaluate(([u, v, yaw]) => {
+      window.__hts!.teleport(u, v);
+      window.__hts!.look(yaw, -0.2);
+    }, [(p.x * near) / R_MAJOR, (p.y * near) / R_TUBE, Math.atan2(p.y, p.x)] as const);
+    await tick(page, 0.2);
+    const was = await things();
+    await page.keyboard.press('Enter');
+    await tick(page);
+    expect.soft(await state(page), `${id}: Enter`).toMatchObject({ screen: name, context: 'menu' });
+    expect.soft(await things(), `${id}: Enter`).toEqual(was);
+    await page.keyboard.press('Enter');
+    await tick(page, 0.2);
+    expect.soft(await state(page), `${id}: Enter again`).toMatchObject({ screen: name, context: 'menu' });
+    expect.soft(await things(), `${id}: Enter again`).not.toEqual(was);
+    // (closed with the key the foot names; Escape would leave the line that asks for a click, D124)
+    const keys = await page.locator('.screen:not(.hidden) .menu-help .key, .screen:not(.hidden) .menu-help kbd').allTextContents();
+    expect.soft(keys.at(-1), `${id}: the key that closes it`).toBe({ locker: 'Tab', rail: 'T', board: 'Esc' }[id]);
+    if ((await state(page)).screen !== null) await page.click('.screen:not(.hidden) .menu-close:visible');
+    await tick(page);
+    expect(await state(page), `${id}: closed`).toEqual(AT_WORK);
+  }
+  // nothing is chosen with Enter at the clock, the shelf and the plaques: there it closes what it opened, as their foot says
+  for (const [id, name] of [['clock', 'clock'], ['shelf', 'lostfound'], ['plaques', 'plaques']] as const) {
+    const p = passProp(id);
+    const near = 1 - 0.5 / Math.hypot(p.x, p.y);
+    await page.evaluate(([u, v, yaw]) => {
+      window.__hts!.teleport(u, v);
+      window.__hts!.look(yaw, -0.2);
+    }, [(p.x * near) / R_MAJOR, (p.y * near) / R_TUBE, Math.atan2(p.y, p.x)] as const);
+    await tick(page, 0.2);
+    await page.keyboard.press('Enter');
+    await tick(page);
+    expect(await state(page), `${id}: Enter`).toMatchObject({ screen: name, context: 'menu' });
+    expect((await page.locator('.screen:not(.hidden) .menu-help .key, .screen:not(.hidden) .menu-help kbd').allTextContents()).at(-1), `${id}: the key that closes it`).toBe('Enter');
+    await page.keyboard.press('Enter');
+    await tick(page);
+    expect(await state(page), `${id}: Enter again`).toEqual(AT_WORK);
   }
 });
 

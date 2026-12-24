@@ -6,7 +6,8 @@
 //   - the pouch: nearly full it swells and its fill tone rises; full it bounces, turns solid, thumps; a press
 //     then is a dull jab;
 //   - pouring: the inlet's counter spins through every number;
-//   - a zone certified: one colour wave across it, its outline drawing itself on the map;
+//   - a zone certified: one colour wave across it, seen (it waits for the locker to close and for its zone to be in sight),
+//     its outline drawing itself on the map;
 //   - a zone finished: a gloss wipe across all of it, confetti (none with reduced motion), the map's wipe;
 //   - a purchase: the stat flash, merged into three lines at most;
 //   - the shake tiers, measured on captured frames at 100, 50 and 0%;
@@ -25,7 +26,7 @@ import { FINDS } from '../../src/content/finds.ts';
 import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../../src/content/feedback.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_VAC } from '../../src/content/tools.ts';
-import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TU, TU_SHIFT, TV, V_MAX } from '../../src/sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TU, TU_SHIFT, V_MAX } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 import { tIn } from '../../src/i18n/index.ts';
 import { VAC_PIECES_PER_FRAME } from '../../src/render/renderer.ts';
@@ -36,7 +37,7 @@ import { LAST_CALL_SHORT } from '../../tools/balance/fixtures.ts';
 import { expect, test } from './fixtures.ts';
 import { LIN, deltaE, labOf } from './ground.ts';
 import { painting } from './paint.ts';
-import { ALL_CERTS, BUY, CLEAR_TO, IN_ZONE, LAST_ONE, PAST, PLUCK, SETTLED, hintsDone, own, plan } from './stage.ts';
+import { ACROSS_ZONE2, ALL_CERTS, BEFORE_ZONE2, BUY, CLEAR_TO, IN_ZONE, LAST_ONE, PAST, PLUCK, SETTLED, hintsDone, own, plan } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): a measure of frame after frame paints them all.
 test.use({ paint: 'looked at' });
@@ -59,7 +60,7 @@ interface Feedback {
   puffFor: number;
   confetti: number;
   juice: { stragglers: number; leapTiles: number; leapFar: number; confettiBursts: number; confettiHeld: number };
-  sheens: { rect: number; merged: number; far: number; zone: number; wave: number; now: { rect: number; zone: number; wave: number; span: number } };
+  sheens: { rect: number; merged: number; far: number; zone: number; wave: number; now: { rect: number; zone: number; wave: number; span: number; toRoll: number } };
   trail: { laid: number; wet: number };
   counters: { inlet: number; shown: number; target: number; rolling: boolean }[];
   shakeKicks: number;
@@ -483,43 +484,8 @@ test("pouring: the inlet's own counter spins up through every number as the piec
   expect(target[target.length - 1]).toBe(poured);
 });
 
-/**
- * In the page: the zone-2 tile nearest the player (`near`: its index and middle), and the player stood `back`
- * metres short of it on the line from where they stand, looking at it.
- */
-const BEFORE_ZONE2 = (back: number): string => `
-  const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
-  const me = h.state().player;
-  const mid = (i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}];
-  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  let near = null;
-  let bd = 1e9;
-  for (let i = 0; i < all.length; i++) {
-    if (all[i][3] !== 2 || all[i][1] === 0) continue;
-    const [u, v] = mid(i);
-    const d = Math.hypot(wrap(u - me.u) * ${R_MAJOR}, (v - me.v) * ${R_TUBE});
-    if (d < bd) {
-      bd = d;
-      near = { tile: i, u, v };
-    }
-  }
-  const ring = ${R_MAJOR} + ${R_TUBE} * Math.sin(near.v);
-  const dir = Math.atan2((me.v - near.v) * ${R_TUBE}, wrap(me.u - near.u) * ring);
-  h.teleport(near.u + (Math.cos(dir) * ${back}) / ring, near.v + (Math.sin(dir) * ${back}) / ${R_TUBE});
-  h.advance(0.2, 10);
-  h.lookAt(near.u, near.v, 0.12);
-  h.advance(0.3, 10);`;
-
 /** The pager: purchases away from the Pass (the stages that buy where the moment is). */
 const PAGER = ['legs.pager', 1] as const;
-
-/**
- * In the page: standing in zone 2, 5 m past its tile nearest the player, looking on across it, 11 degrees down
- * (before it is certified: IN_ZONE needs pieces the tweezers may take).
- */
-const ACROSS_ZONE2 = `${BEFORE_ZONE2(-5)}
-  h.look(dir + Math.PI, -0.2);
-  h.advance(0.2, 10);`;
 
 /** Frames of a sixtieth of a second up to each time in `at` (seconds from now), a picture `name-<i>-<ms>ms` at each, and the feedback after. */
 async function strip(page: Page, name: string, at: readonly number[]): Promise<Feedback[]> {
@@ -544,12 +510,12 @@ test('a zone certified: a colour wave rolls once across it, and on the map its o
   const f0 = await feedback(page);
   await shot(page, 'wave-0-before');
   expect(await page.evaluate(() => window.__hts!.command({ t: 'buy', item: 'paper.cert' }))).toBe(true);
-  const seen = await strip(page, 'wave', [0.15, 0.5, 0.9, 1.4, 2.0, 2.6]);
+  const seen = await strip(page, 'wave', [0.15, 0.5, 0.9, 1.4, 2.0, 3.2]);
   const f1 = seen[seen.length - 1];
   console.log(`[juice] cert: waves ${f1.sheens.wave - f0.sheens.wave}; sheens in their slots ${seen.map((f) => f.sheens.now.wave).join(' ')}; chords ${(f1.sounds.chord ?? 0) - (f0.sounds.chord ?? 0)}`);
   expect(f1.sheens.wave - f0.sheens.wave).toBe(1);
   expect(seen[0].sheens.now.wave).toBe(1);
-  // once: gone by the end of its 2.4 s
+  // once: gone by the end of its time (2.4 s, and a second more for each 250 m the zone is across)
   expect(f1.sheens.now.wave).toBe(0);
   expect((f1.sounds.chord ?? 0) - (f0.sounds.chord ?? 0)).toBe(1);
   // the map, opened afterwards: the outline was waiting for it, and draws itself round the zone
@@ -566,6 +532,71 @@ test('a zone certified: a colour wave rolls once across it, and on the map its o
   const n2 = await page.evaluate(() => window.__hts!.mapNews());
   expect(n2.playing).toEqual([]);
   expect(n2.seen.played - n0.seen.played).toBe(1);
+});
+
+/** The share of the view that two pictures of it show differently: by more than `over` of 255 levels in any of the three colours. */
+function changed(a: Uint8Array, b: Uint8Array, over = 6): number {
+  let n = 0;
+  for (let i = 0; i < a.length; i += 4) if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > over) n++;
+  return n / (a.length / 4);
+}
+
+test('a certificate bought behind the Supply Locker: its wave waits until the locker is closed and the new zone is in sight, rolls once, and can be seen', async ({ page }) => {
+  test.setTimeout(400_000);
+  const W = 640;
+  const H = 400;
+  await page.setViewportSize({ width: W, height: H });
+  // two and a half metres short of zone 2, the eye going out over it
+  await stageAt(page, `${own([PAGER])}\n past();\n${BEFORE_ZONE2(2.5)}\n window.__into = Math.atan2((near.v - h.state().player.v) * ${R_TUBE}, wrap(near.u - h.state().player.u) * ring);\n h.look(window.__into, -0.16);\n h.advance(0.2, 10);`);
+  await hintsDone(page);
+  await hideHud(page, true);
+  await painting(page, true);
+  const run = (code: string): Promise<unknown> => page.evaluate((c) => new Function('h', c)(window.__hts!), code);
+  await frames(page, 4);
+  const before = await grab(page, W, H);
+  await frames(page, 6);
+  const still = changed(before, await grab(page, W, H));
+  const f0 = await feedback(page);
+
+  // bought behind the open locker: it waits there, however long the player reads on
+  await run(`h.screen('catalog');\n h.advance(0.2, 10);`);
+  expect(await page.evaluate(() => window.__hts!.command({ t: 'buy', item: 'paper.cert' }))).toBe(true);
+  await run('h.advance(4, 10, { noDraw: true });\n h.draw();');
+  const behind = await feedback(page);
+  expect([behind.sheens.wave - f0.sheens.wave, behind.sheens.now.wave, behind.sheens.now.toRoll], 'behind the locker').toEqual([0, 0, 1]);
+  // closed: the browser gives no pointer here, so the prompt to click stands before the view, and the wave waits on
+  await run('h.screen(null);');
+  await expect.poll(() => page.evaluate(() => window.__hts!.state().overlay)).toBe('prompt');
+  await frames(page, 30);
+  const prompted = await feedback(page);
+  expect([prompted.sheens.wave - f0.sheens.wave, prompted.sheens.now.toRoll], 'behind the prompt').toEqual([0, 1]);
+  // back at work, the player looking the other way: still waiting
+  await run(`h.overlay('none');\n h.look(window.__into + Math.PI, 0.5);`);
+  await frames(page, 60);
+  const away = await feedback(page);
+  expect([away.sheens.wave - f0.sheens.wave, away.sheens.now.toRoll], 'looking away').toEqual([0, 1]);
+
+  // turned to the zone: it starts within a fifth of a second and passes over the ground in sight
+  await run('h.look(window.__into, -0.16);');
+  let began = -1;
+  const seen: number[] = [];
+  for (let i = 0; i < 80; i++) {
+    await frames(page, 3);
+    const f = await feedback(page);
+    if (began < 0 && f.sheens.wave > f0.sheens.wave) began = (i + 1) * 3;
+    if (began >= 0 && f.sheens.now.wave === 0) break;
+    if (began >= 0 && seen.length < 20) seen.push(changed(before, await grab(page, W, H)));
+    if (i === 8) await shot(page, 'wave-in-sight');
+  }
+  const f1 = await feedback(page);
+  console.log(`[juice] wave after the locker: began ${began} frames after the zone came in sight; share of the view changed: ${(100 * still).toFixed(1)}% before, then ${seen.map((x) => (100 * x).toFixed(1)).join(' ')}%`);
+  expect(began, 'frames until it starts').toBeGreaterThan(0);
+  expect(began, 'frames until it starts').toBeLessThanOrEqual(12);
+  expect(f1.sheens.wave - f0.sheens.wave, 'one wave').toBe(1);
+  expect([f1.sheens.now.wave, f1.sheens.now.toRoll], 'over').toEqual([0, 0]);
+  // seen: over a tenth of the view at its strongest, and for a third of a second no less than a twentieth
+  expect(Math.max(...seen)).toBeGreaterThan(0.1 + still);
+  expect(seen.filter((x) => x > 0.05 + still).length * 3).toBeGreaterThanOrEqual(20);
 });
 
 /** In the page: zone 2 certified and finished but for its tile nearest the player (`near`), which is thinned to just over its Clean Sweep. */
@@ -597,7 +628,7 @@ async function finishZone2(page: Page, near: { tile: number }, name: string, at:
 test('a zone finished: a gloss wipe rolls across the whole zone, confetti falls, and the map shows the wipe', async ({ page }) => {
   test.setTimeout(400_000);
   const near = (await stageAt(page, `${own([['paper.cert', 1]])}\n past();\n${ZONE2_ALL_BUT_ONE}\n return near;`)) as { tile: number };
-  const { f0, seen } = await finishZone2(page, near, 'zone', [0.1, 0.4, 0.8, 1.3, 1.9, 2.6]);
+  const { f0, seen } = await finishZone2(page, near, 'zone', [0.1, 0.4, 0.8, 1.3, 1.9, 3.2]);
   const f1 = seen[seen.length - 1];
   console.log(`[juice] zone finished: zone wipes ${f1.sheens.zone - f0.sheens.zone}, tile wipes ${f1.sheens.rect - f0.sheens.rect}; confetti ${f1.confetti - f0.confetti} in ${f1.juice.confettiBursts - f0.juice.confettiBursts} burst; jingles ${(f1.sounds.jingle ?? 0) - (f0.sounds.jingle ?? 0)}; shakes ${f1.shakeKicks - f0.shakeKicks}`);
   expect(f1.sheens.zone - f0.sheens.zone).toBe(1);
@@ -638,19 +669,20 @@ test('a purchase: the stat it changed flashes its new value on the heads-up disp
   const name = (id: string): string => tIn('en', `cat.${id}.name` as never);
   expect(await lines()).toEqual([]);
   await page.evaluate(() => window.__hts!.grant(1e11));
-  expect(await buy('tweezers.speed')).toBe(true);
+  // (Forgiving Tips: four levels, and none waits for another item)
+  expect(await buy('tweezers.snap')).toBe(true);
   await frames(page, 1);
   const one = await lines();
   await shot(page, 'stat-flash');
   expect(one).toHaveLength(1);
-  expect(one[0].startsWith(`${name('tweezers.speed')}: `)).toBe(true);
+  expect(one[0].startsWith(`${name('tweezers.snap')}: `)).toBe(true);
   // up for 2 s of play, then gone
   await frames(page, 110);
   expect(await lines()).toEqual(one);
   await frames(page, 12);
   expect(await lines()).toEqual([]);
   // three levels in a row: one line, the newest value
-  for (let i = 0; i < 3; i++) expect(await buy('tweezers.speed')).toBe(true);
+  for (let i = 0; i < 3; i++) expect(await buy('tweezers.snap')).toBe(true);
   await frames(page, 1);
   const again = await lines();
   expect(again).toHaveLength(1);

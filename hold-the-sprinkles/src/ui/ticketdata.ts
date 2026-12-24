@@ -4,6 +4,7 @@
 // simulation and decides nothing; no DOM here, so the content tests can run it.
 
 import { TICKETS } from '../content/tickets.ts';
+import { aCentOrMore } from '../i18n/format.ts';
 import { fmtDuration, fmtInt, fmtMoney, t, ticketNoteKey, ticketOrderText, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import { findDist, findU, findV } from '../sim/finds.ts';
 import { DU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, ROW_V, surfDist, tileCenterU, tileCenterV } from '../sim/geom.ts';
@@ -11,6 +12,7 @@ import { wrapTau } from '../sim/dmath.ts';
 import { FIND_OUT, MARK_NONE, TICKET_DONE, type RailTicket, type Sim } from '../sim/state.ts';
 import { chainSite, retargeted, swapRefusal, swapWait, ticketProgress, ticketStars } from '../sim/tickets.ts';
 import { passProp } from '../content/pass.ts';
+import type { Target } from '../app/interact.ts';
 import { ZONES } from '../content/zones.ts';
 
 /** Everything printed on one ticket, in the current language. */
@@ -30,7 +32,7 @@ export interface TicketText {
   /** "140 / 200", or for a chain ticket the longest chain set off since it printed. */
   progress: string;
   stars: number;
-  /** "$0.42 tip", or "no tip". */
+  /** "$0.42 tip", or "no tip" (none, or less than a cent). */
   tip: string;
 }
 
@@ -56,15 +58,14 @@ export function ticketText(sim: Sim, rt: RailTicket): TicketText {
     frac: need > 0 ? got / need : 1,
     progress: progressText(rt.k, got, need),
     stars,
-    tip: rt.tip > 0 ? t('ticket.tip', { tip: fmtMoney(rt.tip) }) : t('ticket.noTip'),
+    tip: aCentOrMore(rt.tip) ? t('ticket.tip', { tip: fmtMoney(rt.tip) }) : t('ticket.noTip'),
   };
 }
 
 /**
  * The tutorial tickets' prompts, which binding each one names, and whether it
- * leads: a prompt that goes after one action comes before the Pass's standing
- * reminder of the Supply Locker; the tile's, which can stand for minutes, comes
- * after every other prompt.
+ * leads: the tile's can stand for minutes, so it alone gives way to a free
+ * inlet to put down (tutorialFirst).
  */
 const TUTORIAL: Record<string, { key: StrKey; auto?: StrKey; glyph: 'use' | 'interact' | 'catalog' | null; lead: boolean }> = {
   'tut.pluck': { key: 'ticket.tut.pluck.prompt', glyph: 'use', lead: true },
@@ -77,8 +78,25 @@ export interface TutorialPrompt {
   key: StrKey;
   /** The binding the prompt names ({key}), or null. */
   glyph: 'use' | 'interact' | 'catalog' | null;
-  /** Shown ahead of the Pass's reminder of the Supply Locker (it goes after one action). */
+  /** It goes after one action, so a free inlet or colony to put down waits for it (tutorialFirst). */
   lead: boolean;
+}
+
+/** What Interact opens at the props of the Pass: worth a prompt, and never what a tutorial ticket waits for (but the Supply Locker). */
+const OPENS_AT_PASS: ReadonlySet<string> = new Set<NonNullable<Target>['t']>(['catalog', 'clock', 'tickets', 'perks', 'finds', 'plaques', 'jukebox']);
+
+/**
+ * Whether the tutorial's line goes before the prompt of what Interact would do now (`target`, null for nothing). The
+ * props of the Pass reach nearly everywhere on it, where the first tickets are filled: until the ticket's action has
+ * been done once, a prop says what it opens only to a player who looks at it (`looked`). The prop the ticket is about
+ * always does, as its own prompt names the key under the hand; and a free inlet or colony says that it can be put
+ * down before the one line that can stand for minutes, the tile's.
+ */
+export function tutorialFirst(tp: TutorialPrompt, target: NonNullable<Target>['t'] | null, looked: boolean): boolean {
+  if (target === null) return true;
+  if (target === 'place') return tp.lead;
+  if (!OPENS_AT_PASS.has(target)) return false;
+  return !looked && !(tp.glyph === 'catalog' && target === 'catalog');
 }
 
 /**

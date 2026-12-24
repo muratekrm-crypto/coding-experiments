@@ -83,10 +83,13 @@ describe('no text built from fragments', () => {
     }
   });
 
-  it('presses keys in Turkish without a case ending on the key cap', () => {
-    // "{key} tuşuna basın" reads wrong when the binding is a mouse button ("Sol tık tuşuna");
-    // a key cap takes the verb directly, as Turkish games print it ("{key} basın").
-    const bad = Object.entries(TR as Record<string, string>).filter(([, v]) => /\}\s+tuş(u|una|unu|ları)\b/u.test(v));
-    expect(bad.map(([k]) => k)).toEqual([]);
+  it('presses a key in Turkish with the case its verb takes: "{key} tuşuna basın", but "{key} basılı tutun"', () => {
+    // "basmak" takes the dative. A key cap cannot carry the ending itself (it would follow the sound of the key's
+    // name), so "tuşuna" does; "basılı tutmak" takes a bare object, and the cap stands right before it. A footer's
+    // "{act} bas" is no sentence: the cap, then what it does.
+    const rows = Object.entries(TR as Record<string, string>).filter(([k]) => !k.includes('.help'));
+    expect(rows.filter(([, v]) => /\}\s+bas(?!ılı)/u.test(v)).map(([k]) => k)).toEqual([]);
+    expect(rows.filter(([, v]) => /\}\s+tuş(?!una bas)/u.test(v)).map(([k]) => k)).toEqual([]);
+    expect(rows.filter(([, v]) => /\}\s+tuşuna bas/u.test(v)).length).toBeGreaterThan(5);
   });
 });

@@ -1045,17 +1045,33 @@ the work does not wait for the answer.
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),
   M7-23 (machines, crew, the giant's hands), M7-29 (photographs in the menus), M7-24 (the title, the cold
   open, the ending) and M7-27 (the effects and the aim marks), the last of them; then M7-4b (the known
-  issues and the other documents). Now M7-30 (tier 4: the donut from afar shows its sprinkles, and rock
-  candy), and beside it the first half of M7-14, the final independent review; then its second half, with
-  the findings of both fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report,
-  and the demo. Done: M7-1, M7-16,
-  M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
-  game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
-  gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the
-  known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
-  budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
-  and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510), M7-23
-  (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527) and M7-31 (D529 to D531).
+  issues and the other documents). M7-14, the final independent review, ran in two halves, and the findings
+  of both are fixed. Now the second and third part of M7-30 (tier 4: rock candy that is clear, and the
+  glaze's last weak points); last M7-6, `npm ci && npm run verify` from a clean clone and the final report,
+  and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450),
+  M7-18 (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452),
+  M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457
+  to D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter,
+  D470), M7-12 (every budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the
+  drawing order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22
+  (D503 to D510), M7-23 (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527) and M7-31
+  (D529 to D531).
+- Merged 2026-12-24 at about 17:37 UTC: the final review's findings, both halves (M7-14; main session, D538
+  to D548). The tweezers' twelve later levels open one after another at prices that pay back for a player
+  who plucks (D538; the whole matrix played again: 157 shifts, every gated band met on every donut). The
+  title with saved shifts stands whole in short windows, also with a slot in trouble, the donut on its cards
+  and its own two lines in the corner (D539). The tutorial's line leads at the Pass (D540), the shop's jokes
+  fit their line (D541), Turkish names a key as Turkish does (D542), the colour wave waits until it can be
+  seen, and can be (D543), E closes what it opened (D544), the display takes two columns in narrow windows
+  (D545), the shop's rows say what is so after every purchase (D546), the press that opens a menu, and the
+  stick held from walking, choose nothing in it, on the pad or with Enter (D547), and the rate panel keeps
+  to its column in Turkish too (D548). The kept copies of both reviews are `docs/reviews/M7-review-A.md` and
+  `M7-review-B.md`. `npm run check` PASS, 11 of 11 steps in 2,289 s beside other work. A wider run of 138
+  browser tests on the same code had 14 failures. Thirteen took for granted where the model player of the
+  old prices stood, or what it had put down: they stage it themselves now (D538) and pass, all but the caps
+  at late-game rates, which found pieces cut short in the air. The last looked for words that stand for
+  three seconds, and on a busy machine they were gone. Those two are faults of the game, if small ones, and
+  the next commit mends them.
 - Merged 2026-12-24 at about 12:15 UTC: the first part of M7-30 (tier 4, D537). From the title's camera and
   in the opening flight the donut showed ten fields of flat colour; now it is strewn with candy that can be
   made out, drawn larger than life and only where sprinkles are left. In play nothing changes.

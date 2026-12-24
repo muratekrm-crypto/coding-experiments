@@ -173,6 +173,21 @@ function gainOf(sim: Sim, idx: number, w: Window): number | null {
 
 const _w: Window = { secs: 0, c: new Float64Array(64) };
 
+/** What raises the tweezers' pay: how fast they pluck, how many at a time, and the premium on what they pluck. */
+const TWEEZERS_PAY: ReadonlySet<StatKey> = new Set<StatKey>(['pluckRate', 'multiPluck', 'handPremium']);
+/** Is this one of the levels whose worth is all in the tweezers' pay? */
+export const paysPlucking = (stat: StatKey | undefined): boolean => stat !== undefined && TWEEZERS_PAY.has(stat);
+/**
+ * What the tweezers pay (mc a second) in the hands of a player who plucks without a pause in the best paid zone they
+ * are certified for. It is what these levels are judged by (bands.ts, payback.plucking): once there is a brush the
+ * model players pluck for orders alone, so the card has no payback to show them.
+ */
+export function pluckingPay(sim: Sim): number {
+  let best = 0;
+  for (let z = 1; z <= ZONES.length; z++) if (sim.s.zoneCert[z] === 1 && sim.valHand[z] > best) best = sim.valHand[z];
+  return sim.d.pluckRate * Math.max(1, Math.round(sim.d.multiPluck)) * best;
+}
+
 /**
  * The order in which each player takes perks. The reference takes what speeds
  * up all of its work first (tiles that finish sooner, shorter walks to pour,

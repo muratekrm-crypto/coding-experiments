@@ -93,11 +93,20 @@ export function atCatalog(sim: Sim): boolean {
   return sim.d.pager >= 1 || atPass(sim);
 }
 
+/** Is the item's next level on offer: its share of the donut clear, and everything it needs owned? */
 export function requirementsMet(sim: Sim, item: CatalogItem): boolean {
-  if (!shareReached(sim.s, item)) return false;
-  if (!item.requires) return true;
-  for (const [id, lv] of item.requires) if (sim.s.levels[catalogIndex(id)] < lv) return false;
-  return true;
+  return shareReached(sim.s, item) && missingNeed(sim, item) === null;
+}
+
+/** The first [item id, level] the item's next level still needs, or null. */
+export function missingNeed(sim: Sim, item: CatalogItem): readonly [string, number] | null {
+  const have = sim.s.levels;
+  if (item.requires) for (const need of item.requires) if (have[catalogIndex(need[0])] < need[1]) return need;
+  if (item.needsFrom) {
+    const next = have[catalogIndex(item.id)] + 1;
+    for (const [from, need] of item.needsFrom) if (next >= from && have[catalogIndex(need[0])] < need[1]) return need;
+  }
+  return null;
 }
 
 /**

@@ -367,7 +367,7 @@ async function boot(): Promise<void> {
     device: () => input.device,
     glyph: (a) => input.glyph(a),
     codeLabel: (code) => input.codeLabel(code),
-    interactKey: (code) => input.getBindings().interact.includes(code),
+    interactKey: (code) => input.getBindings().interact.includes(code) && !input.passThrough?.(code),
     value: (a) => input.menuValue(a),
     yaw: () => controls.yaw,
     waypoint: () => game.waypoint,
@@ -456,6 +456,13 @@ async function boot(): Promise<void> {
       tickets.event(ev);
       perks.event(ev);
       shift?.log.event(ev, s);
+      // a sprinkle plucked, or a brush stroke: how to look and pluck is known, so its hint goes, for good; the one on
+      // dragging (the pointer was refused) keeps its time on the line, and does not come back from under another
+      if (lookHint && (ev.t === 'pluck' || ev.t === 'stroke')) {
+        lookHint = false;
+        hud.dropHint('hud.pointerHint');
+        hud.spendHint('hud.dragToLook');
+      }
       // one thing put down per trip: placing ends when it lands
       if (ev.t === 'place') it.cancel();
       // the call home: a waypoint on the last one for those who would rather walk (unless they are there
@@ -480,6 +487,7 @@ async function boot(): Promise<void> {
     },
   ];
   game.parts.screenOpen = () => screens.current !== null;
+  game.parts.titleCards = () => title.cardsAt();
   game.parts.uiMemory = () => {
     const w = game.waypoint;
     const m: UiMemory = { seenLocker: catalog.seenLocker, visited: [...catalog.visited], read: [...handbook.read] };
@@ -632,6 +640,8 @@ async function boot(): Promise<void> {
 
   /** The first shift of this visit has been clocked into (the pointer hint shows once). */
   let started = false;
+  /** A hint on how to look has been shown (hud.pointerHint, hud.dragToLook), and nothing plucked since. */
+  let lookHint = false;
   /** What to say once control begins: storage is off, a backup was loaded, how to look and pluck (the first shift of the visit). */
   let hintsDue: { storage: boolean; backup: boolean; pointer: boolean } | null = null;
   /**
@@ -639,9 +649,15 @@ async function boot(): Promise<void> {
    * when they show and again if the language or the device changes while they are up (job M6-24).
    */
   const padLook = (): string => t('hud.pointerHint.pad', { use: mark('use') });
-  const showLookHint = (): void => hud.showText(() => (padInUse() ? padLook() : t('hud.pointerHint')), 6, 'lasting', 'hud.pointerHint');
+  const showLookHint = (): void => {
+    lookHint = true;
+    hud.showText(() => (padInUse() ? padLook() : t('hud.pointerHint')), 6, 'lasting', 'hud.pointerHint');
+  };
   /** The pointer was refused: drag to look, says the hint (with the gamepad in hand, its sticks and trigger). */
-  const showDragHint = (): void => hud.showText(() => (padInUse() ? padLook() : t('hud.dragToLook')), 6, 'lasting', 'hud.dragToLook');
+  const showDragHint = (): void => {
+    lookHint = true;
+    hud.showText(() => (padInUse() ? padLook() : t('hud.dragToLook')), 6, 'lasting', 'hud.dragToLook');
+  };
   const sayHints = (): void => {
     const h = hintsDue;
     hintsDue = null;
@@ -1019,9 +1035,15 @@ async function boot(): Promise<void> {
   });
   // Menus that are forms (the title, settings, credits, dialogs, the break card)
   // leave Tab and Space to the browser: Tab moves the focus, Space presses.
+  // Enter presses in every menu where something is chosen with it, whatever it does at work (Interact, say): not at
+  // the clock, the shelf and the plaques, which Interact closes, nor where it is a screen's own key (D547).
+  const screenKeys: Action[] = ['pause', 'catalog', 'map', 'tickets', 'handbook'];
+  const enterChooses = (): boolean => input.context === 'menu' && screens.current !== clock && screens.current !== lostFound && screens.current !== plaques;
   input.passThrough = (code) =>
-    (code === 'key:Tab' || code === 'key:Space') &&
-    (mode === 'title' || screens.current === settingsScreen || screens.current === creditsScreen || screens.current === asking || (!screens.current && hud.overlayShown === 'resume'));
+    code === 'key:Enter' || code === 'key:NumpadEnter'
+      ? enterChooses() && !screenKeys.some((a) => input.getBindings()[a].includes(code))
+      : (code === 'key:Tab' || code === 'key:Space') &&
+        (mode === 'title' || screens.current === settingsScreen || screens.current === creditsScreen || screens.current === asking || (!screens.current && hud.overlayShown === 'resume'));
   // The break card: Escape (or the gamepad's Start) shows it and stops the world; a click
   // gets back to work.
   function takeBreak(): void {

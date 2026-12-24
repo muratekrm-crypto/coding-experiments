@@ -7,9 +7,9 @@
 import { BRANCHES, CATALOG, CERT_ITEM, catalogIndex, groupsOf, levelCount, type Branch, type CatalogItem } from '../content/catalog.ts';
 import type { StatKey } from '../content/stats.ts';
 import { branchKey, catKey, fmtMoney, fmtPrice, fmtShare, groupKey, t, zoneNameKey } from '../i18n/index.ts';
-import type { UiNav } from '../platform/input.ts';
+import type { Action, UiNav } from '../platform/input.ts';
 import { saw } from '../platform/sights.ts';
-import { itemState, nextPrice, requirementsMet, shareReached } from '../sim/catalog.ts';
+import { itemState, missingNeed, nextPrice, requirementsMet, shareReached } from '../sim/catalog.ts';
 import { rowOffered } from '../sim/modes.ts';
 import { freeToPlace, type PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
@@ -17,7 +17,7 @@ import type { Command } from '../sim/step.ts';
 import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { MARK_AFFORD, MARK_LOCK, MARK_MAX, MARK_NEAR, MARK_SHORT, arrow, itemPicture } from './icons.ts';
 import { showPhoto } from './photos.ts';
-import { itemValues, paybackText } from './values.ts';
+import { itemValues, paybackText, standingOf } from './values.ts';
 
 /** From this share of the price on, an item counts as nearly affordable. */
 export const NEAR_SHARE = 0.7;
@@ -46,12 +46,12 @@ export function rowState(sim: Sim, idx: number): RowState {
 export function branchOpen(sim: Sim, b: Branch): boolean {
   for (let i = 0; i < CATALOG.length; i++) {
     const item = CATALOG[i];
-    if (item.branch === b && rowOffered(sim.s.mode, item) && requirementsMet(sim, item)) return true;
+    if (item.branch === b && rowOffered(sim.s.mode, item) && (sim.s.levels[i] > 0 || requirementsMet(sim, item))) return true;
   }
   return false;
 }
 
-/** The rows a page shows, in table order: everything open, plus the next one or two locked per group. */
+/** The rows a page shows, in table order: everything open or bought, plus the next one or two locked per group. */
 export function visibleItems(sim: Sim, b: Branch): number[] {
   const out: number[] = [];
   for (const g of groupsOf(b)) {
@@ -60,7 +60,7 @@ export function visibleItems(sim: Sim, b: Branch): number[] {
       const item = CATALOG[i];
       // planned rows, and the crew under the No Crew modifier, are not offered at all
       if (item.branch !== b || item.group !== g || !rowOffered(sim.s.mode, item)) continue;
-      if (!requirementsMet(sim, item)) {
+      if (sim.s.levels[i] === 0 && !requirementsMet(sim, item)) {
         if (locked >= LOCKED_SHOWN) continue;
         locked++;
       }
@@ -403,6 +403,13 @@ export class CatalogScreen {
     return BRANCHES[i];
   }
 
+  /** Interact, which opened it at the Supply Locker, closes it again from the keyboard (the pad's A buys). */
+  action(a: Action): boolean {
+    if (!this.isOpen || a !== 'interact' || this.host.pad()) return false;
+    this.host.close();
+    return true;
+  }
+
   /** Gamepad and keyboard navigation from the screen manager. */
   nav(n: UiNav): void {
     if (!this.isOpen) return;
@@ -496,7 +503,8 @@ export class CatalogScreen {
     const doPayback = this.paybackIn <= 0;
     if (doPayback) this.paybackIn = 1;
     const paybackOn = this.host.paybackOn();
-    for (const r of this.order) this.updateRow(sim, r, doPayback, paybackOn);
+    const standing = standingOf(sim);
+    for (const r of this.order) this.updateRow(sim, r, standing, doPayback, paybackOn);
     // bought out: the spare wages go to the Staff Party Fund, as on the heads-up display
     const fund = sim.s.fundAt >= 0;
     setText(this.wages, fund ? t('cat.fund', { v: fmtMoney(sim.s.fund) }) : t('cat.wages', { v: fmtMoney(sim.s.money) }));
@@ -510,7 +518,7 @@ export class CatalogScreen {
     }
   }
 
-  private updateRow(sim: Sim, r: Row, doPayback: boolean, paybackOn: boolean): void {
+  private updateRow(sim: Sim, r: Row, standing: number, doPayback: boolean, paybackOn: boolean): void {
     const item = r.item;
     const lv = sim.s.levels[r.idx];
     const max = levelCount(item);
@@ -518,8 +526,9 @@ export class CatalogScreen {
     const price = nextPrice(sim, r.idx);
     const free = r.placeKind && lv > 0 ? freeToPlace(sim, r.placeKind) : 0;
     const fill = state === 'near' || state === 'short' ? Math.min(1, sim.s.money / price) : 0;
-    // Only touch the DOM when something visible changed.
-    const key = `${state}|${lv}|${price}|${Math.floor(fill * 50)}|${free}`;
+    // Only touch the DOM when something visible changed: of the row itself, or of what its values and its need hang on
+    // besides (another item bought, a house rule, a find; the share of the donut that some wait for).
+    const key = `${state}|${lv}|${price}|${Math.floor(fill * 50)}|${free}|${standing}|${shareReached(sim.s, item) ? 1 : 0}`;
     if (key !== r.shown) {
       r.shown = key;
       for (const s of ['affordable', 'near', 'short', 'locked', 'maxed']) r.root.classList.toggle(s, s === state);
@@ -559,13 +568,11 @@ export class CatalogScreen {
   /** "Arrives when 15% of the donut is clear", or "Needs Apron Pockets, level 2" for the first requirement not yet met. */
   private needsText(sim: Sim, item: CatalogItem): string {
     if (!shareReached(sim.s, item)) return t('cat.needsShare', { p: fmtShare(item.opensAt!) });
-    for (const [id, n] of item.requires ?? []) {
-      const idx = catalogIndex(id);
-      if (sim.s.levels[idx] >= n) continue;
-      const req = CATALOG[idx];
-      if (id === CERT_ITEM) return t('cat.needsZone', { zone: t(zoneNameKey(req.zones![n - 1])) });
-      return t('cat.needs', { item: t(catKey(req, 'name')), n });
-    }
-    return '';
+    const need = missingNeed(sim, item);
+    if (!need) return '';
+    const [id, n] = need;
+    const req = CATALOG[catalogIndex(id)];
+    if (id === CERT_ITEM) return t('cat.needsZone', { zone: t(zoneNameKey(req.zones![n - 1])) });
+    return t('cat.needs', { item: t(catKey(req, 'name')), n });
   }
 }

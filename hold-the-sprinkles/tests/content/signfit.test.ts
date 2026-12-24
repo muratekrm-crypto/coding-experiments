@@ -88,6 +88,8 @@ describe('lettering in the world (LOC-011)', () => {
             all.push([`${lang} ticket ${def.id} x${count} zone ${p.zone}/${p.variant} table`, l.head], [`${lang} ticket ${def.id} x${count} zone ${p.zone}/${p.variant} ask`, l.ask]);
             if (l.zone) all.push([`${lang} ticket ${def.id} zone ${p.zone}`, l.zone]);
           }
+        // under a cent there is nothing to print but "no tip"
+        expect(railLettering(measureText, { k, tip: 999, count: def.count, ...places[0] }, w, h).tip).toEqual(railLettering(measureText, { k, tip: 0, count: def.count, ...places[0] }, w, h).tip);
         for (const tip of TIPS) all.push([`${lang} ticket ${def.id} tip ${tip}`, railLettering(measureText, { k, tip, count: def.count, ...places[0] }, w, h).tip]);
       }
     }

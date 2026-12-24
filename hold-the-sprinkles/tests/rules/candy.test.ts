@@ -290,23 +290,26 @@ describe('popping candy', () => {
     expect(withPerk).toBeGreaterThanOrEqual(probe.s.pops.length - gap.length);
   });
 
-  it('handChains: a chain lit by the tweezers is paid as hand-plucked with the perk', () => {
-    const pay = (perk: boolean): { mc: number; removed: number } => {
+  it('handChains: a chain lit by the tweezers pays three times as much with the perk, whatever the premium', () => {
+    const pay = (perk: boolean, src = SRC_TWEEZERS, premium = 0): { mc: number; removed: number } => {
       const sim = candySim();
+      if (premium > 0) own(sim, { 'paper.premium': premium });
       if (perk) {
         sim.s.starsBy[2] += perkPrice('handChains');
         expect(applyCommand(sim, { t: 'perk', id: 'handChains', on: true })).toBe(true);
       }
-      light(sim, candyCells(sim, 3)[10], SRC_TWEEZERS);
+      light(sim, candyCells(sim, 3)[10], src);
       const { chains } = burn(sim);
       return chains[0];
     };
     const plain = pay(false);
     const hand = pay(true);
     expect(hand.removed).toBe(plain.removed);
-    // the hand-plucked premium (x1.5 to start), rounded down zone by zone
-    expect(hand.mc).toBeGreaterThan(plain.mc * 1.49);
-    expect(hand.mc).toBeLessThanOrEqual(plain.mc * 1.5);
+    expect(hand.mc).toBe(plain.mc * 3);
+    // a rule, not the premium: that one is for what is plucked, and a chain lit by another tool pays as ever
+    expect(pay(true, SRC_TWEEZERS, 5).mc).toBe(hand.mc);
+    expect(pay(false, SRC_TWEEZERS, 5).mc).toBe(plain.mc);
+    expect(pay(true, SRC_BRUSH).mc).toBe(pay(false, SRC_BRUSH).mc);
   });
 
   it('chainSweep: a chain finishes every tile it passes through with 10% or less left', () => {

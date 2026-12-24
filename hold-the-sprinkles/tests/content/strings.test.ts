@@ -88,7 +88,8 @@ describe('string table', () => {
         const flavour = table[catKey(item, 'flavour')];
         expect([...name].length, item.id).toBeLessThanOrEqual(22);
         expect([...desc].length, item.id).toBeLessThanOrEqual(120);
-        expect([...flavour].length, item.id).toBeLessThanOrEqual(64);
+        // the card's column holds 50 characters of its type at the design size (481 px at 1280 x 800)
+        expect([...flavour].length, `${item.id}: ${flavour}`).toBeLessThanOrEqual(50);
         expect(flavour.includes('\n'), item.id).toBe(false);
       }
     }

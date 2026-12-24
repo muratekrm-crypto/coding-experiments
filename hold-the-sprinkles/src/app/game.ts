@@ -75,6 +75,7 @@ function hudFrameOf(sim: Sim): HudFrame {
     putAwayGlyph: '',
     last: null,
     target: null,
+    looked: false,
     placing: null,
     placeWhy: null,
     atCatalog: false,
@@ -108,6 +109,8 @@ export interface GameParts {
   listeners?: ((ev: SimEvent, sim: Sim) => void)[];
   /** True while a screen is open over the world. */
   screenOpen?: () => boolean;
+  /** Where the title's time cards begin (View.titleCards), for its picture. */
+  titleCards?: () => number;
   /** Interface memory to store with the save. */
   uiMemory?: () => UiMemory;
   /** The Supply Locker has been opened at least once in this shift. */
@@ -204,6 +207,8 @@ export class Game {
     fan: null,
     cold: null,
     title: -1,
+    titleCards: 1,
+    covered: false,
   };
   /** Where a gust would land now, while the Fan Remote is aimed (the view's `fan`). */
   private readonly fanPlan = newGustPlan();
@@ -517,6 +522,7 @@ export class Game {
     v.cold = this.coldOpen.active ? this.coldOpen.view : null;
     // the title's picture has a camera of its own, which drifts from where it stands as the title comes up
     v.title = this.quiet ? Math.max(0, v.title) + dt : -1;
+    if (v.title >= 0) v.titleCards = this.parts.titleCards?.() ?? 1;
     const thirdTo = this.thirdPerson() ? 1 : 0;
     this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;
@@ -539,6 +545,8 @@ export class Game {
       v.trip = 0;
       v.tripT = 0;
     }
+    // (in the tube, or a trip's fade, the world is not what is seen either)
+    v.covered = v.title >= 0 || v.cold !== null || v.trip === 1 || v.trip === 3 || hud.overlayShown !== 'none' || (this.parts.screenOpen?.() ?? false);
     if (!this.skipDraw) {
       renderer.frame(this.sim, v, worldDt);
       clearDirty(this.sim);
@@ -581,6 +589,7 @@ export class Game {
     f.putAwayGlyph = pad ? actionMark(input, 'hop') : f.interactGlyph;
     f.last = lastPrompt(this.sim, this.aimOut.yaw, this.aimOut.pitch);
     f.target = it.target;
+    f.looked = it.looked;
     f.placing = it.placing;
     f.placeWhy = it.placing && it.ghost.why ? it.ghost.why : null;
     // the key's reminder shows at the Pass; with the pager the key works anywhere, but a

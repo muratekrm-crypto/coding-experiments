@@ -705,8 +705,8 @@ export class Input {
   }
 
   /**
-   * Keys left to the browser (no action, no preventDefault), asked on every key:
-   * form-like menus let Tab move the focus and Space press a button.
+   * Keys left to the browser and to the open screen (no action, no preventDefault), asked on every key:
+   * form-like menus let Tab move the focus and Space press a button, and Enter presses in nearly every menu.
    */
   passThrough: ((code: string) => boolean) | null = null;
 
@@ -731,7 +731,11 @@ export class Input {
       this.setDevice('kbm');
       if (e.repeat || this.heldKeys.has(code)) return;
       this.heldKeys.add(code);
+      const atWork = this.context === 'play';
       this.recount(code, true);
+      // a press that opens a menu goes no further, as on the pad (poll, D547): with Interact on Enter the Supply Locker
+      // took the press that opened it for its own, and bought the row chosen there
+      if (atWork && this.context === 'menu') e.stopImmediatePropagation();
     } else if (this.heldKeys.delete(code)) {
       this.recount(code, false);
     }
@@ -910,6 +914,10 @@ export class Input {
       this.capAxes.fill(0);
       this.stickMag.fill(0);
     }
+    // a press at work that opens a menu (A at the Supply Locker) chooses nothing in it, and a stick still held from
+    // walking there moves nothing in it until it is let go (D547)
+    const inMenu = this.context === 'menu';
+    if (!inMenu) this.navRepeatAt = Infinity;
     for (let i = 0; i < N; i++) {
       const after = this.keyVal[i] + this.mouseVal[i] + pv[i] > 0.5;
       if (!after) this.stale[i] = 0;
@@ -918,6 +926,6 @@ export class Input {
         this.fire(i);
       }
     }
-    if (nav && this.context === 'menu') for (const fn of this.navListeners) fn(nav);
+    if (nav && inMenu && this.context === 'menu') for (const fn of this.navListeners) fn(nav);
   }
 }

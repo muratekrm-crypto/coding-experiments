@@ -112,9 +112,9 @@ export interface PlanRow {
 
 // Weights: how much a level does, against an ordinary +10-20% level (1).
 export const PLAN: PlanRow[] = [
-  { id: 'tweezers.speed', weight: 1, t: [1, 3, 45, 70, 100, 165] },
+  { id: 'tweezers.speed', weight: 1, t: [1, 3, 47, 80, 99, 154] },
   { id: 'tweezers.snap', weight: 0.8, t: [0, 2, 55, 90] },
-  { id: 'tweezers.multi', weight: 1.5, t: [75, 110, 151] },
+  { id: 'tweezers.multi', weight: 1.5, t: [92, 107, 118] },
   { id: 'brush.unlock', weight: 3, t: [4] },
   { id: 'brush.radius', weight: 1, t: [5, 7, 9, 12, 16, 20] },
   { id: 'brush.rate', weight: 1, t: [6, 8, 11, 14, 18] },
@@ -173,7 +173,7 @@ export const PLAN: PlanRow[] = [
   { id: 'paper.tileBonus', weight: 1.2, t: [10, 22, 40, 62, 85] },
   { id: 'paper.zoneBonus', weight: 1.5, t: [25, 60, 110] },
   { id: 'paper.tips', weight: 1, t: [66, 100, 145, 230] },
-  { id: 'paper.premium', weight: 1, t: [30, 55, 80, 110, 177] },
+  { id: 'paper.premium', weight: 1, t: [42, 58, 86, 132, 161] },
 ];
 
 export function planPrices(row: PlanRow): number[] {

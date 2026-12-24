@@ -66,6 +66,20 @@ function chipFor(item: CatalogItem): StrKey {
   return 'cat.new';
 }
 
+/**
+ * What itemValues() reads besides the item itself, as one number: every level bought, every house rule taken and every
+ * find in hand. A card also prints what others brought (the pouch the Apron Pockets, the Bus Tub and the Hopper share)
+ * and what it still needs of them, so it is drawn again whenever this number changes. No allocation: read every frame.
+ */
+export function standingOf(sim: Sim): number {
+  let h = 0x811c9dc5;
+  const { levels, perks, finds } = sim.s;
+  for (let i = 0; i < levels.length; i++) h = Math.imul(h ^ levels[i], 0x01000193);
+  for (let i = 0; i < perks.length; i++) h = Math.imul(h ^ perks[i], 0x01000193);
+  for (let i = 0; i < finds.length; i++) h = Math.imul(h ^ finds[i], 0x01000193);
+  return h >>> 0;
+}
+
 /** What an item's card prints for its current and next level. */
 export function itemValues(sim: Sim, idx: number): ItemValues {
   const item = CATALOG[idx];

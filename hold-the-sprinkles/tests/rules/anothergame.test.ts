@@ -68,6 +68,8 @@ function busyShift(g: OpenGame): void {
     pluck,
     { t: 'zoneDone', zone: 1, bonus: 100_000 },
     { t: 'zoneDone', zone: 2, bonus: 100_000 },
+    // (the wave over the zone underfoot rolls; the one over a zone that is not in sight waits)
+    { t: 'cert', zone: 1, credit: false, mc: 0 },
     { t: 'cert', zone: 2, credit: false, mc: 0 },
     { t: 'milestone', index: 3, stars: 2 },
     { t: 'stars', from: 0, n: 2 },
@@ -134,6 +136,7 @@ const UNDER_WAY: Record<string, (g: OpenGame) => number | boolean> = {
   'gloss wipes over finished tiles': (g) => g.renderer.juice.sheens.active().rect,
   'gloss wipes over finished zones': (g) => g.renderer.juice.sheens.active().zone,
   'colour waves over certified zones': (g) => g.renderer.juice.sheens.active().wave,
+  'a colour wave waiting for its zone to come into sight': (g) => g.renderer.juice.sheens.active().toRoll,
   'a tile whose stragglers are to leap': (g) => g.renderer.juice['nTiles'],
   'a zone whose confetti is to fall': (g) => g.renderer.juice['confettiZones'],
   'confetti still owed': (g) => g.renderer.juice['confettiOwed'],

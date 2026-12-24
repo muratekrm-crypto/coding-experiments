@@ -10,8 +10,8 @@
   pointer-events: auto;
   user-select: none;
   overflow-y: auto;
-  /* narrow is measured in rem, so a large text size reflows the page as a narrow window does (D348) */
-  container: title / inline-size;
+  /* narrow and short are measured in rem, so a large text size reflows the page as a small window does (D348) */
+  container: title / size;
   /* no wash over the picture (job M7-24): every word on this screen stands on a sign, a card, a tag or a slip of
      paper of its own, so it reads the same over a bright morning window and a street at night */
 }
@@ -45,7 +45,8 @@
   gap: 1.2rem 2rem;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 1.6rem 3rem 1.5rem;
+  --title-top: 1.6rem;
+  padding: var(--title-top) 3rem 1.5rem;
 }
 
 .title-left {
@@ -189,25 +190,24 @@
   background: none;
 }
 
-/* the sound waits for a key or a click: said under the menu while the gamepad is in use (job M6-24); so is what the
-   graphics were set to, the first time (job M7-8) */
-.title-note.sound,
-.title-note.quality {
-  margin-top: 0.4rem;
+/* What the title says by itself, one line under the other: the sound waits for a key or a click, while the gamepad is in
+   use (job M6-24), and what the graphics were set to, the first time (job M7-8). They come and go while the player may be
+   reaching for a button: in the upper right corner, beside the picture, they take no room and nothing moves (D539). */
+.title-asides {
+  position: absolute;
+  top: var(--title-top);
+  right: 3rem;
+  max-width: min(37rem, 100% - 36rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
 }
-
-/* it comes and goes while the player may be reaching for a button: it takes no room of its own, so nothing moves */
-.title-note.quality {
-  margin-bottom: -4rem;
+.title-asides > .title-note {
+  align-self: auto;
+  margin: 0;
 }
-
-/* with nothing said above it, it stands in that line's own place */
-.title-note:empty + .title-note.sound.hidden + .title-note.quality {
-  margin-top: -1.9rem;
-}
-
-.title-note.sound.hidden,
-.title-note.quality.hidden {
+.title-asides > .title-note.hidden {
   display: none;
 }
 
@@ -295,8 +295,9 @@
   gap: 1rem;
 }
 
+/* (wide enough for its own four buttons in a row; what is over goes to the empty ones, whose two then stand in a row too) */
 .title-card-list .timecard {
-  flex: 1.7 1 0;
+  flex: 1.38 1 0;
   min-width: 0;
 }
 
@@ -372,7 +373,7 @@
 
 .tc-body {
   min-width: 0;
-  padding: 0.45rem 0.9rem 0.7rem;
+  padding: 0.4rem 0.9rem 0.6rem;
 }
 
 .tc-head {
@@ -486,8 +487,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  gap: 0.4rem 0.5rem;
+  margin-top: 0.4rem;
 }
 
 .tc-main,
@@ -879,22 +880,79 @@
   display: none;
 }
 
-/* A small window: an empty card's two buttons still stand in one row, so the cards leave the donut its foot. */
-@container title (max-width: 72rem) {
-  .timecard.state-empty {
+/* A small window (up to 1,472 px): everything on a card stands closer, so that its buttons are still in one row, a
+   shift's four and an empty card's two; and the cards leave the donut its foot. */
+@container title (max-width: 92rem) {
+  .timecard {
     grid-template-columns: 2.3rem minmax(0, 1fr);
   }
-  .timecard.state-empty .tc-body {
+  .timecard .tc-body {
     padding-inline: 0.6rem 0.4rem;
   }
-  .timecard.state-empty .tc-actions {
+  .timecard .tc-actions {
     gap: 0.4rem;
   }
-  .timecard.state-empty .tc-main {
+  .timecard .tc-main {
     padding-inline: 0.7rem;
   }
-  .timecard.state-empty .tc-small {
+  .timecard .tc-small {
     padding-inline: 0.45rem;
+  }
+}
+
+/* A short window, as a laptop's is with the browser's own bars round it: the name on one line, wider than the menu,
+   so that the time cards stand whole along the foot and nothing has to be scrolled for. */
+@container title (min-width: 60.01rem) and (max-height: 49.95rem) {
+  .title-layout {
+    --title-top: 1.3rem;
+    padding-bottom: 1.2rem;
+  }
+  .title-sign {
+    max-width: none;
+    width: max-content;
+  }
+  .title-name {
+    font-size: 3.2rem;
+    white-space: nowrap;
+  }
+}
+/* A very short one: no line is kept for what is not said, and everything stands closer. */
+@container title (min-width: 60.01rem) and (max-height: 42.5rem) {
+  .title-layout {
+    --title-top: 0.9rem;
+    gap: 0.5rem 2rem;
+    padding-bottom: 0.9rem;
+  }
+  .title-menu {
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+  }
+  .title-note:empty {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* A slot in trouble: its save is damaged or from another version, or one that failed is kept aside in it. Its card says
+   so and has more buttons than another's: it is the widest, and the name stands on one line in a window of any height,
+   so that all that can be done about it is in sight. */
+@container title (min-width: 60.01rem) {
+  .title-card-list .timecard.trouble {
+    flex-grow: 1.9;
+  }
+  .title-layout:has(.timecard.trouble) .title-sign {
+    max-width: none;
+    width: max-content;
+  }
+  .title-layout:has(.timecard.trouble) .title-name {
+    font-size: 3.2rem;
+    white-space: nowrap;
+  }
+  .title-layout:has(.timecard.trouble) .title-note:empty {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
   }
 }
 
@@ -908,6 +966,18 @@
   }
   .title-name {
     font-size: 3.8rem;
+  }
+  /* (no room beside the picture: under the menu, in the line kept for what the title says as long as that is empty) */
+  .title-asides {
+    position: static;
+    max-width: 100%;
+    align-items: flex-start;
+  }
+  .title-asides:has(> .title-note:not(.hidden)) {
+    margin-top: 0.4rem;
+  }
+  .title-note:empty + .title-asides:has(> .title-note:not(.hidden)) {
+    margin-top: -1.9rem;
   }
   .title-card-list {
     flex-direction: column;

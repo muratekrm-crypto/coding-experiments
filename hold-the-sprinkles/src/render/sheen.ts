@@ -5,6 +5,9 @@
 //     over every tile of the zone, from the nearest of it to the farthest;
 //   - a zone certified: "a colour wave rolls once across the new zone" (JUICE-010), a band of the diner's
 //     butter light rolling the same way over the glaze and the pieces of the zone.
+// The rolling ones wait while anything stands before the view (a certificate is bought in the Supply Locker, whose page
+// covers it), and the wave also until the new zone is in sight: most zones begin beyond the horizon of the place they
+// are bought at. It rolls out from where the player stands then (D543).
 // The shaders draw them (glsl.ts SHEEN: donut.ts on the glaze, field.ts on the near pieces); this keeps the
 // slots. They are light, added to the colour as drawn, never paint: nothing of the grid changes, and nothing
 // is written into the textures the pieces are drawn from.
@@ -29,17 +32,39 @@ export const SHEEN_WAVE = 3;
 
 /**
  * Linear light added at the band's brightest: the gloss's (warm white) and the wave's (butter), and their
- * strengths. The rolling ones keep a pixel's swing under a tenth of full relative luminance (tools/flash.ts
- * FLASH_SWING), so that neither is a flash however much of the view it crosses; a tile's wipe is brighter, as
- * a gloss on a small patch is, and crosses it as a band, so that a third of it at most is lit at once. With
- * reduced flashing they are all fainter (SHEEN_CALM).
+ * strengths. A rolling one crosses the view once, as one soft band; a tile's wipe is brighter, as a gloss on a
+ * small patch is, and crosses it as a band, so that a third of it at most is lit at once. With reduced flashing
+ * they are all fainter (SHEEN_CALM), the rolling ones by so much (ROLL_CALM) that a pixel's swing stays under a
+ * tenth of full relative luminance (tools/flash.ts FLASH_SWING): neither is a flash then, however much of the
+ * view it crosses.
  */
 export const GLOSS_COLOUR: readonly [number, number, number] = [1, 0.95, 0.84];
 export const WAVE_COLOUR: readonly [number, number, number] = [1, 0.78, 0.36];
 export const TILE_GLOSS = 0.5;
-export const ZONE_GLOSS = 0.08;
-export const WAVE_LIGHT = 0.09;
+export const ZONE_GLOSS = 0.24;
+export const WAVE_LIGHT = 0.3;
 export const SHEEN_CALM = 0.6;
+export const ROLL_CALM = 0.18;
+
+/**
+ * How a rolling sheen moves: ROLL_NEAR metres in its first ROLL_SLOW seconds, which the eye can follow round the player
+ * (the ground over the crown is out of sight 14 m off), then faster and faster over the rest of the zone, for a wide one
+ * of which it also takes longer (a second more for each ROLL_REACH metres). Whatever it passes stays lit for ROLL_LIT
+ * seconds at the least: far off too it is a wave, no flicker.
+ */
+export const ROLL_NEAR = 12;
+export const ROLL_SLOW = 0.8;
+export const ROLL_REACH = 250;
+export const ROLL_LIT = 0.35;
+
+/**
+ * When a zone is in sight: of the rays sent through the picture in turn (a round of SIGHT_RAYS, SIGHT_FRAME of them each
+ * frame while a wave waits), this many of the last round met it. An eighth of the picture.
+ */
+export const SIGHT_RAYS = 24;
+export const SIGHT_FRAME = 4;
+export const SIGHT_MIN = 3;
+const SIGHT_MASK = (1 << SIGHT_RAYS) - 1;
 
 /** Slots kept free of tile wipes for the rolling kinds. */
 const ROLL_KEEP = 2;
@@ -56,23 +81,24 @@ interface Slot {
   ni: number;
   nj: number;
   corner: number;
-  // a rolling one: its centre (cells), the nearest and farthest of the zone (metres), the zone
+  // a rolling one: its centre (cells), the nearest and farthest of the zone (metres), how it gathers pace, the zone
   cx: number;
   cy: number;
   r0: number;
   r1: number;
+  power: number;
   zone: number;
   strength: number;
 }
 
+/** A rolling one that has not started: over which zone, and for a wave which rays of the last round met that zone (a bit each). */
 interface Roll {
   kind: number;
   zone: number;
-  u: number;
-  v: number;
+  seen: number;
 }
 
-const newSlot = (): Slot => ({ kind: 0, age: 0, secs: 0, ti: 0, tj: 0, ni: 0, nj: 0, corner: 0, cx: 0, cy: 0, r0: 0, r1: 0, zone: 0, strength: 0 });
+const newSlot = (): Slot => ({ kind: 0, age: 0, secs: 0, ti: 0, tj: 0, ni: 0, nj: 0, corner: 0, cx: 0, cy: 0, r0: 0, r1: 0, power: 1, zone: 0, strength: 0 });
 
 const _arc = new Int32Array(2);
 
@@ -100,12 +126,28 @@ export function rollBand(front: number): number {
   return 4 + 0.12 * Math.max(0, front);
 }
 
-/** Where a rolling sheen's front is, metres, `x` of the way through (0..1), from r0 to r1 and past by its band. */
-export function rollFront(r0: number, r1: number, x: number): number {
-  const e = Math.pow(Math.min(1, Math.max(0, x)), 1.5);
-  const start = Math.max(0, r0 - 2);
-  const end = r1 + rollBand(r1) + 2;
-  return start + (end - start) * e;
+/** Seconds a rolling sheen takes over a zone whose tiles lie between r0 and r1 metres off: `base`, and more for a wide one. */
+export function rollSecs(base: number, r0: number, r1: number): number {
+  return base + Math.max(0, r1 - r0) / ROLL_REACH;
+}
+
+/** Where a rolling sheen's front begins, metres off, and how far it goes: from just short of r0 to past r1 by its band. */
+const rollStart = (r0: number): number => Math.max(0, r0 - 2);
+const rollWay = (r0: number, r1: number): number => r1 + rollBand(r1) + 2 - rollStart(r0);
+
+/** The power of its time its way goes by, so that it is ROLL_NEAR metres on after ROLL_SLOW of its `secs` seconds; never slower than evenly. */
+export function rollPower(r0: number, r1: number, secs: number): number {
+  return Math.max(1, Math.log(ROLL_NEAR / rollWay(r0, r1)) / Math.log(ROLL_SLOW / secs));
+}
+
+/** Where its front is, metres off, `x` of the way through its time (0..1). */
+export function rollFront(r0: number, r1: number, power: number, x: number): number {
+  return rollStart(r0) + rollWay(r0, r1) * Math.pow(Math.min(1, Math.max(0, x)), power);
+}
+
+/** How fast it moves there, metres for the whole of its time (rollFront's slope). */
+export function rollPace(r0: number, r1: number, power: number, x: number): number {
+  return rollWay(r0, r1) * power * Math.pow(Math.min(1, Math.max(0, x)), power - 1);
 }
 
 export class Sheens {
@@ -122,6 +164,8 @@ export class Sheens {
   readonly fired = { rect: 0, merged: 0, far: 0, zone: 0, wave: 0, waited: 0 };
   /** Fainter with reduced flashing. */
   calm = false;
+  /** Something stands before the view (a menu, a card, the title): the rolling ones wait. */
+  held = false;
   private readonly slots: Slot[] = Array.from({ length: FEEDBACK_CAPS.sheens }, newSlot);
   /**
    * Tiles finished since the last frame, and the tiles of clusters still waiting for a slot (a tile is finished
@@ -139,15 +183,30 @@ export class Sheens {
   private readonly size = new Int32Array(CLUSTERS);
   private readonly started = new Uint8Array(CLUSTERS);
   private readonly rolls: Roll[] = [];
+  /** The next ray of the round that looks for a waiting wave's zone. */
+  private ray = 0;
 
   /** A tile was finished (its Clean Sweep). */
   tile(tile: number): void {
     if (this.nPending < this.pending.length) this.pending[this.nPending++] = tile;
   }
 
-  /** A zone finished (SHEEN_ZONE) or certified (SHEEN_WAVE), seen from (u, v): it rolls out from there over the zone. */
-  roll(kind: number, zone: number, u: number, v: number): void {
-    if (this.rolls.length < 16) this.rolls.push({ kind, zone, u, v });
+  /** A zone finished (SHEEN_ZONE) or certified (SHEEN_WAVE): it rolls out over the zone from where the player stands when it starts. */
+  roll(kind: number, zone: number): void {
+    if (this.rolls.length < 16) this.rolls.push({ kind, zone, seen: 0 });
+  }
+
+  /** Which ray of the round to send through the picture next, while a wave waits for its zone to come into sight; -1 when none does. */
+  looksFor(): number {
+    if (this.held) return -1;
+    for (const r of this.rolls) if (r.kind === SHEEN_WAVE) return this.ray;
+    return -1;
+  }
+
+  /** What that ray met: a zone, or nothing (0). */
+  sight(zone: number): void {
+    this.ray = (this.ray + 1) % SIGHT_RAYS;
+    for (const r of this.rolls) r.seen = ((r.seen << 1) | (r.zone === zone ? 1 : 0)) & SIGHT_MASK;
   }
 
   /** Everything off at once (a new shift). */
@@ -156,12 +215,13 @@ export class Sheens {
     this.nPending = 0;
     this.nWaiting = 0;
     this.rolls.length = 0;
+    this.ray = 0;
     this.uSheenN.value = 0;
   }
 
-  /** Slots in use now, by kind, the widest rect wipe's tiles across (either way), and the tiles waiting for a slot, for tests. */
-  active(): { rect: number; zone: number; wave: number; span: number; waiting: number } {
-    const r = { rect: 0, zone: 0, wave: 0, span: 0, waiting: this.nWaiting };
+  /** Slots in use now, by kind, the widest rect wipe's tiles across (either way), the tiles waiting for a slot and the rolling ones not started, for tests. */
+  active(): { rect: number; zone: number; wave: number; span: number; waiting: number; toRoll: number } {
+    const r = { rect: 0, zone: 0, wave: 0, span: 0, waiting: this.nWaiting, toRoll: this.rolls.length };
     for (const s of this.slots) {
       if (s.kind === SHEEN_RECT) {
         r.rect++;
@@ -179,7 +239,7 @@ export class Sheens {
       s.age += dt;
       if (s.age >= s.secs) s.kind = 0;
     }
-    if (this.rolls.length > 0) this.startRolls(tileZone);
+    if (this.rolls.length > 0 && !this.held) this.startRolls(u, v, tileZone);
     if (this.nPending > 0 || this.nWaiting > 0) this.startWipes(u, v);
     this.upload();
   }
@@ -194,18 +254,31 @@ export class Sheens {
     return used < maxUsed ? free : null;
   }
 
-  private startRolls(tileZone: ArrayLike<number>): void {
-    while (this.rolls.length > 0) {
+  /** Whether a wave is on its way. */
+  private waving(): boolean {
+    for (const s of this.slots) if (s.kind === SHEEN_WAVE) return true;
+    return false;
+  }
+
+  /** Start the rolling ones that may: a wave when its zone is in sight and no other wave is on its way. */
+  private startRolls(u: number, v: number, tileZone: ArrayLike<number>): void {
+    for (let i = 0; i < this.rolls.length; i++) {
+      const r = this.rolls[i];
+      if (r.kind === SHEEN_WAVE) {
+        let met = 0;
+        for (let b = r.seen; b !== 0; b &= b - 1) met++;
+        if (met < SIGHT_MIN || this.waving()) continue;
+      }
       const slot = this.free(FEEDBACK_CAPS.sheens);
       if (!slot) return; // it waits for a slot: never dropped
-      const r = this.rolls.shift()!;
+      this.rolls.splice(i--, 1);
       let r0 = Infinity;
       let r1 = 0;
       for (let t = 0; t < TILES; t++) {
         if (tileZone[t] !== r.zone) continue;
         const tu = ((t & (TU - 1)) * 8 + 4) * DU;
         const tv = -V_MAX + ((t >> TU_SHIFT) * 8 + 4) * DV;
-        const d = surfDist(r.u, r.v, tu, tv);
+        const d = surfDist(u, v, tu, tv);
         if (d < r0) r0 = d;
         if (d > r1) r1 = d;
       }
@@ -215,11 +288,12 @@ export class Sheens {
       r1 += 2;
       slot.kind = r.kind;
       slot.age = 0;
-      slot.secs = r.kind === SHEEN_WAVE ? FEEDBACK_TIMES.wave : FEEDBACK_TIMES.zoneWipe;
-      slot.cx = r.u / DU;
-      slot.cy = (r.v + V_MAX) / DV;
+      slot.secs = rollSecs(r.kind === SHEEN_WAVE ? FEEDBACK_TIMES.wave : FEEDBACK_TIMES.zoneWipe, r0, r1);
+      slot.cx = u / DU;
+      slot.cy = (v + V_MAX) / DV;
       slot.r0 = r0;
       slot.r1 = r1;
+      slot.power = rollPower(r0, r1, slot.secs);
       slot.zone = r.zone;
       slot.strength = r.kind === SHEEN_WAVE ? WAVE_LIGHT : ZONE_GLOSS;
       if (r.kind === SHEEN_WAVE) this.fired.wave++;
@@ -360,9 +434,11 @@ export class Sheens {
         a[n].set(s.ti * 8, s.tj * 8, s.ni * 8, s.nj * 8);
         k[n].set(SHEEN_RECT, x, s.strength * calm, s.corner);
       } else {
-        const front = rollFront(s.r0, s.r1, x);
-        a[n].set(s.cx, s.cy, front, rollBand(front));
-        k[n].set(s.kind, x, s.strength * calm, s.zone);
+        const front = rollFront(s.r0, s.r1, s.power, x);
+        // (the last of it goes out as it runs past the farthest)
+        const out = Math.min(1, (1 - x) / 0.12);
+        a[n].set(s.cx, s.cy, front, Math.max(rollBand(front), (ROLL_LIT * rollPace(s.r0, s.r1, s.power, x)) / s.secs));
+        k[n].set(s.kind, x, s.strength * (this.calm ? ROLL_CALM : 1) * out, s.zone);
       }
       n++;
     }

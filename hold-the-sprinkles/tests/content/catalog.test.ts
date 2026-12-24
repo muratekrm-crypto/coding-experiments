@@ -61,6 +61,12 @@ describe('the catalog table', () => {
         expect(r, `${c.id} requires ${req}`).toBeGreaterThanOrEqual(0);
         expect(lv, `${c.id} requires ${req} ${lv}`).toBeLessThanOrEqual(levelCount(CATALOG[r]));
       }
+      for (const [from, [req, lv]] of c.needsFrom ?? []) {
+        const r = catalogIndex(req);
+        expect(from > 1 && from <= n, `${c.id} from level ${from}`).toBe(true);
+        expect(r, `${c.id} ${from} needs ${req}`).toBeGreaterThanOrEqual(0);
+        expect(lv, `${c.id} ${from} needs ${req} ${lv}`).toBeLessThanOrEqual(levelCount(CATALOG[r]));
+      }
     }
   });
 

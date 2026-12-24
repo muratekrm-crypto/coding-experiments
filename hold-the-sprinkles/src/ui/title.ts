@@ -118,9 +118,11 @@ export class TitleScreen {
     this.btnReload.addEventListener('click', () => host.reload());
     this.note = el('p', 'title-note', left);
     this.note.setAttribute('role', 'status');
-    this.soundNote = el('p', 'title-note sound hidden', left);
+    // (what it says by itself stands beside the picture where there is room for that: title.css)
+    const asides = el('div', 'title-asides', left);
+    this.soundNote = el('p', 'title-note sound hidden', asides);
     this.soundNote.setAttribute('role', 'status');
-    this.qualityNote = el('p', 'title-note quality hidden', left);
+    this.qualityNote = el('p', 'title-note quality hidden', asides);
     this.qualityNote.setAttribute('role', 'status');
 
     const right = el('section', 'title-cards', this.main);
@@ -165,6 +167,22 @@ export class TitleScreen {
   private focusDefault(): void {
     focusFirst(this.main, this.picture === 'none' ? this.btnReload : this.btnContinue.disabled ? this.btnNew : this.btnContinue);
     this.autoFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+
+  /**
+   * Where the time cards before the donut begin (render/titleshot.ts stands it on them): how far under the middle of the window, as a share of
+   * half its height; 1 is its foot. The first card stands under the menu, beside the donut, and does not count.
+   */
+  cardsAt(): number {
+    const cards = this.cardList.children;
+    let top = Infinity;
+    for (let i = 1; i < cards.length; i++) {
+      let y = 0;
+      for (let e = cards[i] as HTMLElement | null; e && e !== this.root; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+      top = Math.min(top, y);
+    }
+    const high = this.root.clientHeight;
+    return high > 0 && top < Infinity ? (2 * top) / high - 1 : 1;
   }
 
   hide(): void {
@@ -256,7 +274,9 @@ export class TitleScreen {
 
   private drawCard(c: Card, state: TitleState): void {
     const st = c.state;
-    const card = el('article', `timecard state-${st.t}${c.busy ? ' busy' : ''}`, this.cardList);
+    // (more to say, more to press: title.css gives such a card the room)
+    const trouble = st.t === 'damaged' || st.t === 'foreign' || c.hasDamaged;
+    const card = el('article', `timecard state-${st.t}${trouble ? ' trouble' : ''}${c.busy ? ' busy' : ''}`, this.cardList);
     card.dataset.slot = String(c.slot);
     const stub = el('div', 'tc-stub', card);
     stub.setAttribute('aria-hidden', 'true');
@@ -288,7 +308,8 @@ export class TitleScreen {
       const cleared = 1 - info.remaining / TOTAL_SPRINKLES;
       line('card.cleared', t('card.clearedValue', { pct: fmtPercent(cleared), n: fmtInt(info.remaining) }));
       line('card.earned', fmtMoney(info.earned));
-      line('card.zones', t('card.zonesValue', { n: info.zones, total: ZONES.length }));
+      // (a finished shift has every zone open: left out, its card is no taller for the line on when the order was up)
+      if (info.endTick < 0) line('card.zones', t('card.zonesValue', { n: info.zones, total: ZONES.length }));
       line('card.lastPunch', fmtWhen(info.savedAt), 'when');
     }
     if (st.t === 'damaged') el('p', 'tc-note', body).textContent = t(unread ? 'card.unreadNote' : 'card.damagedNote');
@@ -333,7 +354,7 @@ export class TitleScreen {
 
   /**
    * The gamepad is in use and the sound has not started: the browser starts it only after a key or a click (a pad's
-   * press is no user activation to it), so the title says so under the menu until the sound runs.
+   * press is no user activation to it), so the title says so until the sound runs.
    */
   setSoundNote(on: boolean): void {
     if (on === this.soundWaits) return;
@@ -341,7 +362,7 @@ export class TitleScreen {
     this.soundNote.classList.toggle('hidden', !on);
   }
 
-  /** The graphics are being timed, or were set to this by it: said under the menu, for as long as this visit to the page (null: nothing). */
+  /** The graphics are being timed, or were set to this by it: said for as long as this visit to the page (null: nothing). */
   setQuality(q: QualityChoice | 'measuring' | null): void {
     if (q === this.quality) return;
     this.quality = q;

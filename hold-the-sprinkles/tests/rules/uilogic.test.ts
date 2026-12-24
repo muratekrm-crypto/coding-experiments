@@ -12,6 +12,7 @@ import { R_TUBE, ringAt } from '../../src/sim/geom.ts';
 import { buy, requirementsMet } from '../../src/sim/index.ts';
 import { NEAR_SHARE, branchOpen, rowState, visibleItems } from '../../src/ui/catalog.ts';
 import { BACK_MIN, HintLine, enqueue, type HintKind } from '../../src/ui/hintqueue.ts';
+import { standingOf } from '../../src/ui/values.ts';
 import { newSim, withPlanned } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
@@ -35,6 +36,36 @@ describe('the Supply Locker rows', () => {
     withPlanned(CATALOG[i].id, () => expect(rowState(sim, i)).toBe('locked'));
     sim.s.levels[i] = levelCount(CATALOG[i]);
     expect(rowState(sim, i)).toBe('maxed');
+  });
+
+  it('are drawn again after every level bought of any item, every house rule taken or put back and every find picked up (D546)', () => {
+    const sim = newSim();
+    const { levels, perks, finds } = sim.s;
+    const first = standingOf(sim);
+    const seen = new Set([first]);
+    const changed = (): void => {
+      expect(seen.has(standingOf(sim))).toBe(false);
+      seen.add(standingOf(sim));
+    };
+    // each alone, on a shift where nothing else is had
+    for (const of of [levels, perks, finds]) {
+      for (let i = 0; i < of.length; i++) {
+        of[i] = 1;
+        changed();
+        of[i] = 2;
+        changed();
+        of[i] = 0;
+        expect(standingOf(sim)).toBe(first);
+      }
+    }
+    // and one after another
+    for (const of of [levels, perks, finds]) {
+      for (let i = 0; i < of.length; i++) {
+        of[i] = 2;
+        // (the very first is the one above again)
+        if (of !== levels || i > 0) changed();
+      }
+    }
   });
 
   it('lists every open row of a page in table order, and at most two locked ones per group', () => {
@@ -277,6 +308,22 @@ describe('the hint line: a hint covered by another comes back (M6-29)', () => {
     line.show('drag', 6, 'hud.dragToLook');
     expect(line.queue.map((q) => q.said)).toEqual(['news']);
     expect(words(run(line, 20))).toEqual(['drag', 'news', '']);
+  });
+
+  it('a hint whose lesson the player has shown they know keeps its time on the line, and does not come back from under another', () => {
+    const line = new HintLine();
+    line.show('drag', 6, 'hud.dragToLook');
+    run(line, 2);
+    line.spend('hud.dragToLook');
+    expect([line.on, line.text]).toEqual([true, 'drag']);
+    line.show('star', 4, 'hint.firstStar');
+    expect(words(run(line, 12))).toEqual(['star', '']);
+    // known while it waits under another: it is let go; the others waiting are not
+    line.show('read', 6, 'hud.ticketGone');
+    line.show('drag', 6, 'hud.dragToLook');
+    line.show('star', 4, 'hint.firstStar');
+    line.spend('hud.dragToLook');
+    expect(words(run(line, 20))).toEqual(['star', 'read', '']);
   });
 
   it('does not put back a passing hint (the answer to a press), nor one with under a second left', () => {

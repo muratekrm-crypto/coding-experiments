@@ -49,7 +49,7 @@ function popCell(sim: Sim, cell: number, id: number): void {
   const b = WORLD_GEN.candyBlastCells;
   const ci = cell & GU_MASK;
   const cj = cell >>> GU_SHIFT;
-  const hand = ch.src === SRC_TWEEZERS && sim.d.handChains >= 1;
+  const times = ch.src === SRC_TWEEZERS ? sim.d.handChains : 1;
   let n = 0;
   let mc = 0;
   _tiles.length = 0;
@@ -64,7 +64,7 @@ function popCell(sim: Sim, cell: number, id: number): void {
       if (k === 0) continue;
       const z = w.tileZone[t];
       n += k;
-      mc += (hand ? sim.valHand[z] : sim.valTool[z]) * k;
+      mc += Math.floor(sim.valTool[z] * times) * k;
     }
   }
   if (mc > 0) {

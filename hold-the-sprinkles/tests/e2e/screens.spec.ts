@@ -31,7 +31,7 @@ import { PARTY, partyMc } from '../../src/content/party.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { ALL_CERTS, BUY, COMPASS_CLEAR, IN_ZONE, RAIL_AS, SETTLED, own } from './stage.ts';
+import { ALL_CERTS, BUY, COMPASS_CLEAR, IN_ZONE, RAIL_AS, SETTLED, own, rideHome } from './stage.ts';
 import { ZONES } from '../../src/content/zones.ts';
 
 // The world is painted only when a picture is taken (paint.ts): each stage is looked at once, at its end.
@@ -275,10 +275,7 @@ const spotlit = (every = 1): string => `
   h.fixture('last');
   h.overlay('none');
   h.command({ t: 'tool', tool: 0 });
-  if (h.state().chuteDistance > 6) {
-    if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
-    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10, { drawEvery: ${every} });
-  }
+  ${rideHome(every)}
   const at = h.state().lastAt;
   h.lookAt(at[0], at[1], 0.12);
   h.advance(2.2, ${every > 1 ? 6 : 22});

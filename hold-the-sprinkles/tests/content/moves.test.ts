@@ -700,10 +700,12 @@ function crewClear(sim: Sim, share: number): void {
 
 const built = CATALOG.filter((item) => !item.planned && item.stat !== undefined);
 
-/** What must be owned for a row's level: its own `requires`, all the way down. */
+/** What must be owned for a row's level: its own `requires` and `needsFrom`, all the way down. */
 function needed(id: string, level: number, out: Record<string, number> = {}): Record<string, number> {
   out[id] = Math.max(out[id] ?? 0, level);
-  for (const [r, l] of CATALOG[catalogIndex(id)].requires ?? []) if ((out[r] ?? 0) < l) needed(r, l, out);
+  const item = CATALOG[catalogIndex(id)];
+  for (const [r, l] of item.requires ?? []) if ((out[r] ?? 0) < l) needed(r, l, out);
+  for (const [from, [r, l]] of item.needsFrom ?? []) if (level >= from && (out[r] ?? 0) < l) needed(r, l, out);
   return out;
 }
 const merge = (...all: Record<string, number>[]): Record<string, number> => {

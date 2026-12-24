@@ -1240,7 +1240,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     the note 64, one line each (tests/content/strings.test.ts 'keeps ticket text inside its limits').
     The interface reads tickets through src/ui/ticketdata.ts, which has no DOM, so Node tests check it
     against the rules (tests/rules/ticketdata.test.ts).
-  - *Prompts:* the tutorial's pluck, pour and buy prompts come before the Pass's standing reminder of
+  - *Prompts* (their order replaced by D540): the tutorial's pluck, pour and buy prompts come before the
+    Pass's standing reminder of
     the Supply Locker, which would otherwise hide them for the whole first minute (the shift opens at
     the Pass); each goes as soon as its action has been done once (its counter has moved since it
     printed), while the ticket stays on the rail. The tile prompt can stand for minutes, so it comes
@@ -1271,7 +1272,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     to print (a mutation observer) instead of expecting the rail to stand empty first.
   - *Small tips:* money is shown rounded down to the cent, and the income behind a tip is averaged over
     ten minutes even in the shift's first minutes (D132), so an early tutorial ticket can carry a tip of
-    a fraction of a cent. The check prints it as it would print any amount ("$0.00 tip"), but the
+    a fraction of a cent. The check prints it as it would print any amount ("$0.00 tip"; "no tip" since
+    D540), but the
     wages do not pop "+$0.00": a filled ticket's tip pops only from a cent up, and a smaller one is
     paid quietly. The first-minutes real-input test (toy.lock.spec.ts) caught the "+$0.00" pop.
   - *The compass* hides every mark within 2 m, the ticket target's too: standing in a colour ticket's
@@ -5526,7 +5528,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     key caps), literal mouse names, any value with letters straight after a placeholder (a suffix the other
     language cannot take), and the Turkish "{key} tuşu" forms. No English string changed for length.
   - *Rejected:* a lint rule (the linter has no plugin for this).
-- **D337. In Turkish the key cap takes the verb directly (M6, job M6-12; LOC-003).**
+- **D337. In Turkish the key cap takes the verb directly (M6, job M6-12; LOC-003; replaced by D542).**
   - "{key} basın" and "{key} basılı tutun", not "{key} tuşuna basın", because "Sol tık tuşuna" is wrong for
     a mouse button; the fragment test (D336) enforces it.
 - **D338. The jokes made again in Turkish (M6, job M6-12; LOC-003).**
@@ -6354,7 +6356,8 @@ Numbered, newest last. One or two sentences of reasoning each.
 - **D400. New sights are light, never paint, and the map's news never repaints the map (M6, job M6-21;
   JUICE-003, JUICE-007, JUICE-010, JUICE-011, VER-039).**
   - The gloss wipes, the zone's wipe, the colour wave and the wet trail add bounded light over the glaze and
-    the pieces (finished tiles only 0.22, a zone 0.08, the wave 0.09; times 0.6 with reduce flashing). What
+    the pieces (finished tiles only 0.22, a zone 0.08, the wave 0.09; times 0.6 with reduce flashing; the
+    zone's and the wave's replaced by D543). What
     the honesty tests read is never changed.
   - The trail shines only where the glaze is clean close by (the fill under the cell near the player, the
     cell's count far off), not by D368's half-metre "worked" reading, under which a fresh stroke never
@@ -8779,12 +8782,12 @@ Numbered, newest last. One or two sentences of reasoning each.
     more than a tenth. That would change their rule; one reading is outside it today, the payback of the
     first five minutes on donut 22's second run (4:07 against 2:00), which is the middle one of three
     purchases.
-  - *The twelve levels that never pay stay* (tweezers' speed 3 to 6, multi-pluck 1 to 3, hand premium 1 to
-    5). The brief's own tables ask for them. The reference bought them 180 times over its fifteen runs, 177
-    times on its random fifth with no payback in view, and the card shows no payback then either. All twelve
-    cost $139,870 of a catalog of $814 million. They would pay only if the tweezers earned nearly what the
-    vac does, and each new tool is to open well ahead of the last (D212). They are for orders, stragglers
-    and candy, and `docs/KNOWN_ISSUES.md` names them.
+  - *The twelve levels that never pay stay* (*replaced the same day by D538*; tweezers' speed 3 to 6,
+    multi-pluck 1 to 3, hand premium 1 to 5). The brief's own tables ask for them. The reference bought them
+    180 times over its fifteen runs, 177 times on its random fifth with no payback in view, and the card
+    shows no payback then either. All twelve cost $139,870 of a catalog of $814 million. They would pay only
+    if the tweezers earned nearly what the vac does, and each new tool is to open well ahead of the last
+    (D212). They are for orders, stragglers and candy, and `docs/KNOWN_ISSUES.md` names them.
 - **D537. Seen from high up the donut is strewn with candy far larger than life (M7, job M7-30, first part,
   2026-12-24; ART-001, ART-011, ONB-001; adds to D509 and D516).**
   - *Why.* From the title's camera one pixel takes in some sixty sprinkles, and their mean is a flat colour
@@ -8821,3 +8824,267 @@ Numbered, newest last. One or two sentences of reasoning each.
     static' (Low, High); `tests/e2e/afar.spec.ts` (candy on the title and each zone's colour at four times
     of day, on Low and High; a saved shift's cleared ground bare); `tests/rules/afar.test.ts` (sizes,
     windows, the lattice); `tests/e2e/numbers.spec.ts` (the flight and the title among its scenes).
+- **D538. The tweezers' later levels pay a player who plucks (M7, final review A, 2026-12-24; TOOL-004,
+  ECO-012, PACE-057; replaces what D536 says of the twelve levels; beside D198, D212 and D239).**
+  - *The finding.* Twelve levels (the tweezers' speed 3 to 6, multi-pluck 1 to 3, the hand premium 1 to 5)
+    brought the reference player nothing. It bought them 180 times over its fifteen runs, 177 times on its
+    random fifth, and nothing judged them. For a player who does nothing but pluck, three of them paid back
+    in 59 to 231 minutes, and the tweezers so used earned 7 to 20% of what the tool of the time earns. The
+    brief: the premium is there "so the first tool stays worth picking up for the whole run", and "an item
+    nobody buys is filler".
+  - *Why.* The premium went from 1.5 to 4 times while the other tools grew by hundreds of times. Lower
+    prices alone do not help: a cheaper level is bought sooner, when it brings less.
+  - *Now* the premium goes to 3, 5, 8, 12 and 16 times (2 to 4 before), and the levels open one after
+    another, each when there is something for it to multiply. Speed 3 to 6 wait for premium 1, premium 2,
+    multi-pluck 1 and multi-pluck 3. Premium 1 waits for speed 2 (speed 3 before), premium 4 and 5 for the
+    certificates of zones 6 and 7. Five prices moved: premium 1 from $250 to $150, premium 4 from $20,000 to
+    $80,000, premium 5 from $30,000 to $250,000, speed 4 from $2,300 to $1,200, speed 6 from $25,000 to
+    $30,000. The twelve cost $423,670 together, of a catalog of $813.6 million.
+  - *In the table* a level can need something of its own (`needsFrom` in `src/content/catalog.ts`,
+    `missingNeed` in `src/sim/catalog.ts`). The card names what is missing, as it does for a first level.
+  - *What it comes to.* Without a pause and in the best paid zone open, plucking earns at most 86% of what
+    the player's best tool earns (at 1:40), 62% at 2:00, 40 to 50% from 2:30 to 3:30, and 13 to 20% at the
+    end; before, about a quarter of that. The tweezers are worth picking up and never the best tool.
+  - *How they are judged.* A new gated band, `payback.plucking`: each of these levels, at the moment the
+    reference buys it, by what it brings a player who plucks, against three times the median payback of its
+    half hour, as every level is. One bought so late that it pays back in under 20 seconds is counted and
+    told, not judged: the 20 seconds guard against a price that is too low for its hour, and here only the
+    hour is late. The model players still pluck for orders only, so to them the card shows no payback; it
+    shows one to a player who has plucked in the last two minutes, as it did (D198).
+  - *The house rule "Handmade chains"* paid a chain set off with the tweezers as if every piece were
+    hand-plucked. At sixteen times that would have made one candy vein worth more than all the work around
+    it. It is a plain three times now.
+  - *How the prices were chosen.* The rule was written down first: no outlier in the first hour, then every
+    gated band on two draws of three on every donut. Ten tables were played by the reference through fifteen
+    whole shifts each, and four more through the first hour. Two met every band of the reference's; the
+    first of them failed the short test that holds the house donut's first 62 minutes to every band by
+    itself (`tests/tools/yardstick.test.ts`), and this is the second.
+  - *One late price followed.* Those trials had left out the player who always buys the best payback. The
+    whole matrix then found it waiting 4:15 between two purchases on the house donut (3:50 before; the limit
+    is 4:00): one gated band missed. Three small changes were played by both players: the suction posts'
+    last level at $7.5 million (8.5 before), the hopper's sixth at $7.5 million (8.5), or both. All three
+    met every band; the first was taken because it leaves the fewest misses in single runs (7, against 9 and
+    8), by a rule set before they were played. On the whole matrix every gated band is met on every donut
+    (157 runs, 2,633 s beside other work), with that player's longest wait at 3:57.
+  - *Because seventeen tables were tried*, twenty donuts no price was fitted to were played with the one
+    chosen: `docs/KNOWN_ISSUES.md`, section 5.
+  - *The Fan Remote stays at 66% cleared.* The review's fourth finding is that the removal rate falls in
+    single runs late in the shift. Tried on the prices before this decision: on offer at 62% or at 60%, 12
+    and 13 of the fifteen runs miss the removal rate's rise (11 at 66%), 9 and 9 the payback medians' (8),
+    and 6 and 8 another band (4); the worst fall is 21.7% and 16.1% (15.0%). With the prices of today the
+    worst is 12.6%.
+  - *The browser tests.* With these prices the reference's shift ends at the chute, 4 m from the last
+    sprinkle; at four hours none of its inlets stands in zone 8; at two hours none is left to put down, and
+    a pluck comes at another moment. Every browser test that stages the last sprinkle took the first for
+    granted (the ending, the Staff Party Fund, the title with a finished shift, the strict shader test and
+    more), and so did the gallery's picture of it; the ride from pale to dark frosting and the caps at
+    late-game rates took the second; two scenes of the strict shader test the third. They stage it
+    themselves now (D464; `rideHome`, `OFF_THE_PASS` and the views of zone 2 in `tests/e2e/stage.ts`). So do
+    two that the rules of today moved: the certificate on credit is bought with the new zone in sight
+    (D543), and the test of the production build turns to the Time Clock before it expects its prompt
+    (D540).
+  - *Rejected:* new prices without the order of opening; a premium that opens at once (multi-pluck and speed
+    then pay back in seconds or in hours, by when they are bought); model players that pluck for pay (that
+    would fit the yardstick to the table).
+  - *Held by* `tests/tools/yardstick.test.ts` (two tests on `payback.plucking`),
+    `tests/rules/economy.test.ts` 'offers a later level only once what it needs is owned (D538)' and 'can
+    always be bought out: whatever is on offer leads to every level there is', `tests/rules/candy.test.ts`
+    'handChains: ...', and the balance matrix.
+- **D539. In a short window the whole title is in sight, with a shift to go on with (M7, 2026-12-24;
+  ONB-006, CMF-032; adds to D516).**
+  - *The fault.* The matrix's pictures showed it, its checks did not: a page that scrolls passes them. With
+    a shift saved the title was taller than the window at 1280 x 720 (by 50 px in English), at 1366 x 650
+    (120 px), at 1536 x 730 (40 px) and a little at 1366 x 768. With the gamepad's line about the sound it
+    was at 1280 x 800 and 1920 x 950 too. The buttons of the time card, Continue among them, were cut or out
+    of sight on the first picture of the game. The second final reviewer found the other half: up to 770 px
+    high, "Time cards" and the language buttons lay over the line that says what the graphics were set to,
+    which was given no room of its own.
+  - *Now* the two lines the title says by itself, about the sound and about the graphics, stand one under
+    the other in the upper right corner in windows over 60 rem wide and take no room from the page; in
+    narrower ones they stand under the menu and take theirs. The card of the shift is wider than the empty
+    ones, and everything on the cards stands closer in windows up to 92 rem wide, so that a card's buttons
+    are one row or two in both languages; in short windows the name of the game stands on one line, and in
+    very short ones no place is kept for a note that is not there. A finished shift's card leaves out "Zones
+    open", which is always ten of ten, and so has room for its fifth button. A slot in trouble (its save
+    damaged or from another version, or a failed one kept aside in it) says so in a note and has up to six
+    buttons: its card is the widest, and the name stands on one line in a window of any height, so that all
+    that can be done about it is in sight. In Turkish the last line of a card is "Son kayıt" (last save),
+    where "Son kart basma" left too little room beside it for the longest line, a shift a minute old.
+  - *The donut stands on the cards,* however tall they are. The camera was composed for empty slots (D516),
+    and with three shifts saved the cards lay over the donut's front by up to 18.6% of the window's height.
+    Now it asks how high the cards before the donut reach (`cardsAt` in `src/ui/title.ts`, `titleCamera` in
+    `src/render/titleshot.ts`) and moves back and down by so much. They cover at most 1.8% of the window's
+    height; at 1280 x 800, by the tall card of a finished shift at the left, 3.3%.
+  - *Measured* at nine window sizes from 1280 x 720 to 3440 x 1440, in English and Turkish, with and without
+    the line: one shift, three shifts, a finished one alone and beside others, and beside two shifts a
+    damaged save (80 px too tall before), one from another version, a failed one kept aside, and that in a
+    finished shift's slot: all stand in sight. Only the made-up longer language still scrolls, by 45 to 133
+    px at five sizes. The two lines lie on nothing at thirteen sizes down to 800 x 600, with no shift, one
+    and three.
+  - *Rejected:* smaller type (the brief: 16 px, at every window size); cards beside the menu (they would
+    cover the donut).
+  - *Held by* `tests/e2e/title.spec.ts` 'with a shift to go on with, everything on the title stands in the
+    window: ...' and 'and so with a finished shift, whose card has one button more, by itself and beside two
+    others' and 'and so with a slot in trouble, whose card is wider than the others: ...' and 'what the
+    title says by itself, that the sound waits and what the graphics were set to, lies on nothing: ...' (the
+    first with three shifts in it, one of them a minute old), and `tests/rules/titleshot.test.ts` 'stands
+    the whole donut on the time cards however tall they are, the customer still behind it (the cards of
+    saved shifts; D539)'.
+- **D540. At the Pass the tutorial's line goes before what Interact would open there (M7, final review B,
+  2026-12-24; ONB-003, ECO-032; replaces D138's order of prompts and its "$0.00 tip").**
+  - *The finding.* The first four tickets teach the loop, each "with a one-line prompt that disappears once
+    the action has been done". There is one prompt line, and what Interact would open went before the
+    tutorial's. The reach of the Pass's props covers nearly all of it, so a new player who poured at the
+    chute and stood there read "E Lost & Found", and never that Tab opens the Supply Locker: the line that
+    teaches buying was taken at the very place where it is due.
+  - *Now* the tutorial's line goes first at the Pass, unless the player looks at the prop that would answer:
+    ahead, and within half a metre of the line of sight (`looked` in `src/app/interact.ts`, `tutorialFirst`
+    in `src/ui/ticketdata.ts`). Interact itself does what it did: the nearest prop answers, wherever the
+    eyes are. The Supply Locker's own prompt still stands there while its ticket waits, as it names the key
+    under the hand. The tile's line can stand for minutes, so it alone gives way to a free inlet or colony
+    to put down.
+  - *Seen* on the reviewer's own path, played again in both languages: the pluck line at the start, the pour
+    line all the way to the chute, and then the line about the Supply Locker for as long as the player
+    stands there, in seven of eight directions. In the eighth, eyes on the shelf, it is the shelf's.
+  - *The hint on how to look and pluck* came back from under the first star's with the time it had left,
+    twenty sprinkles after the player had shown that they knew. It goes for good with the first pluck or
+    stroke. Where the browser gives no pointer lock, the line that says to drag keeps its time, and does not
+    come back either.
+  - *A tip under a cent* prints as "no tip". The second ticket of the game promised a "$0.00 tip", since its
+    tip is worked out from next to no income and money is rounded down to the cent (`aCentOrMore` in
+    `src/i18n/format.ts`). It is still paid.
+  - *Rejected:* the tutorial's line before a prop that is looked at. It was tried first: in front of the
+    shelf, eyes on it, nothing said what it was, and the browser test that walks up to it in a new shift
+    failed.
+  - *Held by* `tests/e2e/tickets.spec.ts` "the tutorial's lines lead at the Pass, where some prop is in
+    reach nearly everywhere: ...", `tests/e2e/gamepad.spec.ts` "how to look and pluck is said once: ...",
+    `tests/rules/ticketdata.test.ts` and `tests/rules/interact.test.ts`.
+- **D541. A joke in the shop fits its line: 50 characters (M7, final review B, 2026-12-24; LOC-009; adds to
+  D334).**
+  - The brief gives an item's flavour line one line. D334 counted 64 characters, and the shop's column holds
+    50 of its type at the design size (481 px at 1280 x 800), so nine English and two Turkish jokes broke in
+    two. They were written again, shorter, and the test's limit for the shop is 50. Measured in the live
+    card: all 62 in each language stand on one line.
+  - The house rules, the finds and the plaques keep 64. Their cards differ in width, and the brief's
+    sentence is about an item.
+- **D542. In Turkish a key is pressed "tuşuna", and held as it stands (M7, final review B, 2026-12-24;
+  LOC-003; replaces D337).**
+  - "Basmak" takes its object in the dative, so "[H] basın" lacks its case. D337 had chosen it because "Sol
+    tık tuşuna" is wrong for a mouse button. None of the prompts that say it names a mouse button by
+    default: they are the Handbook's, the Supply Locker's, the fan's, the tube's, the zipline's and the
+    gamepad's. So: "{key} tuşuna basın", but "{key} basılı tutun", whose verb takes a bare object.
+  - The house rule on the early Last Call lacked its suffixes too. It is worded so that none is needed after
+    a number (D336).
+  - *Held by* `tests/content/fragments.test.ts` 'presses a key in Turkish with the case its verb takes:
+    "{key} tuşuna basın", but "{key} basılı tutun"'. No native speaker has read them yet (D338).
+- **D543. The colour wave over a new zone waits until it can be seen, and is bright enough to see (M7, final
+  review B, 2026-12-24; JUICE-010, JUICE-011, JUICE-017; replaces D400's strengths for the two lights that
+  roll over a zone).**
+  - *The finding.* A certificate is bought in the Supply Locker, so its wave rolled behind the open catalog,
+    and it was over 2.4 seconds later. With nothing in the way it changed 1 to 2% of the picture. The brief
+    wants "a colour wave rolls once across the new zone".
+  - *Now it waits* while anything stands before the view (a screen, the card that asks for a click, the
+    inside of a tube) and until its zone fills an eighth of the picture: 24 lines of sight, four a frame,
+    each asked which zone it meets (`src/render/sight.ts`). From the Pass 76% of zone 2's tiles face the
+    player, but only 14 to 23% of the tiles of zones 4 to 7, so a wave that started as the catalog closed
+    would often have rolled out of sight. Waves of certificates bought together roll one after the other.
+    The gloss of a finished zone waits for screens only. A wave still waiting when the game is closed is not
+    kept.
+  - *It starts where the player stands.* The first 12 m take 0.8 s, and it goes faster from there, so that
+    the eye can follow it; what it passes stays lit for a third of a second.
+  - *Its light:* the wave 0.30 and a finished zone's gloss 0.24 (0.09 and 0.08 before). With "Reduce
+    flashing" they are 0.054 and 0.043, no more than before. A finished tile's gloss is as it was.
+  - *Measured* 2.5 m before each border on High, as the share of the picture that changes by more than 6 of
+    255 levels at the strongest moment: 24% over zone 2, 29% over 3, 32% over 5, 38% over 8 and 34% over 10,
+    from 0.18 s after the locker is closed until 2.7 to 4.0 s after that. With "Reduce flashing" it is 8%
+    over zone 2 and 12% over zone 5. Without a wave it is 0.1 to 0.3%. From the Pass zone 2's wave starts at
+    once and changes 4.9%; those of zones 3 and 4 wait until the player has come to where the zone can be
+    seen.
+  - *Flashes:* with "Reduce flashing" off, the share of the view that swings together is 7.5% when a zone is
+    certified (1.3 before) and 15.0% when one is finished (13.8); the largest of all moments is Last Call's,
+    32.5%, and none swings more than once in a second. With it on, the wave is 2.3%, and no ten-degree field
+    sees more than two flashes in a second (the brief allows three).
+  - *Held by* `tests/rules/wave.test.ts` (eight tests), `tests/rules/wipes.test.ts`, and
+    `tests/e2e/juice.spec.ts` 'a certificate bought behind the Supply Locker: its wave waits until the
+    locker is closed and the new zone is in sight, rolls once, and can be seen'.
+- **D544. What Interact opened at the Pass, Interact closes (M7, final review B, 2026-12-24; UI-020).**
+  - The Supply Locker, the order tickets and the Time Clock opened with E and did not close with it; the
+    shelf, the board and the plaques did. The brief asks it of the catalog and the map: closing one "with
+    the key that opened it returns straight to play". Now all six close with it, on the keyboard.
+  - On a gamepad Interact is the A button, which presses what is chosen on a screen; there B closes, as it
+    did.
+  - *Held by* `tests/e2e/waysout.spec.ts` 'what Interact opened at the Pass, Interact closes: ...'.
+- **D545. In a window too narrow for three columns the heads-up display stands in two (M7, final review B,
+  2026-12-24; CMF-030, CMF-032, OOS-015, UI-015; adds to D348).**
+  - *The finding.* The display kept its three blocks at the top side by side, and in a window under 815 px
+    the counter lay over the active ticket. The brief: "The layout must not break on small windows, but
+    phones are not a target."
+  - *Now*, up to 53.25 rem wide (852 px at 100% text size, 1,278 px at 150%), there are two columns: the
+    counter, the compass under it and the tickets under that at the left; the wages at the right. The prompt
+    and the hint stand over the two tags at the foot, as wide as the window. The dowsing fork's gauge and
+    the stat that flashes after a purchase take the tool card's place while they are up. In a window that is
+    short as well (37 rem) one ticket shows; the others are on their screen.
+  - From 853 px on the counter is at the top centre, as the brief has it, and so it is in the design window
+    at 150%. Up to 55 rem the two side columns are a third of a rem narrower, which keeps the counter clear
+    of them.
+  - *Measured* with everything up at once, in both languages: 900, 866, 856, 852, 800, 704 and 683 px wide
+    at 100%, and 1,280, 1,100 and 1,024 px wide at 150%: nothing lies on anything, with 12 to 16 pieces up
+    in each. At 640 x 480 the first minute and the four-hour shift stand clear; everything the display can
+    say at the same moment does not fit there, and is not claimed.
+  - *Rejected:* a smaller counter or smaller type (the brief: a small window "does not shrink").
+  - *Held by* `tests/e2e/hudlayout.spec.ts` 'in a window too narrow for three columns ...' (five tests) and
+    'in a window hardly wide enough for its three columns, 856 x 600'.
+- **D546. A row of the Supply Locker says what is so after every purchase (M7, final review B, 2026-12-24;
+  ECO-018, ECO-020).**
+  - *The finding.* A row was written again only when its own state, level, price or worth changed. But what
+    it still needs, and a value that several items share (the pouch), change with other purchases. So with
+    the first upgrade bought the brush still said "Needs Quicker Fingers", when it needed Apron Pockets, for
+    as long as the page was open.
+  - *Now* every row is also written again whenever a level, a house rule or a find is had that was not
+    before, or a share of the donut is reached that it waits for (`standingOf` in `src/ui/values.ts`: one
+    number over all three, made without a new object). The other screens write themselves anew each time
+    they open.
+  - *Rejected:* the words themselves in the row's key, as the review proposed: they would be made for some
+    60 rows in every frame.
+  - *Held by* `tests/rules/uilogic.test.ts` 'are drawn again after every level bought of any item, every
+    house rule taken or put back and every find picked up (D546)', and `tests/e2e/locker.spec.ts` 'a row
+    says what is so after every purchase, its own or another item's: ...', which buys the way to the
+    Backpack Hopper, thirty levels in the order they open, and reads every row of every page after each.
+- **D547. The press that opens a menu chooses nothing in it, on the gamepad or with a key (M7, 2026-12-24;
+  CMF-010, TECH-015).**
+  - *The fault,* found by the test written for D544. The pad's A is both "Interact" at work and "press what
+    is chosen" in a menu, and one press did both. It opened the Supply Locker and bought the row chosen
+    there; at the ticket rail it swapped the first order away; at the board it took or put back the first
+    house rule. The Time Clock opened and closed in the same frame, so that it could not be opened on the
+    pad at all, and so did the map at a tube's mouth.
+  - *Now* what is pressed in a frame goes to a menu only if a menu was open when the frame began
+    (`Input.poll` in `src/platform/input.ts`). The next press is the first that counts there. A stick still
+    held forward from walking up to the locker went on up its rows and left another one chosen: it now moves
+    nothing in a menu until it is let go.
+  - *With a key too.* A player who binds Interact to Enter had the same: the press that opened the locker
+    bought the chosen row. And in the menus Enter, bound to anything at work, no longer pressed what was
+    chosen, though the foot of the screens names it. Now a key press that opens a menu goes no further, and
+    in a menu Enter presses, whatever it does at work. At the clock, the shelf and the plaques nothing is
+    chosen with it: there it closes, as their foot says. And where it is a screen's own key (the locker's,
+    the map's, the tickets', the handbook's) or Pause it keeps that work.
+  - *Why no test had seen it:* the tests of the pad in the menus had opened each screen through a hook and
+    not with the button, and no test had bound Enter.
+  - *Held by* `tests/e2e/gamepad.spec.ts` 'the press of A that opens something chooses nothing in it, nor
+    does the stick still held from walking there: ...', which failed at the locker, the rail, the board and
+    the clock before the change, and `tests/e2e/waysout.spec.ts` 'with Interact bound to Enter, the press
+    that opens something at the Pass chooses nothing in it, and there Enter presses what is chosen, ...',
+    which failed at the locker, the rail and the board.
+- **D548. The rate panel stays in its column, in Turkish too (M7, final review B, 2026-12-24; CMF-030,
+  LOC-001).**
+  - *The finding.* The panel that says who removes how much was 17.3 to 19.5 rem wide in Turkish, in a
+    column of 16.5. At 115 to 145% text size the compass lay over its corner, and a long hint line ran into
+    it at 100% in the design window as well (that second half came out when the test below was run on the
+    old build).
+  - *Now* the busbots are called "Komiler" there, the one noun the shop and the handbook use for them too;
+    money from $1,000 a minute on is written without its cents (`fmtMoneyShort`); and the gaps, the letters
+    and the edges stand a little closer. The widest it was measured is 15.07 rem in English and 16.48 in
+    Turkish, four hours in.
+  - *Rejected:* smaller type (the brief: "shorten the string rather than shrinking the font"), and a compass
+    that ends where the panel begins, which would not have helped the hint line.
+  - *Held by* `tests/e2e/hudlayout.spec.ts` 'at every text size from 80 to 150% in steps of five, in both
+    languages, what is up for long keeps apart, ...', in two windows, and `tests/rules/format.test.ts`.

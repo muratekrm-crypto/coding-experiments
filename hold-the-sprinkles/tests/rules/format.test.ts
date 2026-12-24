@@ -2,7 +2,7 @@
 // shows more sprinkles cleared or more money than the player has.
 
 import { describe, expect, it } from 'vitest';
-import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtMoneyExact, fmtPercentNumber, fmtPrice, fmtShareNumber, moneyStep, upper } from '../../src/i18n/format.ts';
+import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtMoneyExact, fmtMoneyShort, fmtPercentNumber, fmtPrice, fmtShareNumber, moneyStep, upper } from '../../src/i18n/format.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 
 const CENT = 1_000; // mc
@@ -47,6 +47,11 @@ describe('number formatting', () => {
     expect(fmtMoney(123_456 * CENT + 999, 'en')).toBe('$1,234.56');
     expect(fmtMoney(123_456 * CENT, 'tr')).toBe('$1.234,56');
     expect(fmtMoney(999_999 * CENT, 'en')).toBe('$9,999.99');
+    // the rate panel's: no cents from $1,000 on (D548)
+    expect(fmtMoneyShort(99_999 * CENT + 999, 'en')).toBe('$999.99');
+    expect(fmtMoneyShort(100_000 * CENT, 'en')).toBe('$1,000');
+    expect(fmtMoneyShort(247_338 * CENT, 'tr')).toBe('$2.473');
+    for (const mc of [0, 12_345 * CENT, 1_234_567 * CENT, 125_000_000 * CENT]) expect(fmtMoneyShort(mc, 'tr')).toBe(fmtMoney(mc, 'tr'));
     expect(fmtMoney(1_234_567 * CENT, 'en')).toBe('$12.3K');
     expect(fmtMoney(1_234_567 * CENT, 'tr')).toBe('$12,3K');
     expect(fmtMoney(125_000_000 * CENT, 'en')).toBe('$1.25M');

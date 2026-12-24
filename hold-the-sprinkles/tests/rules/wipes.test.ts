@@ -110,7 +110,7 @@ describe("the tiles' wipes", () => {
     const bands = new Uint8Array(TILES);
     for (let t = 0; t < TILES; t++) bands[t] = 1 + ((t >> TU_SHIFT) % 10);
     const sh = new Sheens();
-    for (let z = 1; z <= 10; z++) sh.roll(SHEEN_ZONE, z, u, v);
+    for (let z = 1; z <= 10; z++) sh.roll(SHEEN_ZONE, z);
     sh.update(1 / 30, u, v, bands);
     expect(sh.active().zone).toBe(FEEDBACK_CAPS.sheens);
     expect(sh.fired.zone).toBe(FEEDBACK_CAPS.sheens);

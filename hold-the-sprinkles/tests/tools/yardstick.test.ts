@@ -42,8 +42,9 @@ import {
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { NEVER_SECS } from '../../tools/balance/design.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
+import { Policy, incomeRate, openItems, paysPlucking, pluckingPay, policyPayback } from '../../tools/balance/policies.ts';
 import { runModel, worldOf, type Opening, type RunResult, type Sample } from '../../tools/balance/sim-run.ts';
+import { newSim, own } from '../rules/helpers.ts';
 
 describe('the model players are the brief\'s fixed yardstick', () => {
   it('steady active (the reference): tickets that lie in the area being worked, the fork when a find is within about 60 m', () => {
@@ -435,7 +436,7 @@ describe('the band limits are the brief\'s', () => {
     expect(of('none')).toEqual(CATALOG.filter((c) => c.kind === 'convenience' || c.kind === 'cert').map((c) => c.id));
     type Buy = RunResult['purchases'][number];
     const buy = (item: string, level: number, payback: number | null, why: Buy['why'] = 'best', saves: number | null = null): Buy => ({
-      ...base.purchases[0], item, level, tick: 10 * 3600, payback, saves, why,
+      ...base.purchases[0], item, level, tick: 10 * 3600, payback, saves, plucking: null, why,
     });
     const r: RunResult = {
       ...base,
@@ -483,6 +484,7 @@ describe('the band limits are the brief\'s', () => {
       tick: Math.round(t * 60),
       payback: s,
       saves: null,
+      plucking: null,
       why,
     });
     /** One judged level a half hour, ten minutes in, paying back in `mins[h]` minutes (null: none that half hour). */
@@ -647,6 +649,42 @@ describe('the band limits are the brief\'s', () => {
       const long: RunResult = { ...base, purchases: [at(600, 600), at(900, NEVER_SECS, 'tweezers.speed', 'best', 4)] };
       expect(paybacks(long).map((p) => `${p.item} ${p.level}`)).toEqual(['brush.radius 1', 'tweezers.speed 4']);
       expect(paybacks(long, 'unseen')).toEqual([]);
+    });
+
+    it("payback.plucking: the tweezers' own levels, bought with no payback in view, are judged by what they pay a player who plucks (D538)", () => {
+      // two half hours, medians 10 and 20 minutes, and a level of the tweezers' own bought in the second
+      const run = (plucking: number, payback: number | null = Infinity, secs = 3600, t = 2400): RunResult => ({
+        ...base,
+        secs,
+        purchases: [at(300, 600), at(2100, 1200), at(2700, 1200), { ...at(t, payback, 'tweezers.multi', 'random', 2), plucking }],
+      });
+      expect(gate(run(3600), 'payback.plucking')).toBe(true);
+      expect(valueOf(run(3600), 'payback.plucking')).toBe('0 of 1; the slowest tweezers.multi 2 at 40:00 60:00, 3.0x');
+      expect(gate(run(3601), 'payback.plucking')).toBe(false);
+      expect(valueOf(run(4200), 'payback.plucking')).toBe('1 of 1: tweezers.multi 2 at 40:00 70:00, 3.5x');
+      // one bought an hour after it opened pays back in seconds: told, and no fault of its price
+      expect(gate(run(19), 'payback.plucking')).toBe(true);
+      expect(valueOf(run(19), 'payback.plucking')).toBe('0 of 1; the slowest tweezers.multi 2 at 40:00 0:19, 0.0x; under 20 s tweezers.multi 2 at 40:00 0:19, 0.0x');
+      expect(valueOf(run(20), 'payback.plucking')).toBe('0 of 1; the slowest tweezers.multi 2 at 40:00 0:20, 0.0x');
+      // with a payback in view, or no estimate, it is payback.outliers' or nobody's
+      expect(valueOf(run(9000, 1200), 'payback.plucking')).toBe('0 of 0');
+      expect(valueOf(run(9000, null), 'payback.plucking')).toBe('0 of 0');
+      // only in a half hour the run covers in full (D108), and only levels of the tweezers' own
+      expect(valueOf(run(9000, Infinity, 3500), 'payback.plucking')).toBe('0 of 0');
+      const other: RunResult = { ...base, secs: 3600, purchases: [at(2100, 1200), at(2400, Infinity, 'vac.cone', 'random')] };
+      expect(valueOf(other, 'payback.plucking')).toBe('0 of 0');
+    });
+
+    it("the payback of a tweezers' level is what a player who plucks without a pause earns more by, in the best paid certified zone (D538)", () => {
+      expect(CATALOG.filter((c) => paysPlucking(c.stat)).map((c) => c.id)).toEqual(['tweezers.speed', 'tweezers.multi', 'paper.premium']);
+      const sim = newSim();
+      own(sim, { 'paper.cert': 3, 'tweezers.speed': 3, 'paper.premium': 1 });
+      const zone = [1, 2, 3, 4].reduce((a, z) => (sim.valHand[z] > sim.valHand[a] ? z : a));
+      expect(pluckingPay(sim)).toBe(sim.d.pluckRate * sim.valHand[zone]);
+      own(sim, { 'tweezers.multi': 2 });
+      expect(pluckingPay(sim)).toBe(sim.d.pluckRate * 3 * sim.valHand[zone]);
+      // what it comes to in the hand: a minute of plucking pays that much, within the odd miss
+      expect(base.purchases.every((p) => (p.plucking !== null) === paysPlucking(CATALOG.find((c) => c.id === p.item)!.stat))).toBe(true);
     });
 
     it('payback.time: the time savers are shown for the repricing and never gated, whatever they save or their payback reads', () => {

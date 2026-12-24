@@ -93,7 +93,7 @@ export interface MapHost {
   glyph(a: Action): string;
   /** The label of a key by its position code ('key:KeyR'), from the keyboard's own layout. */
   codeLabel(code: string): string;
-  /** True when a binding code ('key:KeyE') is bound to Interact. */
+  /** True when a binding code ('key:KeyE') is bound to Interact and arrives as that action here (Enter does not, D547). */
   interactKey(code: string): boolean;
   /** An action's analog value in the menu context, 0..1 (moves the cursor). */
   value(a: Action): number;

@@ -236,6 +236,82 @@ function heldPace(at: readonly number[], n: number): void {
   }
 }
 
+/**
+ * A way from the first purchase of a shift to Instant Deposit and the Backpack Hopper, on which rows hang on one another in
+ * every way there is: the levels one still needs of others, and the pouch that three items share.
+ */
+const BOUGHT = (
+  'tweezers.speed carry.apron brush.unlock tweezers.speed tweezers.snap carry.apron carry.funnel carry.funnel carry.apron brush.radius ' +
+  'brush.radius carry.apron legs.walk paper.raise carry.apron carry.tub paper.cert brush.radius brush.radius carry.tub ' +
+  'carry.intake carry.intake carry.tub carry.intake carry.funnel carry.intake carry.funnel carry.tub scraper.unlock carry.funnel ' +
+  'carry.instant carry.tub carry.hopper'
+).split(' ');
+
+test("a row says what is so after every purchase, its own or another item's: what it still needs, and what the pouch holds that three items share (D546)", async ({ page }) => {
+  test.setTimeout(240_000);
+  await atTheLocker(page, 'h.grant(1e12);');
+  const catalog = page.locator('.screen.catalog');
+  // the first thing a new player buys is the first thing that the brush, a row further down, needs
+  const brush = catalog.locator('[data-item="brush.unlock"] .cat-needs-text');
+  await expect(brush).toHaveText('Needs Quicker Fingers, level 1');
+  await catalog.locator('[data-item="tweezers.speed"] .cat-buy').click();
+  await page.evaluate(() => window.__hts!.advance(0.05, 60));
+  await expect(brush).toHaveText('Needs Apron Pockets, level 1');
+  // and what some wait for is a share of the donut: once it is reached, the row says what it needs besides (a page shows
+  // two locked rows of a group at most, so the rows of pay that stand before the premium are opened first)
+  await page.evaluate(() => {
+    for (const item of ['carry.apron', 'brush.unlock', 'brush.radius', 'paper.cert', 'paper.cert', 'paper.cert'])
+      if (!window.__hts!.command({ t: 'buy', item })) throw new Error(item + ' was not bought');
+  });
+  await catalog.locator('.menu-tab[data-branch="paperwork"]').click();
+  const premium = catalog.locator('[data-item="paper.premium"] .cat-needs-text');
+  await page.evaluate(() => window.__hts!.advance(0.05, 60));
+  await expect(premium).toHaveText('Arrives when 0.2% of the donut is clear');
+  await page.evaluate(() => {
+    window.__hts!.crewRemove(70_000);
+    window.__hts!.advance(0.05, 60);
+  });
+  await expect(premium).toHaveText('Needs Quicker Fingers, level 2');
+
+  // and so on: after every purchase each row on every page as it stands, and as it reads once it is written anew (the language changed and back)
+  const said = await page.evaluate((order) => {
+    const h = window.__hts!;
+    const root = document.querySelector('.screen.catalog')!;
+    const words = (e: Element | null): string => (e ? [...e.childNodes].map((n) => n.textContent).join(' ').trim() : '');
+    const rows = (): Record<string, string> => {
+      const all: Record<string, string> = {};
+      for (const tab of root.querySelectorAll<HTMLElement>('.menu-tab')) {
+        if (!tab.checkVisibility()) continue;
+        tab.click();
+        h.advance(0.02, 60);
+        for (const row of root.querySelectorAll<HTMLElement>('.cat-row')) {
+          if (row.checkVisibility()) all[row.dataset.item!] = ['.cat-values', '.cat-needs-text', '.cat-price'].map((of) => words(row.querySelector(of))).join(' | ');
+        }
+      }
+      return all;
+    };
+    const wrong: string[] = [];
+    let read = 0;
+    rows();
+    for (const id of order) {
+      if (!h.command({ t: 'buy', item: id })) wrong.push(`${id} was not bought`);
+      const stands = rows();
+      h.locale('tr');
+      h.locale('en');
+      for (const [item, is] of Object.entries(rows())) {
+        read++;
+        if (stands[item] !== is) wrong.push(`after ${id}, ${item} says "${stands[item]}", and it is "${is}"`);
+      }
+    }
+    return { wrong, read, last: rows() };
+  }, BOUGHT.slice(3));
+  expect(said.wrong).toEqual([]);
+  expect(said.read, 'rows read').toBeGreaterThan(400);
+  expect(said.last['carry.apron'].split(' | ')[0], "the apron's row, bought out: the pouch with the tub and the hopper in it").toBe(
+    said.last['carry.tub'].split(' | ')[0],
+  );
+});
+
 test('held to buy again: a mouse button or Enter held buys again after 0.35 s, then every 0.12 s, and stops quietly when the wages run out; the page and its scroll are kept when the locker is closed and opened', async ({ page }) => {
   test.setTimeout(480_000);
   // wages for the apron's first four levels and the funnel's first three, and no more: neither's next level

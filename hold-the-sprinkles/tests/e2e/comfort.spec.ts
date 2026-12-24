@@ -16,7 +16,7 @@ import { TOOL_TUNING } from '../../src/content/tools.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { CONFETTI_START } from '../../src/render/party.ts';
 import { verticalFov } from '../../src/render/renderer.ts';
-import { EYE_HEIGHT, R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TU, TU_SHIFT, TV, V_MAX } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 import { FLASHES_PER_SECOND, FlashMeter, FullScreenMeter } from '../../tools/flash.ts';
 import { decodePng } from '../../tools/png.ts';
@@ -1258,18 +1258,41 @@ test('reduce flashing: a ride down the tube holds to three flashes a second, fro
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   for (const calm of [true, false]) {
-    // the fourth hour: from the inlet in zone 8 (coconut, on pale green) to the one in zone 10 (gilded, the darkest)
-    await page.evaluate((calm) => {
-      const h = window.__hts!;
-      h.freeze(true);
-      h.overlay('none');
-      h.settings({ reduceFlashing: calm });
-      h.fixture('4h');
-      const at = h.inletsAt()[7];
-      h.teleport(at[0], at[1] + 0.02);
-      h.look(2.2, -0.15);
-      h.advance(1, 10);
-    }, calm);
+    // the fourth hour: from an inlet in zone 8 (coconut, on pale green) to one in zone 10 (gilded, the darkest). The
+    // reference puts its inlets where its work is, so one of them is moved to zone 8, as from the map
+    await page.evaluate(
+      ([calm, code]) => {
+        const h = window.__hts!;
+        h.freeze(true);
+        h.overlay('none');
+        h.settings({ reduceFlashing: calm as boolean });
+        h.fixture('4h');
+        new Function('h', code as string)(h);
+        h.look(2.2, -0.15);
+        h.advance(1, 10);
+      },
+      [
+        calm,
+        `const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
+        const mid = (i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}];
+        const zone = ([u, v]) => all[(Math.floor(u / (8 * ${DU})) & ${TU - 1}) | (Math.floor((v + ${V_MAX}) / (8 * ${DV})) << ${TU_SHIFT})][3];
+        const inlets = h.inletsAt();
+        const to = inlets.findIndex((at) => zone(at) === 10);
+        if (to < 0) throw new Error('no inlet in zone 10 at four hours');
+        // well inside the zone (three tiles from its borders), as near the crown as it goes
+        const deep = (i) => {
+          for (let j = (i >> ${TU_SHIFT}) - 3; j <= (i >> ${TU_SHIFT}) + 3; j++)
+            for (let k = i - 3; k <= i + 3; k++) if (j < 0 || j >= ${TV} || all[(j << ${TU_SHIFT}) | (k & ${TU - 1})][3] !== 8) return false;
+          return true;
+        };
+        const spots = all.flatMap((t, i) => (t[3] === 8 && deep(i) ? [mid(i)] : [])).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
+        const from = inlets.findIndex((at, i) => at[2] === 1 && i !== to);
+        if (!spots.some(([u, v]) => h.command({ t: 'move', kind: 'inlet', index: from, u, v }))) throw new Error('no place for an inlet in zone 8');
+        window.__to = to;
+        const at = h.inletsAt()[from];
+        h.teleport(at[0], at[1] + 0.02);`,
+      ] as const,
+    );
     const fields = new FlashMeter(1024, 768, 60);
     const whole = new FullScreenMeter(1024, 768, 60);
     const zones = [0, 0];
@@ -1277,7 +1300,7 @@ test('reduce flashing: a ride down the tube holds to three flashes a second, fro
     for (let i = 0; i < 132; i++) {
       await page.evaluate((i) => {
         const h = window.__hts!;
-        if (i === 6 && !h.command({ t: 'tube', to: 3 })) throw new Error('the ride was refused');
+        if (i === 6 && !h.command({ t: 'tube', to: (window as unknown as { __to: number }).__to })) throw new Error('the ride was refused');
         h.advance(1 / 60, 60);
       }, i);
       if (i === 60) zones.splice(0, 2, ...(await page.evaluate(() => window.__hts!.rideView().zones)));

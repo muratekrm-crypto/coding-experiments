@@ -248,6 +248,7 @@ function floors(round: boolean): void {
         for (const [id, lv] of item.requires) floor = Math.max(floor, prices(id)[lv - 1]);
         if (pr[0] < floor) pr[0] = floor;
       }
+      for (const [from, [id, lv]] of item.needsFrom ?? []) pr[from - 1] = Math.max(pr[from - 1], prices(id)[lv - 1]);
       for (let k = 1; k < pr.length; k++) if (pr[k] <= pr[k - 1]) pr[k] = round ? nextNice(pr[k - 1]) : pr[k - 1] * 1.05;
     }
   }

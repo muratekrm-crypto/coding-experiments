@@ -136,6 +136,15 @@ export class HintLine {
     for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].id === id) this.queue.splice(i, 1);
   }
 
+  /**
+   * The player has shown that they know what the hint under `id` says: on the line it stays for its time, and it
+   * does not come back from under another.
+   */
+  spend(id: string): void {
+    if (this.on && this.id === id) this.kind = 'passing';
+    for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].id === id && this.queue[i].said !== undefined) this.queue.splice(i, 1);
+  }
+
   /** Forget every hint waiting to come back: what was covered before now does not return (the ending). */
   dropCovered(): void {
     for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].said !== undefined) this.queue.splice(i, 1);

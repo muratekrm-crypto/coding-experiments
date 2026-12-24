@@ -12,8 +12,8 @@ The five that matter most:
 - No native speaker has read the Turkish (section 2).
 - Every automated test runs in Chromium; Firefox and Safari's engine were tried by hand, Safari itself never
   (section 4).
-- The pacing holds on the five donuts its prices were fitted to, where six bands are missed by one run of fifteen;
-  of twenty others, 11 meet every band measured on them (section 5).
+- The pacing holds on the five donuts its prices were fitted to, where five bands are missed by one of a
+  donut's three runs; of twenty others, 12 meet every band measured on them (section 5).
 
 ## 1. Cut, or not built
 
@@ -58,11 +58,10 @@ below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for
   the resolution follows the machine (ART-001, CTX-002, D452; check 7).
 - **Whether it relaxes, and whether 15 to 45 minutes feel complete** (CTX-007, GEN-002). The report shows that
   each such stretch closes a loop, not that it feels so.
-- **Asked, and not answered yet** by the person who gave the brief: whether the wave of colour at a new zone and
-  the light of a finished one should be stronger (in a full frame they use 2.5 to 8% of what the limit on flashes
-  allows, D400, `docs/PROGRESS.md`); whether one of the four plaques renamed by the name check should change again
-  (D413); and which graphics setting the game chose on their machine and whether it ran smoothly (asked on
-  2026-12-22 and 2026-12-23, `docs/PROGRESS.md`).
+- **Asked, and not answered yet** by the person who gave the brief: whether one of the four plaques renamed
+  by the name check should change again (D413); which graphics setting the game chose on their machine and
+  whether it ran smoothly (asked on 2026-12-22 and 2026-12-23, `docs/PROGRESS.md`); and whether the game
+  looks good to them now or a part still looks weak (asked on 2026-12-24).
 
 ## 3. What the build does imperfectly
 
@@ -90,9 +89,9 @@ below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for
   minutes of play". Time standing still is passed over (D137), and the Glazier's deck width and top speed and the
   swarm's follow gain read the last ten minutes where the last two hold less driving than those ten (D167;
   `tests/rules/timeclock.test.ts`).
-- **A Second Helping runs out of things to buy with its stars.** The reference player holds every perk from about
-  3 h 35 min on, and 79 to 84 Gold Stars are left at the end (donuts 11, 22, 33 and 44). Of the perks only the
-  swarm's house rule speeds up the late game by much (D200, D526).
+- **A Second Helping runs out of things to buy with its stars.** The reference player holds every perk from
+  3 h 35 min to 3 h 41 min on, and 72 to 81 Gold Stars are left at the end (donuts 11, 22, 33 and 44). Of
+  the perks only the swarm's house rule speeds up the late game by much (D200, D526).
 - **A chain of popping candy left burning goes off all at once** when the player comes back after time away: paid
   in full, and never seen burning (`tests/rules/combos.test.ts`, 'a chain left burning goes off on the first tick
   back, all of it, and a save made then loads').
@@ -100,6 +99,12 @@ below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for
   perk is put back: the player finds the money or the stars and no message (D404, D405).
 - **The credits do not name a maker.** `credits.maker` reads "[The maker's name goes here]" in both languages, for
   whoever ships the game to fill in.
+
+### Small windows
+
+- **At 640 x 480 the heads-up display has no room for everything it can say at the same moment**: with a
+  plaque, a find, a prompt and the fork's gauge up at once, pieces meet. In the first minute and four hours
+  in, as they stand from one minute to the next, nothing does (D545).
 
 ### The picture
 
@@ -162,7 +167,7 @@ unless Low is named. The pictures are in `docs/screenshots/m7/weak/`.
 | The build after gzip | 1.5 MB | 491,952 bytes | TECH-052 |
 | Half an hour away, at loading | 250 ms | 54.5 ms | TECH-046 |
 | A whole playthrough without pictures | 180 s | 12.2 s | TECH-044 |
-| The balance matrix | 3,600 s | 940 s; 2,576 beside two jobs | TECH-045 |
+| The balance matrix | 3,600 s | 940 s; 2,633 beside other work | TECH-045 |
 
 - **Two of those are over their limit where the machine was busy** (in bold). The brief has a browser timing fail
   only when it misses by more than double, and wants the smaller misses listed here (TECH-056).
@@ -206,63 +211,68 @@ unless Low is named. The pictures are in `docs/screenshots/m7/weak/`.
 `docs/BALANCE.md` holds every band and its value. The reference player plays each of five donuts three times, and
 a band is met on a donut when two of its three runs meet it (D237, the answer of the person who gave the brief).
 
-**Six bands are missed by one of the fifteen runs**, which that rule allows:
+**Five bands are missed by one of a donut's three runs**, which that rule allows:
 
 | Band | Limit | The run that misses it |
 |---|---|---|
-| The bell | 4:15 to 5:00 | 4:14:58 (donut 33, second run) |
-| Share removed at 4:00 | 55% to 80% | 84.30% (donut 33, second run) |
-| Median gap between purchases after 3:00 | 120 s | 123 s (donut 22, second run) |
+| The longest wait for something new | 15:00 | 15:34 (donut 11, third run), 15:34 (33, second run), 15:55 (44, third run) |
 | Payback of the first five minutes' purchases, median | 60 to 120 s | 4:07 (donut 22, second run) |
-| No level over three times its half hour's median payback | 3 times | 3.2 times: `crew.postCount` 2, one of 123 levels (house donut, first run) |
-| A find every 10 to 12 minutes, on average | 12:00 | 12:31 (house donut, third run) |
+| No level over three times its half hour's median payback | 3 times | 3.9 times: `ride.deck` 1, one of 123 levels (donut 22, first run) |
+| The same for the tweezers' twelve later levels, by what they bring a player who plucks (D538) | 3 times | 3.1 times: `tweezers.speed` 5 (donut 22, first run) |
+| A find every 10 to 12 minutes, on average | 12:00 | 12:02 (house donut, first run) |
 
 **Shown, and not held** (the reasons are in `docs/BALANCE.md`):
 
-- The reference's own longest gap between purchases passes 4:00 on 7 of its 15 runs, 5:05 at most (donut 33). The
-  brief's four minutes are for "a policy that buys the best affordable item", and that player meets them on every
-  donut, 3:53 at most (D186).
-- On one donut alone, the payback medians miss their band on 8 of 15 runs, and the removal rate falls from
-  one ten minutes to the next on 11 of 15, by 15.0% at most (donut 44, first run, 3:50 to 4:00). Between
-  them they touch every run: read by itself, none of the fifteen meets every band. Both rises are held on
-  the five donuts pooled instead, and met there on each of the three runs (D216, D228, both answers of the
+- The reference's own longest gap between purchases passes 4:00 on 7 of its 15 runs, 4:29 at most (donut
+  33). The brief's four minutes are for "a policy that buys the best affordable item", and that player meets
+  them on every donut, 3:57 at most (D186).
+- On one donut alone, the payback medians miss their band on 5 of 15 runs, and the removal rate falls from
+  one ten minutes to the next on 11 of 15, by 12.6% at most (donut 22, second run, 4:00 to 4:10). Read by
+  itself, two of the fifteen runs meet every band (donut 11, first and second). Both rises are held on the
+  five donuts pooled instead, and met there on each of the three runs (D216, D228, both answers of the
   person who gave the brief).
 
 **Narrow passes:**
 
-- A new tool opens at least 1.41 times ahead of the tool in use, by the tools' rates; the brief says "about 1.5
-  times", held as 1.35 (D212). In play the least is 1.26 times, held as 1.
-- The pooled payback median reaches 42:03 at its highest, held at 44:00 (D207).
-- A player who buys no crew takes up to 1.98 times the reference's time; the limit is twice (house donut, third
+- A new tool opens at least 1.41 times ahead of the tool in use, by the tools' rates; the brief says "about
+  1.5 times", held as 1.35 (D212). In play the least is 1.24 times, held as 1.
+- The pooled payback median reaches 41:56 at its highest, held at 44:00 (D207).
+- A player who buys no crew takes up to 1.94 times the reference's time; the limit is twice (donut 11, third
   run).
-- The share removed at 4:00 reaches 79.98% on donut 11, held at 80%; its other two runs come to 79.93% and 78.08%.
-- A find comes every 11:58 on donut 22 and every 11:54 on the house donut and on donut 44, held at 12:00. The
-  longest wait for something new is 14:35 (donut 11), held at 15:00.
-- The fast expert takes 0.77 to 0.82 times the reference's time; the floor is 0.75.
-- The casual player's own work is the largest single source in every half hour, by 48.7% against the ants' 47.0%
-  at its worst, but not more than all the crew together there (own work 37 to 42%) (PIL-003, house donut).
+- The median gap between purchases after 3:00 is 99 to 119 s, held at 120.
+- The share removed at 4:00 reaches 79.27% on donut 33, held at 80%; its other two runs come to 73.73% and
+  76.93%.
+- A find comes every 11:58 on donut 33 and every 11:59 on donut 22, held at 12:00. On the runs that pass,
+  the longest wait for something new is 14:51 (donut 11), held at 15:00.
+- The fast expert takes 0.76 to 0.81 times the reference's time; the floor is 0.75.
+- The casual player's own work is the largest single source in every half hour; in the narrowest, the one
+  that ends at 1:27, by 46.5% against the ants' 45.8% (the reference's narrowest is 56.5% against 39.7%). It
+  is not always more than all the crew together: 43.5% at its lowest (PIL-003, house donut).
 
-**On donuts no price was fitted to.** The prices and the model's habits were set while looking at the five donuts
-above. Twenty others (seeds 101 to 120) were played on 2026-12-24 by the reference, best payback, expert and
-casual players. Judged as the matrix judges, with the reference at all three of its runs, the reference meets
-every band on 17 of the 20: 101 misses the pace of finds (one every 12:27 and 12:13), 104 the first five minutes'
-payback (3:14 and 4:26) and 113 the longest wait for something new (16:02 and 15:01). The best-payback player,
-which plays each donut once, waits more than four minutes between two purchases on six (103, 105, 106, 108, 109
-and 115; 5:31 at most, on 109). The expert and the casual player meet their bands on all twenty, and all 60 shifts
-of the reference ring between 4:15:42 and 4:26:04. Pooled by fives, the payback medians meet their band on all
-four groups and the removal rate's rise on three (111 to 115 miss it at two of three runs). Taken donut by donut,
-11 of the 20 meet every band these four players are judged by. Any one of them can be played again with
-`node tools/balance/seedcheck.ts 101 330` (reference) and `node tools/balance/seedcheck.ts 101 330 best` (best
-payback).
+**On donuts no price was fitted to.** The prices and the model's habits were set while looking at the five
+donuts above. Twenty others (seeds 101 to 120) were played on 2026-12-24, with the last prices, by the
+reference, best payback, expert and casual players. Judged as the matrix judges, with the reference at all
+three of its runs, the reference meets every band on 17 of the 20: 101 misses the share removed by 4:00
+(82.4% and 80.3%, held at 80%), 104 the first five minutes' payback (3:14 and 4:26, held at 2:00) and 115
+the payback of the tweezers' later levels (`tweezers.speed` 4 at 3.1 and 3.2 times the median, held at
+three). The best-payback player, which plays each donut once, waits more than four minutes between two
+purchases on six (103, 105, 108, 109, 115 and 120; 5:31 at most, on 109). The expert and the casual player
+meet their bands on all twenty, and all 60 shifts of the reference ring between 4:14:40 and 4:28:55. Pooled
+by fives, the payback medians meet their band on all four groups and the removal rate's rise on three (101
+to 105 miss it at two of three runs). Taken donut by donut, 12 of the 20 meet every band these four players
+are judged by. Any one of them can be played again with `node tools/balance/seedcheck.ts 101 330`
+(reference) and `node tools/balance/seedcheck.ts 101 330 best` (best payback).
 
 **Readings the brief leaves open**, each of which decides whether a run passes:
 
 - "About minute 20" for the first tube inlet and zone 2 is held as 22:00 (D50); "a minute or two at the start" is
   the first five minutes (D108); the payback median may fall a fifth below the highest before it, and its "about
   40 minutes" at the end is held as 44 (D207).
-- Only levels bought with a payback in view are judged by payback; the rest, 11 or 12 of 231, are bought by the
-  reference on its random fifth (D198). Of the 41 levels whose worth is the player's own time, 5 to 14 are bought
-  that way too, where the brief wants them bought "at a sensible moment and not by accident".
+- Only levels bought with a payback in view are judged by payback. The reference plucks for orders only, so
+  it sees none on the tweezers' twelve later levels and buys them on its random fifth; they are judged by
+  what they bring a player who plucks without a pause (D198, D538). Of the 41 levels whose worth is the
+  player's own time, 7 to 14 are bought on that fifth too, where the brief wants them bought "at a sensible
+  moment and not by accident".
 - A zone counts as something new when it opens, not when it is finished (D199); a Second Helping is judged by all
   its runs, not by one (D200); the five donuts are pooled for the two rises above (D216, D228), and two of three
   runs are enough (D237). D216, D228 and D237 are answers of the person who gave the brief.
@@ -272,9 +282,9 @@ payback).
 **The model players are not people.** They never search, hesitate, misread a card or miss a click, and they know
 where everything is. How long a person takes is section 2's first item.
 
-**Where the brief's own times came out different** (reference, 15 runs): the scraper opens at 35:32 to 40:07 where
-the brief has 40 to 50 minutes (TOOL-006, D212); the vac at 1:06:17 to 1:14:54, for 70 to 80 minutes; the Glazier
-at 2:12:47 to 2:22:54, for about two hours; the fan at 3:43:03 to 3:57:09, for about 3:40; the busbots at 1:10:21
-to 1:17:12, for about 1:20; the taffy posts at 1:40:11 to 1:48:17, for about 1:50; the flies at 3:02:19 to
-3:12:19, for about 3:00. The starting values that changed, from what a sprinkle pays in zones 6 to 10 to the
-number of levels, are in `docs/BALANCE.md` under "What was changed while tuning".
+**Where the brief's own times came out different** (reference, 15 runs): the scraper opens at 37:07 to 40:20
+where the brief has 40 to 50 minutes (TOOL-006, D212); the vac at 1:07:59 to 1:16:31, for 70 to 80 minutes;
+the Glazier at 2:14:58 to 2:22:24, for about two hours; the fan at 3:47:39 to 3:55:10, for about 3:40; the
+busbots at 1:09:46 to 1:18:30, for about 1:20; the taffy posts at 1:40:24 to 1:47:19, for about 1:50; the
+flies at 3:05:37 to 3:13:16, for about 3:00. The starting values that changed, from what a sprinkle pays in
+zones 6 to 10 to the number of levels, are in `docs/BALANCE.md` under "What was changed while tuning".

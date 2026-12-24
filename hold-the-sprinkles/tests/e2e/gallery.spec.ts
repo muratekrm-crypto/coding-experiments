@@ -21,7 +21,7 @@ import { FINDS } from '../../src/content/finds.ts';
 import { PARTY } from '../../src/content/party.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { IN_ZONE, TUTORIAL_BUY, own } from './stage.ts';
+import { IN_ZONE, OFF_THE_PASS, TUTORIAL_BUY, own, rideHome } from './stage.ts';
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/gallery';
@@ -327,10 +327,9 @@ const ONE_LEFT = `
   h.overlay('none');
   h.command({ t: 'tool', tool: 0 });
   must(h.state().remaining === 1, h.state().remaining + ' left, not one');
-  must(h.state().chuteDistance > 6, 'at the Pass already');
+  ${OFF_THE_PASS}
   must(h.command({ t: 'place', kind: 'flag', u: h.state().player.u, v: h.state().player.v }), 'the flag was refused');
-  must(h.command({ t: 'home' }), 'the ride home was refused');
-  for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10, { drawEvery: 1000 });
+  ${rideHome(1000)}
   const [lu, lv] = h.state().lastAt;`;
 
 /** ... stood close, where its sign can be read and the time clock beside it is out of the way. */

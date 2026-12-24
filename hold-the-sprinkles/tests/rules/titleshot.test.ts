@@ -79,6 +79,36 @@ describe('the picture behind the title', () => {
     expect(top[1]).toBeLessThan(1);
   });
 
+  it('stands the whole donut on the time cards however tall they are, the customer still behind it (the cards of saved shifts; D539)', () => {
+    const x = Math.cos(SEAT.az) * SEAT.dist;
+    const z = Math.sin(SEAT.az) * SEAT.dist;
+    for (const [w, h] of [[1280, 800], [1280, 720], [1536, 730], [1366, 650], [1920, 1080], [3440, 1440]] as const)
+      for (const fov of [60, 80, 110]) {
+        const view = viewOf(w, h, fov);
+        const q = newPose();
+        const was = newPose();
+        // the cards of empty slots, and everything lower: the picture as it is without a word of them
+        titleCamera(0, false, view, was);
+        titleCamera(0, false, view, q, TITLE_SHOT.foot);
+        expect([...q.pos, ...q.fwd]).toEqual([...was.pos, ...was.fwd]);
+        const [wasLeft, wasRight] = donut(was, view);
+        for (const cards of [0.6, 0.45, 0.33, 0.2]) {
+          titleCamera(0, false, view, q, cards);
+          const [left, right, bottom, top] = donut(q, view);
+          const name = `${w} x ${h}, ${fov} degrees, the cards ${cards} under the middle`;
+          expect(-bottom, name).toBeLessThanOrEqual(cards + 0.06);
+          expect(-bottom, name).toBeGreaterThan(cards - 0.06);
+          expect(top, name).toBeLessThan(0.75);
+          // no nearer to the menu or to the window's edge than it was
+          expect(left, name).toBeGreaterThan(wasLeft - 0.01);
+          expect(right, name).toBeLessThan(wasRight + 0.01);
+          expect((right - left) / (wasRight - wasLeft), name).toBeGreaterThan(0.6);
+          // (at the setting's own field of view, over the cards of running and finished shifts; a narrow view cuts the head off without them too)
+          if (fov === 80 && cards >= 0.33) expect(at(q, view, x, COUNTER_Y + FIGURE.head.c[2], z)[1], name).toBeLessThan(1);
+        }
+      }
+  });
+
   it('drifts slowly, level, and back to where it began; with reduced motion it stands still', () => {
     const view = viewOf(1280, 800, 80);
     const q = newPose();

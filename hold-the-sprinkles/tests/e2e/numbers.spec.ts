@@ -53,10 +53,12 @@ const SCENES: readonly (readonly [string, string])[] = [
   ['the coffee spilt', `h.advance(${MOMENTS.find((m) => m.id === 'mugDrip')!.params.landSecs - DRIP_SHOW.detach + 0.2}, 20);`],
   ['the housefly on its way in', `h.momentNow('housefly'); h.advance(0.25, 60); const f = h.momentsView().fly; h.lookAt(f.u, f.v); h.look(h.state().camera.yaw, 0); h.advance(1 / 60, 60);`],
   ['the housefly on the glaze', `for (let i = 0; i < 80 && h.momentsView().flying; i++) h.advance(0.1, 10); { const v = h.momentsView(); if (!v.drawn || v.flying) throw new Error('no housefly on the glaze'); h.teleport(v.fly.u - 0.9 / R, v.fly.v); h.lookAt(v.fly.u, v.fly.v, 0.05); }`],
-  // (lying there, then in the air: the pieces that fly have a shader of their own)
+  // (lying there, then in the air on its way to the pouch, a sixth of a second: the pieces that fly have a shader of their own; then the vein it sets off)
   ['popping candy close by, with the patterns on', `from('2h'); h.settings({ colourBlind: true }); tool(0); const c = h.candyPiece(0, 0, 30); h.teleport(c.u + 1.3 / R, c.v); h.lookAt(c.u, c.v); h.advance(0.5, 10);`],
-  ['popping candy set off', `hold(8, USE); hold(6, 0);`],
-  ['an inlet in the hand', `h.settings({ colourBlind: false }); h.teleport(7 / R, 1.5 / r); h.look(0, -0.55); h.startPlacing('inlet'); h.advance(0.3, 6);`],
+  ['a popping candy plucked', `const n = h.feedback().flyers; for (let i = 0; i < 60 && h.feedback().flyers === n; i++) hold(1, USE); if (h.feedback().flyers === n) throw new Error('nothing plucked'); hold(3, 0);`],
+  ['popping candy set off', `const n = h.candyView().bursts; hold(8, 0); if (h.candyView().bursts === n) throw new Error('nothing pops');`],
+  // (the shift may have no inlet left to put down: the one placed last is taken up again)
+  ['an inlet in the hand', `h.settings({ colourBlind: false }); if (!h.command({ t: 'pickup', kind: 'inlet', index: h.inletsAt().map((x) => x[2]).lastIndexOf(1) })) throw new Error('no placed inlet to take up'); h.teleport(7 / R, 1.5 / r); h.look(0, -0.55); h.startPlacing('inlet'); h.advance(0.3, 6); if (!h.placed().ghost) throw new Error('no inlet in the hand');`],
   // (the pipe's mouth coming up over the glaze, then nothing but pipe, then its far mouth open on where the ride goes)
   ['setting off down a tube', `from('2h'); const at = h.inletsAt(); h.teleport(at[0][0] + 1.3 / R, at[0][1] + 0.4 / r); h.look(0.4, -0.2); h.advance(0.5, 10); if (!h.command({ t: 'tube', to: at.length - 1 })) throw new Error('the ride was refused'); h.advance(0.2, 60); const v = h.rideView(); if (!v.shown || v.whole) throw new Error('not at the mouth: ' + JSON.stringify(v));`],
   ['in the pipe', `h.look(0.5, -0.1); h.advance(0.5, 60); if (!h.rideView().whole) throw new Error('not in the pipe');`],

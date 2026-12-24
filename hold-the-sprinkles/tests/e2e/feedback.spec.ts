@@ -37,7 +37,7 @@ import { CONFETTI_BURST } from '../../src/render/juice.ts';
 import { GUST_PIECES_PER_FRAME, WIND_PER_FRAME } from '../../src/render/renderer.ts';
 import { SWARM_CAP } from '../../src/render/swarm.ts';
 import { expect, test } from './fixtures.ts';
-import { ALL_CERTS, IN_ZONE, SETTLED, own } from './stage.ts';
+import { ACROSS_ZONE2, ALL_CERTS, IN_ZONE, SETTLED, own, rideHome } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the page and the feedback's own counts.
 test.use({ paint: 'looked at' });
@@ -298,10 +298,7 @@ const LAST_ONE_CALL = `
   h.crewRemove(h.state().remaining - 1);
   h.advance(0.5, 10);
   if (h.state().lastOne < 0) throw new Error('not the last one');
-  if (h.state().chuteDistance > 6) {
-    if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
-    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10);
-  }
+  ${rideHome()}
   const at = h.state().lastAt;
   h.lookAt(at[0], at[1], 0.12);
   h.advance(1.5, 10);`;
@@ -538,11 +535,11 @@ test('the verb and the money: every row fired and recorded, its sight and its so
 
 GROUPS.credit = [
   {
-    how: "a new shift, no money, the red ticket for the first zone on the rail: the crew clears that zone (the hooks' crew removal), its reds run out and the ticket goes back in the deck; the next certificate comes on credit; then the map opened",
+    how: "a new shift, no money, the red ticket for the first zone on the rail: the crew clears that zone (the hooks' crew removal), its reds run out and the ticket goes back in the deck; the next certificate comes on credit; then the map opened and closed, and the new zone walked into, where its wave can be seen",
     rows: ['zoneDone', 'cert', 'ticketBack'],
     before: (p) => inPage(p, `h.dealTicket('red200', 0); h.advance(1, 10); ${HINTS_DONE}`),
-    act: (p) =>
-      inPage(
+    act: async (p) => {
+      await inPage(
         p,
         `try {
           h.crewRemove(${TOTAL_SPRINKLES});
@@ -553,9 +550,13 @@ GROUPS.credit = [
         if (h.state().levels['paper.cert'] !== 1) throw new Error('no certificate on credit: ' + JSON.stringify(h.state().levels['paper.cert']));
         h.screen('map');
         h.advance(1.6, 10);
-        h.screen(null);
-        h.advance(0.5, 10);`,
-      ),
+        h.screen(null);`,
+      );
+      // the wave waits until it can be seen (D543): behind the card that asks for a click (the browser gives no
+      // pointer here), and until the player has come to the zone
+      await expect.poll(() => p.evaluate(() => window.__hts!.state().overlay)).toBe('prompt');
+      await inPage(p, `h.overlay('none');\n${ACROSS_ZONE2}\n h.advance(1, 10);`);
+    },
   },
 ];
 
@@ -1213,12 +1214,25 @@ test('caps at late-game rates, sight and sound together (the 4h fixture: the cre
     const f = h.feedback();
     fb.a = { f, audio: h.audio(), cand: h.candyView(), removed: h.state().removed, tiles: h.state().tilesDone, crew: h.state().removedBy };`,
   );
-  // the player at work as they would be: the scraper held down (Use, the left button), walking on (W), and the
-  // Fan Remote called (G) into the glaze ahead, while the chain burns and the crew works
+  // the player at work as they would be: the Fan Remote called (G) into the glaze beside them, then the scraper held
+  // down (Use, the left button) and walked straight on (W), while the gust runs, the chain burns and the crew works
+  // (a gust called straight ahead would clear the very glaze the scraper is about to come to)
+  const side = (await inPage(
+    page,
+    `const cam = h.state().camera;
+    fb.ahead = [cam.yaw, cam.pitch];
+    return [1, -1].find((k) => {
+      h.look(cam.yaw + (k * Math.PI) / 2, cam.pitch);
+      h.advance(1 / 60, 60);
+      return h.state().fan.plan.why === '';
+    }) ?? 0;`,
+  )) as number;
+  expect(side, 'a side the fan can be pointed to').not.toBe(0);
+  await key(page, 'KeyG');
+  await inPage(page, 'h.look(fb.ahead[0], fb.ahead[1]);');
   await page.mouse.move(640, 360);
   await page.mouse.down();
   await page.keyboard.down('KeyW');
-  await key(page, 'KeyG');
   const r = (await inPage(
     page,
     `const most = {};
@@ -1315,7 +1329,8 @@ test('caps at late-game rates, sight and sound together (the 4h fixture: the cre
   expect(r.d.dropped, 'sounds dropped').toBe(0);
   for (const [name, n] of Object.entries(r.loops)) expect(n, `voices of the ${name} loop`).toBeLessThanOrEqual(1);
   expect(r.most.pops, 'pops a frame').toBeLessThanOrEqual(POPS_PER_FRAME);
-  expect(r.sounds.crackle ?? 0, 'the pops merged into a crackle').toBeGreaterThan(0);
+  // (the chain was lit just before the window: its crackle may have begun by then)
+  expect(r.loops.crackle ?? 0, 'the pops merged into a crackle').toBe(1);
   expect(r.sounds.scrape ?? 0, "the scraper's texture").toBeGreaterThan(0);
   expect(r.sounds.gust ?? 0, "the gust's rush").toBe(1);
 });

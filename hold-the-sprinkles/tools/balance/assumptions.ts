@@ -108,6 +108,8 @@ export const TUNING: readonly (readonly [decision: string, what: string, why: st
   ['D250', 'Holes in the late price ladder filled', 'the longest gap of the best-payback player sat at 4 minutes'],
   ['D463', 'The vac pulls its full rate; two finds that did nothing give something; Instant Deposit asks for every intake level', 'faults, not tuning, but the runs moved'],
   ['D469', "59 prices in 24 rows fitted again, without the model's two chosen habits; the swarm's steps even; the fan $14M, its levels dearer", 'the payback medians had leaned on the habits'],
+  ['D538', "The premium on hand-plucked sprinkles goes up to 16 times (4 before); the tweezers' later levels open one after another; five of their prices moved", 'twelve levels paid the reference nothing, were bought on its random fifth alone, and stood outside the payback band'],
+  ['D538', "The suction posts' last level costs $7.5 million (8.5 before)", "with the tweezers' new prices the best-payback player waited 4:15 between two purchases on the house donut; the limit is 4:00"],
 ];
 
 /** How a band is read where the brief leaves it open: none of these moves a limit the brief states. */
@@ -116,6 +118,7 @@ export const READINGS: readonly (readonly [decision: string, what: string])[] = 
   ['D108', '"A minute or two at the start" is the median of the first five minutes; a half hour counts when the run covers all of it'],
   ['D186', 'The 4-minute ceiling between purchases is held by the best-payback policy, as the brief words it; the reference\'s longest gap is shown'],
   ['D198', 'A payback is asked only of levels that earn'],
+  ['D538', "The tweezers' own levels, which no model player plucks enough to see pay, are judged by what they pay a player who plucks without a pause"],
   ['D199', 'A zone is new when it opens, not when it is finished; the major milestones are the tenths and the countdown'],
   ['D207', '"Rises smoothly" is no half hour a fifth below the highest before it; "about 40 minutes" is 44 at most'],
   ['D212', '"About 1.5 times ahead" is read on the tools\' rates, at least 1.35, and never behind in play'],

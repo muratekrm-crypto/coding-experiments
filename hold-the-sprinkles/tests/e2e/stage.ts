@@ -54,6 +54,7 @@ export function plan(targets: readonly (readonly [string, number])[], owned: rea
     }
     while ((have.get(id) ?? 0) < level) {
       const next = (have.get(id) ?? 0) + 1;
+      for (const [from, [r, l]] of item.needsFrom ?? []) if (next >= from) need(r, l);
       mc += priceMc(item, next);
       have.set(id, next);
       ids.push(id);
@@ -242,16 +243,25 @@ export async function hintsDone(page: Page, maxSecs = 40): Promise<void> {
   if (!done) throw new Error(`the hint line was still busy after ${maxSecs} s`);
 }
 
+/**
+ * In the page: well away from the Pass, whatever place a shift's last stroke left the player at. A shift can end at
+ * the Pass itself, where no ride home is offered and no flag may stand; it goes 40 m round the ring.
+ */
+export const OFF_THE_PASS = `
+  if (h.state().chuteDistance <= 8) h.teleport(${40 / R_MAJOR}, 0);`;
+
+/** In the page, with one sprinkle left: the ride home taken, one frame in `every` drawn. */
+export const rideHome = (every = 1): string => `${OFF_THE_PASS}
+  if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
+  for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10, { drawEvery: ${every} });`;
+
 /** The reference shift at its last sprinkle: called home, and the ride home taken. */
 export const LAST_ONE = `
   h.freeze(true);
   h.fixture('last');
   h.command({ t: 'tool', tool: 0 });
   if (h.state().remaining !== 1) throw new Error('not one left: ' + h.state().remaining);
-  if (h.state().chuteDistance > 6) {
-    if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
-    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10);
-  }`;
+  ${rideHome()}`;
 
 /**
  * ... the last one plucked through the rules, the silence and the bell's own call (with its hint, the
@@ -327,3 +337,38 @@ export const IN_ZONE = (zone: number, ahead = 2.3): string => `
   h.look(look.yaw, look.aimPitch);
   for (let i = 0; i < 4; i++) h.play(6, look, 0.1);
   if (h.state().aim.n === 0) throw new Error('the tweezers have nothing in their catch in zone ${zone}');`;
+
+/**
+ * In the page: the zone-2 tile nearest the player (`near`: its index and middle), and the player stood `back`
+ * metres short of it on the line from where they stand, looking at it.
+ */
+export const BEFORE_ZONE2 = (back: number): string => `
+  const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
+  const me = h.state().player;
+  const mid = (i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}];
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  let near = null;
+  let bd = 1e9;
+  for (let i = 0; i < all.length; i++) {
+    if (all[i][3] !== 2 || all[i][1] === 0) continue;
+    const [u, v] = mid(i);
+    const d = Math.hypot(wrap(u - me.u) * ${R_MAJOR}, (v - me.v) * ${R_TUBE});
+    if (d < bd) {
+      bd = d;
+      near = { tile: i, u, v };
+    }
+  }
+  const ring = ${R_MAJOR} + ${R_TUBE} * Math.sin(near.v);
+  const dir = Math.atan2((me.v - near.v) * ${R_TUBE}, wrap(me.u - near.u) * ring);
+  h.teleport(near.u + (Math.cos(dir) * ${back}) / ring, near.v + (Math.sin(dir) * ${back}) / ${R_TUBE});
+  h.advance(0.2, 10);
+  h.lookAt(near.u, near.v, 0.12);
+  h.advance(0.3, 10);`;
+
+/**
+ * In the page: standing in zone 2, 5 m past its tile nearest the player, looking on across it, 11 degrees down
+ * (before it is certified: IN_ZONE needs pieces the tweezers may take).
+ */
+export const ACROSS_ZONE2 = `${BEFORE_ZONE2(-5)}
+  h.look(dir + Math.PI, -0.2);
+  h.advance(0.2, 10);`;

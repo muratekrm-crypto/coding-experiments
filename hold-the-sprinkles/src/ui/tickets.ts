@@ -124,6 +124,13 @@ export class TicketsScreen {
     else if (n === 'accept') pressFocused(this.root);
   }
 
+  /** Interact, which opened the screen at the rail, closes it again from the keyboard (the pad's A presses what is chosen). */
+  action(a: Action): boolean {
+    if (!this.isOpen || a !== 'interact' || this.host.device() !== 'kbm') return false;
+    this.host.close();
+    return true;
+  }
+
   event(ev: SimEvent): void {
     // a swap, a new ticket, a filled one or one taken off the rail: the swap buttons are read again at once
     if (ev.t === 'ticketSwapped' || ev.t === 'ticketPrinted' || ev.t === 'ticketDone' || ev.t === 'ticketGone' || ev.t === 'ticketBack') this.swapIn = 0;

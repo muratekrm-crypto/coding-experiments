@@ -26,7 +26,7 @@ three moods) are kept. A clash is renamed in place, in the language where it cla
 | `ach.firstChain.name` | Snap, Crackle | Something Popped | SNAP CRACKLE POP, Kellogg's registered marks since 1951 |
 | `ach.ride.name` | Licensed to Glaze | Licensed Operator | a pun on the Bond title *Licence to Kill* (nothing is sold under the pun itself) |
 | `perk.candyJump.flavour` | Mind the gap. Then ignore it. | Gaps are more of a suggestion. | MIND THE GAP, Transport for London's slogan and mark (UK IPO decision O/1219/24) |
-| `cat.scraper.push.flavour` | Wax on the blade. Wax on the shoes. Mostly the blade. | Waxed the blade. Waxed the shoes. Mostly the blade. | "Wax on, wax off", *The Karate Kid* |
+| `cat.scraper.push.flavour` | Wax on the blade. Wax on the shoes. Mostly the blade. | Waxed the blade and the shoes. Mostly the blade. | "Wax on, wax off", *The Karate Kid* |
 | `ticket.scraper20k.note`, and the same ticket's draft note in src/content/tickets.ts | Scraped. Not brushed. Scraped. | Scraper only. The brush leaves streaks. | the pattern of "shaken, not stirred" (Bond) |
 
 Turkish: nothing renamed. Its names are jokes of their own (D182), and the searches found no game or mark of

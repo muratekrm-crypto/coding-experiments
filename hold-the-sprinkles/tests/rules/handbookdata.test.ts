@@ -211,7 +211,7 @@ describe('the Employee Handbook', () => {
     expect(issuedHint(four, true).key).toBe('hint.hbManyPad');
     expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe('4 new pages in the Employee Handbook. Press H to read them.');
     setLocale('tr');
-    expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe("Personel El Kitabı'nda 4 yeni sayfa var. Okumak için H basın.");
+    expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe("Personel El Kitabı'nda 4 yeni sayfa var. Okumak için H tuşuna basın.");
     setLocale('en');
   });
 });

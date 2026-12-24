@@ -243,9 +243,10 @@ export interface TestHooks {
    * Staging only: the heads-up display puts up, as it does when they come, a plaque's card (achievement
    * `plaque`), then a find's tag (find `find`, with `stars` and `mc`), a milestone's banner (milestone
    * `milestone`), a hint (`hint`, for `secs`) and a pour's pay on the sales slip (`sale`: sprinkles, mc and what a
-   * credit had of it), and money popped on the wages with its note (`drip`: mc, as the mug's drip pays it).
+   * credit had of it), and money popped on the wages with its note (`drip`: mc, as the mug's drip pays it). `fit`: the
+   * column at the right is measured again, as the next frames would, with the pieces as they stand.
    */
-  hudShow(o: { plaque?: number; find?: number; stars?: number; mc?: number; milestone?: number; hint?: string; secs?: number; sale?: { n: number; mc: number; credit?: 'none' | 'half' | 'paid' }; drip?: number }): void;
+  hudShow(o: { plaque?: number; find?: number; stars?: number; mc?: number; milestone?: number; hint?: string; secs?: number; sale?: { n: number; mc: number; credit?: 'none' | 'half' | 'paid' }; drip?: number; fit?: boolean }): void;
   /** Open a screen the way the game does, or close the open one (null). */
   screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
@@ -1109,6 +1110,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       if (o.sale !== undefined) hud.sale(o.sale.n, o.sale.mc, o.sale.credit ?? 'none');
       // money that pops on the wages with its note, as the mug's drip pays it (`drip`, mc)
       if (o.drip !== undefined) hud.event({ t: 'drip', tiles: [], n: 0, mc: o.drip });
+      // three frames' worth: it is told to make room, then a plaque gives way to a find's tag
+      if (o.fit) for (let i = 0; i < 3; i++) hud.fitRight();
     },
     screen(name) {
       if (!screens) throw new Error('no screens');

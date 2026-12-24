@@ -154,7 +154,7 @@ import {
 import { SILENCE_SECONDS } from '../../src/app/finale.ts';
 import { IDLE_PERIOD, type ModelPlayer } from './models.ts';
 import { NAV_RADIUS, clearSpot, freeSpot, nextWaypoint } from './nav.ts';
-import { Policy, type Choice, type Why } from './policies.ts';
+import { Policy, paysPlucking, pluckingPay, type Choice, type Why } from './policies.ts';
 
 /** Seconds of tool actions that may be banked while moving between patches. */
 export const BANK_SECS = 3;
@@ -276,6 +276,8 @@ export interface Purchase {
    * it would save as its card showed it at purchase (src/sim/econ.ts savedPerMinute, D198); else null.
    */
   saves: number | null;
+  /** For a level of the tweezers' own pay, its payback in seconds to a player who plucks without a pause (policies.ts pluckingPay); else null. */
+  plucking: number | null;
   /** Why the policy chose it. */
   why: Why;
 }
@@ -2082,8 +2084,10 @@ export class Bot {
       const level = s.levels[c.idx] + 1;
       const before = s.money;
       const saves = savedPerMinute(sim, c.idx);
+      const plucked = pluckingPay(sim);
       if (!this.send({ t: 'buy', item: item.id })) break;
-      this.purchases.push({ tick: s.tick, item: item.id, level, mc: before - s.money, payback: c.payback, saves, why: c.why });
+      const plucking = paysPlucking(item.stat) ? (before - s.money) / (pluckingPay(sim) - plucked) : null;
+      this.purchases.push({ tick: s.tick, item: item.id, level, mc: before - s.money, payback: c.payback, saves, plucking, why: c.why });
       n++;
       const thing =
         item.kind === 'unlock' || NEW_SYSTEMS.has(item.id) ? item.id : item.kind === 'cert' ? 'certificates' : item.stat === 'inletPermits' ? 'inlets' : '';

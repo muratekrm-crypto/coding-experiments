@@ -263,6 +263,7 @@ export function tableKeys(): StrKey[] {
 export const fmtInt = (n: number): string => F.fmtInt(n, locale);
 export const fmtFixed = (x: number, decimals: number): string => F.fmtFixed(x, decimals, locale);
 export const fmtMoney = (mc: number): string => F.fmtMoney(mc, locale);
+export const fmtMoneyShort = (mc: number): string => F.fmtMoneyShort(mc, locale);
 export const fmtMoneyExact = (mc: number): string => F.fmtMoneyExact(mc, locale);
 export const fmtPrice = (mc: number): string => F.fmtPrice(mc, locale);
 export const fmtCount = (n: number): string => F.fmtCount(n, locale);

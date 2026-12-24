@@ -259,6 +259,7 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
   );
   // a face first used by these words is fetched now, and until it is there they stand in a wider one
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await fitHud(page);
   // hold every animation where its piece rests: a card at the middle of its stay, a stat as it reads
   await page.evaluate(() => {
     const rest: [string, number][] = [
@@ -279,6 +280,19 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
           a.cancel();
         }
     for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+  });
+}
+
+/**
+ * What the display's next frames would do with pieces put up by hand: the boxes it watches are read again (that comes
+ * with a frame of the browser), and the column at the right makes room for what stands under it now.
+ */
+export async function fitHud(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const frame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    await frame();
+    window.__hts!.hudShow({ fit: true });
+    await frame();
   });
 }
 
