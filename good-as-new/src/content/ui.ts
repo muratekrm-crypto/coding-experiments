@@ -168,6 +168,10 @@ export const ONCE = {
   /** When this one runs and nobody has anything left to say about it. */
   next: 'There is another white one outside. That one squeals as well.',
   another: 'Wave it in',
+  /** The browser draws without the graphics card. */
+  card: 'This browser draws the shop without the graphics card, and that takes ages. Look for “graphics acceleration” or “hardware acceleration” in its settings, switch it on and start it again.',
+  /** The game had to help a slow computer while somebody was playing. */
+  simpler: 'That was a lot to draw for this computer. The picture is a little simpler now, so that everything moves. The settings can change it back.',
 } as const;
 
 export const DRAWER = {

@@ -19,9 +19,11 @@ import type { ControlSettings } from '../input/settings.ts';
 import { testing } from '../test/api.ts';
 import { Ui } from '../ui/index.ts';
 import type { GameSettings } from '../ui/settings.ts';
+import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
 import { OneBolt } from '../world/scenes/onebolt.ts';
+import { Computer, withoutCard } from './computer.ts';
 import { HandCursor } from './hand-cursor.ts';
 import type { Loop } from './loop.ts';
 import { noPicture } from './no-picture.ts';
@@ -66,6 +68,13 @@ export class App {
   readonly #cursor: HandCursor;
   readonly #slate: Slate;
   readonly #ahead = new Vector3();
+  readonly #computer: Computer;
+  /** What the settings said about the quality when somebody last looked. */
+  #chosen: GameSettings['quality'] = 'auto';
+  /** The browser has no graphics card to draw with. */
+  #bare = false;
+  /** The quality of a picture that was lost. */
+  #again: QualityName | null = null;
   #playing = false;
   /** Something hangs in front of all of it, so nothing has to be drawn. */
   #veiled = true;
@@ -90,6 +99,8 @@ export class App {
     this.#papers = papers;
     this.loop = loop;
     const settings = new Settings();
+    // Every build has files of other names, so this is one of its own.
+    this.#computer = new Computer(settings, import.meta.url.replace(/.*\//, ''));
     this.controls = readSettings(settings.read('controls') ?? DEFAULT_SETTINGS);
     const bindings = new Bindings({ load: () => settings.read('keys'), save: (keys) => settings.write('keys', keys) });
     this.input = new Input({ canvas: view, window, document }, bindings);
@@ -121,14 +132,21 @@ export class App {
     this.#slate = new Slate(this.ui.hints, bindings);
     this.saves.watch(document, window);
     for (const event of ['pointerdown', 'keydown'] as const) addEventListener(event, () => void this.#unlock(), { capture: true });
-    document.addEventListener('visibilitychange', () => this.sound.pause(document.visibilityState === 'hidden'));
+    document.addEventListener('visibilitychange', () => {
+      this.sound.pause(document.visibilityState === 'hidden');
+      this.picture?.stage.pace.away();
+    });
     addEventListener('resize', () => this.#fit());
 
     loop.on('input', (dt) => this.#input(dt));
     loop.on('sim', (dt) => this.#sim(dt));
     loop.on('view', (dt) => this.#show(dt));
     loop.on('render', (dt) => {
-      if (this.#veiled) return;
+      if (this.#veiled) {
+        this.#computer.beat(dt);
+        return;
+      }
+      this.#follow();
       const stage = this.picture?.stage;
       if (this.unseen) stage?.pass(dt);
       else stage?.draw(dt);
@@ -144,16 +162,19 @@ export class App {
     await this.ui.title();
     this.ui.loaded();
     this.#veiled = false;
+    if (this.#bare && !testing) this.ui.notices.tell({ code: 'card', level: 'warn', text: ONCE.card });
   }
 
   /** A fresh canvas that can draw, or a sheet that says why not. */
   #canDraw(): HTMLCanvasElement | null {
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'display:block;width:100%;height:100%';
-    if (canvas.getContext('webgl2', WISHES) === null) {
+    const gl = canvas.getContext('webgl2', WISHES);
+    if (gl === null) {
       noPicture(this.#papers, 'missing');
       return null;
     }
+    this.#bare = withoutCard(gl);
     this.#view.replaceChildren(canvas);
     return canvas;
   }
@@ -177,7 +198,9 @@ export class App {
     const { settings } = this.ui;
     // A script that only plays and doesn't look says `?quality=low` and is done in half the time.
     const wanted = testing ? new URLSearchParams(location.search).get('quality') as QualityName | null : null;
-    const stage = new Stage(canvas, { quality: wanted ?? (settings.quality === 'auto' ? 'high' : settings.quality), autoScale: !testing });
+    const stage = new Stage(canvas, { quality: wanted ?? this.#again ?? this.#wanted(settings.quality), autoScale: !testing });
+    this.#chosen = settings.quality;
+    if (this.#bare) stage.pace.scale = 0.5;
     const base = import.meta.env.DEV ? '/' : new URL(/* @vite-ignore */ '..', import.meta.url).href;
     const foley = new Foley(this.sound, testing ? { heard: (event, args) => void this.heard.push({ t: this.loop.time, event, args }) } : {});
     const scene = await OneBolt.build({
@@ -197,6 +220,8 @@ export class App {
     await breath();
     stage.draw(0);
     await drawn(stage.renderer.getContext() as WebGL2RenderingContext);
+    stage.pace.shows(this.#computer.every);
+    if (this.#computer.vain) stage.pace.giveUp();
     arrived(1);
     canvas.addEventListener('webglcontextlost', () => this.#lost());
   }
@@ -209,7 +234,8 @@ export class App {
   // ---- The picture is gone ------------------------------------------------------------------------------
 
   #lost(): void {
-    const { scene } = this.picture!;
+    const { scene, stage } = this.picture!;
+    this.#again = stage.quality;
     this.#veiled = true;
     const kept = { state: scene.save(), place: scene.place() };
     this.saves.autosave();
@@ -270,8 +296,34 @@ export class App {
     const { picture } = this;
     if (picture === null) return;
     picture.scene.brightness = game.brightness;
-    if (game.quality !== 'auto' && game.quality !== picture.stage.quality) void picture.stage.setQuality(game.quality);
+    if (game.quality !== this.#chosen) {
+      this.#chosen = game.quality;
+      void picture.stage.setQuality(this.#wanted(game.quality));
+    }
     this.#fit();
+  }
+
+  #wanted(quality: GameSettings['quality']): QualityName {
+    if (quality !== 'auto') return quality;
+    return this.#bare ? 'low' : this.#computer.quality;
+  }
+
+  /** The picture gets simpler when the computer can't keep up, at a moment nobody minds. A choice in the settings is left alone. */
+  #follow(): void {
+    const { picture, ui } = this;
+    if (picture === null) return;
+    const { stage } = picture;
+    const { pace } = stage;
+    pace.chosen = this.#chosen !== 'auto';
+    pace.careful = !this.#playing;
+    const { wish } = pace;
+    if (wish === null || pace.chosen || stage.changing || !(ui.covered || pace.hopeless)) return;
+    if (QUALITIES.indexOf(wish) > QUALITIES.indexOf(stage.quality)) this.#computer.noUse();
+    else {
+      this.#computer.simpler(wish);
+      if (this.#playing) ui.notices.tell({ code: 'simpler', level: 'aside', text: ONCE.simpler });
+    }
+    void stage.setQuality(wish);
   }
 
   async #unlock(): Promise<void> {
@@ -298,7 +350,7 @@ export class App {
       input.frame(dt);
       return;
     }
-    picture.scene.frame(ui.covered ? 0 : dt);
+    picture.scene.frame(ui.covered || picture.stage.changing ? 0 : dt);
     if (input.pressed('pause')) ui.pause();
   }
 
@@ -306,7 +358,11 @@ export class App {
     this.#desk.frame(dt);
     const { picture, ui } = this;
     if (picture === null) return;
-    // Behind the title the morning goes on without anybody. A pause stops it.
+    // Behind the title the morning goes on without anybody. A pause stops it, and nothing happens unseen.
+    if (picture.stage.changing) {
+      this.#hush(dt, ui.covered && !this.#playing ? 0.45 : 0);
+      return;
+    }
     if (!ui.covered) {
       picture.scene.step(dt);
       this.#slate.step(dt, picture.scene);

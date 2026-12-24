@@ -46,7 +46,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     corner.light(lit);
   };
   const quality = (name: string): Promise<void> => {
-    const changing = stage.setQuality(known(QUALITIES, 'quality', name)).then(() => stage.settle());
+    const changing = stage.setQuality(known(QUALITIES, 'quality', name));
     whenReady(changing, `quality ${name}`);
     return changing;
   };

@@ -80,7 +80,7 @@ export function handles(app: App): void {
       stage.blink();
     },
     light: () => {},
-    quality: (name) => whenReady(picture().stage.setQuality(name as QualityName).then(() => picture().stage.settle()), `quality ${name}`),
+    quality: (name) => whenReady(picture().stage.setQuality(name as QualityName), `quality ${name}`),
     hit: (name) => {
       const { stage, scene, canvas } = picture();
       return forScripts(app.input, scene.player.pointer, (wanted) => {

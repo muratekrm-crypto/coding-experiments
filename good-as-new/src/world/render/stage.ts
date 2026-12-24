@@ -22,7 +22,8 @@ import { Mirrors, MIRROR_LEVELS, MIRRORED } from './mirrors.ts';
 import { Pictures } from './pictures.ts';
 import { GLOWS_IN_ORDER, Place, evenVolume } from './place.ts';
 import type { GlowName } from './place.ts';
-import { AutoScale, QUALITY } from './quality.ts';
+import { Pace } from './pace.ts';
+import { QUALITY } from './quality.ts';
 import type { Quality, QualityName } from './quality.ts';
 import type { Regions } from './regions.ts';
 import { Screen } from './screen.ts';
@@ -125,7 +126,11 @@ export class Stage {
   #crafts: WebGLArrayRenderTarget | null = null;
   #loading = 0;
   readonly #autoScale: boolean;
-  #auto: AutoScale;
+  /** Follows the speed of the computer, if it was asked to. Its `wish` is for whoever owns the stage to grant. */
+  readonly pace: Pace;
+  /** Counts the changes of quality. While one is being made ready, the last picture stands still. */
+  #turn = 0;
+  #changing = false;
   #width = 0;
   #height = 0;
   #density = 1;
@@ -148,7 +153,7 @@ export class Stage {
     this.#qualityName = options.quality ?? 'high';
     this.#quality = QUALITY[this.#qualityName];
     this.#autoScale = options.autoScale ?? false;
-    this.#auto = new AutoScale(this.#quality.smallest);
+    this.pace = new Pace(this.#qualityName);
     this.renderer = new WebGLRenderer({ canvas, antialias: false, depth: false, alpha: false, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(1);
     this.scene.matrixWorldAutoUpdate = false;
@@ -372,25 +377,43 @@ export class Stage {
     return this.#qualityName;
   }
 
+  /** The last picture stands still, because the programs for another quality are still being translated. */
+  get changing(): boolean {
+    return this.#changing;
+  }
+
+  /**
+   * Another quality, while running. Programs are translated beside everything else, so nothing freezes,
+   * but nothing new is drawn either until they are there: let the world wait as well (`changing`).
+   */
   async setQuality(name: QualityName): Promise<void> {
     if (name === this.#qualityName) return;
+    const turn = ++this.#turn;
+    this.#changing = true;
     const before = this.#quality;
     const quality = QUALITY[name];
     this.#qualityName = name;
     this.#quality = quality;
-    this.#auto = new AutoScale(quality.smallest);
+    this.pace.now(name);
     this.materials.applyQuality(quality);
     this.shades.limit = quality.shades;
     this.shadows.resize(quality.sunMap, quality.lampMap);
     this.#mirrors.resize(quality.mirror);
     this.lens.quality = quality;
-    this.#fit();
     this.touch();
     if (before.craft !== quality.craft || before.anisotropy !== quality.anisotropy) await this.load();
+    await this.prepare();
+    // Somebody may have gone on choosing meanwhile. Then that choice gives the picture back.
+    if (turn !== this.#turn) return;
+    this.#changing = false;
+    // Not before now: a canvas of another size is an empty one.
+    this.#fit();
+    this.settle();
   }
 
   /** Size of the canvas on the page, and how many device pixels one of its pixels has. */
   resize(width: number, height: number, density = 1): void {
+    if (this.#width === 0 && this.#autoScale) this.pace.begin(width * height * Math.min(density, this.#quality.density) ** 2);
     this.#width = width;
     this.#height = height;
     this.#density = density;
@@ -398,12 +421,12 @@ export class Stage {
   }
 
   #fit(): void {
-    if (this.#width === 0) return;
+    if (this.#width === 0 || this.#changing) return;
     const density = Math.min(this.#density, this.#quality.density);
     const [width, height] = [Math.round(this.#width * density), Math.round(this.#height * density)];
     const size = this.renderer.getSize(new Vector2());
     if (size.x !== width || size.y !== height) this.renderer.setSize(width, height, false);
-    this.lens.resize(Math.round(width * this.#auto.scale), Math.round(height * this.#auto.scale));
+    this.lens.resize(Math.round(width * this.pace.scale), Math.round(height * this.pace.scale));
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   }
@@ -422,10 +445,8 @@ export class Stage {
   draw(dt: number): void {
     if (this.#crafts === null) return;
     this.pass(dt);
-    if (this.#autoScale) {
-      const before = this.#auto.scale;
-      if (this.#auto.update(dt) !== before) this.#fit();
-    }
+    if (this.#changing) return;
+    if (this.#autoScale && this.pace.picture(performance.now() / 1000)) this.#fit();
     this.scene.updateMatrixWorld();
     this.#open();
     this.shades.update(this.camera.position);

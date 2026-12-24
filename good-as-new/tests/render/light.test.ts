@@ -5,7 +5,7 @@ import { GRADES, LUT_REACH, applyGrade, develop, film, lutLight, lutPlace } from
 import type { Rgb } from '../../src/world/render/palette.ts';
 import { PUPPET_FILM } from '../../src/world/looks/look.ts';
 import { evenVolume } from '../../src/world/render/place.ts';
-import { AutoScale, QUALITY } from '../../src/world/render/quality.ts';
+import { QUALITY } from '../../src/world/render/quality.ts';
 
 const near = (a: number, b: number, by = 1e-3) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 
@@ -80,23 +80,4 @@ test('low costs less than medium and medium less than high', () => {
   for (const key of ['samples', 'craft', 'sunMap', 'lampMap', 'mirror', 'shades', 'bloomSteps', 'density'] as const) {
     assert.ok(low[key] <= medium[key] && medium[key] <= high[key], key);
   }
-});
-
-const run = (scale: AutoScale, dt: number, seconds: number) => {
-  for (let t = 0; t < seconds; t += dt) scale.update(dt);
-  return scale.scale;
-};
-
-test('the resolution falls on a slow machine, but not below its floor', () => {
-  const scale = new AutoScale(0.6);
-  const soon = run(scale, 1 / 25, 4);
-  assert.ok(soon < 1);
-  assert.equal(run(scale, 1 / 25, 60), 0.6);
-});
-
-test('the resolution stays on a fast machine and survives one hiccup', () => {
-  const scale = new AutoScale(0.6);
-  run(scale, 1 / 60, 5);
-  scale.update(0.1);
-  assert.equal(run(scale, 1 / 60, 5), 1);
 });

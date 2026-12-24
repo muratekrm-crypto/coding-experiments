@@ -70,6 +70,14 @@ stage.join(car);
 
 `dispose()` a copy to give back its materials and bone textures; `models.dispose()` lets go of the packs.
 
+## Keeping pace
+
+With `autoScale` a stage measures how long its pictures take (`stage.pace`, `src/world/render/pace.ts`) and draws with fewer pixels when that is too long, down to `QUALITY[…].smallest`. When that isn't enough it *wishes* for a simpler quality. The stage never grants that by itself: `setQuality` lets the last picture stand still until the new programs are there (seconds), so the app does it at a moment nobody minds, and until then takes even more pixels away. If nothing helps, because the display itself is slow or the processor is, everything comes back. Behind the title it wants something in hand, since there is more to draw under a bonnet.
+
+While `stage.changing` is true nothing is drawn: let the world wait as well. What was found out about a computer is remembered apart from the settings (`src/app/computer.ts`), once two starts have said the same, and until the next version of the game. Whoever chooses a quality by hand gets exactly that one.
+
+`tests/render/pace.test.ts` has a dozen computers to try a change of the rule on.
+
 ## What it costs
 
 The bench room at 1920×1080, `wide` (the most expensive view; limits in brackets):
