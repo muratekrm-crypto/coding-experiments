@@ -11,6 +11,8 @@ export interface Lids {
   /** 0 open, 1 shut. */
   readonly shut: number;
   readonly isMoving: boolean;
+  /** On the way to something that begins as soon as they are shut. */
+  readonly isClosing: boolean;
   /** Shuts them, does `behind`, and opens them again as soon as there is something to see. */
   blink(behind: () => void | Promise<unknown>): void;
   /** `isReady`: the picture behind them is there. */
@@ -30,6 +32,9 @@ export function createLids(): Lids {
     },
     get isMoving() {
       return way !== 'open';
+    },
+    get isClosing() {
+      return way === 'closing';
     },
     blink(behind) {
       next = behind;

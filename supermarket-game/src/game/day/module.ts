@@ -34,7 +34,7 @@ import { isGlowing, whatIsNext, type Next, type NoteName, type Seen } from './gu
 import { duskAt, LATE, morningAt, nightAt, NIGHT, QUIET } from './hours';
 import { createLids } from './lids';
 import { FIRST_MORNING, MORNING, nightView, titleView } from './places';
-import { goRound, TITLE } from './title';
+import { goRound, prepareTitle, TITLE, titleGame } from './title';
 import { createRibbon, type Ribbon } from './ribbon';
 
 export interface Day {
@@ -153,9 +153,18 @@ export function createDay(): Module {
   /** A new build has replaced the page: then one is back where one stood, without a title. */
   async function title(): Promise<void> {
     if (await ctx.save.comeBack()) return;
-    void ctx.save.ready.then(() => (isKnown.value = true));
+    goOutside();
+    showStart();
+  }
+
+  /** On the other side of the street, in the evening. */
+  function goOutside(): void {
     enter('title');
     ctx.music?.page('title');
+  }
+
+  function showStart(): void {
+    void ctx.save.ready.then(() => (isKnown.value = true));
     ctx.ui.show({
       id: 'start', title: startWords.title, kind: 'hand', walks: false, pauses: false, isQuiet: true, onEscape: () => true,
       view: () => Start({ shops: ctx.save.shops, isKnown, onNew: () => void begin(), onGoOn: (shop) => leaveTitle(() => ctx.save.load(shop)), onSettings: () => void showSettings() }),
@@ -174,6 +183,36 @@ export function createDay(): Module {
       ctx.music?.page(null);
       if (ctx.sim.state.clock.phase === 'morning') dawn = { seconds: 0, opened: null };
     });
+  }
+
+  /**
+   * Out of the shop and back to the title, on the same page: one that loads itself again stays dark in the frame of some
+   * apps, and takes its time everywhere. A shop that could not be written down stays open, or the day would be lost.
+   */
+  function backToTitle(): void {
+    if (scene !== 'none' || lids.isClosing || round) return;
+    ctx.ui.closeAll();
+    showLids();
+    lids.blink(async () => {
+      // Nothing more happens in the shop while it is written down.
+      ctx.pause('leaving');
+      const isOpen = ctx.save.current.peek() !== null;
+      const [isSafe] = await Promise.all([ctx.save.now(), ctx.settings.kept()]);
+      ctx.resume('leaving');
+      if (isOpen && !isSafe) return ctx.ui.slip({ text: startWords.notKept, seconds: 9 });
+      ctx.newGame(titleGame, prepareTitle);
+      // Another world closes every page. The mouse has nothing to do in the street, though.
+      showLids();
+      goOutside();
+      // It took longer than anybody keeps their eyes shut.
+      if (!lids.isMoving) seeAgain();
+    });
+  }
+
+  /** The eyes are open. First the street, then the words. */
+  function seeAgain(): void {
+    partly(ctx).ui?.close?.('lids');
+    if (scene === 'title') showStart();
   }
 
   async function begin(): Promise<void> {
@@ -211,7 +250,7 @@ export function createDay(): Module {
         close, codeOf: ctx.player.codeOf, busy: glassesWait(),
         onSettings: () => void showSettings(),
         onKeys: () => void showSettings('keys'),
-        onLeave: () => void Promise.all([ctx.save.now(), ctx.settings.kept()]).then(() => location.reload()),
+        onLeave: backToTitle,
         onGlasses: () => (close(), partly(ctx).glasses?.raise()),
       }),
     });
@@ -510,7 +549,7 @@ export function createDay(): Module {
       const wasMoving = lids.isMoving;
       lids.frame(dt, isLit());
       shut.value = lids.shut;
-      if (wasMoving && !lids.isMoving && scene === 'none') partly(ctx).ui?.close?.('lids');
+      if (wasMoving && !lids.isMoving && scene !== 'night') seeAgain();
 
       if (view) {
         view.moment.hour = hourNow();

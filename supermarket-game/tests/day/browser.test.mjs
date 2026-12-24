@@ -11,6 +11,9 @@ function hasBrowser() {
   }
 }
 
+/** What happens in real time takes long on a busy machine. */
+const PATIENT = { timeout: 30_000, interval: 20 };
+
 describe.skipIf(!hasBrowser())('the first day in a browser', () => {
   let game;
   let page;
@@ -110,6 +113,50 @@ describe.skipIf(!hasBrowser())('the first day in a browser', () => {
     expect(await now()).toMatchObject({ day: 2, phase: 'morning', underway: 0, screens: [] });
     const saved = await page.evaluate(() => __sc.saves.shops.value.map(({ newest }) => newest.day));
     expect(saved).toEqual([2]);
+  });
+
+  it('leaves for the title and is back where it was, on the same page', { timeout: 60_000 }, async () => {
+    const leave = async () => {
+      await page.keyboard.press('Escape');
+      await pass(0.4);
+      await page.getByRole('button', { name: 'Save and leave' }).click();
+      // The shop is written in real time, and the eyes open in that of the script.
+      await pass(0.5);
+      await expect.poll(async () => (await pass(0.1), (await now()).screens), PATIENT).not.toContain('Night');
+    };
+    await page.evaluate(() => {
+      window.isTheSame = true;
+      __sc.do({ type: 'player.pose', x: 6.5, z: -1.2, heading: 0.7, pitch: -0.2, crouched: false });
+    });
+    await pass(0.3);
+    const before = await now();
+    // A shop that cannot be kept is not left behind.
+    await page.evaluate(() => {
+      window.keeps = __sc.saves.now;
+      __sc.saves.now = () => Promise.resolve(false);
+    });
+    await leave();
+    expect(await now()).toEqual(before);
+    // The slip waits until there is somebody to read it.
+    await pass(0.3);
+    expect(await page.locator('.layer-slips').innerText()).toContain('stays open');
+    await page.evaluate(() => (__sc.saves.now = window.keeps));
+
+    await leave();
+    const outside = await page.evaluate(() => ({ shop: __sc.saves.current.value, shops: __sc.saves.shops.value.length, day: __sc.state().clock.day }));
+    // The shop behind the title is nobody's, and is not kept.
+    expect(outside).toEqual({ shop: null, shops: 1, day: 12 });
+    expect((await now()).screens).toEqual(['Small Change']);
+    expect(await page.evaluate(() => [document.querySelector('.layer-hud').hidden, document.pointerLockElement])).toEqual([true, null]);
+    // The street goes on as long as anybody looks at it, and is still nobody's.
+    await pass(30);
+    expect(await page.evaluate(() => [__sc.saves.current.value, __sc.saves.shops.value.length])).toEqual([null, 1]);
+
+    await page.keyboard.press('Enter');
+    await pass(0.5);
+    await expect.poll(async () => (await pass(0.1), (await now()).screens), PATIENT).toEqual([]);
+    expect(await now()).toEqual(before);
+    expect(await page.evaluate(() => window.isTheSame)).toBe(true);
     expect(await page.evaluate(() => __sc.errors())).toEqual([]);
     expect(game.problems).toEqual([]);
   });

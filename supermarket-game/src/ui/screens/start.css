@@ -28,8 +28,15 @@
 .start-row {
   min-height: 3.5rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s4);
+}
+/* As wide as its words: here nobody has to make room for the main one. */
+.start-row > .button {
+  flex: none;
+  width: auto;
+  white-space: nowrap;
 }
 /* One beside the other: the shop stays in sight. */
 .start-list {

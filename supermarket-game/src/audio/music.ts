@@ -167,7 +167,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
   /** Not to be asked again before this moment. */
   let patience = 0;
   let isSignalling = false;
-  let moved = { time: -1, at: 0 };
+  let moved = { time: -1, still: 0 };
 
   let [level, duckedUntil, lookAt, pathFrom, sea, aside] = [NaN, 0, 0, 0, 0, 0];
   let spot: Spot | 'title' | null = null;
@@ -296,7 +296,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
     if (speaker && isAudible(ctx)) {
       if (isHeard) {
         on.time = speaker.time ?? on.time;
-        watch(on);
+        watch(on, passed);
       } else if (!isStarting && clock >= patience) start(ctx, on);
     } else {
       if (isHeard || isStarting) {
@@ -348,7 +348,7 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
           return;
         }
         isHeard = true;
-        moved = { time: -1, at: performance.now() };
+        moved = { time: -1, still: 0 };
         song.follow(on.track, () => speaker.time);
         if (part === 'title' || announced === on || (from > 0 && !isDots(on.song))) return;
         announced = on;
@@ -356,11 +356,13 @@ export function createMusic({ programme: hasProgramme = true }: { programme?: bo
       });
   }
 
-  /** A song that stands still although it should not: a file that breaks off, a network that is gone. */
-  function watch(on: OnAir): void {
-    const wall = performance.now();
-    if (on.time !== moved.time) moved = { time: on.time, at: wall };
-    else if (wall - moved.at > STUCK * 1000) failure = 'it stands still';
+  /**
+   * A song that stands still although it should not: a file that breaks off, a network that is gone. Only the time counts in
+   * which the page itself went on: on a computer that is busy with something else for ten seconds, nothing moves.
+   */
+  function watch(on: OnAir, passed: number): void {
+    if (on.time !== moved.time) moved = { time: on.time, still: 0 };
+    else if ((moved.still += passed) > STUCK) failure = 'it stands still';
   }
 
   function signal(ctx: Ctx): void {

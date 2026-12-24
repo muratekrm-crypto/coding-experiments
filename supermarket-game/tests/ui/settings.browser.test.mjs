@@ -193,20 +193,20 @@ describe.skipIf(!hasBrowser())('settings, after a reload', () => {
         };
         look();
       });
-      // Back to the title, a new shop, and out by "Save and leave" in the same moment in which something is changed.
+      // Back to the title, a new shop, and out by "Save and leave" in the same moment in which something is changed: then the page may go.
       await page.keyboard.press('Escape');
       await pass(0.5);
       await page.getByRole('button', { name: 'New game' }).click();
       await pass(4);
       await page.keyboard.press('Escape');
       await pass(0.5);
-      await Promise.all([
-        page.waitForEvent('load'),
-        page.evaluate(() => {
-          for (let volume = 0; volume < 10; volume++) __sc.setting('volume', volume / 20);
-          [...document.querySelectorAll('.menu button')].find(({ textContent }) => textContent === 'Save and leave').click();
-        }),
-      ]);
+      await page.evaluate(() => {
+        for (let volume = 0; volume < 10; volume++) __sc.setting('volume', volume / 20);
+        [...document.querySelectorAll('.menu button')].find(({ textContent }) => textContent === 'Save and leave').click();
+      });
+      // The shop is written in real time, and the eyes open in that of the script.
+      for (let i = 0; i < 100 && !(await page.locator('.start').getByText('Continue').isVisible()); i++) await pass(0.1);
+      await page.reload();
       await page.waitForFunction(() => window.__sc);
       await page.evaluate(() => __sc.ready);
       await page.locator('.start button').first().waitFor();
