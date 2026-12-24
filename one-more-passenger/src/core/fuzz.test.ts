@@ -4,10 +4,13 @@ import { Rng } from '../engine/rng.ts';
 import { REFUSALS, type Command } from './commands.ts';
 import type { GameEvent } from './events.ts';
 import { Game, WHOLE } from './game.ts';
+import { TRICK } from './data/act3.ts';
 import { faults } from './save/faults.ts';
 import { cityScene, crowded, headcount, record } from './testing.ts';
 import { DISTRICTS } from './data/act4.ts';
 import { peopleIn } from './acts/cityrules.ts';
+
+TRICK.on = true;
 
 /** Any command at any time, sensible or not. */
 function anything(r: Rng, game: Game): Command {
@@ -29,6 +32,7 @@ function anything(r: Rng, game: Game): Command {
     [10, () => ({ type: 'knead', x: place(), y: place(), force: r.pick([undefined, 1, 1, 0.5, 0, 3]) })],
     [3, () => ({ type: 'lift' })],
     [game.inside ? 0.6 : 0.05, () => ({ type: 'dive', to: r.pick([0, 1, 1, 2, 2, -1, 0.5, NaN, 3]) })],
+    [game.inside?.roof ? 0.6 : 0.05, () => ({ type: 'hoist', parcel: r.pick([...(game.inside?.roof?.pile ?? []), ...game.state.bus.riders.slice(0, 3).map((p) => p.id), -1, NaN]) })],
     [game.city ? 0 : 0.3, () => ({ type: 'here' })],
     [game.city ? 0 : 0.1, () => ({ type: 'away', seconds: r.pick([0, 299, 300, 4000, 1e9, -1, NaN, Infinity]) })],
     [0.3, () => ({ type: 'place', vent: r.pick([0, 1, 3, -1, 0.5]), x: place() })],

@@ -17,6 +17,8 @@ export interface MapArt {
   destroy(): void;
 }
 
+/** Opens and folds the map: C, for city. M is the megaphone's, in every act. */
+export const MAP_KEY = 'KeyC';
 export const FIGURE = 100;
 /** Bare paper of this map, and what is printed on it. */
 export const LAND = mix(PAPER, SUNFLOWER, 0.17);
@@ -169,6 +171,8 @@ function small(at: PicAtlas<string>): void {
   // The plate in the corner: ten houses, as full as the ten districts are.
   add('plate', [-168, -64, 168, 64], (o) => void o.board(-158, -54, 316, 106, mix(TOMATO, INK, 0.48), { r: 14, w: 6, shade: 0.2 }).p.line(rrect(-149, -45, 298, 88, 9), 2.6, { closed: true, press: 0, color: SUNFLOWER }));
   add('plateText', [-150, -20, 150, 14], (o) => void o.text(MAP.outside, 0, 0, 22, 280, PAPER, { font: 'Tabela Text' }), 1.6);
+  // The tin with the key that opens it, as on everything that has one.
+  add('plateKey', [-26, -25, 26, 25], (o) => void o.p.solid(rrect(-19, -18, 38, 36, 8), PAPER, 5, { shade: 0.35, slip: 0.4 }).text(MAP_KEY.slice(3), 0, 9, 25, INK, { font: 'Tabela Text', slip: 0 }), 1.5);
   add('houseDark', [-10, -100, 10, 0], (o) => void o.flat(quad(-10, -100, 20, 100), mix(TOMATO, INK, 0.74), 0));
   add('houseLit', [-10, -100, 10, 0], (o) => { o.flat(quad(-10, -100, 20, 100), SUNFLOWER, 0); for (let y = -92; y < -6; y += 17) o.line([-10, y, 10, y], 3.4, [1, 1], mix(TOMATO, INK, 0.5)); o.line([0, -100, 0, 0], 3, [1, 1], mix(TOMATO, INK, 0.5)); });
 }

@@ -7,7 +7,7 @@ import { faults } from './faults.ts';
 import { stateShape } from './state-shape.ts';
 
 /** Raise it when the state changes in a way that old saves do not fit, and say below how to read them. */
-export const VERSION = 8;
+export const VERSION = 9;
 
 type Old = Record<string, unknown>;
 /** Entry n turns the state of version n into that of n + 1. Once released, an entry never changes. */
@@ -39,6 +39,14 @@ const MIGRATIONS: Migrations = {
   6: (old) => ({ ...old, album: { won: proven(old), memo: {} } }),
   // The longest pffft. Nobody has held a watch to the old ones.
   7: (old) => ({ ...old, stats: { ...(old['stats'] as Old), bestPfft: 0 } }),
+  // The tricks of Act III: nothing is on the roof yet, nothing ticks, and nobody has tied two buses together.
+  8: (old) => {
+    const layers = old['layers'] as Record<string, Old>;
+    const s = layers['inside'];
+    if (!s) return old;
+    const decks = (s['decks'] as Old[]).map((d) => ({ ...d, twice: false }));
+    return { ...old, layers: { ...layers, inside: { ...s, decks, roof: [], clock: null, tricks: {} } } };
+  },
 };
 
 /** Belongs to the entry above, and changes as little as that. Whatever is missing here can still be won: most of it within a stop or two. */

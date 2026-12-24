@@ -25,6 +25,8 @@ export class OutsidePlate {
   /** Its middle, in the units of the Hud, and its size against 1080p. */
   readonly at = { x: 0, y: 0, scale: 1 };
   hot = false;
+  /** The tin with its key hangs on it: not while it is held up at the end, for there is nothing to open. */
+  key = true;
   private shown = NaN;
   private bump = 0;
   private readonly full: number[] = [];
@@ -55,5 +57,6 @@ export class OutsidePlate {
     });
     drawCount(b, art, this.shown, x + 66 * s, y + 5 * s, 39 * s);
     b.pic(art.pic.plateText!, { x: x + 66 * s, y: y + 34 * s, sx: s });
+    if (this.key) b.pic(art.pic.plateKey!, { x: x + 154 * s, y: y + 48 * s, sx: s, rot: 0.06 });
   }
 }

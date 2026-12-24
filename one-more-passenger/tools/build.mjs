@@ -2,6 +2,7 @@
 //   node tools/build.mjs            src/main.ts       -> dist/index.html
 //   node tools/build.mjs proto      src/proto/main.ts -> dist/proto.html
 //   --watch   build again on every change      --dev   readable code with an inline source map
+// Both write to dist/index.dev.html (dist/proto.dev.html …), so that the file to be shared is only ever written by a plain build.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,15 +10,19 @@ import * as esbuild from 'esbuild';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** The licences ask that this goes with every copy. Which packages end up in the bundle: docs/credits.md. */
+const NOTICE = '/*! Third-party software built into this file.\n\n' + ['pixi.js/LICENSE', 'colord/LICENSE.md', 'earcut/LICENSE', 'eventemitter3/LICENSE', 'ismobilejs/LICENSE', 'parse-svg-path/LICENSE']
+  .map((file) => `== ${file.split('/')[0]} ==\n${readFileSync(join(ROOT, 'node_modules', file), 'utf8').trim()}`).join('\n\n') + '\n*/';
+
 export const LOADERS = {
   '.ttf': 'dataurl', '.woff2': 'dataurl', '.png': 'dataurl', '.webp': 'dataurl', '.svg': 'dataurl',
   '.glsl': 'text', '.vert': 'text', '.frag': 'text',
 };
 
-export function entryOf(name = 'index') {
+export function entryOf(name = 'index', dev = false) {
   const entry = name === 'index' ? 'src/main.ts' : `src/${name}/main.ts`;
   if (!existsSync(join(ROOT, entry))) throw new Error(`No entry point ${entry}`);
-  return { entry: join(ROOT, entry), out: join(ROOT, 'dist', `${name}.html`) };
+  return { entry: join(ROOT, entry), out: join(ROOT, 'dist', `${name}${dev ? '.dev' : ''}.html`) };
 }
 
 function page(js) {
@@ -28,7 +33,7 @@ function page(js) {
 }
 
 function options(name, dev) {
-  const { entry, out } = entryOf(name);
+  const { entry, out } = entryOf(name, dev);
   return {
     absWorkingDir: ROOT,
     entryPoints: [entry],
@@ -42,6 +47,7 @@ function options(name, dev) {
     minify: !dev,
     sourcemap: dev ? 'inline' : false,
     legalComments: 'none',
+    banner: { js: NOTICE },
     loader: LOADERS,
     logLevel: 'warning',
     plugins: [
@@ -69,7 +75,7 @@ function options(name, dev) {
 
 export async function build(name = 'index', { dev = false } = {}) {
   await esbuild.build(options(name, dev));
-  return entryOf(name).out;
+  return entryOf(name, dev).out;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -81,7 +87,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       if (args.includes('--watch')) {
         const ctx = await esbuild.context(options(name, dev));
         await ctx.watch();
-        console.log(`Watching ${relative(ROOT, entryOf(name).entry)}`);
+        console.log(`Watching ${relative(ROOT, entryOf(name).entry)}, writing ${relative(ROOT, entryOf(name, dev).out)}`);
       } else await build(name, { dev });
     }
   } catch (e) {

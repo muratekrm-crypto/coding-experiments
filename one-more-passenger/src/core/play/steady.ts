@@ -2,7 +2,7 @@ import { Rng } from '../../engine/rng.ts';
 import type { Command } from '../commands.ts';
 import { cityHint, type CityHint } from './city.ts';
 import { behind, towards, worst, type Spot } from './dough.ts';
-import { comesOut, goesIn, here } from './inside.ts';
+import { comesOut, goesIn, here, knack } from './inside.ts';
 import type { Player, Sight } from './player.ts';
 
 /** Seconds, unless it says otherwise. */
@@ -62,7 +62,11 @@ export class SteadyHand implements Player {
       const relaxed = see.charge > 0.5 && see.risk < easy;
       return relaxed || state.time >= this.letGo ? this.then(see, { type: 'endShove' }) : null;
     }
-    if (goesIn(see)) return this.then(see, { type: 'dive', to: depth + 1 });
+    const { lift, short, late, up, taut, both, pack } = knack(see);
+    if (lift !== undefined) return this.then(see, { type: 'hoist', parcel: lift });
+    if (late && see.mayPullAway) return this.then(see, { type: 'pullAway' });
+    if (short && depth > 0 && bus.trip.last === null) return this.then(see, { type: 'dive', to: depth - 1 });
+    if (pack || (!short && goesIn(see))) return this.then(see, { type: 'dive', to: depth + 1 });
     if (comesOut(see)) return this.then(see, { type: 'dive', to: depth - 1 });
     const bargain = this.choose(see);
     if (bargain) return this.then(see, { type: 'buy', part: bargain });
@@ -78,7 +82,10 @@ export class SteadyHand implements Player {
     if (hint.first) return this.then(see, hint.first, 0.4);
     if (hint.stay) return hint.off ? null : this.take(see, hint);
     const tight = see.live().crowd + (bus.trip.last?.shock ?? 0) >= nerve;
-    if (see.mayPullAway && (tight || bus.queue.length === 0)) return this.then(see, { type: 'pullAway' });
+    if (see.mayPullAway && (tight || both || bus.queue.length === 0)) {
+      if (up) return this.then(see, { type: 'dive', to: depth - 1 });
+      return taut && see.moment.quality < 0.5 ? null : this.then(see, { type: 'pullAway' });
+    }
     if (hint.off) return null;
     return this.take(see, hint);
   }

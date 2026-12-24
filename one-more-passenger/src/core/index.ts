@@ -29,13 +29,14 @@ export type { CityCommand, CityEvent, CityGlance, GiantGlance, Place, Stage } fr
 export type { Gesture, RuleGlance, RuleId } from './acts/cityrules.ts';
 export type { NightEvent, NightGlance, NightResult } from './acts/night.ts';
 export { GUEST_SIGN, NIGHT, NIGHT_TALK, TITLES, VISITORS, WISHES, type Visitor, type WishDef } from './data/night.ts';
-export { enterNight, loadNight, NIGHT_BOOK, nightOpen, nightSeed, NO_NIGHTS, packNights, startNight, unpackNights, type NightBook } from './nightshift.ts';
-export type { Glimpse, Guide, InsideCommand, InsideEvent, Insight } from './acts/inside.ts';
+export { bringStamps, enterNight, loadNight, NIGHT_BOOK, nightOpen, nightSeed, NO_NIGHTS, packNights, startNight, unpackNights, type NightBook } from './nightshift.ts';
+export type { Glimpse, Guide, InsideCommand, InsideEvent, Insight, TrickStep } from './acts/inside.ts';
+export { TRICK, type TrickId } from './data/act3.ts';
 export { SHOWN } from './acts/index.ts';
 export { VERSION, type SaveError } from './save/save.ts';
 export { behind, towards, worst, type Spot } from './play/dough.ts';
 export { cityHint, type CityHint } from './play/city.ts';
-export { below, comesOut, COMPASS, goesIn, here, type Compass } from './play/inside.ts';
+export { below, comesOut, COMPASS, goesIn, here, knack, type Compass, type Knack } from './play/inside.ts';
 export { respond, type Hint } from './play/moods.ts';
 export { play, type Played, type Player, type Sight } from './play/player.ts';
 export { SteadyHand, type Habits } from './play/steady.ts';

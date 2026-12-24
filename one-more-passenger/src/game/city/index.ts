@@ -1,7 +1,9 @@
 import type { Command, Game, GameEvent, Refusal } from '../../core/index.ts';
+import { DISTRICTS } from '../../core/data/act4.ts';
 import type { HandPose } from '../../render/hand.ts';
 import { approach } from '../../engine/spring.ts';
-import { cityLight, CityRide, LANE } from '../../render/scene.ts';
+import { printShop } from '../../render/ink.ts';
+import { cityLight, CityRide, LANE, nightLight } from '../../render/scene.ts';
 import type { Hud, HudPlaces } from '../../ui/hud.ts';
 import type { HudModel } from '../../ui/index.ts';
 import type { Hand } from '../hand.ts';
@@ -28,6 +30,8 @@ export interface CityHouse {
   speech: Speech;
   give: (c: Command) => Refusal | null;
 }
+
+const kindOf = (id: string): string => DISTRICTS.find((d) => d.id === id)?.kind ?? 'ferry';
 
 /** On the screen of 1080p, at the door: where the window opens beside the lips when something has jammed, and how large it is. */
 const PANE = { x: 1690, y: 520, size: 0.36 } as const;
@@ -82,7 +86,7 @@ export class City {
     this.entry.reset(game);
     this.grip.reset(game);
     this.feel.reset();
-    this.giant.reset(game);
+    this.giant.reset(game, printShop.patient);
     this.bangs.reset(game);
     this.ear.reset(game);
     this.talk.reset(game);
@@ -97,10 +101,18 @@ export class City {
       this.board.close();
       return;
     }
-    this.board.open(false);
+    // By night three cards hang there instead of the map.
+    if (game.night) this.board.close();
+    else this.board.open(printShop.patient);
     this.board.reset(game);
     this.shots.cut(game.bus.phase === 'board' ? 1 : 0);
     this.before(0);
+  }
+
+  /** While nobody sees the street yet: paint for about so many milliseconds. Returns how much of it is done, 0..1. */
+  paint(ms: number): number {
+    const map = this.board.map?.paint(ms) ?? 1;
+    return map < 1 ? 0.4 * map : 0.4 + 0.6 * this.giant.paint(ms);
   }
 
   /** The act begins, in the middle of the game: everything is where it was, and wakes up. */
@@ -193,6 +205,13 @@ export class City {
     return false;
   }
 
+  /** Where they come out, on the screen. */
+  lips(): Spot {
+    const { stage } = this.o;
+    const o = stage.crowd.opening('door')!;
+    return stage.seeStreet(o.cx, o.cy);
+  }
+
   // --------------------------------------------------------------------------------------------------------------------- places
 
   /** For the signs. They hang still, wherever the camera goes. */
@@ -248,7 +267,7 @@ export class City {
     shots.frame(dt);
     stage.dough.belly!.cabSize = 1 + (shots.cab - 1) * this.entry.cab;
     const { drive, cruise, lead } = this.ride.at(phase, bus.since, city.choosing);
-    Object.assign(stage.around, { city: cityLight(city, phase), drive, cruise, lead, tail: Shots.TAIL });
+    Object.assign(stage.around, { city: game.night ? nightLight(city, game.night, phase) : cityLight(city, phase), drive, cruise, lead, tail: Shots.TAIL });
     stage.casts.length = 0;
     const cast = this.giant.shadow();
     if (cast) stage.casts.push(cast);
@@ -286,7 +305,15 @@ export class City {
   /** What waits at the next stop is painted while there is time: a second of work, a few ms in every frame. */
   private ahead(city: NonNullable<Game['city']>): void {
     const { giant } = this;
-    if (this.o.hand.held || !this.board.map?.ready) return;
+    if (this.o.hand.held) return;
+    const { night } = this.game;
+    if (night) {
+      // Three come into question. Until somebody has said which, it is the first: there the bus goes by itself.
+      const next = city.next ?? night.offers[0]?.district ?? null;
+      if (next) giant.prepare(giantOf(kindOf(next)), 7);
+      return;
+    }
+    if (!this.board.map?.ready) return;
     const here = city.map.find((p) => p.state === 'here');
     const open = city.map.filter((p) => p.state === 'open');
     const near = here ? here.aboard / here.people > 0.5 : true;

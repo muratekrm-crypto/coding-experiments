@@ -11,7 +11,7 @@ import { GiantView, type GiantKind, type GiantPose } from '../render/giants/inde
 import { HandView, type HandPose } from '../render/hand.ts';
 import { InkBatch, printShop } from '../render/ink.ts';
 import { TOMATO } from '../render/palette.ts';
-import { CityMap, OutsidePlate } from '../ui/map.ts';
+import { CityMap, MAP_KEY, OutsidePlate } from '../ui/map.ts';
 import { SPOTS } from '../ui/map/spots.ts';
 import { PaperCity } from './city.ts';
 import { CityRide, DISTRICT_IDS, dusk, LANE, SceneView, seaside, TRIP_SECONDS, type CityLight, type DistrictId, type PlaceId, type SceneState } from '../render/scene.ts';
@@ -193,7 +193,7 @@ async function main(): Promise<void> {
     events.on('down', (p) => void (map.down(p.x, p.y) || (plate.over(p.x, p.y) && map.toggle())));
     events.on('up', () => void map.up());
     events.on('leave', () => map.leave());
-    events.on('keydown', (k) => void (map.key(k.code) || (k.code === 'KeyM' && map.toggle())));
+    events.on('keydown', (k) => void (map.key(k.code) || (k.code === MAP_KEY && map.toggle())));
   }
 
   const go = (id: PlaceId): void => {

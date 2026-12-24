@@ -1,4 +1,4 @@
-import type { CityGlance } from '../../../core/index.ts';
+import type { CityGlance, NightGlance } from '../../../core/index.ts';
 import { DISTRICTS } from '../../../core/data/act4.ts';
 import { TRIP_SECONDS } from '../trip.ts';
 
@@ -23,6 +23,8 @@ export interface CityLight {
   dark: Readonly<Partial<Record<DistrictId, number>>>;
   /** Where one might go next: they are painted ahead of time. */
   soon?: readonly DistrictId[];
+  /** Night Shift: 0 midnight .. 1 six o'clock. Then the inks of the night are used, and `aboard` is not. */
+  night?: number;
 }
 
 /** The state of the rules as the street wants it. ATTACH (T54): `street.update(dt, { …, city: cityLight(game.city, bus.phase) })`. */
@@ -41,6 +43,22 @@ export function cityLight(city: CityGlance | null, phase: string): CityLight | n
     here: ride ? undefined : (at ?? undefined), ahead: ride ? next : (at ?? undefined), aboard: 1 - city.outside / 1e6, dark,
     soon: nearly || !at ? city.map.filter((p) => p.state === 'open' && (!city.next || p.id === city.next)).map((p) => p.id as DistrictId) : [],
   };
+}
+
+/** At midnight so much of the town is dark. When as many have been brought home as a good night can bring, nearly nothing is. */
+const EMPTY_BEDS = 0.8;
+const FULL_HOUSE = 190_000;
+
+/** The same in a night: whoever has been brought home turns the light on. */
+export function nightLight(city: CityGlance, night: NightGlance, phase: string): CityLight {
+  const ride = phase === 'ride';
+  const dark: Partial<Record<DistrictId, number>> = {};
+  const home = Math.min(1, night.home / FULL_HOUSE);
+  // Not all quarters go to bed at the same time.
+  DISTRICT_IDS.forEach((id, i) => (dark[id] = Math.max(0.04, EMPTY_BEDS * (1 - home) - 0.03 * (i % 4))));
+  const at = (city.district ?? undefined) as DistrictId | undefined;
+  const next = at ?? (city.next as DistrictId | null) ?? undefined;
+  return { here: ride ? undefined : at, ahead: ride ? next : at, aboard: 0, dark, soon: next && ride ? [next] : night.offers.map((o) => o.district as DistrictId), night: night.clock / 6 };
 }
 
 /**

@@ -95,6 +95,8 @@ export class Hud {
    * come one by one, when they are of use. Write it whenever you like; the next `update` moves them.
    */
   readonly shown: Record<HudPiece, number> = { count: 1, cord: 1, sign: 1, purse: 1, dream: 1, shelf: 1 };
+  /** Something else hangs in the upper corner on the right, so big (in units of `scale`): where the cloud would touch it, that goes below. */
+  corner = { w: 0, h: 0 };
   /** The bus has grown into the sky over the cab: what pulling away would bring hangs at the cord then. */
   tall = false;
   /** 0 = in the street, 1 = in a bus: there people push in at the corners of the picture, and the number moves up to the cord. */
@@ -145,7 +147,7 @@ export class Hud {
   /** Have the places or the pieces moved since the last layout? Then once more: the bus grows, the camera follows it. */
   private follow(): void {
     const { places, laid, shown } = this;
-    const now = [places.door.x, places.wheels.rear, places.wheels.front, places.driver.x, 0, this.within * 400, this.above.plates[1].there.value * 400, this.tall ? 1 : 0, ...HUD_PIECES.map((k) => shown[k] * 400)];
+    const now = [places.door.x, places.wheels.rear, places.wheels.front, places.driver.x, this.corner.h, this.within * 400, this.above.plates[1].there.value * 400, this.tall ? 1 : 0, ...HUD_PIECES.map((k) => shown[k] * 400)];
     let moved = false;
     for (let i = 0; i < now.length; i++) if (Math.abs(now[i]! - laid[i]!) > 0.25) moved = true;
     if (!moved) return;
@@ -195,7 +197,8 @@ export class Hud {
     dream.at.scale = s;
     dream.left = this.tall;
     dream.at.x = this.tall ? cordX + 236 * s : Math.min(places.driver.x - 40, sign.at.x - 292 * s);
-    dream.at.y = top + (this.tall ? 104 : 112) * s + spare * 0.42 - 300 * s * out('dream');
+    const under = this.tall && dream.at.x + 172 * s > right - this.corner.w * s ? this.corner.h : 0;
+    dream.at.y = top + ((this.tall ? 104 : 112) + under) * s + spare * 0.42 - 300 * s * out('dream');
 
     // At the foot: the parts between the wheels, the purse in front of the bus.
     const low = Math.max(0, foot - 1080);

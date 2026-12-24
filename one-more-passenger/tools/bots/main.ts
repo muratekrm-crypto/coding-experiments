@@ -23,6 +23,7 @@ interface Job {
 const HELP = `node tools/bots/report.mjs [--act 4] [--from 4] [--seeds 6 (3 from Act III on)] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
   --act      play from the start to the end of this act, and show each act on the way (default: all there are)
   --from     begin with this act instead, from saves of three evenings that got there: much quicker
+  --plain    without the tricks of Act III
   --strict   exit code 1 if anything is outside the targets
   --moods all | rain,photo    instead: what a stop with a mood pays in this act (1 or 2), minded and ignored, against a plain one
   --nights 12                 instead: so many nights of the Night Shift for each player`;
@@ -36,7 +37,7 @@ function playAll(jobs: Job[]): Promise<Run[]> {
   const todo = [...jobs].reverse();
   const worker = (): Promise<void> =>
     new Promise((done, failed) => {
-      const child = fork(fileURLToPath(import.meta.url), ['--work'], { execArgv: ['--enable-source-maps'] });
+      const child = fork(fileURLToPath(import.meta.url), ['--work', ...(process.argv.includes('--plain') ? ['--plain'] : [])], { execArgv: ['--enable-source-maps'] });
       const next = (): void => {
         const job = todo.pop();
         if (job) child.send(job);
@@ -56,7 +57,7 @@ async function main(): Promise<void> {
   const { values: v } = parseArgs({
     options: {
       act: { type: 'string', default: '4' }, from: { type: 'string', default: '1' }, seeds: { type: 'string' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
-      json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, moods: { type: 'string' }, nights: { type: 'string' }, help: { type: 'boolean' },
+      json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, plain: { type: 'boolean' }, moods: { type: 'string' }, nights: { type: 'string' }, help: { type: 'boolean' },
     },
   });
   if (v.help) return console.log(HELP);

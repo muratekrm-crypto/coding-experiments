@@ -329,7 +329,7 @@ export class Sound {
     const { people, fill } = game.live();
     const board = bus.phase === 'board';
     const strain = board ? clamp(game.strain()) : 0;
-    const scene: Scene = this.title && game.state.stats.trips === 0 && game.bus.trip.shoves === 0 ? 'title' : bus.phase === 'ride' || bus.phase === 'pull' ? 'ride' : 'board';
+    const scene: Scene = this.title && !game.night && game.state.stats.trips === 0 && game.bus.trip.shoves === 0 ? 'title' : bus.phase === 'ride' || bus.phase === 'pull' ? 'ride' : 'board';
     const decks = (game.inside?.buses ?? []).map((b) => {
       const stands = !b.away && b.bus.phase === 'board';
       return { fill: b.away ? 0 : clamp(game.live(b.bus).fill), strain: stands ? clamp(game.strain(b.bus)) : 0, scream: b.bus.scream !== null, people: b.away || b.folding !== null ? 0 : game.live(b.bus).people };

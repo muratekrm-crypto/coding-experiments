@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import type { CityGlance, Game } from '../../core/index.ts';
-import { GiantView, type Doorway, type GiantKind, type GiantPose } from '../../render/giants/index.ts';
+import { Along, GiantView, type Doorway, type GiantKind, type GiantPose } from '../../render/giants/index.ts';
 import { LANE } from '../../render/scene.ts';
 import { JOINT, SCALE } from '../camera.ts';
 import type { Spot, Stage } from '../stage.ts';
@@ -31,6 +31,8 @@ export class Colossus {
   private readonly way: Doorway = { x: 0, y: 0, angle: 0, half: 100 };
   readonly box = new Container({ label: 'giant at the door' });
   state: State = 'gone';
+  /** By night: what the rule of another place has brought along. */
+  private along: Along | null = null;
   /** Seconds in it. */
   t = 0;
   index = -1;
@@ -50,17 +52,28 @@ export class Colossus {
 
   constructor(private readonly stage: Stage, private readonly shots: Shots) {}
 
-  reset(game: Game): void {
+  /** `patient`: nobody sees it yet, so it is painted bit by bit (`paint`). The first frame puts it to the door. */
+  reset(game: Game, patient = false): void {
     this.clear();
     this.next?.destroy();
     this.next = null;
+    if (!game.night) {
+      this.along?.destroy();
+      this.along = null;
+    } else if (!this.along) {
+      this.along = new Along();
+      this.box.addChild(this.along.view);
+    }
     const giant = game.city?.giant;
     if (!giant) return;
-    this.take(giantOf(giant.kind), Infinity);
+    const kind = giantOf(giant.kind);
+    this.place = game.bus.place;
+    this.shots.fit = FITS[kind];
+    if (patient) return void this.prepare(kind, 0);
+    this.take(kind, Infinity);
     this.index = giant.index;
     this.to('stands');
     this.fresh = true;
-    this.place = game.bus.place;
   }
   private fresh = false;
   private clear(): void {
@@ -83,6 +96,11 @@ export class Colossus {
     }
     return this.next.work(ms);
   }
+  /** What has been ordered, for `ms` now. Returns how much of it is there, 0..1. */
+  paint(ms: number): number {
+    if (this.along && this.along.paint(ms / 2) < 1) return 0.05;
+    return !this.next || this.next.work(ms) ? 1 : this.next.painted;
+  }
   get painting(): GiantKind | null {
     return this.next?.kind ?? null;
   }
@@ -93,7 +111,7 @@ export class Colossus {
     this.view?.destroy();
     this.view = this.next!;
     this.next = null;
-    this.box.addChild(this.view.view);
+    this.box.addChildAt(this.view.view, 0);
     this.shots.fit = FITS[kind];
     this.fresh = true;
     return true;
@@ -255,6 +273,7 @@ export class Colossus {
       this.fresh = false;
     }
     view.update(pose, dt);
+    this.along?.update(view, pose, game.night?.guests ?? [], dt);
     const thud = view.takeThud();
     if (thud > 160) this.onLand(Math.min(1.4, thud / 900));
   }

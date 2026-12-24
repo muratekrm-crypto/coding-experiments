@@ -20,6 +20,8 @@ export const V = {
   licence: { x: 570, y: 612, w: 292, h: 204 },
   /** Hangs from the visor when there is another bus in the drawer. */
   tag: { x: -412, y: 902, w: 296, h: 116 },
+  /** And on the other side, once the story has ended: the way into the night. */
+  moon: { x: 412, y: 902, w: 306, h: 116 },
   sign: { x: 0, y: 916, w: 470, h: 116 },
 } as const;
 /** The paper that comes out for the saves: its middle is the origin. */
@@ -230,6 +232,17 @@ function controls(at: PicAtlas<string>): void {
     p.blot(put(s, 5, 8), mix(INK, TURQUOISE, 0.1)).solid(s, mix(SUNFLOWER, PAPER, 0.4), 7, { shade: 0.45 });
     p.solid(ell(-a + 26, 0, 11), TOMATO, 4.6, { shade: 0, slip: 0 }).blot(ell(-a + 26, 0, 5));
     p.line([-a + 26, 0, -a + 30, -b, -a + 58, -b - 34], 5, { ends: [1, 1] });
+  }, 1.15);
+  const m = V.moon;
+  for (const [name, color] of [['moon', NIGHT], ['moonHot', mix(NIGHT, TURQUOISE, 0.3)]] as const) at.add(name, [-m.w / 2 - 12, -m.h / 2 - 40, m.w / 2 + 14, m.h / 2 + 16], (p) => {
+    const [a, b] = [m.w / 2, m.h / 2];
+    p.line([-a + 34, -b + 6, -a + 26, -b - 34], 5, { ends: [1, 1] }).line([a - 34, -b + 6, a - 26, -b - 34], 5, { ends: [1, 1] });
+    p.blot(put(slab(-a, -b, m.w, m.h, 20), 5, 8), mix(INK, TURQUOISE, 0.1)).solid(slab(-a, -b, m.w, m.h, 20), color, 7, { shade: 0.5 });
+    p.line(slab(-a + 11, -b + 11, m.w - 22, m.h - 22, 12), 3.4, { closed: true, press: 0, color: SUNFLOWER });
+    // A crescent with one eye shut.
+    p.solid([...arc(-a + 58, 0, 32, 32, 0.75, Math.PI * 2 - 0.75, 18), ...arc(-a + 58 + 13.4, 0, 23.7, 23.7, Math.PI * 2 - 1.12, 1.12, 14)], SUNFLOWER, 5, { shade: 0.4, slip: 0.6 });
+    p.line([-a + 32, 0, -a + 38, 3, -a + 44, 0], 4, { ends: [1, 1] });
+    for (const [x, y, r] of [[-a + 74, -16, 5], [-a + 84, 6, 4], [-a + 72, 20, 3.4]] as const) p.fill(poly(x, y - r * 1.6, x + r * 0.4, y - r * 0.4, x + r * 1.6, y, x + r * 0.4, y + r * 0.4, x, y + r * 1.6, x - r * 0.4, y + r * 0.4, x - r * 1.6, y, x - r * 0.4, y - r * 0.4), PAPER);
   }, 1.15);
   at.add('link', [-12, -18, 12, 18], (p) => void p.line(ell(0, 0, 6.5, 12), 9, { closed: true, press: 0 }).line(ell(0, 0, 6.5, 12), 3.6, { closed: true, press: 0, color: CHROME }));
   at.add('esc', [-40, -26, 42, 30], (p) => void p.solid(slab(-31, -18, 62, 38, 9), PAPER, 5, { shade: 0.4, slip: 0.4 }).text('Esc', 0, 9.5, 26, INK, { font: text }), 1.2);

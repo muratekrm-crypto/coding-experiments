@@ -4,9 +4,11 @@ import { DiveNews } from './depths.ts';
 import type { HandPose } from '../render/hand.ts';
 import { printShop } from '../render/ink.ts';
 import { Floor, type House } from './floor.ts';
+import type { Knock } from './knock.ts';
 import { ParcelPrints } from './parcels.ts';
 import { ABOVE } from '../core/data/text3.ts';
 import type { AboveView, HudModel } from '../ui/index.ts';
+import type { Rect } from '../render/street/types.ts';
 import type { Hand } from './hand.ts';
 import type { Spot } from './stage.ts';
 
@@ -14,6 +16,18 @@ import type { Spot } from './stage.ts';
 export const PANE = { x: 0.43, y: 0.56, size: 0.3 } as const;
 /** From so many people on the rooms are made ready: long before anybody can go there. A minute of painting each, a little in every frame. */
 const AHEAD = [1300, 7000] as const;
+
+/** What is said at once when somebody reaches for what cannot be yet. (Words of Act III: at home in `core/data/text3.ts`.) */
+const ANSWERS = {
+  /** From behind the little light, after two thousand: whoever presses it has asked for the next stop. */
+  knock: ['Next stop, please!', 'We get out here!', 'Ding! In here!'],
+  /** From behind the curtain, before there are enough people in the belly for a bus. */
+  curtain: ['Not yet! We are dressing.', 'More people first!', 'Knock when it is full!'],
+  /** Through the smallest window of all nobody fits, not even we. */
+  speck: ['That one is for ants.', 'Not even one leg.', 'Only for looking.'],
+  /** The driver, when the cord is pulled before anybody was shoved. */
+  first: ['One shove first. Then we go.', 'Not without a shove!', 'Shove one in, then pull.'],
+} as const;
 
 const NOBODY: Pick<HudModel, 'above' | 'callsUp'> = { above: [], callsUp: 0 };
 
@@ -39,6 +53,10 @@ export class Below {
   calm = true;
   private waited = 0;
   readonly news: DiveNews;
+  /** The little light of Act II, where the first window will be. */
+  knock: Knock | null = null;
+  /** How often each answer was given: they take turns. */
+  private readonly given = new Map<keyof typeof ANSWERS, number>();
 
   constructor(readonly house: House, private readonly hand: Hand, private readonly dove: (to: number) => boolean) {
     this.game = house.game;
@@ -49,6 +67,14 @@ export class Below {
     home.bend = (aim) => this.dive.bend(0, aim);
     this.news = new DiveNews(this, house);
     house.sound.within = (level) => this.floors[level] ?? null;
+    // Whoever pulls the cord in vain hears why, and sees whom to shove.
+    const { cord } = house.hud;
+    const { onPull } = cord;
+    cord.onPull = () => {
+      const goes = onPull();
+      if (goes === false) this.stays();
+      return goes;
+    };
   }
 
   /** `street` = the view of the bus out there. */
@@ -133,21 +159,64 @@ export class Below {
 
   // --------------------------------------------------------------------------------------------------------------------- the player
 
-  /** Go there: in, out, or bump against the glass. */
+  /** Go there: in, out, or bump against the glass, and somebody behind it says why. */
   want(to: number | null): void {
     if (to === null) return;
-    if (!this.dove(to)) this.dive.bump(to > this.dive.way.to ? 'in' : 'out');
+    if (!this.open) return this.ring(true);
+    if (this.dove(to)) return;
+    const { dive } = this;
+    const { to: here } = dive.way;
+    dive.bump(to > here ? 'in' : 'out');
+    if (to > here && to > dive.deepest) this.answer(to === 1 ? 'curtain' : 'speck', this.glass(to));
   }
   wheel(delta: number): void {
     if (this.open) this.want(this.dive.wheel(delta));
+    else if (delta < 0) this.ring(false);
   }
   /** Tab, and with shift back. */
   tab(back: boolean): void {
     if (this.open) this.want(this.dive.toggle(back));
+    else this.ring(false);
   }
   /** What a press here would do; null = nothing of ours. */
   over(x: number, y: number): number | null {
-    return this.open ? this.dive.tap(x, y) : null;
+    if (this.open) return this.dive.tap(x, y);
+    const { knock } = this;
+    if (!knock) return null;
+    return (knock.hot = knock.hit(x, y)) ? 1 : null;
+  }
+
+  /**
+   * The light after the two thousandth is a bell push, as in any bus: whoever presses it wants to get out at the next stop. So the cord is pulled,
+   * off we go, and at the end of that ride there is a street in there. Without `go` they only knock back.
+   */
+  private ring(go: boolean): void {
+    const { knock, house: { hud, sound } } = this;
+    if (!knock?.on || !knock.answer()) return;
+    const { x, y } = knock.at;
+    sound.play('press', { down: true, x });
+    if (go) hud.cord.pull();
+    // After the pull, for then everybody else falls silent.
+    this.answer('knock', { x, y, size: 0.2 });
+  }
+  /** One of their lines, from this place of the screen. */
+  private answer(what: keyof typeof ANSWERS, at: (Spot & { size: number }) | null): void {
+    if (at) this.house.hud.say(this.line(what), at.x + 6, at.y - 14 * at.size, { who: what, hold: 1.9, head: 200 * at.size });
+  }
+  private line(what: keyof typeof ANSWERS): string {
+    const n = this.given.get(what) ?? 0;
+    this.given.set(what, n + 1);
+    return ANSWERS[what][n % ANSWERS[what].length]!;
+  }
+  /** The bus does not leave a stop before anybody was shoved: the driver says so, and the first in line hops. */
+  private stays(): void {
+    const { focus, house: { home, hud } } = this;
+    const game = focus?.game ?? this.outer;
+    const { bus } = game;
+    if (bus.phase !== 'board' || bus.trip.last !== null || (bus.queue.length === 0 && !bus.hand) || (!focus && this.city?.on)) return;
+    const { x, y } = hud.places.driver;
+    hud.say(this.line('first'), x - 34, y - 4, { who: 'driver', hold: 1.7, head: 66 * (focus?.stage ?? home).scale });
+    (focus?.crowd ?? home.crowd).beckon();
   }
 
   /** The hand on its way through the window: it goes first. */
@@ -262,7 +331,20 @@ export class Below {
       const board = b.phase === 'board';
       return { strain: board ? Math.min(1, this.game.strain(b)) : Math.min(0.3, stage?.shown ?? 0), breath: breath.air, scream: b.scream !== null };
     };
-    dive.lay(dt, { windows, buses: [bus(0), bus(1), bus(2)], pointer: this.hand.held ? null : pointer });
+    dive.lay(dt, { windows, buses: [bus(0), bus(1), bus(2)], pointer: this.hand.held ? null : pointer, keep: this.signs });
+  }
+  /** What one wants to read in there, whoever pushes in: how many, on which bus, and the plate. */
+  private get signs(): readonly Rect[] {
+    const { focus, house: { hud } } = this;
+    if (!focus) return [];
+    const { stage } = focus;
+    const { plate } = stage.rig.bus;
+    const l = stage.onBus(plate.x, plate.y);
+    const { x, y } = stage.toScreen(l.x, l.y);
+    const k = stage.scale;
+    const pause = hud.sign.pauseAt;
+    const r = 44 * hud.scale;
+    return [hud.count.rect, ...hud.above.rects, { x: pause.x - r, y: pause.y - r, width: 2 * r, height: 2 * r }, { x: x - 92 * k, y: y - 40 * k, width: 184 * k, height: 80 * k }];
   }
   /** The window of the belly: sewn in when the act begins, gone with a burst. */
   private get pane(): Place | null {

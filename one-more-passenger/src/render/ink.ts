@@ -664,6 +664,7 @@ const FLOATS = 12;
  * Pictures come from one atlas; ribbons, discs, bands and eyes are drawn by the shader with the same ink.
  */
 export class InkBatch {
+  private readonly geometry: Geometry;
   readonly view: PrintMesh;
   boil = 1;
   /** Pictures drawn from now on lose their colour: `k` 0..1 of the way to a pale print in `color`, in which dark places stay darker by `keep`. `begin` ends it. */
@@ -682,7 +683,7 @@ export class InkBatch {
     this.buffer = new Buffer({ data: this.data, usage: BufferUsage.VERTEX | BufferUsage.COPY_DST, label });
     this.index = new Buffer({ data: this.idx, usage: BufferUsage.INDEX | BufferUsage.COPY_DST, label });
     const stride = FLOATS * 4;
-    const geometry = new Geometry({
+    this.geometry = new Geometry({
       attributes: {
         aPlace: { buffer: this.buffer, format: 'float32x4', stride, offset: 0 },
         aLocal: { buffer: this.buffer, format: 'float32x4', stride, offset: 16 },
@@ -701,7 +702,7 @@ export class InkBatch {
         pressUniforms: { uPress: { value: this.press, type: 'vec4<f32>' }, uPin: { value: this.pin, type: 'vec4<f32>' } },
       },
     });
-    this.view = new PrintMesh({ geometry, shader: this.shader, label });
+    this.view = new PrintMesh({ geometry: this.geometry, shader: this.shader, label });
   }
 
   /** `pinX, pinY`: halftone and grain move with this point. */
@@ -736,9 +737,9 @@ export class InkBatch {
   }
 
   destroy(): void {
-    const { geometry } = this.view;
+    // The room that it hung in may be gone already, and has taken the view along.
     this.view.destroy();
-    geometry.destroy(true);
+    this.geometry.destroy(true);
     this.shader.destroy();
   }
 

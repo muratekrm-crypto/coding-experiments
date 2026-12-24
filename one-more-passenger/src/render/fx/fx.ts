@@ -460,6 +460,8 @@ export class FxLayer {
     const ry = o.ry ?? 300;
     const power = o.power ?? 1;
     this.onLand = o.onLand;
+    // Whatever was praised a moment ago is in pieces now.
+    this.words.retract();
     const seen = this.sceneVisible ?? this.visible;
     this.loose.left = (o.left ?? seen.x) + 60;
     this.loose.right = (o.right ?? seen.x + seen.width) - 60;

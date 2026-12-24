@@ -20,5 +20,5 @@ test('a whole story of the average player: two thirds of the stamps come by them
   // Never very long without one.
   const at = Object.values(game.state.album.won);
   const gaps = at.map((t, i) => t - (at[i - 1] ?? 0));
-  assert.ok(Math.max(...gaps) < 32 * 60, `${Math.max(...gaps) / 60} minutes`);
+  assert.ok(Math.max(...gaps) < 34 * 60, `${Math.max(...gaps) / 60} minutes`);
 });

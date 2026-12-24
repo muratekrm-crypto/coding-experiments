@@ -8,13 +8,13 @@ import { approach, Spring } from '../engine/spring.ts';
 import type { GiantKind } from '../render/giants/index.ts';
 import { InkBatch, printShop, rrect, type Painter } from '../render/ink.ts';
 import { INK, mix, PAPER, SUNFLOWER, TOMATO } from '../render/palette.ts';
-import { FUSE, LAND, paintMap, type MapArt } from './map/art.ts';
+import { FUSE, LAND, MAP_KEY, paintMap, type MapArt } from './map/art.ts';
 import { drawCount } from './map/outside.ts';
 import { choices, SHEET, spotAt, spotOf, SPOTS, towards } from './map/spots.ts';
 import { clamp01, hash, lerp, outBack, ramp, smooth } from './kit.ts';
 import { Prints, widthOf } from './prints.ts';
 
-export { paintMap, type MapArt } from './map/art.ts';
+export { MAP_KEY, paintMap, type MapArt } from './map/art.ts';
 export { OutsidePlate } from './map/outside.ts';
 
 export interface MapCalls {
@@ -44,11 +44,11 @@ const people = (n: number): string => Math.round(n).toLocaleString('en-US');
  *   app.hud.addChild(map.view);                   // over the Hud, under the hand
  *   on('emptied', (e) => map.emptied(e.district));   // the light goes out before their eyes; the map folds itself if there is no choice
  *   clock.onFrame((dt) => map.update(dt, game.city));   // always. It opens by itself while `city.choosing` is not null
- *   map.toggle();                                 // key M, or a click on the plate
+ *   map.toggle();                                 // MAP_KEY (C), or a click on the plate
  *
  * Input as for the menu: ask it before the game, and stop there if it returns true.
  *   move(x, y) → true = over something that can be clicked;  down(x, y);  up();  key(code);  leave();
- * Keys: 1 2 3 go there at once; arrows and Tab move the light; Enter or Space goes there; M and Esc fold it, if nobody waits for an answer.
+ * Keys: 1 2 3 go there at once; arrows and Tab move the light; Enter or Space goes there; C and Esc fold it, if nobody waits for an answer.
  *
  * Its pictures are made by `update`, a step in each frame, or at once if it has to open before that; `ready` tells when, and the plate must wait
  * for it. Sheet and small things cost next to nothing, but the ten giants are ten steps of about 50 ms: build it behind something that hides them (the
@@ -65,6 +65,7 @@ export class CityMap {
   private readonly off: () => void;
 
   private readonly jobs: (() => void)[];
+  private readonly steps: number;
   private done = false;
   /** The longest frame that the painting has cost, ms. */
   private slice = 0;
@@ -101,6 +102,7 @@ export class CityMap {
     const { made, jobs } = printShop.apart(() => paintMap());
     this.art = made;
     this.jobs = jobs;
+    this.steps = jobs.length;
     if (opts.patient === false) this.paint(Infinity);
     const batch = (from: ConstructorParameters<typeof InkBatch>[0], name: string, boil: number): InkBatch => {
       const b = new InkBatch(from, name);
@@ -122,16 +124,17 @@ export class CityMap {
     this.art.destroy();
     this.view.destroy({ children: true });
   }
-  /** Paints for about so many milliseconds. */
-  private paint(ms: number): void {
-    if (this.done) return;
+  /** Paints for about so many milliseconds. `update` does it by itself; behind a curtain somebody else may give it more. Returns how much is done, 0..1. */
+  paint(ms: number): number {
+    if (this.done) return 1;
     const t = performance.now();
     while (this.jobs.length > 0 && performance.now() < t + ms) this.jobs.shift()!();
     if (ms < 1000) this.slice = Math.max(this.slice, performance.now() - t);
-    if (this.jobs.length > 0) return;
+    if (this.jobs.length > 0) return 1 - this.jobs.length / this.steps;
     this.done = true;
     this.art.source.update();
     this.art.giants.update();
+    return 1;
   }
   layout(): void {
     const v = this.app.visible;
@@ -261,8 +264,8 @@ export class CityMap {
       // The first press shows what the second would do.
       if (this.focus) this.pick(this.focus);
       else if (list[0]) this.light(list[0].id);
-    } else if (code === 'KeyM' || code === 'Escape') {
-      if (this.asks) return code === 'KeyM';
+    } else if (code === MAP_KEY || code === 'Escape') {
+      if (this.asks) return code === MAP_KEY;
       this.close();
     } else return false;
     return true;

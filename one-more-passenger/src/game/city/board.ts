@@ -2,7 +2,7 @@ import type { Command, Game, Refusal } from '../../core/index.ts';
 import { approach } from '../../engine/spring.ts';
 import type { GameApp } from '../../engine/app.ts';
 import { InkBatch } from '../../render/ink.ts';
-import { CityMap, OutsidePlate } from '../../ui/map.ts';
+import { CityMap, MAP_KEY, OutsidePlate } from '../../ui/map.ts';
 import type { Hud } from '../../ui/index.ts';
 import type { Sound } from '../sound.ts';
 import type { Spot } from '../stage.ts';
@@ -89,7 +89,7 @@ export class Board {
   key(code: string): boolean {
     if (!this.map) return false;
     if (this.map.key(code)) return true;
-    if (code !== 'KeyM') return false;
+    if (code !== MAP_KEY) return false;
     this.map.toggle();
     return true;
   }
@@ -116,6 +116,7 @@ export class Board {
     plate.at.scale = s * (1 + 1.3 * c);
     plate.at.x = v.x + 176 * s + (v.width / 2 - 176 * s) * c;
     plate.at.y = v.y + 74 * s + (v.height * 0.56 - 74 * s) * c - (200 + 700 * c) * s * (1 - this.shown);
+    plate.key = c < 0.02;
     plate.update(dt, this.count === null ? city : { ...city, outside: this.count });
     corner.begin();
     plate.draw(corner, map.art, city);

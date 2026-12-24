@@ -202,11 +202,12 @@ export class Show {
           // It was no charm, it was a parcel. Whoever has made it is in there, and reads it there.
           const v = stage.app.visible;
           const far = this.speech.far;
-          this.after(far ? 1.25 : 0.3, () => fx.stamp(INSIDE_SHOUT.inTime, far ? v.x + v.width * 0.56 : mid.x, far ? v.y + 330 * hud.scale : mid.y - 60, { grade: 3, size: 0.64, hold: 0.9, tilt: -0.05 }));
+          this.after(far ? 1.25 : 0.3, () => this.game.bus.phase !== 'burst' && fx.stamp(INSIDE_SHOUT.inTime, far ? v.x + v.width * 0.56 : mid.x, far ? v.y + 330 * hud.scale : mid.y - 60, { grade: 3, size: 0.64, hold: 0.9, tilt: -0.05 }));
         } else {
           fx.sparkle(at.x, at.y, 120);
           // First the eye, then the word under it.
-          this.after(0.3, () => fx.stamp(SHOUT.saved, mid.x, mid.y + 210 * stage.zoom, { grade: 2, size: 0.6, hold: 0.75, tilt: -0.04 }));
+          // Unless it has given way after all in the meantime.
+          this.after(0.3, () => this.game.bus.phase !== 'burst' && fx.stamp(SHOUT.saved, mid.x, mid.y + 210 * stage.zoom, { grade: 2, size: 0.6, hold: 0.75, tilt: -0.04 }));
         }
         // The belly lets go of its breath and drops back on its springs.
         rig.sag.kick(-380);

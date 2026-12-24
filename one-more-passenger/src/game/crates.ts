@@ -1,4 +1,5 @@
 import type { Game, GameEvent } from '../core/index.ts';
+import { paperTag, tagText } from '../render/bunch.ts';
 import { InkBatch } from '../render/ink.ts';
 import { PARCEL, PARCELS } from '../render/interior/index.ts';
 import { INSIDE, LOOSE, type Bean } from '../squeeze/index.ts';
@@ -16,6 +17,7 @@ interface Crate {
   rest: number;
   wait: number;
   load: number;
+  people: number;
 }
 
 /**
@@ -30,7 +32,7 @@ export class Crates {
   constructor(private readonly crowd: Crowd, private readonly prints: ParcelPrints, private readonly window: { x: number; y: number }) {
     this.batch = new InkBatch(prints.texture.source, 'crates');
     this.batch.boil = 0.4;
-    crowd.rig!.crowdBox.addChild(this.batch.view);
+    crowd.rig!.beforeCrowd(this.batch.view);
   }
 
   /** After the crowd: its world is empty then. */
@@ -55,9 +57,10 @@ export class Crates {
       const have = items.find((c) => c.id === p.id);
       if (have) {
         have.load = p.load;
+        have.people = p.people;
         continue;
       }
-      items.push({ id: p.id, bean: null, rest: LEAST, load: p.load, wait: p.id === this.falls ? FALLS : 0 });
+      items.push({ id: p.id, bean: null, rest: LEAST, load: p.load, people: p.people, wait: p.id === this.falls ? FALLS : 0 });
     }
     for (const c of [...items]) {
       if (!list.some((p) => p.id === c.id)) {
@@ -92,6 +95,12 @@ export class Crates {
       const h = (PARCEL.h / 2) * k * 0.92;
       const [s, c] = [Math.sin(bean.tilt * 0.5), Math.cos(bean.tilt * 0.5)];
       b.pic(prints.pics[`parcel${(id * 7) % PARCELS}`]!, { x: bean.x - s * h, y: bean.y + c * h, rot: bean.tilt * 0.5, sx: k * flat, sy: k / flat });
+    }
+    // They count like everybody else in here: with a tag.
+    for (const { bean, people, id } of items) {
+      if (!bean || people < 2) continue;
+      const [x, y] = [bean.x - 0.1 * bean.a, bean.y + 0.42 * bean.a];
+      paperTag(b, tagText(people), x, y, -0.08 + 0.07 * Math.sin(this.time * 2.1 + id), { x: x - 0.12 * bean.a, y: y - 0.3 * bean.a });
     }
     b.end(this.time);
   }

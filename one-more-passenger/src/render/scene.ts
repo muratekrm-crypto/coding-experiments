@@ -12,7 +12,7 @@ import { LAYERS, World, type LayerName, type Moment, type Part } from './street/
 export { KERB, LANE, WALK_TOP } from './street/backdrop.ts';
 export { LEG, trip, TRIP_SECONDS, type Trip, type TripPhase } from './street/trip.ts';
 export type { GarageSpec, Setting, Stop } from './street/types.ts';
-export { cityLight, CityRide, DISTRICT_IDS, type CityLight, type DistrictId, type PlaceId } from './street/dusk/light.ts';
+export { cityLight, CityRide, DISTRICT_IDS, nightLight, type CityLight, type DistrictId, type PlaceId } from './street/dusk/light.ts';
 export { dusk, noon, seaside };
 
 /** What the street needs to know, every frame. */

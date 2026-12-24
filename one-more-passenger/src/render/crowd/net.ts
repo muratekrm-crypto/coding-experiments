@@ -1,30 +1,32 @@
 /**
  * Who lives where in this frame, and the same sums as in the shader, for the processor: where is person k, who is at this point, and is
  * everybody there? The net itself (`Floor`) never moves: it lies over the bus from wall to wall, and its nodes only say who is to be
- * seen there. So nothing in it can fold or tear. Two things decide it:
+ * seen there. So nothing in it can fold or tear. Three things decide it:
  *
- * 1. `weigh`: how many people live at a node. Where a hole will press them together there are fewer beforehand. People are counted along
- *    the bus and then down each column, so whatever the weights are, everybody is somewhere, once, with as much room as anybody else.
- * 2. `Flesh`: how far whoever is seen here has come from their place, which is never more than what leaves neighbours neighbours.
+ * 1. Everybody has their place in the order: how far along the bus, and how high.
+ * 2. `Gaps`: what the holes take is not counted, so whoever would stand in one stands beside it.
+ * 3. `Flesh`: how far whoever is seen here has come from their place, which is never more than what leaves neighbours neighbours.
  *
- * Whoever makes room for a bubble therefore moves to another seat; no face is ever stretched to do it. Pure: no DOM, no Pixi.
+ * And in the end, if they are not too many, `Pack` gives everybody a seat of their own. Pure: no DOM, no Pixi.
  */
 import { COLS, Floor, NC, NODES, NR, ROWS } from './floor.ts';
-import { HOLE, MAX_HOLES, stepAside, stepBack } from './holes.ts';
+import { BEAN, BUBBLE, Gaps, HOLE, MAX_HOLES, type Bubble } from './holes.ts';
 import { CALM, dice, DOME, FADE, girthOf, heightBits, heightOf, firstSteps, HOLD, jitterX, jitterY, shorten, sway, WAVES, type Steps } from './order.ts';
+import { MOST, NOTE, Pack, SEAT } from './pack.ts';
 
 /** Numbers per node: see `write`. */
 export const STRIDE = 24;
 const U32 = 2 ** 32;
 
 /**
- * Up to so many people have their middle worked out here and sent to the graphics card, one by one: then all pixels of a face agree on where
- * it is to the last digit, and it cannot be stretched even where the belly is dented to a cliff. With more people than that heads are so
- * small that every pixel may do the sum by itself, from the nearest place of the net.
+ * Up to so many people have a seat that is worked out here, one by one (`Pack`): then all pixels of a face agree on where it is to the last
+ * digit, and it cannot be stretched whatever happens to the belly. Of more people that goes for those near the camera, and only while there
+ * are holes; without any the graphics card does the same sums, see `seats.ts`.
  */
 export const SEATS = 4096;
-/** Numbers of a seat: x, y, size of the cell, how freely they stand. */
-export const SEAT = 4;
+/** Seats in a row of their picture: a power of two. */
+export const WIDE = 1024;
+export { SEAT };
 /** What never changes about them. */
 const HEIGHTS = new Float64Array(SEATS);
 const OFF_X = new Float64Array(SEATS);
@@ -51,14 +53,13 @@ interface Spot {
   dRight: number;
   slopeT: number;
   slopeB: number;
-  /** Size of a cell before the holes are dug, and after that. */
+  /** Size of a cell. */
   size: number;
-  body: number;
   /** How freely people may stand off their places: less where the floor is askew. */
   free: number;
   mesh: number;
 }
-const spot = (): Spot => ({ x: 0, y: 0, s: 0, t: 0, sx: 0, sy: 0, tx: 0, ty: 0, dTop: 0, dBot: 0, dLeft: 0, dRight: 0, slopeT: 0, slopeB: 0, size: 0, body: 0, free: 1, mesh: 0 });
+const spot = (): Spot => ({ x: 0, y: 0, s: 0, t: 0, sx: 0, sy: 0, tx: 0, ty: 0, dTop: 0, dBot: 0, dLeft: 0, dRight: 0, slopeT: 0, slopeB: 0, size: 0, free: 1, mesh: 0 });
 
 export interface Hit {
   /** Number of the person, or -1. */
@@ -81,15 +82,31 @@ const roundness = (sum4: number, sum8: number, press: number): number => {
 /** A soft push off the wall: d = distance in cells. */
 const hold = (d: number): number => HOLD * Math.exp(-Math.max(0, d) / FADE);
 
-/** So many people live at a place at least, and at most, for each one that would without holes. */
-const FEWEST = 0.1;
-const MOST = 1.7;
-/** Seconds in which half of a change of that is done: a bean that appears at the door does not make the whole bus jump. */
-const SOON = 0.045;
-/** So often a pixel beside a hole or a wall looks for whoever is nearest. */
+/** So often a pixel beside a round wall looks for whoever is nearest. */
 export const TRIES = 4;
+/** Nobody reaches further than this from the middle of their cell, in cells: where nobody is that near, there is a dark gap. */
+export const LONG = 1.05;
+/** People who are looked at for one pixel, at the most. */
+export const LIST = 20;
 /** A triangle has at least this part of the people that would be in it if nothing moved. */
 const LEAST = 0.3;
+
+/** What is remembered of everybody who has a seat, from frame to frame. */
+interface Track {
+  readonly who: Int32Array;
+  count: number;
+  readonly u: Float64Array;
+  readonly v: Float64Array;
+  readonly x: Float64Array;
+  readonly y: Float64Array;
+  readonly lx: Float64Array;
+  readonly ly: Float64Array;
+}
+const track = (): Track => {
+  const f = (): Float64Array => new Float64Array(MOST);
+  return { who: new Int32Array(MOST), count: 0, u: f(), v: f(), x: f(), y: f(), lx: f(), ly: f() };
+};
+const LABEL = { s: 0, t: 0 };
 
 export class Net {
   readonly floor = new Floor();
@@ -99,13 +116,12 @@ export class Net {
   /** Who is seen at each node: s and t. */
   readonly s = new Float64Array(NODES);
   readonly t = new Float64Array(NODES);
-  /** How many live there, as it follows from the holes, and as it is by now. */
-  private readonly goal = new Float64Array(NODES).fill(1);
-  private readonly weight = new Float64Array(NODES).fill(1);
   /** Everything the shader gets, node by node. */
   readonly out = new Float32Array(NODES * STRIDE);
+  /** What is in the way of people, and what that does to each column. */
   readonly holes = new Float32Array(MAX_HOLES * HOLE);
   holeCount = 0;
+  readonly gaps = new Gaps();
   /** People aboard; the fraction is the newest one squeezing in. */
   n = 1;
   /** All numbers in `out` are relative to this person, so that the millionth is drawn as sharply as the first. */
@@ -114,14 +130,31 @@ export class Net {
   cols = 1;
   rows = 1;
   private readonly steps: Steps = { ka: 1, kb: 1, ta: 0, tb: 0 };
-  /** Where everybody sits, `SEAT` numbers each, if there are not too many of them. */
-  readonly seats = new Float32Array(SEATS * SEAT);
-  get seated(): boolean {
-    return this.n <= SEATS;
+  /** Everybody, or those near the camera; and whether they have a seat. */
+  readonly pack = new Pack();
+  seated = false;
+  /** What the camera sees, in units of the bus: only needed for more people than can have a seat. Null: all of it. */
+  window: { x0: number; y0: number; x1: number; y1: number } | null = null;
+  /** Of everybody who has a seat: their place in the net, to begin with in the next frame; where they were told to go; how far they still are from there. */
+  private now = track();
+  private was = track();
+  /** How large everybody was in the last frame, and whether somebody is still on their way. */
+  private before = 0;
+  private late = false;
+
+  /** What is in the way of people: air, and beans that somebody else draws. Before `lay`. */
+  dig(bubbles: readonly Bubble[], beans: readonly Bubble[]): void {
+    const { holes } = this;
+    let c = 0;
+    const put = (b: Bubble, kind: number): void => {
+      if (c === MAX_HOLES || !(b.r > 0.5)) return;
+      const o = c++ * HOLE;
+      [holes[o], holes[o + 1], holes[o + 2], holes[o + 6], holes[o + 7]] = [b.x, b.y, b.r, kind, b.seed ?? 0];
+    };
+    for (const b of bubbles) put(b, BUBBLE);
+    for (const b of beans) put(b, BEAN);
+    this.holeCount = c;
   }
-  /** The place of each of them in the net, to begin with in the next frame. */
-  private readonly seatU = new Float64Array(SEATS).fill(-1);
-  private readonly seatV = new Float64Array(SEATS);
 
   /** After `n` or the floor has changed. */
   measure(): void {
@@ -131,103 +164,17 @@ export class Net {
   }
 
   private readonly s0 = new Float64Array(NC);
-  private readonly t0 = new Float64Array(NODES);
   private readonly dx = new Float64Array(NODES);
   private readonly dy = new Float64Array(NODES);
-  private readonly sum = new Float64Array(NC);
-  private even = true;
-
-  private readonly p = { x: 0, y: 0 };
-  /** The nodes, sent aside by one hole after the other. */
-  private readonly qx = new Float64Array(NODES);
-  private readonly qy = new Float64Array(NODES);
-
-  /** How many live where: from the holes as they are now. `dt` = seconds since the last time; without it, at once. */
-  private weigh(dt: number): void {
-    const { floor, goal, weight, holes, holeCount } = this;
-    if (holeCount === 0 && this.even) return;
-    const { rx, ry, wide, high, area } = floor;
-    goal.fill(1);
-    const { p, qx, qy } = this;
-    qx.set(rx);
-    qy.set(ry);
-    const mesh = Math.max(wide / COLS, high / ROWS);
-    for (let h = 0; h < holeCount; h++) {
-      const a = h * HOLE;
-      // What is hardly larger than a mesh of the net the net cannot see.
-      const seen = Math.min(1, (holes[a + 2]! / mesh - 0.7) / 0.9);
-      if (seen <= 0) continue;
-      const [ox, oy, r] = [holes[a + 4]!, holes[a + 5]!, holes[a + 3]!];
-      for (let o = 0; o < NODES; o++) {
-        const dx = qx[o]! - ox;
-        const dy = qy[o]! - oy;
-        if (dx * dx + dy * dy >= r * r) continue;
-        p.x = qx[o]!;
-        p.y = qy[o]!;
-        const room = stepAside(holes, a, p, true);
-        qx[o] = p.x;
-        qy[o] = p.y;
-        goal[o]! *= 1 + (Math.max(FEWEST, Math.min(MOST, room)) - 1) * seen;
-      }
-    }
-    // Neighbours must not differ much, or their faces would: softer the larger the heads are.
-    const head = Math.sqrt(area / this.n);
-    this.soften(goal, Math.max(1, Math.min(4, Math.round((0.6 * head) / (wide / COLS)))), Math.max(1, Math.min(4, Math.round((0.6 * head) / (high / ROWS)))));
-    const k = dt > 0 ? 1 - Math.pow(2, -dt / SOON) : 1;
-    let off = 0;
-    for (let o = 0; o < NODES; o++) {
-      const w = (weight[o]! += (Math.max(FEWEST, goal[o]!) - weight[o]!) * k);
-      off = Math.max(off, Math.abs(w - 1));
-    }
-    this.even = holeCount === 0 && off < 1e-3;
-    if (this.even) weight.fill(1);
-  }
-
-  private readonly line = new Float64Array(NC + NR);
-  /** Means over `a` nodes to both sides, and over `b` up and down. */
-  private soften(f: Float64Array, a: number, b: number): void {
-    const { line } = this;
-    const run = (at: number, step: number, count: number, r: number): void => {
-      for (let i = 0; i < count; i++) line[i] = f[at + i * step]!;
-      const pick = (i: number): number => line[i < 0 ? -i : i >= count ? 2 * count - 2 - i : i]!;
-      let sum = 0;
-      for (let i = -r; i <= r; i++) sum += pick(i);
-      for (let i = 0; i < count; i++) {
-        f[at + i * step] = sum / (2 * r + 1);
-        sum += pick(i + r + 1) - pick(i - r);
-      }
-    };
-    for (let j = 0; j < NR; j++) run(j * NC + 1, 1, COLS - 1, a);
-    for (let i = 1; i < COLS; i++) run(i, NC, NR, b);
-  }
 
   /**
    * Who is seen where in this frame. `shiver` = how far everybody trembles, at a moment `time`; `wave` = where in the bus they are on their
-   * feet (0 = rear … 1 = front). `dt` = seconds since the last time: see `weigh`.
+   * feet (0 = rear … 1 = front).
    */
-  lay(shiver = 0, time = 0, wave: { at: number; high: number } | null = null, dt = 0): void {
-    const { floor, ux, uy, dx, dy, s0, t0, weight, sum } = this;
-    const { left, wide, high } = floor;
-    this.weigh(dt);
-    // Counted along the bus, and then down each column.
-    for (let i = 1; i < COLS; i++) {
-      let all = 0;
-      t0[i] = 0;
-      for (let o = i + NC; o < NODES; o += NC) t0[o] = all += (weight[o]! + weight[o - NC]!) / 2;
-      sum[i] = all;
-      for (let o = i + NC; o < NODES; o += NC) t0[o]! /= all;
-    }
-    s0[1] = 0;
-    for (let i = 2; i < COLS; i++) s0[i] = s0[i - 1]! + (left[i]! - left[i - 1]!) * (sum[i]! + sum[i - 1]!);
-    const all = s0[COLS - 1]!;
-    for (let i = 1; i < COLS; i++) s0[i]! /= all;
-    // The hems know what their neighbours know.
-    s0[0] = 0;
-    s0[COLS] = 1;
-    for (let o = 0; o < NODES; o += NC) {
-      t0[o] = t0[o + 1]!;
-      t0[o + COLS] = t0[o + COLS - 1]!;
-    }
+  lay(shiver = 0, time = 0, wave: { at: number; high: number } | null = null): void {
+    const { floor, ux, uy, dx, dy, s0 } = this;
+    const { wide, high } = floor;
+    s0.set(floor.left);
 
     dx.set(ux);
     dy.set(uy);
@@ -254,18 +201,20 @@ export class Net {
     for (let o = 0; o < NODES; o += NC) dx[o] = dx[o + 1] = dx[o + COLS - 1] = dx[o + COLS] = 0;
     // `Flesh` sees to it that nobody comes past a neighbour. The trembling on top of it, and the odd corner of a round bus, get what is left.
     let k = 1;
-    for (let i = 0; i < 8 && !(this.whole = this.label(k)); i++) {
+    for (let i = 0; i < 8 && !(this.whole = this.name(k)); i++) {
       k = i < 6 ? k * 0.72 : 0;
       this.lessened++;
     }
+    this.measure();
+    this.gaps.set(this.holes, this.holeCount, this.label, Math.sqrt(floor.area / this.n), this.cols, this.rows);
   }
   /** Nobody is lost in a fold: true after every `lay`. And how often movement had to be cut for that, all in all. */
   whole = true;
   lessened = 0;
 
   /** Writes s and t, with `k` of all movement. False: somebody would be too close to somebody else. */
-  private label(k: number): boolean {
-    const { floor, dx, dy, s, t, s0, t0, weight } = this;
+  private name(k: number): boolean {
+    const { floor, dx, dy, s, t, s0 } = this;
     const { left } = floor;
     const kx = k / floor.wide;
     const ky = k / floor.high;
@@ -273,7 +222,7 @@ export class Net {
     for (let j = 0, o = 0; j < NR; j++) for (let i = 0; i < NC; i++, o++) {
       const u = s0[i]! - dx[o]! * kx;
       s[o] = back ? 1 - u : u;
-      t[o] = t0[o]! - dy[o]! * ky;
+      t[o] = j / ROWS - dy[o]! * ky;
     }
     const sign = back ? -1 : 1;
     for (let j = 0; j < ROWS; j++) for (let i = 1, o = j * NC + 1; i < COLS - 1; i++, o++) {
@@ -282,16 +231,26 @@ export class Net {
       const ey = t[o + 1]! - t[d]!;
       const a = ((s[o]! - s[d]!) * ey - ex * (t[o]! - t[d]!)) * sign;
       const b = (ex * (t[d + 1]! - t[d]!) - (s[d + 1]! - s[d]!) * ey) * sign;
-      const least = k <= 0 ? 0 : ((LEAST * (left[i + 1]! - left[i]!)) / ROWS) * Math.min(1, weight[o + 1]!, weight[d]!);
+      const least = k <= 0 ? 0 : (LEAST * (left[i + 1]! - left[i]!)) / ROWS;
       // Wound as they are the one is above zero and the other as well, or the triangle is inside out.
       if (a < least || b < least) return false;
     }
     return true;
   }
 
+  /** Who would be seen at a place if there were no holes: their s and t. */
+  private readonly label = (x: number, y: number, o: { s: number; t: number }): void => {
+    const { floor, s, t } = this;
+    const u = floor.column(floor.unbend(x, y));
+    const roof = floor.roofAt(u);
+    const { a, b, c, wa, wb, wc } = this.corners(u, Math.max(0, Math.min(1, (y - roof) / (floor.floorAt(u) - roof))) * ROWS);
+    o.s = s[a]! * wa + s[b]! * wb + s[c]! * wc;
+    o.t = t[a]! * wa + t[b]! * wb + t[c]! * wc;
+  };
+
   /** Fill `out`. `feel` = pressure, relief, cheer, - for every node. */
   write(feel: ArrayLike<number>): void {
-    const { floor, s, t, goal, out, n, holes, holeCount, steps } = this;
+    const { floor, s, t, out, n, steps } = this;
     this.measure();
     const { rx, ry, x, slopeT, slopeB, top, bot } = floor;
     const t0 = heightOf(this.ref);
@@ -333,9 +292,6 @@ export class Net {
         out[w + 9] = (bot[i]! - ry[o]!) / Math.sqrt(1 + b * b);
         out[w + 10] = a;
         out[w + 11] = b;
-        // Whoever lives here will be so much smaller, once the holes are dug.
-        out[w + 16] = Math.sqrt(goal[o]!);
-        out[w + 17] = 0;
         out[w + 18] = feel[o * 4 + 2]!;
         out[w + 21] = 0;
         out[w + 22] = x[i]! - floor.lo;
@@ -358,7 +314,7 @@ export class Net {
       out[a + 22] = out[b + 23] = 0;
       out[a + 23] = out[b + 22] = floor.hi - floor.lo;
     }
-    // What is the same all over a mesh goes to its upper right corner, which both of its triangles name last.
+    // What is the same all over a mesh goes to its upper right corner.
     for (let j = 0; j < ROWS; j++) {
       for (let i = 0; i < COLS; i++) {
         const o = j * NC + i;
@@ -371,25 +327,8 @@ export class Net {
         out[w + 13] = steps.kb;
         out[w + 14] = steps.ta;
         out[w + 15] = steps.tb;
-        let mask = 0;
-        if (holeCount > 0) {
-          const ex = rx[o + 1]! - rx[o + NC]!;
-          const ey = ry[o + 1]! - ry[o + NC]!;
-          const r = Math.sqrt(ex * ex + ey * ey) / 2 + 3 * Math.sqrt(Math.abs(sx * ty));
-          const cx = (rx[o + 1]! + rx[o + NC]!) / 2;
-          const cy = (ry[o + 1]! + ry[o + NC]!) / 2;
-          for (let h = 0; h < holeCount; h++) {
-            const a = h * HOLE;
-            const dx = cx - holes[a + 4]!;
-            const dy = cy - holes[a + 5]!;
-            const far = holes[a + 3]! + r;
-            if (dx * dx + dy * dy < far * far) mask |= 1 << h;
-          }
-        }
-        out[w + 19] = mask;
       }
     }
-    this.sit();
   }
 
   /** Sets `uv` to where s and t are these, whatever it takes: looks into every triangle. */
@@ -416,68 +355,130 @@ export class Net {
     }
   }
 
-  /** By node, for `sit`: size of a cell before the holes are dug, how far people may stand off, size after that, and how many cells it is to a wall. */
-  private readonly near = new Float64Array(NODES * 4);
-  /** Everybody to their seat, if there are few enough. The same sums as in `middle`, in a hurry. */
-  private sit(): void {
+  /** By node, for `sit`: size of a cell, how far people may stand off, and how many cells it is to a wall. */
+  private readonly near = new Float64Array(NODES * 3);
+  /** Which people the camera can see at the most: from … to, and between which heights (labels, 0..1). False: too many. */
+  private readonly range = { from: 0, to: 0, top: 0, low: 1 };
+  private choose(total: number): boolean {
+    const { range, window, floor, gaps, rows, cols } = this;
+    range.from = 0;
+    range.to = total;
+    range.top = 0;
+    range.low = 1;
+    if (total <= SEATS && !window) return true;
+    if (window) {
+      const { box } = floor;
+      const [x0, x1] = [Math.max(window.x0, box.x0), Math.min(window.x1, box.x1)];
+      const [y0, y1] = [Math.max(window.y0, box.y0), Math.min(window.y1, box.y1)];
+      if (x0 >= x1 || y0 >= y1) return (range.to = 0) === 0;
+      let [s0, s1, t0, t1] = [1, 0, 1, 0];
+      const o = { s: 0, t: 0 };
+      for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+        this.label(x0 + ((x1 - x0) * i) / 8, y0 + ((y1 - y0) * j) / 8, o);
+        s0 = Math.min(s0, o.s);
+        s1 = Math.max(s1, o.s);
+        t0 = Math.min(t0, o.t);
+        t1 = Math.max(t1, o.t);
+      }
+      range.from = Math.max(0, Math.floor(gaps.belongs(s0 - 3 / cols) * this.n));
+      range.to = Math.min(total, Math.ceil(gaps.belongs(s1 + 3 / cols) * this.n));
+      range.top = t0 - 3 / rows;
+      range.low = t1 + 3 / rows;
+    }
+    // Counted a little low: whoever stands where holes are does not stand there.
+    return (range.to - range.from) * (Math.min(1, range.low) - Math.max(0, range.top)) * 0.8 < MOST;
+  }
+
+  /** Everybody to their seat, if there are few enough, or if there is something in their way. After `write`. `dt` = seconds since the last time; 0: at once. */
+  sit(dt = 0): void {
+    const total = Math.ceil(this.n - 1e-9);
+    const { pack, floor, n, rows, cols, gaps, holes, holeCount, uv, here, o, near, out, s, t, range } = this;
+    this.seated = (total <= SEATS || holeCount > 0 || this.late) && this.choose(total);
+    const { was, now } = this;
+    this.now = was;
+    this.was = now;
+    was.count = 0;
     if (!this.seated) return;
-    const { seats, seatU, seatV, uv, here, o, near, out, s, t, n, rows, cols, holeCount, holes } = this;
-    const { rx, ry } = this.floor;
-    for (let i = 0, w = 0, q = 0; i < NODES; i++, w += STRIDE, q += 4) {
+    const { rx, ry } = floor;
+    for (let i = 0, w = 0, q = 0; i < NODES; i++, w += STRIDE, q += 3) {
       const size = Math.sqrt(Math.abs(out[w + 4]! * out[w + 7]! - out[w + 5]! * out[w + 6]!));
       near[q] = size;
       near[q + 1] = size * out[w + 20]!;
-      near[q + 2] = size * out[w + 16]!;
-      near[q + 3] = Math.min(out[w + 8]!, out[w + 9]!, out[w + 22]!, out[w + 23]!) / size;
+      near[q + 2] = Math.min(out[w + 8]!, out[w + 9]!, out[w + 22]!, out[w + 23]!) / size;
     }
-    const total = Math.ceil(n - 1e-9);
     const [A, B, C, D] = WAVES;
     const calm = (d: number): number => (d <= 0 ? 0 : d >= CALM ? 1 : d / CALM);
-    for (let k = 0; k < total; k++) {
-      const ps = k + 0.5 < n ? (k + 0.5) / n : 1;
-      const pt = HEIGHTS[k]!;
-      let u = seatU[k]!;
-      let v = seatV[k]!;
-      if (u < 0) {
-        this.guess(k);
+    // With holes there is less room for everybody.
+    const tight = Math.sqrt(gaps.share);
+    const cell = Math.sqrt(floor.area / n) * tight;
+    // Somebody who has to go round a bubble goes there, and does not appear there. In a new bus nobody is on their way.
+    const same = dt > 0 && Math.abs(this.before / cell - 1) < 0.12;
+    this.before = cell;
+    const wander = same && (holeCount > 0 || this.late);
+    // A bubble rises through a large crowd as fast as through a small one, and there that is more heads in a second.
+    const step = cell * Math.min(45, Math.max(24, 0.25 * Math.sqrt(n))) * dt;
+    const fade = Math.pow(2, -dt / 0.045);
+    let late = false;
+    const label = LABEL;
+    const [from, to] = [range.from, range.to];
+    let c = 0;
+    for (let k = from, old = 0; k < to; k++) {
+      const high = k < SEATS ? HEIGHTS[k]! : heightOf(k);
+      gaps.aside(k + 0.5 < n ? (k + 0.5) / n : 1, high, label);
+      const ps = label.s;
+      const pt = label.t;
+      if (pt < range.top || pt > range.low) continue;
+      if (c === MOST) {
+        this.seated = false;
+        return;
+      }
+      const i = c++;
+      while (old < now.count && now.who[old]! < k) old++;
+      const known = old < now.count && now.who[old] === k;
+      let u: number, v: number;
+      if (known) {
+        u = now.u[old]!;
+        v = now.v[old]!;
+      } else {
+        this.guess(ps, pt);
         u = uv.u;
         v = uv.v;
       }
-      let a = 0, b = 0, c = 0, wa = 0, wb = 0, wc = 0;
+      let a = 0, b = 0, d = 0, wa = 0, wb = 0, wd = 0;
       // From triangle to triangle, as `seek` does.
-      for (let i = 0; ; i++) {
+      for (let looks = 0; ; looks++) {
         const ci = u < COLS - 1 ? u | 0 : COLS - 2;
         const cj = v < ROWS ? v | 0 : ROWS - 1;
         const f = u - ci;
         const g = v - cj;
         b = cj * NC + ci + 1;
-        c = b + NC - 1;
+        d = b + NC - 1;
         let ux: number, uy: number, vx: number, vy: number;
         if (f + g <= 1) {
           a = b - 1;
           wa = 1 - f - g;
           wb = f;
-          wc = g;
+          wd = g;
           ux = s[b]! - s[a]!;
           uy = t[b]! - t[a]!;
-          vx = s[c]! - s[a]!;
-          vy = t[c]! - t[a]!;
+          vx = s[d]! - s[a]!;
+          vy = t[d]! - t[a]!;
         } else {
-          a = c + 1;
+          a = d + 1;
           wa = f + g - 1;
           wb = 1 - g;
-          wc = 1 - f;
-          ux = s[a]! - s[c]!;
-          uy = t[a]! - t[c]!;
+          wd = 1 - f;
+          ux = s[a]! - s[d]!;
+          uy = t[a]! - t[d]!;
           vx = s[a]! - s[b]!;
           vy = t[a]! - t[b]!;
         }
-        const dx = ps - s[a]! * wa - s[b]! * wb - s[c]! * wc;
-        const dy = pt - t[a]! * wa - t[b]! * wb - t[c]! * wc;
+        const dx = ps - s[a]! * wa - s[b]! * wb - s[d]! * wd;
+        const dy = pt - t[a]! * wa - t[b]! * wb - t[d]! * wd;
         if (Math.abs(dx) * n < 1e-3 && Math.abs(dy) * rows < 1e-4) break;
-        if (i > 14) {
+        if (looks > 14) {
           // To and fro between two triangles, for ever: that happens to those who were far away before, as after a burst.
-          if (i > 15) break;
+          if (looks > 15) break;
           this.hunt(ps, pt);
           u = uv.u;
           v = uv.v;
@@ -489,28 +490,78 @@ export class Net {
         u = u < 1 ? 1 : u > COLS - 1 ? COLS - 1 : u;
         v = v < 0 ? 0 : v > ROWS ? ROWS : v;
       }
-      seatU[k] = u;
-      seatV[k] = v;
-      const q = k * SEAT;
-      const [na, nb, nc] = [a * 4, b * 4, c * 4];
-      const size = near[na]! * wa + near[nb]! * wb + near[nc]! * wc;
-      const loose = near[na + 1]! * wa + near[nb + 1]! * wb + near[nc + 1]! * wc;
-      const body = near[na + 2]! * wa + near[nb + 2]! * wb + near[nc + 2]! * wc;
-      if (near[na + 3]! * wa + near[nb + 3]! * wb + near[nc + 3]! * wc < 4.5) this.middle(k, this.mix(u, v, here), o);
-      else {
+      const na = a * 3;
+      const nb = b * 3;
+      const nd = d * 3;
+      const size = near[na]! * wa + near[nb]! * wb + near[nd]! * wd;
+      const loose = near[na + 1]! * wa + near[nb + 1]! * wb + near[nd + 1]! * wd;
+      const much = gaps.stir(ps);
+      pack.walled[i] = 0;
+      if (near[na + 2]! * wa + near[nb + 2]! * wb + near[nd + 2]! * wd < 4.5) {
+        this.mix(u, v, here);
+        o.x = here.x;
+        o.y = here.y;
+        this.stand(k, high, here, o);
+        if (much > 0) {
+          pack.walled[i] = 1;
+          const { notes } = pack;
+          const q = i * NOTE;
+          notes[q] = here.x;
+          notes[q + 1] = here.y;
+          notes[q + 2] = here.dTop;
+          notes[q + 3] = here.dBot;
+          notes[q + 4] = here.dLeft;
+          notes[q + 5] = here.dRight;
+          notes[q + 6] = here.slopeT;
+          notes[q + 7] = here.slopeB;
+        }
+      } else {
+        const known = k < SEATS;
+        const die = known ? 0 : dice(k);
         const x = (k + 0.5) / rows;
-        const y = pt * rows;
+        const y = high * rows;
         const w = calm(x < cols - x ? x : cols - x) * calm(y < rows - y ? y : rows - y);
-        o.x = rx[a]! * wa + rx[b]! * wb + rx[c]! * wc + loose * (OFF_X[k]! + w * (A[3] * sine(A[0] * x + A[1] * y + A[2]) + B[3] * sine(B[0] * x + B[1] * y + B[2])));
-        o.y = ry[a]! * wa + ry[b]! * wb + ry[c]! * wc + loose * (OFF_Y[k]! + w * (C[3] * sine(C[0] * x + C[1] * y + C[2]) + D[3] * sine(D[0] * x + D[1] * y + D[2])));
-        for (let h = 0; h < holeCount; h++) stepAside(holes, h * HOLE, o);
+        o.x = rx[a]! * wa + rx[b]! * wb + rx[d]! * wd + loose * ((known ? OFF_X[k]! : jitterX(die)) + w * (A[3] * sine(A[0] * x + A[1] * y + A[2]) + B[3] * sine(B[0] * x + B[1] * y + B[2])));
+        o.y = ry[a]! * wa + ry[b]! * wb + ry[d]! * wd + loose * ((known ? OFF_Y[k]! : jitterY(die)) + w * (C[3] * sine(C[0] * x + C[1] * y + C[2]) + D[3] * sine(D[0] * x + D[1] * y + D[2])));
       }
-      seats[q] = o.x;
-      seats[q + 1] = o.y;
-      seats[q + 2] = body;
-      seats[q + 3] = loose / size;
+      let lx = 0;
+      let ly = 0;
+      if (wander && known) {
+        lx = now.lx[old]!;
+        ly = now.ly[old]!;
+        const mx = o.x - now.x[old]!;
+        const my = o.y - now.y[old]!;
+        const far = Math.sqrt(mx * mx + my * my);
+        if (far > step) {
+          lx -= mx * (1 - step / far);
+          ly -= my * (1 - step / far);
+        }
+        lx *= fade;
+        ly *= fade;
+        if (lx * lx + ly * ly < 1e-4 * cell * cell) lx = ly = 0;
+        else late = true;
+      }
+      was.who[i] = pack.who[i] = k;
+      was.u[i] = u;
+      was.v[i] = v;
+      was.x[i] = o.x;
+      was.y[i] = o.y;
+      was.lx[i] = lx;
+      was.ly[i] = ly;
+      pack.x[i] = o.x + lx;
+      pack.y[i] = o.y + ly;
+      pack.size[i] = size * tight;
+      pack.stir[i] = much;
     }
-    if (total < SEATS && seatU[total]! >= 0) seatU.fill(-1, total);
+    this.late = late;
+    pack.count = was.count = c;
+    const { box } = floor;
+    const { window } = this;
+    if (c === 0) pack.over(box.x0, box.y0, box.x0 + cell, box.y0 + cell, cell);
+    else if (window) pack.over(Math.max(window.x0, box.x0), Math.max(window.y0, box.y0), Math.min(window.x1, box.x1), Math.min(window.y1, box.y1), cell);
+    else pack.over(box.x0, box.y0, box.x1, box.y1, cell);
+    pack.settle(holes, holeCount, cell);
+    pack.list(holes, holeCount);
   }
 
   // ------------------------------------------------------------------------------------------------ the shader's sums, in here
@@ -521,18 +572,23 @@ export class Net {
     const { tri } = this;
     const i = Math.max(1, Math.min(COLS - 2, Math.floor(u)));
     const j = Math.max(0, Math.min(ROWS - 1, Math.floor(v)));
-    const [f, g] = [u - i, v - j];
+    const f = u - i;
+    const g = v - j;
     const o = j * NC + i;
     tri.b = o + 1;
     tri.c = o + NC;
-    if (f + g <= 1) [tri.a, tri.wa, tri.wb, tri.wc] = [o, 1 - f - g, f, g];
-    else [tri.a, tri.wa, tri.wb, tri.wc] = [o + NC + 1, f + g - 1, 1 - g, 1 - f];
+    const low = f + g > 1;
+    tri.a = low ? o + NC + 1 : o;
+    tri.wa = low ? f + g - 1 : 1 - f - g;
+    tri.wb = low ? 1 - g : f;
+    tri.wc = low ? 1 - f : g;
     return tri;
   }
   private mix(u: number, v: number, p: Spot): Spot {
     const { a, b, c, wa, wb, wc } = this.corners(u, v);
     const { out, s, t } = this;
-    const q = (i: number): number => out[a * STRIDE + i]! * wa + out[b * STRIDE + i]! * wb + out[c * STRIDE + i]! * wc;
+    const [i, j, k] = [a * STRIDE, b * STRIDE, c * STRIDE];
+    const q = (o: number): number => out[i + o]! * wa + out[j + o]! * wb + out[k + o]! * wc;
     p.x = q(0);
     p.y = q(1);
     p.s = s[a]! * wa + s[b]! * wb + s[c]! * wc;
@@ -549,7 +605,6 @@ export class Net {
     p.dLeft = q(22);
     p.dRight = q(23);
     p.size = Math.sqrt(Math.abs(p.sx * p.ty - p.sy * p.tx));
-    p.body = p.size * q(16);
     p.mesh = b * STRIDE;
     return p;
   }
@@ -575,40 +630,35 @@ export class Net {
   }
 
   private readonly wave = { x: 0, y: 0 };
-  /** The middle of person k's cell, seen from a place `p` nearby. */
-  private middle(k: number, p: Spot, o: { x: number; y: number }): void {
+  /** Person k has come to `o`, near the place `p`: they stand a little askew, and off the wall. */
+  private stand(k: number, high: number, p: Spot, o: { x: number; y: number }): void {
     const known = k < SEATS;
     const d = known ? 0 : dice(k);
-    const high = known ? HEIGHTS[k]! : heightOf(k);
-    const dk = k + 0.5 - p.s * this.n;
-    const dt = high - p.t;
-    const loose = p.size * p.free;
-    sway((k + 0.5) / this.rows, high * this.rows, this.cols, this.rows, this.wave);
-    let x = p.sx * dk + p.tx * dt + ((known ? OFF_X[k]! : jitterX(d)) + this.wave.x) * loose;
-    let y = p.sy * dk + p.ty * dt + (p.slopeB - p.slopeT) * p.sx * dk * dt + ((known ? OFF_Y[k]! : jitterY(d)) + this.wave.y) * loose;
     const { size } = p;
+    const loose = size * p.free;
+    sway((k + 0.5) / this.rows, high * this.rows, this.cols, this.rows, this.wave);
+    let x = o.x - p.x + ((known ? OFF_X[k]! : jitterX(d)) + this.wave.x) * loose;
+    let y = o.y - p.y + ((known ? OFF_Y[k]! : jitterY(d)) + this.wave.y) * loose;
     if (Math.min(p.dTop, p.dBot, p.dLeft, p.dRight) < 5 * size) {
-    const cT = 1 / Math.sqrt(1 + p.slopeT * p.slopeT);
-    const cB = 1 / Math.sqrt(1 + p.slopeB * p.slopeB);
-    const hT = hold((p.dTop + (y - x * p.slopeT) * cT) / size) * size;
-    const hB = hold((p.dBot - (y - x * p.slopeB) * cB) / size) * size;
-    const hL = hold((p.dLeft + x) / size) * size;
-    const hR = hold((p.dRight - x) / size) * size;
-    x += hL - hR - hT * cT * p.slopeT + hB * cB * p.slopeB;
-    y += hT * cT - hB * cB;
+      const cT = 1 / Math.sqrt(1 + p.slopeT * p.slopeT);
+      const cB = 1 / Math.sqrt(1 + p.slopeB * p.slopeB);
+      const hT = hold((p.dTop + (y - x * p.slopeT) * cT) / size) * size;
+      const hB = hold((p.dBot - (y - x * p.slopeB) * cB) / size) * size;
+      const hL = hold((p.dLeft + x) / size) * size;
+      const hR = hold((p.dRight - x) / size) * size;
+      x += hL - hR - hT * cT * p.slopeT + hB * cB * p.slopeB;
+      y += hT * cT - hB * cB;
     }
     o.x = p.x + x;
     o.y = p.y + y;
-    for (let h = 0; h < this.holeCount; h++) stepAside(this.holes, h * HOLE, o);
   }
 
   private readonly here = spot();
   private readonly there = spot();
   private readonly o = { x: 0, y: 0 };
-  /** Sets `uv` to about where person k lives: nobody is far from where they would be if nothing moved. */
-  private guess(k: number): void {
+  /** Sets `uv` to about where this label is: nobody is far from where they would be if nothing moved. */
+  private guess(s: number, t: number): void {
     const { uv, s0 } = this;
-    const s = Math.min(1, (k + 0.5) / this.n);
     const u = this.floor.s[COLS]! < this.floor.s[0]! ? 1 - s : s;
     let [a, b] = [1, COLS - 1];
     while (b - a > 1) {
@@ -617,58 +667,61 @@ export class Net {
       else b = m;
     }
     uv.u = a + (u - s0[a]!) / (s0[b]! - s0[a]!);
-    uv.v = heightOf(k) * ROWS;
+    uv.v = t * ROWS;
   }
-  /** Everything about the place where person k lives. */
-  private home(k: number): Spot {
-    const { uv } = this;
-    this.guess(k);
-    this.seek(this.s, this.t, 1, 0, Math.min(1, (k + 0.5) / this.n), heightOf(k), 24);
-    return this.mix(uv.u, uv.v, this.here);
+  /** Sends person k from `uv`, which is somewhere near, to where they stand if nobody pushes them; the numbers of that place are in `here`. */
+  private home(k: number, o: { x: number; y: number }): void {
+    const { uv, here } = this;
+    const high = k < SEATS ? HEIGHTS[k]! : heightOf(k);
+    this.gaps.aside(Math.min(1, (k + 0.5) / this.n), high, LABEL);
+    this.seek(this.s, this.t, 1, 0, LABEL.s, LABEL.t, 24);
+    this.mix(uv.u, uv.v, here);
+    o.x = here.x;
+    o.y = here.y;
+    this.stand(k, high, here, o);
   }
 
   /** Where person k is, and how large. */
   place(k: number, o: { x: number; y: number; size: number }): typeof o {
-    if (this.seated) {
-      const { seats } = this;
-      o.x = seats[k * SEAT]!;
-      o.y = seats[k * SEAT + 1]!;
-      o.size = seats[k * SEAT + 2]!;
+    const { pack } = this;
+    const seat = this.seated ? pack.find(k) : -1;
+    if (seat >= 0) {
+      o.x = pack.x[seat]!;
+      o.y = pack.y[seat]!;
+      o.size = pack.size[seat]!;
       return o;
     }
-    const p = this.home(k);
-    this.middle(k, p, o);
-    o.size = p.body;
+    this.gaps.aside(Math.min(1, (k + 0.5) / this.n), heightOf(k), LABEL);
+    this.guess(LABEL.s, LABEL.t);
+    this.home(k, o);
+    o.size = this.here.size * Math.sqrt(this.gaps.share);
     return o;
   }
 
-  private readonly back = { x: 0, y: 0 };
-  /**
-   * Who is seen at this point? The same search as in the shader: nine candidates round the nearest place.
-   * `press` = how tight it is there, 0..1: then `edge` is that of their flesh, which is rounder the less they are pressed.
-   */
-  at(x: number, y: number, hit: Hit, press = -1): Hit {
-    const { floor, back, uv, out } = this;
-    hit.id = -1;
-    const flat = floor.unbend(x, y);
-    const c = floor.column(flat);
-    const roof = floor.roofAt(c);
-    const deep = floor.floorAt(c);
-    if (press < 0 && (flat < floor.lo || flat > floor.hi || y < roof || y > deep)) return hit;
-    // In a hem the sums are done from its seam.
-    const inner = Math.max(floor.x[1]!, Math.min(floor.x[COLS - 1]!, flat));
-    const seam = inner === flat ? x : inner + floor.bend(inner, y);
-    uv.u = Math.max(1, Math.min(COLS - 1, c));
-    uv.v = Math.max(0, Math.min(ROWS, ((y - roof) / (deep - roof)) * ROWS));
+  /** Everybody who might be at a place: who, where, how large, and how near they are as heads go. */
+  private readonly near9 = { count: 0, who: new Int32Array(LIST), x: new Float64Array(LIST), y: new Float64Array(LIST), size: new Float64Array(LIST), f: new Float64Array(LIST) };
+  private weigh(x: number, y: number, k: number, qx: number, qy: number, size: number, free: number): number {
+    const { near9 } = this;
+    const i = near9.count;
+    if (i === LIST) return Infinity;
+    near9.count++;
+    const total = Math.ceil(this.n - 1e-9);
+    const ex = x - qx;
+    const ey = y - qy;
+    let g = girthOf(dice(k)) * free * free;
+    if (k === total - 1) g -= 0.9 * (total - this.n);
+    near9.who[i] = k;
+    near9.x[i] = qx;
+    near9.y[i] = qy;
+    near9.size[i] = size;
+    return (near9.f[i] = ex * ex * (1 - DOME * Math.max(-1, Math.min(1, ey / size))) + ey * ey - g * size * size);
+  }
+
+  /** Without seats: nine people round the nearest place in the order. Returns the nearest of them. */
+  private ask(x: number, y: number, seam: number): number {
+    const { uv, out, near9 } = this;
     this.seek(out, out, STRIDE, 1, seam, y, 6);
-    const from = this.mix(uv.u, uv.v, this.there);
-    back.x = x;
-    back.y = y;
-    for (let h = this.holeCount - 1; h >= 0; h--) if (stepBack(this.holes, h * HOLE, back) < 0) return hit;
-    // Who is seen here lives there: all sums are done from there.
-    let p = this.here;
-    if (back.x !== x || back.y !== y) this.seek(out, out, STRIDE, 1, back.x, back.y, 6);
-    p = this.mix(uv.u, uv.v, p);
+    const p = this.mix(uv.u, uv.v, this.there);
     const { s, t } = p;
     const w = p.mesh;
     let [ka, kb, ta, tb] = [out[w + 12]!, out[w + 13]!, out[w + 14]!, out[w + 15]!];
@@ -686,8 +739,8 @@ export class Net {
     // Whoever is seen here was carried here by the wave: look where they belong.
     this.wave.x = this.wave.y = 0;
     for (let i = 0; i < 4; i++) {
-      const bx = back.x - p.x - this.wave.x * p.size * p.free;
-      const by = back.y - p.y - this.wave.y * p.size * p.free;
+      const bx = x - p.x - this.wave.x * p.size * p.free;
+      const by = y - p.y - this.wave.y * p.size * p.free;
       kPix = s * this.n - 0.5 + (bx * p.ty - by * p.tx) / det0;
       tPix = t + (by * p.sx - bx * p.sy) / det0;
       if (i < 3) sway((kPix + 0.5) / this.rows, tPix * this.rows, this.cols, this.rows, this.wave);
@@ -698,61 +751,89 @@ export class Net {
     const det = ka * tb - kb * ta;
     let base = k0 + Math.round(((kPix - k0) * tb - dt * kb) / det) * ka + Math.round((ka * dt - ta * (kPix - k0)) / det) * kb;
     const total = Math.ceil(this.n - 1e-9);
-    let best = Infinity;
-    let own = -1;
-    let [ox, oy] = [0, 0];
     const q = { x: 0, y: 0 };
-    const { seated, seats } = this;
-    const list: [number, number, number][] = [];
-    // Beside a hole or a round wall the nearest may be one further on: then the search begins again round them.
-    for (let look = 0; look < TRIES && (look === 0 || (seated && own >= 0 && own !== base)); look++) {
-      if (own >= 0) base = own;
-      best = Infinity;
-      list.length = 0;
+    let me = -1;
+    // Beside a round wall the nearest may be one further on: then the search begins again round them.
+    for (let look = 0; look < TRIES && (look === 0 || (me >= 0 && near9.who[me] !== base)); look++) {
+      if (me >= 0) base = near9.who[me]!;
+      near9.count = 0;
+      me = -1;
+      let best = Infinity;
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
         const k = base + i * ka + j * kb;
         if (k < 0 || k >= total) continue;
-        if (seated) {
-          q.x = seats[k * SEAT]!;
-          q.y = seats[k * SEAT + 1]!;
-        } else this.middle(k, p, q);
-        const ex = x - q.x;
-        const ey = y - q.y;
-        let g = girthOf(dice(k)) * p.free * p.free;
-        if (k === total - 1) g -= 0.9 * (total - this.n);
-        const f = ex * ex * (1 - DOME * Math.max(-1, Math.min(1, ey / p.body))) + ey * ey - g * p.body * p.body;
-        list.push([f, q.x, q.y]);
-        if (f < best) {
-          best = f;
-          own = k;
-          ox = q.x;
-          oy = q.y;
-        }
+        this.home(k, q);
+        const f = this.weigh(x, y, k, q.x, q.y, p.size, p.free);
+        if (f < best) [best, me] = [f, near9.count - 1];
       }
     }
-    hit.id = own;
+    return me;
+  }
+
+  /**
+   * Who is seen at this point? The same search as in the shader. Without seats that is slow, for tests.
+   * `press` = how tight it is there, 0..1: then `edge` is that of their flesh, which is rounder the less they are pressed.
+   */
+  at(x: number, y: number, hit: Hit, press = -1): Hit {
+    const { floor, uv, near9, holes, holeCount, pack } = this;
+    hit.id = -1;
+    const flat = floor.unbend(x, y);
+    const c = floor.column(flat);
+    const roof = floor.roofAt(c);
+    const deep = floor.floorAt(c);
+    if (press < 0 && (flat < floor.lo || flat > floor.hi || y < roof || y > deep)) return hit;
+    let air = Infinity;
+    let hole = 0;
+    for (let h = 0; h < holeCount; h++) {
+      const o = h * HOLE;
+      const d = Math.sqrt((x - holes[o]!) ** 2 + (y - holes[o + 1]!) ** 2) - holes[o + 2]!;
+      if (d < air) [air, hole] = [d, o];
+    }
+    if (air < 0) return hit;
+    // In a hem the sums are done from its seam.
+    const inner = Math.max(floor.x[1]!, Math.min(floor.x[COLS - 1]!, flat));
+    const seam = inner === flat ? x : inner + floor.bend(inner, y);
+    uv.u = Math.max(1, Math.min(COLS - 1, c));
+    uv.v = Math.max(0, Math.min(ROWS, ((y - roof) / (deep - roof)) * ROWS));
+    near9.count = 0;
+    let me = -1;
+    if (this.seated) {
+      const { sorted } = pack;
+      let best = Infinity;
+      pack.go(x, y);
+      for (let row = 0; row < 3; row++) for (let i = pack.first(row) * SEAT, end = i + pack.length(row) * SEAT; i < end; i += SEAT) {
+        const f = this.weigh(x, y, sorted[i + 3]!, sorted[i]!, sorted[i + 1]!, sorted[i + 2]!, 1);
+        if (f < best) [best, me] = [f, near9.count - 1];
+      }
+    } else me = this.ask(x, y, seam);
+    if (me < 0) return hit;
+    const [ox, oy, best] = [near9.x[me]!, near9.y[me]!, near9.f[me]!];
+    hit.id = near9.who[me]!;
     hit.dx = x - ox;
     hit.dy = y - oy;
-    hit.size = seated && own >= 0 ? seats[own * SEAT + 2]! : p.body;
-    let edge = Infinity;
+    hit.size = near9.size[me]!;
+    // Where nobody is near there is nobody.
+    let edge = LONG * hit.size - Math.hypot(hit.dx, hit.dy);
     let [sum4, sum8] = [0, 0];
     const near4 = (t: number): void => {
       const u = Math.max(0, t) ** 4;
       sum4 += u;
       sum8 += u * u;
     };
-    for (const [f, qx, qy] of list) if (qx !== ox || qy !== oy) {
-      const l = Math.hypot(qx - ox, qy - oy);
-      const d = (f - best) / (2 * l);
+    for (let i = 0; i < near9.count; i++) if (i !== me) {
+      const l = Math.hypot(near9.x[i]! - ox, near9.y[i]! - oy) + 1e-9;
+      const d = (near9.f[i]! - best) / (2 * l);
       edge = Math.min(edge, d);
       near4(1 - (2 * d) / l);
     }
     if (press >= 0) {
-      const g = from;
+      if (this.seated) this.seek(this.out, this.out, STRIDE, 1, seam, y, 6);
+      const g = this.seated ? this.mix(uv.u, uv.v, this.there) : this.there;
       const [cT, cB] = [1 / Math.sqrt(1 + g.slopeT ** 2), 1 / Math.sqrt(1 + g.slopeB ** 2)];
       const [mx, my] = [ox - g.x, oy - g.y];
-      const walls = [[g.dTop, g.dTop + (my - mx * g.slopeT) * cT], [g.dBot, g.dBot - (my - mx * g.slopeB) * cB], [g.dLeft, g.dLeft + mx], [g.dRight, g.dRight - mx]] as const;
-      for (const [here, there] of walls) {
+      const walls = [[g.dTop, g.dTop + (my - mx * g.slopeT) * cT], [g.dBot, g.dBot - (my - mx * g.slopeB) * cB], [g.dLeft, g.dLeft + mx], [g.dRight, g.dRight - mx]];
+      if (air < Infinity) walls.push([air, Math.hypot(ox - holes[hole]!, oy - holes[hole + 1]!) - holes[hole + 2]!]);
+      for (const [here, there] of walls as [number, number][]) {
         edge = Math.min(edge, here);
         near4(Math.min(1.3, 1 - here / Math.max(there, 1e-6)));
       }

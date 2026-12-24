@@ -117,6 +117,8 @@ export interface Summary {
   loads: number;
   helped: number;
   pops: number;
+  /** In the whole act: lifted and slid off, folded twice, in time and rung. */
+  tricks: { lifts: number; slides: number; doubles: number; express: number; rings: number };
   packed: { seconds: number; shoves: number; cram: number };
   /** Act IV, a trip: giants folded; and in the whole act: jams, people who were outside again after a burst, and minutes in each district. */
   giants: number;
@@ -208,6 +210,7 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
     pffts: median(runs.flatMap((r) => r.trips.map((t) => t.pffts))), crew: median(runs.flatMap((r) => r.trips.map((t) => t.crew))), air: mean(runs.flatMap((r) => r.trips.map((t) => t.air))),
     inside: share((r) => sum(r, (t) => t.inside), (r) => sum(r, (t) => t.to - t.from)), dives: share((r) => sum(r, (t) => t.dives), (r) => r.trips.length),
     loads: share((r) => sum(r, (t) => t.loads), (r) => r.trips.length), helped: share((r) => sum(r, (t) => t.helped), (r) => r.trips.length), pops: share((r) => sum(r, (t) => t.pops), (r) => r.trips.length),
+    tricks: { lifts: each((r) => sum(r, (t) => t.lifts)), slides: each((r) => sum(r, (t) => t.slides)), doubles: each((r) => sum(r, (t) => t.doubles)), express: each((r) => sum(r, (t) => t.express)), rings: each((r) => sum(r, (t) => t.rings)) },
     packed: { seconds: load((x) => x.seconds), shoves: load((x) => x.shoves), cram: load((x) => x.cram) },
     giants: share((r) => sum(r, (t) => t.giants), (r) => r.trips.length), jams: each((r) => sum(r, (t) => t.jams)), lost: each((r) => sum(r, (t) => t.lost)), districts: [],
     people: each((r) => r.trips.length > 0 ? r.trips.at(-1)!.people : 0),
@@ -272,6 +275,9 @@ const ROWS: [string, (s: Summary) => string][] = [
   ['  dives, loads', (s) => `${n1(s.dives)}, ${n1(s.loads)}`],
   ['  by apprentices', (s) => n1(s.helped)],
   ['  bursts in there', (s) => s.pops.toFixed(2)],
+  ['  to the roof, slid off', (s) => `${s.tricks.lifts}, ${s.tricks.slides}`],
+  ['  folded twice', (s) => String(s.tricks.doubles)],
+  ['  ticking: in time, rung', (s) => `${s.tricks.express}, ${s.tricks.rings}`],
   ['  a load: seconds', (s) => (s.loads > 0 ? String(Math.round(s.packed.seconds)) : '-')],
   ['  shoves, squeeze', (s) => (s.loads > 0 ? `${s.packed.shoves}, ${n1(s.packed.cram)}` : '-')],
   ['giants a trip, jams', (s) => (s.giants > 0 ? `${n1(s.giants)}, ${Math.round(s.jams)}` : '-')],

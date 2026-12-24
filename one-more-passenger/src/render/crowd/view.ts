@@ -1,4 +1,4 @@
-import { Buffer, BufferImageSource, BufferUsage, Geometry, Shader, UniformGroup } from 'pixi.js';
+import { Buffer, BufferImageSource, BufferUsage, Geometry, Matrix, Shader, UniformGroup, type Container, type Renderer } from 'pixi.js';
 import { RAYS, type BeanPose } from '../../squeeze/types.ts';
 import { noiseTexture, PrintMesh } from '../ink.ts';
 import { mix, PAPER } from '../palette.ts';
@@ -6,16 +6,17 @@ import { peopleAtlas } from '../people/view.ts';
 import type { Look, Piece } from '../people/look.ts';
 import { COLS, NC, NODES, NR, ROWS } from './floor.ts';
 import { Flesh, type Knead } from './flesh.ts';
-import { Digger, type Bubble } from './dig.ts';
-import { HOLE, MAX_HOLES } from './holes.ts';
+import { HOLE, MAX_HOLES, type Bubble } from './holes.ts';
 import { LOOKS, looks, rowOf } from './looks.ts';
-import { Net, SEATS, STRIDE, type Hit } from './net.ts';
+import { Net, SEATS, STRIDE, WIDE, type Hit } from './net.ts';
 import { heightBits, heightOf } from './order.ts';
 import { paintGiants, PICTURES, SHAPE, SHEET, type Drawings } from './giants.ts';
+import { MOST, TABLE, TABLE_ROWS } from './pack.ts';
+import { Seater, windowOf } from './seats.ts';
 import { showFor, shownBy, type Show } from './show.ts';
 import { EXTRAS, fragment, MOUTHS, TEXELS, VERTEX } from './shader.ts';
 
-export type { Bubble } from './dig.ts';
+export type { Bubble } from './holes.ts';
 
 export interface CrowdFrame {
   /** The inside of the bus: x, y, … of a closed line. Every vertical line may meet it twice. Live object, read in every frame. */
@@ -212,13 +213,20 @@ export class CrowdView {
   debug: false | 'number' | 'scramble' = false;
 
   private beans: readonly { x: number; y: number; r: number }[] = [];
-  private readonly digger = new Digger();
   private readonly buffer: Buffer;
   private readonly feelMap = new Uint8Array(FX * FY * 4);
   private readonly feelSource: BufferImageSource;
   /** The numbers of all nodes once more, for pixels whose person comes from another place of the net. */
   private readonly netSource: BufferImageSource;
-  private readonly seatSource: BufferImageSource;
+  /** Seats that the processor has given out, and the table that says who is near a place: in several sizes, so that no more is sent than there is. */
+  private readonly seatSources: BufferImageSource[];
+  private readonly tableSources: BufferImageSource[];
+  private readonly field = new Float32Array(4);
+  /** The screen, as it was the last time that anything was drawn. */
+  private screen: { width: number; height: number } | null = null;
+  private readonly from = new Matrix();
+  /** And the same for more of them, painted by the graphics card. */
+  private readonly seater: Seater;
   private readonly feel = new Float32Array(NODES * 4);
   private readonly count4 = new Int32Array(4);
   private readonly more = new Float32Array(4);
@@ -261,20 +269,22 @@ export class CrowdView {
     this.netSource = new BufferImageSource({
       resource: this.net.out, width: (NC * STRIDE) / 4, height: NR, format: 'rgba32float', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', addressMode: 'clamp-to-edge', autoGenerateMipmaps: false,
     });
-    this.seatSource = new BufferImageSource({
-      resource: this.net.seats, width: 64, height: SEATS / 64, format: 'rgba32float', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', addressMode: 'clamp-to-edge', autoGenerateMipmaps: false,
+    const numbers = (all: Float32Array, width: number, height: number): BufferImageSource => new BufferImageSource({
+      resource: all.subarray(0, width * height * 4), width, height, format: 'rgba32float', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', addressMode: 'clamp-to-edge', autoGenerateMipmaps: false,
     });
+    const { sorted, table: near } = this.net.pack;
+    this.seatSources = [1, 4, MOST / WIDE].map((rows) => numbers(sorted, WIDE, rows));
+    this.tableSources = [8, 32, 96, TABLE_ROWS].map((rows) => numbers(near, TABLE, rows));
     this.buffer = new Buffer({ data: this.net.out, usage: BufferUsage.VERTEX | BufferUsage.COPY_DST, label: 'crowd net' });
     const index = new Uint16Array(COLS * ROWS * 6);
     for (let j = 0, k = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
       const o = j * NC + i;
-      // Both triangles end with the upper right corner: flat values come from there.
       index.set([o, o + NC, o + 1, o + NC, o + NC + 1, o + 1], k);
       k += 6;
     }
     const at = (format: 'float32x2' | 'float32x4', offset: number): object => ({ buffer: this.buffer, format, stride: STRIDE * 4, offset: offset * 4 });
     const geometry = new Geometry({
-      attributes: { aPos: at('float32x2', 0), aPlace: at('float32x2', 2), aStep: at('float32x4', 4), aWall: at('float32x4', 8), aBase: at('float32x4', 12), aFeel: at('float32x4', 16), aFree: at('float32x4', 20) } as never,
+      attributes: { aPos: at('float32x2', 0), aPlace: at('float32x2', 2), aStep: at('float32x4', 4), aWall: at('float32x4', 8), aFeel: at('float32x4', 16), aFree: at('float32x4', 20) } as never,
       indexBuffer: new Buffer({ data: index, usage: BufferUsage.INDEX | BufferUsage.COPY_DST, label: 'crowd index' }),
     });
     this.uniforms = new UniformGroup({
@@ -287,14 +297,75 @@ export class CrowdView {
       uUnit: { value: new Float32Array(unit), type: 'vec2<f32>' },
       uForm: { value: this.shade, type: 'vec4<f32>' },
       uGrid: { value: this.grid, type: 'vec4<f32>' },
+      uField: { value: this.field, type: 'vec4<f32>' },
       uPics: { value: new Float32Array(PICTURES.flatMap(({ at }) => at.map((v) => v / SHEET))), type: 'vec4<f32>', size: PICTURES.length },
       uShow: { value: this.shown, type: 'vec4<f32>' },
     });
     const shader = Shader.from({
       gl: { vertex: VERTEX, fragment: fragment(cells.length / 4), name: 'crowd' },
-      resources: { uAtlas: atlas, uNoise: noiseTexture(), uLooks: source, uFeel: this.feelSource, uNet: this.netSource, uSeats: this.seatSource, uGiants: noiseTexture(), crowdUniforms: this.uniforms },
+      resources: { uAtlas: atlas, uNoise: noiseTexture(), uLooks: source, uFeel: this.feelSource, uNet: this.netSource, uSeats: this.seatSources[0], uTable: this.tableSources[0], uGiants: noiseTexture(), crowdUniforms: this.uniforms },
     });
     this.view = new PrintMesh({ geometry, shader, label: 'crowd' });
+    this.seater = new Seater(this.uniforms, this.netSource);
+    this.view.onRender = (r) => this.seat(r);
+  }
+
+  /** Just before the picture is drawn, for only then it is known what the camera sees: everybody who is seen gets a seat. */
+  private seat(r: Renderer): void {
+    const { seater, net, grid } = this;
+    if (this.aboard <= 0) return;
+    for (let c: Container | null = this.view; c; c = c.parent) if (!c.visible || !c.renderable) return;
+    seater.warm(r);
+    this.screen = { width: r.screen.width, height: r.screen.height };
+    // The camera has gone further than anybody thought: those who are there now need seats as well.
+    if (net.window && (net.holeCount > 0 || net.n <= SEATS)) {
+      const [w, h] = [windowOf(this.view.getGlobalTransform(this.from, false), this.screen), net.window];
+      if (w.x0 < h.x0 || w.x1 > h.x1 || w.y0 < h.y0 || w.y1 > h.y1) {
+        this.frame();
+        net.sit(0);
+        this.hand();
+        this.uniforms.update();
+      }
+    }
+    if (seater.choose(r, net, this.view, this.count4[2]!)) {
+      if (!net.seated) {
+        grid[3] = seater.base + 1;
+        if (seater.source) this.view.shader!.resources.uSeats = seater.source;
+      }
+      this.uniforms.update();
+    }
+    seater.paint(r);
+  }
+  /** What the camera sees, and a little more on every side, for it may move until the picture is drawn. */
+  private frame(): void {
+    this.net.window = null;
+    if (!this.screen) return;
+    const w = windowOf(this.view.getGlobalTransform(this.from, false), this.screen);
+    const [x, y] = [(w.x1 - w.x0) * 0.06, (w.y1 - w.y0) * 0.06];
+    // A few thousand all have a seat, but not while the camera is inside the bus among them and sees no more than the next ones.
+    const { box } = this.net.floor;
+    const wide = Math.max(0, Math.min(w.x1, box.x1) - Math.max(w.x0, box.x0));
+    const high = Math.max(0, Math.min(w.y1, box.y1) - Math.max(w.y0, box.y0));
+    if (this.net.n <= SEATS && wide * high > 0.3 * (box.x1 - box.x0) * (box.y1 - box.y0)) return;
+    this.net.window = { x0: w.x0 - x, x1: w.x1 + x, y0: w.y0 - y, y1: w.y1 + y };
+  }
+  /** Gives the seats and the table to the graphics card. */
+  private hand(): void {
+    const { net, field, grid } = this;
+    const { pack } = net;
+    grid[3] = net.seated ? -1 : this.seater.base + 1;
+    if (!net.seated) return;
+    const { resources } = this.view.shader!;
+    const seats = this.seatSources.find((s) => s.width * s.height >= pack.count)!;
+    const table = this.tableSources.find((s) => s.width * s.height >= pack.wide * pack.high)!;
+    seats.update();
+    table.update();
+    if (resources.uSeats !== seats) resources.uSeats = seats;
+    if (resources.uTable !== table) resources.uTable = table;
+    field[0] = pack.left;
+    field[1] = pack.top;
+    field[2] = pack.pitch;
+    field[3] = pack.wide;
   }
 
   destroy(): void {
@@ -304,7 +375,8 @@ export class CrowdView {
     shader?.destroy();
     this.feelSource.destroy();
     this.netSource.destroy();
-    this.seatSource.destroy();
+    for (const s of [...this.seatSources, ...this.tableSources]) s.destroy();
+    this.seater.destroy();
   }
 
   /** A shove at (x, y): speed in units/s for whoever stands there, fading over `r`. */
@@ -355,9 +427,9 @@ export class CrowdView {
     const cell = Math.sqrt(floor.area / n);
     this.flesh.cell = cell;
     this.flesh.step(dt, f.ax ?? 0, f.ay ?? 0, f.knead ?? null);
-    net.holeCount = this.digger.dig(floor, net.holes, this.bubbles, this.beans);
+    net.dig(this.bubbles, this.beans);
     // Close to bursting everybody trembles: by a part of a head, and by no more than a hand's breadth.
-    net.lay(Math.min(1.3, cell * 0.06) * smooth(0.6, 1, strain), this.time, f.wave ?? null, dt);
+    net.lay(Math.min(1.3, cell * 0.06) * smooth(0.6, 1, strain), this.time, f.wave ?? null);
     this.sense(strain, breath, f, dt);
     this.hang(n, f.door ?? 'left', dt);
     const total = Math.ceil(n - 1e-9);
@@ -365,8 +437,11 @@ export class CrowdView {
     net.write(this.feel);
     this.buffer.update();
     this.feelSource.update();
-    if (net.holeCount > 0) this.netSource.update();
-    if (net.seated) this.seatSource.update();
+    this.frame();
+    net.sit(dt);
+    this.hand();
+    if (!net.seated) this.netSource.update();
+    this.seater.moved();
 
     // -- and the numbers for all
     this.count4[0] = net.ref;
@@ -384,7 +459,6 @@ export class CrowdView {
     this.grid[0] = net.cols;
     this.grid[1] = net.rows;
     this.grid[2] = this.density;
-    this.grid[3] = net.seated ? 1 : 0;
     const k = 1 - Math.pow(2, -dt / 0.07);
     this.startled = Math.max(0, this.startled - dt / 1.1);
     const to = f.lookAt ?? (this.startled > 0 ? { x: this.shoveX, y: this.shoveY } : null);
@@ -477,17 +551,20 @@ export class CrowdView {
     }
     // The map is by person, and runs evenly in s and t: look up where such people are now.
     const row = (NR >> 1) * NC;
-    const { t } = net;
+    const { t, gaps } = net;
     const up = net.s[row + COLS]! > net.s[row]!;
+    const label = { s: 0, t: 0 };
     let c = up ? 1 : COLS - 1;
     for (let i = 0; i < FX; i++) {
-      const v = (i + 0.5) / FX;
+      gaps.aside((i + 0.5) / FX, 0.5, label);
+      const v = label.s;
       if (up) while (c < COLS - 2 && net.s[row + c + 1]! < v) c++;
       else while (c > 2 && net.s[row + c - 1]! < v) c--;
       const a = up ? c : c - 1;
       const k = Math.max(0, Math.min(1, (v - net.s[row + a]!) / (net.s[row + a + 1]! - net.s[row + a]!)));
       for (let j = 0, r = 0; j < FY; j++) {
-        const h = (j + 0.5) / FY;
+        gaps.aside((i + 0.5) / FX, (j + 0.5) / FY, label);
+        const h = label.t;
         while (r < ROWS - 1 && t[(r + 1) * NC + a]! < h) r++;
         const m = Math.max(0, Math.min(1, (h - t[r * NC + a]!) / (t[(r + 1) * NC + a]! - t[r * NC + a]!)));
         const o = (r * NC + a) * 4;

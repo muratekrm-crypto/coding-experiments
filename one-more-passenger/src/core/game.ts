@@ -246,7 +246,7 @@ export class Game {
     return wallOf(this.w);
   }
 
-  /** For tests and the test hook only: change anything by hand. */
+  /** For tests and the test hook, and for the stamps that a night brings home: change anything by hand. */
   tamper(fn: (state: GameState, w: World) => void): void {
     fn(this.w.state, this.w);
     this.w.sync();

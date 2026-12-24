@@ -2,7 +2,10 @@ import { BAND } from '../core/data/text.ts';
 import { NEPHEW } from '../core/data/text3.ts';
 import type { Command, Game, GameEvent, Refusal } from '../core/index.ts';
 import type { GameApp } from '../engine/app.ts';
+import { approach } from '../engine/spring.ts';
+import { InkBatch } from '../render/ink.ts';
 import type { InteriorView } from '../render/interior/index.ts';
+import { mix, PAPER, SUNFLOWER } from '../render/palette.ts';
 import { LANE } from '../render/scene.ts';
 import type { MoodView } from '../render/street/moods/view.ts';
 import { type Hud, PartsOnBus } from '../ui/index.ts';
@@ -21,6 +24,7 @@ import { viewOf } from './view.ts';
 
 /** Down the road and out of the picture, in units of the room. */
 const GONE = 2300;
+const GLOW = mix(SUNFLOWER, PAPER, 0.4);
 /** Where the window is in the small bus, in units of the room, and how large: a head and its hat. */
 const PANE = { x: -142, y: FLOOR - 268, size: 0.21 } as const;
 
@@ -63,6 +67,10 @@ export class Floor {
   private folds = false;
   /** It is only passing through, to be seen: seconds left. */
   private passes = 0;
+  /** Light that falls out of its window as long as nobody has been behind it. */
+  private readonly rays = new InkBatch(null, 'rays inside');
+  private light = 0;
+  private time = 0;
 
   constructor(readonly level: 1 | 2, room: InteriorView, private readonly house: House) {
     const { app, home, hud, sound } = house;
@@ -75,6 +83,9 @@ export class Floor {
     this.apprentice = new Apprentice(this.stage, level);
     this.furnish = level === 1 ? new Furnish(this.stage, hud, house.game) : null;
     this.odd = new Odd(this.stage, this.hud, sound.from(level), house.sheet, house.give, this.game);
+    this.rays.boil = 0.4;
+    this.rays.view.blendMode = 'add';
+    this.stage.rig.beforeCrowd(this.rays.view);
     // What is written over everything belongs to whoever is there.
     home.fx.over.addChild(this.stage.fx.over);
     this.crowd.hooks = {
@@ -105,6 +116,7 @@ export class Floor {
 
   /** The room is gone, and all that stood in it. */
   leave(): void {
+    this.rays.destroy();
     this.stage.fx.over.destroy({ children: true });
   }
 
@@ -126,6 +138,7 @@ export class Floor {
     this.crates?.note(e);
     this.apprentice.note(e);
     this.furnish?.note(e);
+    if (e.type === 'calls' && e.level === this.level + 1 && e.first) this.cutIn();
     if (!('level' in e) || e.level !== this.level) return;
     if (e.type === 'folding') this.fold(e);
     this.crowd.note(e);
@@ -150,10 +163,55 @@ export class Floor {
     if (e.by === 'you') this.show.after(0.35, () => this.speech.driver(this.speech.line('fold', NEPHEW.away), { hold: 1.5 }));
   }
 
+  /** One can go further in from here: somebody has called. Before that there is no window, for it would only be a picture of one. */
+  private get opens(): boolean {
+    if (this.level === 2) return true;
+    // In the city the smaller ones have their own drivers, and nobody goes to them.
+    return !this.game.city && (this.game.inside?.deepest ?? 0) > this.level;
+  }
+  /** Out of nowhere there is a window in the side of the small bus. */
+  private cutIn(): void {
+    const { stage } = this;
+    const { fx, rig } = stage;
+    const { x, y } = stage.onBus(PANE.x, PANE.y);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.2;
+      const [px, py] = [x + Math.cos(a) * 74, y + Math.sin(a) * 50];
+      fx.rivet(px, py, a, { ground: LANE + 10 });
+      if (i % 3 === 0) fx.pop(px, py, 'dull', { angle: a, size: 0.7 });
+    }
+    rig.sag.kick(-260);
+    stage.shake.add(0.3);
+    const at = stage.toScreen(x, y);
+    this.house.sound.play('pop', { grade: 'perfect', streak: 0, size: 1.4, x: at.x, level: this.level });
+    this.house.sound.play('stretch', { strain: 0.8, x: at.x, level: this.level });
+  }
+  /** Two wheels of rays that turn against each other: go in there! Until somebody has. */
+  private shine(dt: number): void {
+    const { rays: b, game } = this;
+    this.time += dt;
+    const next = game.inside?.buses[this.level];
+    const calls = this.own && !!next && next.bus.place === 0 && game.bus.phase === 'board' && this.window() !== null;
+    this.light = approach(this.light, calls ? 1 : 0, 0.15, dt);
+    b.view.visible = this.light > 0.02;
+    if (!b.view.visible) return;
+    const t = this.time;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
+    const { x, y } = PANE;
+    b.begin(x, y);
+    for (const [n, turn, far, color, alpha] of [[9, 0.22, 330, SUNFLOWER, 0.42], [7, -0.3, 260, GLOW, 0.34]] as const) for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + t * turn;
+      const long = far * (0.86 + 0.14 * Math.sin(i * 2.3 + t * 1.7) + 0.1 * pulse) * this.light;
+      const at = (r: number, w: number): [number, number] => [x + Math.cos(a + w) * r, y + Math.sin(a + w) * r * 0.76];
+      b.area([...at(50, -0.05), ...at(long, -0.11), ...at(long * 1.05, 0), ...at(long, 0.11), ...at(50, 0.05)], color, undefined, (alpha + 0.14 * pulse) * this.light);
+    }
+    b.end(t);
+  }
+
   /** Its window to the next level, in the picture of its world: null while there is no bus to have one. */
   window(): (Spot & { size: number }) | null {
     const { bus } = this.game;
-    if (this.away || bus.phase === 'burst' || (this.folds && !this.stage.street.folding.empty && this.stage.street.folding.phase !== 'none')) return null;
+    if (this.away || !this.opens || bus.phase === 'burst' || (this.folds && !this.stage.street.folding.empty && this.stage.street.folding.phase !== 'none')) return null;
     const l = this.stage.onBus(PANE.x, PANE.y);
     return { ...this.stage.toPicture(l.x, l.y), size: PANE.size * this.stage.camera.now.zoom };
   }
@@ -190,6 +248,7 @@ export class Floor {
     stage.rig.fold = folding.phase === 'none' ? null : Object.assign(fold ?? { pivot: mid, sx: 1, sy: 1, rot: 0, hop: 0 }, { pivot: mid, sx: folding.sx, sy: folding.sy, rot: folding.rot, hop: folding.hop / SCALE });
     if (folding.phase === 'none') this.folds = false;
     this.crates?.draw(dt);
+    this.shine(dt);
     this.furnish?.frame(dt);
     this.apprentice.frame(dt, game, { helps: !!glimpse?.helper, yours: glimpse?.driver === 'you', away: this.away });
     stage.update(dt, game, { rough: lean, attention: null, plate: String(Math.max(game.live().people, 0)) });

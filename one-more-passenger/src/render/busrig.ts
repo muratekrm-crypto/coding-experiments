@@ -2,6 +2,7 @@ import { Container } from 'pixi.js';
 import { approach, Spring } from '../engine/spring.ts';
 import { INSIDE, LOOSE, OUTSIDE, type Bean, type Container as Shell, type Corner, type SqueezeWorld } from '../squeeze/index.ts';
 import { BusView, type BusPose, type BusState } from './bus.ts';
+import { FRONT, type Bunch } from './bunch.ts';
 import type { Body, Gang } from './gang.ts';
 import { settle } from './busrig-row.ts';
 import { InkBatch } from './ink.ts';
@@ -16,6 +17,8 @@ export interface Rider {
   arms?: Arms;
   /** Not one, but several, in one body. */
   gang?: Gang | null;
+  /** They stand for many, who are tied on behind them: in the buses inside the bus. */
+  bunch?: Bunch | null;
   /** So much smaller than their body they are drawn: on the way from the door into the crowd. Default 1. */
   small?: number;
   /** Has found a place outside: among the luggage on the roof, or on the step along the skirt. Rocks with the bus. */
@@ -72,6 +75,10 @@ export function buildOf(look: Look, rest: number): { legs: number; tall: number;
 }
 
 const SMOOTH = 3;
+/** Heads behind those in front, in a bus inside the bus. */
+const BEHIND = 420;
+/** So far the skirt of the tin reaches up over the floor, with half a tag. */
+const SKIRT = 46;
 interface Part {
   legs: number;
   /** For a gang: how much of its size it can show, and its body as it is drawn. */
@@ -147,6 +154,9 @@ export class BusRig {
   /** Ropes and tubas: over the people in the street, and over those in the openings. */
   private readonly ties = { street: new InkBatch(null, 'ties street'), crowd: new InkBatch(null, 'ties crowd') };
 
+  /** Those who are tied on behind the others, in the street and in the bus, and their ropes. Only a bus inside the bus has them. */
+  private many: Record<'street' | 'crowd', { people: PeopleView; ropes: InkBatch; list: PersonDraw[] }> | null = null;
+
   constructor(o: RigOpts) {
     this.world = o.world;
     this.door = o.door ?? 'door';
@@ -185,6 +195,10 @@ export class BusRig {
   destroy(): void {
     this.bus.destroy();
     for (const v of [this.crowd, this.street, this.roofers, this.steppers]) v.destroy();
+    if (this.many) for (const v of Object.values(this.many)) {
+      v.people.destroy();
+      v.ropes.destroy();
+    }
     this.view.destroy({ children: true });
   }
 
@@ -278,9 +292,28 @@ export class BusRig {
     gaps.sort((a, b) => a.from - b.from);
   }
 
+  private hire(): NonNullable<BusRig['many']> {
+    const make = (box: Container, name: string, max: number) => {
+      const one = { people: new PeopleView({ max }), ropes: new InkBatch(null, `ropes ${name}`), list: [] as PersonDraw[] };
+      box.addChildAt(one.people.view, 0);
+      box.addChildAt(one.ropes.view, 1);
+      return one;
+    };
+    return { street: make(this.streetBox, 'street', BEHIND), crowd: make(this.crowdBox, 'crowd', BEHIND) };
+  }
+  /** For things that lie in front of the people in the bus: the tags stay readable over them. */
+  beforeCrowd(view: Container): void {
+    this.crowdBox.addChildAt(view, this.crowdBox.getChildIndex(this.ties.crowd.view));
+  }
+
   private people(riders: readonly Rider[], dt: number): void {
     this.time += dt;
     const { ties, time } = this;
+    const many = this.many ?? (riders.some((r) => r.bunch) ? (this.many = this.hire()) : null);
+    if (many) for (const v of [many.street, many.crowd]) {
+      v.list.length = 0;
+      v.ropes.begin(0, 0);
+    }
     ties.street.begin(0, 0);
     ties.crowd.begin(0, 0);
     const inside: PersonDraw[] = [];
@@ -290,6 +323,7 @@ export class BusRig {
     const step: PersonDraw[] = [];
     const shell = this.world.container!;
     const o = { x: 0, y: 0 };
+    const crowded = many !== null && riders.reduce((n, r) => n + (r.bunch && this.parts.get(r.bean.id)?.place === 'crowd' ? 1 : 0), 0) > 10;
     for (const r of riders) {
       const b = r.bean;
       let p = this.parts.get(b.id);
@@ -306,7 +340,10 @@ export class BusRig {
       else p.place = inGap ? 'guest' : 'street';
       // Off the street and into the bus or back: the same person, with the same eyes.
       const [from, to] = [this.viewOf(was), this.viewOf(p.place)];
-      if (from !== to) for (const id of r.gang?.ids(b.id) ?? [b.id]) to.adopt(from, id);
+      if (from !== to) {
+        for (const id of r.gang?.ids(b.id) ?? [b.id]) to.adopt(from, id);
+        if (r.bunch) for (const id of r.bunch.ids(b.id)) this.behindOf(p.place).people.adopt(this.behindOf(was).people, id);
+      }
       p.seen = this.frame;
       const q = p.pose;
       q.vx = b.vx;
@@ -364,7 +401,19 @@ export class BusRig {
       d.lookAt = r.lookAt ?? null;
       d.arms = r.arms ?? (p.place === 'guest' ? 'brace' : 'auto');
       if (p.place === 'crowd') d.arms = 'auto';
-      const small = r.small ?? 1;
+      let small = r.small ?? 1;
+      if (r.bunch) {
+        const { body } = p;
+        Object.assign(body, { id: b.id, x: q.x, y: q.y, vx: q.vx, vy: q.vy, tilt: q.tilt, rest: b.rest });
+        body.ray.set(b.ray);
+        const v = this.behindOf(p.place);
+        r.bunch.crowded = crowded && p.place === 'crowd';
+        r.bunch.draw(body, { mood: r.mood, lookAt: d.lookAt ?? null }, time, v.list);
+        r.bunch.tie(body, v.ropes);
+        r.bunch.tag(body, p.place === 'street' ? ties.street : ties.crowd, time, p.place === 'crowd' ? this.middle.y - SKIRT : Infinity);
+        small *= FRONT;
+        q.y += (1 - FRONT) * 0.6 * b.rest;
+      }
       if (small < 1 && !r.gang) {
         q.rest *= small;
         q.ray = shrunk(q.ray, b.ray, small);
@@ -392,12 +441,19 @@ export class BusRig {
     for (const g of guests) inside.push(g);
     this.crowd.update(inside, dt);
     this.street.update(street, dt);
+    if (many) for (const v of [many.street, many.crowd]) {
+      v.people.update(v.list, dt);
+      v.ropes.end(time);
+    }
     ties.street.end(time);
     ties.crowd.end(time);
     this.roofers.update(roof, dt);
     this.steppers.update(step, dt);
   }
 
+  private behindOf(place: Part['place']): NonNullable<BusRig['many']>['street'] {
+    return this.many![place === 'street' ? 'street' : 'crowd'];
+  }
   private viewOf(place: Part['place']): PeopleView {
     return place === 'street' ? this.street : place === 'roof' ? this.roofers : place === 'step' ? this.steppers : this.crowd;
   }

@@ -2,7 +2,8 @@ import { emptyBus, lookAhead } from '../boarding.ts';
 import type { Refusal } from '../commands.ts';
 import { PARCEL, REGULAR } from '../content.ts';
 import { join, MOST_PARTIES } from '../crowd.ts';
-import { ACT3, AROUND, BY_THE_LOAD, CALLS, CREW3, DIVE, FOLD, HELPER, KIT, STREET } from '../data/act3.ts';
+import { judge } from '../breath.ts';
+import { ACT3, AROUND, BY_THE_LOAD, CALLS, CREW3, DIVE, FOLD, HELPER, KIT, STREET, TRICK, type TrickId } from '../data/act3.ts';
 import { BASE, FEEL } from '../data/feel.ts';
 import type { Effect, InForce } from '../effects.ts';
 import { earn, type Receipt } from '../fares.ts';
@@ -14,10 +15,12 @@ import { flag, int, list, maybe, num, object, table, text, type Shape } from '..
 import { clearWall, haggle } from '../shop.ts';
 import { putBack } from '../shove.ts';
 import type { Bus, Party, Turn } from '../state.ts';
+import { lot } from '../stops.ts';
 import { bump, calm, strainOf } from '../strain.ts';
 import { enter } from '../trip.ts';
 import type { World } from '../world.ts';
 import type { Act } from './act.ts';
+import { givesAt } from './air.ts';
 import { doughOf } from './doughrules.ts';
 import { flatten, INSIDE_RULES, insideOf, partsWith, timesOf, type InsideEffect } from './insiderules.ts';
 
@@ -27,12 +30,18 @@ import { flatten, INSIDE_RULES, insideOf, partsWith, timesOf, type InsideEffect 
  * tighter it was packed. The small bus lives on the crowd that it finds: where many stand about its loads are rich, in an empty belly they are poor.
  * So it is right to be outside while there is room, and inside when there is none; and whoever comes late has no time left to pack well.
  *
+ * Later there are three tricks (`TRICK`), and each of them is about both places at once. Up on the roof a parcel takes no room and pays more, until
+ * the bus screams: then one slides off. Two buses that leave on one breath make one parcel, folded twice: so a full one is left standing down there. And
+ * a parcel that ticks pays most of all, if the big bus has left before it rings.
+ *
  * Everybody is somewhere: loose in a bus, in a parcel, or in the queue, the hand and the rows of a bus inside. The sum is the number aboard, always.
  */
 
 export type InsideCommand =
   /** To the street in the bus of the level above (1, 2), or out again (0). Whoever is in the hand goes back to the queue. */
-  { type: 'dive'; to: number };
+  | { type: 'dive'; to: number }
+  /** A parcel from the pile in the street bus, up on the roof. While they breathe in it goes easily, and against a breath out it knocks. */
+  | { type: 'hoist'; parcel: number };
 
 /** `level` is the bus that it is about, as in all events. Sizes are 0..1 for eye and ear. */
 export type InsideEvent =
@@ -43,7 +52,7 @@ export type InsideEvent =
   /** A bus inside pulls away, and its load will be a parcel in so many seconds. The receipt says how tight it was; its tips are paid now, the fares by the parcel. */
   | { type: 'folding'; level: number; seconds: number; receipt: Receipt; by: string }
   /** It is one now, on the pile in the bus around it. `room`: share of that bus that has become free, `size` 0..1 how large the parcel is. `coins`: postage. */
-  | { type: 'folded'; level: number; parcel: Party; room: number; size: number; flat: number; coins: number }
+  | { type: 'folded'; level: number; parcel: Party; room: number; size: number; flat: number; coins: number; /** The bus inside it has gone along: folded twice. */ twice: boolean }
   /** A bus inside has burst, and the one around it feels it. */
   | { type: 'shaken'; level: number; shock: number }
   /** The belly has burst. So many parcels are whole and are carried back in, and so many are not. */
@@ -55,7 +64,22 @@ export type InsideEvent =
   /** The driver outside has heard you, and pulls away. */
   | { type: 'tube'; level: number; from: string }
   /** What a newcomer should do next has changed. */
-  | { type: 'guide'; step: Guide | null };
+  | { type: 'guide'; step: Guide | null }
+  // The tricks
+  /** One can do this now, for the first time. What to do is `inside.trick`, until it has worked once. */
+  | { type: 'trick'; id: TrickId; /** It is an old one, but there is more of it: one more place on the roof. */ more: boolean }
+  /** A parcel is up on the roof, the how manieth (`high`), and there is so much more `room` below. `well`: they were breathing in; else it has knocked. */
+  | { type: 'hoisted'; level: number; parcel: Party; high: number; room: number; well: boolean }
+  /** It has slid off the roof, with all who were in it: the bus has screamed, or it has rung up there. They walk. */
+  | { type: 'slid'; level: number; parcel: Party; why: 'scream' | 'rings' }
+  /** The cord in there was pulled with a packed bus standing in the bus. `well`: as they breathed out, and both have left; else the rope has slipped, and that load is loose again. */
+  | { type: 'roped'; level: number; people: number; well: boolean }
+  /** A parcel ticks, so many bars to go: when it lands, and on every bar after that. `of`: from how many. */
+  | { type: 'ticks'; level: number; parcel: number; left: number; of: number }
+  /** The clock in it has rung, and it has sprung open among all the others. */
+  | { type: 'rings'; level: number; parcel: Party; shock: number }
+  /** The bus has left with it in time. `coins`: what it brings for that, in the fares that are paid now. */
+  | { type: 'express'; level: number; parcel: number; coins: number };
 
 /** The first time inside: somebody calls; go in; shove; pull away in there; and come out again to see what it was good for. */
 export type Guide = 'dive' | 'shove' | 'leave' | 'watch' | 'surface';
@@ -83,6 +107,12 @@ export interface Inside {
   /** What the apprentices have learnt, 0..1, by deck. */
   skill: number[];
   turn: Turn;
+  /** Parcels on the roof of the street bus, the lowest first, and the room that each of them took below. They are among its riders like all the others. */
+  roof: { id: number; load: number }[];
+  /** This parcel ticks, and rings at the beginning of that bar. */
+  clock: { id: number; until: number } | null;
+  /** How far one is with each trick: it can be done, or it has worked. */
+  tricks: Record<string, number>;
 }
 
 export interface Deck {
@@ -93,6 +123,8 @@ export interface Deck {
   away: boolean;
   /** Its load is being folded: seconds left, the squeeze, and how many times the plain fare it is worth to them. */
   fold: { left: number; cram: number; pays: number } | null;
+  /** The bus in it has left on the same breath, and its load is in this one. */
+  twice: boolean;
   kinds: Record<string, number>;
 }
 
@@ -161,11 +193,15 @@ function together(w: World, s: Inside, bus: Bus): Party[] | null {
     const parties = parcel ? [parcel, ...d.bus.queue] : everybody(d.bus);
     return parties.map((p) => (p === parcel ? { ...p, load: (p.load * sizeAt(s, d.bus.level - 1)) / size, fare: (p.fare * sizeAt(s, d.bus.level - 1)) / size } : { ...p, load: bulk(s, d.bus.level, p) / size, fare: (p.fare * d.size) / size }));
   });
-  if (inside.length === 0) return null;
+  if (inside.length === 0) return K === 0 && s.clock ? inTime(s, bus.riders) : null;
   const loose = inside.filter((p) => !isParcel(p));
   const crowd = loose.length === 0 ? [] : [{ ...loose[0]!, kind: REGULAR, people: people(loose), load: loose.reduce((n, p) => n + p.load, 0), fare: loose.reduce((n, p) => n + p.fare, 0), season: false }];
-  return [...bus.riders.filter(isParcel), ...inside.filter(isParcel), ...crowd, ...bus.riders.filter((p) => !isParcel(p))];
+  const all = [...bus.riders.filter(isParcel), ...inside.filter(isParcel), ...crowd, ...bus.riders.filter((p) => !isParcel(p))];
+  return K === 0 ? inTime(s, all) : all;
 }
+
+/** If the street bus leaves now, whoever ticks is in time. */
+const inTime = (s: Inside, riders: readonly Party[]): Party[] => riders.map((p) => (p.id === s.clock?.id ? { ...p, fare: p.fare * TRICK.clock.pays } : p));
 
 // The buses inside
 
@@ -174,7 +210,7 @@ function empty(w: World, deck: Deck): void {
   putBack(w, bus);
   Object.assign(bus, { riders: [], queue: [], scream: null, shock: {}, sore: {}, hit: null, next: 0, rush: false });
   bus.trip.mood = null;
-  [deck.fold, deck.kinds] = [null, {}];
+  [deck.fold, deck.twice, deck.kinds] = [null, false, {}];
 }
 
 /** Round the corner with it, until somebody wants to drive. */
@@ -267,13 +303,13 @@ function learn(w: World, s: Inside, step: Guide | null): void {
 // Folding
 
 /** What the load of this bus will be when it is folded, as it lies in the bus around it. null = it is not being folded. */
-function parcelOf(w: World, s: Inside, { bus: { level, riders }, size, fold: f }: Deck): Party | null {
+function parcelOf(w: World, s: Inside, { bus: { level, riders }, size, fold: f, twice }: Deck): Party | null {
   if (!f || people(riders) === 0) return null;
   const outer = sizeAt(s, level - 1);
   const tight = (f.cram - 1) / (FEEL.fare.cram - 1);
   const press = partsWith(w, 'press').reduce((n, x) => n * (1 - (1 - x.effect.times) * tight), 1);
   const free = level === 1 && busAt(w, s, 0).riders.filter(isParcel).length < partsWith(w, 'cellar').reduce((n, x) => n + x.n, 0);
-  const flat = free ? 0 : (FOLD.loose + (FOLD.tight - FOLD.loose) * tight) * press * timesOf(w, 'tie');
+  const flat = free ? 0 : (FOLD.loose + (FOLD.tight - FOLD.loose) * tight) * press * timesOf(w, 'tie') * (twice ? TRICK.rope.flat : 1);
   const all = partsWith(w, 'tickets').length > 0;
   const sum = (of: (p: Party) => number): number => riders.reduce((n, p) => n + of(p), 0);
   return {
@@ -288,7 +324,8 @@ function fold(w: World, s: Inside, deck: Deck): void {
   const around = busAt(w, s, level - 1);
   const parcel = parcelOf(w, s, deck);
   const room = bus.riders.reduce((n, p) => n + bulk(s, level, p), 0) / sizeAt(s, level - 1);
-  deck.fold = null;
+  const { twice } = deck;
+  [deck.fold, deck.twice] = [null, false];
   bus.riders = [];
   w.touch(around);
   if (!parcel) return;
@@ -302,10 +339,12 @@ function fold(w: World, s: Inside, deck: Deck): void {
   const { sheet } = w.live(around);
   const coins = level > 1 ? 0 : Math.round(partsWith(w, 'postage').reduce((n, x) => n + x.effect.share, 0) * parcel.fare * sheet.fare);
   if (coins > 0) earn(w, coins);
-  w.emit({ type: 'folded', level, parcel, room: (room - parcel.load) / sheet.room, size: Math.min(1, room / sheet.room / 0.4), flat: parcel.load / room, coins });
+  w.emit({ type: 'folded', level, parcel, room: (room - parcel.load) / sheet.room, size: Math.min(1, room / sheet.room / 0.4), flat: parcel.load / room, coins, twice });
   news(w, 'first', 'fold');
   relieve(w, s, around);
   if (STEPS[s.guide] === 'watch') learn(w, s, 'surface');
+  if (twice) worked(s, 'rope');
+  if (level === 1) mayTick(w, s, parcel);
 }
 
 /** Just in time: the bus around was screaming, and now there is room. */
@@ -327,10 +366,134 @@ function relieve(w: World, s: Inside, around: Bus): void {
 
 const deckShape = (book: Rulebook): Shape<Deck> => object<Deck>({
   bus: busShape(book), size: int(1, 1e9), away: flag, fold: maybe(object<NonNullable<Deck['fold']>>({ left: num(0, 10), cram: num(1, 10), pays: num(1, 1000) })),
-  kinds: table(int(0, 1e6), (id) => book.kinds.has(id)),
+  twice: flag, kinds: table(int(0, 1e6), (id) => book.kinds.has(id)),
 });
 
-const newDeck = (level: number): Deck => ({ bus: { ...emptyBus(level), phase: 'ride' }, size: 1, away: true, fold: null, kinds: {} });
+const newDeck = (level: number): Deck => ({ bus: { ...emptyBus(level), phase: 'ride' }, size: 1, away: true, fold: null, twice: false, kinds: {} });
+
+// The tricks
+
+/** In the city there are other things to do. */
+const allowed = (w: World, id: TrickId): boolean => TRICK.on && w.act.id === inside.id && w.state.best >= TRICK[id].at;
+const known = (s: Inside, id: TrickId): boolean => (s.tricks[id] ?? 0) > 0;
+const worked = (s: Inside, id: TrickId): void => void (s.tricks[id] = 2);
+
+function shows(w: World, s: Inside, id: TrickId): void {
+  if (known(s, id)) return;
+  s.tricks[id] = 1;
+  news(w, 'trick', id);
+  w.emit({ type: 'trick', id, more: false });
+}
+
+/** Parcels in the street bus that somebody could lift: what lies under the false floor stays there. */
+const liftable = (w: World, s: Inside): Party[] => w.state.bus.riders.filter((p) => isParcel(p) && p.load > 0 && !s.roof.some((r) => r.id === p.id));
+
+const placesUp = (w: World): number => TRICK.roof.most + (w.state.best >= TRICK.roof.more ? 1 : 0);
+
+/** From the pile to the roof. */
+function hoist(w: World, s: Inside, id: number): Refusal | null {
+  const { bus } = w.state;
+  const { roof } = TRICK;
+  if (!allowed(w, 'roof') || !known(s, 'roof') || s.depth > 0 || !isOpen(bus)) return 'not-now';
+  if (bus.hand) return 'hand-full';
+  const parcel = liftable(w, s).find((p) => p.id === id);
+  if (!parcel) return 'nothing-to-use';
+  if (s.roof.length >= placesUp(w)) return 'used-up';
+  const palm = doughOf(w);
+  if (palm) palm.palm = null;
+  s.roof.push({ id, load: parcel.load });
+  const up: Party = { ...parcel, load: 0, fare: parcel.fare * roof.pays };
+  bus.riders = bus.riders.map((p) => (p === parcel ? up : p));
+  bus.next = Math.max(bus.next, roof.takes);
+  w.touch(bus);
+  const well = givesAt(w.state.breath.phase) > 0.6;
+  if (!well) bump(w, bus, 'roof', roof.knock * (0.4 + w.live(bus).fill));
+  w.emit({ type: 'hoisted', level: 0, parcel: up, high: s.roof.length, room: parcel.load / w.live(bus).sheet.room, well });
+  worked(s, 'roof');
+  relieve(w, s, bus);
+  return null;
+}
+
+/** Off it goes, into the street, and everybody in it. */
+function slides(w: World, s: Inside, id: number, why: 'scream' | 'rings'): void {
+  const { bus } = w.state;
+  const parcel = bus.riders.find((p) => p.id === id);
+  s.roof = s.roof.filter((r) => r.id !== id);
+  if (s.clock?.id === id) s.clock = null;
+  if (!parcel) return;
+  bus.riders = bus.riders.filter((p) => p !== parcel);
+  w.touch(bus);
+  w.emit({ type: 'slid', level: 0, parcel, why });
+}
+
+/** Thrown off or carried back in: it takes its room again. */
+function offTheRoof(s: Inside, riders: Party[]): Party[] {
+  const back = riders.map((p) => {
+    const r = s.roof.find((x) => x.id === p.id);
+    return r ? { ...p, load: r.load, fare: p.fare / TRICK.roof.pays } : p;
+  });
+  s.roof = [];
+  return back;
+}
+
+/** The full bus that stands in the one where the hand is, and would go along if this one left now. */
+function towed(w: World, s: Inside): Deck | null {
+  const deck = s.decks[1];
+  if (!deck || s.depth !== 1 || !allowed(w, 'rope') || deck.fold || deck.away || !isOpen(deck.bus) || deck.bus.scream !== null || deck.bus.trip.last === null) return null;
+  return w.live(deck.bus).fill >= TRICK.rope.fill ? deck : null;
+}
+const onTheBreath = (w: World): number => judge(w.state.breath.phase, w.focus.level > 0 ? w.live(w.focus).sheet.window * w.state.options.window : 1).quality;
+
+/** Somebody in there has packed an alarm clock. */
+function mayTick(w: World, s: Inside, parcel: Party): void {
+  if (!allowed(w, 'clock') || s.clock || !isOpen(w.state.bus)) return;
+  if (known(s, 'clock') && lot(w, w.state.bus, `clock ${w.state.stats.folds}`) >= TRICK.clock.often) return;
+  const { bars } = TRICK.clock;
+  s.clock = { id: parcel.id, until: w.state.breath.bar + bars };
+  shows(w, s, 'clock');
+  w.emit({ type: 'ticks', level: 0, parcel: parcel.id, left: bars, of: bars });
+}
+
+function rings(w: World, s: Inside, id: number): void {
+  const { bus } = w.state;
+  if (s.roof.some((r) => r.id === id)) return slides(w, s, id, 'rings');
+  s.clock = null;
+  const parcel = bus.riders.find((p) => p.id === id);
+  if (!parcel) return;
+  const open: Party = { ...parcel, load: Math.min(parcel.people, parcel.load * TRICK.clock.opens) };
+  bus.riders = bus.riders.map((p) => (p === parcel ? open : p));
+  w.touch(bus);
+  const shock = TRICK.clock.shock;
+  bump(w, bus, 'clock', shock);
+  w.emit({ type: 'rings', level: 0, parcel: open, shock });
+}
+
+/** All that goes on with them by itself. */
+function watchTricks(w: World, s: Inside): void {
+  const { bus, bus: { trip: { used } } } = w.state;
+  if (!isOpen(bus)) return;
+  if (bus.scream === null) delete used[SHED];
+  else if (!used[SHED]) {
+    // One for each scream, the topmost.
+    used[SHED] = 1;
+    const top = s.roof.at(-1);
+    if (top) slides(w, s, top.id, 'scream');
+  }
+  if (s.clock) {
+    const left = s.clock.until - w.state.breath.bar;
+    if (left <= 0) rings(w, s, s.clock.id);
+    else if (left < (used[TICKED] ?? Infinity)) {
+      if (left < (used[TICKED] ?? TRICK.clock.bars)) w.emit({ type: 'ticks', level: 0, parcel: s.clock.id, left, of: TRICK.clock.bars });
+      used[TICKED] = left;
+    }
+  } else delete used[TICKED];
+  if (bus.scream !== null) return;
+  if (!known(s, 'roof') && s.depth === 0 && allowed(w, 'roof') && liftable(w, s).length > 0) shows(w, s, 'roof');
+  if (known(s, 'roof') && w.act.id === inside.id && placesUp(w) > TRICK.roof.most && news(w, 'trick', 'roof.more')) w.emit({ type: 'trick', id: 'roof', more: true });
+  if (!known(s, 'rope') && s.depth === 1 && s.decks.length > 1 && allowed(w, 'rope') && isOpen(w.focus) && w.live(w.focus).fill >= CALLS.thirdFill) shows(w, s, 'rope');
+}
+const SHED = 'inside.shed';
+const TICKED = 'inside.ticked';
 
 export const inside: Act<Inside> = {
   id: 'inside',
@@ -339,7 +502,7 @@ export const inside: Act<Inside> = {
 
   begin(w) {
     clearWall(w);
-    return { depth: 0, decks: [], kinds: {}, saved: [], far: false, guide: 0, resting: false, until: 0, rung: false, idle: 0, skill: [], turn: { ...QUIET } };
+    return { depth: 0, decks: [], kinds: {}, saved: [], far: false, guide: 0, resting: false, until: 0, rung: false, idle: 0, skill: [], turn: { ...QUIET }, roof: [], clock: null, tricks: {} };
   },
 
   shape(book) {
@@ -347,6 +510,8 @@ export const inside: Act<Inside> = {
       depth: int(0, KIT.decks.length), decks: list(deckShape(book), KIT.decks.length), kinds: table(int(0, 1e6), (id) => book.kinds.has(id)), saved: list(partyShape(book), MOST_PARTIES),
       far: flag, guide: int(0, LAST), resting: flag, until: int(0, Number.MAX_SAFE_INTEGER), rung: flag, idle: int(0, Number.MAX_SAFE_INTEGER), skill: list(num(0, 1), KIT.decks.length),
       turn: object<Turn>({ last: maybe(text()), wait: int(0, 99) }),
+      roof: list(object<Inside['roof'][number]>({ id: int(1, Number.MAX_SAFE_INTEGER), load: num(0, 1e9) }), 9), clock: maybe(object<NonNullable<Inside['clock']>>({ id: int(1, Number.MAX_SAFE_INTEGER), until: int(0, Number.MAX_SAFE_INTEGER) })),
+      tricks: table(int(0, 2), (id) => id === 'roof' || id === 'rope' || id === 'clock'),
     });
   },
 
@@ -362,6 +527,9 @@ export const inside: Act<Inside> = {
       need(!d.fold || d.bus.phase === 'pull' || d.bus.phase === 'ride', `the load of bus ${i + 1}`);
     }
     need(!w.state.bus.queue.some(isParcel) && !(w.state.bus.hand && isParcel(w.state.bus.hand.party)), 'a parcel at the stop');
+    const { riders } = w.state.bus;
+    need(new Set(s.roof.map((r) => r.id)).size === s.roof.length && s.roof.every((r) => riders.some((p) => p.id === r.id && isParcel(p) && p.load === 0)), 'the roof');
+    need(!s.clock || riders.some((p) => p.id === s.clock!.id && isParcel(p)), 'the parcel that ticks');
     const ids = new Set([w.state.bus, ...s.decks.map((d) => d.bus)].flatMap((bus) => everybody(bus).map((p) => p.id)));
     for (const p of s.saved) {
       need(isParcel(p) && !ids.has(p.id) && p.id < w.state.nextId, `parcel ${p.id}`);
@@ -417,7 +585,8 @@ export const inside: Act<Inside> = {
     return { people: n, load: load / sizeAt(s, bus.level) };
   },
 
-  strain: (w, s, bus) => pressOn(w, s, bus.level),
+  // Whoever waits at the other end of the rope holds their breath: there is nobody who could do anything for them.
+  strain: (w, s, bus) => (bus.level === 2 && towed(w, s) ? 0 : pressOn(w, s, bus.level)),
 
   fetch: (w, s, bus, heads, walksOn) => {
     if (bus.level === 0) return undefined;
@@ -434,6 +603,7 @@ export const inside: Act<Inside> = {
   },
 
   command(w, s, c) {
+    if (c.type === 'hoist') return hoist(w, s, c.parcel);
     if (c.type !== 'dive') return undefined;
     const { to } = c;
     const { phase } = w.state.bus;
@@ -447,7 +617,20 @@ export const inside: Act<Inside> = {
   within: (w, s, bus) => together(w, s, bus),
 
   leaves(w, s, bus, why) {
+    if (bus.level === 0 && why === 'burst') [bus.riders, s.clock] = [offTheRoof(s, bus.riders), null];
+    const tow = bus.level === 1 && why === 'away' ? towed(w, s) : null;
+    if (tow) {
+      const well = onTheBreath(w) >= 0.5;
+      s.decks[0]!.twice = well;
+      w.emit({ type: 'roped', level: 1, people: w.live(tow.bus).people, well });
+    }
+    const ticks = bus.level === 0 ? bus.riders.find((p) => p.id === s.clock?.id) : undefined;
     bus.riders = together(w, s, bus) ?? bus.riders;
+    if (ticks) {
+      w.emit({ type: 'express', level: 0, parcel: ticks.id, coins: Math.round(ticks.fare * (TRICK.clock.pays - 1) * w.live(bus).sheet.fare) });
+      worked(s, 'clock');
+      s.clock = null;
+    }
     for (const d of s.decks.slice(bus.level).reverse()) drivesOff(w, d);
     if (why === 'burst' && bus.level === 0) {
       const parcels = bus.riders.filter(isParcel);
@@ -476,7 +659,7 @@ export const inside: Act<Inside> = {
     const yours = s.depth === level;
     // Whoever plays or brings good humour in there does it for all of them.
     const mood = w.live(bus).sheet.fare / plainFare(w, s, level);
-    if (bus.riders.length > 0) deck.fold = { left: FOLD.pop, cram: receipt.cram, pays: (KIT.decks[level - 1]!.pays + KIT.decks[level - 1]!.squeeze * (receipt.cram - 1)) * Math.max(1, mood) * (foldersIn(w)?.pays ?? 1) };
+    if (bus.riders.length > 0) deck.fold = { left: FOLD.pop, cram: receipt.cram, pays: (KIT.decks[level - 1]!.pays + KIT.decks[level - 1]!.squeeze * (receipt.cram - 1)) * Math.max(1, mood) * (foldersIn(w)?.pays ?? 1) * (deck.twice ? TRICK.rope.pays : 1) };
     earn(w, receipt.tips);
     w.emit({ type: 'folding', level, seconds: FOLD.pop, receipt, by: yours ? 'you' : 'apprentice' });
     if (yours) teach(w, s, level, (receipt.cram - 1) / (FEEL.fare.cram - 1));
@@ -485,7 +668,12 @@ export const inside: Act<Inside> = {
   },
 
   gone(w, s, bus, parties, why) {
-    if (bus.level === 0) return;
+    if (bus.level === 0) {
+      // Whoever is out is not on the roof either.
+      s.roof = s.roof.filter((r) => bus.riders.some((p) => p.id === r.id));
+      if (s.clock && !bus.riders.some((p) => p.id === s.clock!.id)) s.clock = null;
+      return;
+    }
     const deck = s.decks[bus.level - 1]!;
     if (why !== 'arrived') return giveBack(w, s, bus.level, parties);
     // It was in such a hurry that the straps are still loose.
@@ -523,7 +711,8 @@ export const inside: Act<Inside> = {
     const hurry = timesOf(w, 'shuttle');
     for (const deck of s.decks) {
       const { bus, bus: { level } } = deck;
-      const driver = s.depth === level || helper(w, s, level) !== null;
+      // Whoever is further in needs the bus around theirs: without it nothing would ever come to them again.
+      const driver = s.depth >= level || helper(w, s, level) !== null;
       if (deck.away) {
         if (driver && isOpen(busAt(w, s, level - 1))) pullIn(w, s, deck, s.depth === level ? DIVE.down * slide(w) : FEEL.time.arrive);
         continue;
@@ -537,6 +726,7 @@ export const inside: Act<Inside> = {
       if (!driver && !deck.fold && (bus.phase === 'ride' || (isOpen(bus) && bus.trip.last === null))) park(w, s, deck);
     }
     listen(w, s);
+    watchTricks(w, s);
   },
 };
 
@@ -606,7 +796,18 @@ export interface Insight {
   buses: Glimpse[];
   /** The conductors outside wait. */
   resting: boolean;
+  /** What to do next about a trick that one can do and that has never worked yet; null = nothing now. */
+  trick: { id: TrickId; step: TrickStep } | null;
+  /** Null until parcels can go up there. `wobble` 0..1: at 1 the bus screams, and the topmost slides off. `pile`: those that could go up now, by id; `gives`: they breathe in, and it goes easily. */
+  roof: { parcels: { id: number; people: number; /** Room that it took below, as a share. */ share: number }[]; most: number; wobble: number; pile: number[]; gives: boolean } | null;
+  /** The rope from the cord of the first bus to the one in it: null while there is none. `full` 0..1 = that one is packed well enough; `taut` = it goes along if this cord is pulled now, and `now` 0..1 how good this moment is for it. */
+  rope: { full: number; taut: boolean; now: number } | null;
+  /** The parcel that ticks, bars until it rings, from how many, and whether it is up on the roof. */
+  clock: { parcel: number; left: number; of: number; roof: boolean } | null;
 }
+
+/** For the hand: a parcel to the roof; into the smallest bus, out of it with the load still in there, the cord on the breath out; leave before it rings. */
+export type TrickStep = 'hoist' | 'pack' | 'up' | 'pull' | 'leave';
 
 /** One of the buses inside. For everything else ask with `bus`: `game.live(bus)`, `game.strain(bus)`. */
 export interface Glimpse {
@@ -636,7 +837,7 @@ export function insightOf(w: World): Insight | null {
   const s = insideOf(w);
   if (!s) return null;
   return {
-    depth: s.depth, deepest: s.decks.length, guide: s.decks.length > 0 ? STEPS[s.guide]! : null, resting: s.resting,
+    depth: s.depth, deepest: s.decks.length, guide: s.decks.length > 0 ? STEPS[s.guide]! : null, resting: s.resting, ...tricksOf(w, s),
     buses: s.decks.map((d) => {
       const { bus, bus: { level } } = d;
       const around = busAt(w, s, level - 1);
@@ -650,4 +851,26 @@ export function insightOf(w: World): Insight | null {
       };
     }),
   };
+}
+
+function tricksOf(w: World, s: Inside): Pick<Insight, 'trick' | 'roof' | 'rope' | 'clock'> {
+  const { bus, breath } = w.state;
+  const { room } = w.live(bus).sheet;
+  const open = isOpen(bus);
+  const roof: Insight['roof'] = !known(s, 'roof') || !allowed(w, 'roof') ? null : {
+    parcels: s.roof.map((r) => ({ id: r.id, people: bus.riders.find((p) => p.id === r.id)?.people ?? 0, share: r.load / room })), most: placesUp(w),
+    wobble: s.roof.length === 0 || !open ? 0 : Math.min(1, Math.max(0, (strainOf(w, bus) - TRICK.roof.wobbles) / (1 - TRICK.roof.wobbles))),
+    pile: open && s.depth === 0 && s.roof.length < placesUp(w) ? liftable(w, s).map((p) => p.id) : [], gives: givesAt(breath.phase) > 0.6,
+  };
+  const last = s.decks[1];
+  const rope: Insight['rope'] = !known(s, 'rope') || !allowed(w, 'rope') || !last ? null : {
+    full: last.away || last.fold || !isOpen(last.bus) ? 0 : Math.min(1, w.live(last.bus).fill / TRICK.rope.fill), taut: towed(w, s) !== null, now: onTheBreath(w),
+  };
+  const clock: Insight['clock'] = s.clock && { parcel: s.clock.id, left: Math.max(0, s.clock.until - breath.bar - breath.phase), of: TRICK.clock.bars, roof: s.roof.some((r) => r.id === s.clock!.id) };
+  const fresh = (id: TrickId): boolean => s.tricks[id] === 1;
+  let trick: Insight['trick'] = null;
+  if (roof && fresh('roof') && roof.pile.length > 0) trick = { id: 'roof', step: 'hoist' };
+  else if (clock && fresh('clock')) trick = { id: 'clock', step: 'leave' };
+  else if (rope && fresh('rope') && s.depth > 0 && isOpen(w.focus)) trick = s.depth === 1 ? { id: 'rope', step: rope.taut ? 'pull' : 'pack' } : rope.full >= 1 ? { id: 'rope', step: 'up' } : null;
+  return { trick, roof, rope, clock };
 }

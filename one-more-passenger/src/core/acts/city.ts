@@ -17,7 +17,7 @@ import type { World } from '../world.ts';
 import type { Act } from './act.ts';
 import {
   biteOf, bountyOf, CITY_EFFECTS, cityOf, comeAgain, districtOf, flatnessOf, foldFloor, giantAt, goesDone, hereOf, levelsWith, oiledOf, outside, peopleIn, rulesAt, rulesOf,
-  spaceOf, stamp, takeOff, unitOf, type CityEffect, type Gesture, type RuleGlance, type RuleId,
+  shouted, spaceOf, stamp, takeOff, unitOf, type CityEffect, type Gesture, type RuleGlance, type RuleId,
 } from './cityrules.ts';
 import { inside } from './inside.ts';
 import { districtAt, districtsOf, nightOf } from './nightplaces.ts';
@@ -438,6 +438,8 @@ export const city: Act<City> = {
     }
     return null;
   },
+
+  touched: (w, s, c) => void (c.type === 'use' && shouted(w, s, c.part)),
 
   step(w, s, dt) {
     const { bus } = w.state;

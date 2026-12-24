@@ -9,6 +9,7 @@ import { Bank, LEVEL, RECIPES, TAKE_NAMES, type Take, type TakeName } from './ba
 import { defaults, SOUND_IDS, SOUNDS } from './catalogue.ts';
 import { peak } from './dsp.ts';
 import { EndSounds } from './finale.ts';
+import { PaperSounds } from './paper.ts';
 import { climb, Sfx } from './index.ts';
 import { loudness } from './loudness.ts';
 import { MoodSounds } from './moods.ts';
@@ -182,7 +183,7 @@ test('breath: in for two thirds of the bar, out on the long beat', () => {
 
 test('the catalogue lists every function, and all of them are harmless without sound', () => {
   const own = ['constructor', 'silence', 'whole', 'end', 'shot', 'near', 'say', 'ring', 'blow', 'deep', 'letGo', 'hold', 'echo', 'hush', 'stopPassage', 'alone', 'weather'];
-  const names = [Sfx, EndSounds, CitySounds, ParcelSounds, MoodSounds, DoughSounds].flatMap((c) => Object.getOwnPropertyNames(c.prototype)).filter((n) => !own.includes(n));
+  const names = [Sfx, PaperSounds, EndSounds, CitySounds, ParcelSounds, MoodSounds, DoughSounds].flatMap((c) => Object.getOwnPropertyNames(c.prototype)).filter((n) => !own.includes(n));
   assert.deepEqual([...SOUND_IDS].sort(), names.sort());
   const sfx = new Sfx(new AudioEngine());
   for (const s of SOUNDS) (sfx[s.id] as (p: unknown) => unknown).call(sfx, defaults(s));

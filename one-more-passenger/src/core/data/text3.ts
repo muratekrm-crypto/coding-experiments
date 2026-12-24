@@ -1,4 +1,4 @@
-import type { Guide } from '../acts/inside.ts';
+import type { Guide, TrickStep } from '../acts/inside.ts';
 import type { InsideKindId, InsideMoodId } from '../index.ts';
 
 /**
@@ -6,11 +6,13 @@ import type { InsideKindId, InsideMoodId } from '../index.ts';
  * Whatever is said by the other level comes from far away: small, and through a wall.
  */
 
-/** More of `WHY_TIP`. `inside`: the small bus has burst in there. `away`: nobody was at the door out here. `walls`: it was the big one that pressed. */
+/** More of `WHY_TIP`. `inside`: the small bus has burst in there. `away`: nobody was at the door out here. `walls`: it was the big one that pressed. `clock`: a parcel has rung. `roof`: one was thrown up there against the breath. */
 export const INSIDE_WHY_TIP = {
   inside: ['The small bus burst. The big one felt it.', 'A pop in the belly. That was enough.'],
   away: ['You were inside. We were full.', 'We filled up while you were in there.', 'Nobody was at the door. I waved.'],
   walls: ['The big bus pressed on the small one.', 'Too tight out there for a full load in here.'],
+  clock: ['It rang. Everybody jumped. At once.', 'Leave before it rings, or put it on the roof.'],
+  roof: ['The roof is thin when they breathe out.', 'Throw parcels up while they breathe in.'],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 /** Whoever is asked how it is in there. */
@@ -82,6 +84,44 @@ export const INSIDE_PROMPT: Readonly<Record<Guide, string>> = {
   watch: 'Watch the parcel.',
   surface: 'Go back up.',
 };
+
+/** The same for the tricks, by `trick.step`, until each has worked once. */
+export const TRICK_PROMPT: Readonly<Record<TrickStep, string>> = {
+  hoist: 'Throw it on the roof.',
+  pack: 'Two cords, one rope. Fill the small one, too.',
+  up: 'Full? Leave it so. Go up one.',
+  pull: 'Now both: pull as they breathe out.',
+  leave: 'It ticks. Leave before it rings.',
+};
+
+/**
+ * What is said about them. `roof`: as the first one could go up, as one lands there, against the breath, as they wobble, as one slides off, and as there is
+ * one more place. `rope`: as it is tied, as both have left, and as it has slipped. `clock`: as one begins to tick, with three bars to go, in time, and as it rings.
+ */
+export const TRICK_TALK: Readonly<Record<'roof' | 'rope' | 'clock', Readonly<Record<string, readonly string[]>>>> = {
+  roof: {
+    first: ['Nobody sits on the roof yet.'],
+    up: ['A sea view! Is that the sea?', 'Up here one can breathe.', 'Which stop is this? All?', 'I can see my house.'],
+    knock: ['Mind the paint!', 'That was my roof. And knee.'],
+    wobble: ['Nobody sneeze up there!', 'We lean. Do we lean?'],
+    slides: ['We get off here, it seems.', 'Ordinary people walk. Bye!', 'So that was the sea view.'],
+    more: ['One more up there. Easy.'],
+  },
+  rope: {
+    first: ['I tied your cord to mine.', 'You pull, we both go.'],
+    both: ['Both! Folded! Twice!', 'A parcel in a parcel. Hello?', 'Who is inside whom now?'],
+    slips: ['The rope slipped. Too early!', 'He left without us. Again.'],
+  },
+  clock: {
+    first: ['Does your parcel tick?', 'It is only my alarm clock.'],
+    soon: ['It ticks faster. Does it?', 'I get up at seven. Sharp.'],
+    inTime: ['On time! That never happens!', 'Express! Signed for!'],
+    rings: ['GOOD MORNING!', 'Five more minutes, please.', 'WHO SET THAT?'],
+  },
+};
+
+/** Stamped: a parcel on the roof, two buses in one parcel, away with it in time, and too late. */
+export const TRICK_SHOUT = { roof: 'UPSTAIRS!', rope: 'DOUBLE!', clock: 'EXPRESS!', rings: 'RRRING!' } as const;
 
 /** Stamped: a parcel lies on the pile, the scream has stopped just in time, there is a street behind the window, and the fifty thousandth is in. */
 export const INSIDE_SHOUT = { folded: 'FOLDED!', inTime: 'JUST IN TIME', window: 'SMALL WORLD!', fiftyThousand: '50,000' } as const;

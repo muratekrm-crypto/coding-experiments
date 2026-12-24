@@ -1,4 +1,4 @@
-import { Container, Texture } from 'pixi.js';
+import { Container, Matrix, Texture } from 'pixi.js';
 import { approach, Spring } from '../engine/spring.ts';
 import { paintBelly, type BellyArt } from './belly/art.ts';
 import { Balloon, FLIGHT } from './belly/balloon.ts';
@@ -9,6 +9,7 @@ import { Dress, PLATES, ROWS, type Fit, type Mouth } from './belly/dress.ts';
 import { CoarseBatch } from './belly/press.ts';
 import { clamp01, grown, hash, lerp, ramp, RING, SIZE, sizeFor, STRAPS } from './belly/shape.ts';
 import { BusView, type BusPose, type BusState } from './bus.ts';
+import { windowOf } from './crowd/seats.ts';
 
 export { DOOR, FLIGHT, RING, sizeFor, SIZE, VENTS };
 export type { Mouth, Press, Spot };
@@ -124,6 +125,9 @@ export class BellyView {
   private flying = false;
   private landed = true;
   private left = 0;
+  /** The screen, as it was the last time that anything was drawn, and pixels per unit of it. */
+  private screen: { width: number; height: number; sharp: number } | null = null;
+  private readonly to = new Matrix();
 
   constructor(opts: BellyOpts = {}) {
     this.bus = opts.bus ?? new BusView({ motto: opts.motto });
@@ -135,6 +139,7 @@ export class BellyView {
     this.dress = new Dress(this.body, this.art);
     this.cab = new Cab(this.bus);
     this.window = this.body.pane;
+    this.over.view.onRender = (r) => void (this.screen = { width: r.screen.width, height: r.screen.height, sharp: r.resolution });
     this.back.addChild(this.rear.view, this.partsBack);
     this.front.addChild(this.over.view, this.partsFront, this.cab.view);
   }
@@ -443,8 +448,13 @@ export class BellyView {
   }
 
   private draw(burst: boolean, since: number): void {
-    const { rear, over, dress, fit, body } = this;
+    const { rear, over, dress, fit, body, screen } = this;
     const { m } = body;
+    if (screen) {
+      const to = this.front.getGlobalTransform(this.to, false);
+      const k = Math.sqrt(Math.abs(to.a * to.d - to.b * to.c));
+      dress.lens = k > 0 ? { ...windowOf(to, screen), k: k * Math.min(1.5, screen.sharp) } : null;
+    }
     const coarse = Math.pow(m.g, 0.8);
     rear.coarse = over.coarse = coarse;
     rear.boil = over.boil = this.bus.boil;

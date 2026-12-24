@@ -14,6 +14,7 @@ import type { Act } from './act.ts';
 import { nextAct } from './change.ts';
 import { aboardOf, city, type City } from './city.ts';
 import { comeAgain, giantAt, goesDone, peopleIn, type RuleId } from './cityrules.ts';
+import { doughOf } from './doughrules.ts';
 import { insideOf } from './insiderules.ts';
 import { districtAt, nightOf, offersOf, stopsOf, wishesOf, type Night, type NightGiant, type Wish } from './nightplaces.ts';
 
@@ -279,7 +280,9 @@ export const night: Act<NightCity> = {
     if (bus.phase !== 'board') return;
     n.grace += dt;
     if (n.grace < NIGHT.grace) return;
-    // The apprentices want to go to bed, too.
+    // The apprentices want to go to bed, too. Whoever is kneading lets go.
+    const belly = doughOf(w);
+    if (belly) belly.palm = null;
     if (mayPullAway(w, bus)) return void pullAway(w, bus);
     calm(bus, 1);
     leaveBehind(w, bus);

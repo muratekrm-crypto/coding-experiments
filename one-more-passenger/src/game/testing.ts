@@ -1,6 +1,6 @@
 import { Mesh, type Container } from 'pixi.js';
 import { SOUND_IDS } from '../audio/sfx/index.ts';
-import { Game, play as playOn, SteadyHand, type Player } from '../core/index.ts';
+import { Game, nightSeed, play as playOn, SteadyHand, type Player } from '../core/index.ts';
 import type { Dough } from '../core/acts/air.ts';
 import { lookAhead, makeReady } from '../core/boarding.ts';
 import type { Hook } from '../engine/hook.ts';
@@ -41,6 +41,8 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   hook.register('cost', () => play.cost.state());
   hook.register('lessons', () => play.lessons.state());
   hook.register('menu', () => play.pause.state());
+  hook.register('album', () => play.stamps.state() && { ...play.stamps.state(), won: { ...play.game.state.album.won } });
+  hook.register('night', () => play.night.state());
   hook.register('finale', () => play.finale.state());
   hook.register('gadgets', () => play.gadgets.state());
   hook.register('mood', () => play.moods.state());
@@ -109,6 +111,17 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
     const dough = s.layers['dough'] as unknown as Dough;
     [dough.pockets, dough.leaving, dough.palm] = [[{ id: s.nextId++, x, y, vx: 0, vy: 0, size: share * w.live(s.bus).sheet.room, mine: false, fly: 0 }], [], null];
     w.touch();
+  }));
+  /** This night, by its name, at once and without the shutter. */
+  hook.action('night', (name: string | number) => play.night.now(nightSeed(name)));
+  /** So many seconds are left of the night. */
+  hook.action('dawn', (left: number) => play.game.tamper((s) => void ((s.layers['city'] as unknown as { night: { left: number } }).night.left = left)));
+  /** What is in the drawer, by the names in `KEYS`. */
+  hook.action('story', () => play.story.save());
+  /** This stamp has just been won. */
+  hook.action('stamp', (id: string) => play.game.tamper((s, w) => {
+    s.album.won[id] = Math.floor(s.time);
+    w.emit({ type: 'stamp', id: id as never });
   }));
   hook.action('save', () => play.game.save());
   hook.action('load', (text: string) => {

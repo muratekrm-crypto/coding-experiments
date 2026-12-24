@@ -2,13 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Rng } from '../../engine/rng.ts';
-import { ACT3, CALLS, FOLD } from '../data/act3.ts';
+import { ACT3, CALLS, FOLD, TRICK } from '../data/act3.ts';
 import type { GameEvent } from '../events.ts';
 import { Game, WHOLE } from '../game.ts';
+import { pullAway } from '../trip.ts';
 import { play } from '../play/player.ts';
 import { SteadyHand } from '../play/steady.ts';
 import { faults } from '../save/faults.ts';
 import { BEAT, crowded, DT, FULL, headcount, insideLayer, insideScene, only, record, shove, stepUntil } from '../testing.ts';
+
+TRICK.on = true;
 
 const steps = (game: Game, seconds: number): void => {
   for (let t = 0; t < seconds; t += DT) game.step(DT);
@@ -344,6 +347,223 @@ test('stops inside: lost property is picked up, the cat is walked round, and lig
   assert.ok(!dark.game.mood!.dark && dark.game.worth.mood > 0);
 });
 
+// The tricks
+
+/** A street with so many parcels on the pile, each of a load of six shoves, and the hand outside again. */
+const piled = (n: number, options: Parameters<typeof insideScene>[0] = {}): Game => {
+  const game = insideScene({ best: 20_000, fill: 0.8, ...options });
+  dive(game);
+  for (let i = 0; i < n; i++) {
+    load(game, 6);
+    stepUntil(game, () => game.bus.phase === 'board' && game.bus.next === 0);
+  }
+  assert.equal(game.do({ type: 'dive', to: 0 }), null);
+  stepUntil(game, () => game.bus.next === 0);
+  return game;
+};
+const inhale = (game: Game): void => stepUntil(game, () => game.breath.phase > 0.2 && game.breath.phase < 0.4);
+const exhale = (game: Game): void => stepUntil(game, () => game.breath.phase > 0.78 && game.breath.phase < 0.85);
+
+test('off, nobody hears of the tricks, and on, only with enough people', () => {
+  TRICK.on = false;
+  const off = piled(1);
+  steps(off, 1);
+  const [parcel] = off.state.bus.riders;
+  assert.deepEqual([off.inside!.trick, off.inside!.roof, off.do({ type: 'hoist', parcel: parcel!.id })], [null, null, 'not-now']);
+  TRICK.on = true;
+  assert.equal(piled(1, { best: TRICK.roof.at - 1 }).inside!.roof, null);
+});
+
+test('up on the roof a parcel takes no room and pays more; while they breathe in it goes easily, and there are only so many places', () => {
+  const game = piled(3);
+  steps(game, 0.1);
+  assert.deepEqual(game.inside!.trick, { id: 'roof', step: 'hoist' });
+  const [a, b, c] = game.inside!.roof!.pile as [number, number, number];
+  const parcel = (id: number) => game.state.bus.riders.find((p) => p.id === id)!;
+  const [people, before, was] = [crowded(game), game.live().fill, parcel(a)];
+  inhale(game);
+  const events = record(game);
+  game.do({ type: 'beginShove' });
+  assert.equal(game.do({ type: 'hoist', parcel: a }), 'hand-full');
+  game.do({ type: 'aim', opening: null });
+  game.do({ type: 'endShove' });
+  assert.equal(game.do({ type: 'hoist', parcel: game.state.bus.riders.at(-1)!.id }), 'nothing-to-use');
+  assert.equal(game.do({ type: 'hoist', parcel: a }), null);
+  const [up] = only(events, 'hoisted');
+  assert.deepEqual([up!.well, up!.high, crowded(game)], [true, 1, people]);
+  assert.ok(up!.room > 0.01 && Math.abs(before - game.live().fill - up!.room) < 1e-9);
+  assert.ok(Math.abs(parcel(a).fare / was.fare - TRICK.roof.pays) < 1e-9);
+  assert.ok(game.inside!.trick === null && game.inside!.roof!.parcels[0]!.share > 0.01);
+  assert.equal(game.do({ type: 'hoist', parcel: a }), 'nothing-to-use', 'it is up there');
+  exhale(game);
+  assert.equal(game.do({ type: 'hoist', parcel: b }), null);
+  assert.ok(!only(events, 'hoisted')[1]!.well && game.strainParts().shock['roof']! > 0.05);
+  assert.equal(game.do({ type: 'hoist', parcel: c }), 'used-up');
+  sound(game);
+  const { worth } = game;
+  const paid = record(game);
+  stepUntil(game, () => game.bus.phase === 'board');
+  game.tamper((s) => (s.bus.shock = {}));
+  game.do({ type: 'pullAway' });
+  assert.equal(only(paid, 'paid')[0]!.receipt.total, worth.total);
+  steps(game, 6);
+  assert.deepEqual(game.inside!.roof!.parcels, []);
+  sound(game);
+});
+
+test('when the bus screams the topmost slides off, one for each scream; and after a burst they are parcels like all the others', () => {
+  const game = piled(3, { best: TRICK.roof.more });
+  for (const id of game.inside!.roof!.pile) {
+    inhale(game);
+    assert.equal(game.do({ type: 'hoist', parcel: id }), null);
+  }
+  const [low, mid, top] = game.inside!.roof!.parcels.map((p) => p.id);
+  const people = crowded(game);
+  const events = record(game);
+  // For as long as it takes: the evil eye may hold it once.
+  stepUntil(game, () => (game.tamper((s) => (s.bus.shock['wasp'] = 3)), only(events, 'scream').length > 0));
+  const [slid] = only(events, 'slid');
+  assert.deepEqual([slid!.parcel.id, slid!.why, game.inside!.roof!.parcels.map((p) => p.id)], [top, 'scream', [low, mid]]);
+  assert.equal(crowded(game), people - slid!.parcel.people);
+  stepUntil(game, () => (game.tamper((s) => (s.bus.shock['wasp'] = 3)), only(events, 'burst').length > 0));
+  assert.deepEqual(game.inside!.roof!.parcels, []);
+  assert.ok(only(events, 'rescuedParcels')[0]!.parcels[0]!.load > 0, 'and take up room again');
+  sound(game);
+});
+
+test('in the scream a parcel on the roof can be what saves the bus', () => {
+  const game = piled(1, { fill: 0.95 });
+  const [id] = game.inside!.roof!.pile;
+  inhale(game);
+  const events = record(game);
+  game.tamper((s, w) => {
+    s.bus.scream = 0.01;
+    s.bus.trip.cause = { reason: 'full', tip: 'breath', people: 1, fill: 1, strain: { crowd: 1, breath: 0, lean: 0, shock: {}, acts: {} }, shove: null };
+    w.touch();
+  });
+  assert.equal(game.do({ type: 'hoist', parcel: id! }), null);
+  assert.ok(game.state.bus.scream === null && only(events, 'rescued').length === 1);
+});
+
+test('two cords, one rope: a full bus is left standing down there, and on the breath out both leave in one parcel', () => {
+  const both = (well: boolean) => {
+    const game = insideScene({ best: TRICK.rope.at, fill: 0.7 });
+    dive(game);
+    for (let i = 0; i < 6; i++) shove(game);
+    steps(game, 0.1);
+    assert.deepEqual(game.inside!.trick, { id: 'rope', step: 'pack' });
+    dive(game, 2);
+    for (let i = 0; i < 4; i++) shove(game);
+    assert.deepEqual(game.inside!.trick, { id: 'rope', step: 'up' });
+    assert.equal(game.do({ type: 'dive', to: 1 }), null);
+    steps(game, 1);
+    assert.ok(game.inside!.rope!.taut && game.inside!.trick!.step === 'pull');
+    const waiting = game.live(small(game, 2).bus).people;
+    assert.ok(waiting > 0);
+    if (well) exhale(game);
+    else inhale(game);
+    const events = record(game);
+    game.do({ type: 'pullAway' });
+    const [rope] = only(events, 'roped');
+    assert.deepEqual([rope!.well, rope!.people], [well, waiting]);
+    stepUntil(game, () => only(events, 'folded').length > 0);
+    sound(game);
+    const [folded] = only(events, 'folded');
+    assert.equal(folded!.twice, well);
+    assert.ok(folded!.parcel.people > waiting, 'they are in it');
+    return { flat: folded!.flat, each: folded!.parcel.fare / folded!.parcel.people, trick: game.inside!.trick };
+  };
+  const [good, bad] = [both(true), both(false)];
+  assert.ok(good.flat < 0.55 * bad.flat && good.each > 1.8 * bad.each, JSON.stringify([good, bad]));
+  assert.ok(good.trick === null);
+});
+
+test('whoever waits at the rope does not go off by itself, however tight it gets around it', () => {
+  const game = insideScene({ best: TRICK.rope.at, fill: 0.7 });
+  dive(game);
+  for (let i = 0; i < 6; i++) shove(game);
+  dive(game, 2);
+  while (game.live().fill < 0.9) shove(game);
+  game.do({ type: 'dive', to: 1 });
+  const events = record(game);
+  game.tamper((s) => (s.bus.shock['wasp'] = 0.3));
+  for (let t = 0; t < 12; t += 0.1) {
+    game.tamper((s) => (small(game).bus as any).shock = { wasp: 0.35 });
+    steps(game, 0.1);
+  }
+  assert.equal(only(events, 'scream').filter((e) => e.level === 2).length, 0);
+});
+
+test('a parcel ticks: in time it pays, too late it springs open and everybody jumps, and on the roof it falls off with its clock', () => {
+  const ticking = (): Game => {
+    const game = piled(1, { best: TRICK.clock.at });
+    assert.ok(game.inside!.clock, 'the first one always does');
+    return game;
+  };
+  // Somebody does something out here all the time, or the conductors would drive off.
+  const waits = (g: Game, met: () => boolean): void => {
+    stepUntil(g, () => (g.tamper((s) => (Object.assign(s.bus, { shock: {}, since: 0 }), ((s.layers['dough'] as { idle: number }).idle = 0))), met()), 60);
+  };
+  const game = ticking();
+  assert.deepEqual(game.inside!.trick!.id, 'roof', 'one thing after the other');
+  const { parcel } = game.inside!.clock!;
+  const party = (g: Game) => g.state.bus.riders.find((p) => p.id === parcel);
+  const { worth } = game;
+  const events = record(game);
+  game.do({ type: 'pullAway' });
+  assert.equal(only(events, 'paid')[0]!.receipt.total, worth.total);
+  assert.ok(only(events, 'express')[0]!.coins > 0 && game.inside!.clock === null);
+
+  const late = ticking();
+  const { load: flat, people } = party(late)!;
+  const heard = record(late);
+  waits(late, () => only(heard, 'rings').length > 0);
+  assert.deepEqual(only(heard, 'ticks').map((e) => e.left).slice(-3), [3, 2, 1]);
+  assert.ok(Math.abs(party(late)!.load - Math.min(people, flat * TRICK.clock.opens)) < 1e-6 && only(heard, 'rings')[0]!.shock > 0.1);
+  sound(late);
+
+  const up = ticking();
+  inhale(up);
+  assert.equal(up.do({ type: 'hoist', parcel }), null);
+  assert.ok(up.inside!.clock!.roof);
+  const above = record(up);
+  waits(up, () => only(above, 'slid').length > 0);
+  assert.deepEqual([only(above, 'slid')[0]!.why, only(above, 'rings').length, party(up), up.inside!.clock], ['rings', 0, undefined, null]);
+  sound(up);
+});
+
+test('saved with a parcel on the roof, one that ticks and a bus at the rope, it goes on as if nothing had happened', () => {
+  const game = insideScene({ best: 36_000, seed: 2, fill: 0.7, crew: true, parts: { wax: 1, 'second-small': 1 } });
+  const seen = new Set<string>();
+  for (let round = 0; round < 40 && seen.size < 3; round++) {
+    const wanted = (['roof', 'clock', 'rope'] as const).find((x) => !seen.has(x))!;
+    const there = (g: Pick<Game, 'inside'>): boolean => (wanted === 'roof' ? (g.inside!.roof?.parcels.length ?? 0) > 0 : wanted === 'clock' ? g.inside!.clock !== null : (g.inside!.rope?.taut ?? false));
+    if (!play(game, new SteadyHand(round), { until: there, most: 200 }).done) continue;
+    seen.add(wanted);
+    const read = Game.load(game.save(), WHOLE);
+    assert.ok(read.ok, read.ok ? '' : read.detail);
+    const twin = Game.load(game.save(), WHOLE);
+    assert.ok(twin.ok);
+    assert.deepEqual([read.game.state, read.game.inside], [game.state, game.inside]);
+    const [a, b] = [record(read.game), record(twin.game)];
+    for (const g of [read.game, twin.game]) play(g, new SteadyHand(3), { most: 40, dt: 1 / 50 });
+    assert.deepEqual(a, b);
+  }
+  assert.equal(seen.size, 3, [...seen].join());
+});
+
+test('whoever is two levels down when the big bus drives off is not left alone there for ever', () => {
+  const game = insideScene({ best: CALLS.third, fill: 0.7 });
+  dive(game);
+  for (let i = 0; i < 7; i++) shove(game);
+  dive(game, 2);
+  // As with the speaking tube, or when the conductors pull their own cord.
+  game.tamper((_s, w) => void pullAway(w, w.state.bus));
+  assert.equal(game.inside!.depth, 2);
+  stepUntil(game, () => game.bus.level === 2 && game.bus.phase === 'board', 30);
+  sound(game);
+});
+
 // From act to act, and the save
 
 test('at two thousand the act changes: the old wall is bolted on, somebody calls, and it ends at fifty thousand', () => {
@@ -412,6 +632,7 @@ test('an impossible bus inside is refused', () => {
   for (const [i, change] of [
     (d: any) => (d.depth = 2), (d: any) => (d.decks[0].size = 0), (d: any) => (d.decks[0].bus.level = 2), (d: any) => (d.decks[0].fold = { left: 1, cram: 2, pays: 3 }), (d: any) => (d.guide = 9),
     (d: any) => (d.saved = [{ ...d.decks[0].bus.riders[0] }]), (d: any) => (d.decks = []),
+    (d: any) => (d.roof = [{ id: 1, load: 3 }]), (d: any) => (d.clock = { id: 1, until: 9 }), (d: any) => (d.tricks = { roof: 7 }),
   ].entries()) assert.ok(text(change), `number ${i}`);
 });
 

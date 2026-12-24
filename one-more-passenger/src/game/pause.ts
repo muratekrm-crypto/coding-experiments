@@ -28,7 +28,9 @@ export class Pause {
     this.menu = new Menu(play.app, {
       resume: () => play.sound.pause(false),
       change: (key, value) => play.settings.set(key, value as Settings[typeof key]),
-      exportSave: () => play.game.save(),
+      // Whatever is written down is the story: a night is for tonight only.
+      exportSave: () => play.story.save(),
+      night: () => (play.night.on ? play.night.leave() : play.night.start()),
       checkSave: (text) => {
         const got = Game.load(text.trim());
         return got.ok ? null : ERROR[got.why];
@@ -46,17 +48,16 @@ export class Pause {
     this.prepare();
     while (!printShop.work(1000));
     const { play } = this;
-    const { stats, time, best } = play.game.state;
+    const { stats, time, best } = play.story.state;
     play.app.input.releaseAll();
     play.sound.pause(true);
-    this.menu!.open({ settings: play.settings.now, trips: stats.trips, seconds: time, best, before: play.before() });
+    this.menu!.open({ settings: play.settings.now, trips: stats.trips, seconds: time, best, before: play.before(), night: play.night.on ? 'home' : play.night.offer });
   }
 
   update(dt: number): void {
     const { menu, play } = this;
     if (!menu) return;
     menu.update(dt);
-    play.hand.points = menu.isOpen;
     if (menu.view.visible === this.front) return;
     this.front = menu.view.visible;
     // The visor before everything, and the hand before the visor. In the game what flies about comes before the hand.

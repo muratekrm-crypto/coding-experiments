@@ -54,6 +54,13 @@ export class Lettering {
   clear(): void {
     this.list.length = 0;
   }
+  /** Something has happened that makes nonsense of every word that stands there: they leave at once. */
+  retract(): void {
+    for (const s of this.list) if (s.kind !== 'number') {
+      s.hit = true;
+      s.age = Math.max(s.age, SLAM + s.hold);
+    }
+  }
 
   update(dt: number): void {
     for (const s of this.list) {

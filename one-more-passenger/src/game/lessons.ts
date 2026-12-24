@@ -49,11 +49,13 @@ export class Lessons {
   /** Nobody has gone in yet, ever. */
   private get fresh(): boolean {
     const { stats } = this.game.state;
+    // Whoever has the night shift has done this for a million people.
+    if (this.game.night) return false;
     return stats.perfect + stats.good + stats.dull + stats.trips + stats.bursts === 0;
   }
   private get novice(): boolean {
     const { stats } = this.game.state;
-    return stats.trips + stats.bursts === 0;
+    return stats.trips + stats.bursts === 0 && !this.game.night;
   }
 
   reset(game: Game): void {
@@ -117,7 +119,7 @@ export class Lessons {
     const { bus } = game;
     const { stats } = game.state;
     const away = bus.phase === 'pull' || bus.phase === 'ride' || bus.phase === 'burst';
-    const out = novice || (stats.trips + stats.bursts === 1 && away);
+    const out = novice || (stats.trips + stats.bursts === 1 && away && !game.night);
     // Whoever flies through the picture needs all of it: the board with the parts goes down until they have landed.
     const clear = bus.phase === 'burst' && bus.since < 1.75;
     // One thing after the other: the number when the title has gone, the cord when there is something to win.
@@ -143,7 +145,7 @@ export class Lessons {
   shape(m: HudModel): HudModel {
     const { stats, parts } = this.game.state;
     const { phase } = this.game.bus;
-    const first = stats.trips + stats.bursts === 1 && phase !== 'board' && Object.keys(parts).length === 0;
+    const first = !this.game.night && stats.trips + stats.bursts === 1 && phase !== 'board' && Object.keys(parts).length === 0;
     if (this.novice || first) m.goal = null;
     return m;
   }
@@ -224,18 +226,18 @@ export class Lessons {
     if (this.line === 'exhale' && board) {
       if (this.waited > 14) this.finish('exhale');
       else this.write('exhale', PROMPT.exhale, left + 40, foot, lip);
-    } else if (board && this.line === null && !done.has('exhale') && this.deaf >= ((this.told.exhale ?? 0) > 0 ? 7 : 2) && stats.trips < 3 && bus.scream === null) {
+    } else if (board && this.line === null && !done.has('exhale') && this.deaf >= ((this.told.exhale ?? 0) > 0 ? 7 : 2) && stats.trips < 3 && !game.night && bus.scream === null) {
       if ((this.told.exhale ?? 0) < 2) this.write('exhale', PROMPT.exhale, left + 40, foot, lip);
     }
     // The cord: when it is time to go, and nobody has ever pulled it. It stays until the bus is gone, one way or the other.
     const strain = game.strain();
-    const tight = board && stats.trips === 0 && game.mayPullAway && (strain > (stats.bursts > 0 ? 0.42 : 0.52) || bus.queue.length === 0 || bus.scream !== null);
+    const tight = board && stats.trips === 0 && !game.night && game.mayPullAway && (strain > (stats.bursts > 0 ? 0.42 : 0.52) || bus.queue.length === 0 || bus.scream !== null);
     if (this.since('tight', tight, dt) > 0.12 || (board && this.line === 'cord')) {
       const { x, y } = hud.cord.grip;
       this.write('cord', PROMPT.pullAway, x - 250 * hud.scale, y + 190 * hud.scale, { x: x - 34 * hud.scale, y: y + 52 * hud.scale }, 0.24);
     }
     // The wall.
-    const offer = Object.keys(game.state.parts).length === 0 && !done.has('wall') && stats.trips > 0 ? game.wall.offers.find((o) => o.affordable) : undefined;
+    const offer = !game.night && Object.keys(game.state.parts).length === 0 && !done.has('wall') && stats.trips > 0 ? game.wall.offers.find((o) => o.affordable) : undefined;
     const shows = this.since('wall', !!offer && this.springs.shelf.value > 0.9 && !hand.held, dt);
     if (offer && shows > 1.2 && this.line !== 'exhale') {
       const tag = hud.shelf.tagOf(offer.part.id);

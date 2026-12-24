@@ -10,7 +10,7 @@ import { ROOT } from '../shot.mjs';
 const dir = mkdtempSync(join(tmpdir(), 'omp-core-'));
 const outfile = join(dir, 'core.mjs');
 await build({
-  stdin: { contents: "export * from './src/core/testing.ts'; export { Game, play, SteadyHand } from './src/core/index.ts'; export { DISTRICTS, CITY } from './src/core/data/act4.ts'; export { peopleIn } from './src/core/acts/cityrules.ts';", resolveDir: ROOT, loader: 'ts' },
+  stdin: { contents: "export * from './src/core/testing.ts'; export { Game, play, SteadyHand } from './src/core/index.ts'; export { DISTRICTS, CITY } from './src/core/data/act4.ts'; export { STAMPS } from './src/core/data/stamps.ts'; export { peopleIn } from './src/core/acts/cityrules.ts';", resolveDir: ROOT, loader: 'ts' },
   bundle: true, platform: 'node', format: 'esm', outfile, logLevel: 'error',
 });
 export const core = await import(pathToFileURL(outfile).href);

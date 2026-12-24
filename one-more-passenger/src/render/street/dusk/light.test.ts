@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import type { CityGlance, Place } from '../../../core/index.ts';
+import type { CityGlance, NightGlance, Place } from '../../../core/index.ts';
 import { TRIP_SECONDS } from '../trip.ts';
-import { cityLight, CityRide, DISTRICT_IDS, WINDOWS } from './light.ts';
+import { cityLight, CityRide, DISTRICT_IDS, nightLight, WINDOWS } from './light.ts';
 
 test('dusk: a window is a thousand people, and there is one for each thousand of the ten districts', () => {
   assert.equal(DISTRICT_IDS.length, 10);
@@ -39,4 +39,14 @@ test('dusk: the street hears where they are, where they go, and how many are gon
   assert.equal(cityLight({ ...city, district: null }, 'ride')!.ahead, undefined);
   assert.equal(cityLight({ ...city, district: 'bazaar' } as CityGlance, 'ride')!.ahead, 'bazaar');
   assert.equal(cityLight(null, 'open'), null);
+});
+
+test('dusk: at night whoever has been brought home turns the light on, and six is the end of it', () => {
+  const city = { district: null, next: null } as CityGlance;
+  const night = (home: number, clock: number): NightGlance => ({ home, clock, offers: [{ district: 'pier' }, { district: 'campus' }] }) as unknown as NightGlance;
+  const [early, late] = [nightLight(city, night(0, 0), 'ride'), nightLight(city, night(190_000, 6), 'ride')];
+  for (const id of DISTRICT_IDS) assert.ok(early.dark[id]! > 0.6 && late.dark[id]! < 0.1, id);
+  assert.deepEqual([early.night, late.night, early.ahead], [0, 1, undefined]);
+  assert.deepEqual(early.soon, ['pier', 'campus'], 'what might come is painted ahead of time');
+  assert.equal(nightLight({ ...city, district: 'pier' }, night(0, 1), 'board').here, 'pier');
 });

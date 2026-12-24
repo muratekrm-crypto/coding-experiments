@@ -13,6 +13,8 @@ export interface MenuModel {
   best?: number;
   /** There is another bus in the drawer. Then a tag hangs from the visor. */
   before?: BusBefore | null;
+  /** Night Shift: begin one, go on with the one that waits, or go home from it. null = the story has not ended yet, and nobody has heard of it. */
+  night?: 'start' | 'on' | 'home' | null;
 }
 
 /**
@@ -46,6 +48,8 @@ export interface MenuCalls {
   loadSave?: (text: string) => string | null | void;
   /** Go on with the bus before. Not for a wreck. null, or why it failed. */
   bringBack?: () => string | null | void;
+  /** To the night, or home from it. The menu has closed itself already. */
+  night?: () => void;
   /** Throw everything away and begin again. The player has held the button for two seconds. */
   startOver?: () => void;
   sound?: (name: MenuSound, k?: number) => void;

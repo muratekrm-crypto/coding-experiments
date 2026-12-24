@@ -174,7 +174,10 @@ const FAR_KERB = 1178;
 export const MAX_SHADOWS = 14;
 const TILE = 80;
 
-const paint = (s: GroundStyle, what: 'walk' | 'road' | 'back' | 'mark'): string => (s.late ? `mix(${v3(s[what])}, ${v3(s.late[what])}, uHour.x)` : v3(s[what]));
+const paint = (s: GroundStyle, what: 'walk' | 'road' | 'back' | 'mark'): string => {
+  const day = s.late ? `mix(${v3(s[what])}, ${v3(s.late[what])}, uHour.x)` : v3(s[what]);
+  return s.late && s.night ? `mix(${day}, ${v3(s.night[what])}, uHour.y)` : day;
+};
 
 const groundFragment = (s: GroundStyle): string => /* glsl */ `#version 300 es
 precision highp float;
@@ -183,7 +186,7 @@ uniform sampler2D uNoise;
 uniform vec4 uMove;    // lane offset for tiles, speed 0..1, dots offset (2)
 uniform vec4 uGrain;   // offset of the grain in noise texels (2), wobble offset, time
 uniform vec4 uShade[${MAX_SHADOWS}]; // x, y, rx, ry
-${s.late ? 'uniform vec4 uHour;    // how late it is, 0..1\n' : ''}out vec4 finalColor;
+${s.late ? 'uniform vec4 uHour;    // how late it is, 0..1, and how much of it is night\n' : ''}out vec4 finalColor;
 ${GLSL_PRINT}
 float inkLine(float d, float w, float aa) { return smoothstep(w * 0.5 + aa, w * 0.5 - aa, abs(d)); }
 void main() {
@@ -264,7 +267,7 @@ export class GroundPlane extends Plane {
     this.view.visible = box.width > 0;
     if (!this.view.visible) return;
     const m = this.values.uMove!;
-    this.values.uHour?.fill(hour);
+    this.values.uHour?.set(hour < 2 ? [hour, 0, 0, 0] : [0, 1 - 0.6 * Math.max(0, (hour - 2.8) / 0.2), 0, 0]);
     m[0] = wrap(run, TILE * 3);
     m[1] = speed;
     const [dx, dy] = wrapDots(run);

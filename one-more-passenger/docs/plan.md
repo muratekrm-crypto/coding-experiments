@@ -96,7 +96,7 @@ Review 3 (2026-12-24, Act III): 8.5/10, recommended, nothing serious; five mediu
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
 | T60 | 3 | Night Shift and stamp album | `src/core/acts/night.ts`, `src/ui/album.ts` | T56 | Real input; stamps fire once | done |
-| T58 | 4 | Wire album and Night Shift into the game | `src/game/`, `src/ui/` | T54, T60 | Real input from the last picture into a night and back; stamps in play | todo |
+| T58 | 4 | Wire album and Night Shift into the game | `src/game/`, `src/ui/` | T54, T60 | Real input from the last picture into a night and back; stamps in play | doing |
 | T61 | 3 | Balance to design §7 on all three bots | `src/core/data/` | T56 | Bot report | todo |
 | T62 | 3 | Performance and quality steps | `src/engine/quality.ts` | T56 | Frame cost by section; 10 min without growth | todo |
 | T63 | 1 | `credits.md`, `README.md`, desktop packaging notes | `docs/`, `README.md` | T56 | Lead reads | done |

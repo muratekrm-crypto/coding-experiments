@@ -175,7 +175,7 @@ export class Bangs {
       case 'packed': {
         // Now there is room: the whole bus lets go of its breath, and one should see all of it.
         this.sigh = 1.2;
-        if (this.game.city?.giant === null) this.nobody();
+        if (this.game.city?.giant === null && !this.game.night) this.nobody();
         this.shots.quick = false;
         rig.sag.kick(-300);
         dough.sigh(1);

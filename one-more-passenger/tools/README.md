@@ -64,6 +64,8 @@ Pictures go to `shots/t17/play/`.
 | `pushes` | hands in the dough at 300, 900 and 2,000: the sixteen upward pushes that once tore the crowd, then a wild minute; strips in `shots/t38/play` (SIZES, SECONDS, TO) | somebody is not drawn; heads that are not of about one size |
 | `swipe` | drags straight across a pocket of air, 0.15 to 3 s, three sizes, breathing in and out | a pocket does not go on in that direction |
 | `away` | does nothing, with a cord for the conductors; then closes the page for hours | no trip, or one while somebody is there; no sack, or two |
+| `album` | the booklet by mouse and keys, a stamp while somebody is in the hand, start over; its corner in every act at four window sizes (SIZES). About 11 minutes; pictures in `shots/t58/album/` | a stamp takes somebody out of the hand; the street goes on behind it; stamps are lost; the corner is not free |
+| `night` | out of the last picture into Night Shift: stops by hand, the cards by mouse and number, dawn, the certificate and its copy button, another night, the page loaded again in the dark, home and on with it by the visor; then five nights by bot (PARTS=hand,bot, NIGHTS). Pictures in `shots/t58/night/` | the story's save changes by a letter other than for stamps; a night is lost by loading; a card goes somewhere else |
 
 Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by section, mean and worst, at SIZES aboard, or at the giants of Act IV: `DISTRICTS=all`; every frame over 40 ms is named) and `listen`
 (the real game's sound, rendered in step with the clock into a WAV and a picture, with the loudness of every part of a trip; MIX, KNOBS).
@@ -72,7 +74,7 @@ Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by s
 `citySave({ at: 'stadium', aboard: 20000, parts, money, seed, change })`: a save at the open door of any district, those before it empty; `do('load', text)` takes it.
 The game adds to `state()`: `game crowd hand sound hud lessons scene gadgets debut finale menu settings cost pilot mood ride`; to `do()`:
 `mood(id)` (that is what goes on at the next stop), `give(money)`, `reach(most aboard, seed)` (played by the rules alone, then shown), `part(id, levels)`, `pocket(share, x, y)` (the only air in the belly), `forget(kind)` (they make their
-entrance again), `save()`, `load(text)`, `play(bot)`, `measure(true)` (ms by section in `state().cost`), `census()`, `hear([names])` (only
+entrance again), `save()`, `load(text)`, `night(name)` (that night, at once), `dawn(seconds left)`, `story()` (the save of the story behind a night), `play(bot)`, `measure(true)` (ms by section in `state().cost`), `census()`, `hear([names])` (only
 these sounds from now on), `ending(part, t)` (the end once more: `empty walk queue over credits last`). `city` in the state is Act IV: `glance`, `giant`, `light`, `near`, `map`, `last`.
 
 ## Bots: `tools/bots`

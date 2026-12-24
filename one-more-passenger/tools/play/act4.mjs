@@ -47,12 +47,13 @@ async function shove(h, { by = 'mouse', hasty = false } = {}) {
 }
 
 /** What one does at a stop in the city until `enough(state)`: shove, leave when it is loud, buy what hangs there, choose on the map, fold what has jammed. */
-async function work(h, enough, { by = 'mouse', nerve = 0.82, most = 400, buys = true, meet = {} } = {}) {
+export async function work(h, enough, { by = 'mouse', nerve = 0.82, most = 400, buys = true, meet = {} } = {}) {
   let [shoves, trips] = [0, 0];
   let s = await h.state();
   for (let i = 0; i < most * 4 && shoves < most; i++) {
     if (enough(s)) return { s, shoves, trips };
-    if (s.city.map?.open && s.city.glance.choosing !== null) {
+    if (s.night?.hud?.open) await (meet.cards?.(s) ?? h.step(500));
+    else if (s.city.map?.open && s.city.glance.choosing !== null) {
       await (meet.map?.(s) ?? h.step(500));
     } else if (s.city.glance?.jam) {
       await (meet.jam?.(s) ?? unjam(h));

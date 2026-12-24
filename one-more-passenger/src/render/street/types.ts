@@ -112,7 +112,7 @@ export interface Extra {
   town?(b: InkBatch, s: Surroundings): void;
   /** Things of its own on the lane. */
   lane?(s: Surroundings): void;
-  /** 0 .. 1: how late it is, for sky and street with `hours`. */
+  /** 0 .. 1: how late it is, for sky and street with `hours`. 2 .. 3: from midnight to six. */
   readonly hour?: number;
   /** Where the houses of stop number `place` stand in the row since they came in sight, and of which place they are. */
   houses?(place: number): { id: string; x: number } | null;
@@ -190,6 +190,8 @@ export interface GroundStyle {
   mark: number;
   /** What all this is at the end of the last hour. */
   late?: { walk: number; road: number; back: number; mark: number };
+  /** And at midnight: sky and street have hours of the night, from 2 to 3. Only with `late`. */
+  night?: { walk: number; road: number; back: number; mark: number };
 }
 
 export interface Rect {

@@ -28,7 +28,9 @@ export class Plunge {
   /** How often it has happened: for tests. */
   done = 0;
 
-  constructor(private readonly stage: Stage, private readonly hud: Hud, private readonly sound: Sound, private readonly speech: Speech, private readonly finale: Finale, private readonly below: Below) {}
+  constructor(private readonly stage: Stage, private readonly hud: Hud, private readonly sound: Sound, private readonly speech: Speech, private readonly finale: Finale, private readonly below: Below) {
+    below.knock = finale.knock;
+  }
 
   reset(game: Game): void {
     this.game = game;

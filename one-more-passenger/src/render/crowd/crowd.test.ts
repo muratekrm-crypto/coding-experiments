@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Flesh } from './flesh.ts';
 import { COLS, Floor, NC, NODES, NR, ROWS } from './floor.ts';
-import { digHole, stepAside, stepBack } from './holes.ts';
 import { paintGiants, PICTURES, SHEET } from './giants.ts';
 import { LOOKS, looks, rowOf } from './looks.ts';
 import { Net, STRIDE } from './net.ts';
@@ -40,6 +39,7 @@ function net(outline: number[], n: number, door: 'left' | 'right' = 'left'): Net
   c.floor.set(outline, n, door);
   c.lay();
   c.write(feel);
+  c.sit();
   return c;
 }
 /** Triangles that are inside out: whoever lives there is not seen. The net itself lies still, so it is about who is seen at its corners. */
@@ -79,6 +79,7 @@ test('nobody is lost in a shove, nor while the bus brakes', () => {
       assert.equal(folds(c), 0, `${name}: the net is folded in frame ${f}`);
       if (f % 12 !== 3) continue;
       c.write(feel);
+      c.sit();
       assert.equal(c.census().seen, 20_000, `${name}, frame ${f}`);
     }
   }
@@ -128,22 +129,32 @@ test('one more passenger: nobody jumps, and the new one comes in at the door', (
 });
 
 test('people make room for a bubble and for a bean, and all of them are still there', () => {
-  for (const [x, y, r, wall, nx, ny] of [[-500, -300, 60, 300, 0, 1], [-935, -250, 45, 45, 1, 0], [-500, -575, 40, 25, 0, 1]] as const) {
+  // In the middle, at a wall, half in the wall, larger than half of the bus, and one across another.
+  for (const holes of [[[-500, -300, 60]], [[-935, -250, 45]], [[-500, -575, 40]], [[-600, -310, 230], [-420, -300, 150]], [[-300, -280, 180], [-300, -280, 60], [-700, 0, 90]]] as const) {
     const c = net(SHAPES[0]![1], 5000);
-    digHole({ x, y, r, kind: 1, seed: 0 }, wall, nx, ny, c.holes, 0);
-    c.holeCount = 1;
+    c.dig(holes.map(([x, y, r]) => ({ x, y, r })), []);
+    c.lay();
     c.write(feel);
-    assert.equal(c.census().seen, 5000);
+    c.sit();
+    assert.equal(c.seated, true);
+    assert.equal(c.census().seen, 5000, `${holes}`);
     const p = { x: 0, y: 0, size: 0 };
-    for (let k = 0; k < 5000; k++) assert.ok(Math.hypot(c.place(k, p).x - x, p.y - y) > r - 0.01, `${k} stands in the hole`);
-    for (let i = 0; i < 500; i++) {
-      const a = { x: x + Math.sin(i * 7.1) * r * 3, y: y + Math.sin(i * 3.3) * r * 3 };
-      if (a.x < -980 || a.x > 0 || a.y < -600 || a.y > 0) continue;
-      const b = { ...a };
-      stepAside(c.holes, 0, b);
-      stepBack(c.holes, 0, b);
-      assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-2);
-    }
+    for (let k = 0; k < 5000; k++) for (const [x, y, r] of holes) assert.ok(Math.hypot(c.place(k, p).x - x, p.y - y) > r - 0.01, `${k} stands in the hole`);
+  }
+});
+
+test('a bubble that is just beginning moves nobody, whoever gives out the seats', () => {
+  for (const n of [3000, 9000]) {
+    const [a, b] = [net(SHAPES[1]![1], n), net(SHAPES[1]![1], n)];
+    b.dig([{ x: -500, y: -300, r: 0.6 }], []);
+    b.lay();
+    b.write(feel);
+    b.sit();
+    assert.equal(b.seated, true);
+    const [p, q] = [{ x: 0, y: 0, size: 0 }, { x: 0, y: 0, size: 0 }];
+    let most = 0;
+    for (let k = 0; k < n; k++) most = Math.max(most, Math.hypot(a.place(k, p).x - b.place(k, q).x, p.y - q.y) / p.size);
+    assert.ok(most < 0.2, `${n} people: somebody moved by ${most.toFixed(2)} of their size`);
   }
 });
 

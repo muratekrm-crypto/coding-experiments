@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { Game, play, WHOLE } from '../../src/core/index.ts';
+import { Game, play, TRICK, WHOLE } from '../../src/core/index.ts';
 import type { Effect, GameEvent } from '../../src/core/index.ts';
 import { Human } from './human.ts';
 import { BOTS } from './roster.ts';
+
+// The bots play what is to come. `--plain` leaves the tricks of Act III out.
+TRICK.on = !process.argv.includes('--plain');
 
 export interface TripLog {
   /** The door opened, and the cord was pulled or the bus burst. Seconds of the game. */
@@ -26,6 +29,12 @@ export interface TripLog {
   loads: number;
   helped: number;
   pops: number;
+  /** Parcels lifted to the roof, and those that slid off; loads that were folded twice; and parcels that ticked: how many got away in time, and how many rang. */
+  lifts: number;
+  slides: number;
+  doubles: number;
+  express: number;
+  rings: number;
   /** Act IV: giants, or parts of them, that were folded; how often the apprentices called; and how many were outside again after the burst. */
   giants: number;
   jams: number;
@@ -123,7 +132,7 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
   const begin = game.state.time;
   const now = (): number => game.state.time - begin;
   const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, packed: [], news: [], districts: [], refused: 0 };
-  const none = { shoves: 0, perfect: 0, dull: 0, strokes: 0, pffts: 0, crew: 0, dives: 0, inside: 0, inner: 0, loads: 0, helped: 0, pops: 0, giants: 0, jams: 0, lost: 0, streak: 0, laughs: 0, atOnce: 0 };
+  const none = { shoves: 0, perfect: 0, dull: 0, strokes: 0, pffts: 0, crew: 0, dives: 0, inside: 0, inner: 0, loads: 0, helped: 0, pops: 0, lifts: 0, slides: 0, doubles: 0, express: 0, rings: 0, giants: 0, jams: 0, lost: 0, streak: 0, laughs: 0, atOnce: 0 };
   let from = 0;
   let count = { ...none };
   let [choice, fill, air, share] = [0, 0, 0, 1];
@@ -186,7 +195,16 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
       }
       case 'folded':
         count.atOnce += e.coins;
+        count.doubles += +e.twice;
         return;
+      case 'hoisted':
+        return void count.lifts++;
+      case 'slid':
+        return void count.slides++;
+      case 'rings':
+        return void count.rings++;
+      case 'express':
+        return void count.express++;
       case 'burst':
         if (e.level > 0) return void count.pops++;
         count.strokes = game.state.bus.trip.strokes;

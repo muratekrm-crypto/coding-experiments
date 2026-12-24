@@ -84,7 +84,10 @@ export class Album {
   private readonly low: Layer;
   private readonly leaf: Layer;
   private readonly top: Layer;
+  /** Milliseconds of painting in each frame, until all of it is there. */
+  pace = 3;
   private readonly jobs: (() => void)[];
+  private readonly steps: number;
   private done = false;
   private slice = 0;
   private readonly off: () => void;
@@ -129,6 +132,7 @@ export class Album {
     this.art = made.art;
     this.stamps = made.stamps;
     this.jobs = jobs;
+    this.steps = jobs.length;
     if (opts.patient === false) this.paint(Infinity);
     const batch = (from: ConstructorParameters<typeof InkBatch>[0], name: string, boil: number): InkBatch => {
       const b = new InkBatch(from, `album ${name}`);
@@ -155,12 +159,14 @@ export class Album {
   private get batches(): InkBatch[] {
     return [this.shade, ...[this.low, this.leaf, this.top].flatMap((l) => [l.art, l.stamps, l.words])];
   }
-  private paint(ms: number): void {
-    if (this.done) return;
+  /** Paint for about so many milliseconds. `update` does it by itself, `pace` in every frame; behind a curtain somebody else may give it more. Returns how much is done, 0..1. */
+  paint(ms: number): number {
+    if (this.done) return 1;
     const t = performance.now();
     while (this.jobs.length > 0 && performance.now() < t + ms) this.jobs.shift()!();
     if (ms < 1000) this.slice = Math.max(this.slice, performance.now() - t);
     this.done = this.jobs.length === 0;
+    return this.done ? 1 : 1 - this.jobs.length / this.steps;
   }
   private layout(): void {
     const v = this.app.visible;
@@ -384,7 +390,7 @@ export class Album {
   update(dt: number, glance: () => AlbumGlance, frame: AlbumFrame = {}): void {
     this.glance = glance;
     this.time += dt;
-    this.paint(3);
+    this.paint(this.pace);
     this.hidden = frame.hidden ?? false;
     if (this.opened) this.since += dt;
     this.out = clamp01(this.out + (this.opened ? dt / OPEN : -dt / (OPEN * 0.62)));
@@ -696,7 +702,7 @@ export class Album {
     const on = (i: number): { x: number; y: number } => { const s = Album.spot(i); return { x: this.at.x + s.x * this.at.scale, y: this.at.y + s.y * this.at.scale }; };
     const tabAt = (i: number): { x: number; y: number } => { const s = Album.index(i); return { x: this.at.x + s.x * this.at.scale, y: this.at.y + (s.y - TAB.h / 2) * this.at.scale }; };
     return {
-      ready: this.done, slice: this.slice, open: this.opened, out: this.out, spread: this.spread, turning: this.turning !== null, focus: this.focus?.stamp ?? null, over: this.over,
+      ready: this.done, slice: this.slice, open: this.opened, out: this.out, tabbed: this.tabbed > 0.5, spread: this.spread, turning: this.turning !== null, focus: this.focus?.stamp ?? null, over: this.over,
       slip: this.slip?.id ?? null, hit: this.slip?.hit ?? false, queue: [...this.queue], duck: this.duck, fresh: [...this.fresh], at: { ...this.at }, tab: { ...this.tab },
       spots: Array.from({ length: 12 }, (_, i) => on(i)), tabs: Array.from({ length: 5 }, (_, i) => tabAt(i)), prints: { wipes: this.prints.wipes, uploads: this.prints.uploads },
     };

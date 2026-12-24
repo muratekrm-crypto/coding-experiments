@@ -29,7 +29,7 @@ export function dice(k: number): number {
 }
 
 /** Nobody stands exactly in line: how far they are off their place (in cells), and how much room they take. Never so far that two meet. */
-export const JITTER = 0.27;
+export const JITTER = 0.25;
 export const GIRTH = 0.08;
 /** Heads are round on top and bend over the chins of those behind: how much. */
 export const DOME = 0.3;

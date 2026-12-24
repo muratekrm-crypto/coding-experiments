@@ -140,6 +140,9 @@ export class BusView {
     };
   }
 
+  /** The middle of the number plate, where it hangs now, in the units of `spot`. */
+  readonly plate = { x: 0, y: 0 };
+
   /** Where an anchor is now. Live object: do not keep copies. */
   spot(a: Anchor): Readonly<Spot> {
     const s = this.spots[a];
@@ -813,6 +816,7 @@ export class BusView {
     const at = C(CAB.plate.x, CAB.plate.y + 8 + (burst ? 16 : 0));
     const rot = tilt + swing;
     b.pic(pics.plate, { ...at, rot, sx: 1.06 });
+    Object.assign(this.plate, { x: at.x, y: at.y + 24 });
     this.write(b, pose.plate, at.x, at.y, rot);
 
     // Nose: a horn bulb.

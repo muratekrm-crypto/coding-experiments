@@ -13,7 +13,7 @@ import { HELP, W } from './words.ts';
 
 type Knob = 'music' | 'effects' | 'shake';
 type Lever = 'flash' | 'print' | 'wide' | 'full';
-type OnVisor = Knob | Lever | 'export' | 'import' | 'over' | 'before' | 'resume';
+type OnVisor = Knob | Lever | 'export' | 'import' | 'over' | 'before' | 'night' | 'resume';
 type Item = OnVisor | 'field' | 'go' | 'no';
 
 const KNOBS: readonly Knob[] = ['music', 'effects', 'shake'];
@@ -21,13 +21,13 @@ const LEVERS: readonly Lever[] = ['flash', 'print', 'wide', 'full'];
 const KEY = { flash: 'flash', print: 'print', wide: 'wideTiming', full: 'fullscreen' } as const;
 const NAME = { ...W, export: W.exportCard, import: W.importCard, resume: 'Resume' } as const;
 /** The order of Tab. */
-const ORDER: readonly OnVisor[] = [...KNOBS, ...LEVERS, 'export', 'import', 'over', 'before', 'resume'];
+const ORDER: readonly OnVisor[] = [...KNOBS, ...LEVERS, 'export', 'import', 'over', 'before', 'resume', 'night'];
 /** Where the arrows lead: left, right, up, down. Left and right turn a knob. */
 const WAY: Record<OnVisor, readonly [OnVisor | '', OnVisor | '', OnVisor, OnVisor]> = {
   music: ['', '', 'resume', 'effects'], effects: ['', '', 'music', 'shake'], shake: ['', '', 'effects', 'flash'],
   flash: ['shake', 'print', 'music', 'resume'], print: ['flash', 'wide', 'music', 'resume'], wide: ['print', 'full', 'effects', 'resume'], full: ['wide', 'over', 'effects', 'resume'],
   export: ['effects', 'export', 'resume', 'import'], import: ['effects', 'import', 'export', 'over'], over: ['full', 'over', 'import', 'resume'],
-  before: ['shake', 'resume', 'shake', 'music'], resume: ['before', 'over', 'print', 'music'],
+  before: ['shake', 'resume', 'shake', 'music'], resume: ['before', 'night', 'print', 'music'], night: ['resume', 'over', 'over', 'effects'],
 };
 const ARROWS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const STEP = 0.05;
@@ -55,7 +55,7 @@ const TILT = -0.045;
  *   input.on('keydown', (k) => menu.key(k.code) || …);       input.on('keyup', (k) => menu.keyup(k.code) || …);
  *   input.on('leave', () => menu.leave());
  *
- * Call `input.releaseAll()` just before `open`, so that nothing stays pressed in the game. Esc closes the menu, but opening it is up
+ * Call `input.releaseAll()` just before `open`, so that nothing stays pressed in the game. Esc and P close the menu, but opening it is up
  * to the game. The text field for saves is an HTML element beside the canvas.
  */
 export class Menu {
@@ -81,6 +81,7 @@ export class Menu {
   private settings: MenuSettings = { music: 0.7, effects: 0.8, shake: 1, flash: true, print: true, wideTiming: false, fullscreen: false };
   private numbers: readonly (readonly [string, string])[] = [];
   private before: BusBefore | null = null;
+  private night: MenuModel['night'] = null;
   private focus: Item = 'resume';
   /** The keyboard was used last: show where it is. */
   private keys = false;
@@ -195,6 +196,7 @@ export class Menu {
     const whole = (n: number): string => Math.floor(n).toLocaleString('en-US');
     const min = Math.floor(m.seconds / 60);
     this.before = m.before ?? null;
+    this.night = m.night ?? null;
     this.numbers = [[W.trips, whole(m.trips)], [W.time, long(min)], ...(m.best === undefined ? [] : [[W.best, whole(m.best)] as const])];
     for (const k of KNOBS) this.turn[k].snap(turnOf(this.settings[k]));
     for (const l of LEVERS) this.lever[l].snap(this.settings[KEY[l]] ? 1 : -1);
@@ -317,7 +319,8 @@ export class Menu {
     this.eatenKeys.add(code);
     const f = this.focus;
     const arrow = ARROWS.indexOf(code);
-    if (code === 'Escape') {
+    // P opens it, so P folds it up again; on the papers there may be something to type.
+    if (code === 'Escape' || (code === 'KeyP' && !this.page)) {
       if (this.page) this.shut();
       else this.resume();
     } else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') {
@@ -345,7 +348,7 @@ export class Menu {
       } else if (!was && !this.hover && f === 'resume') this.go('resume');
       else {
         const to = WAY[f as OnVisor][arrow] as OnVisor;
-        this.go(to === 'before' && !this.before ? 'shake' : to);
+        this.go(to === 'before' && !this.before ? 'shake' : to === 'night' && !this.night ? 'over' : to);
       }
     }
     return true;
@@ -364,7 +367,7 @@ export class Menu {
     return (KNOBS as readonly Item[]).includes(i);
   }
   private list(): readonly Item[] {
-    if (!this.page) return this.before ? ORDER : ORDER.filter((i) => i !== 'before');
+    if (!this.page) return ORDER.filter((i) => (i !== 'before' || this.before) && (i !== 'night' || this.night));
     return this.page === 'done' ? ['go'] : this.page === 'replace' || this.page === 'before' ? ['go', 'no'] : ['field', 'go', 'no'];
   }
   private local(x: number, y: number): [number, number] {
@@ -382,7 +385,7 @@ export class Menu {
     for (const k of KNOBS) if (Math.hypot(lx - V[k].x, ly - V[k].y) < (k === 'shake' ? V.small : V.knob) + 24) return k;
     for (const [i, l] of LEVERS.entries()) if (Math.abs(lx - V.switches[i]!) < 72 && Math.abs(ly - V.lever - 4) < 112) return l;
     const box = (r: { x: number; y: number; w: number; h: number }): boolean => Math.abs(lx - r.x) < r.w / 2 + 6 && Math.abs(ly - r.y) < r.h / 2 + 8;
-    return box(V.card) ? 'export' : box(V.envelope) ? 'import' : box(V.licence) ? 'over' : this.before && box(V.tag) ? 'before' : box(V.sign) ? 'resume' : null;
+    return box(V.card) ? 'export' : box(V.envelope) ? 'import' : box(V.licence) ? 'over' : this.before && box(V.tag) ? 'before' : this.night && box(V.moon) ? 'night' : box(V.sign) ? 'resume' : null;
   }
 
   // -------------------------------------------------------------------------------------------------------- what is done
@@ -423,6 +426,9 @@ export class Menu {
     if (this.page) return this.pressSheet(it);
     switch (it) {
       case 'resume': return this.resume();
+      case 'night':
+        this.resume();
+        return this.calls.night?.();
       case 'export': {
         let text = '';
         try {
@@ -756,7 +762,7 @@ export class Menu {
     else if ((LEVERS as readonly string[]).includes(f)) title += `: ${(this.settings[KEY[f as Lever]] ? W.on : W.off).toLowerCase()}`;
     const size = Math.min(40, Math.floor((40 * 318) / widthOf(title, 40, 'Tabela Display')));
     this.text(t, title, 0, 246, size, INK, { font: 'Tabela Display' });
-    const lines = wrap(this.remarkFor > 0 ? this.remark : HELP[f], 326, 24);
+    const lines = wrap(this.remarkFor > 0 ? this.remark : HELP[f === 'night' && this.night === 'home' ? 'home' : f], 326, 24);
     lines.slice(0, 2).forEach((l, i) => this.text(t, l, 0, (lines.length > 1 ? 280 : 293) + i * 27, 24, this.remarkFor > 0 ? mix(TOMATO, INK, 0.35) : INK));
     const [x0, w, y] = [-146, 292, 350];
     b.ribbon([x0, y, x0 + w, y], 1.6, INK);
@@ -815,6 +821,15 @@ export class Menu {
       const lines = [[kind === 'wreck' ? W.wreck : W.before, 30, -8, 'Tabela Display'], [kind === 'wreck' ? '?' : `${W.best}: ${best.toLocaleString('en-US')}`, 26, 30, 'Tabela Text']] as const;
       for (const [line, size, y, font] of lines) this.text(t, line, r.x + 20 * Math.cos(rot) - y * Math.sin(rot), r.y + 20 * Math.sin(rot) + y * Math.cos(rot), size, INK, { font, rot, scale: s });
     }
+    if (this.night) {
+      const r = V.moon;
+      const up = this.lift.get('night') ?? 0;
+      const rot = 0.02 + 0.018 * Math.sin(time * 1.4 + 2.6) + this.swing.value * 0.04;
+      const s = 1 + 0.045 * up - (this.held === 'night' ? 0.05 : 0);
+      b.pic(up > 0.5 ? pic.moonHot! : pic.moon!, { x: r.x, y: r.y, rot, sx: s });
+      const lines = [[this.night === 'home' ? W.goHome : W.night, 31, -6, 'Tabela Display', SUNFLOWER], [W.nightNote[this.night], 23, 29, 'Tabela Text', PAPER]] as const;
+      for (const [line, size, y, font, color] of lines) this.text(t, line, r.x + 42 * Math.cos(rot) - y * Math.sin(rot), r.y + 42 * Math.sin(rot) + y * Math.cos(rot), size, color, { font, rot, scale: s });
+    }
     const g = V.sign;
     const a = this.swing.value * 0.05 + 0.006 * Math.sin(time * 1.3);
     const hot = this.lift.get('resume') ?? 0;
@@ -851,6 +866,7 @@ export class Menu {
       p = box(r.x, r.y - 6, r.w + 24, r.h + 8);
     } else if (i === 'over') p = box(V.licence.x, V.licence.y - 4, V.licence.w, V.licence.h);
     else if (i === 'before') p = box(V.tag.x, V.tag.y, V.tag.w, V.tag.h);
+    else if (i === 'night') p = box(V.moon.x, V.moon.y, V.moon.w, V.moon.h);
     else if (i === 'resume') p = box(V.sign.x, V.sign.y, V.sign.w + 16, V.sign.h);
     else if (i === 'field') return;
     else p = box(V.switches[LEVERS.indexOf(i)]!, V.lever + 5, 126, 214);
@@ -911,12 +927,12 @@ export class Menu {
     const { x, y, scale: s } = this.at;
     const at = (p: { x: number; y: number }): { x: number; y: number } => ({ x: x + p.x * s, y: y + p.y * s });
     const places: Record<string, { x: number; y: number }> = {
-      music: at(V.music), effects: at(V.effects), shake: at(V.shake), export: at(V.card), import: at(V.envelope), over: at(V.licence), before: at(V.tag), resume: at(V.sign),
+      music: at(V.music), effects: at(V.effects), shake: at(V.shake), export: at(V.card), import: at(V.envelope), over: at(V.licence), before: at(V.tag), night: at(V.moon), resume: at(V.sign),
       go: at({ x: this.buttonX('go'), y: SHEET_Y + BUTTON_Y }), no: at({ x: this.buttonX('no'), y: SHEET_Y + BUTTON_Y }), field: at({ x: 0, y: SHEET_Y - 40 }),
     };
     LEVERS.forEach((l, i) => (places[l] = at({ x: V.switches[i]!, y: V.lever })));
     return {
-      before: this.before && { ...this.before }, open: this.opened, visible: this.view.visible, focus: this.focus, page: this.page, message: this.message, bad: this.bad, remark: this.remarkFor > 0 ? this.remark : '', tear: this.tear,
+      before: this.before && { ...this.before }, night: this.night ?? null, open: this.opened, visible: this.view.visible, focus: this.focus, page: this.page, message: this.message, bad: this.bad, remark: this.remarkFor > 0 ? this.remark : '', tear: this.tear,
       settings: { ...this.settings }, scale: s, places, atlas: `${this.art.source.width}x${this.art.source.height}`, uploads: this.prints.uploads, wipes: this.prints.wipes,
     };
   }

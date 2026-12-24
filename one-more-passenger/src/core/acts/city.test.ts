@@ -230,6 +230,22 @@ test('the campus: a tap is enough; noise adds up and is forgotten; whoever wakes
   assert.equal(game.city!.rule.noise, 0);
 });
 
+test('the campus and a horn: everybody breathes out, and everybody is awake; elsewhere nobody minds', () => {
+  for (const part of ['megaphone', 'hooter']) {
+    const game = cityScene({ at: 'campus', parts: { [part]: 1 } });
+    const events = record(game);
+    waitFor(game, 0.2);
+    assert.equal(game.do({ type: 'use', part }), null);
+    assert.deepEqual([did(events, 'wakes').length, game.city!.rule.awake], [1, RULE.asleep.bars]);
+    assert.equal(only(events, 'cue').filter((e) => e.cue === 'shout').length, 1, 'and they do breathe out');
+  }
+  const pier = cityScene({ at: 'pier', parts: { megaphone: 1 } });
+  const events = record(pier);
+  waitFor(pier, 0.2);
+  assert.equal(pier.do({ type: 'use', part: 'megaphone' }), null);
+  assert.equal(did(events, 'wakes').length, 0);
+});
+
 test('the bathhouse: let go as they breathe out and they are out again; held until they are full of air they are wedged', () => {
   const game = cityScene({ at: 'bathhouse' });
   const events = record(game);

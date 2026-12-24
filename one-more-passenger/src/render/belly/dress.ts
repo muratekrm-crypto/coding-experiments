@@ -57,17 +57,70 @@ export class Dress {
 
   constructor(private readonly body: BellyBody, private readonly art: BellyArt) {}
 
-  /** Between skin (0) and window (1), at a place of the ring. */
+  /**
+   * What the camera sees of the belly, in its units, and how many pixels of the screen one of them is. With a million aboard only a corner of
+   * the belly is on view, and two places of the ring are as far apart as a hand is wide: there the line between them has to be round as well.
+   */
+  lens: { k: number; x0: number; y0: number; x1: number; y1: number } | null = null;
+
+  /** Between skin (0) and window (1), at a place of the ring: on a round line through the places. */
   private mid(i: number, t: number, p: Point): void {
     const { skin, pane } = this.body;
     const k = Math.floor(i);
     const f = i - k;
-    const a = (((k % RING) + RING) % RING) * 2;
-    const b = (a + 2) % (RING * 2);
-    const x = skin[a]! + (skin[b]! - skin[a]!) * f;
-    const y = skin[a + 1]! + (skin[b + 1]! - skin[a + 1]!) * f;
-    p.x = x + (pane[a]! + (pane[b]! - pane[a]!) * f - x) * t;
-    p.y = y + (pane[a + 1]! + (pane[b + 1]! - pane[a + 1]!) * f - y) * t;
+    const b = (((k % RING) + RING) % RING) * 2;
+    if (f === 0) {
+      p.x = skin[b]! + (pane[b]! - skin[b]!) * t;
+      p.y = skin[b + 1]! + (pane[b + 1]! - skin[b + 1]!) * t;
+      return;
+    }
+    const all = RING * 2;
+    const a = (b + all - 2) % all;
+    const c = (b + 2) % all;
+    const d = (b + 4) % all;
+    const ff = f * f;
+    const fff = ff * f;
+    const [wa, wb, wc, wd] = [(-f + 2 * ff - fff) / 2, (2 - 5 * ff + 3 * fff) / 2, (f + 4 * ff - 3 * fff) / 2, (fff - ff) / 2];
+    const x = skin[a]! * wa + skin[b]! * wb + skin[c]! * wc + skin[d]! * wd;
+    const y = skin[a + 1]! * wa + skin[b + 1]! * wb + skin[c + 1]! * wc + skin[d + 1]! * wd;
+    p.x = x + (pane[a]! * wa + pane[b]! * wb + pane[c]! * wc + pane[d]! * wd - x) * t;
+    p.y = y + (pane[a + 1]! * wa + pane[b + 1]! * wb + pane[c + 1]! * wc + pane[d + 1]! * wd - y) * t;
+  }
+
+  /** Of long lines that are not on the ring: into how many times as many pieces they go when the camera is near. */
+  private get finer(): number {
+    return this.lens ? Math.max(1, Math.min(4, ((this.body.len[RING]! / RING) * this.lens.k) / 8)) : 1;
+  }
+
+  /** Any number that is known for every place of the ring, between two of them. */
+  private between(f: ArrayLike<number>, i: number): number {
+    const k = Math.floor(i);
+    const a = ((k % RING) + RING) % RING;
+    return f[a]! + (f[(a + 1) % RING]! - f[a]!) * (i - k);
+  }
+
+  /** From one place of the ring to another by every `step`th; and where the camera is so near that one would see corners, by more. */
+  private walk(from: number, to: number, step: number, visit: (i: number) => void): void {
+    const { lens } = this;
+    const { skin, pane } = this.body;
+    visit(from);
+    let a = from;
+    while (a < to) {
+      let z = Math.min(to, Math.floor(a + 1e-6) + step);
+      if (to - z < step * 0.1) z = to;
+      if (lens) {
+        const p = (((Math.floor(a) % RING) + RING) % RING) * 2;
+        const q = (((Math.ceil(z) % RING) + RING) % RING) * 2;
+        const [x0, x1] = [Math.min(skin[p]!, skin[q]!, pane[p]!, pane[q]!), Math.max(skin[p]!, skin[q]!, pane[p]!, pane[q]!)];
+        const [y0, y1] = [Math.min(skin[p + 1]!, skin[q + 1]!, pane[p + 1]!, pane[q + 1]!), Math.max(skin[p + 1]!, skin[q + 1]!, pane[p + 1]!, pane[q + 1]!)];
+        if (x1 > lens.x0 && x0 < lens.x1 && y1 > lens.y0 && y0 < lens.y1) {
+          const n = Math.min(12, Math.round((Math.hypot(skin[q]! - skin[p]!, skin[q + 1]! - skin[p + 1]!) * lens.k) / 16));
+          for (let e = 1; e < n; e++) visit(a + ((z - a) * e) / n);
+        }
+      }
+      visit(z);
+      a = z;
+    }
   }
 
   // ------------------------------------------------------------------------------------------------------------ behind it all
@@ -209,7 +262,7 @@ export class Dress {
 
   glass(b: InkBatch, f: Fit): void {
     const { body } = this;
-    const { m, pane, nx, ny, build } = body;
+    const { m, nx, ny, build } = body;
     const s = f.strain;
     const g = m.g;
     const thin = ramp(s, 0.25, 0.95);
@@ -218,19 +271,19 @@ export class Dress {
     const deep = (66 - 16 * thin) * g;
     const tint = mix(TOMATO, PINK, 0.35 + 0.4 * thin);
     let last = -1;
-    for (let i = 0; i <= RING; i += 3) {
-      const k = i % RING;
-      const low = clamp01(-(nx[k]! * LIGHT.x + ny[k]! * LIGHT.y));
-      const x = pane[k * 2]!;
-      const y = pane[k * 2 + 1]!;
-      const a = b.corner(x, y, 0, 0, 0, 0, 4, tint, 0.42 + 0.34 * low, 0, 0, 0);
-      b.corner(x - nx[k]! * deep, y - ny[k]! * deep, 0, 0, 0, 0, 4, tint, 0, 0, 0, 0);
+    this.walk(0, RING, 3, (i) => {
+      const u = this.between(nx, i);
+      const v = this.between(ny, i);
+      const low = clamp01(-(u * LIGHT.x + v * LIGHT.y));
+      this.mid(i, 1, o);
+      const a = b.corner(o.x, o.y, 0, 0, 0, 0, 4, tint, 0.42 + 0.34 * low, 0, 0, 0);
+      b.corner(o.x - u * deep, o.y - v * deep, 0, 0, 0, 0, 4, tint, 0, 0, 0, 0);
       if (last >= 0) {
         b.tri(last, last + 1, a);
         b.tri(last + 1, a + 1, a);
       }
       last = a;
-    }
+    });
 
     // Every roll is round: dark after a strap, bright before the next one.
     const holds = body.shape.holds;
@@ -338,8 +391,8 @@ export class Dress {
     let last = -1;
     const put = (i: number): void => {
       const k = ((Math.floor(i) % RING) + RING) % RING;
-      const shade = clamp01(-(nx[k]! * LIGHT.x + ny[k]! * LIGHT.y));
-      const d = fold[k]! * fold[k]!;
+      const shade = clamp01(-(this.between(nx, i) * LIGHT.x + this.between(ny, i) * LIGHT.y));
+      const d = this.between(fold, i) ** 2;
       const c = this.isTarp(k / RING) ? tarp : rubber;
       this.mid(i, 0, o);
       const a = b.corner(o.x, o.y, 0, 0, 0, 0, 4, c, 1, 0, clamp01(0.06 + 0.6 * shade + 0.55 * d), 0);
@@ -353,9 +406,7 @@ export class Dress {
       }
       last = a;
     };
-    put(from);
-    for (let i = Math.ceil(from + 0.01); i < to; i++) put(i);
-    put(to);
+    this.walk(from, to, 1, put);
 
     // Shine on whatever looks up to the light and is not in a crease.
     let run = -1;
@@ -382,14 +433,11 @@ export class Dress {
     const lay = (inner: boolean, step: number, w: number, color: number, weight: number): void => {
       line.length = wide.length = 0;
       const add = (i: number): void => {
-        const k = ((Math.floor(i) % RING) + RING) % RING;
         this.mid(i, inner ? 1 : 0, o);
         line.push(o.x, o.y);
-        wide.push(w * (1 + weight * (0.35 - clamp01(nx[k]! * LIGHT.x + ny[k]! * LIGHT.y))) * (1 + 0.14 * Math.sin(i * 0.37) * weight));
+        wide.push(w * (1 + weight * (0.35 - clamp01(this.between(nx, i) * LIGHT.x + this.between(ny, i) * LIGHT.y))) * (1 + 0.14 * Math.sin(i * 0.37) * weight));
       };
-      add(from);
-      for (let i = Math.ceil(from + 0.5); i < to - 0.5; i += step) add(i);
-      add(to);
+      this.walk(from, to, step, add);
       b.ribbon(line, wide, color);
     };
     const L = LINE * 0.5 * m.line;
@@ -546,7 +594,7 @@ export class Dress {
         continue;
       }
       const line: number[] = [];
-      const n = 14;
+      const n = Math.round(14 * this.finer);
       for (let k = 0; k <= n; k++) {
         body.strap(j, -0.004 + (1.008 * k) / n, o);
         line.push(o.x, o.y);
@@ -592,8 +640,9 @@ export class Dress {
     };
     for (const side of [-1, 1]) {
       const line: number[] = [];
-      for (let k = 0; k <= 14; k++) {
-        edge(side, -0.004 + (1.008 * k) / 14, half, o);
+      const n = Math.round(14 * this.finer);
+      for (let k = 0; k <= n; k++) {
+        edge(side, -0.004 + (1.008 * k) / n, half, o);
         line.push(o.x, o.y);
       }
       b.ribbon(line, half + L * 1.2, INK);
@@ -637,7 +686,7 @@ export class Dress {
     const [a, z] = [body.bottomAt(lerp(0.12, 0.1, m.q)), body.bottomAt(lerp(0.88, 0.685, m.q))];
     const L = LINE * 0.4 * m.line;
     const color = mix(TOMATO, PINK, 0.25 * ramp(s, 0.75, 1) + 0.6 * f.fresh);
-    const n = Math.ceil((z - a) / 2);
+    const n = Math.ceil(((z - a) / 2) * this.finer);
     let last = -1;
     const [hi, lo]: [number[], number[]] = [[], []];
     for (let k = 0; k <= n; k++) {

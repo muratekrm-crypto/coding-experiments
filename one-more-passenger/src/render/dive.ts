@@ -42,6 +42,8 @@ export interface DiveState {
   windows: readonly (Place | null | undefined)[];
   /** By level, too. */
   buses: readonly (BusState | undefined)[];
+  /** What nobody who pushes in at the window may cover: numbers, plates. On the screen. */
+  keep?: readonly { x: number; y: number; width: number; height: number }[];
   pointer?: { x: number; y: number } | null;
 }
 
@@ -51,9 +53,10 @@ export const DEEPEST = 3;
 const TINY = 26;
 const CLEAR = 72;
 /** The rubber stays this far outside of the picture when all is well, comes in so far when the bus around screams, and moves with its lungs. */
-const RIM = { calm: -9, tight: 96, breath: 7 } as const;
+const RIM = { calm: -9, tight: 84, breath: 7 } as const;
 /** One notch of a wheel is one window. A touch pad gets there in small steps. */
 const NOTCH = 0.8;
+const NOTHING: readonly never[] = [];
 
 /**
  * Through the window and out again. One camera that glides over all levels, and everything on the screen follows from where it is:
@@ -284,7 +287,7 @@ export class Dive {
     const { to } = this.way;
     if (this.flying) return null;
     const p = this.places[to];
-    if (p && to < this.deepest && beyond(x - p.x, y - p.y, 300 * p.size, 190 * p.size, 92 * p.size) < 46 * p.size + 10) return to + 1;
+    if (p && this.gates[to + 1] && this.sewn[to + 1]!.value > 0.5 && beyond(x - p.x, y - p.y, 300 * p.size, 190 * p.size, 92 * p.size) < 46 * p.size + 10) return to + 1;
     const box = this.app.visible;
     if (to > 0 && beyond(x - box.x - box.width / 2, y - box.y - box.height / 2, box.width / 2 - this.inset(to), box.height / 2 - this.inset(to), 210) > 0) return to - 1;
     return null;
@@ -515,7 +518,7 @@ export class Dive {
       if (level === way.to + 1) this.hovering = over;
       gate.update(dt, {
         sight: q, at, speed: way.gate(level).speed, grip: gripOf(way.gate(level)), box, onScreen: f.k, open: clear, press: worries[level]!,
-        lungs: (bus?.breath ?? -1) * 0.5 + 0.5, scream: !!bus?.scream, inner: state.buses[level]?.strain ?? 0, hover: over,
+        lungs: (bus?.breath ?? -1) * 0.5 + 0.5, scream: !!bus?.scream, inner: state.buses[level]?.strain ?? 0, hover: over, keep: state.keep ?? NOTHING, place: f,
       });
       for (const c of [gate.before, gate.behind, gate.hole, gate.rest]) {
         c.scale.set(f.k);

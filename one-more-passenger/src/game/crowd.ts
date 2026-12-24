@@ -3,6 +3,7 @@ import { ACT4, CITY } from '../core/data/act4.ts';
 import { Rng } from '../engine/rng.ts';
 import { buildOf, type BusRig, type Rider } from '../render/busrig.ts';
 import { settle } from '../render/busrig-row.ts';
+import { Bunch } from '../render/bunch.ts';
 import { bulk, Gang, shareOf } from '../render/gang.ts';
 import { Acting, restRing, type PeopleView, type Kind, type Look, type Mood } from '../render/people.ts';
 import { lookOf } from '../render/street/moods/looks.ts';
@@ -24,7 +25,7 @@ export interface Person extends Rider {
   /** The party's id in the core. */
   readonly id: number;
   readonly kind: Kind;
-  readonly heads: number;
+  heads: number;
   bean: Bean;
   look: Look;
   mood: Mood;
@@ -51,6 +52,8 @@ export interface Person extends Rider {
   /** Their place in the line. */
   place: number;
   gang: Gang | null;
+  /** In a bus inside the bus one stands for many: they are tied on behind. */
+  bunch: Bunch | null;
   /** Has just been put into the line: stands there at once. */
   settle?: boolean;
   /** Seconds since they went in, in Act II: how deep they have sunk. */
@@ -90,6 +93,8 @@ interface Entry {
 /** More than this many are not drawn aboard: a face would be a dot, and nobody can count them. */
 export const MOST_DRAWN = 150;
 const MOST_BODIES = 192;
+/** So far to the rear of the bus somebody may stand: with bundles as large as houses the line is a long one. */
+const AWAY = { few: 1100, many: 12000 } as const;
 export const LINE = { front: 160, step: 100, pace: 420 };
 const SIZE = 56;
 
@@ -148,7 +153,7 @@ export class Crowd {
   constructor(public game: Game, seed = 5, private readonly level = 0) {
     this.rng = new Rng(seed);
     this.body = this.measure();
-    this.world = new SqueezeWorld({ container: this.body.spec, groundY: 0, minX: this.body.rear - 1100, maxX: 1400, seed: 3 });
+    this.world = new SqueezeWorld({ container: this.body.spec, groundY: 0, minX: this.body.rear - AWAY.few, maxX: 1400, seed: 3 });
     this.palm = this.world.addPusher({ radius: 22, force: 0.7, layer: OUTSIDE });
     this.walkers.onLand = (x, v, id) => this.hooks.land?.(x, v / 900, id);
   }
@@ -174,7 +179,7 @@ export class Crowd {
     this.body = next;
     this.world.container!.reshape(next.spec, seconds);
     this.rig?.reshape(next.spec.corners);
-    this.world.minX = next.rear - 1100;
+    this.world.minX = next.rear - (this.soft ? AWAY.many : AWAY.few);
     // The whole street stands a little further back: nobody has to walk for that.
     if (this.soft) for (const p of this.people.values()) if (p.bean.layer !== INSIDE) p.bean.x += by;
     this.line();
@@ -196,7 +201,7 @@ export class Crowd {
     const build = many ? { legs: rest * shareOf(Math.min(MOST, p.people)), tall: 0, pear: 0.04 } : buildOf(look, rest);
     const bean = this.world.add({ x, y, rest: small ? 15 : rest, layer, ...build });
     if (small) this.world.resize(bean.id, rest);
-    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', act: null, role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x, gang: many ? new Horde(p.kind, p.people, p.id * 7 + 1, (s) => lookOf(kind, s)) : null, deep: 0 };
+    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', act: null, role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x, gang: many ? new Horde(p.kind, p.people, p.id * 7 + 1, (s) => lookOf(kind, s)) : null, bunch: this.level > 0 && p.people > 1 ? new Bunch(p.people, p.id * 7 + 1, (s) => lookOf(kind, s)) : null, deep: 0 };
     this.people.set(p.id, who);
     this.byBean.set(bean.id, who);
     return who;
@@ -286,11 +291,12 @@ export class Crowd {
     this.acting.clear();
     this.guest = null;
     this.star = null;
+    this.beckons = null;
     this.mark = 0;
     this.perchLater = -1;
     this.body = this.measure();
     this.world.container!.reshape(this.body.spec, 0);
-    this.world.minX = this.body.rear - 1100;
+    this.world.minX = this.body.rear - (this.soft ? AWAY.many : AWAY.few);
     this.dirty = true;
     const { bus } = game;
     const { rear, w, h } = this.body;
@@ -334,7 +340,7 @@ export class Crowd {
         // They take each other by the hand, all the way back.
         if (e.what === 'chain') this.game.bus.queue.slice(0, e.n).forEach((p, i) => {
           const who = this.people.get(p.id);
-          if (who?.role === 'queue') this.world.walk(who.bean.id, this.body.rear - LINE.front + 34 - 66 * i, 700);
+          if (who?.role === 'queue') this.world.walk(who.bean.id, this.soft ? who.place + 50 : this.body.rear - LINE.front + 34 - 66 * i, 700);
         });
         break;
       case 'phase':
@@ -483,6 +489,8 @@ export class Crowd {
         aboard++;
       } else if (who.role !== 'aboard') this.goIn(who, 'door', { fly: 0.12, until: 0.3, grade: 'good', speed: 800 });
       who.mark = this.mark;
+      // The bus inside this one takes some of them away.
+      if (who.bunch) who.heads = who.bunch.people = p.people;
     }
     const riding = bus.phase === 'ride';
     bus.queue.forEach((p, i) => {
@@ -496,6 +504,8 @@ export class Crowd {
         const x = runs ? Math.min(this.body.rear - 620, last - 220, this.tail() - 90) : last;
         who = this.make(p, x, -90, OUTSIDE, 'queue');
         if (this.soft && !runs) who.settle = true;
+        // Behind the last of them, and no bundle inside another one.
+        if (this.soft && runs) who.bean.x = Math.min(x, this.tail(who) - 60 - this.half(who));
         // On their feet: whoever begins with them in the road is thrown over the roofs.
         who.bean.y = -who.bean.legs - who.bean.a;
       } else if (who.role === 'hand') this.letGo(who);
@@ -513,10 +523,28 @@ export class Crowd {
   }
 
   /** Where the queue ends. Whoever comes running starts behind it. */
-  private tail(): number {
+  private tail(but?: Person): number {
     let x = this.body.rear;
-    for (const p of this.people.values()) if (p.role === 'queue') x = Math.min(x, p.bean.x - p.bean.a);
+    for (const p of this.people.values()) if (p.role === 'queue' && p !== but) x = Math.min(x, this.soft ? Math.min(p.bean.x, p.place) - this.half(p) : p.bean.x - p.bean.a);
     return x;
+  }
+  /** Half the width that somebody takes in the line, as they are drawn. */
+  half(p: Person): number {
+    return p.bean.rest * (p.gang ? p.gang.swell * 0.94 : 0.92);
+  }
+  /** Whoever is as large as a house has long legs. */
+  pace(p: Person): number {
+    return LINE.pace * (p.gang ? Math.max(1, p.gang.swell) : 1);
+  }
+  /** How high the line stands between these two places, over the road: for a hand that wants to rest above it. */
+  high(from: number, to: number): number {
+    let y = 0;
+    for (const p of this.people.values()) {
+      if (p.role !== 'queue' && p.role !== 'hand') continue;
+      const r = p.bean.rest * (p.gang?.swell ?? 1);
+      if (p.bean.x + r > from && p.bean.x - r < to) y = Math.max(y, r * (p.gang ? 2.25 : 2.6));
+    }
+    return y;
   }
 
   /** Routine people were sitting on the floor all the time, one might think: they pop up between the others. */
@@ -691,10 +719,12 @@ export class Crowd {
 
   /** Bundles need as much room as they are wide. */
   private lineUp(waits: number | undefined): void {
-    let x = this.body.rear - LINE.front + 56;
+    const { guest } = this;
+    // Behind the one who hangs at the door, however large they are.
+    let x = Math.min(this.body.rear - LINE.front + 56, guest ? this.waitX(guest.bean) - this.half(guest) : Infinity);
     let i = 0;
     const put = (who: Person): void => {
-      const half = who.bean.rest * (who.gang ? who.gang.swell * 0.94 : 0.92);
+      const half = this.half(who);
       who.place = x - half;
       x -= 2 * half;
       i++;
@@ -702,7 +732,7 @@ export class Crowd {
         who.settle = false;
         who.bean.x = who.place;
       }
-      if (who !== this.star?.who) this.world.walk(who.bean.id, who.place, LINE.pace);
+      if (who !== this.star?.who) this.world.walk(who.bean.id, who.place, this.pace(who));
     };
     const asks = waits === undefined ? undefined : this.people.get(waits);
     for (const p of this.game.bus.queue) {
@@ -771,6 +801,18 @@ export class Crowd {
     this.hung += 1 / 120;
     this.world.grab(b.id, this.waitX(b), o.cy + Math.sin(this.hung * 5) * 3, 2);
   }
+  /** "Me!" Whoever is next hops, for a player who has not seen that it is their turn. */
+  beckon(): void {
+    const first = this.guest ?? this.people.get(this.game.bus.queue[0]?.id ?? -1);
+    if (!first || first.role !== 'queue' || first.act) return;
+    this.world.kick(first.bean.id, 0, -560, 1.4);
+    first.act = 'paying';
+    this.beckons = { who: first, left: 1.1 };
+  }
+  /** So many were aboard when it was looked at last. */
+  private told = 0;
+  private beckons: { who: Person; left: number } | null = null;
+
   /** Where somebody hangs who waits at the door. */
   waitX(b: Bean): number {
     return this.opening('door')!.ax - 30 - b.a * 0.85;
@@ -808,10 +850,12 @@ export class Crowd {
   /** They have nothing more to do with the bus. Whoever came in a bundle goes one by one. */
   private walk(way: 'off' | 'missed' | 'spilled' | 'risen', p: Person, mood: Mood, from: PeopleView | null, o: { dir?: number; lane?: number; wait?: number; vx?: number; vy?: number; x?: number; y?: number }): void {
     const b = p.bean;
-    if (!p.gang) return this.walkers.add(way, b, p.look, mood, from, o);
-    const size = b.rest * p.gang.swell;
+    if (!p.gang) this.walkers.add(way, b, p.look, mood, from, o);
+    if (!p.gang && !p.bunch) return;
+    // Of a bunch a few run along, enough to see that it was one.
+    const size = b.rest * (p.gang?.swell ?? 1.15);
     const { x = b.x, y = b.y, vx = b.vx, vy = b.vy, lane = 0.5, wait = 0 } = o;
-    p.gang.members.slice(0, 14).forEach((m, i) => {
+    (p.gang ? p.gang.members.slice(0, 14) : p.bunch!.members.slice(0, Math.min(4, p.bunch!.people - 1))).forEach((m, i) => {
       const own = (this.strays * 0.618034) % 1;
       const rest = Math.max(30, size * m.r * 0.9);
       const [dx, dy] = [Math.cos(m.a) * m.d * size, Math.sin(m.a) * m.d * size];
@@ -913,8 +957,19 @@ export class Crowd {
 
   /** Who is where: with every step of the clock. */
   step(dt: number): void {
+    if (this.level > 0) {
+      // The bus further in has taken some of them, hundreds at a time: they are gone at once, and the tags say so.
+      const n = this.game.bus.riders.reduce((sum, p) => sum + p.people, 0);
+      if (n !== this.told) this.dirty = true;
+      this.told = n;
+    }
     if (this.dirty || --this.look <= 0) this.sync();
     for (const p of this.people.values()) p.since += dt;
+    const { beckons } = this;
+    if (beckons && ((beckons.left -= dt) <= 0 || beckons.who.role !== 'queue')) {
+      beckons.who.act = null;
+      this.beckons = null;
+    }
     this.stepEntries(dt);
     this.stepLine();
     this.stepGuest();

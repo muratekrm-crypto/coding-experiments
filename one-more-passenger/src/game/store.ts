@@ -11,8 +11,11 @@ export interface Store {
   readonly lasting: boolean;
 }
 
-/** The game; the one that was there before it; the last one that is known to have started; when somebody went away, by the clock on the wall. */
-export const KEYS = { save: 'omp.save', spare: 'omp.save.before', good: 'omp.save.good', left: 'omp.left', settings: 'omp.settings' } as const;
+/**
+ * The game; the one that was there before it; the last one that is known to have started; when somebody went away, by the clock on the wall. And of Night Shift:
+ * the night that has been begun; whether it was on when the page was closed; and the book of nights.
+ */
+export const KEYS = { save: 'omp.save', spare: 'omp.save.before', good: 'omp.save.good', left: 'omp.left', settings: 'omp.settings', night: 'omp.night', shift: 'omp.night.on', nights: 'omp.nights' } as const;
 
 export function openStore(from: () => Storage = () => window.localStorage): Store {
   const memory = new Map<string, string>();

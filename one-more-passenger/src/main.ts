@@ -52,35 +52,33 @@ async function main(handed: unknown): Promise<void> {
   }
   const { hook, markReady } = installHook(app);
   const store = openStore();
-  const save = (handed as { save?: unknown } | null)?.save;
+  const { save, night } = (handed ?? {}) as { save?: unknown; night?: unknown };
   printShop.patient = !test;
-  const game = new OnTheRoad(app, { store, hook, seed: test ? 1 : Math.floor(Math.random() * 2 ** 31), saved: typeof save === 'string' ? save : store.get(KEYS.save) });
+  const game = new OnTheRoad(app, { store, hook, seed: test ? 1 : Math.floor(Math.random() * 2 ** 31), saved: typeof save === 'string' ? save : store.get(KEYS.save), night: typeof night === 'string' ? night : store.get(KEYS.shift) && store.get(KEYS.night) });
   printShop.patient = false;
   installTests(hook, game);
-  window.claude?.hot?.snapshot?.(() => ({ save: game.game.save() }));
+  window.claude?.hot?.snapshot?.(() => ({ save: game.story.save(), ...(game.night.on && { night: game.game.save() }) }));
   // A tab may be closed at any time, and a phone never says when.
   document.addEventListener('visibilitychange', () => (document.hidden ? game.leave(Date.now()) : game.back(Date.now())));
   window.addEventListener('pagehide', () => game.leave(Date.now()));
 
   if (placard) {
     // One picture after the other, a few in each frame, and the bus shows how far it has got.
-    const all = printShop.jobs.length;
     const start = await nextFrame();
     let last = start;
-    let done = false;
-    while (!done) {
-      done = printShop.work(WORK);
+    const sign = placard;
+    const turn = async (done: number): Promise<void> => {
       const now = await nextFrame();
-      placard.draw(1 - printShop.jobs.length / Math.max(1, all), Math.min(0.1, (now - last) / 1000), (now - start) / 1000);
+      sign.draw(done, Math.min(0.1, (now - last) / 1000), (now - start) / 1000);
       last = now;
+    };
+    for (let done = 0; done < 1; ) {
+      done = game.night.paint(WORK);
+      await turn(done);
     }
     // The pictures go to the graphics card behind the paper, where nobody sees the hitch.
-    game.warmUp();
-    for (let i = 0; i < 20; i++) {
-      const now = await nextFrame();
-      placard.draw(1, Math.min(0.1, (now - last) / 1000), (now - start) / 1000);
-      last = now;
-    }
+    for (const _ of game.warmUp()) await turn(1);
+    for (let i = 0; i < 20; i++) await turn(1);
     placard.open();
     markReady();
     while (!placard.gone) {
@@ -90,8 +88,10 @@ async function main(handed: unknown): Promise<void> {
     }
     placard.destroy();
     game.pause.prepare();
+    game.stamps.prepare();
     game.back(Date.now());
   } else {
+    game.stamps.prepare();
     markReady();
     game.back(Date.now());
   }

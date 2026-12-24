@@ -158,10 +158,12 @@ export class Talk {
     const name = at && board && giant.there ? `${at.name}${at.of > 1 ? `  ${at.index + 1}/${at.of}` : ''}${at.goes > 1 ? `  ${at.gone}/${at.goes} folded` : ''}` : '';
     if (name !== this.name) hud.chalk.wipe('giant');
     this.name = name;
+    // At night there is a sign for that.
+    const { night } = game;
     // In a narrow window the great number comes close: a long name is written smaller there.
     const room = hud.count.rect.x - v.x - 46 * s;
     const size = Math.min(36 * s, Math.floor((36 * s * room) / Math.max(1, widthOf(name, 36 * s, 'Tabela Display'))));
-    if (name && hud.count.rect.width > 0) hud.chalk.write('giant', name, v.x + 30 * s, v.y + 176 * s, { size: Math.max(30 * s, size), align: 'left', rot: -0.012 });
+    if (name && !night && hud.count.rect.width > 0) hud.chalk.write('giant', name, v.x + 30 * s, v.y + 176 * s, { size: Math.max(30 * s, size), align: 'left', rot: -0.012 });
 
     // What to do, once somebody has had the time to find out.
     const rule = city.rules[0];
@@ -175,7 +177,7 @@ export class Talk {
       }
       const [u, w] = POINTS[rule];
       const to = giant.on(u, w) ?? { x: v.x + 600, y: v.y + 600 };
-      const x = v.x + 400 * s;
+      const x = v.x + (night ? 640 : 400) * s;
       const y = Math.min(v.y + 262 * s, giant.top - 60 * s);
       hud.chalk.write('rule', RULE_PROMPT[rule], x, y, { size: 54 * s, to: { x: Math.max(v.x + 160 * s, to.x), y: to.y - 12 * s }, bow: 0.22 });
     } else if (this.line) this.wipe();
@@ -184,6 +186,10 @@ export class Talk {
     if (board && !held && at && giant.state === 'stands' && speech.bored && this.rest <= 0 && !this.line) this.say(`bark ${at.kind}`, CITY_BARKS[at.kind as CityKindId]);
   }
 
+  /** Who is at the door, by name. */
+  get who(): string | null {
+    return this.name || null;
+  }
   state(): Record<string, unknown> {
     return { line: this.line, written: this.written, bad: this.bad, good: this.good, known: [...this.known], name: this.name };
   }

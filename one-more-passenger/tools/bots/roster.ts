@@ -12,17 +12,17 @@ const darts: Diving = { tight: 0.6, sure: 0.02, rich: 0.55, thin: 0.45, easy: 0.
 const careless: Habits = {
   ear: 'none', late: 0, uneven: 0, double: 0, hasty: 0, press: [0.12, 0.6], rest: [0.7, 1.6], startled: [0.75, 0.2], nerve: [0.9, 0.12], eye: 0.1, careful: false,
   picks: 'first', roam: 0.05, minds: false, look: [0.6, 2], awe: [1, 3], shops: 'first', think: [0.8, 2], wander: { every: 120, long: [3, 10] },
-  dough: sloppy, dive: blunders, learns: [120, 400],
+  dough: sloppy, dive: blunders, tricks: 0.25, learns: [120, 400],
 };
 const average: Habits = {
   ear: 'music', late: 0.06, uneven: 0.12, double: 0.6, hasty: 0.1, press: [0.2, 0.4], rest: [0.2, 0.5], startled: [0.62, 0.14], nerve: [0.92, 0.05], eye: 0.05,
   careful: false, picks: 'fancy', roam: 0.3, minds: true, look: [1, 2.5], awe: [1.5, 4], shops: 'fancy', think: [1, 2], wander: { every: 150, long: [3, 9] },
-  dough: kneads, dive: dives, learns: [20, 50],
+  dough: kneads, dive: dives, tricks: 0.75, learns: [20, 50],
 };
 const expert: Habits = {
   ear: 'music', late: 0.015, uneven: 0.04, double: 0.95, hasty: 0, press: [0.2, 0.3], rest: [0.1, 0.18], startled: [0.32, 0.05], nerve: [0.97, 0.015], eye: 0.015,
   careful: true, picks: 'best', roam: 0.85, minds: true, look: [0.3, 0.8], awe: [1, 2.5], shops: 'value', think: [0.8, 1.6], wander: { every: 300, long: [3, 6] },
-  dough: deft, dive: darts, learns: [5, 12],
+  dough: deft, dive: darts, tricks: 1, learns: [5, 12],
 };
 const masher: Habits = {
   ...careless, startled: [0.45, 0.1], press: [0, 0.03], rest: [0.05, 0.1], nerve: [0.85, 0.05], look: [0.1, 0.3], awe: [0.2, 0.5], think: [0.3, 0.8],
@@ -54,6 +54,8 @@ export const BOTS: Readonly<Record<string, Habits>> = {
   landlubber: { ...average, dive: null },
   /** Goes in, and never comes out unless thrown out. Must not be stuck. */
   mole: { ...average, dive: { ...dives, stays: true } },
+  /** Never does anything with the tricks of Act III. Must get there, a little slower. */
+  plain: { ...average, tricks: null },
   /** Never gets what is different in any district, and never helps the apprentices. Must not be stuck. */
   stubborn: { ...average, learns: null },
   /** Lets the breath pass, looks, and waits. Must not be stuck. */

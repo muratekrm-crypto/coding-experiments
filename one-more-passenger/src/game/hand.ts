@@ -395,7 +395,7 @@ export class Hand {
       if (p.role !== 'queue' || p === crowd.guest) continue;
       const b = p.bean;
       // Whoever feels the hand gives way and only then walks back to their place.
-      b.pace = Math.hypot(palm.x - b.x, palm.y - b.y) < b.a + palm.radius + 8 ? 90 : 420;
+      b.pace = Math.hypot(palm.x - b.x, palm.y - b.y) < b.a + palm.radius + 8 ? 90 : crowd.pace(p);
     }
   }
 
@@ -436,6 +436,13 @@ export class Hand {
     if (rests && this.points) return { x: 300, y: 1500, gesture: 'point', angle: -0.95, scale: SMALL };
     if (rests) {
       const o = this.opening();
+      const guest = crowd.guest;
+      if (guest?.gang && this.hole === 'door') {
+        // Over the shoulder of a bundle: behind it is the next one, and in front of it one would see nothing of either.
+        const r = guest.bean.rest * guest.gang.swell;
+        const at = stage.seeStreet(guest.bean.x - 0.72 * r, guest.bean.y - (guest.gang.swell - 1) * guest.bean.rest - 0.95 * r);
+        return { x: at.x, y: at.y, gesture: 'open', angle: 0.5, scale: size };
+      }
       const s = stage.seeStreet(o.cx + o.nx * 190, o.cy + o.ny * 190);
       return { x: s.x, y: s.y, gesture: 'open', angle: Math.atan2(-o.ny, -o.nx), scale: size };
     }
@@ -482,7 +489,9 @@ export class Hand {
   get rest(): Spot {
     const { stage } = this;
     const v = stage.app.visible;
-    return { x: v.x + 66, y: Math.min(v.y + v.height - 200, stage.seeStreet(0, stage.dough.on ? -520 : -318).y) };
+    const from = stage.toRoom(v.x, 0).x;
+    const high = stage.dough.on ? Math.max(520, stage.crowd.high(from, from + 150 / stage.scale) + 60 / stage.scale) : 318;
+    return { x: v.x + 66, y: Math.max(v.y + 330, Math.min(v.y + v.height - 200, stage.seeStreet(0, -high).y)) };
   }
 
   /** While the first hand presses, the second one takes the next in line by the back, and in they go together. */

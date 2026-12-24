@@ -51,7 +51,7 @@ export interface GiantPose {
   carpet?: number;
   /** Stadium: the crest of the wave, 0 = left … 1 = right, and how high they jump. */
   wave?: { at: number; high: number } | null;
-  /** Campus: 0 = asleep … 1 = wide awake. */
+  /** Campus: 0 = asleep … 1 = wide awake. Whoever else has this is asleep, too: see `Along`. */
   awake?: number;
   /** Wedding: how wildly the band plays, 0..1, and where the bar is, 0..1. */
   band?: number;

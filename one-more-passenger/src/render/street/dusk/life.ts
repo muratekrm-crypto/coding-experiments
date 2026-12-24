@@ -4,7 +4,7 @@ import type { PersonDraw } from '../../people.ts';
 import { printShop, type InkBatch } from '../../ink.ts';
 import { ROW_Y, wrap } from '../backdrop.ts';
 import type { Extra, Outlook, Stop, Surroundings } from '../types.ts';
-import { mix, PAPER, PINK, ROSE } from './colors.ts';
+import { INK, mix, PAPER, PINK, ROSE, TURQUOISE, SUNFLOWER } from './colors.ts';
 import { DISTRICT_IDS, WINDOWS, type CityLight, type DistrictId, type PlaceId } from './light.ts';
 import { PANE } from './pen.ts';
 import { clamp01, lerp, round, wave } from './place.ts';
@@ -25,6 +25,11 @@ const FOUR = HOUSES.reduce((n, h) => n + h.w + GAP, 0);
 const FAR_ORDER = Object.fromEntries(DISTRICT_IDS.map((id, i) => [id, ranks(WINDOWS[id], 40 + i)])) as Record<DistrictId, Float32Array>;
 const TOWN_LIGHTS = TOWNSCAPE.map((t) => blockLights(t.kind));
 const TOWN_ORDER = ranks(TOWN_LIGHTS.reduce((n, l) => n + l.length, 0), 77);
+/** The ink over the houses at night, and in the last hour. */
+const NIGHT = mix(mix(INK, TURQUOISE, 0.24), PINK, 0.05);
+const DAWN = mix(mix(PINK, INK, 0.4), SUNFLOWER, 0.12);
+/** Stars: across the window and down from its top, 0..1, and how bright. */
+const STARS = Array.from({ length: 46 }, (_, i) => [wrap(i * 0.6180339 + 0.13, 1), Math.pow(wrap(i * 0.7548776 + 0.31, 1), 1.25) * 0.62, 0.35 + 0.65 * wrap(i * 0.5698402, 1)] as const);
 const NOWHERE: Stop = { name: '', row: [], things: [], cat: { x: 540, y: FOOT - 2 }, pigeons: { x: 1716, y: 990, w: 330 } };
 
 /** Clouds of the evening: where in a round of 3600, how large, how fast. */
@@ -47,7 +52,18 @@ interface Ground {
 export class DuskLife implements Extra {
   readonly views = { row: new Container({ label: 'district row' }), lane: new Container({ label: 'district walk' }), front: new Container({ label: 'district front' }) };
   /** 0 .. 1: share of the million that is aboard, a moment later. */
-  hour = 0;
+  private late = 0;
+  /** At night: how much of the town is dark. */
+  private unlit: number | null = null;
+  private get out(): number {
+    return this.unlit ?? this.late;
+  }
+  /** 0 .. 1 from midnight to dawn; null in the story. */
+  private night: number | null = null;
+  /** For sky and street: the hours of the story end at 1, those of the night go from 2 to 3. */
+  get hour(): number {
+    return this.night === null ? this.late : 2 + this.night;
+  }
   private readonly places = new Map<number, Ground>();
   private readonly quarters = new Map<PlaceId, Quarter>();
   private readonly orders: TextureSource[] = [];
@@ -148,8 +164,10 @@ export class DuskLife implements Extra {
       q.destroy();
     }
 
+    this.night = this.light?.night ?? null;
     const late = clamp01(this.light?.aboard ?? 0);
-    this.hour = first ? late : lerp(late, this.hour, Math.pow(2, -dt / 0.7));
+    this.unlit = this.night === null ? null : this.dark('pier');
+    this.late = first ? late : lerp(late, this.late, Math.pow(2, -dt / 0.7));
     for (const g of this.places.values()) g.gone = Math.abs(g.gone - this.dark(g.id)) < 1e-4 ? this.dark(g.id) : lerp(this.dark(g.id), g.gone, Math.pow(2, -dt / 0.25));
     for (const k of ['pop', 'honk', 'burst', 'pay'] as const) this.poke[k] *= Math.pow(2, -dt / 0.22);
   }
@@ -166,15 +184,22 @@ export class DuskLife implements Extra {
 
   // -- pale prints
   private wash(gone: number, air = 0): Mood['wash'] {
-    const k = 1 - (1 - (0.74 + air) * Math.pow(gone, 1.25)) * (1 - 0.4 * this.hour ** 2);
-    return { color: mix(mix(ROSE, PAPER, 0.62), mix(PAPER, PINK, 0.06), clamp01(this.hour * 1.1)), k, keep: 0.5 - 1.6 * air };
+    if (this.night !== null) {
+      // By night all is one dark print, and what is far away nearly the sky. In the last hour the colours come back.
+      const dawn = clamp01((this.night - 0.84) / 0.16);
+      return { color: mix(NIGHT, DAWN, dawn), k: lerp(0.6, 0.34, dawn) + 1.4 * air, keep: 0.1 };
+    }
+    const k = 1 - (1 - (0.74 + air) * Math.pow(gone, 1.25)) * (1 - 0.4 * this.late ** 2);
+    return { color: mix(mix(ROSE, PAPER, 0.62), mix(PAPER, PINK, 0.06), clamp01(this.late * 1.1)), k, keep: 0.5 - 1.6 * air };
   }
 
   far(b: InkBatch, s: Surroundings): void {
     const period = QUARTER * 10;
     const base = ROW_Y - HILL;
     const shift = wrap(s.run * 0.07, period);
-    b.wash = { color: mix(PINK, PAPER, 0.55), k: 0.85 * clamp01((this.hour - 0.5) / 0.5), keep: 0 };
+    const { night } = this;
+    if (night !== null) this.stars(b, s, night);
+    b.wash = night !== null ? { color: mix(mix(INK, TURQUOISE, 0.34), mix(PINK, PAPER, 0.4), clamp01((night - 0.8) / 0.2)), k: 0.86, keep: 0 } : { color: mix(PINK, PAPER, 0.55), k: 0.85 * clamp01((this.late - 0.5) / 0.5), keep: 0 };
     for (const [pic, x0, y, k, speed] of CLOUDS) {
       let x = x0 - wrap(s.run * 0.07 + s.time * speed, 3600);
       x += Math.ceil((s.seen.x - 320 - x) / 3600) * 3600;
@@ -182,8 +207,8 @@ export class DuskLife implements Extra {
     }
     b.wash = null;
     // The hill they stand on.
-    const hill = mix(mix(ROSE, PINK, 0.2), PAPER, clamp01(this.hour * 0.94));
-    b.area([s.seen.x - 20, base - 4, s.seen.x + s.seen.width + 20, base - 4, s.seen.x + s.seen.width + 20, ROW_Y + 90, s.seen.x - 20, ROW_Y + 90], hill, (_x, y) => (y < base + 60 ? 0.1 : 0.45) * (1 - this.hour));
+    const hill = night !== null ? mix(mix(INK, TURQUOISE, 0.2), mix(PINK, INK, 0.4), clamp01((night - 0.8) / 0.2)) : mix(mix(ROSE, PINK, 0.2), PAPER, clamp01(this.late * 0.94));
+    b.area([s.seen.x - 20, base - 4, s.seen.x + s.seen.width + 20, base - 4, s.seen.x + s.seen.width + 20, ROW_Y + 90, s.seen.x - 20, ROW_Y + 90], hill, (_x, y) => (y < base + 60 ? 0.1 : 0.45) * (1 - this.late));
     DISTRICT_IDS.forEach((id, i) => {
       let x = i * QUARTER + 90 - shift;
       x += Math.ceil((s.seen.x - 220 - x) / period) * period;
@@ -202,6 +227,17 @@ export class DuskLife implements Extra {
     });
   }
 
+  private stars(b: InkBatch, s: Surroundings, night: number): void {
+    const high = ROW_Y - HILL - s.seen.y;
+    for (const [u, v, k] of STARS) {
+      // The faint ones go out first.
+      const on = clamp01((0.8 + 0.12 * k - night) / 0.06);
+      if (on <= 0) continue;
+      const tw = (0.55 + 0.75 * k) * on * (1 + 0.22 * Math.sin(s.time * (1.1 + 2 * k) + 40 * u));
+      b.pic(s.pics.star!, { x: s.seen.x + u * s.seen.width, y: s.seen.y + v * high, sx: tw });
+    }
+  }
+
   town(b: InkBatch, s: Surroundings): void {
     const shift = wrap(s.run * 0.26, BLOCK_PERIOD);
     let k = 0;
@@ -213,11 +249,11 @@ export class DuskLife implements Extra {
       x += Math.ceil((s.seen.x - 180 - x) / BLOCK_PERIOD) * BLOCK_PERIOD;
       for (; x - 180 < s.seen.x + s.seen.width; x += BLOCK_PERIOD) {
         const y = ROW_Y + t.y;
-        b.wash = this.wash(this.hour * 0.95, 0.06);
+        b.wash = this.wash(this.late * 0.95, 0.06);
         b.pic(s.pics[`block${t.kind}`]!, { x, y });
         b.wash = null;
         lights.forEach(([dx, dy], j) => {
-          if (TOWN_ORDER[first + j]! > this.hour) b.pic(s.pics.pane!, { x: x + dx, y: y + dy, sx: BLOCK_LIGHT.w / 20, sy: BLOCK_LIGHT.h / 25 });
+          if (TOWN_ORDER[first + j]! > this.out) b.pic(s.pics.pane!, { x: x + dx, y: y + dy, sx: BLOCK_LIGHT.w / 20, sy: BLOCK_LIGHT.h / 25 });
         });
       }
     });
@@ -267,7 +303,7 @@ export class DuskLife implements Extra {
   }
   private anyStreet(b: InkBatch, s: Surroundings, start: number, way: 1 | -1, from: number, to: number, edge?: number): void {
     if (to <= from) return;
-    const wash = this.wash(this.hour * 0.9);
+    const wash = this.wash(this.late * 0.9);
     const n0 = way > 0 ? Math.max(0, Math.floor((from - start) / WALL)) : Math.max(0, Math.floor((start - to) / WALL));
     b.wash = wash;
     for (let i = n0; ; i++) {
@@ -289,13 +325,13 @@ export class DuskLife implements Extra {
         b.wash = null;
         h.lights.forEach(([lx, ly, w, hh], j) => {
           const k = clamp01((((i * 13 + j * 7 + four * 5) % 29) + 0.5) / 29);
-          if (k > this.hour) b.pic(s.pics[`lit${(i + j * 3 + four) % 7 < 4 ? 0 : (i + j) % 4}`]!, { x: mid + lx + w / 2, y: ROW_Y + ly + hh / 2, sx: (w - 6) / PANE.w, sy: (hh - 6) / PANE.h });
+          if (k > this.out) b.pic(s.pics[`lit${(i + j * 3 + four) % 7 < 4 ? 0 : (i + j) % 4}`]!, { x: mid + lx + w / 2, y: ROW_Y + ly + hh / 2, sx: (w - 6) / PANE.w, sy: (hh - 6) / PANE.h });
         });
         if (i % 2) continue;
         b.wash = wash;
         b.pic(s.pics.lamppost!, { x: mid + h.w / 2 + GAP / 2, y: ROW_Y + 8 });
         b.wash = null;
-        if (this.hour < 0.86 + 0.04 * i) b.pic(s.pics.lamplight!, { x: mid + h.w / 2 + GAP / 2, y: ROW_Y + 8 });
+        if (this.late < 0.86 + 0.04 * i) b.pic(s.pics.lamplight!, { x: mid + h.w / 2 + GAP / 2, y: ROW_Y + 8 });
       }
     }
   }
@@ -318,7 +354,7 @@ export class DuskLife implements Extra {
   /** What the wind has, once the street is empty. */
   front(b: InkBatch, s: Surroundings): void {
     const last = this.places.get(this.place)?.id === 'last';
-    const much = last ? 1 : clamp01((this.hour - 0.72) / 0.2);
+    const much = last ? 1 : clamp01((this.late - 0.72) / 0.2);
     if (much <= 0 || s.edge) return;
     const u = Math.min(2.2, s.seen.height / 1080);
     const go = (pic: string, long: number, off: number, high: number, spin: number): void => {

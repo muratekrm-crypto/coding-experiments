@@ -29,6 +29,9 @@ export interface GateState {
   inner: number;
   /** The pointer is on it. */
   hover: boolean;
+  /** What has to stay readable, on the screen: nobody sticks their face in there. And from the units of this window to those of the screen. */
+  keep: readonly Rect[];
+  place: { k: number; x: number; y: number };
 }
 
 /** Those who sit behind the window and have to make room: name, place beside the middle, height, size. */
@@ -38,8 +41,10 @@ const SITTERS = [['auntie', -190, 60, 92], ['uncle', 196, 66, 88], ['student', -
  * which they push in when one leans in the window oneself, and how far: not over the queue, nor over the face of the bus. The first ones always stand there.
  */
 const ONLOOKERS = [
-  ['hijab', 0.478, 58, 0.32, 0.72], ['grandpa', 0.135, 64, 0.42, 0.68], ['curls', 0.605, 58, 0.52, 1], ['worker', 0.895, 62, 0.62, 1], ['slick', 0.572, 50, 0.7, 0.9], ['bob', 0.945, 50, 0.78, 0.85], ['baker', 0.665, 60, 0.86, 1],
+  ['hijab', 0.478, 58, 0.32, 0.72], ['grandpa', 0.135, 64, 0.42, 0.68], ['curls', 0.605, 58, 0.52, 1], ['worker', 0.895, 62, 0.62, 1], ['slick', 0.572, 50, 0.7, 0.9], ['bob', 0.945, 50, 0.78, 0.85], ['baker', 0.806, 58, 0.86, 0.9],
 ] as const;
+/** They keep so far away from what has to stay readable, in parts of their size: a face, a hat and a raised hand. */
+const APART = 1.12;
 /** How many of them stand there when one looks from the street. */
 const ALWAYS = 3;
 /** How thick the rubber is, in units of the window. */
@@ -367,8 +372,6 @@ export class GateView {
       const spring = shown[i]!;
       const want = reach * (s.scream ? 1.1 : s3(from, from + 0.22, s.press));
       // From the street the first three of them are always there; the others come up while one flies by.
-      spring.target = want;
-      spring.step(dt);
       const there = i < ALWAYS ? 1 : s3(0.34, 0.62, s.at);
       if (there <= 0) return;
       const j = at * RIM;
@@ -380,6 +383,17 @@ export class GateView {
       const breath = 0.05 * Math.sin(time * 1.1 + i * 2) + 0.1 * s.lungs * inside * spring.value;
       const away = lerp(thickness + big * 0.35, big * (1.32 - 1.0 * spring.value - breath), inside) + this.give(bx, by);
       const [ox, oy] = [bx + nx * away, by + ny * away];
+      // As far as they can without covering the number or the plate. Where they could only be a tuft of hair they do not come at all.
+      const free = (v: number): boolean => {
+        const far = big * (1.32 - v) + this.give(bx, by);
+        const [px, py] = [bx + nx * far, by + ny * far];
+        const [sx, sy] = [(x + px * c - py * n) * s.place.k + s.place.x, (y + px * n + py * c) * s.place.k + s.place.y];
+        return s.keep.every((q) => Math.hypot(Math.max(q.x - sx, 0, sx - q.x - q.width), Math.max(q.y - sy, 0, sy - q.y - q.height)) >= big * s.place.k * APART);
+      };
+      let most: number = want;
+      if (s.at > 0.9) while (most > 0 && !free(most)) most = most < 0.3 ? 0 : most - 0.04;
+      spring.target = most;
+      spring.step(dt);
       // Whoever would be out of the picture has no need to be drawn.
       const d = standing[i]!;
       const { pose } = d;

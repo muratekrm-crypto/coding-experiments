@@ -128,6 +128,8 @@ export interface CityRule {
   shoved?(h: Here, shove: Shove): void;
   bounced?(h: Here, push: Push): void;
   pfft?(h: Here): void;
+  /** Somebody has blown the hooter, or used the megaphone. */
+  loud?(h: Here): void;
   /** Its giant is at the door for the first time. */
   begins?(h: Here, index: number): void;
   /** A new trip. */
@@ -182,6 +184,11 @@ export function goesDone(d: District, inside: number): number {
     from += people;
   }
   return n;
+}
+
+/** "Everybody breathe out!", at the door of a whole district. */
+export function shouted(w: World, s: City, part: string): void {
+  if (s.at && w.focus.level === 0 && w.book.effects.get(part)?.some((x) => x.effect.type === 'shout')) for (const rule of rulesOf(s)) rule.loud?.(hereOf(w, s, w.focus));
 }
 
 export const rulesOf = (s: City): CityRule[] => rulesAt(s).map((id, i) => (i > 0 && nightOf(s) ? AS_GUEST[id] : undefined) ?? CITY_RULES[id]);
@@ -399,6 +406,8 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
     },
     shoved: (h, shove) => stir(h, yours(shove) ? R.asleep[shove.grade] : R.asleep.others),
     pfft: (h) => stir(h, R.asleep.air),
+    // Everybody breathes out at once, and everybody is awake. It was a megaphone.
+    loud: (h) => stir(h, 1),
     ready(h) {
       h.put('noise', 0);
       h.put('awake', 0);

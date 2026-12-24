@@ -200,6 +200,8 @@ export function paintSkyline(at: PicAtlas<string>): void {
     // Panes without a light.
     for (const [x, y] of SPARKS[id]) o.flat(quad(x - SPARK.w / 2, y - SPARK.h / 2, SPARK.w, SPARK.h), mix(FAR_LINE, FAR, 0.35));
   });
+  // For the night only: four points, as one draws a star without lifting the pen.
+  at.add('star', [-11, -11, 11, 11], (p) => void new Hand(p, FAR_LINE, 2, 0).flat(poly(0, -10, 2.2, -2.2, 10, 0, 2.2, 2.2, 0, 10, -2.2, 2.2, -10, 0, -2.2, -2.2), mix(PAPER, SUNFLOWER, 0.35)), 1.6);
   at.add('spark', [-7, -8, 7, 8], (p) => void new Hand(p, FAR_LINE, 2, 0).flat(quad(-5, -6, 10, 12), SUNFLOWER).flat(quad(-5, -6, 10, 5), mix(SUNFLOWER, PAPER, 0.55)), 1.6);
   at.add('pane', [-14, -16, 14, 16], (p) => {
     const o = new Hand(p, TOWN_LINE, 3, 0);

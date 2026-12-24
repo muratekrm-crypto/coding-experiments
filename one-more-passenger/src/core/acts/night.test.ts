@@ -7,7 +7,7 @@ import { DISTRICTS } from '../data/act4.ts';
 import { GUEST_SIGN, GUESTS, NIGHT, NIGHT_CONTENT, NIGHT_TALK, NOUNS, PAIRS, TITLES, VISITORS, WISHES, WITH } from '../data/night.ts';
 import type { GameEvent } from '../events.ts';
 import { Game, WHOLE } from '../game.ts';
-import { enterNight, loadNight, NIGHT_BOOK, nightOpen, nightSeed, NO_NIGHTS, packNights, startNight, unpackNights } from '../nightshift.ts';
+import { bringStamps, enterNight, loadNight, NIGHT_BOOK, nightOpen, nightSeed, NO_NIGHTS, packNights, startNight, unpackNights } from '../nightshift.ts';
 import { play } from '../play/player.ts';
 import { SteadyHand } from '../play/steady.ts';
 import { faults } from '../save/faults.ts';
@@ -310,6 +310,22 @@ test('the stamps of the story stay with it: none is won twice at night, and one 
   assert.ok(!only(events, 'stamp').some((e) => e.id === 'hello') && night.state.album.won['hello'] === 5);
   night.tamper((_s, w) => w.emit({ type: 'gesture', level: 0, what: 'rug', n: 0 }));
   assert.ok('rug' in night.state.album.won);
+});
+
+test('what a night has won goes into the album of the story, and nothing else does', () => {
+  const story = cityScene({ at: 'high-rise' });
+  const before = story.save();
+  const night = startNight(nightSeed(1), story.state.album.won);
+  steps(night, 5);
+  assert.equal(bringStamps(story, night.state.album.won), false);
+  assert.equal(story.save(), before, 'nothing new: not a letter has changed');
+  night.tamper((_s, w) => w.emit({ type: 'gesture', level: 0, what: 'rug', n: 0 }));
+  assert.equal(bringStamps(story, night.state.album.won), true);
+  const got = Game.load(story.save(), WHOLE);
+  assert.ok(got.ok && got.game.state.album.won['rug'] === story.state.time, 'by the clock of the story');
+  assert.equal(bringStamps(story, night.state.album.won), false, 'once');
+  story.tamper((s) => void delete s.album.won['rug']);
+  assert.equal(story.save(), before);
 });
 
 test('the book of nights: the best one, how many, and whom one has met; what cannot be read is an empty book', () => {

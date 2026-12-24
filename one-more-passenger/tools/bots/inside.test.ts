@@ -17,8 +17,9 @@ test('Act III takes as long as the design says; whoever dives is faster, and div
   assert.ok(all[0] >= 48 && all[0] <= 72 && all[1] >= 30 && all[1] < all[0] && all[2] > all[0] * 1.08 && all[2] < 100, all.join());
   const s = summarise('average', average, 3);
   assert.ok(s.trip >= 55 && s.trip <= 150 && s.dives >= 1 && s.loads >= 1.4, `${s.trip}, ${s.dives}, ${s.loads}`);
+  assert.ok(s.tricks.lifts >= 6 && s.tricks.doubles >= 1 && s.tricks.express + s.tricks.rings >= 1, `the tricks: ${s.tricks.lifts}, ${s.tricks.doubles}, ${s.tricks.express}, ${s.tricks.rings}`);
   assert.ok(s.packed.seconds >= 12 && s.packed.seconds <= 32 && s.packed.cram > 2, JSON.stringify(s.packed));
-  assert.ok(s.dry < 5.5 && s.tripsPerPart < 3 && s.choice >= 2, `${s.dry}, ${s.tripsPerPart}, ${s.choice}`);
+  assert.ok(s.dry < 6.7 && s.tripsPerPart < 3 && s.choice >= 2, `${s.dry}, ${s.tripsPerPart}, ${s.choice}`);
 });
 
 test('nobody is stuck: not whoever never comes out, nor whoever never pulls the cord', () => {

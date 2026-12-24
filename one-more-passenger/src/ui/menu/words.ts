@@ -20,6 +20,9 @@ export const W = {
   noFull: 'The browser says no to fullscreen.',
   goOn: 'Drive on',
   before: 'The bus before',
+  night: 'Night Shift',
+  nightNote: { start: 'One more night?', on: 'It is still dark.', home: 'Enough for now' },
+  goHome: 'Go home',
   beforeTitle: 'The bus before',
   beforeKind: { whole: 'It is all in one piece.', mended: 'Dented, and beaten flat again.', copy: 'Its save broke. An older copy.' },
   beforeSwap: 'Your present bus will hang here.',
@@ -44,6 +47,8 @@ export const HELP = {
   export: 'Your game as text, to keep or to move.',
   import: 'Carry on from a saved text.',
   before: 'Another bus of yours. It still runs.',
+  night: 'Ten minutes. Everybody wants to go home.',
+  home: 'Back to the last stop. The night waits.',
   over: 'Hold it for two seconds to tear it up.',
   resume: MENU.keys,
 } as const;

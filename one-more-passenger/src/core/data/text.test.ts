@@ -32,7 +32,7 @@ const LONGEST: Readonly<Record<keyof typeof text | keyof typeof text2 | keyof ty
   WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, SOLD: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
   ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
   DOUGH_WHY_TIP: 60, DOUGH_BARKS: 28, DOUGH_DEBUT: 48, DOUGH_ROAD: 28, DOUGH_SAID: 28, CREW: 28, PFFT: 28, AIR_TALK: 28, GIFTS: 28, DOUGH_PROMPT: 60, DOUGH_SHOUT: 12, DOUGH_AFTER: 40,
-  INSIDE_WHY_TIP: 60, INSIDE_BARKS: 28, CALLING: 28, NEPHEW: 28, FOLDED: 28, APPRENTICE: 28, MUFFLED: 28, TUBE_TALK: 28, RESCUED: 28, INSIDE_ROAD: 28, INSIDE_SAID: 28, INSIDE_PROMPT: 60, INSIDE_SHOUT: 12, INSIDE_AFTER: 40, ABOVE: 12,
+  INSIDE_WHY_TIP: 60, INSIDE_BARKS: 28, CALLING: 28, NEPHEW: 28, FOLDED: 28, APPRENTICE: 28, MUFFLED: 28, TUBE_TALK: 28, RESCUED: 28, INSIDE_ROAD: 28, INSIDE_SAID: 28, INSIDE_PROMPT: 60, INSIDE_SHOUT: 12, INSIDE_AFTER: 40, ABOVE: 12, TRICK_PROMPT: 60, TRICK_TALK: 28, TRICK_SHOUT: 12,
   CITY_WHY_TIP: 60, CITY_BARKS: 28, DISTRICT_TALK: 28, GESTURES: 28, RULE_PROMPT: 60, JAMMED: 28, PACKED: 28, SPAT: 28, CITY_ROAD: 28, MAP: 24, CITY_SHOUT: 12, LAST_WORDS: 28, END_TALK: 28, CREDITS: 30, END_LONGEST: 28, END_SKIP: 24,
 };
 
@@ -89,8 +89,8 @@ test('every cause the core can report has a line that names it', () => {
   assert.deepEqual(Object.keys(text.WHY_TIP).sort(), ['breath', ...jolts].sort());
   // In Act II also the hand in the dough and the wasp. For air ('dough') there is a reason of its own.
   assert.deepEqual(Object.keys(text2.DOUGH_WHY_TIP).sort(), ['knead', ...moods2.filter((m) => m.effects.some((e) => e.type === 'wasp')).map((m) => m.id)].sort());
-  // In Act III a burst inside, a hand that was somewhere else, and the bus around.
-  assert.deepEqual(Object.keys(text3.INSIDE_WHY_TIP).sort(), ['away', 'inside', 'walls']);
+  // In Act III a burst inside, a hand that was somewhere else, the bus around, a parcel that has rung, and one that was thrown on the roof at the wrong moment.
+  assert.deepEqual(Object.keys(text3.INSIDE_WHY_TIP).sort(), ['away', 'clock', 'inside', 'roof', 'walls']);
   // In Act IV the wave that has gone round too often, and the tower that opens again.
   assert.deepEqual(Object.keys(text4.CITY_WHY_TIP).sort(), ['city', 'springs']);
 });

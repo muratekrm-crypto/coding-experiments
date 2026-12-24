@@ -1,5 +1,5 @@
 import type { AudioEngine, Voice } from '../engine.ts';
-import { EndSounds } from './finale.ts';
+import { PaperSounds } from './paper.ts';
 import { spotOf, type Where } from './desk.ts';
 import { clamp, lerp } from './dsp.ts';
 import { Crowd, Kettle, Motor, Squeeze, Tremble, Wail, type CrowdParams, type Loop, type MotorParams, type SqueezeParams, type StrainParams } from './loops.ts';
@@ -43,7 +43,7 @@ export interface BurstPlan {
  * Every effect of the game, one function each. All are safe to call at any time: without sound they do nothing.
  * `kettle`, `tremble`, `motor` and `crowd` are states, not events: call them every frame, or whenever the value changes.
  */
-export class Sfx extends EndSounds {
+export class Sfx extends PaperSounds {
   /** By level: each bus has its own. */
   private readonly on: { kettle?: Kettle; tremble?: Tremble; motor?: Motor; crowd?: Crowd }[] = [{}, {}, {}];
   private readonly squeezes = new Set<Squeeze>();

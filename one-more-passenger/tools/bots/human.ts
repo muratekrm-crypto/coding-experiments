@@ -1,6 +1,6 @@
 import { Rng } from '../../src/engine/rng.ts';
 import { pressure } from '../../src/core/strain.ts';
-import { behind, below, cityHint, comesOut, goesIn, here, respond, towards, worst, type CityHint, type Command, type Compass, type Hint, type Player, type Sight, type Spot } from '../../src/core/index.ts';
+import { behind, below, cityHint, comesOut, goesIn, here, knack, respond, towards, worst, type CityHint, type Command, type Compass, type Hint, type Knack, type Player, type Sight, type Spot } from '../../src/core/index.ts';
 import { favourite, taste } from './taste.ts';
 
 type Span = readonly [least: number, most: number];
@@ -46,6 +46,8 @@ export interface Habits {
   dough: Kneading | null;
   /** Act III: when they go in, and when they come out. null = nobody has ever told them that one can. */
   dive: Diving | null;
+  /** Act III: how often they do something about a trick that would help now, 0..1. null = they never get what it is all about. */
+  tricks: number | null;
   /** Act IV: seconds at the door of a new district until they have understood its rule. null = they never do. */
   learns: Span | null;
   /** Leaves the shoving to the conductors, once there are any. */
@@ -112,6 +114,11 @@ export class Human implements Player {
   private basket: { part: string; at: number } | null = null;
   private browsed = false;
   private hint: Hint = {};
+  private knack: Knack = {};
+  /** The last thing about which they have asked themselves whether to bother, and the answer. */
+  private bother: { what: string; yes: boolean } = { what: '', yes: false };
+  /** Pulls the cord at this place in the bar, and so many seconds later. */
+  private pull: { place: number; off: number } | null = null;
   /** The district that they are in, how long they have been trying there, and how long it takes them. */
   private place: { id: string | null; tried: number; takes: number; at: number } = { id: null, tried: 0, takes: 0, at: 0 };
   private rule: CityHint = {};
@@ -141,7 +148,7 @@ export class Human implements Player {
     const now = state.time;
     const deep = see.inside?.depth ?? 0;
     if (deep !== this.deep) {
-      [this.deep, this.goal, this.stroke, this.cord, this.alarm, this.up, this.forced] = [deep, null, null, null, null, 0, false];
+      [this.deep, this.goal, this.stroke, this.cord, this.alarm, this.up, this.forced, this.pull] = [deep, null, null, null, null, 0, false, null];
       this.pause(now, h.dive?.turns ?? h.look);
     }
     if (bus.scream !== null) {
@@ -166,7 +173,7 @@ export class Human implements Player {
       this.nerve = dice.normal(...h.nerve);
       this.bold = h.careful ? 1.15 : 1;
       this.tight = h.dive ? dice.normal(h.dive.tight, h.dive.sure) : 9;
-      this.goal = null;
+      this.goal = this.pull = null;
       if (deep > 0) this.ready = Math.max(this.ready, now + 0.3 * this.between(...h.look));
     }
     const heard = this.listen(see);
@@ -175,6 +182,7 @@ export class Human implements Player {
       this.glance = now + 0.05;
       this.hint = respond(see);
     }
+    this.knack = h.tricks === null ? {} : knack(see);
     this.rule = deep === 0 ? this.study(see) : {};
     if (this.stroke) return this.knead(see);
     if (bus.hand) return this.press(see);
@@ -188,7 +196,9 @@ export class Human implements Player {
     }
     const buy = deep > 0 ? undefined : this.shop(see);
     if (buy !== undefined) return buy;
-    if (h.dive && !this.goal && (!see.city || h.learns)) {
+    const trick = this.goal ? undefined : this.tricks(see);
+    if (trick !== undefined) return trick;
+    if (h.dive && !this.goal && !(this.knack.short && deep === 0) && (!see.city || h.learns)) {
       const compass = { ...h.dive, tight: this.tight };
       if (goesIn(see, compass, this.sky)) return this.done(now, { type: 'dive', to: deep + 1 });
       if (!h.dive.stays && (comesOut(see, compass, this.sky) || (this.forced && bus.phase !== 'board'))) return this.done(now, { type: 'dive', to: deep - 1 });
@@ -206,11 +216,11 @@ export class Human implements Player {
     }
     if (h.idle && see.belly && deep === 0) return this.watchOthers(see);
     if (!this.goal) {
-      if (!this.rule.stay && see.mayPullAway && (this.hint.leave || this.enough(see) || bus.queue.length === 0)) {
+      if (!this.rule.stay && see.mayPullAway && (this.hint.leave || this.enough(see) || this.knack.both || bus.queue.length === 0)) {
         // It is not the people, it is the air: then rather once more into the dough.
         const air = see.belly?.air ?? 0;
         const more = h.dough && this.strokes < 4 && air > (this.hint.flat ? 0.006 : this.hint.leave ? 1 : h.dough.last);
-        if (!more) return this.done(now, { type: 'pullAway' });
+        if (!more) return this.leave(see);
         return this.reachIn(see, 3) ?? null;
       }
       if (this.rule.off || bus.queue.length === 0) return h.dough ? (this.reachIn(see, 1.5) ?? null) : null;
@@ -255,6 +265,38 @@ export class Human implements Player {
     }
     if (this.alarm === null || now < this.alarm || around.folding !== null || h.dive.stays) return undefined;
     return { type: 'dive', to: this.deep - 1 };
+  }
+
+  // The tricks
+
+  /** Is it worth the trouble? Asked once for each. */
+  private would(what: string): boolean {
+    if (this.bother.what !== what) this.bother = { what, yes: this.dice.chance(this.habits.tricks ?? 0) };
+    return this.bother.yes;
+  }
+
+  /** undefined = nothing to be done with them now. */
+  private tricks(see: Sight): Command | null | undefined {
+    const { lift, short, late, pack } = this.knack;
+    const now = see.state.time;
+    if (pack && this.sky < 0.62 && this.would(`rope ${see.bus.place}`)) return this.done(now, { type: 'dive', to: 2 });
+    if (lift !== undefined && this.would(`lift ${lift}`)) return this.done(now, { type: 'hoist', parcel: lift });
+    if (!short || !this.would(`clock ${see.inside!.clock!.parcel}`)) return undefined;
+    if (late && see.mayPullAway) return this.done(now, { type: 'pullAway' });
+    if (this.deep > 0 && (see.bus.phase !== 'board' || see.bus.trip.last === null) && see.inside!.guide === null) return this.done(now, { type: 'dive', to: this.deep - 1 });
+    return undefined;
+  }
+
+  /** It is full enough. In there that may be a matter of two cords. */
+  private leave(see: Sight): Command | null {
+    const { up, taut } = this.knack;
+    const { breath, state } = see;
+    const { habits: h, dice } = this;
+    if (up && this.would(`rope ${see.bus.place}`)) return this.done(state.time, { type: 'dive', to: 1 });
+    if (!taut) return this.done(state.time, { type: 'pullAway' });
+    // Whoever has no ear pulls it whenever.
+    this.pull ??= { place: h.ear === 'none' ? 0 : breath.bar + (breath.phase < breath.exhale ? 0 : 1) + breath.exhale + BEAT, off: h.ear === 'none' ? 0 : 0.05 + dice.normal(h.late, h.uneven) };
+    return breath.bar + breath.phase >= this.pull.place + this.pull.off / breath.period ? this.done(state.time, { type: 'pullAway' }) : null;
   }
 
   // The door

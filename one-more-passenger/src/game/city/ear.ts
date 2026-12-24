@@ -38,7 +38,9 @@ export class CityEar {
 
   /** What to tell the band besides the rest. */
   mood(): Partial<MusicState> {
-    const { city } = this.game;
+    const { city, night } = this.game;
+    // By night the brass has gone to bed, and the neighbours want the windows shut. Before dawn hardly anybody plays.
+    if (city && night) return { district: city.district ?? city.next ?? undefined, gone: 0.46 + 0.24 * Math.sin((Math.PI * Math.min(5, night.clock)) / 5) };
     return city ? { district: city.district ?? undefined, gone: clamp(1 - city.outside / 950_000) } : {};
   }
 

@@ -42,6 +42,13 @@ export function startNight(seed: number, won: Readonly<Record<string, number>> =
 /** From `game.save()` of a night. */
 export const loadNight = (save: string): Loaded => Game.load(save, NIGHT_BOOK);
 
+/** The stamps that a night has won belong to the album of the story. True if there was a new one: only then has its save changed. */
+export function bringStamps(story: Game, won: Readonly<Record<string, number>>): boolean {
+  const fresh = Object.keys(won).filter((id) => !(id in story.state.album.won));
+  if (fresh.length > 0) story.tamper((s) => fresh.forEach((id) => (s.album.won[id] = s.time)));
+  return fresh.length > 0;
+}
+
 // The book of nights
 
 export interface NightBook {

@@ -6,11 +6,10 @@ You stand at the door of a dolmuş, a shared minibus. Soft, bean-shaped people q
 
 ## Where the build stands
 
-2026-12-24. Delete this section when it is no longer true.
+2026-12-24. Change this section when it is no longer true.
 
-- At commit `ba9591f`, Acts I to III can be played.
-- Act IV's screens were being connected, not yet committed.
-- The ending and the stamp album screen exist (lab pages `lab-ending`, `lab-album`) and Night Shift has its rules, but the game does not open any of them yet.
+- The game can be played from the first passenger to the last: Acts I to IV, the ending and its credits, the stamp album, and Night Shift after the ending.
+- It has been played by scripts with real mouse and key events, and by bots, in headless Chromium without a graphics card. How it feels in the hand, how it sounds to an ear, how long people take, and how fast it runs on ordinary computers has still to be found out by people.
 
 ## Run it
 
@@ -29,6 +28,7 @@ Then open `dist/index.html` in a desktop browser with WebGL. It needs no server 
 2. Let go while the crowd breathes out, the long beat of the music: there is more room and the bus is strained far less.
 3. Pull the horn cord to drive off and be paid. A tighter bus pays more per head. A burst bus pays much less.
 4. Spend the fares on parts.
+5. After the ending comes Night Shift, from the last picture ("ONE MORE?") or from the pause menu: nine minutes from midnight to six, everybody wants to go home, and every trip brings home whoever is aboard. At a junction you choose one of three cards. Night 14 is the same night for everybody; the certificate at six has a text to compare. The story stays as it was, except for stamps that are won at night.
 
 | What | Mouse | Keys |
 |---|---|---|
@@ -37,20 +37,24 @@ Then open `dist/index.html` in a desktop browser with WebGL. It needs no server 
 | Pull away | click the horn cord | Enter |
 | Buy a part | click its price tag | 1 to 4 (the parts on the hooks) |
 | Knead the dough (from Act II) | drag on the belly | arrows while you hold nobody; Shift + arrows move a vent |
-| Megaphone (a part) | click it | M (in the Act IV street, M is the map) |
+| Megaphone (a part), and the horn of Act IV | click it | M |
 | Help at a stop where something is wrong (thieves, pigeons, a late guest) | click | H |
 | Go into the bus inside (Act III) | click its window, or wheel away from you | Tab |
 | Come back out | click the rubber around the picture, or wheel towards you | Shift + Tab |
 | Pull away from inside (speaking tube, a part) | click it | T |
-| City map (Act IV) | click the plate at the top left | M opens it; 1 to 3, arrows or WASD choose; Enter or Space goes; M or Esc closes it |
+| City map (Act IV) | click the plate at the top left | C opens it; 1 to 3, arrows or WASD choose; Enter or Space goes; C or Esc closes it |
 | Fold a floor or stamp a form (two districts of Act IV) | click the building | up or down arrow, F or S |
-| Pause and settings | the pause button | Esc or P opens; Esc closes |
+| Cards at a junction (Night Shift) | click one | 1 to 3; or arrows, then Enter or Space |
+| Stamp album | click the booklet at the bottom left | B opens and closes it; arrows, Q and E or 1 to 5 turn the pages; Esc closes |
+| Certificate (Night Shift) | its buttons | Enter: another night. C: copy the text. Esc: home |
+| Pause and settings | the pause button | Esc or P opens and closes |
 
-The pause menu has volume for music and effects, screen shake, flashes, paper grain, easier timing, fullscreen, export and import of the save, "Start over", and "The bus before" when an earlier game is kept. There is no gamepad support. Touch uses the same handlers as the mouse and was not tried.
+The pause menu has volume for music and effects, screen shake, flashes, paper grain, easier timing, fullscreen, export and import of the save, "Start over" (the stamps stay), "The bus before" when an earlier game is kept, and after the ending the way into Night Shift and home from it. There is no gamepad support. Touch uses the same handlers as the mouse and was not tried.
 
 ## Saves
 
 - The game saves in the browser's `localStorage`, at every trip, purchase, burst, new act and change of a setting, and when the page is hidden or closed. Keys: `omp.save` (the game), `omp.save.before` and `omp.save.good` (earlier games, for "The bus before"), `omp.left` (when you left), `omp.settings`.
+- Night Shift has keys of its own: `omp.night` (the night that has been begun, for whoever goes home before six), `omp.night.on` (it was on when the page was closed: the page opens in it again), `omp.nights` (how many nights, the best one, who has been met). A night never writes into the story's save, except to add a stamp that it has won. Export save exports the story.
 - The browser keeps this for the site or file the page came from. To move a game to another browser or machine, use Export save and Import save in the pause menu. A save is one line of text that starts with `OMP.`, with a checksum; saves of older versions are read.
 - If the browser refuses storage, the game says so and keeps the save only until the page is closed.
 
@@ -60,7 +64,7 @@ The pause menu has volume for music and effects, screen shake, flashes, paper gr
 |---|---|
 | `npm run build` | `src/main.ts` to `dist/index.html`, minified |
 | `npm run build -- lab-audio` | a lab page, `dist/lab-audio.html` (list below) |
-| `npm run dev` | rebuilds on change, readable code. **It overwrites `dist/index.html`**: run `npm run build` again before you publish |
+| `npm run dev` | rebuilds on change, readable code, to `dist/index.dev.html`; `dist/index.html` is only written by `npm run build` |
 | `npm run check` | type check and all tests |
 | `npm test -- rng` | only the test files whose names match |
 | `npm run verify` | smoke test of the built page: opens from disk without errors, same pictures on a second run and under a strict content security policy in a sandbox, input, window sizes, lost GPU context |
@@ -92,9 +96,9 @@ The pause menu has volume for music and effects, screen shake, flashes, paper gr
 
 ## How the one-file build works
 
-`tools/build.mjs` has esbuild bundle `src/main.ts` and PixiJS into one minified script (syntax target: Chrome 109, Firefox 115, Safari 16.4). The two fonts go in as `data:` addresses; everything else is code already. The script is put into `src/index.template.html`, with the two character sequences that could end a `<script>` element early escaped, and written as `dist/index.html`, about 2.3 MB at `ba9591f`. Nothing is loaded at run time.
+`tools/build.mjs` has esbuild bundle `src/main.ts` and PixiJS into one minified script (syntax target: Chrome 109, Firefox 115, Safari 16.4). The two fonts go in as `data:` addresses; everything else is code already. The script is put into `src/index.template.html`, with the two character sequences that could end a `<script>` element early escaped, and written as `dist/index.html`, about 2.7 MB. Nothing is loaded at run time.
 
-The built file does not yet carry the licence notices of the libraries in it: see [docs/credits.md](docs/credits.md#the-notice-in-the-built-file).
+The licence notices of the libraries in it stand at the top of the script, put there by `NOTICE` in `tools/build.mjs`: a list by hand, to be changed when a library comes or goes (see [docs/credits.md](docs/credits.md#the-notice-in-the-built-file)).
 
 ## Documents
 

@@ -27,7 +27,7 @@ const FADE = 0.45;
  * The end of the game in the game: it lends the bus, the street and the crowd to `Ending`, which has the whole picture to itself from the empty
  * stop on until the last picture. The game stands still behind it: no signs, no hand, no band.
  *
- * ATTACH (T58): `onDone` is called when somebody has looked at the last picture and wants one more; `leave` gives everything back.
+ * `onDone` is called when somebody has looked at the last picture and wants one more: Night Shift (../night.ts); `leave` gives everything back.
  */
 export class LastStop {
   private ending: Ending | null = null;
@@ -43,7 +43,7 @@ export class LastStop {
   private get near(): boolean {
     // (The very first frame of all comes before there is a game.)
     const city = this.game?.city;
-    return !!city && (city.stage !== 'work' || city.district === 'high-rise' || city.next === 'high-rise');
+    return !!city && !this.game.night && (city.stage !== 'work' || city.district === 'high-rise' || city.next === 'high-rise');
   }
 
   /** Everything goes back to its place. Before another game takes the stage. */
@@ -57,7 +57,8 @@ export class LastStop {
     this.loaded = true;
     this.fade = 0;
     this.ending?.reset(game);
-    if ((game.city?.stage ?? 'work') !== 'work') {
+    // A night ends in another way.
+    if ((game.city?.stage ?? 'work') !== 'work' && !game.night) {
       if (!this.ending) this.make().reset(game);
       this.show(!this.active);
     }
@@ -107,7 +108,7 @@ export class LastStop {
   private fade = 1;
 
   note(e: GameEvent): void {
-    if ((this.game.city?.stage ?? 'work') === 'work' && !this.active) return;
+    if (this.game.night || ((this.game.city?.stage ?? 'work') === 'work' && !this.active)) return;
     if (!this.active) [this.loaded, this.fade] = [false, 1];
     this.make().note(e);
     if (this.active) this.show(false);

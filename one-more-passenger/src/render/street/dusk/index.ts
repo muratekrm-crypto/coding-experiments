@@ -1,12 +1,13 @@
 import { garageAt } from '../noon/things.ts';
 import { COAT } from '../noon/animals.ts';
 import type { Setting } from '../types.ts';
-import { APRICOT, BRICK, CREAM, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, WINE } from './colors.ts';
+import { APRICOT, BRICK, CREAM, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE, WINE } from './colors.ts';
 import { DuskLife } from './life.ts';
 import { paintSkyline } from './skyline.ts';
 import { paintStreet } from './street.ts';
 
 const FOOT = 938;
+const MOON = mix(mix(PAPER, TURQUOISE, 0.35), INK, 0.12);
 
 /**
  * Act IV: a tomato dusk that empties, window by window, to paper. One street for all ten districts and for the empty stop after them;
@@ -22,11 +23,19 @@ export const dusk: Setting = {
       { at: 0.65, field: mix(PINK, TOMATO, 0.3), ray: mix(PINK, SUNFLOWER, 0.24), sunk: 340, glare: mix(PINK, TOMATO, 0.3) },
       { at: 0.88, field: mix(PINK, PAPER, 0.52), ray: mix(PINK, PAPER, 0.7), sunk: 620, glare: mix(PINK, PAPER, 0.4) },
       { at: 1, field: mix(PAPER, PINK, 0.2), ray: PAPER, sunk: 30, glare: mix(PINK, SUNFLOWER, 0.7) },
+      // Night Shift: from midnight, when the paper sun is a moon, to six.
+      { at: 2, field: mix(mix(INK, TURQUOISE, 0.3), PINK, 0.05), ray: mix(mix(INK, TURQUOISE, 0.44), PINK, 0.06), sunk: -130, glare: MOON },
+      { at: 2.5, field: mix(mix(INK, TURQUOISE, 0.24), PINK, 0.12), ray: mix(mix(INK, TURQUOISE, 0.36), PINK, 0.14), sunk: -260, glare: MOON },
+      { at: 2.78, field: mix(mix(INK, PINK, 0.26), TURQUOISE, 0.12), ray: mix(mix(INK, PINK, 0.36), TURQUOISE, 0.14), sunk: 40, glare: MOON },
+      { at: 2.88, field: mix(PINK, INK, 0.5), ray: mix(PINK, INK, 0.4), sunk: 660, glare: MOON },
+      { at: 2.89, field: mix(PINK, INK, 0.48), ray: mix(PINK, INK, 0.36), sunk: 660, glare: mix(SUNFLOWER, TOMATO, 0.4) },
+      { at: 3, field: mix(PINK, TOMATO, 0.28), ray: mix(PINK, SUNFLOWER, 0.42), sunk: 130, glare: mix(SUNFLOWER, TOMATO, 0.3) },
     ],
   },
   ground: {
     walk: mix(PAPER, PINK, 0.42), road: mix(TOMATO, INK, 0.5), back: mix(WINE, BRICK, 0.5), mark: mix(CREAM, SUNFLOWER, 0.4),
     late: { walk: PAPER, road: mix(PAPER, INK, 0.24), back: mix(PAPER, PINK, 0.24), mark: PAPER },
+    night: { walk: mix(mix(TURQUOISE, INK, 0.52), PINK, 0.16), road: mix(mix(INK, TURQUOISE, 0.26), PINK, 0.06), back: mix(INK, TURQUOISE, 0.18), mark: mix(mix(PAPER, TURQUOISE, 0.3), INK, 0.14) },
   },
   city: { paint: paintSkyline, width: 2048, scale: 1 },
   street: { paint: paintStreet, width: 2048, scale: 0.8 },

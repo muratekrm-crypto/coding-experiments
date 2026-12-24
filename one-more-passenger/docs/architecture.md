@@ -81,7 +81,7 @@ state of its own and the `shape` that reads it, and hooks where it differs. Acts
 | Act | State | Hooks |
 |---|---|---|
 | II Dough | pockets, air on its way out, the hand, places of the vents | `shoved` drags air in, `aboard` gives it room as `dead` load (nobody pays for it), `drags` tells `risk` beforehand, `strain`, `command` kneads, `faults`; conductors, groups and parts are data |
-| III Inside | depth, the buses inside with what they fold, parcels that a burst left whole, what the apprentice knows, how far the newcomer is | `buses` and `focus`, `command` dives, `kit` makes the bus inside one of Act I and not of Act III, `kinds` who has gone into it, `turn` its own list of stops, `fetch` takes loose people from around, `aboard` and `within` count those further in, `settle` pays at another desk, `leaves` / `gone` / `stands` fold, give back and save parcels, `strain` presses in, `bump(w, outer, 'inside', …)` |
+| III Inside | depth, the buses inside with what they fold, parcels that a burst left whole, those on the roof, the one that ticks, what the apprentice knows, how far the newcomer is | `buses` and `focus`, `command` dives, `kit` makes the bus inside one of Act I and not of Act III, `kinds` who has gone into it, `turn` its own list of stops, `fetch` takes loose people from around, `aboard` and `within` count those further in, `settle` pays at another desk, `leaves` / `gone` / `stands` fold, give back and save parcels, `strain` presses in, `bump(w, outer, 'inside', …)` |
 | IV City | which district, who has stayed (`kept`, `settled`), who is at home, in the doorway or on the way back, folding and jams, the memory of the rules, how far the end is | `fetch` brings the rest of a giant, `bite` says how much of it goes in, `bounced` when nobody does, `limits` closes the windows and puts the crew out of force, `aboard` keeps them, `leaves` / `settle` / `gone` / `stands` count who comes back, `effects` the district's rule and that the apprentices fold, `roams` while nobody has said where to, `holds` the cord at the end, `faults` the census, `done` |
 
 `ACTS` are all acts there are, and `SHOWN` (`acts/index.ts`) is how many of them the picture can show. The game that is played, `BOOK`, ends with
@@ -193,6 +193,36 @@ out, with no time at all.
 That is `FOLD_SECONDS * POP` of `render/interior/fold.ts`, and a test holds the two together. The next small bus comes 2.2 s later, with a new queue.
 At `folded` the strain outside falls in one step: it must be seen and heard from in there, and it is what the whole act is about.
 
+**Three tricks** (T48): things to *do* between the levels, from 16,000, 25,000 and 36,000 people on (`TRICK` in `data/act3.ts`). **They are only there while
+`TRICK.on` is true.** It is false until the picture shows them; bots and tests put it on (`--plain` leaves them out). None is a part, and none adds a
+percentage for nothing: each is a choice between the levels.
+
+| | What one does | What it is good for |
+|---|---|---|
+| The roof | Outside, take a parcel off the pile in the belly and throw it up: `hoist {parcel}` | Up there it takes no room, and pays 1.5 times. While they breathe in it goes easily, against the breath out it knocks. Two places, three from 45,000 on. At each scream the topmost slides off, with all its people |
+| The rope | Two cords, one rope: fill level 2 to half and leave it standing, `dive {to: 1}`, and pull that cord on the breath out | Both leave in one parcel, folded twice: all of it twice as flat, at twice the fare. Off the beat the rope slips, and it is an ordinary load. The bus that waits holds its breath |
+| The parcel that ticks | Leave with the street bus before it rings, 12 bars later | Its fare × 2.5. Too late, and it springs open to twice its room, and everybody jumps (`shock`). On the roof it falls off instead. So: leave now, one more load, or up with it |
+
+| `inside.` | null unless it is there |
+|---|---|
+| `trick` | `{id, step}`: what to do next, until that trick has worked once. `hoist`, `pack`, `up`, `pull`, `leave`. Lines: `TRICK_PROMPT` |
+| `roof` | `parcels` (`id`, `people`, `share` of the room; lowest first), `most` places, `wobble` 0..1 (1 = the topmost goes), `pile` the parcels that can go up now, `gives` = it goes easily now (yes or no) |
+| `rope` | `full` 0..1 of what level 2 needs, `taut` = the hand is at level 1, and its cord takes both, `now` 0..1 how good this moment is |
+| `clock` | `parcel`, `left` of `of` bars (with fractions), `roof` = it lies up there |
+
+| Event | |
+|---|---|
+| `trick` | `{id, more}`: it is possible for the first time; `more` = the third place on the roof |
+| `hoisted` | `high` = how many are up there now, `room` = share of the room that is free, `well` = with the breath; else the shock is `roof` |
+| `slid` | From the roof into the street: `why` is `scream` or `rings`. Its people walk away |
+| `roped` | Just before `folding` of level 1: `people` who come along from level 2, `well`. Then `folded.twice` |
+| `ticks`, `rings`, `express` | Once a bar, with `left`; it has sprung open, with `shock`; it has left in time, with the `coins` that this brought |
+
+A parcel on the roof is still among `state.bus.riders`, with `load` 0: whoever lays out the belly must leave out those in `inside.roof.parcels`. `hoist` is
+refused with `not-now` (inside, no door open), `hand-full`, `nothing-to-use` (not on the pile, or under the false floor) and `used-up` (the roof is full).
+It also ends a scream, if that is room enough. After a burst the parcels of the roof are saved or lost like all the others. What they say is in
+`TRICK_TALK`, what is stamped in `TRICK_SHOUT`.
+
 **What must be visible of the other level.** From inside: `sky` as light, creaks and a ceiling that comes down, from 0.55 on also felt (`press`); the
 scream outside, far away, for four times as long as usual (2.4 s, 3.4 with the periscope): `scream` with level 0, and `rescued` with `part: 'inside'`
 if a parcel has stopped it. New loose people from `crew` and `shoved` of level 0. From outside: that somebody waits in there (`calls`), how dense
@@ -218,7 +248,7 @@ by himself. With the conveyor belt somebody falls into the small bus after a sho
 the cat has `taken`, the opening where she lies; the blackout has `dark`. Antics: `drops`, `found`, `trips`, `lies`, `wakes`, `purrs`, `light`.
 
 **Causes.** `cause.tip` is `inside` when the small bus has shaken the big one, `away` when the street screamed while nobody was there, `walls` when the
-small one was pressed from outside: `INSIDE_WHY_TIP`. The act is over with `actDone` at 50,000, and the game goes on.
+small one was pressed from outside, `clock` when a parcel has rung, `roof` when one was thrown up against the breath: `INSIDE_WHY_TIP`. The act is over with `actDone` at 50,000, and the game goes on.
 
 ## Act IV: what the picture must show
 
@@ -422,4 +452,4 @@ random commands through four acts for 160,000 steps, asks `faults()` after each,
 example player must reach 100 people from a new game. `tools/bots/*.test.ts` play the acts with a few of the bots.
 
 The pace of an act is for the bots to say: `node tools/bots/report.mjs --act 2` plays two acts with all of them in about a minute,
-`--from 3 --act 3` Act III alone, from saves, in a minute and a half, `--from 4` Act IV. `stubborn` never understands a district, `waiter` never hurries.
+`--from 3 --act 3` Act III alone, from saves, in a minute and a half, `--from 4` Act IV. `--plain` leaves out the tricks of Act III, and the bot `plain` never gets them. `stubborn` never understands a district, `waiter` never hurries.

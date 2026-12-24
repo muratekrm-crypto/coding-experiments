@@ -1,5 +1,6 @@
 import type { BusId } from '../engine.ts';
 import { GESTURES, GIANTS } from './act4.ts';
+import { ALBUM_SOUNDS, NIGHT_SOUNDS } from './paper.ts';
 import type { Sfx } from './index.ts';
 
 /** The list of sounds as data: for the lab page, the render tool and tests. Ids are the names of the functions of `Sfx`. */
@@ -13,7 +14,7 @@ export type ParamInfo =
 export interface SoundInfo {
   id: SoundId;
   label: string;
-  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage' | 'Stops' | 'Dough' | 'Conductors and groups' | 'The bus inside' | 'The city' | 'The end';
+  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage' | 'Stops' | 'Dough' | 'Conductors and groups' | 'The bus inside' | 'The city' | 'Paper' | 'The end';
   bus: BusId;
   /** shot: plays and ends. hold: from press to release. state: goes on until its value is 0 (motor: null). */
   kind: 'shot' | 'hold' | 'state';
@@ -132,6 +133,9 @@ const LIST = {
   }),
   gesture: row('The city', 'shot', 'Gesture', 'What giants, districts and their parts do', { what: choice(GESTURES), n: num(0.5, 0, 12) }),
   stamp: row('The city', 'shot', 'Stamp', 'Twice on the short beats; dry', { on: flag(true), n: num(1, 0, 9, 1), dry: flag(false) }),
+  // What lies over the game
+  album: row('Paper', 'shot', 'Stamp album', 'A new stamp; and the book', { what: choice(ALBUM_SOUNDS, 'stamp'), n: num(0, 0, 54, 1) }, 'ui'),
+  night: row('Paper', 'shot', 'Night Shift', 'A clock, three cards, a wish, a seal', { what: choice(NIGHT_SOUNDS, 'wish'), n: num(1, 0, 6, 1) }, 'ui'),
   // The ending
   breeze: row('The end', 'state', 'Wind', 'A street with nobody in it', { force: num(0.6) }, 'effects', 'force'),
   bag: row('The end', 'shot', 'Plastic bag', 'It has seen everything'),

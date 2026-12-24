@@ -42,7 +42,7 @@ async function offline() {
   const audio = await openAudio();
   try {
     // Which act a sound came with, by its group; the rest is Act I.
-    const LATER = { 'Dough': 2, 'Conductors and groups': 2, 'The bus inside': 3, 'The city': 4, 'The end': 4 };
+    const LATER = { 'Dough': 2, 'Conductors and groups': 2, 'The bus inside': 3, 'The city': 4, 'Paper': 4, 'The end': 4 };
     const sounds = (await audio.call('sounds')).filter((s) => !ACT || (LATER[s.group] ?? 1) === ACT);
     // Answers to the hand: these must be heard within 10 ms of audio time, compressor included.
     const prompt = ['squeeze', 'pop', 'thud', 'press', 'hover', 'coin', 'horn', 'ripple', 'cannotAfford', 'purchase', 'burst', 'scream', 'step', 'rivet',
@@ -82,6 +82,9 @@ async function offline() {
     range(['dive', 'hull', 'arrives', 'folding', 'stack', 'apprentice', 'tube', 'doorbell', 'calling'], -23, -16);
     // Act IV: a building is no louder than a passenger, only bigger; the news behind it, what one hears all the time far behind.
     range(['bite', 'swallowed', 'packed', 'spat', 'stamp'], -17, -12.5);
+    // Paper: a new stamp has to be a joy, and a wish as well.
+    range(['album'], -18, -12.5);
+    range(['night'], -21, -14);
     range(['rebound', 'wedged', 'jam', 'district', 'gesture', 'giant'], -22, -15);
     range(['rule', 'breeze', 'rolling', 'pouring'], -33, -23);
     // The ending: two things are near. The one voice is the smallest sound that means anything.

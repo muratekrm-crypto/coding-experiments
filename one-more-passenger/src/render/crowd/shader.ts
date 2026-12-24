@@ -5,7 +5,8 @@ import { COLS, ROWS } from './floor.ts';
 import { HOLE, MAX_HOLES } from './holes.ts';
 import { SHEET } from './giants.ts';
 import { LOOKS } from './looks.ts';
-import { SEATS, STRIDE, TRIES } from './net.ts';
+import { LIST, LONG, STRIDE, TRIES, WIDE } from './net.ts';
+import { TABLE } from './pack.ts';
 import { CALM, DOME, FADE, GIRTH, GOLDEN, HOLD, JITTER, START, WAVES } from './order.ts';
 import { RIM } from './show.ts';
 
@@ -25,8 +26,7 @@ in vec2 aPos;
 in vec2 aPlace;   // person and height, from the reference
 in vec4 aStep;    // units per person, units per height
 in vec4 aWall;    // to the roof and to the floor, their slopes
-in vec4 aBase;    // steps to the neighbours: persons, heights
-in vec4 aFeel;    // size of a cell once the holes are dug, -, cheer; holes
+in vec4 aFeel;    // -, -, cheer, -
 in vec4 aFree;    // freedom, way beyond the seam of a hem, to the rear and to the front wall
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
@@ -37,63 +37,17 @@ out vec4 vStep;
 out vec4 vWall;
 out vec4 vFeel;
 out vec3 vSide;
-flat out vec4 vBase;
-flat out float vMask;
 out vec2 vNet;
 void main() {
   vNet = vec2(gl_VertexID % ${COLS + 1}, gl_VertexID / ${COLS + 1});
   vPos = aPos; vPlace = aPlace; vStep = aStep; vWall = aWall;
   vFeel = vec4(aFeel.xyz, aFree.x); vSide = aFree.yzw;
-  vBase = aBase; vMask = aFeel.w;
   gl_Position = vec4((uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix * vec3(aPos, 1.0)).xy, 0.0, 1.0);
 }
 `;
 
-export const fragment = (cells: number): string => /* glsl */ `#version 300 es
-precision highp float;
-precision highp int;
-precision highp sampler2D;
-in vec2 vPos;
-in vec2 vPlace;
-in vec4 vStep;
-in vec4 vWall;
-in vec4 vFeel;
-in vec3 vSide;
-flat in vec4 vBase;
-flat in float vMask;
-in vec2 vNet;            // column and row of the net
-uniform sampler2D uAtlas;
-uniform sampler2D uNet;  // all numbers of all nodes, as the vertices get them
-uniform sampler2D uSeats; // where everybody sits, if there are not too many
-uniform sampler2D uNoise;
-uniform sampler2D uLooks;
-uniform sampler2D uFeel;
-uniform sampler2D uGiants;
-uniform vec4 uCells[${cells}];   // middle in the atlas; middle and half size of the box, two numbers in one
-uniform vec4 uHoles[${(MAX_HOLES * HOLE) / 4}];
-uniform ivec4 uCount;   // reference person, bits of their height, people aboard, holes
-uniform vec4 uMore;     // height of the reference, n, how far the newest is in, debug
-uniform vec4 uBreath;   // breath -1 out .. 1 in, strain, time, atlas pixels per unit
-uniform vec4 uLook;     // what they look at, how much; quality
-uniform vec2 uUnit;     // atlas per unit of a drawing
-uniform vec4 uForm;     // shade of the whole mass: width of the shaded rim, strength; lean, pressure at rest
-uniform vec4 uGrid;     // the bus in cells: across, down; pixels per unit of the screen; 1 = look up the seats
-uniform vec4 uPics[3];  // where the pictures of giants lie on their sheet
-uniform vec4 uShow;     // which one is held up, how far the next one has come, how many join in; 1 = doors on the left
-out vec4 finalColor;
-${GLSL_PRINT}
-${id(MOUTHS, 0)}
-${id(EXTRAS, MOUTHS.length)}
-const vec3 cTomato = ${v3(TOMATO)};
-const vec3 cSun = ${v3(SUNFLOWER)};
-const vec3 cTurq = ${v3(TURQUOISE)};
-const vec3 cPink = ${v3(PINK)};
-const vec2 toLight = vec2(${f(LIGHT.x)}, ${f(LIGHT.y)});
-const vec3 cHeads = ${v3(mix(mix(TOMATO, SUNFLOWER, 0.45), mix(TURQUOISE, INK, 0.3), 0.4))};
-const vec3 cSkin = ${v3(mix(mix(SKIN.peach, SKIN.olive, 0.4), PAPER, 0.13))};
-const vec3 cBack = ${v3(mix(INK, TURQUOISE, 0.3))};
-
-// ------------------------------------------------------------------------------------------------ order (the same as order.ts)
+// What both programs know: who lives where (`fragment`), and where that is in this frame (`SEATER`).
+const GLSL_ORDER = /* glsl */ `// ------------------------------------------------------------------------------------------------ order (the same as order.ts)
 uint dice(uint k) {
   uint x = k + 0x3c6ef372u;
   x = (x ^ (x >> 16)) * 0x7feb352du;
@@ -116,7 +70,128 @@ vec2 sway(vec2 p) {
   return q.x * q.y * (w.xz + w.yw);
 }
 
-// --------------------------------------------------------------------------------- the picture they hold up (as in show.ts)
+vec2 jitter(uint r) { vec2 v = vec2(float(r & 1023u), float((r >> 10) & 1023u)) / 511.5 - 1.0; return v * ${f(JITTER)} * (1.0 - 0.25 * dot(v, v)); }
+// Their place, in cells from the cab and from the roof.
+vec2 cellOf(int k) { return vec2((float(k) + 0.5) / uGrid.y, (heightAt(k) + uMore.x) * uGrid.y); }
+
+`;
+const GLSL_NODE = /* glsl */ `vec4 node(ivec2 c, int i) { return texelFetch(uNet, ivec2(c.x * ${STRIDE / 4} + i, c.y), 0); }
+`;
+const GLSL_NET = /* glsl */ `${GLSL_NODE}ivec2 gA, gB, gC;   // the corners of its triangle, and how much of each
+vec3 gMix;
+void corners(vec2 uv) {
+  ivec2 c = clamp(ivec2(floor(uv)), ivec2(1, 0), ivec2(${COLS - 2}, ${ROWS - 1}));
+  vec2 q = uv - vec2(c);
+  bool low = q.x + q.y > 1.0;
+  gA = low ? c + 1 : c; gB = c + ivec2(1, 0); gC = c + ivec2(0, 1);
+  gMix = low ? vec3(q.x + q.y - 1.0, 1.0 - q.y, 1.0 - q.x) : vec3(1.0 - q.x - q.y, q);
+}
+vec4 net(int i) { return node(gA, i) * gMix.x + node(gB, i) * gMix.y + node(gC, i) * gMix.z; }
+`;
+
+export const SEATER_VERTEX = /* glsl */ `#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+`;
+
+/** One texel for each person: x, y, size of their cell, how freely they stand. The same sums as in `Net.home`. */
+export const SEATER = /* glsl */ `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+uniform sampler2D uNet;
+uniform ivec4 uCount;
+uniform vec4 uMore;
+uniform vec4 uGrid;
+out vec4 seatOut;
+${GLSL_ORDER}${GLSL_NET}
+void main() {
+  int k = (int(gl_FragCoord.y) + int(uGrid.w) - 1) * ${WIDE} + int(gl_FragCoord.x);
+  if (k >= uCount.z) { seatOut = vec4(0.0); return; }
+  // Their place in the order. The newest one is still half outside.
+  vec2 want = vec2(min(float(k - uCount.x), uMore.y - float(uCount.x) - 0.5), heightAt(k));
+  // About where in the net that is: along the row that would be theirs if nothing moved, and then down the column.
+  int row = clamp(int((want.y + uMore.x) * ${f(ROWS)}), 0, ${ROWS - 1}), a = 1, b = ${COLS - 1};
+  float way = node(ivec2(b, row), 0).z > node(ivec2(a, row), 0).z ? 1.0 : -1.0;
+  for (int i = 0; i < 6; i++) {
+    if (b - a <= 1) break;
+    int m = (a + b) >> 1;
+    if ((node(ivec2(m, row), 0).z - want.x) * way <= 0.0) a = m; else b = m;
+  }
+  int lo = 0, hi = ${ROWS};
+  for (int i = 0; i < 5; i++) {
+    int m = (lo + hi) >> 1;
+    if (node(ivec2(a, m), 0).w <= want.y) lo = m; else hi = m;
+  }
+  vec2 uv = vec2(float(a) + 0.4, float(lo) + 0.4);
+  // From there from triangle to triangle, each of which is flat. Whoever goes to and fro between two of them takes smaller steps.
+  for (int i = 0; i < 14; i++) {
+    corners(uv);
+    vec2 pa = node(gA, 0).zw, pb = node(gB, 0).zw, pc = node(gC, 0).zw;
+    bool low = gA.y > gB.y;
+    vec2 U = low ? pa - pc : pb - pa, V = low ? pa - pb : pc - pa, d = want - (pa * gMix.x + pb * gMix.y + pc * gMix.z);
+    vec2 by = vec2(d.x * V.y - d.y * V.x, U.x * d.y - U.y * d.x) / (U.x * V.y - U.y * V.x);
+    uv = clamp(uv + by * (i < 7 ? 1.0 : 0.6), vec2(1.0, 0.0), vec2(${f(COLS - 1)}, ${f(ROWS)}));
+    if (abs(by.x) + abs(by.y) < 1e-4) break;
+  }
+  corners(uv);
+  vec4 here = net(0), slant = net(1), wall = net(2), near = net(5);
+  float room = sqrt(abs(slant.x * slant.w - slant.y * slant.z));
+  vec2 at = (jitter(dice(uint(k))) + sway(cellOf(k))) * room * near.x;
+  // Off the walls.
+  float cT = inversesqrt(1.0 + wall.z * wall.z), cB = inversesqrt(1.0 + wall.w * wall.w);
+  vec4 w = vec4(wall.x + (at.y - at.x * wall.z) * cT, wall.y - (at.y - at.x * wall.w) * cB, near.z + at.x, near.w - at.x);
+  w = exp(max(w, 0.0) * (${f(-1 / FADE)} / room)) * ${f(HOLD)} * room;
+  at += vec2(w.z - w.w - w.x * cT * wall.z + w.y * cB * wall.w, w.x * cT - w.y * cB);
+  seatOut = vec4(here.xy + at, room, near.x);
+}
+`;
+
+export const fragment = (cells: number): string => /* glsl */ `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+in vec2 vPos;
+in vec2 vPlace;
+in vec4 vStep;
+in vec4 vWall;
+in vec4 vFeel;
+in vec3 vSide;
+in vec2 vNet;            // column and row of the net
+uniform sampler2D uAtlas;
+uniform sampler2D uNet;  // all numbers of all nodes, as the vertices get them
+uniform sampler2D uSeats; // where everybody sits, unless they are dots: field by field, or person by person
+uniform sampler2D uTable; // who is near a place
+uniform sampler2D uNoise;
+uniform sampler2D uLooks;
+uniform sampler2D uFeel;
+uniform sampler2D uGiants;
+uniform vec4 uCells[${cells}];   // middle in the atlas; middle and half size of the box, two numbers in one
+uniform vec4 uHoles[${(MAX_HOLES * HOLE) / 4}];
+uniform ivec4 uCount;   // reference person, bits of their height, people aboard, holes
+uniform vec4 uMore;     // height of the reference, n, how far the newest is in, debug
+uniform vec4 uBreath;   // breath -1 out .. 1 in, strain, time, atlas pixels per unit
+uniform vec4 uLook;     // what they look at, how much; quality
+uniform vec2 uUnit;     // atlas per unit of a drawing
+uniform vec4 uForm;     // shade of the whole mass: width of the shaded rim, strength; lean, pressure at rest
+uniform vec4 uGrid;     // the bus in cells: across, down; pixels per unit of the screen; -1 = seats field by field, 0 = nobody has a seat, else 1 + the first row of them that is there
+uniform vec4 uField;    // corner of the table, size of a field, fields in a row
+uniform vec4 uPics[3];  // where the pictures of giants lie on their sheet
+uniform vec4 uShow;     // which one is held up, how far the next one has come, how many join in; 1 = doors on the left
+out vec4 finalColor;
+${GLSL_PRINT}
+${id(MOUTHS, 0)}
+${id(EXTRAS, MOUTHS.length)}
+const vec3 cTomato = ${v3(TOMATO)};
+const vec3 cSun = ${v3(SUNFLOWER)};
+const vec3 cTurq = ${v3(TURQUOISE)};
+const vec3 cPink = ${v3(PINK)};
+const vec2 toLight = vec2(${f(LIGHT.x)}, ${f(LIGHT.y)});
+const vec3 cHeads = ${v3(mix(mix(TOMATO, SUNFLOWER, 0.45), mix(TURQUOISE, INK, 0.3), 0.4))};
+const vec3 cSkin = ${v3(mix(mix(SKIN.peach, SKIN.olive, 0.4), PAPER, 0.13))};
+const vec3 cBack = ${v3(mix(INK, TURQUOISE, 0.3))};
+
+${GLSL_ORDER}// --------------------------------------------------------------------------------- the picture they hold up (as in show.ts)
 uint wearDice(int k) { return dice(uint(k) + 0x51ed27u); }
 int rowOf(uint d) { return int(d >> 12) % ${LOOKS}; }
 vec3 hung(int which, vec2 at, float S) {
@@ -140,86 +215,8 @@ vec4 shownBy(int k, uint d, float S) {
 }
 vec3 unpack(float c) { return vec3(floor(c / 65536.0), mod(floor(c / 256.0), 256.0), mod(c, 256.0)) / 255.0; }
 
-// ----------------------------------------------------------------------------------------------------- holes (as in holes.ts)
-vec2 along(int h, vec2 u) {
-  vec4 a = uHoles[h * 4], b = uHoles[h * 4 + 1], c = uHoles[h * 4 + 2];
-  float p = dot(u, a.xy - b.xy);
-  float rho = p + sqrt(p * p + b.z);
-  float w = -dot(u, c.xy);
-  return vec2(rho, max(rho * 1.0005, w * a.w > b.w ? b.w / w : a.w));
-}
-void stepAside(int h, inout vec2 p) {
-  vec4 a = uHoles[h * 4], w = uHoles[h * 4 + 1], c = uHoles[h * 4 + 2], g = uHoles[h * 4 + 3];
-  vec2 d = p - w.xy;
-  if (dot(d, d) >= a.w * a.w) return;
-  float gg = g.z * g.z, g1 = 1.0 - gg;
-  vec2 q = vec2(dot(d, g.xy), dot(d, vec2(-g.y, g.x)));
-  vec2 n = q / a.w;
-  float b = n.x * n.x + n.y * n.y * g1 - gg;
-  float u = clamp((b + sqrt(b * b + 4.0 * g1 * gg * n.y * n.y)) / (2.0 * g1), 0.0, 1.0);
-  float way = sqrt(u);
-  vec2 dir;
-  dir.x = clamp(n.x * inversesqrt(gg + g1 * u + 1e-12), -1.0, 1.0);
-  dir.y = sqrt(1.0 - dir.x * dir.x) * (q.y < 0.0 ? -1.0 : 1.0);
-  if (-a.w * dot(mat2(g.xy, -g.y, g.x) * dir, c.xy) > w.w) {
-    if (g.w > 0.5) {
-      float v = min(1.0, abs(q.x) / w.w);
-      u = max(0.0, (v * v - gg) / g1);
-      way = sqrt(u);
-      dir = vec2(q.x < 0.0 ? -w.w : w.w, q.y / max(way, 1e-6));
-    } else {
-      way = min(1.0, abs(q.y) / w.w);
-      dir = vec2(q.x * inversesqrt(gg + g1 * way * way), q.y < 0.0 ? -w.w : w.w);
-    }
-    dir = normalize(dir);
-  }
-  dir = mat2(g.xy, -g.y, g.x) * dir;
-  vec2 e = along(h, dir);
-  p = w.xy + dir * mix(e.x, e.y, way);
-}
-float stepBack(int h, inout vec2 p) {
-  vec2 o = uHoles[h * 4 + 1].xy, d = p - o;
-  float l = length(d) + 1e-6;
-  vec2 dir = d / l, e = along(h, dir);
-  if (l < e.y) {
-    vec3 g = uHoles[h * 4 + 3].xyz;
-    float gg = g.z * g.z, way = max(0.0, l - e.x) / (e.y - e.x);
-    vec2 q = vec2(dot(dir, g.xy) * sqrt(gg + (1.0 - gg) * way * way), dot(dir, vec2(-g.y, g.x)) * way) * e.y;
-    p = o + mat2(g.xy, -g.y, g.x) * q;
-  }
-  return l - e.x;
-}
-
-// ----------------------------------------------------------------------------------------------- the net at another place than this
-vec4 seat(int k) { return texelFetch(uSeats, ivec2(k & 63, k >> 6), 0); }
-vec4 node(ivec2 c, int i) { return texelFetch(uNet, ivec2(c.x * ${STRIDE / 4} + i, c.y), 0); }
-ivec2 gA, gB, gC;   // the corners of its triangle, and how much of each
-vec3 gMix;
-void corners(vec2 uv) {
-  ivec2 c = clamp(ivec2(floor(uv)), ivec2(1, 0), ivec2(${COLS - 2}, ${ROWS - 1}));
-  vec2 q = uv - vec2(c);
-  bool low = q.x + q.y > 1.0;
-  gA = low ? c + 1 : c; gB = c + ivec2(1, 0); gC = c + ivec2(0, 1);
-  gMix = low ? vec3(q.x + q.y - 1.0, 1.0 - q.y, 1.0 - q.x) : vec3(1.0 - q.x - q.y, q);
-}
-vec4 net(int i) { return node(gA, i) * gMix.x + node(gB, i) * gMix.y + node(gC, i) * gMix.z; }
-// From uv to where p is: from triangle to triangle, each of which is flat.
-void seek(vec2 p, vec2 uv) {
-  for (int i = 0; i < 5; i++) {
-    corners(uv);
-    vec2 a = node(gA, 0).xy, b = node(gB, 0).xy, c = node(gC, 0).xy;
-    bool low = gA.y > gB.y;
-    vec2 U = low ? a - c : b - a, V = low ? a - b : c - a, d = p - (a * gMix.x + b * gMix.y + c * gMix.z);
-    vec2 by = vec2(d.x * V.y - d.y * V.x, U.x * d.y - U.y * d.x) / (U.x * V.y - U.y * V.x);
-    uv = clamp(uv + by, vec2(1.0, 0.0), vec2(${f(COLS - 1)}, ${f(ROWS)}));
-    if (abs(by.x) + abs(by.y) < 1e-4) break;
-  }
-  corners(uv);
-}
-
-vec2 jitter(uint r) { vec2 v = vec2(float(r & 1023u), float((r >> 10) & 1023u)) / 511.5 - 1.0; return v * ${f(JITTER)} * (1.0 - 0.25 * dot(v, v)); }
-// Their place, in cells from the cab and from the roof.
-vec2 cellOf(int k) { return vec2((float(k) + 0.5) / uGrid.y, (heightAt(k) + uMore.x) * uGrid.y); }
+// ------------------------------------------------------------------------------------------------------------------------- seats
+${GLSL_NODE}vec4 seat(int k) { return texelFetch(uSeats, ivec2(k & ${WIDE - 1}, (k >> ${Math.log2(WIDE)}) - int(uGrid.w) + 1), 0); }
 
 // ------------------------------------------------------------------------------------------------------------------- printing
 float gPx;       // units per pixel
@@ -527,13 +524,14 @@ vec3 dot_(int k, vec2 e, float size, float S, float cheer) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------- a bubble
-vec3 bubble(int h, vec2 p, float air) {
-  vec4 a = uHoles[h * 4], c = uHoles[h * 4 + 2];
+vec3 bubble(int h, vec2 p, float seam) {
+  vec4 a = uHoles[h * 2], c = uHoles[h * 2 + 1];
   vec2 q = (p - a.xy) / a.z;
-  float aa = gPx / a.z, w = max(0.05, 1.3 * aa);
+  // The skin of a very large one is no thicker than that of a large one, and it does not wobble further.
+  float aa = gPx / a.z, thin = min(1.0, 120.0 * aa), w = max(0.05 * thin, 1.3 * aa);
   if (c.z > 1.5) return cInk;
   float ang = atan(q.y, q.x), time = uBreath.z;
-  float r = length(q) / (0.955 + 0.02 * sin(ang * 3.0 + time * 2.1 + c.w * 6.0) + 0.012 * sin(ang * 5.0 - time * 3.3 + c.w * 9.0));
+  float r = length(q) / (1.0 + thin * (0.02 * sin(ang * 3.0 + time * 2.1 + c.w * 6.0) + 0.012 * sin(ang * 5.0 - time * 3.3 + c.w * 9.0) - 0.045));
   vec3 col = mix(cPaper, mix(cTurq, cPaper, 0.55), 0.35);
   float dark = -dot(q, toLight);
   col = mix(col, mix(cTurq, cPaper, 0.42), dots(0.85 * smoothstep(0.1, 1.05, r * 0.75 + dark * 0.45)));
@@ -543,110 +541,144 @@ vec3 bubble(int h, vec2 p, float air) {
   float shine = max(cover(abs(length(l) - 0.7) - 0.07, aa) * cover(abs(l.x) - 0.3, aa) * step(l.y, 0.0), cover(length(l - vec2(0.45, -0.52)) - 0.075, aa));
   col = mix(col, cPaper, shine);
   col = grain(col, gGrain);
-  return mix(col, cInk, cover(1.0 - r - w * (1.0 + 0.3 * dark) + gRough * 0.02, aa));
+  // Where two of them touch there is one skin between them.
+  return mix(col, cInk, max(cover(1.0 - r - w * (1.0 + 0.3 * dark) + gRough * 0.02 * thin, aa), cover(seam / a.z - w * 0.8, aa)));
 }
 
 // The number as a colour; or (2) a scramble of it, to tell real ones from colours that antialiasing has mixed.
 vec4 debugId(int k) { int v = uMore.w > 1.5 ? int(dice(uint(k)) >> 8) : k + 1; return vec4(float(v & 255), float((v >> 8) & 255), float((v >> 16) & 255), 255.0) / 255.0; }
 
+// Everybody who might be seen here: who, the way from the middle of their cell, how large that is; and how near they are, as heads go.
+int gWho[${LIST}];
+vec2 gWay[${LIST}];
+float gSize[${LIST}], gFar[${LIST}];
+int gMany = 0, gMe = -1;
+float gBest = 1e18;
+void weigh(int k, vec2 e, float size, float free) {
+  if (gMany == ${LIST}) return;
+  float girth = (float((dice(uint(k)) >> 20) & 255u) / 127.5 - 1.0) * ${f(GIRTH)} * free * free - (k == uCount.z - 1 ? 0.9 * (1.0 - uMore.z) : 0.0);
+  float g = e.x * e.x * (1.0 - ${f(DOME)} * clamp(e.y / size, -1.0, 1.0)) + e.y * e.y - girth * size * size;
+  gWho[gMany] = k; gWay[gMany] = e; gSize[gMany] = size; gFar[gMany] = g;
+  if (g < gBest) { gBest = g; gMe = gMany; }
+  gMany++;
+}
+// A soft smaller one of two, for corners that are round.
+float round_(float a, float b, float soft) { float h = max(soft - abs(a - b), 0.0) / soft; return min(a, b) - h * h * soft * 0.25; }
+
 void main() {
   gPx = max(length(vec2(dFdx(vPos.x), dFdy(vPos.x))), 1e-9);
   vec2 P = vPos;
-
-  // -- holes: who is seen here stood somewhere else before
-  vec2 Q = P;
-  int mask = int(vMask + 0.5);
-  float air = 1e9;
-  int hole = -1;
-  vec2 inHole = P;
-  if (mask != 0) {
-    for (int h = uCount.w - 1; h >= 0; h--) {
-      if (((mask >> h) & 1) == 0) continue;
-      vec2 q = Q;
-      float d = stepBack(h, Q);
-      // Two bubbles side by side press each other out of shape, like everybody else.
-      if (d < air) { air = d; hole = h; inHole = q; }
-      if (d < 0.0) break;
-    }
-  }
-  bool debug = uMore.w > 0.5;
-  if (debug && air < 0.0) { finalColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
-
-  // -- all sums are done from there: ref is a place of the net close by, and these are its numbers
-  vec2 ref = vec2(P.x - vSide.x, P.y), place = vPlace;
-  vec4 basis = vBase, slant = vStep, wall = vWall;
-  vec2 ends = vec2(vSide.y - vSide.x, vSide.z + vSide.x);
-  float body = vFeel.x, free = vFeel.w;
-  if (Q != P) {
-    seek(Q, vNet);
-    vec4 n0 = net(0), n4 = net(4), n5 = net(5);
-    ref = n0.xy; place = n0.zw; slant = net(1); wall = net(2);
-    basis = node(gB, 3);
-    body = n4.x; free = n5.x; ends = n5.zw;
-  }
-  float ka = basis.x, kb = basis.y, ta = basis.z, tb = basis.w;
-  vec2 sv = slant.xy, tv = slant.zw;
-  float det0 = sv.x * tv.y - sv.y * tv.x;
-  // room = size of a cell before the holes were dug, size = after that.
-  float room = sqrt(abs(det0)), size = room * body;
-  float S = size / gPx;
-
-  // -- the nearest place in the order
-  vec2 q0 = Q - ref;
-  float kPix = place.x + (q0.x * tv.y - q0.y * tv.x) / det0;
-  float tPix = place.y + (q0.y * sv.x - q0.x * sv.y) / det0;
-  // Whoever is seen here was carried here by the wave: look where they belong.
-  float loose = room * free;
-  for (int i = 0; i < 3; i++) {
-    vec2 q = q0 - loose * sway(vec2((float(uCount.x) + kPix + 0.5) / uGrid.y, (tPix + uMore.x) * uGrid.y));
-    kPix = place.x + (q.x * tv.y - q.y * tv.x) / det0;
-    tPix = place.y + (q.y * sv.x - q.x * sv.y) / det0;
-  }
-  float k0 = floor(kPix);
-  float dt = tPix - float(int(heightBits(uCount.x + int(k0)) - uint(uCount.y))) * ${f(2 ** -32)};
-  dt -= floor(dt + 0.5);
-  for (int i = 0; i < 2; i++) {
-    vec2 a = sv * ka + tv * ta, b = sv * kb + tv * tb;
-    float aa = dot(a, a), bb = dot(b, b);
-    float m = floor(dot(a, b) / min(aa, bb) + 0.5);
-    if (aa <= bb) { kb -= m * ka; tb -= m * ta; } else { ka -= m * kb; ta -= m * tb; }
-  }
-  float det = ka * tb - kb * ta;
-  vec2 ab = vec2((kPix - k0) * tb - dt * kb, ka * dt - ta * (kPix - k0)) / det;
-  int K0 = uCount.x + int(k0), iA = int(ka), iB = int(kb), N = uCount.z;
-  float cross_ = wall.w - wall.z;
-
-  // -- print
+  bool debug = uMore.w > 0.5, packed = uGrid.w < -0.5, seated = uGrid.w > 0.5;
+  // Pixels are printed at the size of the screen, whatever is drawn.
   gGrain = texture(uNoise, grainAt(P / gPx));
   gRough = (gGrain.r - 0.5) * 0.34;
   screen(P / gPx, 6.4);
-  if (air < 0.0) { finalColor = vec4(bubble(hole, inHole, air), 1.0); return; }
-
   // Lower quality: details come later, and the simple way of drawing lasts longer.
-  float nearOn = debug ? 1.0 : smoothstep(3.0, 4.4, S * (0.6 + 0.2 * uLook.w));
+  float often = 0.6 + 0.2 * uLook.w;
+  float air = 1e9;
+  int hole = -1;
+
+  // -- holes: those near this place, or, in a crowd of dots, all of them
+  int wide = int(uField.w), here = 0, mask = 0xffffff;
+  if (packed) {
+    ivec2 c = max(ivec2((P - uField.xy) / uField.z), ivec2(1));
+    here = c.y * wide + min(c.x, wide - 2);
+    mask = int(texelFetch(uTable, ivec2(here & ${TABLE - 1}, here >> ${Math.log2(TABLE)}), 0).z + 0.5);
+  }
+  if (uCount.w > 0 && mask != 0) {
+    float next = 1e9;
+    for (int h = 0; h < uCount.w; h++) {
+      if (((mask >> h) & 1) == 0) continue;
+      vec3 o = uHoles[h * 2].xyz;
+      float d = length(P - o.xy) - o.z;
+      if (d < air) { next = air; air = d; hole = h; } else next = min(next, d);
+    }
+    if (air < 0.0) { finalColor = debug ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(bubble(hole, P, next - air), 1.0); return; }
+  }
+
+  if (packed) {
+    // -- whoever is near
+    for (int row = here - wide; row <= here + wide; row += wide) {
+      vec2 t = texelFetch(uTable, ivec2(row & ${TABLE - 1}, row >> ${Math.log2(TABLE)}), 0).xy;
+      for (int i = int(t.x), end = i + int(t.y); i < end; i++) {
+        vec4 s = texelFetch(uSeats, ivec2(i & ${WIDE - 1}, i >> ${Math.log2(WIDE)}), 0);
+        weigh(int(s.w), P - s.xy, s.z, 1.0);
+      }
+    }
+  } else {
+    // -- the place in the order that belongs to this pixel: ref is a place of the net close by, and these are its numbers
+    vec2 ref = vec2(P.x - vSide.x, P.y);
+    vec4 basis = node(clamp(ivec2(floor(vNet)), ivec2(0), ivec2(${COLS - 1}, ${ROWS - 1})) + ivec2(1, 0), 3), slant = vStep;
+    if (!seated) {
+      // Dots without a seat: all pixels of a triangle take its own slopes, not something between those of its corners, and so they agree.
+      vec4 U = vec4(dFdx(vPos - vec2(vSide.x, 0.0)), dFdx(vPlace)), V = vec4(dFdy(vPos - vec2(vSide.x, 0.0)), dFdy(vPlace));
+      float d = U.z * V.w - U.w * V.z;
+      if (abs(d) > 1e-12) slant = vec4(U.xy * V.w - V.xy * U.w, V.xy * U.z - U.xy * V.z) / d;
+    }
+    float ka = basis.x, kb = basis.y, ta = basis.z, tb = basis.w;
+    vec2 sv = slant.xy, tv = slant.zw, q0 = P - ref;
+    float det0 = sv.x * tv.y - sv.y * tv.x, size = sqrt(abs(det0)), loose = size * vFeel.w;
+    float kPix = vPlace.x + (q0.x * tv.y - q0.y * tv.x) / det0;
+    float tPix = vPlace.y + (q0.y * sv.x - q0.x * sv.y) / det0;
+    // Whoever is seen here was carried here by the wave: look where they belong.
+    for (int i = 0; i < 3; i++) {
+      vec2 q = q0 - loose * sway(vec2((float(uCount.x) + kPix + 0.5) / uGrid.y, (tPix + uMore.x) * uGrid.y));
+      kPix = vPlace.x + (q.x * tv.y - q.y * tv.x) / det0;
+      tPix = vPlace.y + (q.y * sv.x - q.x * sv.y) / det0;
+    }
+    float k0 = floor(kPix);
+    float dt = tPix - float(int(heightBits(uCount.x + int(k0)) - uint(uCount.y))) * ${f(2 ** -32)};
+    dt -= floor(dt + 0.5);
+    for (int i = 0; i < 2; i++) {
+      vec2 a = sv * ka + tv * ta, b = sv * kb + tv * tb;
+      float aa = dot(a, a), bb = dot(b, b);
+      float m = floor(dot(a, b) / min(aa, bb) + 0.5);
+      if (aa <= bb) { kb -= m * ka; tb -= m * ta; } else { ka -= m * kb; ta -= m * tb; }
+    }
+    float det = ka * tb - kb * ta;
+    vec2 ab = vec2((kPix - k0) * tb - dt * kb, ka * dt - ta * (kPix - k0)) / det;
+    int K0 = uCount.x + int(k0), iA = int(ka), iB = int(kb), N = uCount.z;
+    // Of dots the four round it will do; of faces nine, and where the belly has a dent the nearest may be one further on: then again round them.
+    bool four = !debug && size / gPx * often < 3.0;
+    ivec2 c0 = ivec2(floor(ab + (four ? 0.0 : 0.5)));
+    for (int look = 0; look < (seated && !four ? ${TRIES} : 1); look++) {
+      if (look > 0) {
+        if (gMe < 0 || gBest < 0.3 * size * size) break;
+        int me = -1;
+        for (int i = 0; i < 9; i++) if (K0 + (c0.x + i / 3 - 1) * iA + (c0.y + i % 3 - 1) * iB == gWho[gMe]) me = i;
+        if (me == 4 || me < 0) break;
+        c0 += ivec2(me / 3 - 1, me % 3 - 1);
+        gMany = 0; gMe = -1; gBest = 1e18;
+      }
+      for (int i = 0; i < (four ? 4 : 9); i++) {
+        ivec2 c = c0 + (four ? ivec2(i & 1, i >> 1) : ivec2(i / 3 - 1, i % 3 - 1));
+        int k = K0 + c.x * iA + c.y * iB;
+        if (k < 0 || k >= N) continue;
+        if (seated) { vec4 s = seat(k); weigh(k, P - s.xy, s.z, s.w); }
+        else weigh(k, q0 - sv * (float(k - uCount.x) - vPlace.x) - tv * (heightAt(k) - vPlace.y) - (jitter(dice(uint(k))) + sway(cellOf(k))) * loose, size, vFeel.w);
+      }
+    }
+  }
+  // Nobody near: a dark gap.
+  if (gMe < 0) { finalColor = vec4(cInk, 1.0); return; }
+  int own = gWho[gMe];
+  uint dMe = dice(uint(own));
+  vec2 e = gWay[gMe];
+  float size = gSize[gMe], S = size / gPx;
+  float nearOn = debug ? 1.0 : smoothstep(3.0, 4.4, S * often);
+  // Nobody reaches further than that, whoever is or is not beside them; nor further than one field of the table, where they would not be found.
+  float reach = (packed ? min(${f(LONG)} * size, 0.98 * uField.z) : ${f(LONG)} * size) - length(e);
   vec3 col = vec3(0.0);
   float ink = 0.0;
 
   if (nearOn < 1.0) {
-    ivec2 c0 = ivec2(floor(ab));
-    float d[4];
-    vec3 c[4];
-    float least = 1e9;
-    for (int i = 0; i < 4; i++) {
-      int k = K0 + (c0.x + (i & 1)) * iA + (c0.y + (i >> 1)) * iB;
-      if (k < 0 || k >= N) { d[i] = 1e9; c[i] = cInk; continue; }
-      uint r = dice(uint(k));
-      float dk = float(k - uCount.x) - place.x, dh = heightAt(k) - place.y;
-      vec2 at = sv * dk + tv * dh + vec2(0.0, cross_ * sv.x * dk * dh) + (jitter(r) + sway(cellOf(k))) * loose;
-      vec2 e = (q0 - at) * body;
-      d[i] = dot(e, e);
-      least = min(least, d[i]);
-      c[i] = dot_(k, e, size, S, vFeel.z);
-    }
+    float least = 1e18;
+    for (int i = 0; i < gMany; i++) least = min(least, dot(gWay[i], gWay[i]));
     float soft = 1.0 / (size * gPx * 0.8), all = 0.0, next = 0.0;
-    for (int i = 0; i < 4; i++) {
-      float w = exp(-(d[i] - least) * soft);
-      col += c[i] * w;
+    for (int i = 0; i < gMany; i++) {
+      float w = exp(-(dot(gWay[i], gWay[i]) - least) * soft);
+      if (w < 0.004) continue;
+      col += dot_(gWho[i], gWay[i], size, S, vFeel.z) * w;
       all += w;
       next = max(next, w * step(w, 0.9999));
     }
@@ -659,97 +691,42 @@ void main() {
   float closeInk = 0.0;
   vec3 behind = cInk;
   if (nearOn > 0.0) {
-    ivec2 c0 = ivec2(floor(ab + 0.5));
-    vec2 c[9];
-    float fs[9];
-    float best = 1e18;
-    int own = -1, me = 0;
-    bool seated = uGrid.w > 0.5;
-    uint dMe = 0u;
-    bool nearWall = min(min(min(vWall.x, vWall.y), min(vSide.y, vSide.z)), min(min(wall.x, wall.y), min(ends.x, ends.y))) < 4.0 * room;
-    float cT = inversesqrt(1.0 + wall.z * wall.z), cB = inversesqrt(1.0 + wall.w * wall.w);
-    // Beside a hole or a round wall the nearest may be one further on: then the search begins again round them.
-    int tries = seated && (mask != 0 || nearWall) ? ${TRIES} : 1;
-    for (int look = 0; look < tries; look++) {
-      if (look > 0) {
-        if (me == 4 || own < 0) break;
-        c0 += ivec2(me / 3 - 1, me % 3 - 1);
-        best = 1e18;
-      }
-      for (int i = 0; i < 9; i++) {
-        int k = K0 + (c0.x + i / 3 - 1) * iA + (c0.y + i % 3 - 1) * iB;
-        fs[i] = 1e18;
-        c[i] = vec2(0.0);
-        if (k < 0 || k >= N) continue;
-        uint r = dice(uint(k));
-        vec2 at;
-        if (seated) at = seat(k).xy - ref;
-        else {
-          float dk = float(k - uCount.x) - place.x, dh = heightAt(k) - place.y;
-          at = sv * dk + tv * dh + vec2(0.0, cross_ * sv.x * dk * dh) + (jitter(r) + sway(cellOf(k))) * loose;
-          if (nearWall) {
-            vec4 w = vec4(wall.x + (at.y - at.x * wall.z) * cT, wall.y - (at.y - at.x * wall.w) * cB, ends.x + at.x, ends.y - at.x);
-            w = exp(max(w, 0.0) * (${f(-1 / FADE)} / room)) * ${f(HOLD)} * room;
-            at += vec2(w.z - w.w - w.x * cT * wall.z + w.y * cB * wall.w, w.x * cT - w.y * cB);
-          }
-          if (mask != 0) {
-            vec2 p = ref + at;
-            for (int h = 0; h < uCount.w; h++) if (((mask >> h) & 1) != 0) stepAside(h, p);
-            at = p - ref;
-          }
-        }
-        vec2 e = P - ref - at;
-        float girth = (float((r >> 20) & 255u) / 127.5 - 1.0) * ${f(GIRTH)} * free * free - (k == N - 1 ? 0.9 * (1.0 - uMore.z) : 0.0);
-        float g = e.x * e.x * (1.0 - ${f(DOME)} * clamp(e.y / size, -1.0, 1.0)) + e.y * e.y - girth * size * size;
-        c[i] = at;
-        fs[i] = g;
-        if (g < best) { best = g; own = k; me = i; dMe = r; }
-      }
-    }
-    if (own < 0) { finalColor = vec4(cInk, 1.0); return; }
     if (debug) { finalColor = debugId(own); return; }
-
     // -- its edge: the lines to the neighbours, with round corners
-    vec2 mine = c[me], e = P - ref - mine;
     float edge = 1e9, sum = 0.0, sum4 = 0.0, soft = 0.16 * size;
-    for (int i = 0; i < 9; i++) {
-      if (i == me || fs[i] > 1e17) continue;
-      float l = length(c[i] - mine) + 1e-9;
-      float dd = (fs[i] - best) / (2.0 * l);
-      float h = max(soft - abs(edge - dd), 0.0) / soft;
-      edge = min(edge, dd) - h * h * soft * 0.25;
+    for (int i = 0; i < gMany; i++) {
+      if (i == gMe) continue;
+      float l = length(gWay[i] - e) + 1e-9;
+      float dd = (gFar[i] - gBest) / (2.0 * l);
+      edge = round_(edge, dd, soft);
       float t = max(0.0, 1.0 - 2.0 * dd / l);
       t *= t; t *= t; sum4 += t; sum += t * t;
     }
-    if (nearWall) {
+    if (min(min(vWall.x, vWall.y), min(vSide.y, vSide.z)) < 3.0 * size) {
       vec4 here = vec4(vWall.xy, vSide.yz);
       // How far they are from the walls that are near this pixel.
-      vec2 m = ref + mine - vec2(P.x - vSide.x, P.y);
+      vec2 m = vec2(vSide.x, 0.0) - e;
       vec4 there = vec4(vWall.x + (m.y - m.x * vWall.z) * inversesqrt(1.0 + vWall.z * vWall.z), vWall.y - (m.y - m.x * vWall.w) * inversesqrt(1.0 + vWall.w * vWall.w), vSide.y - vSide.x + m.x, vSide.z + vSide.x - m.x);
       vec4 t = clamp(1.0 - here / max(there, vec4(1e-6)), 0.0, 1.3);
       t *= t; t *= t; sum4 += t.x + t.y + t.z + t.w;
       t *= t; sum += t.x + t.y + t.z + t.w;
-      float dd = min(min(here.x, here.y), min(here.z, here.w));
-      float h = max(soft - abs(edge - dd), 0.0) / soft;
-      edge = min(edge, dd) - h * h * soft * 0.25;
+      edge = round_(edge, min(min(here.x, here.y), min(here.z, here.w)), soft);
     }
     if (hole >= 0) {
-      vec2 p = ref + mine;
-      float there = stepBack(hole, p);
-      float t = clamp(1.0 - air / max(there, 1e-6), 0.0, 1.3);
+      vec3 o = uHoles[hole * 2].xyz;
+      float t = clamp(1.0 - air / max(length(P - e - o.xy) - o.z, 1e-6), 0.0, 1.3);
       t *= t; t *= t; sum4 += t; sum += t * t;
-      float h = max(soft - abs(edge - air), 0.0) / soft;
-      edge = min(edge, air) - h * h * soft * 0.25;
+      edge = round_(edge, air, soft);
     }
+    edge = min(edge, reach);
     vec4 feel = textureLod(uFeel, vec2((float(own) + 0.5) / uMore.y, heightAt(own) + uMore.x), 0.0);
     // Flesh is round where nobody presses, and fills the corners as it gets tight.
     float rho = min(1.15, mix(sqrt(sqrt(sum4)), sqrt(sqrt(sqrt(sum))), 0.45 + 0.45 * smoothstep(0.2, 0.9, feel.x)));
     edge = min(edge, length(e) * (1.0 / max(rho, 1e-3) - 1.0) * 0.94);
 
     // -- the body in it
-    if (seated) { size = seat(own).z; S = size / gPx; }
     float R = size * (0.545 + 0.03 * sin(float(dMe & 63u)));
-    if (own == N - 1) R *= 0.3 + 0.7 * uMore.z;
+    if (own == uCount.z - 1) R *= 0.3 + 0.7 * uMore.z;
     gLod = clamp(log2(uBreath.w * gPx / R), 0.0, 5.0);
     gK = uBreath.w * gPx / R;
     vec2 seedAt = vec2(float(dMe & 255u), float((dMe >> 8) & 255u));
@@ -769,7 +746,9 @@ void main() {
     closeInk = cover(edge - wide + gRough * gPx, gPx * 1.1) * smoothstep(2.6, 7.0, S) * mix(0.55, 1.0, smoothstep(6.0, 14.0, S));
     behind = mix(cInk, cBack, cover(edge + size * 0.035, gPx * 1.1) * smoothstep(22.0, 40.0, S));
   }
+  // The ink between small heads is thin; where there is nobody it is not.
   col = mix(mix(col, cInk, ink), mix(close, behind, closeInk), nearOn);
+  col = mix(col, behind, cover(reach, gPx));
 
   // -- the crowd as one round mass: shaded towards floor and front, by overprinting
   if (uForm.y > 0.0) {

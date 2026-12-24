@@ -5,6 +5,7 @@ import { CITY } from './act4.ts';
 import { clap } from '../music/drums.ts';
 import * as body from './body.ts';
 import { THE_END } from './finale.ts';
+import { BOOKS } from './paper.ts';
 import { dB, peak, SR, VOICE_SR, type Slow } from './dsp.ts';
 import { loudness } from './loudness.ts';
 import * as metal from './metal.ts';
@@ -122,6 +123,8 @@ export const RECIPES = {
   // Act IV, and after it
   ...CITY,
   ...THE_END,
+  // The stamp album, and Night Shift
+  ...BOOKS,
 } as const satisfies Record<string, Recipe>;
 
 export type TakeName = keyof typeof RECIPES;

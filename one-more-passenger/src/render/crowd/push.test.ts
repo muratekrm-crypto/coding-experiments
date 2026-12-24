@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sizeFor } from '../belly.ts';
 import { BellyBody } from '../belly/body.ts';
-import { Digger, type Bubble } from './dig.ts';
 import { Flesh, STEEP, type Knead } from './flesh.ts';
 import { COLS, NC, NODES, ROWS } from './floor.ts';
-import { digHole, HOLE, stepAside, stepBack } from './holes.ts';
-import { Net, SEAT, SEATS, STRIDE, type Hit } from './net.ts';
+import { Gaps, HOLE, type Bubble } from './holes.ts';
+import { Net, SEATS, STRIDE, type Hit } from './net.ts';
 
 // Whatever hands do, and for however long: nobody is lost, nobody is stretched, everybody has their room, and all come home again. A critic
 // once pushed sixteen times and had torn the crowd in two for good.
@@ -22,7 +21,6 @@ class Bus {
   readonly body = new BellyBody();
   readonly net = new Net();
   readonly flesh = new Flesh(this.net);
-  readonly digger = new Digger();
   readonly bubbles: Bubble[] = [];
   beans: Bubble[] = [];
   size: number;
@@ -40,16 +38,17 @@ class Bus {
     this.body.settle({ size: this.size, strain: 0.4 });
   }
   frame(dt: number, hand: Knead | null, ax = 0): void {
-    const { body, net, flesh, digger } = this;
+    const { body, net, flesh } = this;
     this.time += dt;
     // The belly gives way to the hand as well.
     if (dt > 0) body.step({ size: this.size, strain: 0.4, breath: Math.sin(this.time * 2.5), press: this.soft && hand ? { x: hand.x, y: hand.y, r: hand.r, force: 0.3 + 0.7 * hand.pull } : null }, dt);
     net.floor.set(body.pane, net.n, 'left');
     flesh.cell = this.cell;
     flesh.step(dt, ax, 0, hand);
-    net.holeCount = digger.dig(net.floor, net.holes, this.bubbles, this.beans);
-    net.lay(0.5, this.time, null, dt);
+    net.dig(this.bubbles, this.beans);
+    net.lay(0.5, this.time, null);
     net.write(feel);
+    net.sit(dt);
   }
   get cell(): number {
     return Math.sqrt(this.net.floor.area / this.net.n);
@@ -141,7 +140,7 @@ test('minutes of wild pushing: nobody is folded away, all have about the same ro
       const [lo, hi] = b.widths();
       least = Math.min(least, lo);
       most = Math.max(most, hi);
-      assert.ok(b.smear(700) < (n <= SEATS ? 1e-3 : 0.35), `${n} people, after ${t.toFixed(1)} s: faces are off by ${b.smear(700).toFixed(3)}`);
+      assert.ok(b.smear(700) < 1e-3, `${n} people, after ${t.toFixed(1)} s: faces are off by ${b.smear(700).toFixed(3)}`);
     }
     assert.ok(steep <= STEEP * 1.5 + 0.01, `${n} people: neighbours are moved apart by ${steep.toFixed(2)} of their distance`);
     assert.ok(least > 0.55 && most < 1.6, `${n} people: cells from ${least.toFixed(2)} to ${most.toFixed(2)} of the usual width`);
@@ -161,7 +160,7 @@ test('when the hand rests everybody goes home, at once and all the way', () => {
     }
     const off = (): number => {
       let far = 0;
-      for (let k = 0; k < n; k++) far = Math.max(far, Math.hypot(b.net.seats[k * SEAT]! - calm.net.seats[k * SEAT]!, b.net.seats[k * SEAT + 1]! - calm.net.seats[k * SEAT + 1]!) / b.cell);
+      for (let k = 0; k < n; k++) far = Math.max(far, Math.hypot(b.net.pack.x[k]! - calm.net.pack.x[k]!, b.net.pack.y[k]! - calm.net.pack.y[k]!) / b.cell);
       return far;
     };
     assert.ok(off() > 0.4, `the push is seen at all: ${off().toFixed(2)} heads`);
@@ -180,7 +179,7 @@ test('after a burst, or with a thousand more all at once, everybody finds their 
     b.many(n);
     for (let i = 0; i < 12; i++) b.frame(1 / 60, { ...b.at(next(), next()), r: 100 * b.body.m.g, pull: 1 });
     b.frame(0, null);
-    const { seats, floor } = b.net;
+    const { pack, floor } = b.net;
     const { x0, x1, y0, y1 } = floor.box;
     const hit: Hit = { id: -1, dx: 0, dy: 0, edge: 0, size: 0 };
     let [far, looks] = [0, 0];
@@ -188,7 +187,7 @@ test('after a burst, or with a thousand more all at once, everybody finds their 
       const [x, y] = [x0 + (x1 - x0) * next(), y0 + (y1 - y0) * next()];
       if (b.net.at(x, y, hit).id < 0) continue;
       let least = Infinity;
-      for (let k = 0; k < n; k++) least = Math.min(least, Math.hypot(x - seats[k * SEAT]!, y - seats[k * SEAT + 1]!));
+      for (let k = 0; k < n; k++) least = Math.min(least, Math.hypot(x - pack.x[k]!, y - pack.y[k]!));
       looks++;
       if (Math.hypot(hit.dx, hit.dy) > least + 0.4 * b.cell) far++;
     }
@@ -200,7 +199,7 @@ test('bubbles wander about: all have room beside them, all are there, and people
   for (const n of [150, 900, 3000]) {
     const b = new Bus(n);
     const { m } = b.body;
-    let before: Float32Array | null = null;
+    let before: [Float64Array, Float64Array] | null = null;
     let jumps = 0;
     for (let i = 0; i < 360; i++) {
       const u = i / 60;
@@ -208,34 +207,88 @@ test('bubbles wander about: all have room beside them, all are there, and people
       const [p, q] = [b.at(0.5 + 0.35 * Math.sin(u * 1.1), 0.5 + 0.55 * Math.cos(u * 0.7)), b.at(0.5 + 0.42 * Math.cos(u * 0.8 + 1), 0.45 + 0.4 * Math.sin(u * 1.3))];
       b.bubbles.push({ ...p, r: 0.17 * m.h, seed: 1 }, { ...q, r: 0.1 * m.h, seed: 2 });
       b.frame(i ? 1 / 60 : 0, null);
-      if (before) for (let k = 0; k < n; k++) if (Math.hypot(b.net.seats[k * SEAT]! - before[k * SEAT]!, b.net.seats[k * SEAT + 1]! - before[k * SEAT + 1]!) > 0.1 * m.h) jumps++;
-      before = b.net.seats.slice();
+      if (before) for (let k = 0; k < n; k++) if (Math.hypot(b.net.pack.x[k]! - before[0][k]!, b.net.pack.y[k]! - before[1][k]!) > 0.1 * m.h) jumps++;
+      before = [b.net.pack.x.slice(0, n), b.net.pack.y.slice(0, n)];
       if (i % 40 !== 20) continue;
       assert.equal(b.smear(400) < 1e-3, true);
       const { missing } = b.net.census();
       assert.ok(missing.length <= Math.ceil(n * 0.006), `${n} people, frame ${i}: ${missing.length} are not seen`);
       const [one, two] = b.bubbles as [Bubble, Bubble];
       const apart = Math.hypot(one.x - two.x, one.y - two.y) > 2.6 * (one.r + two.r);
-      for (let k = 0; k < n; k++) for (const h of apart ? [one, two] : [two]) assert.ok(Math.hypot(b.net.seats[k * SEAT]! - h.x, b.net.seats[k * SEAT + 1]! - h.y) > h.r * 0.9, `${k} stands in a bubble`);
+      for (let k = 0; k < n; k++) for (const h of apart ? [one, two] : [two]) assert.ok(Math.hypot(b.net.pack.x[k]! - h.x, b.net.pack.y[k]! - h.y) > h.r * 0.9, `${k} stands in a bubble`);
     }
     // Whoever is right in the way has to choose a side: one in a thousand in a frame at the most.
     assert.ok(jumps / 360 < 1 + n * 0.001, `${n} people: ${(jumps / 360).toFixed(1)} change sides in a frame`);
   }
 });
 
-test('the way round a hole and back again is the same way, beside every wall', () => {
-  const h = new Float32Array(HOLE);
-  for (const wall of [1000, 240, 150, 105, 60, 10]) for (const room of [1000, 190, 130]) for (const a of [0, 0.7, 1.57, 2.5]) for (const gap of [0.5, 0.12]) {
-    if (room < wall) continue;
-    digHole({ x: 0, y: 0, r: 100, kind: 1, seed: 0, ux: Math.cos(a), uy: Math.sin(a), gap }, wall, 0, 1, h, 0, room);
-    for (let x = -260; x <= 260; x += 26) for (let y = -Math.min(wall - 1, 260); y <= 260; y += 26) {
-      const p = { x, y };
-      stepAside(h, 0, p);
-      // In a corner too narrow for it a bubble may cover the wall itself by a hair.
-      assert.ok(p.y > -wall - (wall < 100 ? 4 : 0.01) && Math.hypot(p.x, p.y) > 99, `wall ${wall}: ${x}, ${y} goes to ${p.x}, ${p.y}`);
-      stepBack(h, 0, p);
-      assert.ok(Math.hypot(p.x - x, p.y - y) < 1.5, `wall ${wall}, room ${room}, gap ${gap} at ${a}: ${x}, ${y} comes back to ${p.x.toFixed(1)}, ${p.y.toFixed(1)}`);
+test('every head is a head: with a bubble anywhere, with parcels, with a dent, and with any number aboard', () => {
+  // A critic saw streaks and bars instead of faces beside big bubbles. A pixel that shows somebody far away is one, so nobody is seen further from
+  // where they are than a head reaches, nearly nowhere is there a gap, and all heads are about the same size.
+  const hit: Hit = { id: -1, dx: 0, dy: 0, edge: 0, size: 0 };
+  for (const n of [600, 2500, 9500, 60_000, 1_000_000]) {
+    const b = new Bus(n);
+    const { m } = b.body;
+    const next = dice(n + 5);
+    for (let round = 0; round < 8; round++) {
+      const at = (u: number, v: number, r: number): Bubble => ({ ...b.at(u, v), r: r * m.h, seed: round });
+      b.bubbles.length = 0;
+      b.bubbles.push(at(next(), next(), 0.1 + 0.25 * next()), at(next(), next(), 0.04 + 0.1 * next()));
+      b.beans = round % 2 ? [at(0.3, 0.06, 0.13), at(0.52, 0.08, 0.16), at(0.75, 0.05, 0.12), at(0.5, 0.15, 0.05)] : [];
+      // The hand has pressed a deep dent into the roof, or into the rear.
+      const p = b.at(0.2 + 0.6 * next(), round % 3 ? 0.95 : 0.4);
+      for (let i = 0; i < 25; i++) b.frame(1 / 60, { ...p, y: p.y + i * 0.01 * m.h, r: 130 * m.g, pull: 1 });
+      const { net, cell } = b;
+      const { box } = net.floor;
+      // As much of it as the camera shows, where the first bubble is.
+      const [w, h] = [Math.min(box.x1 - box.x0, 90 * cell), Math.min(box.y1 - box.y0, 50 * cell)];
+      const x0 = Math.max(box.x0, Math.min(box.x1 - w, b.bubbles[0]!.x + (round % 2 ? 1 : -1) * b.bubbles[0]!.r - w / 2));
+      const y0 = Math.max(box.y0, Math.min(box.y1 - h, b.bubbles[0]!.y - h / 2));
+      net.window = { x0: x0 - cell, y0: y0 - cell, x1: x0 + w + cell, y1: y0 + h + cell };
+      net.sit(1 / 60);
+      assert.equal(net.seated, true);
+      const seen = new Map<number, number>();
+      let [all, gap] = [0, 0];
+      const step = cell / 4;
+      for (let y = y0; y < y0 + h; y += step) for (let x = x0; x < x0 + w; x += step) {
+        if (net.at(x, y, hit).id < 0) continue;
+        all++;
+        if (hit.edge < 0) gap++;
+        const inside = x > x0 + cell && x < x0 + w - cell && y > y0 + cell && y < y0 + h - cell;
+        seen.set(hit.id, inside ? (seen.get(hit.id) ?? 0) + 1 : NaN);
+      }
+      const say = `${n} people, round ${round}`;
+      const sizes = [...seen.values()].filter((v) => v > 0).map((v) => (Math.sqrt(v) * step) / cell).sort((p, q) => p - q);
+      if (sizes.length < 100) continue;
+      assert.ok(gap / all < 0.01, `${say}: ${((100 * gap) / all).toFixed(2)} % is nobody`);
+      assert.ok(sizes[Math.floor(sizes.length * 0.02)]! > 0.5 && sizes[Math.floor(sizes.length * 0.98)]! < 1.45, `${say}: from ${sizes[Math.floor(sizes.length * 0.02)]!.toFixed(2)} to ${sizes[Math.floor(sizes.length * 0.98)]!.toFixed(2)} of a head`);
     }
+  }
+});
+
+test('holes take exactly what they take: whoever is not in the way has as much room as before', () => {
+  // In a bus where labels are places: a square of one by one.
+  const g = new Gaps();
+  const holes = new Float32Array(3 * HOLE);
+  holes.set([0.3, 0.5, 0.2], 0);
+  holes.set([0.45, 0.6, 0.15], HOLE);
+  holes.set([0.8, 0.02, 0.1], 2 * HOLE);
+  g.set(holes, 3, (x, y, o) => ((o.s = Math.max(0, Math.min(1, x))), (o.t = Math.max(0, Math.min(1, y)))), 0.001, 1000, 1000);
+  const o = { s: 0, t: 0 };
+  const field = new Uint32Array(400);
+  const n = 200_000;
+  for (let k = 0; k < n; k++) {
+    g.aside((k + 0.5) / n, (k * 0.6180339887498949) % 1, o);
+    for (let h = 0; h < 3; h++) assert.ok(Math.hypot(o.s - holes[h * HOLE]!, o.t - holes[h * HOLE + 1]!) > holes[h * HOLE + 2]! - 5e-3, `${k} is in hole ${h}`);
+    field[Math.min(19, Math.floor(o.t * 20)) * 20 + Math.min(19, Math.floor(o.s * 20))]!++;
+  }
+  // Fields that no hole touches.
+  const want = n / 400 / g.share;
+  for (let j = 0; j < 20; j++) for (let i = 0; i < 20; i++) {
+    const [x, y] = [(i + 0.5) / 20, (j + 0.5) / 20];
+    let clear = true;
+    for (let h = 0; h < 3; h++) if (Math.hypot(x - holes[h * HOLE]!, y - holes[h * HOLE + 1]!) < holes[h * HOLE + 2]! + 0.05) clear = false;
+    if (clear) assert.ok(Math.abs(field[j * 20 + i]! / want - 1) < 0.08, `field ${i}/${j}: ${field[j * 20 + i]} people, ${want.toFixed(0)} expected`);
   }
 });
 

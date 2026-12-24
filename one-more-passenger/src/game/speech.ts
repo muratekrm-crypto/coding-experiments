@@ -27,6 +27,36 @@ class Deck {
   }
 }
 
+/** Two bubbles never lie on each other: where a new one finds no other place, the one that was there first has been read long enough. */
+function oneByOne(hud: Hud, dt: number): void {
+  const list = hud.bubbles['list'];
+  for (let i = 1; i < list.length; i++) for (let j = 0; j < i; j++) {
+    const [b, a] = [list[i]!, list[j]!];
+    const wide = Math.abs(a.x - b.x) < (a.w * a.s + b.w * b.s) / 2 + 6;
+    const high = Math.abs(a.y - b.y) < (a.h * a.s + b.h * b.s) / 2 + 6;
+    // Nor does one hang in the way from the other to its mouth.
+    if ((wide && high) || crosses(a, b) || crosses(b, a)) {
+      if (a.age >= a.hold || b.age >= b.hold) {
+        // Whoever is on the way out hurries, so that the new words stand alone.
+        const out = a.age >= a.hold ? a : b;
+        out.age += 2 * dt;
+        continue;
+      }
+      // But nobody talks the driver down.
+      const goes = a.who === 'driver' && b.who !== 'driver' ? b : a;
+      goes.age = goes.hold;
+    }
+  }
+}
+/** Does the tail of `a` run through `b`? */
+function crosses(a: { x: number; y: number; mx: number; my: number }, b: { x: number; y: number; w: number; h: number; s: number }): boolean {
+  for (let i = 1; i <= 6; i++) {
+    const u = i / 7;
+    if (Math.abs(a.x + (a.mx - a.x) * u - b.x) < (b.w * b.s) / 2 && Math.abs(a.y + (a.my - a.y) * u - b.y) < (b.h * b.s) / 2) return true;
+  }
+  return false;
+}
+
 type Level = 'easy' | 'tight' | 'alarm';
 /** What only they say, in the queue. */
 const OWN: Readonly<Record<string, readonly string[]>> = { ...KIND_BARKS, ...GUEST_BARKS, ...DOUGH_BARKS };
@@ -95,6 +125,8 @@ export class Speech {
     if (this.far) return;
     const { keepOff } = hud;
     const before = keepOff.length;
+    // Those who are speaking already come first: whoever interrupts them looks for another place, if there is one.
+    for (const b of hud.bubbles['list']) if (b.age < b.hold && b.who !== o?.who) keepOff.push({ x: b.x - (b.w * b.s) / 2, y: b.y - (b.h * b.s) / 2, width: b.w * b.s, height: b.h * b.s });
     if (stage.dough.on) for (const p of stage.dough.pockets) {
       const at = stage.dough.see(p);
       const r = p.r * SCALE * stage.camera.now.zoom;
@@ -297,6 +329,7 @@ export class Speech {
 
   frame(dt: number): void {
     this.time += dt;
+    if (this.stage.level === 0) oneByOne(this.hud, dt);
     for (let i = this.later.length - 1; i >= 0; i--) {
       const l = this.later[i]!;
       if (this.time < l.at) continue;

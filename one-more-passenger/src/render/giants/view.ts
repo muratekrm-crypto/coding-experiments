@@ -349,7 +349,8 @@ export class GiantView {
     if (p.mood) return p.mood;
     const door = this.body.door;
     if (this.body.tumbling || door > 0.9) return 'popped';
-    if (this.kind === 'campus' && (p.awake ?? 0) < 0.5 && door < 0.3) return 'asleep';
+    // By night others may be asleep on their feet, too.
+    if ((this.kind === 'campus' || p.awake !== undefined) && (p.awake ?? 0) < 0.5 && door < 0.3) return 'asleep';
     if (door > 0.3) return 'stuck';
     if ((p.press ?? 0) > 0.25) return 'squeezed';
     if (door > 0.04 || (p.press ?? 0) > 0.02) return 'worried';
