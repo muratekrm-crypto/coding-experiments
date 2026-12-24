@@ -16,7 +16,7 @@ Everything the player reads was made by somebody on this street with what lay th
 | Exercise book | you | notes; others fill its pages |
 | Slate | Sabri | a key, the first time somebody hesitates |
 | Slip with teeth, pinned with tape | the typewriter in the office | saving |
-| Shutter with paint and chalk; "Gone for tea" | Kemal the sign painter; the shop | title, pause, loading |
+| Shutter with paint and chalk; "Gone for tea" | Kemal the sign painter; the shop; whoever has pulled it down | title, pause, loading, a car that goes home |
 | Drawer with folders and photos | you | saved games; what can be done with one is written on its folder |
 | Chart from a crate of grease | Kirpi Grease | settings |
 | Form No. 000001, yellow, two sides | Mürekkep Balığı, by mistake; the back is typed by the shop | wishes and complaints |
@@ -44,6 +44,8 @@ if (input.pressed('pause')) ui.pause();
 - **Job card:** `const card = ui.verdict({ job, actions, usual })`. Call `card.part(name)` whenever the player points at something, and `card.hold(true)` after that if they walk with a locked mouse.
 - **Subtitles:** `ui.subtitles.say({ who, name, text, seconds })`; ` | ` starts a second strip. `avoid(boxes)` moves them away from faces. `mark('a rap on metal')` writes down a sound.
 - **Hints:** `ui.hints.wait({ name, keys, gesture })` when something could be done, `did(name)` when it has been, `never(name)` when the chance is gone. Each is shown once in a lifetime.
+- **A car goes home:** `const farewell = ui.farewell({ plate, out, next, enough })` lets the shutter down and writes plate and hour on it. `farewell.says(text)` adds, once, what there was to be heard: write what it *sounds* like, never what the matter is. Then `ui.parted('goes on')` and the shutter goes up again, or `ui.parted('ends')` and the title is there. Both choices can be taken from the first moment; whoever has heard enough doesn't wait for the line.
+- **A slip with two answers:** `ui.notices.tell(said, actions, last)`; `last` is what the answer says that changes nothing. It covers nothing of the world.
 - **Loading:** `const strip = ui.loading()`, `strip.progress(0…1)`, `strip.failed(again)`, `ui.loaded()`.
 
 ## Words

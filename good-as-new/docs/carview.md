@@ -14,7 +14,7 @@ view.update(run.car, signals(run), dt);      // every frame, before `stage.draw`
 ```ts
 const part = view.take('rad_cap');           // the same object, dirt and all; it is now a child of the scene
 view.put('rad_cap', part);                   // home again
-view.twin('belt');                           // a copy that no longer changes, for the old one beside the new one
+view.twin('belt');                           // a copy that no longer changes, with all that hangs on it, for the old one beside the new one
 ```
 
 `take` and `put` know bolts, too. They only move objects: whether a part is on is said by the state, so dispatch the act, and take what `part.off` names. A part of another slot of the same kind can go in; then the two change places. `whose(object)` says which slot or bolt a ray has hit, `sees(slot)` whether anything is in the way of seeing it, `rock(slot, −1…1)` moves what its bearing or joint lets move, `open(door, 0…1)` swings one of `doors` (`bonnet`, `boot`, `fl`, `rr` …), `load(who, { kg, x, z })` leans on the springs and `load(who, null)` lets go.
@@ -66,6 +66,7 @@ Everything goes by name: `slot:`, `bolt:`, `door:`, `node:`, `needle:` (`temp`, 
 - **States.** A slot may have children `is:new`, `is:worn` and `is:broken`. A pack holds every name only once, so add the slot: `is:worn:hose_top`. Worn shows above 0.55 wear or 0.25 damage, broken above 0.25 damage if there is one. Without them a part is painted and bent instead, by `kinds[…].shows`.
 - **Lamps.** A node `glow:<which>` is dark until its number says otherwise, and dim with a tired battery. `charge`, `oil` and `hand` on the board, `head`, `tail` and `plate` outside hang on `signals.lamps` and need nobody. `brake`, `turn_l`, `turn_r` and `taxi` are known only to whoever sits at the wheel: `view.light('brake', 1)`. The side or the corner may follow the name (`glow:head_l`, `glow:turn_rl`), and `glow:turn` on the board blinks with either side. A slot `lamp_fl … lamp_rr` whose model brings no light gets a plain round one.
 - **Dress.** What its owner has put on a car is a node `wear:<whose>`, and on a door that opens `wear:<whose>:door_fl` under that door. It is there only for a car made with `{ wears: ['<whose>'] }` (`wears` in `src/content/town.ts`), and so is a `glow:` in it.
+- **Number plates.** The pack `plates` has a bare sheet and thirty-three pressed letters; `plateParts(shape, '91 KL 407')` in `src/world/car/plate.ts` sets them as a press would, for `mergeStill` to make one thing of. Hide what lies in `slot:plate_front` and `slot:plate_rear` while a car has a plate of its own.
 - **Paint.** `car.colour` is what people say ("grey, once"). `paints.ts` knows what that is in paint; a new word needs a line there, or the car comes in cream, and `tests/car-view/paints.test.ts` says so.
 - **Lumps** in the craft `plaster` on a hose or clamp grow with crust and fur. A cap's ring is whatever is `rubber`.
 - **Hoses, leads and cables** need nothing: their middle line is found from the mesh, and they bend between what they hang on. Close up every side of their skin is drawn as four that bulge out to where the normals say (`rounder.ts`), so twelve sides in the model are twenty-four in the hand. That needs smooth normals all round.
