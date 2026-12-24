@@ -32,6 +32,8 @@ export interface HandsOptions {
   readonly leave?: ReadonlySet<string>;
   /** Doors that aren't open, as the pack calls them: `door:fr`. */
   readonly shut?: readonly string[];
+  /** Doors the scene moves, and draws with everything on them. */
+  readonly apart?: readonly string[];
 }
 
 export class Hands {
@@ -42,9 +44,9 @@ export class Hands {
   readonly #player: Player;
   readonly #presence = new Presence();
 
-  constructor({ stage, packs, player, foley, machine, leave, shut }: HandsOptions) {
+  constructor({ stage, packs, player, foley, machine, leave, shut, apart }: HandsOptions) {
     this.#player = player;
-    this.bay = new Bay(stage, packs.bay, packs.body, leave, shut);
+    this.bay = new Bay(stage, packs.bay, packs.body, leave, shut, apart);
     const metal = stage.materials.set();
     const limb = (side: Side, caught: (size: number) => void) => {
       const spanners = new Map([10, 13, 17].map((size) => [size, new Spanner(size, packs.hand.geometry('spanner'), metal)]));

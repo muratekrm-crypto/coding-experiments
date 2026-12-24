@@ -36,7 +36,7 @@ export class Notices {
   readonly #desk: Desk;
   readonly #pile: HTMLElement;
   #slips: Slip[] = [];
-  #waiting: { said: Said; actions: readonly NoticeAction[] }[] = [];
+  #waiting: { said: Said; actions: readonly NoticeAction[]; last: string }[] = [];
 
   constructor(desk: Desk) {
     this.#desk = desk;
@@ -53,7 +53,8 @@ export class Notices {
     return this.#waiting.length;
   }
 
-  tell(said: Said, actions: readonly NoticeAction[] = []): void {
+  /** `last` is the answer that does nothing but take the slip away. */
+  tell(said: Said, actions: readonly NoticeAction[] = [], last: string = NOTICE.read): void {
     // The same thing said again is the same slip, for a little longer.
     const same = this.#slips.find((slip) => slip.said.code === said.code && slip.said.text === said.text);
     if (same !== undefined) {
@@ -62,7 +63,7 @@ export class Notices {
     }
     if (this.#waiting.some((other) => other.said.text === said.text)) return;
     if (this.#slips.length >= MOST) {
-      this.#waiting.push({ said, actions });
+      this.#waiting.push({ said, actions, last });
       return;
     }
     const desk = this.#desk;
@@ -85,7 +86,7 @@ export class Notices {
     const slip: Slip = { said, paper, left: warn ? null : readingTime(said.text) + 1.5 };
     if (warn) {
       const row = h('p.answers');
-      for (const [i, { text, do: work }] of [...actions, { text: NOTICE.read, do: () => {} }].entries()) {
+      for (const [i, { text, do: work }] of [...actions, { text: last, do: () => {} }].entries()) {
         const answer = h('span.pencil.answer', null, h('span', null, text));
         choosable(desk, answer, text, () => {
           this.take(slip);
@@ -107,7 +108,7 @@ export class Notices {
       one.paper.away('right');
     }
     const next = this.#waiting.shift();
-    if (next !== undefined) this.tell(next.said, next.actions);
+    if (next !== undefined) this.tell(next.said, next.actions, next.last);
   }
 
   /** Reads the newest one that is still waiting for it. False if there is none. */

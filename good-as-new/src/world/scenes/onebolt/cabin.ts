@@ -11,6 +11,7 @@ import type { P3, Shape } from '../../corner/shape.ts';
 import { craftIndex } from '../../render/craft.ts';
 import { mergeStill } from '../../render/merge.ts';
 import type { StillPart } from '../../render/merge.ts';
+import type { SceneMaterial } from '../../render/materials.ts';
 import type { Stage } from '../../render/stage.ts';
 import { facing } from './facing.ts';
 
@@ -137,6 +138,8 @@ function trimmings(): Shape {
 }
 
 export class Cabin {
+  /** The sheet metal in here is painted with the car. */
+  readonly paint: SceneMaterial;
   readonly #needles: readonly Object3D[];
   readonly #at = [0, 0];
   #time = 0;
@@ -145,8 +148,8 @@ export class Cabin {
     const metal = stage.materials.set();
     const home = new Object3D();
     home.name = 'cabin';
-    const slots = stage.materials.set({ slots: body.pack.slots });
-    home.add(new Mesh(rest(body), slots), new Mesh(mergeStill(upholstery(body), stage.book), metal));
+    this.paint = stage.materials.set({ slots: body.pack.slots });
+    home.add(new Mesh(rest(body), this.paint), new Mesh(mergeStill(upholstery(body), stage.book), metal));
     home.add(new Mesh(all(
       wheel(), trimmings(), ...DIALS.map((at, i) => dial(i === 0 ? [0.8, 1] : [0, 0.1]).at(...at)),
     ).geometry(), metal));

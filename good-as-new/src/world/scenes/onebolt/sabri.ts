@@ -22,11 +22,16 @@ const MOUTH = [1.86, 1.12, 0.42] as const;
 const MOST = 3;
 /** Poses until he drinks again, while nothing happens. */
 const THIRST = 13 * RATE;
+/** So loud nobody drinks tea beside it, and so loud he only looks over every now and then. */
+const AWFUL = 0.3;
+const THERE = 0.05;
+/** Seconds between two such looks. */
+const BEARS = 9;
 
-export type Mood = 'calm' | 'greets' | 'shows' | 'listens' | 'doubts' | 'eases' | 'nods' | 'winces';
+export type Mood = 'calm' | 'greets' | 'shows' | 'shuts' | 'listens' | 'doubts' | 'eases' | 'nods' | 'winces';
 
 /** What he does whether an engine runs or not. */
-const AT_EASE: ReadonlySet<Mood> = new Set(['calm', 'greets', 'shows', 'winces']);
+const AT_EASE: ReadonlySet<Mood> = new Set(['calm', 'greets', 'shows', 'shuts', 'winces']);
 
 export class Sabri {
   readonly model: Model;
@@ -44,8 +49,12 @@ export class Sabri {
   #hummed = false;
   #thirsty = THIRST;
   #down = false;
-  /** How often he has been spoken to with a finger. */
+  /** How often he has been spoken to with a finger, and how often something here got on his nerves. */
   #asked = 0;
+  #bothered = 0;
+  /** What the air is full of right now, and the pose before which he doesn't look over again. */
+  #noise = 0;
+  #again = 0;
 
   constructor(model: Model, tea: Mesh | SceneMaterial, sound: AudioGraph) {
     this.model = model;
@@ -79,11 +88,10 @@ export class Sabri {
     this.#plan = [];
     this.#mood = mood;
     if (this.#down) this.#take();
-    this.#sign.cue('hand', 0, 6);
-    this.#sign.cue('head', 0, 5);
-    this.#sign.cue('nod', 0, 5);
+    this.#sign.rest(5);
     const want: Record<string, number> = {
-      calm: { calm: 1 }, greets: { look_up: 1 }, shows: { calm: 1 }, listens: { listening: 1 }, winces: { doubting: 1 }, doubts: { doubting: 0.85, listening: 0.3 }, eases: { look_up: 0.55, half_smile: 0.3 }, nods: { look_up: 0.9, half_smile: 0.75 },
+      calm: { calm: 1 }, greets: { look_up: 1 }, shows: { calm: 1 }, shuts: { calm: 0.4, look_up: 0.5 }, listens: { listening: 1 }, winces: { doubting: 1 },
+      doubts: { doubting: 0.85, listening: 0.3 }, eases: { look_up: 0.55, half_smile: 0.3 }, nods: { look_up: 0.9, half_smile: 0.75 },
     }[mood];
     for (const pose of ['calm', 'look_up', 'half_smile', 'listening', 'doubting', 'glass_up', 'reach']) {
       this.#cue(pose, want[pose] ?? 0, mood === 'winces' ? 3 : 6);
@@ -116,15 +124,15 @@ export class Sabri {
       this.#cue('look_up', 1, 5);
     });
     this.#in(1.25, () => {
-      sign.cue('key', back, 1);
-      sign.cue('hand', 1, 7);
+      sign.cue('twist', back, 1);
+      sign.cue('key', 1, 7);
     });
     for (const at of [2, 2.75]) {
-      this.#in(at, () => sign.cue('key', turned, 3));
-      this.#in(at + 0.45, () => sign.cue('key', back, 3));
+      this.#in(at, () => sign.cue('twist', turned, 3));
+      this.#in(at + 0.45, () => sign.cue('twist', back, 3));
     }
     this.#in(3.3, () => {
-      sign.cue('hand', 0, 8);
+      sign.cue('key', 0, 8);
       sign.cue('head', 0.4, 5);
     });
     this.#in(3.9, () => {
@@ -134,11 +142,50 @@ export class Sabri {
     this.#in(5.2, () => this.#become('calm'));
   }
 
+  /** That will do: he looks at the car, looks at them, and shuts a lid that isn't there with a flat hand. */
+  shut(): void {
+    this.#become('shuts');
+    const sign = this.#sign;
+    sign.cue('head', 0.5, 5);
+    this.#in(0.9, () => {
+      sign.cue('head', 0, 5);
+      sign.cue('flat', 1, 7);
+      this.#cue('calm', 0, 5);
+      this.#cue('look_up', 0.9, 5);
+      this.#cue('half_smile', 0.35, 6);
+    });
+    for (const at of [1.7, 2.6]) {
+      this.#in(at, () => sign.cue('down', 1, 3));
+      this.#in(at + 0.5, () => sign.cue('down', 0, 4));
+    }
+    this.#in(3.3, () => {
+      sign.cue('flat', 0, 8);
+      sign.cue('head', 0.35, 5);
+    });
+    this.#in(4.6, () => this.#become('calm'));
+  }
+
+  /** Somebody has shut the bonnet. With nothing left to be heard that is half a smile, and otherwise he wonders. */
+  judges(well: boolean): void {
+    if (well) {
+      this.#become('nods');
+      this.#nod(0.5, 0.5);
+      this.#in(2.6, () => this.#become('calm'));
+      return;
+    }
+    this.#become('greets');
+    this.#cue('half_smile', 0, 4);
+    this.#in(0.4, () => { this.#cue('doubting', 0.7, 4); this.#say(() => this.#voice.habit('tut'), true); });
+    this.#in(1.2, () => this.#sign.cue('head', 0.5, 5));
+    this.#in(2.3, () => this.#sign.cue('head', 0, 5));
+    this.#in(3.4, () => this.#become('calm'));
+  }
+
   /** Another morning: he remembers nothing. */
   forget(): void {
     this.#become('calm');
     this.#told = 'wait';
-    this.#sounds = 0;
+    this.#sounds = this.#bothered = this.#again = 0;
     this.#hummed = false;
   }
 
@@ -165,17 +212,20 @@ export class Sabri {
 
   /** What he comes back to when something has come in between. */
   get #thinks(): Mood {
-    return this.#told === 'squeals' ? 'doubts' : 'calm';
+    return this.#told === 'squeals' && this.#noise > AWFUL ? 'doubts' : 'calm';
   }
 
   /**
-   * Somebody points at him. As long as nothing in the shop has been touched he shows once more what one
-   * does here. After that he only lets them know that he has seen them, each time in another way.
+   * Somebody points at him. `start`: the engine hasn't run since anybody did anything, so he shows a
+   * key. `shut`: there is nothing left to be heard, so he shows a lid. Otherwise he only lets them know
+   * that he has seen them, each time in another way.
    */
-  asked(untouched: boolean): void {
-    if (this.#mood === 'shows') return;
-    const first = this.#asked++ === 0;
-    if (untouched || (first && this.#mood === 'calm')) return this.show();
+  asked(next: 'start' | 'shut' | null): void {
+    if (this.#mood === 'shows' || this.#mood === 'shuts') return;
+    if (next === 'start') return this.show();
+    if (next === 'shut') return this.shut();
+    this.#asked++;
+    if (this.#noise > THERE) return this.#minds(true);
     this.#become('greets');
     [
       // The chin, up and back: "Well?"
@@ -193,6 +243,40 @@ export class Sabri {
     return true;
   }
 
+  /**
+   * A noise that goes on, and what it does to somebody who has to sit beside it: a hand on the ear, a
+   * look at the car, a head that is shaken. Then he bears it for a while. `now`: somebody wants to know.
+   */
+  #minds(now = false): void {
+    const sign = this.#sign;
+    const awful = this.#noise > AWFUL;
+    this.#become('doubts');
+    const turn = now ? 1 : this.#bothered++ % 3;
+    let ends = 3.6;
+    if (turn === 0 && awful) {
+      // On the ear with it, and from under the hand a look at whoever could do something about it.
+      sign.cue('ear', 1, 5);
+      this.#in(1.6, () => { this.#cue('listening', 0, 5); this.#cue('look_up', 0.6, 5); });
+      this.#in(3.4, () => sign.cue('ear', 0, 6));
+      ends = 4.4;
+    } else if (turn === 2) {
+      sign.cue('head', 0.55, 5);
+      this.#in(1.3, () => { sign.cue('head', 0, 5); this.#cue('look_up', 0.8, 5); });
+      for (const [at, to] of [[1.9, 0.2], [2.2, -0.2], [2.5, 0.16], [2.8, 0]] as const) this.#in(at, () => sign.cue('head', to, 3));
+    } else {
+      sign.cue('head', 0.55, 5);
+      this.#in(1.7, () => { sign.cue('head', 0, 5); this.#cue('listening', 0, 5); this.#cue('look_up', 0.8, 5); });
+      this.#in(2.4, () => sign.cue('nod', -0.36, 3));
+      this.#in(2.8, () => sign.cue('nod', 0, 5));
+    }
+    this.#in(ends, () => {
+      this.#again = this.#twos.step + BEARS * RATE * (awful ? 0.55 : 1);
+      if (!awful) return this.#become('calm');
+      this.#cue('look_up', 0, 6);
+      this.#cue('listening', 0.3, 6);
+    });
+  }
+
   #drink(): void {
     this.#cue('calm', 0.2, 5);
     this.#cue('glass_up', 1, 9);
@@ -208,17 +292,21 @@ export class Sabri {
       return;
     }
     if (verdict === this.#told) {
-      // Screaming got louder while he was at it.
-      if (this.#mood === 'calm' && ear.noise > 0.3) this.#become('doubts');
+      const { step } = this.#twos;
+      if (this.#mood === 'calm' && (ear.noise > AWFUL || (ear.noise > THERE && step > this.#again))) this.#minds();
+      else if (this.#mood === 'doubts' && this.#plan.length === 0 && step > this.#again) {
+        // It has stopped by itself, or he has borne it long enough.
+        if (ear.noise > AWFUL) this.#minds();
+        else this.#become('calm');
+      }
       return;
     }
     this.#told = verdict;
     if (verdict === 'squeals') {
       this.#become('winces');
-      this.#in(1.4, () => this.#become('doubts'));
+      this.#in(1, () => this.#minds());
     } else if (verdict === 'whines' || verdict === 'chirps') {
-      this.#become('doubts');
-      this.#in(6, () => this.#become('calm'));
+      this.#minds();
     } else if (verdict === 'eased') {
       // Up comes the head, he looks at the belt, and that is half a nod.
       this.#become('eases');
@@ -237,6 +325,7 @@ export class Sabri {
   }
 
   step(dt: number, ear: Listener, signals: Signals): void {
+    this.#noise = ear.noise;
     this.#react(ear, signals.engine.starter > 0.05);
     let posed = 0;
     this.#twos.pass(dt, (step) => {

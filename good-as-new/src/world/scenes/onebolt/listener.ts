@@ -51,6 +51,8 @@ export class Listener {
     this.#whine += (whine - this.#whine) * Math.min(1, dt / 0.5);
     this.#whined = Math.max(this.#whined, this.#whine);
     this.#quiet = this.noise > FAINT ? 0 : this.#quiet + dt;
+    // Pulled right through the quiet and out at the other end: the scream is over, and the whine is what there is.
+    if (this.#touched && this.#squealed > FAINT && this.#whine > FAINT && this.runs - this.#last > BELIEVES) this.#squealed = this.#last = 0;
     if (!this.#touched || this.#quiet < BELIEVES) return;
     // What was, was: he listens anew from here.
     this.#touched = false;

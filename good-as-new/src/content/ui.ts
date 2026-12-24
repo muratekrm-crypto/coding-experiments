@@ -84,6 +84,8 @@ export const BOOK = {
 
 export const NOTICE = {
   read: 'Got it',
+  /** In place of that, when something is offered that can also wait. */
+  later: 'Not yet',
   copy: 'Copy as text',
 } as const;
 
@@ -165,13 +167,32 @@ export const NO_PICTURE = {
 /** Small slips, each said once. */
 export const ONCE = {
   mute: 'There is no sound on this computer right now. You can play all the same: watch the belt, the lamp and the tea.',
-  /** When this one runs and nobody has anything left to say about it. The same car comes back, so nobody may promise another one. */
-  next: 'Sabri has undone all of it again. He could watch this all day.',
-  another: 'Once more',
+  /** There is nothing left to be heard, and somebody still stands before an open bonnet. */
+  up: 'Nothing left to be heard, and the bonnet is still up.',
+  down: 'Shut it',
+  /** The bonnet is down. Whether that car is mended is not for a slip of paper to say. */
+  give: 'The bonnet is down, and somebody is waiting for this car.',
+  hand: 'Give it back',
   /** The browser draws without the graphics card. */
   card: 'This browser draws the shop without the graphics card, and that takes ages. Look for “graphics acceleration” or “hardware acceleration” in its settings, switch it on and start it again.',
   /** The game had to help a slow computer while somebody was playing. */
   simpler: 'That was a lot to draw for this computer. The picture is a little simpler now, so that everything moves. The settings can change it back.',
+} as const;
+
+/** Chalked on the inside of the shutter while a car drives off behind it. */
+export const FAREWELL = {
+  out: (at: string): string => `out at ${at}`,
+  next: 'The next one',
+  enough: 'That’s enough for today',
+  /** What one hears of it, and nothing one couldn't hear. */
+  heard: {
+    quiet: 'Gone, and not a sound.',
+    squeals: 'You can hear it as far as the crossroads. It will be back.',
+    whines: 'It sings all the way up the street. One day it will growl, and come back.',
+    belt: 'The red lamp went with it. It will come back on a rope.',
+    bolt: 'Something of it is still in your dish. It will be back for that.',
+    still: 'It doesn’t start. Three men push it out into the street.',
+  },
 } as const;
 
 export const DRAWER = {

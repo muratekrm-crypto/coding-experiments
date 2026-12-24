@@ -11,7 +11,7 @@ import { AudioGraph } from '../audio/graph.ts';
 import type { BusId, Spot } from '../audio/graph.ts';
 import { Foley } from '../audio/foley.ts';
 import type { FoleyEvent } from '../audio/foley.ts';
-import { ONCE, TITLE } from '../content/ui.ts';
+import { FAREWELL, NOTICE, ONCE, TITLE, hour } from '../content/ui.ts';
 import { Bindings } from '../input/bindings.ts';
 import { Input } from '../input/input.ts';
 import { DEFAULT_SETTINGS, readSettings } from '../input/settings.ts';
@@ -23,6 +23,7 @@ import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
 import { OneBolt } from '../world/scenes/onebolt.ts';
+import type { Hour } from '../world/scenes/onebolt/car.ts';
 import { Computer, withoutCard } from './computer.ts';
 import { HandCursor } from './hand-cursor.ts';
 import { Diary } from './diary.ts';
@@ -40,6 +41,8 @@ const WISHES: WebGLContextAttributes = {
   alpha: true, depth: false, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false,
   powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false,
 };
+/** Seconds with nothing left to be heard before a slip says that the bonnet is up, and until something is offered once more. */
+const OFFERS = { up: 15, again: 40 } as const;
 const WORLD: readonly Exclude<BusId, 'rod' | 'interface'>[] = ['engine', 'hands', 'street', 'voices', 'music'];
 
 /** The picture and everything in it. Lost and made anew as one. */
@@ -88,9 +91,10 @@ export class App {
   #bent = 1;
   #level = -1;
   #muted = false;
-  /** Seconds this car has run as it should, and whether another go has been mentioned. */
-  #runs = 0;
-  #mentioned = false;
+  /** What lies there on a slip, and seconds until it is offered once more. */
+  #offers = { up: OFFERS.up as number, give: 0 };
+  /** The car that is on its way, as somebody hears it who has pulled the shutter down. */
+  #parting: { readonly says: (text: string) => void; told: boolean; tea: number } | null = null;
   /** Set by a script that has put the camera somewhere else. */
   watching = false;
   /** Nobody looks at these frames. Only a script says so. */
@@ -128,7 +132,11 @@ export class App {
       diary: () => this.diary.page(),
       more: LISTEN ? { text: TITLE.listen, do: () => location.assign('listen.html') } : null,
       game: {
-        begin: () => this.#begin(0),
+        begin: () => {
+          this.#begin(0);
+          this.#play();
+          this.picture!.scene.greet();
+        },
         opened: () => this.#play(),
         resumed: () => {},
         left: () => {
@@ -306,13 +314,11 @@ export class App {
 
   // ---- What the papers want -------------------------------------------------------------------------------
 
-  #begin(nth: number): void {
+  #begin(nth: number, after?: Hour): void {
     const { scene } = this.picture!;
-    scene.begin(nth);
+    scene.begin(nth, after);
     scene.stand(undefined);
     this.saves.begin();
-    this.#play();
-    scene.greet();
   }
 
   #play(): void {
@@ -320,19 +326,79 @@ export class App {
     // Not before one stands upright in one's shop.
     this.#photo.forget();
     this.#photo.want(2.5);
-    this.#runs = 0;
-    this.#mentioned = false;
-    this.ui.notices.take('next');
+    this.#parting = null;
+    this.#offers = { up: OFFERS.up, give: 0 };
+    for (const slip of ['up', 'give']) this.ui.notices.take(slip);
   }
 
-  /** When Sabri has said all he had to say about it, he wants to see it again. */
-  #next(dt: number): void {
+  /**
+   * Two slips of paper. Whoever hasn't seen what Sabri does with his hand can read that the bonnet is
+   * up, and once it is down the car can be given back, mended or not. Nobody has to.
+   */
+  #offer(dt: number): void {
     const { scene } = this.picture!;
-    this.#runs = scene.ear.verdict === 'quiet' ? this.#runs + dt : 0;
-    if (this.#mentioned || this.#runs < 7) return;
-    this.#mentioned = true;
-    const again = (): void => this.ui.between(() => this.#begin(scene.nth + 1));
-    this.ui.notices.tell({ code: 'next', level: 'warn', text: ONCE.next }, [{ text: ONCE.another, do: again }]);
+    const { notices } = this.ui;
+    const offers = this.#offers;
+    const lies = (code: string): boolean => notices.shown.some((slip) => slip.code === code);
+    if (scene.waits === 0) {
+      offers.up = OFFERS.up;
+      if (lies('up')) notices.take('up');
+    } else if (scene.waits > offers.up) {
+      offers.up = scene.waits + OFFERS.again;
+      notices.tell({ code: 'up', level: 'warn', text: ONCE.up }, [{ text: ONCE.down, do: () => scene.swing(true) }], NOTICE.later);
+    }
+    if (!scene.shut) {
+      offers.give = 0;
+      if (!scene.lid.shut && lies('give')) notices.take('give');
+    } else if (!lies('give')) {
+      offers.give -= dt;
+      if (offers.give > 0) return;
+      offers.give = OFFERS.again;
+      notices.tell({ code: 'give', level: 'warn', text: ONCE.give }, [{ text: ONCE.hand, do: () => this.#give() }], NOTICE.later);
+    }
+  }
+
+  /** Down with the shutter, and off goes the car. The next one stands there when it goes up again. */
+  #give(): void {
+    const { scene } = this.picture!;
+    const left = scene.hour;
+    const after = async (goesOn: boolean): Promise<void> => {
+      if (this.#parting === null) return;
+      this.#parting = null;
+      this.#begin(scene.nth + 1, left);
+      if (goesOn) {
+        this.#play();
+        void this.ui.parted('goes on');
+        scene.greet();
+        return;
+      }
+      // What is there tomorrow is the next car, and not the one that has just gone.
+      await this.saves.save('auto');
+      this.#playing = false;
+      await this.ui.parted('ends');
+    };
+    const screen = this.ui.farewell({
+      plate: scene.caller.plate, out: hour(left.minute), next: () => void after(true), enough: () => void after(false),
+    });
+    if (screen === null) return;
+    this.diary.note('given back');
+    scene.leave();
+    this.#parting = { says: (text) => screen.says(text), told: false, tea: 0 };
+  }
+
+  #part(dt: number): void {
+    const [parting, { scene }] = [this.#parting!, this.picture!];
+    const car = scene.away(dt);
+    if (car === null || car.told === null) return;
+    if (!parting.told) {
+      parting.told = true;
+      parting.says(FAREWELL.heard[car.told]);
+      this.diary.note(`went ${car.told}`);
+    }
+    // Whoever hears nothing any more hears that somebody pours a second glass.
+    if (!car.gone || car.told !== 'quiet') return;
+    parting.tea += dt;
+    scene.tea(parting.tea);
   }
 
   #changed(game: Readonly<GameSettings>): void {
@@ -414,10 +480,11 @@ export class App {
     if (!ui.covered) {
       picture.scene.step(dt);
       this.#slate.step(dt, picture.scene);
-      this.#next(dt);
-    } else if (!this.#playing) picture.scene.idle(dt);
-    // Under a half open shutter one hears the street a little.
-    this.#hush(dt, !ui.covered ? 1 : this.#playing ? 0 : 0.45);
+      this.#offer(dt);
+    } else if (this.#parting !== null) this.#part(dt);
+    else if (!this.#playing) picture.scene.idle(dt);
+    // Under a half open shutter one hears the street a little, and a car that leaves is what one listens to.
+    this.#hush(dt, !ui.covered || this.#parting !== null ? 1 : this.#playing ? 0 : 0.45);
   }
 
   /** The world goes quiet behind a screen, and comes back with the shutter. */

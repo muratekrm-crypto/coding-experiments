@@ -2,7 +2,7 @@
  * Where one can go in the one-bolt build, and what a look or a click means from there. Plain
  * numbers and sums without a scene, so that a test can stand anywhere and point at everything.
  */
-import { Box3, Matrix4, Vector3 } from 'three';
+import { Box3, Matrix4, Plane, Vector3 } from 'three';
 import type { Ray } from 'three';
 import { DOCK } from '../../../hands/hands.ts';
 import type { Dock } from '../../camera/docks.ts';
@@ -20,7 +20,8 @@ export const WINDOW: Dock = {
   id: 'driver_window', at: [-1.04, 1.21, 0.13], to: [-0.48, 0.835, -0.34], fov: 40, limits: { yaw: 5, pitch: 4 }, left: DOCK.id,
 };
 export const MAN: Dock = { id: 'man', at: [1.12, 1.42, -0.72], to: [1.93, 1.0, 0.62], fov: 44, limits: { yaw: 6, pitch: 4 } };
-export const DOCKS: readonly Dock[] = [{ ...DOCK, right: WINDOW.id }, WINDOW, MAN];
+/** A step back from the bumper, where one has to stand for the bonnet to come down. Whoever lifts it is brought closer after that. */
+export const NOSE: Dock = { id: 'nose', at: [-0.12, 1.57, -2.86], to: [-0.02, 0.98, -1.3], fov: 48, limits: { yaw: 4, pitch: 3 }, right: WINDOW.id, reach: 3.2 };
 
 const box = (x0: number, x1: number, z0: number, z1: number, to = 2, from = 0.25): Solid =>
   ({ kind: 'box', at: [(x0 + x1) / 2, (z0 + z1) / 2], size: [x1 - x0, z1 - z0], from, to });
@@ -43,38 +44,75 @@ export const FLOOR: FloorPlan = {
   ground: [],
 };
 /** The open bonnet hangs in the air on its hinges, and its stay in front of it. */
-export const BLOCKS: readonly Block[] = [{ at: [0, 1.38, -0.99], size: [1.42, 0.05, 1.12], tilt: 0.995 }];
+const RAISED: readonly Block[] = [{ at: [0, 1.38, -0.99], size: [1.42, 0.05, 1.12], tilt: 0.995 }];
+
+/** Where one can go, and what is in the way, with the bonnet up and with the bonnet shut. */
+export const WORLDS = {
+  open: { floor: FLOOR, docks: [{ ...DOCK, right: WINDOW.id }, WINDOW, MAN] as readonly Dock[], blocks: RAISED },
+  shut: { floor: FLOOR, docks: [NOSE, { ...WINDOW, left: NOSE.id }, MAN] as readonly Dock[], blocks: [] as readonly Block[] },
+} as const;
+
+/**
+ * What a click on the bonnet is for. `lean`: it is up, and whoever clicks on it wants to see what is
+ * under it. `edge`: they have been in there and have listened, so its front edge shuts it. `whole`:
+ * there is nothing left to be heard, and all of it does. `shut`: it is down, and a click lifts it.
+ */
+export type Sheet = 'lean' | 'edge' | 'whole' | 'shut';
+export type What = 'bay' | 'window' | 'man' | 'bonnet';
+export interface Meant extends Aim {
+  readonly what: What;
+}
 
 /** What a look or a click can mean from where one stands, and where that brings one. Near ones hide far ones. */
-const MEANS: readonly { readonly box: Box3; readonly lean: string | false }[] = ([
-  [[-0.82, 0.3, -2.08], [0.82, 0.97, -0.68], DOCK.id],
-  // Below the window, and the window itself behind the slope of the windscreen.
-  [[-0.95, 0.25, -0.66], [-0.2, 0.97, 0.8], WINDOW.id],
-  [[-0.8, 0.97, -0.36], [-0.2, 1.41, 0.8], WINDOW.id],
+const MEANS: readonly { readonly box: Box3; readonly what: What }[] = ([
+  [[-0.78, 0.3, -2.06], [0.78, 0.95, -0.7], 'bay'],
+  // Everything behind the bonnet means the seat, from whichever side: that is where one goes in a car.
+  [[-0.86, 0.25, -0.66], [0.84, 0.92, 1.75], 'window'],
   // The open door is what one sees of that from the back of the shop.
-  [[-1.5, 0.2, -0.62], [-0.78, 1.45, -0.1], WINDOW.id],
+  [[-1.5, 0.2, -0.62], [-0.78, 1.45, -0.1], 'window'],
   // Nobody climbs onto an old man's lap. He looks up when somebody wants something.
-  [[1.45, 0, 0.1], [2.4, 1.45, 1.15], false],
-] as [P3, P3, string | false][]).map(([low, high, lean]) => ({ box: new Box3(new Vector3(...low), new Vector3(...high)), lean }));
+  [[1.45, 0, 0.1], [2.4, 1.45, 1.15], 'man'],
+] as [P3, P3, What][]).map(([low, high, what]) => ({ box: new Box3(new Vector3(...low), new Vector3(...high)), what }));
+/** Where that brings one. */
+const LEANS: Readonly<Record<What, string | false>> = { bay: DOCK.id, window: WINDOW.id, man: false, bonnet: false };
+
+/** Windows and roof, which lean in on all sides. A box round them would hold a lot of air, and whoever is behind that. Sides that look out, as x, y, z, and a point on each. */
+const HOUSE: readonly Plane[] = ([
+  [[0, 0.42, -0.5], [0, 0.93, -0.7]], [[0, 0.34, 1], [0, 1.05, 1.12]], [[1, 0.3, 0], [0.76, 1, 0]], [[-1, 0.3, 0], [-0.77, 1, 0]],
+  [[0, 1, 0], [0, 1.46, 0]], [[0, -1, 0], [0, 0.85, 0]],
+] as [P3, P3][]).map(([out, on]) => new Plane().setFromNormalAndCoplanarPoint(new Vector3(...out).normalize(), new Vector3(...on)));
+
+/** Where a ray enters something that has these sides, or null. */
+function enters(ray: Ray, sides: readonly Plane[]): Vector3 | null {
+  let [from, to] = [0, Infinity];
+  for (const side of sides) {
+    const [off, along] = [side.distanceToPoint(ray.origin), side.normal.dot(ray.direction)];
+    if (Math.abs(along) < 1e-9) {
+      if (off > 0) return null;
+    } else if (along < 0) from = Math.max(from, -off / along);
+    else to = Math.min(to, -off / along);
+  }
+  return from < to ? ray.at(from, new Vector3()) : null;
+}
 
 /** The open bonnet: a tilted sheet as thick as its frame. A box that stands upright would hold a lot of air, and whoever is behind that. */
 const LID = new Box3(new Vector3(-0.695, -0.045, -0.6), new Vector3(0.695, 0.055, 0.595));
 const LID_AT = new Matrix4().makeRotationX(0.92).setPosition(0, 1.377, -1.04);
 const TO_LID = LID_AT.clone().invert();
-
-function onBonnet(ray: Ray): Vector3 | null {
-  return ray.clone().applyMatrix4(TO_LID).intersectBox(LID, new Vector3())?.applyMatrix4(LID_AT) ?? null;
-}
+/** So much of it is its front edge, for whoever wants to pull it down. */
+const EDGE = -0.22;
 
 /** What somebody means who looks or clicks there. */
-export function meant(ray: Ray): Aim | null {
-  let best: { far: number; aim: Aim } | null = null;
-  const offer = (point: Vector3 | null, lean: string | false): void => {
+export function meant(ray: Ray, sheet: Sheet = 'lean'): Meant | null {
+  let best: { far: number; aim: Meant } | null = null;
+  const offer = (point: Vector3 | null, what: What): void => {
     if (point === null) return;
     const far = point.distanceTo(ray.origin);
-    if (best === null || far < best.far) best = { far, aim: { point, lean } };
+    if (best === null || far < best.far) best = { far, aim: { point, what, lean: LEANS[what] } };
   };
-  for (const { box: where, lean } of MEANS) offer(ray.intersectBox(where, new Vector3()), lean);
-  offer(onBonnet(ray), DOCK.id);
-  return (best as { aim: Aim } | null)?.aim ?? null;
+  for (const { box: where, what } of MEANS) offer(ray.intersectBox(where, new Vector3()), what === 'bay' && sheet === 'shut' ? 'bonnet' : what);
+  offer(enters(ray, HOUSE), 'window');
+  const on = sheet === 'shut' ? null : ray.clone().applyMatrix4(TO_LID).intersectBox(LID, new Vector3());
+  if (on !== null) offer(on.clone().applyMatrix4(LID_AT), sheet === 'whole' || (sheet === 'edge' && on.z < EDGE) ? 'bonnet' : 'bay');
+  return (best as { aim: Meant } | null)?.aim ?? null;
 }

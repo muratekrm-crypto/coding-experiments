@@ -4,10 +4,12 @@
  * script in here and nothing that knows what would be right.
  *
  *     const scene = await OneBolt.build({ stage, input, controls, sound, foley, base, arrived });
- *     scene.begin(0);                                  // another car, with another slackness
+ *     scene.begin(1, scene.hour);                      // another car, with another plate and another trouble
  *     loop: scene.frame(dt); scene.step(dt); scene.view(dt);
+ *     scene.swing(true); scene.shut;                   // the bonnet is down, so somebody may want the car back
+ *     scene.leave(); loop: scene.away(dt);             // it is driven away, and one hears how
  */
-import { Mesh, Vector3 } from 'three';
+import { Mesh, Object3D, Vector3 } from 'three';
 import type { Ray } from 'three';
 import type { Foley } from '../../audio/foley.ts';
 import type { AudioGraph } from '../../audio/graph.ts';
@@ -30,14 +32,23 @@ import { Lint } from '../looks/motion/lint.ts';
 import { GLOWS } from '../render/craft.ts';
 import { DAYLIGHT } from '../render/daylight.ts';
 import type { Daylight } from '../render/daylight.ts';
+import type { Slots } from '../render/palette.ts';
 import type { Opening } from '../render/place.ts';
 import type { Stage } from '../render/stage.ts';
 import { Cab } from './onebolt/cab.ts';
 import { Cabin } from './onebolt/cabin.ts';
 import type { Switch } from './onebolt/cab.ts';
-import { CAR, contentFor, newGame } from './onebolt/car.ts';
+import { CAR, callerOf, contentFor, newGame } from './onebolt/car.ts';
+import type { Caller, Hour } from './onebolt/car.ts';
+import { Clearing } from './onebolt/clearing.ts';
+import { Leaving } from './onebolt/leaving.ts';
+import type { Farewell } from './onebolt/leaving.ts';
+import { LID_NODES, Lid } from './onebolt/lid.ts';
 import { Listener } from './onebolt/listener.ts';
-import { BLOCKS, DOCKS, FLOOR, MAN, START, WINDOW, meant } from './onebolt/places.ts';
+import type { Verdict } from './onebolt/listener.ts';
+import { MAN, NOSE, START, WINDOW, WORLDS, meant } from './onebolt/places.ts';
+import type { Meant, Sheet } from './onebolt/places.ts';
+import { PLATE_NODES, Plates } from './onebolt/plates.ts';
 import { Running } from './onebolt/running.ts';
 import { Sabri } from './onebolt/sabri.ts';
 import { facing } from './onebolt/facing.ts';
@@ -49,9 +60,16 @@ type P3 = readonly [number, number, number];
 const LAMP_AT = [0.552, 0.65, -1.842] as const;
 const TAIL_AT = [0.67, 0.67, 1.9] as const;
 /** What the packs of the hands are called. */
-const PACKS = ['keklik_bay', 'keklik_body', 'hand_first', 'keklik_first'] as const;
+const PACKS = ['keklik_bay', 'keklik_body', 'hand_first', 'keklik_first', 'plates'] as const;
+/** Front edge of the bonnet when it is down, and where the stay hooks into it. */
+const LATCH = [0, 0.93, -1.86] as const;
+const STAY = [0.6, 0.95, -1.4] as const;
 /** Seconds somebody may stand about before he shows them what to do, and before he does it once more. */
 const HINTS = [4.6, 20] as const;
+/** And with nothing left to be heard, before he shows them a lid: at first, and then again. */
+const LIDS = [1.2, 24, 40] as const;
+/** So tight a nut has to be for him to call it done. */
+const DONE = 0.6;
 const MORNING: Daylight = DAYLIGHT.morning;
 /** Haze of a metre of air above the yard, nearly twenty times what this morning has elsewhere. */
 const MIST = { value: 0.09 };
@@ -71,12 +89,17 @@ export interface SceneKit {
 /** What the view keeps of itself in a save. */
 interface Place {
   nth: number;
+  /** The bonnet is down, and how the engine sounded since anything was moved. */
+  shut: boolean;
+  heard: Verdict | null;
   dock: string | null;
   x: number;
   z: number;
   yaw: number;
   pitch: number;
 }
+
+const HEARD: ReadonlySet<Verdict> = new Set(['quiet', 'chirps', 'squeals', 'whines', 'eased']);
 
 /** `bolt.turned alt_arm 0.94` */
 function inShort(event: GameEvent): string {
@@ -90,6 +113,7 @@ export class OneBolt {
   readonly sabri: Sabri;
   readonly ear = new Listener();
   readonly machine: CarMachine;
+  readonly lid: Lid;
   /** The how manieth car this is. */
   nth = 0;
   /** What the rules gave off in the last frame. */
@@ -110,13 +134,23 @@ export class OneBolt {
   readonly #room: Surroundings;
   readonly #street: Street;
   readonly #lamps: { readonly head: (much: number) => void; readonly tail: (much: number) => void };
+  readonly #clearing: Clearing;
+  readonly #plates: Plates;
+  /** Colours of whatever isn't painted anew for each car. */
+  readonly #slots: Slots;
+  /** Somebody has a hand on the bonnet, and waits until nothing lies in its way. */
+  #falls = false;
+  /** How long there has been nothing left to be heard, and how often he has shown a lid since. */
+  #ripe = { time: 0, signs: 0, still: 0 };
+  /** How it sounded since something was moved last. */
+  #heard: Verdict | null = null;
+  /** The car on its way, while the shutter is down. */
+  #leaving: Leaving | null = null;
   #walked = 0;
   #foot = 0;
   /** Where one stood a moment ago, and whether Sabri has already said something about a loose bolt. */
   #stood: string | null = null;
   #coughed = false;
-  /** Somebody has done something here, and it doesn't matter what. */
-  #touched = false;
   /** Where everything stood that has to do with the belt, as one number, and how much of what the hands did he has seen. */
   #stands = NaN;
   #seen = 0;
@@ -128,7 +162,7 @@ export class OneBolt {
     const shares = { set: 0, packs: 0, look: 0 };
     const tell = () => arrived(shares.set * 0.45 + shares.packs * 0.35 + shares.look * 0.2);
     let here = 0;
-    const [set, [bay, body, hand, first]] = await Promise.all([
+    const [set, [bay, body, hand, first, plates]] = await Promise.all([
       buildSet(stage, { arrived: (share) => { shares.set = share; tell(); } }),
       Promise.all(PACKS.map((name) => loadModel(`${base}assets/packs/${name}.wasm`).then((model) => {
         shares.packs = ++here / PACKS.length;
@@ -137,10 +171,10 @@ export class OneBolt {
       }))),
       stage.load().then(() => { shares.look = 1; tell(); }),
     ]);
-    return new OneBolt(kit, set, { bay: bay!, body: body!, hand: hand! }, first!);
+    return new OneBolt(kit, set, { bay: bay!, body: body!, hand: hand! }, first!, plates!);
   }
 
-  private constructor(kit: SceneKit, set: CornerSet, packs: ConstructorParameters<typeof Hands>[0]['packs'], first: Model) {
+  private constructor(kit: SceneKit, set: CornerSet, packs: ConstructorParameters<typeof Hands>[0]['packs'], first: Model, plates: Model) {
     const { stage, input, controls, sound, foley } = kit;
     this.#kit = kit;
     this.#set = set;
@@ -155,25 +189,38 @@ export class OneBolt {
     const { yaw, pitch } = aimAt(START.at, START.to);
     this.player = new Player({
       input, settings: controls, camera: stage.camera,
-      world: { floor: FLOOR, docks: DOCKS, blocks: BLOCKS, start: { x: START.at[0], z: START.at[2], yaw, pitch } },
-      aim: meant,
+      world: { ...WORLDS.open, start: { x: START.at[0], z: START.at[2], yaw, pitch } },
+      aim: (ray) => this.#means(ray),
       onAct: (ray) => this.#act(ray),
     });
     // The driver got out and left the door open, with the window wound down. That is how one gets at the key.
+    const leave = new Set(['glass_fl', 'cabin', ...PLATE_NODES]);
     this.hands = new Hands({
       stage, packs, player: this.player, foley, machine: this.machine,
-      leave: new Set(['glass_fl', 'cabin']), shut: ['door:fr', 'door:rl', 'door:rr', 'door:boot'],
+      leave, shut: ['door:fr', 'door:rl', 'door:rr', 'door:boot'], apart: LID_NODES,
     });
-    this.#running = new Running(this.hands.bay, this.hands.belting.belt, packs.bay);
-    stage.shades.add({ object: this.hands.bay.dish, at: [0, 0.6 - this.hands.bay.dish.position.y, 0.05 - this.hands.bay.dish.position.z], half: [0.36, 0, 1.44], radius: 0.46, strength: 0.96 });
+    const { bay } = this.hands;
+    this.lid = new Lid(stage, packs.body, bay.paint, {
+      latch: () => foley.bonnet.latch(LATCH), lift: (speed) => foley.bonnet.lift(speed, LATCH),
+      stay: () => foley.bonnet.stay(STAY), drop: (height) => foley.bonnet.drop(height, LATCH),
+    }, leave);
+    this.#plates = new Plates(stage, plates, packs.body);
+    this.#slots = { ...packs.bay.pack.slots, ...packs.body.pack.slots };
+    this.#running = new Running(bay, this.hands.belting.belt, packs.bay);
+    // What the car keeps away from the floor under it.
+    const under = new Object3D();
+    stage.scene.add(under);
+    stage.shades.add({ object: under, at: [0, 0.6, 0.05], half: [0.36, 0, 1.44], radius: 0.46, strength: 0.96 });
     this.#cab = new Cab(stage);
     this.#cabin = new Cabin(stage, first);
+    this.#dress();
     this.#water = new Water(stage, this.hands, this.player, foley, {
       wet: () => {
         this.game.dispatch({ type: 'car.splash', car: CAR, by: 'you', region: 'belt', amount: 0.4 });
         this.done();
       },
     });
+    this.#clearing = new Clearing([bay.dish, this.#water.object, bay.cloth]);
     this.#lamps = { head: this.#bulbs(LAMP_AT, -1, 'glow_warm', 0.082), tail: this.#bulbs(TAIL_AT, 1, 'glow_red', 0.03) };
     this.sabri = new Sabri(set.sabri, set.tea, sound);
     beWary(this.hands, this.player, () => this.signals.rpm > 60, () => this.sabri.tut());
@@ -226,25 +273,120 @@ export class OneBolt {
   get under(): 'lean' | 'hand' | Switch | null {
     const { player, hands } = this;
     const ray = player.pointer.ray();
-    if (player.rig.dock === null) {
-      const aim = meant(ray);
+    const dock = player.rig.dock?.id;
+    if (dock === WINDOW.id) return this.#cab.under(ray);
+    if (dock !== DOCK.id) {
+      const aim = this.#means(ray);
       return aim === null ? null : aim.lean === false ? 'hand' : 'lean';
     }
-    if (player.rig.dock.id === WINDOW.id) return this.#cab.under(ray);
-    if (player.rig.dock.id !== DOCK.id) return null;
     return this.#water.under(ray) || hands.ways.under(ray) !== null || hands.belting.meant({ ray }) !== null ? 'hand' : null;
   }
 
+  /** What a click there would be for. While the bonnet is moving nothing is for anything. */
+  #means(ray: Ray): Meant | null {
+    return this.lid.moves || this.#falls ? null : meant(ray, this.#sheet);
+  }
+
+  get #sheet(): Sheet {
+    if (this.lid.shut) return 'shut';
+    if (this.#fine) return 'whole';
+    return this.#worked && this.#heard !== null && this.#together ? 'edge' : 'lean';
+  }
+
   #act(ray: Ray): void {
-    const { dock } = this.player.rig;
+    const { player } = this;
+    const { dock } = player.rig;
     if (dock?.id === WINDOW.id) {
       const what = this.#cab.under(ray);
       if (what !== null) this.use(what);
-    } else if (dock?.id === DOCK.id) this.#touch(ray);
-    else if (meant(ray)?.lean === false) {
-      this.#lost.time = 0;
-      this.sabri.asked(!this.#touched);
+      return;
     }
+    if (dock?.id === DOCK.id) return this.#touch(ray);
+    const aim = this.#means(ray);
+    if (aim === null) return;
+    if (aim.what === 'man') {
+      this.#lost.time = 0;
+      this.sabri.asked(this.#next);
+    } else if (aim.what === 'bonnet') this.swing(!this.lid.shut);
+    // From one place to another without a step back in between.
+    else if (typeof aim.lean === 'string') player.goTo(aim.lean);
+  }
+
+  // ---- What there is left to do ---------------------------------------------------------------------
+
+  /** Somebody has turned or moved something in there, today or before the game was saved. */
+  get #worked(): boolean {
+    return this.#car.log.some(({ by, act }) => by === 'you' && /^(bolt|part)\./.test(act));
+  }
+
+  /** Everything is where it belongs, and nothing in the way of the bonnet but a dish and a cloth. */
+  get #together(): boolean {
+    return this.machine.part('alternator').fitted && this.machine.part('belt').fitted;
+  }
+
+  /** So it sounded, and it is done up as well. */
+  get #fine(): boolean {
+    const { machine } = this;
+    return (this.#heard === 'quiet' || this.#heard === 'eased') && this.#worked && this.#together
+      && Math.min(machine.bolt('alt_arm').turn, machine.bolt('alt_pivot').turn) > DONE;
+  }
+
+  /** What somebody who asks him with a finger gets to see. */
+  get #next(): 'start' | 'shut' | null {
+    if (this.lid.shut) return null;
+    if (this.#fine) return 'shut';
+    return this.#heard === null && !this.turns ? 'start' : null;
+  }
+
+  /** The bonnet is down and everybody has had a look at it. */
+  get shut(): boolean {
+    return this.lid.shut && this.#ripe.still > 1.4;
+  }
+
+  /** Seconds there has been nothing left to be heard while the bonnet still stands open. */
+  get waits(): number {
+    return this.lid.shut || this.lid.moves || this.#falls ? 0 : this.#ripe.time;
+  }
+
+  /** Shuts the bonnet, or lifts it. */
+  swing(down: boolean): void {
+    if (this.lid.moves || this.#falls || this.lid.shut === down || (down && !this.#together)) return;
+    this.note(down ? 'bonnet shut' : 'bonnet lifted');
+    this.player.change(down ? WORLDS.shut : WORLDS.open);
+    if (down) {
+      this.hands.belting.letGo();
+      this.player.goTo(NOSE.id);
+      this.#clearing.go(true);
+      this.#falls = true;
+    } else this.lid.go(false);
+  }
+
+  #swings(dt: number): void {
+    this.#clearing.step(dt);
+    if (this.#falls && this.#clearing.left < 0.14) {
+      this.#falls = false;
+      this.lid.go(true);
+    }
+    this.#ripe.still += dt;
+    if (!this.lid.step(dt)) return;
+    this.#ripe.still = 0;
+    this.#kit.stage.touch();
+    if (this.lid.shut) this.sabri.judges(this.#fine);
+    else {
+      this.#clearing.go(false);
+      if (this.player.rig.dock?.id === NOSE.id) this.player.goTo(DOCK.id);
+    }
+    this.done();
+  }
+
+  /** As it was before anybody looked. */
+  #lies(shut: boolean): void {
+    this.#falls = false;
+    this.lid.go(shut, true);
+    this.#clearing.go(shut, true);
+    this.#ripe = { time: 0, signs: 0, still: 9 };
+    this.player.change(shut ? WORLDS.shut : WORLDS.open);
+    this.#kit.stage.touch();
   }
 
   /** Nothing in the bay takes a press in silence. */
@@ -257,7 +399,6 @@ export class OneBolt {
   }
 
   use(what: Switch): void {
-    this.#touched = true;
     const { controls, running, wheel } = this.#car.live;
     const { foley } = this.#kit;
     const at = this.#cab.point(what).toArray();
@@ -275,10 +416,17 @@ export class OneBolt {
 
   // ---- Another car, or an old one -----------------------------------------------------------------
 
-  begin(nth: number): void {
+  /** `after`: when the last one left. */
+  begin(nth: number, after?: Hour): void {
     this.nth = nth;
     this.note(`car ${nth}`);
-    this.#become(newGame(nth));
+    this.#leaving = null;
+    this.#voice.stand([0, 0, 0]);
+    this.player.leave();
+    this.#become(newGame(nth, after));
+    this.#heard = null;
+    this.#lies(false);
+    this.#dress();
     this.sabri.forget();
   }
 
@@ -286,9 +434,66 @@ export class OneBolt {
     this.machine.game = game;
     this.machine.said.length = 0;
     this.signals = signals(this.#run);
-    this.#touched = this.#car.log.some(({ by }) => by === 'you');
     this.#stands = NaN;
     this.hands.recall();
+  }
+
+  /** Whose car it is. */
+  get caller(): Caller {
+    return callerOf(this.nth);
+  }
+
+  get hour(): Hour {
+    const { day, minute } = this.game.state.clock;
+    return { day, minute };
+  }
+
+  /** Plate and paint of the car that is in. */
+  #dress(): void {
+    const { plate, paint } = this.caller;
+    this.#plates.words = plate;
+    const slots = { ...this.#slots, paint_a: paint };
+    this.hands.bay.paint.slots = slots;
+    this.#cabin.paint.slots = slots;
+    this.#kit.stage.touch();
+  }
+
+  // ---- Off it goes -------------------------------------------------------------------------------------
+
+  /**
+   * Somebody gets in and drives it home. What is in the shop stays there until another car comes: this
+   * is a second one, made of its state, so that whatever is saved meanwhile is still at its place.
+   */
+  leave(): void {
+    this.hands.belting.letGo();
+    this.#leaving = new Leaving(contentFor(this.nth), this.game.save(), this.#kit.foley);
+  }
+
+  /** Somebody pours a second glass and stirs it, so many seconds after he has begun. */
+  tea(t: number): void {
+    const { tea } = this.#kit.foley;
+    const at = [SABRI.at[0] + 0.3, 0.55, SABRI.at[2] - 0.35] as const;
+    if (t > 0.6 && t < 3.1) tea.pour(0.28 * Math.min(1, (t - 0.6) * 5, (3.1 - t) * 5), 0.15 + ((t - 0.6) / 2.5) * 0.75, at);
+    if (t > 4 && t < 6.4) tea.stir(0.8, at);
+  }
+
+  /** What one has heard of the car that is on its way. */
+  get parting(): Farewell | null {
+    return this.#leaving?.told ?? null;
+  }
+
+  /** Every frame of that, behind the shutter. */
+  away(dt: number): Leaving | null {
+    const car = this.#leaving;
+    if (car === null) return null;
+    car.step(dt);
+    const eye = this.player.rig.eye.toArray();
+    this.#voice.stand(car.at, car.turn);
+    this.#voice.hear(car.signals, eye, { hood: 0 });
+    this.signals = car.signals;
+    this.sabri.step(dt, car.ear, car.signals);
+    this.#air(dt);
+    return car;
   }
 
   save(): string {
@@ -312,18 +517,22 @@ export class OneBolt {
   place(): Place {
     const { rig } = this.player;
     const { x, z } = rig.walker.body;
-    return { nth: this.nth, dock: rig.dock?.id ?? null, x, z, yaw: rig.look.yaw, pitch: rig.look.pitch };
+    const shut = this.lid.shut || this.#falls || (this.lid.moves && this.lid.down);
+    return { nth: this.nth, shut, heard: this.#heard, dock: rig.dock?.id ?? null, x, z, yaw: rig.look.yaw, pitch: rig.look.pitch };
   }
 
   /** Puts the player where a save says, or at the beginning. */
   stand(kept: unknown): void {
     const { yaw, pitch } = aimAt(START.at, START.to);
-    const first: Place = { nth: this.nth, dock: null, x: START.at[0], z: START.at[2], yaw, pitch };
+    const first: Place = { nth: this.nth, shut: false, heard: null, dock: null, x: START.at[0], z: START.at[2], yaw, pitch };
     const given = (typeof kept === 'object' && kept !== null ? kept : {}) as Partial<Place>;
     const of = (name: 'nth' | 'x' | 'z' | 'yaw' | 'pitch') => (Number.isFinite(given[name]) ? given[name] as number : first[name]);
     this.nth = of('nth');
+    this.#heard = HEARD.has(given.heard as Verdict) ? given.heard as Verdict : null;
+    this.#dress();
     const { player, player: { rig } } = this;
     player.leave();
+    this.#lies(given.shut === true);
     rig.walker.put(of('x'), of('z'));
     Object.assign(rig.look, { yaw: of('yaw'), pitch: of('pitch') });
     if (typeof given.dock === 'string') player.goTo(given.dock);
@@ -381,10 +590,12 @@ export class OneBolt {
     }
     this.game.drain();
     this.#watches();
+    this.#swings(dt);
     this.sabri.step(dt, this.ear, now);
     this.#lint.pass(dt);
     this.#forgets();
     this.#dawdles(dt);
+    this.#mentions(dt);
 
     this.#lamps.head(now.lamps.head * 9);
     this.#lamps.tail(now.lamps.head * 3);
@@ -398,7 +609,7 @@ export class OneBolt {
       foley.step('concrete', 0.4, [eye[0] + (this.#foot - 0.5) * 0.2, 0.05, eye[2]]);
     }
     this.#air(dt);
-    this.#voice.hear(now, eye, { hood: 1 });
+    this.#voice.hear(now, eye, { hood: Math.min(1, this.lid.sheet) });
   }
 
   /** What an old man sees of what goes on over there: that something was moved, and that a thread is about to go or has gone. */
@@ -406,11 +617,14 @@ export class OneBolt {
     const { machine, hands: { work: { notes } } } = this;
     const [belt, alternator] = [machine.part('belt'), machine.part('alternator')];
     const stands = [Number(belt.fitted), Number(alternator.fitted), alternator.adjust, machine.bolt('alt_arm').turn, machine.bolt('alt_pivot').turn].reduce((sum, one) => sum * 7 + one, 0);
-    if (Math.abs(stands - this.#stands) > 1e-6) this.ear.touch();
+    if (Math.abs(stands - this.#stands) > 1e-6) {
+      this.ear.touch();
+      this.#heard = null;
+    }
     this.#stands = stands;
+    if (this.ear.runs > 0 && this.ear.verdict !== 'wait') this.#heard = this.ear.verdict;
     for (; this.#seen < notes.length; this.#seen++) {
       const { what } = notes[this.#seen]!;
-      this.#touched = true;
       if (what === 'last') this.sabri.tut(true);
       else if (what === 'strip') this.sabri.wince();
     }
@@ -444,6 +658,21 @@ export class OneBolt {
     lost.hints--;
     lost.time = 0;
     this.sabri.show();
+  }
+
+  /** With nothing left to be heard he shows what comes next. Whoever has their head in the engine can't see him, so he waits. */
+  #mentions(dt: number): void {
+    const ripe = this.#ripe;
+    if (this.lid.shut || this.lid.moves || this.#falls || !this.#fine) {
+      Object.assign(ripe, { time: 0, signs: 0 });
+      return;
+    }
+    if (this.player.rig.dock?.id === DOCK.id || this.sabri.mood !== 'calm') return;
+    ripe.time += dt;
+    const due = LIDS.slice(0, ripe.signs + 1).reduce<number>((sum, one) => sum + one, 0);
+    if (ripe.signs >= LIDS.length || ripe.time < due) return;
+    ripe.signs++;
+    this.sabri.shut();
   }
 
   readonly #ahead = new Vector3();
@@ -487,6 +716,8 @@ export class OneBolt {
   point(name: string): Vector3 | null {
     if (name === 'key' || name === 'lights') return this.#cab.point(name);
     if (name === 'front') return new Vector3(0, 0.75, -1.9);
+    // Its front edge, wherever that is just now: that is where a hand goes.
+    if (name === 'bonnet') return this.lid.edge.getWorldPosition(new Vector3());
     if (name === 'window') return new Vector3(-0.8, 1.1, 0.1);
     if (name === 'water') return this.#water.object.position.clone();
     if (name === 'sabri') return new Vector3(...SABRI.at).setY(0.95);

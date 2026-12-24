@@ -56,6 +56,7 @@ export function handles(app: App): void {
         slips: app.ui.notices.shown.map(({ text }) => text), at: { ...player.rig.walker.body }, yaw: player.rig.look.yaw, pitch: player.rig.look.pitch,
         programs: app.picture.stage.renderer.info.programs?.length ?? 0,
         wet: scene.game.state.cars['keklik']!.grime['belt']?.wet ?? 0,
+        bonnet: scene.lid.sheet, shut: scene.shut, plate: scene.caller.plate, minute: scene.hour.minute, parting: scene.parting,
       };
     },
     text: () => {
@@ -89,13 +90,26 @@ export function handles(app: App): void {
       })(name);
     },
     send: (command) => {
-      const { free, title, use, tension } = command as { free?: boolean; title?: boolean; use?: 'key' | 'lights'; tension?: number };
+      const { free, title, use, tension, car, bonnet, sabri } = command as {
+        free?: boolean; title?: boolean; use?: 'key' | 'lights'; tension?: number;
+        /** Another one, by its number. */
+        car?: number;
+        bonnet?: 'up' | 'down';
+        /** What somebody who asks him with a finger gets to see. */
+        sabri?: 'start' | 'shut' | null;
+      };
       if (free === false) app.watching = false;
       // Enter goes to the first line on the shutter if it isn't there already, and Enter chooses it.
       if (title === false && app.ui.covered) {
         for (const type of ['keydown', 'keyup', 'keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'Enter', key: 'Enter' }));
       }
       if (use !== undefined) picture().scene.use(use);
+      if (car !== undefined) {
+        picture().scene.begin(car);
+        picture().scene.stand(undefined);
+      }
+      if (bonnet !== undefined) picture().scene.swing(bonnet === 'down');
+      if (sabri !== undefined) picture().scene.sabri.asked(sabri);
       if (tension !== undefined) {
         const { alternator, belt } = picture().scene.game.state.cars['keklik']!.parts;
         alternator!.adjust = tension + 1.5 * belt!.wear;

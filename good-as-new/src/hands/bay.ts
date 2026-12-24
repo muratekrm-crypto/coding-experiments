@@ -4,9 +4,11 @@
  */
 import { Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
+import type { SceneMaterial } from '../world/render/materials.ts';
 import { mergeStill } from '../world/render/merge.ts';
 import type { StillPart } from '../world/render/merge.ts';
 import { SHOWN_LATER } from '../world/render/model.ts';
+import { UNPAINTED } from '../world/render/palette.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { DISH_RADIUS } from './dish.ts';
 import type { Side } from './limb.ts';
@@ -138,14 +140,21 @@ export class Bay {
   readonly clothTop: number;
   /** What goes round with the engine about its own z axis, by its name in the pack. */
   readonly turning: ReadonlyMap<string, Object3D>;
+  /** What the car wears. Its `slots` paint it, and whatever else is made of this. */
+  readonly paint: SceneMaterial;
 
-  /** `leave` names what the scene draws itself, or not at all: a window that is wound down. `shut` names doors that stay shut. */
-  constructor(stage: Stage, bay: Model, body: Model, leave: ReadonlySet<string> = new Set(), shut: readonly string[] = []) {
+  /**
+   * `leave` names what isn't there, or what the scene draws itself: a window that is wound down. `shut`
+   * names doors that stay shut. `apart` names what the scene draws, with everything that hangs on it,
+   * because it moves: to the hands it is there all the same.
+   */
+  constructor(stage: Stage, bay: Model, body: Model, leave: ReadonlySet<string> = new Set(), shut: readonly string[] = [], apart: readonly string[] = []) {
     body.pose('open');
     for (const door of shut) body.rest(door);
     const { materials, book } = stage;
     const still = materials.set({ still: true });
     const own = materials.set();
+    this.paint = materials.set({ still: true, slots: { ...bay.pack.slots, ...body.pack.slots } });
     const mesh = (name: string, parts: readonly StillPart[], material = still): Mesh => {
       const one = new Mesh(mergeStill(parts, book), material);
       one.name = name;
@@ -166,8 +175,10 @@ export class Bay {
       solid.push(...bay.parts(names, null));
     }
     const shown = body.pack.nodes.map(({ name }) => name).filter((name) => !leave.has(name) && !SHOWN_LATER.test(name));
-    const car = [...rest.flatMap((name) => bay.parts(bay.below(name), null)), ...body.parts(shown, null)];
-    stage.join(mesh('car', car), { still: true, mirrored: true });
+    const swings = new Set(apart.flatMap((name) => body.below(name)));
+    const metal = [...rest.flatMap((name) => bay.parts(bay.below(name), null)), ...body.parts(shown.filter((name) => !swings.has(name)), null)];
+    const car = [...metal, ...body.parts(shown.filter((name) => swings.has(name)), null)];
+    stage.join(mesh('car', metal.map((part) => ({ ...part, slots: UNPAINTED })), this.paint), { still: true, mirrored: true });
     const glass = body.parts(shown, null, 'glass');
     stage.join(mesh('glass', glass, materials.glass({ tint: 0.2, clean: 0.6 })), { casts: false });
 

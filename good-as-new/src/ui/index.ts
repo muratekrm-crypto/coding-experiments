@@ -11,7 +11,7 @@ import type { Bindings } from '../input/bindings.ts';
 import type { ControlSettings } from '../input/settings.ts';
 import { moment, NOTICE, TWICE } from '../content/ui.ts';
 import { Cursor, cursorAddress } from './cursor.ts';
-import { Desk, h } from './desk.ts';
+import { Desk } from './desk.ts';
 import type { PaperSound } from './desk.ts';
 import type { GameCursor } from './finger.ts';
 import { colourSheet } from './look/colours.ts';
@@ -35,10 +35,11 @@ import { verdict } from './papers/verdict.ts';
 import type { Card, CardOptions } from './papers/verdict.ts';
 import { ComplaintsScreen } from './screens/complaints.ts';
 import { DrawerScreen } from './screens/drawer.ts';
+import { FarewellScreen } from './screens/farewell.ts';
+import type { FarewellOptions } from './screens/farewell.ts';
 import { LoadingScreen } from './screens/loading.ts';
 import { PauseScreen } from './screens/pause.ts';
 import { SettingsScreen } from './screens/settings.ts';
-import { Shutter } from './screens/shutter.ts';
 import type { TabName } from './screens/settings.ts';
 import { TitleScreen } from './screens/title.ts';
 import { mayBegin, mayLeave, openFolder, Twice } from './saving.ts';
@@ -101,7 +102,7 @@ export class Ui {
   #complaint: ComplaintsScreen | null = null;
   /** Kept until the page is closed, so that nobody has to write it twice. */
   readonly #written = { text: '' };
-  #between = false;
+  #farewell: FarewellScreen | null = null;
   #playing = false;
   readonly #off: (() => void)[] = [];
 
@@ -150,12 +151,13 @@ export class Ui {
     this.#loading?.frame(dt);
     this.#title?.draw();
     this.#pause?.draw();
+    this.#farewell?.draw();
     this.#cursor.show(this.desk.finger.own);
   }
 
   /** Whether a screen covers the game. The clock of the shop stands still then. */
   get covered(): boolean {
-    return this.#title !== null || this.#pause !== null || this.#drawer !== null || this.#chart !== null || this.#loading !== null || this.#complaint !== null || this.#between;
+    return this.#title !== null || this.#pause !== null || this.#drawer !== null || this.#chart !== null || this.#loading !== null || this.#complaint !== null || this.#farewell !== null;
   }
 
   #cover(): void {
@@ -231,8 +233,8 @@ export class Ui {
     this.#cover();
   }
 
-  /** Shows the title, with the last game to go on with. */
-  async title(): Promise<void> {
+  /** Shows the title, with the last game to go on with. `rising`: from the floor, because the shutter was down. */
+  async title(rising = false): Promise<void> {
     const { saves, game, more } = this.#options;
     this.#playing = false;
     const entries = await saves.list();
@@ -240,7 +242,7 @@ export class Ui {
     const stuck = last === undefined && entries.some(({ is }) => is === 'unknown');
     this.#title?.remove();
     this.#title = new TitleScreen(this.desk, {
-      last: last === undefined ? null : moment(last.save!), stuck, opening: this.#loading !== null, more: more ?? null,
+      last: last === undefined ? null : moment(last.save!), stuck, opening: this.#loading !== null || rising, more: more ?? null,
       goOn: () => void this.#open(last?.slot ?? 'auto'),
       begin: () => void this.#once(async () => {
         if (!(await mayBegin(saves, this.#asks))) return;
@@ -308,21 +310,29 @@ export class Ui {
     this.#cover();
   }
 
-  /** The shutter comes down, behind it the shop becomes another one, and it goes up again. */
-  between(work: () => void): void {
-    if (this.covered) return;
-    this.#between = true;
+  /** The shutter comes down behind a car that has been given back. `next` and `enough` find it still down, and `parted` lifts it. */
+  farewell(options: FarewellOptions): FarewellScreen | null {
+    if (this.covered || !this.#playing) return null;
+    this.notices.take('give');
+    this.#farewell = new FarewellScreen(this.desk, options);
     this.#cover();
-    const screen = h('div.screen');
-    const shutter = new Shutter(this.desk, { down: 1 });
-    screen.append(shutter.element);
-    this.desk.screens.prepend(screen);
-    shutter.down(() => {
-      work();
-      this.#between = false;
+    return this.#farewell;
+  }
+
+  /** Up it goes, and whatever is in the shop now is there. Or the day is over, and the title is painted on it. */
+  async parted(day: 'goes on' | 'ends'): Promise<void> {
+    const screen = this.#farewell;
+    if (screen === null) return;
+    if (day === 'goes on') {
+      this.#farewell = null;
       this.#cover();
-      shutter.up(() => screen.remove());
-    });
+      screen.up();
+      return;
+    }
+    await this.title(true);
+    this.#farewell = null;
+    screen.remove();
+    this.#cover();
   }
 
   complain(page: Page): void {

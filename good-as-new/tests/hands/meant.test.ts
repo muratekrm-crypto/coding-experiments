@@ -31,7 +31,8 @@ async function shop() {
   const parts = (model: Model, which: readonly string[]) => new Mesh(mergeStill(model.parts(which, null), book), material);
   const bonnet = parts(body!, lid);
   const panes = new Mesh(mergeStill(body!.parts(names, null, 'glass'), book), material);
-  const car = [bonnet, parts(body!, names), panes, parts(bay!, bay!.pack.nodes.map(({ name }) => name))];
+  const rest = parts(body!, names);
+  const car = [bonnet, rest, panes, parts(bay!, bay!.pack.nodes.map(({ name }) => name))];
   const materials = new Proxy({}, { get: () => () => material }) as Materials;
   const sabri = new Models(materials, book).of(await pack('sabri_first')).make();
   sabri.position.set(...SABRI.at);
@@ -49,7 +50,9 @@ async function shop() {
     return found;
   };
   const him = ['head', 'cardigan', 'overalls'].flatMap((name) => corners(sabri.meshOf(name)!, 97)).filter(({ y }) => y > 0.7);
-  return { car, bonnet, him, sheet: corners(bonnet, 61) };
+  // Doors, roof and glass, but neither wheels nor what is under the car.
+  const cabin = corners(rest, 211).concat(corners(panes, 37)).filter(({ y, z }) => y > 0.4 && z > -0.3 && z < 1.5);
+  return { car, bonnet, him, sheet: corners(bonnet, 61), cabin };
 }
 
 /** Where one can stand, all over the floor. */
@@ -63,10 +66,10 @@ function* places(): Generator<Vector3> {
 }
 
 describe('what is meant', { skip }, () => {
-  test('wherever one sees the old man, a click means him, and wherever one sees the bonnet, the engine', async () => {
-    const { car, bonnet, him, sheet } = await shop();
+  test('wherever one sees the old man, a click means him, on the bonnet the engine, and behind it the seat', async () => {
+    const { car, bonnet, him, sheet, cabin } = await shop();
     const caster = new Raycaster();
-    let [clicks, lids] = [0, 0];
+    let [clicks, lids, seats] = [0, 0, 0];
     for (const eye of places()) {
       const from = eye.toArray().map((x) => x.toFixed(2)).join();
       const first = (way: Vector3, far: number) => {
@@ -89,8 +92,18 @@ describe('what is meant', { skip }, () => {
         // Whoever sees its hinge through the driver's window is at the window already.
         assert.ok(lean === DOCK.id || (eye.z > -0.7 && lean === WINDOW.id), `from ${from} to the bonnet at ${at.toArray().map((x) => x.toFixed(2))}`);
       }
+      for (const at of cabin) {
+        const way = at.clone().sub(eye).normalize();
+        caster.set(eye, way);
+        caster.far = 9;
+        const [hit] = caster.intersectObjects(car, false);
+        // Only what is seen from outside, and not by looking through the open bay.
+        if (hit === undefined || hit.object === bonnet || hit.point.distanceTo(at) > 0.03) continue;
+        seats++;
+        assert.equal(meant(new Ray(eye, way))?.lean, WINDOW.id, `from ${from} to the cabin at ${at.toArray().map((x) => x.toFixed(2))}`);
+      }
     }
-    assert.ok(clicks > 200 && lids > 200, `${clicks} and ${lids}`);
+    assert.ok(clicks > 200 && lids > 200 && seats > 200, `${clicks}, ${lids} and ${seats}`);
     for (const eye of [new Vector3(-1.7, 1.61, 0.6), new Vector3(-1.6, 1.61, -1), new Vector3(...START.at)]) {
       const way = new Vector3(-0.8, 1.1, 0.1).sub(eye).normalize();
       assert.equal(meant(new Ray(eye, way))?.lean, WINDOW.id);

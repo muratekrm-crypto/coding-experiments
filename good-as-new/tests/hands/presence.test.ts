@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { Vector3 } from 'three';
-import { BLOCKS, DOCKS, FLOOR, START, WINDOW } from '../../src/world/scenes/onebolt/places.ts';
+import { START, WINDOW, WORLDS } from '../../src/world/scenes/onebolt/places.ts';
 import { person } from './person.ts';
 import { missing, rig } from './rig.ts';
 
@@ -12,7 +12,7 @@ const skip = missing.length > 0 && `needs ${missing.join(', ')}`;
 async function visitor() {
   const r = await rig('pull');
   const { player, player: { rig: eye }, hands: { work }, camera } = r;
-  player.change({ floor: FLOOR, docks: DOCKS, blocks: BLOCKS });
+  player.change(WORLDS.open);
   /** What is wrong with the picture, and what was to be seen of the hands in it. */
   const wrong: string[] = [];
   const frames: { way: number | null; dock: string | null; left: Vector3 | null; right: Vector3 | null }[] = [];
