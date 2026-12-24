@@ -8,12 +8,12 @@ import type { Foley } from '../audio/foley.ts';
 import { CRAFT_NAMES } from '../world/render/craft.ts';
 import type { CraftName } from '../world/render/craft.ts';
 import { palmAt } from './arm.ts';
-import { AHEAD, EYE, RIGHT } from './bay.ts';
-import type { Bay } from './bay.ts';
+import type { Bench } from './bay.ts';
 import { FINGER, TIP } from './holds.ts';
 import type { Goal, Job } from './job.ts';
 import type { Side } from './limb.ts';
 import { reachFor } from './reach.ts';
+import { AHEAD, RIGHT, STAND, asSeen } from './stand.ts';
 import type { Work } from './work.ts';
 
 type Stuff = Parameters<Foley['knock']>[0];
@@ -27,7 +27,9 @@ const STUFF: Readonly<Partial<Record<CraftName, Stuff>>> = {
 const FORCE: Readonly<Partial<Record<Stuff, number>>> = { rubber: 0.5, cloth: 0.55, plastic: 0.34, wood: 0.3 };
 
 /** The way the back of a hand faces that stretches out a finger. */
-export const BACK = new Vector3(-0.1, 0.8, 0.6);
+export const BACK = asSeen(-0.1, 0.8, 0.6);
+/** The same for a left one. */
+const OTHER = asSeen(0.1, 0.8, 0.6);
 /** Metres in front of a thing where the finger stops first. */
 const BEFORE = 0.035;
 /** Seconds for the ways there, and on it. */
@@ -50,7 +52,7 @@ function first(ray: Ray, objects: readonly Object3D[]): { far: number; stuff: St
  * Where a finger would get into something that goes round, or null. A fan has gaps between its blades
  * only as long as it stands: while the engine runs, all of it is one disc.
  */
-export function whirl(bay: Bay, ray: Ray): Vector3 | null {
+export function whirl(bay: Bench, ray: Ray): Vector3 | null {
   let best: { far: number; at: Vector3 } | null = null;
   for (const wheel of bay.turning.values()) {
     const { geometry } = wheel as Mesh;
@@ -75,8 +77,8 @@ export function whirl(bay: Bay, ray: Ray): Vector3 | null {
 }
 
 /** What one sees there. Past the edge of the car it is the nearest thing on the way to its middle, since that is as far as an arm goes. */
-export function whatIs(bay: Bay, { origin, direction }: Ray): Found {
-  const middle = new Vector3(...EYE.to).sub(origin).normalize();
+export function whatIs(bay: Bench, { origin, direction }: Ray): Found {
+  const middle = new Vector3(...STAND.to).sub(origin).normalize();
   for (let i = 0; ; i++) {
     const way = direction.clone().lerp(middle, i / 12).normalize();
     const still = bay.tris.meets(origin, way, 1.6);
@@ -103,7 +105,7 @@ export class Touch implements Job {
 
   constructor(work: Work, found: Found) {
     [this.#work, this.#found] = [work, found];
-    this.side = found.at.clone().sub(new Vector3(...EYE.at)).dot(RIGHT) < -0.02 ? 'left' : 'right';
+    this.side = found.at.clone().sub(new Vector3(...STAND.at)).dot(RIGHT) < -0.02 ? 'left' : 'right';
     const limb = work.limbs[this.side];
     const { lean, elbow, fore } = reachFor(limb.mirror(found.at.clone()), TIP, BACK, limb.shoulder(), work.bay.tris);
     [this.#lean, this.#elbow, this.#from] = [lean, elbow, limb.mirror(fore, true)];
@@ -127,7 +129,7 @@ export class Touch implements Job {
     this.#time += dt;
     const { at } = this.#found;
     const mirror = this.side === 'left' ? -1 : 1;
-    const back = BACK.clone().setX(BACK.x * mirror);
+    const back = this.side === 'left' ? OTHER : BACK;
     // It comes along its own arm, and a little from above.
     const away = this.#phase === 'near' ? BEFORE : this.#phase === 'on' ? 0 : BEFORE * 1.4;
     palmAt(at.clone().addScaledVector(this.#from, away).addScaledVector(AHEAD, -away * 0.5), TIP, back, this.#from, into, mirror);

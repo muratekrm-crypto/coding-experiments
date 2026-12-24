@@ -57,21 +57,20 @@ export class Ways {
     let best: Bolt | null = null;
     let least = near * pointer.size.y;
     for (const bolt of this.#work.bolts) {
-      if (this.#work.away(bolt)) continue;
       const seen = pointer.screen(bolt.ring(0));
       if (seen === null) continue;
       const far = seen.distanceTo(at);
-      if (far < least) [best, least] = [bolt, far];
+      if (far < least && !this.#work.away(bolt)) [best, least] = [bolt, far];
     }
     return best;
   }
 
   /** What a press there takes hold of: what the ray means, what the hand is over at that moment, or one that lies in the dish. */
-  #pressed(ray: Ray): Bolt | null {
+  meant(ray: Ray): Bolt | null {
     const { over, dish, bolts, away } = this.#work;
     const meant = this.under(ray) ?? (over !== null && this.under(ray, NEAR_READY) === over ? over : null);
     if (meant !== null) return meant;
-    const lying = bolts.filter((bolt) => bolt.where === 'loose' && dish.things.has(bolt.loose) && !away(bolt) && ray.distanceToPoint(bolt.at) < 0.02);
+    const lying = bolts.filter((bolt) => bolt.where === 'loose' && dish.things.has(bolt.loose) && ray.distanceToPoint(bolt.at) < 0.02 && !away(bolt));
     return lying.sort((a, b) => ray.distanceToPoint(a.at) - ray.distanceToPoint(b.at))[0] ?? null;
   }
 
@@ -101,7 +100,7 @@ export class Ways {
 
   #bolt(press: Press, way: WayName): Bolt | null {
     if (this.way !== way || press.mode !== 'hand' || this.#taken(press)) return null;
-    return this.#pressed(press.ray);
+    return this.meant(press.ray);
   }
 
   #listenPull(): void {
@@ -119,7 +118,7 @@ export class Ways {
         bolt = this.#bolt(press, 'pull');
         if (bolt === null) return null;
         [last, speed, then, line] = [0, 0, 0, null];
-        opens = this.#work.done >= LINE.after;
+        opens = this.#work.known(bolt) >= LINE.after;
         lying = this.#lies(bolt, press);
         this.#hold(bolt, lying);
         // What one sees of a way is what counts of it, however slanted it lies. Otherwise two thumbs of mouse would be three of pull.
@@ -153,7 +152,7 @@ export class Ways {
     const next = line.draw(t, moved, this.under(this.#player.pointer.ray(), NEAR_LINE));
     if (line.sense === null || !line.going) return false;
     if (!before) this.#work.goOn(line.sense);
-    for (const bolt of next) this.#work.order({ bolt, sense: line.sense });
+    for (const bolt of next) this.#work.order({ bolt, sense: line.sense, nips: line.sits && this.#work.known(bolt) >= LINE.nips });
     return true;
   }
 

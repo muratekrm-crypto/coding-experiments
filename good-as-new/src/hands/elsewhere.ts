@@ -9,7 +9,7 @@ import { aimAt } from '../world/camera/docks.ts';
 import type { Dock } from '../world/camera/docks.ts';
 import type { Rig } from '../world/camera/rig.ts';
 import { palmAt } from './arm.ts';
-import { AHEAD, EYE, RIGHT } from './bay.ts';
+import { AHEAD, RIGHT, STAND, whereverIStand } from './stand.ts';
 import { clamp } from './ease.ts';
 import type { Hold } from './holds.ts';
 import { goal } from './job.ts';
@@ -67,7 +67,8 @@ function from({ at, to }: Stand): Matrix4 {
   return new Matrix4().makeRotationFromEuler(new Euler(pitch, yaw, 0, 'YXZ')).setPosition(...at);
 }
 
-const HOME = from({ at: EYE.at, to: EYE.to }).invert();
+const HOME = new Matrix4();
+whereverIStand(() => { HOME.copy(from(STAND)).invert(); });
 
 class Visit implements Arm {
   /** What this does to everything that belongs to the arm. */
@@ -175,7 +176,7 @@ class Visit implements Arm {
     Object.assign(into, { where: 'pocket', bare: true, hold: null, closed: 0.4, elbow: -50 });
     into.lean.set(0, 0, 0);
     into.clear.set(0, 0, 0);
-    const at = new Vector3(...EYE.at).addScaledVector(RIGHT, side * right).addScaledVector(up, high).addScaledVector(AHEAD, ahead);
+    const at = new Vector3(...STAND.at).addScaledVector(RIGHT, side * right).addScaledVector(up, high).addScaledVector(AHEAD, ahead);
     palmAt(at, new Vector3(), up.clone().addScaledVector(AHEAD, -0.4), up.clone().multiplyScalar(-0.7).addScaledVector(AHEAD, -0.7), into, side);
   }
 }

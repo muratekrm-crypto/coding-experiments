@@ -172,9 +172,51 @@ Where to change things:
 - `belting.ts` and `part.ts` are jobs for a bare hand (`job.ts`). A new kind of part is a new job.
 - `hands.practice` makes the hand quicker, never the bolt: ways get shorter by up to 42 %, load, crack and flight stay.
 
+## How a verb hooks in
+
+Everything above is one bench with six bolts of its own. On the real car the same hands work on what `CarView` shows: `src/hands/verbs/`. Try it: `/bench/verbs.html` (`?at=bay_left`, `?cause=belt_slack`, `?done=5`, `?run`).
+
+```ts
+const rules = new CarRules(game, 'aylin', hear);                 // the only door to the simulation; hear(event) gets its news
+const hands = new Verbs({ stage, view, models, packs: { hands, things }, player, foley, rules });
+equip(hands);                                                     // every verb there is: verbs/all.ts
+player.docks = hands.docks;                                       // bay_front, bay_left, bay_right
+loop.on('input', (dt) => { player.frame(dt); hands.frame(dt); }); // in this order, all of them
+loop.on('sim', (dt) => { hands.step(dt); game.tick(STEP); });
+loop.on('view', (dt) => { view.update(car, signals(run), dt); hands.show(); });
+```
+
+**A verb is an object with a `grab`** (`verb.ts`), and `knock.ts` is the smallest one, to copy from. Put yours into `equip`. At every press the hands look what the pointer is on and ask the verbs, the newest first, until one doesn't say `null`:
+
+```ts
+class Tap implements Verb {
+  readonly id = 'tap';
+  grab({ slot, at }: Under): Doing | null {
+    if (slot !== 'battery') return null;                          // not mine: the next one is asked
+    this.#work.start(new Tapping(this.#work, at));                // the hand sets out in this very frame
+    return { pull: { spec: { axis }, move: ({ along }) => …, end: () => … }, click: { spec: {} } };
+  }
+}
+```
+
+- `Under` says what is there: `slot` (the part, null for body, dish and cloth), `at`, `out` (away from the surface), `stuff` (for the sound), `far`, `lies` (it's off the car). It is the nearest thing an eye sees, and what has come off is in nobody's way (`metal.ts`).
+- What `grab` gives back is one entry for each gesture the press may still become, with the `spec` that gesture takes (docs/controls.md). The one that can only be itself wins, `click` is what's left. **Say what you take, do it at once**: a press without an answer in the same frame is a bug, and `tests/verbs/ground.test.ts` presses everywhere to find it.
+- **The hand itself is a `Job`** (`job.ts`): `step(dt, into)` says where wrist and fingers want to be, `leave()` lets go. `work.start(job)` ends whatever it did before. `Touch`, `Part` and `Wiping` are jobs. `side` says which hand; the other one is free for a second job.
+- `hover` is where the hand waits (a `Hint`). **It must be the same whether something is wrong there or not**, and it must be there wherever `grab` takes a press: a hand that only comes where it helps tells where the fault is.
+- **A thing in the hand** (a spray can, a driver, the jug) is a verb with `tool: 'spray'`. `hands.take('spray')` puts it in the hand, `null` or Q (`putDown`) puts it away. As long as it's there, all presses belong to the verbs with this `tool`, bolts too.
+- Rules are changed by `rules` alone: `act(command)` gives `null` when it was done or `{ why, stops }` when something is in the way; `stops(slot)` asks without trying. Nothing is stored in a verb that a save would miss: `recall()` is called after every load, and has to be able to begin from the car alone.
+- What moves on the car while a hand has it is taken with `view.take(name)` and given back with `view.put(name)`; for pushing something that stays where it is there is `view.rock`.
+- `point(name)` gives scripts a place of your own. All others have names already: every bolt (`alt_arm`, `alt_arm+0.15`), every slot (`battery`, where one sees it), `dish`, `cloth`.
+
+**Tests:** `tests/verbs/lab.ts` is the whole thing without a browser, in the same order as above: `const l = await lab({ game: arrived('belt_slack'), at: 'bay_left' })`, then `l.go('alternator')`, `l.browser.down()`, `l.step(0.5)`, `l.sounds`, `l.events`, `l.reload()`.
+
+**The ground does these by itself**, for every verb: hands come up when somebody leans in and sink when they leave; they, dish and cloth go along to another side of the car (`places.ts`, `stand.ts`: `asSeen` turns a direction that was measured in front of the car); smudges, breath, shaking and flecks; the bolts.
+
+**Bolts** come out of the car's own table. `bench.ts` makes a spot of each one, `grip.ts` finds out how a hand gets a spanner on it: it tries handles all round, leans and elbows against the triangles of the car, and takes the one with a straight wrist, an arm from its own side and nothing in metal; where only bad ones are left it takes a tube. It is asked again when something near has come off or somebody stands elsewhere, a few milliseconds a frame before anybody wants it. A bolt whose head no eye sees from here (`verbs.reaches`) isn't offered.
+
 ## Tests
 
-`node --test tests/hands/*.test.ts` does the whole bench without a browser: real packs, real rules, a made-up mouse. In the browser:
+`node --test tests/hands/*.test.ts` does the whole bench without a browser: real packs, real rules, a made-up mouse; `tests/verbs/*.test.ts` does the same on the whole car. In the browser:
 
 - `node tools/play.mjs bench/hands.play.mjs --query way=pull` does every job and says seconds and pixels per bolt
 - `node tools/play.mjs bench/hands-strips.play.mjs --query way=pull` makes pictures 1/30 s apart, with what is seen and heard in each; `"way=pull&show=line"` a line over four, out and in

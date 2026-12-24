@@ -2,7 +2,7 @@
 import { Vector3 } from 'three';
 import type { BufferAttribute } from 'three';
 import { palmAt } from './arm.ts';
-import type { Bay } from './bay.ts';
+import type { Bench } from './bay.ts';
 import { wash } from './days.ts';
 import { soft } from './ease.ts';
 import { RAG, SCRUNCH } from './holds.ts';
@@ -10,10 +10,11 @@ import type { Goal, Job } from './job.ts';
 import { reachFor } from './reach.ts';
 import { PLACES } from './skin.ts';
 import type { Wear } from './skin.ts';
+import { asSeen } from './stand.ts';
 import type { Work } from './work.ts';
 
 /** The way the back of the hand faces that lies on it. */
-const BACK = new Vector3(-0.15, 0.95, 0.3).normalize();
+const BACK = asSeen(...new Vector3(-0.15, 0.95, 0.3).normalize().toArray());
 /** Seconds: nobody waits longer for the hand to be there, one stroke, how many there are, and pulling a fold through the fingers. */
 const LATE = 0.6;
 const STROKE = 0.2;
@@ -29,7 +30,7 @@ const dirty = ({ oil, soot }: Wear): number => PLACES.reduce((sum, place) => sum
 export class Wiping implements Job {
   readonly side = 'right';
   readonly #work: Work;
-  readonly #bay: Bay;
+  readonly #bay: Bench;
   readonly #at: Vector3;
   readonly #lean: Vector3;
   readonly #elbow: number;

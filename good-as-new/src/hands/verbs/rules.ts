@@ -1,0 +1,139 @@
+/**
+ * The only way from the hands to the car: commands go in, news come out. Everything else in here asks
+ * this what there is, and nobody decides alone that something comes off.
+ */
+import { observe, runFor, stays } from '../../sim/index.ts';
+import type { Act, BoltId, BoltState, CarId, CarSpec, CarState, Command, Game, GameEvent, Grade, PartState, SlotId, Why } from '../../sim/index.ts';
+import type { Machine } from '../work.ts';
+
+/** Why something doesn't go, and what is in the way. */
+export interface Stops {
+  readonly on: string;
+  readonly why: Why;
+  readonly stops: readonly string[];
+}
+
+type Bare<A> = A extends unknown ? Omit<A, 'car' | 'by'> : never;
+
+/** From here on fingers are enough, and a bolt holds nothing any more. The rules say so (`acts.ts`), and this only asks before it tries. */
+const LOOSE = 0.15;
+/** Whose hands these are in the ledger. */
+const WHO = 'you';
+
+export class CarRules implements Machine {
+  /** Another game may take its place, with the same car in it. */
+  game: Game;
+  readonly id: CarId;
+  readonly #heard: (event: GameEvent) => void;
+
+  /**
+   * `heard` gets everything the rules say while the hands work, in order: the hands empty `game.drain()`,
+   * and whoever else waits for news of this game is told by this.
+   */
+  constructor(game: Game, id: CarId, heard: (event: GameEvent) => void = () => {}) {
+    [this.game, this.id, this.#heard] = [game, id, heard];
+  }
+
+  get car(): CarState {
+    const car = this.game.state.cars[this.id];
+    if (car === undefined) throw new Error(`There is no car '${this.id}'`);
+    return car;
+  }
+
+  get spec(): CarSpec {
+    return this.game.content.cars[this.car.model]!;
+  }
+
+  #send(command: Command): readonly GameEvent[] {
+    this.game.dispatch(command);
+    const news = this.game.drain();
+    for (const event of news) this.#heard(event);
+    return news;
+  }
+
+  /** Does it, or says why not. */
+  act(act: Bare<Act>): Stops | null {
+    const news = this.#send({ ...act, car: this.id, by: WHO } as Command);
+    return news.find((event) => event.type === 'act.blocked') ?? null;
+  }
+
+  bolt(id: BoltId): BoltState {
+    return this.car.bolts[id]!;
+  }
+
+  part(slot: SlotId): PartState {
+    return this.car.parts[slot]!;
+  }
+
+  /** Turns a bolt to where it is now in the hand. */
+  turn(bolt: BoltId, to: number): boolean {
+    const own = this.bolt(bolt);
+    // What has no thread left goes in the bin, and a new one comes out of the tin. So does one that somebody has lost.
+    if ((own.missing || (own.stripped && own.turn < 0.1)) && to > 0) this.act({ type: 'bolt.fit', bolt });
+    // The rules stop where a bolt creaks, and again where it gives. A hand feels both by itself, and has pulled on.
+    while (Math.abs(this.bolt(bolt).turn - to) >= 1e-3) {
+      const before = this.bolt(bolt).turn;
+      if (this.act({ type: 'bolt.turn', bolt, to }) !== null) return false;
+      if (this.bolt(bolt).turn === before) break;
+    }
+    return true;
+  }
+
+  off(slot: SlotId): Stops | null {
+    return this.act({ type: 'part.off', slot });
+  }
+
+  /** The part that lies there, or a new one of some `grade`. */
+  on(slot: SlotId, grade: Grade | null = null): Stops | null {
+    return this.act(grade === null ? { type: 'part.on', slot } : { type: 'part.fit', slot, grade });
+  }
+
+  /** What would keep it from coming off or going on, without trying. */
+  stops(slot: SlotId): Stops | null {
+    const { slots } = this.spec;
+    const { behind, fixed, spins } = slots[slot]!;
+    const { fitted } = this.part(slot);
+    if (fixed === true) return { on: slot, why: 'never', stops: [] };
+    if (spins === true && this.car.live.rpm !== 0) return { on: slot, why: 'turning', stops: [] };
+    const front = behind.filter((one) => this.part(one).fitted);
+    if (front.length > 0) return { on: slot, why: 'behind', stops: front };
+    const tight = fitted ? this.boltsOf(slot).filter((id) => this.holds(id)) : [];
+    return tight.length > 0 ? { on: slot, why: 'bolted', stops: tight } : null;
+  }
+
+  boltsOf(slot: SlotId): readonly BoltId[] {
+    return Object.entries(this.spec.bolts).filter(([, { holds }]) => holds.includes(slot)).map(([id]) => id);
+  }
+
+  /** Whether a bolt keeps in its place what it goes through. */
+  holds(id: BoltId): boolean {
+    const { turn, stripped, missing } = this.bolt(id);
+    return !missing && Math.min(1, turn) * (stripped ? 0.35 : 1) > LOOSE;
+  }
+
+  /** Whether anybody could see it at all: something that covers it may still be on. */
+  covered(slot: SlotId): boolean {
+    return this.spec.slots[slot]!.under.some((one) => this.part(one).fitted);
+  }
+
+  adjust(slot: SlotId, to: number): Stops | null {
+    return this.act({ type: 'part.adjust', slot, to });
+  }
+
+  /** The same while it still moves, so that one hears it: as often as one likes, for nothing. `held` by a hand it needs no bolts. */
+  lean(slot: SlotId, to: number, held: boolean): void {
+    this.#send({ type: 'car.lean', car: this.id, slot, to, held });
+  }
+
+  /** From 0 to 1, whether something stays where it is left with its bolts that tight. */
+  stays(grips: readonly number[]): number {
+    return stays(grips);
+  }
+
+  /** Millimetres the belt gives under a thumb. About 10 is right. */
+  give(): number {
+    const seen = observe(runFor(this.car, this.game.content), { kind: 'press' });
+    if (seen.test !== 'press') throw new Error('The thumb was asked and something else answered');
+    return seen.mm;
+  }
+}

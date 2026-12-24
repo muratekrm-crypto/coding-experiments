@@ -2,7 +2,7 @@
 import { Vector3 } from 'three';
 import { DISH_RADIUS } from './dish.ts';
 import { clamp, mix } from './ease.ts';
-import type { Tris } from './tris.ts';
+import type { Metal } from './tris.ts';
 
 const CELL = 0.02;
 const LOW = { x: -0.8, z: -1.98 };
@@ -17,7 +17,7 @@ const FLOOR = 0.56;
 export class Heights {
   #cells = new Float32Array(WIDE * DEEP).fill(FLOOR);
 
-  constructor(solids: readonly Tris[], dish: Vector3) {
+  constructor(solids: readonly Metal[], dish: Vector3) {
     const down = new Vector3(0, -1, 0);
     const from = new Vector3();
     this.#cells.forEach((_, i) => {

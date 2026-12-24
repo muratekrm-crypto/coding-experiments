@@ -7,7 +7,8 @@ import type { Press } from '../input/gestures/types.ts';
 import type { Player } from '../world/camera/player.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { palmAt } from './arm.ts';
-import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
+import { leanBy } from './bay.ts';
+import type { Bay } from './bay.ts';
 import { Belt } from './belt.ts';
 import type { Round } from './belt.ts';
 import type { Bolt } from './bolts.ts';
@@ -20,6 +21,7 @@ import type { Goal, Job } from './job.ts';
 import type { CarMachine } from './machine.ts';
 import type { Model } from './model.ts';
 import { Alternator, Moving } from './part.ts';
+import { AHEAD, RIGHT, STAND } from './stand.ts';
 import type { Work } from './work.ts';
 
 const DEGREE = Math.PI / 180;
@@ -57,6 +59,7 @@ export class Belting {
   lever: number | null = null;
   /** The loose end, while a hand has it. */
   end: { x: number; y: number } | null = null;
+  readonly #bay: Bay;
   readonly #player: Player;
   readonly #pulley: Round;
   readonly #pivot: readonly [number, number];
@@ -69,10 +72,10 @@ export class Belting {
   readonly craning: Craning;
   #job: Moving | Lever | Pinch | null = null;
 
-  constructor(stage: Stage, work: Work, machine: CarMachine, player: Player, model: Model) {
-    [this.work, this.machine, this.#player] = [work, machine, player];
+  constructor(stage: Stage, bay: Bay, work: Work, machine: CarMachine, player: Player, model: Model) {
+    [this.#bay, this.work, this.machine, this.#player] = [bay, work, machine, player];
     this.craning = new Craning(work, player.rig);
-    this.alternator = new Alternator(work.bay);
+    this.alternator = new Alternator(bay);
     const { pulleys, width, thick, swing_at } = model.props('slot:belt') as unknown as Props;
     const [crank, pump, last] = [pulleys[0]!, pulleys[1]!, pulleys[2]!];
     this.#pulley = last;
@@ -81,7 +84,7 @@ export class Belting {
     const { mesh } = this.belt;
     stage.join(mesh);
     mesh.position.copy(model.node('slot:belt').position);
-    work.bay.mounts.engine.object.add(mesh);
+    bay.mounts.engine.object.add(mesh);
     work.holds = ({ spot: { id } }) => id.startsWith('alt_') && this.on;
     work.sets = ({ spot: { id } }) => id.startsWith('alt_');
     work.away = ({ spot: { id } }) => id.startsWith('alt_') && this.alternator.place !== 'on';
@@ -157,7 +160,7 @@ export class Belting {
 
   /** Where a bolt is, seen from the pivot of the alternator, in the space of the engine. */
   from(bolt: Bolt): Vector3 {
-    const { bay } = this.work;
+    const bay = this.#bay;
     bay.mounts.engine.object.updateWorldMatrix(true, false);
     return bay.mounts.engine.object.worldToLocal(bolt.ring(0)).sub(bay.pivot);
   }
@@ -176,7 +179,7 @@ export class Belting {
   /** The way it pushes, in the world: across the view, at a right angle to the belt as the eye sees it, towards the engine. */
   get way(): Vector3 {
     const [from, to] = [this.world(this.belt.top(0)), this.world(this.belt.top(1))];
-    const eye = to.clone().lerp(from, 0.5).sub(new Vector3(...EYE.at)).normalize();
+    const eye = to.clone().lerp(from, 0.5).sub(new Vector3(...STAND.at)).normalize();
     return to.sub(from).cross(eye).normalize();
   }
 

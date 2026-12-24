@@ -52,10 +52,24 @@ function shape(size: number, p: Vector3, normal: Vector3): void {
 
 const rings = new Map<number, Ring>();
 
+/**
+ * A nut deep down is reached with a tube on it, and the ring spanner sits on the other end of that. Its number is
+ * that of the spanner and this on top, and the ring of such a tool is the end of the tube.
+ */
+export const LONG = 100;
+/** Metres of tube. */
+export const TUBE = 0.105;
+/** What is in the fist. */
+export const sizeOf = (tool: number): number => tool % LONG;
+
 /** The working end is always the one by the thumb. */
 export function ringOf(size: number): Ring {
   let known = rings.get(size);
-  if (known === undefined) {
+  if (known === undefined && size > LONG) {
+    const own = ringOf(sizeOf(size));
+    known = { ...own, ring: own.ring.clone().addScaledVector(OUT, -TUBE) };
+    rings.set(size, known);
+  } else if (known === undefined) {
     const h = handleScale(size);
     const out = OUT;
     const ring = new Vector3(...MODEL.thumb).multiplyScalar(h);
@@ -123,8 +137,15 @@ export function shaped(size: number, p: Vector3): Vector3 {
   return p;
 }
 
+/** What a fist can hold and pull at. */
+export interface Tool {
+  readonly object: Object3D;
+  /** `share` of it is out of the fist, 0 to 1. */
+  hold(held: Held, share?: number): void;
+}
+
 /** The spanner of one size as something to look at. */
-export class Spanner {
+export class Spanner implements Tool {
   readonly object = new Object3D();
   readonly size: number;
   readonly #mesh: SkinnedMesh;
@@ -179,11 +200,10 @@ export class Spanner {
     return this.#mesh.geometry;
   }
 
-  /** `share` of it is out of the fist, 0 to 1. */
   hold(held: Held, share = 1): void {
     const { object } = this;
     placeSpanner(held, object.position, object.quaternion);
-    const { ring, grip, lever } = ringOf(held.size);
+    const { ring, grip, lever } = ringOf(sizeOf(held.size));
     object.position.add(point.copy(grip).multiplyScalar(1 - share).applyQuaternion(object.quaternion));
     object.scale.setScalar(Math.max(1e-3, share));
     this.#bones.forEach((bone, i) => {

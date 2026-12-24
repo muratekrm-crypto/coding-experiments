@@ -38,6 +38,11 @@ export class Line {
     this.#empty = !first.in;
   }
 
+  /** It began at a bolt that sat already: whoever does that up means the last bit. */
+  get sits(): boolean {
+    return this.#turn > LINE.tight - 0.02;
+  }
+
   /** `t` seconds after the press the cursor is `moved` metres from there and over that bolt. Gives the ones to be done from now on. */
   draw(t: number, moved: Vector3, over: Bolt | null): readonly Bolt[] {
     if (!this.going) this.#feel(t, moved, over);
