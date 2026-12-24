@@ -382,7 +382,7 @@ poser.socket('grip_r', matrix);                                                 
 
 **Cloth round the legs.** Aprons, skirts, coats and every hem that is worn over the trousers hang from `skirt_front` and `skirt_back`, left and right, which sit in the hips. A thigh that comes forward pushes the front, one that goes back the back, in a crouch the heels do, and then the cloth falls, a little late. The workshop works that out (`hang` in `clips/act.py`) and writes it into the clips like the turns of any other joint; the game has nothing to add.
 
-**Helpers.** Six more joints that no clip moves, rows 38 to 43: `shoulder` (between `clavicle` and `upperarm`), `elbow` (`upperarm`, `lowerarm`), `knee` (`thigh`, `calf`), each left and right. A helper sits where the second of its two joints sits, is turned halfway between what both have turned away from the rest pose, and has the mean of both sizes. They keep the volume of a bent limb. `pose.ts` computes them (`turnHelpers`); `rig.helpers` lists the pairs.
+**Helpers.** Six more joints that no clip moves, rows 38 to 43: `shoulder` (between `clavicle` and `upperarm`), `elbow` (`upperarm`, `lowerarm`), `knee` (`thigh`, `calf`), each left and right. A helper sits where the second of its two joints sits, is turned halfway between what both have turned away from the rest pose, and has the mean of both sizes. They keep the volume of a bent limb. `pose.ts` computes them (`turnHelpers`); `rig.helpers` lists the pairs. In the game three more rows follow: two for the eyes, which `loosenEyes` takes out of the head, and one for what somebody always has in the left hand, a briefcase, a handbag or a walking stick (`src/render/people/belongings.ts`). It hangs and swings from the hand, a stick stands on the floor and goes with the right foot, and all of them go under the arm while the hand has a basket or a bag.
 
 **Bodies.** A body is a size per joint in that joint's own axes; children do not inherit it. Children, broad and old people are the same skeleton with other numbers.
 
@@ -437,20 +437,23 @@ Walks stay on the spot; the game moves the person. Both numbers count for legs o
 | Field | |
 |---|---|
 | `name, age, height, eyes` | the build refuses a recipe whose person comes out more than 1 cm taller or shorter |
-| `skin, brows` | inks |
+| `kind` | strangers only: the kind of `src/data/kinds.ts` they stand for. At least two recipes per kind; a test counts |
+| `skin, brows, iris` | inks; `iris` is the ring round the pupil, `cocoa` if nothing is said |
 | `head` | numbers of the modelled head: `width, jaw, chin, double, cheeks, jowls, age, nose` (a kind), `nose_out, ears, eye_gap, lid, brow, mouth` … all in `art/people/head.py` |
-| `resting, mouth` | degrees by which brows and lids rest elsewhere; usual mouth |
-| `hair, beard` | `style`, `ink`, `second` for streaks of another ink (grey hair is clay with milk, or steel with oat; steel alone looks blue in a warm room), numbers in `with`. Styles: `bun, wreath, short, mop, bob, curls`; beards `full, chin`, moustaches `brush, walrus, curl` |
+| `resting, mouth` | degrees by which brows (`brow_l, brow_r`: `[lift, worry]`; worry lifts the inner ends, below 0 they sink) and lids (`lid_l, lid_r`: how much lower) rest elsewhere; usual mouth |
+| `hair, beard` | `style`, `ink`, `second` for streaks of another ink (grey hair is clay with milk, or steel with oat; steel alone looks blue in a warm room), numbers in `with`. Styles: `bun, wreath, short, mop, bob, curls, plaits, tail`; beards `full, chin`, moustaches `brush, walrus, curl` |
 | `hat` | `part` (`cap, hat, headscarf`), `inks`, `pattern`, numbers in `with`. Hair ends under it by itself |
 | `build.base` | a body of `builds.json`: `thin, heavy, broad, tall, child, stooped, old`. It brings sizes and a posture |
 | `build.scale` | size per joint `[x, y, z]`, instead of that of the base; the right side follows the left |
 | `posture` | degrees per joint: `[bend, turn, lean]`, instead of that of the base |
 | `idle, walk` | usual clips |
-| `wear, items` | `part`, `inks` of the slots 1 to 3, `pattern` (a material with `second`), numbers in `with`. To wear: `shirt, jumper, cardigan, jacket, coat, dress, skirt, trousers, boilersuit, apron, legs` (bare, in socks or stockings), `shoe, boot, bowtie`, listed from the skin outwards; what is hidden is left out by itself. Items: `spectacles, spoon, pencil` |
+| `idles` | the clips between which somebody changes while they stand about, if not all three suit what they wear: hands folded before a cape go through it. Such people do not cross their arms or look at a watch either |
+| `vary` | rows of choices, each a set of other inks per part, or `null` for without: two of the same recipe in one street differ in at least one row |
+| `wear, items` | `part`, `inks` of the slots 1 to 3, `pattern` (a material with `second`), numbers in `with`. To wear: `shirt, jumper, cardigan, jacket, coat, cape, dress, pinafore, skirt, trousers, boilersuit, apron, legs` (bare, in socks or stockings), `shoe, boot, bowtie`, listed from the skin outwards; what is hidden is left out by itself. Items: `spectacles, spoon, pencil, bows, satchel, shoulderbag, toolbelt, key, scarf, newspaper, cloth_over, peg, clips`, and one of `briefcase, handbag, stick` |
 
 What can be chosen of every garment, hat and hair style stands in `art/people/README.md`.
 
-The key of the file is what `look` names in the simulation. `cast.people[id]` keeps of it what the game needs: name, height, eyes, usual clips, mouth, and `parts` with shape, inks and pattern. Budget: 7,000 triangles near, 2,500 far; about 100 KB per person in the pack, clips together 110 KB. Turns lie in the file as differences from frame to frame, because that packs better.
+A regular's file is named by the `person` of a body, a stranger's by nobody: `looks.ts` gives every body with a `look` like `pensioner-3` one recipe of that kind, the same one as long as it is about, and one that nobody else in the street or in the shop has as long as there is another. `cast.people[id]` keeps of it what the game needs: name, height, eyes, usual clips, mouth, and `parts` with shape, inks and pattern, and for strangers `kind` and `vary`. Budget: 7,000 triangles near, 2,500 far; about 100 KB per person in the pack, clips together 110 KB. Turns lie in the file as differences from frame to frame, because that packs better.
 
 The hands of the player have their own skeleton with full fingers.
 
@@ -590,12 +593,13 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 | `has(id)`, `highlight(id, isOn)` | |
 | `place(id)` | where somebody is drawn: `x, z, heading`, up to 0.15 s behind the state (more only far away and out of sight), or null. Aim and steps of the player go by it |
 | `voice(id, level)` | the mouth moves with a function that says how loud the voice is, 0 to 1; null ends it. Without one, `talk` moves it by itself |
+| `brows(id, 'up' \| 'frown' \| null)` | the brows go up, or are drawn together, on top of what the mood does; null lets them go. Soft at both ends, and one of the two always goes further. `voices.say` does it for whatever is said (`src/audio/voice/brows.ts`), and `voices.rest(id)` ends it when the slip goes |
 | `lookAt(id, point)` | eyes, head and shoulders go there, whatever the mind is at; null ends it |
 | `bringBasket(id, 'from' \| 'to', place)` | the basket on the arm comes from there, or goes there. Say it when `hands.left` has changed; events `basket.taken` and `basket.returned` do it for the stack |
 | `bringBag(id, place)` | the paper bag they are about to take stands there, not at `till.baskets.customer`. Say it at `till.paid` |
 | `socket(id, name, matrix)` | where `crown`, `remark`, `grip_l`, `grip_r`, `basket` or `pen` (a `counter_pen` in the right hand) is now |
 
-`?stage=people` shows them without a simulation. Rules of movement lie in modules without a renderer, and `tests/people/troupe.mjs` lets them play in Node: `feet.ts` plans every step, `hands.ts` leads the right hand, `contents.ts` packs the basket and the bag, `attention.ts` turns eyes, head and shoulders in this order, `cloth.ts` lets aprons and coats follow the legs as they are planted, with the rule of the workshop (`hang` in `art/people/clips/act.py`).
+`?stage=people` shows them without a simulation. Rules of movement lie in modules without a renderer, and `tests/people/troupe.mjs` lets them play in Node: `feet.ts` plans every step, `hands.ts` leads the right hand, `contents.ts` packs the basket and the bag, `attention.ts` turns eyes, head and shoulders in this order, `cloth.ts` lets aprons and coats follow the legs as they are planted, with the rule of the workshop (`hang` in `art/people/clips/act.py`), `belongings.ts` knows where a briefcase, a handbag or a walking stick is while the left hand has something else to do, and `hop.ts` lets a child hop for a board it cannot reach.
 
 ### 7.9 Camera and outline
 
@@ -879,6 +883,8 @@ ctx.voices.say(id, 'Forty for jam?', 'asks');   // melody of the sentence, and t
 ctx.voices.let(id, 'sigh');                     // without words; 0 is the player, −id the child in the pram of id
 ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound made at run time, heard like the rest
 ```
+
+`say` also lifts or knits the brows: up for a question, a greeting and a surprise, down for what is dear, dirty, missing or takes too long. `voices.rest(id)` lets them go when the slip does.
 
 `say` is heard but not shown. Whoever wants a slip as well raises an event and adds a case to `occasions.ts`.
 

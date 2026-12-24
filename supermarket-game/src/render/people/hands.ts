@@ -266,6 +266,11 @@ export class Hands {
     }
   }
 
+  /** What it has just begun with. */
+  get last(): Readonly<Pick<Errand, 'kind' | 'grip' | 'out' | 'isOver'>> | null {
+    return this.errands.at(-1) ?? null;
+  }
+
   /** A basket that is put away is still to be seen for a moment. */
   puts(now: number): boolean {
     const { fetch } = this;

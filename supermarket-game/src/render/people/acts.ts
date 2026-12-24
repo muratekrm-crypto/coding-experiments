@@ -59,6 +59,8 @@ export interface Situation {
   isHolding: boolean;
   /** The left hand has something that is not a basket, or both hands carry. */
   isLaden: boolean;
+  /** It holds something of its own whenever that hand is free, or wears what does not let the arms cross. */
+  hasOwn: boolean;
   walks: boolean;
 }
 
@@ -125,7 +127,7 @@ export class Acts {
     const start = gesture.start * TICK;
     const long = gesture.duration === null ? Infinity : gesture.duration * TICK;
     const { kind, target } = gesture;
-    const isFree = !s.hasBasket && !s.isLaden && !s.isHolding;
+    const isFree = !s.hasBasket && !s.isLaden && !s.isHolding && !s.hasOwn;
     switch (kind) {
       case 'reach':
         return target ? this.reach(start, long, target, 'take', now, s) : null;
@@ -152,7 +154,7 @@ export class Acts {
         return act;
       }
       case 'talk':
-        return this.loop(start, long, ['talk_1', 'talk_2', 'talk_3'][Math.floor(luck * (s.hasBasket || s.isLaden ? 2 : 3))] as string, now, s, 0.3);
+        return this.loop(start, long, ['talk_1', 'talk_2', 'talk_3'][Math.floor(luck * (s.hasBasket || s.isLaden || s.hasOwn ? 2 : 3))] as string, now, s, 0.3);
       case 'wave':
         return this.once(start, 'wave_hello', 'upper', 1.1, now, s);
       case 'sigh':
@@ -160,7 +162,7 @@ export class Acts {
       case 'shrug':
         return this.once(start, 'shrug', 'upper', 1, now, s);
       case 'watch':
-        return s.hasBasket || s.isLaden ? null : this.once(start, 'look_at_watch', 'upper', 1, now, s);
+        return s.hasBasket || s.isLaden || s.hasOwn ? null : this.once(start, 'look_at_watch', 'upper', 1, now, s);
       case 'scratch':
         return s.isHolding ? null : this.once(start, 'scratch_head', 'upper', 1, now, s);
       case 'fold':

@@ -65,11 +65,11 @@ def cardigan(fine=1050, hem=0.795, low=1.090, buttons=4, pockets=True, patches=T
     return join(*parts)
 
 
-def jumper(fine=900, hem=0.835, neck='round', sleeves='long', ease=0.0195, belt=0.044, patches=False, detail=True, low=1.215, under=False):
+def jumper(fine=900, hem=0.835, neck='round', sleeves='long', ease=0.0195, belt=0.044, patches=False, detail=True, low=1.215, under=False, inside=False):
     """neck: 'round', 'roll' (turned down once) or 'vee' down to `low`. sleeves: 'long' or 'short'. under: only what shows
-    in the opening of a jacket or coat, down to this height."""
+    in the opening of a jacket or coat, down to this height. inside: only the collar and the forearms, for a cape."""
     if under:
-        ease, patches = 0.0165, False
+        ease, patches = min(ease, 0.0165), False
     end = WRIST - 0.050 if sleeves == 'long' else 0.170
     long = sleeves == 'long'
     f = wardrobe.top(ease, 0.007, 0.002, (0.0205, 0.0230, 0.0190 if long else 0.0215), end=end, over=0.026, folds=1.1, stack=1.2 if long else 0.0, throat=0.0115, tuck=0.0080 if long else 0.004)
@@ -81,11 +81,13 @@ def jumper(fine=900, hem=0.835, neck='round', sleeves='long', ease=0.0195, belt=
         cuts.append((lambda p: vee(p) + 0.003 * (p[:, 2] > -0.02), None))
     if under:
         cuts.append((wardrobe.front_only(0.096, 1.03 if under is True else under), None))
+    if inside:
+        cuts.append((lambda p: np.minimum(UPPER + 0.020 - body.arm_axis(np.abs(p) * [1, 1, 0] + p * [0, 0, 1])[1], 1.318 - p[:, 1]), None))
     ribs = lambda p: hem + belt + 0.03 * p[:, 2] - p[:, 1]
 
     def region(c):
         return np.where(wardrobe.lies_on_arm(c), 1, np.where(ribs(c) > 0, 2, 0))
-    main = sew(f, (-0.02, 0.74, -0.22), (0.60, 1.42, 0.24), 0.0085, fine / 2, cuts=cuts, seams=[] if under else [wardrobe.armhole, ribs], region=region,
+    main = sew(f, (-0.02, 0.74, -0.22), (0.60, 1.42, 0.24), 0.0085, fine / 2, cuts=cuts, seams=[] if under or inside else [wardrobe.armhole, ribs], region=region,
                dress=(Dress(round_trunk, 'knit'), Dress(round_arm, 'knit'), Dress(round_trunk, 'rib', 2)), wish=wardrobe.finer_at_elbow(end), weigh=dict(skirt=1.0))
     parts = [main]
     if long:

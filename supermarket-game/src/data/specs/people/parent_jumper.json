@@ -1,0 +1,42 @@
+{
+  "kind": "parent",
+  "name": "The big jumper",
+  "age": 39,
+  "height": 1.82,
+  "eyes": 1.62,
+  "skin": "clay",
+  "brows": "ink",
+  "iris": "walnut",
+  "head": {
+    "odd": -0.7, "flush": 0.75, "width": 1.02, "height": 1.03, "crown": 0.4, "square": 2.3, "jaw": 1.05, "chin": 1.0, "cheeks": 0.4, "nose": "round",
+    "nose_out": 1.1, "ears": 1.05, "eye": 1.05, "eye_gap": 1.0, "lid": 30, "bags": 1.0, "brow": 1.4, "brow_arch": 0.8, "mouth": 1.1, "age": 0.3
+  },
+  "resting": { "brow_l": [6, -2], "brow_r": [2, 1], "lid_l": 5, "lid_r": 9 },
+  "mouth": "rest",
+  "hair": { "style": "mop", "ink": "ink", "fine": 620, "with": { "long": 0.8 } },
+  "beard": { "style": "full", "ink": "ink", "fine": 360 },
+  "build": {
+    "scale": {
+      "pelvis": [1.0, 1.02, 1.0], "spine_01": [1.1, 1.05, 1.08], "spine_02": [1.16, 1.05, 1.12], "spine_03": [1.2, 1.05, 1.14], "clavicle_l": [1.14, 1, 1.08],
+      "upperarm_l": [1.16, 1.04, 1.16], "lowerarm_l": [1.14, 1.04, 1.12], "hand_l": [1.12, 1.1, 1.08], "thigh_l": [0.98, 1.05, 0.98],
+      "calf_l": [0.96, 1.05, 0.98], "neck": [1.1, 0.96, 1.1], "foot_l": [1.12, 1.05, 1.12], "ball_l": [1.12, 1.05, 1.12]
+    }
+  },
+  "posture": { "spine_02": [2, 0, 0], "spine_03": [3, 0, 0], "neck": [4, 0, 0], "head": [-7, 0, 0], "clavicle_l": [0, 0, -5], "upperarm_l": [0, 0, 4] },
+  "idle": "idle_3",
+  "walk": "walk_easy",
+  "fine": 1010,
+  "wear": [
+    { "part": "jumper", "inks": ["apricot", "oat", "oat"], "fine": 1000, "with": { "ease": 0.03, "hem": 0.8, "belt": 0.06 } },
+    { "part": "trousers", "inks": ["navy", "sky"], "pattern": "denim", "fine": 560, "with": { "turn_up": 0.075, "bottom": 0.064 } },
+    { "part": "boot", "inks": ["walnut", "ink", "ink"], "with": { "high": 0.13, "laces": 3, "rim": 0 } }
+  ],
+  "items": [
+    { "part": "cloth_over", "inks": ["milk", "sky"], "pattern": "cloth_check", "with": { "over": 0.038 } }
+  ],
+  "vary": [
+    [{ "jumper": ["leaf", "oat", "oat"] }, { "jumper": ["lilac", "oat", "oat"], "trousers": ["cocoa", "clay"] }],
+    [{ "hair": "walnut" }],
+    [{ "cloth_over": ["butter", "berry"] }]
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Ivo Brandt",
+  "age": 57,
+  "height": 1.6,
+  "eyes": 1.43,
+  "skin": "sand",
+  "brows": "soot",
+  "head": {
+    "odd": -1.0, "width": 1.12, "height": 0.93, "depth": 1.04, "top": 0.97, "crown": 0.1, "square": 3.0, "jaw": 1.24, "chin": 1.25, "chin_out": 0.003,
+    "double": 0.35, "cheeks": 0.35, "jowls": 0.6, "age": 0.7, "ridge": 1.0, "forehead": -0.004, "nose": "broad", "nose_out": 1.1, "ears": 1.1,
+    "ear_out": 1.1, "eye": 0.96, "eye_gap": 1.04, "eye_deep": 0.003, "lid": 30, "bags": 0.9, "brow": 2.7, "brow_y": -0.002, "brow_long": 1.12, "mouth": 1.25,
+    "mouth_y": -0.002
+  },
+  "resting": { "brow_l": [-2, 7], "brow_r": [5, 3], "lid_r": 6 },
+  "mouth": "sad",
+  "hair": { "style": "short", "ink": "clay", "second": "steel", "with": { "line": 5, "full": 0.8 } },
+  "build": {
+    "base": "broad",
+    "scale": {
+      "neck": [1.5, 0.62, 1.4], "head": [1.07, 1.07, 1.07]
+    }
+  },
+  "posture": { "spine_03": [3, 0, 0], "neck": [6, 0, 0], "head": [-8, 0, 0], "clavicle_l": [0, 0, -4], "upperarm_l": [0, 0, 8], "thigh_l": [0, 0, 4] },
+  "idle": "wait_folded",
+  "walk": "walk_heavy",
+  "fine": 1010,
+  "wear": [
+    { "part": "boilersuit", "inks": ["sea", "soot", "brass"], "with": { "belt": 0, "wide": 0.012 } },
+    { "part": "boot", "inks": ["soot", "ink", "ink"], "with": { "high": 0.12, "laces": 3, "rim": 0 } }
+  ],
+  "items": [
+    { "part": "toolbelt", "inks": ["cocoa", "tomato", "steel"], "with": { "over": 0.036 } },
+    { "part": "pencil", "inks": ["tomato", "ink", "clay"], "with": { "side": 1 } }
+  ]
+}

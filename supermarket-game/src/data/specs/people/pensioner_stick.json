@@ -1,0 +1,46 @@
+{
+  "kind": "pensioner",
+  "name": "The walking stick",
+  "age": 81,
+  "height": 1.6,
+  "eyes": 1.42,
+  "skin": "oak",
+  "brows": "milk",
+  "head": {
+    "odd": 1.2, "width": 1.04, "height": 1.0, "depth": 1.02, "crown": 0.3, "square": 2.2, "jaw": 1.02, "chin": 0.95, "double": 0.6, "cheeks": 0.7,
+    "jowls": 0.7, "age": 1.2, "nose": "potato", "nose_out": 1.2, "nose_wide": 1.1, "ears": 1.35, "ear_out": 1.3, "eye": 0.98, "eye_gap": 1.0, "lid": 30,
+    "bags": 1.0, "brow": 1.7, "brow_arch": 0.9, "mouth": 1.0
+  },
+  "resting": { "brow_l": [8, 0], "brow_r": [1, 2], "lid_r": 10 },
+  "mouth": "rest",
+  "hair": { "style": "wreath", "ink": "milk", "fine": 300 },
+  "beard": { "style": "walrus", "ink": "milk" },
+  "build": {
+    "base": "heavy",
+    "scale": {
+      "thigh_l": [1.12, 0.87, 1.12], "calf_l": [1.08, 0.87, 1.08], "clavicle_l": [0.98, 1, 1.0], "spine_03": [1.08, 0.97, 1.1],
+      "upperarm_l": [1.1, 1.03, 1.12], "lowerarm_l": [1.08, 1.03, 1.08], "belly": [1.26, 1.02, 1.6]
+    }
+  },
+  "posture": { "spine_01": [6, 0, 0], "spine_02": [8, 0, 0], "spine_03": [8, 0, 0], "neck": [10, 0, 0], "head": [-26, 0, 0], "clavicle_l": [0, 0, -8], "upperarm_l": [0, 0, 6] },
+  "idle": "idle_1",
+  "walk": "walk_old",
+  "fine": 1010,
+  "wear": [
+    { "part": "shirt", "inks": ["milk", "milk", "oat"], "fine": 100 },
+    { "part": "jumper", "inks": ["mustard", "mustard", "mustard"], "fine": 140, "with": { "neck": "vee", "low": 1.18, "ease": 0.011, "under": 1.08 } },
+    { "part": "jacket", "inks": ["moss", "moss", "walnut"], "pattern": "felt", "fine": 760, "with": { "hem": 0.76, "low": 1.06 } },
+    { "part": "trousers", "inks": ["cocoa"], "fine": 320, "with": { "bottom": 0.07, "waist": 0.835 } },
+    { "part": "shoe", "inks": ["berry", "butter", "ink"], "with": { "laces": 0, "high": 0.06 } }
+  ],
+  "hat": { "part": "cap", "inks": ["moss", "moss", "walnut"], "pattern": "felt", "fine": 280, "with": { "kind": "flat", "full": 1.15 } },
+  "items": [
+    { "part": "spectacles", "inks": ["cocoa"], "with": { "kind": "round" } },
+    { "part": "stick", "inks": ["walnut", "ink", "brass"] }
+  ],
+  "vary": [
+    [{ "jacket": ["navy", "navy", "brass"], "hat": ["navy", "navy", "brass"], "jumper": ["tomato", "tomato", "tomato"] }, { "jacket": ["clay", "clay", "cocoa"], "hat": ["cocoa", "cocoa", "cocoa"], "jumper": ["teal", "teal", "teal"], "trousers": ["soot"] }],
+    [{ "hair": "steel" }],
+    [{ "spectacles": null }]
+  ]
+}

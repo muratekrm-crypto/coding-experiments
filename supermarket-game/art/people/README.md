@@ -14,7 +14,7 @@ Everybody in Ternsea is made here: bodies and heads are modelled as soft volumes
 1. Read their line in `docs/cast.md`. **One strong silhouette, one odd thing, one warm thing**: broad, a wooden spoon in the bun, an open laugh. If you cannot recognise the outline at 8 m, begin again.
 2. Write `src/data/specs/people/<id>.json`; the fields are in 7.3, `halloran.json` and `fenwick.json` are the examples. Start with `build` and `posture`, then `head`, then hair, clothes last.
 3. Look at them before you turn the next screw, first as a draft, then in the light of the game (next chapter): the face, the whole figure, the outline in the line-up. Then in `walk_easy`, `reach_low`, `reach_high`, `carton_walk`.
-4. Adults are 5.5 heads tall, with big hands and feet. Eyes are the darkest point of a face and stay small. Nobody stands straight: a posture, uneven brows.
+4. Adults are 5.5 heads tall, with big hands and feet. Eyes are the darkest point of a face and stay small. Nobody stands straight, and no face has two halves alike: a posture, `odd` between 0.5 and 1.2 to one side, uneven brows, one lid that hangs lower (`resting`). Ask what this person is thinking about while they wait, and set brows, lids and mouth for that.
 
 While you try things out, a recipe may lie anywhere: all commands take a path that ends in `.json` in place of a name.
 
@@ -33,11 +33,23 @@ What counts in the end is the game: `?stage=furniture&show=people`, face at 1.5 
 
 Find the nearest thing that exists and copy how it is made.
 
-- **Something they wear or carry on themselves** (a satchel, a key on a string) is a function in `items.py`; its name is the `part` of the recipe, `with` its arguments. Arguments called `head` and `bun` are filled in with those of the person. It returns a `Part`: `rod` bends a round bar along a line, `block` is a box with broken edges, `join` puts pieces together.
+- **Something they wear or carry on themselves** (a satchel, a key on a string) is a function in `belongings.py`, or in `items.py` if it sits on the head; its name is the `part` of the recipe, `with` its arguments. Arguments called `head` and `bun` are filled in with those of the person. It returns a `Part`: `rod` bends a round bar along a line, `block` is a box with broken edges, `join` puts pieces together.
 - **Clothes** are functions in `wardrobe.py`, `knitwear.py`, `outdoors.py` or `gowns.py`, found by the same rule. If they have an argument `fine`, it is the number of triangles.
 - **Hair, beards and hats** also stand in the tables `STYLES`, `BEARDS` and `HATS` at the end of their files.
 - Every piece says what moves it: `.hold('spine_03')` fixes it to one joint, `.weigh()` lets it bend with the body below it, as cloth does.
 - `is_far()` is true while the light version is made: leave out what is smaller than a finger.
+
+## Strangers
+
+Whoever has a `kind` (one of `src/data/kinds.ts`) is a stranger, and stands for all bodies of that kind. At least two per kind, better three: `src/render/people/looks.ts` gives a body one of its kind whom nobody else in sight looks like. `vary` makes more of each:
+
+    "vary": [
+      [{ "coat": ["navy", "navy", "brass"], "hat": ["navy", "butter"] }, { "coat": ["moss", "moss", "walnut"] }],
+      [{ "hair": "steel" }],
+      [{ "spectacles": null }]
+    ]
+
+Every row is a list of changes of which a body has one, or none. A change names a part and its new inks, or `null` to leave it out; `hair` and `hat` go by these names. Shapes stay the same, so a change costs nothing. Look at all of them once: `person.changed(recipe, change)` makes a recipe with one of them.
 
 ## Files
 
@@ -50,6 +62,7 @@ Find the nearest thing that exists and copy how it is made.
 | `wardrobe.py` | shirt, trousers, apron, shoes, boots, bow tie, and what garments leave free or hide of each other |
 | `knitwear.py`, `outdoors.py`, `gowns.py`, `headwear.py` | jumper and cardigan; coat, jacket and boiler suit; dress, skirt and legs; caps, hats and scarves |
 | `items.py` | spectacles, spoon, pencil, and what such things are made of |
+| `belongings.py` | bags, satchel, tool belt, key, scarf, newspaper; briefcase, handbag and stick for the left hand |
 | `person.py`, `build.py` | recipe to parts; parts and clips to the pack |
 | `clips/act.py`, `acts.py`, `walk.py` | the acting bench, all clips, all walks |
 | `strip.py` | what the game does with a clip for one person: feet that stand, hands that arrive |
@@ -68,13 +81,17 @@ A recipe lists `wear` from the skin outwards. Every garment fits every body and 
 | `jacket`, `coat` (cloth, belt and straps, buttons) | `front`: `open` with lapels down to `low`, `closed` to the throat; `hem`; `double`; `buttons`; `belt` and `cuffs`: widths; `pockets`: `patch`, `flap`, `welt`, `null`; `collar`: `[stand, fall, point]`; `waist` and `flare`: more or less round waist and hem; `facing`: slot of the collar |
 | `boilersuit` (cloth, collar and belt, studs) | `neck`, `sleeves`, `turn_up`, `belt`, `pockets` |
 | `dress` (cloth, collar, belt) | `neck`, `sleeves`, `low`, `hem`, `flare`, `belt`, `buttons`, `pockets` |
-| `skirt` (cloth, waistband, buttons) | `hem`, `flare`, `pleats`: how many, 0 for soft folds; `buttons`, `pockets` |
+| `skirt` (cloth, waistband, buttons) | `hem`, `flare`, `pleats`: how many, 0 for soft folds; `buttons`, `pockets`; `under`: the height up to which something else hides it |
+| `pinafore` (cloth, straps, buttons) | `hem`, `flare` |
+| `cape` (cloth, collar and hood, buttons) | `hem` before and behind, `sides` over the hands, `folds`, `hood` |
 | `trousers` (cloth, turn-up) | `bottom`: 0.056 to the shoe, 0.50 shorts; `turn_up`, `crease`, `wide` |
 | `legs` (socks, rims and plaster) | `socks`: `[left, right]`, two heights, 0 for none; `stockings`; `scab`: a plaster on the left knee |
 | `shoe`, `boot` (upper, sole, laces or rim) | `high`, `laces`, `toe`; for boots `mat`: `leather`, `rubber`, and `rim`. Trousers go into boots that are higher than 0.22 |
 | `apron`, `bowtie` | `bib`, `bottom`, `pocket`; `size` |
 
-`hat` stands beside `wear`, because it is made for one head: `cap` with `kind` `flat`, `peaked`, `wool` (`full`, `peak`, `low`, `bobble`), `hat` (`tall`, `dent`, `brim` and `rise` in front, beside, behind, `band`), `headscarf` with `tied` `chin` or `nape` (`back`, `tails`). Hair and beards also know a few numbers, among them `parting, full, line` of `short`, `wild, long` of `mop`, `long, fringe, flip` of `bob`, `size` of `curls`, `long` of the beard `full`. All others stand in the first line of the function that makes the piece.
+`hat` stands beside `wear`, because it is made for one head: `cap` with `kind` `flat`, `peaked`, `wool` (`full`, `peak`, `low`, `bobble`), `hat` (`tall`, `dent`, `brim` and `rise` in front, beside, behind, `band`), `headscarf` with `tied` `chin`, `nape` or `top`, a bow above the forehead (`back`, `tails`). Hair and beards also know a few numbers, among them `parting, full, line` of `short`, `wild, long` of `mop`, `long, fringe, flip` of `bob`, `size` of `curls`, `out, fringe` of `plaits`, `up, long, thick, swing` of `tail`, `long` of the beard `full`. All others stand in the first line of the function that makes the piece.
+
+`items` are what somebody has on them: `spectacles` (`kind`: `round`, `half`, `square`, `wing`), `pencil`, `spoon`, `satchel`, `shoulderbag`, `toolbelt`, `key`, `scarf`, `newspaper`, `cloth_over`, `peg`, `clips` (round the ankles of whoever came by bicycle), `bows` for plaits. They lie on the clothes, so most of them want `over`, the thickness of all that is worn below. `briefcase`, `handbag` and `stick` are held in the left hand: one per person. The game lets them hang and swing, sets the stick on the floor, and tucks them under the arm when the hand is needed; the pictures of the workshop leave them stiff in the hand.
 
 `fine` is the number of triangles a piece should have. A person has 7,000: about 3,000 go into head and hands, 600 into hair or a hat, 500 to 750 into shoes, the rest is cloth. The build says when it is too much; take it from what is plain and dark.
 

@@ -3,6 +3,7 @@ import numpy as np
 
 import body
 import wardrobe
+import weights
 from cloth import Dress, Part, button, is_far, join, onto, patch, ribbon, round_leg, round_trunk, sew
 from volume import Stack, bell, gradient, ramp
 
@@ -26,6 +27,14 @@ def gown(flare=0.0, folds=1.0, waist=0.985):
     return f
 
 
+def hanging(part):
+    """Wide cloth below the hands of the rest pose hangs from the hips; it is no part of a sleeve."""
+    low = part.v[:, 1] < 0.80
+    if low.any():
+        part.w[low] = weights.field(np.clip(part.v[low], [-0.20, 0, -9], [0.20, 9, 9]), skirt=1.0)
+    return part
+
+
 def skirt(fine=520, hem=0.400, waist=0.985, flare=0.020, folds=1.0, pleats=0, band=0.034, buttons=0, pockets=False, under=None):
     """From the waist down. Slot 2 is the waistband. pleats: how many, all round, instead of soft folds. under: the
     height up to which something else hides it."""
@@ -35,14 +44,14 @@ def skirt(fine=520, hem=0.400, waist=0.985, flare=0.020, folds=1.0, pleats=0, ba
     if pleats:
         main = pleated(f, pleats, top_, hem)
     else:
-        main = sew(f, (-0.02, hem - 0.05, -0.24), (0.30, top_ + 0.05, 0.25), 0.0085, fine / 2, cuts=[(wardrobe.below(top_), None), (wardrobe.above(hem), (0.005, 0.030))],
+        main = sew(f, (-0.02, hem - 0.05, -0.24 - flare), (0.29 + flare, top_ + 0.05, 0.24 + flare), 0.0085, fine / 2, cuts=[(wardrobe.below(top_), None), (wardrobe.above(hem), (0.005, 0.030))],
                    region=lambda c: np.zeros(len(c), int), dress=(Dress(round_trunk),), weigh=dict(skirt=1.0))
     parts = [main] if under else [main, waistband(f, waist - 0.004, band)]
     if pockets:
         parts += side_pockets(f, 0.868)
     if buttons and not is_far():
         parts += buttoned(f, np.linspace(waist - 0.055, hem + 0.09, buttons), 0.0, 0.0085)
-    return join(*parts)
+    return hanging(join(*parts))
 
 
 def pleated(f, count, top_, hem, deep=0.0105, lies=0.80):
@@ -83,11 +92,12 @@ def pleated(f, count, top_, hem, deep=0.0105, lies=0.80):
     return Part(v, t, n, np.concatenate(uv), open=np.concatenate(op)).weigh(skirt=1.0)
 
 
-def dress(fine=1100, hem=0.420, neck='collar', sleeves='short', flare=0.018, folds=1.0, belt=0.030, buttons=6, pockets=False, low=1.238, under=False):
+def dress(fine=1100, hem=0.420, neck='collar', sleeves='short', flare=0.018, folds=1.0, belt=0.030, buttons=6, pockets=False, low=1.238, under=False, below=None):
     """A shirt that goes on to below the knee, drawn in at the waist. belt: its width, slot 3; 0 for none. under: only what
-    shows of it in the opening of a coat, down to this height."""
+    shows of it in the opening of a coat, down to this height. below: and of what looks out under a cardigan, up to here."""
     if under:
-        return wardrobe.shirt(fine * 0.25, neck, sleeves, low=low, under=under)
+        shown = wardrobe.shirt(fine * 0.25, neck, sleeves, low=low, under=under)
+        return join(shown, skirt(fine * 0.6, hem, 0.985, flare, folds, under=below)) if below else shown
     shape = gown(flare, folds)
     parts = [wardrobe.shirt(fine, neck, sleeves, hem, buttons=buttons, low=low, shape=shape, ease=0.012)]
     f = lambda p: shape(p, 0.012)
@@ -95,7 +105,35 @@ def dress(fine=1100, hem=0.420, neck='collar', sleeves='short', flare=0.018, fol
         parts.append(waistband(f, 0.985, belt, slot=3, mat='leather', lift=0.0065))
     if pockets:
         parts += side_pockets(f, 0.850)
-    return join(*parts)
+    return hanging(join(*parts))
+
+
+def pinafore(fine=760, hem=0.470, flare=0.055, folds=1.0, bib=1.205, half=0.088, buttons=2, pockets=True, waist=1.010):
+    """A dress without sleeves over something else: a bib, two broad straps over the shoulders, a wide skirt. Slot 2 is the
+    band at the waist, slot 3 the buttons on the straps."""
+    f = wardrobe.torso(0.029, 0.0, 0.0, over=None, folds=0.0, throat=0.020, shape=gown(flare, folds, waist))
+
+    def sides(p):
+        """From the waist up only what lies between the arms."""
+        y = p[:, 1]
+        w = np.interp(y, [waist - 0.02, waist + 0.020, 1.120, bib, 1.40], [0.30, 0.150, 0.112, half + 0.012, half + 0.006])
+        return np.abs(p[:, 0]) - w
+
+    def neck(p):
+        """The square opening above the bib, and a deeper one behind."""
+        low = np.where(p[:, 2] > -0.02, bib, bib + 0.015)
+        return np.minimum(p[:, 1] - low, half - 0.030 - np.abs(p[:, 0]))
+    main = sew(f, (-0.02, hem - 0.05, -0.27), (0.32, 1.42, 0.27), 0.0085, fine / 2, cuts=[(wardrobe.above(hem), (0.005, 0.030)), (sides, (0.004, 0.012)), (neck, (0.004, 0.012))],
+               region=lambda c: np.zeros(len(c), int), dress=(Dress(round_trunk),), weigh=dict(skirt=1.0))
+    parts = [main, waistband(f, waist - 0.006, 0.032)]
+    if pockets:
+        parts += side_pockets(f, 0.850)
+    if buttons and not is_far():
+        p = onto(f, np.array([[half - 0.014, bib - 0.020, 0.0]]), (0, 0, 1), 0.0, 0.25)
+        g, _ = gradient(f, p)
+        b = button(p[0], g[0], 0.0115, 0.0045, sides=9).weigh()
+        parts += [b, b.flipped()]
+    return hanging(join(*parts))
 
 
 def waistband(f, y, wide, slot=2, mat='cloth', lift=0.0045):

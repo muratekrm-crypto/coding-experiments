@@ -582,8 +582,8 @@ def wait_folded():
     a = Act('wait_folded', 6.0, loop=True, space={'l': 'spine_03', 'r': 'spine_03'})
     a.about = 'arms folded, weight on one leg, a foot taps'
     breathe(a, 3.0)
-    n = dict(l_ik=1, r_ik=1, l_at=(-0.150, 1.108, 0.150), l_f=(-0.93, 0.10, -0.30), l_p=(0.25, 0.10, -0.95), l_pole=-6, l_curl=0.30, l_thumb=0.2,
-             r_at=(0.142, 1.166, 0.158), r_f=(0.84, 0.46, -0.26), r_p=(-0.20, 0.0, -0.98), r_pole=2, r_curl=0.42, r_thumb=0.25,
+    n = dict(l_ik=1, r_ik=1, l_at=(-0.007, 1.046, 0.162), l_f=(-0.94, -0.24, -0.15), l_p=(0.25, 0.10, -0.95), l_pole=-3, l_curl=0.30, l_thumb=0.2,
+             r_at=(0.094, 1.167, 0.180), r_f=(1.0, 0.24, -0.115), r_p=(-0.20, 0.0, -0.98), r_pole=-29, r_curl=0.42, r_thumb=0.25,
              l_shrug=(2, 8), r_shrug=(2, 8), hips=(-0.036, -0.016, 0), turn_hips=(0, 4, -3.6), back=(0, -4, 5.2))
     a.key(0, **n)
     tap = [(0, 0)] + [x for t in (1.0, 1.4, 1.8, 2.2, 3.9, 4.3, 4.7) for x in ((t, 0), (t + 0.14, -15), (t + 0.26, 0))]
@@ -591,7 +591,7 @@ def wait_folded():
         a.key(t, l_foot=(0.030, 0.060, 0, 20, d))
     a.key(0, look=(0, 0, 0)).key(1.0, look=(24, -4, 3)).key(2.5, look=(26, -5, 3)).key(3.2, look=(-14, 4, -2)).key(4.8, look=(-16, 3, -3)).key(5.5, look=(0, 0, 0))
     a.key(0, frown=0).key(1.0, frown=-5).key(2.6, frown=-5).key(3.3, frown=0)
-    a.hold_body('l', 'spine_03').hold_body('r', 'spine_03')
+    a.hold_body('l', 'spine_02', grow='xz').hold_body('r', 'spine_02', grow='xz')
     a.say((0, 'rest'), (1.0, 'sour'), (3.0, 'rest'), (3.9, 'doubt'), (5.2, 'rest'))
     return blink(a, 0.8, 3.0, 5.2)
 

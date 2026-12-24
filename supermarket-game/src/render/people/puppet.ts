@@ -89,13 +89,15 @@ interface Play {
 }
 
 export class Puppet {
-  /** Rows of matrices: joints, helpers, and the two eyes. */
+  /** Rows of matrices: joints, helpers, the two eyes, and what somebody always has with them. */
   readonly rows: number;
   /** The clips on the average body, and the person. */
   readonly plain: Pose;
   readonly body: Pose;
   /** How much of a tiptoe is allowed, 0 to 1. */
   rises = 1;
+  /** Where that thing has its grip, and how it is turned: belongings.ts says it, or else it goes with the left hand. */
+  readonly held = { at: new Vector3(), turn: new Quaternion(), isSet: false };
   figure: Figure;
   readonly index: Readonly<Record<string, number>>;
   readonly arms: Readonly<Record<Side, Arm>>;
@@ -121,12 +123,14 @@ export class Puppet {
   private played = 0;
   /** Where each eye has slid to on the face, in metres: to its left, up. */
   private readonly eyes: Record<Side, Vector3> = { l: new Vector3(), r: new Vector3() };
+  /** From the rest pose to the axes of what hangs from the grip of the left hand. */
+  private readonly heldBind: Float32Array;
 
   constructor(cast: Cast) {
     this.cast = cast;
     const { rig: { joints, parents, at, frames, sockets } } = cast;
     this.count = parents.length;
-    this.rows = joints.length + 2;
+    this.rows = joints.length + 3;
     this.index = Object.fromEntries(joints.map((name, joint) => [name, joint]));
     this.rest = frames.map((frame) => new Quaternion(...frame));
     this.unrest = this.rest.map((axis) => axis.clone().invert());
@@ -161,6 +165,13 @@ export class Puppet {
     this.legs = { l: legOf('l'), r: legOf('r') };
     this.ankle = (at[this.legs.l.end] as number[])[1] as number;
     this.hip = (this.bones[this.legs.l.upper] as Vector3).y;
+    const { hand, grip } = this.arms.l;
+    const axes = this.rest[hand] as Quaternion;
+    v2.copy(grip).applyQuaternion(axes).add(v3.fromArray(at[hand] as number[]));
+    this.heldBind = Float32Array.from([LEFT, UP, AHEAD].flatMap((axis) => {
+      const { x, y, z } = v1.copy(axis).applyQuaternion(axes);
+      return [x, y, z, -v1.dot(v2)];
+    }));
   }
 
   /* ------------------------------------------------------------------ clips */
@@ -170,6 +181,7 @@ export class Puppet {
     this.played = 0;
     this.eyes.l.set(0, 0, 0);
     this.eyes.r.set(0, 0, 0);
+    this.held.isSet = false;
   }
 
   /** The frame of a clip at this time, for clips that loop and those that end. */
@@ -658,6 +670,12 @@ export class Puppet {
       v1.copy(eyes[k === 0 ? 'l' : 'r']).applyQuaternion(head).add(places[face] as Vector3);
       writeMatrix(head, v1, bind, face * 12, target, at + (own + k) * 12);
     }
+    const { held, heldBind } = this;
+    if (!held.isSet) {
+      this.gripOf('l', held.at);
+      held.turn.copy(turns[this.arms.l.hand] as Quaternion);
+    }
+    writeMatrix(held.turn, held.at, heldBind, 0, target, at + (own + 2) * 12);
   }
 
   /** Where a socket is now, in the space of the person, with the axes of its joint. */

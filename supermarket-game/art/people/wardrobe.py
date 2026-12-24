@@ -29,6 +29,8 @@ def leaves(wear):
         elif w['part'] in ('coat', 'jacket', 'cardigan'):
             throat = max(throat, 1.300 if more.get('front') == 'closed' else 0)
             bare = min(bare, BARE['long'])
+        elif w['part'] == 'cape':
+            throat = max(throat, 1.300)
     return throat, bare
 
 
@@ -43,6 +45,11 @@ def beneath(wear):
             numbers = o.get('with', {})
             if w['part'] == 'shirt' and o['part'] in seen or w['part'] == 'jumper' and o['part'] in ('jacket', 'coat') or w['part'] == 'dress' and o['part'] == 'coat':
                 more['under'] = numbers['low'] - 0.05 if 'low' in numbers else seen[o['part']]
+            if w['part'] == 'dress' and o['part'] in ('cardigan', 'jacket'):
+                more['under'] = numbers.get('low', seen[o['part']]) - 0.05
+                more['below'] = round(numbers.get('hem', {'cardigan': 0.795, 'jacket': 0.785}[o['part']]) + 0.07, 3)
+            if w['part'] == 'jumper' and o['part'] == 'cape':
+                more['inside'] = True
             if w['part'] == 'skirt' and o['part'] in ('jumper', 'jacket', 'coat'):
                 more['under'] = round(numbers.get('hem', {'jumper': 0.835, 'jacket': 0.785, 'coat': 0.470}[o['part']]) + 0.07, 3)
             if w['part'] in ('shirt', 'trousers') and o['part'] == 'apron':
@@ -429,7 +436,7 @@ def front_only(wide=0.088, low=1.03):
     return lambda p: np.maximum(np.maximum(np.abs(p[:, 0]) - (0.030 + (wide - 0.030) * ramp(p[:, 1], low, 1.24)) - 0.06 * ramp(p[:, 1], 1.24, 1.34), low - p[:, 1]), 0.0 - p[:, 2])
 
 
-def shirt(fine=900, neck='collar', sleeves='long', hem=0.845, tucked=False, ease=0.010, under=False, detail=True, buttons=5, low=1.238, apron=False, shape=None):
+def shirt(fine=900, neck='collar', sleeves='long', hem=None, tucked=False, ease=0.010, under=False, detail=True, buttons=5, low=1.238, apron=False, shape=None):
     """neck: 'collar' (buttoned) or 'open' down to `low`. sleeves: 'long', 'rolled' or 'short'. under: only what shows
     under something with an open neck, down to this height. apron: leaves out what a bib apron hides. shape: a volume in place of the usual
     trunk, for dresses."""
@@ -445,7 +452,7 @@ def shirt(fine=900, neck='collar', sleeves='long', hem=0.845, tucked=False, ease
         f = lambda p: g(p) + 0.0060 * np.exp(-np.maximum(-v(p), 0) / 0.022) * ramp(p[:, 1], low - 0.02, low + 0.03) * ramp(p[:, 2], -0.015, 0.025)
     else:
         f = g
-    y0 = 0.925 if tucked else hem
+    y0 = hem or (0.925 if tucked else 0.845)
     cuts = [(above(y0, 0.05), None if tucked or under else HEM), (end_of_sleeve(end), None if sleeves != 'short' else (0.0045, 0.022)), (neckline(NECK[0] - (0.016 if neck == 'open' else 0.002)), None)]
     if neck == 'open':
         cuts.append((v, (0.0035, 0.010)))
@@ -453,7 +460,7 @@ def shirt(fine=900, neck='collar', sleeves='long', hem=0.845, tucked=False, ease
         cuts.append((front_only(low=1.03 if under is True else under), None))
     if apron:
         cuts.append((behind_apron(), None))
-    room = {**SEW, 'lo': (-0.02, min(hem, 0.79) - 0.05, -0.24 if shape else -0.20), 'hi': (0.60, 1.42, 0.25 if shape else 0.22)}
+    room = {**SEW, 'lo': (-0.02, min(y0, 0.79) - 0.05, -0.24 if shape else -0.20), 'hi': (0.60, 1.42, 0.25 if shape else 0.22)}
     parts = [sew(f, triangles=fine / 2, cuts=cuts, seams=[] if under else [armhole], region=lies_on_arm, dress=TWO, wish=finer_at_elbow(end), weigh=dict(skirt=0.0 if tucked else 1.0), **room)]
     if neck == 'collar':
         parts.append(collar(f, gap=0.13, stand=0.027 if under else 0.024, fall=0.028 if under else 0.034, lift=0.0050, behind=0.0 if under else 0.003))
@@ -647,7 +654,8 @@ def bow(f, at, way, size, wide, slot=1, tails=0.0, mat='cloth', lift=0.006, fat=
         if np.sum(q @ hint) < 0:
             tt, q = tt[:, ::-1], -q
         v.extend(flat_); n.extend(q); t.extend(tt + k0)
-        uv.extend([[a * 0.01, b * 0.01] for a in range(len(rows)) for b in range(m)])
+        long, broad = (float(np.linalg.norm(np.diff(r, axis=k), axis=2).mean()) for k in (0, 1))
+        uv.extend([[a * long, b * broad] for a in range(len(rows)) for b in range(m)])
         op.extend([1.0] * len(flat_))
     h = wide * 0.5
     for s in (1, -1):

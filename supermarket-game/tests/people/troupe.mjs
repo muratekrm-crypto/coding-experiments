@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Matrix4, Vector3 } from 'three';
 import { Actor } from '../../src/render/people/actor';
+import { loosenBelongings } from '../../src/render/people/belongings';
 import { createCast, loosenEyes } from '../../src/render/people/cast';
 import { createKit } from '../../src/render/people/kit';
 import { createScene } from '../../src/render/people/scenes';
@@ -12,7 +13,8 @@ import { readPack } from '../../tools/lib/pack.mjs';
 import { ROOT } from '../../tools/lib/paths.mjs';
 
 export const pack = readPack(readFileSync(join(ROOT, 'public/packs/people.wasm')));
-loosenEyes(pack, materials.get('eye').number);
+loosenEyes(pack, [materials.get('eye').number, materials.get('paper').number]);
+loosenBelongings(pack);
 export const cast = createCast(pack);
 export const kit = createKit(cast);
 export const FPS = 60;

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { grains, materials, palette } from '../../src/data/index';
+import { kinds } from '../../src/data/kinds';
 import { createCast } from '../../src/render/people/cast';
 import { createPoser } from '../../src/render/people/pose';
 import { readPack } from '../../tools/lib/pack.mjs';
@@ -17,6 +18,8 @@ const { meshes, rig, people, clips, mouths, fps } = pack.meta;
 const cast = createCast(pack);
 const poser = createPoser(cast);
 const names = Object.keys(people);
+/** Children do not come up to every board, and nobody gives them a broom. */
+const adults = names.filter((name) => people[name].kind !== 'schoolchild');
 const AXES = [0, 1, 2];
 const FOUR = [0, 1, 2, 3];
 
@@ -41,8 +44,13 @@ it('has everybody who has a recipe, in the size the recipe says', () => {
   }
 });
 
+it('has at least two strangers for every kind of people that come in', () => {
+  for (const { id } of kinds.all) expect(names.filter((name) => people[name].kind === id).length, id).toBeGreaterThan(1);
+  for (const id of names) expect(kinds.has(people[id].kind ?? 'commuter'), id).toBe(true);
+});
+
 describe.each(names)('%s', (id) => {
-  const { parts, idle, walk, mouth } = people[id];
+  const { parts, idle, idles = [], walk, mouth, vary = [], held } = people[id];
 
   it('keeps to the budget, near and far', () => {
     const triangles = (level) => parts.reduce((sum, { shape }) => sum + meshes[shape].lods[level].i[1] / 3, 0);
@@ -51,11 +59,21 @@ describe.each(names)('%s', (id) => {
   });
 
   it('wears inks, patterns, clips and a mouth that exist', () => {
-    for (const { shape, inks, pattern } of parts) {
+    const changes = vary.flat(2);
+    for (const [part, inks] of changes) expect(inks === null || inks.length === parts[part].inks.length, parts[part].part).toBe(true);
+    for (const { shape, inks, pattern } of [...parts, ...changes.map(([part, other]) => ({ ...parts[part], inks: other ?? [] }))]) {
       expect(inks.filter((ink) => ink && !(ink in palette)), shape).toEqual([]);
       if (pattern) expect(materials.get(pattern).number, shape).toBeGreaterThan(0);
     }
-    expect([idle, walk].every((clip) => clip in clips) && mouths.includes(mouth)).toBe(true);
+    expect([idle, walk, ...idles].every((clip) => clip in clips) && mouths.includes(mouth)).toBe(true);
+  });
+
+  it('has choices that differ, and one of what it holds', () => {
+    for (const choices of vary) {
+      expect(choices[0]).toEqual([]);
+      expect(new Set(choices.map((choice) => JSON.stringify(choice))).size).toBe(choices.length);
+    }
+    if (held) expect(parts.filter(({ part }) => part === held.part)).toHaveLength(1);
   });
 
   it.each(['idle_1', idle])('stands on its soles in %s', (clip) => {
@@ -133,6 +151,7 @@ it.each(names)('never throws a hand or a foot of %s, and turns no arm over at on
   const arms = ['l', 'r'].flatMap((side) => ['upperarm', 'lowerarm', 'hand'].map((joint) => numberOf(`${joint}_${side}`)));
   const wrong = [];
   for (const [name, { frames, loop }] of Object.entries(clips)) {
+    if (name === 'sweep' && !adults.includes(id)) continue;
     let before;
     for (let frame = 0; frame < frames + (loop ? 1 : 0); frame++) {
       const place = pose(id, name, (frame % frames) / fps);
@@ -148,6 +167,18 @@ it.each(names)('never throws a hand or a foot of %s, and turns no arm over at on
     }
   }
   expect(wrong).toEqual([]);
+});
+
+it.each(names)('folds the arms of %s before the chest, one before the other', (id) => {
+  const place = pose(id, 'wait_folded', 1);
+  const at = (joint) => { const k = rig.joints.indexOf(joint); return place(k, restOf(k)); };
+  const [left, right] = ['l', 'r'].map((side) => [at(`lowerarm_${side}`), at(`hand_${side}`)]);
+  expect(Math.min(left[0].x, -right[0].x)).toBeGreaterThan(0.09 * cast.figures[id].legs + 0.05);
+  const along = ([elbow, wrist], part) => elbow.clone().lerp(wrist, part);
+  const parts = Array.from({ length: 11 }, (_, k) => k / 10);
+  const apart = Math.min(...parts.flatMap((a) => parts.map((b) => along(left, a).distanceTo(along(right, b)))));
+  const [thick] = cast.figures[id].scale[rig.joints.indexOf('lowerarm_l')].toArray();
+  expect(apart).toBeGreaterThan(0.078 * thick);
 });
 
 it('has clips that close, with marks and mouths inside them', () => {
@@ -171,16 +202,18 @@ it('has clips that close, with marks and mouths inside them', () => {
 
 it.each(['reach_high', 'reach_middle', 'reach_low', 'take_bag'])('takes a hand to the same place in the room, whoever plays %s', (clip) => {
   const [frame] = clips[clip].marks.find(([, what]) => what === 'grab');
-  const grips = names.map((id) => {
+  const grips = adults.map((id) => {
     pose(id, clip, frame / fps);
     return new Vector3().setFromMatrixPosition(poser.socket('grip_r', new Matrix4()));
   });
-  for (const grip of grips) expect(grip.distanceTo(grips[0])).toBeLessThan(0.03);
+  const same = grips[adults.indexOf('fenwick')];
+  // For the top board short arms end where they end: tiptoes and shoulders are the business of hands.ts.
+  grips.forEach((grip, k) => expect(grip.distanceTo(same), adults[k]).toBeLessThan(clip === 'reach_high' && people[adults[k]].eyes < 1.55 ? 0.15 : 0.03));
 });
 
 it('sweeps with both hands on one straight stick and the brush on the floor, whoever sweeps', () => {
   const grip = (side) => new Vector3().setFromMatrixPosition(poser.socket(`grip_${side}`, new Matrix4()));
-  for (const id of names) {
+  for (const id of adults) {
     for (let frame = 0; frame < 19; frame++) {
       pose(id, 'sweep', frame / fps);
       const [upper, lower] = [grip('l'), grip('r')];

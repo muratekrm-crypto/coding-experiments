@@ -7,12 +7,14 @@ import { turnBetween } from '../../shared/heading';
 import type { Body, Gesture } from '../../sim/state/people';
 import { Acts, type Act, type Point } from './acts';
 import { Attention, type Aim } from './attention';
+import { Belonging } from './belongings';
 import type { Clip, Figure, Person, Side } from './cast';
 import { Cloth } from './cloth';
 import { Face, murmur, type Voice } from './face';
 import { Feet, type Going } from './feet';
 import { Gaze, type Surroundings } from './gaze';
 import { Hands } from './hands';
+import { hopAt, lacksTo, reachOf, type Reach } from './hop';
 import { newFooting, type Kit } from './kit';
 import { chance, mannerOf, type Manner } from './manner';
 import { SIDES, soft, type Footing } from './puppet';
@@ -68,6 +70,11 @@ export class Actor {
   readonly gaze = new Gaze();
   readonly attention = new Attention();
   readonly hands = new Hands();
+  /** What it always has with it. */
+  private readonly belonging: Belonging | null;
+  /** Only a child hops for what is too high: how far it can reach, and when it is how high up. */
+  private readonly reach: Reach | null;
+  private readonly hop = { at: -99, high: 0 };
   /** The floor it stands on: the street lies lower than the shop. */
   floor = 0;
   /** Set by the sound; until then talking is made up. */
@@ -132,6 +139,8 @@ export class Actor {
     this.size = size;
     this.person = kit.cast.people[who] as Person;
     this.figure = kit.cast.figures[who] as Figure;
+    this.belonging = this.person.held ? new Belonging(this.person.held) : null;
+    this.reach = this.person.kind === 'schoolchild' ? reachOf(kit.cast, this.figure) : null;
     this.manner = mannerOf(body.id, body.person ?? body.look);
     this.feet = new Feet(this.manner.first);
     this.going = {
@@ -174,6 +183,8 @@ export class Actor {
     this.weighs = 0;
     this.hands.reset();
     this.hands.load.reset(body, this.now);
+    this.belonging?.reset(this.needsLeft());
+    this.hop.high = 0;
     this.idle = { now: this.person.idle, before: this.person.idle, part: 1, until: this.now + 6 + 14 * chance(this.manner.seed, 60), count: 0 };
     this.going.ahead(0, this.root);
     this.readHome();
@@ -232,10 +243,11 @@ export class Actor {
     if (body.gesture !== this.gesture && !(body.gesture && this.gesture && body.gesture.start === this.gesture.start && body.gesture.kind === this.gesture.kind)) {
       const act = this.acts.begin(body.gesture, this.now, {
         clips: this.kit.cast.clips, fps: this.kit.cast.fps, manner, height: this.person.height * this.size, hasBasket: isBasket(body),
-        isHolding: body.hands.right !== null, isLaden: carriesCarton(body) || (body.hands.left !== null && !isBasket(body)), walks: this.feet.mode === 'walk',
+        isHolding: body.hands.right !== null, isLaden: carriesCarton(body) || (body.hands.left !== null && !isBasket(body)), hasOwn: this.isKept, walks: this.feet.mode === 'walk',
       });
       if (act?.hand) this.worked = this.now;
       if (act?.hand) this.hands.begin(act, act.target ? (this.around?.thingAt(act.target) ?? null) : null, body);
+      if (act?.hand) this.hopFor(act, body);
     }
     this.gesture = body.gesture;
     this.acts.tidy(this.now);
@@ -246,6 +258,7 @@ export class Actor {
     this.hasCarton = near(this.hasCarton, carriesCarton(body) ? 1 : 0, 0.12);
     this.holds = near(this.holds, holdsProduct(body) ? 1 : 0, 0.14);
     this.weighs = near(this.weighs, holdsProduct(body) && body.gesture?.kind === 'look' ? 1 : 0, 0.13);
+    this.belonging?.update(dt, this.needsLeft());
     this.mood = near(this.mood, body.mood, 0.6);
     this.wonder = Math.max(0, this.wonder - dt);
     this.thin = near(this.thin, body.gait === 'squeeze' ? 1 : 0, body.gait === 'squeeze' ? 0.13 : 0.2);
@@ -269,6 +282,16 @@ export class Actor {
     this.face.update(dt, manner, Math.min(this.mood, -FROWNS * this.much('shake')), this.wonder > 0.1 ? 1 : 0, level, usual, body.gait === 'squeeze' ? 0.5 : 0);
   }
 
+  /** Boards that are too high for a small arm. */
+  private hopFor({ hand, at }: Act, { x, z, heading }: Body): void {
+    const { hands: { last: errand }, reach, size, floor, hop } = this;
+    if (!reach || !errand || errand.isOver || (hand !== 'take' && hand !== 'give') || errand.kind !== hand) return;
+    // From the right shoulder.
+    const aside = 0.16 * size;
+    const flat = Math.hypot(errand.grip.x - x + Math.cos(heading) * aside, errand.grip.z - z - Math.sin(heading) * aside);
+    Object.assign(hop, { at, high: lacksTo((errand.grip.y - floor) / size, flat / size, reach) });
+  }
+
   private step(dt: number): void {
     const { going, root, feet, push, soon } = this;
     const leader = this.acts.list.findLast(({ leads }) => leads);
@@ -290,6 +313,7 @@ export class Actor {
     going.stride = this.kit.stride(this.who, walk);
     this.armsAhead = this.kit.stride(this.who, ORDINARY).l.down - going.stride.l.down;
     feet.update(going);
+    this.belonging?.goesWith(feet.r, root, dt);
     this.keepRound(dt);
     this.swings += (feet.walking - this.swings) * (1 - Math.exp(-dt / 0.15));
     const isStill = feet.mode !== 'walk' && !feet.l.isUp && !feet.r.isUp;
@@ -364,9 +388,10 @@ export class Actor {
     if (this.now < idle.until || idle.part < 1 || this.feet.mode === 'walk') return;
     idle.count++;
     const luck = chance(manner.seed, 600 + idle.count);
-    const isFree = body.hands.left === null && body.hands.right === null;
+    const isFree = body.hands.left === null && body.hands.right === null && !this.isKept;
     const waits = body.gesture?.kind === 'queue' || body.waitsFor !== null;
-    const next = isFree && waits && luck < 0.3 ? 'wait_folded' : luck < (this.mood < -0.4 ? 0.1 : 0.55) && this.person.idle !== idle.now ? this.person.idle : (IDLES[Math.floor(chance(manner.seed, 700 + idle.count) * 3)] as string);
+    const { idle: usual, idles = IDLES } = this.person;
+    const next = isFree && waits && luck < 0.3 ? 'wait_folded' : luck < (this.mood < -0.4 ? 0.1 : 0.55) && usual !== idle.now ? usual : (idles[Math.floor(chance(manner.seed, 700 + idle.count) * idles.length)] as string);
     idle.until = this.now + 7 + 15 * chance(manner.seed, 800 + idle.count);
     if (next === idle.now) return;
     idle.before = idle.now;
@@ -374,14 +399,19 @@ export class Actor {
     idle.part = 0;
   }
 
+  /** Something keeps the arms from what needs both of them free: a thing of their own in one hand, or a cape over both. */
+  private get isKept(): boolean {
+    return this.belonging !== null || this.person.idles !== undefined;
+  }
+
   private putRoot(): void {
-    const { root, size, place } = this;
+    const { root, size, place, hop } = this;
     this.going.ahead(0, root);
     root.heading += this.behind;
     // Down from the kerb in one step's time, not at once.
     const [x, z] = [root.x * size, root.z * size];
     this.floor = (this.floorAt(x, z) + this.floorAt(x - 0.12, z) + this.floorAt(x + 0.12, z) + this.floorAt(x, z - 0.12) + this.floorAt(x, z + 0.12)) / 5;
-    place.makeRotationY(root.heading).setPosition(x, this.floor, z);
+    place.makeRotationY(root.heading).setPosition(x, this.floor + Math.max(0, hopAt(this.now - hop.at, hop.high)) * size, z);
     if (size !== 1) place.scale(v1.setScalar(size));
   }
 
@@ -426,6 +456,11 @@ export class Actor {
 
   get id(): number {
     return this.body.id;
+  }
+
+  /** Whether the left hand has something else to do than to hold what is its own. */
+  private needsLeft(): boolean {
+    return this.body.hands.left !== null || carriesCarton(this.body) || this.hands.goesForBag || this.hands.isLowering || this.tied() > 0;
   }
 
   get hasBasketOn(): boolean {
@@ -552,7 +587,7 @@ export class Actor {
     const swayZ = feet.sway.z - wander * Math.sin((now + manner.offset) * 0.61) * sin;
     // A good mood springs: the knees give a little more under each step.
     const spring = 0.018 * high * walking * (0.5 + 0.5 * Math.cos((feet.phase - this.going.stride.l.down - 0.06) * Math.PI * 4));
-    puppet.shift(cos * swayX - sin * swayZ, -spring, sin * swayX + cos * swayZ);
+    puppet.shift(cos * swayX - sin * swayZ, Math.min(0, hopAt(now - this.hop.at, this.hop.high)) - spring, sin * swayX + cos * swayZ);
     let down = 0;
     const hipsZ = puppet.body.places[0]?.z ?? 0;
     for (const side of SIDES) {
@@ -580,7 +615,14 @@ export class Actor {
     this.turnHead();
     this.makeThin();
     puppet.keepGoals();
-    this.hands.apply(puppet, this.place, root.heading, now, this.hasBasketOn ? 'basket' : this.hasBagOn ? 'bag' : null, hasBasket, hasBag, this.holds, this.weighs);
+    const { belonging } = this;
+    const own = belonging?.inHand ?? 0;
+    if (own > 0.01) puppet.curl('l', 0.85, 0.6, own);
+    // Hands that stay on a broom stay there, whatever is under the arm.
+    belonging?.makeRoom(puppet, 1 - this.tied());
+    this.hands.apply(puppet, this.place, root.heading, now, this.hasBasketOn ? 'basket' : this.hasBagOn ? 'bag' : null, hasBasket, Math.max(hasBag, own), this.holds, this.weighs);
+    belonging?.leanOn(puppet, root);
+    belonging?.hang(puppet);
 
     this.drape();
 

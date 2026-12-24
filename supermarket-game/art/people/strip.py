@@ -11,6 +11,7 @@ from rot import ry
 GRIP = np.array([-0.030, -0.088, 0.0])         # middle of a closed left hand, in the axes of the hand
 HEEL = -0.052                                  # where the heel touches the floor, behind the ankle
 TIPTOE = 0.060                                 # so far a body rises over its toes when an arm is too short
+STEEP = 0.93                                   # and no foot stands steeper on its toes than this
 
 
 def fit(person, clip, shift=(0, 0, 0)):
@@ -77,6 +78,10 @@ def tiptoe(person, own, lift):
     from rot import axis_angle
     J, b = body.RIG.index, person.build
     pos = b.pose(own.world, own.pelvis)
+    for s in 'lr':
+        over = pos[:, J[f'foot_{s}']] - pos[:, J[f'ball_{s}']]
+        lift = np.minimum(lift, np.linalg.norm(over, axis=1) * STEEP - over[:, 1])
+    lift = np.maximum(lift, 0)
     goals = {}
     for s in 'lr':
         f = J[f'foot_{s}']

@@ -21,7 +21,8 @@ DEFAULT = dict(
     eye=1.0, eye_gap=1.0, eye_y=0.0, eye_deep=0.0, lid=40.0, lid_tilt=0.0, bags=0.0,
     ridge=0.3, brow=1.0, brow_y=0.0, brow_long=1.0, brow_tilt=0.0, brow_arch=0.5,
     mouth=1.0, mouth_y=0.0, lips=0.3, muzzle=0.4,
-    age=0.0, neck=1.0, odd=0.0,
+    age=0.0, neck=1.0, flush=1.0,          # flush: how rosy cheeks, nose and ears are
+    odd=0.0,                               # no face has two halves alike: nose, mouth and chin go to its left (+) or right (-), about 1
 )
 
 
@@ -269,6 +270,26 @@ class Head:
         size = dict(step=step * 1.6, small=0.012, large=0.12, spread=0.03, rounds=14) if is_far() else dict(step=step, small=0.0050, large=0.040, spread=spread, rounds=9)
         return skin(self.volume, (-0.02, throat - 0.03, -0.17), (0.19, self.y(1.0) + 0.05, 0.21), triangles=triangles / 2, cuts=cuts, wish=wish, pieces=pieces, **size)
 
+    def crooked(self, p):
+        """Both halves of a face are made alike; this is where they stop being so. Eyes stay where they are."""
+        odd = self.r['odd']
+        if not odd:
+            return p
+        nose = bell(p, self.nose_tip, (0.034, 0.030, 0.040))
+        low = ramp(self.y(0.32) - p[:, 1], 0.0, 0.05) * ramp(p[:, 1], self.y(-0.16), self.y(-0.02)) * ramp(p[:, 2], 0.010, 0.070)
+        lips = bell(p, (0, self.mouth_at, self.nose_tip[2] - 0.020), (0.060, 0.036, 0.050))
+        q = p.copy()
+        q[:, 0] += odd * (0.0036 * nose + 0.0030 * low)
+        q[:, 1] += odd * 0.11 * np.clip(p[:, 0], -0.05, 0.05) * lips
+        return q
+
+    def even(self, p):
+        """The way back from `crooked`."""
+        q = p
+        for _ in range(4):
+            q = p - (self.crooked(q) - q)
+        return q
+
     def warmth(self, p):
         """0 plain, 1 rosy: cheeks, nose, ears, chin, a touch around the eyes."""
         q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1)
@@ -279,7 +300,7 @@ class Head:
         w = np.maximum(w, 0.80 * bell(q, self.ear_at + [0.004, 0.004, 0], (0.026, 0.034, 0.024) * np.array(self.r['ears'])))
         w = np.maximum(w, 0.28 * bell(q, (0, self.y(0.04), 0.09 * self.D), (0.028, 0.018, 0.03)))
         w = np.maximum(w, 0.22 * bell(q, self.eye_at, (0.022, 0.020, 0.02)))
-        return w
+        return w * self.r['flush']
 
     def ear(self, around=12):
         """A shell with a rolled rim, a hollow and a lobe, in rings from the root inside the head to the bottom of the hollow.
@@ -320,23 +341,39 @@ class Head:
             t, n = t[:, ::-1], -n
         return v, t, n, openness
 
-    def eye(self, rings=6, around=12):
-        """A dark glossy ball flattened to an upright oval; only the front half is made."""
-        a = np.linspace(0, np.radians(96), rings + 1)
-        v, t = [np.array([0, 0, 1.0])], []
-        for i in range(1, rings + 1):
-            for k in range(around):
-                b = 2 * np.pi * k / around
-                v.append([np.sin(a[i]) * np.cos(b), np.sin(a[i]) * np.sin(b), np.cos(a[i])])
-        for k in range(around):
-            t.append((0, 1 + k, 1 + (k + 1) % around))
-            for i in range(rings - 1):
-                p, q = 1 + i * around + k, 1 + i * around + (k + 1) % around
-                t += [(p, p + around, q + around), (p, q + around, q)]
-        u = np.array(v)
+    def eye(self, around=12, iris=True, pupil=27, edge=60):
+        """A dark glossy ball flattened to an upright oval; only the front half is made. pupil, edge: degrees from the middle
+        to where the ring of colour begins and ends. Gives points, triangles, normals, and which triangles are the ring."""
+        stops = [(0, pupil, 0), (pupil, edge, 1), (edge, 80, 0), (80, 97, 0)] if iris else [(0, 50, 0), (50, 97, 0)]
+        b = 2 * np.pi * np.arange(around) / around
+        k = np.arange(around)
+        j = (k + 1) % around
+        v, t, ring = [], [], []
+        for start, end, coloured in stops:
+            first = sum(map(len, v))
+            for a in np.radians([start, end]):
+                v.append(np.stack([np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.full(around, np.cos(a))], 1))
+            if start:
+                t.append(np.stack([first + k, first + around + k, first + around + j], 1))
+            t.append(np.stack([first + k, first + around + j, first + j], 1) if start else np.stack([first + k, first + around + k, first + around + j], 1))
+            ring += [np.full(around, coloured)] * (2 if start else 1)
+        u = np.concatenate(v)
         n = u / self.eye_size
         n = n / np.linalg.norm(n, axis=1, keepdims=True) + [0, 0, 0.45]         # flatter than it is, or its rim mirrors the window
-        return u * self.eye_size + self.eye_at, np.array(t), n / np.linalg.norm(n, axis=1, keepdims=True)
+        return u * self.eye_size + self.eye_at, np.concatenate(t), n / np.linalg.norm(n, axis=1, keepdims=True), np.concatenate(ring)
+
+    def spark(self, side=1, up=17, aside=21, size=0.19):
+        """The light in an eye, at the same place in both: without it a dark eye is a hole. side: +1 the left eye, -1 the right."""
+        a, e = np.radians(aside), np.radians(up)
+        c = np.array([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)])
+        x = np.cross([0, 1.0, 0], c)
+        x /= np.linalg.norm(x)
+        y = np.cross(c, x)
+        b = 2 * np.pi * np.arange(6) / 6
+        u = np.concatenate([[c], c + size * (np.cos(b)[:, None] * x + np.sin(b)[:, None] * y)])
+        u = u / np.linalg.norm(u, axis=1, keepdims=True) * 1.035
+        t = np.stack([np.zeros(6, int), 1 + np.arange(6), 1 + (np.arange(6) + 1) % 6], 1)
+        return u * self.eye_size + self.eye_at * [side, 1, 1], t, np.tile([0, 0.35, 0.94], (7, 1))
 
     def lid(self, across=10, down=4, thick=0.0021):
         """The upper lid: a visor on the ball that turns about the axis through the corners of the eye.

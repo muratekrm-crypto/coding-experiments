@@ -207,10 +207,10 @@ def bun(head, fine=900, size=1.0, up=62, parting=26, loose=1.0, full=1.0):
     def f(p):
         d = smin(under(p), cap(p), 0.006)
         return smin(d, np.minimum(roll(p), core(p)), 0.0035)
-    f.bun = (c + way * r * 0.18, r, way)
+    f.holds = dict(bun=(c + way * r * 0.18, r, way))
     if fine is None:
         return f
-    round_ = (lambda v, n: np.where(np.linalg.norm(v - f.bun[0], axis=1) < 1.15 * r, 0.6, 1.0)) if is_far() else None
+    round_ = (lambda v, n: np.where(np.linalg.norm(v - f.holds['bun'][0], axis=1) < 1.15 * r, 0.6, 1.0)) if is_far() else None
     p = _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=s.grain, wish=round_)
     if not loose:
         return p
@@ -310,7 +310,7 @@ def short(head, fine=620, parting=32, full=1.0, line=0.0):
         [(-158, 75, 13, 6), (-150, 52, 15, 13), (-149, 28, 14, 9), (-150, 4, 12, 6), (-151, -21, 8, 2)])]
     up = lambda *q: [(a, b + line * max(0, np.cos(np.radians(a)))) for a, b in q]
     cap = s.cap(0.0020, 0.0052, up((-180, -37), (-156, -37), (-130, -34), (-112, -26), (-102, -14), (-95, -2), (-89, 2), (-83, -3), (-79, -14), (-73, -12), (-68, 8), (-60, 22), (-44, 33), (-20, 40),
-                                   (0, 41), (k, 45), (k + 12, 40), (54, 29), (64, 14), (72, -10), (78, -14), (83, -3), (89, 2), (95, -1), (102, -14), (112, -26), (130, -34), (156, -38), (180, -37)))
+                                   (0, 41), (k, 42), (k + 12, 38), (54, 29), (64, 14), (72, -10), (78, -14), (83, -3), (89, 2), (95, -1), (102, -14), (112, -26), (130, -34), (156, -38), (180, -37)))
     under = union(0.0028, *locks)
     f = lambda p: smin(under(p), cap(p), 0.005)
     return f if fine is None else _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=_parted(0.115 * np.sin(np.radians(parting))))
@@ -470,8 +470,107 @@ def beard(head, fine=360, long=0.0, full=1.0, kind='full', lip='brush'):
     return join(*parts)
 
 
-STYLES = {'bun': bun, 'wreath': wreath, 'short': short, 'mop': mop, 'bob': bob, 'curls': curls}
-COVERS = {'bun', 'short', 'mop', 'bob', 'curls'}            # styles that hide the skin of the skull
+def _braid(at, way, bend, long, thick, slot=1, turns=2.6):
+    """Three strands, one over the other, from `at` in the direction `way`; `bend` is added to that on the way down."""
+    n = 6 if is_far() else round(5 * turns) + 2
+    t = np.linspace(0, 1, n)
+    way = np.asarray(way, float) / np.linalg.norm(way)
+    line = np.asarray(at, float) + long * (t[:, None] * way + (t ** 1.7)[:, None] * np.asarray(bend, float))
+    if is_far():
+        return rod(line, [thick * 1.3, thick * 1.55, thick * 0.8], 5, mat='hair', slot=slot), line
+    go = np.gradient(line, axis=0)
+    go /= np.linalg.norm(go, axis=1, keepdims=True)
+    side = np.cross(go, [0, 0, 1.0])
+    side /= np.linalg.norm(side, axis=1, keepdims=True)
+    out = np.cross(side, go)
+    size = thick * np.interp(t, [0, 0.12, 0.6, 1], [0.70, 1.0, 0.92, 0.62])
+    parts = []
+    for k in range(3):
+        a = 2 * np.pi * (turns * t + k / 3)
+        p = line + (np.sin(a) * size * 0.95)[:, None] * side + (np.sin(2 * a) * size * 0.45)[:, None] * out
+        q = rod(p, size * 0.80, 5, mat='hair', slot=slot)
+        q.uv = np.stack([np.tile(np.arange(5) * 0.010, n) + 0.05 * k, np.repeat(t * long, 5)], 1)
+        parts.append(q)
+    return join(*parts), line
+
+
+def plaits(head, fine=620, long=0.150, thick=0.0165, out=1.0, bend=(0.25, -0.75, 0.05), full=1.0, up=-6, fringe=0.0):
+    """Parted in the middle and plaited behind the ears. out: how far the plaits stand off, 0 for plaits that hang; they go
+    with the head, so they must not be longer than the neck. fringe: millimetres of hair over the forehead."""
+    s = Scalp(head)
+    half = [[(2, 47, 6, 1.5), (16, 46, 15, 8), (42, 38, 20, 11), (68, 24, 20, 11), (90, 10, 17, 9), (108, up + 3, 12, 9)],
+            [(2, 62, 6, 2), (26, 60, 19, 10), (62, 46, 22, 11), (90, 27, 20, 10), (108, up + 5, 13, 9)],
+            [(4, 80, 7, 3), (66, 71, 20, 10), (98, 49, 21, 10), (112, 25, 18, 10), (113, up + 4, 13, 9)],
+            [(176, 76, 7, 3), (140, 60, 20, 9), (126, 35, 19, 9), (117, up + 6, 14, 9)],
+            [(177, 48, 7, 2.5), (150, 40, 19, 9), (131, 18, 18, 9), (117, up + 1, 13, 9)],
+            [(177, 20, 7, 2.5), (152, 14, 18, 9), (132, 0, 17, 9), (117, up - 2, 13, 9)],
+            [(177, -8, 7, 2.5), (154, -12, 16, 8), (134, -13, 15, 9), (116, up - 5, 12, 9)],
+            [(176, -33, 6, 1.5), (156, -30, 13, 6), (134, -23, 13, 8), (115, up - 8, 11, 8)]]
+    locks = [s.comb([(m * a, b, c, h * (1 + (full - 1) * min(1, h / 8))) for a, b, c, h in q]) for q in half for m in (1, -1)]
+    if fringe:
+        locks += [s.lock([(w, 62, 0.002), (w * 1.04, 48, 0.011), (w * 1.08, 34, 0.010), (w * 1.12 + 3, 34 - fringe, 0.003)], [0.009, 0.0135, 0.0125, 0.0040], 3) for w in (-34, -17, 1, 18, 35)]
+    line = [(-180, -37), (-160, -39), (-128, -34), (-110, -24), (-101, -14), (-94, -3), (-88, 1), (-82, -4), (-77, -8), (-73, 1), (-67, 14), (-58, 27), (-42, 37), (-20, 41), (0, 43),
+            (20, 41), (42, 37), (58, 27), (67, 14), (73, 1), (77, -8), (82, -4), (88, 1), (94, -3), (101, -14), (110, -24), (128, -34), (160, -39), (180, -37)]
+    cap = s.cap(0.0024, 0.0055, line)
+    under = union(0.0045, *locks)
+    f = lambda p: smin(under(p), cap(p), 0.006)
+    root = s.at(114, up, 0.010)
+    way = np.array([0.55 + 0.45 * out, 0.20 * out - 0.55 * (1 - out), -0.18])
+    f.holds = dict(plaits=[])
+    braids = []
+    for m in (1, -1):
+        k = np.array([m, 1.0, 1.0])
+        q, l = _braid(root * k, way * k, np.array(bend) * k * (0.4 + 0.6 * out) if out else np.array(bend) * k * 0.4, long, thick)
+        braids.append(q)
+        g = l[-1] - l[-2]
+        g /= np.linalg.norm(g)
+        end = l[-1] + g * thick * 0.4
+        f.holds['plaits'].append((end, g))
+        braids.append(rod([end, end + g * thick * 0.9, end + g * thick * 2.2, end + g * thick * 3.0], [thick * 0.62, thick * 1.05, thick * 0.80, thick * 0.12], 5, mat='hair', slot=1))
+    if fine is None:
+        return f
+    p = _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=s.grain)
+    return join(p, *[q.hold('head') for q in braids])
+
+
+def tail(head, fine=620, up=34, long=0.215, thick=0.030, full=1.0, fringe=22, swing=0.0):
+    """Combed back and up into one tail that falls behind. up: how high it sits, degrees. fringe: how far hair hangs over the
+    forehead, degrees; 0 for none. swing: metres its end hangs to the left."""
+    s = Scalp(head)
+    half = [[(10, 48, 7, 1.5), (30, 47, 17, 7), (58, 38, 20, 9), (90, 30, 20, 9), (130, 32, 18, 8), (166, up, 13, 7)],
+            [(8, 64, 8, 2), (50, 64, 21, 8), (96, 52, 21, 8), (140, 45, 19, 8), (168, up + 3, 13, 7)],
+            [(20, 82, 10, 3), (130, 74, 21, 8), (164, 56, 19, 8), (174, up + 5, 13, 7)],
+            [(73, 13, 6, 1.2), (81, 14, 11, 5), (99, 13, 15, 7), (126, 19, 17, 8), (156, 28, 15, 7), (172, up - 2, 12, 6)],
+            [(101, -20, 6, 1.5), (110, -8, 13, 7), (128, 6, 16, 9), (152, 20, 15, 9), (172, up - 5, 12, 8)],
+            [(124, -35, 6, 1.5), (132, -20, 14, 7), (147, 0, 16, 10), (164, 20, 14, 10), (177, up - 6, 11, 8)],
+            [(154, -40, 6, 1.5), (160, -22, 13, 7), (169, 0, 15, 11), (177, 22, 12, 10), (180, up - 6, 11, 8)]]
+    locks = [s.comb([(m * a, b, c, h * (1 + (full - 1) * min(1, h / 8))) for a, b, c, h in q]) for q in half for m in (1, -1)]
+    if fringe:
+        locks += [s.lock([(w, 66, 0.002), (w * 1.04, 52, 0.012), (w * 1.08, 38, 0.011), (w * 1.12 + 2, 44 - fringe, 0.003)], [0.010, 0.0145, 0.0135, 0.0040], 3) for w in (-40, -21, -2, 17, 37)]
+    line = [(-180, -37), (-160, -39), (-128, -36), (-110, -28), (-101, -16), (-94, -4), (-88, 0), (-82, -5), (-77, -9), (-73, 0), (-67, 14), (-58, 28), (-42, 39), (-20, 44), (0, 46),
+            (20, 44), (42, 39), (58, 28), (67, 14), (73, 0), (77, -9), (82, -5), (88, 0), (94, -4), (101, -16), (110, -28), (128, -36), (160, -39), (180, -37)]
+    cap = s.cap(0.0024, 0.0050, line)
+    root = s.at(180, up, 0.0)
+    k = long / 0.2
+    stops = np.array([root, root + [0, 0.012, -0.034], root + [swing * 0.2, 0.004, -0.066], root + [swing * 0.6, -0.070 * k, -0.082], root + [swing, -0.140 * k, -0.072], root + [swing * 1.25, -0.205 * k, -0.082]])
+    fall = curve(stops, 5)
+    r = np.interp(np.linspace(0, 1, len(fall)), [0, 0.13, 0.30, 0.55, 0.80, 1], np.array([0.62, 0.52, 0.86, 1.0, 0.80, 0.12]) * thick)
+    s.lines.append((fall, r))
+    grooves = [groove(fall + np.array([d, 0, -0.9]) * r[:, None] * 0.95, 0.0032, 0.0050) for d in (-0.5, 0.0, 0.5)]
+    hang = path(fall, r)
+    under = union(0.0045, *locks)
+
+    def f(p):
+        d = hang(p)
+        for g in grooves:
+            d = d + g(p)
+        return smin(smin(under(p), cap(p), 0.006), d, 0.004)
+    f.holds = dict(tail=(root + [0, 0.010, -0.026], thick * 0.60))
+    return f if fine is None else _finish(head, f, (-0.17, 1.30, -0.36), (0.17, 1.94, 0.22), fine, half=False, grain=s.grain)
+
+
+STYLES = {'bun': bun, 'wreath': wreath, 'short': short, 'mop': mop, 'bob': bob, 'curls': curls, 'plaits': plaits, 'tail': tail}
+COVERS = {'bun', 'short', 'mop', 'bob', 'curls', 'plaits', 'tail'}            # styles that hide the skin of the skull
 BEARDS = {'full', 'chin'}                                   # everything else is a moustache
 OVER_EARS = {'bob'}
 

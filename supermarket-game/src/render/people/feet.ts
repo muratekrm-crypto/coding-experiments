@@ -61,7 +61,7 @@ interface Place {
   turn: number;
 }
 
-interface Foot extends Footing {
+export interface Foot extends Footing {
   side: Side;
   /** In the air. */
   isUp: boolean;

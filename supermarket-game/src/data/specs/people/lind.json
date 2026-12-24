@@ -1,0 +1,39 @@
+{
+  "name": "Edda Lind",
+  "age": 79,
+  "height": 1.55,
+  "eyes": 1.39,
+  "skin": "blush",
+  "brows": "milk",
+  "iris": "ice",
+  "head": {
+    "odd": 0.7, "width": 0.93, "height": 0.97, "depth": 0.98, "crown": 0.4, "square": 2.1, "jaw": 0.86, "chin": 0.92, "chin_out": 0.006, "cheeks": 0.35,
+    "cheek_y": 0.004, "hollow": 0.45, "jowls": 0.25, "age": 1.1, "nose": "hook", "nose_long": 0.86, "nose_out": 0.95, "nose_wide": 0.86, "eye": 1.06,
+    "eye_gap": 0.98, "lid": 47, "bags": 0.5, "brow": 0.8, "brow_arch": 0.8, "mouth": 0.95, "lips": 0.6
+  },
+  "resting": { "brow_l": [1, 0], "brow_r": [7, -3], "lid_l": 7 },
+  "mouth": "rest",
+  "hair": { "style": "bun", "ink": "milk", "fine": 260 },
+  "build": {
+    "base": "old",
+    "scale": {
+      "thigh_l": [0.9, 0.84, 0.92], "calf_l": [0.92, 0.84, 0.94], "spine_01": [0.96, 0.9, 0.98], "spine_02": [0.95, 0.9, 0.96], "spine_03": [0.92, 0.9, 0.95],
+      "pelvis": [0.96, 0.92, 0.96], "upperarm_l": [0.92, 0.98, 0.94], "lowerarm_l": [0.92, 0.98, 0.94], "clavicle_l": [0.9, 1, 0.95],
+      "foot_l": [1.06, 1.02, 1.02], "ball_l": [1.06, 1.02, 1.02]
+    }
+  },
+  "posture": { "spine_02": [-2, 0, 0], "spine_03": [0, 0, 0], "neck": [3, 0, 0], "head": [0, 0, 0], "clavicle_l": [0, 0, -3], "upperarm_l": [0, 0, 5] },
+  "idle": "idle_1",
+  "walk": "walk_old",
+  "fine": 1010,
+  "wear": [
+    { "part": "jumper", "inks": ["oat", "oat", "oat"], "fine": 260, "with": { "neck": "roll" } },
+    { "part": "coat", "inks": ["mustard", "navy", "navy"], "with": { "hem": 0.5, "flare": 0.095, "folds": 0.9, "low": 1.215, "pockets": "flap", "buttons": 4, "lapel": 0.045 } },
+    { "part": "trousers", "inks": ["navy"], "fine": 260 },
+    { "part": "boot", "inks": ["navy", "ink", "mustard"], "with": { "mat": "rubber", "high": 0.33 } }
+  ],
+  "hat": { "part": "headscarf", "inks": ["navy", "milk"], "pattern": "cloth_dot", "with": { "tied": "chin", "bulge": 0.02, "back": 0.05 } },
+  "items": [
+    { "part": "key", "inks": ["navy", "ink", "ink"], "with": { "over": 0.04, "y": 1.045, "size": 1.7 } }
+  ]
+}

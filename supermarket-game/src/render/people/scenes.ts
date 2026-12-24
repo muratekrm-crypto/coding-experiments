@@ -27,7 +27,10 @@ export interface Scene {
 
 const DT = 0.1;
 const FIRST = 90_000;
-const LOOKS = ['fenwick', 'halloran'];
+const LOOKS = [
+  'fenwick', 'halloran', 'lind', 'brandt', 'commuter_case', 'pensioner_bag', 'parent_jumper', 'child_satchel', 'commuter_bag', 'pensioner_stick', 'parent_scarf', 'child_plaits', 'commuter_cape',
+  'child_sister',
+];
 /** Shopping of all sizes. */
 const GOODS = [
   'lollops_corn_leaps', 'vob_garden_peas', 'olio_fronda_olive_oil', 'perlman_milk_chocolate', 'bramble_end_honey', 'fennimore_breakfast_tea',
@@ -38,7 +41,7 @@ const unit = (number: number): Unit => ({ product: GOODS[number % GOODS.length] 
 function add(bodies: Scene['bodies'], more: Partial<Body>): Body {
   const id = FIRST + bodies.size;
   const body: Body = {
-    id, role: 'shopper', person: null, look: LOOKS[id % 2] as string, x: 0, z: 2, heading: 0, speed: 0, gait: 'stand', course: 0, pace: 1.2, waitsFor: null,
+    id, role: 'shopper', person: null, look: LOOKS[(id - FIRST) % LOOKS.length] as string, x: 0, z: 2, heading: 0, speed: 0, gait: 'stand', course: 0, pace: 1.2, waitsFor: null,
     radius: 0.28, height: 1.7, eye: 1.6, gesture: null, hands: { left: null, right: null }, mood: 0, ...more,
   };
   bodies.set(id, body);
@@ -71,8 +74,8 @@ type Maker = (bodies: Scene['bodies'], options: SceneOptions & { speed: number }
 
 const makers: Record<SceneName, Maker> = {
   line(bodies) {
-    for (let k = 0; k < 8; k++) add(bodies, { x: 3 + k * 0.75, z: 2.2, mood: k / 3.5 - 1 });
-    return { camera: { pos: [5.6, 1.6, 7.2], look: [5.6, 0.95, 2.2], fov: 40 }, lead() {} };
+    LOOKS.forEach((_, k) => add(bodies, { x: 1 + k * 0.75, z: 2.2, mood: k / 6.5 - 1 }));
+    return { camera: { pos: [5.9, 1.6, 9.6], look: [5.9, 0.95, 2.2], fov: 44 }, lead() {} };
   },
 
   crowd(bodies) {
@@ -100,14 +103,14 @@ const makers: Record<SceneName, Maker> = {
     };
   },
 
-  gestures(bodies) {
+  gestures(bodies, { look }) {
     const kinds: [GestureKind, number, Gesture['target']][] = [
       ['reach', 0.9, { x: 0, y: 1.72, z: 0.55 }], ['reach', 0.7, { x: 0, y: 1.1, z: 0.55 }], ['reach', 1.2, { x: 0, y: 0.25, z: 0.5 }], ['put', 0.6, null], ['pay', 2.4, { x: 0, y: 0.95, z: 0.55 }],
       ['talk', 3, null], ['wave', 2, null], ['sigh', 1.5, null], ['look', 1.2, null], ['kneel', 3, null],
       ['sign', 0.8, { x: -0.05, y: 0.95, z: 0.55 }], ['receive', 0.9, { x: -0.05, y: 1.1, z: 0.5 }], ['nod', 1.1, null], ['point', 1.5, { x: 0, y: 0.93, z: 0.6 }], ['shake', 0.9, null],
       ['sweep', 3.5, null],
     ];
-    kinds.forEach((_, k) => add(bodies, { x: 2 + k * 0.95, z: 2, mood: 0.2, hands: { left: k < 4 ? { kind: 'basket', goods: [] } : null, right: null } }));
+    kinds.forEach((_, k) => add(bodies, { look: look ?? (LOOKS[k % 2] as string), x: 2 + k * 0.95, z: 2, mood: 0.2, hands: { left: k < 4 ? { kind: 'basket', goods: [] } : null, right: null } }));
     return {
       camera: { pos: [9.2, 1.6, 11.3], look: [9.2, 0.85, 2], fov: 49 },
       lead(tick) {

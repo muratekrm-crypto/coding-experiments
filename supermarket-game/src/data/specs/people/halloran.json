@@ -8,9 +8,9 @@
   "head": {
     "width": 1.16, "height": 0.96, "depth": 1.04, "top": 0.94, "crown": 0.25, "square": 2.2,
     "jaw": 1.16, "chin": 1.1, "double": 0.9, "cheeks": 1.2, "jowls": 0.5, "age": 0.6,
-    "nose": "potato", "nose_out": 1.05, "ears": 1, "eye_gap": 1.05, "lid": 40, "brow": 1.2, "brow_arch": 1.2, "mouth": 1.25
+    "nose": "potato", "nose_out": 1.05, "ears": 1, "eye_gap": 1.05, "lid": 40, "bags": 0.4, "brow": 1.2, "brow_arch": 1.2, "mouth": 1.4, "odd": 1
   },
-  "resting": { "brow_l": [3, 0], "brow_r": [0, -1] },
+  "resting": { "brow_l": [8, -1], "brow_r": [0, 0], "lid_r": 5 },
   "mouth": "smile",
   "hair": { "style": "bun", "ink": "clay", "fine": 660, "with": { "full": 1.45 } },
   "build": {
@@ -29,7 +29,7 @@
   "wear": [
     { "part": "shirt", "inks": ["milk", "sea", "oat"], "pattern": "cloth_stripe", "fine": 550, "with": { "neck": "open", "sleeves": "rolled", "buttons": 4, "apron": true } },
     { "part": "trousers", "inks": ["navy", "sky"], "pattern": "denim", "fine": 440, "with": { "turn_up": 0.045, "bottom": 0.07, "apron": true } },
-    { "part": "apron", "inks": ["mustard", "mustard", "oat"], "fine": 510 },
+    { "part": "apron", "inks": ["tomato", "tomato", "oat"], "fine": 510 },
     { "part": "shoe", "inks": ["cocoa", "sand", "ink"] }
   ],
   "items": [

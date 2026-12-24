@@ -258,7 +258,10 @@ export function createRemarks(): Module {
       for (const said of all) {
         const before = said.age;
         said.age += dt;
-        if (before < said.stays && said.age >= said.stays) said.slip.leave();
+        if (before < said.stays && said.age >= said.stays) {
+          said.slip.leave();
+          ctx.voices.rest(said.id);
+        }
         if (said.age > said.stays + LEAVES) said.slip.remove();
       }
       all = all.filter(({ age, stays }) => age <= stays + LEAVES);

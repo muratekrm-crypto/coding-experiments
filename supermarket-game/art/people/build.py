@@ -26,7 +26,7 @@ from cloth import GAME, MATERIALS  # noqa: E402
 from look import INKS, ROOT, TABLE  # noqa: E402
 from mouth import CELLS  # noqa: E402
 from pack import write_pack  # noqa: E402
-from person import Person, brows, leans, load, orders, stoop  # noqa: E402
+from person import Person, brows, changed, leans, load, orders, stoop  # noqa: E402
 from rot import to_quat  # noqa: E402
 from strip import fit, person_floor  # noqa: E402
 
@@ -104,6 +104,10 @@ def put_part(blocks, part, far):
     return dict(v=[v, len(used)], i=[i, t.size], glass=int(glass.sum()) * 3)
 
 
+#: Whom a recipe can stand for if it is not one of the regulars: src/data/kinds.ts.
+KINDS = ('commuter', 'pensioner', 'parent', 'schoolchild')
+
+
 def make(job):
     """One piece in one version; the cache keeps it for the main run."""
     recipe, which, far = job
@@ -172,7 +176,24 @@ def check(recipe, height, eyes):
     for kind in ('idle', 'walk'):
         if recipe[kind] not in acts.CLIPS:
             wrong.append(f'no clip "{recipe[kind]}"')
+    wrong += [f'no clip "{x}"' for x in recipe.get('idles', []) if x not in acts.CLIPS]
+    if 'kind' in recipe and recipe['kind'] not in KINDS:
+        wrong.append(f'no kind "{recipe["kind"]}" (there are {", ".join(KINDS)})')
     return [f'{recipe["id"]}.json: {x}' for x in wrong]
+
+
+def varied(recipe, names):
+    """What `vary` changes, as the game wants it: for each row of the recipe the choices, the recipe itself first, and for
+    each choice the parts that look different, by their place in `names`, with their inks or null."""
+    looks = {o.name: o.look.inks for o in orders(recipe)}
+    rows, wrong = [], []
+    for row in recipe.get('vary', []):
+        rows.append([[]])
+        for change in row:
+            other = {o.name: o.look.inks for o in orders(changed(recipe, change))}
+            rows[-1].append([[names.index(n), other.get(n)] for n in names if other.get(n) != looks[n]])
+            wrong += [f'{recipe["id"]}.json: no ink "{x}"' for inks in other.values() for x in inks if x and x not in INKS]
+    return rows, wrong
 
 
 def put_person(blocks, meshes, name):
@@ -190,10 +211,17 @@ def put_person(blocks, meshes, name):
         for far in (0, 1):
             count[far] += meshes[shape]['lods'][far]['i'][1] // 3
         parts.append(dict(part=o.name, shape=shape, inks=o.look.inks, **({'pattern': o.look.pattern} if o.look.pattern else {})))
+    recipe = near.recipe
     height, eyes = sizes(near)
     about = dict(name=recipe['name'], row=put_body(blocks, near), floor=round(person_floor(near), 5), height=height, eyes=eyes,
                  mouth=recipe.get('mouth', 'rest'), idle=recipe['idle'], walk=recipe['walk'], parts=parts)
     wrong = check(recipe, height, eyes)
+    for key in ('kind', 'idles', 'held'):
+        if key in recipe:
+            about[key] = recipe[key]
+    if 'vary' in recipe:
+        about['vary'], bad = varied(recipe, [p['part'] for p in parts])
+        wrong += bad
     if count[0] > NEAR or count[1] > FAR:
         wrong.append(f'{name}: {count[0]} triangles near (at most {NEAR}), {count[1]} far (at most {FAR})')
     return about, count, wrong, near

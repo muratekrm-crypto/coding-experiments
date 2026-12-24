@@ -1,4 +1,5 @@
 """From a recipe to a person: head, hair, hands, garments and items as parts, plus the build that stretches them."""
+import copy
 import hashlib
 import inspect
 import json
@@ -6,6 +7,7 @@ import os
 
 import numpy as np
 
+import belongings
 import body
 import hair as hairdresser
 import hands
@@ -37,6 +39,30 @@ def shaped(r):
     return {**r, 'build': {'scale': {**base.get('scale', {}), **own.get('scale', {})}}, 'posture': {**base.get('posture', {}), **r.get('posture', {})}}
 
 
+def changed(r, change):
+    """A recipe with one choice of its `vary`: {part: other inks, or null to leave it out}; `hair` is an ink, or two of them,
+    for hair, brows and beard."""
+    r = copy.deepcopy(r)
+    for name, inks in change.items():
+        if name == 'hair':
+            first, *more = [inks] if isinstance(inks, str) else inks
+            r['brows'] = more[-1] if more and 'second' not in r['hair'] else first
+            for q in (r['hair'], r.get('beard')):
+                if q:
+                    q.update({k: ink for k, ink in zip(('ink', 'second'), (first, *more)) if k in q})
+            continue
+        if name == 'hat':
+            r['hat'] = {**r['hat'], 'inks': inks} if inks else None
+            continue
+        pile = next(x for x in (r['wear'], r.get('items', [])) if any(w['part'] == name for w in x))
+        w = next(w for w in pile if w['part'] == name)
+        if inks:
+            w['inks'] = inks
+        else:
+            pile.remove(w)
+    return r
+
+
 def _head_skin(numbers, triangles, throat, hidden, hat=None):
     """hidden: style and numbers of hair that covers the skull; hat: the same of something worn on top."""
     h = head_of(numbers)
@@ -49,7 +75,9 @@ def _head_skin(numbers, triangles, throat, hidden, hat=None):
     from cloth import shade
     q.open = shade(h.volume, q.v, q.n)
     q.w = head_weights(h, q.v)
-    return q.mirrored()
+    q = q.mirrored()
+    q.v = h.crooked(q.v)
+    return q
 
 
 def _scalp(numbers, hidden):
@@ -78,6 +106,7 @@ def head_weights(h, v):
     J = weights.J
     w = weights.field(v)
     own = np.maximum(1 - ramp(h.base(v), 0.010, 0.045), ramp(v[:, 1], h.y(0.24), h.y(0.38)))
+    own = np.maximum(own, ramp(v[:, 1], h.y(0.14), h.y(0.22)) * ramp(v[:, 2], 0.050, 0.085))      # and the nose, however far it is from the skull
     own *= ramp(v[:, 1] + 0.34 * (v[:, 2] + 0.020), 1.376, 1.412)      # what a collar holds stays in the collar
     w[:, J['neck']] += w[:, J['head']]
     w[:, J['head']] = 0
@@ -104,9 +133,12 @@ def _face(numbers, hat=None, ears=True):
         a = fixed(v, t, n, 'skin', 1, 'head', np.stack([h.warmth(v), v[:, 1]], 1))
         a.open[:] = openness
         parts += [a, a.flipped()]
-    v, t, n = h.eye(*((3, 7) if far else (4, 12)))
+    v, t, n, ring = h.eye(7 if far else 12, not far)
     e = fixed(v, t, n, 'eye', 0, 'head')
+    e.mat[np.unique(t[ring == 1]), 1] = 3
     parts += [e, e.flipped()]
+    if not far:
+        parts += [fixed(*h.spark(side), 'paper', 0, 'head') for side in (1, -1)]
     v, t, n = h.lid(*((6, 1) if far else (8, 2)))
     l = fixed(v, t, n, 'skin', 1, 'lid_l', np.stack([np.full(len(v), 0.30), v[:, 1]], 1))
     l.open[:] = 0.8
@@ -122,10 +154,11 @@ def _mouth(numbers, triangles, throat, hidden, hat=None):
     """The patch that carries the drawn mouth. It takes shade, warmth and joints from the skin it lies on, so that nobody
     sees where it ends. Its first coordinates belong to the drawing, so the warmth goes where others keep their edge."""
     skin = remember(_head_skin, numbers, triangles, throat, hidden, *([hat] if hat else []), tag='far' if is_far() else '')
-    v, t, uv, under, share = head_of(numbers).mouth(skin.v, skin.t, *((3, 3, 0.0025) if is_far() else (6, 5)))
+    h = head_of(numbers)
+    v, t, uv, under, share = h.mouth(h.even(skin.v), skin.t, *((3, 3, 0.0025) if is_far() else (6, 5)))
     take = lambda x: np.einsum('pk,pk...->p...', share, x[skin.t[under]])
     n = take(skin.n)
-    m = Part(v, t, n / np.linalg.norm(n, axis=1, keepdims=True), uv, 'mouth', 1, w=take(skin.w), open=take(skin.open))
+    m = Part(h.crooked(v), t, n / np.linalg.norm(n, axis=1, keepdims=True), uv, 'mouth', 1, w=take(skin.w), open=take(skin.open))
     m.mat[:, 2] = np.round(np.clip(take(skin.uv[:, 0]), 0, 1) * 255)
     return m
 
@@ -142,9 +175,11 @@ def _hat(numbers, kind, fine, more):
 def _beard(numbers, style, fine, more):
     h = head_of(numbers)
     if style not in hairdresser.BEARDS:
-        return hairdresser.moustache(h, fine, kind=style, **more)
-    p = hairdresser.beard(h, fine, kind=style, **more)
-    p.w = head_weights(h, p.v)              # it goes with the chin when somebody talks
+        p = hairdresser.moustache(h, fine, kind=style, **more)
+    else:
+        p = hairdresser.beard(h, fine, kind=style, **more)
+        p.w = head_weights(h, p.v)          # it goes with the chin when somebody talks
+    p.v = h.crooked(p.v)
     return p
 
 
@@ -155,10 +190,15 @@ def _hands(bare):
     return p.mirrored(weld=False)
 
 
-def _item(numbers, kind, more, bun):
-    """A function of items.py. `head` and `bun` among its arguments are those of the person."""
-    make = getattr(items, kind)
-    given = dict(head=head_of(numbers), bun=bun)
+def maker(kind):
+    """The function that makes something people carry with them."""
+    return next(getattr(room, kind) for room in (items, belongings) if hasattr(room, kind))
+
+
+def _item(numbers, kind, more, holds):
+    """`head`, `bun` and `plaits` among the arguments of an item are those of the person."""
+    make = maker(kind)
+    given = dict(head=numbers and head_of(numbers), **(holds or {}))
     return make(**{k: given[k] for k in inspect.signature(make).parameters if k in given}, **more)
 
 
@@ -232,14 +272,13 @@ def orders(r):
     long = bool(hs and hs['style'] in hairdresser.OVER_EARS)
     skin = r['skin']
     brows = r.get('brows', hs['ink'] if hs else 'soot')
-    out = [Order('head', Look([skin, brows]), (_head_skin, [*face, hidden, *under], None), (_face, [num, *(under or [None] * long), *[False] * long], None), own=True),
+    out = [Order('head', Look([skin, brows, r.get('iris', 'cocoa')]), (_head_skin, [*face, hidden, *under], None), (_face, [num, *(under or [None] * long), *[False] * long], None), own=True),
            Order('mouth', Look([skin]), (_mouth, [*face, hidden, *under], None), own=True),
            Order('hands', Look([skin]), (_hands, [r.get('bare', bare)], None))]
-    bun = None
+    holds = None
     if hs:
         out.append(Order('hair', _shock(hs), (_hair, [num, hs['style'], Fine(hs.get('fine', 600)), more, *under], None), own=True))
-        if hs['style'] == 'bun':
-            bun = hairdresser.volume_of(head_of(num), 'bun', **more).bun
+        holds = getattr(hairdresser.volume_of(head_of(num), hs['style'], **more), 'holds', None)
     if r.get('beard'):
         q = r['beard']
         out.append(Order('beard', _shock(q), (_beard, [num, q['style'], Fine(q.get('fine', 150)), q.get('with', {})], None), own=True))
@@ -253,7 +292,9 @@ def orders(r):
         fine = Fine(hat.get('fine', inspect.signature(headwear.HATS[hat['part']]).parameters['fine'].default))
         out.append(Order('hat', Look(hat['inks'], hat.get('pattern')), (_hat, [num, hat['part'], fine, hat.get('with', {})], None), own=True))
     for w in r.get('items', []):
-        out.append(Order(w['part'], Look(w['inks']), (_item, [num, w['part'], w.get('with', {}), bun], None), own=True))
+        make = maker(w['part'])
+        fits = bool({'head', 'bun', 'plaits'} & set(inspect.signature(make).parameters))        # made for this head alone
+        out.append(Order(w['part'], Look(w['inks'], w.get('pattern')), (_item, [num if fits else None, w['part'], w.get('with', {}), holds if fits else None], make), own=fits))
     return out
 
 
@@ -261,6 +302,10 @@ class Person:
     def __init__(self, recipe, far=False):
         """far: the light version."""
         r = self.recipe = shaped(recipe if isinstance(recipe, dict) else load(recipe))
+        for w in r.get('items', []):
+            if w['part'] in belongings.HELD:        # the game puts it into the hand or under the arm
+                usual = inspect.signature(maker(w['part'])).parameters
+                r['held'] = dict(part=w['part'], long=w.get('with', {}).get('long', usual['long'].default if 'long' in usual else 0))
         self.head = head_of(r['head'])
         b = r.get('build', {})
         self.build = Build(body.RIG, b.get('scale'), self.head.pivots())
@@ -320,8 +365,10 @@ def stoop(posture, world):
 
 
 def brows(resting):
-    """The resting face: how much each brow is lifted and drawn together (degrees), as a turn in the axes of the head."""
-    return {f'brow_{s}': rz(-m * frown) @ rx(-lift) for s, m in (('l', 1), ('r', -1)) for lift, frown in [resting.get(f'brow_{s}', (0, 0))]}
+    """The resting face: how much each brow is lifted and how far its inner end rises (below 0 it sinks: a scowl), how far each upper lid hangs (degrees), as a turn in
+    the axes of the head."""
+    return {**{f'brow_{s}': rz(-m * frown) @ rx(-lift) for s, m in (('l', 1), ('r', -1)) for lift, frown in [resting.get(f'brow_{s}', (0, 0))]},
+            **{f'lid_{s}': rx(resting.get(f'lid_{s}', 0)) for s in 'lr'}}
 
 
 def express(resting, world):
@@ -379,8 +426,9 @@ def paint(stage, shape, at=(0, 0, 0), mouth='rest', turn=0.0):
                 col = linear(ink(slot)) * (1 - 0.62 * w) + linear('coral') * 0.62 * w
                 stage.add(name, b, a, c, colour=col * (0.55 + 0.45 * op[:, None]), rough=0.55)
             elif kind == 'eye':
-                stage.gloss('eye', 'ink', 0.08, 0.6)
-                stage.add(name, b, a, c, material=stage.mats['eye'])
+                own = ink(slot) if slot else 'ink'
+                stage.gloss('eye' + own, own, 0.08, 0.6)
+                stage.add(name, b, a, c, material=stage.mats['eye' + own])
             elif kind == 'glass':
                 stage.add(name, b, a, c, material=stage.glass())
             elif kind == 'mouth':

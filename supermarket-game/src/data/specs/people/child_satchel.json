@@ -1,0 +1,37 @@
+{
+  "kind": "schoolchild",
+  "name": "The satchel",
+  "age": 9,
+  "height": 1.24,
+  "eyes": 1.05,
+  "skin": "blush",
+  "brows": "brass",
+  "iris": "sea",
+  "head": {
+    "odd": 0.8, "width": 1.04, "height": 0.94, "depth": 1.0, "top": 1.02, "crown": 0.6, "square": 2.2, "dome": 1.06, "soft": 1.1, "forehead": 0.004,
+    "jaw": 0.9, "chin": 0.82, "cheeks": 1.15, "nose": "snub", "nose_out": 0.75, "nose_tip": 0.9, "ears": 1.05, "ear_out": 1.5, "eye": 1.22, "eye_gap": 1.06,
+    "eye_y": -0.01, "lid": 52, "brow": 0.75, "brow_y": 0.004, "mouth": 1.0, "neck": 0.8
+  },
+  "resting": { "brow_l": [6, 0], "brow_r": [-1, 2] },
+  "mouth": "grin",
+  "hair": { "style": "mop", "ink": "brass" },
+  "build": { "base": "child" },
+  "throat": 1.3,
+  "posture": { "spine_01": [-2, 0, 0], "spine_03": [4, 0, 0], "head": [-2, 0, 0] },
+  "idle": "idle_3",
+  "walk": "walk_brisk",
+  "fine": 1010,
+  "wear": [
+    { "part": "jumper", "inks": ["tomato", "milk", "tomato"], "pattern": "cloth_band" },
+    { "part": "trousers", "inks": ["navy"], "fine": 300, "with": { "bottom": 0.5, "wide": 0.014 } },
+    { "part": "legs", "inks": ["milk", "sea", "sea"], "with": { "socks": [0.36, 0.17], "scab": true } },
+    { "part": "shoe", "inks": ["walnut", "milk", "milk"] }
+  ],
+  "items": [
+    { "part": "satchel", "inks": ["walnut", "cocoa", "brass"], "with": { "over": 0.024, "wide": 0.205, "high": 0.33, "deep": 0.06, "y": 0.955 } }
+  ],
+  "vary": [
+    [{ "jumper": ["teal", "butter", "teal"], "trousers": ["cocoa"] }, { "jumper": ["mustard", "navy", "mustard"], "trousers": ["berry"] }],
+    [{ "hair": "walnut" }, { "hair": "coral" }]
+  ]
+}

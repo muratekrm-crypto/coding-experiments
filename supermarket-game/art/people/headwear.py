@@ -109,7 +109,7 @@ def cap(head, fine=380, kind='flat', full=1.0, peak=0.062, low=0.0, bobble=False
             rows, open_ = [rows[i] for i in (1, 3, 5)], [0.8, 1.0, 0.9]
         parts.append(half_ring(rows, 2, 'rib', open_).hold('head').mirrored())
         if bobble:
-            parts.append(_bobble((0, top + 0.056 * full, -0.026), 0.024))
+            parts.append(_bobble((0, top + 0.066 * full, -0.026), 0.038))
         return join(*[p.hold('head') for p in parts])
     if kind == 'peaked':
         band = lambda p: -edge(p) - 0.034
@@ -149,7 +149,8 @@ def visor(solid, edge, long, slot, mat, down, half=64, thick=0.0045):
 def _bobble(at, r):
     from items import rod
     at = np.array(at, float)
-    return rod([at - [0, r, 0], at - [0, r * 0.75, 0], at, at + [0, r * 0.75, 0], at + [0, r, 0]], [r * 0.25, r * 0.72, r, r * 0.72, r * 0.2], 8, mat='knit', slot=3)
+    a = np.radians([-80, -54, -27, 0, 27, 54, 80])
+    return rod([at + [0, r * np.sin(x), 0] for x in a], list(r * np.cos(a)), 11, mat='knit', slot=3)
 
 
 def hat(head, fine=320, tall=0.108, top=0.76, dent=1.0, brim=(0.054, 0.046, 0.048), rise=(-12, 14, 12), band=0.026, low=0.0, tilt=0.0, roll=0.0):
@@ -198,11 +199,12 @@ def hat(head, fine=320, tall=0.108, top=0.76, dent=1.0, brim=(0.054, 0.046, 0.04
 
 
 def headscarf(head, fine=480, tied='chin', bulge=0.016, tails=0.060, folds=1.0, back=0.055):
-    """A square of cloth folded into a triangle. tied: 'chin' for the wind, 'nape' for work. bulge: hair that is pinned up
+    """A square of cloth folded into a triangle. tied: 'chin' for the wind, 'nape' for work, 'top' for
+    a lot of work, with a bow above the forehead. tails: how long its ends or loops are, metres. bulge: hair that is pinned up
     under it, metres. back: how far it is pushed back from the forehead, so that some hair looks out, metres."""
     W, D, k = head.W, head.D, head.r['height']
     chin = head.chin - head.r['chin_drop']
-    knot = np.array([0, chin - 0.008, 0.082 * D]) if tied == 'chin' else np.array([0, EYES - 0.036 * k, -0.118 * D - 0.4 * bulge])
+    knot = np.array({'chin': [0, chin - 0.008, 0.082 * D], 'nape': [0, EYES - 0.036 * k, -0.118 * D - 0.4 * bulge], 'top': [0, head.y(0.90), 0.100 * D]}[tied])
     full = ellipsoid((0, EYES + 0.012, -0.090 * D), (0.070 * W, 0.066, 0.046 + bulge))
     fall = capsule((0, 1.500, -0.062), (0, 1.330, -0.066), 0.066, 0.086)
     wrap = ellipsoid((0, chin + 0.012, 0.004), (0.104 * W, 0.125, 0.080 * D))          # round jaw and neck, far below the edge
@@ -216,7 +218,7 @@ def headscarf(head, fine=480, tied='chin', bulge=0.016, tails=0.060, folds=1.0, 
             r = np.linalg.norm(q, axis=1)
             turn = np.arctan2(-q[:, 2], q[:, 1] + 1e-3) if tied == 'chin' else np.arctan2(np.abs(q[:, 0]), np.abs(q[:, 1]) + 1e-3)
             r0 = np.hypot(q[:, 1], q[:, 2]) if tied == 'chin' else r            # near the middle of the fan no fold has room
-            fold = folds * 0.0115 * ramp(r0, 0.012, 0.050) * np.exp(-np.maximum(r - 0.05, 0) / 0.100) * wardrobe.ridge(turn * 1.9 + 0.2)
+            fold = folds * (0.0115 if tied != 'top' else 0.006) * ramp(r0, 0.012, 0.050) * np.exp(-np.maximum(r - 0.05, 0) / 0.100) * wardrobe.ridge(turn * 1.9 + 0.2)
             d = d - fold * (1 - ramp(p[:, 1] + 0.5 * p[:, 2], EYES - 0.02, EYES + 0.06) * (tied == 'chin'))
         return d
     if tied == 'chin':
@@ -230,8 +232,12 @@ def headscarf(head, fine=480, tied='chin', bulge=0.016, tails=0.060, folds=1.0, 
     if fine is None:
         return shell
     parts = [_sewn(head, shell, fine, (Dress(spread_out(head, (0, 0.8, -0.6))),), hem=(0.0050, 0.014), low=1.28)]
-    way = np.array([0, -0.10, 1.0]) if tied == 'chin' else np.array([0, 0.0, -1.0])
-    b = wardrobe.bow(solid, knot + way * 0.01, way, 0.030, 0.036, slot=1, tails=tails, lift=0.004, fat=0.55, loops=False)
+    way = np.array({'chin': [0, -0.10, 1.0], 'nape': [0, 0.0, -1.0], 'top': [0, 0.30, 1.0]}[tied])
+    if tied == 'top':           # two loops that stand up like ears
+        b = wardrobe.bow(solid, knot + way * 0.01, way, tails, 0.90 * tails, slot=1, lift=0.004, fat=0.62)
+        b.v += b.v[:, :1] * [-0.25, 0, 0] + np.abs(b.v[:, :1]) * [0, 0.85, 0]
+    else:
+        b = wardrobe.bow(solid, knot + way * 0.01, way, 0.030, 0.036, slot=1, tails=tails, lift=0.004, fat=0.55, loops=False)
     parts.append(b)
     for p in parts:
         w = ramp(p.v[:, 1], 1.372, 1.425)

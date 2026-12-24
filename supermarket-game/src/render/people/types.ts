@@ -3,7 +3,7 @@
  * and those who aim at them, talk to them, serve them and give them a voice.
  */
 import type { Matrix4 } from 'three';
-import type { Voice } from './face';
+import type { Brows, Voice } from './face';
 
 export interface People {
   has(id: number): boolean;
@@ -19,6 +19,8 @@ export interface People {
   show(id: number, isShown: boolean): void;
   /** Whose mouth moves with this voice: a function that says how loud it is, 0 to 1. null when it is silent again. */
   voice(id: number, level: Voice | null): void;
+  /** The brows go up, or are drawn together, on top of what the mood does, until they are told null. For whoever knows what is being said. */
+  brows(id: number, how: Brows): void;
   /** Somebody looks at a point in the room, whatever the mind is at; null ends it. */
   lookAt(id: number, at: { x: number; y: number; z: number } | null): void;
   /**

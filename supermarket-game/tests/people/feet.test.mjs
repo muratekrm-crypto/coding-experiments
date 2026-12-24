@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { rehearse, watchFeet } from './troupe.mjs';
 
-describe.each(['fenwick', 'halloran'])('%s', (look) => {
+describe.each(['fenwick', 'halloran', 'lind', 'child_plaits', 'commuter_case'])('%s', (look) => {
   it.each([0.7, 1.2, 1.8])('stands on the foot that carries, in curves at %s m/s', (speed) => {
     const play = rehearse('eight', { speed, look });
     const { found, see } = watchFeet();

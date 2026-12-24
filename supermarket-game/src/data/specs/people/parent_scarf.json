@@ -1,0 +1,41 @@
+{
+  "kind": "parent",
+  "name": "The headscarf",
+  "age": 36,
+  "height": 1.67,
+  "eyes": 1.51,
+  "skin": "oak",
+  "brows": "cocoa",
+  "head": {
+    "odd": 0.6, "width": 0.98, "height": 1.0, "crown": 0.3, "square": 2.1, "jaw": 0.94, "chin": 0.95, "cheeks": 0.7, "cheek_y": 0.003, "nose": "long",
+    "nose_out": 0.95, "nose_long": 0.9, "ears": 0.95, "eye": 1.12, "eye_gap": 1.0, "lid": 38, "bags": 0.8, "brow": 1.2, "brow_arch": 1.0, "mouth": 1.15,
+    "lips": 1.5, "age": 0.2
+  },
+  "resting": { "brow_l": [0, 2], "brow_r": [6, 0], "lid_l": 6, "lid_r": 3 },
+  "mouth": "rest",
+  "hair": { "style": "bun", "ink": "cocoa", "fine": 300 },
+  "build": {
+    "scale": {
+      "pelvis": [1.12, 1, 1.08], "spine_01": [1.06, 1, 1.04], "spine_02": [1.0, 0.97, 1.0], "spine_03": [0.96, 0.97, 1.0], "thigh_l": [1.06, 0.94, 1.06],
+      "calf_l": [1.0, 0.94, 1.0], "clavicle_l": [0.94, 1, 0.98], "upperarm_l": [0.96, 0.96, 0.98], "lowerarm_l": [0.98, 0.96, 0.98]
+    }
+  },
+  "posture": { "pelvis": [0, 0, 0], "spine_01": [-3, 0, 0], "spine_02": [-1, 0, 0] },
+  "idle": "idle_3",
+  "walk": "walk_easy",
+  "fine": 1010,
+  "wear": [
+    { "part": "shirt", "inks": ["butter", "butter", "milk"], "fine": 700, "with": { "neck": "open", "sleeves": "rolled", "buttons": 3, "tucked": true, "hem": 0.965 } },
+    { "part": "skirt", "inks": ["berry", "berry"], "fine": 620, "with": { "hem": 0.265, "flare": 0.085, "pockets": true } },
+    { "part": "legs", "inks": ["berry", "berry"], "with": { "socks": [0, 0] } },
+    { "part": "shoe", "inks": ["walnut", "ink", "ink"], "with": { "laces": 0 } }
+  ],
+  "hat": { "part": "headscarf", "inks": ["berry", "butter"], "pattern": "cloth_dot", "with": { "tied": "top", "bulge": 0.044, "tails": 0.06 } },
+  "items": [
+    { "part": "peg", "inks": ["pine", "pine", "steel"] }
+  ],
+  "vary": [
+    [{ "hat": ["teal", "milk"], "skirt": ["teal", "teal"], "shirt": ["blush", "blush", "milk"] }, { "hat": ["mustard", "navy"], "skirt": ["navy", "navy"], "shirt": ["milk", "milk", "milk"] }],
+    [{ "hair": "ink" }]
+  ]
+}

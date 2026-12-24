@@ -1,0 +1,43 @@
+{
+  "kind": "pensioner",
+  "name": "The handbag",
+  "age": 74,
+  "height": 1.58,
+  "eyes": 1.38,
+  "skin": "blush",
+  "brows": "clay",
+  "head": {
+    "odd": -0.8, "width": 1.06, "height": 0.93, "depth": 1.0, "crown": 0.4, "square": 2.1, "jaw": 1.0, "chin": 0.85, "double": 0.7, "cheeks": 1.1,
+    "jowls": 0.5, "age": 1.0, "nose": "round", "nose_out": 0.95, "eye": 1.04, "eye_gap": 1.02, "lid": 38, "bags": 0.6, "brow": 0.8, "brow_arch": 1.6,
+    "mouth": 0.9, "lips": 1.3
+  },
+  "resting": { "brow_l": [2, 0], "brow_r": [8, -3], "lid_l": 4 },
+  "mouth": "smile",
+  "hair": { "style": "curls", "ink": "lilac", "fine": 420, "with": { "full": 1.5 } },
+  "build": {
+    "base": "heavy",
+    "scale": {
+      "thigh_l": [1.12, 0.83, 1.12], "calf_l": [1.02, 0.83, 1.02], "pelvis": [1.22, 0.95, 1.18], "spine_01": [1.16, 0.92, 1.18],
+      "spine_02": [1.14, 0.92, 1.16], "spine_03": [1.06, 0.92, 1.1], "belly": [1.18, 0.95, 1.24], "clavicle_l": [0.92, 1, 1.0],
+      "upperarm_l": [1.08, 0.97, 1.1], "lowerarm_l": [1.02, 0.97, 1.04], "hand_l": [0.98, 0.94, 0.98]
+    }
+  },
+  "posture": { "spine_02": [4, 0, 0], "spine_03": [8, 0, 0], "neck": [9, 0, 0], "head": [-19, 0, 0], "clavicle_l": [0, 0, -7], "upperarm_l": [0, 0, 5] },
+  "idle": "idle_3",
+  "walk": "walk_old",
+  "fine": 1010,
+  "wear": [
+    { "part": "dress", "inks": ["sky", "milk", "milk"], "pattern": "cloth_flower", "fine": 500, "with": { "hem": 0.42, "flare": 0.03, "belt": 0 } },
+    { "part": "cardigan", "inks": ["berry", "berry", "milk"], "fine": 600, "with": { "patches": false, "hem": 0.83 } },
+    { "part": "legs", "inks": ["sand", "sand"], "with": { "stockings": true } },
+    { "part": "shoe", "inks": ["walnut", "ink", "ink"], "with": { "high": 0.065, "laces": 0, "heel": 0.026 } }
+  ],
+  "items": [
+    { "part": "spectacles", "inks": ["berry"], "with": { "kind": "wing", "size": 0.94, "bar": 0.0026 } },
+    { "part": "handbag", "inks": ["navy", "navy", "brass"] }
+  ],
+  "vary": [
+    [{ "cardigan": ["leaf", "leaf", "milk"], "dress": ["butter", "tomato", "milk"], "handbag": ["walnut", "walnut", "brass"] }, { "cardigan": ["navy", "navy", "milk"], "dress": ["blush", "berry", "milk"], "handbag": ["berry", "berry", "brass"] }],
+    [{ "hair": "milk" }, { "hair": "apricot" }]
+  ]
+}

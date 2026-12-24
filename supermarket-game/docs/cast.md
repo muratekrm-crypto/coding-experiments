@@ -66,7 +66,7 @@ Every entry: *look* (two inks first), *moves*, *voice*, *pays*, *comes* and *buy
 
 Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a keepsake for the shop, a thing with a story: blue cup, stop sign, letter scales, school bell, oar, film poster, spoon rack, brass clock, lantern.
 
-**`halloran` Greet Halloran, 58, she.** Tomato and paper; as built in A06. *Moves* like somebody carrying three plates. *Voice* warm, loud, laughs first. *Pays* with notes and never counts. *Comes* daily about 08:30. *Buys* for a crowd: jam, butter, flour, coffee. **Joy** `greeted`. **Grudge** empty shelf in the first ten minutes.
+**`halloran` Greet Halloran, 58, she.** Tomato and paper: a tomato apron over stripes, sleeves rolled up, a wooden spoon in the bun. *Moves* like somebody carrying three plates. *Voice* warm, loud, laughs first. *Pays* with notes and never counts. *Comes* daily about 08:30. *Buys* for a crowd: jam, butter, flour, coffee. **Joy** `greeted`. **Grudge** empty shelf in the first ten minutes.
 *1* She still cooks for forty every morning. Pip eats for twelve. *3* That bossa on your radio, the Halloran Trio: the guitar was her husband, the flute is her. *5* Forty blue cups have lived in her bathtub since the café closed. One is yours. *After* she whistles the flute part.
 *Asks* twelve jars of jam by Friday.
 
@@ -98,7 +98,7 @@ Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a
 *1* Since the ferry was laid up he polishes at home. Tove has hidden the door handles. *3* He signed the paper that put the lighthouse out. The beacon was cheaper. *5* (thread 1) "Whose kitchen is it, up there?" He knows whose. *After* he raises his cap towards the point.
 *Asks* a clear course from the door to the coffee, all day.
 
-**`lind` Edda Lind, 79, she.** Mustard and navy; as in `B05.md`. *Moves* in small straight steps, against a wind, even indoors. *Voice* old, low, few words. *Pays* with small coins from a jar. *Comes* Thursday 09:30. *Buys* matches, tea, one orange. **Joy** a lamp left on in the window at closing time. **Grudge** being hurried: `queue(0)` behind her matters as much as before her.
+**`lind` Edda Lind, 79, she.** Mustard and navy. Small and straight, an oilskin over a thick jumper, a dotted headscarf, very light eyes, a lantern key on a string round the neck. *Moves* in small straight steps, against a wind, even indoors. *Voice* old, low, few words. *Pays* with small coins from a jar. *Comes* Thursday 09:30. *Buys* matches, tea, one orange. **Joy** a lamp left on in the window at closing time. **Grudge** being hurried: `queue(0)` behind her matters as much as before her.
 *1* She buys matches every week. There is nothing left to light. *3* A hundred and twelve steps, every evening, to clean the lens. "It isn't dirty. It's waiting." *5* (thread 1) There is always a lamp in her kitchen window. Somebody might need to know where the land is. *After* her key is polished. Iris carries the bucket.
 *Asks* a light in your window for three nights.
 
@@ -108,7 +108,7 @@ Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a
 *1* Has eaten for twelve since the café closed. It is a job. *3* Keeps a notebook: every meal, marks out of ten. "Gran: nine. Don't tell her." *5* Would like to cook, not serve, and has not dared to say so. There have been two aprons on the hook since Easter. *After* the notebook gives a ten.
 *Asks* something new every week, twice running.
 
-**`fenwick` Edgar Fenwick, 68, he.** As built in A06. *Moves* as if each step were entered twice. *Voice* dry, soft. *Pays* exactly, in a row. *Comes* Thursday 10:00. *Buys* tea, ginger snaps. **Joy** `change(neat)`. **Grudge** `change(wrong)`.
+**`fenwick` Edgar Fenwick, 68, he.** Leaf and berry. Long and thin, a green jacket, a bow tie, round glasses that slide, a moustache like a comma lying down. *Moves* as if each step were entered twice. *Voice* dry, soft. *Pays* exactly, in a row. *Comes* Thursday 10:00. *Buys* tea, ginger snaps. **Joy** `change(neat)`. **Grudge** `change(wrong)`.
 *1* "And upstairs? Everybody well upstairs?" *3* (thread 6) Thirty-five cents. Every March. *5* You ask Dot. Three bangs, a pause, and a note: "Bun. With a candle. He never noticed." *After* he takes the bun himself on the fourteenth of March, and one upstairs.
 *Asks* neat change three visits running.
 
@@ -162,7 +162,7 @@ Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a
 
 ### People who bring goods
 
-**`brandt` Ivo Brandt, 57, he.** Mustard and soot; as in `B05.md`. *Moves* round cables like round dogs. *Voice* deep, grumbles. *Pays* with notes. *Comes* Tuesday 11:00. *Buys* batteries, bulbs, sardines. **Joy** no lamp burning that nobody needs. **Grudge** a flicker.
+**`brandt` Ivo Brandt, 57, he.** Sea and soot. Square, no neck, boiler suit, tool belt, a pencil behind the ear, eyebrows like brushes. *Moves* round cables like round dogs. *Voice* deep, grumbles. *Pays* with notes. *Comes* Tuesday 11:00. *Buys* batteries, bulbs, sardines. **Joy** no lamp burning that nobody needs. **Grudge** a flicker.
 *1* He has unplugged your till to look at it. It had it coming. *3* He switched the street off, house by house. It was his job that week. *5* (thread 10) The biscuit tin. "You say which one is next." *After* the tin is on your counter, and lighter with every lamp.
 *Asks* one day with a small electricity bill.
 

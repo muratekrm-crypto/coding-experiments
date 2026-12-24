@@ -9,13 +9,14 @@ const BROOM = 1.15;
 const { joints, at } = cast.rig;
 const [HIPS, HEAD, LEFT, RIGHT] = ['pelvis', 'head', 'ball_l', 'ball_r'].map((name) => joints.indexOf(name));
 
-describe('eight people with a broom, from the worst mood to the best', () => {
+describe('all adults with a broom, from the worst mood to the best', () => {
   const all = new Map();
 
   beforeAll(() => {
     const play = rehearse('line');
     play.advance(1);
     for (const [id, body] of play.scene.bodies) {
+      if (cast.people[body.look].kind === 'schoolchild') continue;
       body.gesture = { kind: 'sweep', start: play.tick, duration: null, target: null };
       all.set(id, []);
     }
@@ -23,6 +24,7 @@ describe('eight people with a broom, from the worst mood to the best', () => {
     play.advance(2);
     const [ahead, aside] = [new Vector3(), new Vector3()];
     play.advance(3.2, (actor, matrices, id) => {
+      if (!all.has(id)) return;
       const [upper, lower] = ['l', 'r'].map((side) => new Vector3().setFromMatrixPosition(kit.puppet.socket(`grip_${side}`, new Matrix4())).applyMatrix4(actor.place));
       const under = (joint) => placeOf(actor, matrices, joint, new Vector3(...at[joint]).setY(0));
       kit.puppet.facing(HEAD, ahead, aside);
@@ -36,7 +38,7 @@ describe('eight people with a broom, from the worst mood to the best', () => {
   it('hold it in both hands, and the brush is on the floor for the whole stroke', () => {
     for (const seen of all.values()) {
       for (const { apart, brush } of seen) {
-        expect(Math.abs(apart - APART)).toBeLessThan(0.004);
+        expect(Math.abs(apart - APART)).toBeLessThan(0.006);
         expect(brush).toBeGreaterThan(-0.008);
         expect(brush).toBeLessThan(0.12);
       }

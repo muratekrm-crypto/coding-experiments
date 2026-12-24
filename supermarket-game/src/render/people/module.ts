@@ -10,6 +10,7 @@ import { frontOf, findSlot } from '../../sim/state/shop';
 import { visitOf } from '../../sim/state/tills';
 import { loadPack } from '../pack';
 import { createShapes, type Shapes } from '../solids/shapes';
+import { loosenBelongings } from './belongings';
 import { createCast, loosenEyes, type PeopleMeta } from './cast';
 import { createCrowd, type Crowd } from './crowd';
 import type { Somebody, Surroundings } from './gaze';
@@ -91,7 +92,8 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
     async init(ctx) {
       ctxNow = ctx;
       const pack = await loadPack<PeopleMeta>('packs/people.wasm');
-      loosenEyes(pack, materials.get('eye').number);
+      loosenEyes(pack, [materials.get('eye').number, materials.get('paper').number]);
+      loosenBelongings(pack);
       shapes = createShapes(['position', 'normal', 'uv', 'mat', 'joints', 'weights']);
       shapes.add(pack);
       const made = createCrowd(ctx.view, createKit(createCast(pack)), shapes, floorAt);
@@ -102,6 +104,7 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
         highlight: made.highlight,
         show: made.show,
         voice: made.voice,
+        brows: made.brows,
         lookAt(id, at) {
           const actor = made.actors.get(id);
           if (actor) actor.lookAt = at;

@@ -90,14 +90,14 @@ def block(w, h, d, bevel=0.006, y=0.0, mat='cloth', slot=1):
 
 
 def spectacles(head, size=1.0, kind='round', slot=1, low=0.0, out=0.0, segments=14, sides=3, glass=False, bar=0.0021):
-    """Frames built for the face: rings before the eyes, a bridge on the nose, temples to the ears. No lenses unless
-    asked for: nothing may come before the darkest point of a face."""
+    """Frames built for the face: rings before the eyes, a bridge on the nose, temples to the ears: `round`, `square`,
+    `half` or `wing`. No lenses unless asked for: nothing may come before the darkest point of a face."""
     far = is_far()
     if far:
         segments, bar = 8, bar * 1.25       # only the rims: they are what one knows the face by
     e = head.eye_at.copy()
     r = 0.0265 * size
-    ry = {'round': r, 'half': r * 0.62, 'square': r * 0.80}[kind]
+    ry = {'round': r, 'half': r * 0.62, 'square': r * 0.80, 'wing': r * 0.72}[kind]
     nose = head.face(0.0, e[1] - 0.004 - low)
     z = max(e[2] + 0.021 + out, nose[2] - 0.004)
     c = np.array([max(e[0], r + 0.0065), e[1] - 0.003 - low, z])
@@ -112,6 +112,9 @@ def spectacles(head, size=1.0, kind='round', slot=1, low=0.0, out=0.0, segments=
             y = np.sign(np.sin(a)) * np.abs(np.sin(a)) ** 0.55 * ry * k
         if kind == 'half':
             y = np.where(y > 0, y * 0.25, y)
+        if kind == 'wing':          # up and out at the temples
+            up = np.clip(np.cos(a) * 0.75 + np.sin(a) * 0.55, 0, 1) ** 2
+            x, y = x + 0.26 * r * k * up, y + 0.42 * r * k * up
         return c + np.stack([x * np.cos(bend), y, -x * np.sin(bend) + y * np.sin(tilt)], 1)
     parts = [rod(ring(1.0), bar, sides, closed=True, slot=slot)]
     if glass and not far:
@@ -127,7 +130,7 @@ def spectacles(head, size=1.0, kind='round', slot=1, low=0.0, out=0.0, segments=
         cr = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
         g.t[cr[:, 2] < 0] = g.t[cr[:, 2] < 0][:, ::-1]
         parts.append(g)
-    hinge = c + [r * np.cos(bend) * 0.99, 0.004, -r * np.sin(bend)]
+    hinge = c + [r * np.cos(bend) * (1.17 if kind == 'wing' else 0.99), 0.012 if kind == 'wing' else 0.004, -r * np.sin(bend)]
     ear = head.crease
     side = [hinge, hinge + [0.006, 0.002, -0.006], [max(ear[0], hinge[0] + 0.004), ear[1] + 0.003, ear[2] + 0.018], ear + [-0.002, -0.012, -0.016]]
     if not far:

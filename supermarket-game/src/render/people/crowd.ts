@@ -12,12 +12,11 @@ import type { Shapes } from '../solids/shapes';
 import type { View } from '../view';
 import { Actor } from './actor';
 import { createCarry } from './carry';
-import type { Voice } from './face';
+import type { Brows, Voice } from './face';
 import type { Surroundings } from './gaze';
 import type { Kit } from './kit';
-import { chance } from './manner';
+import { createLooks, dress, type Look } from './looks';
 import { TICK, type Plan } from './track';
-import { hashText } from '../../shared/hash';
 
 /** Rows of joints that are there from the start; more come when they are needed. */
 const ROOM = 64;
@@ -32,6 +31,7 @@ const SIZES = [0.94, 1.06] as const;
 
 interface Shown {
   actor: Actor;
+  look: Look;
   row: number;
   parts: number[];
   face: { id: number; skin: number; mouth: number };
@@ -50,6 +50,7 @@ export interface Crowd {
   highlight(id: number, isOn: boolean): void;
   show(id: number, isShown: boolean): void;
   voice(id: number, voice: Voice | null): void;
+  brows(id: number, how: Brows): void;
   socket(id: number, name: string, target: Matrix4): boolean;
   clear(): void;
   dispose(): void;
@@ -68,7 +69,7 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
   const free: number[] = [];
   let rows = 0;
   let pictures = 0;
-  const looks = Object.keys(cast.people);
+  const looks = createLooks(cast.people);
   const mouths = new Map(cast.mouths.map((name, field) => [name, field]));
   const frustum = new Frustum();
   const matrix = new Matrix4();
@@ -93,23 +94,19 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     return rows++;
   }
 
-  /** A look that is not in the pack gets one that is, always the same for the same body. */
-  function lookOf(body: Body): string {
-    if (body.person && body.person in cast.people) return body.person;
-    if (body.look in cast.people) return body.look;
-    const [number] = hashText(`${body.id} ${body.look}`);
-    return looks[Math.floor(chance(number, 1) * looks.length)] as string;
-  }
-
   function add(tick: number, body: Body): Shown {
-    const who = lookOf(body);
+    const look = looks.of(body, [...shown.values()].map((one) => one.look));
+    const { who } = look;
     const person = cast.people[who] as Kit['cast']['people'][string];
     const isItself = who === body.look || who === body.person;
     const actor = new Actor(kit, floorAt, who, body, isItself ? 1 : Math.min(SIZES[1], Math.max(SIZES[0], body.height / person.height)));
     const row = takeRow();
     const parts: number[] = [];
     const face = { id: -1, skin: NO_INK, mouth: -1 };
-    for (const { part, shape, inks, pattern } of person.parts) {
+    const worn = dress(person, look.choice);
+    for (const [k, { part, shape, pattern }] of person.parts.entries()) {
+      const inks = worn[k];
+      if (!inks) continue;
       const id = batch.add(shapes.get(shape));
       const [first = NO_INK, second = NO_INK, third = NO_INK] = inks.map((ink) => (ink ? inkNumber(ink) : NO_INK));
       batch.setInks(id, first, second, third, pattern ? specs.get(pattern).number : 0);
@@ -117,7 +114,7 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       if (part === 'mouth') Object.assign(face, { id, skin: first });
       parts.push(id);
     }
-    const one: Shown = { actor, row, parts, face, shades: [feet.add(), feet.add()], highlight: 0, isHidden: false, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
+    const one: Shown = { actor, look, row, parts, face, shades: [feet.add(), feet.add()], highlight: 0, isHidden: false, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
     actor.reset(tick, body);
     shown.set(body.id, one);
     actors.set(body.id, actor);
@@ -193,6 +190,10 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       if (!one || one.highlight === Number(isOn)) return;
       one.highlight = Number(isOn);
       for (const part of one.parts) batch.setLook(part, one.highlight, 0, 1, one.row);
+    },
+    brows(id, how) {
+      const actor = actors.get(id);
+      if (actor) actor.face.brows = how;
     },
     show(id, isShown) {
       const one = shown.get(id);

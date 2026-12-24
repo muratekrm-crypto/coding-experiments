@@ -129,7 +129,7 @@ describe('time', () => {
       best = Math.min(best, (user + system) / 1000 / 30);
     }
     expect(play.actors.size).toBe(60);
-    expect(kit.puppet.rows).toBe(cast.rig.joints.length + 2);
+    expect(kit.puppet.rows).toBe(cast.rig.joints.length + 3);
     expect(best).toBeLessThan(5);
   });
 });

@@ -1,0 +1,47 @@
+{
+  "kind": "commuter",
+  "name": "The briefcase",
+  "age": 46,
+  "height": 1.86,
+  "eyes": 1.69,
+  "skin": "cocoa",
+  "brows": "ink",
+  "iris": "oak",
+  "head": {
+    "odd": 0.8, "flush": 0.55, "width": 0.94, "height": 1.1, "depth": 0.98, "crown": 0.5, "square": 2.5, "jaw": 0.96, "chin": 1.0, "chin_out": 0.003,
+    "cheeks": 0.1, "hollow": 0.6, "age": 0.4, "ridge": 0.5, "nose": "broad", "nose_out": 1.0, "nose_long": 0.95, "ears": 1.05, "eye": 1.0, "eye_gap": 0.98,
+    "lid": 36, "bags": 0.5, "brow": 1.2, "brow_arch": 0.7, "mouth": 1.05, "lips": 1.4
+  },
+  "resting": { "brow_l": [5, 3], "brow_r": [-1, 6], "lid_r": 5 },
+  "mouth": "rest",
+  "hair": { "style": "short", "ink": "ink", "fine": 200, "with": { "full": 0.5 } },
+  "beard": { "style": "brush", "ink": "ink", "fine": 120 },
+  "build": {
+    "base": "tall",
+    "scale": {
+      "thigh_l": [0.84, 1.1, 0.86], "calf_l": [0.86, 1.1, 0.88], "spine_01": [0.88, 1.06, 0.88], "spine_02": [0.88, 1.06, 0.9], "spine_03": [0.92, 1.06, 0.94],
+      "upperarm_l": [0.86, 1.08, 0.88], "lowerarm_l": [0.86, 1.08, 0.88]
+    }
+  },
+  "posture": { "spine_01": [5, 0, 0], "spine_02": [3, 0, 0], "neck": [5, 0, 0], "head": [-9, 0, 0] },
+  "idle": "idle_1",
+  "walk": "walk_brisk",
+  "fine": 1010,
+  "wear": [
+    { "part": "shirt", "inks": ["milk", "milk", "oat"], "fine": 100 },
+    { "part": "coat", "inks": ["oat", "oat", "walnut"], "fine": 460, "with": { "front": "open", "belt": 0.038, "pockets": "welt", "waist": -0.012, "hem": 0.4, "flare": 0.02 } },
+    { "part": "trousers", "inks": ["soot"], "fine": 270, "with": { "crease": 0.006 } },
+    { "part": "shoe", "inks": ["walnut", "ink", "ink"] }
+  ],
+  "hat": { "part": "hat", "inks": ["walnut", "soot"], "fine": 200 },
+  "items": [
+    { "part": "spectacles", "inks": ["soot"], "with": { "kind": "square" } },
+    { "part": "newspaper", "inks": ["paper", "ink"] },
+    { "part": "briefcase", "inks": ["walnut", "cocoa", "brass"] }
+  ],
+  "vary": [
+    [{ "coat": ["navy", "navy", "brass"], "hat": ["navy", "butter"], "trousers": ["clay"] }, { "coat": ["moss", "moss", "walnut"], "hat": ["cocoa", "mustard"] }],
+    [{ "hair": "steel" }],
+    [{ "spectacles": null }]
+  ]
+}

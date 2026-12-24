@@ -72,7 +72,13 @@ function take(look, level, aside) {
   return found;
 }
 
-describe.each(['fenwick', 'halloran'])('%s at a shelf', (look) => {
+it.each([['child_satchel', 3], ['child_plaits', 3], ['child_sister', 4]])('%s hops for board %i, and has the hand on the unit', (look, level) => {
+  const { missed, fastest, jump } = take(look, level, 0);
+  expect(missed).toBeLessThan(0.02);
+  expect(Math.max(fastest, jump)).toBeLessThan(7);
+});
+
+describe.each(['fenwick', 'halloran', 'commuter_case', 'parent_jumper'])('%s at a shelf', (look) => {
   const all = [];
   beforeAll(() => {
     for (const level of LEVELS) for (const aside of [0, 0.3, -0.3]) all.push(take(look, level, aside));

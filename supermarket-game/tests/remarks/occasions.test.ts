@@ -86,7 +86,7 @@ describe('saying hello', () => {
     const module: Module = {
       id: 'greeting',
       init(ctx) {
-        ctx.voices = { let: (id, sound) => (heard.push(`${id} ${sound}`), 0.4), say: () => 1, isSpeaking: () => false, mouthOf: () => null };
+        ctx.voices = { let: (id, sound) => (heard.push(`${id} ${sound}`), 0.4), say: () => 1, isSpeaking: () => false, mouthOf: () => null, rest() {} };
         greeting = createGreeting(ctx, (id) => void answers.push(id));
       },
       frame: (ctx, dt) => greeting?.frame(ctx, dt),

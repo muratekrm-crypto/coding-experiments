@@ -3,9 +3,11 @@
  * art/people/build.py makes it; docs/architecture.md, 7.3, explains it.
  */
 import { Quaternion, Vector3 } from 'three';
+import type { KindId } from '../../data/kinds';
 import type { Ink, MaterialName } from '../../data/types';
 import type { Pack } from '../pack';
 import type { SolidsMeta } from '../solids/shapes';
+import type { Held } from './belongings';
 
 type Triple = [x: number, y: number, z: number];
 export type Side = 'l' | 'r';
@@ -59,7 +61,15 @@ export interface Person {
   mouth: string;
   idle: string;
   walk: string;
+  /** Between which clips it changes while it stands about, if not all of them suit what it wears. */
+  idles?: string[];
   parts: PersonPart[];
+  /** Strangers: among which people of the town they belong, and what differs from one to the next who has this look. */
+  kind?: KindId;
+  /** One of each row is chosen: parts by their number with other inks, or null for those that are left out. */
+  vary?: [part: number, inks: (Ink | null)[] | null][][][];
+  /** What the left hand holds whenever it is free, and how far that reaches from the grip (metres). */
+  held?: { part: Held; long: number };
 }
 
 export interface PeopleMeta extends SolidsMeta {
@@ -155,13 +165,20 @@ function readFigure({ joints, parents, frames, helpers }: PeopleMeta['rig'], bod
   return { legs: (scale[joints.indexOf('thigh_l')] as Vector3).y, limbs, scale, lean, own, bind, floor };
 }
 
-/** Gives each eyeball a joint of its own, behind all the others: first the left one, then the right one. */
-export function loosenEyes({ blocks, meta }: Pack<PeopleMeta>, eyeball: number): void {
+/**
+ * Gives each eyeball a joint of its own, behind all the others: first the left one, then the right one. `eyeball`:
+ * the numbers of the materials it is made of, the light in it included; nothing else of a head has them.
+ */
+export function loosenEyes({ blocks, meta }: Pack<PeopleMeta>, eyeball: readonly number[]): void {
   const { mat, joints, weights, position } = blocks as { mat: Uint8Array; joints: Uint8Array; weights: Uint8Array; position: Float32Array };
-  const first = meta.rig.joints.length;
-  for (let at = 0; at < mat.length; at += 4) {
-    if (mat[at] !== eyeball) continue;
-    joints[at] = first + ((position[(at / 4) * 3] as number) > 0 ? 0 : 1);
-    weights.set([255, 0, 0, 0], at);
+  const row = meta.rig.joints.length;
+  for (const { parts } of Object.values(meta.people)) {
+    for (const { v: [first, count] } of parts.filter(({ part }) => part === 'head').flatMap(({ shape }) => meta.meshes[shape]?.lods ?? [])) {
+      for (let at = first * 4; at < (first + count) * 4; at += 4) {
+        if (!eyeball.includes(mat[at] as number)) continue;
+        joints[at] = row + ((position[(at / 4) * 3] as number) > 0 ? 0 : 1);
+        weights.set([255, 0, 0, 0], at);
+      }
+    }
   }
 }
