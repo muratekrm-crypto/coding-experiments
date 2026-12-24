@@ -42,6 +42,9 @@ export const SLOT_DEFAULTS: Readonly<Record<SlotName, ColourName>> = {
   cloth_b: 'wool_grey', skin: 'skin_2', hair: 'hair_grey', extra: 'mustard',
 };
 
+/** Slots that stay slots when parts are merged, so that whatever they became can still be painted. */
+export const UNPAINTED = Object.fromEntries(SLOTS.map((slot) => [slot, slot as string as Colour])) as Slots;
+
 const INDEX = new Map<string, number>([
   ...COLOUR_NAMES.map((name, i) => [name, i] as const),
   ...SLOTS.map((name, i) => [name, FIRST_SLOT + i] as const),

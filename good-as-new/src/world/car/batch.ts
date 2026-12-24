@@ -13,15 +13,12 @@ import { BufferAttribute, BufferGeometry, Frustum, Matrix4, Object3D, Skeleton, 
 import type { Box3, PerspectiveCamera, Scene } from 'three';
 import type { Book } from '../render/book.ts';
 import { mergeStill } from '../render/merge.ts';
-import { SLOTS } from '../render/palette.ts';
-import type { Colour, Slots } from '../render/palette.ts';
+import { UNPAINTED } from '../render/palette.ts';
 import type { QualityName } from '../render/quality.ts';
 import { CASTS } from '../render/shadows.ts';
 import type { SceneMaterial } from '../render/materials.ts';
 import { coarser } from './coarse.ts';
 
-/** Slots stay slots when parts are merged, so the car can still be painted. */
-export const UNPAINTED = Object.fromEntries(SLOTS.map((slot) => [slot, slot as string as Colour])) as Slots;
 /** How many pixels a simpler copy may be off. The same numbers as in render/model.ts. */
 const PIXELS_OFF: Readonly<Record<QualityName, number>> = { low: 2.4, medium: 1.2, high: 0.7 };
 /** Parts smaller than this many pixels are left out. */

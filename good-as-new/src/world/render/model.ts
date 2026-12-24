@@ -21,8 +21,8 @@ import type { Grime, Materials, SceneMaterial } from './materials.ts';
 import type { StillPart } from './merge.ts';
 import { parsePack } from './pack.ts';
 import type { Pack, PackMesh, PackNode, Triple } from './pack.ts';
-import { SLOTS } from './palette.ts';
-import type { Colour, Slots } from './palette.ts';
+import { UNPAINTED } from './palette.ts';
+import type { Slots } from './palette.ts';
 import { loadFile } from './pictures.ts';
 import type { QualityName } from './quality.ts';
 import { Thrower } from './thrower.ts';
@@ -31,9 +31,6 @@ import type { AttributeName } from './vertex.ts';
 
 /** three.js has its own names for these two. */
 const RENAMED: Partial<Record<AttributeName, string>> = { joints: 'skinIndex', weights: 'skinWeight' };
-
-/** Slots that stay slots when parts are merged, so the whole can still be painted. */
-const UNPAINTED = Object.fromEntries(SLOTS.map((slot) => [slot, slot as string as Colour])) as Slots;
 
 /** The arrays of a pack as the graphics card gets them. Nothing is copied. */
 export function geometryOf({ attributes, index, low, high }: PackMesh): BufferGeometry {
