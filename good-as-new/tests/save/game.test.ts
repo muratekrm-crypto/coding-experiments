@@ -89,7 +89,11 @@ test('four weeks fit into 400 kB and are written in no time', async () => {
     game.drain();
   }
   await garage.saves.save('2'); // The first one also pays for warming up.
-  // The machine may be busy with other things, so what counts is work, not the clock. The browser is measured in bench/save.play.mjs.
+  // This guards against saving that grows out of hand: something done once more for every car, day or
+  // letter, which shows as a jump to several times the work and later as a picture that stands still.
+  // It doesn't say how long a player waits, bench/save.play.mjs measures that in the browser. A busy
+  // machine must not fail it, so what counts is work and not the clock, the best of seven, and the
+  // limit is far above the 30 to 45 ms that it takes.
   const times: number[] = [];
   let size = 0;
   for (let i = 0; i < 7; i++) {

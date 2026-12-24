@@ -1,0 +1,369 @@
+/**
+ * Bench page for the interface: every paper and every screen over a picture of a shop.
+ *
+ *   ?texts=long        the longest texts
+ *   ?saves=fake|real   a drawer with everything in it, or the real `Saves` on a storage that can be broken
+ *   ?wrong=blocked|full|silent|…   what is the matter with that storage from the beginning
+ *   ?size=0|1|2|3     how large papers and subtitles are, 1 is usual
+ *   ?picture=<address> another picture behind it all, `*` stands for the light: noon or lamp
+ *
+ * Each paper is a "camera" for the tools: `--cam verdict,title`. The names are the keys of `SCENES`.
+ */
+import { Loop } from '../app/loop.ts';
+import { Saves } from '../app/save.ts';
+import type { Entry, Notice, Slot } from '../app/save.ts';
+import { Database, Settings, SmallStore } from '../app/storage.ts';
+import { Bindings } from '../input/bindings.ts';
+import { Input } from '../input/input.ts';
+import { Pointer } from '../input/pointer.ts';
+import { DEFAULT_SETTINGS, readSettings } from '../input/settings.ts';
+import { installTestApi, provide, whenReady } from '../test/api.ts';
+import { Ui } from '../ui/index.ts';
+import type { SavesLike } from '../ui/saving.ts';
+import { h } from '../ui/desk.ts';
+import type { PaperSound } from '../ui/desk.ts';
+import type { Card } from '../ui/papers/verdict.ts';
+import { ASKING, SAVING, SETTINGS } from '../content/ui.ts';
+import { ACTIONS, drawerWith, fakeSaves, JOBS, PRICES, QUESTIONS, SENTENCES, SPEECH } from './ui/fake.ts';
+import { drawShop, pictureFrom, THINGS } from './ui/world.ts';
+import { disk } from '../../tests/save/host.ts';
+import type { DatabaseTrouble } from '../../tests/save/host.ts';
+
+// The fakes were written for Node.
+(globalThis as { setImmediate?: unknown }).setImmediate ??= (fn: () => void) => setTimeout(fn, 0);
+
+const query = new URLSearchParams(location.search);
+const texts = query.get('texts') === 'long' ? 'long' : 'usual';
+const long = texts === 'long';
+const canvas = document.getElementById('world') as HTMLCanvasElement;
+
+let light = 'noon';
+let behind: HTMLImageElement | null = null;
+const paint = () => drawShop(canvas, light, behind);
+const look = async () => {
+  behind = await pictureFrom(query.get('picture')?.replace('*', light) ?? null);
+  paint();
+};
+window.addEventListener('resize', paint);
+
+/** As small as `Saves` wants it, from what is behind the papers. */
+function snapshot(): string {
+  const small = Object.assign(document.createElement('canvas'), { width: 248, height: 156 });
+  const tall = (canvas.width * 156) / 248;
+  small.getContext('2d')!.drawImage(canvas, 0, Math.max(0, (canvas.height - tall) / 2), canvas.width, tall, 0, 0, 248, 156);
+  return small.toDataURL('image/webp', 0.7);
+}
+
+// ---------------------------------------------------------------------------------------------
+// A game that only counts, and a storage to break
+// ---------------------------------------------------------------------------------------------
+
+let game: { v: number; step: number; money: number } | null = null;
+const broken = disk();
+type Wrong = DatabaseTrouble | 'everything' | null;
+
+/** `everything`: neither of the two places takes anything. The others leave the small one alone unless it can't help. */
+function breakStorage(wrong: Wrong): void {
+  const both = wrong === 'everything' || wrong === 'blocked';
+  // Refused from the first moment on is `blocked`; `everything` also stops a database that is open already.
+  broken.database.trouble = wrong === 'everything' ? 'aborts' : wrong;
+  broken.small.trouble = both ? 'blocked' : wrong === 'full' || wrong === 'full-late' ? 'full' : null;
+}
+breakStorage(query.get('wrong') as Wrong);
+
+/** Pours tea into the last save of a slot, or into all of them. */
+function spoil(slot: Slot, how: 'last' | 'all' | 'newer'): void {
+  const cells = [...broken.database.texts].filter(([key]) => key.startsWith(`${slot}/`)) as [string, string][];
+  const at = (text: string) => (JSON.parse(atob(text.split('.')[3]!)) as { at: number }).at;
+  cells.sort((a, b) => at(b[1]) - at(a[1]));
+  for (const [key, text] of how === 'last' ? cells.slice(0, 1) : cells) {
+    broken.database.texts.set(key, how === 'newer' ? text.replace(/^[^.]+/, (name) => name.replace(/\d+$/, (v) => String(Number(v) + 1))) : text.slice(0, -9));
+  }
+}
+
+const real = new Saves({
+  take: () => (game === null ? null : JSON.stringify(game)),
+  give: (state) => { game = JSON.parse(state) as typeof game; },
+  glance: () => ({ day: 1 + Math.floor(game!.step / 5), minute: 8 * 60 + (game!.step % 5) * 97, money: game!.money }),
+  picture: snapshot, version: 1, every: 400, rest: 300,
+  places: [new Database(broken.database.find, 120), new SmallStore(broken.small.find)],
+});
+
+const ALL: Record<Slot, Entry['is']> = { auto: 'held', 1: 'held', 2: 'empty', 3: 'held' };
+const EMPTY: Record<Slot, Entry['is']> = { auto: 'empty', 1: 'empty', 2: 'empty', 3: 'empty' };
+let drawer = ALL;
+const useReal = query.get('saves') === 'real';
+const saves: SavesLike = useReal ? real : fakeSaves(() => drawerWith(drawer, snapshot(), long));
+
+// ---------------------------------------------------------------------------------------------
+// The interface, as the game will have it
+// ---------------------------------------------------------------------------------------------
+
+const settings = useReal || query.has('keep') ? new Settings(new SmallStore(broken.small.find)) : new Settings(new SmallStore(() => null));
+if (query.has('size')) settings.write('game', { paperSize: Number(query.get('size')), subtitleSize: Number(query.get('size')) });
+const controls = readSettings(settings.read('controls') ?? DEFAULT_SETTINGS);
+const bindings = new Bindings({ load: () => settings.read('keys'), save: (keys) => settings.write('keys', keys) });
+const input = new Input({ canvas, window, document }, bindings);
+const pointer = new Pointer(() => { throw new Error('nothing here has a third dimension'); });
+let leaning = true;
+input.wantsLock = () => controls.lockPointer && !ui.covered;
+
+const heard: PaperSound[] = [];
+const happened: string[] = [];
+let turned = 0;
+
+const make = () => new Ui({
+  root: document.getElementById('ui')!, saves, settings, controls, input,
+  cursor: () => pointer,
+  sound: (sound) => void heard.push(sound),
+  game: {
+    begin() {
+      game = { v: 1, step: 0, money: 400 };
+      real.begin();
+      happened.push('begin');
+    },
+    opened: () => void happened.push('opened'),
+    resumed: () => void happened.push('resumed'),
+    left() {
+      game = null;
+      happened.push('left');
+    },
+  },
+});
+let ui = make();
+
+/** An empty desk: scenes don't tidy up after themselves. */
+function tidy(): void {
+  ui.dispose();
+  ui = make();
+  input.suspend(false);
+  game = null;
+  card = null;
+}
+
+/** One finished action in the shop: time passes, money comes in. */
+function work(): void {
+  if (game === null) return;
+  game.step += 1;
+  game.money += 45;
+  real.autosave();
+}
+
+let card: Card<string> | null = null;
+
+const loop = new Loop();
+loop.on('input', (dt) => {
+  for (const signal of input.frame(dt)) {
+    if (signal.type === 'move' && !input.lock.held && signal.x !== null && signal.y !== null) pointer.place(signal.x, signal.y);
+    if (signal.type === 'move' && input.lock.held) {
+      if (leaning) pointer.move(signal.dx * controls.cursorSpeed, signal.dy * controls.cursorSpeed);
+      else turned += Math.abs(signal.dx);
+    }
+    if (signal.type === 'press') {
+      happened.push(signal.action);
+      if (signal.action === 'pause') ui.pause();
+      if (signal.action === 'act') work();
+      if (signal.action === 'act' && card !== null) card.part(pointed());
+      if (signal.action === 'book' && !ui.notebook.isOpen) SCENES['notebook']!();
+    }
+  }
+  pointer.resize(window.innerWidth, window.innerHeight);
+  pointer.locked = input.lock.held;
+  pointer.mode = leaning ? 'hand' : 'look';
+  if (!leaning) pointer.centre();
+});
+/** What the cursor is on, in the drawn shop. */
+const pointed = (): string | null => {
+  const { x, y } = pointer.ndc;
+  const [across, down] = [(x + 1) / 2, (1 - y) / 2];
+  return THINGS.find(({ left, right, top, bottom }) => across > left && across < right && down > top && down < bottom)?.name ?? null;
+};
+loop.on('view', (dt) => {
+  if (tags) ui.tag.show(pointed(), pointer.at.x, pointer.at.y);
+  if (card !== null && pointed() !== null) card.part(pointed());
+  ui.frame(dt);
+});
+let tags = query.has('tags');
+
+// ---------------------------------------------------------------------------------------------
+// Everything there is
+// ---------------------------------------------------------------------------------------------
+
+const answered = (what: Promise<unknown>) => void what.then((answer) => happened.push(`answer ${JSON.stringify(answer)}`));
+const openCard = () => {
+  card = ui.verdict({ job: JOBS[texts], actions: ACTIONS[texts], usual: (action) => PRICES[action]! * (long ? 40 : 1) });
+  void card.done.then((result) => {
+    card = null;
+    happened.push(`answer ${JSON.stringify(result)}`);
+  });
+  return card;
+};
+const pick = (i: number) => {
+  const { finger } = ui.desk;
+  const element = finger.choices()[i]!;
+  finger.mark(element, false);
+  finger.choose(element);
+};
+const TODAY = { day: 3, weekday: 2, date: 15, month: 3 };
+const chart = (tab: keyof typeof SETTINGS.tabs) => () => ui.chart(tab);
+const inDrawer = (is: Record<Slot, Entry['is']>) => () => {
+  drawer = is;
+  ui.drawer();
+};
+
+const SCENES: Record<string, () => unknown> = {
+  'nothing': () => {},
+  'subtitles': () => ui.subtitles.say(SPEECH[texts]),
+  'tag': () => ui.tag.show(long ? 'Belt of the alternator (Kirpi, 1300 estate)' : 'Distributor cap', window.innerWidth * 0.5, window.innerHeight * 0.55),
+  'questions': () => answered(ui.ask({ questions: QUESTIONS[texts], enough: ASKING.enough }).answer),
+  'verdict': openCard,
+  'verdict-filled': () => {
+    openCard().part(long ? 'Belt of the alternator, the one you put on in March' : 'Belt of the alternator');
+    pick(1);
+  },
+  'sentences': () => answered(ui.say({ sentences: SENTENCES[texts] }).said),
+  'calendar': () => answered(ui.calendar.show(TODAY, { day: 4, weekday: 3, date: 16, month: 3 }).torn),
+  'sunday': () => ui.calendar.show({ day: 7, weekday: 6, date: 19, month: 3 }),
+  'tin': () => void ui.tin({ money: long ? 124_350 : 1250, before: long ? 98_600 : 990, owed: [{ to: 'Hayri Bey', sum: 170, when: 'when the pension comes' }, ...(long ? [{ to: 'Gülizar Hanım', sum: 1240, when: 'she says Tuesday' }, { to: 'Şerafettin', sum: 85 }] : [])] }).shut.then(() => happened.push('the tin is shut')),
+  'notebook': () => ui.notebook.show({ sections: BOOK, open: 2, turned: (page) => void happened.push(`page ${page}`) }),
+  'hint-key': () => ui.hints.show({ name: 'lean', keys: bindings.keys('lean') }),
+  'hint-pull': () => ui.hints.show({ name: 'pull', keys: ['Mouse0'], gesture: 'pull' }),
+  'hint-walk': () => ui.hints.show({ name: 'look', keys: ['Mouse5'], gesture: 'move' }),
+  'hint-tool': () => ui.hints.show({ name: 'tool', keys: ['WheelDown'], gesture: 'roll' }),
+  'notices': () => {
+    for (const code of ['safe', 'spare', 'full'] as const) ui.notices.tell({ code, ...SAVING[code], ...(code === 'spare' ? { text: `${SAVING.spare.text} Day 6, 9:40.` } : {}) });
+  },
+  'title': () => ui.title(),
+  'pause': () => begin(),
+  'pause-trouble': async () => {
+    breakStorage('everything');
+    if (useReal) await begin();
+    else await begin({ code: 'full', level: 'warn', text: SAVING.full.text });
+  },
+  'loading': () => ui.loading().progress(0.63),
+  'picture': chart('picture'), 'sound': chart('sound'), 'mouse': chart('mouse'), 'keys': chart('keys'), 'comfort': chart('comfort'), 'reading': chart('reading'),
+  'drawer': inDrawer(ALL),
+  /** With a game going on, so that it can be saved here. */
+  'drawer-playing': async () => {
+    await begin();
+    ui.drawer();
+  },
+  'drawer-trouble': inDrawer({ auto: 'unknown', 1: 'damaged', 2: 'newer', 3: 'empty' }),
+  'begin': async () => {
+    await ui.title();
+    pick(1);
+  },
+};
+
+const line = (text: string) => h('p', { style: 'margin:0' }, text);
+const BOOK = [
+  { name: 'Cars', pages: [
+    { write: (page: HTMLElement) => page.append(line('Tosbağa, yellow. Fikret. Goes pat, pat, nothing, pat.'), line('Points at the edge? Look at the cap first.')) },
+    { write: (page: HTMLElement) => page.append(line('Cap: a hair crack from the second tower down. Only when wet.')) },
+    { write: (page: HTMLElement) => page.append(line('Serçe, green. Gülizar Hanım.'), line('Charges 11.8 at idle. Belt squeals when the lights go on, stops after a minute.')) },
+    { write: (page: HTMLElement) => page.append(line('Set the belt, a thumb’s width.'), line('Told her: it’ll hold. Not forever.')) },
+  ] },
+  { name: 'People', pages: [{ write: (page: HTMLElement) => page.append(line('Hayri Bey: says “maybe” when he knows it for sure.')) }] },
+  { name: 'Prices', pages: [{ write: () => {} }] },
+];
+
+/** Starts a game in an empty drawer and stops it at once. */
+async function begin(trouble: Notice | null = null): Promise<void> {
+  drawer = EMPTY;
+  await ui.title();
+  pick(0);
+  await new Promise((done) => setTimeout(done, 20));
+  drawer = ALL;
+  if (!useReal) Object.assign(saves, { trouble });
+  ui.pause();
+}
+
+function show(name: string): void {
+  const scene = SCENES[name];
+  if (scene === undefined) throw new Error(`No such paper: ${name}. There are ${Object.keys(SCENES).join(', ')}`);
+  void scene();
+}
+
+// ---------------------------------------------------------------------------------------------
+// For people and for scripts
+// ---------------------------------------------------------------------------------------------
+
+function strip(): void {
+  const choose = (label: string, names: readonly string[], chosen: (name: string) => void) => {
+    const list = document.createElement('select');
+    list.ariaLabel = label;
+    list.append(new Option(label, ''), ...names.map((name) => new Option(name, name)));
+    list.addEventListener('change', () => {
+      chosen(list.value);
+      list.selectedIndex = 0;
+      list.blur();
+    });
+    return list;
+  };
+  const bar = document.createElement('div');
+  bar.id = 'bench';
+  bar.append(choose('show', Object.keys(SCENES), (name) => {
+    tidy();
+    show(name);
+  }), choose('light', ['noon', 'lamp'], (name) => {
+    light = name;
+    void look();
+  }));
+  const go = (change: Record<string, string>) => {
+    location.search = String(new URLSearchParams({ ...Object.fromEntries(query), ...change }));
+  };
+  bar.append(choose('texts', ['usual', 'long'], (to) => go({ texts: to })), choose('saves', ['fake', 'real'], (to) => go({ saves: to })));
+  if (useReal) bar.append(choose('storage', ['works', 'blocked', 'full', 'silent', 'private', 'aborts'], (name) => breakStorage(name === 'works' ? null : name as Wrong)));
+  const told = document.createElement('output');
+  loop.on('render', () => { told.value = `${heard.at(-1)?.name ?? ''} ${happened.at(-1) ?? ''}`; });
+  bar.append(told);
+  document.body.append(bar);
+}
+
+installTestApi(loop);
+provide({
+  state: () => ({
+    game, happened, heard: heard.map(({ name }) => name), covered: ui.covered, busy: ui.desk.motion.busy, turned,
+    marked: ui.desk.finger.marked?.getAttribute('aria-label') ?? null, own: ui.desk.finger.own, notices: ui.notices.shown.map(({ code }) => code),
+    settings: ui.settings, controls, keys: bindings.keys('lean'), trouble: saves.trouble?.code ?? null, hint: ui.hints.shown,
+    pointer: { x: pointer.at.x, y: pointer.at.y, locked: pointer.locked },
+  }),
+  send(command) {
+    const { type, value } = command as { type: string; value?: unknown };
+    if (type === 'show') show(value as string);
+    if (type === 'break') breakStorage(value as Wrong);
+    // What the small storage has kept meanwhile, so that only the one that sticks knows.
+    if (type === 'forget') broken.small.texts.clear();
+    if (type === 'spoil') spoil(...(value as [Slot, 'last' | 'all' | 'newer']));
+    if (type === 'work') work();
+    if (type === 'lean') leaning = value === true;
+    if (type === 'tags') tags = value === true;
+    if (type === 'hold') card?.hold(value === true);
+    if (type === 'calm') ui.desk.motion.calm = value === true;
+    if (type === 'hint') ui.hints.wait({ name: 'putdown', keys: bindings.keys('putdown') }, value as number);
+    if (type === 'faces') ui.subtitles.avoid(value as { left: number; top: number; right: number; bottom: number }[]);
+    return null;
+  },
+  cam(name) {
+    if (typeof name !== 'string') throw new Error('Papers have names, not places');
+    tidy();
+    show(name);
+  },
+  light(name) {
+    light = name;
+    whenReady(look(), `the picture for ${name}`);
+  },
+  look: () => ({ calls: 0, tris: 0, textures: 0, texMB: 0, targetMB: 0, bufferMB: 0 }),
+  text: () => document.getElementById('ui')!.innerText,
+  hit(name) {
+    const element = ui.desk.finger.choices().find((one) => one.getAttribute('aria-label')?.startsWith(name));
+    if (element === undefined) return null;
+    const box = (element.querySelector('.bar') ?? element.querySelector('span') ?? element).getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  },
+});
+whenReady(Promise.all([look(), ui.ready]), 'the interface');
+if (query.get('test') === null) strip();
+if (query.has('show')) void ui.ready.then(() => show(query.get('show')!));
+if (useReal && !query.has('show')) void ui.ready.then(() => ui.title());
+loop.start();

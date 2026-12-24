@@ -41,6 +41,7 @@
  * **When the state changes its shape:** raise `VERSION` in `src/sim/game.ts`, add the way from the
  * old one to `MIGRATIONS` below, and put a save of the old version into `tests/save/old/`.
  */
+import { SAVING as WORDS, when } from '../content/ui.ts';
 import { VERSION } from '../sim/index.ts';
 import { Database, Memory, SmallStore, faultOf, isPicture, open, pack, seal, trim, unpack } from './storage.ts';
 import type { Fault, Head, Place, PlaceName } from './storage.ts';
@@ -694,29 +695,3 @@ export class Saves {
     return { ok: false, notice: this.#tell(code, about) };
   }
 }
-
-const when = ({ day, minute }: Glance) =>
-  `Day ${day}, ${Math.floor(minute / 60)}:${String(Math.floor(minute % 60)).padStart(2, '0')}.`;
-
-const KEEP = 'You can go on playing, but this game is gone when you close the tab. To keep it, copy it out as text.';
-
-/** What the player reads. */
-const WORDS = {
-  blocked: { level: 'warn', text: `Your browser doesn’t let the game save anything. ${KEEP}` },
-  full: { level: 'warn', text: `There is no room left to save. ${KEEP} Or make some room, and it will be saved by itself.` },
-  slow: { level: 'warn', text: `The browser’s storage doesn’t answer. ${KEEP}` },
-  safe: { level: 'aside', text: 'Saving works again. Nothing was lost.' },
-  second: { level: 'aside', text: 'The usual place for saves doesn’t work right now, so this one went into another. It is safe.' },
-  unsaved: { level: 'warn', text: 'The game could not be saved. The last save is still there.' },
-  nogame: { level: 'aside', text: 'There is no game to save yet.' },
-  empty: { level: 'aside', text: 'Nothing is saved here.' },
-  spare: { level: 'warn', text: 'A save here was damaged. This is the last good one:' },
-  nospare: { level: 'aside', text: 'There is no earlier save here.' },
-  older: { level: 'warn', text: 'Not all saved games can be read right now. There may be a later one than this.' },
-  damaged: { level: 'warn', text: 'This save is damaged and can’t be opened, and there is none before it.' },
-  newer: { level: 'warn', text: 'This save comes from a newer version of the game. It is safe, but only that version can open it.' },
-  unfit: { level: 'warn', text: 'This save can’t be opened. Nothing in it was changed.' },
-  unreachable: { level: 'warn', text: 'The browser’s storage doesn’t answer, so saved games can’t be shown. They are not lost. Try again in a moment.' },
-  stuck: { level: 'warn', text: 'This save could not be taken away. Try again in a moment.' },
-  nosave: { level: 'warn', text: 'This is not a complete saved game. Copy the whole text, from the first letter to the last.' },
-} as const satisfies Record<string, { level: 'aside' | 'warn'; text: string }>;
