@@ -230,20 +230,23 @@ All briefs of this milestone are written (`tasks/2.*.md`); 2.28 and 2.29 follow 
 |---|:-:|---|---|---|
 | 3.01 | 4 | Fındık: body, cabin, underside | M2 | todo |
 | 3.02 | 4 | Sideways engine and its bay | M2 | todo |
-| 3.03 | 4 | Simulation of wheels, brakes, joints, dampers, wet electrics | M2 | todo |
+| 3.03 | 4 | Wheels, brakes, joints, dampers, shafts as rules, and eight causes (sim only, may run beside M1) | 1.25d | todo |
+| 3.03b | 4 | The Fındık as rules: sideways engine, front drive, a fan with a motor, three owners (sim only) | 3.03 | todo |
 | 3.04 | 4 | Wheel, brake and joint work by hand; the bleeding duet | 3.03 | todo |
 | 3.05 | 3 | Rain on everything | M2 | todo |
 | 3.06 | 3 | Gülizar, Madam Anahit, Onur | M2 | todo |
-| 3.07 | 3 | Doktor Cengiz as a mechanic, and his printouts | 2.21 | todo |
-| 3.08 | 3 | Week-2 causes and parts | 3.03 | todo |
+| 3.07 | 3 | Doktor Cengiz as a mechanic, and his printouts (rules only) | 2.21, 3.08 | todo |
+| 3.08 | 3 | The other thirteen causes of week 2 (sim only) | 3.03b | todo |
 | 3.09 | 4 | Turna: body, tarp, museum of repairs | M2 | todo |
-| 3.10 | 4 | Inspection day | 2.09 | todo |
+| 3.10 | 4 | Inspection day, a: rules · b: the scene | a: 3.08 · b: 2.09 | todo |
 | 3.11 | 2 | Gauges, timing light, test lamp | M2 | todo |
 | 3.12 | 2 | Shoe on the roof, coin by the lock, waiting stools | 2.15 | todo |
 | 3.13 | 3 | Words, week 2 | 3.08 | todo |
 | 3.14 | 3 | Radio pieces 3-5 | 2.23 | todo |
 | 3.15 | 4 | Week 2 in one piece | all | todo |
 | 3.16 | 3 | Blind diagnosis, round 3 · balance · strict critic | 3.15 | todo |
+
+The rules of this milestone are written ahead ([`3.03`](tasks/3.03.md), [`3.03b`](tasks/3.03b.md), [`3.07`](tasks/3.07.md), [`3.08`](tasks/3.08.md), [`3.10`](tasks/3.10.md)): they need no pictures and can run while the first week is still being modelled.
 
 ## M4 "Cold"
 

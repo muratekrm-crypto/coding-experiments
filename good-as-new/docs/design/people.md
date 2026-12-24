@@ -170,7 +170,7 @@ The puppet kit makes strangers from the same parts: noses, brows, jaws, hats, co
 Per person: trust in your *hands*, trust in your *word*, every visit with its verdict, price, sentence and outcome, whether they were insulted, given tea, watched, helped for free, and what they've heard and from whom.
 
 - **Told true, holds:** both go up. **Told true, dies early:** hands down a little, word unchanged.
-- **Told false, holds:** nothing happens. Yet.
+- **Told false, holds:** they thank you for it, by name, and tell their friends (decision 14). Otherwise nothing happens. Yet.
 - **Told false, comes out:** word drops hard, and it travels.
 - **Free or cheap truth** (a loose clamp, a mat, a bottle in the boot): word rises more than for any repair.
 
