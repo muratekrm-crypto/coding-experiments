@@ -5,7 +5,10 @@ What people say is in `src/content/words/`. `node tools/words.ts` plays ten visi
 | File | |
 |---|---|
 | `hayri.ts`, `fikret.ts`, `street.ts` | People with their own voice, by line id |
+| `others.ts` | The other ten customers: only what they say when it matters |
 | `common.ts` | Everybody else, and whatever a voice has nothing for |
+| `noticed.ts` | What you notice yourself: a smell, a knock, a bolt that gives |
+| `notes.ts` | What somebody has written down, such as Hayri Bey's week |
 | `scenes.ts` | What the rules don't ask for: waiting, small talk, Sabri's chalk and raps, each with a note when it fits |
 | `you.ts` | What you can ask and say yourself |
 | `wit.ts`, `pick.ts` | How often anybody may wink, and which of many ways it will be |
@@ -24,7 +27,7 @@ What people say is in `src/content/words/`. `node tools/words.ts` plays ten visi
 
 **Conditions** (`if`) ask for facts of the line (`src/sim/people/lines.ts`) or for `weather`, `siftah`, `lastSay`, `lastTea`, `lastSettled`, `own`, `back`, `moved`, `gap`, `event`, `far`, `first`, `taught` and `lamp`: a value, a list, `{ min, max }`, or `'known'`. Some of them push everything else aside where a group asks for them: `back: true` (they have come back about something), `moved: false` (no new number while haggling), `gap: true` (your price is more than three times theirs), `siftah: true` (the first money of the day) and `taught: false` (they haven't told you yet why it falls on the floor), `event: true` (the third number or a later one), `far: true` (they shake on far more than their last number), `first: true` (nothing else has been said about the car yet) and `lamp: 'last'` (they are at the car door already).
 
-**Gestures.** What one sees with a line stands in brackets in front of it, or as `seen` for a whole group. It comes back as `seen`: show it, or play it. There may be nothing but the gesture. Then there are no bubbles, and the gesture is the answer. Give one to every line that would leave somebody lost without it.
+**Gestures.** What one sees with a line stands in brackets in front of it, or as `seen` for a whole group. It comes back as `seen`: show it, or play it. There may be nothing but the gesture. Then there are no bubbles, and the gesture is the answer: show it for as long as you would a sentence, and let nobody else talk into it. It is for people who are like that: Salih never answers "That was me" in any other way, and Perihan likes to let you wait. The others say something small. Give one to every line that would leave somebody lost without it.
 
 **Slots** are `{fact.shape}`, such as `{part.the}` or `{price.brisk}`. A slot that can't be filled rules the string out, so give every case a string without it. Never write a pronoun for a part: `{part.it} {part.is}`.
 
@@ -44,6 +47,22 @@ What people say is in `src/content/words/`. `node tools/words.ts` plays ten visi
 
 **What to write.** Say in one plain sentence what this person wants just then and would rather not say. It stands as a comment above the line. Then write what is left over of it in a garage: "Which one?" is a good line.
 
+**A thank you doesn't know whether it is deserved.** Neither do you when you write one. It is the best sentence of the day if you were honest and a stone in the stomach if you weren't, and it has to be the same sentence. So nothing in it about honesty, trust or what you told them: something small and exact out of their week. "I gave the neighbour's girl a lift to her exam. She was early." Whoever quotes you ("You said it holds") needs `say: 'holds'`, because you may have said "good as new" about tape. The tests look for both.
+
+**"That was me."** Ask what this person does with their hands when they hear it. Nobody praises you for it, and nobody forgives you aloud. `what: TOLD` is everything there was to own up to; `what: 'nothing'` is when there was nothing. No fact says whether their car is there, so don't point at it.
+
+**Sabri Usta's own car** comes in on one morning only. He can't hear whether it is quiet, so he thanks you with what his palm and Melek told him. What he says at the door and afterwards is his; how he tells it and how he pays are still anybody's.
+
+**What readers heard too often,** counted by the tests. Somebody falls asleep because the car is quiet: twice in the whole game. A car that "doesn't say a word": once. "It's so quiet": once a person, and never a stranger. "And that?" as an opening belongs to Fikret. A gesture begun and taken back (he feels for it, and leaves it in his pocket): twice. The short second sentence that undercuts the first is Hayri Bey's; Şeref and Fikret have some, and strangers none.
+
+**Strangers** (`common.ts`) come up most often, so they must not sound like Hayri Bey. They are plain people in a hurry, with something else on their mind: one sentence, a comma, and off. "The car's good, thanks, I'm late for work." Nothing cute.
+
+**Three mouths.** The part gets lost first, then the price and whose car it was. So `whom: null` is the story as the third one tells it. Let one thing in it be wrong and the rest recognisable: "By ten there was a cliff in it. We haven't got a cliff." Nobody brings news from themselves; `{from}` rules the string out where it would.
+
+**What a machine says** comes from `noticed(what, { seed }, told, it)`, one short string, another one each time. It is felt before it is understood: what it smells of, what the hand feels, what has stopped being there. Never what is wrong, never the name of a part, never what you ought to do. `it` is whatever is in the way, and only `hidden` needs it. Add new strings at the end here too.
+
+**A page in a notebook** is `page(rows, who)`, a line for each. `HANDS` in `notes.ts` is how somebody writes, and whoever has none writes like anybody. A morning like the one before is "The same", so that what was different stands out.
+
 **Scenes.** Use `nextScene()` with every scene that would do, and it gives you the first there is room for, or null: then nobody says anything. `spent()` asks about a single one. For an evening, pass the one that fits the day first, and then `sabri.quiet`, `sabri.shouts` and `sabri.plain`, shuffled.
 
 **When somebody comes in,** pass all the lines of `job.open` through `arrange()` first. Nobody always tells it in the same order.
@@ -56,6 +75,6 @@ What people say is in `src/content/words/`. `node tools/words.ts` plays ten visi
 
 **Choosing.** What hasn't been on their mind today goes first, then what hasn't been heard longest, then what asks for the most, then a number made from the facts and the seed of the game, so that two people who start on the same day don't hear the same. `words()` writes that into `told`: keep it with the save, and give the same one to `scene()`. It counts places in the list, so add new strings at the end.
 
-**Somebody new** gets a file and a place in `VOICES` in `index.ts`. Three ways for everything they can say, or the tests complain.
+**Somebody new** gets a file and a place in `VOICES` in `index.ts`. Three ways for everything they can say, or the tests complain. Somebody who only needs a few words of their own goes into `others.ts`: three ways for each line they have there, and the common ones for the rest.
 
 **Another language** needs its own stocks, `scenes.ts`, `you.ts` and `english.ts`. Nothing else knows any grammar.

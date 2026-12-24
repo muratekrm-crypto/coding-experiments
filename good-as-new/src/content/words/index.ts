@@ -10,6 +10,7 @@ import type { Loose } from './fill.ts';
 import { fikret } from './fikret.ts';
 import { hayri } from './hayri.ts';
 import { hash } from './hash.ts';
+import { others } from './others.ts';
 import { fitting, pick, worn } from './pick.ts';
 import type { Choice, Fitting } from './pick.ts';
 import { sabri, seref } from './street.ts';
@@ -18,6 +19,8 @@ import { visitOf } from './wit.ts';
 
 export { aboutOf } from './about.ts';
 export { noise } from './noise.ts';
+export { NOTICED, noticed } from './noticed.ts';
+export type { Noticed } from './noticed.ts';
 export { page } from './notes.ts';
 export { called } from './called.ts';
 export { nextScene, SCENES, scene, spent } from './scenes.ts';
@@ -25,8 +28,8 @@ export type { Scene, SceneId } from './scenes.ts';
 export * as you from './you.ts';
 export type { About, Mood, Spoken, Told, Weather } from './types.ts';
 
-/** Who has a voice of their own. */
-export const VOICES: Readonly<Record<PersonId, Stock>> = { hayri, fikret, sabri, seref };
+/** Who has a voice of their own, for everything they can say or for a few lines so far. */
+export const VOICES: Readonly<Record<PersonId, Stock>> = { hayri, fikret, sabri, seref, ...others };
 
 export const linesOf = (stock: Stock | undefined, line: LineId): readonly (string | Group<LineId>)[] =>
   (stock?.[line] ?? []) as readonly (string | Group<LineId>)[];
@@ -84,7 +87,7 @@ export const lampAt = (about: About): LampAt =>
   (['never', 'never', 'first', 'last', 'after', 'after'] as const)[hash(`lamp ${about.seed} ${visitOf(about)}`) % 6]!;
 
 /** A different person every time, and each of them once. You would notice if they all came in with the same words. */
-const ONCE: readonly LineId[] = ['arrive.first', 'arrive.again', 'arrive.watches', 'arrive.heard', 'telling.wants', 'thanks.says', 'thanks.through', 'comeback.thanked', 'comeback.part_not_changed', 'comeback.part_not_needed', 'comeback.wants'];
+const ONCE: readonly LineId[] = ['arrive.first', 'arrive.again', 'arrive.watches', 'arrive.heard', 'telling.wants', 'thanks.says', 'thanks.through', 'own.hears', 'hand.new', 'hand.old_part', 'old_part.right', 'old_part.gone', 'comeback.thanked', 'comeback.part_not_changed', 'comeback.part_not_needed', 'comeback.wants'];
 
 const keepsQuiet = (mood: Mood = 'plain'): Spoken => ({ bubbles: [], mood });
 
@@ -160,7 +163,7 @@ export function arrange(events: readonly Said[], about: About): Said[] {
   const all = events.filter(({ line }) => line !== 'telling.notes' || (!about.back && roll % 3 > 0));
   const lamp = all.findIndex((one) => one.line === 'telling.also' && one.facts.what === 'lamp');
   const at = lampAt(about);
-  if (lamp < 0 || about.back || VOICES[who] === undefined || (at !== 'first' && at !== 'last')) return all;
+  if (lamp < 0 || about.back || VOICES[who]?.['telling.also'] === undefined || (at !== 'first' && at !== 'last')) return all;
   const [one] = all.splice(lamp, 1);
   all.splice(at === 'last' ? all.length : all.findIndex(({ line }) => line.startsWith('telling.')), 0, one!);
   return all;

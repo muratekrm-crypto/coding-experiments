@@ -6,12 +6,16 @@ import { ways } from '../../src/content/words/pick.ts';
 import { choices, linesOf, SCENES, scene, VOICES, words, you } from '../../src/content/words/index.ts';
 import type { SceneId, Told } from '../../src/content/words/index.ts';
 import type { LineId, PersonId } from '../../src/sim/index.ts';
-import { ABOUT, ABOUTS, before, BORROWED, can, factsOf, IDS, people, said } from './cases.ts';
+import { ABOUT, ABOUTS, before, can, factsOf, IDS, people, said } from './cases.ts';
 
 const count = (bubble: string): number => bubble.split(/\s+/).filter((word) => word !== '').length;
 
 /** Whatever is said in the slice, by whoever says it, and in the common stock by anybody. */
 const SPEAKERS: readonly PersonId[] = ['hayri', 'fikret', 'sabri', 'seref'];
+
+/** Those who have words of their own only for the moments that count. */
+const SOME = Object.keys(VOICES).filter((who) => !SPEAKERS.includes(who));
+const has = (who: PersonId, line: LineId): boolean => linesOf(VOICES[who], line).length > 0;
 
 /** Everything in the stocks, before anything is filled in. */
 const WRITTEN = [...Object.entries(VOICES), ['anybody', common] as const].flatMap(([who, stock]) =>
@@ -26,7 +30,7 @@ describe('enough to say', () => {
         for (const about of ABOUTS) {
           for (const one of before(line, facts)) {
             const { from, all } = choices(said(who, line, facts), about, one);
-            if ((from !== who && !BORROWED.includes(line)) || all.length < 3) few.push(`${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
+            if (from !== who || all.length < 3) few.push(`${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
           }
         }
       }
@@ -39,6 +43,16 @@ describe('enough to say', () => {
     for (const line of IDS) for (const facts of factsOf(line)) for (const about of ABOUTS) {
       const { all } = choices(said('nurten', line, facts), about);
       if (all.length < 2) few.push(`${line} ${JSON.stringify(facts)}: ${all.length}`);
+    }
+    assert.deepEqual(few.slice(0, 20), []);
+  });
+
+  test('whoever has words of their own for a moment has three, whatever it is about', () => {
+    const few: string[] = [];
+    for (const who of SOME) for (const line of IDS.filter((one) => has(who, one))) for (const facts of factsOf(line)) {
+      if (!can(who, line, facts)) continue;
+      const { from, all } = choices(said(who, line, facts), ABOUT);
+      if (from !== who || all.length < 3) few.push(`${who} ${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
     }
     assert.deepEqual(few.slice(0, 20), []);
   });
@@ -58,7 +72,7 @@ describe('enough to say', () => {
 describe('what a bubble looks like', () => {
   test('at most two of them, fourteen words each, and every slot is filled', () => {
     const bad = new Set<string>();
-    for (const who of [...SPEAKERS, 'nurten']) for (const line of IDS) for (const facts of factsOf(line)) for (const about of ABOUTS) {
+    for (const who of [...SPEAKERS, 'nurten', ...SOME]) for (const line of IDS.filter((one) => !SOME.includes(who) || has(who, one))) for (const facts of factsOf(line)) for (const about of ABOUTS) {
       for (const { say, bubbles } of before(line, facts).flatMap((one) => choices(said(who, line, facts), about, one).all)) {
         if (bubbles.length > 2) bad.add(`${line}: ${say}`);
         for (const bubble of bubbles) if (count(bubble) > 14 || count(bubble) === 0 || /[{}|]|undefined|null|NaN|\s\s/.test(bubble)) bad.add(`${line}: ${say}`);
@@ -81,7 +95,7 @@ describe('what a bubble looks like', () => {
   });
 
   test('sentences begin with a capital', () => {
-    for (const who of SPEAKERS) for (const line of IDS) for (const facts of factsOf(line).slice(0, 40)) {
+    for (const who of Object.keys(VOICES)) for (const line of IDS) for (const facts of factsOf(line).slice(0, 40)) {
       if ('impression' in facts) continue;
       for (const { bubbles } of choices(said(who, line, facts), ABOUT).all) for (const bubble of bubbles) {
         assert.match(bubble, /^[^\p{L}]*\p{Lu}/u, `${line}: ${bubble}`);
@@ -142,6 +156,70 @@ describe('nobody says too much', () => {
   });
 });
 
+describe('when it matters', () => {
+  const customers = Object.keys(people).filter((who) => people[who]!.from !== 'street');
+  /** What one sees and hears, before anything is filled in. */
+  const stock = (who: PersonId, line: LineId) => ways(linesOf(VOICES[who], line));
+
+  test('everybody hears "That was me" in their own way, and somebody says nothing at all', () => {
+    const all = customers.flatMap((who) => stock(who, 'own.hears').map(({ say, seen = '' }) => `${seen} ${say}`));
+    assert.ok(customers.every((who) => has(who, 'own.hears')));
+    assert.deepEqual(all.filter((one, i) => all.indexOf(one) !== i), []);
+    const silent = customers.filter((who) => stock(who, 'own.hears').every(({ say }) => say === ''));
+    assert.deepEqual(silent, ['salih']);
+    // The one who always talks doesn't, unless it is about something you can put into a word.
+    const sometimes = customers.filter((who) => stock(who, 'own.hears').some(({ say, seen }) => say === '' && seen !== undefined));
+    assert.ok(sometimes.length >= customers.length - 2, `${sometimes.join(' ')}`);
+  });
+
+  /** Whoever thanks you knows what you told them, and nothing else. Neither does whoever has written it. */
+  test('no thank you says anything about whether it is deserved', () => {
+    const KNOWS = /honest|truth|\btrue\b|\blie[sd]?\b|\blying to\b|decent|pretend|deserv|\btrust|admit|confess|conscience|could have (told|said)|told me what|said what|\bproud/i;
+    const thanks = WRITTEN.filter(({ line }) => line.startsWith('thanks.'));
+    assert.ok(thanks.length > 100);
+    assert.deepEqual(thanks.filter(({ say }) => KNOWS.test(say)).map(({ say }) => say), []);
+  });
+
+  test('nobody quotes a sentence of yours that you never said', () => {
+    // What counts as `holds` may have been mended for now and handed back as good as new.
+    for (const { who, line, say } of WRITTEN.filter((one) => one.line.startsWith('thanks.') && /you said (that )?it('ll| would|)? hold/i.test(one.say))) {
+      const way = ways(linesOf(who === 'anybody' ? common : VOICES[who], line)).find((one) => one.say === say)!;
+      assert.equal(way.if['say'], 'holds', say);
+    }
+  });
+
+  /** What two strangers heard too often when they read it all in one go. */
+  test('nobody has the writer\'s habits', () => {
+    const all = Object.entries({ ...VOICES, anybody: common }).flatMap(([who, stock]) => IDS.flatMap((line) => ways(linesOf(stock, line)).map(({ say, seen = '' }) => ({ who, line, say, seen }))));
+    const who = (habit: RegExp) => all.filter(({ say }) => habit.test(say)).map((one) => one.who);
+    assert.ok(who(/\b(fell|fall|falls|was|were) asleep\b|\bslept\b/i).length <= 2);
+    assert.equal(who(/(didn't|doesn't|hasn't) (say|said) a word/i).length, 1);
+    const quiet = who(/\bit's so quiet\b/i);
+    assert.ok(new Set(quiet).size === quiet.length && !quiet.includes('anybody'), `${quiet.join(' ')}`);
+    assert.deepEqual([...new Set(who(/^And that\?/))], ['fikret']);
+    const seen = [...all.map((one) => one.seen), ...Object.values(SCENES).map(({ note }) => note)];
+    assert.ok(seen.filter((one) => /and puts (it|them) (away|back)|takes (it|them) (down|off) again|closes it again|leaves it in/.test(one)).length <= 2);
+    // "Statement. Tiny undercut."
+    const under = all.filter((one) => {
+      const [last = '', before = ''] = one.say.split(/(?<=[.?!…]) (?:\| )?/).reverse();
+      return one.who === 'anybody' && /^(thanks|own|hand\.new|old_part|also|answer\.(no|un|needs)|telling\.wants|arrive\.heard|comeback\.(and|tool|worse|broken))/.test(one.line)
+        && /[.!]$/.test(before) && /[.!]$/.test(last) && last.split(' ').length <= 6;
+    });
+    assert.deepEqual(under.map(({ say }) => say), []);
+  });
+
+  test('after three mouths it is another story', () => {
+    const last = (who: PersonId, line: LineId, story: string) => {
+      const facts = factsOf(line).find((one) => one['story'] === story && one['whom'] === null)!;
+      return [1, 2, 3, 4].map((seed) => words(said(who, line, facts), { ...ABOUT, seed }, {}).bubbles.join(' '));
+    };
+    for (const story of ['lie', 'danger', 'denied', 'dear', 'insult', 'failed', 'held', 'free', 'amends', 'praise']) {
+      const [seref, fikret, anybody] = [last('seref', 'street.seref', story), last('fikret', 'arrive.heard', story), last('nurten', 'arrive.heard', story)] as const;
+      assert.equal(new Set([...seref, ...fikret, ...anybody]).size, new Set(seref).size + new Set(fikret).size + new Set(anybody).size, story);
+    }
+  });
+});
+
 describe('told', () => {
   /** How offers are made, and kept quiet about, is in voices.test.ts. */
   const cases = (who: PersonId): [LineId, Record<string, unknown>][] =>
@@ -184,7 +262,9 @@ describe('told', () => {
 
   test('everybody in the street can open their mouth', () => {
     for (const who of Object.keys(people)) for (const line of IDS) {
-      const { bubbles, seen } = words(said(who, line, factsOf(line)[0]!), ABOUT, {});
+      const [facts] = factsOf(line);
+      // Nobody brings news of themselves.
+      const { bubbles, seen } = words(said(who, line, facts!['from'] === who ? { ...facts, from: 'anahit' } : facts!), ABOUT, {});
       assert.ok(bubbles.length > 0 || seen !== undefined, `${who} ${line}`);
     }
   });

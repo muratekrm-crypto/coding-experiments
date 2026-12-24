@@ -10,12 +10,6 @@ import type { StoryKind } from '../../src/sim/people/types.ts';
 export const { people } = demirkuyu;
 export const IDS = Object.keys(LINES) as LineId[];
 
-/** Younger than the voices. Until each of them has words of their own for these, they borrow what the street says. */
-export const BORROWED: readonly LineId[] = [
-  'hand.new', 'leave.whole', 'hand.old_part', 'old_part.right', 'old_part.wrong', 'old_part.gone', 'also.declines', 'own.hears',
-  'comeback.worse', 'comeback.broken', 'comeback.tool', 'comeback.and', 'amends.keeps',
-];
-
 export const ABOUT: About = {
   seed: 1,
   names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
@@ -107,7 +101,9 @@ const HEARSAY = (VALUES['story'] as StoryKind[]).flatMap((story) => {
 const LISTED: { readonly [L in LineId]?: readonly Record<string, unknown>[] } = {
   'thanks.says': THANKED.flatMap((one) => [null, 'wedding', 'trip', 'sale'].flatMap((need) => [null, 'noise', 'start'].map((gone) => ({ ...one, need, gone })))),
   'thanks.through': THANKED.map((one) => ({ ...one, from: 'bayram' })),
-  'arrive.heard': HEARSAY, 'street.seref': HEARSAY,
+  'arrive.heard': HEARSAY,
+  // By the third mouth it is mostly his own that it went through.
+  'street.seref': [...HEARSAY, ...HEARSAY.filter(({ whom }) => whom === null).map((one) => ({ ...one, from: 'seref' }))],
 };
 
 export function factsOf(line: LineId): Record<string, unknown>[] {
@@ -140,9 +136,15 @@ export const said = (who: PersonId, line: LineId, facts: Record<string, unknown>
   ({ type: 'line.said', who, line, facts, job: null }) as unknown as Said;
 
 /** Whether the rules can ever let this person say this, going by who they are. */
+/** What Sabri says about his own car. The rest of that visit is still anybody's. */
+const TURNA: readonly LineId[] = ['hand.new', 'leave.whole', 'hand.takes', 'own.hears', 'amends.keeps', 'thanks.says'];
+
 export function can(who: PersonId, line: LineId, facts: Record<string, unknown>): boolean {
   const { from, winks, cousin, expert, boss, lonely, witness, honest, manner, cars, nose, poker, talks, gift, hurry, pays, wants, drama, shares, needs = ['daily'] }: Character = people[who]!;
+  if (who === 'sabri' && TURNA.includes(line)) return true;
   if (from === 'street') return line === 'gossip.tells' ? facts['whom'] !== who && facts['to'] === 'melek' : who === 'seref' && (line === 'shake.middle' || line === 'street.seref');
+  // Nobody brings news of themselves.
+  if (facts['from'] === who) return false;
   // Whom nobody tells anything.
   const hears = Object.values(people).some((one) => who in one.talks);
   if ('when' in facts) {
@@ -168,12 +170,14 @@ export function can(who: PersonId, line: LineId, facts: Record<string, unknown>)
     case 'answer.unnoticed': return !can(who, 'answer.no', facts);
     case 'answer.needs': return needs.includes(facts['what'] as 'daily');
     case 'claim.waits': return !lonely || facts['stays'] === true;
-    case 'proof.backfires': return cars >= 0.6;
+    case 'proof.backfires': case 'old_part.wrong': return cars >= TUNE.proof.knows;
     case 'shake.middle': return false;
     case 'shake.usual': return manner !== 'sport';
     case 'hand.senses': return nose.you >= 0.7 && !winks && !poker;
     case 'hand.pays': return (facts['price'] === 0 ? null : pays?.with ?? null) === facts['with'];
     case 'comeback.wants': case 'amends.not_enough': return [wants.cheated, wants.failed, 'money', 'fix'].includes(facts['want'] as 'fix');
+    // Whoever wants their money back wants it back.
+    case 'amends.keeps': return wants.cheated === 'heart' || wants.cheated === 'sorry';
     case 'gossip.tells': return facts['to'] as string in talks;
     case 'street.gift': return facts['with'] === gift;
     default: return true;

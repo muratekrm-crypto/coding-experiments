@@ -70,7 +70,7 @@ const TABLE = {
     ["I had lentils yesterday. There are some left.", 'You work, he watches.'],
     ['Do you know anything about moths?', 'He is looking at the sleeve of his coat.'],
     ['There was a stork on the station roof on Sunday.', 'You work, he watches.', 'warm'],
-    ["I always thought those would be heavier.", 'He has picked up a spanner, and puts it back where it was.'],
+    ["I always thought those would be heavier.", 'He is weighing a spanner in his hand.'],
     ["It smells of rain. Or that's the oil.", 'He is standing in the open gate.'],
     ['Somebody has parked very badly out there.', 'He is looking out through the gate.'],
     ["That tree has grown. I don't think anybody asked it to.", 'He is standing in the open gate.'],
@@ -82,7 +82,7 @@ const TABLE = {
   /** After `sabri.aloud.1`. */
   'hayri.overhears': [
     ["It's all right. He thinks he's whispering. | He's quite right, too. #joke #undercut", 'You have both heard it.', 'warm'],
-    ['', 'He opens the notebook, looks at an empty page for a while, and closes it again.', 'quiet', 'does'],
+    ['', 'He looks at an empty page of his notebook for a while.', 'quiet', 'does'],
   ],
   // Not to go yet.
   'hayri.leaves': [
@@ -143,7 +143,7 @@ const TABLE = {
   'fikret.leaves': [
     ["Kolay gelsin, and if anybody asks for me, I'm at the station.", 'He gets in.'],
     ['', 'Two short blasts of the horn, and a shell out of the window.', 'warm', 'does'],
-    ["Right, I'm off, I've been here longer than I was at home today.", 'He gets in, and gets out again for his seeds.'],
+    ["Right, I'm off, I've been here longer than I was at home today.", 'He is in the car already. His seeds are still on the bench.'],
     ['Come by the rank some time. | Bring your own chair. #beats', 'He gets in.', 'warm'],
     ['Has anybody seen my key?', 'It is in the car.'],
   ],
@@ -237,7 +237,7 @@ const TABLE = {
     ['', 'He has fallen asleep in his chair, with one hand on the wing of the car.', 'quiet', 'does'],
     ['', 'He sweeps round your feet.', 'plain', 'does'],
     ['', 'He folds his newspaper until it fits under the short leg of the bench.', 'plain', 'does'],
-    ['', 'He puts on his glasses, looks under the bonnet, and takes them off again.', 'quiet', 'does'],
+    ['', 'He puts on his glasses, and looks under the bonnet for a long time.', 'quiet', 'does'],
     ['', 'He takes his jacket off the nail, pats the car on the roof, and goes.', 'warm', 'does'],
     ['', 'He cuts an apple in two, and puts one half on your bench.', 'warm', 'does'],
   ],

@@ -65,8 +65,9 @@ function slot(name: string, shape: string, facts: Loose, about: About, who: Pers
     case 'slip': return english.slips[value as string] ?? null;
     case 'material': return value == null ? null : english.materials[value as string] ?? null;
     // Nobody talks about you to your face as if you were somebody else.
-    case 'who': case 'to': case 'from': return value === 'you' ? null : about.names[value as string] ?? 'somebody';
-    case 'whom': return value === who ? null : about.names[value as string] ?? 'somebody';
+    case 'who': case 'to': return value === 'you' ? null : about.names[value as string] ?? 'somebody';
+    // Nor about themselves by their own name. Şeref is often the one who told it.
+    case 'whom': case 'from': return value === who ? null : about.names[value as string] ?? 'somebody';
     case 'gone': return english.signs[value as 'noise'] ?? null;
     case 'thing': return things[value as string]?.name ?? null;
     case 'with': return typeof value === 'string' ? value : null;

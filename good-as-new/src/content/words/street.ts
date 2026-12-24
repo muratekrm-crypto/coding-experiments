@@ -1,4 +1,5 @@
 /** The two from the street who have a word to say in the slice. Sabri's own scenes are in `scenes.ts`. */
+import { TOLD } from './types.ts';
 import type { Stock } from './types.ts';
 
 /** He has seen it all before, and he has nine more glasses to bring round. */
@@ -16,9 +17,9 @@ export const seref: Stock = {
   // He puts the glass down. He could go now, and he doesn't.
   'street.seref': [
     { if: { story: 'denied' }, mood: 'quiet', say: [
-      "They know what you said to {whom}. All of them.",
+      "They all know what you said to {whom}.",
       "'It wasn't me.' They were doing your voice last night.",
-      "Nobody asked me last night. They looked at me, though.",
+      "Nobody asked me last night, but they looked at me.",
       "{from} told it standing up. I've never seen that before.",
       "I said nothing. I only put the glasses down.",
     ] },
@@ -26,60 +27,70 @@ export const seref: Stock = {
     { if: { story: 'lie' }, mood: 'quiet', say: [
       "They were talking about you last night. It went quiet when I came.",
       "{whom} has looked, or somebody has. I'd drink this first.",
-      "{from} told a story last night. You're in it.",
-      "Drink it while it's hot. They're talking about {whom}'s car.",
+      "You're in the story {from} told last night.",
+      "They're talking about {whom}'s car, so drink it while it's hot.",
       "There were eleven of them at one table. That's never dominoes.",
       "{from} asked me whether I'd noticed anything. I carry tea, I said.",
     ] },
-    { if: { story: ['lie', 'danger'], what: 'patch', material: 'known' }, mood: 'quiet', say: ["They had it on the table last night. {material}."] },
-    { if: { story: 'lie', what: 'needless' }, mood: 'quiet', say: ["The old {part} was still good. That's what they were saying."] },
-    { if: { story: 'lie', what: 'unchanged' }, mood: 'quiet', say: ["It's still the old {part}, in {whom}'s car. They all know."] },
+    { if: { story: ['lie', 'danger'], what: 'patch', material: 'known' }, mood: 'quiet', say: ["Last night they had {material} on the table."] },
+    { if: { story: 'lie', what: 'needless' }, mood: 'quiet', say: ["They're saying there was nothing wrong with the old {part}."] },
+    { if: { story: 'lie', what: 'unchanged' }, mood: 'quiet', say: ["They all know it's still the old {part} in {whom}'s car."] },
     { if: { story: ['lie', 'danger', 'denied'], thanked: true }, mood: 'quiet', say: ["{whom} had thanked you. That's the part they keep telling."] },
     { if: { story: 'danger' }, mood: 'quiet', say: [
       "They're saying you saw it. I didn't stay to hear the rest.",
-      "Nobody wanted sugar last night. They were talking about you.",
+      "They were talking about you, and nobody wanted sugar.",
       "{from} says you knew. I'd go and talk to {whom}.",
       "It's about somebody's life, they say. Drink your tea.",
     ] },
     { if: { story: 'dear' }, mood: 'sly', say: [
       "{price}, they said last night. Somebody whistled.",
       "They think you're dear. They think I'm dear, too.",
-      "{from} was adding up last night. It was your bill.",
+      "{from} was adding up your bill last night, out loud.",
       "Somebody has asked around about a price of yours.",
     ] },
     { if: { story: 'insult' }, mood: 'sly', say: [
       "{price}, you asked {whom}? They made me say it twice.",
-      "They laughed for a quarter of an hour. It was your price.",
+      "They laughed about your price for a quarter of an hour.",
       "Somebody walked out of here yesterday. The street counted the steps.",
-      "{from} does your voice when you say a number. It's not bad.",
+      "{from} can do your voice now, when you say a number.",
     ] },
     { if: { story: 'failed' }, mood: 'quiet', say: [
       "One of yours is back. I heard it before I saw it.",
       "It didn't last, they were saying. Two sugars today.",
-      "{whom} isn't cross, only tired. That's what I heard.",
+      "I heard {whom} isn't cross, only tired.",
       "They were asking how long yours last. I looked at the ceiling.",
     ] },
     { if: { story: ['held', 'praise'] }, mood: 'warm', say: [
-      "{whom} said something about you last night. It was good.",
+      "{whom} said something good about you last night.",
       "They were talking about you. You can drink this in peace.",
       "{from} says you know what you're doing. I'm only carrying it.",
-      "Your name came up. Nobody pulled a face.",
+      "Your name came up, and nobody pulled a face.",
       "{whom} drove round the square twice, just to be heard not making noise.",
-      "I heard the word 'proper' last night. It was about you.",
+      "Somebody said 'proper' last night, and meant you.",
       "Somebody asked where to go with a car. Three of them said fourteen.",
     ] },
     { if: { story: 'free' }, mood: 'warm', say: [
       "You took nothing from {whom}? They don't know what to do with that.",
-      "They're wondering what's wrong with you. You took no money.",
+      "You took no money, and now they wonder what's wrong with you.",
       "{from} told it twice. Nobody believed it the first time.",
       "You'll never be rich. It was said kindly.",
     ] },
     { if: { story: 'amends' }, mood: 'warm', say: [
-      "You put it right, they say. They sounded nearly disappointed.",
-      "{whom} says it's settled. So it's settled.",
+      "They sounded nearly disappointed that you put it right.",
+      "{whom} says it's settled, so it's settled.",
       "They've stopped telling the one about {whom}. It's got an ending now.",
-      "Somebody said: at least they put it right. Nobody said no.",
+      "Somebody said you put it right, and nobody said no.",
     ] },
+    // The third mouth has had it. Nobody knows any more whose car it was or what it cost, so there is something else in it now.
+    { if: { story: 'lie', whom: null }, mood: 'quiet', say: ["When I came in it was one car. When I left it was three.", "Now they say you never even opened the bonnet."] },
+    { if: { story: 'danger', whom: null }, mood: 'quiet', say: ["By ten there was a cliff in it. We haven't got a cliff."] },
+    { if: { story: 'denied', whom: null }, mood: 'quiet', say: ["The way they tell it now, you said it was me."] },
+    { if: { story: 'dear', whom: null }, mood: 'sly', say: ["Your price has gone up twice since it left your shop. #joke"] },
+    { if: { story: 'insult', whom: null }, mood: 'sly', say: ["There's a chair in it now that somebody fell off. #joke"] },
+    { if: { story: 'failed', whom: null }, mood: 'quiet', say: ["They have it being pushed uphill now, and I had heard downhill."] },
+    { if: { story: ['held', 'praise'], whom: null }, mood: 'warm', say: ["They say you do it in the dark. I've seen you with two lamps. #joke"] },
+    { if: { story: 'free', whom: null }, mood: 'warm', say: ["By last night you had paid THEM. #joke"] },
+    { if: { story: 'amends', whom: null }, mood: 'warm', say: ["Now you went to their house with it, on foot, and knocked."] },
   ],
   'tea.takes': [
     'I bring it all day. Nobody ever asked me to drink one.',
@@ -101,6 +112,33 @@ export const seref: Stock = {
 
 /** He tells his wife at noon and Vahit over the dice. He thinks he is whispering. Five words, unless he shouts, and as often as not they are about supper. */
 export const sabri: Stock = {
+  // One morning it is his own car, and then he hears with his palm.
+  'hand.new': [
+    '(His palm is on the wing again.) There.',
+    "That wasn't there.",
+    '(Two raps on metal. He points.)',
+  ],
+  'leave.whole': ['(He points at {part.the} with his tea glass.)', 'Not yet.', 'And {part.the}?'],
+  'hand.takes': [
+    '(He lays his palm on the wing, and nods.)',
+    'Open the gate.',
+    'Good.',
+  ],
+  'own.hears': [
+    { if: { what: 'nothing' }, say: ['(He lays his palm on {part.it}, and shakes his head.)', 'That one is fine.', 'Where? I feel nothing.'] },
+    { if: { what: TOLD }, mood: 'quiet', say: [
+      "(He has put his glasses on, and watches your mouth until you've finished.)",
+      'I felt it.',
+      '(He puts his own glass of tea into your hands.)',
+    ] },
+  ],
+  'amends.keeps': [{ mood: 'quiet', say: ['(He closes your fingers over it.)', 'Put it in the tin.', 'Buy us tea.'] }],
+  // He can't hear whether it is quiet.
+  'thanks.says': [{ mood: 'warm', say: [
+    'Melek talked the whole way.',
+    'The quince tree and back.',
+    'I felt the road. | Only the road. #beats',
+  ] }],
   'gossip.tells': [
     { if: { story: ['lie', 'dear', 'insult'] }, mood: 'quiet', say: ['They lied. Under my sign.', 'I was there. | I said nothing. #beats', "It's my name on that.", 'Is there any soup?'] },
     { if: { story: 'danger' }, mood: 'quiet', say: ['They saw it. | They said nothing. #beats', 'My hand was on it. | I took it away. #beats', 'Give me the bread.', "I'm not hungry.", 'Not now.'] },

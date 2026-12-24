@@ -1,4 +1,5 @@
 /** What a line of dialogue is made of. How to add one is in docs/words.md. */
+import type { Gap } from '../../sim/job/types.ts';
 import type { Facts, Impression, LineId, Sentence } from '../../sim/people/lines.ts';
 import type { When } from '../../sim/people/notice.ts';
 import type { PersonId } from '../../sim/people/types.ts';
@@ -82,6 +83,9 @@ export type Known<L extends LineId> = Facts[L] & Partial<Impression> & {
 
 /** This value, one of these, a number between two others, or `'known'`: anything but null. */
 export type Wanted<T> = T | readonly T[] | { readonly min?: number; readonly max?: number } | 'known';
+
+/** All that "That was me" can turn out to be, for a condition, but for nothing at all. */
+export const TOLD = ['danger', 'patch', 'unchanged', 'used', 'broken', 'needless', 'waved off', 'invented', 'loose', 'tool', 'dear'] as const satisfies readonly Gap[];
 
 /** Lines that need the same circumstances. */
 export interface Group<L extends LineId> {

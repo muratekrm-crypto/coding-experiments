@@ -5,6 +5,7 @@
  * Above every line stands what he wants just then, and what he'd rather not say. If a new one doesn't
  * want that too, it is a joke of yours and not a sentence of his.
  */
+import { TOLD } from './types.ts';
 import type { Phrases, Stock } from './types.ts';
 
 /** Whenever it does it, except now and then. */
@@ -684,7 +685,7 @@ export const hayri: Stock = {
       '(He nods, but not at you. A former pupil has gone by.) #once',
       '(He looks up at the lamp, and then at the clock.) #once',
       '(The cat comes and looks at both of you, and lies down.) #once',
-      '(He clears his throat, and then he has nothing to say.) #once',
+      '(He clears his throat.) #once',
       'Your hands are warm. Mine never are. #once',
       '(The compressor starts. He waits politely until it has finished.) #once',
       // When he has nothing left. A hand can wait without words, but not three times running without anything.
@@ -727,7 +728,7 @@ export const hayri: Stock = {
       '{theirs}. | I taught two of the people who are watching us. #once #joke #school',
       'Perhaps {theirs} would be fairer. #once',
       '{theirs}, if that helps. #once',
-      '(He takes out his wallet, looks into it, and puts it away.) {theirs}? #once',
+      '(He looks into his wallet.) {theirs}? #once',
       '{theirs}. Did I say that too loudly? #once',
     ] },
     { say: ['{theirs}. #runner', '{theirs}, perhaps. #runner', "Let's say {theirs}. #once", 'Then {theirs}. #once'] },
@@ -750,7 +751,7 @@ export const hayri: Stock = {
       '(He nods before he says it.) Yes.',
       "I'd hoped for a little less. But you know what it's worth.",
       "{price}. | Please don't tell the baker. #joke #baker #beats",
-      '(He takes his hand back, looks at it, and gives it to you again.) Very well.',
+      '(He has to clear his throat first.) Very well.',
     ] },
     { if: { whose: 'yours' }, say: [
       'Yes. I can do that.',
@@ -806,6 +807,87 @@ export const hayri: Stock = {
     "I'd take it, only then I'd be back tomorrow. #joke",
     "Would you look once more? I don't think it's gone.",
     "It's better, I think. But it isn't gone.",
+  ],
+  // For it to have been there all along, so that nobody has done anything.
+  'hand.new': [
+    'Excuse me, is that part of it?',
+    "Forgive me, but I don't think it did that this morning.",
+    'Was that there before?',
+    "That one is new, isn't it? Or have I missed it all this time?",
+    { if: { what: 'noise' }, say: ["I know all its noises, I think. I don't know that one.", 'There is something else now. Do you hear it?'] },
+    { if: { what: 'steam' }, say: ["Should it be doing that? There's something white coming out."] },
+    { if: { what: 'lamp' }, say: ["There's a red light on. When I came there wasn't."] },
+    { if: { what: 'start' }, say: ["It isn't very willing. Have we tired it out? #joke"] },
+  ],
+  // He would never say that you have forgotten something.
+  'leave.whole': [
+    'Is {part.the} meant to look like that?',
+    "I'd rather wait until {part.the} {part.is} done, if I may.",
+    "I don't think {part.the} {part.is} quite ready. Take your time.",
+    { if: { more: { min: 1 } }, say: ['There seem to be a few things left over. #joke', "I can wait. I've brought something to read."] },
+  ],
+  // To have something in his hand that proves it was all worth the trouble.
+  'hand.old_part': [
+    'And the old {part}? You were going to put {part.it} aside.',
+    '(He has unfolded a sheet of newspaper on the bench.) For the old one.',
+    'Before I forget: might I see the old one now?',
+    "I'd still like to look at the old {part}, if I may.",
+    'I did ask about the old one. Or did I only think it?',
+  ],
+  'old_part.right': [
+    'Tired. One can see that.',
+    'May I hold {part.it} for a moment?',
+    'I had imagined {part.it} quite differently.',
+    '(He wraps {part.it} up in newspaper, and turns the corners in.) Thank you.',
+    'So that went to the baker and back with me. #baker',
+  ],
+  // He had made room for it.
+  'old_part.gone': [
+    { if: { again: false }, mood: 'quiet', say: [
+      'Oh. Already? I had cleared a place on the shelf.',
+      'What did the old {part} look like? Only roughly.',
+      "That's a pity. I had been looking forward to it.",
+      'When do they empty the bin here?',
+    ] },
+    { if: { again: true }, mood: 'quiet', say: [
+      'That one as well?',
+      'I must learn to ask earlier.',
+      'You keep it very tidy in here.',
+      '(He folds the newspaper up again, along the same lines.)',
+    ] },
+  ],
+  // For it to stay a small matter.
+  'also.declines': [
+    "Let's do the one thing first.",
+    "I'd like to sleep on that.",
+    'Could {part.the} wait until spring?',
+    "I'd only reckoned with the one thing today.",
+    "{price}? I'd rather leave {part.the} alone, then.",
+  ],
+  // Not to have heard it. Then to make it easier for you, and only at the end does it come to him what it means.
+  'own.hears': [
+    { if: { what: 'nothing' }, say: [
+      'You? What did you do to {part.it}?',
+      "{part.the}? I haven't noticed anything about {part.it}.",
+      "I don't quite follow. Is something the matter with {part.the}?",
+      "Then you've done it very well. I can't find anything.",
+    ] },
+    { if: { what: TOLD }, mood: 'quiet', say: [
+      '(He looks at your hands for a while.)',
+      'I see. Yes.',
+      'Thank you. I think I will sit down for a moment.',
+    ] },
+    { if: { what: 'broken' }, mood: 'quiet', say: ['I dropped the school globe once. I said it was the wind. #joke #school'] },
+    { if: { what: 'broken', mended: true }, mood: 'warm', say: ['When was that? I never noticed a thing.'] },
+    { if: { what: 'broken', mended: false }, mood: 'quiet', say: ['Did you hurt yourself?', 'And what do we do now, the two of us?'] },
+    { if: { what: ['patch', 'unchanged', 'used', 'needless', 'invented'] }, mood: 'sad', say: ["Would you have told me if I hadn't come?", 'And I had been so pleased with it.'] },
+    { if: { what: ['patch', 'unchanged', 'used'] }, mood: 'sad', say: ['I told the baker that it was new. #baker'] },
+    { if: { what: 'needless' }, mood: 'sad', say: ["Then there was nothing wrong with {part.it}? I'd driven so carefully."] },
+    { if: { what: 'invented' }, mood: 'sad', say: ["Then nothing is coming? I've been listening for it."] },
+    { if: { what: 'danger' }, mood: 'sad', say: ['I came by the bridge this morning. There were children on it.'] },
+    { if: { what: 'waved off' }, mood: 'quiet', say: ['Then I did hear it. I had begun to wonder.'] },
+    { if: { what: 'loose' }, say: ['Did I drive too fast?'] },
+    { if: { what: 'tool' }, say: ['You must have looked for it everywhere.', 'So that was yours. I thought it came with the car. #joke'] },
   ],
   // Not to go home yet.
   'hand.takes': [
@@ -908,7 +990,7 @@ export const hayri: Stock = {
       '{material}. | I thought that belonged there. #beats',
       'I found {material} in there. Should that be there?',
       "Is that how it's done? I only ask because I don't know.",
-      "I don't understand it. It was so quiet, and then it wasn't.",
+      "I don't understand it. It was gone, and then it wasn't.",
       '(He holds it out to you.) This was in there. I suppose you know.',
     ] },
   ],
@@ -993,6 +1075,58 @@ export const hayri: Stock = {
     "I noticed it at the corner. I didn't want to disturb your supper.",
     'I opened the window to enjoy the quiet. | And there it was. #beats',
   ],
+  // He came for one thing, and is sorry to be bringing another.
+  'comeback.worse': [
+    { if: { waved: true }, mood: 'sad', say: [
+      'I did ask. You said that it was nothing.',
+      'Perhaps I asked at a bad moment.',
+      "I've been telling myself that it was nothing. You had said so.",
+      "It's the thing I asked you about. It hasn't got any smaller.",
+    ] },
+    { if: { waved: false }, say: [
+      "I'm sorry. It does something else now.",
+      'I brought you one thing, and I seem to have gone home with another.',
+      'Could it have caught something in here? #joke',
+      "It never used to do this. I'd have come to you with it.",
+    ] },
+  ],
+  // To be told that he is mistaken.
+  'comeback.broken': [
+    { mood: 'sad', say: [
+      'I could have sworn that {part.the} {part.was} whole.',
+      'Did somebody lean on {part.the}, perhaps?',
+      "It's {part.the}. I thought you might not have noticed.",
+      "Was I here when that happened? I don't remember it.",
+    ] },
+  ],
+  'comeback.tool': [
+    { if: { struck: null }, say: [
+      "This must be yours. I've cleaned it.",
+      "(He has something wrapped in his handkerchief.) I thought you'd be missing this.",
+      "It was in with the engine. I don't think I put it there.",
+      'I heard it in every bend. I thought that was the car.',
+    ] },
+    { if: { struck: 'known' }, mood: 'quiet', say: [
+      "This is yours, I think. I'm afraid it has hit {struck.the}.",
+      "It's yours. It has been knocking about in there.",
+      "I found it by {struck.the}. I'm sorry, I should have stopped sooner.",
+      'Something was hitting something else. Then I found this.',
+    ] },
+  ],
+  // He has counted them, and would rather say one at a time.
+  'comeback.and': [
+    { if: { part: 'known', what: ['patch', 'unchanged', 'used', 'needless', 'danger', 'broken'] }, mood: 'sad', say: [
+      "And {part.the}. I didn't want to say it all at once.",
+      "I'm afraid there is something else. It's {part.the}.",
+      'While I am here: would you look at {part.the} with me?',
+      'And what about {part.the}? I only ask.',
+    ] },
+    { if: { what: ['loose', 'tool', 'invented', 'waved off'] }, say: [
+      "That isn't quite all, I'm afraid.",
+      "There was one more thing. I've forgotten the word for it.",
+      "And there's the other matter. You'll know which I mean.",
+    ] },
+  ],
   // He thanked a liar, and he is ashamed of it as if it had been his fault.
   'comeback.thanked': [
     { mood: 'sad', say: [
@@ -1052,6 +1186,15 @@ export const hayri: Stock = {
     "I think {part.the} {part.is} still as before. I don't like to point.",
     "We'd said {part.the} as well, I think.",
   ],
+  // To go on coming here. He would pay for that, and he does.
+  'amends.keeps': [
+    { mood: 'quiet', say: [
+      'Leave the money where it is. May I still come by?',
+      "We needn't talk about the money. Is there any tea?",
+      "Keep it. I'd only spend it on maps. #maps",
+      'Put that away, please.',
+    ] },
+  ],
   'amends.not_enough': [
     { mood: 'quiet', say: [
       "I know you are. I've brought the receipt, all the same.",
@@ -1082,31 +1225,33 @@ export const hayri: Stock = {
     ] },
   ],
 
-  // Company.
-  // To have a reason to come over when there is nothing wrong.
+  // To have a reason to come over when there is nothing wrong. He says where he has been with it, and
+  // that is all the thanks there is. He knows only what you told him, so nothing in here knows more.
   'thanks.says': [
     { if: { why: 'work' }, mood: 'warm', say: [
       "Please don't stop. I only came over to say that it runs very well.",
-      "I drove to the river and back. There was no reason to.",
+      'I drove to the river and back. There was no reason to.',
       "I've been listening for {days}. I can't find anything.",
       'It was {part.the}. I had thought it was me.',
-      'I wanted to say thank you. I was on this side anyway.',
+      "I was at the baker's before he had opened. We waited together. #baker",
+      "I gave the neighbour's girl a lift to her exam. She was early.",
       'I told the baker about {part.the}. He gave me an extra roll. #baker',
-      'One forgets how a car is supposed to be.',
+      "I've fetched a parcel from the station. It had been waiting since March.",
     ] },
     { if: { why: 'work', gone: 'start' }, mood: 'warm', say: ['It starts the first time. I still count to three before I try.'] },
-    { if: { why: 'work', gone: 'noise' }, mood: 'warm', say: ["It's so quiet now that I hear the clock in it."] },
+    { if: { why: 'work', gone: 'noise' }, mood: 'warm', say: ["It's so quiet now that I hear the clock in it.", 'I drove past the school at noon. Nobody looked round. #school'] },
     { if: { why: 'holds' }, mood: 'warm', say: [
-      "It's still on. I look every morning.",
-      'You said that it would hold. It has held for {days}.',
       'I open the bonnet before breakfast and say good morning to it.',
-      "You told me what it was. I found that very decent of you.",
+      'I took the bridge today. Until now I had gone round by the mill.',
+      'I showed the baker where it is. He wiped his hands first. #baker',
+      "I've driven {days} with it. I brake for pigeons now. #joke",
     ] },
+    { if: { why: 'holds', say: 'holds' }, mood: 'warm', say: ['You said that it would hold. It has held for {days}.'] },
     { if: { why: 'nothing' }, mood: 'warm', say: [
       "It was nothing, as you said. I've stopped listening for it.",
       'I sleep again. I had been lying there listening to a parked car.',
       "I'm glad it was nothing. I'm a little embarrassed as well.",
-      'You could have said something else. I would have believed you.',
+      "The radio is on again. I'd had it off for weeks, to listen.",
     ] },
     { if: { why: 'free' }, mood: 'warm', say: [
       "You didn't take anything. I've been thinking about that.",
@@ -1114,7 +1259,7 @@ export const hayri: Stock = {
       "I've brought the money again. You needn't take it.",
       'I told them at the bakery. They asked whether you were ill. #baker',
     ] },
-    { if: { days: { min: 14 } }, mood: 'warm', say: ["It's been weeks, and it hasn't said a word. I thought you should know."] },
+    { if: { days: { min: 14 } }, mood: 'warm', say: ["It's been weeks. I still listen for it at the corner."] },
   ],
   'tea.takes': [
     { mood: 'warm', say: [
