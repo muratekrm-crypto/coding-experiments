@@ -61,7 +61,7 @@ export class Belt {
   readonly #way: Float64Array;
   readonly #waves: Float64Array;
   readonly #strap: Strap;
-  /** Where each ring is. The one after the last is the first again. */
+  /** Where each ring is. */
   readonly #rings: Float64Array;
   /** The middle of each ring when nothing holds the belt. */
   readonly #lying: Float64Array;
@@ -77,17 +77,13 @@ export class Belt {
     this.#waves = new Float64Array(3 * this.pulleys.length);
     this.#lay();
     this.#strap = strapOf(from, this.#out, this.#length);
-    this.#rings = new Float64Array((this.#strap.rings + 1) * RING);
+    this.#rings = new Float64Array(this.#strap.rings * RING);
     this.#lying = lying(this.#strap.rings, this.#length + SPARE, held);
     this.mesh = new Mesh(this.#strap.geometry, material);
     this.mesh.name = 'belt';
     this.mesh.frustumCulled = false;
     this.mesh.raycast = () => {};
     this.run({ turns: 0, speed: 0, tension: 1, slip: 0, frayed: 0 });
-  }
-
-  get length(): number {
-    return this.#length;
   }
 
   /** The way round the pulleys: from each, along its rim and straight to the next. */
@@ -364,7 +360,7 @@ export class Belt {
 }
 
 /** Turns of the crank a second from which nobody can follow a mark any more. */
-export const FAST = 5.5;
+const FAST = 5.5;
 /** What `#at` finds at `s` metres along: place, outward, lean of the groove, which free run it is on (-1 for none), and how far along that. */
 const at = ledger(['s', 'x', 'y', 'z', 'outX', 'outY', 'leanX', 'leanY', 'run', 'along']);
 
