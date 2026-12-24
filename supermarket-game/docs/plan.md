@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, the slice. A01 to A20, A03b, B01 to B17 and B20 to B22 are done; Enamel is the look (`style.md` 1.7) and in the main branch. Running since 24 December 2026: B18 and B23, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Then B19, the critic. Briefs exist for A02 to A17, A19, A20, B01 to B23, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestone 2 have a chapter "Since the slice exists" and can be used as they are; those of milestones 3 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, the slice. A01 to A20, A03b, B01 to B18 and B20 to B22 are done; Enamel is the look (`style.md` 1.7) and in the main branch. Running since 24 December 2026: B23 on a local `worktree-agent-*` branch that is not pushed until its check has passed (if it is gone, start the task again from its file in `briefs/`), and B19, the first critic, who plays the build of B18. What the critic finds is repaired, then a second one comes (B30). Briefs exist for A02 to A17, A19, A20, B01 to B23, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestone 2 have a chapter "Since the slice exists" and can be used as they are; those of milestones 3 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** Dot is nobody's aunt: the player is the child who counted change at her counter on Saturdays (`design.md` 1). Invented names are checked before use (`names.md`). Prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name. Day and price of everything one can buy stand in `tools/lib/ladder.mjs`, and the data is tested against it (`balance.md`, "The ladder").
 **Playable build:** https://claude.ai/artifact/XNB8kcu8kBPyWDkoVfiVJb (private to the user). An interim one of 24 December 2026 from commit `f824e96`, before B17, B21, B18 and B19; milestone 1 replaces it at the same link. `docs/published.json` holds slug, version and what each file contains. **To replace it:** `npm run build`; `node tools/publish-check.mjs --since docs/published.json --json <file>` says which files are new and which to remove; look at the build in the artifact viewer; `publish_files` with slug and `base_version` in patch mode; then `--note docs/published.json --as <slug> --version <version>`, `node tests/golden/make.mjs` (a save of every published build has to open in all later ones), commit. The page declares `ui: { claims: "all" }`, so the game has the whole window.
 
@@ -281,7 +281,7 @@ Level 4 · after: B01 to B05, B08, B20 · beside: B17 · **done** (forty-one spr
 **Check.** A list of everything with marks before and after; milestone picture set; nothing below 4 of 5; budgets.
 
 #### B18 Feel
-Level 4 · after: B07 to B13; beside: B17, B21, A20 (until they are in, their files are theirs) · **doing**
+Level 4 · after: B07 to B13; beside: B17, B21, A20 (until they are in, their files are theirs) · **done** (every press is answered in the first picture, a refusal moves, says why and makes its sound; one button uses what is in the hands; kinder aim; the sign is turned by hand and closing is held; the way to bed begins at the latch; the title waits until it knows the shops; Dot says where to stand for the first customer. Table of forty actions before and after, strips of five. Left: the walk is 12 of the 15 seconds of a tenth carton (C05), the third note of a fan touches a fingertip, the wrist with a carton at eye level)
 **Goal.** One pair of hands goes over the whole slice: timing, easing, camera, weight, sound offsets, first minute, transitions, until every action answers and nothing feels stiff.
 **Files.** Any file of the slice; no other task runs on them meanwhile.
 **Check.** Before and after strips of twelve actions; latency from press to first change is one frame for all of them.
@@ -298,9 +298,13 @@ Level 4 · after: B05, B17, B21; beside: B18 · **doing**
 **Files.** `art/people/**`, `public/packs/people.wasm`, `src/data/specs/people/**`, `src/render/people/**`, `src/render/look/skin.ts`, `tests/people/**`.
 **Check.** A test over all clips and all looks for cloth, hands and lids; sheets of fourteen faces at three hours, ahead, down and closed; strips of high and low reaches; cost.
 
-#### B19 Critic
-Level 4 · after: B18, B23, A17 · **todo**
-**Goal and check.** See *Closing a milestone*, step 5, and `briefs/critic.md`.
+#### B19 The first critic
+Level 4 · after: B18, A17; beside: B23 (the faults of the people are known, and are left out of the count) · **todo**
+**Goal and check.** See *Closing a milestone*, step 5, and `briefs/critic.md`. What is serious becomes tasks `B24`, `B25`, … with files that do not overlap.
+
+#### B30 The second critic
+Level 4 · after: B23 and everything that came out of B19 · **todo**
+**Goal and check.** As B19, by a new agent that knows neither the game nor the first review. If this one finds something serious too, it is repaired and a third one comes.
 
 ---
 
