@@ -31,6 +31,8 @@ import { NOISE_OUTPUTS, Noise } from '../dsp/noise.ts';
 import type { NoiseParams } from '../dsp/noise.ts';
 import { ROD_OUTPUTS, Rod } from '../dsp/noise-rod.ts';
 import type { RodParams } from '../dsp/noise-rod.ts';
+import { MOUTH_OUTPUTS, Mouth } from '../dsp/mouth.ts';
+import type { MouthParams } from '../dsp/mouth.ts';
 import type { BusId } from './levels.ts';
 
 export interface VoiceParams {
@@ -49,6 +51,7 @@ export interface VoiceParams {
   rain: RainParams;
   noise: NoiseParams;
   rod: RodParams;
+  mouth: MouthParams;
 }
 
 export type VoiceKind = keyof VoiceParams;
@@ -76,4 +79,5 @@ export const VOICES: { readonly [K in VoiceKind]: Maker<VoiceParams[K]> } = {
   rain: { outputs: RAIN_OUTPUTS, bus: 'street', make: (rate) => new Rain(rate) },
   noise: { outputs: NOISE_OUTPUTS, bus: 'engine', make: (rate) => new Noise(rate) },
   rod: { outputs: ROD_OUTPUTS, bus: 'rod', make: (rate) => new Rod(rate) },
+  mouth: { outputs: MOUTH_OUTPUTS, bus: 'voices', make: (rate) => new Mouth(rate) },
 };

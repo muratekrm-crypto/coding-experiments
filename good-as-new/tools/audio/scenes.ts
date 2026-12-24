@@ -9,6 +9,7 @@ import type { EarId } from './mix.ts';
 import { AMBIENCE_SCENES } from './scenes-ambience.ts';
 import { FOLEY_SCENES } from './scenes-foley.ts';
 import { MUSIC_SCENES } from './scenes-music.ts';
+import { VOICE_SCENES } from './scenes-voices.ts';
 
 export interface Scene {
   name: string;
@@ -171,4 +172,5 @@ export const SCENES: Scene[] = [
   ...FOLEY_SCENES,
   ...MUSIC_SCENES,
   ...AMBIENCE_SCENES,
+  ...VOICE_SCENES,
 ];

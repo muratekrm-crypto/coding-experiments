@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Bench: voices</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ground: #14110f;
+        --cream: #ede0c2;
+        --dim: #9c9078;
+        --line: #423a31;
+        --mustard: #d8a02a;
+        --tomato: #d4553f;
+        --blue: #6fb1ae;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--ground);
+        color: var(--cream);
+        font: 15px/1.35 "Avenir Next", "Gill Sans", "Trebuchet MS", "Noto Sans", sans-serif;
+        display: flex;
+        justify-content: center;
+      }
+      main { width: min(1240px, 100vw - 40px); padding: 14px 0 18px; display: grid; gap: 14px; align-content: start; }
+      header { display: flex; align-items: baseline; gap: 28px; }
+      h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+      h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; color: var(--mustard); }
+      fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      canvas { display: block; }
+      #loudness { margin-left: auto; display: grid; grid-template-columns: auto 120px; gap: 12px; align-items: center; }
+      .hint { color: var(--dim); font-size: 13.5px; margin: 0; }
+
+      button, .pick span {
+        font: inherit;
+        color: var(--cream);
+        background: none;
+        border: 1px solid var(--dim);
+        padding: 5px 11px;
+        cursor: pointer;
+        text-align: left;
+        touch-action: manipulation;
+      }
+      button:hover, .pick span:hover { border-color: var(--cream); }
+      button:active, button.on { background: #3a2f1c; border-color: var(--mustard); }
+      :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+      .pick { display: flex; flex-wrap: wrap; }
+      .pick label { display: block; margin: 0 0 -1px -1px; }
+      .pick input, #people input { position: absolute; opacity: 0; pointer-events: none; }
+      .pick span { display: block; padding: 4px 9px; }
+      .pick input:checked + span { background: var(--cream); color: #1d1b1a; border-color: var(--cream); }
+      .pick input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+      input[type="text"] { font: inherit; color: var(--cream); background: #1d1916; border: 0; border-bottom: 1px solid var(--dim); padding: 5px 8px; width: 100%; }
+      input[type="checkbox"] { accent-color: var(--mustard); width: 15px; height: 15px; margin: 0 6px 0 0; vertical-align: -2px; }
+      input[type="range"] { appearance: none; width: 100%; height: 22px; margin: 0; background: none; cursor: pointer; }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 3px;
+        background: linear-gradient(to right, var(--mustard) var(--fill, 0%), var(--line) var(--fill, 0%));
+      }
+      input[type="range"]::-moz-range-track { height: 3px; background: var(--line); }
+      input[type="range"]::-moz-range-progress { height: 3px; background: var(--mustard); }
+      input[type="range"]::-webkit-slider-thumb { appearance: none; width: 9px; height: 19px; margin-top: -8px; background: var(--cream); }
+      input[type="range"]::-moz-range-thumb { width: 9px; height: 19px; border: 0; border-radius: 0; background: var(--cream); }
+
+      #people { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; }
+      #people label { cursor: pointer; font-size: 12.5px; color: var(--dim); text-align: center; white-space: nowrap; }
+      #people canvas { width: 100%; aspect-ratio: 1; margin-bottom: 3px; opacity: 0.72; }
+      #people label:hover canvas, #people input:checked + canvas { opacity: 1; }
+      #people input:checked ~ span { color: var(--cream); }
+      #people input:checked + canvas { outline: 3px solid var(--mustard); }
+      #people input:focus-visible + canvas { outline: 3px solid var(--blue); }
+
+      .stage { display: grid; grid-template-columns: 372px 1fr; gap: 26px; }
+      #face { width: 100%; aspect-ratio: 1; }
+      #words { height: 44px; margin: 8px 0 0; font-size: 17px; line-height: 22px; color: var(--dim); overflow: hidden; }
+      #words .said { color: var(--cream); }
+      #words .now { color: var(--mustard); }
+
+      .lines { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 9px; }
+      .lines .wide { display: flex; gap: 8px; }
+      .lines .wide button { white-space: nowrap; }
+      .row { display: flex; align-items: center; gap: 16px; margin-top: 9px; }
+      .row label.slide { flex: 1; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; white-space: nowrap; }
+      .row output { color: var(--dim); font-size: 13.5px; min-width: 74px; }
+      .noises { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+      .noises button { padding: 5px 9px 6px; }
+      .noises b { display: block; font-size: 18px; font-weight: 600; line-height: 1.2; }
+      .noises small { color: var(--dim); font-size: 12.5px; }
+      section + section { border-top: 1px solid var(--line); margin-top: 13px; padding-top: 11px; }
+
+      .own { display: grid; grid-template-columns: 1fr 252px; gap: 26px; border-top: 1px solid var(--line); padding-top: 12px; }
+      #pad { width: 100%; height: 262px; cursor: none; touch-action: none; user-select: none; }
+      .own .row { margin-top: 12px; }
+      .own .pick { margin: 5px 0 0 1px; }
+      #heard { min-height: 62px; font-size: 17px; line-height: 1.3; margin: 0 0 6px; }
+      #strip { width: 100%; height: 114px; background: #e9dfc6; }
+
+      @media (max-width: 1100px) {
+        #people { grid-template-columns: repeat(10, 1fr); }
+        .stage { grid-template-columns: 280px 1fr; }
+        .noises { grid-template-columns: repeat(4, 1fr); }
+      }
+      @media (max-width: 760px) {
+        #people { grid-template-columns: repeat(5, 1fr); }
+        .stage, .own { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Voices</h1>
+        <p class="hint">Twenty people. Nobody says a real word.</p>
+        <label class="hint" id="loudness">Volume <input type="range" id="volume" min="0" max="1" step="0.01" value="0.9" /></label>
+      </header>
+
+      <fieldset id="people" aria-label="Who"></fieldset>
+
+      <div class="stage">
+        <div>
+          <canvas id="face" role="img" aria-label="Whoever is talking"></canvas>
+          <p id="words" aria-live="off"></p>
+        </div>
+        <div>
+          <section>
+            <h2 id="says"></h2>
+            <div class="lines" id="lines"></div>
+            <fieldset class="pick" id="moods" aria-label="Mood"></fieldset>
+            <div class="row">
+              <button id="habit"></button>
+              <label class="slide">Compressor beside them <input type="range" id="din" min="0" max="1" step="0.01" value="0" /><output></output></label>
+            </div>
+          </section>
+          <section>
+            <h2>Does the noise of a car</h2>
+            <div class="noises" id="noises"></div>
+            <div class="row">
+              <fieldset class="pick" id="rhythms" aria-label="Rhythm"></fieldset>
+              <label class="slide">Rate <input type="range" id="rate" min="-1" max="7.2" step="0.01" value="2" /><output></output></label>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" id="pedal" />presses a pedal that isn't there</label>
+              <label><input type="checkbox" id="real" />the car first</label>
+              <label class="slide">Revs, live <input type="range" id="revs" min="0.6" max="2.4" step="0.01" value="1" /><output></output></label>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="own">
+        <canvas id="pad" role="img" aria-label="Your mouth. Hold the button and move."></canvas>
+        <div>
+          <h2>Your mouth</h2>
+          <p id="heard">Hold the button and move. Shake it, and your tongue flutters. Tap for a tick. You will run out of breath.</p>
+          <label><input type="checkbox" id="back" checked /><span id="copies"></span></label>
+          <fieldset class="pick" id="throats" aria-label="Whose throat you have" style="margin-top: 14px"></fieldset>
+        </div>
+      </div>
+
+      <canvas id="strip" role="img" aria-label="The last seconds of sound, low pitches at the bottom"></canvas>
+    </main>
+    <script type="module" src="../src/bench/voices.ts"></script>
+  </body>
+</html>
