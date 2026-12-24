@@ -271,6 +271,7 @@ function createOverlay(): Module {
       else if (!isUp) depth = Math.max(-1, depth - dt / (depth > 0 ? DIVES.shuts : DIVES.dark));
       else if (raised * RISES >= DIVES.after || depth > -1) depth = Math.min(1, depth + dt / (depth < 0 ? DIVES.dark : DIVES.open));
       held.frame(ctx, raised > 0, depth > 0);
+      glasses.lying = held.lying;
       clearView(ctx);
       if (raised === 0) {
         if (isShown) hide(ctx);

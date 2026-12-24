@@ -6,10 +6,14 @@
 import { Matrix4 } from 'three';
 import type { Ctx, Module } from '../../app';
 import { groups } from '../../data/index';
+import { PAIR, whereTheyLie } from '../../render/overlay/lies';
 import { openNeeds } from '../../sim/state/shoppers';
+import { areHandsFree } from '../../sim/systems/cartons';
 import { createLatch } from '../input/latch';
+import type { Verb } from '../interact/verbs';
 import { partly } from '../player';
-import { fieldThrough, RISES, WHO, type Glasses, type Lens, type Sight } from './glasses';
+import { outlineOf } from '../things/outline';
+import { fieldThrough, KNOWN, LOOKED, RISES, WHO, type Glasses, type Lens, type Sight } from './glasses';
 
 declare module '../../test/api' {
   interface TestApi {
@@ -67,6 +71,7 @@ export function createGlasses(): Module {
     },
     get borrowed() { return borrowed; },
     get inside() { return ease(inside); },
+    lying: null,
     raise() {
       if (latch.isOn) return;
       latch.press();
@@ -126,8 +131,7 @@ export function createGlasses(): Module {
   }
 
   function press(): void {
-    const { left, right } = ctx.sim.state.player.hands;
-    if (!latch.isOn && (left || right)) {
+    if (!latch.isOn && !areHandsFree(ctx.sim.state.player.hands)) {
       ctx.player.refuse('The glasses need both hands');
       return;
     }
@@ -183,6 +187,24 @@ export function createGlasses(): Module {
           return shopper ? { title: WHO[shopper.kind], detail: wishOf(shopper) } : null;
         },
       });
+      // On the counter they are a thing of their own. Whoever serves finds everything else of the counter behind them.
+      player.things.add({
+        kind: 'glasses', asked: 'layout',
+        *boxes({ sim: { state } }) {
+          const lying = whereTheyLie(state.shop);
+          if (lying) yield { target: { kind: 'glasses', piece: lying.piece }, piece: lying.piece, x: lying.x, y: lying.y + PAIR.halfH, z: lying.z, heading: lying.heading, ...PAIR, margin: 0.035 };
+        },
+        describe: () => ({ title: 'Dot’s opera glasses' }),
+        behind: ({ piece }) => ({ kind: 'furniture', piece }),
+        mark: outlineOf<'glasses'>(() => glasses.lying),
+      });
+      const fromCounter = (by: 'glasses' | 'take'): Verb<'glasses'> => ({
+        id: `glasses.from_counter.${by}`, on: 'glasses', by, says: 'Look through them', press, release, hold: () => undefined,
+        ...(by === 'take' && { shown: 'never' }),
+        when: () => latch.isOn || areHandsFree(ctx.sim.state.player.hands) || 'The glasses need both hands',
+      });
+      player.verbs.add(fromCounter('glasses'));
+      player.verbs.add(fromCounter('take'));
       player.verbs.add({ id: 'glasses.raise', on: 'anywhere', by: 'glasses', says: 'Opera glasses', shown: 'never', when: () => true, press, release });
       player.verbs.add({ id: 'glasses.zoom', on: 'anywhere', by: 'wheel', says: 'Nearer', shown: 'never', when: () => latch.isOn, turn: (_, __, steps) => void (wish = Math.min(ZOOM.most, Math.max(ZOOM.least, wish * ZOOM.notch ** steps))) }, true);
       player.verbs.add({
@@ -216,6 +238,8 @@ export function createGlasses(): Module {
       const isQuick = ctx.settings.get('lessMotion');
       raised = Math.min(1, Math.max(0, raised + (latch.isOn ? dt / RISES : -dt / FALLS)));
       seconds = raised > 0 ? seconds + dt : 0;
+      const known = ctx.settings.get('known');
+      if (raised === 1 && seconds >= LOOKED && !known[KNOWN]) ctx.settings.set('known', { ...known, [KNOWN]: 1 });
       zoom += (wish - zoom) * (1 - Math.exp(-ZOOMS * dt));
       // Without the way there: only the blink is left of it.
       inside = Math.min(1, Math.max(0, inside + (isBorrowing ? dt / INTO : -dt / OUT)));

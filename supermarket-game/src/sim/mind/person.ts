@@ -30,6 +30,8 @@ export interface PersonWish {
   needs?: Pick<Need, 'group' | 'units'>[] & Partial<Need>[];
   /** Cents they can spend. */
   money?: number;
+  /** Where they are already, and which way they look. */
+  at?: { x: number; z: number; heading: number };
 }
 
 /** The groups that have a place on the shelves, sold out or not: what people expect to find here. */
@@ -75,7 +77,21 @@ function whereItStands({ looks }: WorldState, who: { kind: KindId; luck: number 
   return place && luckOf(who, `knows ${group}`) < kinds.get(who.kind).knows * place.share ? place.slot : null;
 }
 
-/** Puts somebody at the end of the street. They do not walk yet. */
+/** What they come for, as the shop is now, and how long they look for it. For somebody who was here before the shelves were filled. */
+export function decideWhatFor(c: SimContext, shopper: Shopper): void {
+  shopper.needs = listFor(c, shopper);
+  shopper.searches = searchesOf(shopper);
+}
+
+const searchesOf = ({ kind: id, luck, needs }: Pick<Shopper, 'kind' | 'luck' | 'needs'>): number => {
+  const { searches, needs: usual } = kinds.get(id);
+  return wholeBetween({ luck }, 'searches', searches) + Math.max(0, needs.length - usual[1]);
+};
+
+/** How fast they walk: metres per second. */
+export const paceOf = (who: { kind: KindId; luck: number }): number => Math.round(between(who, 'pace', kinds.get(who.kind).pace) * 100) / 100;
+
+/** Puts somebody at the end of the street, or where the wish says. They do not walk yet. */
 export function bringPerson(c: SimContext, wish: PersonWish): Shopper {
   const { state } = c;
   const kind = kinds.get(wish.kind);
@@ -87,15 +103,15 @@ export function bringPerson(c: SimContext, wish: PersonWish): Shopper {
   const height = Math.round(between(who, 'height', kind.height) * 100) / 100;
   const at = exitPoint(wish.from);
   const body = addBody(c, {
-    role: 'pedestrian', look: `${wish.kind}-${wish.luck}`, ...at, heading: at.x < 0 ? Math.PI / 2 : -Math.PI / 2,
-    pace: Math.round(between(who, 'pace', kind.pace) * 100) / 100, radius: kind.radius, height, eye: Math.round((height - 0.12) * 100) / 100,
+    role: 'pedestrian', look: `${wish.kind}-${wish.luck}`, ...at, heading: at.x < 0 ? Math.PI / 2 : -Math.PI / 2, ...wish.at,
+    pace: paceOf(who), radius: kind.radius, height, eye: Math.round((height - 0.12) * 100) / 100,
     purse: fillPurse(c.rng('purses'), way === 'card' ? 500 : money, way === 'card' ? 'round' : way),
   });
   const needs = wish.needs ? wish.needs.map((need) => ({ ...needOf(need.group, need.units, null), ...need })) : listFor(c, who);
   const shopper: Shopper = {
     id: body.id, kind: wish.kind, luck: wish.luck, party: wish.party ?? body.id, from: wish.from, thrift, money, treats: Math.round(money * kind.treats),
     needs, doing: 'comes', until: 0, blocked: 0, arrived: false, aim: null, thought: null, wishes: [], gaze: null, seen: {}, passed: [], round: [], skipped: [],
-    searches: wholeBetween(who, 'searches', kind.searches) + Math.max(0, needs.length - kind.needs[1]), strolls: wholeBetween(who, 'strolls', kind.strolls), asks: true, helper: null,
+    searches: searchesOf({ ...who, needs }), strolls: wholeBetween(who, 'strolls', kind.strolls), asks: true, helper: null,
     patience: patienceAtFirst(who as Shopper), turn: 0,
     record: { entered: 0, causes: [], prices: 0, priced: 0, light: 0, order: 0, looks: 0, waiting: 1, service: null, units: 0, cents: 0, whims: 0, said: 0, remarks: 0 },
   };

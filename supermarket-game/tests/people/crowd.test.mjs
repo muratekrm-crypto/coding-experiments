@@ -30,7 +30,7 @@ function stage() {
 }
 
 function walkers() {
-  const sim = startPreset('slice', { bot: true });
+  const sim = startPreset('slice', { bot: true, visitors: 0 });
   const ids = [0, 1].map((k) => sim.do({ type: 'body.place', body: { look: LOOKS[k], x: -6 + k * 1.2, z: 1.6 + k * 0.6, heading: Math.PI / 2 } }).id);
   for (const id of ids) sim.do({ type: 'body.walk', id, goal: { to: 'point', x: 14, z: 1.6 + 0.6 * (id % 2) } });
   return { sim, ids };
@@ -97,7 +97,7 @@ describe('a world that goes on without pictures', () => {
 });
 
 describe('fifty people who come, take something and go within four minutes', () => {
-  const sim = startPreset('slice', { bot: true });
+  const sim = startPreset('slice', { bot: true, visitors: 0 });
   const { state } = sim;
   for (const id of Object.keys(state.bodies)) delete state.bodies[id];
   const { there, view, crowd } = stage();

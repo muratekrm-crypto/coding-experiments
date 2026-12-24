@@ -20,8 +20,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { Worker } from 'node:worker_threads';
 import { drawChart } from './bots/chart.mjs';
+import { playAll } from './bots/pool.mjs';
 import { bundleGame } from './lib/sim.mjs';
 import { ROOT } from './lib/paths.mjs';
 import { drawSvg } from './lib/drawing.mjs';
@@ -35,7 +35,7 @@ const { values } = parseArgs({
 });
 const begin = performance.now();
 const bundle = await bundleGame('tools/bots/week.ts', 'tools/bots/layout.ts', 'tools/bots/verdicts.ts', 'tools/bots/characters.ts');
-const { characterIds, inReach, judge, isSunday, targetOn } = await import(bundle);
+const { characterIds, inReach, judge, isSunday, targetOn, tooQuiet } = await import(bundle);
 
 const days = Number(values.days);
 const who = values.who.split(',');
@@ -50,27 +50,7 @@ const jobs = who.toSorted((a, b) => characterIds.indexOf(b) - characterIds.index
 })));
 // In parts of two days, so that they fill the gaps.
 for (let first = 0; first < Number(values.layout); first += 2) jobs.push({ layout: { days: Math.min(2, Number(values.layout) - first), seed: Number(values.seed) * 100 + first, first } });
-const results = await playAll(jobs, Number(values.threads));
-
-function playAll(list, threads) {
-  const waiting = [...list];
-  const done = [];
-  return Promise.all(Array.from({ length: Math.min(threads, list.length) }, () => new Promise((finish, fail) => {
-    const worker = new Worker(new URL('bots/worker.mjs', import.meta.url), { workerData: { bundle } });
-    const next = () => {
-      const job = waiting.shift();
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a thread, not a window
-      if (job) worker.postMessage(job);
-      else void worker.terminate().then(finish);
-    };
-    worker.on('message', (result) => {
-      done.push(result);
-      next();
-    });
-    worker.on('error', fail);
-    next();
-  }))).then(() => done);
-}
+const results = await playAll(bundle, jobs, Number(values.threads));
 
 /* ------------------------------------------------------------------ the table */
 
@@ -89,9 +69,11 @@ const COLUMNS = [
   ['ƒ in', 6, (_, of) => money(of((r) => r.takings))], ['goal', 6, ({ day }) => (isSunday(day) ? '–' : money(targetOn(day).takings))], ['costs', 6, (_, of) => money(of((r) => r.costs))],
   ['goods', 6, (_, of) => money(of((r) => r.goods))], ['closing', 8, (_, of) => money(of((r) => r.closing))], ['sold out', 9, (_, of) => of((r) => r.stockouts).toFixed(1)], ['looks', 6, (_, of) => Math.round(of((r) => r.looks))],
   ['goods on sale', 14, (_, of) => Math.round(of((r) => r.range))], ['name', 5, (_, of) => Math.round(of((r) => r.name))], ['minutes', 8, (_, of) => of((r) => r.minutes.morning + r.minutes.open + r.minutes.evening).toFixed(1)],
+  // Seconds with nobody inside; the longest of them at a stretch, with whichever seed it was longest; most people at once.
+  ['empty', 7, (_, of) => `${Math.round(of((r) => r.quiet.empty))} s`], ['longest', 9, (_, of, most) => `${Math.round(most((r) => r.quiet.longest))} s`], ['inside', 8, (_, of) => of((r) => r.quiet.most).toFixed(1)],
 ];
 /** Under each table a line from each of these, of all seeds together. Whoever has one more thing to say about the runs adds it at the end. */
-const SUMMARY = [tellMissed, tellChanges, tellHelped];
+const SUMMARY = [tellMissed, tellChanges, tellHelped, tellQuiet];
 for (const id of who) {
   const mine = runs.filter((run) => run.who === id);
   console.log(`\n${id}${mine.length > 1 ? `, average of ${mine.length} seeds` : ''}`);
@@ -100,7 +82,7 @@ for (const id of who) {
     const records = mine.flatMap((run) => run.days.filter((record) => record.day === day));
     // Of a long run the first, the last and every Saturday are enough.
     if (records.length === 0 || (!values.all && days > 14 && day % 7 !== 6 && day !== 1 && day !== days)) continue;
-    const row = COLUMNS.map(([, width, make]) => cell(make({ day }, (of) => mean(records.map(of))), width)).join('');
+    const row = COLUMNS.map(([, width, make]) => cell(make({ day }, (of) => mean(records.map(of)), (of) => Math.max(...records.map(of))), width)).join('');
     console.log(`${row}   ${usual(records.flatMap(({ unlocks }) => unlocks)) || '·'} | ${usual(records.map(({ goal, goalCents }) => (goal ? `${goal} ƒ${money(goalCents)}` : 'nothing')))}`);
   }
   for (const tell of SUMMARY) tell(mine);
@@ -140,6 +122,18 @@ function tellChanges(mine) {
 function tellHelped(mine) {
   const helped = mine.filter((run) => run.helped > 0).map((run) => `×${run.helped} with seed ${run.seed}`);
   console.log(`  walking: the watch had to help ${helped.length === 0 ? 'nobody' : `${helped.join(', ')}: look for walk.helped`}`);
+}
+
+/** Whether somebody comes soon, nobody looks at an empty shop for long, and there is a crowd once a day. */
+function tellQuiet(mine) {
+  const all = mine.flatMap((run) => run.days.map((day) => ({ day, seed: run.seed, faults: tooQuiet(day) })));
+  const bells = all.flatMap(({ day }) => (day.quiet.bell === null ? [] : [day.quiet.bell]));
+  const longest = all.toSorted((a, b) => b.day.quiet.longest - a.day.quiet.longest)[0];
+  const bad = all.filter(({ faults: some }) => some.length > 0);
+  const at = ({ day: { quiet: { from } } }) => `${Math.floor(from)}:${String(Math.floor((from % 1) * 60)).padStart(2, '0')}`;
+  const pause = longest.day.quiet.longest > 0 ? `the longest pause ${Math.round(longest.day.quiet.longest)} s (seed ${longest.seed}, day ${longest.day.day}, ${at(longest)})` : 'never a pause';
+  console.log(`  quiet: the bell rings ${mean(bells).toFixed(1)} s after the sign, at the latest ${Math.max(...bells).toFixed(1)} s; ${pause}; nobody at a counter for up to ${Math.round(Math.max(...all.map(({ day }) => day.quiet.counter)))} s`);
+  for (const { day: { day }, seed, faults: some } of bad.slice(0, 6)) console.log(`         seed ${seed}, day ${day}: ${some.join(', ')}`);
 }
 
 /** What helps, evening by evening, of one seed: in reach within two days, and what is still too dear. */

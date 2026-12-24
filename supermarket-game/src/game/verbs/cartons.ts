@@ -1,5 +1,6 @@
 /** Cartons and trays with both hands: take, put down, stack, throw, store, open, flatten. */
 import type { Ctx } from '../../app';
+import { economy } from '../../data/economy';
 import { carriedBy, areHandsFree, onTopOf } from '../../sim/systems/cartons';
 import type { Carton } from '../../sim/state/shop';
 import type { Spot } from '../carry/spot';
@@ -129,10 +130,16 @@ function store(by: 'take' | 'take_back' | 'put_down'): Verb<'place'> {
   };
 }
 
+/** With an empty one in the hands and no room under the arm the flat ones go first. */
+const canCardsGo = (ctx: Ctx): boolean => {
+  const { left } = ctx.sim.state.player.hands;
+  return !carried(ctx) || (isEmpty(ctx) && left?.kind === 'cards' && left.count >= economy.cartons.cardsUnderArm);
+};
+
 /** Outside, the paper man takes them from the kerb. */
 const kerb: Verb<'floor'> = {
   id: 'cards.kerb', on: 'floor', by: 'take', says: 'Leave cardboard here',
-  when: (ctx, target) => target.kerb && ctx.player.pose.z > 0.5 && !carried(ctx) && ctx.sim.state.player.hands.left?.kind === 'cards',
+  when: (ctx, target) => target.kerb && ctx.player.pose.z > 0.5 && canCardsGo(ctx) && ctx.sim.state.player.hands.left?.kind === 'cards',
   press: (ctx) => void ctx.player.act({ type: 'cards.drop' }),
 };
 

@@ -8,29 +8,21 @@ import type { TownLamp } from '../../data/types';
 import type { Feet, Foot } from '../feet';
 import type { Place, Solid, SolidOptions, Solids } from '../solids/solids';
 import { SEA } from '../sky/sea';
-import { climbAt, CREST, KERB, levelAt, LOW, WATER } from './lie';
+import { createCat } from './cat';
+import { groundAt } from './heights';
+import { CREST } from './lie';
 import { paintOf } from './paints';
 import { nth } from './nth';
 
 export interface Things {
-  /** `time` in seconds, 0 stops everything that moves; lamps at this strength, for those whose place is awake. */
-  follow(time: number, hour: number, strength: number, burns: (index: number) => boolean, eye: PerspectiveCamera): void;
+  /** `time` in seconds, 0 stops everything that moves; `isQuiet`: nobody will come to us any more today; lamps at this strength, for those whose place is awake. */
+  follow(time: number, hour: number, strength: number, burns: (index: number) => boolean, eye: PerspectiveCamera, isQuiet: boolean): void;
   /** Where the flame of a lamp is. */
   readonly flames: readonly Vector3[];
   dispose(): void;
 }
 
 const DEGREE = Math.PI / 180;
-/** Height of the ground, or of the water, at any place out of doors. */
-export function groundAt(x: number, z: number): number {
-  const [corner, opposite] = plan.sideStreet;
-  if (x < WATER) return SEA;
-  if (z > plan.farFronts && x > corner - 5 && x < opposite + 5) return climbAt(z);
-  if (z > plan.cobbles[0] && z < plan.cobbles[1] && x > -45) return levelAt(x) - KERB;
-  if (x > corner && x < opposite && z < plan.pavement[1]) return -KERB;
-  return x < CREST ? Math.max(LOW, levelAt(x)) : 0;
-}
-
 /** Gulls that ride on the wind: middle of the circle, its half axes, height, seconds for a round. */
 const GULLS = [
   { x: -44, z: 10, a: 17, b: 11, y: 9.5, round: 23, start: 0.1 },
@@ -75,36 +67,17 @@ export function createThings(solids: Solids, feet: Feet): Things {
   for (const { x, z, y = 0 } of town.lamps) shades.push(shade('street_lamp', { x, y: groundAt(x, z) + y, z }));
   const flames = lamps.map((lamp) => new Vector3(0, 3.66, 0).applyMatrix4(lamp.matrix));
 
-  const cat = add('cat', { x: 0, y: -9, z: 0 }, { shadow: false });
   const catFoot = feet.add();
   shades.push(catFoot);
-  let seat: (typeof town.cat)[number] | null = null;
+  const cat = createCat(add('cat', { x: 0, y: -9, z: 0 }, { shadow: false }), (at) => shade('cat', at, catFoot));
   const bag = add('lost_bag', { x: 0, y: -9, z: 0 }, { shadow: false });
   const gulls = GULLS.map(() => add('gull', { x: 0, y: -9, z: 0 }, { shadow: false }));
-  const ahead = new Vector3();
-  const towards = new Vector3();
 
   function mend(i: number): void {
     broken.delete(i);
     all.splice(all.indexOf(nth(lamps, i)), 1);
     nth(lamps, i).remove();
     lamps[i] = post({ ...nth(town.lamps, i), broken: false });
-  }
-
-  /** Whether somebody who looks from here could see this place. */
-  function isSeen(eye: PerspectiveCamera, x: number, y: number, z: number): boolean {
-    towards.set(x, y, z).sub(eye.position);
-    return towards.lengthSq() < 45 ** 2 && towards.normalize().dot(eye.getWorldDirection(ahead)) > 0.55;
-  }
-
-  function placeCat(hour: number, eye: PerspectiveCamera): void {
-    const wanted = town.cat.findLast(({ from }) => hour >= from) ?? town.cat.at(-1) ?? null;
-    if (!wanted || wanted === seat) return;
-    if (seat && (isSeen(eye, seat.x, seat.y, seat.z) || isSeen(eye, wanted.x, wanted.y, wanted.z))) return;
-    seat = wanted;
-    const at = { x: seat.x, y: groundAt(seat.x, seat.z) + seat.y, z: seat.z, heading: seat.heading * DEGREE };
-    cat.moveTo(at);
-    shade('cat', at, catFoot);
   }
 
   /** It lies along our gutter, where the lamps reach it, and goes a few metres with every gust, never the same way twice. */
@@ -120,11 +93,10 @@ export function createThings(solids: Solids, feet: Feet): Things {
 
   return {
     flames,
-    follow(time, hour, strength, burns, eye) {
+    follow(time, hour, strength, burns, eye, isQuiet) {
       for (const i of broken) if (burns(i)) mend(i);
       lamps.forEach((lamp, i) => lamp.glow(burns(i) ? 0.6 * strength : 0));
-      placeCat(hour, eye);
-      cat.move('tail', 0.42 * Math.sin(time * 0.9) * Math.max(0, Math.sin(time * 0.23)));
+      cat.follow(time, hour, eye, isQuiet);
       placeBag(time);
       for (const { solid, x, y, z, heading, size } of afloat) solid.moveTo({ x, y: y + 0.07 * Math.sin(time * 0.8 + z) + 0.03 * Math.sin(time * 1.7 + x), z, heading: heading + 0.02 * Math.sin(time * 0.31 + z), size });
       const isDay = hour > 5.5 && hour < 20.6;

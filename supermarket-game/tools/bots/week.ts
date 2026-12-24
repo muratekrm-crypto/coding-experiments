@@ -54,6 +54,22 @@ export interface DayRecord {
   offers: Offer[];
   /** What the day sheet can say about things that were moved, priced, lit or paired. */
   changes: ChangesTold;
+  quiet: Quiet;
+}
+
+/** How long there was nobody. Seconds of real time, hours of the clock. */
+export interface Quiet {
+  /** From the sign to the first who comes through the door; null if nobody came. */
+  bell: number | null;
+  /** Nobody inside while the shop was open: all together; and the longest between the first bell and the last guest, with the hour at which it began. */
+  empty: number;
+  longest: number;
+  from: number;
+  /** The longest with nobody at any counter, between the same two. */
+  counter: number;
+  /** The hour at which the last guest came in, and how many were inside at most. */
+  last: number;
+  most: number;
 }
 
 /** Changes by what people did after them: looked or bought more, only fewer, the same, or too few came to tell. */
@@ -65,8 +81,42 @@ const LONGEST = 3600;
 export interface Watch {
   /** After every step, before the events of it are taken. */
   each?: (events: readonly SimEvent[]) => void;
-  /** Time goes on in the morning and the evening, too, as in the page. It changes nothing but the number of ticks. */
+  /** Time goes on in the evening, too, as in the page. It changes nothing but the number of ticks. */
   alwaysTicks?: boolean;
+}
+
+/** Watches who is inside, tick by tick, while the shop is open. */
+function watchQuiet({ state }: Sim): { quiet: Quiet; tick(events: readonly SimEvent[]): void } {
+  const quiet: Quiet = { bell: null, empty: 0, longest: 0, from: 0, counter: 0, last: 0, most: 0 };
+  let [open, alone, idle, since] = [0, 0, 0, 0];
+  return {
+    quiet,
+    tick(events) {
+      const { clock, bodies, tills } = state;
+      if (clock.phase !== 'open' && clock.phase !== 'closing') return;
+      open += STEP;
+      const inside = Object.values(bodies).filter(({ role }) => role === 'shopper').length;
+      quiet.most = Math.max(quiet.most, inside);
+      // What comes after the last guest is the evening of the player, and no gap: it counts only once somebody comes in again.
+      if (events.some(({ type }) => type === 'shopper.entered')) {
+        quiet.bell ??= Math.round(open * 10) / 10;
+        quiet.last = clock.time / 3600;
+        if (alone > quiet.longest) [quiet.longest, quiet.from] = [alone, since];
+        [alone, since] = [0, 0];
+      }
+      if (inside === 0 && clock.phase === 'open') {
+        quiet.empty += STEP;
+        if (quiet.bell !== null) {
+          if (alone === 0) since = clock.time / 3600;
+          alone += STEP;
+        }
+      }
+      if (Object.values(tills).some(({ visits }) => visits.length > 0)) {
+        if (quiet.bell !== null) quiet.counter = Math.max(quiet.counter, idle);
+        idle = 0;
+      } else if (quiet.bell !== null) idle += STEP;
+    },
+  };
 }
 
 /** Plays one day. Throws nothing: a day that does not end is told by `ends`. */
@@ -101,6 +151,7 @@ export function playDay(sim: Sim, keeper: Keeper, { each, alwaysTicks = false }:
     }
   };
 
+  const { quiet, tick: watch } = watchQuiet(sim);
   const job = keeper.day();
   let ends = true;
   const gone = new Set<ProductId>();
@@ -116,13 +167,14 @@ export function playDay(sim: Sim, keeper: Keeper, { each, alwaysTicks = false }:
     if (isTrading) minutes.open += STEP;
     else if (phase === 'morning') minutes.morning += STEP;
     else minutes.evening += STEP;
-    // Before the shop opens and after it closes the clock stands, and nobody is about.
-    if (isTrading || alwaysTicks) sim.tick();
+    // After the shop closes the clock stands, and nobody is about. Before it opens somebody may wait outside.
+    if (phase !== 'evening' || alwaysTicks) sim.tick();
     if (isTrading) {
       if (state.tick % 50 === 0) for (const product of goneFrom(sim)) gone.add(product);
     }
     const told = sim.drain();
     told.forEach(hear);
+    watch(told);
     each?.(told);
     if (phase === 'evening' && state.clock.day === day) {
       sheet = daySheet(state, day);
@@ -146,7 +198,7 @@ export function playDay(sim: Sim, keeper: Keeper, { each, alwaysTicks = false }:
       range: new Set(shelvesOf(sim).all.map(({ place }) => state.shop.furniture[place.piece]?.slots[place.level]?.[place.index]).flatMap((slot) => (slot && slot.count > 0 ? [slot.product] : []))).size,
       name: Math.round(state.town.reputation), unlocks, goal: keeper.goal?.what ?? null, goalCents: keeper.goal?.cents ?? null, free: state.money.cash - weeklyRent(state),
       minutes: { morning: minutes.morning / 60, open: minutes.open / 60, evening: minutes.evening / 60 }, metres: Math.round(body.metres - from), lost, wanted, missed,
-      closing: evening?.closing ?? state.money.cash, freeAtClosing: evening?.freeAtClosing ?? 0, offers: evening?.offers ?? [], changes: changesTold(sim, day),
+      closing: evening?.closing ?? state.money.cash, freeAtClosing: evening?.freeAtClosing ?? 0, offers: evening?.offers ?? [], changes: changesTold(sim, day), quiet,
     },
   };
 }

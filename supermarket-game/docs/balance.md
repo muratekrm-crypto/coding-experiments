@@ -42,6 +42,7 @@ A careless layout earns ƒ180 a day, a thoughtful one with the same goods ƒ316:
 | `willing` | how fast sales fall with the price | at 0.8, 1, 1.15, 1.3, 1.5 of the fair price 146, 125, 85, 39, 15 sold. Tea earns about the same from 1 to 1.2, but people carry the price out into the town |
 | `lists`, `whims` | what they come for, and what they take besides | in the second week 5.9 things for ƒ6.53, ƒ1.97 of it not planned |
 | `arrivals` | how many come: range × name × window × day of the week, never the date | see above |
+| `arrivals.early`, `quiet`, `wave` | when they come: who waits before the sign is turned, how long the shop may stand empty, how close together a wave is. Longer `quiet.gap`: more time to stock shelves, and soon boredom. Shorter `wave.apart`: a queue, and people who give up | 8 s to the first bell, 30 s empty at most |
 
 ### Rules that are not the obvious ones
 

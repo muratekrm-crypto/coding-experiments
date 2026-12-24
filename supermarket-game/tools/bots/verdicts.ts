@@ -57,6 +57,20 @@ export function targetOn(day: number): { customers: number; takings: number } {
   return { customers: a[1] + (b[1] - a[1]) * part, takings: a[2] + (b[2] - a[2]) * part };
 }
 
+/** What an empty shop may be like: seconds of ours until the bell rings, and without anybody inside; people inside at once. */
+export const QUIET = { bell: 8, longest: (day: number) => (day <= 3 ? 30 : 40), most: 3, lastOnFirstDay: 15.75 };
+
+/** What was too quiet about a day, in words. Empty if it was as it should be. */
+export function tooQuiet({ day, quiet: { bell, longest, from, most, last } }: DayRecord): string[] {
+  const faults: string[] = [];
+  if (bell === null) return ['nobody came'];
+  if (bell > QUIET.bell) faults.push(`the bell rang only after ${bell.toFixed(1)} s`);
+  if (longest > QUIET.longest(day)) faults.push(`nobody inside for ${Math.round(longest)} s from ${from.toFixed(1)} on`);
+  if (most < QUIET.most) faults.push(`never more than ${most} inside`);
+  if (day === 1 && last > QUIET.lastOnFirstDay) faults.push(`the last one came in at ${last.toFixed(1)}`);
+  return faults;
+}
+
 /** Less than this in a day is as good as nothing: one tin or two. */
 const NOTHING = 200;
 

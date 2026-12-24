@@ -8,7 +8,8 @@ import { HOUR } from '../../shared/calendar';
 import { isBehindGlass, isInside } from '../places';
 import type { Chance, Hit, SoundMap } from '../rules';
 import type { Spot } from '../space';
-import { busCalls, schoolRings, townAt, windAt, type Town } from '../town';
+import { wasLastGuest } from '../../sim/systems/arrivals';
+import { busCalls, quieter, schoolRings, townAt, windAt, type Town } from '../town';
 
 /** How much louder street, wind and sea are inside than walls would allow: one wants to know that the sea is there. */
 const INDOORS = { street: 7.5, wind: 7, sea: 10.5 };
@@ -31,8 +32,12 @@ export function hourOutside({ sim }: Ctx): number {
 let [asked, town, wind] = ['', null as Town | null, 0];
 function now(ctx: Ctx): { town: Town; wind: number } {
   const hour = Math.round(hourOutside(ctx) * 20) / 20;
-  const key = `${dayOf(ctx)} ${hour}`;
-  if (key !== asked || !town) [asked, town, wind] = [key, townAt(hour, dayOf(ctx)), windAt(hour, dayOf(ctx))];
+  const isQuiet = wasLastGuest(ctx.sim.state);
+  const key = `${dayOf(ctx)} ${hour} ${isQuiet}`;
+  if (key !== asked || !town) {
+    const usual = townAt(hour, dayOf(ctx));
+    [asked, town, wind] = [key, isQuiet ? quieter(usual) : usual, windAt(hour, dayOf(ctx))];
+  }
   return { town, wind };
 }
 

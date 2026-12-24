@@ -6,7 +6,6 @@ import { signal } from '@preact/signals';
 import { Matrix4, Vector3 } from 'three';
 import type { Ctx, Module } from '../../app';
 import { furniture as specs } from '../../data/index';
-import { notes } from '../../data/text/dot.slice';
 import { startWords } from '../../data/text/start';
 import { DEFAULT_SETTINGS } from '../../settings';
 import { HOUR } from '../../shared/calendar';
@@ -26,11 +25,12 @@ import { Menu, Start } from '../../ui/screens/start';
 import type { settingsScreen } from '../../ui/screens/settings';
 import type { Part } from '../../ui/screens/settings.parts';
 import type { Screen } from '../../ui/screens/stack';
+import { KNOWN } from '../glasses/glasses';
 import type { Verb } from '../interact/verbs';
 import { partly } from '../player';
 import type { Target } from '../interact/things';
 import { STAIRS } from '../things/house';
-import { isGlowing, whatIsNext, type Next, type NoteName, type Seen } from './guide';
+import { isGlowing, whatIsNext, wordsOf, type Next, type Seen } from './guide';
 import { duskAt, LATE, morningAt, nightAt, NIGHT, QUIET } from './hours';
 import { createLids } from './lids';
 import { FIRST_MORNING, MORNING, nightView, titleView } from './places';
@@ -82,6 +82,9 @@ const LEAF = { ajar: 0.1, open: 0.7, rate: 9 };
 /** Per second: how fast the picture of the title follows the field of view. */
 const WIDENS = 14;
 
+/** Seconds for which Dot says what one has just seen through her glasses. */
+const TELLS = 9;
+
 type Scene = 'none' | 'title' | 'night';
 
 export function createDay(): Module {
@@ -102,7 +105,7 @@ export function createDay(): Module {
   let dusk: { closed: number; seconds: number } | null = null;
   let dawn: { seconds: number; opened: number | null } | null = null;
   let isLate = false;
-  let seen: Seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: null };
+  let seen: Seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: null, knowsGlasses: false, hasJustLooked: false };
   /** Lines that were printed while nobody stood there. */
   let printed = 0;
   let glow: { next: Next; seconds: number; key: string } = { next: { thing: null, note: null }, seconds: 0, key: '' };
@@ -110,7 +113,9 @@ export function createDay(): Module {
   let ribbon: Ribbon | null = null;
   /** On the way to bed: lamps that still burn, the farthest first. */
   let round: { lamps: Piece[]; each: number; since: number } | null = null;
-  let noted: NoteName | null = null;
+  let noted: string | null = null;
+  /** Seconds for which what one has just seen for the first time is still told; null: one has not looked yet. */
+  let tells: number | null = null;
   const mouth = new Matrix4();
 
   const isCalm = () => ctx.settings.get('lessMotion');
@@ -138,8 +143,8 @@ export function createDay(): Module {
 
   /** What one sees when nothing special is going on. */
   function forget(): void {
-    [dusk, dawn, isLate, printed, noted] = [null, null, false, 0, null];
-    seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: tillOf() };
+    [dusk, dawn, isLate, printed, noted, tells] = [null, null, false, 0, null, null];
+    seen = { hasEmptied: false, hasServed: false, sheet: 'none', till: tillOf(), knowsGlasses: knowsGlasses(), hasJustLooked: false };
     unglow();
     shutStairs();
     ribbon?.show(null, 0);
@@ -386,9 +391,23 @@ export function createDay(): Module {
 
   /* ---------------------------------------------------------------- what is next */
 
+  const knowsGlasses = () => (ctx.settings.get('known')[KNOWN] ?? 0) > 0;
+
+  /** The first look through the glasses, and what may be said about it when they are down again. */
+  function followGlasses(dt: number): void {
+    const { glasses } = partly(ctx);
+    const knows = knowsGlasses();
+    if (knows && !seen.knowsGlasses) tells = TELLS;
+    seen.knowsGlasses = knows;
+    if (tells !== null && glasses?.raised === 0) tells -= dt;
+    if (tells !== null && tells <= 0) tells = null;
+    seen.hasJustLooked = tells !== null && glasses?.raised === 0;
+  }
+
   function solidOf({ thing }: Next): Solid | 'goods' | null {
     const { view } = partly(ctx);
     if (!view || !thing) return null;
+    if ('glasses' in thing) return partly(ctx).glasses?.lying ?? null;
     if ('door' in thing) return view.doors.get(thing.door);
     return 'piece' in thing ? view.furniture.get(thing.piece) : 'goods';
   }
@@ -405,9 +424,10 @@ export function createDay(): Module {
     const key = JSON.stringify([next, clock.phase]);
     glow = key === glow.key ? { ...glow, seconds: glow.seconds + dt } : { next, seconds: 0, key };
     const { ui } = partly(ctx);
-    if (next.note !== noted && ui) {
-      noted = next.note;
-      ui.hud.note.value = noted ? { by: 'dot', text: notes[noted] } : null;
+    const words = wordsOf(next);
+    if (words !== noted && ui) {
+      noted = words;
+      ui.hud.note.value = words === null ? null : { by: 'dot', text: words };
     }
     // What one points at has its outline already, and keeps it.
     const target = ctx.player.aim?.target;
@@ -428,7 +448,7 @@ export function createDay(): Module {
   }
 
   const isSolid = (target: Target, thing: NonNullable<Next['thing']>): boolean =>
-    ('piece' in thing && 'piece' in target && target.piece === thing.piece) || ('door' in thing && (target.kind === 'sign' ? thing.door === 'shop_door' : target.kind === 'door' && target.door === thing.door));
+    ('glasses' in thing && target.kind === 'glasses') || ('piece' in thing && 'piece' in target && target.piece === thing.piece) || ('door' in thing && (target.kind === 'sign' ? thing.door === 'shop_door' : target.kind === 'door' && target.door === thing.door));
 
   const targetOf = ({ thing }: Next): GoodsTarget | null =>
     thing && 'carton' in thing ? thing : thing && 'slot' in thing ? { slot: thing.slot, part: 'all' } : null;
@@ -558,6 +578,7 @@ export function createDay(): Module {
       }
       if (scene !== 'none') return;
       if (dusk) printAlone(dt);
+      followGlasses(dt);
       showNext(dt);
       if (view) {
         ribbon ??= createRibbon(view);

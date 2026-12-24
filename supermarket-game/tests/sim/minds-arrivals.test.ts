@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { arrivals as rules } from '../../src/data/minds';
 import type { NewGame, Sim } from '../../src/sim/types';
-import { wayOf } from '../../src/sim/mind/pay';
-import { visitorsFor } from '../../src/sim/systems/arrivals';
+import { wayOf as payOf } from '../../src/sim/mind/pay';
+import { wayOf } from '../../src/sim/mind/rhythm';
+import { visitorsFor, type Arrival } from '../../src/sim/systems/arrivals';
 import { HOUR } from '../../src/shared/calendar';
 import type { Piece } from './minds-helpers';
 import { BISCUITS, COFFEE, CORN, CRISPS, FISH, PASTA, PEAS, shopOf, SUGAR, TEA } from './minds-helpers';
@@ -27,6 +28,8 @@ function open(shop: Parameters<typeof startShop>[0], game: Partial<NewGame> = {}
   return sim;
 }
 
+/** When they should stand in the door. */
+const doorOf = (one: Arrival) => one.time + wayOf(one) * 90;
 const planOf = (sim: Sim) => sim.state.arrivals.plan;
 const peopleIn = (sim: Sim) => planOf(sim).reduce((sum, { luck }) => sum + luck.length, 0);
 
@@ -69,26 +72,29 @@ describe('how many people come', () => {
 });
 
 describe('when they come', () => {
-  it('on the first day ten people: one as soon as the sign is turned, one when that one has paid, the others by four', () => {
-    for (const seed of [1, 2, 3]) {
+  it('on the first day ten people: one stands there already, one comes when that one has paid, and the last before four', () => {
+    for (let seed = 1; seed <= 12; seed++) {
       const sim = open(firstMorning(), { seed, day: 1 });
-      expect(Math.abs(peopleIn(sim) - 10)).toBeLessThanOrEqual(1);
-      const [first, second, third] = planOf(sim);
       const { time } = sim.state.clock;
-      expect(first!.time).toBeLessThanOrEqual(time);
-      // A minute of play is an hour and a half of the clock: somebody new needs about forty seconds for the first one.
-      expect(second!.time - time).toBeGreaterThan(0.4 * HOUR);
-      expect(second!.time - time).toBeLessThanOrEqual(rules.firstDay.next);
-      expect(third!.time - time).toBeLessThan(2.5 * HOUR);
-      expect(planOf(sim).at(-1)!.time).toBeLessThan(16 * HOUR);
+      const here = Object.values(sim.state.shoppers);
+      expect(here).toHaveLength(1);
+      expect(Math.abs(peopleIn(sim) + here.length - 10)).toBeLessThanOrEqual(1);
+      const [second, third] = planOf(sim).map(doorOf).toSorted((a, b) => a - b);
+      // A minute of play is an hour and a half of the clock: whoever learns the till has that for the first one.
+      expect(second! - time).toBeGreaterThan(1.2 * HOUR);
+      expect(second! - time).toBeLessThan(1.8 * HOUR);
+      expect(third! - second!).toBeGreaterThan(0.25 * HOUR);
+      expect(Math.max(...planOf(sim).map(doorOf))).toBeLessThan(15.75 * HOUR);
     }
   });
 
   it('on the first day the first one has it right and comes alone, and the second needs change', () => {
     for (let seed = 1; seed <= 12; seed++) {
-      const plan = planOf(open(firstMorning(), { seed, day: 1 }));
-      expect(plan.slice(0, 2).map(({ kind, luck }) => luck.map((one) => wayOf({ kind, luck: one })))).toEqual([['exact'], ['round']]);
-      expect(peopleIn(open(firstMorning(), { seed, day: 1 }))).toBeLessThanOrEqual(11);
+      const sim = open(firstMorning(), { seed, day: 1 });
+      const [first] = Object.values(sim.state.shoppers);
+      const [second] = planOf(sim).toSorted((a, b) => doorOf(a) - doorOf(b));
+      expect(payOf(first!)).toBe('exact');
+      expect(second!.luck.map((luck) => payOf({ kind: second!.kind, luck }))).toEqual(['round']);
     }
   });
 
@@ -103,7 +109,7 @@ describe('when they come', () => {
       expect(times[0]!).toBeGreaterThan(opens - HOUR);
       const [first, , last] = [0, 1, 2].map((third) => {
         const length = (closes - rules.last - opens) / 3;
-        return times.filter((time) => time >= opens + (third - 0.3) * length && time < opens + (third + 0.7) * length).length;
+        return planOf(sim).map(doorOf).filter((door) => door >= opens + third * length && door < opens + (third + 1) * length).length;
       });
       expect(first!).toBeGreaterThan(times.length / 8);
       expect(last!).toBeGreaterThan(times.length / 8);
@@ -145,7 +151,7 @@ describe('who comes', () => {
     const entered = [];
     for (let i = 0; i < 600; i++) {
       sim.tick();
-      for (const event of sim.drain()) if (event.type === 'shopper.entered') entered.push(event);
+      for (const event of sim.drain()) if (event.type === 'shopper.entered' && event.kind === 'schoolchild') entered.push(event);
     }
     expect(entered).toHaveLength(party!.luck.length);
     expect(new Set(entered.map((event) => event.party))).toEqual(new Set([entered[0]!.id]));

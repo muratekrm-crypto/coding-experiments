@@ -223,7 +223,7 @@ function furnishStore(found: Fitting[], spec: RoomSpec, shop: RoomSpec, boxes: r
     found.push({ shape, ...onWall(side, place, room.up[0], shape), ...more });
   };
   put('coat_hooks', HOOKS, { inks: ['bottle', 'oat'] });
-  put('notice_board', NOTICES, { inks: ['sky', 'butter'] });
+  put('notice_board', NOTICES, { inks: ['ice', 'paper'] });
   put('broom_pegs', PEGS, { inks: ['bottle', 'tomato', 'soot'] });
   // The ladder is longer than the steps between the places: in the middle of the longest stretch.
   const [from, to] = freeOf(side, FRAME_WIDTH + 0.03).toSorted((a, b) => b[1] - b[0] - (a[1] - a[0]))[0] ?? [0, 0];

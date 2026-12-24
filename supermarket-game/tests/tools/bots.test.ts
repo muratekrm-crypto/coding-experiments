@@ -5,7 +5,7 @@ import type { Command } from '../../src/sim/types';
 import { createBody, routeTo } from '../../tools/bots/body';
 import { characters } from '../../tools/bots/characters';
 import { offersOf, type Offer } from '../../tools/bots/offers';
-import { inReach, judge, targetOn, type Run } from '../../tools/bots/verdicts';
+import { inReach, judge, targetOn, tooQuiet, type Run } from '../../tools/bots/verdicts';
 import { play, type DayRecord } from '../../tools/bots/week';
 import { describeOnce, SIM } from '../lib/once.mjs';
 
@@ -13,7 +13,7 @@ const line: Offer = { what: 'Baking', cents: 1000, use: '4 new products', days: 
 const day = (number: number, changes: Partial<DayRecord> = {}): DayRecord => ({
   day: number, customers: 12, buyers: 10, takings: 5000, goods: 2000, costs: 100, invested: 0, profit: 1500, cash: 40_000, forecast: 30_000, stockouts: 0, looks: 50, range: 8, name: 45,
   unlocks: [], goal: null, goalCents: null, free: 30_000, minutes: { morning: 2, open: 7, evening: 1 }, metres: 300, lost: 0, closing: 42_000, freeAtClosing: 36_000, wanted: 60, missed: {}, offers: [line, { ...line, what: 'Rack' }],
-  changes: { more: 0, fewer: 0, same: 0, early: 0 }, ...changes,
+  changes: { more: 0, fewer: 0, same: 0, early: 0 }, quiet: { bell: 5, empty: 20, longest: 12, from: 13, counter: 40, last: 17, most: 4 }, ...changes,
 });
 const run = (days: DayRecord[], changes: Partial<Run> = {}): Run => ({ who: 'average', seed: 1, days, stuckOn: null, refused: {}, lostWays: [], wrong: [], ...changes });
 
@@ -37,6 +37,13 @@ describe('the judge', () => {
     expect(inReach([poor], 0)).toEqual([line]);
     expect(inReach([{ ...poor, profit: 200 }], 0)).toEqual([]);
     expect(judge(run([day(1, { offers: [] })])).idle).toEqual([1]);
+  });
+  it('says what was too quiet about a day', () => {
+    const { quiet } = day(1);
+    expect(tooQuiet(day(1, { quiet: { ...quiet, last: 15.5 } }))).toEqual([]);
+    expect(tooQuiet(day(4, { quiet: { ...quiet, longest: 38 } }))).toEqual([]);
+    expect(tooQuiet(day(1, { quiet: { ...quiet, bell: 9, longest: 38, most: 2 } }))).toHaveLength(4);
+    expect(tooQuiet(day(2, { quiet: { ...quiet, bell: null } }))).toEqual(['nobody came']);
   });
   it('knows the goals of the design between the days it names', () => {
     expect(targetOn(1)).toEqual({ customers: 10, takings: 4000 });

@@ -32,7 +32,7 @@ function besides(point, unit, { w, h, d }, turn) {
 
 /** Somebody with a basket takes the first unit of a slot, the way the minds have it. */
 function take(look, level, aside) {
-  const sim = startPreset('slice', { bot: true });
+  const sim = startPreset('slice', { bot: true, visitors: 0 });
   const { shop, bodies } = sim.state;
   for (const id of Object.keys(bodies)) delete bodies[id];
   const piece = Object.values(shop.furniture).find(({ kind }) => kind === 'wall_shelf');
@@ -131,7 +131,7 @@ describe.each(['fenwick', 'halloran', 'commuter_case', 'parent_jumper'])('%s at 
 
 describe('a basket', () => {
   it('comes from its stack to the arm without a jump, and goes back the same way', () => {
-    const sim = startPreset('slice', { bot: true });
+    const sim = startPreset('slice', { bot: true, visitors: 0 });
     for (const id of Object.keys(sim.state.bodies)) delete sim.state.bodies[id];
     const { id } = sim.do({ type: 'body.place', body: { look: 'fenwick', x: 3, z: 2, heading: 0 } });
     const play = follow(sim);
@@ -161,7 +161,7 @@ describe('a basket', () => {
 describe.each(['fenwick', 'halloran'])('%s at a counter', (look) => {
   /** Somebody stands with a basket in front of a place `far` metres away and `aside`, and does this there, so many times. */
   function serve(kind, { far, aside = 0, ticks, times = 1 }) {
-    const sim = startPreset('slice', { bot: true });
+    const sim = startPreset('slice', { bot: true, visitors: 0 });
     const { bodies } = sim.state;
     for (const id of Object.keys(bodies)) delete bodies[id];
     const goods = Array.from({ length: 6 }, () => ({ product: 'vob_garden_peas', best: null }));
@@ -214,7 +214,7 @@ describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].ma
   const found = { missed: [], fronts: [], stands: [], inWood: 0, fastest: 0 };
   let counter = null;
   beforeAll(() => {
-    const sim = startPreset('slice', { bot: true });
+    const sim = startPreset('slice', { bot: true, visitors: 0 });
     const { bodies, shop } = sim.state;
     for (const id of Object.keys(bodies)) delete bodies[id];
     counter = Object.values(shop.furniture).find(({ kind }) => kind === 'dots_counter');
@@ -273,7 +273,7 @@ describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].ma
 describe.each(['fenwick', 'halloran'])('%s, who has paid', (look) => {
   const found = { goes: [], hangs: 0, hand: 0, bag: 0, knee: 9, shape: '', seen: 0 };
   beforeAll(() => {
-    const sim = startPreset('slice', { bot: true });
+    const sim = startPreset('slice', { bot: true, visitors: 0 });
     const { bodies, shop, tills } = sim.state;
     for (const id of Object.keys(bodies)) delete bodies[id];
     const counter = Object.values(shop.furniture).find(({ kind }) => kind === 'dots_counter');
@@ -339,7 +339,7 @@ describe.each(['fenwick', 'halloran'])('%s, who has paid', (look) => {
 describe.each(['fenwick', 'halloran'])('%s, who is served', (look) => {
   /** Does this at the counter, `late` seconds after a tick, and what `see` says about the last picture before that and every one of it. */
   function act(kind, seconds, at, see, then = null, late = 0) {
-    const sim = startPreset('slice', { bot: true });
+    const sim = startPreset('slice', { bot: true, visitors: 0 });
     const { bodies, shop } = sim.state;
     for (const id of Object.keys(bodies)) delete bodies[id];
     const counter = Object.values(shop.furniture).find((piece) => piece.kind === 'dots_counter');

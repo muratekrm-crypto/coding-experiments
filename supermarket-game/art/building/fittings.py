@@ -101,9 +101,10 @@ def wall_calendar(p):
     p.closeup(at=(0, back, 0.17), distance=0.55, yaw=-22, pitch=8)
 
 
-@piece("notice_board", group="building", size=(0.90, 0.62, 0.026), tris=(1500, 260), stands="hung", loops=0.2)
+@piece("notice_board", group="building", size=(0.90, 0.62, 0.026), tris=(14000, 260), stands="hung", loops=0.2)
 def notice_board(p):
-    """Cork in an oak frame. What is pinned here is the business of whoever works in the back room."""
+    """Cork in an oak frame. What is pinned here is the business of whoever works in the back room, and all of it is true: the
+    rent as in src/data/economy.ts, the sea as in src/audio/town.ts, the van as in src/sim/state/orders.ts."""
     f, back = p.near, p.d.wall
     y = back - 0.012
     p.add(block((-0.43, 0.43), (y, back), (0.02, 0.60), "cork", 0, hide="back left right top bottom", name="cork"),
@@ -114,16 +115,24 @@ def notice_board(p):
         p.add(surface(grid, mat, slot, name="sheet").turn("y", turn).at(x, y - 0.0012, z))
         if f:
             p.add(ball(0.0062, (x + 0.004, y - 0.0035, z + h * 0.42), 7, 4, "enamel_tomato" if slot == 0 else "brass", name="pin"))
-    sheet(-0.250, 0.340, 0.210, 0.297, -2.2, "paper")
-    sheet(0.040, 0.400, 0.148, 0.210, 3.1, "card")
-    sheet(0.300, 0.330, 0.190, 0.260, 1.2, "label_paper", 1)
-    sheet(0.045, 0.170, 0.105, 0.148, -5.0, "label_paper", 2)
-    if f:
-        y -= 0.0125 * 0.4
-        for text, x, z, h, face, turn in (("RENT", -0.250, 0.440, 0.022, "caprasimo", -2.2), ("every Sunday", -0.250, 0.405, 0.013, "hand", -2.2), ("(not Bram)", -0.250, 0.372, 0.012, "hand", -2.2),
-                                          ("TIDES", 0.300, 0.415, 0.020, "caprasimo", 1.2), ("ask Bram", 0.045, 0.180, 0.013, "hand", -5.0), ("first", 0.045, 0.158, 0.013, "hand", -5.0)):
-            p.add(letters(text, 0, 0, 0, h, "enamel_ink", face=face, fine=0.05).turn("y", turn).at(x, y + 0.0030, z))
-        for k in range(5):
-            p.add(strip([(0.232, y + 0.0028, 0.385 - 0.024 * k), (0.368, y + 0.0028, 0.383 - 0.024 * k)], 0.0016, (0, -1, 0), "enamel_navy", name="line"))
-    p.colours({"tides": "sky", "note": "butter"})
+    papers = [
+        # x, z, width, height, turn, material, slot, then the lines: words, how far from the middle, height of the capitals, face
+        (-0.262, 0.336, 0.262, 0.306, -2.2, "paper", 0, [
+            ("RENT", 0.096, 0.023, "caprasimo"), ("Sunday evening,", 0.050, 0.0145, "hand"), ("after the count.", 0.022, 0.0145, "hand"),
+            ("These two rooms: sixty.", -0.018, 0.0145, "hand"), ("More rooms, more rent.", -0.046, 0.0145, "hand"), ("(Not to Bram.)", -0.100, 0.0130, "hand")]),
+        (0.032, 0.434, 0.236, 0.230, 2.4, "label_paper", 0, [
+            ("For you, dear", 0.062, 0.0185, "hand"), ("Eye height sells.", 0.018, 0.0145, "hand"), ("Nobody buys in the dark.", -0.010, 0.0145, "hand"),
+            ("Cat on the sill:", -0.050, 0.0145, "hand"), ("everybody has been.", -0.078, 0.0145, "hand")]),
+        (0.300, 0.326, 0.212, 0.276, 1.2, "label_paper", 1, [
+            ("TIDES", 0.080, 0.021, "caprasimo"), ("You hear the sea", 0.034, 0.0145, "hand"), ("before seven, and", 0.006, 0.0145, "hand"),
+            ("when we have shut.", -0.022, 0.0145, "hand"), ("Noon is for gulls.", -0.078, 0.0145, "hand")]),
+        (0.030, 0.170, 0.222, 0.182, -3.0, "label_paper", 2, [
+            ("Order by night,", 0.040, 0.0145, "hand"), ("it is here at eight.", 0.012, 0.0145, "hand"), ("Under fifteen, the van", -0.030, 0.0145, "hand"), ("costs one fifty.", -0.058, 0.0145, "hand")]),
+    ]
+    for x, z, w, h, turn, mat, slot, lines in papers:
+        sheet(x, z, w, h, turn, mat, slot)
+        if f:
+            for words, up, high, face in lines:
+                p.add(letters(words, 0, up, 0, high, "paint_sign", face=face, fine=0.014).turn("y", turn).at(x, y - 0.0022, z))
+    p.colours({"tides": "ice", "note": "paper"})
     p.closeup(at=(-0.05, y, 0.36), distance=0.8, yaw=-18, pitch=6)

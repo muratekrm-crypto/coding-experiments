@@ -17,7 +17,7 @@ export const remarks = {
   /** Nobody came in at all. */
   shut: ['The bell did not ring once. Were you shut, dear?'],
   empty: ['Not one sale. My first Tuesday was the same.'],
-  first: ['A whole day open. I counted every bell from up here.'],
+  first: ['A whole day. I counted every bell from up here.'],
   busy: ['All those feet. I could not hear my own radio. Lovely.'],
   usual: ['Same shop as yesterday. Move one thing. Any thing.', 'Quiet hands today. What would you try, if nobody looked?'],
 } as const satisfies Record<string, readonly string[]>;
@@ -36,6 +36,10 @@ export const notes = {
   shelf: 'Pour. Tins do not mind where. People do.',
   sign: 'The sign in the door: turn it when you are ready.',
   serve: 'Stand behind it, dear. They are too polite to ask.',
+  glasses: 'My opera glasses show where people look. Better than asking, dear.',
+  /** After the first look through them. True, or it is not said. */
+  unseen: 'Nobody has looked at the {goods} today. Not once.',
+  last: 'Cat on the sill means nobody else today. Shut when you like.',
   till: 'It prints by itself. Let it finish its sentence.',
   order: 'Clipboard, dear. What is not ordered does not come.',
   bed: 'Up the stairs. The light goes out by itself. Almost.',

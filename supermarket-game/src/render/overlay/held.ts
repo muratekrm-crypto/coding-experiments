@@ -1,13 +1,13 @@
 /** The opera glasses themselves: on the counter, or in both hands on their way to the eyes and back. */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Ctx } from '../../app';
-import type { FurnitureKind } from '../../data/types';
-import { headingOfTurn } from '../../shared/heading';
-import { toWorld } from '../../shared/grid';
 import type { Foot } from '../feet';
 import type { Solid } from '../solids/solids';
+import { whereTheyLie } from './lies';
 
 export interface Held {
+  /** The pair as it lies on the counter, for whoever points at it; null while it is in the hands, or if there is none. */
+  readonly lying: Solid | null;
   /** In every picture, after the hands have moved. `isDark`: the lights in the house are going down or up. `isNear`: one looks through them. */
   frame(ctx: Ctx, isDark: boolean, isNear: boolean): void;
   /** Another shop: they lie on its counter. */
@@ -15,10 +15,6 @@ export interface Held {
 }
 
 const SHAPE = 'opera_glasses';
-/** Where they lie, in the measures of the piece: between the bags and the till, at the left hand of whoever serves, just in front of the open drawer. */
-const LIES: Partial<Record<FurnitureKind, { x: number; y: number; z: number; heading: number }>> = {
-  dots_counter: { x: 0.78, y: 0.9205, z: -0.3, heading: -0.45 },
-};
 /** From the foot of the model to the middle between its barrels. */
 const MIDDLE = 0.0234;
 /** Radians by which they are tilted at the chest. */
@@ -44,20 +40,20 @@ export function createHeld(): Held {
     known = derived.slots;
     isInHands = false;
     solid.highlight(false);
-    const piece = Object.values(state.shop.furniture).find(({ kind }) => LIES[kind]);
-    const lies = piece && LIES[piece.kind];
-    solid.show(lies !== undefined);
+    const lying = whereTheyLie(state.shop);
+    solid.show(lying !== null);
     foot?.remove();
     foot = null;
-    if (!piece || !lies) return;
-    const { x, z } = toWorld(lies, piece);
-    const heading = headingOfTurn(piece.rot) + lies.heading;
-    solid.moveTo({ x, y: lies.y, z, heading });
+    if (!lying) return;
+    solid.moveTo(lying);
     foot = view.feet.add();
-    foot.set(x, z, 0.1, 0.05, heading, 0.7, lies.y, 0.5);
+    foot.set(lying.x, lying.z, 0.1, 0.05, lying.heading, 0.7, lying.y, 0.5);
   }
 
   return {
+    get lying() {
+      return isInHands || !known ? null : solid;
+    },
     frame(ctx, isDark, isNear) {
       const { view } = ctx;
       solid ??= view.solids.has(SHAPE) ? view.solids.add(SHAPE, { x: 0, z: 0 }) : null;

@@ -30,9 +30,9 @@ export interface Street {
   wake(places: ReadonlySet<PlaceId>): void;
   /**
    * One picture further: `strength` is that of lamps now, 0 by day; `time` in seconds moves what moves out there; `windows`
-   * are those of ours that are lit.
+   * are those of ours that are lit. `isQuiet`: nobody will come to us any more today, and the cat knows.
    */
-  follow(now: { hour: number; strength: number; time: number; eye: PerspectiveCamera; windows: readonly WideLight[]; signs: readonly WideLight[] }): void;
+  follow(now: { hour: number; strength: number; time: number; eye: PerspectiveCamera; isQuiet: boolean; windows: readonly WideLight[]; signs: readonly WideLight[] }): void;
   readonly triangles: number;
   dispose(): void;
 }
@@ -126,11 +126,11 @@ export function createStreet({ materials, world, casters, passes, solids, feet }
       awake = new Set(places);
       build();
     },
-    follow({ hour, strength, time, eye, windows, signs }) {
+    follow({ hour, strength, time, eye, isQuiet, windows, signs }) {
       look.value[1] = strength * 0.85;
       for (const { mesh, lit } of meshes) for (const pane of lit) turn(mesh.geometry, pane, strength > 0.02 && hour >= pane.hours[0] && hour < pane.hours[1]);
       const burns = (index: number) => nth(town.lamps, index).place === 'shop' || awake.has(nth(town.lamps, index).place as PlaceId);
-      things.follow(time, hour, strength, burns, eye);
+      things.follow(time, hour, strength, burns, eye, isQuiet);
       const { uLampCount, uLamps, uWet } = materials.uniforms;
       uWet.value = dewAt(hour);
       let count = 0;

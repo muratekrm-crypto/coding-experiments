@@ -9,7 +9,7 @@ import { wordsFor } from './interact/words';
 import { partly } from './player';
 
 /** In the order in which they stand on the prompt. */
-export const BUTTONS: readonly By[] = ['take', 'take_back', 'use', 'wheel', 'put_down'];
+export const BUTTONS: readonly By[] = ['take', 'take_back', 'glasses', 'use', 'wheel', 'put_down'];
 const MOST = 2;
 
 /** A refusal that came as an answer to a press, and not from the verb itself. */

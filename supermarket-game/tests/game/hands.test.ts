@@ -121,6 +121,24 @@ describe('cartons', () => {
     lab.tap('MouseLeft');
     expect(lab.state.shop.cages[cage.id]).toBe(1);
   });
+
+  it('at the kerb with an empty one in the hands and no room under the arm the flat ones go down first, then that one', async () => {
+    const lab = await startLab();
+    const carton = lab.state.shop.cartons[takePeas(lab)];
+    if (carton) Object.assign(carton, { count: 0, batches: [], open: true });
+    lab.state.player.hands.left = { kind: 'cards', count: 8 };
+    lab.place(11, 2.6, { x: 11, y: 0, z: 4.2 });
+    lab.run(0.2);
+    expect(lab.offers.find(({ key }) => key === 'MouseLeft')).toMatchObject({ verb: 'Leave cardboard here', unless: null });
+    lab.tap('MouseLeft');
+    expect(lab.state.player.hands).toMatchObject({ left: null, right: { kind: 'carton' } });
+    lab.run(0.6);
+    expect(lab.offers.find(({ key }) => key === 'MouseLeft')).toMatchObject({ verb: 'Flatten', unless: null });
+    lab.tap('MouseLeft');
+    lab.run(0.6);
+    lab.tap('MouseLeft');
+    expect(lab.state.player.hands).toEqual({ left: null, right: null });
+  });
 });
 
 describe('stocking', () => {

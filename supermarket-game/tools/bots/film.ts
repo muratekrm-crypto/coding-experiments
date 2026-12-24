@@ -4,6 +4,7 @@ import type { Command, CommandResult, ReasonCode, Sim, SimEvent } from '../../sr
 import { startPreset } from '../../src/test/presets';
 import { servedAt } from '../../src/sim/state/tills';
 import type { CharacterId } from './characters';
+import { listenToDot, type Said } from './notes';
 import { hire, playDay, type DayRecord } from './week';
 
 /** What a day has to have in it, in the order in which it usually happens. Pictures are named after them. */
@@ -20,6 +21,8 @@ export interface Film {
   /** The state a moment before, as text, and the number of the next command from there; `tick` is when it happens. */
   moments: { name: Moment; day: number; hour: number; at: number; tick: number; state: string }[];
   days: DayRecord[];
+  /** The notes of Dot that stood there while the shop was open. */
+  notes: Said[];
   /** The tick at which it begins. */
   start: number;
   /** The states at any ticks, once everything is done that is done in them. */
@@ -51,11 +54,13 @@ export function film({ who = 'average', seed = 3, preset = 'day1', days = 1 }: {
   const problems: string[] = [];
   const records: DayRecord[] = [];
 
+  const dot = listenToDot(sim);
   const mark = (name: Moment) => {
     const { clock, tick } = sim.state;
     if (!seen.some((moment) => moment.name === name)) seen.push({ name, day: clock.day, hour: clock.time / 3600, tick });
   };
   const each = (events: readonly SimEvent[]) => {
+    dot.hear(events);
     const { phase, day, time } = sim.state.clock;
     const isTrading = phase === 'open' || phase === 'closing';
     for (const { type } of events) {
@@ -93,7 +98,7 @@ export function film({ who = 'average', seed = 3, preset = 'day1', days = 1 }: {
   for (let i = 0; i < 600; i++) sim.tick();
   const states = statesAt({ preset, seed }, commands, seen.map(({ name, tick }) => Math.max(0, tick - (RUN_UP[name] ?? 0))));
   const moments = seen.map((moment, i) => ({ ...moment, ...(states[i] as Still) }));
-  return { game: { preset, seed }, commands, moments, days: records, start, worldsAfter: (ticks) => statesAt({ preset, seed }, commands, ticks, true).map(({ state }) => state), end, later: { ticks: 600, state: JSON.stringify(sim.state) }, problems };
+  return { game: { preset, seed }, commands, moments, days: records, notes: dot.said, start, worldsAfter: (ticks) => statesAt({ preset, seed }, commands, ticks, true).map(({ state }) => state), end, later: { ticks: 600, state: JSON.stringify(sim.state) }, problems };
 }
 
 export interface Still {

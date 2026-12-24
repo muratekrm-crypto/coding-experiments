@@ -55,6 +55,9 @@ export function townAt(hour: number, day: number): Town {
   return Object.fromEntries(entries) as unknown as Town;
 }
 
+/** When everybody who wanted to come to us has been here, nobody walks past either: the street steps back, and one hears the sparrows. */
+export const quieter = (town: Town): Town => ({ ...town, street: town.street - 6, sea: town.sea + 1.5, feet: 0, bicycles: 0, sparrows: Math.max(4, town.sparrows * 2) });
+
 /** Wind by season: usual, and how far a day may differ from it. 0 is still, 1 a storm warning. */
 const WINDS: Readonly<Record<Season, readonly [number, number]>> = { spring: [0.4, 0.3], summer: [0.25, 0.2], autumn: [0.6, 0.35], winter: [0.55, 0.35] };
 

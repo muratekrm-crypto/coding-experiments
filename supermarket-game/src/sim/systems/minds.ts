@@ -13,6 +13,7 @@ import { feelPlace } from '../mind/places';
 import { mark } from '../mind/say';
 import type { Score } from '../mind/score';
 import { decide } from '../mind/thought';
+import { waitForSign } from '../mind/early';
 import { comeUp, findNoWayIn, stepBack, turnAway, turnBack } from '../mind/outside';
 import { comeIn, goAway, goOnLeaving, goOut, leaveOtherwise, leaveShop } from '../mind/visit';
 import { shelvesOf } from '../look/shelves';
@@ -93,6 +94,7 @@ function act(c: SimContext, shopper: Shopper, body: Body): void {
     if (tick % 3 === 0) comeUp(c, shopper, body);
     return;
   }
+  if (shopper.doing === 'comes' && clock.phase === 'morning') return waitForSign(c, shopper, body);
   if (shopper.doing === 'asks' && tick % 3 === 0) comeCloser(c, shopper, body);
   if (shopper.doing === 'searches' && (tick + shopper.id) % GLANCES === 0) glance(c, shopper, body);
   if (shopper.doing === 'goes' && isLedOut(c, shopper.id)) return findNoRoom(c, shopper);

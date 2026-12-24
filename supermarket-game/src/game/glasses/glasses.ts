@@ -1,5 +1,6 @@
 /** Dot's opera glasses: whether they are at the eyes, how much they magnify, what one points at through them, and whose eyes one has borrowed. */
 import type { KindId } from '../../data/kinds';
+import type { Solid } from '../../render/solids/solids';
 import type { Spot3 } from '../interact/things';
 
 /** Seconds from the chest to the eyes. */
@@ -23,6 +24,8 @@ export interface Glasses {
   readonly borrowed: number | null;
   /** How far one is behind those eyes, 0 to 1. */
   readonly inside: number;
+  /** The pair on the counter, as the picture has it; null while it is in the hands, and without a picture. */
+  lying: Solid | null;
   raise(): void;
   lower(): void;
   /** Sees with the eyes of a shopper until giveBack(). False if there is nobody with that number in the shop. */
@@ -48,6 +51,18 @@ declare module '../../ui/cues' {
     'glasses.notices': true;
   }
 }
+
+declare module '../interact/things' {
+  interface Targets {
+    /** The glasses themselves, on the counter with this number. */
+    glasses: { piece: number };
+  }
+}
+
+/** Under this name the settings know that somebody has looked through them, in whichever shop. */
+export const KNOWN = 'glasses';
+/** Seconds before the eyes after which one has. */
+export const LOOKED = 2;
 
 /** Where a pair of eyes is, and how it looks. */
 export interface Sight extends Spot3 {

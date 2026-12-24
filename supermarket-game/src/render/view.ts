@@ -27,6 +27,7 @@ import { LEVELS, type Level, type Quality } from './quality';
 import { solidPacks } from './solids/packs';
 import { takeSnapshot } from './snapshot';
 import { createShapes, type SolidsMeta } from './solids/shapes';
+import { wasLastGuest } from '../sim/systems/arrivals';
 import { createSigns, type Signs } from './signs';
 import { createSolids, type Solids } from './solids/solids';
 import { createStreet, type Street } from './street/street';
@@ -209,7 +210,7 @@ export const view: Module = {
     followHour(daylight.now, lamps.on);
     building.setLamps(daylight.now.lamps * 0.8 * moment.sign, daylight.now.lamps * 0.8 * moment.lamps);
     fittings.follow(building.house, shop, derived.layout, clock, daylight.now.lamps * moment.sign, moment.out);
-    street.follow({ hour, strength: daylight.now.lamps, time: ctx.settings.get('lessMotion') ? 0 : engine.materials.uniforms.uTime.value, eye: engine.eye, ...ourLights(building.house, lamps.on), ...(moment.sign < 0.5 && { signs: [] }) });
+    street.follow({ isQuiet: wasLastGuest(ctx.sim.state), hour, strength: daylight.now.lamps, time: ctx.settings.get('lessMotion') ? 0 : engine.materials.uniforms.uTime.value, eye: engine.eye, ...ourLights(building.house, lamps.on), ...(moment.sign < 0.5 && { signs: [] }) });
   },
 };
 

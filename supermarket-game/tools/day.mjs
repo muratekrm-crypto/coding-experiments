@@ -43,6 +43,15 @@ const missing = MOMENTS.filter((name) => !movie.moments.some((moment) => moment.
 for (const { day, customers, buyers, takings, minutes } of movie.days) {
   console.log(`day ${day}: ${customers} people, ${buyers} bought, ƒ${(takings / 100).toFixed(2)}, ${(minutes.morning + minutes.open + minutes.evening).toFixed(0)} minutes of play`);
 }
+const clock = (hour) => `${Math.floor(hour)}:${String(Math.floor((hour % 1) * 60)).padStart(2, '0')}`;
+for (const { day } of movie.days) {
+  const notes = movie.notes.filter((note) => note.day === day);
+  const tell = (name) => {
+    const those = notes.filter(({ note }) => note === name);
+    return those.length === 0 ? [] : [`${name} at ${those.slice(0, 3).map(({ hour, seconds: long }) => `${clock(hour)} for ${Math.round(long)} s`).join(', ')}${those.length > 3 ? ` and ${those.length - 3} times more` : ''}`];
+  };
+  console.log(`       notes of Dot: ${[...new Set(notes.map(({ note }) => note))].flatMap(tell).join('; ') || 'none'}`);
+}
 if (missing.length > 0) console.log(`Did not happen: ${missing.join(', ')}`);
 
 const query = { test: 1, preset: values.preset, seed: values.seed };

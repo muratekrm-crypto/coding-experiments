@@ -26,7 +26,7 @@ const steps = (heard: readonly Heard[]) => heard.filter(({ sound }) => sound.sta
 
 /** The slice with the player in the aisle and nobody else. */
 function shop(): Sim {
-  const sim = startPreset('slice', { bot: false });
+  const sim = startPreset('slice', { bot: false, visitors: 0 });
   must(sim, { type: 'shop.open' });
   must(sim, { type: 'player.pose', x: 3.2, z: -3, heading: 0, pitch: 0, crouched: false });
   sim.drain();
@@ -223,7 +223,7 @@ describe('the room and the street', () => {
   });
 
   it('before the shop opens it is still early out there, and the school bell rings once on school days', () => {
-    const sim = startPreset('slice', { bot: false });
+    const sim = startPreset('slice', { bot: false, visitors: 0 });
     expect(hourOutside({ sim } as Ctx)).toBeLessThan(7);
     must(sim, { type: 'shop.open' });
     const bells = (day: number) => {

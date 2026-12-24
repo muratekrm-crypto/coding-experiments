@@ -9,7 +9,7 @@ import { climbAt, levelAt, LOW, QUAY } from '../../src/render/street/lie';
 import { buildHouse } from '../../src/render/street/houses';
 import { stampFrom } from '../../src/render/street/stamps';
 import { buildStreet, isHidden, isTooFarToMirror, outlineOf } from '../../src/render/street/street';
-import { groundAt } from '../../src/render/street/things';
+import { groundAt } from '../../src/render/street/heights';
 import { Writer } from '../../src/render/street/writer';
 
 const shapes = createShapes();

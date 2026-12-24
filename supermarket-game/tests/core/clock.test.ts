@@ -10,7 +10,7 @@ const types = (events: SimEvent[]) => events.map((event) => event.type);
 
 describe('the clock', () => {
   it('stands still in the morning, however long one takes', () => {
-    const sim = createSim({ seed: 1 });
+    const sim = createSim({ seed: 1, visitors: 0 });
     ticks(sim, 5000);
     expect(sim.state.clock).toMatchObject({ day: 1, time: 8 * HOUR, phase: 'morning' });
     expect(sim.state.tick).toBe(5000);

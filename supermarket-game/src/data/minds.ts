@@ -200,10 +200,43 @@ export const arrivals = {
   /** Monday to Sunday. Sunday has only four hours. */
   weekdays: [1.05, 0.88, 1, 1.05, 1.12, 1.15, 0.5],
   /**
-   * On the first day so many come, between these hours; the first of them as soon as the sign is turned, the second at most
-   * `next` seconds of the clock later. That is how one learns the till: one has it right, one needs change.
+   * On the first day so many come, the last of them through the door by the hour `to`. The first is there when the sign is
+   * turned; the second comes so many seconds of ours, `first`, after that, or as soon as the first has gone. That is how one
+   * learns the till: one has it right, one needs change, and nobody watches.
    */
-  firstDay: { people: 10, from: 9, to: 16, next: 3600, pays: ['exact', 'round'] as const },
+  firstDay: { people: 10, to: 15.5, first: 62, pays: ['exact', 'round'] as const },
+  /**
+   * Somebody is there before the sign is turned. From the good name `one` on they stand at our window, from `two` on two of
+   * them; before that one is close by, looking into the window next door. `comes`: seconds of ours after which the first and
+   * the second come up to ours; on the first morning it is `comesFirst`. The hour at which they are up decides on the kind.
+   */
+  early: {
+    one: 50, two: 56, comes: [[6, 26], [14, 50]] as const, comesFirst: [24, 34] as const, kinds: ['commuter', 'pensioner'] as const,
+    /** Where one stands before the window next door: the first that is free. Where one stands at ours, from the door on. */
+    beside: [[10.4, 1.05], [11.4, 1.05], [9.7, 1.05], [10.4, 2.6], [12.4, 1.05], [12.4, 2.6]] as const,
+    window: { x: [4.5, 3.7, 2.9, 2.1, 1.3], z: 0.95 },
+    /** So far apart from each other and from the player, in metres. */
+    apart: 0.75,
+    /** Every so many seconds they do something else. */
+    turns: 5,
+    /** They are at the door `within` so many seconds, or walk faster, but not faster than `most`. */
+    hurries: { within: 5.5, most: 1.4 },
+  },
+  /**
+   * No dead quarter of an hour. The day is planned so that nobody is in the shop for `planned` seconds at most; and whenever
+   * the last ones inside are about to be done, the next one sets out so that it is empty for about `gap`. `stays`: seconds a
+   * visit takes. `left`: how much of it is still to come for somebody who has goods in the basket, is in line, at the counter,
+   * on the way out; whoever has found nothing may be gone after `least`, and at any time after `nothing` more.
+   */
+  quiet: {
+    planned: 22, gap: [16, 25] as const, stays: { commuter: 33, pensioner: 41, parent: 39, schoolchild: 21 },
+    left: { goods: 26, queues: 19, pays: 11, leaves: 4, nothing: 6 }, least: 16,
+  },
+  /**
+   * People come in waves. On every day so many parties come one right after the other, `apart` seconds between them, between
+   * these hours and most likely when most people are about. With more people it happens by itself as well.
+   */
+  wave: { parties: 3, apart: [3, 6.5] as const, hours: [9.5, 17.4] as const, hoursOfFirst: [11, 13.6] as const },
   /** Never more than so many in one day. */
   most: 260,
   /**
