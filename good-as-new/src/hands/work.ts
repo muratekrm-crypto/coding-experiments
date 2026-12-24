@@ -12,7 +12,7 @@ import type { Grip, Mount } from './bay.ts';
 import { Bolt } from './bolts.ts';
 import { Dish } from './dish.ts';
 import { Wobble, clamp, mix, soft } from './ease.ts';
-import { CRACK, GIVE, HAND, HURRY, LEARN, LINE, LOAD, PULL, SAVES, SPIN, SWING, TURN, TURNS } from './feel.ts';
+import { CRACK, GIVE, HAND, HURRY, LEARN, LINE, LOAD, PULL, SAVES, SHOWS, SPIN, SWING, TURN, TURNS } from './feel.ts';
 import type { Flecks } from './flecks.ts';
 import { OVER } from './holds.ts';
 import { goal } from './job.ts';
@@ -169,6 +169,9 @@ export class Work {
   /** Metres the hand has slid along the shaft, a little behind the cursor. */
   #slid = 0;
   #loosened = 0;
+  /** How hard the hand holds on, and where the arm goes with what it pulls at. */
+  #tight = 0;
+  readonly #after = new Vector3();
 
   constructor(bay: Bay, limb: (side: Side, caught: (size: number) => void) => Limb, flecks: Flecks, foley: Foley, machine: Machine) {
     this.bay = bay;
@@ -385,8 +388,8 @@ export class Work {
     this.#blowIn = { left: 2 / 60, much };
   }
 
-  crumbs(at: Vector3, count: number, coarse = 1): void {
-    this.#flecks.fall(at, count, null, coarse);
+  crumbs(at: Vector3, count: number, coarse = 1, out: Vector3 | null = null): void {
+    this.#flecks.fall(at, count, out, coarse);
   }
 
   #leaveJob(): void {
@@ -404,7 +407,8 @@ export class Work {
     this.time += dt;
     this.#stepBolts(dt);
     this.#pull.set(0, 0, 0);
-    this.#load = 0;
+    this.#after.set(0, 0, 0);
+    this.#load = this.#tight = 0;
     if (this.out) this.#stepHands(dt);
     for (const bolt of this.bolts) bolt.place(dt, { at: this.limb.carried.at, turned: this.limb.turned }, this.bay.dish.position);
     this.#shake(dt);
@@ -429,7 +433,7 @@ export class Work {
     const busy = this.#task !== null || this.#job !== null;
     this.#idle = busy ? 0 : this.#idle + dt;
     this.#loosened = Math.max(0, this.#loosened - dt * 1.6);
-    this.limb.go(dt, to, where, { quick: this.quick, strain: this.#task?.phase === 'on' ? this.#wish.strain : 0, loosened: this.#loosened });
+    this.limb.go(dt, to, where, { quick: this.quick, strain: this.#task?.phase === 'on' ? this.#wish.strain : 0, loosened: this.#loosened, tight: this.#tight, after: this.#after });
     this.#goOther(dt);
   }
 
@@ -636,8 +640,8 @@ export class Work {
       }
       case 'flick': {
         const over = this.bay.dish.position.clone().sub(bolt.ring(bolt.travel)).setY(0);
-        const far = Math.min(0.05, over.length() * 0.35);
-        bolt.ring(bolt.travel + 0.0035, into.at).addScaledVector(over.normalize(), far).add(new Vector3(0, 0.045, 0));
+        const far = Math.min(0.03, over.length() * 0.2);
+        bolt.ring(bolt.travel + 0.0035, into.at).addScaledVector(over.normalize(), far).add(new Vector3(0, 0.034, 0));
         into.along.copy(alongAt(into.out, this.#ring.value + 12));
         into.out.addScaledVector(over, 0.45).normalize();
         into.along.addScaledVector(into.out, -into.along.dot(into.out)).normalize();
@@ -785,20 +789,26 @@ export class Work {
     const [before, tight] = [thread.load, thread.turn];
     const news = thread.step(dt, pull, this.quick);
     if (tight < TURN.last && thread.turn >= TURN.last && news !== 'strip') this.note('last', id);
-    const crept = thread.crept() / DEGREE;
-    this.#ring.value = Math.max(this.gripOn(bolt).arc[0] - 4, this.#ring.value + crept);
-    if (thread.stripped && this.#ring.value <= this.gripOn(bolt).arc[0] - 3.9) this.#ring.value = this.#angle;
+    const [least] = this.gripOn(bolt).arc;
+    const crept = this.#seen(thread.crept() / DEGREE, tight, thread.turn, this.#ring.value - least - 6);
+    this.#ring.value = Math.max(least - 4, this.#ring.value + crept);
+    if (thread.stripped && this.#ring.value <= least - 3.9) this.#ring.value = this.#angle;
     bolt.angle += crept * DEGREE;
     this.#handle(bolt, into);
     const load = thread.load;
     const size1 = Math.abs(load);
     this.#feel(dt, bolt, load);
+    if (load < 0) into.elbow += SHOWS.lifts * soft(size1);
     // One without a thread goes round without any hold, but not without a sound.
     if (size1 > 0.22 || (thread.stripped && crept !== 0)) this.foley.bolt.creak(size1, size, clamp(Math.abs(crept) * 1.4 + thread.strain * 0.25, 0, 1), bolt.at.toArray());
     if (Math.abs(before) < 0.12 && size1 >= 0.12) this.note('load', id);
     into.closed = 1.02 + 0.07 * Math.min(1.3, size1);
     // Rust gives in crumb by crumb.
     if (thread.kind.seized && thread.strain > 0.1 && load > 0.9 && Math.floor(this.time * 24) !== Math.floor((this.time - dt) * 24)) this.#flecks.fall(bolt.at, 1);
+
+    // Too much: it goes again, and what is under the head comes off in crumbs.
+    const more = clamp((-load - LOAD.enough) / (TURN.stripped - LOAD.enough), 0, 1);
+    if (more > 0 && Math.floor(this.time * SHOWS.crumbs) !== Math.floor((this.time - dt) * SHOWS.crumbs)) this.#flecks.fall(bolt.at, 1 + Math.round(more), into.out, SHOWS.coarse);
 
     if (news === 'crack') {
       task.tight = clamp(before, 0.4, 1.35);
@@ -807,7 +817,9 @@ export class Work {
       task.jump = crackLead(Math.min(1, task.tight));
     } else if (news === 'right') {
       this.note('right', id);
-      this.bay.mounts[bolt.spot.mount].knock(new Vector3().crossVectors(into.out, into.along).multiplyScalar(-0.02));
+      this.bay.mounts[bolt.spot.mount].knock(new Vector3().crossVectors(into.out, into.along).multiplyScalar(-0.05));
+      this.limb.bend.velocity += SHOWS.jolts;
+      this.#flecks.fall(bolt.at, SHOWS.seats, into.out, SHOWS.coarse);
     } else if (news === 'strip') {
       this.foley.bolt.strip(size, bolt.at.toArray());
       this.note('strip', id);
@@ -815,7 +827,7 @@ export class Work {
       this.limb.bend.velocity += 3.2;
       this.#blowIn = { left: 1 / 60, much: 0.24 };
       this.#loosened = 0.35;
-      this.#flecks.fall(bolt.at, 7);
+      this.#flecks.fall(bolt.at, 18, into.out, SHOWS.coarse);
     } else if (load >= 0.13 && thread.turn <= TURN.loose + 0.05) {
       // Already loose: it simply comes along, and whoever pulled before the ring was on has pulled enough.
       this.#next(task, 'swing');
@@ -828,6 +840,14 @@ export class Work {
       this.note('nipped', id);
       this.#finish(task);
     }
+  }
+
+  /** Degrees one sees the ring turn while a bolt gets tight, with so much `room` left. From right on it stands, and past `LOAD.enough` it goes again. */
+  #seen(degrees: number, from: number, to: number, room: number): number {
+    const by = to - from;
+    if (by <= 0 || to <= TURN.right || to >= TURN.stripped) return degrees;
+    const share = (low: number, high: number) => Math.max(0, Math.min(high, to) - Math.max(low, from)) / by;
+    return degrees * (1 - (1 - SHOWS.stands) * share(TURN.right, LOAD.enough)) - clamp(room, 0, SHOWS.goes * by * share(LOAD.enough, Infinity));
   }
 
   /** A pull along the handle turns nothing: the hand slides on the shaft, and one hears skin on steel. */
@@ -950,14 +970,19 @@ export class Work {
     const { thread, spot } = bolt;
     const way = new Vector3().crossVectors(this.#goal.out, this.#goal.along);
     this.#load = load;
-    // Past its warning everything shows that something is about to give: hand, handle, and the engine that leans along.
-    const last = load < 0 ? clamp((-load - TURN.warning) / (TURN.stripped - TURN.warning), 0, 1) : 0;
+    const much = Math.abs(load);
+    // Past enough everything shows that something is about to give: hand, handle, arm, and the engine that leans along.
+    const last = load < 0 ? clamp((much - LOAD.enough) / (TURN.stripped - LOAD.enough), 0, 1) : 0;
     this.#pull.copy(way).multiplyScalar(load * (1 + 1.4 * last));
-    const hard = clamp((Math.abs(load) - 0.82) / 0.5, 0, 1.2) + (load > 0 ? thread.strain * 0.7 : last);
+    this.#tight = clamp((much - SHOWS.pale[0]) / (SHOWS.pale[1] - SHOWS.pale[0]), 0, 1) + last;
+    const hard = clamp((much - 0.8) / 0.2, 0, 1) * (load > 0 ? 0.4 + 0.6 * thread.strain : 1);
     const t = this.time * Math.PI * 2;
-    const tremor = hard * 0.0042 * (Math.sin(t * 9.3) + 0.6 * Math.sin(t * 13.7 + 1));
-    const [beat, calm] = Math.abs(load) > 0.2 ? SWING.handleLoaded : SWING.handle;
-    this.limb.bend.step(dt, LOAD.bend * load * (1 + 0.12 * Math.abs(load) + 0.35 * last) + tremor, beat, calm);
+    const [low, high] = [Math.sin(t * 9.3) + 0.6 * Math.sin(t * 13.7 + 1), Math.sin(t * 8.1 + 2) + 0.6 * Math.sin(t * 12.3)];
+    const [beat, calm] = much > 0.2 ? SWING.handleLoaded : SWING.handle;
+    // From right on the handle stands like the bolt, until it goes on.
+    const bends = load < 0 && much > TURN.right ? TURN.right + (Math.min(much, LOAD.enough) - TURN.right) * SHOWS.stands + Math.max(0, much - LOAD.enough) : much;
+    this.limb.bend.step(dt, Math.sign(load) * LOAD.bend * bends * (1 + 0.12 * bends + 0.35 * last) + hard * mix(...SHOWS.shakes, last) * low, beat, calm);
+    this.#after.copy(way).multiplyScalar(Math.sign(load) * SHOWS.follows * last).setY(this.#after.y + (load < 0 ? mix(...SHOWS.over, last) * soft(much) : 0)).addScaledVector(way, hard * mix(...SHOWS.arm, last) * low).addScaledVector(AHEAD, hard * mix(...SHOWS.arm, last) * high);
     this.#mounted = spot.mount;
   }
   #mounted: Mount = 'engine';

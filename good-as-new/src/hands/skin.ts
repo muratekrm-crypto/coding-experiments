@@ -49,18 +49,23 @@ const hex = (c: Rgb): Colour => `#${c.map((v) => {
 const times = (a: Rgb, b: Rgb): Rgb => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
 const between = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-/** The slots of a hand with this skin. Everything warm or cold about it follows. */
-export function skinSlots(skin: Colour, cold = 0, burnt = 0): Slots {
+/**
+ * The slots of a hand with this skin. Everything warm or cold about it follows. Where it is reddest, over the bones, it goes pale when it holds on
+ * `tight`, 0 to 1. Beyond that, up to 2, the blood that is kept out of there shows in all the rest. */
+export function skinSlots(skin: Colour, cold = 0, burnt = 0, tight = 0): Slots {
   const own = linearColour(skin);
   const chilled = times(own, [0.93, 0.96, 1.08]);
-  const base = between(own, chilled, cold);
-  const red = (much: Rgb, fierce: Rgb): Colour => hex(times(base, between(much, fierce, burnt)));
+  const calm = between(own, chilled, cold);
+  const bones = Math.min(1, tight);
+  const base = times(calm, between([1, 1, 1], [1.02, 0.72, 0.64], 0.42 * bones + 0.58 * Math.max(0, tight - 1)));
+  const empty = between(calm, [0.97, 0.9, 0.78], 0.78);
+  const red = (much: Rgb, fierce: Rgb, bone = 0): Colour => hex(between(times(base, between(much, fierce, burnt)), empty, bone * bones));
   return {
     skin: hex(base),
     paint_a: hex(between(between(base, [0.86, 0.66, 0.5], 0.42), [0.72, 0.66, 0.68], cold * 0.45)),
-    extra: red([0.99, 0.82, 0.76], [1.0, 0.74, 0.66]),
-    paint_b: red([0.96, 0.65, 0.58], [1.02, 0.5, 0.4]),
-    trim: red([0.92, 0.5, 0.45], [1.0, 0.28, 0.2]),
+    extra: red([0.99, 0.82, 0.76], [1.0, 0.74, 0.66], 0.72),
+    paint_b: red([0.96, 0.65, 0.58], [1.02, 0.5, 0.4], 0.95),
+    trim: red([0.92, 0.5, 0.45], [1.0, 0.28, 0.2], 0.75),
     hair: hex(between(times(base, [1.02, 0.9, 0.86]), [0.88, 0.74, 0.64], 0.38)),
   };
 }

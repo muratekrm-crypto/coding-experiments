@@ -45,6 +45,12 @@ export interface Doing {
   readonly strain: number;
   /** How far the fingers have been shaken open. */
   readonly loosened: number;
+  /** How hard it holds on, 0 to 1. */
+  readonly tight?: number;
+  /** Metres the arm goes after what the hand pulls at, or trembles. */
+  readonly after?: Vector3;
+  /** Nothing of the engine is in the way there. */
+  readonly open?: boolean;
 }
 
 const IDLE: Doing = { quick: 1, strain: 0, loosened: 0 };
@@ -172,8 +178,8 @@ export class Limb {
   }
 
   /** At once, with the spanner of the size most bolts have: nobody has seen where it was before. */
-  put(goal: Goal): void {
-    this.size = this.#holds = 13;
+  put(goal: Goal, size: number | null = 13): void {
+    this.size = this.#holds = size;
     this.#swap = null;
     this.to = 'rest';
     for (const each of [this.bend, this.#slide, ...this.#sway]) each.value = each.velocity = 0;
@@ -183,8 +189,9 @@ export class Limb {
     this.#lean.forEach((lean, i) => { lean.value = goal.lean.getComponent(i); });
   }
 
-  go(dt: number, to: Goal, where: string, { quick, strain, loosened }: Doing = IDLE): void {
+  go(dt: number, to: Goal, where: string, { quick, strain, loosened, tight = 0, after, open = false }: Doing = IDLE): void {
     const { carried, pose } = this;
+    this.hand.tight = tight;
     const change = this.#stepSwap(dt, quick);
     if (this.#holds !== this.size) {
       // Another way to say where the hand is. The hand itself stays where it was.
@@ -210,7 +217,7 @@ export class Limb {
         const leaves = this.#from.clone().multiplyScalar(still ? much : 0);
         // With another tool since a moment ago the hand is still on the way it was on.
         const comes = to.clear.clone().multiplyScalar(this.to === '' ? 1 : much);
-        if (far > 0.05) this.#findRoom(goal, still, leaves, comes);
+        if (far > 0.05 && !open) this.#findRoom(goal, still, leaves, comes);
         carried.send(settle, leaves, comes, settle * 1.15);
       }
       this.#clear.copy(to.clear);
@@ -228,6 +235,7 @@ export class Limb {
     const roll = this.#roll.step(dt, to.bare ? this.#roll.value : nearest(to.roll, this.#roll.value), 3.1 / quick, 0.95);
     const shoulder = SHOULDER.clone();
     (['x', 'y', 'z'] as const).forEach((axis, i) => { shoulder[axis] += this.#lean[i]!.step(dt, to.lean[axis], 3, 0.95); });
+    if (after !== undefined) shoulder.add(this.mirror(after.clone(), true).setLength(after.length()));
     const down = elbowTo(this.#elbow.step(dt, to.elbow, 3, 0.95));
     const [own, turned] = [carried.at.clone(), this.turned];
     this.#across(own, turned);

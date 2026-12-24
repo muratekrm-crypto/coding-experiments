@@ -51,6 +51,25 @@ export const CRACK = {
   swing: 0.2,
 } as const;
 
+/**
+ * What one sees of a load without hearing anything. It gets harder: the knuckles go pale, the arm trembles. It is right:
+ * the spanner stands, whatever the mouse does. Too much: it goes again, and shoulder and sleeve go after it.
+ */
+export const SHOWS = {
+  /** Loads between which the blood leaves the knuckles. */
+  pale: [0.4, 1],
+  /** From right to `LOAD.enough` spanner and handle do only this share of what they would. */
+  stands: 0.12,
+  /** Past it the ring turns so many degrees more for each unit of load, crumbs fall from under the head, so many a second, and the shoulder comes after the hand, in metres. */
+  goes: 36, crumbs: 22, coarse: 1.5, follows: 0.16,
+  /** Metres higher, for whoever tightens leans over it: until it is right, and with all they have. The elbow goes along by so many degrees. */
+  over: [0.12, 0.05], lifts: 20,
+  /** What sits under the head is squeezed out all at once when it is right: so many crumbs, and so hard the handle jolts, in radians a second. */
+  seats: 9, jolts: 1.6,
+  /** Radians the spanner trembles in the hand, and metres the arm does, when it is hard and when it is about to give. */
+  shakes: [0.012, 0.03], arm: [0.003, 0.007],
+} as const;
+
 export const SEIZED = { hold: 1.22, stick: 0.75, creep: 0.05 } as const;
 /** A tired thread never gets hard: load no longer climbs with the pull, and the bolt keeps turning, so much a second at most. */
 export const TIRED = { soft: 0.82, most: 0.96, gone: 1.18, turns: 0.8 } as const;
@@ -145,13 +164,17 @@ export const SAVES = 0.42;
 export const HELD = {
   /** Metres of pull that are all one can do, and the share of it from which iron answers. */
   hard: 0.06, answers: 0.5,
-  /** Degrees it turns about the only bolt that holds, and with both of them. */
-  one: 1, both: 0.08,
+  /** Degrees it turns about the only bolt that holds, and with both of them. Then it is the engine that comes along, so many times as far as under a spanner. */
+  one: 6, both: 0.3, engine: 2.4,
+  /** It gives in jerks, so many a second, and creeps back by such a share until the next: degrees more each time, and degrees a second it is thrown. Each time the hand slips by so many degrees round it, until it has a hold again. */
+  jerks: 4.5, creeps: 0.55, thrown: 90, slips: 5, most: 17,
+  /** Seconds of that, and the hand slips off: metres to the side and up, seconds until it reaches out again and takes to get there, and what the engine feels of it. */
+  holds: 0.62, flies: { far: 0.12, high: 0.03, breath: 0.55, back: 0.3, knocks: 0.05 },
   /**
-   * Degrees the head of a bolt gives, crumbs a second that fall from it, and how coarse they are: whoever can't hear the
+   * Degrees the head of a bolt gives, crumbs a second that fall from it, how many burst from it with every jerk, and how coarse they are: whoever can't hear the
    * creak has nothing but them, two metres away. The one that has rusted in has more of everything.
    */
-  gives: 1.6, crumbs: 10, coarse: 1.7, seized: { gives: 2.6, crumbs: 26, coarse: 2.3 },
+  gives: 5, crumbs: 8, bursts: 5, coarse: 1.8, seized: { gives: 6, crumbs: 16, bursts: 10, coarse: 2.4 },
 } as const;
 
 export const BELT = {
@@ -192,6 +215,8 @@ export const BELT = {
 export const PART = {
   /** Degrees it rocks at first, and more with every time it has been rocked. */
   rocks: 1.6, more: 1.3,
+  /** Let go of, it swings: times a second, and how soon it is tired of it. */
+  swings: [5, 0.15],
   /** Metres at the hand for all of that, and metres of plain pull that count as rocking for as long as they last. */
   reach: 0.05, tug: 0.09,
   /** Rockings it takes. Steady pulling is worth so many a second. */

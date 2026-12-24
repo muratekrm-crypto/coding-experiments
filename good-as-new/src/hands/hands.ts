@@ -1,12 +1,14 @@
 /** The whole of it: a bay to work in, a hand to work with, and a way to steer it. */
 import { Vector3 } from 'three';
 import type { Ray } from 'three';
-import { Bay, EYE, alongAt } from './bay.ts';
+import { Bay, CLOTH, EYE, alongAt } from './bay.ts';
 import type { Foley } from '../audio/foley.ts';
 import type { Dock } from '../world/camera/docks.ts';
 import type { Player } from '../world/camera/player.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { Belting } from './belting.ts';
+import { smudge } from './dirt.ts';
+import { Elsewhere } from './elsewhere.ts';
 import { Flecks } from './flecks.ts';
 import type { CarMachine } from './machine.ts';
 import { Limb } from './limb.ts';
@@ -18,6 +20,7 @@ import { Spanner } from './spanner.ts';
 import { Touch, whatIs, whirl } from './touch.ts';
 import type { Found } from './touch.ts';
 import { NEAR_CROWDED, Ways } from './ways.ts';
+import { Wiping } from './wiping.ts';
 import { Work } from './work.ts';
 
 export const DOCK: Dock = { id: 'bay_front', at: EYE.at, to: EYE.to, fov: EYE.fov, limits: { yaw: 2.4, pitch: 1.8 } };
@@ -41,8 +44,12 @@ export class Hands {
   readonly work: Work;
   readonly ways: Ways;
   readonly belting: Belting;
+  /** For what one does without leaning over the engine. */
+  readonly elsewhere: Elsewhere;
   readonly #player: Player;
   readonly #presence = new Presence();
+  /** Notes of the work that have left something on a hand already. */
+  #read = 0;
 
   constructor({ stage, packs, player, foley, machine, leave, shut, apart }: HandsOptions) {
     this.#player = player;
@@ -53,6 +60,7 @@ export class Hands {
       return new Limb(side, new LivingHand(packs.hands, side === 'left' ? 'l' : 'r', stage.materials.set()), spanners, stage, this.bay.tris, foley, caught);
     };
     this.work = new Work(this.bay, limb, new Flecks(stage), foley, machine);
+    this.elsewhere = new Elsewhere(this.work.limbs);
     this.belting = new Belting(stage, this.work, machine, player, packs.bay);
     // Whatever is nearer wins, and a bolt sits on top of what it holds.
     this.belting.free = ({ ray }) => this.work.here && this.ways.under(ray, NEAR_CROWDED) === null;
@@ -67,6 +75,7 @@ export class Hands {
   recall(): void {
     this.work.recall();
     this.belting.recall();
+    this.elsewhere.stop();
     this.#presence.hide();
     this.#show();
   }
@@ -106,9 +115,23 @@ export class Hands {
     return whirl(this.bay, ray);
   }
 
-  /** Taps it with a finger, so that no press stays without an answer. */
+  /** The cloth is there, and nothing lies on it. */
+  wipes(ray: Ray): boolean {
+    if (this.belting.alternator.place === 'cloth') return false;
+    const { at, stuff } = this.under(ray);
+    return this.#onCloth(at, stuff);
+  }
+
+  #onCloth(at: Vector3, stuff: Found['stuff']): boolean {
+    const { x, z } = at.clone().sub(this.bay.cloth.position);
+    return stuff === 'cloth' && Math.abs(x) < CLOTH.wide / 2 && Math.abs(z) < CLOTH.deep / 2;
+  }
+
+  /** Taps it with a finger, so that no press stays without an answer. Hands are wiped on the cloth. */
   touch(found: Found): void {
-    this.work.start(new Touch(this.work, found));
+    const { work } = this;
+    const wipes = this.belting.alternator.place !== 'cloth' && this.#onCloth(found.at, found.stuff);
+    work.start(wipes ? new Wiping(work, found.at.clone().lerp(CLOTH.at.clone().setY(found.at.y), 0.5)) : new Touch(work, found));
   }
 
   /**
@@ -139,14 +162,27 @@ export class Hands {
 
   #show(): void {
     const { shown, moved } = this.#presence;
-    this.work.out = shown;
-    for (const limb of Object.values(this.work.limbs)) limb.show(shown, moved);
+    const { elsewhere, work } = this;
+    // Back over the engine they are what they are there, and nothing else.
+    if (shown && elsewhere.out) {
+      elsewhere.stop();
+      work.pocket();
+    }
+    work.out = shown;
+    for (const limb of Object.values(work.limbs)) {
+      const arm = elsewhere.arms[limb.side];
+      if (arm.out) limb.show(true, arm.moved);
+      else limb.show(shown, moved);
+    }
   }
 
   step(dt: number): void {
     const { rig } = this.#player;
     this.belting.step(dt);
     this.work.step(dt);
+    this.elsewhere.step(dt);
+    const { notes, limb } = this.work;
+    for (; this.#read < notes.length; this.#read++) smudge(limb.hand.wear, notes[this.#read]!.what);
     rig.shake.copy(this.work.push);
     if (this.work.blow > 0) rig.jolt(this.work.blow);
   }

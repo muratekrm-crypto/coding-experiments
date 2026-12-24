@@ -11,7 +11,7 @@ import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
 import { Belt } from './belt.ts';
 import type { Round } from './belt.ts';
 import type { Bolt } from './bolts.ts';
-import { clamp, soft } from './ease.ts';
+import { Wobble, clamp, soft } from './ease.ts';
 import { BELT, HAND, HELD } from './feel.ts';
 import { FINGER, PINCH, STRAP, TIP } from './holds.ts';
 import type { Goal, Job } from './job.ts';
@@ -373,6 +373,13 @@ class Lever implements Job {
   /** Seconds somebody has been leaning on what doesn't budge, and crumbs that are due. */
   #leans = 0;
   #crumbs = 0;
+  /** Jerks so far, and degrees the hand has slipped round it. */
+  #jerks = 0;
+  #slipped = 0;
+  readonly #slips = new Wobble();
+  /** Seconds since the hand has slipped off it, and from where its pull counts since then. */
+  #off: number | null = null;
+  #base = 0;
   #moved = 0;
   #held = true;
   #pulled = false;
@@ -402,9 +409,10 @@ class Lever implements Job {
   leave(): void {
     const all = this.#all;
     all.alternator.rocked = 0;
+    all.alternator.free = true;
     for (const bolt of this.#holding) {
       // A head that has given a little snaps back, and shakes off what was left.
-      if (Math.abs(bolt.gives) > 1) all.work.crumbs(bolt.ring(0), bolt.spot.seized ? 5 : 2, (bolt.spot.seized ? HELD.seized : HELD).coarse);
+      if (Math.abs(bolt.gives) > 1) all.work.crumbs(bolt.ring(0), bolt.spot.seized ? 5 : 2, (bolt.spot.seized ? HELD.seized : HELD).coarse, bolt.out());
       bolt.gives = 0;
     }
     if (all.lever === null) return;
@@ -421,7 +429,7 @@ class Lever implements Job {
     this.#time += dt;
     into.where = 'hold';
     into.closed = this.#pulled ? 1 : 0.7;
-    alternator.hold(into);
+    alternator.hold(into, null, this.#slips.step(dt, this.#slipped, 7, 0.8));
     if (!work.there(0.008) && !this.#pulled) return this.#held || this.#time < 0.6;
     if (!this.#pulled) work.foley.knock('aluminium', 0.12, alternator.middle.toArray());
     this.#pulled = true;
@@ -431,16 +439,18 @@ class Lever implements Job {
     }
     if (this.#holding.length > 0) {
       // Bolted down: the whole engine comes along, and iron answers where it is held.
-      const much = clamp(this.#moved / HELD.hard, -1, 1);
+      if (this.#off !== null) return this.#flies(dt, into);
+      const much = clamp((this.#moved - this.#base) / HELD.hard, -1, 1);
+      alternator.free = false;
       if (!this.#refused && Math.abs(much) > 0.5) {
         this.#refused = true;
         work.foley.knock('aluminium', 0.3, alternator.middle.toArray());
         work.note('refused', 'alternator');
       }
-      alternator.rocked = much * this.#gives;
       this.#answer(dt, much);
-      work.strain(new Vector3(-much * 0.9, 0, 0));
+      work.strain(new Vector3(-much * 0.9 * (this.#holding.length > 1 ? HELD.engine : 1), 0, 0));
       into.closed += 0.06 * Math.abs(much);
+      if (this.#leans > HELD.holds && Math.abs(much) > 0.9) this.#lose(Math.sign(much));
       return true;
     }
     const before = this.#all.lever ?? this.#from;
@@ -460,23 +470,77 @@ class Lever implements Job {
     return machine.part('alternator').fitted;
   }
 
+  /** Nobody can hang on to a round thing for ever that won't come. It swings back about what holds it, and now one sees it do so. */
+  #lose(way: number): void {
+    const { alternator, work } = this.#all;
+    this.#off = 0;
+    this.#slipped = way * HELD.flies.far;
+    alternator.rocked = 0;
+    alternator.free = true;
+    alternator.rock.velocity -= way * Math.sign(this.#gives) * HELD.thrown * Math.min(1, Math.abs(this.#gives) / HELD.one);
+    work.bay.mounts.engine.knock(new Vector3(way * HELD.flies.knocks, 0, 0));
+    work.foley.wipe(0.8, 'iron', alternator.middle.toArray());
+    work.foley.knock('aluminium', 0.35, alternator.middle.toArray());
+    work.note('slipped', 'alternator');
+    for (const bolt of this.#holding) {
+      const { bursts, coarse } = bolt.spot.seized ? HELD.seized : HELD;
+      work.crumbs(bolt.ring(0), bursts * 2, coarse, bolt.out());
+      bolt.gives = 0;
+    }
+  }
+
+  /** Off it, and after a breath back on it, for another try. */
+  #flies(dt: number, into: Goal): true {
+    this.#off! += dt;
+    const { far, high, breath, back } = HELD.flies;
+    const t = this.#off!;
+    const away = 1 - soft((t - breath) / back);
+    into.at.addScaledVector(RIGHT, Math.sign(this.#slipped) * far * away).y += high * away;
+    into.closed = 0.7 - 0.25 * away;
+    const before = t - dt;
+    for (const bolt of this.#holding) {
+      // What it swings about goes on crumbling for as long as it swings.
+      const { crumbs, coarse } = bolt.spot.seized ? HELD.seized : HELD;
+      const due = Math.floor(t * crumbs) - Math.floor(before * crumbs);
+      if (t < breath && due > 0) this.#all.work.crumbs(bolt.ring(0), due, coarse, bolt.out());
+    }
+    if (t > breath + back) this.#again();
+    return true;
+  }
+
+  #again(): void {
+    this.#off = null;
+    this.#base = this.#moved;
+    this.#slipped = this.#jerks = this.#crumbs = this.#leans = 0;
+  }
+
   /** What still holds it creaks from its own place, its head gives a little, and crumbs fall from it. */
   #answer(dt: number, much: number): void {
-    const { work } = this.#all;
+    const { work, alternator } = this.#all;
     const hard = Math.abs(much);
     this.#leans = hard > HELD.answers ? this.#leans + dt : 0;
     // Whoever goes on leaning hears and sees less and less of it: nothing gives any further.
     const fresh = Math.exp(-this.#leans / 0.7);
     const before = this.#crumbs;
     if (hard > 0.3) this.#crumbs += dt * hard * hard * (0.15 + 0.85 * fresh);
+    const jerks = this.#jerks;
+    if (hard > HELD.answers) this.#jerks += dt * HELD.jerks * (0.2 + 0.8 * fresh);
+    const jerk = Math.floor(this.#jerks) > Math.floor(jerks);
+    // From one jerk to the next it creeps back a little.
+    alternator.rocked = much * this.#gives * (1 - HELD.creeps * (this.#jerks % 1));
+    if (jerk) {
+      alternator.rock.velocity += Math.sign(much * this.#gives) * HELD.thrown * Math.min(1, Math.abs(this.#gives) / HELD.one) * hard;
+      // With its slotted arm still fast, that is in the way of a hand that slips.
+      if (this.#gives === HELD.one) this.#slipped = clamp(this.#slipped - Math.sign(much) * HELD.slips, -HELD.most, HELD.most);
+    }
     for (const bolt of this.#holding) {
       const { size, seized } = bolt.spot;
-      const { gives, crumbs, coarse } = seized ? HELD.seized : HELD;
+      const { gives, crumbs, coarse, bursts } = seized ? HELD.seized : HELD;
       if (hard > 0.15) work.foley.bolt.creak(hard * Math.min(1, bolt.thread.turn) * (seized ? 1 : 0.85), size, clamp((seized ? 0.45 : 0.25) * hard * fresh, 0, 1), bolt.ring(0).toArray());
       // It sticks, and then it gives all at once.
       bolt.gives = -Math.sign(much * this.#gives) * (hard > HELD.answers ? gives : 0.2 * hard);
-      const due = Math.floor(this.#crumbs * crumbs) - Math.floor(before * crumbs);
-      if (due > 0) work.crumbs(bolt.ring(0), due, coarse);
+      const due = Math.floor(this.#crumbs * crumbs) - Math.floor(before * crumbs) + (jerk ? bursts : 0);
+      if (due > 0) work.crumbs(bolt.ring(0), due, coarse, bolt.out());
     }
   }
 }

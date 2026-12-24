@@ -60,3 +60,11 @@ export const BOTTLE: Hold = known('bottle', GRIPS.bottle);
 export const HOLLOW = new Vector3(-0.006, -0.047, -0.084);
 /** Over the alternator and down its far side, the thumb on this one. */
 export const OVER: Hold = known('alternator', GRIPS.heavy);
+/** A fold of cloth under four finger tips, and where in the hand that is. */
+export const RAG: Hold = known('rag', GRIPS.rag);
+export const SCRUNCH = new Vector3(...GRIPS.rag.at).divideScalar(100);
+/** Flat on something, and where the middle of the palm is then. */
+export const FLAT: Hold = { grip: GRIPS.warmth, round: null };
+export const PALM = new Vector3(...GRIPS.warmth.at).divideScalar(100);
+/** And the last joints of its fingers. */
+export const TIPS = new Vector3(0, -0.022, -0.155);

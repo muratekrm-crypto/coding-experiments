@@ -51,10 +51,10 @@ const DEGREE = Math.PI / 180;
 export const SPOTS: readonly Spot[] = [
   { id: 'radiator_bolt_1', size: 10, mount: 'radiator', grips: { right: { arc: [32, 74], lean: [0.1, 0.1, 0.12], elbow: -45 } } },
   { id: 'radiator_bolt_2', size: 10, mount: 'radiator', grips: { left: { arc: [104, 148], lean: [0.2, 0.1, 0.24], elbow: -45 } }, tired: true },
-  { id: 'housing_bolt_1', size: 13, mount: 'engine', grips: { right: { arc: [-26, 34], lean: [0.2, -0.1, 0.12], elbow: 90 } } },
+  { id: 'housing_bolt_1', size: 13, mount: 'engine', grips: { right: { arc: [-26, 34], lean: [0.2, 0.1, -0.1], elbow: -60 } } },
   { id: 'shield_screw_1', size: 10, mount: 'engine', grips: { left: { arc: [152, 202], lean: [0.2, -0.1, 0.24], elbow: -60 } } },
   { id: 'alt_arm', size: 13, mount: 'engine', grips: { right: { arc: [28, 86], lean: [0.1, 0.1, 0], elbow: -20 } } },
-  { id: 'alt_pivot', size: 17, mount: 'engine', grips: { right: { arc: [0, 45], lean: [0.2, -0.1, 0.12], elbow: 90 } }, seized: true },
+  { id: 'alt_pivot', size: 17, mount: 'engine', grips: { right: { arc: [0, 45], lean: [-0.1, 0.35, -0.1], elbow: 60 } }, seized: true },
 ];
 
 export const EYE = { at: [0, 1.34, -2.08], to: [-0.1, 0.68, -1.6], fov: 46 } as const;

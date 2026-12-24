@@ -25,6 +25,7 @@ import type { ControlSettings } from '../../input/settings.ts';
 import { loadGame, runFor, signals } from '../../sim/index.ts';
 import type { Game, GameEvent, Signals } from '../../sim/index.ts';
 import { aimAt } from '../camera/docks.ts';
+import type { Dock } from '../camera/docks.ts';
 import { Player } from '../camera/player.ts';
 import { SABRI, buildSet } from '../corner/set.ts';
 import type { CornerSet } from '../corner/set.ts';
@@ -38,11 +39,13 @@ import type { Stage } from '../render/stage.ts';
 import { Cab } from './onebolt/cab.ts';
 import { Cabin } from './onebolt/cabin.ts';
 import type { Switch } from './onebolt/cab.ts';
+import { Switching } from './onebolt/switching.ts';
 import { CAR, callerOf, contentFor, newGame } from './onebolt/car.ts';
 import type { Caller, Hour } from './onebolt/car.ts';
 import { Clearing } from './onebolt/clearing.ts';
 import { Leaving } from './onebolt/leaving.ts';
 import type { Farewell } from './onebolt/leaving.ts';
+import { Lifting, Lowering } from './onebolt/bonnet.ts';
 import { LID_NODES, Lid } from './onebolt/lid.ts';
 import { Listener } from './onebolt/listener.ts';
 import type { Verdict } from './onebolt/listener.ts';
@@ -235,7 +238,7 @@ export class OneBolt {
         this.done();
       },
     });
-    this.#clearing = new Clearing([bay.dish, this.#water.object, bay.cloth]);
+    this.#clearing = new Clearing({ dish: bay.dish, bottle: this.#water.object, cloth: bay.cloth });
     this.#lamps = { head: this.#bulbs(LAMP_AT, -1, 'glow_warm', 0.082), tail: this.#bulbs(TAIL_AT, 1, 'glow_red', 0.03) };
     this.sabri = new Sabri(set.sabri, set.tea, sound);
     this.radio = new BenchRadio(stage, set.at('radio'), sound, foley);
@@ -297,7 +300,7 @@ export class OneBolt {
       if (aim?.what === 'bonnet') return this.lid.shut ? 'lift' : 'drop';
       return aim === null ? null : aim.lean === false ? 'hand' : 'lean';
     }
-    return this.#water.under(ray) || hands.ways.under(ray) !== null || hands.belting.meant({ ray }) !== null ? 'hand' : null;
+    return this.#water.under(ray) || hands.ways.under(ray) !== null || hands.belting.meant({ ray }) !== null || hands.wipes(ray) ? 'hand' : null;
   }
 
   /** What a click there would be for. While the bonnet is moving nothing is for anything. */
@@ -343,7 +346,7 @@ export class OneBolt {
     const { dock } = player.rig;
     if (dock?.id === WINDOW.id) {
       const what = this.#cab.under(ray);
-      if (what !== null) this.use(what);
+      if (what !== null) this.#reach(what);
       return;
     }
     if (dock?.id === DOCK.id) return this.#touch(ray);
@@ -414,16 +417,33 @@ export class OneBolt {
     if (down) {
       this.hands.belting.letGo();
       this.player.goTo(NOSE.id);
-      this.#clearing.go(true);
       this.#falls = true;
-    } else this.lid.go(false);
+    } else {
+      this.lid.go(false);
+      if (this.#isAt(NOSE)) this.hands.elsewhere.start(new Lifting(this.lid));
+    }
+  }
+
+  /** Close enough to where one leans for an arm to be one's own. */
+  #isAt(dock: Dock): boolean {
+    const { rig } = this.player;
+    return rig.dock?.id === dock.id && (rig.way === null || rig.eye.distanceTo(new Vector3(...dock.at)) < 0.35);
   }
 
   #swings(dt: number): void {
-    this.#clearing.step(dt);
-    if (this.#falls && this.#clearing.left < 0.14) {
+    const { elsewhere, work } = this.hands;
+    elsewhere.follows(this.player.rig.dock?.at);
+    // As soon as whoever does it stands there, and the hands that were over the engine are out of the picture.
+    const ready = !work.out && this.#isAt(NOSE);
+    if (this.#falls && this.#clearing.left === Infinity && (ready || this.player.rig.dock?.id !== NOSE.id)) {
+      this.#clearing.go(true);
+      if (ready) for (const side of ['left', 'right'] as const) elsewhere.start(this.#clearing.taking(side));
+    }
+    // Its stay swings out before it comes down.
+    if (this.#falls && this.#clearing.left < 0.3) {
       this.#falls = false;
       this.lid.go(true);
+      elsewhere.start(new Lowering(this.lid, elsewhere.arms.right.act));
     }
     this.#ripe.still += dt;
     if (!this.lid.step(dt)) return;
@@ -454,6 +474,15 @@ export class OneBolt {
     if (at === null) return hands.touch(hands.under(ray));
     hands.work.start(new Wary(hands, () => at.clone()));
     this.sabri.tut(true);
+  }
+
+  /** A hand that reaches in and does it. */
+  #reach(what: Switch): void {
+    if (!this.#isAt(WINDOW)) return this.use(what);
+    const { elsewhere } = this.hands;
+    const { act } = elsewhere.arms.left;
+    if (act instanceof Switching && act.again(what)) return;
+    elsewhere.start(new Switching(this.#cab, what, () => this.use(what), () => what === 'key' && this.#car.live.controls.key === 'start'));
   }
 
   use(what: Switch): void {
@@ -645,6 +674,7 @@ export class OneBolt {
     const { controls } = this.#car.live;
     this.#cab.step(dt, controls, now);
     this.#cabin.step(dt, controls.key !== 'off', now);
+    this.#clearing.step(dt);
     this.hands.step(dt);
     this.#water.step(dt, this.#car.grime['belt']?.wet ?? 0, Math.min(1, now.rpm / 900));
     if (this.machine.said.length > 0) {

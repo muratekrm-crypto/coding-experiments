@@ -1,9 +1,10 @@
 /** The few things of the workplace that no pack brings: the dish, the cloth, flecks of rust. */
-import { BufferAttribute, BufferGeometry, CylinderGeometry, IcosahedronGeometry, LatheGeometry, Vector2 } from 'three';
+import { BufferAttribute, BufferGeometry, CylinderGeometry, IcosahedronGeometry, LatheGeometry, Vector2, Vector3 } from 'three';
 import { SHINE_NEUTRAL, colourIndex, craftIndex } from '../world/render/vertex.ts';
 import type { ColourName, CraftName } from '../world/render/vertex.ts';
 import type { SlotName } from '../world/render/palette.ts';
 import { DISH } from './dish.ts';
+import { clamp } from './ease.ts';
 
 export interface Skin {
   readonly craft: CraftName;
@@ -81,57 +82,144 @@ export function dishShape(): BufferGeometry {
   return done;
 }
 
-/** An old towel spread over the edge of the car. `ground` says how high what lies under it is. */
+/** Metres from one thread of a cloth to where the next patch of its picture begins, as shares of what a floor cloth would have: this one is a fine old kitchen towel. */
+const FINE = 3.2;
+/** Where its stripes begin and end, as shares of half its width. */
+const STRIPES = [[0.6, 0.63], [0.675, 0.775]] as const;
+const HEM = { wide: 0.0032, high: 0.0017, round: 6 } as const;
+
+/**
+ * An old towel spread over the edge of the car. `ground` says how high what lies under it is; from one high place to the
+ * next it is taut. Its threads follow it over every fold, a stripe ends where a thread does, and all round it has a hem.
+ */
 export function clothShape(wide: number, deep: number, ground: (x: number, z: number) => number): BufferGeometry {
-  const [columns, rows] = [44, 30];
-  const position: number[] = [];
-  const uv: number[] = [];
-  const index: number[] = [];
-  for (let side = 0; side < 2; side++) {
-    for (let j = 0; j <= rows; j++) {
-      for (let i = 0; i <= columns; i++) {
-        const [u, v] = [i / columns, j / rows];
-        const [x0, z0] = [(u - 0.5) * wide, (v - 0.5) * deep];
-        const x = x0 + 0.006 * Math.sin(v * 5 + 1) + 0.004 * Math.sin(v * 11 + u * 4);
-        const z = z0 + 0.005 * Math.sin(u * 6 + 2) + 0.003 * Math.sin(u * 15);
-        const edge = Math.min(u, 1 - u, v * 0.7, (1 - v) * 0.7);
-        const fold = 0.0035 * Math.max(0, Math.sin(u * 9 + v * 3.5 + Math.sin(v * 4))) ** 2 + 0.0045 * Math.max(0, Math.sin(v * 7 - u * 4 + 1.3)) ** 3 * Math.min(1, edge * 8);
-        const curl = 0.004 * Math.max(0, 1 - edge * 14) * (0.5 + 0.5 * Math.sin(u * 13 + v * 9));
-        position.push(x, ground(x, z) + (side === 0 ? 0.0034 : 0.0008) + fold + curl, z);
-        uv.push(u * wide, v * deep);
-      }
-    }
+  const ends = STRIPES.flat();
+  /** Across, with a line of points at both sides of every stripe. */
+  const across = [...new Set([...Array.from({ length: 33 }, (_, i) => i / 32).filter((t) => ends.every((end) => Math.abs(end - t) > 0.012)), ...ends])].sort((a, b) => a - b);
+  const us = [...across.slice(1).map((t) => -t).reverse(), ...across];
+  const vs = Array.from({ length: 35 }, (_, j) => j / 17 - 1);
+  const [columns, rows] = [us.length, vs.length];
+  const at = (i: number, j: number) => j * columns + i;
+  // Nothing about it is straight any more, and its corners least of all.
+  const flat = vs.flatMap((v) => us.map((u) => {
+    const corner = 1 - 0.055 * Math.abs(u * v) ** 5;
+    return [
+      (u * corner * wide) / 2 + 0.004 * Math.sin(v * 2.3 + 1) + 0.0016 * Math.sin(v * 6 + u * 2),
+      (v * corner * deep) / 2 + 0.0035 * Math.sin(u * 2.8 + 2) + 0.0014 * Math.sin(u * 8),
+    ] as const;
+  }));
+  const under = flat.map(([x, z]) => ground(x, z) + 0.0031);
+  let high = [...under];
+  for (let n = 0; n < 90; n++) {
+    high = high.map((_, k) => {
+      const [i, j] = [k % columns, Math.floor(k / columns)];
+      const beside = [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]].filter(([a, b]) => a! >= 0 && a! < columns && b! >= 0 && b! < rows).map(([a, b]) => high[at(a!, b!)]!);
+      return Math.max(under[k]!, beside.reduce((sum, one) => sum + one, 0) / beside.length - 0.00002);
+    });
   }
-  const at = (side: number, i: number, j: number) => side * (rows + 1) * (columns + 1) + j * (columns + 1) + i;
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < columns; i++) {
-      index.push(at(0, i, j), at(0, i, j + 1), at(0, i + 1, j), at(0, i + 1, j), at(0, i, j + 1), at(0, i + 1, j + 1));
-      index.push(at(1, i, j), at(1, i + 1, j), at(1, i, j + 1), at(1, i + 1, j), at(1, i + 1, j + 1), at(1, i, j + 1));
-    }
-  }
-  const rim = [...Array.from({ length: columns }, (_, i) => [i, 0]), ...Array.from({ length: rows }, (_, j) => [columns, j]),
-    ...Array.from({ length: columns }, (_, i) => [columns - i, rows]), ...Array.from({ length: rows }, (_, j) => [0, rows - j])];
-  rim.forEach(([i, j], k) => {
-    const [i2, j2] = rim[(k + 1) % rim.length]!;
-    index.push(at(0, i!, j!), at(0, i2!, j2!), at(1, i!, j!), at(1, i!, j!), at(0, i2!, j2!), at(1, i2!, j2!));
+  const points = flat.map(([x, z], k) => {
+    const [u, v] = [us[k % columns]!, vs[Math.floor(k / columns)]!];
+    const rim = Math.min(1 - Math.abs(u), (1 - Math.abs(v)) * 0.5);
+    const ridge = (t: number) => Math.max(0, Math.sin(t)) ** 3;
+    const fold = 0.0042 * ridge(u * 5.1 + v * 1.9 + 0.6 * Math.sin(v * 2) + 0.7) + 0.0034 * ridge(v * 3.4 - u * 2.6 + 2.2) * Math.min(1, rim * 7);
+    const curl = 0.0035 * Math.max(0, 1 - rim * 9) ** 2 * (0.5 + 0.5 * Math.sin(u * 6 + v * 4));
+    return new Vector3(x, high[k]! + fold + curl, z);
   });
+  /** Metres of thread from the middle, one way and the other. */
+  const threads = points.map((_, k) => {
+    const [i, j] = [k % columns, Math.floor(k / columns)];
+    const [ci, cj] = [(columns - 1) / 2, (rows - 1) / 2];
+    let [a, b] = [0, 0];
+    for (let n = Math.min(i, ci); n < Math.max(i, ci); n++) a += points[at(n, j)]!.distanceTo(points[at(n + 1, j)]!);
+    for (let n = Math.min(j, cj); n < Math.max(j, cj); n++) b += points[at(i, n)]!.distanceTo(points[at(i, n + 1)]!);
+    return [Math.sign(i - ci) * a, Math.sign(j - cj) * b] as const;
+  });
+  const normals = points.map((_, k) => {
+    const [i, j] = [k % columns, Math.floor(k / columns)];
+    const slope = points[at(Math.min(columns - 1, i + 1), j)]!.clone().sub(points[at(Math.max(0, i - 1), j)]!);
+    return points[at(i, Math.min(rows - 1, j + 1))]!.clone().sub(points[at(i, Math.max(0, j - 1))]!).cross(slope).normalize();
+  });
+
+  const [position, normal, uv, index, red, open]: [number[], number[], number[], number[], boolean[], number[]] = [[], [], [], [], [], []];
+  const put = (p: Vector3, n: Vector3, a: number, b: number, isRed: boolean, light: number): number => {
+    position.push(p.x, p.y, p.z);
+    normal.push(n.x, n.y, n.z);
+    uv.push(a * FINE, b * FINE);
+    red.push(isRed);
+    open.push(light);
+    return red.length - 1;
+  };
+  const striped = (u: number) => STRIPES.some(([from, to]) => Math.abs(u) > from && Math.abs(u) < to);
+  const light = points.map(({ y }, k) => {
+    const [i, j] = [k % columns, Math.floor(k / columns)];
+    // Darker where its neighbours stand higher.
+    let sum = 0;
+    for (const [a, b] of [[-3, 0], [3, 0], [0, -2], [0, 2]]) sum += points[at(clamp(i + a!, 0, columns - 1), clamp(j + b!, 0, rows - 1))]!.y - y;
+    return clamp(0.97 - sum * 32, 0.55, 1);
+  });
+  for (let i = 0; i + 1 < columns; i++) {
+    const isRed = striped((us[i]! + us[i + 1]!) / 2);
+    // Of its own, so that no colour runs into the next.
+    const own = vs.map((_, j) => [0, 1].map((d) => {
+      const k = at(i + d, j);
+      return put(points[k]!, normals[k]!, ...threads[k]!, isRed, light[k]!);
+    }));
+    for (let j = 0; j + 1 < rows; j++) {
+      const [[a, b], [c, d]] = [own[j]! as [number, number], own[j + 1]! as [number, number]];
+      index.push(a, c, b, b, c, d);
+    }
+  }
+
+  // The hem: the edge turned in twice and sewn, thicker than the rest.
+  const rim = [
+    ...us.slice(0, -1).map((_, i) => at(i, 0)), ...vs.slice(0, -1).map((_, j) => at(columns - 1, j)),
+    ...us.slice(0, -1).map((_, i) => at(columns - 1 - i, rows - 1)), ...vs.slice(0, -1).map((_, j) => at(0, rows - 1 - j)),
+  ];
+  let run = 0;
+  const loops: number[][] = [];
+  for (let n = 0; n <= rim.length; n++) {
+    const k = rim[n % rim.length]!;
+    const [before, after] = [points[rim[(n + rim.length - 1) % rim.length]!]!, points[rim[(n + 1) % rim.length]!]!];
+    const here = points[k]!;
+    if (n > 0) run += here.distanceTo(points[rim[n - 1]!]!);
+    const way = after.clone().sub(before).normalize();
+    const up = normals[k]!.clone().addScaledVector(way, -normals[k]!.dot(way)).normalize();
+    const side = way.clone().cross(up);
+    const isRed = striped(us[k % columns]!);
+    loops.push(Array.from({ length: HEM.round + 1 }, (_, r) => {
+      const t = (r / HEM.round) * Math.PI * 2;
+      const [a, b] = [Math.cos(t), Math.sin(t)];
+      const p = here.clone().addScaledVector(side, a * HEM.wide).addScaledVector(up, b * HEM.high);
+      return put(p, side.clone().multiplyScalar(a / HEM.wide).addScaledVector(up, b / HEM.high).normalize(), run, (r / HEM.round) * 0.013, isRed, b < -0.3 ? 0.5 : 1);
+    }));
+  }
+  for (let n = 0; n < rim.length; n++) for (let r = 0; r < HEM.round; r++) {
+    const [a, b, c, d] = [loops[n]![r]!, loops[n]![r + 1]!, loops[n + 1]![r]!, loops[n + 1]![r + 1]!];
+    index.push(a, c, b, b, c, d);
+  }
+
   const shape = new BufferGeometry();
   shape.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  shape.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
   shape.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
   shape.setIndex(index);
-  shape.computeVertexNormals();
-  const stripes = (x: number) => Math.abs(Math.abs(x) - wide * 0.36) < 0.009 || Math.abs(Math.abs(x) - wide * 0.31) < 0.003;
+  let n = 0;
   const out = dressed(shape, {
     craft: 'weave', colour: 'rag_grey', grain: [1, 1],
-    mask: (x, _, z) => [0.95, 0, 0.35 + 0.3 * Math.sin(x * 60 + z * 35) ** 2, Math.max(0, 0.75 - Math.hypot(x + wide * 0.12, (z - 0.02) * 1.4) * 14)],
+    // Grey from many hands, and black where the last ones were wiped.
+    mask: (x, _, z) => [open[n++]!, 0, 0.22 + 0.2 * Math.sin(x * 41 + z * 27) ** 2, Math.max(0, 0.7 - Math.hypot(x + wide * 0.12, (z - 0.02) * 1.4) * 15)],
   });
   const mat = out.getAttribute('mat') as BufferAttribute;
-  for (let i = 0; i < mat.count; i++) if (stripes(position[i * 3]!)) mat.setY(i, colourIndex('rag_red'));
+  for (let i = 0; i < mat.count; i++) if (red[i]) mat.setY(i, colourIndex('rag_red'));
   return out;
 }
 
 export function fleckShape(): BufferGeometry {
-  return dressed(new IcosahedronGeometry(1, 0), { craft: 'rust', colour: 'rust_light', grain: [0.01, 0.01] });
+  const shape = dressed(new IcosahedronGeometry(1, 0), { craft: 'rust', colour: 'rust', grain: [0.01, 0.01] });
+  // Dark where it was the skin of the iron, and light where it has broken.
+  const mat = shape.getAttribute('mat') as BufferAttribute;
+  for (let i = 0; i < mat.count; i++) if (Math.floor(i / 3) % 3 === 0) mat.setY(i, colourIndex('rust_light'));
+  return shape;
 }
 
 /** The threaded end left standing in the engine when a nut has come off. */

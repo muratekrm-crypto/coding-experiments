@@ -63,6 +63,8 @@ export class LivingHand {
   closed = 0;
   /** 0 to 1: how much it mistrusts what it is reaching for. */
   wary = 0;
+  /** 0 to 1: how hard it holds on. The blood leaves the knuckles. Up to 2 when it does more than it can. */
+  tight = 0;
   /** Hours since midnight, for the watch. */
   hours = 9.6;
   /** Where the palm is, in the world: what the hand carries hangs on this. */
@@ -301,11 +303,11 @@ export class LivingHand {
 
   #colour(): void {
     const burnt = Math.max(...FINGERS.map((finger) => this.wear.hot[finger]));
-    const key = `${Math.round(burnt * 20)} ${Math.round(this.wear.cold * 20)}`;
+    const key = `${Math.round(burnt * 20)} ${Math.round(this.wear.cold * 20)} ${Math.round(this.tight * 20)}`;
     if (key !== this.#blush) {
       this.#blush = key;
       const { slots } = this.#model.pack;
-      this.#material.slots = { ...slots, ...skinSlots(this.#skinColour, this.wear.cold, burnt), cloth_a: this.#clothColour };
+      this.#material.slots = { ...slots, ...skinSlots(this.#skinColour, this.wear.cold, burnt, this.tight), cloth_a: this.#clothColour };
     }
     this.#material.grime = { oil: 0, soot: 0, dust: this.wear.dust * 0.5, wet: this.wear.wet };
   }

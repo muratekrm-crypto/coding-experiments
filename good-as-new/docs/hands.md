@@ -55,11 +55,14 @@ One looks past one's own arms at the thing one is working on, so they get as lit
 
 | Six bolts out and in again | Before | Now |
 |---|---|---|
-| hands and sleeves, on average | 15.9 % | about 9 % |
-| nineteen of twenty frames are under | 30 % | about 13 % |
-| frames over 15 % | 49 % | 1 to 2 %, single ones on the way to and from the tray, and when both hands work in a line |
-| the worst frame | 33 % | 18 % |
-| in front of the belt | 29 % | never |
+| hands and sleeves, on average | 15.9 % | 7.4 % |
+| nineteen of twenty frames are under | 30 % | 10.7 % |
+| frames over 15 % | 49 % | none |
+| the worst frame | 33 % | 12.5 % |
+| in front of the belt | 29 % | 0.6 % of the frames, in passing |
+| in front of the next bolt | | 2 % of the frames, in passing |
+
+With a finger on the belt or a hand on the alternator it is 7.3 % on average and 9.4 % at most.
 
 - **The nearer hand does it.** A bolt has a grip for the right hand, the left one, or both (`grips` in `bay.ts`). In this bay each has just one: `radiator_bolt_2` and `shield_screw_1` belong to the left hand, the other four to the right. Where a bolt has both, the hand that's working goes on, so a line doesn't change hands twice. Jobs without a tool are always the right hand's.
 - **A line that crosses the middle** changes hands once. As soon as the line has touched a bolt of the other side, that hand comes in from its own edge, with its own spanner of the right size, and waits two fingers above it. When the first hand's last bolt is out, the second one is on its bolt two frames later (one hand alone takes 16 to the next), and the first goes back to its edge.
@@ -67,13 +70,28 @@ One looks past one's own arms at the thing one is working on, so they get as lit
 - **The sleeve gets slimmer the nearer it comes to the eye.** Nobody notices, everybody sees more.
 - **A way passes over what is in between.** Before it sets out, a hand tries its way against the triangles of the bay and bows it up or aside as little as it takes, but never close to the eye (`#findRoom` in `limb.ts`).
 - **A hand with nothing to do** stays where it was for a moment, then rests low at its own edge.
-- The left hand is the right one in a mirror (`limb.ts`), until there is a real one.
+- The left arm does its sums in a mirror (`limb.ts`) and has a hand of its own, with a watch and the pale mark of a ring.
 
 - **They belong to the eye** (`presence.ts`). On the way in nothing is seen of them until 60 % of it, then both come up from below, each at its own edge, whatever they did last. On the way out they sink within the first fifth, before anybody could see where a sleeve ends. Whatever they still held is back where it belongs.
 
 ## Something heavy in the hand
 
 The fingers go round a part: each closes until it touches (`ROUND` in `part.ts`), the thumb on the near side, the others on the far one, and nothing is lifted before they are there. Its weight pulls the hand down two centimetres, turns the part a little in the grip and tips its heavy end forward. It is laid down on its ear, rolls over by a finger's width inside the hand, lies still, and only then do the fingers open.
+
+## The hands themselves
+
+`hands.wasm` has both: skin, sleeve, 21 bones each. `living.ts` is one of them: it breathes, its tendons and knuckles follow what it does, and it wears its `wear`: oil, soot, dust, what no soap gets out, heat, cold.
+
+- **Grips** are written as bends of joints (`grips.ts`) and closed round the real thing until skin meets it (`closing.ts`). That takes too long for a game, so the result is kept in `rounds.ts`, by the name of the grip and the thing. After a change to a grip or a bone: `node tools/hands/rounds.ts [name…]`. `holds.ts` has what the game uses of them, each with the place in the hand where the thing is.
+- **Blood** (`skin.ts`): a fist that pulls hard is pale at its knuckles, and past "tight" the rest of the hand flushes. `limb.hand.tight` goes from 0 to 2 for that.
+- **Dirt** (`dirt.ts`): every note of the work leaves something on the hand that did it. After two bolts one sees it at the finger tips, after an engine nearly everywhere.
+- **The cloth on the wing** (`wiping.ts`): a click on it wipes both hands in under two seconds. What was on them is on the cloth. As long as the alternator lies on it the click is for the alternator.
+
+## Hands somewhere else
+
+At the window the left hand turns the key and holds it against the starter, and pulls the knob of the lights. Before the car they take bottle, dish and cloth out of the way, the right one goes up to the bonnet, comes down with it and lies on it for a moment, or pushes it up from below.
+
+`hands.elsewhere.start(act)` does that (`elsewhere.ts`). An `Act` says which hand, from which dock (`stand`) and, each step, where it should be: `arm.puts({ where, at, part, back, hold, closed, shoulder, elbow, quick })`, all of it as the world counts, but for the shoulder, which is seen from the eye so that it stays out of the picture. A hand that has arrived goes along with whatever moves (`arm.left` is what is missing). When `step` says `false` it goes back to its pocket, and `follows(dock.at)` takes it away when its owner walks off. **Rules change when the hand is there**, never at the click: see `Switching` in `onebolt/switching.ts`, 40 lines that can be copied. Scripts still have `scene.use('key')`, at once and without a hand.
 
 ## One bolt, on paper and on the bench
 
@@ -103,6 +121,8 @@ All numbers with their reasons are in `feel.ts`. Nothing is played from a record
 | 1.1 to 1.4 | the bolt begins to move again *under* the load, the creak climbs, handle, hand and engine tremble. It takes a second at least and twice the way. **No pull goes further than 1.15 by itself, however long and hard it is:** what is beyond that takes another pull on a bolt that is tight already, and somebody who hangs on it for a second. The first strangers ruined a thread with one long pull and didn't know why |
 | 1.4 | it gives, all at once |
 
+**All of it can be seen without sound** (`SHOWS` in `feel.ts`, all of it in `#feel` of `work.ts`): the harder it gets, the higher shoulder and elbow come over the spanner. At 1 handle and hand stand still while the mouse goes on, two or three crumbs jump off the head, the knuckles are pale and the sleeve trembles. Past 1.1 the hand flushes, the spanner moves again and all of the arm goes after it.
+
 A **seized** bolt creeps before it cracks, and a pull that was broken off counts. A **tired thread** never gets hard: the bend stops growing while the ring goes on. That's the warning.
 
 ## Putting it into the game
@@ -110,13 +130,13 @@ A **seized** bolt creeps before it cracks, and a pull that was broken off counts
 `src/bench/hands.ts` is the whole of it in one file, with light, sound and cursor. What a scene has to do:
 
 ```ts
-const [bay, body, hand] = await Promise.all(['keklik_bay', 'keklik_body', 'hand_first'].map((name) => loadModel(`${base}assets/packs/${name}.wasm`)));
+const [bay, body, hands, things] = await Promise.all(['keklik_bay', 'keklik_body', 'hands', 'hand_first'].map((name) => loadModel(`${base}assets/packs/${name}.wasm`)));
 const machine = new CarMachine(game, 'aylin');                  // the car in your own game, already dispatched
 const player = new Player({ /* … */ docks: [DOCK], aim });      // DOCK from hands.ts is the place to lean in
-const hands = new Hands({ stage, packs: { bay, body, hand }, player, foley, machine });
-hands.practice = 0;                                             // bolts of this kind done so far, from your save
-loop.on('input', (dt) => { player.frame(dt); hands.frame(dt); });   // in this order: the hand answers in the same frame
-loop.on('sim', (dt) => hands.step(dt));                         // 1/60 s
+const both = new Hands({ stage, packs: { bay, body, hands, things }, player, foley, machine });   // `things` has the spanner
+both.practice = 0;                                             // bolts of this kind done so far, from your save
+loop.on('input', (dt) => { player.frame(dt); both.frame(dt); });   // in this order: the hand answers in the same frame
+loop.on('sim', (dt) => both.step(dt));                         // 1/60 s
 ```
 
 | The player | What happens |
@@ -125,10 +145,11 @@ loop.on('sim', (dt) => hands.step(dt));                         // 1/60 s
 | looks at it | without a finger a slack one hangs, one that is right is straight; a tight one trembles for a moment when it is let go |
 | undoes `alt_arm` and `alt_pivot` | they stay in while the belt pulls at them, and loose is enough to lever |
 | drags the alternator to the right, or left | levers it out, or lets it in, and an engine that runs meanwhile sounds like it (`car.lean`, up to 20 times a second). From a slack belt to a right one is about 50 pixels, in small steps |
-| leans on it while a bolt still holds it | it turns by a hair about that bolt: held by the lower one its top moves, held by the upper one its foot, by both hardly anything. Every bolt that holds creaks from its own place, more with the pull, its head gives a degree or two and crumbs fall from it, most of all from the seized one (`HELD` in `feel.ts`) |
+| leans on it while a bolt still holds it | it turns by a hair about that bolt: held by the lower one its top moves, held by the upper one its foot, by both hardly anything. Every bolt that holds creaks from its own place, its head gives with every jerk, and flakes of rust jump off it towards the eye, most of all from the seized one. After six tenths of a second the hand slips off, and takes hold again for a new pull (`HELD` in `feel.ts`) |
 | puts a bolt back in | it is run in to where the alternator still moves, and stays there however far that press pulls. A pull of its own makes it fast |
 | does both up | the belt stays as it was set |
 | takes a bolt out altogether | the alternator falls back, and stays there |
+| presses on the cloth | hands are wiped on it, `hands.wipes(ray)` says whether that is what a press would do |
 | presses on anything else | nothing, unless the scene says so in `onAct`: `hands.touch(hands.under(ray))` taps it with a finger, and it sounds like what it is |
 
 `tests/hands/job.test.ts` does exactly this job in a game with `belt_slack`: 35 mm before, 10.6 after.
@@ -137,7 +158,7 @@ loop.on('sim', (dt) => hands.step(dt));                         // 1/60 s
 - **`CarMachine` calls `game.drain()`** whenever it turns something, so what it heard is in `machine.said`. Drain your own news before `hands.step`, or read them there.
 - **Bolts are read from the game once**, when `Hands` is made. The belt and the alternator are read all the time, so another `car.break` on the same car is seen at once. If the game itself moves a bolt, set `bolt.thread.turn` of that one in `hands.work.bolts`.
 - **For scripts:** `hands.point('alt_arm')` is a place in the world for `hit`; `alt_arm+0.15` is fifteen centimetres further the way that undoes it, as the player sees it: that is what counts of a pull, however slanted the handle's way lies. `hands.work.notes` says what happened and when. `bench/hands.play.mjs` has the whole choreography to copy from.
-- `model.ts` is a loader for skinned packs of its own. When `src/world/render/model.ts` can do the same, it can go.
+- `src/hands/model.ts` is a loader for skinned packs of its own, from before `src/world/render/model.ts` could do the same. One of the two can go.
 
 Where to change things:
 

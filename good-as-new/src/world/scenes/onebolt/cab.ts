@@ -125,6 +125,13 @@ export class Cab {
     return new Vector3(...(name === 'key' ? KEY : KNOB));
   }
 
+  /** Where two fingers take hold of it, as it is now, and how far it is turned. */
+  held(name: Switch): { at: Vector3; turned: number } {
+    const [object, far] = name === 'key' ? [this.#key, 0.03] : [this.#knob, 0.021];
+    object.updateWorldMatrix(true, false);
+    return { at: object.localToWorld(new Vector3(0, 0, far)), turned: name === 'key' ? this.#turn : 0 };
+  }
+
   /** `key` and `lights` as the rules have them. */
   step(dt: number, { key: where, lights }: { key: keyof typeof TURNS; lights: boolean }, { lamps, shake }: Signals): void {
     // A key is a spring against a cam: quick, and stiffer towards the starter.

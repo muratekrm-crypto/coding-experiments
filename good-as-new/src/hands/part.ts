@@ -52,6 +52,8 @@ export class Alternator {
   /** How it stands on its pivot, in degrees, and how much it is being rocked on top of that. */
   readonly lean = new Wobble();
   readonly rock = new Wobble();
+  /** Nobody has a hand on it: it swings until it is tired of it. */
+  free = false;
   stands = 0;
   rocked = 0;
   /** What it is being rocked about, seen from its pivot: another bolt that still holds it. */
@@ -148,7 +150,8 @@ export class Alternator {
 
   step(dt: number): void {
     this.lean.step(dt, this.stands, 3.4, 0.42);
-    this.rock.step(dt, this.rocked, 8, 0.55);
+    if (this.free) this.rock.step(dt, this.rocked, ...PART.swings);
+    else this.rock.step(dt, this.rocked, 8, 0.55);
     this.#show();
   }
 
@@ -201,10 +204,11 @@ export class Alternator {
     object.position.copy(BODY).applyQuaternion(object.quaternion).negate().add(middle);
   }
 
-  /** A hand that has gone round it. The way it was turned when it touched the cloth is the way the hand stays. */
-  hold(into: Goal, stays: Quaternion | null = null): void {
+  /** A hand that has gone round it, or has slipped round it by so many degrees. The way it was turned when it touched the cloth is the way the hand stays. */
+  hold(into: Goal, stays: Quaternion | null = null, slipped = 0): void {
     const { at, turned } = this.#held();
     if (stays !== null) turned.copy(stays);
+    if (slipped !== 0) turned.multiply(new Quaternion().setFromAxisAngle(Z, slipped * DEGREE));
     const over = this.place === 'on' ? 0 : clamp((-1.42 - at.z) / 0.35, 0, 1);
     leanBy([0, 1, 2].map((i) => mix(LEANS.car.lean[i]!, LEANS.cloth.lean[i]!, over)) as [number, number, number], into.lean);
     into.elbow = mix(LEANS.car.elbow, LEANS.cloth.elbow, over);
