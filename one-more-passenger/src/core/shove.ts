@@ -101,7 +101,7 @@ export function stepHand(w: World, bus: Bus, dt: number): void {
   h.reach = Math.max(0, late);
   if (late > 0 || h.opening === null || bus.phase !== 'board') return;
   h.held += Math.min(dt, -late);
-  if ((!h.down && h.held >= H.least) || h.held >= H.tired) release(w, bus);
+  if ((!h.down && h.held >= H.least) || h.held >= w.live(bus).tired) release(w, bus);
 }
 
 /** The shove that letting go now would make. */
@@ -115,16 +115,46 @@ function pushOf(w: World, bus: Bus): Push {
   // With more hands the next in line go in along with them. Into full lungs only the first gets through, and the others bounce back;
   // but whoever hangs on to somebody comes in with them, whatever it costs.
   const along = bus.queue.filter((p) => !stays(w, bus, p)).slice(0, chain + Math.round((sheet.hands - 1) * moment.quality)).filter((p) => !heldBack(w, bus, p));
-  return { by: 'you', parties: [party, ...along], opening: opening!, phase, charge: chargeOf(w, bus), held, rough: 1, ...moment };
+  return bitten(w, bus, { by: 'you', parties: [party, ...along], opening: opening!, phase, charge: chargeOf(w, bus), held, rough: 1, ...moment });
+}
+
+/** Of a giant only so much goes in as this shove is good for. Nobody at all: `parties` is empty. */
+function bitten(w: World, bus: Bus, push: Push): Push {
+  for (const act of w.acts) {
+    const heads = act.bite?.(w, w.layer(act), bus, push);
+    if (heads !== undefined) return { ...push, parties: heads > 0 ? [part(push.parties[0]!, heads)] : [] };
+  }
+  return push;
+}
+
+/** So many of them, with their share of the room and the fare. */
+export function part(party: Party, heads: number): Party {
+  if (heads >= party.people) return party;
+  const share = heads / party.people;
+  return { ...party, people: heads, load: party.load * share, fare: party.fare * share };
 }
 
 function release(w: World, bus: Bus): void {
   const { sheet, fill } = w.live(bus);
   const push = pushOf(w, bus);
+  const { party } = bus.hand!;
+  const [first] = push.parties;
   bus.hand = null;
   bus.queue = bus.queue.filter((p) => !push.parties.includes(p));
-  const grade = goIn(w, bus, push);
-  bus.next = ((grade === 'perfect' ? H.flow : H.step) + H.stuck * (1 - push.quality) * (0.2 + 0.8 * fill)) / sheet.pace;
+  if (first !== party) {
+    // The rest of a giant stays in the door, and is itself. What has gone in is somebody new.
+    bus.queue.unshift(part(party, party.people - (first?.people ?? 0)));
+    if (!first) {
+      bus.next = H.step / sheet.pace;
+      for (const act of w.acts) act.bounced?.(w, w.layer(act), bus, push);
+      return refill(w, bus);
+    }
+    first.id = w.state.nextId++;
+  }
+  const { grade, quality: felt } = goIn(w, bus, push);
+  // For a giant the rule of the place knows better than the breath what was good.
+  const quality = first === party ? push.quality : felt;
+  bus.next = ((grade === 'perfect' ? H.flow : H.step) + H.stuck * (1 - quality) * (0.2 + 0.8 * fill)) / sheet.pace;
   refill(w, bus);
 }
 
@@ -134,6 +164,7 @@ export function riskOf(w: World, bus: Bus): number {
   if (!bus.hand || bus.hand.opening === null) return strain;
   const { load, crowd, sheet } = w.live(bus);
   const push = pushOf(w, bus);
+  if (push.parties.length === 0) return strain - leanOf(w, bus);
   let more = room(push.parties);
   for (const act of w.acts) more += act.drags?.(w, w.layer(act), bus, push) ?? 0;
   return strain - leanOf(w, bus) + tryOut(w, bus, push).shock + pressure((load + more) / sheet.room) - crowd;
@@ -164,11 +195,17 @@ export function tightness(w: World, bus: Bus, opening: string): number {
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+/** The same shove as all effects in force have changed it. */
+export function judged(w: World, bus: Bus, plan: Push): Push {
+  const push = { ...plan };
+  for (const x of w.live(bus).effects) x.rule.judge?.(x.effect, x, w, bus, push);
+  return push;
+}
+
 /** How a shove goes. Changes nothing, so it can be asked beforehand. */
 function tryOut(w: World, bus: Bus, plan: Push): Push & { grade: Grade; shock: number } {
-  const { sheet, fill, effects } = w.live(bus);
-  const push = { ...plan };
-  for (const x of effects) x.rule.judge?.(x.effect, x, w, bus, push);
+  const { sheet, fill } = w.live(bus);
+  const push = judged(w, bus, plan);
   const grade = push.best && push.charge >= H.perfect ? 'perfect' : push.quality >= 0.5 ? 'good' : 'dull';
 
   const S = FEEL.strain;
@@ -179,7 +216,7 @@ function tryOut(w: World, bus: Bus, plan: Push): Push & { grade: Grade; shock: n
   return { ...push, grade, shock: (S.shove + S.shoveFull * fill) * moment * hold * place * kinds * push.rough * sheet.shock };
 }
 
-function goIn(w: World, bus: Bus, push: Push): Grade {
+export function goIn(w: World, bus: Bus, push: Push): Shove {
   const { state } = w;
   const { trip } = bus;
   const { by, parties, opening, phase, charge, quality, grade, shock } = tryOut(w, bus, push);
@@ -213,5 +250,5 @@ function goIn(w: World, bus: Bus, push: Push): Grade {
   setOff(w, bus, shove);
   for (const act of w.acts) act.shoved?.(w, w.layer(act), bus, shove);
   countHeads(w, bus);
-  return grade;
+  return shove;
 }

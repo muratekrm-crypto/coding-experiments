@@ -6,7 +6,7 @@ import { clamp, lerp, VOICE_SR } from './dsp.ts';
 import * as groups from './groups.ts';
 import { CALLS, CONDUCTORS, type Call } from './groups.ts';
 import { CHARACTERS, flowOf, pfft, SIZES, Teller, type Character } from './pfft.ts';
-import { Desk, type Where } from './desk.ts';
+import { Desk, spotOf, type Where } from './desk.ts';
 import { note } from './timing.ts';
 
 export type { Call } from './groups.ts';
@@ -81,7 +81,7 @@ export class DoughSounds extends Desk {
     const { audio } = this;
     if (!audio.on) return null;
     this.shot('pat', MIX.pat + lerp(-5, 1, clamp(p.pressure)), p, { rate: lerp(1.12, 0.9, clamp(p.pressure)), rank: 5 });
-    return this.hold(new Knead(audio, p, p.inside ?? false));
+    return this.hold(new Knead(audio, p, spotOf(p)));
   }
 
   /** A pocket of air under the hand, for as long as it is being pushed. `release(true)` when it is out. Null without sound. */
@@ -89,7 +89,7 @@ export class DoughSounds extends Desk {
     const { audio } = this;
     if (!audio.on) return null;
     this.shot('dab', MIX.dab, p, { rate: lerp(1.3, 0.75, clamp(p.size ?? 0.4)), rank: 4 });
-    return this.hold(new Bubble(audio, p, p.inside ?? false));
+    return this.hold(new Bubble(audio, p, spotOf(p)));
   }
 
   /** Air is caught: gulp. `size` 0..1. */

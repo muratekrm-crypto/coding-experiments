@@ -104,6 +104,8 @@ export interface Cue {
   run(t: number): void;
   /** Takes it back; called only before `t`. Without it, the cue is simply run again after `retract`. */
   undo?(): void;
+  /** On which level it is heard (Act III), if not in the street. */
+  level?: number;
 }
 interface Sent {
   cue: Cue;
@@ -167,6 +169,14 @@ export class Timeline {
     this.take(now);
     // What is left has been struck since the last frame; there is nothing to take back, and after an `end` nobody would sweep it up.
     this.sent = [];
+  }
+
+  /** The same for the bands on `level` and deeper alone. None of them has knobs that would have to be turned back. */
+  clearLevel(now: number, level: number): void {
+    const theirs = (c: Cue): boolean => (c.level ?? 0) >= level;
+    this.waiting = this.waiting.filter((c) => !theirs(c));
+    for (const s of this.sent) if (theirs(s.cue) && s.t >= now) s.cue.undo?.();
+    this.sent = this.sent.filter((s) => !theirs(s.cue));
   }
 
   private send(cue: Cue, t: number): void {

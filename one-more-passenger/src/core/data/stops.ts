@@ -7,7 +7,7 @@ import type { KindDef, MoodDef } from '../content.ts';
 export const MOODS = [
   {
     // The street behind the bus wants to get through. Goodwill melts with every honk.
-    id: 'traffic', name: 'HONK! HONK!', about: 'Leave soon for a big tip',
+    id: 'traffic', name: 'HONK! HONK!', about: 'Leave soon for a big tip', until: { act: 'city' },
     effects: [{ type: 'hurry', share: 3.4, keep: 0.6, every: 2, beat: 3, shock: 0.03 }],
   },
   {
@@ -17,7 +17,7 @@ export const MOODS = [
   },
   {
     // Exactly so many are to be in the picture.
-    id: 'photo', name: 'SAY CHEESE!', about: 'Leave with exactly that many',
+    id: 'photo', name: 'SAY CHEESE!', about: 'Leave with exactly that many', until: { act: 'city' },
     effects: [{ type: 'exactly', from: 0.45, to: 0.92, share: 1.9 }],
   },
   {
@@ -27,7 +27,7 @@ export const MOODS = [
   },
   {
     // Another dolmuş fills up, faster and faster. Its people come over if yours is fuller: now, by a nose, or later, if you keep ahead?
-    id: 'rival', name: 'THE COMPETITION', about: 'Leave first, and fuller',
+    id: 'rival', name: 'THE COMPETITION', about: 'Leave first, and fuller', until: { act: 'city' },
     effects: [{ type: 'rival', from: 0, to: 0.8, bars: 9, pace: 1.8, fares: 1.6 }],
   },
   {
@@ -37,7 +37,7 @@ export const MOODS = [
   },
   {
     // Double or nothing, again and again.
-    id: 'uncle', name: 'WANNA BET?', about: 'Fuller doubles it. No scream!',
+    id: 'uncle', name: 'WANNA BET?', about: 'Fuller doubles it. No scream!', until: { act: 'city' },
     effects: [{ type: 'double', marks: [0.72, 0.84, 0.94, 1.03], share: 2.3 }],
   },
   {
@@ -47,7 +47,7 @@ export const MOODS = [
   },
   {
     // The guests pin gold on her as long as she waits. She takes a lot of room. The band plays, and everybody sings.
-    id: 'wedding', name: 'THE WEDDING', about: 'Save the bride for last',
+    id: 'wedding', name: 'THE WEDDING', about: 'Save the bride for last', until: { act: 'city' },
     effects: [{ type: 'bride', kind: 'bride', guests: 12, share: 1.5 }, { type: 'mod', stat: 'tempo', times: 1.06 }, { type: 'mod', stat: 'exhale', times: 1.15 }],
   },
   {

@@ -1,4 +1,6 @@
+import { smallness } from '../depth.ts';
 import type { AudioEngine } from '../engine.ts';
+import type { TakeName } from './bank.ts';
 import { clamp } from './dsp.ts';
 import { SPEAKER_IDS, type SpeakerId } from './voice.ts';
 
@@ -12,14 +14,34 @@ export interface Where {
   gain?: number;
   /** In here with you, so `muffle` leaves it alone. */
   inside?: boolean;
+  /**
+   * Act III: the bus it belongs to, as `level` in the events of the core. 0 (default) = the big one, 1 = the one in it, 2 = the one in that.
+   * The deeper, the smaller it sounds; how near or far follows from `Sfx.dive`.
+   */
+  level?: number;
 }
+export const spotOf = (w: Where): { inside?: boolean; level?: number } => ({ inside: w.inside, level: w.level });
+
+/** Money, bells and brass keep their notes on every level, or they would leave the key of the band. */
+const TUNED: ReadonlySet<TakeName> = new Set<TakeName>(['coin', 'chime', 'brassShort', 'brassLong', 'pipe', 'popPerfect', 'tine', 'twang', 'dong', 'ting']);
 
 /** What all recipes for sounds are cooked with. */
 export class Desk {
   constructor(protected readonly audio: AudioEngine) {}
 
   protected shot(take: Parameters<AudioEngine['play']>[0]['take'], gain: number, w: Where, more: Partial<Parameters<AudioEngine['play']>[0]> = {}): ReturnType<AudioEngine['play']> {
-    return this.audio.play({ take, x: w.x, delay: w.delay, inside: w.inside, ...more, gain: gain + (w.gain ?? 0) });
+    const small = w.level && !TUNED.has(take) ? { rate: (more.rate ?? 1) * smallness(w.level) } : undefined;
+    return this.audio.play({ take, x: w.x, delay: w.delay, inside: w.inside, level: w.level, ...more, ...small, gain: gain + (w.gain ?? 0) });
+  }
+
+  /**
+   * For what the whole hull of a bus does: groan, sigh, hiccup. From outside it is a sound like others; whoever is in there has it all round
+   * them and not behind a wall.
+   */
+  protected hullShot(take: TakeName, gain: number, w: Where, more: Partial<Parameters<AudioEngine['play']>[0]> = {}): ReturnType<AudioEngine['play']> {
+    const { level = 0 } = w;
+    if (this.audio.depth < level + 0.5) return this.shot(take, gain, w, more);
+    return this.shot(take, gain, { ...w, level: undefined, inside: true, x: 960 + ((w.x ?? 960) - 960) * 0.5 }, { dull: 1500, ...more, rate: (more.rate ?? 1) * smallness(level) });
   }
 
   /**
@@ -28,7 +50,7 @@ export class Desk {
    */
   protected window(take: Parameters<AudioEngine['play']>[0]['take'], gain: number, w: Where, more: { i: number; rate: number }): void {
     const m = this.audio.muffling;
-    if (m > 0.05 && !w.inside) this.shot(take, gain - 15 - 8 * (1 - m), { ...w, inside: true }, { ...more, vary: 0, rank: 1, dull: 1900 });
+    if (m > 0.05 && !w.inside && !w.level) this.shot(take, gain - 15 - 8 * (1 - m), { ...w, inside: true }, { ...more, vary: 0, rank: 1, dull: 1900 });
   }
 
   /** A take of the wished tightness; `wander` allows a neighbour, so that it does not repeat. */

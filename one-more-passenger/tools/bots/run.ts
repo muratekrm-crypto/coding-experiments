@@ -26,6 +26,10 @@ export interface TripLog {
   loads: number;
   helped: number;
   pops: number;
+  /** Act IV: giants, or parts of them, that were folded; how often the apprentices called; and how many were outside again after the burst. */
+  giants: number;
+  jams: number;
+  lost: number;
   people: number;
   fill: number;
   cram: number;
@@ -62,17 +66,19 @@ export interface Run {
   packed: { seconds: number; shoves: number; cram: number }[];
   /** New kinds and parts that behave, milestones too. */
   news: { what: string; id: string; at: number }[];
+  /** Act IV: when they came to each district. */
+  districts: { id: string; at: number }[];
   refused: number;
 }
 
 /** Nothing but more room or more money. */
-export const plain = (effects: readonly Effect[]): boolean => effects.every((e) => e.type === 'mod' && (e.stat === 'fare' || e.stat === 'room') && e.with === undefined);
+export const plain = (effects: readonly Effect[]): boolean => effects.every((e) => e.type === 'space' || e.type === 'bite' || (e.type === 'mod' && (e.stat === 'fare' || e.stat === 'room') && e.with === undefined));
 
 /** Before the first one, or before the first of the acts that are asked for. */
 export type Start = { save: string } | null;
 
 /** Evenings that got as far as the beginning of an act, all by the average player. */
-const EVENINGS: Readonly<Record<number, readonly string[]>> = { 2: ['v2-at-100'], 3: ['v3-at-2000', 'v3-at-2000-b', 'v3-at-2000-c'] };
+const EVENINGS: Readonly<Record<number, readonly string[]>> = { 2: ['v2-at-100'], 3: ['v3-at-2000', 'v3-at-2000-b', 'v3-at-2000-c'], 4: ['v4-at-50000', 'v4-at-50000-b', 'v4-at-50000-c'] };
 export function evening(act: number, seed: number): Start {
   const all = EVENINGS[act];
   return all ? { save: readFileSync(`src/core/save/old/${all[(seed - 1) % all.length]}.txt`, 'utf8') } : null;
@@ -116,8 +122,8 @@ function loaded(save: string): Game {
 function follow(game: Game, bot: string, seed: number, act: number): { run: Run; off: () => void } {
   const begin = game.state.time;
   const now = (): number => game.state.time - begin;
-  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, packed: [], news: [], refused: 0 };
-  const none = { shoves: 0, perfect: 0, dull: 0, strokes: 0, pffts: 0, crew: 0, dives: 0, inside: 0, inner: 0, loads: 0, helped: 0, pops: 0, streak: 0, laughs: 0, atOnce: 0 };
+  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, packed: [], news: [], districts: [], refused: 0 };
+  const none = { shoves: 0, perfect: 0, dull: 0, strokes: 0, pffts: 0, crew: 0, dives: 0, inside: 0, inner: 0, loads: 0, helped: 0, pops: 0, giants: 0, jams: 0, lost: 0, streak: 0, laughs: 0, atOnce: 0 };
   let from = 0;
   let count = { ...none };
   let [choice, fill, air, share] = [0, 0, 0, 1];
@@ -173,8 +179,10 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
         count.atOnce += e.receipt.tips;
         if (e.by !== 'you') return void count.helped++;
         count.loads++;
-        const { at, shoves } = door[e.level]!;
-        return void log.packed.push({ seconds: now() - at, shoves, cram: e.receipt.cram });
+        // A door that was open before the act began has not been watched.
+        const since = door[e.level];
+        if (since) log.packed.push({ seconds: now() - since.at, shoves: since.shoves, cram: e.receipt.cram });
+        return;
       }
       case 'folded':
         count.atOnce += e.coins;
@@ -183,6 +191,16 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
         if (e.level > 0) return void count.pops++;
         count.strokes = game.state.bus.trip.strokes;
         return over({ burst: true, people: e.people, salvage: e.coins, coins: e.coins, laughs: 0 });
+      case 'swallowed':
+        count.giants++;
+        count.atOnce += e.coins;
+        return;
+      case 'jam':
+        return void count.jams++;
+      case 'spatOut':
+        return void (count.lost += e.people - e.back);
+      case 'district':
+        return void log.districts.push({ id: e.district, at: now() });
       case 'haggled':
         share = e.share;
         return;
@@ -195,7 +213,8 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
       case 'milestone':
         return void log.milestones.push({ id: e.id, at: now() });
       case 'news':
-        if (e.what === 'first' || e.what === 'done') return;
+        // One more ferry is not news, and an empty district is the end of some.
+        if (['first', 'done', 'giant', 'emptied'].includes(e.what)) return;
         if (e.what !== 'part' || !plain(game.book.parts.get(e.id)!.effects)) log.news.push({ what: e.what, id: e.id, at: now() });
     }
   };

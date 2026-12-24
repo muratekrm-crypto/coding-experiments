@@ -1,4 +1,5 @@
 import { hash, Rng } from '../engine/rng.ts';
+import { DEEPEST, OPEN, veil } from './depth.ts';
 import { Bank, type TakeName } from './sfx/bank.ts';
 import { clamp, dB, Noise } from './sfx/dsp.ts';
 import { HICAZ, newBreath, TimeLock, until, type Breath, type Tuning } from './sfx/timing.ts';
@@ -31,8 +32,10 @@ export interface Shot {
   delay?: number;
   /** Place on the screen in design units, 0..1920. Default: the middle. */
   x?: number;
-  /** In here with you: `muffle` leaves it alone. */
+  /** In here with you: neither `muffle` nor `dive` touch it. */
   inside?: boolean;
+  /** Act III: which bus it belongs to, 0 = the big one. How it sounds then follows from `dive`. Default 0. */
+  level?: number;
   /** Low-pass in Hz. */
   dull?: number;
   /** Cut after this many seconds, with a short fade. */
@@ -69,6 +72,25 @@ interface Strip {
   ducked: number;
 }
 
+/** One bus of the desk on a level inside: colour → veil → wide and narrow → dry (no echo: everything in there is soft). */
+interface Place {
+  input: GainNode;
+  veil: BiquadFilterNode;
+  wide: GainNode;
+  narrow: GainNode;
+}
+/** What is added for Act III when it is first asked for; until then not one node of it is there. */
+interface Depths {
+  /** By bus: the middle of the street, for when it is far away. */
+  narrow: Record<Heard, GainNode>;
+  /** By bus: past the echo. */
+  dry: Record<Heard, { duck: GainNode; volume: GainNode }>;
+  /** By level (1, 2) and bus. */
+  places: Record<Heard, Place>[];
+}
+type Heard = 'effects' | 'crowd' | 'music';
+const HEARD: readonly Heard[] = ['effects', 'crowd', 'music'];
+
 export interface AudioOpts {
   seed?: number;
   /** For rendering to a file: an OfflineAudioContext. No gesture is needed then. */
@@ -89,6 +111,8 @@ const RANGE = 4;
  * Everything audible goes through here.
  *
  *   shots, loops → bus (outside: muffle) → duck → volume → [pause] → compressor → rounding of peaks → master volume
+ *
+ * In Act III there are three worlds at once, one inside the other: `dive(depth)` says where the ear is, `level` where a sound is.
  *
  * The browser gives sound only after the player's first click or key, so `ctx` is null until then; calls before that do nothing.
  * Takes are made meanwhile. No worklets: a strict CSP refuses them, blob: included.
@@ -125,6 +149,9 @@ export class AudioEngine {
   private pausedBand = 0;
   private hidden = false;
   private muffled = 0;
+  private deep = 0;
+  private depths: Depths | null = null;
+  private awake: ConstantSourceNode | null = null;
   private fixedNodes = 0;
   /** Loops add their nodes here, for `stats`. */
   loopNodes = 0;
@@ -206,6 +233,7 @@ export class AudioEngine {
     if (this.ctx && !this.offline) (this.ctx as AudioContext).close().catch(() => {});
     this.ctx = null;
     this.strips = null;
+    this.depths = null;
     this.voices.clear();
   }
 
@@ -269,9 +297,10 @@ export class AudioEngine {
 
   // Mixing desk
 
-  /** Where to plug in your own nodes. `inside` is not muffled. */
-  input(bus: BusId, inside = false): AudioNode {
+  /** Where to plug in your own nodes. `inside` is not muffled. `level` as for `play`. */
+  input(bus: BusId, inside = false, level = 0): AudioNode {
     if (!this.strips) throw new Error('AudioEngine.input: sound has not started; use onStart');
+    if (level > 0 && !inside && bus !== 'ui') return this.dig().places[Math.min(DEEPEST, Math.round(level)) - 1]![bus].input;
     return inside ? this.strips[bus].inside : this.strips[bus].outside;
   }
 
@@ -283,8 +312,9 @@ export class AudioEngine {
   setVolume(id: VolumeId, v: number): void {
     this.volumes[id] = clamp(v, 0, 1.3);
     if (!this.ctx) return;
-    const node = id === 'master' ? this.out! : this.strips![id].volume;
-    node.gain.setTargetAtTime(this.volumes[id] ** 1.7, this.now, 0.02);
+    const nodes = id === 'master' ? [this.out!] : [this.strips![id].volume];
+    if (this.depths && id !== 'master' && id !== 'ui') nodes.push(this.depths.dry[id].volume);
+    for (const node of nodes) node.gain.setTargetAtTime(this.volumes[id] ** 1.7, this.now, 0.02);
   }
 
   /** Makes room: lowers a bus by `db` (negative) for `hold` seconds. Several at once do not add up; the deepest counts. */
@@ -302,13 +332,51 @@ export class AudioEngine {
     if (this.strips) for (const id of BUSES) this.applyMuffle(id);
   }
 
+  /** How much of the street is shut out, 0..1. */
   get muffling(): number {
-    return this.muffled;
+    return Math.max(this.muffled, Math.min(1, this.deep));
+  }
+
+  /**
+   * Act III: where the ear is. 0 = in the street, 1 = in the belly, 2 = in the belly of the bus in there, and everything between. Call it
+   * every frame with where the camera is; it may turn round at any point. `Sfx.dive` does it for you and adds the sound of the way.
+   */
+  dive(depth: number): void {
+    const d = clamp(depth, 0, DEEPEST);
+    if (d === this.deep) return;
+    this.deep = d;
+    if (!this.strips) return;
+    this.dig();
+    for (const id of HEARD) {
+      this.applyMuffle(id);
+      this.applyVeil(id);
+    }
+  }
+
+  get depth(): number {
+    return this.deep;
+  }
+
+  /** The two levels inside, for whom `veil` says what stands between them and the ear. */
+  private applyVeil(id: Heard): void {
+    this.depths!.places.forEach((p, k) => {
+      const v = veil(id, k + 1, this.deep), now = this.now;
+      p[id].veil.frequency.setTargetAtTime(Math.min(v.hz, this.ctx!.sampleRate / 2), now, NEAR);
+      p[id].wide.gain.setTargetAtTime(v.gain * v.width, now, NEAR);
+      p[id].narrow.gain.setTargetAtTime(v.gain * (1 - v.width), now, NEAR);
+    });
   }
 
   private applyMuffle(id: BusId): void {
     if (id === 'ui') return;
     const s = this.strips![id], top = Math.min(20000, this.ctx!.sampleRate / 2);
+    if (this.depths) {
+      const v = veil(id, 0, this.deep), shut = top * (380 / top) ** this.muffled ** 0.6, g = v.gain * (1 - 0.62 * this.muffled), now = this.now;
+      s.muffle.frequency.setTargetAtTime(Math.min(shut, v.hz), now, NEAR);
+      s.hush.gain.setTargetAtTime(g * v.width, now, NEAR);
+      this.depths.narrow[id].gain.setTargetAtTime(g * (1 - v.width), now, NEAR);
+      return;
+    }
     s.muffle.frequency.setTargetAtTime(top * (380 / top) ** this.muffled ** 0.6, this.now, 0.06);
     s.hush.gain.setTargetAtTime(1 - 0.62 * this.muffled, this.now, 0.06);
   }
@@ -319,6 +387,7 @@ export class AudioEngine {
     const g = s.ducks.reduce((m, d) => Math.min(m, d.gain), 1);
     if (g === s.ducked) return;
     s.duck.gain.setTargetAtTime(g, now, g < s.ducked ? 0.018 : 0.22);
+    if (this.depths && id !== 'ui') this.depths.dry[id].duck.gain.setTargetAtTime(g, now, g < s.ducked ? 0.018 : 0.22);
     s.ducked = g;
   }
 
@@ -333,7 +402,11 @@ export class AudioEngine {
   play(s: Shot): Voice | null {
     const ctx = this.ctx;
     if (!ctx || !this.on) return null;
-    const { rank = 1, delay = 0, vary = 1 } = s;
+    const { delay = 0, vary = 1 } = s;
+    const away = s.inside || s.bus === 'ui' ? 0 : (s.level ?? 0) - this.deep;
+    // Two walls in, a pin has dropped. And what is on another level gives way to what is on this one.
+    if (away > 1.6) return null;
+    const rank = (s.rank ?? 1) - 3 * Math.min(1, Math.abs(away));
     const now = this.now;
     if (!this.makeRoom(s, rank, now)) return null;
     const r = this.rng;
@@ -348,7 +421,7 @@ export class AudioEngine {
     nodes.push(amp);
     if (s.x !== undefined) nodes.push(new StereoPannerNode(ctx, { pan: this.pan(s.x) }));
     for (let k = 1; k < nodes.length; k++) nodes[k - 1]!.connect(nodes[k]!);
-    nodes[nodes.length - 1]!.connect(this.input(s.bus ?? 'effects', s.inside));
+    nodes[nodes.length - 1]!.connect(this.input(s.bus ?? 'effects', s.inside, s.level));
     const start = now + delay;
     const length = Math.min(buffer.duration / rate, s.cut === undefined ? Infinity : s.cut + 0.08);
     src.start(delay > 0 ? start : 0);
@@ -473,14 +546,54 @@ export class AudioEngine {
     this.strips = { effects: strip('effects'), crowd: strip('crowd'), music: strip('music'), ui: strip('ui') };
     // Chromium lets a node without sound sleep, and starts a fade that was asked for meanwhile only when the next sound arrives:
     // the first shove after a dive would come through unmuffled. A silent source keeps the desk awake.
-    const awake = new ConstantSourceNode(ctx, { offset: 0 });
+    const awake = (this.awake = new ConstantSourceNode(ctx, { offset: 0 }));
     for (const id of BUSES) for (const input of [this.strips[id].outside, this.strips[id].inside]) awake.connect(input);
     awake.start();
     this.fixedNodes = 9 + BUSES.length * 7;
-    if (this.muffled > 0) for (const id of BUSES) this.applyMuffle(id);
+    if (this.deep > 0) this.dig();
+    if (this.muffled > 0 || this.deep > 0) for (const id of BUSES) this.applyMuffle(id);
     for (const fn of this.starters.splice(0)) fn(ctx);
   }
+
+  /** Makes room for Act III beside what is there. Nothing that exists is moved, so nothing can click. */
+  private dig(): Depths {
+    if (this.depths) return this.depths;
+    const ctx = this.ctx!, strips = this.strips!, top = Math.min(OPEN, ctx.sampleRate / 2);
+    // One channel: what comes in from both sides goes out in the middle.
+    const middle = (gain = 0): GainNode => new GainNode(ctx, { gain, channelCount: 1, channelCountMode: 'explicit' });
+    const by = <T>(make: (id: Heard) => T): Record<Heard, T> => ({ effects: make('effects'), crowd: make('crowd'), music: make('music') });
+    const narrow = by((id) => {
+      const g = middle();
+      strips[id].muffle.connect(g).connect(strips[id].duck);
+      return g;
+    });
+    const dry = by((id) => {
+      const d = { duck: new GainNode(ctx, { gain: strips[id].ducked }), volume: new GainNode(ctx, { gain: this.volumes[id] ** 1.7 }) };
+      d.duck.connect(d.volume).connect(id === 'music' ? this.band! : this.world!);
+      return d;
+    });
+    const places = [1, 2].map((level) => by((id): Place => {
+      const v = veil(id, level, this.deep), input = new GainNode(ctx, { gain: NEARBY });
+      // Plush swallows the edge of everything; and a toy has no belly.
+      const colour = level === 1 ? new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 5000, gain: -5 }) : new BiquadFilterNode(ctx, { type: 'highpass', frequency: 300, Q: 0 });
+      const p: Place = {
+        input, veil: new BiquadFilterNode(ctx, { type: 'lowpass', frequency: Math.min(v.hz, top), Q: -3 }), wide: new GainNode(ctx, { gain: v.gain * v.width }), narrow: middle(v.gain * (1 - v.width)),
+      };
+      input.connect(colour).connect(p.veil);
+      p.veil.connect(p.wide).connect(dry[id].duck);
+      p.veil.connect(p.narrow).connect(dry[id].duck);
+      this.awake!.connect(input);
+      return p;
+    }));
+    this.fixedNodes += 3 + 6 + 6 * 5;
+    return (this.depths = { narrow, dry, places });
+  }
 }
+
+/** Seconds in which the desk follows the ear: quick enough to belong to the picture, slow enough that no frame can be heard. */
+const NEAR = 0.028;
+/** What the missing echo leaves room for. */
+const NEARBY = 1.12;
 
 /** Straight up to 0.7, then bends and never reaches 1. */
 function rounding(): Float32Array<ArrayBuffer> {

@@ -108,11 +108,14 @@ export interface Condition {
   part?: string;
   /** This act has begun. */
   act?: string;
+  /** Act IV: everybody who lives in this district is aboard. */
+  empty?: string;
 }
 
 export function meets(s: GameState, c: Condition = {}): boolean {
   return (
     s.best >= (c.best ?? 0) && s.stats.trips >= (c.trips ?? 0) && s.stats.bursts >= (c.bursts ?? 0) && s.stats.earned >= (c.earned ?? 0) &&
-    s.stats.longestStreak >= (c.streak ?? 0) && (c.part === undefined || (s.parts[c.part] ?? 0) > 0) && (c.act === undefined || c.act in s.layers)
+    s.stats.longestStreak >= (c.streak ?? 0) && (c.part === undefined || (s.parts[c.part] ?? 0) > 0) && (c.act === undefined || c.act in s.layers) &&
+    (c.empty === undefined || ((s.layers['city'] as { done?: readonly string[] } | undefined)?.done?.includes(c.empty) ?? false))
   );
 }

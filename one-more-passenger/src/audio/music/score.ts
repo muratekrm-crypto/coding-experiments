@@ -40,6 +40,8 @@ export interface Note {
   /** Steps of the mode above the tonic; negative below. Ignored for strums. */
   step: number;
   acc: -1 | 0 | 1;
+  /** Instead of `step`, for notes that are taken from a chord. */
+  cents?: number;
   strum: 0 | 1 | 2;
   slide: boolean;
   fall: boolean;

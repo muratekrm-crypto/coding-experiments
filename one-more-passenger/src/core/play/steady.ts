@@ -1,5 +1,6 @@
 import { Rng } from '../../engine/rng.ts';
 import type { Command } from '../commands.ts';
+import { cityHint, type CityHint } from './city.ts';
 import { behind, towards, worst, type Spot } from './dough.ts';
 import { comesOut, goesIn, here } from './inside.ts';
 import type { Player, Sight } from './player.ts';
@@ -33,6 +34,8 @@ export class SteadyHand implements Player {
   private readonly habits: Habits;
   private ready = 1;
   private letGo = 0;
+  /** Lets go there, and so many seconds later. */
+  private place: number | null = null;
   private stroke: { pocket: number; hand: Spot; since: number; at: number } | null = null;
 
   constructor(seed = 1, habits: Partial<Habits> = {}) {
@@ -54,6 +57,8 @@ export class SteadyHand implements Player {
     if (state.time < this.ready) return null;
     if (bus.hand) {
       if (!bus.hand.down || bus.phase !== 'board') return null;
+      // Where one lets go at a certain place there is nothing to be had for less.
+      if (this.place !== null) return see.breath.bar + see.breath.phase - this.letGo / see.breath.period >= this.place ? this.then(see, { type: 'endShove' }) : null;
       const relaxed = see.charge > 0.5 && see.risk < easy;
       return relaxed || state.time >= this.letGo ? this.then(see, { type: 'endShove' }) : null;
     }
@@ -61,6 +66,7 @@ export class SteadyHand implements Player {
     if (comesOut(see)) return this.then(see, { type: 'dive', to: depth - 1 });
     const bargain = this.choose(see);
     if (bargain) return this.then(see, { type: 'buy', part: bargain });
+    if (see.city && see.city.choosing !== null) return this.then(see, { type: 'go', district: this.dice.pick(see.city.map.filter((p) => p.state === 'open')).id });
     if (bus.phase !== 'board') return null;
     // While they breathe in there is time to press some air out.
     const pocket = see.belly && depth === 0 && see.belly.gives > 0.9 && (see.breath.exhale - see.breath.phase) * see.breath.period > 1 ? worst(see.belly, 0.012) : undefined;
@@ -68,9 +74,18 @@ export class SteadyHand implements Player {
       this.stroke = { pocket: pocket.id, hand: behind(pocket, see.belly!.vents), since: state.time, at: state.time };
       return this.knead(see);
     }
+    const hint = depth === 0 ? cityHint(see) : {};
+    if (hint.first) return this.then(see, hint.first, 0.4);
+    if (hint.stay) return hint.off ? null : this.take(see, hint);
     const tight = see.live().crowd + (bus.trip.last?.shock ?? 0) >= nerve;
     if (see.mayPullAway && (tight || bus.queue.length === 0)) return this.then(see, { type: 'pullAway' });
-    this.letGo = state.time + this.untilBeat(see);
+    if (hint.off) return null;
+    return this.take(see, hint);
+  }
+
+  private take(see: Sight, { tap, place }: CityHint): Command {
+    this.place = place ?? null;
+    this.letGo = place !== undefined ? this.dice.normal(this.habits.late, this.habits.uneven) : see.state.time + (tap ? see.bus.next + 0.22 + Math.abs(this.dice.normal(0, 0.05)) : this.untilBeat(see));
     return { type: 'beginShove' };
   }
 
@@ -103,8 +118,8 @@ export class SteadyHand implements Player {
     return soonest < beat + 0.25 * period ? soonest : wait + period;
   }
 
-  private then(see: Sight, c: Command): Command {
-    this.ready = see.state.time + this.habits.rest * this.dice.range(0.7, 1.4);
+  private then(see: Sight, c: Command, share = 1): Command {
+    this.ready = see.state.time + share * this.habits.rest * this.dice.range(0.7, 1.4);
     return c;
   }
 }

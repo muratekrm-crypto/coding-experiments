@@ -2,13 +2,13 @@ import tabela from '../../assets/font/TabelaDisplay.woff2';
 import { SCENARIOS, type Scenario, type Stage } from '../../tools/audio/scenarios.ts';
 import { airflow, AudioEngine, BUSES, lungs, type VolumeId } from '../audio/engine.ts';
 import { defaults } from '../audio/sfx/catalogue.ts';
-import { ACT_1, ACT_2, CHAIRS, Music, type Chair, type Scene } from '../audio/music/index.ts';
+import { ACT_1, ACT_2, ACT_3, CHAIRS, Music, type Chair, type Scene } from '../audio/music/index.ts';
 import { Sfx, SOUNDS, type Bubble, type Knead, type Leaving, type SoundInfo } from '../audio/sfx/index.ts';
 import type { Squeeze } from '../audio/sfx/loops.ts';
 import { browserClock } from '../engine/clock.ts';
 import { css, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 
-// A page for ears (T13, T14, T35): every sound on a pad, the band with all its moods, a shove and a belly to play with, and whole rounds. Not part of the game.
+// A page for ears (T13, T14, T35, T44): every sound on a pad, the band with all its moods, a shove and a belly to play with, and whole rounds. Not part of the game.
 
 const audio = new AudioEngine().listen();
 const sfx = new Sfx(audio);
@@ -39,7 +39,7 @@ input[type=range] { width: 100%; accent-color: ${css(TOMATO)}; margin: 0; } sele
 #shove { font-size: 30px; height: 150px; position: relative; overflow: hidden; margin-bottom: 12px; }
 #shove i { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; background: ${css(PINK)}; transform-origin: bottom; }
 #shove i.out { background: ${css(TURQUOISE)}; } #shove b { position: relative; font-weight: 400; }
-#shove ~ button { margin-bottom: 10px; } p ~ button { margin-bottom: 10px; }
+#shove ~ button { margin-bottom: 10px; } p ~ button, label ~ button { margin-bottom: 10px; }
 #dough { position: relative; height: 230px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; overflow: hidden; border-radius: 10px; background: ${css(mix(PAPER, TURQUOISE, 0.45))}; margin-bottom: 10px; }
 #dough:focus-visible { outline: 3px solid ${css(TURQUOISE)}; }
 #belly { position: absolute; left: 8%; right: 14%; top: 14%; bottom: 8%; background: ${css(PINK)}; border: 3px solid ${css(INK)}; border-radius: 46% 54% 38% 42%; transform-origin: 50% 100%; pointer-events: none; }
@@ -202,6 +202,8 @@ function rounder(text: string, id: string): HTMLButtonElement {
   b.addEventListener('click', () => {
     sfx.silence(0.1);
     toy = false;
+    ear.at = ear.to = 0;
+    sfx.dive({ depth: 0 });
     playing = SCENARIOS[id]!;
     if (playing.music) {
       band(null);
@@ -222,6 +224,27 @@ const evening = rounder('The band in two minutes, with effects', 'evening');
 const bare = rounder('The same without effects', 'band');
 const seaside = rounder('A round of Act II, band and effects (66 s)', 'dough');
 const change = rounder('From Act I to Act II (60 s)', 'arrive');
+const within = rounder('A round of Act III, in and out, bands and effects (64 s)', 'belly');
+const another = rounder('From Act II to Act III (56 s)', 'arrive-3');
+
+// Act III: where the ear is, and how the small buses are
+
+const ear = { at: 0, to: 0, fill: 0.5, strain: 0, third: false, inner: false };
+const depthOf = slider('ear', 0, 2, 0, 0.01, (v) => void (ear.at = ear.to = v));
+const go = (to: number): void => void (ear.to = Math.min(2, Math.max(0, to)));
+/** As in the game: 0.9 s down, 0.7 s up, and it can turn round on the way. */
+function walk(dt: number): void {
+  if (ear.at !== ear.to) {
+    const d = ear.to - ear.at, step = dt / (d > 0 ? 0.9 : 0.7);
+    ear.at = Math.abs(d) <= step ? ear.to : ear.at + Math.sign(d) * step;
+    const [input, out] = [depthOf.querySelector('input')!, depthOf.querySelector('output')!];
+    input.value = `${ear.at}`;
+    out.textContent = ear.at.toFixed(2);
+  }
+  const u = ear.at - Math.floor(Math.min(ear.at, 1.999));
+  sfx.dive({ depth: Math.floor(Math.min(ear.at, 1.999)) + u * u * (3 - 2 * u) });
+}
+const inside = (): { fill: number; strain: number }[] => (ear.inner ? [{ fill: ear.fill, strain: ear.strain }, ...(ear.third ? [{ fill: ear.fill, strain: ear.strain }] : [])] : []);
 
 // The band
 
@@ -236,17 +259,18 @@ function band(scene: Scene | null): void {
   tune.scene = scene;
   SCENES.forEach(([id], i) => sceneButtons[i]!.classList.toggle('on', id === scene));
   if (scene === null) music.end();
-  else music.set({ scene, fill: tune.fill, strain: tune.strain });
+  else music.set({ scene, fill: tune.fill, strain: tune.strain, inside: inside() });
 }
 /** Which song; `intro` as for `music.play`. */
-const songs = [ACT_1, ACT_2].map((song, i) => {
+const songs = [ACT_1, ACT_2, ACT_3].map((song, i) => {
   const b = el('button', { textContent: `Act ${'I'.repeat(i + 1)}` });
   b.addEventListener('click', () => pick(song));
   return b;
 });
 function pick(song: typeof ACT_1, intro?: Parameters<Music['play']>[1]): void {
   music.play(song, intro);
-  songs.forEach((b, i) => b.classList.toggle('on', song === [ACT_1, ACT_2][i]));
+  ear.inner = song === ACT_3;
+  songs.forEach((b, i) => b.classList.toggle('on', song === [ACT_1, ACT_2, ACT_3][i]));
 }
 songs[0]!.classList.add('on');
 const does = (text: string, fn: () => void): HTMLButtonElement => {
@@ -285,7 +309,7 @@ const solos = CHAIRS.map((c) => {
 const states: { off(): void }[] = [];
 function pad(info: SoundInfo): HTMLElement {
   const p = defaults(info), more: Record<string, unknown> = {};
-  const call = (over: Record<string, unknown> = {}): unknown => (sfx[info.id] as (p: unknown) => unknown).call(sfx, { ...p, ...more, x: lab.x, ...over });
+  const call = (over: Record<string, unknown> = {}): unknown => info.id === 'dive' ? go(p['depth'] as number) : (sfx[info.id] as (p: unknown) => unknown).call(sfx, { ...p, ...more, x: lab.x, ...over });
   const b = el('button', { textContent: info.label, title: info.id });
   b.dataset['sound'] = info.id;
   const knobs = Object.entries(info.params).map(([key, k]) => {
@@ -313,7 +337,8 @@ function pad(info: SoundInfo): HTMLElement {
       live = null;
       b.classList.remove('on');
       if (info.id === 'motor') sfx.motor(null);
-      else call({ strain: 0, people: 0 });
+      else if (info.id === 'dive') go(0);
+      else call({ strain: 0, people: 0, off: true });
     };
     b.addEventListener('click', () => {
       if (live) return off();
@@ -353,6 +378,23 @@ root.append(el('main', {},
   el('div', { className: 'top' },
     el('div', { className: 'box' }, dough),
     el('div', { className: 'box' }, el('p', { textContent: 'Knead the belly: hold and move, fast or slow, high or low. After a while air gets in. Take a bubble and push it to the yellow vent. The belly sinks with the sound, and waits when it waits.' }), seaside, change)),
+  el('h2', { textContent: 'The bus in the bus' }),
+  el('div', { className: 'top' },
+    el('div', { className: 'box' },
+      el('div', { className: 'row' }, does('In', () => go(Math.floor(ear.to) + 1)), does('Out', () => go(Math.ceil(ear.to) - 1)), does('Burst in there', () => {
+        sfx.burst({ people: 30, level: 1 });
+        sfx.shaken({ shock: 0.16, delay: 0.05 });
+        music.stumble(1);
+      }), does('A whole pile of folds', () => {
+        for (let k = 0; k < 10; k++) sfx.fold({ tight: audio.rng.next(), size: audio.rng.next(), streak: k, delay: 0.1 + k * 0.7 });
+      })),
+      depthOf, el('p', { textContent: 'Press In and Out quickly one after the other: it is one movement, and it may turn round anywhere. Sounds with a level belong to that bus; go there to hear them near.' })),
+    el('div', { className: 'box' }, slider('full', 0, 1, ear.fill, 0.01, (v) => void (ear.fill = v)), slider('strain', 0, 1, 0, 0.01, (v) => void (ear.strain = v)),
+      (() => {
+        const c = el('input', { type: 'checkbox' });
+        c.addEventListener('change', () => void (ear.third = c.checked));
+        return el('label', {}, 'third', c);
+      })(), within, another)),
   el('h2', { textContent: 'The band' }),
   el('div', { className: 'top' },
     el('div', { className: 'box' }, el('div', { className: 'row' }, ...songs, does('Flourish of Act II', () => (pick(ACT_2, ['open']), band('board')))), el('div', { className: 'row' }, ...sceneButtons), el('div', { className: 'beats' }, ...beats), where,
@@ -396,23 +438,26 @@ clock.onFrame((dt) => {
     vent.style.transform = `translate(${4 * f * Math.sin(t * 150)}px, ${-7 * f}px)`;
     if (t > air.length) air = null;
   } else belly.style.transform = hand.k ? `scale(${1 + 0.02 * hand.speed}, ${0.97 - 0.02 * hand.speed})` : '';
+  if (!stage) walk(dt);
   if (stage) {
     if (stage.t < playing.seconds) playing.frame(stage);
     else {
       for (const r of rounds) r.classList.remove('on');
       if (playing.music) music.end();
       stage = null;
+      ear.at = audio.depth;
+      ear.to = 0;
     }
   } else if (toy) {
     sfx.crowd({ people: lab.people, mood: Math.max(0, lab.strain * 1.4 - 0.5) });
     sfx.kettle({ strain: Math.max(0, (lab.strain - 0.6) / 0.4) });
     sfx.tremble({ strain: Math.max(0, (lab.strain - 0.7) / 0.3) });
   }
-  if (tune.scene && !(stage && playing.music)) music.set({ fill: tune.fill, strain: tune.strain, scream: tune.scream });
+  if (tune.scene && !(stage && playing.music)) music.set({ fill: tune.fill, strain: tune.strain, scream: tune.scream, inside: inside() });
   const s = audio.stats();
   calm.textContent = lab.strain >= 0.98 ? 'Too many: let it burst' : 'Everybody out';
   said.textContent = `${s.state === 'silent' ? 'Click anything to start the sound' : `Sound ${s.state}`}. ${s.voices} voices, ${s.nodes} nodes. ` +
     `Takes made: ${Math.round(s.made * 100)}% in ${s.cost} ms. Aboard ${lab.people}, strain ${lab.strain.toFixed(2)}, streak ${lab.streak}.`;
 });
 clock.start();
-Object.assign(window, { __lab: { audio, sfx, music, clock, lab } });
+Object.assign(window, { __lab: { audio, sfx, music, clock, lab, ear } });

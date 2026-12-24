@@ -19,7 +19,7 @@ interface Job {
   most: number;
 }
 
-const HELP = `node tools/bots/report.mjs [--act 3] [--from 3] [--seeds 6 (3 from Act III on)] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
+const HELP = `node tools/bots/report.mjs [--act 4] [--from 4] [--seeds 6 (3 from Act III on)] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
   --act      play from the start to the end of this act, and show each act on the way (default: all there are)
   --from     begin with this act instead, from saves of three evenings that got there: much quicker
   --strict   exit code 1 if anything is outside the targets
@@ -53,7 +53,7 @@ const seedsOf = (asked: string | undefined, from: number): number => Number(aske
 async function main(): Promise<void> {
   const { values: v } = parseArgs({
     options: {
-      act: { type: 'string', default: '3' }, from: { type: 'string', default: '1' }, seeds: { type: 'string' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
+      act: { type: 'string', default: '4' }, from: { type: 'string', default: '1' }, seeds: { type: 'string' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
       json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, moods: { type: 'string' }, help: { type: 'boolean' },
     },
   });

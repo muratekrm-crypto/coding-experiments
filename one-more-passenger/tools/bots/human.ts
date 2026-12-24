@@ -1,6 +1,6 @@
 import { Rng } from '../../src/engine/rng.ts';
 import { pressure } from '../../src/core/strain.ts';
-import { behind, below, comesOut, goesIn, here, respond, towards, worst, type Command, type Compass, type Hint, type Player, type Sight, type Spot } from '../../src/core/index.ts';
+import { behind, below, cityHint, comesOut, goesIn, here, respond, towards, worst, type CityHint, type Command, type Compass, type Hint, type Player, type Sight, type Spot } from '../../src/core/index.ts';
 import { favourite, taste } from './taste.ts';
 
 type Span = readonly [least: number, most: number];
@@ -46,6 +46,8 @@ export interface Habits {
   dough: Kneading | null;
   /** Act III: when they go in, and when they come out. null = nobody has ever told them that one can. */
   dive: Diving | null;
+  /** Act IV: seconds at the door of a new district until they have understood its rule. null = they never do. */
+  learns: Span | null;
   /** Leaves the shoving to the conductors, once there are any. */
   idle?: boolean;
 }
@@ -110,6 +112,11 @@ export class Human implements Player {
   private basket: { part: string; at: number } | null = null;
   private browsed = false;
   private hint: Hint = {};
+  /** The district that they are in, how long they have been trying there, and how long it takes them. */
+  private place: { id: string | null; tried: number; takes: number; at: number } = { id: null, tried: 0, takes: 0, at: 0 };
+  private rule: CityHint = {};
+  /** How big a bite they dare: less after one that was too big. */
+  private bold = 1;
   /** When they look around again: nobody reads the sign sixty times a second. */
   private glance = 0;
   private megaphone: unknown = null;
@@ -139,7 +146,7 @@ export class Human implements Player {
     }
     if (bus.scream !== null) {
       // A parcel is on its way: in a moment there will be room.
-      if (h.minds && (below(see)?.folding ?? null) !== null) return null;
+      if (h.minds && (see.city ? see.city.folding : (below(see)?.folding ?? null) !== null)) return null;
       this.cord ??= now + Math.max(0.18, dice.normal(...h.startled));
       return now >= this.cord ? this.done(now, { type: 'pullAway' }) : null;
     }
@@ -157,6 +164,7 @@ export class Human implements Player {
     if (bus.trip !== this.load) {
       this.load = bus.trip;
       this.nerve = dice.normal(...h.nerve);
+      this.bold = h.careful ? 1.15 : 1;
       this.tight = h.dive ? dice.normal(h.dive.tight, h.dive.sure) : 9;
       this.goal = null;
       if (deep > 0) this.ready = Math.max(this.ready, now + 0.3 * this.between(...h.look));
@@ -167,8 +175,11 @@ export class Human implements Player {
       this.glance = now + 0.05;
       this.hint = respond(see);
     }
+    this.rule = deep === 0 ? this.study(see) : {};
     if (this.stroke) return this.knead(see);
     if (bus.hand) return this.press(see);
+    // Somebody else has got the last one in.
+    if (see.city && bus.queue.length === 0) this.goal = null;
     if (now < this.ready) return null;
     if (now > this.dream) {
       this.dream = now + this.between(0.5, 1.5) * h.wander.every;
@@ -177,23 +188,40 @@ export class Human implements Player {
     }
     const buy = deep > 0 ? undefined : this.shop(see);
     if (buy !== undefined) return buy;
-    if (h.dive && !this.goal) {
+    if (h.dive && !this.goal && (!see.city || h.learns)) {
       const compass = { ...h.dive, tight: this.tight };
       if (goesIn(see, compass, this.sky)) return this.done(now, { type: 'dive', to: deep + 1 });
       if (!h.dive.stays && (comesOut(see, compass, this.sky) || (this.forced && bus.phase !== 'board'))) return this.done(now, { type: 'dive', to: deep - 1 });
     }
+    if (see.city && see.city.choosing !== null) {
+      // Points at whatever looks nice; or clicks the map away.
+      const open = see.city.map.filter((p) => p.state === 'open');
+      return this.done(now, h.minds ? { type: 'go', district: dice.pick(open).id } : { type: 'rush' });
+    }
     if (bus.phase !== 'board' || this.hint.off) return null;
     if (this.hint.first) return this.done(now, this.hint.first);
+    if (this.rule.first && !this.goal) {
+      this.ready = now + 0.3 * this.between(...h.rest);
+      return this.rule.first;
+    }
     if (h.idle && see.belly && deep === 0) return this.watchOthers(see);
     if (!this.goal) {
-      if (see.mayPullAway && (this.hint.leave || this.enough(see) || bus.queue.length === 0)) {
+      if (!this.rule.stay && see.mayPullAway && (this.hint.leave || this.enough(see) || bus.queue.length === 0)) {
         // It is not the people, it is the air: then rather once more into the dough.
         const air = see.belly?.air ?? 0;
         const more = h.dough && this.strokes < 4 && air > (this.hint.flat ? 0.006 : this.hint.leave ? 1 : h.dough.last);
         if (!more) return this.done(now, { type: 'pullAway' });
         return this.reachIn(see, 3) ?? null;
       }
+      if (this.rule.off || bus.queue.length === 0) return h.dough ? (this.reachIn(see, 1.5) ?? null) : null;
       this.goal = this.plan(see);
+    }
+    if (this.rule.place !== undefined || this.rule.tap) {
+      // Air first, if there is much of it: once the hand is on the giant it stays there.
+      const first = h.dough && see.belly!.air > 2 * h.dough.last ? this.reachIn(see, 2) : undefined;
+      if (first === undefined) return this.reach(see);
+      this.goal = null;
+      return first;
     }
     const free = this.left(see) - (h.ear === 'music' ? 0.75 : 0);
     if (h.dough && (free > 0.5 || h.ear === 'none')) {
@@ -241,7 +269,7 @@ export class Human implements Player {
     // And one feels it when the bus around presses in.
     const walls = this.habits.minds ? (here(see)?.press ?? 0) : 0;
     // A whole team is heavier than one with a bag, and everybody can see that.
-    const next = see.bus.queue.slice(0, sheet.hands).reduce((n, p) => n + p.load, 0);
+    const next = see.city?.giant ? (see.city.rule.stacked ?? 0) : see.bus.queue.slice(0, sheet.hands).reduce((n, p) => n + p.load, 0);
     const heavy = Math.max(unit, this.habits.minds ? next : 0);
     // The best ones feel how heavy it is; the others remember how the last one went.
     const full = pressure((load + heavy) / sheet.room);
@@ -254,7 +282,22 @@ export class Human implements Player {
   private daring(see: Sight): boolean {
     const { load, people, sheet } = see.live();
     const missing = (see.goal?.milestone.at ?? Infinity) - people;
-    return this.habits.careful && this.deep === 0 && missing > 0 && pressure((load + missing) / sheet.room) < 0.97;
+    // As much as can be folded in one go is worth it, too: then there is room again.
+    const more = see.city?.giant?.more ?? Infinity;
+    return this.habits.careful && this.deep === 0 && missing > 0 && pressure((load + Math.min(missing, more)) / sheet.room) < 0.97;
+  }
+
+  // The districts
+
+  /** What they make of the rule here. It takes a while, and only trying helps. */
+  private study(see: Sight): CityHint {
+    const { city, state } = see;
+    const { learns } = this.habits;
+    if (!city || !learns) return {};
+    if (city.district !== this.place.id) this.place = { id: city.district, tried: 0, takes: this.between(...learns), at: state.time };
+    if (see.bus.phase === 'board') this.place.tried += Math.min(0.1, state.time - this.place.at);
+    this.place.at = state.time;
+    return this.place.tried >= this.place.takes ? cityHint(see, this.bold) : {};
   }
 
   // The dough
@@ -349,11 +392,17 @@ export class Human implements Player {
     const hand = bus.hand!;
     if (!hand.down) return null;
     const now = state.time;
+    // Not that much of it. Once more, with less.
+    if (hand.opening === null) return this.done(now, { type: 'endShove' });
     this.goal ??= this.plan(see);
     const shout = this.shout(see);
     if (shout) return shout;
     if (this.left(see) > 0 || bus.phase !== 'board') return null;
     if (h.careful && !this.daring(see) && see.risk + dice.normal(0, h.eye) >= 0.985) {
+      if (this.rule.place !== undefined && this.bold >= 1 && !this.enough(see)) {
+        [this.bold, this.goal] = [0.5, null];
+        return { type: 'aim', opening: null };
+      }
       // Too tight for now. Is it ever going to be better?
       if (hand.held > 2 * breath.period || this.enough(see)) return see.mayPullAway ? this.done(now, { type: 'pullAway' }) : { type: 'endShove' };
       this.goal = { place: breath.bar + 1 + breath.exhale + BEAT, off: dice.normal(h.late, h.uneven) };
@@ -382,8 +431,10 @@ export class Human implements Player {
     const { least = 0.2, single } = this.hint;
     const soonest = Math.max(bus.hand?.reach ?? 0, bus.next) + least;
     if (single) return { place: breath.bar + (breath.phase < 0.4 ? 0.5 : 1.5), off: 0 };
-    if (h.ear === 'none' || see.live().crowd < h.hasty) return { at: state.time + soonest - 0.2 + this.between(...h.press) };
+    if (h.ear === 'none' && this.rule.place === undefined && !this.rule.tap || (!see.city && see.live().crowd < h.hasty)) return { at: state.time + soonest - 0.2 + this.between(...h.press) };
+    if (this.rule.tap) return { at: state.time + soonest - 0.1 + this.between(0, 0.1) };
     const off = dice.normal(h.late, h.uneven);
+    if (this.rule.place !== undefined) return { place: this.rule.place, off };
     const place = breath.bar + breath.phase;
     const { last } = bus.trip;
     for (let bar = breath.bar - 1; ; bar++) {

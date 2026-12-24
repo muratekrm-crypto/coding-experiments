@@ -7,6 +7,7 @@ import { SHOWN } from './acts/index.ts';
 import { ACT1 } from './data/act1.ts';
 import { ACT2 } from './data/act2.ts';
 import { ACT3 } from './data/act3.ts';
+import { ACT4, EVERYBODY } from './data/act4.ts';
 import type { Effect } from './effects.ts';
 import { BOOK, WHOLE } from './game.ts';
 import type { KindId } from './index.ts';
@@ -49,8 +50,10 @@ test('whatever waits for a number of people waits at a milestone, so that the ro
   for (const { id, meet } of kinds) assert.ok(id === 'regular' || at.has(meet!.best!), id);
   for (const { id, shown } of parts) assert.ok(shown?.best === undefined || at.has(shown.best), id);
   // The game that is played ends with the last act that the picture can show; the rules know them all.
-  assert.equal(BOOK.milestones.at(-1)!.at, [100, 2000, 50_000][SHOWN - 1]);
-  assert.equal(WHOLE.milestones.at(-1)!.at, 50_000);
+  assert.equal(BOOK.milestones.at(-1)!.at, [100, 2000, 50_000, EVERYBODY][SHOWN - 1]);
+  assert.equal(WHOLE.milestones.at(-1)!.at, EVERYBODY);
+  const fourth = new Set<number>(ACT4.milestones.map((m) => m.at));
+  for (const p of ACT4.parts as readonly PartDef[]) assert.ok(p.shown?.best === undefined || fourth.has(p.shown.best), p.id);
   const third = new Set<number>(ACT3.milestones.map((m) => m.at));
   for (const { id, meet } of ACT3.moods) assert.ok(third.has(meet.best), id);
   for (const p of ACT3.parts as readonly PartDef[]) assert.ok(p.shown?.best === undefined || third.has(p.shown.best), p.id);

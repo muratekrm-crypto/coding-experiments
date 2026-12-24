@@ -240,6 +240,8 @@ export interface Stats {
   /** How often you went in, and loads that were folded in there, whoever has packed them. */
   dives: number;
   folds: number;
+  /** Ferries, stadiums and the like that are all in. */
+  giants: number;
   /** People who paid, and what. */
   carried: number;
   earned: number;

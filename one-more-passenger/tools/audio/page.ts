@@ -6,7 +6,7 @@ import { Sfx, SOUNDS } from '../../src/audio/sfx/index.ts';
 import { css, INK } from '../../src/render/palette.ts';
 import { measure, type Report } from './analysis.ts';
 import { draw } from './picture.ts';
-import { demo, muffled, SCENARIOS, type Scenario, type Stage } from './scenarios.ts';
+import { at, demo, muffled, SCENARIOS, type Scenario, type Stage } from './scenarios.ts';
 
 // Runs in headless Chromium; render.mjs drives it. The engine is the game's own, on a sound card that writes into memory.
 
@@ -169,7 +169,7 @@ function wav(ch: readonly Float32Array[], sr: number): string {
   return btoa(s);
 }
 
-type Job = { sound: string; params?: Record<string, unknown>; seconds?: number; muffle?: boolean } | { scenario: string; solo?: Chair[] } | { take: string; i?: number } | { piece: string; i?: number };
+type Job = { sound: string; params?: Record<string, unknown>; seconds?: number; muffle?: boolean; depth?: number } | { scenario: string; solo?: Chair[] } | { take: string; i?: number } | { piece: string; i?: number };
 
 function piece(name: KitName, i: number, seed: number): Clip {
   kit ??= new Kit(seed);
@@ -196,8 +196,8 @@ const api = {
     else {
       const info = SOUNDS.find((s) => s.id === job.sound);
       if (!info) throw new Error(`No sound ${job.sound}`);
-      const d = demo(info, job.params ?? {}, job.seconds);
-      clip = await run(job.muffle ? muffled(d) : d, seed);
+      const d = demo(info, job.params ?? {}, job.seconds), own = Number(job.params?.['level'] ?? ('level' in info.params ? 1 : 0)), depth = job.depth ?? own;
+      clip = await run(job.muffle ? muffled(d) : depth > 0 ? at(d, depth) : d, seed);
     }
     if (o.keep) kept.push(clip);
     return {

@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { ACT1 } from '../../src/core/data/act1.ts';
 import { ACT2 } from '../../src/core/data/act2.ts';
 import { ACT3 } from '../../src/core/data/act3.ts';
+import { ACT4 } from '../../src/core/data/act4.ts';
+import type { PartDef } from '../../src/core/content.ts';
 import { plain, run, type Run } from './run.ts';
 import { median, summarise } from './summary.ts';
 
@@ -65,7 +67,7 @@ test('the same seed gives the same game', () => {
 });
 
 test('at most a fifth of the parts are plain percentages', () => {
-  for (const { parts } of [ACT1, ACT2, ACT3]) {
+  for (const parts of [ACT1.parts, ACT2.parts, ACT3.parts, ACT4.parts] as readonly (readonly PartDef[])[]) {
     const dull = parts.filter((p) => plain(p.effects));
     assert.ok(dull.length <= parts.length / 5, dull.map((p) => p.id).join());
   }

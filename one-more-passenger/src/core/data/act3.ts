@@ -171,7 +171,7 @@ export const ACT3 = {
     },
     // The one that never runs out.
     {
-      id: 'seam', name: 'Let out a seam', about: 'The tailor finds one more. He says that it is the last one. He always says so.', price: [1_400_000], more: 1.22, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.07 }],
+      id: 'seam', name: 'Let out a seam', about: 'The tailor finds one more. He says that it is the last one. He always says so.', price: [1_400_000], more: 1.22, until: { act: 'city' }, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.07 }],
     },
   ],
 

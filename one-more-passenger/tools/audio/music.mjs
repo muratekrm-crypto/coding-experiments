@@ -1,5 +1,5 @@
 // Listens to the band with numbers: is the exhale on the beat, does it stand out, is everybody in tune, is it as loud as it should be?
-//   node tools/audio/music.mjs            about five minutes
+//   node tools/audio/music.mjs            about six minutes
 import { openAudio } from './render.mjs';
 
 let failed = 0;
@@ -114,11 +114,16 @@ try {
   await beats('Act I', ['alone', 'light', 'packed', 'nervous', 'ride', 'tempo', 'menu', 'gasp', 'form'], false);
   await beats('Act II', ['alone-2', 'light-2', 'packed-2', 'nervous-2', 'ride-2', 'quick-2', 'form-2'], true);
 
+  // In the street, in the belly, and in the belly of that: the ear is elsewhere, the beat is not.
+  await beats('Act III', ['alone-3', 'light-3', 'packed-3', 'nervous-3', 'ride-3', 'quick-3'], true);
+  await beats('Act III from inside', ['alone-3-in', 'light-3-in', 'packed-3-in', 'nervous-3-in', 'packed-3-deep'], true);
+
   // In tune: [player, octave they are written in, how close]
   for (const [scenario, tonic, bar, chairs] of [
     ['packed', 293.66, 2.6, [['lute', 1, 6], ['reed', 1, 6], ['bass', 0.25, 6]]],
     // The accordion's reeds are tuned apart on purpose; what is measured is their middle.
     ['packed-2', 261.63, 3, [['box', 1, 13], ['tuba', 0.5, 15]]],
+    ['packed-3-in', 349.23, 2.7, [['comb', 2, 6]]],
   ]) for (const [chair, base, limit] of chairs) {
     const d = await audio.render({ scenario, solo: [chair] }, { wishes: true }), x = mono(d.wav), cents = [];
     for (const w of d.wishes) {
@@ -132,14 +137,15 @@ try {
 
   // In the bus
   const both = await audio.render({ scenario: 'evening' }, { full: false }), music = await audio.render({ scenario: 'band' }, { full: false }), band = await audio.render({ scenario: 'packed' }, { full: false }), pier = await audio.render({ scenario: 'packed-2' }, { full: false });
+  const street = await audio.render({ scenario: 'packed-3' }, { full: false }), belly = await audio.render({ scenario: 'packed-3-in' }, { full: false });
   say(!both.report.clipped && !both.report.bad && both.report.peak < -1, 'two minutes with all effects: nothing clips', `peak ${f1(both.report.peak)} dBFS, ${both.report.clipped} clipped, whole ${f1(both.report.lufs)} LUFS`);
   let main = 0;
   const MAIN = ['pop', 'thud', 'burst', 'fanfare', 'total', 'horn', 'raspberry', 'scream'];
   for (const sound of MAIN) main += (await audio.render({ sound }, { full: false })).report.lufs / MAIN.length;
   // Near enough to be the clock that one pushes by, far enough to leave the pop on top.
-  for (const [act, b] of [['I', band], ['II', pier]]) {
+  for (const [act, b] of [['I', band], ['II', pier], ['III', street], ['III from inside', belly]]) {
     const under = main - b.report.lufs;
-    say(under > 4 && under < 7, `Act ${act}: the whole band lies 4 to 7 LU under the main effects`, `${f1(under)} LU; effects ${f1(main)}, band ${f1(b.report.lufs)} LUFS`);
+    say(under > 4 && under < (b === belly ? 9 : 7), `Act ${act}: the whole band lies 4 to ${b === belly ? 9 : 7} LU under the main effects`, `${f1(under)} LU; effects ${f1(main)}, band ${f1(b.report.lufs)} LUFS`);
   }
   say(both.load.nodes < 500 && music.load.nodes < 200, 'nodes and work are bounded', `music ${music.load.nodes}, with effects ${both.load.nodes}, left ${both.load.left}, ${Math.round(music.load.cost)} ms per second of music`);
 } finally {

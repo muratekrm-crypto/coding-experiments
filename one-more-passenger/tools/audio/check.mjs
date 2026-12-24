@@ -16,13 +16,23 @@ const say = (ok, name, note = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${note ? `  (${note})` : ''}`);
 };
 
+/** The loudest moment above 5 kHz from second `a` to `b`, in dB below the peak of the whole. */
+function clicks(wav, a, b) {
+  const w = Buffer.from(wav, 'base64'), v = new Int16Array(w.buffer.slice(w.byteOffset + 44, w.byteOffset + w.length)), k = 1 / (1 + (2 * Math.PI * 5000) / 48000);
+  let x = Float64Array.from({ length: v.length / 2 }, (_, i) => v[2 * i] + v[2 * i + 1]);
+  const peak = (y, from, to) => y.reduce((m, s, i) => (i >= from && i < to ? Math.max(m, Math.abs(s)) : m), 1e-9), top = peak(x, 0, x.length);
+  for (let pass = 0; pass < 4; pass++) for (let i = 0, p = 0, q = 0; i < x.length; i++) [p, q, x[i]] = [k * (p + x[i] - q), x[i], k * (p + x[i] - q)];
+  return 20 * Math.log10(peak(x, a * 48000, b * 48000) / top);
+}
+
 // Offline: numbers
 const audio = await openAudio();
 try {
   const sounds = await audio.call('sounds');
   // Answers to the hand: these must be heard within 10 ms of audio time, compressor included.
   const prompt = ['squeeze', 'pop', 'thud', 'press', 'hover', 'coin', 'horn', 'ripple', 'cannotAfford', 'purchase', 'burst', 'scream', 'step', 'rivet',
-    'knead', 'bubble', 'pocket', 'pfft', 'heft', 'vent', 'patch', 'wobble', 'shout', 'whistle'];
+    'knead', 'bubble', 'pocket', 'pfft', 'heft', 'vent', 'patch', 'wobble', 'shout', 'whistle',
+    'folding', 'fold', 'stack', 'relief', 'doorbell'];
   const loud = {}, bad = [], late = [];
   let slowest = 0;
   for (const s of sounds) {
@@ -48,6 +58,10 @@ try {
   range(['pfft', 'patch', 'knead', 'vent'], -19, -12.5);
   range(['bubble', 'pocket', 'heft', 'shout', 'wobble', 'boards', 'rubber', 'slosh', 'whistle', 'organ'], -24, -18);
   range(['leak'], -28, -22);
+  // Act III, each heard where it happens: the fold is as loud as the best shove, the rest is help and news.
+  range(['fold'], -16.5, -12.5);
+  range(['relief', 'shaken', 'parcels'], -19, -14.5);
+  range(['dive', 'hull', 'arrives', 'folding', 'stack', 'apprentice', 'tube', 'doorbell', 'calling'], -23, -16);
 
   // From inside the bus: all of it still there, all of it further away, and the treble gone.
   const act2 = sounds.filter((s) => ['Dough', 'Conductors and groups'].includes(s.group)).map((s) => s.id), odd = [];
@@ -70,6 +84,30 @@ try {
   for (const people of [100, 400, 1000, 2000]) mass.push((await audio.render({ sound: 'crowd', params: { people, mood: 0.1 }, seconds: 9 }, { full: false })).report);
   say(mass.every((m) => m.loud < -18.5 && m.harsh < 0.03) && mass[3].lufs > mass[0].lufs && mass[3].lufs < mass[0].lufs + 6, 'a crowd of 100, 400, 1,000, 2,000: fuller, never a wall', mass.map((m) => `${m.lufs.toFixed(1)}`).join(', ') + ' LUFS');
 
+  // Act III. The same noise on each of the three levels while the ear goes down to the bottom in 2 s, stays, and comes back.
+  const looks = [[0.2, 0.5], [1.4, 1.6], [2.6, 3.4], [4.4, 4.6], [5.75, 5.95]], db = (p) => Math.max(p.left, p.right);
+  const [w0, w1, w2] = await Promise.all([0, 1, 2].map(async (l) => (await audio.render({ scenario: `way-${l}` }, { full: false, parts: looks })).parts));
+  const order = (p, ...at) => at.every((x, i) => !i || db(p[at[i - 1]]) > db(p[x]) + 4);
+  say(order(w0, 0, 1, 2) && order(w0, 4, 3, 2) && order(w1, 1, 2) && order(w1, 1, 0) && order(w2, 2, 1, 0) && db(w0[2]) > -50 && db(w1[0]) > -50, 'three levels: each is loudest where it is, further away at every wall, and never gone next door',
+    [w0, w1, w2].map((w, l) => `level ${l}: ${w.map((p) => db(p).toFixed(0)).join(' ')}`).join('; ') + ' LUFS');
+  say([w0, w1, w2].every((w) => Math.abs(db(w[1]) - db(w[3])) < 2.5 && Math.abs(db(w[0]) - db(w[4])) < 1), 'the way out is the way in backwards, but for the 28 ms that the desk takes to follow');
+  say(w0[2].harsh < 0.004 && w0[1].harsh < 0.01 && w0[0].harsh > 0.3 && w1[1].harsh > 0.2 && w1[0].harsh < 0.06, 'and the wall takes the treble', `street ${[0, 1, 2].map((i) => (w0[i].harsh * 100).toFixed(1)).join(', ')}%, belly from outside ${(w1[0].harsh * 100).toFixed(1)}%`);
+  // Two low notes, and an ear that runs up and down four times a second and then jumps: whatever is above 5 kHz is a click.
+  const restless = [];
+  for (const l of [0, 1, 2]) {
+    const d = await audio.render({ scenario: `dither-${l}` });
+    restless.push(problems(d).length ? 0 : clicks(d.wav, 0.4, 5.8));
+  }
+  say(restless.every((x) => x < -70), 'no click, however fast the ear changes its mind', `loudest above 5 kHz ${restless.map((x) => x.toFixed(0)).join(', ')} dB under the tones`);
+  // From the next level: there, further away, dull.
+  const away = [], from = [];
+  for (const [sound, params, depth] of [['pop', { level: 1 }, 0], ['burst', { level: 1 }, 0], ['fold', {}, 0], ['scream', { level: 1 }, 0], ['pop', {}, 1], ['burst', {}, 1], ['horn', {}, 1], ['scream', {}, 1], ['fold', {}, 2]]) {
+    const near = (await audio.render({ sound, params }, { full: false })).report, d = await audio.render({ sound, params, depth }, { full: false }), far = d.report;
+    from.push(`${sound}${depth ? ` at ${depth}` : ''} ${near.loud.toFixed(0)} to ${far.loud.toFixed(0)}`);
+    if (problems(d).length || !(far.loud > -46 && far.loud < near.loud - 4)) away.push(from.at(-1));
+  }
+  say(!away.length, 'through a wall: heard, and far', (away.length ? away : from).join(', '));
+
   const cut = (n, from = 0.05, to = 0.9) => [n + from, n + to];
   const [l, r, mid, dull, inside, paused, button, tone, ducked] = (await audio.render({ scenario: 'desk' }, {
     full: false, parts: [[0.05, 0.9], cut(1, 0), cut(2, 0, 0.6), cut(3, 0, 0.6), cut(4, 0, 0.6), cut(5, 0), cut(6, 0, 0.7), [7.4, 7.9], [8.6, 9.5]],
@@ -89,6 +127,13 @@ try {
   say(!problems(worst2).length && worst2.report.peak < -0.5 && worst2.load.nodes < 500, 'nor does the loudest one of Act II', `peak ${worst2.report.peak.toFixed(1)} dBFS, loudest ${worst2.report.loud.toFixed(1)} LUFS, ${worst2.load.nodes} nodes`);
   const round2 = await audio.render({ scenario: 'dough' }, { full: false });
   say(!problems(round2).length && round2.report.peak < -0.5 && round2.load.nodes < 500, 'a round of Act II with band and effects', `peak ${round2.report.peak.toFixed(1)} dBFS, whole ${round2.report.lufs.toFixed(1)} LUFS, ${round2.load.nodes} nodes`);
+  const worst3 = await audio.render({ scenario: 'worst-3' }, { full: false });
+  say(!problems(worst3).length && worst3.report.peak < -0.5 && worst3.load.nodes < 500, 'nor that of Act III', `peak ${worst3.report.peak.toFixed(1)} dBFS, loudest ${worst3.report.loud.toFixed(1)} LUFS, ${worst3.load.nodes} nodes`);
+  const round3 = await audio.render({ scenario: 'belly' }, { full: false });
+  say(!problems(round3).length && round3.report.peak < -0.5 && round3.load.nodes < 500, 'a round of Act III, in and out, with three bands and effects', `peak ${round3.report.peak.toFixed(1)} dBFS, whole ${round3.report.lufs.toFixed(1)} LUFS, ${round3.load.nodes} nodes, ${round3.load.cost.toFixed(0)} ms of work per second; Act II ${round2.load.cost.toFixed(0)}`);
+  const hammer3 = await audio.render({ scenario: 'hammer-3' }, { full: false }), h3 = hammer3.load;
+  // What stays: the desk, the two desks more of Act III (39), and the chairs of three bands.
+  say(!problems(hammer3).length && h3.nodes < 680 && h3.left < 150, 'every sound of Act III on three levels, for 20 s: bounded, and nothing is left', `${h3.voices} voices, ${h3.halves.join(' and ')} nodes, ${h3.left} at the end`);
   const hammer = await audio.render({ scenario: 'hammer' }, { full: false }), h = hammer.load;
   say(!problems(hammer).length && h.nodes < 500 && h.halves[1] < h.halves[0] * 1.2 && h.left === h.idle, 'a minute of hammering: bounded, and nothing is left',
     `${h.voices} voices, ${h.halves.join(' and ')} nodes in each half, ${h.left} at the end, ${h.cost.toFixed(0)} ms of work per second`);
@@ -155,7 +200,8 @@ try {
   // The hammer in real time: does the sound card keep up, and what does a frame cost?
   const live = await page.evaluate(async (seconds) => {
     const { audio, sfx, clock } = window.__lab, r = audio.rng, ids = ['pop', 'thud', 'ripple', 'rivet', 'burst', 'fanfare', 'purchase', 'total', 'horn', 'giggle', 'driveOff', 'patter', 'scream', 'coin',
-      'pfft', 'pocket', 'leak', 'wobble', 'slosh', 'rubber', 'vent', 'patch', 'whistle', 'shout', 'heft', 'boards'];
+      'pfft', 'pocket', 'leak', 'wobble', 'slosh', 'rubber', 'vent', 'patch', 'whistle', 'shout', 'heft', 'boards',
+      'arrives', 'folding', 'fold', 'stack', 'relief', 'shaken', 'parcels', 'apprentice', 'tube', 'doorbell', 'calling'];
     const old = audio.update.bind(audio);
     let work = 0, frames = 0, worst = 0, nodes = 0, squeeze = null, hand = null;
     audio.update = (f) => {
@@ -164,6 +210,9 @@ try {
       sfx.crowd({ people: 1 + (f.time * 90) % 2000, mood: (f.time * 0.13) % 1 });
       sfx.kettle({ strain: (f.time * 0.31) % 1 });
       sfx.motor({ rev: (f.time * 0.17) % 1 });
+      // The ear runs up and down as well.
+      window.__lab.ear.at = window.__lab.ear.to = 1 - Math.cos(f.time * 1.3);
+      sfx.hull({ strain: (f.time * 0.21) % 1 });
       if (frames % 3 === 0) sfx[r.pick(ids)]({ grade: 'perfect', step: r.int(40), force: 1, tier: 3, cram: 3 });
       if (frames % 12 === 0) (squeeze?.release(), (squeeze = sfx.squeeze({ force: r.next() })));
       if (frames % 20 === 0) (hand?.release(), (hand = sfx[r.pick(['knead', 'bubble'])]({ pressure: r.next(), speed: r.next(), size: r.next() })));
@@ -179,10 +228,12 @@ try {
     const real = (performance.now() - t0) / 1000, sound = audio.now - a0;
     audio.update = old;
     sfx.silence();
-    await new Promise((done) => setTimeout(done, 1500));
+    window.__lab.ear.at = window.__lab.ear.to = 0;
+    // The rush of the last dive needs that long to be sure that it is over.
+    await new Promise((done) => setTimeout(done, 2000));
     return { real, sound, mean: work / frames, worst, nodes, left: audio.stats().nodes, frames, running: clock.running };
   }, HAMMER);
-  say(live.sound > live.real * 0.97 && live.nodes < 500 && live.left <= 37, `${HAMMER} s of hammering in real time`,
+  say(live.sound > live.real * 0.97 && live.nodes < 540 && live.left <= 37 + 39, `${HAMMER} s of hammering in real time`,
     `sound clock ran ${((live.sound / live.real) * 100).toFixed(1)}%, most nodes ${live.nodes}, left ${live.left}, per frame ${live.mean.toFixed(2)} ms, worst ${live.worst.toFixed(1)} ms, ${live.frames} frames`);
 
   // The band in real time (its score, tuning and levels: tools/audio/music.mjs)

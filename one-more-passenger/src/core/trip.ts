@@ -30,7 +30,7 @@ export function stepBus(w: World, bus: Bus, dt: number): void {
   }
   const long = seconds(bus.phase);
   if (bus.phase === 'arrive' || bus.phase === 'recover') walkOn(w, bus, bus.since / long);
-  if (bus.since >= long) enter(w, bus, AFTER[bus.phase]!, bus.since - long);
+  if (bus.since >= long && !(bus.phase === 'ride' && roams(w, bus))) enter(w, bus, AFTER[bus.phase]!, bus.since - long);
 }
 
 function cool(w: World, bus: Bus, dt: number): void {
@@ -40,8 +40,10 @@ function cool(w: World, bus: Bus, dt: number): void {
   for (const k in bus.sore) if ((bus.sore[k]! *= sore) < 1e-3) delete bus.sore[k];
 }
 
+const roams = (w: World, bus: Bus): boolean => w.acts.some((act) => act.roams?.(w, w.layer(act), bus));
+
 export function enter(w: World, bus: Bus, phase: Phase, since = 0): void {
-  if (phase === 'ride') lookAhead(w, bus, bus.place + 1);
+  if (phase === 'ride' && !roams(w, bus)) lookAhead(w, bus, bus.place + 1);
   if (phase === 'arrive' && bus.phase === 'ride') {
     getOff(w, bus, bus.riders, 'arrived');
     bus.place++;
@@ -64,15 +66,18 @@ export function enter(w: World, bus: Bus, phase: Phase, since = 0): void {
 
 // The end of a trip
 
-export function mayPullAway(bus: Bus): boolean {
-  if (bus.phase !== 'board') return false;
+const stays = (w: World, bus: Bus): boolean => w.acts.some((act) => act.holds?.(w, w.layer(act), bus));
+
+export function mayPullAway(w: World, bus: Bus): boolean {
+  if (bus.phase !== 'board' || stays(w, bus)) return false;
   // The driver does not leave a stop before anybody was shoved in, as long as there is anybody.
   return bus.scream !== null || bus.trip.last !== null || (bus.queue.length === 0 && !bus.hand);
 }
 
 export function pullAway(w: World, bus: Bus): Refusal | null {
   if (bus.phase !== 'board') return 'not-now';
-  if (!mayPullAway(bus)) return 'too-empty';
+  if (stays(w, bus)) return 'not-now';
+  if (!mayPullAway(w, bus)) return 'too-empty';
   const { stats } = w.state;
   for (const act of w.acts) act.leaves?.(w, w.layer(act), bus, 'away');
   const fallen = hangingOut(bus);

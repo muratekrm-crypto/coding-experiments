@@ -1,6 +1,6 @@
 import type { AudioEngine } from '../engine.ts';
 import { clamp, dB, lerp, smooth } from './dsp.ts';
-import { Loop } from './loops.ts';
+import { Loop, type Spot } from './loops.ts';
 
 // The two things a hand does to the belly for as long as it likes: knead it, and push a bubble along.
 
@@ -29,8 +29,8 @@ export class Knead extends Loop {
   private readonly lid: BiquadFilterNode;
   private p: Required<Omit<KneadParams, 'x'>> & { x?: number | undefined };
 
-  constructor(audio: AudioEngine, p: KneadParams, inside: boolean) {
-    super(audio, 'effects', inside);
+  constructor(audio: AudioEngine, p: KneadParams, spot: Spot) {
+    super(audio, 'effects', spot);
     const { ctx } = this;
     this.p = { speed: 0, strain: 0.3, height: 0.5, ...p };
     this.lid = this.own(new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 2600, Q: -2 }));
@@ -109,8 +109,8 @@ export class Bubble extends Loop {
   private readonly belly: BiquadFilterNode;
   private p: Required<Omit<BubbleParams, 'x'>> & { x?: number | undefined };
 
-  constructor(audio: AudioEngine, p: BubbleParams, inside: boolean) {
-    super(audio, 'effects', inside);
+  constructor(audio: AudioEngine, p: BubbleParams, spot: Spot) {
+    super(audio, 'effects', spot);
     this.p = { size: 0.4, near: 0, ...p };
     this.belly = this.own(new BiquadFilterNode(this.ctx, { type: 'lowpass', frequency: 2600, Q: 1 }));
     this.belly.connect(this.level);

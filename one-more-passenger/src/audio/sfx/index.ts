@@ -1,9 +1,10 @@
 import type { AudioEngine, Voice } from '../engine.ts';
-import type { Where } from './desk.ts';
+import { ParcelSounds } from './act3.ts';
+import { spotOf, type Where } from './desk.ts';
 import { clamp, lerp } from './dsp.ts';
-import { Crowd, Kettle, Motor, Squeeze, Tremble, type CrowdParams, type Loop, type MotorParams, type SqueezeParams, type StrainParams } from './loops.ts';
-import { MoodSounds } from './moods.ts';
+import { Crowd, Kettle, Motor, Squeeze, Tremble, Wail, type CrowdParams, type Loop, type MotorParams, type SqueezeParams, type StrainParams } from './loops.ts';
 import { note } from './timing.ts';
+import { smallness } from '../depth.ts';
 import type { SpeakerId } from './voice.ts';
 
 export type { CrowdParams, MotorParams, Squeeze, SqueezeParams, StrainParams } from './loops.ts';
@@ -40,13 +41,15 @@ export interface BurstPlan {
  * Every effect of the game, one function each. All are safe to call at any time: without sound they do nothing.
  * `kettle`, `tremble`, `motor` and `crowd` are states, not events: call them every frame, or whenever the value changes.
  */
-export class Sfx extends MoodSounds {
-  private readonly on: { kettle?: Kettle; tremble?: Tremble; motor?: Motor; crowd?: Crowd } = {};
+export class Sfx extends ParcelSounds {
+  /** By level: each bus has its own. */
+  private readonly on: { kettle?: Kettle; tremble?: Tremble; motor?: Motor; crowd?: Crowd }[] = [{}, {}, {}];
   private readonly squeezes = new Set<Squeeze>();
+  private readonly wails = new Set<Wail>();
   /** Engines on their way out of the picture. */
   private readonly leaving = new Set<Motor>();
-  /** Audio time until which the bus is in pieces: strain and crowd stay silent, whatever the game still reports. */
-  private broken = -1;
+  /** By level: audio time until which that bus is in pieces: strain and crowd stay silent, whatever the game still reports. */
+  private readonly broken = [-1, -1, -1];
 
   // The shove
 
@@ -57,8 +60,8 @@ export class Sfx extends MoodSounds {
     for (const s of this.squeezes) if (s.dead) this.squeezes.delete(s);
     // Three hands are enough; the first lets go.
     if (this.squeezes.size >= 3) [...this.squeezes][0]!.release(false);
-    audio.play({ take: 'grab', gain: MIX.grab + lerp(-3, 1, clamp(p.force)) + (p.gain ?? 0), rate: 1 / (p.size ?? 1) ** 0.4, x: p.x, inside: p.inside, rank: 5 });
-    const s = new Squeeze(audio, p, p.inside ?? false);
+    audio.play({ take: 'grab', gain: MIX.grab + lerp(-3, 1, clamp(p.force)) + (p.gain ?? 0), rate: smallness(p.level) / (p.size ?? 1) ** 0.4, x: p.x, inside: p.inside, level: p.level, rank: 5 });
+    const s = new Squeeze(audio, p, spotOf(p));
     this.squeezes.add(s);
     return s;
   }
@@ -68,8 +71,8 @@ export class Sfx extends MoodSounds {
     const k = 1 / clamp(size, 0.4, 3) ** 0.35;
     if (grade === 'good') return void this.shot('popGood', MIX.popGood, w, { rate: k, rank: 5 });
     const up = Math.min(8, Math.max(0, streak - 1));
-    // The ring at the end of the take lies at 806 Hz.
-    this.shot('popPerfect', MIX.popPerfect - up * 0.35, w, { rate: note(this.audio.tuning, 9 + up) / 806, rank: 5, vary: 0.15 });
+    // The ring at the end of the take lies at 806 Hz. A smaller door rings higher: three notes, or a whole scale.
+    this.shot('popPerfect', MIX.popPerfect - up * 0.35, w, { rate: note(this.audio.tuning, 9 + up + [0, 3, 7][levelOf(w)]!) / 806, rank: 5, vary: 0.15 });
     // High ones keep some belly.
     if (up > 2) this.shot('popGood', MIX.popGood - 7, w, { rate: 0.85 * k, rank: 3 });
   }
@@ -96,9 +99,10 @@ export class Sfx extends MoodSounds {
 
   /** Everybody aboard. Breathes with `audio.breath`. */
   crowd(p: CrowdParams & Where): void {
-    if (p.people <= 0) return void this.end('crowd', 0.3);
-    if (!this.whole) return;
-    (this.on.crowd ??= new Crowd(this.audio, p.inside ?? false)).set(p);
+    const k = levelOf(p);
+    if (p.people <= 0) return void this.end('crowd', 0.3, k);
+    if (!this.whole(k)) return;
+    (this.on[k]!.crowd ??= new Crowd(this.audio, spotOf(p))).set(p);
   }
 
   /** `people` of them clap for `time` seconds: all at once, then fewer and fewer. */
@@ -160,24 +164,34 @@ export class Sfx extends MoodSounds {
   }
   /** Loose parts. Each value until the next call; 0 ends it. */
   tremble(p: StrainParams & Where): void {
-    if (p.strain <= 0) return void this.end('tremble', 0.15);
-    if (this.whole) (this.on.tremble ??= new Tremble(this.audio, p.inside ?? false)).set(p);
+    const k = levelOf(p);
+    if (p.strain <= 0) return void this.end('tremble', 0.15, k);
+    if (this.whole(k)) (this.on[k]!.tremble ??= new Tremble(this.audio, spotOf(p))).set(p);
   }
   /** The whistle. Each value until the next call; 0 ends it. */
   kettle(p: StrainParams & Where): void {
-    if (p.strain <= 0) return void this.end('kettle', 0.25);
-    if (this.whole) (this.on.kettle ??= new Kettle(this.audio, p.inside ?? false)).set(p);
+    const k = levelOf(p);
+    if (p.strain <= 0) return void this.end('kettle', 0.25, k);
+    if (this.whole(k)) (this.on[k]!.kettle ??= new Kettle(this.audio, spotOf(p))).set(p);
   }
 
-  /** The last chance, 0.6 s to the top. `stop()` it when the bus is saved. */
-  scream({ people = 20, ...w }: { people?: number } & Where = {}): { stop(fade?: number): void } {
+  /**
+   * The last chance, `seconds` (0.6) to the top. `stop()` it when the bus is saved. If it lasts longer than a second, as it does while the hand
+   * is inside, a wail climbs all the way and the scream itself comes at the end.
+   */
+  scream({ people = 20, seconds = 0.6, ...w }: { people?: number; seconds?: number } & Where = {}): { stop(fade?: number): void } {
     const { audio } = this, x = w.x ?? 960, n = people > 25 ? 3 : people > 6 ? 2 : 1;
-    audio.duck('music', -9, 0.7);
-    const all: (Voice | null)[] = [];
+    if (seconds > 1 && audio.on) {
+      const wail = new Wail(audio, spotOf(w), seconds, x), last = this.scream({ ...w, people, delay: (w.delay ?? 0) + seconds - 0.6 });
+      this.wails.add(wail);
+      return { stop: (fade = 0.12) => (wail.stop(fade), this.wails.delete(wail), last.stop(fade)) };
+    }
+    if ((w.delay ?? 0) < 0.2) audio.duck('music', w.level ? -5 : -9, 0.7);
+    const all: (Voice | null)[] = [], small = w.level ? { level: w.level, rate: smallness(w.level) } : undefined;
     for (let k = 0; k < n; k++) {
       all.push(audio.play({
         take: 'scream', i: k, gain: MIX.scream - (n - 1) * 1.8 + (w.gain ?? 0), x: x + (k - (n - 1) / 2) * 420, delay: (w.delay ?? 0) + k * 0.018,
-        inside: w.inside, rank: 6, vary: 0.6,
+        inside: w.inside, rank: 6, vary: 0.6, ...small,
       }));
     }
     return { stop: (fade = 0.12) => all.forEach((v) => v?.stop(fade)) };
@@ -188,17 +202,26 @@ export class Sfx extends MoodSounds {
   /**
    * All of it, about 3 s. Ends kettle, tremble, crowd and squeezes, and keeps the first three quiet for half a second. Returns when and where it lets people land, so that the picture can
    * follow; or pass `landings: false` and call `landing()` for each body as it hits the ground. `belly` 0..1: how much of the bus is
-   * rubber by now; it makes the burst deep, and longer.
+   * rubber by now; it makes the burst deep, and longer. A small bus (`level`) takes only what is in it along, and squeals. `chain`: it was a small
+   * burst inside that has set this one off, and one hears both; see `shaken`.
    */
-  burst({ people = 20, strain = 1, landings = true, belly = 0, ...w }: { people?: number; strain?: number; landings?: boolean; belly?: number } & Where = {}): BurstPlan {
+  burst({ people = 20, strain = 1, landings = true, belly = 0, chain = false, ...w }: { people?: number; strain?: number; landings?: boolean; belly?: number; chain?: boolean } & Where = {}): BurstPlan {
     const { audio } = this, { rng } = audio, x = w.x ?? 960, d = w.delay ?? 0;
-    this.broken = audio.now + d + 0.5;
-    this.end('kettle', 0.05);
-    this.end('tremble', 0.05);
-    this.end('crowd', 0.15);
-    for (const s of this.squeezes) s.release(false);
-    this.letGo();
-    audio.duck('music', -14, d + 2.2);
+    // Whatever is in it goes with it.
+    const L = levelOf(w);
+    for (let k = L; k < this.on.length; k++) {
+      this.broken[k] = audio.now + d + 0.5;
+      this.end('kettle', 0.05, k);
+      this.end('tremble', 0.05, k);
+      this.end('crowd', 0.15, k);
+    }
+    for (const s of this.squeezes) if (s.deck >= L) s.release(false);
+    if (L === 0) this.letGo();
+    for (const v of this.wails) v.stop(0.05);
+    this.wails.clear();
+    // The band in there is under the bus. The one out here plays on.
+    if (L === 0) audio.duck('music', -14, d + 2.2);
+    else audio.duck('music', -6, d + 0.9);
     const big = clamp(Math.log10(Math.max(1, people)) / 2);
     this.shot('bang', MIX.bang, w, { rate: lerp(1.15, 0.9, big), rank: 9 });
     if (belly > 0) this.deep(belly, { ...w, x, delay: d });
@@ -213,6 +236,8 @@ export class Sfx extends MoodSounds {
     }
     if (landings) for (const [k, l] of plan.landings.entries()) this.landing({ ...w, x: l.x, delay: d + l.at, size: rng.range(0.75, 1.35), grunt: k % 2 === 0 });
     this.hubcap({ ...w, x: clamp(x + 420, 0, 1920), delay: d + plan.hubcap });
+    if (L > 0) this.pfft({ ...w, size: 0.3, character: 'squeal', react: false, delay: d + 0.12, gain: (w.gain ?? 0) - 4 });
+    if (chain && L === 0) this.echo(d, plan.hubcap, { ...w, x });
     return plan;
   }
 
@@ -268,18 +293,19 @@ export class Sfx extends MoodSounds {
     for (const [at, i, rate] of beeps[mood]) this.shot('horn', MIX.horn, w, { i, rate, delay: d + at, rank: 6, vary: 0.1 });
   }
 
-  /** The engine. Each value until the next call; pass null to switch it off. */
-  motor(p: (MotorParams & Where) | null): void {
-    if (p === null) return void this.end('motor', 0.25);
-    if (this.audio.on) (this.on.motor ??= new Motor(this.audio, p.inside ?? false)).set(p);
+  /** The engine. Each value until the next call; pass null to switch it off, or `off` for the one of a certain `level`. */
+  motor(p: (MotorParams & { off?: boolean } & Where) | null): void {
+    const k = p ? levelOf(p) : 0;
+    if (p === null || p.off) return void this.end('motor', 0.25, k);
+    if (this.audio.on) (this.on[k]!.motor ??= new Motor(this.audio, spotOf(p))).set(p);
   }
 
   /** Two gears and gone, 2.8 s. Takes over from `motor`. `toX`: where it leaves the screen. */
   driveOff({ load = 0.5, x = 960, toX = 2500, ...w }: { load?: number; toX?: number } & Where = {}): void {
     const { audio } = this;
     if (!audio.on) return;
-    const m = this.on.motor ?? new Motor(audio, w.inside ?? false);
-    delete this.on.motor;
+    const on = this.on[levelOf(w)]!, m = on.motor ?? new Motor(audio, spotOf(w));
+    delete on.motor;
     this.leaving.add(m);
     const heavy = lerp(1, 1.3, clamp(load)), t0 = audio.now;
     this.creak({ ...w, x, strain: load });
@@ -395,7 +421,10 @@ export class Sfx extends MoodSounds {
 
   /** Ends everything that goes on by itself, for a new scene. */
   silence(fade = 0.2): void {
-    for (const id of ['kettle', 'tremble', 'motor', 'crowd'] as const) this.end(id, fade);
+    for (const id of ['kettle', 'tremble', 'motor', 'crowd'] as const) for (let k = 0; k < this.on.length; k++) this.end(id, fade, k);
+    for (const v of this.wails) v.stop(fade);
+    this.wails.clear();
+    this.hush(fade);
     for (const s of this.squeezes) s.release(false);
     this.letGo();
     this.rain({ force: 0 });
@@ -405,13 +434,13 @@ export class Sfx extends MoodSounds {
 
   // Tools
 
-  private get whole(): boolean {
-    return this.audio.on && this.audio.now >= this.broken;
+  private whole(k: number): boolean {
+    return this.audio.on && this.audio.now >= this.broken[k]!;
   }
 
-  private end(id: 'kettle' | 'tremble' | 'motor' | 'crowd', fade: number): void {
-    (this.on[id] as Loop | undefined)?.stop(fade);
-    delete this.on[id];
+  private end(id: 'kettle' | 'tremble' | 'motor' | 'crowd', fade: number, k: number): void {
+    (this.on[k]![id] as Loop | undefined)?.stop(fade);
+    delete this.on[k]![id];
   }
 
   private ring(n: number, gain: number, w: Where): void {
@@ -426,6 +455,8 @@ export class Sfx extends MoodSounds {
     }
   }
 }
+
+const levelOf = (w: Where): number => clamp(Math.round(w.level ?? 0), 0, 2);
 
 const TOP = 10;
 /** Which notes the n-th coin rings, and how strongly: after the 11th, two an octave apart that hand over to each other. */

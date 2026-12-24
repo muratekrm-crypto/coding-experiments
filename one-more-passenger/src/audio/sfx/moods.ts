@@ -2,9 +2,9 @@ import type { Rng } from '../../engine/rng.ts';
 import type { AudioEngine } from '../engine.ts';
 import { DoughSounds } from './act2.ts';
 import type { Recipe } from './bank.ts';
-import type { Where } from './desk.ts';
+import { spotOf, type Where } from './desk.ts';
 import { addNoise, addTone, clamp, dB, finish, glide, hit, hump, lerp, lowpass, mixIn, Modes, Noise, PIECE, seconds, smooth, SR, TAU, warm, type Slow } from './dsp.ts';
-import { Loop } from './loops.ts';
+import { Loop, type Spot } from './loops.ts';
 
 // What is heard at stops where something is going on: rain, umbrellas, a camera, the school bell, thieves with wings; and a big spring.
 
@@ -120,8 +120,8 @@ export const MOOD_TAKES = {
 const MIX = { brolly: -3, shutter: -5, bell: -9, flap: -8, coo: -12, boing: -6, dum: -7, tek: -13, drizzle: -13 } as const;
 
 class Drizzle extends Loop {
-  constructor(audio: AudioEngine, inside: boolean) {
-    super(audio, 'effects', inside);
+  constructor(audio: AudioEngine, spot: Spot) {
+    super(audio, 'effects', spot);
     this.layer('drizzle', this.level, 1, 1);
   }
   set({ force, x }: { force: number; x?: number }): void {
@@ -165,6 +165,6 @@ export class MoodSounds extends DoughSounds {
     if (force <= 0) {
       this.wet?.stop(0.5);
       this.wet = null;
-    } else if (this.audio.on) (this.wet ??= new Drizzle(this.audio, w.inside ?? false)).set({ force, x: w.x });
+    } else if (this.audio.on) (this.wet ??= new Drizzle(this.audio, spotOf(w))).set({ force, x: w.x });
   }
 }

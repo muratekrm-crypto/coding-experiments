@@ -22,6 +22,8 @@ export const here = (see: Sight): Glimpse | undefined => see.inside?.buses[see.i
 export function goesIn(see: Sight, { tight, rich, calm }: Compass = COMPASS, sky = here(see)?.sky ?? 0): boolean {
   const small = below(see);
   if (!small || see.bus.phase !== 'board' || see.bus.scream !== null) return false;
+  // In the city the apprentices do it, and call when they cannot.
+  if (see.city) return see.city.jam && see.inside!.depth === 0;
   if (see.inside!.guide === 'dive') return true;
   const { crowd, fill } = see.live();
   if (see.inside!.depth === 0) return crowd >= tight && small.dense >= rich;
@@ -35,6 +37,7 @@ export function comesOut(see: Sight, { thin, easy }: Compass = COMPASS, sky = he
   const me = here(see);
   if (!inside || !me) return false;
   if (inside.guide === 'surface') return true;
+  if (see.city && !see.city.jam) return true;
   if (bus.phase === 'board') return bus.trip.last === null && bus.queue.length === 0 && !bus.hand;
   return (bus.phase === 'pull' || bus.phase === 'ride') && inside.guide === null && (inside.depth > 1 || me.dense < thin || sky < easy);
 }

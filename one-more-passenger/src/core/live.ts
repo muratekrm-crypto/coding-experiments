@@ -1,4 +1,4 @@
-import type { Kit } from './acts/act.ts';
+import type { Kit, Limits } from './acts/act.ts';
 import { heads, room } from './crowd.ts';
 import { BASE, FEEL } from './data/feel.ts';
 import type { InForce } from './effects.ts';
@@ -21,6 +21,8 @@ export interface Live {
   dead: Readonly<Record<string, number>>;
   /** Room that an ordinary shove takes: what one can expect of those who come here. */
   unit: number;
+  /** Seconds until a hand that presses lets go by itself. */
+  tired: number;
   /** Strain of the crowd, and how much of it comes and goes with the breath. */
   crowd: number;
   swing: number;
@@ -31,7 +33,8 @@ export interface Live {
 export function look(w: World, bus: Bus): Live {
   const { book, state } = w;
   const kit = kitOf(w, bus);
-  const effects: InForce[] = [];
+  let effects: InForce[] = [];
+  let limits: Limits = {};
   const aboard = new Map<string, number>();
   const board = (kind: string, n: number): void => void aboard.set(kind, (aboard.get(kind) ?? 0) + n);
   for (const p of bus.riders) board(p.kind, 1);
@@ -61,6 +64,7 @@ export function look(w: World, bus: Bus): Live {
     const layer = w.layer(act);
     if (act.effects) effects.push(...act.effects(w, layer, bus));
     act.numbers?.(w, layer, bus, tally);
+    limits = act.limits?.(w, layer, bus) ?? limits;
     const more = act.aboard?.(w, layer, bus);
     if (more) {
       people += more.people;
@@ -68,12 +72,15 @@ export function look(w: World, bus: Bus): Live {
       if (more.dead) dead[act.id] = more.dead;
     }
   }
+  const { mutes } = limits;
+  if (mutes) effects = effects.filter((x) => !mutes.includes(x.effect.type));
   for (const x of effects) x.rule.numbers?.(x.effect, x, tally, bus);
   const sheet = tally.total(base);
   const fill = Math.max(0, load) / sheet.room;
   const alive = load - Object.values(dead).reduce((a, b) => a + b, 0);
   return {
-    sheet, openings: tally.openings, people, load, fill, packed: Math.max(0, alive) / sheet.room, dead, unit: sheet.hands * (kit ? sheet.bundle : usualSize(w, sheet)),
+    sheet, openings: limits.openings ?? tally.openings, people, load, fill, packed: Math.max(0, alive) / sheet.room, dead, unit: limits.unit ?? sheet.hands * (kit ? sheet.bundle : usualSize(w, sheet)),
+    tired: limits.tired ?? FEEL.hand.tired,
     crowd: pressure(fill), swing: FEEL.strain.swing * sheet.swing * fill * fill, effects,
   };
 }

@@ -1,6 +1,6 @@
 /**
  * Acts II to IV as toys, to prove that they fit through the interface in `act.ts`: air and kneading, buses in buses, a city that must
- * add up. The real ones go into dough.ts (there already: this one is called 'batter' so that nobody mixes them up), inside.ts (there, too: here it is 'nest') and city.ts,
+ * add up. The real ones go into dough.ts (there already: this one is called 'batter' so that nobody mixes them up), inside.ts (there, too: here it is 'nest') and city.ts (here 'town'),
  * and their commands, events and effects into the unions of `index.ts`.
  */
 import assert from 'node:assert/strict';
@@ -142,7 +142,7 @@ interface City {
 const START = 50_000;
 const DISTRICTS = [95_000, 95_000, 95_000, 95_000, 95_000, 95_000, 95_000, 95_000, 95_000, 94_999, 1];
 const city: Act<City> = {
-  id: 'city',
+  id: 'town',
   content: { base: { bundle: 5000 }, openings: [], kinds: [], parts: [], milestones: goal(1_000_000) },
   begin: () => ({ district: 0, left: DISTRICTS[0]!, kept: START }),
   shape: () => object<City>({ district: int(0, DISTRICTS.length - 1), left: int(0, 1e6), kept: int(0, 1e6) }),
@@ -169,7 +169,7 @@ const city: Act<City> = {
 };
 /** 0 = nobody got lost and nobody was counted twice. */
 const missing = (g: Game): number => {
-  const s = g.state.layers['city'] as City;
+  const s = g.state.layers['town'] as City;
   const begun = DISTRICTS.slice(0, s.district + 1).reduce((a, b) => a + b, START);
   return begun - (s.kept + s.left + heads(everybody(g.state.bus as Bus)));
 };
@@ -188,21 +188,21 @@ test('four acts in a row, from the first shove to exactly a million', () => {
   game.events.on('act', (e) => acts.push(e.act));
   game.events.on('news', (e) => assert.ok(e.id !== 'family' || acts.length > 0, 'nobody comes before their act'));
   let done = false;
-  game.events.on('actDone', (e) => void (done ||= e.act === 'city'));
+  game.events.on('actDone', (e) => void (done ||= e.act === 'town'));
   let steps = 0;
   play(game, new SteadyHand(2), {
     most: 4 * 3600,
     until: (g) => {
-      if (g.state.act === 'city') {
+      if (g.state.act === 'town') {
         assert.equal(missing(game), 0);
-        const { district } = g.state.layers['city'] as City;
+        const { district } = g.state.layers['town'] as City;
         assert.equal(g.live().effects.some((x) => x.from === 'stadium'), district === 2);
       }
       if (++steps % 500 === 0) game.tamper((_s, w) => assert.deepEqual(faults(w), []));
       return done;
     },
   });
-  assert.deepEqual(acts, ['batter', 'nest', 'city']);
+  assert.deepEqual(acts, ['batter', 'nest', 'town']);
   assert.equal(game.state.best, 1_000_000);
   assert.equal(game.goal, null);
   assert.ok(game.state.met.includes('family'));

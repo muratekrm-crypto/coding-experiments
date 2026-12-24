@@ -32,7 +32,7 @@ It may read everything, keep things of its own (springs, faces, coins in the air
 anything, or keep a second copy of a rule. Show progress with `bus.since` and the `seconds` of the `phase` event instead of timers.
 Payloads of events are for reading. A new or loaded game tells nothing about how it came to be: build the picture from `state`, then listen.
 Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `PartId` and `OpeningId` type tables that must not miss any; for Act II there are
-`DoughKindId`, `DoughPartId` and `DoughMoodId`.
+`DoughKindId`, `DoughPartId` and `DoughMoodId`, for Act IV `CityKindId`, `CityPartId`, `DistrictId`.
 
 `state.bus` is the bus in the street; `game.bus` is the one under the hand, and events say which with `level`. In Act I they are the same.
 
@@ -51,9 +51,10 @@ Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `
 | `acts/` | `act.ts` the interface, `stop.ts` Act I, `change.ts` from act to act, `sketch.test.ts` toys of Acts II to IV |
 | `acts/dough.ts`, `doughrules.ts`, `air.ts` | Act II: the act and what one sees of it (`game.belly`), what its parts, people and stops do, and how air moves in dough |
 | `acts/inside.ts`, `insiderules.ts` | Act III: buses in buses, folding, who is where (`game.inside`); what its parts and stops do |
-| `data/` | `feel.ts` how the toy behaves, `act1.ts` to `act3.ts` kinds, parts, milestones (from `act2.ts` on also stops, and how it behaves: `AIR`; `FOLD`, `AROUND`, `KIT` …), `text.ts` to `text3.ts` |
+| `acts/city.ts`, `cityrules.ts` | Act IV: who lives where, folding, jams, the map and the end (`game.city`); the ten rules, and what its parts do |
+| `data/` | `feel.ts` how the toy behaves, `act1.ts` to `act4.ts` kinds, parts, milestones (from `act2.ts` on also stops, and how it behaves: `AIR`; `FOLD`, `AROUND`, `KIT` …; `CITY`, `DISTRICTS`, `RULE`), `text.ts` to `text4.ts` |
 | `save/` | Text with checksum and version; `state-shape.ts` reads it, `faults.ts` refuses what cannot be; `old/` saves as older versions wrote them |
-| `play/` | `Player` (`think(see) → command`), `play()`, and an example, `SteadyHand`; `moods.ts`, `dough.ts` and `inside.ts` what a sensible person does at a stop, with the dough, and when they go in or come out |
+| `play/` | `Player` (`think(see) → command`), `play()`, and an example, `SteadyHand`; `moods.ts`, `dough.ts`, `inside.ts` and `city.ts` what a sensible person does at a stop, with the dough, when they go in or come out, and in each district |
 
 ## How to add
 
@@ -81,7 +82,7 @@ state of its own and the `shape` that reads it, and hooks where it differs. Acts
 |---|---|---|
 | II Dough | pockets, air on its way out, the hand, places of the vents | `shoved` drags air in, `aboard` gives it room as `dead` load (nobody pays for it), `drags` tells `risk` beforehand, `strain`, `command` kneads, `faults`; conductors, groups and parts are data |
 | III Inside | depth, the buses inside with what they fold, parcels that a burst left whole, what the apprentice knows, how far the newcomer is | `buses` and `focus`, `command` dives, `kit` makes the bus inside one of Act I and not of Act III, `kinds` who has gone into it, `turn` its own list of stops, `fetch` takes loose people from around, `aboard` and `within` count those further in, `settle` pays at another desk, `leaves` / `gone` / `stands` fold, give back and save parcels, `strain` presses in, `bump(w, outer, 'inside', …)` |
-| IV City | district, left, kept | `fetch` hands out exact heads until nobody is left, `aboard` keeps them, `gone` returns who burst, spilled or missed the bus, `effects` the district's rule, `allow` the stamp, `done` |
+| IV City | which district, who has stayed (`kept`, `settled`), who is at home, in the doorway or on the way back, folding and jams, the memory of the rules, how far the end is | `fetch` brings the rest of a giant, `bite` says how much of it goes in, `bounced` when nobody does, `limits` closes the windows and puts the crew out of force, `aboard` keeps them, `leaves` / `settle` / `gone` / `stands` count who comes back, `effects` the district's rule and that the apprentices fold, `roams` while nobody has said where to, `holds` the cord at the end, `faults` the census, `done` |
 
 `ACTS` are all acts there are, and `SHOWN` (`acts/index.ts`) is how many of them the picture can show. The game that is played, `BOOK`, ends with
 the last of those; `WHOLE` has them all, for bots and tests: `Game.start(seed, WHOLE)`. **Whoever has taught the picture an act raises `SHOWN`**;
@@ -204,6 +205,99 @@ the cat has `taken`, the opening where she lies; the blackout has `dark`. Antics
 **Causes.** `cause.tip` is `inside` when the small bus has shaken the big one, `away` when the street screamed while nobody was there, `walls` when the
 small one was pressed from outside: `INSIDE_WHY_TIP`. The act is over with `actDone` at 50,000, and the game goes on.
 
+## Act IV: what the picture must show
+
+`game.city` (type `CityGlance`) is null before the act; from the event `act` on it has all there is to see. Read it every frame. Raise `SHOWN` to 4 when the
+picture can show it.
+
+**What one plays.** From here on everybody stays aboard. At the door of a district stands one huge soft thing, a **giant**; there is no queue. A shove takes a
+**bite** of it: so many people go in, the rest stays in the door, also over the road. When all of a giant is in (or a *go* of it, if it is a large one), the
+apprentices fold what stands about in the bus, everybody sighs, and the next giant rolls up. A trip still ends when it gets too tight; a burst spits out the
+people of this district only, and a third of them walks back. In each district the hand has to learn something. Air, kneading, vents, the cord and the garage
+are as before. The conductors, the bell, and stops with a mood are over.
+
+**The million.** 50,000 are aboard as the act begins, ten districts bring 949,999, the driver is the last. `census()` counts all of them wherever they are; it
+is asked after every load and in every test. The number to show is `game.live(state.bus).people`; `city.outside` is what is left, the driver included.
+
+**The order** (decided here). The waterfront comes first, because the last sign of Act III promises ferries and because it teaches the bite. Then the player
+chooses, seven times: after it the bazaar, wedding street and the campus are open, and with each empty district or two another one (`after` in `DISTRICTS`). There
+are never more than three, so the choice is quick and nobody is lost in ten. The high-rise is always the last, for it is the largest and has the last light of the city.
+On the road out of an empty district the bus does not know where to go: it drives on (`phase: 'ride'` does not end) while `city.choosing` counts down from 11 s. `go` or
+`rush` ends that at once, and so does the time: then it takes the first one that is open. Who has pointed at one before (`go` works at any time) is not asked.
+
+| `city.` | |
+|---|---|
+| `stage` | `work`, then the end: `empty`, `walk`, `queue`, `over` |
+| `district`, `next`, `choosing` | Where the bus is (null on the road between two); where the player wants to go next; seconds that are left to say so, else null. As it ends there is a second `phase: 'ride'` of the usual length, with `stop` and `district`: the next stop comes into sight |
+| `giant` | What is at the door, null if nothing is: `kind`, `name` (for the sign), `index` of `of`; `people`, `left`, `door` 0..1 = the share that is in; `goes`, `gone`, `more` = people until they fold again |
+| `rules`, `rule` | The rule of the place, and that of a guest; and all there is to see of them, see below. A guest is something of a district that is aboard already: the band comes on at half-time (`guest`). As a guest it gets only half as fast, and keeps its beat while the hand rides a wave |
+| `bite`, `gain` | How many would go in if one let go now, and how many ordinary bites that is. 0 = nobody |
+| `jam`, `folding` | The apprentices need you; or something is being folded and there will be room in a moment |
+| `map` | All ten: `name`, `kind`, `people`, `aboard`, `state` (`locked`, `open`, `here`, `empty`), `after`, `part` = what turns up in the garage for it |
+| `outside` | Everybody who is not aboard |
+
+**Commands.** `go {district}` at any time, for the map. `stamp {u, v}` with the places of `Stamp` in `render/giants`. `fold` for the next floor of the tower. Both only
+with an empty hand and with that giant at the door. Refused: `nothing-to-use` (not here), `not-now`, `hand-full`, `used-up` (the ink; nine stamps are enough),
+`out-of-reach`. `dive` works only during a jam.
+
+**Kinds.** `party.kind` of a giant is one of `CityKindId`; the wedding is `wedding-hall`, as `wedding` is a stop in Act I, and is called `wedding` in `GIANTS`. The one in
+the queue or the hand is the whole of it, with the people who are still outside. Riders of such a kind are a crowd: draw people, not a second ferry. `driver` is the
+player. Everybody who has stayed is not among the riders: they are a number (and a bus that is as long as it is).
+
+**A shove** is `took`, `shoved` with `parties[0].people` = the bite. The hand does not get tired for 25 s here: use `live().tired`, not `FEEL.hand.tired`. If nobody
+goes in (no stamp; loads for the whistle) there is no `shoved`: a `gesture` says why, and the giant is back in the queue at once.
+
+### The ten rules
+
+Each is learnt with the first shoves, *if the picture tells it*. What is in `rule` is there from the first moment, before anybody has shoved. `RULE_PROMPT` is for whoever
+has tried for a minute and still does the wrong thing.
+
+| District, kind | What the hand does | `rule.` | `gesture` | Picture (T54) | Sound (T53) |
+|---|---|---|---|---|---|
+| `pier` ferry | Lets go in the breath out in which they lean to the door; every other one. Three in a row and it swings | `lean` -1..1 (1 = door), `sway` 0..1 | `sways`, `rolls` | `slosh` = lean. The lean must be seen half a bar ahead | Water and tea glasses roll from left to right |
+| `bazaar` market | Two quick ones: the first lays the carpet, the second rides in on it. A third one, too late, falls | `carpet` 1..0, below 0 = it is pulled away | `laid`, `glides`, `rug` | `carpet`; the hand gets something to jump on | A zip, a slide whistle; a thud for `rug` |
+| `wedding-street` wedding-hall | Keeps the beat, though it gets faster; two bars of rest and the band slows down | `band` 0..1 | `faster`, `stumbles` | `band`, `beat` = phase | The band of this district *is* the music; the tempo is that of the core |
+| `campus` | Only taps, quietly. The breath out is twice as long. Dull ones and pffffts make noise | `noise` 0..1, `awake` bars | `stirs`, `wakes`, `dozes` | `awake`; mood `asleep`; noise as eyelids that lift | Snoring by the breath, everything else muffled; a bell when they wake |
+| `bathhouse` hamam | Takes hold before they breathe out, and lets go only when they are full of air again | `dry` 0..1, `sticks` = let go now | `held`, `slipped` | `soap` = 1 - dry; `sticks` as a squeak of the hand | A wet squeak that rises until it holds; a plop |
+| `stadium` | Holds on while the wave goes round, once a bar, and lets go as it passes the door. 10 bites after four laps, 0.5 after one | `laps` 0..4, `wave` 0..1 round the ring, 0 = door | `lap`, `crest`, `breaks` | `wave` {at, high = laps / 4}; in the pose `at` goes from left to right, here 0 and 1 are the door | The roar goes round and grows; `lap` is a pitch higher each time |
+| `factory` | Loads the doorway as fast as it can, up to ten times. On the long beat of every third bar all go in | `stack` 0..1, `stacked` people, `whistle` bars | `stacks`, `crowded`, `whistle` | They stand in the doorway, higher and higher; the lever, and steam before it blows | A clock ticks; the whistle, with n = how many |
+| `ministry` | Stamps: `stamp`. On the three short beats it counts twice. Then shoves on the long one | `stamps` 0..9, `ink` = ready | `unstamped`, `clerk` | `stamps`: `u, v` of `stamped` until the next `shoved` by you. The stamp lies beside the hand, and wobbles after `unstamped` | Thump on the beat, dry off it; paper |
+| `airport` airliner | Lets go on *their* long beat. Every good one brings their clock an hour or two nearer to ours; at 0 the bites are large | `lag` hours 0..12, `phase` of their breath | `nearer`, `later` | `breath` from `phase`, not from the bus; mood `jetlag`; a clock | Their breath against ours: two pulses that come together |
+| `high-rise` tower | `fold`, up to seven times while they breathe out, then shoves. Seven floors are 7.2 bites. The eighth springs all | `floors` 0..7, `loose` = the next can be folded | `folds`, `puffs`, `springs`, `opens` | `folds` = floors. The folds must be plain to grab | An accordion, a note for each floor; boing |
+
+`RULE` in `data/act4.ts` has the numbers. Whoever ignores the rule gets everywhere, more slowly. `cityHint` in `play/city.ts` is the simple right answer to each, in code.
+
+### Folding, jams, bursts
+
+`swallowed` (a giant is in; `coins` at once, `whole`, `last`) → after 0.35 s `packed` (`parcel`, `room` that has become free, `size` 0..1): the biggest sigh of the game, each time.
+After every fifth, or after a crooked last shove, there is `jam` instead: nothing is folded until somebody `dive`s and drives one short load in there (or bursts the small bus:
+`bang`), or the bus leaves (`road`). `unjammed` → the hand comes up by itself (`dived` to 0), and 1.3 s later all of it is folded: the camera must be up by then.
+Lines: `JAMMED`, `PACKED`. Somebody who is folded in the middle of the scream has saved the bus: `rescued` with `part: 'city'`.
+
+A burst: `spatOut` (`people` are outside, `back` will return), then `walkedBack` as the doors open again: `SPAT`. Whoever was settled from earlier trips comes back in any
+case. `cause.tip` is `city` when the wave went round too often and `springs` when the tower did: `CITY_WHY_TIP`. `emptied` comes on the road, when the last bus of a
+district has got away with everybody; its street stays empty from then on. `gesture` of the parts, with `people`: `lifts` (crane), `knocks` (ball), `winds` (windmill, once a bar at most),
+`slides` (soap), `tows`, `pops` (air bag).
+
+**The map** (T52) is `city.map` and nothing else; a click on a place that is `open` is `go`, and `planned` says that it was heard; a click beside it is `rush`. It comes
+up by itself with `emptied` and stays as long as `choosing` is not null; where there is no choice it may show for a moment that a light has gone out. By key or in the
+corner it can be open at any time. How dark the skyline is: `outside / 950_000`, and for each house `1 - aboard / people` of its district. What each milestone promises on
+the road sign is `CITY_ROAD`; words on the map are `MAP`.
+
+### The end (T55)
+
+`ending {stage, seconds}`:
+
+| Stage | What is so | Until |
+|---|---|---|
+| `empty` | 999,999 aboard, the door is open, nobody is there. No garage, no cord, no music. `city.district` is null | 7 s (`ENDING.empty`) |
+| `walk` | The driver climbs down and walks round the bus | 6 s |
+| `queue` | One party of the kind `driver` in the queue. The core waits as long as it takes | the player shoves; any shove will do |
+| `over` | 1,000,000. `milestone` `million`, `actDone` `city`, `save`. The cord does not work any more, and nothing can burst | for ever |
+
+Everything after that (the camera that goes back, the bus that rolls, the small voice, the credits) is for the picture alone: the state stays as it is, and a game that is loaded
+with `stage: 'over'` begins there. The Night Shift (T60) can begin from it. Who needs more time for the walk changes `ENDING`. Burst or saved in between, it comes again.
+
 ## The join (`src/game`)
 
 `OnTheRoad` (`index.ts`) holds one `Game` and everything that shows it. Each part has `reset(game)` (build the picture from the state: a new
@@ -232,9 +326,10 @@ Then play it: `npm run play` (see `tools/README.md`).
 ## Tests
 
 `npm test -- core` (about 20 s). `testing.ts` sets a scene and shoves at a given place in the bar; `doughScene` does so in Act II, with pockets where
-one wants them, and `stroke` kneads; `insideScene` begins Act III with a crowd in the belly, and `headcount` counts everybody one by one. The fuzz test sends
-random commands through three acts for 120,000 steps, asks `faults()` after each, and counts. The
+one wants them, and `stroke` kneads; `insideScene` begins Act III with a crowd in the belly, and `headcount` counts everybody one by one; `cityScene` opens the door in any district,
+`letGoAt` lets go at a place in a certain bar, and `sound` counts the million. The fuzz test sends
+random commands through four acts for 160,000 steps, asks `faults()` after each, and counts. The
 example player must reach 100 people from a new game. `tools/bots/*.test.ts` play the acts with a few of the bots.
 
 The pace of an act is for the bots to say: `node tools/bots/report.mjs --act 2` plays two acts with all of them in about a minute,
-`--from 3` Act III alone, from saves, in a minute and a half.
+`--from 3 --act 3` Act III alone, from saves, in a minute and a half, `--from 4` Act IV. `stubborn` never understands a district, `waiter` never hurries.

@@ -4,6 +4,7 @@ import { loudness } from '../sfx/loudness.ts';
 import * as drums from './drums.ts';
 import * as reeds from './reeds.ts';
 import * as sea from './seaside.ts';
+import * as toys from './toys.ts';
 import { bass, BASS_COUNT, bassHz, saz, SAZ_COUNT, sazHz, snap } from './strings.ts';
 
 type Buf = Float32Array<ArrayBuffer>;
@@ -47,6 +48,16 @@ export const KIT = {
   mandolin: { n: sea.MANDOLIN_COUNT, make: (r, i) => sea.mandolin(r, sea.mandolinHz(i)) },
   gull: { n: 2, sr: VOICE_SR, make: (r, i) => sea.gull(r, i) },
   ferry: { n: 1, sr: VOICE_SR, make: (r) => sea.ferry(r) },
+  // Act III
+  comb: { n: toys.COMB_COUNT, make: (r, i) => toys.comb(r, i) },
+  pom: { n: 3, make: (r) => toys.pom(r) },
+  pat: { n: 3, make: (r) => toys.pat(r, false) },
+  finger: { n: 3, make: (r) => toys.pat(r, true) },
+  uke: { n: toys.UKE_COUNT, make: (r, i) => toys.uke(r, toys.ukeHz(i)) },
+  collar: { n: 2, make: (r) => toys.jingle(r) },
+  cog: { n: 4, make: (r) => toys.cog(r) },
+  pin: { n: toys.PIN_COUNT, make: (r, i) => toys.pin(r, i) },
+  pea: { n: 2, make: (r) => toys.pea(r) },
 } as const satisfies Record<string, Recipe>;
 
 export type KitName = keyof typeof KIT;

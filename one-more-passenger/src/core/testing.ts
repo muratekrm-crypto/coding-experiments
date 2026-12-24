@@ -9,7 +9,11 @@ import { makeRulebook, type Rulebook } from './rulebook.ts';
 import { restock } from './shop.ts';
 import type { Bus, Party, Shove } from './state.ts';
 import { stop } from './acts/stop.ts';
+import { census, type City } from './acts/city.ts';
+import { goesDone, peopleIn } from './acts/cityrules.ts';
 import type { Inside } from './acts/inside.ts';
+import { CITY, DISTRICTS } from './data/act4.ts';
+import { faults } from './save/faults.ts';
 
 // Helpers for the tests of the core. Nothing in the game uses them.
 
@@ -138,9 +142,65 @@ export function insideScene({ fill = 0.7, best = 2600, parts = {}, guide = false
 export const insideLayer = (game: Game): Inside => (game.state as unknown as { layers: { inside: Inside } }).layers.inside;
 export const crowded = (game: Game): number => game.live(game.state.bus).people;
 
-/** Everybody in the street bus, one by one: loose, in parcels, and in the queue, the hand and the rows of each bus inside. */
+/** Everybody in the street bus, one by one: loose, in parcels, in the queue, the hand and the rows of each bus inside, and those who stay in the city. */
 export function headcount(game: Game): number {
-  const { bus, layers } = game.state as unknown as { bus: Bus; layers: { inside?: Inside } };
+  const { bus, layers } = game.state as unknown as { bus: Bus; layers: { inside?: Inside; city?: City } };
   const heads = (list: readonly Party[]): number => list.reduce((n, p) => n + p.people, 0);
-  return heads(bus.riders) + (layers.inside?.decks ?? []).reduce((n, { bus: b }) => n + heads(b.riders) + heads(b.queue) + (b.hand ? b.hand.party.people : 0), 0);
+  return (layers.city ? layers.city.kept + layers.city.settled : 0) + heads(bus.riders) + (layers.inside?.decks ?? []).reduce((n, { bus: b }) => n + heads(b.riders) + heads(b.queue) + (b.hand ? b.hand.party.people : 0), 0);
+}
+
+// Act IV
+
+/** At the open door in this district, with all those before it in the data empty and nobody of this trip aboard. `aboard`: so many of it are in from earlier trips. */
+export function cityScene({ at = 'pier', aboard = 0, parts = {}, money = 0, seed = 1 }: { at?: string; aboard?: number; parts?: Record<string, number>; money?: number; seed?: number } = {}): Game {
+  const game = Game.start(seed, WHOLE);
+  const index = DISTRICTS.findIndex((d) => d.id === at);
+  const before = DISTRICTS.slice(0, index);
+  const all = peopleIn(DISTRICTS[index]!);
+  game.tamper((s, w) => {
+    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [] };
+    s.act = 'inside';
+    w.sync();
+    s.layers['inside'] = w.act.begin(w);
+    insideLayer(game).guide = 5;
+    s.act = 'city';
+    w.sync();
+    s.layers['city'] = w.act.begin(w);
+    const kept = CITY.start + before.reduce((n, d) => n + peopleIn(d), 0);
+    const goes = goesDone(DISTRICTS[index]!, aboard);
+    Object.assign(cityLayer(game), { goes, paid: goes, done: before.map((d) => d.id), at, kept, settled: aboard, rest: all - aboard } satisfies Partial<City>);
+    [s.best, s.money, s.bus.queue, s.bus.riders] = [kept + aboard, money, [], []];
+    Object.assign(s.parts, parts);
+    s.moods.wait = 99;
+    w.touch();
+    refill(w, s.bus);
+    restock(w);
+  });
+  return game;
+}
+export const cityLayer = (game: Game): City => (game.state as unknown as { layers: { city: City } }).layers.city;
+
+/** Takes hold as soon as possible and lets go when the clock of bars (phase after the point) is there. null: nobody went in. */
+export function letGoAt(game: Game, place: number): Shove | null {
+  let done: Shove | null = null;
+  const off = game.events.on('shoved', (e) => void (e.shove.by === 'you' && (done ??= e.shove)));
+  const now = (): number => game.breath.bar + game.breath.phase;
+  if (place <= now()) throw new Error(`It is ${now()} already`);
+  stepUntil(game, () => game.bus.next === 0);
+  const no = game.do({ type: 'beginShove' });
+  if (no) throw new Error(`Cannot take hold: ${no}`);
+  stepUntil(game, () => now() >= place && (game.bus.hand?.held ?? 1) > 0);
+  game.do({ type: 'endShove' });
+  off();
+  return done;
+}
+
+/** Nothing is impossible, and there are a million of them. */
+export function sound(game: Game): void {
+  game.tamper((_s, w) => {
+    const wrong = faults(w);
+    if (wrong.length > 0) throw new Error(wrong.join());
+    const city = w.state.layers['city'] as City | undefined;
+    if (city && census(w, city) !== 1_000_000) throw new Error(`${census(w, city)} people`);
+  });
 }

@@ -4,7 +4,7 @@ import { PARCEL, REGULAR } from '../content.ts';
 import { join, MOST_PARTIES } from '../crowd.ts';
 import { ACT3, AROUND, BY_THE_LOAD, CALLS, CREW3, DIVE, FOLD, HELPER, KIT, STREET } from '../data/act3.ts';
 import { BASE, FEEL } from '../data/feel.ts';
-import type { InForce } from '../effects.ts';
+import type { Effect, InForce } from '../effects.ts';
 import { earn, type Receipt } from '../fares.ts';
 import { news } from '../goals.ts';
 import { pickKind, refill } from '../queue.ts';
@@ -215,6 +215,7 @@ function pullIn(w: World, s: Inside, deck: Deck, seconds: number): void {
 /** Whoever has a place in there pays for as many as they are. */
 const plainFare = (w: World, s: Inside, level: number): number => (w.live(busAt(w, s, level - 1)).sheet.fare * sizeAt(s, level)) / sizeAt(s, level - 1);
 const isOpen = (bus: Bus): boolean => bus.phase === 'board';
+const foldersIn = (w: World): Extract<Effect, { type: 'folders' }> | undefined => partsWith(w, 'folders')[0]?.effect;
 const helper = (w: World, s: Inside, level: number): { skill: number; can: number } | null => {
   const x = partsWith(w, 'apprentice').find((y) => y.effect.deck === level);
   if (!x) return null;
@@ -436,6 +437,8 @@ export const inside: Act<Inside> = {
     if (c.type !== 'dive') return undefined;
     const { to } = c;
     const { phase } = w.state.bus;
+    const folders = foldersIn(w);
+    if (folders && to > (folders.jam ? 1 : 0)) return 'not-now';
     if (!Number.isInteger(to) || to < 0 || to > s.decks.length || to === s.depth || (to > s.depth && (phase === 'burst' || phase === 'change'))) return 'not-now';
     goTo(w, s, to, 'you');
     return null;
@@ -473,7 +476,7 @@ export const inside: Act<Inside> = {
     const yours = s.depth === level;
     // Whoever plays or brings good humour in there does it for all of them.
     const mood = w.live(bus).sheet.fare / plainFare(w, s, level);
-    if (bus.riders.length > 0) deck.fold = { left: FOLD.pop, cram: receipt.cram, pays: (KIT.decks[level - 1]!.pays + KIT.decks[level - 1]!.squeeze * (receipt.cram - 1)) * Math.max(1, mood) };
+    if (bus.riders.length > 0) deck.fold = { left: FOLD.pop, cram: receipt.cram, pays: (KIT.decks[level - 1]!.pays + KIT.decks[level - 1]!.squeeze * (receipt.cram - 1)) * Math.max(1, mood) * (foldersIn(w)?.pays ?? 1) };
     earn(w, receipt.tips);
     w.emit({ type: 'folding', level, seconds: FOLD.pop, receipt, by: yours ? 'you' : 'apprentice' });
     if (yours) teach(w, s, level, (receipt.cram - 1) / (FEEL.fare.cram - 1));
@@ -550,7 +553,14 @@ function teach(w: World, s: Inside, level: number, tight: number): void {
 /** Voices from inside, the doorbell, and whether the conductors wait. */
 function listen(w: World, s: Inside): void {
   const { bus, breath, best } = w.state;
-  if (isOpen(bus) && bus.scream === null) {
+  const folders = foldersIn(w);
+  if (folders) {
+    // In the city the apprentices do all this, and say themselves when they need you.
+    if (folders.jam && s.decks.length === 0) {
+      s.decks.push(newDeck(1));
+      w.touch();
+    }
+  } else if (isOpen(bus) && bus.scream === null) {
     const { fill } = w.live(bus);
     const calls = (level: number, first: boolean): void => w.emit({ type: 'calls', level, first });
     if (s.decks.length === 0) {

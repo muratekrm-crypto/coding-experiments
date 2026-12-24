@@ -1,5 +1,6 @@
 import { Bus as EventBus } from '../engine/bus.ts';
 import { bellyOf, type Belly } from './acts/dough.ts';
+import { glanceAtCity, type CityGlance } from './acts/city.ts';
 import { ACTS, SHOWN } from './acts/index.ts';
 import { insightOf, type Insight } from './acts/inside.ts';
 import { air, EXHALE, judge, stepBreath, type Moment } from './breath.ts';
@@ -58,6 +59,7 @@ export class Game {
   private telling = false;
   /** Asked for many times between two steps, and not cheap. undefined = has to be worked out. */
   private insight: Insight | null | undefined;
+  private cityNow: CityGlance | null | undefined;
 
   private constructor(readonly book: Rulebook, state: GameState) {
     this.w = new World(book, state);
@@ -118,6 +120,7 @@ export class Game {
 
   private tell(): void {
     this.insight = undefined;
+    this.cityNow = undefined;
     const { outbox } = this.w;
     if (this.telling || outbox.length === 0) return;
     this.telling = true;
@@ -201,8 +204,13 @@ export class Game {
     if (this.insight === undefined) this.insight = insightOf(this.w);
     return this.insight;
   }
+  /** Act IV: the giant at the door, the rule of the place, and the map. Null before it. */
+  get city(): CityGlance | null {
+    if (this.cityNow === undefined) this.cityNow = glanceAtCity(this.w);
+    return this.cityNow;
+  }
   get mayPullAway(): boolean {
-    return mayPullAway(this.w.focus);
+    return mayPullAway(this.w, this.w.focus);
   }
 
   get goal(): Goal | null {

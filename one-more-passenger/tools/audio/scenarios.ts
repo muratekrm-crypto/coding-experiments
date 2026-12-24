@@ -3,6 +3,7 @@ import type { Music, SongText } from '../../src/audio/music/index.ts';
 import type { Sfx, SoundInfo } from '../../src/audio/sfx/index.ts';
 import type { Squeeze } from '../../src/audio/sfx/loops.ts';
 import { poke, SEASIDE } from './scenarios-act2.ts';
+import { BELLY } from './scenarios-act3.ts';
 import { defaults } from '../../src/audio/sfx/catalogue.ts';
 
 /** What a script sees 60 times a second. `t` is in seconds. */
@@ -54,18 +55,35 @@ export function demo(info: SoundInfo, over: Record<string, unknown>, seconds?: n
     };
   }
   if (info.kind === 'state') {
-    const key = info.id === 'crowd' ? 'mood' : info.id === 'motor' ? 'rev' : 'strain', end = seconds ?? 5;
+    const key = info.id === 'crowd' ? 'mood' : info.id === 'motor' ? 'rev' : info.id === 'dive' ? 'depth' : 'strain', end = seconds ?? 5;
     return {
       about: `${about}; ${key in over ? 'steady' : `${key} 0 to 1`}`, seconds: end, called: CALL,
       frame: (s) => {
         if (s.t < CALL) return;
+        // From within, of course.
+        if (info.id === 'hull') s.audio.dive(1);
+        if (info.id === 'dive') return void s.sfx.dive({ depth: key in over ? Number(over[key]) : 2 * ramp(s.t, 0.4, 2.1) - 2 * ramp(s.t, 2.7, 4.2) });
         if (s.t > end - 0.4) return void f(s)(info.id === 'motor' ? null : { ...p, people: 0, strain: 0 });
         f(s)({ ...p, [key]: key in over ? over[key] : ramp(s.t, info.id === 'crowd' ? 2.4 : CALL, end - 0.8) });
       },
     };
   }
-  const len: Record<string, number> = { burst: 4.4, driveOff: 4.4, fanfare: 3, purchase: 1.8, total: 2.8, hubcap: 2.4, snore: 2.1, rivet: 1.4, brake: 1.6, pfft: 5.5, wobble: 1.8, slosh: 1.8, shout: 1.6, boards: 2.6 };
+  const len: Record<string, number> = { burst: 4.4, driveOff: 4.4, fanfare: 3, purchase: 1.8, total: 2.8, hubcap: 2.4, snore: 2.1, rivet: 1.4, brake: 1.6, pfft: 5.5, wobble: 1.8, slosh: 1.8, shout: 1.6, boards: 2.6, arrives: 1.9, fold: 1.8, folding: 1.7, relief: 2.4, shaken: 2.8, parcels: 2.4, tube: 2.2, doorbell: 2.6, calling: 2.2 };
   return { about, seconds: seconds ?? len[info.id] ?? 1.3, called: CALL, frame: (s) => void (s.at(CALL) && f(s)(p)) };
+}
+
+/** The same with the ear on another level (Act III). It gets there first. */
+export function at(d: Scenario, depth: number): Scenario {
+  const lead = 0.3999;
+  return {
+    ...d, about: `${d.about}, heard at depth ${depth}`, seconds: d.seconds + lead, called: (d.called ?? 0) + lead,
+    frame: (s) => {
+      if (s.at(0)) s.audio.dive(depth);
+      s.t -= lead;
+      if (s.t >= 0) d.frame(s);
+      s.t += lead;
+    },
+  };
 }
 
 /** The same heard from inside the bus. The muffle gets time to close first. */
@@ -343,4 +361,4 @@ Object.assign(SCENARIOS, {
     frame: ({ music, t }) => music.set({ scene: t >= 8 && t < 16 ? 'shop' : 'board', fill: 0.7, strain: 0 }),
   },
 } satisfies Record<string, Scenario>);
-Object.assign(SCENARIOS, SEASIDE);
+Object.assign(SCENARIOS, SEASIDE, BELLY);

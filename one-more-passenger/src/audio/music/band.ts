@@ -7,8 +7,9 @@ import type { Cue } from './conductor.ts';
 import type { Kit, KitName } from './kit.ts';
 import { REED_HZ } from './reeds.ts';
 import { BELCH_COUNT, belchHz, BOX_HZ, FERRY_HZ, MANDOLIN_COUNT, mandolinHz, MANDOLIN_LOW, MANDOLIN_STEP, TUBA_COUNT, tubaHz, TUBA_LOW, TUBA_STEP } from './seaside.ts';
-import { CHAIRS, type Chair, type Tone } from './song.ts';
+import { CHAIRS, levelOf, type Chair, type Tone } from './song.ts';
 import { BASS_COUNT, bassHz, BASS_LOW, BASS_STEP, SAZ_COUNT, sazHz, SAZ_LOW, SAZ_STEP } from './strings.ts';
+import { COMB_COUNT, combHz, COMB_LOW, COMB_STEP, PIN_COUNT, pinHz, PIN_LOW, PIN_STEP, UKE_COUNT, ukeHz, UKE_LOW, UKE_STEP } from './toys.ts';
 
 /** Level in dB and place of every chair, all in one place. Takes come equally loud. */
 export const MIX: Record<Chair, { gain: number; pan: number }> = {
@@ -24,6 +25,10 @@ export const MIX: Record<Chair, { gain: number; pan: number }> = {
   mandolin: { gain: -6, pan: 0.36 },
   tuba: { gain: -8, pan: -0.06 },
   sea: { gain: -14.5, pan: 0.5 },
+  comb: { gain: -6, pan: -0.14 },
+  uke: { gain: -10, pan: 0.3 },
+  felt: { gain: -6.5, pan: 0.06 },
+  speck: { gain: -5, pan: 0.2 },
 };
 const DRUMS: Record<string, { take: KitName; n: number; gain: number }> = {
   D: { take: 'dum', n: 3, gain: 2.5 }, T: { take: 'tek', n: 4, gain: -2 }, K: { take: 'ka', n: 4, gain: -4 }, P: { take: 'slap', n: 2, gain: -5 },
@@ -31,12 +36,19 @@ const DRUMS: Record<string, { take: KitName; n: number; gain: number }> = {
   I: { take: 'zil', n: 2, gain: 5.8 },
 };
 const DARBUKA: typeof DRUMS = { ...DRUMS, D: { take: 'doum', n: 3, gain: 2.5 }, T: { take: 'rim', n: 4, gain: -2 }, K: { take: 'ring', n: 4, gain: -4 } };
+/** The drums in the belly: felt, fingers, a cat's bell, a cog. */
+const FELT: typeof DRUMS = {
+  D: { take: 'pom', n: 3, gain: 4 }, T: { take: 'pat', n: 3, gain: -3 }, K: { take: 'finger', n: 3, gain: -6 }, I: { take: 'collar', n: 2, gain: -3 }, J: { take: 'cog', n: 4, gain: -8 },
+};
+const SPECK: typeof DRUMS = { D: { take: 'pea', n: 2, gain: 1 }, K: { take: 'cog', n: 4, gain: -9 } };
 /** What the choir's "haa" is sung on. */
 const HAA_HZ = 293.66;
 /** Everybody together, in dB. The effects are what the game is played with; but the beat says when, and must be heard through all of them. */
 const ALL = 1;
 /** Notes that may sound at the same time; the oldest makes room. */
 export const MAX_NOTES = 40;
+/** The same for all toys together (Act III). They have their own, so that neither band takes the other's. */
+export const MAX_TOYS = 22;
 
 /** Who is told to stop, and how fast (seconds) it dies away then. The others end by themselves. */
 const FADE: Partial<Record<Chair, number>> = { lute: 0.045, bass: 0.05, pad: 0.035, box: 0.022, mandolin: 0.03, tuba: 0.045 };
@@ -71,7 +83,9 @@ export class Band {
   /** The scene's own volume. */
   readonly out: GainNode;
   private readonly door: GainNode;
-  private readonly strips = {} as Record<Chair, Strip>;
+  /** The toys' own ways out, by level less one, once a song has any. */
+  private readonly insides: GainNode[] = [];
+  private readonly strips: Partial<Record<Chair, Strip>> = {};
   private readonly sounds = new Set<Sound>();
   private reed: Clarinet | null = null;
   private counted = 0;
@@ -83,18 +97,40 @@ export class Band {
     this.out = new GainNode(ctx, { gain: 1 });
     this.door = new GainNode(ctx, { gain: dB(ALL) });
     this.out.connect(this.door).connect(audio.input('music'));
-    for (const c of CHAIRS) {
-      const s: Strip = { input: new GainNode(ctx, { gain: dB(MIX[c].gain) }), dull: null, pan: new StereoPannerNode(ctx, { pan: MIX[c].pan }) };
-      s.input.connect(s.pan).connect(this.out);
-      this.strips[c] = s;
-    }
+    for (const c of CHAIRS) if (levelOf(c) === 0) this.sit(c, this.out);
   }
 
-  /** Sits down for a song. */
-  dress(tonic: number, tone: Partial<Record<Chair, Tone>> = {}): void {
+  private sit(c: Chair, out: AudioNode): void {
+    const s: Strip = { input: new GainNode(this.ctx, { gain: dB(MIX[c].gain) }), dull: null, pan: new StereoPannerNode(this.ctx, { pan: MIX[c].pan }) };
+    s.input.connect(s.pan).connect(out);
+    this.strips[c] = s;
+  }
+
+  /** Where a chair's sound goes. */
+  private wayOut(c: Chair): AudioNode {
+    return this.insides[levelOf(c) - 1] ?? this.out;
+  }
+
+  /** Volume of everybody, or of the toys on `level` and deeper alone. */
+  volume(gain: number, t: number, tau: number, level = 0): void {
+    if (level === 0) this.out.gain.setTargetAtTime(gain, t, tau);
+    for (const g of this.insides.slice(Math.max(0, level - 1))) g.gain.setTargetAtTime(gain * dB(ALL), t, tau);
+  }
+
+  /** Sits down for a song. `toys`: it has parts for the bands inside. They stay from then on. */
+  dress(tonic: number, tone: Partial<Record<Chair, Tone>> = {}, toys = false): void {
     this.tonic = tonic;
+    if (toys && !this.insides.length) {
+      for (const level of [1, 2]) {
+        const g = new GainNode(this.ctx, { gain: dB(ALL) });
+        g.connect(this.audio.input('music', false, level));
+        this.insides.push(g);
+      }
+      for (const c of CHAIRS) if (levelOf(c) > 0) this.sit(c, this.wayOut(c));
+    }
     for (const c of CHAIRS) {
       const s = this.strips[c], t = tone[c] ?? {}, now = this.audio.now;
+      if (!s) continue;
       this.shift[c] = (t.shift ?? 0) * 100;
       if (c === 'drum') this.skins = t.as === 'darbuka' ? DARBUKA : DRUMS;
       s.input.gain.setTargetAtTime(dB(MIX[c].gain + (t.gain ?? 0)), now, 0.05);
@@ -113,16 +149,23 @@ export class Band {
     return this.sounds.size;
   }
 
+  private get toys(): number {
+    let n = 0;
+    for (const s of this.sounds) if (levelOf(s.chair) > 0) n++;
+    return n;
+  }
+
   /** Mutes all but these, for listening to one player. */
   solo(chairs: readonly Chair[] | null): void {
-    for (const c of CHAIRS) this.strips[c].pan.disconnect();
-    for (const c of CHAIRS) if (!chairs || chairs.includes(c)) this.strips[c].pan.connect(this.out);
+    for (const c of CHAIRS) this.strips[c]?.pan.disconnect();
+    for (const c of CHAIRS) if (!chairs || chairs.includes(c)) this.strips[c]?.pan.connect(this.wayOut(c));
   }
 
   /** What is needed to play this. `next`: when the same player starts again, in eighths. */
   cues(p: Play, pace: Pace, next: number, nervous: number): Cue[] {
     const hz = (c: number): number => this.tonic * 2 ** ((c + this.shift[p.chair]) / 1200);
-    const at = (e: number, late: number, run: (t: number) => void, undo?: () => void): Cue => ({ pos: pace.at(e), late, run, undo });
+    const level = levelOf(p.chair);
+    const at = (e: number, late: number, run: (t: number) => void, undo?: () => void): Cue => ({ pos: pace.at(e), late, run, undo, ...(level > 0 && { level }) });
     if (p.chair === 'reed') {
       const voice = this.wind();
       if (!voice) return [];
@@ -165,7 +208,8 @@ export class Band {
       return src;
     };
     const vel = clamp(p.vel);
-    let to: AudioNode = this.strips[p.chair].input;
+    const to = this.strips[p.chair]?.input;
+    if (!to) return null;
     if (p.chair === 'lute') {
       const hard: KitName = vel > 0.63 ? 'sazHard' : 'sazSoft';
       const order = p.up ? [...p.pitch].reverse() : p.pitch;
@@ -256,12 +300,26 @@ export class Band {
     } else if (p.chair === 'sea') {
       add(p.what === 'ferry' ? kit.ready('ferry') : kit.ready('gull', rng.int(2)), p.what === 'ferry' ? (this.tonic / 2 / FERRY_HZ) : rng.range(0.92, 1.08), t)?.connect(amp);
       amp.gain.value = vel;
+    } else if (p.chair === 'comb' || (p.chair === 'speck' && p.pitch.length > 0)) {
+      // An octave above where it is written; the smallest one two, wherever that falls on its five teeth.
+      const small = p.chair === 'speck', [low, step, n] = small ? [PIN_LOW, PIN_STEP, PIN_COUNT] : [COMB_LOW, COMB_STEP, COMB_COUNT];
+      let f = hz(p.pitch[0]! + (small ? 2400 : 1200));
+      while (small && f > 3000) f /= 2;
+      const i = Math.round(clamp((12 * Math.log2(f / low)) / step, 0, n - 1));
+      add(kit.ready(small ? 'pin' : 'comb', i), f / (small ? pinHz(i) : combHz(i)), t)?.connect(amp);
+      amp.gain.value = vel ** 1.2;
+    } else if (p.chair === 'uke') {
+      (p.up ? [...p.pitch].reverse() : p.pitch).forEach((c, k) => {
+        const f = hz(c), i = Math.round(clamp((12 * Math.log2(f / UKE_LOW)) / UKE_STEP, 0, UKE_COUNT - 1));
+        add(kit.ready('uke', i), f / ukeHz(i), t + k * (p.up ? 0.006 : 0.012))?.connect(amp);
+      });
+      amp.gain.value = vel ** 1.25 * 0.62;
     } else if (p.what === 'haa' || p.what === 'hey') {
       const k = rng.int(2);
       add(p.what === 'haa' ? kit.ready('haa', k) : this.audio.bank.buffer('hey', k), rng.range(0.985, 1.015) * (p.what === 'haa' ? this.tonic / HAA_HZ : 1), t)?.connect(amp);
       amp.gain.value = vel * (p.what === 'haa' ? 1 : 0.9);
     } else {
-      const d = this.skins[p.what!];
+      const d = (p.chair === 'felt' ? FELT : p.chair === 'speck' ? SPECK : this.skins)[p.what!];
       const k = d ? rng.int(d.n) : 0;
       if (d) add(kit.ready(d.take, k), rng.range(0.985, 1.015), t)?.connect(amp);
       amp.gain.value = d ? vel ** 1.4 * dB(d.gain) : 0;
@@ -269,14 +327,15 @@ export class Band {
     if (!s.src.length) return null;
     amp.connect(to);
     this.sounds.add(s);
-    if (this.sounds.size > MAX_NOTES) this.steal(t);
+    const toy = levelOf(p.chair) > 0, kin = toy ? this.toys : this.sounds.size - this.toys;
+    if (kin > (toy ? MAX_TOYS : MAX_NOTES)) this.steal(t, toy);
     return s;
   }
 
   /** The oldest gives way. */
-  private steal(now: number): void {
+  private steal(now: number, toy: boolean): void {
     let old: Sound | null = null;
-    for (const s of this.sounds) if (s.start < now && (!old || s.start < old.start)) old = s;
+    for (const s of this.sounds) if (levelOf(s.chair) > 0 === toy && s.start < now && (!old || s.start < old.start)) old = s;
     if (old) this.end(old, Math.max(now, old.start), 0.01);
   }
 
@@ -298,7 +357,7 @@ export class Band {
   }
 
   private wind(): Clarinet | null {
-    if (!this.reed && this.kit.ready('wind') && this.kit.ready('sway')) this.reed = new Clarinet(this.ctx, this.kit, this.strips.reed.input);
+    if (!this.reed && this.kit.ready('wind') && this.kit.ready('sway')) this.reed = new Clarinet(this.ctx, this.kit, this.strips.reed!.input);
     return this.reed;
   }
 
@@ -311,6 +370,30 @@ export class Band {
   damp(t: number, tau = 0.03, spare: readonly Chair[] = []): void {
     for (const s of this.sounds) if (!spare.includes(s.chair) && s.end > t) this.end(s, t, tau);
     this.reed?.hush(t, tau);
+  }
+
+  /** A spring runs down: the toys on `level` and deeper sink off their notes, the box coughs up a last few, and is wound up again. Until `back` seconds from now. */
+  runDown(t: number, level: number, back: number): void {
+    const { kit, rng } = this;
+    for (const s of this.sounds) {
+      if (levelOf(s.chair) < level || s.end <= t) continue;
+      s.src.forEach((x, i) => x.playbackRate.setTargetAtTime(s.rate[i]! * 0.35, t, 0.22));
+      this.end(s, t + 0.12, 0.09);
+    }
+    const chair: Chair = level === 1 ? 'felt' : 'speck', strip = this.strips[chair];
+    if (!strip) return;
+    const fling = (name: KitName, i: number, at: number, gain: number, rate: number): void => {
+      const buffer = kit.ready(name, i);
+      if (!buffer) return;
+      const src = new AudioBufferSourceNode(this.ctx, { buffer, playbackRate: rate }), amp = new GainNode(this.ctx, { gain: dB(gain) });
+      src.connect(amp).connect(strip.input);
+      src.start(t + at);
+      this.sounds.add({ chair, src: [src], rate: [rate], amp, extra: [], start: t + at, end: t + at + buffer.duration / rate });
+    };
+    // The last teeth, ever slower and lower.
+    for (let k = 0, at = 0.1; k < 5; k++, at += 0.09 + 0.05 * k) fling(level === 1 ? 'comb' : 'pin', 4 - k, at, -3 - 2.5 * k, 0.94 - 0.05 * k);
+    // And then somebody finds the key: three turns, a click for every tooth.
+    for (let turn = 0; turn < 3; turn++) for (let k = 0; k < 6; k++) fling('cog', rng.int(4), back - 1.05 + turn * 0.33 + k * 0.036, -5 + turn, (level === 1 ? 0.9 : 1.3) + 0.05 * turn + 0.02 * k);
   }
 
   /** The band falls over: every note that sounds slides off its string. */
@@ -330,7 +413,7 @@ export class Band {
       const buffer = kit.ready(name, i);
       if (!buffer) return;
       const src = new AudioBufferSourceNode(this.ctx, { buffer, playbackRate: rate }), amp = new GainNode(this.ctx, { gain: dB(gain) });
-      src.connect(amp).connect(this.strips[chair].input);
+      src.connect(amp).connect(this.strips[chair]!.input);
       src.start(t + at);
       this.sounds.add({ chair, src: [src], rate: [rate], amp, extra: [], start: t + at, end: t + at + buffer.duration / rate });
     };
@@ -350,7 +433,7 @@ export class Band {
       this.sounds.delete(s);
     }
     // For the engine's count.
-    let nodes = 2 + CHAIRS.length * 2 + (this.reed?.nodes.length ?? 0);
+    let nodes = 2 + Object.keys(this.strips).length * 2 + this.insides.length + (this.reed?.nodes.length ?? 0);
     for (const s of this.sounds) nodes += s.src.length + 1 + s.extra.length;
     this.audio.loopNodes += nodes - this.counted;
     this.counted = nodes;
@@ -360,9 +443,10 @@ export class Band {
     for (const s of this.sounds) this.forget(s);
     this.reed?.dispose();
     for (const c of CHAIRS) {
-      this.strips[c].input.disconnect();
-      this.strips[c].pan.disconnect();
+      this.strips[c]?.input.disconnect();
+      this.strips[c]?.pan.disconnect();
     }
+    for (const g of this.insides) g.disconnect();
     this.out.disconnect();
     this.door.disconnect();
     this.audio.loopNodes -= this.counted;

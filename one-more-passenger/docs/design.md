@@ -224,3 +224,6 @@ trip and purchase to the browser, with export and import as text. It pauses when
   asks only "when"; Stuff alone blurs the timing while you carry; Press was the funniest with a crowd in the doorway, but it is
   indirect and mashing nearly beats it. Press returns as an upgrade (the plunger door). Judged on strips and well-timed bots;
   no person has played it yet.
+- 2026-12-24: **The city is crossed in the player's order.** The waterfront first, the high-rise last, and in between a choice of two or three
+  places on the map, on the road out of each empty district. Nobody has to choose: after 11 s the bus goes on. The bazaar and Wedding
+  Street are short (2 to 5 min), the stadium is one single passenger of 150,000, and what one has learnt comes back as a guest: a band at half-time.

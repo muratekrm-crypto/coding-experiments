@@ -6,7 +6,7 @@ import { ACT1 } from '../data/act1.ts';
 import { BOOK, Game, WHOLE } from '../game.ts';
 import { play } from '../play/player.ts';
 import { SteadyHand } from '../play/steady.ts';
-import { bookWith, DT, record, scene, stepUntil } from '../testing.ts';
+import { bookWith, cityScene, DT, record, scene, stepUntil } from '../testing.ts';
 import { decode, encode } from './base64.ts';
 import { faults } from './faults.ts';
 import { pack, unpack, VERSION, type Migrations } from './save.ts';
@@ -33,8 +33,14 @@ const later = (): Game => {
   return game;
 };
 
-/** Written by the versions of the game that players have had: at the start, in the middle of things, near the end of Acts I and II and past them. */
+/** Written by the versions of the game that players have had: at the start, in the middle of things, near the end of Acts I to III and past them. */
 const OLD = readdirSync('src/core/save/old').map((name) => ({ name, text: readFileSync(`src/core/save/old/${name}`, 'utf8') }));
+/** In the middle of the city. */
+const crossing = (): Game => {
+  const game = cityScene({ at: 'factory', aboard: 30_000, parts: { crane: 1, windmill: 1 } });
+  play(game, new SteadyHand(4), { most: 40, until: (g) => g.state.time > 20 && g.city!.rule.stack! > 0 && g.bus.hand !== null });
+  return game;
+};
 /** In the middle of Act II, from one of them. */
 const kneading = (seed: number, most: number): Game => {
   const read = Game.load(OLD.find((o) => o.name === 'v2-at-150.txt')!.text, WHOLE);
@@ -46,23 +52,26 @@ const kneading = (seed: number, most: number): Game => {
 };
 
 test('the saves that players have are read, lack nothing, and go on: in the game as it is shown, and into the next acts', () => {
-  assert.ok(OLD.length >= 18);
+  assert.ok(OLD.length >= 24);
   for (const { name, text } of OLD) {
     const was = JSON.parse(decode(text.trim().split('.')[2]!)) as { v: number; state: Loose };
     assert.equal(`v${was.v}`, name.slice(0, 2));
-    for (const book of [BOOK, WHOLE]) {
+    // An act that the game does not show yet has no saves that players could have.
+    for (const book of [BOOK, WHOLE].filter((b) => b.acts.some((a) => a.id === was.state['act']))) {
       const read = Game.load(text, book);
       assert.ok(read.ok, read.ok ? '' : `${name}: ${read.why}, ${read.detail}`);
       const { state } = read.game;
       for (const key of ['money', 'parts', 'best', 'met', 'time', 'rng', 'news', 'hooks', 'act', 'breath'] as const) assert.deepEqual(state[key], was.state[key], `${name}: ${key}`);
       assert.deepEqual(state.bus.riders, was.state['bus'].riders, name);
       if (was.v < 3) assert.deepEqual([state.stats.strokes, state.stats.pffts, state.bus.trip.strokes], [0, 0, 0], name);
-      assert.deepEqual([state.stats.dives, state.stats.folds, state.layers['inside']], [0, 0, undefined], name);
+      if (was.v < 4) assert.deepEqual([state.stats.dives, state.stats.folds, state.layers['inside']], [0, 0, undefined], name);
+      else assert.deepEqual(state.layers['inside'], was.state['layers'].inside, name);
+      if (was.v < 5) assert.deepEqual([state.stats.giants, state.layers['city']], [0, undefined], name);
       if (was.state['layers'].dough) assert.deepEqual(state.layers['dough'], was.state['layers'].dough, name);
       play(read.game, new SteadyHand(1), { most: 70 });
       read.game.tamper((_s, w) => assert.deepEqual(faults(w), [], name));
-      // Whoever has had a hundred aboard already gets into the belly with the next trip, as soon as there is one; and whoever has had two thousand, to the stop in it.
-      const next = was.state['act'] === 'dough' && was.state['best'] >= 2000 ? 2 : was.state['best'] >= 100 ? 1 : 0;
+      // Whoever has had a hundred aboard already gets into the belly with the next trip, as soon as there is one; and whoever has had two thousand, to the stop in it; and with fifty thousand, to the city.
+      const next = was.state['act'] === 'inside' ? (was.state['best'] >= 50_000 ? 3 : 2) : was.state['act'] === 'dough' && was.state['best'] >= 2000 ? 2 : was.state['best'] >= 100 ? 1 : 0;
       assert.ok(book.acts.findIndex((a) => a.id === read.game.state.act) >= Math.min(next, book.acts.length - 1), `${name}: ${read.game.state.act}`);
     }
   }
@@ -221,9 +230,9 @@ test('a save goes on after the data has changed', () => {
   assert.ok(loaded.game.state.met.every((k) => k === 'regular'));
 });
 
-for (const act of ['stop', 'dough']) test(`whatever is changed in a save, it is refused or it can be played: ${act}`, () => {
+for (const act of ['stop', 'dough', 'city']) test(`whatever is changed in a save, it is refused or it can be played: ${act}`, () => {
   const dice = new Rng(5);
-  const text = JSON.stringify((act === 'stop' ? later() : kneading(3, 25)).state);
+  const text = JSON.stringify((act === 'stop' ? later() : act === 'dough' ? kneading(3, 25) : crossing()).state);
   const spots = [...text.matchAll(/(?<=[:[,])(-?[\d.e+-]+|"[^"]*"|null|true|false)(?=[,\]}])/g)];
   const values = ['0', '-1', '1', '2.5', '1e8', '1e300', 'null', 'true', '""', '"weld"', '"regular"', '[]', '{}', '"window"'];
   let loaded = 0;

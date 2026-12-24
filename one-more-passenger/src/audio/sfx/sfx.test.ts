@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { envelope, flutter, onsets, strongest } from '../../../tools/audio/analysis.ts';
 import { AudioEngine } from '../engine.ts';
 import { DoughSounds } from './act2.ts';
+import { ParcelSounds } from './act3.ts';
 import { Bank, LEVEL, RECIPES, TAKE_NAMES, type Take, type TakeName } from './bank.ts';
 import { defaults, SOUND_IDS, SOUNDS } from './catalogue.ts';
 import { peak } from './dsp.ts';
@@ -178,8 +179,8 @@ test('breath: in for two thirds of the bar, out on the long beat', () => {
 });
 
 test('the catalogue lists every function, and all of them are harmless without sound', () => {
-  const own = ['constructor', 'silence', 'whole', 'end', 'shot', 'near', 'say', 'ring', 'blow', 'deep', 'letGo', 'hold'];
-  const names = [Sfx, MoodSounds, DoughSounds].flatMap((c) => Object.getOwnPropertyNames(c.prototype)).filter((n) => !own.includes(n));
+  const own = ['constructor', 'silence', 'whole', 'end', 'shot', 'near', 'say', 'ring', 'blow', 'deep', 'letGo', 'hold', 'echo', 'hush', 'stopPassage'];
+  const names = [Sfx, ParcelSounds, MoodSounds, DoughSounds].flatMap((c) => Object.getOwnPropertyNames(c.prototype)).filter((n) => !own.includes(n));
   assert.deepEqual([...SOUND_IDS].sort(), names.sort());
   const sfx = new Sfx(new AudioEngine());
   for (const s of SOUNDS) (sfx[s.id] as (p: unknown) => unknown).call(sfx, defaults(s));

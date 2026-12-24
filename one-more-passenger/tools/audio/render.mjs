@@ -18,6 +18,7 @@ const HELP = `node tools/audio/render.mjs [sound ...] [param=value ...] [options
   --cols 4  --tile 440x270   its layout
   --out dir                  default shots/audio
   --muffle                   sounds as heard from inside the bus
+  --depth 1                  Act III: with the ear at 0, 1 or 2; default: where the sound is
   --wide                     a wider picture
   --seconds 2  --seed 1  --quiet (numbers only, no files)
 Prints: peak dBFS, loudest 100 ms and gated whole in LUFS, length, ms from call to first sample above -60 dBFS,
@@ -78,7 +79,7 @@ async function cli(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (['--all', '--takes', '--pieces', '--wide', '--list', '--quiet', '--help', '--muffle'].includes(a)) o[a.slice(2)] = true;
-    else if (['--scenario', '--solo', '--name', '--sheet', '--cols', '--tile', '--out', '--seconds', '--seed'].includes(a)) o[a.slice(2)] = argv[++i];
+    else if (['--scenario', '--solo', '--name', '--sheet', '--cols', '--tile', '--out', '--seconds', '--seed', '--depth'].includes(a)) o[a.slice(2)] = argv[++i];
     else if (a.startsWith('--')) throw new Error(`Unknown option ${a}\n\n${HELP}`);
     else if (a.includes('=')) params[a.slice(0, a.indexOf('='))] = value(a.slice(a.indexOf('=') + 1));
     else names.push(a);
@@ -98,7 +99,7 @@ async function cli(argv) {
         if (one) jobs.push([one.replace(':', '-'), { [key]: name, i: Number(one.split(':')[1]) }]);
         else for (let i = 0; i < Math.min(n, 4); i++) jobs.push([`${name}-${i}`, { [key]: name, i }]);
       }
-    } else for (const id of o.all ? (await audio.call('sounds')).map((s) => s.id) : names) jobs.push([id, { sound: id, params, seconds: o.seconds && Number(o.seconds), muffle: Boolean(o.muffle) }]);
+    } else for (const id of o.all ? (await audio.call('sounds')).map((s) => s.id) : names) jobs.push([id, { sound: id, params, seconds: o.seconds && Number(o.seconds), muffle: Boolean(o.muffle), ...(o.depth && { depth: Number(o.depth) }) }]);
     if (!jobs.length) throw new Error('Nothing of that name; see --list');
     const dir = resolve(ROOT, o.out);
     mkdirSync(dir, { recursive: true });

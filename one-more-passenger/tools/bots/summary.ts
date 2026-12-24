@@ -26,6 +26,7 @@ interface Target {
 const people: Target = { first: [0, 2], trip: [25, 60], shoves: [12, 25], stale: [0, 4], choice: [2, 4] };
 const busy: Target = { trip: [25, 60], actions: [12, 25], stale: [0, 5], choice: [2, 4] };
 const deep: Target = { stale: [0, 10], choice: [2, 6] };
+const huge: Target = { stale: [0, 8], choice: [1, 9], trip: [25, 75] };
 export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>> = {
   1: {
     careless: { ...people, choice: [1, 4], minutes: [38, 50], stale: [0, 6] },
@@ -71,6 +72,24 @@ export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>>
     landlubber: { minutes: [66, 95] },
     mole: { minutes: [70, 130] },
   },
+  4: {
+    careless: { ...huge, minutes: [65, 105], stale: [0, 10] },
+    average: { ...huge, minutes: [55, 70], dry: [0, 6], loads: [0.02, 0.5] },
+    expert: { ...huge, minutes: [45, 66], dry: [0, 7] },
+    gentle: { minutes: [55, 90] },
+    deaf: { minutes: [50, 90] },
+    masher: { minutes: [62, 110] },
+    timid: { minutes: [60, 110] },
+    burster: { minutes: [80, 180] },
+    dry: { minutes: [55, 90] },
+    // Never folds anything by hand, or never understands any district: slower, and there.
+    landlubber: { minutes: [55, 95] },
+    stubborn: { minutes: [66, 100] },
+    waiter: { minutes: [90, 160] },
+    mole: { minutes: [55, 100] },
+    // Leaves it all to the parts, as nobody else shoves here, and gets on.
+    masseur: { best: [100_000, 1_000_000] },
+  },
 };
 
 export interface Summary {
@@ -99,6 +118,11 @@ export interface Summary {
   helped: number;
   pops: number;
   packed: { seconds: number; shoves: number; cram: number };
+  /** Act IV, a trip: giants folded; and in the whole act: jams, people who were outside again after a burst, and minutes in each district. */
+  giants: number;
+  jams: number;
+  lost: number;
+  districts: { id: string; minutes: number }[];
   /** Share of the room that is air as the bus leaves. */
   air: number;
   people: number;
@@ -185,6 +209,7 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
     inside: share((r) => sum(r, (t) => t.inside), (r) => sum(r, (t) => t.to - t.from)), dives: share((r) => sum(r, (t) => t.dives), (r) => r.trips.length),
     loads: share((r) => sum(r, (t) => t.loads), (r) => r.trips.length), helped: share((r) => sum(r, (t) => t.helped), (r) => r.trips.length), pops: share((r) => sum(r, (t) => t.pops), (r) => r.trips.length),
     packed: { seconds: load((x) => x.seconds), shoves: load((x) => x.shoves), cram: load((x) => x.cram) },
+    giants: share((r) => sum(r, (t) => t.giants), (r) => r.trips.length), jams: each((r) => sum(r, (t) => t.jams)), lost: each((r) => sum(r, (t) => t.lost)), districts: [],
     people: each((r) => r.trips.length > 0 ? r.trips.at(-1)!.people : 0),
     pace: each((r) => sum(r, (t) => t.shoves) / (sum(r, (t) => t.to - t.from) / 60)),
     perfect: share((r) => sum(r, (t) => t.perfect), (r) => sum(r, (t) => t.shoves)), dull: share((r) => sum(r, (t) => t.dull), (r) => sum(r, (t) => t.shoves)),
@@ -208,6 +233,10 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
   for (const id of new Set(runs.flatMap((r) => r.bought.map((b) => b.id)))) {
     const firsts = runs.map((r) => r.bought.find((b) => b.id === id)?.at).filter((t) => t !== undefined);
     s.order.push({ id, minutes: median(firsts) / 60, bought: mean(runs.map((r) => r.bought.filter((b) => b.id === id).length)) });
+  }
+  for (const id of new Set(runs.flatMap((r) => r.districts.map((d) => d.id)))) {
+    const stays = runs.flatMap((r) => r.districts.flatMap((d, i) => (d.id === id ? [((r.districts[i + 1]?.at ?? r.seconds) - d.at) / 60] : [])));
+    s.districts.push({ id, minutes: median(stays) });
   }
   s.order.sort((a, b) => a.minutes - b.minutes);
 
@@ -245,6 +274,8 @@ const ROWS: [string, (s: Summary) => string][] = [
   ['  bursts in there', (s) => s.pops.toFixed(2)],
   ['  a load: seconds', (s) => (s.loads > 0 ? String(Math.round(s.packed.seconds)) : '-')],
   ['  shoves, squeeze', (s) => (s.loads > 0 ? `${s.packed.shoves}, ${n1(s.packed.cram)}` : '-')],
+  ['giants a trip, jams', (s) => (s.giants > 0 ? `${n1(s.giants)}, ${Math.round(s.jams)}` : '-')],
+  ['  lost by bursts', (s) => (s.giants > 0 ? String(Math.round(s.lost)) : '-')],
   ['shoves a minute', (s) => String(Math.round(s.pace))],
   ['  perfect / dull', (s) => `${percent(s.perfect)} / ${percent(s.dull)}`],
   ['longest streak', (s) => String(s.streak)],
@@ -293,6 +324,7 @@ export function asText(list: readonly Summary[]): string {
   return [
     table([head(''), ...ROWS.map(([name, f]) => [name, ...list.map(f)])]),
     table([head('Minutes until'), ...ids((s) => s.milestones).map((id) => [id, ...list.map((s) => find(s.milestones, id, (x) => clock(x.minutes)))])]),
+    ...(list.some((s) => s.districts.length > 0) ? [table([head('Minutes in'), ...ids((s) => s.districts).map((id) => [id, ...list.map((s) => find(s.districts, id, (x) => clock(x.minutes)))])])] : []),
     table([head('Most aboard after'), ...minutes.map((m) => [`${m} min`, ...list.map((s) => String(Math.round(s.climb.find((c) => c.minute === m)?.best ?? Number.NaN)).replace('NaN', '-'))])]),
     table([head('Part: first bought, how many'), ...parts.map((id) => [id, ...list.map((s) => find(s.order, id, (x) => `${clock(x.minutes)} x${n1(x.bought)}`))])]),
     warnings.length > 0 ? warnings.join('\n') : 'Everything is within the targets.',

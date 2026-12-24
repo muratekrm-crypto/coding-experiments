@@ -44,6 +44,8 @@ export interface Act<S extends object = object> {
   numbers?(w: World, s: S, bus: Bus, t: Tally): void;
   /** Effects in force without a part or a kind, such as the rule of a district. `w.book.tie` makes them from data. */
   effects?(w: World, s: S, bus: Bus): readonly InForce[];
+  /** What is left of the acts before on this bus. Null = all of it. */
+  limits?(w: World, s: S, bus: Bus): Limits | null;
   /** Who and what is aboard besides the riders: people who stay; `dead` = room taken by what nobody pays for, such as trapped air. */
   aboard?(w: World, s: S, bus: Bus): { people: number; load: number; dead?: number } | null;
 
@@ -56,7 +58,15 @@ export interface Act<S extends object = object> {
   fetch?(w: World, s: S, bus: Bus, heads: number, walksOn: boolean): Party | null | undefined;
   /** May the hand take them? */
   allow?(w: World, s: S, bus: Bus, party: Party): Refusal | null;
+  /** Whoever is as big as a ferry goes in bit by bit: so many heads with this shove. 0 = nobody, it bounces off. undefined = whole, like everybody else. Changes nothing: it is asked beforehand. */
+  bite?(w: World, s: S, bus: Bus, push: Push): number | undefined;
+  /** Nobody went in. Whoever was in the hand is first in line again. */
+  bounced?(w: World, s: S, bus: Bus, push: Push): void;
   shoved?(w: World, s: S, bus: Bus, shove: Shove): void;
+  /** The bus is on the road. True = nobody knows yet where to: it goes on, and the act lets it `enter` the ride once more when somebody does. Asked again and again. */
+  roams?(w: World, s: S, bus: Bus): boolean;
+  /** True = the bus stays where it is, whoever pulls the cord. */
+  holds?(w: World, s: S, bus: Bus): boolean;
   /** The bus is about to pull away or to burst, and nothing has been counted yet: whoever is in a bus inside it rides, pays and falls like all the others. */
   leaves?(w: World, s: S, bus: Bus, why: 'away' | 'burst'): void;
   /** All its riders, and those people among them as they would ride along if it left now. Changes nothing: it is asked beforehand. */
@@ -78,6 +88,16 @@ export interface Kit {
   base: Partial<Sheet>;
   openings: readonly string[];
   parts: Readonly<Record<string, number>>;
+}
+
+/** An act that turns the bus into something else may close holes, put effects out of force, and say what an ordinary shove takes. */
+export interface Limits {
+  openings?: readonly string[];
+  /** Types of effects that parts and people of earlier acts have, and that do nothing now. */
+  mutes?: readonly string[];
+  unit?: number;
+  /** Seconds until the hand lets go by itself. */
+  tired?: number;
 }
 
 /** At the next stop, through the seams, at the back while the bus was saved from bursting, or never aboard: they still waited as it drove off. */

@@ -12,7 +12,7 @@ export type ParamInfo =
 export interface SoundInfo {
   id: SoundId;
   label: string;
-  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage' | 'Stops' | 'Dough' | 'Conductors and groups';
+  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage' | 'Stops' | 'Dough' | 'Conductors and groups' | 'The bus inside';
   bus: BusId;
   /** shot: plays and ends. hold: from press to release. state: goes on until its value is 0 (motor: null). */
   kind: 'shot' | 'hold' | 'state';
@@ -27,6 +27,7 @@ const choice = (options: readonly string[], value = options[0]!): ParamInfo => (
 const flag = (value: boolean): ParamInfo => ({ kind: 'flag', value });
 const who = choice(['anyone', 'dede', 'usta', 'abi', 'genc', 'abla', 'teyze', 'nine', 'cocuk']);
 const size = num(1, 0.6, 1.8);
+const deck = num(1, 0, 2, 1);
 
 type Row = Omit<SoundInfo, 'id'>;
 const row = (group: Row['group'], kind: Row['kind'], label: string, about: string, params: Row['params'] = {}, bus: BusId = 'effects', sweep?: string): Row =>
@@ -57,7 +58,7 @@ const LIST = {
   rivet: row('Strain', 'shot', 'Rivet ping', 'A rivet flies off'),
   tremble: row('Strain', 'state', 'Tremble', 'Loose parts', { strain: num(0.5) }),
   kettle: row('Strain', 'state', 'Kettle', 'Whistle, rising', { strain: num(0.5) }),
-  scream: row('Strain', 'shot', 'Last-chance scream', '0.6 s to the top', { people: num(20, 1, 100, 1) }),
+  scream: row('Strain', 'shot', 'Last-chance scream', '0.6 s to the top', { people: num(20, 1, 100, 1), seconds: num(0.6, 0.6, 4) }),
   burst: row('Burst', 'shot', 'Burst', 'All of it', { people: num(20, 1, 100, 1), strain: num(1), belly: num(0), landings: flag(true) }),
   raspberry: row('Burst', 'shot', 'Raspberry', 'Air leaves rudely', { size: num(0.7) }),
   slideWhistle: row('Burst', 'shot', 'Slide whistle', 'People go up, people come down'),
@@ -99,6 +100,20 @@ const LIST = {
   shout: row('Conductors and groups', 'shot', 'Shout', 'Three conductors', { call: choice(['hop', 'heave', 'go', 'full', 'pack']), who: num(0, 0, 2, 1) }),
   heft: row('Conductors and groups', 'shot', 'Conductor\'s shove', 'No finesse', { force: num(0.6), voice: flag(false) }),
   boards: row('Conductors and groups', 'shot', 'A group boards', 'One hears which', { group: choice(['family', 'team', 'wedding', 'brass']) }),
+  // Act III
+  dive: row('The bus inside', 'state', 'Dive', 'In through the window and out again; drag it', { depth: num(1, 0, 2) }, 'effects', 'depth'),
+  hull: row('The bus inside', 'state', 'The belly from within', 'Breathes, groans, has a heart; only below depth 0', { strain: num(0.3), beyond: num(0) }, 'effects', 'strain'),
+  arrives: row('The bus inside', 'shot', 'Tiny bus arrives', 'Sewing machine, brake, ting-ting', { bell: flag(true), level: deck }),
+  folding: row('The bus inside', 'shot', 'Strapping up', 'A strap and three heaves', { seconds: num(1.222, 0.4, 2), tight: num(0.6), level: deck }),
+  fold: row('The bus inside', 'shot', 'Fold', 'Fwupp, flaps, bow, and a tune that climbs', { size: num(0.4), tight: num(0.6), coins: flag(false), level: deck }),
+  stack: row('The bus inside', 'shot', 'On the pile', 'Brown paper round something soft', { height: num(0.3), size: num(0.4), level: deck }),
+  relief: row('The bus inside', 'shot', 'The belly sighs', 'All of a sudden there is room', { room: num(0.25, 0, 0.5) }),
+  shaken: row('The bus inside', 'shot', 'Bus hiccup', 'Something has burst in there; or worse is to come', { shock: num(0.15, 0, 0.3), chain: flag(false) }),
+  parcels: row('The bus inside', 'shot', 'Parcels roll out', 'Whole ones ring, others tear', { saved: num(3, 0, 7, 1), lost: num(2, 0, 4, 1) }),
+  apprentice: row('The bus inside', 'shot', 'Apprentice', 'His little bell', { what: choice(['learnt', 'takes', 'masters']), skill: num(0.3), level: deck }),
+  tube: row('The bus inside', 'shot', 'Speaking tube', 'Go! Thoomp, three bends, clonk', { call: flag(true), level: deck }),
+  doorbell: row('The bus inside', 'shot', 'Doorbell', 'It gets tight out there', { urgent: flag(false) }),
+  calling: row('The bus inside', 'shot', 'Somebody calls', 'Knuckles on the inside of the glass', { first: flag(false) }),
 } as const satisfies Record<SoundId, Row>;
 
 export const SOUND_IDS = Object.keys(LIST) as SoundId[];

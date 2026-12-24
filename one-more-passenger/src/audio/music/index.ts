@@ -2,20 +2,25 @@ import { hash, Rng } from '../../engine/rng.ts';
 import type { AudioEngine, AudioFrame } from '../engine.ts';
 import { clamp, dB } from '../sfx/dsp.ts';
 import { ACT_1 } from './act1.ts';
-import { arrange, cadence, ruleOf, seats, type Mood, type Place, type Play } from './arrange.ts';
+import { arrange, cadence, ruleOf, seats, type Inner, type Mood, type Place, type Play } from './arrange.ts';
 import { Band } from './band.ts';
 import { AHEAD, Conductor, phaseAt, Timeline } from './conductor.ts';
 import { Kit } from './kit.ts';
 import { EIGHTHS, LONG, tuningOf } from './score.ts';
-import { compile, type Chair, type Scene, type Song, type SongText } from './song.ts';
+import { compile, levelOf, type Chair, type Scene, type Song, type SongText } from './song.ts';
 
 export { ACT_1 } from './act1.ts';
 export { ACT_2 } from './act2.ts';
+export { ACT_3 } from './act3.ts';
 export { CHAIRS, compile, type Chair, type Scene, type SongText } from './song.ts';
-export type { Mood, Place, Play } from './arrange.ts';
+export type { Inner, Mood, Place, Play } from './arrange.ts';
 
 /** Seconds from a burst until somebody dares to play again. */
 const SHOCK = 2.3;
+/** The same for the toys in the belly (Act III): they only have to be wound up again. */
+const UNWOUND = 2.2;
+/** dB more for the music box in the bars that lead into Act III. */
+const CURTAIN = 7;
 /** dB more for the fall. */
 const UNDER = 6;
 /** Those who play on between the ending and the next tune. */
@@ -35,6 +40,14 @@ export interface MusicState extends Partial<Mood> {
  *   music.payout();                                        // the bus pulls away: ending, a drum that rolls on, then the ride
  *   music.burst();                                         // everybody falls over; begins again by itself
  *   music.play(ACT_2);                                     // from the next bar on: out of the old tune into the new one, with a flourish
+ *
+ * Act III has a band on every level. The big one follows `fill` and `strain` as ever, the music box in the belly and the one in the matchbox their own:
+ *
+ *   music.play(ACT_3);
+ *   music.set({ scene: 'board', fill, strain, scream, inside: [{ fill, strain, scream }, { fill, strain }] });   // [level 1, level 2]; [] when there is no bus in there
+ *   music.stumble(1);                                      // a bus on level 1 has burst: its toys run down and are wound up again, the big band never notices
+ *
+ * How near each of them is follows from `Sfx.dive`.
  *
  * Needs nothing else: it runs inside `audio.update`. The breath may change its pace at any time. If it stands still, as in a menu,
  * the band goes on at the last pace; `audio.pause(true, 1)` keeps it audible there.
@@ -66,6 +79,10 @@ export class Music {
   /** Strain as the band feels it: quick to worry, slow to calm down, or every shove would make it change its mind. */
   private felt = 0;
   private lastNow = 0;
+  /** The same for the levels inside. */
+  private feltIn: number[] = [];
+  /** Audio time until which the toys of level 1 and 2 are silent. */
+  private readonly quiet = [-1, -1];
   /** First bar of the present rush, or -1. */
   private rushed = -1;
   /** Told of every half bar as it is written, for pictures and tests. */
@@ -89,10 +106,13 @@ export class Music {
     if (s.fill !== undefined) m.fill = clamp(s.fill);
     if (s.strain !== undefined) m.strain = clamp(s.strain);
     if (s.streak !== undefined) m.streak = s.streak;
+    const cries = (): string => (m.inside ?? []).map((i) => (i.scream ? 1 : 0)).join(''), was = cries();
+    if (s.inside !== undefined) m.inside = s.inside.slice(0, 2).map((i) => ({ fill: clamp(i.fill), strain: clamp(i.strain), scream: i.scream ?? false }));
     m.scene = scene;
     m.scream = scream && scene === 'board';
     if (!this.on) this.on = true;
     else if ((other || cry) && this.down < 0) this.rethink(m.scream ? 0.025 : 0.06);
+    else if (this.on && this.down < 0 && cries() !== was) this.rethinkToys();
   }
 
   /** Perfect shoves in a row; 0 when the row ends. Claps from two on, and shouts. */
@@ -144,10 +164,20 @@ export class Music {
     this.timeline.clear(now);
     this.band!.collapse(now + 0.004);
     // `sfx.burst` pushes all music far down for its own sake; the fall should still be heard under it.
-    this.band!.out.gain.setTargetAtTime(dB(UNDER), now, 0.01);
+    this.band!.volume(dB(UNDER), now, 0.01);
     this.down = now + SHOCK;
     this.felt = 0;
     this.restart = true;
+  }
+
+  /** A bus on `level` has burst (Act III): the toys in it, and in what was in it, run down and are wound up again, about two seconds. Everybody else plays on. */
+  stumble(level = 1): void {
+    if (!this.ready || !this.song.text.toys || this.down >= 0) return;
+    const { now } = this.audio, from = clamp(Math.round(level), 1, 2);
+    this.timeline.clearLevel(now, from);
+    for (let l = from; l <= 2; l++) (this.quiet[l - 1] = now + UNWOUND), (this.feltIn[l - 1] = 0);
+    this.band!.runDown(now + 0.004, from, UNWOUND);
+    this.rethinkToys(from);
   }
 
   /**
@@ -193,7 +223,7 @@ export class Music {
   private open(): Band {
     if (!this.band) {
       this.band = new Band(this.audio, this.kit, this.rng.fork('band'));
-      this.band.dress(this.song.text.tonic, this.song.text.tone);
+      this.band.dress(this.song.text.tonic, this.song.text.tone, this.song.text.toys !== undefined);
     }
     return this.band;
   }
@@ -205,7 +235,7 @@ export class Music {
     this.places.clear();
     for (const t of Object.values(this.turn)) Object.assign(t, { part: -1, pass: 0 });
     this.playing = null;
-    this.band?.dress(this.song.text.tonic, this.song.text.tone);
+    this.band?.dress(this.song.text.tonic, this.song.text.tone, this.song.text.toys !== undefined);
   }
 
   private update(f: AudioFrame): void {
@@ -217,6 +247,10 @@ export class Music {
     const dt = clamp(now - this.lastNow, 0, 0.1), { strain } = this.mood;
     this.lastNow = now;
     this.felt += (strain - this.felt) * (1 - Math.exp(-dt / (strain > this.felt ? 0.3 : 1.6)));
+    this.feltIn = (this.mood.inside ?? []).map((i, k) => {
+      const f = this.feltIn[k] ?? 0;
+      return f + (i.strain - f) * (1 - Math.exp(-dt / (i.strain > f ? 0.3 : 1.6)));
+    });
     const smooth = c.follow(audio.breath, f.time, now, audio.time, audio.latency);
     if (!smooth && this.down < 0) this.jumped();
     this.hurry();
@@ -274,6 +308,25 @@ export class Music {
     this.next = this.halfNow();
   }
 
+  /** Something changed at once in there: what the toys were to play until the next bar line is written again; the big band plays on. */
+  private rethinkToys(level = 1): void {
+    if (!this.band || !this.playing || !this.song.text.toys) return;
+    const { conductor: c, song, mood } = this, now = this.audio.now, soon = c.pos + 0.03 / c.bar;
+    this.timeline.clearLevel(now + 0.004, level);
+    for (let n = this.halfNow(); n < this.next; n++) {
+      const bar = n >> 1, half = (n % 2) as 0 | 1, p = this.places.get(bar), eighth = c.eighth(half ? LONG : 0);
+      if (!p || p.intro) continue;
+      const plays = arrange(song, p, half, this.feeling(), seats(song, mood, this.seated), eighth).filter((x) => levelOf(x.chair) >= level && bar + phaseAt(x.at, c.exhale) >= soon);
+      this.send(plays, (e) => bar + phaseAt(e, c.exhale), eighth);
+    }
+  }
+
+  /** The mood as the bands feel it. */
+  private feeling(): Mood {
+    const { mood } = this;
+    return { ...mood, strain: this.felt, ...(mood.inside && { inside: mood.inside.map((i, k) => ({ ...i, strain: this.feltIn[k] ?? 0 })) }) };
+  }
+
   private stop(fade: number): void {
     const now = this.audio.now;
     this.timeline.clear(now);
@@ -325,11 +378,14 @@ export class Music {
     const { audio, song, mood, conductor: c } = this, p = this.place(bar);
     this.seated = seats(song, mood, this.seated);
     if (half === 0 || audio.tuning.tonic !== song.text.tonic) audio.tuning = tuningOf(song.text.tonic, p.section.mode);
-    let plays = arrange(song, p, half, { ...mood, strain: this.felt }, this.seated, c.eighth(half ? LONG : 0));
+    let plays = arrange(song, p, half, this.feeling(), this.seated, c.eighth(half ? LONG : 0));
     // Time runs ten times as fast (a test, mostly): only the long beat is left.
     if (this.rushed >= 0) plays = half === 0 ? [] : bar > this.rushed ? plays.filter((x) => x.at === LONG && x.chair === 'drum') : plays;
     this.onWrite?.(bar, p, plays, mood);
-    this.band!.out.gain.setTargetAtTime(dB(ruleOf(song, mood.scene).gain ?? 0), audio.now, 0.1);
+    const gain = ruleOf(song, mood.scene).gain ?? 0;
+    this.band!.volume(dB(gain), audio.now, 0.1);
+    // On the way in the box has two bars to itself, with the crowd of the whole street in front of the wall.
+    if (p.intro) this.band!.volume(dB(gain + CURTAIN), audio.now, 0.1, 1);
     this.send(plays, (e) => bar + phaseAt(e, c.exhale), c.eighth(half ? LONG : 0));
   }
 
@@ -343,6 +399,8 @@ export class Music {
     const nervous = clamp((this.felt - 0.5) * 2);
     for (const p of plays) {
       if (!always && at(p.at) < this.from - 1e-6) continue;
+      const level = levelOf(p.chair);
+      if (level > 0 && this.quiet[level - 1]! > 0 && this.conductor.when(at(p.at), this.audio.time) < this.quiet[level - 1]!) continue;
       const after = p.chair === 'reed' ? (reed[reed.indexOf(p) + 1]?.at ?? Infinity) : Infinity;
       for (const cue of this.band!.cues(p, { eighth, at }, after, nervous)) this.timeline.add(cue);
     }

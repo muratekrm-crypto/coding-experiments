@@ -1,9 +1,16 @@
 import type { AudioEngine, AudioFrame, BusId } from '../engine.ts';
+import { smallness } from '../depth.ts';
 import type { TakeName } from './bank.ts';
 import { clamp, dB, lerp, smooth } from './dsp.ts';
 import { airflow, lungs } from './timing.ts';
 
 // Sounds that last as long as something lasts. They are small chains of nodes whose knobs the game turns every frame.
+
+/** Where a sound is besides left and right: `inside` as for `play`, `level` for Act III. */
+export interface Spot {
+  inside?: boolean;
+  level?: number;
+}
 
 export interface Layer {
   src: AudioBufferSourceNode;
@@ -18,12 +25,16 @@ export class Loop {
   private readonly nodes: AudioNode[];
   protected readonly ctx: BaseAudioContext;
   dead = false;
+  /** Which bus it belongs to. */
+  get deck(): number {
+    return this.spot.level ?? 0;
+  }
 
-  constructor(protected readonly audio: AudioEngine, bus: BusId, inside = false) {
+  constructor(protected readonly audio: AudioEngine, bus: BusId, protected readonly spot: Spot = {}) {
     const ctx = (this.ctx = audio.ctx!);
     this.level = new GainNode(ctx, { gain: 0 });
     this.place = new StereoPannerNode(ctx);
-    this.level.connect(this.place).connect(audio.input(bus, inside));
+    this.level.connect(this.place).connect(audio.input(bus, spot.inside, spot.level));
     this.nodes = [this.level, this.place];
     audio.loopNodes += 2;
   }
@@ -38,6 +49,8 @@ export class Loop {
   protected layer(take: TakeName, to: AudioNode, gain = 0, rate = 1): Layer {
     const buffer = this.audio.bank.buffer(take, 0);
     const src = this.own(new AudioBufferSourceNode(this.ctx, { buffer, loop: true, playbackRate: rate }));
+    // Smaller, once and for all: whoever turns the knob for speed need not know.
+    if (this.spot.level) src.detune.value = 1200 * Math.log2(smallness(this.spot.level));
     const amp = this.own(new GainNode(this.ctx, { gain }));
     src.connect(amp).connect(to);
     src.start(0, this.audio.rng.range(0, buffer.duration));
@@ -91,8 +104,8 @@ export class Squeeze extends Loop {
   private readonly body: GainNode;
   private p: SqueezeParams;
 
-  constructor(audio: AudioEngine, p: SqueezeParams, inside: boolean) {
-    super(audio, 'effects', inside);
+  constructor(audio: AudioEngine, p: SqueezeParams, spot: Spot) {
+    super(audio, 'effects', spot);
     const { ctx } = this;
     this.p = { ...p };
     this.body = this.own(new GainNode(ctx, { gain: 1 }));
@@ -163,8 +176,8 @@ export interface StrainParams {
 export class Kettle extends Loop {
   private readonly sputter: Layer;
   private readonly sing: Layer;
-  constructor(audio: AudioEngine, inside: boolean) {
-    super(audio, 'effects', inside);
+  constructor(audio: AudioEngine, spot: Spot) {
+    super(audio, 'effects', spot);
     const soft = this.own(new BiquadFilterNode(this.ctx, { type: 'lowpass', frequency: 4200, Q: -3 }));
     soft.connect(this.level);
     this.sputter = this.layer('sputter', soft, 0, 0.7);
@@ -184,14 +197,36 @@ export class Kettle extends Loop {
 
 export class Tremble extends Loop {
   private readonly parts: Layer;
-  constructor(audio: AudioEngine, inside: boolean) {
-    super(audio, 'effects', inside);
+  constructor(audio: AudioEngine, spot: Spot) {
+    super(audio, 'effects', spot);
     this.parts = this.layer('rattle', this.level, 1, 0.8);
   }
   set({ strain, x }: StrainParams): void {
     const s = clamp(strain);
     this.to(this.parts.src.playbackRate, lerp(0.8, 1.3, s), 0.1);
     this.to(this.level.gain, dB(lerp(-20, -5, s)) * smooth(0, 0.05, s), 0.05);
+    this.at(x);
+  }
+}
+
+/** Everybody aboard, from "oh" to the last chance, `seconds` long: through a wall there would be nothing left of a kettle, but voices come through. */
+export class Wail extends Loop {
+  constructor(audio: AudioEngine, spot: Spot, seconds: number, x: number) {
+    super(audio, 'effects', spot);
+    const { ctx } = this, now = audio.now, mouth = this.own(new BiquadFilterNode(ctx, { type: 'bandpass', frequency: 420, Q: 1.6 }));
+    mouth.connect(this.level);
+    const throat = this.own(new GainNode(ctx, { gain: 0.5 }));
+    throat.connect(this.level);
+    for (const [rate, gain] of [[0.8, 1], [1.19, 0.6]] as const) {
+      const l = this.layer('alarm', mouth, gain, rate);
+      l.amp.connect(throat);
+      l.src.playbackRate.linearRampToValueAtTime(rate, now);
+      l.src.playbackRate.linearRampToValueAtTime(rate * 1.75, now + seconds);
+    }
+    mouth.frequency.setValueAtTime(420, now);
+    mouth.frequency.linearRampToValueAtTime(980, now + seconds);
+    this.level.gain.setTargetAtTime(dB(-3), now, 0.05);
+    this.level.gain.setTargetAtTime(dB(6), now + 0.2, seconds * 0.45);
     this.at(x);
   }
 }
@@ -209,8 +244,8 @@ export class Motor extends Loop {
   private readonly putt: Layer;
   /** Extra fade, for driving away. */
   readonly far: GainNode;
-  constructor(audio: AudioEngine, inside: boolean) {
-    super(audio, 'effects', inside);
+  constructor(audio: AudioEngine, spot: Spot) {
+    super(audio, 'effects', spot);
     this.far = this.own(new GainNode(this.ctx, { gain: 1 }));
     this.pipe = this.own(new BiquadFilterNode(this.ctx, { type: 'lowpass', frequency: 900, Q: 1 }));
     this.pipe.connect(this.far).connect(this.level);
@@ -252,8 +287,8 @@ export class Crowd extends Loop {
   private nextWord = 0;
   private readonly offUpdate: () => void;
 
-  constructor(audio: AudioEngine, private readonly isInside: boolean) {
-    super(audio, 'crowd', isInside);
+  constructor(audio: AudioEngine, spot: Spot) {
+    super(audio, 'crowd', spot);
     this.mouth = this.own(new BiquadFilterNode(this.ctx, { type: 'lowpass', frequency: 3000, Q: -2 }));
     this.mouth.connect(this.level);
     this.few = this.layer('few', this.mouth);
@@ -313,8 +348,8 @@ export class Crowd extends Loop {
       this.nextWord = now + every + wait;
       if (wait === 0) {
         this.audio.play({
-          take: m > rng.range(0.25, 0.85) ? 'panic' : 'calm', bus: 'crowd', inside: this.isInside, rank: 0, max: 5,
-          x: x + rng.range(-0.5, 0.5) * width, gain: lerp(-10, -14, clamp(size)) + 3 * m, rate: (1 + 0.1 * m) * rng.range(0.95, 1.05), dull: 3200 + 1600 * m,
+          take: m > rng.range(0.25, 0.85) ? 'panic' : 'calm', bus: 'crowd', inside: this.spot.inside, level: this.spot.level, rank: 0, max: 5,
+          x: x + rng.range(-0.5, 0.5) * width, gain: lerp(-10, -14, clamp(size)) + 3 * m, rate: (1 + 0.1 * m) * rng.range(0.95, 1.05) * smallness(this.spot.level), dull: 3200 + 1600 * m,
         });
       }
     }

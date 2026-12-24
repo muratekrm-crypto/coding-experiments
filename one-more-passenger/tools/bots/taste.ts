@@ -26,6 +26,8 @@ function gain(e: Effect, see: Sight): number {
     case 'sigh': return 0.12;
     case 'slick': return 0.08;
     case 'shout': return 0.08;
+    case 'space': return 1.5 * (e.times - 1);
+    case 'bite': return 0.5 * (e.times - 1);
     default: return 0.1;
   }
 }

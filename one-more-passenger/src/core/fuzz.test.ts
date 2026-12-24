@@ -5,7 +5,9 @@ import { REFUSALS, type Command } from './commands.ts';
 import type { GameEvent } from './events.ts';
 import { Game, WHOLE } from './game.ts';
 import { faults } from './save/faults.ts';
-import { crowded, headcount, record } from './testing.ts';
+import { cityScene, crowded, headcount, record } from './testing.ts';
+import { DISTRICTS } from './data/act4.ts';
+import { peopleIn } from './acts/cityrules.ts';
 
 /** Any command at any time, sensible or not. */
 function anything(r: Rng, game: Game): Command {
@@ -28,21 +30,28 @@ function anything(r: Rng, game: Game): Command {
     [3, () => ({ type: 'lift' })],
     [game.inside ? 0.6 : 0.05, () => ({ type: 'dive', to: r.pick([0, 1, 1, 2, 2, -1, 0.5, NaN, 3]) })],
     [0.3, () => ({ type: 'place', vent: r.pick([0, 1, 3, -1, 0.5]), x: place() })],
+    [game.city ? 6 : 0.05, () => ({ type: 'stamp', u: place(), v: place() })],
+    [game.city ? 6 : 0.05, () => ({ type: 'fold' })],
+    [game.city ? 0.3 : 0.05, () => ({ type: 'go', district: r.pick([...DISTRICTS.map((d) => d.id), 'atlantis', '__proto__']) })],
   ];
   return r.weighted(forms, ([n]) => n)[1]() as Command;
 }
 
-test('120,000 steps of random commands through three acts: never an impossible state, and what was reached stays reached', () => {
+test('160,000 steps of random commands through four acts: never an impossible state, and what was reached stays reached', () => {
   let steps = 0;
   const seen = new Set<string>();
-  for (let round = 0; round < 30; round++) {
+  for (let round = 0; round < 40; round++) {
     const r = new Rng(round);
-    const game = Game.start(round, WHOLE);
+    // Ten in the city: each in another district, most of which is in already.
+    const home = DISTRICTS[round - 30];
+    const game = home
+      ? cityScene({ at: home.id, aboard: peopleIn(home) - 3000 - 1500 * (39 - round), seed: round, money: 1e7 * round, parts: round % 2 ? { crane: 1, 'wrecking-ball': 1, 'air-bag': 1, 'tow-rope': 1 } : { windmill: 1, 'soap-bucket': 1, confetti: 1 } })
+      : Game.start(round, WHOLE);
     const events = record(game);
-    // Ten games in Act I, the last of them near its end; ten that begin Act II with the next trip and see more and more of it; and ten in Act III.
+    // Ten games in Act I, the last of them near its end; ten that begin Act II with the next trip and see more and more of it; ten in Act III; and ten in the city.
     const late = (round % 20) - 10;
     const deep = round >= 20;
-    game.tamper((s) => {
+    if (!home) game.tamper((s) => {
       [s.money, s.best] = late < 0 ? [round * 5000, 9 + round * 9] : [late * 400_000, 100 + late * 180];
       if (deep) [s.money, s.best] = [(late + 10) * 9e6, 2000 + (late + 10) * 2600];
       else if (late >= 0) s.parts = { weld: 10 + late * 2, vent: 1 + (late % 3), pin: 1, crew: 1, ...(late % 2 && { piston: 1, 'safety-pin': 1 }) };
@@ -63,7 +72,9 @@ test('120,000 steps of random commands through three acts: never an impossible s
         const before = i % 3 === 0 ? JSON.stringify(game.state) : null;
         const no = game.do(c);
         assert.ok(no === null || (REFUSALS.includes(no) && (before === null || JSON.stringify(game.state) === before)), `${JSON.stringify(c)}: ${no}`);
-        if (c.type !== 'buy' && c.type !== 'pullAway') assert.equal(game.state.money, money);
+        // In the city a shove can be the last one of a giant, and that is paid at once.
+        if (c.type === 'endShove' && game.city) assert.ok(game.state.money >= money);
+        else if (c.type !== 'buy' && c.type !== 'pullAway') assert.equal(game.state.money, money);
       }
       game.step(r.pick([1 / 60, 1 / 30, 1 / 144, 0.05]));
       const { state } = game;
@@ -85,12 +96,13 @@ test('120,000 steps of random commands through three acts: never an impossible s
     }
     for (const e of events) seen.add(e.type);
   }
-  assert.equal(steps, 120_000);
+  assert.equal(steps, 160_000);
   const everything: GameEvent['type'][] = [
     'took', 'aimed', 'putBack', 'shoved', 'joined', 'walkedOn', 'cue', 'scream', 'spilled', 'rescued', 'burst', 'phase', 'paid', 'stop', 'hung', 'bought', 'record',
     'milestone', 'news', 'save', 'mood', 'antic', 'moodOver',
     'act', 'gifts', 'air', 'merged', 'pfft', 'aired', 'crew', 'piston', 'pinned', 'plugged', 'scrum', 'placed',
     'calls', 'dived', 'folding', 'folded', 'shaken', 'guide',
+    'district', 'emptied', 'planned', 'swallowed', 'packed', 'jam', 'unjammed', 'gesture', 'stamped', 'spatOut', 'walkedBack', 'ending',
   ];
   assert.deepEqual(everything.filter((type) => !seen.has(type)), [], 'all of it has happened');
 });
