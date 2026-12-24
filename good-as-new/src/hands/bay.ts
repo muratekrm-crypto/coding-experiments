@@ -6,6 +6,7 @@ import { Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import { mergeStill } from '../world/render/merge.ts';
 import type { StillPart } from '../world/render/merge.ts';
+import { SHOWN_LATER } from '../world/render/model.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { DISH_RADIUS } from './dish.ts';
 import type { Side } from './limb.ts';
@@ -164,7 +165,7 @@ export class Bay {
       this.mounts[name].object.add(mesh(`${name} still`, bay.parts(names, mounted[name])));
       solid.push(...bay.parts(names, null));
     }
-    const shown = body.pack.nodes.map(({ name }) => name).filter((name) => !leave.has(name) && !/^(is:(worn|broken)|glow|wear):/.test(name));
+    const shown = body.pack.nodes.map(({ name }) => name).filter((name) => !leave.has(name) && !SHOWN_LATER.test(name));
     const car = [...rest.flatMap((name) => bay.parts(bay.below(name), null)), ...body.parts(shown, null)];
     stage.join(mesh('car', car), { still: true, mirrored: true });
     const glass = body.parts(shown, null, 'glass');

@@ -58,8 +58,8 @@ const MEANS: readonly { readonly box: Box3; readonly lean: string | false }[] = 
 ] as [P3, P3, string | false][]).map(([low, high, lean]) => ({ box: new Box3(new Vector3(...low), new Vector3(...high)), lean }));
 
 /** The open bonnet: a tilted sheet as thick as its frame. A box that stands upright would hold a lot of air, and whoever is behind that. */
-const LID = new Box3(new Vector3(-0.695, -0.045, -0.62), new Vector3(0.695, 0.045, 0.58));
-const LID_AT = new Matrix4().makeRotationX(0.945).setPosition(0, 1.385, -1.035);
+const LID = new Box3(new Vector3(-0.695, -0.045, -0.6), new Vector3(0.695, 0.055, 0.595));
+const LID_AT = new Matrix4().makeRotationX(0.92).setPosition(0, 1.377, -1.04);
 const TO_LID = LID_AT.clone().invert();
 
 function onBonnet(ray: Ray): Vector3 | null {

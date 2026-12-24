@@ -263,7 +263,7 @@ interface Drawn {
 }
 
 /** A model comes new, unlit and undressed. Whoever knows better makes these visible. */
-const SHOWN_LATER = /^(is:(worn|broken)|glow|wear):/;
+export const SHOWN_LATER = /^(is:(worn|broken)|glow|wear):/;
 
 /** Things that move by themselves, by their names or by what the pack says about them. */
 const moves = ({ name, props }: PackNode): boolean =>
