@@ -288,7 +288,7 @@ They learn by doing, in the order in which it hurts. No pop-ups, no text walls, 
 
 - **Dot's notes** are stuck on the thing they are about, at most 12 words, one at a time, gone when done. About 24 in three days.
 - The key to press appears next to the crosshair only when it would do something.
-- **Day 1, "Dust sheets", about nine minutes.** Key in the lock, light switch, lamps flicker on over dust sheets. Pull three sheets. Pour a carton of tins. Turn the wheel on a price tag. Flip the sign. The first customer looks in: "Open? Really?" Ten people come between 10:00 and 16:00; the first pays exactly, the second needs change. Then the first day sheet, the first order, bed.
+- **Day 1, "Dust sheets", about nine minutes.** Key in the lock, light switch, lamps flicker on over dust sheets. Pull three sheets. Pour a carton of tins. Turn the wheel on a price tag. Flip the sign. The first customer looks in: "Open? Really?" Ten people come before 16:00, the second as soon as the first has gone; the first pays exactly, the second needs change. Then the first day sheet, the first order, bed.
 - **Day 2, "Eye level".** Somebody walks past the tea on the bottom shelf. Dot, upstairs, bang bang: a note and her opera glasses. Look through them, see nobody look down there, move the tea up. The next customer: "Oh! Tea." The big idea is learned in one minute, without a word of explanation.
 - Days 3 to 7 add one thing a day: fridge, loyalty cards, payday and the card machine, a helper, rent and building.
 - Everything can be done wrong safely in the first week. Rent in week one is a friendly sum.

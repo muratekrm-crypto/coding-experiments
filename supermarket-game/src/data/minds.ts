@@ -199,8 +199,11 @@ export const arrivals = {
   window: { least: 0.9, most: 1.12, things: 3, enough: 1.2 },
   /** Monday to Sunday. Sunday has only four hours. */
   weekdays: [1.05, 0.88, 1, 1.05, 1.12, 1.15, 0.5],
-  /** On the first day so many come, between these hours; the first of them as soon as the sign is turned. */
-  firstDay: { people: 10, from: 10, to: 16 },
+  /**
+   * On the first day so many come, between these hours; the first of them as soon as the sign is turned, the second at most
+   * `next` seconds of the clock later. That is how one learns the till: one has it right, one needs change.
+   */
+  firstDay: { people: 10, from: 9, to: 16, next: 3600, pays: ['exact', 'round'] as const },
   /** Never more than so many in one day. */
   most: 260,
   /**

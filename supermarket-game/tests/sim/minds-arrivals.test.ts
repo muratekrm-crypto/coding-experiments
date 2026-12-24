@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { arrivals as rules } from '../../src/data/minds';
 import type { NewGame, Sim } from '../../src/sim/types';
+import { wayOf } from '../../src/sim/mind/pay';
 import { visitorsFor } from '../../src/sim/systems/arrivals';
 import { HOUR } from '../../src/shared/calendar';
 import type { Piece } from './minds-helpers';
@@ -68,15 +69,26 @@ describe('how many people come', () => {
 });
 
 describe('when they come', () => {
-  it('on the first day ten people: one as soon as the sign is turned, the others between ten and four', () => {
+  it('on the first day ten people: one as soon as the sign is turned, one when that one has paid, the others by four', () => {
     for (const seed of [1, 2, 3]) {
       const sim = open(firstMorning(), { seed, day: 1 });
       expect(Math.abs(peopleIn(sim) - 10)).toBeLessThanOrEqual(1);
-      const [first, second] = planOf(sim);
-      expect(first!.time).toBeLessThanOrEqual(sim.state.clock.time);
-      // It takes them half an hour of the clock to walk up to the door.
-      expect(second!.time).toBeGreaterThan(9.5 * HOUR);
+      const [first, second, third] = planOf(sim);
+      const { time } = sim.state.clock;
+      expect(first!.time).toBeLessThanOrEqual(time);
+      // A minute of play is an hour and a half of the clock: somebody new needs about forty seconds for the first one.
+      expect(second!.time - time).toBeGreaterThan(0.4 * HOUR);
+      expect(second!.time - time).toBeLessThanOrEqual(rules.firstDay.next);
+      expect(third!.time - time).toBeLessThan(2.5 * HOUR);
       expect(planOf(sim).at(-1)!.time).toBeLessThan(16 * HOUR);
+    }
+  });
+
+  it('on the first day the first one has it right and comes alone, and the second needs change', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const plan = planOf(open(firstMorning(), { seed, day: 1 }));
+      expect(plan.slice(0, 2).map(({ kind, luck }) => luck.map((one) => wayOf({ kind, luck: one })))).toEqual([['exact'], ['round']]);
+      expect(peopleIn(open(firstMorning(), { seed, day: 1 }))).toBeLessThanOrEqual(11);
     }
   });
 

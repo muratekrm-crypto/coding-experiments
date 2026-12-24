@@ -24,9 +24,9 @@ import { sitDown } from '../tests/game/driver.mjs';
 import { createCashier } from '../tests/till/cashier.mjs';
 import { importGame } from './lib/sim.mjs';
 
-const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, seed: { type: 'string', default: '5' }, log: { type: 'boolean', default: false } } });
+const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, seed: { type: 'string', default: '10' }, log: { type: 'boolean', default: false } } });
 const CARTONS = Number(values.cartons);
-/** On the first day hardly anybody pays by card. With seed 5 the second customer does. */
+/** The first customer of all pays exactly, the second needs change. With seed 10 the third one pays by card. */
 const SEED = Number(values.seed);
 /** The counter is served until so many have paid, and at least one of each way. */
 const SERVED = 3;

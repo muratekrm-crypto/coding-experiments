@@ -98,7 +98,7 @@ function payerOf(shopper: Shopper): Payer {
   };
 }
 
-export function wayOf(shopper: Shopper): Payer['way'] {
+export function wayOf(shopper: Pick<Shopper, 'kind' | 'luck'>): Payer['way'] {
   const { pays } = kinds.get(shopper.kind);
   const ways = Object.entries(pays) as [Payer['way'], number][];
   let rest = luckOf(shopper, 'pays') * ways.reduce((sum, [, weight]) => sum + weight, 0);

@@ -4,10 +4,11 @@ import { kinds, type Kind, type KindId } from '../../data/kinds';
 import { wants } from '../../data/wants';
 import { HOUR, WEEKDAYS, weekdayOf } from '../../shared/calendar';
 import * as exact from '../../shared/exact';
-import { int, random } from '../../shared/rng';
+import { int, random, type Rng } from '../../shared/rng';
 import { windowPull } from '../look/pull';
 import { shelvesOf } from '../look/shelves';
 import type { World } from '../look/heights';
+import { wayOf } from '../mind/pay';
 import { rangeOf } from '../mind/person';
 import { slotAt } from '../state/displays';
 import type { Exit } from '../state/walking';
@@ -121,10 +122,25 @@ function planDay(c: SimContext): Arrival[] {
     along -= weight;
   });
   const inOrder = plan.toSorted((a, b) => a.time - b.time);
-  // Somebody has seen the lamp and the sign turn, and is on the way already: nobody should stand in their first shop and wonder.
-  const [first] = inOrder;
-  if (clock.day === 1 && first) first.time = Math.min(first.time, clock.time);
+  if (clock.day === 1) easeIn(inOrder, clock.time, dice);
   return inOrder;
+}
+
+/**
+ * The first morning. Somebody has seen the lamp and the sign turn, and is on the way already: nobody should stand in their
+ * first shop and wonder. The next one comes when the first has gone, so that what one has just learnt is of use.
+ */
+function easeIn(plan: Arrival[], now: number, dice: Rng): void {
+  const { pays, next } = rules.firstDay;
+  pays.forEach((way, i) => {
+    const isFit = ({ kind, luck }: Arrival) => luck.length === 1 && (kinds.get(kind).pays[way] ?? 0) > 0;
+    const [here, other] = [plan[i], plan.find((party, k) => k >= i && isFit(party))];
+    if (!here || !other) return;
+    const { kind, luck } = other;
+    Object.assign(other, { kind: here.kind, luck: here.luck });
+    Object.assign(here, { time: Math.min(here.time, now + i * next), kind, luck });
+    for (let tries = 0; tries < 200 && wayOf({ kind, luck: here.luck[0] as number }) !== way; tries++) here.luck = [int(dice, 1, 2_147_483_647)];
+  });
 }
 
 export const arrivals: SimSystem = {
