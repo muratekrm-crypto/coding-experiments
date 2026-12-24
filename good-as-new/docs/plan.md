@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.05 inside the Keklik, 1.07 the engine (second round), 1.12 how they move, 1.25e what a week in words found, 1.27b paper for the new moments, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
+| **Doing** | In worktrees: 1.05 inside the Keklik, 1.07 the engine (second round), 1.12 how they move, 1.16 your hands on the real car, 1.25e what a week in words found, 1.27b paper for the new moments, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 20:05 UTC, the one-bolt build of commit `f1452bad`: M0 as it was closed, with the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -130,7 +130,8 @@
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
 | 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | todo |
 | 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | done |
-| 1.16 | 4 | Verbs on the real car | 1.08, 1.15 | todo |
+| 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | doing |
+| 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | todo |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
@@ -176,6 +177,7 @@
 **1.14** Street front, two facades opposite, arch in the distance, sky. *Owns:* `assets-src/street/front.py`. *Check:* view through the shutter at three times of day.
 **1.15** Parts on and off, bolts, belts that run, shaking, hoses, needles, lamps, damage, leaks. *Owns:* `src/world/car/`. *Check:* every sign of the ten causes visible; state restored after loading.
 **1.16** Look, touch, listen, turn, pull/fit, spray, pour, tune, start and rev. Automatic spanner, blocked parts knock, cloth and tray, sweep after two. *Owns:* `src/hands/verbs/`, `src/hands/tools.ts`. *Check:* scripted input takes the whole engine front apart and back together; every action answers in the next frame.
+**1.16b** What a hand feels, a rod hears, a bottle pours and a screw tunes, for all sixteen causes. *Owns:* `src/hands/verbs/{touch,listen,spray,pour,tune,start,hurt}.ts`. *Check:* a fresh agent tells each cause from its double by the pictures alone, then by the sounds alone, 8 of 10.
 **1.17** *Owns:* `src/world/car/grime.ts`. *Check:* wipe, run, first wet place visible; survives saving.
 **1.18** *Owns:* `src/world/fx/`, `src/world/weather/`. *Check:* strips; within budget; stepped where the style says so.
 **1.19** *Owns:* `src/world/fx/paper.ts`, `src/hands/scribbler.ts`, `src/world/fx/tea.ts`. *Check:* rhythm on screen equals rhythm in the signal; ten causes told apart muted by a fresh agent from strips.
