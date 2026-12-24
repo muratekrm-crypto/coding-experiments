@@ -76,13 +76,17 @@ const WAYS: readonly (readonly [typed: string, does: string])[] = [
   ['step on the gas', 'test rev'],
   ['let the engine warm up', 'test warm'],
   ["run it till it's hot", 'test warm'],
-  ['wait 5 minutes', 'clock.wait 5'],
-  ['wait for half an hour', 'clock.wait 30'],
+  ['wait 5 minutes', 'test wait 5 false'],
+  ['wait for half an hour', 'test wait 30 false'],
   ['let it cool down', 'clock.wait 45'],
   ['check the oil', 'test dip'],
   ['is there enough water in the radiator', 'test heat rad_cap | test dip'],
   ['handbrake on and let the clutch in', 'test clutch'],
   ['put it under load', 'test clutch'],
+  ['take it for a test drive', 'test drive false'],
+  ['take it over the railway', 'test drive grating false'],
+  ['up the hill', 'test drive hill_up false'],
+  ['brake hard at the light', 'test drive light false'],
   ['switch the lights on', 'test lights'],
   ['measure the valve gaps', 'test feeler'],
   ['check the tappets with a feeler gauge', 'test feeler'],
@@ -143,11 +147,10 @@ const LOST: readonly (readonly [typed: string, answer: RegExp])[] = [
   ['xyzzy', /don't|scratch/],
   ['take the cap off', /Which cap\? The radiator cap, the oil filler cap or the distributor cap\./],
   ['fit a new plug', /Which plug\?/],
-  ['make me a sandwich', /help/],
+  ['sing me a song', /don't|scratch/],
   ['look at the spoiler', /spoiler/],
   ['put the rod on something', /something/],
   ['clean', /Clean what\?/],
-  ['take it for a test drive', /no road here yet/],
   ['hold', /holding your hand/],
 ];
 
@@ -185,5 +188,5 @@ test('what comes after something that is in the way is left alone', () => {
   const { did, told } = typed(saved, 'stop; take the alternator off; clean the alternator');
   assert.ok(!did.some((one) => one.startsWith('part.clean')));
   assert.match(told, /belt is in the way|belt sits|belt/i);
-  assert.match(told, /You leave the rest for now/);
+  assert.match(told, /You leave for now/);
 });

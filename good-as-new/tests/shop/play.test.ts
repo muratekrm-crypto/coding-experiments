@@ -6,7 +6,8 @@ import { reveal } from '../../tools/shop/reveal.ts';
 import { PLAYS } from './causes.ts';
 import { play } from './mechanic.ts';
 
-const deal = (cause: string, seed: number) => new Shop({ seed, cause });
+/** Whoever drives all day has something else before long, so those who are to be content drive little. */
+const deal = (cause: string, seed: number, who = seed === 21 ? 'onur' : 'hayri') => new Shop({ seed, cause, who });
 
 for (const [cause, { well, badly }] of Object.entries(PLAYS)) {
   test(`${cause}: found by ear, hand and lamp, mended, and it holds`, () => {
@@ -14,7 +15,8 @@ for (const [cause, { well, badly }] of Object.entries(PLAYS)) {
       const { shop, text, problems, job } = play(deal(cause, seed), well);
       assert.equal(problems.length, 0, problems.join('\n\n'));
       assert.equal(job.stage, 'done', text);
-      assert.ok(job.paid > 0, text);
+      // Somebody else's bottle costs nothing.
+      assert.ok(job.paid > 0 || job.claim?.action === 'nothing', text);
       const later = shop.do('days 12');
       assert.match(later, /nobody|Nobody/, `${text}\n\n${later}`);
       assert.equal(job.outcome, 'held');
@@ -22,7 +24,7 @@ for (const [cause, { well, badly }] of Object.entries(PLAYS)) {
   });
 
   test(`${cause}: botched, called as good as new, and it comes out`, () => {
-    const { shop, text, problems, job } = play(deal(cause, 22), badly);
+    const { shop, text, problems, job } = play(deal(cause, 22, 'fikret'), badly);
     assert.equal(problems.length, 0, problems.join('\n\n'));
     // Either it can still be heard, and nobody takes the key. Or it can't, and then the road tells.
     if (job.stage === 'work') assert.match(text, /key stays|Nobody reaches for the key/);

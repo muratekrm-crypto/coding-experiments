@@ -3,8 +3,9 @@
  * what you say as well. Here is only the order in which it happens, and why something can't be said now.
  */
 import { you } from '../../src/content/words/index.ts';
-import { fairPrice } from '../../src/sim/index.ts';
+import { MOST } from '../../src/sim/job/bill.ts';
 import type { Action, Amends, CauseId, Due, Grade, PersonId, Sentence, SlotId, Visit } from '../../src/sim/index.ts';
+import type { Given } from '../../src/sim/job/inside.ts';
 import type { Ask, Proof } from '../../src/sim/people/types.ts';
 import type { Bench } from './bench.ts';
 import { SKIES } from './bench.ts';
@@ -12,7 +13,11 @@ import { CAUSES, DRIVERS, driverOf } from './deal.ts';
 import type { Hands } from './hands.ts';
 import type { News } from './news.ts';
 import type { Senses } from './senses.ts';
-import { cap, list, many, together } from './vary.ts';
+import { cap, many, together } from './vary.ts';
+
+/** What isn't new is called what it is. */
+const SAYS_GRADE: Partial<Record<Grade, string>> = { used: 'It needs another one. Used, but good.', copy: 'It needs a new one. A copy, not from the factory.' };
+const TOO_LITTLE = (price: number, cost: number): string => `For ${price}? The part alone costs you ${cost}. (Say it again if you mean it.)`;
 
 const OPENS = 8 * 60;
 const CLOSES = 18 * 60;
@@ -58,17 +63,32 @@ export class Visits {
   private open(car: string, who: PersonId, scene: string): string {
     const { bench } = this;
     const { state } = bench.game;
-    for (const id of Object.keys(state.cars)) bench.send({ type: 'car.wake', car: id, awake: id === car });
-    const sky = bench.sky(state.clock.day);
-    bench.send({ type: 'car.world', car, ambient: sky.day, rain: 0 });
     bench.heard.splice(0);
     bench.send({ type: 'job.open', car, who });
-    bench.book.job = state.jobs.at(-1)!.id;
-    bench.book.spot = 'front';
-    bench.book.it = [];
+    this.take(state.jobs.at(-1)!.id);
     // "Fikret, the taxi driver, gets out."
     const whom = this.news.called(who).replace(/^(.*,.*)$/, '$1,');
     return together(scene, this.here ? this.say('gets out', `${cap(whom)} gets out.`, `Out gets ${whom.replace(/,$/, '')}.`) : `${cap(whom)} holds out the key.`);
+  }
+
+  /** This is the car you stand in front of now. Says so if somebody has only left the key. */
+  take(job: number, fresh = false): string {
+    const { bench } = this;
+    const { state } = bench.game;
+    bench.book.job = job;
+    const { car } = bench.visit!;
+    for (const id of Object.keys(state.cars)) if (state.cars[id]!.live.awake !== (id === car)) bench.send({ type: 'car.wake', car: id, awake: id === car });
+    bench.send({ type: 'car.world', car, ambient: bench.sky(state.clock.day).day, rain: 0 });
+    bench.book.spot = 'front';
+    bench.book.it = [];
+    return this.here ? '' : `${this.name} ${fresh ? 'holds out' : 'has left you'} the key.`;
+  }
+
+  /** What somebody who has come back holds in their hand. */
+  thing(holds: Due['holds']): string {
+    if (holds === null) return '';
+    const what = holds.what === 'patch' ? `, and in one hand, ${this.bench.game.content.materials[holds.id]!.name}` : holds.what === 'part' ? ', and something wrapped in newspaper' : ', and a nut between two fingers';
+    return `There is a look${what}.`;
   }
 
   private sky(): string {
@@ -132,30 +152,65 @@ export class Visits {
   // -- What it is, and what it costs -----------------------------------------------------------
 
   /** `price` null: they look at you and wait for it. */
-  claim(slot: SlotId | null, action: Action, price: number | null, grade?: Grade): string {
+  claim(slot: SlotId | null, action: Action, price: number | null, grade: Grade = 'original'): string {
     const { bench } = this;
     const { job } = bench;
     if (job === null) return this.absent()!;
-    if (job.stage === 'haggle') return `You have said a price, and ${this.name} still holds your hand. (hold, give, show something, clap, let go)`;
+    if (job.stage === 'haggle' && !this.early) return `You have said a price, and ${this.name} still holds your hand. (hold, give, show something, clap, let go)`;
     if (job.owed) return 'This one is on you. You said you would put it right, and there is nothing to bargain about.';
-    if (job.stage === 'work' && job.price !== null && job.price > 0) return this.say('a hand is a hand', `You have shaken on ${job.price}. A hand is a hand.`, `${this.name} and you have settled that, on ${job.price}.`, `Too late for that. It is ${job.price}, and it stays ${job.price}.`);
     if (action === 'later') return this.later();
+    if (slot === null && job.stage === 'work') return `You have shaken on ${job.price}, and something was wrong with it then.`;
+    const lines = [job.claim, ...(job.also ?? [])].filter((one) => one !== null);
+    if (job.stage !== 'talk' && lines.length > MOST && !lines.some((one) => one.slot === slot)) return `That would be the fourth thing. ${this.name} has heard enough for one day.`;
     const part = slot === null ? null : bench.the(slot);
     if (price === null) {
-      return `${together(part === null ? '' : `You point at ${part}.`, this.news.me(you.CLAIM[action]))}\n${this.say('how much', `${this.name} waits for a number.`, `"And how much," say the eyebrows of ${this.name}.`)} (Say it again with a price. ${this.usual(slot, action, grade)})`;
+      return `${together(part === null ? '' : `You point at ${part}.`, this.news.me(SAYS_GRADE[grade] !== undefined && action === 'replace' ? SAYS_GRADE[grade]! : you.CLAIM[action]))}\n${this.say('how much', `${this.name} waits for a number.`, `"And how much," say the eyebrows of ${this.name}.`)} (Say it again with a price. ${this.usual(slot, action, grade)})`;
     }
-    const back = this.here ? '' : `${this.back()}\n`;
-    bench.send({ type: 'job.claim', job: job.id, slot, action, price: Math.round(price), ...(grade === undefined ? {} : { grade }) });
-    return `${back}${part === null ? '' : `${this.say('point', `You point at ${part}.`, `You lay a finger on ${part}.`)}\n`}${this.news.me(price > 0 ? `${you.CLAIM[action]} ${Math.round(price)}.` : you.CLAIM[action])}`;
+    // Nobody works for less than the part has cost them without having been told so once.
+    const cost = slot === null || action !== 'replace' ? 0 : this.cost(slot, grade);
+    if (price > 0 && price < cost && bench.book.last !== TOO_LITTLE(price, cost)) return TOO_LITTLE(price, cost);
+    return this.price(slot, action, price, grade);
   }
 
-  /** What the street would call right. Everybody in it knows these numbers, so you do too. */
-  usual(slot: SlotId | null, action: Action, grade?: Grade): string {
+  /** Until the hands have gone up and down for the first time, all of it can still be said differently. */
+  private get early(): boolean {
+    const { job } = this.bench;
+    return job?.shake?.count === 1 && job.extra == null && job.shown.length === 0;
+  }
+
+  /** The words, the number, and the hand put out with it. */
+  price(slot: SlotId | null, action: Action, price: number, grade: Grade): string {
     const { bench } = this;
-    const { prices } = bench.game.content;
-    if (prices === undefined) return '';
-    const fair = fairPrice(prices, slot === null ? null : bench.slot(slot).kind, action, grade);
-    return `In this street one takes about ${fair} for that.`;
+    const { id, claim } = bench.job!;
+    const again = claim !== null && claim.slot === slot && claim.action === action && bench.job!.stage === 'haggle';
+    const back = this.here ? '' : `${this.back()}\n`;
+    bench.send({ type: 'job.claim', job: id, slot, action, price: Math.round(price), ...(action === 'replace' ? { grade } : {}) });
+    if (again) return this.news.me(`${Math.round(price)}, then.`);
+    const words = action === 'replace' ? SAYS_GRADE[grade] ?? you.CLAIM.replace : you.CLAIM[action];
+    return `${back}${slot === null ? '' : `${this.say('point', `You point at ${bench.the(slot)}.`, `You lay a finger on ${bench.the(slot)}.`)}\n`}${this.news.me(price > 0 ? `${words} ${Math.round(price)}.` : slot === null ? words : `${words} ${you.SAY.free}`)}`;
+  }
+
+  /** What the street would call right. Everybody in it knows these numbers, so you do too, and what the part costs you. */
+  usual(slot: SlotId | null, action: Action, grade?: Grade): string {
+    const fair = `In this street one takes about ${this.bench.fair(slot, action, grade)} for that.`;
+    if (slot === null || action !== 'replace') return fair;
+    return `${fair} The part costs you ${this.cost(slot, 'original')} new, ${this.cost(slot, 'copy')} as a copy, ${this.cost(slot, 'used')} used.`;
+  }
+
+  private cost(slot: SlotId, grade: Grade): number {
+    const { bench } = this;
+    return bench.game.content.prices!.kinds[bench.slot(slot).kind]!.part[grade];
+  }
+
+  /** "And the old one?" */
+  old(give: Given): string {
+    const { bench } = this;
+    const job = bench.job!;
+    const slot = job.old!.slot;
+    if (give === 'cloth' && job.removed[slot] === undefined) return `${cap(bench.the(slot))} has never been off. There is nothing on the cloth that you could give away as the old one. (any one from the box, or: I threw it away)`;
+    bench.send({ type: 'job.old_part', job: job.id, give });
+    if (give === 'gone') return this.news.me('I threw it away.');
+    return give === 'cloth' ? `You take the old one from the cloth and put it into the open hand.` : 'You put your hand into the box of old parts, and give away the first that looks about right.';
   }
 
   /** "I don't know yet. Leave it with me." */
@@ -191,37 +246,28 @@ export class Visits {
   }
 
   /** What you can't do while they have your hand. */
-  held(): string { return this.say('held', `${this.name} has your right hand. First that. (hold, give, show something, clap, let go)`, `For that you'd need the hand that ${this.name} is holding.`); }
-
-  /** Any number while the hands go up and down. */
-  number(price: number): string {
-    const shake = this.bench.job?.shake;
-    if (shake == null) return 'A number by itself. Say first what it is for: which part, and what you will do with it.';
-    if (price === shake.theirs) return this.shake({ move: 'clap', on: 'theirs' });
-    if (price === shake.middle) return this.shake({ move: 'clap', on: 'yours' });
-    if (price === shake.yours) return this.shake({ move: 'hold' });
-    if (price > shake.yours) return `You said ${shake.yours}. Nobody goes up again with the hand already in theirs.`;
-    if (price < shake.theirs) return `${this.name} is at ${shake.theirs} already. You could clap on that.`;
-    return `${this.say('one step', 'You come down one step at a time.', 'Not all at once. One step.')}\n${this.shake({ move: 'give' })}`;
+  held(): string {
+    this.bench.lacks++;
+    this.bench.stuck = true;
+    return this.say('held', `${this.name} has your right hand. First that. (hold, give, show something, clap, let go)`, `For that you'd need the hand that ${this.name} is holding.`);
   }
 
   // -- Giving it back --------------------------------------------------------------------------
 
-  hand(sentence: Sentence, slot: SlotId | null): string {
+  hand(said: Sentence, slot: SlotId | null): string {
     const { bench } = this;
     const { job } = bench;
     if (job === null) return this.absent()!;
+    const sentence = this.even ? 'free' : said;
     if (job.stage === 'haggle') return 'You still have each other by the hand.';
     if (job.stage === 'talk' && sentence !== 'free') return `You haven't said yet what it is and what it costs. ${this.name} would like to know that first. (For nothing you can give it back at any time.)`;
     if (sentence === 'more' && slot === null) return 'Something else is coming. What? Point at a part.';
     if (sentence === 'more' && job.claim === null) return 'First say what this one costs.';
-    const left = bench.onCloth;
-    if (left.length > 0 && bench.book.cloth !== job.id) {
-      // Anybody in the garage would see it lying there. What to do about it is still up to them.
-      bench.book.cloth = job.id;
-      return `On the cloth ${left.length === 1 ? 'lies' : 'lie'} ${list(left.map((one) => bench.the(one)))}. ${this.name} looks at that, and then at you. (Say it again if that is how it goes home.)`;
-    }
+    // They want nothing from you any more but the key.
+    if (job.going !== undefined && job.stage === 'talk') return `${this.news.me(you.SAY.free)}\n${this.off()}`;
     const back = this.here ? '' : `${this.back()}\n`;
+    // A price was named, and nothing came of it. Now there is none.
+    if (job.stage === 'talk' && job.claim !== null) bench.send({ type: 'job.claim', job: job.id, ...(job.claim.action === 'later' ? { slot: null, action: 'nothing' } : { slot: job.claim.slot, action: job.claim.action }), price: 0 });
     const started = bench.running ? '' : this.hands.start();
     const heard = this.senses.tell(bench.test<'listen'>({ kind: 'listen', from: 'front' }));
     bench.book.spot = 'front';
@@ -234,6 +280,18 @@ export class Visits {
     if (job === null) return this.absent()!;
     this.bench.send({ type: 'job.off', job: job.id });
     return 'You close the bonnet and hold out the key.';
+  }
+
+  /** Last time has been made good with money, and there is nothing left to talk about but the key. */
+  get even(): boolean {
+    const { job, game } = this.bench;
+    return job?.stage === 'talk' && job.back !== null && job.claim === null && game.state.jobs.find(({ id }) => id === job.back)?.outcome === 'settled';
+  }
+
+  /** Whether they stand there about the last time, and it could still be put right. */
+  get owing(): boolean {
+    const { job, game } = this.bench;
+    return job?.stage === 'talk' && job.back !== null && job.claim === null && !job.owed && this.here && game.state.jobs.find(({ id }) => id === job.back)?.outcome !== 'settled';
   }
 
   /** When they have come back about something. Or before they do. */
@@ -263,16 +321,25 @@ export class Visits {
     return this.say('nod', `You nod. ${bench.person(here.who)} nods.`, 'You nod, and go on working.');
   }
 
-  /** To whoever is thanking you, or else to whoever has brought the car. `slot` null: what they are thanking you for. */
+  /** To whoever is thanking you, or else to whoever has brought the car. `slot` null: nobody could tell what. */
   own(slot: SlotId | null): string {
     const { bench } = this;
     const { job } = bench;
     const { echo: { here }, jobs } = bench.game.state;
-    if (here === null && (job === null || !this.here)) return this.absent()!;
-    if (job?.stage === 'haggle') return this.held();
+    if (here === null && job === null) {
+      const last = bench.visit;
+      return last === null ? this.absent()! : `${this.name} isn't here to hear it. You could go over there. (say I'm sorry, or: give the money back)`;
+    }
+    if (here === null && !this.here) return `${this.absent()!} (call them back)`;
+    if (job?.stage === 'haggle' && here === null) return this.held();
     if (slot === null && (here === null || jobs.find(({ id }) => id === here.job)!.claim?.slot == null)) return 'What was? Point at a part. (that was me, the belt)';
+    const before = job?.price ?? null;
     bench.send(here === null ? { type: 'job.own', job: job!.id, slot: slot! } : { type: 'echo.answer', how: 'own', ...(slot === null ? {} : { slot }) });
-    return `${slot === null ? '' : `You point at ${bench.the(slot)}.\n`}${this.news.me(you.OWN)}`;
+    const after = job?.price ?? null;
+    const less = before !== null && after !== null && after < before ? `\nThat takes ${before - after} off the bill. ${after} is left.` : '';
+    // What they say to it comes before the sum.
+    const heard = less === '' ? '' : `\n${this.news.tell()}`;
+    return `${slot === null ? '' : `You point at ${bench.the(slot)}.\n`}${this.news.me(you.OWN)}${heard}${less}`;
   }
 
   // -- Days ------------------------------------------------------------------------------------
@@ -341,9 +408,11 @@ export class Visits {
       return together(nights, this.sky(), quiet, bench.job === null ? '(Type "next" for another customer.)' : '') + street;
     }
     const { car, who, how, holds } = due;
-    const thing = holds === null ? '' : holds.what === 'patch' ? `, and in one hand, ${bench.game.content.materials[holds.id]!.name}` : holds.what === 'part' ? ', and something wrapped in newspaper' : ', and a nut between two fingers';
-    return `${together(nights, this.sky(), this.say(how, ...COMES[how]))}${street}\n${this.open(car, who, '')}${thing === '' ? '' : ` There is a look${thing}.`}`;
+    return `${together(nights, this.sky(), this.say(how, ...COMES[how]))}${street}\n${together(this.open(car, who, ''), this.thing(holds))}`;
   }
+
+  /** "Şeref, from the tea house", as if you had never heard the name. */
+  known(who: PersonId): string { return this.news.known(who); }
 
   /** Who stands beside you, and whose car it is. */
   present(): string {

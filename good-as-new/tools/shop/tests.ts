@@ -2,14 +2,16 @@
  * Ways of testing, as hands do them: where one stands for it, what has to run or stand still, what
  * is in the way. The car then says what it says (`senses.ts`).
  */
-import type { NodeId, SlotId, Spot } from '../../src/sim/index.ts';
+import type { NodeId, PlaceId, SlotId, Spot, Test } from '../../src/sim/index.ts';
 import type { Bench } from './bench.ts';
 import type { Hands } from './hands.ts';
 import type { Senses } from './senses.ts';
-import { cap, list, lower, together } from './vary.ts';
+import { cap, list, lower, many, together } from './vary.ts';
 
 /** What a part feels like to a hand that is after something, or to one that just rests there. */
 export type Touch = 'heat' | 'buzz' | 'wet' | 'play' | 'all';
+
+const AT: Partial<Record<Spot, string>> = { front: 'in front', right: 'on the right', rear: 'at the back', left: 'on the left' };
 
 export class Trying {
   private readonly bench: Bench;
@@ -32,6 +34,38 @@ export class Trying {
     return together(started, then());
   }
 
+  /** Leaves it running until it is done, or until nobody would go on. Then the hand is at the key, and stays away from it the next time if you say so. */
+  private alone(test: Extract<Test, { on?: boolean }>): string {
+    const { bench } = this;
+    bench.book.halted = null;
+    const seen = bench.test(test);
+    const told = this.senses.tell(seen);
+    if ('stopped' in seen && seen.stopped !== null) {
+      bench.book.halted = { ...test, on: true };
+      this.hands.stop();
+    }
+    return told;
+  }
+
+  /** "I don't care, let it run." Null: nothing was broken off. */
+  goOn(): string | null {
+    const { halted } = this.bench.book;
+    if (halted === null || !this.bench.hasCar) return null;
+    return this.running(() => this.alone(halted as Extract<Test, { on?: boolean }>));
+  }
+
+  /** Ten minutes beside it. `on`: whatever happens. */
+  leave(on: boolean): string { return this.running(() => this.wait(10, on)); }
+
+  wait(minutes: number, on = false): string {
+    const { bench } = this;
+    if (bench.running) return this.alone({ kind: 'wait', minutes: Math.min(240, minutes), on });
+    bench.send({ type: 'clock.wait', minutes });
+    const [hours, rest] = [Math.floor(minutes / 60), Math.round(minutes % 60)];
+    const long = minutes < 60 ? null : hours === 1 && rest === 0 ? 'An hour goes by.' : `${cap(list([many(hours, 'hour'), ...(rest === 0 ? [] : [`${rest} minutes`])]))} go by.`;
+    return long ?? this.say('waited', `You wait. ${Math.round(minutes)} minutes go by.`, `${Math.round(minutes)} minutes, and half a glass of tea.`, `You sit on the tyre stack for ${Math.round(minutes)} minutes.`);
+  }
+
   private still(then: () => string): string {
     const stopped = this.hands.stop();
     return together(stopped, then());
@@ -51,6 +85,36 @@ export class Trying {
     const way = this.bench.go([from]);
     this.bench.live(0.6);
     return together(way, this.senses.tell(this.bench.test<'listen'>({ kind: 'listen', from })));
+  }
+
+  /** Once round the car. What is the same everywhere is said once, and where it is loudest. */
+  around(): string {
+    const { bench } = this;
+    const spots = ['front', 'right', 'rear', 'left'] as const;
+    const all = spots.map((from) => {
+      const way = bench.go([from]);
+      bench.live(0.6);
+      const { mood, heard } = bench.test<'listen'>({ kind: 'listen', from });
+      return { from, way, mood, heard };
+    });
+    const [first, ...others] = all as [typeof all[number], ...typeof all];
+    const known = new Set(first.heard.map(({ kind, from }) => `${kind} ${from}`));
+    const told = [first.way, this.senses.ears.listen(first.mood, first.heard)];
+    const same: Spot[] = [];
+    for (const { from, way, heard } of others) {
+      const fresh = heard.filter((one) => !known.has(`${one.kind} ${one.from}`));
+      for (const one of fresh) known.add(`${one.kind} ${one.from}`);
+      if (fresh.length === 0) same.push(from);
+      else told.push(way, this.senses.ears.noises(fresh, 2));
+    }
+    if (same.length > 0) told.push(`${cap(list(same.map((one) => AT[one]!)))} ${known.size === 0 ? 'nothing either' : 'nothing else'}.`);
+    const main = first.heard[0]?.kind;
+    const loud = all.map(({ from, heard }) => ({ from, loud: heard.find(({ kind }) => kind === main)?.loud ?? 0 })).sort((a, b) => b.loud - a.loud);
+    const clear = main !== undefined && loud[0]!.loud > loud[1]!.loud * 1.1;
+    // Whoever has gone all the way round ends up where there is something to look for, or where they began.
+    bench.go([clear ? loud[0]!.from : 'front']);
+    if (clear) told.push(bench.say('loudest', `It is loudest ${AT[loud[0]!.from]}.`, `Loudest ${AT[loud[0]!.from]}. You go back there.`));
+    return together(...told);
   }
 
   stand(from: Spot): string {
@@ -77,8 +141,18 @@ export class Trying {
 
   // -- Eyes and nose ---------------------------------------------------------------------------
 
-  /** The names of what can be seen from here, and nothing about it. */
+  /** What catches the eye on one side. */
   side(from: Spot): string {
+    const way = this.bench.go([from]);
+    this.bench.act({ type: 'car.test', test: { kind: 'stand', from } });
+    return together(way, this.senses.lamp.side(from));
+  }
+
+  /** Down on the heels, and a look under it. */
+  squat(): string { return this.bench.go(['under']); }
+
+  /** What everything is called here, for whoever asks for that. */
+  names(from: Spot): string {
     const { bench } = this;
     const way = bench.go([from]);
     const zones = new Map<string, string[]>();
@@ -91,25 +165,34 @@ export class Trying {
       const there = zones.get(zone) ?? [];
       if (!there.includes(name)) zones.set(zone, [...there, name]);
     }
-    if (from === 'cabin') {
-      return together(way, `You see the dials and the lamps, the wheel, the key, ${list([...zones.values()].flat())}.`);
-    }
-    const all = [...zones].map(([zone, names]) => `${cap(zone.replace(/^the /, ''))}: ${list(names)}.`);
-    return together(way, this.say('side', 'From here you see all this.', 'You let the lamp wander.', 'This is what there is on this side.'), ...all);
+    return together(way, ...[...zones].map(([zone, names]) => `${cap(zone.replace(/^the /, ''))}: ${list(names)}.`));
   }
 
-  look(slot: SlotId): string {
+  /** `closer`: 1 with the nose on it, 2 with rag and fingers. */
+  look(slot: SlotId, closer = 0): string {
     const way = this.bench.go(this.bench.spots(slot));
-    return together(way, this.senses.tell(this.bench.test<'look'>({ kind: 'look', slot })));
+    this.bench.live(0.1);
+    return together(way, this.senses.lamp.look(this.bench.test<'look'>({ kind: 'look', slot }), closer));
+  }
+
+  /** One after the other, or all of them at a glance if they are many. */
+  lookAll(slots: readonly SlotId[], closer = 0): string {
+    const { bench } = this;
+    if (slots.length < 3 || (closer > 0 && slots.length < 5)) return together(...slots.map((slot) => {
+      const told = this.look(slot, closer);
+      // Of several, each is called by its name, even one that you have had under the lamp before.
+      return slots.length < 2 || told.toLowerCase().includes(bench.the(slot).toLowerCase()) ? told : `${cap(bench.the(slot))}. ${told}`;
+    }));
+    return together(bench.go(bench.spots(slots[0]!)), this.senses.lamp.row(slots.map((slot) => bench.test<'look'>({ kind: 'look', slot }))));
   }
 
   /** Along all of these with the lamp, for whatever has run out. Only what has gets a word. */
   search(slots: readonly SlotId[]): string {
     const { bench } = this;
-    const told = slots.filter((slot) => bench.on(slot) && bench.covers(slot).length === 0)
-      .map((slot) => this.senses.wet(bench.test<'look'>({ kind: 'look', slot }))).filter((one, i, all) => one !== '' && all.indexOf(one) === i);
-    return together(this.say('search', 'You go along everything that holds water or oil, with the lamp close.', 'Lamp along the hoses, the pump, the radiator, the seams.'), ...told,
-      told.length === 0 ? this.say('found nothing', 'All of it is dry.', 'Not a drop to be seen.') : '');
+    const all = slots.filter((slot) => bench.on(slot) && bench.covers(slot).length === 0).flatMap((slot) => bench.test<'look'>({ kind: 'look', slot }).stains).filter(({ of }) => of !== 'dust' && of !== 'soot')
+      .filter((one, i, them) => them.findIndex(({ region, of }) => region === one.region && of === one.of) === i).sort((a, b) => b.much - a.much);
+    return together(this.say('search', 'You go along everything that holds water or oil, with the lamp close.', 'Lamp along the hoses, the pump, the radiator, the seams.'),
+      all.length === 0 ? this.say('found nothing', 'All of it is dry.', 'Not a drop to be seen.') : `${cap(this.senses.lamp.stains(all, 4))}.`);
   }
 
   smell(): string {
@@ -128,13 +211,14 @@ export class Trying {
   feel(slot: SlotId, what: Touch): string {
     const { bench, senses } = this;
     const way = bench.go(bench.spots(slot));
-    const no = this.covered(slot) || this.off(slot);
+    const hidden = this.bench.covers(slot).length > 0;
+    const no = this.off(slot) || (hidden && what === 'wet' ? this.covered(slot) : '');
     if (no !== '') return together(way, no);
     const { spins } = bench.slot(slot);
     if (what === 'play') return together(way, spins === true || slot === 'fan' ? this.still(() => senses.tell(bench.test<'play'>({ kind: 'play', slot }))) : senses.tell(bench.test<'play'>({ kind: 'play', slot })));
     if (bench.turning && (slot === 'belt' || slot === 'fan')) return together(way, `${cap(bench.the(slot))} is running. You like your fingers as they are.`);
     bench.live(0.3);
-    const wants = what === 'all' ? ['heat', ...(bench.running ? ['buzz'] : []), 'wet'] : [what];
+    const wants = what === 'all' && hidden ? ['heat'] : what === 'all' ? ['heat', ...(bench.running ? ['buzz'] : []), 'wet'] : [what];
     return together(way, ...wants.map((kind) => senses.tell(bench.test({ kind: kind as 'heat', slot }))));
   }
 
@@ -186,8 +270,50 @@ export class Trying {
   clutch(): string { return together(this.bench.go(['cabin']), this.running(() => this.senses.tell(this.bench.test<'clutch'>({ kind: 'clutch' })))); }
   rev(): string { return this.running(() => this.senses.tell(this.bench.test<'rev'>({ kind: 'rev' }))); }
   lights(): string { return this.running(() => this.senses.tell(this.bench.test<'lights'>({ kind: 'lights' }))); }
-  warm(): string { return this.running(() => together(this.say('warming', 'You let it run and wait.', 'You sit down beside it and let it get warm.', 'It runs, and you drink a tea.'), this.senses.tell(this.bench.test<'warm'>({ kind: 'warm' })))); }
-  wipeAndRun(): string { return this.running(() => this.senses.tell(this.bench.test<'wipe'>({ kind: 'wipe' }))); }
+  warm(): string { return this.running(() => together(this.say('warming', 'You let it run and wait.', 'You sit down beside it and let it get warm.', 'It runs, and you drink a tea.'), this.alone({ kind: 'warm' }))); }
+  wipeAndRun(): string { return this.running(() => this.alone({ kind: 'wipe' })); }
+
+  /** Up on the jack, round once, and rocked at the top and the bottom. */
+  wheel(slot: SlotId): string {
+    const { bench } = this;
+    const no = this.off(slot);
+    if (no !== '') return no;
+    const bearing = Object.keys(bench.spec.slots).find((one) => bench.slot(one).kind === 'bearing' && one.endsWith(slot.slice(-3)));
+    const mm = bench.test<'play'>({ kind: 'play', slot }).mm + (bearing === undefined ? 0 : 6 * bench.car.parts[bearing]!.damage);
+    return together(bench.go(bench.spots(slot)), this.say('spin wheel', `You jack up that corner and spin ${bench.the(slot)}.`, `Jack under it, ${bench.the(slot)} in the air, and round.`),
+      bearing !== undefined && bench.car.parts[bearing]!.damage > 0.35 ? 'It growls as it runs out.' : this.say('wheel runs', 'It runs round quietly, and takes its time to stop.', 'A soft rubbing, the same all the way round.'),
+      mm > 1.5 ? 'Top and bottom, both hands: it rocks.' : 'Top and bottom, both hands: it sits.');
+  }
+
+  /** What the blades say about it. */
+  gap(slot: SlotId): string {
+    const { bench } = this;
+    const { adjust } = bench.game.content.kinds[bench.slot(slot).kind]!;
+    if (adjust?.unit !== 'mm') return `${cap(bench.the(slot))} has no gap that one measures.`;
+    const covers = bench.covers(slot);
+    if (covers.length > 0) return this.covered(slot);
+    if (bench.slot(slot).kind === 'plug' && bench.on(slot)) return `For that ${bench.the(slot)} has to be in your hand. (take it out)`;
+    return this.say('blades', `You try the blades. The one of ${bench.car.parts[slot]!.adjust.toFixed(1)} goes through with a drag.`, `Between the blades of the gauge, ${bench.car.parts[slot]!.adjust.toFixed(1)} is the one that fits.`);
+  }
+
+  // -- With a finger, with soap, and on the road ------------------------------------------------
+
+  shake(slot: SlotId): string { return this.off(slot) || together(this.bench.go(this.bench.spots(slot)), this.senses.tell(this.bench.test<'shake'>({ kind: 'shake', slot }))); }
+  finger(slot: SlotId): string { return this.off(slot) || together(this.bench.go(this.bench.spots(slot)), this.running(() => this.senses.tell(this.bench.test<'finger'>({ kind: 'finger', slot })))); }
+  soap(slot: SlotId): string { return this.off(slot) || together(this.bench.go(this.bench.spots(slot)), this.running(() => this.senses.tell(this.bench.test<'soap'>({ kind: 'soap', slot })))); }
+  pinch(slot: SlotId): string { return this.off(slot) || together(this.bench.go(this.bench.spots(slot)), this.running(() => this.senses.tell(this.bench.test<'pinch'>({ kind: 'pinch', slot })))); }
+  dist(): string { return together(this.bench.go(this.bench.spots('dist_body')), this.running(() => this.senses.tell(this.bench.test<'dist'>({ kind: 'dist' })))); }
+
+  /** Once round, or only over one place. `held`: something that somebody keeps a hand on. */
+  drive(place: PlaceId | null, on = false): string {
+    const { bench } = this;
+    const wheels = Object.keys(bench.spec.slots).filter((slot) => /^wheel_/.test(slot) && !bench.on(slot));
+    if (wheels.length > 0) return `Not without ${bench.the(wheels[0]!)}.`;
+    const loose = bench.onCloth;
+    const told = this.running(() => this.alone({ kind: 'drive', ...(place === null ? {} : { place }), on }));
+    bench.book.spot = 'cabin';
+    return together(loose.length === 0 ? '' : `You leave ${list(loose.slice(0, 3).map((slot) => bench.the(slot)))} on the cloth.`, told);
+  }
 
   private belt(): string | null { return this.bench.on(this.bench.spec.belt.slot) ? null : 'There is no belt on it. It lies on the cloth.'; }
 
@@ -199,6 +325,9 @@ export class Trying {
   pull(cylinders: readonly number[]): string {
     return this.running(() => {
       const { mood, drops } = this.bench.test<'pull'>({ kind: 'pull' });
+      // A beat that is missing because a lead is in your hand is no news.
+      const { heard } = this.bench;
+      heard.splice(0, Infinity, ...heard.filter(({ type }) => type !== 'cylinder.dead' && type !== 'cylinder.back'));
       if (!mood.runs) return "The engine doesn't run on long enough for that.";
       const sinks = (n: number) => drops[n - 1]! > 40;
       const [yes, no] = [cylinders.filter(sinks), cylinders.filter((n) => !sinks(n))];

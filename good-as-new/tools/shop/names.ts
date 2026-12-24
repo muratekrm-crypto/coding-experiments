@@ -34,7 +34,7 @@ const corners = (id: string, to: readonly string[] = ['fl', 'fr', 'rl', 'rr']) =
 /** Other names for one part. */
 const ALSO: Record<SlotId, string> = {
   belt: 'belt, v belt, drive belt, alternator belt, pump belt, water pump belt, fanbelt',
-  alternator: 'dynamo, generator, bracket, alternator pulley, alternator bracket, alternator bearing, alternator housing',
+  alternator: 'dynamo, generator, alternator arm, slotted arm, arm, bracket, alternator pulley, alternator bracket, alternator bearing, alternator housing',
   water_pump: 'pump, coolant pump, waterpump, pump pulley, pump shaft, pump bearing, water pump bearing',
   fan: 'fan blades, fan blade, cooling fan, propeller',
   rad_cap: 'radiator lid, rad cap, pressure cap, coolant cap, water cap, radiator filler cap, radiator cap ring',
@@ -52,7 +52,7 @@ const ALSO: Record<SlotId, string> = {
   dist_body: 'distributor body, dizzy, distributor base',
   dist_cap: 'dizzy cap, distributor lid, cap of distributor',
   rotor: 'rotor, distributor rotor',
-  points: 'points, breaker points, contact breaker, contacts',
+  points: 'set of points, points, breaker points, contact breaker, contacts',
   air_lid: 'air cleaner lid, air filter cover, air box lid',
   air_filter: 'air cleaner, filter element',
   air_box: 'air box, airbox, air cleaner housing, air filter box',
@@ -141,6 +141,7 @@ const ONE: Record<string, readonly SlotId[]> = {
   'cable': ['choke_cable', 'throttle_cable'],
   'engine mount, mount': ['mount_l', 'mount_r'],
   'hanger, exhaust hanger': four('hanger', 3),
+  'number plate, licence plate, plate': ['plate_front', 'plate_rear'], 'wiper': ['wiper_l', 'wiper_r'],
   'headlamp, headlight': ['lamp_fl', 'lamp_fr'],
   'door': corners('door'), 'seat': ['seat_driver', 'seat_passenger', 'seat_rear'],
   'damper, shock absorber': corners('damper'), 'spring': corners('spring'),
@@ -183,8 +184,8 @@ const STUFF: Record<MaterialId, string> = {
 };
 
 export const lowerName = (name: string): string => `${name.charAt(0).toLowerCase()}${name.slice(1)}`;
-/** Parts with a number go by it: 'plug lead 2', but 'the fan belt'. */
-export const theName = (name: string): string => (/\d$/.test(name) ? lowerName(name) : /^Driver/.test(name) ? `the ${lowerName(name)}` : `the ${lowerName(name).replace(/^(.+), ((?:front |rear )?(?:left|right))$/, '$2 $1')}`);
+/** Parts with a number go by it: 'plug lead 2', but 'the fan belt'. The points are the only one with a name in the plural: as a set they go with the same words as all the others. */
+export const theName = (name: string): string => (name === 'Contact points' ? 'the set of points' : /\d$/.test(name) ? lowerName(name) : /^Driver/.test(name) ? `the ${lowerName(name)}` : `the ${lowerName(name).replace(/^(.+), ((?:front |rear )?(?:left|right))$/, '$2 $1')}`);
 
 const words = (text: string): string[] => text.split(', ').map(plain);
 
@@ -236,6 +237,9 @@ export class Names {
   name(slot: SlotId): string { return this.spec.slots[slot]!.name; }
   the(slot: SlotId): string { return theName(this.name(slot)); }
 
+  /** What was agreed on: that one is meant when several could be. */
+  agreed: readonly SlotId[] = [];
+
   /** Eats the next part out of the line. Throws `Which` when it could be one of several and none of them is `near`. */
   part(line: Line, near: readonly SlotId[] = []): readonly SlotId[] | null {
     const found = this.first(line, this.longest);
@@ -261,6 +265,8 @@ export class Names {
       line.take(new RegExp(`(?<![\\w-])${escape(said!)}(?![\\w-])`));
       return own;
     }
+    const agreed = slots.filter((slot) => this.agreed.includes(slot));
+    if (agreed.length === 1) return agreed;
     throw new Which(found, slots, slots.map((slot) => this.the(slot)));
   }
 
@@ -303,6 +309,7 @@ export class Names {
 
   /** What somebody may have meant by a word nobody knows. A slip of the finger, or part of a longer name. */
   nearest(text: string): string | null {
+    if (text.length < 4) return null;
     let best: string | null = null;
     let least = Infinity;
     for (const [name, { slots }] of this.parts) {
@@ -316,7 +323,7 @@ export class Names {
   mended(text: string, verbs: readonly string[]): string {
     const vocabulary = new Set([...this.longest, ...this.metal.keys(), ...this.stuff.keys()].flatMap((name) => name.split(' ')).concat(verbs));
     return text.split(' ').map((word) => {
-      if (word.length < 5 || vocabulary.has(word) || /\d/.test(word)) return word;
+      if (word.length < 5 || SOUND.has(word) || vocabulary.has(word) || /\d/.test(word)) return word;
       const near = [...vocabulary].filter((one) => one.length > 3 && one !== `${word}s` && word !== `${one}s` && `${one}ed` !== word && `${one}ing` !== word)
         .map((one) => [one, distance(one, word)] as const).filter(([, far]) => far <= (word.length > 7 ? 2 : 1)).sort(([, a], [, b]) => a - b);
       const [best, second] = near;
@@ -324,5 +331,8 @@ export class Names {
     }).join(' ');
   }
 }
+
+/** Words that look like a slip of the finger beside a name, and are none. */
+const SOUND = new Set('stuck stack stick black thick track trick block worse where there these those think thing seems loud cloud right light night might tight would could should whole white while broke smoke bring being sound round found bound seals steam steams stops'.split(' '));
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');

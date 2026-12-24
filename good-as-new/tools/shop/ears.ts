@@ -54,7 +54,7 @@ export class Ears {
   constructor(bench: Bench) { this.bench = bench; }
 
   private say(key: string, ...shapes: readonly string[]): string { return this.bench.say(key, ...shapes); }
-  private beat(beat: Beat): string { return this.say(`beat ${beat}`, ...(BEATS[beat] ?? [beat])); }
+  beat(beat: Beat): string { return this.say(`beat ${beat}`, ...(BEATS[beat] ?? [beat])); }
 
   /** What the engine as a whole does. */
   engine({ runs, rpm, uneven }: Mood): string {
@@ -75,7 +75,9 @@ export class Ears {
   noises(all: readonly Heard[], most = 2): string { return all.slice(0, most).map((one, i) => this.from(one, i === 0)).join(' '); }
 
   /** Standing somewhere, with nothing but ears. */
-  listen(mood: Mood, all: readonly Heard[]): string {
+  listen(mood: Mood, heard: readonly Heard[]): string {
+    // What kept time with the engine has stopped with it.
+    const all = mood.runs ? heard : heard.filter(({ beat }) => beat === 'steady');
     if (!mood.runs && all.length === 0) return together(this.engine(mood), this.say('silence', 'There is nothing to hear.', 'You hear the street, and somebody stirring tea.', 'Quiet.'));
     return together(this.engine(mood), all.length === 0
       ? this.say('nothing stands out', 'Nothing else stands out.', 'Beyond that, nothing you could point at.', 'No noise that asks for you.')
@@ -119,7 +121,7 @@ export class Ears {
       if (same === undefined) both.set(key(is), { was: null, is });
       else same.is ??= is;
     }
-    if (both.size === 0) return this.say('no change', 'Nothing stands out, neither before nor after.', 'There was nothing to hear before, and there is nothing now.');
+    if (both.size === 0) return this.say('no change', 'Nothing joins in, and nothing goes away.', 'Only the engine itself, before and after.', 'You hear the engine, and nothing beside it.');
     return [...both.values()]
       .map(({ was, is }) => ({ was, is, much: Math.abs((is?.loud ?? 0) - (was?.loud ?? 0)) + 0.1 * Math.max(was?.loud ?? 0, is?.loud ?? 0) }))
       .sort((a, b) => b.much - a.much).slice(0, most).map(({ was, is }) => this.change(was, is)).join(' ');

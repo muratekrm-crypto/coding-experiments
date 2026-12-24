@@ -1,7 +1,7 @@
 /** A game in a file that nobody reads by accident: squeezed, and wrapped in lines. It isn't a secret, only a closed lid. */
 import { gunzipSync, gzipSync } from 'node:zlib';
 
-const LID = 'good as new, a game in progress. To play on: node tools/shop/play.ts <this file> "help"\n';
+const LID = 'good as new, a game in progress. Whoever opens it knows more than the mechanic.\n';
 
 export const pack = (text: string): string =>
   LID + gzipSync(text).toString('base64').replace(/.{1,120}/g, '$&\n');

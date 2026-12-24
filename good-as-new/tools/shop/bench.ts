@@ -4,13 +4,15 @@
  * through commands and hears what comes of them. It looks at nothing a player couldn't see.
  */
 import { demirkuyu } from '../../src/content/people/index.ts';
+import { fairPrice } from '../../src/sim/index.ts';
+import { dateOf, skyOf } from '../../src/sim/day/calendar.ts';
 import type { Told, Weather } from '../../src/content/words/index.ts';
 import type {
-  Act, BoltId, BoltSpec, CarId, CarSpec, CarState, CauseId, Command, Game, GameEvent, Observation, PersonId, SlotId, SlotSpec, Spot, Test, Visit, Weather as Sky,
+  Act, Action, BoltId, BoltSpec, CarId, CarSpec, CarState, CauseId, Command, Game, GameEvent, Grade, Lying, Observation, PersonId, SlotId, SlotSpec, Spot, Test, ThingId, Visit, Weather as Sky, Who,
 } from '../../src/sim/index.ts';
 import type { Deal } from './deal.ts';
 import { Names } from './names.ts';
-import { count, hash, vary } from './vary.ts';
+import { cap, count, hash, vary } from './vary.ts';
 import type { Turns } from './vary.ts';
 
 export interface Book {
@@ -29,9 +31,40 @@ export interface Book {
   told: Told;
   turns: Turns;
   last: string;
-  /** For which job it was said that something still lies on the cloth. */
-  cloth: number | null;
+  /** How often in a row it has been said. */
+  same: number;
+  /** What has given way before your eyes, on which car, and how bad that is. */
+  mishaps: { car: CarId; slot: SlotId; bad: number }[];
+  /** How closely each part has been looked at, and what it looked like then. */
+  looks: Record<string, { is: string; depth: number }>;
+  /** Bolts of which you know why they aren't tight. */
+  undone: string[];
+  /** Doors, lids and flaps that stand open. */
+  open: string[];
+  /** What you have taken out of a car and still have in your hand. */
+  hand: { what: ThingId; whose: Who | null; car: CarId }[];
+  /** The thing that was seen last where it doesn't belong. */
+  seen: ThingId | null;
+  /** The test that ended because nobody would have gone on, for "go on". */
+  halted: Test | null;
+  /** What the hand couldn't get at, for "what is in the way". */
+  wanted: SlotId | null;
+  /** The nuts that were missing when you last looked for them, for "put a new one on". */
+  bare: BoltId[];
+  /** Only while somebody lives by the calendar. */
+  week: Weeks | null;
+  /** What was typed and not understood. For whoever lets others play. */
+  missed: string[];
   lines: [did: string, came: string][];
+}
+
+export interface Weeks {
+  /** Who has been given tea on a stool, by their visit. */
+  tea: number[];
+  /** The day on which you have been asked whether you really want to close up. */
+  asked: number;
+  /** What the night has left for the morning. */
+  night: GameEvent[];
 }
 
 /** Some events share a shape, so an event counts if its type may be this one. */
@@ -51,6 +84,9 @@ const WAY: Record<Spot, readonly string[]> = {
   rear: ['You walk round to the back.', 'You go to the back of the car.'],
 };
 
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 const HEADS: Record<BoltSpec['head'], string> = { bolt: 'bolt', nut: 'nut', screw: 'screw', clip: 'clip', hand: 'thread', self: 'thread' };
 /** Bolts everybody calls by a name of their own. */
 const CALLED: Record<BoltId, string> = {
@@ -65,6 +101,8 @@ export class Bench {
   readonly heard: GameEvent[] = [];
   /** The last thing that was tried didn't go. */
   stuck = false;
+  /** How often this line has asked for a car that isn't here, or for a hand that somebody holds. */
+  lacks = 0;
   private known: Names | undefined;
 
   constructor(game: Game, book: Book) {
@@ -99,6 +137,10 @@ export class Bench {
   slot(id: SlotId): SlotSpec { return this.spec.slots[id]!; }
   the(id: SlotId): string { return this.names.the(id); }
   on(id: SlotId): boolean { return this.car.parts[id]!.fitted; }
+  /** What the street would call right. */
+  fair(slot: SlotId | null, action: Action, grade?: Grade): number {
+    return fairPrice(this.game.content.prices!, slot === null ? null : this.slot(slot).kind, action, grade);
+  }
   /** What hides a part right now. Anybody can see that. */
   covers(id: SlotId): SlotId[] { return this.slot(id).under.filter((one) => this.on(one)); }
 
@@ -111,6 +153,9 @@ export class Bench {
   head(id: BoltId): string { return HEADS[this.spec.bolts[id]!.head]; }
   /** Screwed in by itself, like a plug, or turned by hand, like a cap: people don't call that a bolt. */
   isOwn(id: BoltId): boolean { return ['hand', 'self'].includes(this.spec.bolts[id]!.head); }
+
+  /** Whether it was you who turned it out. */
+  undone(id: BoltId): boolean { return this.book.undone.includes(`${this.carId} ${id}`); }
 
   bolt(id: BoltId): string {
     const known = CALLED[id];
@@ -147,7 +192,10 @@ export class Bench {
     return news;
   }
 
-  act(act: Act): GameEvent[] { return this.send({ ...act, car: this.carId, by: 'you' }); }
+  act(act: Act): GameEvent[] {
+    if (act.type === 'bolt.turn' && this.car.bolts[act.bolt]!.turn > act.to && !this.undone(act.bolt)) this.book.undone.push(`${this.carId} ${act.bolt}`);
+    return this.send({ ...act, car: this.carId, by: 'you' });
+  }
 
   /** What has been taken off and not put back. */
   get onCloth(): SlotId[] { return Object.keys(this.spec.slots).filter((slot) => !this.on(slot)); }
@@ -180,6 +228,12 @@ export class Bench {
   /** The next way of saying this kind of thing. */
   say(key: string, ...shapes: readonly string[]): string { return vary(this.book.turns, this.game.state.seed, key, shapes); }
 
+  /** Something that lies about where nobody would put it. */
+  thing({ what, name, where, whose }: Lying): string {
+    this.book.seen = what;
+    return `${this.say('lies there', `${cap(where)} lies ${name}`, `There is ${name} lying ${where}`)}${whose === null ? '' : whose === 'you' ? ', with your own mark on it' : `, with the letter ${whose.charAt(0).toUpperCase()} scratched into it`}.`;
+  }
+
   /** Where a part can be got at from. */
   spots(slot: SlotId): Spot[] {
     const { node, region, name } = this.slot(slot);
@@ -194,19 +248,33 @@ export class Bench {
 
   /** Goes where it can be done from, and says so if that is somewhere else. */
   go(spots: readonly Spot[]): string {
-    if (spots.includes(this.book.spot)) return '';
+    const shut = this.book.open.indexOf(`${this.book.job === null ? '' : this.carId} bonnet`);
+    const lift = shut >= 0 && ['front', 'left', 'right'].includes(spots[0]!) ? 'You lift the bonnet again.' : '';
+    if (lift !== '') this.book.open.splice(shut, 1);
+    if (spots.includes(this.book.spot)) return lift;
     this.book.spot = spots[0]!;
-    return this.say(`go ${this.book.spot}`, ...WAY[this.book.spot]);
+    return `${this.say(`go ${this.book.spot}`, ...WAY[this.book.spot])}${lift === '' ? '' : ` ${lift}`}`;
   }
 
   get where(): string { return SPOTS[this.book.spot]; }
   /** A share from 0 to 1 that is always the same for the same question in the same game. */
   chance(about: string): number { return (hash(`${this.game.state.seed} ${about}`) % 1000) / 1000; }
 
-  sky(day: number): Sky { return SKIES[this.weatherOn(day)]; }
+  sky(day: number): Sky { return this.book.week === null ? SKIES[this.weatherOn(day)] : skyOf(this.game.content.plan!, day); }
+
+  /** "Day 3", or in a life with a calendar "Wed 28 September". */
+  date(day: number): string {
+    if (this.book.week === null) return `Day ${day}`;
+    const { day: date, month, weekday } = dateOf(this.game.content.plan!, day);
+    return `${WEEKDAYS[weekday]} ${date} ${MONTHS[month - 1]}`;
+  }
 
   weatherOn(day: number): Weather {
-    const { deal } = this.book;
+    const { deal, week } = this.book;
+    if (week !== null) {
+      const { look } = skyOf(this.game.content.plan!, day);
+      return look === 'fog' ? 'grey' : look;
+    }
     if (day <= deal.day) return deal.weather;
     return (['sun', 'sun', 'grey', 'grey', 'rain', 'rain', 'sun'] as const)[Math.floor(7 * this.chance(`sky ${day}`))]!;
   }

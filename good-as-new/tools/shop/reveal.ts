@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { apart, CAUSES, gather, SPLITS, TRIALS } from '../sim/fair.ts';
 import type { Evidence } from '../sim/fair.ts';
-import type { CauseId, Test, Visit } from '../../src/sim/index.ts';
+import type { CarId, CauseId, PersonId, Test, Visit } from '../../src/sim/index.ts';
 import { Shop } from './shop.ts';
 import { list, many } from './vary.ts';
 
@@ -27,6 +27,15 @@ const bad = ({ before }: Visit): string => Object.entries(before.bad).filter(([,
 const alike = (cause: CauseId): [CauseId, readonly string[]][] =>
   SPLITS.flatMap(([a, b, tests]) => (a === cause ? [[b, tests]] : b === cause ? [[a, tests]] : []) as [CauseId, readonly string[]][]);
 
+interface Came { car: CarId; who: PersonId; causes: readonly CauseId[]; day: number }
+
+/** Every car there has been, and what was put into it: by the deal, or by the calendar. */
+function cars({ bench: { book, game: { state } } }: Shop): Came[] {
+  if (book.week === null) return book.came.map(({ cause, ...one }) => ({ ...one, causes: cause === null ? [] : [cause] }));
+  const first = state.jobs.filter(({ id, car }) => state.jobs.find((one) => one.car === car)!.id === id);
+  return first.map(({ car, who, opened }) => ({ car, who, day: opened.day, causes: state.days.cars[car]?.had ?? [] }));
+}
+
 export function reveal(shop: Shop): string {
   const { bench } = shop;
   const { state } = bench.game;
@@ -36,13 +45,15 @@ export function reveal(shop: Shop): string {
     if (!evidence.has(id)) evidence.set(id, gather(cause, undefined, TRIALS.filter(({ name }) => trials.has(name))));
     return evidence.get(id)!;
   };
-  const out: string[] = [`Seed ${bench.book.deal.seed}, day ${state.clock.day}, ${state.money} lira in the tin.`];
-  for (const { car, who, cause, day } of bench.book.came) {
+  const { book } = bench;
+  const typed = book.lines.filter(([did]) => did !== '').length;
+  const out: string[] = [`Seed ${book.deal.seed}, ${bench.date(state.clock.day)}, ${state.money} lira in the tin. ${typed} lines typed${book.missed.length === 0 ? ', all of them understood.' : `; not understood: ${book.missed.map((one) => `"${one}"`).join(', ')}.`}`];
+  for (const { car, who, causes, day } of cars(shop)) {
     const jobs = state.jobs.filter((job) => job.car === car);
-    out.push('', `${bench.person(who)}'s car, day ${day}: ${cause ?? 'nothing wrong with it'}`);
+    out.push('', `${bench.person(who)}'s car, ${bench.date(day)}: ${causes.join(', then ') || 'nothing wrong with it'}`);
     for (const job of jobs) {
       out.push(
-        `  ${job.back === null ? 'First visit' : 'Came back'}, day ${job.opened.day}. Worn or broken when it came: ${bad(job) || 'nothing much'}`,
+        `  ${job.back === null ? 'First visit' : 'Came back'}, ${bench.date(job.opened.day)}. Worn or broken when it came: ${bad(job) || 'nothing much'}`,
         `    Said: ${job.claim === null ? 'nothing' : `${job.claim.slot ?? ''} ${job.claim.action}, ${job.claim.price} (fair: ${job.claim.fair})`}. Agreed: ${job.price ?? '-'}. Paid: ${job.paid}. `
           + `Given back with: ${job.said === null ? '-' : `${job.said.say}${job.said.slot === null ? '' : ` ${job.said.slot}`}`}`,
         `    What wasn't as said: ${job.truth.map(({ what, slot }) => `${what}${slot === null ? '' : ` (${slot})`}`).join(', ') || 'nothing'}. How it ended: ${job.stage === 'done' ? job.outcome : `still ${job.stage}`}.`,
@@ -59,7 +70,9 @@ export function reveal(shop: Shop): string {
     const tried = new Map<string, number>();
     for (const { car: which, test } of bench.book.tried) if (which === car) tried.set(key(test), (tried.get(key(test)) ?? 0) + 1);
     out.push(`  Tested, ${many([...tried.values()].reduce((sum, n) => sum + n, 0), 'time')}: ${[...tried].map(([one, n]) => (n > 1 ? `${one} ×${n}` : one)).join(', ') || 'nothing'}`);
-    if (cause === null || !CAUSES.includes(cause)) continue;
+    const [cause] = causes;
+    // In a life by the calendar a car is brought with one thing and then with another. Which test was about which nobody can say.
+    if (cause === undefined || causes.length > 1 || book.week !== null || !CAUSES.includes(cause)) continue;
     const did = new Set([...tried.keys()].flatMap((one) => NAMES.get(one) ?? []));
     for (const [other, named] of alike(cause)) {
       const trials = new Set([...did, ...named]);

@@ -117,21 +117,35 @@ The clock is the browser's own (`requestAnimationFrame`), so a run in which the 
 The whole loop can be played in a terminal: somebody comes in, you listen, test, name a price, shake hands, mend or botch it, give the car back, and see who returns. Every act goes through the game's own commands, so what is learned here holds for the finished game.
 
 ```sh
-node tools/shop/play.ts /tmp/a.game new                       # a new game, kept in that file
+node tools/shop/play.ts /tmp/a.game new                       # one car after the other, kept in that file
+node tools/shop/play.ts /tmp/a.game week                      # a life by the calendar, from the first Monday on
 node tools/shop/play.ts /tmp/a.game "start the engine; listen on the right; rod on the pump"
-node tools/shop/play.ts /tmp/a.game help                      # also: help work, help patch, help deal
+node tools/shop/play.ts /tmp/a.game help                      # also: help work, help patch, help deal, help week
 node tools/shop/play.ts /tmp/a.game "days 5" --log /tmp/a.txt # and everything so far as text
 node tools/shop/reveal.ts /tmp/a.game                         # what it was. Never for whoever plays
 ```
 
-**Blind tests.** Deal with `new`, or choose: `new --seed 7 --who hayri --cause <cause, or nothing> --day 3 --weather rain`. Give the tester only the file's path and the `play.ts` line. They mustn't open the file (it is packed), `reveal.ts` or `src/`. A cause given on the command line stands in the shell's history. Afterwards `--log` writes the transcript, and `reveal.ts` says what was wrong, what was done, what it cost and which tests part the fault from its look-alikes.
+**A week.** `week --seed 41` begins on Monday 26 September with the shutter. People come by the calendar in `src/sim/day/`, also while you are busy: two cars fit in, whoever waits too long crosses the street, and whoever has a reason stands there again. `close up` counts the tin, tells the evening and leads to the next morning. Friday is closed, on Saturday the rent is due, and after it three weeks go by.
 
-It says only what somebody standing there could see, hear, feel or smell. What isn't understood is said, with the nearest thing that is, and then nothing more of that line is done. A sentence that should have been understood belongs in `tests/shop/ways.test.ts`.
+**A round for strangers.** Two commands, one before and one after:
+
+```sh
+node tools/shop/round.ts --players 4 --jobs 3 --out /tmp/round   # or --weeks instead of --jobs 3
+node tools/shop/round.ts read /tmp/round                         # what they did beside what was true
+```
+
+Whoever plays gets the folder `play` and a number. In it lie one file that runs without this project, the games, and a README under each number. `truth` is for you: after `read` it also holds every transcript. `read` works at any time, and lists the lines that weren't understood.
+
+**One blind test.** Deal with `new`, or choose: `new --seed 7 --who hayri --cause <cause, or nothing> --day 3 --weather rain`. Give the tester only the file's path and the `play.ts` line. They mustn't open the file (it is packed), `reveal.ts` or `src/`. A cause given on the command line stands in the shell's history. Afterwards `--log` writes the transcript, and `reveal.ts` says what was wrong, what was done, what it cost and which tests part the fault from its look-alikes.
+
+It says only what somebody standing there could see, hear, feel or smell. What isn't understood is said, with the nearest thing that is, and then nothing more of that line is done. A sentence that should have been understood belongs in `tests/shop/ways.test.ts`. The lines of the first four strangers are in `tests/shop/strangers.json`, and fewer than three in a hundred may get lost. Three tempers live whole weeks in `tests/shop/weeks.ts`.
 
 | To add | Where |
 |---|---|
 | A cause, a person, words | Nowhere. The shop reads them from the content. For `npm test`, a good and a bad way to treat a cause go into `tests/shop/causes.ts` |
 | A way of testing | One entry in `RULES` (`tools/shop/rules.ts`), one in the table of `senses.ts` for what it shows; without the second, the game's own `describe` speaks |
+| A mark for the lamp | `tools/shop/marks.ts`: size, colour, shape, place, and never what it means. Healthy parts have as many as ill ones |
+| Something for the day | What one says and does: `tools/shop/week.ts`. What is told of it: `tools/shop/calendar.ts` |
 | Other names for a part or a material | The lists at the top of `tools/shop/names.ts` |
 
 In code it is `new Shop({ seed, who, cause, day, weather })`, `do(line)`, `save()` and `Shop.load(text)` from `tools/shop/shop.ts`.

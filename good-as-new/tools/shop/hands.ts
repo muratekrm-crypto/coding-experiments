@@ -23,6 +23,8 @@ const tightness = (turn: number): string => grade(turn, 'very tight, tighter tha
 export class Hands {
   private readonly bench: Bench;
   readonly senses: Senses;
+  /** What the last bolt said to the hand that turned it. */
+  private feels: 'creaks' | 'gives' | undefined;
 
   constructor(bench: Bench, senses: Senses) {
     this.bench = bench;
@@ -32,19 +34,27 @@ export class Hands {
   private say(key: string, ...shapes: readonly string[]): string { return this.bench.say(key, ...shapes); }
 
   /** Tries something. What is in the way, or null once it is done. */
-  private attempt(act: Act): Blocked | null { return Bench.of(this.bench.act(act), 'act.blocked')[0] ?? null; }
+  private attempt(act: Act): Blocked | null {
+    const news = this.bench.act(act);
+    this.feels = Bench.of(news, 'bolt.turned', 'bolt.cracked')[0]?.feels;
+    return Bench.of(news, 'act.blocked')[0] ?? null;
+  }
 
   /** Why it can't be done. */
   blocked({ on, why, stops }: Blocked): string {
     const { bench } = this;
     const slots = bench.spec.slots[on] !== undefined;
-    const what = slots ? bench.the(on) : bench.bolt(on);
+    // Whatever hides one nut hides its neighbours.
+    const what = slots ? bench.the(on) : why === 'covered' ? list(bench.boltList(bench.bolts(bench.spec.bolts[on]!.slot))) : bench.bolt(on);
     const them = list(stops.map((one) => (bench.spec.slots[one] === undefined ? bench.bolt(one) : bench.the(one))));
     const are = stops.length === 1 && !/(points|pads|shoes)/.test(stops[0]!) ? 'is' : 'are';
     // Whoever is stopped by something doesn't go on as if nothing had been there.
-    if (['covered', 'behind', 'bolted', 'turning'].includes(why)) bench.stuck = true;
+    if (['covered', 'behind', 'bolted', 'turning'].includes(why)) {
+      bench.stuck = true;
+      if (slots) bench.book.wanted = on;
+    }
     switch (why) {
-      case 'covered': return this.say('covered', `You can't get at ${what}. ${cap(them)} ${are} in the way.`, `Your fingers only get as far as ${them}. ${cap(what)} is behind that.`, `${cap(them)} ${are} in the way.`);
+      case 'covered': return this.say('covered', `You can't get at ${what}. ${cap(them)} ${are} in the way.`, `Your fingers only get as far as ${them}. ${cap(what)} ${!slots && bench.bolts(bench.spec.bolts[on]!.slot).length > 1 ? 'are' : 'is'} behind that.`, `${cap(them)} ${are} in the way.`);
       case 'behind': return this.say('behind', `${cap(them)} ${are} in the way.`, `It won't come past ${them}.`, `You get a finger behind ${what} and no further: ${them} ${are} in the way.`);
       case 'bolted': {
         const held = list(bench.boltList(stops));
@@ -75,18 +85,31 @@ export class Hands {
     return new Set(ids.map((one) => this.bench.spec.bolts[one]!.slot)).size > 1 || row.length === 1 ? this.bench.bolt(id) : `${head} ${row.indexOf(id) + 1}`;
   }
 
+  /** Behind a lead that is only pushed on: off with it, do it, and on again. */
+  private pastLead(slot: SlotId, act: Act): Blocked | null {
+    const stops = this.attempt(act);
+    const [lead] = stops?.stops ?? [];
+    if (stops === null || lead === undefined || !/^plug_\d$/.test(slot) || !/^lead_/.test(lead) || !['covered', 'behind'].includes(stops.why)) return stops;
+    this.attempt({ type: 'part.off', slot: lead });
+    const again = this.attempt(act);
+    this.attempt({ type: 'part.on', slot: lead });
+    return again;
+  }
+
   /** Turns each of them so far, and says how it feels. */
   turn(ids: readonly BoltId[], to: number | ((from: number) => number)): string {
     const { bench } = this;
     const [soft, cracked, bare, stripped]: [BoltId[], BoltId[], BoltId[], BoltId[]] = [[], [], [], []];
     const done: BoltId[] = [];
+    const said: [BoltId, 'creaks' | 'gives'][] = [];
     let aim = 1;
     for (const id of ids) {
       const from = this.turnOf(id);
       aim = typeof to === 'number' ? to : to(from);
-      const stops = this.attempt({ type: 'bolt.turn', bolt: id, to: aim });
+      const stops = this.pastLead(bench.spec.bolts[id]!.slot, { type: 'bolt.turn', bolt: id, to: aim });
       if (stops?.why === 'off') { bare.push(id); continue; }
       if (stops !== null) return this.blocked(stops);
+      if (this.feels !== undefined) said.push([id, this.feels]);
       if (bench.car.bolts[id]!.stripped) stripped.push(id);
       done.push(id);
       if (from < 0.6 && from > 0.02 && aim < from) soft.push(id);
@@ -105,11 +128,13 @@ export class Hands {
     const loose = odd.length === 0 || (cracked.length === 0 && odd.length > 1 && aim >= LOOSE) ? ''
       : cracked.length === 0 && ids.length > 1 ? 'None of them was tight.'
         : this.say('was loose', `${cap(list(odd.map((id) => this.which(ids, id))))} ${odd.length === 1 ? 'was' : 'were'} hardly holding.`, `${cap(list(odd.map((id) => this.which(ids, id))))} needed no spanner.`);
-    return together(out, cracked.length > 0 && aim < LOOSE ? this.say('crack', `${cracked.length === 1 ? 'It gives' : 'They give'} with a crack.`, '', '') : '', loose, this.bareness(ids, bare));
+    return together(out, cracked.length > 0 && aim < LOOSE ? this.say('crack', `${cracked.length === 1 ? 'It gives' : 'They give'} with a crack.`, '', '') : '', loose, this.bareness(ids, bare),
+      said.length === 0 ? '' : said.some(([, how]) => how === 'gives') ? `${cap(they(said.map(([id]) => id)))} ${said.length === 1 ? 'begins' : 'begin'} to turn easier, which nuts don't do. You stop.` : `${cap(they(said.map(([id]) => id)))} ${said.length === 1 ? 'creaks' : 'creak'}. You stop. (again, if you want it tighter still)`);
   }
 
   private bareness(ids: readonly BoltId[], bare: readonly BoltId[]): string {
     if (bare.length === 0) return '';
+    this.bench.book.bare = [...bare];
     const what = list(bare.map((id) => this.which(ids, id)));
     return this.say('bare', `Where ${what} should be there is only a bare stud.`, `${cap(what)} ${bare.length === 1 ? 'is' : 'are'} missing. You feel the bare thread.`);
   }
@@ -131,6 +156,22 @@ export class Hands {
     return together(this.say('try', 'You put the spanner on.', 'Spanner on, a short pull each.', 'You go over them with the spanner.'), ...parts, this.bareness(ids, bare));
   }
 
+  /** Only with the lamp: what is there, and what stands out. How tight they are nobody sees. */
+  eye(ids: readonly BoltId[]): string {
+    const { bench } = this;
+    const [first] = ids;
+    const way = bench.go(bench.spots(bench.spec.bolts[first!]!.slot));
+    const covers = bench.covers(bench.spec.bolts[first!]!.slot);
+    if (covers.length > 0) return together(way, this.blocked({ type: 'act.blocked', on: bench.spec.bolts[first!]!.slot, why: 'covered', stops: covers, car: bench.carId }));
+    const bare = ids.filter((id) => this.gone(id));
+    const out = ids.filter((id) => !this.gone(id) && this.turnOf(id) < 0.15);
+    const rest = ids.length - bare.length - out.length;
+    return together(
+      way, rest === 0 ? '' : this.say('eye', `${cap(list(bench.boltList(ids.filter((id) => !bare.includes(id) && !out.includes(id)))))}: there, and down on ${rest === 1 ? 'its' : 'their'} seat. How tight, only a spanner says.`, `The lamp goes over ${list(bench.boltList(ids.filter((id) => !bare.includes(id) && !out.includes(id))))}. Nothing stands out. (put the spanner on them)`),
+      out.length === 0 ? '' : `${cap(list(bench.boltList(out)))} ${out.length === 1 ? 'stands' : 'stand'} at the end of the thread.`, this.bareness(ids, bare),
+    );
+  }
+
   /** New ones where they are missing or worn, finger-tight. */
   fitBolts(ids: readonly BoltId[]): string {
     const wants = ids.filter((id) => this.gone(id) || this.bench.car.bolts[id]!.stripped);
@@ -139,7 +180,12 @@ export class Hands {
       const stops = this.attempt({ type: 'bolt.fit', bolt: id });
       if (stops !== null) return this.blocked(stops);
     }
-    return `${wants.length === 1 ? 'A new one' : `${cap(count(wants.length))} new ones`} from the tin: ${list(wants.map((id) => this.which(ids, id)))}. Finger-tight so far.`;
+    // "Tighten it" is said of these next.
+    const slots = [...new Set(wants.map((id) => this.bench.spec.bolts[id]!.slot))];
+    this.bench.book.it = slots;
+    const [first] = wants as [BoltId];
+    if (wants.length === 1) return `A new ${this.bench.head(first)} from the tin, for ${ids.length === 1 ? this.bench.the(slots[0]!) : this.which(ids, first)}. Finger-tight so far.`;
+    return `${cap(count(wants.length))} new ones from the tin: ${list(wants.map((id) => this.which(ids, id)))}. Finger-tight so far.`;
   }
 
   // -- Parts -----------------------------------------------------------------------------------
@@ -151,8 +197,14 @@ export class Hands {
 
   takeOff(slot: SlotId): string {
     const { bench } = this;
-    const tell: string[] = [];
+    // Nobody unscrews a plug from an engine that runs.
+    const tell: string[] = [/^plug_/.test(slot) ? this.stop() : ''];
     let stops = this.attempt({ type: 'part.off', slot });
+    // A lead that is only pushed on is nothing to speak of. It comes off with the plug.
+    if (stops?.why === 'behind' && /^plug_\d$/.test(slot) && stops.stops.length === 1 && this.attempt({ type: 'part.off', slot: stops.stops[0]! }) === null) {
+      tell.push(this.say('lead first', `You pull ${bench.the(stops.stops[0]!)} off first.`, `${cap(bench.the(stops.stops[0]!))} has to come off for that.`, 'The lead first.'));
+      stops = this.attempt({ type: 'part.off', slot });
+    }
     if (stops?.why === 'bolted') {
       // Its own bolts belong to taking it off. Whatever else is in the way is another matter.
       const said = this.turn(bench.bolts(slot), 0);
@@ -189,7 +241,13 @@ export class Hands {
     if (stops !== null) return stops.why === 'on' ? this.say('on already', `${cap(bench.the(slot))} is on already.`, `It is where it belongs.`) : this.blocked(stops);
     bench.book.it = [slot];
     const back = this.say('on', `${cap(bench.the(slot))} is back in its place.`, `You put ${bench.the(slot)} back.`, `${cap(bench.the(slot))} goes back on.`);
-    return together(back, this.seat(slot), this.fasten(slot, tight));
+    return together(back, this.seat(slot), this.fasten(slot, tight), this.lead(slot));
+  }
+
+  /** What came off with a plug goes back on with it. */
+  private lead(slot: SlotId): string {
+    const lead = slot.replace('plug_', 'lead_');
+    return lead === slot || this.bench.on(lead) || this.attempt({ type: 'part.on', slot: lead }) !== null ? '' : this.say('lead on', `${cap(this.bench.the(lead))} back on top.`, 'The lead on top.');
   }
 
   /** What is only turned by hand is done up with it. The rest waits for the spanner. */
@@ -234,7 +292,7 @@ export class Hands {
     const price = bench.game.content.prices?.kinds[bench.slot(slot).kind]?.part[what] ?? 0;
     if (price > 0) bench.send({ type: 'money.move', amount: -price, what: 'part' });
     const from = { original: 'A new one, original, out of its paper', copy: 'A new one, not original, out of a thin box', used: 'A used one from the shelf' }[what];
-    return together(...tell, `${from}${price > 0 ? `: ${price} lira` : ''}.`, this.say('fitted', `It goes in where the old one was.`, `${cap(bench.the(slot))} is on.`, `You fit it.`), this.seat(slot), this.fasten(slot, false));
+    return together(...tell, `${from}${price > 0 ? `: ${price} lira` : ''}.`, this.say('fitted', `It goes in where the old one was.`, `${cap(bench.the(slot))} is on.`, `You fit it.`), this.seat(slot), this.fasten(slot, false), this.lead(slot));
   }
 
   /** Two of a kind change places, with everything that has to come off for it. */
@@ -266,6 +324,11 @@ export class Hands {
   clean(slot: SlotId, care: number): string {
     const { bench } = this;
     const stops = this.attempt({ type: 'part.clean', slot, care });
+    // Whoever cleans a plug that is in takes it out for that, and puts it back.
+    if (stops !== null && /^plug_\d$/.test(slot) && bench.on(slot)) {
+      const out = this.takeOff(slot);
+      return bench.on(slot) ? out : together(out, this.clean(slot, care), this.putOn(slot));
+    }
     if (stops !== null) return stops.why === 'on' ? together(this.blocked(stops), "You can't clean it properly while it is in there.") : this.blocked(stops);
     bench.book.it = [slot];
     const how = care > 0.85 ? this.say('clean well', 'down to bright metal', 'until nothing more comes off') : care > 0.5 ? 'and most of it comes off' : 'and the worst of it comes off';
@@ -297,18 +360,38 @@ export class Hands {
     return together(moved, bench.on('belt') ? this.senses.tell(bench.test<'press'>({ kind: 'press' })) : 'There is no belt on it to feel.');
   }
 
-  /** Levers and feels, levers and feels, until the belt gives by so much. */
+  /**
+   * Levers and feels, levers and feels, until the belt gives by so much. Whoever does this every day slackens
+   * the bolts for it, keeps the bar behind the alternator, and does them up before it can swing back.
+   */
   tension(slot: SlotId, mm: number): string {
     const { bench } = this;
     if (!bench.on(bench.spec.belt.slot)) return 'There is no belt on to be tightened.';
-    let [slack, tight] = [0, 2.6];
-    for (let tries = 0; tries < 6; tries++) {
-      const to = (slack + tight) / 2;
-      const stops = this.attempt({ type: 'part.adjust', slot, to });
+    const bolts = bench.slot(slot).frees ?? [];
+    const held = bolts.filter((id) => this.turnOf(id) > SLACK);
+    for (const id of held) {
+      const stops = this.attempt({ type: 'bolt.turn', bolt: id, to: SLACK });
       if (stops !== null) return this.blocked(stops);
+    }
+    let [slack, tight] = [0, 2.6];
+    const hold = (to: number, on: boolean): void => { bench.send({ type: 'car.lean', car: bench.carId, slot, to, held: on }); };
+    for (let tries = 0; tries < 7; tries++) {
+      const to = (slack + tight) / 2;
+      hold(to, true);
       if (bench.test<'press'>({ kind: 'press' }).mm > mm) slack = to; else tight = to;
     }
-    return together(this.say('tensioned', 'You lever, press, lever again, press again, until it is where you want it.', 'Bar, thumb, bar, thumb.'), this.senses.tell(bench.test<'press'>({ kind: 'press' })), this.reminder(slot));
+    const stops = this.attempt({ type: 'part.adjust', slot, to: tight });
+    if (stops !== null) return this.blocked(stops);
+    hold(tight, true);
+    for (const id of bolts) if (!this.gone(id)) this.attempt({ type: 'bolt.turn', bolt: id, to: 1 });
+    bench.act({ type: 'part.adjust', slot, to: tight });
+    hold(tight, false);
+    const bare = bolts.filter((id) => this.gone(id));
+    return together(
+      held.length === 0 ? '' : `You slacken ${list(bench.boltList(held))}.`,
+      this.say('tensioned', 'The bar behind the alternator, you lever, press, lever again, press again, and hold it there while the other hand does up the nut.', 'Bar, thumb, bar, thumb, and then the spanner, before it can swing back.'),
+      this.senses.tell(bench.test<'press'>({ kind: 'press' })), this.bareness(bolts, bare),
+    );
   }
 
   private reminder(slot: SlotId): string {
@@ -371,18 +454,22 @@ export class Hands {
   /** `amount`: a share of what fits in, or up to the mark. */
   pour(fluid: Fluid, amount: number | 'full'): string {
     const { bench } = this;
+    const { filler } = bench.spec.fluids[fluid];
+    // Whoever fills something up opens it first and shuts it afterwards. Not the one that would scald them.
+    if (bench.on(filler)) {
+      if (fluid === 'coolant' && Math.max(bench.car.heat.engine, bench.car.heat.rad) > 60) return this.say('scalding', `You put a rag on ${bench.the(filler)} and feel it push back. Not while it's this hot. (wait until it has cooled down)`, `${cap(bench.the(filler))} hisses at the first eighth of a turn. You leave it. (wait until it has cooled down)`);
+      const open = this.takeOff(filler);
+      return bench.on(filler) ? open : together(open, this.pour(fluid, amount), this.putOn(filler, true));
+    }
     const level = bench.car.fluids[fluid].level;
     const share = amount === 'full' ? Math.max(fluid === 'oil' ? 0 : 0.01, 1 - level) : amount;
-    if (amount === 'full' && share <= 0.01) {
-      const lid = bench.spec.fluids[fluid].filler;
-      return bench.on(lid) ? this.blocked({ type: 'act.blocked', on: lid, why: 'on', stops: [], car: bench.carId }) : `It is full. Not another drop of ${FLUIDS[fluid]} goes in.`;
-    }
+    if (amount === 'full' && share <= 0.01) return `It is full. Not another drop of ${FLUIDS[fluid]} goes in.`;
     const news = bench.act({ type: 'fluid.pour', fluid, amount: share });
     const [stops] = Bench.of(news, 'act.blocked');
     if (stops !== undefined) return this.blocked(stops);
-    const litres = Bench.of(news, 'fluid.poured')[0]!.litres;
+    const { litres, over } = Bench.of(news, 'fluid.poured')[0]!;
     const much = litres < 0.1 ? 'Hardly a drop' : litres < 0.5 ? 'Less than half a litre' : litres < 1.4 ? 'About a litre' : `${cap(count(litres))} litres`;
-    return `${much} of ${FLUIDS[fluid]} ${litres < 1.4 ? 'goes' : 'go'} in${bench.car.fluids[fluid].level >= 0.99 ? this.say('poured', `, and it stands up to the ${fluid === 'oil' ? 'mark' : 'neck'}`, `, then it is full`) : ''}.`;
+    return `${much} of ${FLUIDS[fluid]} ${litres < 1.4 ? 'goes' : 'go'} in${bench.car.fluids[fluid].level >= 0.99 ? this.say('poured', `, and it stands up to the ${fluid === 'oil' ? 'mark' : 'neck'}`, `, then it is full`) : ''}.${over > 0.3 ? ' What doesn\'t go in goes over the wing and onto the floor.' : ''}`;
   }
 
   drain(fluid: Fluid): string {
@@ -408,8 +495,10 @@ export class Hands {
     bench.live(bench.running ? 3 : 0.5);
     bench.act({ type: 'car.wish', wish: bench.running ? 'idle' : 'nothing' });
     this.drop('engine.started');
+    const died = bench.heard.some(({ type }) => type === 'engine.died');
+    this.drop('engine.died');
     // It may only click at first, and catch when you try again.
-    const turns = bench.running && !key.starts ? `${this.senses.key(key, false)}. You try again, and this time the engine catches` : this.senses.key(key, bench.running);
+    const turns = !bench.running && died ? this.senses.key(key, false, true) : bench.running && (!key.starts || died) ? `${this.senses.key(key, false, died)}. You try again, and this time the engine catches` : this.senses.key(key, bench.running);
     return this.say('start', `You turn the key: ${turns}.`, `Key: ${turns}.`, `You reach for the key. ${cap(turns)}.`);
   }
 

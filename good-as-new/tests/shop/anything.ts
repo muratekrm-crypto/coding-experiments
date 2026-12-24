@@ -1,5 +1,6 @@
 /** Things to type for somebody who has no plan whatsoever. */
 import { RULES } from '../../tools/shop/rules.ts';
+import { WEEK } from '../../tools/shop/week.ts';
 
 const PARTS = ('belt, alternator, water pump, fan, radiator cap, radiator, top hose, bottom hose, heater hose, hoses, positive clamp, negative clamp, battery clamps, plug 1, plug 3, spark plugs, lead 2, leads, '
   + 'coil lead, distributor cap, points, rotor, carburettor, air filter, air filter lid, rocker cover, tappet 4, tappets, manifold, manifold gasket, heat shield, downpipe, thermostat, sump, battery, starter motor, '
@@ -27,4 +28,6 @@ export function anything(roll: { int(to: number): number }, seen: string): strin
 }
 
 /** What the help names has to be there. */
+/** And what only means something to somebody who lives by the calendar. */
+export const OF_THE_WEEK: readonly string[] = WEEK.map(({ say }) => say);
 export const SAYINGS: readonly string[] = RULES.map(({ say }) => say);

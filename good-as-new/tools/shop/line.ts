@@ -25,13 +25,23 @@ function digits(text: string): string {
     .replace(new RegExp(`\\b(?:number|no|nr) (one|\\d) (${NUMBERED})\\b`, 'g'), (_, n: string, what: string) => `${what} ${n === 'one' ? 1 : n}`);
 }
 
-/** Small letters, no accents, no commas, and none of the words people put round everything. */
-export function plain(text: string): string {
+/** Small letters, no accents and no commas. Whose it is still stands in it: "clap on his number". */
+export function spoken(text: string): string {
   const bare = text.toLowerCase().replaceAll('ı', 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[’'`]/g, '').replace(/[“”"!?,:()[\]*_]/g, ' ').replace(/\.(?!\d)/g, ' ').replace(/(\d),(\d)/g, '$1.$2').replace(/ - | – /g, ' ');
-  return digits(` ${bare} `.replace(/\s+/g, ' '))
+  return digits(` ${bare} `.replace(/\s+/g, ' ')).replace(/\s+/g, ' ').trim();
+}
+
+/** And none of the words people put round everything. */
+export function plain(text: string): string {
+  return ` ${spoken(text)} `
     // "Leads 3 and 4" are lead 3 and lead 4.
     .replace(/\b(spark plug|plug lead|plug|lead|tappet|cylinder)s (\d(?:(?: and| &)? \d)+)\b/g, (_, what: string, all: string) => (all.match(/\d/g) ?? []).map((n) => `${what} ${n}`).join(' and '))
+    // "All three hoses" are all of them.
+    .replace(/\b(all|both|other) \d ([a-z ]*[a-z]s)\b/g, '$1 $2').replace(/\ball 4( of them)?\b/g, 'all').replace(/\b4 (new |old )?((spark )?plugs|plug leads|leads)\b/g, 'all $1$2')
+    // What holds a hose is a clip, whatever people call it.
+    .replace(/\b(silencer|muffler|tail ?pipe|exhaust pipe|pipe) (hanger|rubber|mount)(s?)\b/g, 'exhaust hanger$3').replace(/\bhose clamp(s?)\b/g, 'hose clip$1').replace(/(^| )(at|on|try|check|tighten|undo|the|all) (the |all )*hose clips/g, '$1$2 hoses clips')
+    .replace(/(?<=\S) (that )?(i|you|we) can (get at|reach|find|see|get to)\b/g, '')
     .replace(/\b(the|a|an|my|your|his|her|their|this|that|these|those|some) (?=\S)/g, '').replace(/ (the|a|an|my|your|his|their) *$/, '')
     .replace(/\s+/g, ' ').trim();
 }
@@ -42,14 +52,17 @@ const POLITE = /^(please|ok|okay|now|well|ah|oh|right|yes|damn|alright|hm+|so|le
 export function begin(text: string): string {
   let bare = text;
   // "Try the nuts" and "do it up" are verbs of their own.
-  while (POLITE.test(bare) && !/^do (it|them|up|nothing)\b/.test(bare)) bare = bare.replace(POLITE, '').trim();
-  return bare;
+  while (POLITE.test(bare) && !/^do ((it|them|up|nothing)\b|.* up$)/.test(bare)) bare = bare.replace(POLITE, '').trim();
+  return bare.replace(/ (please|thanks|thank you)$/, '').replace(/^(?:take|have|get|cast) ((?:another|quick|good|proper|long|careful|closer|close|better|second|little) )*(?:look|peek|glance)\b/, (all) => (/clos|better|careful|good|proper/.test(all) ? 'look closely' : 'look'))
+    // Whoever takes a new one means to fit it.
+    .replace(/^(?:take|use|grab|try) ((?:new|used|cheap|original|second hand) (?:1|one))\b(?!.*\b(?:off|out|away|apart)\b)/, 'fit $1')
+    .replace(/^(?:take|have) ((?:another|quick|good|proper) )*listen\b/, 'listen');
 }
 
 /** Why one looks and what for doesn't change what one does. */
-const PURPOSE = / (to see|to check|to find out|to hear|to feel|to make sure|to know|and see|and check|and feel|and look|and listen to what|looking for|look for|listening for|searching for|for signs|for (?:any |more )?(?:cracks?|leaks?|play|wear|damage|water|oil|soot|rust|noises?|sounds?|anything|trouble|clues|wetness|drips|dirt|wobble|looseness|heat|sparks?)|if|whether|because|since it|so that|in case|how it|how they|what it|what they|what happens)\b.*$/;
+const PURPOSE = / (to see|to check|to find out|to hear|to feel|to make sure|to know|and see|and check|and feel|and look|and listen to what|looking for|look for|listening for|searching for|for signs|for (?:any |more )?(?:cracks?|leaks?|play|wear|damage|water|oil|soot|rust|noises?|sounds?|anything|trouble|clues|wetness|drips|dirt|wobble|looseness|heat|sparks?)|if|whether|because|since it|so that|so (?:it|they|he|she|nobody)|to look|to make it|in case|how it|how they|what it|what they|what happens)\b.*$/;
 
-const FILLER = new Set(('it them they thing part car keklik engine s there here again once more very quite really well then now too also just please '
+const FILLER = new Set(('instead rather it them they thing part car keklik engine s there here again once more very quite really well then now too also just please '
   + 'carefully closely closer slowly gently quickly properly firmly briefly hard bit little of on in at to from with by for off up down out over into onto upon back and or '
   + 'around round near next beside behind under underneath inside above through against along all every each both one ones new old side end top '
   + 'own bare hand hands finger fingers thumb palm ear ears eyes eye nose myself me us him her while still yet so as is are be right left front rear '
@@ -62,9 +75,12 @@ const AMOUNT = new RegExp(`(?<![\\w.])(?<!\\b(?:${NUMBERED}) )(\\d+(?:\\.\\d+)?)
 export class Line {
   private left: string;
   readonly text: string;
+  /** Word for word, with "his" and "mine" still in it. */
+  readonly said: string;
 
-  constructor(text: string) {
+  constructor(text: string, said = text) {
     this.text = text;
+    this.said = said;
     this.left = ` ${text} `;
   }
 
@@ -111,23 +127,51 @@ export function distance(a: string, b: string): number {
   return row[b.length]!;
 }
 
-const VERBS = 'rod|scribbler|look|examine|inspect|check|listen|put|hold|take|remove|undo|unscrew|loosen|slacken|tighten|start|stop|rev|press|push|pull|swap|wipe|clean|spray|splash|pour|fill|ask|tell|say|give|send|offer|wait|warm|smell|sniff|feel|touch|rock|shake|spin|squeeze|twist|turn|switch|walk|go|sit|get|fit|replace|install|refit|set|adjust|lever|wrap|tape|tie|stuff|show|clap|let|point|sleep|leave|fetch|draw|read|help|crank|run|mend|patch|screw|bolt|shut|kill|charge|jump|test|lie|stand|top|scrape|seat|connect|disconnect|reconnect|drain|mist|measure|wiggle|wobble|grab|brush|scrape|unplug|unbolt|slide|swing|pry|peel|reattach|accelerate|crawl|climb|hit';
+const VERBS = 'rod|scribbler|look|examine|inspect|check|listen|put|hold|take|remove|undo|unscrew|loosen|slacken|tighten|start|stop|rev|press|push|pull|swap|wipe|clean|spray|splash|pour|fill|ask|tell|say|give|send|offer|wait|warm|smell|sniff|feel|touch|rock|shake|spin|squeeze|twist|turn|switch|walk|go|sit|get|fit|replace|install|refit|set|adjust|lever|wrap|tape|tie|stuff|show|clap|let|point|sleep|leave|fetch|draw|read|help|crank|run|mend|patch|screw|bolt|shut|kill|charge|jump|test|lie|stand|top|scrape|seat|connect|disconnect|reconnect|drain|mist|measure|wiggle|wobble|grab|brush|scrape|unplug|unbolt|slide|swing|pry|peel|reattach|accelerate|crawl|climb|hit|have|try the|change|renew|compare|sprinkle|count|drive|pay|open|close|drink|sweep|call|greet|swap|rub|tap|knock|blow';
 
 /** What takes a whole sentence to say. */
-const WHOLE = /^\s*(point|tell|say|i ?(dont|don't|do not) know|not sure|start (it|the engine) together)\b|\b(wipe|dry|clean)\b.*\b(everything|all|engine|down|dry|off)\b.*\b(run|watch|wait|see|warm|hot|look)\b|\bbelt (off )?and (run|start|listen)\b|\bbelt off,? (and )?(run|start|listen)\b|\blights?\b.*\b(spray|mist|splash|sprinkle)\b|\bhandbrake\b.*\bclutch\b/i;
+const WHOLE = /^\s*(take|get|find) (a|one) (new )?(nut|bolt|screw) (from|out of)\b[^;]*\band (put|screw|fit)\b|^\s*sit\b.*\b(tea|coffee|cigarette|smoke)\s*$|^\s*((i )?(don't|don’t|dont|do not) care|never mind)\b|^\s*sit\b[^;]*\band wait\b|^\s*(wipe|rub|clean|scrape|turn|bend|hold)\b[^;]*\band (look|see|check)( at (it|them))?( closer| closely| again| there| underneath)?\s*$|^\s*(point|tell|say|i ?(dont|don't|do not) know|not sure|start (it|the engine) together)\b|\b(wipe|dry|clean)\b.*\b(everything|all|engine|down|dry|off)\b.*\b(run|watch|wait|see|warm|hot|look)\b|\bbelt (off )?and (run|start|listen)\b|\bbelt off,? (and )?(run|start|listen)\b|\blights?\b.*\b(spray|mist|splash|sprinkle)\b|^\s*(go for a |take it for a |test )?(drive|spin)\b.*\btake the (bends?|corners?|curves?)\b|\bhandbrake\b.*\bclutch\b/i;
+
+/** What goes on a list without a verb of its own. */
+const LISTED = /^(the|both|all|plug|lead) /i;
+
+/** "Check oil, water and belt" is three things. */
+function each(one: string): string[] {
+  // So are two questions.
+  const asked = one.match(/^((?:ask|question)(?: (?:him|her|them))?) (.*)$/i);
+  if (asked !== null) return asked[2]!.split(/,? (?:and|or) (?=(?:since|when|who|if|whether|how long|about|what|where)\b)/i).map((what) => `${asked[1]} ${what}`);
+  // Something done, and then the sentence that goes with the key.
+  const said = one.match(/^((?:give|hand|show|put|tighten|clean|fit|fill|start|stop|wipe|wait) .*?),? (?:and )?((?:say |tell (?:him|her|them)(?: its)? )?good as new)$/i);
+  if (said !== null && !/\b(back|key|car|together)$/i.test(said[1]!)) return [said[1]!, said[2]!];
+  const [, verb, what] = one.match(/^((?:please |i |ill |i'll |let me )*(?:check|look at|inspect|test|have a look at)) (.*\b(?:oil|water|coolant)\b.*)$/i) ?? [];
+  const list = what?.split(/,? and (?:the )?|, (?:the )?/i) ?? [];
+  return list.length > 1 && list.every((item) => item.split(' ').length <= 3) ? list.map((item) => `${verb} ${item.replace(/ levels?$/i, '')}`) : [one];
+}
 
 /** Several things in one line, one after the other. "And" only splits before another verb. */
 export function split(line: string): string[] {
-  const all = line.split(/;|\n|[.?!]\s+(?=\S)|\bthen\b/i)
+  const all = line.replace(/\b(all |the )*(fluids|levels|fluid levels)\b/i, 'oil and water').split(/;|\n|[.?!]\s+(?=\S)|\bthen\b/i)
+    // What comes before a whole sentence is one of its own.
+    .flatMap((one) => one.split(/(?:,| and)(?: and)? (?=(?:wipe|clean) |dry (?:everything|all|it)|take (?:the )?(?:fan )?belt off\b)/i))
     .flatMap((one) => WHOLE.test(one) ? [one] : one.split(new RegExp(`(?:,| and| &)(?: and)?(?: also| now| again)? (?=(?:(?:${VERBS})\\b(?!s| test\\b))|from the |[a-z ]+ (?:back on|back in|off|on)(?:$|,| and))`, 'i')))
-    .map((one) => one.replace(/^[\s,]*(?:and\s)?|[\s,.]*$/gi, '')).filter((one) => one !== '');
+    .map((one) => one.replace(/^[\s,]*(?:and\s)?|[\s,.]*$/gi, '')).filter((one) => one !== '')
+    .flatMap(each);
   // "Listen in front, then from the left" is listening twice, and "take the belt off, then the fan" is taking off two things.
   let [verb, tail] = ['', ''];
-  return all.map((one) => {
+  const ends = (one: string): string => one.match(/((?: (?:off|out|back|on|up|again))+)$/i)?.[1] ?? '';
+  // "The manifold, the downpipe and the shield back on": the last one says it for all of them.
+  const last = (list: readonly string[], from: number): string => {
+    for (const one of list.slice(from)) {
+      if (!LISTED.test(one)) return '';
+      if (ends(one) !== '') return ends(one);
+    }
+    return '';
+  };
+  return all.map((one, i) => {
     if (/^(from|at|in|on|under|behind|inside) /i.test(one) && /^(listen|look|rod|scribbler|feel|smell)$/i.test(verb)) return `${verb} ${one}`;
-    if (/^(the|both|all|plug|lead) /i.test(one) && verb !== '') return `${verb} ${one}${/ (off|out|back|on|up|again)$/i.test(one) ? '' : tail}`;
-    const said = one.match(/^([a-z]+)\b.*?((?: (?:off|out|back|on|up|again))*)$/i);
+    if (LISTED.test(one) && verb !== '') return `${verb} ${one}${ends(one) !== '' ? '' : last(all, i) || tail}`;
+    const said = one.match(/^([a-z]+(?: (?:back on|off|out|on|up)(?= ))?)\b.*?((?: (?:off|out|back|on|up|again))*)$/i);
     [verb, tail] = [said?.[1] ?? '', said?.[2] ?? ''];
-    return one;
+    return /^put /i.test(one) && ends(one) === '' && !/ in$/i.test(one) ? `${one}${last(all, i + 1)}` : one;
   });
 }

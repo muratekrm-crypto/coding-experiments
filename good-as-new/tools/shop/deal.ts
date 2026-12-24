@@ -13,19 +13,25 @@ export interface Deal {
   cause: CauseId | null;
   day: number;
   weather: Weather;
+  /** A life with a calendar. Then nothing else in here counts but the seed. */
+  week: boolean;
 }
 
-export const CAUSES: readonly CauseId[] = Object.keys(demirkuyu.causes);
-/** Everybody who has a car to bring. */
-export const DRIVERS: readonly PersonId[] = Object.entries(demirkuyu.people).filter(([, { driver }]) => driver !== null).map(([id]) => id);
+const { causes, people, plan, town } = demirkuyu;
+
+/** What somebody would bring a car for. What the years have done to one isn't a fault, and nobody comes about it. */
+export const CAUSES: readonly CauseId[] = Object.keys(causes).filter((cause) => plan!.passing.includes(cause));
+/** Everybody who has a car to bring. Sabri Usta's own stands at the back. */
+export const DRIVERS: readonly PersonId[] = Object.entries(people)
+  .filter(([id, { driver }]) => driver !== null && id !== 'sabri' && Object.values(town!.cars).some((car) => (car.driver ?? car.owner) === id)).map(([id]) => id);
 
 export const driverOf = (who: PersonId): DriverId => demirkuyu.people[who]?.driver ?? Object.keys(demirkuyu.drivers)[0]!;
 
 /** What isn't said is left to the seed. */
-export function deal({ seed = 1, who, car = Object.keys(demirkuyu.cars)[0]!, cause, day = 1, weather }: Partial<Deal>): Deal {
+export function deal({ seed = 1, who, car = Object.keys(demirkuyu.cars)[0]!, cause, day = 1, weather, week = false }: Partial<Deal>): Deal {
   const pick = <T>(what: string, from: readonly T[]): T => from[hash(`${seed}/${what}`) % from.length]!;
   return {
-    seed, day, car,
+    seed, day, car, week,
     who: who ?? pick('who', DRIVERS),
     cause: cause === undefined ? pick('cause', CAUSES) : cause,
     weather: weather ?? pick('weather', ['sun', 'grey', 'grey', 'rain'] as const),

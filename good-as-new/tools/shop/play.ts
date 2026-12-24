@@ -2,6 +2,7 @@
  * Plays the game in a terminal, one line at a time.
  *
  *   node tools/shop/play.ts <file> new                    a new game, kept in the file
+ *   node tools/shop/play.ts <file> week                   a life by the calendar, from the first morning on
  *   node tools/shop/play.ts <file> "<what I do>"          one or more things, with ; between them
  *   node tools/shop/play.ts <file> help                   what one can do
  *   node tools/shop/play.ts <file> --log <transcript>     everything so far, as text
@@ -32,11 +33,17 @@ function oneOf<T extends string>(what: string, value: string | undefined, from: 
   return value as T | undefined;
 }
 
-if (file === undefined) leave('node tools/shop/play.ts <file> new, and then: node tools/shop/play.ts <file> "help"');
+/** The same program goes to strangers as one file (`round.ts`), and there it has another name. */
+const SELF = process.argv[1]!.endsWith('.mjs') ? 'node shop.mjs' : 'node tools/shop/play.ts';
+
+if (file === undefined) leave(`${SELF} <file> new, or: ${SELF} <file> week, and then: ${SELF} <file> "help"`);
 const line = words.join(' ');
 
 let shop: Shop;
-if (line === 'new') {
+if (line === 'week') {
+  shop = new Shop({ week: true, seed: values.seed === undefined ? Math.floor(Math.random() * 1e9) : Number(values.seed) });
+  console.log(`${shop.opening}\n(Type "help" for what one can do.)`);
+} else if (line === 'new') {
   const cause = oneOf('cause', values.cause, [...CAUSES, 'nothing']);
   const who = oneOf('driver', values.who, DRIVERS);
   const weather = oneOf('weather', values.weather, ['sun', 'grey', 'rain', 'snow'] as const);
@@ -51,7 +58,7 @@ if (line === 'new') {
   try {
     shop = Shop.load(readFileSync(file, 'utf8'));
   } catch (error) {
-    leave(`${(error as Error).message}. Begin with: node tools/shop/play.ts ${file} new`);
+    leave(`${(error as Error).message}. Begin with: ${SELF} ${file} new`);
   }
   if (line !== '') console.log(shop.do(line));
   else if (values.log === undefined) console.log(shop.opening);

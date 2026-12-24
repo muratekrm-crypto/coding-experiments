@@ -3,49 +3,34 @@
  * machines; here it is told, and never twice in a row alike. Whatever way of testing isn't in here yet
  * is told in the game's own words, so new ones work at once.
  */
-import type { Cranking, Dash, Mood, Observation, PlaceKind, Sign, Smells, Smoke, Stain } from '../../src/sim/index.ts';
+import type { Cranking, Dash, Mood, Observation, PlaceKind, Smoke } from '../../src/sim/index.ts';
+
+type Air = Extract<Observation, { test: 'smell' }>['smells'];
 import type { Bench } from './bench.ts';
 import { Ears, grade } from './ears.ts';
-import { lowerName, theName } from './names.ts';
+import { Lamp } from './lamp.ts';
+import { theName } from './names.ts';
+import { enough } from './stops.ts';
+import { shown, trials } from './trials.ts';
 import { cap, count, list, many, together } from './vary.ts';
 
 type Seen<T extends Observation['test']> = Extract<Observation, { test: T }>;
 
-/** Just showing, and plain to see. With the name of the part in front. */
-const SIGNS: Record<Sign, readonly [string, string]> = {
-  glazed: ['is starting to shine', 'is polished as shiny as glass'],
-  frayed: ['has a few loose threads at the edge', 'is frayed, with threads hanging off'],
-  perished: ['has gone hard, with fine cracks', 'is brittle with age and cracked all over'],
-  split: ['has a small split in it', 'is split wide open'],
-  cracked: ['has a hairline crack', 'is cracked right through'],
-  furred: ['has a little green-white fur on it', 'is thick with green-white fur'],
-  sooty: ['wears a thin coat of soot', 'is black with soot'],
-  corroded: ['has spots of corrosion', 'is eaten away by corrosion'],
-  worn: ['is a little worn', 'is worn down'],
-  burnt: ['is burnt at the edge', 'is burnt through'],
-  holed: ['has a pinhole in it', 'has a hole in it'],
-  clogged: ['has dust and flies in it', 'is clogged solid'],
-  gone: ['has a piece missing from its rubber ring', 'has nothing left of its rubber ring'],
-  torn: ['has a tear in it', 'is torn in two'],
-  bent: ['is a little bent', 'is badly bent'],
-  bulged: ['bulges a little', 'bulges like a cushion'],
-  greasy: ['has a smear of old grease on it', 'has a thick ring of old grease on it'],
-  rusty: ['has a bloom of rust', 'is rusty all over'],
-};
-const STAINS: Record<Stain['of'], string> = { water: 'water', crust: 'white crust', oil: 'oil', soot: 'black dust', dust: 'dust' };
-const SMELLS: Record<keyof Smells, string> = { rubber: 'hot rubber', petrol: 'petrol', sweet: 'something sweet', oil: 'burnt oil', exhaust: 'exhaust gas' };
+const SMELLS: Record<keyof Air, string> = { rubber: 'hot rubber', petrol: 'petrol', sweet: 'something sweet', oil: 'burnt oil', exhaust: 'exhaust gas', paint: 'hot paint' };
 export const PLACES: Record<PlaceKind, string> = {
   tube: 'round it', hole: 'over the hole', link: 'to hold it together', joint: 'in the joint', gap: 'in the gap', contact: 'on the contact',
 };
 
 export class Senses {
   readonly ears: Ears;
+  readonly lamp: Lamp;
   private readonly bench: Bench;
   private readonly words: { [T in Observation['test']]?: (seen: Seen<T>) => string };
 
   constructor(bench: Bench) {
     this.bench = bench;
     this.ears = new Ears(bench);
+    this.lamp = new Lamp(bench);
     this.words = this.table();
   }
 
@@ -57,24 +42,8 @@ export class Senses {
 
   private say(key: string, ...shapes: readonly string[]): string { return this.bench.say(key, ...shapes); }
 
-  /** The most striking ones, place by place. */
-  stains(all: readonly Stain[], most = 3): string {
-    const places = new Map<string, string[]>();
-    for (const { of, where, much } of all.slice(0, most)) {
-      places.set(where, [...(places.get(where) ?? []), `${grade(much, 'plenty of ', [0.3, 'a little '], [0.75, ''])}${STAINS[of] ?? of}`]);
-    }
-    return list([...places].map(([where, what]) => `${list(what)} ${where}`));
-  }
-
-  /** Only what has run out, for a lamp that is after nothing else. */
-  wet({ name, stains, signs, fitted }: Seen<'look'>): string {
-    if (stains.length === 0 || !fitted) return '';
-    const marks = signs.map(({ sign, much }) => SIGNS[sign]?.[much < 0.5 ? 0 : 1] ?? `is ${sign}`);
-    return `${cap(this.stains(stains))}.${marks.length === 0 ? '' : ` ${cap(theName(name))} ${list(marks)}.`}`;
-  }
-
-  smells(all: Smells): string {
-    const there = (Object.keys(all) as (keyof Smells)[]).filter((one) => all[one] > 0.1).sort((a, b) => all[b] - all[a]);
+  smells(all: Air): string {
+    const there = (Object.keys(all) as (keyof Air)[]).filter((one) => all[one] > 0.1).sort((a, b) => all[b] - all[a]);
     if (there.length === 0) return '';
     const what = list(there.map((one) => `${grade(all[one], 'strongly of', [0.25, 'faintly of'], [0.6, 'of'])} ${SMELLS[one] ?? one}`));
     return this.say('smells', `It smells ${what}.`, `The air smells ${what}.`, `Your nose says: ${what.replace(/^(strongly |faintly )?of /, '$1')}.`);
@@ -85,7 +54,7 @@ export class Senses {
     return out.filter(([much]) => much > 0.2).map(([much, what]) => `${much > 0.65 ? 'thick ' : ''}${what} from the exhaust`);
   }
 
-  dials({ temp, charge, lamps }: Dash, runs: boolean): string {
+  dials({ temp, charge, lamps, heater }: Dash, runs: boolean): string {
     const water = grade(temp, 'in the red', [0.05, 'at the bottom'], [0.35, 'low'], [0.65, 'in the middle'], [0.85, 'high']);
     const battery = grade(charge, 'high', [0.45, 'low'], [0.85, 'in the middle']);
     const lamp = (much: number, name: string) => (much < 0.12 ? [] : [`the ${name} lamp ${much < 0.7 ? 'glows' : 'is on'}`]);
@@ -93,6 +62,7 @@ export class Senses {
     return together(
       this.say('dials', `The water needle stands ${water}, the battery needle ${battery}.`, `Water: ${water}. Battery: ${battery}.`, `The needle for the water is ${water}, the one for the battery ${battery}.`),
       lit.length > 0 ? `${cap(list(lit))}.` : runs ? this.say('no lamps', 'No lamp is lit.', 'The lamps are dark.') : '',
+      runs && temp > 0.4 && heater < 35 ? 'Out of the heater comes cold air.' : '',
     );
   }
 
@@ -102,11 +72,12 @@ export class Senses {
   }
 
   /** What the starter does on the key. */
-  key({ seconds, rpm, clicks, dims }: Cranking, starts: boolean): string {
+  key({ seconds, rpm, clicks, dims }: Cranking, starts: boolean, dies = false): string {
     const lights = grade(dims, 'the lights all but go out', [0.25, 'the lights stay bright'], [0.7, 'the lights go dim']);
     if (clicks > 0) return `it only clicks, rapid as a sewing machine, and ${lights}`;
     if (rpm < 15) return `there is one click at most, nothing turns, and ${lights}`;
     const turns = `the starter turns ${grade(rpm, 'briskly', [90, 'slowly, groaning'], [150, 'a little lazily'])}`;
+    if (dies) return `${turns}, ${lights}, and the engine catches, shakes itself, and is gone again`;
     return starts
       ? `${turns}, ${lights}, and the engine catches ${grade(seconds, 'only after a long time', [0.8, 'at once'], [2.2, 'after a second or two'], [3.5, 'after some seconds'])}`
       : `${turns}, ${lights}, and the engine never catches`;
@@ -125,6 +96,12 @@ export class Senses {
     ]) || 'dry';
   }
 
+  /** What a hand can't get at, and what it meets instead. */
+  private past(name: string, front: readonly string[]): string {
+    const them = list(front.map(theName));
+    return this.say('past', `Your hand doesn't get to ${theName(name)} past ${them}.`, `${cap(theName(name))} sits behind ${them}. Your hand gets no further.`);
+  }
+
   private table(): Senses['words'] {
     const { ears } = this;
     const say = (key: string, ...shapes: readonly string[]) => this.say(key, ...shapes);
@@ -132,11 +109,12 @@ export class Senses {
       (seen.mood.runs ? tell(seen) : say('needs engine', "The engine can't be got to run, so this shows nothing.", 'Without a running engine there is nothing to learn here.'));
 
     return {
+      ...trials(this.bench, ears, (mood) => (mood.runs ? null : say('needs engine', "The engine can't be got to run, so this shows nothing.", 'Without a running engine there is nothing to learn here.'))),
       stand: ({ mood, heard, smells, stains, smoke, steam, dash }) => {
         const sights = [
           ...steam.map(({ name, much }) => `${much > 0.6 ? 'a jet of ' : ''}steam from ${theName(name)}`), ...this.smoke(smoke),
         ];
-        const spots = stains.length === 0 ? '' : `${cap(this.stains(stains, 2))}.`;
+        const spots = stains.length === 0 ? '' : `${cap(this.lamp.stains(stains))}.`;
         const air = this.smells(smells);
         return together(
           ears.listen(mood, heard.slice(0, 2)),
@@ -150,31 +128,33 @@ export class Senses {
       strip: ({ where, mood, heard, dead }) => ears.strip(where, mood, heard, dead),
       tea: awake(({ ripples, pattern }) => {
         const deep = grade(ripples, 'deep', [0.35, 'very fine'], [0.7, 'clear']);
-        const rings = pattern === 'in threes' ? 'three rings, then a gap, and three rings again'
+        const rings = pattern === 'one corner' ? 'it trembles in one corner of the glass, and lies still in the others' : pattern === 'in threes' ? 'three rings, then a gap, and three rings again'
           : pattern === 'wild' ? 'no order at all, it slops about' : `${deep} rings, one like the other`;
         return say('tea', `You stand a glass of tea on the engine and watch: ${rings}.`, `The tea on the rocker cover shows ${rings}.`, `A glass of tea on the engine. In it: ${rings}.`);
       }),
-      heat: ({ name, degrees, puffs }) => together(
-        say('heat', `${cap(theName(name))} is ${this.warmth(degrees)}.`, `Your hand says: ${this.warmth(degrees)}.`, `You hold your palm to ${theName(name)}. ${cap(this.warmth(degrees))}.`),
+      heat: ({ name, degrees, puffs, hiddenBy }) => together(
+        hiddenBy.length > 0 ? `${this.past(name, hiddenBy)} That is ${this.warmth(degrees)}.` : say('heat', `${cap(theName(name))} is ${this.warmth(degrees)}.`, `Your hand says: ${this.warmth(degrees)}.`, `You hold your palm to ${theName(name)}. ${cap(this.warmth(degrees))}.`),
         puffs < 0.06 ? '' : puffs < 0.3 ? say('puffs', 'Small hot puffs brush your palm.', 'Something breathes on your palm, in small hot puffs.') : say('big puffs', 'Hot puffs hit your palm.', 'Against your palm, one hot puff after another.'),
       ),
-      buzz: ({ name, buzz, gritty }) => {
+      buzz: ({ name, buzz, gritty, hiddenBy }) => {
         const it = gritty > 0.1 ? `buzzes under your hand, ${gritty > 0.45 ? 'as if it were full of gravel' : 'with some grit in it'}`
           : grade(buzz, 'shakes hard', [0.03, 'lies still'], [0.25, 'trembles a little with the engine'], [0.6, 'shakes with the engine']);
+        if (hiddenBy.length > 0) return `${this.past(name, hiddenBy)} That ${it}.`;
         return say('buzz', `${cap(theName(name))} ${it}.`, `You lay your hand on ${theName(name)}. It ${it}.`, `Under your palm, ${theName(name)} ${it}.`);
       },
       wet: (seen) => say('wet', `${cap(theName(seen.name))} feels ${this.wetness(seen)}.`, `You run your fingers over ${theName(seen.name)}. ${cap(this.wetness(seen))}.`, `Round ${theName(seen.name)} it is ${this.wetness(seen)}.`),
-      play: ({ name, mm }) => {
+      play: ({ name, mm, hiddenBy }) => {
+        if (hiddenBy.length > 0) return this.past(name, hiddenBy);
         const it = grade(mm, 'rocks so far that you can see it', [0.25, 'sits firmly'], [1.3, 'gives by a hair'], [4, 'rocks, with a dull knock'], [8, 'rocks by half a finger']);
         return say('play', `You take hold of ${theName(name)} and rock it. It ${it}.`, `${cap(theName(name))} ${it}.`, `Back and forth: ${theName(name)} ${it}.`);
       },
       smell: ({ smells }) => this.smells(smells) || say('no smell', 'It smells of nothing in particular.', 'Iron, dust, tea. Nothing else.', 'Your nose finds nothing.'),
-      look: (seen) => this.look(seen),
-      wipe: awake(({ shows }) => {
+      look: (seen) => this.lamp.look(seen),
+      wipe: awake(({ shows, stopped }) => {
         const start = say('wiped', 'You wipe everything dry, let it get hot, and watch.', 'A rag over everything, then the engine runs and you wait beside it with the lamp.');
-        const [first, second] = shows.map(({ of, where, minutes }) => `after ${many(minutes, 'minute')}, ${STAINS[of] ?? of} ${where}`);
-        if (first === undefined) return together(start, say('stays dry', 'Everything stays dry.', 'Not a drop anywhere.'));
-        return together(start, `The first thing to show, ${first}.`, second === undefined ? '' : shows[0]!.minutes === shows[1]!.minutes ? `And hardly later, ${second.replace(/^[^,]*, /, '')}.` : `The next, ${second}.`);
+        const [first, second] = shows.map((one) => `after ${many(one.minutes, 'minute')}, ${shown(one)}`);
+        if (first === undefined) return together(start, say('stays dry', 'Everything stays dry.', 'Not a drop anywhere.'), enough(say, stopped));
+        return together(start, `The first thing to show, ${first}.`, second === undefined ? '' : shows[0]!.minutes === shows[1]!.minutes ? `And hardly later, ${second.replace(/^[^,]*, /, '')}.` : `The next, ${second}.`, enough(say, stopped));
       }),
       splash: awake(({ before, after }) => together(say('splash', 'You tip water on the running belt.', 'A splash of water on the belt.', 'You let water run over the belt.'), ears.changes(before, after))),
       mist: awake(({ mood, after, heard, sparks }) => together(
@@ -184,13 +164,15 @@ export class Senses {
         after.uneven > mood.uneven + 0.2 || !after.runs ? (after.runs ? ears.engine(after) : 'The engine dies.')
           : heard.length === 0 ? say('mist nothing', "The engine doesn't mind.", 'The engine runs on as before.') : ears.noises(heard, 1),
       )),
-      press: ({ mm }) => {
-        if (mm >= 44) return say('no belt', 'The belt hangs loose, or there is none.', 'Your thumb finds no belt that would push back.');
+      press: ({ mm, hangs }) => {
+        if (hangs === 'free') return say('hangs free', 'The belt hangs loose, and the alternator swings when you touch it. Nothing holds it.', 'Nobody holds the alternator, so the belt hangs.');
+        if (hangs === 'long') return say('hangs long', 'The belt hangs loose, although the alternator stands where it stands. The one is too long for the other.', 'The alternator is held, and the belt hangs all the same.');
         const much = grade(mm, 'by more than two fingers', [5, 'not at all, it is hard as a board'], [9, 'by less than a finger'], [14, "by about a finger's breadth"], [22, 'by nearly two fingers']);
         return say('press', `Under your thumb the belt gives ${much}.`, `You press the belt between the pulleys. It gives ${much}.`, `Thumb on the longest run of the belt: it gives ${much}.`);
       },
       beltoff: awake(({ before, after }) => ears.changes(before, after)),
-      spin: ({ name, rough, coasts }) => {
+      spin: ({ name, rough, coasts, hiddenBy }) => {
+        if (hiddenBy.length > 0) return this.past(name, hiddenBy);
         const turns = grade(rough, 'grinds as if it were full of gravel', [0.12, 'turns like silk'], [0.4, 'turns with a little grit in it']);
         const on = grade(coasts, `goes on by itself for ${count(coasts)} turns`, [0.75, 'stops at once'], [1.5, 'stops after one turn']);
         return say('spin', `You spin ${theName(name)} by hand. It ${turns}, and ${on}.`, `${cap(theName(name))} ${turns} and ${on}.`, `One flick with the finger: ${theName(name)} ${turns}, and ${on}.`);
@@ -242,26 +224,10 @@ export class Senses {
             : say('blade same', 'A blade in the gap while it runs changes nothing to the ear.', 'With the engine running you slide a blade into the widest gap. It sounds the same.'),
         );
       },
-      warm: awake(({ minutes, degrees, cold, hot }) => together(
-        minutes === 0 ? 'It is warm already.' : degrees > 75 ? `After ${many(minutes, 'minute')} it is hot.` : `After ${many(minutes, 'minute')} it is no more than warm.`, ears.changes(cold, hot),
+      warm: awake(({ minutes, degrees, cold, hot, stopped }) => together(
+        stopped !== null ? enough(say, stopped) : minutes === 0 ? 'It is warm already.' : degrees > 75 ? `After ${many(minutes, 'minute')} it is hot.` : `After ${many(minutes, 'minute')} it is no more than warm.`, ears.changes(cold, hot),
       )),
       dash: ({ mood, ...dash }) => together(ears.engine(mood), this.dials(dash, mood.runs)),
     };
-  }
-
-  private look({ name, fitted, hiddenBy, signs, stains, missing, patch }: Seen<'look'>): string {
-    const what = theName(name);
-    if (hiddenBy.length > 0) return this.say('hidden', `You can't see ${what} from here. ${cap(list(hiddenBy.map(theName)))} ${hiddenBy.length > 1 ? 'hide' : 'hides'} it.`, `${cap(what)} sits behind ${list(hiddenBy.map(theName))}. Out of sight.`, `The lamp only finds ${list(hiddenBy.map(theName))}. ${cap(what)} is behind it.`);
-    const marks = signs.map(({ sign, much }) => SIGNS[sign]?.[much < 0.5 ? 0 : 1] ?? `is ${sign}`);
-    const plural = /s$/.test(name) && !/ss$/.test(name);
-    const it = marks.length === 0 ? '' : plural ? list(marks).replace(/\bis\b/g, 'are').replace(/\bhas\b/g, 'have').replace(/\blooks\b/g, 'look') : list(marks);
-    return together(
-      fitted ? '' : this.say('on the cloth', 'It lies on the cloth.', 'You pick it up from the cloth.', 'It is in your hand.'),
-      it !== '' ? this.say('signs', `${cap(what)} ${it}.`, `The lamp on ${what}: ${plural ? 'they' : 'it'} ${it}.`, `You bring the lamp close. ${cap(what)} ${it}.`)
-        : this.say('no signs', `The lamp finds nothing wrong with ${what}.`, `${cap(what)} ${plural ? 'look as they' : 'looks as it'} should.`, `You go over ${what} with the lamp. Nothing to see.`, `${cap(lowerName(name))}: nothing that catches the light.`),
-      missing === 0 ? '' : `${cap(many(missing, 'nut'))} or bolt${missing === 1 ? '' : 's'} that should hold it ${missing === 1 ? "isn't" : "aren't"} there.`,
-      patch === null ? '' : `There is ${patch.name} ${PLACES[patch.place] ?? ''}, ${{ good: 'holding well', tired: 'near its end', gone: 'no longer holding' }[patch.state]}.`,
-      stains.length === 0 ? '' : `There is ${this.stains(stains)}.`,
-    );
   }
 }

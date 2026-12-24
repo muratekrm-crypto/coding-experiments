@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { stream } from '../../src/sim/rng.ts';
 import { CAUSES } from '../../tools/shop/deal.ts';
 import { Shop } from '../../tools/shop/shop.ts';
-import { anything, SAYINGS } from './anything.ts';
+import { anything, OF_THE_WEEK, SAYINGS } from './anything.ts';
 
 /** Without the last line, which is only the clock. */
 const said = (told: string): string => told.slice(0, told.lastIndexOf('\n'));
@@ -34,9 +34,11 @@ test('a thousand things nobody planned', () => {
     let [before, seen] = ['', shop.opening];
     for (let n = 0; n < Math.ceil(1000 / all.length); n++) {
       const line = next(seen);
-      const began = performance.now();
+      // What the line costs, not how busy the machine is with other things.
+      const began = process.cpuUsage();
       const told = shop.do(line);
-      slowest = Math.max(slowest, performance.now() - began);
+      const { user, system } = process.cpuUsage(began);
+      slowest = Math.max(slowest, (user + system) / 1000);
       const text = said(told);
       seen = told;
       for (const slip of slips(told)) wrong.push(`${cause}, "${line}" lets out "${slip}":\n${told}`);
@@ -73,7 +75,13 @@ test('the file says what it is and not what is in it', () => {
 });
 
 test('everything it offers when it is lost, it knows how to do', () => {
+  // On a Monday at noon there is a car over the pit, and somebody at the gate.
+  const noon = new Shop({ seed: 5, week: true });
+  noon.do('wait 230 minutes');
+  assert.ok(noon.week!.waiting.length > 0);
+  const saved = noon.save();
   for (const say of new Set(SAYINGS)) {
-    assert.doesNotMatch(new Shop({ seed: 5, cause: 'lead_cracked' }).do(say), /scratch your head|don't know how|don't understand|You were with it until|don't know what/, say);
+    const shop = OF_THE_WEEK.includes(say) ? Shop.load(saved) : new Shop({ seed: 5, cause: 'lead_cracked' });
+    assert.doesNotMatch(shop.do(say), /scratch your head|don't know how|don't understand|You were with it until|don't know what/, say);
   }
 });
