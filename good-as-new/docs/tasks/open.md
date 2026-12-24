@@ -30,14 +30,12 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `assets-src/lib/pack.py` makes copies by share and counts borders of colour as errors. Two better ways exist, `building_copies.py` and `cars/keklik/coarse.py`: one of them belongs into `lib/`, with an error in millimetres | 1.07 or the first after it |
 | White specks along brows, eyelids and knuckles of somebody across the room: with the new brows and moustaches they are left only where the lens is focused on something nearer (the bonnet in the one-bolt build), not at noon or in the evening | 1.13 |
 | The morning sun burns out whatever is light: a cream boot becomes a lamp, Zeyno's chin glows | 1.13 |
-| A strict critic at the first build (24 December): the dashboard is cheaper than everything round it, gauges without numbers, a bare footwell, and bits of light where the old dashboard meets the new body | 1.05 |
 | The same critic: water falls as white pellets instead of a stream | 1.18 |
 | The same critic: headlamps are on and light nothing, not even the wall in front of them | 1.13 |
 | The same critic: the red hose and the rim of a wheel show their corners close up. (The knit is finer on Sabri, Hayri and Fikret, `finer` in `assets-src/people/near.py`; the crowd's jumpers still have the coarse one) | 1.07, 1.12 |
 | The mist before the door (`MIST` in `src/world/scenes/onebolt.ts`) is there because the fronts across are simple; take it out with the real street | 1.14 |
 | On `low` the one-bolt build draws 396,000 to 489,000 triangles, 350,000 are allowed (`node tools/budget.mjs onebolt --quality low`; it counted nothing at all until 0.18, whatever it said before) | 1.13, 1.30 |
 | The second strict critic (24 December): every car has the same rust spots. A second car of the same model has to have had another life. (Number, rag, dish and bottle have been their own since 0.18.) | 1.17 (dirt and rust by seed) |
-| The same critic: the steering wheel is lumpy and its hub is angular | 1.05 |
 | The same critic: the mallet on the board can't be taken, though the radio next to it plays | 1.09 |
 | The same critic: an engine screams for a minute and the old man only looks. After half a minute with nobody at work he has to say something about it | 1.12, 1.30a |
 | The same critic: "somebody is waiting for this car", and nobody is there. No face, no money, no thanks but two toots of a horn | 1.30 |
@@ -63,7 +61,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The same critic: bench, board and pit are beautiful and dead. Only the radio answers | 1.13, 1.30 |
 | The same critic: pouring water, there is no bottle in the fist, the water looks like pale gravel, its level never drops, and the bottle is back while the button is still down | 1.09, 1.16 |
 | The same critic: the hand that wipes itself paws above a rag that never moves | 1.16 |
-| What is in the cars of the one-bolt build (`belongings.ts` there: six things for the key, five for the dashboard, four for the seat, and a dog that nods with the engine) can go to the real owners | 1.05, 1.30 |
+| What is in the cars of the one-bolt build (`belongings.ts` there: six things for the key, five for the dashboard, four for the seat, and a dog that nods with the engine) can go to the real owners | in the brief of 1.05; 1.30 |
 | The head leans over for a bolt that hides (`craning.ts`): the places are in `CRANES` in `feel.ts`, one for each bolt that can't be seen from the dock | 1.16 |
 | The second stranger who read the faces of 1.11 (24 December; all twenty-four named as meant, seventeen the first time): the eyelids are smooth hard half shells, without a crease or a lash; Fikret's mouth is a pale slab with blotches round it, and as his face at rest already smirks, his listening, noticing and amusement look alike; both old men look worried at rest; Sabri's cap is a faceted lump like bark, and the yellow in his moustache is paint | 1.32, in `assets-src/people/kit/head.py` and the three people |
 | Nothing in the game calls `noticed()` yet (what a hand, a nose or an ear tells: `src/content/words/noticed.ts`). The shop in words (`describe.ts`) and the views have to | 1.30a, 1.30 |
