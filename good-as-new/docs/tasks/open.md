@@ -24,3 +24,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | A lap takes 114 seconds with the light, not 80. If it feels long in 3D, shorten the straight, never the places | 2.13 |
 | Clutch, valves, head gasket and starter will lift what an honest player earns by several hundred: raise `RENT` in `src/content/days.ts` when they come, and look at the table in `docs/days-logic.md` again | 4.04, 5.04, 2.21 |
 | `tests/day/` costs 78 s of one core on a busy machine | 2.21 |
+| Bearings that were run dry are gone for good, and nobody can sell another engine for it yet: an exchange engine from the scrapyard, with a crane and a day's work, would be a story | 4.04, 5.04 |
+| `boot_roller` and `tool_left`: taking the thing out beats every other way. The choice there is what you say and write on the bill; people and prices have to carry it | 1.31b looks at it |
+| A minute beside an engine (`wipe`, `warm`, `wait`) and a lap cost 15 to 27 % more than before 1.25d. Measure again when the frame does everything | 1.30 |
+| Şeref's radio, night from the street: the first sound comes after 49 seconds. `loose_tin` hardly differs between *clear* and *bad* | after the owner has listened |
