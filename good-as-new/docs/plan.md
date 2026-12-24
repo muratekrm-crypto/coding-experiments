@@ -56,7 +56,7 @@
 | 0.08b | 4 | Corner: engine front and bay | done |
 | 0.08c | 3 | Corner: the room | done |
 | 0.08d | 4 | Corner: Sabri and your hand | done |
-| 0.09a | 4 | Look A: puppet film | doing |
+| 0.09a | 4 | Look A: puppet film | done |
 | 0.09b | 4 | Look B: printed poster | doing |
 | 0.09c | 4 | Look C: painted chunky | doing |
 | 0.10 | 4 | Hands bench: pull, turn, sweep | doing |
