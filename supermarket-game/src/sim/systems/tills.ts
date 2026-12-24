@@ -7,6 +7,7 @@ import { products } from '../../data/index';
 import { tillRules, type Clerk } from '../../data/tills';
 import type { ProductId } from '../../data/types';
 import { isPiece, worthOf, type Piece as Money } from '../../shared/coins';
+import * as exact from '../../shared/exact';
 import { priceAtTill } from '../state/prices';
 import type { Piece } from '../state/shop';
 import {
@@ -231,7 +232,7 @@ function metresFromPost(state: WorldState, piece: Piece, by: number): number {
   if (by === 0 && state.player.bot) return 0;
   const body = by === 0 ? state.player : state.bodies[by];
   const post = standAt(piece, 'operator');
-  return body ? Math.hypot(body.x - post.x, body.z - post.z) : Infinity;
+  return body ? exact.length(body.x - post.x, body.z - post.z) : Infinity;
 }
 
 function stepOut(c: SimContext, till: TillState, why: 'left' | 'away' | 'relieved'): void {

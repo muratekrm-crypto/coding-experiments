@@ -2,6 +2,7 @@
  * How goods stand on a shelf and lie in a carton. Simulation, renderer and hands all ask here,
  * so that what is counted, what is seen and what is grabbed are the same thing.
  */
+import * as exact from './exact';
 
 /** Inside of a slot in metres: width, depth, free height. */
 export interface Space {
@@ -69,10 +70,10 @@ export function slotSpace(board: Space & { slots?: number }): Space {
 export function pack(slot: Space, item: Packable): Packing {
   const lean = ((item.lean ?? 0) * Math.PI) / 180;
   // A leaning unit stands on its lower back edge and needs more depth than it is thick.
-  const thick = item.d * Math.cos(lean);
-  const height = item.h * Math.cos(lean) + item.d * Math.sin(lean);
-  const depth = thick + item.h * Math.sin(lean);
-  const step = (item.d + GAP + (item.apart ?? 0)) / Math.cos(lean);
+  const thick = item.d * exact.cos(lean);
+  const height = item.h * exact.cos(lean) + item.d * exact.sin(lean);
+  const depth = thick + item.h * exact.sin(lean);
+  const step = (item.d + GAP + (item.apart ?? 0)) / exact.cos(lean);
 
   const columns = fit(slot.w, item.w, item.w + GAP);
   const rows = fit(slot.d, depth, step);
@@ -86,7 +87,7 @@ export function pack(slot: Space, item: Packable): Packing {
       for (let layer = layers - 1; layer >= 0; layer--) {
         places.push({
           x: ((column + 0.5) / columns - 0.5) * slot.w,
-          y: layer * item.h + (item.d / 2) * Math.sin(lean),
+          y: layer * item.h + (item.d / 2) * exact.sin(lean),
           z: -thick / 2 - row * step,
         });
       }

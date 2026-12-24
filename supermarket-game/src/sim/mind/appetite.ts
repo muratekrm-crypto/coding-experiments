@@ -5,6 +5,7 @@ import { kinds } from '../../data/kinds';
 import type { GroupId } from '../../data/types';
 import { wants } from '../../data/wants';
 import { HOUR, SEASONS, seasonOf } from '../../shared/calendar';
+import * as exact from '../../shared/exact';
 import type { World } from '../look/heights';
 import { groupNumber, type Shelf } from '../look/shelves';
 import { openNeeds, type Shopper } from '../state/shoppers';
@@ -116,7 +117,7 @@ function natureOf(shopper: Shopper): Nature {
     nature = {
       luck: shopper.luck,
       tastes: Float64Array.from(groups.all, ({ id }) => between(shopper, `taste ${id}`, rules.tastes)),
-      keen: Float64Array.from(groups.all, ({ id }) => worst * (best / worst) ** luckOf(shopper, `eyes ${id}`)),
+      keen: Float64Array.from(groups.all, ({ id }) => worst * exact.pow(best / worst, luckOf(shopper, `eyes ${id}`))),
     };
     natures.set(shopper, nature);
   }
@@ -196,7 +197,7 @@ export function liftOf({ by, isHad }: Company, shelf: Shelf, inSight: ReadonlyMa
   let because = isHad ? (by[0] ?? null) : null;
   for (const group of by) {
     for (const other of inSight.get(group) ?? []) {
-      const now = Math.hypot(other.x - shelf.x, other.z - shelf.z) < pairing.metres ? pairing.beside : pairing.inSight;
+      const now = exact.length(other.x - shelf.x, other.z - shelf.z) < pairing.metres ? pairing.beside : pairing.inSight;
       if (now > factor) [factor, because] = [now, group];
     }
   }

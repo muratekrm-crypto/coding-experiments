@@ -2,6 +2,7 @@
  * The feet of the player: a soft start and stop, and gliding along whatever is in the way. Works at the rate of the
  * pictures and comes out the same for all of them. tests/game/walk.test.ts says how it is meant to feel.
  */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Floor } from '../../sim/nav/floor';
 import { RADIUS, contactOf, isFree, nearestFree, solidsNear, type Contact } from './solids';
@@ -69,18 +70,18 @@ export function walk(me: Walker, wish: Point, dt: number, floor: Floor, people: 
   passPeople(me, wished, people);
   glide(me, wished, floor);
 
-  const changes = Math.sqrt((wished.x - me.vx) ** 2 + (wished.z - me.vz) ** 2);
+  const changes = exact.length(wished.x - me.vx, wished.z - me.vz);
   const isStopping = wished.x * wished.x + wished.z * wished.z < me.vx * me.vx + me.vz * me.vz;
   const rate = isStopping ? STOP : START * (1 - LOADED * load * load);
-  const left = changes < 1e-6 ? 0 : Math.max(0, 1 - Math.max(1 - Math.exp(-rate * dt), (LEAST * dt) / changes));
+  const left = changes < 1e-6 ? 0 : Math.max(0, 1 - Math.max(1 - exact.exp(-rate * dt), (LEAST * dt) / changes));
   // The mean of the speeds on the way, so that few long steps lead to the same place as many short ones.
-  const mean = left === 0 ? Math.min(1, changes / (rate * dt)) * 0.5 : (1 - Math.exp(-rate * dt)) / (rate * dt);
+  const mean = left === 0 ? Math.min(1, changes / (rate * dt)) * 0.5 : (1 - exact.exp(-rate * dt)) / (rate * dt);
   const go = { x: wished.x + (me.vx - wished.x) * mean, z: wished.z + (me.vz - wished.z) * mean };
   me.vx = wished.x + (me.vx - wished.x) * left;
   me.vz = wished.z + (me.vz - wished.z) * left;
 
   const [fromX, fromZ] = [me.x, me.z];
-  const legs = Math.max(1, Math.ceil((Math.hypot(go.x, go.z) * dt) / LEG));
+  const legs = Math.max(1, Math.ceil((exact.length(go.x, go.z) * dt) / LEG));
   for (let i = 0; i < legs; i++) {
     me.x += (go.x * dt) / legs;
     me.z += (go.z * dt) / legs;
@@ -91,8 +92,8 @@ export function walk(me: Walker, wish: Point, dt: number, floor: Floor, people: 
     }
   }
   meet(me, wish, { x: fromX, z: fromZ }, dt, floor);
-  me.moved = Math.hypot(me.x - fromX, me.z - fromZ);
-  const isHeld = people.length > 0 && Math.hypot(wish.x, wish.z) > 0.5 && me.moved < Math.hypot(wish.x, wish.z) * dt * 0.3;
+  me.moved = exact.length(me.x - fromX, me.z - fromZ);
+  const isHeld = people.length > 0 && exact.length(wish.x, wish.z) > 0.5 && me.moved < exact.length(wish.x, wish.z) * dt * 0.3;
   me.pressed = isHeld ? me.pressed + dt : Math.max(0, me.pressed - dt * 0.5);
 }
 
@@ -102,10 +103,10 @@ export function walk(me: Walker, wish: Point, dt: number, floor: Floor, people: 
  */
 function meet(me: Walker, wish: Point, from: Point, dt: number, floor: Floor): void {
   const count = touch(floor, me.x, me.z, RADIUS + TOUCH);
-  const before = Math.hypot(me.vx, me.vz);
+  const before = exact.length(me.vx, me.vz);
   const speed = { x: me.vx, z: me.vz };
   if (!bend(speed, count)) return;
-  const along = Math.hypot(speed.x, speed.z);
+  const along = exact.length(speed.x, speed.z);
   [me.vx, me.vz] = [speed.x, speed.z];
   if (along < 1e-3) return;
   const [dx, dz] = [speed.x / along, speed.z / along];
@@ -114,7 +115,7 @@ function meet(me: Walker, wish: Point, from: Point, dt: number, floor: Floor): v
   const keeps = Math.min(before, wished.x * dx + wished.z * dz);
   if (keeps <= along) return;
   [me.vx, me.vz] = [dx * keeps, dz * keeps];
-  const short = keeps * dt - Math.hypot(me.x - from.x, me.z - from.z);
+  const short = keeps * dt - exact.length(me.x - from.x, me.z - from.z);
   if (short <= 0) return;
   const [x, z] = [me.x, me.z];
   me.x += dx * short;
@@ -145,9 +146,9 @@ function bend(speed: Point, count: number): boolean {
     const { nx, nz } = touched[i] as Contact;
     const into = speed.x * nx + speed.z * nz;
     if (into >= -1e-6) continue;
-    const before = Math.hypot(speed.x, speed.z);
+    const before = exact.length(speed.x, speed.z);
     const [x, z] = [speed.x - into * nx, speed.z - into * nz];
-    const along = Math.hypot(x, z) / before;
+    const along = exact.length(x, z) / before;
     const kept = smooth(0, 0.2, along) * (1 + 0.5 * (1 - along) * smooth(0.2, 0.6, along));
     speed.x = x * kept;
     speed.z = z * kept;
@@ -164,7 +165,7 @@ function bend(speed: Point, count: number): boolean {
 
 /** Along what one touches, and round its corners. */
 function glide(me: Walker, wished: Point, floor: Floor): void {
-  const speed = Math.hypot(wished.x, wished.z);
+  const speed = exact.length(wished.x, wished.z);
   if (speed < 1e-3) return;
   const heading = { x: wished.x / speed, z: wished.z / speed };
   const count = touch(floor, me.x, me.z, RADIUS + TOUCH);
@@ -176,7 +177,7 @@ function glide(me: Walker, wished: Point, floor: Floor): void {
     if (against < into) [into, side.x, side.z] = [against, nz, -nx];
   }
   const isBent = bend(wished, count);
-  if (isBent && Math.hypot(wished.x, wished.z) < speed * 0.6) roundCorner(me, wished, heading, side, speed, floor);
+  if (isBent && exact.length(wished.x, wished.z) < speed * 0.6) roundCorner(me, wished, heading, side, speed, floor);
 }
 
 /** Metres to the side at which one looks for a way past a corner. */
@@ -211,7 +212,7 @@ function roundCorner(me: Point, wished: Point, heading: Point, side: Point, spee
   if (sign === 0 || !isFree(floor, me.x + side.x * sign * 0.03, me.z + side.z * sign * 0.03, RADIUS - 0.006)) return;
   // Not against the way one leans: whoever starts along a shelf from its end wants to go along it.
   const lean = (heading.x * side.x + heading.z * side.z) * sign;
-  const help = speed * 0.7 * (1 - (need / 0.52) ** 2) * (1 - smooth(0.04, 0.2, -lean));
+  const help = speed * 0.7 * (1 - exact.square(need / 0.52)) * (1 - smooth(0.04, 0.2, -lean));
   const has = (wished.x * side.x + wished.z * side.z) * sign;
   if (has >= help) return;
   wished.x += side.x * sign * (help - Math.max(0, has));
@@ -238,7 +239,7 @@ function passPeople(me: Walker, wished: Point, people: readonly Someone[]): void
     // To the side on which one passes already; when straight ahead, to one's own right like everybody in the shop.
     const cross = wished.x * nz - wished.z * nx;
     const sign = cross >= -0.02 * into ? 1 : -1;
-    const round = Math.min(lost * 0.8, Math.hypot(wished.x, wished.z));
+    const round = Math.min(lost * 0.8, exact.length(wished.x, wished.z));
     wished.x += nx * lost + nz * sign * round;
     wished.z += nz * lost - nx * sign * round;
   }
@@ -255,7 +256,7 @@ function getOut(me: Walker, dt: number, floor: Floor): boolean {
     if (!me.out) return false;
   }
   const [dx, dz] = [me.out.x - me.x, me.out.z - me.z];
-  const far = Math.hypot(dx, dz);
+  const far = exact.length(dx, dz);
   const step = Math.min(far, MAKING_ROOM * dt);
   if (far > 1e-6) {
     me.x += (dx / far) * step;

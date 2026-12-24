@@ -9,6 +9,7 @@ import { products } from '../../data/index';
 import { kinds } from '../../data/kinds';
 import type { GroupId, ProductId } from '../../data/types';
 import { wants } from '../../data/wants';
+import * as exact from '../../shared/exact';
 import { nearestDoor } from '../mind/doors';
 import { isWithinReach, sideById } from '../mind/sides';
 import { cellOf, FLOOR_CELL, placeOfCell, type DayOfLooks, type Miss, type Weakness } from '../state/looks';
@@ -100,7 +101,7 @@ export function reportOn(world: World, slot: string): SlotReport | null {
     const ratio = priceOf(world.state, product) / fairPriceOf(world.state, product);
     if (tally.noticed > 1 && ratio > willing.whim.middle && bought < RULES.isDear) return 'dear';
     const door = nearestDoor(world, shelf);
-    if (door && Math.hypot(door.x - shelf.x, door.z - shelf.z) < doorway.metres) return 'at_the_door';
+    if (door && exact.length(door.x - shelf.x, door.z - shelf.z) < doorway.metres) return 'at_the_door';
     if (passed < RULES.offThePath) return 'off_the_path';
     return weakestOf(factors, isHigh) ?? (tally.noticed >= usual.noticed * RULES.isSeen && bought < RULES.isLeft ? 'not_wanted' : 'fine');
   };

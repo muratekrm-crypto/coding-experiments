@@ -6,6 +6,7 @@ import { appetite as appetiteRules, doorway, eyes as rules, points } from '../..
 import { products } from '../../data/index';
 import { kinds } from '../../data/kinds';
 import type { ProductId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import { clearFactor } from '../look/kin';
 import { lightAt } from '../look/light';
 import { lookRound, nearFactor, type Eyes } from '../look/look';
@@ -106,7 +107,7 @@ function lookAbout(c: SimContext, shopper: Shopper, body: Body): void {
   const { seen, passed } = shopper;
   if (!shopper.arrived) {
     const door = nearestDoor(c, body);
-    shopper.arrived = shopper.doing === 'scans' || shopper.doing === 'compares' || !door || Math.hypot(door.x - body.x, door.z - body.z) > doorway.metres;
+    shopper.arrived = shopper.doing === 'scans' || shopper.doing === 'compares' || !door || exact.length(door.x - body.x, door.z - body.z) > doorway.metres;
   }
   const dazed = shopper.arrived ? 1 : doorway.factor;
 

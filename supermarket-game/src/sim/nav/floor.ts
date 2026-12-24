@@ -2,6 +2,7 @@
  * The floor as it is now: the walk grid and the cartons that stand on it. Cartons come and go all day, so the grid,
  * which is dear, is kept when only they are moved.
  */
+import * as exact from '../../shared/exact';
 import type { Point, Rect } from '../../shared/grid';
 import { hashText } from '../../shared/hash';
 import { boxOfCarton, isLying } from '../systems/placing';
@@ -95,7 +96,7 @@ export function layFloor({ shop }: WorldState, { walkGrid: grid }: Pick<Derived,
     // Only the lowest of a stack.
     if (!isLying(carton) || carton.at.y > 0.05) continue;
     const { x, z, w, d, heading } = boxOfCarton(carton);
-    const box: Box = { x, z, halfW: w / 2, halfD: d / 2, sin: Math.sin(heading), cos: Math.cos(heading), reach: Math.sqrt(w * w + d * d) / 2 };
+    const box: Box = { x, z, halfW: w / 2, halfD: d / 2, sin: exact.sin(heading), cos: exact.cos(heading), reach: Math.sqrt(w * w + d * d) / 2 };
     boxes.push(box);
     stamp(clear, box);
     forTiles({ x: [x, x], z: [z, z] }, 1, (tile) => near.set(tile, [...(near.get(tile) ?? []), box]));
@@ -124,7 +125,7 @@ function distanceToBox(box: Box, px: number, pz: number): number {
   const dx = Math.abs(x * box.cos - z * box.sin) - box.halfW;
   const dz = Math.abs(x * box.sin + z * box.cos) - box.halfD;
   if (dx <= 0 && dz <= 0) return Math.max(dx, dz);
-  return Math.sqrt(Math.max(dx, 0) ** 2 + Math.max(dz, 0) ** 2);
+  return exact.length(Math.max(dx, 0), Math.max(dz, 0));
 }
 
 /** Room around any place, from the four points around it. Good enough to look ahead, and fast. */
@@ -212,7 +213,7 @@ function priceGround({ clear, grid: { ground } }: Floor, need: number, role: Wal
     const kind = ground[node];
     if (room < need || kind === GROUND.none || (kind === GROUND.storage && role !== 'staff')) continue;
     let price = 1;
-    if (room < comfortable) price += 2.2 * ((comfortable - room) / (comfortable - need)) ** 2;
+    if (room < comfortable) price += 2.2 * exact.square((comfortable - room) / (comfortable - need));
     if (kind === GROUND.road) price *= 1.8;
     // Who only passes by does not take the short cut through the shop.
     if (role === 'pedestrian' && kind === GROUND.sales) price *= 4;
@@ -289,7 +290,7 @@ export function footOf(floor: Floor, { cost }: Ways, at: Point, wall: number): n
       for (let i = i0; i <= i1; i++) {
         const node = j * COLUMNS + i;
         if (cost[node] === 0) continue;
-        const far = (TOWN.x[0] + i * STEP - at.x) ** 2 + (TOWN.z[0] + j * STEP - at.z) ** 2;
+        const far = exact.square(TOWN.x[0] + i * STEP - at.x) + exact.square(TOWN.z[0] + j * STEP - at.z);
         if (far < nextFar && (far > last || (far === last && node > tried))) [nextFar, next] = [far, node];
       }
     }
@@ -300,7 +301,7 @@ export function footOf(floor: Floor, { cost }: Ways, at: Point, wall: number): n
 
 /** Whether there is so much room all along the straight line between two places. */
 export function isOpenBetween(floor: Floor, from: Point, to: Point, least: number): boolean {
-  const parts = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.08);
+  const parts = Math.ceil(exact.length(to.x - from.x, to.z - from.z) / 0.08);
   for (let i = 1; i <= parts; i++) if (roomAt(floor, from.x + ((to.x - from.x) * i) / parts, from.z + ((to.z - from.z) * i) / parts) < least) return false;
   return true;
 }

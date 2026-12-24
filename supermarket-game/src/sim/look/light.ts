@@ -5,6 +5,7 @@
 import { lightSources, lightSteps } from '../../data/attention';
 import { furniture } from '../../data/index';
 import { HOUR, SEASONS, seasonOf } from '../../shared/calendar';
+import * as exact from '../../shared/exact';
 import { footprint, type Point, type Rect } from '../../shared/grid';
 import { keep } from '../nav/floor';
 import type { WorldState } from '../types';
@@ -45,15 +46,15 @@ function reaching(world: World, { x, z }: Point, y: number, front: { out: Point;
   for (const { id, kind, x: lampX, z: lampZ } of Object.values(world.state.shop.furniture)) {
     const { lamp } = furniture.get(kind);
     if (!lamp) continue;
-    const square = ((lampX - x) ** 2 + (lampZ - z) ** 2) / lamp.reach ** 2;
+    const square = (exact.square(lampX - x) + exact.square(lampZ - z)) / exact.square(lamp.reach);
     if (square >= 1 || lowestInSight(heights, lampX, Math.max(lamp.y, lightSources.shadowsFrom), lampZ, x, z, front?.own) > y) continue;
-    found.lamps.push({ piece: id, light: lamp.strength * (1 - square) ** 2 * facing(lampX, lampZ) });
+    found.lamps.push({ piece: id, light: lamp.strength * exact.square(1 - square) * facing(lampX, lampZ) });
   }
   for (const window of ourWindows(world.state)) {
     for (const part of PANES) {
       const pane = atWindow(window, part, -0.01);
       if (lowestInSight(heights, pane.x, PANE_HEIGHT, pane.z, x, z, front?.own) > y) continue;
-      const square = ((pane.x - x) ** 2 + (pane.z - z) ** 2) / lightSources.windowHalf ** 2;
+      const square = (exact.square(pane.x - x) + exact.square(pane.z - z)) / exact.square(lightSources.windowHalf);
       found.window += ((lightSources.window * window.width) / WINDOW_WIDTH / PANES.length / (1 + square)) * facing(pane.x, pane.z);
     }
   }

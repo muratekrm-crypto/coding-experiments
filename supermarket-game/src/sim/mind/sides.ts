@@ -1,5 +1,6 @@
 /** The shelves of the shop as people walk up to them: where one stands to look along each side, and how far that is. */
 import { furniture } from '../../data/index';
+import * as exact from '../../shared/exact';
 import { toTurn, toWorld, type Point } from '../../shared/grid';
 import { forward, headingOfTurn, headingTo } from '../../shared/heading';
 import { heightsNow, isInSight, type World } from '../look/heights';
@@ -41,7 +42,7 @@ function bareFloor({ state, derived }: World): Floor {
 
 /** Whether nothing stands between two places. */
 function isOpen(floor: Floor, from: Point, to: Point): boolean {
-  const parts = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.1);
+  const parts = Math.ceil(exact.length(to.x - from.x, to.z - from.z) / 0.1);
   for (let i = 1; i <= parts; i++) if (roomAt(floor, from.x + ((to.x - from.x) * i) / parts, from.z + ((to.z - from.z) * i) / parts) <= 0) return false;
   return true;
 }
@@ -178,7 +179,7 @@ export function sidesBehind(world: World, body: Body, side: Side): number[] {
   if (!mouth) return [];
   return sidesOf(world).flatMap((other) => {
     const place = getsTo(world, body, other) ? null : mouthOf(world, body, other);
-    return place && Math.hypot(place.x - mouth.x, place.z - mouth.z) < 1 ? [other.id] : [];
+    return place && exact.length(place.x - mouth.x, place.z - mouth.z) < 1 ? [other.id] : [];
   });
 }
 
@@ -231,7 +232,7 @@ function nearestStart(world: World, body: Body, reach: Reach): number {
   const starts = startsOf(world);
   const heights = heightsNow(world);
   const { x, z } = body;
-  const squares = starts.map((start, n) => ((reach.nodes[n] as number) < 0 ? Infinity : (start.x - x) ** 2 + (start.z - z) ** 2));
+  const squares = starts.map((start, n) => ((reach.nodes[n] as number) < 0 ? Infinity : exact.square(start.x - x) + exact.square(start.z - z)));
   for (let tries = 0; tries < starts.length; tries++) {
     let nearest = -1;
     for (let n = 0; n < squares.length; n++) if ((squares[n] as number) < (squares[nearest] ?? Infinity)) nearest = n;
@@ -248,8 +249,8 @@ export function metresToSides(world: World, body: Body, onFoot = false): (side: 
   const width = onFoot ? ON_FOOT : widthOf(body);
   const here = nearestStart(world, body, reachOf(world, width));
   const start = startsOf(world)[here];
-  if (!start) return (side) => (getsTo(world, body, side) ? Math.hypot(side.stand.x - body.x, side.stand.z - body.z) : Infinity);
-  const first = Math.hypot(start.x - body.x, start.z - body.z);
+  if (!start) return (side) => (getsTo(world, body, side) ? exact.length(side.stand.x - body.x, side.stand.z - body.z) : Infinity);
+  const first = exact.length(start.x - body.x, start.z - body.z);
   const metres = metresFrom(world, here, width);
   return ({ n }) => first + (n === here ? 0 : (metres[n] as number));
 }

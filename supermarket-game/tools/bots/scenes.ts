@@ -1,5 +1,6 @@
 /** Shops in the middle of their life, to be looked at: with somebody who keeps them, people in them, and a clock that has gone on. */
 import { isFree } from '../../src/game/move/solids';
+import * as exact from '../../src/shared/exact';
 import type { Point } from '../../src/shared/grid';
 import { kinds, type KindId } from '../../src/data/kinds';
 import { HOUR } from '../../src/shared/calendar';
@@ -75,7 +76,7 @@ const CAMERAS: Record<NonNullable<Wanted['suits']>, (sim: Sim) => Tripod | null 
     for (const { x, z, heading, eye, height, gait } of Object.values(sim.state.bodies)) {
       if (gait !== 'stand' || height < 1.45 || z > -0.6) continue;
       // A little to the side: a face from straight ahead shows least of its shape.
-      const [dx, dz] = [Math.sin(heading + 0.3), Math.cos(heading + 0.3)];
+      const [dx, dz] = [exact.sin(heading + 0.3), exact.cos(heading + 0.3)];
       if (!isOpen(sim, { x, z }, { x: x + dx * 1.5, z: z + dz * 1.5 })) continue;
       return { pos: [x + dx * 1.5, eye + UP, z + dz * 1.5], look: [x, eye - 0.08, z], fov: 34 };
     }
@@ -85,8 +86,8 @@ const CAMERAS: Record<NonNullable<Wanted['suits']>, (sim: Sim) => Tripod | null 
     for (const { x, z, heading, eye, gesture } of Object.values(sim.state.bodies)) {
       if (gesture?.kind !== 'reach' || gesture.start < sim.state.tick - 1) continue;
       for (const side of [1.7, -1.7]) {
-        const [dx, dz] = [Math.sin(heading + side), Math.cos(heading + side)];
-        if (isOpen(sim, { x, z }, { x: x + dx * 2, z: z + dz * 2 })) return { pos: [x + dx * 2, 1.5, z + dz * 2], look: [x + Math.sin(heading) * 0.2, eye - 0.4, z + Math.cos(heading) * 0.2], fov: 50 };
+        const [dx, dz] = [exact.sin(heading + side), exact.cos(heading + side)];
+        if (isOpen(sim, { x, z }, { x: x + dx * 2, z: z + dz * 2 })) return { pos: [x + dx * 2, 1.5, z + dz * 2], look: [x + exact.sin(heading) * 0.2, eye - 0.4, z + exact.cos(heading) * 0.2], fov: 50 };
       }
     }
     return false;
@@ -96,12 +97,12 @@ const CAMERAS: Record<NonNullable<Wanted['suits']>, (sim: Sim) => Tripod | null 
 
 /** Nobody within arm's length of the camera, or right before it. */
 function isClear({ state }: Sim, { pos, look }: Tripod): boolean {
-  const far = Math.hypot(look[0] - pos[0], look[2] - pos[2]) || 1;
+  const far = exact.length(look[0] - pos[0], look[2] - pos[2]) || 1;
   const [dx, dz] = [(look[0] - pos[0]) / far, (look[2] - pos[2]) / far];
   return Object.values(state.bodies).every(({ x, z }) => {
     const ahead = (x - pos[0]) * dx + (z - pos[2]) * dz;
     const aside = Math.abs((x - pos[0]) * dz - (z - pos[2]) * dx);
-    return Math.hypot(x - pos[0], z - pos[2]) > 0.8 && !(ahead > 0 && ahead < 1.9 && aside < 0.7);
+    return exact.length(x - pos[0], z - pos[2]) > 0.8 && !(ahead > 0 && ahead < 1.9 && aside < 0.7);
   });
 }
 
@@ -109,7 +110,7 @@ function isClear({ state }: Sim, { pos, look }: Tripod): boolean {
 function isOpen(sim: Sim, from: Point, to: Point): boolean {
   return Array.from({ length: 9 }, (_, i) => (i + 2) / 10).every((t) => {
     const at = { x: from.x + (to.x - from.x) * t, z: from.z + (to.z - from.z) * t };
-    return isFree(sim.derived.walkFloor, at.x, at.z, 0.12) && Object.values(sim.state.bodies).every((body) => (body.x === from.x && body.z === from.z) || Math.hypot(body.x - at.x, body.z - at.z) > 0.35);
+    return isFree(sim.derived.walkFloor, at.x, at.z, 0.12) && Object.values(sim.state.bodies).every((body) => (body.x === from.x && body.z === from.z) || exact.length(body.x - at.x, body.z - at.z) > 0.35);
   });
 }
 
@@ -122,7 +123,7 @@ export function camerasOf(preset: string): { shelf: Tripod; aisle: Tripod } {
   const walls = all.filter(({ kind, y }) => kind === 'wall_shelf' && y > 1.1 && y < 1.6);
   const most = Math.max(...walls.map(({ place }) => filled(place.piece)));
   // Rather in the middle of the long wall than in a corner.
-  const best = walls.filter(({ place }) => filled(place.piece) >= most - 1).toSorted((a, b) => Math.hypot(a.x - 2.5, a.z + 5.5) - Math.hypot(b.x - 2.5, b.z + 5.5) || a.n - b.n)[0];
+  const best = walls.filter(({ place }) => filled(place.piece) >= most - 1).toSorted((a, b) => exact.length(a.x - 2.5, a.z + 5.5) - exact.length(b.x - 2.5, b.z + 5.5) || a.n - b.n)[0];
   if (!best) throw new Error(`There is no shelf along a wall in ${preset}`);
   const { x, y, z, outX, outZ } = best;
   return {

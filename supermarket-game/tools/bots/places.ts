@@ -4,6 +4,7 @@ import { slotPacking } from '../../src/data/fitting';
 import { furniture, products } from '../../src/data/index';
 import type { GroupId, ProductId } from '../../src/data/types';
 import { aisles, wants } from '../../src/data/wants';
+import * as exact from '../../src/shared/exact';
 import { pick, shuffle, type Rng } from '../../src/shared/rng';
 import { heightFactor } from '../../src/sim/look/look';
 import { lightFactorsNow } from '../../src/sim/look/light';
@@ -69,7 +70,7 @@ function companyOf(world: World, shelf: Shelf, product: ProductId): number {
 /** Cents a product may bring for being seen: its margin times how tempting it is, with a little for being needed. */
 function pullOf({ state }: World, product: ProductId): number {
   const want = wants[groupOf(product)];
-  return want ? (priceOf(state, product) - costOf(state, product)) * (want.whim ** 1.5 + 0.35 * want.need) : 0;
+  return want ? (priceOf(state, product) - costOf(state, product)) * (exact.pow(want.whim, 1.5) + 0.35 * want.need) : 0;
 }
 
 /**
@@ -93,7 +94,7 @@ export function planShelves(world: World, range: readonly ProductId[], sold: Rea
     const far = (shelves: readonly Shelf[]) => {
       const { x, z } = middle(shelves);
       const [first] = shelves as [Shelf];
-      return Math.hypot(x - at.x, z - at.z) + (1 - (first.outX * face.outX + first.outZ * face.outZ)) * 0.6;
+      return exact.length(x - at.x, z - at.z) + (1 - (first.outX * face.outX + first.outZ * face.outZ)) * 0.6;
     };
     const next = walk.reduce((best, shelves) => (far(shelves) < far(best) ? shelves : best));
     walk.splice(walk.indexOf(next), 1);

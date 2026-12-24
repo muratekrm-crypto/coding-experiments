@@ -1,6 +1,8 @@
 /** What tools/accept.mjs runs, and how it reads the results. */
 import { relative } from 'node:path';
 
+/** The folders that make up a day in the page. */
+const DAY = ['src/sim', 'src/shared', 'src/game', 'src/audio', 'src/save', 'src/data', 'src/app.ts', 'src/main.ts', 'tools/bots', 'tools/day.mjs', 'tools/lib/film.mjs'];
 const NAMES = { types: 'types', lint: 'lint', content: 'content', test: 'tests' };
 
 /**
@@ -15,7 +17,8 @@ export function stepsOf(check, report) {
       return { name, lane: 0, command: name === 'tests' ? `${command} -- --reporter=default --reporter=json --outputFile.json=${JSON.stringify(report)}` : command };
     }),
     { name: 'publish', lane: 1, command: 'node tools/publish-check.mjs' },
-    { name: 'day', lane: 1, command: 'node tools/day.mjs --blind', needs: ['src/sim', 'src/game', 'src/audio', 'src/save', 'src/data', 'src/app.ts', 'src/main.ts', 'tools/bots', 'tools/day.mjs'] },
+    { name: 'day', lane: 1, command: 'node tools/day.mjs --blind', needs: DAY },
+    { name: 'week2', lane: 1, command: 'node tools/day.mjs --blind --preset week2', needs: DAY },
     { name: 'bots', lane: 1, command: 'node tools/bots.mjs --days 3 --seeds 2 --layout 0 --threads 1 --no-chart', needs: ['src/sim', 'src/data', 'src/shared', 'tools/bots', 'tools/bots.mjs'] },
     { name: 'render', lane: 1, command: 'node tests/render/browser.mjs', needs: ['src/render', 'src/stages', 'public/packs', 'public/tex', 'tests/render'] },
     { name: 'goods', lane: 1, command: 'node tests/goods/browser.mjs', needs: ['src/render', 'src/label', 'public/labels', 'public/packs', 'tests/goods'] },

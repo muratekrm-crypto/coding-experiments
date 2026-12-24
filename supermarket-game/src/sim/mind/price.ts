@@ -1,6 +1,7 @@
 /** What somebody is ready to pay. */
 import { willing } from '../../data/minds';
 import type { GroupId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import type { Shopper } from '../state/shoppers';
 import { luckOf } from './luck';
 
@@ -13,6 +14,6 @@ import { luckOf } from './luck';
 export function limitOf(shopper: Shopper, group: GroupId, why: 'list' | 'company' | 'whim'): number {
   const { middle, width } = why === 'list' ? willing.list : willing.whim;
   const u = Math.min(0.998, Math.max(0.002, luckOf(shopper, `price ${group}`)));
-  const limit = middle + (why === 'company' ? willing.company : 0) - willing.thrift * shopper.thrift + width * Math.log((1 - u) / u);
+  const limit = middle + (why === 'company' ? willing.company : 0) - willing.thrift * shopper.thrift + width * exact.log((1 - u) / u);
   return why === 'list' ? Math.max(1, limit) : limit;
 }

@@ -1,4 +1,5 @@
 /** For people who stand where a shelf arrives, whom a new shelf has shut in, or who are off the floor for any other reason. */
+import * as exact from '../../shared/exact';
 import type { Walk } from '../state/walking';
 import { COST, keep, roomAt, type Floor, type Ways } from './floor';
 import { GROUND, POINTS, pointOf } from './grid';
@@ -46,7 +47,7 @@ function isFreeFor(movers: Mover[], me: Mover): (node: number) => boolean {
   return (node) => {
     if (cost[node] === 0) return false;
     const { x, z } = pointOf(node);
-    return movers.every((it) => it === me || (it.x - x) ** 2 + (it.z - z) ** 2 > (me.radius + it.radius) ** 2);
+    return movers.every((it) => it === me || exact.square(it.x - x) + exact.square(it.z - z) > exact.square(me.radius + it.radius));
   };
 }
 
@@ -76,7 +77,7 @@ export function rescue(scene: Scene, me: Mover): boolean {
     if (room >= me.wall) return false;
     const way = findWayOut(scene, me, isFreeFor(scene.movers, me), false);
     const end = way && { x: way.at(-2) as number, z: way.at(-1) as number };
-    if (end && Math.hypot(end.x - me.x, end.z - me.z) < ONE_STEP) {
+    if (end && exact.length(end.x - me.x, end.z - me.z) < ONE_STEP) {
       if (walk.there) walk.post = { ...end, heading: walk.post?.heading ?? null };
       return true;
     }
@@ -107,7 +108,7 @@ export function leadOut(scene: Scene, me: Mover, suits: (node: number) => boolea
 export function keepComingOut(scene: Scene, me: Mover): void {
   const { watch, out } = me.walk as Walk;
   if (!out || !watch) return;
-  const gotOn = Math.hypot(me.x - watch.x, me.z - watch.z) > GETS_ON;
+  const gotOn = exact.length(me.x - watch.x, me.z - watch.z) > GETS_ON;
   if (gotOn && watch.ticks <= GOES_THROUGH) Object.assign(watch, { x: me.x, z: me.z, ticks: 0 });
   else watch.ticks++;
   if (watch.ticks === OTHER_WAY) leadOut(scene, me, isFreeFor(scene.movers, me));

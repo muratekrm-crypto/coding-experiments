@@ -3,6 +3,7 @@
  * place to all others, the nearest place that suits. Prices are whole numbers, so the queue is a ring of lists and
  * a search is the same on every machine.
  */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { COST, type Ways } from './floor';
 import { COLUMNS, POINTS, ROWS, STEP, TOWN, columnOf, rowOf } from './grid';
@@ -73,7 +74,7 @@ function wayTo(goal: number): Way | null {
  * leads where this walker does not fit.
  */
 export function priceOfLine({ cost }: Ways, a: Point, b: Point): number {
-  const length = Math.sqrt((b.x - a.x) ** 2 + (b.z - a.z) ** 2);
+  const length = exact.length(b.x - a.x, b.z - a.z);
   const parts = Math.max(1, Math.ceil(length / (STEP / 2)));
   let sum = 0;
   let last = NOWHERE;
@@ -192,7 +193,7 @@ export function stepOn(ways: Ways, { x, z }: Point, reach = 0.6): number {
     for (let i = i0; i <= i1; i++) {
       const node = j * COLUMNS + i;
       if (ways.cost[node] === 0) continue;
-      const distance = (TOWN.x[0] + i * STEP - x) ** 2 + (TOWN.z[0] + j * STEP - z) ** 2;
+      const distance = exact.square(TOWN.x[0] + i * STEP - x) + exact.square(TOWN.z[0] + j * STEP - z);
       if (distance < nearest) [best, nearest] = [node, distance];
     }
   }

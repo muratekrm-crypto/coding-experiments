@@ -2,6 +2,7 @@
  * What legs can do: start and stop within a step or two, turn no faster than a person, walk only where the feet
  * point. Whatever the others decide, this never moves anybody into a wall, a shelf or another person.
  */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { turnBetween } from '../../shared/heading';
 import { awayFromWalls, footOf, roomAt, roomNear, type Floor } from './floor';
@@ -38,7 +39,7 @@ export function walk(me: Mover, floor: Floor): void {
   const squeezes = (me.tight !== -1 || me.gap) && !me.wide;
   let speed = me.speed;
   let wanted = me.go;
-  const target = me.go > 0.02 ? Math.atan2(me.gx, me.gz) : me.want > 0.02 ? Math.atan2(me.dx, me.dz) : me.course;
+  const target = me.go > 0.02 ? exact.atan2(me.gx, me.gz) : me.want > 0.02 ? exact.atan2(me.dx, me.dz) : me.course;
   // After small steps the way of the feet and the way of the body are not the same.
   if (speed < 0.1) me.course = me.heading - legs.twist;
   let error = turnBetween(me.course, target);
@@ -51,7 +52,7 @@ export function walk(me: Mover, floor: Floor): void {
   }
   const isPivot = Math.abs(error) > (body.gait === 'turn' ? PIVOT * 0.5 : PIVOT) && speed < 0.35;
   if (isPivot) wanted = 0;
-  else wanted *= Math.max(0.25, Math.cos(Math.min(1.4, Math.max(0, Math.abs(error) - 0.25))));
+  else wanted *= Math.max(0.25, exact.cos(Math.min(1.4, Math.max(0, Math.abs(error) - 0.25))));
   if (squeezes) wanted = Math.min(wanted, SQUEEZE);
   speed = wanted > speed ? Math.min(wanted, speed + SPEED_UP * DT) : Math.max(wanted, speed - SLOW_DOWN * DT);
 
@@ -71,7 +72,7 @@ export function walk(me: Mover, floor: Floor): void {
 
   const middle = (before + me.course) / 2;
   const apart = stepApart(me);
-  const moved = move(me, Math.sin(middle) * speed * DT + apart.x, Math.cos(middle) * speed * DT + apart.z, floor);
+  const moved = move(me, exact.sin(middle) * speed * DT + apart.x, exact.cos(middle) * speed * DT + apart.z, floor);
   me.speed = moved / DT;
   if (Math.abs(legs.twist) > 0.25) body.gait = 'squeeze';
   else if (Math.abs(behind) > 0.34 && me.speed > 0.03) body.gait = 'shuffle';
@@ -105,7 +106,7 @@ export function shuffle(
   const isMoving = Math.sqrt(vx * vx + vz * vz) > 0.005 || apart.x !== 0 || apart.z !== 0;
   const moved = isMoving ? move(me, vx * DT + apart.x, vz * DT + apart.z, floor) / DT : 0;
   me.speed = moved < 0.005 ? 0 : moved;
-  me.course = me.speed > 0.03 ? Math.atan2(me.vx, me.vz) : me.heading;
+  me.course = me.speed > 0.03 ? exact.atan2(me.vx, me.vz) : me.heading;
   body.gait = me.speed > 0.03 ? 'shuffle' : Math.abs(legs.spin) > 0.15 ? 'turn' : 'stand';
   return rests && me.speed < 0.03 && Math.abs(error) < 0.12;
 }
@@ -119,13 +120,13 @@ function sidestep(me: Mover, floor: Floor, squeezes: boolean): void {
   const vx = me.vx + (me.gx * fast - me.vx) * part;
   const vz = me.vz + (me.gz * fast - me.vz) * part;
   const twist = squeezes ? SIDEWAYS * (me.tightSide || 1) : 0;
-  const error = turnBetween(me.heading, Math.atan2(me.dx, me.dz) + twist);
+  const error = turnBetween(me.heading, exact.atan2(me.dx, me.dz) + twist);
   spin(legs, Math.abs(error) < 0.3 ? 0 : error, TURN_WALKING);
   turnBody(me, legs, me.heading + legs.spin * DT, floor);
   // Goes on from here with the shoulders as they are.
-  legs.twist = squeezes ? Math.max(-SIDEWAYS, Math.min(SIDEWAYS, turnBetween(Math.atan2(me.dx, me.dz), me.heading))) : 0;
+  legs.twist = squeezes ? Math.max(-SIDEWAYS, Math.min(SIDEWAYS, turnBetween(exact.atan2(me.dx, me.dz), me.heading))) : 0;
   me.speed = move(me, vx * DT, vz * DT, floor) / DT;
-  me.course = me.speed > 0.03 ? Math.atan2(me.vx, me.vz) : me.heading;
+  me.course = me.speed > 0.03 ? exact.atan2(me.vx, me.vz) : me.heading;
   body.gait = me.speed > 0.03 ? 'shuffle' : Math.abs(legs.spin) > 0.15 ? 'turn' : 'stand';
 }
 
@@ -146,7 +147,7 @@ export function climb(me: Mover, x: number, z: number, isLast: boolean, floor: F
   const vz = me.vz + ((dz / distance) * fast - me.vz) * part;
   legs.twist = 0;
   // For a step or two one does not turn round.
-  spin(legs, distance < 0.5 && isLast ? 0 : turnBetween(me.heading, Math.atan2(dx, dz)), TURN_STANDING);
+  spin(legs, distance < 0.5 && isLast ? 0 : turnBetween(me.heading, exact.atan2(dx, dz)), TURN_STANDING);
   turnBody(me, legs, me.heading + legs.spin * DT, floor);
   const { wall, near } = me;
   me.wall = -Infinity;
@@ -154,14 +155,14 @@ export function climb(me: Mover, x: number, z: number, isLast: boolean, floor: F
   me.speed = move(me, vx * DT, vz * DT, floor) / DT;
   me.wall = wall;
   me.near = near;
-  me.course = me.speed > 0.03 ? Math.atan2(me.vx, me.vz) : me.heading;
+  me.course = me.speed > 0.03 ? exact.atan2(me.vx, me.vz) : me.heading;
   body.gait = me.speed <= 0.03 ? 'stand' : Math.abs(turnBetween(me.heading, me.course)) < 0.35 ? 'walk' : 'shuffle';
   return false;
 }
 
 /** How much of the way to another speed and direction one gets if they change by `most` at once. */
 function shareOfChange(me: Mover, vx: number, vz: number, most: number): number {
-  const change = Math.sqrt((vx - me.vx) ** 2 + (vz - me.vz) ** 2);
+  const change = exact.length(vx - me.vx, vz - me.vz);
   return change > most ? most / change : 1;
 }
 
@@ -171,7 +172,7 @@ function turnBody(me: Mover, legs: { spin: number }, heading: number, floor: Flo
   face(me, heading);
   for (const it of me.near) {
     if (!me.wide && !it.wide) continue;
-    const distance = Math.sqrt((it.x - me.x) ** 2 + (it.z - me.z) ** 2);
+    const distance = exact.length(it.x - me.x, it.z - me.z);
     if (distance > me.radius + it.radius) continue;
     const least = closest(me, it);
     if (least - distance < PRESSES) continue;

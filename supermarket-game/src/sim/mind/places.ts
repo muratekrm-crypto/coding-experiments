@@ -4,6 +4,7 @@
  */
 import { doorway, lightWords } from '../../data/attention';
 import { searching } from '../../data/minds';
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { lightAt } from '../look/light';
 import type { World } from '../look/heights';
@@ -25,7 +26,7 @@ const nuisances: Nuisance[] = [{ key: 'dark', metres: searching.dark, isAt: (wor
 
 /** Metres of way that everything unpleasant about a place is worth. */
 export function dislikeOf(world: World, place: Point): number {
-  const inTheDoor = world.derived.walkGrid.doors.some(({ id, x, z }) => isStreetDoor(id) && Math.hypot(x - place.x, z - place.z) < doorway.metres);
+  const inTheDoor = world.derived.walkGrid.doors.some(({ id, x, z }) => isStreetDoor(id) && exact.length(x - place.x, z - place.z) < doorway.metres);
   return nuisances.reduce((sum, { metres, isAt }) => sum + (isAt(world, place) ? metres : 0), inTheDoor ? doorway.stops : 0);
 }
 

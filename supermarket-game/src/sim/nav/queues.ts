@@ -1,4 +1,5 @@
 /** Standing in line: who comes last stands last, and when the first one leaves the others close up one by one. */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { turnBetween } from '../../shared/heading';
 import { range } from '../../shared/rng';
@@ -104,14 +105,14 @@ function isFrontFree({ movers, tick }: Scene, me: Mover, { points, facing }: Lin
     if (it === me || !it.walk || it.inLine >= 0 || it.walk.there || tick - it.walk.trouble.begin > GOES_ANYWAY) return true;
     const onWheels = it.wide || me.wide;
     if (!onWheels && (it.speed > WALKS || Math.abs(turnBetween(it.heading, facing)) > Math.PI / 2)) return true;
-    return Math.hypot(it.x - front.x, it.z - front.z) > me.radius + it.radius + (onWheels ? LEAVES.wide : LEAVES.slim);
+    return exact.length(it.x - front.x, it.z - front.z) > me.radius + it.radius + (onWheels ? LEAVES.wide : LEAVES.slim);
   });
 }
 
 /** Metres behind the front for somebody who stands behind another one in line. */
 function behind(line: Line, far: number, before: Mover, me: Mover, gap: number): number {
   const post = before.walk?.post ?? before;
-  const late = Math.hypot(post.x - before.x, post.z - before.z);
+  const late = exact.length(post.x - before.x, post.z - before.z);
   const next = far + (late > 0.08 ? late : 0) + before.radius + me.radius + gap;
   // The second place is marked: nobody stands between it and the one who pays.
   return Math.max(next, line.far[1] as number);
@@ -168,7 +169,7 @@ export function openLine({ walking, tick, state, floor }: Scene, me: Mover): voi
 /** Joins the queue when close to its end. */
 export function joinQueue(scene: Scene, me: Mover, piece: number): boolean {
   const end = endOfQueue(scene, me, piece);
-  if (!end || end.isFull || Math.hypot(end.post.x - me.x, end.post.z - me.z) > JOINS) return false;
+  if (!end || end.isFull || exact.length(end.post.x - me.x, end.post.z - me.z) > JOINS) return false;
   const { c, walking } = scene;
   const queue = (walking.queues[piece] ??= { line: [] });
   queue.line.push({ id: me.id, far: end.far, gap: range(c.rng('queue'), ...GAP), opens: 0, told: 2 });

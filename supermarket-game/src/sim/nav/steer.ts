@@ -2,6 +2,7 @@
  * How somebody on the way deals with others: looks a few seconds ahead, prefers a small detour to the right over
  * stopping, stopping over pushing, and does not change its mind without need.
  */
+import * as exact from '../../shared/exact';
 import { roomNear, type Floor } from './floor';
 import { abreast, type Mover } from './mover';
 import { freeTowards } from './route';
@@ -27,8 +28,8 @@ const STEP_OUT = 0.4;
 /** Directions to try, in radians from the wanted one: to the right first. */
 const TURNS = [0, -0.2, 0.2, -0.42, 0.42, -0.7, 0.7, -1.05, 1.05, -1.45, 1.45];
 const PACES = [1, 0.65, 0.35];
-const COS = TURNS.map(Math.cos);
-const SIN = TURNS.map(Math.sin);
+const COS = TURNS.map(exact.cos);
+const SIN = TURNS.map(exact.sin);
 
 /** One person who matters now, seen from the one who chooses. */
 interface Other {
@@ -81,8 +82,8 @@ export function steer(me: Mover, floor: Floor, stuck: number): void {
         const speed = me.want * part;
         const vx = ux * speed;
         const vz = uz * speed;
-        let price = ((vx - me.dx * me.want) ** 2 + (vz - me.dz * me.want) ** 2) / (pace * pace);
-        price += (0.22 * ((vx - me.vx) ** 2 + (vz - me.vz) ** 2)) / (pace * pace);
+        let price = (exact.square(vx - me.dx * me.want) + exact.square(vz - me.dz * me.want)) / (pace * pace);
+        price += (0.22 * (exact.square(vx - me.vx) + exact.square(vz - me.vz))) / (pace * pace);
         if (oncoming && (TURNS[t] as number) > 0) price += 0.12;
         if (price >= least) continue;
         price += priceOf(me, ux, uz, speed, count, floor);
@@ -194,7 +195,7 @@ function lookAround(me: Mover, floor: Floor): number {
 function isBeyondTheEnd(me: Mover, it: Mover, x: number, z: number): boolean {
   const part = Math.min(1, Math.max(0, (x * me.ex + z * me.ez) / Math.max(1e-6, me.ex * me.ex + me.ez * me.ez)));
   const least = me.radius + it.radius - 0.04;
-  return (x - me.ex * part) ** 2 + (z - me.ez * part) ** 2 > least * least;
+  return exact.square(x - me.ex * part) + exact.square(z - me.ez * part) > least * least;
 }
 
 /** Something solid stands between the two. */
@@ -303,7 +304,7 @@ function squeezeBy(me: Mover, { x, z, meets, passes, mover }: Other, floor: Floo
 
 /** Free metres in front of somebody who is so far ahead and beside; `least` beside one is past. */
 function gapTo(me: Mover, it: Mover, forwards: number, beside: number, least: number): number {
-  return Math.max(0, forwards - (me.radius + it.radius) * Math.sqrt(Math.max(0, 1 - (beside / least) ** 2)) - 0.02);
+  return Math.max(0, forwards - (me.radius + it.radius) * Math.sqrt(Math.max(0, 1 - exact.square(beside / least))) - 0.02);
 }
 
 /** Never faster than one can stop behind whoever is right in front. */

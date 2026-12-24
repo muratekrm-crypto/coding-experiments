@@ -5,6 +5,7 @@ import { departments, furniture, lines, products, rooms, walls } from '../../src
 import { openingArea } from '../../src/data/plot';
 import type { FurnitureKind, ProductId, RoomId } from '../../src/data/types';
 import { weekdayOf } from '../../src/shared/calendar';
+import * as exact from '../../src/shared/exact';
 import { CELL, footprint, overlaps, rotate, snap, type Placed, type Rect, type Turn } from '../../src/shared/grid';
 import { chance, int, pick, shuffle } from '../../src/shared/rng';
 import { lightAt } from '../../src/sim/look/light';
@@ -15,7 +16,7 @@ import { cartonCostOf, previewOrder } from '../../src/sim/state/orders';
 import { statsOf, stockFigures, type StockFigures } from '../../src/sim/state/stats';
 import { hangs, whyNotHere } from '../../src/sim/systems/placing';
 import { priceOfFurniture, whyNotThisRoom } from '../../src/sim/systems/shop';
-import type { Job } from './body';
+import { routeTo, type Job } from './body';
 import type { Keeper } from './keeper';
 import { CROWDED, FLAT } from './offers';
 import { contentOf } from './places';
@@ -37,6 +38,8 @@ export interface Wish {
 const SLOTS_EACH = 2.2;
 /** Metres of floor before a shelf that stay free, so that two prams can pass. */
 const AISLE = 1.5;
+/** Inside, in front of the door to the street. */
+const DOOR = { x: 6.5, z: -1.1 };
 
 export function atDesk(keeper: Keeper): Desk {
   const { body, character } = keeper;
@@ -242,19 +245,19 @@ export function atDesk(keeper: Keeper): Desk {
 
     const lying = Object.values(state.shop.cartons).filter(({ at }) => at.where === 'floor').length;
     if (lying > 6) {
-      const inBack = () => placesFor('storage_rack', (at, room) => (state.shop.rooms[room]?.use === 'storage' && Math.hypot(at.x - 1, at.z + 7.4) > 1.4 ? 1 : 0))[0];
+      const inBack = () => placesFor('storage_rack', (at, room) => (state.shop.rooms[room]?.use === 'storage' && exact.length(at.x - 1, at.z + 7.4) > 1.4 ? 1 : 0))[0];
       if (inBack()) yield { what: 'Storage rack', cents: centsOf('storage_rack'), buy: () => buyAt('storage_rack', inBack()) };
     }
 
     const flat = Object.values(state.orders.last).reduce((sum, cartons) => sum + cartons, 0);
     if (character.places !== 'anywhere' && flat >= FLAT && !Object.values(state.shop.furniture).some(({ kind }) => furniture.get(kind).cards)) {
-      const inBack = () => placesFor('cardboard_cage', (at, room) => (state.shop.rooms[room]?.use === 'storage' && Math.hypot(at.x - 1, at.z + 7.4) > 1.4 && at.x < 5 ? 1 : 0))[0];
+      const inBack = () => placesFor('cardboard_cage', (at, room) => (state.shop.rooms[room]?.use === 'storage' && exact.length(at.x - 1, at.z + 7.4) > 1.4 && at.x < 5 ? 1 : 0))[0];
       if (inBack()) yield { what: 'Cardboard cage', cents: centsOf('cardboard_cage'), buy: () => buyAt('cardboard_cage', inBack()) };
     }
 
     const corner = character.places === 'anywhere' ? null : darkestCorner(world);
     if (corner && corner.light < (character.places === 'plan' ? 0.5 : lightWords.dark)) {
-      const above = () => placesFor('pendant_lamp', (at) => { const far = Math.hypot(at.x - corner.x, at.z - corner.z); return far < 1.3 ? 2 - far : 0; })[0];
+      const above = () => placesFor('pendant_lamp', (at) => { const far = exact.length(at.x - corner.x, at.z - corner.z); return far < 1.3 ? 2 - far : 0; })[0];
       if (above() && lightAt(world, corner) < 0.7) yield { what: 'Pendant lamp', cents: centsOf('pendant_lamp'), buy: () => buyAt('pendant_lamp', above()) };
     }
 
@@ -270,7 +273,11 @@ export function atDesk(keeper: Keeper): Desk {
       const nice = furniture.all.filter(({ stands, id }) => stands !== 'wall' && centsOf(id) < free()).map(({ id }) => id);
       const kind = nice.length > 0 ? pick(dice, nice) : null;
       const [at] = kind ? placesFor(kind, () => pickAny() + 0.01) : [];
-      if (kind && at) yield* buyAt(kind, at);
+      if (kind && at && (yield* buyAt(kind, at))) {
+        // Whoever has blocked their own way to the door with it notices that, and gives it back.
+        const piece = Object.keys(world.state.shop.furniture).at(-1);
+        if (!routeTo(world, world.state.player, DOOR)) act({ type: 'furniture.sell', piece: Number(piece) });
+      }
     }
     keeper.goal = null;
     // One thing after the other: what was bought changes what is wished for.

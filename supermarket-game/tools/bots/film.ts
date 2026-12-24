@@ -1,5 +1,6 @@
 /** Days that are played in Node and shown in the page: every command with its tick, and the moments worth a picture. */
-import type { Command, SimEvent } from '../../src/sim/types';
+import * as exact from '../../src/shared/exact';
+import type { Command, CommandResult, ReasonCode, Sim, SimEvent } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
 import { servedAt } from '../../src/sim/state/tills';
 import type { CharacterId } from './characters';
@@ -14,14 +15,15 @@ const RUN_UP: Partial<Record<Moment, number>> = { unpack: 3, stock: 3, price: 2,
 
 export interface Film {
   game: { preset: string; seed: number };
-  /** Without the poses that nothing depends on. */
-  commands: [tick: number, command: Command][];
+  /** With the reason if the shop said no: a bot, like a player, tries things that do not work. */
+  commands: [tick: number, command: Command, refused?: ReasonCode][];
   /** The state a moment before, as text, and the number of the next command from there; `tick` is when it happens. */
   moments: { name: Moment; day: number; hour: number; at: number; tick: number; state: string }[];
   days: DayRecord[];
-  /** The tick at which it begins, and the states at any others. */
+  /** The tick at which it begins. */
   start: number;
-  stills(ticks: readonly number[]): string[];
+  /** The states at any ticks, once everything is done that is done in them. */
+  worldsAfter(ticks: readonly number[]): string[];
   /** Tick and state at the end, and after another minute of the open shop, for whoever goes on from a saved game. */
   end: { tick: number; state: string };
   later: { ticks: number; state: string };
@@ -29,9 +31,19 @@ export interface Film {
 }
 
 export function film({ who = 'average', seed = 3, preset = 'day1', days = 1 }: { who?: CharacterId; seed?: number; preset?: string; days?: number } = {}): Film {
-  const sim = startPreset(preset, { seed }, { record: true });
-  const recording = sim.recording;
+  const recorded = startPreset(preset, { seed }, { record: true });
+  const { recording } = recorded;
   if (!recording) throw new Error('Nothing is recorded');
+  /** By the number of the command. */
+  const refusals = new Map<number, ReasonCode>();
+  const sim: Sim = {
+    ...recorded,
+    do(command) {
+      const result: CommandResult = recorded.do(command as Command);
+      if (!result.ok) refusals.set(recording.commands.length - 1, result.reason);
+      return result as never;
+    },
+  };
   const before = recording.commands.length;
   const start = sim.state.tick;
   const keeper = hire(sim, who, seed, { writes: 3, leaves: 2 });
@@ -55,7 +67,7 @@ export function film({ who = 'average', seed = 3, preset = 'day1', days = 1 }: {
     if (phase === 'open' && time > 8.2 * 3600) mark('open');
     if (phase === 'evening') mark('close');
     if (isTrading && Object.values(sim.state.shoppers).filter(({ doing }) => doing !== 'comes' && doing !== 'leaves').length >= 2) mark('browse');
-    if (phase === 'evening' && seen.some(({ name }) => name === 'close') && Math.hypot(sim.state.player.x - 0.6, sim.state.player.z + 8) < 0.3) mark('sleep');
+    if (phase === 'evening' && seen.some(({ name }) => name === 'close') && exact.length(sim.state.player.x - 0.6, sim.state.player.z + 8) < 0.3) mark('sleep');
     const stage = Object.values(sim.state.tills).map((till) => servedAt(till)?.stage)[0];
     if (stage === 'cash') mark('cash');
     if (stage === 'laid') mark('card');
@@ -72,13 +84,16 @@ export function film({ who = 'average', seed = 3, preset = 'day1', days = 1 }: {
   }
   // The next morning: what was ordered has come.
   each([]);
-  const commands = recording.commands.slice(before);
+  const commands = recording.commands.slice(before).map(([tick, command], i): Film['commands'][number] => {
+    const refused = refusals.get(before + i);
+    return refused ? [tick, command, refused] : [tick, command];
+  });
   const end = { tick: sim.state.tick, state: JSON.stringify(sim.state) };
   sim.do({ type: 'shop.open' });
   for (let i = 0; i < 600; i++) sim.tick();
   const states = statesAt({ preset, seed }, commands, seen.map(({ name, tick }) => Math.max(0, tick - (RUN_UP[name] ?? 0))));
   const moments = seen.map((moment, i) => ({ ...moment, ...(states[i] as Still) }));
-  return { game: { preset, seed }, commands, moments, days: records, start, stills: (ticks) => statesAt({ preset, seed }, commands, ticks).map(({ state }) => state), end, later: { ticks: 600, state: JSON.stringify(sim.state) }, problems };
+  return { game: { preset, seed }, commands, moments, days: records, start, worldsAfter: (ticks) => statesAt({ preset, seed }, commands, ticks, true).map(({ state }) => state), end, later: { ticks: 600, state: JSON.stringify(sim.state) }, problems };
 }
 
 export interface Still {
@@ -87,16 +102,20 @@ export interface Still {
   at: number;
 }
 
-/** Plays the commands once more and takes the state at each of these ticks, before anything is done in them. */
-export function statesAt({ preset, seed }: Film['game'], commands: Film['commands'], ticks: readonly number[]): Still[] {
+/** Plays the commands once more and takes the state at each of these ticks, before anything is done in them, or after it. */
+export function statesAt({ preset, seed }: Film['game'], commands: Film['commands'], ticks: readonly number[], isAfter = false): Still[] {
   const sim = startPreset(preset, { seed });
   const stills = new Map<number, Still>();
   let next = 0;
+  const catchUp = () => {
+    for (; next < commands.length && (commands[next] as Film['commands'][number])[0] <= sim.state.tick; next++) sim.do((commands[next] as Film['commands'][number])[1]);
+  };
   for (const tick of [...new Set(ticks)].toSorted((a, b) => a - b)) {
     while (sim.state.tick < tick) {
-      for (; next < commands.length && (commands[next] as Film['commands'][number])[0] <= sim.state.tick; next++) sim.do((commands[next] as Film['commands'][number])[1]);
+      catchUp();
       sim.tick();
     }
+    if (isAfter) catchUp();
     stills.set(tick, { state: JSON.stringify(sim.state), at: next });
   }
   return ticks.map((tick) => stills.get(tick) as Still);

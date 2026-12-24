@@ -6,6 +6,7 @@
  */
 import type { KindId } from '../../src/data/kinds';
 import { HOUR } from '../../src/shared/calendar';
+import * as exact from '../../src/shared/exact';
 import { shelvesOf } from '../../src/sim/look/shelves';
 import { slotAt } from '../../src/sim/state/displays';
 import type { Body } from '../../src/sim/state/people';
@@ -124,15 +125,15 @@ export function sceneFrom(state: string, name: string, says: string, hour: numbe
 
 /** How well people stand for a camera: seen from the front rather than from behind, one beside the other, at work. */
 export function poseOf({ state }: Sim, { pos, look, fov = 58 }: Tripod, wide = 16 / 9): { count: number; score: number } {
-  const ahead = Math.atan2(look[0] - pos[0], look[2] - pos[2]);
-  const half = Math.atan(Math.tan((fov * Math.PI) / 360) * wide);
+  const ahead = exact.atan2(look[0] - pos[0], look[2] - pos[2]);
+  const half = exact.atan2(exact.sin((fov * Math.PI) / 360) * wide, exact.cos((fov * Math.PI) / 360));
   const seen = Object.values(state.bodies).flatMap((body) => {
     const [dx, dz] = [body.x - pos[0], body.z - pos[2]];
-    const far = Math.hypot(dx, dz);
-    const turn = Math.atan2(dx, dz) - ahead;
-    const side = Math.atan2(Math.sin(turn), Math.cos(turn));
+    const far = exact.length(dx, dz);
+    const turn = exact.atan2(dx, dz) - ahead;
+    const side = exact.atan2(exact.sin(turn), exact.cos(turn));
     if (Math.abs(side) > half + 0.3) return [];
-    return [{ body, far, side, width: 0.27 / far, front: Math.cos(body.heading - Math.atan2(-dx, -dz)) }];
+    return [{ body, far, side, width: 0.27 / far, front: exact.cos(body.heading - exact.atan2(-dx, -dz)) }];
   });
   const inside = seen.filter(({ side, far, width }) => Math.abs(side) < half - width && far < 7.5);
   // Half a person at the edge, or one right before the lens, spoils it.
@@ -192,7 +193,7 @@ function pourOut(): Movement {
   const slot = shelvesOf(sim).all.filter(({ kind, outX, y }) => kind === 'low_aisle_shelf' && outX > 0.9 && y > 0.75 && y < 1.2).find(({ place }) => slotAt(shop, place)?.count === 0);
   if (!top || !slot) throw new Error('No jam, or no room for it');
   const eye = 1.62;
-  const pose = { x: slot.x + 0.8, z: slot.z, heading: -Math.PI / 2, pitch: Math.atan2(slot.y - 0.02 - eye, 0.8) * 0.92, crouched: false };
+  const pose = { x: slot.x + 0.8, z: slot.z, heading: -Math.PI / 2, pitch: exact.atan2(slot.y - 0.02 - eye, 0.8) * 0.92, crouched: false };
   const act = (command: Command) => {
     const result = sim.do(command);
     if (!result.ok) throw new Error(`${command.type} is refused: ${result.reason}`);
@@ -260,6 +261,6 @@ export function faceOf(counter: Stage, turned = 0.1, aside = -0.3, hour = 10): S
   until(counter, 'she has turned to the light', () => Math.abs(counter.bodyOf(0)?.heading ?? 3) < turned);
   const { x, z, heading } = counter.bodyOf(0) as Body;
   const to = heading + aside;
-  const [px, pz] = [x + Math.sin(to) * 1.5, z + Math.cos(to) * 1.5];
+  const [px, pz] = [x + exact.sin(to) * 1.5, z + exact.cos(to) * 1.5];
   return sceneFrom(counter.before(LEAD), '4-face', 'Greet Halloran at the counter, from 1.5 m', hour, { pos: [px, 1.55, pz], look: [x, 1.49, z], fov: 31 }, { x: px, z: pz, heading: to + Math.PI, pitch: 1.3 });
 }

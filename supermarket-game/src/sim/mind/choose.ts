@@ -3,6 +3,7 @@ import { kinds } from '../../data/kinds';
 import { choice } from '../../data/minds';
 import { products } from '../../data/index';
 import type { GroupId, ProductId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import { inSightFrom } from '../look/look';
 import type { World } from '../look/heights';
 import { faceOf, type Shelf } from '../look/shelves';
@@ -38,11 +39,11 @@ export function offersNear(world: World, shopper: Shopper, body: Body, group: Gr
   const nearest = new Map<ProductId, { shelf: Shelf; metres: number }>();
   for (const { shelves } of inSightFrom(world, body, body.eye)) {
     for (const shelf of shelves) {
-      if (Math.hypot(shelf.x - body.x, shelf.z - body.z) > choice.within) continue;
+      if (exact.length(shelf.x - body.x, shelf.z - body.z) > choice.within) continue;
       const product = faceOf(world, shelf)?.product;
       if (product === undefined || products.get(product).group !== group || (only !== null && product !== only)) continue;
       // They take it from where they saw it, or from where it is easiest to get at.
-      const metres = shelf.place.id === first?.slot ? 0 : Math.hypot(shelf.x - body.x, shelf.z - body.z, shelf.y - HAND);
+      const metres = shelf.place.id === first?.slot ? 0 : exact.length3(shelf.x - body.x, shelf.y - HAND, shelf.z - body.z);
       const known = nearest.get(product);
       if (!known || metres < known.metres) nearest.set(product, { shelf, metres });
     }

@@ -4,6 +4,7 @@
  * given up so that the mind thinks of something else, and in the end they are led there, over whatever is in between.
  * It has nothing to do as long as the rest works, and it counts how often it had to: `walking.helped`.
  */
+import * as exact from '../../shared/exact';
 import type { FailReason, Goal, Help, Watch } from '../state/walking';
 import type { WorldState } from '../types';
 import { placeFor } from './ask';
@@ -33,7 +34,7 @@ export type Reason = 'line' | 'taken' | 'aside' | 'gesture' | 'people';
 
 function slowerAmong({ near, x, z, radius }: Mover): number {
   let count = 0;
-  for (const it of near) if ((it.x - x) ** 2 + (it.z - z) ** 2 < (radius + it.radius + CLOSE) ** 2) count++;
+  for (const it of near) if (exact.square(it.x - x) + exact.square(it.z - z) < exact.square(radius + it.radius + CLOSE)) count++;
   return SLOWER[Math.min(count, 2) as 0 | 1 | 2];
 }
 
@@ -51,7 +52,7 @@ export function reasonOf({ walking, bodies, tick }: WorldState, id: number): Rea
   const { goal, post } = walk;
   if (goal?.to === 'queue' && post) {
     const place = walking.queues[goal.piece]?.line.findIndex((one) => one.id === id) ?? -1;
-    if (place >= 0 && Math.hypot(post.x - body.x, post.z - body.z) < (place === 0 ? IN_LINE.first : IN_LINE.others)) return 'line';
+    if (place >= 0 && exact.length(post.x - body.x, post.z - body.z) < (place === 0 ? IN_LINE.first : IN_LINE.others)) return 'line';
   }
   return waitsForNothing({ bodies }, id) ? null : 'people';
 }
@@ -90,7 +91,7 @@ export function keepWatch(scene: Scene, giveUp: (me: Mover) => void): void {
     const since = tick - watch.last;
     watch.last = tick;
     const again = isHopeless(watch, walk.goal);
-    if ((since > PAUSE && !again) || (me.x - watch.x) ** 2 + (me.z - watch.z) ** 2 > GETS_ON * GETS_ON) {
+    if ((since > PAUSE && !again) || exact.square(me.x - watch.x) + exact.square(me.z - watch.z) > GETS_ON * GETS_ON) {
       Object.assign(watch, { x: me.x, z: me.z, ticks: 0, step: 0, failed: null });
       continue;
     }
@@ -132,7 +133,7 @@ function leadThere(scene: Scene, me: Mover): void {
   const goal = place && footOf(floor, ways, place, me.wall) >= 0 ? place : null;
   const suits = (node: number) => {
     const { x, z } = pointOf(node);
-    return isFree(node) && (goal ? Math.hypot(goal.x - x, goal.z - z) < NEAR : floor.grid.ground[node] === GROUND.pavement);
+    return isFree(node) && (goal ? exact.length(goal.x - x, goal.z - z) < NEAR : floor.grid.ground[node] === GROUND.pavement);
   };
   walk.watch.ticks = 0;
   leadOut(scene, me, suits);

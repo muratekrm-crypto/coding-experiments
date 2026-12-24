@@ -1,4 +1,5 @@
 /** What stops the player, for the few square metres around them: walls, furniture and cartons, as boxes on the floor. */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { keep, type Floor } from '../../sim/nav/floor';
 import { TOWN, tileAt } from '../../sim/nav/grid';
@@ -110,7 +111,7 @@ export function nearestFree(floor: Floor, { x, z }: Point, far = 4): Point | nul
     const parts = Math.max(16, Math.ceil(ring * 40));
     for (let i = 0; i < parts; i++) {
       const turn = (i / parts) * Math.PI * 2;
-      const place = { x: x + Math.sin(turn) * ring, z: z + Math.cos(turn) * ring };
+      const place = { x: x + exact.sin(turn) * ring, z: z + exact.cos(turn) * ring };
       if (isFree(floor, place.x, place.z, RADIUS + 0.002)) return place;
     }
   }

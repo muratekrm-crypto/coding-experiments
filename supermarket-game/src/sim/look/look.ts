@@ -1,5 +1,6 @@
 /** One look round: what somebody has in sight from where they stand, and how much each thing draws the eye. */
 import { eyes as rules, height, nearness as nearRules } from '../../data/attention';
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { keep } from '../nav/floor';
 import { cellAt, heightsNow, lowestInSight, middleOf, type World } from './heights';
@@ -76,9 +77,9 @@ type See = (shelf: Shelf, face: Face | null, draw: number, near: number) => void
 export function lookRound(world: World, at: Point & { heading: number }, eyes: Eyes, see: See, searches = false): void {
   const { x, z, heading } = at;
   const lightOn = lightFactorsNow(world);
-  const [aheadX, aheadZ] = [Math.sin(heading), Math.cos(heading)];
+  const [aheadX, aheadZ] = [exact.sin(heading), exact.cos(heading)];
   const turn = searches ? rules.turns * RADIANS : 0;
-  const [turnCos, turnSin] = [Math.cos(turn), Math.sin(turn)];
+  const [turnCos, turnSin] = [exact.cos(turn), exact.sin(turn)];
   for (const { row, shelves } of inSightFrom(world, at, eyes.y)) {
     const faces = facesIn(world, row);
     for (const shelf of shelves) {

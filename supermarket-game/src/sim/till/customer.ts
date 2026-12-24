@@ -4,6 +4,7 @@ import { packages, products } from '../../data/index';
 import { tillRules } from '../../data/tills';
 import type { ProductId } from '../../data/types';
 import { choosePayment, fillPurse, payExactly, smallestChange, sorted, spareCoin, without, worthOf, type Piece as Money } from '../../shared/coins';
+import * as exact from '../../shared/exact';
 import { chance, int, range } from '../../shared/rng';
 import type { Body, GestureKind } from '../state/people';
 import type { Unit } from '../state/goods';
@@ -36,7 +37,7 @@ export type Outcome =
 const isAt = (body: Body | undefined, piece: Piece, point: 'customer' | 'queue', reach: number = tillRules.reach.customer) => {
   if (!body) return false;
   const { x, z } = standAt(piece, point);
-  return Math.hypot(body.x - x, body.z - z) <= reach;
+  return exact.length(body.x - x, body.z - z) <= reach;
 };
 
 const reachesTray = (body: Body, piece: Piece) =>
@@ -330,10 +331,10 @@ export function takeChange(c: SimContext, piece: Piece, till: TillState, visit: 
   body.purse = sorted([...purse, ...given]);
   let [returned, instead]: [Money[], Money[]] = [[], []];
   if (over > 0 && payer.honest) {
-    const exact = payExactly(body.purse, over);
+    const counted = payExactly(body.purse, over);
     // Without the right pieces they give all of it back and get what they should have got.
-    returned = exact ?? [...given];
-    if (!exact) instead = smallestChange(due);
+    returned = counted ?? [...given];
+    if (!counted) instead = smallestChange(due);
     body.purse = sorted([...(without(body.purse, returned) as Money[]), ...instead]);
   }
   if (over > 0) makeMistake(c, till, visit, payer.honest ? 'over' : 'over_kept', { cents: over, by });

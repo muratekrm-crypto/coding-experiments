@@ -16,8 +16,10 @@ describe('a day in the page', () => {
   it('says where two worlds part', () => {
     expect(firstDifference({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })).toBeNull();
     expect(firstDifference({ a: [1, { b: 2 }] }, { a: [1, { b: 3 }] })).toBe('a.1.b is 2, not 3');
-    expect(firstDifference({ x: 1 }, { x: 1 + 1e-9 }, 1e-6)).toBeNull();
-    expect(firstDifference({ x: 1 }, { x: 1, y: 2 }, 1e-6)).toBe('y is undefined, not 2');
+    expect(firstDifference({ x: 1 }, { x: 1, y: 2 })).toBe('y is undefined, not 2');
+  });
+  it('is strict about the last digit', () => {
+    expect(firstDifference({ x: 0.3 }, { x: 0.1 + 0.2 })).toBe('x is 0.3, not 0.30000000000000004');
   });
 });
 
@@ -41,7 +43,8 @@ describe('accepting', () => {
   it('runs what fits the changed files', () => {
     const names = (changed) => fitting(steps, changed).map(({ name }) => name);
     expect(names(['docs/plan.md'])).toEqual(['types', 'lint', 'tests', 'publish']);
-    expect(names(['src/sim/kernel.ts'])).toEqual(['types', 'lint', 'tests', 'publish', 'day', 'bots']);
+    expect(names(['src/sim/kernel.ts'])).toEqual(['types', 'lint', 'tests', 'publish', 'day', 'week2', 'bots']);
+    expect(names(['src/shared/exact.ts'])).toEqual(['types', 'lint', 'tests', 'publish', 'day', 'week2', 'bots']);
     expect(names(['src/render/view.ts'])).toEqual(['types', 'lint', 'tests', 'publish', 'render', 'goods']);
     expect(names(null)).toHaveLength(steps.length);
   });

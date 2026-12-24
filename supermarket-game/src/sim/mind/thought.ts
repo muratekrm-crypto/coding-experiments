@@ -2,6 +2,7 @@
 import { whims, seconds } from '../../data/minds';
 import { groups, products } from '../../data/index';
 import type { ProductId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import { shelvesOf, type Shelf } from '../look/shelves';
 import type { Body } from '../state/people';
 import { fairPriceOf, priceOf } from '../state/prices';
@@ -78,7 +79,7 @@ export function decide(c: SimContext, shopper: Shopper, body: Body): void {
 /** Off the list: is it worth the way and the money? Once the closing bell has rung nothing is. */
 function isTempted({ state, derived }: SimContext, shopper: Shopper, body: Body, { slot, product, appetite, because }: Thought): boolean {
   const shelf = shelvesOf({ state, derived }).byId.get(slot);
-  if (state.clock.phase !== 'open' || !shelf || Math.hypot(shelf.x - body.x, shelf.z - body.z) > whims.way) return false;
+  if (state.clock.phase !== 'open' || !shelf || exact.length(shelf.x - body.x, shelf.z - body.z) > whims.way) return false;
   // Whoever is after one certain kind of tea does not take another one instead.
   if (openNeeds(shopper).some(({ group }) => group === products.get(product).group)) return false;
   const left = Math.min(shopper.treats - shopper.record.whims, shopper.money - spentBy(state, shopper));
@@ -88,5 +89,5 @@ function isTempted({ state, derived }: SimContext, shopper: Shopper, body: Body,
   const ratio = price / fairPriceOf(state, product);
   // Only a price that is higher than fair is worth a look at the tag, and a word. Whoever is not after it at a fair one walks on.
   if (ratio <= 1 && ratio > limitOf(shopper, group, because === null ? 'whim' : 'company')) return false;
-  return luckOf(shopper, `whim ${group}`) < Math.min(because === null ? whims.most : 1, whims.chance * appetite * whims.perTenth ** (10 * (1 - ratio)));
+  return luckOf(shopper, `whim ${group}`) < Math.min(because === null ? whims.most : 1, whims.chance * appetite * exact.pow(whims.perTenth, 10 * (1 - ratio)));
 }

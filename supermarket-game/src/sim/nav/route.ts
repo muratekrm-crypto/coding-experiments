@@ -2,6 +2,7 @@
  * Turns a way over the grid into a line one can walk: straight where nothing is in the way, round at corners, and on
  * the right-hand side of aisles and doors, so that two who meet have already made room for each other.
  */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { awayFromWalls, isOpenBetween, isWide, roomAt, roomNear, type Floor, type Ways } from './floor';
 import { GROUND, STEP, nodeAt, pointOf, type Door } from './grid';
@@ -64,7 +65,7 @@ function spread(line: Point[]): Point[] {
   const points: Point[] = [];
   for (let i = 0; i + 1 < line.length; i++) {
     const [a, b] = [line[i] as Point, line[i + 1] as Point];
-    const parts = Math.max(1, Math.round(Math.sqrt((b.x - a.x) ** 2 + (b.z - a.z) ** 2) / STEP));
+    const parts = Math.max(1, Math.round(exact.length(b.x - a.x, b.z - a.z) / STEP));
     for (let k = 0; k < parts; k++) points.push({ x: a.x + ((b.x - a.x) * k) / parts, z: a.z + ((b.z - a.z) * k) / parts });
   }
   points.push({ ...(line[line.length - 1] as Point) });
@@ -77,7 +78,7 @@ function keepRight(floor: Floor, points: Point[], radius: number): void {
   let shifts = new Float64Array(last + 1);
   const rights: Point[] = points.map((_, k) => {
     const [a, b] = [points[Math.max(0, k - 2)] as Point, points[Math.min(last, k + 2)] as Point];
-    const length = Math.max(1e-6, Math.sqrt((b.x - a.x) ** 2 + (b.z - a.z) ** 2));
+    const length = Math.max(1e-6, exact.length(b.x - a.x, b.z - a.z));
     return { x: -(b.z - a.z) / length, z: (b.x - a.x) / length };
   });
   for (let k = 1; k < last; k++) shifts[k] = shiftAt(floor, points[k] as Point, rights[k] as Point, radius);
@@ -131,8 +132,8 @@ function sideRoom(width: number, radius: number): number {
 /** With less room than this there may be something thinner than the grid is wide, such as the open leaf of a door. */
 const THIN = 0.15;
 
-/** Free metres to one side, up to the next solid thing or the kerb. Something very thin is only seen if one looks `exact`. */
-export function freeTowards(floor: Floor, { x, z }: Point, direction: Point, sign: 1 | -1, most = 2.5, exact = false): number {
+/** Free metres to one side, up to the next solid thing or the kerb. Something very thin is only seen if one looks `closely`. */
+export function freeTowards(floor: Floor, { x, z }: Point, direction: Point, sign: 1 | -1, most = 2.5, closely = false): number {
   const { ground } = floor.grid;
   const begin = ground[nodeAt(x, z)];
   let far = 0;
@@ -140,7 +141,7 @@ export function freeTowards(floor: Floor, { x, z }: Point, direction: Point, sig
     const px = x + direction.x * sign * far;
     const pz = z + direction.z * sign * far;
     let room = roomNear(floor, px, pz);
-    if (exact && room < THIN) room = roomAt(floor, px, pz);
+    if (closely && room < THIN) room = roomAt(floor, px, pz);
     if (room < 0.04) return Math.min(most, far + Math.max(0, room));
     if (begin !== GROUND.road && ground[nodeAt(px, pz)] === GROUND.road) return far;
     // Nothing is nearer than the room says, so it can be left out at once.

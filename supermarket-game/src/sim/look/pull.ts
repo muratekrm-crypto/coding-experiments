@@ -2,6 +2,7 @@
 import { arrivals } from '../../data/minds';
 import { products } from '../../data/index';
 import { wants } from '../../data/wants';
+import * as exact from '../../shared/exact';
 import type { World } from './heights';
 import { lookRound } from './look';
 import { atWindow, ourWindows } from './windows';
@@ -27,5 +28,5 @@ export function windowPull(world: World): number {
     });
     return sum + draws.toSorted((a, b) => b - a).slice(0, things).reduce((all, draw) => all + draw, 0);
   }, 0);
-  return least + (most - least) * (1 - Math.exp(-seen / places.length / enough));
+  return least + (most - least) * (1 - exact.exp(-seen / places.length / enough));
 }

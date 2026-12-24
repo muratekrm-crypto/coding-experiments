@@ -2,6 +2,7 @@
  * Taking turns where somebody stands in a narrow aisle: there is room for one to get past, not for two who meet
  * there. Whoever is nearer goes first, the other one waits a step before it, where the first one can get out.
  */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Walk } from '../state/walking';
 import { goAside } from './aside';
@@ -84,7 +85,7 @@ function isOnWayOf({ walk }: Mover, { x, z }: Point, apart: number): boolean {
   const last = Math.min(route.length / 2 - 1, at + COMES_OUT * 4);
   for (let i = at; i <= last; i += 1) {
     const point = onRoute(route, i);
-    if ((point.x - x) ** 2 + (point.z - z) ** 2 < apart * apart) return true;
+    if (exact.square(point.x - x) + exact.square(point.z - z) < apart * apart) return true;
   }
   return false;
 }
@@ -110,7 +111,7 @@ function passesOf(it: Mover): Pass[] {
   for (const who of it.near) {
     if (!who.walk || !who.going || who.rest <= ARRIVES || who.inLine >= 0) continue;
     // Too far away, wherever their way leads. Saves half the time.
-    if ((who.x - it.x) ** 2 + (who.z - it.z) ** 2 > (SEES + 1.5) ** 2) continue;
+    if (exact.square(who.x - it.x) + exact.square(who.z - it.z) > exact.square(SEES + 1.5)) continue;
     const pass = passOf(who, who.walk, it);
     if (pass) passes.push(pass);
   }
@@ -118,7 +119,7 @@ function passesOf(it: Mover): Pass[] {
 }
 
 function passOf(who: Mover, { route, at }: Walk, it: Mover): Pass | null {
-  const near = (who.radius + it.radius) ** 2;
+  const near = exact.square(who.radius + it.radius);
   const end = route.length / 2 - 1;
   const last = Math.min(end, at + SEES * 4);
   const part = at - Math.floor(at);
@@ -128,9 +129,9 @@ function passOf(who: Mover, { route, at }: Walk, it: Mover): Pass | null {
     const next = Math.min(k + 2, 2 * end);
     const x = i === at ? who.x : (route[k] as number) + ((route[next] as number) - (route[k] as number)) * part;
     const z = i === at ? who.z : (route[k + 1] as number) + ((route[next + 1] as number) - (route[k + 1] as number)) * part;
-    if ((x - it.x) ** 2 + (z - it.z) ** 2 >= near) continue;
+    if (exact.square(x - it.x) + exact.square(z - it.z) >= near) continue;
     const [a, b] = [onRoute(route, i - 1), onRoute(route, i + 2)];
-    const length = Math.max(1e-6, Math.hypot(b.x - a.x, b.z - a.z));
+    const length = Math.max(1e-6, exact.length(b.x - a.x, b.z - a.z));
     // Already past.
     const along = { x: (b.x - a.x) / length, z: (b.z - a.z) / length };
     return i === at && (it.x - who.x) * along.x + (it.z - who.z) * along.z < -0.1 ? null : { who, far: (i - at) / 4, ...along };

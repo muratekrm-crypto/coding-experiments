@@ -4,6 +4,7 @@ import { cartonPacking } from '../../data/fitting';
 import { furniture, products, rooms, street, walls } from '../../data/index';
 import type { ProductId } from '../../data/types';
 import { boxesOverlap, boxHolds, boxOf, cornersOf, type Box } from '../../shared/boxes';
+import * as exact from '../../shared/exact';
 import { isInside, type Point, type Rect } from '../../shared/grid';
 import { range, type Rng } from '../../shared/rng';
 import type { Hands } from '../state/people';
@@ -197,7 +198,7 @@ export function putEverythingDown(c: SimContext, by: number): void {
   if (hands.right?.kind === 'carton') {
     const carton = shop.cartons[hands.right.carton] as Carton;
     const around = [0.6, 1, 1.5, 2, 3].flatMap((far) =>
-      Array.from({ length: 12 }, (_, i) => ({ x: x + far * Math.sin((i * Math.PI) / 6), z: z + far * Math.cos((i * Math.PI) / 6) })),
+      Array.from({ length: 12 }, (_, i) => ({ x: x + far * exact.sin((i * Math.PI) / 6), z: z + far * exact.cos((i * Math.PI) / 6) })),
     );
     const { at, on } = findPlace(c.state, carton, spotsByHeight([...around, ...deliverySpots(shop)]), 0);
     carton.at = at;
@@ -378,7 +379,7 @@ function findCage(state: WorldState, id: number | undefined, by: number | undefi
   if (id !== undefined && all.length === 0) return 'not_found';
   const near = all
     .filter(({ piece: { x, z } }) => canReach(state, by, { x, y: 1, z }))
-    .map(({ piece, room }) => ({ piece: piece.id, free: room - (shop.cages[piece.id] ?? 0), far: Math.hypot(piece.x - at.x, piece.z - at.z) }))
+    .map(({ piece, room }) => ({ piece: piece.id, free: room - (shop.cages[piece.id] ?? 0), far: exact.length(piece.x - at.x, piece.z - at.z) }))
     .toSorted((a, b) => a.far - b.far);
   if (id !== undefined && near.length === 0) return 'out_of_reach';
   const cage = near.find(({ free }) => free > 0);

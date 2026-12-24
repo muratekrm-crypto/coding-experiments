@@ -2,6 +2,7 @@
  * Round people who stand on the way. Routes keep to the right and know little of them, so whoever comes near looks
  * on which side there is room, and walks through the middle of that gap instead.
  */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Walk } from '../state/walking';
 import { awayFromWalls, roomNear, type Floor } from './floor';
@@ -29,7 +30,7 @@ export function goRound(me: Mover, floor: Floor): void {
   let nearest = Infinity;
   for (const it of me.near) {
     if (it.going && it.speed > 0.15) continue;
-    const far = Math.hypot(it.x - me.x, it.z - me.z);
+    const far = exact.length(it.x - me.x, it.z - me.z);
     if (far > SEES + me.radius + it.radius || far >= nearest) continue;
     if (passBy(me, walk, it, floor)) nearest = far;
   }
@@ -43,7 +44,7 @@ function passBy(me: Mover, walk: Walk, it: Mover, floor: Floor): boolean {
   let there = -1;
   for (let i = Math.floor(at); i <= Math.min(last, at + SEES * 4); i++) {
     const { x, z } = onRoute(route, i);
-    const square = (it.x - x) ** 2 + (it.z - z) ** 2;
+    const square = exact.square(it.x - x) + exact.square(it.z - z);
     if (square >= closest) continue;
     closest = square;
     there = i;
@@ -51,10 +52,10 @@ function passBy(me: Mover, walk: Walk, it: Mover, floor: Floor): boolean {
   if (there < 0) return false;
   // The way ends before one is past.
   const end = onRoute(route, last);
-  if (last - there < 2 && Math.hypot(end.x - it.x, end.z - it.z) > near - 0.06) return false;
+  if (last - there < 2 && exact.length(end.x - it.x, end.z - it.z) > near - 0.06) return false;
 
   const [a, b] = [onRoute(route, there - 1.5), onRoute(route, there + 1.5)];
-  const length = Math.hypot(b.x - a.x, b.z - a.z);
+  const length = exact.length(b.x - a.x, b.z - a.z);
   if (length < 0.1) return false;
   const [x, z] = [(b.x - a.x) / length, (b.z - a.z) / length];
   // Already past.
@@ -115,7 +116,7 @@ export function isStraight(floor: Floor, me: Mover, to: Point, far: number): boo
 function narrowest(floor: Floor, from: Point, right: Point, sign: 1 | -1, most: number): number {
   let least = freeTowards(floor, from, right, sign, most, true);
   for (const turn of [-0.7, -0.35, 0.35, 0.7]) {
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const [cos, sin] = [exact.cos(turn), exact.sin(turn)];
     const side = { x: (right.x * cos - right.z * sin) * sign, z: (right.z * cos + right.x * sin) * sign };
     least = Math.min(least, freeTowards(floor, from, side, 1, most, true));
   }

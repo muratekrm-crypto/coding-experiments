@@ -1,6 +1,7 @@
 /** Somebody who keeps the shop: unpacks, fills shelves, opens, serves, refills, closes and goes to bed. The desk is in desk.ts. */
 import { furniture, rooms } from '../../src/data/index';
 import type { ProductId } from '../../src/data/types';
+import * as exact from '../../src/shared/exact';
 import { rotate, type Point } from '../../src/shared/grid';
 import { roundTo5 } from '../../src/shared/money';
 import { chance } from '../../src/shared/rng';
@@ -129,7 +130,7 @@ export function createKeeper(world: World, character: Character, seed: number): 
       return typeof landing === 'string' || (landing.on !== null && world.state.shop.cartons[landing.on]?.product !== carton.product && carton.count > 0) ? [] : [{ ...spot, y: landing.y, on: landing.on }];
     });
     const { x, z } = world.state.player;
-    for (const spot of free.toSorted((a, b) => Number(b.on !== null) - Number(a.on !== null) || Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).slice(0, 4)) {
+    for (const spot of free.toSorted((a, b) => Number(b.on !== null) - Number(a.on !== null) || exact.length(a.x - x, a.z - z) - exact.length(b.x - x, b.z - z)).slice(0, 4)) {
       if (!(yield* body.reach(spot, { x: 0, z: spot.out }))) continue;
       if (act({ type: 'carton.put', x: spot.x, z: spot.z, heading: 0 }).ok) {
         yield* body.wait(TAKES.put, true);
@@ -139,7 +140,7 @@ export function createKeeper(world: World, character: Character, seed: number): 
     // No room anywhere: in front of the feet, wherever that is.
     const here = world.state.player;
     for (let turn = 0; turn < 16; turn++) {
-      const at = { x: here.x + Math.sin(turn * 0.785) * (turn < 8 ? 0.7 : 1.1), z: here.z + Math.cos(turn * 0.785) * (turn < 8 ? 0.7 : 1.1) };
+      const at = { x: here.x + exact.sin(turn * 0.785) * (turn < 8 ? 0.7 : 1.1), z: here.z + exact.cos(turn * 0.785) * (turn < 8 ? 0.7 : 1.1) };
       if (typeof landingOf(world.state, carton, { ...at, heading: 0 }) !== 'string' && act({ type: 'carton.put', ...at, heading: 0 }).ok) return;
     }
     yield* body.goTo(KERB);
@@ -188,7 +189,8 @@ export function createKeeper(world: World, character: Character, seed: number): 
   function nextCarton(least: number): Carton | null {
     const byProduct = new Map<ProductId, Carton>();
     for (const carton of everyCarton()) {
-      if (!lies(carton) || carton.count === 0) continue;
+      // What stands under one that cannot be had cannot be had either.
+      if (!lies(carton) || !lies(topOf(carton)) || carton.count === 0) continue;
       const known = byProduct.get(carton.product);
       // An open one first, then one that lies on the pavement.
       const rank = ({ open: isOpen, at }: Carton) => (isOpen ? 2 : 0) + (at.where === 'pavement' ? 1 : 0);
@@ -213,7 +215,7 @@ export function createKeeper(world: World, character: Character, seed: number): 
     let did = false;
     const { x, z } = world.state.player;
     const untidy = shelvesOf(world).all.filter((shelf) => { const slot = contentOf(world, shelf); return slot !== null && slot.count > 0 && slot.pulled >= least; });
-    for (const shelf of untidy.toSorted((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z) || a.n - b.n)) {
+    for (const shelf of untidy.toSorted((a, b) => exact.length(a.x - x, a.z - z) - exact.length(b.x - x, b.z - z) || a.n - b.n)) {
       if (isTrading() && someoneWaits()) return did;
       if (carried() || !(yield* body.reach(shelf, outOf(shelf)))) continue;
       if (act({ type: 'slot.face', slot: shelf.place.id }).ok) did = true;

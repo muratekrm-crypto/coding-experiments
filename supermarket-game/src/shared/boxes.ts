@@ -1,4 +1,5 @@
 /** Rectangles on the floor that may be turned by any angle, such as cartons somebody has put down. */
+import * as exact from './exact';
 import type { Point, Rect } from './grid';
 
 export interface Box extends Point {
@@ -17,7 +18,7 @@ export function boxOf({ x, z }: Rect): Box {
 }
 
 export function cornersOf(box: Box): Point[] {
-  const [sin, cos] = [Math.sin(box.heading), Math.cos(box.heading)];
+  const [sin, cos] = [exact.sin(box.heading), exact.cos(box.heading)];
   return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i = 0, j = 0]) => {
     const [x, z] = [(i * box.w) / 2, (j * box.d) / 2];
     return { x: box.x + x * cos + z * sin, z: box.z - x * sin + z * cos };
@@ -26,7 +27,7 @@ export function cornersOf(box: Box): Point[] {
 
 /** A point of the world in the frame of the box. */
 function inFrameOf(box: Box, { x, z }: Point): Point {
-  const [sin, cos] = [Math.sin(box.heading), Math.cos(box.heading)];
+  const [sin, cos] = [exact.sin(box.heading), exact.cos(box.heading)];
   const [dx, dz] = [x - box.x, z - box.z];
   return { x: dx * cos - dz * sin, z: dx * sin + dz * cos };
 }
@@ -53,5 +54,5 @@ function isApart(box: Box, other: Box): boolean {
 
 export function boxTouchesCircle(box: Box, middle: Point, radius: number): boolean {
   const { x, z } = inFrameOf(box, middle);
-  return Math.hypot(Math.max(0, Math.abs(x) - box.w / 2), Math.max(0, Math.abs(z) - box.d / 2)) < radius - EPSILON;
+  return exact.length(Math.max(0, Math.abs(x) - box.w / 2), Math.max(0, Math.abs(z) - box.d / 2)) < radius - EPSILON;
 }

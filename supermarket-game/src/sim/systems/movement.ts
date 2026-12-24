@@ -1,4 +1,5 @@
 /** Everybody walks: to shelves, tills and doors, round each other, and out of the way. How, is in src/sim/nav. */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { turnBetween } from '../../shared/heading';
 import { besideThem, goRound, isStraight } from '../nav/around';
@@ -124,7 +125,7 @@ export function stopWalking(c: SimContext, id: number): void {
   const body = c.state.bodies[id];
   if (!walk || !body) return;
   const rest = (body.speed * body.speed) / (2 * SETTLE);
-  const post = { x: body.x + Math.sin(body.course) * rest, z: body.z + Math.cos(body.course) * rest, heading: null };
+  const post = { x: body.x + exact.sin(body.course) * rest, z: body.z + exact.cos(body.course) * rest, heading: null };
   Object.assign(walk, { goal: null, route: [], at: 0, there: true, second: false, aside: null, post });
 }
 
@@ -159,7 +160,7 @@ function enter(c: SimContext): Scene {
     // Further than anybody runs: the player was put there.
     if (vx * vx + vz * vz < 25) [me.vx, me.vz] = [vx, vz];
     face(me, player.heading);
-    me.speed = Math.hypot(me.vx, me.vz);
+    me.speed = exact.length(me.vx, me.vz);
     movers.push(me);
     byId.set(0, me);
   }
@@ -175,8 +176,8 @@ function enter(c: SimContext): Scene {
     face(me, body.heading);
     me.course = body.course;
     me.speed = body.speed;
-    me.vx = Math.sin(body.course) * body.speed;
-    me.vz = Math.cos(body.course) * body.speed;
+    me.vx = exact.sin(body.course) * body.speed;
+    me.vz = exact.cos(body.course) * body.speed;
     me.going = walk.route.length > 0;
     const { gesture } = body;
     me.still = walk.out !== null || (gesture !== null && gesture.duration !== null && ['reach', 'put', 'pay', 'kneel'].includes(gesture.kind));
@@ -208,7 +209,7 @@ function lookForWays(scene: Scene): void {
 /** Was moved from its place, or the place was moved, so far that a step or two do not bring it back. In line only if there is something in between. */
 function isAway({ floor }: Scene, me: Mover, { post }: Walk): boolean {
   if (!post) return false;
-  const far = Math.hypot(post.x - me.x, post.z - me.z);
+  const far = exact.length(post.x - me.x, post.z - me.z);
   return far > SHIFTED && (me.inLine < 0 || !isStraight(floor, me, post, far));
 }
 
@@ -220,7 +221,7 @@ function look(scene: Scene, me: Mover, walk: Walk): void {
     if (piece !== null) {
       const end = endOfQueue(scene, me, piece);
       if (!end) return fail(scene.c, me, goal, 'gone');
-      if (end.isFull && Math.hypot(end.post.x - me.x, end.post.z - me.z) < SEES_LINE) return fail(scene.c, me, goal, 'taken');
+      if (end.isFull && exact.length(end.post.x - me.x, end.post.z - me.z) < SEES_LINE) return fail(scene.c, me, goal, 'taken');
       walk.post = end.post;
     } else {
       const problem = choosePost(scene, me);
@@ -262,7 +263,7 @@ function follow(scene: Scene, me: Mover): void {
     const dz = (route[2 * i + 3] as number) - az;
     const square = Math.max(1e-9, dx * dx + dz * dz);
     const part = Math.min(1, Math.max(0, ((me.x - ax) * dx + (me.z - az) * dz) / square));
-    const distance = (ax + dx * part - me.x) ** 2 + (az + dz * part - me.z) ** 2 + 0.002 * (i - from);
+    const distance = exact.square(ax + dx * part - me.x) + exact.square(az + dz * part - me.z) + 0.002 * (i - from);
     if (distance < nearest) {
       nearest = distance;
       found = i + part;
@@ -288,7 +289,7 @@ function follow(scene: Scene, me: Mover): void {
 
   const here = onRoute(route, Math.min(found, last - 2));
   const next = onRoute(route, found + 2);
-  const step = Math.hypot(next.x - here.x, next.z - here.z);
+  const step = exact.length(next.x - here.x, next.z - here.z);
   me.tx = step > 0.05 ? (next.x - here.x) / step : me.ex / Math.max(1e-6, toEnd);
   me.tz = step > 0.05 ? (next.z - here.z) / step : me.ez / Math.max(1e-6, toEnd);
   const most = crossLine(scene, me);
@@ -296,16 +297,16 @@ function follow(scene: Scene, me: Mover): void {
 
   let ahead = found + (0.4 + 0.45 * me.speed) / 0.25;
   let aim = besideThem(me, ahead, scene.floor);
-  let length = Math.hypot(aim.x - me.x, aim.z - me.z);
+  let length = exact.length(aim.x - me.x, aim.z - me.z);
   // Moved aside, a point ahead may be just where one stands, and gives no direction.
   while (length < CLOSEST && ahead < last) {
     aim = besideThem(me, ++ahead, scene.floor);
-    length = Math.hypot(aim.x - me.x, aim.z - me.z);
+    length = exact.length(aim.x - me.x, aim.z - me.z);
   }
   // Not across the corner of a shelf: then only to where one still sees the route.
   for (let nearer = ahead - 0.4; nearer > found + 0.5 && !isStraight(scene.floor, me, aim, length); nearer -= 0.4) {
     aim = besideThem(me, nearer, scene.floor);
-    length = Math.hypot(aim.x - me.x, aim.z - me.z);
+    length = exact.length(aim.x - me.x, aim.z - me.z);
   }
   length = Math.max(1e-6, length);
   me.dx = (aim.x - me.x) / length;
@@ -313,7 +314,7 @@ function follow(scene: Scene, me: Mover): void {
 
   const a = onRoute(route, ahead + 1);
   const b = onRoute(route, ahead + 3);
-  const bend = ahead + 1 < last ? Math.abs(turnBetween(Math.atan2(me.dx, me.dz), Math.atan2(b.x - a.x, b.z - a.z))) : 0;
+  const bend = ahead + 1 < last ? Math.abs(turnBetween(exact.atan2(me.dx, me.dz), exact.atan2(b.x - a.x, b.z - a.z))) : 0;
   let want = walk.pace * (1 - 0.28 * Math.min(1, Math.max(0, bend - 0.3) / 1.2));
   if (!isPassing(walk)) want = Math.min(want, Math.sqrt(0.16 + 2 * SETTLE * Math.max(0, me.rest - LAST_STEPS)));
   me.gap = isGap(scene.floor, me);
@@ -343,7 +344,7 @@ function settleDown(scene: Scene, me: Mover): void {
   const post = walk.post as Post;
   const stands = shuffle(me, post.x, post.z, post.heading, floor);
   // Others may stand so that the exact place cannot be reached.
-  const isClose = me.speed < 0.05 && Math.hypot(post.x - me.x, post.z - me.z) < 0.3 && tick - walk.trouble.since > 8;
+  const isClose = me.speed < 0.05 && exact.length(post.x - me.x, post.z - me.z) < 0.3 && tick - walk.trouble.since > 8;
   if (!stands && !isClose) return;
   walk.route = [];
   walk.look = Math.max(walk.look, tick);
@@ -377,7 +378,7 @@ function stand(scene: Scene, me: Mover): void {
   const stands = shuffle(me, post.x + push.x, post.z + push.z, post.heading, scene.floor, isPushed ? 0.015 : 0.05, me.inLine >= 0 && !me.wide ? CLOSE_UP : SHUFFLE);
   if (stands && me.inLine >= 0) reachPlace(scene, me);
   // Something keeps it from standing exactly there: then here is good enough.
-  const far = Math.hypot(post.x - me.x, post.z - me.z);
+  const far = exact.length(post.x - me.x, post.z - me.z);
   if (!isPushed && me.inLine < 0 && me.speed < 0.02 && far > 0.05 && far < 0.4) walk.post = { x: me.x, z: me.z, heading: post.heading };
 }
 
@@ -427,7 +428,7 @@ function mindTrouble(scene: Scene, me: Mover): void {
     trouble.left = me.rest;
     trouble.since = tick;
   }
-  if (Math.hypot(me.x - trouble.x, me.z - trouble.z) > 1) Object.assign(trouble, { x: me.x, z: me.z, begin: tick, tries: 0, told: false });
+  if (exact.length(me.x - trouble.x, me.z - trouble.z) > 1) Object.assign(trouble, { x: me.x, z: me.z, begin: tick, tries: 0, told: false });
   const { waitsTurnOf } = me;
   if (waitsTurnOf && me.blocker < 0) me.blocker = waitsTurnOf.id;
   // Nobody looks for another way who sees that it is their turn in a moment.
@@ -466,13 +467,13 @@ function hasGoalMoved(scene: Scene, { goal, post, there }: Walk, me: Mover): boo
   if (!goal || !post || there) return false;
   if (goal.to === 'body') {
     const other = scene.byId.get(goal.body);
-    return !other || Math.hypot(other.x - post.x, other.z - post.z) > me.radius + other.radius + 0.7;
+    return !other || exact.length(other.x - post.x, other.z - post.z) > me.radius + other.radius + 0.7;
   }
   const piece = queueGoal(goal);
   if (piece === null || me.inLine >= 0) return false;
   const end = endOfQueue(scene, me, piece);
   if (!end) return false;
-  return Math.hypot(end.post.x - post.x, end.post.z - post.z) > 0.4 || (end.isFull && Math.hypot(end.post.x - me.x, end.post.z - me.z) < SEES_LINE);
+  return exact.length(end.post.x - post.x, end.post.z - post.z) > 0.4 || (end.isFull && exact.length(end.post.x - me.x, end.post.z - me.z) < SEES_LINE);
 }
 
 /** Goes on to where it wanted to go before it stepped aside. */
@@ -570,7 +571,7 @@ function keepUp(scene: Scene, me: Mover): void {
 /** Whoever steps away from somebody to be able to turn, and back again, has not walked, however busy the legs were. */
 function seeHowFar(me: Mover): void {
   const body = me.body as NonNullable<Mover['body']>;
-  me.speed = Math.min(me.speed, Math.hypot(me.x - body.x, me.z - body.z) / DT);
+  me.speed = Math.min(me.speed, exact.length(me.x - body.x, me.z - body.z) / DT);
   if (me.speed < 0.01 && (body.gait === 'walk' || body.gait === 'shuffle')) body.gait = 'stand';
 }
 

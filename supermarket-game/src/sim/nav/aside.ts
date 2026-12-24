@@ -1,4 +1,5 @@
 /** Making way: standing people step closer to their shelf, and where only one fits through, the other goes back. */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Floor } from './floor';
 import { pointOf } from './grid';
@@ -79,7 +80,7 @@ export function wayAside(scene: Scene, me: Mover, other: Mover, file: Mover[] = 
     for (let far = 0.25; far <= CLEARS / 2; far += 0.25) danger.push({ x: other.x + other.dx * far, z: other.z + other.dz * far });
   }
   const others = file.length > 0 ? movers.filter((it) => !file.includes(it)) : movers;
-  const standing = others.filter((it) => it !== me && it !== other && Math.hypot(it.x - me.x, it.z - me.z) < most + 1);
+  const standing = others.filter((it) => it !== me && it !== other && exact.length(it.x - me.x, it.z - me.z) < most + 1);
   const crowd = crowdFor(others, me, true);
   // Not through the one who wants to pass.
   addPerson(crowd, other, me.radius + other.radius + 0.06, most * METRE);
@@ -89,12 +90,12 @@ export function wayAside(scene: Scene, me: Mover, other: Mover, file: Mover[] = 
     most * METRE,
     (node) => {
       const { x, z } = pointOf(node);
-      if (danger.some((point) => (point.x - x) ** 2 + (point.z - z) ** 2 < apart * apart)) return false;
-      if (ends.some((end) => (end.x - x) ** 2 + (end.z - z) ** 2 < apart * apart)) return false;
+      if (danger.some((point) => exact.square(point.x - x) + exact.square(point.z - z) < apart * apart)) return false;
+      if (ends.some((end) => exact.square(end.x - x) + exact.square(end.z - z) < apart * apart)) return false;
       return standing.every((it) => {
         const least = me.radius + it.radius;
         const post = it.walk?.post ?? it;
-        return (it.x - x) ** 2 + (it.z - z) ** 2 >= least * least && (post.x - x) ** 2 + (post.z - z) ** 2 >= least * least;
+        return exact.square(it.x - x) + exact.square(it.z - z) >= least * least && exact.square(post.x - x) + exact.square(post.z - z) >= least * least;
       });
     },
     crowd,
@@ -121,12 +122,12 @@ export function fileAside(scene: Scene, me: Mover, other: Mover): Step[] | null 
     if (!way) return null;
     for (const it of free) {
       if (file.includes(it)) continue;
-      const least = (it.radius + who.radius - 0.05) ** 2;
-      if (way.nodes.some((node) => (pointOf(node).x - it.x) ** 2 + (pointOf(node).z - it.z) ** 2 < least)) file.push(it);
+      const least = exact.square(it.radius + who.radius - 0.05);
+      if (way.nodes.some((node) => exact.square(pointOf(node).x - it.x) + exact.square(pointOf(node).z - it.z) < least)) file.push(it);
     }
     if (file.length > FILE) return null;
   }
-  const farthest = (it: Mover) => Math.hypot(it.x - other.x, it.z - other.z);
+  const farthest = (it: Mover) => exact.length(it.x - other.x, it.z - other.z);
   const steps: Step[] = [];
   const ends: Point[] = [];
   for (const who of file.toSorted((a, b) => farthest(b) - farthest(a))) {
@@ -161,14 +162,14 @@ export function isPast({ byId, tick }: Scene, me: Mover): boolean {
   if (!other || (other.walk && (!other.going || other.walk.aside))) return true;
   // Stepped aside, and it was no use.
   if (other.walk && me.walk?.route.length === 0 && other.speed < 0.05 && tick - other.walk.trouble.since > NO_USE) return true;
-  const apart = (me.radius + other.radius + 0.1) ** 2;
-  if ((other.x - aside.x) ** 2 + (other.z - aside.z) ** 2 < apart) return false;
+  const apart = exact.square(me.radius + other.radius + 0.1);
+  if (exact.square(other.x - aside.x) + exact.square(other.z - aside.z) < apart) return false;
   // The player goes where they like.
   if (!other.walk) return (aside.x - other.x) * other.vx + (aside.z - other.z) * other.vz <= 0;
   const { route, at } = other.walk;
   for (let ahead = 0; ahead <= CLEARS * METRE; ahead++) {
     const point = onRoute(route, at + ahead);
-    if ((point.x - aside.x) ** 2 + (point.z - aside.z) ** 2 < apart) return false;
+    if (exact.square(point.x - aside.x) + exact.square(point.z - aside.z) < apart) return false;
   }
   return true;
 }

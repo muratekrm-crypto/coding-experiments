@@ -3,6 +3,7 @@
  * begins, and from there along whatever leaves the aisles free, round furniture and away from doors.
  */
 import { furniture } from '../../data/index';
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { forward, headingTo, turnBetween } from '../../shared/heading';
 import type { Post } from '../state/walking';
@@ -80,7 +81,7 @@ function draw(state: WorldState, floor: Floor, number: number): Line | null {
   const away = asked?.heading === undefined || asked.heading === null ? headingTo(front, begin) : asked.heading + Math.PI;
   let growing: Growing[] = [{ points: [front, begin], heading: away, price: 0 }];
   let longest = growing[0] as Growing;
-  const parts = Math.ceil((LONGEST - Math.hypot(begin.x - front.x, begin.z - front.z)) / PART);
+  const parts = Math.ceil((LONGEST - exact.length(begin.x - front.x, begin.z - front.z)) / PART);
   for (let part = 0; part < parts; part++) {
     const next: Growing[] = [];
     for (const line of growing) {
@@ -108,7 +109,7 @@ function draw(state: WorldState, floor: Floor, number: number): Line | null {
   const far = [0];
   for (let i = 1; i < points.length; i++) {
     const [a, b] = [points[i - 1] as Point, points[i] as Point];
-    far.push((far[i - 1] as number) + Math.hypot(b.x - a.x, b.z - a.z));
+    far.push((far[i - 1] as number) + exact.length(b.x - a.x, b.z - a.z));
   }
   return { points, far, facing };
 }
@@ -121,7 +122,7 @@ function keepBest(lines: Growing[]): Growing[] {
     const end = line.points[line.points.length - 1] as Point;
     const isNew = kept.every(({ points, heading }) => {
       const other = points[points.length - 1] as Point;
-      return Math.hypot(other.x - end.x, other.z - end.z) > 0.15 || Math.abs(turnBetween(heading, line.heading)) > 0.5;
+      return exact.length(other.x - end.x, other.z - end.z) > 0.15 || Math.abs(turnBetween(heading, line.heading)) > 0.5;
     });
     if (isNew) kept.push(line);
   }
@@ -139,13 +140,13 @@ function priceOf(floor: Floor, { points }: Growing, point: Point, step: Point, t
   const width = freeTowards(floor, point, side, 1) + freeTowards(floor, point, side, -1);
   if (width < 1.7) price += width < 1.3 ? 0.9 : 0.35;
   for (const door of floor.grid.doors) {
-    const distance = Math.hypot(door.x - point.x, door.z - point.z);
+    const distance = exact.length(door.x - point.x, door.z - point.z);
     if (distance < 2.2) price += distance < 1.4 ? 3 : 0.6;
   }
-  for (const other of others) if (Math.hypot(other.x - point.x, other.z - point.z) < 1.2) price += 2;
+  for (const other of others) if (exact.length(other.x - point.x, other.z - point.z) < 1.2) price += 2;
   for (let i = 0; i < points.length - 2; i++) {
     const earlier = points[i] as Point;
-    const distance = Math.hypot(earlier.x - point.x, earlier.z - point.z);
+    const distance = exact.length(earlier.x - point.x, earlier.z - point.z);
     if (distance < 0.7) return Infinity;
     if (distance < 0.95) price += 0.3;
   }

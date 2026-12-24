@@ -1,4 +1,5 @@
 /** Where the player stands and looks. The game says so once per tick, and rules about distance are checked against it. */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Hands } from '../state/people';
 import { DONE, refuse, type SimSystem, type WorldState } from '../types';
@@ -44,7 +45,7 @@ export function canReach(state: WorldState, by: number | undefined, point: Point
   if (!by && player.bot) return true;
   const body = by ? state.bodies[by] : { ...player, eye: player.crouched ? EYE_CROUCHED : EYE_STANDING };
   if (!body) return false;
-  return Math.hypot(point.x - body.x, point.y - body.eye, point.z - body.z) <= REACH + TOLERANCE;
+  return exact.length3(point.x - body.x, point.y - body.eye, point.z - body.z) <= REACH + TOLERANCE;
 }
 
 /** The hands of whoever acts, or null if there is no such body. */

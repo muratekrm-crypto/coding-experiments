@@ -11,10 +11,20 @@ function replaceAll(code, what, by) {
   return code.replaceAll(new RegExp(what, 'g'), by);
 }
 
+/** An engine that takes another way to a root, and ends one digit beside it. Runs in the page. */
+function anotherDigit() {
+  const { sqrt } = Math;
+  Math.sqrt = (x) => sqrt(x) * (1 + Number.EPSILON);
+}
+
 /** To be called before the page is loaded. */
 export async function plant(page, name) {
+  if (name === 'digit') {
+    await page.addInitScript(anotherDigit);
+    return;
+  }
   const change = MISTAKES[name];
-  if (!change) throw new Error(`There is no mistake called ${name}, only ${Object.keys(MISTAKES).join(', ')}`);
+  if (!change) throw new Error(`There is no mistake called ${name}, only ${Object.keys(MISTAKES).join(', ')}, digit`);
   await page.route('**/*.js', async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, body: change(await response.text()) });

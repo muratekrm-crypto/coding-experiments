@@ -1,6 +1,6 @@
 /** One pair of ears for a whole day: what happened, what sounded, and whether the two belong together. Used by tools/ears.mjs. */
 
-import { DIGITS, firstDifference, STRETCH } from './film.mjs';
+import { BY_ITSELF as OF_THE_PAGE, firstDifference, STRETCH } from './film.mjs';
 
 /** Ticks after which the page is asked for what it has written down. */
 const PART = 300;
@@ -8,14 +8,16 @@ const PART = 300;
 /**
  * Runs in the page, tick by tick: gives each command at its tick and notes every event with the sounds that began in the
  * same tick, and for each of those who stood nearest to it. The diary of the page keeps only the last few hundred.
+ * `isCompared`: returns the world, too, as it is once the commands of the first tick are given.
  */
-function playInPage([commands, until]) {
+function playInPage([commands, until, isCompared, byItself]) {
   const api = window.__sc;
   const seen = (window.earsSeen ??= new WeakSet());
   const was = (window.earsWas ??= new Map());
   const rows = [];
-  const refused = [];
+  const answers = [];
   let next = 0;
+  let world = null;
   const near = (state, at) => {
     let best = { id: 0, far: Math.hypot(at.x - state.player.x, at.z - state.player.z), moved: 9 };
     for (const { id, x, z } of Object.values(state.bodies)) {
@@ -29,9 +31,12 @@ function playInPage([commands, until]) {
       const from = api.events(api.state().tick).length;
       const { tick } = api.state();
       for (; next < commands.length && commands[next][0] <= tick; next++) {
-        const result = api.do(commands[next][1]);
-        if (!result.ok) refused.push(`${JSON.stringify(commands[next][1])} at tick ${tick}: ${result.reason}`);
+        const [, command, reason = null] = commands[next];
+        const result = api.do(command);
+        const answer = result.ok ? null : result.reason;
+        if (answer !== reason && !(answer === 'wrong_step' && byItself.includes(command.type))) answers.push(`${JSON.stringify(command)} at tick ${tick}: ${answer ?? 'done'}, in Node: ${reason ?? 'done'}`);
       }
+      if (isCompared) world ??= api.save();
       await api.advance(0.1, { fps: 30 });
       const state = api.state();
       for (const { id, x, z } of Object.values(state.bodies)) {
@@ -48,35 +53,39 @@ function playInPage([commands, until]) {
       const { clock, player } = state;
       rows.push({ tick, hour: clock.time / 3600, day: clock.day, phase: clock.phase, inside: Object.values(state.bodies).filter(({ role, z }) => role === 'shopper' && z < 0.25).length, player: [player.x, player.z].map((v) => Number(v.toFixed(1))), events, sounds });
     }
-    return { rows, refused, unheard: api.unheard() };
+    return { rows, answers, world, unheard: api.unheard() };
   };
   return go();
 }
 
+const withoutHead = (json) => {
+  const world = JSON.parse(json);
+  Object.assign(world.player, { heading: 0, pitch: 0 });
+  return world;
+};
+
 /**
- * Plays a film of tools/bots/film.ts from its beginning to `until`, and returns a row for each tick. Like playFilm it
- * takes the world out of Node when the one in the page has gone another way, but only then: the ears forget everybody.
+ * Plays a film of tools/bots/film.ts from its beginning to `until`, and returns a row for each tick. Every two minutes
+ * the world of the page is compared with that of Node, as in playFilm. `apart` says where they differ, and there it ends.
+ * Only the head of the player is its own here: while pictures go by, the page turns it to the work at the till.
  */
-export async function listenTo(page, { commands, start, stills }, until) {
+export async function listenTo(page, { commands, start, worldsAfter }, until) {
   const checks = Array.from({ length: Math.ceil((until - start) / STRETCH) }, (_, i) => start + i * STRETCH);
-  const worlds = new Map(stills(checks).map((world, i) => [checks[i], world]));
-  let replaced = 0;
+  const worlds = new Map(worldsAfter(checks).map((world, i) => [checks[i], world]));
   const rows = [];
-  const refused = [];
+  const answers = [];
   let unheard = [];
   for (let from = start; from < until; from += PART) {
     const to = Math.min(until, from + PART);
     const world = worlds.get(from);
-    if (world && firstDifference(JSON.parse(await page.evaluate(() => window.__sc.save())), JSON.parse(world), DIGITS)) {
-      await page.evaluate((json) => window.__sc.load(json), world);
-      replaced++;
-    }
-    const part = await page.evaluate(playInPage, [commands.filter(([tick]) => tick >= from && tick < to), to]);
+    const part = await page.evaluate(playInPage, [commands.filter(([tick]) => tick >= from && tick < to), to, world !== undefined, OF_THE_PAGE]);
     rows.push(...part.rows);
-    refused.push(...part.refused);
+    answers.push(...part.answers);
     unheard = part.unheard;
+    const difference = world && firstDifference(withoutHead(part.world), withoutHead(world));
+    if (difference) return { rows, answers, unheard, apart: `${difference} (tick ${from})` };
   }
-  return { rows, refused, unheard, replaced };
+  return { rows, answers, unheard, apart: null };
 }
 
 /** What is not heard by itself if something louder of the same moment is, and what that is. */

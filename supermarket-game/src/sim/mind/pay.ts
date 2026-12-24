@@ -1,6 +1,7 @@
 /** From the shelves to the counter: which till, standing in line, and what happens when it takes too long. */
 import { kinds } from '../../data/kinds';
 import { lines } from '../../data/minds';
+import * as exact from '../../shared/exact';
 import type { Payer } from '../state/tills';
 import { hasRoomAt } from '../state/tills';
 import type { Body } from '../state/people';
@@ -29,10 +30,10 @@ export function goToPay(c: SimContext, shopper: Shopper, body: Body): void {
     const piece = state.shop.furniture[till.id];
     if (!piece) continue;
     const line = lineOf(c, till.id);
-    const metres = Math.hypot(piece.x - body.x, piece.z - body.z);
+    const metres = exact.length(piece.x - body.x, piece.z - body.z);
     const isFirst = (other: Shopper) => {
       const at = other.doing === 'queues' && other.id !== shopper.id && tillOf(state, other) === till.id && !line.includes(other.id) ? state.bodies[other.id] : undefined;
-      return at !== undefined && Math.hypot(piece.x - at.x, piece.z - at.z) < metres;
+      return at !== undefined && exact.length(piece.x - at.x, piece.z - at.z) < metres;
     };
     const ahead = line.length + Object.values(state.shoppers).filter(isFirst).length;
     const seconds = (ahead + (till.operator === null ? 2 : 0)) * lines.perPerson + metres / body.pace;

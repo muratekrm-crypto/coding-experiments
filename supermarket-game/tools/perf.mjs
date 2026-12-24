@@ -190,8 +190,9 @@ async function growth() {
     if (values.plant === 'leak') await page.evaluate(plantLeak);
     // What comes for a moment only can be drawn for the first time in the second round. A leak grows in the third as well.
     for (const round of ['second', 'third']) {
-      const { refused } = await play();
-      problems.push(...refused.slice(0, 3).map((line) => `Refused while playing: ${line}`));
+      const { answers, apart } = await play();
+      problems.push(...answers.slice(0, 3).map((line) => `Another answer than in Node: ${line}`));
+      if (apart) problems.push(`The page and Node live through different days: ${apart}`);
       const after = await count();
       const grown = growthOf(before, after);
       console.log(`growth over ${Math.round((end - movie.start) / 600)} minutes of play, the ${round} time: ${Object.entries(after).map(([key, value]) => `${key} ${before[key]}${value === before[key] ? '' : ` → ${value}`}`).join(', ')}`);

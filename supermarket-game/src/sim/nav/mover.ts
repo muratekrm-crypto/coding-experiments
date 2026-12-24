@@ -1,4 +1,5 @@
 /** Everybody as numbers, for the length of one tick: read from the state at its beginning, written back at its end. */
+import * as exact from '../../shared/exact';
 import type { Body } from '../state/people';
 import type { Walk } from '../state/walking';
 import { isWide, needOf, type Ways } from './floor';
@@ -185,8 +186,8 @@ export function introduce(movers: readonly Mover[]): void {
 /** Turns it, in the numbers that others look at. */
 export function face(mover: Mover, heading: number): void {
   mover.heading = heading;
-  mover.fx = Math.sin(heading);
-  mover.fz = Math.cos(heading);
+  mover.fx = exact.sin(heading);
+  mover.fz = exact.cos(heading);
 }
 
 /** Metres it reaches in the direction x, z of length 1: people are ovals from above. */

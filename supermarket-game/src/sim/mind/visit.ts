@@ -1,5 +1,6 @@
 /** Coming in and going out: the door, the basket, and what is left of a visit afterwards. */
 import { arrivals, score as scoreRules } from '../../data/minds';
+import * as exact from '../../shared/exact';
 import type { WorldState } from '../types';
 import type { Body } from '../state/people';
 import type { DayOfVisits } from '../state/looks';
@@ -40,7 +41,7 @@ function wantsBasket({ needs, treats }: Shopper): boolean {
 }
 
 function stackNear({ shop }: WorldState, { x, z }: Body): number | null {
-  const stack = Object.values(shop.furniture).find((piece) => piece.kind === 'basket_stack' && Math.hypot(piece.x - x, piece.z - z) < BASKET_REACH);
+  const stack = Object.values(shop.furniture).find((piece) => piece.kind === 'basket_stack' && exact.length(piece.x - x, piece.z - z) < BASKET_REACH);
   return stack?.id ?? null;
 }
 
@@ -90,7 +91,7 @@ function roomBehind({ state, derived }: SimContext, body: Body): Place | null {
   let most = 0;
   for (let i = 0; i < 16; i++) {
     const angle = (i * Math.PI) / 8;
-    const place = { x: body.x + Math.sin(angle) * arrivals.makesWay.metres, z: body.z + Math.cos(angle) * arrivals.makesWay.metres };
+    const place = { x: body.x + exact.sin(angle) * arrivals.makesWay.metres, z: body.z + exact.cos(angle) * arrivals.makesWay.metres };
     // Not into a corner from which there is no way back, and not to the other side of a shelf.
     if (!cost[nodeAt(place.x, place.z)] || !isOpenBetween(derived.walkFloor, body, place, wallOf(body.radius))) continue;
     const free = Math.min(...others.map((other) => metresTo(other, place) - other.radius - body.radius));

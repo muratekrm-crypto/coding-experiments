@@ -2,6 +2,7 @@
  * Across a line at a till: whoever comes towards it with a way that leads through is seen, somebody takes a step
  * back in time, and the way leads through the middle of the gap. The first two stay where they are.
  */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Queue, Walk } from '../state/walking';
 import type { Mover } from './mover';
@@ -36,7 +37,7 @@ export function crossLine({ walking, byId, tick }: Scene, me: Mover): number | n
 
     // Both may still be on the way to where they are going to stand.
     const [a, b] = [before.walk?.post ?? before, behind.walk?.post ?? behind];
-    const apart = Math.max(1e-6, Math.hypot(b.x - a.x, b.z - a.z));
+    const apart = Math.max(1e-6, exact.length(b.x - a.x, b.z - a.z));
     const on = onRoute((me.walk as Walk).route, cut.at);
     // Where the way leads through anyway if there is room, else in the middle.
     const [least, most] = [before.radius + me.radius, apart - behind.radius - me.radius];
@@ -46,8 +47,8 @@ export function crossLine({ walking, byId, tick }: Scene, me: Mover): number | n
     me.shiftAt = cut.at;
     me.shiftX = a.x + (b.x - a.x) * part - on.x;
     me.shiftZ = a.z + (b.z - a.z) * part - on.z;
-    const free = Math.hypot(behind.x - before.x, behind.z - before.z) - before.radius - behind.radius;
-    const far = Math.hypot(on.x + me.shiftX - me.x, on.z + me.shiftZ - me.z);
+    const free = exact.length(behind.x - before.x, behind.z - before.z) - before.radius - behind.radius;
+    const far = exact.length(on.x + me.shiftX - me.x, on.z + me.shiftZ - me.z);
     if (free >= 2 * me.radius - TURNED || far < WAITS - 0.15) return Infinity;
     const fast = far <= WAITS + 0.02 ? 0 : Math.sqrt(2 * (far - WAITS));
     if (fast < 0.9) me.waitsTurnOf = behind;
@@ -57,7 +58,7 @@ export function crossLine({ walking, byId, tick }: Scene, me: Mover): number | n
 }
 
 function isNear(it: Mover, me: Mover): boolean {
-  return (it.x - me.x) ** 2 + (it.z - me.z) ** 2 <= (SEES + 0.5) ** 2;
+  return exact.square(it.x - me.x) + exact.square(it.z - me.z) <= exact.square(SEES + 0.5);
 }
 
 /** Between which two of the line the route leads through (`place` is the one behind), and after how many points of it. */

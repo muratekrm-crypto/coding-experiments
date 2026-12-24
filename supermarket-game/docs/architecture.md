@@ -24,7 +24,7 @@ supermarket-game/
   src/
     main.ts            reads the address, starts the app
     app.ts             main loop, Ctx, Module, Stage; modules.ts lists the modules, log.ts and settings.ts belong to it
-    shared/            pure helpers: rng, hash, money, packing, grid, headings, calendar, text
+    shared/            pure helpers: exact, rng, hash, money, packing, grid, headings, calendar, text
     data/              content tables and their types; specs/*.json are also read by Blender; checks/ validates all of it
     sim/               types.ts (the contract), kernel.ts, state/ (what the state looks like), systems/ (the rules)
     save/              ctx.save: codec, places, library of copies, migrations, fitting to new content
@@ -40,6 +40,8 @@ supermarket-game/
   tests/               Vitest specs, browser specs, golden saves
   docs/
 ```
+
+**What `src/sim`, `src/shared`, `src/data`, the bots and the feet they walk on (`src/game/move`) compute has to be the same in every engine, to the last bit.** Of `Math` they use only what has one right answer: `floor, ceil, round, trunc, abs, sign, min, max, sqrt, imul` and the constants. For everything else there is `import * as exact from '…/shared/exact'`: `exact.sin, cos, atan2, length, length3, square, pow, exp, log, log2`. `x ** 2` is not allowed either: engines take different ways there. In a crowd one last digit decides who goes first, and five minutes later it is another day. `tests/shared/sources.test.ts` reads the sources and says what to use instead. The screen may use all of `Math`: what it finds out reaches the world only through commands, and those are written down with their numbers.
 
 ## 4. Conventions
 
@@ -1015,7 +1017,7 @@ interface TestApi {
 | Tool | Question |
 | --- | --- |
 | `tools/accept` | May this be taken in? The check, the build and what fits the changed files; what fails is tried once more by itself. `--detach` comes back at once |
-| `tools/day` | Does a whole day work in the page: every command accepted, every action heard, the same world as in Node, a save that goes on? With a picture of each moment |
+| `tools/day` | Does a whole day work in the page: every command answered as in Node, the same world to the last digit every two minutes and at the end, every action heard, a save that goes on? With a picture of each moment |
 | `tools/hands` | Can a person do it with mouse and keyboard only, from the title to the second morning, with the pointer lock and without? |
 | `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; stuck, broke, idle? |
 | `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
@@ -1026,6 +1028,7 @@ interface TestApi {
 | `tools/balance` | Is it as loud as style.md 4.2 wants it, at four places in an empty, a usual and a full shop, and do our own hands and the coins stand above the crowd and the song? |
 | `tools/publish-check` | Does the build keep to section 8? The files in groups for publishing; with `--since docs/published.json` only what is new since the live build, and what to remove; `--note` writes down what is live |
 
+- **Page and Node live through the same day,** and nothing evens out a difference: `tools/day` names the first tick and the first field that differ, and stops there. Then somebody has changed the world without a command, given one that is not in the film, or computed something with `Math` that belongs to `exact`. What the page does by itself, such as tearing the slip of a card payment, it does in the same tick as the bot (`BY_ITSELF` in `tools/lib/film.mjs`).
 - `tools/bots/` is a player in Node: `body.ts` walks and reaches as the game does and refuses every command that no player has (`ALLOWED`: a new command for players belongs there), `characters.ts` holds the three as numbers, `film.ts` records a day for the page, `scenes.ts` finds moments for pictures, `offers.ts` says what of the things on sale would be of use.
 - Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
 - **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves: a page gets its slot when it first asks for WebGL, so that the plan and other flat pages never wait. It keeps the slot until it is closed; a page that stays open to try things out gives it back with `game.rest()` and draws inside `game.drawing(work)`, a few minutes at a time.

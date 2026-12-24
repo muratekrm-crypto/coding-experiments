@@ -1,5 +1,6 @@
 /** On the pavement before the door: who goes in when, and where the others stand meanwhile. */
 import { arrivals, seconds } from '../../data/minds';
+import * as exact from '../../shared/exact';
 import { canGetTo } from '../nav/ask';
 import { isWide } from '../nav/floor';
 import { nodeAt, type Door } from '../nav/grid';
@@ -133,7 +134,7 @@ function placeInLine({ derived }: SimContext, body: Body, door: Door, side: 1 | 
 
 /** Stands there and looks at the door. */
 function stepTo(c: SimContext, shopper: Shopper, door: Door, { x, z }: Place): void {
-  walkTo(c, shopper.id, { to: 'point', x, z, heading: Math.atan2(door.x - x, door.z - z) });
+  walkTo(c, shopper.id, { to: 'point', x, z, heading: exact.atan2(door.x - x, door.z - z) });
 }
 
 /**

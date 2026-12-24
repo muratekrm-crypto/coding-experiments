@@ -3,6 +3,7 @@ import { kinds } from '../../data/kinds';
 import { askWithin, lastSearches, searching, seconds, talksWithin, whims } from '../../data/minds';
 import { products } from '../../data/index';
 import type { GroupId, ProductId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import { headingTo } from '../../shared/heading';
 import { heightsNow, isInSight, type World } from '../look/heights';
 import { faceOf, shelvesOf, type Shelf } from '../look/shelves';
@@ -227,7 +228,7 @@ function askSomebody(c: SimContext, shopper: Shopper, body: Body): boolean {
   const heights = heightsNow(c);
   const helpers = [{ ...state.player, id: 0, y: PLAYER_EYE }, ...Object.values(state.bodies).filter(({ role }) => role === 'staff').map(({ id, x, z, eye }) => ({ id, x, z, y: eye }))];
   const isFree = ({ id, x, y, z }: { id: number; x: number; y: number; z: number }) =>
-    Math.hypot(x - body.x, z - body.z) < askWithin &&
+    exact.length(x - body.x, z - body.z) < askWithin &&
     (operatedBy(state, id)?.visits.length ?? 0) === 0 &&
     !Object.values(state.shoppers).some(({ helper }) => helper === id) &&
     isInSight(heights, body.x, body.eye, body.z, x, y, z);
@@ -244,7 +245,7 @@ function askSomebody(c: SimContext, shopper: Shopper, body: Body): boolean {
 export function comeCloser(c: SimContext, shopper: Shopper, body: Body): void {
   const { helper } = shopper;
   const other = helper === null ? undefined : helper === 0 ? c.state.player : c.state.bodies[helper];
-  if (other && Math.hypot(other.x - body.x, other.z - body.z) < talksWithin) ask(c, shopper, body);
+  if (other && exact.length(other.x - body.x, other.z - body.z) < talksWithin) ask(c, shopper, body);
 }
 
 /** Close enough to talk. */

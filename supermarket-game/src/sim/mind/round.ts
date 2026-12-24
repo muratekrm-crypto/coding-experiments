@@ -1,6 +1,7 @@
 /** Looking for something: which shelf to try next. */
 import { kinds } from '../../data/kinds';
 import { searching as worth } from '../../data/minds';
+import * as exact from '../../shared/exact';
 import { forward } from '../../shared/heading';
 import { heightsNow, isInSight, type World } from '../look/heights';
 import { inSightFrom } from '../look/look';
@@ -58,7 +59,7 @@ function expectations(world: World, shopper: Shopper): { sides: Set<number>; oth
 /** Near enough and in sight, so that one can tell what stands there. */
 function canTell(world: World, body: Body, { x, z, out, top }: Side): boolean {
   const [dx, dz] = [body.x - x, body.z - z];
-  if (dx * out.x + dz * out.z <= 0 || dx * dx + dz * dz > worth.tells ** 2) return false;
+  if (dx * out.x + dz * out.z <= 0 || dx * dx + dz * dz > exact.square(worth.tells)) return false;
   return isInSight(heightsNow(world), body.x, body.eye, body.z, x + out.x * 0.1, top, z + out.z * 0.1);
 }
 
@@ -130,7 +131,7 @@ export function nextSide(world: World, shopper: Shopper, body: Body): Side | nul
     if (!isInUse(state, side)) continue;
     const { stand } = side;
     let price = way + luckOf(shopper, `round ${side.id}`) * worth.whim;
-    for (const { x, z } of others) if ((x - stand.x) ** 2 + (z - stand.z) ** 2 < 0.81) price += worth.crowd;
+    for (const { x, z } of others) if (exact.square(x - stand.x) + exact.square(z - stand.z) < 0.81) price += worth.crowd;
     price += dislikeOf(world, stand);
     if (expected.has(side.id)) price -= worth.kindred;
     else if (open !== 0) {

@@ -226,7 +226,7 @@ export function gramsOf(things: readonly { id: number; unit: Pick<Unit, 'product
   const each = things.map(({ id, unit: { product } }) => {
     const [, number, unit] = /([\d.]+)\s*(kg|g)\b/.exec(products.get(product).size) ?? [];
     const size = number ? Number(number) * (unit === 'kg' ? 1000 : 1) : grams;
-    return size * (1 - off + 2 * off * ((hashText(`scale ${id}`)[0] as number) / 2 ** 32));
+    return size * (1 - off + 2 * off * ((hashText(`scale ${id}`)[0] as number) / 4_294_967_296));
   });
   return Math.round(each.reduce((sum, one) => sum + one, 0));
 }

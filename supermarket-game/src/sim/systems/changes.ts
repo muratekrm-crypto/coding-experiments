@@ -9,6 +9,7 @@ import { lightSteps, pairing, pairs } from '../../data/attention';
 import { products } from '../../data/index';
 import type { GroupId, ProductId } from '../../data/types';
 import { HOUR } from '../../shared/calendar';
+import * as exact from '../../shared/exact';
 import type { World } from '../look/heights';
 import { lightsNow } from '../look/light';
 import { shelvesOf, type Shelf } from '../look/shelves';
@@ -115,7 +116,7 @@ function standsNow({ state, derived }: World, before: Readonly<Record<ProductId,
     const main = mainDisplay(shelves, before[product]);
     const piece = shop.furniture[main.place.piece];
     if (!piece) continue;
-    const isNear = (other: Shelf) => Math.hypot(other.x - main.x, other.z - main.z) < pairing.metres;
+    const isNear = (other: Shelf) => exact.length(other.x - main.x, other.z - main.z) < pairing.metres;
     stands[product] = {
       piece: piece.id, x: piece.x, z: piece.z, level: main.place.level,
       height: heights.find(([below]) => main.place.front.y < below)?.[1] ?? 'top',
@@ -164,7 +165,7 @@ const BRIGHTER = 1.25;
 export function whatChanged(from: Stand, to: Stand): What[] {
   const what: What[] = [];
   const higher = heights.findIndex(([, height]) => height === to.height) - heights.findIndex(([, height]) => height === from.height);
-  const isElsewhere = Math.hypot(to.x - from.x, to.z - from.z) >= NUDGE;
+  const isElsewhere = exact.length(to.x - from.x, to.z - from.z) >= NUDGE;
   if (higher !== 0) what.push(higher > 0 ? 'up' : 'down');
   else if (to.piece !== from.piece) what.push('moved');
   else if (isElsewhere) what.push('shelf');
@@ -322,7 +323,7 @@ const CERTAIN = { looks: 1.6, sold: 2 };
 
 /** How sure one can be that two counts differ: 0 if they are the same for each person, below 0 for fewer. */
 function difference(before: Figures, after: Figures, what: 'looks' | 'sold'): number {
-  const spread = Math.hypot(Math.sqrt(before[what]) / before.people, Math.sqrt(after[what]) / after.people);
+  const spread = exact.length(Math.sqrt(before[what]) / before.people, Math.sqrt(after[what]) / after.people);
   return spread === 0 ? 0 : (after[what] / after.people - before[what] / before.people) / spread;
 }
 

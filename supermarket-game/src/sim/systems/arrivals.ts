@@ -3,6 +3,7 @@ import { arrivals as rules, name as nameRules } from '../../data/minds';
 import { kinds, type Kind, type KindId } from '../../data/kinds';
 import { wants } from '../../data/wants';
 import { HOUR, WEEKDAYS, weekdayOf } from '../../shared/calendar';
+import * as exact from '../../shared/exact';
 import { int, random } from '../../shared/rng';
 import { windowPull } from '../look/pull';
 import { shelvesOf } from '../look/shelves';
@@ -63,8 +64,8 @@ export function visitorsFor(world: World): number {
   // Nobody knows yet what there is to be had. They come because the lamp is on again.
   if (clock.day === 1) return rules.firstDay.people * visitors;
   const weekday = rules.weekdays[WEEKDAYS.indexOf(weekdayOf(clock.day))] as number;
-  const range = ((productsOnShelves(world) + rules.nextDoor) / (100 + rules.nextDoor)) ** rules.products;
-  const name = (town.reputation / nameRules.usual) ** rules.reputation;
+  const range = exact.pow((productsOnShelves(world) + rules.nextDoor) / (100 + rules.nextDoor), rules.products);
+  const name = exact.pow(town.reputation / nameRules.usual, rules.reputation);
   return Math.min(rules.most, rules.visitors * range * name * weekday * windowPull(world) * visitors);
 }
 
@@ -113,7 +114,7 @@ function planDay(c: SimContext): Arrival[] {
       const hour = 8 + i + along / weight + (random(dice) - 0.5) * rules.jitter;
       plan.push({
         time: Math.round(Math.min(closes, Math.max(opens, hour * HOUR)) - WAY), kind: kind.id,
-        luck: Array.from({ length: int(dice, ...kind.party) }, () => int(dice, 1, 2 ** 31 - 1)),
+        luck: Array.from({ length: int(dice, ...kind.party) }, () => int(dice, 1, 2_147_483_647)),
         from: random(dice) < rules.fromLeft ? 'left' : 'right',
       });
     }

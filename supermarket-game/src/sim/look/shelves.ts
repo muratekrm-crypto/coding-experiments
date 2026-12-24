@@ -3,6 +3,7 @@ import { displays, facings as facingRules, height, order as orderRules } from '.
 import { slotPacking } from '../../data/fitting';
 import { groups, products } from '../../data/index';
 import type { FurnitureKind, ProductId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import { forward, headingOfTurn } from '../../shared/heading';
 import { facingsOf, slotAt, type SlotPlace } from '../state/displays';
 import type { ShopState } from '../state/shop';
@@ -162,7 +163,7 @@ function facesOf(shop: ShopState, shelves: readonly Shelf[]): (Face | null)[] {
 
 function facingsFactor(packages: number): number {
   const { one, doubled, most } = facingRules;
-  return Math.min(most, one + doubled * Math.log2(Math.max(1, packages)));
+  return Math.min(most, one + doubled * exact.log2(Math.max(1, packages)));
 }
 
 /** `front`: part of the front that is filled. `rows`: how many rows are gone from it. `fill`: part of the slot that is full. */

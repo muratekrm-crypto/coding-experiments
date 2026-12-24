@@ -1,4 +1,5 @@
 /** Questions about walking, for minds, staff, tills and story. None of them changes anything. */
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import type { Goal } from '../state/walking';
 import type { Derived, WorldState } from '../types';
@@ -59,7 +60,7 @@ export function standsAt({ state }: World, piece: number, place: 0 | 1): number 
   const post = one && state.walking.walks[one.id]?.post;
   const body = one && state.bodies[one.id];
   if (!post || !body || one.told > place) return null;
-  return Math.hypot(post.x - body.x, post.z - body.z) < AT_TILL ? one.id : null;
+  return exact.length(post.x - body.x, post.z - body.z) < AT_TILL ? one.id : null;
 }
 
 /** Everybody in line at this till, from the front to the end. Who is still on the way there is not among them. */

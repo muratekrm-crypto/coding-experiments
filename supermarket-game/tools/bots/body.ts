@@ -6,6 +6,7 @@
  */
 import { SPEED, createWalker, walk, type Someone } from '../../src/game/move/walk';
 import { POUR_PER_SECOND } from '../../src/render/goods/pace';
+import * as exact from '../../src/shared/exact';
 import type { Point } from '../../src/shared/grid';
 import { headingTo } from '../../src/shared/heading';
 import { createRng, range, type Rng } from '../../src/shared/rng';
@@ -121,13 +122,13 @@ function waysOnFoot(floor: Floor): Ways {
 
 /** The point nearest to a place that one gets to from this part of the floor, or −1: between two cartons is no way. */
 function nearestTo(ways: Ways, { x, z }: Point, part: number): number {
-  let [best, nearest] = [-1, 1.6 ** 2];
+  let [best, nearest] = [-1, exact.square(1.6)];
   for (let dz = -1.5; dz <= 1.5; dz += GRID) {
     for (let dx = -1.5; dx <= 1.5; dx += GRID) {
       const node = nodeAt(x + dx, z + dz);
       if (ways.cost[node] === 0 || ways.part[node] !== part) continue;
       const point = pointOf(node);
-      const far = (point.x - x) ** 2 + (point.z - z) ** 2;
+      const far = exact.square(point.x - x) + exact.square(point.z - z);
       if (far < nearest) [best, nearest] = [node, far];
     }
   }
@@ -179,7 +180,7 @@ export function createBody(world: World, pace: Pace, seed: number): Body {
   }
 
   function lookAt({ x, y, z }: Point & { y: number }): void {
-    look(headingTo(me, { x, z }), Math.atan2(y - EYE_STANDING, Math.hypot(x - me.x, z - me.z)));
+    look(headingTo(me, { x, z }), exact.atan2(y - EYE_STANDING, exact.length(x - me.x, z - me.z)));
   }
 
   function* step(): Job {
@@ -192,7 +193,7 @@ export function createBody(world: World, pace: Pace, seed: number): Body {
     let [stands, nearest] = [0, Infinity];
     for (;;) {
       const [dx, dz] = [to.x - me.x, to.z - me.z];
-      const far = Math.hypot(dx, dz);
+      const far = exact.length(dx, dz);
       if (far <= close) return true;
       // Whoever only sways between two corners moves, too, but does not get on.
       stands = far < nearest - 0.03 ? 0 : stands + STEP;
@@ -200,7 +201,7 @@ export function createBody(world: World, pace: Pace, seed: number): Body {
       const speed = Math.min(SPEED.walk, far / STEP);
       walk(me, { x: (dx / far) * speed, z: (dz / far) * speed }, STEP, world.derived.walkFloor, people());
       metres += me.moved;
-      look(Math.atan2(dx, dz), 0);
+      look(exact.atan2(dx, dz), 0);
       yield* step();
       if (stands > PATIENT) return false;
     }
@@ -236,7 +237,11 @@ export function createBody(world: World, pace: Pace, seed: number): Body {
     *goTo(place, close = 0.2) {
       for (let round = 0; round < 8; round++) {
         const way = routeTo(world, me, place);
-        if (!way) break;
+        if (!way) {
+          // Time goes on also for somebody who only looks round: a job that tries again and again would never end.
+          yield* step();
+          break;
+        }
         let arrives = true;
         for (const [i, at] of way.entries()) {
           arrives = yield* leg(at, i === way.length - 1 ? close : 0.25);
@@ -251,7 +256,7 @@ export function createBody(world: World, pace: Pace, seed: number): Body {
     },
 
     *reach(thing, out) {
-      const far = () => Math.hypot(thing.x - me.x, thing.y - EYE_STANDING, thing.z - me.z);
+      const far = () => exact.length3(thing.x - me.x, thing.y - EYE_STANDING, thing.z - me.z);
       const isInFront = () => !out || (me.x - thing.x) * out.x + (me.z - thing.z) * out.z > 0.25;
       if (far() > COMFORTABLE || !isInFront()) {
         const place = out ? { x: thing.x + out.x * BEFORE, z: thing.z + out.z * BEFORE } : thing;
@@ -259,7 +264,7 @@ export function createBody(world: World, pace: Pace, seed: number): Body {
       }
       lookAt(thing);
       yield* body.wait(pace.aim);
-      return far() <= 2.6 || Math.hypot(thing.x - me.x, thing.y - EYE_CROUCHED, thing.z - me.z) <= 2.6;
+      return far() <= 2.6 || exact.length3(thing.x - me.x, thing.y - EYE_CROUCHED, thing.z - me.z) <= 2.6;
     },
   };
   return body;

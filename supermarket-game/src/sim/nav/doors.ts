@@ -3,6 +3,7 @@
  * for one person each way. Wheels go alone. Who has to wait stands clear of those who come out, and whoever goes
  * through holds the door for the next.
  */
+import * as exact from '../../shared/exact';
 import type { DoorState, Walk } from '../state/walking';
 import { goAside } from './aside';
 import type { Door } from './grid';
@@ -69,13 +70,13 @@ function comesTo(me: Mover, door: Door): void {
 /** Metres until the way of `me` comes too close to that of the other one, near the door. */
 function untilTheyMeet(door: Door, me: Mover, other: Mover): number {
   const [mine, its] = [me.walk as Walk, other.walk as Walk];
-  const apart = (me.radius + other.radius + 0.08) ** 2;
+  const apart = exact.square(me.radius + other.radius + 0.08);
   for (let far = 0; far <= 14; far++) {
     const { x, z } = far === 0 ? me : onRoute(mine.route, mine.at + far);
-    if ((x - door.x) ** 2 + (z - door.z) ** 2 > (door.depth + CLEAR) ** 2) continue;
+    if (exact.square(x - door.x) + exact.square(z - door.z) > exact.square(door.depth + CLEAR)) continue;
     for (let ahead = 0; ahead <= 16; ahead++) {
       const point = onRoute(its.route, its.at + ahead);
-      if ((point.x - x) ** 2 + (point.z - z) ** 2 < apart) return far * 0.25;
+      if (exact.square(point.x - x) + exact.square(point.z - z) < apart) return far * 0.25;
     }
   }
   return Infinity;

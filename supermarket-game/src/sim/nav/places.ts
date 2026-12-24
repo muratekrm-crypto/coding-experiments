@@ -1,6 +1,7 @@
 /** Where exactly one stands to look at a shelf, to pay, to wait at a door, to leave. */
 import { furniture, street, walls } from '../../data/index';
 import type { LaneId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import { toLocal, toTurn, toWorld, type Placed, type Point, type Turn } from '../../shared/grid';
 import { forward, headingOfTurn, headingTo, mixHeading } from '../../shared/heading';
 import { findSlot, frontOf } from '../state/shop';
@@ -64,7 +65,7 @@ export function findPlace(state: WorldState, floor: Floor, walker: Walker, at: P
   const ways = waysFor(floor, walker);
   // Nothing is between a place with room around it and a point of the floor so near to it.
   const canGetTo = (place: Point) => stepOn(ways, place, 0.4) >= 0;
-  const exact = (post: Post | null): Place | NoPlace => {
+  const rightThere = (post: Post | null): Place | NoPlace => {
     if (!post) return 'gone';
     const free = settle(floor, walker.radius, post);
     return free && canGetTo(free) ? { post: { ...free, heading: post.heading }, second: false } : 'unreachable';
@@ -72,7 +73,7 @@ export function findPlace(state: WorldState, floor: Floor, walker: Walker, at: P
 
   switch (goal.to) {
     case 'point':
-      return exact({ x: goal.x, z: goal.z, heading: goal.heading ?? null });
+      return rightThere({ x: goal.x, z: goal.z, heading: goal.heading ?? null });
     case 'slot': {
       const edge = slotEdge(state, goal.slot);
       return edge ? besideEdge(floor, walker, at, edge, BESIDE, taken, canGetTo) : 'gone';
@@ -83,18 +84,18 @@ export function findPlace(state: WorldState, floor: Floor, walker: Walker, at: P
       return edge ? besideEdge(floor, walker, at, edge, along, taken, canGetTo) : 'gone';
     }
     case 'stand':
-      return exact(pointOfPiece(state, goal.piece, goal.point));
+      return rightThere(pointOfPiece(state, goal.piece, goal.point));
     case 'door': {
       const door = floor.grid.doors.find(({ id }) => id === goal.door);
       if (!door) return 'gone';
       const way = goal.side === 'out' ? door.out : -door.out;
-      return exact({ ...besideDoor(door, way, door.depth + 1.1), heading: null });
+      return rightThere({ ...besideDoor(door, way, door.depth + 1.1), heading: null });
     }
     case 'away': {
       const exits = goal.way ? [goal.way] : (Object.keys(EXITS) as Exit[]).filter((exit) => !exit.startsWith('far') || at.z > 6);
-      const near = exits.map((exit) => EXITS[exit]).toSorted((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z));
+      const near = exits.map((exit) => EXITS[exit]).toSorted((a, b) => exact.length(a.x - at.x, a.z - at.z) - exact.length(b.x - at.x, b.z - at.z));
       for (const { x, z } of near) {
-        const place = exact({ x, z, heading: null });
+        const place = rightThere({ x, z, heading: null });
         if (typeof place === 'object') return place;
       }
       return 'unreachable';
@@ -156,7 +157,7 @@ function besideEdge(
         continue;
       }
       const isInTheWay = freeTowards(floor, spot, out, 1) + away < PASSAGE || (second && isBeforePassage(floor, spot));
-      const price = Math.abs(offset) + 0.12 * Math.hypot(spot.x - at.x, spot.z - at.z) + (isInTheWay ? (second ? WAITS_IN_THE_WAY : IN_THE_WAY) : 0);
+      const price = Math.abs(offset) + 0.12 * exact.length(spot.x - at.x, spot.z - at.z) + (isInTheWay ? (second ? WAITS_IN_THE_WAY : IN_THE_WAY) : 0);
       if (price < least) [best, least] = [spot, price];
     }
     cheapest = least;
@@ -189,7 +190,7 @@ export function isAtGoal(state: WorldState, floor: Floor, walker: Walker, goal: 
   if (roomAt(floor, post.x, post.z) < needOf(walker.radius) - 0.04) return false;
   if (goal.to === 'stand') {
     const point = pointOfPiece(state, goal.piece, goal.point);
-    return point !== null && Math.hypot(point.x - post.x, point.z - post.z) < 0.4;
+    return point !== null && exact.length(point.x - post.x, point.z - post.z) < 0.4;
   }
   const edge = goal.to === 'slot' ? slotEdge(state, goal.slot) : goal.to === 'side' ? sideEdge(state, goal.piece, goal.side) : null;
   if (!edge) return goal.to !== 'slot' && goal.to !== 'side';
@@ -229,7 +230,7 @@ export function settle(floor: Floor, radius: number, { x, z }: Point): Point | n
   for (let i = -6; i <= 6; i++) {
     for (let j = -6; j <= 6; j++) {
       const place = { x: x + i * 0.125, z: z + j * 0.125 };
-      const distance = Math.hypot(i, j) * 0.125;
+      const distance = exact.length(i, j) * 0.125;
       if (distance < nearest && roomAt(floor, place.x, place.z) >= need) [best, nearest] = [place, distance];
     }
   }

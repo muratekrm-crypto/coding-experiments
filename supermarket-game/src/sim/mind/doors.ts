@@ -1,6 +1,7 @@
 /** The doors to the street: where people come in and go out, and whether there is room for one more behind them. */
 import { walls } from '../../data/index';
 import { arrivals } from '../../data/minds';
+import * as exact from '../../shared/exact';
 import type { World } from '../look/heights';
 import type { Body } from '../state/people';
 import { keep, needOf } from '../nav/floor';
@@ -12,7 +13,7 @@ const streetDoors = new Set<string>(
 
 export type Place = { x: number; z: number };
 
-export const metresTo = (door: Place, { x, z }: Place) => Math.hypot(door.x - x, door.z - z);
+export const metresTo = (door: Place, { x, z }: Place) => exact.length(door.x - x, door.z - z);
 
 function bestDoor({ derived }: World, costOf: (door: Door) => number): Door | null {
   let best: Door | null = null;

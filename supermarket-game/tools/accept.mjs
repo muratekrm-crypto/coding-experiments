@@ -9,7 +9,7 @@
  *
  * Always: the parts of `npm run check`, one after the other so that one failure does not hide the next, and the build
  * as it would be published. Besides, by the files that changed: tests/render/browser.mjs, tests/goods/browser.mjs,
- * a day in the page, days of the bots. Two things run at once, no more.
+ * a day in the page on the first morning and one in the second week, days of the bots. Two things run at once, no more.
  *
  * What fails is tried once more by itself. If it passes then, the summary says so, with how busy the machine was the
  * first time: that is a hint, no proof, and tests that fail now and then deserve a look. Whole outputs are kept in

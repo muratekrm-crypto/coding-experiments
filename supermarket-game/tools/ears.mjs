@@ -9,7 +9,8 @@
  *   - something the player does makes no sound, or an event has neither a sound nor a reason to be silent,
  *   - a take is heard twice in a row,
  *   - something sounds and nobody is there who could have done it,
- *   - what is said to be heard instead of an event is not heard.
+ *   - what is said to be heard instead of an event is not heard,
+ *   - the page does not live through the same day as Node: tools/day.mjs finds the tick.
  * The table shows for all others how much of what they do near us is heard. It cannot judge whether that is beautiful.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -33,7 +34,9 @@ await visit({ query: { test: 1, preset: values.preset, seed: values.seed, blind:
   day = await listenTo(page, movie, until);
 });
 if (day) {
-  const { rows, refused, unheard, replaced } = day;
+  const { rows, answers, unheard, apart } = day;
+  problems.push(...answers.slice(0, 5).map((line) => `The page does not answer like Node: ${line}`));
+  if (apart) problems.push(`The page and Node live through different days: ${apart}`);
   const folder = join(ROOT, '.shots/ears');
   mkdirSync(folder, { recursive: true });
   const file = join(folder, `${values.preset}.txt`);
@@ -50,7 +53,7 @@ if (day) {
 
   const entries = rows.flatMap((row) => row.sounds);
   const heard = entries.filter(isHeard);
-  console.log(`${rows.length} ticks, ${rows.reduce((sum, { events }) => sum + events.length, 0)} events, ${heard.length} sounds of ${new Set(heard.map(({ id }) => id)).size} kinds; at most ${Math.max(...rows.map(({ inside }) => inside))} people inside${refused.length > 0 ? `; ${refused.length} commands went another way than in Node` : ''}${replaced > 0 ? `; put right ${replaced} times` : ''}`);
+  console.log(`${rows.length} ticks, ${rows.reduce((sum, { events }) => sum + events.length, 0)} events, ${heard.length} sounds of ${new Set(heard.map(({ id }) => id)).size} kinds; at most ${Math.max(...rows.map(({ inside }) => inside))} people inside`);
   console.log(`\n${'event'.padEnd(24)}${'times'.padStart(6)}${'heard'.padStart(7)}${'near us'.padStart(9)}${'heard'.padStart(7)}`);
   for (const [type, { count, heard: some, near, nearHeard, reason }] of [...table].toSorted(([a], [b]) => a.localeCompare(b))) {
     console.log(`${type.padEnd(24)}${String(count).padStart(6)}${(reason ? '–' : String(some)).padStart(7)}${String(near).padStart(9)}${(reason ? '–' : String(nearHeard)).padStart(7)}${reason ? `  ${reason}` : ''}`);

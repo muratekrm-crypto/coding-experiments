@@ -11,7 +11,10 @@ const text = (x, y, words, more = '') => `<text x="${x}" y="${y}" ${more}>${word
 /** Round numbers from nothing up to the highest value. */
 function steps(least, most) {
   const span = Math.max(1e-9, most - Math.min(0, least));
-  const size = [1, 2, 5, 10].map((times) => times * 10 ** Math.floor(Math.log10(span / 3))).find((step) => span / step <= 4) ?? span;
+  let ten = 1;
+  while (ten > span / 3) ten /= 10;
+  while (ten * 10 <= span / 3) ten *= 10;
+  const size = [1, 2, 5, 10].map((times) => times * ten).find((step) => span / step <= 4) ?? span;
   const from = Math.floor(Math.min(0, least) / size);
   return Array.from({ length: Math.ceil(most / size) - from + 1 }, (_, i) => (from + i) * size);
 }

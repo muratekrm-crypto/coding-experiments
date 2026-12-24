@@ -6,6 +6,7 @@ import type { GroupId } from '../../data/types';
 import { wants } from '../../data/wants';
 import { fillPurse } from '../../shared/coins';
 import { weekdayOf } from '../../shared/calendar';
+import * as exact from '../../shared/exact';
 import type { World } from '../look/heights';
 import { shelvesOf } from '../look/shelves';
 import { exitPoint } from '../nav/places';
@@ -55,7 +56,7 @@ export function listFor(world: World, who: { kind: KindId; luck: number }): Need
   const unitsOf = (group: GroupId) => wholeBetween(who, `units ${group}`, wants[group]?.units ?? [1, 1]) + (luckOf(who, `one more ${group}`) < more * lists.fuller ? 1 : 0);
   const rank = (group: GroupId) => {
     const weight = (wants[group]?.need ?? 0) * (kind.liking[group] ?? kind.others) * moodFor(state, group);
-    return weight <= 0 ? 0 : luckOf(who, `list ${group}`) ** (1 / weight);
+    return weight <= 0 ? 0 : exact.pow(luckOf(who, `list ${group}`), 1 / weight);
   };
   const ranked = groups.all.map(({ id }) => ({ id, rank: rank(id) })).toSorted((a, b) => b.rank - a.rank || (a.id < b.id ? -1 : 1));
   const chosen = ranked.filter(({ id }) => range.has(id)).slice(0, many);
