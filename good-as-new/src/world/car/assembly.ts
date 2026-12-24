@@ -15,6 +15,7 @@ import type { Eye, Piece, PieceOptions, Placed } from './batch.ts';
 import { slices } from './coarse.ts';
 import { BURNS, crack, fur, headOnly, hole, plainHead, scale, split, stud, tearsAt } from './marks.ts';
 import type { Bolt, Part, Rig } from './rig.ts';
+import { rounder } from './rounder.ts';
 import { Bulge, Contacts, Gash, Growth, Hose, Ring, lumpsOf, lumpsOfFur } from './shape.ts';
 import type { Rubber } from './shape.ts';
 import { Rider } from './spans.ts';
@@ -128,7 +129,7 @@ export function assemble(kit: Kit, models: readonly { model: Model; outside: boo
       const list = groups.get(material) ?? [];
       groups.set(material, list);
       const object = model.find(node.name);
-      const levels = model.mould.levels(node);
+      let levels: PieceOptions['levels'] = model.mould.levels(node);
       const [span, bolt] = [spans.of(object), node.name.startsWith('bolt:') ? rig.bolts.get(node.name.slice('bolt:'.length)) : undefined];
       if (bolt !== undefined) {
         list.push(...boltDrafts(kit, bolt, node.name, levels, geometry));
@@ -138,6 +139,10 @@ export function assemble(kit: Kit, models: readonly { model: Model; outside: boo
       if (cuts.length > 0 && whole !== undefined && levels.length === 1 && span === undefined && rig.above(object) === null && (geometry.boundingSphere?.radius ?? 0) > LONG) {
         for (const slice of slices(geometry, rig.rest(object), cuts)) list.push({ options: { name: node.name, levels: [{ geometry: slice, error: 0 }], at: object, cut: true }, node: object });
         continue;
+      }
+      if (span !== undefined && whole !== undefined) {
+        const { geometry: fine, error } = rounder(whole.geometry);
+        levels = [{ geometry: fine, error: 0 }, ...(levels.length === 1 ? [] : [{ geometry: whole.geometry, error }, ...levels.slice(1)])];
       }
       list.push({
         options: {
