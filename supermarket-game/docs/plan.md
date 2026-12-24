@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, the slice. A01 to A20, A03b, B01 to B18 and B20 to B22 are done; Enamel is the look (`style.md` 1.7) and in the main branch. Running since 24 December 2026: B24, settings and keys; the second pass of B23 (noses, lids in the evening, edges thinner than a pixel; the first pass is in the main branch) on a local `worktree-agent-*` branch that is not pushed until its check has passed (if it is gone, start that pass again from the entry of B23 below), and B19, the first critic, who plays the build of B18. What the critic finds is repaired, then a second one comes (B30). Briefs exist for A02 to A17, A19, A20, B01 to B24, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestone 2 have a chapter "Since the slice exists" and can be used as they are; those of milestones 3 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, the slice. A01 to A20, A03b, B01 to B18 and B20 to B22 are done; Enamel is the look (`style.md` 1.7) and in the main branch. Running since 24 December 2026: B24, settings and keys; the second pass of B23 (noses, lids in the evening, edges thinner than a pixel; the first pass is in the main branch) on a local `worktree-agent-*` branch that is not pushed until its check has passed (if it is gone, start that pass again from the entry of B23 below), and B19, the first critic, who plays the build of B18. What the critic finds is repaired, then a second one comes (B30). Three repairs are already planned from the critic's notes: B25, B26, B27. Briefs exist for A02 to A17, A19, A20, B01 to B27, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestone 2 have a chapter "Since the slice exists" and can be used as they are; those of milestones 3 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** Dot is nobody's aunt: the player is the child who counted change at her counter on Saturdays (`design.md` 1). Invented names are checked before use (`names.md`). Prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name. Day and price of everything one can buy stand in `tools/lib/ladder.mjs`, and the data is tested against it (`balance.md`, "The ladder").
 **Playable build:** https://claude.ai/artifact/XNB8kcu8kBPyWDkoVfiVJb (private to the user). The second interim one, of 24 December 2026, 16:20 UTC, from commit `143ec963` (light, things, feel and Dot's piano are in it; the repair of the people and what the critic finds are not); milestone 1 replaces it at the same link. `docs/published.json` holds slug, version and what each file contains. **To replace it:** `npm run build`; `node tools/publish-check.mjs --since docs/published.json --json <file>` says which files are new and which to remove; look at the build in the artifact viewer; `publish_files` with slug and `base_version` in patch mode; then `--note docs/published.json --as <slug> --version <version>`, `node tests/golden/make.mjs` (a save of every published build has to open in all later ones), commit. The page declares `ui: { claims: "all" }`, so the game has the whole window.
 
@@ -304,12 +304,30 @@ Level 3 · after: B18; beside: B19, B23 · **doing** (taken out of C01, because 
 **Files.** `src/ui/screens/{start,settings,keys}*`, `src/ui/captions/**`, `src/settings.ts`, `src/game/input/actions.ts`, `src/data/text/{start,settings}.ts`, `tests/ui/settings*`, `tests/core/settings*`.
 **Check.** By mouse only and by keyboard only in four places; a test that every setting has a listener and every key shown does something; a reload with and without `localStorage`; pictures at two sizes and two text sizes.
 
+#### B25 Quiet hours
+Level 3 · after: B24 · **todo**, starts as soon as B24 is in
+**Goal.** Nothing to do is short, good for something, and one knows when the last guest has gone: somebody waits when the sign is turned, no dead quarter of an hour on the first days, the opera glasses are found in the first quiet moment, the last guest is announced. From B19: "BORED/sigh"; measured with bots, the shop stands empty for 40 % of the first two days.
+**Files.** `src/sim/systems/arrivals.ts`, `arrivals` in `src/data/minds.ts`, `src/sim/mind/outside.ts`, `src/game/day/guide.ts`, `src/data/text/dot.slice.ts`, `src/render/overlay/held.ts`, `src/game/glasses/**`, `tools/bots/week.ts`.
+**Check.** Limits for empty stretches over twelve seeds and three characters, takings within three per cent, the guide in every order, pictures.
+
+#### B26 Across the counter
+Level 4 · after: B19 (its whole report), B23 · **todo**
+**Goal.** Whoever pays is somebody one looks in the face: no bow down to the bell, no arm before a mouth; words beside things and not on them; what is in the bag can be seen in it; baskets have a place; the suns on the card say what they are for.
+**Files.** `src/render/people/{hands,gaze,attention,contents}.ts`, `src/game/till/{seat,looks,friend,bags,basket,returns,farewell}.ts`, `src/ui/{world,till}/**`, places in `counters.json`.
+**Check.** Angles of heads and covered part of faces as a test for all looks and steps; strips of five people; the prompt on eight things at two text sizes.
+
+#### B27 Nobody twice
+Level 4 · after: B23; not beside B26 where both need `tests/people` · **todo** (the first part of C13, because half of the first guests are pensioners and there are two recipes for them)
+**Goal.** Twelve more strangers, more to vary in all of them, and a memory for faces: whoever comes looks like nobody who was just here.
+**Files.** `art/people/**`, `src/data/specs/people/*`, `src/render/people/looks.ts`, `tests/people/looks*`, `tests/art/people*`.
+**Check.** Sheets at 6 m and 0.95 m, strips, a week of bots without a face that came four guests before, another agent tells twenty pairs apart.
+
 #### B19 The first critic
 Level 4 · after: B18, A17; beside: B23 (the faults of the people are known, and are left out of the count) · **doing**
 **Goal and check.** See *Closing a milestone*, step 5, and `briefs/critic.md`. What is serious becomes tasks `B25`, `B26`, … with files that do not overlap.
 
 #### B30 The second critic
-Level 4 · after: B23 and everything that came out of B19 · **todo**
+Level 4 · after: B23, B25 to B27 and everything else that came out of B19 · **todo**
 **Goal and check.** As B19, by a new agent that knows neither the game nor the first review. If this one finds something serious too, it is repaired and a third one comes.
 
 ---
