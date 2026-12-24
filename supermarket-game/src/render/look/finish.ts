@@ -1,9 +1,11 @@
+import { stretchShader } from './squeeze';
+
 /**
  * The film: deep, clear colours, a long shoulder in which paper in the sun is nearly white and still paper, shade that is
  * dark without being black, and the finest grain. GLSL: `vec3 finish(vec2 at)`, the colour of a pixel on the screen from 0
  * to 1, still linear. `sceneAt(at)` gives the light of the scene.
  */
-export const finish = /* glsl */ `
+export const finish = /* glsl */ `${stretchShader}
 float lowNoise(vec2 p) {
   vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
   q += dot(q, q.yzx + 33.33);
@@ -28,7 +30,7 @@ vec3 around(vec2 at, float level) {
 #endif
 
 vec3 finish(vec2 at) {
-  vec3 light = max(sceneAt(at).rgb, 0.0);
+  vec3 light = stretched(max(sceneAt(at).rgb, 0.0));
 #ifdef GLOSS
   // Halation: what is very bright goes through the film, comes back from behind it and leaves a red hem. So it is seen around
   // the glass of a lamp and nowhere else: a white coat below it stays under the limit. By day it would be lost in the light.

@@ -1,6 +1,8 @@
 /** The sky behind everything, and the sea under it. They are drawn where nothing else was, so they cost only the pixels one sees of them. */
 import type { BufferGeometry, IUniform, Mesh, RawShaderMaterial } from 'three';
+import { uniforms as look } from '../look/look';
 import { sky } from '../look/sky';
+import { squeezeShader } from '../look/squeeze';
 import type { WorldUniforms } from '../material/materials';
 import { createScreen } from '../screen';
 import { SEA, sea } from './sea';
@@ -29,10 +31,11 @@ ${sky}
 
 ${sea}
 
+${squeezeShader}
 void main() {
   vec3 direction = normalize(vDirection);
   float down = uEye.y > uSea ? -direction.y : 0.0;
-  oLight = vec4(min(down > 0.0 ? sea(direction) : sky(direction), vec3(12.0)), 0.0);
+  oLight = vec4(squeezed(min(down > 0.0 ? sea(direction) : sky(direction), vec3(12.0))), 0.0);
 }
 `;
 
@@ -59,7 +62,7 @@ export interface Sky {
 export function createSky(world: WorldUniforms): Sky {
   const stars: IUniform<number> = { value: 0 };
   const { uSun, uSunColour, uZenith, uHorizon, uTime, uEye, uAir, uWind } = world;
-  const mesh = createScreen('sky', { uSun, uSunColour, uZenith, uHorizon, uTime, uEye, uAir, uWind, uStars: stars, uSea: { value: SEA } });
+  const mesh = createScreen('sky', { uSun, uSunColour, uZenith, uHorizon, uTime, uEye, uAir, uWind, uStars: stars, uIsMirror: look.uIsMirror, uSea: { value: SEA } });
   const { material, geometry } = mesh;
   Object.assign(material, { vertexShader, fragmentShader });
   material.depthTest = true;

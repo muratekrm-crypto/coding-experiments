@@ -44,6 +44,8 @@ export const uniforms = {
   /** 1 for the shop at night, seen from the street, and how bright the street is for the eye. */
   uLantern: { value: 0 },
   uAhead: { value: 1 },
+  /** 1 while the picture is drawn that polished things mirror, see squeeze.ts. */
+  uIsMirror: { value: 0 },
 };
 
 const luminance = ({ x, y, z }: { x: number; y: number; z: number }) => 0.2126 * x + 0.7152 * y + 0.0722 * z;
@@ -83,7 +85,8 @@ export function follow(now: HourNow, on: Lamps['on']): void {
 }
 
 /** Before every picture, and before those that polished things mirror: whether the eye is in the shop or in the street. */
-export function seenFrom({ z }: { z: number }): void {
+export function seenFrom({ z }: { z: number }, isMirror = false): void {
+  uniforms.uIsMirror.value = isMirror ? 1 : 0;
   uniforms.uLantern.value = z > 0.3 ? Math.min(1, 2.6 * uniforms.uNight.value) : 0;
   // From indoors the street is bright, but a film can take it.
   uniforms.uAhead.value = 0.76 + 0.24 * smooth(-0.3, 0.3, z);

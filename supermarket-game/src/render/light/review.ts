@@ -1,6 +1,7 @@
 /** Makes the volume of light visible: white balls in the air of the rooms, and slices that show its cells. */
 import { InstancedBufferAttribute, InstancedBufferGeometry, GLSL3, Mesh, PlaneGeometry, RawShaderMaterial, Sphere, SphereGeometry, Vector3 } from 'three';
 import { CEILING } from '../../data/index';
+import { squeezeShader } from '../look/squeeze';
 import { LIGHT_DEFINES } from '../material/materials';
 import { lightShader, volumeShader } from '../material/shaders/light';
 import type { Exhibit } from '../review/exhibit';
@@ -17,6 +18,7 @@ precision highp float;
 ${volumeShader}
 ${lightShader}
 layout(location = 0) out vec4 oLight;
+${squeezeShader}
 `;
 
 const ballVertex = /* glsl */ `
@@ -40,7 +42,7 @@ const ballFragment = /* glsl */ `${head}
 in vec3 vNormal;
 flat in vec3 vAt;
 void main() {
-  oLight = vec4(0.8 * lightFrom(volumeAt(vAt, vec3(0.0)), normalize(vNormal)), 1.0);
+  oLight = vec4(squeezed(0.8 * lightFrom(volumeAt(vAt, vec3(0.0)), normalize(vNormal))), 1.0);
 }
 `;
 
@@ -63,7 +65,7 @@ const sliceFragment = /* glsl */ `${head}
 in vec3 vAt;
 void main() {
   ivec3 cell = ivec3(((vAt - uVolumeMin) * uVolumeScale).xzy * vec3(textureSize(uVolumeRed, 0)));
-  oLight = vec4(0.8 * vec3(texelFetch(uVolumeRed, cell, 0).w, texelFetch(uVolumeGreen, cell, 0).w, texelFetch(uVolumeBlue, cell, 0).w), 1.0);
+  oLight = vec4(squeezed(0.8 * vec3(texelFetch(uVolumeRed, cell, 0).w, texelFetch(uVolumeGreen, cell, 0).w, texelFetch(uVolumeBlue, cell, 0).w)), 1.0);
 }
 `;
 

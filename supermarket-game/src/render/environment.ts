@@ -77,7 +77,7 @@ export function createEnvironment(uniforms: WorldUniforms): Environment {
       }
       if (side === SIDES) return;
       eye.copy(uEye.value);
-      seenFrom(uEye.value.set(...at));
+      seenFrom(uEye.value.set(...at), true);
       if (isUrgent) while (side < SIDES) capture(renderer, world);
       else capture(renderer, world);
       uEye.value.copy(eye);

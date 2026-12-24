@@ -3,6 +3,7 @@
  * see look/solid.ts.
  */
 import { shade } from '../../look/solid';
+import { squeezeShader } from '../../look/squeeze';
 import { lightShader, volumeShader } from './light';
 import { shelfShader } from './shelf';
 
@@ -93,7 +94,7 @@ in float vOutdoors;
 #endif
 
 layout(location = 0) out vec4 oLight;
-
+${squeezeShader}
 uniform vec3 uEye;
 uniform float uTime;
 #ifdef LABELS
@@ -296,10 +297,14 @@ void main() {
 
 #ifdef GLASS
   oLight = shadeGlass(s, l);
-  oLight.rgb = clamp(oLight.rgb, 0.0, 12.0);
+  oLight.rgb = squeezed(clamp(oLight.rgb, 0.0, 12.0));
+  // Both together, what shines on the glass and what is seen through it, stay below 2: more would be a lamp for the film.
+  oLight.a = max(oLight.a, min((max(oLight.r, max(oLight.g, oLight.b)) - 0.07) / 1.92, 1.0));
 #else
   // Alpha marks what the outline goes around.
-  oLight = vec4(throughAir(clamp(shade(s, l), 0.0, 12.0), s.view, distance), vTone.w);
+  vec3 light = throughAir(clamp(shade(s, l), 0.0, 12.0), s.view, distance);
+  bool isCore = s.glow > 0.0 && max(light.r, light.g) > 2.0;
+  oLight = vec4(isCore ? light : squeezed(light), vTone.w);
 #endif
 }
 `;

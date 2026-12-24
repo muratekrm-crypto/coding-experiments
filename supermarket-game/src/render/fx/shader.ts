@@ -2,6 +2,7 @@
  * Dust and scraps. Each is one square with numbers that are written once, when it comes into being; where it is, how large
  * and how it lies follows from the time alone. Dust turns towards the eye, scraps tumble until they lie flat.
  */
+import { squeezeShader } from '../look/squeeze';
 import { lightShader, volumeShader } from '../material/shaders/light';
 
 export const vertexShader = /* glsl */ `
@@ -99,6 +100,7 @@ in vec2 vAt;
 flat in vec4 vLook;
 flat in vec3 vKind;
 layout(location = 0) out vec4 oLight;
+${squeezeShader}
 
 float dice(float number) {
   return fract(sin(number * 78.233) * 43758.5453);
@@ -130,6 +132,6 @@ void main() {
     colour *= mix(0.78, 1.08, shade);
   }
   if (cover < 0.004) discard;
-  oLight = vec4(colour * cover, cover);
+  oLight = vec4(squeezed(colour) * cover, cover);
 }
 `;
