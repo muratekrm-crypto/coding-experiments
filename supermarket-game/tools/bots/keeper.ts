@@ -272,7 +272,7 @@ export function createKeeper(world: World, character: Character, seed: number): 
     if (!till || !piece) return void (yield* body.wait(1));
     if (carried()) yield* putAway();
     if (till.operator !== 0) {
-      if (!(yield* body.goTo(standAt(piece, 'operator'), 0.25))) return;
+      if (!(yield* body.goTo(standAt(piece, 'operator'), 0.25))) return void (yield* body.wait(1));
       if (!act({ type: 'till.enter', till: till.id }).ok) return void (yield* body.wait(0.5));
       yield* body.wait(character.pace.aim);
     }

@@ -189,15 +189,17 @@ export function createBody(world: World, pace: Pace, seed: number): Body {
 
   /** One leg of the way. False if one does not get on. */
   function* leg(to: Point, close: number): Job<boolean> {
-    let stands = 0;
+    let [stands, nearest] = [0, Infinity];
     for (;;) {
       const [dx, dz] = [to.x - me.x, to.z - me.z];
       const far = Math.hypot(dx, dz);
       if (far <= close) return true;
+      // Whoever only sways between two corners moves, too, but does not get on.
+      stands = far < nearest - 0.03 ? 0 : stands + STEP;
+      nearest = Math.min(nearest, far);
       const speed = Math.min(SPEED.walk, far / STEP);
       walk(me, { x: (dx / far) * speed, z: (dz / far) * speed }, STEP, world.derived.walkFloor, people());
       metres += me.moved;
-      stands = me.moved < 0.04 ? stands + STEP : 0;
       look(Math.atan2(dx, dz), 0);
       yield* step();
       if (stands > PATIENT) return false;
