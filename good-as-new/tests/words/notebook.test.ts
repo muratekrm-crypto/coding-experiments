@@ -21,7 +21,9 @@ test('what was different stands out, and what was the same is short', () => {
 
 test('when it began, how long it stayed and how much water it cost', () => {
   assert.match(said([row(1, { sign: squeal, began: 0 })])[0]!, /From door to door\.$/);
-  assert.match(said([row(1, { sign: { what: 'steam', when: ['warm'] }, began: 3, place: "the baker's", water: 2.1 })])[0]!, /^Steam.* Began at the baker's, 3 min out\. Water: 2\.1 l\.$/);
+  assert.match(said([row(1, { sign: { what: 'steam', when: ['warm'] }, began: 3, place: "the baker's", water: 2.1 })])[0]!, /^Steam.* Began at the baker's, 3 min out\. Put in 2\.1 l of water\.$/);
+  // How long it stayed, and not once more how far they had come.
+  assert.match(said([row(1, { sign: squeal, began: 1, gone: 3, place: 'the school' })])[0]!, /Began at the school, 1 min out\. Gone 2 min later\.$/);
   assert.match(said([row(1, { sign: { what: 'start', when: ['start'], key: 'clicks' } })])[0]!, /^Turned the key\. Click\.$/);
 });
 

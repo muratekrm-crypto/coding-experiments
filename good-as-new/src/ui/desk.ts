@@ -71,6 +71,8 @@ export class Desk {
     this.screens.style.setProperty('--u', `${unit}px`);
     this.front.style.setProperty('--u', `${unit}px`);
     this.play.style.setProperty('--u', `${this.unitOf(this.play)}px`);
+    // The same as a bare number, for drawings that were made in units.
+    this.play.style.setProperty('--n', String(this.unitOf(this.play)));
     for (const paper of this.#papers) paper.draw();
   }
 

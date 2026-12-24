@@ -90,3 +90,48 @@ test('a car whose models bring copies stands and runs like one whose models do n
     });
   }
 });
+
+test('what is there for its colours is never drawn simpler', () => {
+  const { view } = look();
+  const face = view.part('radiator')?.getObjectByName('is:broken:radiator_stain');
+  const stain = [face, ...(face?.children ?? [])].find((one): one is Mesh<BufferGeometry> => one !== undefined && 'geometry' in one);
+  assert.ok(stain !== undefined);
+  const { stage } = table();
+  const spans = (painted: boolean): number => {
+    const options = { name: stain.name, levels: [{ geometry: stain.geometry, error: 0 }], at: new Object3D(), painted };
+    return (new Batch('one', [options], stage.materials.set(), stage.book, () => null).pieces[0] as Piece).spans.length;
+  };
+  assert.deepEqual([spans(false) > 1, spans(true)], [true, 1]);
+});
+
+test('a stained part is drawn as fine as its stain, a hole gets no crack beside it, and nobody pays for what lies under the head', () => {
+  const batches: Batch[] = [];
+  const { join } = Batch.prototype;
+  Batch.prototype.join = function (this: Batch, ...to: Parameters<typeof join>) {
+    batches.push(this);
+    return join.apply(this, to);
+  };
+  let seen: ReturnType<typeof look>;
+  try {
+    seen = look([], true);
+  } finally {
+    Batch.prototype.join = join;
+  }
+  const pieces = batches.flatMap((batch) => batch.pieces);
+  const piece = (name: string) => pieces.find((one) => one.name === name);
+  const faces = pieces.filter(({ name }) => /^is:(?!new:)/.test(name));
+  assert.ok(faces.length > 50);
+  assert.deepEqual(faces.filter(({ spans }) => spans.length > 1).map(({ name }) => name), [], 'faces that have copies');
+  const run = bring('plug_fouled', 1);
+  const { radiator } = run.car.parts;
+  assert.ok(radiator !== undefined);
+  for (const damage of [0, 0.8, 0]) {
+    radiator.damage = damage;
+    seen.view.sync(run.car);
+    frame(seen, run, 0);
+    assert.deepEqual([piece('is:broken:radiator_stain')?.shown, piece('slot:radiator')?.whole], [damage > 0, damage > 0]);
+  }
+  assert.equal(piece('crack:radiator'), undefined);
+  assert.ok(piece('crack:battery') !== undefined, 'what cracks has its line');
+  assert.equal(piece('gasket_eyes')?.shown, false);
+});

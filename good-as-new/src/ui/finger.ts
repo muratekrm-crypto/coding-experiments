@@ -62,7 +62,7 @@ export class Finger {
   waiting = false;
   marked: HTMLElement | null = null;
   /** Slips that can be reached whatever else lies open. */
-  always: HTMLElement | null = null;
+  readonly always = new Set<HTMLElement>();
   /** Answers the newest slip by a key, with its first or its last answer. False if there is none. */
   answer: ((which: 'first' | 'last') => boolean) | null = null;
   /** The keyboard was used last: then the mark has to be stronger, because no cursor leads to it. */
@@ -160,10 +160,10 @@ export class Finger {
     this.#things.get(element)?.hot?.(true);
   }
 
-  /** Everything on the top paper that can be chosen, in reading order. */
-  choices(within: readonly (ParentNode | null)[] = [this.top?.element ?? null, this.always]): HTMLElement[] {
+  /** Everything on the top paper that can be chosen, in reading order. What is only there to be held (`presentation`) isn't a choice. */
+  choices(within: readonly (ParentNode | null)[] = [this.top?.element ?? null, ...this.always]): HTMLElement[] {
     return within.flatMap((one) => (one === null ? [] : [...one.querySelectorAll<HTMLElement>(PICK)]))
-      .filter((element) => element.offsetParent !== null && !element.hasAttribute('aria-disabled') && element.closest('.answered') === null);
+      .filter((element) => element.offsetParent !== null && !element.hasAttribute('aria-disabled') && element.getAttribute('role') !== 'presentation' && element.closest('.answered') === null);
   }
 
   first(): void {
@@ -213,6 +213,10 @@ export class Finger {
     return { x: box.right - box.width * 0.2, y: box.bottom + 6 };
   }
 
+  #onSlip(element: HTMLElement): boolean {
+    return [...this.always].some((slip) => slip.contains(element));
+  }
+
   #at(x: number, y: number): HTMLElement | null {
     const element = document.elementFromPoint(x, y);
     return element !== null && this.#host.root.contains(element) ? (element as HTMLElement) : null;
@@ -232,7 +236,7 @@ export class Finger {
     const paper = this.top;
     const mine = under !== null && !under.hasAttribute('aria-disabled')
       // A screen covers everything below it.
-      && (paper === null || paper.keys === 'list' || paper.element.contains(under) || this.always?.contains(under) === true);
+      && (paper === null || paper.keys === 'list' || paper.element.contains(under) || this.#onSlip(under));
     if (mine) this.mark(under, false);
     else if (!this.byKey) this.mark(null, false);
   }
@@ -471,7 +475,7 @@ export class Finger {
       const apart = dx !== 0
         ? Math.max(0, box.top - from.bottom, from.top - box.bottom)
         : Math.max(0, box.left - from.right, from.left - box.right);
-      const cost = Math.max(0, ahead) + apart * (dx !== 0 ? 9 : 3) + middle * 0.05 + (inside && this.always?.contains(element) === true ? 1e6 : 0);
+      const cost = Math.max(0, ahead) + apart * (dx !== 0 ? 9 : 3) + middle * 0.05 + (inside && this.#onSlip(element) ? 1e6 : 0);
       if (cost < least) [best, least] = [element, cost];
     }
     if (best !== null) this.mark(best, true);

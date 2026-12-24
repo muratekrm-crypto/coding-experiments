@@ -11,20 +11,34 @@ import type { Finger, Fingers, Pose } from './pose.ts';
 
 /** Metres. Triangles further away than this aren't looked for. */
 const NEAR = 0.022;
-const CELL = 0.009;
+const CELL = 0.006;
+/** From the middle of a cell to its corner. */
+const CORNER = CELL * Math.sqrt(3) / 2;
 /** How far a fingertip gives before the bone inside it stops. */
 export const GIVES = 0.0009;
+
+/** What is near one cell, the nearest to its middle first. */
+interface Cell {
+  readonly middle: Vector3;
+  readonly triangles: Uint32Array;
+  readonly far: Float64Array;
+}
 
 /** A thing as a cloud of triangles that knows how far away its skin is, below zero inside. */
 export class Around {
   readonly #corners: Float32Array;
   readonly #normals: Float32Array;
-  readonly #cells = new Map<number, number[]>();
+  /** Boxes as wide as `NEAR` and the triangles that reach into them. Out of these a cell is filled when somebody asks there. */
+  readonly #boxes = new Map<number, number[]>();
+  readonly #cells = new Map<number, Cell | null>();
+  /** Which cell has looked at a triangle last. */
+  readonly #seen: Uint32Array;
+  #asked = 0;
 
   constructor(parts: readonly { geometry: BufferGeometry; matrix?: Matrix4 }[]) {
     const corners: number[] = [];
     const normals: number[] = [];
-    const [a, b, c, n] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+    const [a, b, c, n, low, high] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
     for (const { geometry, matrix } of parts) {
       const position = geometry.getAttribute('position');
       const index = geometry.index!;
@@ -33,38 +47,49 @@ export class Around {
           p.fromBufferAttribute(position, index.getX(i + k));
           if (matrix !== undefined) p.applyMatrix4(matrix);
         });
-        n.copy(b).sub(a).cross(c.clone().sub(a));
+        n.copy(b).sub(a).cross(low.copy(c).sub(a));
         if (n.lengthSq() < 1e-20) continue;
         n.normalize();
         const number = corners.length / 9;
-        corners.push(...a, ...b, ...c);
-        normals.push(...n);
-        const low = a.clone().min(b).min(c).subScalar(NEAR);
-        const high = a.clone().max(b).max(c).addScalar(NEAR);
-        const [x0, y0, z0, x1, y1, z1] = [low.x, low.y, low.z, high.x, high.y, high.z].map((v) => Math.floor(v / CELL)) as [number, number, number, number, number, number];
-        for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) {
+        corners.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+        normals.push(n.x, n.y, n.z);
+        low.copy(a).min(b).min(c).divideScalar(NEAR).floor();
+        high.copy(a).max(b).max(c).divideScalar(NEAR).floor();
+        for (let x = low.x; x <= high.x; x++) for (let y = low.y; y <= high.y; y++) for (let z = low.z; z <= high.z; z++) {
           const key = keyOf(x, y, z);
-          const cell = this.#cells.get(key);
-          if (cell === undefined) this.#cells.set(key, [number]);
-          else cell.push(number);
+          const box = this.#boxes.get(key);
+          if (box === undefined) this.#boxes.set(key, [number]);
+          else box.push(number);
         }
       }
     }
     this.#corners = Float32Array.from(corners);
     this.#normals = Float32Array.from(normals);
+    this.#seen = new Uint32Array(normals.length / 3);
   }
 
   /** Metres to its surface, below zero inside. `NEAR` where nothing is near. */
   far(p: Vector3): number {
-    const cell = this.#cells.get(keyOf(Math.floor(p.x / CELL), Math.floor(p.y / CELL), Math.floor(p.z / CELL)));
-    if (cell === undefined) return NEAR;
+    const [x, y, z] = [Math.floor(p.x / CELL), Math.floor(p.y / CELL), Math.floor(p.z / CELL)];
+    const key = keyOf(x, y, z);
+    let cell = this.#cells.get(key);
+    if (cell === undefined) this.#cells.set(key, (cell = this.#fill(x, y, z)));
+    if (cell === null) return NEAR;
+    const { middle, triangles, far } = cell;
+    // Nobody further from the middle than this can be nearer to `p` than the best so far.
+    const aside = middle.distanceTo(p) + 1e-9;
     let best = NEAR * NEAR;
+    let most = NEAR + aside;
     let plumb = 0;
     let sign = 1;
-    for (const i of cell) {
+    for (let k = 0; k < triangles.length && far[k]! <= most; k++) {
+      const i = triangles[k]!;
+      const [nx, ny, nz] = [this.#normals[i * 3]!, this.#normals[i * 3 + 1]!, this.#normals[i * 3 + 2]!];
+      // Its plane alone is too far away.
+      const plane = (p.x - this.#corners[i * 9]!) * nx + (p.y - this.#corners[i * 9 + 1]!) * ny + (p.z - this.#corners[i * 9 + 2]!) * nz;
+      if (plane * plane > best * 1.0001 + 1e-12) continue;
       const d2 = nearestOn(this.#corners, i * 9, p, close);
       if (d2 > best + 1e-12) continue;
-      const [nx, ny, nz] = [this.#normals[i * 3]!, this.#normals[i * 3 + 1]!, this.#normals[i * 3 + 2]!];
       const over = close.x * nx + close.y * ny + close.z * nz;
       // On an edge two faces are equally near: the one that is looked at more squarely knows the side.
       const square = Math.abs(over) / Math.sqrt(d2 + 1e-18);
@@ -72,9 +97,31 @@ export class Around {
         plumb = square;
         sign = over < 0 ? -1 : 1;
       }
-      best = Math.min(best, d2);
+      if (d2 < best) {
+        best = d2;
+        most = Math.sqrt(best + 1e-12) + aside;
+      }
     }
     return sign * Math.sqrt(best);
+  }
+
+  #fill(x: number, y: number, z: number): Cell | null {
+    const middle = new Vector3((x + 0.5) * CELL, (y + 0.5) * CELL, (z + 0.5) * CELL);
+    const reach = NEAR + CORNER;
+    const [low, high] = [middle.clone().subScalar(reach).divideScalar(NEAR).floor(), middle.clone().addScalar(reach).divideScalar(NEAR).floor()];
+    const turn = ++this.#asked;
+    const found: { i: number; far: number }[] = [];
+    for (let a = low.x; a <= high.x; a++) for (let b = low.y; b <= high.y; b++) for (let c = low.z; c <= high.z; c++) {
+      for (const i of this.#boxes.get(keyOf(a, b, c)) ?? []) {
+        if (this.#seen[i] === turn) continue;
+        this.#seen[i] = turn;
+        const far = Math.sqrt(nearestOn(this.#corners, i * 9, middle, close));
+        if (far <= reach) found.push({ i, far });
+      }
+    }
+    if (found.length === 0) return null;
+    found.sort((one, other) => one.far - other.far || one.i - other.i);
+    return { middle, triangles: Uint32Array.from(found, ({ i }) => i), far: Float64Array.from(found, ({ far }) => far) };
   }
 }
 

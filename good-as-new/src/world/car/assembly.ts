@@ -4,7 +4,7 @@
  * done once, while the car is being loaded.
  */
 import { Object3D, Quaternion, Vector3 } from 'three';
-import type { BufferGeometry, Matrix4 } from 'three';
+import type { Box3, BufferGeometry, Matrix4 } from 'three';
 import { kinds } from '../../content/cars/kinds.ts';
 import type { CarSpec, CarState, RegionId, SlotId } from '../../sim/index.ts';
 import type { SceneMaterial } from '../render/materials.ts';
@@ -13,6 +13,9 @@ import type { Stage } from '../render/stage.ts';
 import { Batch, copiesOf } from './batch.ts';
 import type { Eye, Piece, PieceOptions, Placed } from './batch.ts';
 import { slices } from './coarse.ts';
+import { HOSES, splitShare } from './dress.ts';
+import { faceOf, faceWhen, facesOf } from './faces.ts';
+import type { Forced } from './faces.ts';
 import { BURNS, crack, fur, headOnly, hole, plainHead, scale, split, stud, tearsAt } from './marks.ts';
 import type { Bolt, Part, Rig } from './rig.ts';
 import { rounder } from './rounder.ts';
@@ -25,19 +28,24 @@ import { clamp, ramp } from './sums.ts';
 import { Tube } from './tube.ts';
 
 /** Nodes that are no slot but can only be seen once a part is off. */
-const BEHIND: Readonly<Record<string, SlotId>> = { rocker_shaft: 'rocker_cover' };
+const BEHIND: Readonly<Record<string, SlotId>> = { rocker_shaft: 'rocker_cover', gasket_eyes: 'head' };
 /** What is longer than this, in metres from its middle, is sliced where the bulkhead is and once behind it. */
 const LONG = 1.1;
 /** Where a leak dries on a part, and which grime tells how much of it has. */
-const DRIES: Readonly<Record<string, { from: string; at: readonly [number, number, number]; reach: number; hidden: number; region: RegionId }>> = {
-  'slot:radiator': { from: 'slot:rad_cap', at: [0, -0.012, 0], reach: 0.1, hidden: 0.021, region: 'filler' },
-  'slot:water_pump': { from: 'slot:water_pump', at: [0, -0.05, -0.03], reach: 0.085, hidden: 0, region: 'pump' },
+const DRIES: Readonly<Record<string, { from: string; at: readonly [number, number, number]; reach: number; hidden: number; big: number; region: RegionId }>> = {
+  'slot:radiator': { from: 'slot:rad_cap', at: [0.004, -0.018, 0.033], reach: 0.075, hidden: 0.002, big: 1.8, region: 'filler' },
+  'slot:water_pump': { from: 'slot:water_pump', at: [0, -0.05, -0.03], reach: 0.085, hidden: 0, big: 1, region: 'pump' },
 };
+/** Faces of a part that something has happened to. */
+const FACE = /^is:(?!new:)/;
 /** The pulley of what the belt drives. */
 const PULLEYS: Readonly<Record<string, string>> = { pump_pulley: 'water_pump', alternator_pulley: 'alternator' };
 
 const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
+
+/** What lies on a case: its faces, and what is printed on it. The strap over it doesn't bulge. */
+const ON_A_CASE = /^(is:|print_)/;
 
 /** Something drawn, and what decides whether it can be seen. */
 export interface Drawn {
@@ -86,11 +94,15 @@ export interface Assembly {
   points: { contacts: Contacts; part: Part } | null;
   /** Things that change their shape with the state. */
   shapes: ((car: CarState) => void)[];
+  /** Cases whose sides can come out, as they were made. */
+  cases: Map<SlotId, Box3>;
   tears: Map<SlotId, Tear>;
-  /** Scale where water has dried, by the grime of a region. */
-  dried: { growth: Growth; region: RegionId; now: number }[];
+  /** Scale where water has dried, by the grime of a region, and how much of that comes from here. */
+  dried: { growth: Growth; region: RegionId; now: number; share: (car: CarState) => number }[];
   /** For whoever paints: every batch of solid things, and where each of its pieces stands on the finished car. */
   solid: { batch: Batch; place: (piece: Piece) => Matrix4 }[];
+  /** Faces a page wants to see whatever the numbers say. */
+  forced: Forced;
 }
 
 /** One piece on its way into a batch. */
@@ -114,7 +126,7 @@ interface Kit {
 /** `apart` are nodes somebody else draws. `outside` is what one still sees from the other end of the street. */
 export function assemble(kit: Kit, models: readonly { model: Model; outside: boolean }[], apart: ReadonlySet<string>): Assembly {
   const outside = new Set<Batch>();
-  const made: Assembly = { batches: [], outside, drawn: [], turning: [], hoses: [], points: null, shapes: [], tears: new Map(), dried: [], solid: [] };
+  const made: Assembly = { batches: [], outside, drawn: [], turning: [], hoses: [], points: null, shapes: [], cases: new Map(), tears: new Map(), dried: [], solid: [], forced: new Map() };
   const { rig, spans } = kit;
   const hinge = rig.node('door:bonnet');
   const [bulkhead, back] = [hinge === null ? 0 : new Vector3().setFromMatrixPosition(rig.rest(hinge)).z, rig.node('slot:boot_lid')];
@@ -131,7 +143,9 @@ export function assemble(kit: Kit, models: readonly { model: Model; outside: boo
       const list = groups.get(material) ?? [];
       groups.set(material, list);
       const object = model.find(node.name);
+      const painted = FACE.test(node.name);
       let levels: PieceOptions['levels'] = model.mould.levels(node);
+      if (painted) levels = levels.slice(0, 1);
       const [span, bolt] = [spans.of(object), node.name.startsWith('bolt:') ? rig.bolts.get(node.name.slice('bolt:'.length)) : undefined];
       if (bolt !== undefined) {
         list.push(...boltDrafts(kit, bolt, node.name, levels, geometry));
@@ -144,17 +158,18 @@ export function assemble(kit: Kit, models: readonly { model: Model; outside: boo
       }
       if (span !== undefined && whole !== undefined) {
         const { geometry: fine, error } = rounder(whole.geometry);
+        span.tube.wears(fine);
         levels = [{ geometry: fine, error: 0 }, ...(levels.length === 1 ? [] : [{ geometry: whole.geometry, error }, ...levels.slice(1)])];
       }
       list.push({
         options: {
-          name: node.name, levels, at: span?.ends[0].bone ?? object,
+          name: node.name, levels, at: span?.ends[0].bone ?? object, painted,
           ...(span !== undefined && { other: { at: span.ends[1].bone, share: (level: number) => shares(span, (levels[level] as { geometry: BufferGeometry }).geometry) } }),
         },
-        node: object, ...asState(rig, object), then: (batch, piece) => equip(kit, made, batch, piece, object, geometry, span),
+        node: object, ...asFace(rig, object, made.forced), then: (batch, piece) => equip(kit, made, batch, piece, object, geometry, span),
       });
       const part = rig.above(object);
-      if (material.kind === 'set' && part?.home.node === object) list.push(...marks(kit, made, part, geometry, span));
+      if (material.kind === 'set' && part?.home.node === object) list.push(...marks(kit, made, part, geometry, span, levels[0]?.geometry));
     }
     for (const [material, drafts] of groups) {
       const batch = new Batch(`${model.name} ${material.kind}`, drafts.map(({ options }) => options), material, kit.stage.book, kit.eye);
@@ -176,27 +191,15 @@ export function assemble(kit: Kit, models: readonly { model: Model; outside: boo
   return made;
 }
 
-/**
- * A slot may have children that show it new, worn or broken: `is:new`, `is:worn`, `is:broken`, each
- * with anything after a second colon, because a pack holds every name only once. What hangs on the
- * slot itself is there in every state.
- */
-function asState(rig: Rig, node: Object3D): { when?: (car: CarState) => boolean } {
+/** A face of a part is only there when it fits: `faces.ts`. */
+function asFace(rig: Rig, node: Object3D, forced: Forced): { when?: (car: CarState) => boolean } {
   const part = rig.above(node);
   let child: Object3D | null = node;
   while (child !== null && !child.name.startsWith('is:')) child = child === part?.home.node ? null : child.parent;
   if (part === null || child === null || child.parent === null) return {};
-  const state = stateOf(child);
-  const has = new Set(child.parent.children.map(stateOf));
-  return {
-    when: ({ parts }) => {
-      const { wear, damage } = parts[part.id] ?? { wear: 0, damage: 0 };
-      const fits = damage > 0.25 && has.has('broken') ? 'broken' : (wear > 0.55 || damage > 0.25) && has.has('worn') ? 'worn' : 'new';
-      return state === fits;
-    },
-  };
+  const has = new Set(child.parent.children.map(({ name }) => faceOf(name)));
+  return { when: faceWhen(part.id, faceOf(child.name), has, forced) };
 }
-const stateOf = ({ name }: Object3D): string => /^is:([^:]+)/.exec(name)?.[1] ?? '';
 
 const shares = (span: Span, geometry: BufferGeometry): Float32Array => {
   const position = geometry.getAttribute('position');
@@ -250,6 +253,14 @@ function equip({ stage, spec, rig }: Kit, made: Assembly, batch: Batch, piece: P
   else if (pulley !== undefined) spin('belt', ratioOf(pulley) ?? 1, Z, pulley);
   else if (own?.id === fan.slot && fan.drive === 'belt') spin('belt', ratioOf(pump) ?? 1, Z, pump);
   else if (kind === 'rotor') spin('cam', 0.5, Y, null);
+  if (part !== null && kinds[part.spec.kind]?.shows.wear === 'bulged' && (own !== null || ON_A_CASE.test(node.name))) {
+    if (own !== null && geometry.boundingBox !== null) made.cases.set(part.id, geometry.boundingBox.clone());
+    const box = made.cases.get(part.id);
+    if (box !== undefined) {
+      const bulge = new Bulge(batch, piece, box, rig.rest(part.home.node).clone().invert().multiply(rig.rest(node)));
+      made.shapes.push((car) => bulge.show(ramp(0.45, 1, car.parts[part.id]?.wear ?? 0)));
+    }
+  }
   if (own === null || kind === undefined) return;
 
   const { id } = own;
@@ -270,19 +281,16 @@ function equip({ stage, spec, rig }: Kit, made: Assembly, batch: Batch, piece: P
     const ring = new Ring(batch, piece, all);
     made.shapes.push((car) => ring.show(ramp(0.05, 1, car.parts[id]?.damage ?? 0)));
   }
-  if (kinds[kind]?.shows.wear === 'bulged' && geometry.boundingBox !== null) {
-    const bulge = new Bulge(batch, piece);
-    const box = { low: geometry.boundingBox.min.clone(), high: geometry.boundingBox.max.clone() };
-    made.shapes.push((car) => bulge.show(ramp(0.45, 1, car.parts[id]?.wear ?? 0), box));
-  }
 }
 
-/** Splits, cracks and fur, each hidden until its number says so. */
-function marks({ rig, spans }: Kit, made: Assembly, { id, spec: { kind }, home: { node } }: Part, geometry: BufferGeometry, span: Span | undefined): Draft[] {
+/** Splits, cracks, fur and scale, each hidden until its number says so. `drawn` is the skin one sees, which is rounder than the model's. */
+function marks({ rig, spans }: Kit, made: Assembly, { id, spec: { kind }, home: { node } }: Part, geometry: BufferGeometry, span: Span | undefined, drawn = geometry): Draft[] {
   const { damage, dirt } = kinds[kind]?.shows ?? {};
   const turned = new Quaternion();
   rig.rest(node).decompose(new Vector3(), turned, new Vector3());
   const up = Y.clone().applyQuaternion(turned.invert());
+  // A model that has the hole itself needs no crack beside it.
+  const holed = facesOf(node.children.map(({ name }) => faceOf(name))).has('damage');
   const drafts: Draft[] = [];
   const of = (car: CarState) => car.parts[id];
   if (damage === 'split') {
@@ -291,7 +299,7 @@ function marks({ rig, spans }: Kit, made: Assembly, { id, spec: { kind }, home: 
     const on = span === undefined ? node : ride(spans, span, at, null);
     made.tears.set(id, { on, at, way: out });
     drafts.push({
-      options: { name: `split:${id}`, levels: [{ geometry: split(tube, up), error: 0 }], at: on }, node, when: (car) => (of(car)?.damage ?? 0) > 0.08,
+      options: { name: `split:${id}`, levels: [{ geometry: split(tube, up), error: 0 }], at: on, painted: true }, node, when: (car) => (of(car)?.damage ?? 0) > 0.08,
       then: (batch, piece) => {
         const gash = new Gash(batch, piece, tube, up);
         made.shapes.push((car) => gash.show(ramp(0.05, 1, of(car)?.damage ?? 0)));
@@ -303,21 +311,29 @@ function marks({ rig, spans }: Kit, made: Assembly, { id, spec: { kind }, home: 
     // What jumps out goes for the nearest iron, and that is the head, inwards of every lead.
     made.tears.set(id, { on, at, way: out.multiplyScalar(0.35).add(new Vector3(0.9, 0, 0.1)).normalize() });
     // Whether anybody can see it without the spark is for `kinds` to say.
-    if (damage === 'cracked') drafts.push({ options: { name: `burn:${id}`, levels: [{ geometry: split(span.tube, up, BURNS), error: 0 }], at: on }, node, when: (car) => (of(car)?.damage ?? 0) > 0.15 });
-  } else if (damage === 'cracked' || damage === 'holed' || damage === 'torn') {
+    if (damage === 'cracked') drafts.push({ options: { name: `burn:${id}`, levels: [{ geometry: split(span.tube, up, BURNS), error: 0 }], at: on, painted: true }, node, when: (car) => (of(car)?.damage ?? 0) > 0.15 });
+  } else if (damage === 'cracked' || damage === 'torn' || (damage === 'holed' && !holed)) {
     const line = crack(geometry, id, up, damage === 'cracked' ? 0.0006 : 0.0016);
-    if (line !== null) drafts.push({ options: { name: `crack:${id}`, levels: [{ geometry: line, error: 0 }], at: node }, node, when: (car) => (of(car)?.damage ?? 0) > 0.15 });
+    if (line !== null) drafts.push({ options: { name: `crack:${id}`, levels: [{ geometry: line, error: 0 }], at: node, painted: true }, node, when: (car) => (of(car)?.damage ?? 0) > 0.15 });
   }
+  const dries = (name: string, heart: Vector3, { region, ...size }: { region: RegionId; reach: number; hidden: number; count: number; big?: number }, share: (car: CarState) => number) => {
+    const scales = scale(drawn, name, heart, up.clone().negate(), size);
+    const one = { region, share, now: 0 };
+    const rides = span === undefined ? { at: node } : { at: span.ends[0].bone, other: { at: span.ends[1].bone, share: () => shares(span, scales.geometry) } };
+    drafts.push({
+      options: { name: `scale:${name}`, levels: [{ geometry: scales.geometry, error: 0 }], ...rides }, node, when: () => one.now > 0,
+      then: (batch, piece) => { made.dried.push(Object.assign(one, { growth: new Growth(batch, piece, lumpsOfFur(scales)) })); },
+    });
+  };
   const leak = DRIES[node.name];
   const from = leak === undefined ? null : rig.node(leak.from);
   if (leak !== undefined && from !== null) {
-    const heart = new Vector3(...leak.at).applyMatrix4(rig.rest(from)).applyMatrix4(rig.rest(node).clone().invert());
-    const scales = scale(geometry, id, heart, up.clone().negate(), { ...leak, count: 420 });
-    const one = { region: leak.region, now: 0 };
-    drafts.push({
-      options: { name: `scale:${id}`, levels: [{ geometry: scales.geometry, error: 0 }], at: node }, node, when: () => one.now > 0,
-      then: (batch, piece) => { made.dried.push(Object.assign(one, { growth: new Growth(batch, piece, lumpsOfFur(scales)) })); },
-    });
+    dries(id, new Vector3(...leak.at).applyMatrix4(rig.rest(from)).applyMatrix4(rig.rest(node).clone().invert()), { ...leak, count: 560 }, () => 1);
+  }
+  const wets = HOSES[id];
+  if (wets !== undefined && span !== undefined) {
+    dries(`${id} split`, tearsAt(span.tube, up).at, { region: wets, reach: 0.062, hidden: 0, count: 640 }, (car) => splitShare(car, id));
+    dries(`${id} end`, new Vector3(), { region: wets, reach: 0.05, hidden: 0, count: 200 }, (car) => 1 - splitShare(car, id));
   }
   if (dirt === 'furred') {
     const growth = fur(geometry, id, new Vector3(0, 0.014, 0), 0.026, 46);

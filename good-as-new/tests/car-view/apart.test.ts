@@ -136,7 +136,7 @@ test('a twin has everything that hangs on its part, in the state the part is in'
     assert.equal(geometry.index?.count, under(view.part(slot) as Object3D, not), slot);
     geometry.dispose();
   };
-  same('alternator', /^bolt:| smear$/);
+  same('alternator', /^(bolt|is:broken):| smear$/);
   same('trim_fl', /^is:(worn|broken):/);
   Object.assign(car.parts['trim_fl']!, { wear: 0.9 });
   same('trim_fl', /^is:(new|broken):/);

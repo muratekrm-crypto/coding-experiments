@@ -1,6 +1,6 @@
 # The paper interface
 
-Code: `src/ui/`, words: `src/content/ui.ts`, letters: `public/assets/fonts/`. Try it: `npm run dev`, then `/bench/ui.html` (`?texts=long`, `?size=3`, `?saves=real&wrong=full`; the scenes are the keys of `SCENES` in `src/bench/ui.ts`).
+Code: `src/ui/`, words: `src/content/ui.ts`, letters: `public/assets/fonts/`. Try it: `npm run dev`, then `/bench/ui.html` (`?texts=long`, `?size=3`, `?saves=real&wrong=full`; `?still=1` for pictures of several scenes at once; the scenes are the keys of `SCENES` in `src/bench/ui.ts`).
 
 Everything the player reads was made by somebody on this street with what lay there. Before you add a paper, answer two questions: **who made it, and what for?** If the answer is "the game, to tell the player", put it on a paper that exists.
 
@@ -10,7 +10,11 @@ Everything the player reads was made by somebody on this street with what lay th
 | Tag on a wire | the parts shop | what a part is called |
 | Back of a filing card, pencil | you | what you can ask |
 | Job card with carbon copy, stamp, price on cardboard | Mürekkep Balığı Printing House; Sabri's stamp | what's wrong, what you'll do, what it costs |
-| Side of a grease box, felt pen | you | the four sentences at the end |
+| The same card, with the lower half gone | you, and Nurten or Rıza in pencil | what everything on it costs you and leaves you; what you have owned up to is crossed out |
+| Side of a grease box, felt pen | you | the four sentences at the end; below the fold the two one can always say |
+| Tag on a wire, flap of a box, corner of a filing card | the parts shop; you | what you can put into an open hand |
+| Small notebook, squared paper, rubber band | Hayri Bey, who has corrected exercise books for forty years | his week. You hold it, turn it to the light, give it back |
+| Corner of a filing card, pencil | you | a nod, or what you'd rather say, once somebody has told you something |
 | Wall calendar | Topaç Tyres, for good customers | the day |
 | Cash tin with slips | everybody who owes something | money |
 | Exercise book | you | notes; others fill its pages |
@@ -41,6 +45,12 @@ if (input.pressed('pause')) ui.pause();
 - **Clicks:** the interface listens before everybody else and keeps what was meant for paper. The world never sees a click on a question.
 - **Cash tin:** the player shuts it (strip of tape, or the key that puts things down) or the game does (`close()`); `await ui.tin(…).shut` says when. While it is open the keys belong to it.
 - `const { answer, close } = ui.ask({ questions, enough })`, `ui.say({ sentences })`, `ui.tin({ money, before, owed })`, `ui.calendar.show(today, tomorrow)`, `ui.notebook.show({ sections })`. Promises give an id, or null when the paper was put away.
+- **What a part costs:** `card.part(name, cost)` with Nurten's price for new and copied and Rıza's for used, or null if nobody has told you. It stands on the card at once, before any price. `actions` say with `buys` whether they need a part and with `short` what is written on the bill; `lines` are what is on it already; the answer has `grade` if a part is needed. Without a part to buy the card says "nothing to buy", which isn't the same as not knowing.
+- `ui.bill({ job, lines })` hangs the card up. `own(nth, now, cost?)` crosses a line out by hand; `now` is what they still pay for it.
+- **Sentences** are data in `src/ui/papers/door.ts`: `goodbyes(claim)`, `amends()`, and `ALWAYS`, which `ui.say` adds by itself, so nobody can leave them out where there is nothing to own up to. One more is one more line there. A sentence with `points` waits for a part: call `board.part(name)` as with the job card, and take the part you named last when `said` gives its id.
+- `ui.old({ part, cloth })` gives `'cloth'`, `'box'`, `'gone'` or null, as `job.old_part` wants it. The hand itself belongs to the world.
+- `ui.theirs({ lines: page(notes(state, job), 'hayri') })`. **Nothing on that page or beside it may say that it matters**: no mark, no colour, no remark, and the rows that mean nothing are written like all others.
+- `ui.hear({ spoken, answers })` puts the words up as `ui.subtitles` does, leaves the last strip there for a second of quiet (`QUIET`) and lays the answers beside it as that second begins; they stay a while longer (`stays`). It never stops the game; null means that nobody answered.
 - **Job card:** `const card = ui.verdict({ job, actions, usual })`. Call `card.part(name)` whenever the player points at something, and `card.hold(true)` after that if they walk with a locked mouse.
 - **Subtitles:** `ui.subtitles.say({ who, name, text, seconds })`; ` | ` starts a second strip. `avoid(boxes)` moves them away from faces. `mark('a rap on metal')` writes down a sound.
 - **Hints:** `ui.hints.wait({ name, keys, gesture })` when something could be done, `did(name)` when it has been, `never(name)` when the chance is gone. Each is shown once in a lifetime.

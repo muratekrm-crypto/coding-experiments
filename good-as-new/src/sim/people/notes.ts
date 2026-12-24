@@ -77,8 +77,12 @@ function minuteAt(km: number, { trips }: Driver): number {
   return Math.round(minutes);
 }
 
-const placeAt = (way: Character['way'], minute: number | null): string | null => (minute === null || minute <= 0 || way.length === 0 ? null
-  : way.reduce((best, one) => (Math.abs(one[0] - minute) < Math.abs(best[0] - minute) ? one : best))[1]);
+/** What they were passing just then. The minute stands beside it, and the school doesn't move: it may be out by one in five. */
+function placeAt(way: Character['way'], minute: number | null): string | null {
+  if (minute === null || minute <= 0) return null;
+  const off = ([at]: Character['way'][number]): number => Math.abs(at - minute);
+  return way.filter((one) => off(one) <= minute / 5).sort((a, b) => off(a) - off(b))[0]?.[1] ?? null;
+}
 
 /** What the car does on such a day. `about`: what they'll come for, the most striking first. */
 export function live(run: CarRun, driver: Driver, way: Character['way'], weather: Weather, about: readonly Sign[]): Omit<Morning, 'date' | 'sky' | 'degrees'> {

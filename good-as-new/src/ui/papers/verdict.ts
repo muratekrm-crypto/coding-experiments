@@ -3,15 +3,24 @@
  * sheets at once, of which the lower one has slipped. Four things to do about it are printed on it.
  * Two more are written underneath by hand, because no printer has ever thought of them: that there
  * is nothing wrong, and that you don't know. When the lower part is torn off, you have said it.
+ *
+ * What the part costs you is written behind it in pencil as soon as you point at it, and what is left
+ * of your price moves along while you turn it. If there is a line on the card already, the new one is
+ * written under it.
  */
-import { caps, h, Paper } from '../desk.ts';
+import { h, Paper } from '../desk.ts';
 import type { Desk } from '../desk.ts';
 import { CARD } from '../../content/ui.ts';
+import type { Grade } from '../../sim/car/types.ts';
 import { clear, hex, stock } from '../look/colours.ts';
 import { drawSheet } from '../look/sheet.ts';
 import type { SheetSpec } from '../look/sheet.ts';
 import { drawing, square } from '../look/strokes.ts';
 import { drops, lands } from '../motion.ts';
+import { Entry, leaves } from './bill.ts';
+import type { BillLine, Cost } from './bill.ts';
+import { form, Trouble } from './form.ts';
+import type { JobHead } from './form.ts';
 import { choosable, mark, write } from './marks.ts';
 import { PriceTag } from './price.ts';
 import { stamp } from './stamp.ts';
@@ -19,26 +28,39 @@ import { stamp } from './stamp.ts';
 export interface CardAction<Id extends string> {
   id: Id;
   text: string;
+  /** The same in a word or two, for the line on the bill. */
+  short: string;
   /** Printed on the form, or added by hand. */
   printed: boolean;
   /** Says something about the part you point at. */
   part: boolean;
   /** Whether it costs something. */
   priced: boolean;
+  /** Needs a part that you have to pay for. */
+  buys?: boolean;
+}
+
+export interface Claimed<Id extends string> {
+  action: Id;
+  price: number | null;
+  /** Which part you'll put in, if one is needed. */
+  grade?: Grade;
 }
 
 export interface CardOptions<Id extends string> {
-  job: { number: number; day: number; owner: string; plate: string; car: string };
+  job: JobHead;
   actions: readonly CardAction<Id>[];
-  /** Asked when an action is chosen: what you would usually take for it. */
-  usual(action: Id): number;
+  /** Asked when an action is chosen, and when it will be another part: what you would usually take for it. */
+  usual(action: Id, grade: Grade): number;
+  /** What stands on the bill already, two lines at most. */
+  lines?: readonly BillLine[];
   /** The side on which the card lies. The car needs the rest of the picture. */
   side?: 'left' | 'right';
 }
 
 export interface Card<Id extends string> {
-  /** What you point at, as it is called on the street, or null. */
-  part(name: string | null): void;
+  /** What you point at, as it is called on the street, and what a new one costs you, a copy and a used one. */
+  part(name: string | null, cost?: Cost | null): void;
   /**
    * While you walk with the mouse locked, the mouse turns the head, so that you can point. Call this
    * once you have pointed, and the mouse is on the card. Leaning in needs nothing: there the cursor
@@ -46,22 +68,19 @@ export interface Card<Id extends string> {
    */
   hold(on: boolean): void;
   /** Null: the card was put away. */
-  done: Promise<{ action: Id; price: number | null } | null>;
+  done: Promise<Claimed<Id> | null>;
   close(): void;
 }
 
 const PERF = 9;
 
-export function verdict<Id extends string>(desk: Desk, { job, actions, usual, side = 'right' }: CardOptions<Id>): Card<Id> {
+export function verdict<Id extends string>(desk: Desk, { job, actions, usual, lines: before = [], side = 'right' }: CardOptions<Id>): Card<Id> {
   const whole = new Paper(desk, { name: `jobcard ${side}`, sheet: null, turn: side === 'right' ? 1 : -1, sound: 'card.lay', weight: 0.6 });
   const perforated: SheetSpec['over'] = (pen, width, height, unit) => {
     pen.fillStyle = clear(hex('soot'), 0.5);
     for (let x = 4 * unit; x < width; x += PERF * unit) pen.fillRect(x, height - 1.2 * unit, 4.2 * unit, 1.5 * unit);
   };
-  const top = new Paper(desk, {
-    name: 'form', layer: whole.text,
-    sheet: { colour: stock('form'), seed: 5, holes: [{ x: 26, y: 20, r: 5 }], stains: [{ kind: 'fold-across', x: 0, y: 0.47 }], over: perforated },
-  });
+  const top = form(desk, whole.text, job, perforated);
   const stub = new Paper(desk, { name: 'stub', layer: whole.text, sheet: { colour: stock('form'), seed: 6, lift: 0.8 } });
   // The carbon paper and the copy, which nobody has laid down straight.
   const under = (['copy', 'carbon'] as const).map((name) => {
@@ -71,19 +90,13 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, si
     return { canvas, spec: { colour: name === 'copy' ? stock('copy') : hex('navy'), seed: name === 'copy' ? 14 : 15, lift: 0.7 } satisfies SheetSpec };
   }).reverse();
 
-  const field = (label: string, value: string, name = '') => h(`div.field${name}`, { rule: 'bottom dots' }, h('small.print', null, label), h('span.pencil.carbon', { lang: 'tr' }, value));
-  const claimed = h('span.pencil.carbon.claimed');
-  const point = h('span.typed.point', null, CARD.point);
+  const trouble = new Trouble(desk, before);
+  const entry = new Entry(desk, before.length, (one) => choose(chosen, null, one));
+  const { part: claimed, hint: point } = entry;
+  point.textContent = CARD.point;
+  trouble.add(entry);
   const rows = h('div.rows');
-  top.text.append(
-    h('header', { rule: 'bottom bold' },
-      h('div', null, h('h2.print', { lang: 'tr' }, caps(CARD.shop)), h('p.print', null, CARD.trade), h('p.print', null, CARD.street)),
-      h('div.right', null, h('h3.print', null, CARD.title), h('p.typed.serial', null, `${CARD.number} ${String(job.number).padStart(6, '0')}`))),
-    h('div.fields', null, field(CARD.day, String(job.day)), field(CARD.plate, job.plate), field(CARD.owner, job.owner), field(CARD.car, job.car)),
-    h('div.trouble', { rule: 'box' }, h('small.print', null, CARD.fault), claimed, point),
-    h('small.print.what', null, CARD.work),
-    rows,
-  );
+  top.text.append(trouble.element, h('small.print.what', null, CARD.work), rows);
   const tear = h('p.tear', null, h('span.print', null, CARD.give));
   const torn = h('p.pencil.carbon.summary');
   stub.text.append(h('small.print', null, CARD.copy), torn, tear, h('p.print.printer', null, CARD.printer));
@@ -94,9 +107,13 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, si
     return mine;
   });
 
-  let settle!: (result: { action: Id; price: number | null } | null) => void;
-  const done = new Promise<{ action: Id; price: number | null } | null>((resolve) => { settle = resolve; });
+  let settle!: (result: Claimed<Id> | null) => void;
+  const done = new Promise<Claimed<Id> | null>((resolve) => { settle = resolve; });
   let part: string | null = null;
+  let cost: Cost | null = null;
+  let grade: Grade = 'original';
+  /** What the price was set to without the player. */
+  let usually = 0;
   let chosen: CardAction<Id> | null = null;
   let untick: (() => void) | null = null;
   let over = false;
@@ -114,10 +131,24 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, si
     point.hidden = claim !== '';
     tear.toggleAttribute('aria-disabled', !ready());
     torn.textContent = chosen === null ? '' : chosen.text;
+    behind();
     price.paper.element.classList.toggle('none', chosen !== null && !chosen.priced);
     // A longer word needs a longer form.
     if (whole.text.offsetHeight === tall) return;
     for (const paper of [top, stub, whole]) paper.draw();
+  };
+
+  /** Known as soon as there is a part: nobody should have to shake hands first to find out. */
+  const behind = () => {
+    const asked = chosen === null ? null : chosen.priced ? price.price : 0;
+    const bought = chosen === null || chosen.buys === true;
+    entry.says(chosen?.short ?? '', chosen?.priced === true ? asked : null);
+    // Without a price from Nurten there is nothing to write, and that isn't the same as nothing to buy.
+    if (part === null || (chosen !== null && !chosen.part) || (bought && cost === null)) entry.blank();
+    else entry.costs(cost, chosen?.buys === true ? grade : null, bought);
+    const line: BillLine | null = chosen?.priced !== true || part === null ? null : { part, what: '', price: price.price, cost: bought ? cost : null, grade };
+    entry.left(line === null ? null : leaves(line));
+    trouble.sum(line);
   };
 
   const lines = actions.map((action, i) => {
@@ -129,15 +160,30 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, si
     rows.append(line);
     return line;
   });
-  const choose = (action: CardAction<Id>, box: HTMLElement) => {
+  const asks = (action: Id) => {
+    usually = usual(action, grade);
+    price.set(usually);
+    usually = price.price;
+  };
+  /** `box`: null if only the part will be another one. Whoever says which part wants a new one put in. */
+  const choose = (action: CardAction<Id> | null, box: HTMLElement | null, other: Grade = grade) => {
     if (over) return;
-    untick?.();
-    const changes = chosen?.id !== action.id;
+    if (box === null && action?.buys !== true) {
+      action = actions.find(({ buys }) => buys === true) ?? action;
+      box = action === null ? null : lines[actions.indexOf(action)]!.querySelector('.box');
+    }
+    if (action === null) return;
+    // Whoever has turned the price for this already meant it.
+    const changes = chosen?.id !== action.id || (other !== grade && price.price === usually);
     chosen = action;
-    untick = mark(desk, box, 'tick', 'pen', actions.indexOf(action) + 2, 90);
+    grade = other;
+    if (box !== null) {
+      untick?.();
+      untick = mark(desk, box, 'tick', 'pen', actions.indexOf(action) + 2, 90);
+    }
     lines.forEach((line, i) => line.setAttribute('aria-checked', String(actions[i] === action)));
-    if (changes && action.priced) price.set(usual(action.id));
-    desk.sound('pencil.write', box, 0.3);
+    if (changes && action.priced) asks(action.id);
+    desk.sound('pencil.write', box ?? entry.element, 0.3);
     tell();
   };
   choosable(desk, tear, CARD.give, () => finish(), { on: tear.firstChild as HTMLElement, tool: 'pen', seed: 90 });
@@ -148,7 +194,7 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, si
     for (const { canvas, spec } of under) drawSheet(canvas, whole.text, whole.unit, spec);
     plain();
   };
-  const end = (result: { action: Id; price: number | null } | null) => {
+  const end = (result: Claimed<Id> | null) => {
     whole.away(side);
     settle(result);
   };
@@ -157,7 +203,7 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, si
     if (over || !ready()) return;
     over = true;
     whole.release();
-    const result = { action: chosen!.id, price: chosen!.priced ? price.price : null };
+    const result: Claimed<Id> = { action: chosen!.id, price: chosen!.priced ? price.price : null, ...(chosen!.buys === true && { grade }) };
     desk.sound('stamp.down', stub.element, 0.8);
     desk.motion.run(stub, 'stamp', 70, drops, (t) => {
       for (const { style } of halves) Object.assign(style, { visibility: 'visible', scale: String(1.5 - 0.5 * t), opacity: String(t) });
@@ -174,19 +220,22 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, si
   };
 
   const taker = (holds: boolean) => whole.take({ keys: 'list', takesMouse: holds, back: () => { if (!over) { over = true; end(null); } } });
-  price.set(actions.find(({ priced }) => priced) === undefined ? 0 : usual(actions.find(({ priced }) => priced)!.id));
+  const first = actions.find(({ priced }) => priced);
+  if (first !== undefined) asks(first.id);
   whole.lay(side);
   for (const paper of [top, stub, price.paper]) paper.set();
   const plain = whole.draw.bind(whole);
   whole.draw = draw;
+  trouble.settle();
   draw();
   tell();
   taker(false);
   return {
     done,
-    part(name) {
+    part(name, costs = null) {
       if (over || name === part) return;
-      part = name;
+      [part, cost, grade] = [name, costs, 'original'];
+      if (chosen?.priced === true) asks(chosen.id);
       tell();
     },
     hold: (on) => { if (!over) taker(on); },

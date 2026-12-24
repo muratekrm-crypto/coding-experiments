@@ -47,6 +47,48 @@ export const CARD = {
   stamp: ['Sabri Usta', '7th Street No. 14', 'Demirkuyu'],
 } as const;
 
+/** In pencil, behind a line on the job card. Never on the half that the customer gets. */
+export const BILL = {
+  original: 'new', copy: 'copied', used: 'used',
+  /** Setting right, cleaning, mending: nobody sells you that. */
+  nothing: 'nothing to buy',
+  leaves: (sum: string): string => `${sum} for you`,
+  loses: (sum: string): string => `${sum} out of your pocket`,
+  together: 'together',
+  /** What you said you'd do, short enough for one line. */
+  short: { replace: 'a new one', adjust: 'set right', clean: 'cleaned', mend: 'mended for now', nothing: 'nothing wrong', later: 'I’ll look again' },
+} as const;
+
+/** What you can say when a car is given back and in every other talk about one. The other sentences are in `words/you.ts`, where these two will be one day. */
+export const SAYING = {
+  tomorrow: 'Can you leave it till tomorrow?',
+  /** In place of “No charge.”, for whoever has said that they don’t know yet. */
+  notFound: 'I couldn’t find it.',
+  /** Once you have pointed at the part. */
+  say: 'Say it',
+  never: 'Never mind',
+} as const;
+
+/** What lies in front of you while somebody holds out a hand for the old part. */
+export const OLD = {
+  cloth: 'off this car',
+  bare: 'Nothing on the cloth.',
+  box: 'Broken parts',
+  boxed: (part: string): string => `${part}, from another car`,
+  gone: 'I’ve thrown it away.',
+  give: (part: string): string => `Give them this: ${part}`,
+} as const;
+
+/** On your own scrap of paper, beside a notebook that belongs to somebody else. */
+export const THEIRS = {
+  light: 'Turn it to the light',
+  shade: 'Turn it away',
+  give: 'Give it back',
+} as const;
+
+/** Without a word, for whatever somebody has told you. The other answer is in `words/you.ts`. */
+export const NOD = 'Nod';
+
 export const ASKING = {
   /** Written small under the questions, for whoever doesn't want to ask any more. */
   enough: 'That’s all.',

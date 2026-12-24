@@ -11,6 +11,8 @@ Contact sheets of every place at every light state, twelve random moments of the
 ## 3. Naming test (level 2)
 "Here are pictures from a game. For each marked spot say what the object is, what it is made of, and how sure you are. Which three things look unfinished, floating, repeated or fake?" Everything important must be named by a stranger.
 
+The engine has a set of its own: forty-two pictures, their letter and their results in `bench/blind/`.
+
 ## 4. Blind diagnosis (level 3, one agent per three cases, never told how many faults exist)
 They are a player, not a mechanic. They get: the customer's telling, the senses and tools available that week with one line each (as the game teaches them), the notebook pages a player would have by then, and a dialogue partner (a script) that answers each action with exactly what the game would show or sound like in words. They may do anything a player could, in any order.
 They return: every step, what they concluded from it, the verdict, how sure, the runner-up and why not. 

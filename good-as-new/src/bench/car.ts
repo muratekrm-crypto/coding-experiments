@@ -88,6 +88,8 @@ interface Orders {
   on?: SlotId[];
   set?: [SlotId, Partial<CarState['parts'][string]>][];
   bolt?: [BoltId, Partial<CarState['bolts'][string]>][];
+  /** A part with one of its faces (`is:…` in the model) by name; null lets its numbers speak again. */
+  face?: [SlotId, string | null][];
   colour?: string;
   detail?: 'near' | 'far';
   /** Shows the state anew, as if it had just been loaded. */
@@ -305,7 +307,8 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
       node.position.set(0.2 + 0.055 * Number(slot.slice(-1)), 0, -2.45);
       node.quaternion.setFromAxisAngle(new Vector3(1, 0, 0.1).normalize(), 1.57);
     }
-    if (slot === 'rad_cap') node.quaternion.setFromAxisAngle(new Vector3(1, 0, 0.2).normalize(), 2.7);
+    // Lids and caps are put down on their heads: what they have to tell is inside.
+    if (slot === 'rad_cap' || slot === 'oil_cap' || slot === 'dist_cap') node.quaternion.setFromAxisAngle(new Vector3(1, 0, 0.2).normalize(), 2.7);
     node.updateMatrixWorld();
     const twin = view.twin(slot);
     box.setFromObject(twin);
@@ -345,6 +348,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     const { car } = patient;
     for (const [slot, numbers] of o.set ?? []) Object.assign(car.parts[slot] as object, numbers);
     for (const [id, numbers] of o.bolt ?? []) Object.assign(car.bolts[id] as object, numbers);
+    for (const [slot, name] of o.face ?? []) view.face(slot, name);
     if (o.colour !== undefined) car.colour = o.colour;
     if (o.wet !== undefined) {
       patient.game.dispatch({ type: 'car.world', car: 'car', rain: o.wet });
@@ -384,7 +388,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     if (o.crank !== undefined) patient.held = o.crank;
     if (o.save === true) saved = patient.game.save();
     if (o.back === true) patient.load(saved);
-    if (o.back === true || o.sync === true || o.hot === true || o.live !== undefined || o.rpm !== undefined || o.set !== undefined || o.bolt !== undefined || o.wet !== undefined || o.clean === true) fresh();
+    if (o.back === true || o.sync === true || o.hot === true || o.live !== undefined || o.rpm !== undefined || o.set !== undefined || o.face !== undefined || o.bolt !== undefined || o.wet !== undefined || o.clean === true) fresh();
     patient.game.drain();
     const now = signals(patient.run);
     view.update(patient.car, now, 0);

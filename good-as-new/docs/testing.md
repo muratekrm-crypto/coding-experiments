@@ -74,7 +74,7 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 **Memory:** `texMB` is every texture with format, layers and mip levels, including shadow maps and other targets ("drawn into"). Multisampled and depth buffers are listed apart.
 
-`npm test` leaves out test files that passed before and depend on nothing that has changed since (`tools/lib/unchanged.mjs`; all worktrees share the memory). `npm test -- --all` runs everything, `npm test -- tests/audio` one folder. A test that opens files names them with `new URL(…, import.meta.url)`, otherwise it runs every time.
+`npm test` leaves out test files that passed before and depend on nothing that has changed since (`tools/lib/unchanged.mjs`; all worktrees share the memory). `npm test -- --all` runs everything, `npm test -- tests/audio` one folder. All worktrees stand in one queue: at most as many test files run at once as the machine has processors, each is asked for again when its turn comes, and what somebody else is running isn't run twice. A file that passes is one line, one that fails says everything; what failed last time comes first, then the quick ones. A test that opens files names them with `new URL(…, import.meta.url)`, otherwise it runs every time.
 
 `GAN_E2E=1 npm test` also runs the tools' own browser tests, about a minute and a half.
 

@@ -18,6 +18,10 @@ export interface Spoken {
   text: string;
   /** How long each strip is spoken. Left out: as long as it takes to read. */
   seconds?: number;
+  /** How long nobody else talks after the last strip, which stays where it is. */
+  quiet?: number;
+  /** When that begins, or at once if somebody has been interrupted or nobody reads along. */
+  ended?(): void;
 }
 
 /** In pixels of the page. */
@@ -58,6 +62,9 @@ interface Waiting {
   seconds: number;
   /** Belongs to the strip before it. */
   more: boolean;
+  /** Seconds of `seconds` in which nothing is said any more. */
+  quiet: number;
+  ended: (() => void) | undefined;
 }
 
 export class Subtitles {
@@ -70,6 +77,7 @@ export class Subtitles {
   #queue: Waiting[] = [];
   #shown: Paper[] = [];
   #left = 0;
+  #now: Waiting | null = null;
   #faces: readonly Box[] = [];
   #spot = '';
 
@@ -98,9 +106,11 @@ export class Subtitles {
 
   /** Says it after everything that is being said. */
   say(spoken: Spoken): void {
-    if (!this.on) return;
-    spoken.text.split(' | ').forEach((text, i) => {
-      this.#queue.push({ spoken, text, seconds: spoken.seconds ?? readingTime(text), more: i > 0 });
+    if (!this.on) return spoken.ended?.();
+    spoken.text.split(' | ').forEach((text, i, all) => {
+      const last = i === all.length - 1;
+      const quiet = last ? spoken.quiet ?? 0 : 0;
+      this.#queue.push({ spoken, text, seconds: (spoken.seconds ?? readingTime(text)) + quiet, more: i > 0, quiet, ended: last ? spoken.ended : undefined });
     });
     if (this.#left <= 0) this.#next();
   }
@@ -108,21 +118,29 @@ export class Subtitles {
   /** "Two raps on metal." */
   mark(text: string): void {
     if (!this.marks) return;
-    this.#queue.push({ spoken: null, text, seconds: readingTime(text), more: false });
+    this.#queue.push({ spoken: null, text, seconds: readingTime(text), more: false, quiet: 0, ended: undefined });
     if (this.#left <= 0) this.#next();
   }
 
   /** Somebody has been interrupted, or nobody wants to hear the end. */
   clear(): void {
+    const cut = [...(this.#now === null ? [] : [this.#now]), ...this.#queue];
     this.#queue = [];
+    this.#now = null;
     this.#left = 0;
     this.#sweep();
+    for (const { ended } of cut) ended?.();
   }
 
   frame(dt: number): void {
     if (this.#shown.length === 0) return;
     this.#place();
     this.#left -= dt;
+    if (this.#now !== null && this.#left <= this.#now.quiet) {
+      const { ended } = this.#now;
+      this.#now = null;
+      ended?.();
+    }
     if (this.#left <= 0) this.#next();
   }
 
@@ -138,6 +156,7 @@ export class Subtitles {
       return this.#sweep();
     }
     this.#left = next.seconds;
+    this.#now = next;
     if (!next.more) this.#sweep();
     const seed = seedOf(next.text);
     const turns = dice(seed);
@@ -166,7 +185,7 @@ export class Subtitles {
       ['low', middle, low], ['low left', 36 * unit, low], ['low right', w - width - 36 * unit, low],
       ['high', middle, 34 * unit], ['high left', 36 * unit, 34 * unit], ['high right', w - width - 36 * unit, 34 * unit],
     ];
-    const papers = [...this.#desk.play.querySelectorAll<HTMLElement>('.paper:not(.strip):not(.tag)')].map((paper) => paper.getBoundingClientRect());
+    const papers = [...this.#desk.play.querySelectorAll<HTMLElement>('.paper:not(.strip):not(.tag):not(.nod)')].map((paper) => paper.getBoundingClientRect());
     let best = spots[0]!;
     let least = Infinity;
     spots.forEach((spot, i) => {

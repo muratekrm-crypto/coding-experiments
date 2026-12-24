@@ -41,6 +41,8 @@ export interface PieceOptions {
   at: Placed;
   /** One slice of something longer. */
   cut?: boolean;
+  /** Always as it is. Simpler copies only know shapes: of what is there for its colours they'd leave a patch, or nothing. */
+  painted?: boolean;
   /** A second thing it hangs on, with how much each vertex belongs to that one, 0 to 1. */
   other?: { at: Placed; share: (level: number) => Float32Array };
 }
@@ -152,7 +154,7 @@ export class Batch {
     const simpler: { index: Uint32Array; to: number }[] = [];
     let [vertex, corner] = [0, 0];
     let extra = (whole.index as BufferAttribute).count;
-    this.pieces = parts.map(({ name: part, at, levels, other, cut = false }, i): Piece => {
+    this.pieces = parts.map(({ name: part, at, levels, other, cut = false, painted = false }, i): Piece => {
       const from = vertex;
       const counts = other === undefined ? 1 : BENT;
       const spans: Piece['spans'][number][] = levels.map(({ geometry, error }, level) => {
@@ -173,7 +175,7 @@ export class Batch {
       });
       const first = (levels[0] as { geometry: BufferGeometry }).geometry;
       if (first.boundingSphere === null) first.computeBoundingSphere();
-      if (levels.length === 1) {
+      if (levels.length === 1 && !painted) {
         for (const { index, error } of coarser(first, cut)) {
           simpler.push({ index: index.map((v) => v + from), to: extra });
           spans.push({ from: extra, count: index.length, error: error * counts });

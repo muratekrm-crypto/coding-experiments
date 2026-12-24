@@ -20,7 +20,7 @@ On the papers of the interface, cut down to the letters of the languages we need
 |---|---|---|---|
 | Ranchers (headings, the painted title), renamed “Shutter Sign” because its name is reserved | `shutter-sign` | https://github.com/google/fonts/tree/main/ofl/ranchers | SIL Open Font License 1.1 |
 | Grape Nuts (pencil) | `grapenuts` | https://github.com/google/fonts/tree/main/ofl/grapenuts | SIL Open Font License 1.1 |
-| Mansalva (felt pen, chalk) | `mansalva` | https://github.com/google/fonts/tree/main/ofl/mansalva | SIL Open Font License 1.1 |
+| Mansalva (felt pen, chalk), its figure 4 drawn anew (`assets-src/fonts/four.py`) | `mansalva` | https://github.com/google/fonts/tree/main/ofl/mansalva | SIL Open Font License 1.1 |
 | Alegreya Sans Medium and ExtraBold (print, subtitles) | `alegreyasans` | https://github.com/google/fonts/tree/main/ofl/alegreyasans | SIL Open Font License 1.1 |
 | Courier Prime Bold (typewriter, till) | `courierprime` | https://github.com/google/fonts/tree/main/ofl/courierprime | SIL Open Font License 1.1 |
 

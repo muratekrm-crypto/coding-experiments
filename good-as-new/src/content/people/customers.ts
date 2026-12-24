@@ -12,7 +12,7 @@ export const customers: Record<string, Character> = {
     believes: { part: 1, strip: 1.4, rag: 1, rod: 1.2, box: 1 },
     talks: {}, credit: 1,
     wants: { cheated: 'heart', failed: 'heart' }, gift: 'a barometer', thanks: ['crosses', 'passes'],
-    driver: 'hayri', way: [[1, 'the school'], [3, "the baker's"], [5, 'the park']],
+    driver: 'hayri', way: [[1, 'the school'], [2, 'the bridge'], [3, "the baker's"], [4, 'the post office'], [5, 'the park']],
   },
   /** The best nose in town, two hundred kilometres a day, and a new passenger every ten minutes. */
   fikret: {

@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.05 inside the Keklik, 1.07 the engine (second round), 1.12 how they move, 1.16 your hands on the real car, 1.25e what a week in words found, 1.27b paper for the new moments, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
+| **Doing** | In worktrees: 1.05 inside the Keklik, 1.07 the engine (second round), 1.12 how they move, 1.14 the view through the door and the tow truck, 1.16 and 1.16b your hands on the real car, 1.25e what a week in words found, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 20:05 UTC, the one-bolt build of commit `f1452bad`: M0 as it was closed, with the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -121,17 +121,17 @@
 | 1.03 | 3 | Shop furniture and clutter | 1.01 | done |
 | 1.04 | 4 | Keklik body | 1.01 | done |
 | 1.05 | 3 | Keklik cabin, glass, lamps | 1.04 | doing |
-| 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | doing |
+| 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | done |
 | 1.08 | 4 | Your hands | 1.01, 0.10 | done |
 | 1.09 | 3 | Tools | 1.01 | done |
 | 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | done |
 | 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | done |
 | 1.12 | 4 | How they move | 1.10 | doing |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
-| 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | todo |
+| 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | doing |
 | 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | done |
 | 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | doing |
-| 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | todo |
+| 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | doing |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
@@ -143,7 +143,7 @@
 | 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | done |
 | 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
 | 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | done |
-| 1.27b | 3 | Paper for the new moments: costs in pencil, a second line on the bill, "that was me", Hayri's notebook | 1.27, 1.25b, 1.25c | doing |
+| 1.27b | 3 | Paper for the new moments: costs in pencil, a second line on the bill, "that was me", Hayri's notebook | 1.27, 1.25b, 1.25c | done |
 | 1.28 | 2 | Saving | 0.04 | done |
 | 1.29 | 3 | Words for the slice | 1.25 | done |
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
@@ -204,6 +204,8 @@
 **1.25e** What people say agrees with what one sees, hears and feels. *Owns:* `src/sim/people/`, `src/sim/job/`, `src/sim/day/`. *Check:* sixteen causes, thirty seeds: whatever a customer reports is there for whoever looks for it; the balance stays.
 **1.31c** The text version says nothing that isn't so, and knows petrol. *Owns:* `tools/shop/`. *Check:* two lived weeks replayed, fewer than one line in a hundred missed.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
+**1.31** Eight strangers, two visits each, in the real build: all sixteen troubles of week 1. *Check:* fourteen right in the first round, the rest after one change; no second answer that can be defended.
+**1.32** Critic, newcomer, somebody muted, somebody blind, somebody who streams; what earlier critics called serious is looked at first by the lead. *Check:* a round in which nobody names anything serious.
 
 ---
 

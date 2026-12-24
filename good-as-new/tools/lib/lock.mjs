@@ -16,7 +16,7 @@
  */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { holdStill, offspring } from './still.mjs';
@@ -111,18 +111,45 @@ function untilTheEnd(undo) {
   return once;
 }
 
+/**
+ * Puts this process's name on something only one may do at a time. Returns the function that takes it
+ * off again, or null when somebody who still lives has it. Whoever crashed holds nothing.
+ */
+export function claim(path) {
+  const draft = `${path}.${process.pid}-${randomBytes(4).toString('hex')}`;
+  writeFileSync(draft, JSON.stringify({ pid: process.pid, start: startOf(process.pid) }));
+  try {
+    for (;;) {
+      try {
+        linkSync(draft, path);
+        return untilTheEnd(() => rmSync(path, { force: true }));
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
+      try {
+        if (alive(JSON.parse(readFileSync(path, 'utf8')))) return null;
+        rmSync(path, { force: true });
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error; // Taken off between the two calls.
+      }
+    }
+  } finally {
+    rmSync(draft, { force: true });
+  }
+}
+
 /** Waits for a free slot. Returns the function that gives it back; leaving the process does as well. */
-export async function takeSlot(what, dir = PLACE, slots = SLOTS) {
+export async function takeSlot(what, dir = PLACE, slots = SLOTS, { first = process.env.RENDER_FIRST === '1', sayEvery = SAY_EVERY_MS } = {}) {
   mkdirSync(dir, { recursive: true });
-  const mine = draw(dir, what, process.env.RENDER_FIRST === '1', slots);
+  const mine = draw(dir, what, first, slots);
   const release = untilTheEnd(() => rmSync(join(dir, mine), { force: true }));
 
   const began = Date.now();
-  let said = -Infinity;
+  let said = sayEvery === Infinity ? Infinity : -Infinity;
   for (;;) {
     const ahead = living(dir).filter(({ name }) => name < mine);
     if (ahead.length < slots) break;
-    if (Date.now() - said >= SAY_EVERY_MS) {
+    if (Date.now() - said >= sayEvery) {
       said = Date.now();
       const holders = ahead.slice(0, slots)
         .map(({ pid, what: doing, since }) => `${pid} (${doing}, ${Math.round((Date.now() - since) / 1000)} s)`);
@@ -131,7 +158,7 @@ export async function takeSlot(what, dir = PLACE, slots = SLOTS) {
     }
     await sleep(POLL_MS);
   }
-  if (said > 0) console.error(`Got a render slot after ${Math.round((Date.now() - began) / 1000)} s`);
+  if (said > 0 && said < Infinity) console.error(`Got a render slot after ${Math.round((Date.now() - began) / 1000)} s`);
   return release;
 }
 

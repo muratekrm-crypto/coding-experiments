@@ -12,7 +12,7 @@ AXES = {'x': 0, 'y': 1, 'z': 2}
 SMOOTH = 50.0  # degrees; two neighbouring faces that differ by less are shaded as one surface
 
 # Numbers per point, with their neutral value. The last three scale what `finish` adds by itself.
-POINT = {'bare': 0.0, 'dirt': 0.0, 'wet': 0.0, 'open': 1.0, 'auto_bare': 1.0, 'auto_dirt': 1.0}
+POINT = {'bare': 0.0, 'dirt': 0.0, 'wet': 0.0, 'open': 1.0, 'auto_bare': 1.0, 'auto_dirt': 1.0, 'hue': 0.0}
 
 
 def vec(*value) -> np.ndarray:
