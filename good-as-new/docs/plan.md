@@ -248,7 +248,7 @@ All briefs of this milestone are written (`tasks/2.*.md`); 2.28 and 2.29 follow 
 | 3.15 | 4 | Week 2 in one piece | all | todo |
 | 3.16 | 3 | Blind diagnosis, round 3 · balance · strict critic | 3.15 | todo |
 
-The rules of this milestone are written ahead ([`3.03`](tasks/3.03.md), [`3.03b`](tasks/3.03b.md), [`3.07`](tasks/3.07.md), [`3.08`](tasks/3.08.md), [`3.10`](tasks/3.10.md)): they need no pictures and can run while the first week is still being modelled.
+All briefs of this milestone are written ([`3.01`](tasks/3.01.md) to [`3.15`](tasks/3.15.md); 3.16 follows [`review.md`](tasks/review.md)). The rules ([`3.03`](tasks/3.03.md), [`3.03b`](tasks/3.03b.md), [`3.07`](tasks/3.07.md), [`3.08`](tasks/3.08.md), [`3.10`](tasks/3.10.md) a) need no pictures and run ahead of the rest.
 
 ## M4 "Cold"
 
