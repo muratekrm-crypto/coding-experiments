@@ -259,11 +259,19 @@ def scuttle_slots() -> Shape:
 
 def number_plate(words: str) -> Shape:
     """Pressed tin, lying on y = 0, with a raised rim and raised letters somebody has gone over with a brush."""
+    return join(plate_sheet(), plate_letters(words, 0.062)).wear(bare=0.4)
+
+
+def plate_sheet() -> Shape:
     wide, tall = 0.430, 0.104
     sheet = pillow(rounded(rect(wide, tall, 0.0), 0.012, 2), 0.0038, ((1.0, 0.0), (0.990, 1.0), (0.974, 1.0), (0.966, 0.45))).material('enamel', 'white')
-    letters = text(words, 0.062, 0.0016, 'plate', style='flat', fine=0.25).move(0, 0.0016, 0.001).material('paint', 'oil_black', clean=True)
     bracket = [box(0.05, 0.010, 0.030, 0, wobble=0).move(x, -0.0098, 0).material('paint', 'charcoal') for x in PLATE_SCREWS]
-    return join(sheet, letters, *bracket).wear(bare=0.4)
+    return join(sheet, *bracket).wear(bare=0.4)
+
+
+def plate_letters(words: str, high: float) -> Shape:
+    """As they lie on the sheet."""
+    return text(words, high, 0.0016, 'plate', style='flat', fine=0.25).move(0, 0.0016, 0.001).material('paint', 'oil_black', clean=True).wear(bare=0.4)
 
 
 PLATE_SCREWS = (-0.193, 0.193)
