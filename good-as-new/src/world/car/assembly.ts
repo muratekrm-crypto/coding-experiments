@@ -52,6 +52,8 @@ export interface Drawn {
   seat: Bolt | null;
   /** Only seen when the part is in this state. */
   when: ((car: CarState) => boolean) | null;
+  /** Whether it is, as far as the car was looked at last. */
+  fits: boolean;
 }
 
 /** What turns: by the crank, by the camshaft at half its speed, or by the belt. */
@@ -164,7 +166,7 @@ export function assemble(kit: Kit, models: readonly { model: Model; outside: boo
         places.set(piece, node);
         if (bolt !== undefined) bolt.piece = piece;
         const behind = rig.parts.get(BEHIND[piece.name] ?? '') ?? null;
-        made.drawn.push({ piece, batch, node, part: rig.above(node), behind, bolt: bolt ?? null, seat: seat ?? null, when: when ?? null });
+        made.drawn.push({ piece, batch, node, part: rig.above(node), behind, bolt: bolt ?? null, seat: seat ?? null, when: when ?? null, fits: when === undefined });
         then?.(batch, piece);
       });
       if (material.kind === 'set') made.solid.push({ batch, place: (piece) => rig.rest(places.get(piece) as Object3D) });

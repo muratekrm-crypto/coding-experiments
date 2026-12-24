@@ -11,15 +11,17 @@
  * The manual is docs/carview.md.
  */
 import { BufferAttribute, BufferGeometry, Mesh, Object3D, Quaternion, Vector3 } from 'three';
-import type { Box3, Matrix4, Sphere } from 'three';
+import type { Box3, Material, Matrix4, Sphere } from 'three';
 import { kinds } from '../../content/cars/kinds.ts';
 import type { BoltId, CarSpec, CarState, GameEvent, NodeId, Signals, SlotId } from '../../sim/index.ts';
+import { mergeStill } from '../render/merge.ts';
 import type { Model, Models, Mould } from '../render/model.ts';
 import type { QualityName } from '../render/quality.ts';
 import { CASTS } from '../render/shadows.ts';
 import type { Stage } from '../render/stage.ts';
 import { assemble } from './assembly.ts';
 import type { Assembly } from './assembly.ts';
+import { UNPAINTED } from './batch.ts';
 import type { Eye } from './batch.ts';
 import { simplifying } from './coarse.ts';
 import { Curtains } from './curtains.ts';
@@ -386,16 +388,35 @@ export class CarView {
    */
   twin(slot: SlotId): Mesh {
     const part = this.#rig.parts.get(slot);
-    const node = part?.home.node;
-    const own = this.#made.drawn.find((one) => one.node === node && one.seat === null && one.when === null);
     const belt = this.#belt?.part.id === slot ? this.#belt.belt.mesh : null;
-    if (node === undefined || (own === undefined && belt === null)) throw new Error(`There is no model of '${slot}'`);
-    const mesh = own === undefined ? new Mesh((belt as Mesh).geometry.clone(), (belt as Mesh).material) : new Mesh(cut(own.batch.geometry, own.piece), own.batch.seen.material);
+    // Everything that hangs on it, in the state it is in. Its bolts lie in the tray.
+    const own = this.#made.drawn.filter((one) => one.part === part && one.bolt === null && one.seat === null && one.fits);
+    if (part === undefined || (own.length === 0 && belt === null)) throw new Error(`There is no model of '${slot}'`);
+    const { node } = part.home;
+    node.updateWorldMatrix(true, true);
+    const mesh = belt === null ? this.#whole(node, own) : new Mesh(belt.geometry.clone(), belt.material);
     mesh.name = `twin of ${slot}`;
-    node.updateWorldMatrix(true, false);
     node.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
     mesh.layers.enable(CASTS);
     return mesh;
+  }
+
+  /** Several pieces as one mesh that stands where `node` stands. */
+  #whole(node: Object3D, pieces: Assembly['drawn']): Mesh {
+    const materials = [...new Set(pieces.map(({ batch }) => batch.seen.material))];
+    const inside = node.matrixWorld.clone().invert();
+    const parts = materials.map((material) => pieces.filter(({ batch }) => batch.seen.material === material).map(({ batch, piece, node: at }) => (
+      { geometry: cut(batch.geometry, piece), matrix: inside.clone().multiply(at.matrixWorld), slots: UNPAINTED })));
+    const geometry = mergeStill(parts.flat(), this.#stage.book);
+    let from = 0;
+    if (materials.length > 1) {
+      parts.forEach((list, i) => {
+        const count = list.reduce((sum, one) => sum + (one.geometry.index as BufferAttribute).count, 0);
+        geometry.addGroup(from, count, i);
+        from += count;
+      });
+    }
+    return new Mesh<BufferGeometry, Material | Material[]>(geometry, materials.length === 1 ? materials[0] : materials);
   }
 
   /** Somebody rocks a part by hand, −1 to 1. It only moves if its bearing or joint lets it. */
@@ -566,8 +587,10 @@ export class CarView {
   #show(car: CarState): void {
     this.#shownStale = false;
     for (const { home, fitted, spec: { kind } } of this.#rig.allParts) if (!home.left) home.node.visible = fitted || kind === 'clamp';
-    for (const { piece, batch, node, part, behind, bolt, seat: from, when } of this.#made.drawn) {
-      let shown = shownUnder(node) && (when === null || when(car));
+    for (const one of this.#made.drawn) {
+      const { piece, batch, node, part, behind, bolt, seat: from, when } = one;
+      one.fits = when === null || when(car);
+      let shown = shownUnder(node) && one.fits;
       if (part !== null && this.#covered(part)) shown = false;
       if (behind !== null && behind.fitted && !behind.home.left) shown = false;
       if (bolt !== null && !this.#boltShown(bolt)) shown = false;

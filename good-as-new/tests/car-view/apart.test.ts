@@ -1,7 +1,7 @@
 /** Taking the car apart: what somebody lived through and what a loaded state shows are the same picture. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Box3, Vector3 } from 'three';
+import { Box3, Mesh, Vector3 } from 'three';
 import type { Object3D } from 'three';
 import { loadGame, signals } from '../../src/sim/index.ts';
 import { cars } from '../../src/content/cars/index.ts';
@@ -55,9 +55,10 @@ test('the whole engine front comes off and goes back on, and after every step a 
   assert.ok(all.length > 80, `only ${all.length} steps`);
   const failed: string[] = [];
   all.forEach((one, i) => {
-    // Three seconds until the bonnet has stopped trembling and the last splash has been painted.
+    // Three seconds until the bonnet has stopped trembling, and as long again until the last splash
+    // is painted: a picture paints two pieces at most, and the body alone has more than two hundred.
     const looks = i % 9 === 0 || i === all.length - 1;
-    act(game, seen, one, after, looks ? 3.5 : 0.2);
+    act(game, seen, one, after, looks ? 7 : 0.2);
     if (!looks) return;
     const other = loaded(game.save());
     const { most, who } = apart(picture(seen), picture(other));
@@ -116,6 +117,32 @@ test('every part that can come off has a twin for the cloth, where it is and as 
     assert.ok(twin.position.distanceTo((view.part(slot) as Object3D).getWorldPosition(new Vector3())) < 1e-6, slot);
     twin.geometry.dispose();
   }
+});
+
+test('a twin has everything that hangs on its part, in the state the part is in', () => {
+  const { view, scene } = look();
+  const { car } = machine(arrive(1));
+  /** Corners of what a model hangs on a part, without what is called `not`. */
+  const under = (one: Object3D, not: RegExp): number => {
+    if (not.test(one.name)) return 0;
+    // What hangs on a mesh is its shadow.
+    if (one instanceof Mesh) return (one as Mesh).geometry.index?.count ?? 0;
+    return one.children.reduce((sum, child) => sum + under(child, not), 0);
+  };
+  const same = (slot: string, not: RegExp): void => {
+    view.sync(car);
+    scene.updateMatrixWorld();
+    const { geometry } = view.twin(slot);
+    assert.equal(geometry.index?.count, under(view.part(slot) as Object3D, not), slot);
+    geometry.dispose();
+  };
+  same('alternator', /^bolt:| smear$/);
+  same('trim_fl', /^is:(worn|broken):/);
+  Object.assign(car.parts['trim_fl']!, { wear: 0.9 });
+  same('trim_fl', /^is:(new|broken):/);
+  // Tin and glass.
+  same('lamp_fl', /^(bolt|glow|is:broken):/);
+  assert.equal(view.twin('lamp_fl').geometry.groups.length, 2);
 });
 
 test('after a shove everything comes to rest, exactly where a car that was just loaded stands', () => {
