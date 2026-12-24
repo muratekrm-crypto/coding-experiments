@@ -165,9 +165,9 @@ export const NO_PICTURE = {
 /** Small slips, each said once. */
 export const ONCE = {
   mute: 'There is no sound on this computer right now. You can play all the same: watch the belt, the lamp and the tea.',
-  /** When this one runs and nobody has anything left to say about it. */
-  next: 'There is another white one outside. That one squeals as well.',
-  another: 'Wave it in',
+  /** When this one runs and nobody has anything left to say about it. The same car comes back, so nobody may promise another one. */
+  next: 'Sabri has undone all of it again. He could watch this all day.',
+  another: 'Once more',
   /** The browser draws without the graphics card. */
   card: 'This browser draws the shop without the graphics card, and that takes ages. Look for “graphics acceleration” or “hardware acceleration” in its settings, switch it on and start it again.',
   /** The game had to help a slow computer while somebody was playing. */

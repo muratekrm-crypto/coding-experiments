@@ -88,7 +88,7 @@ export class App {
   #bent = 1;
   #level = -1;
   #muted = false;
-  /** Seconds this car has run as it should, and whether the next one has been mentioned. */
+  /** Seconds this car has run as it should, and whether another go has been mentioned. */
   #runs = 0;
   #mentioned = false;
   /** Set by a script that has put the camera somewhere else. */
@@ -325,14 +325,14 @@ export class App {
     this.ui.notices.take('next');
   }
 
-  /** When Sabri has said all he had to say about this one, there is another. */
+  /** When Sabri has said all he had to say about it, he wants to see it again. */
   #next(dt: number): void {
     const { scene } = this.picture!;
     this.#runs = scene.ear.verdict === 'quiet' ? this.#runs + dt : 0;
     if (this.#mentioned || this.#runs < 7) return;
     this.#mentioned = true;
-    const wave = (): void => this.ui.between(() => this.#begin(scene.nth + 1));
-    this.ui.notices.tell({ code: 'next', level: 'warn', text: ONCE.next }, [{ text: ONCE.another, do: wave }]);
+    const again = (): void => this.ui.between(() => this.#begin(scene.nth + 1));
+    this.ui.notices.tell({ code: 'next', level: 'warn', text: ONCE.next }, [{ text: ONCE.another, do: again }]);
   }
 
   #changed(game: Readonly<GameSettings>): void {

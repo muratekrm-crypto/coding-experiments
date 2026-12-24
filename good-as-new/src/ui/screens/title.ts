@@ -45,8 +45,9 @@ export class TitleScreen {
       this.element.append(dusk);
       this.#shutter.raise((t) => {
         dusk.style.opacity = String(0.3 * (1 - t));
-        // Whoever clicks a word means the word, so there is none as long as it could still move away from under the mouse.
-        menu.style.opacity = String(Math.min(1, Math.max(0, (t - 0.9) * 10)));
+        // Whoever clicks a word means the word, so there is none as long as it could still move away from under the mouse,
+        // and as soon as one can be seen it can be clicked.
+        menu.style.opacity = String(Math.max(0, (t - 0.97) / 0.03));
         menu.style.pointerEvents = t < 0.97 ? 'none' : '';
         if (t === 1) dusk.remove();
       });
