@@ -38,6 +38,7 @@ stage.draw(dt);                                                    // once per f
 | A cut to another camera | `stage.blink()`, or the eye takes a second to get used to the light |
 | How bright it is somewhere | `place.volume.levels(point)`: the four baked components, on the processor |
 | A wall or a cupboard changed | `stage.touch()`; `settle()` also finishes reflections at once (loading screens, tests) |
+| The first picture, while the loading paper is still up | `await stage.prepare((share) => …)`, then `settle()`: all programs are translated side by side, and the page goes on moving meanwhile. What comes later with a program of its own (steam, glass, letters) has to be in the scene by then, `visible` or not, or the game stands still when it first appears |
 
 Share materials: every `set()` with options of its own is one more call. `materials.count` tells how many live. Dispose what you made; `Place`, `Many` and materials all have `dispose()`.
 

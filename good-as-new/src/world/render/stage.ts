@@ -64,6 +64,11 @@ export interface HandLamp {
   reach: number;
 }
 
+/** A program of three.js. That one can ask it this without waiting for the answer isn't in its types. */
+interface Translated {
+  isReady(): boolean;
+}
+
 /** Metres. Smaller cells fit a beam better, but each is a call of its own. */
 const CELL = 2;
 
@@ -422,6 +427,29 @@ export class Stage {
     this.#drawShadows();
     this.#drawMirrors(1);
     this.#drawScene();
+  }
+
+  /**
+   * Has the graphics card translate every program the scene is drawn with, all at once and beside
+   * everything else. Without it the first picture asks for them one by one and holds up the whole
+   * browser, for many seconds on some Windows machines. Call it when everything has joined and before
+   * `settle`; `ready` hears how far it is, 0 to 1.
+   */
+  async prepare(ready: (share: number) => void = () => {}): Promise<void> {
+    const { renderer, lens } = this;
+    lens.prepare();
+    this.#mirrors.prepare();
+    this.shadows.prepare(this.scene);
+    renderer.setRenderTarget(lens.target);
+    renderer.compile(this.scene, this.camera);
+    const programs = (renderer.info.programs ?? []) as unknown as readonly Translated[];
+    for (;;) {
+      const done = programs.filter((program) => program.isReady()).length;
+      ready(done / Math.max(1, programs.length));
+      // A picture that is lost meanwhile answers nothing any more.
+      if (done === programs.length || renderer.getContext().isContextLost()) return;
+      await new Promise((again) => setTimeout(again, 16));
+    }
   }
 
   /** Finishes everything that is normally spread over several frames. For loading screens and tests. */

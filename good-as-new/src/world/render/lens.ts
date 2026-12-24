@@ -27,7 +27,8 @@ export class Lens {
   readonly #up: ShaderMaterial;
   readonly #ready: ShaderMaterial;
   readonly #blur: ShaderMaterial;
-  #finish: ShaderMaterial | null = null;
+  /** The last step without and with depth of field. Both are kept: whoever leans in must not wait for a program. */
+  readonly #finishes = new Map<boolean, ShaderMaterial>();
   readonly #uniforms;
   #look: Look;
   #quality: Quality;
@@ -103,8 +104,7 @@ export class Lens {
     this.#look = look;
     if (this.#grade !== null) this.#film.set(look.tone, this.#grade);
     this.#drop();
-    this.#finish?.dispose();
-    this.#finish = null;
+    this.#dropFinishes();
   }
 
   set grade(grade: Grade) {
@@ -126,14 +126,28 @@ export class Lens {
     this.#soft = null;
   }
 
+  #dropFinishes(): void {
+    for (const finish of this.#finishes.values()) finish.dispose();
+    this.#finishes.clear();
+  }
+
   #finishing(blurred: boolean): ShaderMaterial {
-    if (this.#finish === null || ('BLURRED' in this.#finish.defines) !== blurred) {
-      this.#finish?.dispose();
-      this.#finish = screenMaterial(finishFragment(this.#look.finish ?? DEFAULT_FINISH), this.#uniforms, {
+    let finish = this.#finishes.get(blurred);
+    if (finish === undefined) {
+      finish = screenMaterial(finishFragment(this.#look.finish ?? DEFAULT_FINISH), this.#uniforms, {
         defines: { ...(blurred ? { BLURRED: '' } : {}), ...(this.#look.outlines === true ? { OUTLINES: '' } : {}) },
       });
+      this.#finishes.set(blurred, finish);
     }
-    return this.#finish;
+    return finish;
+  }
+
+  /** Has all programs of the lens translated, those for leaning in as well. */
+  prepare(): void {
+    const { target } = this;
+    const steps = [this.#down, this.#up, ...(this.#quality.blur ? [this.#ready, this.#blur] : [])];
+    for (const step of steps) this.#screen.prepare(step, target);
+    for (const blurred of this.#quality.blur ? [false, true] : [false]) this.#screen.prepare(this.#finishing(blurred), null);
   }
 
   /** Reads what was drawn into `target` and puts the picture on the canvas, or into `out`. */
@@ -189,7 +203,7 @@ export class Lens {
 
   dispose(): void {
     this.#drop();
-    this.#finish?.dispose();
+    this.#dropFinishes();
     this.#film.dispose();
     for (const material of [this.#down, this.#up, this.#ready, this.#blur]) material.dispose();
   }

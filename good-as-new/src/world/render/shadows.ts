@@ -3,7 +3,7 @@
  * metres of a shop is a fraction of a millimetre, and takes a quarter of the memory three.js would.
  */
 import {
-  Color, DepthTexture, DoubleSide, GLSL3, LessEqualCompare, LinearFilter, LinearMipmapNearestFilter, Matrix4, NoBlending,
+  Color, DepthTexture, DoubleSide, GLSL3, LessEqualCompare, LinearFilter, LinearMipmapNearestFilter, Matrix4, Mesh, NoBlending,
   OrthographicCamera, PerspectiveCamera, RedFormat, ShaderMaterial, UnsignedShortType, Vector3, WebGLRenderTarget,
 } from 'three';
 import type { Camera, Scene, WebGLRenderer } from 'three';
@@ -176,6 +176,19 @@ export class Shadows {
     uLampMatrix.value.multiplyMatrices(TO_MAP, camera.projectionMatrix).multiply(camera.matrixWorldInverse);
     const side = this.#lampTarget.width;
     uLampMap2.value.set((2 * Math.tan((camera.fov * Math.PI) / 360)) / side, 1 / side);
+  }
+
+  /** Has the depth program translated for each kind of thing in the scene: single, many at once, with bones. */
+  prepare(scene: Scene): void {
+    const own = new Map<Mesh, Mesh['material']>();
+    scene.traverse((child) => {
+      if (child instanceof Mesh && child.layers.test(this.#lamp.layers)) own.set(child, child.material);
+    });
+    // three.js doesn't look at `overrideMaterial` here, so everybody wears it for a moment.
+    for (const mesh of own.keys()) mesh.material = this.#material;
+    this.#renderer.setRenderTarget(this.#lampTarget);
+    this.#renderer.compile(scene, this.#lamp);
+    for (const [mesh, material] of own) mesh.material = material;
   }
 
   dispose(): void {

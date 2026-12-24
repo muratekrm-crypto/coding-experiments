@@ -45,6 +45,13 @@ export class Screen {
     renderer.autoClear = clear;
   }
 
+  /** Has the program of a step translated without drawing anything. `target` as for `draw`. */
+  prepare(material: ShaderMaterial, target: WebGLRenderTarget | null): void {
+    this.#mesh.material = material;
+    this.#renderer.setRenderTarget(target);
+    this.#renderer.compile(this.#scene, this.#camera);
+  }
+
   dispose(): void {
     this.#mesh.geometry.dispose();
   }

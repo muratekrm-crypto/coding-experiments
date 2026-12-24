@@ -134,6 +134,11 @@ export class Mirrors {
     place.mirrorKnown = 1;
   }
 
+  /** Has the program that blurs them translated. */
+  prepare(): void {
+    this.#screen.prepare(this.#filter, this.#raw);
+  }
+
   dispose(): void {
     this.#raw.dispose();
     this.#filter.dispose();
