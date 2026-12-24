@@ -1,6 +1,7 @@
 import { Rng } from '../../engine/rng.ts';
 import type { Command } from '../commands.ts';
 import { behind, towards, worst, type Spot } from './dough.ts';
+import { comesOut, goesIn, here } from './inside.ts';
 import type { Player, Sight } from './player.ts';
 
 /** Seconds, unless it says otherwise. */
@@ -17,10 +18,13 @@ export interface Habits {
   /** Pulls away when one more shove like the last one would bring the strain to this. At 1 the bus screams. */
   nerve: number;
 }
+/** Strain of the bus around at which one does not finish what one has begun in there. */
+const DREAD = 0.94;
 const AVERAGE: Habits = { late: 0.1, uneven: 0.09, rest: 0.25, startled: 0.4, easy: 0.6, nerve: 0.9 };
 
 /**
- * The example: holds while they breathe in, lets go on the long beat, leaves when it gets tight, and buys whatever it can.
+ * The example: holds while they breathe in, lets go on the long beat, leaves when it gets tight, goes inside when it is
+ * tighter still out here, and buys whatever it can.
  * It plays like somebody who has understood the game and does not try very hard.
  */
 export class SteadyHand implements Player {
@@ -40,6 +44,12 @@ export class SteadyHand implements Player {
     const { bus, state } = see;
     const { startled, easy, nerve } = this.habits;
     if (bus.scream !== null) return bus.scream >= startled ? { type: 'pullAway' } : null;
+    const depth = see.inside?.depth ?? 0;
+    // The bus around is about to go off: whatever is in here is folded now, or somebody has to go and see.
+    if (depth > 0 && !this.stroke && here(see)!.sky >= DREAD && state.time >= this.ready) {
+      if (see.mayPullAway) return this.then(see, { type: 'pullAway' });
+      if (here(see)!.sky >= 1 && here(see)!.folding === null) return this.then(see, { type: 'dive', to: depth - 1 });
+    }
     if (this.stroke) return this.knead(see);
     if (state.time < this.ready) return null;
     if (bus.hand) {
@@ -47,11 +57,13 @@ export class SteadyHand implements Player {
       const relaxed = see.charge > 0.5 && see.risk < easy;
       return relaxed || state.time >= this.letGo ? this.then(see, { type: 'endShove' }) : null;
     }
+    if (goesIn(see)) return this.then(see, { type: 'dive', to: depth + 1 });
+    if (comesOut(see)) return this.then(see, { type: 'dive', to: depth - 1 });
     const bargain = this.choose(see);
     if (bargain) return this.then(see, { type: 'buy', part: bargain });
     if (bus.phase !== 'board') return null;
     // While they breathe in there is time to press some air out.
-    const pocket = see.belly && see.belly.gives > 0.9 && (see.breath.exhale - see.breath.phase) * see.breath.period > 1 ? worst(see.belly, 0.012) : undefined;
+    const pocket = see.belly && depth === 0 && see.belly.gives > 0.9 && (see.breath.exhale - see.breath.phase) * see.breath.period > 1 ? worst(see.belly, 0.012) : undefined;
     if (pocket) {
       this.stroke = { pocket: pocket.id, hand: behind(pocket, see.belly!.vents), since: state.time, at: state.time };
       return this.knead(see);

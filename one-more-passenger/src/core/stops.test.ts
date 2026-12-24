@@ -10,7 +10,7 @@ import { SteadyHand } from './play/steady.ts';
 import { faults } from './save/faults.ts';
 import type { Shove } from './state.ts';
 import type { MoodEffect } from './stops.ts';
-import { BEAT, DT, FULL, GOOD, only, record, shove, stepUntil, streetBus } from './testing.ts';
+import { BEAT, bookWith, DT, FULL, GOOD, only, record, shove, stepUntil, streetBus } from './testing.ts';
 
 type MoodId = (typeof MOODS)[number]['id'];
 const effect = <T extends MoodEffect['type']>(type: T): Extract<MoodEffect, { type: T }> =>
@@ -59,7 +59,7 @@ const antics = (list: ReturnType<typeof record>): string[] => only(list, 'antic'
 
 test('none in the first four trips, then every second or third stop, never the same twice running, and new ones one at a time in their order', () => {
   for (let seed = 1; seed <= 6; seed++) {
-    const game = Game.start(seed);
+    const game = Game.start(seed, bookWith({}));
     const stops: (string | null)[] = [null];
     game.events.on('phase', (e) => void (e.phase === 'ride' && stops.push(game.bus.trip.mood)));
     game.tamper((s) => (s.money = 4000));

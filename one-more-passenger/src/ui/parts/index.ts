@@ -62,6 +62,8 @@ const HOME = 0.24;
  */
 export class PartsOnBus {
   private readonly list: Bolted[] = [];
+  /** The same as `BusView.unit`: places are told in the units of those who ask. */
+  unit = 1;
   private readonly textures = new Map<string, Texture>();
 
   constructor(private readonly art: UiArt) {}
@@ -93,6 +95,7 @@ export class PartsOnBus {
     if (!b) return { x, y };
     const [mx, my] = [(b.box[0] + b.box[2]) / 2, (b.box[1] + b.box[3]) / 2];
     const a = (b.turn ?? true) ? angle : 0;
+    // On the belly parts grow almost as fast as people do.
     return { x: x + mx * Math.cos(a) - my * Math.sin(a), y: y + mx * Math.sin(a) + my * Math.cos(a) };
   }
 
@@ -131,7 +134,9 @@ export class PartsOnBus {
     const e = this.list.find((b) => b.id === id);
     if (!e || e.off) return null;
     const a = e.holder.rotation + e.sprite.rotation;
-    return { x: e.holder.x + e.act.x + e.mid.x * Math.cos(a) - e.mid.y * Math.sin(a), y: e.holder.y + e.act.y + e.mid.x * Math.sin(a) + e.mid.y * Math.cos(a) };
+    const [k, u] = [e.holder.scale.x, this.unit];
+    const [x, y] = [e.act.x + e.mid.x * Math.cos(a) - e.mid.y * Math.sin(a), e.act.y + e.mid.x * Math.sin(a) + e.mid.y * Math.cos(a)];
+    return { x: (e.holder.x + k * x) * u, y: (e.holder.y + k * y) * u };
   }
 
   /** A burst tears off all that was bolted to the belly. It flies, falls and lies in the street until `gather`. `x, y` = the middle of the belly. */
@@ -139,7 +144,7 @@ export class PartsOnBus {
     this.list.forEach((e, i) => {
       if (e.onCab) return;
       const own = (k: number): number => ((i * 0.618034 + k * 0.754877) % 1) * 2 - 1;
-      const [dx, dy] = [e.holder.x - x, e.holder.y - y];
+      const [dx, dy] = [e.holder.x * this.unit - x, e.holder.y * this.unit - y];
       const d = Math.hypot(dx, dy) || 1;
       e.off = { x: 0, y: 0, vx: (dx / d) * 620 + 260 * own(1), vy: (dy / d) * 420 - 820 - 260 * own(2), turn: 0, spin: 7 * own(3), home: -1, from: { x: 0, y: 0, turn: 0 } };
     });
@@ -170,7 +175,7 @@ export class PartsOnBus {
         e.jolt.kick(14);
         e.sprite.position.set(0, 0);
         e.sprite.rotation = 0;
-        this.clank(e.holder.x, e.holder.y);
+        this.clank(e.holder.x * this.unit, e.holder.y * this.unit);
         return;
       }
     } else {
@@ -178,7 +183,7 @@ export class PartsOnBus {
       o.x += o.vx * dt;
       o.y += o.vy * dt;
       o.turn += o.spin * dt;
-      const low = GROUND - e.holder.y;
+      const low = (GROUND - e.holder.y) / e.holder.scale.y;
       if (o.y > low) {
         o.y = low;
         o.vy *= -0.34;

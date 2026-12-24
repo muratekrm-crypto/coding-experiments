@@ -57,9 +57,11 @@ export const PFFT: Readonly<Record<'small' | 'big' | 'alone', readonly string[]>
 };
 
 /** The driver, when there is much air aboard, and as a hand presses while they breathe out. */
-export const AIR_TALK: Readonly<Record<'much' | 'wrongWay', readonly string[]>> = {
+export const AIR_TALK: Readonly<Record<'much' | 'wrongWay' | 'yoga', readonly string[]>> = {
   much: ['We carry wind today.', 'Half of that is air.', 'The belly squeaks. Press it.', 'It rises like dough.', 'Where the bulge is. There.'],
   wrongWay: ['Not now! They breathe out!', 'It only wobbles that way.', 'Wait for the breath in.'],
+  // The teacher, after a pfffft.
+  yoga: ['And out.', 'And out. All of you.', 'Let it go. Good. Again.', 'Breathe with the bus.', 'Where is your elbow now?'],
 };
 
 /** The first of Act II: the mechanic clears the old wall, and the hundredth passenger does not get off. */
@@ -68,8 +70,8 @@ export const GIFTS = { mechanic: 'All of it. On the house.', conductor: 'I like 
 /** Each one when it is first of use: with the first big pocket, and when the first vent hangs. */
 export const DOUGH_PROMPT = { knead: 'Press the air out.', place: 'Drag the vent.' } as const;
 
-/** Stamped as the two thousandth is in. */
-export const DOUGH_SHOUT = { twoThousand: 'TWO THOUSAND' } as const;
+/** Stamped as the seams of the tin give way, and as the two thousandth is in. */
+export const DOUGH_SHOUT = { gives: 'IT GIVES!', twoThousand: 'TWO THOUSAND' } as const;
 
 /** And after that. */
-export const DOUGH_AFTER = { name: 'THERE IS A STREET IN HERE', note: 'Somebody inside waits for a bus.', driver: 'Who put a stop in my belly?' } as const;
+export const DOUGH_AFTER = { name: 'THERE IS A STREET IN HERE', note: 'Somebody is calling from inside.', driver: 'Who put a stop in my belly?' } as const;

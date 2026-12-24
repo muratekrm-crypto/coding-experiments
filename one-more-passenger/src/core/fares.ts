@@ -44,22 +44,25 @@ export function cramOf(fill: number, comfort: number): number {
   return 1 + (F.cram - 1) * Math.pow(x, F.power);
 }
 
+/** Everybody who rides along if the bus leaves now: also whoever is in a bus inside it. */
+export const ridersOf = (w: World, bus: Bus): readonly Party[] =>
+  w.acts.reduce<readonly Party[]>((list, act) => act.within?.(w, w.layer(act), bus) ?? list, bus.riders);
+
 /** In the scream the last ones in fall out at the back as the bus lurches away. Otherwise nobody does. */
-export function hangingOut(bus: Bus): Party[] {
+export function hangingOut(bus: Bus, riders: readonly Party[] = bus.riders): readonly Party[] {
   if (bus.scream === null) return [];
-  const { riders } = bus;
   const share = FEEL.trip.spill * room(riders);
   let i = riders.length;
   for (let load = 0; i > 1 && load < share; i--) load += riders[i - 1]!.load;
   return riders.slice(i);
 }
 
-/** What these riders pay with the bus as full as it is now. */
-export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.riders): Receipt {
+/** What these riders pay with the bus as full as it is now, but for those who fall out. */
+export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.riders, fallen: readonly Party[] = []): Receipt {
   const { sheet, packed, effects } = w.live(bus);
   // Whoever fell out at the back does not squeeze anybody: a trip saved in the scream is a relief, not a feat.
   // And nobody pays for air.
-  const cram = cramOf(packed + (room(riders) - room(bus.riders)) / sheet.room, bus.trip.comfort);
+  const cram = cramOf(packed - room(fallen) / sheet.room, bus.trip.comfort);
   const bill: Bill = { tips: 0, people: heads(riders) };
   let mood = 0;
   for (const x of effects) {

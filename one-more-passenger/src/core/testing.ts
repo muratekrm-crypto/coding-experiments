@@ -9,6 +9,7 @@ import { makeRulebook, type Rulebook } from './rulebook.ts';
 import { restock } from './shop.ts';
 import type { Bus, Party, Shove } from './state.ts';
 import { stop } from './acts/stop.ts';
+import type { Inside } from './acts/inside.ts';
 
 // Helpers for the tests of the core. Nothing in the game uses them.
 
@@ -78,8 +79,8 @@ export const streetBus = (game: Game): Bus => game.state.bus as Bus;
 // Act II
 
 /** The same in Act II, with these pockets in the belly: place, and share of the room. */
-export function doughScene({ pockets = [], ...rest }: { pockets?: { x: number; y: number; share: number }[] } & Omit<Parameters<typeof scene>[0] & object, 'book'> = {}): Game {
-  const game = scene({ ...rest, book: WHOLE });
+export function doughScene({ pockets = [], ...rest }: { pockets?: { x: number; y: number; share: number }[] } & Parameters<typeof scene>[0] = {}): Game {
+  const game = scene({ book: WHOLE, ...rest });
   game.tamper((s, w) => {
     s.act = 'dough';
     s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [] };
@@ -102,4 +103,44 @@ export function stroke(game: Game, from: number, path: readonly { x: number; y: 
     for (let t = 0; t < seconds / path.length; t += DT) game.step(DT);
   }
   game.do({ type: 'lift' });
+}
+
+// Act III
+
+/** In the street of Act III, with so much of the room taken by people who stand about, and a small bus that waits in there. The newcomer's guide is over, unless one asks for it; the conductors wait, unless one wants them. */
+export function insideScene({ fill = 0.7, best = 2600, parts = {}, guide = false, crew = false, seed = 1 }: { fill?: number; best?: number; parts?: Record<string, number>; guide?: boolean; crew?: boolean; seed?: number } = {}): Game {
+  const game = Game.start(seed, WHOLE);
+  game.tamper((s, w) => {
+    s.act = 'dough';
+    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [] };
+    s.act = 'inside';
+    w.sync();
+    s.layers['inside'] = w.act.begin(w);
+    s.best = best;
+    Object.assign(s.parts, parts);
+    s.moods.wait = 99;
+    const layer = insideLayer(game);
+    layer.turn.wait = 99;
+    if (!guide) layer.guide = 5;
+    if (!guide && !crew) layer.until = 1e9;
+    w.touch();
+    s.bus.queue = [];
+    const people = Math.round(fill * w.live(s.bus).sheet.room);
+    s.bus.riders = [{ id: s.nextId++, kind: 'regular', people, load: people, fare: people, season: false }];
+    w.touch();
+    refill(w, s.bus);
+    restock(w);
+  });
+  shove(game);
+  if (fill >= 0.5) stepUntil(game, () => game.inside!.deepest > 0);
+  return game;
+}
+export const insideLayer = (game: Game): Inside => (game.state as unknown as { layers: { inside: Inside } }).layers.inside;
+export const crowded = (game: Game): number => game.live(game.state.bus).people;
+
+/** Everybody in the street bus, one by one: loose, in parcels, and in the queue, the hand and the rows of each bus inside. */
+export function headcount(game: Game): number {
+  const { bus, layers } = game.state as unknown as { bus: Bus; layers: { inside?: Inside } };
+  const heads = (list: readonly Party[]): number => list.reduce((n, p) => n + p.people, 0);
+  return heads(bus.riders) + (layers.inside?.decks ?? []).reduce((n, { bus: b }) => n + heads(b.riders) + heads(b.queue) + (b.hand ? b.hand.party.people : 0), 0);
 }

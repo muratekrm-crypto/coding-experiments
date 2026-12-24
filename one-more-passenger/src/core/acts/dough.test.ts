@@ -8,11 +8,13 @@ import { Game, WHOLE } from '../game.ts';
 import { play } from '../play/player.ts';
 import { SteadyHand } from '../play/steady.ts';
 import { makeParty, refill } from '../queue.ts';
+import { makeRulebook } from '../rulebook.ts';
 import { faults } from '../save/faults.ts';
 import { levelsOf } from '../shop.ts';
 import { BEAT, doughScene, DT, FULL, GOOD, layerOf, only, record, scene, shove, stepUntil, streetBus, stroke } from '../testing.ts';
 import { apart } from './air.ts';
-import { flowOf } from './dough.ts';
+import { dough, flowOf } from './dough.ts';
+import { stop } from './stop.ts';
 
 const line = Array.from({ length: 8 }, () => 'regular');
 const steps = (game: Game, seconds: number): void => {
@@ -502,8 +504,9 @@ test('at a hundred the belly begins: nothing is lost, the old wall is cleared, a
 });
 
 test('the act ends at two thousand', () => {
-  const game = doughScene({ aboard: { regular: 3 }, line });
-  assert.equal(WHOLE.milestones.at(-1)!.at, 2000);
+  const book = makeRulebook([stop, dough]);
+  const game = doughScene({ aboard: { regular: 3 }, line, book });
+  assert.equal(book.milestones.at(-1)!.at, 2000);
   const events = record(game);
   game.tamper((s, w) => {
     Object.assign(s.bus.riders[0]!, { people: 2000, load: 5 });

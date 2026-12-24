@@ -5,7 +5,7 @@ import type { Own, Rules } from './effects.ts';
 import type { Antic } from './events.ts';
 import { news } from './goals.ts';
 import { fromActs, makeParty } from './queue.ts';
-import type { Bus, Party } from './state.ts';
+import type { Bus, Party, Turn } from './state.ts';
 import { bump, calm } from './strain.ts';
 import type { World } from './world.ts';
 
@@ -83,6 +83,14 @@ export interface Glance {
   flat?: true;
   /** Your shoves come again at these places (bars, with the phase after the point), the next one first. */
   echoes?: number[];
+
+  // Act III
+  /** Something lies in the door: reach for it before the next shove. */
+  pick?: boolean;
+  /** Not through this opening. */
+  taken?: string;
+  /** One sees nothing: until the next perfect shove, or for a while after it. */
+  dark?: boolean;
 }
 
 const get = (bus: Bus, own: Own, what = ''): number => bus.trip.used[own.key + what] ?? 0;
@@ -298,11 +306,11 @@ export const MOOD_RULES: Rules<MoodEffect> = {
 /** One of this kind is already waiting as the stop comes into sight. */
 function brings(w: World, bus: Bus, id: string): void {
   const kind = w.book.kinds.get(id)!;
-  const { bundle } = w.live(bus).sheet;
+  const { bundle, groups } = w.live(bus).sheet;
   // Where every head counts it is one of those who are there.
   const theirs = fromActs(w, bus, bundle, false);
   if (theirs === null) return;
-  const party = theirs ? { ...theirs, kind: kind.id } : makeParty(w, kind, bundle);
+  const party = theirs ? { ...theirs, kind: kind.id } : makeParty(w, kind, bundle, groups);
   bus.queue.push(party);
   w.emit({ type: 'joined', level: bus.level, party });
 }
@@ -340,23 +348,36 @@ const PLAIN = [1, 2] as const;
 export function pickMood(w: World, bus: Bus): string | null {
   const { state } = w;
   const { moods } = state;
-  if (moods.wait > 0) {
-    moods.wait--;
+  const turn = turnOf(w, bus);
+  if (!turn) return null;
+  if (turn.wait > 0) {
+    turn.wait--;
     return null;
   }
   // Somebody new has the stop to themselves.
   if (bus.trip.debut !== null) return null;
   const may = (m: MoodDef): boolean =>
-    state.stats.trips >= (m.after ?? 0) && meets(state, m.meet) && (moods.seen[m.id] ?? 0) < (m.most ?? Infinity) && m.id !== moods.last;
+    (m.inside ?? false) === bus.level > 0 && state.stats.trips >= (m.after ?? 0) && meets(state, m.meet) && !(m.until && meets(state, m.until)) &&
+    (moods.seen[m.id] ?? 0) < (m.most ?? Infinity) && m.id !== turn.last;
   const due = [...w.book.moods.values()].filter(may);
   const next = due.find((m) => !moods.seen[m.id]) ?? (due.length > 0 ? w.random((r) => r.weighted(due, (m) => 1 / moods.seen[m.id]! ** 2)) : null);
   if (!next) return null;
   moods.seen[next.id] = (moods.seen[next.id] ?? 0) + 1;
-  moods.last = next.id;
-  moods.wait = w.random((r) => r.pick(PLAIN));
+  turn.last = next.id;
+  turn.wait = w.random((r) => r.pick(PLAIN));
   news(w, 'mood', next.id);
   w.emit({ type: 'mood', level: bus.level, id: next.id });
   return next.id;
+}
+
+/** The street has its own list, and an act may keep one for its buses. */
+function turnOf(w: World, bus: Bus): Turn | null {
+  if (bus.level === 0) return w.state.moods;
+  for (const act of w.acts) {
+    const turn = act.turn?.(w, w.layer(act), bus);
+    if (turn) return turn;
+  }
+  return null;
 }
 
 /** What is going on, as one sees it. */

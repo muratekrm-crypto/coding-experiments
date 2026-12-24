@@ -13,13 +13,19 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
     const { bus, money, best, stats, parts } = game.state;
     const { people, fill, sheet } = game.live();
     return {
-      phase: bus.phase, since: bus.since, place: bus.place, people, fill, room: sheet.room, strain: game.strain(), scream: bus.scream, money, best, time: game.state.time, breath: game.breath.phase, trips: stats.trips, bursts: stats.bursts,
+      phase: bus.phase, since: bus.since, place: bus.place, people, fill, room: sheet.room, strain: game.strain(), scream: bus.scream, money, best, time: game.state.time, breath: game.breath.phase, period: game.breath.period, act: game.state.act, trips: stats.trips, bursts: stats.bursts,
       perfect: stats.perfect, good: stats.good, dull: stats.dull, streak: bus.trip.streak, shoves: bus.trip.shoves, parts: { ...parts }, next: bus.next, hand: bus.hand ? { held: bus.hand.held, reach: bus.hand.reach, opening: bus.hand.opening } : null, queue: bus.queue.length,
       offers: game.wall.offers.map((o) => ({ id: o.part.id, hook: o.hook, price: o.price, affordable: o.affordable })),
       kinds: [...new Set([...bus.riders, ...bus.queue].map((p) => p.kind))].sort(),
     };
   });
   hook.register('crowd', () => play.crowd.state());
+  hook.register('dough', () => play.stage.dough.state());
+  hook.register('leap', () => play.leap.state());
+  hook.register('crew', () => play.crew.state());
+  hook.register('works', () => play.works.state());
+  hook.register('knock', () => ({ on: play.finale.knock.on, at: play.finale.knock.at }));
+  hook.register('air', () => play.air.state());
   hook.register('hand', () => play.hand.state());
   hook.register('sound', () => play.sound.state());
   hook.register('hud', () => play.hud.state());
@@ -40,7 +46,7 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
       return { x: Math.round(s.x), y: Math.round(s.y) };
     };
     return {
-      door: at('door', 90), openings: Object.fromEntries(play.game.live().openings.map((id) => [id, at(id, 70)])), zoom: stage.camera.now.zoom, bubbles: play.speech.said, driver: play.speech.words,
+      door: at('door', 90), openings: Object.fromEntries(play.game.live().openings.map((id) => [id, at(id, 70)])), zoom: stage.zoom, bubbles: play.speech.said, driver: play.speech.words,
       queue: [...crowd.people.values()].filter((p) => p.role === 'queue' && p !== crowd.guest).map((p) => ({ id: p.id, kind: p.kind, x: Math.round(stage.seeStreet(p.bean.x, 0).x), y: Math.round(stage.seeStreet(0, p.bean.y).y) })),
     };
   });
@@ -75,7 +81,7 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
       s.moods.last = null;
       for (const m of w.book.moods.keys()) s.moods.seen[m] = 1;
       delete s.moods.seen[id];
-      for (const k of w.book.kinds.values()) if (k.weight > 0 && !s.met.includes(k.id)) s.met.push(k.id);
+      for (const k of w.book.kinds.values()) if (k.weight > 0 && !s.met.includes(k.id) && w.acts.some((a) => a.content.kinds.includes(k))) s.met.push(k.id);
       if (!now) return;
       s.bus.riders = [];
       w.touch();

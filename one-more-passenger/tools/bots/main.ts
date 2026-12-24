@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { moodTable } from './moods.ts';
 import { BOTS } from './roster.ts';
-import { runs as playThrough, type Run } from './run.ts';
+import { evening, runs as playThrough, type Run } from './run.ts';
 import { asText, summarise } from './summary.ts';
 
 // Bundled and started by report.mjs. The same file plays the games in other processes: one job a message.
@@ -15,16 +15,18 @@ interface Job {
   bot: string;
   seed: number;
   act: number;
+  from: number;
   most: number;
 }
 
-const HELP = `node tools/bots/report.mjs [--act 2] [--seeds 6] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
+const HELP = `node tools/bots/report.mjs [--act 3] [--from 3] [--seeds 6 (3 from Act III on)] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
   --act      play from the start to the end of this act, and show each act on the way (default: all there are)
+  --from     begin with this act instead, from saves of three evenings that got there: much quicker
   --strict   exit code 1 if anything is outside the targets
-  --moods all | rain,photo    instead: what a stop with a mood pays in this act, minded and ignored, against a plain one`;
+  --moods all | rain,photo    instead: what a stop with a mood pays in this act (1 or 2), minded and ignored, against a plain one`;
 
 function work(): void {
-  process.on('message', ({ bot, seed, act, most }: Job) => process.send!(playThrough(bot, seed, act, most)));
+  process.on('message', ({ bot, seed, act, from, most }: Job) => process.send!(playThrough(bot, seed, act, most, evening(from, seed))));
 }
 
 function playAll(jobs: Job[]): Promise<Run[]> {
@@ -45,21 +47,24 @@ function playAll(jobs: Job[]): Promise<Run[]> {
   return Promise.all(Array.from({ length: Math.min(jobs.length, availableParallelism()) }, worker)).then(() => runs);
 }
 
+/** There are three evenings to begin with, and a game of the later acts takes long. */
+const seedsOf = (asked: string | undefined, from: number): number => Number(asked ?? (from > 2 ? 3 : 6));
+
 async function main(): Promise<void> {
   const { values: v } = parseArgs({
     options: {
-      act: { type: 'string', default: '2' }, seeds: { type: 'string', default: '6' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
+      act: { type: 'string', default: '3' }, from: { type: 'string', default: '1' }, seeds: { type: 'string' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
       json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, moods: { type: 'string' }, help: { type: 'boolean' },
     },
   });
   if (v.help) return console.log(HELP);
-  if (v.moods) return console.log(moodTable(Number(v.seeds) * 10, Number(v.act), v.moods === 'all' ? undefined : v.moods.split(',')));
-  const [act, seeds, most] = [Number(v.act), Number(v.seeds), Number(v.hours) * 3600];
+  if (v.moods) return console.log(moodTable(seedsOf(v.seeds, 1) * 10, Number(v.act), v.moods === 'all' ? undefined : v.moods.split(',')));
+  const [act, from, seeds, most] = [Number(v.act), Number(v.from), seedsOf(v.seeds, Number(v.from)), Number(v.hours) * 3600];
   const bots = v.bots?.split(',') ?? Object.keys(BOTS);
   const wrong = bots.filter((b) => !(b in BOTS));
-  if (wrong.length > 0 || !(act >= 1) || !(seeds >= 1) || !(most > 0)) throw new Error(`${HELP}\n  bots: ${Object.keys(BOTS).join(', ')}`);
+  if (wrong.length > 0 || !(act >= 1 && from >= 1 && from <= act) || !(seeds >= 1) || !(most > 0)) throw new Error(`${HELP}\n  bots: ${Object.keys(BOTS).join(', ')}`);
   const began = performance.now();
-  const runs = await playAll(bots.flatMap((bot) => Array.from({ length: seeds }, (_, i) => ({ bot, seed: i + 1, act, most }))));
+  const runs = await playAll(bots.flatMap((bot) => Array.from({ length: seeds }, (_, i) => ({ bot, seed: i + 1, act, from, most }))));
   const acts = Array.from({ length: act }, (_, i) => i + 1).map((n) => ({
     act: n, list: bots.map((bot) => ({ bot, its: runs.filter((r) => r.bot === bot && r.act === n).sort((a, b) => a.seed - b.seed) })).filter(({ its }) => its.length > 0).map(({ bot, its }) => summarise(bot, its, n)),
   }));

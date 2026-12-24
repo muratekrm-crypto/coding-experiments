@@ -4,18 +4,22 @@ import type { GameApp } from '../engine/app.ts';
 import type { Hook } from '../engine/hook.ts';
 import { printShop } from '../render/ink.ts';
 import { Hud, modelOf } from '../ui/index.ts';
+import { Air } from './air.ts';
 import { Cost } from './cost.ts';
 import { Crowd } from './crowd.ts';
+import { Crew } from './crew.ts';
 import { Debut } from './debut.ts';
 import { Finale } from './finale.ts';
 import { Gadgets } from './gadgets.ts';
 import { Habits } from './habits.ts';
 import { Hand } from './hand.ts';
 import { Lessons } from './lessons.ts';
+import { Leap } from './leap.ts';
 import { LetGo } from './letgo.ts';
 import { Moods } from './moods.ts';
 import { Pause } from './pause.ts';
 import type { Pilot } from './pilot.ts';
+import { Works } from './works.ts';
 import { Ride } from './ride.ts';
 import { SettingsBox, type SettingId } from './settings.ts';
 import { Show } from './show.ts';
@@ -50,6 +54,10 @@ export class OnTheRoad {
   readonly habits: Habits;
   readonly moods: Moods;
   readonly letGo: LetGo;
+  readonly air: Air;
+  readonly leap: Leap;
+  readonly crew: Crew;
+  readonly works: Works;
   readonly ride: Ride;
   readonly pause: Pause;
   readonly cost = new Cost();
@@ -67,7 +75,7 @@ export class OnTheRoad {
     this.settings = new SettingsBox(o.store);
     this.game = this.open(o.saved);
     this.crowd = new Crowd(this.game);
-    this.stage = new Stage(app, this.crowd, BAND[0]!);
+    this.stage = new Stage(app, this.crowd, BAND[0]!, this.game.belly !== null);
     this.hud = new Hud(app, { pullAway: () => this.pullCord(), buy: (part) => this.give({ type: 'buy', part }) === null, pause: () => this.pause.open() });
     this.sound = new Sound(this.stage, this.game, this.settings.now);
     this.speech = new Speech(this.stage, this.hud, this.game);
@@ -81,10 +89,16 @@ export class OnTheRoad {
     this.habits = new Habits(this.stage, this.hud, this.game);
     this.moods = new Moods(this.stage, this.hud, this.sound, this.speech, (c) => this.give(c), this.game);
     this.ride = new Ride(this.stage, this.sound, this.moods.view, this.game);
+    this.crew = new Crew(this.stage, this.hud, this.sound, this.speech, this.game);
+    this.leap = new Leap(this.stage, this.hud, this.sound, this.speech, this.show, this.finale, this.game);
+    this.air = new Air(this.stage, this.hud, this.sound, this.speech, (c) => this.give(c), this.game);
+    this.works = new Works(this.stage, this.hud, this.sound, this.speech, this.game);
+    this.lessons.air = this.air;
+    this.hand.elsewhere = () => this.air.pose();
     this.letGo = new LetGo(this.stage, this.sound, this.speech);
     this.moods.more = (over) => this.letGo.draw(over);
     this.pause = new Pause(this);
-    this.stage.front.addChild(this.hand.view);
+    this.stage.front.addChild(this.works.under, this.hand.view);
     app.hud.addChild(this.hud.view, this.stage.front, this.stage.fx.over);
     this.crowd.hooks = {
       in: (_who, hole, slow) => this.sound.in(slow, hole),
@@ -114,7 +128,9 @@ export class OnTheRoad {
   begin(game: Game): void {
     this.unwatch();
     this.game = game;
+    this.stage.open(game);
     this.crowd.reset(game);
+    this.stage.begin(game);
     this.hand.reset(game);
     this.sound.reset(game);
     this.speech.reset(game);
@@ -126,8 +142,10 @@ export class OnTheRoad {
     this.habits.reset(game);
     this.moods.reset(game);
     this.ride.reset(game);
-    this.stage.camera.cut();
-    this.stage.rig.reshape(this.crowd.body.spec.corners);
+    this.air.reset(game);
+    this.leap.reset(game);
+    this.crew.reset(game);
+    this.works.reset(game);
     for (const key of Object.keys(this.settings.now) as SettingId[]) this.obey(key);
     this.unwatch = game.watch((e) => this.note(e));
   }
@@ -186,6 +204,8 @@ export class OnTheRoad {
 
   private note(e: GameEvent): void {
     if (e.type === 'save') return this.keep();
+    // Before anybody else looks: in the next act the belly is somebody else's.
+    this.leap.note(e);
     this.lessons.note(e);
     this.crowd.note(e);
     this.hand.note(e);
@@ -197,6 +217,9 @@ export class OnTheRoad {
     this.gadgets.note(e);
     this.habits.note(e);
     this.moods.note(e);
+    this.air.note(e);
+    this.crew.note(e);
+    this.works.note(e);
   }
 
   private wire(): void {
@@ -209,7 +232,7 @@ export class OnTheRoad {
     const point = (x: number, y: number): void => {
       hand.move(x, y);
       this.stage.pointer = this.stage.toRoom(x, y);
-      hand.over = hud.move(x, y) ?? (hand.held ? null : moods.move(x, y) ? 'shoo' : gadgets.move(x, y) ? 'thing' : null);
+      hand.over = hud.move(x, y) ?? (hand.held ? null : moods.move(x, y) ? 'shoo' : gadgets.move(x, y) ? 'thing' : this.air.move(x, y) ? 'vent' : null);
     };
     input.events.on('move', (p) => {
       if (pause.move(p.x, p.y)) hand.move(p.x, p.y);
@@ -223,13 +246,16 @@ export class OnTheRoad {
         return;
       }
       if (hand.over === 'shoo' || (hand.over === 'thing' && gadgets.press())) return;
-      hand.press();
+      if (hand.over === 'vent' && this.air.grab()) return;
+      // People before dough: a press on the belly is meant for the air in it, unless somebody hangs there.
+      if (!hand.press()) this.air.press(p.x, p.y);
     });
     input.events.on('up', (p) => {
       if (pause.up(p.cancelled)) return;
       point(p.x, p.y);
       hand.pulls = false;
       hud.up();
+      this.air.release();
       hand.release();
     });
     input.events.on('wheel', (w) => void pause.wheel(w.x, w.y, w.delta));
@@ -238,9 +264,13 @@ export class OnTheRoad {
       hud.leave();
       hand.leave();
       hand.over = null;
+      this.air.over = null;
     });
     input.events.on('keydown', ({ code }) => {
       if (pause.key(code) || hud.key(code)) return;
+      const shift = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
+      // Whoever holds somebody at the door chooses with the arrows where they go in. Else they are for the dough.
+      if (!hand.held && this.air.key(code, true, shift)) return;
       if (code === 'Space') hand.press(true);
       else if (code === 'ArrowUp' || code === 'ArrowRight') hand.choose(1);
       else if (code === 'ArrowDown' || code === 'ArrowLeft') hand.choose(-1);
@@ -252,6 +282,7 @@ export class OnTheRoad {
       }
     });
     input.events.on('keyup', ({ code }) => {
+      this.air.key(code, false, false);
       if (!pause.keyup(code) && (code === 'Space' || code === 'KeyH')) hand.release();
     });
   }
@@ -265,6 +296,7 @@ export class OnTheRoad {
       this.game.step(dt);
       cost.mark('core');
       this.hand.step(dt);
+      this.air.step(dt, this.hand.at);
       this.letGo.step(dt);
       this.crowd.step(dt);
       this.debut.step(dt);
@@ -284,28 +316,35 @@ export class OnTheRoad {
     const dt = this.pause.isOpen ? 0 : real * stage.warp.speed;
     stage.pointer = stage.toRoom(hand.at.x, hand.at.y);
     // At a stop the number runs down as they get off; the new ones are in there somewhere already.
-    const count = Math.max(game.live().people, this.crowd.leaving);
+    const count = Math.max(game.live().people + stage.dough.leaving, this.crowd.leaving);
     this.finale.frame(dt);
     stage.update(dt, game, { rough: hand.lean, attention: null, plate: String(count) });
     const p = stage.places();
     Object.assign(hud.places.door, p.door);
     Object.assign(hud.places.wheels, p.wheels);
     const head = stage.rig.bus.spot('cab.window');
-    const s = stage.see(head.x, head.y);
+    const l = stage.onBus(head.x, head.y);
+    const s = stage.toScreen(l.x, l.y);
     hud.places.driver.x = s.x + 82 * stage.camera.now.zoom;
     hud.places.driver.y = s.y - 22 * stage.camera.now.zoom;
     // Words do not go under a hand.
     hud.keepOff.length = 0;
     if (hand.over === null) hud.keepOff.push({ x: hand.shown.x - 230, y: hand.shown.y - 130, width: 330, height: 260 });
     if (game.state.parts['second-hand']) hud.keepOff.push({ x: hand.rest.x - 90, y: hand.rest.y - 90, width: 170, height: 180 });
+    this.leap.frame(dt);
+    hud.bolted.unit = stage.rig.bus.unit;
     cost.mark('stage');
     this.gadgets.frame(dt);
     this.habits.frame(dt);
     this.moods.frame(dt);
+    this.air.frame(dt);
+    this.crew.frame(dt);
+    this.works.frame(dt, this.air.pose());
     this.ride.frame(dt);
     this.show.frame(dt);
     this.speech.frame(dt);
     this.lessons.frame(dt);
+    if (this.lessons.teaches) this.speech.hush(1);
     this.debut.frame(dt, !this.lessons.writes);
     cost.mark('show');
     hud.update(real, this.lessons.shape(this.finale.shape({ ...modelOf(game), count })));

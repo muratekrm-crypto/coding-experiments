@@ -1,8 +1,9 @@
-import type { Command, Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
+import type { Command, Game, GameEvent, Refusal } from '../core/index.ts';
 import type { InkBatch } from '../render/ink.ts';
+import { approach } from '../engine/spring.ts';
 import { LANE } from '../render/scene.ts';
 import { nameWidth } from '../render/street/moods/art.ts';
-import { figures, MoodView, type Body, type MoodFrame } from '../render/street/moods/view.ts';
+import { figures, MoodView, type Body, type MoodFrame, type StopId } from '../render/street/moods/view.ts';
 import { coins } from '../render/street/moods/scenes.ts';
 import type { Hud } from '../ui/index.ts';
 import { clamp01, lerp, outBack, ramp } from '../ui/kit.ts';
@@ -15,7 +16,7 @@ import type { Spot, Stage } from './stage.ts';
 
 /** A stop where something is going on, as long as it is in the picture. */
 interface Act {
-  id: MoodId;
+  id: StopId;
   place: number;
   stage: MoodFrame['stage'];
   since: number;
@@ -31,7 +32,7 @@ export class Moods {
   private act: Act | null = null;
   private next: Act | null = null;
   /** The board with the name: who has never been here has longer to read it. */
-  private name: { id: MoodId; t: number; hold: number; wide: number } | null = null;
+  private name: { id: StopId; t: number; hold: number; wide: number } | null = null;
   /** What the pot shows, how it hops, and where it was last. */
   private readonly pot = { n: 0, shown: 0, hop: 9, there: 0, lit: false, at: { x: 0, y: 0 } as Spot };
   private flight: { t: number; from: Spot; n: number } | null = null;
@@ -47,7 +48,7 @@ export class Moods {
     private readonly give: (c: Command) => Refusal | null, private game: Game,
   ) {
     this.view = new MoodView();
-    const { actors } = stage.street;
+    const actors = stage.room;
     actors.addChildAt(this.view.back, 0);
     actors.addChildAt(this.view.fore, actors.children.length - 1);
     stage.fx.over.addChildAt(this.view.over.view, 0);
@@ -59,7 +60,7 @@ export class Moods {
     this.act = this.next = this.name = this.flight = null;
     this.pot.there = this.pot.n = this.pot.shown = 0;
     const { bus } = game;
-    const id = bus.trip.mood as MoodId | null;
+    const id = bus.trip.mood as StopId | null;
     if (!id) return;
     const riding = bus.phase === 'ride';
     const act: Act = { id, place: bus.place + (riding ? 1 : 0), stage: riding ? 'comes' : 'here', since: riding ? 0 : 9, won: 0 };
@@ -71,7 +72,7 @@ export class Moods {
 
   note(e: GameEvent): void {
     if ('level' in e && e.level !== 0) return;
-    if (e.type === 'mood') this.next = { id: e.id as MoodId, place: this.game.bus.place + 1, stage: 'comes', since: 0, won: 0 };
+    if (e.type === 'mood') this.next = { id: e.id as StopId, place: this.game.bus.place + 1, stage: 'comes', since: 0, won: 0 };
     else if (e.type === 'antic') this.antic(e);
     else if (e.type === 'moodOver' && this.act) {
       Object.assign(this.act, { stage: 'over', since: 0, won: e.won });
@@ -79,9 +80,25 @@ export class Moods {
         this.sound.play('shutter', { x: 200 });
         this.sound.play('applause', { people: 12, time: 0.8, x: 960, delay: 0.25 });
       }
+      if (e.id === 'bridge') this.under(e.won > 0);
       if (e.won > 0) this.flight = { t: 0, from: { ...this.pot.at }, n: e.won };
       this.pot.lit = false;
     } else if (e.type === 'phase' && e.phase === 'arrive') this.arrive();
+  }
+
+  /** Out from under the bridge: with a finger's breadth to spare, or without the hats. */
+  private under(flat: boolean): void {
+    const { stage, sound } = this;
+    if (!stage.dough.on) return;
+    const { fx } = stage;
+    const top = stage.dough.lane(stage.dough.spot(0.5, 1));
+    if (flat) return void sound.play('applause', { people: 16, time: 0.9, x: 960, delay: 0.3 });
+    sound.play('glass', { force: 0.9, x: 960 });
+    for (const [i, kind] of (['cap', 'spring', 'strawhat', 'hubcap', 'cap'] as const).entries()) {
+      fx.rivet(top.x + 90 * (i - 2), top.y, -0.4 - 0.5 * i, { ground: LANE + 10 });
+      fx.loose.throw(kind, top.x + 120 * (i - 2), top.y, -260 - 180 * i, -500 - 60 * i, LANE + 18 + 9 * i, 0.05 * i, 0.9);
+    }
+    sound.play('hubcap', { x: 700, delay: 0.5 });
   }
 
   private arrive(): void {
@@ -98,7 +115,12 @@ export class Moods {
     else if (id === 'pigeons') this.sound.play('flap', { count: 4, x: 260, delay: 0.3 });
     else if (id === 'rival') this.sound.play('horn', { mood: 'proud', x: 200, delay: 0.25 });
     else if (id === 'traffic') this.sound.play('horn', { mood: 'nervous', x: 60, delay: 0.3, gain: -4 });
-    else if (id === 'officer') this.sound.play('whistle', { mood: 'ready', x: 160, delay: 0.25 });
+    else if (id === 'tunnel') {
+      for (let i = 0; i < 3; i++) this.sound.play('horn', { mood: 'happy', x: 1500 - 500 * i, delay: 0.1 + 0.34 * i, gain: -5 - 6 * i });
+    } else if (id === 'bridge') {
+      this.sound.play('thud', { force: 0.8, size: 1.7, oof: false, x: 900, delay: 0.1 });
+      this.sound.play('rubber', { strain: 0.7, x: 900, delay: 0.16 });
+    } else if (id === 'officer') this.sound.play('whistle', { mood: 'ready', x: 160, delay: 0.25 });
   }
 
   private antic(e: Extract<GameEvent, { type: 'antic' }>): void {
@@ -173,11 +195,48 @@ export class Moods {
       case 'off':
         sound.play('step', { x: at });
         break;
+      case 'flies':
+        sound.play('boing', { size: 0.6, x: this.wasp().x, gain: -14 });
+        break;
+      case 'stings': {
+        const { dough } = stage;
+        const p = this.wasp();
+        sound.play('ay', { x: p.x, gain: 2 });
+        sound.play('ay', { x: p.x + 90, who: 'cocuk', delay: 0.16, gain: -4 });
+        stage.shake.add(0.2);
+        if (!dough.on || !this.seat) break;
+        const s = dough.spot(this.seat.x, this.seat.y);
+        dough.cells!.impulse(s.x, s.y, 0, -2100 * dough.belly!.scale, 210 * dough.belly!.scale);
+        dough.belly!.shove(s.x, s.y, 0, -900 * dough.belly!.scale, 200 * dough.belly!.scale);
+        dough.look(s.x, s.y, 0.8);
+        break;
+      }
+      case 'shooed':
+      case 'out':
+        sound.play('raspberry', { size: 0.12, x: this.wasp().x, gain: -7 });
+        sound.play('coin', { step: 3 + Math.round(e.n * 8), value: 0.5, x: this.wasp().x, delay: 0.08, gain: -3 });
+        if (e.what === 'out') {
+          sound.play('applause', { people: 24, time: 1.1, x: 900, delay: 0.15 });
+          if (stage.dough.on) stage.dough.wave = 0;
+        } else sound.play('giggle', { x: this.wasp().x, delay: 0.14, gain: -5 });
+        break;
+      case 'echo':
+        sound.play('shout', { call: 'hop', who: 2, x: 120, gain: -9 });
+        for (let i = 1; i < 4; i++) sound.play('pop', { grade: 'good', size: 1.4, x: at + 180 * i, delay: 0.17 * i, gain: -7 - 5 * i });
+        stage.shake.add(0.08);
+        break;
       case 'stays':
         sound.play('sigh', { who: 'dede', x: 900, gain: -4 });
         break;
       default:
     }
+  }
+
+  /** Where the wasp sits, as the core names it, and on the screen. */
+  private seat: Spot | null = null;
+  private wasp(): Spot {
+    const { dough } = this.stage;
+    return this.seat && dough.on ? dough.see(dough.spot(this.seat.x, this.seat.y)) : { x: 700, y: 400 };
   }
 
   /** What is heard as long as it goes on. */
@@ -224,7 +283,7 @@ export class Moods {
     const v = stage.app.visible;
     const a = stage.base(v.x, v.y);
     const b = stage.base(v.x + v.width, v.y + v.height);
-    return { u: 1 / stage.camera.base.zoom, left: a.x, top: a.y, right: b.x, bottom: b.y, ground: LANE };
+    return { u: 1 / stage.still, left: a.x, top: a.y, right: b.x, bottom: b.y, ground: LANE };
   }
 
   private look(act: Act): MoodFrame {
@@ -233,7 +292,7 @@ export class Moods {
     const { bus } = game;
     const { bar, phase } = game.breath;
     const { fill, people } = game.live();
-    const off = stage.rig.street.view.x;
+    const off = stage.rig.streetBox.x;
     const at = (p: Person): Body => ({ x: (p.bean.x + off) * SCALE + JOINT, y: p.bean.y * SCALE + LANE, a: p.bean.a * SCALE, id: p.id, kind: p.kind });
     const inBus = (p: Person): Body => ({ ...at(p), ...stage.lane(p.bean.x, p.bean.y) });
     const line: Body[] = [];
@@ -243,8 +302,9 @@ export class Moods {
     const asks = glance?.asks !== undefined ? crowd.person(glance.asks) : undefined;
     const door = crowd.opening('door')!;
     return {
-      ...this.box(), id: act.id, glance, slide: stage.street.stopX(act.place), stage: act.stage, since: act.since, won: act.won, bar, phase, fill, people,
-      door: stage.lane(door.cx, door.cy), see: (x, y) => stage.toScreen(x, y), zoom: stage.camera.now.zoom, line, hand: held && bus.hand ? { ...inBus(held), held: bus.hand.held } : null, asks: asks ? inBus(asks) : null, eye: stage.toLane(stage.pointer),
+      ...this.box(), id: act.id, glance, slide: stage.street.stopX(stage.stop(act.place)) / stage.k, stage: act.stage, since: act.since, won: act.won, bar, phase, fill, people,
+      belly: stage.dough.on ? (x, y) => stage.dough.lane(stage.dough.spot(x, y)) : null,
+      door: stage.lane(door.cx, door.cy), see: (x, y) => stage.toScreen(x, y), zoom: stage.zoom, line, hand: held && bus.hand ? { ...inBus(held), held: bus.hand.held } : null, asks: asks ? inBus(asks) : null, eye: stage.toLane(stage.pointer),
     };
   }
 
@@ -257,6 +317,11 @@ export class Moods {
     else if (this.act?.stage === 'over' && stage.street.trip.way > 0.5) this.act = null;
     if (this.act) this.act.since += dt;
     this.frame_ = this.act && this.look(this.act);
+    if (this.frame_?.glance?.at) this.seat = this.frame_.glance.at;
+    // A bridge leans on the roof, less and less as the air goes out.
+    const { dough } = stage;
+    const press = this.act?.id === 'bridge' && this.act.stage === 'here' ? 0.05 + 0.05 * (this.game.mood?.rest ?? 0) : 0;
+    dough.squash = approach(dough.squash, press, 0.16, dt);
     const { over } = this.view;
     over.begin();
     this.view.update(this.frame_, dt);

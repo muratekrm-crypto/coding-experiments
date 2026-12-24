@@ -38,9 +38,12 @@ export interface GameState {
   options: Options;
 }
 
-export interface Moods {
+export interface Moods extends Turn {
   /** How often each has been met. */
   seen: Record<string, number>;
+}
+/** Whose turn it is. The streets inside the bus have one of their own. */
+export interface Turn {
   last: string | null;
   /** Plain stops until the next one. */
   wait: number;
@@ -190,7 +193,7 @@ export type Reason = (typeof REASONS)[number];
 /** Why the bus gave way. There is always a reason, never a roll of dice. */
 export interface Cause {
   reason: Reason;
-  /** What tipped it over: 'breath' (the crowd itself), 'shove', 'lean', 'knead', or the id of a kind, a part, a mood or an act that shook it. */
+  /** What tipped it over: 'breath' (the crowd itself), 'shove', 'lean', 'knead', or the id of a kind, a part, a mood or an act that shook it. In Act III also 'away' (you were inside), 'walls' (it is tight around the small bus). */
   tip: string;
   people: number;
   fill: number;
@@ -234,6 +237,9 @@ export interface Stats {
   /** Strokes in the dough, and pockets of air that got out. */
   strokes: number;
   pffts: number;
+  /** How often you went in, and loads that were folded in there, whoever has packed them. */
+  dives: number;
+  folds: number;
   /** People who paid, and what. */
   carried: number;
   earned: number;

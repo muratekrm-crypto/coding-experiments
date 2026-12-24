@@ -50,9 +50,10 @@ Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `
 | `stops.ts`, `data/stops.ts` | Stops with a mood: when one comes, its rules, what one sees of it (`game.mood`), and the ten of them |
 | `acts/` | `act.ts` the interface, `stop.ts` Act I, `change.ts` from act to act, `sketch.test.ts` toys of Acts II to IV |
 | `acts/dough.ts`, `doughrules.ts`, `air.ts` | Act II: the act and what one sees of it (`game.belly`), what its parts, people and stops do, and how air moves in dough |
-| `data/` | `feel.ts` how the toy behaves, `act1.ts` and `act2.ts` kinds, parts, milestones (`act2.ts` also its stops, and `AIR`: how the dough behaves), `text.ts`, `text2.ts` |
+| `acts/inside.ts`, `insiderules.ts` | Act III: buses in buses, folding, who is where (`game.inside`); what its parts and stops do |
+| `data/` | `feel.ts` how the toy behaves, `act1.ts` to `act3.ts` kinds, parts, milestones (from `act2.ts` on also stops, and how it behaves: `AIR`; `FOLD`, `AROUND`, `KIT` …), `text.ts` to `text3.ts` |
 | `save/` | Text with checksum and version; `state-shape.ts` reads it, `faults.ts` refuses what cannot be; `old/` saves as older versions wrote them |
-| `play/` | `Player` (`think(see) → command`), `play()`, and an example, `SteadyHand`; `moods.ts` and `dough.ts` what a sensible person does at a stop and with the dough |
+| `play/` | `Player` (`think(see) → command`), `play()`, and an example, `SteadyHand`; `moods.ts`, `dough.ts` and `inside.ts` what a sensible person does at a stop, with the dough, and when they go in or come out |
 
 ## How to add
 
@@ -71,7 +72,7 @@ kinds appear in data only.
 its lines in `SAID`. Its rule is one object in `MOOD_RULES` (`stops.ts`), with the hooks of any effect and `tell`, which says what a glance
 shows: the pot now, the `prize` that is not won yet, and what it hangs on. Bots play by the same glance: add how a sensible person answers it
 in `play/moods.ts`. On the picture it is a `Scene` in `render/street/moods/scenes.ts`. It may only ever pay more: check with
-`node tools/bots/report.mjs --moods all --act 1` (and `--act 2`), and play it in `tools/play/moods.mjs`.
+`node tools/bots/report.mjs --moods all --act 1` (and `--act 2`), and play it in `tools/play/moods.mjs`. With `inside: true` it is for the stops in the belly; `until` ends one.
 
 **An act.** One object of type `Act` in `acts/`, listed in `ACTS`, its own commands, events and effects in the unions beside it. It brings data,
 state of its own and the `shape` that reads it, and hooks where it differs. Acts are layers: an earlier one stays in force.
@@ -79,7 +80,7 @@ state of its own and the `shape` that reads it, and hooks where it differs. Acts
 | Act | State | Hooks |
 |---|---|---|
 | II Dough | pockets, air on its way out, the hand, places of the vents | `shoved` drags air in, `aboard` gives it room as `dead` load (nobody pays for it), `drags` tells `risk` beforehand, `strain`, `command` kneads, `faults`; conductors, groups and parts are data |
-| III Inside | depth, inner buses (`newBus`) | `buses` and `focus`, `command` dives, `fetch` takes loose people from around, `gone` folds or gives them back, `bump(w, outer, 'inner', …)`; an apprentice calls `beginShove`, `endShove` and `pullAway` on their bus in `step` |
+| III Inside | depth, the buses inside with what they fold, parcels that a burst left whole, what the apprentice knows, how far the newcomer is | `buses` and `focus`, `command` dives, `kit` makes the bus inside one of Act I and not of Act III, `kinds` who has gone into it, `turn` its own list of stops, `fetch` takes loose people from around, `aboard` and `within` count those further in, `settle` pays at another desk, `leaves` / `gone` / `stands` fold, give back and save parcels, `strain` presses in, `bump(w, outer, 'inside', …)` |
 | IV City | district, left, kept | `fetch` hands out exact heads until nobody is left, `aboard` keeps them, `gone` returns who burst, spilled or missed the bus, `effects` the district's rule, `allow` the stamp, `done` |
 
 `ACTS` are all acts there are, and `SHOWN` (`acts/index.ts`) is how many of them the picture can show. The game that is played, `BOOK`, ends with
@@ -138,6 +139,71 @@ From the part `revolving` on, single people come by the armful, too. Doors: `gan
 move, or the picture offers its places only and sends `place` with their `x`. The slots of the new parts are those of the tin bus and need places
 on the belly (`BELLY_ANCHORS`).
 
+## Act III: what the picture must show
+
+There is a street in the belly, with a stop, and the small bus of Act I takes people away from there. `game.inside` (type `Insight`) is null before
+the act; from the event `act` on it has all there is to see. Read it every frame. Raise `SHOWN` to 3 when the picture can show it.
+
+**What one plays.** Outside, the conductors never stop: the bus fills by itself, and its strain climbs. Inside, a load that pulls away becomes a
+parcel: it takes 40 to 70 % of the room that its people took, pays several fares for each, and the street sighs. A load is as large as the
+loose crowd is dense, so one is better off outside while there is room and inside when there is none; whoever comes late has to fold in a hurry.
+Parcels pile up until the trip has to end, and they pay only as the *outer* bus leaves.
+
+**Levels.** 0 is the street, 1 the bus in the belly, 2 (from 11,000 people on) the one in that. `game.bus` is where the hand is; `level` in **every**
+event says which bus it is about. A view that knows Acts I and II must look at it everywhere: `phase`, `shoved`, `burst`, `scream`, `mood` come from
+inside, too. Only `paid` never does: in there it is `folding`. `game.live(bus)`, `game.strain(bus)` and `strainParts(bus)` answer for any of them.
+
+| `inside.` | |
+|---|---|
+| `depth`, `deepest` | Where the hand is, and how deep one can go now: the hatch is there from `deepest` 1 on |
+| `guide` | What a newcomer should do next: `dive`, `shove`, `leave`, `watch`, `surface`, or null. Lines: `INSIDE_PROMPT` |
+| `resting` | The conductors outside wait: the first time for up to 24 breaths, later for five after the doorbell |
+| `buses[level - 1]` | One `Glimpse` for each: |
+| `.bus`, `.away`, `.driver` | The bus as in the street (phases, queue, riders, hand); `away` = round the corner, only the stop is there; `you`, `apprentice` or null |
+| `.size` | People for whom each figure in there stands. Draw one figure; `party.people` is the real number |
+| `.folding` | 0..1 while the load becomes a parcel, else null |
+| `.loose`, `.dense` | People who stand about around it, and their share of the room: how full the street in there looks |
+| `.parcels`, `.pile` | Parcels in the bus around it, and their share of its room |
+| `.sky`, `.press` | Strain of the bus around it, 1 = that one screams; and how much of that is strain in here |
+| `.helper` | What the apprentice can do (`skill`) and could learn (`can`) |
+
+**Control.** `dive {to}` goes to any level that is there, in and out. It works at once: from the event `dived` on `game.bus` is the other one, and
+commands go there; the hand can take hold after `seconds` (0.9 in, 0.7 out, half with the slide): that is the time for the camera. The world does
+not wait for it. Refused: `not-now`, in a burst, or where there is no bus. Whoever is in the hand goes back to the queue. `by: 'burst'` = thrown
+out, with no time at all.
+
+**A load.** `pullAway` with the hand inside → `folding` with the receipt (how tight, tips; paid now) and `phase: 'pull'` of that level → after
+`FOLD.pop` = 1.222 s `folded`: `parcel`, `size` 0..1, `flat` (how thin), `room` (share of the bus around that is free now), `coins` for the stamps.
+That is `FOLD_SECONDS * POP` of `render/interior/fold.ts`, and a test holds the two together. The next small bus comes 2.2 s later, with a new queue.
+At `folded` the strain outside falls in one step: it must be seen and heard from in there, and it is what the whole act is about.
+
+**What must be visible of the other level.** From inside: `sky` as light, creaks and a ceiling that comes down, from 0.55 on also felt (`press`); the
+scream outside, far away, for four times as long as usual (2.4 s, 3.4 with the periscope): `scream` with level 0, and `rescued` with `part: 'inside'`
+if a parcel has stopped it. New loose people from `crew` and `shoved` of level 0. From outside: that somebody waits in there (`calls`), how dense
+it is, the pile, the apprentice's bus at work, and a small pop for `shaken`. Lines for all of this are in `text3.ts`: `MUFFLED`, `CALLING`, `NEPHEW`.
+
+**Events**, besides those of Acts I and II:
+
+| | |
+|---|---|
+| `calls` | Somebody inside would like a bus: `first` = this level is open from now on |
+| `dived`, `guide` | The hand is on another bus; the next step for a newcomer |
+| `folding`, `folded` | As above. `by`: `you` or `apprentice` |
+| `shaken` | A small bus has burst, and the one around it (`level`) feels it: `shock`. Its people stand about again |
+| `rescuedParcels` | Just before `burst` of level 0: `parcels` are carried back in at the next door, `lost` are not |
+| `learnt` | The apprentice has watched a load of yours: `skill`, `can` |
+| `bell`, `tube` | The doorbell; and the speaking tube (`use {part: 'tube'}` from inside pulls the cord outside) |
+
+**People.** A parcel lies among the riders of the bus around it, with the kind `parcel` and `people` as many as are in it: draw a parcel, not a
+person. `game.live(state.bus).people` is everybody, wherever they are. An apprentice sends `took`, `shoved` with `by: 'apprentice'`, and pulls away
+by himself. With the conveyor belt somebody falls into the small bus after a shove of `crew`.
+
+**Stops inside** (`game.mood` with the hand in there): lost property has `pick` as long as something lies in the door (`use {part: 'lost-property'}`);
+the cat has `taken`, the opening where she lies; the blackout has `dark`. Antics: `drops`, `found`, `trips`, `lies`, `wakes`, `purrs`, `light`.
+
+**Causes.** `cause.tip` is `inside` when the small bus has shaken the big one, `away` when the street screamed while nobody was there, `walls` when the
+small one was pressed from outside: `INSIDE_WHY_TIP`. The act is over with `actDone` at 50,000, and the game goes on.
+
 ## The join (`src/game`)
 
 `OnTheRoad` (`index.ts`) holds one `Game` and everything that shows it. Each part has `reset(game)` (build the picture from the state: a new
@@ -165,8 +231,10 @@ Then play it: `npm run play` (see `tools/README.md`).
 
 ## Tests
 
-`npm test -- core` (about 10 s). `testing.ts` sets a scene and shoves at a given place in the bar; `doughScene` does so in Act II, with pockets where
-one wants them, and `stroke` kneads. The fuzz test sends random commands through both acts for 140,000 steps and asks `faults()` after each. The
-example player must reach 100 people from a new game. `tools/bots/bots.test.ts` plays both acts with a few of the bots.
+`npm test -- core` (about 20 s). `testing.ts` sets a scene and shoves at a given place in the bar; `doughScene` does so in Act II, with pockets where
+one wants them, and `stroke` kneads; `insideScene` begins Act III with a crowd in the belly, and `headcount` counts everybody one by one. The fuzz test sends
+random commands through three acts for 120,000 steps, asks `faults()` after each, and counts. The
+example player must reach 100 people from a new game. `tools/bots/*.test.ts` play the acts with a few of the bots.
 
-The pace of an act is for the bots to say: `node tools/bots/report.mjs` plays both acts with all of them in about a minute.
+The pace of an act is for the bots to say: `node tools/bots/report.mjs --act 2` plays two acts with all of them in about a minute,
+`--from 3` Act III alone, from saves, in a minute and a half.

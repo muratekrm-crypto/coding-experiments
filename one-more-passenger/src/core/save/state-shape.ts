@@ -20,13 +20,16 @@ const strain = num(0, 1e30);
 const swing = num(-1e30, 1e30);
 const any = (): boolean => true;
 
+// Whoever is of a kind that no longer exists becomes a regular.
+const kindShape = (book: Rulebook): Shape<string> => (x, at) => (book.kinds.has(text()(x, at)) ? (x as string) : REGULAR);
+export const partyShape = (book: Rulebook): Shape<Party> => object<Party>({ id: int(1, Number.MAX_SAFE_INTEGER), kind: kindShape(book), people: heads, load, fare: load, season: flag });
+
 /** A bus, for the street and for acts that bring more of them. */
 export function busShape(book: Rulebook): Shape<Bus> {
-  // Whoever is of a kind that no longer exists becomes a regular.
-  const kind: Shape<string> = (x, at) => (book.kinds.has(text()(x, at)) ? (x as string) : REGULAR);
+  const kind = kindShape(book);
   // What is no longer in the game is not going on.
   const mood: Shape<string | null> = (x, at) => (x !== null && book.moods.has(text()(x, at)) ? (x as string) : null);
-  const party = object<Party>({ id: int(1, Number.MAX_SAFE_INTEGER), kind, people: heads, load, fare: load, season: flag });
+  const party = partyShape(book);
   const parties = list(party, MOST_PARTIES);
   const strains = object<StrainParts>({ crowd: strain, breath: swing, lean: strain, shock: table(strain, any), acts: table(swing, any) });
   const shove = object<Shove>({
@@ -63,7 +66,7 @@ export function stateShape(book: Rulebook): Shape<GameState> {
     moods: object<Moods>({ seen: table(count, (id) => book.moods.has(id)), last: maybe(text()), wait: int(0, 99) }), best: heads,
     news: list(object<News>({ at: time, what: text(), id: text() }), 2000),
     stats: object<Stats>({
-      trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, strokes: count, pffts: count, carried: count, earned: int(0, MOST_MONEY),
+      trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, strokes: count, pffts: count, dives: count, folds: count, carried: count, earned: int(0, MOST_MONEY),
       bestCram: num(0, 1e3), bestTrip: int(0, MOST_MONEY), shoved: table(count, kind), incomes: list(int(0, MOST_MONEY), 3),
     }),
     options: object<Options>({ window: num(1, 2) }),

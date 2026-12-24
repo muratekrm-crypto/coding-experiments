@@ -306,7 +306,8 @@ export class Music {
       this.intro = [];
       p = { section: song.sections[song.text.restart]!, bar: 0, pass: 0, count: bar, all: true };
     } else if (before?.intro && before.bar + 1 < before.section.bars) p = { ...before, bar: before.bar + 1, count: bar };
-    else if (this.intro.length > 0) p = { section: song.sections[this.intro.shift()!]!, bar: 0, pass: 0, count: bar, all: true, intro: true };
+    // The way in belongs to the song that is to come; until the bar line this is still the old one.
+    else if (this.intro.length > 0 && !this.coming) p = { section: song.sections[this.intro.shift()!]!, bar: 0, pass: 0, count: bar, all: true, intro: true };
     else if (before && this.playing === mood.scene && before.bar + 1 < before.section.bars) p = { ...before, bar: before.bar + 1, count: bar };
     else {
       const t = this.turn[mood.scene], form = ruleOf(song, mood.scene).form;

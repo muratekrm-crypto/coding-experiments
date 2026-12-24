@@ -31,23 +31,33 @@ export class Camera {
   private lean = 0;
   private focus = { x: 960, y: 640 };
   private want = 1;
+  /** As far away as it goes. */
+  least = 0.6;
+  /** So long is the bus on the screen at most: the rest is for the queue and the hand. */
+  long = 1400;
   private fresh = true;
+  /** People, hand and effects are so many times as large as the bus: see `Body.k`. Places that others give are measured with that. */
+  k = 1;
 
   /** The zoom for a belly of this length and height, so that the luggage on the roof stays in the picture, too, when everybody holds their breath. */
-  private static fit(w: number, h: number): number {
-    return Math.max(0.6, Math.min(1.12, 1400 / ((w + CAB) * SCALE), (FOOT - 8) / ((FLOOR_HEIGHT + h + ROOF) * SCALE)));
+  private fit(w: number, h: number): number {
+    return Math.max(this.least, Math.min(1.12, this.long / ((w + CAB) * SCALE), (FOOT - 8) / ((FLOOR_HEIGHT + h + ROOF) * SCALE)));
   }
 
   /** Jump towards a place in the street. A pop 0.6, a burst -4 (away). */
   kick(k: number, x: number, y: number): void {
-    this.focus.x = x;
-    this.focus.y = y;
+    this.focus.x = this.real(x, JOINT);
+    this.focus.y = this.real(y, LANE);
     this.punch.kick(k * 22);
+  }
+
+  private real(v: number, from: number): number {
+    return from + (v - from) * this.k;
   }
 
   /** `lean` = hundredths of zoom that it goes in, towards `at`, for as long as it is told so. */
   update(dt: number, w: number, h: number, lean = 0, at: { x: number; y: number } | null = null): void {
-    this.want = Camera.fit(w, h);
+    this.want = this.fit(w, h);
     const { base, now } = this;
     base.zoom = this.fresh ? this.want : approach(base.zoom, this.want, 0.35, dt);
     this.fresh = false;
@@ -55,8 +65,8 @@ export class Camera {
     base.x = JOINT - (1880 - 565 * base.zoom - 960) / base.zoom;
     this.lean = approach(this.lean, lean, 0.18, dt);
     if (at) {
-      this.focus.x = approach(this.focus.x, at.x, 0.1, dt);
-      this.focus.y = approach(this.focus.y, at.y, 0.1, dt);
+      this.focus.x = approach(this.focus.x, this.real(at.x, JOINT), 0.1, dt);
+      this.focus.y = approach(this.focus.y, this.real(at.y, LANE), 0.1, dt);
     }
     this.punch.step(dt);
     const k = 1 + Math.max(-7, Math.min(7, this.punch.value + this.lean)) / 100;

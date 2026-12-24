@@ -39,10 +39,9 @@ export class World {
     return (this.lives[bus.level] ??= look(this, bus));
   }
 
-  /** Something that the numbers of this bus (or of every bus) hang on has changed. */
+  /** Something that the numbers of this bus (or of every bus) hang on has changed. A bus inside it lives by its fares, and feels it as well. */
   touch(bus?: Bus): void {
-    if (bus) this.lives[bus.level] = undefined;
-    else this.lives.length = 0;
+    this.lives.length = Math.min(this.lives.length, bus?.level ?? 0);
   }
 
   /** The bus under the player's hand. */

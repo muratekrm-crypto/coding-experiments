@@ -28,6 +28,7 @@ export const DOUGH = {
   skin: { n: 5, sr: VOICE_SR, make: (r, i) => dough.skin(r, i / 4) },
   heft: { n: 4, sr: VOICE_SR, make: (r) => dough.heft(r) },
   shout: { n: CALLS.length * CONDUCTORS.length, sr: VOICE_SR, make: (r, i) => groups.shout(r, CALLS[i % CALLS.length]!, CONDUCTORS[Math.floor(i / CALLS.length)]!) },
+  pipe: { n: 2, make: (r) => dough.pipe(r) },
   whistle: { n: dough.BLOWN, make: (r, i) => dough.whistle(r, i) },
   valve: { n: 4, make: (r, i) => dough.valve(r, i % 2) },
   patch: { n: 3, make: (r) => dough.patch(r) },
@@ -46,7 +47,7 @@ export const DOUGH = {
 
 /** Levels in dB, all in one place. Takes come equally loud. */
 const MIX = {
-  pat: -4, gulp: -3.5, dab: -9, pfft: 0.5, tink: -12, psst: -10, wobble: -5, swash: -6, skin: -6, heft: -5, shout: -5, whistle: -8, valve: -5, patch: -4, boom: 4.5,
+  pat: -4, gulp: -3.5, dab: -9, pfft: 0.5, tink: -12, psst: -10, wobble: -5, swash: -6, skin: -6, heft: -5, shout: -5, whistle: -8, pipe: -9, valve: -5, patch: -4, boom: 4.5,
   family: -6, team: -5, wedding: -6, brass: -6, lid: -10, dum: -4, react: -7,
 } as const;
 
@@ -166,6 +167,12 @@ export class DoughSounds extends Desk {
   /** A patch is stuck on: smack, rub, rub, smack. */
   patch({ size = 0.5, ...w }: { size?: number } & Where = {}): void {
     this.shot('patch', MIX.patch, w, { rate: lerp(1.15, 0.86, clamp(size)), rank: 4, max: 2 });
+  }
+
+  /** The organ on the vents: the bigger the pocket, the lower the pipe. Two of them, for they never agree. `size` 0..1 */
+  organ({ size = 0.5, ...w }: { size?: number } & Where = {}): void {
+    const s = clamp(size), low = Math.round(lerp(7, -12, s ** 0.8)), d = w.delay ?? 0, cut = lerp(0.45, 1.2, s);
+    for (const [k, n] of [low, low + 4].entries()) this.shot('pipe', MIX.pipe - 4 * k, w, { i: k, rate: note(this.audio.tuning, n) / 293.66, delay: d + 0.05 * k, cut, rank: 4, vary: 0.2, max: 4 });
   }
 
   // Conductors

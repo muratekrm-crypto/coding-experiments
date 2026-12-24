@@ -40,7 +40,7 @@ function cool(w: World, bus: Bus, dt: number): void {
   for (const k in bus.sore) if ((bus.sore[k]! *= sore) < 1e-3) delete bus.sore[k];
 }
 
-function enter(w: World, bus: Bus, phase: Phase, since = 0): void {
+export function enter(w: World, bus: Bus, phase: Phase, since = 0): void {
   if (phase === 'ride') lookAhead(w, bus, bus.place + 1);
   if (phase === 'arrive' && bus.phase === 'ride') {
     getOff(w, bus, bus.riders, 'arrived');
@@ -56,6 +56,7 @@ function enter(w: World, bus: Bus, phase: Phase, since = 0): void {
   if (phase === 'arrive' || phase === 'recover') {
     // Whoever bursts at every stop gets to know new people at the same stop.
     bus.rush = false;
+    for (const act of w.acts) act.stands?.(w, w.layer(act), bus);
     makeReady(w, bus, bus.trip.debut ?? (phase === 'recover' && bus.level === 0 ? introduce(w) : null), phase === 'arrive' ? bus.trip.mood : null);
     if (bus.level === 0) restock(w);
   }
@@ -73,8 +74,9 @@ export function pullAway(w: World, bus: Bus): Refusal | null {
   if (bus.phase !== 'board') return 'not-now';
   if (!mayPullAway(bus)) return 'too-empty';
   const { stats } = w.state;
+  for (const act of w.acts) act.leaves?.(w, w.layer(act), bus, 'away');
   const fallen = hangingOut(bus);
-  const receipt = receiptOf(w, bus, bus.riders.slice(0, bus.riders.length - fallen.length));
+  const receipt = receiptOf(w, bus, bus.riders.slice(0, bus.riders.length - fallen.length), fallen);
   if (fallen.length > 0) {
     getOff(w, bus, fallen, 'spilled');
     w.emit({ type: 'spilled', level: bus.level, parties: fallen });
@@ -121,8 +123,9 @@ function stepScream(w: World, bus: Bus, dt: number): void {
 
 function burst(w: World, bus: Bus): void {
   const { stats } = w.state;
-  const { people } = w.live(bus);
   const cause = bus.trip.cause!;
+  for (const act of w.acts) act.leaves?.(w, w.layer(act), bus, 'burst');
+  const { people } = w.live(bus);
   const receipt = receiptOf(w, bus);
   shut(w, bus);
   const patched = bus.patches < FEEL.patch.most;

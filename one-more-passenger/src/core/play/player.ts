@@ -2,7 +2,7 @@ import type { Command, Refusal } from '../commands.ts';
 import type { Game } from '../game.ts';
 
 /** What a player can see: the game, without the means to change it. */
-export type Sight = Pick<Game, 'state' | 'bus' | 'live' | 'strain' | 'breath' | 'moment' | 'charge' | 'risk' | 'tight' | 'worth' | 'mayPullAway' | 'mood' | 'belly' | 'goal' | 'wall' | 'book'>;
+export type Sight = Pick<Game, 'state' | 'bus' | 'live' | 'strain' | 'breath' | 'moment' | 'charge' | 'risk' | 'tight' | 'worth' | 'mayPullAway' | 'mood' | 'belly' | 'inside' | 'goal' | 'wall' | 'book'>;
 
 /**
  * Somebody who plays: a bot or a test. Asked before every step, answers with one command or none. Whatever makes them human,

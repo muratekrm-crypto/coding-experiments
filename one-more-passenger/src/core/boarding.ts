@@ -57,7 +57,7 @@ export function walkOn(w: World, bus: Bus, share: number): void {
       return;
     }
     party.season = true;
-    trip.walked += Math.max(1, party.people);
+    trip.walked += Math.max(1, Math.round(party.load));
     join(bus.riders, party);
     w.touch(bus);
     w.emit({ type: 'walkedOn', level: bus.level, party });
@@ -70,7 +70,7 @@ export function lookAhead(w: World, bus: Bus, place: number): void {
   leaveBehind(w, bus);
   bus.trip.debut = bus.level === 0 ? introduce(w) : null;
   w.emit({ type: 'stop', level: bus.level, place });
-  bus.trip.mood = bus.level === 0 ? pickMood(w, bus) : null;
+  bus.trip.mood = pickMood(w, bus);
   w.touch(bus);
   for (const x of w.live(bus).effects) x.rule.comes?.(x.effect, x, w, bus);
   refill(w, bus);

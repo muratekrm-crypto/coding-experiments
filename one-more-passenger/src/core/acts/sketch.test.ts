@@ -1,6 +1,6 @@
 /**
  * Acts II to IV as toys, to prove that they fit through the interface in `act.ts`: air and kneading, buses in buses, a city that must
- * add up. The real ones go into dough.ts (there already: this one is called 'batter' so that nobody mixes them up), inside.ts and city.ts,
+ * add up. The real ones go into dough.ts (there already: this one is called 'batter' so that nobody mixes them up), inside.ts (there, too: here it is 'nest') and city.ts,
  * and their commands, events and effects into the unions of `index.ts`.
  */
 import assert from 'node:assert/strict';
@@ -79,7 +79,7 @@ const FOLD = 0.2;
 const everybody = (bus: Bus): Party[] => [...bus.riders, ...bus.queue, ...(bus.hand ? [bus.hand.party] : [])];
 const around = (w: World, s: Inside, bus: Bus): Bus => (bus.level === 1 ? w.state.bus : s.levels[bus.level - 2]!);
 const inside: Act<Inside> = {
-  id: 'inside',
+  id: 'nest',
   content: { base: { room: 90, bundle: 1 }, openings: [], kinds: [], parts: [], milestones: goal(150) },
   begin: () => ({ depth: 0, levels: [] }),
   shape: (book) => object<Inside>({ depth: int(0, 2), levels: list(busShape(book), 2) }),
@@ -202,7 +202,7 @@ test('four acts in a row, from the first shove to exactly a million', () => {
       return done;
     },
   });
-  assert.deepEqual(acts, ['batter', 'inside', 'city']);
+  assert.deepEqual(acts, ['batter', 'nest', 'city']);
   assert.equal(game.state.best, 1_000_000);
   assert.equal(game.goal, null);
   assert.ok(game.state.met.includes('family'));
@@ -258,11 +258,11 @@ test('III: the hand dives, both buses run on, a trip inside folds its load, a bu
       return null;
     }
   }
-  const game = at('inside');
+  const game = at('nest');
   // Without the conductor nobody but the hand fills the outer bus.
   game.tamper((s) => delete s.parts['conductor']);
   const { layers } = game.state;
-  play(game, new Frugal(4), { until: (g) => (layers['inside'] as Inside).levels.length > 0 && !g.bus.hand, most: 60 });
+  play(game, new Frugal(4), { until: (g) => (layers['nest'] as Inside).levels.length > 0 && !g.bus.hand, most: 60 });
   assert.equal(game.do(toy({ type: 'dive', to: 1 })), null);
   assert.equal(game.bus.level, 1);
   const outer = game.state.bus;

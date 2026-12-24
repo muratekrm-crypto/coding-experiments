@@ -1,7 +1,6 @@
 // What a hand can do in the real game, for scenarios. Coordinates are design units; times are ms of game time.
 
-/** Bar of the breath in ms at tempo 1, and where the exhale begins. */
-const BAR = 2600;
+/** Where the exhale begins, in parts of a bar of the breath. */
 const OUT = 6 / 9;
 
 /** Wait until the door is open and the next one may be shoved. */
@@ -19,7 +18,7 @@ export async function shove(h, { late = 0.02, hold = 300, at, by = 'mouse' } = {
   const place = at ?? s.scene.door;
   const off = "s.game.phase !== 'board' || s.game.scream !== null";
   if (by === 'mouse') await h.mouse.move(place.x, place.y, { ms: 50 });
-  const press = (OUT + late - hold / BAR + 1) % 1;
+  const press = (OUT + late - hold / (1000 * s.game.period) + 1) % 1;
   await h.until(`(s) => ${off} || (s.game.breath - ${press} + 1) % 1 < 0.03`, { max: 6000, every: 8 });
   if (by === 'mouse') await h.mouse.down();
   else await h.key.down('Space');
@@ -55,6 +54,47 @@ export async function buy(h, hook) {
   await h.step(20);
 }
 
+// For the dough of Act II
+
+/** The largest pocket of air. */
+export const pocket = (s) => [...(s.air?.pockets ?? [])].sort((a, b) => b.share - a.share)[0];
+
+/**
+ * One stroke in the dough: waits for the breath in, presses behind the largest pocket and pushes it towards the way out, until it is out
+ * or they breathe out. By mouse, or with the arrow keys. Returns the state after it.
+ */
+export async function knead(h, { by = 'mouse', film } = {}) {
+  await h.until("(s) => s.game.phase === 'board' && !s.game.hand && s.air.gives > 0.9 && s.game.breath < 0.2", { max: 9000, every: 8 });
+  let s = await h.state();
+  const p = pocket(s);
+  if (!p) return s;
+  const held = new Set();
+  const arrows = async (want) => {
+    for (const k of [...held]) if (!want.includes(k)) (held.delete(k), await h.key.up(k));
+    for (const k of want) if (!held.has(k)) (held.add(k), await h.key.down(k));
+  };
+  if (by === 'mouse') {
+    await h.mouse.move(p.back.x, p.back.y, { ms: 40 });
+    await h.mouse.down();
+  }
+  for (let t = 0; t < 1900; t += 50) {
+    s = await h.state();
+    const q = s.air.pockets.find((x) => x.id === p.id);
+    if (!q || s.game.phase !== 'board' || s.air.gives < 0.5) break;
+    if (by === 'mouse') await h.mouse.move(q.back.x + (q.out.x - q.back.x) * 0.12, q.back.y + (q.out.y - q.back.y) * 0.12);
+    else {
+      const [dx, dy] = [q.out.x - q.x, q.out.y - q.y];
+      await arrows([...(Math.abs(dx) > 0.4 * Math.abs(dy) ? [dx < 0 ? 'ArrowLeft' : 'ArrowRight'] : []), ...(Math.abs(dy) > 0.4 * Math.abs(dx) ? [dy < 0 ? 'ArrowUp' : 'ArrowDown'] : [])]);
+    }
+    if (film) await film(t);
+    await h.step(50);
+  }
+  if (by === 'mouse') await h.mouse.up();
+  else await arrows([]);
+  await h.step(30);
+  return h.state();
+}
+
 // For whole evenings of play
 
 /** Numbers that come out the same every time. */
@@ -74,9 +114,11 @@ export function expect(ok, what) {
 }
 
 /** The picture shows the people that the rules count; `loose` ends are allowed for a moment. */
-export function sameBus(s, when = '') {
-  const want = Math.min(150, s.game.people);
-  expect(Math.abs(s.crowd.drawn - want) <= (s.game.people > 150 ? 3 : 0), `as many drawn as aboard ${when}: ${s.crowd.drawn} for ${s.game.people} (${s.game.phase})`);
+export function sameBus(s, when = '', { soon = true } = {}) {
+  // In the dough they come up between the others, some at a time: whoever is on the way there counts as drawn, but the way is short.
+  const way = s.dough.on ? s.dough.aboard - s.dough.cells : 0;
+  expect(Math.abs(s.crowd.drawn + way - s.game.people) <= 1, `as many drawn as aboard ${when}: ${s.crowd.drawn} + ${way} for ${s.game.people} (${s.game.phase})`);
+  if (soon && s.game.phase === 'board' && s.game.since > 1.2) expect(way <= 12 + 0.06 * s.game.people, `they are seen soon after they get in ${when}: ${way} of ${s.game.people} are not`);
 }
 
 /** The page is loaded again, as if the player had come back. The clock stands still afterwards. */

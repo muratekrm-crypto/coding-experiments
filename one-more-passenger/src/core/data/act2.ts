@@ -175,7 +175,7 @@ export const ACT2 = {
     },
     // The one that never runs out.
     {
-      id: 'strip', name: 'One more strip', about: 'Of rubber. There is always one more strip.', price: [241500], more: 1.2, shown: { best: 870 }, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.06 }],
+      id: 'strip', name: 'One more strip', about: 'Of rubber. There is always one more strip.', price: [241500], more: 1.2, shown: { best: 870 }, until: { act: 'inside' }, slot: 'body', effects: [{ type: 'mod', stat: 'room', times: 1.06 }],
     },
   ],
 
@@ -197,17 +197,17 @@ export const ACT2 = {
   moods: [
     {
       // Somebody has a jam sandwich.
-      id: 'wasp', name: 'WASP!', about: 'Press where it sits, before it stings', meet: { act: 'dough', best: 125 },
+      id: 'wasp', name: 'WASP!', about: 'Press where it sits, before it stings', meet: { act: 'dough', best: 125 }, until: { act: 'inside' },
       effects: [{ type: 'wasp', chases: 5, beat: 5, near: 0.24, shock: 0.035, share: 1.2 }],
     },
     {
       // It presses the roof. Whoever is flat enough gets through, and those behind the bus have bet on it.
-      id: 'bridge', name: 'LOW BRIDGE!', about: 'All air out, then under it', meet: { act: 'dough', best: 210 },
+      id: 'bridge', name: 'LOW BRIDGE!', about: 'All air out, then under it', meet: { act: 'dough', best: 210 }, until: { act: 'inside' },
       effects: [{ type: 'flat', air: 0.08, press: 0.5, share: 2.3 }],
     },
     {
       // Whatever one does in there comes back.
-      id: 'tunnel', name: 'TUNNEL!', about: 'Each shove echoes one breath later', meet: { act: 'dough', best: 870 },
+      id: 'tunnel', name: 'TUNNEL!', about: 'Each shove echoes one breath later', meet: { act: 'dough', best: 870 }, until: { act: 'inside' },
       effects: [{ type: 'echo', share: 0.16, most: 1.7, rough: 0.35, upTo: 0.9 }],
     },
   ],

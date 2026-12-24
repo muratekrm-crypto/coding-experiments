@@ -3,7 +3,7 @@ import type { Game } from '../core/index.ts';
 import type { InkBatch } from '../render/ink.ts';
 import { INK, mix, PAPER, SUNFLOWER, TURQUOISE } from '../render/palette.ts';
 import { LANE } from '../render/scene.ts';
-import { LEG, trip } from '../render/street/trip.ts';
+import { trip } from '../render/street/trip.ts';
 import { PLAYERS } from '../render/street/moods/looks.ts';
 import { Actor, type MoodView } from '../render/street/moods/view.ts';
 import { PeopleView, type PersonDraw } from '../render/people.ts';
@@ -35,7 +35,7 @@ export class Ride {
 
   constructor(private readonly stage: Stage, private readonly sound: Sound, private readonly art: MoodView, private game: Game) {
     this.near = art.batch('ride');
-    stage.street.actors.addChild(this.folk.view, this.near.view);
+    stage.room.addChild(this.folk.view, this.near.view);
   }
 
   reset(game: Game): void {
@@ -95,12 +95,12 @@ export class Ride {
 
   private bumps(t: number, past: (at: number) => boolean): void {
     const { stage, sound, near } = this;
-    const u = 1 / stage.camera.base.zoom;
+    const u = 1 / stage.still;
     const wheel = JOINT + stage.rig.bus.spot('wheel.front').x * SCALE;
     for (const [i, at] of [0.3, 0.42, 0.5, 0.64].entries()) {
       const k = i === 3 ? 1.5 : 0.85;
       // The road has holes where it has no bumps. Each is under the front wheel in its moment.
-      const x = wheel + (trip(at).way - trip(t).way) * LEG;
+      const x = wheel + ((trip(at).way - trip(t).way) * stage.street.leg) / stage.k;
       const s: number[] = [];
       for (let j = 0; j < 18; j++) {
         const a = (j / 18) * Math.PI * 2;
@@ -137,7 +137,7 @@ export class Ride {
   /** Melons, coming the other way, and there is not much road. */
   private lorry(t: number, past: (at: number) => boolean): void {
     const { stage, sound, art } = this;
-    const u = 1 / stage.camera.base.zoom;
+    const u = 1 / stage.still;
     const { pic } = art;
     const v = stage.app.visible;
     const right = stage.base(v.x + v.width, 0).x;
@@ -160,7 +160,7 @@ export class Ride {
   /** The baker's van overtakes, and falls back again. Everybody can smell it. */
   private baker(t: number, past: (at: number) => boolean): void {
     const { stage, sound, art } = this;
-    const u = 1 / stage.camera.base.zoom;
+    const u = 1 / stage.still;
     const v = stage.app.visible;
     const left = stage.base(v.x, 0).x;
     const right = stage.base(v.x + v.width, 0).x;
@@ -190,7 +190,7 @@ export class Ride {
   /** She was there first. */
   private hen(t: number, past: (at: number) => boolean): void {
     const { stage, sound, art } = this;
-    const u = 1 / stage.camera.base.zoom;
+    const u = 1 / stage.still;
     const v = stage.app.visible;
     const right = stage.base(v.x + v.width, 0).x;
     stage.push.lean = 2600 * hump(t, 0.3, 0.44);
@@ -216,7 +216,7 @@ export class Ride {
   private tunnel(t: number, past: (at: number) => boolean): void {
     const { stage, sound, near } = this;
     const { crowd } = stage;
-    const u = 1 / stage.camera.base.zoom;
+    const u = 1 / stage.still;
     const v = stage.app.visible;
     const a = stage.base(v.x - 60, v.y - 60);
     const b = stage.base(v.x + v.width + 60, v.y + v.height + 60);
@@ -252,7 +252,7 @@ export class Ride {
     }
     // The headlight does what it can.
     const lamp = stage.rig.bus.spot('wheel.front');
-    const q = stage.lane(lamp.x + 190, lamp.y - 130);
+    const q = stage.onBus(lamp.x + 190 / stage.k, lamp.y - 130 / stage.k);
     if (q.x < r && q.x > l) near.area([q.x, q.y, q.x + 700 * u, q.y - 90 * u, q.x + 700 * u, q.y + 190 * u], SUNFLOWER, undefined, 0.25);
   }
 }

@@ -18,6 +18,12 @@ export function faults(w: World): string[] {
   const hung = state.hooks.filter((id) => id !== null);
   need(new Set(hung).size === hung.length && hung.every((id) => (state.parts[id] ?? 0) < levelsOf(book.parts.get(id)!)), 'the garage wall');
 
+  // The last act first, and nothing else if it does not hold: the numbers of a bus hang on the one that it is said to be in.
+  for (const act of [...w.acts].reverse()) {
+    found.push(...(act.faults?.(w, w.layer(act)) ?? []));
+    if (found.length > 0) return found;
+  }
+
   const ids = new Set<number>();
   const seen = (p: Party): void => {
     need(!ids.has(p.id) && p.id < state.nextId, `person ${p.id} is there twice`);
@@ -45,6 +51,5 @@ export function faults(w: World): string[] {
   need(state.bus.level === 0, 'the level of the bus in the street');
   w.eachBus(check);
   need(state.best >= w.live(state.bus).people, 'the record');
-  for (const act of w.acts) found.push(...(act.faults?.(w, w.layer(act)) ?? []));
   return found;
 }

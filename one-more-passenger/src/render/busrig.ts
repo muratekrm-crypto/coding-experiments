@@ -2,6 +2,8 @@ import { Container } from 'pixi.js';
 import { approach, Spring } from '../engine/spring.ts';
 import { INSIDE, LOOSE, OUTSIDE, type Bean, type Container as Shell, type Corner, type SqueezeWorld } from '../squeeze/index.ts';
 import { BusView, type BusPose, type BusState } from './bus.ts';
+import type { Body, Gang } from './gang.ts';
+import { InkBatch } from './ink.ts';
 import { PeopleView, type Arms, type Look, type Mood, type PersonDraw } from './people.ts';
 
 /** Somebody for the rig to draw. Where they stand, and with that how, it finds out by itself. */
@@ -11,6 +13,10 @@ export interface Rider {
   mood: Mood;
   lookAt?: { x: number; y: number } | null;
   arms?: Arms;
+  /** Not one, but several, in one body. */
+  gang?: Gang | null;
+  /** So much smaller than their body they are drawn: on the way from the door into the crowd. Default 1. */
+  small?: number;
   /** Has found a place outside: among the luggage on the roof, or on the step along the skirt. Rocks with the bus. */
   perch?: { place: 'roof' | 'step' } | null;
 }
@@ -36,6 +42,17 @@ export interface RigFrame {
   rip?: number;
 }
 
+/**
+ * Act II: the hull has given way to a belly that somebody else draws. The rig goes on with the people, and with its springs. Both ways
+ * lead from the engine's room to the containers of the people, which are then scaled by others.
+ */
+export interface Soft {
+  /** Where the belly has taken a place that touches it: seen from the street. */
+  street(x: number, y: number, o: { x: number; y: number }): void;
+  /** The same, seen from inside the belly. */
+  inside(x: number, y: number, o: { x: number; y: number }): void;
+}
+
 export interface RigOpts {
   world: SqueezeWorld;
   /** The corners the shell was made of: rear top, front top, front bottom, rear bottom. */
@@ -56,6 +73,9 @@ export function buildOf(look: Look, rest: number): { legs: number; tall: number;
 const SMOOTH = 3;
 interface Part {
   legs: number;
+  /** For a gang: how much of its size it can show, and its body as it is drawn. */
+  swell: number;
+  body: Body & { ray: Float32Array };
   place: 'crowd' | 'guest' | 'street' | 'roof' | 'step';
   draw: PersonDraw;
   pose: { id: number; x: number; y: number; vx: number; vy: number; tilt: number; rest: number; ray: Float32Array; squeeze: number; wall: number; midX: number; midY: number };
@@ -81,6 +101,11 @@ export class BusRig {
   readonly before = new Container({ label: 'rig before' });
   /** People in the street. Above the bus. */
   readonly street: PeopleView;
+  /** What they are in, with whatever they have brought. */
+  readonly streetBox = new Container({ label: 'rig street' });
+  readonly crowdBox = new Container({ label: 'rig crowd' });
+  /** Null in Act I. Set it with `soften`. */
+  soft: Soft | null = null;
   /** The bus has driven this far from its stop. */
   x = 0;
   /** The body on its springs: units down, units forward, radians (> 0 = nose down). Kick them; they come back. */
@@ -89,6 +114,8 @@ export class BusRig {
   readonly tilt = new Spring(0, { freq: 2.3, damping: 0.24 });
 
   /** Those on the roof, half hidden by its edge, and those on the running board, before everything. */
+  /** The left edge of the picture, in units of the room: bundles beyond it are not drawn. */
+  seenFrom = -Infinity;
   readonly roofers = new PeopleView({ max: 8 });
   readonly steppers = new PeopleView({ max: 8 });
 
@@ -99,6 +126,10 @@ export class BusRig {
   private readonly hull = new Container({ label: 'rig hull' });
   private readonly inside = new Container({ label: 'rig inside' });
   private readonly outline: number[] = [];
+  /** The line of the tin round its people, in units of the bus: what splits at the end of Act I. */
+  get tin(): readonly number[] {
+    return this.outline;
+  }
   private readonly pose: BusPose;
   private readonly corners: [number, number, number, number] = [0, 0, 0, 0];
   private readonly nodes: [number, number, number, number] = [0, 0, 0, 0];
@@ -107,6 +138,9 @@ export class BusRig {
   private readonly pivot = { x: 0, y: 0 };
   private readonly middle = { x: 0, y: 0 };
   private frame = 0;
+  private time = 0;
+  /** Ropes and tubas: over the people in the street, and over those in the openings. */
+  private readonly ties = { street: new InkBatch(null, 'ties street'), crowd: new InkBatch(null, 'ties crowd') };
 
   constructor(o: RigOpts) {
     this.world = o.world;
@@ -114,11 +148,13 @@ export class BusRig {
     this.bus = new BusView({ motto: o.motto });
     this.crowd = new PeopleView({ max: o.max ?? 160 });
     this.street = new PeopleView({ max: o.max ?? 160 });
-    this.inside.addChild(this.crowd.view);
+    this.inside.addChild(this.crowdBox);
     this.behind.addChild(this.roofers.view);
     this.before.addChild(this.steppers.view);
     this.hull.addChild(this.behind, this.bus.back, this.inside, this.bus.front, this.before);
-    this.view.addChild(this.hull, this.street.view);
+    this.crowdBox.addChild(this.crowd.view, this.ties.crowd.view);
+    this.streetBox.addChild(this.street.view, this.ties.street.view);
+    this.view.addChild(this.hull, this.streetBox);
     this.pose = { outline: this.outline, corners: this.corners, ground: 0, strain: 0, state: 'idle', plate: '', gaps: [] };
     this.reshape(o.corners);
   }
@@ -130,6 +166,15 @@ export class BusRig {
     this.middle.x = (corners[3]!.x + corners[2]!.x) / 2;
     this.middle.y = corners[2]!.y;
     if (this.frame === 0) Object.assign(this.pivot, this.middle);
+  }
+
+  /** The hull goes, and whatever hung before and behind it hangs in `to` from now on; null brings it back. */
+  soften(soft: Soft | null): void {
+    this.soft = soft;
+    this.hull.visible = soft === null;
+    if (soft) return;
+    this.inside.addChild(this.crowdBox);
+    this.hull.addChild(this.before);
   }
 
   destroy(): void {
@@ -156,6 +201,11 @@ export class BusRig {
     return { x: this.pivot.x + dx * Math.cos(a) + dy * Math.sin(a), y: this.pivot.y - dx * Math.sin(a) + dy * Math.cos(a) };
   }
 
+  /** The place about which the body turns. */
+  get pivotAt(): Readonly<{ x: number; y: number }> {
+    return this.pivot;
+  }
+
   /** Is this person drawn as part of the packed crowd (and not in a doorway or the street)? */
   placeOf(id: number): Part['place'] | undefined {
     return this.parts.get(id)?.place;
@@ -168,6 +218,7 @@ export class BusRig {
     this.frame++;
     this.pivot.x = approach(this.pivot.x, this.middle.x, 0.12, dt);
     this.pivot.y = approach(this.pivot.y, this.middle.y, 0.12, dt);
+    if (this.soft) return this.people(riders, dt);
     this.hull.x = this.x;
     this.trace(f.heat ?? {});
     const { strain, state, plate, patches, distance, lookAt } = f;
@@ -219,6 +270,10 @@ export class BusRig {
   }
 
   private people(riders: readonly Rider[], dt: number): void {
+    this.time += dt;
+    const { ties, time } = this;
+    ties.street.begin(0, 0);
+    ties.crowd.begin(0, 0);
     const inside: PersonDraw[] = [];
     const guests: PersonDraw[] = [];
     const street: PersonDraw[] = [];
@@ -232,7 +287,7 @@ export class BusRig {
       const inGap = b.slotIn >= 0 && !shell.broken;
       if (!p) {
         const pose = { id: b.id, x: 0, y: 0, vx: 0, vy: 0, tilt: 0, rest: b.rest, ray: b.ray, squeeze: 0, wall: 0, midX: 0, midY: 0 };
-        p = { legs: b.layer === INSIDE ? 0 : 1, place: b.layer === INSIDE ? 'crowd' : 'street', seen: 0, pose, draw: { pose, look: r.look, mood: r.mood, crowd: false } };
+        p = { swell: b.layer === INSIDE ? 0 : 1, body: { id: 0, x: 0, y: 0, vx: 0, vy: 0, tilt: 0, rest: 1, ray: new Float32Array(b.ray.length) }, legs: b.layer === INSIDE ? 0 : 1, place: b.layer === INSIDE ? 'crowd' : 'street', seen: 0, pose, draw: { pose, look: r.look, mood: r.mood, crowd: false } };
         this.parts.set(b.id, p);
       }
       const was = p.place;
@@ -242,7 +297,7 @@ export class BusRig {
       else p.place = inGap ? 'guest' : 'street';
       // Off the street and into the bus or back: the same person, with the same eyes.
       const [from, to] = [this.viewOf(was), this.viewOf(p.place)];
-      if (from !== to) to.adopt(from, b.id);
+      if (from !== to) for (const id of r.gang?.ids(b.id) ?? [b.id]) to.adopt(from, id);
       p.seen = this.frame;
       const q = p.pose;
       q.vx = b.vx;
@@ -261,13 +316,22 @@ export class BusRig {
         const far = door ? Math.max(0, Math.abs(b.x - door.cx) - b.a) : 999;
         const w = b.grounded ? 0 : 1 - Math.min(1, far / 150);
         if (w > 0) {
-          this.toView(b.x, b.y, o);
-          q.x += (o.x - b.x + this.x) * w;
+          if (this.soft) this.soft.street(b.x, b.y, o);
+          else {
+            this.toView(b.x, b.y, o);
+            o.x += this.x;
+          }
+          q.x += (o.x - b.x) * w;
           q.y += (o.y - b.y) * w;
           q.tilt += this.tilt.value * w;
         }
       }
       let legs = 1;
+      if (this.soft && (p.place === 'crowd' || p.place === 'guest')) {
+        this.soft.inside(b.x, b.y, o);
+        q.x = o.x;
+        q.y = o.y;
+      }
       if (r.perch) {
         this.toView(b.x, b.y, o);
         q.x = o.x;
@@ -285,17 +349,40 @@ export class BusRig {
       const d = p.draw;
       d.mood = r.mood;
       d.look = r.look;
-      d.crowd = p.place === 'crowd';
+      // In the belly they stand before thousands, one by one; in the tin they are the crowd.
+      d.crowd = p.place === 'crowd' && !this.soft;
       d.legs = p.legs;
       d.lookAt = r.lookAt ?? null;
       d.arms = r.arms ?? (p.place === 'guest' ? 'brace' : 'auto');
       if (p.place === 'crowd') d.arms = 'auto';
+      const small = r.small ?? 1;
+      if (small < 1 && !r.gang) {
+        q.rest *= small;
+        q.ray = shrunk(q.ray, b.ray, small);
+      } else if (!r.gang) q.ray = b.ray;
+      if (r.gang) {
+        // In the opening there is only so much room, whoever they are.
+        const free = p.place === 'street' ? 1 : 0;
+        p.swell += (free - p.swell) * (1 - Math.pow(2, -dt / 0.05));
+        const k = (1 + (r.gang.swell - 1) * p.swell) * small;
+        const body = p.body;
+        Object.assign(body, { id: b.id, x: q.x, y: q.y - (k - 1) * b.rest * p.swell, vx: q.vx, vy: q.vy, tilt: q.tilt, rest: b.rest * k });
+        for (let i = 0; i < body.ray.length; i++) body.ray[i] = b.ray[i]! * k;
+        // The line goes on far beyond the picture, and forty people cost something even where nobody sees them.
+        if (p.place === 'street' && body.x + body.rest * 1.6 < this.seenFrom) continue;
+        const list = p.place === 'street' ? street : p.place === 'crowd' ? inside : guests;
+        r.gang.draw(body, { mood: r.mood, lookAt: d.lookAt ?? null, legs: p.legs, ground: this.world.groundY, from: p.place === 'street' ? this.seenFrom : -Infinity }, time, list);
+        if (small > 0.8) r.gang.tieUp(body, p.place === 'street' ? ties.street : ties.crowd, time);
+        continue;
+      }
       (p.place === 'crowd' ? inside : p.place === 'guest' ? guests : p.place === 'roof' ? roof : p.place === 'step' ? step : street).push(d);
     }
     for (const [id, p] of this.parts) if (p.seen < this.frame) this.parts.delete(id);
     for (const g of guests) inside.push(g);
     this.crowd.update(inside, dt);
     this.street.update(street, dt);
+    ties.street.end(time);
+    ties.crowd.end(time);
     this.roofers.update(roof, dt);
     this.steppers.update(step, dt);
   }
@@ -304,6 +391,12 @@ export class BusRig {
     return place === 'street' ? this.street : place === 'roof' ? this.roofers : place === 'step' ? this.steppers : this.crowd;
   }
 }
+
+const shrunk = (out: Float32Array, ray: ArrayLike<number>, k: number): Float32Array => {
+  const o = out === ray ? new Float32Array(ray.length) : out;
+  for (let i = 0; i < o.length; i++) o[i] = ray[i]! * k;
+  return o;
+};
 
 function mod(a: number, n: number): number {
   return ((a % n) + n) % n;

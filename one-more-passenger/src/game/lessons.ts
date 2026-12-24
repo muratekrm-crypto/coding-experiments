@@ -1,12 +1,14 @@
 import { ERROR, PROMPT } from '../core/data/text.ts';
+import { DOUGH_PROMPT } from '../core/data/text2.ts';
 import type { Game, GameEvent } from '../core/index.ts';
 import { Spring } from '../engine/spring.ts';
 import { HUD_PIECES, type Hud, type HudModel, type HudPiece } from '../ui/index.ts';
+import type { Air } from './air.ts';
 import type { Hand } from './hand.ts';
 import type { Stage } from './stage.ts';
 import { TITLE, Title } from './title.ts';
 
-type Lesson = 'hold' | 'let go' | 'exhale' | 'cord' | 'wall';
+type Lesson = 'hold' | 'let go' | 'exhale' | 'cord' | 'wall' | 'knead' | 'place';
 
 /**
  * The first minutes. Nothing hangs in the picture but the title; every sign comes in at the moment it is of use, and stays. Five
@@ -32,6 +34,9 @@ export class Lessons {
   private waited = 0;
   /** How often each line has been written: nobody is told anything a third time. */
   private readonly told: Partial<Record<Lesson, number>> = {};
+
+  /** The dough, for the two lines that are about it. */
+  air: Air | null = null;
 
   constructor(private readonly stage: Stage, private readonly hud: Hud, private readonly hand: Hand, private game: Game) {}
 
@@ -59,7 +64,7 @@ export class Lessons {
     this.title = null;
     if (this.fresh) {
       this.title = new Title();
-      this.stage.street.actors.addChildAt(this.title.view, 0);
+      this.stage.room.addChildAt(this.title.view, 0);
     }
     const want = this.want();
     for (const k of HUD_PIECES) this.springs[k].snap(want[k]);
@@ -86,11 +91,15 @@ export class Lessons {
     } else if (e.type === 'phase' && e.phase !== 'board') {
       this.wipe('cord');
       this.wipe('exhale');
+      this.wipe('knead');
+      this.wipe('place');
       if (e.phase === 'pull') this.done.add('cord');
     } else if (e.type === 'bought') {
       this.done.add('wall');
       this.wipe('wall');
     } else if (e.type === 'took') this.wipe('hold');
+    else if (e.type === 'pfft' && e.mine) this.finish('knead');
+    else if (e.type === 'placed') this.finish('place');
   }
 
   // ------------------------------------------------------------------------------------------------------------ what hangs there
@@ -108,6 +117,10 @@ export class Lessons {
     return { count: fresh || this.title ? 0 : 1, cord: cord ? 1 : 0, dream: cord ? 1 : 0, purse: novice ? 0 : 1, shelf: out || clear ? 0 : 1, sign: 1 };
   }
 
+  /** The picture is explaining something about the dough: nobody else should talk. */
+  get teaches(): boolean {
+    return this.line === 'knead' || this.line === 'place';
+  }
   /** There is a line on the road. */
   get writes(): boolean {
     return this.line !== null || this.hud.chalk.has('store');
@@ -163,7 +176,7 @@ export class Lessons {
     this.waited += dt;
     if (this.title) {
       const at = stage.base(TITLE.x, TITLE.y);
-      this.title.update(dt, at.x, at.y, 1 / stage.camera.base.zoom);
+      this.title.update(dt, at.x, at.y, 1 / stage.still);
       if (this.title.gone) {
         this.title.destroy();
         this.title = null;
@@ -220,7 +233,36 @@ export class Lessons {
         this.wipe('wall');
       }
     } else if (!offer) this.wipe('wall');
+    this.dough(dt, board);
     this.warn(dt, board, left, foot);
+  }
+
+  /** The two of Act II, in the sky: the belly is full of faces, and the road is not where one has to look. */
+  private dough(dt: number, board: boolean): void {
+    const { hud, hand, stage, done, game } = this;
+    const at = board && !hand.held && game.bus.scream === null ? (this.air?.lesson() ?? null) : null;
+    const v = stage.app.visible;
+    const s = hud.scale;
+    const spot = (to: { x: number; y: number }): { x: number; y: number } => ({ x: Math.max(v.x + 720 * s, Math.min(v.x + v.width - 700 * s, to.x - 40 * s)), y: v.y + 150 * s });
+    const { pffts } = game.state.stats;
+    // Whoever has let air out before, in this game or another day, knows.
+    const big = at !== null && at.size > 0.045 && (this.air?.out ?? 0) === 0 && pffts < 12;
+    const waits = this.since('knead', big && !done.has('knead') && (this.line === null || this.line === 'knead'), dt);
+    if (at && waits > 0.8 && (this.told.knead ?? 0) < 2) {
+      const p = spot(at.pocket);
+      this.write('knead', DOUGH_PROMPT.knead, p.x, p.y, { x: at.pocket.x, y: at.pocket.y - 26 * s }, 0.2, 50);
+      if (this.waited > 16) this.finish('knead');
+    } else if (this.line === 'knead' && !big) this.wipe('knead');
+    // It hangs, and it can be moved: said once, when the air is somewhere else.
+    const far = at !== null && at.vent !== null && Math.abs(at.vent.x - at.pocket.x) > 240 * s && (this.air?.out ?? 0) > 1;
+    const hangs = this.since('place', far && !done.has('place') && !this.air?.palm && (this.line === null || this.line === 'place'), dt);
+    if (at?.vent && hangs > 0.7 && (this.told.place ?? 0) < 1) {
+      const p = spot(at.vent);
+      this.write('place', DOUGH_PROMPT.place, p.x, p.y, { x: at.vent.x, y: at.vent.y - 30 * s }, 0.2, 50);
+    } else if (this.line === 'place') {
+      if (at?.vent && this.waited < 7) this.write('place', DOUGH_PROMPT.place, spot(at.vent).x, spot(at.vent).y, { x: at.vent.x, y: at.vent.y - 30 * s }, 0.2, 50);
+      else this.finish('place');
+    }
   }
 
   /** The one line that is no lesson: whoever closes this page loses the bus. */

@@ -19,6 +19,8 @@ export interface Content {
 
 /** Ordinary people. Whoever walks on by themselves is of this kind. */
 export const REGULAR = 'regular';
+/** From Act III on: a whole load of them, folded. It rides as one party, and two of them never become one. */
+export const PARCEL = 'parcel';
 
 export interface KindDef {
   id: string;
@@ -80,8 +82,11 @@ export interface MoodDef {
   /** After so many trips at the earliest, and when this is met. */
   after?: number;
   meet?: Condition;
-  /** So many times in a whole game. Default: whenever it is its turn. */
+  /** So many times in a whole game. Default: whenever it is its turn. And when it is over with it: people have other things on their minds. */
   most?: number;
+  until?: Condition;
+  /** It goes on in the street inside the bus, not in the one outside. */
+  inside?: true;
   /** In force from the moment the stop comes into sight until the bus leaves it or bursts. */
   effects: readonly Effect[];
 }

@@ -252,7 +252,7 @@ test('the tag says how many trips away it is, by what the last trips brought', (
 });
 
 test('there is always something to buy, whatever has been bought already', () => {
-  const game = scene({ line });
+  const game = scene({ line, book: bookWith({}) });
   for (let i = 0; i < 70; i++) {
     rich(game, 1e15);
     const { offers } = game.wall;

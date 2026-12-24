@@ -24,6 +24,19 @@ export interface Fit {
   popped: Uint8Array;
   /** The hat: middle of its lower edge, how it sits; and how far it still follows the roof as it did when it was one. */
   hat: { x: number; y: number; rot: number; i: number; half: number };
+  /** How much each neck wants to be used, 0..1. */
+  call: Float64Array;
+  mouths: readonly Mouth[];
+}
+
+/** An opening besides the door: a slit in the skin with lips of its own. */
+export interface Mouth {
+  /** Place on the ring, and half its width when it is wide open, in units. */
+  at: number;
+  half: number;
+  open: number;
+  heat?: number;
+  glow?: number;
 }
 
 export const ROWS = 9;
@@ -788,15 +801,40 @@ export class Dress {
 
   /** The door: two lips that everybody has to get past. */
   door(b: InkBatch, f: Fit): void {
+    for (const a of f.mouths) this.mouth(b, f, a);
+    const [from, to] = this.doorEdges(f);
+    this.lips(b, f, from, to, clamp01(f.door.heat), clamp01(f.door.glow), 1);
+  }
+
+  /** The skin has no hole there: the dark behind the lips is painted on it. */
+  private mouth(b: InkBatch, f: Fit, a: Mouth): void {
+    const { body } = this;
+    const open = clamp01(a.open);
+    const full = ramp(body.build.fill, 0.3, 0.8);
+    if (full <= 0) return;
+    const half = a.half * (0.14 + 0.86 * open) * full;
+    const from = body.along(a.at, half);
+    const to = body.along(a.at, -half);
+    const dark: number[] = [];
+    for (let e = 0; e <= 4; e++) {
+      body.at(body.along(a.at, half * (1 - e / 2)), 5, o);
+      dark.push(o.x, o.y);
+    }
+    for (let e = 4; e >= 0; e--) {
+      body.at(body.along(a.at, half * (1 - e / 2)), 0, o, 1.04);
+      dark.push(o.x, o.y);
+    }
+    b.area(dark, mix(INK, DARK, 0.5));
+    this.lips(b, f, from, to, clamp01(a.heat ?? 0), clamp01(a.glow ?? 0), 0.8);
+  }
+
+  private lips(b: InkBatch, f: Fit, from: number, to: number, h: number, glow: number, size: number): void {
     const { body } = this;
     const { m } = body;
-    const [from, to] = this.doorEdges(f);
-    const h = clamp01(f.door.heat);
-    const glow = clamp01(f.door.glow);
     const fat = 1 + 0.42 * h * (1 + 0.12 * Math.sin(f.time * 13)) + 0.34 * glow;
     const color = mix(mix(PINK, TOMATO, h * 0.85), SUNFLOWER, glow * 0.92);
     // A mouth with nothing behind it closes.
-    const k = Math.pow(m.g, 0.72) * 17 * ramp(body.build.fill, 0, 0.6);
+    const k = Math.pow(m.g, 0.84) * 17 * size * ramp(body.build.fill, 0, 0.6);
     if (k < 2) return;
     const L = LINE * 0.8 * m.line;
     for (const [i, dir] of [[from, 1], [to, -1]] as const) {
@@ -820,18 +858,22 @@ export class Dress {
   }
 
   /** The necks where the air goes out. Shut they hang limp with a clothes peg on; when they blow the lips flap. */
-  vents(b: InkBatch, f: Fit): void {
+  vents(b: InkBatch, f: Fit, onHat: boolean): void {
     const { body, art } = this;
+    const under = (v: number): boolean => {
+      // A pipe that comes out where the old roof lies goes straight through it.
+      body.at(body.necks[v]! * RING, 0, o);
+      return Math.abs(o.x - f.hat.x) < f.hat.half + 30 && o.y < f.hat.y + 60 * m.g;
+    };
     const { m } = body;
-    let g = m.g * 1.45 * ramp(body.build.fill, 0.3, 0.85);
+    const g = m.g * 1.45 * ramp(body.build.fill, 0.3, 0.85);
     if (g < 0.1) return;
     const t = f.time;
     const L = LINE * 0.45 * m.line;
     for (let v = 0; v < VENTS.length; v++) {
-      if (f.open[v]! < 0) continue;
+      if (f.open[v]! < 0 || under(v) !== onHat) continue;
       const open = clamp01(f.open[v]!);
       const blow = clamp01(f.blow[v]!);
-      if (v === 4) g *= 0.8;
       body.vent(v, -8 * g, root);
       o.x = root.x;
       o.y = root.y;
@@ -869,8 +911,9 @@ export class Dress {
       const fat = (6.5 + 2 * open) * g;
       for (const e of [0, 8]) b.disc(p[e]!, p[e + 1]!, fat + L * 1.3, INK);
       b.ribbon(p, fat + L * 1.3, INK);
-      for (const e of [0, 8]) b.disc(p[e]!, p[e + 1]!, fat, PINK, 0, 0.2);
-      b.ribbon(p, fat, PINK, 0, 0.2);
+      const lips = mix(PINK, SUNFLOWER, 0.92 * clamp01(f.call[v]!));
+      for (const e of [0, 8]) b.disc(p[e]!, p[e + 1]!, fat, lips, 0, 0.2);
+      b.ribbon(p, fat, lips, 0, 0.2);
       if (open > 0.3) {
         const hole = p.map((e, k) => (k % 2 ? e + s * 3 * g : e + c * 3 * g)).slice(2, 8);
         b.ribbon(hole, [2, 4.5 * open, 2].map((e) => e * g), INK);

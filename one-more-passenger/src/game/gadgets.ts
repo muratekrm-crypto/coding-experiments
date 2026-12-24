@@ -84,7 +84,7 @@ export class Gadgets {
 
   move(x: number, y: number): Gadget | null {
     this.over = null;
-    const zoom = this.stage.camera.now.zoom;
+    const { zoom } = this.stage.camera.now;
     const horn = this.has('megaphone') ? this.place('megaphone') : null;
     if (horn && Math.hypot(x - horn.x, y - horn.y) < 66 * Math.max(0.8, zoom)) this.over = 'megaphone';
     else if (this.game.bus.phase !== 'burst') {
@@ -179,7 +179,7 @@ export class Gadgets {
     if (!at || !ready || !(hot || call > 0.05)) return;
     const s = this.hud.scale;
     key.visible = true;
-    key.position.set(at.x + 30 * s, at.y - 34 * this.stage.camera.now.zoom * this.grown - 10 * s);
+    key.position.set(at.x + 30 * s, at.y - 34 * this.stage.zoom * this.grown - 10 * s);
     key.setSize(64 * s, 62 * s);
   }
 
@@ -251,7 +251,7 @@ export class Gadgets {
     const k = t < 0.16 ? 1 - Math.pow(1 - t / 0.16, 3) : t < 0.95 ? 1 : 1 - Math.pow((t - 0.95) / 0.3, 2);
     const from = mirror ?? c;
     eye.position.set(from.x + (c.x - from.x) * k, from.y + (c.y - from.y) * k);
-    const size = (90 + 450 * k * (1 + 0.05 * Math.sin(t * 26) * Math.max(0, 1 - t))) * stage.camera.now.zoom;
+    const size = (90 + 450 * k * (1 + 0.05 * Math.sin(t * 26) * Math.max(0, 1 - t))) * stage.zoom;
     eye.setSize(size * 0.64, size);
     eye.rotation = 0.1 * Math.sin(t * 9) * Math.max(0, 1 - t);
   }

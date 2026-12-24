@@ -18,11 +18,14 @@ interface Target {
   /** The longest stretch without a new record, in trips. */
   flat?: Range;
   tripsPerPart?: Range;
+  /** Loads folded on a trip, by their own hand. */
+  loads?: Range;
   /** For those who take all evening: this many aboard after three hours, and still climbing. */
   best?: Range;
 }
 const people: Target = { first: [0, 2], trip: [25, 60], shoves: [12, 25], stale: [0, 4], choice: [2, 4] };
 const busy: Target = { trip: [25, 60], actions: [12, 25], stale: [0, 5], choice: [2, 4] };
+const deep: Target = { stale: [0, 10], choice: [2, 6] };
 export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>> = {
   1: {
     careless: { ...people, choice: [1, 4], minutes: [38, 50], stale: [0, 6] },
@@ -52,6 +55,22 @@ export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>>
     // Never shoves, and gets on.
     masseur: { best: [600, 2500] },
   },
+  3: {
+    careless: { ...deep, choice: [1, 4], minutes: [70, 102], stale: [0, 16] },
+    average: { ...deep, minutes: [53, 66], dry: [0, 4.5], tripsPerPart: [1, 3], loads: [1.5, 5], trip: [60, 150] },
+    expert: { ...deep, minutes: [36, 50], dry: [0, 5], loads: [2, 7], trip: [60, 160] },
+    gentle: { minutes: [55, 90] },
+    deaf: { minutes: [36, 60] },
+    masher: { minutes: [48, 110] },
+    timid: { minutes: [70, 130] },
+    burster: { minutes: [90, 170] },
+    dry: { minutes: [55, 85] },
+    // Shoves nobody and folds nobody, and gets on.
+    masseur: { best: [5000, 50_000] },
+    // Clearly slower than whoever dives; and whoever will not come out is thrown out, and learns it that way.
+    landlubber: { minutes: [66, 95] },
+    mole: { minutes: [70, 130] },
+  },
 };
 
 export interface Summary {
@@ -73,6 +92,13 @@ export interface Summary {
   actions: number;
   pffts: number;
   crew: number;
+  /** Act III, a trip: share of the time spent inside, times gone in, loads folded by their own hand and by apprentices, bursts in there. A load: seconds, shoves, squeeze. */
+  inside: number;
+  dives: number;
+  loads: number;
+  helped: number;
+  pops: number;
+  packed: { seconds: number; shoves: number; cram: number };
   /** Share of the room that is air as the bus leaves. */
   air: number;
   people: number;
@@ -130,6 +156,7 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
   const all = (f: (t: Run['trips'][number]) => number): number => mean(runs.map((r) => sum(r, f)));
   const earned = all((t) => t.plain + t.squeeze + t.applause + t.tips + t.salvage) || 1;
   const cycle = (r: Run): number[] => r.trips.slice(1).map((t, i) => t.from - r.trips[i]!.from);
+  const load = (f: (x: Run['packed'][number]) => number): number => median(runs.flatMap((r) => r.packed.map(f)));
   const worst = stale.reduce((a, b) => (b.long > a.long ? b : a));
 
   // The trips that brought a new record, and how long it took from one to the next.
@@ -155,6 +182,9 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
     shoves: median(runs.flatMap((r) => r.trips.map((t) => t.shoves))),
     strokes: median(runs.flatMap((r) => r.trips.map((t) => t.strokes))), actions: median(runs.flatMap((r) => r.trips.map((t) => t.shoves + t.strokes))),
     pffts: median(runs.flatMap((r) => r.trips.map((t) => t.pffts))), crew: median(runs.flatMap((r) => r.trips.map((t) => t.crew))), air: mean(runs.flatMap((r) => r.trips.map((t) => t.air))),
+    inside: share((r) => sum(r, (t) => t.inside), (r) => sum(r, (t) => t.to - t.from)), dives: share((r) => sum(r, (t) => t.dives), (r) => r.trips.length),
+    loads: share((r) => sum(r, (t) => t.loads), (r) => r.trips.length), helped: share((r) => sum(r, (t) => t.helped), (r) => r.trips.length), pops: share((r) => sum(r, (t) => t.pops), (r) => r.trips.length),
+    packed: { seconds: load((x) => x.seconds), shoves: load((x) => x.shoves), cram: load((x) => x.cram) },
     people: each((r) => r.trips.length > 0 ? r.trips.at(-1)!.people : 0),
     pace: each((r) => sum(r, (t) => t.shoves) / (sum(r, (t) => t.to - t.from) / 60)),
     perfect: share((r) => sum(r, (t) => t.perfect), (r) => sum(r, (t) => t.shoves)), dull: share((r) => sum(r, (t) => t.dull), (r) => sum(r, (t) => t.shoves)),
@@ -209,6 +239,12 @@ const ROWS: [string, (s: Summary) => string][] = [
   ['  strokes, pffffts', (s) => `${s.strokes}, ${s.pffts}`],
   ['  by conductors', (s) => String(s.crew)],
   ['  air as it leaves', (s) => `${n1(s.air * 100)}%`],
+  ['inside, of the trip', (s) => (s.dives > 0 ? percent(s.inside) : '-')],
+  ['  dives, loads', (s) => `${n1(s.dives)}, ${n1(s.loads)}`],
+  ['  by apprentices', (s) => n1(s.helped)],
+  ['  bursts in there', (s) => s.pops.toFixed(2)],
+  ['  a load: seconds', (s) => (s.loads > 0 ? String(Math.round(s.packed.seconds)) : '-')],
+  ['  shoves, squeeze', (s) => (s.loads > 0 ? `${s.packed.shoves}, ${n1(s.packed.cram)}` : '-')],
   ['shoves a minute', (s) => String(Math.round(s.pace))],
   ['  perfect / dull', (s) => `${percent(s.perfect)} / ${percent(s.dull)}`],
   ['longest streak', (s) => String(s.streak)],

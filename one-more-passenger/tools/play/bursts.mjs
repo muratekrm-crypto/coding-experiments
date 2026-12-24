@@ -63,7 +63,10 @@ export default async (page, h) => {
       s = await h.state();
       const wait = s.game.time - s.game.since - time;
       reasons[reasons.length - 1] = `${best} ${how}: ${before.game.people} aboard, door after ${wait.toFixed(1)} s, "${s.scene.driver}"`;
-      expect(wait < 3.6, `the next door is open soon after a burst: ${wait.toFixed(1)} s`);
+      // Past the hundred the tin gives on the way: the act change takes its four seconds, once.
+      const change = s.game.act !== before.game.act ? 4 : 0;
+      if (change) console.log(`the act changes after this burst: ${before.game.act} -> ${s.game.act}`);
+      expect(wait < 3.6 + change, `the next door is open soon after a burst: ${wait.toFixed(1)} s`);
       expect(s.scene.driver !== last, `somebody says why, in other words than the last time: "${s.scene.driver}"`);
       last = s.scene.driver;
       // Whoever was in the bus has got up and gone.

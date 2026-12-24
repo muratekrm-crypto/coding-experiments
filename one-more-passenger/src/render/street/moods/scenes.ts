@@ -1,51 +1,17 @@
-import type { Antic, MoodId } from '../../../core/index.ts';
-import { approach, Spring } from '../../../engine/spring.ts';
+import type { Antic } from '../../../core/index.ts';
+import { approach } from '../../../engine/spring.ts';
 import { INK, mix, PAPER, SUNFLOWER, TURQUOISE } from '../../palette.ts';
+import { back, clamp01, hash, Jolt, jolt, out, Since } from './acting.ts';
 import { CLOTHS } from './art.ts';
+import { Bridge, Tunnel, Wasp } from './beach.ts';
 import { PLAYERS } from './looks.ts';
-import { Actor, figures, type Body, type Brushes, type MoodFrame, type Point, type Scene } from './view.ts';
+import { Actor, figures, type Body, type Brushes, type MoodFrame, type Point, type Scene, type StopId } from './view.ts';
 
 // One little play for each mood. The core says what happens; in here it is only acted. Sizes are those of the screen while the camera is
 // quiet, times `f.u`: a stop is as easy to read beside a long bus as beside a short one.
 
-const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
-const out = (t: number): number => 1 - (1 - clamp01(t)) ** 3;
-const back = (t: number): number => 1 + 2.7 * (clamp01(t) - 1) ** 3 + 1.7 * (clamp01(t) - 1) ** 2;
-const hash = (n: number): number => {
-  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
 const RAIN = mix(PAPER, TURQUOISE, 0.3);
 const WET = mix(TURQUOISE, INK, 0.45);
-
-/** Counts up from an event. */
-class Since {
-  t = 9;
-  start(): void {
-    this.t = 0;
-  }
-  run(dt: number): number {
-    return (this.t += dt);
-  }
-}
-
-/** A knock that dies away: for things that jump when something happens to them. It swings about as far as the kick says. */
-class Jolt {
-  private readonly s: Spring;
-  constructor(private readonly freq = 5, damping = 0.25) {
-    this.s = new Spring(0, { freq, damping });
-  }
-  get value(): number {
-    return this.s.value;
-  }
-  kick(k: number): void {
-    this.s.kick(k * 2 * Math.PI * this.freq * 1.3);
-  }
-  step(dt: number): void {
-    this.s.step(dt);
-  }
-}
-const jolt = (): Jolt => new Jolt();
 
 class Traffic implements Scene {
   readonly plane = 'back';
@@ -608,8 +574,9 @@ class WrongBus implements Scene {
   }
 }
 
-export const scenes: Readonly<Record<MoodId, () => Scene>> = {
+export const scenes: Readonly<Record<StopId, () => Scene>> = {
   traffic: () => new Traffic(), rain: () => new Rain(), photo: () => new Photo(), pigeons: () => new Thieves(), rival: () => new Rival(), school: () => new School(),
   uncle: () => new Uncle(), officer: () => new Officer(), wedding: () => new Wedding(), 'wrong-bus': () => new WrongBus(),
+  wasp: () => new Wasp(), bridge: () => new Bridge(), tunnel: () => new Tunnel(),
 };
 

@@ -1,11 +1,14 @@
 import { AFTER, SHOUT } from '../core/data/text.ts';
+import { DOUGH_AFTER, DOUGH_SHOUT } from '../core/data/text2.ts';
 import type { Game, GameEvent } from '../core/index.ts';
 import { Spring } from '../engine/spring.ts';
 import { LANE } from '../render/scene.ts';
 import type { Hud, HudModel } from '../ui/index.ts';
 import { JOINT, SCALE } from './camera.ts';
 import { Cloth } from './cloth.ts';
+import { Knock } from './knock.ts';
 import { FLOOR } from './shape.ts';
+import { widthOf } from '../ui/prints.ts';
 import type { Sound } from './sound.ts';
 import type { Speech } from './speech.ts';
 import type { Stage } from './stage.ts';
@@ -16,11 +19,12 @@ const SEAMS = [[0.12, 1], [0.86, 1], [0.38, 1], [1, 0.45], [0.62, 1], [0.2, 0], 
 const SCAR = 0.42;
 
 /**
- * The end of the act. The hundredth goes in, and what everybody has feared for half an hour happens the nice way: every seam splits at
- * once, and the belly just gives. A cloth comes down over the street; at the next stop there is another one, and the road goes on.
+ * The ends of the acts. The hundredth goes in, and what everybody has feared for half an hour happens the nice way: every seam splits at
+ * once, and the tin still holds, just. What follows is in `leap.ts`. The two thousandth goes in, everybody cheers, and in the silence
+ * after that somebody knocks, from inside: see `knock.ts`.
  *
- * ATTACH (M2, The Dough): the act that follows begins where `actDone` is handled below. From then on `goal` is no longer null, and the
- * sign finds its way back to numbers by itself.
+ * ATTACH (Act III): the act that follows begins where `actDone` is handled below. From then on `goal` is no longer null, and the sign
+ * finds its way back to numbers by itself.
  */
 export class Finale {
   private readonly cloth = new Cloth();
@@ -29,14 +33,26 @@ export class Finale {
   private time = 0;
   /** Seconds since the hundredth; < 0 = not now. */
   private since = -1;
+  readonly knock: Knock;
+  /** The line under the road that says who is there: seconds left. */
+  private calls = 0;
 
   constructor(private readonly stage: Stage, private readonly hud: Hud, private readonly sound: Sound, private readonly speech: Speech, private game: Game) {
     // Behind bus and people, before the houses.
-    stage.street.actors.addChildAt(this.cloth.view, 0);
+    stage.room.addChildAt(this.cloth.view, 0);
+    this.knock = new Knock(stage, sound);
   }
 
+  private reached(id: string): boolean {
+    return this.game.state.news.some((n) => n.what === 'milestone' && n.id === id);
+  }
   private get over(): boolean {
-    return this.game.state.news.some((n) => n.what === 'milestone' && n.id === 'hundred');
+    return this.reached('hundred');
+  }
+  /** The seams go on tearing. */
+  tear(k: number): void {
+    this.rip.target = Math.min(1, k);
+    this.rip.kick(1.4);
   }
 
   reset(game: Game): void {
@@ -47,16 +63,24 @@ export class Finale {
     this.cloth.gone();
     this.rip.snap(this.over ? SCAR : 0);
     this.stage.rip = this.rip.value;
+    this.calls = 0;
+    this.hud.chalk.wipe('calls');
+    this.hud.chalk.wipe('calls2');
+    this.knock.dark();
+    if (game.belly && this.reached('two-thousand')) this.knock.light(true);
   }
 
-  private after(seconds: number, fn: () => void): void {
+  after(seconds: number, fn: () => void): void {
     this.later.push({ at: this.time + seconds, fn });
   }
 
   note(e: GameEvent): void {
     if ('level' in e && e.level !== 0) return;
     if (e.type === 'milestone' && e.id === 'hundred') this.split();
-    else if (e.type === 'actDone') this.after(0.55, () => this.cloth.hang('road'));
+    else if (e.type === 'milestone' && e.id === 'two-thousand') this.thousands();
+    else if (e.type === 'actDone') {
+      if (e.act === 'dough') this.after(0.55, () => this.cloth.hang('inside'));
+    } else if (e.type === 'act') this.rip.target = 0;
     else if (e.type === 'phase' && e.phase === 'pull') {
       this.cloth.lift();
       this.speech.quiet = false;
@@ -116,9 +140,78 @@ export class Finale {
     });
   }
 
+  /** The two thousandth is in. */
+  private thousands(): void {
+    const { stage, hud, sound, speech, knock } = this;
+    const { fx, warp, rig, camera, dough } = stage;
+    this.since = 0;
+    speech.quiet = true;
+    hud.bubbles.hush();
+    warp.hitStop(0.16);
+    this.after(0.02, () => warp.slow(0.32, 0.85));
+    dough.belly?.bump(900);
+    rig.sag.kick(-300);
+    this.after(0.45, () => {
+      const c = dough.see(dough.spot(0.5, 0.5));
+      const l = dough.lane(dough.spot(0.5, 0.5));
+      fx.stamp(DOUGH_SHOUT.twoThousand, c.x, c.y - 30, { grade: 3, size: 1.1, hold: 1.6, tilt: -0.05 });
+      fx.confetti(190);
+      camera.kick(-4, l.x, l.y);
+      dough.belly?.bump(700);
+      sound.play('applause', { people: 40, time: 3, x: 900 });
+      sound.play('wobble', { size: 1, force: 1, x: 900 });
+      this.cloth.hang('thousands');
+    });
+    for (let i = 0; i < 3; i++) this.after(0.7 + 0.9 * i, () => {
+      dough.wave = 0;
+      if (i) fx.confetti(70);
+    });
+    for (let i = 0; i < 24; i++) this.after(0.8 + 0.09 * i, () => {
+      const p = dough.lane(dough.spot(0.1 + 0.8 * ((i * 0.618) % 1), 0.2 + 0.6 * ((i * 0.38) % 1)));
+      fx.clap(p.x, p.y, 0.95);
+    });
+    // Then it is quiet, and somebody knocks.
+    this.after(3.9, () => {
+      knock.light(false);
+      const p = dough.spot(0.43, 0.56);
+      dough.look(p.x, p.y, 4.5);
+    });
+    this.after(4.9, () => (this.calls = 6));
+    this.after(5.6, () => {
+      speech.quiet = false;
+      speech.driver(DOUGH_AFTER.driver, { hold: 2.6 });
+    });
+  }
+
+  /** One line of chalk, with an arrow to the window. */
+  private call(dt: number): void {
+    if (this.calls <= 0) return;
+    this.calls -= dt;
+    const { hud, stage, knock } = this;
+    if (this.calls <= 0) {
+      hud.chalk.wipe('calls');
+      return hud.chalk.wipe('calls2');
+    }
+    const s = hud.scale;
+    const v = stage.app.visible;
+    const { x, y } = knock.at;
+    // On the road beside the board, on two lines: under the belly the board would hide it.
+    const cut = DOUGH_AFTER.note.indexOf(' ', DOUGH_AFTER.note.length / 2);
+    const lines = [DOUGH_AFTER.note.slice(0, cut), DOUGH_AFTER.note.slice(cut + 1)] as const;
+    const left = v.x + 30 * s;
+    const beside = Math.min(hud.shelf.rect.x, v.x + v.width) - 30 * s - left;
+    // A narrow window has no room there: above the board, then.
+    const above = beside < 300 * s;
+    const room = above ? v.width - 60 * s : beside;
+    const size = Math.min(48 * s, (48 * s * room) / Math.max(...lines.map((l) => widthOf(l, 48 * s, 'Tabela Display'))));
+    const foot = (above ? hud.shelf.rect.y - 14 * s : v.y + v.height) - 22 * s;
+    hud.chalk.write('calls', lines[0], left, foot - size * 1.02, { size, align: 'left', rot: -0.012, to: { x: x - 34 * s, y: y + 56 * s }, bow: 0.16 });
+    hud.chalk.write('calls2', lines[1], left + 4 * s, foot, { size, align: 'left', rot: -0.012 });
+  }
+
   /** Once there is nothing left to reach the sign shows the open road. */
   shape(m: HudModel): HudModel {
-    if (!m.goal && this.over) m.goal = { id: 'road', at: 0, name: AFTER.name, best: this.game.state.best, share: 1, kinds: [], parts: [], open: true };
+    if (!m.goal && this.over) m.goal = { id: 'road', at: 0, name: this.game.belly ? DOUGH_AFTER.name : AFTER.name, best: this.game.state.best, share: 1, kinds: [], parts: [], open: true };
     return m;
   }
 
@@ -134,23 +227,32 @@ export class Finale {
     this.rip.step(dt);
     this.stage.rip = Math.max(0, this.rip.value);
     this.hang(dt);
+    this.call(dt);
+    this.knock.frame(dt);
   }
 
-  /** Between the cord and the dream if there is room, else below them. */
+  /** Between the cord and the dream if there is room, else below them. The belly fills that place: there it hangs in the sky before it. */
   private hang(dt: number): void {
     const { stage, hud, cloth } = this;
     const s = hud.scale;
     const v = stage.app.visible;
     const [w] = cloth.size(cloth.writing ?? 'road');
     const [a, b] = [hud.cord.grip.x + 96 * s, hud.sign.at.x - 520 * s];
+    const { dough } = stage;
+    if (dough.on) {
+      const side = dough.see(dough.spot(1, 0.5)).x - 16 * s;
+      const left = v.x + 26 * s;
+      const at = stage.base((left + side) / 2, v.y + 292 * s);
+      return cloth.update(dt, at.x, at.y, Math.min(s, (side - left) / w) / stage.still);
+    }
     const beside = b - a > 440 * s;
     const mid = beside ? (a + b) / 2 : v.x + v.width / 2;
     const k = Math.min(s, (beside ? b - a : v.width - 60) / w);
     const at = stage.base(mid, v.y + (beside ? 20 : 300) * s);
-    cloth.update(dt, at.x, at.y, k / stage.camera.base.zoom);
+    cloth.update(dt, at.x, at.y, k / stage.still);
   }
 
   state(): Record<string, unknown> {
-    return { cloth: this.cloth.writing, rip: Math.round(this.rip.value * 100) / 100, since: this.since };
+    return { cloth: this.cloth.writing, rip: Math.round(this.rip.value * 100) / 100, since: this.since, knocks: this.knock.on };
   }
 }

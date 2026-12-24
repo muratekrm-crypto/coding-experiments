@@ -1,9 +1,12 @@
 import { Container, Texture } from 'pixi.js';
-import type { Antic, Glance, MoodId } from '../../../core/index.ts';
+import type { Antic, DoughMoodId, Glance, MoodId } from '../../../core/index.ts';
 import { InkBatch, PicAtlas, type Pic } from '../../ink.ts';
 import { PeopleView, restRing, type Arms, type Look, type Mood, type PersonDraw } from '../../people.ts';
 import { FIGURE_WIDTH, paintMoods } from './art.ts';
 import { scenes } from './scenes.ts';
+
+/** Every stop where something goes on, of both acts. */
+export type StopId = MoodId | DoughMoodId;
 
 export interface Point {
   x: number;
@@ -18,7 +21,7 @@ export interface Body extends Point {
 
 /** What the picture of a stop needs, each frame. All places are in lane units. */
 export interface MoodFrame {
-  id: MoodId;
+  id: StopId;
   /** Null once it is over. */
   glance: Glance | null;
   /** Where that stop is now, seen from where it is at rest. */
@@ -45,6 +48,8 @@ export interface MoodFrame {
   hand: (Body & { held: number }) | null;
   asks: Body | null;
   eye: Point;
+  /** Act II: a place in the belly, as the core names it (0 = cab … 1 = door, 0 = floor … 1 = roof); null = there is no belly. */
+  belly: ((x: number, y: number) => Point) | null;
   /** Lane to screen, for what is painted over everything, and the size of a unit there. */
   see(x: number, y: number): Point;
   zoom: number;
@@ -148,7 +153,7 @@ export class MoodView {
   private readonly ink: InkBatch[];
   private readonly crowds = [new PeopleView({ max: 10, boil: 0.8 }), new PeopleView({ max: 10, boil: 0.8 })] as const;
   private readonly brushes: Brushes;
-  private scene: { id: MoodId; act: Scene } | null = null;
+  private scene: { id: StopId; act: Scene } | null = null;
   private time = 0;
 
   constructor(detail = 1) {
@@ -194,7 +199,7 @@ export class MoodView {
     this.scene = null;
   }
 
-  private open(id: MoodId): Scene {
+  private open(id: StopId): Scene {
     if (this.scene?.id !== id) {
       const act = scenes[id]();
       this.scene = { id, act };

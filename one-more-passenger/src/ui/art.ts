@@ -1,7 +1,8 @@
 import { Texture, type TextureSource } from 'pixi.js';
 import { arc, ell, Painter, pathOf, PicAtlas, poly, toned, type FillOpts, type Pic, type Pts } from '../render/ink.ts';
 import { css, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
-import { HANG, PARCEL, PICTURES, WOOD } from './parts/pictures.ts';
+import { WOOD } from './parts/pens.ts';
+import { HANG, PARCEL, PICTURES } from './parts/pictures.ts';
 
 /** Everything of the interface that never changes, painted once on one atlas. Units are design units. */
 export interface UiArt {

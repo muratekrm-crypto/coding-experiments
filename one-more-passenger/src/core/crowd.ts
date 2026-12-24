@@ -1,3 +1,4 @@
+import { PARCEL } from './content.ts';
 import type { Party } from './state.ts';
 
 /** Above this many parties the two oldest of a sort become one. The sums stay the same, so counts stay exact. */
@@ -9,6 +10,7 @@ export function join(list: Party[], party: Party): void {
   const first = new Map<string, number>();
   for (let i = 0; i < list.length; i++) {
     const p = list[i]!;
+    if (p.kind === PARCEL) continue;
     const sort = `${p.kind} ${p.season}`;
     const k = first.get(sort);
     if (k === undefined) {

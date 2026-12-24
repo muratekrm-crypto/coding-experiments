@@ -27,6 +27,7 @@ export const WORDS: Readonly<Record<string, WordStyle>> = {
   'SARDINES!': { color: PAPER, size: 150, plate: 'tin' },
   'ONE PERSON!': { color: TOMATO, size: 158, plate: 'star' },
   'POP!': { color: TOMATO, size: 104, plate: 'none' },
+  'PFFFT!': { color: PAPER, size: 118, plate: 'none' },
   'PLOP!': { color: TURQUOISE, size: 92, plate: 'none' },
 };
 
@@ -255,6 +256,11 @@ export class FxLayer {
       this.words.add('pop', o.word, at.x, at.y, { size: o.wordSize ?? k, tilt: -0.1, hold: 0.42 });
     }
     this.onShake?.(perfect ? 0.12 : 0.07);
+  }
+
+  /** A word that somebody, or something, lets out. */
+  blurt(word: string, x: number, y: number, o: { size?: number; tilt?: number; hold?: number } = {}): void {
+    this.words.add('pop', word, x, y, { size: o.size ?? 0.7, tilt: o.tilt ?? -0.1, hold: o.hold ?? 0.42 });
   }
 
   /** Droplets thrown from a place. */

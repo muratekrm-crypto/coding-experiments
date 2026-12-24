@@ -4,9 +4,9 @@ import type { InForce, Rule } from '../effects.ts';
 import type { Receipt } from '../fares.ts';
 import type { Rulebook } from '../rulebook.ts';
 import type { Shape } from '../save/shape.ts';
-import type { Tally } from '../sheet.ts';
+import type { Sheet, Tally } from '../sheet.ts';
 import type { Push } from '../shove.ts';
-import type { Bus, Party, Shove } from '../state.ts';
+import type { Bus, Party, Shove, Turn } from '../state.ts';
 import type { World } from '../world.ts';
 
 /**
@@ -35,7 +35,11 @@ export interface Act<S extends object = object> {
   /** The bus under the player's hand, if it is one of them. */
   focus?(s: S): Bus | null;
 
-  // The answers to these three are kept. If they hang on the state of the act, call `w.touch(bus)` when it changes.
+  // The answers to these five are kept. If they hang on the state of the act, call `w.touch(bus)` when it changes.
+  /** What a bus that is not the one in the street is made of. */
+  kit?(w: World, s: S, bus: Bus): Kit | null;
+  /** Whole parties that are aboard, but not among the riders, by kind: what they do for the bus goes on. */
+  kinds?(w: World, s: S, bus: Bus): Readonly<Record<string, number>> | null;
   /** Changes the numbers of a bus. */
   numbers?(w: World, s: S, bus: Bus, t: Tally): void;
   /** Effects in force without a part or a kind, such as the rule of a district. `w.book.tie` makes them from data. */
@@ -53,12 +57,27 @@ export interface Act<S extends object = object> {
   /** May the hand take them? */
   allow?(w: World, s: S, bus: Bus, party: Party): Refusal | null;
   shoved?(w: World, s: S, bus: Bus, shove: Shove): void;
+  /** The bus is about to pull away or to burst, and nothing has been counted yet: whoever is in a bus inside it rides, pays and falls like all the others. */
+  leaves?(w: World, s: S, bus: Bus, why: 'away' | 'burst'): void;
+  /** All its riders, and those people among them as they would ride along if it left now. Changes nothing: it is asked beforehand. */
+  within?(w: World, s: S, bus: Bus): readonly Party[] | null;
   /** The bus pulls away or bursts. True = the act has settled it in its own way: no fares, no coins, no trip on the count. */
   settle?(w: World, s: S, bus: Bus, receipt: Receipt, why: 'away' | 'burst'): boolean;
   /** The bus is rid of them. For acts that must not lose anybody. */
   gone?(w: World, s: S, bus: Bus, parties: readonly Party[], why: Exit): void;
+  /** It stands at a stop again, or mended at the same one, and nobody has walked on yet. */
+  stands?(w: World, s: S, bus: Bus): void;
+  /** Whose turn it is at the stops of a bus that is not the one in the street. Without it nothing ever goes on there. */
+  turn?(w: World, s: S, bus: Bus): Turn | null;
   /** What cannot be true of its state. For saves that somebody has edited, and for tests after every step. */
   faults?(w: World, s: S): readonly string[];
+}
+
+/** The make of a bus: its numbers, its holes, and the level of each part that hangs in it. No milestone makes it longer. */
+export interface Kit {
+  base: Partial<Sheet>;
+  openings: readonly string[];
+  parts: Readonly<Record<string, number>>;
 }
 
 /** At the next stop, through the seams, at the back while the bus was saved from bursting, or never aboard: they still waited as it drove off. */

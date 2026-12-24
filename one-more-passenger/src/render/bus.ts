@@ -106,6 +106,8 @@ export class BusView {
   private readonly driver = new PeopleView({ max: 1 });
   private readonly driverDraw: PersonDraw;
   private readonly path = new WallPath();
+  /** What others measure with, in units of the bus: in Act II people are drawn larger than it, and `spot` answers in their units. */
+  unit = 1;
   private readonly spots = Object.fromEntries(ANCHORS.map((a) => [a, { x: 0, y: 0, angle: 0 }])) as Record<Anchor, Spot>;
   private readonly bolted: { anchor: Anchor; node: Container; turn: boolean }[] = [];
   private time = 0;
@@ -135,7 +137,8 @@ export class BusView {
 
   /** Where an anchor is now. Live object: do not keep copies. */
   spot(a: Anchor): Readonly<Spot> {
-    return this.spots[a];
+    const s = this.spots[a];
+    return this.unit === 1 ? s : { x: s.x * this.unit, y: s.y * this.unit, angle: s.angle };
   }
 
   /** Bolt a part on. It is placed at the anchor every frame, and turned with the metal unless `turn` is false. Returns "take it off". */

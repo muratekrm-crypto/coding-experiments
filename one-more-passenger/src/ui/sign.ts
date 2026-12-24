@@ -2,6 +2,7 @@ import { approach, Spring } from '../engine/spring.ts';
 import { arc, ell, poly, type Painter } from '../render/ink.ts';
 import { INK, mix, PAPER, SUNFLOWER, TURQUOISE } from '../render/palette.ts';
 import { KINDS, makeLook, PeopleView, restRing, type Kind, type Look, type PersonDraw } from '../render/people.ts';
+import { oneOf } from '../render/gang.ts';
 import { widthOf } from './prints.ts';
 import { clamp01, lerp, outBack, type Desk } from './kit.ts';
 import { commas, type GoalView, type HudModel } from './model.ts';
@@ -83,7 +84,8 @@ export class Sign {
     this.goal = g;
     this.share = g?.share ?? 1;
     const kind = g?.kinds.find((k): k is Kind => (KINDS as readonly string[]).includes(k));
-    this.look = kind ? makeLook(kind, 11) : null;
+    const group = g?.kinds.map(oneOf).find((l) => l !== null) ?? null;
+    this.look = kind ? makeLook(kind, 11) : group;
     this.person = null;
     this.peek.target = 1;
   }

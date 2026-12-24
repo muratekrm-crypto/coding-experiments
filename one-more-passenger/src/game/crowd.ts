@@ -1,15 +1,19 @@
 import type { Game, GameEvent } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import { buildOf, type BusRig, type Rider } from '../render/busrig.ts';
-import { Acting, restRing, type Kind, type Look, type Mood } from '../render/people.ts';
+import { bulk, Gang, shareOf } from '../render/gang.ts';
+import { Acting, restRing, type PeopleView, type Kind, type Look, type Mood } from '../render/people.ts';
 import { lookOf } from '../render/street/moods/looks.ts';
 import { INSIDE, LOOSE, OUTSIDE, SqueezeWorld, type Bean, type Opening } from '../squeeze/index.ts';
-import { bodyFor, FLOOR, type Body } from './shape.ts';
+import { bodyFor, doughFor, FLOOR, type Body } from './shape.ts';
 import { Walkers } from './walkers.ts';
 
 // The soft-body world as a mirror of the core's bus. The core says who is where; in here they get a body. Whoever is in the core's lists
 // has exactly one person in this world, found by the party's id, and whoever is no longer in them leaves in a way that fits. So the
 // picture cannot drift from the numbers, whatever happens and however fast.
+//
+// In Act II those aboard are too many for that: they are cells of a `CrowdView` (see `dough.ts`). In here are only those at the door and in
+// the queue, and whoever has just gone in: they sink into the dough for a moment, and there they become some of the many.
 
 type Party = Game['bus']['riders'][number];
 type Grade = 'perfect' | 'good' | 'dull';
@@ -44,7 +48,16 @@ export interface Person extends Rider {
   perch: Perch | null;
   /** Their place in the line. */
   place: number;
+  gang: Gang | null;
+  /** Has just been put into the line: stands there at once. */
+  settle?: boolean;
+  /** Seconds since they went in, in Act II: how deep they have sunk. */
+  deep: number;
+  small?: number;
 }
+
+/** So long it takes to become one of the many. */
+const SINK = 0.5;
 
 interface Perch {
   place: 'roof' | 'step';
@@ -101,6 +114,11 @@ export class Crowd {
   readonly palm;
   rig: BusRig | null = null;
   hooks: CrowdHooks = {};
+  /** Act II: those aboard are somebody else's. How large a head is among them, in units of this room. */
+  soft = false;
+  cell = 40;
+  /** One of the many, for whoever has to leave: how they look, and where they were. */
+  one: (i: number) => { look: Look; x: number; y: number; r: number } | null = () => null;
   private readonly byBean = new Map<number, Person>();
   private readonly list: Person[] = [];
   private readonly rng: Rng;
@@ -124,7 +142,8 @@ export class Crowd {
   private measure(): Body {
     const { sheet, openings } = this.game.live();
     const wide = (this.game.state.parts['wide-door'] ?? 0) > 0;
-    this.key = `${sheet.room.toFixed(2)} ${openings.join()} ${wide}`;
+    this.key = `${sheet.room.toFixed(2)} ${openings.join()} ${wide} ${this.soft}`;
+    if (this.soft) return doughFor(sheet.room, openings);
     return bodyFor(sheet.room, openings, wide);
   }
 
@@ -133,10 +152,13 @@ export class Crowd {
     const was = this.key;
     const next = this.measure();
     if (was === this.key) return false;
+    const by = next.rear - this.body.rear;
     this.body = next;
     this.world.container!.reshape(next.spec, seconds);
     this.rig?.reshape(next.spec.corners);
     this.world.minX = next.rear - 1100;
+    // The whole street stands a little further back: nobody has to walk for that.
+    if (this.soft) for (const p of this.people.values()) if (p.bean.layer !== INSIDE) p.bean.x += by;
     this.line();
     return true;
   }
@@ -151,10 +173,12 @@ export class Crowd {
     const kind = p.kind as Kind;
     const look = lookOf(kind, p.id * 17 + 3);
     const own = (p.id * 0.618034) % 1;
-    const rest = kind === 'cat' ? 40 : (p.kind === 'pupil' ? 0.82 : 1) * Math.min(80, SIZE * Math.pow(Math.max(0.5, p.load), 0.36) * (0.94 + 0.12 * own));
-    const bean = this.world.add({ x, y, rest: small ? 15 : rest, layer, ...buildOf(look, rest) });
+    const many = this.soft && p.people > 1;
+    const rest = many ? Math.min(80, SIZE * bulk(p.people)) : kind === 'cat' ? 40 : (p.kind === 'pupil' ? 0.82 : 1) * Math.min(80, SIZE * Math.pow(Math.max(0.5, p.load), 0.36) * (0.94 + 0.12 * own));
+    const build = many ? { legs: rest * shareOf(p.people), tall: 0, pear: 0.04 } : buildOf(look, rest);
+    const bean = this.world.add({ x, y, rest: small ? 15 : rest, layer, ...build });
     if (small) this.world.resize(bean.id, rest);
-    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', act: null, role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x };
+    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', act: null, role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x, gang: many ? new Gang(p.kind, p.people, p.id * 7 + 1, (s) => lookOf(kind, s)) : null, deep: 0 };
     this.people.set(p.id, who);
     this.byBean.set(bean.id, who);
     return who;
@@ -178,11 +202,28 @@ export class Crowd {
   person(id: number | undefined): Person | undefined {
     return id === undefined ? undefined : this.people.get(id);
   }
-  /** Heads aboard that have a body here. */
+  /** How many of the many are drawn. */
+  many: () => number = () => 0;
+  /** Heads aboard as they are drawn, by whomever. */
   get drawn(): number {
-    let n = 0;
+    let n = this.soft ? this.many() : 0;
     for (const p of this.people.values()) if (p.role === 'aboard') n += p.heads;
     return n;
+  }
+  /** The tin gives way, and Act II begins: those aboard go on as some of the many. Returns how many were in the picture. */
+  melt(): number {
+    let n = 0;
+    for (const p of [...this.people.values()]) {
+      if (p.role !== 'aboard' && p.role !== 'leaving') continue;
+      n += p.heads;
+      this.drop(p);
+    }
+    this.dirty = true;
+    return n;
+  }
+  /** `soft` has changed: be the box that goes with it. */
+  turn(): void {
+    this.grow(0);
   }
   /** Heads that have arrived and are not out of the door yet. For the core they are gone already. */
   get leaving(): number {
@@ -235,7 +276,7 @@ export class Crowd {
     this.dirty = true;
     const { bus } = game;
     const { rear, w, h } = this.body;
-    for (const p of bus.riders) {
+    if (!this.soft) for (const p of bus.riders) {
       if (this.people.size >= MOST_DRAWN) break;
       this.make(p, rear + 60 + this.rng.next() * (w - 120), FLOOR - 60 - this.rng.next() * (h - 150), INSIDE, 'aboard');
     }
@@ -256,7 +297,7 @@ export class Crowd {
         // As long as the next one has to wait, this one may wriggle.
         const until = Math.max(0.18, this.game.bus.next - 0.08);
         shove.parties.forEach((p, i) => {
-          const who = this.people.get(p.id);
+          const who = this.people.get(p.id) ?? (this.soft && shove.by === 'crew' && i < 2 ? this.thrown(p, i) : undefined);
           if (!who) return;
           const mine = i === 0 && shove.by === 'you';
           this.goIn(who, shove.opening, { fly: mine ? 0 : 0.13 + 0.05 * i, until: mine ? until : until + 0.2, grade: shove.grade, speed: 640 + 420 * shove.charge + 160 * (1 - fill) });
@@ -294,6 +335,7 @@ export class Crowd {
   private perchLater = -1;
 
   private free(place: Perch['place']): number[] {
+    if (this.soft) return [];
     const { parts } = this.game.state;
     if (!parts[place === 'roof' ? 'roof-rack' : 'running-board']) return [];
     const all = Array.from({ length: PERCHES[place] }, (_, i) => i);
@@ -339,7 +381,7 @@ export class Crowd {
 
   /** Some of those aboard go outside, if there is a place and enough of them. `there` = they have been there all the time. */
   private perchSome(there: boolean): void {
-    if (!this.rig) return;
+    if (!this.rig || this.soft) return;
     const list = [...this.people.values()].filter((p) => p.role === 'aboard' && !p.entry && !p.perch && p.kind === 'regular');
     if (list.length < 6) return;
     for (const place of ['step', 'roof'] as const) {
@@ -382,8 +424,9 @@ export class Crowd {
       for (const o of shell.openings) shell.setOpen(o.id, 0);
       if (this.guest) this.letGo(this.guest);
       this.guest = null;
-    } else if (phase === 'arrive' || phase === 'recover') {
-      if (phase === 'recover') {
+    } else if (phase === 'arrive' || phase === 'recover' || phase === 'change') {
+      // The act may change straight out of a burst: they get up all the same.
+      if (phase === 'recover' || (phase === 'change' && [...this.people.values()].some((p) => p.role === 'loose'))) {
         this.sendAway();
         this.world.mend();
       }
@@ -403,7 +446,7 @@ export class Crowd {
     for (const p of bus.riders) {
       let who = this.people.get(p.id);
       if (!who) {
-        if (aboard >= MOST_DRAWN) continue;
+        if (this.soft || aboard >= MOST_DRAWN) continue;
         const outside = this.climbUp(p, aboard);
         if (outside) {
           outside.mark = this.mark;
@@ -425,11 +468,12 @@ export class Crowd {
       let who = this.people.get(p.id);
       if (!who) {
         if (this.world.beans.length >= MOST_BODIES + 6) return;
-        const last = this.body.rear - LINE.front - i * LINE.step;
+        const last = this.body.rear - LINE.front - i * (this.soft ? 150 : LINE.step);
         // At the next stop they have been standing for a while; at this one they come running.
         const runs = !riding && this.mark >= 2;
         const x = runs ? Math.min(this.body.rear - 620, last - 220, this.tail() - 90) : last;
         who = this.make(p, x, -90, OUTSIDE, 'queue');
+        if (this.soft && !runs) who.settle = true;
         // On their feet: whoever begins with them in the road is thrown over the roofs.
         who.bean.y = -who.bean.legs - who.bean.a;
       } else if (who.role === 'hand') this.letGo(who);
@@ -494,7 +538,7 @@ export class Crowd {
     } else for (const p of aboard) this.drop(p);
     for (const p of list) {
       if (p.role !== 'queue' && p.role !== 'hand') continue;
-      if (phase === 'ride' && p.bean.layer !== INSIDE) this.walkers.add('missed', p.bean, p.look, p.mood, this.rig?.street ?? null, { lane: 0 });
+      if (phase === 'ride' && p.bean.layer !== INSIDE) this.walk('missed', p, p.mood, this.rig?.street ?? null, { lane: 0 });
       this.drop(p);
     }
   }
@@ -577,10 +621,10 @@ export class Crowd {
   /** Out of the door again, on their own two feet. */
   private letOut(id: number): void {
     const who = this.people.get(id);
-    if (!who) return;
+    if (!who) return void (this.soft && this.leave(1, id));
     const o = this.opening('door')!;
     who.bean.spin = -3;
-    this.walkers.add('off', who.bean, who.look, 'flying', (who.perch ? (who.perch.place === 'roof' ? this.rig?.roofers : this.rig?.steppers) : this.rig?.crowd) ?? null, {
+    this.walk('off', who, 'flying', (who.perch ? (who.perch.place === 'roof' ? this.rig?.roofers : this.rig?.steppers) : this.rig?.crowd) ?? null, {
       dir: -1, lane: 1, x: who.perch ? who.bean.x : o.cx - 30, y: who.perch ? who.bean.y : o.cy, vx: -380, vy: -520,
     });
     this.drop(who);
@@ -611,6 +655,7 @@ export class Crowd {
   /** They stand in line; the first one is at the door. Whoever waits to be asked has a place of their own, second in line, and lets the others by. */
   private line(): void {
     const waits = this.game.mood?.guest;
+    if (this.soft) return this.lineUp(waits);
     let i = 0;
     for (const p of this.game.bus.queue) {
       const who = this.people.get(p.id);
@@ -620,6 +665,40 @@ export class Crowd {
       who.place = this.body.rear - LINE.front - (p.id === waits ? 1 : i++) * LINE.step;
       if (who !== this.star?.who) this.world.walk(who.bean.id, who.place, LINE.pace);
     }
+  }
+
+  /** Bundles need as much room as they are wide. */
+  private lineUp(waits: number | undefined): void {
+    let x = this.body.rear - LINE.front + 56;
+    let i = 0;
+    const put = (who: Person): void => {
+      const half = who.bean.rest * (who.gang ? who.gang.swell * 0.94 : 0.92);
+      who.place = x - half;
+      x -= 2 * half;
+      i++;
+      if (who.settle) {
+        who.settle = false;
+        who.bean.x = who.place;
+      }
+      if (who !== this.star?.who) this.world.walk(who.bean.id, who.place, LINE.pace);
+    };
+    const asks = waits === undefined ? undefined : this.people.get(waits);
+    for (const p of this.game.bus.queue) {
+      const who = this.people.get(p.id);
+      if (!who || who.role !== 'queue' || who === this.guest || who === asks) continue;
+      if (i === 1 && asks?.role === 'queue') put(asks);
+      put(who);
+    }
+    if (i < 2 && asks?.role === 'queue') put(asks);
+  }
+
+  /** A conductor has somebody by the collar who was not in the line: they come flying from behind the others. */
+  private thrown(p: Party, i: number): Person | undefined {
+    if (this.world.beans.length >= MOST_BODIES) return undefined;
+    const o = this.opening('door')!;
+    const who = this.make(p, o.cx - 150 - 60 * i, o.cy + 40 - 60 * i, OUTSIDE, 'aboard');
+    who.bean.ghost = true;
+    return who;
   }
 
   /** Whoever comes back from the door, and whoever has to get past others who are behind them in the line, slips through between them. */
@@ -657,7 +736,7 @@ export class Crowd {
     const next = bus.queue.find((p) => p.id !== waits);
     const first = next && this.people.get(next.id);
     if (this.guest && this.guest !== first && this.guest.role === 'queue') this.letGo(this.guest);
-    if (!this.guest && first && first.role === 'queue' && first !== this.star?.who && !this.busy('door') && first.bean.x > this.body.rear - LINE.front - 90) {
+    if (!this.guest && first && first.role === 'queue' && first !== this.star?.who && !this.busy('door') && first.bean.x > (this.soft ? first.place : this.body.rear - LINE.front) - 90) {
       this.guest = first;
       first.bean.ghost = false;
       this.hung = 0;
@@ -673,6 +752,57 @@ export class Crowd {
   /** Where somebody hangs who waits at the door. */
   waitX(b: Bean): number {
     return this.opening('door')!.ax - 30 - b.a * 0.85;
+  }
+
+  /** Act II: a little further in, a little smaller, and gone: somebody else draws them now, among all the others. */
+  private stepDeep(dt: number): void {
+    for (const p of [...this.people.values()]) {
+      if (p.role !== 'aboard' || p.entry) continue;
+      const b = p.bean;
+      p.deep += dt;
+      const o = this.opening('door')!;
+      const u = Math.min(1, p.deep / SINK);
+      b.ghost = true;
+      this.world.grab(b.id, b.x + 150 + 90 * ((p.id * 0.618) % 1), b.y + (o.cy - 120 - 150 * ((p.id * 0.381) % 1) - b.y) * 0.4, 1.6);
+      // To the size of those who are there already.
+      const goal = Math.min(1, (this.cell * 0.56) / (b.rest * (p.gang ? shareOf(p.heads) : 1)));
+      p.small = 1 + (goal - 1) * u * u * (3 - 2 * u);
+      if (p.deep >= SINK) this.drop(p);
+    }
+  }
+
+  /** So many of the many come out of the door and run home. */
+  leave(n: number, since: number): void {
+    const o = this.opening('door')!;
+    for (let i = 0; i < n; i++) {
+      const id = Math.floor(since * 1000) + i * 7;
+      const one = this.one(i);
+      if (!one) continue;
+      const own = (id * 0.754877) % 1;
+      this.stray('off', one.look, o.cx + 10, o.cy + 20 * (own - 0.5), Math.max(34, one.r), { dir: own < 0.35 ? -1 : 1, lane: 0.3 + 0.7 * own, vx: -260 + 640 * own, vy: -420 - 380 * ((id * 0.5698) % 1) });
+    }
+  }
+  private strays = 1e7;
+  /** They have nothing more to do with the bus. Whoever came in a bundle goes one by one. */
+  private walk(way: 'off' | 'missed' | 'spilled' | 'risen', p: Person, mood: Mood, from: PeopleView | null, o: { dir?: number; lane?: number; wait?: number; vx?: number; vy?: number; x?: number; y?: number }): void {
+    const b = p.bean;
+    if (!p.gang) return this.walkers.add(way, b, p.look, mood, from, o);
+    const size = b.rest * p.gang.swell;
+    const { x = b.x, y = b.y, vx = b.vx, vy = b.vy, lane = 0.5, wait = 0 } = o;
+    p.gang.members.slice(0, 14).forEach((m, i) => {
+      const own = (this.strays * 0.618034) % 1;
+      const rest = Math.max(30, size * m.r * 0.9);
+      const [dx, dy] = [Math.cos(m.a) * m.d * size, Math.sin(m.a) * m.d * size];
+      const bean = { id: this.strays++, x, y, vx, vy, tilt: 0, rest, ray: new Float32Array(28).fill(rest), spin: b.spin * (0.6 + 0.8 * own) };
+      this.walkers.add(way, bean as unknown as Bean, m.look, mood, null, {
+        ...o, x: x + dx, y: Math.min(-rest, y + dy), vx: way === 'missed' || way === 'risen' ? vx : vx + dx * 4, vy: way === 'missed' || way === 'risen' ? vy : vy + dy * 5, lane: Math.min(1, 0.6 * lane + 0.5 * own), wait: wait + 0.06 * i,
+      });
+    });
+  }
+  private stray(way: 'off' | 'spilled', look: Look, x: number, y: number, rest: number, o: { dir?: number; lane?: number; wait?: number; vx?: number; vy?: number }): void {
+    const ray = new Float32Array(28).fill(rest);
+    const spin = way === 'spilled' ? (((this.strays * 0.618) % 1) - 0.5) * 16 : -2;
+    this.walkers.add(way, { id: this.strays++, x, y, vx: 0, vy: 0, tilt: 0, rest, ray, spin } as unknown as Bean, look, 'flying', null, o);
   }
 
   private stepLeaving(dt: number): void {
@@ -691,12 +821,21 @@ export class Crowd {
   /** Those who hung out at the back when it pulled away in the last moment. */
   private spill(parties: readonly Party[]): void {
     const o = this.opening('door')!;
+    let out = 0;
     parties.forEach((q, i) => {
       const p = this.people.get(q.id);
-      if (!p) return;
+      if (!p) {
+        // Those who were inside already: as many of them as fit through the door in a moment.
+        for (let n = 0; this.soft && n < q.people && out < 26; n++) {
+          const one = this.one(out++);
+          const own = (out * 0.618034) % 1;
+          if (one) this.stray('spilled', one.look, o.cx - 30 - 40 * own, o.cy - 30 + 60 * ((out * 0.38) % 1), Math.max(34, one.r), { dir: -1, lane: 0.2 + 0.8 * own, vx: -240 - 700 * own, vy: -200 - 620 * ((out * 0.5698) % 1) });
+        }
+        return;
+      }
       const own = (q.id * 0.618034) % 1;
       p.bean.spin = -6 - 8 * own;
-      this.walkers.add('spilled', p.bean, p.look, 'flying', this.rig?.crowd ?? null, {
+      this.walk('spilled', p, 'flying', this.rig?.crowd ?? null, {
         dir: -1, lane: 0.2 + 0.7 * own, x: o.cx - 30 - 60 * own, y: o.cy - 20 + 60 * (i % 3) - 50, vx: -260 - 560 * own, vy: -240 - 460 * ((q.id * 0.569840) % 1),
       });
       this.drop(p);
@@ -711,7 +850,7 @@ export class Crowd {
         const own = (p.id * 0.618034) % 1;
         const up = p.perch.place === 'roof';
         p.bean.spin = 7 * (own > 0.5 ? 1 : -1);
-        this.walkers.add('spilled', p.bean, p.look, 'flying', up ? this.rig!.roofers : this.rig!.steppers, { dir: own > 0.5 ? 1 : -1, lane: 0.4 + 0.6 * own, vx: (up ? 700 : 420) * (own - 0.5) * 2, vy: up ? -1150 : -720 });
+        this.walk('spilled', p, 'flying', up ? this.rig!.roofers : this.rig!.steppers, { dir: own > 0.5 ? 1 : -1, lane: 0.4 + 0.6 * own, vx: (up ? 700 : 420) * (own - 0.5) * 2, vy: up ? -1150 : -720 });
         this.drop(p);
       } else if (p.role === 'aboard' || p.role === 'leaving') {
         p.role = 'loose';
@@ -723,6 +862,14 @@ export class Crowd {
     }
     if (this.guest) this.letGo(this.guest);
     this.guest = null;
+    // As many of the many as the eye can follow.
+    if (this.soft) for (let i = 0; i < 64; i++) {
+      const one = this.one(i);
+      if (!one) continue;
+      const a = -Math.PI * (0.04 + 0.92 * ((i * 0.618034) % 1));
+      const v = 700 + 1300 * ((i * 0.754877) % 1);
+      this.stray('spilled', one.look, one.x, one.y, Math.max(30, one.r), { dir: Math.cos(a) > 0 ? 1 : -1, lane: (i * 0.5698) % 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.95 });
+    }
     world.burst(1);
     world.impulse(this.body.rear, FLOOR - 100, 900, 500, OUTSIDE);
   }
@@ -733,7 +880,7 @@ export class Crowd {
     const loose = [...this.people.values()].filter((p) => p.role === 'loose').sort((a, b) => a.bean.x - b.bean.x);
     loose.forEach((p, i) => {
       const u = i / Math.max(1, loose.length);
-      this.walkers.add('risen', p.bean, p.look, 'annoyed', this.rig?.street ?? null, { dir: u < 0.3 ? -1 : 1, lane: 0.15 + 0.8 * ((p.id * 0.618034) % 1), wait: 0.35 * ((p.id * 0.754877) % 1) });
+      this.walk('risen', p, 'annoyed', this.rig?.street ?? null, { dir: u < 0.3 ? -1 : 1, lane: 0.15 + 0.8 * ((p.id * 0.618034) % 1), wait: 0.35 * ((p.id * 0.754877) % 1) });
       this.drop(p);
     });
   }
@@ -748,6 +895,7 @@ export class Crowd {
     this.stepLine();
     this.stepGuest();
     this.stepLeaving(dt);
+    if (this.soft) this.stepDeep(dt);
     this.stepPerches(dt);
   }
 

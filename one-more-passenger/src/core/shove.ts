@@ -198,7 +198,7 @@ function goIn(w: World, bus: Bus, push: Push): Grade {
       applause = applauseFor(w, bus, parties);
       trip.applause += applause;
     }
-    haggle(w);
+    if (bus.level === 0) haggle(w);
     state.stats[grade]++;
     state.stats.longestStreak = Math.max(state.stats.longestStreak, trip.streak);
     for (const p of parties) state.stats.shoved[p.kind] = (state.stats.shoved[p.kind] ?? 0) + 1;

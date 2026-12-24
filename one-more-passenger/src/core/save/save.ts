@@ -7,7 +7,7 @@ import { faults } from './faults.ts';
 import { stateShape } from './state-shape.ts';
 
 /** Raise it when the state changes in a way that old saves do not fit, and say below how to read them. */
-export const VERSION = 3;
+export const VERSION = 4;
 
 type Old = Record<string, unknown>;
 /** Entry n turns the state of version n into that of n + 1. Once released, an entry never changes. */
@@ -23,6 +23,8 @@ const MIGRATIONS: Migrations = {
     const bus = old['bus'] as Old;
     return { ...old, stats: { ...(old['stats'] as Old), strokes: 0, pffts: 0 }, bus: { ...bus, trip: { ...(bus['trip'] as Old), strokes: 0 } } };
   },
+  // Act III: one can go inside, and loads are folded there.
+  3: (old) => ({ ...old, stats: { ...(old['stats'] as Old), dives: 0, folds: 0 } }),
 };
 
 /** newer: from a later version of the game. damaged: something is missing or was changed. invalid: whole, but it makes no sense. */

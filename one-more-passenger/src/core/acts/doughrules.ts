@@ -116,17 +116,20 @@ export function crewDue(bar: number, who: number, drill: Extract<DoughEffect, { 
   return bar % r.every === r.bar ? r.beat : null;
 }
 export const drillOf = (w: World, bus: Bus): Extract<DoughEffect, { type: 'drill' }> | undefined => effectsOf(w, bus, 'drill')[0]?.effect;
+/** From Act III on they do not know when to stop, but they take their time. */
+const overtime = (w: World, bus: Bus) => effectsOf(w, bus, 'overtime')[0]?.effect;
 /** The end is not theirs: neither of the room, nor when somebody counts heads. */
 export function crewRests(w: World, bus: Bus, e: Extract<DoughEffect, { type: 'crew' }>, n: number): boolean {
   const { fill, people, unit } = w.live(bus);
   const heads = wanted(w, bus);
-  return fill >= e.upTo + e.more * n || (heads !== null && people > heads - 3 * unit);
+  const over = overtime(w, bus);
+  return (over ? over.rest || bus.scream !== null : fill >= e.upTo + e.more * n) || (heads !== null && people > heads - 3 * unit);
 }
 
 /** Somebody from further back. Where every head counts it is one of those who are there. */
 function crewParty(w: World, bus: Bus, armful: number): Party | null {
   const { room, bundle } = w.live(bus).sheet;
-  const heads = Math.max(bundle, Math.round(room * armful));
+  const heads = Math.max(bundle, Math.round(room * armful * (overtime(w, bus)?.share ?? 1)));
   const theirs = fromActs(w, bus, heads, false);
   return theirs === undefined ? { ...makeParty(w, w.book.kinds.get(REGULAR)!), people: heads, load: heads, fare: heads } : theirs;
 }
@@ -141,14 +144,17 @@ export const DOUGH_RULES: Rules<DoughEffect> = {
   },
 
   crew: {
-    helps: (e, own, w, bus) => own.n * e.trip * w.live(bus).sheet.room * e.armful,
+    helps(e, own, w, bus) {
+      const over = overtime(w, bus);
+      return own.n * (over?.trip ?? e.trip) * w.live(bus).sheet.room * e.armful * (over?.share ?? 1);
+    },
     beat(e, own, w, bus, beat) {
       const { bar, phase } = w.state.breath;
       const drill = drillOf(w, bus);
       for (let who = 0; who < own.n; who++) {
         if (crewDue(bar, who, drill) !== beat || crewRests(w, bus, e, own.n)) continue;
         const quality = drill ? drill.quality : 0.1 + 0.5 * judge(phase).quality;
-        const shove = helpingHand(w, bus, own.from, quality, { rough: e.rough, own: crewParty(w, bus, e.armful) });
+        const shove = helpingHand(w, bus, own.from, quality, { rough: e.rough * (overtime(w, bus)?.rough ?? 1), own: crewParty(w, bus, e.armful) });
         if (shove) w.emit({ type: 'crew', level: bus.level, who, together: drill !== undefined, shove });
       }
     },

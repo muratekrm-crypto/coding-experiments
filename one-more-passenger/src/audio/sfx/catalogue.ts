@@ -94,6 +94,7 @@ const LIST = {
   rubber: row('Dough', 'shot', 'Rubber creak', 'Near its end', { strain: num(0.7) }),
   vent: row('Dough', 'shot', 'Vent', 'The plug comes out, or the flap falls shut', { open: flag(true) }),
   patch: row('Dough', 'shot', 'Patch', 'Smack, rub, rub, smack', { size: num(0.5) }),
+  organ: row('Dough', 'shot', 'Organ pipes', 'The bigger the pocket, the lower the note', { size: num(0.5) }),
   whistle: row('Conductors and groups', 'shot', 'Whistle', 'With a pea in it', { mood: choice(['ready', 'go', 'stop', 'tired']) }),
   shout: row('Conductors and groups', 'shot', 'Shout', 'Three conductors', { call: choice(['hop', 'heave', 'go', 'full', 'pack']), who: num(0, 0, 2, 1) }),
   heft: row('Conductors and groups', 'shot', 'Conductor\'s shove', 'No finesse', { force: num(0.6), voice: flag(false) }),

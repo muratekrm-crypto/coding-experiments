@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { Game, play, WHOLE } from '../../src/core/index.ts';
 import type { Effect, GameEvent } from '../../src/core/index.ts';
 import { Human } from './human.ts';
@@ -9,7 +10,7 @@ export interface TripLog {
   to: number;
   burst: boolean;
   saved: boolean;
-  /** By the player's own hand. */
+  /** By the player's own hand, wherever they were. */
   shoves: number;
   perfect: number;
   dull: number;
@@ -18,6 +19,13 @@ export interface TripLog {
   pffts: number;
   air: number;
   crew: number;
+  /** Act III: how often they went in, for how many seconds in all, and their shoves in there; loads of their own that became parcels, and those of apprentices; bursts in there. */
+  dives: number;
+  inside: number;
+  inner: number;
+  loads: number;
+  helped: number;
+  pops: number;
   people: number;
   fill: number;
   cram: number;
@@ -27,8 +35,9 @@ export interface TripLog {
   squeeze: number;
   applause: number;
   tips: number;
-  /** The part of the tips that was thrown for pffffts. */
+  /** The part of the tips that was thrown for pffffts; and what the loads in there have paid at once. */
   laughs: number;
+  atOnce: number;
   salvage: number;
   coins: number;
   /** Things on the wall that can be bought now or within three minutes, as the door opens. */
@@ -49,6 +58,8 @@ export interface Run {
   records: { at: number; people: number; trip: number }[];
   /** Things on the wall as the door opens for the last time. */
   wall: number;
+  /** Every load that they have packed in there themselves: seconds from the open door to the cord, shoves, and how tight it was. */
+  packed: { seconds: number; shoves: number; cram: number }[];
   /** New kinds and parts that behave, milestones too. */
   news: { what: string; id: string; at: number }[];
   refused: number;
@@ -59,6 +70,13 @@ export const plain = (effects: readonly Effect[]): boolean => effects.every((e) 
 
 /** Before the first one, or before the first of the acts that are asked for. */
 export type Start = { save: string } | null;
+
+/** Evenings that got as far as the beginning of an act, all by the average player. */
+const EVENINGS: Readonly<Record<number, readonly string[]>> = { 2: ['v2-at-100'], 3: ['v3-at-2000', 'v3-at-2000-b', 'v3-at-2000-c'] };
+export function evening(act: number, seed: number): Start {
+  const all = EVENINGS[act];
+  return all ? { save: readFileSync(`src/core/save/old/${all[(seed - 1) % all.length]}.txt`, 'utf8') } : null;
+}
 
 /** Bots look and act forty times a second. That is still finer than any hand, and a third faster than the picture. */
 const STEP = 1 / 40;
@@ -98,11 +116,13 @@ function loaded(save: string): Game {
 function follow(game: Game, bot: string, seed: number, act: number): { run: Run; off: () => void } {
   const begin = game.state.time;
   const now = (): number => game.state.time - begin;
-  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, news: [], refused: 0 };
-  const none = { shoves: 0, perfect: 0, dull: 0, strokes: 0, pffts: 0, crew: 0, streak: 0, laughs: 0 };
+  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, packed: [], news: [], refused: 0 };
+  const none = { shoves: 0, perfect: 0, dull: 0, strokes: 0, pffts: 0, crew: 0, dives: 0, inside: 0, inner: 0, loads: 0, helped: 0, pops: 0, streak: 0, laughs: 0, atOnce: 0 };
   let from = 0;
   let count = { ...none };
   let [choice, fill, air, share] = [0, 0, 0, 1];
+  let down: number | null = null;
+  let door: { at: number; shoves: number }[] = [];
   const within = (): number => {
     // By what the last three trips brought in the time that they took.
     const last = log.trips.slice(-3);
@@ -111,22 +131,26 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
     return game.wall.offers.filter((o) => (o.price - game.state.money) * minutes <= 3 * coins).length;
   };
   const over = (t: Partial<TripLog>): void => {
+    if (down !== null) [count.inside, down] = [count.inside + now() - down, now()];
     log.trips.push({
-      from, to: now(), burst: false, saved: false, people: 0, fill, air, cram: 1, plain: 0, squeeze: 0, applause: 0, tips: 0, salvage: 0, coins: 0, choice, ...count, ...t,
+      from, to: now(), burst: false, saved: false, people: 0, fill, air, cram: 1, plain: 0, squeeze: 0, applause: 0, tips: 0, salvage: 0, choice, ...count, ...t, coins: (t.coins ?? 0) + count.atOnce,
     });
     count = { ...none };
   };
   const note = (e: GameEvent): void => {
     switch (e.type) {
       case 'shoved':
-        [fill, air] = [game.live().fill, game.belly?.air ?? 0];
-        if (e.shove.by !== 'you') return void count.crew++;
+        if (e.level === 0) [fill, air] = [game.live(game.state.bus).fill, game.belly?.air ?? 0];
+        if (e.shove.by !== 'you') return void (count.crew += e.level === 0 ? 1 : 0);
         count.shoves++;
+        if (e.level > 0) count.inner++;
+        if (door[e.level]) door[e.level]!.shoves++;
         if (e.shove.grade !== 'good') count[e.shove.grade]++;
         count.streak = Math.max(count.streak, e.shove.streak);
         return;
       case 'phase':
         if (e.phase !== 'board') return;
+        if (e.level > 0) return void (door[e.level] = { at: now(), shoves: 0 });
         [from, choice, count] = [now(), within(), { ...none }];
         log.wall = game.wall.offers.length;
         return;
@@ -141,7 +165,22 @@ function follow(game: Game, bot: string, seed: number, act: number): { run: Run;
           coins: r.total, saved: r.saved, people: r.people, cram: r.cram, plain: r.plain, squeeze: r.total - r.tips - r.plain, applause: r.applause, tips: r.tips - r.applause,
         });
       }
+      case 'dived':
+        if (e.from === 0) [count.dives, down] = [count.dives + 1, now()];
+        if (e.to === 0 && down !== null) [count.inside, down] = [count.inside + now() - down, null];
+        return;
+      case 'folding': {
+        count.atOnce += e.receipt.tips;
+        if (e.by !== 'you') return void count.helped++;
+        count.loads++;
+        const { at, shoves } = door[e.level]!;
+        return void log.packed.push({ seconds: now() - at, shoves, cram: e.receipt.cram });
+      }
+      case 'folded':
+        count.atOnce += e.coins;
+        return;
       case 'burst':
+        if (e.level > 0) return void count.pops++;
         count.strokes = game.state.bus.trip.strokes;
         return over({ burst: true, people: e.people, salvage: e.coins, coins: e.coins, laughs: 0 });
       case 'haggled':

@@ -12,7 +12,7 @@ export const MOODS = [
   },
   {
     // Whoever is pressed longer than a tap opens the umbrella.
-    id: 'rain', name: 'RAIN!', about: 'Only quick taps',
+    id: 'rain', name: 'RAIN!', about: 'Only quick taps', until: { act: 'inside' },
     effects: [{ type: 'umbrella', after: 0.55, slip: 0.35, share: 0.07, most: 1.3 }],
   },
   {
@@ -22,7 +22,7 @@ export const MOODS = [
   },
   {
     // A sack of coins has split, and there are takers.
-    id: 'pigeons', name: 'THIEVES!', about: 'Shoo them off your coins',
+    id: 'pigeons', name: 'THIEVES!', about: 'Shoo them off your coins', until: { act: 'inside' },
     effects: [{ type: 'thieves', share: 1.3, bites: 12, beat: 4, rest: 2 }],
   },
   {
@@ -32,7 +32,7 @@ export const MOODS = [
   },
   {
     // They hold hands: the longer the press, the more of them hang on.
-    id: 'school', name: "SCHOOL'S OUT!", about: 'Hold longer: more hang on', meet: { best: 16 },
+    id: 'school', name: "SCHOOL'S OUT!", about: 'Hold longer: more hang on', meet: { best: 16 }, until: { act: 'inside' },
     effects: [{ type: 'chain', kind: 'pupil', teacher: 'musician', first: 0.5, each: 0.32, most: 4, shock: 0.03, share: 0.12 }, { type: 'mod', stat: 'reach', add: 3 }],
   },
   {
@@ -42,7 +42,7 @@ export const MOODS = [
   },
   {
     // Shoving is not allowed while they look. In most breaths they look at one of its two beats, and shoving goes on the other.
-    id: 'officer', name: 'THE LAW', about: 'Shove while nobody looks',
+    id: 'officer', name: 'THE LAW', about: 'Shove while nobody looks', until: { act: 'inside' },
     effects: [{ type: 'watch', turns: [4, 7], off: 0.25, share: 0.17, fine: 0.2, most: 2.4 }],
   },
   {
@@ -52,7 +52,7 @@ export const MOODS = [
   },
   {
     // No sign, no name: only a small voice from the back. The whole game ends on these words, so nobody hears them often.
-    id: 'wrong-bus', name: '', about: '', after: 24, most: 2,
+    id: 'wrong-bus', name: '', about: '', after: 24, most: 2, until: { act: 'inside' },
     effects: [{ type: 'getOff', after: 0.6, bars: 5, share: 1.2 }],
   },
 ] as const satisfies readonly MoodDef[];

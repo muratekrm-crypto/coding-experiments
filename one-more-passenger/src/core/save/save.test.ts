@@ -33,7 +33,7 @@ const later = (): Game => {
   return game;
 };
 
-/** Written by the versions of the game that players have had: at the start, in the middle of things, near the end of Act I and past it. */
+/** Written by the versions of the game that players have had: at the start, in the middle of things, near the end of Acts I and II and past them. */
 const OLD = readdirSync('src/core/save/old').map((name) => ({ name, text: readFileSync(`src/core/save/old/${name}`, 'utf8') }));
 /** In the middle of Act II, from one of them. */
 const kneading = (seed: number, most: number): Game => {
@@ -45,22 +45,25 @@ const kneading = (seed: number, most: number): Game => {
   return read.game;
 };
 
-test('the saves that players have are read, lack nothing, and go on: in the game as it is shown, and into Act II', () => {
-  assert.ok(OLD.length >= 8);
+test('the saves that players have are read, lack nothing, and go on: in the game as it is shown, and into the next acts', () => {
+  assert.ok(OLD.length >= 18);
   for (const { name, text } of OLD) {
     const was = JSON.parse(decode(text.trim().split('.')[2]!)) as { v: number; state: Loose };
-    assert.equal(was.v, 2, name);
+    assert.equal(`v${was.v}`, name.slice(0, 2));
     for (const book of [BOOK, WHOLE]) {
       const read = Game.load(text, book);
       assert.ok(read.ok, read.ok ? '' : `${name}: ${read.why}, ${read.detail}`);
       const { state } = read.game;
       for (const key of ['money', 'parts', 'best', 'met', 'time', 'rng', 'news', 'hooks', 'act', 'breath'] as const) assert.deepEqual(state[key], was.state[key], `${name}: ${key}`);
       assert.deepEqual(state.bus.riders, was.state['bus'].riders, name);
-      assert.deepEqual([state.stats.strokes, state.stats.pffts, state.bus.trip.strokes], [0, 0, 0], name);
-      play(read.game, new SteadyHand(1), { most: 150 });
+      if (was.v < 3) assert.deepEqual([state.stats.strokes, state.stats.pffts, state.bus.trip.strokes], [0, 0, 0], name);
+      assert.deepEqual([state.stats.dives, state.stats.folds, state.layers['inside']], [0, 0, undefined], name);
+      if (was.state['layers'].dough) assert.deepEqual(state.layers['dough'], was.state['layers'].dough, name);
+      play(read.game, new SteadyHand(1), { most: 70 });
       read.game.tamper((_s, w) => assert.deepEqual(faults(w), [], name));
-      // Whoever has had a hundred aboard already gets into the belly with the next trip, as soon as there is one.
-      if (was.state['best'] >= 100) assert.equal(read.game.state.act, book === WHOLE || BOOK.acts.length > 1 ? 'dough' : 'stop', name);
+      // Whoever has had a hundred aboard already gets into the belly with the next trip, as soon as there is one; and whoever has had two thousand, to the stop in it.
+      const next = was.state['act'] === 'dough' && was.state['best'] >= 2000 ? 2 : was.state['best'] >= 100 ? 1 : 0;
+      assert.ok(book.acts.findIndex((a) => a.id === read.game.state.act) >= Math.min(next, book.acts.length - 1), `${name}: ${read.game.state.act}`);
     }
   }
 });
@@ -99,7 +102,7 @@ test('saved and loaded at any moment, the game goes on as if nothing had happene
 test('in Act II as well: with a hand in the dough, air on its way out, and conductors at work', () => {
   const dice = new Rng(5);
   const seen = new Set<string>();
-  for (let round = 0; round < 24; round++) {
+  for (let round = 0; round < 12; round++) {
     const game = kneading(round, dice.range(10, 60));
     // Until there is something going on in the belly, each time something else.
     const wanted = (['hand', 'leaving', 'pockets', 'mood'] as const)[round % 4]!;

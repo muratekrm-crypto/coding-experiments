@@ -2,7 +2,7 @@ import type { Refusal } from '../commands.ts';
 import { room } from '../crowd.ts';
 import { ACT2, AIR } from '../data/act2.ts';
 import { pocketLeaves } from '../effects.ts';
-import { haggle, levelsOf } from '../shop.ts';
+import { clearWall, haggle } from '../shop.ts';
 import { flag, int, list, maybe, num, object } from '../save/shape.ts';
 import type { Push } from '../shove.ts';
 import type { Bus, Party, Shove } from '../state.ts';
@@ -31,7 +31,7 @@ export type DoughCommand =
 
 /** Sizes are 0..1 for eye and ear, 1 = a tenth of the room or more. */
 export type DoughEvent =
-  /** The mechanic has bolted on whatever still hung on the old wall, and the hundredth passenger has become the first conductor. Told just before 'act'. */
+  /** The mechanic has bolted on whatever still hung on the old wall; in Act II the hundredth passenger has also become the first conductor. Told just before 'act'. */
   | { type: 'gifts'; parts: readonly string[] }
   /** A shove has dragged air in: a new pocket, or (`into`) more for one that is there. It is on its way in from this opening. */
   | { type: 'air'; level: number; pocket: number; into: boolean; opening: string; x: number; y: number; size: number }
@@ -138,17 +138,8 @@ export const dough: Act<Dough> = {
   rules: DOUGH_RULES,
 
   begin(w) {
-    // Nobody shops for shoehorns with a thousand people waiting: the mechanic clears the old wall, and bolts on what is left of it.
-    const { state, book } = w;
-    const parts: string[] = [];
-    for (const part of book.parts.values()) {
-      if (book.actOf.get(part.id) === dough.id || part.more || (state.parts[part.id] ?? 0) >= levelsOf(part)) continue;
-      state.parts[part.id] = levelsOf(part);
-      parts.push(part.id);
-    }
-    state.hooks.fill(null);
-    state.parts['crew'] = 1;
-    w.emit({ type: 'gifts', parts });
+    clearWall(w);
+    w.state.parts['crew'] = 1;
     return { pockets: [], leaving: [], palm: null, vents: [] };
   },
 
@@ -167,7 +158,7 @@ export const dough: Act<Dough> = {
     const ids = [...s.pockets, ...s.leaving].map((p) => p.id);
     if (new Set(ids).size !== ids.length || ids.some((id) => id >= w.state.nextId)) found.push('the names of the pockets');
     if (s.leaving.some((l) => l.left > l.size)) found.push('air that leaves');
-    if (s.palm && (w.state.bus.phase !== 'board' || w.state.bus.hand)) found.push('a hand in the dough');
+    if (s.palm && (w.state.bus.phase !== 'board' || w.state.bus.hand || w.focus !== w.state.bus)) found.push('a hand in the dough');
     return found;
   },
 
@@ -196,8 +187,8 @@ export const dough: Act<Dough> = {
 
   step(w, s, dt) {
     const { bus } = w.state;
-    // One hand: whoever takes somebody to the door has let go of the dough.
-    if (s.palm && (bus.phase !== 'board' || bus.hand)) s.palm = null;
+    // One hand: whoever takes somebody to the door, or goes inside, has let go of the dough.
+    if (s.palm && (bus.phase !== 'board' || bus.hand || w.focus !== bus)) s.palm = null;
     if (s.palm) {
       stepPalm(s.palm, dt);
       const rough = 1 - (givesAt(w.state.breath.phase) - AIR.hand.onExhale) / (1 - AIR.hand.onExhale);

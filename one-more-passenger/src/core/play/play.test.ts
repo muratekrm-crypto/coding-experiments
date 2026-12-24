@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game } from '../game.ts';
-import { record } from '../testing.ts';
+import { bookWith, record } from '../testing.ts';
 import { play } from './player.ts';
 import { SteadyHand, type Habits } from './steady.ts';
 
@@ -43,7 +43,8 @@ test('timing and nerve pay, on a small bus and on a large one', () => {
   }
   // Three evenings: what goes on at the stops is worth more on one than on another.
   const income = (habits: Partial<Habits>, parts: Record<string, number>): number => [5, 6, 7].reduce((sum, seed) => {
-    const game = Game.start(seed);
+    // Act I goes on for as long as it takes.
+    const game = Game.start(seed, bookWith({}));
     game.tamper((s) => ([s.parts, s.best] = [parts, 200]));
     play(game, new NoShopping(seed, habits), { most: 1500 });
     return sum + game.state.stats.earned;

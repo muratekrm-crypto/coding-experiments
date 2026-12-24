@@ -35,7 +35,8 @@ export class LetGo {
   /** What there is at a place of the engine's room. */
   over({ x, y }: Spot): Place {
     const { rear, roof } = this.stage.crowd.body;
-    if (x > 0 && x < 460 && y > -640 && y < -60) return 'cab';
+    const { k } = this.stage;
+    if (x > 0 && x < 460 / k && y > -640 / k && y < -60 / k) return 'cab';
     if (x > rear && x <= 0 && y > roof && y < -90) return 'wall';
     return y < -400 ? 'sky' : 'street';
   }

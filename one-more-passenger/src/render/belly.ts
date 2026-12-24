@@ -3,15 +3,15 @@ import { approach, Spring } from '../engine/spring.ts';
 import { paintBelly, type BellyArt } from './belly/art.ts';
 import { Balloon, FLIGHT } from './belly/balloon.ts';
 import { Bits } from './belly/bits.ts';
-import { BellyBody, VENTS, type Drive, type Press, type Spot } from './belly/body.ts';
+import { BellyBody, DOOR, VENTS, type Drive, type Press, type Spot } from './belly/body.ts';
 import { Cab } from './belly/cab.ts';
-import { Dress, PLATES, ROWS, type Fit } from './belly/dress.ts';
+import { Dress, PLATES, ROWS, type Fit, type Mouth } from './belly/dress.ts';
 import { CoarseBatch } from './belly/press.ts';
 import { clamp01, grown, hash, lerp, ramp, RING, SIZE, sizeFor, STRAPS } from './belly/shape.ts';
 import { BusView, type BusPose, type BusState } from './bus.ts';
 
-export { FLIGHT, sizeFor, SIZE, VENTS };
-export type { Press, Spot };
+export { DOOR, FLIGHT, RING, sizeFor, SIZE, VENTS };
+export type { Mouth, Press, Spot };
 
 /** Everything the belly reads, once a frame. Units are those of the bus, x = 0 is the joint of the cab and y = 0 the street. */
 export interface BellyPose {
@@ -36,8 +36,13 @@ export interface BellyPose {
   patches?: number;
   /** The mouth where everybody goes in. `open` 0 … 1 (default 1), `heat` = how sore its lips are, `glow` = the good moment. */
   door?: { open?: number; heat?: number; glow?: number };
-  /** The necks for the air, up to five, in the order of `VENTS`; null = there is none at this place yet. */
-  vents?: readonly ({ open: number; blow: number } | null)[];
+  /**
+   * The necks for the air, up to five, in the order of `VENTS`; null = there is none at this place yet. With `x` it stands on the roof at
+   * that part of the length, 0 = cab … 1 = rear, and can be moved. `call` 0..1: it wants to be used.
+   */
+  vents?: readonly ({ open: number; blow: number; x?: number; call?: number } | null)[];
+  /** Smaller mouths besides the door. `at` = place on the ring, `half` = half as wide as they open, in units. */
+  mouths?: readonly Mouth[];
   /** A hand in the dough. The same place and radius as for `CrowdFrame.knead`. */
   press?: Press | null;
 }
@@ -65,6 +70,7 @@ export interface BellyOpts {
 /** When a strap gives, by its number. Over 1: only in a burst. */
 const SNAP = [1.1, 1.1, 0.9, 0.97, 0.94, 1.1, 0.96, 0.985, 1.1] as const;
 const GRAVITY = 3000;
+const LACE = STRAPS.findIndex((t) => t.kind === 'corset');
 
 /**
  * From a hundred people on: a belly of patched rubber behind the same tiny cab.
@@ -106,7 +112,7 @@ export class BellyView {
   private readonly news: BellyNews[] = [];
   private readonly fit: Fit = {
     time: 0, strain: 0, ground: 0, distance: 0, driving: false, fresh: 0, patches: 0, door: { open: 1, heat: 0, glow: 0 },
-    open: new Float64Array(VENTS.length).fill(-1), blow: new Float64Array(VENTS.length), press: null, popped: new Uint8Array(ROWS),
+    open: new Float64Array(VENTS.length).fill(-1), blow: new Float64Array(VENTS.length), press: null, popped: new Uint8Array(ROWS), call: new Float64Array(VENTS.length), mouths: [],
     hat: { x: 0, y: 0, rot: 0, i: RING * 0.25, half: 310 },
   };
   private readonly drive: Drive = { size: 1.5, strain: 0 };
@@ -172,6 +178,9 @@ export class BellyView {
   /** Give cab and driver back to the `BusView`: Act I is on again. `split` or `settle` takes them back. */
   release(): void {
     this.cab.release();
+    this.bus.back.addChild(this.bus.partsBack);
+    this.bus.front.addChild(this.bus.partsFront);
+    for (const { node } of this.bus['bolted']) node.scale.set(1);
   }
   /** What has happened since the last call. */
   takeNews(): BellyNews[] {
@@ -253,6 +262,8 @@ export class BellyView {
 
   private reset(pose: BellyPose): void {
     this.cab.take();
+    this.back.addChild(this.bus.partsBack);
+    this.front.addChild(this.bus.partsFront);
     this.tell(pose);
     this.fit.popped.fill(0);
     this.body.shape.holds.fill(1);
@@ -274,7 +285,10 @@ export class BellyView {
       const n = pose.vents?.[v];
       fit.open[v] = n ? n.open : -1;
       fit.blow[v] = n ? n.blow : 0;
+      fit.call[v] = n?.call ?? 0;
+      if (n?.x !== undefined && this.body.shape.m.w > 0) this.body.necks[v] = this.body.roofAt(n.x) / RING;
     }
+    fit.mouths = pose.mouths ?? [];
   }
 
   /** It tears off. What held it together stays where it was. */
@@ -322,15 +336,14 @@ export class BellyView {
     const root = Math.sqrt(m.g);
     if (pose.state !== 'burst') {
       const full = build.fill;
-      const lace = STRAPS.findIndex((t) => t.kind === 'corset');
-      const laced = grown(build.size, STRAPS[lace]!.born) > 0.5;
+      const laced = grown(build.size, STRAPS[LACE]!.born) > 0.5;
       for (let r = 0; r < ROWS - 1; r++) {
         // Never two neighbours before all others: 3, 7, 1, 5 …
         const rank = ((r * 5 + 3) % 8) / 8;
         const at = 0.66 + 0.4 * rank;
         if (!fit.popped[r] && laced && s > at && full > 0.9) {
           fit.popped[r] = 1;
-          body.strap(lace, 0.07 + (0.86 * (r + 0.5)) / (ROWS - 1), p);
+          body.strap(LACE, 0.07 + (0.86 * (r + 0.5)) / (ROWS - 1), p);
           if (this.age > 0.05) {
             bits.fly('curl', p.x, p.y, r % 2 ? -0.4 : -2.7, 900 * root, m.g * 0.7);
             this.news.push({ what: 'lace', x: p.x, y: p.y });
@@ -442,7 +455,7 @@ export class BellyView {
     } else {
       const limp = body.build.fill < 0.35;
       dress.glass(over, fit);
-      dress.vents(over, fit);
+      dress.vents(over, fit, false);
       dress.skin(over, fit);
       dress.creases(over, fit);
       dress.sewn(over, fit, (k) => !PLATES[k]![1] && this.age >= this.dropAt(k));
@@ -454,6 +467,7 @@ export class BellyView {
         dress.band(over, fit);
       }
       dress.hat(over, fit, !limp);
+      dress.vents(over, fit, true);
       dress.door(over, fit);
       if (limp) dress.strings(over, fit, 9);
     }
@@ -511,6 +525,11 @@ export class BellyView {
     // What Act I has bolted to its cabin moves on with it.
     const old = this.bus['spots'];
     for (const [a, b] of [['roof.rear', 'top.rear'], ['roof.mid', 'hat'], ['roof.front', 'top.front'], ['rear.top', 'rear.top'], ['door.top', 'door.top'], ['door.bottom', 'door.bottom'], ['skirt.rear', 'hip.rear'], ['skirt.mid', 'hip.mid'], ['skirt.front', 'hip.front'], ['exhaust', 'plank.rear'], ['wheel.rear', 'plank.rear']] as const) Object.assign(old[a], spots[b]);
+    // The label of the corset hangs from its lace.
+    if (body.build.size > STRAPS[LACE]!.born) body.strap(LACE, 0.74, old['belly.mid']);
+    old['belly.mid'].angle = 0;
     this.cab.carry();
+    const k = Math.pow(m.g, 0.7);
+    for (const { anchor, node } of this.bus['bolted']) node.scale.set(/^(cab|bumper|whistle|wheel.front)/.test(anchor) ? 1 : k);
   }
 }

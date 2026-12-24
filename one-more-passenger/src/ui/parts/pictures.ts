@@ -1,5 +1,7 @@
 import { arc, ell, flipX, pathOf, poly, rrect, type Painter, type Pts } from '../../render/ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../../render/palette.ts';
+import { at, COAL, coin, DEEP, DEEP_RED, F, foot, GLASS, GOLD, hung, L, M, MINT, rod, shine, STRAW, string, TEA, TIN, within, WOOD } from './pens.ts';
+import { PICTURES2 } from './pictures2.ts';
 
 /**
  * The parts of the garage, drawn one by one. `hang`: as it hangs on its hook. The hook is the origin; the part fits into HANG.
@@ -27,39 +29,6 @@ export interface PartPicture {
   /** null: the bus or the hand themselves change, nothing is bolted on. */
   bolt: Bolt | null;
 }
-
-const L = 6.5;
-const M = 4.8;
-const F = 3.2;
-export const WOOD = mix(mix(SUNFLOWER, TOMATO, 0.5), INK, 0.2);
-const DEEP = mix(TURQUOISE, INK, 0.4);
-const MINT = mix(TURQUOISE, PAPER, 0.58);
-const TIN = mix(PAPER, TURQUOISE, 0.34);
-const DEEP_RED = mix(TOMATO, INK, 0.36);
-const GOLD = mix(SUNFLOWER, TOMATO, 0.3);
-const STRAW = mix(SUNFLOWER, PAPER, 0.45);
-const COAL = mix(INK, PINK, 0.2);
-const GLASS = mix(PAPER, TURQUOISE, 0.2);
-const TEA = mix(TOMATO, INK, 0.18);
-
-const within = (p: Painter, shape: Pts, draw: () => void): void => {
-  p.g.save();
-  p.g.clip(pathOf(shape));
-  draw();
-  p.g.restore();
-};
-/** A rod or rope with an ink edge. */
-const rod = (p: Painter, s: Pts, w: number, color: number, edge = L): void => void p.line(s, w + edge, { ends: [1, 1], uneven: 0.06 }).line(s, w - edge * 0.35, { ends: [1, 1], uneven: 0.06, color });
-/** The loop of string that holds a part on its hook, tied at the given places. */
-const string = (p: Painter, ...to: number[]): void => {
-  for (let i = 0; i < to.length; i += 2) p.line([0, 0, to[i]! * 0.55, to[i + 1]! * 0.42, to[i]!, to[i + 1]!], 3.6, { ends: [1, 1] });
-  p.line(arc(0, 1, 5, 6, 0, Math.PI * 2, 9), 3.2, { ends: [1, 1] });
-};
-const coin = (p: Painter, x: number, y: number, r: number, squash = 1): void => {
-  p.solid(ell(x, y, r, r * squash), SUNFLOWER, M - 0.6, { shade: 0.4, slip: 0.3 });
-  if (squash > 0.7) p.line(ell(x, y, r * 0.55, r * 0.55 * squash), 1.8, { closed: true, color: GOLD, press: 0 });
-};
-const shine = (p: Painter, s: Pts, w = F): void => void p.line(s, w, { color: PAPER, ends: [0.3, 0.3] });
 
 // ------------------------------------------------------------------------------------------------------------------------ body
 
@@ -478,22 +447,6 @@ const parcel = (p: Painter): void => {
 
 // ------------------------------------------------------------------------------------------------------------------------ the list
 
-/** Moves and scales what a picture draws. */
-const at = (x: number, y: number, s: number, draw: (p: Painter) => void, rot = 0) => (p: Painter): void => {
-  p.g.save();
-  p.g.translate(x, y);
-  p.g.rotate(rot);
-  p.g.scale(s, s);
-  draw(p);
-  p.g.restore();
-};
-const hung = (draw: (p: Painter) => void, ...to: number[]) => (p: Painter): void => {
-  string(p, ...to);
-  draw(p);
-};
-
-const foot = (p: Painter, x: number, y: number, h: number): void => rod(p, [x, y, x, y + h], 6, TIN, M);
-
 /** Pictures by id of the part. The ids are those of src/core/data; one that is missing here gets PARCEL. */
 export const PICTURES: Readonly<Record<string, PartPicture>> = {
   benches: {
@@ -605,6 +558,7 @@ export const PICTURES: Readonly<Record<string, PartPicture>> = {
     bolt: { anchor: 'skirt.mid', box: [40, -44, 250, 22], draw: (p) => { elbow(p, 74, TURQUOISE, 1); elbow(p, 150, SUNFLOWER, -1); elbow(p, 214, PINK, 1); } },
   },
   funnel: { hang: hung(funnel, -40, 38, 40, 36), bolt: { anchor: 'roof.rear', box: [-46, -96, 48, 14], draw: at(0, -96, 0.86, funnel) } },
+  ...PICTURES2,
 };
 
 export const PARCEL: PartPicture = { hang: hung(parcel, -26, 42, 26, 40), bolt: { box: [-44, -78, 46, 8], draw: at(0, -82, 0.74, parcel) } };

@@ -11,6 +11,9 @@ const EVERY = RING / NODES;
 /** Where the necks for the air are, as parts of the ring: over the door, rear shoulder, front shoulder, over the cab, under the tail. */
 export const VENTS = [0.066, 0.15, 0.352, 0.44, 0.934] as const;
 
+/** The door grows with the belly, though not as fast: power of `Measures.g`. Whoever stands before it is drawn larger by as much. */
+export const DOOR = 0.78;
+
 export interface Point {
   x: number;
   y: number;
@@ -61,6 +64,8 @@ export class BellyBody {
   readonly nx = new Float64Array(RING);
   readonly ny = new Float64Array(RING);
   readonly len = new Float64Array(RING + 1);
+  /** Where each neck sits, as part of the ring. Theirs to move: `VENTS` is only where they begin. */
+  readonly necks = Float64Array.from(VENTS);
   /** The cab: joint and how it leans. */
   readonly cab = { x: 0, y: -FLOOR, tilt: 0 };
   /** How far the last hard hits have shaken it, 0..1: for faces and buckles. */
@@ -246,7 +251,7 @@ export class BellyBody {
       for (let v = 0; v < VENTS.length; v++) {
         const blow = d.blow?.[v] ?? 0;
         if (blow <= 0) continue;
-        let e = Math.abs(i / RING - VENTS[v]!);
+        let e = Math.abs(i / RING - this.necks[v]!);
         if (e > 0.5) e = 1 - e;
         // The skin is sucked in round an open neck, and flutters.
         const pull = blow * smoothBump(e, 0.07) * m.h * (0.3 + 0.05 * Math.sin(this.time * 58 + i)) * w2;
@@ -433,7 +438,7 @@ export class BellyBody {
 
   /** The root of neck number v, `out` units along it, and the way it points. Under the tail there is no room: that one looks back. */
   vent(v: number, out: number, o: Spot): void {
-    const i = VENTS[v]! * RING;
+    const i = this.necks[v]! * RING;
     this.at(i, 0, o);
     const a = this.angle(i) - Math.PI / 2;
     // How far down it would look, from straight back.
@@ -449,7 +454,7 @@ export class BellyBody {
     const y = -300 * Math.pow(m.g, 0.42);
     let i = 0;
     while (i > -RING * 0.2 && shape.skin[((i + RING) % RING) * 2 + 1]! < y) i--;
-    return { i: i + RING, half: 62 * Math.pow(m.g, 0.62) };
+    return { i: i + RING, half: 62 * Math.pow(m.g, DOOR) };
   }
 }
 

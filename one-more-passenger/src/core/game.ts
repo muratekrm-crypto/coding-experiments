@@ -1,10 +1,11 @@
 import { Bus as EventBus } from '../engine/bus.ts';
 import { bellyOf, type Belly } from './acts/dough.ts';
 import { ACTS, SHOWN } from './acts/index.ts';
+import { insightOf, type Insight } from './acts/inside.ts';
 import { air, EXHALE, judge, stepBreath, type Moment } from './breath.ts';
 import type { BaseCommand, Command, Refusal } from './commands.ts';
 import type { GameEvent, GameEvents } from './events.ts';
-import { hangingOut, receiptOf, type Receipt } from './fares.ts';
+import { hangingOut, receiptOf, ridersOf, type Receipt } from './fares.ts';
 import { goalOf, type Goal } from './goals.ts';
 import type { Live } from './live.ts';
 import { newState } from './newgame.ts';
@@ -55,6 +56,8 @@ export class Game {
   private readonly watchers = new Set<(e: GameEvent) => void>();
   private readonly w: World;
   private telling = false;
+  /** Asked for many times between two steps, and not cheap. undefined = has to be worked out. */
+  private insight: Insight | null | undefined;
 
   private constructor(readonly book: Rulebook, state: GameState) {
     this.w = new World(book, state);
@@ -114,6 +117,7 @@ export class Game {
   }
 
   private tell(): void {
+    this.insight = undefined;
     const { outbox } = this.w;
     if (this.telling || outbox.length === 0) return;
     this.telling = true;
@@ -179,8 +183,10 @@ export class Game {
 
   /** What pulling away now would bring. */
   get worth(): Receipt {
-    const { riders } = this.w.focus;
-    return receiptOf(this.w, this.w.focus, riders.slice(0, riders.length - hangingOut(this.w.focus).length));
+    const bus = this.w.focus;
+    const riders = ridersOf(this.w, bus);
+    const fallen = hangingOut(bus, riders);
+    return receiptOf(this.w, bus, riders.slice(0, riders.length - fallen.length), fallen);
   }
   /** What is going on at this stop. Null at most of them. */
   get mood(): Glance | null {
@@ -189,6 +195,11 @@ export class Game {
   /** Act II: air, vents, the hand in the dough and the conductors. Null before it. */
   get belly(): Belly | null {
     return bellyOf(this.w);
+  }
+  /** Act III: the buses inside, who drives them, and what they are doing to each other. Null before it. */
+  get inside(): Insight | null {
+    if (this.insight === undefined) this.insight = insightOf(this.w);
+    return this.insight;
   }
   get mayPullAway(): boolean {
     return mayPullAway(this.w.focus);

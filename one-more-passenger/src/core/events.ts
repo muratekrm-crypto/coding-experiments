@@ -29,7 +29,14 @@ export type Antic =
   /** The wasp settles somewhere else, stings, is chased from its place, leaves for good. n = share of the chases. */
   | 'flies' | 'stings' | 'shooed' | 'out'
   /** A shove has come back. n = how good it was. */
-  | 'echo';
+  | 'echo'
+  // Act III
+  /** Somebody has lost something in the door (n = the how manieth); it is picked up (n = share of all); somebody trips over it. */
+  | 'drops' | 'found' | 'trips'
+  /** The cat lies down in another opening (n = its number), wakes, or purrs. n = share of the pot. */
+  | 'lies' | 'wakes' | 'purrs'
+  /** A perfect shove in the dark: somebody finds a match. */
+  | 'light';
 
 /** What happened, in order. `level` says on which bus: 0 is the one in the street. Payloads are for reading only. */
 export type BaseEvent =

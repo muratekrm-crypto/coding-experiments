@@ -1,3 +1,4 @@
+import { ACT2 } from '../../../core/data/act2.ts';
 import { MOODS, MY_STOP } from '../../../core/data/stops.ts';
 import { PicAtlas, type Pts } from '../../ink.ts';
 import { ell, Hand, lumps, plate, poly, quad, rrect } from '../kit.ts';
@@ -9,6 +10,7 @@ import { BUTTER, DEEP, INK, mix, MINT, PAPER, PINK, PLUM, SUNFLOWER, TOMATO, TUR
 const W = 5;
 const STORM = mix(mix(PAPER, INK, 0.45), TURQUOISE, 0.25);
 const GOLD = mix(SUNFLOWER, TOMATO, 0.12);
+const STONE = mix(PAPER, mix(PINK, SUNFLOWER, 0.5), 0.42);
 /** Colours of umbrellas. */
 export const CLOTHS = [[TOMATO, PAPER], [TURQUOISE, SUNFLOWER], [PINK, PLUM]] as const;
 
@@ -290,6 +292,81 @@ function people(add: Add): void {
 export const FIGURES = '0123456789.,KMB×+';
 export const FIGURE_WIDTH: Readonly<Record<string, number>> = { '1': 33, '.': 21, ',': 21, M: 66, K: 54, '×': 44, '+': 44 };
 
+/** The stops by the sea. */
+function beach(add: Add): void {
+  // Looks to the left; its middle is at the origin.
+  add('wasp', [-66, -50, 66, 54], (o) => {
+    const s = [-20, -30, 14, -34, 44, -16, 60, 8, 40, 26, 8, 28, -20, 18];
+    o.block(s, SUNFLOWER, { w: 5, shade: 0.5 });
+    o.within(s, () => {
+      for (const x of [-2, 18, 37]) o.flat([x, -40, x + 9, -40, x + 12, 0, x + 6, 34, x - 5, 34, x + 1, 0], INK);
+    });
+    o.edge(s, 5).line([56, 8, 66, 18], 5, [1, 0.2]);
+    o.block(ell(-32, -6, 23, 22), SUNFLOWER, { w: 5, shade: 0.4 });
+    for (const [x, y] of [[-42, -10], [-26, -12]] as const) o.block(ell(x, y, 9.5, 11), PAPER, { w: 3.6, shade: 0 }).flat(ell(x - 3, y + 2, 4), INK);
+    o.line([-52, -24, -35, -17], 5, [1, 1]).line([-32, -19, -17, -27], 5, [1, 1]);
+    o.line([-46, 7, -36, 4, -26, 8], 3.6, [1, 1]).line([-38, -27, -46, -46], 3.6, [1, 1]).line([-27, -28, -26, -48], 3.6, [1, 1]);
+    for (const x of [-10, 4, 18]) o.line([x, 24, x - 6, 38, x - 1, 48], 3.6, [1, 1]);
+  }, 1.3);
+  add('wing', [-14, -66, 62, 8], (o) => void o.block([0, 0, 0, 0, 14, -40, 40, -60, 56, -48, 44, -20], mix(PAPER, TURQUOISE, 0.18), { w: 4, shade: 0 }).line([10, -14, 36, -42], 2.6, [1, 0.5]));
+  add('jam', [-52, -40, 52, 26], (o) => {
+    o.block(quad(-46, -10, 92, 26), BUTTER, { w: 4.6, shade: 0.4 }).block(lumps(0, -10, 44, 11, 8, 4, 0.2), TOMATO, { w: 4, shade: 0 }).block(quad(-44, -34, 88, 22), BUTTER, { w: 4.6, shade: 0.3 });
+    o.block([18, -8, 30, -8, 28, 12, 22, 18, 17, 10], TOMATO, { w: 3.4, shade: 0 });
+  });
+  add('ouch', [-70, -70, 70, 70], (o) => {
+    const s: number[] = [];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      const k = i % 2 ? 1 : 0.55;
+      s.push(Math.cos(a) * 64 * k, Math.sin(a) * 64 * k);
+    }
+    o.block(poly(...s), TOMATO, { w: 5, shade: 0 }).text('AY!', 0, 14, 44, 84, PAPER, { shadow: 3 });
+  });
+  // The bridge. Its deck lies on the pillars; the origin is the middle of its lower edge.
+  add('deck', [-420, -176, 420, 22], (o) => {
+    o.block(quad(-404, -150, 808, 142), STONE, { w: 7, shade: 0.35 });
+    for (let r = 0; r < 3; r++) {
+      const y = -150 + r * 34;
+      if (r) o.line([-400, y, 400, y], 3.4, [1, 1]);
+      for (let i = 0; i < 10; i++) o.line([-380 + i * 84 + (r % 2) * 40, y, -380 + i * 84 + (r % 2) * 40, y + 34], 3.4, [1, 1]);
+    }
+    o.block(quad(-414, -170, 828, 24), BUTTER, { w: 6, shade: 0.3 });
+    const edge = quad(-410, -48, 820, 44);
+    o.block(edge, SUNFLOWER, { w: 6.5, shade: 0 });
+    o.within(edge, () => {
+      for (let i = -1; i < 14; i++) o.flat(poly(-410 + i * 62, -4, -380 + i * 62, -4, -350 + i * 62, -48, -380 + i * 62, -48), INK);
+    });
+    o.edge(edge, 6.5);
+  }, 0.9);
+  add('pillar', [-74, -560, 74, 12], (o) => {
+    o.block(poly(-52, -556, 52, -556, 60, 0, -60, 0), STONE, { w: 6.5, shade: 0.5 });
+    for (let r = 1; r < 11; r++) {
+      const y = -r * 50;
+      o.line([-58, y, 58, y], 3.4, [1, 1]).line([(r % 2 ? -14 : 20), y, (r % 2 ? -14 : 20), y + 50], 3.4, [1, 1]);
+    }
+  }, 0.8);
+  add('height', [-84, -84, 84, 84], (o) => {
+    o.block(ell(0, 0, 76, 76, 0, 20), TOMATO, { w: 6.5, shade: 0.3 }).block(ell(0, 0, 57, 57, 0, 20), PAPER, { w: 4.5, shade: 0 });
+    o.text('3,20', 0, 17, 52, 96, INK, {});
+    for (const s of [-1, 1]) o.flat(poly(-12, s * 30, 12, s * 30, 0, s * 44), INK);
+  });
+  add('bulb', [-24, -24, 24, 24], (o) => void o.block(ell(0, 0, 18), DEEP, { w: 5, shade: 0.3 }));
+  add('bulb_lit', [-40, -40, 40, 40], (o) => {
+    for (let i = 0; i < 8; i++) o.line([Math.cos(i * 0.785) * 26, Math.sin(i * 0.785) * 26, Math.cos(i * 0.785) * 36, Math.sin(i * 0.785) * 36], 4.4, [1, 0.4]);
+    o.block(ell(0, 0, 19), SUNFLOWER, { w: 5, shade: 0 }).flat(ell(-6, -7, 5, 4), PAPER);
+  });
+  // In the tunnel.
+  add('lantern', [-60, -30, 60, 96], (o) => {
+    o.line([0, -28, 0, 4], 7, [1, 1]).block([-30, 10, -18, 0, 18, 0, 30, 10], PLUM, { w: 5, shade: 0 }).block(ell(0, 38, 25, 32), SUNFLOWER, { w: 5, shade: 0 }).flat(ell(-8, 28, 6, 9), PAPER);
+    for (const x of [-10, 10]) o.line([x, 10, x * 1.2, 38, x, 68], 3.4, [1, 1]);
+    o.line([-25, 38, 25, 38], 3.4, [1, 1]).block(quad(-16, 66, 32, 12), PLUM, { w: 4.4, shade: 0 });
+  });
+  add('bat', [-52, -34, 52, 30], (o) => {
+    o.block([0, -14, 8, -28, 14, -10, 48, -22, 40, 8, 26, 0, 14, 16, 0, 8, -14, 16, -26, 0, -40, 8, -48, -22, -14, -10, -8, -28], PLUM, { w: 4, shade: 0 });
+    for (const s of [-1, 1]) o.flat(ell(s * 6, -4, 4, 5), PAPER).flat(ell(s * 6, -3, 2), INK);
+  });
+}
+
 function signs(add: Add): void {
   // The edges are pictures of their own: they lie under all figures of a number.
   for (const c of FIGURES) add(`d${c}`, [-6, -84, 72, 22], (o) => void o.p.text(c, 32, 0, 92, PAPER, { slip: 0 }));
@@ -313,8 +390,8 @@ function signs(add: Add): void {
     o.text(MY_STOP, 0, 6, 34, 170, INK, { font: 'Tabela Text' });
   });
   // The names, on a painted board that swings in; and on a plank below it what to do there.
-  const FIELD = [TOMATO, TURQUOISE, PINK, SUNFLOWER, TURQUOISE, SUNFLOWER, PLUM, PAPER, PINK] as const;
-  MOODS.filter((m) => m.name !== '').forEach((m, i) => {
+  const FIELD = [TOMATO, TURQUOISE, PINK, SUNFLOWER, TURQUOISE, SUNFLOWER, PLUM, PAPER, PINK, SUNFLOWER, TOMATO, PLUM] as const;
+  [...MOODS, ...ACT2.moods].filter((m) => m.name !== '').forEach((m, i) => {
     const color = FIELD[i % FIELD.length]!;
     const dark = color === TOMATO || color === TURQUOISE || color === PLUM;
     const wide = nameWidth(m);
@@ -343,6 +420,7 @@ export function paintMoods(at: PicAtlas<string>): void {
   money(add);
   thieves(add);
   hens(add);
+  beach(add);
   people(add);
   signs(add);
 }

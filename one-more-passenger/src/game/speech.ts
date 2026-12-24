@@ -1,11 +1,13 @@
 import { GUEST_BARKS, SAID } from '../core/data/stops.ts';
 import { FEEL } from '../core/data/feel.ts';
+import { AIR_TALK, DOUGH_BARKS, DOUGH_SAID, DOUGH_WHY_TIP, PFFT } from '../core/data/text2.ts';
 import { BARKS, DRIVER, HAGGLE, KIND_BARKS, NO, NOPE, SOLD, TIRED, WHY, WHY_TIP } from '../core/data/text.ts';
 import type { Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { Hud } from '../ui/index.ts';
 import type { Person } from './crowd.ts';
-import type { Stage } from './stage.ts';
+import { SCALE } from './camera.ts';
+import type { Spot, Stage } from './stage.ts';
 
 /** Lines in a shuffled order: nothing is said twice before everything has been said. */
 class Deck {
@@ -25,7 +27,9 @@ class Deck {
 
 type Level = 'easy' | 'tight' | 'alarm';
 /** What only they say, in the queue. */
-const OWN: Readonly<Record<string, readonly string[]>> = { ...KIND_BARKS, ...GUEST_BARKS };
+const OWN: Readonly<Record<string, readonly string[]>> = { ...KIND_BARKS, ...GUEST_BARKS, ...DOUGH_BARKS };
+const WHYS: Readonly<Record<string, readonly string[]>> = { ...WHY_TIP, ...DOUGH_WHY_TIP };
+const STOPS: Readonly<Record<string, { driver: readonly string[]; won: readonly string[]; missed: readonly string[] }>> = { ...SAID, ...DOUGH_SAID };
 
 /**
  * Who says what, and above all when not: a bubble is a small thing that happens now and then, never a wall of text. The driver speaks at
@@ -50,6 +54,7 @@ export class Speech {
 
   /** The prices have come down since the last part was sold. */
   private soft = false;
+  private windy = 0;
   /** What the seller has yet to say: they wait for the bus to stand still. */
   private offer: string | null = null;
 
@@ -71,6 +76,11 @@ export class Speech {
     return d.draw();
   }
 
+  /** The next of these lines, for somebody who has a bubble of their own. */
+  line(id: string, lines: readonly string[]): string {
+    return this.deck(id, lines);
+  }
+
   driver(text: string, o: { loud?: boolean; hold?: number } = {}): void {
     if (!text) return;
     this.words = text;
@@ -89,6 +99,40 @@ export class Speech {
     this.hud.say(text, s.x, s.y, { who: `p${p.id}`, head: b.a * 0.95 * this.stage.scale, lean: p.role === 'queue' ? -1 : 0, ...o });
     this.crowdRest = 4.5 + 4 * this.rng.next();
     this.said++;
+  }
+
+  /** Somebody aboard says something: whoever has a body and passes the test, or in the belly of Act II one of the many. */
+  private aboard(text: () => string, o: { loud?: boolean; hold?: number } = {}, test: (p: Person) => boolean = () => true): void {
+    const { dough } = this.stage;
+    if (dough.on) {
+      const at = dough.spot(0.25 + 0.6 * this.rng.next(), 0.35 + 0.5 * this.rng.next());
+      return this.many(text(), at, o);
+    }
+    const p = this.anyone((q) => q.role === 'aboard' && !q.entry && test(q));
+    if (p) this.speak(p, text(), o);
+  }
+  /** One of the many in the belly, near this place in its units. */
+  many(text: string, at: Spot, o: { loud?: boolean; hold?: number } = {}): void {
+    const { stage } = this;
+    const c = stage.dough.someone(at.x, at.y);
+    if (!c || !text) return;
+    const s = stage.dough.see(c);
+    this.hud.say(text, s.x, s.y - 0.15 * c.r * stage.camera.now.zoom, { who: `c${c.id % 7}`, head: c.r * SCALE * stage.camera.now.zoom, ...o });
+    this.crowdRest = 4.5 + 4 * this.rng.next();
+    this.said++;
+  }
+
+  /** After a pfffft: a small one, a big one, one that went by itself. */
+  pfft(size: number, mine: boolean, at: Spot, seconds: number): void {
+    const kind = mine ? (size > 0.42 ? 'big' : 'small') : 'alone';
+    if (this.quiet || this.rng.next() > { big: 0.8, small: 0.3, alone: 0.16 }[kind] || this.time - this.puffed < 4) return;
+    this.puffed = this.time;
+    this.hush(seconds + 2);
+    this.after(seconds * 0.8 + 0.1, () => this.many(this.deck(`pfft ${kind}`, PFFT[kind]), at, { hold: 1.4, loud: kind === 'big' && this.rng.next() < 0.3 }));
+  }
+  private puffed = -9;
+  wrongWay(): void {
+    this.driver(this.deck('wrong way', AIR_TALK.wrongWay), { hold: 1.7 });
   }
 
   private anyone(test: (p: Person) => boolean): Person | undefined {
@@ -124,7 +168,7 @@ export class Speech {
     if ('level' in e && e.level !== 0) return;
     if (this.quiet && e.type !== 'burst') return;
     const { bus } = this.game;
-    const here = bus.trip.mood === null ? null : SAID[bus.trip.mood as MoodId];
+    const here = bus.trip.mood === null ? null : STOPS[bus.trip.mood as MoodId] ?? null;
     switch (e.type) {
       case 'shoved': {
         if (e.shove.by !== 'you' || this.crowdRest > 0 || this.game.bus.scream !== null) return;
@@ -148,7 +192,7 @@ export class Speech {
         break;
       case 'burst': {
         this.later.length = 0;
-        const lines = WHY_TIP[e.cause.tip] ?? WHY[e.cause.reason];
+        const lines = WHYS[e.cause.tip] ?? WHY[e.cause.reason];
         const told = this.reasons.get(lines) ?? 0;
         this.reasons.set(lines, told + 1);
         const why = lines[told % lines.length]!;
@@ -171,10 +215,7 @@ export class Speech {
           const [id, lines] = own.length ? [`${bus.trip.mood} ${e.receipt.mood > 0}`, own] : ['away', DRIVER.away];
           this.after(0.5, () => this.driver(this.deck(id, lines), { hold: own.length ? 1.9 : 1.4 }));
         }
-        if (e.receipt.people > 8 && this.rng.next() < 0.45) this.after(0.9, () => {
-          const p = this.anyone((q) => q.role === 'aboard' && q.mood === 'paying');
-          if (p) this.speak(p, this.deck('paying', BARKS.paying), { hold: 1.3 });
-        });
+        if (e.receipt.people > 8 && this.rng.next() < 0.45) this.after(0.9, () => this.aboard(() => this.deck('paying', BARKS.paying), { hold: 1.3 }, (q) => q.mood === 'paying'));
         break;
       case 'haggled':
         // One line for each step down: they give in a little, and at the last one they say that it is the last.
@@ -241,19 +282,20 @@ export class Speech {
       this.level = level;
       if (up) this.driver(this.deck(level, DRIVER[level]), { hold: 1.7 });
     }
+    // Much air, and nobody presses: the driver has heard it.
+    const { belly } = this.game;
+    if (belly && belly.air > 0.13 && !belly.hand && this.driverRest <= 0 && (this.windy += dt) > 5) {
+      this.windy = -25;
+      return this.driver(this.deck('much', AIR_TALK.much), { hold: 1.8 });
+    }
     if (this.crowdRest > 0) return;
     const { phase, exhale } = this.game.breath;
     if (strain > 0.35 && phase > exhale && phase < exhale + 0.05 && this.rng.next() < 0.3) {
-      const p = this.anyone((q) => q.role === 'aboard' && !q.entry);
-      if (p) return this.speak(p, this.deck('exhale', BARKS.exhale), { hold: 1.2 });
+      return this.aboard(() => this.deck('exhale', BARKS.exhale), { hold: 1.2 });
     }
-    if (strain > 0.8) {
-      const p = this.anyone((q) => q.role === 'aboard' && !q.entry && q.bean.squeeze > 0.4);
-      if (p) return this.speak(p, this.deck('crushed', BARKS.crushed), { hold: 1.5 });
-    } else if (strain > 0.45) {
-      const p = this.anyone((q) => q.role === 'aboard' && !q.entry);
-      if (p) return this.speak(p, this.deck('squeezed', BARKS.squeezed), { hold: 1.7 });
-    } else {
+    if (strain > 0.8) this.aboard(() => this.deck('crushed', BARKS.crushed), { hold: 1.5 }, (q) => q.bean.squeeze > 0.4);
+    else if (strain > 0.45) this.aboard(() => this.deck('squeezed', BARKS.squeezed), { hold: 1.7 });
+    else {
       const p = this.anyone((q) => q.role === 'queue' && q !== this.stage.crowd.guest);
       const own = p && OWN[p.kind];
       if (p && own) return this.speak(p, this.rng.next() < 0.6 ? this.deck(p.kind, own) : this.deck('waiting', BARKS.waiting), { hold: 2 });

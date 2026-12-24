@@ -92,6 +92,15 @@ function fillHooks(w: World, wanted: readonly PartDef[]): void {
   }
 }
 
+/** An act begins. Nobody shops for shoehorns with a thousand people waiting: the mechanic bolts on what is left of the old wall, and clears it. */
+export function clearWall(w: World): void {
+  const { state } = w;
+  const parts = w.acts.slice(0, -1).flatMap((act) => act.content.parts).filter((p) => !p.more && ownedOf(w, p) < levelsOf(p));
+  for (const part of parts) state.parts[part.id] = levelsOf(part);
+  state.hooks.fill(null);
+  w.emit({ type: 'gifts', parts: parts.map((p) => p.id) });
+}
+
 export function buy(w: World, id: string): Refusal | null {
   const { state } = w;
   const part = w.book.parts.get(id);

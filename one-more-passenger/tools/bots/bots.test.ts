@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ACT1 } from '../../src/core/data/act1.ts';
 import { ACT2 } from '../../src/core/data/act2.ts';
+import { ACT3 } from '../../src/core/data/act3.ts';
 import { plain, run, type Run } from './run.ts';
 import { median, summarise } from './summary.ts';
 
@@ -64,7 +65,7 @@ test('the same seed gives the same game', () => {
 });
 
 test('at most a fifth of the parts are plain percentages', () => {
-  for (const { parts } of [ACT1, ACT2]) {
+  for (const { parts } of [ACT1, ACT2, ACT3]) {
     const dull = parts.filter((p) => plain(p.effects));
     assert.ok(dull.length <= parts.length / 5, dull.map((p) => p.id).join());
   }

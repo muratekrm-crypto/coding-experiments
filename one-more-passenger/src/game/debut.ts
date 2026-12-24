@@ -1,5 +1,6 @@
 import { DEBUT } from '../core/data/text.ts';
-import type { Game, GameEvent } from '../core/index.ts';
+import { DOUGH_DEBUT } from '../core/data/text2.ts';
+import type { DoughKindId, Game, GameEvent } from '../core/index.ts';
 import type { Kind, Mood } from '../render/people.ts';
 import { LANE } from '../render/scene.ts';
 import type { Bean } from '../squeeze/index.ts';
@@ -34,6 +35,10 @@ interface Cast {
   readonly ear: number;
 }
 
+type Star = Kind | DoughKindId;
+/** Groups are bundles of ordinary people: what they are together counts. */
+const starOf = (p: Person): Star => (p.gang && p.gang.kind !== 'bundle' ? p.gang.kind : p.kind);
+
 interface Entrance {
   /** Where they wait for their moment, seen from their place in the line. */
   from: { x: number; y: number };
@@ -53,10 +58,91 @@ const walks = (c: Cast, pace: number, past = 0): boolean => {
   return Math.abs(c.b.x - c.place - past) < 26;
 };
 const falls = (c: Cast): boolean => c.b.grounded && c.t > 0.1;
+const NOTES: Readonly<Record<string, string>> = { ...DEBUT, ...DOUGH_DEBUT };
 const dustAt = (c: Cast, angle: number, power: number, dx = 0): void => c.stage.fx.dust((c.b.x + dx) * SCALE + JOINT, LANE + 2, angle, power);
 
 /** One for each kind: a second or so that says who this is and what they will do to the bus. */
-const ENTRANCES: Partial<Record<Kind, Entrance>> = {
+const ENTRANCES: Partial<Record<Star, Entrance>> = {
+  // Four of them, one basket, and one who is already tired.
+  family: {
+    from: { x: -720, y: 0 }, own: 'paying', others: 'paying',
+    begin: (c) => void c.sound.play('boards', { group: 'family', x: c.ear }),
+    step(c) {
+      const n = Math.floor(c.t / 0.3);
+      if (c.b.grounded && c.once(`hop${n}`)) c.stage.crowd.world.kick(c.b.id, 60, -260, n % 2 ? 0.7 : -0.7);
+      return walks(c, 540);
+    },
+    arrived: (c) => void c.sound.play('giggle', { who: 'cocuk', x: c.ear }),
+  },
+  // At the double, in step, and they do not brake in time.
+  team: {
+    from: { x: -1150, y: 0 }, own: 'hold', others: 'shocked',
+    begin: (c) => void c.sound.play('boards', { group: 'team', x: c.ear }),
+    step(c) {
+      if (c.since('there') < 0) {
+        const n = Math.floor(c.t / 0.17);
+        if (c.once(`step${n}`)) {
+          c.stage.rig.sag.kick(24);
+          c.stage.shake.add(0.04);
+          dustAt(c, Math.PI + 0.2, 0.9, -40);
+        }
+        if (!walks(c, 1150, 46)) return false;
+        c.once('there');
+        c.b.tilt = 0.22;
+        c.hop(380);
+        c.stage.shake.add(0.3);
+        c.stage.rig.tilt.kick(-0.1);
+        c.sound.play('landing', { size: 1.4, x: c.ear, who: 'usta' });
+      }
+      walks(c, 260);
+      return c.since('there') > 0.35;
+    },
+    show(c) {
+      if (c.since('there') < 0) c.stage.fx.speedLines(c.b.x * SCALE + JOINT - 220, c.b.y * SCALE + LANE, 300, 220, Math.PI, 0.6);
+    },
+  },
+  // They have been dancing since Tuesday.
+  party: {
+    from: { x: -760, y: 0 }, own: 'paying', others: 'paying',
+    begin: (c) => void c.sound.play('boards', { group: 'wedding', x: c.ear }),
+    step(c) {
+      const there = walks(c, 470);
+      const n = Math.floor(c.t / 0.33);
+      if (c.once(`hop${n}`)) {
+        c.stage.crowd.world.kick(c.b.id, 0, -190, n % 2 ? 1.1 : -1.1);
+        if (n % 2 === 0) c.hop(210);
+      }
+      return there && c.t > 1.3;
+    },
+    show(c) {
+      const n = Math.floor(c.t / 0.2);
+      if (c.once(`rice${n}`)) c.stage.fx.sparkle(c.stage.seeStreet(c.b.x + 40 * Math.sin(n * 2.4), 0).x, c.stage.seeStreet(0, c.b.y - c.b.a).y, 60);
+    },
+    arrived: (c) => c.stage.fx.confetti(46),
+  },
+  // Forty abreast. One hears them a street away, and the street gives.
+  brass: {
+    from: { x: -900, y: 0 }, own: 'hold', others: 'paying',
+    begin: (c) => void c.sound.play('boards', { group: 'brass', x: c.ear }),
+    step(c) {
+      const there = walks(c, 480);
+      const n = Math.floor(c.t / 0.42);
+      if (c.once(`step${n}`)) {
+        c.stage.crowd.world.kick(c.b.id, 0, -150, n % 2 ? 0.5 : -0.5);
+        c.stage.shake.add(0.12);
+        c.stage.rig.sag.kick(60);
+        c.hop(160);
+        c.sound.play('thud', { force: 0.4, size: 1.7, x: c.ear, oof: false, gain: -4 });
+      }
+      return there && c.t > 1.7;
+    },
+    show(c) {
+      const n = Math.floor(c.t / 0.14);
+      if (!c.once(`n${n}`)) return;
+      const { x, y, a } = c.b;
+      c.stage.fx.note((x + a * 0.8 * Math.sin(n * 2.4)) * SCALE + JOINT, (y - a * 1.1) * SCALE + LANE, 0.9 + 0.3 * (n % 2));
+    },
+  },
   // Late, of course: runs past the place, and slides back.
   student: {
     from: { x: -980, y: 0 }, own: 'flying', others: null,
@@ -212,12 +298,12 @@ const NOTE = [3.6, 7.5] as const;
  */
 export class Debut {
   /** The kind that is due. */
-  private kind: Kind | null = null;
+  private kind: Star | null = null;
   private act: Entrance | null = null;
   private cast: Cast | null = null;
   private on = false;
   private times = new Map<string, number>();
-  private line: { kind: Kind; who: Person; age: number; x?: number; to?: { x: number; y: number } } | null = null;
+  private line: { kind: Star; who: Person; age: number; x?: number; to?: { x: number; y: number } } | null = null;
   private time = 0;
   /** Entrances so far: for tests. */
   played = 0;
@@ -242,7 +328,7 @@ export class Debut {
   note(e: GameEvent): void {
     if (e.type === 'news' && e.what === 'kind') {
       this.finish();
-      this.kind = e.id as Kind;
+      this.kind = e.id as Star;
     } else if ('level' in e && e.level !== 0) return;
     else if (e.type === 'phase' && (e.phase === 'pull' || e.phase === 'burst')) {
       this.finish();
@@ -255,6 +341,7 @@ export class Debut {
   private wipe(): void {
     this.hud.chalk.wipe('debut');
     this.hud.chalk.wipe('about');
+    this.hud.chalk.wipe('about2');
   }
   private finish(): void {
     const { crowd } = this.stage;
@@ -272,9 +359,9 @@ export class Debut {
   private engage(): boolean {
     const { stage } = this;
     const { crowd } = stage;
-    const who = [...crowd.people.values()].find((p) => p.role === 'queue' && p.kind === this.kind && p !== crowd.guest);
+    const who = [...crowd.people.values()].find((p) => p.role === 'queue' && starOf(p) === this.kind && p !== crowd.guest);
     if (!who) return false;
-    const act = ENTRANCES[who.kind];
+    const act = ENTRANCES[starOf(who)];
     if (!act) {
       this.kind = null;
       return false;
@@ -364,7 +451,7 @@ export class Debut {
 
   private label(who: Person): void {
     if (this.line?.who === who) return;
-    this.line = { kind: who.kind, who, age: 0 };
+    this.line = { kind: starOf(who), who, age: 0 };
   }
 
   /** With every picture. `free` = nobody else writes on the road. */
@@ -385,15 +472,23 @@ export class Debut {
     const v = stage.app.visible;
     const foot = v.y + v.height;
     // Beside their feet, or under them; never under the board.
-    const about = DEBUT[n.kind as keyof typeof DEBUT];
+    const about = NOTES[n.kind] ?? '';
     if (n.x === undefined) {
       const feet = stage.seeStreet(n.who.place, 0).x;
       const most = Math.min(hud.shelf.rect.x, v.x + v.width) - 30 * s - widthOf(about, 28 * s, 'Tabela Display');
       n.x = Math.max(v.x + 30 * s, Math.min(most, feet + 104 * s));
       n.to = n.x > feet + 60 * s ? { x: feet + 14 * s, y: stage.seeStreet(0, 8).y } : undefined;
     }
-    hud.chalk.write('debut', game.book.kinds.get(n.kind)!.name, n.x, foot - 56 * s, { size: 42 * s, align: 'left', rot: -0.012, to: n.to, bow: 0.3 });
-    hud.chalk.write('about', about, n.x + 2 * s, foot - 17 * s, { size: 28 * s, align: 'left', rot: -0.012 });
+    // What does not fit beside the board goes on two lines, broken after a full stop if there is one.
+    const room = Math.min(hud.shelf.rect.x, v.x + v.width) - 26 * s - n.x;
+    const wide = widthOf(about, 28 * s, 'Tabela Display') > room;
+    const stop = wide ? about.indexOf('. ') + 1 || about.lastIndexOf(' ', about.length / 2 + 4) : about.length;
+    const [first, rest] = [about.slice(0, stop), about.slice(stop).trim()];
+    const size = wide ? Math.min(26 * s, (26 * s * room) / Math.max(widthOf(first, 26 * s, 'Tabela Display'), widthOf(rest, 26 * s, 'Tabela Display'))) : 28 * s;
+    const lift = wide ? 25 * s : 0;
+    hud.chalk.write('debut', game.book.kinds.get(n.kind)!.name, n.x, foot - 56 * s - lift, { size: 42 * s, align: 'left', rot: -0.012, to: n.to, bow: 0.3 });
+    if (rest) hud.chalk.write('about2', rest, n.x + 2 * s, foot - 14 * s, { size, align: 'left', rot: -0.012 });
+    hud.chalk.write('about', first, n.x + 2 * s, foot - 17 * s - lift, { size, align: 'left', rot: -0.012 });
   }
 
   state(): Record<string, unknown> {

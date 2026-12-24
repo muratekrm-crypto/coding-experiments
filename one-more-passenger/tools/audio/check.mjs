@@ -46,7 +46,7 @@ try {
   range(['hover', 'step', 'patter'], -30, -24);
   // Act II: the joke in front, the hand's own work next, everybody else behind.
   range(['pfft', 'patch', 'knead', 'vent'], -19, -12.5);
-  range(['bubble', 'pocket', 'heft', 'shout', 'wobble', 'boards', 'rubber', 'slosh', 'whistle'], -24, -18);
+  range(['bubble', 'pocket', 'heft', 'shout', 'wobble', 'boards', 'rubber', 'slosh', 'whistle', 'organ'], -24, -18);
   range(['leak'], -28, -22);
 
   // From inside the bus: all of it still there, all of it further away, and the treble gone.

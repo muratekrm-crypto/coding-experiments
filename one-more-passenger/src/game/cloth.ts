@@ -1,13 +1,15 @@
 import { AFTER } from '../core/data/text.ts';
+import { DOUGH_AFTER } from '../core/data/text2.ts';
 import { Spring } from '../engine/spring.ts';
 import { ell, InkBatch, PicAtlas, poly, type Painter } from '../render/ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { Texture } from 'pixi.js';
 
-export type Writing = 'hundred' | 'road';
+/** The first two belong to Act I, the others to Act II. */
+export type Writing = 'hundred' | 'road' | 'thousands' | 'inside';
 
 const PIXELS = 1.4;
-const SIZE: Record<Writing, readonly [number, number]> = { hundred: [450, 168], road: [660, 138] };
+const SIZE: Record<Writing, readonly [number, number]> = { hundred: [450, 168], road: [660, 138], thousands: [560, 168], inside: [700, 138] };
 /** Room round the cloth for the fringe and the ink. */
 const EDGE = 34;
 
@@ -35,13 +37,15 @@ function paint(p: Painter, id: Writing): void {
   // The hem with its stitches.
   for (const y of [14, h - 14]) for (let x = x0 + 20; x < x1 - 24; x += 19) p.line([x, y, x + 10, y], 3.2, { color: PAPER, ends: [1, 1] });
   for (const x of [x0 + 13, x1 - 13]) for (let y = 22; y < h - 24; y += 19) p.line([x, y, x, y + 10], 3.2, { color: PAPER, ends: [1, 1] });
-  if (id === 'hundred') {
-    p.text('100', 0, 116, 122, PAPER, { shadow: 7, outline: 4, slip: 0.5 });
+  if (id === 'hundred' || id === 'thousands') {
+    const far = id === 'hundred' ? 0 : 56;
+    p.text(id === 'hundred' ? '100' : '2,000', 0, 116, 122, PAPER, { shadow: 7, outline: 4, slip: 0.5 });
     p.text(AFTER.cloth, 0, 149, 32, SUNFLOWER, { shadow: 3 });
-    for (const s of [-1, 1]) for (const [x, y, r, t] of [[168, 62, 25, 0.2], [184, 118, 14, -0.3], [136, 112, 10, 0.5]] as const) p.solid(star(s * x, y, r, s * t), r > 20 ? TOMATO : SUNFLOWER, 4, { shade: 0.4, slip: 0.4 });
+    for (const s of [-1, 1]) for (const [x, y, r, t] of [[168, 62, 25, 0.2], [184, 118, 14, -0.3], [136, 112, 10, 0.5]] as const) p.solid(star(s * (x + far), y, r, s * t), r > 20 ? TOMATO : SUNFLOWER, 4, { shade: 0.4, slip: 0.4 });
   } else {
-    p.text(AFTER.name, 0, 76, 63, PAPER, { shadow: 6, outline: 3, slip: 0.5 });
-    p.text(AFTER.note, 0, 112, 29, mix(SUNFLOWER, PAPER, 0.35), { font: 'Tabela Text' });
+    const words = id === 'road' ? AFTER : DOUGH_AFTER;
+    p.text(words.name, 0, 76, id === 'road' ? 63 : 50, PAPER, { shadow: 6, outline: 3, slip: 0.5 });
+    p.text(words.note, 0, 112, 29, mix(SUNFLOWER, PAPER, 0.35), { font: 'Tabela Text' });
   }
   for (const x of [x0 + 16, x1 - 16]) p.blot(ell(x, 12, 6)).fill(ell(x, 12, 3), PAPER, { slip: 0, under: null });
   p.flecks(x0, 0, w, h, 0.8);
@@ -62,11 +66,11 @@ export class Cloth {
   private time = 0;
 
   constructor() {
-    for (const id of ['hundred', 'road'] as const) {
+    for (const id of ['hundred', 'road', 'thousands', 'inside'] as const) {
       const [w, h] = SIZE[id];
       this.atlas.add(id, [-w / 2 - 12, -10, w / 2 + 12, h + EDGE], (p) => paint(p, id));
     }
-    const texture = Texture.from(this.atlas.print(1024, PIXELS));
+    const texture = Texture.from(this.atlas.print(2048, PIXELS));
     texture.source.autoGenerateMipmaps = true;
     this.batch = new InkBatch(texture.source, 'cloth');
     this.batch.boil = 0.4;

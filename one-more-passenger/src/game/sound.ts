@@ -1,6 +1,6 @@
 import { AudioEngine } from '../audio/engine.ts';
-import { Music, type Scene } from '../audio/music/index.ts';
-import { Sfx, type Squeeze } from '../audio/sfx/index.ts';
+import { ACT_1, ACT_2, Music, type Scene } from '../audio/music/index.ts';
+import { Sfx, type GroupKind, type Squeeze } from '../audio/sfx/index.ts';
 import type { SpeakerId } from '../audio/sfx/voice.ts';
 import type { Game, GameEvent } from '../core/index.ts';
 import type { Kind } from '../render/people.ts';
@@ -11,6 +11,9 @@ type SfxName = { [K in keyof Sfx]: Sfx[K] extends (p: never) => unknown ? K : ne
 
 const VOICE: Partial<Record<Kind, SpeakerId>> = { auntie: 'teyze', wrestler: 'usta', student: 'genc', baker: 'usta', sleeper: 'dede', musician: 'abi', balloons: 'abla' };
 const clamp = (x: number, a = 0, b = 1): number => (x < a ? a : x > b ? b : x);
+
+/** Bundles that one hears coming in. */
+const GROUPS: Readonly<Record<string, GroupKind>> = { family: 'family', team: 'team', party: 'wedding', brass: 'brass' };
 
 /**
  * Everything that is heard. It listens to the core for what happens and reads its state for what goes on; places come from the stage.
@@ -31,7 +34,10 @@ export class Sound {
   private lastHit = 0;
   private time = 0;
   private steps = 0;
+  private boarded = -9;
   private paused = false;
+  /** What the band plays. */
+  song = ACT_1;
 
   constructor(private readonly stage: Stage, private game: Game, settings: Settings, seed = 1) {
     this.audio = new AudioEngine({ seed }).listen();
@@ -47,6 +53,8 @@ export class Sound {
     this.shriek = null;
     this.sfx.silence(0.15);
     this.music.streak(0);
+    const song = game.belly ? ACT_2 : ACT_1;
+    if (song !== this.song) this.music.play((this.song = song));
   }
 
   /** Where the knobs stand at first is where it was mixed. Above that there is a little more for quiet loudspeakers. */
@@ -111,13 +119,18 @@ export class Sound {
         if (shove.grade === 'dull') {
           const who = VOICE[shove.parties[0]?.kind as Kind];
           this.play('thud', { force: 0.35 + 0.65 * fill, size, x, who, oof: shove.parties[0]?.kind !== 'cat', gain: you ? 0 : -5 });
-          this.play('ripple', { x: x + 80, force: 0.3 + 0.7 * fill, count: 3 + 5 * fill, toX: x + 500 * stage.camera.now.zoom });
+          this.play('ripple', { x: x + 80, force: 0.3 + 0.7 * fill, count: 3 + 5 * fill, toX: x + 500 * stage.zoom });
           if (strain > 0.5) this.play('stretch', { strain, x: this.belly });
         } else {
           this.play('pop', { grade: shove.grade, streak: shove.streak, size, x, gain: you ? 0 : -5 });
-          this.play('ripple', { x: x + 80, force: 0.1 + 0.4 * fill, count: 2 + 3 * fill, toX: x + 360 * stage.camera.now.zoom, delay: 0.03 });
+          this.play('ripple', { x: x + 80, force: 0.1 + 0.4 * fill, count: 2 + 3 * fill, toX: x + 360 * stage.zoom, delay: 0.03 });
           if (shove.grade === 'perfect' && shove.streak >= 2) this.play('applause', { people: Math.min(30, 2 + shove.streak * 2), time: 0.5 + 0.06 * Math.min(8, shove.streak), x: x + 220, delay: 0.09, gain: -3 });
           if (shove.applause > 0) this.play('coin', { step: 4 + (shove.streak % 8), value: clamp(shove.applause / 30), x: x + 260, delay: 0.16, gain: -4 });
+        }
+        const group = shove.parties.map((p) => GROUPS[p.kind]).find((g) => g);
+        if (group && this.steps - this.boarded > 2) {
+          this.boarded = this.steps;
+          this.play('boards', { group, x, delay: 0.06, gain: you ? 0 : -4 });
         }
         if (shove.parties.length > 1) this.play('patter', { count: shove.parties.length, time: 0.25, x: x - 200, toX: x });
         if (this.steps++ % 3 === 0 && fill > 0.3) this.play('creak', { strain: fill * 0.8, x: this.belly, delay: 0.08 });

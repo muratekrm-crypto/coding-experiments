@@ -108,8 +108,8 @@ const cue = (w: World, bus: Bus, what: Cue, own: Own, party?: Party): void =>
 
 export const RULES: Rules<Exclude<Effect, ActEffect | MoodEffect>> = {
   mod: {
-    numbers(e, own, t, bus) {
-      if (e.with !== undefined && !bus.riders.some((p) => p.kind === e.with)) return;
+    numbers(e, own, t) {
+      if (e.with !== undefined && !t.aboard.has(e.with)) return;
       const n = Math.min(own.n, e.most ?? own.n);
       if (e.add !== undefined) t.add(e.stat, e.add * n);
       if (e.times !== undefined) t.times(e.stat, e.times ** n);

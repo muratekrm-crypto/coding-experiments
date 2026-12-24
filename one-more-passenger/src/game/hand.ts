@@ -17,7 +17,7 @@ type Mode =
   | 'follow';
 
 /** What lies under a free hand, for its shape. */
-export type Over = 'cord' | 'part' | 'pause' | 'thing' | 'shoo' | null;
+export type Over = 'cord' | 'part' | 'pause' | 'thing' | 'shoo' | 'vent' | null;
 
 const FORCE = 2.6;
 const RADIUS = 30;
@@ -46,6 +46,8 @@ export class Hand {
   onRefusal: (why: Refusal) => void = () => {};
   /** Somebody was let go at this place of the room, and not into an opening. */
   onDrop: (who: Person, at: Spot) => void = () => {};
+  /** Where the hand is while it has the dough, or a neck, instead of a passenger; null = neither. */
+  elsewhere: () => HandPose | null = () => null;
   /** They are pressed for ever: at first, after a while, and when they have gone in by themselves. */
   onTired: (who: Person, step: 0 | 1 | 2) => void = () => {};
   private readonly push: Pusher;
@@ -138,7 +140,7 @@ export class Hand {
       const who = stage.crowd.pick(p.x, p.y, 26, at ? undefined : game.mood?.guest);
       if (who && who !== stage.crowd.guest && who.role === 'queue') person = who.id;
       else if (at) opening = at;
-      else if (p.x > NOSE) return false;
+      else if (p.x > NOSE / stage.k || (stage.dough.on && stage.dough.place(p.x, p.y, 0.03))) return false;
       else {
         opening = this.nearest(p);
         this.blind = p.x > stage.crowd.body.rear;
@@ -194,7 +196,9 @@ export class Hand {
       const along = Math.abs((x - o.cx) * -o.ny + (y - o.cy) * o.nx);
       const out = (x - o.cx) * o.nx + (y - o.cy) * o.ny;
       const own = o.id === this.hole && this.who ? 0.75 : 1;
-      const d = Math.hypot(along / (Math.max(70, o.gap * 0.85) * reach), (out < 0 ? out * 0.55 : out) / (150 * reach)) * own;
+      // What is behind the lips is dough, and belongs to the other hand.
+      const deep = this.stage.dough.on && !this.who ? 2.2 : 0.55;
+      const d = Math.hypot(along / (Math.max(70, o.gap * 0.85) * reach), (out < 0 ? out * deep : out) / (150 * reach)) * own;
       if (d < least) {
         least = d;
         best = o.id;
@@ -401,6 +405,8 @@ export class Hand {
     const size = Math.max(0.7, stage.scale) * 0.82;
     // Without a mouse it waits behind the next one in line.
     const rests = this.idle > 60 || !this.seen;
+    const other = this.points ? null : this.elsewhere();
+    if (other) return other;
     if (rests && this.points) return { x: 300, y: 1500, gesture: 'point', angle: -0.95, scale: SMALL };
     if (rests) {
       const o = this.opening();
@@ -411,7 +417,7 @@ export class Hand {
     // It points from below, so that the arm does not lie on the words.
     if (this.points) return { x, y, gesture: 'point', angle: -0.95, scale: SMALL };
     if (this.pulls) return { x, y, gesture: 'pull', angle: -0.5, scale: size };
-    if (this.over === 'cord') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
+    if (this.over === 'cord' || this.over === 'vent') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
     // Small, and from under the part: neither its picture nor its price lies under the hand.
     if (this.over === 'part') return { x, y: Math.max(y, stage.app.visible.y + stage.app.visible.height - 22), gesture: 'point', angle: -1.3, scale: SMALL };
     // Off with you!
@@ -449,7 +455,7 @@ export class Hand {
   get rest(): Spot {
     const { stage } = this;
     const v = stage.app.visible;
-    return { x: v.x + 66, y: Math.min(v.y + v.height - 200, stage.seeStreet(0, -318).y) };
+    return { x: v.x + 66, y: Math.min(v.y + v.height - 200, stage.seeStreet(0, stage.dough.on ? -520 : -318).y) };
   }
 
   /** While the first hand presses, the second one takes the next in line by the back, and in they go together. */

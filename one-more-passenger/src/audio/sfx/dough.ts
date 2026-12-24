@@ -246,6 +246,16 @@ export function heft(r: Rng): Buf {
   return finish(warm(out, 1.3) as Buf, sr);
 }
 
+/** One pipe of an organ that has lived on a roof: it coughs, speaks, and runs out of wind. At the tonic; `rate` makes it larger or smaller. */
+export function pipe(r: Rng): Buf {
+  const d = 1.25, out = seconds(d + 0.05), n = new Noise(r), f = 293.66, wind = r.range(5.2, 6.4);
+  const env = hump(0.035, d, 0.4), pitch = (k: number) => (t: number): number => f * k * semis(-0.9 * Math.exp(-t / 0.03) - 0.5 * smooth(d - 0.45, d, t) + 0.07 * Math.sin(TAU * wind * t));
+  for (const [k, a] of [[1, 0.5], [2, 0.34], [3, 0.16], [4, 0.17], [6, 0.07]] as const) addTone(out, 0, d, pitch(k), (t) => a * env(t) * (1 + 0.12 * Math.sin(TAU * wind * t)));
+  addNoise(out, n, 0, 0.09, () => f * 5, 2.4, (t) => 0.4 * Math.exp(-t / 0.022));
+  addNoise(out, n, 0, d, () => f * 3, 1.4, (t) => 0.035 * env(t));
+  return finish(lowpass(out, 3800) as Buf);
+}
+
 const BLOWS: readonly (readonly (readonly [number, number, number])[])[] = [
   // [from, seconds, semitones it bends to]
   [[0, 0.11, 1], [0.17, 0.3, 0.5]],

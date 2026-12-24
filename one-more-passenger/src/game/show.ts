@@ -36,6 +36,8 @@ const HEADS = 26;
 export class Show {
   private readonly rng: Rng;
   private mishaps: number[] = [];
+  /** Of the hands that pass coins on: those in the dough, by number. */
+  private cells: number[] = [];
   private readonly path = new Float32Array((HEADS + 1) * 2);
   private chain: Person[] = [];
   private paying = false;
@@ -86,6 +88,22 @@ export class Show {
     if (off) this.bolts.push(off);
   }
 
+  /** Thrown on in passing: it was on the house. */
+  gift(id: string): void {
+    const { stage, hud } = this;
+    this.bolt(id);
+    const slot = this.game.book.parts.get(id)?.slot ?? 'belly.mid';
+    const s = hud.bolted.spot(stage.rig.bus, id, slot);
+    if (!s) return;
+    const l = stage.onBus(s.x, s.y);
+    const at = stage.toScreen(l.x, l.y);
+    stage.fx.pop(l.x, l.y, 'good', { angle: -Math.PI / 2 });
+    stage.fx.sparkle(at.x, at.y, 60);
+    stage.rig.sag.kick(60);
+    this.sound.play('rivet', { x: at.x, gain: -3 });
+    this.sound.play('press', { x: at.x, gain: 2 });
+  }
+
   after(seconds: number, fn: () => void): void {
     this.later.push({ at: this.time + seconds, fn });
   }
@@ -112,6 +130,7 @@ export class Show {
     rig.sag.kick(120 * (0.4 + Math.max(0, -o.ny) + rough * f));
     rig.tilt.kick(0.16 * (0.5 + 1.6 * rough) * (0.5 + f));
     crowd.world.impulse(x, y, 260 + 260 * f, (150 + 330 * rough) * (0.4 + f), 0);
+    this.stage.dough.shove(hole, weight * (0.5 + 0.9 * rough + 0.3 * f));
     crowd.acting.happen(crowd.inside, x, y, 150 + 430 * rough * f + 90 * f, rough > 0.5 ? 'shocked' : 'squeezed', 0.3 + 0.5 * rough);
   }
 
@@ -159,7 +178,7 @@ export class Show {
         warp.hitStop(0.12);
         fx.sparkle(at.x, at.y, 120);
         // First the eye, then the word under it.
-        this.after(0.3, () => fx.stamp(SHOUT.saved, mid.x, mid.y + 210 * camera.now.zoom, { grade: 2, size: 0.6, hold: 0.75, tilt: -0.04 }));
+        this.after(0.3, () => fx.stamp(SHOUT.saved, mid.x, mid.y + 210 * stage.zoom, { grade: 2, size: 0.6, hold: 0.75, tilt: -0.04 }));
         // The belly lets go of its breath and drops back on its springs.
         rig.sag.kick(-380);
         rig.sway.kick(160);
@@ -210,7 +229,7 @@ export class Show {
     const under = (x: number, y: number, dx: number, dy: number): number =>
       above.reduce((y, r) => (x + dx > r.x && x - dx < r.x + r.width && y - dy < r.y + r.height ? r.y + r.height + dy : y), y);
     const x = Math.max(v.x + half + 20, at.x + Math.cos(h.angle) * (half + 40));
-    let y = Math.max(v.y + 120, at.y - (up ? 130 : 190) * Math.max(0.75, stage.camera.now.zoom));
+    let y = Math.max(v.y + 120, at.y - (up ? 130 : 190) * Math.max(0.75, stage.zoom));
     // It is written uphill: its end is higher than its middle.
     if (word && !up) y = under(x, y, half, tall + half * 0.1 + 8);
     // The money stands on its foot, and rises a little.
@@ -227,10 +246,14 @@ export class Show {
     const { stage } = this;
     const { fx, crowd } = stage;
     const list = [...crowd.people.values()].filter((p) => p.role === 'aboard' && !p.entry && p.kind !== 'cat' && p.kind !== 'sleeper');
-    const n = Math.min(list.length, 1 + streak);
+    // Of the many in the dough anybody may, and more of them do.
+    const many = stage.dough.drawn > 20;
+    const n = many ? Math.min(22, 3 + 2 * streak) : Math.min(list.length, 1 + streak);
     for (let i = 0; i < n; i++) {
-      const p = list[this.rng.int(list.length)]!;
-      const at = stage.lane(p.bean.x, p.bean.y + p.bean.a * 0.55);
+      const p = many ? null : list[this.rng.int(list.length)]!;
+      const c = p ? { x: p.bean.x, y: p.bean.y + p.bean.a * 0.55 } : crowd.one(this.rng.int(9999));
+      if (!c) continue;
+      const at = stage.lane(c.x, c.y);
       const delay = 0.08 + 0.32 * this.rng.next();
       fx.clap(at.x, at.y, 0.95, delay);
       fx.clap(at.x, at.y, 0.95, delay + 0.17);
@@ -298,6 +321,8 @@ export class Show {
 
   // ------------------------------------------------------------------------------------------------------------------ the trip
 
+  /** The last thing that happened was a burst: what flew off lies in the street. */
+  private torn = false;
   private phase(phase: string): void {
     const { stage } = this;
     const { rig, fx, crowd, warp } = stage;
@@ -311,7 +336,7 @@ export class Show {
       rig.tilt.kick(0.28);
       rig.sway.kick(120);
       this.chain = [];
-    } else if (phase === 'recover') {
+    } else if (phase === 'recover' || (phase === 'change' && this.torn)) {
       const { body } = crowd;
       for (let i = 0; i < 5; i++) fx.pop((-body.w * (0.1 + 0.2 * i)) * SCALE + JOINT, (FLOOR - body.h * (0.25 + 0.5 * hash(i))) * SCALE + LANE, 'dull', { angle: -Math.PI / 2 + 0.6 * (i - 2) });
       rig.sag.kick(-420);
@@ -326,6 +351,7 @@ export class Show {
       fx.sparkle(s.x, s.y, 80);
       this.collect();
     }
+    this.torn = phase === 'burst';
   }
 
   private pay(r: Extract<GameEvent, { type: 'paid' }>['receipt']): void {
@@ -338,10 +364,22 @@ export class Show {
     const riders = [...crowd.people.values()].filter((p) => p.role === 'aboard').sort((a, b) => a.bean.x - b.bean.x);
     const step = Math.max(1, riders.length / HEADS);
     this.chain = [];
+    this.cells = [];
+    const { dough } = stage;
+    if (dough.on) {
+      // Through the whole belly, up and down, from the last at the back to the driver.
+      for (let i = 0; i < HEADS; i++) {
+        const u = 0.96 - (0.92 * i) / (HEADS - 1);
+        const at = dough.spot(u, 0.36 + 0.2 * Math.sin(u * 9.5));
+        const c = dough.someone(at.x, at.y);
+        if (c && c.id !== this.cells.at(-1)) this.cells.push(c.id);
+      }
+      riders.length = 0;
+    }
     for (let i = 0; i < riders.length && this.chain.length < HEADS; i += step) this.chain.push(riders[Math.floor(i)]!);
     this.paying = true;
     this.heads();
-    const n = this.chain.length + 1;
+    const n = this.chain.length + this.cells.length + 1;
     this.hop = 0;
     let land = 0;
     fx.pay({
@@ -372,6 +410,15 @@ export class Show {
   private heads(): void {
     const { stage, path } = this;
     let i = 0;
+    for (const id of this.cells) {
+      const p = stage.dough.cells?.place(id);
+      if (p && stage.dough.on) {
+        const s = stage.dough.see(p);
+        path[i] = s.x;
+        path[i + 1] = s.y;
+      }
+      i += 2;
+    }
     for (const p of this.chain) {
       if (p.role === 'aboard' || p.role === 'leaving') {
         const s = stage.see(p.bean.x, p.bean.y);
@@ -413,11 +460,12 @@ export class Show {
     camera.kick(-5, c.x, c.y);
     rig.tilt.kick(0.5);
     hud.burst();
-    street.burst(c.x);
+    street.burst(stage.real(c.x).x);
     this.spilt = coins;
     if (coins > 0) hud.purse.expect(coins);
     this.paying = false;
     this.chain = [];
+    this.cells = [];
   }
 
   /** The neighbours bring what has rolled away. */
@@ -482,6 +530,33 @@ export class Show {
     }
   }
 
+  /** The belly tells what it has lost: laces, a belt, the old roof of the bus hopping on top. */
+  private clothes(board: boolean): void {
+    const { stage, sound } = this;
+    for (const e of stage.dough.news()) {
+      const l = stage.dough.lane(e);
+      const at = stage.toScreen(l.x, l.y);
+      if (e.what === 'landed') {
+        stage.shake.add(0.5);
+        stage.fx.dust(l.x - 260, LANE - 6, Math.PI + 0.3, 1.6);
+        stage.fx.dust(l.x + 260, LANE - 6, -0.3, 1.6);
+        sound.play('wobble', { size: 1, force: 1, x: at.x });
+        continue;
+      }
+      if (!board || this.settled < 0.6) continue;
+      if (e.what === 'hat') sound.play('rivet', { x: at.x, gain: -7 });
+      else {
+        stage.fx.tick(l.x, l.y, -Math.PI / 2, e.what === 'belt' ? 70 : 34, 1);
+        sound.play('press', { x: at.x, down: false, gain: 1 });
+        sound.play('rubber', { strain: 0.8, x: at.x });
+        if (e.what === 'belt') {
+          stage.shake.add(0.2);
+          stage.rig.sag.kick(-120);
+        }
+      }
+    }
+  }
+
   // -------------------------------------------------------------------------------------------------------------------- time
 
   frame(dt: number): void {
@@ -538,6 +613,7 @@ export class Show {
       fx.rivet(x, y, Math.atan2(y - this.middle.y, x - this.middle.x), { ground: LANE + 10 });
       this.sound.play('rivet', { x: stage.toScreen(x, y).x });
     }
+    this.clothes(board);
     if (street.trip.speed > 0.3) {
       const w = rig.bus.spot('wheel.rear');
       fx.dust((w.x + rig.x - 40) * SCALE + JOINT, LANE - 4, Math.PI + 0.15, street.trip.speed * 0.8);

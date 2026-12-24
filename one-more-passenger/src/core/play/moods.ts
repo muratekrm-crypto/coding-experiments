@@ -22,6 +22,8 @@ export interface Hint {
   /** Act II: put the hand there. And: all air has to be out before the cord is pulled. */
   press?: { x: number; y: number };
   flat?: boolean;
+  /** Act III: not through this opening. */
+  avoid?: string;
 }
 
 /** The simple answer to each of them, not the best one. It goes by what the glance tells, never by which mood it is. */
@@ -46,6 +48,8 @@ export function respond(see: Sight): Hint {
   if (mood.at !== undefined) return mood.press ? { press: mood.press } : {};
   if (mood.flat) return { flat: true };
   if (mood.asks !== undefined) return { off: true };
+  if (mood.pick !== undefined) return mood.pick && !bus.hand ? { first: { type: 'use', part: mood.id } } : {};
+  if (mood.taken !== undefined) return { avoid: mood.taken };
   if (mood.guest !== undefined) return fill > 0.78 || mood.rest! >= 1 ? { person: mood.guest } : { not: mood.guest };
   return {};
 }
