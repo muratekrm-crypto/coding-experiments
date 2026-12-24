@@ -22,3 +22,5 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `Signals.engine.spark` now has the points in it, not only the timing: the engine's voice must take it as "late and weak", and pops on lifting off belong to it (`live.pop`) | in the brief of 1.30; still 2.13 |
 | Bearings, pump, weak cap and manifold can't be heard at the wheel (true to life). The drive must not promise that every fault is heard there | 2.13 |
 | A lap takes 114 seconds with the light, not 80. If it feels long in 3D, shorten the straight, never the places | 2.13 |
+| Clutch, valves, head gasket and starter will lift what an honest player earns by several hundred: raise `RENT` in `src/content/days.ts` when they come, and look at the table in `docs/days-logic.md` again | 4.04, 5.04, 2.21 |
+| `tests/day/` costs 78 s of one core on a busy machine | 2.21 |

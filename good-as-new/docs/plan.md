@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.10 hands bench (last piece: a pull that goes on, decision 16), 1.15 car view, 0.14 listening room; 1.01 final materials, 1.02 shop building, 1.10 puppets (the look is chosen: puppet film, decision 15); 1.25d fair engines, 1.29e a short round of words, 2.15 days (back once more: the road changed the balance). **The way to the first playable builds comes before everything else:** 0.11 one-bolt build as soon as 0.10 is in, then the models of the slice (1.04, 1.07, 1.08, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Beside it only rules that cost no rendering: 1.25b, 1.25c, 1.31b after 2.15, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 0.10 hands bench (last piece: a pull that goes on, decision 16), 1.15 car view, 0.14 listening room; 1.01 final materials, 1.02 shop building, 1.10 puppets (the look is chosen: puppet film, decision 15); 1.04 the car from outside; 1.25b the door, 1.25c the echo, 1.25d fair engines (rules that the slice needs). **The way to the first playable builds comes before everything else:** 0.11 one-bolt build as soon as 0.10 is in, then the models of the slice (1.04, 1.07, 1.08, 1.09, 1.03, 1.14, 1.18, then 1.05, 1.11, 1.12, 1.13), the hands on the real car (1.16, 1.17, 1.19, 1.20, 1.26), 1.30. Beside it only rules that cost no rendering: 1.31b after 1.25b and 1.25c, a second round of strangers, 3.03 after 1.25d, 2.23 in the gaps. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -135,8 +135,8 @@
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
-| 1.25b | 4 | The door, second look: ears at the handover, whole cars, owning up, the old part, a second line on the bill | 1.31a, 2.15 | todo |
-| 1.25c | 4 | The echo: thanks for what you said you did, hearsay at the door, a no that says something, Hayri's notebook | 2.15 | todo |
+| 1.25b | 4 | The door, second look: ears at the handover, whole cars, owning up, the old part, a second line on the bill | 1.31a, 2.15 | doing |
+| 1.25c | 4 | The echo: thanks for what you said you did, hearsay at the door, a no that says something, Hayri's notebook | 2.15 | doing |
 | 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | doing |
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | todo |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | todo |
