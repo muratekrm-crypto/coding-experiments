@@ -148,8 +148,8 @@
 | 1.25b | 4 | The door, second look: ears at the handover, whole cars, owning up, the old part, a second line on the bill | 1.31a, 2.15 | done |
 | 1.25c | 4 | The echo: thanks for what you said you did, hearsay at the door, a no that says something, Hayri's notebook | 2.15 | done |
 | 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | done |
-| 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | todo |
-| 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | todo |
+| 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | doing |
+| 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | doing |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
 
