@@ -74,6 +74,23 @@ describe('the maps', () => {
   });
 });
 
+it('one press lights all lamps of a room, one after the other; a tube has a cord of its own', () => {
+  const sim = startPreset('slice');
+  const lamps = Object.values(sim.state.shop.furniture).filter(({ kind }) => kind === 'pendant_lamp');
+  expect(lamps.length).toBeGreaterThan(2);
+  for (const lamp of lamps) lamp.on = false;
+  sim.drain();
+  for (const { id } of lamps) sim.do({ type: 'furniture.switch', piece: id, on: true });
+  const warm = hear(sim, sim.drain()).filter(({ sound }) => sound === 'lamp_warm');
+  expect(warm).toHaveLength(lamps.length);
+  for (const [i, { delay = 0, db = 0 }] of warm.entries()) if (i > 0) expect([delay > (warm[i - 1]!.delay ?? 0), db <= (warm[i - 1]!.db ?? 0)]).toEqual([true, true]);
+
+  const [tube] = lamps;
+  Object.assign(tube!, { kind: 'tube_lamp', on: false });
+  expect(names(listen(sim, { type: 'furniture.switch', piece: tube!.id, on: true }))).toEqual(['cord_pull', 'tube_start']);
+  expect(names(listen(sim, { type: 'furniture.switch', piece: tube!.id, on: false }))).toEqual(['cord_pull']);
+});
+
 it('sounds heard more than ten times a day have at least four takes', () => {
   const often = /^(pour|take|sweep|step|tag|ui_press|ui_flip|ui_step|ui_type|ui_pick|ui_open|ui_close|carton_put|carton_open|carton_flap|carton_take|coin|into_bag|note|broom|cloth|bell|door|drawer|imprint|slip_torn)/;
   for (const id of soundIds.filter((name) => often.test(name))) {

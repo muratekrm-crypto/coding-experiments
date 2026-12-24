@@ -7,6 +7,8 @@ Every sound is a short Python function that mixes cut recordings (all CC0) with 
     node tools/loudness.mjs --sheets          measures the pack as it is shipped, draws .shots/sounds/<kind>.png
     node tools/loudness.mjs --coverage        events and cues without a sound; sounds that no rule plays
     node tools/listen.mjs busy_door           plays a scene of tests/audio/lab.ts and draws what one would hear: .shots/listen/
+    node tools/ears.mjs --preset slice        a whole day with every event and what sounded, and what is wrong with it: .shots/ears/
+    node tools/balance.mjs                    levels at four places in an empty, a usual and a full shop; our own hands against the rest
 
 `python` is one with `art/requirements.txt` (`$SC_PYTHON`), and FFmpeg must be there. The recordings are listed in `art/sources.sound.json`; unpack each into `art/.sources/<name>/`, or name another folder in `SC_SOUND_SOURCES`. The same recipes give the same bytes.
 
@@ -44,7 +46,9 @@ silent: { 'jar.emptied': 'one sees it' },
 
 Others are thinned out in `map/people.ts`: the four nearest walkers are heard step by step, the rest is one loop, `bustle`; hands on goods share a small reserve, so that forty people make no more single sounds than fourteen. Shoes, keys and wheels stand in `src/audio/feet.ts`, a row for each regular and each kind of passer-by. What the town does at which hour is a table in `src/audio/town.ts`; a milestone that wakes something up adds to it there.
 
-People without a mind of their own are heard through what they do: a `reach` that ends without a purchase is `touch_*`, a `kneel` is `stoop`, a basket that comes into the hands or leaves them is `basket_take` and `basket_down`. No event is needed for these.
+People without a mind of their own are heard through what they do: a `reach` that ends without a purchase is `touch_*`, a `kneel` is `stoop`, a basket that comes into the hands or leaves them is `basket_take` and `basket_down`; `shrug`, `scratch`, `watch` and `fold` are cloth and hands. No event is needed for these.
+
+What one can tell with closed eyes is part of the design. Goods on the belt (`belt_*`) are tin, glass, card or paper and nothing in between: the checker compares every take with all others, and each has to be nearest to one of its own kind.
 
 ## Loudness
 
@@ -63,6 +67,21 @@ In LUFS before the volume sliders, from docs/style.md 4.2. Peaks stay below −2
 A short sound counts with its loudest eighth of a second, a loop with its whole length. LUFS after the book need 0.4 s, and most sounds here are shorter.
 
 The checker also refuses: a hand sound that starts later than 10 ms, an end that breaks off, two variants that are nearly the same, a loop whose joint bends more sharply than the sound around it, a pack above 5 MB.
+
+## Ten things to listen for
+
+No tool can say whether it is beautiful. These are the places where it should be, best with headphones and the volumes as they come:
+
+1. **Morning, a carton of tins, one long step from the shelf.** Pour them. The ticks climb by about a third, come closer together, and the last tin that fills the row settles it.
+2. **Your counter, the first full basket.** Close your eyes while the goods come onto the belt. Tin rings, glass pings high and rocks once, a box is a short dull word, a bag has no beginning and crackles. If you have to guess, tell us which.
+3. **The aisle, two steps behind somebody who walks along the shelf.** They see something: a sole turns on the boards, and only then the basket swings on. Somebody at the other end of the shop does the same, and it should hardly reach you.
+4. **Beside a shelf you have left empty.** Whoever looked for just that scratches behind the ear, three or four strokes, and goes. Too dear is another sound: the coat goes up, and two arms fall back against it.
+5. **Behind the counter, and do nothing at all.** Paper, then a foot that taps, then the basket comes down on the counter hard, with everything in it jumping. It should make you start a little, and not hurt.
+6. **The till, radio on, change in coins.** Every coin stands clear above the song, and fits its key. Turn the radio up to the end and try again.
+7. **Eleven in the morning, a dozen people, the middle of the aisle.** Pick one pair of shoes and follow it. It should sound like people who walk, stop and turn, and not like rain. Then walk yourself: your own steps are the nearest.
+8. **The counter in a quiet hour, twenty past ten.** Over the roofs, a little to the left, a bus brakes, sighs, folds its doors open and shut, and takes two gears to be gone. It comes once for every stroke of the clock, and twice when people go to work and home.
+9. **The switch by the door, with three lamps or more, then a tube lamp by its cord.** One click, and the lamps come on one after the other, not all at once. The cord goes tock under the ceiling, and the tube clicks and falls dark a few times before it stays.
+10. **Evening, the last customer goes.** The door falls shut, and then nothing: the clock, the wood, Dot's slippers upstairs, after half a minute the last bus. Go up to bed: the key twice round, the lamps one by one, the farthest first, and the stairs.
 
 ## In the game
 

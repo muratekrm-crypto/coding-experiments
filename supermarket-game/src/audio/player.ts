@@ -122,13 +122,13 @@ export function createPlayer(seed: number, remembers?: number): Player {
       const heard = at ? hear(at) : { ...HERE, pan: PAGE * (options.pan ?? 0) };
       const [bend, sway] = options.loose ?? habit.loose;
       const bell = options.bell === undefined ? 0 : snap(harmony ?? HOME, options.bell) - options.bell;
-      const take = takes.choose(id, note);
+      const take = takes.choose(id, note, start);
       // A note that is to be sung stays clean.
       const semitones = (options.pitch ?? 0) + bell + range(chance, -bend, bend) * (note === undefined && !options.bell ? 1 : 0.12);
       const rate = take.rate * 2 ** (semitones / 12);
       const level = db + range(chance, -sway, sway);
       const entry: Played = {
-        time: round(time), tick, id, take: take.index, why, db: round(level + 20 * Math.log10(heard.gain)), pan: round(heard.pan), rate: round(rate, 4), delay: round(delay, 3), not: '',
+        time: round(time), tick, id, take: take.index, why, db: round(level + 20 * Math.log10(heard.gain)), pan: round(heard.pan), rate: round(rate, 4), delay: round(delay, 3), ...placeOf(at), not: '',
       };
 
       const tell = () => {
@@ -140,7 +140,7 @@ export function createPlayer(seed: number, remembers?: number): Player {
       else if (heard.gain * decibels(level) < SILENCE) entry.not = 'too far';
       else {
         began.set(key, start);
-        takes.played(id, take.index);
+        takes.played(id, take.index, start);
         // Words are for those who hear nothing, so they come whether the loudspeaker does or not.
         tell();
         const clip = desk?.bank.get(id);
@@ -173,7 +173,7 @@ export function createPlayer(seed: number, remembers?: number): Player {
       const spot = at?.();
       const heard = hear(spot ?? undefined);
       const entry: Played = {
-        time: round(time), tick, id: `voice.${name}`, take: 0, why, db: round(20 * Math.log10(heard.gain)), pan: round(heard.pan), rate: 1, delay: 0, not: '',
+        time: round(time), tick, id: `voice.${name}`, take: 0, why, db: round(20 * Math.log10(heard.gain)), pan: round(heard.pan), rate: 1, delay: 0, ...placeOf(spot), not: '',
       };
       let voice: Voice | null = null;
       if (at && !spot) entry.not = 'too far';
@@ -223,7 +223,7 @@ export function createPlayer(seed: number, remembers?: number): Player {
         });
         if (!voice) continue;
         looping.set(key, { voice, loop });
-        diary.write({ time: round(time), tick, id: sound, take: 0, why: `loop ${key}`, db: round(db + 20 * Math.log10(heard.gain)), pan: round(heard.pan), rate: 1, delay: 0, not: '' });
+        diary.write({ time: round(time), tick, id: sound, take: 0, why: `loop ${key}`, db: round(db + 20 * Math.log10(heard.gain)), pan: round(heard.pan), rate: 1, delay: 0, ...placeOf(at), not: '' });
       }
     },
 
@@ -288,3 +288,4 @@ function between(a: Spot, b: Spot, share: number): Spot {
 }
 
 const round = (value: number, digits = 2) => Number(value.toFixed(digits));
+const placeOf = (at: Spot | null | undefined): Pick<Played, 'at'> => (at ? { at: { x: round(at.x), z: round(at.z) } } : {});

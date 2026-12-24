@@ -149,9 +149,9 @@ export const till: SoundMap = {
   events: {
     /* -------------------------------------------------------------- goods */
 
-    'till.laid': ({ till: id, customer, unit, product, point, after }, _, ears) => {
-      const sound = `pour_${touchOf(product)}` as const;
-      return moved(customer, id, [{ sound, at: point, note: ears.rank(rangeOf(sound), unit % 3, 8), delay: after, db: -2 }]);
+    'till.laid': ({ till: id, customer, unit, product, point, after }) => {
+      // Rubber takes the note out of them, so they do not sing like a carton that is poured. No two units are quite the same.
+      return moved(customer, id, [{ sound: `belt_${touchOf(product)}`, at: point, pitch: 0.8 * ((unit % 3) - 1), delay: after, db: 4 }]);
     },
 
     // A bar of wood.
@@ -324,14 +324,18 @@ export const till: SoundMap = {
       const at = placeAtTill(counter, 'bag');
       return [
         ...moved(customer, id, [
-          ...(units.length > 0 ? [{ sound: 'basket_down' as const, at, pitch: -1, db: 9, weight: 1 as const, caption: 'A basket is left on the counter' }] : []),
+          ...(units.length > 0 ? [{ sound: 'basket_slam' as const, at, db: 9, weight: 1 as const, caption: 'A basket is slammed on the counter' }] : []),
           ...pile(pieces, ears, { at: placeAtTill(counter, 'tray'), every: POURED, delay: 0.25 }),
         ]),
         ...(pieces.length > 0 ? moved(isOurs(state, id) ? 0 : customer, id, [{ sound: 'drawer_close', at: tillOf(counter), delay: 0.5 }]) : []),
       ];
     },
 
-    'till.leftBehind': ({ till: id, customer, point }) => moved(customer, id, [{ sound: 'basket_down', at: point, db: 5, delay: 0.3 }]),
+    /** Whoever stands at the till has only had second thoughts. Whoever comes out of the line has had enough of it. */
+    'till.leftBehind'({ till: id, customer, point }, { sim: { state } }) {
+      const isServed = state.tills[id]?.visits.some((visit) => visit.customer === customer);
+      return moved(customer, id, [isServed ? { sound: 'basket_down', at: point, db: 5, delay: 0.3 } : { sound: 'basket_slam', at: point, db: 7, delay: 0.3 }]);
+    },
 
     /* -------------------------------------------------------------- bags and baskets */
 

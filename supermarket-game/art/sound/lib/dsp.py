@@ -101,6 +101,11 @@ def attack_at(x, below: float = 14.0) -> int:
     return max(0, int(np.argmax(envelope > envelope.max() * gain(-below))) - samples(0.0007))
 
 
+def at_once(x):
+    """Cloth and cords begin softly. What nobody can hear yet is cut away, or the sound would come late."""
+    return x[attack_at(x, 17.0) :]
+
+
 def norm(x, peak: float = 1.0):
     top = np.abs(x).max() if len(x) else 0
     return x * (peak / top) if top > 0 else x

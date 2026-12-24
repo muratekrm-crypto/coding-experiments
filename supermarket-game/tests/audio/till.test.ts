@@ -126,7 +126,7 @@ describe('a morning at the counter', () => {
     serve(sim, ears, till);
 
     const { heard } = ears;
-    expect(names(of(heard, 'till.laid'))).toEqual(['pour_tin', 'pour_tin', 'pour_tin', 'pour_glass']);
+    expect(names(of(heard, 'till.laid'))).toEqual(['belt_tin', 'belt_tin', 'belt_tin', 'belt_glass']);
     // The note, a line of the receipt, and the bag when it is in there.
     expect(names(of(heard, 'till.rung'))).toEqual(Array.from({ length: 4 }, () => ['scan', 'ui_print', 'into_bag']).flat());
     expect(names(of(heard, 'till.totalled'))).toEqual(['switch_on', 'ui_print', 'ui_print', 'ui_print', 'purse_open']);
@@ -191,7 +191,7 @@ describe('a morning at the counter', () => {
     const signs = of(ears.heard, 'till.waited');
     expect(new Set(names(signs))).toEqual(new Set(['rustle', 'tread_leather_wood']));
     expect(signs.every(({ hit }) => hit.caption)).toBe(true);
-    expect(names(of(ears.heard, 'till.abandoned'))).toEqual(['basket_down']);
+    expect(names(of(ears.heard, 'till.abandoned'))).toEqual(['basket_slam']);
     expect(lost(ears.heard)).toEqual([]);
     expectAnswer(ears.do({ type: 'till.collect', till: till.id }), 'taking the basket');
     expectAnswer(ears.do({ type: 'till.deposit', till: till.id }), 'putting it down');

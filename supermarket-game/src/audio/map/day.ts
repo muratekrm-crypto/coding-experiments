@@ -14,12 +14,14 @@ export function clockSpot({ furniture: pieces }: ShopState): Spot | null {
 
 export const day: SoundMap = {
   events: {
-    'phase.changed'({ to }) {
-      if (to === 'morning') return [{ sound: 'key_turn', at: DOOR }, { sound: 'lights_on', delay: 1.1 }];
+    'phase.changed'({ to }, { sim }) {
+      // The lamps are on by then, and in the evening nobody turns the key before the round to bed: src/game/day.
+      if (to === 'morning') return { sound: 'key_turn', at: DOOR };
       if (to === 'open') return { sound: 'sign_flip', at: DOOR, caption: 'The sign says: open', weight: 1 };
-      if (to === 'closing') return { sound: 'sign_flip', at: DOOR, pitch: -1.5, caption: 'The sign says: closed', weight: 1 };
-      // The lamps stay on for whoever counts the money: src/game/day puts them out at bedtime.
-      return { sound: 'key_turn', at: DOOR, delay: 0.7 };
+      // At seven it turns with the clock, and that strikes in the same moment: the card waits for the first stroke.
+      if (to === 'closing') return { sound: 'sign_flip', at: DOOR, pitch: -1.5, delay: sim.state.clock.time < sim.state.clock.closes ? 0 : 0.9, caption: 'The sign says: closed', weight: 1 };
+      // The door has fallen shut behind the last one. Now it is quiet, and that is what is to be heard.
+      return null;
     },
     'hour.struck'({ hour }, { sim }) {
       const at = clockSpot(sim.state.shop);
@@ -29,6 +31,6 @@ export const day: SoundMap = {
 
   silent: {
     'day.began': 'the key is heard: phase.changed',
-    'day.closed': 'the key is heard: phase.changed',
+    'day.closed': 'the door falls shut behind the last one, and then nothing',
   },
 };

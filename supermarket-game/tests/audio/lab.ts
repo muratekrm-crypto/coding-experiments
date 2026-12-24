@@ -212,7 +212,7 @@ export function createCrowd(sim: Sim, { shoppers, passers, seed = 3 }: Crowd) {
 /* ------------------------------------------------------------------ scenes */
 
 /** Where the player stands: x, z, heading. */
-export const PLACES = { counter: [6.35, -4.9, 0], aisle: [3.2, -3, Math.PI], door: [6.5, -0.9, Math.PI] } as const;
+export const PLACES = { counter: [6.35, -4.9, 0], aisle: [3.2, -3, Math.PI], door: [6.5, -0.9, Math.PI], pavement: [4.6, 1.9, Math.PI] } as const;
 
 export interface Scene {
   shoppers: number;
@@ -233,6 +233,8 @@ export interface Scene {
 export function playScene({ shoppers, passers, place, seconds, before = 45, hour, day = 2, phase = 'open', walks = false, preset = 'slice', seed = 3 }: Scene, now?: () => number) {
   const sim = startPreset(preset, { day, seed, bot: false });
   const counter = Object.values(sim.state.shop.furniture).find(({ kind }) => kind === 'dots_counter')!;
+  // Only those of the scene: nobody comes by themselves.
+  sim.state.arrivals.visitors = 0;
   if (phase !== 'morning') sim.do({ type: 'shop.open' });
   if (hour !== undefined) sim.state.clock.time = hour * 3600;
   if (phase === 'evening') sim.state.clock.phase = 'evening';
@@ -275,6 +277,13 @@ export function playScene({ shoppers, passers, place, seconds, before = 45, hour
   }
   return { sim, ears, crowd };
 }
+
+/** How full it may be, for tools/balance.mjs: nobody, a usual hour, and as many as ever fit. */
+export const CROWDS = {
+  empty: { shoppers: 0, passers: 1, hour: 15, before: 5 },
+  normal: { shoppers: 12, passers: 4, hour: 11 },
+  full: { shoppers: 40, passers: 6, hour: 12, before: 60, preset: 'full_shop' },
+} as const satisfies Record<string, Omit<Scene, 'place' | 'seconds'>>;
 
 /** Everything tools/listen.mjs draws. */
 export const scenes: Record<string, Scene> = {

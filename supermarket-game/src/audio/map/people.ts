@@ -6,16 +6,16 @@
  * that comes from where they are. And hands have to share: the busier it is, the nearer one must be to be heard.
  */
 import type { ProductId } from '../../data/types';
-import type { Body, Gesture } from '../../sim/state/people';
+import type { Body, Gesture, GestureKind } from '../../sim/state/people';
 import { frontOf } from '../../sim/state/shop';
 import type { WorldState } from '../../sim/types';
+import { boardUnder } from '../board';
 import { feetOf, stepLength, type Feet } from '../feet';
 import { groundAt, isBehindGlass, isInside, spotOfBody } from '../places';
 import type { Hit, Loop, SoundMap } from '../rules';
 import { fall, type Spot } from '../space';
 import { sounds, type SoundId } from '../table';
 import { slotSpot, touchOf, type Touch } from './stock';
-import { boardUnder } from './walking';
 
 /** So many are heard step by step. */
 export const CLEAR = 4;
@@ -180,6 +180,17 @@ function goodsAt({ shop }: WorldState, target: Spot): Touch | null {
   return best === null ? null : touchOf(best);
 }
 
+/** What a body says without a word. `y`: how high up, as a share of the height. */
+const GESTURES: Partial<Record<GestureKind, Pick<Hit, 'sound' | 'db' | 'pitch'> & { y: number }>> = {
+  kneel: { sound: 'stoop', y: 0.4 },
+  // Too dear, or too narrow; and nowhere to be found.
+  shrug: { sound: 'shrug', y: 0.6 },
+  scratch: { sound: 'scratch', y: 0.95 },
+  // In a line that does not move: back with the cuff, and arms crossed for good.
+  watch: { sound: 'coat', y: 0.6, db: -5, pitch: 4 },
+  fold: { sound: 'coat', y: 0.65, db: -1, pitch: 1 },
+};
+
 /** Ticks after which a hand on the goods is more than a grip: somebody takes a look. */
 const A_LOOK = 10;
 
@@ -198,7 +209,8 @@ function gestures(state: WorldState, body: Body, walker: Walker): Hit[] {
     if (before?.kind === 'reach' && !walker.told) hits.push(...touch(before));
     walker.gesture = gesture;
     walker.told = false;
-    if (gesture?.kind === 'kneel') hits.push(...handle(state, 0.5, [{ sound: 'stoop', at: handOf(body, 0.4) }]));
+    const what = gesture && GESTURES[gesture.kind];
+    if (what) hits.push(...handle(state, 0.5, [{ ...what, at: handOf(body, what.y) }]));
   } else if (gesture?.kind === 'reach' && !walker.told && (gesture.duration ?? 2 * A_LOOK) >= A_LOOK && state.tick - gesture.start >= (gesture.duration ?? 2 * A_LOOK) / 2) {
     hits.push(...touch(gesture));
   }
@@ -261,6 +273,15 @@ export const people: SoundMap = {
       // Lifted out of the wire, and back to the others.
       const hits: Hit[] = [{ sound: `take_${touchOf(product)}`, at, delay: 0.25, db: -6, pitch: -2 }];
       return handle(state, 1, hits);
+    },
+
+    /** Turns to it on one foot; a full basket swings on. Nothing at all in a full shop, unless it is right beside us. */
+    'shopper.noticed'({ id }, { sim: { state } }) {
+      const body = state.bodies[id];
+      if (!body || !isInside(body.x, body.z)) return null;
+      const hits: Hit[] = [{ sound: 'heed', at: { x: body.x, y: 0.1, z: body.z } }];
+      if ((basketOf(body)?.length ?? 0) > 0) hits.push({ sound: 'basket_creak', at: handOf(body, 0.5), delay: 0.16, db: -3, line: `${id}` });
+      return handle(state, 0.5, hits);
     },
 
     'door.passed'({ id, way }, { sim: { state } }) {

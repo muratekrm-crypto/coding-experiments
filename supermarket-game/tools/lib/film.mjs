@@ -67,7 +67,7 @@ export function replay(page, commands, { until, fps = 0, draw = LISTEN }) {
 }
 
 /** Ticks after which a long film is compared with the world in Node and put right: two minutes. */
-const STRETCH = 1200;
+export const STRETCH = 1200;
 /** Node and the browser do not agree on the last digit of a sine. */
 export const DIGITS = 1e-6;
 

@@ -56,6 +56,7 @@ export const doors: SoundMap = {
     'walk.blocked': 'the mind says what it thinks of that',
     'walk.failed': 'the mind says what it thinks of that',
     'walk.excused': 'waits for the voices',
+    'walk.helped': 'it tells of a mistake, not of the shop',
     'walk.rescued': 'the furniture that lands there is heard',
     'queue.joined': 'the steps come to rest',
     'queue.reached': 'the first thing on the belt is heard: till.laid',

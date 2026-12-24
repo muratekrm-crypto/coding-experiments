@@ -67,6 +67,13 @@ export function windAt(hour: number, day: number): number {
   return Math.max(0.05, Math.min(1, today + 0.14 * Math.sin(((hour - 9) / 12) * Math.PI)));
 }
 
+/** From the depot over the hill road to the end of the coast and back. In the hours in which people go to work, and home, twice. */
+const BUSES: readonly number[] = [8.3, 8.8, 9.3, 10.3, 11.3, 12.3, 13.3, 14.3, 15.3, 16.3, 16.8, 17.3, 17.8, 18.3];
+const SUNDAY_BUSES: readonly number[] = [9.8, 11.8];
+
+/** Whether a bus calls between these two hours of the clock. */
+export const busCalls = (from: number, to: number, day: number): boolean => (weekdayOf(day) === 'sun' ? SUNDAY_BUSES : BUSES).some((at) => from < at && at <= to);
+
 const NO_SCHOOL: ReadonlySet<Weekday> = new Set(['sat', 'sun']);
 /** Mr Okoro rings the school bell at eight, for nobody. */
 export const schoolRings = (day: number): boolean => !NO_SCHOOL.has(weekdayOf(day));

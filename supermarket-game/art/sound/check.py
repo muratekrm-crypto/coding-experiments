@@ -60,6 +60,20 @@ def one(name, entry, xs):
     return {"id": name, "kind": entry["kind"], "loop": loop, "takes": result}
 
 
+def told_apart(heard, prefix: str):
+    """
+    Of sounds that say what a thing is made of: how much nearer each take is to the nearest one of its own kind than to
+    any of another, in dB. Below 0 it would be taken for something else.
+    """
+    looks = [(name, measure.features(x, RATE // 3)) for name, xs in heard.items() if name.startswith(prefix) for x in xs]
+    least: dict[str, float] = {}
+    for i, (name, look) in enumerate(looks):
+        far = [(other == name, measure.apart(look, there)) for j, (other, there) in enumerate(looks) if j != i]
+        margin = min(d for own, d in far if not own) - min(d for own, d in far if own)
+        least[name] = round_number(min(margin, least.get(name, np.inf)))
+    return least
+
+
 def main():
     pack = read_pack(GAME / "public/audio/sfx.wasm")
     table = json.loads((GAME / "src/audio/sounds.json").read_text())
@@ -74,7 +88,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         draw(folder, table, heard)
     size = (GAME / "public/audio/sfx.wasm").stat().st_size
-    print(json.dumps({"kinds": KINDS, "moved": moved, "bytes": size, "sounds": [one(name, table[name], heard[name]) for name in table]}))
+    print(json.dumps({"kinds": KINDS, "moved": moved, "bytes": size, "belt": told_apart(heard, "belt_"), "sounds": [one(name, table[name], heard[name]) for name in table]}))
 
 
 def draw(folder: Path, table, heard):

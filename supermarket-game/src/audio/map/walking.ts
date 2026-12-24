@@ -4,9 +4,11 @@
  * steps and door are made from the way covered in the state.
  */
 import type { WorldState } from '../../sim/types';
+import { boardUnder } from '../board';
 import { groundAt } from '../places';
 import type { Hit, SoundMap } from '../rules';
 import { bell } from './doors';
+import { stirring } from './people';
 
 /** Metres from one step to the next: a little longer the faster one walks. */
 const STRIDE = 0.68;
@@ -14,29 +16,20 @@ const STRIDE = 0.68;
 const JUMP = 1.5;
 /** Metres in a tick that are no more than a sway. */
 const STILL = 0.006;
+/** Among many feet one's own must not get lost: whoever cannot hear them feels carried about. In decibels, for so much life in the shop. */
+export const ownStepsLift = (stir = stirring()): number => Math.min(2.5, 0.25 * stir);
+
 /** One foot of the player comes down now. `count` tells left from right. */
 export function footfall(state: WorldState, x: number, z: number, count: number, isCrouched: boolean): Hit[] {
-  const db = isCrouched ? -7 : 0;
+  const db = (isCrouched ? -7 : 0) + ownStepsLift();
   const side = count % 2 === 0 ? 1 : -1;
   return [{ sound: `step_${groundAt(state, x, z)}`, db: db + 0.4 * side, pitch: 0.2 * side }, ...boardUnder(state, x, z, 1, 0, db - 2, 1.6)];
 }
 
 /** The bell hangs over this opening of the front. */
 const DOOR = { from: 5.9, to: 7.1, line: 0.25 };
-/**
- * One board between door and counter creaks, always the same one: whoever comes to the till steps on it sooner or
- * later. Its nail came loose in Dot's time. On another floor it is silent.
- */
-export const BOARD = { x: 6.35, z: -1.55, reach: 0.38 };
-
 /** Where the player was, metres since the last step, and how many there were. */
 let feet: { x: number; z: number; way: number; steps: number } | null = null;
-
-/** What the floor itself says to a step, whoever makes it; to those of others not every time, or one would tear it out. */
-export function boardUnder(state: WorldState, x: number, z: number, weight: number, delay: number, db: number, gap: number): Hit[] {
-  if (Math.hypot(x - BOARD.x, z - BOARD.z) > BOARD.reach || groundAt(state, x, z) !== 'wood') return [];
-  return [{ sound: 'board_creak', at: { x: BOARD.x, y: 0, z: BOARD.z }, db: db + 5 * Math.log2(weight), pitch: (1 - weight) * 2, delay: delay + 0.03, gap, weight: 0, caption: 'The board by the counter creaks' }];
-}
 
 export const walking: SoundMap = {
   reset: () => {

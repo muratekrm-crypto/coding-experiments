@@ -6,9 +6,10 @@ import { feetOf, regularsWithFeet, stepLength, type Walker } from '../../src/aud
 import { CLEAR, people, stirring } from '../../src/audio/map/people';
 import { room } from '../../src/audio/map/room';
 import { hourOutside, street } from '../../src/audio/map/street';
-import { BOARD } from '../../src/audio/map/walking';
+import { BOARD } from '../../src/audio/board';
 import { maps } from '../../src/audio/maps';
 import { createPlayer } from '../../src/audio/player';
+import type { Hit } from '../../src/audio/rules';
 import { isInside } from '../../src/audio/places';
 import { sounds, type SoundId } from '../../src/audio/table';
 import { HOURS, schoolRings, townAt, windAt } from '../../src/audio/town';
@@ -126,7 +127,8 @@ describe('many people', () => {
       player.play(sound, options, why);
     }
     const last = new Map<SoundId, number>();
-    for (const { id: named, take, not } of player.diary.read()) {
+    // In the order in which they are heard: with a delay that is not the one in which they were asked for.
+    for (const { id: named, take, not } of player.diary.read().toSorted((a, b) => Math.round(1000 * (a.time + a.delay)) - Math.round(1000 * (b.time + b.delay)))) {
       // 'blocked': there is no loudspeaker here, but it would be heard.
       if (not !== 'blocked') continue;
       // The maps never speak: only voices have names of their own.
@@ -165,6 +167,26 @@ describe('hands', () => {
     sim.state.bodies[id]!.gesture = { kind: 'kneel', start: sim.state.tick, duration: 16, target: null };
     ears.tick();
     expect(names(ears.heard).filter((sound) => /touch|stoop/.test(sound))).toEqual(['touch_tin', 'stoop']);
+  });
+
+  it('who sees something turns to it, who finds nothing scratches the head, and who is far off does so for themselves', () => {
+    const { sim, id, ears } = atPeas([PEAS]);
+    const body = sim.state.bodies[id]!;
+    const notice = () => {
+      const map = maps.find(({ events }) => events?.['shopper.noticed'])!;
+      const hits = map.events!['shopper.noticed']!({ type: 'shopper.noticed', tick: 0, id, product: PEAS, slot: '', isWanted: false, child: false, point: body } as never, { sim } as Ctx, createPlayer(1));
+      return ([hits ?? []].flat() as Hit[]).map(({ sound }) => sound);
+    };
+    Object.assign(sim.state.player, { x: body.x + 1.5, z: body.z });
+    expect(notice()).toEqual(['heed', 'basket_creak']);
+    body.gesture = { kind: 'scratch', start: sim.state.tick, duration: 16, target: null };
+    ears.tick();
+    body.gesture = { kind: 'shrug', start: sim.state.tick, duration: 16, target: null };
+    ears.tick();
+    expect(names(ears.heard).filter((sound) => /scratch|shrug/.test(sound))).toEqual(['scratch', 'shrug']);
+    // Out on the pavement, with the pane between.
+    Object.assign(sim.state.player, { x: 9, z: 12 });
+    expect(notice()).toEqual([]);
   });
 
   it('a basket is taken and put down', () => {
@@ -212,6 +234,30 @@ describe('the room and the street', () => {
     expect(bells(2)).toEqual([7, 0]);
     expect(schoolRings(7)).toBe(false);
     expect(bells(7)).toEqual([0, 0]);
+  });
+
+  it('the bus keeps to its timetable, and the last one comes when the shop is empty', () => {
+    const sim = shop();
+    const { clock } = sim.state;
+    const buses = (day: number) => {
+      street.reset?.({ sim } as Ctx);
+      Object.assign(clock, { day, phase: 'open' });
+      const times: number[] = [];
+      for (let hour = 8; hour < 19; hour += 0.0025) {
+        clock.time = hour * 3600;
+        const hits = [street.tick?.({ sim } as Ctx, createPlayer(1)) ?? []].flat() as Hit[];
+        if (hits.some(({ sound }) => sound === 'bus')) times.push(hour);
+      }
+      return times;
+    };
+    const weekday = buses(3);
+    expect(weekday).toHaveLength(14);
+    // Twice an hour when everybody is on the way, and never one on top of the other: an hour is forty seconds.
+    for (const [i, hour] of weekday.entries()) if (i > 0) expect(hour - weekday[i - 1]!).toBeGreaterThan(0.45);
+    expect(buses(7)).toHaveLength(2);
+    clock.phase = 'evening';
+    const last = Array.from({ length: 900 }, () => [street.tick?.({ sim } as Ctx, createPlayer(1)) ?? []].flat()).flat() as Hit[];
+    expect(last.map(({ sound, caption }) => [sound, caption])).toEqual([['bus', 'The last bus, up on the hill road']]);
   });
 
   it('our lamp hums over the pavement in the evening, for whoever stands under it', () => {

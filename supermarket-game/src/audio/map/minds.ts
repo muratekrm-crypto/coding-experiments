@@ -9,7 +9,6 @@ export const minds: SoundMap = {
     'basket.taken': 'Heard from the hands: map/people.ts.',
     'basket.returned': 'Heard from the hands: map/people.ts.',
     'shopper.helped': 'The answer is heard as a remark of whoever has asked.',
-    'shopper.noticed': 'Now and then a soft hm: ui/remarks/occasions.ts.',
     'shopper.remarked': 'They say it: ui/remarks/occasions.ts.',
     'shopper.asked': 'They say it: a remark comes with it.',
     'shopper.paired': 'E10 gives the discovery a jingle.',

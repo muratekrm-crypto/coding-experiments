@@ -18,6 +18,8 @@ export interface Played {
   rate: number;
   /** Seconds until it begins. */
   delay: number;
+  /** Where in the house; without it, it is in our own hands or in the head. */
+  at?: { x: number; z: number };
   /** Why nothing was heard. Empty if it was. */
   not: '' | 'blocked' | 'loading' | 'too soon' | 'too far' | 'no room';
 }

@@ -69,8 +69,8 @@ export async function coverage() {
   const events = namesIn('src/sim', 'EventMap');
   const cues = namesIn('src/ui', 'UiCues');
   const [heard, silent, answered] = ['events', 'silent', 'cues'].map((part) => new Set(maps.flatMap((map) => Object.keys(map[part] ?? {}))));
-  // Shoes, keys and wheels belong to people and are named in their table.
-  const files = ['src/audio/feet.ts', ...readdirSync(join(ROOT, 'src/audio/map')).map((file) => `src/audio/map/${file}`)];
+  // Shoes, keys and wheels belong to people and are named in their table. The night plays its own.
+  const files = ['src/audio/feet.ts', 'src/audio/board.ts', 'src/game/day/module.ts', ...readdirSync(join(ROOT, 'src/audio/map')).map((file) => `src/audio/map/${file}`)];
   const rules = files.map((file) => readFileSync(join(ROOT, file), 'utf8')).join('\n');
   return {
     events,

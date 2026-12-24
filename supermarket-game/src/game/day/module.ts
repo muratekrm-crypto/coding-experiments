@@ -60,8 +60,8 @@ const LINES = 26;
 /** A press during the night. */
 const HURRY = 6;
 
-/** Seconds from one lamp to the next on the way to bed, and for all of them together at most. */
-const LAMP = { each: 0.34, all: 1.7 };
+/** Seconds from one lamp to the next on the way to bed, for all of them together at most, and for the key before them. */
+const LAMP = { each: 0.34, all: 1.7, key: 0.6 };
 
 type Scene = 'none' | 'title' | 'night';
 
@@ -177,7 +177,9 @@ export function createDay(): Module {
     const { x, z } = ctx.player.pose;
     const far = (piece: Piece) => Math.hypot(piece.x - x, piece.z - z);
     const lamps = Object.values(ctx.sim.state.shop.furniture).filter(({ kind, on }) => on && specs.get(kind).lamp).toSorted((a, b) => far(b) - far(a));
-    round = { lamps, each: Math.min(LAMP.each, LAMP.all / Math.max(1, lamps.length)), since: 0 };
+    // Once round the shop, as every evening: the door first.
+    partly(ctx).audio?.play('key_turn', { at: { x: 6.5, y: 1.4, z: 0 }, caption: 'The key, twice round' }, 'the round before bed');
+    round = { lamps, each: Math.min(LAMP.each, LAMP.all / Math.max(1, lamps.length)), since: -LAMP.key };
   }
 
   /** One lamp after the other. They only look dark: nobody's switches are touched, and in the morning they burn as before. */
@@ -402,7 +404,7 @@ export function createDay(): Module {
         if (before < NIGHT.dark && time >= NIGHT.dark) partly(ctx).audio?.play('switch_off', {}, 'the lamp upstairs');
         if (before < NIGHT.lit && time >= NIGHT.lit && view && view.moment.out.size > 0) {
           view.moment.out = new Set();
-          partly(ctx).audio?.play('switch_on', {}, 'the lamps in the morning');
+          partly(ctx).audio?.play('lights_on', {}, 'the lamps in the morning');
         }
         if (time >= NIGHT.ends) wake();
       }

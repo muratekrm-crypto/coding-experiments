@@ -1,6 +1,6 @@
 /** Melodies made of units, scans and coins: in the scale, on the chord where they rest, singable, never the same note for long. */
 import { describe, expect, it } from 'vitest';
-import { createRng } from '../../src/shared/rng';
+import { createRng, int } from '../../src/shared/rng';
 import { createMelody, HOME, rank, run, snap, type Harmony } from '../../src/audio/notes';
 import { createTakes, rangeOf } from '../../src/audio/takes';
 import { sounds } from '../../src/audio/table';
@@ -114,6 +114,21 @@ describe('takes', () => {
         takes.played(id, index);
       }
     }
+  });
+
+  it('are never heard twice in a row, whatever was asked for ahead', () => {
+    const takes = createTakes(createRng(3));
+    const rng = createRng(4);
+    const heard: [number, number][] = [];
+    for (let i = 0; i < 400; i++) {
+      // As with steps: now, or up to a third of a second later.
+      const when = i * 0.1 + int(rng, 0, 3) * 0.11;
+      const { index } = takes.choose('belt_tin', undefined, when);
+      takes.played('belt_tin', index, when);
+      heard.push([when, index]);
+    }
+    const order = heard.toSorted(([a], [b]) => a - b).map(([, index]) => index);
+    expect(order.filter((index, i) => index === order[i - 1])).toEqual([]);
   });
 
   it('are stretched by three semitones at most to reach a note', () => {

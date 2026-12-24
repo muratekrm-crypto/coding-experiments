@@ -8,7 +8,7 @@ import { HOUR } from '../../shared/calendar';
 import { isBehindGlass, isInside } from '../places';
 import type { Chance, Hit, SoundMap } from '../rules';
 import type { Spot } from '../space';
-import { schoolRings, townAt, windAt, type Town } from '../town';
+import { busCalls, schoolRings, townAt, windAt, type Town } from '../town';
 
 /** How much louder street, wind and sea are inside than walls would allow: one wants to know that the sea is there. */
 const INDOORS = { street: 7.5, wind: 7, sea: 10.5 };
@@ -62,6 +62,14 @@ const gull = (random: () => number): Spot => ({ x: 20 - random() * 36, y: 8, z: 
 /** The boats lie beyond the end of the street, the school at the head of the side street: heard from there, but not from as far as that. */
 const HARBOUR = { x: -31, z: 8 };
 const SCHOOL = { x: 23.75, y: 8, z: 21 };
+
+/**
+ * The stop opposite sleeps until its lamp is lit, and a bus nobody sees must not call there. Until then it keeps to the
+ * hill road above the school, where the side street ends, and one hears it over the roofs.
+ */
+const BUS = { x: 21.5, y: 5, z: 15 };
+/** The clock stands in the evening, but the last bus still comes: so many ticks after the shop is empty. */
+const LAST_BUS = 260;
 
 /** The lamp before our house, the only one that burns. One hears it hum when one stands under it in the evening. */
 const LAMP = { hours: [18.5, 23.6], near: 7, y: 3.6, db: -9 } as const;
@@ -143,10 +151,12 @@ const chances: Chance[] = [
 
 /** The day on which the school bell has rung already. */
 let rang = -1;
+/** The hour at the last tick, and ticks since the evening began. */
+let [asOf, dusk] = [0, 0];
 
 export const street: SoundMap = {
   reset: () => {
-    [asked, town, rang] = ['', null, -1];
+    [asked, town, rang, asOf, dusk] = ['', null, -1, 0, 0];
   },
 
   loops(ctx) {
@@ -170,6 +180,14 @@ export const street: SoundMap = {
 
   tick(ctx) {
     const { time, day, phase } = ctx.sim.state.clock;
+    const before = asOf;
+    asOf = time / HOUR;
+    dusk = phase === 'evening' ? dusk + 1 : 0;
+    const isLast = dusk === LAST_BUS;
+    // A world that has just been loaded has missed the buses before.
+    if (isLast || (before > 0 && asOf - before < 0.1 && busCalls(before, asOf, day))) {
+      return [{ sound: 'bus', at: BUS, db: far(ctx, 33, 23) - (isLast ? 2 : 0), weight: 0, caption: isLast ? 'The last bus, up on the hill road' : 'A bus, up on the hill road' }];
+    }
     if (phase !== 'open' || rang === day || time < 8.03 * HOUR || time > 8.3 * HOUR || !schoolRings(day)) return [];
     rang = day;
     return Array.from({ length: 7 }, (_, i): Hit => ({ sound: 'school_bell', at: SCHOOL, delay: i * 1.45, gap: 0, db: far(ctx, 27, 18) - (i === 0 ? 2 : 0), line: 'school', most: 3, weight: 0, ...(i === 0 && { caption: 'The school bell, for nobody' }) }));

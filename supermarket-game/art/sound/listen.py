@@ -51,9 +51,10 @@ if stereo.shape[1] == 2:
 # ---------------------------------------------------------------- what
 
 heard, lost = defaultdict(list), defaultdict(int)
-twice, again = 0, []
+twice = 0
 last = {}
-for entry in scene["diary"]:
+# In the order in which they are heard, not in which they were asked for.
+for entry in sorted(scene["diary"], key=lambda entry: entry["time"] + entry["delay"]):
     if entry["not"]:
         lost[(entry["id"], entry["not"])] += 1
         continue
@@ -71,7 +72,7 @@ for (kind, name), rows in sorted(heard.items()):
     text = f"{len(levels) / seconds / 10:.0%}" if goes_on else str(len(rows))
     print(f"{kind:10}{name:26}{text:>6}{levels.max():9.0f}{np.median(levels):7.0f}{levels.min():9.0f}")
 once = [r for (kind, _), rows in heard.items() for r in rows if not r[2].startswith("loop")]
-print(f"{len(once) / seconds:.1f} sounds a second; the same take twice in a row: {twice} {sorted(set(again)) or str()}")
+print(f"{len(once) / seconds:.1f} sounds a second; the same take twice in a row: {twice}")
 if lost:
     print("not played: " + ", ".join(f"{name} {count}× {why}" for (name, why), count in sorted(lost.items(), key=lambda item: -item[1])[:10]))
 if "--times" in sys.argv:

@@ -1000,7 +1000,7 @@ interface TestApi {
   perf(): { calls; triangles; textures; textureMB; geometries; programs; level; width; height; script };   // the last picture; script in ms
   pixels(): Uint8ClampedArray;                                     // the present picture, four numbers per pixel; the canvas itself is empty once it was shown
   view: View;                                                      // the same as ctx.view
-  sounds(): { time; id; why; db; pan; not }[];                     // what was played; what was not, and why not
+  sounds(): { time; id; why; db; pan; at?; not }[];                     // what was played; what was not, and why not
   errors(): string[];
 }
 ```
@@ -1021,6 +1021,8 @@ interface TestApi {
 | `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
 | `tools/strip` | How does it move? |
 | `tools/perf` | What does a picture cost in the worst views, and does anything stay behind after playing on? |
+| `tools/ears` | Does a whole day sound right: nothing of ours in silence, nothing by nobody, no take twice in a row? With a log of every event and what sounded |
+| `tools/balance` | Is it as loud as style.md 4.2 wants it, at four places in an empty, a usual and a full shop, and do our own hands and the coins stand above the crowd and the song? |
 | `tools/publish-check` | Does the build keep to section 8? The files in groups for publishing; with `--since docs/published.json` only what is new since the live build, and what to remove; `--note` writes down what is live |
 
 - `tools/bots/` is a player in Node: `body.ts` walks and reaches as the game does and refuses every command that no player has (`ALLOWED`: a new command for players belongs there), `characters.ts` holds the three as numbers, `film.ts` records a day for the page, `scenes.ts` finds moments for pictures, `offers.ts` says what of the things on sale would be of use.
