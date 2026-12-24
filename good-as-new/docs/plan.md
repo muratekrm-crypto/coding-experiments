@@ -133,7 +133,11 @@
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | doing |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
-| 1.25b | 4 | The door, second look: what strangers found when they played it in words | 1.31a, 2.15, 2.19 | todo |
+| 1.25b | 4 | The door, second look: ears at the handover, whole cars, owning up, the old part, a second line on the bill | 1.31a, 2.15 | todo |
+| 1.25c | 4 | The echo: thanks for what you said you did, hearsay at the door, a no that says something, Hayri's notebook | 2.15 | todo |
+| 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | todo |
+| 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29c, 1.25b, 1.25c | todo |
+| 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
 
@@ -168,7 +172,11 @@
 **1.29b** A new, stronger writer goes over the same words after two blind readings. *Owns:* `src/content/words/`. *Check:* a third stranger reads ten visits and finds at most mild signs of a machine; the budget of wit is tested.
 **1.29c** The same writer goes after what the third stranger still saw: single lines were a person's, their repetition a machine's. *Owns:* `src/content/words/`, `tools/words.ts`, `tests/words/`. *Check:* the list of reused sentences is empty but for running gags; a fourth stranger.
 **1.31a** A text version of the loop, so that finding a fault can be tried before every picture exists. *Owns:* `tools/shop/`, `tests/shop/`. *Check:* the ten causes played to the end through it; a first blind round with fresh agents.
-**1.25b** Nobody takes a hissing car, "sorry" is for feelings and not for engines, no test ruins a car behind your back, every fault has something tempting, good work has an echo. *Owns:* `src/sim/job/`, parts of `people/` and `car/observe/`. *Check:* each case as a test that fails today; the three mechanics stay apart.
+**1.25b** Nobody takes a car that is worse than it came, no car leaves in pieces, owning up is a move, "sorry" is for feelings, one lie out means all lies out, the old part is asked for, costs are known before the shake. *Owns:* `src/sim/job/`. *Check:* each case of the strangers as a test that fails today; the money of the four kinds of players stays.
+**1.25c** Everybody lets you know how it went, and thanks you for what you *said* you did; what the street has heard comes in with the next customer. *Owns:* `src/sim/people/`. *Check:* nine jobs in ten reach the player within three days; the rule that picks the thanks can't see the truth.
+**1.25d** No engine dies behind your back; every fault has a proper, a cheap and a tempting way. *Owns:* `src/sim/car/`. *Check:* the strangers' dead engines replayed; a table of ways by a script.
+**1.29d** Words for the new moments. *Owns:* `src/content/words/`. *Check:* a reader who can't tell deserved thanks from undeserved ones.
+**1.31b** The text version learns the calendar, understands what the four strangers typed, and its lamp shows instead of telling. *Owns:* `tools/shop/`. *Check:* at most three lines in a hundred missed; then strangers live a week.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
 
 ---

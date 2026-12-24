@@ -113,6 +113,7 @@ Faults aren't scripted jobs (R4). Each car is a small machine made of parts with
 2. **Physics makes symptoms.** Each cylinder's push, the belt's slip, the pressure in the hoses and the load on each wheel are computed, and sound, smoke, smell, needles, puddles and shakes come out of that. The engine you hear *is* the simulation: a dead cylinder is a missing pulse.
 3. **Every car lives between visits.** Each owner drives in their own way: Fikret's taxi does 220 km a day, Hayri Bey's saloon does four and never warms up. Parts and patches age accordingly.
 4. **A repair can move the failure.** Overtighten the belt and the water pump goes. Fit a new pressure cap on old hoses and the oldest hose bursts. Fix the loud noise and the quiet one underneath can finally be heard.
+5. **Nothing dies behind your back.** Before something breaks for good there are at least two signs and time to act on them, also while you're testing. A test that lets the engine run by itself ends at the first thing nobody would sit through. Going on is your decision.
 
 ### Patches: material × place
 There is no list of allowed bodges and no "patch" button. You pick something up in the world and put it on, in, through or around something. A patch does one of six jobs, and dies at the first limit it meets:
@@ -133,6 +134,10 @@ They work about as well as real mechanics say they do ([notes](research/diagnosi
 
 ### 7.1 The verdict
 You point. The job card fills in what you *claim*: this part, and replace / adjust / clean / mend for now. Or: "Nothing wrong with it." Or: "I don't know yet, leave it with me." You can point at the truth, at your honest mistake, or at something more expensive.
+
+**What it costs you is on the card before you put out your hand:** the part new, copied and used, in pencil, in Nurten's and Rıza's writing. Nobody should find out afterwards that they worked for nothing.
+
+**A second line on the bill.** Found something else while you were in there? Say so, point, and shake again. It's what an honest mechanic does, and it is also the oldest trick in the trade, so the second handshake is shorter and the eyebrows are higher.
 
 **Evidence** makes people believe you: the worn part in their hand, the strip of paper, the wet rag, the rod against their own ear. A lie has no evidence, unless you keep a box of broken parts under the bench for the purpose. A customer who knows cars can tell that the gasket in your hand never came off a Keklik.
 
@@ -156,10 +161,24 @@ You start the engine together and say one sentence:
 | **"Something else is coming."** | You name another fault, real or invented |
 | **"No charge."** | You leave money on the table, and the street hears about it |
 
+**Before the sentence there may be one more: "That was me."** You point at something you broke, or at something you charged for and never did, and say so. It costs a face you don't want to see, and sometimes money. Own up to what you broke, and your word weighs more afterwards than if nothing had happened. Own up to a lie, and it weighs nearly what it did.
+
+**They stand there with their own ears.** Whatever is worse than when they came, and plain enough for this person, they notice: "And that? It wasn't doing that before." Nobody drives off in a car that hisses, or without its rocker cover. What is only faint they hear on the way home, and remember that they stood beside it. It doesn't take a handshake to be responsible: whoever had the car in their hands is asked about it.
+
+**"And I'd like to have the old one."** Whoever doubts you holds out a hand. You take the old part from the cloth and put it into it, and that is that. Or there is no old part, because it's still in the car, and you have until they've finished their tea.
+
 ### 7.4 When the truth comes out
 A lie costs nothing until it surfaces. It surfaces when the patch dies, when the owner knows better, when the inspector or the rival opens the bonnet, or when someone tells someone. People gossip along real friendships with a day or two of delay, mostly over tea.
 
 A patch you *told* them about that lasts as long as you said is a success. One that dies early is a disappointment. One you called good as new comes back on a tow truck, with its owner in the passenger seat, holding what's left of the chewing gum.
+
+**A lie that holds isn't silent. It gets thanked.** Within a few days everybody you worked for lets you know how it went, in their own way: across the street, through Şeref, with a hoot, with a car that goes past your door without its noise. They thank you for what you *said* you did. *"That new starter! First turn, every morning. I've told my brother-in-law."* If you fitted one, it is the best moment of the day. If you didn't, it is the same sentence. You can say thank you. You can wipe your hands and tell them. And in a week the brother-in-law stands there and wants one, too.
+
+**One lie out, all lies out.** Whoever finds the inner tube goes through the rest of the bill the same evening: "And the radiator? It's still got my dent in it."
+
+**"It wasn't me" ends the conversation, not the matter.** The next person who comes in has already heard about it, from the one you said it to.
+
+**"I'm sorry" is for feelings.** It settles a wait, a worry, an unkind word. It doesn't settle an engine, and it doesn't settle a hundred lira for nothing. Some won't ask for the money, though. They leave it with you.
 
 ### 7.5 What your word is worth
 There is no reputation bar. You see it:
