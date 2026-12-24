@@ -1046,16 +1046,26 @@ the work does not wait for the answer.
   M7-23 (machines, crew, the giant's hands), M7-29 (photographs in the menus), M7-24 (the title, the cold
   open, the ending) and M7-27 (the effects and the aim marks), the last of them; then M7-4b (the known
   issues and the other documents). Now M7-30 (tier 4: the donut from afar shows its sprinkles, and rock
-  candy), and beside it M7-31 (small weak looks) in the main session and the first half of M7-14, the final
-  independent review; then its second half, with the findings of both fixed; last M7-6, `npm ci && npm run
-  verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16,
+  candy), and beside it the first half of M7-14, the final independent review; then its second half, with
+  the findings of both fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report,
+  and the demo. Done: M7-1, M7-16,
   M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
   game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
   gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the
   known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
   budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
   and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510), M7-23
-  (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524) and M7-4b (D527).
+  (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527) and M7-31 (D529 to D531).
+- Merged 2026-12-24 at about 11:10 UTC: small weak looks outside the glaze (M7-31, main session). The candy
+  in the tubes, the domes and the Glazier's tank is what lies round them, in shape too (D529); ants are ants
+  out to sixty metres (D530); the end of the crumb vac's reach is a line across the candy, the coffee drop
+  is smooth, the handbook's prints are sharp in large windows (D531; before and after in
+  `docs/screenshots/m7/weak/mended.jpg`). With it the first two faults the final review found. An order to
+  bring back a find was thrown away at the bell, though the finds can be picked up after it, and never
+  printed for a player who had every find before its time: it stays now, and comes filled (D532). A save
+  slot that had lost its index said "empty" over saves that were spoiled (D533). `npm run check` PASS, 11 of
+  11 steps in 1,737 s beside other work. On the same tree 41 browser tests of the finds, the orders, the
+  saves, the ending and a whole shift passed, and the strict shader test on High.
 - Merged 2026-12-24 at about 09:00 UTC: the known issues and the other documents (M7-4b, tier 2, D527), with
   small pieces of the main session's. D525: names are written one way everywhere, the screenshot matrix
   shows the menus with their photographs, three shaders no longer ask for the angle of a middle point, and

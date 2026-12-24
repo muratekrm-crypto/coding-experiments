@@ -364,6 +364,58 @@ describe('slots', () => {
     expect([...store.data.keys()].sort()).toEqual(before);
   });
 
+  it('with the slot’s index lost says so, whichever saves are spoiled: never empty while one is there, the newest good one offered, the newest spoiled one set aside', async () => {
+    const store = new MemoryRecords();
+    const sl = slots(store);
+    await sl.claim(1);
+    const sim = newSim();
+    play(sim, 200);
+    const w = sl.fresh(1);
+    const ticks: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      await w.save(input(sim));
+      ticks.push(sim.s.tick);
+      play(sim, 200);
+    }
+    // the first save is the session's, the second is b, the third a
+    const at = { a: ticks[2], b: ticks[1], session: ticks[0] };
+    store.data.delete(slotKey(1, 'meta'));
+    const whole = structuredClone([...store.data]);
+    expect(whole.map(([k]) => k).sort()).toEqual([slotKey(1, 'a'), slotKey(1, 'b'), slotKey(1, 'session'), slotKey(1, 'stage')]);
+    store.data.delete(slotKey(1, 'stage')); // (another copy of the first)
+    const parts = ['a', 'b', 'session'] as const;
+    for (let which = 0; which < 8; which++) {
+      store.data.clear();
+      for (const [k, v] of structuredClone(whole)) if (k !== slotKey(1, 'stage')) store.data.set(k, v);
+      const spoiled = parts.filter((_, i) => which & (1 << i));
+      const good = parts.filter((p) => !spoiled.includes(p));
+      for (const p of spoiled) spoil(store, slotKey(1, p));
+      const what = `spoiled: ${spoiled.join(', ') || 'none'}`;
+      const card = await sl.card(1);
+      expect(card.state, what).toMatchObject({ t: 'damaged', why: 'index', info: good.length > 0 ? { tick: at[good[0]] } : null });
+      const res = await sl.load(1, worlds);
+      expect(res, what).toMatchObject({ t: 'damaged', why: 'index', kept: spoiled.length > 0 });
+      if (res.t !== 'damaged') return;
+      expect(res.backup?.part ?? null, what).toBe(good[0] ?? null);
+      // (nothing is written before the player says what to do)
+      expect([...store.data.keys()].sort(), what).toEqual(parts.map((p) => slotKey(1, p)));
+      const out = await sl.exportDamaged(1);
+      expect(out !== null, what).toBe(spoiled.length > 0);
+      if (out !== null) expect((JSON.parse(out) as { value: SaveRecord }).value.tick, what).toBe(at[spoiled[0]]);
+      if (!res.backup) continue;
+      const rec = await sl.recover(1, res.backup.part, worlds);
+      expect(rec.restored.sim.s.tick, what).toBe(at[good[0]]);
+      const aside = store.data.get(slotKey(1, 'damaged')) as SaveRecord | undefined;
+      expect(aside ? [aside.tick, damage(aside)] : null, what).toEqual(spoiled.length > 0 ? [at[spoiled[0]], 'checksum'] : null);
+      expect((await sl.card(1)).state, what).toMatchObject({ t: 'ok', info: { tick: at[good[0]] } });
+    }
+    // with nothing in it but an index that says nothing, a slot is empty
+    store.data.clear();
+    store.data.set(slotKey(1, 'meta'), { key: slotKey(1, 'meta'), v: 0 } as never);
+    expect((await sl.card(1)).state.t).toBe('empty');
+    expect((await sl.load(1, worlds)).t).toBe('empty');
+  });
+
   it('keeps a save from another version and does not call it damage', async () => {
     const store = new MemoryRecords();
     const sl = slots(store);

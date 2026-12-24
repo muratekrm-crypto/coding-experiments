@@ -750,7 +750,8 @@ void main() {
     vec3 broad = cross(look, way);
     float bl = length(broad);
     broad = bl > 1e-5 ? broad / bl : N;
-    float wide = (0.02 + 0.025 * fract(seed * 3.7)) * mix(1.0, 0.25, s * s);
+    // (never finer than three pixels or so: candy lies close, in many light colours, and a thread is lost among it)
+    float wide = max(0.024 + 0.03 * fract(seed * 3.7), 0.0042 * distance(at, uCamPos)) * mix(1.0, 0.3, s * s);
     vDrawn = 1.0;
     gl_Position = projectionMatrix * viewMatrix * vec4(at + broad * (position.y * wide), 1.0);
     return;
@@ -799,9 +800,9 @@ void main() {
   float across = exp(-vP.y * vP.y * 3.0) * (1.0 - vP.y * vP.y);
   float threads = 0.45 + 0.85 * vnoise(vec2(vP.x * 2.2 + vSeed * 50.0, vP.y * 3.2 + vSeed * 91.0));
   float life = smoothstep(0.0, 0.15, vLife) * (1.0 - smoothstep(0.55, 1.0, vLife));
-  float a = along * across * threads * life * uWindA * mix(1.0, 2.1, vDrawn);
-  // lit along one side, in its own shade along the other, so that it shows on pale glaze too
-  vec3 col = mix(uSkyCol, vec3(1.0), 0.7) * mix(1.15, 0.42, smoothstep(-0.25, 0.55, vP.y) * mix(0.5, 1.0, vDrawn));
+  float a = along * across * threads * life * uWindA * mix(1.0, 2.4, vDrawn);
+  // lit along one side, in its own shade along the other, so that it shows on pale glaze and among pale pieces too
+  vec3 col = mix(uSkyCol, vec3(1.0), 0.7) * mix(1.15, mix(0.42, 0.16, vDrawn), smoothstep(-0.25, 0.55, vP.y) * mix(0.5, 1.0, vDrawn));
   fragColor = vec4(finalizeAdd(col), min(a, 1.0));
 }
 `;

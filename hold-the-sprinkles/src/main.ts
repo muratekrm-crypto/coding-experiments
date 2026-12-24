@@ -46,7 +46,7 @@ import { PerksScreen } from './ui/perks.ts';
 import { LostFoundScreen } from './ui/lostfound.ts';
 import { PlaquesScreen } from './ui/plaques.ts';
 import { HandbookScreen } from './ui/handbook.ts';
-import { issuedHint } from './ui/handbookdata.ts';
+import { inHandbook, issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
 import { keepPhoto, photoWanted } from './ui/photos.ts';
 import { PICTURE_BACK, PICTURE_WAIT, PictureNote, type PictureState } from './ui/picture.ts';
@@ -1311,7 +1311,7 @@ async function boot(): Promise<void> {
     if (mode === 'title' && quality.timing) setTimeout(compile, 100);
     // and then what the Supply Locker sells and the donut gives back has its picture taken (in a test, when it asks)
     else void renderer.compileAhead().then(() => {
-      if (!__TEST_HOOKS__ || !params.has('test')) renderer.photograph(allPhotos(), { hours: boothHours, wanted: photoWanted, taken: keepPhoto });
+      if (!__TEST_HOOKS__ || !params.has('test')) renderer.photograph(allPhotos(), { hours: boothHours, wanted: photoWanted, large: inHandbook, taken: keepPhoto });
     });
   };
   compile();

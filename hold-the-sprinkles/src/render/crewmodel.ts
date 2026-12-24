@@ -7,6 +7,7 @@
 
 import type { BufferAttribute, BufferGeometry } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
+import { addBit, against, bitColours, bitSize, deepColours, fills, tint } from './bits.ts';
 import { MeshBuilder, curve, linearRgb, rect, shape } from './build.ts';
 import { jimmy, seeded } from './glaziermodel.ts';
 
@@ -278,27 +279,29 @@ export function postModel(fine = true): MeshBuilder {
   return b.occlude(fine ? 0.014 : 0.024, { floor: 0 });
 }
 
-/** The candy going down an inlet's tube: a loose spiral, so that turning it about its axis lets it run down. */
-export function streamModel(): MeshBuilder {
+/** The candy going down an inlet's tube, of a topping (`safe`: in its colour-blind colours): a loose spiral, so that turning it about its axis lets it run down. */
+export function streamModel(topping = 0, safe = false): MeshBuilder {
   const b = new MeshBuilder();
   const rnd = seeded(12);
   const h = TUBE.to - TUBE.from;
-  const n = 54;
+  const n = fills(topping, 54);
+  const cols = bitColours(topping, safe);
   // a core that nothing shows through
-  b.mat('plastic', '#7A4A55', 0.3).shade(0.6).turn([[TUBE.r * 0.42, TUBE.from], [TUBE.r * 0.42, TUBE.to]], 8).shade(1);
+  b.mat('plastic', '#FFFFFF', 0.3).shade(0.75).turn([[TUBE.r * 0.42, TUBE.from], [TUBE.r * 0.42, TUBE.to]], 8).shade(1);
+  tint(b, 0, deepColours(topping, safe)[0]);
   for (let i = 0; i < n; i++) {
     const q = (i + 0.5) / n;
     const a = q * TAU * 3.2 + (i % 2) * Math.PI + (rnd() - 0.5) * 0.5;
     const r = TUBE.r * (0.56 + 0.24 * rnd());
-    b.mat('plastic', JIMMIES[(i * 5) % 8], 0.62);
-    b.push().translate(Math.cos(a) * r, Math.sin(a) * r, TUBE.from + 0.03 + (h - 0.06) * q).rotate(2, a + Math.PI / 2).rotate(1, 0.75 + (rnd() - 0.5) * 0.5);
-    jimmy(b, 0.074, 0.0125, 4);
+    b.push().translate(Math.cos(a) * r, Math.sin(a) * r, TUBE.from + 0.03 + (h - 0.06) * q);
+    against(b, topping, a, 0.75 + (rnd() - 0.5) * 0.5, 0.5, rnd);
+    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 0.82);
     b.pop();
   }
   return b;
 }
 
-/** Which of the jimmies each corner of a tube's or a dome's candy belongs to (-1: the rest of the model), by its colour as it was made. */
+/** Which of the painted patches each corner of a far tube's or dome's candy belongs to (-1: the rest of the model), by its colour as it was made. */
 export function candyCorners(geo: BufferGeometry): Int8Array {
   const col = geo.getAttribute('color').array;
   const out = new Int8Array(col.length / 4).fill(-1);
@@ -309,31 +312,31 @@ export function candyCorners(geo: BufferGeometry): Int8Array {
   return out;
 }
 
-/** The same candy in the colours of a topping: what goes down a tube is what was taken. `corners`: candyCorners of the model. */
-export function dressCandy(geo: BufferGeometry, corners: Int8Array, topping: number): void {
-  const col = geo.getAttribute('color') as BufferAttribute;
-  const of = TOPPINGS[topping].variants.map((v) => linearRgb(v.color));
+/** Those patches in the colours of a topping, in the copy of the model whose corners begin at `start`: what goes down a tube is what was taken. */
+export function dressCandy(col: BufferAttribute, start: number, corners: Int8Array, topping: number, safe: boolean): void {
+  const of = bitColours(topping, safe);
   for (let i = 0; i < corners.length; i++) {
     if (corners[i] < 0) continue;
     const c = of[corners[i] % of.length];
-    col.setXYZ(i, c[0], c[1], c[2]);
+    col.setXYZ(start + i, c[0], c[1], c[2]);
   }
-  col.needsUpdate = true;
 }
 
-/** The candy whirling in a post's dome: a twister, wide at the top and narrow at the foot, some on the floor. */
-export function whirlModel(): MeshBuilder {
+/** The candy whirling in a post's dome, of a topping: a twister, wide at the top and narrow at the foot, some on the floor. */
+export function whirlModel(topping = 0, safe = false): MeshBuilder {
   const b = new MeshBuilder();
   const rnd = seeded(41);
-  for (let i = 0; i < 64; i++) {
-    const q = (i + rnd()) / 64;
+  const n = fills(topping, 64);
+  const cols = bitColours(topping, safe);
+  for (let i = 0; i < n; i++) {
+    const q = (i + rnd()) / n;
     const h = -0.82 + 1.56 * q;
     const wall = Math.sqrt(1 - h * h) * DOME.r - 0.018;
     const a = q * TAU * 6.18 + rnd() * 0.6;
     const r = wall * (i % 4 === 0 ? 0.42 + 0.3 * rnd() : 0.8 + 0.18 * rnd());
-    b.mat('plastic', JIMMIES[Math.floor(rnd() * 8)], 0.62);
-    b.push().translate(Math.cos(a) * r, Math.sin(a) * r, DOME.z + h * DOME.r).rotate(2, a + Math.PI / 2).rotate(1, 0.24 + (rnd() - 0.5) * 0.4);
-    jimmy(b, 0.082, 0.0125, 4);
+    b.push().translate(Math.cos(a) * r, Math.sin(a) * r, DOME.z + h * DOME.r);
+    against(b, topping, a, 0.24 + (rnd() - 0.5) * 0.4, 1.1, rnd);
+    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 0.9, { whole: true });
     b.pop();
   }
   // the draught pipe up the middle
@@ -528,9 +531,9 @@ export function towerModel(top: number): MeshBuilder {
 const ANT = 0.76;
 
 /**
- * An ant, walking along x at the origin: a head with two feelers, a waist, a round back end, six bent legs; and over
- * its head the piece it carries home. `move`, two numbers a corner, says what moves: the first is a leg's place in the
- * stride (0..1), 0 for the body, 2 for what it carries; the second how much it swings (1 at the foot).
+ * An ant, walking along x at the origin: a head with two feelers, a waist, a round back end, six bent legs. `fine`: seen
+ * from two steps away; otherwise from four and more. With it what moves on it, per corner: how far on in its step a leg is
+ * and how much of the leg's swing the corner has (0 on the body). What it carries is a model of its own (`antPiece`).
  */
 export function antModel(fine: boolean): { b: MeshBuilder; move: Float32Array } {
   const b = new MeshBuilder().push().scale(ANT, ANT, ANT);
@@ -571,14 +574,41 @@ export function antModel(fine: boolean): { b: MeshBuilder; move: Float32Array } 
     if (fine) leg([[0.0285, 0.0035 * s, z + 0.007], [0.037, 0.0095 * s, z + 0.0125], [0.0435, 0.0125 * s, z + 0.007]], 0.0011);
     mark(0, () => 0);
   }
-  // the piece, held up over its back
-  // (in its jaws, up over its head as leafcutters do, so that the ant is seen behind it)
-  b.mat('plain', '#FFFFFF', 0.55).push().translate(0.024, 0, z + 0.03).rotate(1, -0.5);
-  if (fine) jimmy(b, 0.068, 0.0095, 5);
-  else b.box(0, 0, 0, 0.068, 0.0175, 0.016);
-  b.pop();
-  mark(2, () => 0);
   return { b: b.pop(), move: new Float32Array(move) };
+}
+
+/**
+ * An ant from across the glaze, where it is a few pixels long: a body of eight faces, and from corner `piece` on what it
+ * carries, white: a ball of as many, one metre in radius, which is drawn out to the size of its zone's pieces and put in
+ * place there (ants.ts).
+ */
+export function antFar(): { b: MeshBuilder; piece: number } {
+  const b = new MeshBuilder().push().scale(ANT, ANT, ANT).mat('plastic', '#472719', 0.6);
+  b.ball(-0.004, 0, 0.0175, 0.036, 4, 2, 0.0135, 0.0135).pop();
+  const piece = b.pos.length / 3;
+  return { b: b.mat('plastic', '#FFFFFF', 0.6).ball(0, 0, 0, 1, 4, 2), piece };
+}
+
+/** How large a piece is that an ant carries, against the same piece on the glaze. */
+const HELD = 0.85;
+
+/** What of a piece of this topping an ant shows: half its length, its thickness and its height as it is held (metres), how it is tipped (radians), and where its middle is. */
+export function antHolds(topping: number): { half: [number, number, number]; tip: number; at: [number, number, number]; upright: boolean } {
+  const { shape, length } = TOPPINGS[topping];
+  const [x, y, z] = bitSize(topping).map((c) => (c / 2) * HELD);
+  // a rod is held up over the head, as leafcutters do, so that the ant is seen behind it; a flat piece like a sail
+  if (shape === 'jimmy' || shape === 'curl') return { half: [x, y, z], tip: 0.5, at: [0.026, 0, 0.043], upright: false };
+  if (shape === 'quin' || shape === 'star' || shape === 'leaf') return { half: [x, z, y], tip: 0.12, at: [0.014, 0, 0.019 + y], upright: true };
+  return { half: [x, y, z], tip: 0, at: [0.35 * Math.min(0.03, length / 2), 0, 0.021 + z], upright: false };
+}
+
+/** What an ant carries: a piece of this topping, white (it takes its colour from where it was picked up). */
+export function antPiece(topping: number, fine: boolean): MeshBuilder {
+  const { tip, at, upright } = antHolds(topping);
+  const b = new MeshBuilder().push().translate(at[0], at[1], at[2]).rotate(1, -tip);
+  if (upright) b.rotate(0, Math.PI / 2);
+  addBit(b, topping, [1, 1, 1], HELD, { whole: true, far: !fine });
+  return b.pop();
 }
 
 // ---- a trained fly ------------------------------------------------------------------------------------------------

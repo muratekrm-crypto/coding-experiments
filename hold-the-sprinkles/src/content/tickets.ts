@@ -173,3 +173,13 @@ export const RETURN_STEP = 600_000;
 
 /** A ticket can be swapped for free once this many seconds have passed since the last swap. */
 export const TICKET_SWAP_SECS = 60;
+
+/** Seconds from the bell that ends the shift until the deck deals again (orders for a find only: nothing else is left to ask for), so that nothing but the last ticket prints while the ending plays. */
+export const AFTER_BELL_SECS = 30;
+
+/**
+ * An order for a find that prints with every find already on the shelf is
+ * filled as it prints (D532): it hangs on the rail this long first, seconds,
+ * so that it is read before it is stamped and spiked.
+ */
+export const READ_SECS = 3;

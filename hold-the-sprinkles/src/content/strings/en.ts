@@ -26,6 +26,7 @@ export const EN = {
   'fmt.perMin': '{v}/min',
   'fmt.hm': '{h} h {m} min',
   'fmt.ms': '{m} min {s} s',
+  'fmt.min': '{m} min',
   'fmt.s': '{s} s',
   'fmt.list': '{a}, {b}',
 
@@ -270,6 +271,7 @@ export const EN = {
   'tickets.swap.noOther': 'Nothing else to deal yet',
   'tickets.swapRule': 'A swap is free once a minute. The ticket goes to the bottom of the deck.',
   'tickets.empty': 'The rail is empty. New tickets print as the donut clears.',
+  'tickets.emptyDone': 'The rail is empty. There are no more orders.',
   'tickets.spindle': 'On the spindle',
   'tickets.spindle.empty': 'Nothing filled yet.',
   'tickets.rush': 'Lunch rush: the next ticket to print pays a double tip.',

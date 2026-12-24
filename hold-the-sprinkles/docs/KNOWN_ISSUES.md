@@ -137,17 +137,9 @@ unless Low is named. The pictures are in `docs/screenshots/m7/weak/`.
 - **Where a long drip leaves the rim of the frosting, the dough beside it ends in a sharp point.**
 - **On High the light along the foot of a cleaned patch's edge is broken by notches**, a few pixels long.
 - **Chrome near the glaze looks pink**, most of all in the golden hour: the time clock's post at the Pass.
-- **The candy in an inlet's tube and under a post's dome has the colours of its zone's topping, not its shape**:
-  in zone 6 the pearls are rods (D524).
-- **From about ten metres on, a column of ants is a thread of coloured dots**: what they carry shows, they do not.
-- **Over candy the crumb vac's streaks of air hardly show**, and the pieces break up the far line of its reach.
-- **The drop of coffee that falls from the mug has a foot of three flat bands of brown**
-  (`docs/screenshots/m7/effects/coffee.jpg`, the third picture).
-- **At the ending the hand's fingers are out of sight** behind the commendations board and the ticket rail while
-  it holds the far rim, seen from beside the bell. The camera stays the player's (D174).
-- **The photographs in the menus are 192 pixels wide** (D515). A handbook print is shown 208 wide in a window of
-  1920 x 1080 and 278 in one of 2560 x 1440, and is soft there. The dowsing fork, silver and pale green, is faint
-  on the locker's pale paper.
+- **At the ending the hand's fingers are out of sight** behind the donut while it holds the plate: it takes the
+  rim across the hole, which cannot be seen from the Pass. While it reaches down they all show. The camera stays
+  the player's (D174, D531).
 
 ## 4. What the tests could not measure, or were not run on
 
@@ -189,9 +181,8 @@ unless Low is named. The pictures are in `docs/screenshots/m7/weak/`.
 - **The effects at their worst.** When every effect goes off at once, a frame takes 9% longer after 0.2 s and 19%
   longer after 0.4 s than it did before the effects were drawn anew (`docs/PROGRESS.md`, M7-27). That was measured
   in software on Low; Medium and High were not measured.
-- **Two figures of the effects are held by no test**: the light that far candy takes from the crumb vac's line
-  (D519), looked at in pictures on High, and the 5 m within which a finished tile stays wet (D522), timed in
-  software.
+- **One figure of the effects is held by no test**: the 5 m within which a finished tile stays wet (D522), timed
+  in software.
 - **A lost picture** (the graphics driver starts again, or the browser takes the graphics away) is only ever
   simulated in the tests. A real one, one while the donut is being made, and phones were not tried (D441).
 - **Browsers.** Every automated test runs in Chromium. On 2026-12-23 Firefox 162.0.2 and WebKitGTK 2.52.6

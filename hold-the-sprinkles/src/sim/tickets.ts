@@ -24,7 +24,8 @@
 // reward is then the plain one star (a party's stars are for its zone while it
 // is new). So a swapped ticket, or one that ran out, can always be dealt
 // again, and every ticket can be filled; a ticket is gone only when nothing of
-// its kind is left on the donut at all.
+// its kind is left on the donut at all. Not even then if it wants a find: with
+// every find on the shelf before it printed, it is filled as it prints (D532).
 //
 // A ticket counts the player's own work only. Most kinds read a counter that
 // only grows (plucks, pours, purchases, tiles the player's tools finished, a
@@ -35,12 +36,17 @@
 // Filling is checked every tick (a ticket is spiked the moment it is done);
 // running out and dealing once a second, from tick 0, so the first tutorial
 // ticket prints as the shift opens.
+//
+// With one sprinkle left all of it stops, until the bell. At the bell the
+// tickets that want sprinkles come down as gone (railAtBell); an order for a
+// find stays, or is still dealt, for as long as there are finds to pick up on
+// the clean donut (D532).
 
 import { CATALOG, catalogIndex, levelCount } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
 import { PERKS } from '../content/perks.ts';
 import { STAT_DEFAULTS } from '../content/stats.ts';
-import { PLAIN_STARS, RETURN_LAST, RETURN_STEP, TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
+import { AFTER_BELL_SECS, PLAIN_STARS, READ_SECS, RETURN_LAST, RETURN_STEP, TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import { TICKET_VARIANT, zoneColours } from './colours.ts';
@@ -173,6 +179,11 @@ function findsLeft(sim: Sim, anyZone: boolean): number {
   return n;
 }
 
+/** Is every find on the shelf, the Hair with them? Then an order for one is filled by those brought back before it printed (print). */
+function allFound(sim: Sim): boolean {
+  return findsLeft(sim, true) === 0;
+}
+
 /** Is there anything left to buy at the Supply Locker (an item that is sold and not at its last level)? */
 function anythingToBuy(sim: Sim): boolean {
   for (let i = 0; i < CATALOG.length; i++) if (!CATALOG[i].planned && sim.s.levels[i] < levelCount(CATALOG[i])) return true;
@@ -186,7 +197,8 @@ function anythingToBuy(sim: Sim): boolean {
  * could it be once every zone is certified, the fork is whole and the fuse
  * reaches its furthest; false only when its target is gone for good (too few
  * sprinkles, tiles or finds left on the whole donut, its colour short in its
- * zone, nothing left to buy, no vein that big anywhere).
+ * zone, nothing left to buy, no vein that big anywhere). An order for a find
+ * can always be done: by one there is to pick up, or by those on the shelf.
  */
 function enough(sim: Sim, k: number, zone: number, variant: number, need: number, ever = false): boolean {
   if (need <= 0) return true;
@@ -206,7 +218,7 @@ function enough(sim: Sim, k: number, zone: number, variant: number, need: number
     case 'chain':
       return ever ? chainEver(sim, need) : chainPossible(sim, need);
     case 'find':
-      return findsLeft(sim, ever) >= need;
+      return findsLeft(sim, ever) >= need || allFound(sim);
   }
 }
 
@@ -882,9 +894,11 @@ function print(sim: Sim, k: number, slot: number): void {
   if (!aimOf(sim, k)) setAim(TICKETS[k].count, ROW_ZONE[k], ROW_VARIANT[k]);
   // seconds of the last ten minutes' income, times the tip multiplier, doubled while the lunch rush waits
   const tip = Math.floor(TICKETS[k].tipSecs * recentIncome(sim, 600) * sim.d.tipMult * rushMult(sim));
-  // a counter kind keeps its counter; a chain ticket the number the next fuse lit will get
+  // a counter kind keeps its counter (with every find on the shelf, an order for one keeps what it was before the
+  // last of them: it is filled); a chain ticket the number the next fuse lit will get
   const c = ticketCounter(sim, k);
-  const base = c >= 0 ? c : TICKETS[k].kind === 'chain' ? s.chainSeq : 0;
+  const kind = TICKETS[k].kind;
+  const base = c < 0 ? (kind === 'chain' ? s.chainSeq : 0) : kind === 'find' && allFound(sim) ? c - _aim.count : c;
   const t: RailTicket = { k, at: s.tick, tip, base, got: 0, count: _aim.count, zone: _aim.zone, variant: _aim.variant };
   if (slot === s.rail.length) s.rail.push(t);
   else s.rail[slot] = t;
@@ -953,11 +967,14 @@ function deckHead(deck: readonly number[]): number {
  */
 export function updateTickets(sim: Sim): void {
   const s = sim.s;
-  // with one sprinkle left, everything else stops (endgame.ts)
-  if (s.lastOne >= 0) return;
+  // with one sprinkle left, everything else stops until the bell (endgame.ts)
+  if (s.lastOne >= 0 && s.endTick < 0) return;
   for (let i = 0; i < s.rail.length; i++) {
     const t = s.rail[i];
-    if (ticketProgress(sim, t) >= t.count) finish(sim, i--);
+    if (ticketProgress(sim, t) < t.count) continue;
+    // (one that was filled as it printed hangs there long enough to be read)
+    if (s.tick - t.at < READ_SECS * 60 && TICKETS[t.k].kind === 'find' && allFound(sim)) continue;
+    finish(sim, i--);
   }
   if (s.tick % 60 !== 0) return;
   for (let i = 0; i < s.rail.length; i++) {
@@ -985,12 +1002,32 @@ export function updateTickets(sim: Sim): void {
     if (pos >= 0) deal(sim, pos, i);
     else s.rail.splice(i--, 1);
   }
+  if (s.endTick >= 0 && s.tick - s.endTick < AFTER_BELL_SECS * 60) return;
   const slots = ticketSlots(sim);
   while (s.rail.length < slots) {
     const pos = nextInDeck(sim);
     if (pos < 0) break;
     deal(sim, pos, s.rail.length);
   }
+}
+
+/**
+ * The bell has ended the shift: the tickets that nothing on the clean donut
+ * can fill come down as gone, without a word, as the ending is the event. One
+ * that is filled already, or can still be, stays (the finds lie on the glaze
+ * until they are picked up); one whose find is still locked away goes back
+ * into the deck, as it would in play.
+ */
+export function railAtBell(sim: Sim): void {
+  const s = sim.s;
+  const stay: RailTicket[] = [];
+  for (const t of s.rail) {
+    if (doable(sim, t)) stay.push(t);
+    else if (canComeBack(sim, t.k, t.zone, t.variant, t.count)) s.deck.splice(deckHead(s.deck), 0, t.k);
+    else s.ticketState[t.k] = TICKET_GONE;
+  }
+  s.rail = stay;
+  sim.watchStale = true;
 }
 
 // --- swapping ---------------------------------------------------------------------

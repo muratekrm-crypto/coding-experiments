@@ -4,7 +4,7 @@
 // A model waits as an empty geometry, which draws nothing; what it is made of is put into that same geometry, so
 // every mesh that has it shows it from then on. A great one is made in pieces of work, one a frame (a generator).
 
-import { BufferGeometry } from 'three';
+import { BufferGeometry, type BufferAttribute } from 'three';
 import { MeshBuilder } from './build.ts';
 
 /** A model made in pieces of work, with a pause after each. */
@@ -100,4 +100,26 @@ function fill(geo: BufferGeometry, made: MeshBuilder | BufferGeometry): void {
   for (const name in g.attributes) geo.setAttribute(name, g.attributes[name]);
   geo.setIndex(g.index);
   geo.boundingSphere = g.boundingSphere;
+}
+
+/** A model made again as another one: the same geometry, so that every mesh that has it shows it from the next frame on. */
+export function remade(geo: BufferGeometry, made: MeshBuilder): void {
+  // (what the graphics card holds of it goes first: it is found by the buffers it was made from)
+  geo.dispose();
+  fill(geo, made);
+}
+
+/**
+ * `n` numbers of a buffer from `start` on are written anew: only those go to the graphics card. What was written and has
+ * not gone there yet (nothing was drawn meanwhile) becomes one stretch with it, so that the list never grows.
+ */
+export function rewritten(a: BufferAttribute, start: number, n: number): void {
+  const last = a.updateRanges[0];
+  if (last === undefined) a.addUpdateRange(start, n);
+  else {
+    const end = Math.max(last.start + last.count, start + n);
+    last.start = Math.min(last.start, start);
+    last.count = end - last.start;
+  }
+  a.needsUpdate = true;
 }

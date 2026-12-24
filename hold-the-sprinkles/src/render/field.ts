@@ -206,8 +206,8 @@ void main() {
       float b = abs(uConeDir.x * d.y - uConeDir.y * d.x);
       float side = b * cos(uConeDir.z) - a * sin(uConeDir.z);        // metres outside its nearer side
       // (its far end lies across the way one looks, where a metre of ground is but a few pixels: a broader line there)
-      bool on = abs(r - uCone.z) < 0.013 * far ? side < 0.0 : abs(side) < 0.005 * far && r < uCone.z && a > 0.0;
-      if (on) vGust = max(vGust, min(uCone.w, 1.0) * 0.8 * smoothstep(5.0, 7.5, far));
+      bool on = abs(r - uCone.z) < 0.024 * far ? side < 0.0 : abs(side) < 0.005 * far && r < uCone.z && a > 0.0;
+      if (on) vGust = max(vGust, min(uCone.w, 1.0) * smoothstep(5.0, 7.5, far));
     }
   }
   vec4 td = texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0);

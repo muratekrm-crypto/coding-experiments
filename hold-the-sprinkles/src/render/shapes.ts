@@ -81,6 +81,8 @@ const ROASTED = [0.92, 0.57, 0.19] as const;
 const LIGHTER = 0.7;
 export const TONED_GLSL = /* glsl */ `
 vec3 toned(vec3 a, float t, float kind) {
+  // (on a face seen from its edge, thinner than a pixel, what comes between its corners can fall just below nothing)
+  t = max(t, 0.0);
   vec3 deep = kind > 1.5 ? a * vec3(t, t * sqrt(t), t * t) : a * t * mix(a / max(max(a.r, max(a.g, a.b)), 1e-3), vec3(1.0), t);
   vec3 pale = kind > 1.5 ? mix(a, vec3(${ROASTED.map((x) => x.toFixed(3)).join(', ')}), min(t - 1.0, 1.0)) : a * (1.0 + ${LIGHTER.toFixed(3)} * (t - 1.0));
   return t < 1.0 ? deep : pale;

@@ -1,11 +1,12 @@
 // Saves in the browser, through the title screen and real clicks: a shift is
 // saved in its slot and continues exactly after a reload; a damaged save is
-// reported and its newest good backup offered, the damaged copy kept; a slot
-// open in another tab is refused; a shift goes out to a file and comes back
-// into another slot; clearing asks first; without storage the title says so and
-// export still works; the run log comes out of the Time Clock as CSV. The test
-// hooks only stage (work done through the rules, a byte spoiled on the disk)
-// and observe; every choice is a click or a key.
+// reported and its newest good backup offered, the damaged copy kept, also in a
+// slot that has lost its index; a slot open in another tab is refused; a shift
+// goes out to a file and comes back into another slot; clearing asks first;
+// without storage the title says so and export still works; the run log comes
+// out of the Time Clock as CSV. The test hooks only stage (work done through
+// the rules, a byte spoiled on the disk) and observe; every choice is a click
+// or a key.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
@@ -216,6 +217,49 @@ test('a damaged save is reported in plain words, the newest good backup is offer
   expect((await cards(page))[0]).toMatchObject({ state: 'ok', hasDamaged: true });
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-key="1:exportDamaged"]')]);
   expect(download.suggestedFilename()).toMatch(/^hold-the-sprinkles-slot-1-damaged-.*\.json$/);
+});
+
+test('a slot that has lost its index is damaged, not empty: a good save is offered, New shift leaves spoiled ones alone, and they can be taken away', async ({ page }) => {
+  await openTitle(page);
+  await clockIn(page, '.title-btn.new');
+  const first = await workAndSave(page);
+  await workAndSave(page);
+  await clockOut(page);
+  const inSlot = () => page.evaluate(async () => (await window.__hts!.stored())!.filter((k) => k.startsWith('1/')));
+  const lose = (...parts: ('a' | 'b' | 'stage' | 'session' | 'meta')[]) =>
+    page.evaluate(async (which) => {
+      for (const p of which) await window.__hts!.damage(1, p);
+      await window.__hts!.refresh();
+    }, parts);
+  const kept = (await inSlot()).filter((k) => k !== '1/meta');
+  expect(kept).toEqual(['1/a', '1/b', '1/session', '1/stage']);
+
+  // only the index is lost: no save failed, so none is said to be kept, and the newest is the one to take away
+  await lose('meta');
+  expect((await cards(page))[0]).toMatchObject({ state: 'damaged', why: 'index' });
+  await page.click('[data-key="1:play"]');
+  await expect(dialog(page)).toContainText(EN['why.index']);
+  await expect(dialog(page)).not.toContainText(EN['dlg.kept']);
+  const [whole] = await Promise.all([page.waitForEvent('download'), page.click('.dialog-btn[data-answer="export"]')]);
+  expect(whole.suggestedFilename()).toMatch(/^hold-the-sprinkles-slot-1-\d+h\d+m\.json$/);
+
+  // every save spoiled as well: the slot says so, and keeps them
+  await lose('a', 'b', 'stage', 'session');
+  expect((await cards(page))[0]).toMatchObject({ state: 'damaged', why: 'index' });
+  await expect(page.locator('.timecard[data-slot="1"] .tc-stamp')).toHaveText(EN['card.damaged']);
+  await clockIn(page, '.title-btn.new');
+  expect(await page.evaluate(() => window.__hts!.slot())).toBe(2);
+  expect(await page.evaluate(() => window.__hts!.begun())).toMatchObject({ fromBackup: false });
+  expect(await page.evaluate(() => window.__hts!.hash())).not.toBe(first);
+  await clockOut(page);
+  expect((await cards(page)).map((c) => c.state)).toEqual(['damaged', 'ok', 'empty']);
+  expect(await inSlot()).toEqual(kept);
+  await page.click('[data-key="1:play"]');
+  await expect(dialog(page)).toContainText(EN['why.index']);
+  await expect(dialog(page)).toContainText(EN['dlg.noBackup']);
+  const [spoiled] = await Promise.all([page.waitForEvent('download'), page.click('.dialog-btn[data-answer="export"]')]);
+  expect(spoiled.suggestedFilename()).toMatch(/^hold-the-sprinkles-slot-1-damaged-.*\.json$/);
+  expect(await inSlot()).toEqual(kept);
 });
 
 test('a slot open in another tab is refused with a plain message, and New shift takes the next free slot', async ({ page, context }) => {

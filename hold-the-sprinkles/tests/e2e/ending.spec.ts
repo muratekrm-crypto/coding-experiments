@@ -6,19 +6,21 @@
 // it. All of it plays with the mechanics intact: the player walks and changes
 // tools meanwhile. One press of Escape puts the receipt away; the Time Clock
 // prints it again. The Hair found after the ending amends the review to five
-// stars and earns its plaque: the shift carries on after the bell. With reduced
-// motion the plate stays down and the credits do not roll.
+// stars and earns its plaque: the shift carries on after the bell. So do the
+// orders for a find: they hang on under the last ticket and can be filled
+// (D532). With reduced motion the plate stays down and the credits do not roll.
 // The hooks stage the reference shift's last minutes and positions and read
 // the results; every action that belongs to the ending is a real key or click.
 
 import type { Page } from '@playwright/test';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { HAIR_INDEX } from '../../src/content/finds.ts';
+import { AFTER_BELL_SECS } from '../../src/content/tickets.ts';
 import { tIn } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { ROLL_SPEED, ROLL_WAIT } from '../../src/ui/ending.ts';
 import { expect, test, turnWheel } from './fixtures.ts';
-import { LAST_ONE, PLUCK } from './stage.ts';
+import { ALL_CERTS, LAST_ONE, PLUCK, RAIL_AS, own } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the page, the state and the renderer's own counts.
 test.use({ paint: 'looked at' });
@@ -290,6 +292,75 @@ test('the ending: the bell rung, the hand takes the plate, the last ticket, the 
     await expect(paper.locator('.receipt-star:not(.off)')).toHaveCount(5);
     await expect(paper).toContainText(t('receipt.review.5'));
   }
+});
+
+test('orders for a find outlast the bell: one hangs on under the last ticket and a find fills it, the one in the deck prints after the show, and then the tickets screen says there are no more', async ({ page }) => {
+  test.setTimeout(240_000);
+  interface Rail {
+    rail: string[];
+    filled: number;
+  }
+  const rail = (): Promise<Rail> => page.evaluate(() => window.__hts!.state() as unknown as Rail);
+  // a shift with its two orders for a find still open: one on the rail beside an order for plucks, one in the deck
+  await begin(
+    page,
+    `h.freeze(true);
+    ${own([ALL_CERTS, ['fork.unlock', 1], ['fork.needle', 1]])}
+    ${RAIL_AS}
+    railAs(['find4', 'hand1k']);
+    clearTo(${(TOTAL_SPRINKLES - 1) / TOTAL_SPRINKLES});
+    h.advance(1, 10);
+    if (h.state().remaining !== 1) throw new Error('not one left: ' + h.state().remaining);`,
+  );
+  const checks = page.locator('.hud-rail .check:not(.leaving)');
+  expect((await rail()).rail.slice(0, 2)).toEqual(['find4', 'hand1k']);
+  await page.keyboard.press('KeyE');
+  await tick(page, 0.5);
+  expect((await rail()).rail).toEqual(['find4']);
+  await expect(checks).toHaveCount(1);
+  await until(page, ENDING_SHOW.ticket + 0.5);
+  await expect(checks).toHaveCount(2);
+  await expect(checks.first().locator('.check-quote')).toHaveText(t('ticket.last.line'));
+  await expect(checks.last().locator('.check-order')).toHaveText(t('ticket.find4.order'));
+  await until(page, ENDING_SHOW.receipt + 0.3);
+  expect((await state(page)).screen).toBe('ending');
+  await page.keyboard.press('Escape');
+  await tick(page, 0.1);
+  if ((await state(page)).context !== 'play') await page.click('.overlay');
+  await tick(page, 0.1);
+
+  // a find picked up fills the order, with its real key
+  const pickUp = async (k: number): Promise<void> => {
+    await page.evaluate(
+      ([i, rm, rt]) => {
+        const h = window.__hts!;
+        const [u, v] = h.findsView(i).lies!;
+        h.teleport(u + 1 / (rm + rt * Math.sin(v)), v);
+        h.lookAt(u, v);
+        h.advance(0.2, 10);
+      },
+      [k, R_MAJOR, R_TUBE] as const,
+    );
+    await page.keyboard.press('KeyE');
+    await tick(page, 0.3);
+    expect((await state(page)).finds[k]).toBe(2);
+  };
+  const { filled } = await rail();
+  await pickUp(0);
+  expect(await rail()).toMatchObject({ rail: [], filled: filled + 1 });
+  // the other prints once the show is well over
+  await until(page, AFTER_BELL_SECS + 1.5);
+  expect((await rail()).rail).toEqual(['find3']);
+  await pickUp(1);
+  expect(await rail()).toMatchObject({ rail: [], filled: filled + 2 });
+  await tick(page, 2);
+  await expect(checks).toHaveCount(1);
+  await page.evaluate(() => window.__hts!.screen('tickets'));
+  await tick(page, 0.1);
+  await expect(page.locator('.tickets-empty')).toHaveText(t('tickets.emptyDone'));
+  await page.evaluate(() => window.__hts!.locale('tr'));
+  await tick(page, 0.1);
+  await expect(page.locator('.tickets-empty')).toHaveText(tIn('tr', 'tickets.emptyDone'));
 });
 
 test('the ending with reduced motion: the hand still comes and goes, the plate stays down, and the credits do not roll', async ({ page }) => {

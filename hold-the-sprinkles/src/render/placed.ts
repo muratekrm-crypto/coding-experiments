@@ -23,11 +23,12 @@ import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStan
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
-import { AntFiles, COLOURS_IN, TRAIL_HALF, TRAIL_START, makeTrailMaterial } from './ants.ts';
+import { AntFiles, TRAIL_HALF, TRAIL_START, makeTrailMaterial } from './ants.ts';
 import { CAST_COLONY, CAST_FLAG, CAST_INLET, CAST_POST, type Casts } from './castmap.ts';
 import { FLAG_TOP, POST_MOUTH, candyCorners, colonyModel, domeGlass, dressCandy, flagModel, inletModel, postModel, streamModel, tubeGlass, whirlModel } from './crewmodel.ts';
+import type { MeshBuilder } from './build.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
-import { Making } from './making.ts';
+import { Making, remade, rewritten } from './making.ts';
 import { makeGlassMaterial, makeSolidMaterial } from './solid.ts';
 
 export { FLAG_TOP, POST_MOUTH };
@@ -142,21 +143,6 @@ const BOX_FULL_TO = 14;
 const RUN = 13;
 const WHIRL = 5.5;
 
-/**
- * `n` numbers of a buffer from `start` on are written anew: only those go to the graphics card. What was written and has
- * not gone there yet (nothing was drawn meanwhile) becomes one stretch with it, so that the list never grows.
- */
-function rewritten(a: BufferAttribute, start: number, n: number): void {
-  const last = a.updateRanges[0];
-  if (last === undefined) a.addUpdateRange(start, n);
-  else {
-    const end = Math.max(last.start + last.count, start + n);
-    last.start = Math.min(last.start, start);
-    last.count = end - last.start;
-  }
-  a.needsUpdate = true;
-}
-
 /** Copies of one plain model, all in one mesh: what stands about, each copy written once as it is put down. */
 class Copies {
   readonly mesh: Mesh;
@@ -164,6 +150,9 @@ class Copies {
   private n = 0;
   private corners = 0;
   private links = 0;
+  /** Which of the candy painted on it each corner belongs to (candyCorners), once the model is made. */
+  private painted: Int8Array | null = null;
+  private safe = false;
   /** Where each stands (u, v) and whether it is shown (drawn another way: 0). */
   private at = new Float64Array(0);
   private shown = new Uint8Array(0);
@@ -184,15 +173,18 @@ class Copies {
     this.n = 0;
   }
 
-  /** The next one stands at (u, v); `show`: as a copy of the plain model. */
-  stand(u: number, v: number, show: boolean): void {
+  /** The next one stands at (u, v); `show`: as a copy of the plain model. `topping`: whose candy is painted on it there. */
+  stand(u: number, v: number, show: boolean, topping?: (u: number, v: number) => number): void {
     const i = this.n++;
     if (this.model.index === null) {
       this.making.need(this.model);
       if (this.model.index === null) return;
     }
     if (i >= this.room) this.grow(i + 1);
-    if (this.at[i * 2] !== u || this.at[i * 2 + 1] !== v) this.put(i, u, v);
+    if (this.at[i * 2] !== u || this.at[i * 2 + 1] !== v) {
+      this.put(i, u, v);
+      if (topping) this.paint(i, topping(u, v));
+    }
     if (this.shown[i] !== (show ? 1 : 0)) this.show(i, show);
   }
 
@@ -245,6 +237,21 @@ class Copies {
     }
   }
 
+  /** The candy painted on copy `i` in the colours of a topping. */
+  private paint(i: number, topping: number): void {
+    const col = this.mesh.geometry.attributes.color as BufferAttribute;
+    this.painted ??= candyCorners(this.model);
+    dressCandy(col, i * this.corners, this.painted, topping, this.safe);
+    rewritten(col, i * this.corners * 4, this.corners * 4);
+  }
+
+  /** The colour-blind colours, or the others: every copy is written again as it stands. */
+  colours(safe: boolean): void {
+    if (safe === this.safe) return;
+    this.safe = safe;
+    this.at.fill(NaN);
+  }
+
   private show(i: number, on: boolean): void {
     this.shown[i] = on ? 1 : 0;
     const to = this.mesh.geometry.index!;
@@ -260,29 +267,26 @@ class Copies {
   }
 }
 
-/** The topping of the zone a place lies in. */
-function toppingAt(sim: Sim, at: { u: number; v: number }): number {
-  return ZONES[sim.world.tileZone[tileAt(at.u, at.v)] - 1].topping;
-}
-
 /** The one of its kind nearest the player: the thing itself, the candy that goes round in it, and the glass. */
 class Showpiece {
   readonly meshes: readonly Mesh[];
   /** How far the candy has gone round, and how fast it goes now. */
   private turn = 0;
   private pace = 0;
-  /** The topping its candy is coloured as (-1: as it was made), and which corner is of which piece. */
+  /** The topping its candy is made of now (-1: as it was made), and whether in its colour-blind colours. */
   private topping = -1;
-  private corners: Int8Array | null = null;
+  private safe = false;
 
   private readonly geos: readonly BufferGeometry[];
+  private readonly candy: (topping: number, safe: boolean) => MeshBuilder;
   private readonly making: Making;
 
-  constructor(geos: readonly BufferGeometry[], solid: RawShaderMaterial, glass: RawShaderMaterial, making: Making) {
-    this.geos = geos;
+  constructor(body: () => MeshBuilder, candy: (topping: number, safe: boolean) => MeshBuilder, glass: () => MeshBuilder, solid: RawShaderMaterial, clear: RawShaderMaterial, making: Making) {
+    const geos = (this.geos = [making.geo(body), making.geo(() => candy(0, false)), making.geo(glass)]);
+    this.candy = candy;
     this.making = making;
     this.meshes = geos.map((g, i) => {
-      const m = new Mesh(g, i === 2 ? glass : solid);
+      const m = new Mesh(g, i === 2 ? clear : solid);
       m.matrixAutoUpdate = false;
       m.frustumCulled = false;
       m.visible = false;
@@ -297,13 +301,14 @@ class Showpiece {
     this.pace = 0;
   }
 
-  /** The candy in it is this topping's from now on (written once, when it changes: the next inlet is in another zone). */
-  dress(topping: number): void {
+  /** The candy in it is this topping's from now on (made once, when it changes: the next inlet is in another zone). */
+  dress(topping: number, safe: boolean): void {
     const geo = this.geos[1];
-    if (topping === this.topping || geo.index === null) return;
+    if ((topping === this.topping && safe === this.safe) || geo.index === null) return;
+    // (as it was made: jimmies)
+    if (this.topping >= 0 || topping > 0 || safe) remade(geo, this.candy(topping, safe));
     this.topping = topping;
-    this.corners ??= candyCorners(geo);
-    dressCandy(geo, this.corners, topping);
+    this.safe = safe;
   }
 
   update(at: { u: number; v: number } | null, dt: number, pace: number): void {
@@ -377,7 +382,6 @@ export class Placed {
   /** The trails' buffers, made once and written again at each rebuild (the ants' cell moves on many times a second). */
   private readonly trailPos = new Float32Array(TRAIL_VERTS * 3);
   private readonly trailAt = new Float32Array(TRAIL_VERTS * 4);
-  private readonly trailOf = new Float32Array(TRAIL_VERTS * 2);
   private readonly trailIdx = new Uint16Array(TRAIL_VERTS * 3);
   /** What the drawn trails were built from, the first nKeys of them. */
   private readonly keys: TrailKey[] = [];
@@ -400,7 +404,8 @@ export class Placed {
   private readonly carryMesh: Mesh;
   private readonly carryPos: Float32Array;
   private readonly carryTrail: Float32Array;
-  private readonly carryOf: Float32Array;
+  /** The zone each of them carries from. */
+  private readonly carryOf = new Uint8Array(CARRY_DRAWN);
   /** For tests: boxes being carried, and how high the first of them rides (metres). */
   carried = 0;
   carryLift = 0;
@@ -411,6 +416,11 @@ export class Placed {
 
   /** Reduced motion: what whirls in a post goes round slowly. */
   calm = false;
+  /** The candy in the tubes and the domes has its colour-blind colours. */
+  safe = false;
+  /** The topping of the zone a place lies in, in the game being drawn. */
+  private world: Sim['world'] | null = null;
+  private readonly whose = (u: number, v: number): number => (this.world === null ? 0 : ZONES[this.world.tileZone[tileAt(u, v)] - 1].topping);
   /** The inlets busbots are unloading into (crewview.ts), by their places in the rules' list. */
   readonly fed = new Uint8Array(32);
 
@@ -425,8 +435,8 @@ export class Placed {
     this.inlets = new Copies(plain[0], this.solid, making);
     this.posts = new Copies(plain[1], this.solid, making);
     this.boxes = new Copies(plain[2], this.solid, making);
-    this.inlet = new Showpiece([making.geo(inletModel), making.geo(streamModel), making.geo(tubeGlass)], this.solid, glass, making);
-    this.post = new Showpiece([making.geo(postModel), making.geo(whirlModel), making.geo(domeGlass)], this.solid, glass, making);
+    this.inlet = new Showpiece(inletModel, streamModel, tubeGlass, this.solid, glass, making);
+    this.post = new Showpiece(postModel, whirlModel, domeGlass, this.solid, glass, making);
     this.colonyGeo = making.geo(colonyModel);
     this.flagGeo = making.geo(flagModel);
     this.ants = new AntFiles(shared, making, hdr);
@@ -451,11 +461,10 @@ export class Placed {
       g.visible = false;
       g.renderOrder = 6;
     }
-    this.trailMat = makeTrailMaterial(shared, this.ants.near, hdr);
+    this.trailMat = makeTrailMaterial(shared, this.ants.uMore, hdr);
     const tg = new BufferGeometry();
     tg.setAttribute('position', new BufferAttribute(this.trailPos, 3).setUsage(DynamicDrawUsage));
     tg.setAttribute('aTrail', new BufferAttribute(this.trailAt, 4).setUsage(DynamicDrawUsage));
-    tg.setAttribute('aPile', new BufferAttribute(this.trailOf, 2).setUsage(DynamicDrawUsage));
     tg.setIndex(new BufferAttribute(this.trailIdx, 1).setUsage(DynamicDrawUsage));
     this.trailMesh = this.fixed(new Mesh(tg, this.trailMat));
     this.trailMesh.renderOrder = 5;
@@ -463,7 +472,6 @@ export class Placed {
     const verts = CARRY_DRAWN * (CARRY_SEGS + 1) * 2;
     this.carryPos = new Float32Array(verts * 3);
     this.carryTrail = new Float32Array(verts * 4);
-    this.carryOf = new Float32Array(verts * 2);
     const carryIdx = new Uint16Array(CARRY_DRAWN * CARRY_SEGS * 6);
     for (let c = 0, o = 0; c < CARRY_DRAWN; c++) {
       for (let k = 0; k < CARRY_SEGS; k++) {
@@ -475,7 +483,6 @@ export class Placed {
     const cg = new BufferGeometry();
     cg.setAttribute('position', new BufferAttribute(this.carryPos, 3).setUsage(DynamicDrawUsage));
     cg.setAttribute('aTrail', new BufferAttribute(this.carryTrail, 4).setUsage(DynamicDrawUsage));
-    cg.setAttribute('aPile', new BufferAttribute(this.carryOf, 2).setUsage(DynamicDrawUsage));
     cg.setIndex(new BufferAttribute(carryIdx, 1));
     this.carryMesh = this.fixed(new Mesh(cg, this.trailMat));
     this.carryMesh.renderOrder = 5;
@@ -493,8 +500,11 @@ export class Placed {
   /** Follow the simulation's lists. Cheap when nothing moved. */
   update(sim: Sim, dt: number): void {
     const s = sim.s;
+    this.world = sim.world;
     this.eyeU = s.p.u;
     this.eyeV = s.p.v;
+    this.inlets.colours(this.safe);
+    this.posts.colours(this.safe);
     this.inlets.begin();
     this.posts.begin();
     this.boxes.begin();
@@ -520,8 +530,8 @@ export class Placed {
     }
     for (let i = 1; i < s.inlets.length; i++) {
       const it = s.inlets[i];
-      if (it.kind === 1) this.inlets.stand(it.u, it.v, i !== inlet);
-      else if (it.kind === 2) this.posts.stand(it.u, it.v, i !== post);
+      if (it.kind === 1) this.inlets.stand(it.u, it.v, i !== inlet, this.whose);
+      else if (it.kind === 2) this.posts.stand(it.u, it.v, i !== post, this.whose);
     }
     this.inlets.end();
     this.posts.end();
@@ -529,8 +539,8 @@ export class Placed {
     const down = inlet >= 0 && (s.pourInlet === inlet || s.unloadInlet === inlet || this.fed[inlet] === 1);
     this.inlet.update(inlet < 0 ? null : s.inlets[inlet], dt, down ? RUN : 0);
     // the candy in them is that of the zone they stand in, which is what they are given
-    if (inlet >= 0) this.inlet.dress(toppingAt(sim, s.inlets[inlet]));
-    if (post >= 0) this.post.dress(toppingAt(sim, s.inlets[post]));
+    if (inlet >= 0) this.inlet.dress(this.whose(s.inlets[inlet].u, s.inlets[inlet].v), this.safe);
+    if (post >= 0) this.post.dress(this.whose(s.inlets[post].u, s.inlets[post].v), this.safe);
     this.post.update(post < 0 ? null : s.inlets[post], dt, post >= 0 && (sim.inletTarget[post] ?? -1) >= 0 ? (this.calm ? WHIRL / 5 : WHIRL) : 0);
     // the flies' flag turns on its pick to show the player the face of its pennant (edge-on it would vanish)
     this.flag.visible = s.flag !== null;
@@ -611,7 +621,6 @@ export class Placed {
       g.setDrawRange(0, files * CARRY_SEGS * 6);
       g.getAttribute('position').needsUpdate = true;
       g.getAttribute('aTrail').needsUpdate = true;
-      g.getAttribute('aPile').needsUpdate = true;
     }
     this.rebuildIn -= dt;
     if (this.trailsChanged(sim) || this.rebuildIn <= 0) this.buildTrails(sim, this.rebuildIn <= 0);
@@ -631,15 +640,15 @@ export class Placed {
       }
       for (let i = 0; i < files; i++) {
         if (pass === 0) ants.tally(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS);
-        else ants.walk(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS, this.carryOf[i * (CARRY_SEGS + 1) * 4]);
+        else ants.walk(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS, this.carryOf[i]);
       }
       if (pass === 0) ants.settle();
     }
     ants.end(this.making);
   }
 
-  /** For tests: how many ants are models now, the finest and the others. */
-  get antsDrawn(): readonly [number, number] {
+  /** For tests: how many ants are drawn now, the finest, the plainer ones and those far off. */
+  get antsDrawn(): readonly [number, number, number] {
     return this.ants.drawn;
   }
 
@@ -703,7 +712,7 @@ export class Placed {
     const len = Math.min(CARRY_TAIL, total * e) * (1 - smooth01((f - 0.82) / 0.18));
     const pos = this.carryPos;
     const tr = this.carryTrail;
-    const of = this.carryOf;
+    this.carryOf[n] = zone;
     for (let j = 0; j <= CARRY_SEGS; j++) {
       const d = TRAIL_START + (len * j) / CARRY_SEGS;
       const back = Math.max(0, e - d / total);
@@ -730,8 +739,6 @@ export class Placed {
         tr[vi * 4 + 1] = side;
         tr[vi * 4 + 2] = CARRY_GAP;
         tr[vi * 4 + 3] = 0;
-        of[vi * 2] = zone;
-        of[vi * 2 + 1] = COLOURS_IN[zone];
       }
     }
   }
@@ -769,7 +776,6 @@ export class Placed {
     const speed = this.speed;
     const pos = this.trailPos;
     const trail = this.trailAt;
-    const of = this.trailOf;
     const idx = this.trailIdx;
     let nv = 0;
     let ni = 0;
@@ -849,8 +855,6 @@ export class Placed {
           trail[nv * 4 + 1] = side;
           trail[nv * 4 + 2] = gap;
           trail[nv * 4 + 3] = speed;
-          of[nv * 2] = key.zone;
-          of[nv * 2 + 1] = COLOURS_IN[key.zone];
           nv++;
         }
       }
@@ -860,7 +864,6 @@ export class Placed {
       g.setDrawRange(0, ni);
       this.send(g.getAttribute('position') as BufferAttribute, nv * 3);
       this.send(g.getAttribute('aTrail') as BufferAttribute, nv * 4);
-      this.send(g.getAttribute('aPile') as BufferAttribute, nv * 2);
       this.send(g.getIndex()!, ni);
     }
     this.trailMesh.visible = ni > 0;

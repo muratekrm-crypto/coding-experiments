@@ -2,17 +2,18 @@
 // last and how many there are is juice.spec.ts and feedback.spec.ts; the marks' contrast is tests/rules/look.test.ts, the tweezers' reach
 // tests/rules/hand.test.ts. Here is what would be easy to lose without anybody noticing:
 // - the light that crosses a finished tile shows no edge of the tile at any moment;
-// - what is poured is seen all the way from the pouch to the funnel.
+// - what is poured is seen all the way from the pouch to the funnel;
+// - the far end of the crumb vac's reach is a line across the candy that lies there.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { passProp } from '../../src/content/pass.ts';
-import { TOOL_BRUSH } from '../../src/content/tools.ts';
+import { TOOL_BRUSH, TOOL_TUNING, TOOL_VAC } from '../../src/content/tools.ts';
 import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TU, TU_SHIFT, V_MAX, ringAt } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
-import type { Cam } from './ground.ts';
+import { type Cam, LIN, labOf } from './ground.ts';
 import { ALL_CERTS, IN_ZONE, SETTLED, hintsDone, own } from './stage.ts';
 
 test.use({ paint: 'looked at' });
@@ -225,4 +226,61 @@ test('pouring: the pieces are seen all the way from the pouch to the funnel', as
   }
   console.log(`[effects] pour: candy seen along its way ${share.map((x) => (x * 100).toFixed(1)).join(' ')} % of five fields from the pouch to the funnel`);
   for (const x of share) expect(x).toBeGreaterThan(0.02);
+});
+
+// On High and Medium real pieces stand at the end of the crumb vac's reach and hide the line pressed into the glaze between them, so those
+// that lie on it take its light (D519). Zones 3 and 5 have the most pale pieces, among which a pale line is lost soonest.
+test("the far end of the crumb vac's reach is a line across the candy that lies there", async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.goto('./?test=1&fresh&preset=high');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  await page.addStyleTag({ content: '#ui { opacity: 0 !important; }' });
+  await page.evaluate((code) => {
+    const h = window.__hts!;
+    h.freeze(true);
+    new Function('h', code)(h);
+    h.overlay('none');
+  }, `${own([['vac.range', 3], ALL_CERTS], { tutorial: false })}\n${SETTLED}\n h.command({ t: 'tool', tool: ${TOOL_VAC} });`);
+  const yaw = 0.4;
+  for (const [zone, v] of [[3, -0.405], [5, -0.915]] as const) {
+    const u = 0.0061;
+    const vac = await page.evaluate(
+      ([u, v, yaw]) => {
+        const h = window.__hts!;
+        h.teleport(u, v);
+        h.look(yaw, -0.45);
+        h.play(0, {}, 1);
+        const d = h.derived();
+        return { reach: d.vacRange, half: (d.vacCone * Math.PI) / 180 };
+      },
+      [u, v, yaw],
+    );
+    const s = await look(page, `vac-far-${zone}`);
+    const at = (r: number, a: number): [number, number] => {
+      const v1 = v + (TOOL_TUNING.vacNozzle * Math.sin(yaw) + r * Math.sin(yaw + a)) / R_TUBE;
+      return [u + (TOOL_TUNING.vacNozzle * Math.cos(yaw) + r * Math.cos(yaw + a)) / ringAt((v + v1) / 2), v1];
+    };
+    // (what the eye follows is a run of pale pixels: the mean colour of a whole row of candy is pale as well)
+    /** The share of the picture that is pale along the arc `off` metres past the end of its reach (short of it: below nothing), its corners left out. */
+    const pale = (off: number): number => {
+      let n = 0;
+      let all = 0;
+      for (let k = 0; k <= 400; k++) {
+        const px = pixelOf(s, ...at(vac.reach + off, (k / 200 - 1) * 0.85 * vac.half), 0.015);
+        if (!px) continue;
+        const i = (Math.round(px[1]) * s.width + Math.round(px[0])) * 4;
+        const [L, a, b] = labOf([LIN[s.rgba[i]], LIN[s.rgba[i + 1]], LIN[s.rgba[i + 2]]]);
+        all++;
+        if (L > 75 && Math.hypot(a, b) < 24) n++;
+      }
+      expect(all).toBeGreaterThan(300);
+      return n / all;
+    };
+    const mean = (a: number[]): number => a.reduce((x, y) => x + y, 0) / a.length;
+    const line = mean([-0.1, 0, 0.1].map(pale));
+    const about = mean([-1.2, -1, -0.8, -0.6, 0.6, 0.8, 1, 1.2].map(pale));
+    test.info().annotations.push({ type: 'measured', description: `zone ${zone}: ${(100 * line).toFixed(0)}% of a line 0.2 m broad is pale, ${(100 * about).toFixed(0)}% of the candy about it (reach ${vac.reach.toFixed(1)} m)` });
+    expect(line, `zone ${zone}`).toBeGreaterThan(0.7);
+    expect(about, `zone ${zone}`).toBeLessThan(0.5);
+  }
 });

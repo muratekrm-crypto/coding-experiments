@@ -8,6 +8,7 @@ import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
 import { FORK_TUNING, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { passProp } from '../../src/content/pass.ts';
+import { AFTER_BELL_SECS, TICKETS } from '../../src/content/tickets.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, aimAngles, ringAt, slotHash, slotU, slotV, tileOfCell } from '../../src/sim/geom.ts';
 import { passTicks } from '../../src/sim/history.ts';
 import { printFromDeck } from '../../src/sim/tickets.ts';
@@ -26,7 +27,9 @@ import {
   SRC_TWEEZERS,
   STATE_SCHEMA,
   SaveError,
+  TICKET_DONE,
   TICKET_GONE,
+  TICKET_OPEN,
   TICK_HZ,
   applyCommand,
   atBell,
@@ -107,6 +110,31 @@ function toBell(sim: Sim): void {
   const b = passProp('bell');
   sim.s.p.u = b.x / R_MAJOR;
   sim.s.p.v = b.y / R_TUBE;
+}
+
+/** As if every order but these had been filled and its stars paid: they are the deck, in this order, and the rail is empty. */
+function ordersLeft(sim: Sim, ...ids: string[]): number[] {
+  const s = sim.s;
+  const left = ids.map((id) => TICKETS.findIndex((x) => x.id === id));
+  for (let k = 0; k < TICKETS.length; k++) {
+    if (left.includes(k)) continue;
+    s.ticketState[k] = TICKET_DONE;
+    s.ticketPaid[k] = TICKETS[k].stars;
+    s.starsBy[2] += TICKETS[k].stars;
+  }
+  s.deck = left.slice();
+  s.rail = [];
+  sim.watchStale = true;
+  return left;
+}
+
+/** Pluck the protected sprinkle, stand at the bell and ring it: the shift has ended. */
+function endShift(sim: Sim): void {
+  for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+  toBell(sim);
+  sim.ev.length = 0;
+  expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+  expect(sim.s.endTick).toBe(sim.s.tick);
 }
 
 /** Everything swept but the protected sprinkle, and one tick run so that the end has begun. */
@@ -427,13 +455,13 @@ describe('the bell', () => {
     assertHealthy(sim);
   });
 
-  it('takes the tickets still on the rail down as gone when it ends the shift, quietly; none prints after', () => {
+  it('takes the tickets on the rail that want sprinkles down as gone when it ends the shift, quietly; none prints after', () => {
     const sim = lastOneLeft();
     // tickets hang on the rail when the end begins: from then on they stay there, unfilled, until the bell
-    sim.s.rail = [];
-    for (let slot = 0; slot < ticketSlots(sim) && slot < 2; slot++) expect(printFromDeck(sim, sim.s.deck[0], slot)).toBe(true);
+    ordersLeft(sim, 'hand50', 'tiles60', 'gold200k');
+    for (let slot = 0; slot < 2; slot++) expect(printFromDeck(sim, sim.s.deck[0], slot)).toBe(true);
     const hung = sim.s.rail.map((rt) => rt.k);
-    expect(hung.length).toBeGreaterThan(0);
+    expect(ticketSlots(sim)).toBeGreaterThan(hung.length);
     tick(sim, MIN);
     expect(sim.s.rail.map((rt) => rt.k)).toEqual(hung);
     for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
@@ -448,6 +476,64 @@ describe('the bell', () => {
     tick(sim, 5 * MIN);
     expect(sim.s.rail).toEqual([]);
     assertHealthy(sim);
+  });
+
+  it('leaves an order for a find on the rail: one picked up on the clean donut fills it, the one in the deck prints half a minute after the bell, and the plaque for every order can still be earned', () => {
+    const sim = lastOneLeft({ 'fork.unlock': 1, 'fork.needle': 1 });
+    const [first, second] = ordersLeft(sim, 'find3', 'find4');
+    const rail = (): number[] => sim.s.rail.map((rt) => rt.k);
+    const pickUp = (k: number): void => {
+      sim.s.p.u = findU(sim, k);
+      sim.s.p.v = findV(sim, k);
+      expect(applyCommand(sim, { t: 'takeFind', find: k })).toBe(true);
+    };
+    expect(printFromDeck(sim, first, 0)).toBe(true);
+    endShift(sim);
+    // no word about it: the ending is the event
+    expect(sim.ev).toEqual([{ t: 'ending', review: 4 }, BELL_PLAQUE]);
+    expect(rail()).toEqual([first]);
+    tick(sim, 5 * TICK_HZ);
+    pickUp(0);
+    const stars = sim.s.starsBy[2];
+    sim.ev.length = 0;
+    tick(sim, 1);
+    expect(eventsOf(sim, 'ticketDone').map((e) => e.ticket)).toEqual([first]);
+    expect(sim.s.starsBy[2]).toBe(stars + TICKETS[first].stars);
+    expect(sim.s.ticketState[first]).toBe(TICKET_DONE);
+    // nothing but the last ticket prints while the ending plays
+    tick(sim, (AFTER_BELL_SECS - 6) * TICK_HZ);
+    expect(rail()).toEqual([]);
+    tick(sim, 2 * TICK_HZ);
+    expect(rail()).toEqual([second]);
+    pickUp(1);
+    sim.ev.length = 0;
+    tick(sim, 1);
+    expect(sim.s.ticketState[second]).toBe(TICKET_DONE);
+    expect(eventsOf(sim, 'achievement').map((e) => ACHIEVEMENTS[e.index].id)).toEqual(['allOrders']);
+    tick(sim, MIN);
+    expect(rail()).toEqual([]);
+    assertHealthy(sim);
+  });
+
+  it('counts the last pluck of all for an order it filled, and puts back in the deck an order for a find that is still locked away', () => {
+    const sim = lastOneLeft({ 'fork.unlock': 1, 'fork.needle': 1 });
+    const [hand, find] = ordersLeft(sim, 'hand50', 'find3');
+    // only the Hair is left out there, and the fork is not whole
+    for (let k = 0; k < FINDS.length; k++) if (k !== HAIR_INDEX) sim.s.finds[k] = FIND_TAKEN;
+    expect(printFromDeck(sim, hand, 0)).toBe(true);
+    expect(printFromDeck(sim, find, 1)).toBe(true);
+    sim.s.rail[0].base = sim.s.plucked - (sim.s.rail[0].count - 1);
+    endShift(sim);
+    expect(sim.s.rail.map((rt) => rt.k)).toEqual([hand]);
+    expect([sim.s.ticketState[find], sim.s.deck]).toEqual([TICKET_OPEN, [find]]);
+    tick(sim, 1);
+    expect([sim.s.ticketState[hand], sim.s.rail]).toEqual([TICKET_DONE, []]);
+    // the fork made whole on the clean donut: the order comes round for the Hair
+    tick(sim, 2 * MIN);
+    expect(sim.s.rail).toEqual([]);
+    own(sim, { 'fork.range': 3, 'fork.readout': 1 });
+    tick(sim, 2 * TICK_HZ);
+    expect(sim.s.rail.map((rt) => rt.k)).toEqual([find]);
   });
 
   it('gives five stars at once when the Hair was found first', () => {
@@ -496,6 +582,15 @@ describe('saves at the end of the shift (schema 5)', () => {
     expect(back.s.lastOne).toBe(sim.s.lastOne);
     expect(back.s.endTick).toBe(sim.s.endTick);
     expect(back.s.review).toBe(4);
+    // an order for a find that outlasted the bell is there too, and counts on
+    const on = lastOneLeft({ 'fork.unlock': 1, 'fork.needle': 1 });
+    ordersLeft(on, 'find3', 'find4');
+    expect(printFromDeck(on, on.s.deck[0], 0)).toBe(true);
+    endShift(on);
+    const again = load(snap(on));
+    expect(again.s.rail).toEqual(on.s.rail);
+    expect(again.s.rail).toHaveLength(1);
+    expect(hashState(again.s)).toBe(hashState(on.s));
     // what cannot be true is refused
     refused(() => load(x, { review: 5 }), 'field');
     refused(() => load(x, { endTick: -1, review: 4 }), 'field');

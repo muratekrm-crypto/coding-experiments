@@ -645,7 +645,8 @@ describe('the values the catalog prints', () => {
     expect(fmtAbout(3)).toBe('5 s');
     expect(fmtAbout(42)).toBe('40 s');
     expect(fmtAbout(98)).toBe('1 min 40 s');
-    expect(fmtAbout(1234)).toBe('21 min 0 s');
+    expect(fmtAbout(1234)).toBe('21 min');
+    expect(fmtAbout(58)).toBe('1 min');
     const sim = session(150);
     expect(paybackText(sim, idx(CERT_ITEM))).toBeNull();
     expect(CATALOG[idx('tweezers.snap')].kind).toBe('convenience');

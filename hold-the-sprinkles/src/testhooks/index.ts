@@ -57,6 +57,7 @@ import type { Benchmark } from '../platform/quality.ts';
 import { buildFixture, type PointName } from '../../tools/balance/fixtures.ts';
 import { playedPoint } from './played.ts';
 import { ACTIONS } from '../platform/input.ts';
+import { inHandbook } from '../ui/handbookdata.ts';
 import { allTaken, keepPhoto, photosMaking } from '../ui/photos.ts';
 import { allPhotos } from '../render/photoshots.ts';
 import { Bot } from '../../tools/balance/bot.ts';
@@ -271,7 +272,7 @@ export interface TestHooks {
   /** Start placing a free inlet or colony (the ghost follows the aim). */
   startPlacing(kind: 'inlet' | 'colony' | 'post'): void;
   /** What the renderer shows of placed things: trails drawn and their length. */
-  placed(): { trails: number; metres: number; ants: number; ghost: boolean; lane: number; carried: number; carryLift: number };
+  placed(): { trails: number; metres: number; ants: number; antsFar: number; ghost: boolean; lane: number; carried: number; carryLift: number };
   /** The busbots as the rules have them, where each is drawn, and how many are out on a trip to an inlet. */
   crew(): { bots: { block: number; k: number; fill: number; trip: number; tripLen: number; at: { u: number; v: number } | null }[]; drawn: number; onTrip: number };
   /** Point the camera (and the aim) at a heading and pitch, or at a surface point (`lift` radians above it). */
@@ -390,9 +391,9 @@ export interface TestHooks {
   /**
    * Staging: damage a stored part of a slot the way a bad disk would (one byte
    * of one region changed, the checksums left as they were). Part defaults to
-   * the newest save.
+   * the newest save; 'meta' loses the slot's index.
    */
-  damage(slot: number, part?: Part): Promise<boolean>;
+  damage(slot: number, part?: Part | 'meta'): Promise<boolean>;
   /** Keys held in storage (null when storage is unavailable). */
   stored(): Promise<string[] | null>;
   /** Re-read the slots and redraw the title. */
@@ -1164,8 +1165,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const pl = gm.parts.renderer.placed;
       // lane: length in metres of the last scraper run the lane guide remembers (0: none)
       // carried: colony boxes on the move (the colonyMove house rule); carryLift: how high the first rides, metres
-      // ants: how many of them are near enough to be models (the others are painted on the trail)
-      return { trails: pl.trails, metres: pl.trailMetres, ants: pl.antsDrawn[0] + pl.antsDrawn[1], ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0, carried: pl.carried, carryLift: pl.carryLift };
+      // ants: how many of them are drawn close by, each for itself (farther off some stand for several: antsFar)
+      return { trails: pl.trails, metres: pl.trailMetres, ants: pl.antsDrawn[0] + pl.antsDrawn[1], antsFar: pl.antsDrawn[2], ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0, carried: pl.carried, carryLift: pl.carryLift };
     },
     crew() {
       const gm = need();
@@ -1263,7 +1264,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     photograph(some) {
       const these = [...allPhotos()].filter(([id]) => !some || some.some((s) => id.includes(s)));
-      need().parts.renderer.photograph(these, { hours: () => 'all', wanted: () => true, taken: keepPhoto });
+      need().parts.renderer.photograph(these, { hours: () => 'all', wanted: () => true, large: inHandbook, taken: keepPhoto });
       return these.length;
     },
     photos() {
@@ -1500,6 +1501,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     async damage(slot, part) {
       const store = needShifts().slots.store;
       if (!store) return false;
+      if (part === 'meta') {
+        await store.commit([], [slotKey(slot, 'meta')]);
+        return true;
+      }
       let p: Part | undefined = part;
       if (!p) {
         const meta = (await store.get(slotKey(slot, 'meta'))) as { main?: Part } | null;

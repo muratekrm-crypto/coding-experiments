@@ -85,11 +85,10 @@ export function itemValues(sim: Sim, idx: number): ItemValues {
   return { cur, next: fmtStat(stat, scratch[stat]), chip: null };
 }
 
-/** "about 1 min 40 s": coarser the longer it is. */
+/** "about 1 min 40 s", "about 21 min": coarser the longer it is, with no seconds where it is whole minutes. */
 export function fmtAbout(secs: number): string {
-  if (secs < 60) return fmtDuration(Math.max(5, Math.round(secs / 5) * 5));
-  if (secs < 600) return fmtDuration(Math.round(secs / 10) * 10);
-  return fmtDuration(Math.round(secs / 60) * 60);
+  const r = secs < 60 ? Math.max(5, Math.round(secs / 5) * 5) : secs < 600 ? Math.round(secs / 10) * 10 : Math.round(secs / 60) * 60;
+  return r >= 60 && r < 3600 && r % 60 === 0 ? t('fmt.min', { m: r / 60 }) : fmtDuration(r);
 }
 
 /**

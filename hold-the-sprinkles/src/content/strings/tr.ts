@@ -33,6 +33,7 @@ export const TR: Record<StrKey, string> = {
   'fmt.perMin': '{v}/dk',
   'fmt.hm': '{h} sa {m} dk',
   'fmt.ms': '{m} dk {s} sn',
+  'fmt.min': '{m} dk',
   'fmt.s': '{s} sn',
   'fmt.list': '{a}, {b}',
 
@@ -276,6 +277,7 @@ export const TR: Record<StrKey, string> = {
   'tickets.swap.noOther': 'Şimdilik başka fiş yok',
   'tickets.swapRule': 'Değiştirmek dakikada bir bedava. Fiş destenin en altına gider.',
   'tickets.empty': 'Ray boş. Donut temizlendikçe yeni fişler basılır.',
+  'tickets.emptyDone': 'Ray boş. Başka sipariş kalmadı.',
   'tickets.spindle': 'Şişteki fişler',
   'tickets.spindle.empty': 'Henüz biten yok.',
   'tickets.rush': 'Öğle telaşı: basılacak ilk fiş iki kat bahşiş öder.',

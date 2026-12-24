@@ -1,6 +1,10 @@
-// The ants on their way between a colony and its tile (placed.ts): the ribbon they are painted on from farther off, and
-// the ants themselves, models, near the eye. Both work out from the same few numbers where each ant is, so that one
-// takes over from the other where it stands: `uNear` metres from the eye.
+// The ants on their way between a colony and its tile (placed.ts): models, plainer the farther off they are, and under
+// them a ribbon on the glaze with their shadows. Both work out from the same few numbers where each ant is.
+//
+// An ant is five centimetres long: ten metres off it is three pixels, and a column of them a thread. So from
+// `LARGER_FROM` metres on they are drawn larger than they are, by less than the distance makes them smaller, and fewer of
+// them, so that there is glaze to be seen between two. Which of them stay is told by their numbers: every second one,
+// every fourth and so on, so that an ant that goes shrinks away where it walks and the others keep their places.
 //
 // Two lanes, each two files wide: on the left (across < 0) they walk out to the tile, on the right they come home, each
 // with a piece over its head, in a colour of what lies where they work (the palette's row of that zone, worldtex.ts). At
@@ -10,9 +14,9 @@
 import { BufferAttribute, DoubleSide, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector3, type BufferGeometry, type IUniform } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
-import { linearRgb } from './build.ts';
-import { antModel } from './crewmodel.ts';
-import { HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { linearRgb, type MeshBuilder } from './build.ts';
+import { antFar, antHolds, antModel, antPiece } from './crewmodel.ts';
+import { HEADER, LIGHTING } from './glsl.ts';
 import type { Making } from './making.ts';
 
 /** A trail's half width, metres, and where its files walk: the inner and the outer one of a lane. */
@@ -25,14 +29,35 @@ export const TRAIL_START = 0.23;
 const DOOR = { width: 0.3, over: 0.4 } as const;
 /** How far an ant goes in one stride, metres. */
 const STRIDE = 0.055;
-/** Ants drawn as models at most, the finest and the plainer ones, and as far from the eye as either goes, metres. */
+/** Ants drawn at most, the finest, the plainer ones and those far off, and as far from the eye as each goes, metres. */
 export const ANTS_FINE = 48;
-export const ANTS_PLAIN = 300;
+export const ANTS_PLAIN = 136;
+export const ANTS_FAR = 450;
 const FINE_TO = 3.4;
-const PLAIN_TO = 14;
+const PLAIN_TO = 9;
+const FAR_TO = 60;
+/** They end by growing small over the last of it, metres. */
+const FAR_OUT = 8;
+/** From here on an ant is drawn larger than it is, and with which power of the distance. */
+const LARGER_FROM = 7;
+const LARGER = 0.6;
+/** From how near to how far off there come to be fewer of them, metres; and how far apart they then are in a lane, times their size. */
+const FEWER_FROM = 4;
+const FEWER_AT = 11;
+const APART = 0.15;
+/** Where there are too many in all (columns side by side round the player), there come to be fewer from here to here already, metres. */
+const CROWD_FROM = 0.5;
+const CROWD_AT = 3.5;
+/** One that goes has shrunk away this far on toward half as many of them. (Later, and more would be on their way out at once.) */
+const GOES = 0.5;
+/** In the second file those whose numbers end in these bits stay: midway between the ones that stay in the first, however few do. */
+const OTHER_FILE = 0x2aaaaaab;
 /** How many colours a zone's topping comes in, by the zone's number: the ants carry any of them. */
-export const COLOURS_IN: readonly number[] = [1, ...ZONES.map((z) => TOPPINGS[z.topping].variants.length)];
-const ANT = '#3A2018';
+const COLOURS_IN: readonly number[] = [1, ...ZONES.map((z) => TOPPINGS[z.topping].variants.length)];
+/** Their shadow's colour (linear). */
+const SHADOW = linearRgb('#3A2018').map((c) => c * 0.1);
+/** What `aMove` says on a corner of a piece: this for any zone's (the ants far off), this and the zone it is of for one zone's. */
+const PIECE = 2;
 
 /** Numbers that look like chance, from an ant's number: the same here and in the shader. */
 const chance = (k: number, step: number): number => {
@@ -44,50 +69,58 @@ const COLOUR = 0.7548777;
 
 const glsl = (x: number): string => x.toFixed(5);
 
+const smooth01 = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+
+/** How much larger than it is an ant is drawn, `d` metres from the eye. */
+export const antSize = (d: number): number => (d > LARGER_FROM ? (d / LARGER_FROM) ** LARGER : 1);
+
+/** How many times over their number is halved there, for ants `gap` metres apart; `more` where there would still be too many in all. */
+export function antsFewer(d: number, gap: number, more: number): number {
+  const k = smooth01((d - FEWER_FROM) / (FEWER_AT - FEWER_FROM));
+  const far = k <= 0 ? 0 : k * Math.max(0, Math.log2((APART * antSize(d)) / gap));
+  return more > 0 ? far + smooth01((d - CROWD_FROM) / (CROWD_AT - CROWD_FROM)) * more : far;
+}
+
+/** How much of the ant numbered `n` of a file there is where they are halved `fewer` times over: 1 all of it, 0 none. */
+export function antStays(n: number, file: number, fewer: number): number {
+  const k = file === 0 ? n : n ^ OTHER_FILE;
+  // how often its number can be halved
+  const rank = k === 0 ? 31 : 31 - Math.clz32(k & -k);
+  return smooth01((rank + GOES - fewer) / GOES);
+}
+
 const TRAIL_VERT = /* glsl */ `
 ${HEADER}
 in vec3 position;
 in vec4 aTrail;     // metres from the box along the trail, across (-1..1), gap between ants, speed
-in vec2 aPile;      // what they carry: the zone's row in the palette, and how many colours it has there
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 out vec4 vTrail;
-out vec2 vPile;
 out vec3 vWorld;
 void main() {
   vTrail = aTrail;
-  vPile = aPile;
   vWorld = position;
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
 }
 `;
 
+/** The ribbon: the ants' shadows on the glaze, and farther off, where fewer and larger ones walk for them all, one of the whole column. */
 const TRAIL_FRAG = /* glsl */ `
 ${HEADER}
-${TORUS}
 ${LIGHTING}
 in vec4 vTrail;
-in vec2 vPile;
 in vec3 vWorld;
-uniform vec3 uAntCol;
-uniform sampler2D uPalette;
-uniform float uNear;
+uniform float uMore;  // how many times more than their distance asks for their number is halved (AntFiles.settle)
 out vec4 fragColor;
 
 float chance(float k, float s) { return fract(mod(k, 1024.0) * s); }
 // signed distance to an ellipse-ish blob with half axes r (approximate, fine at this size)
 float blob(vec2 p, vec2 r) { return (length(p / r) - 1.0) * min(r.x, r.y); }
-// ... to a line from a to b, r thick
-float line(vec2 p, vec2 a, vec2 b, float r) {
-  vec2 d = b - a;
-  return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)) - r;
-}
 
 void main() {
   float s = vTrail.x;
   float w = vTrail.y;
   float pitch = 2.0 * vTrail.z;
-  float px = max(fwidth(s), 1e-5);
   // lane 1 (w < 0) walks out to the tile, lane 2 (w > 0) comes home with a piece over its head
   bool home = w > 0.0;
   float y = abs(w) * ${glsl(TRAIL_HALF)} / mix(${glsl(DOOR.width)}, 1.0, smoothstep(0.0, ${glsl(DOOR.over)}, s - ${glsl(TRAIL_START)}));
@@ -98,49 +131,29 @@ void main() {
   float x = (q - floor(q) - 0.5) * pitch - (chance(k, ${glsl(JITTER)}) - 0.5) * pitch * 0.2;
   // forward is the way the ant walks
   vec2 p = vec2(home ? -x : x, y);
-  float body = blob(p + vec2(0.0165, 0.0), vec2(0.0135, 0.0102));
-  if (length(uCamPos - vWorld) < uNear) {
-    // the ants themselves stand here: their shadow
-    float d = min(body, blob(p - vec2(0.008, 0.0), vec2(0.018, 0.011)));
-    float a = 0.42 * (1.0 - smoothstep(-0.006, 0.012, d));
-    if (a < 0.01) discard;
-    fragColor = vec4(finalize(applyFog(uAntCol * 0.1, 3.0)).rgb, a);
-    return;
-  }
-  vec2 m = vec2(p.x, abs(p.y));
-  body = min(body, blob(p - vec2(0.0025, 0.0), vec2(0.0088, 0.0055)));
-  body = min(body, blob(p - vec2(0.0175, 0.0), vec2(0.0075, 0.0075)));
-  float legs = min(line(m, vec2(0.006, 0.003), vec2(0.018, 0.018), 0.0011), min(line(m, vec2(0.002, 0.003), vec2(0.0027, 0.0217), 0.0011), line(m, vec2(-0.002, 0.003), vec2(-0.0156, 0.0194), 0.0011)));
-  float d = min(body, legs);
-  float piece = home ? blob(p - vec2(0.0195, 0.0), vec2(0.0235, 0.0072)) : 1.0;
-  // from farther off an ant is drawn a little stouter, so that it stays a dot on the way and its piece a dash of colour
-  float stout = min(0.45 * px, 0.009);
-  d -= stout;
-  piece -= stout;
-  float a = 1.0 - smoothstep(-px * 0.5, px * 0.5, min(d, piece));
-  vec3 sugar = texelFetch(uPalette, ivec2(int(chance(k, ${glsl(COLOUR)}) * (vPile.y - 0.01)), int(vPile.x + 0.5)), 0).rgb;
-  vec3 col = piece < 0.0 ? sugar : uAntCol;
-  // far away the single ants are smaller than a pixel: a faint line in place of shimmer
-  float far = smoothstep(0.009, 0.03, px);
-  a = mix(a, clamp(0.02 / pitch, 0.04, 0.42), far);
-  col = mix(col, home ? vec3(0.36, 0.2, 0.17) : uAntCol, far);
+  float d = min(blob(p + vec2(0.0165, 0.0), vec2(0.0135, 0.0102)), blob(p - vec2(0.008, 0.0), vec2(0.018, 0.011)));
+  float one = 0.42 * (1.0 - smoothstep(-0.006, 0.012, d));
+  float all = 0.24 * min(1.0, 0.09 / pitch) * (1.0 - smoothstep(0.5, 1.0, abs(w)));
+  float off = length(uCamPos - vWorld);
+  float few = max(smoothstep(${glsl(FEWER_FROM)}, ${glsl(FEWER_AT)}, off), min(1.0, uMore * smoothstep(${glsl(CROWD_FROM)}, ${glsl(CROWD_AT)}, off)));
+  float a = mix(one, all, few);
   if (a < 0.01) discard;
-  // the surface normal: from the centre line of the tube through this point
-  vec2 rxz = normalize(vWorld.xz);
-  vec3 N = normalize(vWorld - vec3(rxz.x, 0.0, rxz.y) * R_MAJOR);
-  vec3 lit = col * diffuseLight(N) * spotAt(vWorld);
-  vec4 o = finalize(applyFog(lit, length(uCamPos - vWorld)));
-  o.a = a;
-  fragColor = o;
+  fragColor = vec4(finalize(applyFog(vec3(${SHADOW.map(glsl).join(', ')}), 3.0)).rgb, a);
 }
 `;
+
+/** How each zone's piece is held (crewmodel.ts, `antHolds`), for the ants far off, whose piece is a ball drawn out to its size: its half sizes and how it is tipped, and where its middle is. */
+const HOLDS = ZONES.map((z) => antHolds(z.topping));
+/** A shader's list with one of these for each zone, by its number (the first stands for no zone). */
+const byZone = (vec: string, name: string, of: (h: (typeof HOLDS)[number]) => readonly number[]): string =>
+  `const ${vec} ${name}[${HOLDS.length + 1}] = ${vec}[${HOLDS.length + 1}](${[HOLDS[0], ...HOLDS].map((h) => `${vec}(${of(h).map(glsl).join(', ')})`).join(', ')});`;
 
 const ANT_VERT = /* glsl */ `
 ${HEADER}
 in vec3 position;
 in vec3 normal;
 in vec4 color;
-in vec2 aMove;      // what moves on an ant (crewmodel.ts, antModel)
+in vec2 aMove;      // what moves on an ant (crewmodel.ts, antModel); on what it carries: PIECE
 in vec4 aAt;        // where it is, and how far through its stride (a whole number is a stride)
 in vec4 aAhead;     // the way it walks, and what it carries: the palette's row times eight, and which in it (-1: nothing)
 in vec4 aUp;        // up from the glaze, and its size
@@ -150,14 +163,27 @@ uniform sampler2D uPalette;
 out vec3 vN;
 out vec3 vWorld;
 out vec4 vCol;
+${byZone('vec4', 'HALF', (h) => [...h.half, h.tip])}
+${byZone('vec3', 'HELD', (h) => h.at)}
 void main() {
   vec3 at = position;
-  bool piece = aMove.x > 1.5;
+  vec3 n = normal;
+  bool piece = aMove.x > ${glsl(PIECE - 0.5)};
   vCol = color;
   if (piece) {
-    if (aAhead.w < -0.5) at = vec3(0.0, 0.0, 0.01);
     int kind = int(max(aAhead.w, 0.0) + 0.5);
-    vCol.rgb = texelFetch(uPalette, ivec2(kind & 7, kind >> 3), 0).rgb;
+    int zone = kind >> 3;
+    int of = int(aMove.x + 0.5) - ${PIECE};
+    vCol.rgb *= texelFetch(uPalette, ivec2(kind & 7, zone), 0).rgb;
+    if (aAhead.w < -0.5 || (of > 0 && of != zone)) at = vec3(0.0, 0.0, 0.01);
+    else if (of <= 0) {
+      vec4 h = HALF[zone];
+      at *= h.xyz;
+      float c = cos(h.w);
+      float s = sin(h.w);
+      at = HELD[zone] + vec3(at.x * c - at.z * s, at.y, at.x * s + at.z * c);
+      n = vec3(n.x * c - n.z * s, n.y, n.x * s + n.z * c);
+    }
   }
   float t = 6.2831853 * (aAt.w + aMove.x);
   if (aMove.y > 0.0) at += aMove.y * vec3(0.0085 * sin(t), 0.0, 0.005 * max(cos(t), 0.0));
@@ -166,7 +192,7 @@ void main() {
   vec3 across = cross(aUp.xyz, aAhead.xyz);
   vec3 w = aAt.xyz + (aAhead.xyz * at.x + across * at.y + aUp.xyz * at.z) * aUp.w;
   vWorld = w;
-  vN = aAhead.xyz * normal.x + across * normal.y + aUp.xyz * normal.z;
+  vN = aAhead.xyz * n.x + across * n.y + aUp.xyz * n.z;
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }
 `;
@@ -185,18 +211,19 @@ void main() {
   vec3 n = normalize(vN);
   if (dot(n, V) < 0.0) n = -n;
   // a hard shell, as the sugar's is: a sheen from the lamp, and the light of the room round its edge
-  vec3 col = vCol.rgb * diffuseLight(n) + uKeyCol * (0.05 * specTerm(n, V, uKeyDir, 34.0)) + uSkyCol * (0.18 * pow5(1.0 - max(dot(n, V), 0.0)));
+  // (where a leg is thinner than a pixel, the pixel's middle lies beside it, and what comes between its corners runs on past them)
+  vec3 col = max(vCol.rgb, 0.0) * diffuseLight(n) + uKeyCol * (0.05 * specTerm(n, V, uKeyDir, 34.0)) + uSkyCol * (0.18 * pow5(1.0 - max(dot(n, V), 0.0)));
   fragColor = finalize(applyFog(col * spotAt(vWorld), dist));
 }
 `;
 
-/** The material of the trails' ribbons. */
-export function makeTrailMaterial(shared: Record<string, IUniform>, near: IUniform<number>, hdr: boolean): RawShaderMaterial {
+/** The material of the ribbons under them; `more` is theirs (`AntFiles.uMore`). */
+export function makeTrailMaterial(shared: Record<string, IUniform>, more: IUniform<number>, hdr: boolean): RawShaderMaterial {
   return new RawShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: TRAIL_VERT,
     fragmentShader: TRAIL_FRAG,
-    uniforms: { ...shared, uNear: near, uAntCol: { value: new Vector3(...linearRgb(ANT)) } },
+    uniforms: { ...shared, uMore: more },
     defines: hdr ? { HDR_TARGET: 1 } : {},
     transparent: true,
     depthWrite: false,
@@ -204,44 +231,89 @@ export function makeTrailMaterial(shared: Record<string, IUniform>, near: IUnifo
   });
 }
 
-/** One level of detail: a mesh of as many ants as are there now. */
+/** A model for the ants' material: what moves on it beside it. */
+function ready(b: MeshBuilder, move: Float32Array): BufferGeometry {
+  const g = b.geometry();
+  g.deleteAttribute('surf');
+  g.deleteAttribute('tan');
+  return g.setAttribute('aMove', new BufferAttribute(move, 2));
+}
+
+/** One level of detail: as many ants as are there now, and for each zone they carry something from the model of it, which shows over its own carriers only. */
 class Files {
   readonly mesh: Mesh;
+  /** What they carry, by zone (0: none). None on the ants far off, who have it on them. */
+  readonly pieces: readonly Mesh[];
   readonly at: Float32Array;
   readonly ahead: Float32Array;
   readonly up: Float32Array;
   readonly most: number;
+  /** Whether anything from a zone is on its way at this level, this frame. */
+  readonly from = new Uint8Array(ZONES.length + 1);
+  /** How many there are, and how many of them carry something: these come first in the lists. */
   n = 0;
-  private readonly geo = new InstancedBufferGeometry();
+  carriers = 0;
+  private readonly model: BufferGeometry;
+  private readonly fine: boolean;
   private readonly parts: InstancedBufferAttribute[];
 
-  constructor(model: BufferGeometry, material: RawShaderMaterial, most: number) {
+  constructor(model: BufferGeometry, material: RawShaderMaterial, most: number, carry: 'fine' | 'plain' | 'on them') {
     this.most = most;
+    this.model = model;
+    this.fine = carry === 'fine';
     this.at = new Float32Array(most * 4);
     this.ahead = new Float32Array(most * 4);
     this.up = new Float32Array(most * 4);
     this.parts = [this.at, this.ahead, this.up].map((a) => new InstancedBufferAttribute(a, 4).setUsage(DynamicDrawUsage) as InstancedBufferAttribute);
-    this.geo.setAttribute('aAt', this.parts[0]);
-    this.geo.setAttribute('aAhead', this.parts[1]);
-    this.geo.setAttribute('aUp', this.parts[2]);
-    this.mesh = new Mesh(this.geo, material);
-    this.mesh.visible = false;
-    this.mesh.matrixAutoUpdate = false;
-    this.mesh.frustumCulled = false;
-    this.model = model;
+    const mesh = (): Mesh => {
+      const g = new InstancedBufferGeometry();
+      ['aAt', 'aAhead', 'aUp'].forEach((name, i) => g.setAttribute(name, this.parts[i]));
+      const m = new Mesh(g, material);
+      m.visible = false;
+      m.matrixAutoUpdate = false;
+      m.frustumCulled = false;
+      return m;
+    };
+    this.mesh = mesh();
+    this.pieces = carry === 'on them' ? [] : [undefined, ...ZONES].map(mesh);
   }
 
-  private readonly model: BufferGeometry;
+  /** Nobody on the way. */
+  begin(): void {
+    this.n = 0;
+    this.carriers = 0;
+    this.from.fill(0);
+  }
 
-  /** Send this frame's ants; the model is taken up once it has been made. */
-  send(): void {
-    this.mesh.visible = this.n > 0;
-    if (this.n === 0) return;
-    if (this.geo.index === null && this.model.index !== null) {
-      for (const name in this.model.attributes) this.geo.setAttribute(name, this.model.attributes[name]);
-      this.geo.setIndex(this.model.index);
+  /** One more, with something from this zone (0: with nothing): where in the lists it goes. */
+  next(zone: number): number {
+    const end = this.n++ * 4;
+    if (zone === 0) return end;
+    this.from[zone] = 1;
+    // those who carry nothing go behind those who do: only so many pieces are drawn
+    const i = this.carriers++ * 4;
+    if (i < end) {
+      this.at.copyWithin(end, i, i + 4);
+      this.ahead.copyWithin(end, i, i + 4);
+      this.up.copyWithin(end, i, i + 4);
     }
-    this.geo.instanceCount = this.n;
+    return i;
+  }
+
+  /** Send this frame's ants; a model is taken up once it has been made, a piece's when the first is carried. */
+  send(): void {
+    this.show(this.mesh, this.n, this.model);
+    for (let zone = 1; zone < this.pieces.length; zone++) {
+      const m = this.pieces[zone];
+      const many = this.from[zone] === 1 ? this.carriers : 0;
+      if (many > 0 && m.geometry.index === null) {
+        const b = antPiece(ZONES[zone - 1].topping, this.fine);
+        const move = new Float32Array((b.pos.length / 3) * 2);
+        for (let i = 0; i < move.length; i += 2) move[i] = PIECE + zone;
+        this.show(m, many, ready(b, move));
+      } else this.show(m, many);
+    }
+    if (this.n === 0) return;
     for (let i = 0; i < 3; i++) {
       this.parts[i].clearUpdateRanges();
       this.parts[i].addUpdateRange(0, this.n * 4);
@@ -249,25 +321,44 @@ class Files {
     }
   }
 
+  private show(m: Mesh, many: number, model?: BufferGeometry): void {
+    m.visible = many > 0;
+    if (many === 0) return;
+    const g = m.geometry as InstancedBufferGeometry;
+    if (g.index === null && model && model.index !== null) {
+      for (const name in model.attributes) g.setAttribute(name, model.attributes[name]);
+      g.setIndex(model.index);
+    }
+    g.instanceCount = many;
+  }
+
   dispose(): void {
-    this.geo.dispose();
+    this.mesh.geometry.dispose();
+    for (const m of this.pieces) m.geometry.dispose();
   }
 }
 
-/** Steps of the count of what is how near, a fifth of a metre each. */
-const BIN = 0.2;
-const BINS = Math.ceil(PLAIN_TO / BIN);
+/** Steps of the count of what is how near, a quarter of a metre each. */
+const BIN = 0.25;
+const BINS = Math.ceil(FAR_TO / BIN);
+/** So much of the room there is for them is given out: how many of a file fall to a stretch of it is a matter of one more or less. */
+const ROOM = 0.94;
+const NEAR_ROOM = (ANTS_FINE + ANTS_PLAIN) * ROOM;
+const FAR_ROOM = ANTS_FAR * ROOM;
 
 export class AntFiles {
   readonly meshes: readonly Mesh[];
-  /** From this near on ants are models (the ribbons' uniform). */
-  readonly near: IUniform<number> = { value: 0 };
   private readonly shared: Record<string, IUniform>;
   private fineTo = 0;
-  private readonly fine: Files;
-  private readonly plain: Files;
+  private plainTo = 0;
+  readonly fine: Files;
+  readonly plain: Files;
+  readonly far: Files;
   private readonly models: readonly BufferGeometry[];
   private readonly count = new Float32Array(BINS);
+  /** The closest any of them walk, metres, and how often more than their distance asks for their number is halved. */
+  private gap = 1;
+  readonly uMore: IUniform<number> = { value: 0 };
   private eyeX = 0;
   private eyeY = 0;
   private eyeZ = 0;
@@ -283,30 +374,39 @@ export class AntFiles {
       defines: hdr ? { HDR_TARGET: 1 } : {},
       side: DoubleSide,
     });
-    this.models = [true, false].map((fine) =>
+    const near = [true, false].map((fine) =>
       making.geo(() => {
         const { b, move } = antModel(fine);
-        const g = b.geometry();
-        g.deleteAttribute('surf');
-        g.deleteAttribute('tan');
-        return g.setAttribute('aMove', new BufferAttribute(move, 2));
+        return ready(b, move);
       }),
     );
-    this.fine = new Files(this.models[0], material, ANTS_FINE);
-    this.plain = new Files(this.models[1], material, ANTS_PLAIN);
-    this.meshes = [this.fine.mesh, this.plain.mesh];
+    this.models = [
+      ...near,
+      making.geo(() => {
+        const { b, piece } = antFar();
+        const move = new Float32Array((b.pos.length / 3) * 2);
+        for (let i = piece; i < move.length / 2; i++) move[i * 2] = PIECE;
+        return ready(b, move);
+      }),
+    ];
+    this.fine = new Files(this.models[0], material, ANTS_FINE, 'fine');
+    this.plain = new Files(this.models[1], material, ANTS_PLAIN, 'plain');
+    this.far = new Files(this.models[2], material, ANTS_FAR, 'on them');
+    this.meshes = [this.fine, this.plain, this.far].flatMap((f) => [f.mesh, ...f.pieces]);
   }
 
-  /** For tests: ants drawn as models, the finest and the others. */
-  get drawn(): readonly [number, number] {
-    return [this.fine.n, this.plain.n];
+  /** For tests: ants drawn, the finest, the plainer ones and those far off. */
+  get drawn(): readonly [number, number, number] {
+    return [this.fine.n, this.plain.n, this.far.n];
   }
 
   /** A frame starts: nothing counted, nobody on the way. */
   begin(): void {
     this.count.fill(0);
-    this.fine.n = 0;
-    this.plain.n = 0;
+    this.gap = 1;
+    this.fine.begin();
+    this.plain.begin();
+    this.far.begin();
     const eye = this.shared.uCamPos?.value as Vector3 | undefined;
     this.eyeX = eye ? eye.x : 1e6;
     this.eyeY = eye ? eye.y : 0;
@@ -314,57 +414,101 @@ export class AntFiles {
     this.time = (this.shared.uTime?.value as number | undefined) ?? 0;
   }
 
+  /** How far from the eye a place is, metres. */
+  private eye(x: number, y: number, z: number): number {
+    const dx = x - this.eyeX;
+    const dy = y - this.eyeY;
+    const dz = z - this.eyeZ;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+
   /** How far from the eye the middle of the piece of ribbon from corner `c` on is, metres. */
-  private far(pos: Float32Array, c: number): number {
+  private away(pos: Float32Array, c: number): number {
     const o = c * 3;
-    const x = (pos[o] + pos[o + 3] + pos[o + 6] + pos[o + 9]) / 4 - this.eyeX;
-    const y = (pos[o + 1] + pos[o + 4] + pos[o + 7] + pos[o + 10]) / 4 - this.eyeY;
-    const z = (pos[o + 2] + pos[o + 5] + pos[o + 8] + pos[o + 11]) / 4 - this.eyeZ;
-    return Math.sqrt(x * x + y * y + z * z);
+    return this.eye((pos[o] + pos[o + 3] + pos[o + 6] + pos[o + 9]) / 4, (pos[o + 1] + pos[o + 4] + pos[o + 7] + pos[o + 10]) / 4, (pos[o + 2] + pos[o + 5] + pos[o + 8] + pos[o + 11]) / 4);
   }
 
   /** First every ribbon is counted, by how near its pieces are (its corners from `from` on, two and two, `segs` pieces; aTrail beside them) ... */
   tally(pos: Float32Array, trail: Float32Array, from: number, segs: number): void {
     for (let j = 0; j < segs; j++) {
       const c = from + j * 2;
-      const bin = Math.floor(this.far(pos, c) / BIN);
-      if (bin < BINS) this.count[bin] += (Math.abs(trail[c * 4 + 9] - trail[c * 4 + 13]) * (trail[c * 4 + 8] - trail[c * 4])) / trail[c * 4 + 2];
+      const bin = Math.floor(this.away(pos, c) / BIN);
+      if (bin >= BINS) continue;
+      const gap = trail[c * 4 + 2];
+      this.count[bin] += (Math.abs(trail[c * 4 + 9] - trail[c * 4 + 13]) * (trail[c * 4 + 8] - trail[c * 4])) / gap;
+      if (gap < this.gap) this.gap = gap;
     }
   }
 
-  /** ... then it is settled how far out there are models enough ... */
-  settle(): void {
-    let n = 0;
-    let bin = 0;
-    this.fineTo = 0;
-    for (; bin < BINS; bin++) {
-      n += this.count[bin];
-      if (n <= ANTS_FINE * 0.94 && (bin + 1) * BIN <= FINE_TO) this.fineTo = (bin + 1) * BIN;
-      if (n > ANTS_PLAIN * 0.94) break;
+  /**
+   * How many of those counted there would be drawn, at most, were their number halved `more` times over besides. (One on its way out
+   * is drawn too. That is allowed for all along, not only where it comes to that: so what is settled below changes as little by little
+   * as the player walks.)
+   */
+  private most(bin: number, more: number): number {
+    return this.count[bin] === 0 ? 0 : this.count[bin] * Math.min(1, 2 ** (GOES - antsFewer(bin * BIN, this.gap, more)));
+  }
+
+  /** ... and how many of them all would be left to those far off: all but the nearest, who are drawn as such, though perhaps not as many as `most` says. */
+  private rest(more: number): number {
+    let near = 0;
+    let all = 0;
+    for (let i = 0; i < BINS; i++) {
+      const n = this.most(i, more);
+      all += n;
+      if ((i + 1) * BIN <= PLAIN_TO) near += n;
     }
-    this.near.value = n > 0 ? bin * BIN : 0;
-    if (this.fineTo > this.near.value) this.fineTo = this.near.value;
+    return all - Math.min(near, NEAR_ROOM) * 2 ** -GOES;
+  }
+
+  /** ... then it is settled how many of them there may be, how far out they are the finest and how far out the plainer ones ... */
+  settle(): void {
+    let more = 0;
+    if (this.rest(0) > FAR_ROOM) {
+      let lo = 0;
+      let hi = 8;
+      for (let k = 0; k < 9; k++) {
+        const mid = (lo + hi) / 2;
+        if (this.rest(mid) > FAR_ROOM) lo = mid;
+        else hi = mid;
+      }
+      more = hi;
+    }
+    this.uMore.value = more;
+    this.fineTo = this.reach(ANTS_FINE * ROOM, FINE_TO);
+    this.plainTo = this.reach(NEAR_ROOM, PLAIN_TO);
+  }
+
+  /** How far out the nearest `many` go, `end` metres at most. */
+  private reach(many: number, end: number): number {
+    let n = 0;
+    for (let i = 0; i * BIN < end; i++) {
+      const here = this.most(i, this.uMore.value);
+      if (n + here > many) return Math.min(end, (i + (many - n) / here) * BIN);
+      n += here;
+    }
+    return end;
   }
 
   /** ... and the ants of each are put where they walk, with pieces of that zone. */
   walk(pos: Float32Array, trail: Float32Array, from: number, segs: number, zone: number): void {
-    const near = this.near.value;
-    if (near <= 0) return;
     for (let j = 0; j < segs; j++) {
       const c = from + j * 2;
-      if (this.far(pos, c) < near + 0.3) this.along(pos, trail, c, zone);
+      const d = this.away(pos, c);
+      if (d < FAR_TO) this.along(pos, trail, c, zone, d);
     }
   }
 
-  /** The ants on one piece of ribbon. */
-  private along(pos: Float32Array, trail: Float32Array, c: number, zone: number): void {
+  /** The ants on one piece of ribbon, `d` metres off. */
+  private along(pos: Float32Array, trail: Float32Array, c: number, zone: number, d: number): void {
     const o = c * 3;
     const t = c * 4;
     const s0 = trail[t];
     const s1 = trail[t + 8];
     const w0 = trail[t + 1];
     const w1 = trail[t + 5];
-    const pitch = trail[t + 2] * 2;
+    const gap = trail[t + 2];
+    const pitch = gap * 2;
     const run = this.time * trail[t + 3];
     // along it, across it (from its first side to its second), up from it
     const len = s1 - s0;
@@ -388,42 +532,45 @@ export class AntFiles {
     ux /= ul;
     uy /= ul;
     uz /= ul;
-    const near = this.near.value;
     const colours = COLOURS_IN[zone] - 0.01;
+    // of those whose numbers are not looked at none stays anywhere on this piece
+    const more = this.uMore.value;
+    const step = 2 ** Math.max(0, Math.floor(antsFewer(Math.max(0, d - len), gap, more) - GOES) + 1);
     for (let lane = w0 < 0 ? 0 : 1; lane < 2; lane++) {
       const home = lane === 1;
       const way = home ? -1 : 1;
       for (let file = 0; file < 2; file++) {
         const lead = home ? run : -run;
         // their numbers: those whose middle is on this piece
-        let n = Math.ceil((s0 + lead) / pitch + file * 0.5 - 0.5);
-        for (; ; n++) {
+        const first = Math.ceil((s0 + lead) / pitch + file * 0.5 - 0.5);
+        const off = file === 0 ? 0 : OTHER_FILE & (step - 1);
+        for (let n = off + Math.ceil((first - off) / step) * step; ; n += step) {
           const mid = (n + 0.5 - file * 0.5) * pitch - lead;
           if (mid >= s1) break;
           const k = n * 2 + file + (home ? 71 : 13);
           const s = mid + (chance(k, JITTER) - 0.5) * pitch * 0.2;
-          const open = Math.min(1, Math.max(0, (s - TRAIL_START) / DOOR.over));
-          const y = (file === 0 ? FILE_IN : FILE_OUT) * (DOOR.width + (1 - DOOR.width) * open * open * (3 - 2 * open));
-          // where that is between the ribbon's sides
+          // on the ribbon's middle line first: how far off that is says how large it is, and so how far to the side it walks
           const f = (s - s0) / len;
-          const g = ((home ? y : -y) / TRAIL_HALF - w0) / wide;
           const lx = pos[o] + (pos[o + 6] - pos[o]) * f;
           const ly = pos[o + 1] + (pos[o + 7] - pos[o + 1]) * f;
           const lz = pos[o + 2] + (pos[o + 8] - pos[o + 2]) * f;
-          const rx = pos[o + 3] + (pos[o + 9] - pos[o + 3]) * f;
-          const ry = pos[o + 4] + (pos[o + 10] - pos[o + 4]) * f;
-          const rz = pos[o + 5] + (pos[o + 11] - pos[o + 5]) * f;
-          const x = lx + (rx - lx) * g;
-          const yy = ly + (ry - ly) * g;
-          const z = lz + (rz - lz) * g;
-          const d = Math.sqrt((x - this.eyeX) * (x - this.eyeX) + (yy - this.eyeY) * (yy - this.eyeY) + (z - this.eyeZ) * (z - this.eyeZ));
-          if (d > near) continue;
-          const to = d < this.fineTo && this.fine.n < ANTS_FINE ? this.fine : this.plain;
-          if (to.n >= to.most) return;
-          const i = to.n++ * 4;
-          to.at[i] = x;
-          to.at[i + 1] = yy;
-          to.at[i + 2] = z;
+          const rx = pos[o + 3] + (pos[o + 9] - pos[o + 3]) * f - lx;
+          const ry = pos[o + 4] + (pos[o + 10] - pos[o + 4]) * f - ly;
+          const rz = pos[o + 5] + (pos[o + 11] - pos[o + 5]) * f - lz;
+          const to0 = -w0 / wide;
+          const at = this.eye(lx + rx * to0, ly + ry * to0, lz + rz * to0);
+          const stays = antStays(n, file, antsFewer(at, gap, more)) * smooth01((FAR_TO - at) / FAR_OUT);
+          if (stays <= 0) continue;
+          const size = antSize(at);
+          const open = Math.min(1, Math.max(0, (s - TRAIL_START) / DOOR.over));
+          const y = size * (file === 0 ? FILE_IN : FILE_OUT) * (DOOR.width + (1 - DOOR.width) * open * open * (3 - 2 * open));
+          const g = to0 + (home ? y : -y) / TRAIL_HALF / wide;
+          const to = at < this.fineTo && this.fine.n < ANTS_FINE ? this.fine : at < this.plainTo && this.plain.n < ANTS_PLAIN ? this.plain : this.far;
+          if (to.n >= to.most) continue;
+          const i = to.next(home ? zone : 0);
+          to.at[i] = lx + rx * g;
+          to.at[i + 1] = ly + ry * g;
+          to.at[i + 2] = lz + rz * g;
           to.at[i + 3] = (way * s) / STRIDE + chance(k, COLOUR);
           to.ahead[i] = ax * way;
           to.ahead[i + 1] = ay * way;
@@ -432,7 +579,7 @@ export class AntFiles {
           to.up[i] = ux;
           to.up[i + 1] = uy;
           to.up[i + 2] = uz;
-          to.up[i + 3] = 0.92 + 0.16 * chance(k, JITTER);
+          to.up[i + 3] = (0.92 + 0.16 * chance(k, JITTER)) * size * stays;
         }
       }
     }
@@ -442,12 +589,15 @@ export class AntFiles {
   end(making: Making): void {
     if (this.fine.n > 0) making.need(this.models[0]);
     if (this.plain.n > 0) making.need(this.models[1]);
+    if (this.far.n > 0) making.need(this.models[2]);
     this.fine.send();
     this.plain.send();
+    this.far.send();
   }
 
   dispose(): void {
     this.fine.dispose();
     this.plain.dispose();
+    this.far.dispose();
   }
 }

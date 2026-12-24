@@ -3,8 +3,8 @@
 // from those that only the pictures show (shopmodels.ts, pagemodels.ts). x is ahead (toward the camera at turn 0), y to its left, z up; what is read lies with its lines
 // along y and its top toward -x.
 
-import { MeshBuilder, linearRgb } from './build.ts';
-import { antModel, botBrush, botModel, colonyModel, domeGlass, flagModel, flyModel, inletModel, postModel, tubeGlass } from './crewmodel.ts';
+import { MeshBuilder, linearRgb, rect } from './build.ts';
+import { antModel, antPiece, botBrush, botModel, colonyModel, domeGlass, flagModel, flyModel, inletModel, postModel, tubeGlass } from './crewmodel.ts';
 import { FIND_MODELS, specimenCard } from './findmodels.ts';
 import { bodyModel, brushModel as deckBrush, candyModel, deckModel, glassModel, jimmy, lampModel, BRUSH } from './glaziermodel.ts';
 import { ARM, bladeModel, brushModel, dGripModel, forkModel, poleModel, remoteLights, remoteModel, tweezerArm, tweezerHeel, vacLamp, vacModel, VAC_LEN } from './handtools.ts';
@@ -68,6 +68,15 @@ function lying(b: MeshBuilder, height: number, tool: (b: MeshBuilder) => void, t
   return b.pop();
 }
 
+/** A paper napkin folded long, a cream line down each side: what a fork lies on. `from` and `to` along x, `wide` across. */
+function napkin(b: MeshBuilder, from: number, to: number, wide: number): MeshBuilder {
+  const [mid, half] = [(from + to) / 2, (to - from) / 2];
+  // three layers, the uppermost a little shorter: a cut edge shows under it
+  for (const [k, less] of [0, 0.0015, 0.004].entries()) b.mat('paper', '#C22A2C').push().translate(mid, 0, k * 0.0009).plate(rect(half * 2 - less * 2, wide - less, 0.004), [[0, 0], [0, 0.0009]]).pop();
+  for (const s of [-1, 1]) b.mat('paper', '#FBF2DF').push().translate(mid, s * wide * 0.38, 0.0028).plate(rect(half * 2 - 0.0082, wide * 0.055, 0), [[0, 0], [0, 0.0002]]).pop();
+  return b;
+}
+
 /** The tweezers with their arms spread `open` radians each, on their edge, so that the V is seen from above. */
 function tweezers(b: MeshBuilder, open: number, soft = false): MeshBuilder {
   for (const s of [1, -1] as const) {
@@ -87,9 +96,11 @@ function sprinkle(b: MeshBuilder, k: number, x: number, y: number, turn: number,
 
 /** An ant with a sprinkle of this colour over its head. */
 function ant(k: number): MeshBuilder {
-  const { b, move } = antModel(true);
+  const { b } = antModel(true);
+  const from = b.col.length / 4;
+  b.place(antPiece(0, true));
   const c = linearRgb(JIMMIES[k]);
-  for (let i = 0; i * 2 < move.length; i++) if (move[i * 2] === 2) for (let d = 0; d < 3; d++) b.col[i * 4 + d] = c[d];
+  for (let i = from; i < b.col.length / 4; i++) for (let d = 0; d < 3; d++) b.col[i * 4 + d] *= c[d];
   return b;
 }
 
@@ -217,7 +228,7 @@ const ITEMS: Record<string, Photo> = {
   'ride.unlock': {
     turn: 0.65,
     high: 0.4,
-    solid: (b) => void b.place(bodyModel()).place(candyModel().b).place(deckModel(1.4)),
+    solid: (b) => void b.place(bodyModel()).place(candyModel()).place(deckModel(1.4)),
     glass: (b) => void b.place(glassModel()),
   },
   'ride.deck': { turn: 0.55, high: 0.4, solid: (b) => void deck(b, 1.5) },
@@ -226,9 +237,10 @@ const ITEMS: Record<string, Photo> = {
   'fan.length': { turn: 0.7, high: 0.2, solid: (b) => void b.place(deskFan()) },
   'fan.width': { turn: 0.2, high: -0.3, hangs: true, solid: (b) => void b.place(ceilingFan()) },
   'fan.cooldown': { turn: 1.15, high: 0.3, solid: (b) => void b.place(oilCan()) },
-  'fork.unlock': { turn: 2.2, high: 0.85, solid: (b) => void put(b, forkModel(), 0, 0, 0.006) },
+  // (both on a napkin: steel and mint by themselves are pale on the Locker's pale card)
+  'fork.unlock': { turn: 2.2, high: 0.95, solid: (b) => void put(napkin(b, 0.024, 0.186, 0.062), forkModel(), 0, 0, 0.0085) },
   // (the other way round than the fork itself, one row above it)
-  'fork.range': { turn: 4.08, high: 0.85, solid: (b) => void put(b, forkModel().mapVertices((p) => void (p[0] = p[0] > 0.162 ? 0.162 + (p[0] - 0.162) * 4.6 : p[0])), 0, 0, 0.006) },
+  'fork.range': { turn: 4.08, high: 0.95, solid: (b) => void put(napkin(b, 0.04, 0.325, 0.085), forkModel().mapVertices((p) => void (p[0] = p[0] > 0.162 ? 0.162 + (p[0] - 0.162) * 4.6 : p[0])), 0, 0, 0.0085) },
   'fork.needle': { turn: 0.25, high: 0.85, solid: (b) => void b.place(compass()) },
   'fork.readout': { turn: 0.4, high: 0.25, solid: (b) => void b.place(meter()) },
 

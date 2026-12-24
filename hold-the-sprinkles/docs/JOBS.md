@@ -413,7 +413,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `docs/KNOWN_ISSUES.md`: the shape of the candy in an inlet's tube and under a post's dome, the foot of the
   coffee drop, the hand's fingers behind the commendations board at the ending, the handbook's prints in
   large windows, the ants from ten metres on, the crumb vac's streaks over candy. Each is mended where that
-  is cheap, or stays on the list.
+  is cheap, or stays on the list. *Ran 2026-12-24 in the main session, merged* (D529 to D531; only the
+  hand's fingers stay).
 - **M7-25** The stutter when an order ticket is dealt late in a shift: found by a profile of the whole
   shift, in processor time (the main session, 2026-12-23). *Ran 2026-12-23 in the main session, merged*
   (D470).
@@ -659,8 +660,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    prices, D456) and M7-12, which uses what M7-10 builds; then the graphics pass the user asked for (D468):
    M7-20 and after it M7-22, beside them M7-21 and after it M7-23, with M7-28 in the main session, then
    M7-27 and M7-24, and M7-29; then M7-4b (*merged 2026-12-24*); then M7-30, and beside it M7-31 in the main
-   session and the first half of M7-14 (the final review: the rules, the numbers and the proof); then its
-   second half (what the player sees, hears and touches), with the findings of both fixed; last M7-6
-   (`npm ci && npm run verify` from a clean clone, and the final report) and the demo. M7-2, M7-9, M7-3,
-   M7-7 and M7-4a ran before the M6 exit (D391).
+   session (*merged 2026-12-24*) and the first half of M7-14 (the final review: the rules, the numbers and
+   the proof); then its second half (what the player sees, hears and touches), with the findings of both
+   fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and the final report) and the demo.
+   M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

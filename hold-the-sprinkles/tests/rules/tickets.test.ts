@@ -13,7 +13,7 @@ import { passProp } from '../../src/content/pass.ts';
 import { PERKS, perkIndex } from '../../src/content/perks.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
-import { RETURN_LAST, RETURN_STEP, TICKETS } from '../../src/content/tickets.ts';
+import { READ_SECS, RETURN_LAST, RETURN_STEP, TICKETS } from '../../src/content/tickets.ts';
 import { TOOLS } from '../../src/content/tools.ts';
 import { t, ticketNoteKey, toppingNameKey, variantNameKey, zoneNameKey } from '../../src/i18n/index.ts';
 import { ticketsDone } from '../../src/sim/achieve.ts';
@@ -952,9 +952,43 @@ describe('order tickets: chains and finds', () => {
     sim.s.rail = [];
     throughCheck(sim);
     expect(railIds(sim)[0]).toBe('find3');
+    run(sim, READ_SECS * 60);
     sim.s.finds[hair] = FIND_TAKEN; // picked up
     run(sim, 1);
     expect(sim.s.ticketState[T('find3')]).toBe(TICKET_DONE);
+  });
+
+  it('an order for a find that prints once every find is on the shelf is filled by those brought back before, stars, tip and all', () => {
+    const sim = newSim();
+    own(sim, { 'paper.cert': 9, 'fork.unlock': 1, 'fork.needle': 1, 'fork.range': 3, 'fork.readout': 1 });
+    pastTutorial(sim);
+    dealFirst(sim, 'find4');
+    sim.s.finds.fill(FIND_TAKEN);
+    // before its time it waits, as any order does
+    throughCheck(sim);
+    expect(railIds(sim)).not.toContain('find4');
+    expect(sim.s.deck).toContain(T('find4'));
+    removeUntil(sim, TICKETS[T('find4')].at, SRC_ANTS, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    sim.s.rail = [];
+    sim.ev.length = 0;
+    const stars = sim.s.starsBy[2];
+    throughCheck(sim);
+    const printed = eventsOf(sim, 'ticketPrinted').find((e) => e.ticket === T('find4'));
+    expect(printed).toBeDefined();
+    const rt = sim.s.rail.find((x) => x.k === T('find4'))!;
+    expect(ticketProgress(sim, rt)).toBe(1);
+    // it hangs there filled for a moment, to be read, and is not taken for one that nothing can fill
+    run(sim, READ_SECS * 60 - (sim.s.tick - rt.at));
+    expect(railIds(sim)).toContain('find4');
+    expect(eventsOf(sim, 'ticketBack')).toEqual([]);
+    run(sim, 1);
+    expect(eventsOf(sim, 'ticketDone')).toEqual([{ t: 'ticketDone', ticket: T('find4'), slot: printed!.slot, stars: TICKETS[T('find4')].stars, mc: printed!.tip }]);
+    expect(sim.s.ticketState[T('find4')]).toBe(TICKET_DONE);
+    expect(sim.s.starsBy[2]).toBe(stars + TICKETS[T('find4')].stars);
+    // and its hook takes the next order
+    throughCheck(sim);
+    expect(sim.s.rail.length).toBe(ticketSlots(sim));
+    assertHealthy(sim);
   });
 });
 

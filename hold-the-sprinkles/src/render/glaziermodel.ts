@@ -8,6 +8,7 @@
 // rules put the player. vehicles.ts puts these together, moves them and lights them.
 
 import { TOOL_TUNING } from '../content/tools.ts';
+import { addBit, against, bitColours, deepColours, fills, tint } from './bits.ts';
 import { MeshBuilder, curve, rect, shape, type Outline } from './build.ts';
 
 const TEAL = '#1F7A78';
@@ -20,10 +21,6 @@ const CREAM = '#F7EBD2';
 const RUBBER = '#2A2A2E';
 const INK = '#2B2220';
 const AMBER = '#FFB13B';
-/** The candy in the hopper, and what is dark between it. */
-const JIMMIES = ['#E8364F', '#FF8A2B', '#FFD23F', '#3DBE6C', '#3D8BFF', '#9B5DE5', '#FF7FB2', '#FFF4E0'];
-
-const DEEP = ['#A03A50', '#A25C34', '#A88438', '#3F805C', '#4468A6', '#6E549C', '#A2607E', '#8C6254'];
 
 /** A small fixed-seed generator, so the candy lies the same in every game and every picture. */
 export function seeded(seed: number): () => number {
@@ -465,13 +462,10 @@ export function glassModel(): MeshBuilder {
 const LAYER = 0.0243;
 export const LAYERS = Math.round((TANK.full - TANK.floor) / LAYER);
 
-/** The candy against the hopper's glass, layer on layer; `upTo[n]` is how many of its triangles, from the first, n layers take. */
-export function candyModel(): { b: MeshBuilder; upTo: number[] } {
-  const b = new MeshBuilder();
-  const rnd = seeded(31);
+/** The way round the inside of the tank's glass, by its length. */
+const ROUND = (() => {
   const plan = rect(TANK.hx * 2, TANK.hy * 2, 0.11, 4);
   const p = { x: 0, y: 0, nx: 0, ny: 0, s: 0, e: 0, o: 1 };
-  // the way round the inside, by its length
   const at: { x: number; y: number; nx: number; ny: number; s: number }[] = [];
   let s = 0;
   for (let k = 0; k < plan.n; k++) {
@@ -479,53 +473,65 @@ export function candyModel(): { b: MeshBuilder; upTo: number[] } {
     if (k > 0) s += Math.hypot(p.x - at[k - 1].x, p.y - at[k - 1].y);
     at.push({ x: p.x, y: p.y, nx: p.nx, ny: p.ny, s });
   }
-  const girth = s;
-  const where = (d: number): { x: number; y: number; nx: number; ny: number } => {
-    const q = ((d % girth) + girth) % girth;
-    let i = 0;
-    while (i < at.length - 2 && at[i + 1].s < q) i++;
-    const f = (q - at[i].s) / Math.max(1e-6, at[i + 1].s - at[i].s);
-    const mix = (u: number, v: number): number => u + (v - u) * f;
-    return { x: mix(at[i].x, at[i + 1].x), y: mix(at[i].y, at[i + 1].y), nx: mix(at[i].nx, at[i + 1].nx), ny: mix(at[i].ny, at[i + 1].ny) };
-  };
-  const upTo: number[] = [0];
-  // the geometry turns the order round (build.ts `join`): made from the top layer down, drawn from the floor up
-  const tris: number[] = [];
-  for (let n = LAYERS - 1; n >= 0; n--) {
-    const before = b.idx.length;
-    const z0 = TANK.floor + n * LAYER;
-    // what shows between the pieces: darker candy, a colour a patch
-    const cells = 18;
-    const from = rnd();
-    for (let c = 0; c < cells; c++) {
-      const [q, r] = [where(((c + from) / cells) * girth), where(((c + from + 1) / cells) * girth)];
-      b.mat('plastic', DEEP[Math.floor(rnd() * DEEP.length)], 0.3).shade(0.78 + rnd() * 0.3);
-      b.quad([q.x, q.y, z0], [r.x, r.y, z0], [r.x, r.y, z0 + LAYER], [q.x, q.y, z0 + LAYER]);
-    }
-    b.shade(1);
-    // the pieces against the glass, lying any way
-    const pieces = 13;
-    for (let c = 0; c < pieces; c++) {
-      const d = ((c + (n % 2) * 0.5 + (rnd() - 0.5) * 0.8) / pieces) * girth;
-      const q = where(d);
-      // nobody looks at the side toward the seat's back, close as it is
-      if (q.nx > 0.7 && rnd() < 0.6) continue;
-      b.mat('plastic', JIMMIES[Math.floor(rnd() * JIMMIES.length)], 0.62).shade(0.92);
-      b.push().translate(q.x - q.nx * 0.001, q.y - q.ny * 0.001, z0 + LAYER * rnd()).rotate(2, Math.atan2(q.ny, q.nx) + Math.PI / 2).rotate(1, (rnd() - 0.5) * 2.4);
-      jimmy(b, 0.092 + rnd() * 0.02, 0.0135);
-      b.pop();
-    }
-    tris.unshift((b.idx.length - before) / 3);
+  return at;
+})();
+const GIRTH = ROUND[ROUND.length - 1].s;
+function where(d: number): { x: number; y: number; nx: number; ny: number } {
+  const q = ((d % GIRTH) + GIRTH) % GIRTH;
+  let i = 0;
+  while (i < ROUND.length - 2 && ROUND[i + 1].s < q) i++;
+  const f = (q - ROUND[i].s) / Math.max(1e-6, ROUND[i + 1].s - ROUND[i].s);
+  const mix = (u: number, v: number): number => u + (v - u) * f;
+  return { x: mix(ROUND[i].x, ROUND[i + 1].x), y: mix(ROUND[i].y, ROUND[i + 1].y), nx: mix(ROUND[i].nx, ROUND[i + 1].nx), ny: mix(ROUND[i].ny, ROUND[i + 1].ny) };
+}
+
+/** One layer of candy against the hopper's glass, the `n`th from the floor, of a topping (`safe`: in its colour-blind colours). */
+export function layerModel(n: number, topping = 0, safe = false): MeshBuilder {
+  const b = new MeshBuilder();
+  const rnd = seeded(31 + n * 7);
+  const z0 = TANK.floor + n * LAYER;
+  const cols = bitColours(topping, safe);
+  // what shows between the pieces: darker candy, a colour a patch
+  const deep = deepColours(topping, safe);
+  const cells = 18;
+  const from = rnd();
+  for (let c = 0; c < cells; c++) {
+    const [q, r] = [where(((c + from) / cells) * GIRTH), where(((c + from + 1) / cells) * GIRTH)];
+    const at = b.col.length / 4;
+    b.mat('plastic', '#FFFFFF', 0.3).shade(0.78 + rnd() * 0.3);
+    b.quad([q.x, q.y, z0], [r.x, r.y, z0], [r.x, r.y, z0 + LAYER], [q.x, q.y, z0 + LAYER]);
+    tint(b, at, deep[Math.floor(rnd() * deep.length)]);
   }
-  for (const n of tris) upTo.push(upTo[upTo.length - 1] + n);
-  b.shade(1);
-  return { b, upTo };
+  // the pieces against the glass, lying any way
+  b.shade(0.92);
+  const pieces = fills(topping, 13);
+  for (let c = 0; c < pieces; c++) {
+    const d = ((c + (n % 2) * 0.5 + (rnd() - 0.5) * 0.8) / pieces) * GIRTH;
+    const q = where(d);
+    // nobody looks at the side toward the seat's back, close as it is
+    if (q.nx > 0.7 && rnd() < 0.6) continue;
+    b.push().translate(q.x - q.nx * 0.001, q.y - q.ny * 0.001, z0 + LAYER * rnd());
+    against(b, topping, Math.atan2(q.ny, q.nx), (rnd() - 0.5) * 2.4, 0.5, rnd);
+    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 1.1 + rnd() * 0.15, { far: true });
+    b.pop();
+  }
+  return b.shade(1);
+}
+
+/** A full tank of one topping, layer on layer (for a picture). */
+export function candyModel(topping = 0): MeshBuilder {
+  const b = new MeshBuilder();
+  // (the geometry turns the order round, build.ts `join`: made from the top layer down, drawn from the floor up)
+  for (let n = LAYERS - 1; n >= 0; n--) b.append(layerModel(n, topping));
+  return b;
 }
 
 /** What lies on top of the candy: a heap with its middle under the hose, z = 0 where it meets the glass. */
-export function heapModel(): MeshBuilder {
+export function heapModel(topping = 0, safe = false): MeshBuilder {
   const b = new MeshBuilder();
   const rnd = seeded(7);
+  const cols = bitColours(topping, safe);
+  const deep = deepColours(topping, safe);
   const high = (x: number, y: number): number => 0.052 * Math.exp(-((x + 0.01) ** 2 / 0.03 + (y + 0.12) ** 2 / 0.05)) + 0.018 * (1 - (x / TANK.hx) ** 2) * (1 - (y / TANK.hy) ** 2);
   const [w, d] = [TANK.hx - 0.014, TANK.hy - 0.014];
   // rounded into the corners as the tank is
@@ -534,16 +540,20 @@ export function heapModel(): MeshBuilder {
     const y = (q - 0.5) * 2;
     return [x * w * (1 - 0.12 * y ** 8), y * d * (1 - 0.06 * x ** 8)];
   };
-  b.shade(0.6);
+  b.shade(0.6).mat('plastic', '#FFFFFF', 0.3);
   b.sheet(5, 9, (a, q) => {
     const [x, y] = inside(a, q);
     return [x, y, high(x, y) - 0.006];
-  }, { size: [0.4, 0.8], paint: () => b.mat('plastic', DEEP[Math.floor(rnd() * DEEP.length)], 0.3) });
-  for (let i = 0; i < 84; i++) {
+  }, { size: [0.4, 0.8] });
+  for (let i = 0; i < b.col.length; i += 4) {
+    const c = deep[Math.floor(rnd() * deep.length)];
+    for (let k = 0; k < 3; k++) b.col[i + k] = c[k];
+  }
+  b.shade(1);
+  for (let i = fills(topping, 84); i > 0; i--) {
     const [x, y] = inside(0.04 + rnd() * 0.92, 0.03 + rnd() * 0.94);
-    b.mat('plastic', JIMMIES[Math.floor(rnd() * JIMMIES.length)], 0.62).shade(1);
-    b.push().translate(x, y, high(x, y) + 0.004).rotate(2, rnd() * Math.PI).rotate(1, (rnd() - 0.5) * 0.5);
-    jimmy(b, 0.092 + rnd() * 0.02, 0.0135);
+    b.push().translate(x, y, high(x, y) + 0.004).rotate(2, rnd() * Math.PI * 2).rotate(1, (rnd() - 0.5) * 0.5).rotate(0, (rnd() - 0.5) * 0.5);
+    addBit(b, topping, cols[Math.floor(rnd() * cols.length)], 1.1 + rnd() * 0.15, { far: true });
     b.pop();
   }
   return b;

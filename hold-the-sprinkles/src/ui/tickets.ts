@@ -10,7 +10,7 @@ import { fmtInt, t, ticketOrderKey, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
 import type { RailTicket, Sim, SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
-import { ticketProgress } from '../sim/tickets.ts';
+import { deckDone, ticketProgress } from '../sim/tickets.ts';
 import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { focusFirst, moveFocus, pressFocused } from './focusnav.ts';
 import { STAR } from './icons.ts';
@@ -161,6 +161,12 @@ export class TicketsScreen {
         const b = this.cards[i].swap;
         setText(b, st.text);
         b.disabled = !st.ok;
+      }
+      // an empty rail says whether more tickets are to come
+      const word: StrKey = s.rail.length === 0 && deckDone(sim) ? 'tickets.emptyDone' : 'tickets.empty';
+      if (this.empty.dataset.key !== word) {
+        this.empty.dataset.key = word;
+        setText(this.empty, t(word));
       }
     }
     this.rush.classList.toggle('hidden', s.rush === 0);

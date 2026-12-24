@@ -8602,3 +8602,109 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *A test that tested less than it said.* `tests/e2e/numbers.spec.ts` drew its last scenes with a setting
     that does not exist (`colourblind` for `colourBlind`), so the patterns were never on in it. They are
     now, and it finds no fault. `h.settings` throws on a name it does not know.
+- **D529. The candy in the machines is what lies round them, in shape as well (M7, job M7-31, 2026-12-24;
+  adds to D524).**
+  - *Why.* In an inlet's tube, under a post's dome and in the Glazier's tank lay short rods, whatever they
+    had taken: pearls, stars and gold leaf went in and rods were seen. In the tank they had the jimmies'
+    colours too.
+  - *What.* A piece in a machine is the field's own model of its topping, made coarse
+    (`src/render/bits.ts`), in that topping's colours, from close by and from farther off, with the
+    colour-blind palette as well. The tank holds layers, each of what was being taken as the candy rose to
+    it (`src/render/tank.ts`): who drives from the rock candy into the gold leaf has one lying under the
+    other. The heap on top is of the uppermost.
+  - *What it costs.* No draw call and no shader. A machine's candy is made again only when it changes: the
+    next inlet the player stands at is in another zone, or the tank fills with something new. The Glazier
+    with everything on it stays under its 25,000 triangles: what nobody can see of a piece that lies against
+    glass is left out, rather than the limit raised.
+  - *Held by* `tests/rules/crewmodels.test.ts` 'candy in the machines' (the shape, the colours, the layers)
+    and `tests/rules/byplace.test.ts` "the candy in the inlets' tubes and the posts' domes". Looked at
+    before and after in six zones; three of the pairs are in `docs/screenshots/m7/weak/mended.jpg`.
+- **D530. Ants are ants at every distance (M7, job M7-31, 2026-12-24; CREW-001; changes how D528 draws
+  them).**
+  - *Why.* An ant is five centimetres long: ten metres off it is three pixels. From there a column was a
+    thread of coloured dots, the pieces drawn as strokes on a ribbon and the ants lost under them.
+  - *What.* Every ant is a model (`src/render/ants.ts`): 222 triangles to 3.4 m, 36 to 9 m, and beyond that
+    16 together with what it carries, out to 60 m. From 7 m on they are drawn larger than they are, by less
+    than the distance makes them smaller, and from 4 m on there are fewer of them, so that glaze shows
+    between two. Which ones stay is told by their numbers, every second, every fourth and so on: one that
+    goes shrinks away where it walks and the others keep their places. The ribbon on the glaze has only
+    their shadows now.
+  - *What they carry* is a piece of the topping they work in, in its shape: a pearl, a star, a flake of gold
+    leaf.
+  - *Limits.* 48, 136 and 450 at the three levels. Where more would be in sight, with columns side by side
+    round the player, they are thinned out from nearer on; never cut off.
+  - *Decided against.* Drawing the ribbon's strokes larger: they stay strokes. Ants of true size far off: a
+    pixel or two, which flicker.
+  - *Held by* `tests/rules/ants.test.ts` (8 tests: never more than may be drawn, wherever one stands; none
+    comes or goes at a stroke, nor grows or shrinks by much from one step to the next; those seen from afar
+    are there close by; out to fifty metres they can be made out, with glaze between two). Looked at from 2
+    to 22 m at two, three and four hours in. The test that D528 names is called 'have the topping of the
+    zone the ants work in on them, its colours and its pieces, whichever zone it is' now.
+    `tests/e2e/numbers.spec.ts` found light below nothing on their legs before this was merged: a part
+    thinner than a pixel took a colour from beyond its corners. It ends at nothing now, as the props' does.
+    A look at the ants with the same instrument, in 18 views, found an older fault of that sort: a chopped
+    nut in the air, seen from its edge, whose tone fell below nothing (`toned` in `src/render/shapes.ts`).
+- **D531. Small looks outside the glaze (M7, job M7-31, 2026-12-24; adds to D515 and D519; TOOL-024, UI-003,
+  ONB-005).**
+  - *The end of the crumb vac's reach.* The pieces on it took its light (D519), but among many pale pieces
+    the line was lost in zones 3 and 5. It is broader on them now and takes their colour whole. The streaks
+    of air are never finer than about three pixels and have a darker shaded side. Held by
+    `tests/e2e/effects.spec.ts` "the far end of the crumb vac's reach is a line across the candy that lies
+    there": 79 and 85% of the line is pale, 36 and 37% of the candy beside it; before, 53% in zone 3.
+  - *The coffee drop* had a foot of three flat bands of brown. Its amber fades into the coffee over sixteen
+    rings, each with a colour of its own (`turn` in `src/render/build.ts` takes one).
+  - *The handbook's prints* are taken with twice the pixels a side, 384, as they are shown up to 278 wide.
+    All 97 pictures come to 4.6 MB instead of 3.0, in memory only, so the test's limit is 6 MB now; it was
+    4, a figure of this project's own.
+  - *The dowsing fork* lies on a folded cherry napkin in its pictures: silver and pale green were faint on
+    the locker's paper.
+  - *Whole minutes* are written without seconds where a time is an estimate: "Pays for itself in about 42
+    min", not "42 min 0 s".
+  - *The gallery's Last Call* looks for a patch of its own, the one with the most gold leaf left near the
+    crown of zone 10, instead of standing at a fixed place, which the next change of prices would empty
+    again (D469, D526, D528).
+  - *Left as it is: the giant's hand at the ending.* While it reaches down all its fingers are seen. When it
+    has hold of the plate they are behind the donut: it takes the rim across the hole, which cannot be seen
+    from the Pass at all, and the commendations board only covers the left part of the hand. To show them
+    the camera would have to go round, and it stays the player's (D174).
+- **D532. An order for a find can always be filled: it outlasts the bell, and comes filled when every find
+  is on the shelf (M7, final review A, 2026-12-24; changes D175; ECO-033, END-009, ACH-002).**
+  - *The first fault.* At the bell every ticket on the rail came down as gone, on the grounds that none can
+    be filled on the clean donut. That is true of sprinkles, not of finds: they lie on the glaze until they
+    are picked up. A player who left the finds for afterwards, as the brief invites ("the save continues on
+    the clean donut so the player can finish finds and achievements"), lost the two orders for a find
+    without a word, with two stars, two tips and the plaque for forty orders.
+  - *Now.* At the bell only what nothing on the clean donut can fill comes down (`railAtBell` in
+    `src/sim/tickets.ts`), still without a word. An order for a find hangs on under the last ticket, and a
+    find picked up fills it. One still in the deck prints once the show is over, thirty seconds after the
+    bell (`AFTER_BELL_SECS`). An order that the very last pluck filled counts as well.
+  - *The second fault.* The last order for a find prints from 12,900,000 sprinkles on, and a player who goes
+    hunting as soon as the last zone is open can have all 25 on the shelf before that (the reviewer's fast
+    one had them at 11,797,709). With no find left to ask for the order never printed: 39 of 40, and no
+    plaque.
+  - *Now* it prints when its time comes, filled by what was brought back before. It hangs on the rail for
+    three seconds (`READ_SECS`), so that it is read and not only heard, and is stamped, its star and its tip
+    paid. Decided against: printing it for something else. An order is made out for what there is, but of
+    its own kind (D202).
+  - *The tickets screen* says "There are no more orders" under an empty rail when none is to come, instead
+    of promising new ones as the donut clears.
+  - *Not done.* A shift that ended before this change keeps its orders gone: no version has been released.
+  - *Held by* `tests/rules/endgame.test.ts` (the orders that want sprinkles go and none prints after; one
+    for a find is filled on the clean donut, the other prints and the plaque for every order is earned; the
+    last pluck counts; a save), `tests/rules/tickets.test.ts` 'an order for a find that prints once every
+    find is on the shelf is filled by those brought back before, stars, tip and all', and
+    `tests/e2e/ending.spec.ts` 'orders for a find outlast the bell: ...', with the real keys.
+- **D533. A slot that has lost its index is damaged, not empty (M7, final review A, 2026-12-24; adds to D66;
+  SAVE-007).**
+  - *The fault.* Two faults at once, so a rare one, but it broke "a save is never silently discarded". A
+    slot's small index record says which of its saves is the newest. With the index lost and every save in
+    the slot failing its checks, the time card said "empty", and New shift would have written over them.
+    With the index lost and only the newest save spoiled, the right backup was offered, but the spoiled one
+    was not set aside, although the dialog said it was kept.
+  - *Now.* A slot is empty only when no save is stored in it at all, good or bad. Without an index the save
+    set aside, and the one Export gives, is the newest that fails its checks. The dialog says that a save
+    which failed is kept only where there is one: with the index alone lost none has failed, and Export
+    gives the newest good one.
+  - *Held by* `tests/rules/slots.test.ts` 'with the slot’s index lost says so, whichever saves are spoiled:
+    ...' (all eight ways for three saves to be good or spoiled) and `tests/e2e/saves.spec.ts` 'a slot that
+    has lost its index is damaged, not empty: ...'.

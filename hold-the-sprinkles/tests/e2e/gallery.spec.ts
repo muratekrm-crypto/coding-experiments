@@ -306,9 +306,12 @@ const LAST_CALL = `
   for (let i = 0; i < 300 && h.state().lastCall < 0; i++) h.advance(0.1, 10, { drawEvery: 1000 });
   must(h.state().lastCall >= 0, 'Last Call did not begin');
   must(h.command({ t: 'place', kind: 'flag', u: h.state().player.u, v: h.state().player.v }), 'the flag was refused');
-  h.teleport(${136.4 * DEG}, ${2 * DEG});
-  h.look(${41 * DEG}, -0.12);
   h.advance(4.5, 10, { drawEvery: 1000 });
+  // of the patches still left hereabouts the one with the most on it, three metres ahead
+  const patch = h.left(6000).rows.filter((r) => r.zone === 10 && Math.abs(r.u - ${136.4 * DEG}) < ${7 * DEG} && Math.abs(r.v) < ${12 * DEG}).sort((a, b) => b.left - a.left)[0];
+  must(patch, 'no patch left there');
+  h.teleport(patch.u - ${3 * Math.cos(41 * DEG)} / (${R_MAJOR} + ${R_TUBE} * Math.sin(patch.v)), patch.v - ${3 * Math.sin(41 * DEG)} / ${R_TUBE});
+  h.look(${41 * DEG}, -0.12);
   h.advance(1.4, 5);
   // the crew goes on eating what is left: this patch is still here now
   const near = h.left(1).rows[0];

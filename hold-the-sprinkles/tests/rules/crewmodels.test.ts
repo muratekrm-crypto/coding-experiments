@@ -6,15 +6,16 @@
 // the nearest they come; that a model is made when its turn comes and once (making.ts); and that the plaque board
 // shows the plates that are held without making any anew. Geometry only: no WebGL.
 
-import { BufferGeometry, type Mesh, type RawShaderMaterial } from 'three';
+import { BufferGeometry, type BufferAttribute, type Mesh, type RawShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { PLATE_HAND } from '../../src/content/ending.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
-import { ANTS_FINE, ANTS_PLAIN } from '../../src/render/ants.ts';
-import { MeshBuilder, linearRgb, type Pt } from '../../src/render/build.ts';
+import { ANTS_FAR, ANTS_FINE, ANTS_PLAIN } from '../../src/render/ants.ts';
+import { addBit, bitColours } from '../../src/render/bits.ts';
+import { MeshBuilder, type Pt } from '../../src/render/build.ts';
 import * as crew from '../../src/render/crewmodel.ts';
 import { handScale } from '../../src/render/ending.ts';
 import { PLATE_R, PLATE_Y } from '../../src/render/backdrop.ts';
@@ -25,14 +26,23 @@ import * as moments from '../../src/render/momentmodel.ts';
 import { Plates } from '../../src/render/party.ts';
 import * as party from '../../src/render/partymodel.ts';
 import { verticalFov } from '../../src/render/renderer.ts';
+import { sprinkleModel } from '../../src/render/shapes.ts';
 import { driverModel, wheelModel } from '../../src/render/staffmodel.ts';
 import { KINDS } from '../../src/render/surface.ts';
 import { NEAR_EYE, PART, SWARM_CAP } from '../../src/render/swarm.ts';
+import { LAYER_ROOM, TankCandy } from '../../src/render/tank.ts';
+import { PIPE, candyMay, coloursIn, said } from './candykit.ts';
 import * as zipride from '../../src/render/zipride.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 
 const FULL_DECK = Math.max(...(CATALOG.find((c) => c.stat === 'deckWidth')!.values ?? []));
 const FULL_BOT = Math.max(...(CATALOG.find((c) => c.stat === 'botWidth')!.values ?? []));
+
+/** Of the ants drawn, at most this share carries something. */
+const CARRIERS = 0.6;
+
+/** Candy in a machine is made of its zone's topping: a row for each, called `<what>: <topping>`. */
+const inEveryTopping = (what: string, most: number, candy: (topping: number) => MeshBuilder): [string, number, () => MeshBuilder][] => TOPPINGS.map((t, i) => [`${what}: ${t.id}`, most, () => candy(i)]);
 
 const plate = (): MeshBuilder => whole(plateHand(PLATE_HAND.sleeveEnd.map((c) => c / PLATE_HAND.scale)));
 const mug = (): MeshBuilder => whole(moments.mugModel());
@@ -41,8 +51,8 @@ const mug = (): MeshBuilder => whole(moments.mugModel());
 const MODELS: readonly (readonly [name: string, most: number, model: () => MeshBuilder])[] = [
   ['the Glazier, its body', 11_500, glazier.bodyModel],
   ['the Glazier, its glass', 100, glazier.glassModel],
-  ['the Glazier, the candy in it', 2_600, () => glazier.candyModel().b],
-  ['the Glazier, the heap on the candy', 1_200, glazier.heapModel],
+  ...inEveryTopping('the Glazier, the candy in it', 2_400, glazier.candyModel),
+  ...inEveryTopping('the Glazier, the heap on the candy', 1_100, glazier.heapModel),
   ['the Glazier, its deck', 1_800, () => glazier.deckModel(STAT_DEFAULTS.deckWidth)],
   ['the Glazier, its widest deck', 2_250, () => glazier.deckModel(FULL_DECK)],
   ['the Glazier, its brush', 800, () => glazier.brushModel(FULL_DECK)],
@@ -56,11 +66,11 @@ const MODELS: readonly (readonly [name: string, most: number, model: () => MeshB
   ['a busbot farther off, at its widest', 1_650, () => crew.botModel(FULL_BOT, false)],
   ['an inlet close by', 2_900, () => crew.inletModel()],
   ['an inlet farther off', 800, () => crew.inletModel(false)],
-  ["an inlet's candy", 900, crew.streamModel],
+  ...inEveryTopping("an inlet's candy", 2_750, crew.streamModel),
   ["an inlet's tube", 60, crew.tubeGlass],
   ['a fan post close by', 3_350, () => crew.postModel()],
   ['a fan post farther off', 900, () => crew.postModel(false)],
-  ["a fan post's candy", 1_100, crew.whirlModel],
+  ...inEveryTopping("a fan post's candy", 3_950, crew.whirlModel),
   ["a fan post's dome", 650, crew.domeGlass],
   ['a colony close by', 1_650, () => crew.colonyModel()],
   ['a colony farther off', 600, () => crew.colonyModel(false)],
@@ -69,8 +79,11 @@ const MODELS: readonly (readonly [name: string, most: number, model: () => MeshB
   ["the zipline's trolley and its strap", 1_900, zipride.trolleyModel],
   ["a wheel of the zipline's trolley", 700, zipride.wheelModel],
   ["the stretch of the zipline's cable near the rider", 7_800, zipride.cableModel],
-  ['an ant close by', 260, () => crew.antModel(true).b],
-  ['an ant farther off', 50, () => crew.antModel(false).b],
+  ['an ant close by', 230, () => crew.antModel(true).b],
+  ['an ant farther off', 40, () => crew.antModel(false).b],
+  ['an ant far off, with its piece', 16, () => crew.antFar().b],
+  ...inEveryTopping('what an ant close by carries', 42, (t) => crew.antPiece(t, true)),
+  ...inEveryTopping('what an ant farther off carries', 10, (t) => crew.antPiece(t, false)),
   ['a trained fly', 320, crew.flyModel],
   ['the housefly', 3_200, moments.flyBody],
   ['its front legs', 300, moments.flyFrontLegs],
@@ -100,32 +113,121 @@ const model = (name: string): MeshBuilder => {
   if (!b) made.set(name, (b = MODELS.find(([n]) => n === name)![2]()));
   return b;
 };
-const triangles = (name: string): number => model(name).idx.length / 3;
+/** The triangles of a model; of candy in a machine, those of the topping that takes the most. */
+const triangles = (name: string): number => {
+  const names = MODELS.map(([n]) => n).filter((n) => n === name || n.startsWith(`${name}: `));
+  return Math.max(...names.map((n) => model(n).idx.length / 3));
+};
 
-describe('the candy in the tubes and the domes', () => {
-  it("takes a topping's own colours, all of its pieces and nothing else, and can take another's after", () => {
-    for (const model of [crew.streamModel, crew.whirlModel]) {
-      const geo = model().geometry();
-      const col = geo.getAttribute('color');
+describe('candy in the machines', () => {
+  it('has the shape of the topping it was taken from, close by and from four steps away', () => {
+    const extents = (pos: ArrayLike<number>): number[][] => [0, 1, 2].map((c) => {
+      let [lo, hi] = [Infinity, -Infinity];
+      for (let i = c; i < pos.length; i += 3) [lo, hi] = [Math.min(lo, pos[i]), Math.max(hi, pos[i])];
+      return [lo, hi];
+    });
+    for (let t = 0; t < TOPPINGS.length; t++) {
+      for (const far of [false, true]) {
+        // (the field itself draws a piece simpler where it is no nearer than that)
+        const field = extents(sprinkleModel(TOPPINGS[t], far ? 2 : 0).getAttribute('position').array);
+        const b = new MeshBuilder();
+        addBit(b, t, [1, 1, 1], 1, { whole: true, far });
+        const name = `${TOPPINGS[t].id}, ${far ? 'far' : 'near'}`;
+        for (const [c, [lo, hi]] of extents(b.pos).entries()) {
+          // (from four steps away half a ball is as good as all of it)
+          if (c === 2 && far && (TOPPINGS[t].shape === 'bead' || TOPPINGS[t].shape === 'pearl')) continue;
+          expect(Math.abs(hi + lo) / (hi - lo), `${name}: its middle`).toBeLessThan(0.06);
+          // its foot is sunk into the glaze out there: only here is all of its height seen
+          if (c === 2) continue;
+          const like = (hi - lo) / (field[c][1] - field[c][0]);
+          expect(like, `${name}: ${'xy'[c]}`).toBeGreaterThan(0.8);
+          expect(like, `${name}: ${'xy'[c]}`).toBeLessThan(1.2);
+        }
+      }
+    }
+  });
+
+  it("has a topping's own colours and no other's, also those of the colour-blind palette", () => {
+    for (let t = 0; t < TOPPINGS.length; t++) {
+      for (const safe of [false, true]) {
+        const may = candyMay(t, safe);
+        for (const [what, b] of Object.entries({ stream: crew.streamModel(t, safe), whirl: crew.whirlModel(t, safe), layer: glazier.layerModel(4, t, safe), heap: glazier.heapModel(t, safe) })) {
+          const seen = [...coloursIn(b.col)].filter((c) => c !== PIPE);
+          expect(seen.filter((c) => !may.has(c)), `${what} of ${TOPPINGS[t].id}${safe ? ', colour-blind' : ''}`).toEqual([]);
+          // ... and several of them
+          expect(seen.length).toBeGreaterThanOrEqual(Math.min(3, TOPPINGS[t].variants.length));
+        }
+      }
+    }
+  });
+
+  it('is painted on an inlet and a post farther off in the colours of the topping round it', () => {
+    for (const [what, model] of [['inlet', crew.inletModel(false)], ['post', crew.postModel(false)]] as const) {
+      const geo = model.geometry();
+      const col = geo.getAttribute('color') as BufferAttribute;
       const made = Float32Array.from(col.array);
       const corners = crew.candyCorners(geo);
-      const share = corners.reduce((n, c) => n + (c >= 0 ? 1 : 0), 0) / corners.length;
-      expect(share).toBeGreaterThan(0.8);
-      for (const topping of [3, 7]) {
-        crew.dressCandy(geo, corners, topping);
-        const of = TOPPINGS[topping].variants.map((v) => linearRgb(v.color));
-        const seen = new Set<number>();
+      expect(corners.filter((c) => c >= 0).length, what).toBeGreaterThan(20);
+      for (const [topping, safe] of [[3, false], [7, true]] as const) {
+        crew.dressCandy(col, 0, corners, topping, safe);
+        const own = new Set(bitColours(topping, safe).map((c) => said(c)));
+        const seen = new Set<string>();
         for (let i = 0; i < corners.length; i++) {
-          const c = [col.getX(i), col.getY(i), col.getZ(i)];
-          if (corners[i] < 0) expect(c).toEqual([made[i * 4], made[i * 4 + 1], made[i * 4 + 2]]);
-          else {
-            const k = of.findIndex((o) => Math.abs(o[0] - c[0]) + Math.abs(o[1] - c[1]) + Math.abs(o[2] - c[2]) < 1e-5);
-            expect(k).toBeGreaterThanOrEqual(0);
-            seen.add(k);
-          }
+          if (corners[i] < 0) expect(said(col.array, i * 4)).toBe(said(made, i * 4));
+          else seen.add(said(col.array, i * 4));
           expect(col.getW(i)).toBe(made[i * 4 + 3]);
         }
-        expect(seen.size).toBe(Math.min(8, of.length));
+        expect([...seen].filter((c) => !own.has(c)), `${what}, ${TOPPINGS[topping].id}`).toEqual([]);
+        expect(seen.size).toBe(Math.min(new Set(corners).size - 1, own.size));
+      }
+    }
+  });
+
+  it("lies in the Glazier's tank in layers, each of what was being taken as the candy rose to it", () => {
+    const geo = new BufferGeometry();
+    const tank = new TankCandy(geo);
+    const { corners, links } = LAYER_ROOM;
+    /** What each layer that is drawn is made of: the toppings whose colours all of its corners have. */
+    const layers = (safe = false): number[][] => {
+      const col = geo.getAttribute('color').array;
+      const index = geo.index!.array;
+      const of: Set<string>[] = Array.from({ length: glazier.LAYERS }, () => new Set());
+      expect(geo.drawRange.start).toBe(0);
+      for (let i = 0; i < geo.drawRange.count; i++) of[Math.floor(index[i] / corners)].add(said(col, index[i] * 4));
+      const full = of.findIndex((c) => c.size === 0);
+      expect(of.slice(full < 0 ? of.length : full).every((c) => c.size === 0), 'no gap between the layers').toBe(true);
+      return of.slice(0, full < 0 ? of.length : full).map((c) => TOPPINGS.map((_, t) => t).filter((t) => [...c].every((x) => candyMay(t, safe).has(x))));
+    };
+    expect(tank.top).toBe(-1);
+    tank.fill(3, 0, false);
+    tank.fill(5, 0, false);
+    expect(layers()).toEqual(Array.from({ length: 5 }, () => [0]));
+    // on into another zone: what lies there stays, and the new comes on top of it
+    tank.fill(8, 4, false);
+    expect(layers()).toEqual([[0], [0], [0], [0], [0], [4], [4], [4]]);
+    expect(tank.top).toBe(4);
+    // unloaded in part, then on in a third one
+    tank.fill(2, 4, false);
+    expect(layers()).toEqual([[0], [0]]);
+    expect(tank.top).toBe(0);
+    tank.fill(4, 8, false);
+    expect(layers()).toEqual([[0], [0], [8], [8]]);
+    // the colour-blind palette, for all that lies there
+    tank.fill(4, 8, true);
+    expect(layers(true)).toEqual([[0], [0], [8], [8]]);
+    // emptied: filled from the floor up with what is taken next, to the brim
+    tank.empty();
+    expect(tank.top).toBe(-1);
+    for (let n = 0; n <= glazier.LAYERS; n++) tank.fill(n, 9, true);
+    expect(layers(true)).toEqual(Array.from({ length: glazier.LAYERS }, () => [9]));
+    tank.fill(0, 9, true);
+    expect(geo.drawRange.count).toBe(0);
+    // every layer of every topping has room
+    for (let t = 0; t < TOPPINGS.length; t++) {
+      for (let n = 0; n < glazier.LAYERS; n++) {
+        const b = glazier.layerModel(n, t);
+        expect(b.pos.length / 3, `${TOPPINGS[t].id}, layer ${n}: corners`).toBeLessThanOrEqual(corners);
+        expect(b.idx.length, `${TOPPINGS[t].id}, layer ${n}: triangles' corners`).toBeLessThanOrEqual(links);
       }
     }
   });
@@ -135,7 +237,8 @@ describe('what the machines, the crew, the moments and the party cost', () => {
   it('keeps each model to its triangles', () => {
     for (const [name, most] of MODELS) {
       expect(triangles(name), name).toBeLessThanOrEqual(most);
-      expect(triangles(name), `${name}: there is something of it`).toBeGreaterThan(8);
+      // (a leaf on an ant some steps away is two triangles a side)
+      expect(triangles(name), `${name}: there is something of it`).toBeGreaterThan(name.startsWith('what an ant farther off') ? 3 : 8);
     }
   });
 
@@ -152,7 +255,10 @@ describe('what the machines, the crew, the moments and the party cost', () => {
     const bots = triangles('a busbot close by, at its widest') + triangles("a busbot's brush") + 7 * triangles('a busbot farther off, at its widest');
     const inlets = triangles('an inlet close by') + triangles("an inlet's candy") + triangles("an inlet's tube") + 8 * triangles('an inlet farther off');
     const posts = triangles('a fan post close by') + triangles("a fan post's candy") + triangles("a fan post's dome") + 7 * triangles('a fan post farther off');
-    const ants = triangles('a colony close by') + 7 * triangles('a colony farther off') + ANTS_FINE * triangles('an ant close by') + ANTS_PLAIN * triangles('an ant farther off');
+    // (three in five carry something, at most: tests/rules/ants.test.ts; and it is drawn once for each zone they bring it from, here two)
+    const carried = 2 * CARRIERS * (ANTS_FINE * triangles('what an ant close by carries') + ANTS_PLAIN * triangles('what an ant farther off carries'));
+    const ants =
+      triangles('a colony close by') + 7 * triangles('a colony farther off') + ANTS_FINE * triangles('an ant close by') + ANTS_PLAIN * triangles('an ant farther off') + ANTS_FAR * triangles('an ant far off, with its piece') + carried;
     const flies = triangles("the flies' flag") + SWARM_CAP * triangles('a trained fly');
     expect(bots + inlets + posts + ants + flies).toBeLessThanOrEqual(90_000);
   });
@@ -237,7 +343,7 @@ describe('how they are made', () => {
   });
 
   it('makes the same model every time', () => {
-    for (const name of ['the Glazier, the candy in it', 'the bunting', 'the mirror ball', 'a colony close by', 'the hand that takes the plate']) {
+    for (const name of ['the Glazier, the candy in it: jimmies', 'the bunting', 'the mirror ball', 'a colony close by', 'the hand that takes the plate']) {
       const again = MODELS.find(([n]) => n === name)![2]();
       expect(again.pos, name).toEqual(model(name).pos);
       expect(again.idx, name).toEqual(model(name).idx);

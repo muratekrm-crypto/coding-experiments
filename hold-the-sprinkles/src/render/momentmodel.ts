@@ -57,13 +57,30 @@ export function* mugModel(): Pieces {
 /** The drop's length, metres. */
 export const DROP_LEN = 1.3;
 
-/** A drop of coffee: round below, drawn out to a point above; z up, its bottom at 0. Dark, with the room and its lamps in it. */
+/** The drop from its foot up: how wide it is, how high, and its colour there. The room's light comes through at its foot, amber; the thicker the coffee, the darker. */
+const DROP: readonly (readonly [r: number, z: number, hex: string])[] = [
+  [0, 0, '#9C6029'],
+  [0.09, 0.0035, '#99602A'],
+  [0.17, 0.014, '#925624'],
+  [0.245, 0.037, '#844B1F'],
+  [0.31, 0.077, '#72401C'],
+  [0.37, 0.13, '#5F351A'],
+  [0.415, 0.19, '#502C16'],
+  [0.447, 0.265, '#442612'],
+  [0.46, 0.35, COFFEE],
+  [0.45, 0.48, COFFEE],
+  [0.385, 0.65, COFFEE],
+  [0.28, 0.83, COFFEE],
+  [0.17, 1.01, COFFEE],
+  [0.08, 1.17, COFFEE],
+  [0.028, 1.26, COFFEE],
+  [0, DROP_LEN, COFFEE],
+];
+
+/** A drop of coffee: round below, drawn out to a point above; z up, its bottom at 0. Dark, with the room and its lamps in it, and a window in its shoulder. */
 export function dropModel(): MeshBuilder {
   const b = new MeshBuilder();
-  b.mat('plastic', COFFEE, 0.85).turn([[0, 0], [0.16, 0.012], [0.3, 0.07], [0.41, 0.18], [0.46, 0.34], [0.45, 0.48], [0.385, 0.65], [0.28, 0.83], [0.17, 1.01], [0.08, 1.17], [0.028, 1.26], [0, DROP_LEN]], 24);
-  // the light through its foot, amber, and a window in its shoulder
-  // (in bands, each a little darker than the one under it, as the coffee gets thicker toward the middle)
-  for (const [hex, a0, a1] of [['#824619', [0.2, 0.012], [0.33, 0.077]], ['#663919', [0.33, 0.077], [0.416, 0.166]], ['#4E2C17', [0.416, 0.166], [0.456, 0.27]]] as const) b.mat('plastic', hex, 0.9).turn([[a0[0] + 0.004, a0[1]], [a1[0] + 0.004, a1[1]]], 24);
+  b.turn(DROP.map(([r, z]) => [r, z]), 20, { paint: (z) => void b.mat('plastic', DROP.find((q) => q[1] > z - 1e-6)![2], 0.87) });
   for (const [a, w] of [[0.6, 0.5], [0.6 + Math.PI, 0.5]] as const) {
     b.color('#FFF3DF', 1.9).turn([[0.468, 0.36], [0.458, 0.48], [0.4, 0.64]], 4, { from: a, to: a + w });
   }

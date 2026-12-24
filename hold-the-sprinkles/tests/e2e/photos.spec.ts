@@ -20,7 +20,8 @@ import { ALL_CERTS, own } from './stage.ts';
 
 const OUT = process.env.HTS_PHOTO_SHOTS;
 const ALL = [...CATALOG.filter((r) => !r.planned).map((r) => r.id), ...FINDS.map((f) => `find.${f.id}`), ...Object.values(PAGE_PHOTO).filter((id) => id.startsWith('page.'))];
-const SIDE = 192;
+/** A picture's side in pixels: those pasted into the handbook, where they are shown largest, have twice as many. */
+const sideOf = (id: string): number => (Object.values(PAGE_PHOTO).includes(id) ? 384 : 192);
 
 /** A fresh shift, the clock frozen, nothing in front of it. */
 async function shift(page: Page, preset = 'test'): Promise<void> {
@@ -50,7 +51,7 @@ test.describe('the photographs', () => {
   // a small window: the frames between the pictures are drawn by the processor here
   test.use({ viewport: { width: 480, height: 300 } });
 
-  test('everything the Supply Locker sells, every find and every page of the handbook has one: whole, on a clear ground, unlike all the others, 4 MB in all', async ({ page }) => {
+  test('everything the Supply Locker sells, every find and every page of the handbook has one: whole, on a clear ground, unlike all the others, 6 MB in all', async ({ page }) => {
     await shift(page);
     expect(await photograph(page)).toBe(ALL.length);
     const got = await page.evaluate(async (names) => {
@@ -92,7 +93,7 @@ test.describe('the photographs', () => {
     }
     expect(got.map((p) => p.id).toSorted()).toEqual(ALL.toSorted());
     for (const p of got) {
-      expect(p.side, p.id).toEqual([SIDE, SIDE]);
+      expect(p.side, p.id).toEqual([sideOf(p.id), sideOf(p.id)]);
       // there is something in it, and ground around it: nothing runs out of the picture
       expect(p.cover, `${p.id}: how much of it the thing covers`).toBeGreaterThan(0.02);
       expect(p.cover, `${p.id}: how much of it the thing covers`).toBeLessThan(0.8);
@@ -109,7 +110,7 @@ test.describe('the photographs', () => {
     expect(near.d, near.pair).toBeGreaterThan(6);
     const bytes = got.reduce((sum, p) => sum + p.bytes, 0);
     test.info().annotations.push({ type: 'measured', description: `${got.length} pictures, ${(bytes / 1e6).toFixed(2)} MB; the nearest two: ${near.pair}, ${near.d.toFixed(1)} of 255 apart` });
-    expect(bytes).toBeLessThan(4_000_000);
+    expect(bytes).toBeLessThan(6_000_000);
   });
 
   test('a photograph is the same on Low and on High, at lunch and at closing time, from the far side of the donut and with the colour-blind patterns on', async ({ page }) => {
@@ -189,7 +190,7 @@ test.describe('the photographs', () => {
     expect((await pixels(page, ['tweezers.speed']))[0]).toEqual(first);
     // and what was taken after it is a picture, not a blank
     for (const [k, px] of (await pixels(page, ids)).entries()) {
-      expect(px.filter((a, i) => i % 4 === 3 && a > 250).length / (SIDE * SIDE), ids[k]).toBeGreaterThan(0.02);
+      expect(px.filter((a, i) => i % 4 === 3 && a > 250).length / sideOf(ids[k]) ** 2, ids[k]).toBeGreaterThan(0.02);
     }
   });
 });
@@ -230,7 +231,7 @@ test.describe('in the menus', () => {
     const after = await rows();
     expect(after.map((r) => [r.id, r.box])).toEqual(before.map((r) => [r.id, r.box]));
     const has = (id: string): boolean => /^(tweezers|brush)\./.test(id);
-    expect(after.map((r) => [r.id, r.photo, r.icon])).toEqual(after.map((r) => [r.id, has(r.id) ? SIDE : 0, !has(r.id)]));
+    expect(after.map((r) => [r.id, r.photo, r.icon])).toEqual(after.map((r) => [r.id, has(r.id) ? sideOf(r.id) : 0, !has(r.id)]));
     // the Lost & Found: what is on the shelf has its photograph, the rest keeps its secret
     await page.evaluate(() => {
       const h = window.__hts!;
@@ -241,7 +242,7 @@ test.describe('in the menus', () => {
       [...document.querySelectorAll<HTMLElement>('.lostfound .lf-tag')].map((t) => ({ find: Number(t.dataset.find), taken: t.classList.contains('taken'), photo: t.querySelector<HTMLImageElement>('.lf-pic img.photo')?.naturalWidth ?? 0, place: t.querySelector('.lf-pic') !== null })),
     );
     expect(tags.length).toBe(FINDS.length);
-    for (const t of tags) expect([t.find, t.taken, t.photo, t.place]).toEqual([t.find, [0, 2].includes(t.find), [0, 2].includes(t.find) ? SIDE : 0, [0, 2].includes(t.find)]);
+    for (const t of tags) expect([t.find, t.taken, t.photo, t.place]).toEqual([t.find, [0, 2].includes(t.find), [0, 2].includes(t.find) ? 192 : 0, [0, 2].includes(t.find)]);
   });
 
   test('each page of the handbook but the controls has a print pasted in, blank until its picture is there; the words keep their places', async ({ page }) => {
@@ -270,7 +271,7 @@ test.describe('in the menus', () => {
     expect(before.map((p) => [p.id, p.prints, p.photo])).toEqual(before.map((p) => [p.id, p.id === 'controls' ? 0 : 1, 0]));
     await photograph(page, ['page.locker', 'tweezers.snap']);
     const after = await pages();
-    expect(after.map((p) => [p.id, p.photo, p.words])).toEqual(before.map((p) => [p.id, ['locker', 'job'].includes(p.id) ? SIDE : 0, p.words]));
+    expect(after.map((p) => [p.id, p.photo, p.words])).toEqual(before.map((p) => [p.id, ['locker', 'job'].includes(p.id) ? 384 : 0, p.words]));
   });
 });
 

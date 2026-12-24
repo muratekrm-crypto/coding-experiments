@@ -727,9 +727,10 @@ export class MeshBuilder {
   /**
    * A lathe about the local z axis, smooth round it and along it: `prof` is [radius, z] from the bottom up (points
    * as `profile` takes them, or its result). The grain runs round it (turned metal) unless `grain` is 'along' (a
-   * turned handle). `from` and `to`: a part of the turn, radians.
+   * turned handle). `from` and `to`: a part of the turn, radians; `paint`: called before each ring of points with how
+   * high it is, to give it a colour of its own (`mat`).
    */
-  turn(prof: readonly (readonly number[])[] | readonly Pt[], seg: number, o: { grain?: 'round' | 'along'; from?: number; to?: number; steps?: number } = {}): this {
+  turn(prof: readonly (readonly number[])[] | readonly Pt[], seg: number, o: { grain?: 'round' | 'along'; from?: number; to?: number; steps?: number; paint?: (z: number) => void } = {}): this {
     const pts = asProfile(prof, o.steps);
     const from = o.from ?? 0;
     const arc = (o.to ?? from + Math.PI * 2) - from;
@@ -744,6 +745,7 @@ export class MeshBuilder {
     const way: number[] = [];
     for (let k = 0; k <= seg; k++) way.push(Math.cos(from + (arc * k) / seg), Math.sin(from + (arc * k) / seg));
     for (const p of pts) {
+      o.paint?.(p.y);
       for (let k = 0; k <= seg; k++) {
         const c = way[k * 2];
         const s = way[k * 2 + 1];

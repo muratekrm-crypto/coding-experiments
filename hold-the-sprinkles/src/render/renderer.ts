@@ -525,7 +525,7 @@ export class GameRenderer {
   private readonly casts = new CastMap();
   private readonly feet = new Matrix4();
   /** What the frame hands to its parts, made once and filled again every frame (nothing is made per frame here: job M7-10). */
-  private readonly glazierPose: GlazierPose = { u: 0, v: 0, yaw: 0, deckWidth: 0, fill: 0, driver: false, speed: 0, calm: 0, shake: 0, steady: false, time: 0, see: null };
+  private readonly glazierPose: GlazierPose = { u: 0, v: 0, yaw: 0, deckWidth: 0, fill: 0, topping: 0, safe: false, driver: false, speed: 0, calm: 0, shake: 0, steady: false, time: 0, see: null };
   private readonly findsFrame: FindsFrame = { cam: this.camAt, fwd: this.fwd, up: this.up, reduceFlashing: false, reducedMotion: false, casts: this.casts };
   private readonly momentsFrame: MomentsFrame = { playerU: 0, playerV: 0, time: 0 };
   private readonly handMotion: HandMotion = {
@@ -2024,6 +2024,8 @@ export class GameRenderer {
       g.yaw = view.rideYaw;
       g.deckWidth = sim.d.deckWidth;
       g.fill = sim.d.hopperCap > 0 ? sim.s.hopperN / sim.d.hopperCap : 0;
+      g.topping = ZONES[sim.world.tileZone[tileAt(view.u, view.v)] - 1].topping;
+      g.safe = this.colourBlind;
       g.driver = view.third > 0.35;
       g.speed = Math.abs(p.rideV);
       g.calm = this.reducedMotion ? 1 : 0;
@@ -2050,6 +2052,7 @@ export class GameRenderer {
     casts.begin(midU, midV);
     this.castStill(sim, view, riding);
     this.placed.calm = this.reducedMotion;
+    this.placed.safe = this.colourBlind;
     this.placed.update(sim, dt);
     this.placed.casts(sim, casts);
     this.findsFrame.reduceFlashing = this.reduceFlashing;

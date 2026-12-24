@@ -5,14 +5,15 @@
 // wheel, looks where the machine goes, and gives way round the point the Fan Remote is aimed at from the seat.
 // Everything here reads state; nothing decides.
 
-import { Group, Matrix4, Mesh, type BufferGeometry, type IUniform, type RawShaderMaterial, type Vector4 } from 'three';
+import { BufferGeometry, Group, Matrix4, Mesh, type IUniform, type RawShaderMaterial, type Vector4 } from 'three';
 import { STAT_DEFAULTS } from '../content/stats.ts';
 import { TOOL_TUNING } from '../content/tools.ts';
-import { BRUSH, LAYERS, TANK, bodyModel, brushModel, candyModel, deckModel, glassModel, heapModel, lampModel } from './glaziermodel.ts';
-import { Making } from './making.ts';
+import { BRUSH, LAYERS, TANK, bodyModel, brushModel, deckModel, glassModel, heapModel, lampModel } from './glaziermodel.ts';
+import { Making, remade } from './making.ts';
 import { standAt } from './placed.ts';
 import { makeGlassMaterial, makeSolidMaterial } from './solid.ts';
 import { STAFF_AT, driverModel, wheelModel } from './staffmodel.ts';
+import { TankCandy } from './tank.ts';
 
 export { driverModel };
 
@@ -54,6 +55,9 @@ export interface GlazierPose {
   deckWidth: number;
   /** Hopper fill, 0..1. */
   fill: number;
+  /** The topping of the zone it stands in, and whether the candy has its colour-blind colours. */
+  topping: number;
+  safe: boolean;
   /** Draw the staff figure (off in first person: the camera is in its head). */
   driver: boolean;
   /** Ground speed, m/s, for a little shake of the deck while it works. */
@@ -92,8 +96,10 @@ export class GlazierView {
   /** What is as wide as the deck, and the same for a new width while it is being made. */
   private wide: Wide;
   private next: Wide | null = null;
-  /** How many triangles of the candy so many layers of it take. */
-  private layers: readonly number[] = [];
+  /** The candy in the tank, layer on layer; what the heap on it is of (a topping: it was made as jimmies), and in which colours. */
+  private readonly tank: TankCandy;
+  private heaped = 0;
+  private safe = false;
   private readonly at = new Matrix4();
   private readonly tmp = new Matrix4();
   private readonly sc = new Matrix4();
@@ -123,13 +129,8 @@ export class GlazierView {
     this.body = mk(making.geo(bodyModel));
     this.driver = mk(making.geo(() => driverModel(true)), this.staffMat);
     this.deck = mk(this.wide.deck);
-    this.candy = mk(
-      making.geo(() => {
-        const candy = candyModel();
-        this.layers = candy.upTo;
-        return candy.b;
-      }),
-    );
+    this.candy = mk(new BufferGeometry());
+    this.tank = new TankCandy(this.candy.geometry);
     this.heap = mk(making.geo(heapModel));
     this.brush = mk(this.wide.brush);
     this.lamps = mk(this.wide.lamps);
@@ -165,6 +166,7 @@ export class GlazierView {
     this.pace = 0;
     this.spin = 0;
     this.seeing = false;
+    this.tank.empty();
   }
 
   /** The deck, its brush and its lamps, as wide as the rules clear now: shown as soon as all three are made. */
@@ -241,8 +243,14 @@ export class GlazierView {
     // the hopper's candy: so many layers against the glass, and the heap on top of them
     const f = Math.max(0, Math.min(1, p.fill));
     this.candy.visible = this.heap.visible = f > 0.002;
-    const n = Math.min(LAYERS, Math.ceil(f * LAYERS));
-    if (this.layers.length > 0) this.candy.geometry.setDrawRange(0, this.layers[n] * 3);
+    this.tank.fill(Math.min(LAYERS, Math.ceil(f * LAYERS)), p.topping, p.safe);
+    // (the heap is of what the uppermost layer is of)
+    const top = this.tank.top;
+    if (top >= 0 && (top !== this.heaped || p.safe !== this.safe) && this.heap.geometry.index !== null) {
+      remade(this.heap.geometry, heapModel(top, p.safe));
+      this.heaped = top;
+      this.safe = p.safe;
+    }
     this.tmp.makeTranslation(TANK.x, 0, 0);
     this.ride(this.candy, this.body.matrix);
     this.tmp.makeTranslation(TANK.x, 0, TANK.floor + f * (TANK.full - TANK.floor));

@@ -200,17 +200,19 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     // (what waits for its turn to be made is in `making`, which every view has: it stands here once, under the first)
     /^renderer\.\w+(\.\w+)?\.making\.waiting\.\d+$/,
     /^renderer\.placed\.(inlets|posts|boxes)\.(room|corners|links|(at|shown)\.\d+)$/,
-    // (the candy in the nearest inlet and post is coloured anew where the next one stands in another zone)
-    /^renderer\.placed\.(inlet|post)\.(topping|corners)$/,
-    /^renderer\.placed\.ants\.(fine|plain)\.((at|ahead|up)\.\d+|n)$/,
-    /^renderer\.glazier\.(layers\.\d+|wide\.halves\.(split|count))$/,
+    // (the candy in the nearest inlet and post is made anew where the next one stands in another zone)
+    /^renderer\.placed\.((inlet|post)\.(topping|safe)|(inlets|posts)\.(painted(\.\d+)?|safe))$/,
+    // (who is on the way, how many there may be and how far out they are finest are settled anew in every frame there is a trail)
+    /^renderer\.placed\.ants\.((fine|plain|far)\.((at|ahead|up|from)\.\d+|n)|count\.\d+|gap|uMore\.value|fineTo|plainTo)$/,
+    // (a layer in the tank, and the heap on it, are made anew when the candy rises to them in another zone)
+    /^renderer\.glazier\.(tank\.(of|upTo|links\.\d+)\.\d+|heaped|safe|wide\.halves\.(split|count))$/,
     /^renderer\.party\.((solids|cloths)\.(ends\.\d+|up)|platesOld)$/,
   ],
   ["how much spray a blast of candy may set off at once: a tenth of a second's worth at most, as after any pause", /^renderer\.blastRate\.tokens$/],
   [
     "what a frame hands to its parts and the ants' trails, made once: filled before they are read, and read only as far as they are filled",
     /^renderer\.(glazierPose|momentsFrame|eyeBack)\./,
-    /^renderer\.placed\.(trailPos|trailAt|trailOf|trailIdx)\.\d+$/,
+    /^renderer\.placed\.(trailPos|trailAt|trailIdx)\.\d+$/,
   ],
   ['lists read only as far as they are filled anew', /^renderer\.juice\.(tiles|srcs|near|restId|trail\.(pts|way)|sheens\.(pending|members))\.\d+$/],
   ['a wipe over the glaze: read only while it runs, and set as it starts', /^renderer\.juice\.sheens\.slots\.\d+\./],

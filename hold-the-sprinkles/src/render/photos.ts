@@ -51,7 +51,10 @@ export interface Photo {
   hangs?: boolean;
 }
 
-/** A picture's side in pixels as the page gets it; how much larger it is drawn; samples a pixel on top of that; the clear rim, a share of the side. */
+/**
+ * A picture's side in pixels as the page gets it; how much larger it is drawn; samples a pixel on top of that; the clear rim, a share of
+ * the side. One that a menu shows large comes as it is drawn, `over` times the side.
+ */
 export const PHOTO = { side: 192, over: 2, samples: 4, rim: 0.045 } as const;
 /** From how high the camera looks when a photo does not say, radians, and through how long a lens (its view's half angle). */
 const HIGH = 0.52;
@@ -81,6 +84,8 @@ export interface BoothOrders {
   hours: () => BoothHours;
   /** Whether a menu on screen is waiting for this picture. */
   wanted: (id: string) => boolean;
+  /** Whether a menu shows this one large. */
+  large: (id: string) => boolean;
   taken: PhotoTaken;
 }
 
@@ -237,7 +242,8 @@ export class PhotoBooth {
     Promise.all(reads).then(
       ([thing, shadow]) => {
         this.flying--;
-        this.orders.taken(id, PHOTO.side, develop(thing, shadow ?? null, PHOTO.side, PHOTO.over));
+        const over = this.orders.large(id) ? 1 : PHOTO.over;
+        this.orders.taken(id, side / over, develop(thing, shadow ?? null, side / over, over));
       },
       () => {
         // the context went while it was on its way: once more, when it is back

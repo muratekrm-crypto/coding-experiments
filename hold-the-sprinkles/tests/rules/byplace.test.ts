@@ -19,6 +19,7 @@ import type { Sheens } from '../../src/render/sheen.ts';
 import type { GlossTrail } from '../../src/render/trail.ts';
 import { R_TUBE, ringAt, surfDist, surfacePoint, tileAt, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
 import { BTN_POUR, applyCommand, neutralInput, spotRefusal, step, type Command, type PlaceKind, type Sim } from '../../src/sim/index.ts';
+import { PIPE, candyMay, coloursIn, said } from './candykit.ts';
 import { aroundPass, eventsOf, goodSpot, newSim, own } from './helpers.ts';
 
 /** The feedback table's sights in the world (juice.ts), the inlets' counters among them, watching one game. */
@@ -204,12 +205,12 @@ describe("the inlets' own counters", () => {
 
 describe("the ants' trails, of which only those that changed are written again (job M7-10)", () => {
   /** What is drawn of them: the corners, what is known at each, and the triangles within the draw range. */
-  function drawn(placed: Placed): { corners: number[]; ways: number[]; piles: number[]; triangles: number[] } {
+  function drawn(placed: Placed): { corners: number[]; ways: number[]; triangles: number[] } {
     const g = placed['trailMesh'].geometry;
     const ni = placed['trailMesh'].visible ? g.drawRange.count : 0;
     const triangles = Array.from(placed['trailIdx'].subarray(0, ni));
     const nv = triangles.reduce((most, i) => Math.max(most, i + 1), 0);
-    return { corners: Array.from(placed['trailPos'].subarray(0, 3 * nv)), ways: Array.from(placed['trailAt'].subarray(0, 4 * nv)), piles: Array.from(placed['trailOf'].subarray(0, 2 * nv)), triangles };
+    return { corners: Array.from(placed['trailPos'].subarray(0, 3 * nv)), ways: Array.from(placed['trailAt'].subarray(0, 4 * nv)), triangles };
   }
 
   it('leaves in the buffers what writing every one of them would, whatever changed: works begun, moved on and left, boxes lifted and set down', () => {
@@ -250,7 +251,7 @@ describe("the ants' trails, of which only those that changed are written again (
     expect(cornersOnly).toBeGreaterThan(5);
   });
 
-  it('have the toppings of the zone the ants work in on them, on the ribbon and on the ants near the eye, whichever zone it is', () => {
+  it('have the topping of the zone the ants work in on them, its colours and its pieces, whichever zone it is', () => {
     const sim = newSim();
     own(sim, { 'paper.cert': 1, 'crew.ants': 1 });
     expect(applyCommand(sim, { t: 'place', kind: 'colony', ...goodSpot(sim, 'colony') })).toBe(true);
@@ -269,16 +270,63 @@ describe("the ants' trails, of which only those that changed are written again (
       eye.set(p[0], p[1], p[2]);
       placed.update(sim, 1 / 60);
       const colours = TOPPINGS[ZONES[z - 1].topping].variants.length;
-      const { piles } = drawn(placed);
-      expect(piles.length, `zone ${z}: a trail`).toBeGreaterThan(0);
-      for (let i = 0; i < piles.length; i += 2) expect([piles[i], piles[i + 1]]).toEqual([z, colours]);
-      const carried = [placed['ants']['fine'], placed['ants']['plain']].flatMap((f) => Array.from({ length: f.n }, (_, i) => f.ahead[i * 4 + 3])).filter((k) => k >= 0);
+      const { fine, plain } = placed['ants'];
+      for (const f of [fine, plain]) expect(f.pieces.map((m, k) => (m.visible ? k : -1)).filter((k) => k >= 0), `zone ${z}: whose pieces`).toEqual([z]);
+      const carried = [fine, plain].flatMap((f) => Array.from({ length: f.n }, (_, i) => f.ahead[i * 4 + 3])).filter((k) => k >= 0);
       expect(carried.length, `zone ${z}: ants on their way home`).toBeGreaterThan(12);
       const kinds = new Set(carried);
       for (const k of kinds) expect(k >= z * 8 && k < z * 8 + colours, `zone ${z}: ${k}`).toBe(true);
       // every colour it has, but for one or two that chance leaves out
       expect(kinds.size, `zone ${z}`).toBeGreaterThanOrEqual(Math.min(colours, 3));
     }
+  });
+});
+
+describe("the candy in the inlets' tubes and the posts' domes", () => {
+  it('is what lies round each of them, close by and farther off, and follows the colour-blind palette', () => {
+    const sim = newSim();
+    const eye = new Vector3();
+    const placed = new Placed({ uCamPos: { value: eye }, uTime: { value: 0 } }, false);
+    const { tilesByZone, zoneTileOffset, zoneTileCount } = sim.world;
+    /** The colours of the candy of a machine shown in full, and of copy `i` of those that are not. */
+    const near = (kind: 'inlet' | 'post'): string[] => {
+      const mesh = placed[kind].meshes[1];
+      expect(mesh.visible, `the ${kind} close by is shown in full`).toBe(true);
+      return [...coloursIn(mesh.geometry.getAttribute('color').array)].filter((c) => c !== PIPE);
+    };
+    const far = (kind: 'inlets' | 'posts', i: number): string[] => {
+      const { painted, corners, mesh } = { painted: placed[kind]['painted']!, corners: placed[kind]['corners'], mesh: placed[kind].mesh };
+      const col = mesh.geometry.getAttribute('color').array;
+      return [...new Set(Array.from(painted.keys()).filter((k) => painted[k] >= 0).map((k) => said(col, (i * corners + k) * 4)))];
+    };
+    for (let z = 1; z <= ZONES.length; z++) {
+      // an inlet and a post by the player in the middle of a zone, and one of each in the next zone: only the nearest is shown in full
+      const next = (z % ZONES.length) + 1;
+      const [here, there] = [z, next].map((id) => tilesByZone[zoneTileOffset[id] + (zoneTileCount[id] >> 1)]);
+      const [u, v] = [tileCenterU(here), tileCenterV(here)];
+      const [u2, v2] = [tileCenterU(there), tileCenterV(there)];
+      expect(surfDist(u, v, u2, v2)).toBeGreaterThan(6);
+      sim.s.inlets.length = 1;
+      for (const [a, b] of [[u, v], [u2, v2]]) for (const kind of [1, 2]) sim.s.inlets.push({ u: a + (kind === 1 ? 0.4 : -0.4) / ringAt(b), v: b, kind, acc: 0 });
+      sim.s.p.u = u;
+      sim.s.p.v = v;
+      const p = [0, 0, 0];
+      surfacePoint(u, v, 1.7, p);
+      eye.set(p[0], p[1], p[2]);
+      for (const safe of [false, true]) {
+        placed.safe = safe;
+        placed.update(sim, 1 / 60);
+        for (const kind of ['inlet', 'post'] as const) {
+          for (const [zone, seen] of [[z, near(kind)], [next, far(`${kind}s`, 1)]] as const) {
+            const topping = ZONES[zone - 1].topping;
+            const name = `${kind} in zone ${zone}, ${zone === z ? 'close by' : 'farther off'}${safe ? ', colour-blind' : ''}`;
+            expect(seen.filter((c) => !candyMay(topping, safe).has(c)), name).toEqual([]);
+            expect(seen.length, name).toBeGreaterThanOrEqual(Math.min(3, TOPPINGS[topping].variants.length));
+          }
+        }
+      }
+    }
+    placed.dispose();
   });
 });
 

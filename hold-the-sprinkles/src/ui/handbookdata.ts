@@ -52,6 +52,10 @@ export const PAGE_PHOTO: Readonly<Record<string, string>> = {
   fan: 'fan.unlock',
 };
 
+const PASTED = new Set(Object.values(PAGE_PHOTO));
+/** Whether a photograph is pasted into one of the pages, where it is larger than on any card of the Supply Locker. */
+export const inHandbook = (photo: string): boolean => PASTED.has(photo);
+
 const MOMENT_INDEX = new Map(MOMENTS.map((m, i) => [m.id, i]));
 const FLY_TIP_SECS = MOMENTS[MOMENT_INDEX.get('housefly')!].params.tipSecs;
 

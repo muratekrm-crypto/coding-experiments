@@ -358,10 +358,11 @@ export class ShiftManager {
           ? t('dlg.backup', { time: shiftTime(b.tick), lost: shiftTime(res.mainTick - b.tick) })
           : t('dlg.backupAt', { time: shiftTime(b.tick) }),
       );
-      lines.push(t('dlg.kept'));
+      if (res.kept) lines.push(t('dlg.kept'));
     } else lines.push(t('dlg.noBackup'));
-    // a save this build can no longer bring forward is not a damaged one (D407), and its button does not call it so
-    const exportLabel = t(res.why.startsWith('older ') ? 'card.export' : 'card.exportDamaged');
+    // a save this build can no longer bring forward is not a damaged one (D407), and its button does not call it so; nor
+    // is any when only the slot's index is lost
+    const exportLabel = t(res.why.startsWith('older ') || !res.kept ? 'card.export' : 'card.exportDamaged');
     const buttons = b
       ? [
           { id: 'backup', label: t('dlg.useBackup'), primary: true },
@@ -543,13 +544,15 @@ export class ShiftManager {
 }
 
 /**
- * A time card's Export (or, `damaged`, Export the damaged save): the slot's file offered as a download, named with
- * the shift time its card shows. Also used by the page without WebGL 2 (app/nowebgl.ts).
+ * A time card's Export (or, `damaged`, Export the damaged save; where only the slot's index is lost no save is damaged,
+ * and the newest is the one to take away): the slot's file offered as a download, named with the shift time its card
+ * shows. Also used by the page without WebGL 2 (app/nowebgl.ts).
  */
 export async function exportSlotFile(slots: Slots, cards: readonly Card[], slot: number, damaged: boolean): Promise<void> {
-  const text = damaged ? await slots.exportDamaged(slot) : await slots.exportFile(slot);
+  const failed = damaged ? await slots.exportDamaged(slot) : null;
+  const text = failed ?? (await slots.exportFile(slot));
   if (!text) return;
   const c = cards.find((x) => x.slot === slot);
   const ticks = c && c.state.t !== 'empty' && c.state.info ? c.state.info.tick : 0;
-  downloadText(shiftFileName(slot, ticks, damaged ? 'damaged' : 'shift', 'json'), text, 'application/json');
+  downloadText(shiftFileName(slot, ticks, failed ? 'damaged' : 'shift', 'json'), text, 'application/json');
 }
