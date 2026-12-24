@@ -41,7 +41,7 @@ function greyTexture(bitmap: ImageBitmap): Texture {
 /** What `craft.json` holds. */
 interface CraftIndex {
   pad: number;
-  pictures: Record<string, { file: string; tile: number; slope: number }>;
+  pictures: Record<string, { file: string; tile: number; slope: number; mean: number }>;
 }
 
 export interface CraftPictures {
@@ -89,7 +89,7 @@ export class Pictures {
       magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, mipmapsAutoUpdate: false, anisotropy,
     });
     const facts = new Map<string, PictureFacts>();
-    for (const [layer, [name, { file, tile, slope }]] of pictures.entries()) {
+    for (const [layer, [name, { file, tile, slope, mean }]] of pictures.entries()) {
       await this.#with(`${folder}${file}`, (width) => {
         const whole = width / 2;
         const shrink = (whole - 2 * index.pad) / side;
@@ -101,7 +101,7 @@ export class Pictures {
         if (layer === pictures.length - 1) target.texture.mipmapsAutoUpdate = true;
         this.#screen.draw(this.#unpack, target, layer);
       });
-      facts.set(name, { layer, tile, slope });
+      facts.set(name, { layer, tile, slope, mean });
     }
     return { target, facts };
   }

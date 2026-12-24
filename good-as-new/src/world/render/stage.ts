@@ -10,7 +10,7 @@ import { Book } from './book.ts';
 import { DAYLIGHT, between, shining, sunDirection } from './daylight.ts';
 import type { Daylight } from './daylight.ts';
 import { Lens } from './lens.ts';
-import { PLAIN_LOOK } from './look.ts';
+import { PUPPET_FILM } from '../looks/look.ts';
 import type { Look } from './look.ts';
 import { Materials } from './materials.ts';
 import type { SceneMaterial } from './materials.ts';
@@ -133,7 +133,7 @@ export class Stage {
   moving = true;
 
   constructor(canvas: HTMLCanvasElement, options: StageOptions = {}) {
-    this.#look = options.look ?? PLAIN_LOOK;
+    this.#look = options.look ?? PUPPET_FILM;
     this.#qualityName = options.quality ?? 'high';
     this.#quality = QUALITY[this.#qualityName];
     this.#autoScale = options.autoScale ?? false;
@@ -181,7 +181,7 @@ export class Stage {
     this.#shared.uCraft.value = target.texture;
     this.#shared.uGrimeLayer.value = facts.get('grime')?.layer ?? 0;
     this.book.setPalette(this.#look.palette ?? {});
-    this.book.setCrafts(this.#look.crafts ?? {}, (picture) => {
+    this.book.setCrafts(this.#look.crafts, (picture) => {
       const known = facts.get(picture);
       if (known === undefined) throw new Error(`Look "${this.#look.name}" has no picture "${picture}" in ${this.#look.pictures}`);
       return known;
@@ -249,6 +249,7 @@ export class Stage {
       u.uRoomHigh.value.copy(room.high);
     }
     u.uFade.value = room.fade;
+    this.#open();
     u.uVolumeIn.value = room.volume.texture;
     u.uVolumeLowIn.value.copy(room.volume.low);
     u.uVolumeSizeIn.value.copy(room.volume.size);
@@ -259,6 +260,17 @@ export class Stage {
     u.uVolumeReachOut.value.copy(outside.volume.reach);
     this.#shine();
     this.#showMirrors();
+  }
+
+  /** Where daylight gets into the room. A shutter may move, so this is looked up every frame. */
+  #open(): void {
+    const { opening } = this.#room;
+    const u = this.#shared;
+    if (opening === null) u.uOpening.value.set(0, 0, 0, 0);
+    else {
+      u.uOpening.value.set(opening.left, opening.bottom, opening.right, opening.top);
+      u.uOpeningAt.value = opening.z;
+    }
   }
 
   /** The strengths of baked light depend on whether a place lies under the sky. */
@@ -307,6 +319,7 @@ export class Stage {
     u.uSkyGround.value.set(...shining(light.sky.ground));
     u.uSkyHaze.value = light.sky.haze;
     u.uClouds.value = light.sky.clouds;
+    u.uLeaves.value = light.sun.leaves ?? 0;
     u.uAirColour.value.set(...shining(light.air));
     u.uAirDensity.value = light.air.density;
     this.lens.grade = this.#look.grade?.(light.grade) ?? light.grade;
@@ -381,6 +394,7 @@ export class Stage {
     this.scene.updateMatrixWorld();
     this.camera.updateMatrixWorld();
     this.#adapt(dt);
+    this.#open();
     this.shades.update(this.camera.position);
     this.#drawShadows();
     this.#drawMirrors(1);

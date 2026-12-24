@@ -1,10 +1,10 @@
 /**
- * Everything that makes one look differ from another. The renderer has no opinion of its own: it is
- * given a look and can be given another one while it runs (`stage.setLook`).
+ * Everything the renderer needs to be told about how things look. It has no opinion of its own: the
+ * look of the game is in ../looks, and a bench page may try another one (`stage.setLook`).
  *
  * The GLSL pieces replace whole functions. What they may call is listed in docs/rendering.md.
  */
-import type { Craft, CraftName } from './craft.ts';
+import type { CraftTable } from './craft.ts';
 import type { Grade, ToneCurve } from './grade.ts';
 import type { Palette } from './palette.ts';
 
@@ -27,7 +27,7 @@ export interface Look {
   /** Folder with `craft.json` and its pictures, below the public folder. */
   pictures: string;
   palette?: Partial<Palette>;
-  crafts?: Partial<Record<CraftName, Partial<Craft>>>;
+  crafts: CraftTable;
   /** `void lookSurface(inout Surface s)`: last word on colour, roughness, normal before any light. */
   surface?: string;
   /** `vec3 lookShade(Surface s)`: all of the light. Default: `return photographed(s);` */
@@ -41,10 +41,3 @@ export interface Look {
   /** Bends the grade of the hour and week to the look. */
   grade?: (grade: Grade) => Grade;
 }
-
-export const PLAIN_LOOK: Look = {
-  name: 'plain',
-  pictures: 'assets/tex/craft/',
-  lens: { bloom: 0.55, bloomFrom: 1.15, bloomWidth: 0.6, vignette: 0.28, grain: 0, fringe: 0, blur: 0.016 },
-  tone: { contrast: 1.05, middle: 0.2, straight: 0.35, toe: 1.25, keepHue: 0.55, bleachFrom: 3 },
-};

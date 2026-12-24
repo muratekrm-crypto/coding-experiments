@@ -7,7 +7,8 @@ differences that a coloured one smears together:
     roughness     | tone
 
 Every tile carries a rim of `PAD` pixels from the other side, so compression can't draw a seam.
-`craft.json` beside them says how large a tile is in metres and how steep the steepest slope.
+`craft.json` beside them says how large a tile is in metres, how steep the steepest slope, and how
+bright the tone is on average, so that a colour of the palette is the colour of the whole surface.
 """
 import argparse
 import json
@@ -20,7 +21,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from crafts import PICTURES  # noqa: E402
+from crafts import PICTURES, RAW  # noqa: E402
 from field import dice, halved, slopes  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / 'public' / 'assets' / 'tex' / 'craft'
@@ -32,20 +33,21 @@ def make(name: str) -> tuple[str, dict, int, float]:
     started = time.perf_counter()
     tile, maker = PICTURES[name]
     made = maker(dice(name))
-    if name == 'grime':
-        channels, steep = [halved(c) for c in made], 0.0
+    if name in RAW:
+        channels, steep, mean = [halved(c) for c in made], 0.0, 0.5
     else:
         relief, rough, tone = made
         su, sv = (halved(s) for s in slopes(relief * 0.001, tile))
         steep = float(np.quantile(np.abs(np.stack([su, sv])), 0.998))
         channels = [0.5 + 0.5 * np.clip(su / steep, -1, 1), 0.5 + 0.5 * np.clip(sv / steep, -1, 1), halved(rough), halved(tone)]
+        mean = float(channels[3].mean())
     a, b, c, d = (np.pad(x, PAD, mode='wrap') for x in channels)
     whole = np.block([[a, b], [c, d]])
     # A trace of noise before rounding keeps soft slopes from turning into terraces.
     whole = whole * 255 + dice(name + ' rounding').uniform(-0.5, 0.5, whole.shape)
     file = OUT / f'{name}.webp'
     Image.fromarray(np.clip(np.round(whole), 0, 255).astype(np.uint8), 'L').save(file, quality=QUALITY, method=6)
-    return name, {'file': file.name, 'tile': tile, 'slope': round(steep, 4)}, file.stat().st_size, time.perf_counter() - started
+    return name, {'file': file.name, 'tile': tile, 'slope': round(steep, 4), 'mean': round(mean, 3)}, file.stat().st_size, time.perf_counter() - started
 
 
 def swatch(name: str, info: dict, size: int = 300) -> Image.Image:
@@ -54,7 +56,7 @@ def swatch(name: str, info: dict, size: int = 300) -> Image.Image:
     half = whole.shape[0] // 2
     at = lambda r, c: whole[r * half + PAD:(r + 1) * half - PAD, c * half + PAD:(c + 1) * half - PAD]
     su, sv, rough, tone = at(0, 0), at(0, 1), at(1, 0), at(1, 1)
-    if name == 'grime':
+    if name in RAW:
         flat = np.block([[su, sv], [rough, tone]])
         return Image.fromarray((flat * 255).astype(np.uint8)).resize((size, size)).convert('RGB')
     nx, ny = -(su * 2 - 1) * info['slope'], -(sv * 2 - 1) * info['slope']

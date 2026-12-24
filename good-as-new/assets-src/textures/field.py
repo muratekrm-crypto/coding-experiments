@@ -126,43 +126,6 @@ def fibres(rng: np.random.Generator, count: int, length: float, bend: float, lea
     return out.reshape(SIZE, SIZE)
 
 
-def strokes(rng: np.random.Generator, count: int, width: tuple[float, float], length: tuple[float, float],
-            lean: float, bristles: float, edge: float) -> tuple[np.ndarray, np.ndarray]:
-    """Strokes of a brush along V, one over the other. Returns the relief and a number per stroke.
-
-    Each stroke has its own bristle marks, a slightly raised edge, and gets thinner at its end.
-    """
-    relief = np.zeros((SIZE, SIZE))
-    tone = np.zeros((SIZE, SIZE))
-    line = np.arange(SIZE)
-    for _ in range(count):
-        w = rng.uniform(*width) * SIZE
-        l = rng.uniform(*length) * SIZE
-        cx, cy = rng.random(2) * SIZE
-        slope = rng.normal(0, lean)
-        dy = (line - cy + SIZE / 2) % SIZE - SIZE / 2
-        dx = (line - cx + SIZE / 2) % SIZE - SIZE / 2
-        rows = np.nonzero(np.abs(dy) < l / 2)[0]
-        bow = rng.normal(0, w * 0.08)
-        t = dy[rows] / (l / 2)
-        middle = slope * dy[rows] + bow * t * t
-        a = (dx[None, :] - middle[:, None]) / (w / 2)
-        # Bristle marks are one line of noise, dragged along the stroke.
-        n = 256
-        marks = np.convolve(rng.standard_normal(n + 16), np.hanning(5) / 2, 'same')[8:-8]
-        marks += 0.7 * np.convolve(rng.standard_normal(n + 16), np.hanning(15) / 7, 'same')[8:-8]
-        drag = np.interp(np.clip(a, -1, 1), np.linspace(-1, 1, n), marks)
-        fray = rng.normal(0, 0.05, SIZE)[None, :]
-        # The brush runs dry bristle by bristle, so an end is never a line across.
-        ends = (1 - np.abs(t[:, None])) * 2.2 + drag * 0.42 + fray
-        cover = smooth(0, 0.16, 1 - np.abs(a)) * smooth(0.0, 0.9, ends)
-        lip = np.exp(-((np.abs(a) - 0.93) / 0.05) ** 2)
-        body = drag * bristles * (0.6 + 0.4 * t[:, None]) + lip * edge
-        relief[rows] = relief[rows] * (1 - cover) + body * cover
-        tone[rows] = tone[rows] * (1 - cover) + rng.uniform(-1, 1) * cover
-    return relief, tone
-
-
 def facets(rng: np.random.Generator, count: int) -> np.ndarray:
     """A sheet crumpled into flat faces that meet in sharp folds, without a step anywhere."""
     points = rng.random((count * count, 2)).reshape(count, count, 2)

@@ -75,6 +75,15 @@ export function evenVolume(parts: Readonly<Record<GlowName, { level: number; fro
   return { texture, low: new Vector3(), size: new Vector3(1, 1, 1), reach: new Vector4(...reach), dispose: () => texture.dispose() };
 }
 
+/** The hole daylight comes in through. Metres; it stands upright and looks along Z. */
+export interface Opening {
+  left: number;
+  right: number;
+  bottom: number;
+  top: number;
+  z: number;
+}
+
 export interface PlaceOptions {
   /** The room's walls. Beyond them the place around it takes over. */
   low: Point;
@@ -83,6 +92,8 @@ export interface PlaceOptions {
   openAir?: boolean;
   /** Metres over which its light gives way to the other place's, inside the walls. */
   fade?: number;
+  /** Its big door: the sun's beam hangs in it, and faces get their rim from it. */
+  opening?: Opening;
   /** Where the reflection picture is taken from, and how far away what it shows is. */
   mirrorAt?: Point;
   mirrorBox?: readonly [Point, Point];
@@ -94,6 +105,8 @@ export class Place {
   readonly high: Vector3;
   readonly openAir: boolean;
   readonly fade: number;
+  /** Change its numbers when a shutter moves. */
+  readonly opening: Opening | null;
   readonly mirrorAt: Vector3;
   readonly mirrorBox: readonly [Vector3, Vector3];
   volume: LightVolume;
@@ -108,6 +121,7 @@ export class Place {
     this.high = new Vector3(...options.high);
     this.openAir = options.openAir ?? false;
     this.fade = options.fade ?? 0.5;
+    this.opening = options.opening === undefined ? null : { ...options.opening };
     this.mirrorAt = options.mirrorAt === undefined
       ? new Vector3().addVectors(this.low, this.high).multiplyScalar(0.5) : new Vector3(...options.mirrorAt);
     const [a, b] = options.mirrorBox ?? [options.low, options.high];

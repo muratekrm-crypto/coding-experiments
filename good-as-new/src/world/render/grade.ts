@@ -32,14 +32,14 @@ export interface Grade {
 export const GRADES = {
   neutral: { shadows: [0, 0, 0], lights: [1, 1, 1], gamma: 1, saturation: 1 },
   /** Week 1: amber air, shadows that lean to the blue-green of the tiles. */
-  heat: { shadows: [-0.002, 0.004, 0.009], lights: [1.04, 1.0, 0.92], gamma: 0.97, saturation: 1.06 },
+  heat: { shadows: [0, 0.004, 0.009], lights: [1.04, 1.0, 0.94], gamma: 0.97, saturation: 1.1 },
   /** Week 2: grey-blue, a little less of everything but the neon. */
   rain: { shadows: [-0.002, 0.003, 0.01], lights: [0.95, 0.99, 1.04], gamma: 1, saturation: 0.9 },
   /** Week 3: pale fog, warm things stand out. */
   cold: { shadows: [0.002, 0.004, 0.009], lights: [0.98, 1.0, 1.03], gamma: 0.96, saturation: 0.92 },
   /** Week 4: clean whites, blue shadows. */
   snow: { shadows: [-0.001, 0.003, 0.014], lights: [1.0, 1.0, 1.03], gamma: 0.94, saturation: 1.02 },
-  evening: { shadows: [0.001, 0.002, 0.008], lights: [1.03, 0.99, 0.94], gamma: 1, saturation: 1.04 },
+  evening: { shadows: [-0.001, 0.002, 0.012], lights: [1.03, 0.99, 0.95], gamma: 0.98, saturation: 1.08 },
 } as const satisfies Record<string, Grade>;
 
 export const LUT_SIZE = 32;

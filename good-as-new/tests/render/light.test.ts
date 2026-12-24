@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DAYLIGHT, mixDaylight, shining, sunDirection } from '../../src/world/render/daylight.ts';
 import { GRADES, LUT_REACH, applyGrade, develop, film, lutLight, lutPlace } from '../../src/world/render/grade.ts';
 import type { Rgb } from '../../src/world/render/palette.ts';
-import { PLAIN_LOOK } from '../../src/world/render/look.ts';
+import { PUPPET_FILM } from '../../src/world/looks/look.ts';
 import { evenVolume } from '../../src/world/render/place.ts';
 import { AutoScale, QUALITY } from '../../src/world/render/quality.ts';
 
@@ -39,17 +39,17 @@ test('the sun stands where the numbers say', () => {
 test('the film curve only ever rises and never leaves the screen', () => {
   let before = -1;
   for (let x = 0; x < 40; x += 0.01) {
-    const y = film(x, PLAIN_LOOK.tone);
+    const y = film(x, PUPPET_FILM.tone);
     assert.ok(y >= before && y >= 0 && y <= 1.0001, `at ${x}`);
     before = y;
   }
 });
 
 test('red paint in the sun stays red', () => {
-  const [r, g, b] = develop([2.4, 0.16, 0.12], PLAIN_LOOK.tone);
+  const [r, g, b] = develop([2.4, 0.16, 0.12], PUPPET_FILM.tone);
   assert.ok(r > 0.75, 'bright');
   assert.ok(g < r * 0.45 && b < r * 0.45, `washed out: ${[r, g, b]}`);
-  const grey = develop([0.5, 0.5, 0.5], PLAIN_LOOK.tone);
+  const grey = develop([0.5, 0.5, 0.5], PUPPET_FILM.tone);
   near(grey[0], grey[2], 1e-6);
 });
 

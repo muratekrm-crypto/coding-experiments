@@ -10,6 +10,9 @@ uniform highp sampler2D uBook;
 uniform vec3 uRoomLow;
 uniform vec3 uRoomHigh;
 uniform float uFade;
+// The hole daylight comes in through: low x, low y, high x, high y, all 0 for none; and its Z.
+uniform vec4 uOpening;
+uniform float uOpeningAt;
 
 // The four components of baked light, with the colour and strength they have right now.
 uniform vec3 uGlowIn[4];

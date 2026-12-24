@@ -19,6 +19,7 @@ import { mergeStill } from '../world/render/merge.ts';
 import { Models, Seams } from '../world/render/model.ts';
 import type { Model, PackPart } from '../world/render/model.ts';
 import { Place, loadBaked } from '../world/render/place.ts';
+import { CASTS_STILL } from '../world/render/shadows.ts';
 import { Regions } from '../world/render/regions.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { craftIndex } from '../world/render/vertex.ts';
@@ -121,6 +122,8 @@ export async function buildCorner(stage: Stage): Promise<Corner> {
   stage.room = new Place('corner', {
     // Only the front opens to the street: the light of the room gives way within the thickness of that wall.
     low: [ROOM.left - 1, -2.5, ROOM.back - 1], high: [ROOM.right + 1, ROOM.top + 1, ROOM.front + ROOM.wall], fade: 0.3,
+    // What the half open shutter leaves of the door.
+    opening: { left: DOOR.left, right: DOOR.right, bottom: 0, top: 2.35, z: ROOM.front + ROOM.wall },
     mirrorAt: [-0.3, 1.45, -2.4], mirrorBox: [[ROOM.left, 0, ROOM.back], [ROOM.right, ROOM.top, ROOM.front]],
   }, baked.volume);
   stage.outside.mirrorAt.set(-0.2, 1.5, 7.2);
@@ -177,10 +180,11 @@ export async function buildCorner(stage: Stage): Promise<Corner> {
   const belt = new Belt(bay.meshOf('slot:belt') as Mesh, bay.props('slot:belt').pulleys as readonly Pulley[]);
   bay.bundle(['slot:belt']);
   car.add(body, bay);
-  stage.join(car);
+  // It is parked: only fan and belt move, and nobody misses their shadows.
+  stage.join(car, { still: true });
   for (const model of [body, bay]) {
     model.traverse((child) => {
-      if (child instanceof Mesh && (child.material as SceneMaterial).kind !== 'set') child.layers.disable(1);
+      if (child instanceof Mesh && (child.material as SceneMaterial).kind !== 'set') child.layers.disable(CASTS_STILL);
     });
   }
   stage.shades.add({ object: car, at: [0, 0.6, 0.05], half: [0.36, 0, 1.44], radius: 0.46, strength: 0.96 });
@@ -230,7 +234,7 @@ export async function buildCorner(stage: Stage): Promise<Corner> {
       for (const [glass, [component, power]] of Object.entries(LAMPS)) {
         (still.get(glass) as Mesh<BufferGeometry, SceneMaterial>).material.glow = light.inside[component].strength * power;
       }
-      Object.assign(lamp, { on: name === 'evening', colour: '#ffcf96', strength: 1.5, angle: 1.05, reach: 5 });
+      Object.assign(lamp, { on: name === 'evening' || name === 'lamp', colour: '#ffcf96', strength: 1.5, angle: 1.05, reach: 5 });
       stage.blink();
       stage.settle();
     },

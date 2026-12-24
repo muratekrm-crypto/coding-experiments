@@ -5,6 +5,7 @@ uniform vec3 uSunTo;        // towards the sun
 uniform vec3 uSunRight;
 uniform vec3 uSunUp;
 uniform vec3 uSunColour;
+uniform float uLeaves;       // how much of the sun in the door falls through a tree
 uniform mat4 uSunMatrix;
 uniform vec4 uSunMap4;      // side of a texel in metres, 1 / size of the map, depth in metres, softness per metre
 uniform highp sampler2DShadow uSunMap;
@@ -296,30 +297,18 @@ vec3 bakedLight(Surface s, out float freely) {
   return light;
 }
 
-/** The usual, photographic way to light a surface. */
-vec3 photographed(Surface s) {
-  float nv = clamp(dot(s.normal, s.eye), 1e-3, 1.0);
-  vec3 f0 = bareMirror(s);
-  vec3 body = s.colour * (1.0 - s.metal);
-
-  float freely;
-  vec3 baked = bakedLight(s, freely);
-  // Light bounces between the walls of a corner, so a bright corner is never as dark as a black one.
-  float open = s.open;
+/** Light bounces between the walls of a corner, so a bright corner is never as dark as a black one. */
+vec3 cornered(float open, vec3 body) {
   vec3 a = 2.0404 * body - 0.3324, b = -4.7951 * body + 0.6417, c = 2.7552 * body + 0.6903;
-  vec3 corner = max(vec3(open), ((open * a + b) * open + c) * open);
-  Lit sum = Lit(baked * corner, vec3(0.0));
+  return max(vec3(open), ((open * a + b) * open + c) * open);
+}
 
-  float sun = sunlit(s.pos, s.plain, s.inside);
-  addLight(sum, s, uSunTo, uSunColour, sun);
-  if (most(uLampColour) > 0.0) {
-    vec3 to;
-    float distance;
-    vec3 lamp = lampLight(s.pos, to, distance);
-    if (most(lamp) > 0.0005) addLight(sum, s, to, lamp, lamplit(s.pos, s.plain, to, distance));
-  }
-
-  // The room in the surface. A rough one mixes in what the cube can't know: how light it is here.
+/**
+ * The room in the surface. The cube picture can't know how light it is right here, so a rough
+ * surface mixes that in, and from under the bench nobody sees the door.
+ */
+vec3 roomIn(Surface s, vec3 baked, float freely) {
+  float nv = clamp(dot(s.normal, s.eye), 1e-3, 1.0);
   float coated = s.coat * (0.04 + 0.96 * s.graze * fresnel(max(dot(s.coatNormal, s.eye), 0.0)));
   vec3 r = reflect(-s.eye, s.normal);
   if (s.streak > 0.01) {
@@ -328,32 +317,54 @@ vec3 photographed(Surface s) {
     r = reflect(-s.eye, normalize(mix(s.normal, bent * sign(dot(bent, s.normal)), s.streak * 0.45)));
   }
   r = normalize(mix(r, s.normal, s.rough * s.rough * 0.5));
-  float hidden = clamp(pow(nv + open, exp2(-16.0 * s.rough - 1.0)) - 1.0 + open, 0.0, 1.0);
+  float hidden = clamp(pow(nv + s.open, exp2(-16.0 * s.rough - 1.0)) - 1.0 + s.open, 0.0, 1.0);
   vec3 around = surroundings(s.pos, s.normal, 1.0, s.inside);
   float here = clamp(lum(baked) / max(lum(around), 1e-4), 0.0, 1.6);
   float local = mix(1.0, here, smoothstep(0.08, 0.5, s.rough));
-  vec3 shine = surroundings(s.pos, r, s.rough, s.inside) * mirrored(f0, s.rough, mix(1.0, nv, s.graze)) * hidden * local * (1.0 - coated);
+  vec3 shine = surroundings(s.pos, r, s.rough, s.inside) * mirrored(bareMirror(s), s.rough, mix(1.0, nv, s.graze)) * hidden * local * (1.0 - coated);
   if (coated > 0.001) {
     vec3 rc = reflect(-s.eye, s.coatNormal);
     float gap = clamp(mix(0.35, 1.0, smoothstep(0.0, 0.7, s.open)), 0.0, 1.0);
-    // From under the bench the door can't be seen, although the cube picture says so.
     gap *= mix(1.0, min(here, 1.0), 0.5);
-    shine += surroundings(s.pos, rc, s.coatRough, s.inside) * coated * gap * mix(1.0, freely, 0.5);
+    vec3 seen = surroundings(s.pos, rc, s.coatRough, s.inside);
+    if (s.pool > 0.0 || uRain * (1.0 - s.inside) * s.plain.y > 0.3) {
+      // Lamps on wet ground are drawn out towards whoever looks: every ripple shows them a bit
+      // higher or lower, and none of them to the side.
+      vec3 long1 = normalize(rc * vec3(1.0, 0.55, 1.0)), long2 = normalize(rc * vec3(1.0, 1.9, 1.0) + vec3(0.0, 0.05, 0.0));
+      seen = seen * 0.4 + (surroundings(s.pos, long1, s.coatRough + 0.08, s.inside) + surroundings(s.pos, long2, s.coatRough + 0.12, s.inside)) * 0.3;
+    }
+    shine += seen * coated * gap * mix(1.0, freely, 0.5);
   }
   if (s.fuzz > 0.0) {
     float rim = pow(1.0 - nv, 2.6) * s.fuzz;
-    shine += baked * open * rim * 0.75 * mix(s.colour, vec3(lum(s.colour)), 0.3);
+    shine += baked * s.open * rim * 0.75 * mix(s.colour, vec3(lum(s.colour)), 0.3);
   }
-  sum.shine += shine;
+  return shine;
+}
 
-  vec3 light = sum.body * body + sum.shine + s.glow;
-  if (s.deep > 0.0) {
-    // Thick clear stuff bends the light from behind and dyes it on the way.
-    vec3 through = refract(-s.eye, s.coatNormal, 0.68);
-    vec3 behind = surroundings(s.pos, through, 0.18 + 0.4 * s.tone * s.rough, s.inside);
-    light = mix(light, behind * s.colour * 1.1 + sum.shine, s.deep * (1.0 - s.metal) * 0.75);
+/** Thick clear stuff bends the light from behind and dyes it on the way. */
+vec3 throughClear(Surface s, vec3 light, vec3 shine) {
+  vec3 through = refract(-s.eye, s.coatNormal, 0.68);
+  vec3 behind = surroundings(s.pos, through, 0.18 + 0.4 * s.tone * s.rough, s.inside);
+  return mix(light, behind * s.colour * 1.1 + shine, s.deep * (1.0 - s.metal) * 0.75);
+}
+
+/** The usual, photographic way to light a surface. */
+vec3 photographed(Surface s) {
+  vec3 body = s.colour * (1.0 - s.metal);
+  float freely;
+  vec3 baked = bakedLight(s, freely);
+  Lit sum = Lit(baked * cornered(s.open, body), vec3(0.0));
+  addLight(sum, s, uSunTo, uSunColour, sunlit(s.pos, s.plain, s.inside));
+  if (most(uLampColour) > 0.0) {
+    vec3 to;
+    float distance;
+    vec3 lamp = lampLight(s.pos, to, distance);
+    if (most(lamp) > 0.0005) addLight(sum, s, to, lamp, lamplit(s.pos, s.plain, to, distance));
   }
-  return light;
+  sum.shine += roomIn(s, baked, freely);
+  vec3 light = sum.body * body + sum.shine + s.glow;
+  return s.deep > 0.0 ? throughClear(s, light, sum.shine) : light;
 }
 
 vec3 throughAir(vec3 colour, vec3 p, float inside) {

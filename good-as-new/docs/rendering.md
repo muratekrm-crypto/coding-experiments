@@ -86,9 +86,9 @@ Shadow maps are cheap if you say what stands still: `stage.join(object, { still:
 
 ## Light
 
-Four baked components, stored without colour or strength: `door` (sky through door and windows), `bounce` (sun off floor and ground), `tubes` (electric light), `fire` (stove; outdoors the street lamps). A light state (`daylight.ts`) gives each a colour and a strength, indoors and outdoors apart, plus sun, sky, haze, wetness, exposure (indoors and outdoors: the eye adapts) and grade. There are `morning`, `noon`, `rain`, `evening` and `lamp`; everything between is `mixDaylight`. The unit is the brightness of a white matt sheet: about 1 from a noon sky, 5 from the sun.
+Four baked components, stored without colour or strength: `door` (sky through door and windows), `bounce` (sun off floor and ground), `tubes` (electric light), `fire` (stove; outdoors the street lamps). A light state (`daylight.ts`) gives each a colour and a strength, indoors and outdoors apart, plus sun, sky, haze, wetness, exposure (indoors and outdoors: the eye adapts) and grade. There are `morning`, `noon`, `evening`, `rain`, `fog`, `snow` and `lamp` (what each is for: `style.md`, 4); everything between is `mixDaylight`. The unit is the brightness of a white matt sheet: about 1 from a noon sky, 5 from the sun.
 
-A `Place` is a box of its own light: a volume, a reflection cube and the box the reflections are corrected for. At a wall with an opening, `low`/`high` end at its outer face and light fades over the last `fade` metres; at closed walls put them a metre further out. `stage.room` is where you are, `stage.outside` what lies around it (at first an endless, evenly lit street). In a car the room is its cabin and the outside is the shop.
+A `Place` is a box of its own light: a volume, a reflection cube and the box the reflections are corrected for. At a wall with an opening, `low`/`high` end at its outer face and light fades over the last `fade` metres; at closed walls put them a metre further out. `opening` is its big door: the sun's beam hangs in it, and people get a rim of light from it. `stage.room` is where you are, `stage.outside` what lies around it (at first an endless, evenly lit street). In a car the room is its cabin and the outside is the shop.
 
 ## Files the baker writes
 
@@ -140,16 +140,16 @@ node src/bench/room/bake.ts /tmp/bake && python3 assets-src/textures/light.py /t
 
 It has to run again after every change to `src/bench/room/`; the page says so if the number of vertices is different.
 
-**Craft pictures:** `python3 assets-src/textures/build.py [names] [--sheet out.png]` writes 512² pictures (tiles: slope along U, slope along V, roughness, tone) with 8 pixels of wrapped edge, and `craft.json` with metres per tile and steepest slope. 27 pictures serve 32 crafts, a 28th the dirt; `craft.ts` says how each is used.
+**Craft pictures:** `python3 assets-src/textures/build.py [names] [--sheet out.png]` writes 512² pictures (tiles: slope along U, slope along V, roughness, tone) with 8 pixels of wrapped edge, and `craft.json` with metres per tile, steepest slope and average tone. 28 pictures serve 32 crafts, two more hold dirt and the marks of hands; `src/world/looks/crafts.ts` says how each is used. All 30 take 40 MB on `high`, 10 on `low`.
 
 ## A look
 
-`stage.setLook(look)` changes everything while running; `look.ts` documents the fields: another picture folder, palette, numbers of single crafts, lens, film curve, a bend to every grade, and three pieces of GLSL.
+The look of the game is `src/world/looks/`, and every `Stage` has it: `crafts.ts` numbers, `surface.ts` what hands left behind, `shade.ts` light, `look.ts` lens and film. For a bench page `stage.setLook(look)` changes everything while running; `render/look.ts` documents the fields: picture folder, palette, the table of crafts, lens, film curve, a bend to every grade, and three pieces of GLSL.
 
 | Piece | May call |
 |---|---|
 | `void lookSurface(inout Surface s)` | everything in `Surface` (`glsl/surface.ts`), `uCraft`, `uGrimeLayer` |
-| `vec3 lookShade(Surface s)` | `photographed(s)`, or its parts: `bakedLight(s, freely)`, `mainLight(clearly)`, `sunlit(s.pos, s.plain, s.inside)`, `lampLight(pos, to, distance)`, `lamplit(pos, plain, to, distance)`, `addLight(sum, s, to, light, lit)`, `surroundings(pos, direction, rough, s.inside)`, `highlight(…)`, `fresnel(x)` |
+| `vec3 lookShade(Surface s)` | `photographed(s)`, or its parts: `bakedLight(s, freely)`, `mainLight(clearly)`, `sunlit(s.pos, s.plain, s.inside)`, `lampLight(pos, to, distance)`, `lamplit(pos, plain, to, distance)`, `addLight(sum, s, to, light, lit)`, `cornered(open, body)`, `roomIn(s, baked, freely)`, `throughClear(s, light, shine)`, `surroundings(pos, direction, rough, s.inside)`, `highlight(…)`, `fresnel(x)` |
 | `vec3 lookFinish(vec3 colour, vec2 uv)` | `seen(uv)`, `noise(p)`; with `outlines: true` also `uShape` (normal, material number) and `uDepth` with `metres(d)` |
 
 Colours of light are linear and before exposure in the first two pieces, and 0..1 as displayed in the last.

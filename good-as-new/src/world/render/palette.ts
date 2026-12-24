@@ -5,7 +5,7 @@
  */
 export const PALETTE = {
   sanayi_blue: '2E6A8E', tile_blue: '6FB1AE', mustard: 'D8A02A', tomato: 'C4412E', cream: 'EDE0C2', oil_black: '1D1B1A',
-  white: 'ECE8DD', chalk: 'DAD5C8', grey_warm: '8F887C', grey_cool: '7D8588', grey_dark: '4B4A48', charcoal: '2F2E2D', black: '171615',
+  white: 'ECE8DD', chalk: 'DAD5C8', grey_warm: '8F887C', grey_cool: '7D8588', grey_dark: '4B4A48', charcoal: '363433', black: '201E1D',
   plaster_old: 'CDBFA6', plaster_blue: '8FB3B5', plaster_green: '9DB08A', concrete: '8B857B', concrete_dark: '5E5A54',
   asphalt: '3E3D3D', brick: 'A4563C', tin_roof: '7E8688',
   iron: '55585A', aluminium: 'A9ABAA', steel: '9BA1A5', chrome: 'DDE1E3', brass: 'B9903F', copper: 'B66C43', zinc: '8F9799',
@@ -13,7 +13,7 @@ export const PALETTE = {
   pine: 'C59A66', oak: '9A6E43', walnut: '5D402B', card: 'B58E5F', paper: 'E9DFC6', paper_yellow: 'E6CF8E', ink: '24303F', carbon_blue: '3C4F86',
   red: 'B5322A', orange: 'D9742B', yellow: 'E8B022', green: '4E7B50', green_dark: '24493A', turquoise: '4FA39A', blue: '356A9C',
   blue_pale: 'A8C6D1', navy: '25364F', purple: '6B4A74', pink: 'E3A0A5', brown: '6A4630', beige: 'CDB48C', olive: '6E6A3E',
-  rubber: '2A2928', hose: '33302D', belt: '252423', bakelite_brown: '4A2A1C', bakelite_black: '201E1D', wire_red: 'B0352B',
+  rubber: '3B3937', hose: '45413D', belt: '32302E', bakelite_brown: '4A2A1C', bakelite_black: '2B2826', wire_red: 'B0352B',
   wire_blue: '2F5F93', wire_yellow: 'D9B23A', wire_green: '4C7A49', overall_blue: '34567C', overall_worn: '6D86A0', rag_red: 'A84A3B',
   rag_grey: '9C978C', wool_grey: '77736C', wool_cream: 'DCCFB2', felt_brown: '5F4634',
   skin_1: 'E0B08C', skin_2: 'D29A74', skin_3: 'BE8460', skin_4: '9C6545', skin_red: 'C2654F', lip: 'A85649',

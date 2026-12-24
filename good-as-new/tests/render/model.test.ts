@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { Matrix4, Mesh, PerspectiveCamera, Raycaster, Scene, SkinnedMesh, Vector3 } from 'three';
 import type { BufferGeometry, Object3D } from 'three';
 import { docksOf } from '../../src/world/camera/docks.ts';
-import { Book } from '../../src/world/render/book.ts';
+import { Book, SCHEME_ROW } from '../../src/world/render/book.ts';
 import { Materials } from '../../src/world/render/materials.ts';
 import { mergeStill } from '../../src/world/render/merge.ts';
 import { Models, Seams } from '../../src/world/render/model.ts';
@@ -135,7 +135,7 @@ test('copies share geometry and have their own colours and dirt', () => {
   assert.notEqual(materialOf(plain), materialOf(red));
   const colour = (model: Model) => {
     const scheme = materialOf(model).uniforms.uScheme!.value as number;
-    return [...book.data.subarray(((7 + Math.floor(scheme / 32)) * 256 + (scheme % 32) * 8) * 4).slice(0, 3)];
+    return [...book.data.subarray(((SCHEME_ROW + Math.floor(scheme / 32)) * 256 + (scheme % 32) * 8) * 4).slice(0, 3)];
   };
   assert.deepEqual(colour(plain), book.colour(colourIndex('mustard')).map(Math.fround), 'as the pack says');
   assert.deepEqual(colour(red), book.colour(colourIndex('red')).map(Math.fround));

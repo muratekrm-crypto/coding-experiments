@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CRAFTS, CRAFT_NAMES, GLOWS, STAYS_CLEAN, STROKES } from '../../src/world/render/craft.ts';
+import { CRAFTS } from '../../src/world/looks/crafts.ts';
+import { CRAFT_NAMES, GLOWS, STAYS_CLEAN, STROKES } from '../../src/world/render/craft.ts';
 import { COLOUR_NAMES, FIRST_SLOT, PALETTE, SLOTS, SLOT_DEFAULTS, colourIndex, linear } from '../../src/world/render/palette.ts';
 
 const style = readFileSync(new URL('../../docs/style.md', import.meta.url), 'utf8');

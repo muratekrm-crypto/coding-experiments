@@ -47,7 +47,7 @@ export default async ({ gan, run, page, step, expect, log, key, state }) => {
   const leant = await rest();
   expect(leant === before, `leaning in and out leaves nothing behind: ${leant}`);
 
-  for (const look of ['ink', 'plain', 'ink', 'plain']) {
+  for (const look of ['ink', 'film', 'ink', 'film']) {
     await gan('send', { look });
     await run('await gan.ready');
     log(`${look.padEnd(9)} ${await count()}`);

@@ -1,14 +1,15 @@
 /** Looks to try on the bench room. `ink` is no proposal: it proves that every piece of a look can be swapped. */
-import { PLAIN_LOOK } from '../../world/render/look.ts';
+import { CRAFTS } from '../../world/looks/crafts.ts';
+import { PUPPET_FILM } from '../../world/looks/look.ts';
 import type { Look } from '../../world/render/look.ts';
 
 export const LOOKS: Readonly<Record<string, Look>> = {
-  plain: PLAIN_LOOK,
+  film: PUPPET_FILM,
   ink: {
-    ...PLAIN_LOOK,
+    ...PUPPET_FILM,
     name: 'ink',
     palette: { tile_blue: '7FC4B8', plaster_old: 'E4D6B4' },
-    crafts: { plaster: { bump: 0.3, clouds: 0.1 }, concrete: { bump: 0.4, clouds: 0.2 } },
+    crafts: { ...CRAFTS, plaster: { ...CRAFTS.plaster, bump: 0.3 }, concrete: { ...CRAFTS.concrete, bump: 0.3 } },
     outlines: true,
     surface: /* glsl */ `
 void lookSurface(inout Surface s) {
@@ -40,7 +41,7 @@ vec3 lookFinish(vec3 colour, vec2 uv) {
   float line = smoothstep(0.35, 0.7, turn) * 0.8 + step(0.002, other) * 0.5;
   return mix(colour, vec3(0.07, 0.06, 0.09), min(line, 0.85));
 }`,
-    lens: { ...PLAIN_LOOK.lens, bloom: 0.25, vignette: 0.15 },
+    lens: { ...PUPPET_FILM.lens, bloom: 0.25, vignette: 0.15 },
     grade: (grade) => ({ ...grade, saturation: grade.saturation * 1.1 }),
   },
 };

@@ -21,6 +21,8 @@ export function sharedUniforms(book: Book) {
     uRoomLow: { value: new Vector3() },
     uRoomHigh: { value: new Vector3() },
     uFade: { value: 0.5 },
+    uOpening: { value: new Vector4(0, 0, 0, 0) },
+    uOpeningAt: { value: 0 },
     uGlowIn: { value: vectors(4) },
     uGlowOut: { value: vectors(4) },
     uVolumeIn: texture(),
@@ -44,6 +46,7 @@ export function sharedUniforms(book: Book) {
     uSunRight: { value: new Vector3(1, 0, 0) },
     uSunUp: { value: new Vector3(0, 0, 1) },
     uSunColour: { value: new Vector3() },
+    uLeaves: { value: 0 },
     uSunMatrix: { value: new Matrix4() },
     uSunMap4: { value: new Vector4(0.01, 1, 1, 0) },
     uSunMap: texture(),
@@ -62,7 +65,7 @@ export function sharedUniforms(book: Book) {
 
     uAirColour: { value: new Vector3() },
     uAirDensity: { value: 0 },
-    uAirInside: { value: 0.15 },
+    uAirInside: { value: 0.07 },
 
     uSkyTop: { value: new Vector3() },
     uSkyRim: { value: new Vector3() },

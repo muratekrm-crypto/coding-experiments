@@ -36,7 +36,9 @@ struct Surface {
   vec3 glow;       // light it gives off itself
   float inside;    // 1 in the room, 0 outside
   float tone;      // 0..1, the dark and light places of the craft picture
-  float height;    // the same picture as relief, for looks that draw with it
+  float stroke;    // 0..1, a number of its own for every stroke of a brush; elsewhere the dull and shiny places
+  float near;      // 1 at arm's length, 0 across the room
+  float pool;      // water that stands on the ground
   int craft;       // index of the craft material
 };
 
@@ -47,12 +49,14 @@ struct Craft {
   vec2 rough; float coat, coatRough;
   float fuzz, bleed, streak, soak;
   float under, underTint, deep, flakes;
+  float mean, far;
 };
 
 uniform mediump sampler2DArray uCraft;
 uniform float uGrimeLayer;
 uniform vec4 uGrime;       // of the whole object: oil, dust, soot, water
 uniform float uRain;       // how wet everything under the open sky is
+uniform float uClock;
 uniform float uGlowPower;  // of vertices that glow
 uniform vec3 uDirt;
 uniform vec3 uDust;
@@ -64,7 +68,28 @@ Craft readCraft(int i) {
   vec4 d = texelFetch(uBook, ivec2(i, ${CRAFT_ROW + 3}), 0);
   vec4 e = texelFetch(uBook, ivec2(i, ${CRAFT_ROW + 4}), 0);
   vec4 f = texelFetch(uBook, ivec2(i, ${CRAFT_ROW + 5}), 0);
-  return Craft(a.x, a.y, a.z, a.w, b.rgb, b.a, c.rgb, c.a, d.xy, d.z, d.w, e.x, e.y, e.z, e.w, f.x, f.y, f.z, f.w);
+  vec4 g = texelFetch(uBook, ivec2(i, ${CRAFT_ROW + 6}), 0);
+  return Craft(a.x, a.y, a.z, a.w, b.rgb, b.a, c.rgb, c.a, d.xy, d.z, d.w, e.x, e.y, e.z, e.w, f.x, f.y, f.z, f.w, g.x, g.y);
+}
+
+float dice(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+
+/** Rings where drops hit standing water: how much the surface leans there. One drop at a time per square. */
+vec2 ripples(vec2 p) {
+  vec2 lean = vec2(0.0);
+  for (int i = 0; i < 2; i++) {
+    vec2 q = p * (i == 0 ? 4.1 : 5.3) + float(i) * 7.7, square = floor(q);
+    float beat = uClock * 1.3 + dice(square) * 7.0, age = fract(beat);
+    vec2 drop = vec2(dice(square + floor(beat)), dice(square.yx + floor(beat) + 3.1)) * 0.4 + 0.3;
+    vec2 way = fract(q) - drop;
+    float d = length(way) + 1e-4, off = (d - age * 0.42) * 26.0;
+    lean += way / d * sin(off) * exp(-off * off * 0.09) * (1.0 - age) * smoothstep(0.5, 0.34, d);
+  }
+  return lean;
 }
 
 /** Directions of U and V on the surface, from how they change across the screen. */
@@ -90,6 +115,8 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   vec4 d = texture(uCraft, vec3(at, c.layer));
   vec2 slope = d.rg * 2.0 - 1.0;
   float tone = d.a;
+  // What hands left behind belongs to what hands can reach. Across the room a surface is quiet.
+  float near = smoothstep(5.5, 1.2, distance(pos, cameraPosition));
 
   // How many pixels of the picture fall on one of the screen: relief too small to see turns into
   // roughness instead of glitter.
@@ -108,6 +135,7 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
 
   // Four kinds of unevenness every surface shares: clouds, spots, scuffs, runs.
   float clouds = texture(uCraft, vec3(uv * 0.37 + 0.17, uGrimeLayer)).r;
+  tone = c.mean + (tone - c.mean) * mix(c.far, 1.0, near);
   vec4 patchy = texture(uCraft, vec3(uv * 1.9, uGrimeLayer));
 
   float bump = c.bump * ((flags & ${4}) != 0 ? 2.2 : 1.0);
@@ -115,7 +143,7 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   vec3 colour = tint * mix(c.low, c.high, clamp(tone, 0.0, 1.0));
   colour *= 1.0 + (clouds - 0.5) * c.clouds * 1.6;
   float metal = c.metal, coat = c.coat, fuzz = c.fuzz, streak = c.streak, bleed = c.bleed, deep = c.deep;
-  float hollow = mix(1.0, smoothstep(-0.15, 0.62, tone), c.hollow);
+  float hollow = mix(1.0, smoothstep(-0.15, 0.62, tone), c.hollow), pool = 0.0;
 
   // Rubbed bare: the edge follows scuffs and the picture itself, never the shape of the mesh.
   float rub = mask.y * smoothstep(0.02, 0.2, mask.y);
@@ -146,6 +174,7 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   // Dirt: black grease where nobody reaches, pale dust where things lie still.
   if ((flags & ${2}) == 0) {
     float up = smoothstep(0.35, 0.95, plain.y);
+    // Dust comes from above, oil from below.
     float filth = mask.z + grime.z * (0.5 + 0.5 * (1.0 - mask.x)) + grime.x * 0.5 * (1.0 - hollow);
     float dirty = smoothstep(0.18, 0.95, filth * (0.55 + patchy.a * 0.45 + clouds * 0.45) + (0.5 - tone) * 0.25 * smoothstep(0.0, 0.3, filth));
     vec3 dirtColour = mix(uDirt, uDust, up * (1.0 - grime.z));
@@ -160,19 +189,24 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
     streak *= 1.0 - dirty;
 
     // Oil and water lie on top: darker below, a shiny skin above, relief filled up.
-    float oil = clamp(mask.w + grime.x * (0.35 + 0.9 * patchy.a), 0.0, 1.0);
+    float oil = clamp(mask.w + grime.x * (0.35 + 0.9 * patchy.a) * mix(1.15, 0.75, up), 0.0, 1.0);
     oil = smoothstep(0.25, 0.75, oil + (clouds - 0.5) * 0.5 * smoothstep(0.02, 0.4, oil));
     float flatness = smoothstep(0.6, 0.98, plain.y);
-    float rain = uRain * smoothstep(0.35, 0.0, inside) + grime.w;
-    float pool = flatness * smoothstep(0.62, 0.42, clouds * 0.7 + tone * 0.35 + (1.0 - rain) * 0.55) * smoothstep(0.0, 0.3, rain);
-    float water = clamp(max(rain * 0.65, pool), 0.0, 1.0);
+    float rain = clamp(uRain * smoothstep(0.35, 0.0, inside) + grime.w, 0.0, 1.0);
+    if (rain > 0.02 && flatness > 0.0) {
+      // Puddles lie in the hollows of the ground, which know nothing of tiles or stones.
+      // Water has a smooth shore, so the clouds are read from one of their small pictures.
+      float low = texture(uCraft, vec3(pos.xz * 0.085 + 0.41, uGrimeLayer), 3.5).r;
+      pool = flatness * rain * smoothstep(0.47, 0.42, low + (tone - c.mean) * 0.08 + (1.0 - rain) * 0.3);
+    }
+    float water = clamp(max(rain * 0.7, pool), 0.0, 1.0);
     float film = max(oil, water);
     colour *= mix(vec3(1.0), mix(vec3(1.0 - c.soak), vec3(0.42, 0.33, 0.25), oil * 0.8), film);
     rough = mix(rough, 0.34, film * 0.8);
-    float skin = max(oil * 0.85, max(pool, water * 0.45));
-    c.coatRough = mix(c.coatRough, mix(0.16, 0.035, max(pool, oil * 0.6)), step(coat, skin));
+    float skin = max(oil * 0.85, max(pool, water * 0.6));
+    c.coatRough = mix(c.coatRough, mix(0.22, 0.035, max(pool, oil * 0.6)), step(coat, skin));
     coat = max(coat, skin);
-    slope *= 1.0 - 0.75 * max(pool, oil * 0.6);
+    slope *= 1.0 - max(pool * 0.97, oil * 0.45);
     fuzz *= 1.0 - film * 0.8;
   }
 
@@ -203,6 +237,10 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   s.coatRough = clamp(sqrt(sqrt(ca * ca + spread * 0.5)) - shine * 0.08, 0.02, 1.0);
   // Clear coat fills most of the relief and shows the rest as a slight waviness.
   s.coatNormal = normalize(mix(plain, n, 0.55));
+  if (pool > 0.05 && uRain > 0.05 && near > 0.0) {
+    vec2 lean = ripples(pos.xz) * 0.16 * pool * sqrt(near) * uRain * (1.0 - inside);
+    s.coatNormal = normalize(s.coatNormal + vec3(lean.x, 0.0, lean.y));
+  }
   s.graze = 1.0 - smoothstep(0.015, 0.2, curve);
   s.fuzz = fuzz;
   s.bleed = bleed;
@@ -212,7 +250,9 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   s.glow = (flags & ${1}) != 0 ? tint * uGlowPower : vec3(0.0);
   s.inside = inside;
   s.tone = clamp(tone, 0.0, 1.0);
-  s.height = d.a;
+  s.stroke = d.b;
+  s.near = near;
+  s.pool = pool;
   s.craft = index;
   return s;
 }

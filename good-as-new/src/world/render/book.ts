@@ -2,30 +2,31 @@
  * Every number a shader looks up by index lives in one small float texture:
  *
  *     row 0       the palette in linear light
- *     rows 1-6    the craft table, one column per material (the layout is in glsl/surface.ts)
- *     rows 7-14   colour schemes: eight slots each, 32 schemes to a row
+ *     rows 1-7    the craft table, one column per material (the layout is in glsl/surface.ts)
+ *     rows 8-15   colour schemes: eight slots each, 32 schemes to a row
  *
  * So a look, a repaint or a new car changes a few floats and never a shader.
  */
 import { DataTexture, FloatType, NearestFilter, RGBAFormat } from 'three';
-import { CRAFTS, CRAFT_NAMES, craftIndex } from './craft.ts';
-import type { Craft, CraftName, CraftTable } from './craft.ts';
+import { CRAFT_NAMES, craftIndex } from './craft.ts';
+import type { CraftTable } from './craft.ts';
 import { COLOUR_NAMES, FIRST_SLOT, PALETTE, SLOTS, SLOT_DEFAULTS, colourIndex, linearColour } from './palette.ts';
 import type { Colour, ColourName, Palette, Rgb, Slots } from './palette.ts';
 
 export const BOOK_WIDTH = 256;
 export const CRAFT_ROW = 1;
-export const SCHEME_ROW = 7;
+export const SCHEME_ROW = 8;
 const SCHEMES_PER_ROW = BOOK_WIDTH / SLOTS.length;
 const SCHEME_ROWS = 8;
 export const MAX_SCHEMES = SCHEMES_PER_ROW * SCHEME_ROWS;
 const HEIGHT = SCHEME_ROW + SCHEME_ROWS;
 
-/** What `craft.json` says about a picture: its layer in the array, size in metres, steepest slope. */
+/** What `craft.json` says about a picture: its layer in the array, size in metres, steepest slope, average tone. */
 export interface PictureFacts {
   layer: number;
   tile: number;
   slope: number;
+  mean: number;
 }
 
 export class Book {
@@ -63,20 +64,23 @@ export class Book {
     });
   }
 
-  setCrafts(changes: Partial<Record<CraftName, Partial<Craft>>>, facts: (picture: string) => PictureFacts): CraftTable {
-    const table = Object.fromEntries(CRAFT_NAMES.map((name) => [name, { ...CRAFTS[name], ...changes[name] }])) as Record<CraftName, Craft>;
+  setCrafts(table: CraftTable, facts: (picture: string) => PictureFacts): void {
     CRAFT_NAMES.forEach((name, column) => {
       const c = table[name];
-      const { layer, tile, slope } = facts(c.picture);
+      const { layer, tile, slope, mean } = facts(c.picture);
+      // So bright that the average of the surface is the colour the palette says.
+      const average = (i: 0 | 1 | 2) => c.low[i] + (c.high[i] - c.low[i]) * mean;
+      const even = 1 / (average(0) * 0.2126 + average(1) * 0.7152 + average(2) * 0.0722);
+      const evened = ([r, g, b]: Rgb): Rgb => [r * even, g * even, b * even];
       const under = c.under ?? [name, null];
       this.#put(CRAFT_ROW, column, layer, 1 / tile, c.bump * slope, c.hollow);
-      this.#put(CRAFT_ROW + 1, column, ...c.low, c.metal);
-      this.#put(CRAFT_ROW + 2, column, ...c.high, c.clouds);
+      this.#put(CRAFT_ROW + 1, column, ...evened(c.low), c.metal);
+      this.#put(CRAFT_ROW + 2, column, ...evened(c.high), c.clouds);
       this.#put(CRAFT_ROW + 3, column, ...c.rough, c.coat, c.coatRough);
       this.#put(CRAFT_ROW + 4, column, c.fuzz, c.bleed, c.streak, c.soak);
       this.#put(CRAFT_ROW + 5, column, craftIndex(under[0]), under[1] === null ? -1 : colourIndex(under[1]), c.deep, c.flakes);
+      this.#put(CRAFT_ROW + 6, column, mean, c.far, 0, 0);
     });
-    return table;
   }
 
   #writeScheme(scheme: number, slots: Slots): void {

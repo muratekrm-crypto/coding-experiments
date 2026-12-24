@@ -133,16 +133,25 @@ void main() {
 }
 `;
 
+/** Share of its own distance by which a thing may be farther than the focus and still be sharp. */
+const BAND = 0.36;
+
 const DEPTH = /* glsl */ `
+#define BAND ${BAND}
 uniform highp sampler2D uDepth;
 uniform vec4 uLens;       // near, far, distance in focus, size of the blur (share of the height)
 float metres(float d) {
   return uLens.x * uLens.y / (uLens.y - d * (uLens.y - uLens.x));
 }
-/** Radius of an out-of-focus point as a share of the height; behind is positive, in front negative. */
+/**
+ * Radius of an out-of-focus point as a share of the height; behind is positive, in front negative.
+ * Focus has a rule instead of a mood: whatever lies within a third of the distance in focus is as
+ * sharp as the picture can be. Leaning in, that is the whole engine bay, so nothing that is searched
+ * for ever hides in blur, and what is in front blurs last, because it is the player's own hands.
+ */
 float circle(float m) {
   float c = (m - uLens.z) / max(m, 0.02);
-  return clamp(c, -1.0, 1.0) * uLens.w;
+  return (smoothstep(BAND, BAND + 0.45, c) - smoothstep(0.42, 0.20, m)) * uLens.w;
 }
 `;
 
@@ -241,7 +250,8 @@ void main() {
     vec2 o = mid * dot(mid, mid) * uLens4.w * 0.03;
     c = vec3(seen(vAt - o).r, seen(vAt).g, seen(vAt + o).b);
   } else c = seen(vAt);
-  c += textureLod(uBloomFrom, vAt, 0.0).rgb * uLens4.x;
+  // Light that goes through the film comes back from its rear side, reddish.
+  c += textureLod(uBloomFrom, vAt, 0.0).rgb * vec3(1.0, 0.82, 0.66) * uLens4.x;
   vec2 far = mid * vec2(uSize.x / uSize.y, 1.0) / length(vec2(uSize.x / uSize.y, 1.0)) * 2.0;
   float dark = 1.0 - uLens4.y * smoothstep(0.25, 1.15, length(far));
   c *= dark;

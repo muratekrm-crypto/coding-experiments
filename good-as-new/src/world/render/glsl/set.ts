@@ -183,7 +183,6 @@ export const liquidFragment = (look: LookCode): string => /* glsl */ `
 ${HEAD}
 uniform float uMurk;       // light lost per hand of depth
 uniform float uStir;       // height of the ripples
-uniform float uClock;
 ${look.surface}
 void main() {
   vec3 eye = normalize(cameraPosition - vPos);
@@ -211,6 +210,10 @@ void main() {
   float f = 0.04 + 0.96 * fresnel(nv);
   vec3 light = sum.body * vTint.rgb * murk * (1.0 - f) + sum.shine;
   light += surroundings(vPos, reflect(-eye, n), 0.03, s.inside) * f * freely;
+  // The window in it, which is what makes water look wet.
+  float clearly;
+  vec3 main = mainLight(clearly);
+  light += vec3(vRed.w, vGreen.w, vBlue.w) * clearly * f * highlight(n, main, eye, s.along, 0.2, 0.0) * 1.8;
   oColour = vec4(squeezed(light), clamp(f + murk * (1.0 - f), 0.0, 1.0));
   writeShape(n, 251.0);
 }

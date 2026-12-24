@@ -232,7 +232,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
       turned = 0;
       stage.lamp.on = wanted === 'lamp';
     }
-    if (event.code === 'KeyL') look(stage.look.name === 'plain' ? 'ink' : 'plain');
+    if (event.code === 'KeyL') look(stage.look.name === 'ink' ? 'film' : 'ink');
     if (event.code === 'KeyQ') quality(QUALITIES[(QUALITIES.indexOf(stage.quality) + 1) % QUALITIES.length] as QualityName);
   });
   const step = new Vector3();

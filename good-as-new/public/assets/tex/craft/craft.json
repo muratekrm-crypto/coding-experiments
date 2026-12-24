@@ -1,145 +1,185 @@
 {
  "pad": 8,
  "pictures": {
-  "brushed": {
-   "file": "brushed.webp",
-   "tile": 0.36,
-   "slope": 0.1141
-  },
-  "enamel": {
-   "file": "enamel.webp",
-   "tile": 0.42,
-   "slope": 0.0112
-  },
-  "cast": {
-   "file": "cast.webp",
-   "tile": 0.13,
-   "slope": 0.9375
-  },
-  "turned": {
-   "file": "turned.webp",
-   "tile": 0.1,
-   "slope": 0.062
-  },
-  "polish": {
-   "file": "polish.webp",
-   "tile": 0.3,
-   "slope": 0.0102
-  },
-  "sheet": {
-   "file": "sheet.webp",
-   "tile": 0.45,
-   "slope": 0.0508
-  },
-  "rust": {
-   "file": "rust.webp",
-   "tile": 0.14,
-   "slope": 1.1047
-  },
-  "rubber": {
-   "file": "rubber.webp",
-   "tile": 0.16,
-   "slope": 0.14
-  },
-  "gloss": {
-   "file": "gloss.webp",
-   "tile": 0.34,
-   "slope": 0.0171
-  },
-  "leather": {
-   "file": "leather.webp",
-   "tile": 0.12,
-   "slope": 0.6048
-  },
-  "felt": {
-   "file": "felt.webp",
-   "tile": 0.12,
-   "slope": 0.8665
-  },
-  "knit": {
-   "file": "knit.webp",
-   "tile": 0.105,
-   "slope": 3.2751
-  },
-  "weave": {
-   "file": "weave.webp",
-   "tile": 0.075,
-   "slope": 1.4704
-  },
-  "clay": {
-   "file": "clay.webp",
-   "tile": 0.15,
-   "slope": 0.1562
-  },
-  "hair": {
-   "file": "hair.webp",
-   "tile": 0.085,
-   "slope": 1.8232
-  },
-  "wood": {
-   "file": "wood.webp",
-   "tile": 0.5,
-   "slope": 0.0858
-  },
-  "flaking": {
-   "file": "flaking.webp",
-   "tile": 0.5,
-   "slope": 0.2636
-  },
-  "card": {
-   "file": "card.webp",
-   "tile": 0.26,
-   "slope": 0.1615
-  },
-  "paper": {
-   "file": "paper.webp",
-   "tile": 0.32,
-   "slope": 0.0706
-  },
-  "plaster": {
-   "file": "plaster.webp",
-   "tile": 0.9,
-   "slope": 0.3161
-  },
-  "concrete": {
-   "file": "concrete.webp",
-   "tile": 1.1,
-   "slope": 0.2049
-  },
-  "glaze": {
-   "file": "glaze.webp",
-   "tile": 0.3,
-   "slope": 0.0327
-  },
-  "sponge": {
-   "file": "sponge.webp",
-   "tile": 0.09,
-   "slope": 4.9757
-  },
-  "rope": {
-   "file": "rope.webp",
-   "tile": 0.05,
-   "slope": 2.0174
-  },
-  "asphalt": {
-   "file": "asphalt.webp",
-   "tile": 0.4,
-   "slope": 1.2574
-  },
-  "foil": {
-   "file": "foil.webp",
-   "tile": 0.16,
-   "slope": 0.4701
-  },
-  "cork": {
-   "file": "cork.webp",
-   "tile": 0.09,
-   "slope": 1.4111
+  "marks": {
+   "file": "marks.webp",
+   "tile": 1.0,
+   "slope": 0.0,
+   "mean": 0.5
   },
   "grime": {
    "file": "grime.webp",
    "tile": 1.3,
-   "slope": 0.0
+   "slope": 0.0,
+   "mean": 0.5
+  },
+  "enamel": {
+   "file": "enamel.webp",
+   "tile": 0.55,
+   "slope": 0.0184,
+   "mean": 0.6
+  },
+  "gouache": {
+   "file": "gouache.webp",
+   "tile": 0.62,
+   "slope": 0.0999,
+   "mean": 0.552
+  },
+  "wall": {
+   "file": "wall.webp",
+   "tile": 2.3,
+   "slope": 0.1292,
+   "mean": 0.601
+  },
+  "floor": {
+   "file": "floor.webp",
+   "tile": 2.1,
+   "slope": 0.1148,
+   "mean": 0.57
+  },
+  "glaze": {
+   "file": "glaze.webp",
+   "tile": 0.7,
+   "slope": 0.0346,
+   "mean": 0.601
+  },
+  "sand_cast": {
+   "file": "sand_cast.webp",
+   "tile": 0.19,
+   "slope": 0.7708,
+   "mean": 0.507
+  },
+  "filed": {
+   "file": "filed.webp",
+   "tile": 0.17,
+   "slope": 0.0735,
+   "mean": 0.5
+  },
+  "plated": {
+   "file": "plated.webp",
+   "tile": 0.62,
+   "slope": 0.009,
+   "mean": 0.801
+  },
+  "polish": {
+   "file": "polish.webp",
+   "tile": 0.42,
+   "slope": 0.093,
+   "mean": 0.568
+  },
+  "tin": {
+   "file": "tin.webp",
+   "tile": 0.7,
+   "slope": 0.0492,
+   "mean": 0.542
+  },
+  "rust": {
+   "file": "rust.webp",
+   "tile": 0.27,
+   "slope": 1.1456,
+   "mean": 0.501
+  },
+  "foil": {
+   "file": "foil.webp",
+   "tile": 0.3,
+   "slope": 0.4763,
+   "mean": 0.653
+  },
+  "knit": {
+   "file": "knit.webp",
+   "tile": 0.29,
+   "slope": 2.8933,
+   "mean": 0.607
+  },
+  "felt": {
+   "file": "felt.webp",
+   "tile": 0.27,
+   "slope": 1.0179,
+   "mean": 0.499
+  },
+  "weave": {
+   "file": "weave.webp",
+   "tile": 0.25,
+   "slope": 1.3358,
+   "mean": 0.574
+  },
+  "clay": {
+   "file": "clay.webp",
+   "tile": 0.3,
+   "slope": 0.3367,
+   "mean": 0.602
+  },
+  "yarn": {
+   "file": "yarn.webp",
+   "tile": 0.16,
+   "slope": 2.6686,
+   "mean": 0.431
+  },
+  "leather": {
+   "file": "leather.webp",
+   "tile": 0.2,
+   "slope": 0.3629,
+   "mean": 0.502
+  },
+  "wood": {
+   "file": "wood.webp",
+   "tile": 1.05,
+   "slope": 0.1668,
+   "mean": 0.616
+  },
+  "flaking": {
+   "file": "flaking.webp",
+   "tile": 0.85,
+   "slope": 0.8436,
+   "mean": 0.553
+  },
+  "card": {
+   "file": "card.webp",
+   "tile": 0.42,
+   "slope": 0.22,
+   "mean": 0.539
+  },
+  "paper": {
+   "file": "paper.webp",
+   "tile": 0.5,
+   "slope": 0.0722,
+   "mean": 0.53
+  },
+  "gloss": {
+   "file": "gloss.webp",
+   "tile": 0.42,
+   "slope": 0.0305,
+   "mean": 0.55
+  },
+  "rubber": {
+   "file": "rubber.webp",
+   "tile": 0.26,
+   "slope": 0.1178,
+   "mean": 0.44
+  },
+  "sponge": {
+   "file": "sponge.webp",
+   "tile": 0.2,
+   "slope": 4.9259,
+   "mean": 0.439
+  },
+  "rope": {
+   "file": "rope.webp",
+   "tile": 0.095,
+   "slope": 2.0174,
+   "mean": 0.518
+  },
+  "asphalt": {
+   "file": "asphalt.webp",
+   "tile": 0.8,
+   "slope": 1.0687,
+   "mean": 0.379
+  },
+  "cork": {
+   "file": "cork.webp",
+   "tile": 0.17,
+   "slope": 1.4194,
+   "mean": 0.51
   }
  }
 }
