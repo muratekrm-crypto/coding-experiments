@@ -105,6 +105,12 @@ Zeyno writes down what you find out, with small drawings: *"Tick, every 2nd dot.
 ### 5.7 Sound you can see
 Every sound that matters throws off **small cut-paper shapes** from the place it comes out of, in its own rhythm: white chips for ticks, heavy dark blots for knocks, curls for hiss, zigzags for squeal, crumbs for growl, ribbons for hum. They appear where sound *radiates*, exactly as ambiguous as the sound itself, and healthy parts make them too. Off / near / always; "near" is the default. The game can be finished muted (R17).
 
+### 5.8 A head to nod with and a mouth to do the noise with
+There is no list of sentences to choose from. You have two things instead, and they are always there:
+
+- **Your head.** Look up and down, or left and right, as one does: that's a yes or a no (two keys do the same). People who ask you something wait for it a moment, and when nothing comes, that was an answer too. "Do you like football? I don't." "Is it still raining?" Sabri believes you, and goes out without his umbrella. *Some nods are promises.* "Will it be done today?" "You nodded."
+- **Your mouth.** Hold a key and move the mouse: up and down is how high, every stroke sideways is a syllable. *Cıyk. Cıyk-cıyk.* They compare it with what they've heard, as well as somebody like them can remember it: "Higher." "No, faster at the end." "That's a goat." "…Yes. YES. That's it!" It tells you which of the noises in there is the one they came about, and never where it comes from. Deaf Sabri lays two fingers on your throat. It's also the last thing you do in this game (8.5).
+
 ## 6. Fifty causes, one simulation
 
 Faults aren't scripted jobs (R4). Each car is a small machine made of parts with wear, dirt, tightness, adjustment and damage, and fluids with level, age and contamination.
@@ -162,6 +168,8 @@ You start the engine together and say one sentence:
 | **"No charge."** | You leave money on the table, and the street hears about it |
 
 **Before the sentence there may be one more: "That was me."** You point at something you broke, or at something you charged for and never did, and say so. It costs a face you don't want to see, and sometimes money. Own up to what you broke, and your word weighs more afterwards than if nothing had happened. Own up to a lie, and it weighs nearly what it did.
+
+**Nobody tells you that it's right.** Sabri doesn't nod at a repair, not once: people who had played ten minutes took his nod for a light that says *correct*, and then listened to him and not to the car. He nods once in the whole game, on the last drive. What you get at the handover is the noise that isn't there any more, and an owner who lets go of a breath.
 
 **They stand there with their own ears.** Whatever is worse than when they came, and plain enough for this person, they notice: "And that? It wasn't doing that before." Nobody drives off in a car that hisses, or without its rocker cover. What is only faint they hear on the way home, and remember that they stood beside it. It doesn't take a handshake to be responsible: whoever had the car in their hands is asked about it.
 

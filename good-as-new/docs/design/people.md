@@ -20,7 +20,7 @@ Appendix to [`design.md`](../design.md). Eight belong to the street, twelve brin
 Tall, bent like a coat hook. A long clay face, a white moustache yellow on one side, and enormous ears. He was the best ear in town. Three years ago the last of his hearing went, after fifty years next to running engines. Flat cap, grey cardigan with leather elbows over blue overalls, glasses on a string.
 - **Habits:** lays his palm on whatever he wants to understand. Stands his tea on the wing and watches it. Raps twice on metal when he wants you. Writes in chalk on the floor. Can't judge his own volume: whispers when the compressor runs, booms when it stops.
 - **Wants:** a pair of ears he can trust. To know that the Turna is quiet.
-- **To you:** few words, exact. Never praises. When you've done something really well he moves his chair a little closer to the car.
+- **To you:** few words, exact. Never praises, and never tells you whether something is right, not even with his head. When you've done something really well he moves his chair a little closer to the car, some time later. He nods at you once, on the last drive.
 - "I don't need you to be clever. I need you to be quiet."
 - "Good. Now find out why."
 
@@ -153,6 +153,19 @@ Sequins under an old overcoat, hair a colour not found in nature, rings on six f
 - **Witness:** right tune, too many ornaments. **Wants:** that it shines. That it runs is a bonus.
 - **Story:** he's broke and the voice is going. New Year's Eve is the last big wedding.
 - "She must *arrive*. Leaving is the band's problem."
+
+---
+
+## Once
+
+### The bride, 26, sells tickets at the bus station
+Comes on one afternoon in one of the first three weeks (in the slice: the last visit of the second day), in the dress, holding it out of the puddles with both hands, in a white Keklik with a ribbon over the bonnet and WE'RE HAPPY over the number plate. Married at five. Used to people who shout at her through a hole in a pane, so she says everything twice, the second time slower.
+- **Car:** makes a noise like the end of the world. Five tins on strings, tied there by her cousins while she sat under the hairdryer. She hasn't seen them. Everybody else has: Sabri turns to the wall, and his shoulders shake. Under it is something small and real that a convoy at walking pace will make worse, and nobody has asked about it.
+- **Witness:** every answer true and of use, and she hears nothing in them. "Since ten past eleven." "When I drive. As soon as I stop, it stops. It does that on purpose."
+- **Pays:** with the notes that are pinned to her dress. Six pinholes stay.
+- **Her father, 61,** was going to drive her. He sits in the back and cries, and now and then he says something about the car.
+- **Leaves behind:** your black hand on a white glove, if you didn't wipe it. At six the convoy passes, and her car does what you've left it able to do. The bouquet lands by Sabri, who lays it on the car under the tarpaulin. (His ring was lost in there on such a day; `days.md`, day 19.)
+- On day 20 she's in the last convoy, in a jumper, and hoots.
 
 ---
 

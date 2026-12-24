@@ -39,6 +39,8 @@ Teaches one sense a day. Everything is a Keklik.
 | **5 Sat** | Fikret, pushed in by his own passengers | `points_worn` | The matchbox card, timing by ear |
 | | **Set piece:** shutters half down, rent on the table, the band: bağlama, darbuka, spanners. First drops on the tin roof | | |
 
+**The bride** ([`people.md`](people.md), "Once") comes on one afternoon in weeks 1 to 3, whenever there is a gap that day: tins on strings (a new kind of thing that isn't the car's, like `boot_roller`), with a small `hose_split` under them that a convoy at walking pace brings to the boil. In the slice she is always the last visit of its second day, in the rain.
+
 ## Interlude 1: three weeks
 
 A tabletop map, evening light. Tiny versions of the cars you touched drive about. Where a patch gives up, something small happens: a puff, a stop, a tiny owner getting out. The calendar sheds leaves. You can stop and look at any car.
