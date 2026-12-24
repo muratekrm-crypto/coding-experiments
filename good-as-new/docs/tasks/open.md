@@ -14,7 +14,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | in the briefs of 3.03 and 3.08 |
-| Trousers have no leg bones; standing up and walking are unsolved | 1.10 |
 | The glass on Sabri's thigh has a pale halo, a pale streak lies on the tile ledge behind him | 1.11 |
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
 | A pack that changes its colours but not its shape is only noticed by `assets-src/light/<scene>.py --check`, not by the game: run it before every milestone | lead |
@@ -30,7 +29,15 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Şeref's radio, night from the street: the first sound comes after 49 seconds. `loose_tin` hardly differs between *clear* and *bad* | after the owner has listened |
 | What a stranger made of the materials (24 December, 29 of 32 right): the pompon on the key looks like foil, asphalt like coal, plain sheet metal like grey plastic from outside, leaves like a crumpled lump, rust too orange and too lumpy, a mirror milky. Dusty, oily and wet haven't been looked at since the last changes to the crafts | pompon and mirror 1.05, asphalt and leaves 2.01, sheet and rust 1.07, dirt 1.17 |
 | `assets-src/lib/pack.py` makes copies by share and counts borders of colour as errors. Two better ways exist, `building_copies.py` and `cars/keklik/coarse.py`: one of them belongs into `lib/`, with an error in millimetres | 1.07 or the first after it |
-| Thin hair and fine relief turn into white specks on the knuckles and brows of somebody across the room | 1.10, 1.11 |
+| Thin hair and fine relief turn into white specks on the knuckles and brows of somebody across the room, on Sabri's moustache too | 1.11 |
 | Faces, as a stranger saw them (24 December, 16 of 16 read right): lower lids are heavy shells and make everybody a little sleepy; a grey shade over the upper lip; Fikret's beard is a grey-white haze; skin still half a computer's | 1.11 |
 | The morning sun burns out whatever is light: a cream boot becomes a lamp, Zeyno's chin glows | 1.13 |
-| When the engine is right people want to shut the bonnet, and nothing happens. Shutting it is the end of a job, with a sound one remembers | 1.16 |
+| A strict critic at the first build (24 December): the dashboard is cheaper than everything round it, gauges without numbers, a bare footwell, and bits of light where the old dashboard meets the new body | 1.05 |
+| The same critic: water falls as white pellets instead of a stream | 1.18 |
+| The same critic: headlamps are on and light nothing, not even the wall in front of them | 1.13 |
+| The same critic: rag and dish in the bay do nothing when one takes them; reaching for the dish breaks the arm; the sleeve ends at the bolt on the front panel | 1.08 |
+| The same critic: the knit of a jumper is so coarse that it looks like basketwork; the red hose and the rim of a wheel show their corners close up | 1.11, 1.07 |
+| `CLOSE_UP` in `src/world/render/glsl/surface.ts` draws fine tool lines across a face one talks to | 1.11, with the lead |
+| Hayri's left brow, raised all the way, may show a tiny speck of skin | 1.11 |
+| The mist before the door (`MIST` in `src/world/scenes/onebolt.ts`) is there because the fronts across are simple; take it out with the real street | 1.14 |
+| On `low` the first build draws up to 612,000 triangles, 350,000 are allowed | 1.13, 1.30 |
