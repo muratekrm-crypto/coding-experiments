@@ -26,6 +26,9 @@ Four cores, no graphics card, several of you at once.
 - Anything that draws 3D or renders with Blender goes through the two render slots (`node tools/slot.mjs -- …`; our own tools do it by themselves). Waiting for a slot is normal.
 - Never wait for real time in tests: step it. Work at 960 × 540 or smaller while you iterate; take full-size pictures for the final look.
 - Do not run watchers, and no test suites in a loop. While you work, run the tests of your own area (`npx vitest run tests/<area>`) and `npm run types`; `npm run check` before a commit that others will use. It waits until nobody else runs all tests: that is normal, start it in the background and go on. Keep your tests fast: no single one above two seconds without a good reason.
+- A command in the foreground that waits for a slot can run into the ten-minute limit: start long ones in the background. At most two processes of yours at once, one of them drawing; several views from one page.
+- A long test that has passed is skipped until one of its files changes (`tests/lib/once.mjs`). Use it for a test of yours that takes more than ten seconds.
+- If the working branch has moved on when you are finished, merge it into yours (packs in `public/packs` are built anew from the merged scripts, never merged by hand) and run the checks again.
 - Do not install software. Node packages only if your brief allows it.
 
 ## 4. What finished means
@@ -55,3 +58,15 @@ Run `npm run check`, `npm run build` and the check of your task. Then answer wit
 - paths of up to six pictures worth looking at.
 
 If something cannot be done as described, say what is in the way and what you did instead. Never report something as working that you have not seen working.
+
+## 6. What the slice has taught us
+
+Milestone 1 is a shop with one aisle, one till, six regulars and passers-by. Its look has a name, Enamel (`style.md` 1.7), its rules are in `architecture.md`, its numbers in `balance.md`. Where a brief and the code differ in a name, a file or an interface, the code is right; where they differ in what the player gets, the brief is right; if you think neither is, choose what makes the better game and say so.
+
+- **The player lives in the shop, not in menus.** Before a screen, ask whether a thing one can pick up, turn or read on the wall would do it. The prompt beside the crosshair is the only teacher, and one act has one key: the left button uses what is in the hands, the right one puts it down or takes it back, E is for what one looks at, Tab the clipboard, Escape leaves.
+- **Every action answers in the same picture,** also the one that is refused: something moves, something sounds, the reason is there to read. A press that comes early is kept, never lost.
+- **The hundredth time.** Whatever is done often gets shorter with practice and lets the next one begin before it ends.
+- **The rules own the truth.** `src/sim` decides, the page shows, and what it computes goes through `src/shared/exact.ts`. Money and goods go through the functions of architecture 5.1; `audit()` finds whoever cheats. A change of the state needs `STATE_VERSION` and a migration (architecture 10.1): saves of the build the user plays must open.
+- **One economy.** Prices, fees and days of everything one can buy stand in `tools/lib/ladder.mjs` (`balance.md`, "The ladder"); a test holds the data against it.
+- **New names** (products, brands, places, people) stand in `names.md` or go through a web search in two wordings first.
+- **Play it as a stranger.** `node tools/play.mjs help` opens the game for somebody who plays by writing; `tools/hands.mjs --log` plays from the title to the second morning; `tools/strip.mjs`, `tools/shot.mjs`, `tools/ears.mjs`, `tools/bots.mjs` and `tools/perf.mjs` judge the rest (architecture 9).
