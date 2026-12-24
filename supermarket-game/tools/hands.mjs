@@ -5,6 +5,7 @@
  *   node tools/hands.mjs                       twice at once: with the pointer lock, and with the free cursor
  *   node tools/hands.mjs --lock refused        only one of them: acted or refused
  *   node tools/hands.mjs --cartons 5 --log     more cartons unpacked; every step with its time
+ *   node tools/hands.mjs --seed 9              another first day
  *
  * New game on the title; cartons from the pavement to the shelf, a price, the sign, the till until cash and card have
  * been had or the evening comes, a refill, the sign again; the day sheet, printed, read and torn off; tomorrow's order
@@ -20,10 +21,13 @@
  */
 import { parseArgs } from 'node:util';
 import { sitDown } from '../tests/game/driver.mjs';
+import { createCashier } from '../tests/till/cashier.mjs';
 import { importGame } from './lib/sim.mjs';
 
-const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, log: { type: 'boolean', default: false } } });
+const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, seed: { type: 'string', default: '5' }, log: { type: 'boolean', default: false } } });
 const CARTONS = Number(values.cartons);
+/** On the first day hardly anybody pays by card. With seed 5 the second customer does. */
+const SEED = Number(values.seed);
 /** The counter is served until so many have paid, and at least one of each way. */
 const SERVED = 3;
 /** Nobody stands at the till for longer than this without a customer to come: hours on the clock. */
@@ -45,7 +49,7 @@ if (locks.some((lock) => !(lock in names))) throw new Error('--lock is acted, re
 async function play(lock) {
   const begin = performance.now();
   const wrong = [];
-  const hand = await sitDown({ title: true, lock, click: false });
+  const hand = await sitDown({ title: true, seed: SEED, lock, click: false });
   const { page } = hand;
   /** From here on nobody can help from outside. */
   const lockOut = () => page.evaluate(() => {
@@ -190,7 +194,7 @@ async function play(lock) {
 
   const hasBoth = (ways) => ways.length >= SERVED && ways.includes('card') && ways.some((way) => way !== 'card');
 
-  /** Stands at the till until `isEnough`, pressing whenever the prompt has something to do. */
+  /** Stands at the till until `isEnough`, and serves whoever comes. Money comes by keys: without a picture there is no drawer to click into (tests/till/browser.mjs cursor does that). */
   const serve = async (isEnough) => {
     const now = await state();
     const [till] = Object.values(now.tills);
@@ -202,22 +206,20 @@ async function play(lock) {
     await hand.key('KeyE');
     await hand.record(0.5);
     await expect('stepping behind the till', ({ tills }) => tills[till.id].operator === 0);
-    await pointAt('the counter', isCounter, places);
-    for (let i = 0; !(await isEnough()); i++) {
-      if (i > LONGEST) throw new Error('standing at the till, nothing happens any more');
+    const cashier = await createCashier(hand);
+    for (let idle = 0; !(await isEnough());) {
+      if (idle > LONGEST) throw new Error('standing at the till, nothing happens any more');
       const { clock } = await state();
       if (clock.phase !== 'open' && clock.phase !== 'closing') break;
-      const aim = await hand.aim();
-      const move = aim?.offers.find(({ key, verb, unless }) => key === 'MouseLeft' && verb !== 'Serve' && !unless);
-      if (!move) {
-        await wait(1);
-        continue;
+      if (await cashier.move()) idle = 0;
+      else {
+        const isWaiting = (await cashier.seen()) === null;
+        await wait(isWaiting ? 1 : 0.2);
+        idle += isWaiting ? 1 : 0.2;
       }
-      await page.mouse.down();
-      await wait(1.6);
-      await page.mouse.up();
-      await hand.step();
     }
+    // Whoever has paid still gets their bag.
+    for (let i = 0; i < PATIENCE && (await state()).tills[till.id].visits.length > 0; i++) await wait(0.5);
     await hand.key('KeyE');
     await hand.record(0.3);
     await expect('stepping away from the till', ({ tills }) => tills[till.id].operator !== 0);
@@ -228,12 +230,12 @@ async function play(lock) {
   const screens = () => page.evaluate(() => [...document.querySelectorAll('.screen:not([data-leaving])')].map((screen) => screen.getAttribute('aria-label')));
   const onPage = (selector, options) => page.locator('.screen:not([data-leaving])').locator(selector, options).first();
   const button = (words) => onPage('button', { hasText: words });
-  const until = async (what, isTrue) => {
-    for (let i = 0; i < PATIENCE * 2; i++) {
+  const until = async (what, isTrue, patience = PATIENCE) => {
+    for (let i = 0; i < patience * 2; i++) {
       if (await isTrue()) return;
       await wait(0.5);
     }
-    throw new Error(`${what} did not happen within ${PATIENCE} seconds; open: ${(await screens()).join(', ') || 'no page'}`);
+    throw new Error(`${what} did not happen within ${patience} seconds; open: ${(await screens()).join(', ') || 'no page'}`);
   };
 
   /** Brings the cursor there, turns the wheel until it is in sight, and presses the left button. */
@@ -316,7 +318,8 @@ async function play(lock) {
     const then = await lines();
     if (then <= first) wrong.push('the till does not print line by line');
     await click(button('Print faster'), 'button to print faster');
-    await until('the end of the printing', async () => (await button('Tear it off').count()) > 0);
+    // At ten pictures a second it cannot print faster than ten lines.
+    await until('the end of the printing', async () => (await button('Tear it off').count()) > 0, PATIENCE * 3);
     const text = (await onPage('.daysheet-paper').textContent()) ?? '';
     for (const words of ['Sales', 'In the till tonight', 'People', 'Small Changes']) if (!text.includes(words)) wrong.push(`the day sheet says nothing about "${words}"`);
     // Back to its beginning, as whoever reads it would.
@@ -392,6 +395,7 @@ async function play(lock) {
     await price();
     await sign('Open the shop', ['open']);
     await serve(async () => (await paid()).length > 0);
+    if ((await paid()).length === 0) throw new Error('the day went by, and nobody has paid');
     say('the first customer has paid');
     const more = await nextCarton('floor');
     if (more) await stock(more);

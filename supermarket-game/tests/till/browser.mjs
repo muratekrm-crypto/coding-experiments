@@ -7,14 +7,16 @@
  *
  * twenty    twenty customers in a row, in cash and by card, with torn labels, a scale, second thoughts and mistakes: how
  *           long each of them takes, and what is heard at every step
+ * cursor    five customers with nothing but a free cursor: every coin is clicked where it lies in the drawer
  * hundred   a hundred customers in a hurry: what a picture costs, what stays in memory, and that neither grows
  */
 import { parseArgs } from 'node:util';
 import { importGame } from '../../tools/lib/sim.mjs';
 import { sitDown } from '../game/driver.mjs';
+import { createCashier } from './cashier.mjs';
 
 const { positionals } = parseArgs({ allowPositionals: true });
-const PARTS = { twenty, hundred };
+const PARTS = { twenty, cursor, hundred };
 const SEVEN = [
   'vob_garden_peas', 'bramble_end_plum_jam', 'fennimore_breakfast_tea', 'ridolina_spaghetti', 'dunkerby_butter_biscuits', 'vob_chopped_tomatoes',
   'tidewell_sardines_in_oil',
@@ -23,8 +25,6 @@ const SEVEN = [
 const [SUGAR, BEANS] = ['millrace_sugar', 'vob_butter_beans'];
 const { picturesWith, products } = await importGame('src/game/till/pictures.ts', 'src/data/index.ts');
 for (const id of [SUGAR, BEANS]) products.get(id).loose = true;
-/** From the largest piece to the smallest: cents, and the key it lies behind. */
-const MONEY = [[5000, '0'], [2000, '9'], [1000, '8'], [500, '7'], [200, '6'], [100, '5'], [50, '4'], [20, '3'], [10, '2'], [5, '1']];
 /** What happens without a sound of its own, and why that is right: the same list as in src/audio/map/till.ts. */
 const SILENT = new Set(['till.joined', 'till.done', 'till.called']);
 let failures = 0;
@@ -42,8 +42,8 @@ for (const part of positionals.length > 0 ? positionals : Object.keys(PARTS)) {
 if (failures > 0) process.exitCode = 1;
 
 /** Behind the counter of the slice, with a script that knows customers and nothing about how they are served. */
-async function atWork(script) {
-  const hand = await sitDown({ preset: 'slice', blind: false, width: 1280, height: 720, sharpness: 0.5 });
+async function atWork(script, lock = 'acted') {
+  const hand = await sitDown({ preset: 'slice', blind: false, width: 1280, height: 720, sharpness: 0.5, lock });
   try {
     await hand.page.evaluate(prepare);
     await hand.page.evaluate(() => {
@@ -61,7 +61,7 @@ async function atWork(script) {
   }
 }
 
-/** Runs in the page: what a customer brings, and what one sees of the visit. */
+/** Runs in the page: what a customer brings. */
 function prepare() {
   const now = () => Object.values(__sc.state().tills)[0];
   window.till = {
@@ -74,67 +74,25 @@ function prepare() {
       return id;
     },
     goes: (id) => void __sc.do({ type: 'body.remove', id }),
-    /** What somebody who stands there can know: the goods on the belt, and what is written on the screen. */
-    seen() {
-      const visit = now().visits.find(({ stage }) => stage !== 'goodbye');
-      if (!visit) return null;
-      const text = document.querySelector('.till-strip')?.innerText ?? '';
-      const [due, inHand = 0] = [...text.matchAll(/ƒ(\d+)\.(\d\d)/g)].map(([, florins, cents]) => Number(florins) * 100 + Number(cents));
-      return {
-        stage: visit.stage, belt: now().belt.length, unwanted: visit.rung.some(({ unwanted }) => unwanted), text,
-        missing: /exactly/.test(text) ? 0 : due - inHand, namesKeys: document.querySelector('.till-keys') !== null,
-      };
-    },
     tear: () => void (now().belt[0].torn = true),
     doubts: () => void (now().belt[1].doubts = __sc.state().tick + 1),
   };
 }
 
 /** Serves whoever is there until they have paid. `slips`: the first try at change and at a picture is wrong. Returns whether any keys were named on the screen. */
-async function serve(hand, { slips = false, pause = 14 } = {}) {
+async function serve(hand, { slips = false, pause = 14, hasKeys = true } = {}) {
+  const cashier = await createCashier(hand, { pause, hasKeys, picture: (isWrong) => picturesWith(SUGAR).indexOf(isWrong ? BEANS : SUGAR) + 1 });
   let isWrong = slips;
   let namedKeys = false;
-  const click = async () => {
-    await hand.page.mouse.down({ button: 'left' });
-    await hand.step(3);
-    await hand.page.mouse.up({ button: 'left' });
-    await hand.step(pause);
-  };
   for (let i = 0; i < 400; i++) {
-    const seen = await hand.page.evaluate(() => till.seen());
+    const seen = await cashier.seen();
     if (!seen) return namedKeys;
-    const { stage, belt, text } = seen;
     namedKeys ||= seen.namesKeys;
-    if (/ k?g\b/.test(text)) {
-      await hand.key(`Digit${picturesWith(SUGAR).indexOf(isWrong ? BEANS : SUGAR) + 1}`);
-      isWrong = false;
-      await hand.step(pause);
-    } else if (/Type the price/.test(text)) {
-      // They are asked, and then it is typed as they say.
-      await hand.key('Space');
-      await hand.step(pause);
-    } else if (stage === 'goods' && (belt > 0 || seen.unwanted)) await click();
-    else if (stage === 'cash') {
-      let { missing } = seen;
-      const pieces = MONEY.flatMap(([cents, key]) => {
-        const count = Math.floor(missing / cents);
-        missing -= count * cents;
-        return Array.from({ length: count }, () => key);
-      });
-      if (isWrong) pieces.pop();
-      isWrong = false;
-      for (const key of pieces) {
-        await hand.key(`Digit${key}`);
-        await hand.step(Math.round(pause / 2));
-      }
-      await hand.key('Space');
-      await hand.step(pause);
-    } else if (stage === 'card') {
-      await hand.key('Space');
-      await hand.step(pause);
-    } else await hand.step(6);
+    const done = await cashier.move({ slips: isWrong });
+    if (done === 'slip') isWrong = false;
+    if (!done) await hand.step(6);
   }
-  throw new Error(`Never finished: ${JSON.stringify(await hand.page.evaluate(() => till.seen()))}`);
+  throw new Error(`Never finished: ${JSON.stringify(await cashier.seen())}`);
 }
 
 async function twenty() {
@@ -180,6 +138,26 @@ async function twenty() {
       check(list !== '' || SILENT.has(type), `${type} (${count(type)}): ${list || 'nothing of its own'}`);
     }
   });
+}
+
+async function cursor() {
+  await atWork(async (hand) => {
+    const { page } = hand;
+    const began = await page.evaluate(() => __sc.state().tick);
+    for (let n = 0; n < 5; n++) {
+      const id = await page.evaluate((what) => till.comes(...what), [SEVEN.slice(n), ['round', 'card', 'small', 'round', 'exact'][n]]);
+      await hand.step(40);
+      await serve(hand, { hasKeys: false, slips: n === 0 });
+      for (let i = 0; i < 40 && !(await page.evaluate((who) => __sc.events().some(({ type, customer }) => type === 'till.done' && customer === who), id)); i++) await hand.step(6);
+      await page.evaluate((who) => till.goes(who), id);
+      await hand.step(20);
+    }
+    const events = await page.evaluate((since) => __sc.events(since).filter(({ type }) => type.startsWith('till.')), began);
+    const paid = events.filter(({ type }) => type === 'till.paid');
+    check(paid.length === 5, `five have paid (${paid.map(({ way }) => way).join(', ')}), and no key was touched`);
+    const mistakes = events.filter(({ type }) => type === 'till.mistaken').map(({ mistake }) => mistake);
+    check(mistakes.length === 0, `a click beside the money hands nothing over while there is too little in the hand${mistakes.map((mistake) => `, but ${mistake}`).join('')}`);
+  }, 'refused');
 }
 
 async function hundred() {

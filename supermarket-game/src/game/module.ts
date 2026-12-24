@@ -31,7 +31,7 @@ import type { PointerMode } from './input/pointer';
 import { createActs, type Acts } from './interact/acts';
 import { createAim, type Aimed, type Use } from './interact/aim';
 import { rayThrough, type Ray } from './interact/ray';
-import { createThings, type Target } from './interact/things';
+import { createThings, type Target, type TargetKind } from './interact/things';
 import { createVerbs, type By } from './interact/verbs';
 import { wordsFor } from './interact/words';
 import { peopleNear, remember, type Crowd } from './move/crowd';
@@ -45,6 +45,8 @@ declare module '../test/api' {
   interface PlayerTestApi {
     /** What the player points at and what the prompt says; null for nothing. */
     aim(): { target: Target; far: number; title?: string; offers: { key: string; verb: string; unless?: string | null }[] } | null;
+    /** All things of a kind that could be pointed at from here, and their middles. */
+    things(kind: TargetKind): { target: Target; x: number; y: number; z: number }[];
     /** Where the player is in this picture, between two ticks, and how fast. */
     now(): Pose & { eye: { x: number; y: number; z: number }; speed: number; mode: PointerMode };
   }
@@ -451,6 +453,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
         const prompt = promptFor(ctx, now.target, { things, verbs, bindings: devices.input.bindings, mode: devices.pointer.mode === 'free' ? 'free' : 'locked', said });
         return { target: now.target, far: now.far, ...(prompt?.title !== undefined && { title: prompt.title }), offers: (prompt?.offers ?? []).map(({ key, verb, unless }) => ({ key, verb, ...(unless ? { unless } : {}) })) };
       };
+      ctx.test.player.things = (kind) => [...(things.of(kind)?.boxes(ctx, 1) ?? [])].flatMap(({ target, x, y, z }) => (target ? [{ target, x, y, z }] : []));
       ctx.test.player.now = () => ({ x: me.x, z: me.z, heading: view.heading, pitch: view.pitch, crouched: crouch.isOn, eye: { ...eye }, speed, mode: devices.pointer.mode });
     },
 

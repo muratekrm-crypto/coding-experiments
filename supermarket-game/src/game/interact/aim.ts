@@ -32,8 +32,9 @@ const TREMBLES = 0.008;
 const AT_RIM = 0.14;
 /** What one misses counts as further away: metres for a miss by the whole margin. */
 const MISSED = 0.35;
-/** Seconds the last thing stays when there is nothing else. */
+/** Seconds the last thing stays when there is nothing else, as long as it is missed by no more than so many metres: who looks or clicks somewhere else does not mean it. */
 const LINGERS = 0.12;
+const SLIPS = 0.15;
 /** Metres to the side at which the floor is still in reach. */
 const FLOOR_REACH = 2.45;
 /** Things whose front is seen flatter than this are seen from behind. */
@@ -74,7 +75,7 @@ export function createAim(): Aim {
         lost = 0;
       } else if (now) {
         lost += dt;
-        if (lost > LINGERS || now.target.kind === 'floor' || !things.of(now.target.kind)) now = null;
+        if (lost > LINGERS || !now.box || missedBy(ray, now.box) > SLIPS || !things.of(now.target.kind)) now = null;
       }
       return now;
     },

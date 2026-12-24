@@ -95,6 +95,14 @@ async function costs() {
   });
 }
 
+/** The straight line nearest to all these points. */
+function lineThrough(points) {
+  const mean = (k) => points.reduce((sum, point) => sum + point[k], 0) / points.length;
+  const [x, y] = [mean(0), mean(1)];
+  const slope = points.reduce((sum, point) => sum + (point[0] - x) * (point[1] - y), 0) / points.reduce((sum, point) => sum + (point[0] - x) ** 2, 0);
+  return (at) => y + slope * (at - x);
+}
+
 /**
  * The cut-out in the middle of a picture of 1920 × 1080, so that a pixel is as large as there. Versions only change while
  * one walks, and then everything moves by more than a pixel from picture to picture. So nobody sees a change that is no
@@ -153,7 +161,10 @@ async function versions() {
       // Nobody tells 63 from 62.
       const first = seen.find((one, k) => seen.slice(k).every((later) => later.versions <= 1.04 * later.moved));
       console.log(`         ${id.padEnd(14)} radius ${radius.toFixed(3)}: ${seen.map((one) => `${one.distance} m ${one.versions}/${one.moved}`).join(', ')}`);
-      needed.push({ id, near: first ? (first.distance * 0.1) / radius : Infinity });
+      // Large ones change farther away than there is room for here: what is to be expected there says the straight line through what was seen.
+      const change = (limit * radius) / 0.1;
+      const isBeyond = !first && change > far.at(-1) && lineThrough(seen.map((one) => [one.distance, one.versions / one.moved]))(change) <= 1.04;
+      needed.push({ id, near: first ? (first.distance * 0.1) / radius : isBeyond ? limit : Infinity });
     }
     // The far lid of the small jar has six corners, which one sees a little too soon; with more it would cost more than 60 triangles.
     const allowed = (id) => (id === 'small_jar' ? 5.1 : limit + 0.1);

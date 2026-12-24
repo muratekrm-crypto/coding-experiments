@@ -31,7 +31,7 @@ const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - 
  * `title`: no situation but the game itself, with its title and the shops this browser has kept. Leave out the click then.
  */
 export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, width = 1280, height = 720, sharpness = 1, seed = 1, click = true, title = false } = {}) {
-  const game = await openGame({ query: { test: 1, ...(title ? { keep: 1, title: 1 } : { preset, seed }), ...(blind && { blind: 1 }) }, width, height, sharpness });
+  const game = await openGame({ query: { test: 1, seed, ...(title ? { keep: 1, title: 1 } : { preset }), ...(blind && { blind: 1 }) }, width, height, sharpness });
   const { page, problems } = game;
   await page.evaluate(prepare, lock);
   let [x, y] = [width / 2, height / 2];
@@ -137,6 +137,16 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
         await moveTo(at.x, at.y);
         await hand.step();
         return;
+      }
+    },
+    /** Without the lock: moves nothing but the cursor there, however far out in the picture that is, and after it if the view turns meanwhile. */
+    async cursorTo(place) {
+      for (let round = 0; round < 4; round++) {
+        const at = project(await hand.now(), place, width, height);
+        if (!at) return;
+        if (round > 0 && Math.hypot(at.x - x, at.y - y) < 2) return;
+        await moveTo(at.x, at.y);
+        await hand.step(2);
       }
     },
     /** Walks there in a straight line, steering with the view. Returns the path. */

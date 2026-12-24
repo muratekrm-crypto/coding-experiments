@@ -85,12 +85,18 @@ describe('aim', () => {
     expect(changes).toBeLessThanOrEqual(1);
   });
 
-  it('stays for a moment when it was missed, and then lets go', () => {
+  it('stays for a moment when it was missed by a little, and then lets go', () => {
     const one = table([box('it', 0, 1.5)]);
     expect(one.at(0)).toBe('it');
-    expect(one.at(1)).toBe('it');
-    for (let i = 0; i < 8; i++) one.at(1);
-    expect(one.at(1)).toBeNull();
+    expect(one.at(0.12)).toBe('it');
+    for (let i = 0; i < 8; i++) one.at(0.12);
+    expect(one.at(0.12)).toBeNull();
+  });
+
+  it('lets go at once of whoever looks somewhere else, or a quick click there would still mean it', () => {
+    const one = table([box('it', 0, 1.5)]);
+    expect(one.at(0)).toBe('it');
+    expect(one.at(0.3)).toBeNull();
   });
 });
 

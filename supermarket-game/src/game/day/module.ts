@@ -156,7 +156,7 @@ export function createDay(): Module {
       if (!oldest || !(await ctx.ui.ask({ title: full.title, text: full.text(oldest.newest.day), yes: full.yes, no: full.no }))) return;
       await ctx.save.remove(oldest.id);
     }
-    const seed = ctx.test ? 1 : Math.floor(Math.random() * 1e9);
+    const seed = ctx.test ? Number(new URLSearchParams(location.search).get('seed') ?? 1) : Math.floor(Math.random() * 1e9);
     leaveTitle(() => ctx.save.begin({ game: { seed }, prepare: (sim) => void sim.do({ type: 'player.pose', ...FIRST_MORNING }) }));
   }
 
