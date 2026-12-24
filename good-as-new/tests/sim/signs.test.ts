@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { cars } from '../../src/content/cars/index.ts';
+import { splash } from '../../src/sim/car/acts.ts';
 import { wait } from '../../src/sim/car/machine/index.ts';
-import { arrive, bring, live, machine } from '../../tools/sim/lab.ts';
+import { arrive, bring, hotIdle, live, machine } from '../../tools/sim/lab.ts';
 import { see, SIGNS, three } from './signs.ts';
 import type { Car } from './signs.ts';
 
@@ -65,6 +66,22 @@ test('water that boils over dries as a white crust round the filler', () => {
   };
   assert.ok(crust('cap_weak') > 0.3);
   assert.ok(crust(null) < 0.02);
+});
+
+test('a belt that goes round throws off what was poured over it, but not the rain', () => {
+  const wetAfter = (seconds: number, rain = 0, runs = true): number => {
+    const stands = bring('belt_slack', 11, 'hayri', 0);
+    const run = runs ? hotIdle(stands) : stands;
+    run.live.world.rain = rain;
+    splash(run, 'belt', 0.4);
+    wait(run, seconds);
+    return run.car.grime['belt']!.wet;
+  };
+  // Long enough to hear that it screams in bursts now, and that they draw together again.
+  assert.ok(wetAfter(8) > 0.15 && wetAfter(8) < 0.3, `${wetAfter(8)} after 8 s`);
+  assert.ok(wetAfter(40) < 0.05, `${wetAfter(40)} after 40 s`);
+  assert.ok(wetAfter(40, 0, false) > 0.35, `${wetAfter(40, 0, false)} on a belt that stands`);
+  assert.ok(wetAfter(120, 0.8) > 0.05, `${wetAfter(120, 0.8)} in the rain`);
 });
 
 test('water from a split hose dries as a white crust beside it', () => {

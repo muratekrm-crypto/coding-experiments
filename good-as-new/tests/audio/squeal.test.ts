@@ -25,6 +25,15 @@ function bursts(x: Float32Array): { share: number; perSecond: number } {
   return { share: on.filter(Boolean).length / on.length, perSecond: (on.filter((v, i) => v && !on[i - 1]).length * RATE) / x.length };
 }
 
+/** How often a second it breaks off: falls by 12 dB below what it usually is, for a hundredth of a second at least. */
+function quiets(x: Float32Array): number {
+  const frame = RATE / 200;
+  const levels = Array.from({ length: Math.floor(x.length / frame) }, (_, k) => rms(x.subarray(k * frame, (k + 1) * frame)));
+  const usual = levels.toSorted((a, b) => a - b)[Math.floor(levels.length * 0.75)]!;
+  const off = levels.map((level) => level < usual - 12);
+  return (off.filter((v, i) => v && off[i + 1] === true && off[i - 1] !== true).length * RATE) / x.length;
+}
+
 /** Loudest frequency. */
 function tone(x: Float32Array): number {
   const s = spectrum(x, RATE, 8192);
@@ -56,9 +65,14 @@ test('sings where belts do, higher under load', () => {
   assert.ok(dB(band(s, 3600, 9000)) > dB(band(s, 1000, 3000)) - 32);
 });
 
-test('water makes it louder and rougher, then drowns it', () => {
+test('water makes it stutter, louder and rougher, then drowns it', () => {
   const [dry, damp, swimming] = [0, 0.4, 1].map((wet) => play({ slip: 0.6, wet })) as [Float32Array, Float32Array, Float32Array];
-  assert.ok(rms(damp) > rms(dry) + 1);
+  assert.ok(rms(damp) > rms(dry) + 2);
+  // It lets go wherever water lies on it and grabs again behind that: twice in every round of the belt, unevenly.
+  const rounds = (850 / 60) * 0.43;
+  const [screams, stutters, dries] = [dry, damp, play({ slip: 0.6, wet: 0.04 })].map((x) => quiets(x));
+  assert.ok(stutters! > rounds * 0.9 && stutters! < rounds * 2.2, `${stutters!.toFixed(1)} in ${rounds.toFixed(1)} rounds`);
+  assert.ok(screams! < 0.5 && dries! < 0.5, `${screams} and ${dries}`);
   assert.ok(rms(swimming) < rms(dry) - 12);
   const noise = (x: Float32Array) => {
     const s = spectrum(x, RATE);

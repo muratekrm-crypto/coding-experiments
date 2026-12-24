@@ -24,6 +24,8 @@ const SABRI: Readonly<Record<Mood, string>> = {
 /** Whoever stands across the room turns round for the first. For the second one has to listen. */
 const LOUD = 0.12;
 const FAINT = 0.025;
+/** With so much water on it a belt lets go of the pulley and grabs it again, once or twice a round. */
+const STUTTERS = 0.12;
 
 const NOISES: Readonly<Partial<Record<NoiseKind, string>>> = { squeal: 'screech', whine: 'thin, high whine' };
 
@@ -91,6 +93,7 @@ export function told(signals: Signals, mood: Mood, { heard, thumb, refused, empt
     const loud = signals.noises.find((one) => one.kind === kind && one.at === 'belt')?.loud ?? 0;
     const line = noise(name, loud, noises[kind] ?? { before: 0, most: 0 });
     if (line !== null) said.push(line);
+    if (kind === 'squeal' && loud > FAINT && signals.belt.wet > STUTTERS) said.push('It comes in bursts, each with a yelp.');
   }
   if (radio !== null) said.push(radio === 'plays' ? 'The radio plays.' : 'The radio hisses.');
   const counted = new Map<string, number>();

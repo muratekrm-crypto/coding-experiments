@@ -16,7 +16,7 @@ export interface SquealParams {
   slip: number;
   /** What hangs on the pulley: lamps on, a stiff bearing. */
   load: number;
-  /** 0 dry, up to 0.6 louder and ragged, 1 swimming and nearly silent. */
+  /** 0 dry, up to 0.6 in bursts, each with a yelp, 1 swimming and nearly silent. */
   wet: number;
   /** Damage to the belt's face: 0 even, 1 glazed and torn. */
   rough: number;
@@ -24,11 +24,39 @@ export interface SquealParams {
 
 /** Turns of the belt per turn of the crank. */
 const LAP = 0.43;
+/**
+ * Where water stays on the belt: the middle of each stretch in laps, and half its length on a belt that
+ * is properly wet. A long one and a short one, so it stutters unevenly, in time with the belt.
+ */
+const PUDDLES = [[0.2, 0.19], [0.68, 0.085]] as const;
+/** How far the edge of a stretch reaches, and the yelp behind it, in laps. */
+const EDGE = 0.035;
+const YELP = 0.1;
 /** Smallest speed difference the friction can tell from standing still, in m/s. */
 const CREEP = 0.012;
 const WAYS = 3;
 
 export const SQUEAL_OUTPUTS = ['belt'] as const;
+
+/** How much of the belt that runs onto the pulley just now swims on water, 0 to 1. */
+function puddle(lap: number, soaked: number): number {
+  let most = 0;
+  for (const [middle, half] of PUDDLES) {
+    const inside = 0.5 + (half * soaked - Math.abs(lap - middle)) / EDGE;
+    most = Math.max(most, inside > 1 ? 1 : inside);
+  }
+  return most;
+}
+
+/** 1 where a wet stretch has just ended, and less and less behind it. */
+function yelp(lap: number, soaked: number): number {
+  let most = 0;
+  for (const [middle, half] of PUDDLES) {
+    const since = lap - middle - half * soaked;
+    if (since > 0) most = Math.max(most, Math.exp(-since / YELP));
+  }
+  return most;
+}
 
 export class Squeal implements Voice<SquealParams> {
   readonly outputs = SQUEAL_OUTPUTS;
@@ -99,7 +127,8 @@ export class Squeal implements Voice<SquealParams> {
     const dt = 0.5 / rate;
     // A tighter, harder pulled belt sings higher; a wet one lower.
     // The pulley is never quite round, and rubber never quite the same twice.
-    const pitch = 1650 * (1 + 0.3 * load + 0.16 * slip) * (1 - 0.2 * wet)
+    const soaked = step(0.01, 0.4, wet);
+    const pitch = 1650 * (1 + 0.3 * load + 0.16 * slip) * (1 - 0.2 * wet) * (1 + 0.16 * soaked * yelp(s[0]!, soaked))
       * (1 + (0.1 + 0.25 * rough) * s[3]! + 0.007 * Math.sin(2 * Math.PI * 2.1 * s[1]!));
     const w0 = 2 * Math.PI * pitch * dt;
     const w1 = 2 * Math.PI * pitch * 2.57 * dt;
@@ -111,14 +140,14 @@ export class Squeal implements Voice<SquealParams> {
     const d1 = 1 - 2 * 0.02 * w1;
     const d2 = 1 - 2 * 0.09 * w2;
 
-    // Water first makes the rubber grab and let go in patches, then carries it.
+    // On wet stretches the belt swims, and where it is dry again it grabs all the harder. Much water carries all of it.
     const film = step(0.62, 0.98, wet);
     const grab = 1 + 0.7 * step(0, 0.45, wet) - 0.7 * film;
     const press = mix(5000, 17000, load) * mix(0.6, 1, slip) * grab * dt;
     const sticks = 0.62 * (1 - 0.8 * film);
     const slides = 0.42 * (1 - 0.6 * film);
     const speed = Math.min(1.9, 0.25 + turns * 0.034) * (0.5 + 0.5 * slip);
-    const ragged = 0.1 + 0.55 * rough + 1.5 * step(0.05, 0.5, wet) * (1 - film);
+    const ragged = 0.1 + 0.55 * rough + 0.7 * step(0.05, 0.5, wet) * (1 - film);
     const slowPole = pole(0.018, rate);
     const fastPole = lowpass(420, rate);
     const scrapePole = lowpass(6000, rate);
@@ -159,8 +188,12 @@ export class Squeal implements Voice<SquealParams> {
       const want = slip * 1.55 - 0.52 + (0.42 + tear) * joint + 0.13 * shove * (1 - 0.6 * slip)
         + ragged * slow * 2.2;
       const sliding = want <= 0 ? 0 : want >= 1 ? 1 : want;
-      const v = speed * sliding * (1 + ragged * 0.6 * fast);
-      const force = press * (1 + ragged * (0.9 * fast + 0.7 * slow)) * (sliding > 0.12 ? 1 : 0.2 + sliding * 6.67);
+      const swims = soaked > 0 ? puddle(lap, soaked) : 0;
+      // Whatever hangs on the pulley has slowed down while the belt swam, so the two are further apart when it grabs.
+      const grabs = soaked > 0 ? soaked * (1 - swims) * yelp(lap, soaked) : 0;
+      const v = speed * sliding * (1 + ragged * 0.6 * fast) * (1 + 1.1 * grabs);
+      const force = press * (1 + ragged * (0.9 * fast + 0.7 * slow)) * (sliding > 0.12 ? 1 : 0.2 + sliding * 6.67)
+        * (1 - 0.96 * swims) * (1 + 0.9 * grabs);
 
       let moving = 0;
       for (let half = 0; half < 2; half++) {
@@ -184,7 +217,7 @@ export class Squeal implements Voice<SquealParams> {
         x[2] = x[2]! + u[2]!;
         moving += u[0]! + 1.5 * u[1]! + 0.4 * u[2]!;
       }
-      const rasp = scrape * rubbing * (0.03 + 0.06 * rough + 0.16 * wet);
+      const rasp = scrape * rubbing * (0.03 + 0.06 * rough + 0.16 * wet) * (1 + 1.5 * swims);
       drive[i] = moving * 0.5 + rasp;
       loud += moving * moving;
     }

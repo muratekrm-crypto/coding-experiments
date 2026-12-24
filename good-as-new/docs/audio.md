@@ -77,7 +77,7 @@ An idling engine at the open bonnet is the yardstick: **-24 to -20 LUFS**. Floor
 - **`load`** is how full the cylinders are, 0 to 1. The pedal alone fills them too; whichever asks for more wins. Speed always comes from outside.
 - **`gap` is as wide as it is now.** Iron grows when hot and closes it, but that is the simulation's business.
 - **Nothing is a recording or a loop.** Valves let gas into pipes of real length, pistons knock when the pressure turns, the belt sticks and slips. Characters are tables of measures in `engine-characters.ts`; copy one and change lengths first, loudness last.
-- **Squeal:** `slip` 0.2 chirps once per round of the belt, 1 screams. `wet` up to 0.6 is louder and ragged, 1 drowns it.
+- **Squeal:** `slip` 0.2 chirps once per round of the belt, 1 screams. `wet` up to 0.6 lets it swim on two stretches of the belt and grab with a yelp behind each, so it stutters in time with the belt, 5 dB louder; 1 drowns it.
 - **Metal:** rocker cover and block are castings (`engine-casting.ts`). Each cylinder strikes them at its own place and so in its own mixture of tones; cylinder 4 is duller, against the bulkhead. Tones get flatter with heat and wander a little.
 - **Known gaps against a real one:** the metal rings in twenty-five tones where iron has hundreds. From 1,500 on, the limp lives below 1,000 Hz; above that, valves and chain cover it. `american` limps less sharply at the bonnet than the others.
 

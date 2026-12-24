@@ -12,6 +12,8 @@ import type { System } from './system.ts';
 
 /** Joules in a litre of petrol. */
 const LITRE = 32e6;
+/** Seconds in which a belt at idle throws off two thirds of what has been poured over it. */
+const FLUNG = 12;
 
 /** Petrol from the tank to the carburettor. */
 export const fuel: System = {
@@ -46,11 +48,16 @@ export const wetness: System = {
     splash(run, spec.cooling.cap, (live.vents * dt) / 60);
     const warm = Math.max(0, car.heat.engine - 30) / 20;
     const dries = Math.exp((-dt * blown * (1 + warm)) / 1500);
+    // A belt that goes round throws off what has been poured over it.
+    const flung = Math.exp((-dt * live.mean.rpm * (1 - live.slip)) / (850 * FLUNG));
+    const belt = slotSpec(run, spec.belt.slot).region;
     for (const { id, below, exposed } of plan.regions) {
       const at = car.grime[id]!;
       if (at.wet <= 0 && falls <= 0) continue;
       const rains = falls * exposed;
-      const wet = at.wet * dries;
+      const dry = at.wet * dries;
+      // Rain finds its way back to it, and so it never gets drier than that.
+      const wet = id === belt && dry > rains ? rains + (dry - rains) * flung : dry;
       at.wet = clamp(rains > wet ? toward(wet, rains, dt, 240) : wet < 0.003 ? 0 : wet);
       if (below !== null && at.wet > 0.35) {
         const runs = (at.wet - 0.35) * (1 - Math.exp(-dt / 60)) * 0.6;

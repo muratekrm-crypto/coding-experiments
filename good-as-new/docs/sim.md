@@ -99,7 +99,7 @@ After turning one: `npm run check`, then read `node tools/sim/fairness.ts` (caus
 - Things that don't belong (`car.strangers`) lie on the `shelf` of a region, with their place and speed saved. An `edge` leads somewhere; what `turns` beside it may get hold of them. `tool.lay` puts down what a mechanic holds; whatever is still there when the car leaves goes with it.
 - On the loop every bump is worked out. In `ageCar` the same surfaces are averages (`jolts`): they shake patches, bolts and hangers, and tip things over edges by chance.
 - `car.lean` says where something one adjusts stands while a hand still moves it, for nothing and unwritten, so that a running engine sounds like it. As long as it is `held` it needs no bolts to stay there; let go of, `stays()` in `run.ts` says whether its bolts keep it. `part.adjust` says what was done in the end.
-- A finger (`car.finger`) stops a tin or a pipe as long as it is there. Soapy water dries within the minute.
+- A finger (`car.finger`) stops a tin or a pipe as long as it is there. Soapy water dries within the minute. A belt that goes round throws off what was poured over it (`FLUNG`, two thirds in 12 s at idle), rain finds its way back to it.
 - Suction holds a patch on, so the vacuum pipe asks less of tape than a hose does. Something stiff in place of a hanger hums in the floor and cracks the manifold joint.
 - `Signals` holds more than the contract asks: `engine`, `belt`, `wheels`, `sparks`, `smells`, `lamps.head`, and `hz` on every noise.
 - `observe` changes nothing. The command `car.test` also leaves behind what the test would (a wet belt, a clamp that sits better) and takes its minutes. An engine that runs lives through these minutes as well, and not one more: a test that stopped early took less time.

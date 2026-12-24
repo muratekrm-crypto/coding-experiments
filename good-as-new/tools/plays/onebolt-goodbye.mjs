@@ -74,6 +74,13 @@ export default async ({ page, gan, state, step, moveTo, click, key, shot, expect
   const second = await state();
   expect(second.nth === 1 && second.plate !== first.plate && second.minute > first.minute && second.bonnet === 1, `another one: ${JSON.stringify(second)}`);
   await shot('2-second');
+  // Somebody shuts the window at once, and comes back: it stands under the title, and it goes on with it.
+  await reload();
+  await step(0.5);
+  expect((await state()).nth === 1, `the same car under the title: ${JSON.stringify(await state())}`);
+  await choose('Continue');
+  await uncovered();
+  expect((await state()).plate === second.plate, 'and in the game');
   await gan('send', { bonnet: 'down' });
   await down();
   const went = await goes('3-as-it-came');

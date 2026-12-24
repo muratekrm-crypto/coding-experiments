@@ -42,7 +42,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The mist before the door (`MIST` in `src/world/scenes/onebolt.ts`) is there because the fronts across are simple; take it out with the real street | 1.14 |
 | On `low` the first build draws up to 612,000 triangles, 350,000 are allowed | 1.13, 1.30 |
 | The second strict critic (24 December): every car has the same chassis number, the same rust spots, and the same rag, stain, dish and bottle in the same place. A second car of the same model has to have had another life | 1.17 (dirt and rust by seed), 2.21 (numbers and plates) |
-| The same critic: water on the belt makes no difference one would bet on. It is 24 % louder and up to a fifth lower, but it goes on evenly; a wet belt slips in bursts, and dries while one listens | the next audio task, with `src/audio/dsp/squeal.ts` |
 | The same critic: the steering wheel is lumpy and its hub is angular | 1.05 |
 | The same critic: the mallet on the board can't be taken, though the radio next to it plays | 1.09 |
 | The same critic: an engine screams for a minute and the old man only looks. After half a minute with nobody at work he has to say something about it | 1.12, 1.30a |

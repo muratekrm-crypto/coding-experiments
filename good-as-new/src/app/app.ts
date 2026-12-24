@@ -346,6 +346,8 @@ export class App {
 
   #play(): void {
     this.#playing = true;
+    // At once: whoever closes the window before anything is saved finds this car under the title again.
+    this.#settings.write('car', this.picture!.scene.nth);
     // Not before one stands upright in one's shop.
     this.#photo.forget();
     this.#plain = false;
