@@ -106,7 +106,7 @@ Every way of testing is a pure function `observe(run, test) → Observation` (ty
 - three.js on WebGL 2. One **set material** draws nearly everything: a texture array of about 32 craft materials (normal, roughness, height) tinted from one palette texture, so a whole room can be a few draw calls. Separate small materials only for glass, liquid, smoke, decals and light shafts.
 - **Light:** the still set has baked light *components* (sky through the door, sun bounce, tubes, stove, street lamps), mixed live by time and weather. Moving things use baked probes from the same components. The sun and the hand lamp are real-time with shadows. Small reflection cubes per place.
 - **Steps:** people, animals and smoke update their pose 12 times a second; hands, tools, parts and vehicles every frame.
-- **Quality:** low / medium / high plus automatic resolution. Budgets in design section 15, checked by `tools/budget.mjs`.
+- **Quality:** low / medium / high. Automatic takes away pixels first and then goes down a quality by itself (`docs/rendering.md`, "Keeping pace"). Budgets in design section 15, checked by `tools/budget.mjs`.
 
 ## 6. Sound
 

@@ -65,6 +65,8 @@
 | 0.13 | 3 | The sound of hands | done |
 | 0.14 | 2 | Listening room: every sound on one page | done |
 | 0.15 | 3 | The complaints box: a note to the maker that says by itself how the game ran | doing |
+| 0.16 | lead | The first picture no longer freezes the page | done |
+| 0.17 | lead | The game finds its own pace on a slow computer | done |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 
@@ -91,6 +93,12 @@
 **0.13 The sound of hands.** Struck and rubbed things, bolt events. *Owns:* `src/audio/dsp/{hit,rub}*.ts`, `src/audio/foley.ts`. *Needs:* 0.06. *Check:* spectra by size and metal; no two alike; creak climbs with torque.
 
 **0.14 Listening room.** Nobody here can hear the game, its owner can: one page beside the game with every sound, what it should be, and notes to copy. *Owns:* `listen.html`, `src/listen/`, `src/content/listen.ts`. *Needs:* 1.21, 1.22, 1.23, 1.24. *Check:* every button makes a sound with a level in range; notes survive a reload; works in the published frame.
+
+**0.15 Complaints box.** *Brief:* `docs/tasks/0.15.md`.
+
+**0.16 First picture.** All programs are translated side by side behind the loading paper. *Owns:* `Stage.prepare`. *Needs:* 0.05. *Check:* no pause above 50 ms while the title loads, with a driver that can do it.
+
+**0.17 Pace.** Fewer pixels, and if that isn't enough a simpler picture, by itself, at a moment nobody minds, and remembered. *Owns:* `src/world/render/pace.ts`, `src/app/computer.ts`. *Needs:* 0.11, 0.16. *Check:* a dozen simulated computers in `tests/render/pace.test.ts`; the built game in real time on this machine, which has no graphics card, goes down to the simplest picture by itself, keeps working and says why it is slow.
 
 **0.11 One-bolt build.** *Owns:* `src/app/`, `src/main.ts`. *Needs:* all above. *Check:* from page load with real input: start the engine, hear (measured) and see the squeal, tighten, squeal gone, overtighten possible. Published.
 
