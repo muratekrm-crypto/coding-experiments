@@ -204,6 +204,8 @@
 **1.25e** What people say agrees with what one sees, hears and feels. *Owns:* `src/sim/people/`, `src/sim/job/`, `src/sim/day/`. *Check:* sixteen causes, thirty seeds: whatever a customer reports is there for whoever looks for it; the balance stays.
 **1.31c** The text version says nothing that isn't so, and knows petrol. *Owns:* `tools/shop/`. *Check:* two lived weeks replayed, fewer than one line in a hundred missed.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
+**1.31** Eight strangers, two visits each, in the real build: all sixteen troubles of week 1. *Check:* fourteen right in the first round, the rest after one change; no second answer that can be defended.
+**1.32** Critic, newcomer, somebody muted, somebody blind, somebody who streams; what earlier critics called serious is looked at first by the lead. *Check:* a round in which nobody names anything serious.
 
 ---
 
