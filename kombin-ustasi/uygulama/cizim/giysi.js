@@ -1,5 +1,5 @@
 // giysi.js — gerçek ışıklı çekimleri seçilen renk, desen ve kumaşla birleştirir.
-// Her model için giysi/<ad>.webp: ışık, parlaklık, siluet ve bölge katmanları; giysi/<ad>.u.webp: kumaş üzerindeki santimetre koordinatı.
+// Her model için giysi/<ad>.webp: ışık, parlaklık, siluet ve bölge katmanları; giysi/<ad>.u.webp: kumaş üzerindeki santimetre koordinatı (MODEL[ad].u bir adsa o modelinki kullanılır).
 // Takı, gözlük, babet ve çizmeler türüne göre tek dosyadadır: MODEL[ad].pk = [dosya, üst kenar, en, boy].
 const Giysi = (() => {
   const DIZIN = 'giysi/', LSB = .03, TUR = 4096 * LSB;
@@ -28,7 +28,7 @@ const Giysi = (() => {
   // yarım boy kumaş koordinatı, yalnız desen ya da doku boyanacaksa alınır. 12 bitlik iki sayı; hangi turda olduğu pikselin yerinden anlaşılır
   function koordinat(ad) {
     if (kordepo.has(ad)) { const v = kordepo.get(ad); kordepo.delete(ad); kordepo.set(ad, v); return v; }
-    const M = MODEL[ad], v = resim(DIZIN + ad + '.u.webp').then(g => {
+    const M = MODEL[ad], v = resim(DIZIN + (M.u === 1 ? ad : M.u) + '.u.webp').then(g => {
       const Q = piksel(g), w = Q.width, h = Q.height, U = new Float32Array(w * h), V = new Float32Array(w * h);
       for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
         const a = Q.data[i * 4], b = Q.data[i * 4 + 1], c = Q.data[i * 4 + 2], X = M.x + (2 * x + 1) / M.px, Z = M.z - (2 * y + 1) / M.px;

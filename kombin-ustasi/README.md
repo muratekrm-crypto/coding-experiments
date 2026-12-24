@@ -7,7 +7,7 @@ Kıyafetlerini ve saatlerini bir kez sayarsın, sonra "kombin yap: şık" demen 
 
 ## Uygulama
 
-- **Fotoğrafsız ekleme:** 73 kıyafet, ayakkabı ve aksesuar türü vardır (kazak, hoodie, sweatshirt, gömlek, kot…). Türünü bul; modelini, rengini, desenini, desen stilini ve kumaşını seç, dolabına as. 264 model, 56 desen stili vardır. İsteyen yazarak, sesle ya da fotoğrafla da ekler.
+- **Fotoğrafsız ekleme:** 73 kıyafet, ayakkabı ve aksesuar türü vardır (kazak, hoodie, sweatshirt, gömlek, kot…). Türünü bul; modelini, rengini, desenini, desen stilini ve kumaşını seç, dolabına as. 267 model, 56 desen stili vardır. İsteyen yazarak, sesle ya da fotoğrafla da ekler.
 - **Saatler:** 59 bilinen model hazırdır; kasa, kadran, bezel ve kayış seçilerek başka saat de kurulur. Akrep ve yelkovan o anki zamanı gösterir.
 - **Kombin:** "Karıştır" dolaptan anında kombin kurar. "Kombin yap" aynı işi Claude'a, seçilen stile ve havaya göre yaptırır. Dolap boşken ya da eksikken örnek kombin ve fikirler çizilir.
 - **Takvim:** ne giydiğin ve ne giyeceğin gün gün durur.
@@ -33,7 +33,7 @@ Resimler hazır fotoğraf değildir. `giysi/` içindeki katmanlar ışığı ve 
 sayfada, seçime göre boyanır.
 
 Kendi artifact'inde yayımlarken klasördeki bütün dosyaları aynı yollarla koy (bir sürümde en çok 512 dosya
-olabiliyor, burada 494 var) ve şu yetenekleri tanımla:
+olabiliyor, burada 497 var) ve şu yetenekleri tanımla:
 
 ```json
 {"db": {}, "user": {}, "sample": {"images": true, "webSearch": true}, "assets": {}, "ui": {"claims": "all"}, "dictation": {}, "downloads": {}}
