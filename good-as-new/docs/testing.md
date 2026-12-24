@@ -78,6 +78,19 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 `GAN_E2E=1 npm test` also runs the tools' own browser tests, about a minute and a half.
 
+## Sitting down at the game
+
+Whoever has never seen the game plays it by hand, looks at pictures and decides what to do next: strangers, critics, the lead.
+
+```sh
+node tools/sit.mjs /tmp/mine open --dist dist          # opens the build and shows the first picture
+node tools/sit.mjs /tmp/mine "to 640 360; click; wait 2; look title; key w 1.5"
+node tools/sit.mjs /tmp/mine "press; by -40 0 in 0.5; release; strip 8 0.1; hear"
+node tools/sit.mjs /tmp/mine close
+```
+
+Every line is real mouse and keyboard input, and a picture comes back. Between two lines the game stands still, and the browser with it, so somebody who thinks costs nothing. A line doesn't wait for a render slot: one of the two that are taken stands still for those seconds. `sit.txt` in the folder holds everything that was typed and shown. If a crash ever leaves a program standing still (`ps` shows `T`), `kill -CONT` it.
+
 ## The listening room
 
 `listen.html` plays every sound of the game by itself, in Turkish and English, for whoever can hear: ill against healthy, marks, and notes to copy (`npm run dev`, then `/listen.html`; it is also in the build). Its words are in `src/content/listen.ts`, what makes each tape sound is in `src/listen/`; a tape without a source doesn't compile. `node tools/play.mjs tools/plays/listen.play.mjs` presses every button with a real mouse and measures each of them at the loudspeakers, about ten minutes; `--query only=hands` takes one shelf. A new voice in the game needs a tape here.

@@ -10,14 +10,19 @@
  *
  * `RENDER_FIRST=1` stands in front of everybody who only waits. It is for the one job others are
  * waiting for, and the lead says whose that is.
+ *
+ * Whoever plays by hand can't wait ten minutes for every step. `borrowSlot` lets one of the two stand
+ * still for those seconds, so there are still never more than two at work.
  */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { holdStill, offspring } from './still.mjs';
 
 export const SLOTS = 2;
+const PLACE = process.env.GAN_LOCK_DIR || '/tmp/gan-render-lock';
 const POLL_MS = 250;
 const SAY_EVERY_MS = 15_000;
 
@@ -65,7 +70,7 @@ function living(dir) {
  * a higher one, so nobody can push in front of a process that already renders. Whoever may go first
  * takes the number of the last one that renders and a letter behind it: after those two, before the rest.
  */
-function draw(dir, what, first) {
+function draw(dir, what, first, slots) {
   const owner = JSON.stringify({ pid: process.pid, start: startOf(process.pid), what, where: process.cwd(), since: Date.now() });
   const mark = `${process.pid}-${randomBytes(4).toString('hex')}.ticket`;
   const put = (name) => {
@@ -75,7 +80,7 @@ function draw(dir, what, first) {
     renameSync(draft, join(dir, name));
     return name;
   };
-  const inside = first ? living(dir)[SLOTS - 1] : undefined;
+  const inside = first ? living(dir)[slots - 1] : undefined;
   if (inside !== undefined) return put(`${inside.name.slice(0, 9)}z-${mark}`);
   for (;;) {
     const highest = Number.parseInt(living(dir).at(-1)?.name ?? '0', 10);
@@ -85,36 +90,66 @@ function draw(dir, what, first) {
   }
 }
 
-/** Waits for a free slot. Returns the function that gives it back; leaving the process does as well. */
-export async function takeSlot(what, dir = process.env.GAN_LOCK_DIR || '/tmp/gan-render-lock') {
-  mkdirSync(dir, { recursive: true });
-  const mine = draw(dir, what, process.env.RENDER_FIRST === '1');
-  const release = () => {
-    rmSync(join(dir, mine), { force: true });
-    process.off('exit', release);
-  };
-  process.on('exit', release);
-  // Without a handler these end the process without the `exit` event.
-  for (const [signal, number] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) {
-    process.once(signal, () => process.exit(128 + number));
+/** What has to be put right when the process ends, however it ends. */
+const loose = new Set();
+let listening = false;
+
+/** Runs `undo` when it is called or when the process ends, once. */
+function untilTheEnd(undo) {
+  if (!listening) {
+    listening = true;
+    process.on('exit', () => { for (const one of [...loose].reverse()) one(); });
+    // Without a handler these end the process without the `exit` event.
+    for (const [signal, number] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) {
+      process.once(signal, () => process.exit(128 + number));
+    }
   }
+  const once = () => {
+    if (loose.delete(once)) undo();
+  };
+  loose.add(once);
+  return once;
+}
+
+/** Waits for a free slot. Returns the function that gives it back; leaving the process does as well. */
+export async function takeSlot(what, dir = PLACE, slots = SLOTS) {
+  mkdirSync(dir, { recursive: true });
+  const mine = draw(dir, what, process.env.RENDER_FIRST === '1', slots);
+  const release = untilTheEnd(() => rmSync(join(dir, mine), { force: true }));
 
   const began = Date.now();
   let said = -Infinity;
   for (;;) {
     const ahead = living(dir).filter(({ name }) => name < mine);
-    if (ahead.length < SLOTS) break;
+    if (ahead.length < slots) break;
     if (Date.now() - said >= SAY_EVERY_MS) {
       said = Date.now();
-      const holders = ahead.slice(0, SLOTS)
+      const holders = ahead.slice(0, slots)
         .map(({ pid, what: doing, since }) => `${pid} (${doing}, ${Math.round((Date.now() - since) / 1000)} s)`);
-      const queue = ahead.length > SLOTS ? `, ${ahead.length - SLOTS} more before me` : '';
+      const queue = ahead.length > slots ? `, ${ahead.length - slots} more before me` : '';
       console.error(`Waiting ${Math.round((Date.now() - began) / 1000)} s for a render slot, taken by ${holders.join(' and ')}${queue}`);
     }
     await sleep(POLL_MS);
   }
   if (said > 0) console.error(`Got a render slot after ${Math.round((Date.now() - began) / 1000)} s`);
   return release;
+}
+
+/**
+ * A slot for a few seconds, at once. If both are taken, whoever got theirs last stands still until this
+ * one is given back. One at a time borrows, or two of them would lean on the same.
+ */
+export async function borrowSlot(what, dir = PLACE) {
+  const turn = await takeSlot(what, join(dir, 'borrowers'), 1);
+  const mine = draw(dir, what, true, SLOTS);
+  const release = untilTheEnd(() => rmSync(join(dir, mine), { force: true }));
+  const ahead = living(dir).filter(({ name }) => name < mine);
+  const goOn = ahead.length < SLOTS ? () => {} : untilTheEnd(holdStill([ahead[SLOTS - 1].pid, ...offspring(ahead[SLOTS - 1].pid)]));
+  return () => {
+    goOn();
+    release();
+    turn();
+  };
 }
 
 const started = process.argv[1];

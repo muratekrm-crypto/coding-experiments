@@ -203,5 +203,5 @@ export function makePlayer(session, { out, options }) {
     await frame(1, 0);
   }
 
-  return { helpers, begin, checks: () => checks, played: () => played };
+  return { helpers, begin, checks: () => checks, played: () => played, at: () => hand };
 }

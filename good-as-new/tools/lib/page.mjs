@@ -3,12 +3,16 @@ import { UsageError } from './args.mjs';
 import { openBrowser } from './browser.mjs';
 import { takeSlot } from './lock.mjs';
 import { serve } from './serve.mjs';
+import { holdStill, offspring } from './still.mjs';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Takes what `pageOptions` returns. */
-export async function openPage({ page: path, query, dist, size, scale, full, lock, timeout }, tool) {
-  const release = await takeSlot(`${tool} ${path}${query ? `?${query}` : ''}`);
+/** Takes what `pageOptions` returns. `slot` is how it comes to its place among those who draw. */
+export async function openPage({ page: path, query, dist, size, scale, full, lock, timeout }, tool, slot = takeSlot) {
+  const name = `${tool} ${path}${query ? `?${query}` : ''}`;
+  let release = await slot(name);
+  /** Lets the browser go on after a rest. */
+  let goOn = null;
   const server = await serve({ dist });
   const { page, problems, leave, close } = await openBrowser({ size, scale, full, lock, server });
 
@@ -92,7 +96,22 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
       if (!session.drawing) await session.gan('draw', false);
     },
 
+    /**
+     * For a page that waits for somebody to say what comes next: gives the slot back, and the browser
+     * stands still. Nothing else of the session works before `wake` has come back.
+     */
+    rest() {
+      goOn = holdStill(offspring(process.pid));
+      release();
+    },
+    async wake() {
+      release = await slot(name);
+      goOn();
+      goOn = null;
+    },
+
     async close() {
+      goOn?.();
       // An error in the last frame still needs a moment to arrive here.
       if (!page.isClosed()) await sleep(50);
       await close();
