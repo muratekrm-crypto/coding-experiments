@@ -33,14 +33,31 @@ interface Needle {
   speed: number;
 }
 
-/** Nodes that light up, by what makes them do so. */
-const LIT = { charge: 'charge', oil: 'oil', hand: 'hand', head: 'head', tail: 'head' } as const;
+/** What only whoever sits at the wheel can say. The simulation knows nothing of it. */
+export type Said = 'brake' | 'turn_l' | 'turn_r' | 'taxi';
+/**
+ * Nodes that light up: how bright they get, and by which lamp of the signals or by whose word. A name
+ * may go on with the side it is on: `glow:head_l`, `glow:turn_rl`.
+ */
+const LIT = {
+  charge: { by: ['charge'], power: 4 }, oil: { by: ['oil'], power: 4 }, hand: { by: ['hand'], power: 4 },
+  head: { by: ['head'], power: 9 }, tail: { by: ['head'], power: 2.2 }, plate: { by: ['head'], power: 2 },
+  brake: { by: ['brake'], power: 5 }, taxi: { by: ['taxi'], power: 2.5 },
+  turn_l: { by: ['turn_l'], power: 5 }, turn_r: { by: ['turn_r'], power: 5 },
+  /** The green one on the board, for both sides. */
+  turn: { by: ['turn_l', 'turn_r'], power: 4 },
+} as const satisfies Readonly<Record<string, { by: readonly (keyof Signals['lamps'] | Said)[]; power: number }>>;
+type Light = keyof typeof LIT;
+
+/** `turn_fl` and `turn_rl` go together, and so do both headlamps. */
+function lightOf(name: string): Light | null {
+  const plain = name.replace(/^turn_[fr]([lr])$/, 'turn_$1').replace(/^(head|tail|brake)_[lr]$/, '$1');
+  return plain in LIT ? (plain as Light) : null;
+}
 
 interface Lamp {
-  what: keyof typeof LIT;
+  what: Light;
   mesh: Mesh<BufferGeometry, SceneMaterial>;
-  /** How bright it gets. */
-  power: number;
   /** The part it sits in, if somebody can take that out. */
   slot: string | null;
   now: number;
@@ -49,6 +66,7 @@ interface Lamp {
 export class Gauges {
   readonly #needles: Needle[] = [];
   readonly #lamps: Lamp[] = [];
+  readonly #said: Record<Said, number> = { brake: 0, turn_l: 0, turn_r: 0, taxi: 0 };
   /** Needles and warning lamps that the models don't have. */
   readonly missing: string[] = ['glow:charge', 'glow:oil', 'glow:hand'];
 
@@ -62,26 +80,35 @@ export class Gauges {
       const { axis = [0, 0, 1], ends = [-45, 45] } = node.userData as { axis?: readonly [number, number, number]; ends?: readonly [number, number] };
       this.#needles.push({ dial, node, rest: node.quaternion.clone(), axis: new Vector3(...axis), ends, at: 0, speed: 0 });
     }
-    // Until a model brings bulbs along, a small round of light stands for each.
-    for (const [slot, what, colour, r, z, power] of [
-      ['lamp_fl', 'head', 'glow_warm', 0.07, -0.006, 9], ['lamp_fr', 'head', 'glow_warm', 0.07, -0.006, 9],
-      ['lamp_rl', 'tail', 'glow_red', 0.03, 0.021, 2.2], ['lamp_rr', 'tail', 'glow_red', 0.03, 0.021, 2.2],
+    // Where a model brings no bulbs along, a small round of light stands for each.
+    for (const [slot, what, colour, r, z] of [
+      ['lamp_fl', 'head', 'glow_warm', 0.07, -0.006], ['lamp_fr', 'head', 'glow_warm', 0.07, -0.006],
+      ['lamp_rl', 'tail', 'glow_red', 0.03, 0.021], ['lamp_rr', 'tail', 'glow_red', 0.03, 0.021],
     ] as const) {
       const node = rig.node(`slot:${slot}`);
-      if (node === null) continue;
+      if (node === null || glows(node, what)) continue;
       const mesh = new Mesh(disc(r, z, colour), materials.set({ glow: 0 }));
       node.add(mesh);
-      this.#light({ what, mesh, power, slot, now: 0 });
+      this.#light({ what, mesh, slot, now: 0 });
     }
   }
 
-  /** Nodes of a model that glow by themselves: `glow:charge`, `glow:oil`, `glow:hand`. */
-  adopt(what: string, mesh: Mesh<BufferGeometry, SceneMaterial>, material: SceneMaterial): void {
-    if (!(what in LIT)) return;
+  /** A node of a model that glows by itself, by its name behind `glow:`. False if nobody knows what it is for. */
+  adopt(name: string, mesh: Mesh<BufferGeometry, SceneMaterial>, material: SceneMaterial): boolean {
+    const what = lightOf(name);
+    if (what === null) return false;
     mesh.material = material;
-    const known = this.missing.indexOf(`glow:${what}`);
+    const known = this.missing.indexOf(`glow:${name}`);
     if (known >= 0) this.missing.splice(known, 1);
-    this.#light({ what: what as keyof typeof LIT, mesh, power: 4, slot: null, now: 0 });
+    let above: Object3D | null = mesh.parent;
+    while (above !== null && !above.name.startsWith('slot:')) above = above.parent;
+    this.#light({ what, mesh, slot: above?.name.slice('slot:'.length) ?? null, now: 0 });
+    return true;
+  }
+
+  /** The foot on the brake, an indicator that is on just now, the sign on the roof: 0 dark, 1 bright. */
+  say(what: Said, much: number): void {
+    this.#said[what] = much;
   }
 
   #light(lamp: Lamp): void {
@@ -95,9 +122,9 @@ export class Gauges {
     return this.#lamps;
   }
 
-  /** How bright the lamp in a slot is right now, 0 to 1. */
+  /** How bright the headlamp or tail lamp in a slot is right now, 0 to 1. */
   lit(slot: string): number {
-    for (const one of this.#lamps) if (one.slot === slot && one.mesh.visible) return one.now;
+    for (const one of this.#lamps) if (one.slot === slot && (one.what === 'head' || one.what === 'tail') && one.mesh.visible) return one.now;
     return 0;
   }
 
@@ -120,11 +147,13 @@ export class Gauges {
       one.node.quaternion.copy(one.rest).multiply(turn.setFromAxisAngle(one.axis, angle));
     }
     for (const one of this.#lamps) {
-      const goal = lamps[LIT[one.what]];
+      const { by, power } = LIT[one.what];
+      let goal = 0;
+      for (const what of by) goal = Math.max(goal, what in lamps ? lamps[what as keyof typeof lamps] : this.#said[what as Said]);
       one.now = fresh ? goal : ease(one.now, goal, dt, goal > one.now ? 0.05 : 0.09);
       one.mesh.visible = one.now > 0.01;
       // A wire that glows a little less gives much less light.
-      if (one.mesh.visible) one.mesh.material.glow = one.power * one.now ** 1.8;
+      if (one.mesh.visible) one.mesh.material.glow = power * one.now ** 1.8;
     }
   }
 
@@ -137,6 +166,13 @@ export class Gauges {
   }
 }
 const turn = new Quaternion();
+
+/** Whether a model brings a light of its own for this lamp. */
+function glows(slot: Object3D, what: Light): boolean {
+  let found = false;
+  slot.traverse(({ name }) => { if (name.startsWith('glow:') && lightOf(name.slice('glow:'.length)) === what) found = true; });
+  return found;
+}
 
 /** A round, slightly domed piece of light that looks along Z. */
 function disc(r: number, z: number, colour: ColourName): BufferGeometry {

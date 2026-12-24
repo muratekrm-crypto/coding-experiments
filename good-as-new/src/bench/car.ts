@@ -15,6 +15,7 @@ import type { Act, BoltId, CarRun, CarState, Game, SlotId } from '../sim/index.t
 import { installTestApi, provide, testing, whenReady } from '../test/api.ts';
 import type { FreeCam } from '../test/api.ts';
 import { counters, onScreen } from '../test/three.ts';
+import type { Said } from '../world/car/gauges.ts';
 import { CarView, loadCar } from '../world/car/view.ts';
 import type { Emission, Load } from '../world/car/view.ts';
 import { QUALITIES } from '../world/render/quality.ts';
@@ -75,6 +76,8 @@ interface Orders {
   door?: [string, number];
   load?: [string, Load | null];
   lights?: boolean;
+  /** What only whoever drives can say: `['brake', 1]`. */
+  say?: [Said, number][];
   /** The wandering lamp under the bonnet, also by day. */
   lamp?: boolean;
   /** A hand on a part, −1 to 1. */
@@ -236,7 +239,8 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
   corner.sabri.visible = false;
   corner.hand.visible = false;
   const began = performance.now();
-  const view = new CarView(stage, cars.cars.keklik as NonNullable<typeof cars.cars.keklik>, await loadCar(corner.models, 'keklik'));
+  const wears = new URLSearchParams(window.location.search).getAll('wears');
+  const view = new CarView(stage, cars.cars.keklik as NonNullable<typeof cars.cars.keklik>, await loadCar(corner.models, 'keklik'), { wears });
   const building = performance.now() - began;
   const wool = new Wool(stage);
   let patient = new Patient(3, null, 62_000);
@@ -365,6 +369,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
       stage.lamp.on = o.lamp || lit === 'evening';
       stage.blink();
     }
+    for (const [what, much] of o.say ?? []) view.light(what, much);
     if (o.rock !== undefined) view.rock(...o.rock);
     if (o.rpm !== undefined) {
       patient.hold(o.rpm);

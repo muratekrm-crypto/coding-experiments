@@ -67,3 +67,36 @@ test('a warning lamp glows when the signals say so, and what a model lacks is na
   show({}, 0, true, { lamps: { ...still.lamps, oil: 0 } });
   assert.equal(mesh.visible, false);
 });
+
+test('the lamps of the body follow the switch, the pedal and the stalk, each its own', () => {
+  const { gauges, show } = board();
+  const names = ['head_l', 'head_r', 'tail_l', 'tail_r', 'plate', 'brake_l', 'brake_r', 'turn_fl', 'turn_rl', 'turn_fr', 'turn_rr', 'turn', 'taxi'];
+  const meshes = new Map(names.map((name) => {
+    const [slot, material] = [new Object3D(), { glow: 0 } as SceneMaterial];
+    const mesh = new Mesh(new BufferGeometry(), material);
+    slot.name = `slot:lamp_${name}`;
+    slot.add(mesh);
+    assert.ok(gauges.adopt(name, mesh, material), `${name} is no lamp`);
+    return [name, mesh];
+  }));
+  assert.equal(gauges.adopt('disco', new Mesh(new BufferGeometry(), { glow: 0 } as SceneMaterial), { glow: 0 } as SceneMaterial), false);
+  const lit = (lamps: Partial<Signals['lamps']> = {}): string[] => {
+    show({}, 0, true, { lamps: { ...still.lamps, ...lamps } });
+    return names.filter((name) => meshes.get(name)!.visible);
+  };
+  assert.deepEqual(lit(), []);
+  assert.deepEqual(lit({ head: 1 }), ['head_l', 'head_r', 'tail_l', 'tail_r', 'plate']);
+  assert.equal(gauges.lit('lamp_head_l'), 1);
+  gauges.say('brake', 1);
+  assert.deepEqual(lit(), ['brake_l', 'brake_r']);
+  assert.equal(gauges.lit('lamp_brake_l'), 0, 'a brake light is no beam');
+  gauges.say('brake', 0);
+  gauges.say('turn_l', 1);
+  assert.deepEqual(lit(), ['turn_fl', 'turn_rl', 'turn']);
+  gauges.say('turn_l', 0);
+  gauges.say('turn_r', 1);
+  assert.deepEqual(lit(), ['turn_fr', 'turn_rr', 'turn']);
+  gauges.say('turn_r', 0);
+  gauges.say('taxi', 1);
+  assert.deepEqual(lit(), ['taxi']);
+});

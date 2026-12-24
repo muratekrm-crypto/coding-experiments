@@ -88,8 +88,8 @@ const passers: readonly Passer[] = [
 
 export const town: Town = {
   cars: {
-    cream: { model: 'keklik', owner: 'hayri', colour: 'cream', plate: plate('AB', '210'), odo: 38_000, worn: 'worn: cream' },
-    taxi: { model: 'keklik', owner: 'fikret', colour: 'yellow', plate: plate('T', '0077'), odo: 86_000, worn: 'worn: taxi' },
+    cream: { model: 'keklik', owner: 'hayri', colour: 'cream', plate: plate('AB', '210'), odo: 38_000, worn: 'worn: cream', wears: ['hayri'] },
+    taxi: { model: 'keklik', owner: 'fikret', colour: 'yellow', plate: plate('T', '0077'), odo: 86_000, worn: 'worn: taxi', wears: ['taxi'] },
     pickup: { model: 'keklik', owner: 'bayram', colour: 'blue', plate: plate('AR', '355'), odo: 79_000, worn: 'worn: pickup' },
     deluxe: { model: 'keklik', owner: 'perihan', colour: 'dark green', plate: plate('AA', '001'), odo: 29_000 },
     seven: { model: 'keklik', owner: 'rustu', colour: 'white', plate: plate('RE', '007'), odo: 61_000 },

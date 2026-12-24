@@ -72,14 +72,14 @@ function withCopies(mould: Mould): Mould {
 
 /**
  * `without` leaves nodes out of the models, as if nobody had made them yet. `rich` gives every part
- * the coarser copies that the final models will have.
+ * the coarser copies that the final models will have. `wears`: the dress of its owner.
  */
-export function look(without: readonly string[] = [], rich = false): Seen {
+export function look(without: readonly string[] = [], rich = false, wears: readonly string[] = []): Seen {
   const { stage, scene, of } = table();
   const less = (pack: Pack): Pack => (without.length === 0 ? pack : { ...pack, nodes: pack.nodes.map((node) => (without.includes(node.name) ? { ...node, name: `no ${node.name}` } : node)) });
   const [body, bay] = [of(less(packs.body)), of(less(packs.bay))];
   const models: CarModels = rich ? { body: withCopies(body), bay: withCopies(bay) } : { body, bay };
-  const view = new CarView(stage, spec, models);
+  const view = new CarView(stage, spec, models, { wears });
   view.open('bonnet', 1, true);
   return { view, stage, scene };
 }

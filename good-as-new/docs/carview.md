@@ -3,7 +3,7 @@
 `src/world/car/view.ts` draws one car from its state and its signals. It is never told the name of a fault: a sign that isn't in the numbers can't be seen, and a car without signs is a healthy one. Look at `bench/car.html`, where any cause can be brought on.
 
 ```ts
-const view = new CarView(stage, spec, await loadCar(models, 'keklik'));   // joins the scene by itself
+const view = new CarView(stage, spec, await loadCar(models, 'keklik'), { wears: ['taxi'] });   // joins the scene by itself
 view.sync(run.car);                          // arrived or loaded: it stands there as if it had always been like this
 view.react(event);                           // everything `game.drain()` says about this car
 view.update(run.car, signals(run), dt);      // every frame, before `stage.draw`
@@ -61,9 +61,12 @@ What turns is shown as it is up to five turns a second. Beyond that it creeps sl
 
 ## Models
 
-Everything goes by name: `slot:`, `bolt:`, `door:`, `node:`, `needle:` (`temp`, `charge`, `oil`, `fuel`, `speed`; turns round `userData.axis` between `userData.ends`, in degrees), `glow:` (`charge`, `oil`, `hand`), `stay`, `engine`, the pulleys. A name no model has is no error; it stands in `missing`, and the bench page lists it.
+Everything goes by name: `slot:`, `bolt:`, `door:`, `node:`, `needle:` (`temp`, `charge`, `oil`, `fuel`, `speed`; turns round `userData.axis` between `userData.ends`, in degrees), `glow:`, `wear:`, `stay`, `engine`, the pulleys. A name no model has is no error; it stands in `missing`, and the bench page lists it.
 
 - **States.** A slot may have children `is:new`, `is:worn` and `is:broken`. A pack holds every name only once, so add the slot: `is:worn:hose_top`. Worn shows above 0.55 wear or 0.25 damage, broken above 0.25 damage if there is one. Without them a part is painted and bent instead, by `kinds[…].shows`.
+- **Lamps.** A node `glow:<which>` is dark until its number says otherwise, and dim with a tired battery. `charge`, `oil` and `hand` on the board, `head`, `tail` and `plate` outside hang on `signals.lamps` and need nobody. `brake`, `turn_l`, `turn_r` and `taxi` are known only to whoever sits at the wheel: `view.light('brake', 1)`. The side or the corner may follow the name (`glow:head_l`, `glow:turn_rl`), and `glow:turn` on the board blinks with either side. A slot `lamp_fl … lamp_rr` whose model brings no light gets a plain round one.
+- **Dress.** What its owner has put on a car is a node `wear:<whose>`, and on a door that opens `wear:<whose>:door_fl` under that door. It is there only for a car made with `{ wears: ['<whose>'] }` (`wears` in `src/content/town.ts`), and so is a `glow:` in it.
+- **Paint.** `car.colour` is what people say ("grey, once"). `paints.ts` knows what that is in paint; a new word needs a line there, or the car comes in cream, and `tests/car-view/paints.test.ts` says so.
 - **Lumps** in the craft `plaster` on a hose or clamp grow with crust and fur. A cap's ring is whatever is `rubber`.
 - **Hoses, leads and cables** need nothing: their middle line is found from the mesh, and they bend between what they hang on. Close up every side of their skin is drawn as four that bulge out to where the normals say (`rounder.ts`), so twelve sides in the model are twenty-four in the hand. That needs smooth normals all round.
 - **The belt** only says what it looks like cut through (`strap.ts`): its edges, their crafts, how deep it sits. Around the pulleys in `userData.pulleys` it is laid by the view, a ring every 7 mm, so how many corners the model has along the way doesn't matter, and marks at one place of it are lost. The middle of each groove is where the node of its pulley is, and the pulley turns round its own Z.

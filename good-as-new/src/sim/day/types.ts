@@ -88,6 +88,8 @@ export interface TownCar {
   odo: number;
   /** What the years have done to it before anybody brings it to you. */
   worn?: CauseId;
+  /** What its owner has put on it, by the names in the model (`wear:`). Only to be seen. */
+  wears?: readonly string[];
 }
 
 /** Somebody who comes once, with the car they come in. */

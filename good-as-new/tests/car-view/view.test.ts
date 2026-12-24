@@ -247,6 +247,24 @@ test('far away the car is a few calls, and the engine is gone', () => {
   assert.ok(seen.view.triangles > 50_000);
 });
 
+test('a car wears what its owner has put on it, and nothing of anybody else', () => {
+  const triangles = (wears: readonly string[]): number => {
+    const one = look([], false, wears);
+    const { camera } = one.stage;
+    camera.position.set(-3.4, 1.3, 3.6);
+    camera.lookAt(0, 0.7, 0);
+    camera.updateMatrixWorld();
+    one.view.sync(healthy.car);
+    frame(one, healthy, 0);
+    return one.view.triangles;
+  };
+  const plain = triangles([]);
+  const [taxi, hayri] = [triangles(['taxi']), triangles(['hayri'])];
+  assert.ok(taxi > plain + 300, `a taxi has ${taxi - plain} triangles more than a plain car`);
+  assert.ok(hayri > plain && hayri < taxi, `Hayri Bey's has ${hayri - plain} more`);
+  assert.equal(triangles(['nobody']), plain);
+});
+
 test('models that lack names are no reason to stop', () => {
   const without = ['slot:belt', 'slot:hose_top', 'slot:plug_1', 'slot:radiator', 'slot:points', 'engine', 'crank_pulley', 'needle:temp', 'bolt:cover_nut_1'];
   const poor = look(without);

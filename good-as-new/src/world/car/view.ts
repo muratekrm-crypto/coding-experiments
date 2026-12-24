@@ -15,7 +15,6 @@ import type { Box3, Matrix4, Sphere } from 'three';
 import { kinds } from '../../content/cars/kinds.ts';
 import type { BoltId, CarSpec, CarState, GameEvent, NodeId, Signals, SlotId } from '../../sim/index.ts';
 import type { Model, Models, Mould } from '../render/model.ts';
-import type { Colour } from '../render/palette.ts';
 import type { QualityName } from '../render/quality.ts';
 import { CASTS } from '../render/shadows.ts';
 import type { Stage } from '../render/stage.ts';
@@ -28,9 +27,11 @@ import { Belt } from './belt.ts';
 import type { BeltState, Pulley, Standing } from './belt.ts';
 import { Dress } from './dress.ts';
 import { Gauges } from './gauges.ts';
+import type { Said } from './gauges.ts';
 import { Gives } from './gives.ts';
 import type { Emission } from './gives.ts';
 import { Hinges } from './hinges.ts';
+import { paintOf } from './paints.ts';
 import { Rig, shownUnder } from './rig.ts';
 import type { Bolt, Part } from './rig.ts';
 import { Rocking } from './rock.ts';
@@ -134,7 +135,8 @@ export class CarView {
   /** Turns of the crank since the car was put here. */
   #round = 0;
 
-  constructor(stage: Stage, spec: CarSpec, { body, bay, cabin }: CarModels) {
+  /** `wears`: what this one has on of all that its model brings, as in `wear:taxi`. A car without that is plain. */
+  constructor(stage: Stage, spec: CarSpec, { body, bay, cabin }: CarModels, { wears = [] }: { wears?: readonly string[] } = {}) {
     this.#stage = stage;
     this.#spec = spec;
     this.root.name = 'car';
@@ -164,8 +166,9 @@ export class CarView {
       const node = this.#rig.node(PULLEYS[pulley.slot] ?? pulley.slot);
       return node === null ? [] : [{ pulley, node }];
     });
-    const glowing = this.#models.flatMap((model) => model.mould.pack.nodes.filter(({ name }) => name.startsWith('glow:')).map(({ name }) => ({ model, name })));
-    const apart = new Set([...glowing.map(({ name }) => name), ...(this.#belt === null ? [] : [`slot:${spec.belt.slot}`])]);
+    const nodes = this.#models.flatMap((model) => model.mould.pack.nodes.map(({ name }) => ({ model, name, off: !isWorn(model.find(name), wears) })));
+    const glowing = nodes.filter(({ name, off }) => name.startsWith('glow:') && !off);
+    const apart = new Set([...[...glowing, ...nodes.filter(({ off }) => off)].map(({ name }) => name), ...(this.#belt === null ? [] : [`slot:${spec.belt.slot}`])]);
     this.#made = assemble(
       { stage, spec, rig: this.#rig, spans: this.#spans, eye: () => this.#eye() },
       this.#models.map((model) => ({ model, outside: model === outside })), apart,
@@ -417,6 +420,11 @@ export class CarView {
     return this.#hinges.names;
   }
 
+  /** The foot on the brake, an indicator that is on just now, the sign on the roof: 0 dark, 1 bright. All other lamps hang on the signals. */
+  light(what: Said, much: number): void {
+    this.#gauges.say(what, much);
+  }
+
   /** Somebody leans on the wing or gets in. `key` says who, `null` lets go. */
   load(key: string, load: Load | null): void {
     this.#springs.load(key, load);
@@ -583,8 +591,8 @@ export class CarView {
   #paint(car: CarState): void {
     if (car.colour !== this.#colour) {
       this.#colour = car.colour;
-      const paint = car.colour as Colour;
-      for (const model of this.#models) model.slots = { paint_a: paint, paint_b: paint };
+      const [paint_a, paint_b] = paintOf(car.colour);
+      for (const model of this.#models) model.slots = { paint_a, paint_b };
     }
   }
 
@@ -788,6 +796,15 @@ const eye = {} as { -readonly [K in keyof Eye]: Eye[K] };
 const Y = new Vector3(0, 1, 0);
 const [p, off, shaft] = [new Vector3(), new Vector3(), new Vector3()];
 const [turn, lean] = [new Quaternion(), new Quaternion()];
+
+/** Whether a node is there for a car that wears these. Most are always. */
+function isWorn(node: Object3D, wears: readonly string[]): boolean {
+  for (let one: Object3D | null = node; one !== null; one = one.parent) {
+    const [, what] = /^wear:([^:]+)/.exec(one.name) ?? [];
+    if (what !== undefined && !wears.includes(what)) return false;
+  }
+  return true;
+}
 
 /** One part of a batch as a mesh of its own. */
 function cut(whole: BufferGeometry, { from, spans }: Assembly['drawn'][number]['piece']): BufferGeometry {
