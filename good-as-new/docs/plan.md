@@ -151,6 +151,7 @@
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
 | 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | doing |
 | 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | todo |
+| 1.30c | 4 | The cast: what the director says, done by people | 1.12, 1.30a | todo |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
@@ -207,6 +208,7 @@
 **1.25e** What people say agrees with what one sees, hears and feels. *Owns:* `src/sim/people/`, `src/sim/job/`, `src/sim/day/`. *Check:* sixteen causes, thirty seeds: whatever a customer reports is there for whoever looks for it; the balance stays.
 **1.31c** The text version says nothing that isn't so, and knows petrol. *Owns:* `tools/shop/`. *Check:* two lived weeks replayed, fewer than one line in a hundred missed.
 **1.30b** Everything that stood on a bench page of its own, in the frame of the first build: walking, light by the clock, cars that arrive and leave, loading in the right order. *Owns:* `src/app/`, `src/world/scenes/shop*`. *Check:* one car played from its arrival to its leaving, budgets at six places, nobody gets stuck.
+**1.30c** Every intent of the director becomes a way, a movement, a look and a voice, in a theatre that plays games lived in words. *Owns:* `src/world/scenes/cast*`, `src/world/people/clips/story.ts`. *Check:* the slice three times without a slide or a jam; a stranger understands nine moments of twelve without captions.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
 **1.31** Eight strangers, two visits each, in the real build: all sixteen troubles of week 1. *Check:* fourteen right in the first round, the rest after one change; no second answer that can be defended.
 **1.32** Critic, newcomer, somebody muted, somebody blind, somebody who streams; what earlier critics called serious is looked at first by the lead. *Check:* a round in which nobody names anything serious.
