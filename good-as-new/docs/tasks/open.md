@@ -10,7 +10,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `assets-src/cars/keklik/skin.py` belongs in `assets-src/lib/` before a second car is built | second car |
 | The hand lamp seen from afar costs 460k triangles on low (limit 350k): simpler shapes for its shadow | 1.13 |
 | Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
-| Two browser tabs share one autosave | 1.27 says so on paper if it happens |
+| Two browser tabs share one autosave: the slip of 1.27 for it has never been seen on screen with a real second tab, nor the one for a storage that doesn't answer | 0.11 |
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
 | Radio: `radio.level(0.2)` while `street.praying` | 1.30 |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
