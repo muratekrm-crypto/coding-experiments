@@ -330,14 +330,14 @@ vec4 stripHit(vec2 c, vec2 ax, float a, vec2 t, float L) {
 
 // A painted piece's colour at d (metres from its middle along u and v) for a piece lying along ax and span
 // metres long, seen through a footprint w metres wide: its variant's colour, and in colour-blind mode its
-// pattern (the palette's alpha, worldtex.ts), laid out as on the instanced pieces (field.ts), its marks as wide as covers as much.
+// pattern (the palette's alpha, worldtex.ts), laid out as on the instanced pieces (field.ts).
 vec3 variantColor(uint zone, uint roll, vec2 d, vec2 ax, float span, float w) {
   uint n = uint(uZoneTint[zone].w + 0.5);
   vec4 p = texelFetch(uPalette, ivec2(int((roll * n) >> 8u), int(zone)), 0);
-  vec2 pat = patternOf(p.a);
-  if (pat.x < 0.5) return p.rgb;
+  float id = patternOf(p.a);
+  if (id < 0.5) return p.rgb;
   float ww = w / span;
-  float mask = patternMask(pat.x, dot(d, ax) / span, dot(d, vec2(-ax.y, ax.x)) / span, ww, ww, pat.y);
+  float mask = patternMask(id, dot(d, ax) / span, dot(d, vec2(-ax.y, ax.x)) / span, ww, ww);
   return mix(p.rgb, patternMark(p.rgb), mask);
 }
 

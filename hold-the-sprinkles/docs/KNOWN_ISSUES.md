@@ -32,9 +32,11 @@ Nothing on the brief's Core and Supporting lists is cut (CTX-025 to CTX-030).
 
 ## 2. What only a person can judge, and nobody has yet
 
-The person who gave the brief has looked at demos and answered in a line or two, last on 2026-12-23: "demo looks
-good but i think you need to improve graphics". The graphics pass made since (D468) has no answer yet. Everything
-below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for it, by the check named.
+The person who gave the brief has looked at demos and answered in a line or two. On 2026-12-23: "demo looks
+good but i think you need to improve graphics". On 2026-12-24, with the demo of the graphics pass made for
+that (D468) before them: "grafikler şimdilik iyi sen bitir gerekirse sonra değiştiririz" (the graphics are
+fine for now; finish it, and we change them later if need be). Everything below is known from tests alone;
+`docs/PLAYTEST.md` asks a first-time player for it, by the check named.
 
 - **How long a person takes, and where they are bored** (checks 3 and 4). The model players know where everything
   is: they buy their first upgrade after 12 seconds, never search and never hesitate. Whether somebody new finds
@@ -59,9 +61,8 @@ below is known from tests alone; `docs/PLAYTEST.md` asks a first-time player for
 - **Whether it relaxes, and whether 15 to 45 minutes feel complete** (CTX-007, GEN-002). The report shows that
   each such stretch closes a loop, not that it feels so.
 - **Asked, and not answered yet** by the person who gave the brief: whether one of the four plaques renamed
-  by the name check should change again (D413); which graphics setting the game chose on their machine and
-  whether it ran smoothly (asked on 2026-12-22 and 2026-12-23, `docs/PROGRESS.md`); and whether the game
-  looks good to them now or a part still looks weak (asked on 2026-12-24).
+  by the name check should change again (D413); and which graphics setting the game chose on their machine
+  and whether it ran smoothly (asked on 2026-12-22, 2026-12-23 and 2026-12-24, `docs/PROGRESS.md`).
 
 ## 3. What the build does imperfectly
 

@@ -9141,25 +9141,23 @@ Numbered, newest last. One or two sentences of reasoning each.
     several painted pieces fall was mixed as light, where the screen mixes what it shows: each painted
     sample is lit and put through the screen's curve by itself now, and those are averaged. (Before that the
     rock candy 20 m off came out up to 7.1 dE too light, at night in the colour-blind colours.)
-  - *The colour-blind marks* are painted so much wider or narrower that by reckoning they cover as much of a
-    painted piece as is seen of them on the model from afar (`widerFor` in `src/render/shapes.ts`; the
-    number travels beside the pattern's own in the palette). From 20 m on that is right: zone 7, day and
-    night, 4.6 and 5.4 dE before, 3.2 and 4.0 after; zone 9 2.6 and 3.7, 1.0 and 2.2. At 8 m, where every
-    piece is painted by itself, it is too much: zone 7 2.3 and 2.2 before, 4.8 and 4.6 after. All of it is
-    inside the test's limits; the near part is still to be mended.
+  - *The colour-blind marks* were painted wider or narrower than on the models for some hours. That was a
+    mistake, taken back in D556.
   - *What it costs* in software drawing, by turns with the build before, medians: on Low 0.9 to 1.3 of a
-    frame's time (gold leaf 0.91, rock candy close by 1.26), on High 1.2 to 1.4 in level views of zones 7
-    and 9 (the shortest frames 1.0 to 1.3; the machine was busy). From about 11 to 19 m off the pieces are
-    painted one by one now, which is the dearest way. On a graphics card it has not been measured.
+    frame's time (gold leaf 0.91, rock candy close by 1.26); on High, measured again on a quiet machine,
+    1.13 in a level view of zone 7 and 1.47 in one of zone 9. From about 11 to 19 m off the pieces are
+    painted one by one now. Leaving out the glaze between them where a piece is smaller than a pixel or two
+    was tried and gained nothing that could be told from the noise. On a graphics card it has not been
+    measured.
   - *Decided against.* One hard inner facet, broad sparks, and a strong difference between the lamp's side
     and the other: noise at a few pixels a facet. Softened outlines on painted pieces: coconut, and gold
     leaf on High, lost too much of their grain. The gloss given to one face in many: no gain once the white
     was mended.
   - *Held by* `tests/e2e/field.spec.ts` 'the grain of every topping is the same on both sides of the
     hand-over' (Low and High), 'far colours agree with the near pieces ...' and 'every topping is as light
-    at each level of detail as close by: ...'; `tests/rules/farlook.test.ts` (the faces and the marks); and
-    the two scenes of rock candy in `tests/e2e/numbers.spec.ts`. The measure of the grain sees light and
-    dark, not hue.
+    at each level of detail as close by: ...'; `tests/rules/farlook.test.ts` (the faces); and the two
+    scenes of rock candy in `tests/e2e/numbers.spec.ts`. The measure of the grain sees light and dark, not
+    hue.
 - **D553. Glaze stands round in the corner beside a drip (M7, job M7-30, third part, 2026-12-24; WLD-003;
   beside D508).**
   - *Why.* Beside a long drip the bare dough ended in a sharp point, and in zone 8 the edge had two square
@@ -9196,3 +9194,27 @@ Numbered, newest last. One or two sentences of reasoning each.
     takes them away.
   - *Held by* `tests/e2e/gamepad.spec.ts` 'the title on the pad: ...', which opens a shift with A and reads
     the line.
+- **D556. A colour-blind mark far off covers its own share of the piece, no more and no less (M7,
+  2026-12-24; ART-011, CMF-028; changes D552, adds to D298).**
+  - *What was found.* Far off the marks were too weak: with them on, the nuts 20 m away were 4.6 dE by day
+    and 5.4 by night from the same ground drawn as models. D552 answered by painting each mark so much wider
+    or narrower that by reckoning as much of a piece was marked as on the model. That mended 20 m and
+    spoiled 8 m, where pieces are painted one by one: the nuts went from 2.3 to 4.8 there.
+  - *The two real causes.* A pixel wider than the piece also counted what lies past the piece's ends, on the
+    models as in the paint, so that a band in the middle and stripes faded with distance and marked ends
+    grew. And the far colours were made from a rough count: every face of a model was looked at in four
+    rows, and a jimmy's faces run its whole length, so that its stripes came out up to 1.3 times too broad.
+  - *Now* the filter counts only what lies on the piece (`bandCover` in `src/render/pattern.ts`), a mark's
+    share of a face is worked out exactly (`markOn` in `src/render/shapes.ts`), and the frosting paints
+    every mark as wide as it is on the model.
+  - *Measured* with the marks on, by day and by night, on the test preset (`tests/e2e/field.spec.ts`, 8 and
+    20 m off). The nuts of zone 7: 2.3 and 2.2 dE 8 m off, as before D552 (4.8 and 4.6 with it), and 3.5 and
+    4.2 at 20 m (before 4.6 and 5.4, with it 3.2 and 4.0). The rock candy of zone 9 at 20 m: 1.5 and 2.5
+    (before 2.6 and 3.7). Over all: mean 1.4 for zones 1 to 5 and 2.6 for 6 to 10 (before 1.6 and 2.9, with
+    D552 2.2 and 3.2), worst 4.2 (5.4 and 5.0).
+  - *Rejected:* a widening by area. Each mark was measured by itself on both sides: a nut's band lies for
+    the most part on its dark skin, where a dark mark changes little, so that equal areas are not equal
+    light.
+  - *Held by* `tests/rules/farlook.test.ts` 'keep their share of a piece in a pixel that takes in all of it
+    and more, and stop at its ends' and 'cover on a long piece, seen from afar, the share of its length they
+    are drawn on'; and the far colours in `tests/e2e/field.spec.ts`.

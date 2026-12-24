@@ -1056,6 +1056,15 @@ the work does not wait for the answer.
   order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to
   D510), M7-23 (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527), M7-31 (D529 to D531)
   and M7-30 (D537, D552 and D553).
+- Committed 2026-12-24 at about 19:43 UTC: the colour-blind marks (main session, D556). What D552 had done
+  to them mended the far view and spoiled the near one. They are painted at their own width again, and the
+  two faults behind it are mended: the blur over a pixel counted what lies past a piece's ends, and the far
+  colours came from a rough count. `npm run check` 11 of 11; the browser specs `colourblind`, `field` and
+  `numbers` 22 passed and 1 skipped (it takes pictures only when asked).
+- The user on the looks, 2026-12-24 at about 19:22 UTC: "grafikler şimdilik iyi sen bitir gerekirse sonra
+  değiştiririz" (fine for now; finish it, and we change them later if need be). The demo then was that of
+  2026-12-23, without M7-30 and M7-31. So nothing more is done to the graphics but this mend, and M7-6 is
+  next.
 - Merged 2026-12-24 at about 19:10 UTC: the second and third part of M7-30 (tier 4) and the last of the
   final review. Rock candy lets light through and shows the glaze below it, and the frosting paints its
   pieces with the grain and the light of the models they take over from, so that no edge goes round the

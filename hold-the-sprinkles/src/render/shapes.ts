@@ -12,7 +12,7 @@ import { POPPING_CANDY, TOPPINGS, type ToppingDef } from '../content/toppings.ts
 import { ZONES } from '../content/zones.ts';
 import { hash32, unit } from '../sim/hash.ts';
 import { linearRgb } from './build.ts';
-import { PATTERNS, patternAt } from './pattern.ts';
+import { PATTERNS } from './pattern.ts';
 
 class Tri {
   readonly pos: number[] = [];
@@ -864,85 +864,23 @@ function facesSeen(tp: ToppingDef): Face[] {
   return out;
 }
 
-/** How much of the triangle that begins at `first` in the closest model's list of corners a pattern marks: looked at in four rows of little triangles. */
+/** How much of a triangle lies below x that way, its corners at a, b and c. */
+function shareBelow(x: number, a: number, b: number, c: number): number {
+  const lo = Math.min(a, b, c);
+  const hi = Math.max(a, b, c);
+  if (x <= lo) return 0;
+  if (x >= hi) return 1;
+  const mid = a + b + c - lo - hi;
+  return x < mid ? (x - lo) ** 2 / ((mid - lo) * (hi - lo)) : 1 - (hi - x) ** 2 / ((hi - mid) * (hi - lo));
+}
+
+/** How much of the triangle that begins at `first` in the closest model's list of corners a pattern marks. */
 function markOn(tp: ToppingDef, p: Float32Array, first: number, pattern: number): number {
-  if (pattern === 0) return 0;
   const span = patternSpan(tp);
-  const cut = 4;
-  let on = 0;
-  for (let i = 0; i < cut; i++)
-    for (let j = 0; i + j < cut; j++) {
-      const u = (i + 1 / 3) / cut;
-      const v = (j + 1 / 3) / cut;
-      const x = p[first] * (1 - u - v) + p[first + 3] * u + p[first + 6] * v;
-      const y = p[first + 1] * (1 - u - v) + p[first + 4] * u + p[first + 7] * v;
-      if (patternAt(pattern, x / span, y / span)) on += 2 / (cut * (cut + 1));
-    }
-  return on;
-}
-
-/** How much of what is seen of a piece from afar a pattern marks (0 to 1). */
-export function markSeen(tp: ToppingDef, pattern: number): number {
-  const p = sprinkleModel(tp, 0).getAttribute('position').array as Float32Array;
-  return facesSeen(tp).reduce((sum, f) => sum + f.share * markOn(tp, p, f.first, pattern), 0);
-}
-
-/**
- * The same of the piece as the frosting paints it (paintedShape: a capsule with upright sides), each of the marks `wider` at every edge:
- * looked at the way facesSeen looks at the model.
- */
-export function markPainted(tp: ToppingDef, pattern: number, wider: number): number {
-  const { a, b, h } = paintedShape(tp);
-  const cuts = 48;
-  let on = 0;
-  let all = 0;
-  const see = (x: number, y: number, w: number): void => {
-    all += w;
-    if (patternAt(pattern, x / (2 * (a + b)), y, wider)) on += w;
-  };
-  // its top
-  for (let i = 0; i < 4 * cuts; i++) {
-    const x = ((i + 0.5) / (2 * cuts) - 1) * (a + b);
-    const past = Math.max(0, Math.abs(x) - a);
-    const w = Math.sqrt(b * b - past * past);
-    for (const y of [-1, 1]) see(x, y, w * ((a + b) / (2 * cuts)) * Math.sin(LOOK_AFAR));
-  }
-  // its sides, every way round: where a look from the eye first meets the outline
-  const sides = (h * Math.cos(LOOK_AFAR) * (1 - Math.exp(-LOOK_DEEP))) / LOOK_DEEP;
-  for (let k = 0; k < 12; k++) {
-    const c = Math.cos(((k + 0.5) / 12) * Math.PI * 2);
-    const s = Math.sin(((k + 0.5) / 12) * Math.PI * 2);
-    const half = a * Math.abs(s) + b;
-    for (let i = 0; i < cuts; i++) {
-      const o = ((i + 0.5) / cuts) * 2 * half - half;   // how far to one side of its middle the look goes by
-      let t = -Infinity;
-      for (const m of [-a, a]) {
-        const d = o + m * s;
-        if (Math.abs(d) <= b) t = Math.max(t, m * c + Math.sqrt(b * b - d * d));
-      }
-      const flat = (Math.sign(s) * b - o * c) / s;
-      if (Math.abs(flat * c - o * s) <= a) t = Math.max(t, flat);
-      if (t > -Infinity) see(t * c - o * s, t * s + o * c, (sides * 2 * half) / cuts / 12);
-    }
-  }
-  return on / all;
-}
-
-/**
- * How much wider (a share of the piece's length, at every edge) the frosting paints the marks of a pattern, for as much of a painted piece
- * to be marked as is seen marked of the model: a half is two thirds of what is seen of a nut, and little is seen of the ends of a star.
- */
-export function widerFor(tp: ToppingDef, pattern: number): number {
-  if (pattern === 0 || PATTERNS[pattern].across.length === 0) return 0;
-  const seen = markSeen(tp, pattern);
-  let lo = -0.2;
-  let hi = 0.2;
-  for (let i = 0; i < 10; i++) {
-    const mid = 0.5 * (lo + hi);
-    if (markPainted(tp, pattern, mid) < seen) lo = mid;
-    else hi = mid;
-  }
-  return 0.5 * (lo + hi);
+  // (a mark that ends with the piece takes in what sticks out a little past its end)
+  const below = (x: number, k: number): number => (x <= -0.5 ? 0 : x >= 0.5 ? 1 : shareBelow(x, p[first + k] / span, p[first + 3 + k] / span, p[first + 6 + k] / span));
+  const { along, across } = PATTERNS[pattern];
+  return along ? 1 - below(0, 1) : across.reduce((sum, [a, b]) => sum + below(b, 0) - below(a, 0), 0);
 }
 
 /** The colour (linear) of a face of a piece: by its tone, and what is clear shows the glaze it lies on (`ground`) in its deep faces, the more the less colour it has of its own. */

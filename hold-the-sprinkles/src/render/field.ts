@@ -362,7 +362,7 @@ void main() {
   // asked here, where all four pixels of the quad run, not in the branch)
   vec2 pp = vLocal.xy / uSpan;
   vec2 pw = fwidth(pp);
-  if (vPattern > 0.5) albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, pp.x, pp.y, pw.x, pw.y, 0.0));
+  if (vPattern > 0.5) albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, pp.x, pp.y, pw.x, pw.y));
   vec3 own = albedo;
   float pxW = min(length(dFdx(vWorld)), length(dFdy(vWorld)));     // a pixel at the piece, metres
   // (what is clear shows the glaze it lies on in its deep faces, the more the less colour it has of its own)

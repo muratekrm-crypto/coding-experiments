@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { TOPPINGS, type ToppingDef } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import { DENSITY, DU, DV, R_MAJOR, R_TUBE, SLOT_JITTER } from '../../src/sim/geom.ts';
-import { PATTERNS, patternByte, patternOf } from '../../src/render/pattern.ts';
-import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, ballOf, contactAt, farLookOf, isThinShape, markPainted, markSeen, paintedFaces, sprinkleModel, toneShare, widerFor, type Seen } from '../../src/render/shapes.ts';
+import { PATTERNS, bandCover, patternCover } from '../../src/render/pattern.ts';
+import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, ballOf, contactAt, farLookOf, isThinShape, paintedFaces, sprinkleModel, toneShare, tonedMean, type Seen } from '../../src/render/shapes.ts';
 
 const CELL_U = R_MAJOR * DU;
 const CELL_V = R_TUBE * DV;
@@ -181,22 +181,29 @@ describe('the faces of the pieces the frosting paints one by one (paintedFaces)'
   });
 });
 
-describe('the colour-blind marks on the pieces the frosting paints one by one (shapes.ts widerFor)', () => {
-  it('cover as much of a painted piece as is seen of them on the model, whatever its shape', () => {
-    let most = 0;
-    for (const z of ZONES) {
-      const tp = TOPPINGS[z.topping];
-      for (const v of tp.variants) {
-        if (v.pattern === 0) continue;
-        const seen = markSeen(tp, v.pattern);
-        // as the shaders read it from the palette
-        const back = patternOf(patternByte(v.pattern, widerFor(tp, v.pattern)));
-        expect(back.id, `${tp.id} ${v.key}`).toBe(v.pattern);
-        expect(Math.abs(markPainted(tp, back.id, back.wider) - seen), `${tp.id} ${v.key}: ${PATTERNS[v.pattern].key}`).toBeLessThan(0.04);
-        most = Math.max(most, Math.abs(markPainted(tp, v.pattern, 0) - seen));
+describe('the colour-blind marks far off (D556)', () => {
+  it('keep their share of a piece in a pixel that takes in all of it and more, and stop at its ends', () => {
+    PATTERNS.forEach((p, id) => {
+      for (const x of [-0.6, -0.5, -0.2, 0, 0.35, 0.5]) {
+        const seen = (w: number): number => (p.along ? bandCover(x, w, 0, 0.5) : p.across.reduce((sum, [a, b]) => sum + bandCover(x, w, a, b), 0));
+        for (const w of [2.2, 8]) expect(seen(w), `${p.key}, a footprint of ${w} pieces about ${x}`).toBeCloseTo(patternCover(id), 6);
+        // (and in a pixel far smaller than the piece it is there or it is not)
+        const at = Math.max(-0.5, Math.min(0.5, x));
+        const on = p.along ? at > 0 : p.across.some(([a, b]) => at >= a && at <= b);
+        if (x !== 0) expect(seen(1e-4), `${p.key} at ${x}`).toBeCloseTo(on ? 1 : 0, 6);
       }
+    });
+  });
+
+  it('cover on a long piece, seen from afar, the share of its length they are drawn on', () => {
+    // (a jimmy's faces run from end to end of it: looked at in a few places each, its stripes came out a quarter too broad)
+    for (const z of ZONES.slice(0, 2)) {
+      const tp = TOPPINGS[z.topping];
+      expect(tp.shape).toBe('jimmy');
+      PATTERNS.forEach((p, id) => {
+        const share = 1 - tonedMean(tp, [1, 1, 1], [1, 1, 1], [0, 0, 0], id)[0];
+        expect(Math.abs(share - patternCover(id)), `${tp.id}, ${p.key}: ${share.toFixed(3)}`).toBeLessThan(0.02);
+      });
     }
-    // (a pistachio's half is two thirds of what is seen of it: painted as a half, the ground a few metres off was paler than at the feet)
-    expect(most).toBeGreaterThan(0.14);
   });
 });

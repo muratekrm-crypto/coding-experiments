@@ -328,10 +328,10 @@ vec3 strewn(vec3 col, vec2 cell, Look o) {
 
       vec4 pal = texelFetch(uPalette, ivec2((((h2 >> 12u) & 255u) * uint(uZoneTint[z].w + 0.5)) >> 8u, z), 0);
       vec3 c = vivid(pal.rgb, AFAR_VIVID + 0.4 * uZoneMade2[z].y);
-      float id = patternOf(pal.a).x;
+      float id = patternOf(pal.a);
       if (id > 0.5) {
         float ww = o.px / (2.0 * (a + (kind < 2 ? r : 0.0)));
-        c = mix(c, patternMark(c), patternMask(id, on.x, on.y, ww, ww, 0.0));
+        c = mix(c, patternMark(c), patternMask(id, on.x, on.y, ww, ww));
       }
       c *= tone;
       float rough = o.px / r;
