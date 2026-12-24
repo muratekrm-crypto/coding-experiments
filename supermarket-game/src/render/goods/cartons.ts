@@ -299,6 +299,8 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     const { carton, solid, isTray } = view;
     if (isTray) return;
     solid.label(labels.layerOf('carton', carton.product));
+    // The label of what is in it is wanted as soon as somebody cuts the tape: without this the first packages would be bare paper for a moment.
+    labels.layerOf('label', carton.product);
     if (view.wet === carton.wet) return;
     view.wet = carton.wet;
     solid.soak(Math.min(1, carton.wet));
