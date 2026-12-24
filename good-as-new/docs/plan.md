@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 1.01 final materials, 1.02 shop building, 1.10 puppets (they begin now that the look is chosen: puppet film, decision 15); 0.10 hands bench (last piece: a pull that goes on, decision 16), 1.15 car view, 1.27 paper interface, 1.25d fair engines, 1.29e a short round of words, 2.15 days (back once more: the road changed the balance), 1.23 voices (being checked). Next: 0.11 one-bolt build as soon as 0.10 and 1.27 are in, 0.14 listening room after 1.23, the other models (1.03, 1.04, 1.07 to 1.09, 1.14, 1.18), 1.19; after 2.15: 1.25b, 1.25c, 1.31b; after 1.25d: 3.03; a second round of strangers; then the shelf (2.16) and Zeyno's rules (2.17); in the gaps 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 1.01 final materials, 1.02 shop building, 1.10 puppets (they begin now that the look is chosen: puppet film, decision 15); 0.10 hands bench (last piece: a pull that goes on, decision 16), 1.15 car view, 1.27 paper interface, 1.25d fair engines, 1.29e a short round of words, 2.15 days (back once more: the road changed the balance), 0.14 listening room (1.23 voices are in). Next: 0.11 one-bolt build as soon as 0.10 and 1.27 are in, the other models (1.03, 1.04, 1.07 to 1.09, 1.14, 1.18), 1.19; after 2.15: 1.25b, 1.25c, 1.31b; after 1.25d: 3.03; a second round of strangers; then the shelf (2.16) and Zeyno's rules (2.17); in the gaps 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -63,7 +63,7 @@
 | 0.11 | 4 | One-bolt build | todo |
 | 0.12 | 3 | Baked light | done |
 | 0.13 | 3 | The sound of hands | done |
-| 0.14 | 2 | Listening room: every sound on one page | todo |
+| 0.14 | 2 | Listening room: every sound on one page | doing |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 
