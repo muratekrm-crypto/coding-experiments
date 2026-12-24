@@ -136,15 +136,17 @@ export async function takeSlot(what, dir = PLACE, slots = SLOTS) {
 }
 
 /**
- * A slot for a few seconds, at once. If both are taken, whoever got theirs last stands still until this
- * one is given back. One at a time borrows, or two of them would lean on the same.
+ * A slot for a few seconds, at once. If both are taken, everything that whoever got theirs last has
+ * started stands still until this one is given back: the browser, or Blender, which do all the work.
+ * They themselves go on. A shell takes a command that stands still for one that has ended (exit 147).
+ * One at a time borrows, or two of them would lean on the same.
  */
 export async function borrowSlot(what, dir = PLACE) {
   const turn = await takeSlot(what, join(dir, 'borrowers'), 1);
   const mine = draw(dir, what, true, SLOTS);
   const release = untilTheEnd(() => rmSync(join(dir, mine), { force: true }));
   const ahead = living(dir).filter(({ name }) => name < mine);
-  const goOn = ahead.length < SLOTS ? () => {} : untilTheEnd(holdStill([ahead[SLOTS - 1].pid, ...offspring(ahead[SLOTS - 1].pid)]));
+  const goOn = ahead.length < SLOTS ? () => {} : untilTheEnd(holdStill(offspring(ahead[SLOTS - 1].pid)));
   return () => {
     goOn();
     release();

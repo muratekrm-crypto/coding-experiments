@@ -89,7 +89,7 @@ node tools/sit.mjs /tmp/mine "press; by -40 0 in 0.5; release; strip 8 0.1; hear
 node tools/sit.mjs /tmp/mine close
 ```
 
-Every line is real mouse and keyboard input, and a picture comes back. Between two lines the game stands still, and the browser with it, so somebody who thinks costs nothing. A line doesn't wait for a render slot: one of the two that are taken stands still for those seconds. `sit.txt` in the folder holds everything that was typed and shown. If a crash ever leaves a program standing still (`ps` shows `T`), `kill -CONT` it.
+Every line is real mouse and keyboard input, and a picture comes back. Between two lines the game stands still, and the browser with it, so somebody who thinks costs nothing. A line doesn't wait for a render slot: the browser (or Blender) of one of the two that are taken stands still for those seconds, the command itself goes on. `sit.txt` in the folder holds everything that was typed and shown. If a crash ever leaves a program standing still (`ps` shows `T`), `kill -CONT` it.
 
 ## What a player copies
 

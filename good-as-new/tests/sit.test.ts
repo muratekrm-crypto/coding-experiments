@@ -88,36 +88,45 @@ describe('waiting', () => {
     const holder = `
       const { takeSlot } = await import(process.argv[1]);
       await takeSlot('a picture');
-      process.stdout.write('has it');
+      const browser = (await import('node:child_process')).spawn('sleep', ['60']);
+      process.stdout.write(String(browser.pid));
       setInterval(() => {}, 1000);`;
     const hold = () => spawn(process.execPath, ['--input-type=module', '-e', holder, new URL('../tools/lib/lock.mjs', import.meta.url).href],
       { env: { ...process.env, GAN_LOCK_DIR: dir, RENDER_FIRST: '' }, stdio: ['ignore', 'pipe', 'ignore'] });
     const first = hold();
     const all = [first];
+    const pictures: number[] = [];
+    const draws = async (one: ReturnType<typeof hold>) => {
+      const [pid] = await once(one.stdout, 'data');
+      pictures.push(Number(pid));
+      return Number(pid);
+    };
     try {
-      await once(first.stdout, 'data');
+      const early = await draws(first);
       // One slot is free: nobody has to stand still.
       const alone = await borrowSlot('a line', dir);
-      await stand([first.pid!], false);
+      await stand([first.pid!, early], false);
       alone();
 
       const second = hold();
       all.push(second);
-      await once(second.stdout, 'data');
+      const late = await draws(second);
       const back = await borrowSlot('a line', dir);
-      await stand([second.pid!], true);
-      await stand([first.pid!], false);
+      // Its browser stands still. The command itself doesn't, or the shell it was typed into would think it has ended.
+      await stand([late], true);
+      await stand([second.pid!, first.pid!, early], false);
       // Whoever wants one now has to wait behind the line.
       const third = hold();
       all.push(third);
-      const got = once(third.stdout, 'data').then(() => true);
+      const got = draws(third).then(() => true);
       assert.equal(await Promise.race([got, new Promise((done) => setTimeout(done, 700, false))]), false);
       back();
-      await stand([second.pid!], false);
+      await stand([late], false);
       second.kill('SIGKILL');
       assert.equal(await got, true);
     } finally {
       for (const child of all) child.kill('SIGKILL');
+      for (const pid of pictures) process.kill(pid, 'SIGKILL');
     }
     assert.deepEqual(readdirSync(join(dir, 'borrowers')), []);
   });
