@@ -17,6 +17,7 @@ import { Street } from '../../audio/street.ts';
 import { DOCK, Hands } from '../../hands/hands.ts';
 import { CarMachine } from '../../hands/machine.ts';
 import { loadModel } from '../../hands/model.ts';
+import type { Model } from '../../hands/model.ts';
 import type { Input } from '../../input/input.ts';
 import type { ControlSettings } from '../../input/settings.ts';
 import { loadGame, runFor, signals } from '../../sim/index.ts';
@@ -48,7 +49,7 @@ type P3 = readonly [number, number, number];
 const LAMP_AT = [0.552, 0.65, -1.842] as const;
 const TAIL_AT = [0.67, 0.67, 1.9] as const;
 /** What the packs of the hands are called. */
-const PACKS = ['keklik_bay', 'keklik_body', 'hand_first'] as const;
+const PACKS = ['keklik_bay', 'keklik_body', 'hand_first', 'keklik_first'] as const;
 /** Seconds somebody may stand about before he shows them what to do, and before he does it once more. */
 const HINTS = [4.6, 20] as const;
 const MORNING: Daylight = DAYLIGHT.morning;
@@ -119,7 +120,7 @@ export class OneBolt {
     const shares = { set: 0, packs: 0, look: 0 };
     const tell = () => arrived(shares.set * 0.45 + shares.packs * 0.35 + shares.look * 0.2);
     let here = 0;
-    const [set, [bay, body, hand]] = await Promise.all([
+    const [set, [bay, body, hand, first]] = await Promise.all([
       buildSet(stage, { arrived: (share) => { shares.set = share; tell(); } }),
       Promise.all(PACKS.map((name) => loadModel(`${base}assets/packs/${name}.wasm`).then((model) => {
         shares.packs = ++here / PACKS.length;
@@ -128,10 +129,10 @@ export class OneBolt {
       }))),
       stage.load().then(() => { shares.look = 1; tell(); }),
     ]);
-    return new OneBolt(kit, set, { bay: bay!, body: body!, hand: hand! });
+    return new OneBolt(kit, set, { bay: bay!, body: body!, hand: hand! }, first!);
   }
 
-  private constructor(kit: SceneKit, set: CornerSet, packs: ConstructorParameters<typeof Hands>[0]['packs']) {
+  private constructor(kit: SceneKit, set: CornerSet, packs: ConstructorParameters<typeof Hands>[0]['packs'], first: Model) {
     const { stage, input, controls, sound, foley } = kit;
     this.#kit = kit;
     this.#set = set;
@@ -158,7 +159,7 @@ export class OneBolt {
     this.#running = new Running(this.hands.bay, this.hands.belting.belt, packs.bay);
     stage.shades.add({ object: this.hands.bay.dish, at: [0, 0.6 - this.hands.bay.dish.position.y, 0.05 - this.hands.bay.dish.position.z], half: [0.36, 0, 1.44], radius: 0.46, strength: 0.96 });
     this.#cab = new Cab(stage);
-    this.#cabin = new Cabin(stage, packs.body);
+    this.#cabin = new Cabin(stage, first);
     this.#water = new Water(stage, this.hands, this.player, foley, {
       wet: () => {
         this.game.dispatch({ type: 'car.splash', car: CAR, by: 'you', region: 'belt', amount: 0.4 });

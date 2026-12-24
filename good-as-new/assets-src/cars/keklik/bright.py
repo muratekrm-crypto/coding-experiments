@@ -1,18 +1,17 @@
-"""Everything that is screwed, clipped or glued to the painted body: the face, lamps, bumpers,
-trims, seals, handles, wipers, plates and badges."""
+"""Everything that is screwed, clipped or glued to the painted body: the face, bumpers, trims, seals,
+handles, wipers, plates and badges. What shines is in `lamps.py`."""
 import numpy as np
 
 from cars.keklik import form
-from cars.keklik.form import BACK, BELT, FRONT, HOUSE, SCREEN
-from cars.keklik.skin import feather, pillow, strip
+from cars.keklik.form import BELT, FRONT, HOUSE, RAIL, SCREEN
+from cars.keklik.lamps import LAMP, LAMP_R, PAN
+from cars.keklik.skin import feather, pillow, spun, strip, swept
 from lib import *
+from lib.lean import bar, stroke
 from lib.shape import unit
-from lib.solids import tidy
+from lib.curves import area
+from lib.solids import inset
 
-LAMP = (0.552, 0.650)       # middle of a headlamp
-LAMP_R = 0.097
-PAN = 0.030                 # how deep the face is pressed in
-TAIL_LAMPS = ((0.625, 0.578, 0.163, -3), (0.661, 0.574, 0.188, 7), (0.700, 0.578, 0.206, 16))      # x, y, length, lean
 WAIST_TRIM = [(-0.0058, 0.000), (0.0058, 0.000), (0.0070, 0.0030), (0.0030, 0.0066), (-0.0035, 0.0062), (-0.0070, 0.0025)]
 
 
@@ -21,7 +20,7 @@ WAIST_TRIM = [(-0.0058, 0.000), (0.0058, 0.000), (0.0070, 0.0030), (0.0030, 0.00
 def face_outline(grow=0.0, count=11) -> np.ndarray:
     """The one wide pressed panel both lamps sit in, seen from the front: a long egg that arches its
     back a little and sags a little, so it looks up at you."""
-    half, r = 0.662 + grow, 0.117 + grow
+    half, r = 0.664 + grow, 0.119 + grow
     x = half - r
     a = np.linspace(-np.pi / 2, np.pi / 2, count)
     t = np.linspace(-1, 1, 15)[1:-1]
@@ -31,136 +30,92 @@ def face_outline(grow=0.0, count=11) -> np.ndarray:
     return np.concatenate([right, top, right[::-1] * [-1, 1], low])
 
 
-def face() -> Shape:
-    """The floor of that panel: slots like a fanned tail, a hole for each lamp, a dark sheet behind."""
-    pan = FRONT.under(PAN)
+def face_slots() -> list:
+    """Twelve feathers like a fanned tail, as holes for `panel`."""
     slots = []
     for side in (-1, 1):
         for k in range(6):
             lean = -(4 + 4.2 * k) * side
             long = 0.142 + 0.006 * np.sin(k * 1.9)
             c, s = np.cos(np.radians(lean)), np.sin(np.radians(lean))
-            q = feather(long, 0.0225, 0.06 * side, points=5) - [0, long * 0.52]
+            q = feather(long, 0.0225, 0.06 * side, points=10) - [0, long * 0.52]
             x = side * (0.092 + 0.0575 * k)
-            q = np.stack([x + q[:, 0] * c - q[:, 1] * s, LAMP[1] + 0.003 + q[:, 0] * s + q[:, 1] * c], 1)
-            slots.append((q, 0, 0.013))
+            slots.append((np.stack([x + q[:, 0] * c - q[:, 1] * s, LAMP[1] + 0.003 + q[:, 0] * s + q[:, 1] * c], 1), 0, 0.013))
+    return slots
+
+
+def face() -> Shape:
+    """The floor of that panel: its slots, a hole for each lamp, a dark sheet behind."""
+    pan = FRONT.under(PAN)
     # One for the badge too: a point hidden behind it would throw its shade over the whole panel.
-    holes = [(disc(LAMP_R - 0.004, 22, (side * LAMP[0], LAMP[1])), 0, 0.008) for side in (-1, 1)] + [(disc(0.0535, 12, (0, LAMP[1] + 0.004)), 0, 0.012)]
-    floor = pan.panel([(face_outline(0.004), 'weld')], holes=[*slots, *holes], bend=0.0035, step=0.2, angle=20).material('enamel', 'paint_a').wear(dirt=0.5)
+    holes = [(disc(LAMP_R - 0.004, 18, (side * LAMP[0], LAMP[1])), 0, 0.008) for side in (-1, 1)] + [(disc(0.0535, 12, (0, LAMP[1] + 0.004)), 0, 0.012)]
+    floor = pan.panel([(face_outline(0.004), 'weld')], holes=[*face_slots(), *holes], bend=0.0035, step=0.3, angle=13).material('enamel', 'paint_a').wear(dirt=0.5)
     dark = FRONT.under(PAN + 0.0165).sheet(np.array([[-0.45, 0.56], [0.45, 0.56], [0.45, 0.745], [-0.45, 0.745]]), inner=False)
     return join(floor, dark.material('paint', 'oil_black', -0.6).wear(dirt=0))
 
 
 def face_trim() -> Shape:
-    p, n, side = FRONT.line([face_outline(0.0)], closed=True, step=0.20, angle=13)
-    section = [(-0.0100, 0.0080), (-0.0060, -0.004), (0.0095, 0.000), (0.0095, 0.0045), (-0.001, 0.0115)]
-    return strip(section, p, n, side, closed=True).material('chrome', 'trim').wear(bare=0.4)
-
-
-def headlamp(side: int) -> tuple[Shape, Shape]:
-    """Bezel, bowl and bulb, and the glass. The bezel has a small peak on top: an eyelid."""
-    r = LAMP_R
-    bezel = lathe([(r + 0.006, -PAN - 0.002), (r + 0.010, -0.012), (r + 0.007, 0.006), (r - 0.002, 0.0115), (r - 0.0125, 0.0)], 0, 32, wobble=0).smooth(60)
-    bezel.material('chrome', 'trim')
-
-    def lid(p):  # +Z is up here, before it is aimed
-        up = np.clip(-p[:, 2] / r, 0, 1) ** 1.6
-        front = np.clip((p[:, 1] - 0.002) / 0.009, 0, 1)
-        return p + np.outer(up * front * 0.017, [0, 1, 0])
-    bezel.warp(lid)
-    a = np.arange(32) / 32 * 2 * np.pi
-    rows = []
-    for radius, height in ((r - 0.012, 0.0), (r * 0.78, -0.020), (r * 0.42, -0.044), (0.0, -0.051)):
-        wave = 1 - 0.022 * (np.arange(32) % 2) * min(1, radius / r * 1.4)
-        rows.append(np.stack([np.cos(a) * radius * wave, 0 * a + height, np.sin(a) * radius * wave], 1))
-    bowl = Shape.grid(np.stack(rows, 1), True, False)
-    if bowl.face_normals()[:, 1].sum() < 0:
-        bowl._turn_inside_out()
-    bowl = tidy(bowl, 1e-6).project(seed=1).smooth(30).material('steel', 'white', 0.5, clean=True).wear(dirt=0, bare=0)
-    bulb = lathe([(0.020, -0.052), (0.019, -0.026), (0.013, -0.014), (0, -0.010)], 0, 12, wobble=0).smooth(70).material('lens', 'chalk', clean=True)
-    glass = lathe([(r - 0.0105, 0.0035), (r - 0.016, 0.0135), (r * 0.55, 0.0240), (0, 0.0285)], 0, 32, wobble=0).smooth(80)
-    x = LAMP[0] * side
-    at = (x, LAMP[1], form.nose(np.array(x), np.array(LAMP[1])).item() + 0.001)
-
-    def put(shape):
-        return shape.aim('-z', up='y').turn(x=1.0).move(*at)
-    return put(join(bezel, bowl, bulb)), put(glass.material('lens', 'white', clean=True))
+    """A broad plated frame: a bead outside, a slope that leads in to the lamps."""
+    p, n, side = FRONT.line([face_outline(0.0, 25)], closed=True, step=0.30, angle=8)
+    section = [(0.0100, -0.0040), (0.0105, 0.0040), (0.0045, 0.0125, 0.005), (-0.0035, 0.0110, 0.003), (-0.0130, -0.0040), (-0.0135, -0.0120)]
+    return swept(section, p, n, side, closed=True, open_=True).material('chrome', 'trim').wear(bare=0.4)
 
 
 # --- bumpers ----------------------------------------------------------------------------------------------------
 
-BLADE = [(-0.047, -0.006), (-0.0485, 0.014), (-0.036, 0.030), (-0.0045, 0.0375), (0.0, 0.0315), (0.0045, 0.0385), (0.033, 0.032), (0.0475, 0.013),
-         (0.045, -0.006)]
+BLADE = [(-0.045, -0.008), (-0.0480, 0.012, 0.010), (-0.0350, 0.0335, 0.016), (-0.0060, 0.0385), (0.0, 0.0325), (0.0060, 0.0395),
+         (0.0340, 0.0340, 0.018), (0.0480, 0.0100, 0.012), (0.044, -0.008)]
+BUMPER = {-1: (0.411, 0.050, -1.590), 1: (0.436, 0.016, 1.610)}       # height in the middle, how much the ends rise, where they end
+
+
+def _grin(way: int, u, middle):
+    low, rise, end = BUMPER[way]
+    return low + rise * (np.abs(u - middle) / abs(end - middle)) ** 2.4
+
+
+def bumper_line(way: int, straight_=4, round_=15) -> tuple:
+    """Where a bumper runs: places, the ways out and up, and how tall it is there."""
+    c = RAIL.chart
+    corner, end = (c.front, BUMPER[way][2]) if way < 0 else (c.rear, BUMPER[way][2])
+    middle = corner + way * (c.quarter + c.core)
+    # Up to the corner it needs few points, round it many, and at the end some for the round tip.
+    tip = 0.045 * (1 - np.cos(np.linspace(0, np.pi / 2, 4)))
+    bend, straight = corner + way * c.quarter * 1.25, end + way * 0.045
+    u = np.concatenate([np.linspace(middle, bend, straight_)[:-1], np.linspace(bend, straight, round_)[:-1], (end + way * tip)[::-1]])
+    p, n = RAIL.lift(np.stack([u, _grin(way, u, middle)], 1))
+    n = unit(n * [1, 0, 1])
+    k = np.concatenate([np.ones(len(u) - 4), np.sqrt(np.clip(1 - (1 - tip[::-1] / 0.045) ** 2, 0.0004, 1))])
+    p, n, k = np.concatenate([p[:0:-1] * [-1, 1, 1], p]), np.concatenate([n[:0:-1] * [-1, 1, 1], n]), np.concatenate([k[:0:-1], k])
+    ahead = unit(np.gradient(p, axis=0))
+    up = np.cross(n, ahead)
+    return p, n, up * np.sign(up[:, 1:2]), k
 
 
 def bumper(way: int) -> Shape:
-    """A blade that follows the body round both corners. In front its ends turn up: it nearly smiles."""
-    c = BELT.chart
-    end, corner = (c.front + 0.012, c.front) if way < 0 else (c.rear - 0.085, c.rear)
-    middle = corner + way * (c.quarter + c.core)
-    bend = corner + way * c.quarter * 1.15
-    u = np.concatenate([np.linspace(middle, bend, 5)[:-1], np.linspace(bend, corner, 13 if way < 0 else 9), [(corner + end) / 2, end]])
-    far = np.abs(u - middle) / abs(end - middle)
-    low, rise = (0.413, 0.046) if way < 0 else (0.432, 0.012)
-    p, n = BELT.lift(np.stack([u, low + rise * far ** 2.2], 1))
-    n = unit(n * [1, 0, 1])
-    p[:, 1] = low + rise * far ** 2.2
-    p += n * 0.024
-    p, n = np.concatenate([p[:0:-1] * [-1, 1, 1], p]), np.concatenate([n[:0:-1] * [-1, 1, 1], n])
-    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    left = np.minimum(run, run[-1] - run)
-    k = 0.80 + 0.20 * np.sqrt(np.clip(1 - (1 - np.clip(left / 0.05, 0, 1)) ** 2, 0, 1))
-    section = np.array(BLADE)[None] * k[:, None, None]
-    blade = strip(section, p, n, np.repeat([[0.0, 1, 0]], len(p), 0)).smooth(42).material('chrome', 'trim')
-    parts = [blade]
-    # Rubbers, and the irons that hold it to the body.
-    for x in (-0.285, 0.285):
+    """A blade with a groove that follows the body round both corners. In front its ends turn up: it
+    nearly smiles."""
+    p, n, up, k = bumper_line(way)
+    parts = [swept(BLADE, p, n, up, size=k, caps=False).material('chrome', 'trim')]
+    for x in (-0.285, 0.285):           # horns with a rubber, a bolt beside each, and the irons behind
         k = int(np.argmin(np.abs(p[:, 0] - x)))
-        at, out = p[k], n[k]
-        stub = pillow(rounded(rect(0.050, 0.124, 0.0), 0.020, 2), 0.026, ((1.0, -0.8), (0.96, 0.75), (0.80, 1.0))).material('chrome', 'trim')
-        pad = pillow(rounded(rect(0.030, 0.092, 0.0), 0.013, 1), 0.010, ((1.0, 0.0), (0.80, 1.0))).material('rubber', 'rubber')
-        parts.append(join(stub, pad.move(0, 0.0255, 0)).aim(out, up='y').move(at + out * 0.030))
-        iron = box(0.045, 0.060, 0.06, 0.004, wobble=0).turn(x=90).aim(out, up='y')
-        parts.append(iron.move(at - out * 0.045).material('paint', 'charcoal'))
+        at, out = _on(p, n, x)
+        horn = pillow(rounded([(-0.026, -0.060), (0.026, -0.060), (0.021, 0.072), (-0.021, 0.072)], 0.018, 3), 0.030,
+                      ((1.0, -0.85), (0.985, 0.55), (0.90, 0.86), (0.62, 1.0))).smooth(70).material('chrome', 'trim')
+        pad = pillow(rounded([(-0.0125, -0.043), (0.0125, -0.043), (0.010, 0.050), (-0.010, 0.050)], 0.0095, 2), 0.008, ((1.0, -0.4), (0.92, 0.7), (0.65, 1.0)))
+        parts.append(join(horn, pad.smooth(50).material('rubber', 'rubber').move(0, 0.0300, 0)).aim(out, up='y').move(at + out * 0.032))
+        iron = box(0.045, 0.060, 0.075, 0, wobble=0).turn(x=90).aim(out, up='y')
+        parts.append(iron.move(at - out * 0.040).material('paint', 'charcoal'))
+    for x in (-0.60, 0.60):
+        at, out = _on(p, n, x)
+        up_ = np.cross(np.cross(out, [0, 1.0, 0]), out)
+        dome = spun([(0.0125, -0.003), (0.0125, 0.003, 0.003), (0.0, 0.0075)], 10).material('chrome', 'trim')
+        parts.append(dome.aim(out).move(at + out * 0.0355 + up_ * 0.020))
     return join(parts).wear(bare=0.4, dirt=0.8)
 
 
-# --- lamps ---------------------------------------------------------------------------------------------------------
-
-def rim_of(skin, flat, a, b, turn=0.0, wide=0.0065, tall=0.0085) -> Shape:
-    """A plated frame round a flat outline, laid on a skin."""
-    q = np.asarray(flat, float)
-    ring_ = np.column_stack([q[:, 0], 0 * q[:, 0], -q[:, 1]])
-    ahead = unit(np.roll(ring_, -1, 0) - np.roll(ring_, 1, 0))
-    side = np.cross(ahead, [0, 1.0, 0])
-    if (side * (ring_ - ring_.mean(0))).sum() < 0:
-        side = -side
-    section = [(-0.001, 0.0), (wide, 0.0), (wide * 0.7, tall * 0.8), (-0.001, tall)]
-    shape = strip(section, ring_, np.repeat([[0, 1.0, 0]], len(q), 0), side, closed=True).smooth(60)
-    return skin.drape(shape.material('chrome', 'trim'), a, b, turn)
-
-
-def tail_lamp() -> Shape:
-    """Three feathers, fanned like a partridge's tail: reversing, turning, braking."""
-    parts = []
-    for (x, y, long, lean), colour in zip(TAIL_LAMPS, ('chalk', 'orange', 'red')):
-        q = feather(long, 0.0385, 0.05, 6)
-        lens = pillow(q, 0.017, ((1.0, 0.1), (0.90, 0.80), (0.45, 1.0))).smooth(40).material('lens', colour, clean=True)
-        parts += [BACK.drape(lens, x, y, -lean), rim_of(BACK, q, x, y, -lean)]
-    return join(parts).wear(dirt=0.5, bare=0.3)
-
-
-def blinker(side: int) -> Shape:
-    q = rounded(rect(0.100, 0.044, 0.0), 0.0215, 3)
-    lens = pillow(q, 0.018, ((1.0, 0.1), (0.86, 0.9))).material('lens', 'orange', clean=True)
-    a, b = side * 0.520, 0.334
-    return join(FRONT.drape(lens, a, b), rim_of(FRONT, q, a, b)).wear(dirt=0.6)
-
-
-def repeater() -> Shape:
-    q = feather(0.070, 0.021, 0.08, 5)
-    lens = pillow(q, 0.009, ((1.0, 0.4), (0.7, 1.0)), foot=0.003).material('lens', 'orange', clean=True)
-    return join(BELT.drape(lens, -0.700, 0.788, -84), rim_of(BELT, q, -0.700, 0.788, -84, 0.004, 0.005))
+def _on(p, n, x):
+    """The place on a bumper's line over an x, and which way is out there."""
+    return np.array([np.interp(x, p[:, 0], p[:, i]) for i in range(3)]), unit(np.array([[np.interp(x, p[:, 0], n[:, i]) for i in range(3)]]))[0]
 
 
 # --- seals and trims ---------------------------------------------------------------------------------------------------
@@ -175,10 +130,10 @@ def screen_seal(skin, places) -> Shape:
 
 def gutter(line) -> Shape:
     """The rain gutter: it runs up the front pillar, over the doors and down the back one."""
-    p, n, side = HOUSE.line(line, step=0.16, angle=12)
+    p, n, side = HOUSE.line(line, step=0.22, angle=12)
     if side[len(side) // 2] @ [0, 1, 0] < 0:
         side = -side
-    section = [(-0.0070, -0.004), (-0.0070, 0.0070), (-0.0045, 0.0120), (0.0015, 0.0125), (0.0045, 0.0100), (0.0050, 0.0045), (0.0100, -0.004)]
+    section = [(-0.0070, -0.004), (-0.0070, 0.0085), (-0.0010, 0.0130), (0.0050, 0.0095), (0.0100, -0.004)]
     return strip(section, p, n, side).smooth(48).material('chrome', 'trim').wear(bare=0.4)
 
 
@@ -205,13 +160,35 @@ def window_seal(line, r) -> Shape:
 
 # --- small things ------------------------------------------------------------------------------------------------------------
 
-def handle(z: float, y: float) -> Shape:
-    """A bar to pull with four fingers and a button for the thumb."""
-    line = spline([(-0.066, -0.002, 0), (-0.056, 0.020, 0), (0.0, 0.0285, 0), (0.054, 0.020, 0), (0.064, -0.002, 0)])
-    bar = sweep(rect(0.020, 0.011, 0.0), line, size=lambda t: 1.0 + 0.25 * np.sin(np.pi * t), up='z', step=0.08, angle=38).smooth(100)
-    feet = [pillow(rounded(rect(w, 0.030, 0.0), 0.009, 1), 0.0045, ((1.0, -0.4), (0.85, 1.0))).move(x, 0, 0) for x, w in ((0.062, 0.030), (-0.074, 0.044))]
-    button = lathe([(0.0095, 0), (0.0090, 0.0125), (0, 0.0135)], 0, 8, wobble=0).move(-0.083, 0, 0)
-    return BELT.drape(join(bar, *feet, button).material('chrome', 'trim'), z, y, 2.0).wear(bare=0.5)
+def screw(r: float) -> Shape:
+    """A round head with a slot, lying on y = 0."""
+    head = spun([(r, 0.0), (r * 0.94, r * 0.42), (0.0, r * 0.62)], 8).material('steel', 'chrome')
+    return join(head, box(r * 1.6, r * 0.1, r * 0.30, 0, wobble=0).turn(y=37).move(0, r * 0.52, 0).material('paint', 'charcoal', clean=True))
+
+
+def bolt(size: float) -> Shape:
+    """A six-sided head on a washer, a third too big, lying on y = 0."""
+    o = np.stack([np.cos(np.arange(6) * np.pi / 3 + 0.4), np.sin(np.arange(6) * np.pi / 3 + 0.4)], 1) * size * 1.22
+    rows = [(o, size * 0.15), (o, size * 0.88), (o * 0.84, size * 1.04)]
+    p = np.stack([np.column_stack([q[:, 0], np.full(6, y), -q[:, 1]]) for q, y in rows], 1)
+    washer = lathe([(size * 1.55, 0), (size * 1.50, size * 0.16), (size * 0.9, size * 0.17)], 0, 8, wobble=0)
+    return join(Shape.grid(p, True, False), Shape.from_faces(p[:, 2], [np.arange(6)]), washer).project(seed=1).material('steel', 'zinc')
+
+
+def handle(z: float, y: float) -> dict:
+    """A bar to pull with four fingers, a button for the thumb, and the hollow behind it where thousands
+    of fingers have been. The bar turns about its front foot."""
+    line = spline([(-0.070, 0.000, 0), (-0.062, 0.0225, 0), (-0.030, 0.0315, 0), (0.030, 0.0320, 0), (0.060, 0.0230, 0), (0.068, 0.000, 0)])
+    t = line.stations(0.04, 26)
+    p, inwards, across, _ = line.frames(t, up='z')
+    bar = swept([(-0.0100, -0.0055), (0.0100, -0.0055), (0.0115, 0.0045, 0.006), (-0.0115, 0.0045, 0.006)], p, -inwards, across,
+                size=1.0 + 0.22 * np.sin(np.pi * t))
+    foot = lambda x, w: pillow(rounded(rect(w, 0.036, 0.0), 0.012, 2), 0.0060, ((1.0, -0.3), (0.94, 0.6), (0.72, 1.0))).smooth(70).move(x, 0, 0)
+    button = spun([(0.0112, 0.004), (0.0112, 0.0165, 0.003), (0.0, 0.0185)], 12).move(-0.092, 0, 0)
+    ring_ = spun([(0.0148, 0.003), (0.0135, 0.0085, 0.002), (0.0112, 0.0085)], 12).move(-0.092, 0, 0)
+    put = lambda shape: BELT.drape(shape.material('chrome', 'trim'), z, y, 1.5)
+    pivot = put(Shape.from_faces([(-0.066, 0, 0), (-0.05, 0, 0), (-0.066, 0, 0.01)], [(0, 1, 2)])).v[0]
+    return {'bar': put(bar).wear(bare=0.6), 'feet': put(join(foot(0.068, 0.032), foot(-0.081, 0.056), button, ring_)).wear(bare=0.5), 'pivot': pivot, 'way': BELT.at(z, y)[1]}
 
 
 def mirror() -> Shape:
@@ -220,26 +197,46 @@ def mirror() -> Shape:
     foot = pillow(disc(0.021, 10), 0.007, ((1.0, -0.4), (0.7, 1.0))).aim(n).move(p)
     head = np.array([p[0] + 0.072, p[1] + 0.090, p[2] - 0.020])
     stalk = sweep(disc(0.0062, 6), spline([p, p + n * 0.030 + [0.004, 0.006, -0.004], head + [-0.012, -0.036, -0.004]]), step=0.08, angle=30)
-    shell = lathe([(0, -0.030), (0.028, -0.026), (0.047, -0.013), (0.053, 0.003), (0.046, 0.005)], 0, 16, wobble=0).smooth(70).material('chrome', 'trim')
-    pane = lathe([(0.0465, 0.004), (0, 0.0055)], 0, 16, wobble=0).material('chrome', 'chrome', 0.6, clean=True)
+    shell = spun([(0, -0.032), (0.0330, -0.0255, 0.03), (0.0540, -0.002, 0.03), (0.0540, 0.0045), (0.0465, 0.0055)], 28).material('chrome', 'trim')
+    pane = lathe([(0.0465, 0.004), (0, 0.0055)], 0, 28, wobble=0).material('chrome', 'chrome', 0.6, clean=True)
     pane = pane if pane.face_normals()[:, 1].sum() > 0 else pane.flip('y')
     round_ = join(shell, pane).turn(x=90).turn(y=-14).move(head)
     return join(foot.material('chrome', 'trim'), stalk.material('chrome', 'trim'), round_)
 
 
-def wiper(x: float) -> Shape:
-    """Arm and blade, parked; the pivot stands on the scuttle."""
+WIPERS = {'l': -0.40, 'r': 0.10}
+
+
+def wiper(x: float) -> dict:
+    """Arm and blade, parked; the spindle stands on the scuttle. The arm is sprung: it has a knee."""
     y = lambda a: 0.997 - 0.045 * a * a
-    a = np.linspace(x + 0.045, x + 0.425, 9)
+    a = np.linspace(x + 0.045, x + 0.430, 9)
     p, n, side = SCREEN.line(np.stack([a, y(a)], 1), out=0.0008, step=0.13)
-    blade = strip([(-0.0022, 0.0), (0.0022, 0.0), (0.0045, 0.010), (-0.0045, 0.010)], p, n, side).material('rubber', 'rubber')
-    spine = strip([(-0.0045, 0.0095), (0.0045, 0.0095), (0.0025, 0.0150), (-0.0025, 0.0150)], p, n, side).material('steel', 'steel')
+    rubber = strip([(-0.0016, 0.0), (0.0016, 0.0), (0.0022, 0.006), (0.0045, 0.0065), (0.0045, 0.0105), (-0.0045, 0.0105), (-0.0045, 0.0065), (-0.0022, 0.006)], p, n, side)
+    ragged = rubber.copy().warp(lambda v: v + _torn(v, p, n))
+    spine = strip([(-0.0045, 0.0100), (0.0045, 0.0100), (0.0025, 0.0155), (-0.0025, 0.0155)], p, n, side)
     foot, up = form.BONNET.at(x, -0.640)
     q, m = SCREEN.at(x + 0.24, y(x + 0.24))
-    pivot = lathe([(0.017, -0.004), (0.015, 0.014), (0, 0.022)], 0, 9, wobble=0).aim(up).move(foot)
-    line = spline([foot + up * 0.015, foot + up * 0.022 + [0.05, 0.004, 0.006], q + m * 0.019])
-    arm = sweep(rounded(rect(0.013, 0.006, 0.0), 0.002, 1), line, size=lambda t: 1 - 0.35 * t, up=m, step=0.12, angle=26)
-    return join(blade, spine, join(pivot, arm).material('steel', 'steel', 0.2)).wear(bare=0.3)
+    boss = spun([(0.0175, -0.004), (0.0170, 0.010, 0.003), (0.0095, 0.0125)], 12).aim(up).move(foot)
+    line = spline([foot + up * 0.011, foot + up * 0.019 + [0.05, 0.005, 0.005], q + m * 0.0185])
+    arm = sweep(rounded(rect(0.014, 0.0065, 0.0), 0.002, 1), line, size=lambda t: 1 - 0.40 * t, up=m, step=0.10, angle=22)
+    saddle = pillow(rounded(rect(0.030, 0.013, 0.0), 0.004, 1), 0.009, ((1.0, 0.0), (0.7, 1.0))).aim(m, up=[0, 1, 0]).move(q + m * 0.0135)
+    metal = join(spine, boss, arm, saddle).material('steel', 'steel', 0.2).wear(bare=0.3)
+    return {'arm': metal, 'rubber': rubber.material('rubber', 'rubber'), 'torn': ragged.material('rubber', 'grey_dark', -0.5).wear(bare=0.6), 'foot': foot, 'up': up, 'axis': unit((up + m)[None])[0]}
+
+
+def spindle(x: float) -> Shape:
+    """What a wiper is put on, and what its nut leaves behind."""
+    foot, up = form.BONNET.at(x, -0.640)
+    return bar(foot, foot + up * 0.0205, 0.0032, 6).material('steel', 'steel')
+
+
+def _torn(v, p, n) -> np.ndarray:
+    """A lip that has gone hard: it stands away from the glass in waves and hangs down at one end."""
+    k = np.argmin(np.linalg.norm(v[:, None] - p[None], axis=2), 1)
+    lip = np.clip(1 - ((v - p[k]) * n[k]).sum(1) / 0.0075, 0, 1)
+    t = k / (len(p) - 1)
+    return np.outer(lip * (0.0030 * np.sin(t * 23) + 0.004 * t), [0, 1, 0]) + n[k] * (lip * 0.0035 * np.sin(t * 17 + 1) ** 2)[:, None]
 
 
 def _flat(outline, y: float) -> Shape:
@@ -261,43 +258,59 @@ def scuttle_slots() -> Shape:
 
 
 def number_plate(words: str) -> Shape:
-    """Pressed tin, lying on y = 0."""
+    """Pressed tin, lying on y = 0, with a raised rim and raised letters somebody has gone over with a brush."""
     wide, tall = 0.430, 0.104
-    sheet = pillow(rounded(rect(wide, tall, 0.0), 0.012, 1), 0.003, ((1.0, 0.0), (0.985, 1.0), (0.965, 0.75))).material('enamel', 'white')
-    letters = text(words, 0.060, 0.0012, 'plate', style='flat', fine=0.3).move(0, 0.0021, 0.001).material('paint', 'oil_black', clean=True)
-    screws = [lathe([(0.006, 0.0), (0.0035, 0.0028), (0, 0.0032)], 0, 7, wobble=0).move(x, 0.0021, 0) for x in (-0.196, 0.196)]
-    return join(sheet, letters, *[s.material('steel', 'steel') for s in screws]).wear(bare=0.3)
+    sheet = pillow(rounded(rect(wide, tall, 0.0), 0.012, 2), 0.0038, ((1.0, 0.0), (0.990, 1.0), (0.974, 1.0), (0.966, 0.45))).material('enamel', 'white')
+    letters = text(words, 0.062, 0.0016, 'plate', style='flat', fine=0.25).move(0, 0.0016, 0.001).material('paint', 'oil_black', clean=True)
+    bracket = [box(0.05, 0.010, 0.030, 0, wobble=0).move(x, -0.0098, 0).material('paint', 'charcoal') for x in PLATE_SCREWS]
+    return join(sheet, letters, *bracket).wear(bare=0.4)
 
 
-BIRD = [(-1.00, 0.40), (-0.80, 0.50), (-0.72, 0.66), (-0.55, 0.76), (-0.36, 0.67), (-0.24, 0.47), (0.05, 0.37), (0.40, 0.25), (0.66, 0.08),
-        (1.04, -0.14), (0.78, -0.24), (0.50, -0.34), (0.24, -0.52), (0.18, -0.88), (0.02, -0.88), (0.02, -0.59), (-0.26, -0.54), (-0.52, -0.31),
-        (-0.62, 0.00), (-0.60, 0.22), (-0.76, 0.35)]
+PLATE_SCREWS = (-0.193, 0.193)
+
+# The partridge, plump and pleased with itself, looking to the left over its shoulder of dark bars.
+BIRD = [(-0.96, 0.46), (-0.82, 0.57), (-0.76, 0.70), (-0.64, 0.80), (-0.48, 0.82), (-0.35, 0.74), (-0.28, 0.58), (-0.16, 0.44), (0.06, 0.38), (0.36, 0.28), (0.62, 0.12),
+        (1.02, -0.08), (0.99, -0.17), (0.72, -0.20), (0.52, -0.32), (0.30, -0.50), (0.02, -0.58), (-0.28, -0.55), (-0.52, -0.38), (-0.66, -0.08), (-0.66, 0.18), (-0.70, 0.36), (-0.82, 0.42)]
+BIB = [(-0.70, 0.64), (-0.60, 0.61), (-0.44, 0.55), (-0.38, 0.36), (-0.44, 0.10), (-0.36, 0.08), (-0.29, 0.36), (-0.34, 0.60), (-0.50, 0.68), (-0.64, 0.70)]
 
 
-def bird(size: float, thick: float) -> Shape:
-    """A partridge, plump and pleased with itself. It looks to the left."""
-    return pillow(np.array(BIRD) * size / 2, thick, ((1.0, 0.3), (0.93, 1.0)))
+def badge(r=0.054) -> Shape:
+    """The maker's sign: the bird in relief on red enamel, rays behind it like a fanned tail, a plated ring."""
+    ring_ = spun([(r + 0.0040, -0.020), (r + 0.0065, 0.0060, 0.003), (r + 0.0005, 0.0115, 0.004), (r - 0.0062, 0.0030)], 40)
+    ring_.material('chrome', 'trim')
+    ground = spun([(r - 0.0055, 0.0042), (0.0, 0.0066)], 40).material('enamel', 'tomato', 0.3, clean=True)
+    k = r * 0.70
+    at = lambda points: np.array(points) * k + [0, 0.004]
+    rays = [face_up(_ray(np.radians(a), r * 0.40, r * 0.84, 0.0040), 0.0070) for a in range(-84, 85, 24)]
+    legs = [face_up(at([(x, -0.50), (x + 0.05, -0.50), (x + 0.05, -0.86), (x + 0.13, -0.95), (x - 0.13, -0.95), (x - 0.01, -0.86)]), 0.0074) for x in (-0.12, 0.12)]
+    wire = pillow(inset(at(BIRD), -0.0014), 0.0030, ((1.0, 0.2), (0.985, 1.0))).move(0, 0.0052, 0)
+    mark = pillow(at(BIRD), 0.0030, ((1.0, 0.0), (0.94, 0.75), (0.5, 1.0))).smooth(60).move(0, 0.0074, 0).material('enamel', 'cream', 0.3, clean=True)
+    dark = [face_up(at(BIB), 0.01065)]
+    for i in range(4):          # bars on the flank
+        a = np.radians(128 + 9 * i)
+        q = feather(k * 0.50, k * 0.115, 0.14, 4) @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]])
+        dark.append(face_up(q + at([(-0.12 + 0.165 * i, 0.10 - 0.045 * i)])[0], 0.01075))
+    dark.append(face_up(disc(k * 0.050, 7) + at([(-0.60, 0.635)])[0], 0.0108))
+    wing = face_up(at([(-0.18, 0.20), (0.06, 0.26), (0.38, 0.16), (0.62, 0.02), (0.36, 0.02), (0.10, 0.06)]), 0.0109)
+    beak = face_up(at([(-1.04, 0.42), (-0.80, 0.38), (-0.74, 0.52), (-0.84, 0.60)]), 0.0106)
+    return join(ring_, ground, join(*rays, wire, *legs).material('brass', 'brass', clean=True), mark, join(*dark).material('enamel', 'oil_black', clean=True),
+                wing.material('enamel', 'mustard', clean=True), beak.material('enamel', 'orange', clean=True)).wear(bare=0.2, dirt=0.4)
 
 
-def badge(r=0.050) -> Shape:
-    """The maker's sign: the bird on red enamel in a plated ring, with its dark collar and barred flank."""
-    ring_ = lathe([(r + 0.002, -0.022), (r + 0.0045, 0.002), (r + 0.002, 0.0095), (r - 0.004, 0.0085), (r - 0.0065, 0.004)], 0, 24, wobble=0)
-    ring_.smooth(60).material('chrome', 'trim')
-    # The red ground has points between ring and bird, where light reaches them, and none under the bird.
-    slope = lathe([(r - 0.005, 0.0045), (r * 0.82, 0.0062)], 0, 16, wobble=0)
-    ground = join(slope, _flat(disc(r * 0.82, 16), 0.0062)).smooth(60).material('enamel', 'tomato', clean=True)
-    size = r * 1.42
-    mark = bird(size, 0.0026).move(0, 0.0060, 0).material('enamel', 'cream', clean=True)
-    bar = pillow(feather(size * 0.30, size * 0.075, 0.10, 3), 0.0010, ((1.0, 1.0),)).turn(y=-62)
-    black = [bar.copy().move(size * (-0.02 + 0.09 * k), 0.0088, size * (0.15 - 0.075 * k)) for k in range(3)]
-    black.append(pillow(disc(size * 0.035, 6), 0.0012, ((1.0, 1.0),)).move(-size * 0.29, 0.0086, -size * 0.27))
-    return join(ring_, ground, mark, *[b.material('enamel', 'oil_black', clean=True) for b in black]).wear(bare=0.2, dirt=0.4)
+def _ray(a: float, r0: float, r1: float, w: float) -> np.ndarray:
+    d, s = np.array([np.sin(a), np.cos(a)]), np.array([np.cos(a), -np.sin(a)])
+    return np.stack([d * r0 + s * w * 0.25, d * r1 + s * w * 0.5, d * (r1 + w * 0.5), d * r1 - s * w * 0.5, d * r0 - s * w * 0.25])
 
 
-def quarter_light(opening) -> Shape:
+def face_up(outline, y: float) -> Shape:
+    """One flat face that looks up: enamel fields, ink."""
+    q = np.asarray(outline, float)
+    return _flat(q if area(q) > 0 else q[::-1], y)
+
+
+def quarter_light(opening, x: float) -> Shape:
     """The bar between the front window and its little triangular one, with the catch."""
     line = opening[0]
-    x = -0.185
     top = np.interp(x, line[:, 0], line[:, 1])
     p, n, side = HOUSE.under(0.010).line(np.linspace((x - 0.012, 0.930), (x, top + 0.006), 7), step=0.3)
     rubber = strip([(-0.012, -0.003), (0.012, -0.003), (0.010, 0.005), (-0.010, 0.005)], p, n, side).material('rubber', 'rubber')
@@ -305,27 +318,51 @@ def quarter_light(opening) -> Shape:
     return join(rubber, bar).wear(bare=0.3)
 
 
-def boot_fittings() -> list:
-    """Lock, plate lamp and the name in the maker's handwriting."""
+def boot_fittings() -> dict:
+    """A plated hood with the plate's lamp in it, the lock, and the name in the maker's handwriting."""
     skin, down = form.BOOT, form.BOOT.chart.down
-    lamp = pillow(rounded(rect(0.250, 0.030, 0.0), 0.012, 2), 0.022, ((1.0, -0.1), (0.95, 0.7), (0.70, 1.0))).material('chrome', 'trim')
-    lock = lathe([(0.017, -0.002), (0.0165, 0.005), (0.011, 0.007), (0.010, 0.005), (0, 0.005)], 0, 14, wobble=0).material('chrome', 'trim')
-    name = text('Keklik', 0.052, 0.0032, 'brush', style='flat', fine=0.3).material('chrome', 'trim', clean=True)
-    size = text('1300', 0.026, 0.003, 'badge', style='flat', fine=0.3).material('chrome', 'trim', clean=True)
-    # On the lid a drawing runs downwards, so everything that has a top is turned round.
-    return [skin.drape(lamp, 0, down(0.722)), skin.drape(lock, 0, down(0.788)), skin.drape(name, 0.400, down(0.775), 180, 0.0004),
-            skin.drape(size, -0.465, down(0.785), 180, 0.0004)]
+    hood = pillow(rounded([(-0.150, -0.017), (0.150, -0.017), (0.132, 0.017), (-0.132, 0.017)], 0.013, 3), 0.030, ((1.0, -0.2), (0.985, 0.55), (0.93, 0.85), (0.72, 1.0))).smooth(70)
+    lock = spun([(0.0185, -0.002), (0.0180, 0.0065, 0.003), (0.0125, 0.0085, 0.002), (0.0110, 0.0055), (0, 0.0055)], 18)
+    slot = box(0.0022, 0.0012, 0.011, 0, wobble=0).move(0, 0.0056, 0).material('paint', 'oil_black')
+    name = text('Keklik', 0.060, 0.0050, 'brush', fine=0.25, edge=0.0011)
+    size = text('1300', 0.030, 0.0035, 'badge', fine=0.25, edge=0.0)
+    under = pillow(stroke([(-0.118, -0.043), (-0.02, -0.047), (0.128, -0.036)], 0.0052), 0.0042, ((1.0, -0.2), (0.7, 1.0)))
+    plated = lambda x, a, y, turn=0: skin.drape(x.material('chrome', 'trim', clean=turn > 0), a, down(y), turn, 0.0003)
+    letters = join(plated(join(name, under), 0.395, 0.715, 180), plated(size, -0.435, 0.712, 180)).wear(bare=0.4)
+    p, n = skin.at(0, down(0.7030))
+    pane = box(0.170, 0.0050, 0.016, 0.0015, wobble=0).move(*(p + n * 0.012))
+    fittings = join(plated(hood, 0, 0.7205), plated(lock, 0, 0.7625), skin.drape(slot, 0, down(0.7625))).wear(bare=0.4)
+    return {'bright': fittings, 'letters': letters, 'pane': pane.copy().material('lens', 'white', clean=True),
+            'lit': pane.move(0, -0.0012, 0).material('glow', 'glow_warm', glow=True, clean=True)}
+
+
+# --- the fuel flap ------------------------------------------------------------------------------------------------------------
+
+FLAP = (1.585, 0.700, 0.060)        # z, y and radius
+
+
+def flap_line(r=FLAP[2]) -> np.ndarray:
+    return disc(r, 40, FLAP[:2])
 
 
 def fuel_cap() -> Shape:
-    """On the right, high up behind the wheel."""
-    lid = lathe([(0.041, -0.002), (0.040, 0.008), (0.027, 0.009), (0, 0.012)], 0, 18, wobble=0).smooth(50).material('chrome', 'trim')
-    grip = box(0.058, 0.010, 0.012, 0, wobble=0).turn(y=20).move(0, 0.010, 0).material('chrome', 'trim')
-    return BELT.drape(join(lid, grip), 1.560, 0.842).wear(bare=0.5)
+    """Behind the flap: a tin cup with a drain, and a plated cap with two ears."""
+    cup = spun([(FLAP[2] + 0.004, -0.010), (FLAP[2] - 0.004, -0.030), (FLAP[2] - 0.014, -0.044), (0.0, -0.044)], 16).material('paint', 'paint_a', -0.5).wear(dirt=2.0)
+    cap = spun([(0.034, -0.046), (0.0345, -0.026, 0.004), (0.026, -0.0215), (0.0, -0.0200)], 14)
+    ears = box(0.050, 0.009, 0.010, 0.002, wobble=0).move(0, -0.017, 0)
+    return BELT.drape(join(cup, join(cap, ears).material('sheet', 'zinc')), FLAP[0], FLAP[1]).wear(bare=0.8)
+
+
+def fuel_flap() -> Shape:
+    """The round lid over it, with a little lip for a fingernail and a spring leaf behind."""
+    lid = BELT.panel([flap_line()], fold=0.009, back=0.0012, step=0.2)
+    lip = BELT.drape(pillow(rounded(rect(0.010, 0.026, 0.0), 0.004, 1), 0.0040, ((1.0, -0.2), (0.7, 1.0))), FLAP[0] + FLAP[2] - 0.014, FLAP[1])
+    leaf = BELT.under(0.006).drape(box(0.050, 0.0025, 0.018, 0, wobble=0), FLAP[0] - FLAP[2] + 0.026, FLAP[1])
+    return join(lid, lip, leaf)
 
 
 def aerial() -> Shape:
     p, _ = BELT.at(-0.640, 0.925)
     foot = lathe([(0.015, -0.003), (0.014, 0.008), (0.006, 0.018), (0, 0.018)], 0, 10, wobble=0).move(p)
-    rod = tube(spline([p + [0, 0.01, 0], p + [0.006, 0.30, 0.06], p + [0.010, 0.62, 0.155]]), 0.0026, sides=5, step=0.4)
+    rod = tube(spline([p + [0, 0.01, 0], p + [0.006, 0.30, 0.06], p + [0.010, 0.62, 0.155]]), 0.0026, sides=4, step=0.4)
     return join(foot, rod, ball(0.0055, 5, wobble=0).move(*(p + [0.010, 0.615, 0.154]))).material('steel', 'steel', 0.4)

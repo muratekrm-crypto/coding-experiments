@@ -3,12 +3,14 @@
  * made for a car that drives past; here one looks at it for a quarter of the game, so the wheel and
  * the dials are made anew and the rest gets what a dashboard has.
  */
-import { BufferAttribute, BufferGeometry, Mesh, Object3D } from 'three';
+import { BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D } from 'three';
 import type { Model } from '../../../hands/model.ts';
 import type { Signals } from '../../../sim/index.ts';
 import { all, block, cut, ring, tube, turned } from '../../corner/shape.ts';
 import type { P3, Shape } from '../../corner/shape.ts';
 import { craftIndex } from '../../render/craft.ts';
+import { mergeStill } from '../../render/merge.ts';
+import type { StillPart } from '../../render/merge.ts';
 import type { Stage } from '../../render/stage.ts';
 import { facing } from './facing.ts';
 
@@ -21,14 +23,41 @@ const GONE = { low: [-0.56, 0.63, -0.325], high: [-0.125, 1.045, -0.04] } as con
 function rest(model: Model): BufferGeometry {
   const whole = model.geometry('cabin');
   const [position, mat] = [whole.getAttribute('position'), whole.getAttribute('mat')];
-  const index = whole.index!;
   const soft = craftIndex('vinyl');
   const goes = (v: number): boolean => mat.getX(v) !== soft && [position.getX(v), position.getY(v), position.getZ(v)]
     .every((x, k) => x > GONE.low[k]! && x < GONE.high[k]!);
+  return only(whole, (corners) => !corners.every(goes));
+}
+
+const SEATS = ['slot:seat_driver', 'slot:seat_passenger', 'slot:seat_rear'] as const;
+const DOORS = ['fl', 'fr', 'rl', 'rr'] as const;
+/** Metres the cards stand further in than on the first body. */
+const CARD = 0.032;
+
+/** Seats, and what the doors wear inside. The body of the car has neither until task 1.05 is done. */
+function upholstery(model: Model): StillPart[] {
+  const soft = craftIndex('vinyl');
+  model.pose('open');
+  for (const door of ['door:fr', 'door:rl', 'door:rr', 'door:boot']) model.rest(door);
+  // The doors of the new body are as deep as their frames, so the cards go in front of those.
+  const cards = DOORS.flatMap((door) => model.parts([`slot:door_${door}`], null).map((part) => {
+    const mat = part.geometry.getAttribute('mat');
+    const inward = new Matrix4().makeTranslation(door.endsWith('r') ? -CARD : CARD, 0, 0);
+    return {
+      ...part, matrix: part.matrix === undefined ? inward : inward.premultiply(part.matrix),
+      geometry: only(part.geometry, (corners) => corners.every((v) => mat.getX(v) === soft)),
+    };
+  }));
+  return [...model.parts(SEATS, null), ...cards];
+}
+
+/** The triangles whose three corners pass. */
+function only(whole: BufferGeometry, passes: (corners: readonly number[]) => boolean): BufferGeometry {
+  const index = whole.index!;
   const kept: number[] = [];
   for (let i = 0; i < index.count; i += 3) {
     const corners = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
-    if (!corners.every(goes)) kept.push(...corners);
+    if (passes(corners)) kept.push(...corners);
   }
   const geometry = new BufferGeometry();
   for (const [name, attribute] of Object.entries(whole.attributes)) geometry.setAttribute(name, attribute);
@@ -117,7 +146,7 @@ export class Cabin {
     const home = new Object3D();
     home.name = 'cabin';
     const slots = stage.materials.set({ slots: body.pack.slots });
-    home.add(new Mesh(rest(body), slots));
+    home.add(new Mesh(rest(body), slots), new Mesh(mergeStill(upholstery(body), stage.book), metal));
     home.add(new Mesh(all(
       wheel(), trimmings(), ...DIALS.map((at, i) => dial(i === 0 ? [0.8, 1] : [0, 0.1]).at(...at)),
     ).geometry(), metal));

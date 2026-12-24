@@ -1,28 +1,33 @@
 """The Keklik from outside: the family saloon everybody's father had.
 
 `form.py` holds its shape, `skin.py` cuts sheet metal from it, `bright.py` makes what is screwed to
-it, `cabin.py` what shows through the windows, `wheel.py` the wheels. Here the panels are drawn and
-everything is put together. Side views are drawn as (z, y), the top as (x, z).
+it, `lamps.py` what shines, `inner.py` what shows when something is open, `wheel.py` the wheels,
+`worn.py` what twenty years have done, `dress.py` what two owners have, `coarse.py` the copies for the
+distance. Here the panels are drawn and everything is put together. Side views are drawn as (z, y), the top as (x, z).
 
-The bonnet stands open on its stay. Pose `closed` shuts it; pose `open` opens everything.
+The bonnet stands open on its stay. Pose `closed` shuts it; pose `open` opens everything. Names:
+`glow:` lies over a lamp and is only shown while it burns. `is:broken:<slot>` takes the place of
+`is:new:<slot>`. `wear:<who>` is one owner's dress. `swings`, `swing` say about which axis of its own
+a node turns and between which degrees, `slide`, `open` which way it goes and how far. A `dock:` with
+`reach` 0 is not for leaning in: something of an owner's goes there.
 """
 import numpy as np
 
-from cars.keklik import bright, cabin, form, wheel
+from cars.keklik import bright, coarse, dress, form, inner, lamps, wheel, worn
 from cars.keklik.form import (BELT, BONNET, BONNET_SIDE, BOOT, BOOT_FRONT, BOOT_SIDE, DOOR, FRONT, FRONT_AXLE, HOUSE, REAR_AXLE, REAR_SCREEN,
                               ROOF, SCREEN, SCUTTLE, SILL, TRACK)
-from cars.keklik.skin import feather, mirrored
+from cars.keklik.skin import feather, mirrored, outline
 from lib import *
-from lib.shape import about
+from lib.shape import about, aiming
 
 PACK = 'keklik_body'
-LIMIT = 45_000
+LIMIT = 75_000          # with both dresses and every state; of the bare car 60,000 are there at once
 
 FOOT = 0.245            # lowest edge of the painted body
 BONNET_EDGE = 0.797     # height of the gap between bonnet and face
 VALANCE = 0.275
 BOOT_EDGE = 0.530
-JAMB = 0.046            # how deep the edges round the doors go
+LEDGE = 0.026           # how deep the edges round the bonnet go
 LOW = 0.915             # where window frames disappear behind the doors' lower half
 BODY, TOP = ('enamel', 'paint_a'), ('enamel', 'paint_b')
 
@@ -163,19 +168,19 @@ BACK_SCREEN = screen_edge(REAR_SCREEN, 0.977, 1.398, 0.615, 0.535)
 
 # --- painted sheet metal ----------------------------------------------------------------------------------------
 
-def lower_panels() -> Shape:
-    """Wings and sills of the right side."""
+def lower_panels(flap=False) -> Shape:
+    """Wings and sills of the right side; `flap` leaves the round hole for the fuel flap."""
     x0, x2 = DOOR[0], DOOR[2]
     seam = wing_seam()
-    front = BELT.panel([line([x0, FOOT], seam[0]), seam, line(seam[-1], FRONT_ARCH[0]), (FRONT_ARCH, LIP), line(FRONT_ARCH[-1], [x0, FOOT])],
-                       fold=JAMB, angle=13)
+    front = BELT.panel([line([x0, FOOT], seam[0]), (seam, LEDGE), line(seam[-1], FRONT_ARCH[0]), (FRONT_ARCH, LIP), line(FRONT_ARCH[-1], [x0, FOOT])], angle=13)
     edge = back_door_edge()
     seam = boot_seam()
     base = np.concatenate([waist(x2, 1.09, -0.02), onto(BELT, np.array([[0.655, 0.944, 1.165]])), seam[:1]])
     heel = np.array([edge[0, 0], FOOT])
     back = BELT.panel([np.concatenate([edge[::-1], [heel]]), line(heel, REAR_ARCH[0]), (REAR_ARCH, LIP), line(REAR_ARCH[-1], seam[-1]),
-                       seam[::-1], (base[::-1], 'weld')], [0.0085, 0.0085, 0.0085, 0.0085, 0.0, 0.0], fold=JAMB)
-    sill = BELT.panel(frame(x0, FOOT, heel[0], SILL), fold=0.070)
+                       seam[::-1], (base[::-1], 'weld')], [0.0085, 0.0085, 0.0085, 0.0085, 0.0, 0.0],
+                      holes=[(bright.flap_line(), 0.0, 0.012)] if flap else [], angle=13)
+    sill = BELT.panel(frame(x0, FOOT, heel[0], SILL))
     return join(front, back, sill)
 
 
@@ -183,11 +188,11 @@ def centre_panels() -> Shape:
     """Face, scuttle, and the pieces round the boot lid."""
     side, edge, low = BONNET_SIDE, bonnet_edge(), BONNET.chart.down(VALANCE)
     hole = onto(BONNET, FRONT.lift(bright.face_outline())[0])
-    face = BONNET.panel([edge, line(edge[-1], [side, low]), line([side, low], [-side, low]), line([-side, low], edge[0])],
-                        holes=[(hole, 0.0, bright.PAN)])
+    face = BONNET.panel([(edge, LEDGE), line(edge[-1], [side, low]), line([side, low], [-side, low]), line([-side, low], edge[0])],
+                        holes=[(hole, 0.0, lamps.PAN)])
     back = line([side, DOOR[0]], [side + 0.022, DOOR[0] + 0.004], [side + 0.018, -0.470])    # it goes on under the screen and the pillars' feet
     whole = np.concatenate([back, back[::-1] * [-1, 1]])
-    scuttle = BONNET.panel([line([-side, SCUTTLE], [side, SCUTTLE]), line([side, SCUTTLE], whole[0]), (whole, 'weld'), line(whole[-1], [-side, SCUTTLE])],
+    scuttle = BONNET.panel([(line([-side, SCUTTLE], [side, SCUTTLE]), LEDGE), line([side, SCUTTLE], whole[0]), (whole, 'weld'), line(whole[-1], [-side, SCUTTLE])],
                            [0.0085, 0, 0, 0.0085])
     side, down = BOOT_SIDE, BOOT.chart.down
     tail = BOOT.panel(frame(-side, down(BOOT_EDGE), side, down(0.285)))
@@ -214,54 +219,51 @@ def side_edge() -> list:
 VENTS = [((0.972 - 0.0195 * k, 1.040 + 0.060 * k), 0.102 - 0.004 * k) for k in range(3)]
 
 
-def side_panel() -> Shape:
-    """The frame round the doors, with the three feathers in the back pillar."""
-    holes = []
+def vents() -> list:
+    out, a = [], np.radians(28)
     for (z, y), long in VENTS:
-        a = np.radians(28)
         q = feather(long, 0.032, 0.10, 6) - [0, long * 0.5]
-        q = np.stack([q[:, 1] * np.cos(a) - q[:, 0] * np.sin(a), q[:, 1] * np.sin(a) + q[:, 0] * np.cos(a)], 1)
-        holes.append(([(q + [z, y], MOUTH)], 0.0, 0.0))
+        out.append(np.stack([q[:, 1] * np.cos(a) - q[:, 0] * np.sin(a) + z, q[:, 1] * np.sin(a) + q[:, 0] * np.cos(a) + y], 1))
+    return out
+
+
+def side_panel(vented=True) -> Shape:
+    """The frame round the doors, with the three feathers in the back pillar."""
+    holes = [([(q, MOUTH)], 0.0, 0.0) for q in vents()] if vented else []
     top, foot, inner, front = side_edge()
     return HOUSE.panel([(top, 'weld'), (foot, 'weld'), inner, (front, 'weld')], 0.0, holes=holes, step=0.15)
 
 
 def linings() -> Shape:
-    """The inner side of roof and pillars, and the posts between the doors."""
+    """The inner side of roof and pillars."""
     roof = ROOF.under(0.014, -1).sheet(roof_edge(), step=0.7, angle=36)
-    side = HOUSE.under(0.0135, -1).sheet(side_edge(), step=0.7, angle=36)
-    x = DOOR[1]
-    post = []
-    for skin, low, high in ((BELT, SILL - 0.02, 0.91), (HOUSE, LOW - 0.02, 1.41)):
-        edge = line([x - 0.042, low], [x + 0.042, low], [x + 0.042, high], [x - 0.042, high])
-        post += [skin.under(depth, facing).sheet(edge, step=0.5, angle=30, inner=False) for depth, facing in ((0.050, 1), (0.054, -1))]
-    return join(join(roof, mirrored(side)).material('felt', 'wool_cream'), mirrored(join(post)).material(*BODY))
+    top, _, inner, _ = side_edge()
+    inner = beside(inner, -0.012)
+    side = HOUSE.under(0.0135, -1).sheet([top, line(top[-1], inner[0]), inner, line(inner[-1], top[0])], step=0.7, angle=36)
+    return join(roof, mirrored(side)).material('felt', 'wool_cream')
 
 
-def bonnet() -> Shape:
-    """Outer skin, and the pressed frame that keeps it stiff: ribs that fan out from the lock."""
+def bonnet_runs() -> list:
     side, edge = BONNET_SIDE, bonnet_edge()
-    r = [0.011, 0.010, 0.010, 0.011]
-    skin = BONNET.panel([line([-side, SCUTTLE], [side, SCUTTLE]), line([side, SCUTTLE], edge[-1]), edge[::-1], line(edge[0], [-side, SCUTTLE])], r)
-    a, z0, z1 = side - 0.0075, SCUTTLE - 0.0075, edge[20, 1] + 0.012
-    border = line((-a, z0), (a, z0), (a, z1), (-a, z1))
-    under = BONNET.under(0.0025, -1).sheet(border, step=0.4, angle=24)
-    inner = BONNET.under(0.0135, -1)
-    holes = []
-    for s in (-1, 1):
-        near = [(0.028, -1.60), (0.045, z0 - 0.075), (0.245, z0 - 0.075)]
-        far = [(0.125, -1.655), (0.325, z0 - 0.075), (0.575, z0 - 0.075), (0.585, -1.60), (0.50, -1.655)]
-        for q in (near, far):
-            holes.append((rounded([(x * s, z) for x, z in q], 0.030, 2), 0.0, 0.010))
-    frame_ = inner.panel([(border, 'weld')], 0.0, holes=holes, step=0.4, angle=20)
-    return join(skin, under, frame_)
+    return [line([-side, SCUTTLE], [side, SCUTTLE]), line([side, SCUTTLE], edge[-1]), edge[::-1], line(edge[0], [-side, SCUTTLE])]
+
+
+def bonnet(bent=False) -> Shape:
+    """Outer skin, a hem, and the pressed frame that keeps it stiff: ribs that fan out from the lock.
+    The `bent` one has been closed on something, or has met somebody."""
+    runs, r = bonnet_runs(), [0.011, 0.010, 0.010, 0.011]
+    border, windows = inner.bonnet_windows(BONNET_SIDE, SCUTTLE)
+    skin = BONNET.panel(runs, r, fold=0.010, calm=0.45 if bent else 1.45).material(*BODY)
+    back = inner.lid_back(BONNET, runs, r, border, windows, 0.0220, 0.22 if bent else 1.0).material(*BODY)
+    outside, inside_ = join(skin, worn.bonnet(skin)), join(back, inner.bonnet_lock(-1.672))
+    return join(outside.warp(worn.buckled), inside_.warp(worn.buckled)) if bent else join(outside, inside_)
 
 
 def bonnet_places() -> dict:
     """Hinge and stay. The stay leans against the bonnet's frame when it is `OPEN`."""
     hinge = np.array([0, 0.908, SCUTTLE + 0.004])
     foot = np.array([0.628, 0.856, -1.60])
-    on_bonnet = BONNET.under(0.026).lift([[0.628, -1.33]])[0][0]
+    on_bonnet = BONNET.under(0.008).lift([[0.628, -1.33]])[0][0]
     top = hinge + about((1, 0, 0), BONNET_OPEN) @ (on_bonnet - hinge)
     return {'hinge': hinge, 'foot': foot, 'top': top}
 
@@ -277,13 +279,27 @@ def stay(foot, top) -> Shape:
     return join(tube(line, 0.0042, sides=6, step=1, angle=45), eye).material('steel', 'zinc')
 
 
-def door(back: bool) -> tuple[Shape, Shape]:
-    """A right-hand door with everything on it, and its glass."""
+def door_way(back: bool) -> np.ndarray:
+    """Round a door below the waist: down in front, along the sill, up behind."""
+    a, b = DOOR[back], DOOR[back + 1]
+    top = waist(a, b)
+    behind = back_door_edge() if back else line([b, SILL], top[-1])
+    return np.concatenate([line(top[0], [a, SILL]), behind])
+
+
+QUARTER = -0.185        # the bar between the front window and its little triangular one
+
+
+GRIPS = ((0.112, 0.826), (0.795, 0.842))        # where the handles are
+
+
+def door_skin(back: bool) -> tuple[Shape, Shape, tuple]:
+    """The outer tin of a right-hand door, below and above the waist, and how its window is drawn."""
     a, b = DOOR[back], DOOR[back + 1]
     top = waist(a, b)
     behind = back_door_edge() if back else line([b, SILL], top[-1])
     edge = [line([a, SILL], behind[0]), behind, (top[::-1], 'weld'), line(top[0], [a, SILL])]
-    lower = BELT.panel(edge, [0.009, 0.0, 0.0, 0.009], fold=JAMB).material(*BODY)
+    lower = BELT.panel(edge, [0.009, 0.0, 0.0, 0.009]).material(*BODY)
     # The window frame; its foot disappears behind the lower half.
     over, post = halves()[back], line([DOOR[1], LOW])[0]
     if back:
@@ -291,33 +307,55 @@ def door(back: bool) -> tuple[Shape, Shape]:
     else:
         runs, r = [over, line(over[-1], post), (line(post, over[0]), 'weld')], [0.010, 0, 0]
     opening, corners = window(back), WINDOW_R[back]
-    upper = HOUSE.panel(runs, r, holes=[(opening, corners, 0.018)], back=0.0015, angle=16).material(*TOP)
-    parts = [lower, upper, bright.window_seal(opening, corners), bright.waist_trim(waist(a + 0.008, b - 0.008, 0.007)), cabin.door_card(edge, JAMB)]
+    upper = HOUSE.panel(runs, r, holes=[(opening, corners, 0.012)], angle=16).material(*TOP)
+    return lower, upper, (runs, r, opening, corners)
+
+
+def door(back: bool) -> dict:
+    """A right-hand door: metal, glass, handle, where its bolts go, and what only the driver does to it."""
+    a, b = DOOR[back], DOOR[back + 1]
+    lower, upper, (runs, r, opening, corners) = door_skin(back)
+    frame_ = inner.window_frame(runs, r, opening, corners).material(*TOP)
+    grip = GRIPS[back]
+    handle = bright.handle(*grip)
+    _, leaf, bolts = inner.door_hinges(a)
+    shell_ = inner.door_shell(door_way(back), back)
+    marks, keys = worn.door(lower, *grip), worn.driver(lower, *grip, b)
+    parts = [worn.dusty(lower), upper, frame_, shell_, leaf, inner.latch(b)[0],
+             bright.window_seal(opening, corners), bright.waist_trim(waist(a + 0.008, b - 0.008, 0.007)), handle['feet']]
+    pane = HOUSE.under(0.010)
+    clear = lambda shape: shape.material('lens', 'white', clean=True)
     if back:
-        parts.append(bright.handle(0.800, 0.838))
+        panes = {'': clear(pane.sheet(opening, corners, step=0.3))}
     else:
-        parts += [bright.handle(0.118, 0.822), bright.mirror(), bright.quarter_light(opening)]
-    return join(parts), HOUSE.under(0.010).sheet(opening, corners, step=0.3).material('lens', 'white', clean=True)
+        parts += [bright.mirror(), bright.quarter_light(opening, QUARTER)]
+        outer = outline(opening, corners)[0]
+        cut = lambda keep: outer[keep(outer[:, 0])]
+        panes = {'': clear(pane.sheet(cut(lambda z: z > QUARTER - 0.006), step=0.3)), 'quarter_': clear(pane.sheet(cut(lambda z: z < QUARTER), step=0.3))}
+    return {'metal': join(parts), 'panes': panes, 'handle': handle, 'bolts': bolts, 'marks': marks, 'keys': keys, 'skin': lower, 'inside': shell_}
 
 
-def boot_lid() -> Shape:
-    side, down = BOOT_SIDE, BOOT.chart.down
-    edge = frame(-side, BOOT_FRONT, side, down(BOOT_EDGE))
-    lid = join(BOOT.panel(edge, 0.012), BOOT.under(0.0135, -1).sheet(edge, 0.012, inset=0.006, step=0.6, angle=24)).material(*BODY)
-    return join(lid, *bright.boot_fittings())
+def boot_runs() -> list:
+    return frame(-BOOT_SIDE, BOOT_FRONT, BOOT_SIDE, BOOT.chart.down(BOOT_EDGE))
+
+
+def boot_lid(fittings) -> Shape:
+    runs, low = boot_runs(), BOOT.chart.down(BOOT_EDGE)
+    border, windows = inner.boot_windows(BOOT_SIDE, BOOT_FRONT, low)
+    skin = BOOT.panel(runs, 0.012, fold=0.010).material(*BODY)
+    lid = join(skin, inner.lid_back(BOOT, runs, 0.012, border, windows, 0.0200).material(*BODY), worn.boot(skin, BOOT.chart.down))
+    return join(lid, inner.boot_catch(BOOT.chart.down(0.585)), fittings['bright'], fittings['pane'])
 
 
 def gaps() -> Shape:
-    """Dark rubber at the bottom of every gap of the right side, and round the lids."""
-    x0, x1, _ = DOOR
+    """Dark rubber at the bottom of the gaps nobody can open: between wings, sills, face and tail."""
+    x0 = DOOR[0]
     straight = lambda a, b, c, d: np.linspace((a, b), (c, d), 9)
-    back, over = back_door_edge(), halves()[0]
-    right = [bright.behind(BELT, q) for q in (straight(x0, FOOT, x0, 0.90), straight(x1, SILL, x1, 0.915), back, straight(x0, SILL, back[0, 0], SILL),
-                                              wing_seam()[45:], boot_seam())]
-    right += [bright.behind(HOUSE, q) for q in (aperture(), straight(x1, LOW, x1, over[-1, 1]))]
-    side, low = BOOT_SIDE, BOOT.chart.down(BOOT_EDGE)
-    middle = [bright.behind(BOOT, straight(-side, z, side, z)) for z in (BOOT_FRONT, low)]
-    return join(mirrored(join(right)), *middle)
+    below = boot_seam()
+    right = [bright.behind(BELT, q) for q in (
+        straight(x0, FOOT, x0, SILL), straight(x0, SILL, back_door_edge()[0, 0], SILL), wing_seam()[60:],
+        wing_seam()[:20], below[below[:, 1] < BOOT_EDGE - 0.02])]
+    return mirrored(join(right))
 
 
 def channel() -> Shape:
@@ -348,90 +386,235 @@ def swing(pack: Pack, node, degrees: float) -> None:
 
 def build(pack: Pack) -> None:
     pack.slots(paint_a='cream', paint_b='cream', trim='chrome')
-    shell(pack)
+    sheets = shell(pack)
     lids(pack)
-    doors(pack)
+    sheets |= doors(pack)
     lamps_and_plates(pack)
     inside(pack)
     wheels(pack)
+    docks(pack)
+    dresses(pack, sheets)
+    dress.one_at_a_time(pack)
+    # Two copies for across the shop, by millimetres (docs/rendering.md). What is read stays readable, and
+    # what shows a fault stays as it is.
+    read = ((0.5, 0.0005), (0.35, 0.0012))
+    coarse.use(pack, {'*': ((0.36, 0.002), (0.10, 0.006)), 'slot:wheel_*': ((0.36, 0.002), (0.13, 0.008)), 'letters': read, 'slot:plate_*': read, 'marks*': ()})
     pack.finish(ground=0, wear=0.35, dust=0.5, grime=0.8, reach=0.16, rays=20)
 
 
-def shell(pack: Pack) -> None:
-    painted = join(mirrored(lower_panels()), centre_panels()).material(*BODY)
+def hung(pack: Pack, name: str, shape: Shape, at, axis, **options):
+    """Adds something modelled in place whose node stands at `at` with its own Y along `axis`, to turn about."""
+    m = aiming(axis)
+    return pack.add(name, shape.copy().move(*(-np.asarray(at))).transform(m.T), at=at, aim=axis, **options)
+
+
+def bolts(pack: Pack, id: str, shape: Shape, places, parent, side=1) -> None:
+    """Numbered bolts, all from one mesh. `places` are (where it sits, which way its head looks)."""
+    flip = np.array([side, 1, 1])
+    for k, (at, way) in enumerate(places):
+        name, spot = f'bolt:{id}_{k + 1}', dict(at=np.asarray(at) * flip, aim=np.asarray(way) * flip, parent=parent)
+        like = BOLTS.get((pack, id.rstrip('_flr').split('_')[0], len(shape.v)))
+        if like is None:
+            BOLTS[pack, id.rstrip('_flr').split('_')[0], len(shape.v)] = pack.add(name, shape, touch=0.6, **spot)
+        else:
+            pack.again(name, like, **spot)
+
+
+BOLTS = {}
+
+
+def shell(pack: Pack) -> dict:
+    right, left, middle = (x.material(*BODY) for x in (lower_panels(flap=True), lower_panels(), centre_panels()))
+    painted = join(worn.dusty(right.copy()), worn.dusty(left.copy()).flip('x'), middle)
+    pack.add('marks', join(worn.dusty(worn.wing(right, 1)), worn.dusty(worn.wing(left, -1)).flip('x'), worn.face(middle, BONNET.chart.down)))
     top = join(ROOF.panel([(x, 'weld') for x in roof_edge()], 0.0), mirrored(side_panel())).material(*TOP)
     vents = HOUSE.under(0.0105).sheet(line([0.90, 1.01], [1.05, 1.02], [0.97, 1.22], [0.87, 1.21]), inner=False).material('paint', 'oil_black', -0.6)
-    pack.add('shell', join(painted, top, mirrored(vents), gaps(), channel(), linings()))
-    trims = [bright.gutter(GUTTER), bright.waist_trim(waist(DOOR[2] + 0.008, 1.100, 0.007)), bright.repeater(), bright.blinker(1)]
-    badge = FRONT.drape(bright.badge(), 0.0, bright.LAMP[1] + 0.004, out=-0.012)
+    hinges = [inner.door_hinges(z)[0] for z in DOOR[:2]] + [inner.latch(z)[1] for z in DOOR[1:]]
+    frames = inner.posts((door_way(False), door_way(True)), aperture(), DOOR[1])
+    axis = bonnet_places()['hinge']
+    pack.add('shell', join(painted, top, mirrored(join(vents, frames, *hinges)), gaps(), channel(), linings(), inner.boot_frame(boot_runs()),
+                           inner.bonnet_hinges(axis, SCUTTLE)[0], inner.boot_hinges(BOOT_AXIS)[0]))
+    rails = [bright.gutter(GUTTER), bright.waist_trim(waist(DOOR[2] + 0.008, 1.100, 0.007))]
+    badge = FRONT.drape(bright.badge(), 0.0, lamps.LAMP[1] + 0.004, out=-0.012)
     seals = [bright.screen_seal(ROOF, edge) for edge in (FRONT_SCREEN, BACK_SCREEN)]
-    pack.add('trims', join(mirrored(join(trims)), bright.face(), bright.face_trim(), badge, *seals, bright.scuttle_slots(), bright.fuel_cap(), bright.aerial()))
+    pack.add('rails', join(mirrored(join(rails)), bright.face_trim(), *seals))
+    pack.add('trims', join(mirrored(lamps.blinkers()[0]), bright.face(), badge, bright.scuttle_slots(), bright.fuel_cap(),
+                         *[bright.spindle(x) for x in bright.WIPERS.values()]))
+    pack.add('aerial', bright.aerial())
     pack.add('bumper_front', bright.bumper(-1))
     pack.add('bumper_rear', bright.bumper(1))
-    for name, skin, places in (('screen', ROOF, FRONT_SCREEN), ('screen_rear', ROOF, BACK_SCREEN)):
-        pack.add(f'glass_{name}', skin.under(0.002).sheet([onto(skin, places)], 0.03, step=0.25).material('lens', 'white', clean=True), draw='glass')
+    glass = {name: ROOF.under(0.002).sheet([onto(ROOF, places)], 0.03, step=0.25).material('lens', 'white', clean=True)
+             for name, places in (('screen', FRONT_SCREEN), ('screen_rear', BACK_SCREEN))}
+    for name, pane in glass.items():
+        pack.add(f'glass_{name}', pane, draw='glass')
+    lit = lamps.blinkers()[1]
+    for side, hand in ((-1, 'l'), (1, 'r')):
+        pack.add(f'glow:turn_f{hand}', lit if side > 0 else lit.copy().flip('x'))
+    return {'right': right, 'left': left, 'glass': glass['screen_rear']}
+
+
+BOOT_AXIS = np.array([0, 0.922, BOOT_FRONT - 0.006])
 
 
 def lids(pack: Pack) -> None:
     at = bonnet_places()
     hinge = pack.door('bonnet', at['hinge'], 'x', BONNET_OPEN)
-    pack.add('slot:bonnet', bonnet().material(*BODY), parent=hinge, pivot=at['hinge'], touch=1.0)
+    _, arms, places = inner.bonnet_hinges(at['hinge'], SCUTTLE)
+    node = pack.add('slot:bonnet', arms, parent=hinge, pivot=at['hinge'], touch=1.0)
+    for state, bent in (('new', False), ('broken', True)):
+        pack.add(f'is:{state}:bonnet', bonnet(bent), parent=node, pivot=at['hinge'], touch=1.0)
+    bolts(pack, 'bonnet_bolt', bright.bolt(0.008), places, node)
     swing(pack, hinge, BONNET_OPEN)
     d = at['top'] - at['foot']
     up = float(np.degrees(np.arctan2(d[1], d[2])))
     rod = pack.door('stay', at['foot'], '-x', up)
     pack.add('stay', stay(at['foot'], at['top']), parent=rod, pivot=at['foot'])
-    hinge = pack.door('boot', (0, 0.945, BOOT_FRONT + 0.006), '-x', 68)
-    pack.add('slot:boot_lid', boot_lid(), parent=hinge, pivot=hinge.at, touch=1.0)
+    fittings = bright.boot_fittings()
+    hinge = pack.door('boot', BOOT_AXIS, '-x', 68)
+    _, necks, places = inner.boot_hinges(BOOT_AXIS)
+    node = pack.add('slot:boot_lid', join(boot_lid(fittings), necks), parent=hinge, pivot=hinge.at, touch=1.0)
+    pack.add('letters', fittings['letters'], parent=node, pivot=hinge.at)
+    bolts(pack, 'boot_lid_bolt', bright.bolt(0.008), places, node)
+    pack.add('glow:plate', fittings['lit'], parent=node, pivot=hinge.at)
     pack.poses['closed'] = {pack.find('door:bonnet'): np.eye(3), rod: about((-1, 0, 0), -up)}
     pack.poses['open'] = {hinge: about((-1, 0, 0), 68)}
 
 
-def doors(pack: Pack) -> None:
+WIND = ((0.060, -0.440), (0.028, -0.215))       # how far in or out and down the glass of front and back door goes
+
+
+def doors(pack: Pack) -> dict:
+    sheets = {}
     for back, letter in ((False, 'f'), (True, 'r')):
-        shape, glass = door(back)
+        made = door(back)
+        sheets[f'door_{letter}'], sheets[f'inside_{letter}'] = made['skin'], made['inside']
         for side, hand in ((-1, 'l'), (1, 'r')):
-            name = letter + hand
-            at = np.array([side * 0.785, 0.62, DOOR[back] + 0.006])
+            name, flip = letter + hand, np.array([side, 1, 1])
+            turned = lambda shape: shape.copy() if side > 0 else shape.copy().flip('x')
+            at = inner.door_pivot(DOOR[back]) * flip
             hinge = pack.door(name, at, (0, side, 0), 62)
-            turned = (shape, glass) if side > 0 else (shape.copy().flip('x'), glass.copy().flip('x'))
-            node = pack.add(f'slot:door_{name}', turned[0], parent=hinge, pivot=at, touch=1.0)
-            pack.add(f'glass_{name}', turned[1], parent=node, pivot=at, draw='glass')
+            node = pack.add(f'slot:door_{name}', turned(made['metal']), parent=hinge, pivot=at, touch=1.0)
+            pack.add(f'marks_{name}', turned(join(made['marks'], made['keys']) if name == 'fl' else made['marks']), parent=node, pivot=at)
+            bolts(pack, f'door_{name}_bolt', bright.bolt(0.008), made['bolts'], node, side)
+            way = np.array([WIND[back][0] * side, WIND[back][1], 0])
+            far = float(np.linalg.norm(way))
+            for what, pane in made['panes'].items():
+                pack.add(f'glass_{what}{name}', turned(pane), parent=node, pivot=at, draw='glass', **({} if what else {'slide': way / far, 'open': far}))
+            pack.add(f'handle_{name}', turned(made['handle']['bar']), parent=node, pivot=made['handle']['pivot'] * flip, swings='y', swing=(0, 14 * side))
             pack.poses['open'][hinge] = about((0, side, 0), 62)
+    # Fuel goes in on the right, behind a round flap.
+    z, y, r = bright.FLAP
+    p, n = BELT.at(z - r, y)
+    at = p - n * 0.004
+    flap = pack.door('fuel', at, (0, 1, 0), 105)
+    pack.add('fuel_flap', bright.fuel_flap().material(*BODY), parent=flap, pivot=at, touch=1.0)
+    pack.poses['open'][flap] = about((0, 1, 0), 105)
+    return sheets
 
 
 def lamps_and_plates(pack: Pack) -> None:
+    screw = bright.screw(0.0052)
+    rear = lamps.rear()
     for side, hand in ((-1, 'l'), (1, 'r')):
-        lamp, glass = bright.headlamp(side)
-        middle = (side * bright.LAMP[0], bright.LAMP[1], -1.84)
-        node = pack.add(f'slot:lamp_f{hand}', lamp, pivot=middle, touch=1.0)
-        pack.add(f'glass_lamp_f{hand}', glass, pivot=middle, parent=node, draw='glass')
-        tail = bright.tail_lamp()
-        pack.add(f'slot:lamp_r{hand}', tail if side > 0 else tail.flip('x'), pivot=(side * 0.665, 0.67, 1.93), touch=1.0)
-        pack.add(f'slot:wiper_{hand}', bright.wiper(-0.40 if side < 0 else 0.10), pivot=form.BONNET.at(-0.40 if side < 0 else 0.10, -0.640)[0])
-    words = '91 KL 407'
-    plate_ = bright.number_plate(words)
-    pack.add('slot:plate_front', plate_, at=(0, 0.327, -1.905), aim='-z', up='y')
-    spot, out = BOOT.at(0, BOOT.chart.down(0.640))
-    pack.add('slot:plate_rear', plate_, at=spot + out * 0.006, aim=out, up='y', parent='slot:boot_lid')
+        f = lamps.front(side)
+        middle = (side * lamps.LAMP[0], lamps.LAMP[1], -1.84)
+        node = pack.add(f'slot:lamp_f{hand}', f['lamp'], pivot=middle, touch=1.0)
+        pack.add(f'is:new:lamp_f{hand}', f['glass'], pivot=middle, parent=node, draw='glass')
+        pack.add(f'is:broken:lamp_f{hand}', f['broken'], pivot=middle, parent=node, draw='glass')
+        pack.add(f'glow:head_{hand}', f['lit'], pivot=middle, parent=node)
+        bolts(pack, f'lamp_f{hand}_screw', screw, f['screws'], node)
+        middle, turned = (side * 0.665, 0.67, 1.93), lambda shape: shape.copy() if side > 0 else shape.copy().flip('x')
+        node = pack.add(f'slot:lamp_r{hand}', turned(rear['lamp']), pivot=middle, touch=1.0)
+        for what, lit in rear['lit'].items():
+            pack.add(f"glow:{'turn_r' if what == 'turn' else what + '_'}{hand}", turned(lit), pivot=middle, parent=node)
+        bolts(pack, f'lamp_r{hand}_screw', screw, rear['screws'], node, side)
+        w = bright.wiper(bright.WIPERS[hand])
+        node = hung(pack, f'slot:wiper_{hand}', w['arm'], w['foot'], w['axis'], swings='y', swing=(-98, 0))
+        for state, rubber in (('new', w['rubber']), ('worn', w['torn'])):
+            hung(pack, f'is:{state}:wiper_{hand}', rubber, w['foot'], w['axis'], parent=node)
+        pack.add(f'bolt:wiper_{hand}_nut', wheel.nut(0.007), at=w['foot'] + w['up'] * 0.0125, aim=w['up'], parent=node)
+    plate_ = bright.number_plate('91 KL 407')
+    front = pack.add('slot:plate_front', plate_, at=(0, 0.327, -1.905), aim='-z', up='y')
+    spot, out = BOOT.at(0, BOOT.chart.down(0.632))
+    back = pack.add('slot:plate_rear', plate_, at=spot + out * 0.0135, aim=out, up='y', parent='slot:boot_lid')
+    for id, node in (('plate_front_screw', front), ('plate_rear_screw', back)):
+        bolts(pack, id, bright.screw(0.0064), [(node.place(np.array([x, 0.0036, 0.0])), node.turn @ [0, 1, 0]) for x in bright.PLATE_SCREWS], node)
+
+
+SEAT_BACK = 1.185       # the wall between cabin and boot
 
 
 def inside(pack: Pack) -> None:
-    pack.add('slot:seat_driver', cabin.front_seat(), at=(-0.34, 0, 0))
-    pack.again('slot:seat_passenger', 'slot:seat_driver', at=(0.34, 0, 0))
-    pack.add('slot:seat_rear', cabin.rear_seat())
-    pack.add('cabin', join(cabin.dashboard(), cabin.steering(), cabin.beads(), cabin.shelf()))
-    houses = join(cabin.wheel_house(FRONT_AXLE, FRONT_ARCH, 0.603), cabin.wheel_house(REAR_AXLE, REAR_ARCH, 0.560))
-    pack.add('floor', join(cabin.floor(), mirrored(houses)))
+    houses = join(inner.wheel_house(FRONT_AXLE, FRONT_ARCH, 0.603), inner.wheel_house(REAR_AXLE, REAR_ARCH, 0.560))
+    pack.add('boot', inner.boot_tub(boot_runs(), 0.300, 0.600, 1.870, SEAT_BACK))
+    pack.add('sides', join(mirrored(houses), inner.cabin_sides((door_way(False), door_way(True)), REAR_ARCH, SEAT_BACK, 0.600)))
+    pack.add('floor', inner.floor())
 
 
 def wheels(pack: Pack) -> None:
-    whole, cap = wheel.wheel(), wheel.trim_()
-    for i, (name, side, z) in enumerate((('fr', 1, FRONT_AXLE), ('fl', -1, FRONT_AXLE), ('rr', 1, REAR_AXLE), ('rl', -1, REAR_AXLE))):
+    whole, cap, scratched, first = wheel.wheel(), wheel.trim_(), wheel.trim_(True), None
+    for name, side, z in (('fr', 1, FRONT_AXLE), ('fl', -1, FRONT_AXLE), ('rr', 1, REAR_AXLE), ('rl', -1, REAR_AXLE)):
         at, turn = (side * TRACK / 2, wheel.AXLE, z), (0, 0 if side > 0 else 180, 0)
-        if i == 0:
-            node = pack.add(f'slot:wheel_{name}', whole, at=at, turn=turn, touch=1.0)
-            pack.add(f'slot:trim_{name}', cap, at=at, turn=turn, parent=node)
+        spin = dict(at=at, turn=turn)
+        if first is None:
+            node = pack.add(f'slot:wheel_{name}', whole, touch=1.0, **spin)
+            hub = pack.add(f'slot:trim_{name}', None, parent=node, **spin)
+            pack.add(f'is:new:trim_{name}', cap, parent=hub, **spin)
+            pack.add(f'is:worn:trim_{name}', scratched, parent=hub, **spin)
+            first = name
         else:
-            node = pack.again(f'slot:wheel_{name}', 'slot:wheel_fr', at=at, turn=turn)
-            pack.again(f'slot:trim_{name}', 'slot:trim_fr', at=at, turn=turn, parent=node)
+            node = pack.again(f'slot:wheel_{name}', f'slot:wheel_{first}', **spin)
+            hub = pack.add(f'slot:trim_{name}', None, parent=node, **spin)
+            for state in ('new', 'worn'):
+                pack.again(f'is:{state}:trim_{name}', f'is:{state}:trim_{first}', parent=hub, **spin)
+        bolts(pack, f'wheel_{name}_nut', wheel.nut(), [(node.place(p), node.turn @ [1, 0, 0]) for p in wheel.nut_places()], node)
+
+
+def docks(pack: Pack) -> None:
+    """Where one leans in to undo something, and where owners stick, hang and tie what is theirs: those
+    are empty, +Y out of the surface and -Z up, and nobody leans in there."""
+    for side, hand in ((-1, 'l'), (1, 'r')):
+        at = lambda x, y, z: (x * side, y, z)
+        for back, end in ((False, 'f'), (True, 'r')):
+            z, axle = DOOR[back], (FRONT_AXLE, REAR_AXLE)[back]
+            pack.dock(f'hinge_{end}{hand}', eye=at(1.02, 0.86, z + 0.62), target=at(0.74, 0.57, z + 0.02), fov=44)
+            pack.dock(f'wheel_{end}{hand}', eye=at(1.50, 0.62, axle + (0.28 if back else -0.28)), target=at(0.72, 0.31, axle), fov=44)
+        pack.dock(f'lamp_f{hand}', eye=at(0.66, 0.80, -2.52), target=at(*lamps.LAMP, -1.84), fov=42)
+        pack.dock(f'lamp_r{hand}', eye=at(0.86, 0.84, 2.56), target=at(0.665, 0.67, 1.93), fov=42)
+        pack.dock(f'wiper_{hand}', eye=(bright.WIPERS[hand] + 0.10, 1.42, -1.22), target=(bright.WIPERS[hand] + 0.10, 0.96, -0.62), fov=42)
+        pack.dock(f'bonnet_hinge_{hand}', eye=at(0.30, 1.16, -1.20), target=at(inner.BONNET_HINGE, 0.93, -0.74), fov=44)
+    pack.dock('boot_hinges', eye=(0, 1.06, 2.00), target=(0, 0.93, 1.33), fov=60)
+    pack.dock('plate_front_screws', eye=(0.10, 0.62, -2.62), target=(0, 0.327, -1.905), fov=42)
+    pack.dock('plate_rear_screws', eye=(0.10, 0.94, 2.72), target=(0, 0.640, 1.97), fov=42)
+    boot = BOOT.chart.down
+    for name, (p, n), parent in (
+            ('sticker_1', REAR_SCREEN.at(0, 1.060), None),              # the middle of the rear window
+            ('sticker_2', BOOT.at(-0.40, boot(0.815)), 'slot:boot_lid'),
+            ('sticker_3', SCREEN.at(0.44, 1.335), None),
+            ('sticker_4', [x * [-1, 1, 1] for x in BELT.at(1.210, 0.752)], None),
+            ('roof', ROOF.at(0, 0.180), None)):
+        pack.add(f'dock:{name}', None, at=p + n * 0.0015, aim=n, up=(0, 0, -1) if name == 'roof' else 'y', parent=parent, reach=0)
+    for end in ('front', 'rear'):
+        plate_ = pack.find(f'slot:plate_{end}')
+        pack.add(f'dock:plate_{end}', None, at=plate_.place(np.array([0, 0.0045, 0])), aim=plate_.turn[:, 1], up='y', parent=plate_, reach=0)
+    p, n = SCREEN.under(0.055, -1).at(0, 1.350)
+    pack.add('dock:mirror', None, at=p, aim=n, up='y', reach=0)
+
+
+def dresses(pack: Pack, sheets: dict) -> None:
+    """The first two owners. `sheets` are the panels as they are built, so that paint lies on them."""
+    sign, lit = dress.roof_sign()
+    wings = [dress.checks(sheets[hand], z0, z1, f'{hand} {z0}', way, bright.FLAP if hand == 'right' else None)
+             for hand in ('right', 'left')
+             for z0, z1, way in ((-1.640, DOOR[0] - 0.007, FRONT_ARCH), (DOOR[2] + 0.007, 1.800, REAR_ARCH))]
+    pack.add('wear:taxi', join(sign, *wings[:2], *[x.flip('x') for x in wings[2:]]))
+    pack.add('glow:taxi', lit, parent='wear:taxi')
+    for name, side in (('fl', -1), ('fr', 1), ('rl', -1), ('rr', 1)):
+        back = name[0] == 'r'
+        sheet = sheets[f'door_{name[0]}']
+        paint = dress.checks(sheet, DOOR[back] + 0.007, DOOR[back + 1] - 0.007, name, REAR_ARCH)
+        if name == 'rr':
+            paint = join(dress.second_hand(sheet, dress.lifted(sheets['inside_r'], inner.PAN, 0.0006)), paint.move(0.0008, 0, 0))
+        pack.add(f'wear:taxi:door_{name}', paint if side > 0 else paint.flip('x'), parent=f'slot:door_{name}', pivot=pack.find(f'slot:door_{name}').at)
+    y = BACK_SCREEN[:, 1]
+    pack.add('wear:hayri', join(dress.lodge_sticker(sheets['glass'], y.min(), y.max()), dress.mud_flaps(REAR_AXLE)))

@@ -164,7 +164,7 @@ export class Bay {
       this.mounts[name].object.add(mesh(`${name} still`, bay.parts(names, mounted[name])));
       solid.push(...bay.parts(names, null));
     }
-    const shown = body.pack.nodes.map(({ name }) => name).filter((name) => !leave.has(name));
+    const shown = body.pack.nodes.map(({ name }) => name).filter((name) => !leave.has(name) && !/^(is:(worn|broken)|glow|wear):/.test(name));
     const car = [...rest.flatMap((name) => bay.parts(bay.below(name), null)), ...body.parts(shown, null)];
     stage.join(mesh('car', car), { still: true, mirrored: true });
     const glass = body.parts(shown, null, 'glass');

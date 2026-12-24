@@ -5,11 +5,26 @@ the bonnet is at every width, where the nose ends. `meet` rounds the edges betwe
 result is one formula, so every panel cut from it lies exactly on the same surface and knows its
 true normal: light runs across the gaps without a break, however few triangles there are.
 """
+from contextlib import contextmanager
+
 import numpy as np
 
 from lib import Shape, join
 from lib.shape import unit
 from lib.solids import fill, inside, tidy
+
+
+_roughly = [1.0]
+
+
+@contextmanager
+def roughly(k: float):
+    """Everything cut in here is `k` times as coarse and has no folded edges: the car from far away."""
+    _roughly.append(k)
+    try:
+        yield
+    finally:
+        _roughly.pop()
 
 
 # --- lines and formulas ----------------------------------------------------------------------------
@@ -56,8 +71,9 @@ def meet(a, b, r, power=2.6):
 class Chart:
     """How a flat drawing lies round a solid: `ray(q)` gives starts inside it and directions out of
     it for flat points, `back(p)` the flat point of a place in space. `level` and `flow` lay the rows of
-    points along the lines of the car; `stops` are places along them that always get one."""
-    stops = ()
+    points along the lines of the car; `stops` are places along them that always get one, and `corners`
+    are more of them, where a smooth mirror needs them."""
+    stops = corners = ()
 
     def ray(self, q):
         raise NotImplementedError
@@ -117,6 +133,7 @@ class Skin:
         bends, and wherever one of the `rows` inside the panel ends. Returns flat points, places, normals, the direction out of the panel, and which
         points of the outline were taken."""
         q, style = loop
+        step, angle = step * _roughly[-1], angle * _roughly[-1]
         p, n = self.lift(q)
         out = self._outward(q, p, n, closed)
         taken = np.arange(len(q))
@@ -183,24 +200,27 @@ class Skin:
     # --- sheet metal ----------------------------------------------------------------------------------
 
     def panel(self, runs, r=0.011, gap=0.0065, bend=0.003, fold=0.014, holes=(), step=0.24, angle=17, back=0.0,
-              inner=True) -> Shape:
+              inner=True, calm=1.45) -> Shape:
         """Cuts a piece out along an outline and folds its edges in.
 
         runs    lines following each other round the piece; a run may be (points, style), where the
-                style is 'fold', 'weld' (cut off as it is, a trim covers it) or a profile: how the
-                edge goes on, as (outwards, up) steps
+                style is 'fold', a number (a fold so deep), 'weld' (cut off as it is, a trim covers
+                it) or a profile: how the edge goes on, as (outwards, up) steps
         r       radius of the corners between runs
         holes   (runs, r, fold) for each opening
         back    thickness of the sheet, when its inner side can be seen
         inner   whether it needs points inside; small flat pieces don't
+        calm    how much wider apart its inner points may be than those along its edges
         """
+        rough = _roughly[-1]
+        bend = bend if rough == 1 else 1e-4
         cuts = [(*outline(lines, radius, clockwise=k > 0, styles=True), deep) for k, (lines, radius, deep) in enumerate([(runs, r, fold), *holes])]
-        grid = self._grid([loop[0] for loop, _, _ in cuts], step, angle) if inner else ((), self.marks)
+        grid = self._grid([loop[0] for loop, _, _ in cuts], step * calm * rough ** 0.7, angle * calm * rough ** 0.7) if inner else ((), self.marks)
         contours = []
         for k, (loop, styles, deep) in enumerate(cuts):
             plain = (gap / 2 if k == 0 else 0) + bend
-            room = np.array([0 if s == 'weld' else plain if s == 'fold' else s[-1][0] for s in styles])[loop[1]]
-            shaped = np.array([not isinstance(s, str) for s in styles])[loop[1]]
+            room = np.array([0 if s == 'weld' else s[-1][0] if isinstance(s, tuple) else plain for s in styles])[loop[1]]
+            shaped = np.array([isinstance(s, tuple) for s in styles])[loop[1]]
             full = np.where(shaped, _from_ends(loop), 1.0)      # a shaped edge dies away where it ends
             *rim, pick = self._rim(loop, plain + (room - plain) * full, step, angle, rows=grid)
             rows = np.stack([_profile(s, bend, deep) for s in styles])[loop[1][pick]]
@@ -217,7 +237,7 @@ class Skin:
         parts = [_known(Shape.from_faces(p, tris), n)]
         if back:
             parts.append(_known(Shape.from_faces(p - n * back, tris[:, ::-1]), -n))
-        for (_, rp, rn, out), rows in contours:
+        for (_, rp, rn, out), rows in contours if rough == 1 else ():
             parts += _edge(rp, rn, out, rows, back)
         return tidy(join(parts), 1e-6).project(seed=3)
 
@@ -248,17 +268,18 @@ class Skin:
             first = np.take(good & np.roll(good, -1, axis), range(count - 1), axis)
             dot = np.clip((n * np.roll(n, -1, axis)).sum(2), -1, 1)
             turn = np.where(first, np.degrees(np.arccos(np.take(dot, range(count - 1), axis))), 0)
-            turn = np.sort(turn, 1 - axis).take(-max(1, count // 12), 1 - axis)  # one odd spot doesn't count
+            turn = np.sort(turn, 1 - axis).take(-(count // (12, 7)[axis]), 1 - axis)     # one odd spot doesn't count
             run = np.where(first, np.linalg.norm(np.take(np.roll(p, -1, axis) - p, range(count - 1), axis), axis=2), 0).max(1 - axis)
             total = np.concatenate([[0], np.cumsum(run / step + turn / angle)])
             inner = [m for m in marks if values[0] < m < values[-1]]
             at = [0.0, *np.interp(inner, values, total), total[-1]]
             chosen = []
             for k, (x, y) in enumerate(zip(at, at[1:])):
-                parts = max(1, int(np.ceil(y - x - 0.3)))
+                parts = max(1 if _roughly[-1] == 1 or len(at) > 2 else 2, int(np.ceil(y - x - 0.3)))
                 chosen += np.interp(np.linspace(x, y, parts, endpoint=False)[(k == 0):], total, values).tolist()
             return np.unique(np.array([*chosen, *inner]))
-        return stations(0, a, chart.stops), stations(1, b, self.marks)
+        stops = sorted({*chart.stops, *chart.corners}) if _roughly[-1] == 1 else chart.stops
+        return stations(0, a, stops), stations(1, b, self.marks)
 
     def _inside(self, flats, a, b):
         """The points where rows and columns cross inside the panel, and the lines between them and
@@ -405,9 +426,9 @@ def _profile(style, bend, fold):
     """How an edge goes on from the flat of the panel: rows of (outwards, up, normal out, normal up)."""
     if style == 'weld':
         return np.array([[0, 0, 0, 1.0]] * ROWS)
-    if style == 'fold':
-        half = np.sqrt(0.5)
-        rows = [(0, 0, 0, 1), (bend * half, -bend * (1 - half), half, half), (bend, -bend, 1, 0), (bend, -max(fold, bend * 1.01), 1, 0)]
+    if not isinstance(style, tuple):
+        fold = fold if style == 'fold' else style
+        rows = [(0, 0, 0, 1), (bend, -bend, 1, 0), (bend, -max(fold, bend * 1.01), 1, 0)]      # one strip, but with true normals
     else:
         p = np.array([(0, 0), *style], float)
         ahead = np.gradient(p, axis=0)
@@ -463,6 +484,110 @@ def strip(section, p, n, side, closed=False) -> Shape:
     if (shape.face_vectors() * (shape.face_centres() - near)).sum() < 0:
         shape._turn_inside_out()
     return shape.project(seed=5)
+
+
+def profile(corners, closed=True, steps=1) -> np.ndarray:
+    """The section of something rolled or pressed, for `swept` and `spun`: corners (x, y) or
+    (x, y, radius), with what is seen on the right of the way along them; a closed one may run either
+    way. Rows of (x, y, normal x, normal y). A corner without a radius is a sharp edge."""
+    c = np.array([(*q, 0.0)[:3] for q in corners], float)
+    if closed and (c[:, 0] * np.roll(c[:, 1], -1) - c[:, 1] * np.roll(c[:, 0], -1)).sum() < 0:
+        c = c[::-1]
+    at, r, count = c[:, :2], c[:, 2], len(c)
+    rows = []
+    for i in range(count):
+        a, b = unit(at[i:i + 1] - at[i - 1])[0], unit(at[(i + 1) % count] - at[i:i + 1])[0]
+        if not closed and i == 0:
+            a = b
+        if not closed and i == count - 1:
+            b = a
+        turn = np.arctan2(a[0] * b[1] - a[1] * b[0], a @ b)
+        before, after = np.linalg.norm(at[i] - at[i - 1]), np.linalg.norm(at[(i + 1) % count] - at[i])
+        back = min(r[i] * abs(np.tan(turn / 2)), before * 0.49, after * 0.49) if abs(turn) > 0.02 else 0.0
+        if back <= 0:
+            rows += [(*at[i], w[1], -w[0]) for w in ((a, b) if abs(turn) > 0.35 else (unit((a + b)[None])[0],))]
+            continue
+        n0, n1 = np.array([a[1], -a[0]]), np.array([b[1], -b[0]])
+        bow = back / np.tan(abs(turn) / 2)
+        middle = at[i] - a * back - n0 * bow * np.sign(turn)
+        for t in np.linspace(0, 1, steps + 1):
+            n = unit((n0 * np.sin((1 - t) * abs(turn)) + n1 * np.sin(t * abs(turn)))[None])[0]
+            rows.append((*(middle + n * bow * np.sign(turn)), *n))
+    return np.array(rows)
+
+
+def woven(points, normals, loop_a, loop_b) -> Shape:
+    """A grid of points with known normals, faces the right way round, nothing where it has no width."""
+    a, b = points.shape[:2]
+    i, j = np.meshgrid(np.arange(a if loop_a else a - 1), np.arange(b if loop_b else b - 1), indexing='ij')
+    i, j, k, m = i.ravel(), j.ravel(), (i.ravel() + 1) % a, (j.ravel() + 1) % b
+    faces = np.stack([i * b + j, k * b + j, k * b + m, i * b + m], 1)
+    p, n = points.reshape(-1, 3), normals.reshape(-1, 3)
+    way = np.cross(p[faces[:, 2]] - p[faces[:, 0]], p[faces[:, 3]] - p[faces[:, 1]])
+    real = np.linalg.norm(way, axis=1) > 1e-11
+    faces, way = faces[real], way[real]
+    if (way * n[faces].sum(1)).sum() < 0:
+        faces = faces[:, ::-1]
+    # Where a row has shrunk to a point, what is left of a square is a triangle.
+    out = [[x for x, y in zip(f, f[1:] + f[:1]) if np.abs(p[x] - p[y]).max() > 1e-7] for f in faces.tolist()]
+    out = [f for f in out if len(f) > 2]
+    used = np.unique(np.concatenate(out))
+    number = np.zeros(len(p), int)
+    number[used] = np.arange(len(used))
+    return _known(Shape.from_faces(p[used], [number[f].tolist() for f in out]), n[used])
+
+
+def swept(section, p, n, side, closed=False, size=None, open_=False, caps=True) -> Shape:
+    """Lays a `profile` along places on a skin, as (sideways, up from the skin), and keeps its true
+    normals: chrome and folded metal, where every highlight counts. `size` shrinks it place by place,
+    `open_` is a sheet that is seen from one side only. Sharp corners of the way are mitred."""
+    s = section if isinstance(section, np.ndarray) else profile(section, not open_)
+    k = np.ones(len(p)) if size is None else np.asarray(size, float)
+    at = rows(s, p, n, side, closed, k)
+    normal = side[:, None] * s[None, :, 2:3] + n[:, None] * s[None, :, 3:]
+    ahead = np.roll(at, -1, 0) - np.roll(at, 1, 0)
+    if not closed:
+        ahead[0], ahead[-1] = at[1] - at[0], at[-1] - at[-2]
+    ahead = unit(ahead.reshape(-1, 3)).reshape(at.shape)
+    normal = unit((normal - ahead * (normal * ahead).sum(2, keepdims=True)).reshape(-1, 3)).reshape(at.shape)
+    parts = [woven(at, normal, closed, not open_)]
+    if caps and not closed and not open_:
+        keep = np.linalg.norm(s[:, :2] - np.roll(s[:, :2], 1, 0), axis=1) > 1e-7
+        for row, way in ((0, p[0] - p[1]), (-1, p[-1] - p[-2])):
+            end = Shape.from_faces(at[row][keep], [np.arange(int(keep.sum()))])
+            if end.face_vectors()[0] @ way < 0:
+                end._turn_inside_out()
+            parts.append(end)
+    return join(parts).project(seed=5)
+
+
+def rows(s, p, n, side, closed=False, k=None) -> np.ndarray:
+    """Where the points of a section lie at every place of a way. At a sharp corner the section stands
+    on the bisector, and what would reach past it stops there."""
+    k = np.ones(len(p)) if k is None else k
+    at = p[:, None] + (side[:, None] * s[None, :, :1] + n[:, None] * s[None, :, 1:2]) * k[:, None, None]
+    if closed:
+        return at
+    along = np.concatenate([[1.0], (side[:-2] * side[2:]).sum(1), [1.0]])
+    for i in np.flatnonzero((along < 0.75) & (along <= np.roll(along, 1)) & (along < np.roll(along, -1))):
+        a, b = side[i - 1], side[i + 1]
+        m = unit(a + b)
+        at[i] = p[i] + (m * s[:, :1] / (m @ a) + n[i] * s[:, 1:2]) * k[i]
+        for others, way in ((range(i), p[i] - p[i - 1]), (range(i + 1, len(p)), p[i] - p[i + 1])):
+            for j in others:
+                past = (at[j] - at[i]) @ way > 0
+                at[j][past] = at[i][past]
+    return at
+
+
+def spun(section, sides: int, closed=False) -> Shape:
+    """A `profile` as (radius, height) turned round Y, listed from the bottom up along the outside."""
+    s = section if isinstance(section, np.ndarray) else profile(section, closed)
+    a = np.arange(sides) / sides * 2 * np.pi
+    c, z = np.cos(a)[:, None], np.sin(a)[:, None]
+    at = np.stack([c * s[:, 0], np.repeat(s[None, :, 1], sides, 0), z * s[:, 0]], 2)
+    normal = np.stack([c * s[:, 2], np.repeat(s[None, :, 3], sides, 0), z * s[:, 2]], 2)
+    return woven(at, normal, True, closed).project(seed=5)
 
 
 def feather(length: float, width: float, bow=0.10, points=8) -> np.ndarray:

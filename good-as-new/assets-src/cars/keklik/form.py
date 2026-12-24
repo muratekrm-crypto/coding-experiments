@@ -7,7 +7,7 @@ import numpy as np
 
 from .skin import Chart, Skin, Through, ease, meet
 
-FRONT_AXLE, REAR_AXLE, TRACK, WHEEL = -1.21, 1.21, 1.33, 0.31
+FRONT_AXLE, REAR_AXLE, TRACK = -1.21, 1.21, 1.33
 NOSE, TAIL = -1.872, 1.962          # the metal; the bumpers reach 1.93 forward and 2.02 back
 WAIST = 0.925
 BONNET_SIDE = 0.690                 # one line from the scuttle to the front bumper
@@ -29,43 +29,66 @@ def crease(z):
     return 0.722 - 0.014 * ease((np.asarray(z) + 1.6) / 2.3) + 0.090 * ease((np.asarray(z) - 0.60) / 0.48) - 0.012 * ease((np.asarray(z) - 1.15) / 0.9)
 
 
+def _above(h):
+    """How far something lies above the crease, without a kink where it starts."""
+    return (h + np.sqrt(h * h + 0.005 ** 2)) / 2
+
+
+def ledge(up, corner=0.0):
+    """The step in over the crease. Round the car's corners (1) it is a wide hollow, or it would
+    squeeze what it mirrors into a fan of thin lines."""
+    return 0.0150 * (1 - np.exp(-up / (0.019 + 0.027 * corner)))
+
+
 def side(y, z):
     """Nearly upright below the crease. Above it a small ledge, then it leans in to the windows."""
     h = y - crease(z)
-    up = (h + np.sqrt(h * h + 0.005 ** 2)) / 2
+    up = _above(h)
     down = up - h
-    ledge = 0.0150 * (1 - np.exp(-up / 0.019))
-    drop = 0.225 * up + 0.17 * up * up + ledge + 0.030 * down + 0.17 * down * down
+    z = np.asarray(z)
+    drop = 0.225 * up + 0.17 * up * up + ledge(up, ease((-1.10 - z) / 0.5) + ease((z - 1.20) / 0.5)) + 0.030 * down + 0.17 * down * down
     return half_width(z) - drop - 2.0 * np.maximum(0.37 - y, 0) ** 2
 
 
 def ridge_width(z):
-    return 0.030 + 0.075 * ease((np.asarray(z) + 1.95) / 1.5)
+    return 0.060 + 0.060 * ease((np.asarray(z) + 1.95) / 1.5)
 
 
 def deck(x, z):
-    """Height of bonnet and boot. The bonnet has a keel, narrow at the beak and wide at the screen."""
+    """Height of bonnet and boot. The bonnet has a keel, narrow at the beak and wide at the screen, with a
+    crest so round that a lamp from the side finds no edge on it."""
     x = np.abs(x)
-    g = 1 - np.sqrt(x * x + 0.004 ** 2) / ridge_width(z)
-    keel = 0.0125 * 0.5 * (g + np.sqrt(g * g + 0.03)) * ease((-0.2 - z) / 0.3)
+    g = 1 - np.sqrt((x / ridge_width(z)) ** 2 + 0.16)
+    keel = 0.0180 * 0.5 * (g + np.sqrt(g * g + 0.03)) * ease((-0.2 - z) / 0.3)
     return _deck(z) - 0.047 * x * x + keel
 
 
 def nose(x, y):
+    """The crease comes round the corner and ends at the lamp, so that the lamp looks out from under it."""
     x = np.abs(x)
-    return NOSE + 0.32 * np.maximum(y - 0.62, 0) ** 2 + 0.30 * np.maximum(0.62 - y, 0) ** 2 + 0.075 * x * x + 0.07 * x ** 4
+    brow = ledge(_above(y - crease(-1.8)), 1.0) * ease((x - 0.60) / 0.14)
+    return NOSE + 0.32 * np.maximum(y - 0.62, 0) ** 2 + 0.30 * np.maximum(0.62 - y, 0) ** 2 + 0.075 * x * x + 0.07 * x ** 4 + brow
 
 
 def tail(x, y):
+    """Behind, the crease goes right round, over the feathers and across the boot lid."""
     x = np.abs(x)
-    return TAIL - 0.35 * np.maximum(y - 0.72, 0) ** 2 - 0.22 * np.maximum(0.72 - y, 0) ** 2 - 0.055 * x * x - 0.06 * x ** 4
+    lip = ledge(_above(y - crease(1.95)), ease((x - 0.35) / 0.35))
+    return TAIL - 0.35 * np.maximum(y - 0.72, 0) ** 2 - 0.22 * np.maximum(0.72 - y, 0) ** 2 - 0.055 * x * x - 0.06 * x ** 4 - lip
 
 
 def lower(p):
     x, y, z = p.T
-    walls = meet(np.abs(x) - side(y, z), nose(x, y) - z, 0.105)
-    walls = meet(walls, z - tail(x, y), 0.085)
-    return meet(walls, y - deck(x, z), 0.036 + 0.022 * ease((-1.45 - z) / 0.4))
+    walls = meet(np.abs(x) - side(y, z), nose(x, y) - z, 0.115)
+    walls = meet(walls, z - tail(x, y), 0.095)
+    return meet(walls, y - deck(x, z), 0.036 + 0.024 * ease((-1.30 - z) / 0.6) + 0.010 * ease((z - 1.45) / 0.5))
+
+
+def rail(p):
+    """The line the bumpers run along: the body's own outline, a hand's width out, with calmer corners."""
+    x, y, z = p.T
+    walls = meet(np.abs(x) - half_width(z) - 0.012, nose(x, 0.46) - 0.030 - z, 0.165)
+    return meet(walls, z - tail(x, 0.46) - 0.030, 0.145)
 
 
 # --- the glasshouse ----------------------------------------------------------------------------------------
@@ -138,6 +161,7 @@ class Belt(Chart):
 
     # Rows of points follow the crease.
     stops = (0.60, 0.68, 0.76, 0.84, 0.92, 1.00, 1.08)
+    corners = (-1.785, -1.76, -1.735, -1.71, -1.685, -1.65, -1.58, 1.62, 1.70, 1.755, 1.785, 1.81, 1.835, 1.86, 1.89)     # what bends most, mirrors most
     low_end, high_end, middle = 0.30, 0.96, 0.722
 
     def level(self, q):
@@ -298,10 +322,12 @@ class Face(Chart):
 
 
 _c = Belt.middle
-BELT = Skin(lower, Belt(), marks=(_c - 0.012, _c - 0.001, _c + 0.011, _c + 0.040))
+BELT = Skin(lower, Belt(), marks=(_c - 0.012, _c - 0.001, _c + 0.012, _c + 0.034, _c + 0.060))
 BONNET = Skin(lower, Lid(-1, -1.62, keel=True), marks=(-0.0909, 0.0, 0.0909))
 BONNET.chart.stops = tuple(BONNET.chart.down(y) for y in (0.512, 0.475, 0.390))    # above and behind the bumper, where its shade ends
 BOOT = Skin(lower, Lid(1, 1.72))
+BOOT.chart.stops = tuple(BOOT.chart.down(crease(1.95) + d) for d in (0.040, 0.011, -0.001, -0.012))
+RAIL = Skin(rail, Belt())
 HOUSE = Skin(upper, House())
 ROOF = Skin(upper, Above())
 FRONT = Skin(lower, Face(-1), far=2.4)

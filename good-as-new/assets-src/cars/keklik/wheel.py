@@ -5,18 +5,18 @@ It is modelled with its axle along X and its outside towards +X, standing on the
 """
 import numpy as np
 
+from cars.keklik.skin import spun
 from lib import *
 
 RADIUS, WIDTH, RIM = 0.31, 0.172, 0.196
 AXLE = 0.300        # height of the axle: the tyre gives by a centimetre
-SIDES = 30
+SIDES = 40          # what fills a picture must not show its corners
 
 
 def tyre_() -> Shape:
     r, w = RADIUS, WIDTH / 2
-    half = [(RIM - 0.004, w * 0.70), (RIM + 0.010, w * 0.84), (RIM + 0.052, w * 1.03), (r - 0.026, w * 1.0), (r - 0.007, w * 0.86),
-            (r - 0.004, w * 0.17), (r - 0.014, w * 0.08)]
-    profile = [(a, -b) for a, b in half] + [(a, b) for a, b in half[::-1]]
+    outside = [(r - 0.007, w * 0.86), (r - 0.026, w * 1.0), (RIM + 0.066, w * 1.035), (RIM + 0.038, w * 1.025), (RIM + 0.032, w * 0.975), (RIM - 0.004, w * 0.72)]
+    profile = [(RIM - 0.004, -w * 0.72), (RIM + 0.064, -w * 1.03), (r - 0.007, -w * 0.86), *outside]
     body = lathe(profile, 0, SIDES, wobble=0).smooth(48)
     # Blocks on both shoulders, every third a little shorter, as on cheap cross-plies.
     count, blocks = 22, []
@@ -28,7 +28,7 @@ def tyre_() -> Shape:
             y = np.array([0.42, 0.42, 0.93, 0.93]) * w * side
             low, top = np.array([r - 0.006, r - 0.006, r - 0.020, r - 0.020]), np.array([r, r, r - 0.0085, r - 0.0085])
             ring_ = lambda radius: np.stack([np.cos(a + lean) * radius, y, -np.sin(a + lean) * radius], 1)
-            quad = Shape.from_faces(np.concatenate([ring_(low), ring_(top)]), [(4, 5, 6, 7), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+            quad = Shape.from_faces(np.concatenate([ring_(low), ring_(top)]), [(4, 5, 6, 7), (1, 2, 6, 5), (3, 0, 4, 7), (2, 3, 7, 6) if side > 0 else (0, 1, 5, 4)])
             if quad.face_vectors()[0] @ quad.face_centres()[0] < 0:
                 quad._turn_inside_out()
             blocks.append(quad)
@@ -36,39 +36,58 @@ def tyre_() -> Shape:
 
 
 def rim() -> Shape:
-    """Rolled band and pressed disc in one."""
+    """Rolled band and pressed disc: eight holes, a raised ring that carries the cap, a hub with four studs."""
     w = WIDTH / 2
-    band = lathe([(RIM - 0.016, w * 0.20), (RIM - 0.012, w * 0.56), (RIM + 0.002, w * 0.70), (RIM + 0.007, w * 0.82),
-                  (RIM - 0.010, w * 0.74), (RIM - 0.026, w * 0.40)], 0, 24, wobble=0).smooth(60)
+    band = spun([(RIM - 0.010, w * 0.40), (RIM - 0.003, w * 0.66), (RIM + 0.0085, w * 0.86, 0.005), (RIM - 0.006, w * 0.80), (RIM - 0.029, w * 0.08)], SIDES)
     holes = [star_at(8, k) for k in range(8)]
 
-    def dish(q):
+    def dish_(q):
         r = np.hypot(q[:, 0], q[:, 2])
-        up = 0.022 + 0.030 * np.clip((0.150 - r) / 0.05, 0, 1) - 0.012 * np.clip((r - 0.150) / 0.03, 0, 1)
+        up = 0.020 + 0.032 * np.clip((0.150 - r) / 0.05, 0, 1) - 0.012 * np.clip((r - 0.150) / 0.03, 0, 1)
         return q + np.outer(up, [0, 1, 0])
-    face = plate(disc(RIM - 0.022, 24), 0.012, [disc(0.080, 12), *holes], edge=0.0, back=False, wobble=0)
-    face.warp(dish).smooth(40)
-    return join(band, face).project(seed=4).material('paint', 'zinc', 0.3)
+    face = plate(disc(RIM - 0.020, SIDES), 0.012, [disc(0.092, 14), *holes], edge=0.0, back=False, wobble=0)
+    face.warp(dish_).smooth(40)
+    hub = spun([(0.095, 0.064), (0.087, 0.057, 0.006), (0.078, 0.046, 0.008), (0.038, 0.046), (0.032, 0.063, 0.004), (0.0, 0.066)], 14)
+    studs = [spun([(0.0056, 0.046), (0.0056, 0.0605), (0.0040, 0.0625), (0.0, 0.0625)], 6).move(x, 0, z).material('steel', 'steel') for x, z in NUTS]
+    return join(join(band, face, hub).material('paint', 'zinc', 0.3), *studs).project(seed=4)
+
+
+NUTS = [(np.cos(a) * 0.0575, np.sin(a) * 0.0575) for a in np.radians((45, 135, 225, 315))]
+NUT_SEAT = 0.0462
 
 
 def star_at(count: int, k: int) -> np.ndarray:
     a = (k + 0.5) / count * 2 * np.pi
-    q = np.array([[-0.013, -0.022], [0.013, -0.022], [0.017, 0.004], [0.009, 0.022], [-0.009, 0.022], [-0.017, 0.004]])
+    q = np.array([[-0.010, -0.023], [0.010, -0.023], [0.0165, -0.010], [0.0165, 0.010], [0.008, 0.023], [-0.008, 0.023], [-0.0165, 0.010], [-0.0165, -0.010]])
     x, y = q[:, 0], q[:, 1] + 0.139
     return np.stack([x * np.cos(a) + y * np.sin(a), -x * np.sin(a) + y * np.cos(a)], 1)
 
 
-def cap() -> Shape:
-    """Pressed from one round of tin, plated, with a painted middle."""
-    skin = lathe([(0.112, 0.036), (0.112, 0.063), (0.098, 0.069), (0.086, 0.078), (0.062, 0.094), (0.040, 0.0985)], 0, 24, wobble=0)
-    skin.smooth(60).material('chrome', 'trim')
-    eye = lathe([(0.040, 0.0985), (0.037, 0.0955), (0.024, 0.1000), (0, 0.1018)], 0, 24, wobble=0).smooth(60).material('enamel', 'paint_a')
-    return join(skin, eye).wear(bare=0.3, dirt=0.6)
+def cap(scratched=False) -> Shape:
+    """Pressed from one round of tin and plated, with a painted middle. A kerb has had the scratched one."""
+    skin = spun([(0.1120, 0.040), (0.1125, 0.0650), (0.1030, 0.0705), (0.0880, 0.0790), (0.0780, 0.0885, 0.018),
+                 (0.0560, 0.0975), (0.0430, 0.1000), (0.0400, 0.0975)], SIDES)
+    eye = spun([(0.0400, 0.0975), (0.0, 0.1015)], SIDES).material('enamel', 'paint_a')
+    marks = []
+    if scratched:
+        skin.dent((0.079, 0.080, 0.056), 0.045, 0.007)
+        luck = chance('kerb')
+        for k in range(9):
+            r, a, long = luck.uniform(0.0885, 0.1105), luck.uniform(0.15, 1.05), luck.uniform(0.10, 0.34)
+            t = np.linspace(a, a + long, 4)
+            wide = np.array([0.0002, 1, 0.8, 0.0002]) * luck.uniform(0.0008, 0.0022)
+            y = np.interp(r, [0.0880, 0.0955, 0.1030, 0.1120], [0.0790, 0.0705, 0.0700, 0.0655]) + 0.0006
+            rows = np.stack([np.column_stack([np.cos(t) * (r + s * wide), np.full(4, y - s * 0.0002), np.sin(t) * (r + s * wide)]) for s in (-1, 1)], 1)
+            mark = Shape.grid(rows, False, False)
+            if mark.face_vectors()[:, 1].sum() < 0:
+                mark._turn_inside_out()
+            marks.append(mark.project(seed=k).material('cast', 'steel', -0.5))
+    return join(skin.material('chrome', 'trim', -0.35 if scratched else 0.0), eye, *marks).wear(bare=0.3, dirt=0.6)
 
 
 def backing() -> Shape:
-    """The dark drum behind the holes."""
-    return lathe([(0.0, -0.045), (0.172, -0.030), (0.172, 0.012), (0, 0.016)], 0, 14, wobble=0).material('cast', 'iron').wear(dirt=1.6)
+    """The dark drum behind the holes, and what one sees of the rim from the car's side."""
+    return lathe([(0.0, -0.042), (0.150, -0.030), (RIM - 0.003, -WIDTH * 0.35), (0.172, 0.008), (0, 0.014)], 0, 16, wobble=0).material('cast', 'iron').wear(dirt=1.6)
 
 
 def stand(shape: Shape) -> Shape:
@@ -87,9 +106,27 @@ def carry(shape: Shape) -> Shape:
     return shape.warp(f)
 
 
+def valve() -> Shape:
+    at = (RIM - 0.030, WIDTH * 0.24, 0.0)
+    return cylinder(0.0045, 0.030, 0.001, 6, wobble=0).turn(z=38).move(*at).material('rubber', 'rubber')
+
+
 def wheel() -> Shape:
-    return join(carry(stand(tyre_())), stand(rim()), stand(backing()))
+    return join(carry(stand(tyre_())), stand(rim()), stand(backing()), stand(valve()))
 
 
-def trim_() -> Shape:
-    return stand(cap())
+def trim_(scratched=False) -> Shape:
+    return stand(cap(scratched))
+
+
+def nut(size=0.012) -> Shape:
+    """A nut, lying on y = 0, open so that the stud looks through."""
+    o = np.stack([np.cos(np.arange(6) * np.pi / 3), np.sin(np.arange(6) * np.pi / 3)], 1) * 0.0125
+    rows = [(o, 0.0), (o, 0.0105), (o * 0.84, 0.0130), (o * 0.46, 0.0126)]
+    k = size / 0.012
+    return Shape.grid(np.stack([np.column_stack([q[:, 0], np.full(6, y), -q[:, 1]]) * k for q, y in rows], 1), True, False).project(seed=1).material('steel', 'steel')
+
+
+def nut_places() -> list:
+    """Where the four nuts sit, on the outside of a standing wheel."""
+    return [stand(Shape.from_faces([(x, NUT_SEAT, z), (x + 0.01, NUT_SEAT, z), (x, NUT_SEAT, z + 0.01)], [(0, 1, 2)])).v[0] for x, z in NUTS]
