@@ -44,6 +44,8 @@ export interface Craft {
   high: Rgb;
   /** How much of that difference is left across the room, 0..1. Up close all of it shows. */
   far: number;
+  /** How much finer relief of the same kind comes out at a hand's breadth, 0..1. Metal has scratches there; skin has nothing smaller to show. */
+  close: number;
   /** How far slow, cloudy unevenness moves the colour, 0..1. Hides that pictures repeat. */
   clouds: number;
   /** How much the deep places of the picture keep light out, 0..1. */

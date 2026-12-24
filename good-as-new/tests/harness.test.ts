@@ -374,6 +374,24 @@ describe('with a browser', { skip: process.env.GAN_E2E === '1' ? false : 'set GA
     assert.ok(pictures[0]?.equals(pictures[1] ?? Buffer.alloc(0)));
   });
 
+  test('through a door to a page without a handle, and back', async () => {
+    const script = join(scratch, 'door.play.mjs');
+    writeFileSync(script, `export const options = { page: 'bench/harness.html', size: '320x180' };
+      export default async ({ page, gan, step, expect, reload }) => {
+        for (const _ of [1, 2]) {
+          await page.evaluate(() => { location.href = '/listen.html'; });
+          await step(0.2);
+          expect((await gan('text')).includes('no words for it'), 'it says that it has nothing to say');
+          expect(page.url().includes('listen'), page.url());
+          await reload();
+          await step(0.1);
+          expect(page.url().includes('harness'), page.url());
+        }
+      };`);
+    const { code, err } = await run('tools/play.mjs', script, '--out', join(scratch, 'door'), '--timeout', '40');
+    assert.equal(code, 0, err);
+  });
+
   test('a failed expectation leaves a message and a picture', async () => {
     const script = join(scratch, 'wrong.play.mjs');
     writeFileSync(script, `export const options = { page: 'bench/harness.html', size: '320x180' };

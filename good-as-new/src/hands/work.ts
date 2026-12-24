@@ -12,7 +12,7 @@ import type { Grip, Mount } from './bay.ts';
 import { Bolt } from './bolts.ts';
 import { Dish } from './dish.ts';
 import { Wobble, clamp, mix, soft } from './ease.ts';
-import { CRACK, GIVE, HAND, HURRY, LEARN, LINE, LOAD, PULL, SAVES, SHOWS, SPIN, SWING, TURN, TURNS } from './feel.ts';
+import { CRACK, GIVE, GONE, HAND, HURRY, LEARN, LINE, LOAD, PULL, SAVES, SHOWS, SPIN, SWING, TURN, TURNS } from './feel.ts';
 import type { Flecks } from './flecks.ts';
 import { OVER } from './holds.ts';
 import { goal } from './job.ts';
@@ -142,6 +142,7 @@ export class Work {
   readonly #orders: Order[] = [];
   #task: Task | null = null;
   #job: Job | null = null;
+  #later: Job | null = null;
   #wish: Wish = { pull: 0, speed: 0, strain: 0 };
   /** The bolt under the cursor, and the cursor itself. */
   #aim: Bolt | null = null;
@@ -358,6 +359,11 @@ export class Work {
     this.#orders.push(order);
   }
 
+  /** What the bare hand does of its own accord when it is done with what it has, unless somebody wants something else. */
+  then(job: Job): void {
+    this.#later = job;
+  }
+
   start(job: Job): void {
     this.#leaveJob();
     this.#leaveTask();
@@ -394,7 +400,7 @@ export class Work {
 
   #leaveJob(): void {
     this.#job?.leave();
-    this.#job = null;
+    this.#job = this.#later = null;
   }
 
   note(what: string, on = ''): void {
@@ -427,7 +433,10 @@ export class Work {
     } else if (this.#job !== null) {
       Object.assign(to, { bare: true, hold: null });
       to.clear.set(0, HAND.clear, 0);
-      if (!this.#job.step(dt, to)) this.#job = null;
+      if (!this.#job.step(dt, to)) {
+        this.#job = this.#later;
+        this.#later = null;
+      }
       where = `job ${to.where}`;
     } else where = this.#hover(to, dt);
     const busy = this.#task !== null || this.#job !== null;
@@ -827,7 +836,8 @@ export class Work {
       this.limb.bend.velocity += 3.2;
       this.#blowIn = { left: 1 / 60, much: 0.24 };
       this.#loosened = 0.35;
-      this.#flecks.fall(bolt.at, 18, into.out, SHOWS.coarse);
+      this.#flecks.fall(bolt.at, 6, into.out, SHOWS.coarse);
+      this.#flecks.fall(bolt.at, GONE.crumbs, into.out, SHOWS.coarse, true);
     } else if (load >= 0.13 && thread.turn <= TURN.loose + 0.05) {
       // Already loose: it simply comes along, and whoever pulled before the ring was on has pulled enough.
       this.#next(task, 'swing');

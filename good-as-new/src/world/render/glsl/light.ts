@@ -312,8 +312,10 @@ vec3 roomIn(Surface s, vec3 baked, float freely) {
   float coated = s.coat * (0.04 + 0.96 * s.graze * fresnel(max(dot(s.coatNormal, s.eye), 0.0)));
   vec3 r = reflect(-s.eye, s.normal);
   if (s.streak > 0.01) {
-    vec3 t = normalize(cross(s.along, s.eye));
-    vec3 bent = normalize(cross(t, s.along));
+    // Whoever looks straight along the grain has no way across it: then it's the plain mirror.
+    vec3 t = cross(s.along, s.eye);
+    vec3 bent = cross(t / max(length(t), 1e-4), s.along);
+    bent /= max(length(bent), 1e-4);
     r = reflect(-s.eye, normalize(mix(s.normal, bent * sign(dot(bent, s.normal)), s.streak * 0.45)));
   }
   r = normalize(mix(r, s.normal, s.rough * s.rough * 0.5));

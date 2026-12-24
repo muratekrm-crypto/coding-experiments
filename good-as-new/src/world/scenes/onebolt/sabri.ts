@@ -28,14 +28,22 @@ const THERE = 0.05;
 /** Seconds between two such looks. */
 const BEARS = 9;
 
-export type Mood = 'calm' | 'greets' | 'shows' | 'shuts' | 'weighs' | 'refuses' | 'listens' | 'doubts' | 'eases' | 'nods' | 'winces';
-/** What he can say with a hand: turn the key, shut the lid, not quite, not like that. */
-export type Answer = 'start' | 'shut' | 'nearly' | 'not';
+export type Mood = 'calm' | 'greets' | 'shows' | 'shuts' | 'counts' | 'weighs' | 'refuses' | 'listens' | 'doubts' | 'eases' | 'nods' | 'winces';
+/** What he can say with a hand: turn the key, shut the lid, there are two of them, not quite, not like that. */
+export type Answer = 'start' | 'shut' | 'two' | 'nearly' | 'not';
 
 /** What he does whether an engine runs or not. */
-const AT_EASE: ReadonlySet<Mood> = new Set(['calm', 'greets', 'shows', 'shuts', 'weighs', 'refuses', 'winces']);
+const AT_EASE: ReadonlySet<Mood> = new Set(['calm', 'greets', 'shows', 'shuts', 'counts', 'weighs', 'refuses', 'winces']);
 /** With a hand in the air he finishes what he has begun. */
-const SAYS: ReadonlySet<Mood> = new Set(['shows', 'shuts', 'weighs', 'refuses']);
+const SAYS: ReadonlySet<Mood> = new Set(['shows', 'shuts', 'counts', 'weighs', 'refuses']);
+
+/** The shade of the pack knows this hand on his knee, where no light comes to its palm. In the air it is a hand. */
+function lit(hand: Mesh | null): void {
+  const mask = hand?.geometry.getAttribute('mask');
+  if (mask === undefined) return;
+  for (let i = 0; i < mask.count; i++) mask.setX(i, Math.max(0.62, mask.getX(i)));
+  mask.needsUpdate = true;
+}
 
 export class Sabri {
   readonly model: Model;
@@ -67,6 +75,7 @@ export class Sabri {
     this.#arm = this.#puppet.arm = new Reach(model, 'r', 'tea');
     this.#arm.goal.set(...TRAY);
     this.#sign = new Sign(model);
+    lit(model.meshOf('hand.l'));
     this.#voice = new Speaker(sound, voices.sabri, { at: MOUTH });
   }
 
@@ -94,7 +103,7 @@ export class Sabri {
     if (this.#down) this.#take();
     this.#sign.rest(5);
     const want: Record<string, number> = {
-      calm: { calm: 1 }, greets: { look_up: 1 }, shows: { calm: 1 }, shuts: { calm: 0.4, look_up: 0.5 }, listens: { listening: 1 }, winces: { doubting: 1 },
+      calm: { calm: 1 }, greets: { look_up: 1 }, shows: { calm: 1 }, shuts: { calm: 0.4, look_up: 0.5 }, counts: { calm: 0.4, look_up: 0.5 }, listens: { listening: 1 }, winces: { doubting: 1 },
       weighs: { calm: 0.4, look_up: 0.5 }, refuses: { look_up: 0.7, doubting: 0.4 },
       doubts: { doubting: 0.85, listening: 0.3 }, eases: { look_up: 0.55, half_smile: 0.3 }, nods: { look_up: 0.9, half_smile: 0.75 },
     }[mood];
@@ -168,6 +177,27 @@ export class Sabri {
       sign.cue('head', 0.35, 5);
     });
     this.#in(4.6, () => this.#become('calm'));
+  }
+
+  /** Somebody has undone one of two and wonders why nothing moves: he clears his throat, looks at the car, and holds up two fingers until they have been counted. */
+  two(): void {
+    this.#become('counts');
+    this.#say(() => this.#voice.habit('cough'), true);
+    const sign = this.#sign;
+    sign.cue('head', 0.5, 5);
+    this.#in(0.9, () => {
+      sign.cue('head', 0, 5);
+      sign.cue('two', 1, 7);
+      this.#cue('calm', 0, 5);
+      this.#cue('look_up', 0.95, 5);
+    });
+    for (const [at, to] of [[1.7, 0.3], [1.95, -0.3], [2.2, 0.28], [2.45, -0.25], [2.7, 0], [3.9, 0.26], [4.15, -0.24], [4.4, 0]] as const) this.#in(at, () => sign.cue('rock', to, 3));
+    this.#in(3.1, () => this.#cue('half_smile', 0.4, 6));
+    this.#in(5.4, () => {
+      sign.cue('two', 0, 8);
+      sign.cue('head', 0.35, 5);
+    });
+    this.#in(6.5, () => this.#become('calm'));
   }
 
   /** Neither good nor bad: he looks at the car, looks at them, and a flat hand tips to one side and to the other. */
@@ -251,14 +281,15 @@ export class Sabri {
 
   /**
    * Somebody points at him. `start`: the engine hasn't run since anybody did anything, so he shows a
-   * key. `shut`: there is nothing left to be heard, so he shows a lid. `nearly` and `not`: how it
-   * sounded when it ran last. Otherwise he only lets them know that he has seen them, each time in
+   * key. `shut`: there is nothing left to be heard, so he shows a lid. `two`: one is undone, and what
+   * they hold doesn't move. `nearly` and `not`: how it sounded when it ran last. Otherwise he only lets them know that he has seen them, each time in
    * another way.
    */
   asked(next: Answer | null): void {
     if (SAYS.has(this.#mood)) return;
     if (next === 'start') return this.show();
     if (next === 'shut') return this.shut();
+    if (next === 'two') return this.two();
     if (next === 'nearly') return this.nearly();
     // One who sits beside a scream has only one answer.
     if (next === 'not' || this.#noise > THERE) return this.not();

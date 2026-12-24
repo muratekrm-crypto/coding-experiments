@@ -12,10 +12,11 @@ import { UNPAINTED } from '../world/render/palette.ts';
 import type { Stage } from '../world/render/stage.ts';
 import { DISH_RADIUS } from './dish.ts';
 import type { Side } from './limb.ts';
-import { GIVE, SWING } from './feel.ts';
+import { GIVE, GONE, SWING } from './feel.ts';
 import { Wobble } from './ease.ts';
 import type { Model } from './model.ts';
-import { clothShape, dishShape, studShape } from './things.ts';
+import { TOWEL, clothShape, curlShape, dishShape, studShape } from './things.ts';
+import type { Towel } from './things.ts';
 import { Heights } from './heights.ts';
 import { Tris } from './tris.ts';
 
@@ -69,6 +70,14 @@ export const RIGHT = AHEAD.clone().cross(new Vector3(0, 1, 0)).normalize();
 const DISH_AT = { x: 0.09, z: -1.81 } as const;
 export const CLOTH = { at: new Vector3(-0.445, 0, -1.79), wide: 0.27, deep: 0.135 } as const;
 
+/** How somebody has put things down here before the work began. Nobody does it twice alike. */
+export interface Laid {
+  /** Metres from where the cloth usually lies, and how far it is turned. */
+  readonly cloth: { readonly x: number; readonly z: number; readonly turn: number; readonly towel: Towel };
+  readonly dish: { readonly turn: number };
+}
+const USUAL: Laid = { cloth: { x: 0, z: 0, turn: 0, towel: TOWEL }, dish: { turn: 0 } };
+
 /** One bolt or nut of the bench, in the pack's words. */
 export interface BoltPart {
   readonly spot: Spot;
@@ -82,6 +91,9 @@ export interface BoltPart {
   /** Length of the shank. */
   readonly long: number;
   readonly thick: number;
+  /** What is seen of a thread that has gone: a curl of metal beside the head, which it holds up on that side. */
+  readonly curl: Mesh;
+  readonly crooked: Quaternion;
 }
 
 /** Something on rubber: leans under a load and rings when it goes. */
@@ -139,7 +151,7 @@ export class Bay {
   readonly dish: Mesh;
   readonly cloth: Mesh;
   /** Height of the cloth in its middle. */
-  readonly clothTop: number;
+  clothTop = 0;
   /** What goes round with the engine about its own z axis, by its name in the pack. */
   readonly turning: ReadonlyMap<string, Object3D>;
   /** What the car wears. Its `slots` paint it, and whatever else is made of this. */
@@ -224,7 +236,8 @@ export class Bay {
       const object = new Mesh(geometry, own);
       object.name = spot.id;
       stage.join(object);
-      return { spot, hole, object, nut, head: max.y, wide: (max.x - min.x) / 2, long: Math.max(0, -min.y), thick: spot.size * 0.00031 };
+      const [wide, long] = [(max.x - min.x) / 2, Math.max(0, -min.y)];
+      return { spot, hole, object, nut, head: max.y, wide, long, thick: spot.size * 0.00031, ...this.#gone(own, hole, node.matrixWorld, wide, long) };
     });
     this.tris = new Tris([...solid, ...car]);
     for (const { object } of Object.values(this.mounts)) stage.join(object);
@@ -234,15 +247,26 @@ export class Bay {
     this.dish.position.set(DISH_AT.x, this.#highest(DISH_AT.x, DISH_AT.z, DISH_RADIUS) + 0.0018, DISH_AT.z);
     stage.join(this.dish);
     this.heights = new Heights([this.tris, new Tris(bay.parts(bay.below('slot:alternator'), null))], this.dish.position);
-    const cloth = this.cloth = new Mesh(this.#cloth(), own);
-    cloth.name = 'cloth';
-    cloth.position.set(CLOTH.at.x, 0, CLOTH.at.z);
-    stage.join(cloth);
-    const lies = cloth.geometry.getAttribute('position');
-    let top = 0;
-    for (let i = 0; i < lies.count; i++) if (Math.abs(lies.getX(i)) < 0.05 && Math.abs(lies.getZ(i)) < 0.05) top = Math.max(top, lies.getY(i));
-    this.clothTop = top;
+    this.cloth = new Mesh<BufferGeometry>(undefined, own);
+    this.cloth.name = 'cloth';
+    this.lay(USUAL);
+    stage.join(this.cloth);
     stage.scene.updateMatrixWorld(true);
+  }
+
+  /** Puts dish and cloth down as somebody else would. What has been wiped into the cloth is gone with it: it is another one. */
+  lay({ cloth: { x, z, turn, towel }, dish }: Laid): void {
+    this.dish.rotation.y = dish.turn;
+    const { cloth } = this;
+    cloth.position.set(CLOTH.at.x + x, 0, CLOTH.at.z + z);
+    cloth.rotation.y = turn;
+    cloth.geometry.dispose();
+    cloth.geometry = this.#cloth(cloth.position, turn, towel);
+    const lies = cloth.geometry.getAttribute('position');
+    this.clothTop = 0;
+    for (let i = 0; i < lies.count; i++) if (Math.abs(lies.getX(i)) < 0.05 && Math.abs(lies.getZ(i)) < 0.05) this.clothTop = Math.max(this.clothTop, lies.getY(i));
+    cloth.updateMatrixWorld();
+    this.dish.updateMatrixWorld();
   }
 
   #stud(material: Mesh['material'], r: number, high: number): Mesh {
@@ -250,6 +274,20 @@ export class Bay {
     const stud = new Mesh(studShape(r, long), material);
     stud.position.y = long / 2 - 0.002;
     return stud;
+  }
+
+  /** Up and to the left of the head, where whoever leans in sees it. A long one can't lean as far. */
+  #gone(material: Mesh['material'], hole: Object3D, stands: Matrix4, wide: number, long: number): { readonly curl: Mesh; readonly crooked: Quaternion } {
+    const [out, away] = [new Vector3(0, 1, 0), new Vector3(0, 1, 0).addScaledVector(RIGHT, -0.7).addScaledVector(AHEAD, -0.5)];
+    away.transformDirection(stands.clone().invert()).setY(0).normalize();
+    const curl = new Mesh(curlShape(), material);
+    curl.name = 'curl';
+    curl.visible = false;
+    curl.position.copy(away).multiplyScalar(wide * 0.8).addScaledVector(out, 0.0008);
+    curl.quaternion.setFromUnitVectors(out, away.clone().multiplyScalar(0.8).addScaledVector(out, 0.6).normalize());
+    hole.add(curl);
+    const degrees = Math.min(GONE.leans, (GONE.leans * GONE.short) / Math.max(1e-4, long));
+    return { curl, crooked: new Quaternion().setFromAxisAngle(out.clone().cross(away), -degrees * DEGREE) };
   }
 
   /** The highest point of still metal in a round patch. */
@@ -264,12 +302,16 @@ export class Bay {
   }
 
   /** The cloth lies on whatever is under it, but bridges the gaps. */
-  #cloth(): BufferGeometry {
+  #cloth(middle: Vector3, turn: number, towel: Towel): BufferGeometry {
     const known = new Map<string, number>();
+    const [across, along] = [Math.cos(turn), Math.sin(turn)];
     const at = (x: number, z: number): number => {
       const [i, j] = [Math.round(x / 0.012), Math.round(z / 0.012)];
       let high = known.get(`${i} ${j}`);
-      if (high === undefined) known.set(`${i} ${j}`, (high = Math.max(0.797, this.#highest(CLOTH.at.x + i * 0.012, CLOTH.at.z + j * 0.012, 0.012))));
+      if (high === undefined) {
+        const [a, b] = [i * 0.012, j * 0.012];
+        known.set(`${i} ${j}`, (high = Math.max(0.797, this.#highest(middle.x + a * across + b * along, middle.z - a * along + b * across, 0.012))));
+      }
       return high;
     };
     return clothShape(CLOTH.wide, CLOTH.deep, (x, z) => {
@@ -283,7 +325,7 @@ export class Bay {
         much += pull;
       }
       return sum / much;
-    });
+    }, towel);
   }
 }
 

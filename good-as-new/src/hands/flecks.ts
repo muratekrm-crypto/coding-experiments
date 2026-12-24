@@ -6,6 +6,9 @@ import { GRAVITY } from './feel.ts';
 import { fleckShape } from './things.ts';
 
 const MOST = 96;
+/** Rust, light where it has broken, and the bare metal under it. */
+const RUST = { extra: 'rust', trim: 'rust_light' } as const;
+const BARE = { extra: 'steel', trim: 'chrome' } as const;
 
 interface Fleck {
   readonly at: Vector3;
@@ -15,6 +18,7 @@ interface Fleck {
   size: number;
   /** Seconds left. */
   left: number;
+  bare: boolean;
 }
 
 export class Flecks {
@@ -28,8 +32,8 @@ export class Flecks {
     this.#many.frustumCulled = false;
     this.#many.name = 'flecks';
     for (let i = 0; i < MOST; i++) {
-      this.#many.put(new Matrix4().makeScale(0, 0, 0));
-      this.#all.push({ at: new Vector3(), velocity: new Vector3(), spin: new Vector3(), turned: new Quaternion(), size: 0, left: 0 });
+      this.#many.put(new Matrix4().makeScale(0, 0, 0), RUST);
+      this.#all.push({ at: new Vector3(), velocity: new Vector3(), spin: new Vector3(), turned: new Quaternion(), size: 0, left: 0, bare: false });
     }
     stage.join(this.#many, { casts: false });
   }
@@ -40,10 +44,12 @@ export class Flecks {
     return this.#chance / 2147483647;
   }
 
-  /** `coarse` 1 is dust and crumbs. Rust that sits deep comes off in flakes. */
-  fall(from: Vector3, count: number, out: Vector3 | null = null, coarse = 1): void {
+  /** `coarse` 1 is dust and crumbs. Rust that sits deep comes off in flakes, and `bare` is the metal under it. */
+  fall(from: Vector3, count: number, out: Vector3 | null = null, coarse = 1, bare = false): void {
     for (let i = 0; i < count; i++) {
       const fleck = this.#all[this.#next]!;
+      if (fleck.bare !== bare) this.#many.colour(this.#next, bare ? BARE : RUST);
+      fleck.bare = bare;
       this.#next = (this.#next + 1) % MOST;
       const a = this.#dice() * Math.PI * 2;
       const side = new Vector3(Math.cos(a), 0.15 + this.#dice() * 0.5, Math.sin(a));

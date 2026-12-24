@@ -8,7 +8,17 @@ import { holdStill, offspring } from './still.mjs';
 /** Milliseconds a look at the page takes at most. When more have gone by, somebody had borrowed the slot and this program stood still. */
 const LOOKS = 5000;
 
+/** What the browser says when a page is left in the middle of a question. */
+const GONE = /context was destroyed|because of a navigation/i;
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** What a page answers that has no handle, like the room where one only listens. Time passes there as it does everywhere. */
+const PLAIN = {
+  step: (dt, n = 1) => sleep(dt * n * 1000),
+  draw: () => undefined,
+  text: () => 'whatever you have made this page play. It has no words for it.',
+};
 
 /** Takes what `pageOptions` returns. `slot` is how it comes to its place among those who draw. */
 export async function openPage({ page: path, query, dist, size, scale, full, lock, timeout }, tool, slot = takeSlot) {
@@ -23,8 +33,13 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
   params.set('test', '1');
   const address = `${server.url}${path.replace(/^\//, '')}?${params}`;
   page.setDefaultTimeout(timeout * 1000);
+  // Whoever comes back to the game through a door inside it still has to have a hold on it.
+  await page.route((url) => url.href.startsWith(`${server.url}index.html`) && url.searchParams.get('test') !== '1', (route) => route.fulfill({ status: 302, headers: { location: address } }));
 
-  /** Waits for the handle and for everything the page still loads. Stops at the first problem. */
+  /** Whether it has gone through a door to a page of its own, like the room where one only listens. */
+  const elsewhere = () => new URL(page.url()).pathname !== new URL(address).pathname;
+
+  /** Waits for the handle and for everything the page still loads. Stops at the first problem, and for a page that has no handle to offer. */
   async function ready() {
     let left = timeout * 1000;
     let last = Date.now();
@@ -38,10 +53,14 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
           (error) => { watched.__ganReady = { state: 'failed', why: error.message }; });
       }
       return { ...watched.__ganReady, waiting: watched.__gan.waiting() };
+    }).catch((error) => {
+      // It went through a door just now: the next look finds whatever is behind it.
+      if (GONE.test(error.message)) return { state: 'no handle' };
+      throw error;
     });
     for (;;) {
       const { state, why, waiting } = await watch();
-      if (state === 'ready') return;
+      if (state === 'ready' || elsewhere()) return;
       if (state === 'failed') throw new Error(`${path} is not ready: ${why}`);
       if (problems.length > 0 && state === 'no handle') throw new Error(`${path} did not start`);
       const now = Date.now();
@@ -74,9 +93,26 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
     },
 
     /** Calls a function of `window.__gan`. */
-    gan(name, ...args) {
-      return page.evaluate(([fn, given]) => window.__gan[fn](...given), [name, args])
-        .catch((error) => { throw readable(error); });
+    async gan(name, ...args) {
+      for (let tries = 0; tries < 6; tries++) {
+        const answer = await page.evaluate(([fn, given]) => {
+          const { __gan: handle } = window;
+          return handle === undefined ? null : Promise.resolve(handle[fn](...given)).then((value) => [value]);
+        }, [name, args]).catch((error) => {
+          // It went through a door in the middle of the call.
+          if (GONE.test(error.message)) return null;
+          throw readable(error);
+        });
+        if (answer !== null) return answer[0];
+        await page.waitForLoadState();
+        await ready();
+        if (elsewhere()) {
+          if (PLAIN[name] === undefined) throw new Error(`Nobody can ask ${page.url()} for "${name}"`);
+          return PLAIN[name](...args);
+        }
+        await page.evaluate((on) => window.__gan.draw(on), session.drawing);
+      }
+      throw new Error(`${page.url()} doesn't stay long enough to answer`);
     },
 
     /** Runs a piece of JavaScript in the page. `gan` is the handle; `await` and `return` work. */
@@ -88,7 +124,13 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
     },
 
     async reload() {
-      await leave(() => page.reload());
+      await leave(() => (elsewhere() ? page.goto(address) : page.reload()));
+      await ready();
+    },
+
+    /** Waits for what a command has made the page load, like the picture in another quality. */
+    async settled() {
+      await page.evaluate(() => { window.__ganReady = undefined; });
       await ready();
     },
 

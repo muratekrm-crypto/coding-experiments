@@ -40,16 +40,18 @@ import { Cab } from './onebolt/cab.ts';
 import { Cabin } from './onebolt/cabin.ts';
 import type { Switch } from './onebolt/cab.ts';
 import { Switching } from './onebolt/switching.ts';
-import { CAR, callerOf, contentFor, newGame } from './onebolt/car.ts';
+import { CAR, callerOf, contentFor, frontOf, minutesTo, newGame, sameOne } from './onebolt/car.ts';
 import type { Caller, Hour } from './onebolt/car.ts';
 import { Clearing } from './onebolt/clearing.ts';
 import { Leaving } from './onebolt/leaving.ts';
 import type { Farewell } from './onebolt/leaving.ts';
+import { inTheTin, readBook, thanked, worth } from './onebolt/ledger.ts';
+import type { Entry } from './onebolt/ledger.ts';
 import { Lifting, Lowering } from './onebolt/bonnet.ts';
 import { LID_NODES, Lid } from './onebolt/lid.ts';
 import { Listener } from './onebolt/listener.ts';
 import type { Verdict } from './onebolt/listener.ts';
-import { MAN, NOSE, START, WINDOW, WORLDS, meant, onLid } from './onebolt/places.ts';
+import { MAN, NOSE, START, WINDOW, WORLDS, meant, onEdge, onLid } from './onebolt/places.ts';
 import type { Meant, Sheet } from './onebolt/places.ts';
 import { PLATE_NODES, Plates } from './onebolt/plates.ts';
 import { BenchRadio } from './onebolt/radio.ts';
@@ -104,6 +106,9 @@ export interface SceneKit {
 /** What the view keeps of itself in a save. */
 interface Place {
   nth: number;
+  /** How often this one has been back already, and all that has left so far. */
+  again: number;
+  book: readonly Entry[];
   /** The bonnet is down, and how the engine sounded since anything was moved. */
   shut: boolean;
   heard: Verdict | null;
@@ -132,8 +137,11 @@ export class OneBolt {
   readonly machine: CarMachine;
   readonly lid: Lid;
   readonly radio: BenchRadio;
-  /** The how manieth car this is. */
+  /** The how manieth car this is, and how often it has been back because of what was to be heard of it. */
   nth = 0;
+  again = 0;
+  /** Everything that has left so far. */
+  book: readonly Entry[] = [];
   /** What the rules gave off in the last frame. */
   signals: Signals;
   /** Something has been finished, so it is worth a save. */
@@ -169,6 +177,8 @@ export class OneBolt {
   /** Where one stood a moment ago, and whether Sabri has already said something about a loose bolt. */
   #stood: string | null = null;
   #coughed = false;
+  /** Has pulled at the alternator while one of its two bolts still held it. */
+  #stuck = false;
   /** Where everything stood that has to do with the belt, as one number, and how much of what the hands did he has seen. */
   #stands = NaN;
   #seen = 0;
@@ -222,7 +232,7 @@ export class OneBolt {
       latch: () => foley.bonnet.latch(LATCH), lift: (speed) => foley.bonnet.lift(speed, LATCH),
       stay: () => foley.bonnet.stay(STAY), drop: (height) => foley.bonnet.drop(height, LATCH),
     }, leave);
-    this.#plates = new Plates(stage, plates, packs.body);
+    this.#plates = new Plates(stage, plates, packs.body, packs.bay, this.caller);
     this.#slots = { ...packs.bay.pack.slots, ...packs.body.pack.slots };
     this.#running = new Running(bay, this.hands.belting.belt, packs.bay);
     // What the car keeps away from the floor under it.
@@ -231,7 +241,6 @@ export class OneBolt {
     stage.shades.add({ object: under, at: [0, 0.6, 0.05], half: [0.36, 0, 1.44], radius: 0.46, strength: 0.96 });
     this.#cab = new Cab(stage);
     this.#cabin = new Cabin(stage, first);
-    this.#dress();
     this.#water = new Water(stage, this.hands, this.player, foley, {
       wet: () => {
         this.game.dispatch({ type: 'car.splash', car: CAR, by: 'you', region: 'belt', amount: 0.4 });
@@ -239,6 +248,7 @@ export class OneBolt {
       },
     });
     this.#clearing = new Clearing({ dish: bay.dish, bottle: this.#water.object, cloth: bay.cloth });
+    this.#dress();
     this.#lamps = { head: this.#bulbs(LAMP_AT, -1, 'glow_warm', 0.082), tail: this.#bulbs(TAIL_AT, 1, 'glow_red', 0.03) };
     this.sabri = new Sabri(set.sabri, set.tea, sound);
     this.radio = new BenchRadio(stage, set.at('radio'), sound, foley);
@@ -314,12 +324,13 @@ export class OneBolt {
   }
 
   /**
-   * The open bonnet can also be pulled down, tight nuts or not, once somebody has had their hands under
-   * it. A click on it goes on meaning what it means, and whoever drags sideways looks round.
+   * The open bonnet can also be pulled down, tight nuts or not: by its front edge at any time, and anywhere
+   * once somebody has had their hands under it. A click on it goes on meaning what it means, and whoever
+   * drags sideways looks round.
    */
   #handles(): void {
     const { gestures } = this.player;
-    const grabs = (ray: Ray): boolean => !this.lid.shut && this.#worked && this.#means(ray) !== null && meant(ray, 'done')?.what === 'bonnet';
+    const grabs = (ray: Ray): boolean => !this.lid.shut && (this.#worked || onEdge(ray)) && this.#means(ray) !== null && meant(ray, 'done')?.what === 'bonnet';
     gestures.on('click', {
       grab: ({ mode, ray }) => (mode === 'look' && grabs(ray) ? { within: 0.7 } : null),
       end: ({ press }) => {
@@ -376,10 +387,19 @@ export class OneBolt {
     return this.machine.part('alternator').fitted && this.machine.part('belt').fitted;
   }
 
+  get #nuts() {
+    return (['alt_arm', 'alt_pivot'] as const).map((id) => this.machine.bolt(id));
+  }
+
   /** Both nuts hold the alternator where it is. */
   get #tight(): boolean {
-    const { machine } = this;
-    return Math.min(machine.bolt('alt_arm').turn, machine.bolt('alt_pivot').turn) > DONE;
+    return this.#nuts.every(({ turn, stripped }) => turn > DONE && !stripped);
+  }
+
+  /** One of the two is undone and the other one isn't. */
+  get #half(): boolean {
+    const [one, other] = this.#nuts.map(({ turn }) => turn) as [number, number];
+    return Math.max(one, other) > DONE && Math.min(one, other) < 0.5;
   }
 
   /** How it stands, or null as long as nobody has done anything or nobody knows what came of it. */
@@ -392,6 +412,7 @@ export class OneBolt {
   /** What somebody who asks him with a finger gets to see. */
   get #next(): Answer | null {
     if (this.lid.shut || !this.#together) return null;
+    if (this.#half && !this.turns) return 'two';
     const how = this.#stand;
     if (how !== null) return SAYS[how].hand;
     if (this.turns) return null;
@@ -505,13 +526,27 @@ export class OneBolt {
 
   /** `after`: when the last one left. */
   begin(nth: number, after?: Hour): void {
-    this.nth = nth;
+    [this.nth, this.again] = [nth, 0];
+    if (after === undefined) this.book = [];
     this.note(`car ${nth}`);
+    this.#comesIn(newGame(nth, after));
+  }
+
+  /** The one that has just left, because of what was to be heard of it. `runs`: with the engine running, so that everybody hears it. */
+  comesBack(runs: boolean): void {
+    const { back } = this.outcome!;
+    this.again++;
+    this.note(`car ${this.nth} is back`);
+    this.#comesIn(this.#leaving!.comeBack(minutesTo(back!, this.hour), runs));
+  }
+
+  #comesIn(game: Game): void {
     this.#leaving = null;
+    this.outcome = null;
     this.radio.hush(false);
     this.#voice.stand([0, 0, 0]);
     this.player.leave();
-    this.#become(newGame(nth, after));
+    this.#become(game);
     this.#heard = null;
     this.#lies(false);
     this.#dress();
@@ -536,10 +571,15 @@ export class OneBolt {
     return { day, minute };
   }
 
-  /** Plate and paint of the car that is in. */
+  /** Plates and paint of the car that is in, and what somebody has put down on the front of it. */
   #dress(): void {
-    const { plate, paint } = this.caller;
-    this.#plates.words = plate;
+    const { paint } = this.caller;
+    this.#plates.words = this.caller;
+    this.#clearing.go(false, true);
+    const { bottle, ...laid } = frontOf(this.nth, this.again);
+    this.hands.bay.lay(laid);
+    this.#water.stand(bottle);
+    this.#clearing.lies();
     const slots = { ...this.#slots, paint_a: paint };
     this.hands.bay.paint.slots = slots;
     this.#cabin.paint.slots = slots;
@@ -573,11 +613,22 @@ export class OneBolt {
     return this.#leaving?.told ?? null;
   }
 
-  /** Every frame of that, behind the shutter. */
-  away(dt: number): Leaving | null {
+  /** What comes of it, once one has heard it: money, or the same car again. */
+  outcome: { readonly how: Farewell; readonly paid: number; readonly words: string; readonly back: Hour | null } | null = null;
+
+  /** Every frame of that, behind the shutter. `each`: whoever draws it. With `hurry` it is told at once. */
+  away(dt: number, each: (going: Leaving['going']) => void, hurry = false): Leaving | null {
     const car = this.#leaving;
     if (car === null) return null;
+    if (hurry) car.hurry(() => each(car.going));
     car.step(dt);
+    each(car.going);
+    if (car.told !== null && this.outcome === null) {
+      const [how, { nth, again, hour }] = [car.told, this];
+      const spoilt = this.#nuts.some(({ stripped }) => stripped);
+      this.outcome = { how, paid: worth(how, again, spoilt), words: thanked(how, nth, again, spoilt), back: car.returns ? sameOne(nth, again, hour) : null };
+      this.book = [...this.book, { ...hour, plate: this.caller.plate, how, paid: this.outcome.paid }];
+    }
     const eye = this.player.rig.eye.toArray();
     this.#voice.stand(car.at, car.turn);
     this.#voice.hear(car.signals, eye, { hood: 0 });
@@ -602,23 +653,24 @@ export class OneBolt {
 
   glance(): { day: number; minute: number; money: number | null } {
     const { day, minute } = this.game.state.clock;
-    return { day, minute: Math.floor(minute), money: null };
+    return { day, minute: Math.floor(minute), money: inTheTin(this.book) };
   }
 
   place(): Place {
     const { rig } = this.player;
     const { x, z } = rig.walker.body;
     const shut = this.lid.shut || this.#falls || (this.lid.moves && this.lid.down);
-    return { nth: this.nth, shut, heard: this.#heard, radio: this.radio.station, dock: rig.dock?.id ?? null, x, z, yaw: rig.look.yaw, pitch: rig.look.pitch };
+    return { nth: this.nth, again: this.again, book: this.book, shut, heard: this.#heard, radio: this.radio.station, dock: rig.dock?.id ?? null, x, z, yaw: rig.look.yaw, pitch: rig.look.pitch };
   }
 
   /** Puts the player where a save says, or at the beginning. */
   stand(kept: unknown): void {
     const { yaw, pitch } = aimAt(START.at, START.to);
-    const first: Place = { nth: this.nth, shut: false, heard: null, radio: null, dock: null, x: START.at[0], z: START.at[2], yaw, pitch };
+    const first: Place = { nth: this.nth, again: this.again, book: this.book, shut: false, heard: null, radio: null, dock: null, x: START.at[0], z: START.at[2], yaw, pitch };
     const given = (typeof kept === 'object' && kept !== null ? kept : {}) as Partial<Place>;
-    const of = (name: 'nth' | 'x' | 'z' | 'yaw' | 'pitch') => (Number.isFinite(given[name]) ? given[name] as number : first[name]);
-    this.nth = of('nth');
+    const of = (name: 'nth' | 'again' | 'x' | 'z' | 'yaw' | 'pitch') => (Number.isFinite(given[name]) ? given[name] as number : kept !== undefined && name === 'again' ? 0 : first[name]);
+    [this.nth, this.again] = [of('nth'), of('again')];
+    if (kept !== undefined) this.book = readBook(given.book);
     this.#heard = HEARD.has(given.heard as Verdict) ? given.heard as Verdict : null;
     if (kept !== undefined) this.radio.tune(given.radio);
     this.#dress();
@@ -638,13 +690,15 @@ export class OneBolt {
 
   frame(dt: number): void {
     this.player.frame(dt);
+    this.hands.belting.runs = this.turns;
     this.hands.frame(dt);
     this.#water.frame(dt);
   }
 
-  /** Sabri looks up at whoever has pushed up the shutter. */
+  /** Sabri looks up at whoever has pushed up the shutter. If the last car is back he has a hand on his ear already. */
   greet(): void {
-    this.sabri.greet();
+    if (this.again > 0) this.sabri.not();
+    else this.sabri.greet();
     // Whoever is here for the second car has turned a key before.
     this.#lost = { hints: this.nth === 0 ? HINTS.length : 0, far: Infinity, time: 0 };
   }
@@ -721,19 +775,24 @@ export class OneBolt {
       const { what } = notes[this.#seen]!;
       if (what === 'last') this.sabri.tut(true);
       else if (what === 'strip') this.sabri.wince();
+      else if (what === 'refused') this.#stuck = this.#half;
     }
   }
 
-  /** Whoever walks away from one tight and one loose bolt hears an old man clear his throat. */
+  /**
+   * Whoever walks away from one tight and one loose bolt hears an old man clear his throat. And
+   * whoever has pulled in vain at what the tight one holds is shown that there are two.
+   */
   #forgets(): void {
     const stood = this.player.rig.dock?.id ?? null;
     const left = this.#stood === DOCK.id && stood !== DOCK.id;
     this.#stood = stood;
     if (!left) return;
-    const [one, other] = ['alt_arm', 'alt_pivot'].map((id) => this.machine.bolt(id).turn) as [number, number];
-    const forgotten = Math.max(one, other) > 0.6 && Math.min(one, other) < 0.5;
-    if (forgotten && !this.#coughed) this.sabri.cough();
-    this.#coughed = forgotten;
+    const half = this.#half;
+    if (half && this.#stuck) this.sabri.asked('two');
+    else if (half && !this.#coughed) this.sabri.cough();
+    this.#coughed = half;
+    this.#stuck = false;
   }
 
   /** Whoever stands about is shown with a hand what one does with a car. Whoever has once leant in finds the rest. */
@@ -814,6 +873,7 @@ export class OneBolt {
     if (name === 'front') return new Vector3(0, 0.75, -1.9);
     // Where one takes hold of it: a hand's width in from its front edge when it is down, and in the middle when it hangs in the air.
     if (name === 'bonnet') return this.lid.edge.localToWorld(new Vector3(0, 0, this.lid.shut ? 0.09 : 0.45));
+    if (name === 'edge') return this.lid.edge.localToWorld(new Vector3(0, 0, 0.05));
     if (name === 'window') return new Vector3(-0.8, 1.1, 0.1);
     if (name === 'water') return this.#water.object.position.clone();
     if (name === 'sabri') return new Vector3(...SABRI.at).setY(0.95);

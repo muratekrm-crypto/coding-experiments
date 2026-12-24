@@ -39,6 +39,11 @@ export class Clearing {
     this.#things = { dish, bottle, cloth };
   }
 
+  /** Somebody has put them down elsewhere. */
+  lies(): void {
+    for (const { object, home } of Object.values(this.#things)) home.copy(object.position);
+  }
+
   /** Seconds until all of it is out of the way. */
   get left(): number {
     return this.#gone ? Math.max(0, ALL - this.#time) : Infinity;

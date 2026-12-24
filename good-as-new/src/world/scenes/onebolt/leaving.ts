@@ -43,6 +43,15 @@ const FAINT = 0.05;
 /** Seconds of it that make a noise, and seconds that make a chirp. */
 const NOISE = 0.6;
 const CHIRP = 0.1;
+/** What a car is back for within the hour. A chirp isn't. */
+const RETURNS: ReadonlySet<Farewell> = new Set(['squeals', 'whines', 'belt', 'bolt', 'still']);
+/** Steps of somebody who can't wait, and the longest that can take. */
+const HURRY = 1 / 30;
+const LONGEST = 60;
+/** Seconds the engine has been running when whoever has brought it back says "listen to that". */
+const AGAIN = 3;
+/** So much is in a battery that a neighbour has had on his charger for an hour. */
+const LENT = 0.9;
 
 export class Leaving {
   at: Spot = [0, 0, 0];
@@ -61,7 +70,11 @@ export class Leaving {
   #back = 0;
   /** Seconds of each so far: of a chirp since the key was turned, of the others since it has been on the road. */
   #loud = { chirp: 0, squeal: 0, whine: 0 };
+  /** How loud the belt is at this moment. */
+  #now = { squeal: 0, whine: 0 };
+  /** Has come by the corner, and somebody was content there. */
   #tooted = false;
+  #thanked = false;
 
   /** `state` is a game with the car in the shop. It is played on in here and nowhere else. */
   constructor(content: Content, state: string, heard: LeavingHeard) {
@@ -81,6 +94,45 @@ export class Leaving {
   /** Metres from the shop door along the road. */
   get far(): number {
     return this.#way === 'drives' ? Math.hypot(this.at[0], this.at[2] - KERB) : 0;
+  }
+
+  /** What somebody could draw of it who only hears it. */
+  get going() {
+    const { rpm, lamps } = this.signals;
+    return { way: this.#way, back: this.#back, far: this.far, runs: rpm > 420, ...this.#now, lamp: lamps.charge > 0.3 && rpm > 420, toots: this.#thanked };
+  }
+
+  /** It will be in front of the door again before the glass is empty. */
+  get returns(): boolean {
+    return this.told !== null && RETURNS.has(this.told);
+  }
+
+  /** On to where one knows how it goes. `each`: after every step of it. */
+  hurry(each: () => void): void {
+    for (let t = 0; this.told === null && t < LONGEST; t += HURRY) {
+      this.step(HURRY);
+      each();
+    }
+  }
+
+  /**
+   * The same car so many minutes later, in the shop again. What the road has done to it stays done.
+   * `runs`: whoever has brought it lets the engine run, so that everybody can hear what it is about.
+   */
+  comeBack(minutes: number, runs: boolean): Game {
+    const [game, car] = [this.#game, this.#car];
+    this.gone = true;
+    if (car.live.road !== null) game.dispatch({ type: 'car.road', car: CAR, by: 'sabri', go: 'in' });
+    this.#wish('stop');
+    game.dispatch({ type: 'car.controls', car: CAR, by: 'sabri', set: { gear: 0, clutch: 0, throttle: 0, handbrake: true } });
+    game.dispatch({ type: 'clock.wait', minutes });
+    if (this.told === 'still') car.battery.charge = Math.max(car.battery.charge, LENT);
+    if (runs && (this.told === 'squeals' || this.told === 'whines')) {
+      this.#wish('start');
+      for (let t = 0; t < AGAIN; t += HURRY) game.tick(HURRY);
+    } else game.tick(HURRY);
+    game.drain();
+    return game;
   }
 
   step(dt: number): void {
@@ -155,20 +207,23 @@ export class Leaving {
   }
 
   #judge(dt: number): void {
+    const of = (kind: string): number => Math.max(0, ...this.signals.noises.filter((one) => one.kind === kind && one.at === 'belt').map(({ loud }) => loud));
+    const { squeal, whine } = this.#now = { squeal: of('squeal'), whine: of('whine') };
     if (this.told !== null) return;
     if (this.#way === 'stands') {
       this.told = 'still';
       return;
     }
-    const of = (kind: string): number => Math.max(0, ...this.signals.noises.filter((one) => one.kind === kind && one.at === 'belt').map(({ loud }) => loud));
-    const [squeal, whine] = [of('squeal'), of('whine')];
     if (squeal > FAINT) this.#loud.chirp += dt;
     if (this.#way !== 'drives') return;
     if (squeal > LOUD) this.#loud.squeal += dt;
     if (whine > FAINT) this.#loud.whine += dt;
     if (!this.#tooted && this.far > TOOTS) {
       this.#tooted = true;
-      if (this.#sounds === 'quiet') this.#heard.toot(this.at);
+      if (this.#sounds === 'quiet') {
+        this.#thanked = true;
+        this.#heard.toot(this.at);
+      }
     }
     if (this.far > TOLD) this.told = this.#sounds;
   }

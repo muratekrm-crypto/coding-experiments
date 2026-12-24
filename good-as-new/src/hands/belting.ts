@@ -13,6 +13,7 @@ import type { Round } from './belt.ts';
 import type { Bolt } from './bolts.ts';
 import { Wobble, clamp, soft } from './ease.ts';
 import { BELT, HAND, HELD } from './feel.ts';
+import { Finding } from './finding.ts';
 import { FINGER, PINCH, STRAP, TIP } from './holds.ts';
 import type { Goal, Job } from './job.ts';
 import type { CarMachine } from './machine.ts';
@@ -118,6 +119,8 @@ export class Belting {
     return 1.5 * this.machine.part('belt').wear;
   }
 
+  /** The engine runs, and the belt with it, right beside the lower bolt. */
+  runs = false;
   /** Where the alternator stands, in turns of the lever. Two loose bolts hold it wherever it is left, a loose one alone doesn't. */
   get adjust(): number {
     if (this.lever !== null) return this.lever;
@@ -435,6 +438,7 @@ class Lever implements Job {
     this.#pulled = true;
     if (!this.#held) {
       this.leave();
+      if (this.#refused) work.then(new Finding(work, this.#holding, ({ spot: { id } }) => this.#all.runs && id === 'alt_pivot'));
       return false;
     }
     if (this.#holding.length > 0) {

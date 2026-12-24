@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, hex, ink, INKS, mix, stock, STOCKS, tapeOf, TAPES } from '../../src/ui/look/colours.ts';
 import type { Ink, Stock } from '../../src/ui/look/colours.ts';
+import { inNotes } from '../../src/ui/look/money.ts';
 import { drops, lands, leaves, LONGEST, Motion, steady } from '../../src/ui/motion.ts';
 
 const root = new URL('../..', import.meta.url).pathname;
@@ -76,4 +77,32 @@ test('letters and style weigh less than half of what the interface may, and ever
     assert.ok(credits.includes(name.replace(/-\d+$/, '')), `${name} is in the credits`);
     assert.ok(fonts.some((other) => other.endsWith('.txt') && other.includes(name.replace(/-\d+$/, ''))), `${name} has its licence beside it`);
   }
+});
+
+test('what somebody doesn’t want to wait for is there at once, with everything that comes of it', () => {
+  const motion = new Motion();
+  const [one, other] = [{}, {}];
+  const seen: Record<string, number> = {};
+  const ended: string[] = [];
+  motion.run(one, 'line', 5000, steady, (t) => { seen.line = t; }, () => {
+    ended.push('line');
+    motion.run(one, 'scrap', 180, steady, (t) => { seen.scrap = t; }, () => ended.push('scrap'));
+  });
+  motion.run(other, 'line', 5000, steady, (t) => { seen.other = t; });
+  motion.frame(0.1);
+  motion.finish(one);
+  assert.equal(seen.line, 1);
+  assert.deepEqual(ended[0], 'line');
+  assert.ok(seen.other! < 0.1, 'everything else goes on as it did');
+  motion.frame(0.2);
+  assert.deepEqual(ended, ['line', 'scrap']);
+});
+
+test('a sum is paid in notes people have in their pockets, and in as few as make it up', () => {
+  for (let sum = 5; sum <= 400; sum += 5) {
+    const notes = inNotes(sum);
+    assert.equal(notes.reduce((all, { worth }) => all + worth, 0), sum);
+    assert.ok(notes.filter(({ worth }) => worth < 50).length <= 4, `${sum}: ${notes.map(({ worth }) => worth).join(' ')}`);
+  }
+  assert.deepEqual(inNotes(0), []);
 });

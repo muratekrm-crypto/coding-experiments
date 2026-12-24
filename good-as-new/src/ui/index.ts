@@ -154,6 +154,7 @@ export class Ui {
     this.#title?.draw();
     this.#pause?.draw();
     this.#farewell?.draw();
+    this.#farewell?.frame(dt);
     this.#cursor.show(this.desk.finger.own);
   }
 
@@ -314,7 +315,7 @@ export class Ui {
     this.#cover();
   }
 
-  /** The shutter comes down behind a car that has been given back. `next` and `enough` find it still down, and `parted` lifts it. */
+  /** The shutter comes down behind a car that has been given back. Whoever asks for it tells the screen how it goes, and in the end how it went. `next` and `enough` find it still down, and `parted` lifts it. */
   farewell(options: FarewellOptions): FarewellScreen | null {
     if (this.covered || !this.#playing) return null;
     this.notices.take('give');

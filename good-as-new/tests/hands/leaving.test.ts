@@ -1,8 +1,9 @@
-/** The way home tells what was given back. */
+/** The way home tells what was given back, and what hasn't been mended comes back as it is. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { loadGame, runFor, signals } from '../../src/sim/index.ts';
 import type { Game } from '../../src/sim/index.ts';
-import { CAR, callerOf, contentFor, newGame } from '../../src/world/scenes/onebolt/car.ts';
+import { CAR, callerOf, contentFor, minutesTo, newGame, nextOne, sameOne } from '../../src/world/scenes/onebolt/car.ts';
 import { Leaving } from '../../src/world/scenes/onebolt/leaving.ts';
 import type { Farewell } from '../../src/world/scenes/onebolt/leaving.ts';
 
@@ -72,6 +73,17 @@ describe('the way home', () => {
     assert.equal(told, 'still');
     assert.ok(ends < 14, `gave up after ${ends}`);
   });
+  test('whoever can’t wait hears the same', () => {
+    for (const [nth, before] of [[0, both(tension(1), bolts(1))], [0, () => {}], [1, () => {}], [2, () => {}]] as const) {
+      const game = newGame(nth);
+      before(game);
+      const car = new Leaving(contentFor(nth), game.save(), { carDoor: { shut: () => {} }, toot: () => {} });
+      let far = 0;
+      car.hurry(() => { far = car.going.far; });
+      assert.equal(car.told, home(nth, before).told);
+      assert.ok(far > 30, `and somebody has drawn it all the way: ${far}`);
+    }
+  });
   test('what stands in the shop stays there', () => {
     const game = newGame(2);
     const before = game.save();
@@ -79,5 +91,79 @@ describe('the way home', () => {
     for (let i = 0; i < 900; i++) car.step(1 / 60);
     assert.equal(game.save(), before);
     assert.equal(callerOf(2).trouble, 'loose');
+  });
+});
+
+describe('back within the hour', () => {
+  /** Drives it home, and has it brought back `minutes` later. */
+  const back = (nth: number, before: (game: Game) => void, runs = true, minutes = 40) => {
+    const game = newGame(nth);
+    before(game);
+    game.tick(0.1);
+    const leaves = game.state.clock.minute;
+    const car = new Leaving(contentFor(nth), game.save(), { carDoor: { shut: () => {} }, toot: () => {} });
+    car.hurry(() => {});
+    const again = car.comeBack(minutes, runs);
+    return { car, game: again, passed: again.state.clock.minute - leaves, state: again.state.cars[CAR]!, now: () => signals(runFor(again.state.cars[CAR]!, again.content)) };
+  };
+  const loudest = (game: Game, kind: string, seconds = 1): number => {
+    let most = 0;
+    for (let t = 0; t < seconds; t += 1 / 60) {
+      game.tick(1 / 60);
+      for (const { kind: is, at, loud } of signals(runFor(game.state.cars[CAR]!, game.content)).noises) if (is === kind && at === 'belt') most = Math.max(most, loud);
+    }
+    return most;
+  };
+
+  test('it stands in the shop with the brake on, and screams', () => {
+    const { car, game, state, passed, now } = back(0, () => {});
+    assert.ok(car.returns && car.told === 'squeals');
+    assert.ok(now().rpm > 500, 'the engine runs');
+    assert.deepEqual([state.live.road, Math.abs(state.live.speed) < 0.05, state.live.controls.gear, state.live.controls.handbrake], [null, true, 0, true]);
+    assert.ok(passed >= 40 && passed < 41, `${passed} minutes later`);
+    assert.ok(loudest(game, 'squeal') > 0.12, 'anybody hears why it is here');
+  });
+  test('too tight, and it sings', () => {
+    const { car, game } = back(1, () => {});
+    assert.ok(car.returns);
+    assert.ok(loudest(game, 'whine') > 0.05);
+  });
+  test('a nut that held nothing has let go on the road: it is worse than when it left', () => {
+    const { state } = back(0, both(tension(1), bolts(0.2)));
+    const { adjust } = state.parts['alternator']!;
+    assert.ok(adjust - 1.5 * state.parts['belt']!.wear < 0.6, `the belt hangs: ${adjust}`);
+  });
+  test('it can be mended now, and then it stays away', () => {
+    const { game } = back(0, () => {});
+    both(tension(1), bolts(1))(game);
+    game.tick(0.5);
+    const car = new Leaving(contentFor(0), game.save(), { carDoor: { shut: () => {} }, toot: () => {} });
+    car.hurry(() => {});
+    assert.deepEqual([car.told, car.returns], ['quiet', false]);
+  });
+  test('without a belt, without a bolt, and with an empty battery', () => {
+    const belt = back(0, (game) => { game.state.cars[CAR]!.parts['belt']!.fitted = false; });
+    assert.deepEqual([belt.car.returns, belt.state.parts['belt']!.fitted, belt.now().rpm < 20], [true, false, true]);
+    const bolt = back(0, both(tension(1), bolts(1), (game) => { game.state.cars[CAR]!.bolts['alt_arm']!.turn = 0; }));
+    assert.deepEqual([bolt.car.returns, bolt.state.bolts['alt_arm']!.turn], [true, 0]);
+    const still = back(0, (game) => { Object.assign(game.state.cars[CAR]!.battery, { charge: 0, health: 0.2 }); });
+    assert.equal(still.car.returns, true);
+    still.game.dispatch({ type: 'car.wish', car: CAR, by: 'you', wish: 'start' });
+    for (let t = 0; t < 6; t += 1 / 60) still.game.tick(1 / 60);
+    assert.ok(still.now().rpm > 420, 'somebody has lent it a charged one: it starts');
+  });
+  test('it can be saved and opened again', () => {
+    const { game } = back(2, () => {});
+    assert.equal(loadGame(contentFor(2), game.save()).save(), game.save());
+  });
+  test('nobody comes at noon, and nobody comes back before he has gone', () => {
+    for (let nth = 0; nth < 40; nth++) {
+      for (const left of [{ day: 3, minute: 500 }, { day: 3, minute: 655 }, { day: 3, minute: 689 }]) {
+        for (const comes of [nextOne(nth, left), sameOne(nth, 0, left), sameOne(nth, 5, left)]) {
+          assert.ok(minutesTo(comes, left) >= 20, JSON.stringify([left, comes]));
+          assert.ok(comes.minute >= 480 && comes.minute <= 690 && comes.day - left.day <= 1);
+        }
+      }
+    }
   });
 });

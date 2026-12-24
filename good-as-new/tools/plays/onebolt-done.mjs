@@ -86,7 +86,18 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   await step(0.3);
   expect((await state()).radio === null, 'and then it is off');
 
-  // ---- Before anybody has touched the car, a click on the open bonnet leans in, and nobody can pull it down ----
+  // ---- Before anybody has touched the car, a click on the open bonnet leans in, and only its edge pulls it down ----
+  await go('edge', 0.4);
+  await press();
+  await go([at[0], at[1] + 120], 0.35);
+  await release();
+  await until('by its front edge anybody can pull it down', ({ shut }) => shut, 5);
+  await choose('Not yet');
+  await go('bonnet', 0.4);
+  await click();
+  await until('and a click lifts it', ({ bonnet }) => bonnet === 1, 5);
+  await step(0.6);
+  if ((await state()).dock !== null) await back();
   await go('bonnet', 0.4);
   await press();
   await go([at[0], at[1] + 120], 0.3);
@@ -190,6 +201,8 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   await until('one hears how it goes', ({ parting }) => parting !== null, 28);
   await step(2.4);
   expect((await state()).parting === 'quiet', `not a sound: ${(await state()).parting}`);
-  log(await page.locator('.farewell .line').textContent());
+  const { notes } = await state();
+  const spoilt = notes.some(({ what }) => what === 'strip');
+  log(await page.locator('.farewell .line').textContent(), spoilt ? 'with a thread that is gone' : '');
   await shot('6-gone');
 };

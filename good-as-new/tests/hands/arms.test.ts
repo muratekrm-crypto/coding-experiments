@@ -108,7 +108,8 @@ describe('two arms', { skip }, () => {
       r.moveTo((x + 1) * 640, (1 - y) * 360, 0.2);
       work.start(new Touch(work, whatIs(bay, r.player.pointer.ray())));
       me.until(() => work.limb.to === 'job touch', 1.5);
-      right(`a finger at ${x} ${y}`, Math.max(0.3, y + 0.1));
+      // Past the front panel it reaches in from above, so it comes in over the wing, but never from the ceiling.
+      right(`a finger at ${x} ${y}`, 0.6);
       r.step(0.5);
     }
   });

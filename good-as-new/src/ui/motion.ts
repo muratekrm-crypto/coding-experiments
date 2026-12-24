@@ -55,6 +55,15 @@ export class Motion {
     this.#tweens = this.#tweens.filter((tween) => tween.key !== key);
   }
 
+  /** As if its time had passed already. Whatever comes of that comes at once. */
+  finish(key: object): void {
+    for (const tween of this.#tweens.filter((one) => one.key === key)) {
+      this.#tweens = this.#tweens.filter((other) => other !== tween);
+      tween.step(tween.ease(1));
+      tween.done?.();
+    }
+  }
+
   frame(dt: number): void {
     for (const tween of [...this.#tweens]) {
       if (!this.#tweens.includes(tween)) continue;

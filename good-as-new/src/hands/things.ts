@@ -88,11 +88,18 @@ const FINE = 3.2;
 const STRIPES = [[0.6, 0.63], [0.675, 0.775]] as const;
 const HEM = { wide: 0.0032, high: 0.0017, round: 6 } as const;
 
+/** What a towel was before it came into the shop. */
+export interface Towel {
+  readonly cloth: ColourName;
+  readonly stripes: ColourName;
+}
+export const TOWEL: Towel = { cloth: 'rag_grey', stripes: 'rag_red' };
+
 /**
  * An old towel spread over the edge of the car. `ground` says how high what lies under it is; from one high place to the
  * next it is taut. Its threads follow it over every fold, a stripe ends where a thread does, and all round it has a hem.
  */
-export function clothShape(wide: number, deep: number, ground: (x: number, z: number) => number): BufferGeometry {
+export function clothShape(wide: number, deep: number, ground: (x: number, z: number) => number, { cloth, stripes }: Towel = TOWEL): BufferGeometry {
   const ends = STRIPES.flat();
   /** Across, with a line of points at both sides of every stripe. */
   const across = [...new Set([...Array.from({ length: 33 }, (_, i) => i / 32).filter((t) => ends.every((end) => Math.abs(end - t) > 0.012)), ...ends])].sort((a, b) => a - b);
@@ -205,21 +212,63 @@ export function clothShape(wide: number, deep: number, ground: (x: number, z: nu
   shape.setIndex(index);
   let n = 0;
   const out = dressed(shape, {
-    craft: 'weave', colour: 'rag_grey', grain: [1, 1],
+    craft: 'weave', colour: cloth, grain: [1, 1],
     // Grey from many hands, and black where the last ones were wiped.
     mask: (x, _, z) => [open[n++]!, 0, 0.22 + 0.2 * Math.sin(x * 41 + z * 27) ** 2, Math.max(0, 0.7 - Math.hypot(x + wide * 0.12, (z - 0.02) * 1.4) * 15)],
   });
   const mat = out.getAttribute('mat') as BufferAttribute;
-  for (let i = 0; i < mat.count; i++) if (red[i]) mat.setY(i, colourIndex('rag_red'));
+  for (let i = 0; i < mat.count; i++) if (red[i]) mat.setY(i, colourIndex(stripes));
   return out;
 }
 
 export function fleckShape(): BufferGeometry {
-  const shape = dressed(new IcosahedronGeometry(1, 0), { craft: 'rust', colour: 'rust', grain: [0.01, 0.01] });
+  const shape = dressed(new IcosahedronGeometry(1, 0), { craft: 'rust', colour: 'extra', grain: [0.01, 0.01] });
   // Dark where it was the skin of the iron, and light where it has broken.
   const mat = shape.getAttribute('mat') as BufferAttribute;
-  for (let i = 0; i < mat.count; i++) if (Math.floor(i / 3) % 3 === 0) mat.setY(i, colourIndex('rust_light'));
+  for (let i = 0; i < mat.count; i++) if (Math.floor(i / 3) % 3 === 0) mat.setY(i, colourIndex('trim'));
   return shape;
+}
+
+/**
+ * What a thread leaves behind when it goes: a curl of bare metal that has come up beside the head.
+ * It winds out along its own +y and gets wider as it goes.
+ */
+export function curlShape(): BufferGeometry {
+  const steps = 96;
+  const [turns, long, wide, thick] = [3.2, 0.02, 0.0031, 0.0005];
+  const [p, n, uv, index]: [number[], number[], number[], number[]] = [[], [], [], []];
+  const middle = (t: number) => {
+    const [angle, r] = [t * turns * Math.PI * 2, 0.0018 + 0.0036 * t];
+    return new Vector3(Math.cos(angle) * r + 0.004 * t * t, long * t ** 0.8, Math.sin(angle) * r);
+  };
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const at = middle(t);
+    const along = middle(Math.min(1, t + 0.004)).sub(middle(Math.max(0, t - 0.004))).normalize();
+    const out = new Vector3(at.x, 0, at.z).addScaledVector(along, -along.dot(new Vector3(at.x, 0, at.z))).normalize();
+    const across = along.clone().cross(out);
+    // It ends in a point, and begins in one.
+    const w = wide * Math.min(1, t * 9, (1 - t) * 7 + 0.08);
+    const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => at.clone().addScaledVector(across, (a! * w) / 2).addScaledVector(out, (b! * thick) / 2));
+    const sides = [across, out.clone().negate(), across.clone().negate(), out];
+    sides.forEach((side, k) => {
+      for (const corner of [corners[k]!, corners[(k + 1) % 4]!]) {
+        p.push(...corner.toArray());
+        n.push(...side.toArray());
+        uv.push(t, k / 4);
+      }
+      if (i === steps) return;
+      const [a, b] = [i * 8 + k * 2, (i + 1) * 8 + k * 2];
+      index.push(a, b, a + 1, a + 1, b, b + 1);
+    });
+  }
+  const shape = new BufferGeometry();
+  shape.setAttribute('position', new BufferAttribute(new Float32Array(p), 3));
+  shape.setAttribute('normal', new BufferAttribute(new Float32Array(n), 3));
+  shape.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+  shape.setIndex(index);
+  // Bare inside and out, nobody has touched it yet.
+  return dressed(shape, { craft: 'steel', colour: 'steel', grain: [0.05, 0.01], mask: () => [1, 0.9, 0, 0] });
 }
 
 /** The threaded end left standing in the engine when a nut has come off. */

@@ -12,6 +12,7 @@ const SABRI: Readonly<Record<Mood, string>> = {
   greets: 'Sabri looks up at you.',
   shows: 'Sabri looks at the car, looks at you, and turns something in the air with two fingers, twice.',
   shuts: 'Sabri looks at the car, looks at you, and moves a flat hand down through the air, twice.',
+  counts: 'Sabri clears his throat, looks at the car, and holds up two fingers. He shakes them a little, in case you count slowly.',
   weighs: 'Sabri looks at the car, looks at you, holds out a flat hand and tips it to one side and to the other.',
   refuses: 'Sabri holds a hand over his ear and shakes his head at you.',
   listens: 'Sabri has stopped moving and listens.',

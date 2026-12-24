@@ -289,15 +289,21 @@ textarea.typed::placeholder { color: var(--grey-dark); opacity: 1; }
   .pause .menu p { font-size: calc(72 * var(--u)); }
   .pause .menu .about { font-size: calc(42 * var(--u)); }
 }
-/* A car goes home: its number, the hour, and what one hears of it. */
-.farewell .left { position: absolute; left: 50%; margin-left: calc(-440 * var(--u)); top: calc(104 * var(--u)); display: flex; align-items: flex-end; gap: calc(34 * var(--u)); rotate: -1.1deg; }
+/* A car goes home: its number, the hour, what one hears of it, and what it was worth. */
+.farewell .left { position: absolute; left: 50%; margin-left: calc(-440 * var(--u)); top: calc(38 * var(--u)); display: flex; align-items: flex-end; gap: calc(30 * var(--u)); rotate: -1.1deg; }
 .farewell .plate { position: relative; width: calc(402 * var(--u)); height: calc(116 * var(--u)); }
 .farewell .plate-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .farewell .number { position: absolute; left: 0; right: 0; top: calc(20 * var(--u)); text-align: center; font-size: calc(72 * var(--u)); line-height: 1; white-space: nowrap; }
 .farewell .hour { font-size: calc(40 * var(--u)); line-height: 1; padding-bottom: calc(18 * var(--u)); white-space: nowrap; }
-.farewell .line { position: absolute; left: 50%; margin-left: calc(-436 * var(--u)); top: calc(268 * var(--u)); width: calc(900 * var(--u)); font-size: calc(44 * var(--u)); line-height: 1.12; rotate: .4deg; }
-.farewell .menu { left: 50%; margin-left: calc(-440 * var(--u)); top: calc(430 * var(--u)); }
-.farewell .menu p { font-size: calc(46 * var(--u)); padding-top: calc(9 * var(--u)); padding-bottom: calc(10 * var(--u)); }
+.farewell .road { position: absolute; left: 50%; margin-left: calc(-600 * var(--u)); top: calc(168 * var(--u)); rotate: -.2deg; }
+.farewell .line { position: absolute; left: 50%; margin-left: calc(-436 * var(--u)); top: calc(440 * var(--u)); width: calc(890 * var(--u)); font-size: calc(39 * var(--u)); line-height: 1.12; rotate: .3deg; }
+.farewell .wait { position: absolute; inset: 0; pointer-events: auto; }
+.farewell .menu { left: 50%; margin-left: calc(-440 * var(--u)); top: calc(548 * var(--u)); }
+.farewell .menu p { font-size: calc(43 * var(--u)); padding-top: calc(8 * var(--u)); padding-bottom: calc(9 * var(--u)); }
+.scrap { left: 50%; margin-left: calc(56 * var(--u)); top: calc(546 * var(--u)); width: calc(330 * var(--u)); }
+.scrap > .on { padding: calc(16 * var(--u)) calc(20 * var(--u)) calc(18 * var(--u)); }
+.scrap p { font: 400 calc(23 * var(--u)) / 1.16 'Marker', cursive; color: var(--carbon-blue); filter: url(#gan-pencil); }
+.cash { left: 50%; margin-left: calc(378 * var(--u)); top: calc(596 * var(--u)); width: calc(170 * var(--u)); height: calc(82 * var(--u)); }
 .gone { left: 50%; margin-left: calc(92 * var(--u)); top: calc(150 * var(--u)); width: calc(350 * var(--u)); transform-origin: 50% calc(-70 * var(--u)); }
 .gone > .on { padding: calc(38 * var(--u)) calc(20 * var(--u)) calc(30 * var(--u)); text-align: center; }
 .gone .big { font-size: calc(48 * var(--u)); line-height: 1; }

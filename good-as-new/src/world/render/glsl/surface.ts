@@ -49,7 +49,7 @@ struct Craft {
   vec2 rough; float coat, coatRough;
   float fuzz, bleed, streak, soak;
   float under, underTint, deep, flakes;
-  float mean, far;
+  float mean, far, close;
 };
 
 uniform mediump sampler2DArray uCraft;
@@ -69,7 +69,7 @@ Craft readCraft(int i) {
   vec4 e = texelFetch(uBook, ivec2(i, ${CRAFT_ROW + 4}), 0);
   vec4 f = texelFetch(uBook, ivec2(i, ${CRAFT_ROW + 5}), 0);
   vec4 g = texelFetch(uBook, ivec2(i, ${CRAFT_ROW + 6}), 0);
-  return Craft(a.x, a.y, a.z, a.w, b.rgb, b.a, c.rgb, c.a, d.xy, d.z, d.w, e.x, e.y, e.z, e.w, f.x, f.y, f.z, f.w, g.x, g.y);
+  return Craft(a.x, a.y, a.z, a.w, b.rgb, b.a, c.rgb, c.a, d.xy, d.z, d.w, e.x, e.y, e.z, e.w, f.x, f.y, f.z, f.w, g.x, g.y, g.z);
 }
 
 float dice(vec2 p) {
@@ -127,7 +127,7 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   #ifdef CLOSE_UP
     if (far < -0.4) {
       vec4 f = textureGrad(uCraft, vec3(at.yx * 3.7 + 0.31, c.layer), across.yx * c.scale * 3.7, upward.yx * c.scale * 3.7);
-      float near = smoothstep(-0.4, -2.0, far);
+      float near = smoothstep(-0.4, -2.0, far) * c.close;
       slope += (f.gr * 2.0 - 1.0) * 0.4 * near;
       tone += (f.a - 0.5) * 0.35 * near;
     }
@@ -229,7 +229,8 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   s.eye = eye;
   s.plain = plain;
   s.normal = n;
-  s.along = frame[1];
+  // A single hair has one spot of the picture for all of its width. Any way across will do then.
+  s.along = dot(frame[1], frame[1]) > 1e-6 ? frame[1] : normalize(cross(plain, abs(plain.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
   s.colour = max(colour, vec3(0.0));
   s.metal = clamp(metal, 0.0, 1.0);
   s.rough = clamp(rough - shine * 0.3 * (0.3 + rough), 0.04, 1.0);

@@ -107,6 +107,12 @@ export function onLid(ray: Ray): Vector3 | null {
   return ray.clone().applyMatrix4(TO_LID).intersectBox(LID, new Vector3())?.applyMatrix4(LID_AT) ?? null;
 }
 
+/** Its front edge, a hand wide: what one takes hold of a bonnet by to pull it down, whatever a click on it means. */
+export function onEdge(ray: Ray): boolean {
+  const at = onLid(ray);
+  return at !== null && at.applyMatrix4(TO_LID).z < LID.min.z + 0.13;
+}
+
 /** What somebody means who looks or clicks there. */
 export function meant(ray: Ray, sheet: Sheet = 'lean'): Meant | null {
   let best: { far: number; aim: Meant } | null = null;

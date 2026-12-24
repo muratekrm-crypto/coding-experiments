@@ -18,6 +18,8 @@ import { DEFAULT_SETTINGS, readSettings } from '../input/settings.ts';
 import type { ControlSettings } from '../input/settings.ts';
 import { testing } from '../test/api.ts';
 import { Ui } from '../ui/index.ts';
+import { hex } from '../ui/look/colours.ts';
+import type { FarewellScreen } from '../ui/screens/farewell.ts';
 import type { GameSettings } from '../ui/settings.ts';
 import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
@@ -103,11 +105,13 @@ export class App {
   /** How often each kind of farewell has been told: the next time there is another line for it. */
   readonly #farewells = new Map<Farewell, number>();
   /** The car that is on its way, as somebody hears it who has pulled the shutter down. */
-  #parting: { readonly says: (text: string) => void; told: boolean; tea: number } | null = null;
+  #parting: { readonly screen: FarewellScreen; hurried: boolean; told: boolean; tea: number } | null = null;
   /** Set by a script that has put the camera somewhere else. */
   watching = false;
   /** Nobody looks at these frames. Only a script says so. */
   unseen = false;
+  /** Draws a frame that somebody keeps a photo of. A script that has drawing switched off allows this one. */
+  keeps: (draw: () => void) => void = (draw) => draw();
 
   constructor(view: HTMLElement, papers: HTMLElement, loop: Loop) {
     // It mentions a lost context there, which the player is told on paper. What it warns of still gets through.
@@ -184,8 +188,10 @@ export class App {
       if (this.picture === null) return;
       const { stage, canvas } = this.picture;
       // What nobody looks at isn't drawn, but there is a photo on the folder all the same.
-      const drawn = !this.unseen || (this.#playing && this.#photo.due(dt));
-      if (drawn) stage.draw(dt);
+      const kept = this.#playing && this.#photo.due(dt);
+      const drawn = kept || !this.unseen;
+      if (kept) this.keeps(() => stage.draw(dt));
+      else if (drawn) stage.draw(dt);
       else stage.pass(dt);
       if (this.#playing) this.#photo.frame(dt, drawn ? canvas : null);
     });
@@ -386,21 +392,26 @@ export class App {
     }
   }
 
-  /** Down with the shutter, and off goes the car. The next one stands there when it goes up again. */
+  /** Down with the shutter, and off goes the car. The next one stands there when it goes up again, or the same one. */
   #give(): void {
     const { scene } = this.picture!;
-    const left = scene.hour;
+    const { nth, again, hour: left, caller: { plate, paint } } = scene;
     const after = async (goesOn: boolean): Promise<void> => {
       if (this.#parting === null) return;
       this.#parting = null;
-      this.#begin(scene.nth + 1, left);
+      if (scene.outcome!.back === null) scene.begin(nth + 1, left);
+      else scene.comesBack(goesOn);
+      scene.stand(undefined);
+      this.saves.begin();
       if (goesOn) {
+        // The picture may just be getting simpler: that is done behind this very shutter. Nobody sees the last car again.
+        while (this.picture!.stage.changing) await breath(30);
         this.#play();
         void this.ui.parted('goes on');
         scene.greet();
         return;
       }
-      // What is there tomorrow is the next car, and not the one that has just gone.
+      // What is there tomorrow is the next car, or the one that has come back, and not the one that has just gone.
       this.#photo.forget();
       await this.#photo.now();
       await this.saves.save('auto');
@@ -408,24 +419,32 @@ export class App {
       await this.ui.parted('ends');
     };
     const screen = this.ui.farewell({
-      plate: scene.caller.plate, out: hour(left.minute), next: () => void after(true), enough: () => void after(false),
+      plate, out: hour(left.minute), paint: hex(paint), seed: nth * 7 + again,
+      hurry: () => void (this.#parting!.hurried = true), next: () => void after(true), enough: () => void after(false),
     });
     if (screen === null) return;
     this.diary.note('given back');
     scene.leave();
-    this.#parting = { says: (text) => screen.says(text), told: false, tea: 0 };
+    this.#parting = { screen, hurried: false, told: false, tea: 0 };
   }
 
   #part(dt: number): void {
     const [parting, { scene }] = [this.#parting!, this.picture!];
-    const car = scene.away(dt);
-    if (car === null || car.told === null) return;
+    const car = scene.away(dt, (going) => parting.screen.moves(going), parting.hurried);
+    const { outcome } = scene;
+    if (car === null || outcome === null) return;
     if (!parting.told) {
       parting.told = true;
-      const [lines, before] = [FAREWELL.heard[car.told], this.#farewells.get(car.told) ?? 0];
-      this.#farewells.set(car.told, before + 1);
-      parting.says(lines[before % lines.length]!);
-      this.diary.note(`went ${car.told}`);
+      const { how, paid, words, back } = outcome;
+      const [lines, before] = [FAREWELL.heard[how], this.#farewells.get(how) ?? 0];
+      this.#farewells.set(how, before + 1);
+      if (how === 'bolt') parting.screen.stayed();
+      parting.screen.ends({
+        line: lines[before % lines.length]!,
+        ...(paid > 0 && { thanks: { paid, words } }),
+        ...(back !== null && { back: hour(back.minute) }),
+      });
+      this.diary.note(`went ${how}`);
     }
     // Whoever hears nothing any more hears that somebody pours a second glass.
     if (!car.gone || car.told !== 'quiet') return;
@@ -510,7 +529,8 @@ export class App {
     const { picture, ui } = this;
     if (picture === null) return;
     // Behind the title the morning goes on without anybody. A pause stops it, and nothing happens unseen.
-    if (picture.stage.changing) {
+    // A car that has been given back is on its way behind the shutter, whatever the picture is waiting for.
+    if (picture.stage.changing && this.#parting === null) {
       this.#hush(dt, ui.covered && !this.#playing ? 0.45 : 0);
       return;
     }
@@ -566,6 +586,6 @@ async function drawn(gl: WebGL2RenderingContext): Promise<void> {
 }
 
 /** Lets the browser show what is there, also in a tab nobody looks at. */
-const breath = (): Promise<void> => new Promise((done) => {
-  setTimeout(done, 0);
+const breath = (long = 0): Promise<void> => new Promise((done) => {
+  setTimeout(done, long);
 });

@@ -27,6 +27,11 @@ export function handles(app: App): void {
     app.unseen = !on;
     draw(on);
   };
+  app.keeps = (one) => {
+    draw(true);
+    one();
+    draw(!app.unseen);
+  };
   const picture = () => {
     if (app.picture === null) throw new Error('There is no picture right now');
     return app.picture;
@@ -65,7 +70,7 @@ export function handles(app: App): void {
         noises: signals.noises.filter(({ at }) => at === 'belt').map(({ kind, loud }) => ({ kind, loud })),
         verdict: ear.verdict, mood: sabri.mood, sounds: sabri.sounds, busy: hands.work.busy, task: hands.work.task, notes: hands.work.notes,
         slips: app.ui.notices.shown.map(({ text }) => text), at: { ...player.rig.walker.body }, yaw: player.rig.look.yaw, pitch: player.rig.look.pitch,
-        programs: app.picture.stage.renderer.info.programs?.length ?? 0,
+        programs: app.picture.stage.renderer.info.programs?.length ?? 0, changing: app.picture.stage.changing,
         wet: scene.game.state.cars['keklik']!.grime['belt']?.wet ?? 0,
         bonnet: scene.lid.sheet, shut: scene.shut, plate: scene.caller.plate, minute: scene.hour.minute, parting: scene.parting,
         waits: scene.waits, radio: scene.radio.onAir,

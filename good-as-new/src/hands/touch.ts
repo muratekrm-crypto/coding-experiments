@@ -27,7 +27,7 @@ const STUFF: Readonly<Partial<Record<CraftName, Stuff>>> = {
 const FORCE: Readonly<Partial<Record<Stuff, number>>> = { rubber: 0.5, cloth: 0.55, plastic: 0.34, wood: 0.3 };
 
 /** The way the back of a hand faces that stretches out a finger. */
-const BACK = new Vector3(-0.1, 0.8, 0.6);
+export const BACK = new Vector3(-0.1, 0.8, 0.6);
 /** Metres in front of a thing where the finger stops first. */
 const BEFORE = 0.035;
 /** Seconds for the ways there, and on it. */

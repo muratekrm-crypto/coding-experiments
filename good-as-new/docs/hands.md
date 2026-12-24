@@ -119,7 +119,7 @@ All numbers with their reasons are in `feel.ts`. Nothing is played from a record
 | under 0.8 | the ring moves on easily, the creak is low |
 | 1 | a tiny give, the engine settles back a hair, then the handle bends and nothing moves |
 | 1.1 to 1.4 | the bolt begins to move again *under* the load, the creak climbs, handle, hand and engine tremble. It takes a second at least and twice the way. **No pull goes further than 1.15 by itself, however long and hard it is:** what is beyond that takes another pull on a bolt that is tight already, and somebody who hangs on it for a second. The first strangers ruined a thread with one long pull and didn't know why |
-| 1.4 | it gives, all at once |
+| 1.4 | it gives, all at once. From then on it hangs crooked in its hole, stands three millimetres out, and a bright curl of metal sticks up beside it (`GONE`). One that is taken out and put back is whole again |
 
 **All of it can be seen without sound** (`SHOWS` in `feel.ts`, all of it in `#feel` of `work.ts`): the harder it gets, the higher shoulder and elbow come over the spanner. At 1 handle and hand stand still while the mouse goes on, two or three crumbs jump off the head, the knuckles are pale and the sleeve trembles. Past 1.1 the hand flushes, the spanner moves again and all of the arm goes after it.
 
@@ -146,6 +146,7 @@ loop.on('sim', (dt) => both.step(dt));                         // 1/60 s
 | undoes `alt_arm` and `alt_pivot` | they stay in while the belt pulls at them, and loose is enough to lever |
 | drags the alternator to the right, or left | levers it out, or lets it in, and an engine that runs meanwhile sounds like it (`car.lean`, up to 20 times a second). From a slack belt to a right one is about 50 pixels, in small steps |
 | leans on it while a bolt still holds it | it turns by a hair about that bolt: held by the lower one its top moves, held by the upper one its foot, by both hardly anything. Every bolt that holds creaks from its own place, its head gives with every jerk, and flakes of rust jump off it towards the eye, most of all from the seized one. After six tenths of a second the hand slips off, and takes hold again for a new pull (`HELD` in `feel.ts`) |
+| lets go of it after that | the hand goes on by itself to whatever still holds it, the upper bolt first, and feels each head over with one finger: it gives, creaks and sheds a few crumbs (`finding.ts`, `FINDS`). That is how somebody who has undone one of two learns of the other. Any press comes first. Beside a belt that runs the finger only points: set `belting.runs` |
 | puts a bolt back in | it is run in to where the alternator still moves, and stays there however far that press pulls. A pull of its own makes it fast |
 | does both up | the belt stays as it was set |
 | takes a bolt out altogether | the alternator falls back, and stays there |
@@ -157,6 +158,7 @@ loop.on('sim', (dt) => both.step(dt));                         // 1/60 s
 - **`Hands` brings its own bay and body** and puts them into the stage. Don't draw those two packs a second time.
 - **`CarMachine` calls `game.drain()`** whenever it turns something, so what it heard is in `machine.said`. Drain your own news before `hands.step`, or read them there.
 - **Bolts are read from the game once**, when `Hands` is made. The belt and the alternator are read all the time, so another `car.break` on the same car is seen at once. If the game itself moves a bolt, set `bolt.thread.turn` of that one in `hands.work.bolts`.
+- **Dish and cloth lie as somebody has put them down**, and nobody does that twice alike: `hands.bay.lay({ cloth: { x, z, turn, towel }, dish: { turn } })` for every car and every visit, before it is seen. What was wiped into the old cloth is gone with it. `frontOf(nth, again)` in `onebolt/car.ts` rolls it, with the bottle; the number on the tin plate under the bonnet (`numberParts` in `src/world/car/plate.ts`, node `type_plate_number` in the pack of the bay) belongs to the car and never changes.
 - **For scripts:** `hands.point('alt_arm')` is a place in the world for `hit`; `alt_arm+0.15` is fifteen centimetres further the way that undoes it, as the player sees it: that is what counts of a pull, however slanted the handle's way lies. `hands.work.notes` says what happened and when. `bench/hands.play.mjs` has the whole choreography to copy from.
 - `src/hands/model.ts` is a loader for skinned packs of its own, from before `src/world/render/model.ts` could do the same. One of the two can go.
 

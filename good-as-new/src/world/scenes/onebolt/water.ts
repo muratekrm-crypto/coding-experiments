@@ -19,6 +19,8 @@ import { Many } from '../../render/instances.ts';
 import type { Stage } from '../../render/stage.ts';
 
 const HOME = { x: 0.215, z: -1.79 } as const;
+/** So much is in it when it is full, from its foot up. */
+const FOOT = 0.0055;
 const TALL = 0.128;
 const WIDE = 0.026;
 const DEGREE = Math.PI / 180;
@@ -54,7 +56,8 @@ export class Water {
   readonly #player: Player;
   readonly #foley: Foley;
   readonly #rules: Splashes;
-  readonly #home: Vector3;
+  readonly #home = new Vector3();
+  readonly #inside: Mesh;
   readonly #way = new Carried();
   readonly #many: Many;
   readonly #drops: Drop[] = [];
@@ -74,15 +77,12 @@ export class Water {
       turned([[WIDE * 0.935, 0.0345], [WIDE * 0.945, 0.035], [WIDE * 0.945, 0.0495], [WIDE * 0.935, 0.0498]], { segments: 32, round: 0 }).of('paper', 'turquoise'),
     );
     const water = new Mesh(turned([[0, 0.0055], [WIDE * 0.9, 0.0075], [WIDE * 0.9, 0.061], [0, 0.0612]], { segments: 28 }).of('resin', 'cream').geometry(), materials.liquid({ murk: 0.5, stir: 0.05 }));
+    this.#inside = water;
     this.object.add(new Mesh(cap.geometry(), materials.set()), water, skin);
     this.object.name = 'water';
-    const top = 1.25;
-    const down = hands.bay.tris.cast(new Vector3(HOME.x, top, HOME.z), new Vector3(0, -1, 0), 0.6) ?? 0.4;
-    this.#home = new Vector3(HOME.x, top - down + TALL / 2, HOME.z);
     for (const mesh of this.object.children) mesh.position.y = -TALL / 2;
     stage.join(this.object);
-    this.#way.put(this.#home, new Quaternion());
-    this.#show();
+    this.stand({ aside: 0, full: 1 });
 
     const drop = dressed(new IcosahedronGeometry(1, 1), { craft: 'lens', colour: 'cream', shine: 250, grain: [0.01, 0.01] });
     this.#many = new Many(drop, materials.set(), DROPS, stage.book);
@@ -104,6 +104,17 @@ export class Water {
         return { at: this.object.position.clone() };
       },
     });
+  }
+
+  /** Somebody has put it down: so many metres to the right of where it usually stands, and so much is in it. */
+  stand({ aside, full }: { readonly aside: number; readonly full: number }): void {
+    const [x, top] = [HOME.x - aside, 1.25];
+    const down = this.#hands.bay.tris.cast(new Vector3(x, top, HOME.z), new Vector3(0, -1, 0), 0.6) ?? 0.4;
+    this.#home.set(x, top - down + TALL / 2, HOME.z);
+    this.#inside.scale.y = full;
+    this.#inside.position.y = FOOT * (1 - full) - TALL / 2;
+    this.#way.put(this.#home, new Quaternion());
+    this.#show();
   }
 
   under(ray: Ray): boolean {

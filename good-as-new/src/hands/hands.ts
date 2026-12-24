@@ -123,7 +123,7 @@ export class Hands {
   }
 
   #onCloth(at: Vector3, stuff: Found['stuff']): boolean {
-    const { x, z } = at.clone().sub(this.bay.cloth.position);
+    const { x, z } = this.bay.cloth.worldToLocal(at.clone());
     return stuff === 'cloth' && Math.abs(x) < CLOTH.wide / 2 && Math.abs(z) < CLOTH.deep / 2;
   }
 

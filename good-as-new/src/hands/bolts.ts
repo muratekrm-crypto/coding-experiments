@@ -7,7 +7,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { BoltPart, Spot } from './bay.ts';
 import { Loose, ballsOf } from './dish.ts';
 import type { Dish } from './dish.ts';
-import { GRAVITY, HAND, SPIN, TURN } from './feel.ts';
+import { GONE, GRAVITY, HAND, SPIN, TURN } from './feel.ts';
 import { Wobble, clamp, soft } from './ease.ts';
 import { Thread } from './thread.ts';
 
@@ -27,6 +27,8 @@ export class Bolt {
   /** Degrees its head gives way to somebody who leans on what it holds. */
   gives = 0;
   readonly #twitch = new Wobble();
+  /** From 0 to 1: how crooked it hangs in a thread that has gone. */
+  readonly #hangs = new Wobble();
   /** The dish has heard it once. */
   rang = false;
   #time = 0;
@@ -155,6 +157,7 @@ export class Bolt {
     this.seats = TURN.seated;
     [this.angle, this.drawn] = [0, 0];
     this.#grab.left = 0;
+    [this.#hangs.value, this.#hangs.velocity] = [stripped ? 1 : 0, 0];
     this.where = turn > 0 ? 'hole' : 'loose';
     if (turn > 0) return;
     loose.put(at, new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
@@ -208,6 +211,10 @@ export class Bolt {
   /** Puts what one sees where it is. `ring` is the frame of the spanner's ring, +y out. */
   place(dt: number, ring: { at: Vector3; turned: Quaternion }, base: Vector3): void {
     const { object, hole, head } = this.part;
+    if (!this.in) {
+      this.part.curl.visible = false;
+      [this.#hangs.value, this.#hangs.velocity] = [0, 0];
+    }
     if (this.where === 'loose') {
       this.loose.matrix(new Matrix4()).decompose(object.position, object.quaternion, new Vector3());
       object.position.add(base);
@@ -221,7 +228,12 @@ export class Bolt {
     }
     hole.updateWorldMatrix(true, false);
     const twitch = this.#twitch.step(dt, this.gives, 11, 0.2) * (Math.PI / 180);
-    new Matrix4().compose(new Vector3(0, this.drawn, 0), new Quaternion().setFromAxisAngle(UP, this.angle + twitch), one)
+    const gone = this.where === 'hole' && this.thread.stripped;
+    const hangs = this.#hangs.step(dt, gone ? 1 : 0, 5, 0.45);
+    this.part.curl.visible = gone;
+    this.part.curl.scale.setScalar(clamp(hangs, 0.01, 1));
+    const turned = new Quaternion().setFromAxisAngle(UP, this.angle + twitch).premultiply(new Quaternion().slerp(this.part.crooked, hangs));
+    new Matrix4().compose(new Vector3(0, this.drawn + GONE.out * hangs, 0), turned, one)
       .premultiply(hole.matrixWorld).decompose(object.position, object.quaternion, new Vector3());
     if (this.where === 'entering') this.#arrive(dt);
   }

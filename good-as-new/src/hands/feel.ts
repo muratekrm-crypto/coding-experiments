@@ -177,6 +177,24 @@ export const HELD = {
   gives: 5, crumbs: 8, bursts: 5, coarse: 1.8, seized: { gives: 6, crumbs: 16, bursts: 10, coarse: 2.4 },
 } as const;
 
+/** A bolt whose thread has gone. It hangs in its hole, and nobody takes it for a good one. */
+export const GONE = {
+  /** Degrees it leans, as long as it is no longer than `short`, and metres it stands out. */
+  leans: 15, short: 0.026, out: 0.0032,
+  /** Bright crumbs that jump out with it. */
+  crumbs: 16,
+} as const;
+
+/** A finger on each bolt that holds what wouldn't come (`finding.ts`). */
+export const FINDS = {
+  /** Seconds on each, how often it goes to and fro in that time, how near is there, and the longest it may be on its way. */
+  long: 0.62, turns: 2, near: 0.006, most: 0.8,
+  /** Metres above the head, to either side, and short of it where nobody puts a finger. And the degrees the head gives. */
+  above: 0.0015, goes: 0.0035, shy: 0.075, gives: 7,
+  /** Crumbs for each time to and fro, and how coarse. */
+  crumbs: 3, coarse: 1.8,
+} as const;
+
 export const BELT = {
   /** Where a finger meets the upper piece, from the pump to the alternator. */
   at: 0.52,

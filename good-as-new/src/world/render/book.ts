@@ -79,7 +79,7 @@ export class Book {
       this.#put(CRAFT_ROW + 3, column, ...c.rough, c.coat, c.coatRough);
       this.#put(CRAFT_ROW + 4, column, c.fuzz, c.bleed, c.streak, c.soak);
       this.#put(CRAFT_ROW + 5, column, craftIndex(under[0]), under[1] === null ? -1 : colourIndex(under[1]), c.deep, c.flakes);
-      this.#put(CRAFT_ROW + 6, column, mean, c.far, 0, 0);
+      this.#put(CRAFT_ROW + 6, column, mean, c.far, c.close, 0);
     });
   }
 

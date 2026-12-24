@@ -23,10 +23,11 @@ import { installTestApi, provide, whenReady } from '../test/api.ts';
 import { Ui } from '../ui/index.ts';
 import type { SavesLike } from '../ui/saving.ts';
 import { h } from '../ui/desk.ts';
+import { hex } from '../ui/look/colours.ts';
 import type { PaperSound } from '../ui/desk.ts';
 import type { Card } from '../ui/papers/verdict.ts';
 import { ComplaintsScreen } from '../ui/screens/complaints.ts';
-import { ASKING, SAVING, SETTINGS } from '../content/ui.ts';
+import { ASKING, FAREWELL, SAVING, SETTINGS } from '../content/ui.ts';
 import { ACTIONS, drawerWith, fakeSaves, JOBS, PRICES, QUESTIONS, SENTENCES, SPEECH } from './ui/fake.ts';
 import { drawShop, pictureFrom, THINGS } from './ui/world.ts';
 import { disk } from '../../tests/save/host.ts';
@@ -184,6 +185,7 @@ const pointed = (): string | null => {
 loop.on('view', (dt) => {
   if (tags) ui.tag.show(pointed(), pointer.at.x, pointer.at.y);
   if (card !== null && pointed() !== null) card.part(pointed());
+  leaves?.(dt);
   ui.frame(dt);
 });
 let tags = query.has('tags');
@@ -305,7 +307,45 @@ const SCENES: Record<string, () => unknown> = {
     await ui.title();
     pick(1);
   },
+  ...Object.fromEntries((['quiet', 'chirps', 'squeals', 'whines', 'belt', 'bolt', 'still'] as const).map((how, i) => [`farewell-${how}`, async () => {
+    await playing();
+    goHome(how, i);
+  }])),
 };
+
+/** A car drives home, in nobody's rules but in about the time it takes. */
+let leaves: ((dt: number) => void) | null = null;
+function goHome(how: keyof typeof FAREWELL.heard, nth: number): void {
+  let t = 0;
+  let quick = false;
+  const good = how === 'quiet' || how === 'chirps';
+  const screen = ui.farewell({
+    plate: ['91 KL 407', '82 FD 261', '91 TS 058'][nth % 3]!, out: '8:24', seed: nth, paint: hex((['cream', 'blue_pale', 'tomato', 'green_dark'] as const)[nth % 4]!), hurry: () => { quick = true; },
+    next: () => { happened.push('next'); void ui.parted('goes on'); }, enough: () => { happened.push('enough'); void ui.parted('ends'); },
+  })!;
+  const step = (dt: number): void => {
+    t += dt;
+    const gone = Math.max(0, t - 8.2);
+    const far = Math.min(95, how === 'still' ? 0 : 1.6 * gone * gone * (gone < 2.6 ? 1 : 0) + (gone >= 2.6 ? 10.8 + (gone - 2.6) * 8.4 : 0));
+    const runs = how !== 'still' && t > 2.4;
+    const loud = 0.45 + 0.25 * Math.sin(t * 1.7) + 0.12 * Math.sin(t * 5.1);
+    const way = t < 1.7 ? 'sits' : how === 'still' ? (t < 6 ? 'starts' : 'stands') : t < 3.3 ? 'starts' : t < 8.2 ? 'backs' : 'drives';
+    screen.moves({
+      way, back: Math.min(10.5, Math.max(0, t - 3.4) * 2.25), far, runs, lamp: how === 'belt' && runs, toots: how === 'quiet' && far > 21,
+      squeal: runs && (how === 'squeals' || (how === 'chirps' && far > 6 && far < 7.6)) ? loud : 0, whine: runs && how === 'whines' ? 0.32 : 0,
+    });
+    if (far < 34 && !(way === 'stands' && t > 6.4)) return;
+    leaves = null;
+    if (how === 'bolt') screen.stayed();
+    screen.ends({
+      line: FAREWELL.heard[how][0], ...(good ? { thanks: { paid: how === 'quiet' ? 50 : 40, words: long ? FAREWELL.thanks.later[0] : FAREWELL.thanks.first[nth]! } } : { back: '9:10' }),
+    });
+  };
+  leaves = (dt) => {
+    if (quick) while (leaves !== null) step(1 / 30);
+    else step(dt);
+  };
+}
 
 const line = (text: string) => h('p', { style: 'margin:0' }, text);
 const BOOK = [
@@ -319,13 +359,18 @@ const BOOK = [
   { name: 'Prices', pages: [{ write: () => {} }] },
 ];
 
-/** Starts a game in an empty drawer and stops it at once. */
-async function begin(trouble: Notice | null = null): Promise<void> {
+/** Starts a game in an empty drawer. */
+async function playing(): Promise<void> {
   drawer = EMPTY;
   await ui.title();
   pick(0);
   await new Promise((done) => setTimeout(done, 20));
   drawer = ALL;
+}
+
+/** The same, and stops it at once. */
+async function begin(trouble: Notice | null = null): Promise<void> {
+  await playing();
   if (!useReal) Object.assign(saves, { trouble });
   ui.pause();
 }

@@ -9,7 +9,7 @@
 import type { Craft, CraftTable } from '../render/craft.ts';
 
 const usual: Craft = {
-  picture: 'gloss', bump: 1, rough: [0.4, 0.6], metal: 0, low: [0.85, 0.85, 0.85], high: [1.1, 1.1, 1.1], far: 0.5, clouds: 0.12, hollow: 0,
+  picture: 'gloss', bump: 1, rough: [0.4, 0.6], metal: 0, low: [0.85, 0.85, 0.85], high: [1.1, 1.1, 1.1], far: 0.5, close: 1, clouds: 0.12, hollow: 0,
   coat: 0, coatRough: 0.1, fuzz: 0, bleed: 0, streak: 0, soak: 0.35, deep: 0, flakes: 0, under: null,
 };
 const craft = (numbers: Partial<Craft>): Craft => ({ ...usual, ...numbers });
@@ -48,9 +48,9 @@ export const CRAFTS: CraftTable = {
   felt: craft({ picture: 'felt', bump: 0.45, rough: [0.94, 1], low: [0.8, 0.79, 0.78], high: [1.2, 1.2, 1.2], far: 0.6, clouds: 0.07, hollow: 0.15, fuzz: 1, soak: 0.45, under: ['weave', 'felt_brown'] }),
   knit: craft({ picture: 'knit', bump: 0.7, rough: [0.94, 1], low: [0.34, 0.31, 0.3], high: [1.45, 1.45, 1.45], far: 0.8, clouds: 0.12, hollow: 0.55, fuzz: 1, soak: 0.45 }),
   weave: craft({ picture: 'weave', bump: 0.55, rough: [0.84, 0.98], low: [0.55, 0.55, 0.57], high: [1.3, 1.3, 1.27], far: 0.6, clouds: 0.18, hollow: 0.4, fuzz: 0.4, soak: 0.45, under: ['weave', 'rag_grey'] }),
-  hair: craft({ picture: 'yarn', bump: 0.6, rough: [0.72, 0.92], low: [0.42, 0.39, 0.38], high: [1.4, 1.39, 1.36], far: 0.8, clouds: 0.12, hollow: 0.5, fuzz: 0.9, streak: 0.3, soak: 0.4 }),
+  hair: craft({ picture: 'yarn', bump: 0.6, rough: [0.72, 0.92], low: [0.42, 0.39, 0.38], high: [1.4, 1.39, 1.36], far: 0.8, close: 0, clouds: 0.12, hollow: 0.5, fuzz: 0.9, streak: 0.3, soak: 0.4 }),
   rope: craft({ picture: 'rope', bump: 0.5, rough: [0.88, 1], low: [0.32, 0.29, 0.26], high: [1.45, 1.45, 1.43], far: 0.8, clouds: 0.18, hollow: 0.6, fuzz: 0.45, soak: 0.45 }),
-  clay: craft({ picture: 'clay', bump: 1, rough: [0.46, 0.64], low: [0.8, 0.68, 0.64], high: [1.12, 1.13, 1.13], far: 0.6, clouds: 0.16, hollow: 0.1, bleed: 1, soak: 0.1 }),
+  clay: craft({ picture: 'clay', bump: 1, rough: [0.46, 0.64], low: [0.8, 0.68, 0.64], high: [1.12, 1.13, 1.13], far: 0.6, close: 0, clouds: 0.16, hollow: 0.1, bleed: 1, soak: 0.1 }),
 
   // Things that are what they are, only far too coarse for their size.
   wood: craft({ picture: 'wood', bump: 0.9, rough: [0.55, 0.84], low: [0.42, 0.32, 0.24], high: [1.28, 1.3, 1.33], far: 0.6, clouds: 0.18, hollow: 0.1, streak: 0.15, soak: 0.4 }),

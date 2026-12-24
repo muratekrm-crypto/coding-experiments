@@ -12,6 +12,7 @@ import { drawing, drawn, strike } from '../look/strokes.ts';
 import { steady } from '../motion.ts';
 import { choosable, write } from './marks.ts';
 import type { Pen } from '../look/sheet.ts';
+import { engraved } from '../look/money.ts';
 
 export interface InTin {
   money: number;
@@ -69,17 +70,7 @@ function inside(pen: Pen, width: number, height: number, unit: number, money: nu
     pen.fillStyle = mix(colour, hex('paper'), 0.55);
     pen.fillRect(-62 * u, -30 * u, 124 * u, 60 * u);
     pen.shadowColor = 'transparent';
-    pen.strokeStyle = colour;
-    pen.lineWidth = 1.2 * u;
-    pen.strokeRect(-56 * u, -24 * u, 112 * u, 48 * u);
-    for (let r = 5; r < 20; r += 4) {
-      pen.beginPath();
-      pen.ellipse(26 * u, 0, r * 1.1 * u, r * u, 0, 0, Math.PI * 2);
-      pen.stroke();
-    }
-    pen.beginPath();
-    for (let x = -50; x < 0; x += 5) pen.lineTo(x * u, Math.sin(x * 0.7) * 9 * u);
-    pen.stroke();
+    engraved(pen, 124, 60, u, colour);
     pen.restore();
   }
   const coins = Math.min(19, 3 + Math.floor(money / 45));

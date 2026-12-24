@@ -186,31 +186,61 @@ export const ONCE = {
 /** Chalked on the inside of the shutter while a car drives off behind it. */
 export const FAREWELL = {
   out: (at: string): string => `out at ${at}`,
+  back: (at: string): string => `back at ${at}`,
+  /** For whoever has a screen reader. Everybody else simply clicks. */
+  hurry: 'Don’t wait for it',
   next: 'The next one',
+  /** The same car stands in front of the door again. */
+  again: 'It’s back',
   enough: 'That’s enough for today',
-  /** What one hears of it, and nothing one couldn't hear. The next time it is the next line. `quiet` leaves with two short ones on the horn. */
+  /** What one hears of it, and nothing one couldn't hear. The next time it is the next line. `quiet` leaves with two short ones on the horn, and everything after `chirps` comes back. */
   heard: {
     quiet: [
-      'Two toots at the corner. In this street that is a thank-you letter.',
-      'Not a squeak, and two toots at the corner. You won’t see it again before spring. That is the trouble with good work.',
-      'Nobody in the street looks up when it goes by. It toots twice all the same.',
+      'Not a sound, and then two toots at the corner. In this street that is applause.',
+      'Not a squeak. You won’t see it again before spring. That is the trouble with good work.',
+      'Nobody in the street looks up when it goes by. That is how you know.',
     ],
     chirps: [
       'One chirp when it pulls away. Let’s say it was a bird.',
       'It chirps at the corner, once. Sabri heard it. Nobody else will, before winter.',
     ],
     squeals: [
-      'You can hear it as far as the crossroads. It will be back.',
-      'It screams all the way up the hill, and the dogs join in, one after the other. It will be back.',
-      'Windows open. In a minute the whole street will know where it was mended.',
+      'You can hear it as far as the crossroads. You can hear it turn round there, too.',
+      'It screams all the way up the hill, and the dogs join in, one after the other. Then down the hill again.',
+      'Windows open. Now the whole street knows where it was mended, and here it comes again.',
     ],
     whines: [
-      'It sings all the way up the street. One day it will growl, and come back.',
-      'A thin, high song, as far as the corner and round it. Bearings sing like that before they go.',
+      'It sings all the way up the street, and round the corner, and back.',
+      'A thin, high song, as far as the crossroads. There it turns round.',
     ],
-    belt: ['The red lamp went with it. It will come back on a rope.'],
-    bolt: ['Something of it is still in your dish. It will be back for that.'],
-    still: ['It doesn’t start. Three men push it out into the street.'],
+    belt: ['The red lamp went with it. It comes back on a rope.'],
+    bolt: ['Something of it is still in your dish. It is coming back for that.'],
+    still: ['It doesn’t start. Three men push it out into the street, have a think, and push it in again.'],
+  },
+  /** On a scrap of paper from the car, pushed under the shutter with the money. The first ones each know what was wrong with theirs. */
+  thanks: {
+    first: [
+      'Twice round the block, to be sure. Nothing. I could hear the indicator. I never knew it made a noise.',
+      'My daughter asks who turned the music off. I told her. She says thank you as well.',
+      'The last man told me it was done, too. This time it is.',
+      'The dog didn’t get up when I came home. He goes by the noise.',
+    ],
+    later: [
+      'At home they put the tea on when they hear me at the bridge. There was no tea. Thank you, I suppose.',
+      'My neighbour wants to know what I have done to it. I said nothing. I said who.',
+      'I have been singing for a year, so as not to hear it. It turns out I can’t sing.',
+      'I drove past my own house. I was listening.',
+    ],
+    /** It chirped, once. */
+    chirps: [
+      'It chirped once. I said good morning.',
+      'One chirp at the corner. For that price it may.',
+    ],
+    /** Somebody has done up a nut until its thread gave way. */
+    spoilt: 'One of the nuts goes round and round and never arrives. I know people like that. Twenty less.',
+    /** It has been back in between: once, or more than once. */
+    again: 'Now it’s quiet. Less ten for the petrol of coming twice.',
+    often: 'I told them at home where I have been all morning. They don’t believe me either.',
   },
 } as const;
 

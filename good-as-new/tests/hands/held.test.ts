@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { Quaternion } from 'three';
+import { TIP } from '../../src/hands/holds.ts';
 import { missing, rig } from './rig.ts';
 
 const skip = missing.length > 0 ? `no packs: ${missing.join(', ')}` : false;
@@ -70,7 +71,17 @@ describe('a held alternator says what holds it', { skip }, () => {
       r.step(1);
       assert.ok(work.limb.carried.left < 0.01 && work.notes.filter(({ what }) => what === 'slipped').length === 1, 'and it takes hold again, and waits for another pull');
       r.browser.up();
-      r.step(1.5);
+      // And then the hand goes to what holds it, one after the other, without anybody asking for it.
+      const fingers = Object.fromEntries(both.map(({ spot: { id } }) => [id, 1]));
+      let turns = 0;
+      for (let i = 0; i < 2.6 / FRAME; i++) {
+        r.frame();
+        for (const bolt of both) if (work.limb.to === `job find ${bolt.spot.id}`) fingers[bolt.spot.id] = Math.min(fingers[bolt.spot.id]!, TIP.clone().applyQuaternion(work.limb.carried.turned).add(work.limb.carried.at).distanceTo(bolt.ring(0)));
+        turns = Math.max(turns, ...turned().map(([, degrees]) => degrees));
+      }
+      assert.deepEqual(work.notes.filter(({ what }) => what === 'found').map(({ on }) => on), holding, 'the upper one first, and none that is loose');
+      for (const id of holding) assert.ok(fingers[id]! < 0.02, `a finger on ${id}: ${fingers[id]}`);
+      assert.ok(turns > 3 && turns < 12, `and its head gives a little: ${turns}`);
 
       for (const id of ['alt_arm', 'alt_pivot'] as const) {
         const heard = loads[id]!;
@@ -82,7 +93,7 @@ describe('a held alternator says what holds it', { skip }, () => {
         }
         assert.ok(heard.length > 30 && heard.at(-1)! > 0.8 && heard[0]! < 0.3, `${id} creaks, and more with the pull: ${heard[0]} to ${heard.at(-1)}`);
         for (let i = 1; i < heard.length; i++) assert.ok(heard[i]! >= heard[i - 1]! - 1e-6);
-        assert.ok(crumbs[id]! >= (id === 'alt_pivot' ? 40 : 20) && crumbs[id]! < 90, `${crumbs[id]} crumbs from ${id}`);
+        assert.ok(crumbs[id]! >= (id === 'alt_pivot' ? 40 : 20) && crumbs[id]! < 110, `${crumbs[id]} crumbs from ${id}`);
         assert.ok(most[id] > 3 && most[id] < 10, `the head of ${id} gives by ${most[id]} degrees`);
       }
       if (holding.length === 2) assert.ok(crumbs['alt_pivot']! > crumbs['alt_arm']! * 1.5, 'the one that has rusted in most of all');

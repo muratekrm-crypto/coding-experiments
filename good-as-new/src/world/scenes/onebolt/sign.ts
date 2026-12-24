@@ -1,7 +1,8 @@
 /**
  * What an old man says with one hand. No pose of the pack can do any of it, so the hand is brought up
  * by its bones, on top of whatever the poses do: a key that is turned in the air, a flat hand that
- * shuts a lid or tips from side to side, and the same hand on an ear when something screams.
+ * shuts a lid or tips from side to side, the same hand on an ear when something screams, and two
+ * fingers for somebody who has found one of two.
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Object3D } from 'three';
@@ -11,11 +12,14 @@ import type { Model } from '../../render/model.ts';
 type P3 = readonly [number, number, number];
 /** How much further each finger is bent than on the knee, joint by joint, from the index finger to the little one. */
 type Fingers = readonly (readonly [number, number, number])[];
+type Thumb = readonly (readonly [bent: number, across: number])[];
 
 interface Shape {
   /** Where the first knuckle of the index finger comes to, in his own space. */
   readonly at: P3;
   readonly fingers: Fingers;
+  /** The same for the thumb: how far each of its joints bends, and how far it goes across the palm. */
+  readonly thumb?: Thumb;
   /** Where the fingers point and where the palm looks, in his own space. Left out: as on the knee. */
   readonly way?: P3;
   readonly palm?: P3;
@@ -29,15 +33,18 @@ const SHAPES = {
   /** A fist round something flat, with the thumb on it. */
   key: { at: AIR, fingers: [[1.05, 1.1, 0.5], [1.2, 1.2, 0.6], [1.3, 1.2, 0.6], [1.3, 1.2, 0.6]] },
   flat: { at: [-0.27, 1.12, -0.4], fingers: [[-0.22, -0.2, -0.1], [-0.22, -0.25, -0.15], [-0.22, -0.2, -0.15], [-0.2, -0.1, -0.1]], way: [0.1, 0.16, -1], palm: [0, -1, -0.16] },
+  /** Two, and not three: the thumb lies over the ring finger. */
+  two: { at: [-0.3, 1.1, -0.36], fingers: [[-0.2, -0.22, -0.12], [-0.2, -0.22, -0.12], [1.35, 1.3, 0.7], [1.35, 1.3, 0.7]], thumb: [[0.52, -0.38], [0.16, -0.85], [1.04, -0.75]], way: [-0.08, 1, -0.1], palm: [0.35, 0.1, -1] },
   ear: { at: [-0.112, 1.075, -0.105], fingers: [[-0.05, 0.1, 0.1], [-0.05, 0.1, 0.1], [0, 0.1, 0.1], [0.05, 0.15, 0.1]], way: [0.22, 1, 0.12], palm: [1, -0.2, 0.1] },
 } as const satisfies Readonly<Record<string, Shape>>;
 
 export type ShapeName = keyof typeof SHAPES;
-/** The three hands and how far down the flat one is go from 0 to 1. `twist` turns the key, `rock` tips the flat hand, `head` goes towards the car and `nod` down, in radians. */
+/** The four hands and how far down the flat one is go from 0 to 1. `twist` turns the key, `rock` tips the flat hand and the two fingers, `head` goes towards the car and `nod` down, in radians. */
 export type Part = ShapeName | 'down' | 'twist' | 'rock' | 'head' | 'nod';
 
 const ALONG = new Vector3(0, 1, 0);
 const ACROSS = new Vector3(1, 0, 0);
+const OVER = new Vector3(0, 0, 1);
 const NAMES = ['index', 'middle', 'ring', 'little'] as const;
 const SHAPE_NAMES = Object.keys(SHAPES) as ShapeName[];
 
@@ -57,6 +64,7 @@ export class Sign {
   readonly #hand: Object3D;
   readonly #head: Object3D;
   readonly #fingers: readonly (readonly Object3D[])[];
+  readonly #thumb: readonly Object3D[];
   /** From the hand on the knee to the hand of each shape, in his own space. */
   readonly #turns: Readonly<Record<ShapeName, Quaternion>>;
   readonly #going: Record<Part, { from: number; to: number; since: number; over: number; now: number }>;
@@ -68,15 +76,16 @@ export class Sign {
     this.#reach = new Reach(model, 'l', 'bone:index1_l');
     [this.#hand, this.#head] = [model.find('bone:hand_l'), model.find('bone:head')];
     this.#fingers = NAMES.map((name) => [1, 2, 3].map((joint) => model.find(`bone:${name}${joint}_l`)));
+    this.#thumb = [1, 2, 3].map((joint) => model.find(`bone:thumb${joint}_l`));
     model.updateWorldMatrix(true, true);
     const own = (object: Object3D): Vector3 => model.worldToLocal(object.getWorldPosition(new Vector3()));
     const [wrist, first, last] = [own(this.#hand), own(this.#fingers[0]![0]!), own(this.#fingers[3]![0]!)];
     const lies = [first.clone().add(last).multiplyScalar(0.5).sub(wrist), new Vector3(0, -1, 0)] as const;
     const turn = ({ way, palm }: Shape): Quaternion =>
       (way === undefined || palm === undefined ? new Quaternion() : between(lies, [new Vector3(...way), new Vector3(...palm)]));
-    this.#turns = { key: turn(SHAPES.key), flat: turn(SHAPES.flat), ear: turn(SHAPES.ear) };
+    this.#turns = { key: turn(SHAPES.key), flat: turn(SHAPES.flat), two: turn(SHAPES.two), ear: turn(SHAPES.ear) };
     const still = () => ({ from: 0, to: 0, since: 0, over: 1, now: 0 });
-    this.#going = { key: still(), flat: still(), ear: still(), down: still(), twist: still(), rock: still(), head: still(), nod: still() };
+    this.#going = { key: still(), flat: still(), two: still(), ear: still(), down: still(), twist: still(), rock: still(), head: still(), nod: still() };
   }
 
   cue(part: Part, to: number, over: number): void {
@@ -138,7 +147,12 @@ export class Sign {
       const bent = SHAPE_NAMES.reduce((sum, name) => sum + SHAPES[name].fingers[i]![k]! * going[name].now, 0) / all;
       this.#turn(bone, ACROSS, bent * Math.min(1, much * 1.6));
     }));
-    this.#turn(this.#hand, ALONG, (going.twist.now * going.key.now + going.rock.now * going.flat.now) / all);
+    this.#thumb.forEach((bone, k) => {
+      const of = (way: 0 | 1): number => SHAPE_NAMES.reduce((sum, name) => sum + ((SHAPES[name] as Shape).thumb?.[k]?.[way] ?? 0) * going[name].now, 0) / all;
+      this.#turn(bone, OVER, of(1) * much);
+      this.#turn(bone, ACROSS, of(0) * much);
+    });
+    this.#turn(this.#hand, ALONG, (going.twist.now * going.key.now + going.rock.now * (going.flat.now + going.two.now)) / all);
   }
 
   #keep(bone: Object3D): void {

@@ -35,13 +35,11 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | A strict critic at the first build (24 December): the dashboard is cheaper than everything round it, gauges without numbers, a bare footwell, and bits of light where the old dashboard meets the new body | 1.05 |
 | The same critic: water falls as white pellets instead of a stream | 1.18 |
 | The same critic: headlamps are on and light nothing, not even the wall in front of them | 1.13 |
-| The same critic: rag and dish in the bay do nothing when one takes them; reaching for the dish breaks the arm; the sleeve ends at the bolt on the front panel | 1.08 |
 | The same critic: the knit of a jumper is so coarse that it looks like basketwork; the red hose and the rim of a wheel show their corners close up | 1.11, 1.07 |
-| `CLOSE_UP` in `src/world/render/glsl/surface.ts` draws fine tool lines across a face one talks to | 1.11, with the lead |
 | Hayri's left brow, raised all the way, may show a tiny speck of skin | 1.11 |
 | The mist before the door (`MIST` in `src/world/scenes/onebolt.ts`) is there because the fronts across are simple; take it out with the real street | 1.14 |
-| On `low` the first build draws up to 612,000 triangles, 350,000 are allowed | 1.13, 1.30 |
-| The second strict critic (24 December): every car has the same chassis number, the same rust spots, and the same rag, stain, dish and bottle in the same place. A second car of the same model has to have had another life | 1.17 (dirt and rust by seed), 2.21 (numbers and plates) |
+| On `low` the one-bolt build draws 396,000 to 489,000 triangles, 350,000 are allowed (`node tools/budget.mjs onebolt --quality low`; it counted nothing at all until 0.18, whatever it said before) | 1.13, 1.30 |
+| The second strict critic (24 December): every car has the same rust spots. A second car of the same model has to have had another life. (Number, rag, dish and bottle have been their own since 0.18.) | 1.17 (dirt and rust by seed) |
 | The same critic: the steering wheel is lumpy and its hub is angular | 1.05 |
 | The same critic: the mallet on the board can't be taken, though the radio next to it plays | 1.09 |
 | The same critic: an engine screams for a minute and the old man only looks. After half a minute with nobody at work he has to say something about it | 1.12, 1.30a |
@@ -50,3 +48,16 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The tarp over the car in the dark bay: the floor rule should take `solid` from `tarp-dark` and not the cloth itself | 1.13 |
 | Chips on `wood_painted` look like camouflage on something as large as a pegboard, `weave` is coarse on tarp and rag | the lead, in `src/world/looks/` |
 | After the first click in the shop has caught the mouse, the pointer is the middle of the picture, and what was clicked (the radio, say) lies beside it: turn the head there, softly | 1.30 |
+| The third strict critic (24 December): the hanging hose has corners; under parts that lie on the cloth there is no shade of contact | hose 1.07, shade 1.09 and 1.12 |
+| The same critic: the back of the shop is bare, the panes of the door are flat olive, the patches of brick look stuck on | 1.13, with the building of 1.02 |
+| The same critic: hammers, drawers, compressor and pit do nothing when one clicks them. What can be reached has to answer, if only with a sound | 1.09, 1.13 |
+| The same critic: the street is blank beige boxes | 1.14 |
+| The same critic: the forearm bends oddly at the lower bolt | the lead, when 1.16 has been through the grips |
+| The tiles of the old corner stood up to 9 mm clear of the plaster, and the sky shone through as a thin bright line, also in the paint of the car. `bead()` in `src/world/corner/set.ts` closes it. Look for the same in the new building, with a white sky behind it | 1.13 |
+| At noon the light by the door burns out a chin, a glass of tea, a white notebook | 1.13 |
+| All three people of 1.11 hardly touch the floor: no shade of contact under their shoes | 1.13 |
+| Taking hold of small bolts, one uses the whole hand; two fingers would do | 1.16 |
+| Things go back to the front panel on their own, without a hand | 1.16 |
+| `onebolt-slips` failed once in four runs on a machine at its limit: "goes with the tab within 15 real seconds" | the lead, if it happens again |
+| The chalk street behind the shutter (`src/ui/screens/farewell.ts`, `src/world/scenes/onebolt/leaving.ts`) was made for one bolt. It can stay as the way out for every car whose noise can be heard from the street | 1.30, 1.31 |
+| A thumb over the ring finger, and a palm that isn't black (`thumb` in `sign.ts`, `lit()` in `sabri.ts`): every sign with a hand needs the same look from where the player stands | 1.12 |

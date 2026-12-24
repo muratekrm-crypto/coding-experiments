@@ -666,7 +666,7 @@ def steering() -> Shape:
 def type_plate() -> Shape:
     tin = plate(rounded(rect(0.092, 0.046, 0), 0.004, 1), 0.0009, edge=0, wobble=0).material('sheet', 'aluminium')
     words = [printed('LODOS', 0.011, 'slab', 'sanayi_blue').move(-0.0155, 0.0012, -0.0125), printed('KEKLİK 1300', 0.0085).move(-0.008, 0.0012, 0.003),
-             printed('ŞASİ 004817', 0.0065).move(-0.0155, 0.0012, 0.0155)]
+             printed('ŞASİ', 0.0065).move(-0.0283, 0.0012, 0.0155)]
     pins = [lathe([(0.0024, 0.0008), (0.0018, 0.002), (0, 0.0024)], sides=6, wobble=0).material('steel', 'zinc').move(x, 0, z) for x in (-0.042, 0.042)
             for z in (-0.019, 0.019)]
     return join(tin, *words, *pins)
@@ -708,7 +708,10 @@ def wiring(pack: Pack) -> None:
     pack.add('loom', join(parts), parent='bay')
     pack.add('wiper_motor', wiper_motor(), pivot=(0.202, 0.838, BULKHEAD), parent='bay')
     pack.add('steering_box', steering(), pivot=(-0.300, 0.36, -1.055), parent='bay')
-    pack.add('type_plate', type_plate().turn(y=180).turn(z=-1.1).move(0.285, SLAM - 0.0012, -1.7735), parent='bay')
+    tin = pack.add('type_plate', None, turn=(0, 180, -1.1), at=(0.285, SLAM - 0.0012, -1.7735), parent='bay')
+    tin.add('type_plate_tin', type_plate())
+    # Every car has its own. The game sets it with the digits of `plates`, from this point to the right.
+    tin.add('type_plate_number', None, at=(-0.0187, 0.0012, 0.0155))
 
 
 def coil_poles() -> list:

@@ -56,6 +56,8 @@ await main(USAGE, async () => {
       // A fresh page each time, as a player with this quality has it.
       const session = await openPage(options, 'budget');
       await session.gan('quality', level);
+      // Nothing is drawn in the new quality until its programs are there, and nothing always fits.
+      await session.settled();
       for (const cam of view.cams?.length ? view.cams : [null]) {
         for (const light of view.lights?.length ? view.lights : [null]) {
           if (light !== null) await session.gan('light', light);
@@ -70,6 +72,7 @@ await main(USAGE, async () => {
             if (bad) over++;
             return `${title} ${amount} of ${limit.toLocaleString('en-US')}${bad ? ' OVER' : ''}`;
           });
+          if (look.calls === 0) throw new Error(`${name} ${level} ${cam ?? ''}: nothing was drawn, so nothing was measured`);
           console.log(`${[name, level, cam, light].filter((part) => part !== null).join(' ')}:  ${cells.join('  ')}`);
         }
       }

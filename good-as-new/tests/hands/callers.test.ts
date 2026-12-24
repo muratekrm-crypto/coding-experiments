@@ -6,9 +6,9 @@ import { town } from '../../src/content/town.ts';
 import { Model } from '../../src/hands/model.ts';
 import { runFor, signals } from '../../src/sim/index.ts';
 import type { Game } from '../../src/sim/index.ts';
-import { plateParts } from '../../src/world/car/plate.ts';
+import { numberParts, plateParts } from '../../src/world/car/plate.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
-import { CAR, callerOf, contentFor, newGame } from '../../src/world/scenes/onebolt/car.ts';
+import { CAR, callerOf, contentFor, frontOf, newGame } from '../../src/world/scenes/onebolt/car.ts';
 import { Listener } from '../../src/world/scenes/onebolt/listener.ts';
 
 const FRAME = 1 / 60;
@@ -103,4 +103,28 @@ describe('number plates', async () => {
       assert.deepEqual([...new Set(gaps)].sort((a, b) => a - b), [85, 240], words);
     }
   });
+
+  test('every car has a number of its own under its bonnet, and there is room for it on the tin', () => {
+    const numbers = Array.from({ length: 200 }, (_, nth) => callerOf(nth).number);
+    assert.equal(new Set(numbers).size, numbers.length);
+    for (const number of numbers) {
+      assert.match(number, /^0\d{5}$/);
+      const inks = numberParts(shape, number).map(({ geometry, matrix }) => geometry.boundingBox!.clone().applyMatrix4(matrix!));
+      assert.ok(inks.at(-1)!.max.x < 0.03, `${number} ends before the edge of the tin`);
+      for (const [i, { min }] of inks.entries()) if (i > 0) assert.ok(min.x > inks[i - 1]!.max.x, `${number}: no digit runs into the next`);
+    }
+  });
+});
+
+test('nobody puts rag, dish and bottle down twice alike, and what they are for doesn’t change', () => {
+  const visits = Array.from({ length: 24 }, (_, i) => frontOf(Math.floor(i / 2), i % 2));
+  for (const [i, { cloth, dish, bottle }] of visits.entries()) {
+    assert.ok(Math.abs(cloth.x) <= 0.015 && Math.abs(cloth.z) <= 0.004 && Math.abs(cloth.turn) < 0.18, 'the rag lies where parts are laid on it');
+    assert.ok(bottle.aside >= 0 && bottle.aside < 0.02 && bottle.full > 0.35 && bottle.full <= 1, 'there is water in the bottle, and it stands clear of the dish');
+    if (i === 0) continue;
+    const before = visits[i - 1]!;
+    assert.notDeepEqual(cloth.towel, before.cloth.towel);
+    assert.ok(Math.abs(cloth.turn - before.cloth.turn) + Math.abs(cloth.x - before.cloth.x) * 10 > 0.04, `visit ${i} looks like the one before`);
+    assert.notEqual(dish.turn, before.dish.turn);
+  }
 });

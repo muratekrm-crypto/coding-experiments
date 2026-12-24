@@ -21,7 +21,8 @@ import { Regions } from '../render/regions.ts';
 import type { Stage } from '../render/stage.ts';
 import { craftIndex } from '../render/vertex.ts';
 import { layMarks } from './marks.ts';
-import { block } from './shape.ts';
+import { all, block } from './shape.ts';
+import type { Shape } from './shape.ts';
 import { street } from './street.ts';
 
 export const ROOM = { left: -2.6, right: 2.9, back: -5.2, front: 5, wall: 0.28, top: 4 } as const;
@@ -71,6 +72,22 @@ function cleaned(part: PackPart): PackPart {
   const geometry = new BufferGeometry();
   for (const [name, attribute] of Object.entries(part.geometry.attributes)) geometry.setAttribute(name, attribute);
   return { ...part, geometry: geometry.setAttribute('mask', mask).setIndex(part.geometry.index) };
+}
+
+/**
+ * The bead between the tiles and the plaster above them. In the pack both end at the same height and
+ * no sharper than a trowel leaves them: up to nine millimetres of bright sky stood between the two,
+ * a thin line along the wall, and once more in everything polished.
+ */
+function bead(): BufferGeometry {
+  const [deep, low, high] = [0.05, 1.46, 1.511];
+  const [l, r, b, f] = [ROOM.left - 0.0038, ROOM.right + 0.0038, ROOM.back - 0.0038, ROOM.front + 0.0038];
+  const along = (x0: number, x1: number, z0: number, z1: number): Shape =>
+    block(x1 - x0, high - low, z1 - z0, { round: 0.002, bow: 0 }).at((x0 + x1) / 2, (low + high) / 2, (z0 + z1) / 2).of('plaster', 'grey_warm');
+  return all(
+    along(l - deep, l, b, f), along(r, r + deep, b, f), along(l, r, b - deep, b),
+    along(l, DOOR.left - 0.05, f, f + deep), along(DOOR.right + 0.05, r, f, f + deep),
+  ).geometry();
 }
 
 /** Plates behind the walls, over the roof and round the door. */
@@ -133,6 +150,7 @@ export async function buildSet(stage: Stage, { arrived }: SetOptions = {}): Prom
   put('room', mergeStill(lit.filter((part) => !isYard(part)).map(cleaned), book), light, 'room');
   put('yard', mergeStill(lit.filter(isYard), book), materials.set({ still: true }), 'street');
   put('street', street(), materials.set({ still: true }), 'street', { casts: false });
+  put('bead', bead(), materials.set({ still: true }), 'room', { casts: false });
   // The drain of the pack has no bottom: through its grid one would see the sky below.
   const sump = { levels: [{ error: 0, geometry: block(1.3, 0.05, 1.3, { round: 0, bow: 0 }).at(1.1, -0.16, -3.3).of('concrete', 'soot').geometry() }] };
   // What has its light in the map has to keep its shape. All else may be coarser where it is far away.
