@@ -43,6 +43,12 @@ export function occasionsOf(event: SimEvent, state: WorldState, rng: Rng): Utter
     };
   };
   const says = (id: number, occasion: Omit<Occasion, 'person' | 'kind'>, use: number, rest: Partial<Utterance> = {}): Utterance[] => [{ id, say: about(id, occasion), use, ...rest }];
+  /** Somebody's turn at the till: now and then with a word, and at our own we hum an answer. */
+  const stepsUp = (till: number, id: number, after: number): Utterance[] => {
+    const isOurs = state.tills[till]?.operator === 0;
+    if (!chance(rng, isOurs ? 0.5 : 0.2)) return [];
+    return [...says(id, { key: 'steps_up' }, isOurs ? 2 : 1, { after }), ...(isOurs ? [{ id: 0, sound: 'mhm' as const, use: 0, after: after + 1.2 }] : [])];
+  };
 
   switch (event.type) {
     case 'shopper.remarked': {
@@ -77,13 +83,17 @@ export function occasionsOf(event: SimEvent, state: WorldState, rng: Rng): Utter
       return says(event.customer, { key: 'leaves_out', product: event.product, reason: event.why === 'too_dear' ? 'purse' : null }, 3);
     case 'till.waited':
       return [{ id: event.customer, sound: event.sign === 1 ? 'hm' : event.sign === 2 ? 'sigh' : 'tut', use: 2 }];
+    case 'till.joined':
+      return event.place === 0 ? stepsUp(event.till, event.customer, 0.5) : [];
     case 'till.done': {
-      const { customer, outcome, record } = event;
+      const { till, customer, outcome, record } = event;
+      const next = state.tills[till]?.visits.find(({ stage }) => stage !== 'goodbye');
+      const others = next ? stepsUp(till, next.customer, 1.7) : [];
       // What the visit was like is worth more than a goodbye: a remark that follows takes its place.
-      if (outcome === 'impatient') return says(customer, { key: 'gives_up' }, 3, { after: 0.3 });
-      if (outcome !== 'paid') return [];
-      if (record.neat && chance(rng, 0.25)) return says(customer, { key: 'neat' }, 2, { after: 0.3 });
-      return chance(rng, 0.5) ? says(customer, { key: 'goodbye' }, 2, { after: 0.3 }) : [];
+      if (outcome === 'impatient') return [...says(customer, { key: 'gives_up' }, 3, { after: 0.3 }), ...others];
+      if (outcome !== 'paid') return others;
+      if (record.neat && chance(rng, 0.25)) return [...says(customer, { key: 'neat' }, 2, { after: 0.3 }), ...others];
+      return chance(rng, 0.5) ? [...says(customer, { key: 'goodbye' }, 2, { after: 0.3 }), ...others] : others;
     }
     default:
       return [];

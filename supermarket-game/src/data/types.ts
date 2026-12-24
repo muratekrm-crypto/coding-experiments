@@ -425,6 +425,10 @@ export interface TillSpec {
   bag: { x: number; y: number; z: number };
   /** Where on the customers' edge there is room for the basket of whoever unpacks at these points. */
   baskets: { customer: { x: number; y: number; z: number }; queue: { x: number; y: number; z: number } };
+  /** Where a customer writes their name on a slip. */
+  sign: { x: number; y: number; z: number };
+  /** Where things go over the counter from hand to hand. */
+  hands: { x: number; y: number; z: number };
 }
 
 export interface Lamp {

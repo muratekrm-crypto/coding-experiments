@@ -26,8 +26,8 @@ export const MOMENTS = {
   place: { lands: 200 },
 
   /* At the till. */
-  /** Over the glass, and in the bag: the hand lets go a little before that. */
-  scan: { grips: 90, reads: 200, lands: 370 },
+  /** Over the glass, out of the right hand into the left one, and in the bag. */
+  scan: { grips: 90, reads: 200, passes: 260, lands: 430 },
   press: { hits: 80 },
   coin: { grips: 80, lands: 190 },
   note: { grips: 80, lands: 200 },
@@ -35,7 +35,8 @@ export const MOMENTS = {
   card: { grips: 90, lands: 230 },
   /** The lever is all the way over; after that it goes back. */
   pull: { grips: 90, lands: 330 },
-  tear: { grips: 80, tears: 150, lands: 380 },
+  /** The left hand opens on its way back, and the paper slides into its palm. */
+  tear: { grips: 80, tears: 150, slides: 260, lands: 380 },
   /** A bag by its handles, until it stands. */
   carry: { grips: 100, lands: 460 },
   /** The drawer is in. */
@@ -58,6 +59,11 @@ export const MOMENTS = {
 export type Action = keyof typeof MOMENTS;
 /** What can happen: `grips`, `lands`, `hits`, … */
 export type Moment = { [K in Action]: keyof (typeof MOMENTS)[K] }[Action];
+
+/** So many metres under the glass of the scanner a hand still puts things down. What belongs lower is dropped from there. */
+export const REACHES = 0.32;
+/** Seconds that something needs to fall so many metres. */
+export const fallOf = (metres: number): number => Math.sqrt((2 * Math.max(0, metres)) / 9.81);
 
 /** The share of these times that somebody in a hurry needs. */
 export const hurry = (quick = 1): number => Math.min(1, Math.max(0.5, quick));

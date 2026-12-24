@@ -15,7 +15,7 @@ EDGE = 0.045                                   # width of the oak round the terr
 UNDER = TOP - 0.065
 BODY_X, FRONT, BACK = 1.21, -0.46, 0.44
 CORNER = 0.32                                  # the rounded end, where the coats go past
-BAG = ((0.345, 0.635), (0.07, 0.33), 0.60)       # the well for the paper bag: x, y, its floor
+BAG = ((0.345, 0.635), (0.07, 0.33), 0.68)       # the well for the paper bag: x, y, its floor
 TILL = (0.990, -0.215, TOP + 0.0005), 180 + 20
 WORN = (0.17, -0.47)                           # here hands give and take
 
@@ -27,7 +27,7 @@ def dots_counter(p):
     _behind(p)
     belt(p, TOP)
     scanner(p, TOP)
-    dish(Set(p, (0.235, -0.165, TOP + 0.0005), 184))
+    dish(Set(p, (0.335, -0.150, TOP + 0.0005), 184))
     till(Set(p, *TILL))
     imprinter(Set(p, (-0.115, -0.185, TOP + 0.0005), 183))
     scale(Set(p, (-0.49, -0.205, TOP + 0.0005), 180 - 27))
@@ -323,8 +323,9 @@ def _small_things(p):
     m = p.moving("bell", (bx, by, z + 0.055), (0, 0, -1), (0, 0.005), kind="slide")
     m.add(shell([(0.0035, 0.043), (0.0035, 0.052), (0.0080, 0.053), (0.0080, 0.056), (0, 0.059)], 10, "brass", at=(bx, by, z), ranks=[1, 1, 1, 0], name="bell_button"))
     p.socket("bell", (bx, by, z + 0.059))
-    # a jar with pencils and the pen that writes
+    # a jar with pencils, and room for the pen that writes: `counter_pen` of the till, its point down and a little to the front
     jx, jy = 0.045, -0.375
+    p.socket("pen", (jx, jy + 0.014, z + 0.098), 0, -77)
     p.add(shell([(0.026, 0), (0.030, 0.004), (0.030, 0.066), (0.0315, 0.070), (0.0285, 0.070), (0.027, 0.012), (0, 0.012)], 14, "ceramic", at=(jx, jy, z), ranks=[0, 1, 0, 0, 1, 1], name="jar"))
     if p.near:
         p.add(shell([(0.0303, 0.026), (0.0303, 0.040)], 14, "enamel_teal", at=(jx, jy, z), name="jar_band"))

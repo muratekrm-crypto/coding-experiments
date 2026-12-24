@@ -121,9 +121,9 @@ it('weighing: loose goods go on the scale together, under the right picture', ()
   refused(sim, { type: 'till.weigh', unit, as: PEAS }, 'bad_value');
   refused(sim, { type: 'till.weigh', unit, as: 'moon_cheese' }, 'not_found');
 
-  // "That is not tea."
+  // "That is not tea. I would call it sugar."
   expect(must(sim, { type: 'till.weigh', unit, as: TEA })).toEqual({ ok: true, accepted: false, price: 0, total: 0 });
-  expect(eventsOf(sim, 'till.mistaken')).toMatchObject([{ mistake: 'wrong_key', product: TEA, customer }]);
+  expect(eventsOf(sim, 'till.mistaken')).toMatchObject([{ mistake: 'wrong_key', product: SUGAR, as: TEA, customer }]);
   expect(must(sim, { type: 'till.weigh', unit, as: SUGAR })).toEqual({ ok: true, accepted: true, price: 285, total: 285 });
   const [rung] = eventsOf(sim, 'till.rung');
   expect(rung).toMatchObject({ how: 'weigh', product: SUGAR, price: 285, count: 3, left: 1, streak: 1 });

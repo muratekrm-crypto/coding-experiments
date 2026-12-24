@@ -215,7 +215,7 @@ Level 4 · after: A04, A08, A10 · **done** (1526 tests; by real mouse and keybo
 **Check.** With real events: fill an empty wall shelf from cartons in under 40 s of game input. Strips and event log: something moves and sounds in the same frame as every press. Nothing can be lost or doubled by fast clicking.
 
 #### B08 Checkout
-Level 5 · after: A07, A13, B02, B06 · **doing**
+Level 5 · after: A07, A13, B02, B06 · **done** (2134 tests; twenty customers by real mouse and keyboard with mistakes, cards and weighings, every step heard; a hundred in a row without anything growing; seven things in 8 to 12 s; all fourteen people pay in cash and by card without a jump; architecture 7.20. Waiting for others: the stamps on the friend's card are invented until households keep them (D01); nothing is loose yet, so the scale only shows with `__sc.sellLoose` (F02). For B18: the third note of a fan touches a fingertip; at the lever of the card machine the customer's hand comes within 2 to 4 cm of mine; the goods of the smallest child slide 40 cm to the belt, and its head twitches by 3 cm once)
 **Goal.** The rhythm game nobody notices (`design.md` 6): belt, scanning by click and sweep, scale, bag, drawer, coins and notes, change, imprinter, signature, goodbye, stamp; camera, hands, goods, customer, sounds and song in one flow.
 **Files.** `src/game/till/**`, `src/ui/till/**`, `src/audio/map/till.ts`.
 **Check.** 20 customers in a row by real events, cash and card, with mistakes; 8 to 12 s for seven items; strips; every state can be left and entered again; a hundred checkouts without a leak.

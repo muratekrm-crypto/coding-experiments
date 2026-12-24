@@ -14,6 +14,8 @@ export type { Action, Moment, Side, Socket };
 export interface Movable {
   /** The matrix is copied. */
   moveTo(place: Matrix4): void;
+  /** Where it is now, if it knows: from there it comes to lie well in a hand that keeps it. Without it, it is there at once. */
+  readonly place?: Matrix4;
 }
 
 /** A place of the world a hand goes to. */
@@ -44,7 +46,7 @@ export interface Order {
   /** Seconds that it comes later than this call, if many are poured or swept at once. */
   later?: number;
   /**
-   * What goes with the right hand, for `scan`, `coin`, `note`, `card`, `tear`, `carry`, `gather` and `stamp`: from `grips` to
+   * What goes with the hand, for `scan`, `coin`, `note`, `card`, `tear`, `carry`, `gather` and `stamp`: from `grips` to
    * `lands` the hands move it in every picture, before and after that whoever has it. A package needs its `product` too, so
    * that the fingers fit.
    */
@@ -53,6 +55,7 @@ export interface Order {
   size?: { w: number; h: number };
   /** Which way it is turned: 1 up or to the right, −1 the other way. */
   way?: 1 | -1;
+  /** The right one unless given; for `press`, `carry`, `gather`, `shut`, `tear` and gestures either will do. */
   hand?: Side;
   /** For `scan`: all of it, moments included, in this share of the time. 1 unless given, 0.6 is as fast as one can follow. */
   quick?: number;

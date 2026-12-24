@@ -150,6 +150,9 @@
     "pearl_rose":      { "number": 228, "ink": "blush", "roughness": 0.16, "metal": 0.16, "coat": 0.9, "grain": "glaze", "grainSize": 0.05, "grainStrength": 0.8 },
     "pearl_sea":       { "number": 229, "ink": "ice", "roughness": 0.16, "metal": 0.16, "coat": 0.9, "grain": "glaze", "grainSize": 0.05, "grainStrength": 0.8 },
 
+    "coin":           { "number": 210, "ink": "steel",    "roughness": 0.36, "metal": 0.8, "coat": 0,  "grain": "hammered",   "grainSize": 0.05, "grainStrength": 0.25 },
+    "banknote":       { "number": 211, "ink": "paper",    "roughness": 0.7,  "metal": 0, "coat": 0.08, "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.35 },
+
     "litho_old":      { "number": 240, "ink": "oat",      "roughness": 0.5,  "metal": 0.06, "coat": 0.12, "grain": "hammered",   "grainSize": 0.3,  "grainStrength": 0.5 }
   }
 }

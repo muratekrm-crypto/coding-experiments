@@ -282,10 +282,11 @@ export function createKeeper(world: World, character: Character, seed: number): 
       const move = nextMove(world.state, till);
       if (move) {
         idle = 0;
-        yield* body.wait('unit' in move ? character.pace.perUnit : character.pace.perPiece);
+        // Nobody tears a slip by hand: the page does it as soon as it is signed (src/game/till/serving.ts).
+        if (move.type !== 'till.tearSlip') yield* body.wait('unit' in move ? character.pace.perUnit : character.pace.perPiece);
         // Meanwhile the customer may have gone.
         const now = nextMove(world.state, till);
-        if (now) act(now);
+        if (now && !act(now).ok) yield* body.wait(0.1, true);
       } else {
         const before = till.visits.length;
         yield* body.wait(0.1, true);

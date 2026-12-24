@@ -127,11 +127,17 @@ describe('a morning at the counter', () => {
 
     const { heard } = ears;
     expect(names(of(heard, 'till.laid'))).toEqual(['pour_tin', 'pour_tin', 'pour_tin', 'pour_glass']);
-    expect(names(of(heard, 'till.rung'))).toEqual(Array.from({ length: 4 }, () => ['scan', 'into_bag']).flat());
-    expect(names(of(heard, 'till.tendered'))).toEqual(['note', 'drawer_open']);
+    // The note, a line of the receipt, and the bag when it is in there.
+    expect(names(of(heard, 'till.rung'))).toEqual(Array.from({ length: 4 }, () => ['scan', 'ui_print', 'into_bag']).flat());
+    expect(names(of(heard, 'till.totalled'))).toEqual(['switch_on', 'ui_print', 'ui_print', 'ui_print', 'purse_open']);
+    expect(names(of(heard, 'till.tendered'))).toEqual(['note', 'tag_down', 'drawer_open', 'ui_tear']);
     // 6.45 of change: a note and four coins, one click each.
     expect(names(of(heard, 'till.given'))).toEqual(['note', 'coin', 'coin', 'coin', 'coin']);
-    expect(names(of(heard, 'till.paid'))).toEqual(['note', 'coin_tray', 'coin_tray', 'coin_tray', 'coin_tray', 'drawer_close', 'ui_print', 'ui_print', 'ui_print', 'purse_shut']);
+    // Out of the hand, the stamp, their note from the tray, and the drawer.
+    const paid = of(heard, 'till.paid');
+    expect(names(paid)).toEqual(['rustle', 'note', 'coin', 'coin', 'coin', 'coin', 'ui_stamp', 'note', 'drawer_close', 'purse_shut']);
+    const delays = paid.slice(6, 9).map(({ hit }) => hit.delay!);
+    expect(delays).toEqual(delays.toSorted((a, b) => a - b));
     expect(names(of(heard, 'till.tipped'))).toEqual(['coin_tray']);
     expect(names(of(heard, 'till.bagTaken'))).toEqual(['bag_up']);
     expect(lost(heard)).toEqual([]);
@@ -143,11 +149,11 @@ describe('a morning at the counter', () => {
     ears.do({ type: 'till.enter', till: till.id });
     comes(sim, [BISCUITS, JAM], {}, { way: 'card' });
     serve(sim, ears, till);
-    const card = ears.heard.filter(({ event }) => /tendered|card|lever|signed|slip/i.test(event.type));
-    expect(names(card)).toEqual(['tag_down', 'tag_down', 'imprint_there', 'imprint_back', 'ui_write', 'tag_up', 'slip_torn']);
+    const card = ears.heard.filter(({ event }) => /card|lever|signed|slip/i.test(event.type));
+    expect(names(card)).toEqual(['tag_up', 'tag_down', 'imprint_there', 'imprint_back', 'ui_tear', 'ui_write', 'tag_up', 'slip_torn']);
     expect(names(ears.heard)).not.toContain('drawer_open');
     // The pen is still when it is laid down.
-    const [write, laid] = [card[4]!, card[5]!];
+    const [write, laid] = [card[5]!, card[6]!];
     expect(write.played.time + write.played.delay + sounds.ui_write.at[0]![1] / 44100).toBeLessThan(laid.played.time + 0.12);
   });
 
@@ -158,12 +164,12 @@ describe('a morning at the counter', () => {
     ears.do({ type: 'till.enter', till: till.id });
     comes(sim, [SUGAR, PEAS, SUGAR, SUGAR, JAM], { purse: [1000, 1000] });
     ears.tick(30);
-    // A wrong picture: the note is low, and no melody begins.
+    // A wrong picture: the key clicks, but the note is low, and no melody begins.
     const wrong = ears.do({ type: 'till.weigh', unit: onBelt(till, SUGAR), as: TEA });
-    expect(names(wrong)).toEqual(['scan_miss']);
+    expect(names(wrong)).toEqual(['scan_miss', 'switch_on']);
     expect(wrong[0]?.hit.caption).toMatch(/picture/);
     const right = ears.do({ type: 'till.weigh', unit: onBelt(till, SUGAR), as: SUGAR });
-    expect(names(right)).toEqual(['scan', 'switch_on', 'into_bag', 'into_bag', 'into_bag']);
+    expect(names(right)).toEqual(['scan', 'switch_on', 'ui_print', 'into_bag', 'into_bag', 'into_bag']);
     expect(lost(right)).toEqual([]);
     till.belt.find(({ unit }) => unit.product === JAM)!.doubts = sim.state.tick + 1;
     ears.tick(2);
@@ -342,7 +348,8 @@ it('a child who pays with thirty coins makes a short rattle of it', () => {
   const ears = listenTo(sim);
   const pieces = Array.from({ length: 30 }, () => 5 as const);
   const heard = ears.give({ type: 'till.tendered', till: till.id, customer: 0, way: 'small', pieces, sum: 150, total: 150, change: 0, point: { x: 1, y: 1, z: -1 } } as unknown as SimEvent);
-  expect(heard.length).toBeLessThanOrEqual(10);
+  // Nine of them, and the card for good visits, the drawer and the receipt.
+  expect(heard.length).toBeLessThanOrEqual(12);
   expect(Math.max(...heard.map(({ played }) => played.delay))).toBeLessThan(0.8);
 });
 

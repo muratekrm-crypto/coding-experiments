@@ -178,6 +178,17 @@ describe('what a picture shows', () => {
     expect(workshop.marks.size).toBe(0);
   });
 
+  it('lets what the player holds cover the outline of what is behind it, until it is put down', () => {
+    const workshop = createWorkshop({ crate });
+    const solid = workshop.solids.add('crate', { x: 0, z: 0 });
+    const mark = () => workshop.look([0, 1, 4], [0, 0, 0])[0]!.look[0]!;
+    solid.hold(true);
+    expect(mark()).toBeLessThan(-100);
+    expect(workshop.marks.size).toBe(0);
+    solid.hold(false);
+    expect(mark()).toBe(0);
+  });
+
   it('throws shadows into the room or the street, or none if nobody would miss it', () => {
     const workshop = createWorkshop({ crate });
     workshop.solids.add('crate', { x: 0, z: -2 });

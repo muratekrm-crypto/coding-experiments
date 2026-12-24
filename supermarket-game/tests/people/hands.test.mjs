@@ -2,12 +2,11 @@
 import { Matrix4, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { slotPacking } from '../../src/data/fitting';
-import { tillRules } from '../../src/data/tills';
 import { BAG, BASKET } from '../../src/render/people/contents';
 import { counterAt } from '../../src/render/people/things';
 import { takenPlaces } from '../../src/shared/packing';
 import { frontOf, unitAt } from '../../src/sim/state/shop';
-import { standAt, tillSpecOf } from '../../src/sim/state/tills';
+import { standAt, tillSpecOf, visitOf } from '../../src/sim/state/tills';
 import { nextMove } from '../../src/sim/till/clerk';
 import { startPreset } from '../../src/test/presets';
 import { cast, follow, FPS, placeOf } from './troupe.mjs';
@@ -274,7 +273,7 @@ describe.each(['fenwick', 'halloran'])('%s, who has paid', (look) => {
         // As src/render/people/module.ts has it.
         if (type === 'till.paid') {
           const { x, y, z, turn } = counterAt(sim.state, bodies[id]).basket;
-          play.actors.get(id).bringBag(new Matrix4().makeRotationY(turn).setPosition(x, y, z), tillRules.customer.secondsToBag - 0.1);
+          play.actors.get(id).bringBag(new Matrix4().makeRotationY(turn).setPosition(x, y, z), (visitOf(sim.state, id).visit.busy - sim.state.tick - 1) / 10);
         }
         if (type === 'till.done') sim.do({ type: 'body.walk', id, goal: { to: 'away' } });
       }
@@ -318,8 +317,8 @@ describe.each(['fenwick', 'halloran'])('%s, who has paid', (look) => {
 });
 
 describe.each(['fenwick', 'halloran'])('%s, who is served', (look) => {
-  /** Does this at the counter, and what `see` says about every picture of it. */
-  function act(kind, seconds, at, see, then = null) {
+  /** Does this at the counter, `late` seconds after a tick, and what `see` says about the last picture before that and every one of it. */
+  function act(kind, seconds, at, see, then = null, late = 0) {
     const sim = startPreset('slice', { bot: true });
     const { bodies, shop } = sim.state;
     for (const id of Object.keys(bodies)) delete bodies[id];
@@ -327,14 +326,16 @@ describe.each(['fenwick', 'halloran'])('%s, who is served', (look) => {
     const post = standAt(counter, 'customer');
     const { id } = sim.do({ type: 'body.place', body: { look, x: post.x, z: post.z, heading: Math.PI, hands: { left: null, right: null } } });
     const play = follow(sim);
-    play.advance(1);
+    play.advance(1 + late);
     const target = new Vector3(counter.x + at[0], at[1], counter.z + at[2]);
     const start = sim.state.tick / 10;
     const all = [];
+    const note = (actor, matrices) => all.push({ time: actor.time - start, ...see(actor, target, matrices) });
+    play.advance(1 / FPS, note);
     // After a gesture without an end, another one.
     for (const [one, long] of then ? [[kind, null], then] : [[kind, seconds]]) {
       bodies[id].gesture = one && { kind: one, start: sim.state.tick, duration: long === null ? null : long * 10, target: ['nod', 'shake'].includes(one) ? null : { x: target.x, y: target.y, z: target.z } };
-      play.advance(long === null ? seconds : long + 0.8, (actor, matrices) => all.push({ time: actor.time - start, ...see(actor, target, matrices) }));
+      play.advance(long === null ? seconds : long + 0.8, note);
     }
     return { all, post };
   }
@@ -342,7 +343,7 @@ describe.each(['fenwick', 'halloran'])('%s, who is served', (look) => {
 
   it('writes on the paper with the point of the pen', () => {
     // The point of `counter_pen`, art/till/tools.py.
-    const { all } = act('sign', 0.8, [0.1, 0.95, 0.12], ({ hands }, target) => ({ hand: middle(hands.right), point: new Vector3(0, 0.0063, 0.069).applyMatrix4(hands.pen).sub(target) }));
+    const { all } = act('sign', 0.8, [0.1, 0.95, 0.12], ({ hands }, target) => ({ hand: middle(hands.right), point: new Vector3(0, 0.0063, 0.087).applyMatrix4(hands.pen).sub(target) }));
     const writes = all.filter(({ time }) => time > 0.32 && time < 0.8);
     for (const { point: { x, y, z } } of writes) {
       expect(Math.abs(x)).toBeLessThan(0.045);
@@ -374,6 +375,12 @@ describe.each(['fenwick', 'halloran'])('%s, who is served', (look) => {
     }));
     expect(Math.max(...all.map(({ high }) => high))).toBeLessThan(-0.06);
     expect(all.at(-1).hand.y).toBeLessThan(0.85);
+    expect(fastest(all)).toBeLessThan(9);
+  });
+
+  it.each([['pay', 0.8], ['receive', 0.9], ['sign', 0.8]])('sets out from where the hand is when a click between two ticks makes them do it (%s)', (kind, seconds) => {
+    const { all } = act(kind, seconds, [0.2, 0.95, 0.16], ({ hands }) => ({ hand: middle(hands.right) }), null, 4 / FPS);
+    expect(all[1].hand.distanceTo(all[0].hand) * FPS).toBeLessThan(3);
     expect(fastest(all)).toBeLessThan(9);
   });
 

@@ -1,11 +1,13 @@
 /** Counters with a till: what lies on the belt, who pays, who serves. Rules are in src/sim/till and systems/tills.ts. */
-import type { Clerk } from '../../data/tills';
+import { tillRules, type Clerk } from '../../data/tills';
 import { furniture, packages, products } from '../../data/index';
 import type { ProductId, TillSpec } from '../../data/types';
 import { worthOf, type Habit, type Piece as Money } from '../../shared/coins';
 import { toLocal, toWorld, type Point } from '../../shared/grid';
+import { hashText } from '../../shared/hash';
 import type { WorldState } from '../types';
 import type { Unit } from './goods';
+import { priceAtTill } from './prices';
 import type { Piece } from './shop';
 
 export interface TillState {
@@ -106,7 +108,7 @@ export interface Visit {
   /** How many signs of impatience they have given. */
   signs: number;
   rung: Rung[];
-  /** On the tray. */
+  /** On the tray; in `purse` still in the hand of the customer. */
   tendered: Money[];
   /** Change in the hand of the operator. */
   given: Money[];
@@ -187,6 +189,13 @@ export function totalOf({ rung }: Visit): number {
   return rung.reduce((sum, { price }) => sum + price, 0);
 }
 
+/** Seconds from the payment until the customer has the bag: as long as two hands need for what comes before it. */
+export function secondsToBag({ way }: Pick<Payer, 'way'>, isPleased: boolean): number {
+  const { secondsToBag: usual, secondsForChange, secondsForStamp } = tillRules.customer;
+  if (way !== 'card') return usual + secondsForChange;
+  return usual + (isPleased ? secondsForStamp : 0);
+}
+
 /** Change that is due: what lies on the tray above the sum. */
 export function changeDue(visit: Visit): number {
   return Math.max(0, worthOf(visit.tendered) - totalOf(visit));
@@ -209,6 +218,29 @@ export function inHandsOfCustomer({ bodies }: Pick<WorldState, 'bodies'>, custom
   if (right?.kind !== 'product') return basket;
   const { kind: _, ...unit } = right;
   return [unit, ...basket];
+}
+
+/** What the needle of the scale shows for these: "250 g", "1 kg", each a little more or less, and always the same for the same thing. */
+export function gramsOf(things: readonly { id: number; unit: Pick<Unit, 'product'> }[]): number {
+  const { grams, off } = tillRules.scale;
+  const each = things.map(({ id, unit: { product } }) => {
+    const [, number, unit] = /([\d.]+)\s*(kg|g)\b/.exec(products.get(product).size) ?? [];
+    const size = number ? Number(number) * (unit === 'kg' ? 1000 : 1) : grams;
+    return size * (1 - off + 2 * off * ((hashText(`scale ${id}`)[0] as number) / 2 ** 32));
+  });
+  return Math.round(each.reduce((sum, one) => sum + one, 0));
+}
+
+/** What goes onto the scale together with this one: all of its kind that this customer has on the belt and still wants. */
+export function weighedWith({ belt }: TillState, { customer, unit: { product } }: OnBelt): OnBelt[] {
+  return belt.filter((other) => other.customer === customer && other.unit.product === product && !other.unwanted);
+}
+
+/** What the customer says something costs that has lost its bars. */
+export function rememberedPrice(state: WorldState, { payer }: Visit, { unit }: OnBelt): number {
+  const right = priceAtTill(state, unit);
+  const { cheaper, step } = tillRules.memory;
+  return payer.honest ? right : Math.max(step, Math.floor((right * cheaper) / step) * step);
 }
 
 /** Everything on belts and counters that is ours still. */
@@ -245,7 +277,7 @@ export function placeOnBelt(piece: Piece, point: Point): BeltPlace {
   return { at: belt.x - x, side: z - belt.z };
 }
 
-export function placeAtTill(piece: Piece, name: 'tray' | 'bag'): Place3 {
+export function placeAtTill(piece: Piece, name: 'tray' | 'bag' | 'sign' | 'hands'): Place3 {
   const { x, y, z } = (tillSpecOf(piece) as TillSpec)[name];
   return { ...toWorld({ x, z }, piece), y };
 }

@@ -34,7 +34,7 @@ export interface Line {
 
 /** What is not a remark of the rules: greetings, and words at the till. */
 export type ReplyKey =
-  | 'greets' | 'goodbye' | 'excuse' | 'points' | 'shows' | 'unsure'
+  | 'greets' | 'steps_up' | 'goodbye' | 'excuse' | 'points' | 'shows' | 'unsure'
   | 'short' | 'too_much' | 'neat' | 'misread' | 'price_high' | 'price_low' | 'leaves_out' | 'gives_up';
 export type TextKey = RemarkKey | ReplyKey;
 
@@ -47,7 +47,7 @@ const any = (...says: string[]): Line[] => says.map((each) => line(each));
 export const feelings: Readonly<Record<TextKey, Feeling>> = {
   not_found: 'murmurs', moved: 'cross', empty: 'tired', dear: 'cross', cheap: 'glad', surprise: 'glad', found: 'glad',
   crowded: 'murmurs', narrow: 'cross', dark: 'murmurs', dirty: 'cross', waiting: 'tired', delighted: 'glad', asks: 'asks', thanks: 'glad',
-  greets: 'glad', goodbye: 'says', excuse: 'says', points: 'glad', shows: 'says', unsure: 'says',
+  greets: 'glad', steps_up: 'says', goodbye: 'says', excuse: 'says', points: 'glad', shows: 'says', unsure: 'says',
   short: 'says', too_much: 'says', neat: 'glad', misread: 'says', price_high: 'cross', price_low: 'says', leaves_out: 'tired', gives_up: 'cross',
 };
 
@@ -357,6 +357,17 @@ export const remarks: Readonly<Record<TextKey, readonly Line[]>> = {
     ...by('parent', 'Hello. Say hello, little one.'),
     ...by('halloran', 'There you are! Everything well?', 'Hello, love. Eaten yet?'),
     ...by('fenwick', 'Good day. No receipt needed.', 'Good day. To the minute.'),
+  ],
+
+  /** Their goods are on the counter, and it is their turn. */
+  steps_up: [
+    ...any("That's the lot.", 'Only these, please.', "There. That's everything.", 'I came in for one thing.', 'Just these today.', 'Here we are, then.', 'I think that is all of it.', 'Right. What does it come to?'),
+    ...by('pensioner', 'Take your time. I brought mine.', 'No need to hurry on my account.'),
+    ...by('commuter', 'Quick as you can, please.', 'These, and then the bus.'),
+    ...by('schoolchild', "I've counted. It should be enough.", 'All of this. Please.'),
+    ...by('parent', "That's all today, love.", 'These. The small one is mine already.'),
+    ...by('halloran', "Here I am again, love. That's me."),
+    ...by('fenwick', 'These. In this order, please.', 'Everything is accounted for.'),
   ],
 
   goodbye: any('Thank you. Goodbye.', 'Until next time.', 'Thanks. See you.', 'Much obliged. Bye.', 'Thank you. Mind the shop.', 'Bye, then.', 'Have a good day.', 'Right. Home.', "That's me done. Goodbye.", 'Goodbye. And thank you.', 'See you when the bread runs out.'),

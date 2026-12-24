@@ -39,6 +39,14 @@ export interface People {
    * there is no such body, or no basket.
    */
   socket(id: number, name: string, target: Matrix4): boolean;
+  /**
+   * A package leaves the hand of somebody, and is drawn by whoever asks from now on: say it in the event in which the state
+   * takes it from them. `target` gets where it was in the room; of a few that are alike it is the one nearest to what stood
+   * in there. False if they hold nothing like it.
+   */
+  handOver(id: number, product: string, target: Matrix4): boolean;
+  /** From now on so many coins come out of the hand that somebody has over a tray, one every so many seconds: it stays there for as long. */
+  countsOut(id: number, pieces: number, every: number): void;
 }
 
 declare module '../view' {

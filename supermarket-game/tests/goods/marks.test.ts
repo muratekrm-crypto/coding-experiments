@@ -51,4 +51,15 @@ describe('the outline', () => {
     shop.show();
     expect(shop.goods.crowd.bunches.some(({ isMarked }) => isMarked)).toBe(false);
   });
+
+  it('goes behind whatever the player holds', () => {
+    const { shop } = shelf();
+    const markOf = (kind: 'hand' | 'till') => {
+      const before = new Set(shop.goods.crowd.bunches);
+      shop.offer.unit(TINS, kind, true);
+      return shop.goods.crowd.bunches.find((bunch) => !before.has(bunch))!.parts.all.lists.iLook[0]!;
+    };
+    expect(markOf('hand')).toBeLessThan(-100);
+    expect(markOf('till')).toBe(0);
+  });
 });

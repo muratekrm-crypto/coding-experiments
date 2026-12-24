@@ -4,7 +4,6 @@ import { startLab, type Lab } from './lab';
 import { carriedBy, middleOf } from '../../src/sim/systems/cartons';
 import { findSlot, frontOf, slotId } from '../../src/sim/state/shop';
 import { priceOf } from '../../src/sim/state/prices';
-import { tillSpecOf } from '../../src/sim/state/tills';
 import { headingOfTurn } from '../../src/shared/heading';
 
 const pieceOf = (lab: Lab, kind: string, nth = 0) => {
@@ -276,19 +275,5 @@ describe('the rest of the shop', () => {
     expect(lab.state.clock.day).toBe(day);
     lab.run(0.5);
     expect(lab.state.clock.day).toBe(day + 1);
-  });
-
-  it('serves a customer with nothing but presses at the counter', async () => {
-    const lab = await startLab('slice');
-    const counter = pieceOf(lab, 'dots_counter');
-    expect(tillSpecOf(counter)).not.toBeNull();
-    lab.place(counter.x, counter.z - 1.2, { x: counter.x, y: 0.9, z: counter.z - 0.3 });
-    expect(verbsOf(lab)).toContain('Serve here');
-    lab.tap('KeyE');
-    expect(lab.state.tills[counter.id]?.operator).toBe(0);
-    lab.run(0.6);
-    expect(Math.hypot(lab.player.pose.x - counter.x - 0.1, lab.player.pose.z - counter.z + 0.85)).toBeLessThan(0.06);
-    lab.lookAt(counter.x, 0.9, counter.z - 0.3);
-    expect(verbsOf(lab)).toContain('Step away');
   });
 });

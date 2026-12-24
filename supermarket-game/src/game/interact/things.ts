@@ -117,6 +117,8 @@ export interface Things {
   changed(): void;
   /** Counts how often that was. */
   readonly version: number;
+  /** From now on only what this says yes to can be pointed at, and the ray goes through everything else. null: all of it again. */
+  only(wanted: ((target: Target) => boolean) | null): void;
   /** Another world. */
   forget(): void;
   /** All boxes along a line on the floor, each once. */
@@ -129,6 +131,7 @@ export function createThings(): Things {
   let version = 0;
   let search = 0;
   let found: ReadyBox[] = [];
+  let isWanted: ((target: Target) => boolean) | null = null;
 
   function lay(boxes: Iterable<AimBox>): Map<number, ReadyBox[]> {
     const tiles = new Map<number, ReadyBox[]>();
@@ -171,6 +174,7 @@ export function createThings(): Things {
     get version() {
       return version;
     },
+    only: (wanted) => void (isWanted = wanted),
     forget() {
       kept.clear();
       version++;
@@ -191,7 +195,7 @@ export function createThings(): Things {
           for (const box of all.get(tile) ?? []) {
             if (box.seen === search) continue;
             box.seen = search;
-            found.push(box);
+            if (isWanted === null || (box.target !== null && isWanted(box.target))) found.push(box);
           }
         }
       }

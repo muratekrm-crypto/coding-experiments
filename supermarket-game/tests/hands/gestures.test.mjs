@@ -153,6 +153,112 @@ describe('The open hand', () => {
   });
 });
 
+describe('Both hands at the till', () => {
+  /** Goods on a belt to the right that keeps them near, the glass before the player, a bag to the left and lower. */
+  function layOut({ ahead }, count) {
+    const [over, bag] = [ahead(0, -0.35, 0.95), ahead(-0.42, -0.6, 0.95)];
+    return Array.from({ length: count }, (_, i) => {
+      const target = ahead(0.27 + (i % 4) * 0.08, -0.35, 0.95);
+      return { target, over, to: { ...bag, x: bag.x + (i % 3) * 0.05, heading: i }, product: TIN, thing: createThing(target) };
+    });
+  }
+  const at = new Matrix4();
+  const palmOf = (hands, side) => new Vector3().setFromMatrixPosition(hands.placeOf(side, 'palm', at));
+
+  it('pass on what goes into the bag: the right one stays on its side, the left one goes in with it', () => {
+    const { lab, hands, ahead } = shop;
+    const [order] = layOut(shop, 1);
+    const { passes, lands } = MOMENTS.scan;
+    const half = ahead(-0.21, -0.35, 0.95).x;
+    let [now, furthest, lowest] = [0, Infinity, Infinity];
+    const isLeft = half < order.over.x ? 1 : -1;
+    hands.play('scan', order);
+    lab.run(1, () => {
+      now += FRAME * 1000;
+      const [right, left] = [palmOf(hands, 'right'), palmOf(hands, 'left')];
+      furthest = Math.min(furthest, (right.x - half) * isLeft);
+      if (now > MOMENTS.scan.grips + JOINED * 1000 && now < passes - 17) expect(order.thing.at.distanceTo(right), `right at ${now}`).toBeLessThan(0.13);
+      if (now > passes + JOINED * 1000 && now < lands - 17) expect(order.thing.at.distanceTo(left), `left at ${now}`).toBeLessThan(0.13);
+      if (Math.abs(now - lands) < 20) lowest = Math.min(lowest, left.y);
+    });
+    // Nothing of the way is left for the right arm, and the left hand is lower than the edge that it goes over.
+    expect(furthest).toBeGreaterThan(-0.02);
+    expect(lowest).toBeLessThan(order.over.y - 0.05);
+    expect(order.thing.at.distanceTo(new Vector3(order.to.x, order.to.y, order.to.z))).toBeLessThan(0.002);
+  });
+
+  it.each([[0.32, 1, 10], [0.24, 0.75, 10], [0.19, 0.6, 10], [0.1, 0.5, 5]])('one thing every %f seconds: each is in the bag in time, nothing jumps, and the hands do not meet', (apart, quick, most) => {
+    const { lab, hands } = shop;
+    const orders = layOut(shop, 10);
+    const last = orders.map(({ thing }) => thing.at.clone());
+    const landed = [];
+    let [now, nearest, byLeft] = [0, Infinity, 0];
+    const each = () => {
+      now += 1 / 120;
+      const [right, left] = [palmOf(hands, 'right'), palmOf(hands, 'left')];
+      if (now > 0.3) nearest = Math.min(nearest, right.distanceTo(left));
+      orders.forEach(({ thing }, i) => {
+        expect(thing.at.distanceTo(last[i]) * 120, `${i} at ${now}`).toBeLessThan(18);
+        last[i].copy(thing.at);
+      });
+    };
+    const step = (seconds) => {
+      for (let i = 0; i < Math.round(seconds * 120); i++) {
+        lab.frame(1 / 120);
+        each();
+      }
+    };
+    for (const order of orders) {
+      const { to: { x, y, z } } = order;
+      hands.play('scan', { ...order, quick, at(moment) {
+        if (moment !== 'lands') return;
+        landed.push(order.thing.at.distanceTo(new Vector3(x, y, z)));
+        if (order.thing.at.distanceTo(palmOf(hands, 'left')) < 0.12) byLeft++;
+      } });
+      step(apart);
+    }
+    step(1);
+    expect(landed).toHaveLength(10);
+    expect(Math.max(...landed)).toBeLessThan(0.02);
+    expect(nearest).toBeGreaterThan(0.1);
+    // It goes in with them; at a speed that nobody keeps up with every second one.
+    expect(byLeft).toBeGreaterThanOrEqual(most);
+  });
+
+  it('lift a bag no higher than its foot has to go, also if somebody says where it is and not where it was', () => {
+    const { lab, hands, ahead } = shop;
+    const [from, to] = [ahead(-0.35, -0.65, 0.7), ahead(-0.2, -0.3, 1.1)];
+    const thing = createThing(from);
+    let highest = -Infinity;
+    hands.play('carry', { hand: 'left', target: () => ({ x: thing.at.x, y: thing.at.y, z: thing.at.z, heading: 0 }), to, thing });
+    lab.run(0.7, () => (highest = Math.max(highest, thing.at.y)));
+    expect(highest).toBeLessThan(Math.max(from.y, to.y) + 0.05);
+    expect(thing.at.distanceTo(to)).toBeLessThan(0.012);
+  });
+
+  it('do different things: the left one carries, gathers and shuts while the right one goes on with the next', () => {
+    const { lab, hands, ahead } = shop;
+    for (const action of ['carry', 'gather', 'shut']) {
+      const [from, to] = [ahead(-0.35, -0.4, 0.7), ahead(-0.1, -0.2, 0.9)];
+      const thing = createThing(from);
+      const [order] = layOut(shop, 1);
+      let end = Infinity;
+      const last = Object.keys(MOMENTS[action]).at(-1);
+      hands.play(action, { hand: 'left', target: from, to, thing, at: (moment) => moment === last && (end = thing.at.distanceTo(to)) });
+      lab.run(0.05);
+      hands.play('scan', order);
+      lab.run(0.1);
+      expect(hands.doing('left'), action).toBe(action);
+      expect(hands.doing('right'), action).toBe('scan');
+      lab.run(1.65);
+      if (action !== 'shut') expect(end, action).toBeLessThan(0.012);
+      const { x, y, z } = order.to;
+      expect(order.thing.at.distanceTo(new Vector3(x, y, z)), action).toBeLessThan(0.002);
+      expect(hands.doing('left')).toBeNull();
+    }
+  });
+});
+
 describe('A thing', () => {
   const lay = ({ ahead }) => ({ target: ahead(0.25, -0.25, 0.6), over: ahead(0.05, -0.25, 0.6), to: ahead(-0.2, -0.4, 0.6) });
 
@@ -314,6 +420,8 @@ describe('A thing', () => {
     const [last, turn] = [new Matrix4(), new Quaternion()];
     let [turned, moved, most] = [0, 0, 0];
     const note = {
+      // Without this nobody knows where it comes from, and it is in the hand at once.
+      place: last,
       moveTo(place) {
         moved = Math.max(moved, new Vector3().setFromMatrixPosition(place).distanceTo(new Vector3().setFromMatrixPosition(last)));
         turned = turn.setFromRotationMatrix(place).angleTo(new Quaternion().setFromRotationMatrix(last));

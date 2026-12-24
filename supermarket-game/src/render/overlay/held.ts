@@ -15,9 +15,9 @@ export interface Held {
 }
 
 const SHAPE = 'opera_glasses';
-/** Where they lie, in the measures of the piece: between the bags and the till, at the left hand of whoever serves. */
+/** Where they lie, in the measures of the piece: between the bags and the till, at the left hand of whoever serves, just in front of the open drawer. */
 const LIES: Partial<Record<FurnitureKind, { x: number; y: number; z: number; heading: number }>> = {
-  dots_counter: { x: 0.78, y: 0.9205, z: -0.27, heading: -0.45 },
+  dots_counter: { x: 0.78, y: 0.9205, z: -0.3, heading: -0.45 },
 };
 /** From the foot of the model to the middle between its barrels. */
 const MIDDLE = 0.0234;

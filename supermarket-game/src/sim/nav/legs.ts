@@ -14,8 +14,9 @@ const SLOW_DOWN = 2.6;
 const TURN_STANDING = 3.6;
 const TURN_WALKING = 2.4;
 const TURN_UP = 18;
-/** Metres per second of the small steps that go in any direction. */
+/** Metres per second of the small steps that go in any direction, and of the longer ones to the side with which a line closes up. */
 export const SHUFFLE = 0.45;
+export const CLOSE_UP = 0.75;
 export const SQUEEZE = 0.6;
 /** The same for quick steps out from under a shelf. */
 const CLIMB = 0.9;
@@ -80,7 +81,7 @@ export function walk(me: Mover, floor: Floor): void {
 
 /** Takes small steps to a place close by, facing `heading`. True when it stands there, or nearly. */
 export function shuffle(
-  me: Mover, x: number, z: number, heading: number | null, floor: Floor, nearly = 0.05,
+  me: Mover, x: number, z: number, heading: number | null, floor: Floor, nearly = 0.05, most = SHUFFLE,
 ): boolean {
   const { walk: legs, body } = me;
   if (!legs || !body) return true;
@@ -89,7 +90,7 @@ export function shuffle(
   const distance = Math.sqrt(dx * dx + dz * dz);
   // A little beside the place is good enough for somebody who stands already.
   const rests = distance < (me.speed > 0.02 ? 0.015 : nearly);
-  const fast = rests ? 0 : Math.min(SHUFFLE, Math.sqrt(2 * 0.8 * distance), distance / DT);
+  const fast = rests ? 0 : Math.min(most, Math.sqrt(2 * 0.8 * distance), distance / DT);
   let vx = distance < 1e-6 ? 0 : (dx / distance) * fast;
   let vz = distance < 1e-6 ? 0 : (dz / distance) * fast;
   const part = shareOfChange(me, vx, vz, SLOW_DOWN * DT);

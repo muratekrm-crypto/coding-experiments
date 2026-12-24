@@ -20,6 +20,7 @@ interface Handled {
   kind: UnitKind;
   /** Where it is said to be. */
   goal: Pose;
+  size: number;
   openness: number;
   /** On its way from a shelf. */
   way: Way | null;
@@ -114,8 +115,9 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
       return flyers.length;
     },
     unit(product, kind, isFetched = false) {
-      const one: Handled = { bunch: create(product), product, kind, goal: createPose(), openness: 1, way: null, isPlaced: false, isMarked: false, born: time };
+      const one: Handled = { bunch: create(product), product, kind, goal: createPose(), size: 1, openness: 1, way: null, isPlaced: false, isMarked: false, born: time };
       one.bunch.isShown = false;
+      if (kind === 'hand' || kind === 'basket') one.bunch.hold();
       // What was just taken from a shelf comes into the hand from there.
       const from = flyers.findIndex((flyer) => flyer.isFree && flyer.product === product);
       if (from >= 0) {
@@ -127,12 +129,13 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
       counts[kind]++;
       return {
         product,
-        moveTo(place: Matrix4) {
+        moveTo(place: Matrix4, size = 1) {
           if (!units.has(one)) return;
           poseOf(place.elements, one.goal);
+          one.size = size;
           one.isPlaced = true;
           one.bunch.isShown = true;
-          if (!one.way) put(one.bunch, one.goal, 1);
+          if (!one.way) put(one.bunch, one.goal, size);
         },
         shade(openness) {
           if (one.openness === openness) return;
@@ -206,7 +209,7 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
         const t = (now - way.start) / way.time;
         if (t >= 1) {
           one.way = null;
-          put(bunch, one.goal, 1);
+          put(bunch, one.goal, one.size);
         } else put(bunch, along(way, one.goal, t), 1);
       }
       for (let i = flyers.length - 1; i >= 0; i--) {
@@ -227,7 +230,7 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
     settle() {
       hands.reset();
       for (const one of units) {
-        if (one.way && one.isPlaced) put(one.bunch, one.goal, 1);
+        if (one.way && one.isPlaced) put(one.bunch, one.goal, one.size);
         one.way = null;
       }
     },

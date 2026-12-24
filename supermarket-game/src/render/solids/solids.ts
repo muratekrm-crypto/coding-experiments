@@ -5,6 +5,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Ink, MaterialName } from '../../data/types';
 import { materials as specs } from '../../data/index';
+import { IN_HAND } from '../finish';
 import { inkNumber, NO_INK } from '../material/inks';
 import { createBatch, type Batch, type BatchOptions } from './batch';
 import type { MovingPart, Shape, Shapes } from './shapes';
@@ -46,6 +47,8 @@ export interface Solid {
   move(part: string, value: number): void;
   /** The outline. */
   highlight(isOn: boolean): void;
+  /** In a hand of the player it covers the outline of what is behind it and gets none, as the hand does. */
+  hold(isHeld: boolean): void;
   /** Strength of the light in its lamps and lit signs: 1 is on, 0 off. */
   glow(strength: number): void;
   /** 1 as baked, less for something that stands in deep shade, like goods at the back of a shelf. */
@@ -190,6 +193,10 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
       look.highlight = isOn ? 1 : 0;
       setLook();
       for (const thing of carried) thing.highlight(isOn);
+    },
+    hold(isHeld) {
+      look.highlight = isHeld ? IN_HAND : 0;
+      setLook();
     },
     glow(strength) {
       if (look.glow === strength) return;

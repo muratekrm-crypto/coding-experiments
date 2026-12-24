@@ -27,6 +27,8 @@ export interface Goal {
   depth: number;
   /** It lies on something that is in both hands: then it is never too far away, and the arm is where it is drawn. */
   isHeld: boolean;
+  /** Somebody leans over for it: the hand is there, however far that is, and so it can be in a bag or behind a tin. */
+  isThere: boolean;
   /** Where the thing is that the hand has there, always at the same spot of it. */
   on: Matrix4 | null;
   /** How far the elbow may be above the hand, as a sine. Nobody lifts it to hold something, but one reaches into a carton from above. */
@@ -103,12 +105,6 @@ function reachTo(far: number): number {
   return far <= free ? far : free + (most - free) * (1 - Math.exp((free - far) / (most - free)));
 }
 
-/** Where the hand touches something that is there in the world. */
-export function touchOf({ position }: PerspectiveCamera, at: Vector3, into: Vector3): Vector3 {
-  const far = into.subVectors(at, position).length();
-  return into.multiplyScalar(reachTo(far) / Math.max(far, 1e-6)).add(position);
-}
-
 const axes = { x: new Vector3(), y: new Vector3(), z: new Vector3() };
 const [turning, turned, inverse, size] = [new Quaternion(), new Quaternion(), new Quaternion(), new Vector3()];
 
@@ -152,7 +148,7 @@ export function createLimb(side: Side, rig: Rig): Limb {
   const now = createPlace();
   /** Where the goal is, and where it will be a moment later. */
   const [there, soon] = [createPlace(), createPlace()];
-  const goal: Goal = { isSeen: false, socket: 'wrist', at: new Vector3(), fingers: new Vector3(0, 0, -1), palm: new Vector3(0, -1, 0), shape: SHAPES.loose, depth: 1, isHeld: false, on: null, rise: LOW };
+  const goal: Goal = { isSeen: false, socket: 'wrist', at: new Vector3(), fingers: new Vector3(0, 0, -1), palm: new Vector3(0, -1, 0), shape: SHAPES.loose, depth: 1, isHeld: false, isThere: false, on: null, rise: LOW };
   /** What lay between hand and goal when the step began, and the speeds of the hand against it. */
   const away = { wrist: new Vector3(), turn: new Vector3(), shape: new Float64Array(SHAPE_SIZE), depth: 0, over: 0, rise: 0 };
   const speed = createSpeeds();
@@ -176,7 +172,7 @@ export function createLimb(side: Side, rig: Rig): Limb {
   let rested = 0;
 
   function look(step: Step, seconds: number, eye: PerspectiveCamera, into: Place): void {
-    Object.assign(goal, { isSeen: false, isHeld: false, on: null, socket: 'wrist', depth: 1, shape: SHAPES.loose, rise: LOW });
+    Object.assign(goal, { isSeen: false, isHeld: false, isThere: false, on: null, socket: 'wrist', depth: 1, shape: SHAPES.loose, rise: LOW });
     step.aim(goal, seconds);
     const { at, fingers, palm } = goal;
     if (!goal.isSeen) {
@@ -192,7 +188,7 @@ export function createLimb(side: Side, rig: Rig): Limb {
     x.crossVectors(y, z);
     turnFromAxes(x, y, z, into.hand);
     if (into.shape !== goal.shape) into.shape.set(goal.shape);
-    if (!goal.isSeen && !goal.isHeld) {
+    if (!goal.isSeen && !goal.isHeld && !goal.isThere) {
       const far = at.length();
       at.multiplyScalar(reachTo(far) / Math.max(far, 1e-6));
     }

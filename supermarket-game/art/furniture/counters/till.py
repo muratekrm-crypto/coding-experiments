@@ -87,9 +87,15 @@ def _keys(s):
         s.add(key(0.006 + 0.060 * (k % 2), 0.150 - 0.052 * (k // 2), 0.052, 0.044, mat, word, 0.0072))
     for k, (word, mat, ink) in enumerate((("NO SALE", "enamel_ink", "enamel_paper"), ("CARD", "enamel_sky", "enamel_ink"), ("CASH", "enamel_mustard", "enamel_ink"))):
         s.add(key(0.131, 0.150 - 0.052 * k, 0.042, 0.044, mat, word, 0.0076, ink))
+
+    def finger(name, x, v):
+        """Where one presses a key."""
+        s.socket(name, on_slope(block((0, 0.001), (0, 0.001), (0, 0.001)).at(x, v, top)).v[0], 0, 90 - SLOPE)
     for k in range(6):
-        c = on_slope(block((0, 0.001), (0, 0.001), (0, 0.001)).at(0.006 + 0.060 * (k % 2), 0.150 - 0.052 * (k // 2), top)).v[0]
-        s.socket(f"key_{k + 1}", c, 0, 90 - SLOPE)
+        finger(f"key_{k + 1}", 0.006 + 0.060 * (k % 2), 0.150 - 0.052 * (k // 2))
+    for k in range(10):
+        finger(f"digit_{k}", -0.133 + 0.035 * ((k - 1) % 3 if k else 0), 0.060 + 0.034 * ((k + 2) // 3))
+    finger("no_sale", 0.131, 0.150)
     n = (0.0, -math.sin(math.radians(SLOPE)), math.cos(math.radians(SLOPE)))
     bar = s.moving("total", on_slope(block((0, 0.001), (0, 0.001), (0, 0.001)).at(-0.098, 0.022, 0)).v[0], tuple(-q for q in n), (0, 0.006), kind="slide")
     bar.add(key(-0.098, 0.022, 0.099, 0.030, "enamel_tomato", "TOTAL", 0.0125, "enamel_milk", 0.003))
@@ -206,12 +212,10 @@ def _crank(s):
 
 
 def _paper(s):
-    """The slip that is left in the slot after the last sale."""
+    """Where receipts come out: src/game/till/receipt.ts prints them."""
     x, y, z = -0.115, 0.118, 0.335
     if s.near:
         s.add(block((x - 0.036, x + 0.036), (y - 0.010, y + 0.012), (z - 0.001, z + 0.007), "chrome", bevel=0.002, edges="top", hide="bottom", name="paper_slot"))
         s.add(decal([(x - 0.031, y - 0.002, z + 0.0074), (x + 0.031, y - 0.002, z + 0.0074), (x + 0.031, y + 0.002, z + 0.0074), (x - 0.031, y + 0.002, z + 0.0074)], "top",
                     "enamel_ink", dim=0.2, name="paper_gap"))
-        curl = [(0.0, 0.006), (0.001, 0.022), (0.006, 0.037), (0.016, 0.047), (0.027, 0.048)]
-        s.add(surface([[(x - 0.027, y + a, z + b), (x + 0.027, y + a, z + b)] for a, b in curl], "paper", back="same", thick=0.0005, name="paper"))
     s.socket("receipt", (x, y, z + 0.007), 0, 60)

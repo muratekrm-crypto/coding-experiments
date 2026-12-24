@@ -103,6 +103,35 @@ describe('goods in a paper bag', () => {
     expect(looking).toBeGreaterThan(10);
   });
 
+  it('make room for more once it is full: what one sees of it is always right', () => {
+    let [placed, wanted, highest] = [0, 0, 0];
+    for (let seed = 0; seed < 60; seed++) {
+      const contents = new Contents(BAG);
+      const goods = [];
+      for (const size of shopping(seed, 14)) {
+        wanted++;
+        const lying = contents.add(size, goods.map((one) => one.lying));
+        if (!lying) continue;
+        placed++;
+        goods.push({ size, lying });
+      }
+      const boxes = goods.map(({ size, lying }) => ({ ...boxOf(size, lying), box: lying.box }));
+      for (const [i, one] of boxes.entries()) {
+        expect(one.low.y).toBeGreaterThan(BAG.floor - 1e-4);
+        expect([one.box.foot, one.box.top]).toEqual([expect.closeTo(one.low.y, 4), expect.closeTo(one.high.y, 4)]);
+        highest = Math.max(highest, one.high.y);
+        // Those that lie on the floor may have sunk into each other. Nobody sees them.
+        for (const other of boxes.slice(0, i)) {
+          if (Math.min(one.low.y, other.low.y) < BAG.floor + 1e-3) continue;
+          expect(Math.min(...['x', 'y', 'z'].map((axis) => Math.min(one.high[axis], other.high[axis]) - Math.max(one.low[axis], other.low[axis])))).toBeLessThan(0.0125);
+        }
+      }
+    }
+    expect(wanted).toBeGreaterThan(400);
+    expect(placed).toBe(wanted);
+    expect(highest).toBeLessThan(0.38);
+  });
+
   it('give it a belly', () => {
     const contents = new Contents(BAG);
     const tin = packages.get('tin');

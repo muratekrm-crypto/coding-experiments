@@ -3,6 +3,7 @@ import type { Ctx } from '../../app';
 import type { Voices } from '../../audio/voice/module';
 import type { Verb } from '../../game/interact/verbs';
 import { progressOf } from '../../sim/state/people';
+import { operatedBy } from '../../sim/state/tills';
 
 /** Seconds until they answer, and for which they look at us. */
 const [ANSWER, LOOKS] = [0.42, 1.7];
@@ -23,7 +24,9 @@ export function createGreeting(ctx: Ctx, answer: (id: number, after: number) => 
   const looking = new Map<number, number>();
   let outlined: number | null = null;
 
-  const canGreet = (now: Ctx, id: number) => now.sim.state.bodies[id] !== undefined && !greeted.has(id);
+  /** Whoever we are serving has had a word with us, and at a till the key is for stepping away. */
+  const isServed = ({ sim: { state } }: Ctx, id: number) => operatedBy(state, 0)?.visits.some(({ customer }) => customer === id) ?? false;
+  const canGreet = (now: Ctx, id: number) => now.sim.state.bodies[id] !== undefined && !greeted.has(id) && !isServed(now, id);
   const outline = (now: Ctx, id: number | null) => {
     if (id === outlined) return;
     if (outlined !== null) now.view?.people?.highlight(outlined, false);

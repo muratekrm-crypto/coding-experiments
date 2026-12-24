@@ -2,6 +2,8 @@
 
 /** Ticks after which the diary of sounds is read: it keeps only the last few hundred. */
 const LISTEN = 100;
+/** What the page does by itself as soon as it can: a player who does it a moment later comes too late, and that is no mistake. */
+const BY_ITSELF = ['till.tearSlip'];
 
 /**
  * For openGame({ prepare }): nothing is painted while window.isDrawing is false. Without a graphics card painting takes
@@ -25,7 +27,7 @@ export async function drawSeldom(page) {
  * ever asked for because of them. A sound that a browser without a click may not play yet counts.
  */
 export function replay(page, commands, { until, fps = 0, draw = LISTEN }) {
-  return page.evaluate(async ([list, last, rate, every]) => {
+  return page.evaluate(async ([list, last, rate, every, byItself]) => {
     const api = window.__sc;
     const refused = [];
     const actions = {};
@@ -51,8 +53,9 @@ export function replay(page, commands, { until, fps = 0, draw = LISTEN }) {
       await goOn(tick);
       const before = command.type === 'player.pose' ? 0 : api.events(tick).length;
       const result = api.do(command);
-      if (!result.ok) refused.push(`${JSON.stringify(command)} at tick ${tick}: ${result.reason}`);
-      else if (command.type !== 'player.pose') {
+      if (!result.ok) {
+        if (result.reason !== 'wrong_step' || !byItself.includes(command.type)) refused.push(`${JSON.stringify(command)} at tick ${tick}: ${result.reason}`);
+      } else if (command.type !== 'player.pose') {
         actions[command.type] ??= [];
         for (const { type } of api.events(tick).slice(before)) if (!actions[command.type].includes(type)) actions[command.type].push(type);
       }
@@ -60,7 +63,7 @@ export function replay(page, commands, { until, fps = 0, draw = LISTEN }) {
     await goOn(last);
     listen();
     return { refused, actions, played: [...played] };
-  }, [commands, until, fps, Math.min(LISTEN, draw)]);
+  }, [commands, until, fps, Math.min(LISTEN, draw), BY_ITSELF]);
 }
 
 /** Ticks after which a long film is compared with the world in Node and put right: two minutes. */

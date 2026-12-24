@@ -4,11 +4,12 @@ import { products } from '../../src/data/index';
 import { tillRules, usualClerk } from '../../src/data/tills';
 import type { Piece as Money } from '../../src/shared/coins';
 import { loadSim, replay, hashState } from '../../src/sim/kernel';
-import { inHandsOfCustomer, patienceOf, servedAt, sizeOnBelt, tillSpecOf } from '../../src/sim/state/tills';
+import { inHandsOfCustomer, patienceOf, servedAt, sizeOnBelt, standAt, tillSpecOf } from '../../src/sim/state/tills';
 import { systems } from '../../src/sim/systems/index';
 import type { SimSystem } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
 import { costOf } from '../lib/effort';
+import { bodyOf, play, send } from './nav-helpers';
 import { eventsOf, letGoOff, must, refused } from './shop-helpers';
 import {
   BISCUITS, JAM, join, move, onBelt, openShop, PEAS, purseOf, serveUntil, setOdds, shopFor, stand, SUGAR, takeFromShelf, TEA, TOMATOES, until,
@@ -117,6 +118,25 @@ describe('prices', () => {
   it('are not typed for things that can be scanned', () => {
     const { sim, till } = withCustomer([PEAS]);
     refused(sim, { type: 'till.type', unit: onBelt(till, PEAS), price: 5 }, 'nothing_to_do');
+    refused(sim, { type: 'till.ask', unit: onBelt(till, PEAS) }, 'nothing_to_do');
+  });
+
+  it('are known to the customer, and remembered a little cheaper by some', () => {
+    setOdds({ torn: 1 });
+    const { sim, till, customer } = withCustomer([PEAS, JAM]);
+    const unit = onBelt(till, PEAS);
+    for (let i = 0; i < 15; i++) sim.tick();
+    expect(must(sim, { type: 'till.ask', unit })).toEqual({ ok: true, price: 80 });
+    expect(eventsOf(sim, 'till.asked')).toMatchObject([{ customer, unit, product: PEAS, price: 80 }]);
+    expect(sim.state.bodies[customer]?.gesture?.kind).toBe('talk');
+    // It costs nothing but the time, and what they say is right.
+    expect(servedAt(till)?.record.mistakes).toEqual([]);
+    expect(must(sim, { type: 'till.type', unit, price: 80 })).toMatchObject({ accepted: true });
+
+    const other = withCustomer([PEAS], { honest: false });
+    const { price } = must(other.sim, { type: 'till.ask', unit: onBelt(other.till, PEAS) });
+    expect(price).toBe(60);
+    expect(must(other.sim, { type: 'till.type', unit: onBelt(other.till, PEAS), price })).toMatchObject({ accepted: true, price });
   });
 });
 
@@ -298,6 +318,40 @@ describe('the belt', () => {
   });
 });
 
+it('the next one in line is served before they have stepped up, and lays the money down with the last step', () => {
+  const { sim, till, counter } = openShop({ cash: 10_000 });
+  must(sim, { type: 'till.enter', till: till.id });
+  const [first, second] = [shopFor(sim, [PEAS], { purse: [50, 20, 10] }), shopFor(sim, [JAM], { at: 'queue', purse: [100, 20] })];
+  for (const id of [first, second]) {
+    send(sim, id, { to: 'queue', piece: counter.id });
+    play(sim, 20, (events) => events.some(({ type }) => type === 'queue.reached'));
+    join(sim, id, { way: 'exact' });
+  }
+  play(sim, 100, () => till.belt.length === 2);
+  serveUntil(sim, till, 'paid');
+  must(sim, { type: 'till.scan', unit: onBelt(till, JAM) });
+  const front = standAt(counter, 'customer');
+  const far = () => Math.hypot(bodyOf(sim, second).x - front.x, bodyOf(sim, second).z - front.z);
+  expect(servedAt(till)).toMatchObject({ customer: second, stage: 'purse' });
+  expect(far()).toBeGreaterThan(0.7);
+
+  // Nobody says a long good-bye with somebody next to them.
+  until(sim, 'till.bagTaken');
+  expect(until(sim, 'till.done', 10 * tillRules.customer.secondsToGo.inLine)).toMatchObject({ customer: first });
+  send(sim, first, { to: 'away' });
+  const { tick: goneAt } = sim.state;
+  let reachesAt = 0;
+  play(sim, 40, (events) => events.some(({ type }) => type === 'till.tendered'), () => {
+    if (bodyOf(sim, second).gesture?.kind !== 'pay') return;
+    reachesAt ||= sim.state.tick;
+    expect(far()).toBeLessThan(0.15);
+  });
+  // The money was found on the way.
+  expect(sim.state.tick - reachesAt).toBe(10 * tillRules.customer.secondsToLay);
+  expect(sim.state.tick - goneAt).toBeLessThan(30);
+  expect(audit(sim)).toEqual([]);
+});
+
 describe('patience', () => {
   it('lasts as long as somebody serves, however large the basket is', () => {
     const { sim, till } = openShop();
@@ -322,6 +376,22 @@ describe('patience', () => {
     // The note goes back into the purse, and the change into the drawer.
     expect(eventsOf(sim, 'till.abandoned')).toMatchObject([{ customer, why: 'impatient', pieces: [500], units: [{ product: PEAS, from: 'bag' }] }]);
     expect([purseOf(sim, customer), sim.state.money.cash]).toEqual([500, 50_000]);
+  });
+
+  it('shows in the face, and so do mistakes and a good visit', () => {
+    const { sim, till, customer } = withCustomer([PEAS], { patience: 25 });
+    const { bodies } = sim.state;
+    expect(until(sim, 'till.waited')).toMatchObject({ customer, sign: 1 });
+    expect(bodies[customer]!.mood).toBe(-0.25);
+    serveUntil(sim, till, 'cash');
+    must(sim, { type: 'till.handOver' });
+    expect(bodies[customer]!.mood).toBe(-0.65);
+
+    const [happy, other] = [withCustomer([PEAS]), withCustomer([PEAS], { patience: 25 })];
+    serveUntil(happy.sim, happy.till, 'paid');
+    expect(happy.sim.state.bodies[happy.customer]!.mood).toBe(0.6);
+    until(other.sim, 'till.abandoned');
+    expect(other.sim.state.bodies[other.customer]!.mood).toBe(-1);
   });
 
   it('ends for the next one as well, and leaves the first one alone', () => {

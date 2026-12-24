@@ -33,6 +33,8 @@ export interface SettingValues {
   quality: 'auto' | 'low' | 'medium' | 'high';
   /** Actions whose key was changed: action to KeyboardEvent.code. */
   keys: Record<string, string>;
+  /** What the hands have done how often, up to three times: words about it are not needed any more. Nobody chooses this. */
+  known: Record<string, number>;
   /** The player's own arms: tone of the skin, and how strong they are. */
   skin: 'light' | 'medium' | 'dark';
   build: 'broad' | 'slim';
@@ -57,6 +59,7 @@ export const DEFAULT_SETTINGS: SettingValues = {
   volumeAmbience: 1,
   quality: 'auto',
   keys: {},
+  known: {},
   skin: 'light',
   build: 'broad',
 };

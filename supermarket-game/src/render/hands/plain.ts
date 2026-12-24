@@ -1,7 +1,7 @@
 /**
  * What the hands do for everything the player does already, hung on the events of the simulation: so they are alive before
- * stocking, serving and looking have verbs of their own. Whoever writes such a verb plays its action there, and takes
- * its line out of this file.
+ * stocking and looking have verbs of their own. Whoever writes such a verb plays its action there, and takes its line out
+ * of this file. The till is in src/game/till.
  */
 import { Matrix4 } from 'three';
 import type { Ctx } from '../../app';
@@ -12,12 +12,10 @@ import { isAimedAt, isThrown } from '../../game/player';
 import { beside } from '../../game/stock/along';
 import { headingOfTurn } from '../../shared/heading';
 import { findSlot, placeInRack, type CartonPlace } from '../../sim/state/shop';
-import { standAt } from '../../sim/state/tills';
 import { inCage } from '../goods/cards';
 import { sweptAt } from '../goods/pace';
 import { createPose, poseOf, within } from '../goods/pose';
 import { createStream } from '../goods/stream';
-import type { RungUp } from '../../sim/systems/tills';
 import type { SimEvent } from '../../sim/types';
 import type { Hands, Place, Target } from './types';
 
@@ -27,10 +25,6 @@ type By<K extends SimEvent['type']> = Extract<SimEvent, { type: K }>;
 export const TAG = { below: 0.02, before: 0.012, w: 0.052, h: 0.032 };
 /** The sign in the shop door, and how far its middle is over its socket. */
 const SIGN = { w: 0.3, h: 0.225, up: 0.04 };
-/** Metres over the counter at which a customer holds out a hand. */
-const HAND_AT = 1.08;
-/** Metres the lever of the imprinter goes over the card. */
-const SLIDES = 0.2;
 
 const matrix = new Matrix4();
 const stream = createStream();
@@ -173,7 +167,6 @@ export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
       return;
     }
     default:
-      serve(ctx, hands, event);
   }
 }
 
@@ -198,55 +191,4 @@ function face(ctx: Ctx, hands: Hands, { slot, product, to }: By<'slot.faced'>): 
   hands.play('face', {
     target: { x: front.x + Math.cos(heading) * x, y: front.y, z: front.z - Math.sin(heading) * x, heading }, size: { w: 0.1, h: top },
   });
-}
-
-/* ------------------------------------------------------------------ behind the counter */
-
-const KEYS = 6;
-const isCoin = (piece: number) => piece < 500;
-
-function serve(ctx: Ctx, hands: Hands, event: SimEvent): void {
-  const at = (name: string) => ('till' in event ? pointOf(ctx, event.till, name) : undefined);
-  switch (event.type) {
-    case 'till.rung':
-      ring(ctx, hands, event);
-      return;
-    case 'till.setAside':
-      // Behind the till, out of the way.
-      hands.play('scan', { target: event.point, over: at('scanner'), to: at('receipt'), product: event.product });
-      return;
-    case 'till.given':
-    case 'till.takenBack': {
-      const drawer = at(`cash_${event.piece}`);
-      hands.play(isCoin(event.piece) ? 'coin' : 'note', event.type === 'till.given' ? { target: drawer } : { target: drawer, to: drawer });
-      return;
-    }
-    case 'till.cardLaid':
-      hands.play('card', { target: at('tray'), to: at('card') });
-      return;
-    case 'till.leverPulled':
-      lever(ctx, hands, event.till);
-      return;
-    case 'till.slipTorn':
-      hands.play('tear', { target: at('slip') });
-      return;
-    case 'till.paid': {
-      const piece = ctx.sim.state.shop.furniture[event.till];
-      if (event.change.length > 0 && piece) hands.play('give', { to: { ...standAt(piece, 'customer'), y: HAND_AT } });
-      return;
-    }
-    default:
-  }
-}
-
-function ring(ctx: Ctx, hands: Hands, { till, how, product, units, count }: RungUp): void {
-  const target = units[0]?.point;
-  if (how === 'type') hands.play('press', { target: pointOf(ctx, till, `key_${(count % KEYS) + 1}`) });
-  else hands.play('scan', { target, over: pointOf(ctx, till, how === 'weigh' ? 'scale' : 'scanner'), to: pointOf(ctx, till, 'bag'), product });
-}
-
-/** The hand holds the knob, and the lever goes with it over the card and back. */
-function lever(ctx: Ctx, hands: Hands, till: number): void {
-  const solid = ctx.view.furniture.get(till);
-  hands.play('pull', { target: () => pointOf(ctx, till, 'lever') ?? { x: 0, y: 0, z: 0 }, moves: (share) => solid?.move('lever', SLIDES * share) });
 }

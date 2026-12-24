@@ -7,7 +7,7 @@ import type { Ctx, Module } from '../app';
 import { TICK } from '../app';
 import { footfall } from '../audio/map/walking';
 import { PUT, STORE } from '../render/goods/pace';
-import { headingOfTurn } from '../shared/heading';
+import { headingOfTurn, turnBetween } from '../shared/heading';
 import { insideOf, placeInRack, type Carton } from '../sim/state/shop';
 import { carriedBy, middleOf } from '../sim/systems/cartons';
 import type { SimEvent } from '../sim/types';
@@ -61,6 +61,9 @@ const BEFORE = 0.78;
 const STANDS = 0.05;
 /** With something before the eyes one walks as if on tiptoe. */
 const TIPTOE = 0.55;
+/** Pixels of the mouse that end a turn of the head which began by itself. */
+const TWITCH = 30;
+const soft = (part: number) => part * part * (3 - 2 * part);
 
 export function createFirstPerson(make: MakeDevices = typeof window === 'undefined' ? noDevices : devicesOfPage): Module {
   const me = createWalker();
@@ -82,6 +85,10 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   let isTold = false;
   let speed = 0;
   let glide: { x: number; z: number; left: number } | null = null;
+  /** A turn of the head that somebody asked for: how much of it, and how far it is. */
+  let turning: { heading: number; pitch: number; seconds: number; passed: number; moved: number } | null = null;
+  let stillFor = 0;
+  const lean = { x: 0, y: 0, z: 0 };
   let devices: Devices = noDevices({} as Ctx, () => undefined, () => undefined);
   let acts: Acts;
   let carry: CarryParts;
@@ -160,6 +167,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     const taste: Taste = { speed: (lens?.isAway ? 0 : ctx.settings.get('mouseSpeed')) / (lens?.zoom ?? 1), isInverted: ctx.settings.get('invertLook') };
     if (mode === 'locked') turnByMouse(view, moved.right, moved.down, taste);
     if (drag.isDragging) free.drag(moved.right, moved.down);
+    const isLooking = (mode === 'locked' || drag.isDragging) && (moved.right !== 0 || moved.down !== 0);
     if (wheel.isNew) {
       const target = aim.now?.target;
       const turnsThing = !isFree || lens?.isUp || (target !== undefined && verbs.choose(ctx, target, 'wheel')?.why === null);
@@ -168,10 +176,28 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     const rolled = wheel.take();
     free.roll(rolled.right, rolled.down);
     const keys = (input.isDown('turn_right') ? 1 : 0) - (input.isDown('turn_left') ? 1 : 0);
+    stillFor = isLooking || keys !== 0 ? 0 : stillFor + dt;
+    turnHead(dt, isLooking ? Math.abs(moved.right) + Math.abs(moved.down) : keys === 0 ? 0 : Infinity);
     // Nothing slides away from under a hand that is at work near the edge.
     free.frame(view, dt, taste, keys, drag.isDragging || acts.isBusy('take') || acts.isBusy('take_back'));
     const flip = ctx.settings.get('invertWheel') ? -1 : 1;
     return { changes: forHands, steps: rolled.steps * flip };
+  }
+
+  function turnHead(dt: number, moved: number): void {
+    if (!turning) return;
+    turning.moved += moved;
+    if (turning.moved > TWITCH) {
+      turning = null;
+      return;
+    }
+    const { heading, pitch, seconds, passed } = turning;
+    const next = Math.min(seconds, passed + dt);
+    const share = soft(next / seconds) - soft(passed / seconds);
+    view.heading += heading * share;
+    view.pitch += pitch * share;
+    turning.passed = next;
+    if (next >= seconds) turning = null;
   }
 
   function toggle(): void {
@@ -219,9 +245,9 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     body.frame(dt, me, speed, steps, crouch.isOn, ctx.settings.get('headMovement') && !ctx.settings.get('lessMotion'));
 
     const { offset, height } = body;
-    eye.x = me.x - Math.cos(view.heading) * offset.right;
-    eye.z = me.z + Math.sin(view.heading) * offset.right;
-    eye.y = height + offset.up;
+    eye.x = me.x - Math.cos(view.heading) * offset.right + lean.x;
+    eye.z = me.z + Math.sin(view.heading) * offset.right + lean.z;
+    eye.y = height + offset.up + lean.y;
     door.frame(ctx, dt, alpha, me, { x: me.vx, z: me.vz });
   }
 
@@ -348,6 +374,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     get aim() { return player.lens?.isUp ? far : aim.now; },
     get mode() { return devices.pointer.mode; },
     get carry() { return carry; },
+    codeOf: (action) => devices.input.bindings.codeOf(action),
     isDown: (action) => (action === 'hurry' ? hurry.isOn : action === 'crouch' ? crouch.isOn : devices.input.isDown(action)),
     isPressed: (action) => pressed.includes(action),
     act(command) {
@@ -360,6 +387,11 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     glideTo({ x, z }, seconds) {
       glide = { x, z, left: seconds };
     },
+    lookTo(heading, pitch, seconds) {
+      turning = { heading: turnBetween(view.heading, heading), pitch: pitch - view.pitch, seconds: Math.max(1e-3, seconds), passed: 0, moved: 0 };
+    },
+    get stillFor() { return stillFor; },
+    lean: ({ x, y, z }) => void Object.assign(lean, { x, y, z }),
   };
 
   /** Where a carton stands. null: it does not. */
@@ -431,7 +463,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       remember(crowd, ctx.sim.state.bodies);
       door.reset();
       drag.end();
-      [said, glide, dip, spotKey] = [null, null, null, ''];
+      [said, glide, turning, dip, spotKey] = [null, null, null, null, ''];
+      player.lean({ x: 0, y: 0, z: 0 });
       told = { ...told, x: Number.NaN };
       adopt();
       body.jump(me, crouch.isOn);

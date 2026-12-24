@@ -45,8 +45,8 @@ function restock(sim: Sim): void {
 /** Somebody with a purse, a basket and habits walks up to the counter. */
 function comeIn(sim: Sim, till: TillState, dice: Rng): number {
   const way = pick(dice, ['round', 'round', 'exact', 'small', 'card'] as const);
-  // Some have hardly enough, and a few not enough.
-  const purse = fillPurse(dice, int(dice, chance(dice, 0.1) ? 0 : 150, 1200) * 5, way === 'card' ? 'round' : (way satisfies Habit));
+  // Some have hardly enough, a few not enough, and now and then somebody has left it all at home.
+  const purse = fillPurse(dice, chance(dice, 0.02) ? 0 : int(dice, chance(dice, 0.1) ? 0 : 150, 1200) * 5, way === 'card' ? 'round' : (way satisfies Habit));
   const { id } = must(sim, { type: 'body.place', body: { role: 'shopper', purse, hands: { left: { kind: 'basket', goods: [] }, right: null } } });
   for (let units = int(dice, 1, chance(dice, 0.05) ? 25 : 7); units > 0; units--) takeFromShelf(sim, id, pick(dice, GOODS));
   stand(sim, id, till.visits.length > 0 ? 'queue' : 'customer');
@@ -63,7 +63,7 @@ function randomMove(sim: Sim, till: TillState, dice: Rng): Command {
   const unit = things.length > 0 && !chance(dice, 0.05) ? pick(dice, things).id : 99_999;
   const piece = pick(dice, PIECES);
   return pick<Command>(dice, [
-    { type: 'till.scan', unit }, { type: 'till.scan', unit }, { type: 'till.weigh', unit, as: pick(dice, GOODS) }, { type: 'till.type', unit, price: int(dice, 0, 60) * 5 },
+    { type: 'till.scan', unit }, { type: 'till.scan', unit }, { type: 'till.weigh', unit, as: pick(dice, GOODS) }, { type: 'till.type', unit, price: int(dice, 0, 60) * 5 }, { type: 'till.ask', unit },
     { type: 'till.putAside', unit }, { type: 'till.give', piece }, { type: 'till.give', piece }, { type: 'till.takeBack', piece }, { type: 'till.handOver' }, { type: 'till.handOver' },
     { type: 'till.layCard' }, { type: 'till.pullLever' }, { type: 'till.tearSlip' }, { type: 'till.collect', till: till.id }, { type: 'till.deposit', till: till.id },
   ]);

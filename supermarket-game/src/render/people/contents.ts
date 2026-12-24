@@ -21,8 +21,8 @@ export interface Lying {
   turn: readonly [number, number, number, number];
   /** 1 in the open, less down in the basket or bag. */
   openness: number;
-  /** The room it takes: middle, width, depth and top. */
-  box: { x: number; z: number; w: number; d: number; top: number };
+  /** The room it takes: middle, width, depth, top and underside. */
+  box: { x: number; z: number; w: number; d: number; top: number; foot: number };
   litres: number;
 }
 
@@ -44,6 +44,10 @@ export interface Vessel {
   deep: number;
   /** How much it matters that things lie low: much in a basket, little in a bag, where a box stands upright. */
   low: number;
+  /** How much it matters that things lie away from whoever packs: over the front of a bag one sees only what stands at its far side. */
+  away: number;
+  /** Things look at whoever stands behind it and packs, instead of out of its front. */
+  isPackedFromBehind: boolean;
   /** How high goods may come at a place. */
   roomAbove(x: number, z: number): number;
   /** Half the width of what hangs across its middle, and how high goods may come there. */
@@ -74,7 +78,7 @@ const WAYS = [
 
 /** As in basket.py. */
 export const BASKET: Vessel = {
-  w: 0.42, d: 0.3, h: 0.2, slim: 0.86, corner: 0.055, floor: 0.0065, wire: 0.004, deep: 0.68, low: 0.6, arm: ARM,
+  w: 0.42, d: 0.3, h: 0.2, slim: 0.86, corner: 0.055, floor: 0.0065, wire: 0.004, deep: 0.68, low: 0.6, away: 0, isPackedFromBehind: false, arm: ARM,
   roomAbove(x, z) {
     let most = HIGHEST;
     if (Math.abs(z) < HANDLES.half) {
@@ -90,7 +94,7 @@ export const BASKET: Vessel = {
 const CORDS = { half: 0.06, under: 0.346, rim: 0.268 };
 /** As in bag_paper.py. What stands at its ends looks out at the top. */
 export const BAG: Vessel = {
-  w: 0.255, d: 0.165, h: 0.272, slim: 1, corner: 0, floor: 0.002, wire: 0.006, deep: 0.45, low: 0.15, arm: { half: CORDS.half, under: CORDS.under },
+  w: 0.255, d: 0.165, h: 0.272, slim: 1, corner: 0, floor: 0.002, wire: 0.006, deep: 0.45, low: 0.15, away: 0.04, isPackedFromBehind: true, arm: { half: CORDS.half, under: CORDS.under },
   roomAbove: (x, z) => (Math.abs(x) < CORDS.half ? CORDS.under - (CORDS.under - CORDS.rim) * Math.min(1, Math.abs(z) / 0.078) : 0.375),
 };
 
@@ -119,6 +123,24 @@ export function isInside(x: number, z: number, w: number, d: number, y: number, 
   return overX <= 0 || overZ <= 0 || Math.hypot(overX, overZ) + own <= corner;
 }
 
+/** Half a turn more, around the vertical. */
+const turnedAround = ([x, y, z, w]: Lying['turn']): Lying['turn'] => [z, w, -x, -y];
+
+/** Where the top of a thing is held against what is above it: ends, middle and halfway. What lies across the middle is held against the arm as well. */
+const PARTS = [-0.5, -0.25, 0, 0.25, 0.5];
+
+const lightAt = ({ deep, h }: Vessel, foot: number, top: number): number => Math.min(1, deep + ((1 - deep) * (foot + (top - foot) * 0.7)) / h);
+
+/** So many metres down, and no further than onto the floor. */
+function lower(lying: Lying, by: number, vessel: Vessel): void {
+  const { box } = lying;
+  const sinks = Math.min(by, box.foot - vessel.floor);
+  lying.y -= sinks;
+  box.top -= sinks;
+  box.foot -= sinks;
+  lying.openness = lightAt(vessel, box.foot, box.top);
+}
+
 export class Contents {
   private readonly vessel: Vessel;
   private readonly columns: number;
@@ -138,12 +160,42 @@ export class Contents {
   }
 
   /** Something else was taken out: this one still lies here. */
-  keep({ box: { x, z, w, d, top } }: Lying): void {
-    this.cover(x, z, w, d, top);
+  keep({ box }: Lying): void {
+    this.cover(box);
   }
 
-  /** The best place for one more, or null if none is left. */
-  add(size: Size): Lying | null {
+  /**
+   * The best place for one more, or null if none is left. A bag holds more than one can see in it: with `others` those give way
+   * and sink, the lowest ones into each other, until there is room on top of them.
+   */
+  add(size: Size, others?: Iterable<Lying | null>): Lying | null {
+    const found = this.look(size, false);
+    if (found || !others) return found;
+    const lying = this.look(size, true);
+    if (!lying) return null;
+    const { x, z, w, d, top } = lying.box;
+    const sinks = this.over(x, z, w, d, top);
+    this.sink(sinks);
+    for (const one of others) if (one) lower(one, sinks, this.vessel);
+    lower(lying, sinks, this.vessel);
+    this.cover(lying.box);
+    return lying;
+  }
+
+  /** Metres that it is too high for its place. */
+  private over(x: number, z: number, wide: number, deep: number, top: number): number {
+    const { vessel } = this;
+    let most = Math.abs(x) - wide / 2 >= vessel.arm.half ? 0 : Math.max(0, top - vessel.arm.under);
+    for (const part of PARTS) for (const other of PARTS) most = Math.max(most, top - vessel.roomAbove(x + part * wide, z + other * deep));
+    return most;
+  }
+
+  private sink(by: number): void {
+    for (let i = 0; i < this.heights.length; i++) this.heights[i] = Math.max(this.vessel.floor, (this.heights[i] as number) - by);
+  }
+
+  /** `isPressed`: it may be too high. */
+  private look(size: Size, isPressed: boolean): Lying | null {
     const { vessel } = this;
     const { w, h, d } = size;
     const isBottle = h > 1.9 * Math.max(w, d) && Math.min(w, d) > 0.045;
@@ -160,21 +212,23 @@ export class Contents {
           if (!isInside(x, z, wide, deep, vessel.floor, size.round && way.kind === 'up', vessel)) continue;
           const ends = vessel.w / 2 - Math.abs(x) - wide / 2;
           const sides = vessel.d / 2 - Math.abs(z) - deep / 2;
-          const place = liking + (isBottle ? ends * 0.35 : Math.min(ends, sides) * 0.05 + (ends + sides) * 0.03);
+          const place = liking + (isBottle ? ends * 0.35 : Math.min(ends, sides) * 0.05 + (ends + sides) * 0.03) - z * vessel.away;
           // A bottle that stands is not too tall.
           const tall = isBottle && way.kind === 'up' ? 0.05 : high * vessel.low;
           if (place + tall >= least) continue;
           const [y, gaps] = this.ground(x, z, wide, deep);
           const worth = place + tall + y + gaps * 1.2;
-          if (worth >= least || !this.fits(x, z, wide, deep, y + high)) continue;
+          if (worth >= least || (!isPressed && this.over(x, z, wide, deep, y + high) > 0)) continue;
           least = worth;
           best = { x, y, z, way, room };
         }
       }
     }
     if (!best) return null;
-    const { x, y, z, way: { turn }, room: [wide, high, deep] } = best;
-    this.cover(x, z, wide as number, deep as number, y + (high as number));
+    const { x, y, z, way, room: [wide, high, deep] } = best;
+    const box = { x, z, w: wide as number, d: deep as number, top: y + (high as number), foot: y };
+    if (!isPressed) this.cover(box);
+    const turn = vessel.isPackedFromBehind ? turnedAround(way.turn) : way.turn;
     const [qx, qy, qz, qw] = turn;
     // From the middle of the box back to the middle of the underside of the package.
     const half = h / 2;
@@ -182,8 +236,8 @@ export class Contents {
       x: x - 2 * (qx * qy - qw * qz) * half,
       y: y + (high as number) / 2 - (1 - 2 * (qx * qx + qz * qz)) * half,
       z: z - 2 * (qy * qz + qw * qx) * half,
-      turn, openness: Math.min(1, vessel.deep + ((1 - vessel.deep) * (y + (high as number) * 0.7)) / vessel.h),
-      box: { x, z, w: wide as number, d: deep as number, top: y + (high as number) },
+      turn, openness: lightAt(vessel, y, y + (high as number)),
+      box,
       litres: w * h * d * 1000,
     };
   }
@@ -214,17 +268,8 @@ export class Contents {
     return [most, most - sum / Math.max(1, count)];
   }
 
-  private fits(x: number, z: number, wide: number, deep: number, top: number): boolean {
-    const { vessel } = this;
-    for (const part of [-0.5, -0.25, 0, 0.25, 0.5]) {
-      for (const other of [-0.5, -0.25, 0, 0.25, 0.5]) if (top > vessel.roomAbove(x + part * wide, z + other * deep)) return false;
-    }
-    // Long things that lie across the middle do not miss the arm between two of these points.
-    return Math.abs(x) - wide / 2 >= vessel.arm.half || top <= vessel.arm.under;
-  }
-
-  private cover(x: number, z: number, wide: number, deep: number, top: number): void {
-    const [x0, x1, z0, z1] = this.cells(x, z, wide, deep);
+  private cover({ x, z, w, d, top }: Lying['box']): void {
+    const [x0, x1, z0, z1] = this.cells(x, z, w, d);
     for (let row = z0; row <= z1; row++) for (let at = row * this.columns + x0; at <= row * this.columns + x1; at++) this.heights[at] = Math.max(this.heights[at] as number, top);
   }
 }

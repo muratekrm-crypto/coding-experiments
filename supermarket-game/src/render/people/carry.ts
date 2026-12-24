@@ -28,6 +28,7 @@ export function createCarry(view: View): Carry {
   function drawUnits({ hands: { load: { items } } }: Actor, { units }: Carried): void {
     const { goods } = view;
     if (!goods) return;
+    let drawn = 0;
     for (const item of items) {
       const isSeen = item.by !== 'basket' || item.lying !== null;
       let unit = units.get(item);
@@ -36,10 +37,11 @@ export function createCarry(view: View): Carry {
         unit = goods.unit(item.product);
         units.set(item, unit);
       }
+      drawn++;
       unit.moveTo(item.place);
       unit.shade(item.by === 'basket' && item.lying ? item.lying.openness : 1);
     }
-    if (units.size <= items.length) return;
+    if (units.size === drawn) return;
     for (const [item, unit] of units) {
       if (items.includes(item)) continue;
       unit.remove();

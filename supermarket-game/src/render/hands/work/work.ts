@@ -20,6 +20,8 @@ export interface Work {
   ends?(): void;
   /** The carton in the hands leans towards the shelf for it. */
   leans?: boolean;
+  /** This hand does not wait in the picture for more to do. */
+  leaves?: Side;
 }
 
 /** A target with its directions, looked up anew if it moves. */
@@ -36,9 +38,25 @@ export interface Spot {
   glide(dt: number, rate: number): void;
 }
 
+/** Something that the right hand passes on, and the left one takes and puts down where it belongs. */
+export interface Passed {
+  readonly order: Order;
+  /** How the left hand has it. */
+  readonly grab: Grab;
+  /** Seconds of `Tools.now` at which it changes hands and at which it lies there. */
+  readonly passes: number;
+  readonly lands: number;
+  /** When the left hand sets off for it. */
+  setsOff: number;
+  /** It has it. */
+  isTaken: boolean;
+}
+
 export interface Tools {
   eye: PerspectiveCamera;
   grabs: Grabs;
+  /** Seconds since the shop has been opened, as the hands count them. */
+  readonly now: number;
   spot(target: Target | undefined): Spot;
   /** The carton or tray in both hands, and where; also for a moment after it is gone. `isIn`: they have it. */
   readonly carton: { place: Matrix4; size: Size; isOpen: boolean; isTray: boolean; readonly isIn: boolean };
@@ -54,16 +72,24 @@ export interface Tools {
   home(side: Side): Step;
   /** The left hand with its palm up, where coins are put. */
   palmUp(goal: Goal): void;
-  grabOf(order: Order): Grab;
+  /** How this hand holds it. */
+  grabOf(order: Order, side?: Side): Grab;
   /** What the simulation has put into the right hand already still stands there until the hand carries it. */
   fetch(place: Matrix4): void;
   /**
-   * The thing of the order goes with the right hand from now on: held as this package is, or as it lies at this spot. `lands`:
-   * it is laid down at `to`, not dropped. `hangs`: from the hand, straight down.
+   * The thing of the order goes with the right hand from now on, or with this one: held as this package is, or as it lies at
+   * this spot. `lands`: it is laid down at `to`, not dropped. `hangs`: from the hand, straight down.
    */
-  carry(order: Order, how: Grab | Spot, as?: 'lands' | 'hangs'): void;
+  carry(order: Order, how: Grab | Spot, as?: 'lands' | 'hangs', side?: Side): void;
   /** It stays there, or falls to where it should go within so many seconds. */
-  letGo(falls?: number): void;
+  letGo(falls?: number, side?: Side): void;
+  /** Whether the left hand has time to take what the right one passes on. */
+  readonly isLeftFree: boolean;
+  /** What is on its way through both hands, in the order in which it comes. What the left one has not taken in time flies on by itself. */
+  readonly passed: readonly Passed[];
+  pass(one: Passed): void;
+  /** The left hand takes it, from the right one or out of the air. */
+  take(one: Passed): void;
   /** A lever or a drawer goes the rest of its way without the hand. */
   runOut(moves: (share: number) => void, from: number, to: number, seconds: number): void;
 }

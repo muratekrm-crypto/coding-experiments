@@ -28,6 +28,8 @@ export const tillRules = {
     customer: 0.45,
     /** Metres per second: whoever is quicker does not unpack yet. */
     still: 0.1,
+    /** So close to their point the hand with the money goes to the tray together with the last step. */
+    lastStep: 0.13,
   },
 
   /** Its length, width and speed are in specs/furniture, because its model needs them too. */
@@ -57,14 +59,30 @@ export const tillRules = {
       /** Seconds from the sound of one to that of the next. */
       apart: 0.15,
     },
-    /** From the total to the money on the tray. */
+    /** From the total to the money on the tray, and the last part of that: the hand goes there. Whoever steps up to the counter first has found it on the way. */
     secondsToPay: { round: 0.6, exact: 1.2, small: 2, card: 0.5 },
+    secondsToLay: 0.4,
     /** How often somebody who pays in round notes adds coins so that the change comes out even. */
     easesChange: 0.25,
-    secondsToSign: 0.8,
-    /** After paying: until the bag is taken, until the customer turns to leave. */
+    /** From the lever until the name stands there. The hand sets out for the pen a little later than that is pulled. */
+    secondsToSign: 1.1,
+    signsAfter: 0.2,
+    /** Whoever was served so well, 0 to 1, is pleased: gets a stamp and nods. */
+    pleasedFrom: 0.6,
+    /** After paying: until the bag is taken. Change comes first, out of the same hand; so does, after a card, a stamp out of the one that has torn the slip. */
     secondsToBag: 0.5,
-    secondsToGo: 1.1,
+    secondsForChange: 0.4,
+    secondsForStamp: 0.5,
+    /** From then on until the customer turns to leave, sooner with somebody next to them who has unpacked already, and what it takes longer until money that was too much is back on the tray. */
+    secondsToGo: { alone: 1, inLine: 0.5 },
+    secondsToGiveBack: 0.7,
+    /** Pointing at something they do not want after all, and a shake of the head at a mistake. */
+    secondsToPoint: 1.6,
+    secondsToShake: 0.9,
+    /** And tells what something costs. */
+    secondsToAnswer: 1.1,
+    /** What the face makes of it, where −1 has had enough and 1 is delighted: a mistake, each sign of impatience, going without anything; change in as few pieces as can be, and being pleased. */
+    moods: { mistake: -0.4, waits: -0.25, gone: -0.5, neat: 0.2, pleased: 0.4 },
     /** What strangers have on them, in cents, if nobody said so. */
     purseCents: [2000, 6000],
   },
@@ -89,6 +107,12 @@ export const tillRules = {
     secondThoughts: 0.006,
     secondThoughtsAfter: [1, 4],
   },
+
+  /** What loose goods weigh whose size says nothing, in grams, and how much more or less each of them has than it should. */
+  scale: { grams: 500, off: 0.06 },
+
+  /** People who are not honest remember a price that much cheaper, in whole steps of so many cents. */
+  memory: { cheaper: 0.8, step: 5 },
 
   /** Units rung up one after the other in no more than so many seconds each belong to one streak. */
   streakSeconds: 1.6,

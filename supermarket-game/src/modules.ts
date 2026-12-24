@@ -11,6 +11,7 @@ import { createGlasses } from './game/glasses/module';
 import { createFirstPerson } from './game/module';
 import { createStocking } from './game/stock/module';
 import { createSwitches } from './game/switches';
+import { createCheckout } from './game/till/module';
 import { fx } from './render/fx/module';
 import { goods } from './render/goods/module';
 import { hands } from './render/hands/module';
@@ -33,6 +34,7 @@ export const modules: Module[] = [
   view, // first: light, building, camera
   hands, // of the player
   people,
+  createCheckout(), // what lies on counters with a till, and what one does behind them: after the hands it goes through
   goods, // everything for sale, after those who hold some of it
   fx, // dust and scraps that others stir up
   overlay, // what the opera glasses show, after everybody it is about

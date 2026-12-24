@@ -295,7 +295,7 @@ const makers: Record<SceneName, (ctx: Ctx) => Scene> = {
           ctx.view.hands?.play(i < 3 ? 'coin' : 'note', {
             target: cash(change[i] as number), ...(thing && { thing }),
             at(moment) {
-              if (moment === 'lands' && thing && ctx.view.hands) taken.push(ctx.view.hands.keep(thing, 'left', 'palm', i < 3 ? coinIn(i) : noteIn));
+              if (moment === 'lands' && thing && ctx.view.hands) taken.push(ctx.view.hands.keep({ moveTo: thing.moveTo, place: thing.matrix }, 'left', 'palm', i < 3 ? coinIn(i) : noteIn));
             },
           });
         }),

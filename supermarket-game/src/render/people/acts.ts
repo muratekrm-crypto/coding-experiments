@@ -24,6 +24,11 @@ export interface Act {
   frames: number[];
   /** Goes round from the last time on until it is told to end. */
   loops: boolean;
+  /**
+   * When it was first to be seen. What the player sets off between two ticks shows only after the next one; it comes in
+   * from there, so that no hand jumps to make up for it.
+   */
+  seen: number;
   /** Seconds in which it comes and goes. */
   comes: number;
   goes: number;
@@ -41,6 +46,7 @@ export interface Act {
 }
 
 const TICK = 0.1;
+const FRAME = 1 / 60;
 /** Seconds that somebody who signs, or takes something, needs for it if nobody says so, and part of them until the hand has it. */
 const USUAL = 0.9;
 const TAKEN = 0.45;
@@ -67,14 +73,15 @@ export interface Situation {
 export class Acts {
   readonly list: Act[] = [];
   private count = 0;
+  private now = 0;
 
   reset(): void {
     this.list.length = 0;
   }
 
   /** How much of an act is to be seen at this time. */
-  static share({ times, comes, goes, ends }: Act, now: number): number {
-    const inwards = (now - (times[0] as number)) / comes;
+  static share({ seen, comes, goes, ends }: Act, now: number): number {
+    const inwards = (now - seen) / comes;
     const outwards = (ends - now) / goes;
     const part = Math.min(1, Math.max(0, Math.min(inwards, outwards)));
     return part * part * (3 - 2 * part);
@@ -108,7 +115,8 @@ export class Acts {
     }
   }
 
-  private add(act: Act): Act {
+  private add(what: Omit<Act, 'seen'>): Act {
+    const act = { ...what, seen: Math.max(what.times[0] as number, this.now - FRAME) };
     if (this.list.length > 3) this.list.shift();
     this.list.push(act);
     return act;
@@ -117,6 +125,7 @@ export class Acts {
   /** A new gesture has begun, or the last one is over without another one (null). */
   begin(gesture: Gesture | null, now: number, s: Situation): Act | null {
     this.count++;
+    this.now = now;
     this.rise(now, s.fps);
     const luck = chance(s.manner.seed, 40 + this.count);
     if (!gesture) {
@@ -267,7 +276,7 @@ export class Acts {
     const down = clip.goals?.[0]?.frames[1] ?? 31;
     const stays = start + Math.max(1, Number.isFinite(long) ? long - 0.9 : 1);
     this.yield(now, 0.25);
-    const act: Act = {
+    const act: Omit<Act, 'seen'> = {
       name: 'kneel', clip, mask: 'all', times: [start, start + down / s.fps, stays, stays + (clip.frames - 40) / s.fps], frames: [0, down - 5, down - 5, clip.frames - 1], loops: false,
       comes: 0.2, goes: 0.3, ends: Number.isFinite(long) ? stays + (clip.frames - 40) / s.fps : Infinity, target: null, hand: null, at: Infinity, leads: true,
     };

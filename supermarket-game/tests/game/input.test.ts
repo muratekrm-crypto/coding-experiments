@@ -1,6 +1,6 @@
 /** Keys, wheel, look and the pointer lock, without a browser. */
 import { describe, expect, it } from 'vitest';
-import { ACTIONS, readBindings } from '../../src/game/input/actions';
+import { ACTIONS, readBindings, type ActionSpec } from '../../src/game/input/actions';
 import { createDrag } from '../../src/game/input/drag';
 import { createInput, type Change } from '../../src/game/input/input';
 import { createLatch } from '../../src/game/input/latch';
@@ -53,8 +53,9 @@ describe('keys', () => {
     expect(bindings.codeOf('use')).toBe('ArrowUp');
   });
 
-  it('no two things have the same key to begin with', () => {
-    const keys = Object.values(ACTIONS).flatMap((spec) => ['key', 'also'].flatMap((name) => (name in spec ? [(spec as unknown as Record<string, string>)[name]] : [])));
+  it.each([undefined, 'till'])('no two things have the same key in the same place (%s) to begin with', (place) => {
+    const keys = Object.values(ACTIONS as Record<string, ActionSpec>).filter(({ at }) => at === place).flatMap(({ key, also }) => (also ? [key, also] : [key]));
+    expect(keys.length).toBeGreaterThan(10);
     expect(new Set(keys).size).toBe(keys.length);
   });
 

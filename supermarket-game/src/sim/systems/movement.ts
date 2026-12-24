@@ -7,7 +7,7 @@ import { crossLine } from '../nav/crossing';
 import { useDoors } from '../nav/doors';
 import { footOf, layFloor, roomNear, waysFor, type Floor } from '../nav/floor';
 import { buildGrid } from '../nav/grid';
-import { SQUEEZE, shuffle, walk as takeStep } from '../nav/legs';
+import { CLOSE_UP, SHUFFLE, SQUEEZE, shuffle, walk as takeStep } from '../nav/legs';
 import { DT, face, introduce, takeMover, type Mover } from '../nav/mover';
 import { isAtGoal } from '../nav/places';
 import { choosePost, isBarred, isRouteFree, onRoute, planWay } from '../nav/plan';
@@ -374,7 +374,7 @@ function stand(scene: Scene, me: Mover): void {
   }
   const push = me.inLine >= 0 ? { x: 0, z: 0 } : makeRoom(me, post, scene.floor);
   const isPushed = push.x !== 0 || push.z !== 0;
-  const stands = shuffle(me, post.x + push.x, post.z + push.z, post.heading, scene.floor, isPushed ? 0.015 : 0.05);
+  const stands = shuffle(me, post.x + push.x, post.z + push.z, post.heading, scene.floor, isPushed ? 0.015 : 0.05, me.inLine >= 0 && !me.wide ? CLOSE_UP : SHUFFLE);
   if (stands && me.inLine >= 0) reachPlace(scene, me);
   // Something keeps it from standing exactly there: then here is good enough.
   const far = Math.hypot(post.x - me.x, post.z - me.z);

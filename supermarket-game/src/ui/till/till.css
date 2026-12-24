@@ -1,0 +1,110 @@
+/* One slip of paper in the lower left corner: neither goods nor hands come there, wherever one looks from behind a counter. */
+.layer-till {
+  z-index: var(--layer-hud);
+}
+.till-strip {
+  position: absolute;
+  left: var(--s6);
+  bottom: var(--s6);
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+}
+.till-paper {
+  display: flex;
+  align-items: end;
+  gap: var(--s6);
+  padding: var(--s3) var(--s6) var(--s3) var(--s4);
+  animation: till-in var(--t-slide) var(--ease-paper);
+}
+@keyframes till-in {
+  from { translate: 0 1rem; opacity: 0; }
+}
+.till-part {
+  display: grid;
+  gap: 0.15rem;
+  white-space: nowrap;
+}
+.till-part[data-wide] {
+  min-width: 10.5rem;
+}
+.till-label {
+  line-height: 1.2;
+}
+.till-price {
+  font-size: var(--size-lead);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.till-sum {
+  min-width: 6.4rem;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.till-hand {
+  display: flex;
+  align-items: end;
+  padding-left: var(--s6);
+  border-left: var(--hair) solid var(--clay);
+}
+.till-hand[data-is='right'] {
+  color: var(--bottle);
+}
+.till-hand[data-is='over'] {
+  color: var(--berry);
+}
+.till-tick {
+  width: 2rem;
+  padding-left: var(--s1);
+}
+.till-card {
+  display: grid;
+  gap: var(--s2);
+  justify-items: center;
+  padding: var(--s3) var(--s4);
+  animation: till-in var(--t-slide) var(--ease-paper);
+}
+.till-again {
+  font: 1.5rem / 1 var(--face-shop);
+  color: var(--bottle);
+}
+.till-fields {
+  display: flex;
+  gap: var(--s2);
+}
+.till-field {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--line) solid var(--bottle);
+  border-radius: 50%;
+}
+.till-mark {
+  display: block;
+  width: 2.9rem;
+  margin: calc(-0.2rem - var(--line));
+  color: var(--berry);
+}
+.till-words .paper {
+  padding: var(--s1) var(--s4);
+  font-size: var(--size-lead);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.till-words {
+  animation: till-in var(--t-slide) var(--ease-paper);
+}
+.till-words[data-wrong] .paper {
+  color: var(--berry);
+}
+.till-keys .paper {
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--s4);
+  padding: var(--s1) var(--s4);
+  white-space: nowrap;
+}
+.till-key {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}

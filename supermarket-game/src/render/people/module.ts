@@ -112,6 +112,11 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
         bringBasket,
         bringBag,
         socket: made.socket,
+        handOver: (id, product, target) => made.actors.get(id)?.hands.load.handOver(product, target) ?? false,
+        countsOut(id, pieces, every) {
+          const actor = made.actors.get(id);
+          actor?.hands.countsOut(pieces, every, actor.time);
+        },
       };
     },
 

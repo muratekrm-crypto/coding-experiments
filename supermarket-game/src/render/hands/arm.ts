@@ -9,6 +9,8 @@ import type { Rig, ArmBones } from './rig';
 const SHOULDER = { side: 0.2, down: 0.31, back: 0.06 };
 /** For what is further away one leans in: the shoulder goes with the hand from so many metres on, by these shares of the rest. */
 const LEANS = { from: 0.5, ahead: 0.85, down: 0.34, side: 0.06 };
+/** The same for what is far out on the side of the arm: metres from the shoulder on, and the share. Otherwise the sleeve would lie across the picture. */
+const OUT = { from: 0.25, share: 0.6 };
 /** So far below the edge of the picture the shoulder stays. */
 const HIDDEN = 0.075;
 /** The upper arm is drawn longer by so many metres. */
@@ -43,6 +45,7 @@ export function createArm(rig: Rig): Arm {
     const leans = Math.max(0, arm.wrist.length() - LEANS.from);
     shoulder.addScaledVector(back, -LEANS.ahead * leans).addScaledVector(up, -LEANS.down * leans);
     shoulder.x += LEANS.side * leans;
+    shoulder.x += OUT.share * Math.max(0, arm.wrist.x - shoulder.x - OUT.from);
     const edge = Math.min(0, shoulder.z) * Math.tan((eye.fov * Math.PI) / 360) - HIDDEN;
     shoulder.y = Math.min(shoulder.y, edge);
   }

@@ -45,6 +45,27 @@ describe('what the rules tell', () => {
   it('waiting at the till is heard: first a hm, then a sigh, then a tut', () => {
     expect([1, 2, 3].map((sign) => about({ type: 'till.waited', till: 1, customer: id, sign })[0]?.sound)).toEqual(['hm', 'sigh', 'tut']);
   });
+  it('whoever steps up to our till says so now and then, and we hum; and so does the next one, after the goodbye', () => {
+    const till = Object.values(state.tills)[0]!;
+    const often = (event: object) => {
+      const dice = rng();
+      return Array.from({ length: 200 }, () => occasionsOf(event as SimEvent, state, dice)).filter(({ length }) => length > 0);
+    };
+    till.operator = 0;
+    const all = often({ type: 'till.joined', till: till.id, customer: id, place: 0, units: 3 });
+    expect(all.length).toBeGreaterThan(70);
+    expect(all.length).toBeLessThan(130);
+    expect(all[0]).toMatchObject([{ id, say: { key: 'steps_up', person: 'fenwick' } }, { id: 0, sound: 'mhm' }]);
+    // In the line one waits for one's turn.
+    expect(often({ type: 'till.joined', till: till.id, customer: id, place: 1, units: 3 })).toEqual([]);
+    till.visits.push({ customer: id, stage: 'goods' } as never);
+    const [first] = often({ type: 'till.done', till: till.id, customer: 99, outcome: 'gone' });
+    expect(first).toMatchObject([{ id, say: { key: 'steps_up' } }, { id: 0 }]);
+    till.visits = [];
+    // Staff do not hum for us.
+    till.operator = null;
+    expect(often({ type: 'till.joined', till: till.id, customer: id, place: 0, units: 3 }).every(({ length }) => length === 1)).toBe(true);
+  });
   it('we answer whoever asks us, without words', () => {
     expect(about({ type: 'shopper.helped', id, by: 0, knows: true })).toEqual([{ id: 0, sound: 'mhm', use: 0 }]);
     expect(about({ type: 'shopper.helped', id, by: id, knows: false })[0]).toMatchObject({ id, say: { key: 'unsure' } });
@@ -119,6 +140,14 @@ describe('saying hello', () => {
     lab.tap('KeyE');
     expect(heard).toHaveLength(1);
     expect(lab.offers.map(({ verb }) => verb)).not.toContain('Greet');
+  });
+  it('not to whoever we are serving: they have been looked in the eye', async () => {
+    const { lab, id } = await meet();
+    const till = Object.values(lab.state.tills)[0]!;
+    Object.assign(till, { operator: 0, visits: [{ customer: id, stage: 'goods' }] });
+    lab.frame();
+    expect(lab.offers.map(({ verb }) => verb)).not.toContain('Greet');
+    Object.assign(till, { operator: null, visits: [] });
   });
   it('takes nothing out of anybody\'s hands', async () => {
     const { lab, id } = await meet();

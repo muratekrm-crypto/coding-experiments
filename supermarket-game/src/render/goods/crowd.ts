@@ -7,6 +7,7 @@ import { Frustum, Matrix4, Vector3, type Camera, type RawShaderMaterial, type Sc
 import type { ProductId } from '../../data/types';
 import type { Materials } from '../material/materials';
 import type { PassHook } from '../passes';
+import { IN_HAND } from '../finish';
 import { changeRows, createCopies, createRows, IN_THE_OPEN, type Copies, type Rows } from '../solids/copies';
 import type { Lod, Shapes } from '../solids/shapes';
 import { ROOM, type Closeups } from './closeup';
@@ -154,6 +155,13 @@ export class Bunch {
     const { iLook } = this.lists;
     for (let i = 0; i * 4 < iLook.length; i++) iLook[i * 4] = i >= from && i < from + count ? 1 : 0;
     this.isMarked = count > 0;
+    this.hasChanged = true;
+  }
+
+  /** In a hand of the player they cover the outline of what is behind them and get none, as the hand does. */
+  hold(): void {
+    const { iLook } = this.lists;
+    for (let i = 0; i < iLook.length; i += 4) iLook[i] = IN_HAND;
     this.hasChanged = true;
   }
 

@@ -71,6 +71,17 @@ export class Load {
     return this.items.findLast((item) => item.by === by) ?? null;
   }
 
+  /** One of these leaves the right hand for good, the one nearest to `target`: that gets the place in the room where it was. */
+  handOver(product: string, target: Matrix4): boolean {
+    v2.setFromMatrixPosition(target);
+    const far = ({ place }: Item) => v1.setFromMatrixPosition(place).distanceTo(v2);
+    const [nearest] = this.items.filter((item) => item.product === product && item.by === 'right').toSorted((a, b) => far(a) - far(b));
+    if (!nearest) return false;
+    target.copy(nearest.place);
+    this.drop(nearest);
+    return true;
+  }
+
   /** After a tick: the same units as in the state, each where it can be seen getting to. */
   follow({ hands: { left, right } }: Body, now: number): void {
     const { items } = this;
@@ -190,7 +201,7 @@ export class Load {
       for (const { lying } of this.items) if (lying) this.contents.keep(lying);
       this.isDisturbed = false;
     }
-    return this.contents.add(size);
+    return this.contents.add(size, this.vessel === 'bag' ? this.items.map(({ lying }) => lying) : undefined);
   }
 }
 

@@ -20,6 +20,7 @@ import { ask } from './parts/dialog';
 import { listenToKeys, ScreensLayer } from './screens/screens';
 import { SlipsLayer } from './slips';
 import { pass, passForAnimations } from './timers';
+import { TillLayer } from './till/line';
 import { writeTokens } from './tokens';
 import { createUi, type UiState } from './ui';
 import { AimLayer } from './world/crosshair';
@@ -156,6 +157,7 @@ function Layers({ state, time, aimHidden, place, held }: LayersProps) {
     <>
       <div class="layer layer-pins" ref={(layer) => void (layer && ui.pins.mount(layer))} />
       <HudLayer hud={ui.hud} time={time} woken={woken} />
+      <TillLayer />
       <AimLayer offered={offered} hidden={aimHidden} place={place} held={held} />
       <ScreensLayer ui={ui} />
       <SlipsLayer slips={slips} />

@@ -1,5 +1,6 @@
 /** All shapes of a kind in one set of buffers, so that a single draw call can show any mixture of them. */
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
+import type { Ink } from '../../data/types';
 import type { List, Pack } from '../pack';
 
 /** From and how many, in indices of the shared buffer. */
@@ -46,6 +47,8 @@ export interface Shape {
   lods: Lod[];
   hasGlass: boolean;
   sockets: Record<string, Socket>;
+  /** What the colour slots 1 to 3 usually have, for whoever adds it and knows nothing better. */
+  inks: readonly Ink[];
   /** Parents come before their children. */
   moving: MovingPart[];
 }
@@ -64,6 +67,7 @@ export interface SolidsMeta {
   meshes: Record<string, {
     bounds: [Corner, Corner];
     lods: LodMeta[];
+    colours?: { part: string; ink: Ink }[];
     sockets?: Record<string, Socket>;
     moving?: Record<string, { kind: 'turn' | 'slide'; pivot: Corner; axis: Corner; limits?: [number, number]; parent?: string; bounds: [Corner, Corner]; lods: LodMeta[] }>;
   }>;
@@ -107,7 +111,7 @@ export function createShapes(names: readonly AttributeName[] = ['position', 'nor
   function createShape(name: string, [low, high]: [Corner, Corner], lods: Lod[], sockets: Record<string, Socket> = {}): Shape {
     const [min, max] = [new Vector3(...low), new Vector3(...high)];
     return {
-      name, min, max, lods, sockets, moving: [],
+      name, min, max, lods, sockets, inks: [], moving: [],
       middle: min.clone().add(max).multiplyScalar(0.5), radius: min.distanceTo(max) / 2,
       hasGlass: lods.some(({ glass }) => glass.count > 0),
     };
@@ -144,8 +148,9 @@ export function createShapes(names: readonly AttributeName[] = ['position', 'nor
       const missing = names.find((name) => !blocks[name]);
       if (missing || !position || !index) throw new Error(`The pack "${packName}" has no block "${missing ?? 'index'}"`);
       const absolute = new Uint32Array(index.length);
-      for (const [name, { bounds, lods, sockets, moving = {} }] of Object.entries(meta.meshes)) {
+      for (const [name, { bounds, lods, sockets, colours = [], moving = {} }] of Object.entries(meta.meshes)) {
         const shape = createShape(name, bounds, takeLods(lods, index, absolute), sockets);
+        shape.inks = colours.map(({ ink }) => ink);
         const waiting = Object.entries(moving);
         while (waiting.length > 0) {
           const next = waiting.findIndex(([, { parent }]) => !parent || shape.moving.some((part) => part.name === parent));

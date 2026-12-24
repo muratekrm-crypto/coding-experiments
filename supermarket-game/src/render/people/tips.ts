@@ -21,8 +21,8 @@ export const HOLDS: Record<'sign' | 'point', Hold> = {
 
 /** From `grip_r`: the way from the point of the pen to its other end. */
 const SHAFT = new Vector3(-0.62, 0.62, 0.3).normalize();
-/** Metres from the point to the middle of the pen, and from its underside to its axis, as `counter_pen` lies on a table (art/till/tools.py). */
-const HALF = 0.069;
+/** Metres from the point of `counter_pen` to its middle, and from there up to its axis (art/till/tools.py). */
+const HALF = 0.087;
 const THICK = 0.0063;
 
 /** From the hand to `counter_pen`, whose point looks along +z. */

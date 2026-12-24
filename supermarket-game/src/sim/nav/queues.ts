@@ -1,5 +1,6 @@
 /** Standing in line: who comes last stands last, and when the first one leaves the others close up one by one. */
 import type { Point } from '../../shared/grid';
+import { turnBetween } from '../../shared/heading';
 import { range } from '../../shared/rng';
 import { inHandsOfCustomer } from '../state/tills';
 import type { Goal, Post, Queue } from '../state/walking';
@@ -19,7 +20,7 @@ const OPENS = 35;
 /** Metres from the next one at which somebody has left the front, and ticks after which nobody waits for that any more. */
 const LEAVES = { slim: 0.05, wide: 0.25 };
 const GOES_ANYWAY = 60;
-/** Metres per second at which somebody on foot is leaving, and one can follow them. */
+/** Metres per second at which somebody on foot is leaving, and one can follow them; so one can as soon as they have turned their back to the counter. */
 const WALKS = 0.2;
 /** Somebody in line closes up when so many metres are free: while the others move, and when all stand. */
 const MOVES = { going: 0.3, standing: 0.1 };
@@ -97,12 +98,12 @@ function closeUp(scene: Scene, piece: number, { line: waiting }: Queue, line: Li
  * Whether the front is free for `me`. Whoever has just paid would be shut in at the till by the next one, and most of
  * all where one of the two has a pram.
  */
-function isFrontFree({ movers, tick }: Scene, me: Mover, { points }: Line): boolean {
+function isFrontFree({ movers, tick }: Scene, me: Mover, { points, facing }: Line): boolean {
   const front = points[0] as Point;
   return movers.every((it) => {
     if (it === me || !it.walk || it.inLine >= 0 || it.walk.there || tick - it.walk.trouble.begin > GOES_ANYWAY) return true;
     const onWheels = it.wide || me.wide;
-    if (!onWheels && it.speed > WALKS) return true;
+    if (!onWheels && (it.speed > WALKS || Math.abs(turnBetween(it.heading, facing)) > Math.PI / 2)) return true;
     return Math.hypot(it.x - front.x, it.z - front.z) > me.radius + it.radius + (onWheels ? LEAVES.wide : LEAVES.slim);
   });
 }

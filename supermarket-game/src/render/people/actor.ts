@@ -141,6 +141,7 @@ export class Actor {
     this.figure = kit.cast.figures[who] as Figure;
     this.belonging = this.person.held ? new Belonging(this.person.held) : null;
     this.reach = this.person.kind === 'schoolchild' ? reachOf(kit.cast, this.figure) : null;
+    if (this.reach) this.hands.short = { shoulder: this.reach.shoulder * size, arm: this.reach.arm * size };
     this.manner = mannerOf(body.id, body.person ?? body.look);
     this.feet = new Feet(this.manner.first);
     this.going = {

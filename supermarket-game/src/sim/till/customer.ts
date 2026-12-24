@@ -2,14 +2,15 @@
 import { economy } from '../../data/economy';
 import { packages, products } from '../../data/index';
 import { tillRules } from '../../data/tills';
+import type { ProductId } from '../../data/types';
 import { choosePayment, fillPurse, payExactly, smallestChange, sorted, spareCoin, without, worthOf, type Piece as Money } from '../../shared/coins';
 import { chance, int, range } from '../../shared/rng';
 import type { Body, GestureKind } from '../state/people';
 import type { Unit } from '../state/goods';
 import type { Piece } from '../state/shop';
 import {
-  hasRoomAt, inHandsOfCustomer, leftToRing, nextAt, patienceOf, placeAtTill, placeOnBelt, pointOnBelt, servedAt, sizeOnBelt, standAt, tillSpecOf,
-  totalOf, visitOf, type BeltPlace, type Mistake, type Payer, type Place3, type Rung, type TillState, type Visit,
+  hasRoomAt, inHandsOfCustomer, leftToRing, missingChange, nextAt, patienceOf, placeAtTill, placeOnBelt, pointOnBelt, secondsToBag, servedAt, sizeOnBelt, standAt,
+  tillSpecOf, totalOf, visitOf, type BeltPlace, type Mistake, type Payer, type Place3, type Rung, type TillState, type Visit,
 } from '../state/tills';
 import type { ReasonCode, SimContext } from '../types';
 import { putEverythingDown } from '../systems/cartons';
@@ -32,11 +33,14 @@ export type Outcome =
   /** The body is no longer there. */
   | 'gone';
 
-const isAt = (body: Body | undefined, piece: Piece, point: 'customer' | 'queue') => {
+const isAt = (body: Body | undefined, piece: Piece, point: 'customer' | 'queue', reach: number = tillRules.reach.customer) => {
   if (!body) return false;
   const { x, z } = standAt(piece, point);
-  return Math.hypot(body.x - x, body.z - z) <= tillRules.reach.customer;
+  return Math.hypot(body.x - x, body.z - z) <= reach;
 };
+
+const reachesTray = (body: Body, piece: Piece) =>
+  isAt(body, piece, 'customer', body.speed <= tillRules.reach.still ? tillRules.reach.customer : tillRules.reach.lastStep);
 
 const isWhole = (cents: unknown) => Number.isInteger(cents) && (cents as number) >= 0;
 const isPart = (part: unknown) => typeof part === 'number' && part >= 0 && part <= 1;
@@ -98,13 +102,25 @@ export function takeTurn(c: SimContext, piece: Piece, till: TillState, visit: Vi
       askForTotal(c, piece, till, visit);
     }
   }
-  const isReady = tick >= visit.busy && isAt(body, piece, 'customer') && body.speed <= tillRules.reach.still;
-  if (visit.stage === 'purse' && isReady) tender(c, piece, till, visit, body);
-  if (visit.stage === 'signing' && isReady) {
+  if (visit.stage === 'purse' && reachesTray(body, piece)) {
+    if (body.gesture?.kind !== 'pay') reachForTray(c, piece, visit, body);
+    else if (tick >= visit.busy) tender(c, piece, till, visit, body);
+  }
+  if (visit.stage === 'signing' && tick >= visit.busy && reachesTray(body, piece)) {
     visit.stage = 'signed';
     c.emit('till.signed', { till: till.id, customer: visit.customer });
   }
+  offerHand(c, piece, visit, body);
   wait(c, piece, till, visit, body, isServed);
+}
+
+/** The hand is held out for as long as there is something for it: enough change in the hand of whoever serves, or the slip. */
+function offerHand(c: SimContext, piece: Piece, visit: Visit, body: Body): void {
+  const { gesture } = body;
+  const isOut = gesture?.kind === 'receive' && gesture.duration === null;
+  const isWanted = isAt(body, piece, 'customer') && (visit.stage === 'signed' || (visit.stage === 'cash' && missingChange(visit) <= 0));
+  if (isOut && !isWanted) body.gesture = null;
+  if (!isOut && isWanted && !isMoving(body, c.state.tick)) body.gesture = { kind: 'receive', start: c.state.tick, duration: null, target: placeAtTill(piece, 'hands') };
 }
 
 /* ------------------------------------------------------------------ goods */
@@ -220,6 +236,8 @@ function decline(c: SimContext, piece: Piece, till: TillState, visit: Visit, thi
   visit.record.declined++;
   const isOnBelt = 'at' in thing;
   const point = isOnBelt ? pointOnBelt(piece, thing) : placeAtTill(piece, 'bag');
+  const body = c.state.bodies[visit.customer];
+  if (body && !isLaying(body, c.state.tick)) makeGesture(c, body, 'point', manners.secondsToPoint, point);
   c.emit('till.declined', { till: till.id, customer: visit.customer, unit: thing.id, product: thing.unit.product, from: isOnBelt ? 'belt' : 'bag', point, why });
 }
 
@@ -244,35 +262,58 @@ export function askForTotal(c: SimContext, piece: Piece, till: TillState, visit:
   Object.assign(record, { units: rung.length, total });
   visit.stage = 'purse';
   visit.busy = c.state.tick + ticks(manners.secondsToPay[payer.way]);
+  findMoney(c, visit, body);
+  // The next one in line may be served before they have stepped up: then the hand waits until they are in front of the tray.
+  if (reachesTray(body, piece)) reachForTray(c, piece, visit, body);
+  else if (body.gesture?.kind === 'pay') body.gesture = null;
   c.emit('till.totalled', { till: till.id, customer, units: rung.length, total, way: payer.way });
+}
+
+/** Whoever pays has the hand over the tray after this part of the movement. */
+const PAID = 0.72;
+
+function reachForTray(c: SimContext, piece: Piece, visit: Visit, body: Body): void {
+  const { tick } = c.state;
+  const seconds = Math.max(manners.secondsToLay, (visit.busy - tick) * TICK);
+  visit.busy = tick + ticks(seconds);
+  makeGesture(c, body, 'pay', seconds / PAID, placeAtTill(piece, 'tray'));
+}
+
+function findMoney(c: SimContext, visit: Visit, body: Body): void {
+  const { way } = visit.payer;
+  if (way === 'card' || visit.tendered.length > 0) return;
+  const purse = body.purse ?? [];
+  visit.tendered = choosePayment(purse, totalOf(visit), way, way === 'round' && chance(c.rng(), manners.easesChange)) ?? [];
+  body.purse = without(purse, visit.tendered) ?? purse;
 }
 
 function leaveWithNothing({ state }: SimContext, visit: Visit, body: Body): void {
   if (body.hands.left?.kind === 'basket') body.hands.left = null;
   visit.stage = 'goodbye';
   visit.hasBag = true;
-  visit.busy = state.tick + ticks(manners.secondsToGo - manners.secondsToBag);
+  visit.busy = state.tick + ticks(manners.secondsToGo.alone);
 }
 
 /* ------------------------------------------------------------------ money */
 
 function tender(c: SimContext, piece: Piece, till: TillState, visit: Visit, body: Body): void {
-  const { payer, customer } = visit;
+  // In shops that were saved before the money was looked for this early it is not there yet.
+  findMoney(c, visit, body);
+  const { payer, customer, tendered } = visit;
   const total = totalOf(visit);
-  const { purse = [] } = body;
   const isCard = payer.way === 'card';
-  if (payer.way !== 'card') {
-    visit.tendered = choosePayment(purse, total, payer.way, payer.way === 'round' && chance(c.rng(), manners.easesChange)) ?? [];
-    body.purse = without(purse, visit.tendered) ?? purse;
-  }
   visit.stage = isCard ? 'card' : 'cash';
   if (till.clerk) till.clerk.slip = null;
-  const point = placeAtTill(piece, 'tray');
-  makeGesture(c, body, 'pay', manners.secondsToPay[payer.way], point);
-  const sum = worthOf(visit.tendered);
+  const sum = worthOf(tendered);
   c.emit('till.tendered', {
-    till: till.id, customer, way: payer.way, pieces: [...visit.tendered], sum, total, change: isCard ? 0 : sum - total, point,
+    till: till.id, customer, way: payer.way, pieces: [...tendered], sum, total, change: isCard ? 0 : sum - total, point: placeAtTill(piece, 'tray'),
   });
+}
+
+/** Somebody has asked them something. */
+export function answer(c: SimContext, { customer }: Visit): void {
+  const body = c.state.bodies[customer];
+  if (body && !isLaying(body, c.state.tick)) makeGesture(c, body, 'talk', manners.secondsToAnswer, null);
 }
 
 /** The operator hands over what is in the hand. Too little is noticed at once, too much is given back by honest people. */
@@ -318,20 +359,24 @@ export interface Settlement {
 export function pay(c: SimContext, piece: Piece, till: TillState, visit: Visit, body: Body, { by, change, returned, instead, over, kept }: Settlement): void {
   const { customer, payer, rung, tendered, record } = visit;
   visit.stage = 'goodbye';
-  visit.busy = c.state.tick + ticks(manners.secondsToBag);
+  if (record.neat) feel(body, 'neat');
+  if (isPleased(visit)) feel(body, 'pleased');
+  const seconds = secondsToBag(payer, isPleased(visit));
+  visit.busy = c.state.tick + ticks(seconds);
+  makeGesture(c, body, 'receive', seconds, placeAtTill(piece, 'hands'));
   const extra = leaveGoods(c, till, customer).map(({ product }) => product);
   c.emit('till.paid', {
     till: till.id, customer, by, way: payer.way, units: rung.length, total: record.total, tendered: [...tendered], change, neat: record.neat, over, returned, instead, kept,
-    streak: record.streak, bag: placeAtTill(piece, 'bag'),
+    streak: record.streak, bag: placeAtTill(piece, 'bag'), service: serviceOf(visit, 'paid'),
   });
   if (extra.length > 0) c.emit('till.leftBehind', { till: till.id, customer, products: extra, point: placeAtTill(piece, 'bag') });
   sellGoods(c, rung.map(({ unit, price }) => ({ unit, price })), { buyer: customer, by });
   if (kept > 0) spend(c, kept, { category: 'till_differences' }, { anyway: true });
 
   const care = (record.mistakes.length === 0 ? 1 : 0.3) * (record.neat === false ? 0.4 : 1) * patienceOf(visit);
-  const isPleased = chance(c.rng(), tips.chance * payer.generous * care);
+  const isGenerous = chance(c.rng(), tips.chance * payer.generous * care);
   const most = Math.min(tips.mostCents, Math.max(tips.leastCents, record.total * tips.part));
-  const coin = isPleased ? spareCoin(body.purse ?? [], most) : null;
+  const coin = isGenerous ? spareCoin(body.purse ?? [], most) : null;
   if (coin === null) return;
   body.purse = without(body.purse ?? [], [coin]) ?? [];
   record.tip = coin;
@@ -341,14 +386,28 @@ export function pay(c: SimContext, piece: Piece, till: TillState, visit: Visit, 
 
 /* ------------------------------------------------------------------ mistakes and patience */
 
-export function makeMistake(c: SimContext, till: TillState, visit: Visit, mistake: Mistake, { cents = 0, product = null, by }: { cents?: number; product?: string | null; by: number }): void {
+/** It shows in the face, and nowhere else. */
+function feel(body: Body | undefined, what: keyof typeof manners.moods): void {
+  if (body) body.mood = round(Math.min(1, Math.max(-1, body.mood + manners.moods[what])));
+}
+
+export function makeMistake(
+  c: SimContext, till: TillState, visit: Visit, mistake: Mistake,
+  { cents = 0, product = null, as = null, by }: { cents?: number; product?: ProductId | null; as?: ProductId | null; by: number },
+): void {
   visit.record.mistakes.push(mistake);
   // Who keeps what is too much says nothing, and is not annoyed either.
   if (mistake !== 'over_kept') {
     visit.patience = Math.max(TICK, round(visit.patience - patienceRules.mistakeSeconds));
     till.streak.count = 0;
   }
-  c.emit('till.mistaken', { till: till.id, customer: visit.customer, by, mistake, cents, product });
+  const body = c.state.bodies[visit.customer];
+  // Too much is said when it is given back, and nobody minds that.
+  if (mistake !== 'over' && mistake !== 'over_kept') {
+    feel(body, 'mistake');
+    if (body && !isLaying(body, c.state.tick)) makeGesture(c, body, 'shake', manners.secondsToShake, null);
+  }
+  c.emit('till.mistaken', { till: till.id, customer: visit.customer, by, mistake, cents, product, as });
 }
 
 const round = (seconds: number) => Math.round(seconds * 100) / 100;
@@ -370,6 +429,7 @@ function wait(c: SimContext, piece: Piece, till: TillState, visit: Visit, body: 
   const sign = patienceRules.signs.findLastIndex((part) => left <= part) + 1;
   if (sign <= visit.signs) return;
   visit.signs = sign;
+  feel(body, 'waits');
   makeGesture(c, body, sign === 2 ? 'sigh' : 'look', 1.5, null);
   c.emit('till.waited', { till: till.id, customer: visit.customer, sign, left, seconds: visit.patience });
 }
@@ -380,7 +440,14 @@ function sayGoodbye(c: SimContext, piece: Piece, till: TillState, visit: Visit):
   if (c.state.tick < visit.busy) return;
   if (visit.hasBag) return endVisit(c, piece, till, visit, visit.rung.length > 0 ? 'paid' : 'nothing');
   takeBag(c, piece, till, visit);
-  visit.busy = c.state.tick + ticks(manners.secondsToGo - manners.secondsToBag);
+  const { mistakes } = visit.record;
+  const givesBack = mistakes.includes('over');
+  const seconds = manners.secondsToGo[till.visits.length > 1 ? 'inLine' : 'alone'];
+  visit.busy = c.state.tick + ticks(seconds + (givesBack ? manners.secondsToGiveBack : 0));
+  const body = c.state.bodies[visit.customer];
+  if (!body) return;
+  if (givesBack) makeGesture(c, body, 'pay', manners.secondsToGiveBack / PAID, placeAtTill(piece, 'tray'));
+  else if (isPleased(visit)) makeGesture(c, body, 'nod', manners.secondsToGo.alone, null);
 }
 
 /** What was paid for goes into the customer's hand, if it is not there yet. */
@@ -416,6 +483,8 @@ export function endVisit(c: SimContext, piece: Piece, till: TillState, visit: Vi
   const { customer, record, since, rung, tendered } = visit;
   const body = c.state.bodies[customer] as Body | undefined;
   const isOpen = visit.stage !== 'goodbye';
+  if (body?.gesture?.duration === null) body.gesture = null;
+  if (outcome === 'impatient') feel(body, 'gone');
   if (isOpen) {
     const left: { unit: Unit; id: number | null; from: 'belt' | 'bag' | 'basket'; point: Place3 | null }[] = [
       ...rung.map(({ unit, id }) => ({ unit, id, from: 'bag' as const, point: placeAtTill(piece, 'bag') })),
@@ -428,7 +497,7 @@ export function endVisit(c: SimContext, piece: Piece, till: TillState, visit: Vi
     Object.assign(record, { units: 0, total: 0, neat: null });
     c.emit('till.abandoned', {
       till: till.id, customer, why: outcome, units: left.map(({ unit, id, from, point }) => ({ unit: id, product: unit.product, from, point })),
-      pieces: [...tendered], inReturns: till.returns.length,
+      pieces: visit.stage === 'cash' ? [...tendered] : [], inReturns: till.returns.length,
     });
   }
   till.visits = till.visits.filter((other) => other !== visit);
@@ -445,6 +514,13 @@ export function serviceOf(visit: Visit, outcome: Outcome): number {
   const score = 0.75 * patienceOf(visit) + (neat ? 0.1 : 0.05) + Math.min(0.15, streak * 0.025) + 0.05 - 0.12 * annoyed;
   return Math.round(Math.min(1, Math.max(0, score)) * 100) / 100;
 }
+
+/** They will remember this visit. */
+const isPleased = (visit: Visit): boolean => serviceOf(visit, 'paid') >= manners.pleasedFrom;
+
+const isMoving = ({ gesture }: Body, tick: number): boolean => gesture !== null && gesture.duration !== null && tick < gesture.start + gesture.duration;
+/** Has goods in the hand that belong onto the belt first. */
+const isLaying = (body: Body, tick: number): boolean => body.gesture?.kind === 'put' && isMoving(body, tick);
 
 export function makeGesture(c: SimContext, body: Body, kind: GestureKind, seconds: number, target: Place3 | null): void {
   body.gesture = { kind, start: c.state.tick, duration: Math.max(1, ticks(seconds)), target };

@@ -26,12 +26,12 @@ const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - 
  *   'browser'  yes, by the browser itself. Without a window it answers its own events for ever and falls behind after
  *              some dozens of movements, so this is for short tests
  *   'refused'  no: the cursor is the aim
- * `blind`: without a picture, which is much faster. The mouse is in the middle of the picture at the beginning and has
- * been clicked once, as every game begins.
+ * `blind`: without a picture, which is much faster. `sharpness`: pixels of the picture for each of the page.
+ * The mouse is in the middle of the picture at the beginning and has been clicked once, as every game begins.
  * `title`: no situation but the game itself, with its title and the shops this browser has kept. Leave out the click then.
  */
-export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, width = 1280, height = 720, seed = 1, click = true, title = false } = {}) {
-  const game = await openGame({ query: { test: 1, ...(title ? { keep: 1, title: 1 } : { preset, seed }), ...(blind && { blind: 1 }) }, width, height });
+export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, width = 1280, height = 720, sharpness = 1, seed = 1, click = true, title = false } = {}) {
+  const game = await openGame({ query: { test: 1, ...(title ? { keep: 1, title: 1 } : { preset, seed }), ...(blind && { blind: 1 }) }, width, height, sharpness });
   const { page, problems } = game;
   await page.evaluate(prepare, lock);
   let [x, y] = [width / 2, height / 2];

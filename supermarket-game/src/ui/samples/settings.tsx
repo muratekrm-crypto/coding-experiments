@@ -1,6 +1,6 @@
 /** An example of a page to set things on: the options that src/settings.ts knows. Task B10 makes the real one from it. */
 import { useState } from 'preact/hooks';
-import { ACTIONS as KEYS, actionIds } from '../../game/input/actions';
+import { ACTIONS, actionIds, type ActionSpec } from '../../game/input/actions';
 import type { Settings, SettingValues } from '../../settings';
 import { Page, Setting } from '../paper/page';
 import { Button } from '../parts/button';
@@ -15,7 +15,7 @@ import type { Ui } from '../ui';
 const percent = (value: number) => `${Math.round(value * 100)} %`;
 
 /** What can be told to hands and feet, as src/game knows it. */
-const ACTIONS = actionIds.map((id) => [id, KEYS[id].name, KEYS[id].key] as const);
+const KEYS: readonly (ActionSpec & { id: string })[] = actionIds.map((id) => ({ id, ...ACTIONS[id] }));
 
 type Part = 'reading' | 'sound' | 'hands';
 
@@ -117,10 +117,11 @@ function Sound({ settings }: { settings: Settings }) {
 function Hands({ settings, ui }: { settings: Settings; ui: Ui }) {
   const [speed, setSpeed] = useSetting(settings, 'mouseSpeed');
   const [keys, setKeys] = useSetting(settings, 'keys');
-  const codeOf = (id: string, usual: string) => keys[id] ?? usual;
-  const clashOf = (id: string, code: string) => {
-    const other = ACTIONS.find(([otherId, , usual]) => otherId !== id && codeOf(otherId, usual) === code);
-    return code && other ? `also: ${other[1]}` : null;
+  const codeOf = ({ id, key }: (typeof KEYS)[number]) => keys[id] ?? key;
+  const clashOf = (one: (typeof KEYS)[number]) => {
+    const code = codeOf(one);
+    const other = KEYS.find((another) => another.id !== one.id && another.at === one.at && codeOf(another) === code);
+    return code && other ? `also: ${other.name}` : null;
   };
   const putBack = async () => {
     const sure = await ui.ask({ title: 'Put all keys back?', text: 'They will be where they were on the first day.', yes: 'Put them back', no: 'Leave them' });
@@ -135,15 +136,9 @@ function Hands({ settings, ui }: { settings: Settings; ui: Ui }) {
       </Setting>
       <Switch settings={settings} name="toggleHolds" label="Press instead of hold" about="One press starts, another one ends." />
       <div class="settings-keys">
-        {ACTIONS.map(([id, name, usual]) => (
-          <Setting key={id} name={name}>
-            <KeyField
-              mouse
-              action={name}
-              code={codeOf(id, usual) || null}
-              clash={clashOf(id, codeOf(id, usual))}
-              onChange={(code) => setKeys({ ...keys, [id]: code ?? '' })}
-            />
+        {KEYS.map((one) => (
+          <Setting key={one.id} name={one.name}>
+            <KeyField mouse action={one.name} code={codeOf(one) || null} clash={clashOf(one)} onChange={(code) => setKeys({ ...keys, [one.id]: code ?? '' })} />
           </Setting>
         ))}
       </div>

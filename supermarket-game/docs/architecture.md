@@ -180,7 +180,7 @@ Shoppers, staff, pedestrians and regulars share one body type in the state (`src
 | `queue.joined`, `queue.reached`, `queue.left { piece }` | stands in line at `place`; has come to rest at `customer` (`place` 0) or `queue` (1), time for `till.join`; has another goal, or a moved shelf made the line shorter |
 | `door.opened { door }`, `door.passed { way }` | a closed door begins to open for somebody; somebody went `in` or `out` |
 
-The **next in line** comes by itself: as soon as the one in front gets another goal (after `till.done`), everybody closes up, one after the other, and `queue.reached` follows. Who has begun to unpack at `queue` finishes that before they step up. They leave the one who has paid room to get out first. Whoever has to cross a line goes round its end if that is not much further, or else somebody takes a step back in time; those who stand at `customer` and `queue` never do. These two have the counter before them, all the others the back of whoever is next.
+The **next in line** comes by itself: as soon as the one in front gets another goal (after `till.done`), everybody closes up, one after the other, and `queue.reached` follows. Who has begun to unpack at `queue` finishes that before they step up. They leave the one who has paid room to get out first: until that one has turned their back to the counter, and with a pram on either side until the pram is away. Whoever has to cross a line goes round its end if that is not much further, or else somebody takes a step back in time; those who stand at `customer` and `queue` never do. These two have the counter before them, all the others the back of whoever is next.
 
 In the body, new at every tick and to be interpolated between two: `x, z`; `heading` of chest and head, the short way round; `speed` in m/s; `course`, the direction in which it moves, which differs from `heading` in small steps and when squeezing; `gait`: `stand`, `walk`, `turn` (on the spot), `shuffle` (small steps in any direction, up to 0.45 m/s, out from under a shelf 0.9), `squeeze` (sideways past somebody or through a gap); `waitsFor`, the body it stops for (0 the player) or null. `state.walking` has the rest: `walks[id]` (goal, route, `post` where it is going to stand), `queues[piece].line`, `doors[id].open` 0 to 1 and `heldBy`.
 
@@ -260,7 +260,7 @@ On the plan: `?plan=stock,gaze` (who looks where, at what, and what they want), 
 
 From the moment somebody stands at the counter with a basket until they turn to leave, everything belongs to the tills: `systems/tills.ts` (commands), `src/sim/till` (`customer.ts` what customers do by themselves, `belt.ts`, `clerk.ts`), `state/tills.ts` (`state.tills[piece]`), all numbers in `src/data/tills.ts`. Length, width and speed of the belt, tray and bag are in the `till` block of `specs/furniture/counters.json`, because model, hands and rules share them. Any piece of furniture with a `till` block and the points `operator`, `customer` and `queue` is a till.
 
-A visit goes through the stages `goods` (basket → belt → bag), `purse` (looks for the money), `cash` or `card`, `laid`, `signing`, `signed`, and `goodbye`. Two people have room: who is served, and who is next behind the divider.
+A visit goes through the stages `goods` (basket → belt → bag), `purse` (looks for the money), `cash` or `card`, `laid`, `signing`, `signed`, and `goodbye`. Two people have room: who is served, and who is next behind the divider. The next one is served as soon as the one before has paid, so their total may be there before they have stepped up: then they find the money on the way, and the hand goes to the tray with the last step.
 
 **For minds and movement.** A till moves nobody; it only says when, sets gestures, and takes what is in the hands.
 
@@ -278,7 +278,8 @@ A visit goes through the stages `goods` (basket → belt → bag), `purse` (look
 | Command | Does | Event |
 | --- | --- | --- |
 | `till.enter`, `till.leave` | step in and out, at any moment; nothing is lost. The player relieves staff, staff relieve nobody. With `clerk` (pace, mistakes, neatness) the rest happens by itself. Walking away is leaving | `till.entered`, `till.left` |
-| `till.scan`, `till.weigh`, `till.type` | over the scanner; loose goods (`loose` in their data) under the right picture, all of one kind at once; the price of torn bars. A wrong key or price is put right by the customer: `accepted: false`, nothing is rung up | `till.rung`, `till.mistaken` |
+| `till.scan`, `till.weigh`, `till.type` | over the scanner; loose goods (`loose` in their data) under the right picture, all of one kind at once; the price of torn bars. A wrong key or price is put right by the customer: `accepted: false`, nothing is rung up. `till.mistaken` then says what it is (`product`) and what was pressed (`as`) | `till.rung`, `till.mistaken` |
+| `till.ask` | what something with torn bars costs, if nobody remembers. Honest people know it, others remember it a little cheaper (`rememberedPrice`) | `till.asked` |
 | `till.putAside` | what the customer does not want any more, from belt or bag | `till.setAside` |
 | `till.give`, `till.takeBack`, `till.handOver` | coin by coin into the hand; hand it over, or nod if nothing is due. `short` is said at once and one goes on; what is too much comes back from honest people | `till.given`, `till.takenBack`, `till.paid`, `till.tipped` |
 | `till.layCard`, `till.pullLever`, `till.tearSlip` | the imprinter; the customer signs before the third (`till.signed`) | `till.cardLaid`, `till.leverPulled`, `till.slipTorn`, `till.paid` |
@@ -288,6 +289,7 @@ A visit goes through the stages `goods` (basket → belt → bag), `purse` (look
 - **Price:** `priceAtTill()` is the lower one of now and of the moment when the unit was taken (`Unit.seen`). Loose goods cost their price per unit; the grams are for the needle.
 - **Places:** `BeltPlace { at, side }` is in metres from the end at the scanner to the middle of the thing, and from the middle line towards the customer. Events also carry `point`, the place in the world. Seen by the operator the belt comes from the right (local −x). `sizeOnBelt()` says how large a thing lies there.
 - **Unpacking** goes by the handful: `put` with the place of the first thing as `target` and those of the others in `others`, two next to each other, three if they are small, wide or heavy ones alone. They lie there when `duration` of the gesture is over, one `till.laid` each, with `after`, the seconds by which its sound comes later than the first. The hand is back when `visit.busy` ends. Per thing that is `secondsPerUnit`. Whoever is still walking does not unpack or pay yet.
+- What happens to customers here shows in their faces: `moods` in the data says how far `body.mood` goes down with a mistake and a long wait, and up with neat change and a good visit. Nothing is decided by it.
 - The basket stands on the edge of the counter meanwhile: `till.baskets` in `counters.json` has the place for each of the two.
 - `till.rung` has everything for hands and sound: where each unit lay, its place in the bag, price, running total, how many are left, streak. `till.paid` has the pieces on the tray, the change as it was handed over, what came back (`returned`, and `instead` if all of it did) and whether it was neat, with the fewest pieces.
 - Goods at tills are counted by `goodsAtTills()`; the audit and `stockFigures()` use it. A counter at which somebody stands can neither be moved nor sold (`in_use`); goods left on it stop only the sale. What a customer took after the total stays on the counter when they pay (`till.leftBehind`).
@@ -495,7 +497,7 @@ const solid = ctx.view.solids.add('carton', { x, y, z, heading }, { inks: ['oat'
 solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  solid.socket('hold_l', matrix);  solid.remove();
 ```
 
-- All solids together are one draw call for what is solid, one for glass and one per map for shadows, however many there are. `Solid` (`src/render/solids/solids.ts`) also has `paint`, `wrap` (a pattern), `glow` (lamps and lit signs), `shade` (deep in a shelf), `label` and `show`. Shadows and mirrors follow by themselves.
+- All solids together are one draw call for what is solid, one for glass and one per map for shadows, however many there are. `Solid` (`src/render/solids/solids.ts`) also has `paint`, `wrap` (a pattern), `glow` (lamps and lit signs), `shade` (deep in a shelf), `label` and `show`. A solid is plain in the inks it is given: what brings its own colours says so with `inks: shapes.get(name).inks`. Shadows and mirrors follow by themselves.
 - **A new pack** of furniture or building parts: the file from `art/kit` in `public/packs`, its name in `src/render/solids/packs.ts`. `ctx.view.solids.shapes.add(await loadPack(…))` adds one later. A piece of furniture appears as soon as there is a shape named like its kind (`ctx.view.furniture.missing` lists the kinds without one), a door as soon as there is one named like its opening in `rooms.json`; until then the building has a plain door.
 - **Copies.** What stands in rows may have further shapes called `wall_shelf_b` and `wall_shelf_c`: the same piece with the same sockets and other scars. The number of the piece decides which one it shows.
 - A model counts from its lowest edge: `stands: 'ceiling'` puts that at ceiling − `h`, `'hung'` at `bottom`, everything else on the floor. A piece with parts called `hour`, `minute` and `second` shows the time by itself, and the radio stands on the socket `radio` of a counter (`ctx.view.furniture.radio`, its sound comes from the socket `speaker`).
@@ -512,7 +514,7 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 - `suit(map)`: a strip of coloured paper in the rail of these slots, `'own'`, `'free'` or `'aimed'`; whatever is not in the map loses its strip.
 - `knock(slot, strength)`: its board gives way by up to 5 mm and comes back, and the tag on it nods.
 - `hold(matrix)`: where the carton, tray or flat cards of the player are, once per frame. Without it they wait low in front of the camera. The way into the hands and a throw belong to whoever calls it, the way down to the floor or into a rack to the goods.
-- `unit(product, kind)`: a package from the pool, for hands, baskets, bags, belt and tray. Units in the state of bodies and tills are **not drawn by the goods**: whoever draws the body or the till asks for them and says where they are. Give the `kind`, then `__sc.goods.counts()` compares state and picture for `hand`, `basket`, `bag` and `till` too. Asked for in the frame of `slot.taken`, a unit flies out of the shelf to where you move it.
+- `unit(product, kind)`: a package from the pool, for hands, baskets, bags, belt and tray. Units in the state of bodies and tills are **not drawn by the goods**: whoever draws the body or the till asks for them and says where they are. Give the `kind`, then `__sc.goods.counts()` compares state and picture for `hand`, `basket`, `bag` and `till` too. Asked for in the frame of `slot.taken`, a unit flies out of the shelf to where you move it. `unit.moveTo(matrix, size)` also draws it smaller, as a picture on a key.
 
 **The state decides, events only move.** Every picture looks at what changed in the slots and cartons; an event (`events.ts`) adds where a unit comes from and when. So a missing event costs only its movement, and after a jump in time (`advance` with `fps: 0`, a loaded game) everything stands where the state says. All durations are in `pace.ts`, which `src/audio/map/stock.ts` and `cartons.ts` read as well: a poured unit sets off at once and touches the board after `POURS`, exactly when it is heard, and that is when the board gives way under a full row. `startOf(n)` says when unit n of a stream leaves: slowly at first, twelve a second after half a second; `tippedAt` and `sweptAt` do the same for a tray. `stream.ts` lines up several pours and exists once in the picture, once in the sound and once in what one feels; all are told the same events. `rows.ts` says which unit fills a row or the slot. Change a number there and nowhere else.
 
@@ -576,9 +578,9 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 | `reach` with a target | the right hand is on the unit that stands there when `duration` is over, whatever its height; 0.7 s, 0.9 s above 1.5 m, 1.2 s below 0.6 m |
 | `hands` gain a unit in that tick | it stays in the hand. `put` without a target brings it into the basket, or it is carried in the hand |
 | `put` with a target | the unit in the hand is there when `duration` is over; with an empty hand the last one of the basket is taken out first, then give it 0.8 s |
-| `put` with a target on a counter | one leans over it, for as long as one unit follows the other, and reaches 1 m ahead or 0.6 m to the side. What lies farther away or behind is laid down nearer by, so `heading` has to be towards the counter. What is laid down has its front to the other side of the counter (−z). `others` has further places for the same movement, one per unit; the units leave the basket in the state when they lie there |
+| `put` with a target on a counter | one leans over it, for as long as one unit follows the other, and reaches 1 m ahead or 0.6 m to the side; a child as far as its arm goes, and it does not bow over what is as high as its shoulders. What lies farther away or behind is laid down nearer by, so `heading` has to be towards the counter. What is laid down has its front to the other side of the counter (−z). `others` has further places for the same movement, one per unit; the units leave the basket in the state when they lie there |
 | a basket with goods in it, at `customer` or `queue` of a till | the basket stands on the edge (`till.baskets`), the left hand steadies it, and it comes back onto the arm when it is empty. Hands go over the edge and not through the wood (`counterAt` in `things.ts`). Whoever is served lets it hang from the hand then, out of sight of the clerk, because the state takes it away with `till.paid` |
-| a bag in `hands.left` | it hangs from the left hand beside the leg, in the shape that suits what is in it (`bagShape`), with the goods at their places (`new Contents(BAG)`). At `till.paid` the hand sets out for `till.baskets.customer`, and has the cords at `till.bagTaken` |
+| a bag in `hands.left` | it hangs from the left hand beside the leg, in the shape that suits what is in it (`bagShape`), with the goods at their places (`new Contents(BAG)`). 0.4 s before `till.bagTaken` the open hand goes for `till.baskets.customer`, or for wherever `bringBag` says, and has the cords in time. The bag is drawn to the body then, past the front of it and down |
 | `pay` with a target | the same, and the coins lie there after 0.72 of `duration` |
 | `sign` with a target | the right hand has a pen on the paper there after 0.3 s at most, and writes until `duration` is over. The pen itself is drawn by whoever draws the slip, at the socket `pen` |
 | `receive` with a target | the open hand is there after 0.45 of `duration`, closes, and is in the pocket at the end: what it takes hangs at `grip_r` until then. Without a `duration` the open hand is held out until something else begins; if that is `receive` with a `duration`, it stays where it is, and takes it |
@@ -597,6 +599,8 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 | `lookAt(id, point)` | eyes, head and shoulders go there, whatever the mind is at; null ends it |
 | `bringBasket(id, 'from' \| 'to', place)` | the basket on the arm comes from there, or goes there. Say it when `hands.left` has changed; events `basket.taken` and `basket.returned` do it for the stack |
 | `bringBag(id, place)` | the paper bag they are about to take stands there, not at `till.baskets.customer`. Say it at `till.paid` |
+| `handOver(id, product, matrix)` | a package leaves the right hand for good, and whoever asks draws it from now on: `matrix` gets where it was. Say it in the event in which the state takes it from them |
+| `countsOut(id, pieces, every)` | so many coins still come out of the hand that is over a tray: it stays there for as long |
 | `socket(id, name, matrix)` | where `crown`, `remark`, `grip_l`, `grip_r`, `basket` or `pen` (a `counter_pen` in the right hand) is now |
 
 `?stage=people` shows them without a simulation. Rules of movement lie in modules without a renderer, and `tests/people/troupe.mjs` lets them play in Node: `feet.ts` plans every step, `hands.ts` leads the right hand, `contents.ts` packs the basket and the bag, `attention.ts` turns eyes, head and shoulders in this order, `cloth.ts` lets aprons and coats follow the legs as they are planted, with the rule of the workshop (`hang` in `art/people/clips/act.py`), `belongings.ts` knows where a briefcase, a handbag or a walking stick is while the left hand has something else to do, and `hop.ts` lets a child hop for a board it cannot reach.
@@ -612,7 +616,7 @@ ctx.view.doors.get('shop_door')?.move('door', angle);  // radians, within the li
 - Modules of `src/game` stand before `view` in `src/modules.ts`. So `ctx.view` is not there yet in their `init`: take the camera in `reset`. And in their `frame` the eye still stands where the last picture was taken: aim from your own numbers or at the end of the pose, which `view` calls first of all. Whatever is highlighted or moved before `picture` draws is seen in the same picture.
 - `ctx.view.camera.tripod` belongs to `__sc.camera()` and goes before every pose.
 - `ctx.view.camera.scene` is a pose for scenes without the player: the title and the night. It goes before whoever holds the camera, and the ears go with it. `ctx.view.moment` shows another hour than that of the clock (`hour`), dims the lamp upstairs, which is a mesh of its own for that (`lamps`), and those over the sign (`sign`) and lets lamps look switched off (`out`). All of it is only for the eye; the state knows nothing of it. `ctx.view.isLit` says whether there is light to draw with.
-- The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked. What has the highlight `IN_HAND` (`finish.ts`) covers it and gets none.
+- The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked. What has the highlight `IN_HAND` (`finish.ts`) covers it and gets none: the hands, a solid after `hold(true)`, goods that were asked for as `'hand'` or `'basket'`.
 - Set `ctx.ui.pins.project` (9.1) with `ctx.view.eye`.
 
 ### 7.10 Looks
@@ -658,10 +662,11 @@ Building the house anew takes 40 to 60 ms of script for shop and back room, with
 
 | Folder | Holds |
 |---|---|
-| `input` | `actions.ts` is the table of keys, the only place that names one; its keys are changed by the setting `keys`. Wheel, latches, looking, pointer lock |
+| `input` | `actions.ts` is the table of keys, the only place that names one; its keys are changed by the setting `keys`. Those with `at: 'till'` count only behind a counter, and may share a key with something that one does elsewhere. Wheel, latches, looking, pointer lock |
 | `move`, `camera` | feet at the rate of pictures against `derived.walkFloor`, the crowd as soft obstacles; eyes, knees, steps. One count of steps drives the camera and what is heard |
 | `interact` | ray, aim, the two registries, and what a press does |
 | `things`, `verbs`, `carry` | everything the rules offer today, one file for each kind |
+| `till` | the checkout: 7.20 |
 | `stock` | stocking: pouring, facing up, the tray, what the prompt says of a slot, where there is room, and what one feels of it |
 
 **A thing** is a kind of target: where its boxes are, what the prompt says about it, how its outline is drawn. **A verb** is one button on one kind of thing. A feature brings both in a file of its own, and nobody else has to be touched:
@@ -694,9 +699,10 @@ export const createPlants = (): Module => ({
 });
 ```
 
-- **To make a verb better, add one with the same `id`:** it takes the place of the one that is there, for this target and button only. `things.add` with the same `kind` does the same for boxes, words and outline. So stocking (`slot.*`, `held.*`, `carton.*`), the till (`till.*`) and building get their own feel from one file each, and `src/game/verbs` shows what they have to do at least. `verbs.add(verb, true)` stands before the others for the same button, `verbs.remove(id)` takes one away; `add` returns a function that undoes it.
+- **To make a verb better, add one with the same `id`:** it takes the place of the one that is there, for this target and button only. `things.add` with the same `kind` does the same for boxes, words and outline. `src/game/verbs` shows what a verb has to do at least. `verbs.add(verb, true)` stands before the others for the same button, `verbs.remove(id)` takes one away; `add` returns a function that undoes it.
 - `press` is called in the picture of the press, `hold` in every later one, `release` at the end. `grip` says how long and by which button. **If `grip.isLost`, nobody has let go:** the page lost the keyboard, a page came up or another shop was loaded. Nothing is thrown or put down for that. `turn` hears the wheel.
 - `takes: 0.6` asks for a hold of so many seconds and shows the ring; `grip.share` sets the ring by hand; `inTurn(grip, 1 / 12, act)` does something twelve times a second at any picture rate. Verbs with the same `chain` follow each other while the button is held, from slot to slot or from opening a carton to pouring; only they count as aims meanwhile.
+- `things.only(test)` leaves only some targets for as long as it is said: whoever serves does not switch off the radio behind the tray.
 - `on: 'anywhere'` counts when the thing aimed at has nothing for this button. `behind` in a thing names a second one for the buttons it has no use for: the goods behind their price tag.
 - Give commands through `player.act`: it tells the simulation where the player stands right now, and says a refusal on the prompt. The words for the reasons of the rules are in `interact/words.ts`; `when` may also return words of its own. If all verbs fail for one reason, the prompt says it once.
 - The simulation hears `player.pose` once per tick, as late as possible, and before each command. If the state has the player somewhere else than was last told (a load, a scene, `__sc.player.place`), the first person goes there without a movement.
@@ -729,13 +735,13 @@ press({ view, player }, { slot }) {
 | `face` | front edge of the board, middle of the row | `size.h`: how tall the goods are | grips 90 |
 | `price` | middle of the tag, on its paper | `size, way` | grips 70 |
 | `pick`, `place` | the unit on the board | `product` | grips 120; lands 200 |
-| `scan` | the unit on the belt | `over` glass or scale, `to` its place in the bag, `product, thing`, `quick`: 0.6 for all of it in 0.6 of the time | grips 90, reads 200, lands 370 |
+| `scan` | the unit on the belt | `over` glass, `to` its place in the bag or pan, `product, thing`, `quick`: 0.6 for all of it in 0.6 of the time | grips 90, reads 200, passes 260, lands 430 |
 | `press` | the key | `hand` | hits 80 |
 | `coin`, `note` | in the drawer | `to`: without it into the open left hand; `thing` | grips 80, lands 190; 200 |
 | `give` | | `to`: the hand of the customer | lands 180 |
 | `card` | where the card lies | `to, thing` | grips 90, lands 230 |
 | `pull` | the knob, as a function | `moves(share)` | grips 90, lands 330 |
-| `tear` | the edge of the paper | `to, thing, way` | grips 80, tears 150, lands 380 |
+| `tear` | the edge of the paper | `to, thing, way`; `hand: 'left'` tears a receipt off its roll, opens at `slides`, and has it in its palm then: `keep` it from that moment on | grips 80, tears 150, slides 260, lands 380 |
 | `stamp` | the stamp, where it stands | `over`: the card; `thing` | grips 90, hits 260, lands 480 |
 | `gather` | the middle of the tray | `to`: the compartment, `thing`: all that lies there, as one | grips 110, lands 300 |
 | `shut` | middle of the front of the drawer, as a function | `moves(share)`: 0 as it is, 1 shut | grips 80, lands 200 |
@@ -745,7 +751,7 @@ press({ view, player }, { slot }) {
 | `lift`, `lower` | | stay up until `lower` or `stop()` | lands 250; 220 |
 | `wave`, `point` | `point`: what is meant | | greets 200; shows 160 |
 
-A `target` is a point of the world with the heading of the thing there. It is a function if it moves meanwhile. What is more than 0.8 m from the eyes is touched where it is seen, along the line of sight: nobody notices, but do not build something on `placeOf` there. For goods it is the middle of the underside, like everywhere (7.7); `plain.ts` shows how to get it from a slot (`unitIn`) or a piece (`pointOf`).
+A `target` is a point of the world with the heading of the thing there. It is a function if it moves meanwhile. What is more than 0.8 m from the eyes is touched where it is seen, along the line of sight: nobody notices, but do not build something on `placeOf` there. At the till one leans over the counter, and hands are really where they seem to be (`leaning` in `work/till.ts`, `Goal.isThere`). What goes to a place more than 15 cm to the left of the glass goes from the right hand into the left one, which puts it into the bag; it comes a little late or not at all if things come too fast, and nobody waits for it. For goods it is the middle of the underside, like everywhere (7.7); `plain.ts` shows how to get it from a slot (`unitIn`) or a piece (`pointOf`).
 
 **Who decides the moment of touching: the clock, never the picture of the hand.** `timing.ts` says how many milliseconds after the call something is touched, and the hand is there by then, however far it had to come. So sound, goods and hand agree without asking each other:
 
@@ -765,7 +771,7 @@ hands.play('scan', { target: unit.point, over: glass, to: inBag, product, thing:
 
 - The state says so (`slot.take`, `slot.return`, cartons, cards): nothing to do. The hand fetches the package from its place and brings it back.
 - `thing` for the length of one gesture: anything with `moveTo(matrix)`: a `Unit` of 7.7, a coin, a note, a slip, a tag. Until `grips` it stands where you put it; from there to `lands` the hands call `moveTo` in every picture; then it is yours again and stays where it was let go, at `to`. Make a package with `goods.unit(product, 'till')` and `moveTo` its place before the call. If the next gesture begins before `lands`, the thing flies the rest of its way to `to` by itself and is there in time.
-- `keep(thing, side, socket, lies)` for as long as you like, through all gestures: change in the open palm, a pencil, the opera glasses. It answers with a function that takes it out again.
+- `keep(thing, side, socket, lies)` for as long as you like, through all gestures: change in the open palm, a pencil, the opera glasses. It answers with a function that takes it out again. A thing that says where it is (`place`) comes to lie well from there; without that it is in the hand at once.
 
 ```ts
 hands.play('coin', { target: compartment, thing: coin, at(moment) {
@@ -875,7 +881,7 @@ view.fx?.scraps(box, { of: 'card', count: 5, out, floor: y });           // card
 | `src/ui/remarks/occasions.ts` | which event makes whom say or hum what, and how urgent it is. Pure |
 | `src/ui/remarks/words.ts` | chooses a line that fits person, kind, product and reason, and that nobody has said today |
 | `src/ui/remarks/layout.ts` | places at most three slips: whole, off the aim, the prompt, the plates and each other, and off faces where it can. Pure |
-| `src/ui/remarks/greet.ts`, `idle.ts` | saying hello with E; a sniff, a cough or a whistled bar now and then |
+| `src/ui/remarks/greet.ts`, `idle.ts` | saying hello with E, except to whoever is at our till: they say something by themselves (`steps_up`); a sniff, a cough or a whistled bar now and then |
 | `src/audio/voice` | the voices, made at run time: `art/sound/voices/README.md` |
 
 ```ts
@@ -925,6 +931,37 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 - **Sound**: `audio/map/glasses.ts`; the veil over the room is the mixer's.
 - **For scripts**: `__sc.glasses(true)`, `__sc.borrow(id)` and `__sc.borrow(null)`.
 - **Costs**: with 40 people in the largest shop 0.06 ms of script per picture and four times a second about half a millisecond more; four draw calls. Checks: `tests/glasses`, and `node tests/glasses/browser.mjs` in a real browser.
+
+### 7.20 The till on the screen
+
+`src/game/till` is everything at a counter that one sees and does: `createCheckout()` in `src/modules.ts`. It follows the events of 5.4, whoever serves, and draws goods, money and paper; the hands of the player come along where it is the player who does something. After a load `reset` puts everything where the state has it, without a movement.
+
+| File | Is |
+|---|---|
+| `module.ts`, `counter.ts` | one `Counter` for each till: what an event sets in motion. Knows no keys |
+| `serving.ts`, `verbs.ts`, `things.ts` | what a press means at this moment; the buttons; goods, keys, money and basket as targets |
+| `typing.ts`, `weighing.ts` | the price of torn bars; goods without bars, and which picture it is |
+| `belt.ts`, `bags.ts`, `scale.ts`, `pan.ts`, `drawer.ts`, `money.ts`, `receipt.ts`, `card.ts`, `friend.ts`, `returns.ts`, `armful.ts`, `wheels.ts` | the parts of the counter, each with its own movements. `friend` is the card that gets a stamp, `armful` the basket on the arm of the player |
+| `farewell.ts` | the ten things that happen once it is paid, each at its second from `goodbyeOf()` |
+| `looks.ts`, `seat.ts` | where the customer looks, after a long wait at the clock on the wall; where the head of the player is and turns to, a little further back and up before tall people, so that every face is whole |
+| `lines.ts`, `src/ui/till` | the one quiet line, and which keys are named until somebody knows them (`practice.ts`) |
+| `pace.ts` | all durations, read by `src/audio/map/till.ts` as well. Those of the hands are in `timing.ts` (7.13) |
+
+**A press is never lost.** `player.act` first, then the picture: the rules have it in the same frame, and the thing may still be flying. What comes too early (the customer still looks for the money) is a wish: three are kept for 1.3 s, a finger taps, and they come true one after the other. Whoever is faster than the hands gets faster hands: `quickAfter(seconds)`. Everything also goes with a cursor and nothing but clicks: the open hand can be clicked once there is enough in it, and until then the coins behind it are meant. Through the opera glasses one sees no counter: the first press takes them down, and it counts, as does every one after it, as soon as the hands are free. From the money to the bag both hands have something in them (`serving.areHandsFull`), and the glasses stay where they are.
+
+**Words about keys** go when they are not needed any more. `practice.ts` counts what the hands have done, up to three times each, in the setting `known`; so nobody is told again in another shop. `practice.has('till.give')` says whether the words can go. They come back for whoever hesitates for four seconds while everything waits for them, and go again with the next movement.
+
+**Things on their way** are movers (`mover.ts`): `go({ to, seconds, after, high, clears, falls, lands })`. `to` is asked in every picture, because palms, drawers and bags move. Until `after` is over it goes on with what it was doing, and is done with it by then; `arrives` says where that will be, for the hand that comes for it. A hand may take one over with `moveTo` at any moment and let go of it again; it arrives in time all the same. What a hand comes for waits until the hand is there (`fetched()` in `counter.ts`): nothing flies ahead of it. A new thing at the till: `createMover((place) => solid.moveTo(place))`, a line in `counter.tell`, and `frame`.
+
+**From hand to hand** nothing jumps either. Goods lie on the belt exactly where the hand of the customer has left them (`people.handOver`). Money and card lie under the fingers of a hand that pays as they will lie on the tray, and flat on the palm of one that is held out: `inTheirHand(…, isOpen)` in `theirs.ts`. What they get goes through `Leaving` there: it stays in the hand of the player until the other hand is there, goes over, and is gone in a pocket a moment later. In the open hand of the player (`DISH` in `work/till.ts`) lie the receipt, a fan of notes on it and coins on those, as on a small askew tray: `IN_HAND` in `places.ts`. Whoever bends that hand differently hears from `palm.test.mjs` where the skin comes through.
+
+**What a counter needs:** a `till` in `counters.json`, and in its model the points `scanner, bag, belt_start, belt_end, tray, sign, drawer, receipt, scale`, `pen` if there is a jar for it (else it comes out of a pocket), `key_1` to `key_6`, `digit_0` to `digit_9`, `no_sale`, and the parts `belt, scan, total, wheel_100 … wheel_c, drawer, lever, crank, needle, bell`. A part and a point with the same name go together. What stands on a counter is a solid of its own, but one outline goes around all of it: `desk.solid.carry({ highlight })`.
+
+**Loose goods** (`loose: true` in their data) have no bars. A click takes all of a kind into the pan, `gramsOf()` in `state/tills.ts` says what they weigh, always the same for the same units, and `till.weigh` wants the key with their picture. The six keys (`picture_keys` in the pack `till`) come with the first loose goods in the shop. Their pictures are the goods themselves, scaled: `unit.moveTo(matrix, size)`. More than six kinds turn over like pages (`pictures.ts`). Nothing in the shop is loose yet; `__sc.sellLoose([ids])` makes it so for a test.
+
+**The bag** holds more than one can see in it: with `contents.add(size, others)` those that are in it give way and sink, so that there is always room on top (`render/people/contents.ts`; the customer's own bag does the same, and nothing jumps when it changes hands). In a bag the goods look at whoever packs it.
+
+**To judge it:** `tests/till/shop.mjs` is a whole counter in Node, with the real rules, hands, models and goods: `openTill()`, `visitor(goods, payer)`, `press(code, seconds)`, `serve(PRACTISED)`, and `heard`, `things`, `unitsNear` to ask what came of it. A morning takes seconds. `openTill({ people: true })` puts the real people in front of it, ten times as slow. `moves.test.mjs` follows every thing, and the heads and hands opposite, from picture to picture: whatever moves in a new way belongs into one of its scenes, for a jump of one picture is seen by players and by nobody who looks at stills. `node tests/till/browser.mjs` serves twenty customers with a real mouse and lists what is heard at every step, and a hundred to see that nothing grows. Pictures with `tests/game/driver.mjs`.
 
 ## 8. Files the page may use
 

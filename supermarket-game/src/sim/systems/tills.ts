@@ -7,16 +7,15 @@ import { products } from '../../data/index';
 import { tillRules, type Clerk } from '../../data/tills';
 import type { ProductId } from '../../data/types';
 import { isPiece, worthOf, type Piece as Money } from '../../shared/coins';
-import { range } from '../../shared/rng';
 import { priceAtTill } from '../state/prices';
 import type { Piece } from '../state/shop';
 import {
-  leftToRing, missingChange, operatedBy, placeAtTill, pointOnBelt, servedAt, standAt, tillSpecOf, totalOf, visitOf,
+  gramsOf, leftToRing, missingChange, operatedBy, placeAtTill, pointOnBelt, rememberedPrice, servedAt, standAt, tillSpecOf, totalOf, visitOf, weighedWith,
   type BeltPlace, type Mistake, type OnBelt, type Payer, type Place3, type ServiceRecord, type Stage, type TillState, type Visit,
 } from '../state/tills';
 import { isDividerDone, runBelt } from '../till/belt';
 import { serve } from '../till/clerk';
-import { askForTotal, endVisit, joinTill, makeMistake, pay, takeBag, takeChange, takeTurn, ticks, type Outcome } from '../till/customer';
+import { answer, askForTotal, endVisit, joinTill, makeGesture, makeMistake, pay, takeBag, takeChange, takeTurn, ticks, type Outcome } from '../till/customer';
 import { DONE, refuse, type Nothing, type ReasonCode, type SimContext, type SimSystem, type WorldState } from '../types';
 import { areHandsFree } from './cartons';
 import { canReach, handsOf } from './player';
@@ -44,6 +43,8 @@ declare module '../types' {
     'till.weigh': { unit: number; as: ProductId };
     /** Types the price of something whose bars are torn. */
     'till.type': { unit: number; price: number };
+    /** Asks the customer what something with torn bars costs. */
+    'till.ask': { unit: number };
     /** Puts away what the customer does not want any more, from the belt or out of the bag. */
     'till.putAside': { unit: number };
     /** One coin or note from the drawer into the hand, or back. */
@@ -68,6 +69,7 @@ declare module '../types' {
     /** Not `accepted`: the customer has put the mistake right, and nothing was rung up. */
     'till.weigh': Rang & { accepted: boolean };
     'till.type': Rang & { accepted: boolean };
+    'till.ask': { price: number };
     'till.give': { missing: number };
     'till.takeBack': { missing: number };
     /** `cents` too little or too much. After `short` the customer is still waiting, after everything else it is paid. */
@@ -129,18 +131,20 @@ declare module '../types' {
     /**
      * It is paid, the receipt comes. `change` as it was handed over. If it was `over` cents too much, an honest customer
      * has `returned` some of it, or all of it and got other pieces `instead`; somebody else has `kept` those cents.
-     * `neat` is null if there was no change.
+     * `neat` is null if there was no change, `service` is how it went so far, 0 to 1.
      */
     'till.paid': {
       till: number; customer: number; by: number; way: Way; units: number; total: number; tendered: Money[]; change: Money[]; neat: boolean | null;
-      over: number; returned: Money[]; instead: Money[]; kept: number; streak: number; bag: Place3;
+      over: number; returned: Money[]; instead: Money[]; kept: number; streak: number; bag: Place3; service: number;
     };
     'till.tipped': { till: number; customer: number; by: number; pieces: Money[]; cents: number };
     /** What somebody took after everything was added up. It is not paid for, and stays in the basket on the counter. */
     'till.leftBehind': { till: number; customer: number; products: ProductId[]; point: Place3 };
     'till.bagTaken': { till: number; customer: number; point: Place3 };
-    /** The customer says so, except for `over_kept`. `cents` too much or too little, `product` the wrong picture. */
-    'till.mistaken': { till: number; customer: number; by: number; mistake: Mistake; cents: number; product: ProductId | null };
+    /** The customer says so, except for `over_kept`. `cents` too much or too little; `product` what it is, and `as` the wrong picture of it. */
+    'till.mistaken': { till: number; customer: number; by: number; mistake: Mistake; cents: number; product: ProductId | null; as: ProductId | null };
+    /** They say what it costs. Honest people know what stood on the shelf, others remember it a little cheaper. */
+    'till.asked': { till: number; customer: number; by: number; unit: number; product: ProductId; point: Place3; price: number };
     /** Signs of impatience: 1 shifts weight, 2 sighs, 3 looks at the door. `left` 1 to 0, and the seconds that are left. */
     'till.waited': { till: number; customer: number; sign: number; left: number; seconds: number };
     /** Left without paying. The goods are in a basket on the counter; `pieces` went back from the tray into the purse. */
@@ -290,12 +294,6 @@ function ringUp(c: SimContext, { till, piece, visit, by }: Serving, things: OnBe
   return { price, total };
 }
 
-/** What a printed size weighs: "250 g", "1 kg". Half a kilo for sizes that say nothing. */
-function gramsOf(product: ProductId): number {
-  const [, number, unit] = /([\d.]+)\s*(kg|g)\b/.exec(products.get(product).size) ?? [];
-  return number ? Number(number) * (unit === 'kg' ? 1000 : 1) : 500;
-}
-
 function changeInHand({ till, visit, by }: Serving, piece: Money): ChangeInHand {
   const sum = worthOf(visit.given);
   const missing = missingChange(visit);
@@ -413,12 +411,11 @@ export const tills: SimSystem = {
       if (!products.has(as)) return refuse('not_found');
       if (!products.get(as).loose || !products.get(product).loose) return refuse('bad_value');
       if (as !== product) {
-        makeMistake(c, till, visit, 'wrong_key', { product: as, by: found.by });
+        makeMistake(c, till, visit, 'wrong_key', { product, as, by: found.by });
         return { ok: true, accepted: false, price: 0, total: totalOf(visit) };
       }
-      const things = till.belt.filter((other) => other.customer === visit.customer && other.unit.product === product && !other.unwanted);
-      const grams = Math.round(things.length * gramsOf(product) * range(c.rng('scale'), 0.94, 1.06));
-      return { ok: true, accepted: true, ...ringUp(c, found, things, things.map((one) => priceAtTill(c.state, one.unit)), 'weigh', grams) };
+      const things = weighedWith(till, thing);
+      return { ok: true, accepted: true, ...ringUp(c, found, things, things.map((one) => priceAtTill(c.state, one.unit)), 'weigh', gramsOf(things)) };
     },
 
     'till.type'(c, { unit, price, by }) {
@@ -433,6 +430,17 @@ export const tills: SimSystem = {
         return { ok: true, accepted: false, price: 0, total: totalOf(visit) };
       }
       return { ok: true, accepted: true, ...ringUp(c, found, [thing], [price], 'type', null) };
+    },
+
+    'till.ask'(c, { unit, by }) {
+      const found = findOnBelt(c.state, by, unit);
+      if (typeof found === 'string') return refuse(found);
+      const { till, visit, thing } = found;
+      if (!thing.torn) return refuse('nothing_to_do');
+      const price = rememberedPrice(c.state, visit, thing);
+      answer(c, visit);
+      c.emit('till.asked', { till: till.id, customer: visit.customer, by: found.by, unit, product: thing.unit.product, point: pointOnBelt(found.piece, thing), price });
+      return { ok: true, price };
     },
 
     'till.putAside'(c, { unit, by }) {
@@ -488,9 +496,9 @@ export const tills: SimSystem = {
       const at = servingAt(c.state, by, 'cash');
       if (typeof at === 'string') return refuse(at);
       const { till, piece, visit } = at;
-      const answer = takeChange(c, piece, till, visit, at.by);
-      if (answer.verdict !== 'short') till.served = c.state.tick;
-      return { ok: true, ...answer };
+      const taken = takeChange(c, piece, till, visit, at.by);
+      if (taken.verdict !== 'short') till.served = c.state.tick;
+      return { ok: true, ...taken };
     },
 
     'till.layCard': (c, { by }) => moveCard(c, by, 'card', 'laid', 'till.cardLaid'),
@@ -543,9 +551,15 @@ function moveCard(c: SimContext, by: number | undefined, from: Stage, to: Stage,
   const { till, piece, visit } = at;
   visit.stage = to;
   till.served = c.state.tick;
-  if (to === 'signing') visit.busy = c.state.tick + ticks(tillRules.customer.secondsToSign);
-  c.emit(event, { till: till.id, customer: visit.customer, by: at.by });
   const body = c.state.bodies[visit.customer];
+  if (to === 'signing' && body) {
+    const seconds = tillRules.customer.secondsToSign;
+    visit.busy = c.state.tick + ticks(seconds);
+    const { signsAfter } = tillRules.customer;
+    makeGesture(c, body, 'sign', seconds - signsAfter, placeAtTill(piece, 'sign'));
+    if (body.gesture) body.gesture.start += ticks(signsAfter);
+  }
+  c.emit(event, { till: till.id, customer: visit.customer, by: at.by });
   if (to === 'goodbye' && body) pay(c, piece, till, visit, body, { by: at.by, change: [], returned: [], instead: [], over: 0, kept: 0 });
   return DONE;
 }

@@ -28,7 +28,7 @@ export function checkFurniture(content: Content, report: Report): void {
     ),
     points: optional(keyed(object({ x: offset, z: offset, rot: side }))),
     till: optional(object({
-      belt: object({ x: offset, y: number(0, 1.5), z: offset, length: number(0.4, 4), width: number(0.2, 1), speed: number(0.05, 2) }), tray: place, bag: place, baskets: object({ customer: place, queue: place }),
+      belt: object({ x: offset, y: number(0, 1.5), z: offset, length: number(0.4, 4), width: number(0.2, 1), speed: number(0.05, 2) }), tray: place, bag: place, baskets: object({ customer: place, queue: place }), sign: place, hands: place,
     })),
     colours: optional(list(object({ part: text(20), inks: list(oneOf(Object.keys(content.palette), 'ink'), 1) }), 1, 3)),
     lamp: optional(object({ y: number(0, 3.2), reach: number(0.5, 10), strength: number(0.1, 5), shines: optional(oneOf(['down', 'around'])) })),
@@ -57,9 +57,9 @@ function checkPiece(piece: Omit<FurnitureSpec, 'id' | 'group'>, content: Content
   if (piece.lamp && (piece.lamp.y > content.ceiling || (piece.stands === 'ceiling' && piece.lamp.y < content.ceiling - piece.h))) report(`${at}.lamp.y`, 'lies outside the lamp');
   if (levels.length > 0 !== (piece.storage !== undefined)) report(at, 'needs both storage and levels, or neither');
   if (piece.till) {
-    const { belt, tray, bag } = piece.till;
+    const { belt, tray, bag, sign, hands } = piece.till;
     const inside = (x: number, z: number) => Math.abs(x) <= piece.w / 2 && Math.abs(z) <= piece.d / 2;
-    const corners: [number, number][] = [[belt.x - belt.length, belt.z - belt.width / 2], [belt.x, belt.z + belt.width / 2], [tray.x, tray.z], [bag.x, bag.z]];
+    const corners: [number, number][] = [[belt.x - belt.length, belt.z - belt.width / 2], [belt.x, belt.z + belt.width / 2], [tray.x, tray.z], [bag.x, bag.z], [sign.x, sign.z], [hands.x, hands.z]];
     if (!corners.every(([x, z]) => inside(x, z))) report(`${at}.till`, 'sticks out of the piece');
     for (const point of ['operator', 'customer', 'queue']) if (!piece.points?.[point]) report(`${at}.points`, `has no ${point}, which a till needs`);
   }

@@ -33,6 +33,8 @@ export interface Player {
   readonly carry: Carry;
   /** True while the key for it is down. */
   isDown(action: ActionId): boolean;
+  /** The key for it, to be shown on a page: KeyboardEvent.code, or a mouse code of src/ui/keys.ts. */
+  codeOf(action: ActionId): string;
   /** True in the picture in which the key went down, however short the press was. Never while a page is open. */
   isPressed(action: ActionId): boolean;
   /** Gives a command. If the rules refuse it, the player is told why. */
@@ -45,6 +47,12 @@ export interface Player {
   lens: Lens | null;
   /** Walks there by itself, straight, within so many seconds: a step up to the till. Any key ends it. */
   glideTo(place: Point, seconds: number): void;
+  /** Turns the head there within so many seconds. Whoever moves the mouse does it on top of that, and with more than a twitch instead of it. */
+  lookTo(heading: number, pitch: number, seconds: number): void;
+  /** Seconds since the player turned the head themselves. */
+  readonly stillFor: number;
+  /** The head is so many metres away from where it would be over the feet, until something else is said: leaning over a counter. */
+  lean(by: Spot3): void;
 }
 
 declare module '../app' {

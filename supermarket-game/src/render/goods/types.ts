@@ -12,14 +12,14 @@ import type { Suit } from './strips';
  */
 export type GoodsTarget = { slot: string; part: 'front' | 'all' } | { display: number } | { tag: string } | { carton: number };
 
-/** What a unit is for. Only the count of state against picture asks for it. */
+/** What a unit is for: 'hand' and 'basket' are those of the player, in front of every outline. The count of state against picture asks for all of them. */
 export type UnitKind = 'hand' | 'basket' | 'bag' | 'till' | 'other';
 
 /** One package that is moved by somebody: in a hand, in a basket, on the belt, in a bag, in the air. */
 export interface Unit {
   readonly product: ProductId;
-  /** The matrix is copied. Its origin is the middle of the underside of the package, its front looks along +z. */
-  moveTo(place: Matrix4): void;
+  /** The matrix is copied. Its origin is the middle of the underside of the package, its front looks along +z. `size`: 1 unless given, less for a picture of it. */
+  moveTo(place: Matrix4, size?: number): void;
   /** 1 in the open, less in the shade of a basket or a bag. */
   shade(openness: number): void;
   highlight(isOn: boolean): void;

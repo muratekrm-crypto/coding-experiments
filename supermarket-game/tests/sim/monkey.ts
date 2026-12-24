@@ -219,6 +219,7 @@ const tills: Tribe = {
       [4, () => ({ type: 'till.scan', unit, by: who })],
       [3, () => ({ type: 'till.weigh', unit, as: some(products.all.filter(({ loose }) => loose).map(({ id }) => id), 'moon_cheese'), by: who })],
       [3, () => ({ type: 'till.type', unit, price: int(dice, -1, 60) * 5, by: who })],
+      [1, () => ({ type: 'till.ask', unit, by: who })],
       [3, () => ({ type: 'till.putAside', unit, by: who })],
       [4, () => ({ type: 'till.give', piece: pick(dice, PIECES), by: who })],
       [2, () => ({ type: 'till.takeBack', piece: pick(dice, PIECES), by: who })],
