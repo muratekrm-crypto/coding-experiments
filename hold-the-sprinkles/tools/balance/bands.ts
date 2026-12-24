@@ -1,7 +1,7 @@
 // The pacing and balance bands (docs/SPEC.md, "Pacing and balance bands"),
 // measured on the runs of the model players. A band is either a gate (the
 // balance run fails when it is missed) or reported (shown in the report with its
-// result, not yet enforced because a system it depends on is not built).
+// result and never failing the run; REPORTED says why for each).
 //
 // The bands are a fixed yardstick. Change a limit only to correct a plain error
 // and record why in docs/DECISIONS.md.
@@ -286,7 +286,7 @@ export const OPENING_MINS = 5;
 export const OPENING_WORK_MIN = 30;
 
 /** The tools' names in the report, in the order of TOOLS. */
-const TOOL_NAMES: readonly string[] = ['tweezers', 'brush', 'scraper', 'vac', 'Glazier', 'fan'];
+export const TOOL_NAMES: readonly string[] = ['tweezers', 'brush', 'scraper', 'vac', 'Glazier', 'fan'];
 /** A tool that opens as a second source beside another, not in its place: the fan, "used alongside the ride-on" (the brief). */
 const ALONGSIDE: ReadonlyMap<number, number> = new Map([[TOOL_FAN, TOOL_RIDE]]);
 
@@ -736,7 +736,7 @@ export function paybackBands(r: RunResult): BandResult[] {
     pass: outliers === 0,
     gate: true,
   });
-  // levels whose worth is the player's own time: not judged by payback; shown for LG-4, which owns any repricing (D198)
+  // levels whose worth is the player's own time: not judged by payback, only shown (D198)
   const time = timeSavers(r);
   const random = time.filter((p) => p.why === 'random').length;
   const saved = time.map((p) => p.saves).filter((x): x is number => x !== null);
@@ -776,6 +776,25 @@ export const FIRST_MINUTES: readonly { id: string; text: string; key: string; li
 ];
 /** ... and at least this many purchases by minute 10. */
 export const BUYS_BY_10 = 8;
+
+/**
+ * The rows of a run that are shown and fail nothing (`gate: false`), each with the reason: none is held open, none is
+ * short of its band and let through. The matrix report prints the reasons under its table; tests/tools/yardstick.test.ts
+ * keeps the two lists the same.
+ */
+export const REPORTED: Readonly<Record<string, string>> = {
+  'cadence.max':
+    "The longest gap between purchases. The brief asks its four minutes of \"a policy that buys the best affordable item\", so the best-payback policy is held to it, further down (D186). The reference also saves for an unlock or a certificate and buys at random one time in five; its own longest gap is shown.",
+  'payback.rise.seed': "The payback medians' rise on one seed. It is gated on the five seeds pooled at each draw (D216, D237, below): one seed's half hour holds 9 to 17 levels, and its median moves by about a fifth by chance.",
+  'payback.time': "Levels whose worth is the player's own time (the pouch, the pour, walking, the hookup). Their card shows the seconds a minute they save and no payback, so there is no payback to judge (D107, D198). How many were bought, how they were chosen and what they saved is shown.",
+  'tool.ahead.shift': "The player's own removal a second of the shift round a new tool (D36's reading). Those minutes also hold the shopping, the map, the pause to read and the first trips, and on the same donut another throw of the reference's coin moves it by a fifth either way (D212). The two rows above it are gated.",
+  'removal.rising.seed': "The removal rate's rise on one seed. It is gated on the five seeds pooled at each draw (D228, D237, below): on one run about one ten-minute window in nine falls by chance (D227).",
+};
+
+/** The plaques the band on plaques leaves out (D178), each with how many of the matrix's runs came by it all the same. */
+export function byTheWay(plaques: readonly { id: string; runs: number }[], runs: number): string {
+  return plaques.map((p) => (p.runs === 0 ? `${p.id}, which no run earns` : `${p.id}, which ${p.runs} of the ${runs} runs come by all the same`)).join('; ');
+}
 
 /** Every band for one run of the reference (steady) player. */
 export function steadyBands(r: RunResult): BandResult[] {
@@ -914,10 +933,25 @@ export function risesEveryWindow(ws: readonly RemovalWindow[]): boolean {
   return true;
 }
 
-/** Windows as the report shows them ("5 < 20 < **19** < 51 /s"): a window below the one before it in bold. */
+/**
+ * Windows as the report shows them ("5 < 20 > **19** < 51 /s"): a window below the one before it in bold, and the sign
+ * before it turned round, since a missed run is in bold as a whole and its falls would not be seen otherwise.
+ */
 export function windowsText(ws: readonly RemovalWindow[]): string {
   if (ws.length === 0) return 'n/a';
-  return ws.map((x, i) => (i && x.rate < ws[i - 1].rate ? `**${x.rate.toFixed(0)}**` : x.rate.toFixed(0))).join(' < ') + ' /s';
+  const shown = (x: RemovalWindow, i: number): string => {
+    const rate = x.rate.toFixed(0);
+    if (i === 0) return rate;
+    const before = ws[i - 1].rate;
+    return x.rate < before ? ` > **${rate}**` : `${x.rate > before ? ' < ' : ' = '}${rate}`;
+  };
+  return ws.map(shown).join('') + ' /s';
+}
+
+/** Are two readings of a report the same? The signs between windows follow from the figures and make no difference (older reports wrote "<" throughout). */
+export function sameReading(a: string, b: string): boolean {
+  const figures = (x: string): string => x.replace(/ [<=>] (?=\**\d)/g, ' ');
+  return figures(a) === figures(b);
 }
 
 /**

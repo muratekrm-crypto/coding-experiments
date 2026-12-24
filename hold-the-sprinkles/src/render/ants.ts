@@ -3,10 +3,13 @@
 // takes over from the other where it stands: `uNear` metres from the eye.
 //
 // Two lanes, each two files wide: on the left (across < 0) they walk out to the tile, on the right they come home, each
-// with a piece over its head. At every point of a lane `speed / gap` ants pass a second, whatever the files: the files
-// go by turns, so that ants longer than the closest spacing do not walk through each other.
+// with a piece over its head, in a colour of what lies where they work (the palette's row of that zone, worldtex.ts). At
+// every point of a lane `speed / gap` ants pass a second, whatever the files: the files go by turns, so that ants longer
+// than the closest spacing do not walk through each other.
 
 import { BufferAttribute, DoubleSide, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector3, type BufferGeometry, type IUniform } from 'three';
+import { TOPPINGS } from '../content/toppings.ts';
+import { ZONES } from '../content/zones.ts';
 import { linearRgb } from './build.ts';
 import { antModel } from './crewmodel.ts';
 import { HEADER, LIGHTING, TORUS } from './glsl.ts';
@@ -27,8 +30,8 @@ export const ANTS_FINE = 48;
 export const ANTS_PLAIN = 300;
 const FINE_TO = 3.4;
 const PLAIN_TO = 14;
-/** What they carry. */
-const PIECES = ['#E8364F', '#FF8A2B', '#FFD23F', '#3DBE6C', '#3D8BFF', '#9B5DE5', '#FF7FB2', '#FFF4E0'];
+/** How many colours a zone's topping comes in, by the zone's number: the ants carry any of them. */
+export const COLOURS_IN: readonly number[] = [1, ...ZONES.map((z) => TOPPINGS[z.topping].variants.length)];
 const ANT = '#3A2018';
 
 /** Numbers that look like chance, from an ant's number: the same here and in the shader. */
@@ -45,12 +48,15 @@ const TRAIL_VERT = /* glsl */ `
 ${HEADER}
 in vec3 position;
 in vec4 aTrail;     // metres from the box along the trail, across (-1..1), gap between ants, speed
+in vec2 aPile;      // what they carry: the zone's row in the palette, and how many colours it has there
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 out vec4 vTrail;
+out vec2 vPile;
 out vec3 vWorld;
 void main() {
   vTrail = aTrail;
+  vPile = aPile;
   vWorld = position;
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
 }
@@ -61,9 +67,10 @@ ${HEADER}
 ${TORUS}
 ${LIGHTING}
 in vec4 vTrail;
+in vec2 vPile;
 in vec3 vWorld;
 uniform vec3 uAntCol;
-uniform vec3 uPieces[8];
+uniform sampler2D uPalette;
 uniform float uNear;
 out vec4 fragColor;
 
@@ -111,7 +118,7 @@ void main() {
   d -= stout;
   piece -= stout;
   float a = 1.0 - smoothstep(-px * 0.5, px * 0.5, min(d, piece));
-  vec3 sugar = uPieces[int(chance(k, ${glsl(COLOUR)}) * 7.99)];
+  vec3 sugar = texelFetch(uPalette, ivec2(int(chance(k, ${glsl(COLOUR)}) * (vPile.y - 0.01)), int(vPile.x + 0.5)), 0).rgb;
   vec3 col = piece < 0.0 ? sugar : uAntCol;
   // far away the single ants are smaller than a pixel: a faint line in place of shimmer
   float far = smoothstep(0.009, 0.03, px);
@@ -135,11 +142,11 @@ in vec3 normal;
 in vec4 color;
 in vec2 aMove;      // what moves on an ant (crewmodel.ts, antModel)
 in vec4 aAt;        // where it is, and how far through its stride (a whole number is a stride)
-in vec4 aAhead;     // the way it walks, and what it carries (-1: nothing)
+in vec4 aAhead;     // the way it walks, and what it carries: the palette's row times eight, and which in it (-1: nothing)
 in vec4 aUp;        // up from the glaze, and its size
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
-uniform vec3 uPieces[8];
+uniform sampler2D uPalette;
 out vec3 vN;
 out vec3 vWorld;
 out vec4 vCol;
@@ -149,7 +156,8 @@ void main() {
   vCol = color;
   if (piece) {
     if (aAhead.w < -0.5) at = vec3(0.0, 0.0, 0.01);
-    vCol.rgb = uPieces[int(max(aAhead.w, 0.0) + 0.5)];
+    int kind = int(max(aAhead.w, 0.0) + 0.5);
+    vCol.rgb = texelFetch(uPalette, ivec2(kind & 7, kind >> 3), 0).rgb;
   }
   float t = 6.2831853 * (aAt.w + aMove.x);
   if (aMove.y > 0.0) at += aMove.y * vec3(0.0085 * sin(t), 0.0, 0.005 * max(cos(t), 0.0));
@@ -188,7 +196,7 @@ export function makeTrailMaterial(shared: Record<string, IUniform>, near: IUnifo
     glslVersion: GLSL3,
     vertexShader: TRAIL_VERT,
     fragmentShader: TRAIL_FRAG,
-    uniforms: { ...shared, uNear: near, uAntCol: { value: new Vector3(...linearRgb(ANT)) }, uPieces: { value: PIECES.map((h) => new Vector3(...linearRgb(h))) } },
+    uniforms: { ...shared, uNear: near, uAntCol: { value: new Vector3(...linearRgb(ANT)) } },
     defines: hdr ? { HDR_TARGET: 1 } : {},
     transparent: true,
     depthWrite: false,
@@ -271,7 +279,7 @@ export class AntFiles {
       glslVersion: GLSL3,
       vertexShader: ANT_VERT,
       fragmentShader: ANT_FRAG,
-      uniforms: { ...shared, uPieces: { value: PIECES.map((h) => new Vector3(...linearRgb(h))) } },
+      uniforms: { ...shared },
       defines: hdr ? { HDR_TARGET: 1 } : {},
       side: DoubleSide,
     });
@@ -338,18 +346,18 @@ export class AntFiles {
     if (this.fineTo > this.near.value) this.fineTo = this.near.value;
   }
 
-  /** ... and the ants of each are put where they walk. */
-  walk(pos: Float32Array, trail: Float32Array, from: number, segs: number): void {
+  /** ... and the ants of each are put where they walk, with pieces of that zone. */
+  walk(pos: Float32Array, trail: Float32Array, from: number, segs: number, zone: number): void {
     const near = this.near.value;
     if (near <= 0) return;
     for (let j = 0; j < segs; j++) {
       const c = from + j * 2;
-      if (this.far(pos, c) < near + 0.3) this.along(pos, trail, c);
+      if (this.far(pos, c) < near + 0.3) this.along(pos, trail, c, zone);
     }
   }
 
   /** The ants on one piece of ribbon. */
-  private along(pos: Float32Array, trail: Float32Array, c: number): void {
+  private along(pos: Float32Array, trail: Float32Array, c: number, zone: number): void {
     const o = c * 3;
     const t = c * 4;
     const s0 = trail[t];
@@ -381,6 +389,7 @@ export class AntFiles {
     uy /= ul;
     uz /= ul;
     const near = this.near.value;
+    const colours = COLOURS_IN[zone] - 0.01;
     for (let lane = w0 < 0 ? 0 : 1; lane < 2; lane++) {
       const home = lane === 1;
       const way = home ? -1 : 1;
@@ -419,7 +428,7 @@ export class AntFiles {
           to.ahead[i] = ax * way;
           to.ahead[i + 1] = ay * way;
           to.ahead[i + 2] = az * way;
-          to.ahead[i + 3] = home ? Math.floor(chance(k, COLOUR) * 7.99) : -1;
+          to.ahead[i + 3] = home ? zone * 8 + Math.floor(chance(k, COLOUR) * colours) : -1;
           to.up[i] = ux;
           to.up[i + 1] = uy;
           to.up[i + 2] = uz;

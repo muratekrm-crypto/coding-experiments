@@ -204,16 +204,15 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   not say that levels were paid back or perks put back (only saves from development builds). A candy chain
   burning when the player leaves goes off all at once on return, and is paid correctly. Lag as a hand feels
   it was not measured, and a key let go while Cmd is held on a Mac was not tried. Opened from the disk the
-  page now says why it cannot start.
+  page now says why it cannot start. M7-4b: *Ran 2026-12-24, merged* (job M7-4b; D527).
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
   them again on request; the six faults they showed are M7-19's (fixed, D453).
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report. Before it the screenshot
   matrix, the gallery and the layout pictures (`HTS_LAYOUT_SHOTS=1`) are taken again from the final build
-  and looked at; the gallery's Last Call (picture 10) needs a new place to stand first, as nothing is left
-  where it stands now (since M7-13); and Firefox and WebKitGTK draw and play the final build once more, as
-  the graphics jobs bring new shaders (D480).
+  and looked at (the gallery's Last Call has a new place to stand, D528); and Firefox and WebKitGTK draw
+  and play the final build once more, as the graphics jobs bring new shaders (D480).
 - **M7-15** Three tests the M6 exit's sweep found missing (job M6-25a): a catalog row nearly affordable,
   seen on screen (ECO-020: every other state of a row is in a picture); a held mouse button or key buying
   again, and the locker's page and scroll kept when it is closed and opened (ECO-021: only the pad's A held
@@ -410,6 +409,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   shows one small flat icon for each group of items and the Lost & Found only words, though every tool,
   machine and find is a model in the game. A photo booth in the game takes each one's picture once, behind
   the title, and the menus show them. *Ran 2026-12-23 in the main session, merged* (D515).
+- **M7-31** Small weak looks outside the glaze (D468; the main session, 2026-12-24), from the list in
+  `docs/KNOWN_ISSUES.md`: the shape of the candy in an inlet's tube and under a post's dome, the foot of the
+  coffee drop, the hand's fingers behind the commendations board at the ending, the handbook's prints in
+  large windows, the ants from ten metres on, the crumb vac's streaks over candy. Each is mended where that
+  is cheap, or stays on the list.
 - **M7-25** The stutter when an order ticket is dealt late in a shift: found by a profile of the whole
   shift, in processor time (the main session, 2026-12-23). *Ran 2026-12-23 in the main session, merged*
   (D470).
@@ -569,6 +573,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   levels move the share at 4:00. If no table holds every band, say which misses, and leave WORK-019 open.
   *Ran 2026-12-22 to 2026-12-23, merged* (D469): every gated band met on every seed without the two habits;
   59 prices in 24 rows changed, WORK-019 and PACE-056 done.
+- **M7-30** The donut from afar shows its sprinkles (D468; seen by the main session in the matrix's pictures
+  of the title, 2026-12-24): on the title and in the opening flight the ten zones look like dyed felt, for a
+  pixel there holds dozens of pieces. Candy larger than life is drawn there, always about the same size on
+  the screen, and goes over into the true pieces on the way down; in play nothing changes. With it rock
+  candy that is clear, the edge that goes round the player where its modelled pieces end, and four small
+  faults of the glaze, all from the list in `docs/KNOWN_ISSUES.md`.
 
 ## Tier 5: very hard
 
@@ -626,10 +636,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `perk.forkCandy.rule` against the item 'Dowsing Fork' (while `hb.fan.title` writes 'The Fan Remote');
   `cat.group.fan` 'Fan remote'; `hb.tubes.l1` 'tube pass' against 'Tube Pass'; `ach.firstFind.name` 'Lost
   and Found' against 'Lost & Found'; "stars" for Gold Stars in `perks.short` and `ach.refund.how`, which can
-  be read as the sugar stars. At Last Call, busbots done one after another keep the busbot's line up (each
-  renews its 6 s, D435), so hints queued behind it wait longer: look at it. Notes from M7-11: "stars" for
-  Gold Stars also in `perks.earned`; "catalog" in `ach.catalogOut.how` where the place is the Supply Locker;
-  VER-068's evidence stops at the first review, though M5's two are in `docs/reviews`.
+  be read as the sugar stars (settled 2026-12-24, D525). At Last Call, busbots done one after another keep
+  the busbot's line up (each renews its 6 s, D435), so hints queued behind it wait longer: looked at on
+  2026-12-24 on three donuts, played by the reference: the line is up 59 to 71 s in a whole shift and 13 s
+  at a stretch at most, so nothing was changed. Notes from M7-11: "stars" for Gold Stars also in
+  `perks.earned`; "catalog" in `ach.catalogOut.how` where the place is the Supply Locker (both settled,
+  D525); VER-068's evidence stops at the first review, though M5's two are in `docs/reviews`.
 
 ## Order of work
 
@@ -646,7 +658,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other, and after them LG-11 (the late
    prices, D456) and M7-12, which uses what M7-10 builds; then the graphics pass the user asked for (D468):
    M7-20 and after it M7-22, beside them M7-21 and after it M7-23, with M7-28 in the main session, then
-   M7-27 and M7-24, and M7-29; then M7-4b; then M7-14 (the final review) with its findings fixed; last M7-6
+   M7-27 and M7-24, and M7-29; then M7-4b (*merged 2026-12-24*); then M7-30, and beside it M7-31 in the main
+   session and the first half of M7-14 (the final review: the rules, the numbers and the proof); then its
+   second half (what the player sees, hears and touches), with the findings of both fixed; last M7-6
    (`npm ci && npm run verify` from a clean clone, and the final report) and the demo. M7-2, M7-9, M7-3,
    M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

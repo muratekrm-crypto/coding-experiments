@@ -162,7 +162,7 @@ export const STAT_DEFAULTS = {
   dripRate: 1,
   /** A gust that reaches the frosting's edge comes back once. */
   fanBounce: 0,
-  /** Half the swarm stays with the player while the other half works the flag. */
+  /** With the flag planted the swarm stays with the player all the same, and this share of it works the flag too (0: all of it goes). */
   swarmSplit: 0,
   /** Last Call begins when this share of the sprinkles, or less, is left. */
   lastCallShare: 0.005,

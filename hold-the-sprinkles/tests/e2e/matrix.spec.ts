@@ -138,6 +138,8 @@ class Matrix {
     const dir = `${OUT}/${size}/${lang}-${device}`;
     mkdirSync(dir, { recursive: true });
     const file = `${dir}/${name}.jpg`;
+    // (a photograph in a menu is a picture the page reads in its own time)
+    await page.evaluate(() => Promise.all([...document.images].filter((i) => i.offsetParent !== null).map((i) => i.decode())));
     const t3 = Date.now();
     await page.screenshot({ path: file, type: 'jpeg', quality: 80 });
     this.taken.cells.push({ cell: name, size, lang, device, file, problems, ms: Date.now() - t0, split: [t1 - t0, t2 - t1, t3 - t2, Date.now() - t3] });
@@ -369,8 +371,10 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
     test(`in play at the Pass at ${w} x ${h}`, async ({ page }) => {
       test.setTimeout(limit);
       await page.addInitScript(plugInPad);
-      await page.setViewportSize({ width: w, height: h });
-      await staged(page, AT_THE_PASS);
+      // the menus' photographs first, in a small window (a frame of the world goes with each)
+      await page.setViewportSize({ width: 480, height: 300 });
+      await staged(page, AT_THE_PASS, { photos: true });
+      await windowAt(page, w, h);
       await sparePermit(page);
       const m = new Matrix(page, `play ${w}x${h}`);
       for (const device of ['kbm', 'pad'] as const) {

@@ -51,7 +51,7 @@
 // it is still to drive (and the swarm round them) will not take anyway, when
 // that is worth a gust; the hands go on with the work. The
 // swarm follows the player while the hands work (it multiplies their own
-// take); the flag is planted with the swarmSplit perk (half the swarm stays)
+// take); the flag is planted with the swarmSplit perk (the swarm stays as well)
 // or by the crew manager, whose hands are down, and moved on the map when it
 // has nothing left in reach. At the end: the free ride home, the tweezers, the
 // last pluck and the bell.
@@ -165,7 +165,7 @@ export const STALE_DIST = 12;
 /** Without the hookup, move a stale inlet only when the nearest one is this far from the work. */
 export const FETCH_DIST = 15;
 /** With the hookup, keep the work this far inside the hookup range of the nearest inlet. */
-const HOOK_MARGIN = 3;
+export const HOOK_MARGIN = 3;
 /** With the pager, the catalog is opened where the player stands at most this often, seconds. */
 export const PAGER_EVERY = 30;
 /** Map work that can wait (idle crew, a waiting bot) is done at most this often, seconds. */
@@ -2366,7 +2366,7 @@ export class Bot {
   /**
    * Does the model plant the flag? While its hands work, the swarm stays with
    * them (it multiplies their own take); the flag goes down with the swarmSplit
-   * perk, which keeps half the swarm with the hands, or once the hands are down
+   * perk, which keeps the swarm with the hands as well, or once the hands are down
    * (the crew manager).
    */
   private wantsFlag(): boolean {

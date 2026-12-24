@@ -207,15 +207,16 @@ describe('the flag', () => {
     assertHealthy(sim);
   });
 
-  it('with the swarmSplit perk, half the swarm stays with the player while the other half works the flag', () => {
+  it('with the swarmSplit perk, the swarm works the flag and stays with the player as well: never less than without it', () => {
     const sim = fliesSim(30, { 'crew.swarm': 2, 'crew.flag': 1 });
     sim.d.swarmSplit = 1;
     expect(applyCommand(sim, { t: 'place', kind: 'flag', ...goodSpot(sim, 'flag', 20) })).toBe(true);
     sim.d.swarmSplit = 1;
-    expect(followShare(sim)).toBe(0.5);
-    expect(flagRate(sim)).toBeCloseTo(0.5 * FLY_TUNING.parkRate * sim.d.flySwarm, 9);
+    // with the player as if no flag stood, and at the flag as if the perk were not held
+    expect(followShare(sim)).toBe(1);
+    expect(flagRate(sim)).toBeCloseTo(FLY_TUNING.parkRate * sim.d.flySwarm, 9);
     sim.d.pouchCap = 100_000;
-    expect(swarmFollow(sim, 1000)).toBe(Math.floor(1000 * sim.d.flySwarm * 0.5));
+    expect(swarmFollow(sim, 1000)).toBe(Math.floor(1000 * sim.d.flySwarm));
   });
 
   it('with nothing left in reach it stands idle; at Last Call it moves itself to open ground', () => {

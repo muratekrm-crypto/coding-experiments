@@ -508,7 +508,7 @@ void main() {
   float clear = smoothstep(0.0, 0.5, vHigh);
   if (vPart < 1.5) {
     // the hot core and a few ragged tongues of light out of it, gone in the first half
-    float a = atan(vP.y, vP.x);
+    float a = r > 1e-6 ? atan(vP.y, vP.x) : 0.0;
     float rag = 0.62 + 0.38 * vnoise(vec2(a * 2.2 + vSeed * 31.0, vSeed * 17.0)) + 0.2 * sin(a * 7.0 + vSeed * 40.0);
     float hot = max(1.0 - 1.7 * vLife, 0.0);
     float core = exp(-r * r * 26.0) * 1.7;

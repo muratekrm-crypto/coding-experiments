@@ -306,10 +306,13 @@ const LAST_CALL = `
   for (let i = 0; i < 300 && h.state().lastCall < 0; i++) h.advance(0.1, 10, { drawEvery: 1000 });
   must(h.state().lastCall >= 0, 'Last Call did not begin');
   must(h.command({ t: 'place', kind: 'flag', u: h.state().player.u, v: h.state().player.v }), 'the flag was refused');
-  h.teleport(${164.9 * DEG}, ${-11.2 * DEG});
-  h.look(${66 * DEG}, -0.12);
+  h.teleport(${136.4 * DEG}, ${2 * DEG});
+  h.look(${41 * DEG}, -0.12);
   h.advance(4.5, 10, { drawEvery: 1000 });
   h.advance(1.4, 5);
+  // the crew goes on eating what is left: this patch is still here now
+  const near = h.left(1).rows[0];
+  must(near.dist < 5 && near.left > 100, 'nothing left close by: ' + JSON.stringify(near));
   must(h.render().beacons > 100, 'beacons: ' + h.render().beacons);
   const banner = document.querySelector('.hud-banner');
   must(banner.classList.contains('show') && banner.dataset.kind === 'lastCall', 'no Last Call banner');

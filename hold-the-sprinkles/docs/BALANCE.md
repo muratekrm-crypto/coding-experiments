@@ -3,9 +3,10 @@
 Written by `npm run balance` (tools/balance/run.ts). The model players of docs/SPEC.md ("Pacing and balance bands") play the real simulation core; nothing here is estimated by hand.
 
 - Horizon: **the whole game**. Every run goes to the bell; one that has not rung it is cut off at 5:30:00 (the reference and the expert), 7:00:00 (the casual player) or 10:00:00 (the policies of the matrix), past the latest finish its band allows (D158).
-- Seeds: house, 11, 22, 33, 44. Model players: steady, expert, casual. Policies of the matrix: best, cheapest, random, saver, rusher, nocrew, manager, completionist (the completionist comes with tickets and finds, M4).
+- Seeds: house, 11, 22, 33, 44. Model players: steady, expert, casual. Policies of the matrix: best, cheapest, random, saver, rusher, nocrew, manager, completionist.
 - Two of three (D237): every player whose run depends on its coin (steady, random, saver, rusher, nocrew, manager, completionist) plays draws 0, 1, 2 of its coin on every seed, and a band judged on one seed's run is met there when at least two of that seed's three runs meet it; a band read on the seeds pooled is pooled at each draw and met when at least two of the three draws' pools meet it. The players that flip no coin (expert, casual, best, cheapest) play one run, which is every draw of theirs; a finishing band sets it against each of the reference's three runs.
-- Gated bands: **all met on every seed**. Reported bands are shown with their result but do not fail the run yet; the reason is given with each.
+- Gated bands: **all met on every seed**. A few rows are shown and fail nothing, marked *(reported)*: the reasons are under the first table.
+- Times are h:mm:ss, or minutes and seconds with the minutes running on past the hour: 159:39 is 2 h 39 min 39 s.
 - CSV: `docs/balance/runs.csv` (one row per run), `purchases.csv` (with the reason for each), `samples.csv` (one row a minute), `policies.csv` (the matrix against the reference), `summary.csv`. The previous report is kept as `docs/balance/BALANCE.previous.md`.
 - What the model players are taken to be able to do, and what was changed while tuning, are the two sections before the last.
 
@@ -50,19 +51,25 @@ Each cell holds the seed's three runs, draws 0, 1, 2 in order: a run that missed
 | a new tool opens about 1.5 times ahead of the tool in use: its work rate as it opens against the old tool's with the levels owned then (the fan: with the Glazier against the Glazier alone), at least 1.35 | brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.76x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.81x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.45x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.81x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.81x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.76x (3 of 3) | met |
 | never behind it in play: what the new tool takes a second at work in the 5 minutes after the minute it opens in, against the old tool in the 5 before, at least 1 (each at work 30 s or more) | brush 3.21x, scraper 1.83x, vac 1.85x, Glazier 1.37x, fan with the Glazier 2.13x · brush 3.24x, scraper 1.96x, vac 2.06x, Glazier 1.38x, fan with the Glazier 1.60x · brush 3.15x, scraper 2.14x, vac 1.72x, Glazier 1.36x, fan with the Glazier 1.97x (3 of 3) | brush 3.23x, scraper 2.02x, vac 1.54x, Glazier 1.34x, fan with the Glazier 2.02x · brush 3.31x, scraper 2.04x, vac 1.57x, Glazier 1.26x, fan with the Glazier 1.75x · brush 3.17x, scraper 1.58x, vac 1.39x, Glazier 1.34x, fan with the Glazier 1.46x (3 of 3) | brush 3.27x, scraper 1.92x, vac 1.55x, Glazier 1.47x, fan with the Glazier 2.23x · brush 3.14x, scraper 2.07x, vac 1.41x, Glazier 1.34x, fan with the Glazier 1.45x · brush 3.12x, scraper 2.20x, vac 1.90x, Glazier 1.38x, fan with the Glazier 1.90x (3 of 3) | brush 3.19x, scraper 1.95x, vac 1.45x, Glazier 1.49x, fan with the Glazier 1.78x · brush 3.28x, scraper 1.90x, vac 1.51x, Glazier 1.62x, fan with the Glazier 1.56x · brush 3.35x, scraper 2.20x, vac 1.60x, Glazier 1.38x, fan with the Glazier 1.85x (3 of 3) | brush 3.27x, scraper 1.83x, vac 1.46x, Glazier 1.38x, fan with the Glazier 2.01x · brush 3.22x, scraper 1.80x, vac 1.92x, Glazier 1.26x, fan with the Glazier 1.70x · brush 3.11x, scraper 1.78x, vac 1.40x, Glazier 1.39x, fan with the Glazier 1.88x (3 of 3) | met |
 | the player's own removal a second of the shift, 5 minutes from two minutes after an opening against the 5 before, at least 1.35 (D36's reading: those minutes hold the shopping, the map and the first trips as well, and chance moves it by a fifth either way) *(reported)* | **brush 3.88x, scraper 1.29x, vac 1.98x, Glazier 1.18x, fan with the Glazier 1.29x** · **brush 3.97x, scraper 1.76x, vac 2.26x, Glazier 1.52x, fan with the Glazier 1.13x** · **brush 4.60x, scraper 1.68x, vac 1.94x, Glazier 1.07x, fan with the Glazier 2.01x** (0 of 3) | **brush 3.93x, scraper 1.77x, vac 1.68x, Glazier 1.18x, fan with the Glazier 1.39x** · **brush 4.78x, scraper 1.58x, vac 1.79x, Glazier 1.16x, fan with the Glazier 1.12x** · **brush 3.95x, scraper 1.25x, vac 1.56x, Glazier 1.42x, fan with the Glazier 1.22x** (0 of 3) | brush 3.93x, scraper 1.56x, vac 1.66x, Glazier 1.41x, fan with the Glazier 1.52x · **brush 4.36x, scraper 1.98x, vac 1.50x, Glazier 1.27x, fan with the Glazier 1.11x** · brush 3.92x, scraper 1.83x, vac 1.84x, Glazier 1.40x, fan with the Glazier 1.44x (2 of 3) | **brush 4.11x, scraper 1.82x, vac 1.50x, Glazier 2.44x, fan with the Glazier 0.93x** · **brush 3.91x, scraper 1.76x, vac 1.70x, Glazier 1.62x, fan with the Glazier 0.76x** · **brush 4.41x, scraper 1.76x, vac 1.52x, Glazier 1.42x, fan with the Glazier 1.33x** (0 of 3) | **brush 4.03x, scraper 1.48x, vac 0.92x, Glazier 1.37x, fan with the Glazier 1.24x** · **brush 3.95x, scraper 1.47x, vac 2.13x, Glazier 2.08x, fan with the Glazier 0.98x** · **brush 3.91x, scraper 1.37x, vac 1.61x, Glazier 1.29x, fan with the Glazier 1.20x** (0 of 3) | not met on house, 11, 33, 44 (reported) |
-| removal rate rises from each ten-minute window to the next until Last Call, on this seed alone (shown: the matrix gates the five seeds pooled, D228) *(reported)* | 5 < 21 < 52 < 72 < 129 < 217 < 278 < 380 < 543 < 579 < 706 < 1024 < 1220 < 1441 < 1691 < 1753 < 1973 < 2750 < 2918 < 3517 < 3828 < 4321 < 4597 < 5480 < 6018 < 6491 /s · **5 < 21 < 52 < 67 < 140 < 218 < 272 < 383 < 565 < 580 < 747 < 889 < 1172 < 1328 < 1724 < 1689 < 2318 < 2429 < 3042 < 3171 < 4256 < 4002 < 4889 < 5832 < 6088 < 5844 /s** · **5 < 21 < 50 < 69 < 131 < 192 < 269 < 433 < 500 < 570 < 649 < 870 < 1254 < 1374 < 1628 < 1665 < 2068 < 2334 < 3010 < 3408 < 4023 < 3616 < 5145 < 5505 < 5134 < 7633 /s** (1 of 3) | 5 < 22 < 53 < 70 < 140 < 211 < 327 < 493 < 559 < 576 < 853 < 1151 < 1370 < 1415 < 1690 < 2080 < 2205 < 2706 < 3113 < 3819 < 3860 < 4770 < 4993 < 5370 < 7293 /s · **5 < 23 < 52 < 76 < 129 < 205 < 285 < 429 < 567 < 594 < 745 < 1099 < 1251 < 1502 < 1618 < 1806 < 2430 < 2882 < 3296 < 3723 < 3672 < 4920 < 5311 < 5259 < 7391 /s** · **5 < 22 < 52 < 73 < 118 < 207 < 348 < 491 < 524 < 635 < 788 < 1089 < 1400 < 1643 < 1515 < 2071 < 2368 < 2483 < 3254 < 3482 < 3513 < 4532 < 4891 < 5382 < 6353 /s** (1 of 3) | **5 < 22 < 49 < 68 < 109 < 193 < 259 < 432 < 525 < 499 < 663 < 806 < 1073 < 1381 < 1743 < 1593 < 2176 < 2528 < 2600 < 3531 < 4043 < 3573 < 4803 < 5474 < 6496 < 7021 /s** · **5 < 20 < 47 < 70 < 125 < 197 < 293 < 444 < 541 < 584 < 697 < 1025 < 1262 < 1472 < 1610 < 1874 < 2312 < 2690 < 2675 < 3469 < 3901 < 4106 < 4962 < 5397 < 5929 /s** · **5 < 22 < 47 < 68 < 127 < 218 < 287 < 361 < 548 < 567 < 703 < 965 < 1309 < 1425 < 1735 < 1767 < 2158 < 2722 < 2757 < 3601 < 3896 < 3776 < 5018 < 5907 < 6420 /s** (0 of 3) | **5 < 24 < 51 < 69 < 128 < 229 < 323 < 472 < 544 < 624 < 928 < 1078 < 1251 < 1249 < 1560 < 1750 < 2292 < 2714 < 2968 < 3854 < 3701 < 4751 < 4997 < 5637 < 6822 /s** · 5 < 25 < 49 < 72 < 136 < 231 < 307 < 500 < 602 < 670 < 975 < 1185 < 1410 < 1590 < 1699 < 2099 < 2590 < 2903 < 3112 < 3726 < 3834 < 5223 < 5403 < 5788 < 6777 /s · 5 < 20 < 54 < 69 < 133 < 220 < 308 < 446 < 519 < 568 < 805 < 1141 < 1203 < 1505 < 1719 < 1763 < 2180 < 2710 < 2827 < 3475 < 3664 < 4182 < 5105 < 5845 < 7110 /s (2 of 3) | **5 < 22 < 48 < 65 < 120 < 199 < 300 < 373 < 516 < 550 < 635 < 924 < 1081 < 1318 < 1735 < 1741 < 2282 < 2322 < 2859 < 3619 < 3676 < 3217 < 5233 < 4446 < 6058 < 7195 /s** · **5 < 22 < 47 < 66 < 117 < 202 < 286 < 378 < 539 < 546 < 688 < 924 < 1116 < 1330 < 1472 < 1687 < 2062 < 2376 < 3019 < 3300 < 3476 < 3244 < 4715 < 5137 < 5387 < 7421 /s** · **5 < 22 < 48 < 70 < 125 < 189 < 310 < 489 < 569 < 603 < 706 < 982 < 1310 < 1481 < 1678 < 1616 < 2457 < 2849 < 2945 < 3470 < 3383 < 3342 < 5094 < 5684 < 5718 < 6875 /s** (0 of 3) | not met on house, 11, 22, 44 (reported) |
+| removal rate rises from each ten-minute window to the next until Last Call, on this seed alone (shown: the matrix gates the five seeds pooled, D228) *(reported)* | 5 < 21 < 52 < 72 < 129 < 217 < 278 < 380 < 543 < 579 < 706 < 1024 < 1220 < 1441 < 1691 < 1753 < 1973 < 2750 < 2918 < 3517 < 3828 < 4321 < 4597 < 5480 < 6018 < 6491 /s · **5 < 21 < 52 < 67 < 140 < 218 < 272 < 383 < 565 < 580 < 747 < 889 < 1172 < 1328 < 1724 > 1689 < 2318 < 2429 < 3042 < 3171 < 4256 > 4002 < 4889 < 5832 < 6088 > 5844 /s** · **5 < 21 < 50 < 69 < 131 < 192 < 269 < 433 < 500 < 570 < 649 < 870 < 1254 < 1374 < 1628 < 1665 < 2068 < 2334 < 3010 < 3408 < 4023 > 3616 < 5145 < 5505 > 5134 < 7633 /s** (1 of 3) | 5 < 22 < 53 < 70 < 140 < 211 < 327 < 493 < 559 < 576 < 853 < 1151 < 1370 < 1415 < 1690 < 2080 < 2205 < 2706 < 3113 < 3819 < 3860 < 4770 < 4993 < 5370 < 7293 /s · **5 < 23 < 52 < 76 < 129 < 205 < 285 < 429 < 567 < 594 < 745 < 1099 < 1251 < 1502 < 1618 < 1806 < 2430 < 2882 < 3296 < 3723 > 3672 < 4920 < 5311 > 5259 < 7391 /s** · **5 < 22 < 52 < 73 < 118 < 207 < 348 < 491 < 524 < 635 < 788 < 1089 < 1400 < 1643 > 1515 < 2071 < 2368 < 2483 < 3254 < 3482 < 3513 < 4532 < 4891 < 5382 < 6353 /s** (1 of 3) | **5 < 22 < 49 < 68 < 109 < 193 < 259 < 432 < 525 > 499 < 663 < 806 < 1073 < 1381 < 1743 > 1593 < 2176 < 2528 < 2600 < 3531 < 4043 > 3573 < 4803 < 5474 < 6496 < 7021 /s** · **5 < 20 < 47 < 70 < 125 < 197 < 293 < 444 < 541 < 584 < 697 < 1025 < 1262 < 1472 < 1610 < 1874 < 2312 < 2690 > 2675 < 3469 < 3901 < 4106 < 4962 < 5397 < 5929 /s** · **5 < 22 < 47 < 68 < 127 < 218 < 287 < 361 < 548 < 567 < 703 < 965 < 1309 < 1425 < 1735 < 1767 < 2158 < 2722 < 2757 < 3601 < 3896 > 3776 < 5018 < 5907 < 6420 /s** (0 of 3) | **5 < 24 < 51 < 69 < 128 < 229 < 323 < 472 < 544 < 624 < 928 < 1078 < 1251 > 1249 < 1560 < 1750 < 2292 < 2714 < 2968 < 3854 > 3701 < 4751 < 4997 < 5637 < 6822 /s** · 5 < 25 < 49 < 72 < 136 < 231 < 307 < 500 < 602 < 670 < 975 < 1185 < 1410 < 1590 < 1699 < 2099 < 2590 < 2903 < 3112 < 3726 < 3834 < 5223 < 5403 < 5788 < 6777 /s · 5 < 20 < 54 < 69 < 133 < 220 < 308 < 446 < 519 < 568 < 805 < 1141 < 1203 < 1505 < 1719 < 1763 < 2180 < 2710 < 2827 < 3475 < 3664 < 4182 < 5105 < 5845 < 7110 /s (2 of 3) | **5 < 22 < 48 < 65 < 120 < 199 < 300 < 373 < 516 < 550 < 635 < 924 < 1081 < 1318 < 1735 < 1741 < 2282 < 2322 < 2859 < 3619 < 3676 > 3217 < 5233 > 4446 < 6058 < 7195 /s** · **5 < 22 < 47 < 66 < 117 < 202 < 286 < 378 < 539 < 546 < 688 < 924 < 1116 < 1330 < 1472 < 1687 < 2062 < 2376 < 3019 < 3300 < 3476 > 3244 < 4715 < 5137 < 5387 < 7421 /s** · **5 < 22 < 48 < 70 < 125 < 189 < 310 < 489 < 569 < 603 < 706 < 982 < 1310 < 1481 < 1678 > 1616 < 2457 < 2849 < 2945 < 3470 > 3383 > 3342 < 5094 < 5684 < 5718 < 6875 /s** (0 of 3) | not met on house, 11, 22, 44 (reported) |
 | an order ticket about every 5 to 8 minutes (the deck after the tutorial, as each first prints) | 36 by 261:54, one every 6:40; 40 done · 36 by 261:41, one every 6:39; 40 done · 36 by 262:57, one every 6:42; 40 done (3 of 3) | 36 by 257:07, one every 6:32; 40 done · 36 by 258:09, one every 6:31; 40 done · 36 by 260:01, one every 6:35; 40 done (3 of 3) | 36 by 263:08, one every 6:43; 40 done · 36 by 261:16, one every 6:38; 40 done · 36 by 260:29, one every 6:39; 40 done (3 of 3) | 36 by 259:32, one every 6:35; 40 done · 36 by 254:58, one every 6:26; 40 done · 36 by 259:24, one every 6:36; 40 done (3 of 3) | 36 by 265:08, one every 6:46; 40 done · 36 by 266:07, one every 6:48; 40 done · 36 by 261:48, one every 6:40; 40 done (3 of 3) | met |
 | a find, on average, every 10 to 12 minutes for a player who uses the fork (over the whole run) | 24 by 261:54, one every 10:55 · 22 by 261:41, one every 11:54 · **21 by 262:57, one every 12:31** (2 of 3) | 25 by 257:07, one every 10:17 · 24 by 258:09, one every 10:45 · 25 by 260:01, one every 10:24 (3 of 3) | 22 by 263:08, one every 11:58 · 24 by 261:16, one every 10:53 · 25 by 260:29, one every 10:25 (3 of 3) | 22 by 259:32, one every 11:48 · 24 by 254:58, one every 10:37 · 23 by 259:24, one every 11:17 (3 of 3) | 25 by 265:08, one every 10:36 · 23 by 266:07, one every 11:34 · 22 by 261:48, one every 11:54 (3 of 3) | met |
 | every 15 minutes hold a closed loop bigger than a tile (ticket, find, milestone, tool, zone) | longest gap 11:50 · longest gap 10:10 · longest gap 7:36 (3 of 3) | longest gap 8:00 · longest gap 9:54 · longest gap 7:53 (3 of 3) | longest gap 10:13 · longest gap 11:16 · longest gap 7:42 (3 of 3) | longest gap 9:09 · longest gap 9:14 · longest gap 9:19 (3 of 3) | longest gap 7:54 · longest gap 10:55 · longest gap 7:41 (3 of 3) | met |
 | every 45 minutes hold a milestone, a new tool or a finished zone | longest gap 11:50 · longest gap 11:32 · longest gap 12:03 (3 of 3) | longest gap 11:45 · longest gap 11:05 · longest gap 11:32 (3 of 3) | longest gap 10:16 · longest gap 11:18 · longest gap 10:32 (3 of 3) | longest gap 11:02 · longest gap 12:15 · longest gap 11:49 (3 of 3) | longest gap 11:18 · longest gap 11:27 · longest gap 11:47 (3 of 3) | met |
 | the reference earns about two thirds to three quarters of a complete run's 228 stars (over the whole run) | 161 by 261:54 (71%); 16 perks taken · 157 by 261:41 (69%); 16 perks taken · 155 by 262:57 (68%); 15 perks taken (3 of 3) | 164 by 257:07 (72%); 16 perks taken · 161 by 258:09 (71%); 16 perks taken · 164 by 260:01 (72%); 16 perks taken (3 of 3) | 158 by 263:08 (69%); 16 perks taken · 162 by 261:16 (71%); 16 perks taken · 164 by 260:29 (72%); 16 perks taken (3 of 3) | 157 by 259:32 (69%); 16 perks taken · 161 by 254:58 (71%); 16 perks taken · 159 by 259:24 (70%); 16 perks taken (3 of 3) | 164 by 265:08 (72%); 16 perks taken · 160 by 266:07 (70%); 16 perks taken · 157 by 261:48 (69%); 16 perks taken (3 of 3) | met |
 
-Why some bands are reported but not gated yet:
+What is gated, where the brief leaves it open:
 
-- Payback is gated (D93, D107, D108) for every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136). Levels whose worth is the player's own time (friction, the hookup) are not judged by payback: their card shows the seconds a minute they save, and the band shows how many were bought, how they were chosen and what they saved, for the repricing (D198).
-- A new tool about 1.5 times ahead (D212) is gated on the tools' rates, the power budget's own unit: the new tool's work rate as it opens against the tool in use with the levels owned then (the fan, a second source, with the Glazier against the Glazier alone), at least 1.35; and in play it is never behind: what the new tool takes a second at work in its first five minutes against the old tool in the five before, at least 1. The player's own removal a second of the shift in those minutes (D36's reading) is shown, not gated: they also hold the shopping, the map, the reading pause and the first trips, and on the same donut another throw of the reference's coin moves it by a fifth either way.
-- The removal rate's rise is gated on the five seeds pooled at each draw (D228, D237, below): ten-minute windows that end before the earliest Last Call, a window that falls in bold; each seed's own windows are shown in the table above and not gated.
-- The payback medians' rise is gated on the five seeds pooled at each draw (D216, D237, below); each seed's own reading is shown in the table above and not gated.
+- Payback (D93, D107, D108): every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136).
+- A new tool about 1.5 times ahead (D212): on the tools' rates, the power budget's own unit: the new tool's work rate as it opens against the tool in use with the levels owned then (the fan, a second source, with the Glazier against the Glazier alone), at least 1.35; and in play never behind: what the new tool takes a second at work in its first five minutes against the old tool in the five before, at least 1.
+
+Why the rows marked *(reported)* are shown and fail nothing (none is a band that was missed and let through):
+
+- The longest gap between purchases. The brief asks its four minutes of "a policy that buys the best affordable item", so the best-payback policy is held to it, further down (D186). The reference also saves for an unlock or a certificate and buys at random one time in five; its own longest gap is shown.
+- The payback medians' rise on one seed. It is gated on the five seeds pooled at each draw (D216, D237, below): one seed's half hour holds 9 to 17 levels, and its median moves by about a fifth by chance.
+- Levels whose worth is the player's own time (the pouch, the pour, walking, the hookup). Their card shows the seconds a minute they save and no payback, so there is no payback to judge (D107, D198). How many were bought, how they were chosen and what they saved is shown.
+- The player's own removal a second of the shift round a new tool (D36's reading). Those minutes also hold the shopping, the map, the pause to read and the first trips, and on the same donut another throw of the reference's coin moves it by a fifth either way (D212). The two rows above it are gated.
+- The removal rate's rise on one seed. It is gated on the five seeds pooled at each draw (D228, D237, below): on one run about one ten-minute window in nine falls by chance (D227).
 
 ## Payback by half hour, every seed and the seeds pooled
 
@@ -223,16 +230,16 @@ Draw 2:
 | steady | 44 | 0 | 3:03 | 2:33 | 18:59 | 20:58 | 38:08 | 20 / 50 | 0.143% | 0.876% | 27.2% | 4:23:41 | 4:25:08 | 58.7% |
 | steady | 44 | 1 | 3:03 | 2:33 | 18:37 | 20:19 | 39:51 | 20 / 50 | 0.142% | 0.877% | 26.5% | 4:24:52 | 4:26:07 | 60.6% |
 | steady | 44 | 2 | 3:03 | 2:33 | 18:43 | 20:28 | 38:14 | 20 / 51 | 0.143% | 0.875% | 29.6% | 4:20:20 | 4:21:48 | 57.4% |
-| expert | house | one run | 1:58 | 1:41 | 10:58 | 14:52 | 32:19 | 27 / 59 | 0.305% | 2.180% | 60.8% | 3:27:30 | 3:28:38 | 57.5% |
-| expert | 11 | one run | 1:58 | 1:41 | 10:48 | 15:26 | 33:46 | 26 / 56 | 0.282% | 2.205% | 67.6% | 3:21:55 | 3:22:58 | 58.2% |
-| expert | 22 | one run | 1:58 | 1:42 | 11:00 | 15:34 | 32:59 | 27 / 57 | 0.296% | 2.345% | 64.6% | 3:23:39 | 3:24:58 | 59.4% |
-| expert | 33 | one run | 1:58 | 1:42 | 11:06 | 15:27 | 32:28 | 27 / 59 | 0.308% | 2.261% | 60.0% | 3:27:55 | 3:29:15 | 61.4% |
-| expert | 44 | one run | 1:58 | 1:42 | 10:58 | 15:45 | 34:06 | 26 / 57 | 0.273% | 2.253% | 68.4% | 3:21:20 | 3:22:17 | 60.9% |
-| casual | house | one run | 11:43 | 4:39 | 40:12 | 42:53 | 57:28 | 12 / 34 | 0.032% | 0.248% | 7.1% | 6:11:38 | 6:13:54 | 41.8% |
-| casual | 11 | one run | 11:40 | 4:39 | 38:52 | 41:35 | 56:49 | 12 / 34 | 0.032% | 0.260% | 7.5% | 6:08:37 | 6:11:50 | 42.3% |
-| casual | 22 | one run | 11:41 | 4:39 | 39:57 | 42:58 | 57:32 | 12 / 34 | 0.032% | 0.246% | 6.9% | 6:21:31 | 6:24:01 | 38.6% |
-| casual | 33 | one run | 11:43 | 4:40 | 39:25 | 42:00 | 56:50 | 12 / 36 | 0.037% | 0.262% | 7.3% | 6:12:30 | 6:15:59 | 37.4% |
-| casual | 44 | one run | 11:43 | 4:39 | 40:33 | 43:14 | 57:40 | 12 / 34 | 0.031% | 0.242% | 7.1% | 6:14:35 | 6:17:34 | 40.1% |
+| expert | house | one run | 1:58 | 1:41 | 10:58 | 14:52 | 33:23 | 27 / 58 | 0.301% | 2.325% | 62.1% | 3:26:39 | 3:27:53 | 59.6% |
+| expert | 11 | one run | 1:58 | 1:41 | 10:48 | 15:26 | 33:23 | 26 / 56 | 0.282% | 2.184% | 60.4% | 3:28:15 | 3:29:31 | 58.4% |
+| expert | 22 | one run | 1:58 | 1:42 | 11:00 | 15:34 | 32:59 | 27 / 57 | 0.296% | 2.375% | 64.4% | 3:24:22 | 3:25:29 | 59.4% |
+| expert | 33 | one run | 1:58 | 1:42 | 11:06 | 15:27 | 27:25 | 27 / 62 | 0.307% | 2.615% | 70.9% | 3:20:47 | 3:22:03 | 64.4% |
+| expert | 44 | one run | 1:58 | 1:42 | 10:58 | 15:45 | 34:06 | 26 / 57 | 0.273% | 2.290% | 64.9% | 3:23:33 | 3:24:48 | 60.9% |
+| casual | house | one run | 11:43 | 4:39 | 40:12 | 42:53 | 57:28 | 12 / 34 | 0.032% | 0.248% | 7.1% | 6:09:24 | 6:11:25 | 41.8% |
+| casual | 11 | one run | 11:40 | 4:39 | 38:52 | 41:35 | 56:49 | 12 / 34 | 0.032% | 0.260% | 7.5% | 6:08:37 | 6:11:49 | 42.3% |
+| casual | 22 | one run | 11:41 | 4:39 | 39:57 | 42:58 | 57:32 | 12 / 34 | 0.032% | 0.246% | 6.9% | 6:14:13 | 6:17:08 | 38.6% |
+| casual | 33 | one run | 11:43 | 4:40 | 39:25 | 42:00 | 56:50 | 12 / 36 | 0.037% | 0.262% | 7.3% | 6:06:07 | 6:09:04 | 37.9% |
+| casual | 44 | one run | 11:43 | 4:39 | 40:33 | 43:14 | 57:40 | 12 / 34 | 0.031% | 0.242% | 7.1% | 6:10:33 | 6:12:58 | 40.1% |
 
 ## Policy matrix
 
@@ -240,31 +247,31 @@ Every player against the reference player on the same seed and draw (a player th
 
 | Player | Finish | Against the reference's finish | Share at 2:00 | Against the reference at 2:00 | Pace at the reference's 1:00 share | Pace at its 2:00 share | Band | Result |
 |---|---|---|---|---|---|---|---|---|
-| Fast expert | 3:24:58 (3:22:17 to 3:29:15) | 0.79x (0.76x to 0.82x) | 17.81% (16.91% to 18.05%) | 2.25x (1.89x to 2.57x) | 0.76x (0.73x to 0.78x) | 0.75x (0.71x to 0.79x) | finishes in no less than 3:15 and no less than 75% of the reference time | met |
-| Casual | 6:15:59 (6:11:50 to 6:24:01) | 1.44x (1.42x to 1.47x) | 2.11% (2.09% to 2.24%) | 0.27x (0.24x to 0.30x) | 1.54x (1.50x to 1.56x) | 1.53x (1.50x to 1.60x) | finishes within 6:30 | met |
+| Fast expert | 3:25:29 (3:22:03 to 3:29:31) | 0.79x (0.77x to 0.81x) | 17.88% (16.44% to 18.50%) | 2.26x (1.93x to 2.58x) | 0.75x (0.73x to 0.78x) | 0.73x (0.71x to 0.77x) | finishes in no less than 3:15 and no less than 75% of the reference time | met |
+| Casual | 6:11:49 (6:09:04 to 6:17:08) | 1.42x (1.40x to 1.45x) | 2.11% (2.09% to 2.24%) | 0.27x (0.24x to 0.30x) | 1.54x (1.50x to 1.56x) | 1.53x (1.50x to 1.60x) | finishes within 6:30 | met |
 | Best payback | 4:24:53 (4:23:28 to 4:28:12) | 1.01x (1.01x to 1.05x) | 7.16% (7.07% to 7.63%) | 0.93x (0.79x to 1.06x) | 1.01x (0.99x to 1.02x) | 1.02x (0.98x to 1.07x) | finishes within twice the reference time | met |
-| Cheapest first | 4:35:25 (4:33:36 to 4:38:36) | 1.05x (1.03x to 1.07x) | 5.54% (5.33% to 5.93%) | 0.70x (0.65x to 0.77x) | 1.06x (1.05x to 1.09x) | 1.12x (1.08x to 1.15x) | finishes within twice the reference time | met |
-| Random purchases | 4:40:18 (4:31:28 to 4:44:01) | 1.07x (1.04x to 1.10x) | 5.45% (5.15% to 5.84%) | 0.69x (0.60x to 0.79x) | 1.08x (1.03x to 1.15x) | 1.12x (1.09x to 1.17x) | finishes within twice the reference time | met |
+| Cheapest first | 4:34:43 (4:32:46 to 4:38:07) | 1.05x (1.03x to 1.07x) | 5.54% (5.33% to 5.93%) | 0.70x (0.65x to 0.77x) | 1.06x (1.05x to 1.09x) | 1.12x (1.08x to 1.15x) | finishes within twice the reference time | met |
+| Random purchases | 4:40:07 (4:31:26 to 4:43:25) | 1.06x (1.04x to 1.09x) | 5.45% (5.15% to 5.84%) | 0.69x (0.60x to 0.79x) | 1.08x (1.03x to 1.15x) | 1.12x (1.09x to 1.17x) | finishes within twice the reference time | met |
 | Saver (hoards for the next tool) | 4:24:23 (4:18:46 to 4:33:44) | 1.01x (0.98x to 1.06x) | 7.17% (5.47% to 7.79%) | 0.91x (0.64x to 1.07x) | 1.03x (0.97x to 1.08x) | 1.03x (0.98x to 1.13x) | finishes within twice the reference time | met |
 | Far-zone rusher | 4:23:49 (4:18:37 to 4:31:49) | 1.01x (0.99x to 1.04x) | 7.67% (7.42% to 8.45%) | 1.02x (0.91x to 1.09x) | 0.96x (0.94x to 1.00x) | 0.99x (0.97x to 1.04x) | finishes within twice the reference time | met |
 | No crew | 7:36:10 (6:40:56 to 8:40:30) | 1.74x (1.57x to 1.98x) | 4.84% (4.50% to 5.81%) | 0.63x (0.54x to 0.77x) | 1.09x (1.04x to 1.14x) | 1.17x (1.10x to 1.21x) | finishes within twice the reference time | met |
 | Crew manager (no hand tools after 1:00) | -; 15 cut off at 10:00:00 | - | 2.59% (2.22% to 2.68%) | 0.33x (0.26x to 0.38x) | 1.02x (0.99x to 1.22x) | 1.72x (1.59x to 1.89x) | takes at least twice as long as the reference | met |
-| Completionist (every ticket and find) | 4:20:07 (4:16:07 to 4:23:25) | 1.00x (0.97x to 1.02x) | 8.42% (7.54% to 8.80%) | 1.03x (0.92x to 1.18x) | 0.99x (0.96x to 1.02x) | 0.99x (0.94x to 1.03x) | finishes within twice the reference time | met |
+| Completionist (every ticket and find) | 4:19:56 (4:14:45 to 4:23:04) | 0.99x (0.97x to 1.02x) | 8.42% (7.54% to 8.80%) | 1.03x (0.92x to 1.18x) | 0.99x (0.96x to 1.02x) | 0.99x (0.94x to 1.03x) | finishes within twice the reference time | met |
 
 Each finishing band seed by seed: the player's finish against the reference's of the same draw, draws 0, 1 and 2 in order (the expert's bell and its ratio, the casual player's bell, the others' ratio); a run that missed is in bold, and the band is met on a seed when two or three of its runs meet it (D237).
 
 | Player | Band | house | 11 | 22 | 33 | 44 | Result |
 |---|---|---|---|---|---|---|---|
-| Fast expert | finishes in no less than 3:15 and no less than 75% of the reference time | 3:28:38, 0.80x · 3:28:38, 0.80x · 3:28:38, 0.79x (3 of 3) | 3:22:58, 0.79x · 3:22:58, 0.79x · 3:22:58, 0.78x (3 of 3) | 3:24:58, 0.78x · 3:24:58, 0.78x · 3:24:58, 0.79x (3 of 3) | 3:29:15, 0.81x · 3:29:15, 0.82x · 3:29:15, 0.81x (3 of 3) | 3:22:17, 0.76x · 3:22:17, 0.76x · 3:22:17, 0.77x (3 of 3) | met |
-| Casual | finishes within 6:30 | 6:13:54 · 6:13:54 · 6:13:54 (3 of 3) | 6:11:50 · 6:11:50 · 6:11:50 (3 of 3) | 6:24:01 · 6:24:01 · 6:24:01 (3 of 3) | 6:15:59 · 6:15:59 · 6:15:59 (3 of 3) | 6:17:34 · 6:17:34 · 6:17:34 (3 of 3) | met |
+| Fast expert | finishes in no less than 3:15 and no less than 75% of the reference time | 3:27:53, 0.79x · 3:27:53, 0.79x · 3:27:53, 0.79x (3 of 3) | 3:29:31, 0.81x · 3:29:31, 0.81x · 3:29:31, 0.81x (3 of 3) | 3:25:29, 0.78x · 3:25:29, 0.79x · 3:25:29, 0.79x (3 of 3) | 3:22:03, 0.78x · 3:22:03, 0.79x · 3:22:03, 0.78x (3 of 3) | 3:24:48, 0.77x · 3:24:48, 0.77x · 3:24:48, 0.78x (3 of 3) | met |
+| Casual | finishes within 6:30 | 6:11:25 · 6:11:25 · 6:11:25 (3 of 3) | 6:11:49 · 6:11:49 · 6:11:49 (3 of 3) | 6:17:08 · 6:17:08 · 6:17:08 (3 of 3) | 6:09:04 · 6:09:04 · 6:09:04 (3 of 3) | 6:12:58 · 6:12:58 · 6:12:58 (3 of 3) | met |
 | Best payback | finishes within twice the reference time | 1.01x · 1.01x · 1.01x (3 of 3) | 1.02x · 1.02x · 1.01x (3 of 3) | 1.01x · 1.01x · 1.02x (3 of 3) | 1.03x · 1.05x · 1.03x (3 of 3) | 1.01x · 1.01x · 1.02x (3 of 3) | met |
-| Cheapest first | finishes within twice the reference time | 1.05x · 1.05x · 1.05x (3 of 3) | 1.07x · 1.07x · 1.06x (3 of 3) | 1.06x · 1.07x · 1.07x (3 of 3) | 1.05x · 1.07x · 1.05x (3 of 3) | 1.03x · 1.03x · 1.05x (3 of 3) | met |
-| Random purchases | finishes within twice the reference time | 1.07x · 1.05x · 1.05x (3 of 3) | 1.10x · 1.09x · 1.07x (3 of 3) | 1.07x · 1.07x · 1.09x (3 of 3) | 1.06x · 1.08x · 1.08x (3 of 3) | 1.07x · 1.06x · 1.04x (3 of 3) | met |
+| Cheapest first | finishes within twice the reference time | 1.05x · 1.05x · 1.05x (3 of 3) | 1.07x · 1.06x · 1.06x (3 of 3) | 1.06x · 1.06x · 1.07x (3 of 3) | 1.05x · 1.07x · 1.05x (3 of 3) | 1.03x · 1.03x · 1.04x (3 of 3) | met |
+| Random purchases | finishes within twice the reference time | 1.07x · 1.05x · 1.04x (3 of 3) | 1.09x · 1.09x · 1.07x (3 of 3) | 1.06x · 1.06x · 1.09x (3 of 3) | 1.06x · 1.08x · 1.08x (3 of 3) | 1.06x · 1.06x · 1.04x (3 of 3) | met |
 | Saver (hoards for the next tool) | finishes within twice the reference time | 1.01x · 1.00x · 0.98x (3 of 3) | 1.06x · 1.01x · 1.03x (3 of 3) | 1.00x · 1.01x · 1.01x (3 of 3) | 1.01x · 1.05x · 1.02x (3 of 3) | 1.00x · 1.00x · 1.01x (3 of 3) | met |
 | Far-zone rusher | finishes within twice the reference time | 1.01x · 1.01x · 0.99x (3 of 3) | 1.02x · 1.01x · 0.99x (3 of 3) | 1.03x · 1.04x · 1.00x (3 of 3) | 1.04x · 1.03x · 1.00x (3 of 3) | 1.02x · 0.99x · 1.04x (3 of 3) | met |
 | No crew | finishes within twice the reference time | 1.69x · 1.67x · 1.98x (3 of 3) | 1.73x · 1.82x · 1.78x (3 of 3) | 1.60x · 1.72x · 1.80x (3 of 3) | 1.79x · 1.57x · 1.61x (3 of 3) | 1.75x · 1.79x · 1.74x (3 of 3) | met |
 | Crew manager (no hand tools after 1:00) | takes at least twice as long as the reference | not by 10:00:00 · not by 10:00:00 · not by 10:00:00 (3 of 3) | not by 10:00:00 · not by 10:00:00 · not by 10:00:00 (3 of 3) | not by 10:00:00 · not by 10:00:00 · not by 10:00:00 (3 of 3) | not by 10:00:00 · not by 10:00:00 · not by 10:00:00 (3 of 3) | not by 10:00:00 · not by 10:00:00 · not by 10:00:00 (3 of 3) | met |
-| Completionist (every ticket and find) | finishes within twice the reference time | 0.99x · 1.00x · 0.98x (3 of 3) | 1.00x · 1.02x · 0.99x (3 of 3) | 1.00x · 1.01x · 1.00x (3 of 3) | 1.00x · 1.02x · 1.00x (3 of 3) | 0.97x · 0.98x · 0.99x (3 of 3) | met |
+| Completionist (every ticket and find) | finishes within twice the reference time | 0.99x · 0.99x · 0.98x (3 of 3) | 0.99x · 1.02x · 0.99x (3 of 3) | 1.00x · 1.01x · 1.00x (3 of 3) | 1.00x · 1.02x · 1.00x (3 of 3) | 0.97x · 0.98x · 0.99x (3 of 3) | met |
 
 Every catalog level is bought by the best-payback policy before 95% of the donut: **met on every seed**.
 
@@ -277,7 +284,7 @@ Until the countdown: the longest gap between milestones (the brief: at most 15 m
 | Player | house | 11 | 22 | 33 | 44 |
 |---|---|---|---|---|---|
 | Steady active (the reference) (gated) | 11:54 / 6:13 · 12:28 / 5:52 · 12:03 / 6:25 | 11:45 / 6:30 · 12:04 / 6:44 · 11:52 / 6:21 | 13:26 / 6:04 · 12:03 / 6:25 · 11:59 / 6:19 | 12:42 / 6:21 · 12:15 / 6:36 · 12:01 / 6:30 | 12:14 / 6:01 · 12:05 / 6:36 · 12:38 / 6:38 |
-| Fast expert | 11:52 / **3:58** | 10:36 / **3:59** | 11:00 / **3:51** | 11:19 / **4:09** | 9:46 / **4:52** |
+| Fast expert | 11:48 / **4:36** | 12:09 / **4:32** | 11:17 / **4:56** | 12:07 / **4:17** | 11:04 / **4:04** |
 | Casual | **18:55** / 8:36 | **18:16** / 7:56 | **18:41** / 8:39 | **17:40** / 8:55 | **18:28** / 8:10 |
 | Best payback | 12:55 / 6:38 | 11:53 / 6:15 | 13:41 / 6:05 | **17:49** / 6:10 | 13:49 / 5:57 |
 | Cheapest first | 14:18 / 5:33 | 14:52 / 6:15 | 14:16 / 6:21 | 13:20 / 6:32 | 14:27 / 5:53 |
@@ -325,14 +332,14 @@ A Second Helping starts from the reference's house shift (draw 0), with the 16 p
 
 | Seed | First shift (reference, 4 draws) | Second Helping (reference, 4 draws) | Mean, first shift | Mean, Second Helping | Change of the means | Fastest first shift less slowest Second Helping | No Crew (no-crew policy) against the first shift, within twice |
 |---|---|---|---|---|---|---|---|
-| 11 | 257:07, 258:09, 260:01, 260:28 | 245:36, 245:24, 248:26, 247:14 | 258:56 | 246:40 | -4.7% | 8:41 | 1.67x · 1.70x · 1.64x (3 of 3) |
-| 22 | 263:08, 261:16, 260:29, 262:47 | 247:39, 251:58, 248:26, 246:10 | 261:55 | 248:33 | -5.1% | 8:32 | 1.60x · 1.86x · 1.60x (3 of 3) |
-| 33 | 259:32, 254:58, 259:24, 259:09 | 250:58, 248:25, 247:34, 252:30 | 258:16 | 249:52 | -3.3% | 2:27 | 1.68x · 1.72x · 1.54x (3 of 3) |
-| 44 | 265:08, 266:07, 261:48, 263:47 | 250:05, 250:50, 246:23, 251:31 | 264:12 | 249:42 | -5.5% | 10:16 | 1.56x · 1.59x · 1.46x (3 of 3) |
+| 11 | 257:07, 258:09, 260:01, 260:28 | 238:46, 241:07, 240:40, 242:36 | 258:56 | 240:47 | -7.0% | 14:31 | 1.67x · 1.70x · 1.64x (3 of 3) |
+| 22 | 263:08, 261:16, 260:29, 262:47 | 241:03, 245:02, 244:03, 239:39 | 261:55 | 242:26 | -7.4% | 15:28 | 1.60x · 1.86x · 1.60x (3 of 3) |
+| 33 | 259:32, 254:58, 259:24, 259:09 | 244:27, 244:17, 241:39, 245:43 | 258:16 | 244:01 | -5.5% | 9:15 | 1.68x · 1.72x · 1.54x (3 of 3) |
+| 44 | 265:08, 266:07, 261:48, 263:47 | 246:31, 242:37, 242:35, 243:39 | 264:12 | 243:51 | -7.7% | 15:16 | 1.56x · 1.59x · 1.46x (3 of 3) |
 
 ## Plaques
 
-Every plaque is earned by at least one run of the matrix by the bell, except the 2 that ask for one deliberate act no model player is written to do (theHair, refund; D178). Read on the matrix at each draw, met when two or three of the draws meet it (D237): draw 0 met, draw 1 met, draw 2 met. **Met.** The reference earns 31 · 30 · 30 of 33 on the house seed (draws 0, 1, 2).
+Every plaque is earned by at least one run of the matrix by the bell, except the 2 that ask for one deliberate act no model player is written to do, which this band leaves out (D178): theHair, which 45 of the 125 runs come by all the same; refund, which no run earns. Read on the matrix at each draw, met when two or three of the draws meet it (D237): draw 0 met, draw 1 met, draw 2 met. **Met.** The reference earns 31 · 30 · 30 of 33 on the house seed (draws 0, 1, 2).
 
 | Plaque | Runs that earn it | Players | Earliest | Earned at draws | Reference, house seed (draw 0) |
 |---|---|---|---|---|---|
@@ -341,34 +348,43 @@ Every plaque is earned by at least one run of the matrix by the bell, except the
 | firstPurchase | 125 of 125 | 11 of 11 | 0:10 | 0, 1, 2 | 0:12 |
 | firstTile | 125 of 125 | 11 of 11 | 1:41 | 0, 1, 2 | 2:33 |
 | brush | 125 of 125 | 11 of 11 | 1:58 | 0, 1, 2 | 3:03 |
-| scraper | 125 of 125 | 11 of 11 | 32:19 | 0, 1, 2 | 39:15 |
-| vac | 110 of 125 | 10 of 11 | 51:16 | 0, 1, 2 | 74:41 |
-| ride | 110 of 125 | 10 of 11 | 103:29 | 0, 1, 2 | 137:31 |
-| fan | 110 of 125 | 10 of 11 | 178:18 | 0, 1, 2 | 231:07 |
-| fork | 125 of 125 | 11 of 11 | 37:27 | 0, 1, 2 | 47:16 |
+| scraper | 125 of 125 | 11 of 11 | 27:25 | 0, 1, 2 | 39:15 |
+| vac | 110 of 125 | 10 of 11 | 49:59 | 0, 1, 2 | 74:41 |
+| ride | 110 of 125 | 10 of 11 | 101:42 | 0, 1, 2 | 137:31 |
+| fan | 110 of 125 | 10 of 11 | 176:36 | 0, 1, 2 | 231:07 |
+| fork | 125 of 125 | 11 of 11 | 39:13 | 0, 1, 2 | 47:16 |
 | firstInlet | 125 of 125 | 11 of 11 | 12:06 | 0, 1, 2 | 18:55 |
 | ants | 110 of 125 | 10 of 11 | 14:41 | 0, 1, 2 | 21:06 |
-| bots | 110 of 125 | 10 of 11 | 54:58 | 0, 1, 2 | 77:05 |
-| posts | 110 of 125 | 10 of 11 | 80:47 | 0, 1, 2 | 103:57 |
-| flies | 110 of 125 | 10 of 11 | 144:59 | 0, 1, 2 | 187:42 |
+| bots | 110 of 125 | 10 of 11 | 53:53 | 0, 1, 2 | 77:05 |
+| posts | 110 of 125 | 10 of 11 | 76:49 | 0, 1, 2 | 103:57 |
+| flies | 110 of 125 | 10 of 11 | 146:07 | 0, 1, 2 | 187:42 |
 | firstZone | 125 of 125 | 11 of 11 | 19:49 | 0, 1, 2 | 27:58 |
-| halfZones | 125 of 125 | 11 of 11 | 85:27 | 0, 1, 2 | 117:14 |
-| allZones | 110 of 125 | 10 of 11 | 202:14 | 0, 1, 2 | 261:50 |
+| halfZones | 125 of 125 | 11 of 11 | 84:16 | 0, 1, 2 | 117:14 |
+| allZones | 110 of 125 | 10 of 11 | 201:59 | 0, 1, 2 | 261:50 |
 | firstFind | 125 of 125 | 11 of 11 | 13:01 | 0, 1, 2 | 19:55 |
-| allFinds | 57 of 125 | 8 of 11 | 204:43 | 0, 1, 2 | 248:45 |
-| theHair | 46 of 125 | 8 of 11 | 178:54 | 0, 1, 2 | - |
+| allFinds | 54 of 125 | 8 of 11 | 205:21 | 0, 1, 2 | 248:45 |
+| theHair | 45 of 125 | 7 of 11 | 178:54 | 0, 1, 2 | - |
 | firstOrder | 125 of 125 | 11 of 11 | 3:37 | 0, 1, 2 | 5:32 |
 | allOrders | 104 of 125 | 9 of 11 | 245:42 | 0, 1, 2 | 254:29 |
 | firstChain | 125 of 125 | 11 of 11 | 24:39 | 0, 1, 2 | 38:52 |
-| bigChain | 110 of 125 | 10 of 11 | 61:39 | 0, 1, 2 | 128:57 |
+| bigChain | 110 of 125 | 10 of 11 | 65:48 | 0, 1, 2 | 128:57 |
 | firstPerk | 125 of 125 | 11 of 11 | 2:41 | 0, 1, 2 | 20:00 |
 | refund | 0 of 125 (by choice) | 0 of 11 | - | - | - |
 | shoo | 125 of 125 | 11 of 11 | 9:03 | 0, 1, 2 | 14:05 |
-| halfway | 110 of 125 | 10 of 11 | 164:06 | 0, 1, 2 | 212:48 |
+| halfway | 110 of 125 | 10 of 11 | 163:22 | 0, 1, 2 | 212:48 |
 | catalogOut | 90 of 125 | 8 of 11 | 235:19 | 0, 1, 2 | 247:35 |
 | staffParty | 90 of 125 | 8 of 11 | 235:19 | 0, 1, 2 | 247:35 |
-| lastCall | 110 of 125 | 10 of 11 | 201:20 | 0, 1, 2 | 260:26 |
-| bell | 110 of 125 | 10 of 11 | 202:17 | 0, 1, 2 | 261:53 |
+| lastCall | 110 of 125 | 10 of 11 | 200:47 | 0, 1, 2 | 260:26 |
+| bell | 110 of 125 | 10 of 11 | 202:03 | 0, 1, 2 | 261:53 |
+
+## The bands no run here measures
+
+Every player of the matrix presses something, none leaves the page and none plays the rules' edges on purpose, so four of the brief's bands are held by tests (`npm run check`, and the browser's in `npm run verify`):
+
+- With no input at all the game does not finish itself: certificates have to be bought, crew placed or assigned, and the last sprinkle needs a hand: `tests/rules/economy.test.ts`, "stands still without input: nothing is bought, placed or certified by itself"; `tests/rules/endgame.test.ts`, "goes only by hand, with the tweezers; the brush passes over it".
+- Away progress: the crew work on for at most 30 minutes of crew time an absence, that time is added to the shift clock, and a receipt says what they did: `tests/rules/away.test.ts`, "the crew work on for at most 30 minutes of crew time, and the shift clock moves on with them"; `tests/e2e/away.spec.ts`, "a page hidden for ten minutes: the crew worked meanwhile, and the player found the receipt on coming back".
+- The player's own tools stop the moment the page is hidden: `tests/e2e/comfort.spec.ts`, "the page hidden stops the player's own tools, whatever is toggled or locked".
+- No order of purchases leaves the player stuck: `tests/rules/stuck.test.ts`, "games buying in random orders, some never buying a certificate themselves, play to the last sprinkle".
 
 ## Reference player on the house seed (draw 0), minute by minute
 
@@ -393,43 +409,43 @@ Every plaque is earned by at least one run of the matrix by the bell, except the
 | 65 | 1.189% | 162.5 | 91.1 | 3944.80 | $44,421 | scraper | 7210 | 4 | 4 | 7 |
 | 70 | 1.479% | 186.1 | 111.3 | 4185.58 | $65,349 | scraper | 7210 | 4 | 4 | 7 |
 | 75 | 1.750% | 165.4 | 111.2 | 4371.50 | $87,207 | scraper | 10300 | 4 | 5 | 7 |
-| 80 | 2.205% | 344.0 | 127.3 | 7393.75 | $124,175 | 3 | 10300 | 5 | 5 | 7 |
-| 85 | 2.674% | 328.9 | 161.8 | 12493.14 | $186,641 | 3 | 10300 | 5 | 5 | 8 |
-| 90 | 3.243% | 404.1 | 187.4 | 20490.49 | $289,094 | 3 | 14420 | 5 | 5 | 8 |
-| 95 | 3.750% | 344.7 | 186.7 | 17493.59 | $376,562 | 3 | 14420 | 6 | 5 | 8 |
-| 100 | 4.348% | 424.4 | 194.1 | 29072.91 | $521,926 | 3 | 14420 | 6 | 5 | 8 |
-| 105 | 4.989% | 457.7 | 213.9 | 37415.26 | $709,002 | 3 | 14420 | 6 | 6 | 8 |
-| 110 | 5.697% | 472.9 | 259.9 | 30547.58 | $861,740 | 3 | 14420 | 6 | 7 | 8 |
-| 115 | 6.537% | 593.7 | 278.1 | 57299.06 | $1,148,236 | 3 | 14420 | 6 | 7 | 8 |
-| 120 | 7.652% | 773.5 | 395.1 | 130023.83 | $1,798,355 | 3 | 14420 | 7 | 7 | 8 |
-| 125 | 8.695% | 678.9 | 406.8 | 124661.68 | $2,421,663 | 3 | 14420 | 7 | 8 | 8 |
-| 130 | 9.982% | 845.2 | 502.8 | 218121.04 | $3,512,268 | 3 | 14420 | 7 | 9 | 8 |
-| 135 | 11.307% | 892.0 | 491.8 | 208418.94 | $4,554,363 | 3 | 14852 | 7 | 9 | 8 |
-| 140 | 12.734% | 1050.1 | 444.1 | 203387.71 | $5,571,302 | 4 | 14852 | 7 | 9 | 8 |
-| 145 | 14.281% | 1148.4 | 465.4 | 348862.08 | $7,315,612 | 4 | 14852 | 7 | 9 | 8 |
-| 150 | 15.964% | 1263.8 | 492.3 | 301881.56 | $8,825,020 | 4 | 14852 | 7 | 9 | 8 |
-| 155 | 17.628% | 1275.0 | 467.4 | 360110.31 | $10,625,571 | 4 | 14852 | 7 | 9 | 8 |
-| 160 | 19.311% | 1314.7 | 443.7 | 465730.45 | $12,954,224 | 4 | 14852 | 8 | 10 | 8 |
-| 165 | 21.315% | 1458.0 | 636.0 | 744077.05 | $16,674,609 | 4 | 14852 | 8 | 11 | 8 |
-| 170 | 23.079% | 1161.5 | 685.7 | 1190808.14 | $22,628,649 | 4 | 14852 | 9 | 11 | 8 |
-| 175 | 25.533% | 1695.2 | 868.9 | 1320916.23 | $29,233,231 | 4 | 14852 | 9 | 11 | 8 |
-| 180 | 28.330% | 1806.5 | 1123.2 | 1590277.33 | $37,184,617 | 4 | 14852 | 9 | 11 | 8 |
-| 185 | 31.526% | 2207.8 | 1131.3 | 1836714.62 | $46,368,190 | 4 | 14852 | 9 | 11 | 8 |
-| 190 | 33.904% | 1291.3 | 1190.2 | 3845912.83 | $65,597,754 | 4 | 14852 | 10 | 13 | 8 |
-| 195 | 37.096% | 2043.7 | 1290.4 | 2851329.42 | $79,854,402 | 4 | 14852 | 10 | 13 | 8 |
-| 200 | 40.620% | 2311.5 | 1379.3 | 2228877.44 | $90,998,789 | 4 | 14852 | 10 | 14 | 8 |
-| 205 | 44.425% | 2591.7 | 1388.5 | 3093638.93 | $106,466,983 | 4 | 14852 | 10 | 14 | 8 |
-| 210 | 47.931% | 2265.5 | 1395.5 | 3340476.45 | $123,169,366 | 4 | 14852 | 10 | 14 | 8 |
-| 215 | 51.848% | 2551.0 | 1546.4 | 4957622.85 | $147,957,480 | 4 | 14852 | 10 | 14 | 8 |
-| 220 | 56.182% | 2971.0 | 1560.9 | 14553948.94 | $220,727,225 | 4 | 14852 | 10 | 14 | 8 |
-| 225 | 60.421% | 2752.1 | 1681.5 | 12421841.94 | $282,836,434 | 4 | 14852 | 10 | 16 | 8 |
-| 230 | 64.962% | 2913.8 | 1837.2 | 11656633.65 | $341,119,603 | 4 | 14852 | 10 | 16 | 8 |
-| 235 | 69.962% | 3405.5 | 1825.5 | 14318536.13 | $412,712,283 | 4 | 14852 | 10 | 16 | 8 |
+| 80 | 2.205% | 344.0 | 127.3 | 7393.75 | $124,175 | vac | 10300 | 5 | 5 | 7 |
+| 85 | 2.674% | 328.9 | 161.8 | 12493.14 | $186,641 | vac | 10300 | 5 | 5 | 8 |
+| 90 | 3.243% | 404.1 | 187.4 | 20490.49 | $289,094 | vac | 14420 | 5 | 5 | 8 |
+| 95 | 3.750% | 344.7 | 186.7 | 17493.59 | $376,562 | vac | 14420 | 6 | 5 | 8 |
+| 100 | 4.348% | 424.4 | 194.1 | 29072.91 | $521,926 | vac | 14420 | 6 | 5 | 8 |
+| 105 | 4.989% | 457.7 | 213.9 | 37415.26 | $709,002 | vac | 14420 | 6 | 6 | 8 |
+| 110 | 5.697% | 472.9 | 259.9 | 30547.58 | $861,740 | vac | 14420 | 6 | 7 | 8 |
+| 115 | 6.537% | 593.7 | 278.1 | 57299.06 | $1,148,236 | vac | 14420 | 6 | 7 | 8 |
+| 120 | 7.652% | 773.5 | 395.1 | 130023.83 | $1,798,355 | vac | 14420 | 7 | 7 | 8 |
+| 125 | 8.695% | 678.9 | 406.8 | 124661.68 | $2,421,663 | vac | 14420 | 7 | 8 | 8 |
+| 130 | 9.982% | 845.2 | 502.8 | 218121.04 | $3,512,268 | vac | 14420 | 7 | 9 | 8 |
+| 135 | 11.307% | 892.0 | 491.8 | 208418.94 | $4,554,363 | vac | 14852 | 7 | 9 | 8 |
+| 140 | 12.734% | 1050.1 | 444.1 | 203387.71 | $5,571,302 | Glazier | 14852 | 7 | 9 | 8 |
+| 145 | 14.281% | 1148.4 | 465.4 | 348862.08 | $7,315,612 | Glazier | 14852 | 7 | 9 | 8 |
+| 150 | 15.964% | 1263.8 | 492.3 | 301881.56 | $8,825,020 | Glazier | 14852 | 7 | 9 | 8 |
+| 155 | 17.628% | 1275.0 | 467.4 | 360110.31 | $10,625,571 | Glazier | 14852 | 7 | 9 | 8 |
+| 160 | 19.311% | 1314.7 | 443.7 | 465730.45 | $12,954,224 | Glazier | 14852 | 8 | 10 | 8 |
+| 165 | 21.315% | 1458.0 | 636.0 | 744077.05 | $16,674,609 | Glazier | 14852 | 8 | 11 | 8 |
+| 170 | 23.079% | 1161.5 | 685.7 | 1190808.14 | $22,628,649 | Glazier | 14852 | 9 | 11 | 8 |
+| 175 | 25.533% | 1695.2 | 868.9 | 1320916.23 | $29,233,231 | Glazier | 14852 | 9 | 11 | 8 |
+| 180 | 28.330% | 1806.5 | 1123.2 | 1590277.33 | $37,184,617 | Glazier | 14852 | 9 | 11 | 8 |
+| 185 | 31.526% | 2207.8 | 1131.3 | 1836714.62 | $46,368,190 | Glazier | 14852 | 9 | 11 | 8 |
+| 190 | 33.904% | 1291.3 | 1190.2 | 3845912.83 | $65,597,754 | Glazier | 14852 | 10 | 13 | 8 |
+| 195 | 37.096% | 2043.7 | 1290.4 | 2851329.42 | $79,854,402 | Glazier | 14852 | 10 | 13 | 8 |
+| 200 | 40.620% | 2311.5 | 1379.3 | 2228877.44 | $90,998,789 | Glazier | 14852 | 10 | 14 | 8 |
+| 205 | 44.425% | 2591.7 | 1388.5 | 3093638.93 | $106,466,983 | Glazier | 14852 | 10 | 14 | 8 |
+| 210 | 47.931% | 2265.5 | 1395.5 | 3340476.45 | $123,169,366 | Glazier | 14852 | 10 | 14 | 8 |
+| 215 | 51.848% | 2551.0 | 1546.4 | 4957622.85 | $147,957,480 | Glazier | 14852 | 10 | 14 | 8 |
+| 220 | 56.182% | 2971.0 | 1560.9 | 14553948.94 | $220,727,225 | Glazier | 14852 | 10 | 14 | 8 |
+| 225 | 60.421% | 2752.1 | 1681.5 | 12421841.94 | $282,836,434 | Glazier | 14852 | 10 | 16 | 8 |
+| 230 | 64.962% | 2913.8 | 1837.2 | 11656633.65 | $341,119,603 | Glazier | 14852 | 10 | 16 | 8 |
+| 235 | 69.962% | 3405.5 | 1825.5 | 14318536.13 | $412,712,283 | Glazier | 14852 | 10 | 16 | 8 |
 | 240 | 75.429% | 3815.5 | 1898.3 | 13004357.95 | $477,734,073 | tweezers | 14852 | 10 | 16 | 8 |
-| 245 | 80.689% | 3675.4 | 1827.3 | 40734172.24 | $681,404,934 | 4 | 14852 | 10 | 16 | 8 |
-| 250 | 86.924% | 4534.9 | 1986.7 | 79714407.01 | $1,079,976,969 | 4 | 14852 | 10 | 16 | 8 |
-| 255 | 93.773% | 5257.5 | 1898.6 | 90514917.32 | $1,532,551,556 | 4 | 14852 | 10 | 16 | 8 |
-| 260 | 99.320% | 3986.0 | 1815.1 | 31441878.33 | $1,689,760,947 | 3 | 14852 | 10 | 16 | 8 |
+| 245 | 80.689% | 3675.4 | 1827.3 | 40734172.24 | $681,404,934 | Glazier | 14852 | 10 | 16 | 8 |
+| 250 | 86.924% | 4534.9 | 1986.7 | 79714407.01 | $1,079,976,969 | Glazier | 14852 | 10 | 16 | 8 |
+| 255 | 93.773% | 5257.5 | 1898.6 | 90514917.32 | $1,532,551,556 | Glazier | 14852 | 10 | 16 | 8 |
+| 260 | 99.320% | 3986.0 | 1815.1 | 31441878.33 | $1,689,760,947 | vac | 14852 | 10 | 16 | 8 |
 
 ## Beats on the house seed (reference player, draw 0)
 
@@ -485,7 +501,7 @@ Gaps: median 4:58, longest 13:59. A zone counts when its certificate opens it; a
 
 ## Planned beats
 
-Something new for the reference player, with its target time (src/content/beats.ts: 47 beats; planned gaps 5:00 median, 14:00 at most). Times are h:mm:ss. The last column is what the house run above (draw 0) measured; a dash means the system is not built yet or lies past the horizon.
+Something new for the reference player, with its target time (src/content/beats.ts: 47 beats; planned gaps 5:00 median, 14:00 at most). Times are h:mm:ss. The last column is what the house run above (draw 0) measured; a dash means that run never came to it.
 
 | Target | Beat | Kind | Measured (house) |
 |---|---|---|---|
@@ -791,53 +807,78 @@ Every band is measured against a model player, so these figures are part of the 
 | Idle | 5%: 3 s of every minute, in one go | never | 15%: 9 s of every minute, in one go |
 | What it buys | an unlock or a certificate it can afford; it saves for one under 90 s of income away; otherwise the best payback among affordable items four times in five, any affordable item the fifth time | always the best payback; it saves up to 3 minutes of income for a better buy | the cheapest affordable item |
 | Tickets | those that lie in the area it works; the rest are swapped when a swap is free | only those that pay for their time (for a player who takes no detours, those in the area it works) | every ticket offered, worked towards |
-| Finds | as they turn up, and with the fork when one is within 60 m | as they turn up, and with the fork when one is within 60 m | as they turn up |
+| Finds | as they turn up, and with the fork, within 60 m | as they turn up, and with the fork, within 60 m | as they turn up, within 30 m |
 
-The other players of the matrix (best payback; cheapest first; random purchases; saver (hoards for the next tool); far-zone rusher; no crew; crew manager (no hand tools after 1:00); completionist (every ticket and find)) have the reference's hands and differ in what they buy or where they work.
+The other players of the matrix (best payback; cheapest first; random purchases; saver (hoards for the next tool); far-zone rusher; no crew; crew manager (no hand tools after 1:00); completionist (every ticket and find)) have the reference's hands. The first six differ in what they buy, and the far-zone rusher also works the newest zone first. The crew manager buys as the reference does until minute 60; then it puts its hand tools down and buys only crew and paperwork. The completionist buys as the reference does, works towards every ticket and goes after every find.
 
-What the brief's table leaves open, and how it is played (`tools/balance/bot.ts`; D35, D136, D156, D164):
+What the brief's table leaves open, and how it is played (`tools/balance/bot.ts`; D35, D52, D136, D156, D164):
 
+- **It never searches, hesitates or misses.** On foot the model turns and aims at once, it knows where every sprinkle lies, and it goes to the nearest tile with work left, in the oldest certified zone that has any (the far-zone rusher: the newest). Only the Glazier turns as slowly as it does for a person. What a person loses by looking round, aiming and deciding has to fit inside the share and the idle time of the table; nobody has measured whether it does.
 - The share is a ration: tool work beyond it is not done, and at most 3 s of it can be saved up while walking to the next patch. The extra distance is a slower pace on the way. Longer ways are sprinted.
-- Shopping, the map, reading, placing and idling are done standing still. A visit to the map costs what a visit to the catalog does, each change on it counted as a purchase; placing something in the world, and picking up a find, cost the seconds of one purchase (3 s for the reference). What can wait on the map is done at most every 60 s; with the pager the catalog is opened at most every 30 s.
-- A new inlet is set down where the nearest is over 6 m from the work; one with no work left within 12 m is moved, without the hookup only when the nearest is over 15 m away.
+- Shopping, the map, reading, placing and idling are done standing still. A visit to the catalog that buys nothing costs nothing: the model opens it only when there is something it would buy. A visit to the map costs what a visit to the catalog does, each change on it counted as a purchase; placing something in the world, and picking up a find, cost the seconds of one purchase (3 s for the reference). What can wait on the map is done at most every 60 s.
+- Until it owns the pager it shops at the Pass, whenever it empties its pouch there, and from elsewhere when the way there and back is at most 15% of the time since its last visit. With the pager it shops where it stands, at most every 30 s.
+- Perks are taken at the Pass, each player in a fixed order of its own (`PERK_TASTE` in `tools/balance/policies.ts`): a perk changes a rule and shows no payback to choose by. The casual and the cheapest-first player take the cheapest, the random player any.
+- A new inlet is set down where the player works when the nearest one is over 6 m away; one with no work left within 12 m of it is moved there when the nearest is over 15 m away. With the hookup both are done when the player is 3 m short of the end of the hose's reach.
 - A trip over 20 m goes by tube or zipline when that saves 25% of it, 3 s of boarding counted.
-- A housefly is walked over to within 10 m, a find that is seen within 30 m; with the fork's needle a look of 1.5 s is taken every 90 s of work.
+- A housefly is walked over to within 10 m. A find whose place is known is fetched from as far as the table says. With the fork's needle a look of 1.5 s is taken every 90 s of work (the completionist: every 45 s), and a find that is felt is walked to and dug out.
 - The fan is called as often as the share allows, at the place it takes the most, when that is at least 35% of a full gust.
-- The fifth purchase in five, and what it is, are a coin's: each player that flips one plays three throws of it on every seed (D237).
+- A purchase whose benefit is not income has a stated worth, as the brief asks: levels that save walking, carrying or pouring are worth the seconds a minute they save, and the rest (the fork, the pager, tube travel, the zipline, inlet permits, reach) a share of the player's time written beside them in `src/content/catalog.ts` (D37, D107).
+- The fifth purchase in five, and what it is, are a coin's: each player that flips one plays every seed three times, with throws 0, 1 and 2 of it (D237).
 - Nobody leaves the page, so nobody has away progress, and nobody puts a perk back.
 
-Rules of steering that were added while tuning, because the model wasted time no player would (D184, D188):
+Rules of steering that were added while tuning (D165, D184, D188, D211). They came up while the falls of the removal rate were being looked into, and were kept because without them the model wasted time that a player who looks at the donut or the map would not:
 
 - The Glazier passes by a lane with less than 35% of its glaze still covered, and spaces its lanes by what the deck and the swarm beside it clear together. It plans up to 16 rows of tiles and 24 tiles either side, on tiles with at least 60% of their sprinkles; what it leaves goes to the crew.
 - A player with no colony and no post clears on foot what is left of a zone when that is 120 s of work or less, before the Glazier drives on.
 - A colony, a post or the flag goes to the fullest of 16 spots that would do.
+- Once the Glazier is the best tool, an order for sprinkles plucked by hand is filled on the nearest tile with at least 60% of them left, not in the Glazier's wake.
 
 Two more were taken out again, because they had been chosen by the figure of a band (D456, D469): crew only where two minutes of work lay, and the first stretch for the Glazier that cleared half its rate.
 
 ## What was changed while tuning
 
-In the order it was done; each decision in docs/DECISIONS.md has the figures before and after, and what was tried and rejected.
+In the order it was done; each decision in docs/DECISIONS.md has the figures before and after, and what was tried and rejected. The figures of a row are those of its day: a later row may have moved them again. What the game holds today is in `src/content/`; the table after this one sets the brief's starting values that moved beside today's.
 
 | Decision | What changed | Why |
 |---|---|---|
-| D34 | Every price fitted to a planned minute of purchase; the fit moves prices, never the model players | the first hour |
-| D49 | The scraper needs bus tub 4 | its price would otherwise be the floor of its upgrades |
-| D93, D107 | Early levels that paid back in an hour repriced; levels that save time judged by the time they save | the median payback of the first half hour was 10 to 11 minutes |
-| D106, D109 | The vac starts at 650 a second (500 in the brief), the Glazier 3.3 m wide at 5.6 m/s (2.5 m at 4.5 m/s); 36 rows fitted again | each opened level with the full tool before it, not 1.5 times ahead |
+| D34 | Every price fitted to a planned minute of purchase; the fit moves prices, never the model players | the brief gives the first price and the size of the last, and leaves the rest to be fitted |
+| D49 | The scraper is cheap and waits for the bus tub (its fourth level) | a later level never costs less than an earlier one, so a dear scraper would have made each of its own levels dear |
+| D93, D107 | Early levels priced again; levels that save the player's time judged by the seconds they save, not by payback | the first half hour paid back in 10 to 11 minutes at the median, some levels in over an hour |
+| D106, D109 | The vac opens at 650 a second (500 in the brief), the Glazier 3.3 m wide at 5.6 m/s (2.5 m at 4.5 m/s); 36 prices fitted again | each opened level with the full tool before it, not 1.5 times ahead |
 | D121 | 25 rows of the second hour priced again | the vac, busbots, posts and Glazier came a few minutes before their planned times |
 | D130 | The vac's suction levels 2 to 6 dearer | popping candy pays in lumps, and they paid back too fast |
-| D143, D147 | Two estimates of payback corrected; four rows priced again, then five; two requirements moved | outliers on the house seed, 11 and 33; 18 minutes with nothing new on seed 33 |
-| D159, D163, D166 | The late catalog in fewer, bigger levels; the second half planned again round the arrivals the brief names; the fan in three pairs | levels of a tenth paid back in 50 to 150 minutes at any price; purchases came in bunches |
+| D143, D147 | Three estimates of payback corrected; the tip jar, the tile and zone bonuses, a scraper level, the posts and the zone 6 certificate priced again; two requirements moved | paybacks over three times their half hour's median on the house seed, 11 and 33; 18 minutes with nothing new on seed 33 |
+| D159, D161, D163, D166 | The late catalog in fewer, bigger levels; seniority, a second pay item; the second half planned again round the arrivals the brief names | late levels of a tenth paid back in 50 to 150 minutes at any price; purchases came in bunches |
+| D162, D163 | A party order for each new zone, worth 9 stars, and the deck dealt from the top | the reference earned 90% and more of a complete run's stars; the brief says two thirds to three quarters |
 | D185, D220 | The flag states a worth of 5% of income, and costs $8M instead of $15M | the best-payback player never bought it; then it was an outlier |
-| D187 | The Glazier's and the swarm's levels a tenth each; late zones cheaper; prices fitted again | the bell came at 4:03 to 4:07 |
+| D187 | The Glazier's levels a tenth each and the swarm's smaller; zones 8 to 10 pay 12% less; prices fitted again | the bell came at 4:03 to 4:07 |
 | D189 | The zone 6 certificate $80,000 to $70,000 | 17 minutes with nothing new on the house seed |
 | D199 | Milestones at 1,250,000 and at 45% | 1,000,000 to 1,500,000 took up to 16 minutes |
-| D211, D221, D222, D241 | The late tickets: hand orders on full glaze, the last ones one at a time, tips of 30 s from the Glazier's order on, two find orders made tile orders | tickets paid two fifths of the income of the last half hour before 4:00 |
-| D224, D226 | The late ladder repriced | gaps of the best-payback player over 4 minutes; the bell near 4:25 |
-| D242, D244, D246 | The fork's needle, its readout and the route planner each in a stretch of its own; certificates 5 to 8, seniority and busbot prices | up to 20 minutes with nothing new, most of them between 2:06 and 2:46 |
+| D221, D222 | The last tickets come round one at a time; tips of 30 s from the Glazier's order on, hand orders apart | tickets paid two fifths of the income of the last half hour before 4:00 |
+| D223, D224, D226 | The top levels of the crew and the Glazier a little smaller; the late prices fitted again | over 80% was gone at 4:00 on four seeds of five |
+| D239, D242, D243, D244, D245 | The posts, the route planner, the Glazier, the fork's needle and readout, the flies, the flag and the fan go on sale when a share of the donut is clear, not as soon as there is money for them | bought by price alone they came in bunches, with up to 20 minutes of nothing new between, most of them from 2:06 to 2:46 |
+| D239 | Zones 6 to 10 pay less again, $0.28 to $4.00 a sprinkle | the last two hours earned too much for the share at 4:00 and the bell |
+| D239, D241 | Four ticket orders became tile orders | hand levels bought for a hand order paid back in up to 5 hours; two find orders came before the needle they need |
+| D240 | The tweezers pluck 3.2 to 7.4 a second in six levels | a faster ladder took the full tweezers past the brief's "3 to 25" a second |
+| D246 | Certificates 5 to 8, seniority, two busbot levels and two of the swarm priced again | the middle of the run was about two minutes fast |
+| D247 | The milestone at 15% moved to 16% | 15% to 20% took over 15 minutes on one run in thirty |
 | D250 | Holes in the late price ladder filled | the longest gap of the best-payback player sat at 4 minutes |
-| D463 | The vac pulls its full rate; two finds that did nothing give something | faults, not tuning, but the runs moved |
-| D469 | 59 prices in 24 rows, fitted without the model's two chosen habits | the payback medians had leaned on them |
+| D463 | The vac pulls its full rate; two finds that did nothing give something; Instant Deposit asks for every intake level | faults, not tuning, but the runs moved |
+| D469 | 59 prices in 24 rows fitted again, without the model's two chosen habits; the swarm's steps even; the fan $14M, its levels dearer | the payback medians had leaned on the habits |
+
+| | The brief's starting value | Now |
+|---|---|---|
+| What a sprinkle pays, zones 6 to 10 (zones 1 to 5 as the brief has them) | $0.30, $0.60, $1.25, $2.50, $5.00 | $0.28, $0.56, $1.04, $1.85, $4.00 |
+| The whole donut before multipliers, by the zones' shares | about $81 million | $64.0 million |
+| The crumb vac as it opens | 500 sprinkles a second | 650 |
+| The Glazier as it opens | 2.5 m wide at 4.5 m/s | 3.3 m wide at 5.6 m/s |
+| Levels of the Glazier's width and speed | 6 and 5 | 3 and 3 |
+| Levels of the fan's length, width and cooldown | 4, 4 and 5 | 2, 2 and 2 |
+| Levels of the busbots' number, width and speed | 7, 5 and 5 | 5, 3 and 3 |
+| Levels of the posts' number, reach and pull | 7, 5 and 5 | 4, 5 and 4 |
+| Levels that raise the pay of every sprinkle | 8 raises | 13 raises and 9 of seniority |
+| Purchases in the catalog | about 240 | 231 |
+| A ticket's tip, before the tip jar | 30 to 60 s of income | 30 to 50 s |
 
 No limit the brief states was moved. Where its words leave a reading open, these were chosen:
 
@@ -855,222 +896,35 @@ No limit the brief states was moved. Where its words leave a reading open, these
 
 | Measure | Before | Now |
 |---|---|---|
-| steady house share.2:00 | 7.790% · 7.682% · 7.353% (3 of 3) | 7.652% · 7.522% · 7.178% (3 of 3) |
-| steady house share.3:00 | 30.421% · 29.697% · 28.446% (3 of 3) | 28.330% · 27.882% · 26.894% (3 of 3) |
-| steady house share.4:00 | 75.369% · 77.305% · 72.502% (3 of 3) | 75.429% · 75.996% · 74.081% (3 of 3) |
-| steady house finish | 4:22:11 · 4:21:12 · 4:26:02 (3 of 3) | 4:21:54 · 4:21:41 · 4:22:57 (3 of 3) |
-| steady house player.share | 55.8% (from 23 min) · 59.7% (from 111 min) · 57.4% (from 112 min) (3 of 3) | 55.8% (from 23 min) · 59.1% (from 171 min) · 59.8% (from 28 min) (3 of 3) |
-| steady house cadence.30-180 | 54 s · 51 s · 52 s (3 of 3) | 55 s · 50 s · 55 s (3 of 3) |
-| steady house cadence.180+ | 116 s · 98 s · 110 s (3 of 3) | 109 s · 76 s · 113 s (3 of 3) |
-| steady house cadence.max | **4:04** · **4:10** · 3:52 (1 of 3) | 3:58 · **4:29** · **4:15** (1 of 3) |
-| steady house catalog.last | 231 of 231 levels; the last at 4:08:34, 83.680% · 231 of 231 levels; the last at 4:06:29, 85.089% · 231 of 231 levels; the last at 4:12:35, 84.779% (3 of 3) | 231 of 231 levels; the last at 4:07:35, 84.065% · 231 of 231 levels; the last at 4:06:26, 81.763% · 231 of 231 levels; the last at 4:09:38, 83.641% (3 of 3) |
-| steady house novelty.median | 4:54 · 4:41 · 4:59 (3 of 3) | 4:58 · 5:15 · 4:53 (3 of 3) |
-| steady house novelty.max | 13:23 · 12:15 · **15:00** (2 of 3) | 13:59 · 12:13 · 13:47 (3 of 3) |
-| steady house milestone.gap | longest 13:23 (50% to 60%, 3:29:37 to 3:43:00); shortest 2:30 (1,000 to 2,000, 0:05:49 to 0:08:19) · longest 12:28 (300,000 to 500,000, 0:59:55 to 1:12:24); shortest 2:23 (1,000 to 2,000, 0:05:54 to 0:08:17) · longest 13:16 (50% to 60%, 3:33:57 to 3:47:12); shortest 2:33 (1,000 to 2,000, 0:05:43 to 0:08:16) (3 of 3) | longest 11:54 (300,000 to 500,000, 1:00:16 to 1:12:09); shortest 2:30 (1,000 to 2,000, 0:05:49 to 0:08:19) · longest 12:28 (300,000 to 500,000, 0:59:55 to 1:12:24); shortest 2:23 (1,000 to 2,000, 0:05:54 to 0:08:17) · longest 12:03 (20% to 25%, 2:44:00 to 2:56:02); shortest 2:33 (1,000 to 2,000, 0:05:43 to 0:08:16) (3 of 3) |
-| steady house milestone.floor | shortest 6:04 (40% to 45%, 3:16:52 to 3:22:56) · shortest 6:09 (1,250,000 to 1,500,000, 1:36:10 to 1:42:18) · shortest 6:41 (1,250,000 to 1,500,000, 1:37:24 to 1:44:05) (3 of 3) | shortest 6:13 (1,250,000 to 1,500,000, 1:37:05 to 1:43:18) · shortest 5:52 (40% to 45%, 3:20:33 to 3:26:25) · shortest 6:25 (40% to 45%, 3:21:21 to 3:27:46) (3 of 3) |
-| steady house payback.rise.seed | **0-30: 7:27; 30-60: 13:41; 60-90: 19:59; 90-120: 18:55; 120-150: 44:21; 150-180: 33:24; 180-210: 40:24; 210-240: 45:58** · **0-30: 7:34; 30-60: 12:09; 60-90: 21:26; 90-120: 19:10; 120-150: 42:35; 150-180: 36:31; 180-210: 46:56; 210-240: 48:24** · **0-30: 6:44; 30-60: 13:06; 60-90: 21:33; 90-120: 20:39; 120-150: 34:20; 150-180: 46:14; 180-210: 39:10; 210-240: 50:09** (0 of 3) | **0-30: 7:27; 30-60: 13:41; 60-90: 18:54; 90-120: 19:45; 120-150: 35:16; 150-180: 27:21; 180-210: 28:31; 210-240: 41:31** · **0-30: 7:34; 30-60: 12:09; 60-90: 23:36; 90-120: 16:43; 120-150: 32:52; 150-180: 36:55; 180-210: 27:55; 210-240: 39:30** · 0-30: 6:44; 30-60: 13:06; 60-90: 20:02; 90-120: 19:43; 120-150: 33:13; 150-180: 37:17; 180-210: 30:34; 210-240: 42:36 (1 of 3) |
-| steady house payback.outliers | 0 of 123 · 0 of 124 · 0 of 123 (3 of 3) | **1 of 123: crew.postCount 2 at 159:39 3.2x** · 0 of 124 · 0 of 123 (2 of 3) |
-| steady house payback.time | 41 bought, 34 chosen, 7 random; saving 0.2 s to 4.0 s a minute, median 1.5 s · 41 bought, 30 chosen, 11 random; saving 0.1 s to 4.8 s a minute, median 1.3 s · 41 bought, 33 chosen, 8 random; saving 0.3 s to 3.9 s a minute, median 1.1 s (3 of 3) | 41 bought, 36 chosen, 5 random; saving 0.2 s to 4.0 s a minute, median 1.5 s · 41 bought, 31 chosen, 10 random; saving 0.3 s to 4.8 s a minute, median 1.5 s · 41 bought, 34 chosen, 7 random; saving 0.1 s to 3.9 s a minute, median 1.4 s (3 of 3) |
-| steady house payback.unseen | 12 bought: tweezers.speed 3 at 47:47 (random), paper.premium 1 at 50:14 (random), paper.premium 2 at 59:20 (random), tweezers.speed 4 at 60:33 (random), tweezers.speed 5 at 83:43 (random), tweezers.multi 1 at 93:27 (random), paper.premium 3 at 110:50 (random), tweezers.multi 2 at 110:50 (random), paper.premium 4 at 113:35 (random), tweezers.speed 6 at 133:17 (random), tweezers.multi 3 at 172:39 (random), paper.premium 5 at 172:39 (random) · 11 bought: tweezers.speed 3 at 36:56 (random), tweezers.speed 4 at 68:52 (random), paper.premium 1 at 71:32 (random), paper.premium 2 at 80:28 (random), tweezers.multi 1 at 98:34 (random), paper.premium 3 at 104:09 (random), tweezers.multi 2 at 106:17 (random), paper.premium 4 at 108:11 (random), tweezers.speed 5 at 108:11 (random), paper.premium 5 at 120:09 (random), tweezers.speed 6 at 181:53 (random) · 12 bought: tweezers.speed 3 at 40:55 (random), paper.premium 1 at 44:52 (random), paper.premium 2 at 55:09 (random), paper.premium 3 at 68:43 (random), tweezers.speed 4 at 81:26 (random), tweezers.multi 1 at 81:26 (random), tweezers.speed 5 at 82:03 (random), tweezers.multi 2 at 92:13 (random), paper.premium 4 at 103:51 (random), tweezers.multi 3 at 109:31 (random), paper.premium 5 at 137:04 (random), tweezers.speed 6 at 152:08 (random) (3 of 3) | 12 bought: tweezers.speed 3 at 47:47 (random), paper.premium 1 at 50:14 (random), paper.premium 2 at 59:20 (random), tweezers.speed 4 at 60:33 (random), tweezers.speed 5 at 83:45 (random), tweezers.multi 1 at 93:39 (random), paper.premium 3 at 114:10 (random), paper.premium 4 at 116:23 (random), tweezers.multi 2 at 134:07 (random), tweezers.multi 3 at 168:15 (random), tweezers.speed 6 at 173:15 (random), paper.premium 5 at 173:15 (random) · 11 bought: tweezers.speed 3 at 36:56 (random), tweezers.speed 4 at 68:52 (random), paper.premium 1 at 71:32 (random), paper.premium 2 at 80:33 (random), paper.premium 3 at 82:04 (random), paper.premium 4 at 108:30 (random), tweezers.multi 1 at 108:30 (random), paper.premium 5 at 118:32 (random), tweezers.multi 2 at 178:26 (random), tweezers.speed 5 at 180:42 (random), tweezers.speed 6 at 190:54 (random) · 12 bought: tweezers.speed 3 at 40:55 (random), paper.premium 1 at 44:52 (random), paper.premium 2 at 55:09 (random), paper.premium 3 at 68:43 (random), tweezers.speed 4 at 84:39 (random), tweezers.speed 5 at 84:39 (random), tweezers.multi 1 at 86:36 (random), tweezers.multi 2 at 93:52 (random), tweezers.speed 6 at 97:11 (random), paper.premium 4 at 145:32 (random), tweezers.multi 3 at 165:36 (random), paper.premium 5 at 165:36 (random) (3 of 3) |
-| steady house tool.ahead | brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.81x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.76x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.81x (3 of 3) |
-| steady house tool.ahead.play | brush 3.21x, scraper 1.83x, vac 1.85x, Glazier 1.88x, fan with the Glazier 1.71x · brush 3.24x, scraper 1.96x, vac 1.98x, Glazier 1.52x, fan with the Glazier 1.59x · brush 3.15x, scraper 2.14x, vac 1.84x, Glazier 1.42x, fan with the Glazier 2.03x (3 of 3) | brush 3.21x, scraper 1.83x, vac 1.85x, Glazier 1.37x, fan with the Glazier 2.13x · brush 3.24x, scraper 1.96x, vac 2.06x, Glazier 1.38x, fan with the Glazier 1.60x · brush 3.15x, scraper 2.14x, vac 1.72x, Glazier 1.36x, fan with the Glazier 1.97x (3 of 3) |
-| steady house tool.ahead.shift | **brush 3.88x, scraper 1.29x, vac 1.96x, Glazier 1.76x, fan with the Glazier 0.97x** · **brush 3.97x, scraper 1.76x, vac 2.30x, Glazier 1.76x, fan with the Glazier 1.14x** · **brush 4.60x, scraper 1.68x, vac 2.08x, Glazier 1.68x, fan with the Glazier 1.22x** (0 of 3) | **brush 3.88x, scraper 1.29x, vac 1.98x, Glazier 1.18x, fan with the Glazier 1.29x** · **brush 3.97x, scraper 1.76x, vac 2.26x, Glazier 1.52x, fan with the Glazier 1.13x** · **brush 4.60x, scraper 1.68x, vac 1.94x, Glazier 1.07x, fan with the Glazier 2.01x** (0 of 3) |
-| steady house removal.rising.seed | **5 < 21 < 52 < 72 < 129 < 217 < 278 < 380 < 536 < 589 < 746 < 1054 < 1287 < 1302 < 1881 < 1962 < 2489 < 2928 < 2844 < 3641 < 3927 < 3674 < 4497 < 4951 < 5587 < 6855 /s** · **5 < 21 < 52 < 67 < 140 < 218 < 272 < 385 < 557 < 621 < 752 < 933 < 1234 < 1196 < 1745 < 1962 < 2621 < 2769 < 3090 < 3406 < 3922 < 4151 < 4783 < 5575 < 6564 /s** · **5 < 21 < 50 < 69 < 131 < 192 < 269 < 458 < 510 < 545 < 696 < 904 < 1162 < 1235 < 1705 < 1821 < 2166 < 2955 < 3041 < 3051 < 3867 < 3317 < 4422 < 5370 < 5273 < 6808 /s** (0 of 3) | 5 < 21 < 52 < 72 < 129 < 217 < 278 < 380 < 543 < 579 < 706 < 1024 < 1220 < 1441 < 1691 < 1753 < 1973 < 2750 < 2918 < 3517 < 3828 < 4321 < 4597 < 5480 < 6018 < 6491 /s · **5 < 21 < 52 < 67 < 140 < 218 < 272 < 383 < 565 < 580 < 747 < 889 < 1172 < 1328 < 1724 < 1689 < 2318 < 2429 < 3042 < 3171 < 4256 < 4002 < 4889 < 5832 < 6088 < 5844 /s** · **5 < 21 < 50 < 69 < 131 < 192 < 269 < 433 < 500 < 570 < 649 < 870 < 1254 < 1374 < 1628 < 1665 < 2068 < 2334 < 3010 < 3408 < 4023 < 3616 < 5145 < 5505 < 5134 < 7633 /s** (1 of 3) |
-| steady house tickets.pace | 36 by 262:11, one every 6:39; 40 done · 36 by 261:12, one every 6:37; 40 done · 36 by 266:02, one every 6:44; 40 done (3 of 3) | 36 by 261:54, one every 6:40; 40 done · 36 by 261:41, one every 6:39; 40 done · 36 by 262:57, one every 6:42; 40 done (3 of 3) |
-| steady house finds.pace | 23 by 262:11, one every 11:24 · 23 by 261:12, one every 11:21 · 24 by 266:02, one every 11:05 (3 of 3) | 24 by 261:54, one every 10:55 · 22 by 261:41, one every 11:54 · **21 by 262:57, one every 12:31** (2 of 3) |
-| steady house loops.15 | longest gap 9:15 · longest gap 8:36 · longest gap 8:11 (3 of 3) | longest gap 11:50 · longest gap 10:10 · longest gap 7:36 (3 of 3) |
-| steady house loops.45 | longest gap 10:26 · longest gap 10:28 · longest gap 13:16 (3 of 3) | longest gap 11:50 · longest gap 11:32 · longest gap 12:03 (3 of 3) |
-| steady house stars.share | 159 by 262:11 (70%); 16 perks taken · 159 by 261:12 (70%); 16 perks taken · 161 by 266:02 (71%); 16 perks taken (3 of 3) | 161 by 261:54 (71%); 16 perks taken · 157 by 261:41 (69%); 16 perks taken · 155 by 262:57 (68%); 15 perks taken (3 of 3) |
-| steady 11 share.2:00 | 7.940% · 7.980% · 7.439% (3 of 3) | 8.520% · 8.042% · 8.310% (3 of 3) |
-| steady 11 share.3:00 | 31.255% · 29.214% · 30.778% (3 of 3) | 30.419% · 29.983% · 30.235% (3 of 3) |
-| steady 11 share.4:00 | 78.882% · 73.477% · 74.888% (3 of 3) | 79.932% · 79.983% · 78.081% (3 of 3) |
-| steady 11 finish | 4:18:58 · 4:23:20 · 4:22:02 (3 of 3) | 4:17:07 · 4:18:09 · 4:20:01 (3 of 3) |
-| steady 11 player.share | 58.0% (from 23 min) · 57.5% (from 109 min) · 55.6% (from 26 min) (3 of 3) | 58.0% (from 23 min) · 58.4% (from 26 min) · 55.6% (from 26 min) (3 of 3) |
-| steady 11 cadence.30-180 | 52 s · 54 s · 53 s (3 of 3) | 53 s · 53 s · 55 s (3 of 3) |
-| steady 11 cadence.180+ | 118 s · 103 s · **120 s** (2 of 3) | 101 s · 116 s · 115 s (3 of 3) |
-| steady 11 cadence.max | 3:15 · 3:41 · 3:39 (3 of 3) | 3:49 · 3:30 · 3:16 (3 of 3) |
-| steady 11 catalog.last | 231 of 231 levels; the last at 4:05:00, 83.362% · 231 of 231 levels; the last at 4:09:23, 83.524% · 231 of 231 levels; the last at 4:09:09, 85.281% (3 of 3) | 231 of 231 levels; the last at 4:02:03, 81.879% · 231 of 231 levels; the last at 4:01:17, 81.412% · 231 of 231 levels; the last at 4:07:15, 87.070% (3 of 3) |
-| steady 11 novelty.median | 4:51 · 4:50 · 5:05 (3 of 3) | 4:59 · 5:04 · 5:14 (3 of 3) |
-| steady 11 novelty.max | 12:06 · **16:04** · 13:07 (2 of 3) | 14:35 · 14:32 · 12:58 (3 of 3) |
-| steady 11 milestone.gap | longest 12:02 (16% to 20%, 2:26:47 to 2:38:49); shortest 2:30 (1,000 to 2,000, 0:05:50 to 0:08:20) · longest 12:55 (16% to 20%, 2:28:15 to 2:41:10); shortest 2:22 (1,000 to 2,000, 0:05:45 to 0:08:06) · longest 13:06 (50% to 60%, 3:30:31 to 3:43:37); shortest 2:18 (1,000 to 2,000, 0:05:50 to 0:08:08) (3 of 3) | longest 11:45 (20% to 25%, 2:37:44 to 2:49:29); shortest 2:30 (1,000 to 2,000, 0:05:50 to 0:08:20) · longest 12:04 (100,000 to 200,000, 0:40:56 to 0:53:00); shortest 2:22 (1,000 to 2,000, 0:05:45 to 0:08:06) · longest 11:52 (100,000 to 200,000, 0:41:54 to 0:53:46); shortest 2:18 (1,000 to 2,000, 0:05:50 to 0:08:08) (3 of 3) |
-| steady 11 milestone.floor | shortest 6:31 (1,250,000 to 1,500,000, 1:33:56 to 1:40:27) · shortest 6:35 (1,250,000 to 1,500,000, 1:34:58 to 1:41:33) · shortest 6:35 (40% to 45%, 3:16:31 to 3:23:05) (3 of 3) | shortest 6:30 (1,250,000 to 1,500,000, 1:34:04 to 1:40:34) · shortest 6:44 (1,250,000 to 1,500,000, 1:35:37 to 1:42:21) · shortest 6:21 (1,250,000 to 1,500,000, 1:33:55 to 1:40:15) (3 of 3) |
-| steady 11 payback.rise.seed | **0-30: 6:57; 30-60: 14:01; 60-90: 17:47; 90-120: 19:38; 120-150: 37:55; 150-180: 45:20; 180-210: 46:56; 210-240: 35:40** · **0-30: 8:12; 30-60: 12:39; 60-90: 20:11; 90-120: 19:00; 120-150: 45:47; 150-180: 49:31; 180-210: 34:51; 210-240: 44:50** · **0-30: 7:30; 30-60: 14:55; 60-90: 23:00; 90-120: 20:59; 120-150: 37:55; 150-180: 42:55; 180-210: 53:57; 210-240: 52:18** (0 of 3) | **0-30: 6:57; 30-60: 14:01; 60-90: 19:23; 90-120: 18:47; 120-150: 34:22; 150-180: 42:41; 180-210: 51:48; 210-240: 39:16** · 0-30: 8:12; 30-60: 12:39; 60-90: 20:25; 90-120: 18:49; 120-150: 35:00; 150-180: 39:56; 180-210: 42:12; 210-240: 37:24 · **0-30: 7:30; 30-60: 14:55; 60-90: 23:12; 90-120: 19:35; 120-150: 33:00; 150-180: 40:19; 180-210: 45:43; 210-240: 39:46** (1 of 3) |
-| steady 11 payback.time | 41 bought, 31 chosen, 10 random; saving 0.3 s to 4.6 s a minute, median 1.2 s · 41 bought, 31 chosen, 10 random; saving 0.3 s to 3.9 s a minute, median 1.3 s · 41 bought, 35 chosen, 6 random; saving 0.3 s to 3.9 s a minute, median 1.4 s (3 of 3) | 41 bought, 29 chosen, 12 random; saving 0.4 s to 4.6 s a minute, median 1.3 s · 41 bought, 29 chosen, 12 random; saving 0.1 s to 4.0 s a minute, median 1.6 s · 41 bought, 33 chosen, 8 random; saving 0.1 s to 3.9 s a minute, median 1.4 s (3 of 3) |
-| steady 11 payback.unseen | 12 bought: tweezers.speed 3 at 86:54 (random), tweezers.speed 4 at 86:54 (random), tweezers.speed 5 at 90:29 (random), paper.premium 1 at 91:42 (random), tweezers.multi 1 at 93:36 (random), tweezers.speed 6 at 103:39 (random), tweezers.multi 2 at 114:19 (random), tweezers.multi 3 at 129:04 (random), paper.premium 2 at 143:16 (random), paper.premium 3 at 151:53 (random), paper.premium 4 at 168:03 (random), paper.premium 5 at 171:38 (random) · 12 bought: tweezers.speed 3 at 37:01 (random), paper.premium 1 at 52:42 (random), paper.premium 2 at 63:21 (random), tweezers.speed 4 at 74:11 (random), tweezers.speed 5 at 78:04 (random), tweezers.multi 1 at 79:49 (random), paper.premium 3 at 83:04 (random), tweezers.multi 2 at 91:04 (random), paper.premium 4 at 103:36 (random), paper.premium 5 at 108:31 (random), tweezers.speed 6 at 109:19 (random), tweezers.multi 3 at 146:34 (random) · 12 bought: tweezers.speed 3 at 48:18 (random), paper.premium 1 at 50:05 (random), paper.premium 2 at 74:12 (random), paper.premium 3 at 85:56 (random), tweezers.speed 4 at 85:56 (random), paper.premium 4 at 111:34 (random), tweezers.speed 5 at 111:34 (random), paper.premium 5 at 115:58 (random), tweezers.speed 6 at 122:17 (random), tweezers.multi 1 at 124:22 (random), tweezers.multi 2 at 124:52 (random), tweezers.multi 3 at 139:38 (random) (3 of 3) | 12 bought: tweezers.speed 3 at 88:31 (random), tweezers.speed 4 at 91:21 (random), paper.premium 1 at 91:51 (random), paper.premium 2 at 92:46 (random), tweezers.speed 5 at 104:17 (random), tweezers.multi 1 at 116:06 (random), tweezers.speed 6 at 147:12 (random), paper.premium 3 at 150:21 (random), tweezers.multi 2 at 159:19 (random), tweezers.multi 3 at 161:11 (random), paper.premium 4 at 164:52 (random), paper.premium 5 at 176:08 (random) · 12 bought: tweezers.speed 3 at 37:01 (random), paper.premium 1 at 52:42 (random), paper.premium 2 at 63:21 (random), tweezers.speed 4 at 71:15 (random), tweezers.speed 5 at 78:44 (random), paper.premium 3 at 85:13 (random), tweezers.multi 1 at 90:39 (random), paper.premium 4 at 104:21 (random), paper.premium 5 at 110:11 (random), tweezers.speed 6 at 110:50 (random), tweezers.multi 2 at 147:49 (random), tweezers.multi 3 at 147:49 (random) · 12 bought: tweezers.speed 3 at 48:18 (random), paper.premium 1 at 50:05 (random), paper.premium 2 at 83:48 (random), paper.premium 3 at 105:40 (random), tweezers.speed 4 at 105:40 (random), paper.premium 4 at 108:56 (random), tweezers.speed 5 at 116:43 (random), tweezers.multi 1 at 117:13 (random), tweezers.multi 2 at 118:50 (random), paper.premium 5 at 122:30 (random), tweezers.multi 3 at 133:26 (random), tweezers.speed 6 at 145:51 (random) (3 of 3) |
-| steady 11 tool.ahead | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.45x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) |
-| steady 11 tool.ahead.play | brush 3.23x, scraper 2.02x, vac 1.54x, Glazier 1.62x, fan with the Glazier 2.19x · brush 3.31x, scraper 2.04x, vac 1.28x, Glazier 1.61x, fan with the Glazier 1.87x · brush 3.17x, scraper 1.58x, vac 1.32x, Glazier 1.36x, fan with the Glazier 1.62x (3 of 3) | brush 3.23x, scraper 2.02x, vac 1.54x, Glazier 1.34x, fan with the Glazier 2.02x · brush 3.31x, scraper 2.04x, vac 1.57x, Glazier 1.26x, fan with the Glazier 1.75x · brush 3.17x, scraper 1.58x, vac 1.39x, Glazier 1.34x, fan with the Glazier 1.46x (3 of 3) |
-| steady 11 tool.ahead.shift | **brush 3.93x, scraper 1.77x, vac 1.65x, Glazier 1.48x, fan with the Glazier 1.24x** · **brush 4.78x, scraper 1.58x, vac 1.30x, Glazier 2.64x, fan with the Glazier 1.79x** · **brush 3.95x, scraper 1.25x, vac 1.48x, Glazier 1.55x, fan with the Glazier 1.17x** (0 of 3) | **brush 3.93x, scraper 1.77x, vac 1.68x, Glazier 1.18x, fan with the Glazier 1.39x** · **brush 4.78x, scraper 1.58x, vac 1.79x, Glazier 1.16x, fan with the Glazier 1.12x** · **brush 3.95x, scraper 1.25x, vac 1.56x, Glazier 1.42x, fan with the Glazier 1.22x** (0 of 3) |
-| steady 11 removal.rising.seed | **5 < 22 < 53 < 70 < 140 < 211 < 327 < 491 < 589 < 554 < 745 < 952 < 1297 < 1581 < 1861 < 1840 < 2468 < 3160 < 3100 < 3424 < 3784 < 4418 < 4715 < 5496 < 6396 /s** · **5 < 23 < 52 < 76 < 129 < 205 < 307 < 438 < 571 < 592 < 773 < 1007 < 1321 < 1277 < 1899 < 1603 < 2420 < 2598 < 2726 < 3285 < 3882 < 3650 < 4797 < 4836 < 5706 < 7286 /s** · **5 < 22 < 52 < 73 < 118 < 207 < 328 < 483 < 489 < 587 < 656 < 876 < 1098 < 1478 < 1990 < 2079 < 2651 < 2926 < 2653 < 3657 < 3522 < 3873 < 4357 < 5034 < 6108 < 6676 /s** (0 of 3) | 5 < 22 < 53 < 70 < 140 < 211 < 327 < 493 < 559 < 576 < 853 < 1151 < 1370 < 1415 < 1690 < 2080 < 2205 < 2706 < 3113 < 3819 < 3860 < 4770 < 4993 < 5370 < 7293 /s · **5 < 23 < 52 < 76 < 129 < 205 < 285 < 429 < 567 < 594 < 745 < 1099 < 1251 < 1502 < 1618 < 1806 < 2430 < 2882 < 3296 < 3723 < 3672 < 4920 < 5311 < 5259 < 7391 /s** · **5 < 22 < 52 < 73 < 118 < 207 < 348 < 491 < 524 < 635 < 788 < 1089 < 1400 < 1643 < 1515 < 2071 < 2368 < 2483 < 3254 < 3482 < 3513 < 4532 < 4891 < 5382 < 6353 /s** (1 of 3) |
-| steady 11 tickets.pace | 36 by 258:58, one every 6:34; 40 done · 36 by 263:20, one every 6:43; 40 done · 36 by 262:02, one every 6:40; 40 done (3 of 3) | 36 by 257:07, one every 6:32; 40 done · 36 by 258:09, one every 6:31; 40 done · 36 by 260:01, one every 6:35; 40 done (3 of 3) |
-| steady 11 finds.pace | 25 by 258:58, one every 10:22 · 24 by 263:20, one every 10:58 · 24 by 262:02, one every 10:55 (3 of 3) | 25 by 257:07, one every 10:17 · 24 by 258:09, one every 10:45 · 25 by 260:01, one every 10:24 (3 of 3) |
-| steady 11 loops.15 | longest gap 7:15 · longest gap 7:56 · longest gap 8:19 (3 of 3) | longest gap 8:00 · longest gap 9:54 · longest gap 7:53 (3 of 3) |
-| steady 11 loops.45 | longest gap 11:57 · longest gap 11:47 · longest gap 13:06 (3 of 3) | longest gap 11:45 · longest gap 11:05 · longest gap 11:32 (3 of 3) |
-| steady 11 stars.share | 164 by 258:58 (72%); 16 perks taken · 161 by 263:20 (71%); 16 perks taken · 161 by 262:02 (71%); 16 perks taken (3 of 3) | 164 by 257:07 (72%); 16 perks taken · 161 by 258:09 (71%); 16 perks taken · 164 by 260:01 (72%); 16 perks taken (3 of 3) |
-| steady 22 share.2:00 | 7.330% · 7.624% · 7.225% (3 of 3) | 6.928% · 7.731% · 7.485% (3 of 3) |
-| steady 22 share.3:00 | 29.174% · 29.704% · 29.596% (3 of 3) | 26.970% · 29.160% · 28.713% (3 of 3) |
-| steady 22 share.4:00 | 76.380% · 74.110% · 75.938% (3 of 3) | 72.851% · 75.972% · 76.370% (3 of 3) |
-| steady 22 finish | 4:22:13 · 4:23:48 · 4:22:18 (3 of 3) | 4:23:08 · 4:21:16 · 4:20:29 (3 of 3) |
-| steady 22 player.share | 58.2% (from 26 min) · 59.1% (from 27 min) · 61.2% (from 109 min) (3 of 3) | 58.2% (from 26 min) · 59.1% (from 27 min) · 60.6% (from 170 min) (3 of 3) |
-| steady 22 cadence.30-180 | 55 s · 53 s · 53 s (3 of 3) | 57 s · 52 s · 50 s (3 of 3) |
-| steady 22 cadence.180+ | 105 s · 118 s · 104 s (3 of 3) | 89 s · **123 s** · 113 s (2 of 3) |
-| steady 22 cadence.max | **4:53** · **4:11** · 3:57 (1 of 3) | 3:41 · 3:46 · **5:03** (2 of 3) |
-| steady 22 catalog.last | 231 of 231 levels; the last at 4:09:23, 85.295% · 231 of 231 levels; the last at 4:11:19, 85.396% · 231 of 231 levels; the last at 4:10:55, 87.698% (3 of 3) | 231 of 231 levels; the last at 4:08:38, 83.333% · 231 of 231 levels; the last at 4:07:08, 82.872% · 231 of 231 levels; the last at 4:04:44, 82.113% (3 of 3) |
-| steady 22 novelty.median | 4:53 · 5:16 · 5:03 (3 of 3) | 4:58 · 5:13 · 4:45 (3 of 3) |
-| steady 22 novelty.max | 13:00 · **15:30** · 12:13 (2 of 3) | 12:51 · 12:53 · 13:29 (3 of 3) |
-| steady 22 milestone.gap | longest 13:26 (100,000 to 200,000, 0:42:26 to 0:55:52); shortest 2:18 (1,000 to 2,000, 0:05:50 to 0:08:08) · longest 12:08 (50% to 60%, 3:33:32 to 3:45:41); shortest 2:31 (1,000 to 2,000, 0:05:56 to 0:08:28) · longest 12:13 (50% to 60%, 3:30:51 to 3:43:04); shortest 2:31 (1,000 to 2,000, 0:05:50 to 0:08:21) (3 of 3) | longest 13:26 (100,000 to 200,000, 0:42:26 to 0:55:52); shortest 2:18 (1,000 to 2,000, 0:05:50 to 0:08:08) · longest 12:03 (100,000 to 200,000, 0:42:23 to 0:54:26); shortest 2:31 (1,000 to 2,000, 0:05:56 to 0:08:28) · longest 11:59 (20% to 25%, 2:41:33 to 2:53:31); shortest 2:31 (1,000 to 2,000, 0:05:50 to 0:08:21) (3 of 3) |
-| steady 22 milestone.floor | shortest 6:05 (45% to 50%, 3:25:34 to 3:31:39) · shortest 6:28 (40% to 45%, 3:18:58 to 3:25:26) · shortest 6:36 (45% to 50%, 3:24:15 to 3:30:51) (3 of 3) | shortest 6:04 (40% to 45%, 3:22:04 to 3:28:08) · shortest 6:25 (40% to 45%, 3:18:41 to 3:25:06) · shortest 6:19 (1,250,000 to 1,500,000, 1:37:32 to 1:43:52) (3 of 3) |
-| steady 22 payback.min | 77.9 s · 94.9 s · 77.9 s (3 of 3) | 44.6 s · 94.9 s · 77.9 s (3 of 3) |
-| steady 22 payback.rise.seed | **0-30: 6:43; 30-60: 12:28; 60-90: 18:10; 90-120: 18:55; 120-150: 36:59; 150-180: 46:54; 180-210: 33:51; 210-240: 39:10** · **0-30: 7:11; 30-60: 15:12; 60-90: 20:12; 90-120: 19:17; 120-150: 38:04; 150-180: 39:44; 180-210: 30:54; 210-240: 41:06** · **0-30: 7:03; 30-60: 13:34; 60-90: 19:09; 90-120: 19:41; 120-150: 32:27; 150-180: 48:49; 180-210: 38:59; 210-240: 35:34** (0 of 3) | **0-30: 6:43; 30-60: 12:28; 60-90: 17:46; 90-120: 15:53; 120-150: 30:45; 150-180: 34:42; 180-210: 26:09; 210-240: 40:26** · **0-30: 7:11; 30-60: 15:12; 60-90: 22:30; 90-120: 18:36; 120-150: 33:33; 150-180: 37:36; 180-210: 44:28; 210-240: 45:06** · 0-30: 7:03; 30-60: 13:34; 60-90: 21:30; 90-120: 22:18; 120-150: 34:42; 150-180: 29:57; 180-210: 40:10; 210-240: 40:42 (1 of 3) |
-| steady 22 payback.outliers | **1 of 123: crew.swarm 2 at 201:31 3.1x** · 0 of 123 · 0 of 123 (2 of 3) | 0 of 125 · 0 of 123 · 0 of 123 (3 of 3) |
-| steady 22 payback.time | 41 bought, 29 chosen, 12 random; saving 0.1 s to 3.9 s a minute, median 2.0 s · 41 bought, 30 chosen, 11 random; saving 0.1 s to 5.7 s a minute, median 1.5 s · 41 bought, 27 chosen, 14 random; saving 0.3 s to 4.3 s a minute, median 1.6 s (3 of 3) | 41 bought, 30 chosen, 11 random; saving 0.0 s to 3.9 s a minute, median 1.4 s · 41 bought, 27 chosen, 14 random; saving 0.0 s to 5.7 s a minute, median 1.5 s · 41 bought, 29 chosen, 12 random; saving 0.1 s to 4.3 s a minute, median 1.6 s (3 of 3) |
-| steady 22 payback.unseen | 12 bought: tweezers.speed 3 at 39:31 (random), paper.premium 1 at 39:54 (random), paper.premium 2 at 60:07 (random), tweezers.speed 4 at 66:56 (random), tweezers.multi 1 at 73:25 (random), paper.premium 3 at 80:54 (random), tweezers.multi 2 at 93:06 (random), tweezers.speed 5 at 98:15 (random), tweezers.multi 3 at 102:33 (random), paper.premium 4 at 119:18 (random), paper.premium 5 at 119:51 (random), tweezers.speed 6 at 126:36 (random) · 12 bought: tweezers.speed 3 at 48:46 (random), paper.premium 1 at 53:51 (random), paper.premium 2 at 55:59 (random), tweezers.speed 4 at 74:34 (random), paper.premium 3 at 90:26 (random), paper.premium 4 at 90:56 (random), tweezers.speed 5 at 98:40 (random), tweezers.speed 6 at 99:11 (random), tweezers.multi 1 at 101:14 (random), tweezers.multi 2 at 109:37 (random), paper.premium 5 at 119:45 (random), tweezers.multi 3 at 142:54 (random) · 12 bought: tweezers.speed 3 at 38:05 (random), paper.premium 1 at 54:50 (random), paper.premium 2 at 63:15 (random), tweezers.speed 4 at 77:51 (random), paper.premium 3 at 81:48 (random), tweezers.multi 1 at 102:48 (random), tweezers.speed 5 at 116:09 (random), tweezers.multi 2 at 123:16 (random), tweezers.multi 3 at 143:50 (random), tweezers.speed 6 at 145:24 (random), paper.premium 4 at 148:38 (random), paper.premium 5 at 151:31 (random) (3 of 3) | 10 bought: tweezers.speed 3 at 39:31 (random), paper.premium 1 at 39:54 (random), paper.premium 2 at 60:07 (random), tweezers.speed 4 at 66:56 (random), tweezers.multi 1 at 73:23 (random), tweezers.multi 2 at 81:00 (random), tweezers.multi 3 at 103:54 (random), paper.premium 3 at 118:43 (random), paper.premium 4 at 118:43 (random), paper.premium 5 at 133:22 (random) · 12 bought: tweezers.speed 3 at 48:46 (random), paper.premium 1 at 53:51 (random), paper.premium 2 at 55:59 (random), tweezers.speed 4 at 74:37 (random), tweezers.speed 5 at 83:38 (random), paper.premium 3 at 90:10 (random), paper.premium 4 at 90:40 (random), tweezers.speed 6 at 98:55 (random), tweezers.multi 1 at 101:48 (random), tweezers.multi 2 at 109:57 (random), paper.premium 5 at 120:43 (random), tweezers.multi 3 at 121:13 (random) · 12 bought: tweezers.speed 3 at 38:05 (random), paper.premium 1 at 54:50 (random), paper.premium 2 at 63:15 (random), tweezers.speed 4 at 78:13 (random), paper.premium 3 at 86:09 (random), tweezers.multi 1 at 98:05 (random), tweezers.multi 2 at 107:30 (random), tweezers.speed 5 at 117:59 (random), tweezers.multi 3 at 133:36 (random), tweezers.speed 6 at 157:48 (random), paper.premium 4 at 159:31 (random), paper.premium 5 at 166:50 (random) (3 of 3) |
-| steady 22 tool.ahead | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.45x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.45x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.45x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.81x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) |
-| steady 22 tool.ahead.play | brush 3.27x, scraper 1.92x, vac 1.46x, Glazier 1.43x, fan with the Glazier 2.16x · brush 3.14x, scraper 2.07x, vac 1.47x, Glazier 1.60x, fan with the Glazier 1.90x · brush 3.12x, scraper 2.20x, vac 1.77x, Glazier 1.59x, fan with the Glazier 1.78x (3 of 3) | brush 3.27x, scraper 1.92x, vac 1.55x, Glazier 1.47x, fan with the Glazier 2.23x · brush 3.14x, scraper 2.07x, vac 1.41x, Glazier 1.34x, fan with the Glazier 1.45x · brush 3.12x, scraper 2.20x, vac 1.90x, Glazier 1.38x, fan with the Glazier 1.90x (3 of 3) |
-| steady 22 tool.ahead.shift | brush 3.93x, scraper 1.56x, vac 1.49x, Glazier 1.50x, fan with the Glazier 1.66x · **brush 4.36x, scraper 1.98x, vac 1.55x, Glazier 1.51x, fan with the Glazier 1.28x** · **brush 3.92x, scraper 1.83x, vac 1.77x, Glazier 1.49x, fan with the Glazier 1.26x** (1 of 3) | brush 3.93x, scraper 1.56x, vac 1.66x, Glazier 1.41x, fan with the Glazier 1.52x · **brush 4.36x, scraper 1.98x, vac 1.50x, Glazier 1.27x, fan with the Glazier 1.11x** · brush 3.92x, scraper 1.83x, vac 1.84x, Glazier 1.40x, fan with the Glazier 1.44x (2 of 3) |
-| steady 22 removal.rising.seed | **5 < 22 < 49 < 68 < 109 < 193 < 259 < 426 < 541 < 553 < 709 < 906 < 1146 < 1306 < 1807 < 2057 < 2484 < 2638 < 2995 < 3373 < 3823 < 4142 < 4395 < 5989 < 4906 < 6873 /s** · **5 < 20 < 47 < 70 < 125 < 197 < 292 < 457 < 561 < 589 < 669 < 959 < 1140 < 1353 < 1834 < 1888 < 2375 < 2972 < 2490 < 3159 < 3950 < 3494 < 4744 < 5413 < 5237 < 7182 /s** · **5 < 22 < 47 < 68 < 127 < 218 < 283 < 382 < 511 < 565 < 696 < 859 < 1286 < 1479 < 1790 < 1938 < 2484 < 2737 < 3011 < 3305 < 4108 < 4010 < 4561 < 5271 < 5720 < 6097 /s** (0 of 3) | **5 < 22 < 49 < 68 < 109 < 193 < 259 < 432 < 525 < 499 < 663 < 806 < 1073 < 1381 < 1743 < 1593 < 2176 < 2528 < 2600 < 3531 < 4043 < 3573 < 4803 < 5474 < 6496 < 7021 /s** · **5 < 20 < 47 < 70 < 125 < 197 < 293 < 444 < 541 < 584 < 697 < 1025 < 1262 < 1472 < 1610 < 1874 < 2312 < 2690 < 2675 < 3469 < 3901 < 4106 < 4962 < 5397 < 5929 /s** · **5 < 22 < 47 < 68 < 127 < 218 < 287 < 361 < 548 < 567 < 703 < 965 < 1309 < 1425 < 1735 < 1767 < 2158 < 2722 < 2757 < 3601 < 3896 < 3776 < 5018 < 5907 < 6420 /s** (0 of 3) |
-| steady 22 tickets.pace | 36 by 262:13, one every 6:39; 40 done · 36 by 263:48, one every 6:42; 40 done · 36 by 262:18, one every 6:39; 39 done (3 of 3) | 36 by 263:08, one every 6:43; 40 done · 36 by 261:16, one every 6:38; 40 done · 36 by 260:29, one every 6:39; 40 done (3 of 3) |
-| steady 22 finds.pace | 24 by 262:13, one every 10:56 · 24 by 263:48, one every 11:00 · 24 by 262:18, one every 10:56 (3 of 3) | 22 by 263:08, one every 11:58 · 24 by 261:16, one every 10:53 · 25 by 260:29, one every 10:25 (3 of 3) |
-| steady 22 loops.15 | longest gap 8:16 · longest gap 9:03 · longest gap 9:46 (3 of 3) | longest gap 10:13 · longest gap 11:16 · longest gap 7:42 (3 of 3) |
-| steady 22 loops.45 | longest gap 12:23 · longest gap 12:08 · longest gap 12:13 (3 of 3) | longest gap 10:16 · longest gap 11:18 · longest gap 10:32 (3 of 3) |
-| steady 22 stars.share | 162 by 262:13 (71%); 16 perks taken · 169 by 263:48 (74%); 17 perks taken · 161 by 262:18 (71%); 16 perks taken (3 of 3) | 158 by 263:08 (69%); 16 perks taken · 162 by 261:16 (71%); 16 perks taken · 164 by 260:29 (72%); 16 perks taken (3 of 3) |
-| steady 33 share.2:00 | 8.501% · 8.506% · 8.203% (3 of 3) | 8.546% · 9.085% · 8.190% (3 of 3) |
-| steady 33 share.3:00 | 32.028% · 31.944% · 31.527% (3 of 3) | 29.201% · 32.562% · 29.352% (3 of 3) |
-| steady 33 share.4:00 | **80.651%** · 79.875% · 76.503% (2 of 3) | 78.683% · **84.295%** · 77.288% (2 of 3) |
-| steady 33 finish | 4:18:27 · 4:19:36 · 4:21:41 (3 of 3) | 4:19:32 · **4:14:58** · 4:19:24 (2 of 3) |
-| steady 33 player.share | 61.8% (from 25 min) · 58.8% (from 105 min) · 59.9% (from 108 min) (3 of 3) | 60.5% (from 108 min) · 60.1% (from 25 min) · 60.1% (from 25 min) (3 of 3) |
-| steady 33 cadence.30-180 | 51 s · 53 s · 53 s (3 of 3) | 51 s · 52 s · 53 s (3 of 3) |
-| steady 33 cadence.180+ | 111 s · 108 s · 103 s (3 of 3) | 90 s · 106 s · 101 s (3 of 3) |
-| steady 33 cadence.max | 3:38 · 3:41 · **5:16** (2 of 3) | **4:00** · **5:05** · **4:05** (0 of 3) |
-| steady 33 catalog.last | 231 of 231 levels; the last at 4:02:29, 83.428% · 231 of 231 levels; the last at 4:03:14, 83.526% · 231 of 231 levels; the last at 4:07:55, 85.609% (3 of 3) | 231 of 231 levels; the last at 4:04:50, 83.773% · 231 of 231 levels; the last at 4:00:17, 84.751% · 231 of 231 levels; the last at 4:04:39, 82.493% (3 of 3) |
-| steady 33 novelty.median | 5:10 · 5:40 · 4:52 (3 of 3) | 5:27 · 4:53 · 4:42 (3 of 3) |
-| steady 33 novelty.max | **15:13** · 12:45 · 11:48 (2 of 3) | 12:42 · 13:06 · 12:51 (3 of 3) |
-| steady 33 milestone.gap | longest 11:34 (50% to 60%, 3:27:51 to 3:39:25); shortest 2:29 (1,000 to 2,000, 0:05:55 to 0:08:23) · longest 11:44 (60% to 70%, 3:38:56 to 3:50:40); shortest 2:30 (1,000 to 2,000, 0:05:50 to 0:08:20) · longest 12:15 (16% to 20%, 2:26:45 to 2:38:59); shortest 2:31 (1,000 to 2,000, 0:05:53 to 0:08:24) (3 of 3) | longest 12:42 (16% to 20%, 2:28:14 to 2:40:56); shortest 2:29 (1,000 to 2,000, 0:05:55 to 0:08:23) · longest 12:15 (16% to 20%, 2:23:28 to 2:35:43); shortest 2:30 (1,000 to 2,000, 0:05:50 to 0:08:20) · longest 12:01 (16% to 20%, 2:27:57 to 2:39:59); shortest 2:31 (1,000 to 2,000, 0:05:53 to 0:08:24) (3 of 3) |
-| steady 33 milestone.floor | shortest 6:01 (1,250,000 to 1,500,000, 1:35:19 to 1:41:20) · shortest 6:27 (40% to 45%, 3:14:15 to 3:20:42) · shortest 6:32 (200,000 to 300,000, 0:53:27 to 0:59:59) (3 of 3) | shortest 6:21 (1,250,000 to 1,500,000, 1:33:58 to 1:40:19) · shortest 6:36 (40% to 45%, 3:12:20 to 3:18:55) · shortest 6:30 (40% to 45%, 3:18:13 to 3:24:43) (3 of 3) |
-| steady 33 payback.rise.seed | **0-30: 7:16; 30-60: 14:01; 60-90: 21:45; 90-120: 19:25; 120-150: 37:51; 150-180: 42:04; 180-210: 47:07; 210-240: 27:05** · **0-30: 6:57; 30-60: 13:21; 60-90: 22:16; 90-120: 19:18; 120-150: 38:32; 150-180: 35:22; 180-210: 43:38; 210-240: 28:50** · **0-30: 8:01; 30-60: 13:29; 60-90: 20:43; 90-120: 19:23; 120-150: 37:27; 150-180: 46:31; 180-210: 42:29; 210-240: 47:48** (0 of 3) | 0-30: 7:16; 30-60: 14:01; 60-90: 21:21; 90-120: 21:05; 120-150: 39:30; 150-180: 37:57; 180-210: 43:53; 210-240: 40:59 · **0-30: 6:57; 30-60: 13:21; 60-90: 20:46; 90-120: 21:52; 120-150: 22:38; 150-180: 44:50; 180-210: 45:29; 210-240: 34:38** · **0-30: 8:01; 30-60: 13:29; 60-90: 21:16; 90-120: 19:03; 120-150: 34:15; 150-180: 43:27; 180-210: 33:51; 210-240: 39:50** (1 of 3) |
-| steady 33 payback.outliers | 0 of 123 · **1 of 123: ride.deck 1 at 136:14 4.2x** · 0 of 123 (2 of 3) | 0 of 123 · 0 of 123 · 0 of 123 (3 of 3) |
-| steady 33 payback.time | 41 bought, 32 chosen, 9 random; saving 0.2 s to 4.0 s a minute, median 1.2 s · 41 bought, 30 chosen, 11 random; saving 0.1 s to 5.1 s a minute, median 1.3 s · 41 bought, 34 chosen, 7 random; saving 0.0 s to 4.0 s a minute, median 1.5 s (3 of 3) | 41 bought, 32 chosen, 9 random; saving 0.2 s to 4.0 s a minute, median 1.3 s · 41 bought, 31 chosen, 10 random; saving 0.2 s to 5.1 s a minute, median 1.3 s · 41 bought, 34 chosen, 7 random; saving 0.3 s to 4.0 s a minute, median 1.2 s (3 of 3) |
-| steady 33 payback.unseen | 12 bought: tweezers.speed 3 at 40:18 (random), paper.premium 1 at 43:24 (random), paper.premium 2 at 58:41 (random), tweezers.speed 4 at 62:30 (random), paper.premium 3 at 89:27 (random), tweezers.multi 1 at 93:16 (random), paper.premium 4 at 93:46 (random), tweezers.multi 2 at 104:30 (random), tweezers.speed 5 at 104:30 (random), tweezers.multi 3 at 112:54 (random), tweezers.speed 6 at 112:54 (random), paper.premium 5 at 119:34 (random) · 12 bought: tweezers.speed 3 at 44:47 (random), paper.premium 1 at 45:45 (random), paper.premium 2 at 55:05 (random), tweezers.speed 4 at 89:06 (random), paper.premium 3 at 93:21 (random), paper.premium 4 at 94:21 (random), paper.premium 5 at 96:46 (random), tweezers.multi 1 at 110:39 (random), tweezers.speed 5 at 148:50 (random), tweezers.multi 2 at 152:59 (random), tweezers.speed 6 at 159:11 (random), tweezers.multi 3 at 178:21 (random) · 12 bought: tweezers.speed 3 at 80:12 (random), paper.premium 1 at 81:22 (random), paper.premium 2 at 81:22 (random), tweezers.speed 4 at 83:19 (random), tweezers.multi 1 at 86:16 (random), tweezers.speed 5 at 89:08 (random), paper.premium 3 at 89:41 (random), tweezers.multi 2 at 95:27 (random), tweezers.speed 6 at 111:07 (random), paper.premium 4 at 145:55 (random), paper.premium 5 at 163:51 (random), tweezers.multi 3 at 169:03 (random) (3 of 3) | 12 bought: tweezers.speed 3 at 40:18 (random), paper.premium 1 at 43:24 (random), paper.premium 2 at 58:41 (random), tweezers.speed 4 at 62:30 (random), paper.premium 3 at 74:05 (random), tweezers.multi 1 at 89:04 (random), paper.premium 4 at 92:41 (random), tweezers.speed 5 at 95:33 (random), tweezers.multi 2 at 98:05 (random), tweezers.speed 6 at 109:37 (random), tweezers.multi 3 at 110:08 (random), paper.premium 5 at 116:52 (random) · 12 bought: tweezers.speed 3 at 44:47 (random), paper.premium 1 at 45:45 (random), paper.premium 2 at 55:05 (random), paper.premium 3 at 91:12 (random), paper.premium 4 at 92:18 (random), tweezers.speed 4 at 93:34 (random), tweezers.multi 1 at 93:34 (random), tweezers.multi 2 at 95:19 (random), tweezers.speed 5 at 109:03 (random), paper.premium 5 at 144:17 (random), tweezers.speed 6 at 148:41 (random), tweezers.multi 3 at 159:09 (random) · 12 bought: tweezers.speed 3 at 82:51 (random), paper.premium 1 at 87:39 (random), paper.premium 2 at 87:39 (random), tweezers.speed 4 at 89:12 (random), tweezers.multi 1 at 91:11 (random), tweezers.multi 2 at 101:42 (random), tweezers.speed 5 at 109:35 (random), paper.premium 3 at 147:58 (random), paper.premium 4 at 158:41 (random), paper.premium 5 at 169:45 (random), tweezers.multi 3 at 169:45 (random), tweezers.speed 6 at 169:45 (random) (3 of 3) |
-| steady 33 tool.ahead | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.81x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x (3 of 3) |
-| steady 33 tool.ahead.play | brush 3.19x, scraper 1.95x, vac 1.39x, Glazier 1.60x, fan with the Glazier 1.90x · brush 3.28x, scraper 1.90x, vac 1.51x, Glazier 1.34x, fan with the Glazier 1.99x · brush 3.35x, scraper 2.20x, vac 1.63x, Glazier 1.57x, fan with the Glazier 2.06x (3 of 3) | brush 3.19x, scraper 1.95x, vac 1.45x, Glazier 1.49x, fan with the Glazier 1.78x · brush 3.28x, scraper 1.90x, vac 1.51x, Glazier 1.62x, fan with the Glazier 1.56x · brush 3.35x, scraper 2.20x, vac 1.60x, Glazier 1.38x, fan with the Glazier 1.85x (3 of 3) |
-| steady 33 tool.ahead.shift | **brush 4.11x, scraper 1.82x, vac 1.44x, Glazier 1.33x, fan with the Glazier 1.52x** · **brush 3.91x, scraper 1.76x, vac 1.68x, Glazier 1.69x, fan with the Glazier 1.32x** · brush 4.41x, scraper 1.76x, vac 1.51x, Glazier 1.96x, fan with the Glazier 1.43x (1 of 3) | **brush 4.11x, scraper 1.82x, vac 1.50x, Glazier 2.44x, fan with the Glazier 0.93x** · **brush 3.91x, scraper 1.76x, vac 1.70x, Glazier 1.62x, fan with the Glazier 0.76x** · **brush 4.41x, scraper 1.76x, vac 1.52x, Glazier 1.42x, fan with the Glazier 1.33x** (0 of 3) |
-| steady 33 removal.rising.seed | **5 < 24 < 51 < 69 < 128 < 229 < 321 < 459 < 504 < 601 < 882 < 1178 < 1297 < 1671 < 1778 < 2056 < 2530 < 2985 < 2931 < 3783 < 3689 < 4513 < 4918 < 5625 < 6845 /s** · **5 < 25 < 49 < 72 < 136 < 231 < 307 < 501 < 585 < 613 < 848 < 1082 < 1239 < 1558 < 1694 < 2205 < 2838 < 2739 < 3137 < 3498 < 3669 < 4732 < 4631 < 5429 < 5679 /s** · **5 < 20 < 54 < 69 < 133 < 220 < 309 < 460 < 532 < 584 < 826 < 1084 < 1237 < 1380 < 2118 < 1651 < 2813 < 3013 < 2751 < 3540 < 3297 < 4293 < 4112 < 5556 < 6578 < 5402 /s** (0 of 3) | **5 < 24 < 51 < 69 < 128 < 229 < 323 < 472 < 544 < 624 < 928 < 1078 < 1251 < 1249 < 1560 < 1750 < 2292 < 2714 < 2968 < 3854 < 3701 < 4751 < 4997 < 5637 < 6822 /s** · 5 < 25 < 49 < 72 < 136 < 231 < 307 < 500 < 602 < 670 < 975 < 1185 < 1410 < 1590 < 1699 < 2099 < 2590 < 2903 < 3112 < 3726 < 3834 < 5223 < 5403 < 5788 < 6777 /s · 5 < 20 < 54 < 69 < 133 < 220 < 308 < 446 < 519 < 568 < 805 < 1141 < 1203 < 1505 < 1719 < 1763 < 2180 < 2710 < 2827 < 3475 < 3664 < 4182 < 5105 < 5845 < 7110 /s (2 of 3) |
-| steady 33 tickets.pace | 36 by 258:27, one every 6:30; 40 done · 36 by 259:36, one every 6:31; 40 done · 36 by 261:41, one every 6:37; 40 done (3 of 3) | 36 by 259:32, one every 6:35; 40 done · 36 by 254:58, one every 6:26; 40 done · 36 by 259:24, one every 6:36; 40 done (3 of 3) |
-| steady 33 finds.pace | 22 by 258:27, one every 11:45 · 23 by 259:36, one every 11:17 · 23 by 261:41, one every 11:23 (3 of 3) | 22 by 259:32, one every 11:48 · 24 by 254:58, one every 10:37 · 23 by 259:24, one every 11:17 (3 of 3) |
-| steady 33 loops.15 | longest gap 9:08 · longest gap 10:06 · longest gap 9:29 (3 of 3) | longest gap 9:09 · longest gap 9:14 · longest gap 9:19 (3 of 3) |
-| steady 33 loops.45 | longest gap 11:34 · longest gap 11:12 · longest gap 11:40 (3 of 3) | longest gap 11:02 · longest gap 12:15 · longest gap 11:49 (3 of 3) |
-| steady 33 stars.share | 157 by 258:27 (69%); 16 perks taken · 167 by 259:36 (73%); 17 perks taken · 159 by 261:41 (70%); 16 perks taken (3 of 3) | 157 by 259:32 (69%); 16 perks taken · 161 by 254:58 (71%); 16 perks taken · 159 by 259:24 (70%); 16 perks taken (3 of 3) |
-| steady 44 share.2:00 | 7.369% · 7.121% · 8.477% (3 of 3) | 7.176% · 7.296% · 7.864% (3 of 3) |
-| steady 44 share.3:00 | 27.432% · 28.478% · 30.939% (3 of 3) | 27.189% · 26.476% · 29.619% (3 of 3) |
-| steady 44 share.4:00 | 73.109% · 74.260% · 77.629% (3 of 3) | 71.210% · 70.195% · 75.302% (3 of 3) |
-| steady 44 finish | 4:24:55 · 4:23:55 · 4:20:07 (3 of 3) | 4:25:08 · 4:26:07 · 4:21:48 (3 of 3) |
-| steady 44 player.share | 58.7% (from 27 min) · 59.9% (from 113 min) · 55.6% (from 108 min) (3 of 3) | 58.7% (from 27 min) · 60.6% (from 190 min) · 57.4% (from 28 min) (3 of 3) |
-| steady 44 cadence.30-180 | 55 s · 55 s · 52 s (3 of 3) | 55 s · 56 s · 53 s (3 of 3) |
-| steady 44 cadence.180+ | 103 s · 93 s · 98 s (3 of 3) | 117 s · 110 s · 117 s (3 of 3) |
-| steady 44 cadence.max | **4:53** · **4:16** · **5:50** (0 of 3) | **4:27** · 3:42 · 3:48 (2 of 3) |
-| steady 44 catalog.last | 231 of 231 levels; the last at 4:11:23, 84.847% · 231 of 231 levels; the last at 4:10:29, 84.970% · 231 of 231 levels; the last at 4:07:39, 85.236% (3 of 3) | 231 of 231 levels; the last at 4:11:00, 83.852% · 231 of 231 levels; the last at 4:12:42, 83.551% · 231 of 231 levels; the last at 4:07:54, 83.277% (3 of 3) |
-| steady 44 novelty.median | 4:52 · 4:55 · 5:00 (3 of 3) | 5:32 · 4:41 · 4:50 (3 of 3) |
-| steady 44 novelty.max | 13:46 · 13:27 · 11:40 (3 of 3) | 12:14 · 12:48 · 12:29 (3 of 3) |
-| steady 44 milestone.gap | longest 12:01 (100,000 to 200,000, 0:42:31 to 0:54:32); shortest 2:28 (1,000 to 2,000, 0:05:48 to 0:08:16) · longest 13:27 (50% to 60%, 3:33:11 to 3:46:38); shortest 2:31 (1,000 to 2,000, 0:05:48 to 0:08:19) · longest 11:53 (100,000 to 200,000, 0:42:05 to 0:53:58); shortest 2:30 (1,000 to 2,000, 0:05:48 to 0:08:18) (3 of 3) | longest 12:14 (50% to 60%, 3:35:31 to 3:47:45); shortest 2:28 (1,000 to 2,000, 0:05:48 to 0:08:16) · longest 12:05 (300,000 to 500,000, 1:01:23 to 1:13:28); shortest 2:31 (1,000 to 2,000, 0:05:48 to 0:08:19) · longest 12:38 (16% to 20%, 2:28:33 to 2:41:11); shortest 2:30 (1,000 to 2,000, 0:05:48 to 0:08:18) (3 of 3) |
-| steady 44 milestone.floor | shortest 6:11 (1,250,000 to 1,500,000, 1:37:16 to 1:43:27) · shortest 6:34 (45% to 50%, 3:26:37 to 3:33:11) · shortest 6:08 (1,250,000 to 1,500,000, 1:33:16 to 1:39:24) (3 of 3) | shortest 6:01 (35% to 40%, 3:14:20 to 3:20:21) · shortest 6:36 (1,250,000 to 1,500,000, 1:37:49 to 1:44:24) · shortest 6:38 (500,000 to 700,000, 1:11:28 to 1:18:07) (3 of 3) |
-| steady 44 payback.rise.seed | **0-30: 7:19; 30-60: 13:29; 60-90: 20:36; 90-120: 19:01; 120-150: 43:46; 150-180: 40:16; 180-210: 49:39; 210-240: 36:51** · **0-30: 6:38; 30-60: 11:22; 60-90: 18:32; 90-120: 17:41; 120-150: 31:09; 150-180: 44:05; 180-210: 37:31; 210-240: 49:13** · **0-30: 6:43; 30-60: 13:08; 60-90: 21:16; 90-120: 20:51; 120-150: 37:51; 150-180: 47:48; 180-210: 37:31; 210-240: 29:41** (0 of 3) | 0-30: 7:19; 30-60: 13:29; 60-90: 20:04; 90-120: 19:22; 120-150: 34:37; 150-180: 38:36; 180-210: 39:36; 210-240: 39:20 · 0-30: 6:38; 30-60: 11:22; 60-90: 20:32; 90-120: 20:04; 120-150: 31:38; 150-180: 32:25; 180-210: 42:03; 210-240: 43:56 · 0-30: 6:43; 30-60: 13:08; 60-90: 21:17; 90-120: 19:14; 120-150: 29:01; 150-180: 36:56; 180-210: 36:07; 210-240: 43:44 (3 of 3) |
-| steady 44 payback.outliers | **1 of 123: ride.deck 1 at 141:42 3.0x** · 0 of 123 · 0 of 123 (2 of 3) | 0 of 123 · 0 of 123 · 0 of 123 (3 of 3) |
-| steady 44 payback.time | 41 bought, 25 chosen, 16 random; saving 0.0 s to 4.7 s a minute, median 1.5 s · 41 bought, 35 chosen, 6 random; saving 0.2 s to 5.1 s a minute, median 1.4 s · 41 bought, 33 chosen, 8 random; saving 0.2 s to 5.0 s a minute, median 1.3 s (3 of 3) | 41 bought, 29 chosen, 12 random; saving 0.2 s to 4.7 s a minute, median 1.3 s · 41 bought, 34 chosen, 7 random; saving 0.0 s to 5.1 s a minute, median 1.4 s · 41 bought, 34 chosen, 7 random; saving 0.2 s to 5.0 s a minute, median 1.2 s (3 of 3) |
-| steady 44 payback.unseen | 12 bought: tweezers.speed 3 at 36:01 (random), paper.premium 1 at 47:26 (random), paper.premium 2 at 60:14 (random), paper.premium 3 at 82:32 (random), tweezers.speed 4 at 83:05 (random), tweezers.speed 5 at 96:13 (random), paper.premium 4 at 96:45 (random), tweezers.multi 1 at 96:45 (random), tweezers.multi 2 at 98:13 (random), tweezers.speed 6 at 100:26 (random), tweezers.multi 3 at 107:09 (random), paper.premium 5 at 108:03 (random) · 12 bought: tweezers.speed 3 at 48:00 (random), paper.premium 1 at 55:04 (random), paper.premium 2 at 81:58 (random), tweezers.speed 4 at 81:58 (random), tweezers.speed 5 at 82:55 (random), tweezers.multi 1 at 91:45 (random), paper.premium 3 at 91:45 (random), paper.premium 4 at 103:33 (random), tweezers.speed 6 at 108:32 (random), paper.premium 5 at 109:35 (random), tweezers.multi 2 at 116:08 (random), tweezers.multi 3 at 120:26 (random) · 12 bought: tweezers.speed 3 at 45:50 (random), tweezers.speed 4 at 78:49 (random), paper.premium 1 at 81:34 (random), paper.premium 2 at 83:37 (random), paper.premium 3 at 83:37 (random), tweezers.speed 5 at 84:58 (random), paper.premium 4 at 98:20 (random), tweezers.speed 6 at 103:41 (random), tweezers.multi 1 at 105:12 (random), tweezers.multi 2 at 106:22 (random), tweezers.multi 3 at 107:28 (random), paper.premium 5 at 111:59 (random) (3 of 3) | 12 bought: tweezers.speed 3 at 36:01 (random), paper.premium 1 at 47:26 (random), paper.premium 2 at 60:14 (random), tweezers.speed 4 at 81:34 (random), tweezers.multi 1 at 93:15 (random), tweezers.multi 2 at 96:14 (random), tweezers.speed 5 at 97:08 (random), paper.premium 3 at 97:42 (random), tweezers.speed 6 at 100:52 (random), tweezers.multi 3 at 111:21 (random), paper.premium 4 at 128:24 (random), paper.premium 5 at 129:15 (random) · 12 bought: tweezers.speed 3 at 48:00 (random), paper.premium 1 at 55:04 (random), paper.premium 2 at 81:39 (random), tweezers.speed 4 at 83:22 (random), tweezers.speed 5 at 92:12 (random), tweezers.multi 1 at 92:42 (random), paper.premium 3 at 99:05 (random), tweezers.multi 2 at 103:03 (random), paper.premium 4 at 106:43 (random), paper.premium 5 at 109:25 (random), tweezers.speed 6 at 113:45 (random), tweezers.multi 3 at 117:47 (random) · 12 bought: tweezers.speed 3 at 45:50 (random), paper.premium 1 at 79:40 (random), tweezers.speed 4 at 84:52 (random), paper.premium 2 at 85:22 (random), paper.premium 3 at 85:22 (random), tweezers.speed 5 at 86:57 (random), paper.premium 4 at 92:30 (random), paper.premium 5 at 98:03 (random), tweezers.speed 6 at 106:05 (random), tweezers.multi 1 at 107:39 (random), tweezers.multi 2 at 108:10 (random), tweezers.multi 3 at 111:09 (random) (3 of 3) |
-| steady 44 tool.ahead | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.76x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.76x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.76x (3 of 3) | brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x · brush 2.87x, scraper 1.41x, vac 1.53x, Glazier 1.41x, fan with the Glazier 1.76x (3 of 3) |
-| steady 44 tool.ahead.play | brush 3.27x, scraper 1.83x, vac 1.46x, Glazier 1.44x, fan with the Glazier 1.96x · brush 3.22x, scraper 1.80x, vac 1.92x, Glazier 1.46x, fan with the Glazier 2.25x · brush 3.11x, scraper 1.78x, vac 1.46x, Glazier 1.42x, fan with the Glazier 2.44x (3 of 3) | brush 3.27x, scraper 1.83x, vac 1.46x, Glazier 1.38x, fan with the Glazier 2.01x · brush 3.22x, scraper 1.80x, vac 1.92x, Glazier 1.26x, fan with the Glazier 1.70x · brush 3.11x, scraper 1.78x, vac 1.40x, Glazier 1.39x, fan with the Glazier 1.88x (3 of 3) |
-| steady 44 tool.ahead.shift | **brush 4.03x, scraper 1.48x, vac 0.91x, Glazier 1.15x, fan with the Glazier 1.32x** · brush 3.95x, scraper 1.47x, vac 2.05x, Glazier 1.71x, fan with the Glazier 1.65x · brush 3.91x, scraper 1.37x, vac 1.74x, Glazier 2.03x, fan with the Glazier 1.86x (2 of 3) | **brush 4.03x, scraper 1.48x, vac 0.92x, Glazier 1.37x, fan with the Glazier 1.24x** · **brush 3.95x, scraper 1.47x, vac 2.13x, Glazier 2.08x, fan with the Glazier 0.98x** · **brush 3.91x, scraper 1.37x, vac 1.61x, Glazier 1.29x, fan with the Glazier 1.20x** (0 of 3) |
-| steady 44 removal.rising.seed | **5 < 22 < 48 < 65 < 120 < 199 < 300 < 377 < 539 < 589 < 698 < 896 < 1088 < 1360 < 1717 < 1785 < 2134 < 2422 < 3102 < 3057 < 4037 < 4069 < 4689 < 4963 < 5162 < 7110 /s** · **5 < 22 < 47 < 66 < 117 < 202 < 286 < 367 < 524 < 501 < 706 < 886 < 1076 < 1461 < 1744 < 1785 < 2510 < 2606 < 2857 < 3520 < 3656 < 3509 < 4619 < 5810 < 5315 < 6563 /s** · 5 < 22 < 48 < 70 < 125 < 189 < 326 < 491 < 604 < 679 < 800 < 1082 < 1100 < 1374 < 1892 < 1923 < 2660 < 2811 < 2902 < 3185 < 4026 < 4236 < 4478 < 5620 < 5701 /s (1 of 3) | **5 < 22 < 48 < 65 < 120 < 199 < 300 < 373 < 516 < 550 < 635 < 924 < 1081 < 1318 < 1735 < 1741 < 2282 < 2322 < 2859 < 3619 < 3676 < 3217 < 5233 < 4446 < 6058 < 7195 /s** · **5 < 22 < 47 < 66 < 117 < 202 < 286 < 378 < 539 < 546 < 688 < 924 < 1116 < 1330 < 1472 < 1687 < 2062 < 2376 < 3019 < 3300 < 3476 < 3244 < 4715 < 5137 < 5387 < 7421 /s** · **5 < 22 < 48 < 70 < 125 < 189 < 310 < 489 < 569 < 603 < 706 < 982 < 1310 < 1481 < 1678 < 1616 < 2457 < 2849 < 2945 < 3470 < 3383 < 3342 < 5094 < 5684 < 5718 < 6875 /s** (0 of 3) |
-| steady 44 tickets.pace | 36 by 264:55, one every 6:43; 40 done · 36 by 263:55, one every 6:42; 40 done · 36 by 260:07, one every 6:36; 40 done (3 of 3) | 36 by 265:08, one every 6:46; 40 done · 36 by 266:07, one every 6:48; 40 done · 36 by 261:48, one every 6:40; 40 done (3 of 3) |
-| steady 44 finds.pace | 24 by 264:55, one every 11:02 · 23 by 263:55, one every 11:28 · 23 by 260:07, one every 11:19 (3 of 3) | 25 by 265:08, one every 10:36 · 23 by 266:07, one every 11:34 · 22 by 261:48, one every 11:54 (3 of 3) |
-| steady 44 loops.15 | longest gap 11:35 · longest gap 8:31 · longest gap 8:31 (3 of 3) | longest gap 7:54 · longest gap 10:55 · longest gap 7:41 (3 of 3) |
-| steady 44 loops.45 | longest gap 11:42 · longest gap 10:04 · longest gap 11:32 (3 of 3) | longest gap 11:18 · longest gap 11:27 · longest gap 11:47 (3 of 3) |
-| steady 44 stars.share | 161 by 264:55 (71%); 16 perks taken · 159 by 263:55 (70%); 16 perks taken · 160 by 260:07 (70%); 16 perks taken (3 of 3) | 164 by 265:08 (72%); 16 perks taken · 160 by 266:07 (70%); 16 perks taken · 157 by 261:48 (69%); 16 perks taken (3 of 3) |
-| steady pooled payback.rise | 0-30: 7:02 (122); 30-60: 13:35 (106); 60-90: 19:13 (54); 90-120: 19:05 (71); 120-150: 38:36 (54); 150-180: 43:13 (61); 180-210: 43:29 (43); 210-240: 37:20 (67) · 0-30: 7:12 (122); 30-60: 12:59 (108); 60-90: 21:04 (52); 90-120: 19:00 (70); 120-150: 38:54 (55); 150-180: 40:02 (60); 180-210: 37:44 (45); 210-240: 41:33 (64) · **0-30: 7:12 (123); 30-60: 13:29 (107); 60-90: 21:01 (53); 90-120: 20:33 (72); 120-150: 35:19 (56); 150-180: 46:14 (59); 180-210: 43:12 (40); 210-240: 40:50 (61)** (2 of 3) | 0-30: 7:02 (122); 30-60: 13:35 (106); 60-90: 19:31 (54); 90-120: 19:22 (72); 120-150: 35:34 (39); 150-180: 38:11 (73); 180-210: 34:35 (44); 210-240: 39:41 (80) · 0-30: 7:12 (122); 30-60: 12:59 (108); 60-90: 22:04 (51); 90-120: 18:53 (76); 120-150: 31:38 (43); 150-180: 38:34 (66); 180-210: 42:03 (48); 210-240: 38:24 (77) · 0-30: 7:12 (123); 30-60: 13:29 (107); 60-90: 22:04 (53); 90-120: 20:04 (75); 120-150: 33:28 (42); 150-180: 36:46 (68); 180-210: 34:31 (42); 210-240: 40:42 (79) (3 of 3) |
-| steady pooled removal.rising | 5 < 22 < 51 < 69 < 125 < 210 < 297 < 427 < 542 < 577 < 756 < 997 < 1223 < 1444 < 1809 < 1940 < 2421 < 2827 < 2994 < 3456 < 3852 < 4163 < 4643 < 5405 < 5779 /s · 5 < 22 < 49 < 70 < 130 < 211 < 293 < 430 < 560 < 583 < 750 < 974 < 1202 < 1369 < 1783 < 1889 < 2553 < 2737 < 2860 < 3374 < 3816 < 3907 < 4715 < 5413 < 5700 /s · **5 < 21 < 50 < 70 < 127 < 205 < 303 < 455 < 529 < 592 < 735 < 961 < 1176 < 1389 < 1899 < 1882 < 2555 < 2888 < 2872 < 3347 < 3764 < 3946 < 4386 < 5370 < 5876 /s** (2 of 3) | 5 < 22 < 51 < 69 < 125 < 210 < 297 < 430 < 537 < 566 < 757 < 997 < 1199 < 1361 < 1684 < 1783 < 2186 < 2604 < 2892 < 3668 < 3821 < 4126 < 4924 < 5282 < 6537 /s · 5 < 22 < 49 < 70 < 130 < 211 < 289 < 427 < 563 < 595 < 770 < 1024 < 1242 < 1445 < 1625 < 1831 < 2342 < 2656 < 3029 < 3478 < 3828 < 4299 < 5056 < 5483 < 6314 /s · 5 < 21 < 50 < 70 < 127 < 205 < 304 < 444 < 532 < 589 < 730 < 1009 < 1295 < 1486 < 1655 < 1776 < 2246 < 2619 < 2959 < 3487 < 3696 < 3890 < 5051 < 5664 < 6147 /s (3 of 3) |
-| expert 33 share.1:00 | 2.253% | 2.261% |
-| expert 44 share.1:00 | 2.252% | 2.253% |
-| expert house finish | 3:25:29 | 3:28:38 |
-| expert 11 finish | 3:24:33 | 3:22:58 |
-| expert 22 finish | 3:27:53 | 3:24:58 |
-| expert 33 finish | 3:29:12 | 3:29:15 |
-| expert 44 finish | 3:27:38 | 3:22:17 |
-| casual house finish | 6:18:01 | 6:13:54 |
-| casual 11 finish | 6:14:41 | 6:11:50 |
-| casual 22 finish | 6:19:35 | 6:24:01 |
-| casual 33 finish | 6:18:50 | 6:15:59 |
-| casual 44 finish | 6:17:44 | 6:17:34 |
-| best house finish | 4:20:27 | 4:24:40 |
-| best house share.2:00 vs reference | 0.99x · 1.01x · 1.05x | 1.00x · 1.01x · 1.06x |
-| best 11 finish | 4:23:46 | 4:23:28 |
-| best 11 share.2:00 vs reference | 0.94x · 0.94x · 1.01x | 0.85x · 0.90x · 0.87x |
-| best 22 finish | 4:22:59 | 4:24:53 |
-| best 22 share.2:00 vs reference | 0.98x · 0.94x · 0.99x | 1.03x · 0.93x · 0.96x |
-| best 33 finish | 4:21:16 | 4:28:12 |
-| best 33 share.2:00 vs reference | 0.84x · 0.84x · 0.87x | 0.84x · 0.79x · 0.87x |
-| best 44 finish | 4:25:07 | 4:28:12 |
-| best 44 share.2:00 vs reference | 0.95x · 0.98x · 0.83x | 0.98x · 0.97x · 0.90x |
-| cheapest house finish | 4:36:14 | 4:35:52 |
-| cheapest house share.2:00 vs reference | 0.68x · 0.69x · 0.72x | 0.70x · 0.71x · 0.75x |
-| cheapest 11 finish | 4:40:33 | 4:35:25 |
-| cheapest 11 share.2:00 vs reference | 0.68x · 0.68x · 0.73x | 0.66x · 0.69x · 0.67x |
-| cheapest 22 finish | 4:41:07 | 4:38:36 |
-| cheapest 22 share.2:00 vs reference | 0.72x · 0.69x · 0.73x | 0.77x · 0.69x · 0.71x |
-| cheapest 33 finish | 4:30:40 | 4:33:36 |
-| cheapest 33 share.2:00 vs reference | 0.69x · 0.69x · 0.71x | 0.69x · 0.65x · 0.72x |
-| cheapest 44 finish | 4:39:07 | 4:34:23 |
-| cheapest 44 share.2:00 vs reference | 0.73x · 0.75x · 0.63x | 0.77x · 0.76x · 0.70x |
-| random house finish | 4:40:55 · 4:39:59 · 4:37:25 | 4:40:18 · 4:34:21 · 4:35:34 |
-| random house share.2:00 vs reference | 0.64x · 0.67x · 0.73x | 0.68x · 0.69x · 0.78x |
-| random 11 finish | 4:42:48 · 4:39:09 · 4:39:41 | 4:43:50 · 4:42:02 · 4:39:13 |
-| random 11 share.2:00 vs reference | 0.67x · 0.67x · 0.73x | 0.63x · 0.65x · 0.66x |
-| random 22 finish | 4:50:34 · 4:34:57 · 4:33:40 | 4:40:56 · 4:38:45 · 4:44:01 |
-| random 22 share.2:00 vs reference | 0.75x · 0.73x · 0.76x | 0.79x · 0.72x · 0.73x |
-| random 33 finish | 4:35:32 · 4:40:21 · 4:42:20 | 4:36:15 · 4:36:19 · 4:40:24 |
-| random 33 share.2:00 vs reference | 0.66x · 0.66x · 0.65x | 0.65x · 0.60x · 0.66x |
-| random 44 finish | 4:37:54 · 4:34:02 · 4:33:44 | 4:42:34 · 4:42:50 · 4:31:28 |
-| random 44 share.2:00 vs reference | 0.72x · 0.76x · 0.69x | 0.74x · 0.74x · 0.74x |
-| saver house finish | 4:23:20 · 4:18:36 · 4:20:43 | 4:24:23 · 4:20:24 · 4:18:46 |
-| saver house share.2:00 vs reference | 0.92x · 1.00x · 1.09x | 0.91x · 1.04x · 1.07x |
-| saver 11 finish | 4:31:07 · 4:23:42 · 4:19:50 | 4:33:44 · 4:21:16 · 4:28:11 |
-| saver 11 share.2:00 vs reference | 0.70x · 0.93x · 1.02x | 0.64x · 0.92x · 0.88x |
-| saver 22 finish | 4:25:11 · 4:21:24 · 4:28:09 | 4:24:19 · 4:22:38 · 4:23:32 |
-| saver 22 share.2:00 vs reference | 0.94x · 1.01x · 0.93x | 1.00x · 0.97x · 0.94x |
-| saver 33 finish | 4:20:52 · 4:22:25 · 4:23:55 | 4:22:34 · 4:26:44 · 4:24:28 |
-| saver 33 share.2:00 vs reference | 0.87x · 0.90x · 0.89x | 0.84x · 0.75x · 0.89x |
-| saver 44 finish | 4:24:17 · 4:27:34 · 4:22:16 | 4:24:25 · 4:27:15 · 4:25:11 |
-| saver 44 share.2:00 vs reference | 0.99x · 0.98x · 0.88x | 1.04x · 0.87x · 0.88x |
-| rusher house finish | 4:20:31 · 4:16:47 · 4:18:15 | 4:23:49 · 4:24:33 · 4:20:18 |
-| rusher house share.2:00 vs reference | 1.03x · 1.06x · 1.04x | 1.09x · 1.02x · 1.07x |
-| rusher 11 finish | 4:22:42 · 4:22:54 · 4:17:49 | 4:21:12 · 4:21:34 · 4:18:37 |
-| rusher 11 share.2:00 vs reference | 1.03x · 0.95x · 1.12x | 0.98x · 0.94x · 0.97x |
-| rusher 22 finish | 4:20:41 · 4:29:59 · 4:23:37 | 4:30:37 · 4:31:49 · 4:20:53 |
-| rusher 22 share.2:00 vs reference | 0.99x · 0.97x · 1.10x | 1.09x · 0.96x · 1.02x |
-| rusher 33 finish | 4:17:25 · 4:16:12 · 4:19:37 | 4:28:50 · 4:23:32 · 4:19:25 |
-| rusher 33 share.2:00 vs reference | 0.95x · 0.98x · 1.00x | 0.94x · 0.91x · 1.03x |
-| rusher 44 finish | 4:22:23 · 4:22:03 · 4:23:54 | 4:30:47 · 4:23:52 · 4:31:10 |
-| rusher 44 share.2:00 vs reference | 1.01x · 1.12x · 0.85x | 1.07x · 1.02x · 0.96x |
-| nocrew house finish | 7:41:36 · 7:52:56 · 8:21:57 | 7:21:31 · 7:17:26 · 8:40:30 |
-| nocrew house share.2:00 vs reference | 0.53x · 0.73x · 0.67x | 0.59x · 0.77x · 0.66x |
-| nocrew 11 finish | 7:05:39 · 7:54:03 · 7:13:01 | 7:24:49 · 7:49:26 · 7:43:57 |
-| nocrew 11 share.2:00 vs reference | 0.66x · 0.59x · 0.68x | 0.58x · 0.58x · 0.58x |
-| nocrew 22 finish | 7:23:22 · 7:05:22 · 8:19:38 | 7:01:14 · 7:29:51 · 7:49:09 |
-| nocrew 22 share.2:00 vs reference | 0.64x · 0.63x · 0.63x | 0.69x · 0.60x · 0.65x |
-| nocrew 33 finish | 7:58:41 · 7:03:31 · 7:46:23 | 7:45:09 · 6:40:56 · 6:57:45 |
-| nocrew 33 share.2:00 vs reference | 0.55x · 0.66x · 0.59x | 0.54x · 0.63x · 0.57x |
-| nocrew 44 finish | 7:30:18 · 7:22:37 · 7:39:15 | 7:45:10 · 7:56:15 · 7:36:10 |
-| nocrew 44 share.2:00 vs reference | 0.67x · 0.69x · 0.65x | 0.72x · 0.72x · 0.70x |
-| manager house share.2:00 vs reference | 0.34x · 0.33x · 0.35x | 0.35x · 0.33x · 0.36x |
-| manager 11 share.2:00 vs reference | 0.33x · 0.34x · 0.35x | 0.31x · 0.33x · 0.31x |
-| manager 22 share.2:00 vs reference | 0.36x · 0.33x · 0.37x | 0.38x · 0.33x · 0.36x |
-| manager 33 share.2:00 vs reference | 0.26x · 0.30x · 0.32x | 0.26x · 0.28x · 0.32x |
-| manager 44 share.2:00 vs reference | 0.35x · 0.37x · 0.29x | 0.36x · 0.36x · 0.32x |
-| completionist house finish | 4:24:24 · 4:14:16 · 4:17:12 | 4:20:31 · 4:20:36 · 4:18:23 |
-| completionist house share.2:00 vs reference | 1.00x · 1.15x · 1.14x | 1.01x · 1.13x · 1.18x |
-| completionist 11 finish | 4:16:11 · 4:19:50 · 4:15:52 | 4:16:07 · 4:23:25 · 4:17:29 |
-| completionist 11 share.2:00 vs reference | 1.07x · 1.00x · 1.20x | 0.99x · 0.97x · 1.01x |
-| completionist 22 finish | 4:19:17 · 4:22:37 · 4:17:29 | 4:23:14 · 4:23:20 · 4:20:20 |
-| completionist 22 share.2:00 vs reference | 1.04x · 1.01x · 1.14x | 1.09x · 1.03x · 1.15x |
-| completionist 33 finish | 4:19:20 · 4:18:47 · 4:15:25 | 4:18:46 · 4:19:37 · 4:20:14 |
-| completionist 33 share.2:00 vs reference | 1.01x · 0.97x · 1.02x | 1.03x · 0.92x · 1.03x |
-| completionist 44 finish | 4:14:50 · 4:21:03 · 4:18:11 | 4:18:18 · 4:20:07 · 4:19:56 |
-| completionist 44 share.2:00 vs reference | 1.16x · 1.07x · 0.95x | 1.15x · 1.05x · 1.09x |
+| expert house share.0:30 | 0.305% | 0.301% |
+| expert house share.1:00 | 2.180% | 2.325% |
+| expert 11 share.1:00 | 2.205% | 2.184% |
+| expert 22 share.1:00 | 2.345% | 2.375% |
+| expert 33 share.0:30 | 0.308% | 0.307% |
+| expert 33 share.1:00 | 2.261% | 2.615% |
+| expert 44 share.1:00 | 2.253% | 2.290% |
+| expert house finish | 3:28:38 | 3:27:53 |
+| expert 11 finish | 3:22:58 | 3:29:31 |
+| expert 22 finish | 3:24:58 | 3:25:29 |
+| expert 33 finish | 3:29:15 | 3:22:03 |
+| expert 44 finish | 3:22:17 | 3:24:48 |
+| casual house finish | 6:13:54 | 6:11:25 |
+| casual 11 finish | 6:11:50 | 6:11:49 |
+| casual 22 finish | 6:24:01 | 6:17:08 |
+| casual 33 finish | 6:15:59 | 6:09:04 |
+| casual 44 finish | 6:17:34 | 6:12:58 |
+| cheapest house finish | 4:35:52 | 4:35:18 |
+| cheapest 11 finish | 4:35:25 | 4:34:43 |
+| cheapest 22 finish | 4:38:36 | 4:38:07 |
+| cheapest 33 finish | 4:33:36 | 4:32:46 |
+| cheapest 44 finish | 4:34:23 | 4:33:18 |
+| random house finish | 4:40:18 · 4:34:21 · 4:35:34 | 4:40:18 · 4:34:21 · 4:33:45 |
+| random 11 finish | 4:43:50 · 4:42:02 · 4:39:13 | 4:41:32 · 4:42:02 · 4:39:13 |
+| random 22 finish | 4:40:56 · 4:38:45 · 4:44:01 | 4:40:11 · 4:36:53 · 4:43:25 |
+| random 33 finish | 4:36:15 · 4:36:19 · 4:40:24 | 4:36:15 · 4:35:18 · 4:40:07 |
+| random 44 finish | 4:42:34 · 4:42:50 · 4:31:28 | 4:41:53 · 4:41:57 · 4:31:26 |
+| completionist house finish | 4:20:31 · 4:20:36 · 4:18:23 | 4:20:22 · 4:20:18 · 4:18:27 |
+| completionist 11 finish | 4:16:07 · 4:23:25 · 4:17:29 | 4:14:45 · 4:23:04 · 4:16:48 |
+| completionist 22 finish | 4:23:14 · 4:23:20 · 4:20:20 | 4:22:45 · 4:22:44 · 4:19:43 |
+| completionist 33 finish | 4:18:46 · 4:19:37 · 4:20:14 | 4:18:18 · 4:19:26 · 4:20:12 |
+| completionist 44 finish | 4:18:18 · 4:20:07 · 4:19:56 | 4:17:40 · 4:20:03 · 4:19:56 |

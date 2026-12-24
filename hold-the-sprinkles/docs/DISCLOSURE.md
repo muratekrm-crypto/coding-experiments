@@ -9,9 +9,9 @@ it did not.
   check it.
 - The text, in English and in Turkish: every name, ticket, rule, joke and line of the Handbook.
 - The pictures and the sound. The donut, the diner, the crew, the tools, every texture and light, every sound
-  effect and every bar of music are made by that code while the game runs; there are no downloaded models,
-  textures, music, sounds or icon packs (`tests/content/offline.test.ts`). The page's icon is plain shapes it wrote
-  as an SVG file.
+  effect and every bar of music are made by that code while the game runs (the menus' photographs of tools,
+  machines and finds too, which it takes of its own models); there are no downloaded models, textures, music,
+  sounds or icon packs (`tests/content/offline.test.ts`). The page's icon is plain shapes it wrote as an SVG file.
 - The documents in `docs/`, this one included.
 - The brief the game was built from (`docs/SPEC.md`), too: it was written with the same AI system in an earlier
   session, from research it did into games of this kind. A person started that work and gave the brief to this
@@ -31,8 +31,10 @@ recordings), and answered a few questions, among them how some of the balance ch
 (`docs/DECISIONS.md`, D216, D228 and D237). Every commit after the repository's first one (a one-line README) is
 the AI system's.
 
-**Names.** Every proper name in the game was checked against known games and trademarks, and the ones that came
-too close were renamed (`docs/NAMECHECK.md`).
+**Names.** Every proper name in the game was checked against known games and trademarks, with 55 web searches, not
+by a lawyer (`docs/NAMECHECK.md`). Nothing clashes with the game's own name in either language. Four English plaque
+names came too close and were changed ("Order Up", "Needle in a Haystack", "Snap, Crackle" and "Licensed to
+Glaze"), and three lines that borrowed a slogan or a film's line were rewritten.
 
 **Not yet checked by a person.** No native speaker has read the Turkish yet. No playtest has been sent back yet
 (`docs/PLAYTEST.md`): how it feels in the hand, how it runs on a real graphics card and with a real gamepad, and

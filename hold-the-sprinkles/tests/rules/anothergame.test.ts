@@ -210,7 +210,7 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
   [
     "what a frame hands to its parts and the ants' trails, made once: filled before they are read, and read only as far as they are filled",
     /^renderer\.(glazierPose|momentsFrame|eyeBack)\./,
-    /^renderer\.placed\.(trailPos|trailAt|trailIdx)\.\d+$/,
+    /^renderer\.placed\.(trailPos|trailAt|trailOf|trailIdx)\.\d+$/,
   ],
   ['lists read only as far as they are filled anew', /^renderer\.juice\.(tiles|srcs|near|restId|trail\.(pts|way)|sheens\.(pending|members))\.\d+$/],
   ['a wipe over the glaze: read only while it runs, and set as it starts', /^renderer\.juice\.sheens\.slots\.\d+\./],

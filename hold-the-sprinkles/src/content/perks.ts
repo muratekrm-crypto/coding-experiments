@@ -54,7 +54,7 @@ export const PERKS: readonly PerkDef[] = [
   { id: 'glintRange', price: 8, sets: { glintRange: 30 }, note: 'Uncovered finds glint from 30 m instead of a few metres.' },
   { id: 'rideOnPour', price: 8, needs: ['ride.unlock', 1], sets: { rideOnPour: 1 }, note: 'The Glazier empties its whole hopper at any inlet it drives past, without slowing down.' },
   { id: 'fanBounce', price: 12, needs: ['fan.unlock', 1], sets: { fanBounce: 1 }, note: 'A gust that reaches the frosting edge comes back once.' },
-  { id: 'swarmSplit', price: 12, needs: ['crew.flag', 1], sets: { swarmSplit: 1 }, note: 'The swarm can split: half on the flag, half with you.' },
+  { id: 'swarmSplit', price: 12, needs: ['crew.flag', 1], sets: { swarmSplit: 1 }, note: 'With the flag planted, the swarm works the flag and stays with you as well.' },
   { id: 'botFollow', price: 12, needs: ['crew.bots', 1], sets: { botFollow: 1 }, note: 'Your first busbot, whenever it runs out of work, comes over to the block you are in.' },
   { id: 'colonyMove', price: 7, needs: ['crew.ants', 1], sets: { colonyMove: 1 }, note: 'A colony whose area is done moves itself to the nearest unfinished tiles.' },
   { id: 'postCandy', price: 8, needs: ['crew.posts', 1], sets: { postCandy: 1 }, note: 'Suction posts set off the popping candy inside their circle.' },

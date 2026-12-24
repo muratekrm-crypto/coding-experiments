@@ -10,6 +10,7 @@ import { MILESTONES } from '../../src/content/milestones.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { EN } from '../../src/content/strings/en.ts';
 import { PSEUDO_FILLER, milestoneLineKey, tIn, type Locale } from '../../src/i18n/index.ts';
+import { painting } from './paint.ts';
 
 /** The six window sizes of the screenshot matrix (docs/SPEC.md, verification layer 7). */
 export const MATRIX: readonly (readonly [number, number])[] = [
@@ -25,10 +26,11 @@ export const MATRIX: readonly (readonly [number, number])[] = [
 export const FULLEST = 14;
 
 /** A fresh shift in `lang`, the clock frozen, the text size set, then `stage` run in the page (h is the hooks). */
-export async function staged(page: Page, stage: string, opts: { lang?: Locale; textScale?: number; preset?: string } = {}): Promise<void> {
+export async function staged(page: Page, stage: string, opts: { lang?: Locale; textScale?: number; preset?: string; photos?: boolean } = {}): Promise<void> {
   await page.goto(`./?test=1&fresh&preset=${opts.preset ?? 'test'}`);
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  if (opts.photos) await photograph(page);
   await page.evaluate(
     ({ s, l, ts }) => {
       const h = window.__hts!;
@@ -41,6 +43,28 @@ export async function staged(page: Page, stage: string, opts: { lang?: Locale; t
     { s: stage, l: opts.lang ?? 'en', ts: opts.textScale ?? 100 },
   );
   await settle(page);
+}
+
+/**
+ * Have the menus' photographs taken (those whose ids hold one of `some`; everything without), a frame each as the
+ * clock stands still, until the page has them: in a `?test=1` page the booth waits to be asked. Each is a frame of the
+ * world as well, so a small window takes them soonest. How many were asked for.
+ */
+export async function photograph(page: Page, some?: string[]): Promise<number> {
+  const unpainted = await page.evaluate(() => (window as Window & { __noPaint?: boolean }).__noPaint === true);
+  if (unpainted) await painting(page, true);
+  const asked = await page.evaluate(async (some) => {
+    const h = window.__hts!;
+    h.freeze(true);
+    const n = h.photograph(some);
+    while (h.photos().left > 0) {
+      h.draw();
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    return n;
+  }, some);
+  if (unpainted) await painting(page, false);
+  return asked;
 }
 
 /** Let the page settle: a frame drawn, transitions shown where they were going. */

@@ -19,11 +19,11 @@ import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, GLSL3, G
 import { ZONES } from '../content/zones.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { colonyWorkCell } from '../sim/crew.ts';
-import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStand, tileAt } from '../sim/geom.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStand, tileAt, tileOfCell } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
-import { AntFiles, TRAIL_HALF, TRAIL_START, makeTrailMaterial } from './ants.ts';
+import { AntFiles, COLOURS_IN, TRAIL_HALF, TRAIL_START, makeTrailMaterial } from './ants.ts';
 import { CAST_COLONY, CAST_FLAG, CAST_INLET, CAST_POST, type Casts } from './castmap.ts';
 import { FLAG_TOP, POST_MOUTH, candyCorners, colonyModel, domeGlass, dressCandy, flagModel, inletModel, postModel, streamModel, tubeGlass, whirlModel } from './crewmodel.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
@@ -331,8 +331,9 @@ class Showpiece {
 interface TrailKey {
   u: number;
   v: number;
-  /** The cell the ants are working, or -1. */
+  /** The cell the ants are working, or -1, and the zone it is in: what they carry. */
   cell: number;
+  zone: number;
   gap: number;
   speed: number;
   /**
@@ -376,6 +377,7 @@ export class Placed {
   /** The trails' buffers, made once and written again at each rebuild (the ants' cell moves on many times a second). */
   private readonly trailPos = new Float32Array(TRAIL_VERTS * 3);
   private readonly trailAt = new Float32Array(TRAIL_VERTS * 4);
+  private readonly trailOf = new Float32Array(TRAIL_VERTS * 2);
   private readonly trailIdx = new Uint16Array(TRAIL_VERTS * 3);
   /** What the drawn trails were built from, the first nKeys of them. */
   private readonly keys: TrailKey[] = [];
@@ -398,6 +400,7 @@ export class Placed {
   private readonly carryMesh: Mesh;
   private readonly carryPos: Float32Array;
   private readonly carryTrail: Float32Array;
+  private readonly carryOf: Float32Array;
   /** For tests: boxes being carried, and how high the first of them rides (metres). */
   carried = 0;
   carryLift = 0;
@@ -452,6 +455,7 @@ export class Placed {
     const tg = new BufferGeometry();
     tg.setAttribute('position', new BufferAttribute(this.trailPos, 3).setUsage(DynamicDrawUsage));
     tg.setAttribute('aTrail', new BufferAttribute(this.trailAt, 4).setUsage(DynamicDrawUsage));
+    tg.setAttribute('aPile', new BufferAttribute(this.trailOf, 2).setUsage(DynamicDrawUsage));
     tg.setIndex(new BufferAttribute(this.trailIdx, 1).setUsage(DynamicDrawUsage));
     this.trailMesh = this.fixed(new Mesh(tg, this.trailMat));
     this.trailMesh.renderOrder = 5;
@@ -459,6 +463,7 @@ export class Placed {
     const verts = CARRY_DRAWN * (CARRY_SEGS + 1) * 2;
     this.carryPos = new Float32Array(verts * 3);
     this.carryTrail = new Float32Array(verts * 4);
+    this.carryOf = new Float32Array(verts * 2);
     const carryIdx = new Uint16Array(CARRY_DRAWN * CARRY_SEGS * 6);
     for (let c = 0, o = 0; c < CARRY_DRAWN; c++) {
       for (let k = 0; k < CARRY_SEGS; k++) {
@@ -470,6 +475,7 @@ export class Placed {
     const cg = new BufferGeometry();
     cg.setAttribute('position', new BufferAttribute(this.carryPos, 3).setUsage(DynamicDrawUsage));
     cg.setAttribute('aTrail', new BufferAttribute(this.carryTrail, 4).setUsage(DynamicDrawUsage));
+    cg.setAttribute('aPile', new BufferAttribute(this.carryOf, 2).setUsage(DynamicDrawUsage));
     cg.setIndex(new BufferAttribute(carryIdx, 1));
     this.carryMesh = this.fixed(new Mesh(cg, this.trailMat));
     this.carryMesh.renderOrder = 5;
@@ -581,7 +587,7 @@ export class Placed {
           facing = up * 0.08 * Math.sin(2 * Math.PI * 0.7 * k.t);
           if (this.carried === 0) this.carryLift = lift;
           this.carried++;
-          if (files < CARRY_DRAWN) this.carryFile(files++, k, du, dv, e, f);
+          if (files < CARRY_DRAWN) this.carryFile(files++, k, du, dv, e, f, sim.world.tileZone[tileAt(k.fromU, k.fromV)]);
         }
       }
       // one that is carried moves in every frame, so it goes by itself; the nearest in all its detail
@@ -605,6 +611,7 @@ export class Placed {
       g.setDrawRange(0, files * CARRY_SEGS * 6);
       g.getAttribute('position').needsUpdate = true;
       g.getAttribute('aTrail').needsUpdate = true;
+      g.getAttribute('aPile').needsUpdate = true;
     }
     this.rebuildIn -= dt;
     if (this.trailsChanged(sim) || this.rebuildIn <= 0) this.buildTrails(sim, this.rebuildIn <= 0);
@@ -620,11 +627,11 @@ export class Placed {
         const k = this.keys[i];
         if (k.from < 0) continue;
         if (pass === 0) ants.tally(this.trailPos, this.trailAt, k.from, k.segs);
-        else ants.walk(this.trailPos, this.trailAt, k.from, k.segs);
+        else ants.walk(this.trailPos, this.trailAt, k.from, k.segs, k.zone);
       }
       for (let i = 0; i < files; i++) {
         if (pass === 0) ants.tally(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS);
-        else ants.walk(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS);
+        else ants.walk(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS, this.carryOf[i * (CARRY_SEGS + 1) * 4]);
       }
       if (pass === 0) ants.settle();
     }
@@ -688,14 +695,15 @@ export class Placed {
   /**
    * File `n` of ants behind a carried box: a ribbon one lane wide along the way it came, as long as the
    * way so far (at most CARRY_TAIL), the ants filing back into the box as it sets down. They walk with
-   * the box (still on the ribbon), each with a crumb: they take their work with them.
+   * the box (still on the ribbon), each with a piece of the zone they come from: they take their work with them.
    */
-  private carryFile(n: number, k: { fromU: number; fromV: number; dur: number }, du: number, dv: number, e: number, f: number): void {
+  private carryFile(n: number, k: { fromU: number; fromV: number; dur: number }, du: number, dv: number, e: number, f: number, zone: number): void {
     const ring = ringAt(k.fromV + dv * e);
     const total = Math.hypot(du * ring, dv * R_TUBE) || 1;
     const len = Math.min(CARRY_TAIL, total * e) * (1 - smooth01((f - 0.82) / 0.18));
     const pos = this.carryPos;
     const tr = this.carryTrail;
+    const of = this.carryOf;
     for (let j = 0; j <= CARRY_SEGS; j++) {
       const d = TRAIL_START + (len * j) / CARRY_SEGS;
       const back = Math.max(0, e - d / total);
@@ -717,11 +725,13 @@ export class Placed {
         pos[vi * 3] = _p[0] + cx * o;
         pos[vi * 3 + 1] = _p[1] + cy * o;
         pos[vi * 3 + 2] = _p[2] + cz * o;
-        // one lane, the one that comes home with a crumb (across 0..1), standing still on the ribbon
+        // one lane, the one that comes home with a piece (across 0..1), standing still on the ribbon
         tr[vi * 4] = d;
         tr[vi * 4 + 1] = side;
         tr[vi * 4 + 2] = CARRY_GAP;
         tr[vi * 4 + 3] = 0;
+        of[vi * 2] = zone;
+        of[vi * 2 + 1] = COLOURS_IN[zone];
       }
     }
   }
@@ -759,6 +769,7 @@ export class Placed {
     const speed = this.speed;
     const pos = this.trailPos;
     const trail = this.trailAt;
+    const of = this.trailOf;
     const idx = this.trailIdx;
     let nv = 0;
     let ni = 0;
@@ -769,13 +780,14 @@ export class Placed {
     for (let i = 0; i < cols.length; i++) {
       const c = cols[i];
       const cell = colonyWorkCell(sim, i);
-      const key = this.keys[i] ?? (this.keys[i] = { u: 0, v: 0, cell: -1, gap: 0, speed: 0, from: -1, at: 0, segs: 0, use: 0 });
+      const key = this.keys[i] ?? (this.keys[i] = { u: 0, v: 0, cell: -1, zone: 0, gap: 0, speed: 0, from: -1, at: 0, segs: 0, use: 0 });
       const same = !all && key.from >= 0 && key.u === c.u && key.v === c.v && key.cell === cell && key.gap === gap && key.speed === speed;
       const was = key.from;
       key.from = -1;
       key.u = c.u;
       key.v = c.v;
       key.cell = cell;
+      key.zone = cell < 0 ? 0 : sim.world.tileZone[tileOfCell(cell)];
       key.gap = gap;
       key.speed = speed;
       const carry = this.carries[i];
@@ -837,6 +849,8 @@ export class Placed {
           trail[nv * 4 + 1] = side;
           trail[nv * 4 + 2] = gap;
           trail[nv * 4 + 3] = speed;
+          of[nv * 2] = key.zone;
+          of[nv * 2 + 1] = COLOURS_IN[key.zone];
           nv++;
         }
       }
@@ -846,6 +860,7 @@ export class Placed {
       g.setDrawRange(0, ni);
       this.send(g.getAttribute('position') as BufferAttribute, nv * 3);
       this.send(g.getAttribute('aTrail') as BufferAttribute, nv * 4);
+      this.send(g.getAttribute('aPile') as BufferAttribute, nv * 2);
       this.send(g.getIndex()!, ni);
     }
     this.trailMesh.visible = ni > 0;

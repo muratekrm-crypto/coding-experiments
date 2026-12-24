@@ -100,7 +100,7 @@ describe('the Employee Handbook', () => {
     const b = P('brush');
     expect(view.slice(START.length)).toEqual([
       { kind: 'gap', from: START.length, to: b - 1, text: `Page ${b}: not yet issued` },
-      { kind: 'page', page: b, label: String(b + 1), title: 'The brush', unread: true },
+      { kind: 'page', page: b, label: String(b + 1), title: 'The Pastry Brush', unread: true },
       { kind: 'gap', from: b + 1, to: n - 1, text: `Pages ${b + 2} to ${n}: not yet issued` },
     ]);
     setLocale('tr');
@@ -185,7 +185,7 @@ describe('the Employee Handbook', () => {
     expect(r.get('perf')).toMatchObject({ kbm: 'Backquote', pad: '–' });
     own(sim, { 'fork.unlock': 1 });
     r = rows(DEFAULT_BINDINGS);
-    expect(r.get('fork')).toMatchObject({ label: 'Hold the dowsing fork', kbm: 'F', pad: 'b12' });
+    expect(r.get('fork')).toMatchObject({ label: 'Hold the Dowsing Fork', kbm: 'F', pad: 'b12' });
     // a rebinding shows at once: interact on Q, a second key for it, and walking moved off the stick
     const b: Record<string, readonly string[]> = { ...DEFAULT_BINDINGS, interact: ['key:KeyQ', 'key:KeyR', 'pad:b0'], moveF: ['key:KeyI', 'pad:b12'] };
     r = rows(b);
@@ -198,14 +198,14 @@ describe('the Employee Handbook', () => {
 
   it('names the pages just issued in one hint, one or several, and says where to read them on a gamepad', () => {
     setLocale('en');
-    expect(issuedHint([P('brush')], false)).toEqual({ key: 'hint.hbPage', title: 'The brush', n: 1 });
-    expect(issuedHint([P('brush')], true)).toEqual({ key: 'hint.hbPagePad', title: 'The brush', n: 1 });
+    expect(issuedHint([P('brush')], false)).toEqual({ key: 'hint.hbPage', title: 'The Pastry Brush', n: 1 });
+    expect(issuedHint([P('brush')], true)).toEqual({ key: 'hint.hbPagePad', title: 'The Pastry Brush', n: 1 });
     // the ant colonies come with the time-away page: one hint for both
     expect(issuedHint([P('ants'), P('away')], false)).toEqual({ key: 'hint.hbPages', title: 'Ant colonies, Time away', n: 2 });
     expect(issuedHint([P('ants'), P('away')], true).key).toBe('hint.hbPagesPad');
     expect(t('hint.hbPages', { title: 'Ant colonies, Time away', key: 'H' })).toBe('New pages in the Employee Handbook: Ant colonies, Time away. Press H to read them.');
     // up to three are named; more are counted, so the hint stays one short line
-    expect(issuedHint([P('brush'), P('ants'), P('away')], false)).toEqual({ key: 'hint.hbPages', title: 'The brush, Ant colonies, Time away', n: 3 });
+    expect(issuedHint([P('brush'), P('ants'), P('away')], false)).toEqual({ key: 'hint.hbPages', title: 'The Pastry Brush, Ant colonies, Time away', n: 3 });
     const four = [P('brush'), P('ants'), P('away'), P('scraper')];
     expect(issuedHint(four, false)).toEqual({ key: 'hint.hbMany', title: '', n: 4 });
     expect(issuedHint(four, true).key).toBe('hint.hbManyPad');

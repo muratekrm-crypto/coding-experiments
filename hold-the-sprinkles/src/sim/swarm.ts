@@ -20,8 +20,8 @@
 // works as crew (SRC_FLIES_PARKED), parkRate sprinkles a second per unit of
 // swarm size from the open tiles nearest the flag within flagRange, paid at
 // once; it keeps working while the player is away. Picking the flag up calls
-// the swarm back. With the swarmSplit perk half the swarm stays with the player
-// while the other half works the flag.
+// the swarm back. With the swarmSplit perk it works the flag and stays with the
+// player as well, so that the perk never costs anything (D526).
 //
 // Like all crew it stops at uncertified zones, never takes the last sprinkle
 // and never picks up finds (uncovering one is another matter).
@@ -39,22 +39,21 @@ export function hasSwarm(sim: Sim): boolean {
   return sim.d.fliesUnlocked >= 1;
 }
 
-/** Is the swarm parked on a flag (wholly, or half of it with the swarmSplit perk)? */
+/** Is the swarm parked on a flag (with the swarmSplit perk: there as well as with the player)? */
 export function swarmParked(sim: Sim): boolean {
   return hasSwarm(sim) && sim.s.flag !== null;
 }
 
-/** Share of the swarm's size that follows the player: all of it, none while parked, half while split. */
+/** Share of the swarm's size that follows the player: all of it, or none while parked without the swarmSplit perk. */
 export function followShare(sim: Sim): number {
   if (!hasSwarm(sim)) return 0;
-  if (sim.s.flag === null) return 1;
-  return sim.d.swarmSplit >= 1 ? 0.5 : 0;
+  return sim.s.flag === null || sim.d.swarmSplit > 0 ? 1 : 0;
 }
 
 /** Share of the swarm's size on the flag. */
 export function flagShare(sim: Sim): number {
   if (!swarmParked(sim)) return 0;
-  return sim.d.swarmSplit >= 1 ? 0.5 : 1;
+  return sim.d.swarmSplit > 0 ? sim.d.swarmSplit : 1;
 }
 
 /** Sprinkles a second the parked swarm takes from fresh glaze. */

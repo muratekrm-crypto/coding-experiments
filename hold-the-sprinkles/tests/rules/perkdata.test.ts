@@ -111,7 +111,7 @@ describe('the house rules board', () => {
     const sim = newSim();
     setLocale('en');
     // no stars: on offer but short; a rule whose system is not there says what it comes with
-    expect(perkView(sim, P('swapAnytime'))).toMatchObject({ group: 'open', ok: false, button: 'Not enough stars', on: true });
+    expect(perkView(sim, P('swapAnytime'))).toMatchObject({ group: 'open', ok: false, button: 'Not enough Gold Stars', on: true });
     expect(perkView(sim, P('nightShift'))).toMatchObject({ group: 'locked', ok: false, button: 'Comes with Ant Colony' });
     expect(perkView(sim, P('candyJump'))).toMatchObject({ group: 'locked', ok: false, button: 'Comes with Confetti Row' });
     expect(perkView(sim, P('forkCandy')).button).toBe('Comes with Dowsing Fork');
@@ -141,7 +141,7 @@ describe('the house rules board', () => {
   it('counts the stars free to spend and where every star earned came from', () => {
     const sim = newSim();
     setLocale('en');
-    expect(starLines(sim)).toEqual({ free: '0 to spend', earned: 'No stars yet. Milestones on the counter, finished zones, order tickets and finds pay them.' });
+    expect(starLines(sim)).toEqual({ free: '0 to spend', earned: 'No Gold Stars yet. Milestones on the counter, finished zones, order tickets and finds pay them.' });
     sim.s.starsBy.set([3, 4, 2, 1]);
     expect(starLines(sim)).toEqual({ free: '10 to spend', earned: '10 earned: 3 from milestones, 4 from zones, 2 from tickets, 1 from finds' });
     expect(applyCommand(sim, { t: 'perk', id: 'luckyMug', on: true })).toBe(true);

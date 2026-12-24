@@ -595,6 +595,8 @@ export class GameRenderer {
     this.harmonics = { reflect: this.shared.uRoomShine.value as Float32Array, light: this.shared.uRoomLight.value as Float32Array };
     this.post = new PostFx(this.gl, this.shared, opts.antialias);
     this.tex = new WorldTextures(this.gl);
+    // the toppings' colours, for what the ants carry
+    this.shared.uPalette = { value: this.tex.palette };
     // the straggler glow: where (the tile flags), how strong on the pieces and on the glaze, and its colour
     this.shared.uTileData = { value: this.tex.tileData };
     this.shared.uFieldAt = { value: new Vector4(0, 0, 0, 0) };

@@ -1044,16 +1044,31 @@ the work does not wait for the answer.
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),
   M7-23 (machines, crew, the giant's hands), M7-29 (photographs in the menus), M7-24 (the title, the cold
-  open, the ending) and M7-27 (the effects and the aim marks), the last of them. Now M7-4b (the known issues
-  and the other documents); then M7-14, the final independent review, with its findings fixed; last M7-6,
-  `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16,
+  open, the ending) and M7-27 (the effects and the aim marks), the last of them; then M7-4b (the known
+  issues and the other documents). Now M7-30 (tier 4: the donut from afar shows its sprinkles, and rock
+  candy), and beside it M7-31 (small weak looks) in the main session and the first half of M7-14, the final
+  independent review; then its second half, with the findings of both fixed; last M7-6, `npm ci && npm run
+  verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16,
   M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
   game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
   gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the
   known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
   budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
   and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510), M7-23
-  (D511), M7-29 (D515), M7-24 (D516) and M7-27 (D518 to D524).
+  (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524) and M7-4b (D527).
+- Merged 2026-12-24 at about 09:00 UTC: the known issues and the other documents (M7-4b, tier 2, D527), with
+  small pieces of the main session's. D525: names are written one way everywhere, the screenshot matrix
+  shows the menus with their photographs, three shaders no longer ask for the angle of a middle point, and
+  the unit tests' time limit is five minutes. D526: the house rule for the swarm's flag never costs anything
+  now. D528: the ants carry what lies where they work, the plate's crumbs keep their whole shadows, the
+  gallery's Last Call has a new place, and the strict shader test really has the patterns on. The balance
+  matrix with the new house rule: every gated band met on every seed (157 runs, 2,640 s beside other work).
+  `npm run check` PASS, 11 of 11 steps in 941 s; its first run failed two (the README named a control as it
+  was called before D525, and the test of what one game leaves to the next did not know the ants' new buffer)
+  and passed the other nine. Browser tests before the merge: the menus' (46 passed), the shaders' and the
+  effects' (25), the matrix (23, in 12.1 minutes, 882 pictures), the strict shader test (2). The other half
+  of the whole browser step on M7-27's tree: 130 passed and 1 failed in 24.5 minutes (the offline test,
+  which took the page's own photographs for requests: mended, D525).
 - Merged 2026-12-24 at about 07:30 UTC: M7-27 (tier 3, D518 to D524), the last of the graphics jobs: the
   things that last a moment, and the marks that show where a tool will work. The marks are rims pressed into
   the glaze and stand out on every frosting; wet glaze is deeper in colour where the brush has been; a

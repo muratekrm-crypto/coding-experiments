@@ -15,6 +15,7 @@ import { FINDS } from '../../src/content/finds.ts';
 import { HANDBOOK } from '../../src/content/handbook.ts';
 import { PAGE_PHOTO, fromStart } from '../../src/ui/handbookdata.ts';
 import { PROD_URL, expect, test } from './fixtures.ts';
+import { photograph } from './layoutkit.ts';
 import { ALL_CERTS, own } from './stage.ts';
 
 const OUT = process.env.HTS_PHOTO_SHOTS;
@@ -30,18 +31,6 @@ async function shift(page: Page, preset = 'test'): Promise<void> {
     window.__hts!.overlay('none');
   });
 }
-
-/** Have these taken (their ids hold one of `some`; everything without), a frame each as the clock stands still, until the page has them. */
-const photograph = (page: Page, some?: string[]): Promise<number> =>
-  page.evaluate(async (some) => {
-    const h = window.__hts!;
-    const n = h.photograph(some);
-    while (h.photos().left > 0) {
-      h.draw();
-      await new Promise((r) => setTimeout(r, 5));
-    }
-    return n;
-  }, some);
 
 /** The pictures' own pixels, `side` x `side`, as the page has them. */
 const pixels = (page: Page, ids: readonly string[]): Promise<number[][]> =>

@@ -12,7 +12,7 @@ In the game (`dependencies`):
 
 | Package | Version | Licence | Used for |
 |---|---|---|---|
-| `three` | 0.187.0 | MIT | The 3D scene: three.js's `WebGLRenderer` on WebGL 2, and `mergeVertices` from its examples for the topping models. |
+| `three` | 0.187.0 | MIT | The 3D scene: three.js's `WebGLRenderer` on WebGL 2, and `mergeVertices` from its examples for the topping models. In the dev and test builds only, the copy of fflate (0.8.3, MIT) that comes with those examples, to unpack recorded shifts for the browser tests. |
 | `@fontsource/barlow-condensed` | 5.3.1 | OFL-1.1 | Barlow Condensed, the signage face: numerals and headings. |
 | `@fontsource/atkinson-hyperlegible-next` | 5.3.1 | OFL-1.1 | Atkinson Hyperlegible Next, the body text. |
 | `@fontsource/ibm-plex-mono` | 5.3.2 | OFL-1.1 | IBM Plex Mono, the order tickets and receipts. |

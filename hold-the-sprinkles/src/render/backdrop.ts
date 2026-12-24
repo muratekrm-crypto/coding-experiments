@@ -95,7 +95,7 @@ vec3 fan(vec3 o, vec3 d, vec3 q, vec3 col) {
   if (r > 1.2) return col;
   float soft = ROOM_BLUR * t / FAN_R;
   float next = 1.5707963 * r;                 // from blade to blade, along the round
-  float a = abs(fract((atan(p.y, p.x) - uFanAngle) / 1.5707963 + 0.5) - 0.5) * next;   // ... and from the nearest
+  float a = abs(fract(((r > 1e-6 ? atan(p.y, p.x) : 0.0) - uFanAngle) / 1.5707963 + 0.5) - 0.5) * next;   // ... and from the nearest
   float w = 0.07 + 0.05 * r;                  // half a blade's width, wider at the tip
   float m = max(soft, uFanBlur * 0.5 * next); // half of what it smears over
   float blade = (max(min(a + m, w) - max(a - m, -w), 0.0) + max(a + m - next + w, 0.0)) / (2.0 * m);
@@ -221,16 +221,31 @@ void main() {
     vec3 clay = mix(mix(C_PLATE, C_BAND, band), C_LINE, line * 0.9);
     vec3 plate = clay * (lit * 0.72 + thrown);
     plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
-    // crumbs, where the dough has dropped them
-    vec2 g = floor(pp.xz / 4.0);
-    uint h = hash32((uint(int(g.x) + 512) << 10u) + uint(int(g.y) + 512));
-    vec2 off = pp.xz - (g + 0.25 + 0.5 * vec2(float(h & 255u), float((h >> 8u) & 255u)) / 255.0) * 4.0;
-    float size = 0.2 + 0.75 * float((h >> 16u) & 255u) / 255.0;
-    size *= step(float(h >> 24u) / 255.0, 0.4 * exp(-max(foot, 0.0) / 16.0) + 0.02) * (1.0 - smoothstep(PLATE_FLAT - 12.0, PLATE_FLAT, r));
-    float round1 = length(off);
-    float shows = size > 0.0 ? size * size / (size * size + px * px) : 0.0;
-    plate *= 1.0 - 0.45 * lamp * shows * (1.0 - smoothstep(0.5 * size, 2.0 * size + px, length(off + uKeyDir.xz * size)));
-    plate = mix(plate, C_DOUGH * (lit * 0.8 + thrown) * (1.1 - 0.5 * dot(off, -uKeyDir.xz) / max(size, 0.1)), shows * (1.0 - smoothstep(size - 0.5 * px, size + 0.5 * px, round1)));
+    // Crumbs, where the dough has dropped them, one in a square of 4 m at the most. A crumb's shadow reaches out of its square: the four
+    // squares about the point are looked into, and whether a crumb lies there is asked at its middle, so none is cut.
+    float dim = 1.0;
+    float crumb = 0.0;
+    float tone = 0.0;
+    vec2 corner = floor(pp.xz / 4.0 - 0.5);
+    for (int i = 0; i < 4; i++) {
+      vec2 g = corner + vec2(i & 1, i >> 1);
+      uint h = hash32((uint(int(g.x) + 512) << 10u) + uint(int(g.y) + 512));
+      vec2 at = (g + 0.25 + 0.5 * vec2(float(h & 255u), float((h >> 8u) & 255u)) / 255.0) * 4.0;
+      float from = length(at);
+      float odds = 0.4 * exp(-max(abs(from - R_MAJOR) - R_TUBE, 0.0) / 16.0) + 0.02;
+      if (float(h >> 24u) / 255.0 > odds) continue;
+      float size = (0.2 + 0.75 * float((h >> 16u) & 255u) / 255.0) * (1.0 - smoothstep(PLATE_FLAT - 12.0, PLATE_FLAT, from));
+      if (size < 0.02) continue;
+      vec2 off = pp.xz - at;
+      float shows = size * size / (size * size + px * px);
+      dim *= 1.0 - 0.45 * lamp * shows * (1.0 - smoothstep(0.5 * size, 2.0 * size + px, length(off + uKeyDir.xz * size)));
+      float on = shows * (1.0 - smoothstep(size - 0.5 * px, size + 0.5 * px, length(off)));
+      if (on > crumb) {
+        crumb = on;
+        tone = 1.1 - 0.5 * dot(off, -uKeyDir.xz) / size;
+      }
+    }
+    plate = mix(plate * dim, C_DOUGH * (lit * 0.8 + thrown) * tone, crumb);
     // the room in the ceramic's glaze, where the donut does not stand before it
     vec3 refl = reflect(d, n);
     float fres = 0.04 + 0.96 * pow5(1.0 - max(dot(-d, n), 0.0));

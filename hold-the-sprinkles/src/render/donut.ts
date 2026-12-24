@@ -1441,7 +1441,7 @@ void main() {
     float rl = max(length(rd), 1e-5);
     vec2 rn = rd / rl;
     float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
-    float k = fract(atan(rd.y, rd.x) * uGustReach.z / 1.6);
+    float k = rl > 1e-5 ? fract(atan(rd.y, rd.x) * uGustReach.z / 1.6) : 0.0;
     float dash = smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.55, 0.63, k));
     col = rim(col, rl - uGustReach.z, rn, toLamp, fw * 1.3, uGustReach.w * dash);
   }

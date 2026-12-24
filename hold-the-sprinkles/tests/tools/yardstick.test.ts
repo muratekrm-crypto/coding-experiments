@@ -9,14 +9,18 @@ import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
-import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
+import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import {
   CATALOG_LEVELS,
   COMPLETE_STARS,
+  REPORTED,
   RISE_FALL,
   RISE_MAX,
+  TOOL_NAMES,
   WHOLE_GAME_BANDS,
   bestGapBand,
+  byTheWay,
+  drawnCell,
   finishBand,
   fmtClock,
   fmtHms,
@@ -29,6 +33,7 @@ import {
   removalRisingBand,
   removalRisingTable,
   removalWindows,
+  sameReading,
   steadyBands,
   timeSavers,
   toolOpenings,
@@ -251,6 +256,16 @@ describe('the band limits are the brief\'s', () => {
     return b.pass;
   };
   const withFirst = (key: string, secs: number): RunResult => ({ ...base, firsts: { ...base.firsts, [key]: secs } });
+
+  it('a band that is shown and not gated says why in the report, and only such a band does', () => {
+    expect(steadyBands(base).filter((b) => !b.gate).map((b) => b.id).sort()).toEqual(Object.keys(REPORTED).sort());
+    // every tool has its name in the report's tables
+    expect(TOOL_NAMES.length).toBe(TOOLS.length);
+  });
+
+  it('the plaques no player is written to earn: the report says how many runs came by each all the same (D178)', () => {
+    expect(byTheWay([{ id: 'theHair', runs: 46 }, { id: 'refund', runs: 0 }], 125)).toBe('theHair, which 46 of the 125 runs come by all the same; refund, which no run earns');
+  });
 
   it('the reference run meets every gated band it can measure (the whole-game bands need the bell; none is held open since LG-7)', () => {
     const missed = steadyBands(base)
@@ -886,7 +901,13 @@ describe('the band limits are the brief\'s', () => {
       // a window as fast as the one before is no fall; one sprinkle a second slower is
       expect(pooled([windows([10, 20, 20, 30])])).toBe(true);
       expect(pooled([windows([10, 20, 19, 30])])).toBe(false);
-      expect(removalRisingBand([windows([10, 20, 19, 30])]).value).toBe('10 < 20 < **19** < 30 /s');
+      expect(removalRisingBand([windows([10, 20, 19, 30])]).value).toBe('10 < 20 > **19** < 30 /s');
+      // a missed run is set in bold as a whole and loses its own bold: the sign still shows where it fell
+      expect(drawnCell({ runs: [{ value: '10 < 20 > **19** < 30 /s', pass: false }] })).toBe('**10 < 20 > 19 < 30 /s** (0 of 1)');
+      // and the next report does not call a reading changed for a sign alone (older ones wrote "<" throughout)
+      expect(sameReading('10 < 20 < **19** < 30 /s', '10 < 20 > **19** < 30 /s')).toBe(true);
+      expect(sameReading('10 < 20 > **19** < 30 /s', '10 < 20 > **18** < 30 /s')).toBe(false);
+      expect(sameReading('79.7% (2 of 3)', '79.7% (3 of 3)')).toBe(false);
     });
 
     it('the seeds pooled: the windows that end before the earliest Last Call, a run with none counting to its end', () => {
@@ -916,7 +937,7 @@ describe('the band limits are the brief\'s', () => {
       expect(pooled([a, b, c])).toBe(false);
       // shown as a run's average: the three together over three
       expect(removalWindows([a, b, c]).map((x) => Math.round(x.rate * 3))).toEqual([220, 170]);
-      expect(removalRisingBand([a, b, c]).value).toBe('73 < **57** /s');
+      expect(removalRisingBand([a, b, c]).value).toBe('73 > **57** /s');
     });
 
     it("one seed's fall is no miss when the pool rises; a pooled fall is one", () => {

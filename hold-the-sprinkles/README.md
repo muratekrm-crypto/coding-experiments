@@ -24,17 +24,18 @@ npm run verify    # every verification layer; the gate for a milestone and for d
   open `index.html` from there. It needs no server code and asks for nothing but its own files. Opened straight
   from the disk (`file://`), the game cannot start (browsers refuse the page's module script and styles there), and
   the page says so and what to do instead: `npm run preview` serves `dist/` at http://127.0.0.1:4318/.
-- **Check** (about 11 to 16 minutes here, on four shared cores): type check, lint and both builds; the rules
-  tests (30 seeds for the finds); the content tests; the model players' tests and the steady player's run on the
-  house seed (three draws, with every gated band); the sound bank rendered offline; half an hour of random play;
+- **Check** (12 to 22 minutes here, on four cores shared with other work): type check, lint and both builds; the
+  rules tests (30 seeds for the finds); the content tests; the model players' tests and the steady player's run on
+  the house seed (three draws, with every gated band); the sound bank rendered offline; half an hour of random play;
   and the browser tests tagged `@check` (the first minutes through real input, the same state hash in Node and in
   the browser, the honest picture).
-- **Verify** (about an hour and a half at its last full run, 13 of 13 steps in 5,400 s on 2026-12-19; the browser
-  tests added since make it longer): all of check's layers in full (1,000 find seeds), the whole balance matrix
-  (every model player and policy on five seeds), three shifts of random play to the bell, the budgets in Node and
-  in the browser, and every browser test, among them the first 15 minutes through real input, a whole game to the
-  ending and a Second Helping, the screenshot matrix, the settings and the sound checks. It writes
-  `docs/VERIFY_REPORT.txt`.
+- **Verify** (5 h 13 min at its last full run, on 2026-12-22, 13 of 13 steps; 4 h 45 min of it the browser tests,
+  which take 1 h 18 min since they paint only what they look at): all of check's layers in full (1,000 find seeds),
+  the whole balance matrix (every model player and policy on five seeds), three shifts of random play to the bell,
+  the budgets in Node and in the browser, and every browser test, among them the first 15 minutes through real
+  input, a whole game to the ending and a Second Helping, the screenshot matrix, the settings and the sound checks.
+  It writes `docs/VERIFY_REPORT.txt` and ends with a table of the brief's budgets, each with its limit and what was
+  measured.
 - **Tests.** The dev server and the test build (`npm run build:test`, `dist-test/`) also carry the test hooks
   (`window.__hts`, `src/testhooks/`); the browser tests open the game with `?test=1`, which skips the cold open. The
   release build has none of this. The browser tests run in Playwright 1.63.0's Chromium: where it was built, that
@@ -64,7 +65,7 @@ layout does where the browser tells it. Mouse and gamepad work at the same time.
 | Sprint | Shift | LS |
 | Choose a tool | 1 2 3 4 5 6 | – |
 | Next or previous tool | Wheel↓ / Wheel↑ | RB / LB |
-| Hold the dowsing fork | F | D↑ |
+| Hold the Dowsing Fork | F | D↑ |
 | Call a gust from the fan | G | – |
 | Lane lock: keep this heading | C | X |
 | Keep walking forward | Z | D↓ |
@@ -109,8 +110,9 @@ itself while frames run long. Both can be set by hand.
   others' work in the game. `index.html` is the page. The configuration: `vite.config.ts` (the three builds),
   `vitest.config.ts`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.sim.json`, `.oxlintrc.json`.
 - `tools/`: `balance/` (the balance simulator and its model players), `check.ts`, `verify.ts` and `pipeline.ts`
-  (the two gates), `ledger.ts`, `demo-saves.ts`, `runlog.ts` (a shift file's run log as CSV), `flash.ts` and
-  `png.ts` (the flash tests' frame reading), `make-icons.ts`, `matrix-sheets.ts`.
+  (the two gates), `budgets.ts` (the brief's budgets, and the table verify ends with), `ledger.ts`,
+  `demo-saves.ts`, `runlog.ts` (a shift file's run log as CSV), `flash.ts` and `png.ts` (the flash tests' frame
+  reading), `make-icons.ts`, `matrix-sheets.ts`.
 - `tests/`: `rules/` (the simulation), `content/` (the tables, strings, fonts, credits, the offline rules),
   `tools/` (the model players and bands), `game/` (random play), `sound/`, `budgets/`, `e2e/` (the browser tests;
   `playwright.config.ts`), `fixtures/` (saves and settings from earlier versions), `types/`.
@@ -126,4 +128,4 @@ itself while frames run long. Both can be set by hand.
   - `NAMECHECK.md`: the check of every proper name. `STORE_PAGE_DRAFT.md`: a draft store page.
   - `reviews/`: the independent reviews. `screenshots/`: the gallery of the game's best moments (`gallery/`), the
     screenshot matrix and the pictures of each milestone.
-  - `KNOWN_ISSUES.md`, everything imperfect, unverified or cut, comes with the final documents.
+  - `KNOWN_ISSUES.md`: everything imperfect, unverified or cut, each with its evidence.

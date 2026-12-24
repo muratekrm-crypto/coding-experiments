@@ -3,7 +3,8 @@
 // behind the tool, where the rules send it), or at the player's shoulder when
 // it has had nothing to take for a moment. Parked, it hovers over the tile it
 // is working from its flag, or over the flag itself when there is nothing in
-// reach. With the swarm split, both clouds are drawn, each with its share.
+// reach. With the swarmSplit perk it does both, and two clouds are drawn, thinner
+// each where together they would pass the cap.
 //
 // Decoration driven by the rules: the pieces it takes fly up into it (the
 // renderer's pulls, using `centre`), and how many flies are drawn follows the
@@ -263,7 +264,8 @@ export class SwarmView {
     const total = Math.round(SWARM_CAP * Math.min(1, 0.25 + (0.75 * sim.d.flySwarm) / 1.1));
     const fs = followShare(sim);
     const ps = flagShare(sim);
-    const keep = 1 - this.rest;
+    const all = total * (fs + ps);
+    const keep = (1 - this.rest) * (all > SWARM_CAP ? SWARM_CAP / all : 1);
     const n0 = Math.round(total * fs * keep);
     const n1 = ps > 0 ? Math.min(SWARM_CAP - n0, Math.round(total * ps * keep)) : 0;
     this.drawn[0] = n0;

@@ -8,13 +8,16 @@
 // The renderer's parts are driven as game.ts drives them: every event of the rules handed on after each command
 // and tick, then a display frame.
 
+import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { TOPPINGS } from '../../src/content/toppings.ts';
+import { ZONES } from '../../src/content/zones.ts';
 import type { Effects } from '../../src/render/fx.ts';
 import { Juice } from '../../src/render/juice.ts';
 import { Placed } from '../../src/render/placed.ts';
 import type { Sheens } from '../../src/render/sheen.ts';
 import type { GlossTrail } from '../../src/render/trail.ts';
-import { R_TUBE, ringAt, surfDist, tileAt } from '../../src/sim/geom.ts';
+import { R_TUBE, ringAt, surfDist, surfacePoint, tileAt, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
 import { BTN_POUR, applyCommand, neutralInput, spotRefusal, step, type Command, type PlaceKind, type Sim } from '../../src/sim/index.ts';
 import { aroundPass, eventsOf, goodSpot, newSim, own } from './helpers.ts';
 
@@ -200,13 +203,13 @@ describe("the inlets' own counters", () => {
 });
 
 describe("the ants' trails, of which only those that changed are written again (job M7-10)", () => {
-  /** What is drawn of them: the corners and the triangles within the draw range. */
-  function drawn(placed: Placed): { corners: number[]; ways: number[]; triangles: number[] } {
+  /** What is drawn of them: the corners, what is known at each, and the triangles within the draw range. */
+  function drawn(placed: Placed): { corners: number[]; ways: number[]; piles: number[]; triangles: number[] } {
     const g = placed['trailMesh'].geometry;
     const ni = placed['trailMesh'].visible ? g.drawRange.count : 0;
     const triangles = Array.from(placed['trailIdx'].subarray(0, ni));
     const nv = triangles.reduce((most, i) => Math.max(most, i + 1), 0);
-    return { corners: Array.from(placed['trailPos'].subarray(0, 3 * nv)), ways: Array.from(placed['trailAt'].subarray(0, 4 * nv)), triangles };
+    return { corners: Array.from(placed['trailPos'].subarray(0, 3 * nv)), ways: Array.from(placed['trailAt'].subarray(0, 4 * nv)), piles: Array.from(placed['trailOf'].subarray(0, 2 * nv)), triangles };
   }
 
   it('leaves in the buffers what writing every one of them would, whatever changed: works begun, moved on and left, boxes lifted and set down', () => {
@@ -246,6 +249,37 @@ describe("the ants' trails, of which only those that changed are written again (
     expect(shifted).toBeGreaterThan(50);
     expect(cornersOnly).toBeGreaterThan(5);
   });
+
+  it('have the toppings of the zone the ants work in on them, on the ribbon and on the ants near the eye, whichever zone it is', () => {
+    const sim = newSim();
+    own(sim, { 'paper.cert': 1, 'crew.ants': 1 });
+    expect(applyCommand(sim, { t: 'place', kind: 'colony', ...goodSpot(sim, 'colony') })).toBe(true);
+    const eye = new Vector3();
+    const placed = new Placed({ uCamPos: { value: eye }, uTime: { value: 3 } }, false);
+    const { tilesByZone, zoneTileOffset, zoneTileCount } = sim.world;
+    const c = sim.s.colonies[0];
+    const p = [0, 0, 0];
+    for (let z = 1; z <= ZONES.length; z++) {
+      // the box is stood beside a tile in the middle of the zone, and that tile is what its ants work
+      const tile = tilesByZone[zoneTileOffset[z] + (zoneTileCount[z] >> 1)];
+      c.v = tileCenterV(tile);
+      c.u = tileCenterU(tile) + 2.4 / ringAt(c.v);
+      sim.colonyTarget[0] = tile;
+      surfacePoint(c.u, c.v, 1, p);
+      eye.set(p[0], p[1], p[2]);
+      placed.update(sim, 1 / 60);
+      const colours = TOPPINGS[ZONES[z - 1].topping].variants.length;
+      const { piles } = drawn(placed);
+      expect(piles.length, `zone ${z}: a trail`).toBeGreaterThan(0);
+      for (let i = 0; i < piles.length; i += 2) expect([piles[i], piles[i + 1]]).toEqual([z, colours]);
+      const carried = [placed['ants']['fine'], placed['ants']['plain']].flatMap((f) => Array.from({ length: f.n }, (_, i) => f.ahead[i * 4 + 3])).filter((k) => k >= 0);
+      expect(carried.length, `zone ${z}: ants on their way home`).toBeGreaterThan(12);
+      const kinds = new Set(carried);
+      for (const k of kinds) expect(k >= z * 8 && k < z * 8 + colours, `zone ${z}: ${k}`).toBe(true);
+      // every colour it has, but for one or two that chance leaves out
+      expect(kinds.size, `zone ${z}`).toBeGreaterThanOrEqual(Math.min(colours, 3));
+    }
+  });
 });
 
 describe("a colony's box being carried", () => {
@@ -272,6 +306,8 @@ describe("a colony's box being carried", () => {
     hand();
     placed.update(sim, 1 / 60);
     expect(placed.carried).toBe(1);
+    // the ants that file behind it have pieces of the zone they come from
+    expect(placed['carryOf'][0]).toBe(sim.world.tileZone[tileAt(from.u, from.v)]);
     return { sim, placed, hand, second, from };
   }
 

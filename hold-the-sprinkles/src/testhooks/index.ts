@@ -1215,7 +1215,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     settings(patch) {
       const st = need().parts.settings;
-      for (const [k, v] of Object.entries(patch)) st.set(k as keyof Settings, v as never);
+      for (const [k, v] of Object.entries(patch)) {
+        if (!(k in st.s)) throw new Error(`no such setting: ${k}`);
+        st.set(k as keyof Settings, v as never);
+      }
     },
     preset(id) {
       need().parts.renderer.setPreset(id);

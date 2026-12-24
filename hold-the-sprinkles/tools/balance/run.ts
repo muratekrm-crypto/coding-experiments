@@ -15,7 +15,7 @@
 // pooled at each draw and met when at least two of the three pools meet it.
 // Exit code 1 when a gated band is missed on any seed. Every run goes to the
 // bell (the whole game, M5), cut off at capMin if it has not rung it; the bands
-// that are still reported say why (see docs/BALANCE.md).
+// that are shown and not gated say why (bands.ts REPORTED).
 
 import './unplan.ts';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -29,15 +29,18 @@ import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
 import { machine, record, shown } from '../budgets.ts';
-import { assumptions, tuning } from './assumptions.ts';
+import { assumptions, heldByTests, tuning } from './assumptions.ts';
 import {
   CATALOG_LEVELS,
   DRAWS,
   JUDGED_DRAWS,
+  REPORTED,
   RISE_FALL,
   RISE_MAX,
+  TOOL_NAMES,
   beatGaps,
   bestGapBand,
+  byTheWay,
   drawnCell,
   finishBand,
   finishOnDraws,
@@ -55,6 +58,7 @@ import {
   purchaseGaps,
   removalRisingBand,
   removalRisingTable,
+  sameReading,
   shareAtSec,
   steadyBands,
   type DrawReading,
@@ -449,11 +453,12 @@ async function matrix(): Promise<void> {
   L.push(`- Horizon: **the whole game**. Every run goes to the bell; one that has not rung it is cut off at ${fmtHms(capMin('steady') * 60)} (the reference and the expert), ${fmtHms(capMin('casual') * 60)} (the casual player) or ${fmtHms(capMin('best') * 60)} (the policies of the matrix), past the latest finish its band allows (D158).`);
   const unplanned = (process.env.HTS_UNPLAN ?? '').split(',').filter(Boolean);
   if (unplanned.length) L.push(`- Played with the rows of ${unplanned.join(', ').toUpperCase()} as built (\`HTS_UNPLAN=${unplanned.join(',')}\`): their rules are done and their cards and screens are still being made, so the shipped tables still mark them planned.`);
-  L.push(`- Seeds: ${MATRIX_SEEDS.map(seedName).join(', ')}. Model players: ${MODELS_RUN.join(', ')}. Policies of the matrix: ${MATRIX_POLICIES.join(', ')} (the completionist comes with tickets and finds, M4).`);
+  L.push(`- Seeds: ${MATRIX_SEEDS.map(seedName).join(', ')}. Model players: ${MODELS_RUN.join(', ')}. Policies of the matrix: ${MATRIX_POLICIES.join(', ')}.`);
   L.push(
     `- Two of three (D237): every player whose run depends on its coin (${players.filter((m) => COIN_PLAYERS.has(m)).join(', ')}) plays draws ${DRAWS.join(', ')} of its coin on every seed, and a band judged on one seed's run is met there when at least two of that seed's three runs meet it; a band read on the seeds pooled is pooled at each draw and met when at least two of the three draws' pools meet it. The players that flip no coin (${players.filter((m) => !COIN_PLAYERS.has(m)).join(', ')}) play one run, which is every draw of theirs; a finishing band sets it against each of the reference's three runs.`,
   );
-  L.push(`- Gated bands: ${failed === 0 ? '**all met on every seed**' : `**${failed} missed**`}. Reported bands are shown with their result but do not fail the run yet; the reason is given with each.`);
+  L.push(`- Gated bands: ${failed === 0 ? '**all met on every seed**' : `**${failed} missed**`}. A few rows are shown and fail nothing, marked *(reported)*: the reasons are under the first table.`);
+  L.push('- Times are h:mm:ss, or minutes and seconds with the minutes running on past the hour: 159:39 is 2 h 39 min 39 s.');
   L.push(`- CSV: \`docs/balance/runs.csv\` (one row per run), \`purchases.csv\` (with the reason for each), \`samples.csv\` (one row a minute), \`policies.csv\` (the matrix against the reference), \`summary.csv\`. The previous report is kept as \`docs/balance/BALANCE.previous.md\`.`);
   L.push('- What the model players are taken to be able to do, and what was changed while tuning, are the two sections before the last.', '');
 
@@ -469,11 +474,12 @@ async function matrix(): Promise<void> {
     L.push(`| ${b0.text}${b0.gate ? '' : ' *(reported)*'} | ${cells.map((c) => drawnCell(c)).join(' | ')} | ${result} |`);
   }
   L.push('');
-  L.push('Why some bands are reported but not gated yet:', '');
-  L.push('- Payback is gated (D93, D107, D108) for every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136). Levels whose worth is the player\'s own time (friction, the hookup) are not judged by payback: their card shows the seconds a minute they save, and the band shows how many were bought, how they were chosen and what they saved, for the repricing (D198).');
-  L.push('- A new tool about 1.5 times ahead (D212) is gated on the tools\' rates, the power budget\'s own unit: the new tool\'s work rate as it opens against the tool in use with the levels owned then (the fan, a second source, with the Glazier against the Glazier alone), at least 1.35; and in play it is never behind: what the new tool takes a second at work in its first five minutes against the old tool in the five before, at least 1. The player\'s own removal a second of the shift in those minutes (D36\'s reading) is shown, not gated: they also hold the shopping, the map, the reading pause and the first trips, and on the same donut another throw of the reference\'s coin moves it by a fifth either way.');
-  L.push("- The removal rate's rise is gated on the five seeds pooled at each draw (D228, D237, below): ten-minute windows that end before the earliest Last Call, a window that falls in bold; each seed's own windows are shown in the table above and not gated.");
-  L.push("- The payback medians' rise is gated on the five seeds pooled at each draw (D216, D237, below); each seed's own reading is shown in the table above and not gated.", '');
+  L.push('What is gated, where the brief leaves it open:', '');
+  L.push("- Payback (D93, D107, D108): every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136).");
+  L.push("- A new tool about 1.5 times ahead (D212): on the tools' rates, the power budget's own unit: the new tool's work rate as it opens against the tool in use with the levels owned then (the fan, a second source, with the Glazier against the Glazier alone), at least 1.35; and in play never behind: what the new tool takes a second at work in its first five minutes against the old tool in the five before, at least 1.", '');
+  L.push('Why the rows marked *(reported)* are shown and fail nothing (none is a band that was missed and let through):', '');
+  for (const b of judged[0]) if (!b.gate) L.push(`- ${REPORTED[b.id]}`);
+  L.push('');
 
   // ---- the payback medians' rise: gated on the seeds pooled, each seed's own shown beside it (D216)
   L.push('## Payback by half hour, every seed and the seeds pooled', '');
@@ -568,7 +574,7 @@ async function matrix(): Promise<void> {
   const houseRef = houseShift;
   L.push('## Plaques', '');
   L.push(
-    `Every plaque is earned by at least one run of the matrix by the bell, except the ${PLAQUES_BY_CHOICE.size} that ask for one deliberate act no model player is written to do (${[...PLAQUES_BY_CHOICE].join(', ')}; D178). Read on the matrix at each draw, met when two or three of the draws meet it (D237): ${unearnedAt.map((u, d) => `draw ${d} ${u.length === 0 ? 'met' : `missed (earned by nobody: ${u.join(', ')})`}`).join(', ')}. ${plaquesMet ? '**Met.**' : '**MISSED.**'} The reference earns ${DRAWS.map((d) => plaquesOf(runOf('steady', HOUSE_SEED, d)).n).join(' · ')} of ${PLAQUE_ROWS.length} on the house seed (draws ${DRAWS.join(', ')}).`,
+    `Every plaque is earned by at least one run of the matrix by the bell, except the ${PLAQUES_BY_CHOICE.size} that ask for one deliberate act no model player is written to do, which this band leaves out (D178): ${byTheWay(earners.filter((e) => PLAQUES_BY_CHOICE.has(e.id)), all.length)}. Read on the matrix at each draw, met when two or three of the draws meet it (D237): ${unearnedAt.map((u, d) => `draw ${d} ${u.length === 0 ? 'met' : `missed (earned by nobody: ${u.join(', ')})`}`).join(', ')}. ${plaquesMet ? '**Met.**' : '**MISSED.**'} The reference earns ${DRAWS.map((d) => plaquesOf(runOf('steady', HOUSE_SEED, d)).n).join(' · ')} of ${PLAQUE_ROWS.length} on the house seed (draws ${DRAWS.join(', ')}).`,
     '',
   );
   L.push('| Plaque | Runs that earn it | Players | Earliest | Earned at draws | Reference, house seed (draw 0) |');
@@ -579,6 +585,9 @@ async function matrix(): Promise<void> {
   }
   L.push('');
 
+  // the brief's bands that no player here can put to the test: held by the rules' and the browser's tests
+  L.push(...heldByTests());
+
   const house = houseShift;
   L.push('## Reference player on the house seed (draw 0), minute by minute', '');
   L.push('| Minute | Share | You /s | Crew /s | Income $/min | Earned | Tool | Pouch | Top zone | Inlets | Colonies |');
@@ -588,7 +597,7 @@ async function matrix(): Promise<void> {
     const m = s.t / 60;
     if (m % 5 !== 0 && m > 5) continue;
     const dt = s.t - prev.t;
-    L.push(`| ${m} | ${(((TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES) * 100).toFixed(3)}% | ${((s.removedPlayer - prev.p) / dt).toFixed(1)} | ${((s.removedCrew - prev.c) / dt).toFixed(1)} | ${(((s.earned - prev.e) / 100_000 / dt) * 60).toFixed(2)} | ${usd(s.earned)} | ${['tweezers', 'brush', 'scraper'][s.tool] ?? s.tool} | ${s.pouchCap} | ${s.topZone} | ${s.inlets} | ${s.colonies} |`);
+    L.push(`| ${m} | ${(((TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES) * 100).toFixed(3)}% | ${((s.removedPlayer - prev.p) / dt).toFixed(1)} | ${((s.removedCrew - prev.c) / dt).toFixed(1)} | ${(((s.earned - prev.e) / 100_000 / dt) * 60).toFixed(2)} | ${usd(s.earned)} | ${TOOL_NAMES[s.tool]} | ${s.pouchCap} | ${s.topZone} | ${s.inlets} | ${s.colonies} |`);
     prev = { t: s.t, p: s.removedPlayer, c: s.removedCrew, e: s.earned };
   }
   L.push('');
@@ -598,7 +607,7 @@ async function matrix(): Promise<void> {
 
   const planGaps = BEATS.map((b, i) => b.at - (i ? BEATS[i - 1].at : 0));
   L.push('## Planned beats', '');
-  L.push(`Something new for the reference player, with its target time (src/content/beats.ts: ${BEATS.length} beats; planned gaps ${fmtClock(median(planGaps) * 60)} median, ${fmtClock(Math.max(...planGaps) * 60)} at most). Times are h:mm:ss. The last column is what the house run above (draw 0) measured; a dash means the system is not built yet or lies past the horizon.`, '');
+  L.push(`Something new for the reference player, with its target time (src/content/beats.ts: ${BEATS.length} beats; planned gaps ${fmtClock(median(planGaps) * 60)} median, ${fmtClock(Math.max(...planGaps) * 60)} at most). Times are h:mm:ss. The last column is what the house run above (draw 0) measured; a dash means that run never came to it.`, '');
   L.push('| Target | Beat | Kind | Measured (house) |');
   L.push('|---|---|---|---|');
   for (const b of BEATS) {
@@ -630,7 +639,7 @@ async function matrix(): Promise<void> {
   L.push(...assumptions(), ...tuning());
 
   L.push('## Changes since the previous report', '');
-  const changed = Object.keys(summary).filter((k) => before[k] !== undefined && before[k] !== summary[k]);
+  const changed = Object.keys(summary).filter((k) => before[k] !== undefined && !sameReading(before[k], summary[k]));
   const added = Object.keys(summary).filter((k) => before[k] === undefined);
   if (Object.keys(before).length === 0) L.push('No previous report: this is the first.');
   else if (changed.length === 0 && added.length === 0) L.push('Nothing measured changed.');

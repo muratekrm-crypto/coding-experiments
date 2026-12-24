@@ -12,6 +12,10 @@
 // (no beacon, no post, no socket, no service worker, and no worker but the build's own music-kit worker, which asks for
 // nothing); the export was a download made in the page, from a blob: address of the page's own origin.
 //
+// The menus' photographs (ui/photos.ts) are pictures the page makes itself and shows from blob: addresses of its own
+// origin. The browser reports each as a request, but it is the page's own memory that answers: they are told apart
+// here by that address, and are not among the requests above.
+//
 // Not tagged @check: it takes about three minutes. The static half of the rule, for the source and the production
 // bundle, is tests/content/offline.test.ts, which runs in every check.
 
@@ -341,13 +345,15 @@ test('the production build asks only for its own files, all while it loads, and 
   await page.locator('.overlay-action[data-pause="leave"]').click();
   await expect(page.locator('.title-btn.continue')).toBeVisible({ timeout: 60_000 });
 
-  // what the page asked for, from load to the title again
-  const strange = seen.filter((s) => {
+  // what the page asked for, from load to the title again; the photographs it made itself are no requests
+  const madeHere = (s: Seen): boolean => s.url.startsWith(`blob:${origin}/`) && s.type === 'image' && s.method === 'GET' && !s.body;
+  const asked = seen.filter((s) => !madeHere(s));
+  const strange = asked.filter((s) => {
     const u = new URL(s.url);
     return s.method !== 'GET' || s.body || u.origin !== origin || u.search !== '' || u.hash !== '' || !files.has(u.pathname);
   });
   expect(strange.map((s) => `${s.method} ${s.type} ${s.url}${s.body ? ' (with a body)' : ''}`), 'requests for anything but a file of the build').toEqual([]);
-  expect(seen.filter((s) => s.at === 'after').map((s) => `${s.method} ${s.type} ${s.url}`), 'requests after load').toEqual([]);
+  expect(asked.filter((s) => s.at === 'after').map((s) => `${s.method} ${s.type} ${s.url}`), 'requests after load').toEqual([]);
   expect(seen.filter((s) => s.type === 'document').length, 'one page, loaded once').toBe(1);
   expect(failed).toEqual([]);
   expect(sockets).toEqual([]);
@@ -362,9 +368,9 @@ test('the production build asks only for its own files, all while it loads, and 
   expect(downloads.length).toBe(1);
 
   const byType = new Map<string, number>();
-  for (const s of seen) byType.set(s.type, (byType.get(s.type) ?? 0) + 1);
+  for (const s of asked) byType.set(s.type, (byType.get(s.type) ?? 0) + 1);
   console.log(
-    `offline: ${seen.length} requests, all GETs of the build's own files while it loaded (${[...byType].map(([t, n]) => `${t} ${n}`).join(', ')}); ` +
-      `none after load; workers ${workers.length} (the music kit); download ${downloads[0].slice(0, 48)}…; ${TOTAL - left} sprinkles plucked, ${poured} poured in ${pours} trips to the chute and one purchase in ${played} s of play`,
+    `offline: ${asked.length} requests, all GETs of the build's own files while it loaded (${[...byType].map(([t, n]) => `${t} ${n}`).join(', ')}); ` +
+      `none after load; ${seen.length - asked.length} pictures of the page's own; workers ${workers.length} (the music kit); download ${downloads[0].slice(0, 48)}…; ${TOTAL - left} sprinkles plucked, ${poured} poured in ${pours} trips to the chute and one purchase in ${played} s of play`,
   );
 });

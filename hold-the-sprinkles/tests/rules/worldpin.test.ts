@@ -8,7 +8,7 @@
 // different world is the worst failure there is. This test fails when what a
 // seed makes changes and neither version does, and when a version changes and
 // the world does not. Checked back to the first save (M1, 98984c51): every
-// commit since made the same world for these seeds and eight more (DXXX, M7-9).
+// commit since made the same world for these seeds and eight more (D409, M7-9).
 
 import { describe, expect, it } from 'vitest';
 import { HOUSE_SEED, WORLD_TABLE_VERSION } from '../../src/content/zones.ts';

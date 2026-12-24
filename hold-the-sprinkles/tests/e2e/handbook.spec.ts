@@ -153,7 +153,7 @@ test('a page is issued when its system appears: one hint, a still dot on the bre
   expect(await dotted(page)).toBe(false);
 
   await buyBrush(page);
-  await hintSays(page, 'New page in the Employee Handbook: The brush. Press H to read it.');
+  await hintSays(page, 'New page in the Employee Handbook: The Pastry Brush. Press H to read it.');
   expect((await peek(page)).unread).toEqual(['brush']);
 
   // the break card: its Handbook button carries a dot that does not move
@@ -174,9 +174,9 @@ test('a page is issued when its system appears: one hint, a still dot on the bre
   const v = await peek(page);
   expect(v.page).toBe('brush');
   expect(v.unread).toEqual([]);
-  await expect(page.locator('.hb-sheet .hb-title')).toHaveText('The brush');
+  await expect(page.locator('.hb-sheet .hb-title')).toHaveText('The Pastry Brush');
   await expect(page.locator('.hb-sheet .hb-rule')).toHaveText(/^Rule \d+\. /);
-  await expect(page.locator('.hb-tab.current')).toContainText('The brush');
+  await expect(page.locator('.hb-tab.current')).toContainText('The Pastry Brush');
 
   // down reads on: the brush is the last page issued, so it stays; left goes back a page
   await page.keyboard.press('KeyS');
@@ -215,7 +215,7 @@ test('with a gamepad the hint points to the break card; A opens the handbook the
   await padWake(page);
 
   await buyBrush(page);
-  await hintSays(page, 'New page in the Employee Handbook: The brush. It is on the break card (Menu).');
+  await hintSays(page, 'New page in the Employee Handbook: The Pastry Brush. It is on the break card (Menu).');
 
   // Menu: the break card, the focus on its resume button (job M6-24: the focus starts on the card's first button);
   // down once reaches its Handbook button under it; A presses it

@@ -8497,3 +8497,108 @@ Numbered, newest last. One or two sentences of reasoning each.
     call was added.
   - *Held by* `tests/rules/crewmodels.test.ts` 'takes a topping's own colours, all of its pieces and nothing
     else'.
+- **D525. Names written one way, the matrix with its photographs, and a limit that only ends a hang (M7,
+  main session, 2026-12-24; GLO-001, VER-037, TECH-004; adds to D333, D381, D383, D412, D481 and D515).**
+  - *Names.* The brief: "use these terms consistently in code, UI and docs". A tool and a pass carry a name,
+    with capitals, wherever they are named in full: the Pastry Brush, the Bench Scraper, the Crumb Vac, the
+    Glazier, the Fan Remote, the Dowsing Fork, the Tube Pass. Crew and fittings (ants, busbots, suction
+    posts, flies, the hookup, the pager, the zipline) are plain words in a sentence. Gold Stars are named in
+    full wherever the words just before have not named them. The catalog's headings, the handbook and five
+    lines of each language did otherwise.
+  - *The matrix's menus have their photographs.* In a test page the photo booth waits to be asked (D515), so
+    the matrix showed the Supply Locker with its drawn icons and the handbook with an empty frame. Its pages
+    at the Pass now have all 97 taken first, in a small window, in under a minute a page.
+  - *The unit tests' time limit* is five minutes in place of two. It is there to end a test that hangs. On a
+    machine busy with other work `tests/tools/draws.test.ts` ran past two minutes and failed for that alone
+    (198 s; about 46 s by itself), as it would on a slower computer. How long the game's own work takes is
+    measured by `tests/budgets`, whose limits stand.
+  - *Nothing points nowhere.* The angle of a point that lies exactly in the middle has no defined value
+    (D481). Three shaders asked for it: a candy pop's burst, the fan's reach round the feet and the ceiling
+    fan's hub. They do not now. No fault was ever seen from it.
+  - *A picture the page makes is no request.* `tests/e2e/offline.spec.ts` failed on the menus' photographs
+    (D515): the browser lists an image shown from a `blob:` address among the requests, though it is the
+    page's own memory that answers. The test now tells them apart by that address, on the page's own origin,
+    and holds everything else as before. Not seen until the whole browser step was run again: the test takes
+    three minutes and is not in the check.
+- **D526. The house rule for the swarm's flag no longer costs anything (M7, main session, 2026-12-24;
+  ECO-026, CREW-004; replaces the perk of D151, and what D200 left open).**
+  - *The fault.* "Split swarm" read: with the flag planted, half the swarm works the flag and half stays
+    with you. At the flag flies earn about half of what they earn beside a player at work, so the rule took
+    more than it gave. Job M7-4b measured it: the reference rang later with it than without it in all eight
+    pairs of Second Helpings played, by 2.1 minutes on average. The brief rules out "trap choices that
+    secretly weaken the player".
+  - *What.* With the flag planted, the swarm works the flag and stays with the player as well ("Double
+    shift", "Çift vardiya"). Its id and its stat are still `swarmSplit`; the stat is now the share of the
+    swarm that works the flag, 1. So the rule is never worse than not having it: beside the player the swarm
+    works as if no flag stood, and at the flag, also while the player is away, as if the rule were not held.
+  - *Decided against:* half the swarm at the flag beside a whole one with the player. The reference then
+    rings no sooner than without the rule (0.2 minutes later over the same eight pairs): it would cost
+    nothing and give nothing. And a flag planted before going away would earn half with the rule of what it
+    earns without it.
+  - *Measured* on Second Helpings of the reference (donuts 11, 22, 33 and 44, two pairs of runs each): with
+    the rule it rings sooner than without it in all eight pairs, by 1.5 to 6.5 minutes, 3.8 on average. The
+    sixteen runs of the matrix ring 5.9 minutes sooner than they did under the old rule.
+  - *The balance matrix with it* (2026-12-24): every gated band is met on every seed. The reference's Second
+    Helpings ring 5.5 to 7.7% sooner than its first shifts, where it was 3.3 to 5.5%, and the slowest of
+    them beats the fastest first shift by 9:15 at the least, where it was 2:27. Of the first shifts only
+    those of players who take the rule by then move: the casual player rings up to 6.9 minutes sooner, the
+    cheapest-first, the random and the completionist by up to 2.3.
+  - *Not from this rule:* the fast expert's figures differ from the last report's as well, by up to 7
+    minutes either way and inside every band. That report was a little older than the commit it came with
+    (9de3a1e0), which plays the new figures already: played again by itself on two donuts, the expert comes
+    to the bell on the same tick there and in this build.
+  - *Drawn* as two clouds of flies, together within the cap of 48.
+  - *Held by* `tests/rules/flies.test.ts` 'with the swarmSplit perk, the swarm works the flag and stays with
+    the player as well: never less than without it'.
+- **D527. The balance report gives each row's reason in one place and says what no run measures;
+  `docs/KNOWN_ISSUES.md` lists what is cut, unverified and imperfect, each with its evidence (M7, job M7-4b,
+  2026-12-24; DEL-004, DEL-005, TECH-006, TECH-056).**
+  - *The report.* `docs/BALANCE.md` is written by `tools/balance/run.ts` alone, so stale text was mended in
+    the writer. The reasons for the five rows that are shown and fail nothing stand in one table
+    (`REPORTED`, `tools/balance/bands.ts`), which a test holds against the rows. "Yet" and "not built" are
+    gone, for each is settled (D186, D198, D212, D216, D228). The tuning section ends with the brief's
+    starting values beside today's, read from the game's tables. A new section names the four bands that
+    only tests hold. A window of the removal rate that fell shows it by its sign as well as in bold. The
+    Plaques text says how many runs come by a plaque no player is written to earn (D178).
+  - *No band is weaker.* No limit, gate or way of judging changed.
+  - *Known issues.* Five sections: cut; what only a person can judge; what the build does imperfectly; what
+    the tests could not measure or were not run on; bands met narrowly or by a reading the brief leaves
+    open. A figure stands wherever one was measured. What has been put right is not in it.
+  - *Donuts nobody tuned on.* Twenty (seeds 101 to 120), judged as the matrix judges its five: 11 meet every
+    band their four players are judged by. The reference misses one band on three, the best-payback player
+    waits over four minutes on six, and one group of five misses the removal rate's rise. Nothing was
+    changed for it: prices fitted to these too would leave no donut to look at afresh, and D449 tried 19
+    tables without finding room.
+  - *The looks.* Every weak point that the graphics pass's jobs had reported was staged again on the build
+    with all of them merged, and went into the list only where a picture still showed it
+    (`docs/screenshots/m7/weak/`): fifteen, each with its place. Left out, because it is right now: the
+    marble's and the balloons' outlines, the lines on the Pass's chrome post, zone 7's edge in the morning,
+    the banner's folds, patterns on pieces in flight, a long chain of pops.
+  - *Rejected:* taking the jobs' own lists over. Several points had been mended since, and one was wrong:
+    large text does not enlarge a print in the handbook.
+  - *Rejected:* editing `docs/BALANCE.md` by hand (the next matrix would undo it); a list of what was found
+    and mended (the decisions hold it); widening bands to what the twenty donuts give (the numbers are the
+    brief's).
+- **D528. The ants carry what lies where they work; crumbs keep their shadows; the gallery's Last Call has a
+  patch in front of it again; the shader test has the patterns on (M7, main session, 2026-12-24; CREW-001,
+  DEL-013).**
+  - *The fault.* Every ant on its way home carried a jimmy in one of eight colours, whatever its colony was
+    clearing: at Last Call a rainbow file came off a patch of gold leaf.
+  - *What.* A colony's trail knows the zone of the cell its ants are working (`src/render/placed.ts`), and
+    the ants take their pieces' colours from that zone's row of the palette the painted field is drawn with
+    (`src/render/worldtex.ts`), on the ribbon and as models alike. So the colour-blind palette holds for
+    them too. The ants behind a box that is being carried have pieces of the zone they leave. The piece is
+    still a short rod in every zone: at that size only its colour can be told. The tubes and the domes had
+    taken their zone's colours with D524.
+  - *Held by* `tests/rules/byplace.test.ts` 'have the toppings of the zone the ants work in on them, on the
+    ribbon and on the ants near the eye, whichever zone it is'. Looked at from close by at 2, 3 and 4 hours,
+    with the plain and the colour-blind palette: pieces of the colony's own zone every time.
+  - *The gallery.* Since the late prices were fitted again (D469) nothing was left where its Last Call
+    stood. It stands at another patch of gold leaf now, with a busbot at its edge, and its stage throws when
+    nothing is left close by.
+  - *Crumbs on the plate* had shadows that ended in a straight line, as each crumb was drawn inside a square
+    of its own (4 m) and the shadow reaches past it. A pixel looks at the four squares about it now
+    (`src/render/backdrop.ts`). Every crumb lies where it did.
+  - *A test that tested less than it said.* `tests/e2e/numbers.spec.ts` drew its last scenes with a setting
+    that does not exist (`colourblind` for `colourBlind`), so the patterns were never on in it. They are
+    now, and it finds no fault. `h.settings` throws on a name it does not know.

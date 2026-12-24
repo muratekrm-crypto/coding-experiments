@@ -131,8 +131,8 @@ describe('two of three (D237)', () => {
     const b = judgeOnDraws([[band('s', '79.7%', true)], [band('s', '81.3%', false)], [band('s', '78.0%', true)]])[0];
     expect(drawnCell(b)).toBe('79.7% · **81.3%** · 78.0% (2 of 3)');
     // a reading's own bold (a falling window) is dropped before the missed run is set in bold
-    const w = judgeOnDraws([[band('w', '5 < **4** /s', false)], [band('w', '5 < 6 /s', true)], [band('w', '5 < 6 /s', true)]])[0];
-    expect(drawnCell(w)).toBe('**5 < 4 /s** · 5 < 6 /s · 5 < 6 /s (2 of 3)');
+    const w = judgeOnDraws([[band('w', '5 > **4** /s', false)], [band('w', '5 < 6 /s', true)], [band('w', '5 < 6 /s', true)]])[0];
+    expect(drawnCell(w)).toBe('**5 > 4 /s** · 5 < 6 /s · 5 < 6 /s (2 of 3)');
     expect(drawnCell(b, (v) => `${v} (missed)`)).toBe('79.7% · 81.3% (missed) · 78.0% (2 of 3)');
   });
 });

@@ -23,12 +23,12 @@ Later modes come late in a shift: `npm run demo:saves` writes shift files at 30 
 zipline), Last Call (the Glazier and the fan) and the last sprinkle; open one with a time card's Import on the title
 screen (Time cards), in an empty slot or one you can spare.
 
-**Also, if you can.** With a real gamepad: the browser starts sound only at a key press or a click; does the
-title screen say so, and does the sound start after one? (Untested on a real pad.) After a menu closes, or the
-window comes back from the background: does the view jump, or the input lag or reverse for a moment? (Not yet
-checked.) From the Glazier's seat: is calling a gust from the fan effortless? By ear: the room's hum, the crew's
-sound and Podcast mode's levels, chosen but not yet heard by a person. At your screen size and Text size 100%: is
-every text easy to read?
+**Also, if you can.** With a real gamepad: the browser starts sound only at a key press or a click; does the title
+screen say so, and does the sound start after one? (Untested on a real pad.) After a menu closes, or the window
+comes back from the background: does the view jump, or the input lag or reverse for a moment? (The tests find no
+input lost, stuck or reversed there, in Chromium alone, and cannot feel a lag.) From the Glazier's seat: is calling
+a gust from the fan effortless? By ear: the room's hum, the crew's sound and Podcast mode's levels, chosen but not
+yet heard by a person. At your screen size and Text size 100%: is every text easy to read?
 
 **The performance overlay.** Press the key left of 1 (backquote on a US keyboard; the Handbook's Controls page
 names it on yours), or turn on Settings › Graphics › Performance overlay (a gamepad has no button for it). Over the
