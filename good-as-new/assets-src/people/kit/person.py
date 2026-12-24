@@ -35,14 +35,16 @@ THREADS_GONE = 0.02                                               # how far a co
 class Person:
     """`name` is put before the names of the nodes when several people share a pack and its bones."""
 
-    def __init__(self, pack: Pack, body: Body, face: Face, hands=None, skeleton=None, name='', seed=1, hand_tris=780, face_tris=2700, mouth_tris=340, angles=AT_REST, right=None, left=None):
-        """`hands` is a `limbs.Build`; `right` and `left` are what `Limb.shape` is told about each: colours, or
+    def __init__(self, pack: Pack, body: Body, face: Face, hands=None, skeleton=None, name='', seed=1, hand_tris=780, face_tris=2700, mouth_tris=340, angles=AT_REST, right=None, left=None, made=Head):
+        """`made` is the class of the head: `Near` (near.py) for whom one talks to. `hands` is a `limbs.Build`; `right` and `left` are what `Limb.shape` is told about each: colours, or
         something in the hand that has to fit it."""
         self.pack, self.name = pack, name
         self.frame, self.rng = Frame(body), np.random.default_rng(seed)
-        self.head = Head(face, self.frame.head_from(self.frame.nape), face_tris, mouth_tris)
+        self.head = made(face, self.frame.head_from(self.frame.nape), face_tris, mouth_tris)
         self.limbs = {s: Limb(self.frame, s, hands, angles) for s in SIDES} if hands is not None else {}
         self.bones = skeleton or self.frame.skeleton(self.head.eyes, self.limbs)
+        if skeleton is None and hasattr(self.head, 'bones'):
+            self.head.bones(self.bones, self.frame)
         self.hand_tris, self.of_hand = hand_tris, {'r': right or {}, 'l': left or {}}
         self.nodes, self.mouths = [], []
         self.neck = self._grained(_into_the_collar(self.head.weigh(self.head.skin()), self.head))
@@ -64,6 +66,11 @@ class Person:
         """A piece of clothing with everything that is sewn onto it. Gives the clothing back, for `Cloth` and `under`."""
         self.add(name, join([shape, *trims]) if trims else shape, **how)
         return shape
+
+    def sometimes(self, *names: str) -> None:
+        """Things that come and go: a hat is held or worn, a jacket belongs to autumn. The rest is shaded as without them."""
+        for node in self.nodes:
+            node.sometimes = node.name.removeprefix(self.name) in names
 
     def on_head(self, name: str, shape: Shape, **how) -> None:
         """Anything made in the head's own centimetres."""
@@ -88,7 +95,8 @@ class Person:
         # The more triangles somebody has whom one talks to, the smaller the share that is left across the room.
         fewer = lambda tris, usual, *shares: tuple(share * min(1, usual / tris) for share in shares)
         self.add('head', self.frame.in_head(self.neck), lods=fewer(self.head.tris, 2700, *LODS), eyes=[round(float(x), 5) for x in at],
-                 ball=round(f.eye * self.frame.body.head * CM, 5), red=f.red, flush=f.flush, beard=f.shade is not None)
+                 ball=round(f.eye * self.frame.body.head * CM, 5), red=f.red, flush=f.flush, beard=f.shade is not None,
+                 **({'stain': list(self.head.stain)} if getattr(self.head, 'stain', None) else {}))
         for i, s in enumerate(SIDES):
             self.add(f'eye.{s}', hold(self.frame.in_head(self.head.eyeball(s)), **{f'eye_{s}': 1.0}), touch=0.5)
             upper, lower = (softened(one, f.age) for one in self.head.lids(s))
@@ -193,7 +201,7 @@ def finish(pack: Pack, people: list[Person], company=None) -> None:
         if company is not None:
             return company(node)
         person = next(p for p in people if node in p.nodes)
-        return [n for n in person.nodes if n not in mouths or n is person.mouths[0]]
+        return [n for n in person.nodes if (n not in mouths or n is person.mouths[0]) and not getattr(n, 'sometimes', False)]
 
     def bake() -> None:
         f = pack._finish

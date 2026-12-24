@@ -51,6 +51,7 @@ export function sharedUniforms(book: Book) {
     uSunMap4: { value: new Vector4(0.01, 1, 1, 0) },
     uSunMap: texture(),
     uSunNear: texture(),
+    uSunWide: texture(),
 
     uLampAt: { value: new Vector3() },
     uLampTo: { value: new Vector3(0, -1, 0) },

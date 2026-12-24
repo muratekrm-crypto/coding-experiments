@@ -34,7 +34,7 @@ async function shop() {
   const rest = parts(body!, names);
   const car = [bonnet, rest, panes, parts(bay!, bay!.pack.nodes.map(({ name }) => name))];
   const materials = new Proxy({}, { get: () => () => material }) as Materials;
-  const sabri = new Models(materials, book).of(await pack('sabri_first')).make();
+  const sabri = new Models(materials, book).of(await pack('sabri_sits')).make();
   sabri.position.set(...SABRI.at);
   sabri.rotation.y = (SABRI.turn * Math.PI) / 180;
   sabri.pose('calm');

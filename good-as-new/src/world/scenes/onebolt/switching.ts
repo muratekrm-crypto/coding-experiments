@@ -11,8 +11,8 @@ import { WINDOW } from './places.ts';
 
 /** Out of the dashboard, towards whoever sits there. */
 const OUT = new Vector3(0, 0.06, 1).normalize();
-/** The way the back of a hand faces whose fingers point into the dashboard. */
-const BACK = new Vector3(0.15, 0.42, 0.9).normalize();
+/** The way the back of a hand faces whose fingers point into the dashboard. At the knob it keeps clear of the rim of the wheel. */
+const BACK: Readonly<Record<Switch, Vector3>> = { key: new Vector3(0.15, 0.42, 0.9).normalize(), lights: new Vector3(-0.4, 0.42, 0.8).normalize() };
 /** What a wrist does of the turn of a key. The rest is done by the fingers. */
 const WRIST = 0.55;
 /** Seconds: until nobody waits any longer for the hand to be there, between closing the fingers and turning, and for as long as it stays afterwards. */
@@ -52,7 +52,7 @@ export class Switching implements Act {
     const { at, turned } = this.#cab.held(this.#name);
     const phase = this.#phase;
     arm.puts({
-      where: this.#name, at, part: PINCH, back: turnedBy(BACK, OUT, -turned * WRIST), hold: STRAP, closed: phase === 'comes' ? 0.1 : 1,
+      where: this.#name, at, part: PINCH, back: turnedBy(BACK[this.#name], OUT, -turned * WRIST), hold: STRAP, closed: phase === 'comes' ? 0.1 : 1,
       clear: OUT.clone().multiplyScalar(0.05), elbow: -40,
     });
     if (phase === 'comes') {

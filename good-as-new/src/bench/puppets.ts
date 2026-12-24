@@ -6,7 +6,8 @@
  *     node tools/shot.mjs --page bench/puppets.html --cam side --send '{"act":"walk","who":"hayri"}' --strip 12 --sheet
  *     node tools/shot.mjs --page bench/puppets.html --query set=corner --cam portrait --send '{"row":["hayri"]}'
  *
- * `send` takes: `row` (names, `stranger:7` is a stranger with that seed, `gap` metres), `black`,
+ * `send` takes: `row` (names, `stranger:7` is a stranger with that seed, `hayri+hat.worn+notebook` wears just these
+ * of the things that are not always there; `gap` metres), `at` (x and z on the floor), `yaw`, `feels` (a feeling for each of the row), `grime`, `black`,
  * `feel`, `pose`, `act` (walk, turn, sit, around) with `who`, `look` ([x, y, z], or "camera"), `yaw`
  * for everybody, `smooth`, `detail`, `pass` (seconds that go by unseen), `gait` (numbers to try).
  *
@@ -21,6 +22,8 @@ import { counters, screenHit } from '../test/three.ts';
 import { furred } from '../world/looks/motion/fibres.ts';
 import { EXPRESSIONS } from '../world/people/face.ts';
 import type { Feeling } from '../world/people/face.ts';
+import { wearing } from '../content/people/looks.ts';
+import type { Extra } from '../content/people/looks.ts';
 import { FIRSTS } from '../world/people/puppet-firsts.ts';
 import type { First } from '../world/people/puppet-firsts.ts';
 import { stranger } from '../world/people/puppet-stranger.ts';
@@ -42,7 +45,7 @@ import { all, block, wobble } from '../world/corner/shape.ts';
 const CAMERAS: Record<string, FreeCam> = {
   row: { p: [0, 1.25, -8.2], t: [0, 0.86, 0], fov: 24 },
   far: { p: [0, 1.6, -20], t: [0, 0.9, 0], fov: 12 },
-  back: { p: [0, 1.25, 8.2], t: [0, 0.86, 0], fov: 24 },
+  back: { p: [0, 1.25, 6.6], t: [0, 0.86, 0], fov: 30 },
   side: { p: [5.2, 1.0, 0], t: [0, 0.82, 0], fov: 26 },
   one: { p: [1.1, 1.3, -3.4], t: [0, 0.88, 0], fov: 32 },
   face: { p: [0.22, 1.5, -1.05], t: [0, 1.45, 0], fov: 32 },
@@ -69,8 +72,11 @@ interface Wish {
   row?: string[];
   gap?: number;
   yaw?: number;
+  at?: [x: number, z: number];
   black?: boolean;
   feel?: Feeling;
+  feels?: string[];
+  grime?: PuppetOptions['grime'];
   pose?: PoseName | Partial<Record<PoseName, number>>;
   act?: 'walk' | 'turn' | 'sit' | 'seated' | 'stand' | 'around' | 'talk';
   who?: string;
@@ -131,12 +137,13 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
 
   const born = async (name: string, more: PuppetOptions): Promise<Puppet> => {
     // `stranger:7`, or `stranger:7:winter`
-    const [who, seed, season] = name.split(':') as [string, string | undefined, Season | undefined];
+    const [plain, ...extras] = name.split('+') as [string, ...Extra[]];
+    const [who, seed, season] = plain.split(':') as [string, string | undefined, Season | undefined];
     const { pack, ...options }: First = who === 'stranger' ? stranger(Number(seed), season === undefined ? {} : { season })
       : (FIRSTS as Readonly<Record<string, First>>)[known(Object.keys(FIRSTS), 'person', who)] as First;
     const mould = await models.load(pack);
     const gait = { ...options.gait, ...more.gait };
-    return new Puppet(mould, { ...options, ...more, gait, fuzz: furred });
+    return new Puppet(mould, { ...options, ...(extras.length > 0 && { wears: wearing(...extras) }), ...more, gait, fuzz: furred });
   };
   const paint = () => {
     for (const person of people.values()) {
@@ -229,13 +236,14 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     stage.blink();
   };
 
-  const send = async ({ row: names, gap = 0.95, black: on, feel, pose, act: what, who, look, yaw, smooth, detail, pass, gait }: Wish): Promise<void> => {
-    if (names !== undefined) await row(names, gap, gait === undefined ? {} : { gait });
+  const send = async ({ row: names, gap = 0.95, black: on, feel, pose, act: what, who, look, yaw, smooth, detail, pass, gait, feels, grime, at }: Wish): Promise<void> => {
+    if (names !== undefined) await row(names, gap, { ...(gait && { gait }), ...(grime && { grime }) });
     if (on !== undefined) dark = on;
     if (look !== undefined) follow = look === 'camera';
     const chosen = [...people].filter(([key]) => who === undefined || key.endsWith(`:${who}`));
+    feels?.forEach((name, i) => [...people.values()][i]?.feel(known(Object.keys(EXPRESSIONS) as Feeling[], 'expression', name)));
     for (const [key, person] of chosen) {
-      if (yaw !== undefined) person.place(person.moves.root.clone(), yaw);
+      if (yaw !== undefined || at !== undefined) person.place(at === undefined ? person.moves.root.clone() : new Vector3(at[0], 0, at[1]), yaw ?? person.moves.yaw);
       if (feel !== undefined) person.feel(known(Object.keys(EXPRESSIONS) as Feeling[], 'expression', feel));
       if (typeof pose === 'string') person.pose(known(Object.keys(POSES) as PoseName[], 'pose', pose));
       else if (pose !== undefined) person.blend(pose);

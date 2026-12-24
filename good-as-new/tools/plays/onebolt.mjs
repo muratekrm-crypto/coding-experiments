@@ -37,7 +37,7 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   const choose = async (words) => {
     // It may still be on its way.
     await step(0.8);
-    const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox();
+    const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox({ timeout: 20_000 });
     expect(box !== null, `there is "${words}" to choose`);
     await click([box.x + box.width / 2, box.y + box.height / 2]);
   };
@@ -286,6 +286,11 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   now = await state();
   expect(now.parting === 'quiet', `not a sound: ${now.parting}`);
   await shot('13-gone');
+  // Nobody has to choose before it is clear how it goes.
+  for (let t = 0; (await page.locator('.farewell .menu').count()) === 0; t += 0.25) {
+    expect(t < 40, 'and then one may choose');
+    await step(0.25);
+  }
   await choose('The next one');
   await uncovered();
   await step(1.5);

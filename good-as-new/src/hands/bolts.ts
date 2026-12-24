@@ -7,7 +7,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { BoltPart, Spot } from './bay.ts';
 import { Loose, ballsOf } from './dish.ts';
 import type { Dish } from './dish.ts';
-import { GONE, GRAVITY, HAND, SPIN, TURN } from './feel.ts';
+import { GONE, GRAVITY, HAND, LAST, SPIN, TURN } from './feel.ts';
 import { Wobble, clamp, soft } from './ease.ts';
 import { Thread } from './thread.ts';
 
@@ -29,6 +29,8 @@ export class Bolt {
   readonly #twitch = new Wobble();
   /** From 0 to 1: how crooked it hangs in a thread that has gone. */
   readonly #hangs = new Wobble();
+  /** From 0 to 1: how far it has run out on its last threads. */
+  #last = 0;
   /** The dish has heard it once. */
   rang = false;
   #time = 0;
@@ -80,12 +82,22 @@ export class Bolt {
     return (0.0066 * this.spot.size) / 13 + 0.0004;
   }
 
+  /** Metres it stands off what it holds because it is on its last threads. */
+  get #stands(): number {
+    return this.in || this.where === 'rising' ? LAST.out * this.#last : 0;
+  }
+
+  /** Only on its last threads by now: the next pull takes it off. */
+  get hangs(): boolean {
+    return this.where === 'hole' && !this.thread.stripped && this.thread.turn > 0 && this.thread.turn <= TURN.hangs;
+  }
+
   /** Middle of the ring when the spanner sits on it, `drawn` metres out. */
   ring(drawn: number, into = new Vector3()): Vector3 {
     const { hole, head } = this.part;
     hole.updateWorldMatrix(true, false);
     // The ring is thicker than most heads.
-    return into.set(0, Math.max(head / 2, this.#thick) + drawn, 0).applyMatrix4(hole.matrixWorld);
+    return into.set(0, Math.max(head / 2, this.#thick) + Math.max(drawn, this.#stands), 0).applyMatrix4(hole.matrixWorld);
   }
 
   rise(seconds: number): void {
@@ -159,6 +171,7 @@ export class Bolt {
     this.#grab.left = 0;
     [this.#hangs.value, this.#hangs.velocity] = [stripped ? 1 : 0, 0];
     this.where = turn > 0 ? 'hole' : 'loose';
+    this.#last = this.hangs ? 1 : 0;
     if (turn > 0) return;
     loose.put(at, new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2));
     loose.velocity.set(0, 0, 0);
@@ -230,10 +243,14 @@ export class Bolt {
     const twitch = this.#twitch.step(dt, this.gives, 11, 0.2) * (Math.PI / 180);
     const gone = this.where === 'hole' && this.thread.stripped;
     const hangs = this.#hangs.step(dt, gone ? 1 : 0, 5, 0.45);
+    // On its way out it goes on from there. In between it has turned by halves, which nobody sees on six sides.
+    if (this.where !== 'rising') this.#last = clamp(this.#last + (this.hangs ? dt : -dt) / LAST.long, 0, 1);
+    else if (this.drawn >= this.#stands) this.#last = 0;
     this.part.curl.visible = gone;
     this.part.curl.scale.setScalar(clamp(hangs, 0.01, 1));
-    const turned = new Quaternion().setFromAxisAngle(UP, this.angle + twitch).premultiply(new Quaternion().slerp(this.part.crooked, hangs));
-    new Matrix4().compose(new Vector3(0, this.drawn + GONE.out * hangs, 0), turned, one)
+    const turned = new Quaternion().setFromAxisAngle(UP, this.angle + twitch + this.#last * LAST.turns * Math.PI * 2)
+      .premultiply(new Quaternion().slerp(this.part.crooked, Math.max(hangs, this.#last * LAST.crooked)));
+    new Matrix4().compose(new Vector3(0, Math.max(this.drawn, this.#stands) + GONE.out * hangs, 0), turned, one)
       .premultiply(hole.matrixWorld).decompose(object.position, object.quaternion, new Vector3());
     if (this.where === 'entering') this.#arrive(dt);
   }

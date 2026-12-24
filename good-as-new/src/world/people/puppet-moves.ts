@@ -35,6 +35,10 @@ export interface Gait {
   roll: number;
   /** How far the feet are apart while walking, as a share of how they stand. */
   wide: number;
+  /** How far apart they are when he stands, 1 as he was made; and how much one leg is let go meanwhile: 0 is attention,
+   * 1 anybody, and below zero that foot is before him and not behind. */
+  stand: number;
+  loose: number;
   /** One leg is slower than the other, 0 to 0.3. */
   limp: number;
   /** Poses to sit down; to get up it is a little less. */
@@ -42,7 +46,7 @@ export interface Gait {
 }
 
 export const GAIT: Gait = {
-  step: 0.72, poses: 6, sway: 2.2, bob: 1.4, twist: 5, swing: 22, lean: 2.5, stoop: 0, turnout: 0, lift: 4, roll: 1, wide: 0.55, limp: 0, sit: 15,
+  step: 0.72, poses: 6, sway: 2.2, bob: 1.4, twist: 5, swing: 22, lean: 2.5, stoop: 0, turnout: 0, lift: 4, roll: 1, wide: 0.55, stand: 1, loose: 1, limp: 0, sit: 15,
 };
 
 /** Measures of the body that the movement needs. Metres. */
@@ -351,10 +355,13 @@ export class Moves {
     return at.clone().setY(0).add(ahead(yaw, this.#size.thigh * 0.93));
   }
 
-  #stance(at: Vector3, yaw: number, side: Side, wide = 1): Plant {
-    // Nobody stands to attention: the leg that has nothing to carry goes its own way.
-    const lazy = wide === 1 && side === this.#free ? 0.01 : 0;
-    const p = at.clone().add(flat(yaw, way(side) * (this.#size.half * wide + lazy * 2), lazy * 5));
+  #stance(at: Vector3, yaw: number, side: Side, wide?: number): Plant {
+    // Hardly anybody stands to attention: the leg that has nothing to carry goes its own way.
+    // Who lets it go far does it with both, half each way: the middle of him is still where he was sent.
+    const { loose } = this.gait;
+    const shared = Math.abs(loose) > 1 ? loose / 2 : 0;
+    const lazy = wide === undefined ? 0.01 * (side === this.#free ? loose - shared : -shared) : 0;
+    const p = at.clone().add(flat(yaw, way(side) * (this.#size.half * (wide ?? this.gait.stand) + Math.abs(lazy) * 2), lazy * 5));
     p.y = this.#ground(p.x, p.z);
     return { at: p, yaw: yaw - way(side) * this.gait.turnout };
   }
@@ -563,11 +570,12 @@ export class Moves {
     this.yaw = yaw;
     const { on } = this.#rest;
     const stand = still * (1 - this.seated);
-    side += on * 0.028 * stand;
-    let roll = -on * 4.4 * stand;                                          // the hip of the free leg hangs
+    const eased = on * Math.min(1.35, Math.abs(this.gait.loose));
+    side += eased * 0.028 * stand;
+    let roll = -eased * 4.4 * stand;                                          // the hip of the free leg hangs
     if (step !== null) roll = -Math.sign(side) * Math.abs(Math.sin(Math.PI * step.t)) * gait.sway * 1.15 * Math.max(step.long, 0.3);
     this.hips.copy(middle).add(flat(yaw, side, 0));
-    this.hips.y = middle.y + hip - 0.002 - 0.003 * this.drive - bob - Math.abs(on) * 0.006 * stand;
+    this.hips.y = middle.y + hip - 0.002 - 0.003 * this.drive - bob - Math.abs(eased) * 0.006 * stand;
     const pelvis = this.#turned * gait.twist;
 
     let bow = lean + gait.stoop;

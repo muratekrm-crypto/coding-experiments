@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Many poses and views of puppets on one sheet, in one turn at the machine's render slots:
 
-    python assets-src/people/kit/sheet.py out.png hayri_first --poses rest,walk,sit --view 25,6 --view 150,6
-    python assets-src/people/kit/sheet.py out.png hayri_first,fikret_first --to 0,1.4,0 --view 20,4,0.3 --only 'head,mouth.closed'
+    python assets-src/people/kit/sheet.py out.png hayri --poses rest,walk,sit --view 25,6 --view 150,6
+    python assets-src/people/kit/sheet.py out.png hayri,fikret --to 0,1.4,0 --view 20,4,0.3 --only 'head,mouth.closed'
 
 `preview.py` does one pose at a time, and waits for a slot each time.
 """

@@ -112,6 +112,9 @@ export class Limb {
     this.show(false, new Matrix4());
   }
 
+  /** Where head and shoulders have gone, in metres from where they lean in. */
+  readonly aside = new Vector3();
+
   /** Whether there is anything to be seen of it, and by how much all of it is moved as one. */
   show(shown: boolean, moved: Matrix4): void {
     this.#drawn.matrix.copy(moved);
@@ -235,7 +238,7 @@ export class Limb {
     const roll = this.#roll.step(dt, to.bare ? this.#roll.value : nearest(to.roll, this.#roll.value), 3.1 / quick, 0.95);
     const shoulder = SHOULDER.clone();
     (['x', 'y', 'z'] as const).forEach((axis, i) => { shoulder[axis] += this.#lean[i]!.step(dt, to.lean[axis], 3, 0.95); });
-    if (after !== undefined) shoulder.add(this.mirror(after.clone(), true).setLength(after.length()));
+    for (const way of [after, this.aside]) if (way !== undefined && way.lengthSq() > 0) shoulder.add(this.mirror(way.clone(), true).setLength(way.length()));
     const down = elbowTo(this.#elbow.step(dt, to.elbow, 3, 0.95));
     const [own, turned] = [carried.at.clone(), this.turned];
     this.#across(own, turned);

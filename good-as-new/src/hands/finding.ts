@@ -18,6 +18,7 @@ export class Finding implements Job {
   readonly #work: Work;
   readonly #bolts: readonly Bolt[];
   readonly #shy: (bolt: Bolt) => boolean;
+  readonly #sees: (bolt: Bolt) => void;
   #nth = 0;
   /** Seconds on the way to this one, and seconds a finger has been on it. */
   #goes = 0;
@@ -25,11 +26,9 @@ export class Finding implements Job {
   /** How the arm gets there past everything else. */
   #reach: Reach | null = null;
 
-  /** `shy` says which ones nobody touches as things are: beside a belt that runs a finger only points. */
-  constructor(work: Work, bolts: readonly Bolt[], shy: (bolt: Bolt) => boolean = () => false) {
-    this.#work = work;
-    this.#bolts = bolts;
-    this.#shy = shy;
+  /** `shy` says which ones nobody touches as things are: beside a belt that runs a finger only points. `sees` is told where it goes. */
+  constructor(work: Work, bolts: readonly Bolt[], { shy = () => false, sees = () => {} }: { shy?: (bolt: Bolt) => boolean; sees?: (bolt: Bolt) => void } = {}) {
+    [this.#work, this.#bolts, this.#shy, this.#sees] = [work, bolts, shy, sees];
   }
 
   leave(): void {
@@ -48,6 +47,7 @@ export class Finding implements Job {
     const bolt = this.#bolts[this.#nth];
     // It may have come out meanwhile.
     if (bolt === undefined || !bolt.in) return false;
+    this.#sees(bolt);
     const work = this.#work;
     const { size, seized, id } = bolt.spot;
     const { head, wide } = bolt.part;

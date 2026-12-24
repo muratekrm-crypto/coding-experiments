@@ -9,7 +9,10 @@ uniform float uLeaves;       // how much of the sun in the door falls through a 
 uniform mat4 uSunMatrix;
 uniform vec4 uSunMap4;      // side of a texel in metres, 1 / size of the map, depth in metres, softness per metre
 uniform highp sampler2DShadow uSunMap;
-uniform mediump sampler2D uSunNear;  // the same map as plain numbers, to find what casts the shadow
+#ifdef SOFTENING
+  uniform highp sampler2DShadow uSunWide;  // half the size, for wide edges
+  uniform highp sampler2D uSunNear;        // the map as plain numbers, to find what casts the shadow
+#endif
 
 uniform vec3 uLampAt;
 uniform vec3 uLampTo;       // the way it shines
@@ -110,47 +113,68 @@ vec2 shades(vec3 p, vec3 n, vec3 to) {
 
 // ---- Shadows -----------------------------------------------------------------------------------
 
+/**
+ * How much light gets past, seen through a soft pane of glass reach texels to each side, at most
+ * SHADOW_TAPS. Every texel under it counts, with weights like a tent. Neighbours are read in pairs, four
+ * texels at once, at the point between them where the card itself mixes them by these weights:
+ * samples further apart than their texels leave a pattern like basketwork.
+ */
+float softly(highp sampler2DShadow map, float side, vec3 at, vec2 lean, float reach) {
+  const int N = SHADOW_TAPS;
+  vec2 here = at.xy * side, left = floor(here - 0.5) + 0.5;
+  vec2 spot[SHADOW_TAPS], much[SHADOW_TAPS];
+  for (int i = 0; i < N; i++) {
+    vec2 a = left + float(2 * i + 1 - N);
+    vec2 one = max(vec2(0.0), reach - abs(a - here)), two = max(vec2(0.0), reach - abs(a + 1.0 - here));
+    much[i] = one + two;
+    spot[i] = (a + two / max(much[i], vec2(1e-4))) / side;
+  }
+  float lit = 0.0, all = 0.0;
+  for (int y = 0; y < N; y++) {
+    for (int x = 0; x < N; x++) {
+      vec2 uv = vec2(spot[x].x, spot[y].y);
+      float weight = much[x].x * much[y].y;
+      lit += weight * texture(map, vec3(uv, at.z + dot(lean, uv - at.xy)));
+      all += weight;
+    }
+  }
+  return lit / all;
+}
+
 /** 1 in the sun, 0 in shadow. */
 float sunlit(vec3 p, vec3 plain, float inside) {
   if (most(uSunColour) <= 0.0) return 0.0;
   vec3 n = vec3(dot(plain, uSunRight), dot(plain, uSunUp), dot(plain, uSunTo));
   if (n.z <= 0.0) return 0.0;
-  float texel = uSunMap4.x;
+  float texel = uSunMap4.x, side = 1.0 / uSunMap4.y;
   // Looked up a little above the surface, more so where light only grazes it.
   vec3 q = p + plain * texel * (0.7 + 1.3 * sqrt(1.0 - n.z * n.z));
   vec3 at = (uSunMatrix * vec4(q, 1.0)).xyz;
   if (any(lessThan(at, vec3(0.0))) || any(greaterThan(at, vec3(1.0)))) return 1.0;
   // How depth changes across the map if the surface goes on flat; keeps wide samples from
   // shadowing the surface they start from.
-  vec2 lean = clamp(n.xy / max(n.z, 0.12), -4.0, 4.0) / (uSunMap4.y / texel * uSunMap4.z);
-  float width = 1.1;
+  vec2 lean = clamp(n.xy / max(n.z, 0.12), -4.0, 4.0) * (side * texel / uSunMap4.z);
+  float reach = 2.6, lit;
   #ifdef SOFTENING
-    float sum = 0.0, count = 0.0;
-    const float R = 9.0;
+    // How far away the things are that stand in the light round here. Each counts by its own distance,
+    // so that one that comes into sight does so from nothing: a step in here is an edge in the light.
+    float sum = 0.0, all = 0.0;
     for (int y = -1; y <= 1; y++) {
       for (int x = -1; x <= 1; x++) {
-        vec2 o = vec2(float(x), float(y)) * R * uSunMap4.y;
-        float d = textureLod(uSunNear, at.xy + o, 2.0).r;
-        float over = at.z + dot(lean, o) - d - 0.006;
-        if (over > 0.0) { sum += over; count += 1.0; }
+        vec2 o = vec2(float(x), float(y)) * 8.0 * uSunMap4.y;
+        float over = max(0.0, at.z + dot(lean, o) - textureLod(uSunNear, at.xy + o, 3.0).r - 0.006);
+        sum += over * over;
+        all += over;
       }
     }
-    if (count > 0.0) width = clamp(sum / count * uSunMap4.z * uSunMap4.w / texel, 1.1, 9.0);
+    if (all > 0.0) reach = clamp(sum / all * uSunMap4.z * uSunMap4.w / texel + 1.0, reach, 2.0 * float(SHADOW_TAPS));
+    if (reach > float(SHADOW_TAPS)) {
+      // Only what is far away throws an edge this wide. A map of half the size is fine enough for it.
+      at.z -= 0.0012 + 1.5 * uSunMap4.y * (abs(lean.x) + abs(lean.y));
+      lit = softly(uSunWide, side * 0.5, at, lean, reach * 0.5);
+    } else
   #endif
-  // Rows of samples with weights like a tent. Each reads four texels at once.
-  const int N = SHADOW_TAPS;
-  float gap = max(1.0, width * 2.0 / float(N));
-  float lit = 0.0, weight = 0.0;
-  for (int y = 0; y < N; y++) {
-    for (int x = 0; x < N; x++) {
-      vec2 k = vec2(float(x), float(y)) - 0.5 * float(N - 1);
-      vec2 o = k * gap * uSunMap4.y;
-      vec2 w = 1.0 - abs(k) / (0.5 * float(N) + 0.35);
-      lit += texture(uSunMap, vec3(at.xy + o, at.z + dot(lean, o) - 0.0004)) * w.x * w.y;
-      weight += w.x * w.y;
-    }
-  }
-  lit /= weight;
+  lit = softly(uSunMap, side, vec3(at.xy, at.z - 0.0004), lean, reach);
   // Fades out before the edge of the map instead of ending in a line.
   vec2 rim = smoothstep(vec2(0.0), vec2(0.04), min(at.xy, 1.0 - at.xy));
   return mix(1.0 - inside, lit, rim.x * rim.y);
@@ -163,17 +187,7 @@ float lamplit(vec3 p, vec3 plain, vec3 to, float distance) {
   vec4 at = uLampMatrix * vec4(q, 1.0);
   vec3 s = at.xyz / at.w;
   if (any(lessThan(s, vec3(0.0))) || any(greaterThan(s, vec3(1.0)))) return 1.0;
-  float lit = 0.0, weight = 0.0;
-  const int N = SHADOW_TAPS;
-  for (int y = 0; y < N; y++) {
-    for (int x = 0; x < N; x++) {
-      vec2 k = vec2(float(x), float(y)) - 0.5 * float(N - 1);
-      vec2 w = 1.0 - abs(k) / (0.5 * float(N) + 0.35);
-      lit += texture(uLampMap, vec3(s.xy + k * 1.35 * uLampMap2.y, s.z - 0.0006 / distance)) * w.x * w.y;
-      weight += w.x * w.y;
-    }
-  }
-  return lit / weight;
+  return softly(uLampMap, 1.0 / uLampMap2.y, vec3(s.xy, s.z - 0.0006 / distance), vec2(0.0), min(3.7, float(SHADOW_TAPS)));
 }
 
 // ---- Reflection --------------------------------------------------------------------------------

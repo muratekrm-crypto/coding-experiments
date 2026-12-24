@@ -11,11 +11,13 @@ import { AHEAD, EYE, RIGHT } from './bay.ts';
 import { clamp } from './ease.ts';
 
 /** Share of the way in on which there is nothing yet, and of the way out after which there is nothing any more. */
-const [LATE, EARLY] = [0.6, 0.2];
+const LATE = 0.6;
+export const EARLY = 0.2;
 /** Seconds they take to come up. */
 const RISES = 0.35;
 /** Metres below their place where they begin, at rest, and where they go from wherever they were. */
-const [BELOW, SINKS] = [0.3, 0.8];
+const BELOW = 0.3;
+export const SINKS = 0.8;
 /** From this share of the way on they let go of the eye, and seconds in which they take hold of it or let go. */
 const LANDS = 0.86;
 const HOLDS = 0.12;

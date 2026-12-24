@@ -37,6 +37,12 @@ export interface Expression {
   restless?: number;
   /** Blinks more often (2) or hardly ever (0.4). */
   blinks?: number;
+  /** Ears, of those who can move them: 1 pricked and forward, -1 laid back. */
+  ears?: Pair;
+  /** Poses that mouth and cheeks come after the eyes: a smile that has to be fetched from somewhere. */
+  late?: number;
+  /** Mouth and cheeks tremble from pose to pose: 1 is just before tears. */
+  tremble?: number;
 }
 
 export const EXPRESSIONS = {
@@ -52,6 +58,10 @@ export const EXPRESSIONS = {
   /** *Cıyk*: the noise with which this street says no, and what the face does with it. */
   no: { mouth: 'ciyk', brows: [0.95, 1], knit: [0, 0], lids: [0.55, 0.5], under: [0, 0], cheeks: [0.2, 0.5], head: [10, 0, -2] },
   astonished: { mouth: 'round', brows: [1, 0.9], knit: [-0.2, -0.2], lids: [1.4, 1.4], under: [0, 0], cheeks: [-0.1, -0.1], jaw: 3, head: [3, 0, 0], blinks: 0.4 },
+  /** What you get for the truth. */
+  trusting: { mouth: 'half', brows: [0.3, 0.4], knit: [-0.45, -0.4], lids: [1, 0.96], under: [0.4, 0.45], cheeks: [0.55, 0.65], head: [-4, 0, 6], shoulders: -1.2, near: 3, restless: 0.4, blinks: 0.8, late: 3 },
+  /** He has noticed, and says nothing. Whoever has just lied has to stand this. */
+  seeing: { mouth: 'closed', brows: [-0.35, 0.15], knit: [0.2, -0.1], lids: [0.86, 0.94], under: [0.35, 0.25], cheeks: [0, 0], head: [-5, 0, -2], near: 4, restless: 0.12, blinks: 0.25 },
   polite: { mouth: 'half', brows: [0.2, 0.3], knit: [0, 0], lids: [0.95, 0.92], under: [0.25, 0.3], cheeks: [0.2, 0.6], head: [-3, 0, 3] },
 } as const satisfies Record<string, Expression>;
 export type Feeling = keyof typeof EXPRESSIONS;
@@ -76,6 +86,7 @@ export interface FaceNow {
   head: [number, number, number];
   shoulders: number;
   near: number;
+  ears: [number, number];
   /** Degrees that the eyes are beside what they look at. */
   stray: [left: number, up: number];
 }
@@ -88,7 +99,7 @@ const PAIRS = ['brows', 'knit', 'lids', 'under', 'cheeks'] as const;
 
 export class Face {
   readonly now: FaceNow = {
-    mouth: 'closed', jaw: 0, brows: [0, 0], knit: [0, 0], lids: [1, 1], under: [0, 0], cheeks: [0, 0], head: [0, 0, 0], shoulders: 0, near: 0, stray: [0, 0],
+    mouth: 'closed', jaw: 0, brows: [0, 0], knit: [0, 0], lids: [1, 1], under: [0, 0], cheeks: [0, 0], head: [0, 0, 0], shoulders: 0, near: 0, ears: [0, 0], stray: [0, 0],
   };
   talking = false;
   readonly #luck: () => number;
@@ -108,6 +119,8 @@ export class Face {
   #thought = 20;
   #lift: [number, number] = [0, 0];
   #lifted: [number, number] = [0, 0];
+  /** Something was to be heard, once: ears still go there before anything else does. */
+  #pricked = 0;
   #word = 0;
   #pause = 0;
 
@@ -153,6 +166,9 @@ export class Face {
     const late = Math.min(1, Math.max(0, (this.#since - 1) / this.#over));
     const s = t * t * (3 - 2 * t);
     const slow = late * late * (3 - 2 * late);
+    const wait = goal.late ?? 0;
+    const later = Math.min(1, Math.max(0, (this.#since - wait) / this.#over));
+    const fetched = later * later * (3 - 2 * later);
     const mix = (a: number, b: number, k: number) => a + (b - a) * k;
     const temper = this.#temper;
     const quiet = goal === EXPRESSIONS.calm;
@@ -162,15 +178,22 @@ export class Face {
       for (const i of [0, 1] as const) {
         const own = name === 'brows' ? this.#own.brows : undefined;
         const to = own?.[i] ?? goal[name][i] + ((temper[name]?.[i] ?? usual) - usual) * left;
-        now[name][i] = mix(this.#from[name][i], to, name === 'brows' || name === 'knit' ? slow : s);
+        now[name][i] = mix(this.#from[name][i], to, name === 'brows' || name === 'knit' ? slow : name === 'cheeks' ? fetched : s);
       }
     }
     if (this.#own.lids !== undefined) now.lids = [this.#own.lids, this.#own.lids];
     for (const i of [0, 1, 2] as const) now.head[i] = mix(this.#from.head[i], (goal.head?.[i] ?? 0) + (temper.head?.[i] ?? 0) * left, s);
     now.shoulders = mix(this.#from.shoulders, (goal.shoulders ?? 0) + (temper.shoulders ?? 0), s);
+    this.#pricked *= 0.8 ** poses;
+    for (const i of [0, 1] as const) now.ears[i] = mix(this.#from.ears[i], goal.ears?.[i] ?? 0, Math.min(1, s * 1.6)) + this.#pricked;
     now.near = mix(this.#from.near, goal.near ?? 0, s);
     now.jaw = mix(this.#from.jaw, goal.jaw ?? 0, s);
-    now.mouth = this.#own.mouth ?? (t < 0.4 ? this.#from.mouth : quiet ? temper.mouth ?? goal.mouth : goal.mouth);
+    now.mouth = this.#own.mouth ?? (t < 0.4 || later < 0.4 ? this.#from.mouth : quiet ? temper.mouth ?? goal.mouth : goal.mouth);
+    if (goal.tremble !== undefined && poses > 0) {
+      const shaken = () => (this.#luck() - 0.5) * (goal.tremble as number) * s;
+      now.jaw += shaken() * 2.4;
+      now.cheeks = [now.cheeks[0] + shaken() * 0.4, now.cheeks[1] + shaken() * 0.4];
+    }
     this.#speak(poses);
     this.#look(poses);
     this.#think(poses);
@@ -202,6 +225,7 @@ export class Face {
       this.#away = avoids !== undefined && this.#luck() < avoids[2];
       this.#small = [(this.#luck() - 0.5) * 5 * restless, (this.#luck() - 0.5) * 3 * restless];
       this.#gaze = 7 + this.#luck() * 26;
+      if (this.#luck() > 0.6) this.#pricked = 0.5;
     }
     this.now.stray = this.#away && avoids !== undefined ? [avoids[0] + this.#small[0], avoids[1] + this.#small[1]] : [...this.#small];
   }
@@ -235,5 +259,5 @@ export class Face {
 }
 
 const copy = (face: FaceNow): FaceNow => ({
-  ...face, brows: [...face.brows], knit: [...face.knit], lids: [...face.lids], under: [...face.under], cheeks: [...face.cheeks], head: [...face.head], stray: [...face.stray],
+  ...face, brows: [...face.brows], knit: [...face.knit], lids: [...face.lids], under: [...face.under], cheeks: [...face.cheeks], head: [...face.head], ears: [...face.ears], stray: [...face.stray],
 });

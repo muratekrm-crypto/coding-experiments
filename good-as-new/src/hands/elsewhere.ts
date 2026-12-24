@@ -7,12 +7,15 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { aimAt } from '../world/camera/docks.ts';
 import type { Dock } from '../world/camera/docks.ts';
+import type { Rig } from '../world/camera/rig.ts';
 import { palmAt } from './arm.ts';
 import { AHEAD, EYE, RIGHT } from './bay.ts';
+import { clamp } from './ease.ts';
 import type { Hold } from './holds.ts';
 import { goal } from './job.ts';
 import type { Goal } from './job.ts';
 import type { Limb, Side } from './limb.ts';
+import { EARLY, SINKS } from './presence.ts';
 
 /** From where somebody does something, and what they look at. */
 export type Stand = Pick<Dock, 'at' | 'to'>;
@@ -76,6 +79,9 @@ class Visit implements Arm {
   act: Act | null = null;
   /** Whether it can be seen there. */
   out = false;
+  /** Where the hand has gone, and how the arm lies in front of the eye since that has gone away from there. */
+  #stand: Stand | null = null;
+  #along: Matrix4 | null = null;
   #time = 0;
   #quick = 1;
 
@@ -87,24 +93,44 @@ class Visit implements Arm {
     return this.limb.carried.left;
   }
 
-  /** The hand comes from its pocket, or from what it has just done. */
-  start(act: Act): void {
+  /** The hand comes from its pocket, or from what it has just done. `eye`: where that is, if it isn't there yet. */
+  start(act: Act, eye: Matrix4 | null): void {
     if (!this.out) {
-      this.moved.copy(from(act.stand)).multiply(HOME);
-      this.#back.copy(this.moved).invert();
+      this.#before(eye ?? from(act.stand));
       this.out = true;
       this.#pocket();
       this.limb.put(this.#goal, null);
     }
     this.act = act;
+    this.#stand = act.stand;
+    this.#along = null;
     this.#time = 0;
   }
 
-  /** Whoever it belongs to goes away from there: `at` is where they are now. */
-  follows(at: Stand['at'] | undefined): void {
-    if (this.act === null || this.act.stand.at === at) return;
-    this.act = null;
-    this.#time = GONE - 0.2;
+  /** It belongs to somebody who has their eye there. */
+  #before(eye: Matrix4): void {
+    this.moved.copy(eye).multiply(HOME);
+    this.#back.copy(this.moved).invert();
+  }
+
+  /**
+   * An arm comes along with whoever is still on their way there. Whoever goes away takes it with them,
+   * and it sinks out of the picture before anybody could see that there is nobody behind it.
+   * `was` and `is`: the eye a frame ago and now.
+   */
+  goes({ dock, way }: Pick<Rig, 'dock' | 'way'>, was: Matrix4, is: Matrix4): void {
+    if (!this.out) return;
+    if (this.#along === null) {
+      if (this.#stand!.at === dock?.at) {
+        if (way !== null) this.#before(is);
+        return;
+      }
+      this.act = null;
+      this.#along = was.clone().invert().multiply(this.moved);
+    }
+    const gone = way === null ? 1 : clamp(way / EARLY, 0, 1);
+    if (gone === 1) return this.stop();
+    this.moved.copy(is).multiply(new Matrix4().makeTranslation(0, -SINKS * gone ** 1.5, 0)).multiply(this.#along);
   }
 
   /** Away at once. */
@@ -157,6 +183,9 @@ class Visit implements Arm {
 /** Both arms, each with a place and a job of its own. */
 export class Elsewhere {
   readonly arms: Readonly<Record<Side, Visit>>;
+  readonly #eye = new Matrix4();
+  /** It is still going somewhere. */
+  #goes = false;
 
   constructor(limbs: Readonly<Record<Side, Limb>>) {
     this.arms = { left: new Visit(limbs.left), right: new Visit(limbs.right) };
@@ -168,11 +197,15 @@ export class Elsewhere {
   }
 
   start(act: Act): void {
-    this.arms[act.side].start(act);
+    this.arms[act.side].start(act, this.#goes ? this.#eye : null);
   }
 
-  follows(at: Stand['at'] | undefined): void {
-    for (const arm of Object.values(this.arms)) arm.follows(at);
+  /** Right after the eye. */
+  frame(rig: Pick<Rig, 'dock' | 'way' | 'eye' | 'yaw' | 'pitch'>): void {
+    const is = new Matrix4().makeRotationFromEuler(new Euler(rig.pitch, rig.yaw, 0, 'YXZ')).setPosition(rig.eye);
+    for (const arm of Object.values(this.arms)) arm.goes(rig, this.#eye, is);
+    this.#eye.copy(is);
+    this.#goes = rig.way !== null;
   }
 
   stop(): void {

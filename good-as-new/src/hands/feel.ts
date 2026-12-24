@@ -36,9 +36,9 @@ export const LOAD = {
 
 /**
  * Where a bolt stands. The machine only counts `turn`; these are the marks on it that a hand can feel.
- * At `last` whoever else is in the room has noticed.
+ * On its last threads (`hangs`) it still keeps what it held where it is. At `last` whoever else is in the room has noticed.
  */
-export const TURN = { loose: 0.45, seated: 0.55, right: 1, warning: 1.1, last: 1.2, stripped: 1.4 } as const;
+export const TURN = { hangs: 0.3, loose: 0.45, seated: 0.55, right: 1, warning: 1.1, last: 1.2, stripped: 1.4 } as const;
 
 export const CRACK = {
   /** Holds on this long at full load: least, and more for a tight one. */
@@ -113,6 +113,9 @@ export const LINE = {
 
 /** Degrees a loose bolt is turned before the fingers can do the rest: with a second stroke, or in one. */
 export const TURNS = { free: 48, whole: 78 } as const;
+
+/** On its last threads: so many metres out, after so many more turns, which take so many seconds, and this share as crooked as one without a thread. */
+export const LAST = { out: 0.0045, turns: 1.5, long: 0.16, crooked: 0.35 } as const;
 
 /** With more waiting the hand saves this share of its time for each, up to so many. */
 export const HURRY = { each: 0.09, most: 4 } as const;
@@ -193,6 +196,15 @@ export const FINDS = {
   above: 0.0015, goes: 0.0035, shy: 0.075, gives: 7,
   /** Crumbs for each time to and fro, and how coarse. */
   crumbs: 3, coarse: 1.8,
+} as const;
+
+/**
+ * Bolts that hide behind something from where one stands: metres the eye has to go to see them. How
+ * long that takes, and how long it stays there with nothing to do.
+ */
+export const CRANES = {
+  to: { alt_pivot: [-0.18, 0.03, -0.02] } as Readonly<Record<string, readonly [number, number, number]>>,
+  seconds: 0.5, stays: 4,
 } as const;
 
 export const BELT = {

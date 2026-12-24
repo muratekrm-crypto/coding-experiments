@@ -129,9 +129,14 @@ describe('eight ways to pull', { skip }, () => {
       me.go(`alt_arm+${metres}`, frames / 60);
       r.browser.up();
       r.step(1);
-      return r.bolt('alt_arm').where;
+      const { where, hangs } = r.bolt('alt_arm');
+      return { where, hangs };
     };
-    for (let frames = 14; frames <= 26; frames++) assert.notEqual(await pull(0.15, frames), 'hole', `${frames} frames`);
-    for (const frames of [14, 20, 26]) assert.equal(await pull(0.02, frames), 'hole', `a tug of ${frames} frames`);
+    // The belt pulls at that one, so a pull that counts leaves it on its last threads.
+    for (let frames = 14; frames <= 26; frames++) assert.ok((await pull(0.15, frames)).hangs, `${frames} frames`);
+    for (const frames of [14, 20, 26]) {
+      const { where, hangs } = await pull(0.02, frames);
+      assert.ok(where === 'hole' && !hangs, `a tug of ${frames} frames`);
+    }
   });
 });

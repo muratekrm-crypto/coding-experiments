@@ -32,6 +32,8 @@ const ON_HEADS = 0.45;
 /** A hair that grows where less light than this comes stays in there; all others stand in the open, 0..255. */
 const HIDDEN = 95;
 const OPEN = 215;
+/** Off felt only the finest comes loose, and light goes through that. */
+const FINE = 255;
 
 /**
  * Combs loose hair. Each has the shade of the place where it grows, and on the underside of a white
@@ -41,14 +43,14 @@ export function combed(geometry: BufferGeometry): void {
   const [at, mat, mask] = ['position', 'mat', 'mask'].map((name) => geometry.getAttribute(name)) as [BufferAttribute, BufferAttribute, BufferAttribute];
   if (at.count % POINTS !== 0) throw new Error('A loose hair no longer has five points');
   const shades = mask.array as Uint8Array;
-  const hair = craftIndex('hair');
+  const [hair, felt] = [craftIndex('hair'), craftIndex('felt')];
   const [root, p] = [new Vector3(), new Vector3()];
   for (let first = 0; first < at.count; first += POINTS) {
     root.fromBufferAttribute(at, first).add(p.fromBufferAttribute(at, first + 1)).multiplyScalar(0.5);
     const long = (shades[first * 4] as number) < HIDDEN ? 0 : mat.getX(first) === hair ? ON_HEADS : 1;
     for (let i = first; i < first + POINTS; i++) {
       if (long === 0 || i > first + 1) p.fromBufferAttribute(at, i).lerp(root, 1 - long).toArray(at.array, i * 3);
-      shades[i * 4] = OPEN;
+      shades[i * 4] = mat.getX(first) === felt ? FINE : OPEN;
     }
   }
 }

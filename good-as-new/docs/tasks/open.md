@@ -10,11 +10,10 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `assets-src/cars/keklik/skin.py` belongs in `assets-src/lib/` before a second car is built | second car |
 | The hand lamp seen from afar costs 460k triangles on low (limit 350k): simpler shapes for its shadow | 1.13 |
 | Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
-| Two browser tabs share one autosave: the slip of 1.27 for it has never been seen on screen with a real second tab, nor the one for a storage that doesn't answer | 0.11 |
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | in the briefs of 3.03 and 3.08 |
-| The glass on Sabri's thigh has a pale halo, a pale streak lies on the tile ledge behind him | 1.11 |
+| A pale streak lies on the tile ledge behind Sabri (the halo beside his glass was dust and is gone) | 1.13 |
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
 | A pack that changes its colours but not its shape is only noticed by `assets-src/light/<scene>.py --check`, not by the game: run it before every milestone | lead |
 | The loop leaves the street through the arch (x −36) and comes back round the bend (x 32): both ends stay open for a car, also in the model of the street | 2.01 |
@@ -29,14 +28,12 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Şeref's radio, night from the street: the first sound comes after 49 seconds. `loose_tin` hardly differs between *clear* and *bad* | after the owner has listened |
 | What a stranger made of the materials (24 December, 29 of 32 right): the pompon on the key looks like foil, asphalt like coal, plain sheet metal like grey plastic from outside, leaves like a crumpled lump, rust too orange and too lumpy, a mirror milky. Dusty, oily and wet haven't been looked at since the last changes to the crafts | pompon and mirror 1.05, asphalt and leaves 2.01, sheet and rust 1.07, dirt 1.17 |
 | `assets-src/lib/pack.py` makes copies by share and counts borders of colour as errors. Two better ways exist, `building_copies.py` and `cars/keklik/coarse.py`: one of them belongs into `lib/`, with an error in millimetres | 1.07 or the first after it |
-| Thin hair and fine relief turn into white specks on the knuckles and brows of somebody across the room, on Sabri's moustache too | 1.11 |
-| Faces, as a stranger saw them (24 December, 16 of 16 read right): lower lids are heavy shells and make everybody a little sleepy; a grey shade over the upper lip; Fikret's beard is a grey-white haze; skin still half a computer's | 1.11 |
+| White specks along brows, eyelids and knuckles of somebody across the room: with the new brows and moustaches they are left only where the lens is focused on something nearer (the bonnet in the one-bolt build), not at noon or in the evening | 1.13 |
 | The morning sun burns out whatever is light: a cream boot becomes a lamp, Zeyno's chin glows | 1.13 |
 | A strict critic at the first build (24 December): the dashboard is cheaper than everything round it, gauges without numbers, a bare footwell, and bits of light where the old dashboard meets the new body | 1.05 |
 | The same critic: water falls as white pellets instead of a stream | 1.18 |
 | The same critic: headlamps are on and light nothing, not even the wall in front of them | 1.13 |
-| The same critic: the knit of a jumper is so coarse that it looks like basketwork; the red hose and the rim of a wheel show their corners close up | 1.11, 1.07 |
-| Hayri's left brow, raised all the way, may show a tiny speck of skin | 1.11 |
+| The same critic: the red hose and the rim of a wheel show their corners close up. (The knit is finer on Sabri, Hayri and Fikret, `finer` in `assets-src/people/near.py`; the crowd's jumpers still have the coarse one) | 1.07, 1.12 |
 | The mist before the door (`MIST` in `src/world/scenes/onebolt.ts`) is there because the fronts across are simple; take it out with the real street | 1.14 |
 | On `low` the one-bolt build draws 396,000 to 489,000 triangles, 350,000 are allowed (`node tools/budget.mjs onebolt --quality low`; it counted nothing at all until 0.18, whatever it said before) | 1.13, 1.30 |
 | The second strict critic (24 December): every car has the same rust spots. A second car of the same model has to have had another life. (Number, rag, dish and bottle have been their own since 0.18.) | 1.17 (dirt and rust by seed) |
@@ -58,6 +55,20 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | All three people of 1.11 hardly touch the floor: no shade of contact under their shoes | 1.13 |
 | Taking hold of small bolts, one uses the whole hand; two fingers would do | 1.16 |
 | Things go back to the front panel on their own, without a hand | 1.16 |
-| `onebolt-slips` failed once in four runs on a machine at its limit: "goes with the tab within 15 real seconds" | the lead, if it happens again |
 | The chalk street behind the shutter (`src/ui/screens/farewell.ts`, `src/world/scenes/onebolt/leaving.ts`) was made for one bolt. It can stay as the way out for every car whose noise can be heard from the street | 1.30, 1.31 |
 | A thumb over the ring finger, and a palm that isn't black (`thumb` in `sign.ts`, `lit()` in `sabri.ts`): every sign with a hand needs the same look from where the player stands | 1.12 |
+| The fourth strict critic (24 December, "thumbs up, narrowly"): one job three times over. Another owner, another body, another fault with every car is what M1 is for: check it again with a stranger as soon as the slice plays | 1.30, 1.31 |
+| The same critic: one's own hand covers alternator, belt and nut while one judges the tension | 1.16, with the place at the belt from 1.07 |
+| The same critic: what Sabri mimes happens behind the back of whoever works, who only hears a cough. Bent over an engine, one has to hear what kind of sign it is, or see it when one straightens up | 1.12, 1.30 |
+| The same critic: bench, board and pit are beautiful and dead. Only the radio answers | 1.13, 1.30 |
+| The same critic: pouring water, there is no bottle in the fist, the water looks like pale gravel, its level never drops, and the bottle is back while the button is still down | 1.09, 1.16 |
+| The same critic: the hand that wipes itself paws above a rag that never moves | 1.16 |
+| What is in the cars of the one-bolt build (`belongings.ts` there: six things for the key, five for the dashboard, four for the seat, and a dog that nods with the engine) can go to the real owners | 1.05, 1.30 |
+| The head leans over for a bolt that hides (`craning.ts`): the places are in `CRANES` in `feel.ts`, one for each bolt that can't be seen from the dock | 1.16 |
+| The second stranger who read the faces of 1.11 (24 December; all twenty-four named as meant, seventeen the first time): the eyelids are smooth hard half shells, without a crease or a lash; Fikret's mouth is a pale slab with blotches round it, and as his face at rest already smirks, his listening, noticing and amusement look alike; both old men look worried at rest; Sabri's cap is a faceted lump like bark, and the yellow in his moustache is paint | 1.32, in `assets-src/people/kit/head.py` and the three people |
+| Nothing in the game calls `noticed()` yet (what a hand, a nose or an ear tells: `src/content/words/noticed.ts`). The shop in words (`describe.ts`) and the views have to | 1.30a, 1.30 |
+| A line that is nothing but a gesture (`seen` without `say`): the view shows the gesture for as long as a sentence, without a bubble, and nobody talks into it. Salih answers "That was me" in no other way, Perihan likes to let you wait | 1.27b, 1.30 |
+| `own.hears` ought to know whether the car is still in the shop: "Look, it still is" can't be said without one. `leave.whole` ought to know whether a part is on the cloth or only its bolts are loose | 1.30a |
+| On the nineteenth day Sabri's own car comes in. What he says at the door and afterwards is his; how he tells it and how he pays is still anybody's | 3.09 |
+| Nevzat's thanks are written and may never be heard, because his car seldom comes back quiet in twenty days | 4.06 |
+| The wording of 1.29d's second round (strangers in a hurry, half the brackets) has not been read by a stranger yet | with the readers of 1.31b's second round |

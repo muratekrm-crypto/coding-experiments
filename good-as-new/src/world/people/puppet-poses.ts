@@ -20,6 +20,7 @@ export const GRIPS = {
   fist: [[24, 40], [66, 74], [68, 78], [66, 80]],
   point: [[22, 40], [-12, -12], [64, 74], [66, 78]],
   pinch: [[16, 26], [34, 24], [30, 26], [18, 18]],
+  brim: [[6, 14], [30, 26], [34, 30], [38, 34], 3],
   thumb: [[-34, -18], [66, 74], [68, 78], [66, 80]],
 } as const satisfies Record<string, Grip>;
 export type GripName = keyof typeof GRIPS;
@@ -69,6 +70,11 @@ export const POSES = {
   hat: {
     r: { from: 'hips', at: [12.5, 7, 8], fingers: [-0.06, -1, 0.12], palm: [0, -0.1, -1], elbow: [0.7, -0.9, -0.6], grip: 'flat' },
     l: { from: 'hips', at: [12.5, 7, 8], fingers: [-0.06, -1, 0.12], palm: [0, -0.1, -1], elbow: [0.7, -0.9, -0.6], grip: 'flat' },
+  },
+  /** The same hat, and somebody who means it: thumbs before the brim, fingers behind it. */
+  brim: {
+    r: { from: 'hips', at: [15.2, 9.5, 6.0], fingers: [-0.30, -0.80, 0.40], palm: [-0.92, 0.1, -0.25], elbow: [0.2, -0.9, -1], grip: 'brim' },
+    l: { from: 'hips', at: [15.2, 9.5, 6.0], fingers: [-0.30, -0.80, 0.40], palm: [-0.92, 0.1, -0.25], elbow: [0.2, -0.9, -1], grip: 'brim' },
   },
   /** A cap by its two ends, turned round and round. */
   cap: {
@@ -156,6 +162,19 @@ export const POSES = {
   },
   carry: {
     both: { from: 'waist', at: [11, 8, 20], fingers: [-0.4, 0.1, 0.9], palm: [-0.55, 0.85, -0.2], elbow: [0.9, -0.9, -0.5], grip: 'hold' }, waist: [4, 0, 0],
+  },
+  /** A glass by its waist, upright, where one can watch what is in it. */
+  tea: {
+    r: { from: 'chest', at: [7, -14, 17], fingers: [-0.62, 0.05, 0.78], palm: [-0.78, 0, -0.62], elbow: [0.8, -1, -0.3], grip: 'hold' }, head: [-3, -3, 0],
+  },
+  /** Date, time, weather: the book lies in the left hand, the pencil is in the right one. */
+  notes: {
+    l: { from: 'chest', at: [3, -17, 17], fingers: [-0.55, 0.12, 0.8], palm: [-0.1, 1, -0.2], elbow: [0.6, -1, -0.4], grip: 'soft' },
+    r: { from: 'chest', at: [3, -8, 18], fingers: [-0.5, -0.55, 0.65], palm: [-0.55, -0.6, -0.55], elbow: [0.9, -0.8, -0.2], grip: 'pinch', to: [1, -8, 18], every: 9 }, neck: [-6, 3, 0], head: [-12, 4, 0],
+  },
+  /** On whatever is there: the elbow finds a roof, a door, a counter, and the hip goes the other way. */
+  lean: {
+    l: { from: 'side', at: [17, 18, 3], fingers: [-0.2, 0.1, 1], palm: [0, -1, 0], elbow: [1, 0.2, -0.3], grip: 'soft' }, waist: [0, 0, 9], chest: [0, 0, 4], head: [2, 0, -9],
   },
   slump: { waist: [-6, 0, 0], chest: [-12, 0, 0], neck: [-9, 0, 0], head: [-5, 0, 0], shoulders: [-1.6, 2.5] },
   proud: { waist: [2, 0, 0], chest: [6, 0, 0], neck: [2, 0, 0], shoulders: [0.4, -1.5] },

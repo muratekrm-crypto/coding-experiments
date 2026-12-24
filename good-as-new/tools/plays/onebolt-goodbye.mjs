@@ -12,7 +12,7 @@ export default async ({ page, gan, state, step, moveTo, click, key, shot, expect
   const slip = (words) => page.locator(`[data-pick][aria-label^="${words}"]`).first();
   const choose = async (words) => {
     await step(0.8);
-    const box = await slip(words).boundingBox();
+    const box = await slip(words).boundingBox({ timeout: 20_000 });
     expect(box !== null, `there is "${words}" to choose`);
     await click([box.x + box.width / 2, box.y + box.height / 2]);
   };

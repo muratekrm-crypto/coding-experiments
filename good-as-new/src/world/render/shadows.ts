@@ -3,11 +3,14 @@
  * metres of a shop is a fraction of a millimetre, and takes a quarter of the memory three.js would.
  */
 import {
-  Color, DepthTexture, DoubleSide, GLSL3, LessEqualCompare, LinearFilter, LinearMipmapNearestFilter, Matrix4, Mesh, NoBlending,
+  AlwaysDepth, Color, DepthTexture, DoubleSide, GLSL3, HalfFloatType, LessEqualCompare, LinearFilter, LinearMipmapNearestFilter, Matrix4, Mesh, NoBlending,
   OrthographicCamera, PerspectiveCamera, RedFormat, ShaderMaterial, UnsignedShortType, Vector3, WebGLRenderTarget,
 } from 'three';
-import type { Camera, Scene, WebGLRenderer } from 'three';
-import { DEPTH_FRAGMENT, DEPTH_VERTEX } from './glsl/set.ts';
+import type { Camera, Scene, Texture, WebGLRenderer } from 'three';
+import { DEPTH_FRAGMENT, DEPTH_VERTEX, THINNED_FRAGMENT } from './glsl/set.ts';
+import type { Quality } from './quality.ts';
+import { screenMaterial } from './screen.ts';
+import type { Screen } from './screen.ts';
 import type { SharedUniforms } from './shared.ts';
 
 /** Things on this layer throw shadows and may move. */
@@ -15,14 +18,17 @@ export const CASTS = 1;
 /** Things on this layer throw shadows from where they are: the sun's map draws them once. */
 export const CASTS_STILL = 3;
 
-function depthTarget(side: number, mips: boolean): WebGLRenderTarget {
+type Sizes = Pick<Quality, 'sunMap' | 'lampMap' | 'softening'>;
+
+/** `fine`: with depth as plain numbers good to a centimetre, and `mips` of them. */
+function depthTarget(side: number, { fine = false, mips = false } = {}): WebGLRenderTarget {
   const depthTexture = new DepthTexture(side, side, UnsignedShortType);
   depthTexture.compareFunction = LessEqualCompare;
   depthTexture.minFilter = depthTexture.magFilter = LinearFilter;
-  // WebGL can't draw depth alone through three.js. The colour that comes along holds the same
-  // depth in one byte, which is enough to guess how far away the thing is that casts a shadow.
+  // WebGL can't draw depth alone through three.js. The colour that comes along holds the same depth
+  // once more: how far away the thing is that casts a shadow, and what the thinner map is made of.
   return new WebGLRenderTarget(side, side, {
-    format: RedFormat, depthTexture, magFilter: LinearFilter,
+    format: RedFormat, ...(fine && { type: HalfFloatType }), depthTexture, magFilter: LinearFilter,
     minFilter: mips ? LinearMipmapNearestFilter : LinearFilter, generateMipmaps: mips,
   });
 }
@@ -31,7 +37,9 @@ const TO_MAP = new Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5,
 
 export class Shadows {
   readonly #renderer: WebGLRenderer;
+  readonly #screen: Screen;
   readonly #shared: SharedUniforms;
+  readonly #thinned = Object.assign(screenMaterial(THINNED_FRAGMENT, { uFrom: { value: null as Texture | null } }), { depthTest: true, depthWrite: true, depthFunc: AlwaysDepth });
   readonly #material = new ShaderMaterial({
     glslVersion: GLSL3, vertexShader: DEPTH_VERTEX, fragmentShader: DEPTH_FRAGMENT, side: DoubleSide, blending: NoBlending,
   });
@@ -40,6 +48,8 @@ export class Shadows {
   #sunTarget: WebGLRenderTarget;
   /** The sun's map with only still things in it. */
   #sunStill: WebGLRenderTarget;
+  /** The sun's map at half the size, where edges grow soft with distance. */
+  #sunWide: WebGLRenderTarget | null;
   readonly #sunWas = new Matrix4();
   #lampTarget: WebGLRenderTarget;
   readonly #centre = new Vector3();
@@ -48,42 +58,45 @@ export class Shadows {
   /** Width of a shadow's edge per metre between the thing and its shadow. The real sun has 0.009. */
   softness = 0.035;
 
-  constructor(renderer: WebGLRenderer, shared: SharedUniforms, sunSide: number, lampSide: number) {
+  constructor(renderer: WebGLRenderer, screen: Screen, shared: SharedUniforms, sizes: Sizes) {
     this.#renderer = renderer;
+    this.#screen = screen;
     this.#shared = shared;
-    this.#sunTarget = depthTarget(sunSide, true);
-    this.#sunStill = depthTarget(sunSide, false);
-    this.#lampTarget = depthTarget(lampSide, false);
+    [this.#sunTarget, this.#sunStill, this.#sunWide] = this.#suns(sizes);
+    this.#lampTarget = depthTarget(sizes.lampMap);
     this.#lamp.layers.set(CASTS);
     this.#lamp.layers.enable(CASTS_STILL);
     this.#publish();
   }
 
-  resize(sunSide: number, lampSide: number): void {
-    if (sunSide !== this.#sunTarget.width) {
-      this.#drop(this.#sunTarget);
-      this.#drop(this.#sunStill);
-      this.#sunTarget = depthTarget(sunSide, true);
-      this.#sunStill = depthTarget(sunSide, false);
+  #suns({ sunMap, softening }: Sizes): [WebGLRenderTarget, WebGLRenderTarget, WebGLRenderTarget | null] {
+    return [depthTarget(sunMap, { fine: softening, mips: softening }), depthTarget(sunMap, { fine: softening }), softening ? depthTarget(sunMap / 2) : null];
+  }
+
+  resize(sizes: Sizes): void {
+    if (sizes.sunMap !== this.#sunTarget.width || sizes.softening !== (this.#sunWide !== null)) {
+      for (const target of [this.#sunTarget, this.#sunStill, this.#sunWide]) this.#drop(target);
+      [this.#sunTarget, this.#sunStill, this.#sunWide] = this.#suns(sizes);
       this.#sunWas.identity();
     }
-    if (lampSide !== this.#lampTarget.width) {
+    if (sizes.lampMap !== this.#lampTarget.width) {
       this.#drop(this.#lampTarget);
-      this.#lampTarget = depthTarget(lampSide, false);
+      this.#lampTarget = depthTarget(sizes.lampMap);
     }
     this.#publish();
   }
 
-  #drop(target: WebGLRenderTarget): void {
-    target.depthTexture?.dispose();
-    target.dispose();
+  #drop(target: WebGLRenderTarget | null): void {
+    target?.depthTexture?.dispose();
+    target?.dispose();
   }
 
   #publish(): void {
     // Shaders read both maps from the first frame on, whether or not something was drawn into them.
-    for (const target of [this.#sunTarget, this.#sunStill, this.#lampTarget]) this.#renderer.initRenderTarget(target);
+    for (const target of [this.#sunTarget, this.#sunStill, this.#sunWide, this.#lampTarget]) if (target !== null) this.#renderer.initRenderTarget(target);
     this.#shared.uSunMap.value = this.#sunTarget.depthTexture;
     this.#shared.uSunNear.value = this.#sunTarget.texture;
+    this.#shared.uSunWide.value = this.#sunWide?.depthTexture ?? null;
     this.#shared.uLampMap.value = this.#lampTarget.depthTexture;
   }
 
@@ -148,6 +161,10 @@ export class Shadows {
     this.#copy(this.#sunStill, this.#sunTarget);
     camera.layers.set(CASTS);
     this.#draw(scene, camera, this.#sunTarget, true);
+    if (this.#sunWide !== null) {
+      this.#thinned.uniforms['uFrom']!.value = this.#sunTarget.texture;
+      this.#screen.draw(this.#thinned, this.#sunWide);
+    }
     uSunMap4.value.set(texel, 1 / side, this.#depth, this.softness);
   }
 
@@ -155,9 +172,10 @@ export class Shadows {
     if (from.depthTexture === null || to.depthTexture === null) return;
     this.#renderer.copyTextureToTexture(from.depthTexture, to.depthTexture);
     // The smaller sizes are made once, when the moving things are in as well.
+    const mips = to.texture.generateMipmaps;
     to.texture.generateMipmaps = false;
     this.#renderer.copyTextureToTexture(from.texture, to.texture);
-    to.texture.generateMipmaps = true;
+    to.texture.generateMipmaps = mips;
   }
 
   drawLamp(scene: Scene, at: Vector3, to: Vector3, angle: number, reach: number): void {
@@ -180,6 +198,7 @@ export class Shadows {
 
   /** Has the depth program translated for each kind of thing in the scene: single, many at once, with bones. */
   prepare(scene: Scene): void {
+    if (this.#sunWide !== null) this.#screen.prepare(this.#thinned, this.#sunWide);
     const own = new Map<Mesh, Mesh['material']>();
     scene.traverse((child) => {
       if (child instanceof Mesh && child.layers.test(this.#lamp.layers)) own.set(child, child.material);
@@ -192,7 +211,8 @@ export class Shadows {
   }
 
   dispose(): void {
-    for (const target of [this.#sunTarget, this.#sunStill, this.#lampTarget]) this.#drop(target);
+    for (const target of [this.#sunTarget, this.#sunStill, this.#sunWide, this.#lampTarget]) this.#drop(target);
     this.#material.dispose();
+    this.#thinned.dispose();
   }
 }

@@ -164,7 +164,7 @@ export class Stage {
     this.materials.applyLook(this.#look);
     this.shades = new Shades(this.#shared);
     this.shades.limit = this.#quality.shades;
-    this.shadows = new Shadows(this.renderer, this.#shared, this.#quality.sunMap, this.#quality.lampMap);
+    this.shadows = new Shadows(this.renderer, this.#screen, this.#shared, this.#quality);
     this.lens = new Lens(this.#screen, this.#shared, this.#look, this.#quality);
     this.#mirrors = new Mirrors(this.renderer, this.#screen, this.#shared, this.#quality.mirror);
 
@@ -397,7 +397,7 @@ export class Stage {
     this.pace.now(name);
     this.materials.applyQuality(quality);
     this.shades.limit = quality.shades;
-    this.shadows.resize(quality.sunMap, quality.lampMap);
+    this.shadows.resize(quality);
     this.#mirrors.resize(quality.mirror);
     this.lens.quality = quality;
     this.touch();

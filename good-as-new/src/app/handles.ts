@@ -115,10 +115,11 @@ export function handles(app: App): void {
       })(name);
     },
     send: (command) => {
-      const { free, title, use, tension, car, bonnet, sabri, radio } = command as {
+      const { free, title, use, tension, car, minute, bonnet, sabri, radio } = command as {
         free?: boolean; title?: boolean; use?: 'key' | 'lights'; tension?: number;
-        /** Another one, by its number. */
+        /** Another one, by its number, and at which minute of the day it comes in. */
         car?: number;
+        minute?: number;
         bonnet?: 'up' | 'down';
         /** What somebody who asks him with a finger gets to see. */
         sabri?: Answer | null;
@@ -132,8 +133,10 @@ export function handles(app: App): void {
       }
       if (use !== undefined) picture().scene.use(use);
       if (car !== undefined) {
-        picture().scene.begin(car);
-        picture().scene.stand(undefined);
+        const { scene } = picture();
+        scene.begin(car);
+        if (minute !== undefined) scene.game.dispatch({ type: 'clock.wait', minutes: minute - scene.hour.minute });
+        scene.stand(undefined);
       }
       if (bonnet !== undefined) picture().scene.swing(bonnet === 'down');
       if (sabri !== undefined) picture().scene.sabri.asked(sabri);

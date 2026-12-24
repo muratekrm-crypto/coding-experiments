@@ -21,7 +21,7 @@ import { Twos } from '../../src/world/looks/motion/twos.ts';
 const file = (path: string) => readFileSync(new URL(`../../public/assets/${path}`, import.meta.url));
 const book = new Book();
 const models = new Models(new Materials(book, sharedUniforms(book), QUALITY.high), book);
-const sabri = models.of(await parsePack(new Uint8Array(file('packs/sabri_first.wasm'))));
+const sabri = models.of(await parsePack(new Uint8Array(file('packs/sabri_sits.wasm'))));
 
 const { pictures } = JSON.parse(file('tex/craft/craft.json').toString()) as { pictures: Record<string, { mean: number }> };
 

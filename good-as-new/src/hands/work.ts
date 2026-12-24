@@ -12,7 +12,7 @@ import type { Grip, Mount } from './bay.ts';
 import { Bolt } from './bolts.ts';
 import { Dish } from './dish.ts';
 import { Wobble, clamp, mix, soft } from './ease.ts';
-import { CRACK, GIVE, GONE, HAND, HURRY, LEARN, LINE, LOAD, PULL, SAVES, SHOWS, SPIN, SWING, TURN, TURNS } from './feel.ts';
+import { CRACK, GIVE, GONE, HAND, HURRY, LAST, LEARN, LINE, LOAD, PULL, SAVES, SHOWS, SPIN, SWING, TURN, TURNS } from './feel.ts';
 import type { Flecks } from './flecks.ts';
 import { OVER } from './holds.ts';
 import { goal } from './job.ts';
@@ -919,7 +919,14 @@ export class Work {
       if (by > 0.15) this.foley.bolt.creak(0.17, bolt.spot.size, clamp(by / 8, 0.1, 0.6), bolt.at.toArray());
     }
     this.#feel(dt, bolt, 0);
-    if (out) {
+    if (out && this.holds(bolt) && !bolt.thread.stripped && bolt.thread.turn > TURN.hangs) {
+      // What something pulls at doesn't come off just because somebody wants it looser. It runs out to its last threads and goes on holding.
+      bolt.thread.turn = TURN.hangs;
+      this.#machine.turn(bolt.spot.id, TURN.hangs);
+      this.foley.bolt.spin(bolt.spot.size, LAST.turns, LAST.long, bolt.at.toArray());
+      this.note('hangs', bolt.spot.id);
+      task.fresh = false;
+    } else if (out) {
       const seconds = this.#spin(bolt);
       bolt.rise(seconds);
       this.note('rise', bolt.spot.id);

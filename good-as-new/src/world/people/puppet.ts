@@ -1,7 +1,7 @@
 /**
  * A person of the street, as a puppet: clay, wool and wire, touched twelve times a second.
  *
- *     const hayri = new Puppet(await models.load('hayri_first'), { seed: 2, gait: { poses: 8 } });
+ *     const hayri = new Puppet(await models.load('hayri'), { seed: 2, gait: { poses: 8 } });
  *     stage.scene.add(hayri);
  *     hayri.place(new Vector3(1, 0, 4), 180);
  *     hayri.walk([new Vector3(1, 0, 1)]);          // one thing after the other
@@ -21,7 +21,7 @@ import type { PackNode } from '../render/pack.ts';
 import { SLOT_DEFAULTS } from '../render/vertex.ts';
 import type { Slots } from '../render/palette.ts';
 import type { QualityName } from '../render/quality.ts';
-import { Face } from './face.ts';
+import { EXPRESSIONS, Face } from './face.ts';
 import type { Expression, Feeling, Temper } from './face.ts';
 import { Arm } from './puppet-arms.ts';
 import { Girth, sew } from './puppet-mesh.ts';
@@ -57,6 +57,8 @@ export interface PuppetOptions {
   breath?: { every?: number; deep?: number };
   /** What the face does when nothing happens. */
   temper?: Temper;
+  /** How he does it, where that is not how everybody does. */
+  feelings?: Partial<Record<Feeling, Partial<Expression>>>;
   /** What he does with his hands when there is nothing to do. */
   idle?: PoseName;
   /** Height of the floor, metres, where feet are put. */
@@ -84,7 +86,7 @@ interface Going {
 }
 
 /** Where hands may stay while the feet go. */
-const STROLLS: ReadonlySet<PoseName> = new Set<PoseName>(['before_me', 'hat', 'cap', 'behind', 'pockets', 'pocket']);
+const STROLLS: ReadonlySet<PoseName> = new Set<PoseName>(['before_me', 'hat', 'brim', 'cap', 'behind', 'pockets', 'pocket']);
 
 /** An animator eases in and out, and lets a movement go a hair too far before it settles. */
 const settled = ({ from, to, since, over }: Going, clock: number): number => {
@@ -116,6 +118,7 @@ export class Puppet extends Object3D {
   readonly #arms: Record<Side, Arm>;
   readonly #arms0: number;
   readonly #idle: PoseName | null;
+  readonly #feelings: NonNullable<PuppetOptions['feelings']>;
   readonly #fuzz: Object3D[] = [];
   readonly #luck: () => number;
   readonly #breath: { every: number; deep: number };
@@ -133,7 +136,7 @@ export class Puppet extends Object3D {
 
   constructor(mould: Mould, options: PuppetOptions = {}) {
     super();
-    const { seed = 1, slots = {}, grime = {}, wears = () => true, build = {}, gait = {}, arms = 9, breath = {}, temper, idle, ground, fuzz } = options;
+    const { seed = 1, slots = {}, grime = {}, wears = () => true, build = {}, gait = {}, arms = 9, breath = {}, temper, feelings = {}, idle, ground, fuzz } = options;
     this.mould = mould;
     const { pack } = mould;
     this.name = pack.name;
@@ -198,6 +201,7 @@ export class Puppet extends Object3D {
     this.#moves = new Moves(size, { gait, luck: chance(seed + 77), ...(ground !== undefined && { ground }) });
     this.#plan = () => new Moves(size, { gait, luck: () => 0.5 });
     this.#idle = idle ?? null;
+    this.#feelings = feelings;
     if (idle !== undefined) this.pose(idle, 1, 0);
     this.#compose(0);
   }
@@ -282,7 +286,8 @@ export class Puppet extends Object3D {
   }
 
   feel(what: Feeling | Expression, over = 5): void {
-    this.face.feel(what, over);
+    const own = typeof what === 'string' ? this.#feelings[what] : undefined;
+    this.face.feel(typeof what === 'string' && own !== undefined ? { ...EXPRESSIONS[what], ...own } : what, over);
   }
 
   mouth(shape: Mouth | null): void {

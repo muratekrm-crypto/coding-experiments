@@ -15,7 +15,8 @@ import { luck } from './twos.ts';
 /** Hairs per square metre, their length and width in metres, and how far they lean over, 0..1. */
 const WOOL: Partial<Record<CraftName, readonly [many: number, long: number, wide: number, lean: number]>> = {
   knit: [3200, 0.021, 0.0016, 0.75],
-  felt: [8000, 0.015, 0.0014, 0.8],
+  // Longer or darker than this they are thorns on a cap.
+  felt: [11000, 0.009, 0.0009, 0.95],
   hair: [7000, 0.021, 0.0019, 0.9],
   weave: [1300, 0.014, 0.0015, 0.7],
   rope: [16000, 0.012, 0.0011, 0.6],

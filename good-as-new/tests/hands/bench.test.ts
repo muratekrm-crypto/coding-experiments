@@ -267,9 +267,13 @@ describe('belt and alternator', { skip }, () => {
   test('the belt has it as long as it is on', async () => {
     const r = await rig('pull');
     const me = loosen(r);
+    // One pull more lets each hang by its last threads, and only the next one has it out.
     for (const id of ['alt_arm', 'alt_pivot']) {
-      me.undo(id);
-      r.step(1);
+      for (const where of ['hole', 'loose']) {
+        me.undo(id);
+        r.step(1);
+        assert.equal(r.bolt(id).where, where, id);
+      }
     }
     me.go('alternator', 0.35);
     r.browser.down();

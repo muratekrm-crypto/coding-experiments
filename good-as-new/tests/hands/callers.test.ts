@@ -8,7 +8,7 @@ import { runFor, signals } from '../../src/sim/index.ts';
 import type { Game } from '../../src/sim/index.ts';
 import { numberParts, plateParts } from '../../src/world/car/plate.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
-import { CAR, callerOf, contentFor, frontOf, newGame } from '../../src/world/scenes/onebolt/car.ts';
+import { CAR, callerOf, contentFor, frontOf, insideOf, newGame } from '../../src/world/scenes/onebolt/car.ts';
 import { Listener } from '../../src/world/scenes/onebolt/listener.ts';
 
 const FRAME = 1 / 60;
@@ -69,6 +69,15 @@ describe('what rolls in', () => {
       const [before, now] = [callerOf(nth - 1), callerOf(nth)];
       for (const what of ['paint', 'trouble', 'plate'] as const) assert.notEqual(before[what], now[what], `${what} of ${nth}`);
     }
+  });
+
+  test('nobody has what the one before had on the key, on the dashboard and on the seat', () => {
+    for (let nth = 1; nth < 200; nth++) {
+      const [before, now] = [insideOf(nth - 1), insideOf(nth)];
+      for (const what of ['fob', 'rider', 'left', 'seats'] as const) assert.notEqual(before[what], now[what], `${what} of ${nth}`);
+    }
+    const all = Array.from({ length: 60 }, (_, nth) => insideOf(nth)).map(({ fob, rider, left }) => `${fob} ${rider} ${left}`);
+    assert.equal(new Set(all).size, all.length);
   });
 
   test('the clock goes on, and nobody comes at noon', () => {

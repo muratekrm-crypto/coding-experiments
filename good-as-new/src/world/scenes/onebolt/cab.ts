@@ -5,17 +5,23 @@ import type { Signals } from '../../../sim/index.ts';
 import { GLOWS } from '../../render/craft.ts';
 import type { SceneMaterial } from '../../render/materials.ts';
 import type { Stage } from '../../render/stage.ts';
-import { all, ball, block, ring, tube } from '../../corner/shape.ts';
+import { all, block, ring, tube } from '../../corner/shape.ts';
 import type { Shape } from '../../corner/shape.ts';
+import { FOBS } from './belongings.ts';
+import type { Fob } from './belongings.ts';
 import { facing } from './facing.ts';
 
 export type Switch = 'key' | 'lights';
 type Point = readonly [number, number, number];
 
-/** On the face of the dashboard, which leans a little: all of it beside the wheel, where somebody at the open door sees it. */
+/**
+ * On the face of the dashboard, which leans a little: all of it beside the wheel, where somebody at the
+ * open door sees it. The key is the one next to the door. A hand that turns it swings its wrist over to
+ * the right, and there is no room for that behind the wheel.
+ */
 const PANEL = [-0.535, 0.815, -0.331] as const;
-const KEY = [-0.465, 0.813, -0.322] as const;
-const KNOB = [-0.612, 0.813, -0.322] as const;
+const KEY = [-0.612, 0.813, -0.322] as const;
+const KNOB = [-0.465, 0.813, -0.322] as const;
 const LAMP = [-0.539, 0.813, -0.322] as const;
 /** Radians, clockwise for whoever sits there. */
 const TURNS = { off: 0, on: 0.95, start: 1.65 } as const;
@@ -30,20 +36,12 @@ function barrel(): Shape {
   );
 }
 
-/** A key one can see is a key: a loop to get two fingers on. A little ball of wool hangs from it that somebody's child made. */
+/** A key one can see is a key: a loop to get two fingers on. What hangs from it is whoever's it is (belongings.ts). */
 function key(): Shape {
   const bow = tube(ring(1, 20).map(([a, b]) => [0, a * 0.0112, 0.0245 + b * 0.0098]), 0.0034, { segments: 8, steps: 2, loop: true, flat: 0.55 });
   return all(
     bow.of('brass', 'brass'),
     block(0.0026, 0.0085, 0.022, { round: 0.0006, bow: 0 }).at(0, 0, 0.006).of('brass', 'brass'),
-  );
-}
-
-function fob(): Shape {
-  return all(
-    tube([[0, 0.004, 0], [0.009, -0.004, 0], [0, -0.013, 0], [-0.009, -0.004, 0]], 0.0009, { segments: 6, loop: true, steps: 5 }).of('steel', 'steel'),
-    tube([[0, -0.013, 0], [0.002, -0.03, 0.001], [0.001, -0.046, 0]], 0.0011, { segments: 5 }).of('rope', 'wool_cream'),
-    ball(0.0155, 20).at(0.001, -0.058, 0.002).of('knit', 'tomato'),
   );
 }
 
@@ -67,7 +65,7 @@ function panel(): Shape {
 
 export class Cab {
   readonly #key = new Object3D();
-  readonly #fob = new Object3D();
+  readonly #fob: Mesh;
   readonly #knob = new Object3D();
   readonly #lamp: SceneMaterial;
   #turn = 0;
@@ -102,15 +100,20 @@ export class Cab {
     lock.add(this.#key);
     this.#key.position.z = 0.009;
     put(key(), this.#key);
+    this.#fob = put(FOBS.pompom(), lock);
     this.#fob.position.set(0, -0.0085, 0.031);
-    lock.add(this.#fob);
-    put(fob(), this.#fob);
     put(collar(), light);
     light.add(this.#knob);
     put(knob(), this.#knob);
     put(facing([[0.0065, 0.004], [0.0095, 0.003], [0.0105, 0], [0.0105, -0.004]], { segments: 24 }).of('chrome', 'chrome'), lamp);
     put(facing([[0, 0.0045], [0.004, 0.0038], [0.0068, 0.0015], [0.0068, -0.002]], { segments: 20 }).of('resin', 'red', 0.4, GLOWS), lamp, this.#lamp);
     stage.join(home, { casts: false });
+  }
+
+  /** What hangs from the key. */
+  hang(fob: Fob): void {
+    this.#fob.geometry.dispose();
+    this.#fob.geometry = FOBS[fob]().geometry();
   }
 
   /** What of these a ray is on. */

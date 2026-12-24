@@ -1,18 +1,22 @@
 /** Hands that do something else than the bolts: at the window, at the bonnet, on the cloth. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { MeshBasicMaterial, Object3D, Vector3 } from 'three';
+import { Matrix4, MeshBasicMaterial, Object3D, Vector3 } from 'three';
 import { smudge } from '../../src/hands/dirt.ts';
-import { PALM, PINCH } from '../../src/hands/holds.ts';
+import type { Act, Put } from '../../src/hands/elsewhere.ts';
+import { FLAT, PALM, PINCH } from '../../src/hands/holds.ts';
 import { PLACES } from '../../src/hands/skin.ts';
 import type { Wear } from '../../src/hands/skin.ts';
+import { aimAt } from '../../src/world/camera/docks.ts';
+import type { Dock } from '../../src/world/camera/docks.ts';
 import { Book } from '../../src/world/render/book.ts';
 import type { Stage } from '../../src/world/render/stage.ts';
 import { Cab } from '../../src/world/scenes/onebolt/cab.ts';
+import { WHEEL } from '../../src/world/scenes/onebolt/cabin.ts';
 import { Lowering } from '../../src/world/scenes/onebolt/bonnet.ts';
 import { Clearing } from '../../src/world/scenes/onebolt/clearing.ts';
 import type { Lid } from '../../src/world/scenes/onebolt/lid.ts';
-import { NOSE, WINDOW } from '../../src/world/scenes/onebolt/places.ts';
+import { WINDOW } from '../../src/world/scenes/onebolt/places.ts';
 import { Switching } from '../../src/world/scenes/onebolt/switching.ts';
 import { missing, rig } from './rig.ts';
 
@@ -41,19 +45,95 @@ describe('hands that are somewhere else', { skip }, () => {
     assert.equal(elsewhere.out, false, 'and then the hand goes back to its pocket');
   });
 
-  test('whoever leaves the window takes the hand along', async () => {
+  for (const name of ['key', 'lights'] as const) {
+    test(`at the ${name} the hand has room, and doesn't go through the rim of the wheel`, async () => {
+      const { scene, hands: { elsewhere } } = await rig();
+      const material = new MeshBasicMaterial();
+      const stage = { scene: new Object3D(), book: new Book(), materials: { set: () => material }, join: () => {} } as unknown as Stage;
+      const wheel = new Matrix4().makeRotationX((WHEEL.tilt * Math.PI) / 180).setPosition(...WHEEL.at).invert();
+      const { limb, moved } = elsewhere.arms.left;
+      const { mesh } = limb.hand;
+      let holds = true;
+      elsewhere.start(new Switching(new Cab(stage), name, () => {}, () => holds));
+      let near = Infinity;
+      for (let t = 0; t < 2.2; t += FRAME) {
+        elsewhere.step(FRAME);
+        if (t > 1.2) holds = false;
+        if (!elsewhere.out || Math.round(t / FRAME) % 3 > 0) continue;
+        limb.show(true, moved);
+        scene.updateMatrixWorld(true);
+        for (let i = 0; i < mesh.geometry.getAttribute('position').count; i += 2) {
+          const { x, y, z } = mesh.localToWorld(mesh.getVertexPosition(i, new Vector3())).applyMatrix4(wheel);
+          near = Math.min(near, Math.hypot(Math.hypot(x, z) - WHEEL.r, y) - WHEEL.thick);
+        }
+      }
+      assert.ok(near > 0.015 && near < 1, `${(near * 1000).toFixed(0)} mm from the rim`);
+    });
+  }
+
+  test('a hand that is needed before its owner has arrived comes out of their pocket, and still finds its place', async () => {
     const { hands: { elsewhere } } = await rig();
-    elsewhere.start({ side: 'left', stand: WINDOW, step: () => true });
-    for (let t = 0; t < 0.3; t += FRAME) {
-      elsewhere.follows(WINDOW.at);
+    const { yaw, pitch } = aimAt(WINDOW.at, WINDOW.to);
+    const put: Put = { where: 'there', at: new Vector3(-0.68, 0.92, -0.2), part: PALM, back: new Vector3(0, 1, 0), hold: FLAT, closed: 0 };
+    const act: Act = { side: 'left', stand: WINDOW, step: (_, arm) => { arm.puts(put); return true; } };
+    const { limb, moved } = elsewhere.arms.left;
+    const eye = new Vector3();
+    const frame = (way: number | null) => {
+      elsewhere.frame({ dock: WINDOW, way, eye, yaw, pitch });
       elsewhere.step(FRAME);
+    };
+    const palm = () => PALM.clone().applyQuaternion(limb.pose.hand).add(limb.pose.wrist).applyMatrix4(moved);
+    const shoulder = () => limb.root(new Vector3()).applyMatrix4(moved);
+
+    eye.set(...WINDOW.at);
+    frame(null);
+    elsewhere.start(act);
+    for (let t = 0; t < 1; t += FRAME) frame(null);
+    const [there, far] = [palm(), shoulder().distanceTo(eye)];
+    elsewhere.stop();
+
+    eye.add(new Vector3(-0.35, 0.2, 0.3));
+    frame(0.7);
+    elsewhere.start(act);
+    for (let t = 0; t < 0.6; t += FRAME) {
+      frame(0.7 + 0.3 * (t / 0.6));
+      assert.ok(Math.abs(shoulder().distanceTo(eye) - far) < 0.01, 'the arm belongs to whoever is on their way');
+      eye.lerp(new Vector3(...WINDOW.at), 0.12);
     }
-    assert.ok(elsewhere.out);
-    for (let t = 0; t < 0.3; t += FRAME) {
-      elsewhere.follows(NOSE.at);
+    eye.set(...WINDOW.at);
+    for (let t = 0; t < 0.4; t += FRAME) frame(null);
+    assert.ok(palm().distanceTo(there) < 0.004, `${(palm().distanceTo(there) * 1000).toFixed(0)} mm beside where it is otherwise`);
+  });
+
+  test('whoever leaves the window takes the arm along, and it is gone before one could look behind it', async () => {
+    const { hands: { elsewhere } } = await rig();
+    const eye = new Vector3(...WINDOW.at);
+    const put: Put = { where: 'there', at: new Vector3(-0.6, 0.9, -0.3), part: PALM, back: new Vector3(0, 1, 0), hold: FLAT, closed: 0 };
+    elsewhere.start({ side: 'left', stand: WINDOW, step: (_, arm) => { arm.puts(put); return true; } });
+    const { limb: { pose }, moved } = elsewhere.arms.left;
+    /** Where the wrist is in front of the eye, in metres. */
+    const frame = (dock: Dock | null, way: number | null) => {
+      elsewhere.frame({ dock, way, eye, yaw: 0.7, pitch: -0.4 });
       elsewhere.step(FRAME);
+      return pose.wrist.clone().applyMatrix4(moved).sub(eye);
+    };
+    for (let t = 0; t < 0.6; t += FRAME) frame(WINDOW, null);
+    assert.ok(elsewhere.out);
+    const there = frame(WINDOW, null);
+    let [low, frames] = [0, 0];
+    for (let way = 0; elsewhere.out && way < 1; way += 0.02, frames++) {
+      // Quicker than anybody walks.
+      eye.x -= 0.15;
+      const seen = frame(null, way);
+      if (!elsewhere.out) break;
+      assert.ok(Math.hypot(seen.x, seen.z) < 0.75, `it goes with the eye, and is ${Math.hypot(seen.x, seen.z).toFixed(2)} m from it`);
+      const down = there.y - seen.y;
+      assert.ok(down >= low - 1e-3, 'and sinks');
+      low = down;
     }
     assert.equal(elsewhere.out, false);
+    assert.ok(frames <= 11, `${frames} frames of a way of 50`);
+    assert.ok(low > 0.3, `${low.toFixed(2)} m down when it goes out`);
   });
 
   test('the bonnet comes down under a hand, which lies on it for a moment', async () => {

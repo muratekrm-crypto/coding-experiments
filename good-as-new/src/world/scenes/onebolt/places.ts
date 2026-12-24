@@ -53,9 +53,10 @@ export const WORLDS = {
 } as const;
 
 /**
- * What a click on the bonnet is for. `lean`: it is up, and whoever clicks on it wants to see what is
- * under it. `done`: they have been in there and everything is done up again, so it comes down, wherever
- * they take hold of it. `shut`: it is down, and a click lifts it.
+ * What a click on the bonnet is for. `lean`: it is up, and whoever clicks on it for the first time
+ * wants to see what is under it. `done`: they have been in there. From then on the bonnet is the bonnet
+ * and the engine the engine, so it comes down, wherever they take hold of it, right or wrong as things
+ * are in there. `shut`: it is down, and a click lifts it.
  */
 export type Sheet = 'lean' | 'done' | 'shut';
 export type What = 'bay' | 'window' | 'man' | 'bonnet' | 'radio';

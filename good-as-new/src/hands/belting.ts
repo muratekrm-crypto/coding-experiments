@@ -11,6 +11,7 @@ import { AHEAD, EYE, RIGHT, leanBy } from './bay.ts';
 import { Belt } from './belt.ts';
 import type { Round } from './belt.ts';
 import type { Bolt } from './bolts.ts';
+import { Craning } from './craning.ts';
 import { Wobble, clamp, soft } from './ease.ts';
 import { BELT, HAND, HELD } from './feel.ts';
 import { Finding } from './finding.ts';
@@ -64,10 +65,13 @@ export class Belting {
   /** Seconds since the rules last heard where the alternator stands. */
   #told = 0;
   readonly #cursor = new Vector2();
+  /** The head goes after a finger that feels for something it can't see. */
+  readonly craning: Craning;
   #job: Moving | Lever | Pinch | null = null;
 
   constructor(stage: Stage, work: Work, machine: CarMachine, player: Player, model: Model) {
     [this.work, this.machine, this.#player] = [work, machine, player];
+    this.craning = new Craning(work, player.rig);
     this.alternator = new Alternator(work.bay);
     const { pulleys, width, thick, swing_at } = model.props('slot:belt') as unknown as Props;
     const [crank, pump, last] = [pulleys[0]!, pulleys[1]!, pulleys[2]!];
@@ -194,7 +198,9 @@ export class Belting {
   /** Share of its way the eye has leaned in, and how much larger that shows what it looks at. */
   #lean(dt: number): number {
     const { rig } = this.#player;
-    const goal = this.tests && !this.calm && !rig.settings.cuts ? 1 : 0;
+    const still = this.calm || rig.settings.cuts;
+    this.craning.step(dt, still);
+    const goal = this.tests && !still ? 1 : 0;
     this.#leans += clamp(goal - this.#leans, -dt / BELT.leans, dt / BELT.leans);
     return (rig.lens = 1 + (BELT.lens - 1) * soft(this.#leans));
   }
@@ -438,7 +444,11 @@ class Lever implements Job {
     this.#pulled = true;
     if (!this.#held) {
       this.leave();
-      if (this.#refused) work.then(new Finding(work, this.#holding, ({ spot: { id } }) => this.#all.runs && id === 'alt_pivot'));
+      if (this.#refused) {
+        work.then(new Finding(work, this.#holding, {
+          shy: ({ spot: { id } }) => this.#all.runs && id === 'alt_pivot', sees: (bolt) => this.#all.craning.after(bolt),
+        }));
+      }
       return false;
     }
     if (this.#holding.length > 0) {

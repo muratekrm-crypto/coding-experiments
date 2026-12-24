@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **Milestone** | M0 "One bolt" |
-| **Doing** | M0 is about to close: 0.18 answers the third critic, a fourth, fresh one is playing. If nothing serious is left, the build goes to the same link. In worktrees for M1: 1.07 the engine (second round), 1.09 tools, 1.11 Sabri, Hayri and Fikret (second round, after a stranger read their faces), 1.12 how they move, 1.29d words, 1.31b a week in words. **The way to the slice comes before everything else:** 1.07, 1.09, 1.11, 1.12, then 1.13, 1.14, 1.05, 1.16 to 1.20, 1.26, 1.30a, then 1.30 |
+| **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
+| **Doing** | In worktrees: 1.07 the engine (second round), 1.09 tools, 1.12 how they move, 1.29d words (second round, after two readers), 1.31b a week in words. **The way to the slice comes before everything else:** 1.07, 1.09, 1.12, then 1.13, 1.14, 1.05, 1.16 to 1.20, 1.26, 1.30a, then 1.30. The processor is the narrow place, not the render slots: six builders at once fill it |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 15:22 UTC, the one-bolt build of commit `27a0ae9f`, with the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -68,6 +68,7 @@
 | 0.16 | lead | The first picture no longer freezes the page | done |
 | 0.17 | lead | The game finds its own pace on a slow computer | done |
 | 0.18 | lead | What the third critic called serious: bad work comes back, a way home one can watch, a hand that finds the other bolt | done |
+| 0.19 | lead | What the fourth critic asked for and could be had cheaply; M0 closes | done |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 
@@ -103,6 +104,8 @@
 
 **0.18 The way home.** The bonnet comes down, the shutter falls, and a street in chalk shows what the whole street hears; whoever comes back pays nothing. Every car has its own number and life; Sabri shows two fingers when one bolt is still fast. *Owns:* `src/world/scenes/onebolt/{leaving,ledger}.ts`, `src/ui/screens/{farewell,street}.ts`, `src/hands/finding.ts`. *Needs:* 0.11. *Check:* `tools/plays/onebolt-goodbye.mjs` (131 checks), `onebolt-done.mjs`, a fresh critic.
 
+**0.19 Before M0 closes.** The fourth critic: "Thumbs up for this piece, narrowly. It's the best-feeling belt I've ever tightened, but I wouldn't play a fourth car." One point was called serious: one job, three times, in what looks like the same car. That is what one bolt is, and what M1 is for, so M0 closes with it. What was cheap is done: the head leans over to a bolt that hides, a nut the belt pulls at keeps its last threads, any click shuts a bonnet one has been under, every car has its owner's things in it, the shadow of the sun has soft edges, Sabri has the face of 1.11, whoever steps back takes their arms along, nobody lifts the bonnet from across the shop, and a second tab with the game is noticed and forgotten again. *Check:* the four `tools/plays/onebolt*.mjs` against the finished build, `npm run check`.
+
 **0.11 One-bolt build.** *Owns:* `src/app/`, `src/main.ts`. *Needs:* all above. *Check:* from page load with real input: start the engine, hear (measured) and see the squeal, tighten, squeal gone, overtighten possible. Published.
 
 ---
@@ -122,7 +125,7 @@
 | 1.08 | 4 | Your hands | 1.01, 0.10 | done |
 | 1.09 | 3 | Tools | 1.01 | doing |
 | 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | done |
-| 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | doing |
+| 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | done |
 | 1.12 | 4 | How they move | 1.10 | doing |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
 | 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | todo |
@@ -153,6 +156,7 @@
 | 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | done |
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | doing |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | doing |
+| 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
 
@@ -194,6 +198,7 @@
 **1.29e** The writer's last short round before the new moments. *Owns:* `src/content/words/`, `tools/words.ts`, `tests/words/`. *Check:* the ten visits and three weeks, read by the lead.
 **1.29d** Words for the new moments. *Owns:* `src/content/words/`. *Check:* a reader who can't tell deserved thanks from undeserved ones.
 **1.31b** The text version learns the calendar, understands what the four strangers typed, and its lamp shows instead of telling. *Owns:* `tools/shop/`. *Check:* at most three lines in a hundred missed; then strangers live a week.
+**1.25e** What people say agrees with what one sees, hears and feels. *Owns:* `src/sim/people/`, `src/sim/job/`, `src/sim/day/`. *Check:* sixteen causes, thirty seeds: whatever a customer reports is there for whoever looks for it; the balance stays.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
 
 ---

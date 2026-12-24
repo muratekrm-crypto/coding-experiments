@@ -171,10 +171,24 @@ test('two tabs find each other, and the second one closing is good news', () => 
   };
   const told: [string, number][] = [];
   const tab = (name: string) => new Twice((others) => told.push([name, others]), make, name);
-  tab('a');
+  const a = tab('a');
   assert.deepEqual(told, []);
   tab('b').leave();
   assert.deepEqual(told, [['b', 1], ['a', 1], ['a', 0]]);
+  // One that crashes says no goodbye. As long as it answers it is there, and after three hellos into nothing it isn't.
+  told.length = 0;
+  const [c, d] = [tab('c'), tab('d')];
+  a.leave();
+  told.length = 0;
+  for (let i = 0; i < 9; i++) c.ask();
+  assert.deepEqual(told, []);
+  for (const one of [...open].slice(-1)) open.delete(one);
+  for (let i = 0; i < 3; i++) c.ask();
+  assert.deepEqual(told, []);
+  c.ask();
+  assert.deepEqual(told, [['c', 0]]);
+  c.leave();
+  d.leave();
   // A browser without channels, or one that forbids them.
   new Twice(() => assert.fail(), () => { throw new Error('no'); }).leave();
 });

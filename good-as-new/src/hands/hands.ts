@@ -154,6 +154,7 @@ export class Hands {
     if (work.here && !here) work.drop();
     work.here = here;
     this.#presence.frame(dt, rig, here);
+    this.elsewhere.frame(rig);
     this.#show();
     if (out && !work.out) work.pocket();
     this.ways.frame(dt);

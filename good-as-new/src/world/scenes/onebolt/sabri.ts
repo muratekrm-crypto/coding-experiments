@@ -211,7 +211,7 @@ export class Sabri {
       sign.cue('down', 0.45, 6);
       this.#cue('calm', 0, 5);
       this.#cue('look_up', 0.9, 5);
-      this.#cue('doubting', 0.3, 6);
+      this.#cue('doubting', 0.6, 6);
     });
     for (const [at, to] of [[1.35, 0.55], [1.7, -0.6], [2.05, 0.6], [2.4, -0.55], [2.75, 0.4], [3.05, 0]] as const) this.#in(at, () => sign.cue('rock', to, 4));
     this.#in(3.2, () => sign.cue('flat', 0, 8));

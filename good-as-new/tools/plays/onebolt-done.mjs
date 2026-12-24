@@ -24,7 +24,7 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   };
   const choose = async (words) => {
     await step(0.8);
-    const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox();
+    const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox({ timeout: 20_000 });
     expect(box !== null, `there is "${words}" to choose`);
     await click([box.x + box.width / 2, box.y + box.height / 2]);
   };
@@ -86,26 +86,40 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   await step(0.3);
   expect((await state()).radio === null, 'and then it is off');
 
-  // ---- Before anybody has touched the car, a click on the open bonnet leans in, and only its edge pulls it down ----
-  await go('edge', 0.4);
-  await press();
-  await go([at[0], at[1] + 120], 0.35);
-  await release();
-  await until('by its front edge anybody can pull it down', ({ shut }) => shut, 5);
-  await choose('Not yet');
-  await go('bonnet', 0.4);
-  await click();
-  await until('and a click lifts it', ({ bonnet }) => bonnet === 1, 5);
-  await step(0.6);
-  if ((await state()).dock !== null) await back();
+  // ---- Before anybody has been at the engine, a click on the open bonnet leans in, and only its edge pulls it down ----
   await go('bonnet', 0.4);
   await press();
   await go([at[0], at[1] + 120], 0.3);
   await release();
   await step(0.6);
   expect((await state()).bonnet === 1, 'nobody shuts a car they have not looked into');
-  await go('sabri', 0.1);
-  await lean('bonnet', 'bay_front');
+  // That was a look, so the picture has gone along with the mouse. Back again.
+  await press();
+  await go([at[0], at[1] - 120], 0.3);
+  await release();
+  await step(0.4);
+  await go('edge', 0.4);
+  await press();
+  await go([at[0], at[1] + 120], 0.35);
+  await release();
+  await until('by its front edge anybody can pull it down', ({ shut }) => shut, 5);
+  await choose('Not yet');
+  const lift = async () => {
+    await go('bonnet', 0.4);
+    await click();
+    await until('a click lifts it', ({ bonnet }) => bonnet === 1, 5);
+    await step(0.6);
+    if ((await state()).dock !== null) await back();
+  };
+  await lift();
+
+  // ---- And whoever has had a look shuts it with a click, though nothing has been done to it. Lifting it was one ----
+  await go('bonnet', 0.4);
+  await click();
+  await until('one look is enough', ({ shut }) => shut, 5);
+  await choose('Not yet');
+  await lift();
+  await lean('belt', 'bay_front');
 
   // ---- One bolt out and in again: that is work ----
   await go('alt_arm', 0.4);
@@ -115,9 +129,8 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   await release();
   await step(0.6);
   await back();
-  await go('bonnet', 0.4);
-  await click();
-  await until('with a loose bolt a click on it leans in', ({ dock, way }) => dock === 'bay_front' && way === null, 3);
+  // A loose bolt doesn't change what a click on the bonnet means. Back to work one gets by the engine.
+  await lean('belt', 'bay_front');
   await go('alt_arm', 0.4);
   await press();
   await go('alt_arm-0.056', 0.35);
@@ -174,13 +187,9 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   await release();
   await until('downwards shuts it', ({ shut }) => shut, 5);
   await shot('5-shut');
-  await go('bonnet', 0.4);
-  await click();
-  await until('a click lifts it', ({ bonnet }) => bonnet === 1, 5);
-  await step(0.6);
+  await lift();
 
   // ---- Right ----
-  if ((await state()).dock !== null) await back();
   await runs(1, 7);
   await until('he shows what is left to do', ({ mood }) => mood === 'shuts', 4);
   await until('a slip', ({ slips }) => slips.length > 0, 12);

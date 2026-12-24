@@ -112,6 +112,11 @@ export class Rig {
     return joint;
   }
 
+  /** Some have a bone that others don't. */
+  find(name: string): Joint | null {
+    return this.#byName.get(name) ?? null;
+  }
+
   /** Many heads share one skeleton, but nobody's eyes are where another one has them: the bones that turn them go
    * there. In the space of the puppet, before `build`. */
   eyes(places: Readonly<Record<Side, Vector3>>): void {

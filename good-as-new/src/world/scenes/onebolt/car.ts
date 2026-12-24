@@ -9,6 +9,8 @@ import type { Content, Game } from '../../../sim/index.ts';
 import type { Laid } from '../../../hands/bay.ts';
 import type { Towel } from '../../../hands/things.ts';
 import type { ColourName } from '../../render/palette.ts';
+import type { Fob, Left, Rider } from './belongings.ts';
+import type { Inside } from './cabin.ts';
 
 export const CAR = 'keklik';
 const TROUBLE = 'belt_hangs';
@@ -64,6 +66,22 @@ export function callerOf(nth: number): Caller {
     nuts: trouble === 'loose' ? 0.12 + 0.12 * share(0.6) : 1,
     charge: trouble === 'loose' ? 0.86 : 0.88 + 0.04 * share(0.3),
   };
+}
+
+/** What the factory put into a car of this colour: seats, their piping, the wheel. */
+const TRIMS: Readonly<Partial<Record<ColourName, readonly [ColourName, ColourName, ColourName]>>> = {
+  cream: ['walnut', 'beige', 'cream'], blue_pale: ['navy', 'cream', 'bakelite_black'], tomato: ['beige', 'tomato', 'cream'], green_dark: ['felt_brown', 'mustard', 'bakelite_brown'],
+  mustard: ['charcoal', 'mustard', 'bakelite_black'], turquoise: ['cream', 'turquoise', 'white'], white: ['sour_cherry', 'cream', 'cream'],
+};
+const HANGS: readonly Fob[] = ['pompom', 'strap', 'eye', 'float', 'bell', 'beads'];
+const RIDES: readonly Rider[] = ['rose', 'papers', 'dog', 'spool', 'cologne'];
+const LIES: readonly Left[] = ['blanket', 'cap', 'toy', 'loaves'];
+
+/** Whose car it is, for whoever looks in at the window. Sixty come before the first two share all three of their things. */
+export function insideOf(nth: number): Inside & { readonly fob: Fob } {
+  const [seats, piping, wheel] = TRIMS[callerOf(nth).paint] ?? TRIMS.cream!;
+  const of = <T>(list: readonly T[]): T => list[nth % list.length]!;
+  return { seats, piping, wheel, fob: of(HANGS), rider: of(RIDES), left: of(LIES) };
 }
 
 /** There is a heap of them in the corner, and nobody remembers from whose kitchen. */

@@ -7,6 +7,7 @@
 import type { BufferGeometry } from 'three';
 import { FIRST_SLOT, PALETTE, SLOTS } from '../render/palette.ts';
 import type { Colour, ColourName, Slots } from '../render/palette.ts';
+import type { Mould } from '../render/model.ts';
 import { colourIndex, craftIndex } from '../render/vertex.ts';
 
 /** What a pack says about somebody's skin, on the node of the head. */
@@ -16,13 +17,16 @@ export interface Complexion {
   flush?: number;
   /** Shaven, and one sees it. */
   beard?: boolean;
+  /** Sun or years, where the pack says so (`near.py`: STAIN): what is mixed into the skin, and how much of it. */
+  stain?: readonly [hex: string, share: number] | null;
 }
 
-type Tone = 'lip' | 'flush' | 'warm' | 'beard';
+type Tone = 'lip' | 'flush' | 'warm' | 'beard' | 'stain';
 /** What to mix in, and how much of it. In the order in which they get a slot. */
 const MIXED: readonly (readonly [Tone, with_: string, share: (who: Required<Complexion>) => number])[] = [
   ['lip', '8A2C28', ({ red }) => 0.12 + 0.6 * red], ['flush', 'C0402E', ({ flush }) => 0.30 * flush],
-  ['beard', '3E5C82', () => 0.27], ['warm', 'C0402E', ({ flush }) => 0.15 * flush],
+  // Dark and hardly blue: what is paler than the skin looks like flour in the light of a lamp.
+  ['beard', '332F36', () => 0.27], ['stain', '', () => 0], ['warm', 'C0402E', ({ flush }) => 0.15 * flush],
 ];
 /** Where every slot is taken: the colour of the palette that is nearest to such lips. */
 const NEAREST: Partial<Record<string, ColourName>> = { skin_1: 'skin_3', skin_2: 'skin_red', skin_3: 'rag_red', skin_4: 'rust' };
@@ -52,19 +56,29 @@ export function slotsIn(worn: Iterable<BufferGeometry>): ReadonlySet<string> {
   return found;
 }
 
-export function skinOf(skin: Colour, taken: ReadonlySet<string>, { red = 0.32, flush = 1, beard = false }: Complexion): Skin {
+export function skinOf(skin: Colour, taken: ReadonlySet<string>, { red = 0.32, flush = 1, beard = false, stain = null }: Complexion): Skin {
   const free = SLOTS.filter((slot) => !taken.has(slot) && slot !== 'skin');
   const slots: { -readonly [K in keyof Slots]: Slots[K] } = {};
   const tones: Partial<Record<Tone, number>> = {};
   if (free.length === 0) return { slots, tones: { lip: colourIndex(NEAREST[skin] ?? 'lip') } };
   for (const [tone, other, share] of MIXED) {
-    if (tone === 'beard' && !beard) continue;
+    if ((tone === 'beard' && !beard) || (tone === 'stain' && stain === null)) continue;
     const slot = free.shift();
     if (slot === undefined) break;
-    slots[slot] = mixed(hexOf(skin), other, share({ red, flush, beard }));
+    slots[slot] = tone === 'stain' && stain !== null ? mixed(hexOf(skin), ...stain) : mixed(hexOf(skin), other, share({ red, flush, beard, stain }));
     tones[tone] = FIRST_SLOT + SLOTS.indexOf(slot);
   }
   return { slots, tones };
+}
+
+/** For a whole pack that is no `Puppet` but moves by its own poses: gives its skin its colours, and says which slots
+ * they are in. `mould.make({ slots: toned(mould) })`. */
+export function toned(mould: Mould): Slots {
+  const { nodes, slots } = mould.pack;
+  const all = nodes.flatMap((node) => mould.levels(node).map(({ geometry }) => geometry));
+  const skin = skinOf(slots.skin ?? 'skin_2', slotsIn(all), (nodes.find(({ name }) => name === 'head')?.props ?? {}) as Complexion);
+  for (const geometry of new Set(all)) coloured(geometry, skin);
+  return skin.slots;
 }
 
 /** From what the kit wrote to colours. */
@@ -78,7 +92,7 @@ export function coloured(geometry: BufferGeometry, { tones }: Skin): void {
     mask.setW(i, 0);
     if (said > 0.65 && said < 0.85) mat.setY(i, between);
     if (mat.getY(i) !== skin) continue;
-    const tone = said > 0.85 ? tones.lip : said > 0.42 ? tones.flush : said > 0.25 ? tones.warm : said > 0.12 ? tones.beard : undefined;
+    const tone = said > 0.85 ? tones.lip : said > 0.42 ? tones.flush : said > 0.25 ? tones.warm : said > 0.12 ? tones.beard : said > 0.04 ? tones.stain : undefined;
     if (tone !== undefined) mat.setY(i, tone);
   }
 }

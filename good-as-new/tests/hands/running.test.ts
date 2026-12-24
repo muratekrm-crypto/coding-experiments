@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { Ray, Vector3 } from 'three';
+import { TURN } from '../../src/hands/feel.ts';
 import { CarMachine } from '../../src/hands/machine.ts';
 import { signals, runFor } from '../../src/sim/index.ts';
 import { CAR, contentFor, newGame } from '../../src/world/scenes/onebolt/car.ts';
@@ -98,14 +99,26 @@ describe('with the engine running', { skip }, () => {
     me.undo('alt_pivot');
     me.undo('alt_arm');
     start();
-    // The second pull takes it right out.
-    me.go('alt_arm', 0.35);
-    r.browser.down();
-    r.frame();
-    me.go('alt_arm+0.15', 0.45);
-    r.step(0.3);
-    r.browser.up();
-    r.step(0.6);
+    /** As far as somebody pulls who has seen that it gives. */
+    const away = () => {
+      me.go('alt_arm', 0.35);
+      r.browser.down();
+      r.frame();
+      me.go('alt_arm+0.15', 0.45);
+      r.step(0.3);
+      r.browser.up();
+      r.step(0.6);
+    };
+    // The belt pulls at it, so it doesn't jump out at somebody who wants it a little looser still: first it runs out to its last threads.
+    const bolt = r.bolt('alt_arm');
+    const seated = bolt.at.clone();
+    away();
+    assert.equal(bolt.where, 'hole');
+    assert.ok(bolt.hangs);
+    const stands = bolt.at.clone().sub(seated).dot(bolt.out());
+    assert.ok(stands > 0.003, `one sees that it stands off: ${stands}`);
+    assert.equal(machine.bolt('alt_arm').turn, TURN.hangs);
+    away();
     assert.equal(r.bolt('alt_arm').where, 'loose');
     assert.equal(kind(), 'squeal');
     /** Slowly outwards by so many pixels, and what one hears on the way. */

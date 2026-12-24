@@ -68,6 +68,8 @@ export class Rig implements View {
   readonly shake = new Vector3();
   /** Something small may make the picture narrower for as long as one looks at it. 1 is as it was, a half shows it twice as large. */
   lens = 1;
+  /** Somebody stretches their neck to see past something: metres `by` which the eye has gone, and what it keeps where it was in the picture. */
+  readonly crane = { by: new Vector3(), to: new Vector3() };
 
   /** What the camera shows. */
   readonly eye = new Vector3();
@@ -248,9 +250,16 @@ export class Rig implements View {
     const most = SHAKE * settings.shake;
     const dip = clamp(this.#dip.value, -1, 1);
     const moved = this.shake.clone().add(new Vector3(0, dip * most, 0)).clampLength(0, most);
-    this.eye.copy(this.#base.eye).add(moved);
-    this.yaw = this.#base.yaw + this.#followYaw.value;
-    this.pitch = clamp(this.#base.pitch + this.#followPitch.value + dip * NOD * settings.shake, -Math.PI / 2, Math.PI / 2);
+    const { by, to } = this.crane;
+    this.eye.copy(this.#base.eye).add(moved).add(by);
+    let [yaw, pitch] = [this.#base.yaw + this.#followYaw.value, this.#base.pitch + this.#followPitch.value];
+    if (by.lengthSq() > 0) {
+      const [here, there] = [this.#base.eye, this.#base.eye.clone().add(by)].map((from) => aimAt([from.x, from.y, from.z], [to.x, to.y, to.z])) as [ReturnType<typeof aimAt>, ReturnType<typeof aimAt>];
+      yaw += nearAngle(there.yaw - here.yaw, 0);
+      pitch += there.pitch - here.pitch;
+    }
+    this.yaw = yaw;
+    this.pitch = clamp(pitch + dip * NOD * settings.shake, -Math.PI / 2, Math.PI / 2);
     this.fov = this.lens === 1 ? this.#base.fov : (2 * Math.atan(Math.tan((this.#base.fov * RAD) / 2) * this.lens)) / RAD;
   }
 

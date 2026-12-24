@@ -9,6 +9,8 @@
  */
 import { BoxGeometry, BufferAttribute, BufferGeometry, Matrix4, Mesh, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { oneMouth } from '../people/one-mouth.ts';
+import { toned } from '../people/puppet-skin.ts';
 import { Bunch } from '../render/bunch.ts';
 import type { Daylight } from '../render/daylight.ts';
 import { Sight } from '../render/detail.ts';
@@ -112,7 +114,7 @@ export async function buildSet(stage: Stage, { arrived }: SetOptions = {}): Prom
     return what;
   });
   const [room, sabriMould, baked, seams, ink] = await Promise.all([
-    told(models.load('corner_room')), told(models.load('sabri_first')),
+    told(models.load('corner_room')), told(models.load('sabri_sits')),
     told(loadBaked(stage.pictures, LIGHT, 'corner')), told(Seams.load(LIGHT, 'corner')), told(stage.pictures.grey('assets/tex/decal/marks.webp')),
   ]);
   const lightmap = baked.maps.get('corner');
@@ -175,10 +177,11 @@ export async function buildSet(stage: Stage, { arrived }: SetOptions = {}): Prom
   regions.put('room', panes);
 
   // ---- Who sits there
-  const sabri = sabriMould.make();
+  const sabri = sabriMould.make({ slots: toned(sabriMould) });
   sabri.position.set(...SABRI.at);
   sabri.rotation.y = (SABRI.turn * Math.PI) / 180;
   sabri.pose('calm');
+  oneMouth(sabri);
   // Strong tea: a small glass of it is as dark as a hand's depth of water.
   const tea = materials.liquid({ murk: 14, stir: 0.03 });
   (sabri.meshOf('tea.tea') as Mesh).material = tea;

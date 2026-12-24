@@ -18,7 +18,7 @@ export default async ({ page, state, step, click, key, shot, expect, reload }) =
   };
   const choose = async (words) => {
     await step(0.8);
-    const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox();
+    const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox({ timeout: 20_000 });
     expect(box !== null, `there is "${words}" to choose`);
     await click([box.x + box.width / 2, box.y + box.height / 2]);
   };
@@ -38,7 +38,8 @@ export default async ({ page, state, step, click, key, shot, expect, reload }) =
   await step(0.5);
   await shot('1-twice');
   await other.close();
-  await real('and it goes with the tab', async () => !(await reads('another tab')));
+  // A tab that is closed says so. One that is killed doesn't, and is missed after three hellos without an answer.
+  await real('and it goes with the tab', async () => !(await reads('another tab')), 45);
 
   // ---- Papers keep still, in the middle of the game ----
   await key('Escape');

@@ -31,7 +31,7 @@ import { SABRI, buildSet } from '../corner/set.ts';
 import type { CornerSet } from '../corner/set.ts';
 import { Lint } from '../looks/motion/lint.ts';
 import { GLOWS } from '../render/craft.ts';
-import { DAYLIGHT } from '../render/daylight.ts';
+import { DAYLIGHT, mixDaylight } from '../render/daylight.ts';
 import type { Daylight } from '../render/daylight.ts';
 import type { Slots } from '../render/palette.ts';
 import type { Opening } from '../render/place.ts';
@@ -40,7 +40,7 @@ import { Cab } from './onebolt/cab.ts';
 import { Cabin } from './onebolt/cabin.ts';
 import type { Switch } from './onebolt/cab.ts';
 import { Switching } from './onebolt/switching.ts';
-import { CAR, callerOf, contentFor, frontOf, minutesTo, newGame, sameOne } from './onebolt/car.ts';
+import { CAR, callerOf, contentFor, frontOf, insideOf, minutesTo, newGame, sameOne } from './onebolt/car.ts';
 import type { Caller, Hour } from './onebolt/car.ts';
 import { Clearing } from './onebolt/clearing.ts';
 import { Leaving } from './onebolt/leaving.ts';
@@ -87,7 +87,12 @@ const DONE = 0.6;
 /** Whoever pulls the bonnet down by so many pixels has pulled it down. */
 const PULLS = 45;
 const DOWN = new Vector2(0, 1);
-const MORNING: Daylight = DAYLIGHT.morning;
+/**
+ * The light of an hour. While one works the sun climbs and goes round, so no two cars stand in the same
+ * one. By half past eleven, when nobody comes any more, it is a third of the way to noon.
+ */
+const lightAt = (minute: number): Daylight =>
+  mixDaylight(DAYLIGHT.morning, DAYLIGHT.noon, 0.32 * Math.min(1, Math.max(0, (minute - 490) / 200)));
 /** Haze of a metre of air above the yard, twice what this morning has elsewhere. */
 const MIST = { value: 0.01 };
 
@@ -166,6 +171,8 @@ export class OneBolt {
   readonly #slots: Slots;
   /** Somebody has a hand on the bonnet, and waits until nothing lies in its way. */
   #falls = false;
+  /** Somebody is on their way to its front, to lift it. */
+  #rises = false;
   /** How it stands, for how long and for how long in his sight, how often he has said so since, and seconds the bonnet has been at rest. */
   #ripe = { how: null as Stand | null, time: 0, seen: 0, signs: 0, still: 0 };
   /** How it sounded since something was moved last. */
@@ -208,9 +215,7 @@ export class OneBolt {
     this.#set = set;
     // The yard has the mist for itself, and none of it hangs in the room: the fronts across are simple ones.
     for (const name of ['yard', 'street']) (set.still.get(name)!.material.uniforms as Record<string, { value: unknown }>).uAirDensity = MIST;
-    set.light(MORNING);
     this.#lint = new Lint(stage, stage.room.opening as Opening, 90);
-    this.#lint.light = stage.light;
 
     this.machine = new CarMachine(newGame(0), CAR);
     this.signals = signals(this.#run);
@@ -315,22 +320,21 @@ export class OneBolt {
 
   /** What a click there would be for. While the bonnet is moving nothing is for anything. */
   #means(ray: Ray): Meant | null {
-    return this.lid.moves || this.#falls ? null : meant(ray, this.#sheet);
+    return this.lid.moves || this.#falls || this.#rises ? null : meant(ray, this.#sheet);
   }
 
   get #sheet(): Sheet {
     if (this.lid.shut) return 'shut';
-    return this.#worked && this.#together && this.#tight ? 'done' : 'lean';
+    return this.#been && this.#together ? 'done' : 'lean';
   }
 
   /**
-   * The open bonnet can also be pulled down, tight nuts or not: by its front edge at any time, and anywhere
-   * once somebody has had their hands under it. A click on it goes on meaning what it means, and whoever
-   * drags sideways looks round.
+   * The open bonnet can also be pulled down: by its front edge at any time, and anywhere once somebody has
+   * been under it. A click on it goes on meaning what it means, and whoever drags sideways looks round.
    */
   #handles(): void {
     const { gestures } = this.player;
-    const grabs = (ray: Ray): boolean => !this.lid.shut && (this.#worked || onEdge(ray)) && this.#means(ray) !== null && meant(ray, 'done')?.what === 'bonnet';
+    const grabs = (ray: Ray): boolean => !this.lid.shut && (this.#been || onEdge(ray)) && this.#means(ray) !== null && meant(ray, 'done')?.what === 'bonnet';
     gestures.on('click', {
       grab: ({ mode, ray }) => (mode === 'look' && grabs(ray) ? { within: 0.7 } : null),
       end: ({ press }) => {
@@ -377,6 +381,10 @@ export class OneBolt {
 
   // ---- What there is left to do ---------------------------------------------------------------------
 
+  /** Somebody has had a look at the engine of this car, since it came in or was opened again. */
+  #been = false;
+  #bright = 1;
+
   /** Somebody has turned or moved something in there, today or before the game was saved. */
   get #worked(): boolean {
     return this.#car.log.some(({ by, act }) => by === 'you' && /^(bolt|part)\./.test(act));
@@ -421,7 +429,7 @@ export class OneBolt {
 
   /** The bonnet is down and everybody has had a look at it. */
   get shut(): boolean {
-    return this.lid.shut && this.#ripe.still > 1.4;
+    return this.lid.shut && !this.#rises && this.#ripe.still > 1.4;
   }
 
   /** How it stands while the bonnet is still open, and for how many seconds somebody has had their head out of there since. */
@@ -432,17 +440,14 @@ export class OneBolt {
 
   /** Shuts the bonnet, or lifts it. */
   swing(down: boolean): void {
-    if (this.lid.moves || this.#falls || this.lid.shut === down || (down && !this.#together)) return;
+    if (this.lid.moves || this.#falls || this.#rises || this.lid.shut === down || (down && !this.#together)) return;
     this.note(down ? 'bonnet shut' : 'bonnet lifted');
-    this.player.change(down ? WORLDS.shut : WORLDS.open);
     if (down) {
+      this.player.change(WORLDS.shut);
       this.hands.belting.letGo();
-      this.player.goTo(NOSE.id);
       this.#falls = true;
-    } else {
-      this.lid.go(false);
-      if (this.#isAt(NOSE)) this.hands.elsewhere.start(new Lifting(this.lid));
-    }
+    } else this.#rises = true;
+    this.player.goTo(NOSE.id);
   }
 
   /** Close enough to where one leans for an arm to be one's own. */
@@ -453,10 +458,19 @@ export class OneBolt {
 
   #swings(dt: number): void {
     const { elsewhere, work } = this.hands;
-    elsewhere.follows(this.player.rig.dock?.at);
+    const away = this.player.rig.dock?.id !== NOSE.id;
+    // Nobody lifts it from where they are not. Whoever walks away again leaves it as it is.
+    if (this.#rises && (away || this.#isAt(NOSE))) {
+      this.#rises = false;
+      if (!away) {
+        this.player.change(WORLDS.open);
+        this.lid.go(false);
+        elsewhere.start(new Lifting(this.lid));
+      }
+    }
     // As soon as whoever does it stands there, and the hands that were over the engine are out of the picture.
     const ready = !work.out && this.#isAt(NOSE);
-    if (this.#falls && this.#clearing.left === Infinity && (ready || this.player.rig.dock?.id !== NOSE.id)) {
+    if (this.#falls && this.#clearing.left === Infinity && (ready || away)) {
       this.#clearing.go(true);
       if (ready) for (const side of ['left', 'right'] as const) elsewhere.start(this.#clearing.taking(side));
     }
@@ -464,7 +478,7 @@ export class OneBolt {
     if (this.#falls && this.#clearing.left < 0.3) {
       this.#falls = false;
       this.lid.go(true);
-      elsewhere.start(new Lowering(this.lid, elsewhere.arms.right.act));
+      if (!away) elsewhere.start(new Lowering(this.lid, elsewhere.arms.right.act));
     }
     this.#ripe.still += dt;
     if (!this.lid.step(dt)) return;
@@ -480,7 +494,7 @@ export class OneBolt {
 
   /** As it was before anybody looked. */
   #lies(shut: boolean): void {
-    this.#falls = false;
+    this.#falls = this.#rises = false;
     this.lid.go(shut, true);
     this.#clearing.go(shut, true);
     this.#ripe = { how: null, time: 0, seen: 0, signs: 0, still: 9 };
@@ -548,6 +562,7 @@ export class OneBolt {
     this.player.leave();
     this.#become(game);
     this.#heard = null;
+    this.#been = false;
     this.#lies(false);
     this.#dress();
     this.sabri.forget();
@@ -571,7 +586,15 @@ export class OneBolt {
     return { day, minute };
   }
 
-  /** Plates and paint of the car that is in, and what somebody has put down on the front of it. */
+  /** The light it stands in. */
+  #shine(): void {
+    const light = lightAt(this.hour.minute);
+    const { inside, outside } = light.exposure;
+    this.#set.light({ ...light, exposure: { inside: inside * this.#bright, outside: outside * this.#bright } });
+    this.#lint.light = light;
+  }
+
+  /** Plates, paint and cabin of the car that is in, what hangs from its key, and what somebody has put down on the front of it. */
   #dress(): void {
     const { paint } = this.caller;
     this.#plates.words = this.caller;
@@ -582,7 +605,10 @@ export class OneBolt {
     this.#clearing.lies();
     const slots = { ...this.#slots, paint_a: paint };
     this.hands.bay.paint.slots = slots;
-    this.#cabin.paint.slots = slots;
+    const { fob, ...inside } = insideOf(this.nth);
+    this.#cab.hang(fob);
+    this.#cabin.dress(slots, inside);
+    this.#shine();
     this.#kit.stage.touch();
   }
 
@@ -673,6 +699,7 @@ export class OneBolt {
     if (kept !== undefined) this.book = readBook(given.book);
     this.#heard = HEARD.has(given.heard as Verdict) ? given.heard as Verdict : null;
     if (kept !== undefined) this.radio.tune(given.radio);
+    this.#been = this.#worked;
     this.#dress();
     const { player, player: { rig } } = this;
     player.leave();
@@ -785,6 +812,7 @@ export class OneBolt {
    */
   #forgets(): void {
     const stood = this.player.rig.dock?.id ?? null;
+    if (stood === DOCK.id) this.#been = true;
     const left = this.#stood === DOCK.id && stood !== DOCK.id;
     this.#stood = stood;
     if (!left) return;
@@ -857,8 +885,9 @@ export class OneBolt {
 
   /** How bright the player wants it, 1 as it was lit. */
   set brightness(much: number) {
-    const { inside, outside } = MORNING.exposure;
-    this.#set.light({ ...MORNING, exposure: { inside: inside * much, outside: outside * much } });
+    if (much === this.#bright) return;
+    this.#bright = much;
+    this.#shine();
   }
 
   /** For good: another one is about to be built. */

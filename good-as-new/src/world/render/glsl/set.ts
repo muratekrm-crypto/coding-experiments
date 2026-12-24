@@ -273,6 +273,17 @@ layout(location = 0) out vec4 oColour;
 void main() { oColour = vec4(gl_FragCoord.z); }
 `;
 
+/** The sun's map at half the size. One texel of every four, as it is: the average of two depths is nobody's depth. */
+export const THINNED_FRAGMENT = /* glsl */ `
+layout(location = 0) out vec4 oColour;
+uniform highp sampler2D uFrom;
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy);
+  gl_FragDepth = texelFetch(uFrom, at * 2 + ivec2((at.x + at.y) & 1, at.y & 1), 0).r;
+  oColour = vec4(0.0);
+}
+`;
+
 /** The sky: a dome that is always out of reach. */
 export const SKY_VERTEX = /* glsl */ `
 varying vec3 vWay;

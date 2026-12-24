@@ -1,10 +1,10 @@
 # The puppet kit: how to make a person
 
-Everybody in the street is a script of about sixty lines in `assets-src/people/`, made out of the kit in `assets-src/people/kit/`, and a few numbers in the game that say how somebody moves. `hayri_first.py` is the one to copy. All numbers in the kit are **centimetres**, X is his right hand, −Z is where he looks. Colours and crafts by name (`style.md`).
+Everybody in the street is a script of about sixty lines in `assets-src/people/`, made out of the kit in `assets-src/people/kit/`, and a few numbers in the game that say how somebody moves. `zeyno_first.py` is the one to copy; `sabri.py`, `hayri.py` and `fikret.py` are the ones to learn from: people one talks to. All numbers in the kit are **centimetres**, X is his right hand, −Z is where he looks. Colours and crafts by name (`style.md`).
 
 ```sh
 export PUPPET_STOCK=/tmp/stock                   # finished parts are kept here: only what you changed is made again
-.venv/bin/python assets-src/build.py hayri_first # 3 minutes the first time, half a minute after that
+.venv/bin/python assets-src/build.py hayri       # 3 minutes the first time, half a minute after that
 node tools/shot.mjs --page bench/puppets.html --cam row,back --send '{"row":["hayri","stranger:7"],"black":true}'
 node tools/shot.mjs --page bench/puppets.html --cam side --send '{"row":["hayri"],"act":"walk"}' --strip 12 --sheet
 ```
@@ -16,7 +16,9 @@ node tools/shot.mjs --page bench/puppets.html --cam side --send '{"row":["hayri"
 3. **`Face`** (`head.py`): go to the ends, the middle is taken. What makes a likeness, in this order: how far the eyes are apart and how big they are (`eyes`, `eye`), the nose (`nose`, `nose_wide`, `nose_long`, `hump`, `tip`, `droop`), how near the mouth is to it (`lip_high`, `bite`), `jaw`, `chin`, `chin_at`, `cheeks`, the ears, and what the brows do when nothing happens (`brow_high`, `tilt`). Pairs are (his right, his left) and never equal. `age` is how smooth his clay is, on hands too; creases are separate (`folds`, `crow`, `forehead`, `frown`). Lips, a red nose and a shaven beard are mixed out of the skin (`red`, `flush`, `shade`), in slots that nothing he wears is made of: leave him two or three. `lip` paints lips. `thumbs` is how much one sees that somebody held this head. Look at it bald first, then once in the light of the shop at 1.2 m (`--query set=corner --cam talk`): grey pictures hide what clay shows.
 4. **`Person`** puts it together: `put_face`, `put_hands`, `put_shoes`, `on_head` for hair, hat, glasses, `wear` for clothes.
 5. **Clothes** (`cloth.py`) are `top`, `trousers`, `skirt`; `under(inner, outer)` takes away what nobody sees. What is sewn on is in `trims.py` and finds its place with `Cloth(shape).front(x, y)`. A coat is `top` with a low `hem` and a `front`. Hair and beards: `hair.py`. Hats: `hats.py`.
-6. **How he moves**: an entry like those in `puppet-firsts.ts`. `gait` (length of a step, poses for it, sway, bob, swing, stoop, `wide`, `limp`, `sit`), `arms` (degrees away from the body), `breath`, `temper`: the face he has when nothing happens, and `idle`: what his hands do then (`straps`, `pocket`, `elbow`, `belly`, `behind`, `cap`, `hat`, …; without it they hang). They leave it by themselves when there is something to do. Then look at a strip of a walk, never at a still.
+6. **How he moves**: an entry like those in `src/content/people/looks.ts`. `gait` (length of a step, poses for it, sway, bob, swing, stoop, `wide`, `limp`, `sit`; standing: `stand`, how far his feet are apart, `turnout`, and `loose`, how much one leg is let go), `arms` (degrees away from the body), `breath`, `temper`: the face he has when nothing happens, and `idle`: what his hands do then (`straps`, `pocket`, `elbow`, `belly`, `behind`, `cap`, `hat`, …; without it they hang). They leave it by themselves when there is something to do. Then look at a strip of a walk, never at a still.
+
+7. **Whom one looks in the face** gets a head from `near.py`: `class SKULL(Near)` and `Person(…, made=SKULL)`. Its iris is painted in strokes and has a light in it, `more` puts clay where no number does, `stains` says where sun or years are (`stain` is their colour), `listens` gives the ears bones, `own` changes what a mouth does on him (`own = {'pressed': dict(corner=(-0.9, -0.8))}`: the numbers of `SHAPES` in `head.py`). Leave the brows level at rest and the mouth wide enough to fall, or he has one feeling. White hair on a face is `brow` and `moustache` from `near.py` with `add_brows`: hairs of 2 to 3 mm that all take the light as the tuft would; thick threads of white wool are splinters of paper. `finer(shape)` makes stitches small enough for forty centimetres. In `looks.ts` he gets his own way of doing `listening`, `trusting` (what you get for the truth) and `seeing` (he has noticed the lie): a face is a character only if these three differ from everybody else's. `p.sometimes(…)` names what comes and goes, a hat that is held or worn: otherwise he is shaded as if he always had it on.
 
 What goes wrong most often: a collar that is open at the back (a test looks for skin there), hands shaded inside trousers they don't always hang on (`company` in `crowd.py`), two layers of the same colour, a hat like a thimble, `project` on skin: it breaks the clay along triangles, `skin.py` doesn't. This street wears navy, brown, bottle green, grey and wine red, and one loud thing a person at most; turquoise and orange belong to the shop.
 
@@ -25,6 +27,7 @@ What goes wrong most often: a collar that is open at the back (a test looks for 
 | node | what |
 |---|---|
 | `head`, `eye.r/l`, `lid.r/l`, `under.r/l`, `brow.r/l` | `head` says where the `eyes` are, `lid` how `open`, `below` and `slant` they were made |
+| `bone:ear_r/l` | only heads that listen have them; `ears` in an expression turns them |
 | `mouth.closed` … `mouth.tucked` | eleven, swapped. They meet the face in a ring of 34 points, so never move one alone |
 | `m1.head` … | several people in one pack: a name and a dot before it |
 | anything else | clothes; `wears: (name) => boolean` chooses |

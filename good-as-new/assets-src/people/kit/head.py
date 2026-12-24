@@ -111,6 +111,8 @@ RING = 34                                                         # points
 
 
 class Head:
+    own: dict = {}                                                # what a mouth of his does differently: SHAPES, by name
+
     def __init__(self, face: Face, nape=(0, -13.5, 5.8), tris=2700, mouth_tris=340, detail=0.0018):
         """`nape` is where the neck ends, in the head's own cm."""
         self.face, self.nape, self.tris, self.detail = face, np.asarray(nape, float), tris, detail
@@ -208,12 +210,13 @@ class Head:
             c, hood, bag = self.eyes[s], f.hoods[i], f.bags[i]
             put = lambda pts: [c + np.array([w * x, y, z]) * [e, e, 1] for x, y, z in pts]
             up = (f.open[i] - 14) / 30.0
-            h.add(bead(put([(-1.9, 0.5, -1.0), (-0.9, 1.75 + up, -1.45), (0.7, 1.95 + up, -1.4), (2.1, 1.05 + up * 0.7, -0.75), (2.7, -0.35, 0.2)]),
-                       np.array([0.3, 0.5, 0.62, 0.62, 0.45]) * (0.55 + 0.6 * hood)), r=0.004)
-            h.add(bead(put([(-1.9, -0.9, -1.25), (-0.8, -1.95, -1.45), (0.6, -2.15, -1.35), (1.8, -1.6, -0.85), (2.5, -0.7, -0.1)]),
-                       np.array([0.35, 0.5, 0.62, 0.58, 0.4]) * (0.6 + 0.6 * bag)), r=0.004)
-            h.add(egg(c + np.array([w * 2.2 * e, 0.1, 1.0]), (0.95, 2.1, 1.7), (0, -w * 20, 0)), r=0.007)
-            h.cut(egg(c, f.eye + 0.30), egg(c + np.array([0, -0.1, -1.7]), (1.9 * e, 1.38 * e, 1.6), (0, 0, -w * (f.slant + 2))), r=0.0025)
+            h.add(bead(put([(-1.9, 0.5, -1.0), (-0.9, 1.65 + up, -1.40), (0.7, 1.85 + up, -1.35), (2.1, 1.0 + up * 0.7, -0.75), (2.7, -0.35, 0.2)]),
+                       np.array([0.3, 0.5, 0.62, 0.62, 0.45]) * (0.55 + 0.6 * hood)), r=0.006)
+            h.add(bead(put([(-1.9, -0.9, -1.25), (-0.8, -1.90, -1.40), (0.6, -2.10, -1.30), (1.8, -1.6, -0.85), (2.5, -0.7, -0.1)]),
+                       np.array([0.35, 0.5, 0.62, 0.58, 0.4]) * (0.6 + 0.6 * bag)), r=0.006)
+            h.add(egg(c + np.array([w * 2.2 * e, 0.1, 1.0]), (0.95, 2.1, 1.7), (0, -w * 20, 0)), r=0.010)
+            # Skin and lids nearly touch: a black gap round an eye is a hole in a mask.
+            h.cut(egg(c, f.eye + 0.25), egg(c + np.array([0, 0.02 + 0.25 * up, -1.7]), (1.80 * e, (1.22 + 0.20 * up) * e, 1.6), (0, 0, -w * (f.slant + 2))), r=0.0022)
 
     def ear(self, side: str) -> Solid:
         """The right one, or its other half."""
@@ -288,7 +291,7 @@ class Head:
         return p / CM
 
     def _lips(self, h, kind: str) -> None:
-        f, m = self.face, dict(corner=(0, 0), up=0.0, down=0.0, push=0.0, lips=1.0, top=0.0, low=0.0, aside=0.0, tuck=None) | SHAPES[kind]
+        f, m = self.face, dict(corner=(0, 0), up=0.0, down=0.0, push=0.0, lips=1.0, top=0.0, low=0.0, aside=0.0, tuck=None) | SHAPES[kind] | self.own.get(kind, {})
         wide, y0 = m['w'] * f.wide, self.line
         full = f.lips * m['lips']
         t = np.linspace(-1, 1, 9)
@@ -425,7 +428,7 @@ class Head:
         # Dirt and shadow would gather in the hollow above the lips, and give a girl a moustache.
         around = ease((lips(p) + 1.9) / 1.0) * (p[:, 2] < np.interp(p[:, 0], m['x'], m['front']) + 0.5)
         out.point['auto_dirt'] *= 1 - around
-        out.point['dirt'] = np.where(around > 0, np.minimum(out.point['dirt'], 0.14), out.point['dirt'])
+        out.point['dirt'] = np.where(around > 0, np.minimum(out.point['dirt'], 0.03), out.point['dirt'])
         out.point['open'] = 1 + 0.5 * around                     # times what the build finds
         if m['hole'] is None:                                    # darkest in the middle, and gone where it was cut
             out.point['wet'] = np.where(line_(p) > 0.02, BETWEEN, out.point['wet'])
@@ -483,19 +486,19 @@ class Head:
         p = shape.v / CM
         shade = np.zeros(len(p))
         for w in (1, -1):
-            for at, r, d in (((w * 3.4, -0.4, -7.0), (3.1, 2.9, 3.2), 0.12), ((w * 2.0, -2.4, -9.0), (1.5, 3.0, 2.4), 0.05),
-                             ((w * 6.2, -7.4, -5.6), (3.4, 4.8, 3.8), 0.05)):
+            for at, r, d in (((w * 3.4, -0.4, -7.0), (3.1, 2.9, 3.2), 0.03), ((w * 2.0, -2.4, -9.0), (1.5, 3.0, 2.4), 0.015),
+                             ((w * 6.2, -7.4, -5.6), (3.4, 4.8, 3.8), 0.015)):
                 shade = np.maximum(shade, d * np.clip(1 - (((p - at) / np.array(r)) ** 2).sum(1), 0, 1))
         tone = flushed(self._flushed(p))
         if f.shade:                                              # yesterday's beard
             y = np.array([self.low(v) for v in p[:, 1]]) - p[:, 1]
             beard = ease((-5.6 + y - p[:, 1]) / 2.2) * ease((-1.5 - p[:, 2]) / 2.5) * ease((p[:, 1] + 17) / 2)
-            shade = np.maximum(shade, 0.14 * beard)
+            shade = np.maximum(shade, 0.03 * beard)
             tone = np.where((beard > 0.5) & (tone == 0), BEARD, tone)
         shape.point['wet'] = np.maximum(shape.point.get('wet', np.zeros(len(p))), tone)
         shape.point['dirt'] = np.maximum(shape.point['dirt'], shade)
         shape.point['auto_bare'][:] = 0
-        shape.point['auto_dirt'][:] = 0.2
+        shape.point['auto_dirt'][:] = 0.05                          # shade on skin is blood that shines through, not dust
         return shape
 
     def _flushed(self, p) -> np.ndarray:
@@ -508,7 +511,13 @@ class Head:
             out = np.maximum(out, 1.1 * _near(p, (w * (f.skull[0] + 1.2), 3.6 * k, 3.2), (3.2, 4.4 * k, 4.2)))
             out = np.maximum(out, 1.0 * _near(p, (w * (f.skull[0] + 0.3), -4.0 * k, 2.4), (2.6, 2.6 * k, 3.0)))
             out = np.maximum(out, 0.85 * _near(p, (w * 5.0, self.low(-4.6) - 0.3 * i, -7.4), (3.0, 2.3, 3.6)))
-        return np.clip(out * f.flush, 0, 1)
+        out *= f.flush
+        for s, w in SIDES.items():                               # and round the eyes it is thin
+            c = self.eyes[s]
+            d = np.linalg.norm((p - c) / np.array([1.0, 0.9, 1.6]), axis=1) / f.eye
+            out = np.maximum(out, 0.55 * ease((1.85 - d) / 0.6) * ease((d - 0.9) / 0.2))
+            out = np.maximum(out, 0.62 * np.clip(1 - np.linalg.norm((p - c - [-w * 2.1, -0.5, -1.1]) / [0.9, 0.9, 1.5], axis=1), 0, 1) ** 0.5)
+        return np.clip(out, 0, 1)
 
     # --- what follows which bone ------------------------------------------------------------------------------------
 
@@ -560,11 +569,14 @@ class Head:
 
     @kept
     def lids(self, side: str) -> tuple[Shape, Shape]:
-        """The upper and the lower one, as open as this face has them when nothing happens."""
+        """The upper and the lower one, as open as this face has them when nothing happens. The lower one is hardly more
+        than an edge, and wet: the bag below it is skin."""
         f, w, i = self.face, SIDES[side], list(SIDES).index(side)
         at = self.eyes[side] * CM
-        upper = lid(f.eye, f.open[i], f.open[i] + 95, -f.slant * w, fold=0.09).turn(z=-f.slant * w)
-        lower = lid(f.eye, f.below[i], f.below[i] - 70, 0, thick=0.22).turn(z=-f.slant * w)
+        upper = lid(f.eye, f.open[i], f.open[i] + 95, -f.slant * w, thick=0.20, fold=0.07).turn(z=-f.slant * w)
+        lower = lid(f.eye, f.below[i], f.below[i] - 60, 0, thick=0.14).turn(z=-f.slant * w)
+        for one, much in ((upper, 0.4), (lower, 0.5)):
+            one.point['wet'] = np.full(len(one.v), float(flushed(np.array([much]))[0]))
         if f.lash:
             row = np.repeat(np.arange(len(upper.counts) // 14), 14)
             upper.material('hair', f.lash, where=lambda c, n: (row >= 1) & (row <= 2))
@@ -719,7 +731,8 @@ def lid(eye, edge, back, droop=0.0, thick=0.26, fold=0.0, across=14) -> Shape:
     inner, outer = eye + 0.03, eye + thick
     # From the inside round the lashes to the outside and up.
     rows = [(inner, 8), (inner + 0.03, 0.4), ((inner + outer) / 2, -1.6), (outer - 0.03, 0.6), (outer, 7)]
-    rows += [(outer - fold, 14), (outer, 22)] if fold else []
+    # Between two rows it cuts the corner of the ball below it: none may be far apart.
+    rows += [(outer - fold, 14), (outer, 22), (outer, 36)] if fold else [(outer, 20), (outer, 35)]
     rows += [(outer, 50), (outer, abs(back - edge))]
     p = np.empty((len(rows), len(u), 3))
     for i, (r, e) in enumerate(rows):

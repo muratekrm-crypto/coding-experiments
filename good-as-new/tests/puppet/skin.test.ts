@@ -9,7 +9,7 @@ import type { PackNode } from '../../src/world/render/pack.ts';
 import { colourIndex, craftIndex } from '../../src/world/render/vertex.ts';
 import { packOf, person } from './people.ts';
 
-const PACKS = ['hayri_first', 'fikret_first', 'zeyno_first', 'people_crowd'];
+const PACKS = ['sabri', 'hayri', 'fikret', 'zeyno_first', 'people_crowd'];
 /** A head and the mouth that is in it: they have to go together. */
 const facesOf = (nodes: readonly PackNode[]) => nodes.filter(({ name, mesh }) => mesh !== null && name.endsWith('head')).map((head) =>
   [head, nodes.find(({ name }) => name === head.name.replace(/head$/, 'mouth.closed')) as PackNode] as const);

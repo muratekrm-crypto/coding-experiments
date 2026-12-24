@@ -102,6 +102,8 @@ export class Head {
       // Anger has to win against brows that are made to look worried.
       const cross = Math.max(0, knit);
       this.#brow(side, high * (high > 0 ? 9.5 : 7.5) - cross * 4, w * cross * 6, w * (knit > 0 ? knit * 28 : knit * 17));
+      const ear = rig.find(`ear_${side}`);
+      if (ear !== null) turned(now.ears[k] * 5, w * now.ears[k] * 15, w * now.ears[k] * 5, ear.turn);
       const cheek = now.cheeks[k];
       turned(cheek * 8, -w * cheek * 2, 0, rig.joint(`cheek_${side}`).turn);
     });
