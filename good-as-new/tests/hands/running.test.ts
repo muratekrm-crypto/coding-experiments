@@ -55,7 +55,8 @@ describe('with the engine running', { skip }, () => {
     for (let t = 0; t < 7; t += FRAME) {
       r.move(from + (t / 7) * 130, r.browser.y);
       r.frame();
-      const now = loud('squeal') > 0.05 ? 'squeal' : loud('whine') > 0.02 ? 'whine' : 'quiet';
+      // The engine breathes, and the whine with it: whoever has heard one goes on hearing it until it is half as loud.
+      const now = loud('squeal') > 0.05 ? 'squeal' : loud('whine') > (order.at(-1) === 'whine' ? 0.01 : 0.02) ? 'whine' : 'quiet';
       if (order.at(-1) !== now) order.push(now);
       const behind = Math.abs(r.hands.belting.adjust - r.machine.part('alternator').adjust);
       late = behind > 0.021 ? late + FRAME : 0;
