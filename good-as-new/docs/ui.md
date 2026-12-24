@@ -45,7 +45,7 @@ if (input.pressed('pause')) ui.pause();
 - **Subtitles:** `ui.subtitles.say({ who, name, text, seconds })`; ` | ` starts a second strip. `avoid(boxes)` moves them away from faces. `mark('a rap on metal')` writes down a sound.
 - **Hints:** `ui.hints.wait({ name, keys, gesture })` when something could be done, `did(name)` when it has been, `never(name)` when the chance is gone. Each is shown once in a lifetime.
 - **A car goes home:** `const farewell = ui.farewell({ plate, out, next, enough })` lets the shutter down and writes plate and hour on it. `farewell.says(text)` adds, once, what there was to be heard: write what it *sounds* like, never what the matter is. Then `ui.parted('goes on')` and the shutter goes up again, or `ui.parted('ends')` and the title is there. Both choices can be taken from the first moment; whoever has heard enough doesn't wait for the line.
-- **A slip with two answers:** `ui.notices.tell(said, actions, last)`; `last` is what the answer says that changes nothing. It covers nothing of the world. While the mouse is locked for walking there is no cursor to click it with, so it says which keys answer it: Enter the first, Backspace the last.
+- **A slip with two answers:** `ui.notices.tell(said, actions, last)`; `last` is what the answer says that changes nothing. It covers nothing of the world. While the mouse is locked for walking there is no cursor to click it with, so it says which keys answer it: Enter the first, Backspace the last. With a cursor to be seen Enter only goes to the first answer, left and right to the others, and Enter again takes the one that is underlined.
 - **Loading:** `const strip = ui.loading()`, `strip.progress(0…1)`, `strip.failed(again)`, `ui.loaded()`.
 
 ## Words

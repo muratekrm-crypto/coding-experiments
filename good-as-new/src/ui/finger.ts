@@ -372,13 +372,22 @@ export class Finger {
         if (which !== null && (event.repeat || this.answer?.(which) === true)) mine();
         return;
       }
-      // Nothing lies open but perhaps a slip that wants to be read. Enter goes to it, Enter reads it.
+      // Nothing lies open but perhaps a slip that wants to be read. Enter goes to its first answer, left and
+      // right to the others, and Enter takes the one that is marked.
       const slips = this.choices();
-      if (slips.length === 0 || event.code !== 'Enter' || typing(document.activeElement)) return;
+      if (slips.length === 0 || typing(document.activeElement)) return;
+      const marked = this.byKey && this.marked !== null && slips.includes(this.marked) ? this.marked : null;
+      const aside = event.code === 'Tab' ? (event.shiftKey ? -1 : 1) : ARROWS[event.code]?.[0] ?? 0;
+      if (marked !== null && aside !== 0) {
+        mine();
+        return this.#step(aside as 1 | -1);
+      }
+      if (event.code !== 'Enter' && event.code !== 'NumpadEnter') return;
       mine();
       if (event.repeat) return;
-      if (this.marked === null) this.mark(slips.at(-1)!, true);
-      else this.choose(this.marked);
+      if (this.marked !== null) return this.choose(this.marked);
+      const newest = slips.at(-1)!.parentElement;
+      this.mark(slips.find((one) => one.parentElement === newest)!, true);
       return;
     }
     const screen = taker.keys === 'screen';

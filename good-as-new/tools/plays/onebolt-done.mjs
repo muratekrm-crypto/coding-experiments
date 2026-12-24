@@ -178,7 +178,15 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   await go('bonnet', 0.4);
   await click();
   await until('a click shuts it', ({ shut }) => shut, 5);
-  await choose('Give it back');
+  // The slip can be answered without the mouse, too: Enter goes to the first answer, left and right to the other.
+  const marked = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? null);
+  await step(0.8);
+  await key('Enter');
+  expect((await marked()) === 'Give it back', `Enter goes to the first answer: ${await marked()}`);
+  await key('ArrowRight');
+  expect((await marked()) === 'Not yet', `right goes to the other: ${await marked()}`);
+  await key('ArrowLeft');
+  await key('Enter');
   await until('one hears how it goes', ({ parting }) => parting !== null, 28);
   await step(2.4);
   expect((await state()).parting === 'quiet', `not a sound: ${(await state()).parting}`);
