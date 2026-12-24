@@ -125,6 +125,9 @@ say(make('h1', title), PAGE.title);
 const intro = make('div', top, 'intro');
 say(make('p', intro, 'how'), PAGE.how);
 say(make('p', intro, 'honest'), PAGE.honest);
+// The door this room has in common with the shop: the title of the game leads here.
+const back = say(make('a', top, 'door'), PAGE.back);
+back.href = 'index.html';
 const other = button(top, 'language', () => speak(lang === 'tr' ? 'en' : 'tr'));
 say(other, PAGE.other);
 

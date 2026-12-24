@@ -386,6 +386,7 @@ export const PAGE = {
   ear: both('Nereden', 'From where'),
   language: both('Dil', 'Language'),
   other: both('English', 'Türkçe'),
+  back: both('Dükkâna dön', 'Back to the shop'),
 } as const satisfies Record<string, Both>;
 
 /** Who can be heard in the street right now, by the names `street-habits.ts` has for them. */
