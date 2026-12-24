@@ -50,3 +50,4 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Children of one region of the furniture have to be merged before the shop stands in the game: 54 to 233 draw calls per view at noon, 288 with the lamp | 1.13 |
 | The tarp over the car in the dark bay: the floor rule should take `solid` from `tarp-dark` and not the cloth itself | 1.13 |
 | Chips on `wood_painted` look like camouflage on something as large as a pegboard, `weave` is coarse on tarp and rag | the lead, in `src/world/looks/` |
+| After the first click in the shop has caught the mouse, the pointer is the middle of the picture, and what was clicked (the radio, say) lies beside it: turn the head there, softly | 1.30 |
