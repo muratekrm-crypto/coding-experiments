@@ -162,7 +162,7 @@ export class App {
     await this.ui.title();
     this.ui.loaded();
     this.#veiled = false;
-    if (this.#bare && !testing) this.ui.notices.tell({ code: 'card', level: 'warn', text: ONCE.card });
+    if (this.#bare) this.ui.notices.tell({ code: 'card', level: 'warn', text: ONCE.card });
   }
 
   /** A fresh canvas that can draw, or a sheet that says why not. */
@@ -174,7 +174,8 @@ export class App {
       noPicture(this.#papers, 'missing');
       return null;
     }
-    this.#bare = withoutCard(gl);
+    // Tools take their time, and want to see it at its best.
+    this.#bare = !testing && withoutCard(gl);
     this.#view.replaceChildren(canvas);
     return canvas;
   }
