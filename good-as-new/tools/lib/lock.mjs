@@ -7,6 +7,9 @@
  * Everybody puts a numbered ticket into one folder. The lowest two living tickets render, the
  * others wait their turn. Tickets have names nobody uses again, so clearing away the ticket of a
  * crashed process can never hit somebody else's.
+ *
+ * `RENDER_FIRST=1` stands in front of everybody who only waits. It is for the one job others are
+ * waiting for, and the lead says whose that is.
  */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -59,17 +62,24 @@ function living(dir) {
 
 /**
  * Draws the next ticket. A ticket counts once it is the highest there is: whoever comes later draws
- * a higher one, so nobody can push in front of a process that already renders.
+ * a higher one, so nobody can push in front of a process that already renders. Whoever may go first
+ * takes the number of the last one that renders and a letter behind it: after those two, before the rest.
  */
-function draw(dir, what) {
+function draw(dir, what, first) {
   const owner = JSON.stringify({ pid: process.pid, start: startOf(process.pid), what, where: process.cwd(), since: Date.now() });
-  for (;;) {
-    const highest = Number.parseInt(living(dir).at(-1)?.name ?? '0', 10);
-    const name = `${String(highest + 1).padStart(9, '0')}-${process.pid}-${randomBytes(4).toString('hex')}.ticket`;
+  const mark = `${process.pid}-${randomBytes(4).toString('hex')}.ticket`;
+  const put = (name) => {
     // Written aside and renamed, so nobody ever reads half a ticket.
     const draft = join(dir, `${name}.draft`);
     writeFileSync(draft, owner);
     renameSync(draft, join(dir, name));
+    return name;
+  };
+  const inside = first ? living(dir)[SLOTS - 1] : undefined;
+  if (inside !== undefined) return put(`${inside.name.slice(0, 9)}z-${mark}`);
+  for (;;) {
+    const highest = Number.parseInt(living(dir).at(-1)?.name ?? '0', 10);
+    const name = put(`${String(highest + 1).padStart(9, '0')}-${mark}`);
     if (living(dir).at(-1)?.name === name) return name;
     rmSync(join(dir, name), { force: true });
   }
@@ -78,7 +88,7 @@ function draw(dir, what) {
 /** Waits for a free slot. Returns the function that gives it back; leaving the process does as well. */
 export async function takeSlot(what, dir = process.env.GAN_LOCK_DIR || '/tmp/gan-render-lock') {
   mkdirSync(dir, { recursive: true });
-  const mine = draw(dir, what);
+  const mine = draw(dir, what, process.env.RENDER_FIRST === '1');
   const release = () => {
     rmSync(join(dir, mine), { force: true });
     process.off('exit', release);

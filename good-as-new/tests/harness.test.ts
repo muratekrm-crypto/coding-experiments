@@ -193,9 +193,9 @@ describe('render slots', () => {
     await new Promise((done) => setTimeout(done, Number(ms)));
     appendFileSync(log, '-');
     release();`;
-  const hold = (dir: string, ms: number, log = join(dir, 'log')) => spawn(process.execPath,
+  const hold = (dir: string, ms: number, log = join(dir, 'log'), first = false) => spawn(process.execPath,
     ['--input-type=module', '-e', holder, new URL('../tools/lib/lock.mjs', import.meta.url).href, String(ms), log, 'a test'],
-    { env: { ...process.env, GAN_LOCK_DIR: dir }, stdio: ['ignore', 'pipe', 'pipe'] });
+    { env: { ...process.env, GAN_LOCK_DIR: dir, RENDER_FIRST: first ? '1' : '' }, stdio: ['ignore', 'pipe', 'pipe'] });
   const folder = (name: string) => {
     const dir = join(scratch, name);
     mkdirSync(dir);
@@ -232,6 +232,28 @@ describe('render slots', () => {
       const [code] = await once(third, 'exit');
       assert.equal(code, 0);
       assert.equal(readdirSync(dir).filter((name) => name.endsWith('.ticket')).length, 1);
+    } finally {
+      for (const child of owners) child.kill('SIGKILL');
+    }
+  });
+
+  test('whoever may go first passes those who wait, and nobody who renders', async () => {
+    const dir = folder('first');
+    const owners = [hold(dir, 60_000), hold(dir, 60_000)];
+    try {
+      await Promise.all(owners.map((child) => once(child.stdout, 'data')));
+      const waiting = [hold(dir, 60_000), hold(dir, 60_000)];
+      owners.push(...waiting);
+      await Promise.all(waiting.map((child) => once(child.stderr, 'data')));
+      const first = hold(dir, 60_000, undefined, true);
+      owners.push(first);
+      const [said] = await once(first.stderr, 'data');
+      assert.match(String(said), /Waiting 0 s for a render slot/);
+      assert.doesNotMatch(String(said), /more before me/);
+      owners[1]?.kill('SIGKILL');
+      await once(first.stdout, 'data');
+      // Two are inside again: the one that was there, and the one that may go first.
+      assert.equal(readFileSync(join(dir, 'log'), 'utf8'), '+++');
     } finally {
       for (const child of owners) child.kill('SIGKILL');
     }

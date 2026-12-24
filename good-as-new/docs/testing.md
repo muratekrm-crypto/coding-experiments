@@ -21,7 +21,7 @@ node tools/budget.mjs harness
 node tools/shot.mjs --dist dist --out shots/build
 ```
 
-Useful in `shot`: `--send '{"lever":1}'` for commands, `--do 'gan.freeze(true)'` for JavaScript, `--after 3` to let it live first, `--query "scene=stores"`, `--quality low`, `--scale 2`. Budget views are listed in `tools/budgets.json`; `--page … --cam …` measures anything else. Another renderer, such as Blender, runs inside a slot with `node tools/lib/lock.mjs <command>`.
+Useful in `shot`: `--send '{"lever":1}'` for commands, `--do 'gan.freeze(true)'` for JavaScript, `--after 3` to let it live first, `--query "scene=stores"`, `--quality low`, `--scale 2`. Budget views are listed in `tools/budgets.json`; `--page … --cam …` measures anything else. Another renderer, such as Blender, runs inside a slot with `node tools/lib/lock.mjs <command>`. `RENDER_FIRST=1` in front of a command passes everybody who only waits: the lead says who may use it. Long calculations without pictures leave the processor to the pictures: `nice -n 10 node tools/sim/…`.
 
 ## Make your page testable
 

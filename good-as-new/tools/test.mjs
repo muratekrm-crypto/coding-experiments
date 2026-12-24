@@ -12,13 +12,16 @@
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { constants, setPriority, tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { numberOf } from './lib/unchanged.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const MEMORY = join(ROOT, 'node_modules', '.cache', 'tests');
+
+// Pictures are what everybody waits for on this machine, so tests take what they leave. Children inherit it.
+setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
 
 const words = process.argv.slice(2);
 const all = words.includes('--all');
