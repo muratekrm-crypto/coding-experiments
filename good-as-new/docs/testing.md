@@ -77,3 +77,27 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 `npm test` leaves out test files that passed before and depend on nothing that has changed since (`tools/lib/unchanged.mjs`; all worktrees share the memory). `npm test -- --all` runs everything, `npm test -- tests/audio` one folder. A test that opens files names them with `new URL(…, import.meta.url)`, otherwise it runs every time.
 
 `GAN_E2E=1 npm test` also runs the tools' own browser tests, about a minute and a half.
+
+## The shop in words
+
+The whole loop can be played in a terminal: somebody comes in, you listen, test, name a price, shake hands, mend or botch it, give the car back, and see who returns. Every act goes through the game's own commands, so what is learned here holds for the finished game.
+
+```sh
+node tools/shop/play.ts /tmp/a.game new                       # a new game, kept in that file
+node tools/shop/play.ts /tmp/a.game "start the engine; listen on the right; rod on the pump"
+node tools/shop/play.ts /tmp/a.game help                      # also: help work, help patch, help deal
+node tools/shop/play.ts /tmp/a.game "days 5" --log /tmp/a.txt # and everything so far as text
+node tools/shop/reveal.ts /tmp/a.game                         # what it was. Never for whoever plays
+```
+
+**Blind tests.** Deal with `new`, or choose: `new --seed 7 --who hayri --cause <cause, or nothing> --day 3 --weather rain`. Give the tester only the file's path and the `play.ts` line. They mustn't open the file (it is packed), `reveal.ts` or `src/`. A cause given on the command line stands in the shell's history. Afterwards `--log` writes the transcript, and `reveal.ts` says what was wrong, what was done, what it cost and which tests part the fault from its look-alikes.
+
+It says only what somebody standing there could see, hear, feel or smell. What isn't understood is said, with the nearest thing that is, and then nothing more of that line is done. A sentence that should have been understood belongs in `tests/shop/ways.test.ts`.
+
+| To add | Where |
+|---|---|
+| A cause, a person, words | Nowhere. The shop reads them from the content. For `npm test`, a good and a bad way to treat a cause go into `tests/shop/causes.ts` |
+| A way of testing | One entry in `RULES` (`tools/shop/rules.ts`), one in the table of `senses.ts` for what it shows; without the second, the game's own `describe` speaks |
+| Other names for a part or a material | The lists at the top of `tools/shop/names.ts` |
+
+In code it is `new Shop({ seed, who, cause, day, weather })`, `do(line)`, `save()` and `Shop.load(text)` from `tools/shop/shop.ts`.

@@ -1,0 +1,33 @@
+/** How a game begins: whose car it is, what is wrong with it, and what the day is like. */
+import { demirkuyu } from '../../src/content/people/index.ts';
+import type { Weather } from '../../src/content/words/index.ts';
+import type { CauseId, DriverId, PersonId } from '../../src/sim/index.ts';
+import { hash } from './vary.ts';
+
+export interface Deal {
+  seed: number;
+  who: PersonId;
+  /** Which kind of car they come with. */
+  car: string;
+  /** Null: nothing at all. */
+  cause: CauseId | null;
+  day: number;
+  weather: Weather;
+}
+
+export const CAUSES: readonly CauseId[] = Object.keys(demirkuyu.causes);
+/** Everybody who has a car to bring. */
+export const DRIVERS: readonly PersonId[] = Object.entries(demirkuyu.people).filter(([, { driver }]) => driver !== null).map(([id]) => id);
+
+export const driverOf = (who: PersonId): DriverId => demirkuyu.people[who]?.driver ?? Object.keys(demirkuyu.drivers)[0]!;
+
+/** What isn't said is left to the seed. */
+export function deal({ seed = 1, who, car = Object.keys(demirkuyu.cars)[0]!, cause, day = 1, weather }: Partial<Deal>): Deal {
+  const pick = <T>(what: string, from: readonly T[]): T => from[hash(`${seed}/${what}`) % from.length]!;
+  return {
+    seed, day, car,
+    who: who ?? pick('who', DRIVERS),
+    cause: cause === undefined ? pick('cause', CAUSES) : cause,
+    weather: weather ?? pick('weather', ['sun', 'grey', 'grey', 'rain'] as const),
+  };
+}
