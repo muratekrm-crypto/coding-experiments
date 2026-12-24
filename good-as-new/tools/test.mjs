@@ -12,7 +12,8 @@
  *
  * There are as many places for a test as the machine has processors, whoever's test it is
  * (lib/lock.mjs). Whether a file has to run is asked again at the moment its turn comes: by then
- * somebody else may have seen it pass, or be at it. `TEST_FIRST=1` goes in front of everybody who waits.
+ * somebody else may have seen it pass, or be at it. `TEST_FIRST=1` goes in front of everybody who waits,
+ * at full speed: for the one check others are waiting for, and the lead says whose that is.
  */
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -29,7 +30,8 @@ const PLACES = process.env.TEST_LOCK_DIR || '/tmp/gan-test-lock';
 const TOGETHER = availableParallelism();
 
 // Pictures are what everybody waits for on this machine, so tests take what they leave. Children inherit it.
-setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
+const first = process.env.TEST_FIRST === '1';
+if (!first) setPriority(constants.priority.PRIORITY_BELOW_NORMAL);
 
 const words = process.argv.slice(2);
 const all = words.includes('--all');
@@ -114,7 +116,7 @@ async function runOne({ file, number, done }) {
 
 const under = new Set();
 while (open.length > 0) {
-  const release = await takeSlot(`tests of ${ROOT}`, PLACES, TOGETHER, { first: process.env.TEST_FIRST === '1', sayEvery: Infinity });
+  const release = await takeSlot(`tests of ${ROOT}`, PLACES, TOGETHER, { first, sayEvery: Infinity });
   const one = next();
   if (one === null) {
     release();

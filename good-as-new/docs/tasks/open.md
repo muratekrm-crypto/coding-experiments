@@ -77,3 +77,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The moments every job passes through had two to five lines for strangers; believing, shaking on it, taking and paying now have seven or eight. The offers (`shake.offers`) still have five | 2.22 |
 | The shop in words still asks back at about one in five invented sentences ("let him drive", "is the battery charging?"), and somebody whose car is said to stand at home is then waved in | before the next round of strangers there |
 | A leaking head gasket makes no bubbles in the water yet | 5.04 |
+| The two new sentences of the papers ("Leave it till tomorrow", "That was me") stand in `SAYING` in `src/content/ui.ts`: they belong into `src/content/words/you.ts` with the rest of what one says | 1.30 |
+| Nobody can own up to Şeref: the paper only has the nod. What the player says to a fence is a scene of its own | 3.07 |
+| The third blind reader of the engine should get plugs and points closer up and lit: at 60 pixels the end that matters could only be read after enlarging | 1.07b |
