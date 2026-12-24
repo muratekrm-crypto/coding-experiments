@@ -271,6 +271,8 @@ All briefs of this milestone are written ([`3.01`](tasks/3.01.md) to [`3.15`](ta
 | 4.13 | 4 | Week 3 in one piece | all | todo |
 | 4.14 | 3 | Blind diagnosis, round 4 · balance · strict critic | 4.13 | todo |
 
+Briefs for M4: all written (`tasks/4.01.md` to `4.13.md`); 4.14 follows `tasks/review.md`. Read them again after the third blind round: what strangers trip over in weeks 1 and 2 belongs in here first.
+
 ## M5 "Snow"
 
 *Playable end: the whole game to every ending.*
