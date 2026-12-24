@@ -22,6 +22,13 @@ const PICTURES: Readonly<Partial<Record<Product['group'], PictureName>>> = {
   oil_and_vinegar: 'olive', pasta: 'ear', rice_and_grains: 'ear', salt_and_spices: 'windmill', sauces: 'tomato', soups: 'bowl',
   spreads: 'strawberry', sugar: 'wheel', sweets: 'cherries', tea: 'cup', tinned_fish: 'sardine', tinned_vegetables: 'pod',
 };
+/** What has a better picture than others of its kind. */
+const OWN: Readonly<Partial<Record<ProductId, PictureName>>> = {
+  bramble_end_honey: 'bee', bramble_end_marmalade: 'slice', brasko_drinking_cocoa: 'cup', crackle_and_daughters_popcorn: 'cob',
+  crackle_and_daughters_roasted_peanuts: 'bean', ladle_and_co_mustard: 'field', ladle_and_co_pea_soup: 'pod', ladle_and_co_tomato_soup: 'tomato',
+  lollops_corn_leaps: 'cob', lollops_puffed_wheat: 'ear', olio_fronda_wine_vinegar: 'currants', perlman_liquorice_wheels: 'wheel',
+  ridolina_herb_sauce: 'bowl', tidewell_mackerel_in_tomato: 'mackerel', tidewell_tuna_chunks: 'tuna',
+};
 /** Small print, in millimetres. */
 const FINE = 4.6;
 
@@ -33,10 +40,13 @@ function setLines(press: Press, ink: Ink, text: string, at: Box, align: 'left' |
   fit.lines.forEach((line, i) => press.text(ink, line, { face: NAME, size, x: align === 'left' ? at.x : at.x + at.w / 2, y: start + (i + 0.8) * size * LINE, align, role: 'name' }));
 }
 
+const pictureOf = ({ id, group }: Product) => pictures[OWN[id] ?? PICTURES[group] ?? 'field'];
+
 const makerOf = (brand: Product['brand']) => brands.all.find(({ id }) => id === brand)?.name ?? 'Loose';
 
-function draw(press: Press, area: Area, product: ProductId): void {
-  const { name, brand, size, group } = products.get(product);
+function draw(press: Press, area: Area, id: ProductId): void {
+  const product = products.get(id);
+  const { name, brand, size } = product;
   const [colour, ink] = press.inks as [Ink, Ink];
   const { paper } = press;
   const { read, h } = area;
@@ -59,7 +69,7 @@ function draw(press: Press, area: Area, product: ProductId): void {
   const side = isWide ? Math.min(inner.h * 0.72, inner.w * 0.36) : Math.min(inner.h * 0.4, inner.w * 0.72);
   const foot = Math.min(inner.h * 0.15, 13);
   const at = isWide ? { x: inner.x + inner.w - side * 0.52, y: inner.y + side * 0.55 } : { x: inner.x + inner.w / 2, y: inner.y + side * 0.54 };
-  press.move({ ...at, scale: side / 108 }, () => pictures[PICTURES[group] ?? 'field'](press, { main: colour, dark: ink, light: paper, screen: { pitch: Math.max(1.5, h * 0.016) } }));
+  press.move({ ...at, scale: side / (isWide ? 108 : 122) }, () => pictureOf(product)(press, { main: colour, dark: ink, light: paper, screen: { pitch: Math.max(1.5, h * 0.016) } }));
   const room: Box = isWide
     ? { x: inner.x, y: inner.y, w: inner.w - side * 1.1, h: inner.h - foot }
     : { x: inner.x, y: inner.y + side * 1.06, w: inner.w, h: inner.h - foot - side * 1.06 };
@@ -74,7 +84,7 @@ function draw(press: Press, area: Area, product: ProductId): void {
     if (back.w < 14) return;
     const type = { face: SMALL, size: Math.min(FINE * 1.3, back.w / 9), leading: 1.16, gap: 0.6 };
     if (i === 0) column(press, onGround, { ...back, y: h * 0.12, h: h * 0.7 }, [`${name}, ${size}.`, `Put up for ${makerOf(brand)}. ${words}`], type);
-    smallMarks(press, onGround, back.x, h * 0.82, Math.min(h * 0.1, back.w / 5), product);
+    smallMarks(press, onGround, back.x, h * 0.82, Math.min(h * 0.1, back.w / 5), id);
   });
 }
 
@@ -92,10 +102,11 @@ export function printPlain(product: ProductId, size: Size = CELL): HTMLCanvasEle
 
 /** The same, stencilled on the card. */
 export function printPlainCarton(product: ProductId, size: Size = CELL): HTMLCanvasElement {
-  const { name, brand, carton, size: each, group } = products.get(product);
+  const goods = products.get(product);
+  const { name, brand, carton, size: each } = goods;
   return print(CARTON, { inks: ['ink', colourOf(brand)], paper: CARD, name: `${product}/plain carton`, slip: 0.9, grain: 2.4, fibres: 0 }, size, (press) => {
     const [ink, colour] = press.inks as [Ink, Ink];
-    press.move({ x: 100, y: 100, scale: 1.45 }, () => pictures[PICTURES[group] ?? 'field'](press, { main: colour, dark: ink, light: CARD, screen: { pitch: 4 } }));
+    press.move({ x: 100, y: 100, scale: 1.45 }, () => pictureOf(goods)(press, { main: colour, dark: ink, light: CARD, screen: { pitch: 4 } }));
     setLines(press, ink, makerOf(brand), { x: 196, y: 26, w: 184, h: 26 }, 'left', 24);
     press.fill(ink, box(196, 56, 184, 2.4));
     setLines(press, ink, name, { x: 196, y: 62, w: 184, h: 76 }, 'left', 42);
