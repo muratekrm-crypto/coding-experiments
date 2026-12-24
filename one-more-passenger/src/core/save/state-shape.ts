@@ -1,3 +1,4 @@
+import { isStamp, type Album } from '../album.ts';
 import { REGULAR } from '../content.ts';
 import { MOST_PARTIES } from '../crowd.ts';
 import { FEEL } from '../data/feel.ts';
@@ -70,6 +71,7 @@ export function stateShape(book: Rulebook): Shape<GameState> {
       bestCram: num(0, 1e3), bestTrip: int(0, MOST_MONEY), shoved: table(count, kind), incomes: list(int(0, MOST_MONEY), 3),
     }),
     options: object<Options>({ window: num(1, 2) }),
+    album: object<Album>({ won: table(time, isStamp), memo: table(num(0, Number.MAX_SAFE_INTEGER), any) }),
   });
   return (x, at) => {
     const state = read(x, at);

@@ -113,12 +113,22 @@ export function expect(ok, what) {
   if (!ok) throw new Error(`Expected: ${what}`);
 }
 
-/** The picture shows the people that the rules count; `loose` ends are allowed for a moment. */
+/** The picture shows the people that the rules count; `loose` ends are allowed for a moment. In Act III: those who stand about in the bus under the hand. */
 export function sameBus(s, when = '', { soon = true } = {}) {
+  const depth = s.below?.depth ?? 0;
+  const around = s.below?.buses[depth] ?? null;
+  if (depth > 0) {
+    // Behind each place of a small bus stand many; who has been folded further in lies there as a parcel.
+    const { size, people } = s.below.buses[depth - 1];
+    const { crowd } = s.below.floors[depth];
+    const loose = around ? around.loose : people;
+    return expect(s.game.phase !== 'board' || Math.abs(crowd.drawn - loose) <= size, `as many drawn as stand about on level ${depth} ${when}: ${crowd.drawn} for ${loose} (${people} people, ${size} to a place)`);
+  }
   // In the dough they come up between the others, some at a time: whoever is on the way there counts as drawn, but the way is short.
   const way = s.dough.on ? s.dough.aboard - s.dough.cells : 0;
-  expect(Math.abs(s.crowd.drawn + way - s.game.people) <= 1, `as many drawn as aboard ${when}: ${s.crowd.drawn} + ${way} for ${s.game.people} (${s.game.phase})`);
-  if (soon && s.game.phase === 'board' && s.game.since > 1.2) expect(way <= 12 + 0.06 * s.game.people, `they are seen soon after they get in ${when}: ${way} of ${s.game.people} are not`);
+  const people = around ? around.loose : s.game.people;
+  expect(Math.abs(s.crowd.drawn + way - people) <= 1, `as many drawn as aboard ${when}: ${s.crowd.drawn} + ${way} for ${people} (${s.game.phase})`);
+  if (soon && s.game.phase === 'board' && s.game.since > 1.2) expect(way <= 12 + 0.06 * people, `they are seen soon after they get in ${when}: ${way} of ${people} are not`);
 }
 
 /** The page is loaded again, as if the player had come back. The clock stands still afterwards. */

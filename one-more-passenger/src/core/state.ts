@@ -1,4 +1,5 @@
 import type { RngState } from '../engine/rng.ts';
+import type { Album } from './album.ts';
 
 /**
  * The whole game as plain data: it goes to JSON and back, and nothing is hidden elsewhere. What can be worked out from it
@@ -36,6 +37,8 @@ export interface GameState {
   news: News[];
   stats: Stats;
   options: Options;
+  /** The stamps. Nothing else looks at them: see `album.ts`. */
+  album: Album;
 }
 
 export interface Moods extends Turn {

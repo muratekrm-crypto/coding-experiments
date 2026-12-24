@@ -18,6 +18,8 @@ export interface HandPose {
   flip?: boolean;
   /** Effort, 0..1: trembling and drops of sweat. */
   strain?: number;
+  /** An oven glove over the white one. */
+  warm?: boolean;
   /** What the drawing is made of: 1 = 260 units from cuff to finger tip. */
   scale?: number;
 }
@@ -72,7 +74,9 @@ const SHAPES: Record<Gesture, Shape> = {
 
 const THICK = [21, 20, 21, 18] as const;
 const LINE = 7;
-const GLOVE = PAPER;
+const WHITE = PAPER;
+const QUILT = mix(TURQUOISE, PAPER, 0.18);
+const SEAMS = mix(TURQUOISE, INK, 0.45);
 const N = 4 * 6 + 9 + 2 + 2 + 1;
 
 /**
@@ -151,6 +155,7 @@ export class HandView {
     const b = this.batch;
     const v = this.now;
     const size = h.scale ?? 1;
+    const GLOVE = h.warm ? QUILT : WHITE;
     const strain = h.strain ?? (h.gesture === 'strain' ? 0.7 : 0);
     const p = this.press;
     const [hx, hy] = [v[35]!, v[36]!];
@@ -245,9 +250,27 @@ export class HandView {
       b.disc(f.line[f.n * 2 - 2]!, f.line[f.n * 2 - 1]!, f.w[f.n - 1]!, GLOVE, 0, -0.1, 0.5);
       b.disc(f.line[0]!, f.line[1]!, f.w[0]! * 0.98, GLOVE);
     }
-    // Darts on the back of the hand.
     const back = v[37]!;
-    if (back > 0.05) {
+    if (h.warm) {
+      // Quilted, and a heart that somebody has sewn on.
+      const [mx, my, nx, ny] = [v[27]!, v[28]!, v[30]!, v[31]!];
+      const [cx, cy] = [(mx + nx) / 2, (my + ny) / 2];
+      const across = (x0: number, y0: number, x1: number, y1: number): void => b.ribbon([X(cx + x0, cy + y0), Y(cx + x0, cy + y0), X(cx + x1, cy + y1), Y(cx + x1, cy + y1)], [1 * size, 2.2 * size, 1 * size].slice(0, 2), SEAMS);
+      for (const d of [-22, 0, 22]) {
+        across(d - 30 + Math.abs(d) * 0.3, -30 + Math.abs(d) * 0.3, d + 30 - Math.abs(d) * 0.3, 30 - Math.abs(d) * 0.3);
+        across(d + 30 - Math.abs(d) * 0.3, -30 + Math.abs(d) * 0.3, d - 30 + Math.abs(d) * 0.3, 30 - Math.abs(d) * 0.3);
+      }
+      const heart = (grow: number, color: number, tone: number): void => {
+        for (const k of [-1, 1]) {
+          const [x, y] = [X(cx + k * 6.4, cy - 4), Y(cx + k * 6.4, cy - 4)];
+          b.disc(x, y, 7.6 * size + grow, color, 0, tone);
+          b.ribbon([x, y, X(cx, cy + 12), Y(cx, cy + 12)], [7.6 * size + grow, 1.4 * size + grow], color, 0, tone);
+        }
+      };
+      heart(3.4 * size, INK, 0);
+      heart(0, TOMATO, 0.2);
+    } else if (back > 0.05) {
+      // Darts on the back of the hand.
       for (const [x0, y0, x1, y1] of [[-22, -19, 12, -23], [-24, 0, 14, -3], [-22, 19, 10, 17]] as const) {
         b.ribbon([X(x0, y0), Y(x0, y0), X((x0 + x1) / 2, (y0 + y1) / 2 - 1), Y((x0 + x1) / 2, (y0 + y1) / 2 - 1), X(x1, y1), Y(x1, y1)], [3.6 * size * back, 3 * size * back, 1 * size * back], INK);
       }

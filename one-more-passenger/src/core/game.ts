@@ -1,10 +1,13 @@
 import { Bus as EventBus } from '../engine/bus.ts';
 import { bellyOf, type Belly } from './acts/dough.ts';
 import { glanceAtCity, type CityGlance } from './acts/city.ts';
+import { glanceAtNight, type NightGlance } from './acts/night.ts';
 import { ACTS, SHOWN } from './acts/index.ts';
+import { answered, glanceAtAlbum, happened, waited, type AlbumGlance } from './album.ts';
 import { insightOf, type Insight } from './acts/inside.ts';
 import { air, EXHALE, judge, stepBreath, type Moment } from './breath.ts';
 import type { BaseCommand, Command, Refusal } from './commands.ts';
+import type { StampId } from './data/stamps.ts';
 import type { GameEvent, GameEvents } from './events.ts';
 import { hangingOut, receiptOf, ridersOf, type Receipt } from './fares.ts';
 import { goalOf, type Goal } from './goals.ts';
@@ -65,8 +68,9 @@ export class Game {
     this.w = new World(book, state);
   }
 
-  static start(seed = 1, book = BOOK): Game {
-    return new Game(book, newState(seed, book));
+  /** `won`: the stamps of the game before (`state.album.won`). Whoever starts over keeps the album. */
+  static start(seed = 1, book = BOOK, won: Readonly<Record<string, number>> = {}): Game {
+    return new Game(book, newState(seed, book, won));
   }
 
   /** From `save()`, or from whatever somebody has pasted. Build the picture anew from `state` afterwards. */
@@ -96,13 +100,15 @@ export class Game {
     stepBreath(w, dt);
     w.eachBus((bus) => stepBus(w, bus, dt));
     for (const act of w.acts) act.step?.(w, w.layer(act), dt);
+    this.stick(waited(w.state, dt));
     this.tell();
   }
 
-  /** Null = done. Otherwise nothing has changed, and this is why. */
+  /** Null = done. Otherwise nothing has changed, and this is why. (Only the album remembers who was turned away.) */
   do(c: Command): Refusal | null {
     const answer = this.answer(c);
     if (answer === null) for (const act of this.w.acts) act.touched?.(this.w, this.w.layer(act), c);
+    this.stick(answered(this.w.state, c, answer));
     this.tell();
     return answer;
   }
@@ -116,6 +122,10 @@ export class Game {
       if (answer !== undefined) return answer;
     }
     return 'no-such-command';
+  }
+
+  private stick(ids: readonly StampId[]): void {
+    for (const id of ids) this.w.emit({ type: 'stamp', id });
   }
 
   /** Every event, in order: for logs, bots and tests. Returns the function that stops it. */
@@ -132,6 +142,8 @@ export class Game {
     this.telling = true;
     try {
       for (let e = outbox.shift(); e; e = outbox.shift()) {
+        // First of all, so that a listener who saves now has them in the save.
+        this.stick(happened(this.w.state, e));
         for (const fn of [...this.watchers]) fn(e);
         (this.events.emit as (name: string, e: GameEvent) => void).call(this.events, e.type, e);
       }
@@ -146,7 +158,7 @@ export class Game {
     return this.w.state;
   }
 
-  /** The bus under the player's hand. */
+  /** The bus under the player's hand. What is asked without a bus is about this one: `src/game/view.ts` makes a view of the game from another. */
   get bus(): Frozen<Bus> {
     return this.w.focus;
   }
@@ -177,29 +189,29 @@ export class Game {
 
   /** The strain right after letting go now: from 1 on the bus would scream. For worried faces at the door, and for bots. */
   get risk(): number {
-    return riskOf(this.w, this.w.focus);
+    return riskOf(this.w, this.bus as Bus);
   }
 
   /** How flat the one in the hand is pressed, 0..1. */
   get charge(): number {
-    return chargeOf(this.w, this.w.focus);
+    return chargeOf(this.w, this.bus as Bus);
   }
 
   /** 0 = room behind this opening, 1 = jammed. */
   tight(opening: string): number {
-    return tightness(this.w, this.w.focus, opening);
+    return tightness(this.w, this.bus as Bus, opening);
   }
 
   /** What pulling away now would bring. */
   get worth(): Receipt {
-    const bus = this.w.focus;
+    const bus = this.bus as Bus;
     const riders = ridersOf(this.w, bus);
     const fallen = hangingOut(bus, this.live(bus).sheet.spill, riders);
     return receiptOf(this.w, bus, riders.slice(0, riders.length - fallen.length), fallen);
   }
   /** What is going on at this stop. Null at most of them. */
   get mood(): Glance | null {
-    return glanceAt(this.w, this.w.focus, this.w.focus.trip.mood === null ? 0 : this.worth.mood);
+    return glanceAt(this.w, this.bus as Bus, this.bus.trip.mood === null ? 0 : this.worth.mood);
   }
   /** Act II: air, vents, the hand in the dough and the conductors. Null before it. */
   get belly(): Belly | null {
@@ -215,12 +227,20 @@ export class Game {
     if (this.cityNow === undefined) this.cityNow = glanceAtCity(this.w);
     return this.cityNow;
   }
+  /** Night Shift: clock, score, wishes, and who has come along. Null in the story. */
+  get night(): NightGlance | null {
+    return glanceAtNight(this.w);
+  }
   get mayPullAway(): boolean {
-    return mayPullAway(this.w, this.w.focus);
+    return mayPullAway(this.w, this.bus as Bus);
   }
 
   get goal(): Goal | null {
     return goalOf(this.w);
+  }
+  /** The stamp album, page by page. */
+  get album(): AlbumGlance {
+    return glanceAtAlbum(this.w.state);
   }
   get wall(): Wall {
     return wallOf(this.w);

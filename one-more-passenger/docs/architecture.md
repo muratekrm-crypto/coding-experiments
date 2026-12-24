@@ -313,6 +313,50 @@ the road sign is `CITY_ROAD`; words on the map are `MAP`.
 Everything after that (the camera that goes back, the bus that rolls, the small voice, the credits) is for the picture alone: the state stays as it is, and a game that is loaded
 with `stage: 'over'` begins there. The Night Shift (T60) can begin from it. Who needs more time for the walk changes `ENDING`. Burst or saved in between, it comes again.
 
+## The stamp album (T60)
+
+`src/core/album.ts` watches the game: `RULES` says for each of the 54 stamps of `data/stamps.ts` when it is won. The detector is asked at every event, every answered command and every step; it only writes `state.album` (`won`: id → seconds of play; `memo`: what the rules have to count, keys with a dot in front are forgotten at each new street) and never changes the game: a run with it is the run without it. Each stamp comes once, as the event `{type:'stamp', id}`. Saves are version 7; what the numbers of an older save prove is in its album without an event. "Start over" keeps the album: `Game.start(seed, book, old.state.album.won)`.
+
+To add a stamp: a line in `STAMPS`, a rule in `RULES`, a picture in `src/ui/album/pictures.ts` (the types ask for all three), and a way to win it in `album.test.ts`, which fails without one.
+
+`src/ui/album.ts` is the book: booklet at the edge, slip on which a new stamp lands, pages. Its head comment has the whole API.
+
+```ts
+const album = new Album(app, { sound });          // hud: over Hud and map, under the hand
+game.on('stamp', (e) => album.won(e.id));
+clock.onFrame((dt) => album.update(dt, () => game.album, { hand, hidden }));   // on the clock that runs behind the menu, too
+```
+
+- Input as for the map: ask `album.key/move/down/up/wheel` before the game; do not ask `down` while the hand carries somebody.
+- The game waits while `album.isOpen`. `hidden: true` during title, leap and ending: no booklet, no slip, and what is won meanwhile comes afterwards.
+- `hand`: where the glove is, if not at the pointer (keys). While it is near the slip, the slip ducks under the edge and its time stands still.
+- `album/scraps.ts` cuts the pictures of the rest of the game out of their atlases by name (`part:goat`, `giant:ferry`, `f3_scream` …); `album/desk.ts` has glove, bus, grounds; `album/sheet.ts` prints stamps and silhouettes in one go.
+- Texts of the book: `ALBUM` in `data/stamps.ts`.
+
+## Night Shift (T60)
+
+A `Game` of its own, with its own rulebook, save and book of records; the story save is never touched. Open when `nightOpen(story.state)`.
+
+```ts
+const night = startNight(nightSeed(name), story.state.album.won);   // name: a number or a word; the same name is the same night for everybody
+night.night                       // NightGlance: clock, left, score, wishes, offers, guests, visitor, result
+night.on('nightOver', ({ result }) => { nights = enterNight(nights, result); store('omp.nights', packNights(nights)); });
+store('omp.night', night.save()); loadNight(text);     unpackNights(text)     // three keys of their own; broken or missing text gives an empty book
+```
+
+Its act has the id `city` and state, events, commands and glance of Act IV; whatever shows Act IV shows a night. A night is 540 s (midnight to six) and then until the last door is shut. Differences that the view meets:
+
+1. **Guests.** A giant may obey a second rule: `night.guests` (and `city.…` numbers of that rule, as in the story). On a foreign kind `GiantView` already shows `slosh` (lean and running rows), `wave` (rows), `stamps`, and sleep through `mood: 'asleep'`. Three are drawn on their own kind only and need something hung on with `view.at`: `carpet` (a tongue of carpet under the gate), `band` with `beat` (drum and zurna, and the bar that says when), `whistle` (a steam whistle that is due). Soap, floors and jet lag never come as guests. `GUEST_SIGN[rule]` is the line for the sign.
+2. **The road.** `city.choosing` with three `night.offers` instead of ten places: three cards (name, people, guests, visitors) in place of the map; answer `{type:'go', district}`. The names are not on `CityMap`, whose places are fixed.
+3. **Visitors.** `night.visitor`: name and one line, on the giant's sign. Same drawing, size by its number.
+4. **People get home.** Event `homeward {people, all}` while driving; `city.outside` is not a countdown here: hide the plate, show `night.home` and `night.score`.
+5. **Clock and wishes.** `night.clock` (0..6), events `hour`, `dawn {seconds}` (then `night.last` counts), `wish {index, granted, coins}`; three lines with `now / n`.
+6. **The end.** Event `nightOver {result}`, `city.stage === 'over'`; there is no `ending` event and nothing of the finale may start. A certificate: score, title, wishes, record.
+7. **Light.** The dusk world with darker inks; all windows are lit since nobody is taken away for good. Jams do not occur.
+8. **Not there:** milestones, leap, moods of the city's story, the counter to a million.
+
+Stamps can be won at night: copy `night.state.album.won` into the story's `state.album.won` when a night is left (union, the story's times win). Bots: `node tools/bots/report.mjs --nights 16`.
+
 ## The join (`src/game`)
 
 `OnTheRoad` (`index.ts`) holds one `Game` and everything that shows it. Each part has `reset(game)` (build the picture from the state: a new

@@ -3,6 +3,7 @@ import { approach, Spring } from '../engine/spring.ts';
 import { INSIDE, LOOSE, OUTSIDE, type Bean, type Container as Shell, type Corner, type SqueezeWorld } from '../squeeze/index.ts';
 import { BusView, type BusPose, type BusState } from './bus.ts';
 import type { Body, Gang } from './gang.ts';
+import { settle } from './busrig-row.ts';
 import { InkBatch } from './ink.ts';
 import { PeopleView, type Arms, type Look, type Mood, type PersonDraw } from './people.ts';
 
@@ -76,6 +77,8 @@ interface Part {
   /** For a gang: how much of its size it can show, and its body as it is drawn. */
   swell: number;
   body: Body & { ray: Float32Array };
+  /** For a gang: who of it stood behind whom a moment ago. */
+  row: PersonDraw[];
   place: 'crowd' | 'guest' | 'street' | 'roof' | 'step';
   draw: PersonDraw;
   pose: { id: number; x: number; y: number; vx: number; vy: number; tilt: number; rest: number; ray: Float32Array; squeeze: number; wall: number; midX: number; midY: number };
@@ -108,6 +111,8 @@ export class BusRig {
   soft: Soft | null = null;
   /** The bus has driven this far from its stop. */
   x = 0;
+  /** It is being folded: scaled about this foot on the ground, turned and hopping. The queue is not. See `render/interior/fold.ts`. */
+  fold: { pivot: number; sx: number; sy: number; rot: number; hop: number } | null = null;
   /** The body on its springs: units down, units forward, radians (> 0 = nose down). Kick them; they come back. */
   readonly sag = new Spring(0, { freq: 2.7, damping: 0.24 });
   readonly sway = new Spring(0, { freq: 3.1, damping: 0.26 });
@@ -147,7 +152,7 @@ export class BusRig {
     this.door = o.door ?? 'door';
     this.bus = new BusView({ motto: o.motto });
     this.crowd = new PeopleView({ max: o.max ?? 160 });
-    this.street = new PeopleView({ max: o.max ?? 160 });
+    this.street = new PeopleView({ max: Math.ceil((o.max ?? 160) * 1.7) });
     this.inside.addChild(this.crowdBox);
     this.behind.addChild(this.roofers.view);
     this.before.addChild(this.steppers.view);
@@ -219,7 +224,11 @@ export class BusRig {
     this.pivot.x = approach(this.pivot.x, this.middle.x, 0.12, dt);
     this.pivot.y = approach(this.pivot.y, this.middle.y, 0.12, dt);
     if (this.soft) return this.people(riders, dt);
-    this.hull.x = this.x;
+    const { fold, hull } = this;
+    hull.pivot.set(fold?.pivot ?? 0, this.world.groundY);
+    hull.position.set(this.x + (fold?.pivot ?? 0), this.world.groundY + (fold?.hop ?? 0));
+    hull.scale.set(fold?.sx ?? 1, fold?.sy ?? 1);
+    hull.rotation = fold?.rot ?? 0;
     this.trace(f.heat ?? {});
     const { strain, state, plate, patches, distance, lookAt } = f;
     Object.assign(this.pose, { strain, state, plate, patches, distance, lookAt });
@@ -287,7 +296,7 @@ export class BusRig {
       const inGap = b.slotIn >= 0 && !shell.broken;
       if (!p) {
         const pose = { id: b.id, x: 0, y: 0, vx: 0, vy: 0, tilt: 0, rest: b.rest, ray: b.ray, squeeze: 0, wall: 0, midX: 0, midY: 0 };
-        p = { swell: b.layer === INSIDE ? 0 : 1, body: { id: 0, x: 0, y: 0, vx: 0, vy: 0, tilt: 0, rest: 1, ray: new Float32Array(b.ray.length) }, legs: b.layer === INSIDE ? 0 : 1, place: b.layer === INSIDE ? 'crowd' : 'street', seen: 0, pose, draw: { pose, look: r.look, mood: r.mood, crowd: false } };
+        p = { swell: b.layer === INSIDE ? 0 : 1, row: [], body: { id: 0, x: 0, y: 0, vx: 0, vy: 0, tilt: 0, rest: 1, ray: new Float32Array(b.ray.length) }, legs: b.layer === INSIDE ? 0 : 1, place: b.layer === INSIDE ? 'crowd' : 'street', seen: 0, pose, draw: { pose, look: r.look, mood: r.mood, crowd: false } };
         this.parts.set(b.id, p);
       }
       const was = p.place;
@@ -371,7 +380,9 @@ export class BusRig {
         // The line goes on far beyond the picture, and forty people cost something even where nobody sees them.
         if (p.place === 'street' && body.x + body.rest * 1.6 < this.seenFrom) continue;
         const list = p.place === 'street' ? street : p.place === 'crowd' ? inside : guests;
+        const from = list.length;
         r.gang.draw(body, { mood: r.mood, lookAt: d.lookAt ?? null, legs: p.legs, ground: this.world.groundY, from: p.place === 'street' ? this.seenFrom : -Infinity }, time, list);
+        settle(list, from, p.row, (d) => d.pose.y, body.rest * 0.12);
         if (small > 0.8) r.gang.tieUp(body, p.place === 'street' ? ties.street : ties.crowd, time);
         continue;
       }

@@ -136,3 +136,42 @@ export const LAST_WORDS: Readonly<Record<Exclude<Stage, 'work'>, readonly string
   queue: ['Is this the end of the line?'],
   over: ['It is quite roomy, actually.'],
 };
+
+/** What is said on the way to the last shove and after it, besides `LAST_WORDS`. Not in the core's log: whoever draws the ending asks for it. */
+export const END_TALK = {
+  half: 'I drove this?', mind: 'After you.', polite: ['Mind my knee, please.', 'So this is outside.', 'Mrau.'], flood: 'Oh no.',
+  wrong: 'Oh. The next one.', home: 'all home', town: 'The whole town',
+} as const;
+
+/**
+ * Under the million who pour out: a card about every four seconds, small words above and large ones below. For the numbers of the player's own
+ * journey (`carried`, `pffts`, `folds`, `bursts`, `time`, `streak`) the second line stands under the number. No names: nobody has asked for one.
+ */
+export const CREDITS = {
+  made: ['MADE WITH', 'TypeScript and PixiJS'],
+  drawn: ['DRAWN IN CODE', 'every line, sound and letter'],
+  carried: ['PEOPLE MOVED', 'most of them twice'],
+  hiccups: ['HICCUPS', 'the one at the back'],
+  catering: ['CATERING', 'one tray, never tipped'],
+  air: ['SEA AIR', 'the third pocket from the left'],
+  pffts: ['PFFFTS LET OUT', 'nobody has owned up'],
+  steam: ['STEAM', 'the whole bathhouse'],
+  springs: ['SPRINGS', 'tired, but proud'],
+  folding: ['FOLDING', 'three apprentices, one knee'],
+  folds: ['FLOORS FOLDED', 'along the dotted line'],
+  bride: ['THE BRIDE', 'last in, first out'],
+  music: ['WEDDING MUSIC', 'the brass band, seat four'],
+  bursts: ['BURSTS', 'all of them on purpose'],
+  approved: ['APPROVED BY', 'counter nine (closed)'],
+  stunts: ['STUNTS', 'whoever sat by the door'],
+  cat: ['CAT, AS ITSELF', 'paid in fish'],
+  time: ['TIME ON THE ROAD', 'the last stop is the longest'],
+  landings: ['SOFT LANDINGS', 'forty thousand supporters'],
+  elbows: ['ELBOWS', "everybody's"],
+  streak: ['GOOD SHOVES IN A ROW', 'we felt every one'],
+  stop: ['GOT OFF AT THIS STOP', 'a million people'],
+  asked: ['HAD ASKED TO GET OFF', 'one of them'],
+  hand: ['AND THE HAND', 'you. Thank you.'],
+} as const satisfies Readonly<Record<string, readonly [string, string]>>;
+/** Beside the ring that fills while one holds. What the sign at the end asks is `CITY_ROAD.million`. */
+export const END_SKIP = 'Keep holding to skip';

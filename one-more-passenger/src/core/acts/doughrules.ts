@@ -1,6 +1,6 @@
 import { judge } from '../breath.ts';
 import { REGULAR } from '../content.ts';
-import { AIR, CREW } from '../data/act2.ts';
+import { AIR, AWAY, CREW } from '../data/act2.ts';
 import type { Effect, InForce, Own, Rules } from '../effects.ts';
 import type { Antic } from '../events.ts';
 import { fromActs, makeParty } from '../queue.ts';
@@ -135,10 +135,13 @@ export function crewDue(bar: number, who: number, drill: Extract<DoughEffect, { 
 export const drillOf = (w: World, bus: Bus): Extract<DoughEffect, { type: 'drill' }> | undefined => effectsOf(w, bus, 'drill')[0]?.effect;
 /** From Act III on they do not know when to stop, but they take their time. */
 const overtime = (w: World, bus: Bus) => effectsOf(w, bus, 'overtime')[0]?.effect;
-/** The end is not theirs: neither of the room, nor when somebody counts heads. */
+/**
+ * The end is not theirs: neither of the room, nor when somebody counts heads. But if the only one who can count has gone inside and stays there,
+ * they go on after a while, or the bus would stand here all night and the street in it would run dry.
+ */
 export function crewRests(w: World, bus: Bus, e: Extract<DoughEffect, { type: 'crew' }>, n: number): boolean {
   const { fill, people, unit } = w.live(bus);
-  const heads = wanted(w, bus);
+  const heads = w.focus === bus || bus.since < 2 * AWAY.patience ? wanted(w, bus) : null;
   const over = overtime(w, bus);
   return (over ? over.rest || bus.scream !== null : fill >= e.upTo + e.more * n) || (heads !== null && people > heads - 3 * unit);
 }
@@ -239,7 +242,8 @@ export const DOUGH_RULES: Rules<DoughEffect> = {
   cork: {},
 
   relief: {
-    pay: (e, own, _w, bus, bill) => void (get(bus, own) > 0 && bus.trip.shoves + bus.trip.strokes === 0 && (bill.share *= e.sells)),
+    // Every ticket twice: that is only worth while in their own act. Later they are glad when everybody gets home.
+    pay: (e, own, w, bus, bill) => void (w.act.id === 'dough' && get(bus, own) > 0 && bus.trip.shoves + bus.trip.strokes === 0 && (bill.share *= e.sells)),
   },
 
   muster: {

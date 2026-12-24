@@ -1,4 +1,5 @@
 import { Rng } from '../engine/rng.ts';
+import { emptyAlbum } from './album.ts';
 import { emptyBus, makeReady, walkOn } from './boarding.ts';
 import { REGULAR } from './content.ts';
 import { FEEL } from './data/feel.ts';
@@ -7,8 +8,8 @@ import { HOOKS, restock } from './shop.ts';
 import type { GameState } from './state.ts';
 import { World } from './world.ts';
 
-/** The first minute: the door is open, a few people sit inside, and a queue is waiting. */
-export function newState(seed: number, book: Rulebook): GameState {
+/** The first minute: the door is open, a few people sit inside, and a queue is waiting. `won`: stamps from an earlier game, which nobody has to win twice. */
+export function newState(seed: number, book: Rulebook, won: Readonly<Record<string, number>> = {}): GameState {
   const first = book.acts[0]!;
   const state: GameState = {
     seed, rng: new Rng(seed).state, time: 0, nextId: 1, act: first.id, layers: {},
@@ -19,6 +20,7 @@ export function newState(seed: number, book: Rulebook): GameState {
       trips: 0, bursts: 0, unlucky: 0, saves: 0, perfect: 0, good: 0, dull: 0, longestStreak: 0, strokes: 0, pffts: 0, dives: 0, folds: 0, giants: 0, carried: 0, earned: 0, bestCram: 0, bestTrip: 0, shoved: {}, incomes: [],
     },
     options: { window: 1 },
+    album: emptyAlbum(won),
   };
   const w = new World(book, state);
   state.layers[first.id] = first.begin(w);

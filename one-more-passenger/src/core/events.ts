@@ -1,4 +1,5 @@
 import type { ActEvent } from './acts/index.ts';
+import type { StampId } from './data/stamps.ts';
 import type { Receipt } from './fares.ts';
 import type { Cause, Party, Phase, Shove } from './state.ts';
 
@@ -76,6 +77,8 @@ export type BaseEvent =
   | { type: 'record'; people: number }
   | { type: 'milestone'; id: string; at: number }
   | { type: 'news'; what: string; id: string }
+  /** One more in the album. Told right after what has won it; those that an old save has proven come without a word. */
+  | { type: 'stamp'; id: StampId }
   | { type: 'actDone'; act: string }
   | { type: 'act'; act: string; before: string }
   /** A good moment to write the save. */

@@ -12,7 +12,7 @@ import { INK, mix, PAPER, SUNFLOWER } from '../render/palette.ts';
 import { CAST, PeopleView, type Look, type Mood, type PersonDraw } from '../render/people.ts';
 import { FxLayer } from '../render/fx/index.ts';
 import { LANE, SceneView } from '../render/scene.ts';
-import { DRAWN, Hud, modelOf, type HudModel } from '../ui/index.ts';
+import { boltOf, DRAWN, Hud, modelOf, type HudModel } from '../ui/index.ts';
 import { sheet } from '../render/ink.ts';
 
 // Lab for T15: the interface over the real street, bus and people. `?view=parts` shows every part: on its hook, unpaid, as an outline
@@ -167,7 +167,8 @@ function parts(app: GameApp, hud: Hud, page: number, ready: () => void): void {
     const a = hud.bolted.sprite(id, 'hang');
     a.position.set(x, y);
     a.scale.set(a.scale.x * 2);
-    const b = hud.bolted.sprite(id, 'bolt');
+    // What is not bolted on may stand about somewhere on its own.
+    const b = hud.bolted.sprite(id, boltOf(id) ? 'bolt' : 'free');
     const k = Math.min(1.5, 200 / b.width, 220 / b.height);
     b.scale.set(b.scale.x * k);
     b.position.set(x + 250 + (b.anchor.x - 0.5) * b.width, y + 130 + (b.anchor.y - 0.5) * b.height);

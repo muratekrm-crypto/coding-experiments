@@ -366,6 +366,23 @@ const net = (p: Painter): void => {
   }, -0.3)(p);
 };
 
+/** The same across the door: only strings, its floats and the herring, so that one still sees who comes. The middle at the origin, 116 × 104. */
+const meshes = (p: Painter): void => {
+  const s = [-52, -46, 0, -38, 48, -46, 46, 20, 30, 46, 0, 52, -34, 46, -50, 14];
+  within(p, s, () => {
+    for (let k = -6; k < 7; k++) {
+      p.line([k * 19 - 44, -56, k * 19, 0, k * 19 + 44, 58], F, { color: DEEP });
+      p.line([k * 19 + 44, -56, k * 19, 0, k * 19 - 44, 58], F, { color: DEEP });
+    }
+  });
+  p.line(s, M - 0.6, { closed: true, color: DEEP });
+  for (const [x, y] of [[-46, -46], [-24, -42], [0, -39], [24, -42], [45, -46]] as const) p.solid(ell(x, y, 7.4, 6), TOMATO, M - 0.6, { shade: 0.35 });
+  at(6, 32, 0.8, (q) => {
+    q.solid([-26, 0, -14, -10, 4, -11, 18, -4, 32, -13, 30, 0, 33, 12, 18, 4, 4, 10, -14, 10], TURQUOISE, L - 0.8, { shade: 0.45 });
+    q.solid(ell(-15, -2.5, 4.6), PAPER, 2.4, { shade: 0 }).blot(ell(-16, -2, 2));
+  }, -0.3)(p);
+};
+
 /** Blown up and pleased with itself. Origin in the middle of its top edge, 124 × 56. */
 const skirt = (p: Painter): void => {
   p.solid([-52, 0, 52, 0, 62, 20, 58, 38, 60, 38, 46, 46, 32, 38, 16, 47, 0, 39, -16, 47, -32, 38, -46, 46, -60, 38, -62, 20], COAL, L, { shade: 0.3 });
@@ -376,6 +393,16 @@ const skirt = (p: Painter): void => {
 const skirtBlows = (p: Painter): void => {
   for (const [x, y, r] of [[-54, 52, 9], [-22, 58, 7.5], [16, 57, 9], [52, 52, 8]] as const) puff(p, x, y, r);
   skirt(p);
+};
+
+/** The same from wheel to wheel, 960 long, its upper edge at the origin. */
+const apron = (p: Painter): void => {
+  const s: number[] = [52, -20, 1010, -20, 1016, 16];
+  for (let i = 0; i <= 18; i++) s.push(1010 - i * 53, 44 + 10 * (i % 2));
+  p.solid([...s, 46, 16], COAL, L, { shade: 0.3 });
+  for (let i = 0; i < 35; i++) p.line([64 + i * 27, -8, 62 + i * 27.4, 14, 60 + i * 27.4, 38], F, { ends: [0.5, 0.5], color: mix(COAL, PAPER, 0.42) });
+  p.solid(rrect(46, -27, 968, 16, 6), SUNFLOWER, L - 0.8, { shade: 0.4 });
+  for (let i = 0; i < 38; i++) p.line([60 + i * 25, -14, 68 + i * 25, -25], 5.4, { ends: [1, 1], color: COAL });
 };
 
 /** The bell to the left, on its foot at the origin. 124 × 84. */
@@ -467,13 +494,13 @@ export const PICTURES2: Readonly<Record<string, PartPicture>> = {
   organ: { hang: hung(at(0, 122, 0.72, organ), -28, 46, 30, 44), bolt: { turn: false, box: [-128, -164, 6, 12], draw: at(-62, 6, 1, organ) } },
   hose: { hang: hung(at(4, 76, 0.94, hose), -4, 34), bolt: { anchor: 'cab.window', turn: false, box: [-58, 40, 62, 164], draw: at(0, 104, 0.94, hose) } },
   piston: { hang: hung(at(4, 118, 0.8, piston, Math.PI / 2), -14, 28, 16, 28), bolt: { anchor: 'rear.top', turn: false, box: [-168, 50, -24, 156], draw: at(-38, 112, 1, piston, -0.12) } },
-  cord: { hang: hung(at(4, 16, 0.94, shortCord), -26, 24, 34, 24), bolt: null },
-  cork: { hang: hung(at(0, 116, 0.98, cork, 0.06), -12, 32, 18, 32), bolt: null },
-  net: { hang: hung(at(0, 70, 0.98, net), -46, 28, 46, 28), bolt: null },
-  skirt: { hang: hung(at(0, 46, 0.96, skirtBlows), -44, 40, 44, 40), bolt: null },
+  cord: { hang: hung(at(4, 16, 0.94, shortCord), -26, 24, 34, 24), bolt: { anchor: 'rear.top', turn: false, swing: true, box: [-52, -10, 40, 92], draw: at(-6, -4, 0.8, shortCord) } },
+  cork: { hang: hung(at(0, 116, 0.98, cork, 0.06), -12, 32, 18, 32), bolt: { anchor: 'door.bottom', turn: false, box: [-78, -84, -8, -4], draw: at(-16, -34, 0.68, cork, -Math.PI / 2 + 0.12) } },
+  net: { hang: hung(at(0, 70, 0.98, net), -46, 28, 46, 28), bolt: { anchor: 'door.top', turn: false, box: [-66, -4, 58, 112], draw: at(-4, 52, 1, meshes) } },
+  skirt: { hang: hung(at(0, 46, 0.96, skirtBlows), -44, 40, 44, 40), bolt: { anchor: 'wheel.rear', turn: false, behind: true, box: [40, -30, 1020, 62], draw: apron } },
   foghorn: { hang: hung(at(4, 116, 0.92, foghorn), -40, 46, 44, 52), bolt: { anchor: 'roof.mid', box: [66, -92, 208, 14], draw: at(142, 2, 1, foghorn) } },
   glove: { hang: hung(at(-10, 6, 1, glove), 6, 8), bolt: null },
-  siphon: { hang: hung(at(2, 119, 0.94, siphon), -8, 32, 20, 26), bolt: null },
-  ballroom: { hang: hung(at(0, 74, 0.94, ballroom), -32, 46, 38, 42), bolt: null },
+  siphon: { hang: hung(at(2, 119, 0.94, siphon), -8, 32, 20, 26), bolt: null, into: 'belly.mid', free: { box: [-52, -112, 42, 8], draw: siphon } },
+  ballroom: { hang: hung(at(0, 74, 0.94, ballroom), -32, 46, 38, 42), bolt: null, into: 'belly.mid', free: { box: [-64, -42, 64, 42], draw: ballroom } },
   strip: { hang: hung(strip, -10, 24), bolt: null },
 };

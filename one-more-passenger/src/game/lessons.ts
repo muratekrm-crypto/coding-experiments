@@ -35,6 +35,12 @@ export class Lessons {
   /** How often each line has been written: nobody is told anything a third time. */
   private readonly told: Partial<Record<Lesson, number>> = {};
 
+  /** The player is inside, and the street does not speak to them: only what is of use in there hangs in the picture. */
+  inside = false;
+  /** Something large happens in the picture: all signs make way. */
+  clear = false;
+  /** The purse shows itself for so long: something is thrown into it. */
+  coins = 0;
   /** The dough, for the two lines that are about it. */
   air: Air | null = null;
 
@@ -106,6 +112,8 @@ export class Lessons {
 
   private want(): Record<HudPiece, number> {
     const { game, fresh, novice } = this;
+    if (this.clear) return { count: 0, cord: 0, dream: 0, purse: 0, shelf: 0, sign: 0 };
+    if (this.inside) return { count: 1, cord: 1, dream: 0, purse: this.coins > 0 ? 1 : 0, shelf: 0, sign: 1 };
     const { bus } = game;
     const { stats } = game.state;
     const away = bus.phase === 'pull' || bus.phase === 'ride' || bus.phase === 'burst';
@@ -174,6 +182,7 @@ export class Lessons {
     const { bus } = game;
     this.time += dt;
     this.waited += dt;
+    this.coins -= dt;
     if (this.title) {
       const at = stage.base(TITLE.x, TITLE.y);
       this.title.update(dt, at.x, at.y, 1 / stage.still);
@@ -190,6 +199,10 @@ export class Lessons {
       s.step(dt);
     }
     this.hang();
+    if (this.inside) {
+      if (this.line) this.wipe(this.line);
+      return;
+    }
 
     const board = bus.phase === 'board';
     const v = stage.app.visible;

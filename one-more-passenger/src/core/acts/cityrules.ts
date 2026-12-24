@@ -1,6 +1,7 @@
 import { EXHALE, judge, type Moment } from '../breath.ts';
 import type { Refusal } from '../commands.ts';
 import { CITY, DISTRICTS, RULE, type District, type Giant } from '../data/act4.ts';
+import { NIGHT } from '../data/night.ts';
 import { PARCEL } from '../content.ts';
 import { FEEL } from '../data/feel.ts';
 import type { Effect, InForce, Own, Rules } from '../effects.ts';
@@ -12,6 +13,7 @@ import { bump, calm } from '../strain.ts';
 import type { World } from '../world.ts';
 import type { City } from './city.ts';
 import { doughOf } from './doughrules.ts';
+import { districtAt, nightOf, type NightGiant } from './nightplaces.ts';
 
 /** What the parts of Act IV do. A bite is what an ordinary shove takes. */
 export type CityEffect =
@@ -182,11 +184,13 @@ export function goesDone(d: District, inside: number): number {
   return n;
 }
 
-export const rulesOf = (s: City): CityRule[] => rulesAt(s).map((id) => CITY_RULES[id]);
+export const rulesOf = (s: City): CityRule[] => rulesAt(s).map((id, i) => (i > 0 && nightOf(s) ? AS_GUEST[id] : undefined) ?? CITY_RULES[id]);
 /** The rule of the district, and that of a guest: a giant that has something of a district that is aboard already. */
 export function rulesAt(s: City): RuleId[] {
-  const d = districtOf(s.at);
+  const d = districtAt(s);
   if (!d) return [];
+  // At night they need no introduction.
+  if (nightOf(s)) return [d.rule, ...((d.giants[s.index] as Partial<NightGiant> | undefined)?.guests ?? [])];
   const { guest, from = 0 }: Partial<Giant> = d.giants[s.index] ?? {};
   return guest && s.goes >= from && DISTRICTS.some((other) => other.rule === guest && s.done.includes(other.id)) ? [d.rule, guest] : [d.rule];
 }
@@ -201,7 +205,7 @@ const times = (w: World, type: 'space' | 'bite' | 'flatter' | 'oiled' | 'bounty'
 /** Heads that a trip can take on besides those who stay. */
 export const spaceOf = (w: World, bus: Bus): number => CITY.space * times(w, 'space') * (1 + 0.03 * bus.patches);
 /** People in an ordinary bite, here. */
-export const unitOf = (w: World, s: City, bus: Bus): number => spaceOf(w, bus) * CITY.unit * (districtOf(s.at)?.size ?? 1) * times(w, 'bite');
+export const unitOf = (w: World, s: City, bus: Bus): number => spaceOf(w, bus) * CITY.unit * (districtAt(s)?.size ?? 1) * times(w, 'bite');
 export const flatnessOf = (w: World): number => CITY.flat * times(w, 'flatter');
 export const oiledOf = (w: World): number => times(w, 'oiled');
 export const bountyOf = (w: World): number => CITY.bounty * times(w, 'bounty');
@@ -216,12 +220,15 @@ export function momentOf(h: Here, push: Push): Moment {
 const mix = ([a, b]: readonly [number, number], t: number): number => a + (b - a) * t;
 
 /** A guest does not have the last word: it makes a good thing better, and hardly a bad one worse. */
-const guestsBite = (h: Here, push: Push): number => rulesOf(h.s).slice(1).reduce((n, rule) => n * Math.max(0.85, rule.bite(h, push)) ** 0.7, 1);
+const guestsBite = (h: Here, push: Push): number => {
+  const all = rulesOf(h.s).slice(1).reduce((n, rule) => n * Math.max(0.85, rule.bite(h, push)) ** 0.7, 1);
+  return nightOf(h.s) ? Math.min(NIGHT.guest, all) : all;
+};
 
 /** How many heads go in with this shove, of a giant of which so many are still outside. */
 export function biteOf(h: Here, push: Push, left: number): number {
   const { w, s, bus } = h;
-  const d = districtOf(s.at)!;
+  const d = districtAt(s)!;
   let n = unitOf(w, s, bus);
   n *= rulesOf(s)[0]!.bite(h, push) * guestsBite(h, push);
   if (!(n > 0)) return 0;
@@ -261,8 +268,8 @@ function popOut(w: World, s: City, bus: Bus, share: number): number {
   let want = Math.round(share * loose.reduce((n, p) => n + p.people, 0));
   // Whoever is in the hand stays the one who is in the hand.
   const held = bus.hand?.party;
-  const all = peopleIn(districtOf(s.at)!);
-  if (held) want = Math.min(want, all - s.rest - s.stack - held.people - giantAt(districtOf(s.at)!, all - s.rest - s.stack - held.people)!.from);
+  const all = peopleIn(districtAt(s)!);
+  if (held) want = Math.min(want, all - s.rest - s.stack - held.people - giantAt(districtAt(s)!, all - s.rest - s.stack - held.people)!.from);
   let out = 0;
   for (const p of loose.reverse()) {
     const n = Math.min(p.people, want - out);
@@ -275,7 +282,7 @@ function popOut(w: World, s: City, bus: Bus, share: number): number {
     s.rest += out;
     comeAgain(s, bus);
   }
-  s.goes = goesDone(districtOf(s.at)!, peopleIn(districtOf(s.at)!) - s.rest - s.stack - (held?.people ?? 0));
+  s.goes = goesDone(districtAt(s)!, peopleIn(districtAt(s)!) - s.rest - s.stack - (held?.people ?? 0));
   w.touch(bus);
   refill(w, bus);
   return out;
@@ -510,6 +517,17 @@ export const CITY_RULES: { readonly [K in RuleId]: CityRule } = {
   },
 };
 
+/** At night, for rules that ask for something of their own when they come along with another one: as a guest they only give. */
+const AS_GUEST: Partial<Record<RuleId, CityRule>> = {
+  whistle: {
+    bite: (h) => (h.w.state.breath.bar % R.whistle.every === R.whistle.every - 1 && h.phase >= EXHALE - 0.02 && h.phase < EXHALE + 0.2 ? R.whistle.guest : 1),
+    beat(h, beat) {
+      if (beat === 6 && h.w.state.breath.bar % R.whistle.every === R.whistle.every - 1) h.say('whistle', 0, 0);
+    },
+    tell: (h) => ({ whistle: CITY_RULES.whistle.tell(h).whistle! }),
+  },
+};
+
 /** One more on the beat. */
 function faster(h: Here): void {
   h.put('played', h.now);
@@ -543,7 +561,7 @@ const sticks = (h: Here, held: number): boolean =>
 function blow(h: Here): void {
   const { w, s, bus } = h;
   const loads = h.get('loads');
-  const { kind } = districtOf(s.at)!;
+  const { kind } = districtAt(s)!;
   const piece: Party = { id: w.state.nextId++, kind, people: s.stack, load: s.stack, fare: s.stack, season: false };
   s.stack = 0;
   h.put('loads', 0);
@@ -679,7 +697,7 @@ export const CITY_EFFECTS: Rules<CityEffect> = {
   airbag: {
     rescue(e, own, w, bus) {
       const s = cityOf(w)!;
-      const d = districtOf(s.at);
+      const d = districtAt(s);
       if (!d || used(bus, own) > 0) return false;
       bus.trip.used[own.key] = 1;
       calm(bus, 1);

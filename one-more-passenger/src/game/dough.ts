@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import type { Game } from '../core/index.ts';
-import { approach } from '../engine/spring.ts';
+import { approach, Spring } from '../engine/spring.ts';
 import { BellyView, FLIGHT, type BellyNews, type BellyPose, type Mouth } from '../render/belly.ts';
 import type { BusRig } from '../render/busrig.ts';
 import type { Look } from '../render/people.ts';
@@ -8,6 +8,7 @@ import { CrowdView, type Bubble, type CrowdFrame } from '../render/crowd/index.t
 import { printShop } from '../render/ink.ts';
 import { INSIDE } from '../squeeze/index.ts';
 import type { Crowd } from './crowd.ts';
+import { type ParcelPrints, Parcels } from './parcels.ts';
 import { mouthAt, MOUTHS } from './shape.ts';
 import type { Spot } from './stage.ts';
 
@@ -58,6 +59,9 @@ export class Dough {
   readonly view = new Container({ label: 'dough' });
   /** Over the belly and rocking with it, in units of the room: chalk marks. */
   readonly over = new Container({ label: 'dough marks' });
+  /** The loads that lie in there, from Act III on; `prints` = their pictures, once somebody has ordered them. */
+  parcels: Parcels | null = null;
+  prints: ParcelPrints | null = null;
   /** By neck: how much air goes out in this moment, 0..1, as the sound has it. */
   readonly flow = new Map<number, number>();
   /** Before it, as the rig's own `before`: does not rock. */
@@ -94,6 +98,10 @@ export class Dough {
   /** Those who are to be seen as they come out of the door. */
   private outs = 0;
   private stamp = 0;
+  /** They wait with getting off. */
+  private stay = false;
+  /** Whoever is late gets off the bus. Else they only go through the window. */
+  private off = false;
 
   constructor(private readonly rig: BusRig, private readonly crowd: Crowd) {}
 
@@ -148,6 +156,7 @@ export class Dough {
     this.tell(game, null, 0);
     this.belly!.settle(this.pose);
     this.cells!.settle(this.aboard);
+    this.parcels?.reset(game);
     this.pull(0);
     this.follow();
   }
@@ -174,8 +183,9 @@ export class Dough {
     this.on = true;
     crowd.soft = true;
     crowd.one = (i) => this.one(i);
-    crowd.many = () => Math.max(0, this.cells!.countDrawn() - this.leaving);
+    crowd.many = () => Math.max(0, this.cells!.countDrawn() - Math.round(this.late));
     this.outs = 0;
+    this.stay = false;
     this.necks.length = this.pockets.length = 0;
     this.wave = -1;
     this.sight.left = 0;
@@ -183,7 +193,7 @@ export class Dough {
     rig.soften({ street: (x, y, o) => this.street(x, y, o), inside: (x, y, o) => this.inside(x, y, o) });
     view.scale.set(1);
     view.visible = true;
-    view.addChild(belly!.back, cells!.view, rig.crowdBox, belly!.front, this.over);
+    view.addChild(belly!.back, cells!.view, ...(this.parcels ? [this.parcels.view] : []), rig.crowdBox, belly!.front, this.over);
     top.addChild(rig.before);
   }
 
@@ -235,7 +245,7 @@ export class Dough {
     return this.on ? this.aboard : 0;
   }
   get leaving(): number {
-    return this.on ? Math.round(this.late) : 0;
+    return this.on && this.off ? Math.round(this.late) : 0;
   }
 
   /** From a place as the core names it (0 = cab … 1 = door, 0 = floor … 1 = roof) to units of the belly. */
@@ -304,10 +314,26 @@ export class Dough {
     this.belly.shove(x, y, -o.nx * 1500 * g * power, -o.ny * 1500 * g * power, 130 * g);
     this.cells!.impulse(x, y, -o.nx * 1350 * power, -o.ny * 1350 * power, 115 * g);
   }
+  /** Something in there has gone off, at a place as the core names it: a wave through skin and people, upwards. */
+  jolt(u: number, v: number, power: number): void {
+    if (!this.belly || !this.on) return;
+    const p = this.spot(u, v);
+    const g = this.belly.scale;
+    this.cells!.impulse(p.x, p.y, 0, -1500 * power, 270 * g);
+    this.belly.shove(p.x, p.y, 0, -900 * power * g, 330 * g);
+  }
+  /** Room, all of a sudden: it lets go of its breath, sinks, and comes back up a little. */
+  sigh(k: number): void {
+    if (this.on) this.relief.kick(9 * k);
+  }
+  /** 0 = as full as it is … 1 = all out of breath. */
+  private readonly relief = new Spring(0, { freq: 0.62, damping: 0.42 });
   /** Units of the belly to the screen: whoever owns the camera says how. */
   see: (p: Spot) => Spot = (p) => p;
   /** And to the lane. */
   lane: (p: Spot) => Spot = (p) => p;
+  /** A parcel has torn on the street, at this place of the lane. */
+  onTear: (at: Spot) => void = () => {};
   /** Whoever is nearest to this place of the belly. */
   someone(x: number, y: number): { id: number; x: number; y: number; r: number } | null {
     if (!this.on || this.aboard < 1) return null;
@@ -331,7 +357,9 @@ export class Dough {
   // -------------------------------------------------------------------------------------------------------------------- time
 
   private inCells(game: Game): number {
-    let n = game.live().people;
+    // Whoever is in a parcel or in the small bus is aboard, too, but nobody sees them stand there.
+    const decks = game.inside?.buses ?? [];
+    let n = decks.length > 0 ? decks[0]!.loose : game.live().people;
     for (const p of this.crowd.people.values()) if (p.role === 'aboard') n -= p.heads;
     return Math.max(0, n);
   }
@@ -352,9 +380,11 @@ export class Dough {
     // Down on the plank; and as they climb in again it fills like a balloon.
     if (burst) this.refill = 0;
     else this.refill = Math.min(1, this.refill + dt / REFILL);
-    const want = 0.62 + 0.38 * Math.min(1, (fill + (air?.air ?? 0)) / 0.8);
+    const least = game.inside ? 0.55 : 0.62;
+    const want = least + (1 - least) * Math.min(1, (fill + (air?.air ?? 0)) / 0.8);
     this.full = dt > 0 ? approach(this.full, bus.phase === 'change' ? 1 : want, 0.16, dt) : want;
-    pose.fill = this.refill * this.full * (1 - this.squash);
+    this.relief.step(dt);
+    pose.fill = this.refill * this.full * (1 - this.squash) * (1 - 0.17 * Math.max(-0.3, Math.min(1.1, this.relief.value)));
     pose.breath = breath.air * (board ? 0.4 + 0.6 * Math.min(1, fill * 1.4) : 0.3);
     pose.ax = w ? Math.max(-1700, Math.min(1300, 900 * w.push)) : 0;
     pose.plate = w?.plate ?? '';
@@ -401,9 +431,15 @@ export class Dough {
     this.tell(game, w, dt);
     // How many: whoever has a body is not in the cells, and those who get off do so one after the other.
     const goal = this.inCells(game);
+    const fewer = goal < this.aboard - this.late - 0.5;
     if (bus.phase === 'burst') this.late = 0;
-    else if (bus.phase !== 'change') {
-      if (goal < this.aboard - this.late - 0.5) {
+    else if (bus.phase === 'change') {
+      // Between two acts there is something to be seen: nobody gets off before that.
+      if (fewer) [this.late, this.stay, this.off] = [this.aboard - goal, true, true];
+    } else {
+      if (fewer || this.stay) {
+        this.stay = false;
+        this.off = bus.phase !== 'board';
         this.late = this.aboard - goal;
         this.outs = bus.phase === 'arrive' ? Math.min(30, 4 + this.late * 0.4) : 0;
       }
@@ -443,6 +479,19 @@ export class Dough {
       this.inside(b.x, b.y, o);
       holes.push({ x: o.x * k, y: o.y * k, r: b.a * k * 1.04 });
     }
+    if (game.inside && !this.parcels && this.prints) {
+      this.parcels = new Parcels(this, this.prints);
+      this.parcels.onLand = (x, y, size) => {
+        const k = Math.min(1, size / (300 * m.g));
+        cells.impulse(x, y - size * 0.4, 0, -900 * k, size);
+        belly.shove(x, y, 0, 500 * k * m.g, size);
+        this.rig.sag.kick(150 * k);
+      };
+      this.parcels.onTear = (x, y) => this.onTear(this.lane({ x, y }));
+      this.view.addChildAt(this.parcels.view, this.view.getChildIndex(cells.view) + 1);
+    }
+    this.parcels?.update(dt, game);
+    if (this.parcels) holes.push(...this.parcels.holes);
     cells.hole(holes);
     crowd.cell = Math.sqrt((m.w * m.h * 0.78) / Math.max(20, this.aboard)) / k;
     const { sight } = this;
@@ -457,6 +506,7 @@ export class Dough {
     if (this.aboard === 0) cells.settle(0);
     cells.update(frame, gone ? 0 : dt);
     cells.view.scale.set(1 / k);
+    this.parcels?.view.scale.set(1 / k);
     belly.back.scale.set(1 / k);
     belly.front.scale.set(1 / k);
     this.pull(dt);
@@ -533,7 +583,7 @@ export class Dough {
     const { belly } = this;
     if (!this.on || !belly) return { on: false, ready: this.ready };
     return {
-      on: true, k: Math.round(this.k * 1000) / 1000, size: Math.round(belly.body.build.size * 100) / 100, fill: Math.round(belly.body.build.fill * 100) / 100, cells: this.cells!.countDrawn(), aboard: this.aboard, late: Math.round(this.late),
+      on: true, k: Math.round(this.k * 1000) / 1000, size: Math.round(belly.body.build.size * 100) / 100, fill: Math.round(belly.body.build.fill * 100) / 100, parcels: this.parcels?.state() ?? null, cells: this.cells!.countDrawn(), aboard: this.aboard, late: Math.round(this.late),
       pockets: this.pockets.map((p) => ({ id: p.id, x: Math.round(p.x), y: Math.round(p.y), r: Math.round(p.r) })), door: { x: Math.round(belly.door.x), y: Math.round(belly.door.y) }, drift: Object.fromEntries([...this.drift].map(([id, d]) => [id, [Math.round(d.x), Math.round(d.y)]])),
     };
   }

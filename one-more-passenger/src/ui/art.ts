@@ -57,7 +57,7 @@ class PalePainter extends Painter {
 export function paintUi(): UiArt {
   const at = new PicAtlas<string>();
   figures(at);
-  for (const [id, { hang, bolt }] of [...Object.entries(PICTURES), ['', PARCEL] as const]) {
+  for (const [id, { hang, bolt, free }] of [...Object.entries(PICTURES), ['', PARCEL] as const]) {
     at.add(`hang:${id}`, HANG, hang, 1.2);
     at.add(`pale:${id}`, HANG, (p) => hang(new PalePainter(p.g, p.scale)), 1.2);
     at.add(`dark:${id}`, HANG, (p) => {
@@ -65,6 +65,7 @@ export function paintUi(): UiArt {
       flood(p, HANG, INK);
     }, 0.7);
     if (bolt) at.add(`bolt:${id}`, bolt.box, bolt.draw, 1.3);
+    if (free) at.add(`free:${id}`, free.box, free.draw, 1.6);
   }
   wall(at);
   small(at);

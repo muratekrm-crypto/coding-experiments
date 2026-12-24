@@ -148,7 +148,7 @@ export const RULE = {
   /** Let go in this part of the next breath in, and have held them all through the breath out. Every slip dries them a little. */
   soap: { from: 0.2, to: 0.6, best: [0.28, 0.54], slack: 0.1, bite: 2.5, slip: 0.45, dries: 0.08 },
   /** The doorway holds so many, each of this size. It blows on the long beat of every so many bars. */
-  whistle: { every: 3, most: 10, each: 0.55, dull: 0.6, rough: 0.6, more: 0.17 },
+  whistle: { every: 3, most: 10, each: 0.55, dull: 0.6, rough: 0.6, more: 0.17, /** At night, where somebody else's shift is the guest: a shove on the whistle takes so many times more. */ guest: 3 },
   /** On these beats the stamp counts twice. The clerk does one a bar, and more if nobody helps him. */
   stamps: { beats: [0, 2, 4], near: 0.05, on: 2, most: 9, each: 0.32, ink: 0.11, clerk: 2 },
   /** Hours that they are behind, at first, by plane. Good shoves bring them nearer to ours, dull ones do not. */

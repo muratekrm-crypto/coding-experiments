@@ -1,14 +1,14 @@
 import type { Game } from '../core/index.ts';
 import { LOOSE } from '../squeeze/index.ts';
 import type { Crowd } from './crowd.ts';
-import type { Stage } from './stage.ts';
+import type { Ground, Stage } from './stage.ts';
 
 /** Who makes which face, and what they look at. */
 export class Faces {
   constructor(private readonly crowd: Crowd) {}
 
   /** Somebody in the player's hand: what is done to them. Written by the hand. */
-  update(dt: number, game: Game, stage: Stage): void {
+  update(dt: number, game: Game, stage: Stage<Ground>): void {
     const { crowd } = this;
     const { acting, guest, body, palm } = crowd;
     const { bus } = game;

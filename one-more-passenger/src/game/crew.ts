@@ -209,15 +209,50 @@ export class Crew {
       const burst = bus.phase === 'burst';
       const want = burst ? 0.3 * Math.sin(this.time * 14 + i) : m.aboard > 0.5 ? -0.16 + 0.05 * Math.sin(this.time * 5 + i) : run ? 0.16 : wind > 0 ? -0.34 * wind : jump > 0 ? (out ? 0.1 : 0.42 * jump + 0.2) : rests ? -0.05 : 0.03 * Math.sin(this.time * 1.7 + i * 2);
       m.tilt = approach(m.tilt, want, jump > 0 && !out ? 0.016 : 0.05, dt);
+      // With a cord of his own the first of them looks at his watch: soon the bus is his.
+      const looks = i === 0 && board && wind === 0 && jump === 0 && this.soon > 0;
       const mood: Mood = burst ? 'shocked' : wind > 0 ? 'hold' : jump > 0 && !out ? 'crushed' : rests ? 'exhale' : bus.scream !== null ? 'shocked' : 'waiting';
       const arms: Arms = burst || bus.scream !== null ? 'flail' : m.aboard > 0.5 ? 'hang' : jump > 0.1 || wind > 0.3 ? 'reach' : rests ? 'hips' : i % 2 ? 'hips' : 'auto';
       const guest = stage.crowd.guest;
-      seen.push(m.actor.at(x, y, { mood, arms, tilt: m.tilt, lookAt: jump > 0 || wind > 0 ? lip : guest && board ? stage.lane(guest.bean.x, guest.bean.y) : lip }));
+      const face = SIZES[i]!;
+      if (looks) m.tilt = approach(m.tilt, 0.12, 0.05, dt);
+      seen.push(m.actor.at(x, y, { mood, arms: looks ? 'reach' : arms, tilt: m.tilt, lookAt: looks ? { x: x + 0.9 * face, y: y - 0.2 * face } : jump > 0 || wind > 0 ? lip : guest && board ? stage.lane(guest.bean.x, guest.bean.y) : lip }));
       this.bag(b, m, i, breathe, wind, jump > 0 && !out);
+      if (looks) this.watch(b, m);
       if (wind > 0.02 && wind < 0.3 && dt > 0 && i === 0) stage.fx.dust(x + 20, LANE, 0.2, 0.25);
     });
     b.end(this.time);
     this.people.update(seen, dt);
+  }
+
+  /** 0..1: how soon the conductors take over by themselves. 0 = not for a while. */
+  private get soon(): number {
+    const left = this.game.belly?.relief ?? null;
+    return left === null || left > 9 || this.game.inside?.resting ? 0 : 1 - left / 9;
+  }
+  /** Large, golden, on a chain, and it ticks: the hand goes round once in the last seconds. */
+  private watch(b: InkBatch, m: Man): void {
+    const r = SIZES[0]!;
+    const tick = Math.floor(this.time * 2) % 2 ? 1 : -1;
+    const [x, y] = [m.actor.x + 1.02 * r, m.actor.y - 0.42 * r + 1.4 * tick];
+    b.ribbon([m.actor.x + 0.2 * r, m.actor.y + 0.5 * r, x - 6, y + 40, x, y + 24], 5, INK);
+    b.ribbon([m.actor.x + 0.2 * r, m.actor.y + 0.5 * r, x - 6, y + 40, x, y + 24], 2, SUNFLOWER);
+    b.disc(x, y - 27, 8, INK);
+    b.disc(x, y - 27, 4.4, SUNFLOWER);
+    b.disc(x, y, 28, INK);
+    b.disc(x, y, 23, SUNFLOWER, 0, 0.2);
+    b.disc(x, y, 17.5, PAPER);
+    // What is left is red.
+    const a = -Math.PI / 2 + this.soon * Math.PI * 2;
+    const slice: number[] = [x, y];
+    for (let i = 0; i <= 14; i++) {
+      const q = a + (1.5 * Math.PI - a) * (i / 14);
+      slice.push(x + 15.5 * Math.cos(q), y + 15.5 * Math.sin(q));
+    }
+    b.area(slice, TOMATO);
+    b.ribbon([x, y, x + 15 * Math.cos(a), y + 15 * Math.sin(a)], [5, 2.4], INK);
+    b.disc(x, y, 3.4, INK);
+    if (this.soon > 0.6 && tick > 0) for (const k of [-1, 1]) b.ribbon([x + k * 34, y - 12, x + k * 44, y - 20], [5, 2], INK);
   }
 
   /** A bag for the tickets, and the whistle. */

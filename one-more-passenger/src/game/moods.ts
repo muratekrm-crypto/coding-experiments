@@ -343,7 +343,7 @@ export class Moods {
     const y = v.y + (120 - 320 * (1 - outBack(t / 0.32, 1.2)) - 330 * ramp(t, name.hold, name.hold + 0.35)) * s;
     // Beside the cord: that is what it often is about.
     const { cord, sign } = hud;
-    const from = cord.at.x + 66 * s;
+    const from = hud.tall && hud.shown.dream > 0.1 ? cord.at.x + 420 * s : cord.at.x + 66 * s;
     const room = sign.at.x - 166 * s - from;
     const k = s * Math.min(1, room / (name.wide * s));
     const x = from + Math.min(14 * s + (name.wide * s) / 2, room - (name.wide * k) / 2);

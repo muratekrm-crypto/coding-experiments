@@ -2,6 +2,7 @@ import { arc, ell, flipX, pathOf, poly, rrect, type Painter, type Pts } from '..
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../../render/palette.ts';
 import { at, COAL, coin, DEEP, DEEP_RED, F, foot, GLASS, GOLD, hung, L, M, MINT, rod, shine, STRAW, string, TEA, TIN, within, WOOD } from './pens.ts';
 import { PICTURES2 } from './pictures2.ts';
+import { PICTURES3 } from './pictures3.ts';
 
 /**
  * The parts of the garage, drawn one by one. `hang`: as it hangs on its hook. The hook is the origin; the part fits into HANG.
@@ -28,6 +29,10 @@ export interface PartPicture {
   hang: (p: Painter) => void;
   /** null: the bus or the hand themselves change, nothing is bolted on. */
   bolt: Bolt | null;
+  /** Where it flies then, if not to the hand. */
+  into?: string;
+  /** What the game shows of it somewhere else, on its own: `hud.bolted.sprite(id, 'free')`, the origin where the drawing has it. */
+  free?: { box: Box; draw: (p: Painter) => void };
 }
 
 // ------------------------------------------------------------------------------------------------------------------------ body
@@ -559,6 +564,7 @@ export const PICTURES: Readonly<Record<string, PartPicture>> = {
   },
   funnel: { hang: hung(funnel, -40, 38, 40, 36), bolt: { anchor: 'roof.rear', box: [-46, -96, 48, 14], draw: at(0, -96, 0.86, funnel) } },
   ...PICTURES2,
+  ...PICTURES3,
 };
 
 export const PARCEL: PartPicture = { hang: hung(parcel, -26, 42, 26, 40), bolt: { box: [-44, -78, 46, 8], draw: at(0, -82, 0.74, parcel) } };

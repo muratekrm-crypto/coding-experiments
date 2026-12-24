@@ -33,6 +33,20 @@ export interface GoalView {
   open?: boolean;
 }
 
+/** A bus around the one that the player stands in. */
+export interface AboveView {
+  /** 0 = the one in the street. */
+  level: number;
+  name: string;
+  count: number;
+  fill: number;
+  strain: number;
+  scream: boolean;
+  riding: boolean;
+  /** Its driver can be called through a tube: how much that would help, 0..1. null = there is no tube. */
+  tube: number | null;
+}
+
 /** All that the interface knows about the game, once a frame. Plain data; `modelOf` fills it from the getters. */
 export interface HudModel {
   /** People aboard. */
@@ -55,10 +69,13 @@ export interface HudModel {
   offers: readonly OfferView[];
   /** What follows: only its outline is shown. */
   next: string | null;
+  /** Inside of another bus: those around, the outermost first; and how much they want the player back, 0..1. */
+  above: readonly AboveView[];
+  callsUp: number;
 }
 
 export function emptyModel(): HudModel {
-  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null };
+  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, above: [], callsUp: 0 };
 }
 
 /** Where something is going on at the stop, there is a moment to go: the cord knows it. */
@@ -69,12 +86,12 @@ function calls(g: Glance | null): number {
   return g.melts && g.shoo === undefined ? 0.5 + 0.5 * (g.rest ?? 0) : 0;
 }
 
-/** ATTACH (T17): `hud.update(dt, modelOf(game))`, once a frame. */
+/** ATTACH (T17): `hud.update(dt, modelOf(game))`, once a frame. It is about the bus of that view of the game, see `src/game/view.ts`. */
 export function modelOf(game: Game): HudModel {
   const { bus, worth, goal, wall } = game;
   const boarding = bus.phase === 'board';
   return {
-    count: game.live(game.state.bus).people,
+    count: game.live().people,
     strain: Math.min(1, game.strain()),
     scream: bus.scream !== null,
     air: game.breath.air,
@@ -87,6 +104,8 @@ export function modelOf(game: Game): HudModel {
     goal: goal && { id: goal.milestone.id, at: goal.milestone.at, name: goal.milestone.name, best: goal.best, share: goal.share, kinds: goal.kinds, parts: goal.parts },
     offers: wall.offers.map((o) => ({ id: o.part.id, name: o.part.name, about: o.part.about, hook: o.hook, price: o.price, full: o.full, affordable: o.affordable, trips: o.trips, owned: o.owned })),
     next: wall.next?.id ?? null,
+    above: [],
+    callsUp: 0,
   };
 }
 

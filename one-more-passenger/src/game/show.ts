@@ -1,16 +1,18 @@
 import { CRAM, SHOUT, STREAK } from '../core/data/text.ts';
-import type { Game, GameEvent } from '../core/index.ts';
+import { INSIDE_SHOUT } from '../core/data/text3.ts';
+import type { Game, GameEvent, Receipt } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { PropKind, Vent } from '../render/fx/index.ts';
 import { LANE } from '../render/scene.ts';
 import type { Hud } from '../ui/index.ts';
+import { commas } from '../ui/model.ts';
 import { hash } from '../ui/kit.ts';
 import { JOINT, SCALE } from './camera.ts';
 import type { Person } from './crowd.ts';
 import { FLOOR } from './shape.ts';
 import type { Sound } from './sound.ts';
 import type { Speech } from './speech.ts';
-import type { Spot, Stage } from './stage.ts';
+import type { Ground, Spot, Stage } from './stage.ts';
 
 /** What flies out of a burst, and what goes wrong on top. No two in a row are alike. */
 interface Mishap {
@@ -57,7 +59,7 @@ export class Show {
   helper: () => Spot = () => ({ x: 90, y: 620 });
 
   constructor(
-    private readonly stage: Stage,
+    private readonly stage: Stage<Ground>,
     private readonly hud: Hud,
     private readonly sound: Sound,
     private readonly speech: Speech,
@@ -137,7 +139,7 @@ export class Show {
   // -------------------------------------------------------------------------------------------------------------- the core says
 
   note(e: GameEvent): void {
-    if ('level' in e && e.level !== 0) return;
+    if (('level' in e ? e.level : 0) !== this.stage.level) return;
     const { stage, hud } = this;
     const { fx, camera, warp, rig, street, crowd } = stage;
     switch (e.type) {
@@ -176,9 +178,16 @@ export class Show {
         const at = stage.toScreen((eye.x + rig.x) * SCALE + JOINT, eye.y * SCALE + LANE);
         const mid = stage.toScreen(c.x, c.y);
         warp.hitStop(0.12);
-        fx.sparkle(at.x, at.y, 120);
-        // First the eye, then the word under it.
-        this.after(0.3, () => fx.stamp(SHOUT.saved, mid.x, mid.y + 210 * stage.zoom, { grade: 2, size: 0.6, hold: 0.75, tilt: -0.04 }));
+        if (e.part === 'inside') {
+          // It was no charm, it was a parcel. Whoever has made it is in there, and reads it there.
+          const v = stage.app.visible;
+          const far = this.speech.far;
+          this.after(far ? 1.25 : 0.3, () => fx.stamp(INSIDE_SHOUT.inTime, far ? v.x + v.width * 0.56 : mid.x, far ? v.y + 330 * hud.scale : mid.y - 60, { grade: 3, size: 0.64, hold: 0.9, tilt: -0.05 }));
+        } else {
+          fx.sparkle(at.x, at.y, 120);
+          // First the eye, then the word under it.
+          this.after(0.3, () => fx.stamp(SHOUT.saved, mid.x, mid.y + 210 * stage.zoom, { grade: 2, size: 0.6, hold: 0.75, tilt: -0.04 }));
+        }
         // The belly lets go of its breath and drops back on its springs.
         rig.sag.kick(-380);
         rig.sway.kick(160);
@@ -192,6 +201,12 @@ export class Show {
         break;
       case 'paid':
         this.pay(e.receipt);
+        break;
+      case 'folding':
+        this.wrap(e.receipt);
+        break;
+      case 'folded':
+        this.unwrap(e.parcel.people, e.size, e.coins);
         break;
       case 'phase':
         this.phase(e.phase);
@@ -404,6 +419,37 @@ export class Show {
       const at = stage.toScreen(c.x, c.y);
       this.after(0.16, () => fx.stamp(word, at.x, at.y - 60, { grade: r.grade as 1 | 2 | 3, sub: `×${r.cram.toFixed(1)}`, size: 0.84, hold: 0.7 + 0.12 * r.grade }));
     }
+  }
+
+  /** In there nobody pays at the wheel: the load is laced up, and the fares go with it. What was thrown in for good shoves is there at once. */
+  private wrap(r: Receipt): void {
+    const { stage, hud } = this;
+    if (r.people === 0) return;
+    stage.rig.sag.kick(120);
+    stage.street.pay();
+    if (r.tips <= 0) return;
+    hud.purse.expect(r.tips);
+    hud.purse.land(r.tips);
+    hud.purse.settle();
+  }
+  /** A parcel. It says how many are in it. */
+  private unwrap(people: number, size: number, coins: number): void {
+    const { stage } = this;
+    const { fx, warp } = stage;
+    const c = this.middle;
+    const at = stage.toScreen(c.x, c.y);
+    if (people === 0) return;
+    if (coins > 0) this.after(0.5, () => {
+      const { purse } = this.hud;
+      fx.fareNumber(at.x + 210 * stage.zoom, at.y + 60, coins, { size: 0.6 });
+      purse.expect(coins);
+      purse.land(coins);
+      purse.settle();
+    });
+    warp.hitStop(0.06);
+    stage.shake.add(0.16 + 0.3 * size);
+    // First one sees it, then one reads it: under the parcel, which is on its way by then.
+    this.after(0.34, () => fx.stamp(INSIDE_SHOUT.folded, at.x, at.y + 84 * stage.zoom, { grade: size > 0.7 ? 3 : 2, sub: commas(people), size: 0.56 + 0.16 * size, hold: 0.7 }));
   }
 
   /** Where the hands are that pass the coins on, on the screen. */

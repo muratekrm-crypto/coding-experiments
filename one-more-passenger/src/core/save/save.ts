@@ -7,7 +7,7 @@ import { faults } from './faults.ts';
 import { stateShape } from './state-shape.ts';
 
 /** Raise it when the state changes in a way that old saves do not fit, and say below how to read them. */
-export const VERSION = 6;
+export const VERSION = 7;
 
 type Old = Record<string, unknown>;
 /** Entry n turns the state of version n into that of n + 1. Once released, an entry never changes. */
@@ -35,7 +35,20 @@ const MIGRATIONS: Migrations = {
     const pockets = (s['pockets'] as Old[]).map((p) => ({ ...p, fly: 0 }));
     return { ...old, layers: { ...layers, dough: { ...s, pockets, palm: null, idle: 0 } } };
   },
+  // The stamp album. What the old numbers prove is in it already, and nobody makes a fuss about it.
+  6: (old) => ({ ...old, album: { won: proven(old), memo: {} } }),
 };
+
+/** Belongs to the entry above, and changes as little as that. Whatever is missing here can still be won: most of it within a stop or two. */
+function proven(old: Old): Record<string, number> {
+  const stats = old['stats'] as { bursts: number; longestStreak: number; dives: number; shoved: Record<string, number> };
+  const best = old['best'] as number;
+  const sure: Record<string, boolean> = {
+    hello: Object.values(stats.shoved).some((n) => n > 0), bang: stats.bursts > 0, streak: stats.longestStreak >= 21, dive: stats.dives > 0,
+    hundred: best >= 100, 'two-thousand': best >= 2000, fifty: best >= 50_000, 'all-but-one': best >= 999_999, million: best >= 1_000_000,
+  };
+  return Object.fromEntries(Object.keys(sure).filter((id) => sure[id]).map((id) => [id, old['time'] as number]));
+}
 
 /** newer: from a later version of the game. damaged: something is missing or was changed. invalid: whole, but it makes no sense. */
 export type SaveError = 'empty' | 'not-a-save' | 'damaged' | 'newer' | 'invalid';

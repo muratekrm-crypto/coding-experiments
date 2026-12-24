@@ -1,15 +1,15 @@
 import { AFTER } from '../core/data/text.ts';
-import { DOUGH_AFTER } from '../core/data/text2.ts';
+import { INSIDE_AFTER } from '../core/data/text3.ts';
 import { Spring } from '../engine/spring.ts';
 import { ell, InkBatch, PicAtlas, poly, type Painter } from '../render/ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { Texture } from 'pixi.js';
 
-/** The first two belong to Act I, the others to Act II. */
-export type Writing = 'hundred' | 'road' | 'thousands' | 'inside';
+/** The first two belong to Act I, one to Act II, the last to Act III. */
+export type Writing = 'hundred' | 'road' | 'thousands' | 'ferry';
 
 const PIXELS = 1.4;
-const SIZE: Record<Writing, readonly [number, number]> = { hundred: [450, 168], road: [660, 138], thousands: [560, 168], inside: [700, 138] };
+const SIZE: Record<Writing, readonly [number, number]> = { hundred: [450, 168], road: [660, 138], thousands: [560, 168], ferry: [820, 138] };
 /** Room round the cloth for the fringe and the ink. */
 const EDGE = 34;
 
@@ -43,7 +43,7 @@ function paint(p: Painter, id: Writing): void {
     p.text(AFTER.cloth, 0, 149, 32, SUNFLOWER, { shadow: 3 });
     for (const s of [-1, 1]) for (const [x, y, r, t] of [[168, 62, 25, 0.2], [184, 118, 14, -0.3], [136, 112, 10, 0.5]] as const) p.solid(star(s * (x + far), y, r, s * t), r > 20 ? TOMATO : SUNFLOWER, 4, { shade: 0.4, slip: 0.4 });
   } else {
-    const words = id === 'road' ? AFTER : DOUGH_AFTER;
+    const words = id === 'road' ? AFTER : INSIDE_AFTER;
     p.text(words.name, 0, 76, id === 'road' ? 63 : 50, PAPER, { shadow: 6, outline: 3, slip: 0.5 });
     p.text(words.note, 0, 112, 29, mix(SUNFLOWER, PAPER, 0.35), { font: 'Tabela Text' });
   }
@@ -66,7 +66,7 @@ export class Cloth {
   private time = 0;
 
   constructor() {
-    for (const id of ['hundred', 'road', 'thousands', 'inside'] as const) {
+    for (const id of ['hundred', 'road', 'thousands', 'ferry'] as const) {
       const [w, h] = SIZE[id];
       this.atlas.add(id, [-w / 2 - 12, -10, w / 2 + 12, h + EDGE], (p) => paint(p, id));
     }

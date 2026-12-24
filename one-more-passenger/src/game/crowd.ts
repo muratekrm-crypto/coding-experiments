@@ -1,6 +1,7 @@
 import type { Game, GameEvent } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import { buildOf, type BusRig, type Rider } from '../render/busrig.ts';
+import { settle } from '../render/busrig-row.ts';
 import { bulk, Gang, shareOf } from '../render/gang.ts';
 import { Acting, restRing, type PeopleView, type Kind, type Look, type Mood } from '../render/people.ts';
 import { lookOf } from '../render/street/moods/looks.ts';
@@ -97,6 +98,16 @@ export interface CrowdHooks {
   land?: (x: number, force: number, id: number) => void;
 }
 
+/** Of a group of hundreds this many are drawn: more would be crumbs without a face. The bundle itself is as large as they are many. */
+const MOST = 34;
+class Horde extends Gang {
+  override readonly swell: number;
+  constructor(of: string, n: number, seed: number, one: (seed: number) => Look) {
+    super(of, Math.min(MOST, n), seed, one);
+    this.swell = Math.max(1, (SIZE * bulk(n)) / 80);
+  }
+}
+
 export class Crowd {
   readonly world: SqueezeWorld;
   readonly acting = new Acting();
@@ -129,7 +140,8 @@ export class Crowd {
   private look = 0;
   private hung = 0;
 
-  constructor(public game: Game, seed = 5) {
+  /** `level`: the bus that this is about. `game` has to be the view of it, see `view.ts`. */
+  constructor(public game: Game, seed = 5, private readonly level = 0) {
     this.rng = new Rng(seed);
     this.body = this.measure();
     this.world = new SqueezeWorld({ container: this.body.spec, groundY: 0, minX: this.body.rear - 1100, maxX: 1400, seed: 3 });
@@ -175,10 +187,10 @@ export class Crowd {
     const own = (p.id * 0.618034) % 1;
     const many = this.soft && p.people > 1;
     const rest = many ? Math.min(80, SIZE * bulk(p.people)) : kind === 'cat' ? 40 : (p.kind === 'pupil' ? 0.82 : 1) * Math.min(80, SIZE * Math.pow(Math.max(0.5, p.load), 0.36) * (0.94 + 0.12 * own));
-    const build = many ? { legs: rest * shareOf(p.people), tall: 0, pear: 0.04 } : buildOf(look, rest);
+    const build = many ? { legs: rest * shareOf(Math.min(MOST, p.people)), tall: 0, pear: 0.04 } : buildOf(look, rest);
     const bean = this.world.add({ x, y, rest: small ? 15 : rest, layer, ...build });
     if (small) this.world.resize(bean.id, rest);
-    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', act: null, role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x, gang: many ? new Gang(p.kind, p.people, p.id * 7 + 1, (s) => lookOf(kind, s)) : null, deep: 0 };
+    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', act: null, role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x, gang: many ? new Horde(p.kind, p.people, p.id * 7 + 1, (s) => lookOf(kind, s)) : null, deep: 0 };
     this.people.set(p.id, who);
     this.byBean.set(bean.id, who);
     return who;
@@ -278,6 +290,7 @@ export class Crowd {
     const { rear, w, h } = this.body;
     if (!this.soft) for (const p of bus.riders) {
       if (this.people.size >= MOST_DRAWN) break;
+      if (p.kind === 'parcel') continue;
       this.make(p, rear + 60 + this.rng.next() * (w - 120), FLOOR - 60 - this.rng.next() * (h - 150), INSIDE, 'aboard');
     }
     this.sync();
@@ -289,7 +302,7 @@ export class Crowd {
 
   /** Everything the core tells goes through here, in order. */
   note(e: GameEvent): void {
-    if ('level' in e && e.level !== 0) return;
+    if ('level' in e && e.level !== this.level) return;
     switch (e.type) {
       case 'shoved': {
         const { shove } = e;
@@ -444,6 +457,8 @@ export class Crowd {
     let aboard = 0;
     for (const p of this.people.values()) if (p.role === 'aboard') aboard++;
     for (const p of bus.riders) {
+      // A load that was folded further in lies on the floor: that is a parcel, and nobody that one could draw a face on.
+      if (p.kind === 'parcel') continue;
       let who = this.people.get(p.id);
       if (!who) {
         if (this.soft || aboard >= MOST_DRAWN) continue;
@@ -765,7 +780,7 @@ export class Crowd {
       b.ghost = true;
       this.world.grab(b.id, b.x + 150 + 90 * ((p.id * 0.618) % 1), b.y + (o.cy - 120 - 150 * ((p.id * 0.381) % 1) - b.y) * 0.4, 1.6);
       // To the size of those who are there already.
-      const goal = Math.min(1, (this.cell * 0.56) / (b.rest * (p.gang ? shareOf(p.heads) : 1)));
+      const goal = Math.min(1, (this.cell * 0.56) / (b.rest * (p.gang ? shareOf(p.gang.members.length) : 1)));
       p.small = 1 + (goal - 1) * u * u * (3 - 2 * u);
       if (p.deep >= SINK) this.drop(p);
     }
@@ -921,12 +936,13 @@ export class Crowd {
     });
   }
 
+  private readonly row: Person[] = [];
   /** Everybody for the rig: those further back in the queue stand behind the others. */
   riders(): Person[] {
     const { list } = this;
     list.length = 0;
     for (const p of this.people.values()) list.push(p);
-    list.sort((p, q) => (p === this.guest ? 1 : 0) - (q === this.guest ? 1 : 0) || p.bean.x - q.bean.x);
+    settle(list, 0, this.row, (p) => (p === this.guest ? 1e6 : p.bean.x), 14);
     return list;
   }
 

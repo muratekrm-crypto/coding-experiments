@@ -94,6 +94,8 @@ node tools/audio/check.mjs --act 3                             one act in depth 
 node tools/audio/check.mjs --live 60 | --all                   the lab page with a long hammering | everything
 node tools/audio/music.mjs                                     cues on the breath, do they stand out, level: the fullest page of every act: 50 s
 node tools/audio/music.mjs --act 4 | --all                     all pages of one song, and in tune: 1 min | everything
+node tools/bots/report.mjs --nights 16                        sixteen nights of the Night Shift for each bot
+npm run build -- lab-album && node shots/t60/album.mjs         the stamp album with real mouse and keys in three sizes, pictures in shots/t60/
 npm run build -- lab-audio                                     dist/lab-audio.html, every sound on a pad: for ears
 ```
 

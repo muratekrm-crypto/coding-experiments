@@ -50,6 +50,8 @@ export class Way {
   readonly gates: readonly Gate[];
   /** The level one wants to be on. */
   to = 0;
+  /** Stand so near before the next window, 0 = at home: only to look. */
+  peek = 0;
   /** Is there something behind the window to this level? */
   open: (level: number) => boolean = () => true;
   readonly news: WayNews[] = [];
@@ -139,7 +141,8 @@ export class Way {
       if (g.at >= GRIP.to) a = spring(1, 1.75, 0.42);
       else if (!this.open(i + 1) && g.at > 0.12) a = spring(WAIT, 1.6, 0.7);
       else a = field(inward(g.at));
-    } else if (g.at <= NEAR) a = spring(0, 1.7, 0.74);
+    } else if (this.peek > 0 && i === this.to) a = spring(this.peek, 0.85, 0.72);
+    else if (g.at <= NEAR) a = spring(0, 1.7, 0.74);
     else a = field(outward(g.at));
     v += a * h;
     // Leaning against it, one does not fall through.

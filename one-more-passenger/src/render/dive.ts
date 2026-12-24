@@ -92,6 +92,10 @@ export class Dive {
   readonly way = new Way(DEEPEST);
   /** How deep one may go; the window to the next level after that is only there to look through. */
   deepest = 0;
+  /** Now is a moment for work that holds up the picture: a room is begun, or goes to the graphics card. What is painted in small steps goes on at any time. */
+  heavy = true;
+  /** Is the curtain of the first window drawn aside? 0 = there is nothing to see yet. */
+  readonly curtain = new Spring(1, { freq: 1.5, damping: 0.7 });
   /** Draw everything everywhere, also what nobody can see: only to prove that it makes no difference. */
   lavish = false;
 
@@ -100,6 +104,8 @@ export class Dive {
   private readonly gates: (GateView | null)[] = [];
   private readonly rooms: (Room | null)[] = [null, null, null, null];
   private readonly warmth: number[] = [0, 0, 0, 0];
+  /** What each of them has ordered in the print shop. */
+  private readonly orders: (typeof printShop.jobs)[] = [[], [], [], []];
   private window: DiveWindow | null = null;
   private readonly places: (Place | null)[] = [];
   /** 0 = there is no window yet … 1. */
@@ -149,6 +155,26 @@ export class Dive {
     return !!this.window?.ready && !!this.rooms[level]?.ready && this.warmth[level]! >= WARM;
   }
   /**
+   * A game is loaded that has been down there. `order` begins with all rooms down to this level at once; what is on the list of the print shop
+   * then is painted by whoever loads, or by `rush`, which does not come back before all of it is there.
+   */
+  order(level: number): void {
+    this.window ??= new DiveWindow(this.app, { patient: true, detail: this.opts.detail });
+    for (const l of this.down(level)) if (!this.rooms[l]) this.furnish(l);
+  }
+  rush(level: number): void {
+    this.order(level);
+    const never = 1e9;
+    while (!this.window!.ready) this.window!.work(never);
+    for (const l of this.down(level)) {
+      while (!this.rooms[l]!.ready) this.rooms[l]!.work(never);
+      this.warmth[l] = Math.max(WARM, this.warmth[l]!);
+    }
+  }
+  private down(level: number): readonly number[] {
+    return [1, 2, 3].slice(0, level >= 2 ? 3 : level);
+  }
+  /**
    * Tell in every frame how deep one can go now (0 = there is no way in yet; 1 some time before there is one). Orders what is missing, one
    * room after the other, and gives back what is no longer needed. The last little look, level 3, comes with level 2 and stays: it is small, and
    * to paint it anew on every dive would be felt.
@@ -158,7 +184,7 @@ export class Dive {
     const here = Math.max(this.way.to, Math.ceil(this.way.deep - 0.01));
     const want = (level: number): boolean => level <= this.deepest || (level === 3 && this.deepest === 2) || level <= here;
     for (let level = DEEPEST; level > 0; level--) if (this.rooms[level] && !want(level) && this.seen[level] === 0) this.empty(level);
-    if ((deepest <= 0 && here === 0) || this.busy) return;
+    if ((deepest <= 0 && here === 0) || this.busy || (!this.heavy && !this.waits)) return;
     if (!this.window) {
       this.window = new DiveWindow(this.app, { patient: true, detail: this.opts.detail });
       return;
@@ -167,14 +193,23 @@ export class Dive {
       if (!want(level)) continue;
       if (!this.rooms[level]) {
         // One at a time: a room that is begun is finished before the next one is ordered.
-        const o = { patient: true, seed: (this.opts.seed ?? 5) + level, detail: this.opts.detail };
-        const room = (this.rooms[level] = level === 1 ? new InteriorView(this.app, plush, o) : level === 2 ? new InteriorView(this.app, pocket, o) : new SpeckView(this.app, o));
-        this.worlds[level]!.addChild(room.view);
-        this.warmth[level] = 0;
+        this.furnish(level);
         return;
       }
       if (!this.rooms[level]!.ready) return;
     }
+  }
+  private furnish(level: number): void {
+    const o = { patient: true, seed: (this.opts.seed ?? 5) + level, detail: this.opts.detail };
+    const before = printShop.jobs.length;
+    const room = (this.rooms[level] = level === 1 ? new InteriorView(this.app, plush, o) : level === 2 ? new InteriorView(this.app, pocket, o) : new SpeckView(this.app, o));
+    this.orders[level] = printShop.jobs.slice(before);
+    this.worlds[level]!.addChild(room.view);
+    this.warmth[level] = 0;
+  }
+  /** Somebody stands before a closed curtain. */
+  private get waits(): boolean {
+    return this.way.to > 0 && !this.ready(this.way.to);
   }
   /** In flight nothing is painted for later: the flight needs the time itself. Unless it is what one is flying to. */
   private get busy(): boolean {
@@ -185,8 +220,10 @@ export class Dive {
     const { window } = this;
     if (!window) return true;
     if (this.busy) return false;
-    const waits = this.way.to > 0 && !this.ready(this.way.to);
+    const { waits } = this;
     const time = waits ? ms * 3 : ms;
+    // What is painted has to go to the graphics card, all at once.
+    if (printShop.jobs.length === 0 && !this.heavy && !waits) return false;
     if (!window.ready) {
       window.work(time);
       return false;
@@ -207,8 +244,12 @@ export class Dive {
   }
   private empty(level: number): void {
     const room = this.rooms[level]!;
-    // Orders that are still in the shop would paint on a canvas that nobody will see.
-    if (!room.ready) printShop.jobs.length = 0;
+    // Its orders that are still in the shop would paint on a canvas that nobody will see. Those of others stay.
+    if (!room.ready) {
+      const mine = new Set(this.orders[level]);
+      printShop.jobs.splice(0, Infinity, ...printShop.jobs.filter((job) => !mine.has(job)));
+    }
+    this.orders[level] = [];
     room.destroy();
     this.rooms[level] = null;
     this.warmth[level] = 0;
@@ -364,6 +405,7 @@ export class Dive {
     }
     this.squash.step(dt);
     this.jolt.step(dt);
+    this.curtain.step(dt);
     for (const s of this.sewn) s.step(dt);
     for (const s of this.press) s.step(dt);
     // The worlds are aimed before anybody knows where the windows are in this frame; how much they have to give back hardly hangs on that.
@@ -467,7 +509,8 @@ export class Dive {
       }
       const bus = state.buses[level - 1];
       const ready = this.ready(level);
-      const clear = ready ? Math.max(0, Math.min(1, (wide - TINY) / (CLEAR - TINY))) : 0;
+      const drawn = level === 1 ? Math.max(0, Math.min(1, this.curtain.value)) : 1;
+      const clear = ready && drawn > 0.01 ? Math.max(0, Math.min(1, (wide - TINY) / (CLEAR - TINY))) * drawn : 0;
       const over = !!pointer && at < 0.1 && way.to === level - 1 && this.tap(pointer.x, pointer.y) === level;
       if (level === way.to + 1) this.hovering = over;
       gate.update(dt, {

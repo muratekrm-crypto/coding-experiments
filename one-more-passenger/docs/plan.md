@@ -72,8 +72,8 @@ Review 2 (2026-12-24, Act II): 6.5/10, one serious point (smeared crowd after pu
 | T42 | 4 | Interior world art, three depths | `src/render/interior/` | T37 | Shots at each depth | done |
 | T43 | 2 | Act III data and text | `src/core/data/act3.ts` | T40 | Data test | done |
 | T44 | 3 | Interior sound: outside muffled, inside close | `src/audio/` | T37 | WAV checks | done |
-| T45 | 4 | Integrate and teach | `src/game/`, `src/ui/` | T40–T44 | Real input through the act | doing |
-| T46 | – | Milestone review | – | T45 | Critic | todo |
+| T45 | 4 | Integrate and teach | `src/game/`, `src/ui/` | T40–T44 | Real input through the act | done |
+| T46 | – | Milestone review | – | T45 | Critic | doing |
 
 ## M4 The City and the ending, 50,000 → 1,000,000
 
@@ -83,15 +83,15 @@ Review 2 (2026-12-24, Act II): 6.5/10, one serious point (smeared crowd after pu
 | T51 | 4 | Giants as soft things: ten of them | `src/render/giants/` | T46 | Sheet and squash strips | done |
 | T52 | 3 | City map and emptying skyline | `src/render/street/`, `src/ui/map.ts` | T46 | Shots at 0, 50 and 100% | done |
 | T53 | 3 | District music and sounds | `src/audio/` | T46 | WAV checks | done |
-| T54 | 4 | Integrate the districts | `src/game/` | T50–T53 | Real input through three districts, bot through all | todo |
-| T55 | 4 | The ending and credits | `src/game/ending.ts` | T54 | Strip; every person drawn; runs to the end | doing |
+| T54 | 4 | Integrate the districts | `src/game/` | T50–T53 | Real input through three districts, bot through all | doing |
+| T55 | 4 | The ending and credits | `src/game/ending.ts` | T54 | Strip; every person drawn; runs to the end | done |
 | T56 | – | Milestone review | – | T55 | Critic | todo |
 
 ## M5 Polish and balance
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| T60 | 3 | Night Shift and stamp album | `src/core/acts/night.ts`, `src/ui/album.ts` | T56 | Real input; stamps fire once | todo |
+| T60 | 3 | Night Shift and stamp album | `src/core/acts/night.ts`, `src/ui/album.ts` | T56 | Real input; stamps fire once | done |
 | T61 | 3 | Balance to design §7 on all three bots | `src/core/data/` | T56 | Bot report | todo |
 | T62 | 3 | Performance and quality steps | `src/engine/quality.ts` | T56 | Frame cost by section; 10 min without growth | todo |
 | T63 | 1 | `credits.md`, `README.md`, desktop packaging notes | `docs/`, `README.md` | T56 | Lead reads | todo |

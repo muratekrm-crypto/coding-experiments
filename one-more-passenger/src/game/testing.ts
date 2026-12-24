@@ -11,7 +11,9 @@ import { Pilot } from './pilot.ts';
 export function installTests(hook: Hook, play: OnTheRoad): void {
   hook.register('game', () => {
     const { game } = play;
-    const { bus, money, best, stats, parts } = game.state;
+    const { money, best, stats, parts } = game.state;
+    // The one under the hand: the same words for the same things on every level. The others are in `below`.
+    const { bus } = game;
     const { people, fill, sheet } = game.live();
     return {
       phase: bus.phase, since: bus.since, place: bus.place, people, fill, room: sheet.room, strain: game.strain(), scream: bus.scream, money, best, time: game.state.time, breath: game.breath.phase, period: game.breath.period, act: game.state.act, trips: stats.trips, bursts: stats.bursts,
@@ -26,6 +28,10 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   hook.register('crew', () => play.crew.state());
   hook.register('works', () => play.works.state());
   hook.register('knock', () => ({ on: play.finale.knock.on, at: play.finale.knock.at }));
+  hook.register('below', () => play.below.state());
+  hook.register('dive', () => play.below.dive.state());
+  hook.register('plunge', () => play.plunge.state());
+  hook.register('usher', () => play.usher.state());
   hook.register('air', () => play.air.state());
   hook.register('hand', () => play.hand.state());
   hook.register('sound', () => play.sound.state());
@@ -40,7 +46,7 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   hook.register('ride', () => play.ride.turn);
   hook.register('debut', () => play.debut.state());
   hook.register('scene', () => {
-    const { crowd, stage } = play;
+    const { crowd, stage } = play.below.focus ?? play;
     const at = (id: string, out: number): { x: number; y: number } => {
       const o = crowd.opening(id) ?? crowd.opening('door')!;
       const s = stage.seeStreet(o.cx + o.nx * out, o.cy + o.ny * out);
@@ -70,7 +76,7 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   /** Play the rules alone until the most aboard is `best`; then the picture is built from there. */
   hook.action('reach', (best: number, seed = 1) => {
     const game = Game.start(seed);
-    const done = playOn(game, new SteadyHand(seed), { until: (g) => g.state.best >= best && g.bus.phase === 'board', most: 6 * 3600 });
+    const done = playOn(game, new SteadyHand(seed), { until: (g) => g.state.best >= best && g.bus.phase === 'board' && !g.bus.hand, most: 6 * 3600 });
     play.begin(game);
     return done;
   });
@@ -80,6 +86,9 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
       s.stats.trips = Math.max(s.stats.trips, 30);
       s.moods.wait = 0;
       s.moods.last = null;
+      // The stops inside have a list of their own.
+      const deep = s.layers['inside'] as unknown as { turn: { last: string | null; wait: number } } | undefined;
+      if (deep) deep.turn = { last: null, wait: 0 };
       for (const m of w.book.moods.keys()) s.moods.seen[m] = 1;
       delete s.moods.seen[id];
       for (const k of w.book.kinds.values()) if (k.weight > 0 && !s.met.includes(k.id) && w.acts.some((a) => a.content.kinds.includes(k))) s.met.push(k.id);
@@ -106,6 +115,8 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   });
   /** A bot plays on, by the handles of the player: the seed of the one from the core, or any other `Player`. No argument: it stops. */
   hook.action('play', (who?: number | Player) => {
+    // It may have somebody in the hand as it stops.
+    if (who === undefined) play.hand.release();
     play.pilot = who === undefined ? null : new Pilot(play, typeof who === 'number' ? new SteadyHand(who) : who);
   });
   /** Only these are heard from now on: names of sounds, 'music', or 'shots' for all sounds that do not last. */

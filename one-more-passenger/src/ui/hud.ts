@@ -1,6 +1,8 @@
 import { Container } from 'pixi.js';
 import type { GameApp } from '../engine/app.ts';
+import { approach } from '../engine/spring.ts';
 import { InkBatch } from '../render/ink.ts';
+import { Above } from './above.ts';
 import { hookX, paintUi, WALL, type UiArt } from './art.ts';
 import { Bubbles, type SayOpts } from './bubbles.ts';
 import { Chalk } from './chalk.ts';
@@ -22,6 +24,10 @@ export interface HudCalls {
   /** Buy this part. Return false if it was not sold: the part shakes its head. */
   buy?: (id: string) => boolean | void;
   pause?: () => void;
+  /** Out to the bus of this level. */
+  out?: (level: number) => void;
+  /** Into the speaking tube: the outermost bus shall pull away. */
+  shout?: () => void;
 }
 
 /** What is where in the scene, in design units, while the bus stands at its stop. For the layout and the bubbles. */
@@ -37,7 +43,7 @@ export interface HudPlaces {
 /** Under this line there is only road, whatever bus stands there: the wheels end here. */
 const ROAD = 966;
 
-export type HudSpot = 'cord' | 'part' | 'pause';
+export type HudSpot = 'cord' | 'part' | 'pause' | 'above';
 export const HUD_PIECES = ['count', 'cord', 'sign', 'purse', 'dream', 'shelf'] as const;
 export type HudPiece = (typeof HUD_PIECES)[number];
 
@@ -67,6 +73,8 @@ export class Hud {
   readonly dream = new Dream();
   readonly cord = new Cord();
   readonly shelf = new Shelf();
+  /** The buses around, for whoever is inside. */
+  readonly above = new Above();
   readonly bubbles = new Bubbles();
   readonly chalk: Chalk;
   readonly bolted: PartsOnBus;
@@ -83,6 +91,10 @@ export class Hud {
    * come one by one, when they are of use. Write it whenever you like; the next `update` moves them.
    */
   readonly shown: Record<HudPiece, number> = { count: 1, cord: 1, sign: 1, purse: 1, dream: 1, shelf: 1 };
+  /** The bus has grown into the sky over the cab: what pulling away would bring hangs at the cord then. */
+  tall = false;
+  /** 0 = in the street, 1 = in a bus: there people push in at the corners of the picture, and the number moves up to the cord. */
+  private within = 0;
   /** Size of everything against 1080p: grows in small windows, where letters would get too small. */
   scale = 1;
 
@@ -90,7 +102,7 @@ export class Hud {
   private readonly desk: Desk;
   private readonly off: () => void;
   /** What the layout was made for: places and pieces. */
-  private readonly laid = new Float64Array(5 + HUD_PIECES.length);
+  private readonly laid = new Float64Array(8 + HUD_PIECES.length);
 
   constructor(
     private readonly app: GameApp,
@@ -129,7 +141,7 @@ export class Hud {
   /** Have the places or the pieces moved since the last layout? Then once more: the bus grows, the camera follows it. */
   private follow(): void {
     const { places, laid, shown } = this;
-    const now = [places.door.x, places.wheels.rear, places.wheels.front, places.driver.x, 0, ...HUD_PIECES.map((k) => shown[k] * 400)];
+    const now = [places.door.x, places.wheels.rear, places.wheels.front, places.driver.x, 0, this.within * 400, this.above.plates[1].there.value * 400, this.tall ? 1 : 0, ...HUD_PIECES.map((k) => shown[k] * 400)];
     let moved = false;
     for (let i = 0; i < now.length; i++) if (Math.abs(now[i]! - laid[i]!) > 0.25) moved = true;
     if (!moved) return;
@@ -157,18 +169,29 @@ export class Hud {
     cord.at.x = cordX;
     cord.at.y = cordY;
     cord.at.length = long;
-    count.at.scale = s;
-    count.at.width = Math.min(620, cord.at.x - 62 * s - Math.max(left, cord.at.x - 62 * s - 560) - 26);
+    const { within } = this;
+    const small = (count.at.scale = s * (1 - 0.36 * within));
+    const edge = Math.max(left + 150 * s * within, cord.at.x - 62 * s - 560);
+    count.at.width = Math.min(620, cord.at.x - 62 * s - edge - 26);
     count.at.x = cord.at.x - 62 * s - count.at.width / 2;
-    count.at.y = top + 208 * s - 330 * s * out('count');
+    count.at.y = top + 208 * small - 330 * s * out('count');
 
     sign.at.scale = s;
-    sign.at.x = right - 164 * s;
-    sign.at.y = top + 198 * s - 420 * s * out('sign');
+    // Inside only its disc is left, beside the boards of the buses around: the corner belongs to somebody's face.
+    const two = Math.min(1, Math.max(0, this.above.plates[1].there.value));
+    sign.at.x = right - 164 * s + (left + v.width * 0.56 + 156 * s + 170 * two * s - right + 164 * s) * within;
+    sign.at.y = top + (198 - 142 * within) * s - 420 * s * out('sign');
     sign.at.top = Math.min(top, sign.at.y - 198 * s);
+    // Over the small bus: those around it, side by side.
+    this.above.plates.forEach((p, i) => {
+      p.at.scale = s * (1 - 0.14 * two);
+      p.at.x = left + v.width * 0.56 + (i === 0 ? -170 * two : 164) * s;
+      p.at.y = top + (86 - 9 * two) * s;
+    });
     dream.at.scale = s;
-    dream.at.x = Math.min(places.driver.x - 40, sign.at.x - 292 * s);
-    dream.at.y = top + 112 * s + spare * 0.42 - 300 * s * out('dream');
+    dream.left = this.tall;
+    dream.at.x = this.tall ? cordX + 236 * s : Math.min(places.driver.x - 40, sign.at.x - 292 * s);
+    dream.at.y = top + (this.tall ? 104 : 112) * s + spare * 0.42 - 300 * s * out('dream');
 
     // At the foot: the parts between the wheels, the purse in front of the bus.
     const low = Math.max(0, foot - 1080);
@@ -194,6 +217,7 @@ export class Hud {
   over(x: number, y: number): HudSpot | null {
     const { shown } = this;
     if (shown.sign > 0.5 && this.sign.hitPause(x, y)) return 'pause';
+    if (this.above.hit(x, y) !== null) return 'above';
     if (shown.cord > 0.5 && this.cord.hit(x, y)) return 'cord';
     return shown.shelf > 0.5 && this.shelf.hit(x, y) >= 0 ? 'part' : null;
   }
@@ -211,6 +235,7 @@ export class Hud {
     if (spot === 'cord') this.cord.grab(x, y);
     else if (spot === 'part') this.shelf.press(this.shelf.hover);
     else if (spot === 'pause') this.calls.pause?.();
+    else if (spot === 'above') this.above.tube.hot ? this.calls.shout?.() : this.calls.out?.(this.above.hit(x, y)!);
     // The board is a thing: nobody reaches through it.
     return spot !== null || (this.shown.shelf > 0.5 && inRect(this.shelf.rect, x, y));
   }
@@ -272,7 +297,7 @@ export class Hud {
   /** What hangs there for good and must stay readable: the number, the cord, the board, the signpost, the dream. */
   fixed(): Rect[] {
     const { cord, shown, scale: s } = this;
-    const out: Rect[] = [];
+    const out: Rect[] = [...this.above.rects];
     if (shown.count > 0.1) out.push(this.count.rect);
     if (shown.dream > 0.1) out.push(this.dream.rect);
     if (shown.shelf > 0.1) out.push(this.shelf.rect);
@@ -294,10 +319,14 @@ export class Hud {
   update(dt: number, m: HudModel): void {
     const { desk, shown } = this;
     desk.time += dt;
+    this.within = approach(this.within, m.above.length > 0 ? 1 : 0, 0.13, dt);
+    if (Math.abs(this.within - Math.round(this.within)) < 0.002) this.within = Math.round(this.within);
+    this.above.update(dt, m.above, m.callsUp);
     this.follow();
     this.sign.people.view.visible = shown.sign > 0.01;
-    this.dream.head.x = this.places.driver.x;
-    this.dream.head.y = this.places.driver.y;
+    const { grip } = this.cord;
+    this.dream.head.x = this.tall ? grip.x + 62 * this.scale : this.places.driver.x;
+    this.dream.head.y = this.tall ? grip.y - 10 * this.scale : this.places.driver.y;
     this.count.update(dt, m);
     this.cord.update(dt, m);
     this.sign.update(dt, m, { x: this.places.door.x + 120, y: this.places.door.y + 200 });
@@ -314,6 +343,7 @@ export class Hud {
       if (shown.purse > 0.01) this.purse.draw(desk);
       if (shown.sign > 0.01) this.sign.draw(desk);
       if (shown.dream > 0.01) this.dream.draw(desk);
+      this.above.draw(desk);
       if (shown.cord > 0.01) this.cord.draw(desk);
       if (shown.count > 0.01) this.count.draw(desk);
       this.bubbles.draw(desk);
@@ -330,7 +360,8 @@ export class Hud {
     return {
       draws: views.filter((v) => v.visible).length, uploads: this.prints.uploads, wipes: this.prints.wipes, scale: this.scale, atlas: `${this.art.source.width}x${this.art.source.height}`,
       cord: at(this.cord.grip), purse: at(this.purse.mouth), pause: at(this.sign.pauseAt), tags: [0, 1, 2, 3].map((i) => at({ x: this.shelf.at.x + (hookX(i) + 20) * this.shelf.at.scale, y: this.shelf.at.y - 50 * this.shelf.at.scale })),
-      hover: this.shelf.hover, focus: this.shelf.focus,
+      above: this.above.plates.map((p) => (p.there.value > 0.05 && p.view ? { ...at(p.at), level: p.view.level, count: p.view.count, strain: Math.round(p.view.strain * 100) / 100 } : null)),
+      hover: this.shelf.hover, focus: this.shelf.focus, loose: this.bolted.loose,
     };
   }
 }

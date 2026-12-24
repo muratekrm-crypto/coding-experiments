@@ -64,6 +64,8 @@ export class Air {
   private wrong = 0;
   private told = 0;
   private near = 0;
+  /** Swipes that are still seen: whose, which way, how hard, and where it will get out. */
+  private readonly flicks: { pocket: number; x: number; y: number; dx: number; dy: number; k: number; to: number | null; t: number }[] = [];
 
   constructor(
     private readonly stage: Stage, private readonly hud: Hud, private readonly sound: Sound, private readonly speech: Speech, private readonly give: (c: Command) => Refusal | null, private game: Game,
@@ -76,6 +78,7 @@ export class Air {
     this.over = this.held = null;
     this.keys.clear();
     this.leaks = [];
+    this.flicks.length = 0;
     this.hint = 0;
     this.stage.dough.flow.clear();
   }
@@ -294,6 +297,7 @@ export class Air {
     const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const push = (e.well ? 700 : 260) * (0.5 + 0.5 * e.hard) * (0.6 + 0.4 * e.size);
     dough.cells!.impulse(a.x, a.y, ((b.x - a.x) / d) * push, ((b.y - a.y) / d) * push, 210 * scale);
+    this.flicks.push({ pocket: e.pocket, x: e.x, y: e.y, dx: (b.x - a.x) / d, dy: (b.y - a.y) / d, k: (e.well ? 0.6 : 0.3) + 0.4 * e.hard, to: e.well ? e.to : null, t: 0 });
     const { x } = this.see(a);
     sound.play('wobble', { size: 0.4 + 0.6 * e.size, force: (e.well ? 0.5 : 0.25) + 0.5 * e.hard, x });
     if (e.well) {
@@ -387,7 +391,7 @@ export class Air {
     if (!hand) return null;
     const s = this.see(dough.spot(hand.x, hand.y));
     const soft = 1 - this.game.belly!.gives;
-    return { x: s.x, y: s.y, gesture: 'open', press: 0.25 + 0.6 * hand.press, angle: this.lean, strain: 0.75 * soft * hand.press, scale: 0.94 * stage.scale };
+    return { x: s.x, y: s.y, gesture: 'open', press: 0.25 + 0.6 * hand.press, angle: this.lean, strain: 0.75 * soft * hand.press, scale: 0.94 * stage.scale, warm: (this.game.state.parts['glove'] ?? 0) > 0 };
   }
 
   frame(dt: number): void {
@@ -526,7 +530,51 @@ export class Air {
         b.ribbon(line, 7 * this.hint, color);
       }
     }
+    this.streaks(dt);
     b.end(this.time);
+  }
+
+  /** What a swipe has sent off leaves lines behind it, and where it will get out there is a light: so one knows at once that it was a good one. */
+  private streaks(dt: number): void {
+    const { marks: b, flicks, stage } = this;
+    const { dough, k: zoom } = stage;
+    for (let i = flicks.length - 1; i >= 0; i--) {
+      const f = flicks[i]!;
+      f.t += dt;
+      const u = f.t / (0.34 + 0.3 * f.k);
+      if (u >= 1) {
+        flicks.splice(i, 1);
+        continue;
+      }
+      const seen = dough.pockets.find((q) => q.id === f.pocket);
+      const at = seen ? { x: seen.x / zoom, y: seen.y / zoom } : dough.toRoom(dough.spot(f.x, f.y));
+      const r = (seen?.r ?? 46) / zoom;
+      const fade = 1 - u * u;
+      for (let j = -2; j <= 2; j++) {
+        // Longest in the middle, and each of them a little late.
+        const side = (j / 2.3) * r;
+        const back = Math.sqrt(Math.max(0, r * r - side * side)) + 10 + 16 * u;
+        const long = (70 + 120 * f.k) * (1 - 0.22 * Math.abs(j)) * Math.min(1, u * 5) * fade;
+        const [x, y] = [at.x - f.dy * side - f.dx * back, at.y + f.dx * side - f.dy * back];
+        const line = [x, y, x - f.dx * long * 0.5, y - f.dy * long * 0.5, x - f.dx * long, y - f.dy * long];
+        b.ribbon(line, [11 * fade, 8 * fade, 3 * fade], INK);
+        b.ribbon(line, [6.4 * fade, 4 * fade, 0.6 * fade], PAPER);
+      }
+      if (f.to === null) continue;
+      const way = f.to < 0 ? dough.belly!.door : dough.belly!.vents[f.to];
+      if (!way) continue;
+      const m = { x: way.x / zoom, y: way.y / zoom };
+      const angle = f.to < 0 ? Math.PI : dough.belly!.vents[f.to]!.angle;
+      for (let j = -2; j <= 2; j++) {
+        const a = angle + j * 0.42;
+        const [c, s] = [Math.cos(a), Math.sin(a)];
+        const from = 26 + 26 * u;
+        const long = (30 + 26 * f.k) * fade * (1 - 0.14 * Math.abs(j));
+        const line = [m.x + c * from, m.y + s * from, m.x + c * (from + long), m.y + s * (from + long)];
+        b.ribbon(line, [13 * fade, 9 * fade], INK);
+        b.ribbon(line, [7.6 * fade, 3.6 * fade], SUNFLOWER);
+      }
+    }
   }
   /** For the first lesson: the back of the largest pocket on the screen, and where the way out is. */
   lesson(): { pocket: Spot; vent: Spot | null; size: number } | null {

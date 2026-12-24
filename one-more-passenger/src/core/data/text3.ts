@@ -83,8 +83,11 @@ export const INSIDE_PROMPT: Readonly<Record<Guide, string>> = {
   surface: 'Go back up.',
 };
 
-/** Stamped: a parcel lies on the pile, the scream has stopped just in time, and the fifty thousandth is in. */
-export const INSIDE_SHOUT = { folded: 'FOLDED!', inTime: 'JUST IN TIME', fiftyThousand: '50,000' } as const;
+/** Stamped: a parcel lies on the pile, the scream has stopped just in time, there is a street behind the window, and the fifty thousandth is in. */
+export const INSIDE_SHOUT = { folded: 'FOLDED!', inTime: 'JUST IN TIME', window: 'SMALL WORLD!', fiftyThousand: '50,000' } as const;
 
 /** And after that. */
 export const INSIDE_AFTER = { name: 'THE BUS IS BIGGER THAN THE STREET', note: 'Somebody asks if we take ferries.', driver: 'A ferry. Let me measure.' } as const;
+
+/** On the little boards that hang inside: the bus in the street, and the one in its belly. */
+export const ABOVE: readonly string[] = ['OUT THERE', 'NEXT DOOR'];

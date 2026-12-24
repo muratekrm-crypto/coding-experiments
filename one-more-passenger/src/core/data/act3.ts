@@ -1,5 +1,6 @@
 import type { Content } from '../content.ts';
 import type { Sheet } from '../sheet.ts';
+import { FEEL } from './feel.ts';
 
 /** How going in and folding work. Seconds; shares; strain, where 1 = the bus screams. */
 export const FOLD = {
@@ -86,7 +87,7 @@ export const KIT = {
 /** Act III, The Bus Inside the Bus: 2,000 → 50,000 people in about an hour. */
 export const ACT3 = {
   // The door outside is one of two places now, and air is hardly worth a stroke: the bellows see to it.
-  base: { work: 16, stake: 1.8, draft: 0.3 },
+  base: { tempo: FEEL.breath.bar / 2.7, work: 16, stake: 1.8, draft: 0.3 },
   openings: [],
   // Nobody of these ever waits at a stop.
   kinds: [{ id: 'parcel', name: 'Parcel', about: 'A whole bus, folded. They are fine. They have a window seat.', weight: 0, whole: true }],

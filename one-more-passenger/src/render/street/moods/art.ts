@@ -1,7 +1,9 @@
 import { ACT2 } from '../../../core/data/act2.ts';
+import { ACT3 } from '../../../core/data/act3.ts';
 import { MOODS, MY_STOP } from '../../../core/data/stops.ts';
 import { PicAtlas, type Pts } from '../../ink.ts';
 import { ell, Hand, lumps, plate, poly, quad, rrect } from '../kit.ts';
+import { inside } from './inside.ts';
 import { BUTTER, DEEP, INK, mix, MINT, PAPER, PINK, PLUM, SUNFLOWER, TOMATO, TURQUOISE, WOOD } from '../noon/colors.ts';
 
 // Everything that stands about at a stop where something is going on. One sheet; units are those of the lane. What stands has its origin
@@ -391,7 +393,7 @@ function signs(add: Add): void {
   });
   // The names, on a painted board that swings in; and on a plank below it what to do there.
   const FIELD = [TOMATO, TURQUOISE, PINK, SUNFLOWER, TURQUOISE, SUNFLOWER, PLUM, PAPER, PINK, SUNFLOWER, TOMATO, PLUM] as const;
-  [...MOODS, ...ACT2.moods].filter((m) => m.name !== '').forEach((m, i) => {
+  [...MOODS, ...ACT2.moods, ...ACT3.moods].filter((m) => m.name !== '').forEach((m, i) => {
     const color = FIELD[i % FIELD.length]!;
     const dark = color === TOMATO || color === TURQUOISE || color === PLUM;
     const wide = nameWidth(m);
@@ -423,4 +425,5 @@ export function paintMoods(at: PicAtlas<string>): void {
   beach(add);
   people(add);
   signs(add);
+  inside(add);
 }

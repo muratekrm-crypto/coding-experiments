@@ -164,10 +164,13 @@ function place(w: World, s: Dough, vent: number, x: number): Refusal | null {
   return null;
 }
 
+/** Acts in which the conductors may take over the bus. In the third one they also do it for somebody who has fallen asleep inside. */
+const TAKEN_OVER: readonly string[] = ['dough', 'inside'];
+
 /** The conductors pull away by themselves when nobody else does anything. They are careful, and leave early. */
 function relieve(w: World, s: Dough, bus: Bus): void {
   const x = reliefOf(w, bus);
-  if (!x || s.idle < x.effect.after || bus.phase !== 'board' || bus.hand || w.focus !== bus || w.act.id !== dough.id) return;
+  if (!x || s.idle < x.effect.after || bus.phase !== 'board' || bus.hand || w.focus.hand || !TAKEN_OVER.includes(w.act.id)) return;
   const late = bus.since > AWAY.patience;
   if (!mayPullAway(w, bus)) return void (late && oneOfThem(w, bus));
   const { people } = w.live(bus);
@@ -315,7 +318,7 @@ export interface Belly {
 }
 
 function reliefIn(w: World, bus: Bus, s: Dough): number | null {
-  const x = w.act.id === dough.id ? reliefOf(w, bus) : undefined;
+  const x = TAKEN_OVER.includes(w.act.id) ? reliefOf(w, bus) : undefined;
   return x ? Math.max(0, x.effect.after - s.idle) : null;
 }
 

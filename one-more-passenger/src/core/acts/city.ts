@@ -16,10 +16,11 @@ import { enter } from '../trip.ts';
 import type { World } from '../world.ts';
 import type { Act } from './act.ts';
 import {
-  biteOf, bountyOf, CITY_EFFECTS, CITY_RULES, cityOf, comeAgain, districtOf, flatnessOf, foldFloor, giantAt, goesDone, hereOf, levelsWith, oiledOf, outside, peopleIn, rulesAt, rulesOf,
+  biteOf, bountyOf, CITY_EFFECTS, cityOf, comeAgain, districtOf, flatnessOf, foldFloor, giantAt, goesDone, hereOf, levelsWith, oiledOf, outside, peopleIn, rulesAt, rulesOf,
   spaceOf, stamp, takeOff, unitOf, type CityEffect, type Gesture, type RuleGlance, type RuleId,
 } from './cityrules.ts';
 import { inside } from './inside.ts';
+import { districtAt, districtsOf, nightOf } from './nightplaces.ts';
 import { insideOf } from './insiderules.ts';
 
 /*
@@ -113,18 +114,22 @@ const DRIVER = 'driver';
 const onStreet = (bus: Bus): boolean => bus.level === 0;
 
 /** Of the district: who is not at home, in the queue, in the hand or in the doorway. */
-function aboardOf(s: City, bus: Bus): number {
-  const d = districtOf(s.at);
+export function aboardOf(s: City, bus: Bus): number {
+  const d = districtAt(s);
   if (!d) return 0;
   return peopleIn(d) - s.rest - s.stack - (outside(bus)?.people ?? 0);
 }
 
-const open = (s: City): District[] => DISTRICTS.filter((d) => d.after <= s.done.length && !s.done.includes(d.id) && d.id !== s.at);
+const open = (s: City): readonly District[] => {
+  const night = nightOf(s);
+  return night ? (s.at === null ? districtsOf(s).filter((d) => night.offers.includes(d.id)) : []) : DISTRICTS.filter((d) => d.after <= s.done.length && !s.done.includes(d.id) && d.id !== s.at);
+};
 
 /** Something from a district that is aboard already goes on at this one, too. */
 function welcome(w: World, s: City): void {
   w.touch(w.state.bus);
-  for (const rule of rulesAt(s).slice(1)) if (news(w, 'guest', `${s.at}.${rule}`)) w.emit({ type: 'guest', district: s.at!, rule });
+  const night = nightOf(s);
+  for (const rule of rulesAt(s).slice(1)) if (news(w, 'guest', night ? `${night.leg}.${s.index}.${rule}` : `${s.at}.${rule}`)) w.emit({ type: 'guest', district: s.at!, rule });
 }
 
 /** On the road: was that all of them? Only now, as nobody can fall out any more. */
@@ -166,7 +171,7 @@ function enterStage(w: World, s: City, stage: Stage): void {
 
 /** A shove, or something else, has got some of them in: is a giant complete? */
 function progress(w: World, s: City, bus: Bus, crooked: boolean): void {
-  const d = districtOf(s.at);
+  const d = districtAt(s);
   if (!d) return;
   const now = aboardOf(s, bus);
   const goes = goesDone(d, now);
@@ -182,7 +187,8 @@ function progress(w: World, s: City, bus: Bus, crooked: boolean): void {
   if (whole && fresh > 0) w.state.stats.giants++;
   welcome(w, s);
   // It has to be worth the way down.
-  const may = s.jam === 0 && s.folding === null && loose(bus) >= w.live(bus).unit * 4;
+  // Nobody jams at night: there is no time to go down.
+  const may = !nightOf(s) && s.jam === 0 && s.folding === null && loose(bus) >= w.live(bus).unit * 4;
   s.clean++;
   const stuck = may && (crooked || s.clean >= JAM.every * oiledOf(w));
   const clean = s.jam === 0 && !stuck;
@@ -275,7 +281,7 @@ export const city: Act<City> = {
     need(s.memo['floors'] === undefined || s.memo['floors'] <= 7, 'the floors');
     need(s.memo['laps'] === undefined || s.memo['laps'] <= 4, 'the wave');
     need(bus.queue.filter(isGiant).length + (bus.hand && isGiant(bus.hand.party) ? 1 : 0) <= 1, 'two giants at one door');
-    need([...bus.queue, ...(bus.hand ? [bus.hand.party] : [])].every((p) => p.kind === DRIVER || p.kind === districtOf(s.at)?.kind), 'somebody who does not live here');
+    need([...bus.queue, ...(bus.hand ? [bus.hand.party] : [])].every((p) => p.kind === DRIVER || p.kind === districtAt(s)?.kind), 'somebody who does not live here');
     const n = census(w, s);
     need(n === EVERYBODY, `${n} people in the city`);
     return found;
@@ -316,7 +322,7 @@ export const city: Act<City> = {
     // Nobody walks on by themselves any more. A ferry cannot.
     if (walksOn) return null;
     if (s.stage === 'queue') return isAboutTheDriver(bus) ? null : { id: w.state.nextId++, kind: DRIVER, people: 1, load: 1, fare: 0, season: false };
-    const d = districtOf(s.at);
+    const d = districtAt(s);
     if (!d || s.rest === 0 || outside(bus)) return null;
     const all = peopleIn(d);
     const at = giantAt(d, all - s.rest)!;
@@ -369,7 +375,7 @@ export const city: Act<City> = {
     }
     // Whoever stands in the doorway takes the cord for the whistle, and half of them get a grip.
     const hang = why === 'away' ? Math.ceil(s.stack / 2) : 0;
-    if (hang > 0) bus.riders.push({ id: w.state.nextId++, kind: districtOf(s.at)!.kind, people: hang, load: hang, fare: hang, season: false });
+    if (hang > 0) bus.riders.push({ id: w.state.nextId++, kind: districtAt(s)!.kind, people: hang, load: hang, fare: hang, season: false });
     s.rest += s.stack - hang;
     [s.stack, s.folding] = [0, null];
     w.touch(bus);
@@ -414,7 +420,7 @@ export const city: Act<City> = {
       s.settled += s.back;
       s.back = 0;
     } else tow(w, s, bus);
-    const d = districtOf(s.at);
+    const d = districtAt(s);
     if (d) s.goes = goesDone(d, aboardOf(s, bus));
     w.touch(bus);
     countHeads(w, bus);
@@ -552,7 +558,9 @@ export function glanceAtCity(w: World): CityGlance | null {
   if (!s) return null;
   const { bus } = w.state;
   const h = hereOf(w, s, bus);
-  const d = districtOf(s.at);
+  const d = districtAt(s);
+  const night = nightOf(s);
+  const going = open(s);
   const all = d ? peopleIn(d) : 0;
   const now = aboardOf(s, bus);
   const at = d ? giantAt(d, now) : null;
@@ -567,16 +575,17 @@ export function glanceAtCity(w: World): CityGlance | null {
   const each = at ? at.giant.people / goes : 1;
   const done = at ? now - at.from : 0;
   return {
-    stage: s.stage, district: s.at, next: s.next, choosing: s.choosing, rules: rulesAt(s), rule: Object.assign({}, ...rulesAt(s).reverse().map((id) => CITY_RULES[id].tell(h))) as RuleGlance,
+    stage: s.stage, district: s.at, next: s.next, choosing: s.choosing, rules: rulesAt(s), rule: Object.assign({}, ...rulesOf(s).reverse().map((rule) => rule.tell(h))) as RuleGlance,
     giant: at && {
       kind: d!.kind, name: at.giant.name, index: at.index, of: d!.giants.length, people: at.giant.people, left: at.giant.people - done, door: done / at.giant.people, goes, gone: Math.floor(done / each + 1e-9),
       more: Math.ceil(each * (Math.floor(done / each + 1e-9) + 1) - done - 1e-9),
     },
     bite, gain: d ? bite / unitOf(w, s, bus) : 0, jam: s.jam > 0, folding: s.folding !== null,
-    map: DISTRICTS.map((x) => ({
+    map: districtsOf(s).map((x) => ({
       id: x.id, name: x.name, kind: x.kind, people: peopleIn(x), aboard: s.done.includes(x.id) ? peopleIn(x) : x.id === s.at ? all - s.rest - s.stack - (theirs?.people ?? 0) - s.back : 0,
-      state: s.done.includes(x.id) ? 'empty' : x.id === s.at ? 'here' : x.after <= s.done.length ? 'open' : 'locked', after: x.after, part: PART_OF.get(x.id) ?? null,
+      state: s.done.includes(x.id) ? 'empty' : x.id === s.at ? 'here' : (night ? going.includes(x) : x.after <= s.done.length) ? 'open' : 'locked', after: night ? 0 : x.after, part: night ? null : (PART_OF.get(x.id) ?? null),
     })),
-    outside: EVERYBODY - w.live(bus).people,
+    // At night those who are home are not out there any more.
+    outside: EVERYBODY - (night?.home ?? 0) - w.live(bus).people,
   };
 }

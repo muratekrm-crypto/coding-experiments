@@ -1,5 +1,6 @@
 import { AFTER, SHOUT } from '../core/data/text.ts';
 import { DOUGH_AFTER, DOUGH_SHOUT } from '../core/data/text2.ts';
+import { INSIDE_AFTER, INSIDE_SHOUT } from '../core/data/text3.ts';
 import type { Game, GameEvent } from '../core/index.ts';
 import { Spring } from '../engine/spring.ts';
 import { LANE } from '../render/scene.ts';
@@ -67,7 +68,7 @@ export class Finale {
     this.hud.chalk.wipe('calls');
     this.hud.chalk.wipe('calls2');
     this.knock.dark();
-    if (game.belly && this.reached('two-thousand')) this.knock.light(true);
+    if (game.belly && !game.inside && this.reached('two-thousand')) this.knock.light(true);
   }
 
   after(seconds: number, fn: () => void): void {
@@ -78,9 +79,13 @@ export class Finale {
     if ('level' in e && e.level !== 0) return;
     if (e.type === 'milestone' && e.id === 'hundred') this.split();
     else if (e.type === 'milestone' && e.id === 'two-thousand') this.thousands();
+    else if (e.type === 'milestone' && e.id === 'fifty-thousand') this.fifty();
     else if (e.type === 'actDone') {
-      if (e.act === 'dough') this.after(0.55, () => this.cloth.hang('inside'));
-    } else if (e.type === 'act') this.rip.target = 0;
+      if (e.act === 'inside') this.after(0.55, () => this.cloth.hang('ferry'));
+    } else if (e.type === 'act') {
+      this.rip.target = 0;
+      if (this.calls > 0) this.calls = 1e-6;
+    }
     else if (e.type === 'phase' && e.phase === 'pull') {
       this.cloth.lift();
       this.speech.quiet = false;
@@ -177,17 +182,50 @@ export class Finale {
       dough.look(p.x, p.y, 4.5);
     });
     this.after(4.9, () => (this.calls = 6));
-    this.after(5.6, () => {
+    this.after(5.6, () => (speech.quiet = false));
+  }
+
+  /** The fifty thousandth is in: from here on the street is too small. */
+  private fifty(): void {
+    const { stage, hud, sound, speech } = this;
+    const { fx, warp, rig, camera, dough } = stage;
+    this.since = 0;
+    speech.quiet = true;
+    hud.bubbles.hush();
+    warp.hitStop(0.16);
+    this.after(0.02, () => warp.slow(0.32, 0.85));
+    dough.belly?.bump(900);
+    rig.sag.kick(-300);
+    this.after(0.45, () => {
+      const v = stage.app.visible;
+      const l = dough.lane(dough.spot(0.5, 0.5));
+      fx.stamp(INSIDE_SHOUT.fiftyThousand, v.x + v.width / 2, v.y + v.height * 0.46, { grade: 3, size: 1.15, hold: 1.7, tilt: -0.05 });
+      fx.confetti(200);
+      camera.kick(-4, l.x, l.y);
+      sound.play('applause', { people: 40, time: 3.4, x: 900 });
+      sound.play('wobble', { size: 1, force: 1, x: 900 });
+    });
+    for (let i = 0; i < 4; i++) this.after(0.7 + 0.8 * i, () => {
+      dough.wave = 0;
+      if (i) fx.confetti(70);
+    });
+    this.after(4.2, () => {
       speech.quiet = false;
-      speech.driver(DOUGH_AFTER.driver, { hold: 2.6 });
+      speech.driver(INSIDE_AFTER.driver, { hold: 2.8 });
     });
   }
 
   /** One line of chalk, with an arrow to the window. */
   private call(dt: number): void {
     if (this.calls <= 0) return;
-    this.calls -= dt;
     const { hud, stage, knock } = this;
+    // Where the pot of a mood stands is no room for chalk: later, then.
+    const busy = this.game.mood !== null;
+    if (!busy) this.calls -= dt;
+    if (busy) {
+      hud.chalk.wipe('calls');
+      return hud.chalk.wipe('calls2');
+    }
     if (this.calls <= 0) {
       hud.chalk.wipe('calls');
       return hud.chalk.wipe('calls2');
@@ -211,7 +249,7 @@ export class Finale {
 
   /** Once there is nothing left to reach the sign shows the open road. */
   shape(m: HudModel): HudModel {
-    if (!m.goal && this.over) m.goal = { id: 'road', at: 0, name: this.game.belly ? DOUGH_AFTER.name : AFTER.name, best: this.game.state.best, share: 1, kinds: [], parts: [], open: true };
+    if (!m.goal && this.over) m.goal = { id: 'road', at: 0, name: this.game.inside ? INSIDE_AFTER.name : this.game.belly ? DOUGH_AFTER.name : AFTER.name, best: this.game.state.best, share: 1, kinds: [], parts: [], open: true };
     return m;
   }
 

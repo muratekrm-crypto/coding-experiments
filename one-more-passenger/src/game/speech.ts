@@ -1,13 +1,14 @@
 import { GUEST_BARKS, SAID } from '../core/data/stops.ts';
 import { FEEL } from '../core/data/feel.ts';
 import { AIR_TALK, DOUGH_BARKS, DOUGH_SAID, DOUGH_WHY_TIP, PFFT } from '../core/data/text2.ts';
+import { INSIDE_SAID, INSIDE_WHY_TIP } from '../core/data/text3.ts';
 import { BARKS, DRIVER, HAGGLE, KIND_BARKS, NO, NOPE, SOLD, TIRED, WHY, WHY_TIP } from '../core/data/text.ts';
 import type { Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { Hud } from '../ui/index.ts';
 import type { Person } from './crowd.ts';
 import { SCALE } from './camera.ts';
-import type { Spot, Stage } from './stage.ts';
+import type { Ground, Spot, Stage } from './stage.ts';
 
 /** Lines in a shuffled order: nothing is said twice before everything has been said. */
 class Deck {
@@ -28,8 +29,8 @@ class Deck {
 type Level = 'easy' | 'tight' | 'alarm';
 /** What only they say, in the queue. */
 const OWN: Readonly<Record<string, readonly string[]>> = { ...KIND_BARKS, ...GUEST_BARKS, ...DOUGH_BARKS };
-const WHYS: Readonly<Record<string, readonly string[]>> = { ...WHY_TIP, ...DOUGH_WHY_TIP };
-const STOPS: Readonly<Record<string, { driver: readonly string[]; won: readonly string[]; missed: readonly string[] }>> = { ...SAID, ...DOUGH_SAID };
+const WHYS: Readonly<Record<string, readonly string[]>> = { ...WHY_TIP, ...DOUGH_WHY_TIP, ...INSIDE_WHY_TIP };
+const STOPS: Readonly<Record<string, { driver: readonly string[]; won: readonly string[]; missed: readonly string[] }>> = { ...SAID, ...DOUGH_SAID, ...INSIDE_SAID };
 
 /**
  * Who says what, and above all when not: a bubble is a small thing that happens now and then, never a wall of text. The driver speaks at
@@ -46,6 +47,8 @@ export class Speech {
   private time = 0;
   /** Nobody speaks: in the first moments, and in the finale. */
   quiet = false;
+  /** The player is on another level: whatever is said here, nobody hears it. */
+  far = false;
   said = 0;
   /** The last words of the driver. */
   words = '';
@@ -58,7 +61,7 @@ export class Speech {
   /** What the seller has yet to say: they wait for the bus to stand still. */
   private offer: string | null = null;
 
-  constructor(private readonly stage: Stage, private readonly hud: Hud, private game: Game, seed = 11) {
+  constructor(private readonly stage: Stage<Ground>, private readonly hud: Hud, private game: Game, seed = 11) {
     this.rng = new Rng(seed);
   }
 
@@ -70,6 +73,10 @@ export class Speech {
     this.driverRest = 2;
   }
 
+  /** Nobody has said anything for a while, and somebody may. */
+  get bored(): boolean {
+    return !this.quiet && !this.far && this.crowdRest <= 0;
+  }
   private deck(id: string, lines: readonly string[]): string {
     let d = this.decks.get(id);
     if (!d) this.decks.set(id, (d = new Deck(lines, this.rng)));
@@ -84,6 +91,7 @@ export class Speech {
   /** All words go through here: they keep off the air that somebody may want to push, and off its way there. */
   private put(text: string, x: number, y: number, o: Parameters<Hud['say']>[3]): void {
     const { hud, stage } = this;
+    if (this.far) return;
     const { keepOff } = hud;
     const before = keepOff.length;
     if (stage.dough.on) for (const p of stage.dough.pockets) {
@@ -188,7 +196,7 @@ export class Speech {
   }
 
   note(e: GameEvent): void {
-    if ('level' in e && e.level !== 0) return;
+    if (('level' in e ? e.level : 0) !== this.stage.level) return;
     if (this.quiet && e.type !== 'burst') return;
     const { bus } = this.game;
     const here = bus.trip.mood === null ? null : STOPS[bus.trip.mood as MoodId] ?? null;
@@ -269,7 +277,7 @@ export class Speech {
   }
 
   private sell(): void {
-    if (!this.offer || this.game.bus.phase !== 'board') return;
+    if (!this.offer || this.far || this.game.bus.phase !== 'board') return;
     this.hud.sell(this.offer);
     this.offer = null;
   }

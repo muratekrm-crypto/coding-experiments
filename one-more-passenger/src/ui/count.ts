@@ -29,6 +29,8 @@ export class Count {
   readonly at = { x: 260, y: 214, width: 430, scale: 1 };
   /** What it covers, for others to keep clear of. */
   readonly rect: Rect = { x: 0, y: 0, width: 0, height: 0 };
+  /** It speaks of a small bus inside of a big one. */
+  within = false;
   private value = 0;
   private strain = 0;
   private air = 0;
@@ -51,7 +53,8 @@ export class Count {
     this.strain = approach(this.strain, m.boarding ? m.strain : Math.min(m.strain, 0.3), 0.08, dt);
     const text = [...commas(m.count)].reverse();
     if (!m.boarding || this.best === Infinity) this.best = m.goal?.best ?? Infinity;
-    const ahead = m.boarding ? m.count > this.best && this.best > 0 : this.ahead && m.count > 0;
+    this.within = m.above.length > 0;
+    const ahead = this.within ? false : m.boarding ? m.count > this.best && this.best > 0 : this.ahead && m.count > 0;
     if (ahead && (!this.ahead || m.count > this.value)) this.cheer.kick(this.ahead ? 9 : 22);
     this.ahead = ahead;
     this.cheer.step(dt);
@@ -136,8 +139,8 @@ export class Count {
     const stroke = art.pic.stroke!;
     b.pic(stroke, { x: this.at.x + 3, y: this.at.y + 38 * this.at.scale, sx: this.at.scale * 0.82, sy: this.at.scale * 0.92 });
     // More than ever before: the sign under it says so, and every one on top gives it a knock.
-    const word = this.ahead ? 'NEW RECORD!' : 'ON BOARD';
-    const label = desk.prints.get(word, [-150, -34, 150, 18], (p) => void p.text(word, 0, 0, 33, this.ahead ? SUNFLOWER : PAPER, { shadow: 2.4 }));
+    const word = this.within ? 'IN HERE' : this.ahead ? 'NEW RECORD!' : 'ON BOARD';
+    const label = desk.prints.get(word, [-150, -34, 150, 18], (p) => void p.text(word, 0, 0, 33, word === 'NEW RECORD!' ? SUNFLOWER : PAPER, { shadow: 2.4 }));
     desk.backPrint.pic(label, { x: this.at.x, y: this.at.y + 50 * this.at.scale, rot: 0.03 * this.cheer.value, sx: this.at.scale * (1 + 0.12 * this.cheer.value) });
 
     // Drawn from the right; the ones on the left lie on top, as if they leaned back against the pushing.

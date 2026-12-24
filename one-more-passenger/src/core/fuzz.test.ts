@@ -39,6 +39,8 @@ function anything(r: Rng, game: Game): Command {
   return r.weighted(forms, ([n]) => n)[1]() as Command;
 }
 
+const written = (game: Game): string => JSON.stringify({ ...game.state, album: null });
+
 test('160,000 steps of random commands through four acts: never an impossible state, and what was reached stays reached', () => {
   let steps = 0;
   const seen = new Set<string>();
@@ -72,10 +74,10 @@ test('160,000 steps of random commands through four acts: never an impossible st
       if (!quiet && r.chance(0.3)) {
         const c = anything(r, game);
         const { money } = game.state;
-        // Writing all of it down is most of the work: every third time will do.
-        const before = i % 3 === 0 ? JSON.stringify(game.state) : null;
+        // The album remembers what one was refused. Writing all of it down is most of the work: every third time will do.
+        const before = i % 3 === 0 ? written(game) : null;
         const no = game.do(c);
-        assert.ok(no === null || (REFUSALS.includes(no) && (before === null || JSON.stringify(game.state) === before)), `${JSON.stringify(c)}: ${no}`);
+        assert.ok(no === null || (REFUSALS.includes(no) && (before === null || written(game) === before)), `${JSON.stringify(c)}: ${no}`);
         // In the city a shove can be the last one of a giant, and that is paid at once.
         if (c.type === 'endShove' && game.city) assert.ok(game.state.money >= money);
         else if (c.type !== 'buy' && c.type !== 'pullAway' && c.type !== 'away') assert.equal(game.state.money, money);
@@ -106,7 +108,7 @@ test('160,000 steps of random commands through four acts: never an impossible st
     'milestone', 'news', 'save', 'mood', 'antic', 'moodOver',
     'act', 'gifts', 'air', 'merged', 'pfft', 'aired', 'crew', 'piston', 'pinned', 'plugged', 'scrum', 'placed', 'flick', 'mustered', 'waltz', 'relief', 'sack',
     'calls', 'dived', 'folding', 'folded', 'shaken', 'guide',
-    'district', 'emptied', 'planned', 'swallowed', 'packed', 'jam', 'unjammed', 'gesture', 'stamped', 'spatOut', 'walkedBack', 'ending',
+    'district', 'emptied', 'planned', 'swallowed', 'packed', 'jam', 'unjammed', 'gesture', 'stamped', 'spatOut', 'walkedBack', 'ending', 'stamp',
   ];
   assert.deepEqual(everything.filter((type) => !seen.has(type)), [], 'all of it has happened');
 });

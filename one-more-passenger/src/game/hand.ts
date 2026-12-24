@@ -4,7 +4,7 @@ import { HandView, type HandPose } from '../render/hand.ts';
 import { INSIDE, LOOSE, OUTSIDE, type Opening, type Pusher } from '../squeeze/index.ts';
 import { FEEL } from '../core/data/feel.ts';
 import type { Person } from './crowd.ts';
-import type { Spot, Stage } from './stage.ts';
+import type { Ground, Spot, Stage } from './stage.ts';
 
 type Mode =
   | 'free'
@@ -17,7 +17,7 @@ type Mode =
   | 'follow';
 
 /** What lies under a free hand, for its shape. */
-export type Over = 'cord' | 'part' | 'pause' | 'thing' | 'shoo' | 'vent' | null;
+export type Over = 'cord' | 'part' | 'pause' | 'above' | 'thing' | 'shoo' | 'vent' | 'glass' | null;
 
 const FORCE = 2.6;
 const RADIUS = 30;
@@ -50,7 +50,8 @@ export class Hand {
   elsewhere: () => HandPose | null = () => null;
   /** They are pressed for ever: at first, after a while, and when they have gone in by themselves. */
   onTired: (who: Person, step: 0 | 1 | 2) => void = () => {};
-  private readonly push: Pusher;
+  private push: Pusher;
+  private readonly pushers = new Map<Stage<Ground>, Pusher>();
   private readonly draw = new HandView();
   /** The one that is bought: it brings the next in line along. */
   private readonly other = new HandView();
@@ -74,12 +75,28 @@ export class Hand {
   private wave = 0;
 
   constructor(
-    private readonly stage: Stage,
+    private stage: Stage<Ground>,
     private game: Game,
     private readonly give: (c: Command) => Refusal | null,
   ) {
-    this.push = stage.crowd.world.addPusher({ radius: RADIUS, force: FORCE });
+    this.push = this.pusher(stage);
     this.view.addChild(this.other.view, this.draw.view);
+  }
+
+  private pusher(stage: Stage<Ground>): Pusher {
+    let p = this.pushers.get(stage);
+    if (!p) this.pushers.set(stage, (p = stage.crowd.world.addPusher({ radius: RADIUS, force: FORCE })));
+    return p;
+  }
+  /** From now on it is at the bus of another level. `game` = the view of it. */
+  to(stage: Stage<Ground>, game: Game): void {
+    if (stage === this.stage) return;
+    this.stage.crowd.palm.on = false;
+    this.reset(this.game);
+    this.stage = stage;
+    this.game = game;
+    this.push = this.pusher(stage);
+    this.hole = 'door';
   }
 
   reset(game: Game): void {
@@ -210,7 +227,7 @@ export class Hand {
   // -------------------------------------------------------------------------------------------------------------- the core says
 
   note(e: GameEvent): void {
-    if ('level' in e && e.level !== 0) return;
+    if ('level' in e && e.level !== this.stage.level) return;
     const { crowd } = this.stage;
     switch (e.type) {
       case 'took': {
@@ -462,7 +479,7 @@ export class Hand {
   private second(dt: number): void {
     const { helper: h, stage, game, other } = this;
     const { bus } = game;
-    const own = !!game.state.parts['second-hand'];
+    const own = !!game.state.parts['second-hand'] && stage.level === 0;
     other.view.visible = own && !this.points;
     if (!other.view.visible) return;
     const size = Math.max(0.98, stage.scale) * 0.8;

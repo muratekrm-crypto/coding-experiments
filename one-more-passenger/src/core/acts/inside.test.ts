@@ -414,3 +414,50 @@ test('an impossible bus inside is refused', () => {
     (d: any) => (d.saved = [{ ...d.decks[0].bus.riders[0] }]), (d: any) => (d.decks = []),
   ].entries()) assert.ok(text(change), `number ${i}`);
 });
+
+test('whoever does nothing at all is driven by the conductors, out here and in there, and nothing bursts', () => {
+  for (const depth of [0, 1]) {
+    const game = insideScene({ parts: { cord: 1 } });
+    if (depth > 0) dive(game);
+    const events = record(game);
+    for (let i = 0; i < 150 * 30; i++) game.step(DT);
+    assert.equal(only(events, 'burst').filter((e) => e.level === 0).length, 0, `depth ${depth}`);
+    assert.ok(only(events, 'relief').length >= 1, `depth ${depth}`);
+    assert.equal(game.inside!.depth, depth);
+    sound(game);
+  }
+});
+
+test('where somebody counts heads the conductors stop, but not for ever: with the only one who can count in there, the street in the belly would run dry', () => {
+  /** The most who were aboard at this stop, and how many were wanted. */
+  const at = (inside: boolean): [number, number] => {
+    const game = insideScene({ fill: 0.5, crew: true, parts: { crew: 3 } });
+    game.tamper((s, w) => {
+      s.bus.trip.mood = 'photo';
+      w.touch(s.bus);
+      for (const x of w.live(s.bus).effects) if (x.from === 'photo') x.rule.ready?.(x.effect, x, w, s.bus);
+    });
+    // Few enough that the room is not the end of it.
+    const { used } = game.state.bus.trip;
+    const exactly = crowded(game) + 120;
+    game.tamper((s, w) => {
+      s.bus.trip.used[Object.keys(used).find((k) => used[k] === game.mood!.exactly)!] = exactly;
+      w.touch(s.bus);
+    });
+    assert.equal(game.mood!.exactly, exactly);
+    if (inside) dive(game);
+    const { place } = game.state.bus;
+    let most = 0;
+    for (let t = 0; t < 200 && game.state.bus.phase === 'board' && game.state.bus.place === place; t += DT) {
+      // Somebody is there, or the conductors would drive.
+      game.do({ type: 'here' });
+      game.step(DT);
+      most = Math.max(most, crowded(game));
+    }
+    return [most, exactly];
+  };
+  const [out, wanted] = at(false);
+  assert.ok(out <= wanted, `outside ${out} of ${wanted}`);
+  const [down, same] = at(true);
+  assert.ok(down > same, `inside ${down} of ${same}`);
+});

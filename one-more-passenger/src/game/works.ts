@@ -25,6 +25,9 @@ export class Works {
   readonly under = new Container({ label: 'rolling pin' });
   private readonly pin: Sprite;
   private readonly boot: Sprite;
+  /** Things of the crowd's own that come up between the heads for as long as they are of use. */
+  private readonly guests: { sprite: Sprite; own: number; size: number; at: [number, number]; t: number; stays: number }[] = [];
+  private corked = true;
   private time = 0;
   private kick = 9;
   private knock = 9;
@@ -42,12 +45,19 @@ export class Works {
     this.pin.visible = this.boot.visible = false;
     this.under.addChild(this.pin);
     stage.room.addChildAt(this.boot, stage.room.children.length - 1);
+    for (const [part, size, stays] of [['siphon', 1.25, 1.5], ['ballroom', 1.5, 1.7]] as const) {
+      const sprite = hud.bolted.sprite(part, 'free');
+      sprite.visible = false;
+      stage.room.addChildAt(sprite, stage.room.children.length - 1);
+      this.guests.push({ sprite, own: sprite.scale.x, size, at: [0.5, 0.5], t: 9, stays });
+    }
   }
 
   reset(game: Game): void {
     this.game = game;
     this.kick = this.knock = this.turn = 9;
     this.calm = this.puffs = this.shown = 0;
+    for (const g of this.guests) g.t = 9;
   }
   private has(part: string): boolean {
     return (this.game.state.parts[part] ?? 0) > 0;
@@ -89,7 +99,35 @@ export class Works {
       const at = this.place('safety-pin');
       if (at) stage.fx.tick(at.x, at.y, -Math.PI / 2, 60, 1);
       sound.play('rivet', { x: at ? stage.toScreen(at.x, at.y).x : 960 });
-    } else if (e.type === 'pfft') this.air(e.size, e.vent !== null, e.seconds);
+    } else if (e.type === 'merged' && e.coins > 0) this.come(0, e.x, e.y);
+    else if (e.type === 'waltz') this.come(1, 0.5, 0.34);
+    else if (e.type === 'relief') bolted.hop('cord', 3);
+    else if (e.type === 'scream' || e.type === 'spilled') bolted.hop('net', 2);
+    else if (e.type === 'pfft') this.air(e.size, e.vent !== null, e.seconds);
+  }
+
+  /** Up between the heads it comes, at this place of the belly, and does what it can. */
+  private come(which: 0 | 1, x: number, y: number): void {
+    const g = this.guests[which]!;
+    g.at = [x, y];
+    g.t = 0;
+  }
+  private visitors(dt: number): void {
+    const { stage } = this;
+    for (const [i, g] of this.guests.entries()) {
+      g.t += dt;
+      g.sprite.visible = g.t < g.stays && stage.dough.on;
+      if (!g.sprite.visible) continue;
+      const up = Math.min(1, g.t / 0.16);
+      const k = Math.min(1, (g.stays - g.t) / 0.14) * (up * (2.4 - 1.4 * up));
+      const p = stage.dough.lane(stage.dough.spot(...g.at));
+      const size = g.own * g.size * k;
+      // The siphon shakes with its own fizz; the floor turns with those who dance on it.
+      g.sprite.position.set(p.x, p.y + (i === 0 ? 50 : 0));
+      g.sprite.rotation = i === 0 ? 0.16 * Math.sin(g.t * 31) * Math.max(0, 1 - g.t) : 0.3 * Math.sin((g.t / g.stays) * Math.PI * 2);
+      g.sprite.scale.set(size, size);
+      if (i === 0 && dt > 0 && g.t < 0.8) stage.fx.steam(p.x - 44 * k, p.y - 26, Math.PI * 0.9, 0.55);
+    }
   }
 
   private air(size: number, vent: boolean, seconds: number): void {
@@ -121,6 +159,7 @@ export class Works {
     const { bolted } = this.hud;
     this.rolling(dt, hand);
     this.boots(dt);
+    this.visitors(dt);
     if (!stage.dough.on) return;
     const t = this.time;
     const { breath, bus } = game;
@@ -160,6 +199,18 @@ export class Works {
       pin.turn = approach(pin.turn, used ? 0.5 : 0, 0.06, dt);
       pin.tint = used ? USED : 0xffffff;
     }
+
+    // The cork is gone with the first big one, until the next stop.
+    const cork = act('cork');
+    if (cork) {
+      const there = Object.keys(bus.trip.used).every((k) => !k.startsWith('cork'));
+      if (there && !this.corked) bolted.hop('cork', 2);
+      this.corked = there;
+      cork.grow = approach(cork.grow, there ? 1 : 0, there ? 0.06 : 0.01, dt);
+      cork.turn = 0.06 * breath.air;
+    }
+    const net = act('net');
+    if (net) net.turn = 0.05 * Math.sin(t * 1.6) + (bus.scream !== null ? 0.1 * Math.sin(t * 24) : 0);
 
     this.turn += dt;
     const door = act('revolving');

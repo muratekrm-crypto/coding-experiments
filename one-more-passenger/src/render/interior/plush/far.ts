@@ -153,23 +153,28 @@ export function hatbox(o: Hand, x: number, y: number, w: number, h: number, colo
   o.block([x - w / 2 - 7, y - h, x - w / 2 - 7, y - h, x + w / 2 + 7, y - h, x + w / 2 + 7, y - h, x + w / 2 + 7, y - h * 0.76, x, y - h * 0.68, x - w / 2 - 7, y - h * 0.76], ribbon, { shade: 0.35 });
 }
 
-/** People, pressed, laced and labelled: `PARCELS` kinds of size `PARCEL`, see `pile.ts`. Origin: middle of the foot. */
-export function paintParcels(at: PicAtlas<string>, scale: number): void {
+/**
+ * People, pressed, laced and labelled: `PARCELS` kinds of size `PARCEL`, see `pile.ts`. Origin: middle of the foot. `large`: to be seen from near, with
+ * many more of them in there, and finer lines.
+ */
+export function paintParcels(at: PicAtlas<string>, scale: number, large = false): void {
+  const fine = large ? 0.5 : 1;
   const wraps = [[TURQUOISE, PAPER], [SUNFLOWER, TOMATO], [TOMATO, PAPER], [MINT, WINE], [PINK, TURQUOISE]] as const;
   wraps.forEach(([a, b], k) => at.add(`parcel${k}`, [-62, -98, 62, 6], (p) => {
-    const o = new Hand(p, INK, 3.6, 0.4);
+    const o = new Hand(p, INK, 3.6 * fine, 0.4 * fine);
     const s = [-50, -2, -54, -40, -48, -74, 0, -80, 48, -74, 54, -40, 50, -2, 0, 2];
     o.flat(s, WINE).within(s, () => {
       // Whoever is inside has found a way to look out.
-      for (let i = 0; i < 6; i++) bean(o, -31 + (i % 3) * 31 + (i > 2 ? 5 : -4), i > 2 ? -56 : -20, 17.5, k * 31 + i * 5 + 2, { flat: 0.86, body: false, eyes: (i + k) % 3 === 0 ? 'shut' : 'open', look: [(i % 3) - 1, i > 2 ? -0.5 : 0.5] });
+      if (large) for (let i = 0; i < 24; i++) bean(o, -45 + (i % 6) * 18 + (Math.floor(i / 6) % 2 ? 4 : -4), -67 + Math.floor(i / 6) * 19, 10.2, k * 31 + i * 5 + 2, { flat: 0.9, body: false, eyes: (i + k) % 4 === 0 ? 'shut' : 'open', look: [((i * 7) % 3) - 1, ((i * 5) % 3) * 0.4 - 0.4] });
+      else for (let i = 0; i < 6; i++) bean(o, -31 + (i % 3) * 31 + (i > 2 ? 5 : -4), i > 2 ? -56 : -20, 17.5, k * 31 + i * 5 + 2, { flat: 0.86, body: false, eyes: (i + k) % 3 === 0 ? 'shut' : 'open', look: [(i % 3) - 1, i > 2 ? -0.5 : 0.5] });
       for (const x of [-60, 34]) {
         const band = [x, -90, x, -90, x + 26, -90, x + 26, -90, x + (x < 0 ? 22 : 4), -44, x + 26, 10, x + 26, 10, x, 10, x, 10];
         o.flat(band, a);
         for (let i = 0; i < 6; i++) o.flat(poly(x + 13, -88 + i * 17, x + 21, -80 + i * 17, x + 13, -72 + i * 17, x + 5, -80 + i * 17), b);
         o.p.tone(band, toned(a), away(s, 0.5), { slip: 0 });
-        o.p.line(band, 3, { closed: true, color: INK });
+        o.p.line(band, 3 * fine, { closed: true, color: INK });
       }
-    }).edge(s, 5);
+    }).edge(s, 5 * (large ? 0.55 : 1));
     // String, once round each way, and a bow.
     for (const pts of [[-53, -39, 0, -36, 53, -39], [0, -79, 3, -40, 0, 0]]) o.line(pts, 6.4, [1, 1]).line(pts, 3, [1, 1], BUTTER);
     for (const f of [-1, 1]) o.p.line([0, -80, f * 18, -96, f * 25, -84, 0, -80], 6, { color: INK, ends: [1, 1] }).line([0, -80, f * 18, -96, f * 25, -84, 0, -80], 2.8, { color: BUTTER, ends: [1, 1] });

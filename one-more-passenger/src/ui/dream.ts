@@ -9,6 +9,8 @@ import { short, type HudModel } from './model.ts';
 export class Dream {
   /** The head that dreams. Move it with the bus. */
   readonly head = { x: 1545, y: 318 };
+  /** Who dreams is to the left of the cloud, and not to the right. */
+  left = false;
   /** Middle of the cloud, without its swelling. */
   readonly at = { x: 1478, y: 100, scale: 1 };
   readonly rect: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -68,7 +70,7 @@ export class Dream {
     const x = this.at.x + 5 * Math.sin(t * 0.9) * s + nerve * 3 * Math.sin(t * 57);
     const y = this.at.y + 4 * Math.sin(t * 1.3) * s + nerve * 2.4 * Math.sin(t * 66);
     // From the head up to the cloud.
-    const foot = { x: x + 104 * k, y: y + 66 * k };
+    const foot = this.left ? { x: x - 150 * k, y: y + 56 * k } : { x: x + 104 * k, y: y + 66 * k };
     for (let i = 0; i < 3; i++) {
       const u = (i + 0.35) / 3;
       b.pic(art.pic.blob!, { x: lerp(this.head.x, foot.x, u) + 9 * Math.sin(u * 5 + t), y: lerp(this.head.y, foot.y, u), rot: 0.2 * Math.sin(t + i), sx: (0.26 + 0.24 * u) * s * this.there });

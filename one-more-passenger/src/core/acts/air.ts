@@ -100,9 +100,12 @@ export function keepIn(p: { x: number; y: number }, r: number): void {
   p.y = clamp(p.y, up, 1 - up);
 }
 
+/** From how far the door draws it out. One that is so large that its middle never comes near the wall (`keepIn`) goes when it lies against it. */
+const doorway = (r: number): number => Math.max(AIR.exit.door + 0.7 * r, r + 0.02);
+
 /** Into the nearest exit: the number of a vent, -1 = the door, null = not there yet. */
 export function exitAt(p: Pocket, r: number, vents: readonly number[]): number | null {
-  if (p.x > 1 - (AIR.exit.door + 0.7 * r) / AIR.long) return -1;
+  if (p.x > 1 - doorway(r) / AIR.long) return -1;
   if (p.y < 1 - r - AIR.exit.roof) return null;
   const near = vents.findIndex((x) => Math.abs(x - p.x) * AIR.long < AIR.exit.vent + 0.5 * r);
   return near < 0 ? null : near;
@@ -192,7 +195,7 @@ export function swipe(s: Dough, h: Palm, x: number, y: number, room: number, gri
       const cos = (vx * ux + vy * uy) / d;
       if (cos > best && far >= d - r) [best, dx, dy, to] = [cos, vx / d, vy / d, i];
     });
-    if (to === null && dx > 0 && far * dx >= (1 - p.x) * AIR.long - AIR.exit.door - 0.7 * r) to = -1;
+    if (to === null && dx > 0 && far * dx >= (1 - p.x) * AIR.long - doorway(r)) to = -1;
     const fresh = p.fly <= 0 || p.vx * dx + p.vy * dy < 0;
     p.mine = true;
     p.fly = mix(S.seconds[0], S.seconds[1], hard);

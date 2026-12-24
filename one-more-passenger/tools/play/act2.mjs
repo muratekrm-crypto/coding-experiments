@@ -170,10 +170,14 @@ export default async (page, h) => {
   expect(s.game.best >= 2000, `two thousand within an hour: ${s.game.best}`);
   await h.step(3000);
   await shot('two-thousand');
-  await h.until(board, { max: 20000 });
-  await h.step(6000);
+  await h.do('play');
+  // The bus still pulls away with them, and at the next stop it has a window: Act III, which has a scenario of its own.
+  s = await h.state();
+  if (s.game.act !== 'inside' && s.game.phase === 'board') await h.key.press('Enter', 40);
+  await h.until("(s) => s.game.act === 'inside' && s.game.phase === 'board'", { max: 40000 });
+  await h.step(1500);
   s = await h.state();
   await shot('after');
-  expect(s.knock.on, 'somebody knocks from inside');
+  expect(s.below.open, 'the belly has a window');
   sameBus(s, 'after two thousand');
 };

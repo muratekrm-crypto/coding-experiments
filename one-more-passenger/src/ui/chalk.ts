@@ -65,6 +65,8 @@ export class Chalk {
     if (have && have.text === text) {
       have.x = x;
       have.y = y;
+      // What it points at may have moved, too.
+      if (o.to) have.o = o;
       return;
     }
     this.wipe(id);

@@ -179,6 +179,15 @@ test('one stroke presses it out through the door, or through a vent if there is 
   }
 });
 
+test('however large it is, a pocket that lies against the door goes out through it', () => {
+  for (const share of [0.03, 0.1, 0.15, 0.22]) {
+    const game = doughScene({ pockets: [{ x: 0.7, y: 0.4, share }] });
+    const events = record(game);
+    for (let i = 0; i < 4 && only(events, 'pfft').length === 0; i++) stroke(game, INHALE, [{ x: 0.55, y: 0.4 }, { x: 0.7, y: 0.4 }, { x: 0.9, y: 0.4 }], 0.8);
+    assert.equal(only(events, 'pfft')[0]?.vent, null, `${share} of the room`);
+  }
+});
+
 test('a big one pays more than two halves, and one that goes by itself next to nothing', () => {
   const out = (share: number, mine: boolean): number => {
     const game = doughScene({ parts: { weld: 9, benches: 1 }, aboard: { regular: 12 }, pockets: [{ x: 0.99, y: 0.5, share }] });

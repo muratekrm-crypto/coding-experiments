@@ -12,7 +12,7 @@ export const boltOf = (id: string): Bolt | null => (PICTURES[id] ?? PARCEL).bolt
 
 /** The anchor for a part: the slot of the data, unless the picture knows better. null = not on the bus: it belongs to the hand. */
 export function anchorOf(id: string, slot: string): Anchor | null {
-  const a = boltOf(id)?.anchor ?? slot;
+  const a = boltOf(id)?.anchor ?? PICTURES[id]?.into ?? slot;
   return (ANCHORS as readonly string[]).includes(a) ? (a as Anchor) : null;
 }
 
@@ -51,6 +51,8 @@ interface Bolted {
 /** The street, for what lies in it. */
 const GROUND = -12;
 const HOME = 0.24;
+/** Nobody has picked it up yet. */
+const LIES = -99;
 
 /**
  * Parts on the bus. They share one texture, so all that lie on one side of the people are one draw call.
@@ -68,9 +70,9 @@ export class PartsOnBus {
 
   constructor(private readonly art: UiArt) {}
 
-  /** A picture of a part as a sprite: `hang` as on the hook (origin = hook), `bolt` as on the bus (origin = anchor). */
-  sprite(id: string, how: 'hang' | 'bolt'): Sprite {
-    const pic = this.art.pic[`${how}:${id}`] ?? this.art.pic[`${how}:`]!;
+  /** A picture of a part as a sprite: `hang` as on the hook (origin = hook), `bolt` as on the bus (origin = anchor), `free` as it stands about somewhere else. */
+  sprite(id: string, how: 'hang' | 'bolt' | 'free'): Sprite {
+    const pic = this.art.pic[`${how}:${id}`] ?? this.art.pic[`${how}:`] ?? this.art.pic['bolt:']!;
     const key = `${how}:${id}`;
     const [x0, y0, x1, y1] = pic.box;
     let t = this.textures.get(key);
@@ -146,16 +148,22 @@ export class PartsOnBus {
       const own = (k: number): number => ((i * 0.618034 + k * 0.754877) % 1) * 2 - 1;
       const [dx, dy] = [e.holder.x * this.unit - x, e.holder.y * this.unit - y];
       const d = Math.hypot(dx, dy) || 1;
-      e.off = { x: 0, y: 0, vx: (dx / d) * 620 + 260 * own(1), vy: (dy / d) * 420 - 820 - 260 * own(2), turn: 0, spin: 7 * own(3), home: -1, from: { x: 0, y: 0, turn: 0 } };
+      e.off = { x: 0, y: 0, vx: (dx / d) * 620 + 260 * own(1), vy: (dy / d) * 420 - 820 - 260 * own(2), turn: 0, spin: 7 * own(3), home: LIES, from: { x: 0, y: 0, turn: 0 } };
     });
+  }
+  /** So many still lie in the street, or are on their way back. */
+  get loose(): number {
+    return this.list.reduce((n, e) => n + (e.off ? 1 : 0), 0);
   }
   /** Everything is picked up and bolted on again, one after the other. `clank` runs as each one hits the metal. */
   gather(clank: (x: number, y: number) => void = () => {}): void {
     this.clank = clank;
     let i = 0;
+    // However many there are, all of them are back before the next one is at the door.
+    const gap = Math.min(0.05, 1.1 / Math.max(1, this.loose));
     for (const e of this.list) {
       if (!e.off) continue;
-      e.off.home = -0.05 * i++;
+      e.off.home = -gap * i++;
       e.off.from = { x: e.off.x, y: e.off.y, turn: e.off.turn };
     }
   }
@@ -198,7 +206,7 @@ export class PartsOnBus {
     e.sprite.rotation = o.turn;
   }
   private gathering(o: NonNullable<Bolted['off']>): boolean {
-    return o.home > -1;
+    return o.home > LIES;
   }
 
   update(dt: number): void {
