@@ -131,8 +131,6 @@ unless Low is named. The pictures are in `docs/screenshots/m7/weak/`.
 - **The border between two zones runs in square steps.** The pieces change from one kind to the next tile by tile,
   about 2 m at a time: seen up close between zones 3 and 4, and from 20 to 30 m off between zones 2 and 3. Zone
   10's border on the far wall shows the same steps, softened.
-- **From high above, in the opening flight, the zones look like washes of watercolour**: no sprinkle can be made
-  out in them.
 - **Lanes left in zone 10 have ragged outlines** when seen from across the hole.
 - **Where a long drip leaves the rim of the frosting, the dough beside it ends in a sharp point.**
 - **On High the light along the foot of a cleaned patch's edge is broken by notches**, a few pixels long.

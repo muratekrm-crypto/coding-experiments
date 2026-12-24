@@ -20,6 +20,7 @@ import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
 import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE, TV, V_MAX } from '../sim/geom.ts';
+import { AFAR_GLSL, STREWN_GLSL, afarUniform } from './afar.ts';
 import { linearRgb } from './build.ts';
 import { CAST } from './castmap.ts';
 import { CRUMB_CELLS, DOUGH_LOOK, crumbTexture, dripTexture } from './crust.ts';
@@ -273,6 +274,7 @@ vec2 surfDelta(vec2 a, vec2 b) {
 ${RING_NOISE_GLSL}
 ${PATTERN_GLSL}
 ${ZONE_BLEND_GLSL}
+${AFAR_GLSL}
 
 // How far along t (unit) from d (metres from the middle of a piece that lies along ax, half-length a, radius b) the piece ends.
 float leaves(vec2 d, vec2 ax, float a, float b, vec2 t) {
@@ -398,6 +400,7 @@ const float PAINTED_SPREAD = 0.034;
 const float FAR_VIVID = 0.9;
 const float ZONE_SOFT = 4.0;   // metres
 vec3 vivid(vec3 c, float k) { return max(mix(vec3(dot(c, LUMA)), c, k), vec3(0.0)); }
+${STREWN_GLSL}
 
 // Pieces laid over the glaze. Drawn straight to the screen (Low; no post pass), the near field's pieces are
 // smoothed into the glaze by the multisampling, which averages what goes on the screen and not light: a
@@ -601,6 +604,19 @@ void main() {
   toCam2 /= max(length(toCam2), 1e-4);
   vec3 eyeH = Tu * toCam2.x + Tv * toCam2.y;   // along the glaze toward the eye, and across that
   vec3 acrossH = cross(N, eyeH);
+
+  // Candy far larger than life, behind the title and in the cold open's flight (afar.ts): the true pieces shrink away under the first of
+  // it, and where it can be made out the far field's mean gives way to bare glaze with that candy on it.
+  float strewnK = 0.0;
+  float real = 1.0;
+  if (uAfar.x > 0.0) {
+    strewnK = mix(afarSeen(uAfar.y - 1.0, pxMin, sinE), afarSeen(uAfar.y, pxMin, sinE), uAfar.z);
+    real = uAfar.y < 0.5 ? max(afarTrue(cc, uAfar.z), 1e-3) : 1e-3;
+    aLen *= real;
+    bRad *= real;
+    hgt *= real;
+  }
+
   float fpc = max(length(gx), length(gy));     // cells under this pixel, the long way
 
   // The frosting: the zones blended across their boundaries, read through a noise warp, so that the colour
@@ -871,7 +887,7 @@ void main() {
   // (what is low on a piece is hidden behind them: the more of them, the more of what is seen is tops, in the
   // light). Three normals, as the light on a piece's faces is not the light on their mean normal.
   // (Where no piece shows, on cleaned glaze and on what is seen of the glaze between painted ones, none of this is worked out.)
-  bool small = onGrid && wA < 1.0 && tPix > 0.0 && dens > 0.0;    // some are too small to draw one by one
+  bool small = onGrid && wA < 1.0 && tPix > 0.0 && dens > 0.0 && strewnK < 1.0;    // some are too small to draw one by one
   vec4 fl = mix(uZoneFar[zone0], uZoneFar[zone0 + 1], zoneK);
   float evenly = 1.0 + ${EVENLY.toFixed(3)} * pcs.a;       // (pcs.a: the share of the grid's places that have a piece)
   float hides = 1.0;        // the ground a piece hides at this angle
@@ -1006,6 +1022,8 @@ void main() {
   }
 
   // ---- the glaze, and the dough where it ends ----
+  cover *= 1.0 - strewnK;
+  more.xyz *= 1.0 - strewnK;
   // Sparse ground (VER-067): a few stragglers cover too little of the glaze to show from afar, and the glaze between them
   // would read as cleaned. Close by the edge of work says what is cleaned; from farther off, where the pieces are told apart no
   // more, glaze is worked glaze, dull and scuffed, as long as any are left round it, more of it the more are (worked(): a
@@ -1015,6 +1033,8 @@ void main() {
   float workedW = 0.0;
   if (onGrid && farOff > 0.0) workedW = worked(textureLod(uPieces, cw * inv, log2(max(2.0, fpc))).a * kf);
   float clean = bare * (1.0 - max(workedW, fillM) * farOff);
+  // (the glaze shines between pieces larger than life, half as much as where they are gone)
+  clean = max(clean, 0.5 * strewnK);
 
   // A slow swell on the surface, so that reflections move. Seen from far off a pixel covers many swells: they average out to
   // a flat surface a little rougher, instead of breaking the reflection into blotches.
@@ -1075,10 +1095,11 @@ void main() {
 
   // How much of the lamp's light reaches this place, and of the light from all round.
   float shadeM = 1.0 - exp(-nPerM2 * max(fl.y * slant * fl.z + fl.w, 0.0));
-  float shade = onGrid ? mix(shadeM, shadeA, wA) * SHADE_K : 0.0;
+  float shade = onGrid ? mix(shadeM, shadeA, wA) * SHADE_K * (1.0 - strewnK) : 0.0;
   float under = dry * exp(-below * 2.2);          // the dough under the glaze's edge
   float lamp = (1.0 - shade) * (1.0 - held.r) * (1.0 - 0.6 * lipShade) * (1.0 - 0.75 * under) * farLamp;
   float touched = onGrid ? mix(exp(-nPerM2 * evenly * mix(uZoneShape[zone0].w, uZoneShape[zone0 + 1].w, zoneK)), touchA, wA) * (1.0 - CROWD * fillM) : 1.0;
+  touched = mix(touched, 1.0, strewnK);
   float open = touched * (1.0 - 0.6 * held.g) * (1.0 - 0.25 * lipShade) * (1.0 - 0.35 * under) * farOpen;
 
   vec3 Ng = normalize(N + Tu * tilt.x + Tv * tilt.y);
@@ -1247,6 +1268,8 @@ void main() {
       col += (uKeyCol + sprAlbedo * metal) * ((i == 0 ? 1.0 - (patchL - patchF) : patchL - patchF) * (0.5 + 0.4 * metal) * turn * turn * turn * exp(-1.6 * dot(dp, dp)) * calm * cover * farLamp);
     }
   }
+
+  if (uAfar.x > 0.0) col = strewn(col, vec2(cx, row), Look(V, N, Tu, Tv, eyeH, acrossH, toCam2, dot(V, N), m, pxMin, toLamp, farLamp, farOpen, kf, uAfarShape[zone].y * min(uAfarShape[zone].z, 1.0)));
 
   // Coffee from the mug's drip: one splashed puddle over the tiles it took, wet and glossy, drying to
   // the darker ring a drop leaves at its edge, which fades after it.
@@ -1483,6 +1506,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     for (let k = 0; k < 12; k++) seen[(row + Math.floor(k / 4) * D + d) * 4 + (k % 4)] = DataUtils.toHalfFloat(v[k] ?? 0);
   };
   for (let e = 0; e < E; e++) for (let d = 0; d < D; d++) put(0, e, d, [1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0.002]);
+  const afar: Vector4[] = [new Vector4(0.03, 0.01, 1, 0)];
   const zoneTint: Vector4[] = [new Vector4(1, 1, 1, 1)];
   const zoneFrost: Vector3[] = [new Vector3(1, 1, 1)];
   const zoneCap: Vector2[] = [new Vector2(0, 0)];
@@ -1490,6 +1514,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     const tp = TOPPINGS[z.topping];
     const p = paintedShape(tp);
     zoneShape.push(new Vector4(p.a, p.b, p.h, touchOf(tp)));
+    afar.push(afarUniform(tp));
     const f = tp.finish;
     zoneMade.push(new Vector4(f.glint, f.sharp, f.sheen, f.room));
     zoneMade2.push(new Vector4(f.through, f.metal, f.pearl, touchMost(tp)));
@@ -1533,6 +1558,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uZoneFrost: { value: zoneFrost },
     uZoneCap: { value: zoneCap },
     uZoneField: { value: tex.zoneField },
+    uAfar: { value: new Vector4(0, 0, 0, 0) },
+    uAfarShape: { value: afar },
     uDensity: { value: DENSITY },
     uCyWrap: { value: CY_WRAP },
     uDough: { value: new Vector3(dough[0], dough[1], dough[2]) },

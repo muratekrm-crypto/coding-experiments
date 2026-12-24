@@ -302,6 +302,8 @@ export interface TestHooks {
   shake(amp: number, secs: number, hz: number): void;
   /** Draw the colour-blind palette without its patterns (false), or as the settings say (true) (M6-13). */
   patterns(on: boolean): void;
+  /** Leave out the candy drawn far larger than life behind the title and in the cold open (false), or draw it (true) (M7-30, render/afar.ts). */
+  larger(on: boolean): void;
   /**
    * The near field (M6-19): drawn round another point (`at`, surface u and v) and with other radii, the camera
    * where it is, or round the player with the preset's radii again (null). See renderer.holdField.
@@ -1240,6 +1242,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     patterns(on) {
       need().parts.renderer.holdPatternsOff(!on);
+    },
+    larger(on) {
+      need().parts.renderer.holdLargerOff(!on);
     },
     field(hold) {
       need().parts.renderer.holdField(hold);

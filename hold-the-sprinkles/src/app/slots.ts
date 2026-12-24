@@ -485,7 +485,6 @@ export class Slots {
     return Promise.all(Array.from({ length: SLOTS }, (_, i) => this.card(i + 1)));
   }
 
-  /** Every save stored in a slot other than the damaged copy, whatever its state. */
   /**
    * A slot whose index is of no use (`index`, as read; `aside`, the save set aside in it): the saves in it, and whether
    * something of it could not be read or the index alone is lost. Null when it is empty: all of it was read, and no
@@ -497,6 +496,7 @@ export class Slots {
     return stored.length > 0 ? { stored, why: 'index' } : null;
   }
 
+  /** Every save stored in a slot other than the damaged copy, whatever its state. */
   private async stored(slot: number, except: Part | null = null): Promise<Stored[]> {
     const which = PARTS.filter((p) => p !== 'damaged' && p !== except);
     const values = await Promise.all(which.map((p) => this.read(slotKey(slot, p))));

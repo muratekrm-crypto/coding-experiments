@@ -102,6 +102,22 @@ export function groundOf(c: Cam, W: number, H: number): { cx: Float32Array; cy: 
   return { cx, cy, t };
 }
 
+/** The pixel a point of the glaze (cell coordinates) is seen at, or null where it lies behind the camera. */
+export function pixelOf(c: Cam, cx: number, cy: number): [number, number] | null {
+  const u = cx * DU;
+  const v = cy * DV - V_MAX;
+  const ring = R_MAJOR + R_TUBE * Math.sin(v);
+  const x = ring * Math.cos(u) - c.camX;
+  const y = R_TUBE * Math.cos(v) - c.camY;
+  const z = ring * Math.sin(u) - c.camZ;
+  const ahead = x * c.fwdX + y * c.fwdY + z * c.fwdZ;
+  if (ahead < 0.05) return null;
+  const ty = Math.tan((c.fov * Math.PI) / 360) * ahead;
+  const right = (x * c.rightX + y * c.rightY + z * c.rightZ) / ((ty * W) / H);
+  const up = (x * c.upX + y * c.upY + z * c.upZ) / ty;
+  return [((right + 1) / 2) * W, ((1 - up) / 2) * H];
+}
+
 /** The tile a point of cell coordinates lies in. */
 export function tileOfXY(cx: number, cy: number): number {
   const x = ((Math.floor(cx) % GU) + GU) % GU;
@@ -167,6 +183,92 @@ export class Mean {
 export function hexOf(rgb: readonly number[]): string {
   const enc = (x: number): number => Math.round(255 * Math.min(1, Math.max(0, x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)));
   return '#' + rgb.map((x) => enc(x).toString(16).padStart(2, '0')).join('');
+}
+
+// ---- the whole donut: candy, sugar or static ----
+
+/**
+ * What a picture of the whole donut shows, over the frosting in it, as mean differences between pixels (of 255): one pixel to the
+ * next, one to the third from it, and what is left of five pixels apart once every pixel is the mean of the nine about it.
+ *
+ * Static is as different from one pixel to the next as from one to any other, and evens out to nothing. Candy that can be made out is
+ * several pixels to a piece: its neighbours are alike, and it outlasts the blur.
+ */
+export interface Grain {
+  next: number;
+  third: number;
+  left: number;
+}
+
+/** Where the frosting is in a picture taken by c, with a pixel's place on it (cell coordinates) for every fourth pixel each way. */
+export function frostingOf(c: Cam, top: number, foot: number): { on: Uint8Array; at: Float64Array } {
+  const w4 = W / 4 + 1;
+  const at = new Float64Array(w4 * (H / 4 + 1) * 2).fill(NaN);
+  for (let y = 0; y <= H / 4; y++)
+    for (let x = 0; x < w4; x++) {
+      const g = hitAt(c, x * 4, y * 4, W, H, 1400);
+      if (g) at.set([g.cx, g.cy], (y * w4 + x) * 2);
+    }
+  const on = new Uint8Array(W * H);
+  for (let y = top; y < foot; y++)
+    for (let x = 0; x < W; x++) {
+      const k = ((y >> 2) * w4 + (x >> 2)) * 2;
+      if (![0, 2, w4 * 2, w4 * 2 + 2].some((d) => Number.isNaN(at[k + d]))) on[y * W + x] = 1;
+    }
+  return { on, at };
+}
+
+export function grainOf(rgba: Uint8Array, on: Uint8Array): Grain {
+  const blur = new Float32Array(W * H * 3);
+  for (let y = 1; y < H - 1; y++)
+    for (let x = 1; x < W - 1; x++)
+      for (let c = 0; c < 3; c++) {
+        let sum = 0;
+        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) sum += rgba[((y + j) * W + x + i) * 4 + c];
+        blur[(y * W + x) * 3 + c] = sum / 9;
+      }
+  const out = [0, 0, 0];
+  let n = 0;
+  for (let y = 8; y < H - 8; y++)
+    for (let x = 8; x < W - 8; x++) {
+      const o = y * W + x;
+      for (const way of [1, W]) {
+        if (!on[o - way] || !on[o + 6 * way]) continue;
+        n += 3;
+        for (let c = 0; c < 3; c++) {
+          out[0] += Math.abs(rgba[o * 4 + c] - rgba[(o + way) * 4 + c]);
+          out[1] += Math.abs(rgba[o * 4 + c] - rgba[(o + 3 * way) * 4 + c]);
+          out[2] += Math.abs(blur[o * 3 + c] - blur[(o + 5 * way) * 3 + c]);
+        }
+      }
+    }
+  return { next: out[0] / n, third: out[1] / n, left: out[2] / n };
+}
+
+/** How different the same places on the frosting look in two pictures taken from two places: a's every fourth pixel, found again in b. */
+export function changeOf(a: Uint8Array, b: Uint8Array, on: Uint8Array, at: Float64Array, camB: Cam): number {
+  let sum = 0;
+  let n = 0;
+  for (let y = 0; y < H; y += 4)
+    for (let x = 0; x < W; x += 4) {
+      if (!on[y * W + x]) continue;
+      const k = ((y >> 2) * (W / 4 + 1) + (x >> 2)) * 2;
+      const p = pixelOf(camB, at[k], at[k + 1]);
+      if (!p) continue;
+      const px = p[0] - 0.5;
+      const py = p[1] - 0.5;
+      const i = Math.floor(px);
+      const j = Math.floor(py);
+      if (i < 0 || j < 0 || i > W - 2 || j > H - 2 || !on[j * W + i] || !on[(j + 1) * W + i + 1]) continue;
+      const fx = px - i;
+      const fy = py - j;
+      for (let c = 0; c < 3; c++) {
+        const q = (x2: number, y2: number): number => b[(y2 * W + x2) * 4 + c];
+        sum += Math.abs(a[(y * W + x) * 4 + c] - ((q(i, j) * (1 - fx) + q(i + 1, j) * fx) * (1 - fy) + (q(i, j + 1) * (1 - fx) + q(i + 1, j + 1) * fx) * fy));
+        n++;
+      }
+    }
+  return sum / n;
 }
 
 // ---- the page: a fresh donut, a place to stand, frames ----

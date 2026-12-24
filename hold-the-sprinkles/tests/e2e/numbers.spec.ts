@@ -130,3 +130,34 @@ for (const preset of ['high', 'low'] as const)
     const drawn = await page.evaluate(() => window.__strict.drawn);
     expect(sources.filter((_, k) => !drawn.includes(k)).map(nameOf), 'shaders that no scene here drew').toEqual([]);
   });
+
+// The two pictures whose camera is not the player's, and in which the frosting draws candy far larger than life (src/render/afar.ts):
+// the flight at every size of it, with patterns on the pieces, and the title.
+for (const preset of ['high', 'low'] as const)
+  test(`the cold open's flight and the title ask their shaders only what has an answer (${preset})`, async ({ page }) => {
+    test.setTimeout(600_000);
+    await noPainting(page, { fromTheStart: true });
+    await page.addInitScript(strictShaders);
+    const faults: string[] = [];
+    const seen = async (what: string): Promise<void> => {
+      await look(page);
+      const { found, sources } = await page.evaluate(() => ({ found: window.__strict.found.splice(0), sources: window.__strict.sources }));
+      for (const f of found) faults.push(`${what}: ${f.asked.join(', ')}; ${f.pixels} pixels, the first at ${f.at.join(' and ')}; ${nameOf(sources[f.shader] ?? '')}`);
+    };
+    await page.goto(`./?test=1&fresh&coldopen&preset=${preset}`);
+    await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.compiled(), null, { timeout: 180_000 });
+    await page.evaluate(() => window.__hts!.freeze(true));
+    await page.evaluate(() => window.__hts!.settings({ colourBlind: true }));
+    await page.getByText(/clock in/i).first().click();
+    let gone = 0;
+    for (const t of [1, 5.6, 6.3, 7.2, 8, 8.4, 9.8, 12.6]) {
+      await page.evaluate((dt) => window.__hts!.advance(dt, 60, { drawEvery: 100000 }), t - gone);
+      gone = t;
+      await seen(`${t} s into the cold open`);
+    }
+    await page.goto(`./?test=1&preset=${preset}`);
+    await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title' && window.__hts.compiled(), null, { timeout: 180_000 });
+    await page.evaluate(() => window.__hts!.freeze(true));
+    await seen('the title');
+    expect(faults).toEqual([]);
+  });

@@ -8785,3 +8785,39 @@ Numbered, newest last. One or two sentences of reasoning each.
     cost $139,870 of a catalog of $814 million. They would pay only if the tweezers earned nearly what the
     vac does, and each new tool is to open well ahead of the last (D212). They are for orders, stragglers
     and candy, and `docs/KNOWN_ISSUES.md` names them.
+- **D537. Seen from high up the donut is strewn with candy far larger than life (M7, job M7-30, first part,
+  2026-12-24; ART-001, ART-011, ONB-001; adds to D509 and D516).**
+  - *Why.* From the title's camera one pixel takes in some sixty sprinkles, and their mean is a flat colour
+    (D509). That was true, and it looked like dyed felt: nobody could make out a sprinkle on the first
+    picture of the game.
+  - *What.* On the title and in the opening flight, where the camera is not the player's, the frosting's
+    shader draws pieces up to 114 times life size (`src/render/afar.ts`): each kind in its own shape,
+    colours and finish, two layers deep, with their shadows and the glaze shining between them. A rod is
+    some 7 to 30 pixels long at every height. There are seven sizes, each twice the one before, and the
+    camera's height alone says which is shown. On the way up the true pieces go over into the first size and
+    each size into the next, one piece at a time; on the way down it runs backwards, and what looked like
+    one sprinkle turns out to be many.
+  - *Honest.* A large piece lies there with the chance of the share of sprinkles left on its ground, read
+    from what the far field reads, which is made from the grid. Cleared ground is bare from up there and
+    ground half worked is half as full. In play all of it is off and nothing changes: on High the fixed
+    views are the same pixel for pixel.
+  - *Colours.* A zone's mean colour on the title is within 15 dE of what it was, at every time of day (2 to
+    13 measured), mostly livelier: single pieces show their colour where the mean was greyer.
+  - *Rejected.* Real models drawn many times their size (a new set at every height); a size chosen pixel by
+    pixel (candy on the far side as large on the screen as the near, which looks like a pattern); fewer
+    sizes with larger steps (the changes showed).
+  - *A test that measured the wrong thing.* The glaze's test for static limited how much one pixel differs
+    from the next. Candy several pixels wide differs at its edges, so that test passed a flat colour and
+    failed candy. It stays as it was at 6.45 s, where the far side is all sugar. From 7.55 s on it asks that
+    something be left once the picture is blurred (over 12; candy 23 to 31, static and flat colour under 4),
+    that neighbours be alike (candy 0.47 to 0.63 of the difference three pixels apart, static 0.86 and more,
+    limit 0.72), and that a place on the donut look the same a sixtieth of a second later (limit 0.4; candy
+    up to 0.29, static 0.60 and more). The new test fails on the look before D509 and on the look before
+    this.
+  - *Cost.* The title's frame is about 1.2 times as dear on Low, drawn in software, and the flight at 7.55 s
+    about twice. The quality benchmark and the automatic resolution time a view at work, and the resolution
+    is left alone in the flight (D452), so neither sees this.
+  - *Held by* `tests/e2e/glaze.spec.ts` 'the whole donut from above is candy that can be made out, and no
+    static' (Low, High); `tests/e2e/afar.spec.ts` (candy on the title and each zone's colour at four times
+    of day, on Low and High; a saved shift's cleared ground bare); `tests/rules/afar.test.ts` (sizes,
+    windows, the lattice); `tests/e2e/numbers.spec.ts` (the flight and the title among its scenes).

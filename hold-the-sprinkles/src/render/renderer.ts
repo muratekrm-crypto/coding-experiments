@@ -37,6 +37,7 @@ import { nightOf } from './diner.ts';
 import { Room, STEPS, type RoomQuality } from './room.ts';
 import { TableSeven, type SevenQuality } from './seven.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
+import { AFAR_FIELD, afarAt, afarTitle, type Afar } from './afar.ts';
 import { makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM, pourWidth } from './fx.ts';
@@ -401,6 +402,8 @@ export class GameRenderer {
   /** The title's and the cold open's camera, and the shape of the view they are set up for. */
   private readonly pose = newPose();
   private readonly shape: ViewShape = { tanH: 1, tanV: 1 };
+  /** The size of the candy drawn larger than life behind the title and in the cold open (afar.ts); none at work. */
+  private readonly afar: Afar = { level: -1, turn: 0 };
   /** Where the camera stood when the title's benchmark last timed a picture (for tests). */
   readonly timedFrom = new Vector3();
   /** The view last drawn: the title's is timed as a view at work (timePicture). */
@@ -491,6 +494,7 @@ export class GameRenderer {
   private highContrast = false;
   private colourBlind = false;
   private patternsHeldOff = false;
+  private largerHeldOff = false;
   private time = 0;
   private pulse = 0;
   /** Sprinkles in the pouch by topping, as far as the plucks seen tell (colours of the pour). */
@@ -980,6 +984,11 @@ export class GameRenderer {
     this.applyToppingLook();
   }
 
+  /** For tests: leave out the candy drawn far larger than life (afar.ts) (true), or draw it (false). */
+  holdLargerOff(off: boolean): void {
+    this.largerHeldOff = off;
+  }
+
   /** For tests: the variants drawn with a pattern, on the instanced pieces and in the painted field's palette. */
   patternsDrawn(): { near: number; painted: number } {
     let near = 0;
@@ -1044,18 +1053,28 @@ export class GameRenderer {
   /** What the camera's place decides in the picture, for a view of the world as the last frame left it: the camera, the near field or none, the haze, the room's rays. */
   private lookFrom(view: View): void {
     this.placeCamera(view);
-    this.seeField();
+    this.seeField(view);
     this.seeThrough(view);
     this.seeRoom();
   }
 
   /** The near field: from high over the glaze its modelled pieces are less than a pixel and only glitter, so they go over into the painted ones as the camera rises, the farthest first. */
-  private seeField(): void {
+  private seeField(view: View): void {
     const eye = this.shared.uCamPos.value as Vector3;
     const out = Math.sqrt(eye.x * eye.x + eye.z * eye.z) - R_MAJOR;
-    const near = this.fieldHeld?.at ? 1 : Math.min(1, Math.max(0, (FIELD_HEIGHT[1] - (Math.sqrt(out * out + eye.y * eye.y) - R_TUBE)) / (FIELD_HEIGHT[1] - FIELD_HEIGHT[0])));
+    const height = Math.sqrt(out * out + eye.y * eye.y) - R_TUBE;
+    const staged = (view.cold !== null || view.title >= 0) && !this.largerHeldOff;
+    const [from, to] = staged ? AFAR_FIELD : FIELD_HEIGHT;
+    const near = this.fieldHeld?.at ? 1 : Math.min(1, Math.max(0, (to - height) / (to - from)));
     this.field.group.visible = near > 0;
     (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, this.field.bandFrom * near, this.field.bandTo * near);
+    // candy larger than life, only where the camera is not the player's (afar.ts)
+    const afar = this.afar;
+    const pixel = (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / this.height;
+    if (!staged) afar.level = -1;
+    else if (view.cold !== null) afarAt(height, pixel, afar);
+    else afarTitle(Math.sqrt(eye.x * eye.x + eye.y * eye.y + eye.z * eye.z), pixel, afar);
+    (this.donut.uAfar.value as Vector4).set(afar.level < 0 ? 0 : 1, Math.max(0, afar.level), afar.turn, 0);
   }
 
   /** The diner's haze: a camera out over the counter looks through less of it (shots.ts). */
@@ -1931,7 +1950,7 @@ export class GameRenderer {
     // (the levels of detail go by how far the eye is, the field itself by where the player is)
     const back = !held && !over && view.third > 0 && view.cold === null && view.title < 0 ? this.eyeBack : null;
     this.field.update(sim, midU, midV, back ? back.u : midU, back ? back.v : midV, back ? back.over : 0);
-    this.seeField();
+    this.seeField(view);
     // the world's textures are sent again whole when the context comes back (restore)
     if (!this.lost) this.tex.sync(sim);
     // stragglers glow where the tile flags say, swelling slowly

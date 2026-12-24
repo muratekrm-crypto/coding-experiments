@@ -2,7 +2,7 @@
 // shadows come to on paper is tests/rules/farlook.test.ts and shade.test.ts, near against far is field.spec.ts; here is what would be
 // easy to lose without anybody noticing:
 // - the edge of work is a smooth line, no staircase of the tiles it is counted by, and its lip runs round every corner;
-// - the whole donut seen from above is no static: one pixel is much like the next, and like itself a hair later;
+// - the whole donut seen from above is candy that can be made out, and no static: a piece is several pixels, and the same piece a hair later;
 // - every topping has a highlight brighter than its own colour, and gold leaf, as metal does, shows another light from another side;
 // - every sprinkle is drawn where the rules have it, and where two overlap, one lies whole over the other: the same one in the near field's
 //   picture and in the frosting's.
@@ -13,28 +13,12 @@ import { paintedShape } from '../../src/render/shapes.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TU, TU_SHIFT, TV, V_MAX, ringAt, slotFx, slotFy, slotHash, slotRoll, slotRot, variantOfRoll } from '../../src/sim/geom.ts';
 import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
-import { H, HAND_X, LIN, W, cellOf, frame, hitAt, labOf, open, spot, tileOfXY, type Cam, type Frame } from './ground.ts';
+import { H, HAND_X, LIN, W, cellOf, changeOf, frame, frostingOf, grainOf, hitAt, labOf, open, pixelOf, spot, tileOfXY, type Cam, type Frame } from './ground.ts';
 import { own } from './stage.ts';
 
 test.use({ paint: 'looked at' });
 
 const DEG = Math.PI / 180;
-
-/** The pixel a point of the glaze (cell coordinates) is seen at, or null where it lies behind the camera. */
-function pixelOf(c: Cam, cx: number, cy: number): [number, number] | null {
-  const u = cx * DU;
-  const v = cy * DV - V_MAX;
-  const ring = R_MAJOR + R_TUBE * Math.sin(v);
-  const x = ring * Math.cos(u) - c.camX;
-  const y = R_TUBE * Math.cos(v) - c.camY;
-  const z = ring * Math.sin(u) - c.camZ;
-  const ahead = x * c.fwdX + y * c.fwdY + z * c.fwdZ;
-  if (ahead < 0.05) return null;
-  const ty = Math.tan((c.fov * Math.PI) / 360) * ahead;
-  const right = (x * c.rightX + y * c.rightY + z * c.rightZ) / ((ty * W) / H);
-  const up = (x * c.upX + y * c.upY + z * c.upZ) / ty;
-  return [((right + 1) / 2) * W, ((1 - up) / 2) * H];
-}
 
 // ---- the edge of work ----
 
@@ -233,42 +217,58 @@ test('the lip along the edge of work runs round every corner of what is left', a
 // ---- the whole donut ----
 
 for (const preset of ['low', 'high'])
-  test(`the whole donut from above is no static (${preset})`, async ({ page }) => {
+  test(`the whole donut from above is candy that can be made out, and no static (${preset})`, async ({ page }) => {
     test.setTimeout(240_000);
     await page.goto(`./?test=1&fresh&coldopen&preset=${preset}`);
     await page.waitForFunction(() => window.__hts?.ready === true);
     await page.evaluate(() => window.__hts!.freeze(true));
     await page.getByText(/clock in/i).first().click();
     await page.addStyleTag({ content: '#ui { opacity: 0 !important; }' });
-    const at = async (dt: number): Promise<Uint8Array> => {
+    const at = async (dt: number): Promise<Frame> => {
       await page.evaluate((dt) => window.__hts!.advance(dt, 60, { drawEvery: 100000 }), dt);
       await page.evaluate(() => window.__hts!.draw());
-      return decodePng(await page.screenshot({ type: 'png' })).rgba;
+      return { cam: (await page.evaluate(() => window.__hts!.render())) as unknown as Cam, rgba: decodePng(await page.screenshot({ type: 'png' })).rgba };
     };
-    let gone = 0;
-    // 9 m from the glaze and 58 m from it, both looking across the hole at the far side's grain, and at the highest, the whole
-    // of it from 510 m off (content/coldopen.ts; until M7-24 the camera went no farther than 58 m, and looked down from there)
-    for (const [t, most] of [[6.45, 3.3], [7.55, 3.3], [9.8, 2]] as const) {
-      const a = await at(t - gone);
-      const b = await at(1 / 60);
-      gone = t + 1 / 60;
-      let step = 0;
-      let change = 0;
-      let n = 0;
-      for (let y = Math.round(H * 0.42); y < H * 0.9; y++)
-        for (let x = Math.round(W * 0.12); x < W * 0.88; x++) {
-          const i = (y * W + x) * 4;
-          for (let c = 0; c < 3; c++) {
-            step += Math.abs(a[i + c] - a[i + 4 + c]);
-            change += Math.abs(a[i + c] - b[i + c]);
-          }
-          n += 3;
+
+    // 9 m from the glaze, looking across the hole at the far side, where every piece is less than a pixel: sugar with a soft grain. (With
+    // every piece and tile told apart from there it is static, 3.8 from one pixel to the next on Low and 4.8 on High.)
+    let a = await at(6.45);
+    let b = await at(1 / 60);
+    let gone = 6.45 + 1 / 60;
+    let step = 0;
+    let change = 0;
+    let n = 0;
+    for (let y = Math.round(H * 0.42); y < H * 0.9; y++)
+      for (let x = Math.round(W * 0.12); x < W * 0.88; x++) {
+        const i = (y * W + x) * 4;
+        for (let c = 0; c < 3; c++) {
+          step += Math.abs(a.rgba[i + c] - a.rgba[i + 4 + c]);
+          change += Math.abs(a.rgba[i + c] - b.rgba[i + c]);
         }
-      console.log(`${preset}, ${t} s into the cold open: ${(step / n).toFixed(2)} from one pixel to the next, ${(change / n).toFixed(2)} a sixtieth of a second later (of 255)`);
-      // (static, with every piece and tile told apart from up there, comes to 3.8 and 3.9 on Low at the first two looks and to 4.8 and
-      // 4.4 on High; at the highest a pixel takes in too much ground to show it)
-      expect(step / n, `one pixel to the next, ${t} s in`).toBeLessThan(most);
-      expect(change / n, `a few centimetres on, ${t} s in`).toBeLessThan(5);
+        n += 3;
+      }
+    console.log(`${preset}, 6.45 s into the cold open: ${(step / n).toFixed(2)} from one pixel to the next, ${(change / n).toFixed(2)} a sixtieth of a second later (of 255)`);
+    expect.soft(step / n, 'one pixel to the next, 6.45 s in').toBeLessThan(3.3);
+    expect.soft(change / n, 'a few centimetres on, 6.45 s in').toBeLessThan(5);
+
+    // On up from there the candy is drawn larger than life (src/render/afar.ts): 55 m from the glaze and 130; at the highest, the whole of it
+    // from 510 m off; and 76 m on the way down. It has to be candy, several pixels to a piece, and the same candy a sixtieth of a second later.
+    for (const [t, moves] of [[7.55, true], [8, true], [9.8, false], [12, true]] as const) {
+      a = await at(t - gone);
+      b = await at(1 / 60);
+      gone = t + 1 / 60;
+      const { on, at: cells } = frostingOf(a.cam, Math.round(H * 0.42), Math.round(H * 0.9));
+      const g = grainOf(a.rgba, on);
+      const later = changeOf(a.rgba, b.rgba, on, cells, b.cam);
+      console.log(`${preset}, ${t} s into the cold open: ${g.next.toFixed(1)} from one pixel to the next, ${g.third.toFixed(1)} to the third, ${g.left.toFixed(1)} left once blurred; the same places ${later.toFixed(2)} different a sixtieth of a second later (of 255)`);
+      // (Static comes to 2.8 to 3.6 here on both presets, for all that its pixels differ; and the smooth sugar this was until job M7-30, in
+      // which nobody could make out a sprinkle, to 2.8 to 3.7.)
+      expect.soft(g.left, `what can be made out, ${t} s in`).toBeGreaterThan(12);
+      // (static 0.86 to 0.92 on the way; candy 0.47 to 0.63)
+      expect.soft(g.next / g.third, `one pixel to the next against one to the third, ${t} s in`).toBeLessThan(0.72);
+      // (static 0.60 to 0.65 of what it differs by anyway; candy, some of it on its turn, 0.25 to 0.29. At rest nothing moves.)
+      if (moves) expect.soft(later / g.third, `how much of it is another picture a moment later, ${t} s in`).toBeLessThan(0.4);
+      else expect.soft(later, `at rest, ${t} s in`).toBeLessThan(0.5);
     }
   });
 
