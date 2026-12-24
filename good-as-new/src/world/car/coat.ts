@@ -49,7 +49,7 @@ export const spot = (id: string, at: Vector3, reach: number, more: Partial<Pick<
 const C = {
   soot: colourIndex('soot'), rust: colourIndex('rust'), rustLight: colourIndex('rust_light'), chalk: colourIndex('chalk'),
   white: colourIndex('white'), green: colourIndex('plaster_green'), turquoise: colourIndex('turquoise'),
-  greyDark: colourIndex('grey_dark'), greyWarm: colourIndex('grey_warm'), charcoal: colourIndex('charcoal'),
+  greyDark: colourIndex('grey_dark'), charcoal: colourIndex('charcoal'),
 };
 const K = { rust: craftIndex('rust'), plaster: craftIndex('plaster'), rubber: craftIndex('rubber'), glow: craftIndex('glow') };
 /** Bare metal shines as it is: a film of water on it gives it a hard edge and no mirror. */
@@ -124,8 +124,9 @@ export class Coat {
     return this.#reaches.get(piece) ?? [];
   }
 
-  /** `below`: what is black is so only under this height of the part's own space. */
-  paint(piece: Piece, look: Look, below = Infinity): void {
+  /** `below`: what is black is so only under this height of the part's own space. `close`: whether
+   * its corners lie so close together that cracks and what dries on it can be painted. On a long smooth thing they'd be clouds. */
+  paint(piece: Piece, look: Look, below = Infinity, close = true): void {
     const { geometry } = this.#batch;
     const mat = (geometry.getAttribute('mat') as BufferAttribute).array as Uint8Array;
     const mask = (geometry.getAttribute('mask') as BufferAttribute).array as Uint8Array;
@@ -159,9 +160,10 @@ export class Coat {
 
       const old = craft === K.rubber ? cover(look.perished, 0.55 * fine + 0.45 * coarse) : 0;
       if (old > 0) {
-        if (old > 0.5) colour = fine > 0.6 ? C.greyWarm : C.greyDark;
+        // Dull and grey, never pale: pale spots are what dries on it.
+        if (old > 0.5) colour = close && fine > 0.66 ? C.greyDark : C.charcoal;
         shine -= 70 * old;
-        light *= 1 - 0.55 * old * smooth(0.55, 0.2, fine);
+        light *= 1 - (close ? 0.55 : 0.12) * old * smooth(0.55, 0.2, fine);
       }
       if (craft === K.rubber) shine += 105 * look.glazed;
 
@@ -181,7 +183,7 @@ export class Coat {
         bare = 0; // where plaster is worn through there is brick
         dirt *= 0.4;
       }
-      const dry = this.#coarseNet[v] === 1 ? 0 : cover(crust, 0.6 * fine + 0.4 * coarse);
+      const dry = !close || this.#coarseNet[v] === 1 ? 0 : cover(crust, 0.6 * fine + 0.4 * coarse);
       if (dry > 0.45) {
         craft = K.plaster;
         colour = fine > 0.62 ? C.white : coarse > 0.5 ? C.green : C.chalk;

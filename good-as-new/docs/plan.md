@@ -121,7 +121,7 @@
 | 1.03 | 3 | Shop furniture and clutter | 1.01 | done |
 | 1.04 | 4 | Keklik body | 1.01 | done |
 | 1.05 | 3 | Keklik cabin, glass, lamps | 1.04 | doing |
-| 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | doing |
+| 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | done |
 | 1.08 | 4 | Your hands | 1.01, 0.10 | done |
 | 1.09 | 3 | Tools | 1.01 | done |
 | 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | done |

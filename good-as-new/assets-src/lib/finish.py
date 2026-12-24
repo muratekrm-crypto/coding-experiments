@@ -11,6 +11,7 @@ from mathutils.bvhtree import BVHTree
 from .chance import noise
 from .ops import triangles
 from .shape import Shape, unit
+from .style import soaked
 
 
 def _spans(starts: np.ndarray, lengths: np.ndarray) -> np.ndarray:
@@ -104,6 +105,11 @@ def bake_points(shape: Shape) -> Baked:
     corners, faces = corners[looks], faces[looks]
     used = corners.reshape(-1)
     surface = shape.surface[np.repeat(faces, 3)]
+    for number_, steps in soaked.items():
+        mine = surface == number_
+        if mine.any():
+            far = (shape.point['hue'][shape.corners[used]] * len(steps)).astype(int).clip(0, len(steps) - 1)
+            surface = np.where(mine, np.array(steps)[far], surface)
     rows = [shape.corners[used], surface, *np.round(normal[used] * 500).astype(int).T,
             *np.round(shape.uv[used] * 1e5).astype(np.int64).T]
     if shape.uv1 is not None:
@@ -282,3 +288,25 @@ def wear(shape: Shape, baked: Baked, position, normal, open_: np.ndarray, *, edg
                      np.clip(np.maximum(bare, shape.point['bare'][p]), 0, 1),
                      np.clip(np.maximum(dirt, shape.point['dirt'][p]), 0, 1),
                      np.clip(shape.point['wet'][p], 0, 1)], 1)
+
+
+def stained(node, position, normal) -> np.ndarray:
+    """The masks of a skin that lies on another node: what that one has under each row, and on top of
+    it whatever has soaked in here. So it can't be told apart from its surroundings where it ends."""
+    below, shape = node.over.baked, node.shape
+    corners = node.over.place(below.position)[below.index]
+    tree = BVHTree.FromPolygons(corners.reshape(-1, 3).tolist(), np.arange(len(corners) * 3).reshape(-1, 3).tolist(), all_triangles=True)
+    masks = below.mask[below.index]
+    out = np.empty((len(position), 4))
+    for i, (p, n) in enumerate(zip(position, normal)):
+        hit, _, face, _ = tree.ray_cast((p + n * 4e-4).tolist(), (-n).tolist(), 3e-3)
+        if hit is None:
+            hit, _, face, _ = tree.find_nearest(p.tolist())
+        hit, (a, b, c) = np.array(hit), corners[face]
+        whole = np.cross(b - a, c - a)
+        size = max(whole @ whole, 1e-24)
+        w = np.array([np.cross(c - b, hit - b) @ whole, np.cross(a - c, hit - c) @ whole, 0.0]) / size
+        w[2] = 1 - w[0] - w[1]
+        out[i] = np.clip(w, 0, 1) @ masks[face]
+    own = {k: shape.point[k][node.baked.point] for k in ('open', 'bare', 'dirt', 'wet')}
+    return np.clip(np.stack([out[:, 0] * own['open'], np.maximum(out[:, 1], own['bare']), np.maximum(out[:, 2], own['dirt']), np.maximum(out[:, 3], own['wet'])], 1), 0, 1)

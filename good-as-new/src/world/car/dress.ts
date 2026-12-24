@@ -10,6 +10,8 @@ import type { CarState, Grime, KindId, PartState, RegionId, Sign, SlotId } from 
 import type { Batch, Piece } from './batch.ts';
 import { Coat, plain, spot } from './coat.ts';
 import type { Look, Spot } from './coat.ts';
+import { faceOf, facesOf } from './faces.ts';
+import type { Kind } from './faces.ts';
 import type { Rig } from './rig.ts';
 import type { Spans } from './spans.ts';
 import { tearsAt } from './marks.ts';
@@ -24,6 +26,14 @@ function inSteps({ all }: { readonly all: Float64Array }): void {
 /** Parts looked at in a frame, and how many of them may be painted in it. */
 const PER_FRAME = { read: 10, painted: 2 };
 
+/** Hoses with water in them, and the region it gets out into. */
+export const HOSES: Readonly<Record<string, RegionId>> = { hose_top: 'hose_top', hose_bottom: 'hose_bottom', hose_heater: 'bulkhead' };
+/** A hose leaks where it is split. If it isn't, what is wet around it comes from its end. */
+export const splitShare = (car: CarState, slot: SlotId): number => ramp(0.05, 0.3, car.parts[slot]?.damage ?? 0);
+
+/** Long smooth things, which grow scale of their own where water dries. */
+const SCALED: ReadonlySet<string> = new Set([...Object.keys(HOSES), 'radiator', 'water_pump']);
+
 /** Regions whose dirt has one place it comes from. The rest of the region gets less of it. */
 const SOURCED: ReadonlySet<RegionId> = new Set(['filler', 'hose_top', 'hose_bottom', 'pump', 'belt', 'alternator', 'manifold']);
 /** Nodes of a model that are no slot, and hang on nothing that says where they are. */
@@ -35,7 +45,6 @@ const REGIONS: Readonly<Record<string, RegionId>> = {
 };
 const CLEAN: Grime = { oil: 0, dust: 0, soot: 0, crust: 0, wet: 0 };
 
-type Kind = 'wear' | 'damage' | 'dirt';
 /** What each sign does to a look. Signs that aren't here change the shape of a part instead. */
 const SHOWS: Partial<Record<Sign, (look: Look, much: number) => void>> = {
   glazed: (look, much) => { look.glazed = smooth(0.25, 0.65, much); },
@@ -51,16 +60,27 @@ const SHOWS: Partial<Record<Sign, (look: Look, much: number) => void>> = {
   rusty: (look, much) => { look.rust += 0.75 * ramp(0.2, 1, much); },
 };
 
+/** What a model shows with a face of its own, at the place where it happens, is hardly painted all over the part as well. */
+const FACED: typeof SHOWS = {
+  corroded: (look, much) => { look.fur = 0.15 * ramp(0.2, 1, much); },
+  burnt: () => {},
+  clogged: (look, much) => { look.dust += ramp(0.15, 1, much); },
+};
+
 /** One part of a batch and what it answers to. */
 interface Worn {
   piece: Piece;
   coat: Coat;
   slot: SlotId | null;
+  /** The numbers its model has faces for. */
+  faced: ReadonlySet<Kind>;
   region: RegionId | null;
   /** Spots that reach it. */
   near: readonly number[];
   key: number;
   below: number;
+  /** Whether its corners lie close enough together for cracks and crust. */
+  close: boolean;
 }
 
 export class Dress {
@@ -85,10 +105,12 @@ export class Dress {
       const node = rig.node(piece.name);
       const part = rig.above(node);
       this.#worn.push({
-        piece, coat, slot: node === part?.home.node ? part?.id ?? null : null,
+        piece, coat, slot: node === part?.home.node || piece.name.endsWith('_stain') ? part?.id ?? null : null,
+        faced: facesOf((part?.home.node.children ?? []).map(({ name }) => faceOf(name))),
         region: REGIONS[piece.name] ?? part?.spec.region ?? null, near: coat.reaches(piece), key: NaN,
         // Only the end that has been in the fire is black.
         below: part?.spec.kind === 'plug' ? -0.001 : Infinity,
+        close: !SCALED.has(part?.id ?? piece.name.slice(piece.name.indexOf(':') + 1)), // a split is called after the hose it is in
       });
     }
   }
@@ -128,7 +150,7 @@ export class Dress {
       look.crust = (sourced ? 0.14 : 0.5) * grime.crust;
     }
     const part = one.slot === null ? undefined : car.parts[one.slot];
-    if (part !== undefined) signs(look, part, part.kind);
+    if (part !== undefined) signs(look, part, part.kind, one.faced);
     let key = 17;
     inSteps(look);
     for (let k = 0; k < look.all.length; k++) key = Math.imul(key, 31) + Math.round((look.all[k] as number) * STEPS) | 0;
@@ -138,18 +160,18 @@ export class Dress {
     }
     if (key === one.key) return false;
     one.key = key;
-    one.coat.paint(one.piece, look, one.below);
+    one.coat.paint(one.piece, look, one.below, one.close);
     return true;
   }
 }
 
 /** What the numbers of a part show by themselves. */
-function signs(look: Look, part: PartState, kind: KindId): void {
+function signs(look: Look, part: PartState, kind: KindId, faced: ReadonlySet<Kind>): void {
   const shows = kinds[kind]?.shows;
   if (shows === undefined) return;
   for (const which of ['wear', 'damage', 'dirt'] as const satisfies readonly Kind[]) {
     const sign = shows[which];
-    if (sign !== undefined) SHOWS[sign]?.(look, part[which]);
+    if (sign !== undefined) ((faced.has(which) ? FACED[sign] : undefined) ?? SHOWS[sign])?.(look, part[which]);
   }
 }
 
@@ -176,13 +198,12 @@ function sourcesOf(rig: Rig, spans: Spans): { spots: Spot[]; sources: ((car: Car
     much.crust = 1.1 * hem(grime(car, 'filler').crust);
     much.wet = grime(car, 'filler').wet;
   });
-  // A hose leaks where it is split. If it isn't, what is wet around it comes from its end.
-  for (const [slot, region] of [['hose_top', 'hose_top'], ['hose_bottom', 'hose_bottom'], ['hose_heater', 'bulkhead']] as const) {
+  for (const [slot, region] of Object.entries(HOSES)) {
     const span = spans.all.find(({ part }) => part?.id === slot);
     if (span === undefined) continue;
     const up = new Vector3(0, 1, 0).applyQuaternion(turnOf(rig.rest(span.node)).invert());
     const tear = tearsAt(span.tube, up).at.applyMatrix4(rig.rest(span.node));
-    const split = (car: CarState) => ramp(0.05, 0.3, car.parts[slot]?.damage ?? 0);
+    const split = (car: CarState) => splitShare(car, slot);
     add(spot(`${slot} split`, tear, 0.085, { runs: true }), (car, much) => {
       much.crust = 1.15 * hem(grime(car, region).crust) * split(car);
       much.wet = grime(car, region).wet * split(car);

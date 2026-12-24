@@ -113,7 +113,7 @@ export class Model {
   /** What these nodes draw, ready to be merged, as seen from `frame`. */
   parts(names: readonly string[], frame: Object3D | null, draw: PackNode['draw'] = 'set'): StillPart[] {
     const back = frame === null ? new Matrix4() : frame.matrixWorld.clone().invert();
-    return names.map((name) => this.#index(name)).filter((i) => this.pack.nodes[i]!.mesh !== null && this.pack.nodes[i]!.draw === draw)
+    return names.map((name) => this.#index(name)).filter((i) => this.pack.nodes[i]!.mesh !== null && this.pack.nodes[i]!.draw === draw && !/^is:(?!new:)/.test(this.pack.nodes[i]!.name))
       .map((i) => ({
         geometry: this.#geometry(this.pack.nodes[i]!.mesh!), slots: this.pack.slots,
         matrix: new Matrix4().multiplyMatrices(back, this.nodes[i]!.matrixWorld),

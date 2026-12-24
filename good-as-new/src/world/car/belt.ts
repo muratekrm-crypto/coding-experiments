@@ -11,7 +11,7 @@ import type { BufferAttribute, BufferGeometry } from 'three';
 import type { SceneMaterial } from '../render/materials.ts';
 import { ledger } from './ledger.ts';
 import { strapOf } from './strap.ts';
-import type { Edge, Out, Strap, Thread } from './strap.ts';
+import type { Edge, Loose, Out, Strap } from './strap.ts';
 import { clamp, mix, ramp, smooth, wrap } from './sums.ts';
 
 export interface Pulley {
@@ -239,13 +239,13 @@ export class Belt {
     if (this.loose) this.#drop();
     else this.#wind(state);
     this.#face();
-    const { geometry, rings, cut, threads, clean } = this.#strap;
+    const { geometry, rings, cut, loose, clean } = this.#strap;
     const [position, normal] = [geometry.getAttribute('position'), geometry.getAttribute('normal')] as [BufferAttribute, BufferAttribute];
     const p = position.array as Float32Array;
     const n = normal.array as Int8Array;
     let v = 0;
     for (let k = 0; k <= rings; k++) for (let c = 0; c < cut.length; c++) this.#corner(p, n, v++, (k % rings) * RING, cut[c] as Edge);
-    for (let i = 0; i < threads.length; i++) this.#thread(p, n, v++, threads[i] as Thread, state.frayed);
+    for (let i = 0; i < loose.length; i++) this.#open(p, n, v++, loose[i] as Loose, state.frayed);
     geometry.setDrawRange(0, state.frayed > 0 ? Infinity : clean);
     position.needsUpdate = normal.needsUpdate = true;
   }
@@ -338,7 +338,7 @@ export class Belt {
     }
   }
 
-  #thread(p: Float32Array, n: Int8Array, v: number, { where, deep, side, off, rank }: Thread, frayed: number): void {
+  #open(p: Float32Array, n: Int8Array, v: number, { where, out, deep, looks, off, rank }: Loose, frayed: number): void {
     const grown = smooth(rank - 0.12, rank + 0.12, frayed);
     const { rings } = this.#strap;
     const s = wrap(where + (off[0] * grown) / this.#length) * rings;
@@ -348,8 +348,8 @@ export class Belt {
     for (let i = 0; i < 3; i++) {
       const outward = this.#rings[o + 3 + i] as number;
       const across = this.#rings[o + 6 + i] as number;
-      p[v * 3 + i] = mix(this.#rings[o + i] as number, this.#rings[b + i] as number, s - Math.floor(s)) + outward * (0.0005 + off[1] * grown) + across * (deep + off[2] * grown);
-      n[v * 4 + i] = Math.round((outward * 0.65 + across * side * 0.75) * 127);
+      p[v * 3 + i] = mix(this.#rings[o + i] as number, this.#rings[b + i] as number, s - Math.floor(s)) + outward * (out + off[1] * grown) + across * (deep + off[2] * grown);
+      n[v * 4 + i] = Math.round((outward * looks[0] + across * looks[1]) * 127);
     }
   }
 

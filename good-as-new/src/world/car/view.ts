@@ -64,7 +64,7 @@ export async function loadCar(models: Models, name: string): Promise<CarModels> 
 /** Nobody can see these as long as what covers them is on. The edge of a gasket or the foot of a plug one can. */
 const INSIDE: ReadonlySet<string> = new Set(['tappet', 'valve', 'thermostat', 'rotor', 'points', 'air_filter']);
 /** Triangles a car may have in the picture. */
-const MOST: Readonly<Record<QualityName, number>> = { low: 55_000, medium: 80_000, high: 98_000 };
+const MOST: Readonly<Record<QualityName, number>> = { low: 55_000, medium: 90_000, high: 140_000 };
 /** They stay behind when the body goes down on its springs. */
 const UNSPRUNG: ReadonlySet<string> = new Set(['wheel', 'disc', 'drum', 'caliper', 'pads', 'shoes', 'cylinder', 'bearing', 'track_rod', 'ball_joint']);
 
@@ -446,6 +446,12 @@ export class CarView {
     this.#gauges.say(what, much);
   }
 
+  /** Shows a part with that face, whatever its numbers say. Null gives it back to them. For pages without a game. */
+  face(slot: SlotId, name: string | null): void {
+    if (name === null) this.#made.forced.delete(slot);
+    else this.#made.forced.set(slot, name);
+  }
+
   /** Somebody leans on the wing or gets in. `key` says who, `null` lets go. */
   load(key: string, load: Load | null): void {
     this.#springs.load(key, load);
@@ -538,9 +544,10 @@ export class CarView {
   }
 
   /** Scale grows where water has dried. The first drop already leaves its hem, so it starts fast. */
-  #dry({ grime }: CarState): void {
+  #dry(car: CarState): void {
+    const { grime } = car;
     for (const one of this.#made.dried) {
-      const much = this.#dress.soils ? Math.round(24 * (grime[one.region]?.crust ?? 0) ** 0.28) / 24 : 0;
+      const much = this.#dress.soils ? Math.round(24 * ((grime[one.region]?.crust ?? 0) * one.share(car)) ** 0.28) / 24 : 0;
       if (much === one.now) continue;
       one.now = much;
       one.growth.show(much);
@@ -586,18 +593,22 @@ export class CarView {
   /** Decides for every piece whether it is drawn, and whether it is still on the car. */
   #show(car: CarState): void {
     this.#shownStale = false;
+    const stained = new Set<Part>();
     for (const { home, fitted, spec: { kind } } of this.#rig.allParts) if (!home.left) home.node.visible = fitted || kind === 'clamp';
     for (const one of this.#made.drawn) {
       const { piece, batch, node, part, behind, bolt, seat: from, when } = one;
       one.fits = when === null || when(car);
       let shown = shownUnder(node) && one.fits;
       if (part !== null && this.#covered(part)) shown = false;
-      if (behind !== null && behind.fitted && !behind.home.left) shown = false;
+      if (behind !== null && behind.fitted && !behind.home.left && part?.home.left !== true) shown = false;
       if (bolt !== null && !this.#boltShown(bolt)) shown = false;
       if (bolt !== null) piece.whole = outBy(bolt) > 0.02;
       if (from !== null) shown &&= from.home.left || from.missing || (outBy(from) > 0.05 && from.spec.head === 'nut');
+      if (part !== null && shown && piece.name.endsWith('_stain')) stained.add(part);
       batch.show(piece, shown, !this.#onCar(node));
     }
+    // A stain is a hair above the finest skin. A simpler one would come through it.
+    for (const { piece, part, bolt } of this.#made.drawn) if (part !== null && bolt === null) piece.whole = stained.has(part);
     if (this.#belt !== null) {
       const { belt, part } = this.#belt;
       belt.loose = part.home.left;

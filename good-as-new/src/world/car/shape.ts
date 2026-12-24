@@ -3,8 +3,8 @@
  * rubber that has gone, a battery that bulges. Only the corners of one part are moved, and only when
  * something about it has changed.
  */
-import { Vector3 } from 'three';
-import type { BufferAttribute, BufferGeometry } from 'three';
+import { Matrix4, Vector3 } from 'three';
+import type { Box3, BufferAttribute, BufferGeometry } from 'three';
 import { colourIndex, craftIndex } from '../render/vertex.ts';
 import type { CraftName } from '../render/vertex.ts';
 import type { Batch, Piece } from './batch.ts';
@@ -169,6 +169,7 @@ export class Gash {
   readonly #shape: Shape;
   readonly #tube: Tube;
   readonly #up: Vector3;
+  #open = -1;
 
   constructor(batch: Batch, piece: Piece, tube: Tube, up: Vector3) {
     this.#shape = new Shape(batch, piece);
@@ -176,7 +177,10 @@ export class Gash {
     this.#up = up;
   }
 
-  show(open: number): void {
+  show(much: number): void {
+    const open = Math.round(much * 100) / 100;
+    if (open === this.#open) return;
+    this.#open = open;
     const corners = open > 0 ? splitShape(this.#tube, this.#up, open) : [];
     this.#shape.form(open, (at, i) => {
       const to = corners[i];
@@ -242,21 +246,31 @@ export class Ring {
   }
 }
 
-/** A box whose sides come out: a battery that has been boiled once too often. */
+/** A box whose sides come out: a battery that has been boiled once too often. What is printed on it, and what has
+ * cracked or run down it, goes along: `place` leads from the space of such a piece into that of the box. */
 export class Bulge {
   readonly #shape: Shape;
+  readonly #box: Box3;
+  readonly #place: Matrix4;
+  readonly #back: Matrix4;
 
-  constructor(batch: Batch, piece: Piece) {
+  constructor(batch: Batch, piece: Piece, box: Box3, place = new Matrix4()) {
     this.#shape = new Shape(batch, piece);
+    this.#box = box;
+    this.#place = place;
+    this.#back = place.clone().invert();
   }
 
-  show(much: number, { low, high }: { low: Vector3; high: Vector3 }): void {
+  show(much: number): void {
+    const { min: low, max: high } = this.#box;
     this.#shape.form(much, (at) => {
+      at.applyMatrix4(this.#place);
       const y = (at.y - low.y) / (high.y - low.y);
       const [x, z] = [(2 * at.x - low.x - high.x) / (high.x - low.x), (2 * at.z - low.z - high.z) / (high.z - low.z)];
       const belly = Math.sin(Math.PI * smooth(-0.05, 1.05, y)) * 0.009 * much;
       if (Math.abs(z) > 0.9) at.z += Math.sign(z) * belly * (1 - x * x);
       if (Math.abs(x) > 0.9) at.x += Math.sign(x) * belly * (1 - z * z);
+      at.applyMatrix4(this.#back);
     });
   }
 }

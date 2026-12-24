@@ -3,8 +3,9 @@
  * and go, and none of them says where its hoses run; but whoever wants one to swell, to sag or to
  * bend between two things that move has to know.
  */
-import { Vector3 } from 'three';
+import { Ray, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
+import { craftIndex } from '../render/vertex.ts';
 
 /** Metres: parts of a mesh that lie this close belong together, even if no triangle joins them. */
 const TOUCHES = 0.006;
@@ -15,10 +16,15 @@ export class Tube {
   readonly length: number;
   /** Radius in the middle. */
   readonly radius: number;
+  /** What it was measured from, or the rounder one that is drawn. */
+  #mesh: BufferGeometry | null;
+  /** Its triangles, three corners each, round the place that `skin` was asked about last. */
+  #round: { readonly at: Vector3; readonly corners: readonly Vector3[] } | null = null;
 
-  constructor(line: readonly Vector3[], radius: number) {
+  constructor(line: readonly Vector3[], radius: number, mesh: BufferGeometry | null = null) {
     this.line = line;
     this.radius = radius;
+    this.#mesh = mesh;
     this.length = line.slice(1).reduce((sum, p, i) => sum + p.distanceTo(line[i] as Vector3), 0);
   }
 
@@ -43,7 +49,7 @@ export class Tube {
       thick = Math.max(0.012, rough.#across(points) * 1.1);
       line = middles(points, points.map((p) => rough.along(p)), Math.min(26, Math.max(6, Math.ceil(rough.length / thick))));
     }
-    return new Tube(line, new Tube(line, 0).#across(points));
+    return new Tube(line, new Tube(line, 0).#across(points), geometry);
   }
 
   /** Radius in the middle, going by what lies round the line. */
@@ -60,6 +66,46 @@ export class Tube {
     const out = end.clone().sub(next).normalize();
     const over = Math.max(0, p.clone().sub(end).dot(out)) / this.length;
     return t <= 0 ? -over : 1 + over;
+  }
+
+  /** It is drawn with another mesh, whose skin lies a little further out. */
+  wears(mesh: BufferGeometry): void {
+    this.#mesh = mesh;
+    this.#round = null;
+  }
+
+  /**
+   * How far the skin really is from a point of the line, going `out`. The line cuts corners, most of
+   * all in a hairpin, so whatever is to lie on the rubber has to ask here, or it lies in it.
+   */
+  skin(on: Vector3, out: Vector3): number {
+    const { radius } = this;
+    if (this.#round === null || this.#round.at.distanceTo(on) > 3 * radius) this.#round = { at: on.clone(), corners: this.#near(on, 6 * radius) };
+    const { corners } = this.#round;
+    // From outside inwards: whatever comes first is what one sees.
+    const from = 2 * radius;
+    ray.origin.copy(on).addScaledVector(out, from);
+    ray.direction.copy(out).negate();
+    let first = Infinity;
+    for (let i = 0; i < corners.length; i += 3) {
+      if (ray.intersectTriangle(corners[i] as Vector3, corners[i + 1] as Vector3, corners[i + 2] as Vector3, true, hit) !== null) first = Math.min(first, hit.distanceTo(ray.origin));
+    }
+    return first < from ? from - first : radius;
+  }
+
+  /** Triangles with a corner that lies this close. Crust doesn't count: it comes and goes. */
+  #near(at: Vector3, far: number): Vector3[] {
+    const [index, position, mat] = [this.#mesh?.index, this.#mesh?.getAttribute('position'), this.#mesh?.getAttribute('mat')];
+    const found: Vector3[] = [];
+    if (index === undefined || index === null || position === undefined) return found;
+    const crust = craftIndex('plaster');
+    for (let i = 0; i < index.count; i += 3) {
+      const three = [0, 1, 2].map((k) => index.getX(i + k));
+      if (mat?.getX(three[0] as number) === crust) continue;
+      const corners = three.map((k) => new Vector3().fromBufferAttribute(position, k));
+      if (corners.some((p) => p.distanceTo(at) < far)) found.push(...corners);
+    }
+    return found;
   }
 
   /** Where along the line a point is, 0 to 1, how far from it, and the point of the line next to it. */
@@ -119,6 +165,8 @@ export class Tube {
     return { t, outside };
   }
 }
+
+const [ray, hit] = [new Ray(), new Vector3()];
 
 /** Cuts a cloud of points into slices by a number each has, and joins the middles of those. */
 function middles(points: readonly Vector3[], along: readonly number[], count: number): Vector3[] {

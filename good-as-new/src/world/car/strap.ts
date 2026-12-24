@@ -9,7 +9,10 @@ import { chance } from './sums.ts';
 
 /** Metres from ring to ring. On a small pulley of a car, 12 degrees. */
 const APART = 0.007;
-const THREADS = 26;
+/** Where its edge has come apart threads stand off it in tufts, so many together. */
+const [TUFTS, IN_TUFT] = [17, 7];
+/** Splits across its inside, where it bends, and up one flank. */
+const SPLITS = 34;
 /** Corners of the model this close together are the same corner of the cut. */
 const SAME = 0.0008;
 
@@ -23,13 +26,15 @@ export interface Edge {
   mask: number[];
 }
 
-/** A thread at the edge that nobody sees until it comes loose. One of its six corners each. */
-export interface Thread {
+/** A thread at the edge that nobody sees until it comes loose, or a split that is shut until then. One of its six corners each. */
+export interface Loose {
   /** How far round the belt, 0 to 1. */
   where: number;
+  out: number;
   deep: number;
-  side: number;
-  /** What it stands off once it is loose: along, outward, deep. */
+  /** Outward and deep. */
+  looks: [number, number];
+  /** Where it goes from there as it opens: along, outward, deep. */
   off: [number, number, number];
   /** How frayed the belt has to be. */
   rank: number;
@@ -40,8 +45,8 @@ export interface Strap {
   /** Rings all round, and corners of each. One more ring than that lies on the first, for the pattern. */
   rings: number;
   cut: readonly Edge[];
-  threads: readonly Thread[];
-  /** Corners to draw without its threads. */
+  loose: readonly Loose[];
+  /** Corners to draw while nothing is. */
   clean: number;
 }
 
@@ -51,8 +56,9 @@ export type Out = (x: number, y: number) => { away: number; x: number; y: number
 export function strapOf(from: BufferGeometry, out: Out, length: number): Strap {
   const { cut, sides } = cutOf(from, out);
   const rings = Math.ceil(length / APART);
-  const threads = threadsOf(cut, length);
-  const [round, all] = [(rings + 1) * cut.length, (rings + 1) * cut.length + threads.length];
+  const [threads, splits] = [threadsOf(cut, length), splitsOf(cut, length)];
+  const loose = [...threads, ...splits];
+  const [round, all] = [(rings + 1) * cut.length, (rings + 1) * cut.length + loose.length];
   const uv = new Float32Array(all * 2);
   const mat = new Uint8Array(all * 4);
   const mask = new Uint8Array(all * 4);
@@ -72,10 +78,11 @@ export function strapOf(from: BufferGeometry, out: Out, length: number): Strap {
   }
   const clean = index.length;
   for (let v = round; v < all; v += 6) {
+    const split = v >= round + threads.length;
     const pale = colourIndex(chance('pale', (v - round) / 6) < 0.6 ? 'wool_cream' : 'wool_grey');
     for (let c = 0; c < 6; c++) {
-      mat.set([craftIndex('rope'), pale, 110, 0], (v + c) * 4);
-      mask.set([210, 0, 60, 0], (v + c) * 4);
+      mat.set(split ? [craftIndex('felt'), colourIndex('soot'), 60, 0] : [craftIndex('rope'), pale, 110, 0], (v + c) * 4);
+      mask.set(split ? [40, 0, 0, 0] : [210, 0, 60, 0], (v + c) * 4);
     }
     // From both sides: a thread has no back.
     for (const a of [v, v + 2]) index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2, a, a + 2, a + 1, a + 1, a + 2, a + 3);
@@ -87,7 +94,7 @@ export function strapOf(from: BufferGeometry, out: Out, length: number): Strap {
   geometry.setAttribute('mat', new BufferAttribute(mat, 4));
   geometry.setAttribute('mask', new BufferAttribute(mask, 4, true));
   geometry.setIndex(new BufferAttribute(new Uint16Array(index), 1));
-  return { geometry, rings, cut, threads, clean };
+  return { geometry, rings, cut, loose, clean };
 }
 
 /** The belt cut through, and which corners of the cut have a side between them. */
@@ -128,20 +135,48 @@ function cutOf(from: BufferGeometry, out: Out): { cut: Edge[]; sides: [number, n
   return { cut: used.map((one) => found[one] as Edge), sides: sides.map(([a, b]) => [used.indexOf(a), used.indexOf(b)]) };
 }
 
-function threadsOf(cut: readonly Edge[], length: number): Thread[] {
+function threadsOf(cut: readonly Edge[], length: number): Loose[] {
   const depths = cut.map(({ deep }) => deep);
   const [half, middle] = [(Math.max(...depths) - Math.min(...depths)) / 2, (Math.max(...depths) + Math.min(...depths)) / 2];
-  return Array.from({ length: THREADS }, (_, k) => {
-    const [where, side, long, back] = [chance('thread', k), chance('side', k) < 0.62 ? -1 : 1, 0.006 + 0.02 * chance('long', k) ** 2, chance('back', k)];
-    return [0, 0, 1, 1, 2, 2].map((j, c): Thread => {
+  return Array.from({ length: TUFTS * IN_TUFT }, (_, k) => {
+    const tuft = Math.floor(k / IN_TUFT);
+    const side = chance('side', tuft) < 0.66 ? -1 : 1;
+    const where = (tuft + 0.7 * chance('tuft', tuft)) / TUFTS + ((chance('thread', k) - 0.5) * 0.012) / length;
+    // Long ones and stumps, all combed one way by the wind of the run, each with a mind of its own.
+    const [long, back, up] = [0.004 + 0.017 * chance('long', k) ** 1.6 * (0.5 + 0.8 * chance('size', tuft)), 0.2 + 0.9 * chance('back', k), chance('out', k) - 0.25];
+    return [0, 0, 1, 1, 2, 2].map((j, c): Loose => {
       const t = (j / 2) * long;
       return {
-        where: where + ((c % 2) * 0.0011) / length,
+        where: where + ((c % 2) * (0.0011 - 0.0003 * j)) / length,
+        out: 0.0005,
         deep: middle + side * half * 0.96,
-        side,
-        off: [-t * (0.4 + back), t * (0.35 + 0.5 * chance('out', k)) - t * (j / 2) * 0.3, side * (0.0006 + t * 0.55)],
-        rank: 0.12 + 0.85 * chance('rank', k),
+        looks: [0.65, side * 0.75],
+        off: [-t * back, t * up * (1 - 0.4 * j), side * (0.0004 + t * (0.75 - 0.15 * j))],
+        rank: 0.12 + 0.62 * chance('rank', tuft) + 0.2 * chance('rank of one', k),
       };
     });
+  }).flat();
+}
+
+/** Each from half way up a flank down over its edge and across the belly, wider where it bends most. */
+function splitsOf(cut: readonly Edge[], length: number): Loose[] {
+  const inside = Math.min(...cut.map(({ out }) => out));
+  const flank = (side: number, inner: boolean): Edge => cut.filter(({ deep, out }) => Math.sign(deep) === side && (Math.abs(out - inside) < SAME) === inner)
+    .reduce((one, other) => (Math.abs(other.deep) > Math.abs(one.deep) ? other : one));
+  return Array.from({ length: SPLITS }, (_, k) => {
+    const side = chance('split side', k) < 0.7 ? -1 : 1;
+    const [low, far, high] = [flank(side, true), flank(-side, true), flank(side, false)];
+    const up = 0.25 + 0.5 * chance('split up', k);
+    const where = (k + 0.8 * chance('split', k)) / SPLITS;
+    const [wide, slant] = [0.0007 + 0.0011 * chance('split wide', k), (chance('slant', k) - 0.5) * 0.004];
+    const reach = 0.3 + 0.7 * chance('split far', k);
+    const line: { out: number; deep: number; looks: [number, number]; wide: number }[] = [
+      { out: low.out + (high.out - low.out) * up, deep: low.deep + (high.deep - low.deep) * up + side * 0.0002, looks: [-0.35, side * 0.93], wide: 0.15 },
+      { out: low.out - 0.0002, deep: low.deep + side * 0.0001, looks: [-0.7, side * 0.7], wide: 1 },
+      { out: low.out - 0.0002, deep: low.deep + (far.deep - low.deep) * reach, looks: [-1, 0], wide: reach > 0.9 ? 0.7 : 0.2 },
+    ];
+    return line.flatMap((one, j) => [-1, 1].map((edge): Loose => ({
+      where: where + (slant * j) / length, out: one.out, deep: one.deep, looks: one.looks, off: [(edge * wide * one.wide) / 2, 0, 0], rank: 0.08 + 0.75 * chance('split rank', k),
+    })));
   }).flat();
 }

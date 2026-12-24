@@ -43,7 +43,7 @@ export const kinds: Record<string, KindSpec> = {
   rotor: { name: 'rotor arm', shows: { wear: 'burnt', damage: 'cracked' }, life: 50_000 },
   points: { name: 'contact points', shows: { wear: 'burnt', dirt: 'greasy' }, life: 18_000, adjust: mm(0.4, 1), files: 0.5 },
   coil: { name: 'ignition coil', shows: { dirt: 'greasy' }, life: 160_000 },
-  lead: { name: 'plug lead', shows: { wear: 'perished' }, life: 70_000, bends: true },
+  lead: { name: 'plug lead', shows: { wear: 'perished', damage: 'cracked' }, life: 70_000, bends: true },
   plug: {
     name: 'spark plug', shows: { wear: 'worn', damage: 'cracked', dirt: 'sooty' }, life: 25_000,
     adjust: { right: 0.7, low: 0.2, high: 1.6, unit: 'mm' }, bench: true,

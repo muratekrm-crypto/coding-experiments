@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from . import checks, style
-from .finish import Baked, bake_points, blockers, openness, shade, wear
+from .finish import Baked, bake_points, blockers, openness, shade, stained, wear
 from .ops import simplify, tree
 from .packfile import VERSION, Writer
 from .shape import Shape, aiming, direction, rotation, vec
@@ -21,6 +21,7 @@ class Node:
         self.turn, self.at, self.shape = turn, vec(at), shape
         self.props, self.draw, self.skin = {}, 'set', None
         self.shares, self.touch, self.allow, self.same_as = (), 1.0, (), None
+        self.casts, self.over = True, None
         self.baked: Baked | None = None
 
     def add(self, name: str, shape: Shape | None = None, **options) -> 'Node':
@@ -60,13 +61,15 @@ class Pack:
         draw            'set', or 'glass', 'liquid', 'decal'
         lods            shares of triangles for simplified copies, such as (0.4, 0.12)
         touch           how much neighbours shade it, 0..1; less for parts that come off
+        casts           whether it shades others: not if it is only there now and then
+        over            a node whose skin this is once more, to be stained: it takes its shade and wear from there
         allow           checks this node may fail, such as ('floating',)
         anything else   goes along as a property the game can read
         """
         return self._add(name, shape, options.pop('parent', None), None, **options)
 
     def _add(self, name, shape, parent, frame, *, at=(0, 0, 0), turn=(0, 0, 0), aim=None, up=None, pivot=None,
-             skin=None, draw='set', lods=(), touch=None, allow=(), **props) -> Node:
+             skin=None, draw='set', lods=(), touch=None, casts=True, over=None, allow=(), **props) -> Node:
         if isinstance(parent, str):
             parent = self.find(parent)
         m, at = rotation(*turn), vec(at)
@@ -86,6 +89,7 @@ class Pack:
         node.props, node.draw, node.shares, node.allow = _plain(props), draw, tuple(lods), tuple(allow)
         # Bolts and slots are taken off in the game; the shade of a neighbour must not stay on them.
         node.touch = touch if touch is not None else 0.5 if name.startswith(('slot:', 'bolt:')) else 1.0
+        node.casts, node.over = casts, over
         if skin is not None:
             if shape.weights is None:
                 skin.bind(shape)
@@ -190,7 +194,7 @@ class Pack:
         drawn = self.meshes
         for node in drawn:
             node.baked = bake_points(node.shape)
-        solid = [(n.place(n.baked.position), n.baked.index) for n in drawn if n.draw == 'set']
+        solid = [(n.place(n.baked.position), n.baked.index) for n in drawn if n.draw == 'set' and n.casts]
         for node in self.nodes:  # copies of a mesh cast shade too
             if node.same_as is not None and node.draw == 'set':
                 solid.append((node.place(node.same_as.baked.position), node.same_as.baked.index))
@@ -201,6 +205,9 @@ class Pack:
         for i, node in enumerate(drawn):
             b = node.baked
             p, n = node.place(b.position), b.normal @ node.turn.T
+            if node.over is not None:
+                b.mask = stained(node, p, n)
+                continue
             seen = np.ones(len(p))
             if node.draw == 'set':
                 own = blockers([(p, b.index)]) if node.touch < 1 else None

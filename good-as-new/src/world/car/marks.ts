@@ -4,7 +4,7 @@
  * its own in the batch, hidden until its time comes.
  */
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
-import { colourIndex, craftIndex } from '../render/vertex.ts';
+import { colourIndex, craftIndex, STAYS_CLEAN } from '../render/vertex.ts';
 import type { ColourName, CraftName } from '../render/vertex.ts';
 import { only } from './coarse.ts';
 import { chance, smooth, wander } from './sums.ts';
@@ -20,11 +20,11 @@ class Clay {
   readonly #mask: number[] = [];
   readonly #index: number[] = [];
 
-  point(at: Vector3, normal: Vector3, [craft, colour, shine = 128]: readonly [CraftName, ColourName, number?], open = 1): number {
+  point(at: Vector3, normal: Vector3, [craft, colour, shine = 128]: readonly [CraftName, ColourName, number?], open = 1, flags = 0): number {
     this.#position.push(at.x, at.y, at.z);
     this.#normal.push(...normal.toArray().map((c) => Math.round(c * 127)), 0);
     this.#uv.push(at.x + at.y * 0.3, at.z + at.y * 0.7);
-    this.#mat.push(craftIndex(craft), colourIndex(colour), shine, 0);
+    this.#mat.push(craftIndex(craft), colourIndex(colour), shine, flags);
     this.#mask.push(Math.round(open * 255), 0, 0, 0);
     return this.#position.length / 3 - 1;
   }
@@ -78,14 +78,18 @@ export function split(tube: Tube, up: Vector3, burnt?: number): BufferGeometry {
       const edge = k === 2 || k === 4;
       const skin: ColourName = burnt === undefined ? 'hose' : k === 1 || k === 5 ? 'grey_warm' : 'grey_dark';
       const rim: ColourName = burnt === undefined ? 'grey_warm' : 'chalk';
-      clay.point(at, normal, dark ? ['rubber', 'black', 60] : edge ? ['rubber', rim, 90] : ['rubber', skin], dark ? 0.02 : edge ? 0.55 : 0.9);
+      // The sun shines into a gash as well, and dust must not lie on the dark in it.
+      if (dark) clay.point(at, normal, ['plaster', 'soot', 26], 0.02, STAYS_CLEAN);
+      else clay.point(at, normal, edge ? ['rubber', rim, 90] : ['rubber', skin], edge ? 0.55 : 0.9);
     }
   }
   const n = ACROSS.length;
   for (let i = 0; i + 1 < ALONG; i++) {
     for (let k = 0; k + 1 < n; k++) {
       const a = i * n + k;
-      clay.face(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+      // The last corner of a triangle says what it is made of: on both sides of the dark that is the dark.
+      if (k === 2) clay.face(a + n, a, a + 1, a + n, a + 1, a + n + 1);
+      else clay.face(a, a + 1, a + n, a + 1, a + n + 1, a + n);
     }
   }
   return clay.done();
@@ -110,7 +114,7 @@ function splitPoint(tube: Tube, up: Vector3, i: number, x: number, open: number,
   const angle = (lies + tube.radius * 0.07 * Math.sin(i * 1.7)) / tube.radius;
   normal.copy(o).multiplyScalar(Math.cos(angle)).addScaledVector(around, Math.sin(angle));
   const lip = Math.abs(x) > 1.5 ? 0.0001 : Math.abs(x) > 1 ? 0.0011 * (0.3 + open) : Math.abs(x) > 0.5 ? 0.0009 : 0.0003;
-  return { at: point.clone().addScaledVector(normal, tube.radius + lip * Math.sqrt(Math.max(0, 1 - s * s)) + 0.0002), normal: normal.clone() };
+  return { at: point.clone().addScaledVector(normal, tube.skin(point, normal) + lip * Math.sqrt(Math.max(0, 1 - s * s)) + 0.0002), normal: normal.clone() };
 }
 
 /** All corners of a split that gapes `open` far, one after the other, for a mesh made by `split`. */
@@ -226,42 +230,44 @@ export function fur(geometry: BufferGeometry, name: string, heart: Vector3, reac
 }
 
 /**
- * What water leaves where it dries: thin pale scales on the skin of a part, thickest under `heart`
- * and further down, because it runs. `hidden` metres round the heart lie under the leaking thing
- * itself. A mesh with long triangles can't show a hem in its corners.
+ * What water leaves where it dries: thin pale scales on the skin of a part, big and close together
+ * at `heart`, smaller and rarer away from it, and furthest down in a run that gets narrower. `hidden`
+ * metres round the heart lie under the leaking thing itself. A mesh with long triangles can't show a
+ * hem in its corners. `big` times the size, on what is looked at from further off.
  */
-export function scale(geometry: BufferGeometry, name: string, heart: Vector3, down: Vector3, { reach, hidden, count }: { reach: number; hidden: number; count: number }): Fur {
+export function scale(geometry: BufferGeometry, name: string, heart: Vector3, down: Vector3, { reach, hidden, count, big = 1 }: { reach: number; hidden: number; count: number; big?: number }): Fur {
   const position = geometry.getAttribute('position');
   const index = geometry.index as BufferAttribute;
   const [a, b, c, p, q, n] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   const pull = (at: Vector3): number => {
     q.subVectors(at, heart);
     const below = q.dot(down);
-    if (p.copy(q).addScaledVector(down, -below).length() < hidden) return 0;
-    if (below > 0) q.addScaledVector(down, -0.55 * below);
-    return smooth(reach, hidden, q.length());
+    const beside = p.copy(q).addScaledVector(down, -below).length();
+    if (beside < hidden) return 0;
+    const far = below > 0 ? Math.hypot(beside * (1 + 1.2 * Math.min(1, below / reach)), 0.42 * below) : Math.hypot(beside, 1.5 * below);
+    return smooth(reach, hidden, far);
   };
   const corners = (k: number) => {
     a.fromBufferAttribute(position, index.getX(k));
     b.fromBufferAttribute(position, index.getX(k + 1));
     c.fromBufferAttribute(position, index.getX(k + 2));
   };
-  // Places all over the skin, as many to every bit of it; the likelier ones come first.
-  const places: { at: Vector3; out: Vector3; rank: number }[] = [];
+  // Places all over the skin, as many to every bit of it. Those that are drawn first are likelier to lie near the heart.
+  const places: { at: Vector3; out: Vector3; near: number; rank: number }[] = [];
   for (let k = 0; k < index.count; k += 3) {
     corners(k);
     n.crossVectors(q.subVectors(b, a), p.subVectors(c, a));
     const area = n.length() / 2;
     // Nothing dries on the underside, it drips off.
     if (area < 1e-9 || n.normalize().dot(down) > 0.55) continue;
-    const many = area / 0.000005;
+    const many = area / 0.0000012;
     for (let i = 0; i < many; i++) {
       if (i + 1 > many && chance(name, k * 7 + i) > many - i) break;
       let [u, v] = [chance(name, k * 131 + i * 2), chance(name, k * 131 + i * 2 + 1)];
       if (u + v > 1) [u, v] = [1 - u, 1 - v];
       const at = a.clone().multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v);
       const near = pull(at) * (0.62 + 0.38 * wander(at.x * 140, at.y * 140, at.z * 140));
-      if (near > 0.08) places.push({ at, out: n.clone(), rank: 1 - near });
+      if (near > 0.08) places.push({ at, out: n.clone(), near, rank: -Math.log(1 - chance(`${name} rank`, k * 131 + i)) / near ** 3 });
     }
   }
   places.sort((one, other) => one.rank - other.rank);
@@ -269,23 +275,30 @@ export function scale(geometry: BufferGeometry, name: string, heart: Vector3, do
   const [roots, ranks]: [number[], number[]] = [[], []];
   const [side, across] = [new Vector3(), new Vector3()];
   const ring = 5;
-  places.slice(0, count).forEach(({ at, out }, k) => {
-    const size = 0.0009 + 0.0024 * chance(name, k + 500) ** 2;
+  // Side by side and hardly on top of each other, or they'd run together to one smooth plate.
+  const laid: { at: Vector3; out: Vector3; size: number }[] = [];
+  for (const [i, { at, out, near }] of places.entries()) {
+    if (laid.length === count) break;
+    const size = big * (0.0004 + 0.0026 * chance(`${name} size ${i}`) ** 4) * (0.35 + 0.75 * near);
+    if (laid.every((one) => one.at.distanceTo(at) > 0.55 * (one.size + size))) laid.push({ at, out, size });
+  }
+  laid.forEach(({ at, out, size }, k) => {
+    const near = pull(at);
     side.set(out.y, out.z, out.x).cross(out).normalize();
     across.crossVectors(out, side);
-    const tone = chance(name, k + 700);
-    const colour: ColourName = tone < 0.55 ? 'chalk' : tone < 0.7 ? 'white' : 'plaster_green';
-    const top = clay.point(p.copy(at).addScaledVector(out, 0.0002 + size * 0.16), out, ['plaster', colour, 100]);
+    const tone = chance(`${name} tone ${k}`);
+    const colour: ColourName = tone < 0.62 ? 'chalk' : tone < 1 - 0.24 * near ? 'white' : 'plaster_green';
+    const top = clay.point(p.copy(at).addScaledVector(out, 0.0002 + size * 0.24), out, ['plaster', colour, 100]);
     for (let r = 0; r < ring; r++) {
       const angle = (r / ring) * 2 * Math.PI;
       const wide = size * (0.7 + 0.6 * chance(name, k * 17 + r));
       q.copy(side).multiplyScalar(Math.cos(angle)).addScaledVector(across, Math.sin(angle));
-      clay.point(p.copy(at).addScaledVector(q, wide).addScaledVector(out, -0.0002), q.multiplyScalar(0.35).add(out).normalize(), ['plaster', colour, 100], 0.8);
+      clay.point(p.copy(at).addScaledVector(q, wide).addScaledVector(out, -0.0002), q.multiplyScalar(0.5).add(out).normalize(), ['plaster', colour, 100], 0.8);
       clay.face(top, top + 1 + r, top + 1 + ((r + 1) % ring));
     }
     for (let v = 0; v <= ring; v++) {
       roots.push(at.x, at.y, at.z);
-      ranks.push(0.02 + 0.8 * (k / count));
+      ranks.push(0.02 + 0.8 * (k / laid.length));
     }
   });
   return { geometry: clay.done(), roots: new Float32Array(roots), ranks: new Float32Array(ranks) };

@@ -6,6 +6,8 @@ breaks a pack that is already built.
 import re
 from pathlib import Path
 
+import numpy as np
+
 STYLE_MD = Path(__file__).resolve().parents[2] / 'docs' / 'style.md'
 
 GLOW, CLEAN, STROKES = 1, 2, 4
@@ -67,6 +69,34 @@ def surface(material: str, colour: str, shine: float = 0.0, flags: int = 0) -> i
         _index[key] = len(surfaces)
         surfaces.append(key)
     return _index[key]
+
+
+# Surfaces that go over into others from point to point, by the point mask `hue`: 0 the first, 1 the last.
+soaked: dict[int, tuple[int, ...]] = {}
+_soaked: dict[tuple[int, ...], int] = {}
+
+
+def soaking(*steps: int) -> int:
+    """A number for faces that go over from one surface into another. The card draws the way from one
+    corner's colour to the next one's, but it knows only one craft for a triangle."""
+    if len({(surfaces[one][0], surfaces[one][3]) for one in steps}) > 1:
+        raise ValueError(f'only colour and shine can change from point to point, not {[surfaces[one] for one in steps]}')
+    if steps not in _soaked:
+        _soaked[steps] = len(surfaces)
+        soaked[len(surfaces)] = steps
+        surfaces.append(surfaces[steps[0]])
+    return _soaked[steps]
+
+
+def halfway(one: str, other: str) -> str:
+    """The colour of the palette that lies nearest to the middle between two."""
+    def look(name: str) -> np.ndarray:                                     # a tint that belongs to neither is worse than a wrong lightness
+        r, g, b = np.sqrt(linear(name))
+        return np.array([(r + g + b) / 3, (r - b) * 1.5, (g - (r + b) / 2) * 3])
+    a, b = look(one), look(other)
+    middle, far = (a + b) / 2, np.linalg.norm(a - b)
+    near = min(PALETTE, key=lambda name: np.linalg.norm(look(name) - middle))
+    return near if np.linalg.norm(look(near) - middle) < far * 0.3 else other
 
 
 def linear(colour: str, slots: dict[str, str] | None = None) -> tuple[float, float, float]:
