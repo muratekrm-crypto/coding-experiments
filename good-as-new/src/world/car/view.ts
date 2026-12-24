@@ -25,7 +25,7 @@ import type { Eye } from './batch.ts';
 import { simplifying } from './coarse.ts';
 import { Curtains } from './curtains.ts';
 import { Belt } from './belt.ts';
-import type { BeltState, Pulley } from './belt.ts';
+import type { BeltState, Pulley, Standing } from './belt.ts';
 import { Dress } from './dress.ts';
 import { Gauges } from './gauges.ts';
 import { Gives } from './gives.ts';
@@ -118,7 +118,7 @@ export class CarView {
   readonly #gives: Gives;
   readonly #drive: Drive & { push: Float64Array };
   /** Each pulley of the belt with what it sits on. */
-  readonly #pulleys: { pulley: Pulley; node: Object3D }[];
+  readonly #pulleys: { pulley: Standing; node: Object3D }[];
   readonly #mounts: readonly Part[];
   /** What somebody rocks with a hand, −1 to 1. */
   readonly #rocked = new Map<SlotId, number>();
@@ -203,8 +203,9 @@ export class CarView {
     const mesh = this.#models.find((model) => model.has(name))?.meshOf(name);
     const { pulleys } = (part?.home.node.userData ?? {}) as { pulleys?: readonly Pulley[] };
     if (part === undefined || mesh === undefined || mesh === null || pulleys === undefined) return null;
-    const belt = new Belt(mesh.geometry, mesh.material, pulleys);
-    part.home.node.add(belt.mesh);
+    const { node } = part.home;
+    const belt = new Belt(mesh.geometry, mesh.material, pulleys, node.getObjectByName(`grip:${part.id}`)?.position ?? node.position);
+    node.add(belt.mesh);
     return { belt, part, state: { turns: 0, speed: 0, tension: 1, slip: 0, frayed: 0 } };
   }
 
@@ -307,7 +308,7 @@ export class CarView {
   get triangles(): number {
     let sum = 0;
     for (const batch of this.#made.batches) sum += batch.triangles;
-    return sum + (this.#belt?.belt.mesh.visible === true ? (this.#belt.belt.mesh.geometry.index?.count ?? 0) / 3 : 0);
+    return sum + (this.#belt?.belt.triangles ?? 0);
   }
 
   // ---- Near and far -------------------------------------------------------------------------------
@@ -727,7 +728,7 @@ export class CarView {
     const { belt, part, state } = this.#belt;
     const own = car.parts[part.id];
     if (own === undefined || !belt.mesh.visible) return;
-    for (const { pulley, node } of this.#pulleys) this.#centre(pulley, node, part);
+    for (const { pulley, node } of this.#pulleys) this.#groove(pulley, node, part);
     state.turns = turns;
     state.speed = (rpm / 60) * (1 - slip);
     state.tension = tension;
@@ -738,13 +739,20 @@ export class CarView {
     belt.run(state);
   }
 
-  /** The middle of a pulley, in the space of the belt. */
-  #centre(pulley: Pulley, node: Object3D, { home }: Part): void {
+  /** Where the groove of a pulley is and how it leans, in the space of the belt. Every pulley turns round its own Z. */
+  #groove(pulley: Standing, node: Object3D, { home }: Part): void {
     p.copy(node.position);
+    shaft.set(0, 0, 1).applyQuaternion(node.quaternion);
     // Up to the engine, on which the belt hangs, too.
-    for (let one = node.parent; one !== null && one !== home.parent; one = one.parent) p.applyQuaternion(one.quaternion).add(one.position);
+    for (let one = node.parent; one !== null && one !== home.parent; one = one.parent) {
+      p.applyQuaternion(one.quaternion).add(one.position);
+      shaft.applyQuaternion(one.quaternion);
+    }
     pulley.x = p.x - home.at.x;
     pulley.y = p.y - home.at.y;
+    pulley.z = p.z - home.at.z;
+    pulley.leanX = shaft.x / shaft.z;
+    pulley.leanY = shaft.y / shaft.z;
   }
 
   /** Water in the hoses: how much, and how hard it presses. */
@@ -778,7 +786,7 @@ export class CarView {
 
 const eye = {} as { -readonly [K in keyof Eye]: Eye[K] };
 const Y = new Vector3(0, 1, 0);
-const [p, off] = [new Vector3(), new Vector3()];
+const [p, off, shaft] = [new Vector3(), new Vector3(), new Vector3()];
 const [turn, lean] = [new Quaternion(), new Quaternion()];
 
 /** One part of a batch as a mesh of its own. */
