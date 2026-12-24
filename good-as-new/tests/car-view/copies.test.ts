@@ -45,16 +45,33 @@ test('an empty hose hangs and a full one swells in every copy', () => {
   }
 });
 
-test('a fast fan pulls the blades in on every copy, and lets all of them out again', () => {
+test('a fast fan has no blade left in any copy, down to its root, and gets all of them back', () => {
   const { batch, piece, at, corners, materials } = withCopies('fan');
   const spinner = new Spinner(at, new Vector3(0, 0, 1), batch, piece, materials);
-  const widest = () => corners().map((copy) => Math.max(...copy.map(({ x, y }) => Math.hypot(x, y))));
-  const still = widest();
-  spinner.show(3, 25, null, null);
-  const fast = widest();
-  fast.forEach((r, level) => assert.ok(r < 0.5 * (still[level] as number), `copy ${level} still sticks out ${r} m of ${still[level]}`));
-  spinner.show(3, 0.5, null, null);
-  widest().forEach((r, level) => assert.ok(Math.abs(r - (still[level] as number)) < 1e-6));
+  const { veil } = spinner;
+  assert.ok(veil !== null);
+  const [mat, index] = [batch.geometry.getAttribute('mat'), batch.geometry.index as BufferAttribute];
+  const tin = veil.geometry.getAttribute('mat');
+  /** Square metres of the blades' tin that are drawn, copy by copy. */
+  const blades = () => corners().map((copy, level) => {
+    let area = 0;
+    for (let c = 0; c < copy.length; c += 3) {
+      const i = index.getX((piece.spans[level] as { from: number }).from + c);
+      if (mat.getX(i) !== tin.getX(0) || mat.getY(i) !== tin.getY(0)) continue;
+      const [a, b, d] = copy.slice(c, c + 3) as [Vector3, Vector3, Vector3];
+      area += b.clone().sub(a).cross(d.clone().sub(a)).length() / 2;
+    }
+    return area;
+  });
+  const still = blades();
+  for (const area of still) assert.ok(area > 0.02, `only ${area} square metres of blades`);
+  // Whatever speed it comes from: either blades or their veil, never the two through each other.
+  for (const speed of [0, 3, 5, 6, 25, 6, 5, 4, 0.5]) {
+    spinner.show(3, speed, null, null);
+    blades().forEach((area, level) => assert.ok(Math.abs(area - (veil.visible ? 0 : (still[level] as number))) < 1e-9, `copy ${level} shows ${area} square metres at ${speed} turns a second`));
+    if (speed === 25 || speed === 0.5) assert.equal(veil.visible, speed === 25);
+  }
+  assert.ok(Math.max(...corners().flat().map(({ x, y }) => Math.hypot(x, y))) > 0.1);
 });
 
 test('a car whose models bring copies stands and runs like one whose models do not', () => {
