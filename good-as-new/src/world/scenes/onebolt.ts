@@ -71,8 +71,8 @@ const LIDS = [1.2, 24, 40] as const;
 /** So tight a nut has to be for him to call it done. */
 const DONE = 0.6;
 const MORNING: Daylight = DAYLIGHT.morning;
-/** Haze of a metre of air above the yard, nearly twenty times what this morning has elsewhere. */
-const MIST = { value: 0.09 };
+/** Haze of a metre of air above the yard, twice what this morning has elsewhere. */
+const MIST = { value: 0.01 };
 
 export interface SceneKit {
   readonly stage: Stage;
@@ -178,7 +178,7 @@ export class OneBolt {
     const { stage, input, controls, sound, foley } = kit;
     this.#kit = kit;
     this.#set = set;
-    // The yard has the mist for itself, and none of it hangs in the room: the other side of the street isn't done yet.
+    // The yard has the mist for itself, and none of it hangs in the room: the fronts across are simple ones.
     for (const name of ['yard', 'street']) (set.still.get(name)!.material.uniforms as Record<string, { value: unknown }>).uAirDensity = MIST;
     set.light(MORNING);
     this.#lint = new Lint(stage, stage.room.opening as Opening, 90);
@@ -716,8 +716,8 @@ export class OneBolt {
   point(name: string): Vector3 | null {
     if (name === 'key' || name === 'lights') return this.#cab.point(name);
     if (name === 'front') return new Vector3(0, 0.75, -1.9);
-    // Its front edge, wherever that is just now: that is where a hand goes.
-    if (name === 'bonnet') return this.lid.edge.getWorldPosition(new Vector3());
+    // A hand's width in from its front edge, wherever that is just now: that is where one takes hold of it.
+    if (name === 'bonnet') return this.lid.edge.localToWorld(new Vector3(0, 0, 0.09));
     if (name === 'window') return new Vector3(-0.8, 1.1, 0.1);
     if (name === 'water') return this.#water.object.position.clone();
     if (name === 'sabri') return new Vector3(...SABRI.at).setY(0.95);
