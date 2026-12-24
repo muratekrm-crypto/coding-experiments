@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bench: car</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #0d0c0b;
+      }
+      #view {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #panel {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        width: 270px;
+        padding: 12px 14px;
+        font: 13px/1.5 system-ui, sans-serif;
+        color: #ede0c2;
+        background: #1d1b1ae0;
+        border-radius: 6px;
+      }
+      #panel label {
+        display: grid;
+        grid-template-columns: 82px 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      #panel p {
+        margin: 8px 0 0;
+      }
+      #panel button {
+        font: inherit;
+      }
+      #missing {
+        max-height: 30vh;
+        overflow: auto;
+        font-size: 11px;
+        opacity: 0.75;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="panel" hidden>
+      <label>Cause <select id="cause"></select></label>
+      <label>Car <input id="seed" type="number" min="1" max="999" value="3" /></label>
+      <label>Turns <input id="rpm" type="range" min="0" max="5500" step="50" value="0" /></label>
+      <label>Wet <input id="wet" type="range" min="0" max="1" step="0.05" value="0" /></label>
+      <label>Hot <input id="hot" type="checkbox" /></label>
+      <label>Evening <input id="evening" type="checkbox" /></label>
+      <label>Bonnet <input id="bonnet" type="checkbox" checked /></label>
+      <p>Click a part to take it off, click it on the floor to put it back. Drag to look, WASD and QE to move, 1 to 9 for the cameras.</p>
+      <p id="now"></p>
+      <details><summary>What no model has</summary><p id="missing"></p></details>
+    </div>
+    <script type="module" src="../src/bench/car.ts"></script>
+  </body>
+</html>

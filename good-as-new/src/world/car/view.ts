@@ -1,0 +1,802 @@
+/**
+ * The car you see. It reads the state of a car and the signals of its machine, and shows both: which
+ * parts are on, how they sit, what they look like, what turns, shakes, swells, drips and glows. It
+ * never asks for the name of a fault, and it knows nothing that a careful eye couldn't.
+ *
+ *     const view = new CarView(stage, spec, await loadCar(models, 'keklik'));
+ *     view.sync(car);                          // it stands there, as if it had always been like this
+ *     view.update(car, signals(run), dt);      // every frame, before `stage.draw`
+ *     view.react(event);                       // whatever `game.drain()` says about this car
+ *
+ * The manual is docs/carview.md.
+ */
+import { BufferAttribute, BufferGeometry, Mesh, Object3D, Quaternion, Vector3 } from 'three';
+import type { Box3, Matrix4, Sphere } from 'three';
+import { kinds } from '../../content/cars/kinds.ts';
+import type { BoltId, CarSpec, CarState, GameEvent, NodeId, Signals, SlotId } from '../../sim/index.ts';
+import type { Model, Models, Mould } from '../render/model.ts';
+import type { Colour } from '../render/palette.ts';
+import type { QualityName } from '../render/quality.ts';
+import { CASTS } from '../render/shadows.ts';
+import type { Stage } from '../render/stage.ts';
+import { assemble } from './assembly.ts';
+import type { Assembly } from './assembly.ts';
+import type { Eye } from './batch.ts';
+import { simplifying } from './coarse.ts';
+import { Curtains } from './curtains.ts';
+import { Belt } from './belt.ts';
+import type { BeltState, Pulley } from './belt.ts';
+import { Dress } from './dress.ts';
+import { Gauges } from './gauges.ts';
+import { Gives } from './gives.ts';
+import type { Emission } from './gives.ts';
+import { Hinges } from './hinges.ts';
+import { Rig, shownUnder } from './rig.ts';
+import type { Bolt, Part } from './rig.ts';
+import { Rocking } from './rock.ts';
+import type { Drive, FollowerSpec } from './rock.ts';
+import { breaks, Rockers } from './rockers.ts';
+import { outBy, outOf, seat } from './seats.ts';
+import { Spans } from './spans.ts';
+import { Springs } from './springs.ts';
+import type { Load } from './springs.ts';
+import { chance, clamp, ease, ramp, wrap } from './sums.ts';
+import { Water } from './water.ts';
+
+export type { Emission, Load };
+
+/** The models one car is put together from. Only the first two have to be there. */
+export interface CarModels {
+  body: Mould;
+  bay: Mould;
+  cabin?: Mould;
+}
+
+/** Loads what there is of a car: `loadCar(models, 'keklik')`. */
+export async function loadCar(models: Models, name: string): Promise<CarModels> {
+  const [body, bay] = await Promise.all([models.load(`${name}_body`), models.load(`${name}_bay`), simplifying]);
+  return { body, bay };
+}
+
+/** Nobody can see these as long as what covers them is on. The edge of a gasket or the foot of a plug one can. */
+const INSIDE: ReadonlySet<string> = new Set(['tappet', 'valve', 'thermostat', 'rotor', 'points', 'air_filter']);
+/** Triangles a car may have in the picture. */
+const MOST: Readonly<Record<QualityName, number>> = { low: 55_000, medium: 80_000, high: 98_000 };
+/** They stay behind when the body goes down on its springs. */
+const UNSPRUNG: ReadonlySet<string> = new Set(['wheel', 'disc', 'drum', 'caliper', 'pads', 'shoes', 'cylinder', 'bearing', 'track_rod', 'ball_joint']);
+
+/** Tin and plastic, and what each hangs on. */
+const FOLLOWERS: readonly (FollowerSpec & { axis: readonly [number, number, number]; slots: readonly SlotId[] })[] = [
+  { id: 'air', on: 'engine', hz: 7.4, dies: 0.09, gain: 0.55, axis: [0.2, 0, 1], slots: ['air_box', 'air_lid'] },
+  { id: 'filter', on: 'engine', hz: 11, dies: 0.12, gain: 0.35, axis: [1, 0, 0.3], slots: ['fuel_filter'] },
+  { id: 'stick', on: 'engine', hz: 13, dies: 0.07, gain: 0.9, axis: [0.3, 0, 1], slots: ['dipstick'] },
+  { id: 'shield', on: 'engine', hz: 21, dies: 0.05, gain: 0.7, axis: [0, 0.3, 1], slots: ['heat_shield'] },
+  { id: 'bonnet', on: 'body', hz: 3.9, dies: 0.06, gain: 0.55, axis: [1, 0, 0], slots: [] },
+  { id: 'coil', on: 'body', hz: 14, dies: 0.08, gain: 3, axis: [0, 0, 1], slots: ['coil'] },
+  { id: 'bottle', on: 'body', hz: 5.2, dies: 0.1, gain: 1.6, axis: [0.4, 0, 1], slots: ['washer_bottle'] },
+  { id: 'horn', on: 'body', hz: 17, dies: 0.06, gain: 4, axis: [1, 0, 0.5], slots: ['horn'] },
+  { id: 'plate', on: 'body', hz: 19, dies: 0.05, gain: 5, axis: [1, 0, 0], slots: ['plate_front'] },
+  { id: 'wipers', on: 'body', hz: 23, dies: 0.07, gain: 3, axis: [1, 0, 0], slots: ['wiper_l', 'wiper_r'] },
+];
+
+interface Shaking {
+  id: string;
+  axis: Vector3;
+  /** `reach`: from the first of them, which they all turn round. */
+  parts: { part: Part; reach: Vector3 }[];
+}
+
+/** What a pulley of the belt is called in the model, if it isn't its slot. */
+const PULLEYS: Readonly<Record<SlotId, string>> = { water_pump: 'pump_pulley', alternator: 'alternator_pulley' };
+
+const DEGREE = Math.PI / 180;
+const TAU = 2 * Math.PI;
+
+export class CarView {
+  /** On the ground between the axles. */
+  readonly root = new Object3D();
+  /** Slots and bolts of the car that no model has. */
+  readonly missing: readonly string[];
+  readonly #stage: Stage;
+  readonly #spec: CarSpec;
+  readonly #models: readonly Model[];
+  /** Everything above the springs. */
+  readonly #sprung = new Object3D();
+  readonly #rig: Rig;
+  readonly #spans: Spans;
+  readonly #made: Assembly;
+  readonly #dress: Dress;
+  readonly #hinges: Hinges;
+  readonly #springs = new Springs();
+  readonly #rocking: Rocking;
+  readonly #rockers: Rockers;
+  readonly #shaking: readonly Shaking[];
+  readonly #engine: { node: Object3D; at: Vector3 } | null;
+  readonly #belt: { belt: Belt; part: Part; state: BeltState } | null;
+  readonly #gauges: Gauges;
+  readonly #water: Water | null;
+  readonly #gives: Gives;
+  readonly #drive: Drive & { push: Float64Array };
+  /** Each pulley of the belt with what it sits on. */
+  readonly #pulleys: { pulley: Pulley; node: Object3D }[];
+  readonly #mounts: readonly Part[];
+  /** What somebody rocks with a hand, −1 to 1. */
+  readonly #rocked = new Map<SlotId, number>();
+  readonly #tail = new Vector3();
+  readonly #curtains: Curtains;
+  #detail: 'near' | 'far' = 'near';
+  #crowded = 1;
+  #colour = '';
+  /** Nobody has looked since the car was put here: what swings, swings as if it had always done so. */
+  #fresh = true;
+  #shownStale = true;
+  #clock = 0;
+  /** Turns of the crank since the car was put here. */
+  #round = 0;
+
+  constructor(stage: Stage, spec: CarSpec, { body, bay, cabin }: CarModels) {
+    this.#stage = stage;
+    this.#spec = spec;
+    this.root.name = 'car';
+    this.#sprung.name = 'sprung';
+    this.root.add(this.#sprung);
+    const make = (mould: Mould) => mould.make({ slots: { paint_a: 'cream', paint_b: 'cream' } });
+    const inside = [bay, ...(cabin === undefined ? [] : [cabin])].map(make);
+    const outside = make(body);
+    this.#models = [outside, ...inside];
+    this.#sprung.add(...this.#models);
+    this.#hinges = new Hinges(this.#models);
+    this.#rig = new Rig(spec, this.#models, this.root);
+    for (const { home, spec: { kind } } of this.#rig.allParts) {
+      if (!UNSPRUNG.has(kind) || !this.#models.includes(home.parent as Model)) continue;
+      this.root.add(home.node);
+      home.parent = this.root;
+    }
+    this.#curtains = new Curtains(this.#rig, this.#models, spec);
+    this.#mounts = this.#rig.allParts.filter(({ spec: { kind } }) => kind === 'mount');
+    const engine = this.#rig.node('engine');
+    this.#engine = engine === null ? null : { node: engine, at: engine.position.clone() };
+
+    this.#spans = new Spans(this.#rig, this.#sprung, (name) => this.#models.find((model) => model.has(name))?.meshOf(name)?.geometry ?? null);
+    this.root.add(this.#spans);
+    this.#belt = this.#beltOf(`slot:${spec.belt.slot}`);
+    this.#pulleys = (this.#belt?.belt.pulleys ?? []).flatMap((pulley) => {
+      const node = this.#rig.node(PULLEYS[pulley.slot] ?? pulley.slot);
+      return node === null ? [] : [{ pulley, node }];
+    });
+    const glowing = this.#models.flatMap((model) => model.mould.pack.nodes.filter(({ name }) => name.startsWith('glow:')).map(({ name }) => ({ model, name })));
+    const apart = new Set([...glowing.map(({ name }) => name), ...(this.#belt === null ? [] : [`slot:${spec.belt.slot}`])]);
+    this.#made = assemble(
+      { stage, spec, rig: this.#rig, spans: this.#spans, eye: () => this.#eye() },
+      this.#models.map((model) => ({ model, outside: model === outside })), apart,
+    );
+    this.#dress = new Dress(this.#rig, this.#spans);
+    for (const { batch, place } of this.#made.solid) this.#dress.add(batch, this.#rig, place);
+
+    this.#gauges = new Gauges(this.#rig, stage.materials);
+    for (const { model, name } of glowing) {
+      const mesh = model.meshOf(name);
+      if (mesh !== null) this.#gauges.adopt(name.slice('glow:'.length), mesh, stage.materials.set({ glow: 0 }));
+    }
+    this.missing = [...this.#rig.missing, ...this.#gauges.missing];
+    this.#water = Water.in(spec, this.#rig, stage.materials);
+    this.#gives = new Gives(spec, this.#rig, this.#made.tears);
+
+    const { cylinders } = spec.engine;
+    this.#drive = { crank: 0, rpm: 0, push: new Float64Array(cylinders.length), surge: 0, starter: 0, soft: 0 };
+    this.#rocking = new Rocking(cylinders, FOLLOWERS);
+    this.#rockers = new Rockers(spec, this.#rig);
+    this.#shaking = FOLLOWERS.flatMap(({ id, axis, slots }) => {
+      const parts = slots.flatMap((slot) => this.#rig.parts.get(slot) ?? []);
+      const [first] = parts;
+      return first === undefined ? [] : [{ id, axis: new Vector3(...axis).normalize(), parts: parts.map((part) => ({ part, reach: part.home.at.clone().sub(first.home.at) })) }];
+    });
+    this.#hinges.onShut = (_, hard) => {
+      this.#springs.shove(-0.045 * hard);
+      this.#rocking.knock(0.05 * hard, 0.8 * hard);
+    };
+    this.#join();
+  }
+
+  #beltOf(name: string): { belt: Belt; part: Part; state: BeltState } | null {
+    const part = this.#rig.parts.get(name.slice('slot:'.length));
+    const mesh = this.#models.find((model) => model.has(name))?.meshOf(name);
+    const { pulleys } = (part?.home.node.userData ?? {}) as { pulleys?: readonly Pulley[] };
+    if (part === undefined || mesh === undefined || mesh === null || pulleys === undefined) return null;
+    const belt = new Belt(mesh.geometry, mesh.material, pulleys);
+    part.home.node.add(belt.mesh);
+    return { belt, part, state: { turns: 0, speed: 0, tension: 1, slip: 0, frayed: 0 } };
+  }
+
+  /** Into the scene, everything on the layers it belongs to. */
+  #join(): void {
+    const { scene } = this.#stage;
+    for (const batch of this.#made.batches) batch.join(this.root, scene);
+    this.#stage.join(this.root);
+    for (const batch of this.#made.batches) {
+      batch.seen.layers.set(0);
+      batch.shade.layers.set(CASTS);
+      // Glass lets the sun through, and nothing that glows or is wet has a shadow of its own.
+      if (!this.#made.solid.some((one) => one.batch === batch)) batch.shade.visible = false;
+    }
+    for (const { spinner: { veil } } of this.#made.turning) veil?.layers.set(0);
+    for (const { mesh } of this.#gauges.lamps) mesh.layers.set(0);
+    this.#water?.mesh.layers.set(0);
+  }
+
+  readonly #lit = (slot: SlotId): number => (this.#rig.parts.get(slot)?.fitted === true ? this.#gauges.lit(slot) : 0);
+  readonly #hides = (ball: Sphere): boolean => this.#curtains.hides(ball);
+  readonly #hidesBox = (box: Box3, place: Matrix4): boolean => this.#curtains.hidesBox(box, place);
+
+  #eye(): Eye | null {
+    const { camera, renderer, quality } = this.#stage;
+    eye.camera = camera;
+    eye.height = renderer.domElement.height;
+    eye.quality = quality;
+    eye.crowded = this.#crowded;
+    eye.hides = this.#hides;
+    eye.hidesBox = this.#hidesBox;
+    this.#curtains.look(p.setFromMatrixPosition(camera.matrixWorld), this.root.matrixWorld, this.#hinges.isOpen('bonnet') > 0.98);
+    return eye;
+  }
+
+  // ---- What there is ------------------------------------------------------------------------------
+
+  /** The object of a part, wherever it is. Null if no model has it. */
+  part(slot: SlotId): Object3D | null {
+    return this.#rig.parts.get(slot)?.home.node ?? null;
+  }
+
+  bolt(id: BoltId): Object3D | null {
+    return this.#rig.bolts.get(id)?.home.node ?? null;
+  }
+
+  /** Whether an eye could see it now: it is on or in somebody's hand, and nothing is over it. */
+  sees(what: SlotId | BoltId): boolean {
+    const part = this.#rig.parts.get(what);
+    const bolt = this.#rig.bolts.get(what);
+    if (part !== undefined) return part.home.node.visible && shownUnder(part.home.node) && !this.#covered(part);
+    return bolt !== undefined && this.#boltShown(bolt) && shownUnder(bolt.home.node) && !this.#covered(bolt.part);
+  }
+
+  /** Which part or bolt an object belongs to, for what a ray has hit. */
+  whose(object: Object3D): { slot: SlotId | null; bolt: BoltId | null } {
+    for (let one: Object3D | null = object; one !== null; one = one.parent) {
+      if (one.name.startsWith('bolt:')) return { slot: this.#rig.above(one)?.id ?? null, bolt: one.name.slice('bolt:'.length) };
+      if (one.name.startsWith('slot:')) return { slot: one.name.slice('slot:'.length), bolt: null };
+    }
+    return { slot: null, bolt: null };
+  }
+
+  /**
+   * Where something is, in the world: the place a noise comes from, the place a part leaks or is
+   * torn at, or else its middle.
+   */
+  at(what: NodeId | SlotId | BoltId, out: Vector3): Vector3 {
+    const mark = this.#rig.node(`node:${what}`);
+    if (mark !== null) return mark.getWorldPosition(out);
+    const node = this.#spec.nodes[what];
+    if (node !== undefined) {
+      this.root.updateWorldMatrix(true, false);
+      return out.set(...node.at).applyMatrix4(this.root.matrixWorld);
+    }
+    const part = this.#rig.parts.get(what);
+    if (part !== undefined) {
+      const { node: object } = part.home;
+      object.updateWorldMatrix(true, false);
+      const { drawn } = this.#made;
+      const own = drawn.find((one) => one.node === object && one.seat === null);
+      return own === undefined ? object.getWorldPosition(out) : out.copy(own.piece.ball.center).applyMatrix4(object.matrixWorld);
+    }
+    const bolt = this.#rig.bolts.get(what);
+    if (bolt !== undefined) return bolt.home.node.getWorldPosition(out);
+    throw new Error(`A ${this.#spec.name} has nothing called '${what}'`);
+  }
+
+  /** Where water, gas or a spark leaves a part, in the world, and which way. False if it has no such place. */
+  leaksAt(slot: SlotId, at: Vector3, way?: Vector3): boolean {
+    return this.#gives.vent(slot, at, way);
+  }
+
+  /** What comes out of it. Refilled in every frame, and the entries are used again: copy what you want to keep. */
+  get gives(): readonly Emission[] {
+    return this.#gives.list;
+  }
+
+  /** Triangles of the car in the last picture, without shadows. */
+  get triangles(): number {
+    let sum = 0;
+    for (const batch of this.#made.batches) sum += batch.triangles;
+    return sum + (this.#belt?.belt.mesh.visible === true ? (this.#belt.belt.mesh.geometry.index?.count ?? 0) / 3 : 0);
+  }
+
+  // ---- Near and far -------------------------------------------------------------------------------
+
+  get detail(): 'near' | 'far' {
+    return this.#detail;
+  }
+
+  /** `far`: only what one sees from the other end of the street, and nothing in it moves. */
+  set detail(detail: 'near' | 'far') {
+    if (detail === this.#detail) return;
+    this.#detail = detail;
+    const near = detail === 'near';
+    for (const batch of this.#made.batches) {
+      const shows = near || this.#made.outside.has(batch);
+      batch.visible = shows;
+      if (!this.#made.solid.some((one) => one.batch === batch)) batch.shade.visible = false;
+    }
+    if (this.#belt !== null) this.#belt.belt.mesh.visible = near;
+    this.#fresh = true;
+    this.#shownStale = true;
+  }
+
+  // ---- Taking it apart ----------------------------------------------------------------------------
+
+  /** From now on somebody else moves it. The same object, with the same dirt on it. */
+  take(what: SlotId | BoltId): Object3D {
+    const home = this.#rig.parts.get(what)?.home ?? this.#rig.bolts.get(what)?.home;
+    if (home === undefined) throw new Error(`There is no model of '${what}'`);
+    home.node.visible = true;
+    this.#stop(what);
+    // Where the engine is just now, so that nothing jumps in the hand.
+    home.node.updateWorldMatrix(true, false);
+    this.#stage.scene.attach(home.node);
+    this.#shownStale = true;
+    return home.node;
+  }
+
+  /** Whoever takes a part measures it at once, so it can't wait for the next frame to look like something that lies still. */
+  #stop(what: SlotId | BoltId): void {
+    for (const { spinner, part } of this.#made.turning) if (part?.id === what) spinner.stop();
+    if (this.#belt?.part.id !== what) return;
+    const { belt, state } = this.#belt;
+    belt.loose = true;
+    belt.run(state);
+  }
+
+  /**
+   * Puts it where it belongs. If it is the part of another slot, the two change places: what lay on
+   * the cloth is now what belongs here, and the state of both says what they look like.
+   */
+  put(what: SlotId | BoltId, part: Object3D): void {
+    const home = this.#rig.parts.get(what)?.home ?? this.#rig.bolts.get(what)?.home;
+    if (home === undefined) throw new Error(`There is no model of '${what}'`);
+    const { node } = home;
+    if (part !== node && home.left) {
+      const { parent } = node;
+      part.position.copy(node.position);
+      part.quaternion.copy(node.quaternion);
+      parent?.add(part);
+    }
+    home.back();
+    node.visible = true;
+    this.#shownStale = true;
+    const own = this.#rig.parts.get(what);
+    if (own !== undefined) own.read = NaN;
+  }
+
+  /**
+   * What a part looks like right now as a thing of its own, that no longer changes: for the old one
+   * that stays on the cloth when a new one goes on. Whoever asks for it throws it away: `dispose` its geometry.
+   */
+  twin(slot: SlotId): Mesh {
+    const part = this.#rig.parts.get(slot);
+    const node = part?.home.node;
+    const own = this.#made.drawn.find((one) => one.node === node && one.seat === null && one.when === null);
+    const belt = this.#belt?.part.id === slot ? this.#belt.belt.mesh : null;
+    if (node === undefined || (own === undefined && belt === null)) throw new Error(`There is no model of '${slot}'`);
+    const mesh = own === undefined ? new Mesh((belt as Mesh).geometry.clone(), (belt as Mesh).material) : new Mesh(cut(own.batch.geometry, own.piece), own.batch.seen.material);
+    mesh.name = `twin of ${slot}`;
+    node.updateWorldMatrix(true, false);
+    node.matrixWorld.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    mesh.layers.enable(CASTS);
+    return mesh;
+  }
+
+  /** Somebody rocks a part by hand, −1 to 1. It only moves if its bearing or joint lets it. */
+  rock(slot: SlotId, how: number): void {
+    if (how === 0) this.#rocked.delete(slot);
+    else this.#rocked.set(slot, clamp(how, -1, 1));
+  }
+
+  // ---- The body -----------------------------------------------------------------------------------
+
+  /** `bonnet`, `boot`, `fl`, `fr`, `rl`, `rr`, 0 shut to 1 open. */
+  open(door: string, share: number, atOnce = false): void {
+    this.#hinges.open(door, share, atOnce);
+  }
+
+  /** How far a door is open now. */
+  isOpen(door: string): number {
+    return this.#hinges.isOpen(door);
+  }
+
+  get doors(): readonly string[] {
+    return this.#hinges.names;
+  }
+
+  /** Somebody leans on the wing or gets in. `key` says who, `null` lets go. */
+  load(key: string, load: Load | null): void {
+    this.#springs.load(key, load);
+  }
+
+  // ---- What the state says ------------------------------------------------------------------------
+
+  /** Whoever wipes the car paints its dirt themselves (task 1.17): then only what belongs to the parts is painted here. */
+  set soils(on: boolean) {
+    this.#dress.soils = on;
+  }
+
+  /** Fits the picture to the state at once: arrival, loading. What somebody holds that is off, they keep. */
+  sync(car: CarState): void {
+    this.#fresh = true;
+    for (const part of this.#rig.allParts) {
+      const state = car.parts[part.id];
+      if (state === undefined) continue;
+      part.fitted = state.fitted;
+      if (state.fitted) part.home.back();
+    }
+    for (const bolt of this.#rig.allBolts) {
+      const state = car.bolts[bolt.id];
+      if (state === undefined) continue;
+      if (state.turn > 0 && !state.missing) bolt.home.back();
+      bolt.turn = state.turn;
+    }
+    for (const part of this.#rig.allParts) part.read = NaN;
+    this.#dry(car);
+    this.#read(car, 0);
+    this.#dress.all(car);
+    this.#paint(car);
+  }
+
+  /** What somebody just did to it, or what it did by itself. */
+  react(event: GameEvent): void {
+    this.#gives.react(event, (what, to) => (this.#rig.parts.has(what) || this.#rig.bolts.has(what) ? this.at(what, to) : this.root.getWorldPosition(to)));
+    if (event.type === 'part.on' || event.type === 'part.fitted') {
+      const part = this.#rig.parts.get(event.slot);
+      if (part === undefined) return;
+      part.home.back();
+      part.read = NaN;
+      this.#shownStale = true;
+      this.#springs.shove(-0.004);
+    }
+    // The spanner jerks when a bolt lets go, and everything it hangs on jerks with it.
+    if (event.type === 'bolt.cracked') {
+      this.#rocking.knock(0.045, 0.5);
+      this.#springs.shove(-0.006, 0.01);
+    }
+  }
+
+  /** Bolts and parts as the state has them. `dt` 0 is at once. */
+  #read(car: CarState, dt: number): void {
+    for (const bolt of this.#rig.allBolts) {
+      const state = car.bolts[bolt.id];
+      if (state === undefined) continue;
+      if (state.missing !== bolt.missing || state.stripped !== bolt.stripped || state.turn !== bolt.goal) {
+        bolt.missing = state.missing;
+        bolt.stripped = state.stripped;
+        bolt.goal = state.turn;
+        this.#shownStale = true;
+      }
+      // Nobody turns a bolt from one picture to the next.
+      if (bolt.turn !== bolt.goal) bolt.turn = dt === 0 || Math.abs(bolt.turn - bolt.goal) < 0.004 ? bolt.goal : ease(bolt.turn, bolt.goal, dt, 0.07);
+    }
+    for (const part of this.#rig.allParts) {
+      const state = car.parts[part.id];
+      if (state === undefined) continue;
+      if (state.fitted !== part.fitted) {
+        part.fitted = state.fitted;
+        if (state.fitted) part.home.back();
+        this.#shownStale = true;
+      }
+      let key = 7 + Number(state.fitted) + 1000 * state.adjust + 1e5 * state.damage + 1e7 * Math.round(state.wear * 64) + 1e9 * Math.round(state.dirt * 64);
+      for (const bolt of part.bolts) key = key * 1.0001 + outBy(bolt) * 37 + Number(bolt.missing);
+      if (part.read !== key) {
+        part.read = key;
+        this.#shownStale = true;
+        seat(part, state);
+        for (const bolt of part.bolts) this.#threads(bolt, 0);
+      }
+      if (part.home.left) continue;
+      part.home.node.position.copy(part.seat.at);
+      part.home.node.quaternion.copy(part.seat.turn);
+    }
+    if (!this.#shownStale) return;
+    for (const shape of this.#made.shapes) shape(car);
+    this.#show(car);
+  }
+
+  /** Scale grows where water has dried. The first drop already leaves its hem, so it starts fast. */
+  #dry({ grime }: CarState): void {
+    for (const one of this.#made.dried) {
+      const much = this.#dress.soils ? Math.round(24 * (grime[one.region]?.crust ?? 0) ** 0.28) / 24 : 0;
+      if (much === one.now) continue;
+      one.now = much;
+      one.growth.show(much);
+      this.#shownStale = true;
+    }
+  }
+
+  /** Puts a bolt where its thread has it. `shiver` in degrees. */
+  #threads(bolt: Bolt, shiver: number): void {
+    const { home: { node, at, turn: seated, left }, travel, stripped, spec: { head } } = bolt;
+    if (left || bolt.piece === null) return;
+    const out = outBy(bolt);
+    node.position.copy(at);
+    node.quaternion.copy(seated);
+    if (head === 'clip') {
+      // It has been pushed back over the hose, and nobody has squeezed it straight.
+      if (out > 0) node.quaternion.multiply(turn.setFromAxisAngle(p.set(chance(bolt.id) - 0.5, 0.2, chance(bolt.id, 1) - 0.5).normalize(), 11 * DEGREE * out));
+      return;
+    }
+    node.position.addScaledVector(outOf(bolt, p), travel * out);
+    // Two and a half turns are enough to believe in many.
+    if (out > 0) node.quaternion.multiply(turn.setFromAxisAngle(Y, out * 2.5 * TAU));
+    const lean = (stripped ? 8 : 5 * ramp(0.6, 1, out)) + shiver;
+    if (lean !== 0) node.quaternion.multiply(turn.setFromAxisAngle(p.set(chance(bolt.id) - 0.5, 0, chance(bolt.id, 1) - 0.5).normalize(), lean * DEGREE));
+  }
+
+  #covered({ spec: { under, kind } }: Part): boolean {
+    if (!INSIDE.has(kind)) return false;
+    for (const id of under) {
+      const part = this.#rig.parts.get(id);
+      if (part !== undefined && part.fitted && !part.home.left) return true;
+    }
+    return false;
+  }
+
+  #boltShown({ home, part, missing, turn: now, spec: { head } }: Bolt): boolean {
+    if (home.left) return true;
+    if (missing) return false;
+    // Whoever takes a part off has put its bolts into the tray.
+    return head === 'clip' || (part.fitted && !part.home.left) || now > 0.15;
+  }
+
+  /** Decides for every piece whether it is drawn, and whether it is still on the car. */
+  #show(car: CarState): void {
+    this.#shownStale = false;
+    for (const { home, fitted, spec: { kind } } of this.#rig.allParts) if (!home.left) home.node.visible = fitted || kind === 'clamp';
+    for (const { piece, batch, node, part, behind, bolt, seat: from, when } of this.#made.drawn) {
+      let shown = shownUnder(node) && (when === null || when(car));
+      if (part !== null && this.#covered(part)) shown = false;
+      if (behind !== null && behind.fitted && !behind.home.left) shown = false;
+      if (bolt !== null && !this.#boltShown(bolt)) shown = false;
+      if (bolt !== null) piece.whole = outBy(bolt) > 0.02;
+      if (from !== null) shown &&= from.home.left || from.missing || (outBy(from) > 0.05 && from.spec.head === 'nut');
+      batch.show(piece, shown, !this.#onCar(node));
+    }
+    if (this.#belt !== null) {
+      const { belt, part } = this.#belt;
+      belt.loose = part.home.left;
+      belt.mesh.visible = (this.#detail === 'near' || part.home.left) && shownUnder(part.home.node);
+    }
+  }
+
+  #onCar(node: Object3D): boolean {
+    for (let one: Object3D | null = node; one !== null; one = one.parent) if (one === this.root) return true;
+    return false;
+  }
+
+  /** The colour of the body. */
+  #paint(car: CarState): void {
+    if (car.colour !== this.#colour) {
+      this.#colour = car.colour;
+      const paint = car.colour as Colour;
+      for (const model of this.#models) model.slots = { paint_a: paint, paint_b: paint };
+    }
+  }
+
+  // ---- Every frame --------------------------------------------------------------------------------
+
+  /** `dt` in seconds. 0 shows the same moment again. */
+  update(car: CarState, signals: Signals, dt: number): void {
+    const fresh = this.#fresh;
+    this.#fresh = false;
+    this.#clock += dt;
+    this.#dry(car);
+    this.#read(car, fresh ? 0 : dt);
+    this.#paint(car);
+    this.#dress.some(car);
+    const near = this.#detail === 'near';
+    if (near) {
+      this.#rockEngine(car, signals, dt, fresh);
+      this.#turn(car, signals, fresh);
+      this.#runBelt(car, signals);
+      this.#fill(car, dt, fresh);
+      if (this.#uncovered()) this.#rockers.update(car, signals.crank);
+      const { points } = this.#made;
+      if (points !== null && !this.#covered(points.part)) breaks(points, car, signals.crank, this.#spec.engine.cylinders.length);
+      this.#water?.update(car, signals.shake.amp, signals.crank, this.#clock);
+    }
+    this.#gauges.update(signals, dt, fresh);
+    for (const { slot, mesh } of this.#gauges.lamps) if (slot !== null) mesh.visible &&= this.#rig.parts.get(slot)?.fitted === true;
+    if (fresh) this.#springs.settle(near && signals.rpm < 1 ? this.#rocking.force : 0);
+    else this.#springs.update(dt, near ? this.#rocking.force : 0);
+    this.#sprung.position.y = this.#springs.up;
+    this.#sprung.rotation.set(this.#springs.pitch, 0, this.#springs.roll);
+    this.#hinges.update(dt, near ? this.#rocking.follower('bonnet')?.angle ?? 0 : 0);
+
+    this.#crowd();
+    this.root.updateMatrixWorld();
+    this.at(this.#spec.exhaust.tail, this.#tail);
+    this.#gives.update(car, signals, dt, fresh, this.root.matrixWorld, this.#tail, this.#lit);
+  }
+
+  /** Whatever models come, and wherever somebody looks from: too many triangles make all of them a little coarser. */
+  #crowd(): void {
+    const [most, now] = [MOST[this.#stage.quality], this.triangles];
+    if (now > most) this.#crowded = Math.min(6, this.#crowded * 1.08);
+    else if (now < most * 0.8 && this.#crowded > 1) this.#crowded = Math.max(1, this.#crowded / 1.08);
+  }
+
+  #uncovered(): boolean {
+    const cover = this.#rig.parts.get(this.#spec.engine.cover);
+    return cover === undefined || !cover.fitted || cover.home.left;
+  }
+
+  #rockEngine({ live, parts }: CarState, { rpm, crank, cyl }: Signals, dt: number, fresh: boolean): void {
+    const drive = this.#drive;
+    let soft = 0;
+    let sag = 0;
+    for (const { id, home } of this.#mounts) {
+      const mount = parts[id];
+      if (mount === undefined) continue;
+      const gives = mount.fitted ? clamp(0.5 * ramp(0.35, 1, mount.wear) + ramp(0.1, 0.8, mount.damage)) : 1;
+      soft = Math.max(soft, gives);
+      // It hangs down on the side where the rubber has torn.
+      sag += gives * Math.sign(home.at.x);
+    }
+    drive.crank = crank;
+    drive.rpm = rpm;
+    drive.surge = live.surge;
+    drive.starter = live.pull;
+    drive.soft = soft;
+    for (let i = 0; i < drive.push.length; i++) drive.push[i] = cyl[i]?.push ?? 0;
+    if (fresh) this.#rocking.settle(drive);
+    else this.#rocking.update(drive, dt);
+    if (this.#engine !== null) {
+      const { node, at } = this.#engine;
+      node.position.copy(at);
+      node.position.y -= 0.006 * Math.abs(sag);
+      node.rotation.set(this.#rocking.pitch, 0, this.#rocking.roll - 0.022 * sag);
+    }
+    for (const { id, axis, parts: all } of this.#shaking) {
+      const angle = this.#rocking.follower(id)?.angle ?? 0;
+      for (const { part, reach } of all) {
+        if (part.home.left) continue;
+        const { node } = part.home;
+        turn.setFromAxisAngle(axis, clamp(angle * this.#looser(part), -0.09, 0.09));
+        node.quaternion.premultiply(turn);
+        node.position.add(p.copy(reach).applyQuaternion(turn).sub(reach));
+      }
+    }
+    if (rpm < 60) return;
+    for (const bolt of this.#rig.allBolts) {
+      const out = outBy(bolt);
+      if (out < 0.25 || bolt.missing) continue;
+      this.#threads(bolt, 6 * out * (0.4 + Math.min(1, 6 * Math.abs(this.#rocking.roll))) * Math.sin(TAU * (3 * crank + chance(bolt.id, 2))));
+    }
+  }
+
+  /** Tin that has lost a bolt rattles three times as far. */
+  #looser({ bolts }: Part): number {
+    let [n, out] = [0, 0];
+    for (const bolt of bolts) {
+      n++;
+      out += outBy(bolt);
+    }
+    return n === 0 ? 1 : 1 + (2 * out) / n;
+  }
+
+  /** Metres that a hand can rock what sits on this bearing. */
+  #play(car: CarState, slot: SlotId | null): number {
+    const own = slot === null ? undefined : car.parts[slot];
+    if (own === undefined || own.damage < 0.12) return 0;
+    return ((kinds[own.kind]?.rocks ?? 0) * own.damage) / 1000;
+  }
+
+  #turn(car: CarState, { rpm, crank, belt }: Signals, fresh: boolean): void {
+    // The crank counts to two and starts again. What only creeps must not jump back with it.
+    this.#round = fresh ? crank : this.#round + wrap(crank - this.#round, 2);
+    for (const { spinner, part, by, ratio, bearing, rim } of this.#made.turning) {
+      if (part !== null && part.home.left) continue;
+      const speed = (rpm / 60) * ratio * (by === 'belt' ? 1 - belt.slip : 1);
+      const turns = by === 'belt' ? belt.turns * ratio : this.#round * ratio;
+      const play = this.#play(car, bearing);
+      if (play === 0) {
+        spinner.show(turns, speed, null, null);
+        continue;
+      }
+      // The balls go round at half the speed of the shaft, and it leans to wherever they have gone.
+      const angle = TAU * 0.4 * turns;
+      const much = speed > 0.05 ? 1 : 0.35;
+      const hand = this.#rocked.get(bearing as SlotId) ?? 0;
+      off.set(Math.cos(angle) * 0.3 * much, Math.sin(angle) * 0.3 * much - 0.15, 0).multiplyScalar(play);
+      off.y += 0.4 * hand * play;
+      // As far at the rim as a hand could rock it, and three times that for the eye.
+      p.set(-Math.sin(angle) * much - hand, Math.cos(angle) * much, 0);
+      const tilt = p.length();
+      lean.setFromAxisAngle(p.divideScalar(Math.max(1e-6, tilt)), ((3 * play) / rim) * tilt);
+      spinner.show(turns, speed, off, lean);
+    }
+  }
+
+  #runBelt(car: CarState, { rpm, belt: { turns, slip, tension, wet } }: Signals): void {
+    if (this.#belt === null) return;
+    const { belt, part, state } = this.#belt;
+    const own = car.parts[part.id];
+    if (own === undefined || !belt.mesh.visible) return;
+    for (const { pulley, node } of this.#pulleys) this.#centre(pulley, node, part);
+    state.turns = turns;
+    state.speed = (rpm / 60) * (1 - slip);
+    state.tension = tension;
+    state.slip = slip;
+    state.frayed = own.damage;
+    const { soot = 0 } = car.grime[part.spec.region] ?? {};
+    belt.look(ramp(0.25, 0.6, own.wear), soot, wet);
+    belt.run(state);
+  }
+
+  /** The middle of a pulley, in the space of the belt. */
+  #centre(pulley: Pulley, node: Object3D, { home }: Part): void {
+    p.copy(node.position);
+    // Up to the engine, on which the belt hangs, too.
+    for (let one = node.parent; one !== null && one !== home.parent; one = one.parent) p.applyQuaternion(one.quaternion).add(one.position);
+    pulley.x = p.x - home.at.x;
+    pulley.y = p.y - home.at.y;
+  }
+
+  /** Water in the hoses: how much, and how hard it presses. */
+  #fill(car: CarState, dt: number, fresh: boolean): void {
+    const { live: { water }, fluids: { coolant } } = car;
+    const empty = 1 - ramp(0.3, 0.75, coolant.level);
+    const { opens } = this.#spec.cooling;
+    for (const { hose, slot, look } of this.#made.hoses) {
+      const own = car.parts[slot];
+      if (own === undefined) continue;
+      const tight = own.fitted ? clamp(water / opens, 0, 1.25) : 0;
+      look.tight = fresh ? tight : ease(look.tight, tight, dt, 0.3);
+      look.empty = own.fitted ? empty : 0.4;
+      look.perished = ramp(0.4, 1, own.wear);
+      look.crust = car.grime[this.#spec.slots[slot]?.region ?? '']?.crust ?? 0;
+      hose.show(look);
+    }
+  }
+
+  dispose(): void {
+    for (const batch of this.#made.batches) batch.dispose();
+    for (const { spinner } of this.#made.turning) spinner.dispose();
+    this.#belt?.belt.dispose();
+    this.#gauges.dispose();
+    this.#water?.dispose();
+    for (const { home } of [...this.#rig.allParts, ...this.#rig.allBolts]) if (home.left) home.node.removeFromParent();
+    for (const model of this.#models) model.dispose();
+    this.root.removeFromParent();
+  }
+}
+
+const eye = {} as { -readonly [K in keyof Eye]: Eye[K] };
+const Y = new Vector3(0, 1, 0);
+const [p, off] = [new Vector3(), new Vector3()];
+const [turn, lean] = [new Quaternion(), new Quaternion()];
+
+/** One part of a batch as a mesh of its own. */
+function cut(whole: BufferGeometry, { from, spans }: Assembly['drawn'][number]['piece']): BufferGeometry {
+  const span = spans[0] as { from: number; count: number };
+  const index = whole.index as BufferAttribute;
+  let last = from;
+  const corners = Uint32Array.from({ length: span.count }, (_, i) => {
+    const v = index.getX(span.from + i);
+    last = Math.max(last, v);
+    return v - from;
+  });
+  const geometry = new BufferGeometry();
+  for (const name of ['position', 'normal', 'uv', 'mat', 'mask']) {
+    const { array, itemSize, normalized } = whole.getAttribute(name) as BufferAttribute;
+    geometry.setAttribute(name, new BufferAttribute(array.slice(from * itemSize, (last + 1) * itemSize), itemSize, normalized));
+  }
+  geometry.setIndex(new BufferAttribute(corners, 1));
+  geometry.computeBoundingSphere();
+  return geometry;
+}

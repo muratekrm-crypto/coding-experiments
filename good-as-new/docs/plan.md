@@ -115,7 +115,7 @@
 | 1.12 | 4 | How they move | 1.10 | todo |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
 | 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | todo |
-| 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | doing |
+| 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | done |
 | 1.16 | 4 | Verbs on the real car | 1.08, 1.15 | todo |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
