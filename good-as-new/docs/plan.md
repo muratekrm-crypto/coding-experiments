@@ -35,7 +35,7 @@
 
 **At the end of every milestone** (brief section 6): real-input playthrough from a new save including save/load · screenshots and strips next to the best games · blind diagnosis · balance bots · a fresh strict critic · fix until nothing serious · publish to the same link · screenshots and a few lines in Turkish to the user · `State now` updated · carry on.
 
-**Machine facts.** 4 cores, no GPU, software WebGL (about 0.4 s for a plain 1280×720 frame of 1.8M triangles). Node 22 runs `.ts` directly. Playwright and Chromium are preinstalled: never install browsers. Blender runs as a Python module: `tools/setup-blender.sh` creates the environment. Never quote frame rates measured here. Never use paid services. No sound can be heard: check audio with rendered WAV files and spectra.
+**Machine facts.** 4 cores, no GPU, software WebGL (about 0.4 s for a plain 1280×720 frame of 1.8M triangles). Node 22 runs `.ts` directly. Playwright and Chromium are preinstalled: never install browsers. Blender runs as a Python module: `tools/setup-blender.sh` creates the environment. In a fresh container run `echo 0 > /proc/sys/kernel/sched_autogroup_enabled` once: until then `nice` counts for nothing between two programs, and long calculations take two thirds of the processor from the pictures (measured on 24 December). SwiftShader draws our scenes twice as fast as Mesa's llvmpipe. Never quote frame rates measured here. Never use paid services. No sound can be heard: check audio with rendered WAV files and spectra.
 
 ---
 
