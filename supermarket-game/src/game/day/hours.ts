@@ -19,10 +19,10 @@ const DUSK: readonly Key[] = [[7, 19.5], [16, 20.05], [45, 20.5], [150, 21]];
 /** Seconds after which the till begins to print: the light is orange by then, and the first lamps are on. */
 export const QUIET = 7;
 
-/** Whoever shuts early sees the whole afternoon go by before that. */
-export const duskAt = (closed: number, seconds: number): number => along([[0, Math.min(closed, 19.5)], ...DUSK], seconds);
+/** Whoever shuts early sees the whole afternoon go by before that. If the last one stayed for long, it goes on from there: it never gets lighter again. */
+export const duskAt = (closed: number, seconds: number): number => Math.max(closed, along([[0, Math.min(closed, 19.5)], ...DUSK], seconds));
 /** How late it is once one has been about for a while; also where an evening goes on that was saved. */
-export const LATE = 20.5;
+export const lateAt = (closed: number): number => Math.max(closed, 20.5);
 
 /** Dawn stands still until somebody turns the sign; then the hour catches up with the clock. */
 /** The sun has just come over the roofs opposite: long shadows on the pavement, and the first light on the wall behind the window. */

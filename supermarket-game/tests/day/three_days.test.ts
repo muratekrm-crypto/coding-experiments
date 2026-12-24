@@ -150,9 +150,12 @@ it('has a few people behind the title, and never the same crowd at once', () => 
   expect(sim.state.clock.phase).toBe('open');
 });
 
-it('never lets the light jump', () => {
-  for (const hour of [(t: number) => duskAt(19.02, t), (t: number) => morningAt(t, 8, null), (t: number) => morningAt(30 + t, 8, t)]) {
+it('never lets the light jump, or go back', () => {
+  // Shut early, on the hour, and with somebody who stayed until half past eight.
+  const dusks = [11, 19.02, 20.2, 20.67, 21.3].map((closed) => ({ from: closed, hour: (t: number) => duskAt(closed, t) }));
+  for (const { from, hour } of [...dusks, { from: 7.25, hour: (t: number) => morningAt(t, 8, null) }, { from: null, hour: (t: number) => morningAt(30 + t, 8, t) }]) {
     let before = hour(0);
+    if (from !== null) expect(before).toBeCloseTo(from, 6);
     for (let t = 0.1; t < 200; t += 0.1) {
       const now = hour(t);
       expect(now).toBeGreaterThanOrEqual(before - 1e-9);

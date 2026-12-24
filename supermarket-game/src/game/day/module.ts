@@ -31,7 +31,7 @@ import { partly } from '../player';
 import type { Target } from '../interact/things';
 import { STAIRS } from '../things/house';
 import { isGlowing, whatIsNext, wordsOf, type Next, type Seen } from './guide';
-import { duskAt, LATE, morningAt, nightAt, NIGHT, QUIET } from './hours';
+import { duskAt, lateAt, morningAt, nightAt, NIGHT, QUIET } from './hours';
 import { createLids } from './lids';
 import { FIRST_MORNING, MORNING, nightView, titleView } from './places';
 import { goRound, prepareTitle, TITLE, titleGame } from './title';
@@ -497,7 +497,7 @@ export function createDay(): Module {
     if (scene === 'night') return nightAt(time).hour;
     if (dusk) return duskAt(dusk.closed, dusk.seconds);
     if (dawn) return morningAt(dawn.seconds, clock.time / HOUR, dawn.opened);
-    return isLate ? LATE : null;
+    return isLate ? lateAt(clock.time / HOUR) : null;
   }
 
   return {
