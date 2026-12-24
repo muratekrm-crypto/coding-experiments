@@ -12,9 +12,9 @@ import { stop } from './stop.ts';
 export const ACTS: readonly Act[] = [stop, dough as Act, inside as Act, city as Act];
 /**
  * How many of them the picture can show. The game that is played ends with the last of these; bots and tests of the rules play all of them.
- * The Bus Inside the Bus is the last one so far.
+ * All four: the City is the last one.
  */
-export const SHOWN: number = 3;
+export const SHOWN: number = 4;
 
 export type ActCommand = DoughCommand | InsideCommand | CityCommand;
 export type ActEvent = DoughEvent | InsideEvent | CityEvent | NightEvent;

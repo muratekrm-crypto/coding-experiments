@@ -240,6 +240,8 @@ export interface Stats {
   /** Strokes in the dough, and pockets of air that got out. */
   strokes: number;
   pffts: number;
+  /** The longest of them, in seconds. */
+  bestPfft: number;
   /** How often you went in, and loads that were folded in there, whoever has packed them. */
   dives: number;
   folds: number;

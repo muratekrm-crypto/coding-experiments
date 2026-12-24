@@ -7,11 +7,12 @@ import { FxLayer, PrintFilter, Shake, TimeWarp, WORDS } from '../render/fx/index
 import { printShop } from '../render/ink.ts';
 import { PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import type { InteriorState } from '../render/interior/index.ts';
-import { LANE, noon, SceneView, seaside, TRIP_SECONDS, type SceneState } from '../render/scene.ts';
+import { dusk, LANE, noon, SceneView, seaside, TRIP_SECONDS, type SceneState } from '../render/scene.ts';
 import { CRAM, SHOUT, STREAK } from '../core/data/text.ts';
 import { DOUGH_SHOUT } from '../core/data/text2.ts';
 import { INSIDE_SHOUT } from '../core/data/text3.ts';
-import { Camera, JOINT, SCALE } from './camera.ts';
+import { CITY_SHOUT } from '../core/data/text4.ts';
+import { Camera, type Frame, JOINT, SCALE } from './camera.ts';
 import type { Crowd } from './crowd.ts';
 import { Dough } from './dough.ts';
 import { Faces } from './faces.ts';
@@ -60,6 +61,11 @@ const words = (): typeof WORDS => {
   out[INSIDE_SHOUT.window] ??= like[2]!;
   out[INSIDE_SHOUT.inTime] ??= like[1]!;
   out[INSIDE_SHOUT.folded] ??= like[0]!;
+  out[CITY_SHOUT.city] ??= like[2]!;
+  out[CITY_SHOUT.swallowed] ??= like[2]!;
+  out[CITY_SHOUT.emptied] ??= like[1]!;
+  out[CITY_SHOUT.jam] ??= like[0]!;
+  CITY_SHOUT.laps.forEach((w, i) => (out[w] ??= { color: [SUNFLOWER, PINK, TURQUOISE, SUNFLOWER][i]!, size: 104 + 4 * i, plate: 'none' }));
   STREAK.forEach((w, i) => (out[w] ??= { color: [TURQUOISE, SUNFLOWER, PINK, TOMATO, PAPER][i % 5]!, size: 96 + 6 * i, plate: 'none' }));
   return out;
 };
@@ -117,6 +123,8 @@ export class Stage<G extends Ground = SceneView> {
   absent: number | null = null;
   /** How good this moment is to let go, 0..1, as it is shown. */
   glow = 0;
+  /** Where another breath than that of the bus decides somebody else says how good it is; null = nobody does. */
+  light: number | null = null;
   /** Bunches of balloons that pull the body up. */
   lift = 0;
   /** How far the seams have split: see `finale.ts`. */
@@ -127,13 +135,23 @@ export class Stage<G extends Ground = SceneView> {
   bend: ((aim: { x: number; y: number; zoom: number }) => void) | null = null;
   readonly lens = { x: 0, y: 0, k: 1 };
   /** What the rooms want to know beside what the street does: the bus around them. */
-  readonly around: Partial<InteriorState> = {};
+  readonly around: Partial<InteriorState & SceneState> = {};
+  /**
+   * Act IV: the bus is a town by now, and what stands at its door should fill the picture all the same. So the bus has a framing of its own:
+   * `z` pixels for each of its units, its joint at `x` of the screen; the street behind it keeps its own, and moves only a little. null = one for both.
+   */
+  own: { street: Frame; z: number; x: number } | null = null;
+  /** By how much the bus is larger than the street says, and how far beside its place there it is: from `own`. */
+  private times = 1;
+  private aside = 0;
   /** The stretch of the skirt that no sign stands in front of: 0 = at the cab … 1 = at the door. */
   readonly motto = { from: 0, to: 1 };
   private speed = 0;
   private distance = 0;
   /** Kept from the last frame, for whoever asks where something is. */
   private readonly shadows: { x: number; y: number; rx: number; ry: number }[] = [];
+  /** Shadows of whatever else stands in the street, in its units. */
+  readonly casts: { x: number; y: number; rx: number; ry: number }[] = [];
 
   constructor(
     readonly app: GameApp,
@@ -155,7 +173,7 @@ export class Stage<G extends Ground = SceneView> {
     this.box.position.set(JOINT, LANE);
     this.box.addChild(this.rig.view, crowd.walkers.people.view);
     this.dough = new Dough(this.rig, crowd);
-    this.dough.lane = ({ x, y }) => this.onBus(x / this.k, y / this.k);
+    this.dough.lane = ({ x, y }) => this.onBus(x / this.dough.k, y / this.dough.k);
     this.dough.see = (p) => {
       const l = this.dough.lane(p);
       return this.toScreen(l.x, l.y);
@@ -175,7 +193,7 @@ export class Stage<G extends Ground = SceneView> {
 
   /** How many times larger people are than they were. */
   get k(): number {
-    return this.dough.k;
+    return this.dough.k * this.times;
   }
   /** Units of the screen for each unit of the lane; `still` in the quiet framing. */
   get zoom(): number {
@@ -186,15 +204,15 @@ export class Stage<G extends Ground = SceneView> {
   }
   /** From the lane as people measure it to that of the street. */
   real(x: number, y = LANE): Spot {
-    return { x: JOINT + (x - JOINT) * this.k, y: LANE + (y - LANE) * this.k };
+    return { x: JOINT + this.aside + (x - JOINT) * this.k, y: LANE + (y - LANE) * this.k };
   }
   private toSight(x: number, y: number, c: { x: number; y: number; zoom: number }): Spot {
-    const { k } = this;
-    return { x: 960 + (JOINT + (x - JOINT) * k - c.x) * c.zoom, y: 540 + (LANE + (y - LANE) * k - c.y) * c.zoom };
+    const { k, aside } = this;
+    return { x: 960 + (JOINT + aside + (x - JOINT) * k - c.x) * c.zoom, y: 540 + (LANE + (y - LANE) * k - c.y) * c.zoom };
   }
   private fromSight(x: number, y: number, c: { x: number; y: number; zoom: number }): Spot {
-    const { k } = this;
-    return { x: JOINT + ((x - 960) / c.zoom + c.x - JOINT) / k, y: LANE + ((y - 540) / c.zoom + c.y - LANE) / k };
+    const { k, aside } = this;
+    return { x: JOINT + ((x - 960) / c.zoom + c.x - JOINT - aside) / k, y: LANE + ((y - 540) / c.zoom + c.y - LANE) / k };
   }
   /** Lane of the street to the screen. */
   toScreen(x: number, y: number): Spot {
@@ -236,6 +254,11 @@ export class Stage<G extends Ground = SceneView> {
   toLane({ x, y }: Spot): Spot {
     return { x: x * SCALE + JOINT, y: y * SCALE + LANE };
   }
+  /** Screen to lane, for effects at something that is only known there. */
+  laneOf(x: number, y: number): [number, number] {
+    const l = this.fromScreen(x, y);
+    return [l.x, l.y];
+  }
   /** Units of the screen for each unit of the room. */
   get scale(): number {
     return SCALE * this.zoom;
@@ -273,12 +296,12 @@ export class Stage<G extends Ground = SceneView> {
     this.shift = 0;
     if (soft) dough.open();
     else dough.release();
-    street.show(soft ? seaside : noon);
+    street.show(game.city ? dusk : soft ? seaside : noon);
   }
   /** And after that. */
   begin(game: Game): void {
     if (this.dough.on) this.dough.settle(game);
-    this.room.scale.set(this.k);
+    this.frame();
     this.camera.cut();
     this.rig.reshape(this.crowd.body.spec.corners);
   }
@@ -301,8 +324,8 @@ export class Stage<G extends Ground = SceneView> {
     const wide = bus.phase === 'burst' ? -5.5 : ride > 0 ? -2.5 * Math.sin(Math.PI * ride) : 0;
     const { dough } = this;
     dough.grow(dt);
+    this.frame();
     const { k } = this;
-    this.room.scale.set(k);
     camera.k = k;
     camera.least = dough.on ? 0.33 : 0.6;
     camera.long = dough.on ? 1330 : 1400;
@@ -338,7 +361,7 @@ export class Stage<G extends Ground = SceneView> {
       rig.sag.value += Math.sin(scream * 230) * 1.6;
     }
     crowd.world.container!.inflate = 1.5 * (bus.phase === 'burst' ? 0 : Math.pow(x, 2.2) * (1 + 0.16 * air) + 0.3 * (board ? this.shown * this.shown : 0));
-    this.glow = board ? beat(phase, game.state.options.window) * (0.45 + 0.55 * Math.min(1, fill * 2)) : 0;
+    this.glow = !board ? 0 : this.light !== null ? this.light : beat(phase, game.state.options.window) * (0.45 + 0.55 * Math.min(1, fill * 2));
 
     // Everybody.
     this.faces.update(dt, game, this);
@@ -350,12 +373,12 @@ export class Stage<G extends Ground = SceneView> {
     if (rig.view.getChildIndex(rig.streetBox) !== order) rig.view.setChildIndex(rig.streetBox, order);
     const { parts } = game.state;
     const guest = crowd.guest;
-    if (dough.on) dough.update(dt, game, { strain: this.shown, glow: this.glow, plate: o.plate, distance: street.distance / SCALE, push, pointer: eye });
+    if (dough.on) dough.update(dt, game, { strain: this.shown, glow: this.glow, plate: o.plate, distance: street.distance / SCALE / this.times, push, pointer: eye });
     rig.seenFrom = this.toRoom(this.app.visible.x - 20, 0).x;
     rig.update({
       strain: this.shown,
-      state: bus.phase === 'burst' ? 'burst' : board ? 'idle' : bus.phase === 'ride' || bus.phase === 'pull' ? 'driving' : 'idle',
-      since: bus.phase === 'burst' ? bus.since : undefined,
+      state: bus.phase === 'burst' && !game.city ? 'burst' : board ? 'idle' : bus.phase === 'ride' || bus.phase === 'pull' ? 'driving' : 'idle',
+      since: bus.phase === 'burst' && !game.city ? bus.since : undefined,
       plate: o.plate,
       patches: bus.patches,
       distance: street.distance / SCALE / k,
@@ -371,6 +394,16 @@ export class Stage<G extends Ground = SceneView> {
     const seen = this.app.visible;
     const [l, r] = [this.toRoom(seen.x, 0).x, this.toRoom(seen.x + seen.width, 0).x];
     crowd.walkers.update(dt, slide, l, r);
+  }
+
+  /** Where the room stands in the street, and how large. */
+  private frame(): void {
+    const { own, camera, room } = this;
+    camera.own = own?.street ?? null;
+    this.times = own ? own.z / (SCALE * own.street.zoom) : 1;
+    this.aside = camera.aside = own ? (own.x - 960) / own.street.zoom + own.street.x - JOINT : 0;
+    room.scale.set(this.k);
+    room.x = JOINT + this.aside;
   }
 
   /** Between two acts the road has a stop more than the rules: see `leap`. */
@@ -395,6 +428,13 @@ export class Stage<G extends Ground = SceneView> {
     shake.apply(this.front);
     print.update(v, app.scale);
   }
+  /** Somebody else has the picture: only the print goes on, and the shake runs out. */
+  rest(real: number): void {
+    const { app, shake, print } = this;
+    shake.update(real);
+    shake.apply(app.scene);
+    print.update(app.visible, app.scale);
+  }
   private fromScreen(x: number, y: number): Spot {
     const { lens } = this;
     return this.fromSight((x - lens.x) / lens.k, (y - lens.y) / lens.k, this.camera.now);
@@ -404,12 +444,14 @@ export class Stage<G extends Ground = SceneView> {
     const { shadows, crowd, rig, k, dough } = this;
     const w = dough.on ? dough.long : crowd.body.w;
     shadows.length = 0;
-    shadows.push({ x: JOINT + (rig.x * k + (471 - w) / 2 - 20) * SCALE, y: LANE + 6, rx: ((w + 471) / 2) * SCALE * 0.94, ry: 24 * Math.sqrt(k) });
+    const [wide, at] = [SCALE * this.times, JOINT + this.aside];
+    shadows.push({ x: at + rig.x * k * SCALE + ((471 - w) / 2 - 20) * wide, y: LANE + 6, rx: ((w + 471) / 2) * wide * 0.94, ry: 24 * Math.sqrt(k) });
+    shadows.push(...this.casts);
     const off = rig.streetBox.x;
     for (const p of crowd.people.values()) {
       if (shadows.length >= 8) break;
       if (p.role !== 'queue' || p === crowd.guest) continue;
-      shadows.push({ x: JOINT + (p.bean.x + off) * SCALE * k, y: LANE + 7, rx: p.bean.a * 1.25 * k, ry: 12 * k });
+      shadows.push({ x: at + (p.bean.x + off) * SCALE * k, y: LANE + 7, rx: p.bean.a * 1.25 * k, ry: 12 * k });
     }
     return shadows;
   }

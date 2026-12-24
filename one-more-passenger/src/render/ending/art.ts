@@ -236,7 +236,8 @@ export function creditSheet(numbers: Journey): { sheet: Sheet; rafts: Raft[]; ti
     rafts = CARDS.map(({ id, on }) => {
       const [top, line] = CREDITS[id];
       const count = JOURNEY.includes(id);
-      return DRAW[on](at, id, { top, line, count }, count ? numbers[id as keyof Journey] : line);
+      const said = id === 'pffts' ? (numbers.best ?? line) : line;
+      return DRAW[on](at, id, { top, line: said, count }, count ? numbers[id as Exclude<keyof Journey, 'best'>] : line);
     });
     at.add('title', [-TITLE_HALF - 20, -290, TITLE_HALF + 20, 30], (p) => {
       const w = TITLE_HALF;

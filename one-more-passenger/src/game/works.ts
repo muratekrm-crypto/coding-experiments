@@ -53,6 +53,11 @@ export class Works {
     }
   }
 
+  /** All that is drawn here. */
+  get views(): Container[] {
+    return [this.under, this.boot, ...this.guests.map((g) => g.sprite)];
+  }
+
   reset(game: Game): void {
     this.game = game;
     this.kick = this.knock = this.turn = 9;

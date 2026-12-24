@@ -452,7 +452,7 @@ export const city: Act<City> = {
     if (s.jam > 0 && w.state.stats.folds >= s.jam) unjam(w, s, 'you');
     // Nothing is left to do in there.
     if (s.jam === 0 && insideOf(w)!.depth > 0 && w.focus.phase !== 'burst') goUp(w);
-    if (s.stage !== 'empty' && s.stage !== 'walk') return;
+    if (s.stage === 'work') return;
     s.since += dt;
     if (s.stage === 'empty' && s.since >= ENDING.empty) enterStage(w, s, 'walk');
     else if (s.stage === 'walk' && s.since >= ENDING.walk) {
@@ -498,6 +498,8 @@ export function census(w: World, s: City): number {
 /** What the view, the sound and a player see of all this. Null before Act IV. */
 export interface CityGlance {
   stage: Stage;
+  /** Seconds in this stage of the end, with the bus at its last stop. */
+  since: number;
   /** Where the bus is, and where the player wants to go next. Null at the end. */
   district: string | null;
   next: string | null;
@@ -575,7 +577,7 @@ export function glanceAtCity(w: World): CityGlance | null {
   const each = at ? at.giant.people / goes : 1;
   const done = at ? now - at.from : 0;
   return {
-    stage: s.stage, district: s.at, next: s.next, choosing: s.choosing, rules: rulesAt(s), rule: Object.assign({}, ...rulesOf(s).reverse().map((rule) => rule.tell(h))) as RuleGlance,
+    stage: s.stage, since: s.since, district: s.at, next: s.next, choosing: s.choosing, rules: rulesAt(s), rule: Object.assign({}, ...rulesOf(s).reverse().map((rule) => rule.tell(h))) as RuleGlance,
     giant: at && {
       kind: d!.kind, name: at.giant.name, index: at.index, of: d!.giants.length, people: at.giant.people, left: at.giant.people - done, door: done / at.giant.people, goes, gone: Math.floor(done / each + 1e-9),
       more: Math.ceil(each * (Math.floor(done / each + 1e-9) + 1) - done - 1e-9),

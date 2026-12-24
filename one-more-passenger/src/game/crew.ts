@@ -1,3 +1,4 @@
+import type { Container } from 'pixi.js';
 import type { Game, GameEvent } from '../core/index.ts';
 import { crewDue } from '../core/acts/doughrules.ts';
 import { CREW, GIFTS } from '../core/data/text2.ts';
@@ -70,6 +71,11 @@ export class Crew {
     stage.room.addChildAt(this.things.view, stage.room.children.length - 1);
   }
 
+  /** All that is drawn here. */
+  get views(): Container[] {
+    return [this.people.view, this.things.view];
+  }
+
   reset(game: Game): void {
     this.game = game;
     this.men.length = 0;
@@ -80,7 +86,7 @@ export class Crew {
   }
 
   private get count(): number {
-    return this.game.belly ? Math.min(LOOKS.length, this.game.state.parts['crew'] ?? 0) : 0;
+    return this.game.belly && !this.game.city ? Math.min(LOOKS.length, this.game.state.parts['crew'] ?? 0) : 0;
   }
   private muster(now: boolean): void {
     while (this.men.length < this.count) {

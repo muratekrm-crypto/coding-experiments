@@ -119,6 +119,7 @@ function letOut(w: World, s: Dough, bus: Bus, p: Pocket, via: number): void {
   const key = `${dough.id}.air`;
   bus.trip.used[key] = (bus.trip.used[key] ?? 0) + laugh;
   w.state.stats.pffts++;
+  w.state.stats.bestPfft = Math.max(w.state.stats.bestPfft, seconds);
   // Whoever kneads works, too, and the mechanic has a soft spot for bakers.
   if (p.mine) haggle(w, AIR.work);
   w.emit({ type: 'pfft', level: bus.level, pocket: p.id, mine: p.mine, vent: via < 0 ? null : via, x: p.x, y: p.y, size: loudness(share), seconds, coins: Math.round(laugh * sheet.fare), cork: cork !== undefined });

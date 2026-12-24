@@ -4,7 +4,7 @@ import type { CREDITS } from '../../core/data/text4.ts';
 export type RaftId = 'banner' | 'plank' | 'boat' | 'plate' | 'tub' | 'carpet' | 'board';
 export type CreditId = keyof typeof CREDITS;
 /** The numbers of the player's own journey, ready to print. */
-export type Journey = Readonly<Record<'carried' | 'pffts' | 'folds' | 'bursts' | 'time' | 'streak', string>>;
+export type Journey = Readonly<Record<'carried' | 'pffts' | 'folds' | 'bursts' | 'time' | 'streak', string>> & { /** Under the number of pfffts: how long the longest was. Left out = nobody has held a watch to it. */ readonly best?: string };
 export interface Card {
   id: CreditId;
   on: RaftId;

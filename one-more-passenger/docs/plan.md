@@ -73,7 +73,11 @@ Review 2 (2026-12-24, Act II): 6.5/10, one serious point (smeared crowd after pu
 | T43 | 2 | Act III data and text | `src/core/data/act3.ts` | T40 | Data test | done |
 | T44 | 3 | Interior sound: outside muffled, inside close | `src/audio/` | T37 | WAV checks | done |
 | T45 | 4 | Integrate and teach | `src/game/`, `src/ui/` | T40–T44 | Real input through the act | done |
-| T46 | – | Milestone review | – | T45 | Critic | doing |
+| T46 | – | Milestone review | – | T45 | Critic | done |
+| T47 | 4 | Critic 3: smear beside big bubbles above 4,000, belly button before the street opens, GO refused in silence, third level looks like decoration, count inside does not match the heads drawn | `src/render/crowd/`, `src/game/` | T46 | Each point re-shot | doing |
+| T48 | 3 | Critic 3: new things to do between 14,000 and 50,000; expert pace | `src/core/acts/inside.ts`, `src/core/data/{act3,text3}.ts` | T46 | Bots; core tests | doing |
+
+Review 3 (2026-12-24, Act III): 8.5/10, recommended, nothing serious; five medium points became T47 and T48. See `reviews-3.md`.
 
 ## M4 The City and the ending, 50,000 → 1,000,000
 
@@ -83,16 +87,17 @@ Review 2 (2026-12-24, Act II): 6.5/10, one serious point (smeared crowd after pu
 | T51 | 4 | Giants as soft things: ten of them | `src/render/giants/` | T46 | Sheet and squash strips | done |
 | T52 | 3 | City map and emptying skyline | `src/render/street/`, `src/ui/map.ts` | T46 | Shots at 0, 50 and 100% | done |
 | T53 | 3 | District music and sounds | `src/audio/` | T46 | WAV checks | done |
-| T54 | 4 | Integrate the districts | `src/game/` | T50–T53 | Real input through three districts, bot through all | doing |
+| T54 | 4 | Integrate the districts | `src/game/` | T50–T53 | Real input through three districts, bot through all | done |
 | T55 | 4 | The ending and credits | `src/game/ending.ts` | T54 | Strip; every person drawn; runs to the end | done |
-| T56 | – | Milestone review | – | T55 | Critic | todo |
+| T56 | – | Milestone review | – | T55 | Critic | doing |
 
 ## M5 Polish and balance
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
 | T60 | 3 | Night Shift and stamp album | `src/core/acts/night.ts`, `src/ui/album.ts` | T56 | Real input; stamps fire once | done |
+| T58 | 4 | Wire album and Night Shift into the game | `src/game/`, `src/ui/` | T54, T60 | Real input from the last picture into a night and back; stamps in play | todo |
 | T61 | 3 | Balance to design §7 on all three bots | `src/core/data/` | T56 | Bot report | todo |
 | T62 | 3 | Performance and quality steps | `src/engine/quality.ts` | T56 | Frame cost by section; 10 min without growth | todo |
-| T63 | 1 | `credits.md`, `README.md`, desktop packaging notes | `docs/`, `README.md` | T56 | Lead reads | todo |
+| T63 | 1 | `credits.md`, `README.md`, desktop packaging notes | `docs/`, `README.md` | T56 | Lead reads | done |
 | T64 | – | Final critics (two, fresh), fixes, final report | – | all | Nothing serious left | todo |

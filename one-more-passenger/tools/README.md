@@ -59,18 +59,21 @@ Pictures go to `shots/t17/play/`.
 | `menu` | turns every knob, lever and paper on the visor | a setting does not arrive; a bad save is taken, a good one is not; the bus before does not come back |
 | `act1` | a bot of `tools/bots` plays the whole act at 8x (BOT, SEED, UNTIL, FROM, SPEED) | picture and rules differ in any frame; refused commands; things pile up |
 | `act2` | over the hundred by mouse and arrow keys: air, a vent, conductors, groups, a burst; then the average bot to 2,000 (FROM, SHORT) | the same; the dough does not answer the hand |
+| `act3` | through the glass, folds, stacks, calls from inside, loads in every phase and depth; then the average bot from four sizes to 50,000 (PARTS, LEGS, MINUTES) | a level is lost, picture and rules differ, no fifty thousand |
+| `act4` | over the city limits; the whole Waterfront by mouse and keys; the next district by the map; a jam by hand; a burst; the last district, 999,999, the last one, the credits, the last picture; ten districts by bot; loads in every district and every stage of the end; other games begun from there. About 25 minutes: `PARTS=enter,pier,jam,burst,end,ten,keep,keepend,jumps` picks some, `DISTRICTS=pier,campus` and `MINUTES=2` are for `ten`. Pictures in `shots/t54/play/` | a rule cannot be followed by watching the lips; a refused command; something is lost by loading; something of one game stays in the next |
 | `pushes` | hands in the dough at 300, 900 and 2,000: the sixteen upward pushes that once tore the crowd, then a wild minute; strips in `shots/t38/play` (SIZES, SECONDS, TO) | somebody is not drawn; heads that are not of about one size |
 | `swipe` | drags straight across a pocket of air, 0.15 to 3 s, three sizes, breathing in and out | a pocket does not go on in that direction |
 | `away` | does nothing, with a cord for the conductors; then closes the page for hours | no trip, or one while somebody is there; no sack, or two |
 
-Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by section, mean and worst, at SIZES aboard) and `listen`
+Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by section, mean and worst, at SIZES aboard, or at the giants of Act IV: `DISTRICTS=all`; every frame over 40 ms is named) and `listen`
 (the real game's sound, rendered in step with the clock into a WAV and a picture, with the loudness of every part of a trip; MIX, KNOBS).
 
-`lib.mjs` has the hands (`shove`, `mash`, `pull`, `buy`) and `sameBus`; `bots.mjs` brings any bot into the page.
+`lib.mjs` has the hands (`shove`, `mash`, `pull`, `buy`) and `sameBus`; `bots.mjs` brings any bot into the page. `core.mjs` has the rules without a picture, and
+`citySave({ at: 'stadium', aboard: 20000, parts, money, seed, change })`: a save at the open door of any district, those before it empty; `do('load', text)` takes it.
 The game adds to `state()`: `game crowd hand sound hud lessons scene gadgets debut finale menu settings cost pilot mood ride`; to `do()`:
 `mood(id)` (that is what goes on at the next stop), `give(money)`, `reach(most aboard, seed)` (played by the rules alone, then shown), `part(id, levels)`, `pocket(share, x, y)` (the only air in the belly), `forget(kind)` (they make their
 entrance again), `save()`, `load(text)`, `play(bot)`, `measure(true)` (ms by section in `state().cost`), `census()`, `hear([names])` (only
-these sounds from now on).
+these sounds from now on), `ending(part, t)` (the end once more: `empty walk queue over credits last`). `city` in the state is Act IV: `glance`, `giant`, `light`, `near`, `map`, `last`.
 
 ## Bots: `tools/bots`
 

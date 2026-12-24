@@ -31,6 +31,8 @@ interface Line {
   age: number;
   wiped: number;
   n: number;
+  /** Where the arrow pointed as it was painted, seen from its tail. */
+  arrow?: { x: number; y: number; side: number };
 }
 
 const WRITE = 0.5;
@@ -142,16 +144,31 @@ export class Chalk {
     const near = Math.abs(to.x - px) < wide / 2 + 20;
     const sx = l.o.align === 'left' ? (side > 0 ? wide + 16 : -16) : near ? 0 : side * (wide / 2 + 18);
     const sy = near ? (to.y < py ? -size - 10 : size * 0.5) : -size * 0.34;
-    const [dx, dy] = [to.x - px - sx, to.y - py - sy];
+    // It is painted once. Where it points to may breathe or sway: then the same arrow turns and stretches with it, and only for a
+    // large move there is a new one.
+    const [wx, wy] = [to.x - px - sx, to.y - py - sy];
+    const long = Math.hypot(wx, wy) || 1;
+    let was = l.arrow;
+    let [turn, stretch] = [0, 1];
+    if (was) {
+      turn = Math.atan2(wy, wx) - Math.atan2(was.y, was.x);
+      turn -= Math.PI * 2 * Math.round(turn / (Math.PI * 2));
+      stretch = long / (Math.hypot(was.x, was.y) || 1);
+    }
+    if (!was || was.side !== side || Math.abs(turn) > 0.45 || stretch < 0.65 || stretch > 1.5) {
+      was = l.arrow = { x: Math.round(wx), y: Math.round(wy), side };
+      [turn, stretch] = [0, 1];
+    }
+    const [dx, dy] = [was.x, was.y];
     const bow = l.o.bow ?? 0.2;
-    const [mx, my] = [sx + dx / 2 - dy * bow, sy + dy / 2 + dx * bow];
-    const [ex, ey] = [sx + dx, sy + dy];
+    const [mx, my] = [dx / 2 - dy * bow, dy / 2 + dx * bow];
+    const [ex, ey] = [dx, dy];
     const a = Math.atan2(ey - my, ex - mx);
     const head = 24;
-    const box = [Math.min(sx, mx, ex) - 34, Math.min(sy, my, ey) - 34, Math.max(sx, mx, ex) + 34, Math.max(sy, my, ey) + 34] as const;
-    const arrow = this.prints.get(`arrow:${Math.round(dx)}:${Math.round(dy)}:${Math.round(sx)}:${Math.round(sy)}:${bow}:${color}`, box, (p) => {
+    const box = [Math.min(0, mx, ex) - 34, Math.min(0, my, ey) - 34, Math.max(0, mx, ex) + 34, Math.max(0, my, ey) + 34] as const;
+    const arrow = this.prints.get(`arrow:${dx}:${dy}:${bow}:${color}`, box, (p) => {
       const draw = (w: number, c: number): void => {
-        p.line([sx, sy, mx, my, ex, ey], w, { color: c, ends: [0.6, 1], uneven: 0.4 });
+        p.line([0, 0, mx, my, ex, ey], w, { color: c, ends: [0.6, 1], uneven: 0.4 });
         p.line([ex + Math.cos(a + 2.5) * head, ey + Math.sin(a + 2.5) * head, ex, ey, ex, ey, ex + Math.cos(a - 2.5) * head, ey + Math.sin(a - 2.5) * head], w, { color: c, ends: [0.7, 0.7], uneven: 0.3 });
       };
       if (edge) draw(8 + edge, INK);
@@ -159,7 +176,7 @@ export class Chalk {
       rough(p, box[0], box[1], box[2] - box[0], box[3] - box[1], l.n + 7, edge ? 0.3 : color === PAPER ? 1 : 0.35);
     });
     const [f, t] = side > 0 ? [from, drawn] : [1 - drawn, 1 - from];
-    if (t > f) this.batch.pic(sliceX(arrow, f, t), { x: px, y: py }, edge ? 1 : 0.94);
+    if (t > f) this.batch.pic(sliceX(arrow, f, t), { x: px + sx, y: py + sy, rot: turn, sx: stretch }, edge ? 1 : 0.94);
   }
 }
 

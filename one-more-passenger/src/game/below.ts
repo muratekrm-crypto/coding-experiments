@@ -33,6 +33,8 @@ export class Below {
   private frames = 0;
   /** The bus of this level has its window. The first one is cut in as the act begins: see `plunge.ts`. */
   open = false;
+  /** In Act IV the window has another place, and is only there when somebody calls. */
+  city: { readonly on: boolean; window(): (Spot & { size: number }) | null } | null = null;
   /** Nothing moves that an eye follows: time for the heavy work. */
   calm = true;
   private waited = 0;
@@ -267,8 +269,14 @@ export class Below {
     const { home } = this.house;
     const { dough } = home;
     if (!this.open || !dough.on || this.game.state.bus.phase === 'burst') return null;
-    const l = dough.lane(dough.spot(PANE.x, PANE.y));
-    return { ...home.toPicture(l.x, l.y), size: PANE.size };
+    const own = this.city?.on ? this.city.window() : null;
+    if (this.city?.on && !own) return null;
+    const l = dough.lane(own ?? dough.spot(PANE.x, PANE.y));
+    return { ...home.toPicture(l.x, l.y), size: own?.size ?? PANE.size };
+  }
+  /** Its middle, in units of the belly. */
+  get spot(): Spot {
+    return (this.city?.on ? this.city.window() : null) ?? this.house.home.dough.spot(PANE.x, PANE.y);
   }
   /** The pictures behind the first window are there. */
   get ready(): boolean {

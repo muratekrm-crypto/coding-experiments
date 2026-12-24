@@ -70,7 +70,8 @@ export class Ride {
     const { game, stage } = this;
     const { bus } = game;
     this.time += dt;
-    const on = bus.phase === 'ride';
+    // A town on wheels fills the road from one side to the other: nothing else happens on it.
+    const on = bus.phase === 'ride' && !game.city;
     if (on && !this.turn) [this.turn, this.before] = [Ride.at(game.state.seed, bus.place), 0];
     if (!on) this.turn = null;
     stage.push.lean = stage.push.tilt = 0;

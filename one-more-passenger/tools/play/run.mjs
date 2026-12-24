@@ -1,11 +1,11 @@
 // Plays the game by mouse and keyboard, from the first look to the hundredth passenger, two scenarios at a time.
-//   npm run play                 all of them (about ten minutes without a graphics card)
+//   npm run play                 all of them (about half an hour without a graphics card)
 //   npm run play -- rough keep   only these; the comment at the top of each file says what it does and which variables it takes
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT } from '../shot.mjs';
 
-const ALL = ['start', 'newcomer', 'evening', 'moods', 'bursts', 'keep', 'rough', 'menu', 'act1', 'act2', 'act3', 'pushes', 'swipe', 'away'];
+const ALL = ['start', 'newcomer', 'evening', 'moods', 'bursts', 'keep', 'rough', 'menu', 'act1', 'act2', 'act3', 'act4', 'pushes', 'swipe', 'away'];
 
 const asked = process.argv.slice(2);
 const wrong = asked.filter((n) => !ALL.includes(n));

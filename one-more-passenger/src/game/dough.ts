@@ -359,7 +359,7 @@ export class Dough {
   private inCells(game: Game): number {
     // Whoever is in a parcel or in the small bus is aboard, too, but nobody sees them stand there.
     const decks = game.inside?.buses ?? [];
-    let n = decks.length > 0 ? decks[0]!.loose : game.live().people;
+    let n = decks.length > 0 && !game.city ? decks[0]!.loose : game.live().people;
     for (const p of this.crowd.people.values()) if (p.role === 'aboard') n -= p.heads;
     return Math.max(0, n);
   }
@@ -370,7 +370,8 @@ export class Dough {
     const { bus, breath } = game;
     const { fill, openings } = game.live();
     const air = game.belly;
-    const burst = bus.phase === 'burst';
+    // The bus of Act IV holds: it only spits.
+    const burst = bus.phase === 'burst' && !game.city;
     const board = bus.phase === 'board';
     pose.size = crowd.body.size;
     pose.strain = w ? w.strain : board ? Math.min(1, game.strain()) : 0.15;
@@ -432,7 +433,8 @@ export class Dough {
     // How many: whoever has a body is not in the cells, and those who get off do so one after the other.
     const goal = this.inCells(game);
     const fewer = goal < this.aboard - this.late - 0.5;
-    if (bus.phase === 'burst') this.late = 0;
+    const torn = bus.phase === 'burst' && !game.city;
+    if (torn) this.late = 0;
     else if (bus.phase === 'change') {
       // Between two acts there is something to be seen: nobody gets off before that.
       if (fewer) [this.late, this.stay, this.off] = [this.aboard - goal, true, true];
@@ -450,7 +452,7 @@ export class Dough {
       }
       this.late = this.late > 0 ? Math.max(0, this.late - Math.max(4, this.late * 3, this.aboard / 1.6) * (dt / OUT)) : 0;
     }
-    this.aboard = bus.phase === 'burst' ? 0 : goal + Math.round(this.late);
+    this.aboard = torn ? 0 : goal + Math.round(this.late);
 
     // The hand in the dough: where the core says it is.
     const { body } = belly;
@@ -502,7 +504,7 @@ export class Dough {
       lookAt: sight.left > 0 ? sight : bus.hand && pose.strain > 0.25 ? belly.door : null, look: sight.left > 0 ? Math.min(1, sight.left * 2) : 0.7,
       wave: this.wave >= 0 ? { at: this.wave, high: 0.9 } : null,
     });
-    const gone = bus.phase === 'burst' && bus.since < FLIGHT + 1;
+    const gone = torn && bus.since < FLIGHT + 1;
     if (this.aboard === 0) cells.settle(0);
     cells.update(frame, gone ? 0 : dt);
     cells.view.scale.set(1 / k);

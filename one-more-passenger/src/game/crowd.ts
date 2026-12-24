@@ -1,4 +1,5 @@
 import type { Game, GameEvent } from '../core/index.ts';
+import { ACT4, CITY } from '../core/data/act4.ts';
 import { Rng } from '../engine/rng.ts';
 import { buildOf, type BusRig, type Rider } from '../render/busrig.ts';
 import { settle } from '../render/busrig-row.ts';
@@ -56,6 +57,9 @@ export interface Person extends Rider {
   deep: number;
   small?: number;
 }
+
+/** The giants of Act IV and the last one of all have no body in here: see `city/` and `ending.ts`. */
+const ELSEWHERE: ReadonlySet<string> = new Set(ACT4.kinds.map((k) => k.id));
 
 /** So long it takes to become one of the many. */
 const SINK = 0.36;
@@ -152,10 +156,12 @@ export class Crowd {
   // ------------------------------------------------------------------------------------------------------------------ the body
 
   private measure(): Body {
-    const { sheet, openings } = this.game.live();
+    const { sheet, openings, people } = this.game.live();
     const wide = (this.game.state.parts['wide-door'] ?? 0) > 0;
-    this.key = `${sheet.room.toFixed(2)} ${openings.join()} ${wide} ${this.soft}`;
-    if (this.soft) return doughFor(sheet.room, openings);
+    // In Act IV they all stay aboard, and the belly is as large as they are many. It grows in small steps.
+    const room = this.game.city ? Math.pow(1.02, Math.round(Math.log(Math.max(CITY.start, people)) / Math.log(1.02))) : sheet.room;
+    this.key = `${room.toFixed(2)} ${openings.join()} ${wide} ${this.soft}`;
+    if (this.soft) return doughFor(room, openings);
     return bodyFor(sheet.room, openings, wide);
   }
 
@@ -310,7 +316,7 @@ export class Crowd {
         // As long as the next one has to wait, this one may wriggle.
         const until = Math.max(0.18, this.game.bus.next - 0.08);
         shove.parties.forEach((p, i) => {
-          const who = this.people.get(p.id) ?? (this.soft && shove.by === 'crew' && i < 2 ? this.thrown(p, i) : undefined);
+          const who = this.people.get(p.id) ?? (this.soft && shove.by === 'crew' && i < 2 && !ELSEWHERE.has(p.kind) ? this.thrown(p, i) : undefined);
           if (!who) return;
           const mine = i === 0 && shove.by === 'you';
           this.goIn(who, shove.opening, { fly: mine ? 0 : 0.13 + 0.05 * i, until: mine ? until : until + 0.2, grade: shove.grade, speed: 640 + 420 * shove.charge + 160 * (1 - fill) });
@@ -458,7 +464,7 @@ export class Crowd {
     for (const p of this.people.values()) if (p.role === 'aboard') aboard++;
     for (const p of bus.riders) {
       // A load that was folded further in lies on the floor: that is a parcel, and nobody that one could draw a face on.
-      if (p.kind === 'parcel') continue;
+      if (p.kind === 'parcel' || ELSEWHERE.has(p.kind)) continue;
       let who = this.people.get(p.id);
       if (!who) {
         if (this.soft || aboard >= MOST_DRAWN) continue;
@@ -480,6 +486,7 @@ export class Crowd {
     }
     const riding = bus.phase === 'ride';
     bus.queue.forEach((p, i) => {
+      if (ELSEWHERE.has(p.kind)) return;
       let who = this.people.get(p.id);
       if (!who) {
         if (this.world.beans.length >= MOST_BODIES + 6) return;
@@ -877,6 +884,8 @@ export class Crowd {
     }
     if (this.guest) this.letGo(this.guest);
     this.guest = null;
+    // It spits out what does not fit, and holds together: see `city/`.
+    if (this.game.city) return;
     // As many of the many as the eye can follow.
     if (this.soft) for (let i = 0; i < 64; i++) {
       const one = this.one(i);

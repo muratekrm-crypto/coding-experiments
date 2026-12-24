@@ -1,3 +1,5 @@
+const SLOW = 40;
+
 /** What a frame costs, by section, for the tests. Switched off it does nothing. */
 export class Cost {
   on = false;
@@ -6,6 +8,8 @@ export class Cost {
   private readonly frame = new Map<string, number>();
   private readonly worst = new Map<string, number>();
   private at = 0;
+  /** The frames that somebody may have noticed: which frame, how long, and the section that took the most. */
+  private slow: string[] = [];
 
   begin(): void {
     if (this.on) this.at = performance.now();
@@ -26,6 +30,10 @@ export class Cost {
       all += v;
     }
     this.add('all', all);
+    if (all > SLOW && this.slow.length < 40) {
+      const [most] = [...this.frame].sort((a, b) => b[1] - a[1]);
+      this.slow.push(`${this.frames}: ${all.toFixed(0)} (${most![0]} ${most![1].toFixed(0)})`);
+    }
     this.frame.clear();
   }
   private add(k: string, v: number): void {
@@ -35,6 +43,7 @@ export class Cost {
   reset(on: boolean): void {
     this.on = on;
     this.frames = 0;
+    this.slow = [];
     for (const m of [this.sum, this.frame, this.worst]) m.clear();
   }
 
@@ -42,6 +51,6 @@ export class Cost {
   state(): Record<string, unknown> {
     const n = Math.max(1, this.frames);
     const cut = (v: number): number => Math.round(v * 100) / 100;
-    return { frames: this.frames, mean: Object.fromEntries([...this.sum].map(([k, v]) => [k, cut(v / n)])), worst: Object.fromEntries([...this.worst].map(([k, v]) => [k, cut(v)])) };
+    return { frames: this.frames, slow: this.slow, mean: Object.fromEntries([...this.sum].map(([k, v]) => [k, cut(v / n)])), worst: Object.fromEntries([...this.worst].map(([k, v]) => [k, cut(v)])) };
   }
 }

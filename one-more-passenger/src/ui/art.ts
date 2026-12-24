@@ -3,6 +3,7 @@ import { arc, ell, Painter, pathOf, PicAtlas, poly, toned, type FillOpts, type P
 import { css, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { WOOD } from './parts/pens.ts';
 import { HANG, PARCEL, PICTURES } from './parts/pictures.ts';
+import { LENT } from './parts/pictures4.ts';
 
 /** Everything of the interface that never changes, painted once on one atlas. Units are design units. */
 export interface UiArt {
@@ -67,6 +68,7 @@ export function paintUi(): UiArt {
     if (bolt) at.add(`bolt:${id}`, bolt.box, bolt.draw, 1.3);
     if (free) at.add(`free:${id}`, free.box, free.draw, 1.6);
   }
+  for (const [id, lent] of Object.entries(LENT)) at.add(`free:${id}`, lent.box, lent.draw, 1.6);
   wall(at);
   small(at);
   const probe = document.createElement('canvas').getContext('2d')!;

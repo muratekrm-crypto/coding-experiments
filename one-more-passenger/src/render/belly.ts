@@ -170,6 +170,13 @@ export class BellyView {
   shove(x: number, y: number, vx: number, vy: number, r = 120): void {
     this.body.shove(x, y, vx, vy, r);
   }
+  /** How many times its own size the cab is drawn. */
+  set cabSize(k: number) {
+    this.cab.grow = k;
+  }
+  get cabSize(): number {
+    return this.cab.grow;
+  }
   /** Up it goes, all of it: a pothole. Units/s. */
   bump(v: number): void {
     this.body.bump(v);
@@ -530,6 +537,6 @@ export class BellyView {
     old['belly.mid'].angle = 0;
     this.cab.carry();
     const k = Math.pow(m.g, 0.7);
-    for (const { anchor, node } of this.bus['bolted']) node.scale.set(/^(cab|bumper|whistle|wheel.front)/.test(anchor) ? 1 : k);
+    for (const { anchor, node } of this.bus['bolted']) node.scale.set(/^(cab|bumper|whistle|wheel.front)/.test(anchor) ? this.cab.grow : k);
   }
 }

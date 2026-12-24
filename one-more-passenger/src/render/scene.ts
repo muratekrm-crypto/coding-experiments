@@ -236,6 +236,11 @@ export class SceneView {
   stop(place: number): Stop {
     return (this.crossing !== null && place >= this.arrival ? this.next! : this.world).stop(place);
   }
+  /** Where the houses of a stop near the bus stand, in the units of their row when the bus is there, and which they are; the row moves `depth` times as fast as the lane. */
+  houses(place: number): { id: string; x: number; depth: number } | null {
+    const h = this.world.houses(place);
+    return h && { ...h, depth: this.world.setting.rowDepth };
+  }
   /** Lane units driven since the start: turns the wheels. */
   get distance(): number {
     return this.crossing === null ? this.origin + this.roam + (this.place - this.since + this.trip.way) * this.leg : this.origin + (this.place - this.since) * this.leg + this.trip.way * CROSSING;

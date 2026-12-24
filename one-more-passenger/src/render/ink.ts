@@ -957,6 +957,8 @@ export class PicAtlas<K extends string> {
       s.x += w + gap;
       return spot;
     });
+    // Not every machine takes a texture that is taller than this.
+    if (bottom > 4096 && width <= 2048) return this.print(width * 2, scale);
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = Math.ceil(bottom / 64) * 64;

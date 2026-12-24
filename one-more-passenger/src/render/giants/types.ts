@@ -19,6 +19,8 @@ export interface Stamp {
   /** 0 = just now … 1 = dry. Default 1. It comes down large and lands with a thud that the caller makes: see `GiantView.thump`. */
   age?: number;
   ok?: boolean;
+  /** It has been used: 0 = no … 1 = faded away. */
+  used?: number;
 }
 
 /** Everything a giant reads, once a frame. World units; angles in radians. */

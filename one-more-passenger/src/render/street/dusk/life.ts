@@ -85,6 +85,10 @@ export class DuskLife implements Extra {
     }));
     return s;
   }
+  houses(place: number): { id: PlaceId; x: number } | null {
+    const g = this.places.get(place);
+    return g ? { id: g.id, x: g.hero } : null;
+  }
   private assign(place: number, id: PlaceId | undefined): void {
     if (!id || this.places.get(place)?.id === id) return;
     this.places.set(place, { id, hero: 0, lane: 0, pole: 0, wide: 0, seen: false, gone: this.dark(id), memo: {} });

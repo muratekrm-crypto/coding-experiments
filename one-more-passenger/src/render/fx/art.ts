@@ -101,7 +101,7 @@ export function paintFx(words: ReadonlyMap<string, WordStyle>): FxArt {
     const w = probe.measureText(text).width;
     sizes.set(text, word(at, text, style, w));
   }
-  const canvas = at.print(2048, 1.4);
+  const canvas = at.print(4096, 1.4);
   const texture = Texture.from(canvas);
   texture.source.autoGenerateMipmaps = true;
   const list = (name: string, n: number): Pic[] => Array.from({ length: n }, (_, i) => at.pics[`${name}${i}`]!);

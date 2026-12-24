@@ -52,7 +52,7 @@ const kneading = (seed: number, most: number): Game => {
 };
 
 test('the saves that players have are read, lack nothing, and go on: in the game as it is shown, and into the next acts', () => {
-  assert.ok(OLD.length >= 27);
+  assert.ok(OLD.length >= 35);
   for (const { name, text } of OLD) {
     const was = JSON.parse(decode(text.trim().split('.')[2]!)) as { v: number; state: Loose };
     assert.equal(`v${was.v}`, name.slice(0, 2));
@@ -64,6 +64,7 @@ test('the saves that players have are read, lack nothing, and go on: in the game
       for (const key of ['money', 'parts', 'best', 'met', 'time', 'rng', 'news', 'hooks', 'act', 'breath'] as const) assert.deepEqual(state[key], was.state[key], `${name}: ${key}`);
       assert.deepEqual(state.bus.riders, was.state['bus'].riders, name);
       if (was.v < 3) assert.deepEqual([state.stats.strokes, state.stats.pffts, state.bus.trip.strokes], [0, 0, 0], name);
+      if (was.v < 8) assert.equal(state.stats.bestPfft, 0, name);
       if (was.v < 4) assert.deepEqual([state.stats.dives, state.stats.folds, state.layers['inside']], [0, 0, undefined], name);
       else assert.deepEqual(state.layers['inside'], was.state['layers'].inside, name);
       if (was.v < 5) assert.deepEqual([state.stats.giants, state.layers['city']], [0, undefined], name);

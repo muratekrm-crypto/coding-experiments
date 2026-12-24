@@ -119,6 +119,11 @@ export class BusView {
   /** Share of the rivets that this crowd has cost so far. */
   private loss = 0;
 
+  /** Whoever sits at the wheel: for the one time that nobody does. */
+  get seat(): Container {
+    return this.driver.view;
+  }
+
   constructor(opts: BusOpts = {}) {
     this.art = paintBus(opts.motto ?? 'ROOM FOR ONE MORE');
     this.boil = opts.boil ?? 1;

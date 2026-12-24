@@ -42,7 +42,8 @@ export function showFor(n: number, o: Show): Show {
 /** The colour (0xrrggbb) that person k of n holds up, or -1: their own. */
 export function shownBy(sheet: Uint8Array, k: number, n: number, door: 'left' | 'right', w: Show): number {
   const d = wearDice(k);
-  if (((d & 255) / 255) > w.share * 1.1 - 0.05) return -1;
+  // (Before the first frame nobody has a place yet.)
+  if (k >= n || ((d & 255) / 255) > w.share * 1.1 - 0.05) return -1;
   const s = (k + 0.5) / n;
   let x = door === 'left' ? 1 - s : s;
   let y = heightOf(k);

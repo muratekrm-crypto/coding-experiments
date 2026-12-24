@@ -6,6 +6,9 @@ import type { GiantArt } from '../types.ts';
 const BAYS = [-268, -50, 168, 386];
 const BAY = 218;
 const EYE = { rx: 50, ry: 57 };
+/** The carpet: so many pieces, each so long. */
+const RUNS = 3;
+const RUN = 372;
 const COLORS = [TURQUOISE, SUNFLOWER, TOMATO, PINK] as const;
 
 const stall = (x: number): number[] => [x + 22, -40, x + 22, -40, x + 22, -168, x + 40, -196, x + BAY / 2, -208, x + BAY - 40, -196, x + BAY - 22, -168, x + BAY - 22, -40, x + BAY - 22, -40];
@@ -176,22 +179,23 @@ export const market: GiantArt = {
   over: (s) => {
     const out = s.glide('carpet', Math.max(0, Math.min(1, s.pose.carpet ?? 0)), 0.08);
     if (out < 0.02) return;
-    // From the lip of the gate down to the street, and along it towards the queue.
+    // Over the lip of the gate down to its foot, round the corner, and along under all the tables into the door: whoever comes now, slides.
     const at = { x: 0, y: 0 };
-    s.body.at(-432, -66, at);
-    const fall = Math.max(10, s.pose.y + 10 - at.y);
-    const long = out * 400;
-    const place = (l: number, u: number, o: { x: number; y: number }): void => {
-      const down = Math.min(l, fall);
-      const on = Math.max(0, l - fall);
-      const k = Math.min(1, on / 60);
-      const wave = Math.sin(l * 0.045 - s.time * 9) * 5 * (1 - out * 0.6);
-      o.x = at.x + u * (122 - 50 * k) - on + wave * (1 - k);
-      o.y = at.y + down + u * 46 * k * -1 + (on > 0 ? 8 * k + wave * 0.4 : 0);
-    };
-    s.bend('carpet', 26, 3, (x, y, o) => place((x / 420) * long, (y - 48) / 96, o), out);
-    const end = { x: 0, y: 0 };
-    place(long, 0, end);
-    s.put('roll', end.x - 6, end.y - 16 * (1 - out) - 6, -long * 0.03, 0.55 + 0.6 * (1 - out));
+    const far = RUNS * RUN;
+    const long = out * far;
+    const wave = (l: number): number => Math.sin(l * 0.03 - s.time * 14) * 5 * (1 - out * 0.75);
+    for (let i = 0; i < RUNS && long > i * RUN + 4; i++) {
+      const piece = Math.min(RUN, long - i * RUN);
+      s.bend('carpet', 14, 3, (x, y, o) => {
+        const l = i * RUN + (x / 420) * piece;
+        s.body.at(-500 + l, 4 - 84 * (1 - y / 96) + wave(l), o);
+      });
+    }
+    s.bend('carpet', 5, 3, (x, y, o) => {
+      const l = x / 420;
+      s.body.at(-432 + (y - 48) * 1.25, -78 + 82 * l * Math.min(1, out * 4), o);
+    });
+    s.body.at(-500 + long, -40, at);
+    if (out < 0.97) s.put('roll', at.x + 4, at.y, long * 0.03, 1.1 - 0.35 * out);
   },
 };

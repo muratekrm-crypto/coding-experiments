@@ -67,7 +67,7 @@ export function stateShape(book: Rulebook): Shape<GameState> {
     moods: object<Moods>({ seen: table(count, (id) => book.moods.has(id)), last: maybe(text()), wait: int(0, 99) }), best: heads,
     news: list(object<News>({ at: time, what: text(), id: text() }), 2000),
     stats: object<Stats>({
-      trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, strokes: count, pffts: count, dives: count, folds: count, giants: count, carried: count, earned: int(0, MOST_MONEY),
+      trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, strokes: count, pffts: count, bestPfft: num(0, 60), dives: count, folds: count, giants: count, carried: count, earned: int(0, MOST_MONEY),
       bestCram: num(0, 1e3), bestTrip: int(0, MOST_MONEY), shoved: table(count, kind), incomes: list(int(0, MOST_MONEY), 3),
     }),
     options: object<Options>({ window: num(1, 2) }),

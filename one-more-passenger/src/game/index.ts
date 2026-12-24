@@ -5,9 +5,10 @@ import type { GameApp } from '../engine/app.ts';
 import type { Hook } from '../engine/hook.ts';
 import { printShop } from '../render/ink.ts';
 import { Hud, modelOf } from '../ui/index.ts';
-import { SceneView, noon, seaside } from '../render/scene.ts';
+import { dusk, SceneView, noon, seaside } from '../render/scene.ts';
 import { Air } from './air.ts';
 import { Below } from './below.ts';
+import { City } from './city/index.ts';
 import { Cost } from './cost.ts';
 import { Crowd } from './crowd.ts';
 import { Crew } from './crew.ts';
@@ -72,6 +73,7 @@ export class OnTheRoad {
   readonly plunge: Plunge;
   readonly usher: Usher;
   readonly voices: Voices;
+  readonly city: City;
   readonly pause: Pause;
   readonly cost = new Cost();
   /** A bot that plays instead of the player. */
@@ -94,12 +96,13 @@ export class OnTheRoad {
     const outer = (this.outer = viewOf(this.game, 0));
     const soft = this.game.belly !== null;
     this.crowd = new Crowd(outer);
-    this.stage = new Stage(app, this.crowd, BAND[0]!, new SceneView(app, { seed: 7, setting: soft ? seaside : noon }), { soft });
-    this.hud = new Hud(app, { pullAway: () => this.pullCord(), buy: (part) => this.give({ type: 'buy', part }) === null, pause: () => this.pause.open(), out: (level) => this.below.want(level), shout: () => this.below.shout() });
+    this.stage = new Stage(app, this.crowd, BAND[0]!, new SceneView(app, { seed: 7, setting: outer.city ? dusk : soft ? seaside : noon }), { soft });
+    this.hud = new Hud(app, { pullAway: () => this.pullCord(), buy: (part) => this.give({ type: 'buy', part }) === null, pause: () => this.pause.open(), out: (level) => this.below.want(level), shout: () => this.below.shout(), horn: () => this.city.blow() });
     this.sound = new Sound(this.stage, outer, this.settings.now);
     this.speech = new Speech(this.stage, this.hud, outer);
     this.hand = new Hand(this.stage, outer, (c) => this.give(c));
     this.show = new Show(this.stage, this.hud, this.sound, this.speech, outer);
+    this.show.loud = () => this.finale.loud;
     this.show.helper = () => this.hand.rest;
     this.lessons = new Lessons(this.stage, this.hud, this.hand, outer);
     this.debut = new Debut(this.stage, this.hud, this.sound, this.speech, outer);
@@ -116,12 +119,17 @@ export class OnTheRoad {
     this.plunge = new Plunge(this.stage, this.hud, this.sound, this.speech, this.finale, this.below);
     this.usher = new Usher(this.stage, this.hud, this.speech, this.below);
     this.voices = new Voices(this.hud, this.speech, this.below);
+    this.city = new City({ stage: this.stage, hud: this.hud, hand: this.hand, sound: this.sound, speech: this.speech, give: (c) => this.give(c) }, outer);
+    this.city.inside = () => this.below.depth > 0 || this.below.dive.flying;
+    this.city.talk.window = () => this.below.glass(1);
+    this.below.city = this.city;
+    this.city.entry.up = () => this.below.depth > 0 && void this.give({ type: 'dive', to: 0 });
     this.lessons.air = this.air;
-    this.hand.elsewhere = () => this.below.pose(this.hand.at) ?? (this.below.depth > 0 ? null : this.air.pose());
+    this.hand.elsewhere = () => this.below.pose(this.hand.at) ?? (this.below.depth > 0 ? null : this.city.on ? this.city.pose() : this.air.pose());
     this.letGo = new LetGo(this.stage, this.sound, this.speech);
     this.moods.more = (over) => this.letGo.draw(over);
     this.pause = new Pause(this);
-    this.stage.front.addChild(this.works.under, this.hand.view);
+    this.stage.front.addChild(this.works.under, this.city.tools.under, this.hand.view);
     app.hud.addChild(this.hud.view, this.stage.front, this.stage.fx.over);
     this.crowd.hooks = {
       in: (_who, hole, slow) => this.sound.in(slow, hole),
@@ -158,11 +166,13 @@ export class OnTheRoad {
   /** Go on with this game: a new one, a loaded one. The picture is built anew from its state. */
   begin(game: Game): void {
     this.unwatch();
+    this.city.last.leave();
     this.game = game;
     const outer = (this.outer = viewOf(game, 0));
     this.stage.open(outer);
     this.crowd.reset(outer);
     this.stage.begin(outer);
+    this.city.reset(outer);
     this.hand.to(this.stage, outer);
     this.hand.reset(outer);
     this.sound.reset(outer);
@@ -183,6 +193,9 @@ export class OnTheRoad {
     this.plunge.reset(outer);
     this.usher.reset(outer);
     this.voices.reset(outer);
+    // The end begins from a street that has been set up once, as if somebody had driven there.
+    if (outer.city && outer.city.stage !== 'work') this.frame(0);
+    this.city.last.reset(outer);
     for (const key of Object.keys(this.settings.now) as SettingId[]) this.obey(key);
     this.unwatch = game.watch((e) => this.note(e));
   }
@@ -265,6 +278,8 @@ export class OnTheRoad {
 
   private note(e: GameEvent): void {
     if (e.type === 'save') return this.keep();
+    // From the empty stop on there is only one who tells what happens.
+    if (this.city.last.active) return this.city.last.note(e);
     // Before anybody else looks: in the next act the belly is somebody else's.
     this.leap.note(e);
     // Inside the purse only comes when something falls into it.
@@ -287,11 +302,20 @@ export class OnTheRoad {
     this.plunge.note(e);
     this.usher.note(e);
     this.voices.note(e);
+    this.city.note(e);
+    this.city.last.note(e);
+    if (this.city.last.active) this.below.dive.set(0);
+    if (e.type === 'act' && e.act === 'city') {
+      this.show.fit();
+      // Whoever waited at the next stop of the old town waits there still.
+      this.moods.reset(this.outer);
+    }
   }
 
   private wire(): void {
     const { app, hand, hud, pause, gadgets, moods } = this;
     const { clock, input } = app;
+    const { last } = this.city;
     this.settings.on((key) => this.obey(key));
     app.canvas.style.cursor = 'none';
     clock.onStep((dt) => this.step(dt));
@@ -299,12 +323,18 @@ export class OnTheRoad {
     const point = (x: number, y: number): void => {
       hand.move(x, y);
       const { below } = this;
-      const on = hud.move(x, y);
+      // While the map lies there it is all there is.
+      const board = !hand.held && below.depth === 0 && this.city.board.move(x, y);
+      if (this.city.board.isOpen) hud.leave();
+      const on = board ? 'above' : hud.move(x, y);
       // A held hand has no eyes for windows, and inside there is nothing of what hangs on the big bus.
       if (on || hand.held) hand.over = on;
       else if (below.over(x, y) !== null) hand.over = 'glass';
       else if (below.depth > 0) hand.over = below.focus?.odd.move(x, y) ? 'thing' : null;
-      else {
+      else if (this.city.on) {
+        this.city.grip.move(x, y);
+        hand.over = null;
+      } else {
         this.stage.pointer = this.stage.toRoom(x, y);
         hand.over = moods.move(x, y) ? 'shoo' : gadgets.move(x, y) ? 'thing' : this.air.move(x, y) ? 'vent' : null;
       }
@@ -312,17 +342,21 @@ export class OnTheRoad {
     input.events.on('move', (p) => {
       this.stirred = true;
       if (pause.move(p.x, p.y)) hand.move(p.x, p.y);
+      else if (last.active) last.move(p.x, p.y);
       else point(p.x, p.y);
     });
     input.events.on('down', (p) => {
       if (pause.down(p.x, p.y)) return hand.move(p.x, p.y);
+      if (last.active) return last.down(p.x, p.y);
       point(p.x, p.y);
+      if (this.below.depth === 0 && this.city.board.down(p.x, p.y)) return;
       if (hud.down(p.x, p.y)) {
         hand.pulls = hand.over === 'cord';
         return;
       }
       if (hand.over === 'glass') return this.below.want(this.below.over(p.x, p.y));
       if (this.below.depth > 0) return void (hand.over === 'thing' && this.below.focus?.odd.pick() ? 0 : hand.press());
+      if (this.city.on) return this.city.down(p.x, p.y);
       if (hand.over === 'shoo' || (hand.over === 'thing' && gadgets.press())) return;
       if (hand.over === 'vent' && this.air.grab()) return;
       // People before dough: a press on the belly is meant for the air in it, unless somebody hangs there.
@@ -330,7 +364,9 @@ export class OnTheRoad {
     });
     input.events.on('up', (p) => {
       if (pause.up(p.cancelled)) return;
+      if (last.active) return last.up();
       point(p.x, p.y);
+      if (this.city.board.map?.up()) return;
       hand.pulls = false;
       hud.up();
       this.air.release(p);
@@ -338,10 +374,11 @@ export class OnTheRoad {
     });
     input.events.on('wheel', (w) => {
       this.stirred = true;
-      if (!pause.wheel(w.x, w.y, w.delta) && !pause.isOpen) this.below.wheel(w.delta);
+      if (!pause.wheel(w.x, w.y, w.delta) && !pause.isOpen && !last.active) this.below.wheel(w.delta);
     });
     input.events.on('leave', () => {
       pause.leave();
+      this.city.board.map?.leave();
       hud.leave();
       hand.leave();
       hand.over = null;
@@ -349,10 +386,14 @@ export class OnTheRoad {
     });
     input.events.on('keydown', ({ code }) => {
       this.stirred = true;
-      if (pause.key(code) || hud.key(code)) return;
+      if (pause.key(code)) return;
+      if (last.active) return void last.key(code, true);
+      if (this.below.depth === 0 && this.city.on && this.city.board.key(code)) return;
+      if (hud.key(code)) return;
       const shift = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
       if (code === 'Tab') return this.below.tab(shift);
       const inside = this.below.depth > 0;
+      if (this.city.on && !inside) return code === 'KeyM' ? hud.blow() : this.city.key(code);
       // Whoever holds somebody at the door chooses with the arrows where they go in. Else they are for the dough.
       if (!hand.held && !inside && this.air.key(code, true, shift)) return;
       if (code === 'Space') hand.press(true);
@@ -368,6 +409,7 @@ export class OnTheRoad {
       }
     });
     input.events.on('keyup', ({ code }) => {
+      if (last.active) return void last.key(code, false);
       this.air.key(code, false, false);
       if (!pause.keyup(code) && (code === 'Space' || code === 'KeyH')) hand.release();
     });
@@ -383,6 +425,7 @@ export class OnTheRoad {
       this.stirred = false;
       this.game.step(dt);
       cost.mark('core');
+      if (this.city.last.active) continue;
       this.hand.step(dt);
       this.air.step(dt, this.hand.at);
       this.letGo.step(dt);
@@ -406,6 +449,13 @@ export class OnTheRoad {
     // Nobody is in the hand, nobody screams, nothing rolls: a moment in which a picture may take a little longer.
     const { bus } = outer;
     below.calm = this.pause.isOpen || (bus.phase === 'board' && !hand.held && bus.scream === null && stage.warp.speed === 1 && below.depth === 0);
+    if (this.city.last.frame(this.pause.isOpen ? 0 : real)) {
+      stage.rest(real);
+      cost.mark('stage');
+      this.sound.frame(real, { time: clock.time, speed: clock.speed }, false);
+      cost.mark('sound');
+      return cost.end();
+    }
     below.begin(dt, real);
     const inside = below.depth > 0;
     stage.pointer = inside ? { x: -900, y: -420 } : stage.toRoom(hand.at.x, hand.at.y);
@@ -415,7 +465,9 @@ export class OnTheRoad {
     if (bus.phase === 'change') count = Math.max(count, this.heads);
     this.heads = count;
     this.finale.frame(dt);
+    this.city.before(dt);
     if (below.street) stage.update(dt, outer, { rough: inside ? 0 : hand.lean, attention: null, plate: String(count) });
+    if (below.street) this.city.frame(dt);
     below.update(dt, hand.at);
     const { focus } = below;
     if (focus) count = Math.max(focus.game.live().people, 0);
@@ -431,12 +483,17 @@ export class OnTheRoad {
     cost.mark('stage');
     // What hangs on the big bus moves only while somebody can see it.
     if (below.street) {
-      this.gadgets.frame(dt);
-      this.habits.frame(dt);
       this.moods.frame(dt);
       this.air.frame(dt);
-      this.crew.frame(dt);
-      this.works.frame(dt, this.air.pose());
+      // What Acts I and II have bolted on and hired is small now, and out of the picture.
+      const old = !this.city.on;
+      for (const part of [this.gadgets, this.crew, this.works]) for (const v of part.views) v.renderable = old;
+      if (old) {
+        this.gadgets.frame(dt);
+        this.habits.frame(dt);
+        this.crew.frame(dt);
+        this.works.frame(dt, this.air.pose());
+      }
     }
     this.ride.frame(dt);
     this.show.frame(dt);
@@ -449,12 +506,13 @@ export class OnTheRoad {
     below.finish(dt, real);
     this.usher.frame(dt, hand.held);
     this.voices.frame(dt);
+    this.city.finish(dt, real);
     cost.mark('show');
     hud.tall = stage.dough.on;
     const model = { ...modelOf(focus?.game ?? outer), count, ...below.above() };
     // The sign speaks of the bus in the street.
     if (inside) model.goal = null;
-    hud.update(real, focus ? this.usher.shape(model) : this.lessons.shape(this.finale.shape(model)));
+    hud.update(real, focus ? this.usher.shape(model) : this.lessons.shape(this.finale.shape(this.city.shape(model))));
     cost.mark('hud');
     stage.finish(dt, real);
     below.lay(dt, hand.at);
@@ -471,6 +529,7 @@ export class OnTheRoad {
   /** Where the signs find door, wheels and driver of the bus under the hand. */
   private place(stage: Stage<Ground>): void {
     const { places } = this.hud;
+    if (this.city.on && stage === (this.stage as Stage<Ground>)) return this.city.places(places);
     const p = stage.places();
     Object.assign(places.door, p.door);
     Object.assign(places.wheels, p.wheels);

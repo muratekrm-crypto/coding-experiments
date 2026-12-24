@@ -126,8 +126,8 @@ export const CITY_ROAD: Readonly<Record<(typeof ACT4.milestones)[number]['id'], 
 /** On the map. */
 export const MAP = { title: 'WHO IS STILL OUT THERE?', here: 'WE ARE HERE', next: 'NEXT STOP', empty: 'EMPTY', locked: 'LATER', outside: 'still outside' } as const;
 
-/** Stamped: all of a giant is in; a district is empty; the apprentices are stuck; and the last one. */
-export const CITY_SHOUT = { swallowed: 'ALL IN!', emptied: 'NOBODY LEFT', jam: 'JAMMED!', million: '1,000,000' } as const;
+/** Stamped: the bus is out of the old town; all of a giant is in; a district is empty; the apprentices are stuck; and the last one. */
+export const CITY_SHOUT = { city: 'BIG CITY!', swallowed: 'ALL IN!', emptied: 'NOBODY LEFT', jam: 'JAMMED!', million: '1,000,000', laps: ['OLEY!', 'OLEY, OLEY!', 'OLEEEEEY!', 'OLEEEEEEEY!'] } as const;
 
 /** The end is quiet. What little is said, by stage. The words of the small voice are `MY_STOP`, in `stops.ts`. */
 export const LAST_WORDS: Readonly<Record<Exclude<Stage, 'work'>, readonly string[]>> = {
@@ -173,5 +173,7 @@ export const CREDITS = {
   asked: ['HAD ASKED TO GET OFF', 'one of them'],
   hand: ['AND THE HAND', 'you. Thank you.'],
 } as const satisfies Readonly<Record<string, readonly [string, string]>>;
+/** On the card of the pfffts, under their number, once there has been one: how long the longest took. */
+export const END_LONGEST = ['one of them took', 'seconds'] as const;
 /** Beside the ring that fills while one holds. What the sign at the end asks is `CITY_ROAD.million`. */
 export const END_SKIP = 'Keep holding to skip';

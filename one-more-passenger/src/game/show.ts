@@ -1,3 +1,4 @@
+import { ACT4 } from '../core/data/act4.ts';
 import { CRAM, SHOUT, STREAK } from '../core/data/text.ts';
 import { INSIDE_SHOUT } from '../core/data/text3.ts';
 import type { Game, GameEvent, Receipt } from '../core/index.ts';
@@ -30,6 +31,9 @@ const MISHAPS: readonly Mishap[] = [
   { props: ['suitcase', 'suitcase', 'bag', 'bag', 'suitcase', 'shoe', 'heel', 'cap', 'bag', 'hubcap', 'suitcase'], slow: 0.4 },
   { props: ['shoe', 'heel', 'shoe', 'heel', 'shoe', 'heel', 'shoe', 'heel', 'shoe', 'cap', 'spring', 'shoe'] },
 ];
+
+const ATTIC = /^(door|rear|skirt)/;
+const OF_THE_CITY = new Set<string>(ACT4.parts.map((p) => p.id));
 
 /** The fares walk along this many heads at most. */
 const HEADS = 26;
@@ -72,19 +76,29 @@ export class Show {
   /** Bolt on what is there already. */
   reset(game: Game): void {
     this.game = game;
-    for (const off of this.bolts) off();
-    this.bolts = [];
+    this.fit();
     this.later.length = 0;
     this.chain = [];
     this.paying = false;
     this.spilt = 0;
     this.settled = 0;
     this.stage.fx.clear();
-    for (const [id, level] of Object.entries(game.state.parts)) if (level > 0) this.bolt(id);
   }
+
+  /** Everything that is owned in its place. Also when an act wants to have it otherwise. */
+  fit(): void {
+    for (const off of this.bolts) off();
+    this.bolts = [];
+    for (const [id, level] of Object.entries(this.game.state.parts)) if (level > 0) this.bolt(id);
+  }
+
+  /** Somebody else shouts already. */
+  loud: () => boolean = () => false;
 
   private bolt(id: string): void {
     const slot = this.game.book.parts.get(id)?.slot ?? 'belly.mid';
+    // In Act IV whole buildings go in at the door. What used to hang about there is in the attic.
+    if (this.game.city && ATTIC.test(slot) && !OF_THE_CITY.has(id)) return;
     // The welder's patch is the same one however often it is widened.
     const off = this.hud.bolted.bolt(this.stage.rig.bus, id, slot);
     if (off) this.bolts.push(off);
@@ -110,6 +124,10 @@ export class Show {
     this.later.push({ at: this.time + seconds, fn });
   }
 
+  /** A curl of breath out of every hole. At the size of the city they would be snakes: there it comes out in clouds, see `Bangs`. */
+  private puff(strength: number): void {
+    if (!this.game.city) this.stage.fx.huffs(this.vents, strength);
+  }
   private hole(id: string): { x: number; y: number; angle: number; half: number; nx: number; ny: number } {
     const { crowd } = this.stage;
     const o = crowd.opening(id) ?? crowd.opening('door')!;
@@ -140,6 +158,8 @@ export class Show {
 
   note(e: GameEvent): void {
     if (('level' in e ? e.level : 0) !== this.stage.level) return;
+    // In the city whole buildings go in and out: `city/bangs.ts`.
+    if (this.game.city && (e.type === 'shoved' || e.type === 'burst')) return;
     const { stage, hud } = this;
     const { fx, camera, warp, rig, street, crowd } = stage;
     switch (e.type) {
@@ -192,7 +212,7 @@ export class Show {
         rig.sag.kick(-380);
         rig.sway.kick(160);
         crowd.world.impulse(-crowd.body.w / 2, FLOOR - crowd.body.h / 2, crowd.body.w, -260, 0);
-        fx.huffs(this.vents, 1.6);
+        this.puff(1.6);
         hud.shake(1.2);
         break;
       }
@@ -289,6 +309,8 @@ export class Show {
     };
     const door = this.hole('door');
     const who = crowd.person(party);
+    // (In the city the horn is at the edge of the picture: see `Bangs`.)
+    if (cue === 'shout' && this.game.city) return;
     if (cue === 'soothe') {
       if (from === 'tea') {
         const s = spot('cab.nose');
@@ -301,7 +323,7 @@ export class Show {
     } else if (cue === 'sigh') {
       const at = from === 'cologne' ? { x: -crowd.body.w, y: FLOOR - 60 } : (who?.bean ?? { x: -crowd.body.w, y: FLOOR - 100 });
       crowd.acting.happen(crowd.inside, at.x, at.y, 2400, 'exhale', 1.1);
-      fx.huffs(this.vents, 1.35);
+      this.puff(1.35);
       if (from === 'cologne') {
         const s = spot('exhaust');
         fx.drops(s.x, s.y - 60, 14, -1.1, 1.1, 1100, 1.1);
@@ -324,7 +346,7 @@ export class Show {
       fx.shout(s.x - 30, s.y - 6, Math.PI + 0.22, 620);
       crowd.acting.happen(crowd.inside, 0, FLOOR - 200, 2400, 'exhale', 1.3, 2600);
       this.stage.shake.add(0.3);
-      this.after(0.2, () => fx.huffs(this.vents, 1.7));
+      this.after(0.2, () => this.puff(1.7));
     } else if (cue === 'tip') {
       const s = from === 'change-tray' ? spot('cab.hood') : spot('bumper');
       const at = stage.toScreen(s.x, s.y - 40);
@@ -449,7 +471,12 @@ export class Show {
     warp.hitStop(0.06);
     stage.shake.add(0.16 + 0.3 * size);
     // First one sees it, then one reads it: under the parcel, which is on its way by then.
-    this.after(0.34, () => fx.stamp(INSIDE_SHOUT.folded, at.x, at.y + 84 * stage.zoom, { grade: size > 0.7 ? 3 : 2, sub: commas(people), size: 0.56 + 0.16 * size, hold: 0.7 }));
+    // Two shouts at once are none.
+    const stamp = (): void => {
+      if (this.loud()) this.after(0.3, stamp);
+      else fx.stamp(INSIDE_SHOUT.folded, at.x, at.y + 84 * stage.zoom, { grade: size > 0.7 ? 3 : 2, sub: commas(people), size: 0.56 + 0.16 * size, hold: 0.7 });
+    };
+    this.after(0.34, stamp);
   }
 
   /** Where the hands are that pass the coins on, on the screen. */
@@ -633,10 +660,11 @@ export class Show {
     const eighth = Math.floor(phase * 9);
     if (board && bus.scream === null) {
       const flow = phase > 6 / 9 ? Math.max(0, 1 - (phase - 6 / 9) / 0.16) : phase < 4 / 9 ? -0.7 * Math.sin((phase / (4 / 9)) * Math.PI) : 0;
-      fx.breathe(this.vents, flow * (0.35 + 0.65 * fill));
+      // At the size of the city it comes out in clouds: see `Bangs`.
+      if (!game.city) fx.breathe(this.vents, flow * (0.35 + 0.65 * fill));
       if (eighth !== this.beat && (eighth === 6 || eighth === 8)) {
         const strong = eighth === 6 ? 1 : 0.7;
-        fx.huffs(this.vents, (0.55 + 0.45 * fill) * strong);
+        this.puff((0.55 + 0.45 * fill) * strong);
         const h = this.hole('door');
         fx.tick(h.x, h.y, h.angle, h.half, strong);
       }

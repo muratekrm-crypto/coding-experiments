@@ -17,7 +17,7 @@ type Mode =
   | 'follow';
 
 /** What lies under a free hand, for its shape. */
-export type Over = 'cord' | 'part' | 'pause' | 'above' | 'thing' | 'shoo' | 'vent' | 'glass' | null;
+export type Over = 'cord' | 'horn' | 'part' | 'pause' | 'above' | 'thing' | 'shoo' | 'vent' | 'glass' | null;
 
 const FORCE = 2.6;
 const RADIUS = 30;
@@ -48,6 +48,9 @@ export class Hand {
   onDrop: (who: Person, at: Spot) => void = () => {};
   /** Where the hand is while it has the dough, or a neck, instead of a passenger; null = neither. */
   elsewhere: () => HandPose | null = () => null;
+  /** Whoever says `elsewhere` counts this up when it goes over to something else: then the hand glides there, too. */
+  turns = 0;
+  private turned = 0;
   /** They are pressed for ever: at first, after a while, and when they have gone in by themselves. */
   onTired: (who: Person, step: 0 | 1 | 2) => void = () => {};
   private push: Pusher;
@@ -119,6 +122,10 @@ export class Hand {
   get held(): boolean {
     return this.down;
   }
+  /** Nobody moves the mouse, or whoever plays uses the keys: it waits where it is needed. */
+  get rests(): boolean {
+    return this.idle > 60 || !this.seen || this.byKey;
+  }
 
   private opening(id = this.hole): Opening {
     const { crowd } = this.stage;
@@ -128,6 +135,8 @@ export class Hand {
   // ------------------------------------------------------------------------------------------------------------------- input
 
   move(x: number, y: number): void {
+    // A mouse that stands still says nothing.
+    if (x !== this.at.x || y !== this.at.y) this.byKey = this.down && this.byKey;
     this.at.x = x;
     this.at.y = y;
     this.idle = 0;
@@ -434,7 +443,7 @@ export class Hand {
     // It points from below, so that the arm does not lie on the words.
     if (this.points) return { x, y, gesture: 'point', angle: -0.95, scale: SMALL };
     if (this.pulls) return { x, y, gesture: 'pull', angle: -0.5, scale: size };
-    if (this.over === 'cord' || this.over === 'vent') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
+    if (this.over === 'cord' || this.over === 'horn' || this.over === 'vent') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
     // Small, and from under the part: neither its picture nor its price lies under the hand.
     if (this.over === 'part') return { x, y: Math.max(y, stage.app.visible.y + stage.app.visible.height - 22), gesture: 'point', angle: -1.3, scale: SMALL };
     // Off with you!
@@ -453,8 +462,9 @@ export class Hand {
     const h = this.pose();
     const pose = h ?? this.idlePose();
     // Between its own way and the pointer's the hand does not jump: the difference melts away in a few frames.
-    if (!!h !== s.busy) {
+    if (!!h !== s.busy || this.turned !== this.turns) {
       s.busy = !!h;
+      this.turned = this.turns;
       s.dx = s.x - pose.x;
       s.dy = s.y - pose.y;
     }
@@ -479,7 +489,7 @@ export class Hand {
   private second(dt: number): void {
     const { helper: h, stage, game, other } = this;
     const { bus } = game;
-    const own = !!game.state.parts['second-hand'] && stage.level === 0;
+    const own = !!game.state.parts['second-hand'] && stage.level === 0 && !game.city;
     other.view.visible = own && !this.points;
     if (!other.view.visible) return;
     const size = Math.max(0.98, stage.scale) * 0.8;

@@ -2,6 +2,7 @@ import { GUEST_BARKS, SAID } from '../core/data/stops.ts';
 import { FEEL } from '../core/data/feel.ts';
 import { AIR_TALK, DOUGH_BARKS, DOUGH_SAID, DOUGH_WHY_TIP, PFFT } from '../core/data/text2.ts';
 import { INSIDE_SAID, INSIDE_WHY_TIP } from '../core/data/text3.ts';
+import { CITY_WHY_TIP } from '../core/data/text4.ts';
 import { BARKS, DRIVER, HAGGLE, KIND_BARKS, NO, NOPE, SOLD, TIRED, WHY, WHY_TIP } from '../core/data/text.ts';
 import type { Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
@@ -29,7 +30,7 @@ class Deck {
 type Level = 'easy' | 'tight' | 'alarm';
 /** What only they say, in the queue. */
 const OWN: Readonly<Record<string, readonly string[]>> = { ...KIND_BARKS, ...GUEST_BARKS, ...DOUGH_BARKS };
-const WHYS: Readonly<Record<string, readonly string[]>> = { ...WHY_TIP, ...DOUGH_WHY_TIP, ...INSIDE_WHY_TIP };
+const WHYS: Readonly<Record<string, readonly string[]>> = { ...WHY_TIP, ...DOUGH_WHY_TIP, ...INSIDE_WHY_TIP, ...CITY_WHY_TIP };
 const STOPS: Readonly<Record<string, { driver: readonly string[]; won: readonly string[]; missed: readonly string[] }>> = { ...SAID, ...DOUGH_SAID, ...INSIDE_SAID };
 
 /**

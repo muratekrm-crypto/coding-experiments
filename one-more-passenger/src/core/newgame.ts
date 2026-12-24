@@ -17,7 +17,7 @@ export function newState(seed: number, book: Rulebook, won: Readonly<Record<stri
     bus: { ...emptyBus(0), phase: 'board' },
     money: 0, parts: {}, hooks: Array.from({ length: HOOKS }, () => null), waited: 0, met: [REGULAR], moods: { seen: {}, last: null, wait: 3 }, best: 0, news: [],
     stats: {
-      trips: 0, bursts: 0, unlucky: 0, saves: 0, perfect: 0, good: 0, dull: 0, longestStreak: 0, strokes: 0, pffts: 0, dives: 0, folds: 0, giants: 0, carried: 0, earned: 0, bestCram: 0, bestTrip: 0, shoved: {}, incomes: [],
+      trips: 0, bursts: 0, unlucky: 0, saves: 0, perfect: 0, good: 0, dull: 0, longestStreak: 0, strokes: 0, pffts: 0, bestPfft: 0, dives: 0, folds: 0, giants: 0, carried: 0, earned: 0, bestCram: 0, bestTrip: 0, shoved: {}, incomes: [],
     },
     options: { window: 1 },
     album: emptyAlbum(won),

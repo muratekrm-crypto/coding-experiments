@@ -197,6 +197,10 @@ export class World {
   stop(place: number): Stop {
     return this.extra?.stop?.(place) ?? this.setting.stops[dressOf(place, this.setting.stops.length)]!;
   }
+  /** See `Extra.houses`. */
+  houses(place: number): { id: string; x: number } | null {
+    return this.extra?.houses?.(place) ?? null;
+  }
   private tail(place: number): number {
     let t = this.tails.get(place);
     if (t === undefined) this.tails.set(place, (t = this.now.tail));

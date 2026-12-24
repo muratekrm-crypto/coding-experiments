@@ -9,6 +9,7 @@ import { Chalk } from './chalk.ts';
 import { Cord } from './cord.ts';
 import { Count } from './count.ts';
 import { Dream } from './dream.ts';
+import { Horn } from './horn.ts';
 import { inRect, type Desk, type Rect } from './kit.ts';
 import type { HudModel } from './model.ts';
 import { PartsOnBus } from './parts/index.ts';
@@ -28,6 +29,8 @@ export interface HudCalls {
   out?: (level: number) => void;
   /** Into the speaking tube: the outermost bus shall pull away. */
   shout?: () => void;
+  /** The horn at the edge. Return false if it stays silent. */
+  horn?: () => boolean;
 }
 
 /** What is where in the scene, in design units, while the bus stands at its stop. For the layout and the bubbles. */
@@ -43,7 +46,7 @@ export interface HudPlaces {
 /** Under this line there is only road, whatever bus stands there: the wheels end here. */
 const ROAD = 966;
 
-export type HudSpot = 'cord' | 'part' | 'pause' | 'above';
+export type HudSpot = 'cord' | 'part' | 'pause' | 'above' | 'horn';
 export const HUD_PIECES = ['count', 'cord', 'sign', 'purse', 'dream', 'shelf'] as const;
 export type HudPiece = (typeof HUD_PIECES)[number];
 
@@ -73,6 +76,7 @@ export class Hud {
   readonly dream = new Dream();
   readonly cord = new Cord();
   readonly shelf = new Shelf();
+  readonly horn = new Horn();
   /** The buses around, for whoever is inside. */
   readonly above = new Above();
   readonly bubbles = new Bubbles();
@@ -206,6 +210,7 @@ export class Hud {
     // Where the window is narrow for its height, the two would touch.
     shelf.at.x = Math.min(shelf.at.x, purse.at.x - 80 * s - (WALL.w / 2 + 12) * shelf.at.scale);
     shelf.at.x = Math.max(shelf.at.x, left + (WALL.w / 2 + 14) * shelf.at.scale);
+    Object.assign(this.horn.at, { x: right - 118 * s, y: top + 452 * s + spare * 0.3, scale: s });
     this.prints.sharpen(scale * renderer.resolution * s);
     this.bubbles.scale = s;
     this.chalk.visible = v;
@@ -219,12 +224,14 @@ export class Hud {
     if (shown.sign > 0.5 && this.sign.hitPause(x, y)) return 'pause';
     if (this.above.hit(x, y) !== null) return 'above';
     if (shown.cord > 0.5 && this.cord.hit(x, y)) return 'cord';
+    if (this.horn.hit(x, y)) return 'horn';
     return shown.shelf > 0.5 && this.shelf.hit(x, y) >= 0 ? 'part' : null;
   }
   move(x: number, y: number): HudSpot | null {
     const spot = this.over(x, y);
     this.sign.pauseHot = spot === 'pause';
     this.cord.hot = spot === 'cord';
+    this.horn.hot = spot === 'horn';
     this.shelf.hover = spot === 'part' ? this.shelf.hit(x, y) : -1;
     this.cord.drag(x, y);
     return spot;
@@ -235,12 +242,18 @@ export class Hud {
     if (spot === 'cord') this.cord.grab(x, y);
     else if (spot === 'part') this.shelf.press(this.shelf.hover);
     else if (spot === 'pause') this.calls.pause?.();
+    else if (spot === 'horn') this.blow();
     else if (spot === 'above') this.above.tube.hot ? this.calls.shout?.() : this.calls.out?.(this.above.hit(x, y)!);
     // The board is a thing: nobody reaches through it.
     return spot !== null || (this.shown.shelf > 0.5 && inRect(this.shelf.rect, x, y));
   }
   up(): void {
     this.cord.release();
+  }
+  /** The horn at the edge, by mouse or key. */
+  blow(): void {
+    if (!this.horn.there) return;
+    if (this.calls.horn?.() === false) this.horn.twitch();
   }
   /** The mouse has left the window. */
   leave(): void {
@@ -302,6 +315,7 @@ export class Hud {
     if (shown.dream > 0.1) out.push(this.dream.rect);
     if (shown.shelf > 0.1) out.push(this.shelf.rect);
     if (shown.cord > 0.1) out.push({ x: cord.grip.x - 60 * s, y: cord.grip.y - 200 * s, width: 120 * s, height: 270 * s });
+    if (this.horn.there) out.push({ x: this.horn.at.x - 130 * s, y: this.horn.at.y - 90 * s, width: 260 * s, height: 210 * s });
     if (shown.sign > 0.1) out.push({ x: this.sign.at.x - 160 * s, y: this.sign.at.y - 200 * s, width: 320 * s, height: 370 * s });
     return out;
   }
@@ -333,6 +347,7 @@ export class Hud {
     this.purse.update(dt, m);
     this.dream.update(dt, m);
     this.shelf.update(dt, m);
+    this.horn.update(dt, m);
     this.bubbles.update(dt);
     this.chalk.update(dt);
     this.bolted.update(dt);
@@ -345,6 +360,7 @@ export class Hud {
       if (shown.dream > 0.01) this.dream.draw(desk);
       this.above.draw(desk);
       if (shown.cord > 0.01) this.cord.draw(desk);
+      this.horn.draw(desk);
       if (shown.count > 0.01) this.count.draw(desk);
       this.bubbles.draw(desk);
       for (const b of [desk.back, desk.backPrint, desk.front, desk.frontPrint]) b.end(t);
@@ -359,7 +375,7 @@ export class Hud {
     const at = (p: { x: number; y: number }): { x: number; y: number } => ({ x: Math.round(p.x), y: Math.round(p.y) });
     return {
       draws: views.filter((v) => v.visible).length, uploads: this.prints.uploads, wipes: this.prints.wipes, scale: this.scale, atlas: `${this.art.source.width}x${this.art.source.height}`,
-      cord: at(this.cord.grip), purse: at(this.purse.mouth), pause: at(this.sign.pauseAt), tags: [0, 1, 2, 3].map((i) => at({ x: this.shelf.at.x + (hookX(i) + 20) * this.shelf.at.scale, y: this.shelf.at.y - 50 * this.shelf.at.scale })),
+      cord: at(this.cord.grip), horn: this.horn.there ? at(this.horn.at) : null, purse: at(this.purse.mouth), pause: at(this.sign.pauseAt), tags: [0, 1, 2, 3].map((i) => at({ x: this.shelf.at.x + (hookX(i) + 20) * this.shelf.at.scale, y: this.shelf.at.y - 50 * this.shelf.at.scale })),
       above: this.above.plates.map((p) => (p.there.value > 0.05 && p.view ? { ...at(p.at), level: p.view.level, count: p.view.count, strain: Math.round(p.view.strain * 100) / 100 } : null)),
       hover: this.shelf.hover, focus: this.shelf.focus, loose: this.bolted.loose,
     };

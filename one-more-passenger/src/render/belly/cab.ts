@@ -4,6 +4,8 @@ import { CAB, CHASSIS, DARK, WHEEL_R } from '../bus/art.ts';
 import { INK } from '../palette.ts';
 import { clamp01, ramp } from './shape.ts';
 
+const MINE = ['cab.roof', 'cab.hood', 'cab.mirror', 'cab.window', 'cab.nose', 'bumper', 'whistle', 'wheel.front'] as const;
+
 /**
  * The cab of Act I, without its cabin: the same `BusView`, the same picture, the same face, driver and wheel. It must never look any
  * different, so nothing of it is drawn anew here: this file only calls the parts of `BusView` that draw a cab, in the same order.
@@ -13,6 +15,8 @@ export class Cab {
   readonly view: Container;
   private spin = 0;
   private gone = 0;
+  /** So many times its size it is drawn, from the joint to the right and from the street up: behind a belly that is a town nobody would find it. */
+  grow = 1;
 
   constructor(readonly bus: BusView) {
     this.view = new Container({ label: 'cab' });
@@ -112,6 +116,15 @@ export class Cab {
     spots['wheel.front'].y = wy;
     spots['wheel.front'].angle = far / WHEEL_R + this.spin;
     this.gone = air;
+    const { grow } = this;
+    this.view.scale.set(grow);
+    this.view.position.set(at.x * (1 - grow), pose.ground * (1 - grow));
+    if (grow === 1) return;
+    for (const a of MINE) {
+      const q = spots[a];
+      q.x = at.x + (q.x - at.x) * grow;
+      q.y = pose.ground + (q.y - pose.ground) * grow;
+    }
   }
 
   /** How high the front wheel hangs above the street. */

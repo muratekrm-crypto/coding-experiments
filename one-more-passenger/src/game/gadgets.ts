@@ -1,4 +1,4 @@
-import { Sprite, Texture } from 'pixi.js';
+import { type Container, Sprite, Texture } from 'pixi.js';
 import type { Command, Game, GameEvent, Refusal } from '../core/index.ts';
 import { approach } from '../engine/spring.ts';
 import { InkBatch, rrect, sheet } from '../render/ink.ts';
@@ -50,6 +50,11 @@ export class Gadgets {
     this.eye.visible = false;
     stage.fx.over.addChildAt(this.key, 0);
     stage.fx.over.addChildAt(this.eye, 0);
+  }
+
+  /** All that is drawn here. */
+  get views(): Container[] {
+    return [this.lights.view, this.arm.view, this.key, this.eye];
   }
 
   reset(game: Game): void {

@@ -46,7 +46,7 @@ export const CITY = {
 export const JAM = { every: 5, first: 3, work: 0.5, pays: 0.5, /** Seconds from the parcel in there until all the others are folded: time to come up and look. */ after: 1.3 } as const;
 
 /** The last person. Seconds: the door is open and nobody comes; the driver climbs down and walks round the bus to the queue. */
-export const ENDING = { empty: 7, walk: 6 } as const;
+export const ENDING = { empty: 10.6, walk: 15.4 } as const;
 
 export interface Giant {
   name: string;

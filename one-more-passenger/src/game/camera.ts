@@ -41,6 +41,10 @@ export class Camera {
   private fresh = true;
   /** People, hand and effects are so many times as large as the bus: see `Body.k`. Places that others give are measured with that. */
   k = 1;
+  /** So far beside its place in the street the joint stands: only in Act IV, see `Stage.own`. */
+  aside = 0;
+  /** Somebody else frames the street. */
+  own: Frame | null = null;
 
   /** The zoom for a belly of this length and height, so that the luggage on the roof stays in the picture, too, when everybody holds their breath. */
   private fit(w: number, h: number): number {
@@ -53,7 +57,7 @@ export class Camera {
 
   /** Jump towards a place in the street. A pop 0.6, a burst -4 (away). */
   kick(k: number, x: number, y: number): void {
-    this.focus.x = this.real(x, JOINT);
+    this.focus.x = this.real(x, JOINT) + this.aside;
     this.focus.y = this.real(y, LANE);
     this.punch.kick(k * 22);
   }
@@ -64,15 +68,18 @@ export class Camera {
 
   /** `lean` = hundredths of zoom that it goes in, towards `at`, for as long as it is told so. */
   update(dt: number, w: number, h: number, lean = 0, at: { x: number; y: number } | null = null): void {
-    this.want = this.fit(w, h);
-    const { base, now } = this;
-    base.zoom = this.fresh ? this.want : approach(base.zoom, this.want, 0.35, dt);
+    const { base, now, own } = this;
+    if (own) Object.assign(base, own);
+    else {
+      this.want = this.fit(w, h);
+      base.zoom = this.fresh ? this.want : approach(base.zoom, this.want, 0.35, dt);
+      base.y = FOOT - (FOOT - 540) / base.zoom;
+      base.x = JOINT - (1880 - 565 * base.zoom - 960) / base.zoom;
+    }
     this.fresh = false;
-    base.y = FOOT - (FOOT - 540) / base.zoom;
-    base.x = JOINT - (1880 - 565 * base.zoom - 960) / base.zoom;
     this.lean = approach(this.lean, lean, 0.18, dt);
     if (at) {
-      this.focus.x = approach(this.focus.x, this.real(at.x, JOINT), 0.1, dt);
+      this.focus.x = approach(this.focus.x, this.real(at.x, JOINT) + this.aside, 0.1, dt);
       this.focus.y = approach(this.focus.y, this.real(at.y, LANE), 0.1, dt);
     }
     this.punch.step(dt);

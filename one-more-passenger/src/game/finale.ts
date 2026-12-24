@@ -23,9 +23,6 @@ const SCAR = 0.42;
  * The ends of the acts. The hundredth goes in, and what everybody has feared for half an hour happens the nice way: every seam splits at
  * once, and the tin still holds, just. What follows is in `leap.ts`. The two thousandth goes in, everybody cheers, and in the silence
  * after that somebody knocks, from inside: see `knock.ts`.
- *
- * ATTACH (Act III): the act that follows begins where `actDone` is handled below. From then on `goal` is no longer null, and the sign
- * finds its way back to numbers by itself.
  */
 export class Finale {
   private readonly cloth = new Cloth();
@@ -49,6 +46,10 @@ export class Finale {
   }
   private get over(): boolean {
     return this.reached('hundred');
+  }
+  /** Everybody cheers: other words wait. */
+  get loud(): boolean {
+    return this.since >= 0 && this.since < 2.9;
   }
   /** The seams go on tearing. */
   tear(k: number): void {
@@ -80,9 +81,7 @@ export class Finale {
     if (e.type === 'milestone' && e.id === 'hundred') this.split();
     else if (e.type === 'milestone' && e.id === 'two-thousand') this.thousands();
     else if (e.type === 'milestone' && e.id === 'fifty-thousand') this.fifty();
-    else if (e.type === 'actDone') {
-      if (e.act === 'inside') this.after(0.55, () => this.cloth.hang('ferry'));
-    } else if (e.type === 'act') {
+    else if (e.type === 'act') {
       this.rip.target = 0;
       if (this.calls > 0) this.calls = 1e-6;
     }
@@ -211,8 +210,9 @@ export class Finale {
     });
     this.after(4.2, () => {
       speech.quiet = false;
-      speech.driver(INSIDE_AFTER.driver, { hold: 2.8 });
+      speech.many(INSIDE_AFTER.note, dough.spot(0.62, 0.45), { hold: 1.8 });
     });
+    this.after(6.2, () => speech.driver(INSIDE_AFTER.driver, { hold: 2.6 }));
   }
 
   /** One line of chalk, with an arrow to the window. */

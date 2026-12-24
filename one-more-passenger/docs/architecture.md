@@ -222,8 +222,8 @@ small one was pressed from outside: `INSIDE_WHY_TIP`. The act is over with `actD
 
 ## Act IV: what the picture must show
 
-`game.city` (type `CityGlance`) is null before the act; from the event `act` on it has all there is to see. Read it every frame. Raise `SHOWN` to 4 when the
-picture can show it.
+`game.city` (type `CityGlance`) is null before the act; from the event `act` on it has all there is to see. Read it every frame. How the game shows it: see
+"The city" under *The join*.
 
 **What one plays.** From here on everybody stays aboard. At the door of a district stands one huge soft thing, a **giant**; there is no queue. A shove takes a
 **bite** of it: so many people go in, the rest stays in the door, also over the road. When all of a giant is in (or a *go* of it, if it is a large one), the
@@ -305,13 +305,14 @@ the road sign is `CITY_ROAD`; words on the map are `MAP`.
 
 | Stage | What is so | Until |
 |---|---|---|
-| `empty` | 999,999 aboard, the door is open, nobody is there. No garage, no cord, no music. `city.district` is null | 7 s (`ENDING.empty`) |
-| `walk` | The driver climbs down and walks round the bus | 6 s |
+| `empty` | 999,999 aboard, the door is open, nobody is there. No garage, no cord, no music. `city.district` is null | 10.6 s (`ENDING.empty`) |
+| `walk` | The driver climbs down and walks round the bus | 15.4 s (`ENDING.walk`) |
 | `queue` | One party of the kind `driver` in the queue. The core waits as long as it takes | the player shoves; any shove will do |
 | `over` | 1,000,000. `milestone` `million`, `actDone` `city`, `save`. The cord does not work any more, and nothing can burst | for ever |
 
 Everything after that (the camera that goes back, the bus that rolls, the small voice, the credits) is for the picture alone: the state stays as it is, and a game that is loaded
-with `stage: 'over'` begins there. The Night Shift (T60) can begin from it. Who needs more time for the walk changes `ENDING`. Burst or saved in between, it comes again.
+with `stage: 'over'` begins there. `city.since` = seconds in this stage, also after loading: with it the picture goes on in the middle of the walk or of the credits. The Night Shift
+(T60) can begin from it. Who needs more time for the walk changes `ENDING`. Burst or saved in between, it comes again.
 
 ## The stamp album (T60)
 
@@ -382,6 +383,35 @@ open no time passes for any of them. `stage.warp` alone makes time slow or stand
 **The next act** begins at the `ATTACH` note in `finale.ts`. **A new part** needs its look in `render/bus.ts`, its picture in `ui/parts`, and,
 if it does something, a case in `gadgets.ts` or `show.cue`. **A new kind** needs an entry in `debut.ts`, and in `habits.ts` if it never rests.
 Then play it: `npm run play` (see `tools/README.md`).
+
+### The city (`src/game/city`, T54)
+
+Act IV has a room of its own, because nearly everything one sees at a stop is different there: one giant instead of a queue, a camera with two places, a hand that has to
+learn. `City` (`index.ts`) holds the parts, `on` = there is a `game.city`. The parts of Acts I to III stay as they are and are not shown (`renderable`) while it is on; the jam
+uses `below.ts` and `plunge.ts` of Act III, with a window that opens beside the lips.
+
+| | |
+|---|---|
+| `shots.ts` | The camera. At the door the giant fills a third to a half of the picture and the bus runs out of it; for the sigh, the ride and the empty stop it goes back until the whole bus is there. `FITS` = for each giant: pixels per unit, half of the door, where the door is. `near` 0..1 = how far it is at the door, `want` = where it shall be. It writes `stage.own`; the street behind has a slower framing of its own (`stage.around`) |
+| `giant.ts` | `Colossus`: which `GiantView` is alive (one, and the next one while it is painted), how it comes, stands, goes in (`door`), is spat out and sinks. `mouth` and `brow` are places on the screen for whoever wants to point or speak |
+| `feel.ts` | From `city.rule` to `GiantPose`, and `light` 0..1: how good this moment is. The lips take it as their colour (`stage.light`): **orange lips = let go now**, in all ten places. This is what teaches the rule |
+| `grip.ts` | The hand: leans, stamps, folds floors; `zone` = what it would do where the pointer is |
+| `tools.ts` | Crane, padded ball, the stamp, the steamroller among the people |
+| `bangs.ts`, `ear.ts` | What happens, for eye and ear; every `gesture` has a case in both. Words stand in the sky over the giant (`sky()`), never on its face |
+| `talk.ts` | Who says what; the name of the giant; one line of chalk after three wrong ones or a long wait, never before |
+| `board.ts` | The map, and the plate in the corner that it folds into |
+| `entry.ts` | From Act III to Act IV: what hung at the door tears off, the camera falls back, the plate counts |
+| `last.ts` | The end: from the event `ending: empty` on it gives bus, street and crowd to `Ending`, and nobody else draws or hears anything. `frame()` returns true then |
+
+- **Frames.** `before(dt)` (camera, light, what the street must know) → `stage.update` → `frame(dt)` (giant, hand) → … → `finish(dt)` (tools, words, map). `last.frame` comes before all of it.
+- **Painting ahead.** A giant is a second of work and 25 MB. `ahead` paints the next one in slices of 6 ms as soon as it is known; map, credits and photographs are done the same way
+  while there is time. A canvas that is no longer needed is set to 0 x 0: left to the collector, several of them at once cost half a second.
+- **Loading** builds every stage from the state alone. In the end the street must have been laid out once before `last.reset`: `begin` runs one frame without time for that.
+- **The horn** (`ui/horn.ts`): the hooter, or else the megaphone, looks in at the right edge as long as it can be blown at this stop. `M` or a click; it waits for the next breath in.
+- **Words** that are stamped or shouted must be in `words()` in `stage.ts`, for they are painted at the start; the sheet is at most 4096 wide.
+- **A new district** needs an entry in `DISTRICTS` and `RULE`, its giant in `render/giants`, `FITS`, a case in `feel.one`, `SPILLS`, a voice in `audio/sfx/act4.ts`, and its lines in `text4.ts`.
+- **For T58.** `city.last.onDone` is called when somebody has looked at the last picture and wants more; `last.leave()` gives everything back, `last.replay(part, t)` shows the end once
+  more from any part of it. A reload after the credits comes back to the last picture. Guests (the rule of one giant while another is at the door) already work in all parts here.
 
 ## Tests
 

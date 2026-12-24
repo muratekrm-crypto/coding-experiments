@@ -1,9 +1,10 @@
 import { AudioEngine } from '../audio/engine.ts';
-import { ACT_1, ACT_2, ACT_3, Music, type Scene } from '../audio/music/index.ts';
+import { ACT_1, ACT_2, ACT_3, ACT_4, Music, type Scene } from '../audio/music/index.ts';
 import { Sfx, type GroupKind, type Squeeze } from '../audio/sfx/index.ts';
 import type { SpeakerId } from '../audio/sfx/voice.ts';
 import type { Game, GameEvent } from '../core/index.ts';
 import type { Kind } from '../render/people.ts';
+import type { CityEar } from './city/ear.ts';
 import { DEFAULTS, type Settings } from './settings.ts';
 import type { Ground, Stage } from './stage.ts';
 
@@ -49,6 +50,8 @@ export class Sound {
   private paused = false;
   /** What the band plays. */
   song = ACT_1;
+  /** Act IV has an ear of its own. */
+  city: CityEar | null = null;
 
   constructor(readonly stage: Stage, private game: Game, settings: Settings, seed = 1) {
     this.audio = new AudioEngine({ seed }).listen();
@@ -65,7 +68,7 @@ export class Sound {
     this.folds.fill(null);
     this.sfx.silence(0.15);
     this.music.streak(0);
-    const song = game.inside ? ACT_3 : game.belly ? ACT_2 : ACT_1;
+    const song = game.city ? ACT_4 : game.inside ? ACT_3 : game.belly ? ACT_2 : ACT_1;
     if (song !== this.song) this.music.play((this.song = song));
   }
 
@@ -153,7 +156,7 @@ export class Sound {
   }
 
   note(e: GameEvent): void {
-    if (this.deep(e)) return;
+    if (this.city?.note(e) || this.deep(e)) return;
     const level = 'level' in e ? e.level : 0;
     const ear = level === 0 ? this : this.within(level);
     if (!ear) return;
@@ -321,6 +324,8 @@ export class Sound {
     const { bus } = game;
     const { phase, period, exhale } = game.breath;
     audio.update({ time: clock.time, speed: clock.speed, breath: { phase, period, exhale } });
+    // The end has sounds of its own, and no band.
+    if (this.city?.over) return;
     const { people, fill } = game.live();
     const board = bus.phase === 'board';
     const strain = board ? clamp(game.strain()) : 0;
@@ -329,7 +334,7 @@ export class Sound {
       const stands = !b.away && b.bus.phase === 'board';
       return { fill: b.away ? 0 : clamp(game.live(b.bus).fill), strain: stands ? clamp(game.strain(b.bus)) : 0, scream: b.bus.scream !== null, people: b.away || b.folding !== null ? 0 : game.live(b.bus).people };
     });
-    music.set({ scene, fill: clamp(fill), strain, scream: bus.scream !== null, inside: decks.map(({ fill, strain, scream }) => ({ fill, strain, scream })) });
+    music.set({ scene, fill: clamp(fill), strain, scream: bus.scream !== null, inside: game.city && depth < 0.5 ? [] : decks.map(({ fill, strain, scream }) => ({ fill, strain, scream })), ...this.city?.mood() });
     if (!audio.on || this.paused) return;
     const x = this.belly();
     const { hand } = this.hands();
@@ -337,6 +342,7 @@ export class Sound {
       const { stage: at, game: of } = this.hands();
       this.hold.set({ force: 0.08 + 0.92 * of.charge, strain: clamp(of.strain()), x: this.x(hand.opening ?? 'door', at) });
     }
+    this.city?.frame();
     sfx.dive({ depth });
     if (game.inside) {
       const here = Math.round(depth);

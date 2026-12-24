@@ -293,6 +293,7 @@ export class CityMap {
       this.opened = this.view.visible = false;
       return;
     }
+    if (Number.isNaN(this.shown)) this.shown = city.outside;
     if (this.asks && !(this.opened && this.why === 'road') && city.stage === 'work') {
       // A map that has just been opened to show the light stays as it is, and now it asks.
       if (this.opened) [this.why, this.leaving] = ['road', Infinity];
@@ -305,10 +306,7 @@ export class CityMap {
       this.leaving -= dt;
       if (this.leaving <= 0) this.close();
     }
-    if (!this.view.visible) {
-      this.shown = Number.isNaN(this.shown) ? city.outside : this.shown;
-      return;
-    }
+    if (!this.view.visible) return;
     this.unfold = Math.max(0, Math.min(1, this.unfold + (this.opened ? dt / UNFOLD : -dt / 0.28)));
     if (!this.opened && this.unfold <= 0) {
       this.view.visible = false;
@@ -471,6 +469,6 @@ export class CityMap {
   }
   /** For tests. */
   state(): Record<string, unknown> {
-    return { ready: this.done, slice: this.slice, open: this.opened, why: this.why, focus: this.focus, picked: this.picked, unfold: this.unfold, shown: Math.round(this.shown), at: { ...this.at }, says: MAP.title };
+    return { ready: this.done, slice: this.slice, open: this.opened, why: this.why, focus: this.focus, picked: this.picked, unfold: this.unfold, shown: Math.round(this.shown), at: { ...this.at }, choices: this.open_.map((p) => ({ id: p.id, x: this.at.x + spotOf(p.id).x * this.at.scale, y: this.at.y + (spotOf(p.id).y - 50) * this.at.scale })), says: MAP.title };
   }
 }

@@ -114,6 +114,8 @@ export interface Extra {
   lane?(s: Surroundings): void;
   /** 0 .. 1: how late it is, for sky and street with `hours`. */
   readonly hour?: number;
+  /** Where the houses of stop number `place` stand in the row since they came in sight, and of which place they are. */
+  houses?(place: number): { id: string; x: number } | null;
   /** Views of its own, with pictures of its own: over the row, on the pavement, before the actors. */
   readonly views?: { row: Container; lane: Container; front: Container };
   /** Pictures that it has ordered since it was last asked. */

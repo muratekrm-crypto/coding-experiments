@@ -4,7 +4,7 @@ import { approach } from '../engine/spring.ts';
 import { InkBatch } from '../render/ink.ts';
 import { mix, PAPER, SUNFLOWER } from '../render/palette.ts';
 import type { Hud, HudModel } from '../ui/index.ts';
-import { type Below, PANE } from './below.ts';
+import type { Below } from './below.ts';
 import type { Speech } from './speech.ts';
 import type { Spot, Stage } from './stage.ts';
 
@@ -94,13 +94,24 @@ export class Usher {
     this.hud.chalk.write(step, INSIDE_PROMPT[step], x, y, { size: 50 * this.hud.scale, to, bow });
   }
 
+  /** In the city something jams now and then, and it is the same way in and out: see `JAM`. */
+  private get jam(): Step | null {
+    const { city, inside } = this.game;
+    if (!city?.jam || !inside) return null;
+    if (inside.depth === 0) return 'dive';
+    const small = inside.buses[0]?.bus;
+    const shoves = small?.trip.shoves ?? 0;
+    // The apprentice may have left it nearly full.
+    return small && (shoves >= 5 || (shoves > 0 && this.game.live(small).fill > 0.8)) ? 'leave' : 'shove';
+  }
+
   frame(dt: number, busy: boolean): void {
     this.time += dt;
     this.called -= dt;
     for (let i = this.later.length - 1; i >= 0; i--) if (this.time >= this.later[i]!.at) this.later.splice(i, 1)[0]!.fn();
     const { game, below, hud, stage } = this;
     const { inside, bus } = game;
-    const step = inside?.guide ?? null;
+    const step = this.jam ?? inside?.guide ?? null;
     if (step !== this.step) {
       this.step = step;
       this.waited = 0;
@@ -137,8 +148,8 @@ export class Usher {
     b.view.visible = dough.on && below.street && this.light > 0.02;
     if (!b.view.visible) return;
     if (b.view.parent !== dough.over) dough.over.addChildAt(b.view, 0);
-    const p = dough.spot(PANE.x, PANE.y);
-    const [x, y] = [p.x / stage.k, p.y / stage.k];
+    const p = below.spot;
+    const { x, y } = dough.toRoom(p);
     const k = this.light / stage.scale;
     const t = this.time;
     const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);

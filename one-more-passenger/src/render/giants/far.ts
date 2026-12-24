@@ -14,6 +14,9 @@ export const FAR_LONG = 200;
 
 type Out = { x: number; y: number };
 
+/** Flags and masts beyond the box of a giant, in its units. */
+const SPARE = 120;
+
 /** Draws one giant round about the middle of its foot. `q` = how small it is. */
 class Still {
   private readonly k: Kit;
@@ -38,17 +41,22 @@ class Still {
     const { g } = this.p;
     const m = g.getTransform();
     const { aside } = this;
-    aside.width = g.canvas.width;
-    aside.height = g.canvas.height;
+    // No larger than the giant and what hangs on it: the sheet has nine others.
+    const [l, t, r, b] = this.art.box;
+    const corners = [[l - SPARE, t - SPARE], [r + SPARE, t - SPARE], [r + SPARE, b + SPARE], [l - SPARE, b + SPARE]].map(([u, v]) => m.transformPoint({ x: u!, y: v! }));
+    const [xs, ys] = [corners.map((c) => c.x), corners.map((c) => c.y)];
+    const [x0, y0] = [Math.max(0, Math.floor(Math.min(...xs))), Math.max(0, Math.floor(Math.min(...ys)))];
+    aside.width = Math.max(1, Math.min(g.canvas.width, Math.ceil(Math.max(...xs))) - x0);
+    aside.height = Math.max(1, Math.min(g.canvas.height, Math.ceil(Math.max(...ys))) - y0);
     const h = aside.getContext('2d')!;
-    h.setTransform(m);
+    h.setTransform(new DOMMatrix([m.a, m.b, m.c, m.d, m.e - x0, m.f - y0]));
     h.translate(x, y);
     h.rotate(rot);
     h.scale(sx, sy);
     draw(new Kit(new Painter(h, this.p.scale), bold));
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.drawImage(aside, 0, 0);
+    g.drawImage(aside, x0, y0);
     g.restore();
   }
 

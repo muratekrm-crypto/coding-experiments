@@ -42,6 +42,8 @@ export interface Drive {
   press: number;
   /** -1 = breathed out … 1 = in. */
   breath: number;
+  /** A hump that runs along it: where, 0 = its left end … 1 = its right one, and how high. */
+  wave?: { at: number; high: number } | null;
   /** -1 = to the left … 1 = to the right. */
   lean: number;
   /** How many floors are folded; parts of a floor are welcome. */
@@ -476,7 +478,9 @@ export class SoftBody {
       const idle = Math.sin(this.time * 1.7 - s01 * 3) * 0.006;
       const lung = 1 + 0.022 * breath * Math.sin(Math.PI * clamp(s01 * 0.9 + 0.08)) + idle;
       const [flat, tall] = up ? [1 + 0.012 * breath, 1 + 0.012 * breath] : [1 - 0.006 * breath, lung];
-      const sag = 1 - 0.1 * sit;
+      const crest = d.wave ? (k / (cols - 1) - d.wave.at) / 0.12 : 9;
+      const hump = d.wave && crest * crest < 9 ? 1 + 0.2 * d.wave.high * Math.exp(-crest * crest) : 1;
+      const sag = (1 - 0.1 * sit) * hump;
       const [sqx, sqy] = [1 - this.squash * 0.7, 1 + this.squash];
 
       for (let m = 0; m < across; m++) {

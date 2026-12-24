@@ -31,6 +31,7 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   hook.register('below', () => play.below.state());
   hook.register('dive', () => play.below.dive.state());
   hook.register('plunge', () => play.plunge.state());
+  hook.register('city', () => play.city.state());
   hook.register('usher', () => play.usher.state());
   hook.register('air', () => play.air.state());
   hook.register('hand', () => play.hand.state());
@@ -80,6 +81,8 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
     play.begin(game);
     return done;
   });
+  /** The end of the game, from a part of it on. */
+  hook.action('ending', (part?: 'empty' | 'walk' | 'queue' | 'over' | 'credits' | 'last', t?: number) => play.city.last.replay(part, t));
   /** This is what goes on at the next stop; or, with `now`, at this one. */
   hook.action('mood', (id: string, now = false) => {
     play.game.tamper((s, w) => {

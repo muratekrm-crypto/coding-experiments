@@ -72,10 +72,12 @@ export interface HudModel {
   /** Inside of another bus: those around, the outermost first; and how much they want the player back, 0..1. */
   above: readonly AboveView[];
   callsUp: number;
+  /** The horn that can be blown now and has no cab to sit on: the part's id. Only in the city. */
+  horn: string | null;
 }
 
 export function emptyModel(): HudModel {
-  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, above: [], callsUp: 0 };
+  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, above: [], callsUp: 0, horn: null };
 }
 
 /** Where something is going on at the stop, there is a moment to go: the cord knows it. */
@@ -106,6 +108,7 @@ export function modelOf(game: Game): HudModel {
     next: wall.next?.id ?? null,
     above: [],
     callsUp: 0,
+    horn: null,
   };
 }
 

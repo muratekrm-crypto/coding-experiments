@@ -198,6 +198,8 @@ export class GiantView {
     this.texture?.destroy(true);
     this.view.destroy();
     this.batch = null;
+    // Some 25 MB each: not left lying about until somebody collects them all in one go.
+    this.canvas.width = this.canvas.height = 0;
   }
 
   private order(): void {
@@ -327,7 +329,9 @@ export class GiantView {
     d.door = p.door ?? 0;
     d.way = p.way ?? null;
     d.press = p.press ?? 0;
-    d.breath = p.breath ?? 0;
+    // Where one has to go by its breath and not by that of the bus, one has to see it.
+    d.breath = (p.breath ?? 0) * (this.kind === 'airliner' || this.kind === 'tower' ? 2.6 : 1);
+    d.wave = p.wave ?? null;
     d.lean = (p.lean ?? 0) + (p.slosh ?? 0) * 0.55;
     // On soap nothing stands still: the foot slides one way and the domes go the other.
     const soap = this.glide('slip', this.kind === 'hamam' ? (p.soap ?? 0) * (1 - Math.min(1, (p.door ?? 0) * 5)) : 0, 0.2);
@@ -583,6 +587,7 @@ export class GiantView {
         let stretch = 1 + 0.03 * breath + 0.02 * Math.sin(time * 2 + who);
         let feel: Feel = face.folk;
         let arms = 0;
+        let big = 1;
         // Not all of them feel the same.
         if (feel === 'scream' && own > 0.25) feel = 'worried';
         else if (feel === 'worried' && own > 0.4) feel = 'calm';
@@ -599,14 +604,16 @@ export class GiantView {
           const [w0, , w1] = this.extent();
           const d = ((x - w0) / (w1 - w0) - wave.at) / 0.09;
           const up = Math.exp(-d * d) * wave.high;
-          y -= up * r.r * 1.35;
-          stretch += 0.28 * up;
+          // They jump, whatever stands on their heads: one has to see it run from across the street.
+          y -= up * Math.max(r.r * 1.35, 46);
+          stretch += 0.34 * up;
+          big = 1 + 0.35 * up;
           arms = up;
           if (up > 0.3) feel = 'calm';
         }
         y += face.shake * 1.6 * Math.sin(time * 60 + who * 2.3);
-        if (arms > 0.35) this.lay('arms', x, y - r.r * 0.5, { sx: k, sy: k * arms, rot: 0.14 * Math.sin(time * 21 + who * 3), nx: 1, ny: 1 });
-        this.lay(`f${(who * 5 + ri) % FOLK}_${feel}`, x, y, { sx: ((who * 7) % 3 === 0 ? -k : k) * (2 - stretch), sy: k * stretch, rot: 0.09 * own + slosh * (r.run ? 0.16 : 0.03), nx: 1, ny: 2 });
+        if (arms > 0.35) this.lay('arms', x, y - r.r * 0.5, { sx: k * big, sy: k * arms * big, rot: 0.14 * Math.sin(time * 21 + who * 3), nx: 1, ny: 1 });
+        this.lay(`f${(who * 5 + ri) % FOLK}_${feel}`, x, y, { sx: ((who * 7) % 3 === 0 ? -k : k) * (2 - stretch) * big, sy: k * stretch * big, rot: 0.09 * own + slosh * (r.run ? 0.16 : 0.03), nx: 1, ny: 2 });
       }
     });
   }
@@ -701,7 +708,7 @@ export class GiantView {
       const x = x0 + (x1 - x0) * s.u;
       const y = y0 + (y1 - y0) * s.v;
       const k = 1 + 1.1 * Math.max(0, 1 - age * 6) ** 2;
-      this.lay(s.ok === false ? 'stampNo' : 'stamp', x, y, { sx: k, rot: s.rot ?? -0.2, nx: 6, ny: 6, alpha: Math.min(1, 0.3 + age * 6) });
+      this.lay(s.ok === false ? 'stampNo' : 'stamp', x, y, { sx: k, rot: s.rot ?? -0.2, nx: 6, ny: 6, alpha: Math.min(1, 0.3 + age * 6) * (1 - (s.used ?? 0)) });
     }
   }
 

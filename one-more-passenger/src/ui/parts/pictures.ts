@@ -3,6 +3,7 @@ import { INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../../rende
 import { at, COAL, coin, DEEP, DEEP_RED, F, foot, GLASS, GOLD, hung, L, M, MINT, rod, shine, STRAW, string, TEA, TIN, within, WOOD } from './pens.ts';
 import { PICTURES2 } from './pictures2.ts';
 import { PICTURES3 } from './pictures3.ts';
+import { PICTURES4 } from './pictures4.ts';
 
 /**
  * The parts of the garage, drawn one by one. `hang`: as it hangs on its hook. The hook is the origin; the part fits into HANG.
@@ -565,6 +566,7 @@ export const PICTURES: Readonly<Record<string, PartPicture>> = {
   funnel: { hang: hung(funnel, -40, 38, 40, 36), bolt: { anchor: 'roof.rear', box: [-46, -96, 48, 14], draw: at(0, -96, 0.86, funnel) } },
   ...PICTURES2,
   ...PICTURES3,
+  ...PICTURES4,
 };
 
 export const PARCEL: PartPicture = { hang: hung(parcel, -26, 42, 26, 40), bolt: { box: [-44, -78, 46, 8], draw: at(0, -82, 0.74, parcel) } };

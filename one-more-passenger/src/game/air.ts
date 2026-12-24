@@ -432,7 +432,8 @@ export class Air {
       if (l.puff <= 0) {
         l.puff = 0.075;
         const side = 0.5 * Math.sin(l.t * 41);
-        fx.huffs([{ x: p.x + Math.cos(angle) * 12, y: p.y + Math.sin(angle) * 12, angle: angle + 0.4 * side, size: 0.55 + 0.75 * l.size }], 0.75 + 0.5 * f);
+        if (this.game.city) fx.dust(p.x, p.y, angle + 0.4 * side, (0.6 + 0.6 * l.size) * f);
+        else fx.huffs([{ x: p.x + Math.cos(angle) * 12, y: p.y + Math.sin(angle) * 12, angle: angle + 0.4 * side, size: 0.55 + 0.75 * l.size }], 0.75 + 0.5 * f);
       }
       // Somebody's hat has had enough of it.
       l.hat -= dt;

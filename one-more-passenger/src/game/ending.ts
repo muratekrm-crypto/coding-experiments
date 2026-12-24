@@ -1,7 +1,7 @@
 import { Container, type Renderer } from 'pixi.js';
 import type { SfxName, SoundOf } from './ending-host.ts';
 import { DISTRICTS } from '../core/data/act4.ts';
-import { END_TALK, LAST_WORDS } from '../core/data/text4.ts';
+import { END_LONGEST, END_TALK, LAST_WORDS } from '../core/data/text4.ts';
 import type { Command, Game, GameEvent, Refusal } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { GameApp } from '../engine/app.ts';
@@ -21,7 +21,6 @@ import { InkBatch } from '../render/ink.ts';
 import { INK, mix, PAPER, PINK, SUNFLOWER } from '../render/palette.ts';
 import { makeLook, PeopleView, type PersonDraw } from '../render/people.ts';
 import { DISTRICT_IDS, LANE, type CityLight, type DistrictId, type PlaceId, type SceneState, type SceneView } from '../render/scene.ts';
-import { DuskLife } from '../render/street/dusk/life.ts';
 import { trip } from '../render/street/trip.ts';
 
 /** What the ending borrows, and whom it tells. `Play` of T54 has all of this; the lab has its own. */
@@ -39,8 +38,8 @@ export interface EndingHost {
   /** One sound by name, as `Sound.play`. */
   play<K extends SfxName>(name: K, p?: SoundOf<K>): unknown;
   give(c: Command): Refusal | null;
-  /** How the bus stands in the picture now: z = pixels for each unit of the bus, x and y = its joint on the street. The ending begins with that. null = with its own. */
-  shot(): Shot | null;
+  /** How the bus stands in the picture now: z = pixels for each unit of the bus, x and y = its joint on the street; and how the street does. The ending begins with that. null = with its own. */
+  shot(): (Shot & { street?: { x: number; y: number; zoom: number } }) | null;
   /** The last picture has been looked at, and somebody wants one more. */
   onDone(): void;
 }
@@ -60,6 +59,8 @@ export const HOME = { out: 1.6, looks: 3, wrong: 4.6, back: 6.7, sign: 9.55, end
 const HOLD = 1.5;
 /** The street stands as wide as this when `z` is that of the wide shot. */
 const FAR_STREET = 0.35;
+/** Seconds from the framing of the game to its own. */
+const COMES = 2.4;
 const FACE_Z = 33;
 /** People of the ending are so much larger than the bus says, at its door. */
 const GROWN = 3;
@@ -130,6 +131,8 @@ export class Ending {
 
   private shot: Shot = { z: 0.05, x: 1650, y: 968 };
   private from: Shot = this.shot;
+  /** The street as it was framed before. */
+  private before0: { x: number; y: number; zoom: number } | null = null;
   private readonly geo = { door: { x: -19482, y: -647 }, z0: 0.055 };
   private readonly belly: BellyPose;
   private readonly crowd: CrowdFrame;
@@ -184,12 +187,24 @@ export class Ending {
     this.stop();
     this.game = game;
     const stage = game.city?.stage ?? 'work';
-    if (stage !== 'work') this.start(stage === 'over' ? 'over' : stage, stage === 'over' ? OVER.in + 0.6 : 0);
+    if (stage === 'work' || this.rides) return;
+    if (stage !== 'over') return this.start(stage);
+    // Where it was when the page went away: in there, in the credits, or at the last picture.
+    const since = game.city!.since;
+    if (since < OVER.end) this.start('over', Math.max(OVER.in + 0.6, since));
+    else if (since < OVER.end + SCORE.end) this.start('credits', since - OVER.end);
+    else this.start('last');
+  }
+
+  /** The rules say `empty` as soon as the bus is on its way to the last stop. It begins when it is there. */
+  private get rides(): boolean {
+    return this.game.city?.stage === 'empty' && this.game.bus.phase !== 'board';
   }
 
   note(e: GameEvent): void {
+    if (e.type === 'phase' && e.level === 0 && e.phase === 'board' && this.part === 'none' && this.game.city?.stage === 'empty') this.start('empty');
     if (e.type === 'ending') {
-      if (e.stage === 'empty') this.start('empty');
+      if (e.stage === 'empty' && !this.rides) this.start('empty');
       else if (e.stage === 'over' && this.part !== 'over') this.go('over');
     }
     if (this.part === 'queue' && e.type === 'putBack' && e.level === 0) this.pressing = false;
@@ -215,7 +230,7 @@ export class Ending {
       this.box.addChildAt(belly.back, 0);
       this.box.addChildAt(crowd.view, 1);
       this.box.addChildAt(belly.front, 3);
-      bus['driver'].view.renderable = false;
+      bus.seat.renderable = false;
       app.scene.addChild(this.root);
     }
     Object.assign(this.belly, { size: sizeFor(1e6), fill: 1, strain: 0.4, state: 'idle', distance: 0, ax: 0 });
@@ -229,12 +244,19 @@ export class Ending {
     this.bubbles = [];
     this.count();
     if (part === 'over' || part === 'credits') this.crowd.count = this.people = 1e6;
-    this.settle();
-    host.belly.update(this.belly, 0);
-    this.geo.door = { x: host.belly.door.x, y: host.belly.door.y };
     // As large as the street allows: roof in the picture, and room for a long walk on the left.
     this.geo.z0 = 0.0553;
-    this.from = this.shot = host.shot() ?? this.wide;
+    const now = host.shot();
+    this.from = this.shot = now ? { z: now.z, x: now.x, y: now.y } : this.wide;
+    this.before0 = part === 'empty' && t === 0 ? (now?.street ?? null) : null;
+    // The bus of the game goes on where it is, and takes a deep breath. Any other one is there at once.
+    this.sit0();
+    if (!this.before0) {
+      host.belly.settle(this.belly);
+      host.crowd.settle(this.people);
+    }
+    host.belly.update(this.belly, 0);
+    this.measure();
     this.silence();
     this.go(part, t);
   }
@@ -245,7 +267,7 @@ export class Ending {
     this.part = 'none';
     const { bus, app } = this.host;
     this.cab.view.removeFromParent();
-    bus['driver'].view.renderable = true;
+    bus.seat.renderable = true;
     for (const l of this.lent.splice(0).reverse()) {
       l.node.position.set(l.x, l.y);
       l.node.scale.set(l.sx, l.sy);
@@ -271,6 +293,7 @@ export class Ending {
     this.t = t;
     this.last = t > 0 ? t : -1;
     this.wish = false;
+    if (part === 'walk' && this.before0) this.measure();
     if (part === 'over' && t > OVER.in) this.dig();
     if (part === 'credits') this.host.music.credits();
     if (part === 'credits' || part === 'last') this.need();
@@ -299,7 +322,7 @@ export class Ending {
     const { stats, time } = this.game.state;
     const n = (x: number): string => Math.round(x).toLocaleString('en-US');
     const [h, m] = [Math.floor(time / 3600), Math.floor(time / 60) % 60];
-    return { carried: n(stats.carried), pffts: n(stats.pffts), folds: n(stats.folds), bursts: n(stats.bursts), streak: n(stats.longestStreak), time: h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min` };
+    return { carried: n(stats.carried), pffts: n(stats.pffts), folds: n(stats.folds), bursts: n(stats.bursts), streak: n(stats.longestStreak), ...(stats.bestPfft > 0 && { best: `${END_LONGEST[0]} ${stats.bestPfft.toFixed(1)} ${END_LONGEST[1]}` }), time: h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min` };
   }
 
   private silence(): void {
@@ -453,7 +476,7 @@ export class Ending {
     if (this.at(EMPTY.again)) this.say(LAST_WORDS.empty[1]!, 1.3, mouth);
     if (this.at(0.9)) play('bag', { x: 300, toX: 800 });
     if (this.at(2.9)) play('meow', { x: 1500, gain: -8 });
-    this.shot = t < EMPTY.near[0] ? between(this.from, this.wide, ease(t / 2.4)) : between(this.wide, this.near, ease((t - EMPTY.near[0]) / (EMPTY.near[1] - EMPTY.near[0])));
+    this.shot = t < EMPTY.near[0] ? between(this.from, this.wide, ease(t / COMES)) : between(this.wide, this.near, ease((t - EMPTY.near[0]) / (EMPTY.near[1] - EMPTY.near[0])));
     // Into the mirror; back to the stop; and then at you.
     const { x, y } = CAB.driver;
     seated.lookAt = t < EMPTY.near[0] ? { x: -4000, y: -200 } : t < EMPTY.mirror ? { x: x + 400, y } : t < EMPTY.stop ? { x: x + 190, y: y - 80 } : t < EMPTY.you ? { x: x - 900, y: y + 160 } : { x: x + 10, y: y + 6 };
@@ -650,7 +673,9 @@ export class Ending {
     belly.door!.heat = 0.3 + 0.4 * Math.exp(-t);
 
     // -- a million draw one breath, and let it go
-    belly.breath = t < 7.4 ? Math.sin(smooth(0.4, 3.2, t) * Math.PI * 0.5) * (1 - smooth(4.2, 7.2, t)) * 1.1 : 0.35 * Math.sin((t - 7.4) * 1.7);
+    belly.breath = t < 7.4 ? Math.sin(smooth(0.4, 3.2, t) * Math.PI * 0.5) * (1 - smooth(4.2, 7.2, t)) * 1.1 : 0.35 * Math.sin((t - 7.4) * 1.7) * (1 - smooth(OVER.end - 1.6, OVER.end - 0.1, t));
+    // As the credits find it.
+    belly.fill = lerp(1, 0.9, smooth(OVER.door[0], OVER.end - 0.4, t));
     belly.strain = lerp(0.62, 0.42, smooth(0, 4, t));
 
     // -- everybody looks at the new one
@@ -782,13 +807,12 @@ export class Ending {
     const h = this.part === 'last' ? HOME.end + this.t : this.t - SCORE.home;
     // Its houses stand where they came in sight.
     const stop = this.host.place - LEGS;
-    const extra = street['world']['extra'];
-    const ground = extra instanceof DuskLife ? extra['places'].get(stop) : undefined;
+    const houses = street.houses(stop);
     const { view } = windows.batch;
-    view.visible = h > 0 && ground?.id === 'last';
+    view.visible = h > 0 && houses?.id === 'last';
     if (!view.visible) return;
     windows.hang(street.view);
-    windows.update(ground!.hero + (stop - this.scene.place - trip(this.scene.drive).way) * street.leg * street['world'].setting.rowDepth, h, this.time);
+    windows.update(houses!.x + (stop - this.scene.place - trip(this.scene.drive).way) * street.leg * houses!.depth, h, this.time);
   }
 
   /** `drive` for the street at which it is just so far on its way. */
@@ -812,11 +836,20 @@ export class Ending {
   }
 
   /** At once as `belly` and `people` say. The belly sorts its cab anew then: ours at the wheel sits down again, behind the pane. */
+  /** Where its door is, once it has its shape. */
+  private measure(): void {
+    const { door } = this.host.belly;
+    this.geo.door = { x: door.x, y: door.y };
+  }
   private settle(): void {
-    const { belly, crowd, bus } = this.host;
+    const { belly, crowd } = this.host;
     belly.settle(this.belly);
     crowd.settle(this.people);
-    const own = bus['driver'].view;
+    this.sit0();
+  }
+  /** The driver of the ending takes the seat of the other one. */
+  private sit0(): void {
+    const own = this.host.bus.seat;
     this.cab.view.removeFromParent();
     own.parent!.addChildAt(this.cab.view, own.parent!.getChildIndex(own) + 1);
   }
@@ -1023,6 +1056,7 @@ export class Ending {
     host.belly.front.visible = host.belly.back.visible = !deep;
     if (box.visible) {
       belly.distance = this.wheels;
+      belly.plate = host.plate;
       host.belly.update(belly, dt);
       crowd.breath = belly.breath;
       crowd.strain = belly.strain;
@@ -1055,6 +1089,14 @@ export class Ending {
       const from = tour ? this.doorstep : shot;
       cam.x = 1330 + this.run + ((960 - from.x) / from.z) * across;
       cam.y = LANE - (shot.y - 540) / sz;
+      const old = this.before0;
+      if (old && this.part === 'empty' && this.t < COMES) {
+        const u = ease(this.t / COMES);
+        const foot = lerp(540 + (LANE - old.y) * old.zoom, shot.y, u);
+        cam.zoom = old.zoom * Math.pow(sz / old.zoom, u);
+        cam.x = lerp(old.x, cam.x, u);
+        cam.y = LANE - (foot - 540) / cam.zoom;
+      }
       scene.breath = (this.time / 3.4) % 1;
       const reach = Math.min(1100, 11000 * across) * (this.small ? 0.3 : 1);
       scene.shadows = box.visible ? [{ x: cam.x + (this.px(this.small ? -620 : -10500, 0).x - 960) / sz, y: LANE + 6, rx: reach, ry: 26 }] : [];
@@ -1232,6 +1274,11 @@ export class Ending {
   // ------------------------------------------------------------------------------------------------------------ questions
 
   /** Plain data for tests and tools. */
+  /** Which part, how far, and how large the bus is in it. */
+  get now(): { part: Part; t: number; z: number } {
+    return { part: this.part, t: this.t, z: this.shot.z };
+  }
+
   state(): Record<string, unknown> {
     const { shot, part, t } = this;
     return {
