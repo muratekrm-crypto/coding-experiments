@@ -6,11 +6,17 @@ import { DAYLIGHT, mixDaylight } from '../render/daylight.ts';
 import type { Daylight } from '../render/daylight.ts';
 import type { Look } from '../../sim/index.ts';
 
+/** In the state `lamp` somebody works by a hand lamp and has everything else switched off. A night in which the lamps burn is this. */
+const { tubes, fire } = DAYLIGHT.evening.inside;
+const NIGHT: Daylight = {
+  ...DAYLIGHT.lamp, inside: { ...DAYLIGHT.lamp.inside, tubes, fire }, exposure: { ...DAYLIGHT.lamp.exposure, inside: DAYLIGHT.evening.exposure.inside },
+};
+
 /** The first two hours are gold and hardly change; the way to noon is slow, and so is the evening. */
 const HOURS: readonly (readonly [hour: number, light: Daylight])[] = [
-  [5.4, DAYLIGHT.lamp], [6.8, DAYLIGHT.morning], [8.4, DAYLIGHT.morning],
+  [5.4, NIGHT], [6.8, DAYLIGHT.morning], [8.4, DAYLIGHT.morning],
   [11.4, mixDaylight(DAYLIGHT.morning, DAYLIGHT.noon, 0.32)], [13, DAYLIGHT.noon], [15.2, DAYLIGHT.noon],
-  [19, DAYLIGHT.evening], [21, DAYLIGHT.evening], [22.6, DAYLIGHT.lamp],
+  [19, DAYLIGHT.evening], [21, DAYLIGHT.evening], [22.6, NIGHT],
 ];
 
 export interface Weather {
@@ -19,12 +25,12 @@ export interface Weather {
   readonly much: number;
 }
 
-/** From here on somebody has switched on the lamps. */
-export const isDark = ({ inside }: Daylight): boolean => inside.fire.strength > 0.1 || inside.tubes.strength > 0.1;
+/** So little comes in by the door and the roof that somebody has switched on the lamps. */
+export const isDark = ({ inside: { door, bounce } }: Daylight): boolean => door.strength + bounce.strength / 2 < 5;
 
 function clear(hour: number): Daylight {
   const next = HOURS.findIndex(([at]) => at > hour);
-  if (next <= 0) return DAYLIGHT.lamp;
+  if (next <= 0) return NIGHT;
   const [from, a] = HOURS[next - 1]!;
   const [to, b] = HOURS[next]!;
   return a === b ? a : mixDaylight(a, b, (hour - from) / (to - from));

@@ -158,7 +158,7 @@ export class App {
           scene?.begin(scene.nth);
           scene?.stand(undefined);
         },
-        otherCar: () => this.picture?.scene.nth !== 0,
+        otherCar: () => this.picture?.scene.fresh === false,
       },
     });
     this.#slate = new Slate(this.ui.hints, bindings);

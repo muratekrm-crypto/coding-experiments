@@ -3,9 +3,10 @@
  * properties `axis` and `open` (degrees), or `slide` and `open` (metres).
  */
 import { Quaternion, Vector3 } from 'three';
-import type { Object3D } from 'three';
+import type { Box3, Object3D } from 'three';
 import type { Foley } from '../../audio/foley.ts';
 import { Spring } from '../camera/motion.ts';
+import { boxOf } from './things.ts';
 import type { Model } from '../render/model.ts';
 
 type Props = { axis?: readonly [number, number, number]; slide?: readonly [number, number, number]; open?: number; unit?: string };
@@ -16,6 +17,8 @@ const TAKES = { door: 1.1, drawer: 0.5 } as const;
 export class Swing {
   readonly name: string;
   readonly node: Object3D;
+  /** Where it is now. */
+  readonly box: Box3;
   /** 0 is shut, 1 as far open as it goes. */
   goal = 0;
   readonly #kind: 'door' | 'drawer';
@@ -29,6 +32,7 @@ export class Swing {
   constructor(node: Object3D, { axis, slide, open = 0 }: Props) {
     this.name = node.name;
     this.node = node;
+    this.box = boxOf(node);
     this.#kind = slide === undefined ? 'door' : 'drawer';
     this.#way = new Vector3(...(slide ?? axis ?? [0, 1, 0]));
     this.#far = slide === undefined ? (open * Math.PI) / 180 : open;
@@ -73,6 +77,7 @@ export class Swing {
     const { node } = this;
     if (this.#kind === 'drawer') node.position.copy(this.#way).applyQuaternion(this.#turn).multiplyScalar(this.#far * this.share).add(this.#at);
     else node.quaternion.setFromAxisAngle(this.#way, this.#far * this.share).premultiply(this.#turn);
+    boxOf(node, this.box);
   }
 
   #here(): [number, number, number] {

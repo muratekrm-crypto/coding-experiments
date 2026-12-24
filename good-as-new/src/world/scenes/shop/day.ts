@@ -1,0 +1,149 @@
+/**
+ * What the day asks of the set. The rules say who comes, when, and how; here they get a car that drives
+ * in, a place in the bay or a wait on the apron, and a way home. There is one owner for the day, and
+ * that is this.
+ *
+ * As long as nobody has a face, whoever has come is greeted as soon as their car stands in the bay,
+ * and has it back when somebody gives it to them (`give`). Whoever builds the people takes `greets`
+ * away and does both by word of mouth.
+ */
+import type { CarId, Comes, Game, GameEvent } from '../../../sim/index.ts';
+import type { Cars, Spot } from './cars.ts';
+
+/** Seconds from the news that somebody comes until they turn into the street, and from a handshake until they drive off. */
+const COMES = 2.5;
+const LEAVES = 2.2;
+/** The shutter has to be so far up before a day begins. */
+const OPEN = 0.6;
+/** Nobody shuts before six by mistake. */
+const EVENING = 18 * 60;
+
+interface Soon {
+  readonly car: CarId;
+  readonly how: Comes;
+  left: number;
+}
+
+export interface DayKit {
+  readonly cars: Cars;
+  game(): Game;
+  /** The shutter: how far up it is, 0 to 1. */
+  open(): number;
+}
+
+/** What a save says about it. */
+export interface KeptDay {
+  readonly coming: readonly Soon[];
+  readonly leaving: readonly Soon[];
+}
+
+export class Day {
+  /** Whoever stands in the bay is spoken to at once. */
+  greets = true;
+  readonly #kit: DayKit;
+  #coming: Soon[] = [];
+  #leaving: Soon[] = [];
+
+  constructor(kit: DayKit) {
+    this.#kit = kit;
+  }
+
+  get kept(): KeptDay {
+    return { coming: this.#coming, leaving: this.#leaving };
+  }
+
+  set kept({ coming, leaving }: KeptDay) {
+    [this.#coming, this.#leaving] = [coming, leaving].map((all) => all.map((one) => ({ ...one }))) as [Soon[], Soon[]];
+  }
+
+  /** The visit that has to do with this car, if there is one. */
+  #visit(car: CarId) {
+    return this.#kit.game().state.days.callers.findLast((one) => one.car === car && one.stage !== 'gone' && one.stage !== 'expected');
+  }
+
+  hear(event: GameEvent): void {
+    const { cars } = this.#kit;
+    switch (event.type) {
+      case 'day.arrives':
+        if (event.how === 'foot') return this.#greet(event.car);
+        if (event.how === 'here') return;
+        cars.expect(event.car);
+        this.#coming.push({ car: event.car, how: event.how, left: COMES });
+        return;
+      case 'day.gone': return this.#goes(event.car);
+      case 'day.stays': if (!event.here) this.#goes(event.car); return;
+      case 'job.handed': case 'job.left': {
+        const { car } = this.#kit.game().state.jobs.find(({ id }) => id === event.job)!;
+        return this.#goes(car);
+      }
+    }
+  }
+
+  #goes(car: CarId): void {
+    this.#coming = this.#coming.filter((one) => one.car !== car);
+    if (this.#kit.cars.get(car) !== null) this.#leaving.push({ car, how: 'wheels', left: LEAVES });
+  }
+
+  /** A car has come to stand. */
+  stands(car: CarId, spot: Spot): void {
+    const visit = this.#visit(car);
+    if (visit === undefined) return;
+    if (spot === 'bay') this.#greet(car);
+    else if (visit.stage === 'door') this.#kit.game().dispatch({ type: 'day.wait', visit: visit.id });
+  }
+
+  #greet(car: CarId): void {
+    const visit = this.#visit(car);
+    if (this.greets && visit !== undefined && visit.stage !== 'in') this.#kit.game().dispatch({ type: 'day.greet', visit: visit.id });
+  }
+
+  /** "It's done." They pay what they owe, take the key, and go. False if they don't: something is still off, or still asked. */
+  give(car: CarId): boolean {
+    const game = this.#kit.game();
+    const job = game.state.jobs.findLast((one) => one.car === car && one.stage !== 'done');
+    if (job === undefined) {
+      this.#goes(car);
+      return true;
+    }
+    game.dispatch({ type: 'job.hand', job: job.id, say: 'free' });
+    return job.stage === 'done';
+  }
+
+  step(dt: number): void {
+    const { cars, open } = this.#kit;
+    const game = this.#kit.game();
+    const { days } = game.state;
+    if (days.stage === 'gap') game.dispatch({ type: 'day.pass' });
+    if (days.stage === 'shut' && open() > OPEN) game.dispatch({ type: 'day.begin' });
+    for (const one of this.#leaving) one.left -= dt;
+    // Nobody backs out through a shutter.
+    const go = this.#leaving.find(({ left }) => left <= 0);
+    if (go !== undefined && (open() > 0.7 || cars.get(go.car)?.spot !== 'bay')) {
+      this.#leaving = this.#leaving.filter((one) => one !== go);
+      cars.leave(go.car);
+    }
+    for (const one of this.#coming) one.left -= dt;
+    const [next] = this.#coming;
+    if (next !== undefined && next.left <= 0) {
+      this.#coming.shift();
+      cars.arrive(next.car, next.how === 'wheels' ? 'engine' : 'hands');
+    }
+    const waits = cars.all.find(({ spot }) => spot === 'apron');
+    const busy = cars.all.some(({ spot }) => spot === 'bay' || spot === 'way');
+    if (waits !== undefined && !busy && !this.#leaving.some(({ car }) => car === waits.id)) cars.enter(waits.id);
+    if (open() === 0) this.#ends(game);
+  }
+
+  /** The shutter is down. If nobody else is coming, or it is six, that was the day. */
+  #ends(game: Game): void {
+    const { days, clock, jobs } = game.state;
+    const { cars } = this.#kit;
+    if (days.stage !== 'open' || !(days.quiet || clock.minute >= EVENING)) return;
+    if (jobs.some(({ stage }) => stage === 'haggle') || cars.all.some(({ spot }) => spot === 'way')) return;
+    game.dispatch({ type: 'day.end' });
+    this.#coming = [];
+    this.#leaving = [];
+    // What doesn't stay the night has gone while it was dark.
+    for (const { id } of cars.all) if (days.cars[id]?.here !== true) cars.take(id);
+  }
+}

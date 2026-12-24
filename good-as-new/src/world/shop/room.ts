@@ -11,6 +11,7 @@ import type { Mesh, Object3D } from 'three';
 import { roughLight } from '../../bench/shop/rough-light.ts';
 import { SHOP } from '../../content/places/shop.ts';
 import type { Bunch } from '../render/bunch.ts';
+import { DAYLIGHT } from '../render/daylight.ts';
 import type { Daylight } from '../render/daylight.ts';
 import { Sight } from '../render/detail.ts';
 import type { SceneMaterial } from '../render/materials.ts';
@@ -39,6 +40,8 @@ const LAMPS = {
 } as const;
 export type LampName = keyof typeof LAMPS;
 export const LAMP_NAMES = Object.keys(LAMPS) as LampName[];
+/** Nobody lets a light burn in the pit or in the loft. */
+const SELDOM: ReadonlySet<LampName> = new Set(['lamp:pit', 'lamp:bulb_loft']);
 /** What all of them together give when somebody switches them on by day. */
 const BY_DAY = { tubes: 0.3, fire: 1 } as const;
 /** Panes the sun shines through. */
@@ -51,6 +54,9 @@ const APART = ['trolley', 'telephone-handset', 'clock-hour', 'clock-minute', 'ca
 const ELSEWHERE: Readonly<Record<string, RegionName>> = { bicycle: 'dark', 'take:ball': 'dark', 'door:dark': 'dark', 'dark_wall-panes': 'dark', suitcase: 'loft', wedding_photo: 'loft', 'lamp:bulb_loft': 'loft' };
 
 const regionOf = ({ name }: PackPart): RegionName => (/^(dark|tarp)[_-]/.test(name) ? 'dark' : /^loft-(?!joists|railing)/.test(name) ? 'loft' : 'shop');
+
+/** How far the eye opens when everything is off at night. */
+const DARKEST = DAYLIGHT.lamp.exposure.inside;
 
 type Lamp = { readonly mesh: Mesh & { material: SceneMaterial }; /** Somebody wanted it the other way than the hour does. */ other: boolean };
 
@@ -121,6 +127,11 @@ export class Room {
     for (const name of PANES) this.building.meshOf(name)?.layers.enable(SUNLIT);
   }
 
+  /** A node, whichever pack it is in. */
+  find(name: string): Object3D {
+    return [this.building, this.things, this.small].find((model) => model.has(name))!.find(name);
+  }
+
   #put(region: RegionName, bunch: Bunch): void {
     this.#stage.join(bunch, { still: true, mirrored: true });
     this.regions.put(region, bunch);
@@ -157,11 +168,15 @@ export class Room {
   }
 
   burns(name: LampName): boolean {
-    return isDark(this.#light) !== this.#lamps.get(name)!.other;
+    return this.#usual(name) !== this.#lamps.get(name)!.other;
+  }
+
+  #usual(name: LampName): boolean {
+    return isDark(this.#light) && !SELDOM.has(name);
   }
 
   switch(name: LampName, on = !this.burns(name)): void {
-    this.#lamps.get(name)!.other = on !== isDark(this.#light);
+    this.#lamps.get(name)!.other = on !== this.#usual(name);
     this.#shine();
   }
 
@@ -175,26 +190,33 @@ export class Room {
     this.#shine();
   }
 
+  /** What all lamps of a kind give together. By day nobody sees much of it. */
+  #strength(part: 'tubes' | 'fire'): number {
+    return Math.max(this.#light.inside[part].strength, BY_DAY[part]);
+  }
+
   /** The hour, as much of it as gets in under the shutter, and the lamps that burn. */
   #shine(): void {
-    const { inside } = this.#light;
+    const { inside, exposure } = this.#light;
+    const { tubes, fire } = inside;
     const gap = Math.min(1, this.shutter.gap / SHOP.door.high);
     const [door, bounce] = [inside.door.strength * (ABOVE + (1 - ABOVE) * gap ** 0.7), inside.bounce.strength * (0.06 + 0.94 * gap)];
     const share = { tubes: 0, fire: 0 };
     const many = { tubes: 0, fire: 0 };
     for (const [name, { mesh }] of this.#lamps) {
       const [part, bright] = LAMPS[name];
-      many[part]++;
-      const strength = Math.max(inside[part].strength, BY_DAY[part]);
+      if (!SELDOM.has(name)) many[part]++;
+      const strength = this.#strength(part);
       const on = this.burns(name);
       if (on) share[part] += strength;
       mesh.material.glow = on ? bright * strength : 0;
     }
+    const night = isDark(this.#light) ? 1 - Math.min(1, share.tubes / many.tubes / this.#strength('tubes') + share.fire / many.fire / this.#strength('fire')) : 0;
     this.#stage.light = {
-      ...this.#light,
+      ...this.#light, exposure: { ...exposure, inside: exposure.inside + (DARKEST - exposure.inside) * night },
       inside: {
         door: { ...inside.door, strength: door }, bounce: { ...inside.bounce, strength: bounce },
-        tubes: { ...inside.tubes, strength: share.tubes / many.tubes }, fire: { ...inside.fire, strength: share.fire / many.fire },
+        tubes: { ...tubes, strength: share.tubes / many.tubes }, fire: { ...fire, strength: share.fire / many.fire },
       },
     };
   }

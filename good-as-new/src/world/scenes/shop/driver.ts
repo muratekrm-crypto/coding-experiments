@@ -12,7 +12,6 @@ const PACE = { road: 7.5, bend: 2.7, door: 1.5, back: 1.7, hands: 0.75 } as cons
 const BRAKES = 1.1;
 /** Seconds on the key and off again, before somebody gets out and pushes. */
 const PATIENCE = 14;
-const FULL = 420;
 
 export interface Going {
   /** What the car does: 'hands' if it is pushed. */
@@ -29,6 +28,8 @@ export class Driver {
   /** Seconds in which it should have moved and hasn't. */
   #stuck = 0;
   #asked = false;
+  /** Seconds since the last change of gear. */
+  #shifted = 9;
 
   constructor(game: Game, car: CarId) {
     this.#game = game;
@@ -63,8 +64,11 @@ export class Driver {
   #drives(dt: number, run: CarRun, gear: Way['gear'], bend: number, wants: number): number {
     const { live } = run;
     const speed = live.speed * gear;
-    if (live.rpm < FULL) {
-      if (!this.#asked) this.#wish('start');
+    if (!live.running || live.controls.key === 'start') {
+      if (!this.#asked) {
+        this.#set({ gear: 0, clutch: 0, throttle: 0, brake: 0, handbrake: false });
+        this.#wish('start');
+      }
       this.#asked = true;
       this.#stuck += dt;
     } else {
@@ -72,11 +76,13 @@ export class Driver {
       const off = wants - speed;
       const moves = wants > 0;
       const slow = speed < 2.2;
+      const next = !moves && speed < 0.1 ? 0 : gear < 0 ? -1 : speed > (live.controls.gear === 2 ? 2.9 : 4.6) ? 2 : 1;
+      this.#shifted = next === live.controls.gear ? this.#shifted + dt : 0;
       this.#set({
-        gear: moves || speed > 0.1 ? (gear < 0 ? -1 : speed > 4.6 ? 2 : 1) : 0,
+        gear: next,
         // On the clutch as long as it creeps, as everybody does it who has a wall on both sides.
-        clutch: !moves || off < -0.25 ? (slow ? 1 : 0) : slow ? 0.42 : 0,
-        throttle: moves && off > -0.1 ? Math.min(0.5, 0.1 + 0.2 * Math.max(0, off)) : 0,
+        clutch: this.#shifted < 0.2 || (slow && (!moves || off < -0.25)) ? 1 : slow || this.#shifted < 0.6 ? 0.42 : 0,
+        throttle: moves && off > -0.1 ? Math.min(0.42, 0.1 + 0.16 * Math.max(0, off)) : 0,
         brake: moves && off > -0.12 ? 0 : Math.min(0.5, 0.05 + 0.12 * -off),
         handbrake: false, steer: Math.min(1, Math.max(-1, -bend * gear * run.spec.road.ride.circle)),
       });
@@ -90,13 +96,13 @@ export class Driver {
     return this.#stuck > PATIENCE;
   }
 
-  /** Stands there, and the hand brake is on. `runs`: they let the engine run, so that you can hear it. */
+  /** Stands there, and the hand brake is on. `runs`: they let the engine run, so that one can hear it. */
   stops(runs: boolean): void {
     this.#set({ gear: 0, clutch: 0, throttle: 0, brake: 0, handbrake: true, steer: 0 });
-    if (!runs) this.#wish('stop');
+    this.#wish(runs ? 'idle' : 'stop');
   }
 
-  #wish(wish: 'start' | 'stop'): void {
+  #wish(wish: 'start' | 'idle' | 'stop'): void {
     this.#game.dispatch({ type: 'car.wish', car: this.#car, by: 'owner', wish });
   }
 

@@ -363,6 +363,10 @@ export class OneBolt implements Scene {
     else if (typeof aim.lean === 'string') player.goTo(aim.lean);
   }
 
+  get fresh(): boolean {
+    return this.nth === 0;
+  }
+
   /** The ring sits on a bolt, the button is down, and nothing is pulled; or something is. */
   get pull(): 'waits' | 'pulls' | null {
     const { task, load } = this.hands.work;

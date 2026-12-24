@@ -4,6 +4,7 @@ import type { Kind } from './scene.ts';
 
 const SCENES: Readonly<Record<string, () => Kind | Promise<Kind>>> = {
   onebolt: () => oneBolt,
+  shop: async () => (await import('./shop.ts')).shop,
 };
 
 /** The one this address asks for. Whoever asks for a visit wants the shop. */

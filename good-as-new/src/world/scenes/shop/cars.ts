@@ -141,6 +141,8 @@ export class Cars {
   readonly #here = new Map<CarId, Car>();
   /** Made ahead of time, by what they wear. */
   readonly #spare = new Map<string, CarView[]>();
+  /** On their way home: for a moment they go on living, until whoever drives has switched off. */
+  readonly #home = new Map<CarId, number>();
   #packs: CarModels | null = null;
   #waited = 0;
 
@@ -213,6 +215,8 @@ export class Cars {
     const wears = this.#wears(id).join();
     this.#spare.set(wears, [...(this.#spare.get(wears) ?? []), car.view]);
     this.#kit.ground.gate(`car ${id}`, null);
+    this.#home.set(id, 1);
+    if (this.#kit.game().state.cars[id] !== undefined) this.#kit.game().dispatch({ type: 'car.wish', car: id, by: 'owner', wish: 'stop' });
   }
 
   #wears(id: CarId): readonly string[] {
@@ -235,6 +239,8 @@ export class Cars {
     view.root.visible = true;
     view.sync(run.car);
     this.#here.set(id, car);
+    this.#home.delete(id);
+    this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: true });
     return car;
   }
 
@@ -256,6 +262,13 @@ export class Cars {
   // ---- Every frame
 
   step(dt: number): void {
+    for (const [id, left] of this.#home) {
+      if (left > 0) this.#home.set(id, left - dt);
+      else {
+        this.#home.delete(id);
+        if (this.#kit.game().state.cars[id] !== undefined) this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: false });
+      }
+    }
     for (const car of this.all) {
       if (car.going !== null) this.#rolls(car, dt);
       else {

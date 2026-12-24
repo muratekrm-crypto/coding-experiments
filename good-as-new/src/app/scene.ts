@@ -40,6 +40,8 @@ export interface Scene {
   readonly under: string | null;
   /** Which of its beginnings this is. 0 is the first, and the title shows the last one again. */
   readonly nth: number;
+  /** What stands behind the title is what a new game begins with. If it isn't, the shutter comes down in between. */
+  readonly fresh: boolean;
   /** A tool sits on a bolt and nobody pulls, or somebody does. */
   readonly pull: 'waits' | 'pulls' | null;
   /** How bright the player wants it, 1 as it was lit. */
