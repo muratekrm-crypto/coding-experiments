@@ -509,9 +509,9 @@ export class OneBolt {
     this.sabri.forget();
   }
 
-  glance(): { day: number; minute: number; money: number } {
+  glance(): { day: number; minute: number; money: number | null } {
     const { day, minute } = this.game.state.clock;
-    return { day, minute: Math.floor(minute), money: 0 };
+    return { day, minute: Math.floor(minute), money: null };
   }
 
   place(): Place {

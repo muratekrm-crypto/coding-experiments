@@ -5,6 +5,7 @@
  *
  *     photo.want(2.5);                       // somebody wants one, in so many seconds
  *     photo.frame(dt, canvas);               // right after drawing: a moment later the canvas is empty
+ *     photo.developed = () => …;             // there is a new one
  *     new Saves({ …, picture: () => photo.last });
  */
 import { isPicture } from './storage.ts';
@@ -19,6 +20,8 @@ export const OLD = 180;
 export class Photo {
   /** The last one as a data address, or null as long as there is none. */
   last: string | null = null;
+  /** Called whenever there is a new one. */
+  developed: () => void = () => {};
   readonly #make: () => HTMLCanvasElement;
   #small: HTMLCanvasElement | null = null;
   /** Seconds until one is taken. */
@@ -26,6 +29,7 @@ export class Photo {
   #age = Infinity;
   /** Counts the games, so that no photo of the one before comes in late. */
   #game = 0;
+  #waits: (() => void)[] = [];
 
   constructor(make = () => document.createElement('canvas')) {
     this.#make = make;
@@ -42,15 +46,30 @@ export class Photo {
     this.#left = Math.min(this.#left, after);
   }
 
+  /** One at once, for somebody who waits. Not for ever: a folder without a photo is still a folder. */
+  now(most = 600): Promise<void> {
+    this.want();
+    return new Promise((done) => {
+      this.#waits.push(done);
+      setTimeout(done, most);
+    });
+  }
+
   /** Something has been finished. That is worth a new one if the last is old. */
   done(): void {
     if (this.#age > OLD) this.want();
   }
 
-  frame(dt: number, canvas: HTMLCanvasElement): void {
+  /** Whether the next frame is one that will be kept. */
+  due(dt: number): boolean {
+    return this.#left <= dt;
+  }
+
+  /** Null when nothing has been drawn this time. */
+  frame(dt: number, canvas: HTMLCanvasElement | null): void {
     this.#age += dt;
     this.#left -= dt;
-    if (this.#left > 0 || canvas.width === 0) return;
+    if (this.#left > 0 || canvas === null || canvas.width === 0) return;
     this.#left = Infinity;
     this.#age = 0;
     try {
@@ -73,8 +92,11 @@ export class Photo {
       if (blob === null) return;
       void address(blob).then((picture) => {
         if (game !== this.#game) return;
-        if (isPicture(picture)) this.last = picture;
-        else if (attempt + 1 < KEEPS.length) this.#develop(small, game, attempt + 1);
+        if (isPicture(picture)) {
+          this.last = picture;
+          this.developed();
+          for (const done of this.#waits.splice(0)) done();
+        } else if (attempt + 1 < KEEPS.length) this.#develop(small, game, attempt + 1);
       }, () => {});
     }, 'image/webp', KEEPS[attempt]);
   }

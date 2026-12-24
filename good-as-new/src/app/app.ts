@@ -78,6 +78,8 @@ export class App {
   readonly #ahead = new Vector3();
   readonly #computer: Computer;
   readonly #photo = new Photo();
+  /** The game has been saved before there was a photo of it. */
+  #plain = false;
   /** What the settings said about the quality when somebody last looked. */
   #chosen: GameSettings['quality'] = 'auto';
   /** The browser has no graphics card to draw with. */
@@ -121,6 +123,10 @@ export class App {
       glance: () => this.picture!.scene.glance(),
       picture: () => this.#photo.last,
     });
+    this.#photo.developed = () => {
+      if (this.#plain && this.#playing) this.saves.autosave();
+      this.#plain = false;
+    };
     this.saves.registerView('place', () => this.picture?.scene.place(), (kept) => this.picture?.scene.stand(kept));
     this.#desk = new PaperSounds(this.sound, () => this.#ear());
     this.#cursor = new HandCursor(papers);
@@ -164,12 +170,13 @@ export class App {
         return;
       }
       this.#follow();
-      const stage = this.picture?.stage;
-      if (this.unseen) stage?.pass(dt);
-      else {
-        stage?.draw(dt);
-        if (this.#playing && this.picture !== null) this.#photo.frame(dt, this.picture.canvas);
-      }
+      if (this.picture === null) return;
+      const { stage, canvas } = this.picture;
+      // What nobody looks at isn't drawn, but there is a photo on the folder all the same.
+      const drawn = !this.unseen || (this.#playing && this.#photo.due(dt));
+      if (drawn) stage.draw(dt);
+      else stage.pass(dt);
+      if (this.#playing) this.#photo.frame(dt, drawn ? canvas : null);
     });
   }
 
@@ -233,10 +240,12 @@ export class App {
     });
     scene.done = () => {
       if (!this.#playing) return;
+      this.#plain ||= this.#photo.last === null;
       this.saves.autosave();
       this.#photo.done();
     };
     scene.note = (text) => this.diary.note(text);
+    scene.hands.belting.calm = settings.calm;
     this.picture = { canvas, stage, scene };
     this.#fit();
     // Programs are translated and the first picture is drawn while the shutter is still down.
@@ -325,6 +334,7 @@ export class App {
     this.#playing = true;
     // Not before one stands upright in one's shop.
     this.#photo.forget();
+    this.#plain = false;
     this.#photo.want(2.5);
     this.#parting = null;
     this.#offers = { up: OFFERS.up, give: 0 };
@@ -373,6 +383,8 @@ export class App {
         return;
       }
       // What is there tomorrow is the next car, and not the one that has just gone.
+      this.#photo.forget();
+      await this.#photo.now();
       await this.saves.save('auto');
       this.#playing = false;
       await this.ui.parted('ends');
@@ -408,6 +420,7 @@ export class App {
     const { picture } = this;
     if (picture === null) return;
     picture.scene.brightness = game.brightness;
+    picture.scene.hands.belting.calm = game.calm;
     if (game.quality !== this.#chosen) {
       this.#chosen = game.quality;
       void picture.stage.setQuality(this.#wanted(game.quality));

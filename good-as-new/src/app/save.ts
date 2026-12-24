@@ -4,7 +4,7 @@
  *     const saves = new Saves({
  *       take: () => game?.save() ?? null,              // null: nobody is playing yet, so nothing is saved
  *       give: (state) => { game = loadGame(cars, state); },
- *       glance: () => ({ day, minute, money }),        // for the list of slots
+ *       glance: () => ({ day, minute, money }),        // for the list of slots; money may be null
  *       picture: () => lastPicture,                    // a small webp, png or jpeg as a data address, 40 kB at most
  *     });
  *     saves.registerView('hand', () => hand.view(), (kept) => hand.become(kept));
@@ -53,7 +53,8 @@ export const SLOTS: readonly Slot[] = ['auto', '1', '2', '3'];
 export interface Glance {
   day: number;
   minute: number;
-  money: number;
+  /** Null where there is no tin yet. */
+  money: number | null;
 }
 
 export interface Entry {

@@ -38,6 +38,19 @@ describe('the photo on the folder', () => {
     assert.match(photo.last ?? '', /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/);
   });
 
+  test('it waits for a frame that has really been drawn', () => {
+    const { seen, photo } = lab();
+    photo.want(1);
+    assert.equal(photo.due(0.5), false);
+    photo.frame(0.9, null);
+    assert.equal(photo.due(0.2), true);
+    photo.frame(0.2, null);
+    assert.equal(seen.drawn.length, 0);
+    assert.equal(photo.due(0), true);
+    photo.frame(0, view);
+    assert.deepEqual([seen.drawn.length, photo.due(9)], [1, false]);
+  });
+
   test('it shows the middle of the picture, never squeezed', () => {
     const { seen, photo } = lab();
     photo.want();
@@ -75,6 +88,19 @@ describe('the photo on the folder', () => {
     photo.done();
     photo.frame(0, view);
     assert.equal(seen.drawn.length, 2);
+  });
+
+  test('whoever waits for one gets it, and never waits for ever', async () => {
+    const { photo } = lab();
+    let told = 0;
+    photo.developed = () => void told++;
+    const soon = photo.now(10_000);
+    photo.frame(0, view);
+    await soon;
+    assert.deepEqual([photo.last !== null, told], [true, 1]);
+    // Nobody draws a frame.
+    await photo.now(5);
+    assert.equal(told, 1);
   });
 
   test('no photo of the game before comes in late, and a canvas that fails harms nobody', async () => {

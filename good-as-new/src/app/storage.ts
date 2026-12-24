@@ -281,7 +281,7 @@ export interface Head {
   at: number;
   day: number;
   minute: number;
-  money: number;
+  money: number | null;
   /** A small picture as a data address, or null. */
   picture: string | null;
   packed: boolean;
@@ -337,7 +337,8 @@ export function open(text: string): Opened {
     const given = JSON.parse(atob(top)) as Record<keyof Head, unknown>;
     const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
     const head: Head = {
-      v: number(given.v), at: number(given.at), day: number(given.day), minute: number(given.minute), money: number(given.money),
+      v: number(given.v), at: number(given.at), day: number(given.day), minute: number(given.minute),
+      money: given.money === null ? null : number(given.money),
       // It ends up in the address of an <img>, and a pasted save may come from anybody.
       picture: isPicture(given.picture) ? given.picture : null,
       packed: given.packed === true,

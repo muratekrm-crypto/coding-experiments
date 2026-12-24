@@ -19,6 +19,14 @@ test('no change of a single letter goes unnoticed', () => {
   }
 });
 
+test('a game without a tin says so, and nothing else becomes a number that is none', () => {
+  const kept = (money: unknown) => {
+    const opened = open(seal({ ...head, money } as Head, ''));
+    return opened.is === 'whole' ? opened.head.money : 'lost';
+  };
+  assert.deepEqual([null, 0, 12.5, '7', undefined].map(kept), [null, 0, 12.5, 0, 0]);
+});
+
 test('a picture from a stranger can only be a picture', () => {
   const kept = (picture: string) => {
     const opened = open(seal({ ...head, picture }, ''));

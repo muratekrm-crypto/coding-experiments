@@ -1,7 +1,7 @@
 /**
- * The one-bolt build from the first letter to a quiet engine, with a mouse and a keyboard and nothing
+ * The one-bolt build from the first letter to the second car, with a mouse and a keyboard and nothing
  * else: once too loose, once too tight, and once by ear, while the engine runs. Then the page is
- * closed in the middle of a bolt.
+ * closed in the middle of a bolt, and at last the bonnet is shut and the car goes home.
  *   node tools/play.mjs tools/plays/onebolt.mjs [--query strips=1] [--dist dist]
  */
 export const options = { page: 'index.html', size: '960x540' };
@@ -144,12 +144,14 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   else await step(0.4);
   now = await state();
   expect(now.noises.some(({ kind }) => kind === 'squeal'), `it squeals: ${JSON.stringify(now.noises)}`);
-  await until('the battery has had enough and it goes quiet', ({ noises }) => noises.every(({ loud }) => loud < 0.02), 16);
+  await step(12);
+  const squeals = ({ noises }) => noises.some(({ kind, loud }) => kind === 'squeal' && loud > 0.2);
+  expect(squeals(await state()), `and goes on for as long as the engine runs: ${JSON.stringify((await state()).noises)}`);
   await go('lights', 0.4);
   await click();
   await step(0.6);
   now = await state();
-  expect(now.lights && now.noises[0]?.loud > 0.2, `with the lights it is back: ${JSON.stringify(now.noises)}`);
+  expect(now.lights && squeals(now), `with the lights, too: ${JSON.stringify(now.noises)}`);
   await click();
   await turnKey();
   await until('the engine stands', ({ rpm }) => rpm < 5, 4);
@@ -253,4 +255,31 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
     await release();
     await step(0.4);
   }
+
+  // ---- Down with the bonnet, and home it goes ----
+  await doUp('alt_arm');
+  await listen(7);
+  const mended = await state();
+  expect(mended.verdict === 'quiet', `it is right again: ${JSON.stringify(mended)}`);
+  await turnKey();
+  await until('the engine stands', ({ rpm }) => rpm < 5, 4);
+  await key('KeyS');
+  await until('back in the shop', ({ dock, way }) => dock === null && way === null, 3);
+  await until('Sabri shows what is left to do', ({ mood }) => mood === 'shuts', 40);
+  await go('bonnet', 0.5);
+  await shot('11-shuts');
+  await click();
+  await until('the bonnet is down', ({ shut }) => shut, 5);
+  await shot('12-shut');
+  await choose('Give it back');
+  await until('one hears how it goes', ({ parting }) => parting !== null, 26);
+  now = await state();
+  expect(now.parting === 'quiet', `not a sound: ${now.parting}`);
+  await shot('13-gone');
+  await choose('The next one');
+  await uncovered();
+  await step(1.5);
+  now = await state();
+  expect(now.nth === 1 && now.plate !== mended.plate && now.bonnet === 1 && now.minute > mended.minute, `another car, later that morning: ${JSON.stringify(now)}`);
+  await shot('14-next');
 };

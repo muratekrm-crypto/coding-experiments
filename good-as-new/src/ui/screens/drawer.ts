@@ -291,7 +291,8 @@ export class DrawerScreen {
         photo.append(image);
       } else photo.append(h('span.pencil', null, DRAWER.noPicture));
       head.append(photo, clip());
-      lines.push(h('p.pencil.when', null, moment(save)), h('p.pencil.money', null, h('small.print', null, DRAWER.money), ` ${lira(save.money)}`));
+      lines.push(h('p.pencil.when', null, moment(save)));
+      if (save.money !== null) lines.push(h('p.pencil.money', null, h('small.print', null, DRAWER.money), ` ${lira(save.money)}`));
     }
     const say = (first: string, second: string) => lines.push(h('p.pencil.what', null, first), h('p.pencil.more', null, second));
     if (is === 'empty') lines.push(h('p.pencil.what', null, DRAWER.empty));
