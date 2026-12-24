@@ -61,7 +61,7 @@ describe('a bot', () => {
     sim.state.clock.day = 2;
     const offers = offersOf(sim);
     sim.state.clock.day = 1;
-    expect(offers.find(({ what }) => what === 'Baking')).toMatchObject({ cents: 1000, days: 2 });
+    expect(offers.find(({ what }) => what === 'From the sea')).toMatchObject({ cents: 1500, days: 2 });
     // It can be bought, but on the second day nobody needs the room.
     expect(offers.find(({ what }) => what === 'Yard')).toMatchObject({ days: 0, use: null });
     expect(offers.every(({ cents }) => cents > 0)).toBe(true);

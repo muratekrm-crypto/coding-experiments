@@ -1,7 +1,7 @@
 {
   "old_fridge": {
     "name": "Old fridge",
-    "price": 9000,
+    "price": 4500,
     "w": 1, "d": 0.5, "h": 1.62,
     "stands": "wall",
     "sight": 1.62,

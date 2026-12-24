@@ -1,7 +1,7 @@
 {
   "bench": {
     "name": "Bench",
-    "price": 2800,
+    "price": 1800,
     "w": 1.5, "d": 0.5, "h": 0.85,
     "stands": "floor",
     "sight": 0.8,
@@ -13,7 +13,7 @@
   },
   "big_plant": {
     "name": "Big plant",
-    "price": 1600,
+    "price": 900,
     "w": 0.5, "d": 0.5, "h": 1.7,
     "stands": "floor",
     "sight": 0.6,
@@ -24,7 +24,7 @@
   },
   "wall_clock": {
     "name": "Wall clock",
-    "price": 1400,
+    "price": 1000,
     "w": 0.5, "d": 0.5, "h": 0.4,
     "stands": "hung",
     "bottom": 2.2,

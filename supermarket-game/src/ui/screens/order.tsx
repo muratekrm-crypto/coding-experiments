@@ -1,9 +1,9 @@
-/** The clipboard: what there is of everything, and what shall stand on the pavement tomorrow. */
-import { useMemo, useState } from 'preact/hooks';
+/** The clipboard: what there is of everything, what shall stand on the pavement tomorrow, and what else one could sell. */
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Ctx } from '../../app';
 import { economy } from '../../data/economy';
 import { lines, products } from '../../data/index';
-import type { ProductId } from '../../data/types';
+import type { Line, ProductId } from '../../data/types';
 import { orderWords as words } from '../../data/text/order';
 import { weekdayOf, type Weekday } from '../../shared/calendar';
 import { cartonCostOf, previewOrder } from '../../sim/state/orders';
@@ -28,6 +28,11 @@ interface Row {
   cartons: number;
 }
 
+/** More coupons than these do not fit under a list one still wants to read. The others come up when one is gone. */
+const COUPONS = 4;
+/** Days ahead the wholesaler tells of. */
+const AHEAD = 3;
+
 const DAYS: Record<Weekday, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 
 function rowsOf({ sim: { state } }: Ctx): Row[] {
@@ -43,16 +48,44 @@ function rowsOf({ sim: { state } }: Ctx): Row[] {
     }));
 }
 
+const goodsOf = ({ id }: Line) => products.all.filter(({ line }) => line === id);
+
+/** A line of goods as a coupon: what is in it, and what it costs once. */
+function Coupon({ line, cash, onTake }: { line: Line; cash: number; onTake(): void }) {
+  const goods = goodsOf(line).map(({ name }) => name).join(', ');
+  return (
+    <Paper shape="ticket" stock="butter" class="coupon">
+      <h3>{line.name}</h3>
+      <p class="t-small">{goods}</p>
+      <Button cost={line.fee} hint={goods} unless={line.fee > cash && words.short(florins(line.fee - cash))} onPress={onTake}>
+        {words.takeOn}
+      </Button>
+    </Paper>
+  );
+}
+
 export function OrderClipboard({ ctx, close }: { ctx: Ctx; close(): void }) {
   // The state changes in place: a number that grows says that it has.
   const [turn, setTurn] = useState(0);
   const again = () => setTurn((before) => before + 1);
+  const sheet = useRef<HTMLDivElement>(null);
+  const [taken, setTaken] = useState(0);
+  // What was taken on stands at the end of the list, and one wants to order it at once.
+  useLayoutEffect(() => {
+    const group = taken > 0 && [...(sheet.current?.querySelectorAll<HTMLElement>('.table-group') ?? [])].at(-1);
+    const list = group && group.closest('.scroll-inside')?.parentElement;
+    if (!group || !list) return;
+    list.scrollTop = group.offsetTop;
+    group.nextElementSibling?.querySelector<HTMLElement>('[tabindex="0"], input, button')?.focus({ preventScroll: true });
+  }, [taken]);
   const { state } = ctx.sim;
   const { clock, orders, money } = state;
   const rows = useMemo(() => rowsOf(ctx), [turn, ctx.sim]);
   const { cost, fee, cartons } = previewOrder(state);
   const total = cost + fee;
   const onTheWay = orders.underway.flatMap((order) => order.lines).reduce((sum, line) => sum + line.cartons, 0);
+  const offers = orders.offered.map((id) => lines.get(id)).slice(0, COUPONS);
+  const soon = lines.all.filter(({ id, from }) => from !== null && from > clock.day && from <= clock.day + AHEAD && !orders.open.includes(id) && !orders.offered.includes(id));
   const canRepeat = cartons === 0 && Object.keys(orders.last).length > 0;
 
   const columns = useMemo<Column<Row>[]>(() => [
@@ -89,8 +122,15 @@ export function OrderClipboard({ ctx, close }: { ctx: Ctx; close(): void }) {
     ctx.ui.slip({ text: words.sent(cartons), icon: 'truck' });
   };
 
+  const takeOn = (line: Line) => {
+    if (!ctx.do({ type: 'line.open', line: line.id }).ok) return cue('refuse');
+    ctx.ui.slip(words.taken(line.name, goodsOf(line).length));
+    again();
+    setTaken((before) => before + 1);
+  };
+
   return (
-    <div class="clipboard">
+    <div ref={sheet} class="clipboard">
       <div class="clipboard-board" aria-hidden="true">
         <div class="clipboard-clip" />
       </div>
@@ -102,6 +142,17 @@ export function OrderClipboard({ ctx, close }: { ctx: Ctx; close(): void }) {
           </p>
         </header>
         <Table first label={words.goods} rows={rows} columns={columns} keyOf={({ id }) => id} groupOf={({ line }) => line} marked={({ cartons: many }) => many > 0} empty="" />
+        {offers.length + soon.length > 0 && (
+          <section class="clipboard-more" aria-label={words.more}>
+            <p class="clipboard-soon t-small">
+              <span>{offers.length > 0 && words.more}</span>
+              {soon[0] && <span class="t-strong">{words.soon(DAYS[weekdayOf(soon[0].from ?? clock.day)], soon.filter(({ from }) => from === soon[0]?.from).map(({ name }) => name).join(', '))}</span>}
+            </p>
+            {offers.map((line) => (
+              <Coupon key={line.id} line={line} cash={money.cash} onTake={() => takeOn(line)} />
+            ))}
+          </section>
+        )}
         <div class="clipboard-foot">
           <p class="t-small">
             {fee > 0 && words.fee(florins(fee), florins(economy.orders.minimumCents))}

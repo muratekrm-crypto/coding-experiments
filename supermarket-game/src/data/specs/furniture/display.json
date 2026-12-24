@@ -1,7 +1,7 @@
 {
   "basket_stack": {
     "name": "Basket stack",
-    "price": 2500,
+    "price": 1000,
     "w": 0.5, "d": 0.5, "h": 0.7,
     "stands": "floor",
     "sight": 0.7,

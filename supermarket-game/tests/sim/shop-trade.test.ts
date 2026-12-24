@@ -73,16 +73,16 @@ describe('orders', () => {
 
   it('of new lines are possible once they were offered and paid for', () => {
     const sim = slice({ day: 3 });
-    refused(sim, { type: 'line.open', line: 'baking' }, 'not_offered');
+    refused(sim, { type: 'line.open', line: 'from_the_sea' }, 'not_offered');
     must(sim, { type: 'clock.set', phase: 'evening' });
     sim.drain();
     must(sim, { type: 'day.end' });
-    expect(eventsOf(sim, 'line.offered')).toMatchObject([{ line: 'baking' }]);
+    expect(eventsOf(sim, 'line.offered')).toMatchObject([{ line: 'from_the_sea' }]);
     const { cash } = sim.state.money;
-    must(sim, { type: 'line.open', line: 'baking' });
-    expect(sim.state.money.cash).toBe(cash - lines.get('baking').fee);
-    must(sim, { type: 'order.write', product: 'millrace_plain_flour', cartons: 2 });
-    expect(previewOrder(sim.state)).toMatchObject({ cartons: 2, lines: [{ units: 16 }] });
+    must(sim, { type: 'line.open', line: 'from_the_sea' });
+    expect(sim.state.money.cash).toBe(cash - lines.get('from_the_sea').fee);
+    must(sim, { type: 'order.write', product: 'tidewell_sardines_in_oil', cartons: 2 });
+    expect(previewOrder(sim.state)).toMatchObject({ cartons: 2, lines: [{ units: 2 * products.get('tidewell_sardines_in_oil').carton }] });
   });
 
   it('by express come within the hour, and always before the shop is closed', () => {
@@ -195,10 +195,10 @@ describe('the ledger', () => {
     const { piece } = must(sim, { type: 'furniture.buy', kind: 'wall_shelf', x: 3.5, z: -5.75, rot: 0 });
     must(sim, { type: 'furniture.sell', piece });
     must(sim, { type: 'room.paint', room: 'back', floor: 'old_boards', wall: 'paint_oat' });
-    expect(sim.state.money.cash).toBe(cash - 4_500 + 2_700 - 24 * 60);
+    expect(sim.state.money.cash).toBe(cash - 2_200 + 1_320 - 24 * 60);
     expect(sim.state.money.book.lines).toEqual([
-      { category: 'furniture', about: 'wall_shelf', count: 1, cents: -4_500, worth: 0 },
-      { category: 'resale', about: 'wall_shelf', count: 1, cents: 2_700, worth: 0 },
+      { category: 'furniture', about: 'wall_shelf', count: 1, cents: -2_200, worth: 0 },
+      { category: 'resale', about: 'wall_shelf', count: 1, cents: 1_320, worth: 0 },
       { category: 'surfaces', about: 'back', count: 1, cents: -1_440, worth: 0 },
     ]);
   });
@@ -210,7 +210,7 @@ describe('the ledger', () => {
     must(sim, { type: 'furniture.buy', kind: 'wall_shelf', x: 3.5, z: -5.75, rot: 0 });
     expect(daySheet(sim.state)).toMatchObject({ day: 2, isClosed: true, invested: 0, cashAfter: cash });
     must(sim, { type: 'day.end' });
-    expect(daySheet(sim.state)).toMatchObject({ day: 3, isClosed: false, invested: 4_500, cashBefore: cash });
+    expect(daySheet(sim.state)).toMatchObject({ day: 3, isClosed: false, invested: 2_200, cashBefore: cash });
     expect(daySheet(sim.state, 1)).toBeNull();
   });
 

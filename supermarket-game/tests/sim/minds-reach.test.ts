@@ -1,4 +1,4 @@
-/** An arm goes out to what is in front of somebody who stands: not behind their back, and not in passing. */
+/** An arm goes out to what is in front of somebody who stands: not behind their back, not in passing, and not across the aisle. */
 import { expect, it } from 'vitest';
 import { headingTo, turnBetween } from '../../src/shared/heading';
 import { nextMove } from '../../src/sim/till/clerk';
@@ -15,7 +15,7 @@ function watchHands(seed: number) {
   sim.do({ type: 'player.pose', x: post.x, z: post.z, heading: 0, pitch: 0, crouched: false });
   sim.do({ type: 'till.enter', till: till!.id });
   const begun = new Map<number, number>();
-  const seen = { hands: 0, behind: 0, inPassing: 0 };
+  const seen = { hands: 0, behind: 0, inPassing: 0, tooFar: 0 };
   let ready = 0;
   for (let t = 0; t < 3000; t++) {
     const move = state.tick >= ready && nextMove(state, till!);
@@ -33,16 +33,19 @@ function watchHands(seed: number) {
       seen.hands++;
       if (Math.abs(turnBetween(body!.heading, headingTo(body!, gesture.target))) > 1.2) seen.behind++;
       if (body!.speed > 0.4) seen.inPassing++;
+      if (Math.hypot(body!.x - gesture.target.x, body!.z - gesture.target.z) > 1.3) seen.tooFar++;
     }
   }
   return seen;
 }
 
-it('people stop and turn to a shelf before they reach', () => {
+it('people go up to a shelf, stop and turn to it before they reach', () => {
   const mornings = [1, 2].map(watchHands);
-  const sum = (key: 'hands' | 'behind' | 'inPassing') => mornings.reduce((all, seen) => all + seen[key], 0);
+  const sum = (key: keyof ReturnType<typeof watchHands>) => mornings.reduce((all, seen) => all + seen[key], 0);
   expect(sum('hands')).toBeGreaterThan(150);
   // Somebody has just stepped aside for others, or finds no room to turn with a pram.
   expect(sum('behind')).toBeLessThan(sum('hands') * 0.03);
   expect(sum('inPassing')).toBeLessThan(sum('hands') * 0.03);
+  // What stands further off takes a step or two first. Here somebody has been pushed away from it in the last moment.
+  expect(sum('tooFar')).toBeLessThan(sum('hands') * 0.01);
 }, 60_000);

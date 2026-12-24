@@ -70,6 +70,51 @@ Two counts differ if the distance for each person is 1.6 times (looks) or 2 time
 - **Week eight** was played with stand-ins for the groups that have no products yet: ƒ11 for each of 150 people, 70 to 75 % of the list found, one in ten things missed because the purse was empty. To be looked at again with the real goods.
 - **Schoolchildren** bring ƒ1.50 each and fill the shop twice a day. Their number (`share`) is chosen by feeling.
 
+## The ladder: what there is to buy, and when
+
+`design.md` 9 promises two or three worthwhile things in reach at any moment. The first prices could not keep that: with everything the first year offers for ƒ16,300, a player with exactly the takings of `design.md` 9 has about ƒ6,000 to spend, and would have had the bakery on day 55 instead of day 30 and the corner house never. So the prices follow from the calendar now, not the other way round.
+
+The plan stands in `tools/lib/ladder.mjs`: all 38 lines with a fee, ten rooms, 24 tools, the furniture, each with its day and price. `node tools/ladder.mjs` plays 56 days of arithmetic on it and says who has what when. `tests/tools/ladder.test.mjs` holds the data against it, so **whoever adds a line, a room or a piece of furniture takes day and price from there, or changes the plan and looks at what it does to everybody else.**
+
+What it rests on:
+
+- **Every department brings its first piece of furniture,** and the fee covers it: Ivo's mended fridge, Otto's display case, Agnes' scale and trays, Fizz's crates, the paper stand, the chest with ice, the oven, the chilled counter. The new department stands in the shop the next morning and can be used. Its other lines need places on shelves, which cost extra.
+- **A place on a shelf costs about ƒ2.20** (a wall shelf ƒ22, ten places), 2.5 places for each product. Before it was ƒ4.50, and shelves ate up what lines and rooms should have had.
+- **From the first evening on there is a choice:** two lines (ƒ10, ƒ15), shelves, a lamp. Dot leaves ƒ400, and ƒ360 of it used to lie idle until day 4.
+- **The tailor's shop costs ƒ100,** a day and a half of what is left over on day 14, because 48 m² are full at fifty people a day and everything stands still without it.
+- Lines that belong to a person come in the week of that person (`cast.md`): Pia's stove 22, fine pantry 36, cheeses 43.
+
+| | Poor (55 %) | 70 % | 85 % | As designed | Good (130 %) |
+| --- | --- | --- | --- | --- | --- |
+| Sweets, day 10 | 17 | 12 | 11 | 11 | 11 |
+| Tailor's shop, day 14 | 32 | 25 | 20 | 24 | 19 |
+| Produce, day 15 | 25 | 17 | 15 | 17 | 15 |
+| Frozen, day 22 | 34 | 27 | 33 | 27 | 22 |
+| Bakery, day 30 | 54 | 46 | 40 | 34 | 31 |
+| Deli and fish, day 36 | never | 48 | 41 | 37 | 38 |
+| Corner house, day 33 | never | 54 | 47 | 40 | 34 |
+| Imports, day 51 | never | 51 | 52 | 52 | 51 |
+| Part of everything in the first year | 24 % | 45 % | 65 % | 86 % | 100 % |
+| Longest without anything new | 6 days | 5 | 4 | 2 | 5 |
+
+The percentages are takings against those of `design.md` 9. Margin 32.5 % after waste, wages of up to six people, rent by floor area, and two days of goods bound for every florin that takings grow. It is arithmetic: whether a real shop earns that much is for `tools/bots.mjs` to say.
+
+**What the bots make of it** (24 December, `node tools/bots.mjs --days 21 --seeds 3`, goods of the slice only; before in brackets, from the table below):
+
+| | Careless | Average | Expert |
+| --- | --- | --- | --- |
+| Baking, soups and sauces | day 3 | day 2 | day 1 |
+| All eight lines of the slice | day 14 to 15 | day 13 | day 12 |
+| Tailor's shop | never | not by day 21 | day 17 or 18 (never) |
+| Day 6: people, takings | 21, ƒ30 (14, ƒ19) | 23, ƒ60 (16, ƒ35) | 29, ƒ184 (18, ƒ85) |
+| Day 13 | 31, ƒ63 (28, ƒ53) | 36, ƒ145 (38, ƒ149) | 44, ƒ258 (42, ƒ254) |
+| Day 20 | 40, ƒ69 (37, ƒ61) | 44, ƒ188 (42, ƒ177) | 46, ƒ274 (48, ƒ266) |
+
+- The first week has come alive: something new on five of the first six days, and twice the takings on day 6. Nobody stands before an empty page on the first evening any more.
+- Three to six quiet days follow, because the lines between (dairy on day 3, pots, produce) do not exist yet, and eight from day 14 on for the same reason. The average player has ƒ220 to ƒ265 lying idle from day 3 to day 5: that is the money for the fridge.
+- The average player earns ƒ55 to ƒ60 a day in the third week and has only ƒ75 to ƒ146 free on day 20: whoever fills every new shelf to the edge has the money in the cartons. The tailor's shop is a decision then, as it should be.
+- Two of three careless players are below nothing by ƒ1 and ƒ14 on a rent day. A shop that sells for ƒ50 a day and pays ƒ60 rent a week has no room for any mistake. That is for C18.
+
 ## Weeks on end
 
 Three players without graphics (`tools/bots.mjs`): one careless, one average, one expert, who walk, reach and see as the game lets a player. Four seeds of 28 days, unless it says otherwise:
@@ -79,6 +124,8 @@ node tools/bots.mjs --days 28 --seeds 4
 node tools/bots.mjs --days 1 --seeds 12 --layout 0
 node tools/bots.mjs --days 14 --seeds 3 --who average,expert --markup=20 --layout 0
 ```
+
+These figures are from before the ladder, with the tailor's shop at ƒ400 and the first new line on day 3.
 
 They are only as clever as they were written: they hire nobody, and spend only a part (0.6 to 0.9) of what is left after the bills they expect. A player who thinks can do better, so takings are a guide and no proof.
 

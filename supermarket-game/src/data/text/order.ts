@@ -25,5 +25,11 @@ export const orderWords = {
   nothing: 'Set a number first',
   short: (cents: string) => `${cents} short`,
   full: 'The van is full',
+  /** Above the lines of goods the wholesaler could bring as well. */
+  more: 'The wholesaler has more. Pay once, then order it like the rest.',
+  /** What comes in the next days: "Thursday: From the sea" */
+  soon: (day: string, names: string) => `${day}: ${names}`,
+  takeOn: 'Take on',
+  taken: (line: string, goods: number) => `${line}: ${plural(goods, 'new kind')} on the list.`,
   sent: (cartons: number) => `${plural(cartons, 'carton')}, on the pavement tomorrow morning.`,
 } as const;

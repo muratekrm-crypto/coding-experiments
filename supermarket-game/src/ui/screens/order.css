@@ -9,6 +9,7 @@
   justify-content: space-between;
 }
 .clipboard {
+  container-type: size;
   position: relative;
   display: flex;
   width: min(50rem, 100vw - 2 * var(--s8));
@@ -42,6 +43,40 @@
   flex: 1;
   min-height: 0;
 }
+/* What the wholesaler has besides: coupons in two columns. */
+.clipboard-more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2) var(--s3);
+  padding-top: var(--s3);
+}
+.clipboard-soon {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  color: var(--cocoa);
+}
+.clipboard-more .coupon {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  align-items: center;
+  gap: 0.1rem 0.4rem;
+  padding: 0.5rem 1.1rem 0.6rem;
+}
+.coupon > h3 {
+  font: 1.125rem / 1.2 var(--face-shop);
+  color: var(--deep);
+}
+.coupon > p {
+  grid-column: 1 / -1;
+  line-height: 1.25;
+}
+.coupon > .button {
+  grid-area: 1 / 2;
+  width: auto;
+  white-space: nowrap;
+}
 .clipboard-foot {
   display: flex;
   align-items: center;
@@ -56,4 +91,11 @@
 }
 .clipboard-foot > p {
   flex: 1;
+}
+
+/* Little room, or large type: the list goes first, and what is in a coupon is said when one points at its button. */
+@container (height < 36rem) {
+  .coupon > p {
+    display: none;
+  }
 }

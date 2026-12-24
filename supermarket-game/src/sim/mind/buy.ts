@@ -4,6 +4,7 @@ import { slotPacking } from '../../data/fitting';
 import { products } from '../../data/index';
 import { arms, choice, lists, name, seconds } from '../../data/minds';
 import type { GroupId, ProductId } from '../../data/types';
+import * as exact from '../../shared/exact';
 import type { Point } from '../../shared/grid';
 import { headingTo, turnBetween } from '../../shared/heading';
 import { shelvesOf, type Shelf } from '../look/shelves';
@@ -24,6 +25,9 @@ export const ticks = (time: number) => Math.max(1, Math.round(time * 10));
 
 /** Metres before and beside a slot from which one gets at it without a step. */
 const NEAR = { closest: 0.15, furthest: 0.7, aside: 0.7 };
+/** Metres from the middle of somebody to a slot over which an arm goes at all, and before a slot to where one stands. */
+const ARM = 1;
+const STANDS = 0.45;
 
 /**
  * An arm goes out to what is at most so many radians beside the nose, of somebody no faster than so many metres a second.
@@ -49,15 +53,34 @@ function isNear({ x, z }: Body, shelf: Shelf): boolean {
   return before > NEAR.closest && before < NEAR.furthest && Math.abs(dx * shelf.outZ - dz * shelf.outX) < NEAR.aside;
 }
 
+const isInReach = ({ x, z }: Body, shelf: Shelf) => exact.length(x - shelf.x, z - shelf.z) < ARM;
+
+/** Somebody else stands there already. */
+function isTaken({ state }: SimContext, { id }: Body, { x, z, outX, outZ }: Shelf): boolean {
+  return Object.values(state.bodies).some((other) => other.id !== id && exact.length(other.x - x - outX * STANDS, other.z - z - outZ * STANDS) < other.radius + STANDS / 2);
+}
+
 /** Goes up to a slot, for something on the list (`need`) or not (−1). */
 export function goFor(c: SimContext, shopper: Shopper, body: Body, { slot, product, need, because }: Omit<Aim, 'units'>): void {
   const wanted = shopper.needs[need];
   shopper.aim = { slot, product, need, because, units: wanted ? wanted.units - wanted.got : 1 };
-  shopper.turn++;
   const shelf = shelvesOf(c).byId.get(slot);
-  if (shelf && isNear(body, shelf)) return compareSoon(c, shopper, body);
+  if (!shelf || !isNear(body, shelf)) return walkUp(c, shopper);
+  shopper.turn++;
+  compareSoon(c, shopper, body);
+}
+
+/** To what they have in mind. There they compare. */
+function walkUp(c: SimContext, shopper: Shopper): void {
+  shopper.turn++;
   turnToDoing(c, shopper, 'goes');
-  walkTo(c, shopper.id, { to: 'slot', slot });
+  if (shopper.aim) walkTo(c, shopper.id, { to: 'slot', slot: shopper.aim.slot });
+}
+
+/** The hand goes out, or else the feet: what is out of reach takes a step or two, and there another look. */
+function getHold(c: SimContext, shopper: Shopper, body: Body, { shelf }: Offer): void {
+  if (isInReach(body, shelf)) reach(c, shopper, body, 'reaches');
+  else walkUp(c, shopper);
 }
 
 /**
@@ -94,20 +117,25 @@ export function compare(c: SimContext, shopper: Shopper, body: Body): void {
 
   for (const { ratio, product } of offers.slice(0, 2)) readPrice(c, shopper, product, ratio);
   const { limit, purse } = meansOf(c, shopper, aim, group);
-  const chosen = offers.find(({ ratio, price }) => ratio <= limit && price <= purse);
+  const possible = offers.filter(({ ratio, price }) => ratio <= limit && price <= purse);
+  const [best] = possible;
+  // Nobody pushes in for the best one if another one that will do is at hand.
+  const isAway = best && !isInReach(body, best.shelf) && isTaken(c, body, best.shelf);
+  const chosen = (isAway && possible.find(({ shelf }) => isInReach(body, shelf))) || best;
   const isDear = first.ratio > Math.max(1, limit);
-  if (first !== chosen && isDear) {
+  if (first !== best && isDear) {
     // What they would have liked is too dear. Nobody says so of a fair price.
-    if (body.hands.right === null && luckOf(shopper, `weighs ${first.product}`) < choice.weighs) {
+    if (body.hands.right === null && isInReach(body, first.shelf) && luckOf(shopper, `weighs ${first.product}`) < choice.weighs) {
       shopper.aim = { ...aim, slot: first.shelf.place.id, product: first.product };
       return reach(c, shopper, body, 'weighs');
     }
     mark(c, shopper, 'dear', { product: first.product, group, slot: first.shelf.place.id });
   }
   if (!chosen) return letGo(c, shopper, body, need ?? null, group, offers, isDear);
-  const stocksUp = need !== undefined && need.got === 0 && tagFace(c.state, chosen.product) === 'bargain' && luckOf(shopper, `stocks up ${group}`) < lists.stocksUp;
+  const isHere = isInReach(body, chosen.shelf);
+  const stocksUp = isHere && need !== undefined && need.got === 0 && tagFace(c.state, chosen.product) === 'bargain' && luckOf(shopper, `stocks up ${group}`) < lists.stocksUp;
   shopper.aim = { ...aim, slot: chosen.shelf.place.id, product: chosen.product, units: aim.units + (stocksUp ? 1 : 0) };
-  reach(c, shopper, body, 'reaches');
+  getHold(c, shopper, body, chosen);
 }
 
 /** What they would give for this: a price compared with the fair one, and the cents they have for it. */
@@ -294,7 +322,7 @@ export function putBack(c: SimContext, shopper: Shopper, body: Body): void {
     const other = offersNear(c, shopper, body, group, need?.product ?? null, null).find(({ ratio, price, product }) => ratio <= limit && price <= purse && product !== aim.product);
     if (other) {
       shopper.aim = { ...aim, slot: other.shelf.place.id, product: other.product };
-      return reach(c, shopper, body, 'reaches');
+      return getHold(c, shopper, body, other);
     }
     if (need) need.end = 'dear';
     shopper.turn++;

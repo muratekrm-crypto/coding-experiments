@@ -1,7 +1,7 @@
 {
   "storage_rack": {
     "name": "Storage rack",
-    "price": 3500,
+    "price": 1800,
     "w": 1, "d": 0.5, "h": 2.05,
     "stands": "wall",
     "sight": 2.05,
@@ -19,7 +19,7 @@
   },
   "wide_storage_rack": {
     "name": "Wide storage rack",
-    "price": 6000,
+    "price": 3200,
     "w": 2, "d": 0.5, "h": 2.05,
     "stands": "wall",
     "sight": 2.05,
@@ -37,7 +37,7 @@
   },
   "cardboard_cage": {
     "name": "Cardboard cage",
-    "price": 2000,
+    "price": 1200,
     "w": 1, "d": 0.5, "h": 1.3,
     "stands": "floor",
     "sight": 0.9,

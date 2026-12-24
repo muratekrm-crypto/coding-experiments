@@ -1,7 +1,7 @@
 {
   "pendant_lamp": {
     "name": "Pendant lamp",
-    "price": 1800,
+    "price": 1200,
     "w": 0.5, "d": 0.5, "h": 0.93,
     "stands": "ceiling",
     "sight": 0,
@@ -14,7 +14,7 @@
   },
   "globe_lamp": {
     "name": "Globe lamp",
-    "price": 2200,
+    "price": 1400,
     "w": 0.5, "d": 0.5, "h": 0.9,
     "stands": "ceiling",
     "sight": 0,
@@ -27,7 +27,7 @@
   },
   "tube_lamp": {
     "name": "Tube lamp",
-    "price": 1500,
+    "price": 900,
     "w": 1.5, "d": 0.5, "h": 0.66,
     "stands": "ceiling",
     "sight": 0,

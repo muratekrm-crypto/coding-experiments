@@ -272,6 +272,8 @@ Fifty product groups: tinned vegetables, tinned fish, soups, pasta, rice and gra
 | **Imports** | | **6** |
 | I1 From the hold | saffron, dates, dark roast coffee, sesame brittle, candied orange, mountain honey (Hold Nine) | 6 |
 
+Fees and days of all lines, rooms, tools and furniture: `tools/lib/ladder.mjs`, and `balance.md` for the reasons.
+
 **Package shapes (26):** tin, flat tin, tall tin, small jar, large jar, glass bottle, soda bottle, milk carton, small box, medium box, tall box, bar, lidded tin box, paper bag, pillow bag, sweet jar bag, pot, tub, wrapped block, cheese wedge, egg box, tube, squeeze bottle, canister, roll pack, card pack. Produce, bakery, counter goods, flowers and some seasonal goods are modelled one by one (about 50 models).
 
 **Brands (28)** and their graphic idea, one line each, for the label system:

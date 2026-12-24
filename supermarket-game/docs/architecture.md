@@ -912,6 +912,7 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 | title | A shop of its own (`titleGame`), never saved, seen from across the street. *New game* and *Continue* change the world behind closed lids (`lids.ts`), which open as soon as there is light. |
 | morning | `guide.ts` finds the next thing to do from the state: cartons, an empty slot, the sign. It gets its outline if nobody has done it after a while, and on the first two days a note from Dot. |
 | `day.closed` | Seven seconds of dusk, then the till prints. Whoever stands near with free hands gets the sheet at once (`src/ui/screens/daysheet.tsx`); for all others it hangs in the till. |
+| clipboard | Tomorrow's order (`src/ui/screens/order.tsx`), at any hour with Tab. Below the list the lines of goods that are offered hang as coupons (`line.open`), four at most, and beside them what comes in the next three days. Whatever was taken on comes up in the list at once. |
 | stairs door | The lamps go out one by one, then the house from across the street, then `day.end` and a save. |
 
 - What stands on the sheet is worked out by `sheetOf()` in `daysheet.lines.ts`, without drawing. Its lines come from `daySheet()`, `smallChanges()` and `look/report.ts`; the money lines add up from the morning to the evening. While they are printed `ctx.ui.hud.counted` runs along.
@@ -1022,6 +1023,7 @@ interface TestApi {
 | `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; stuck, broke, idle? |
 | `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
 | `tools/strip` | How does it move? |
+| `tools/ladder` | What there is to buy in the first year, from which day and for how much, and who can afford it when: the plan in `tools/lib/ladder.mjs`, which a test holds the data against |
 | `tools/play` | For somebody who plays by writing (`docs/briefs/critic.md`): a page stays open and takes orders in plain words, "look 30 0; walk ahead 1.5; film pour 12 0.1 ( hold left 1.2 ); sounds". Real mouse and keys, nothing told that is not to be seen or heard |
 | `tools/perf` | What does a picture cost in the worst views, and does anything stay behind after playing on? |
 | `tools/ears` | Does a whole day sound right: nothing of ours in silence, nothing by nobody, no take twice in a row? With a log of every event and what sounded |

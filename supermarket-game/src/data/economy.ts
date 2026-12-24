@@ -16,8 +16,8 @@ export const economy = {
 
   /** What it costs to take a room over, wall and all. null: it was ours from the beginning. */
   roomCents: {
-    shop: null, back: null, tailor: 40_000, workroom: 50_000, yard: 70_000, terrace: 25_000, corner: 120_000, cornerback: 90_000,
-    loft: 100_000, bay: 90_000, shed: 110_000, cold: 130_000,
+    shop: null, back: null, tailor: 10_000, workroom: 13_000, yard: 18_000, terrace: 8_000, corner: 36_000, cornerback: 24_000,
+    loft: 28_000, bay: 28_000, shed: 34_000, cold: 36_000,
   } satisfies Record<RoomId, number | null>,
 
   surfaces: {

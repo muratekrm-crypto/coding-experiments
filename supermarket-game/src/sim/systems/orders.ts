@@ -99,8 +99,9 @@ export const orders: SimSystem = {
 
   init(c, { lines: open = lines.all.filter(({ fee }) => fee === 0).map(({ id }) => id) }) {
     for (const line of open) lines.get(line);
-    c.state.orders = { open: [...open], offered: [], form: {}, last: {}, underway: [] };
-    for (const { id, from } of lines.all) if (from !== null && from <= c.state.clock.day) offerLine(c, id);
+    // What is on offer when the shop begins is no news.
+    const offered = lines.all.filter(({ id, from }) => from !== null && from <= c.state.clock.day && !open.includes(id)).map(({ id }) => id);
+    c.state.orders = { open: [...open], offered, form: {}, last: {}, underway: [] };
   },
 
   tick(c) {

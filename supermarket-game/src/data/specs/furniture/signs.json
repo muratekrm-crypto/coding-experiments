@@ -1,7 +1,7 @@
 {
   "department_sign": {
     "name": "Department sign",
-    "price": 1200,
+    "price": 800,
     "w": 1, "d": 0.5, "h": 1,
     "stands": "ceiling",
     "sight": 0,
@@ -12,7 +12,7 @@
   },
   "blackboard": {
     "name": "Blackboard",
-    "price": 900,
+    "price": 600,
     "w": 0.5, "d": 0.5, "h": 1.15,
     "stands": "floor",
     "sight": 1.1,
