@@ -203,6 +203,7 @@ describe('the test API', () => {
 
   it('remembers events, tells the time and turns the head', async () => {
     const api = createTestApi(await startWith());
+    api.newGame({ visitors: 0 });
     api.do({ type: 'shop.open' });
     await api.advance(41);
     expect(api.events().map(({ type }) => type)).toEqual(['phase.changed', 'hour.struck']);

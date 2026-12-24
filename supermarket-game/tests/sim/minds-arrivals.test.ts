@@ -68,12 +68,14 @@ describe('how many people come', () => {
 });
 
 describe('when they come', () => {
-  it('on the first day ten people, between ten and four', () => {
+  it('on the first day ten people: one as soon as the sign is turned, the others between ten and four', () => {
     for (const seed of [1, 2, 3]) {
       const sim = open(firstMorning(), { seed, day: 1 });
       expect(Math.abs(peopleIn(sim) - 10)).toBeLessThanOrEqual(1);
+      const [first, second] = planOf(sim);
+      expect(first!.time).toBeLessThanOrEqual(sim.state.clock.time);
       // It takes them half an hour of the clock to walk up to the door.
-      expect(planOf(sim)[0]!.time).toBeGreaterThan(9.5 * HOUR);
+      expect(second!.time).toBeGreaterThan(9.5 * HOUR);
       expect(planOf(sim).at(-1)!.time).toBeLessThan(16 * HOUR);
     }
   });

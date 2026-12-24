@@ -29,9 +29,10 @@ const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - 
  * `blind`: without a picture, which is much faster. `sharpness`: pixels of the picture for each of the page.
  * The mouse is in the middle of the picture at the beginning and has been clicked once, as every game begins.
  * `title`: no situation but the game itself, with its title and the shops this browser has kept. Leave out the click then.
+ * `built`: a folder with a finished page instead of the present source.
  */
-export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, width = 1280, height = 720, sharpness = 1, seed = 1, click = true, title = false } = {}) {
-  const game = await openGame({ query: { test: 1, seed, ...(title ? { keep: 1, title: 1 } : { preset }), ...(blind && { blind: 1 }) }, width, height, sharpness });
+export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, width = 1280, height = 720, sharpness = 1, seed = 1, click = true, title = false, built } = {}) {
+  const game = await openGame({ query: { test: 1, seed, ...(title ? { keep: 1, title: 1 } : { preset }), ...(blind && { blind: 1 }) }, width, height, sharpness, built });
   const { page, problems } = game;
   await page.evaluate(prepare, lock);
   let [x, y] = [width / 2, height / 2];
@@ -54,7 +55,19 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
   }
 
   const hand = {
-    page, problems, width, height,
+    page, problems,
+    get width() {
+      return width;
+    },
+    get height() {
+      return height;
+    },
+    /** Somebody pulls at the corner of the window. */
+    async resize(nextWidth, nextHeight) {
+      [width, height] = [nextWidth, nextHeight];
+      await page.setViewportSize({ width, height });
+      await hand.step(2);
+    },
     now: () => page.evaluate(() => __sc.player.now()),
     aim: () => page.evaluate(() => __sc.player.aim()),
     /** Lets so many pictures pass. */
@@ -90,7 +103,7 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
       await arrive();
       await hand.step();
     },
-    moveTo,
+    moveTo, push, arrive,
     get cursor() {
       return { x, y };
     },
@@ -188,6 +201,9 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
       await hand.step();
     },
     close: game.close,
+    /** For one that stays open for hours: gives the render slot back, and draws only inside `drawing(work)`. */
+    rest: game.rest,
+    drawing: game.drawing,
   };
 
   async function steer(heading, now) {

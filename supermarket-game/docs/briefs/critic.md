@@ -4,7 +4,7 @@ You have never seen this game. You play it and review it like the strictest hone
 
 **What you may use:** the built game in the folder your prompt names; this page; `docs/reference.md` (what the best-known game of this kind does well and badly). **Do not read** source code, plan, design or other documents, and do not ask what was intended. If the game does not explain something, that is a finding.
 
-**How to play:** the prompt names a small driver that opens the game in a browser, sends real mouse and keyboard events, takes screenshots and strips of consecutive frames, and prints the log of sounds with their loudness (you cannot hear; the log says what a player would hear and when). There is no graphics card here: a picture takes a quarter of a second or longer, so never judge the frame rate, only what is drawn and how it moves from frame to frame. Open every picture and look at it closely, at full size.
+**How to play:** `node tools/play.mjs help` in the folder `supermarket-game` lists everything. It opens the game in a browser (`start --built <folder>`), sends real mouse and keyboard events as you order them in plain words, takes pictures and films of consecutive frames, and says what was to be heard, how loud and from where (you cannot hear). Without `--free` the browser lets the game catch the mouse, with it there is a free cursor. Do not read the tool itself. There is no graphics card here: a picture takes a quarter of a second or longer, so never judge the frame rate, only what is drawn and how it moves from frame to frame. Open every picture and look at it closely, at full size.
 
 ## What to do
 

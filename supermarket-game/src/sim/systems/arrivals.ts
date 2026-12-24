@@ -119,7 +119,11 @@ function planDay(c: SimContext): Arrival[] {
     }
     along -= weight;
   });
-  return plan.toSorted((a, b) => a.time - b.time);
+  const inOrder = plan.toSorted((a, b) => a.time - b.time);
+  // Somebody has seen the lamp and the sign turn, and is on the way already: nobody should stand in their first shop and wonder.
+  const [first] = inOrder;
+  if (clock.day === 1 && first) first.time = Math.min(first.time, clock.time);
+  return inOrder;
 }
 
 export const arrivals: SimSystem = {

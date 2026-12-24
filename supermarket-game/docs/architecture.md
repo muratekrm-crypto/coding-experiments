@@ -1020,6 +1020,7 @@ interface TestApi {
 | `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; stuck, broke, idle? |
 | `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
 | `tools/strip` | How does it move? |
+| `tools/play` | For somebody who plays by writing (`docs/briefs/critic.md`): a page stays open and takes orders in plain words, "look 30 0; walk ahead 1.5; film pour 12 0.1 ( hold left 1.2 ); sounds". Real mouse and keys, nothing told that is not to be seen or heard |
 | `tools/perf` | What does a picture cost in the worst views, and does anything stay behind after playing on? |
 | `tools/ears` | Does a whole day sound right: nothing of ours in silence, nothing by nobody, no take twice in a row? With a log of every event and what sounded |
 | `tools/balance` | Is it as loud as style.md 4.2 wants it, at four places in an empty, a usual and a full shop, and do our own hands and the coins stand above the crowd and the song? |
