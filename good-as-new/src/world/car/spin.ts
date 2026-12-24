@@ -240,7 +240,7 @@ function veilOf({ round, far, filled, deep, look }: Shape, axis: Vector3, materi
   ink.needsUpdate = true;
 
   const [u, w] = across(axis);
-  const [sides, rings] = [40, 3];
+  const [sides, rings] = [64, 3];
   const shape = { position: [] as number[], normal: [] as number[], uv: [] as number[], ink: [] as number[], mat: [] as number[], mask: [] as number[], index: [] as number[] };
   for (const face of [1, -1]) {
     const base = shape.position.length / 3;
