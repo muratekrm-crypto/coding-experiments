@@ -17,11 +17,18 @@ import type { GameCursor } from './finger.ts';
 import { colourSheet } from './look/colours.ts';
 import { filters } from './look/filters.ts';
 import { loadFonts } from './look/fonts.ts';
+import { bill } from './papers/form.ts';
 import { WallCalendar } from './papers/calendar.ts';
 import { copyOut } from './papers/copied.ts';
 import { Hints } from './papers/hints.ts';
 import { note } from './papers/note.ts';
 import { Notebook } from './papers/notebook.ts';
+import { Nods } from './papers/nod.ts';
+import type { Heard } from './papers/nod.ts';
+import { oldPart } from './papers/old.ts';
+import type { OldPart } from './papers/old.ts';
+import { theirs } from './papers/theirs.ts';
+import type { Theirs } from './papers/theirs.ts';
 import { Notices } from './papers/notices.ts';
 import { ask } from './papers/questions.ts';
 import type { Asking } from './papers/questions.ts';
@@ -86,6 +93,7 @@ export class Ui {
   readonly subtitles: Subtitles;
   readonly tag: Tag;
   readonly notices: Notices;
+  readonly #nods: Nods;
   readonly hints: Hints;
   readonly calendar: WallCalendar;
   readonly notebook: Notebook;
@@ -122,6 +130,7 @@ export class Ui {
     this.subtitles = new Subtitles(desk);
     this.tag = new Tag(desk);
     this.notices = new Notices(desk);
+    this.#nods = new Nods(desk, this.subtitles);
     this.calendar = new WallCalendar(desk);
     this.notebook = new Notebook(desk);
     this.hints = new Hints(desk, (binding) => input.names.label(binding), { load: () => settings.read('hints'), save: (names) => settings.write('hints', names) });
@@ -149,6 +158,7 @@ export class Ui {
     this.subtitles.frame(dt);
     this.tag.frame(dt);
     this.notices.frame(dt);
+    this.#nods.frame(dt);
     this.hints.frame(dt);
     this.#loading?.frame(dt);
     this.#title?.draw();
@@ -212,6 +222,26 @@ export class Ui {
 
   verdict<Id extends string>(options: CardOptions<Id>): Card<Id> {
     return verdict(this.desk, options);
+  }
+
+  /** The card as it hangs there while the hands go up and down, and until the car is gone. */
+  bill(options: Parameters<typeof bill>[1]): ReturnType<typeof bill> {
+    return bill(this.desk, options);
+  }
+
+  /** They hold out a hand for the old part. */
+  old(options: OldPart): ReturnType<typeof oldPart> {
+    return oldPart(this.desk, options);
+  }
+
+  /** Somebody else's notebook, for as long as you hold it. */
+  theirs(options: Theirs): ReturnType<typeof theirs> {
+    return theirs(this.desk, options);
+  }
+
+  /** Somebody tells you something, and then there is a moment to answer. */
+  hear<Id extends string>(heard: Heard<Id>): { answer: Promise<Id | null>; close(): void } {
+    return this.#nods.hear(heard);
   }
 
   tin(inside: InTin): ReturnType<typeof openTin> {

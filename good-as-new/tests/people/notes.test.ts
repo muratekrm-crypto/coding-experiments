@@ -92,6 +92,20 @@ test('seven mornings with their dates, and one line that has nothing to do with 
   assert.equal(page(rows, 'hayri').length, 8);
 });
 
+test('places stay where they are: on every page the school is as far out as on the others', () => {
+  const found = new Map<string, Set<number>>();
+  for (const cause of ['lead_cracked', 'belt_slack', 'hose_split', 'manifold_leak']) for (const day of [11, 32, 41]) {
+    const own = owns('hayri', cause);
+    while (own.game.state.clock.day < day) own.do({ type: 'clock.sleep' });
+    own.do({ type: 'job.open', car: 'car', since: 7 });
+    for (const { began, gone, place } of mornings(own)) {
+      if (place !== null) found.set(place, (found.get(place) ?? new Set()).add(began === null || began === 0 ? gone! : began));
+    }
+  }
+  assert.ok(found.size >= 3, [...found.keys()].join());
+  for (const [place, minutes] of found) assert.equal(minutes.size, 1, `${place}: ${[...minutes].join()}`);
+});
+
 test('what stands there is true: before it began there was nothing, and what you do to the car now changes no line', () => {
   const own = owns('hayri', 'belt_slack');
   own.do({ type: 'job.open', car: 'car', since: 3 });

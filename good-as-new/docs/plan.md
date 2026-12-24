@@ -143,7 +143,7 @@
 | 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | done |
 | 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
 | 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | done |
-| 1.27b | 3 | Paper for the new moments: costs in pencil, a second line on the bill, "that was me", Hayri's notebook | 1.27, 1.25b, 1.25c | doing |
+| 1.27b | 3 | Paper for the new moments: costs in pencil, a second line on the bill, "that was me", Hayri's notebook | 1.27, 1.25b, 1.25c | done |
 | 1.28 | 2 | Saving | 0.04 | done |
 | 1.29 | 3 | Words for the slice | 1.25 | done |
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |

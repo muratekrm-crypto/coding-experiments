@@ -23,7 +23,12 @@ interface Hand {
   /** With the key, until it is gone. */
   start: string;
   began(minute: number, place: string | null): string;
+  /** What was there from the key on. */
   gone(minute: number, place: string | null): string;
+  /** What only began on the way. */
+  over(minutes: number): string;
+  /** What they had to pour in afterwards. */
+  water(litres: number): string;
   /** For a morning like the one before, in turns. */
   same: readonly string[];
   /** Whatever else there was that day. */
@@ -42,6 +47,8 @@ const ANYBODY: Hand = {
   start: 'From the start',
   began: (minute, place) => `After ${minute} min${at(place, ', ')}`,
   gone: (minute, place) => `Gone after ${minute} min${at(place, ', ')}`,
+  over: (minutes) => `Gone ${minutes} min later`,
+  water: (litres) => `Water refilled, ${litres} l`,
   same: ['The same'],
   asides: ['Dentist.', 'Bought batteries.', 'Rang my sister.', 'Wrong day for the market.', 'Window cleaned.'],
 };
@@ -58,6 +65,8 @@ const HAYRI: Hand = {
   start: 'From my door',
   began: (minute, place) => (place === null ? `Began after ${minute} min` : `Began at ${place}, ${minute} min out`),
   gone: (minute, place) => (place === null ? `Gone after ${minute} min` : `Gone at ${place}, ${minute} min out`),
+  over: (minutes) => `Gone ${minutes} min later`,
+  water: (litres) => `Put in ${litres} l of water`,
   same: ['The same', 'Again', 'The same', 'And again'],
   asides: [
     'Post office shut. No sign.', 'Two herons.', 'Lentils.', 'The baker has a new apron.', 'Nobody at the bridge today.', 'Found my other glove.', 'Answered the radio.',
@@ -73,7 +82,7 @@ const sentence = (text: string): string => `${text.charAt(0).toUpperCase()}${tex
 function timesOf({ began, gone, place }: Morning, when: When, hand: Hand): string[] {
   if (began === null) return [hand.sometimes(when)];
   if (began === 0) return gone === null ? [hand.whole] : [hand.start, hand.gone(gone, place)];
-  return [hand.began(began, place), ...(gone === null ? [] : [hand.gone(gone, null)])];
+  return [hand.began(began, place), ...(gone === null ? [] : [gone > began ? hand.over(gone - began) : 'Gone at once'])];
 }
 
 /** What stands behind the date and the weather. */
@@ -87,7 +96,7 @@ function happened(morning: Morning, who: PersonId, hand: Hand): string {
     // Whether it starts is over before there is a minute to write down.
     if (what !== 'start') said.push(...timesOf(morning, when[0]!, hand));
   }
-  if (water > 0) said.push(`Water: ${water} l`);
+  if (water > 0) said.push(hand.water(water));
   return said.map(sentence).join(' ');
 }
 

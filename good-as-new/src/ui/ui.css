@@ -110,6 +110,12 @@
 .sentences .list { display: grid; grid-template-columns: 1fr 1fr; gap: calc(20 * var(--u)) calc(18 * var(--u)); font-size: calc(28 * var(--u)); line-height: 1.1; }
 .sentences p { padding: calc(6 * var(--u)) 0 calc(6 * var(--u)) calc(var(--step) * 5 * var(--u)); }
 
+.sentences .list.always { margin-top: calc(17 * var(--u)); padding-top: calc(17 * var(--u)); }
+.sentences.pointing > .on { padding: calc(18 * var(--u)) calc(40 * var(--u)) calc(18 * var(--u)) calc(50 * var(--u)); }
+.saying { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(14 * var(--u)); font-size: calc(28 * var(--u)); line-height: 1.12; min-height: calc(44 * var(--u)); padding: 0 !important; }
+.saying .point { font-size: calc(17 * var(--u)); }
+.after { display: flex; justify-content: flex-end; gap: calc(38 * var(--u)); font-size: calc(24 * var(--u)); line-height: 1.1; }
+
 /* ---- The job card ---- */
 
 .jobcard { bottom: calc(34 * var(--u)); width: calc(384 * var(--u)); }
@@ -133,7 +139,6 @@
 .form .field .pencil { font-size: calc(20 * var(--u)); line-height: 1.05; min-width: 0; }
 .form .trouble { margin-top: calc(11 * var(--u)); padding: calc(4 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u)); min-height: calc(58 * var(--u)); }
 .form .trouble small { display: block; }
-.form .claimed { display: inline-block; font-size: calc(28 * var(--u)); line-height: 1.05; }
 .form .point { font-size: calc(17 * var(--u)); opacity: .85; }
 .form .what { display: block; margin: calc(9 * var(--u)) 0 calc(1 * var(--u)); }
 .rows { display: flex; flex-direction: column; }
@@ -160,6 +165,80 @@
 .price .sign { position: relative; color: var(--black); font: 400 calc(30 * var(--u)) / 1 'Marker', cursive; padding: calc(8 * var(--u)) calc(9 * var(--u)); }
 .price .before { position: absolute; right: calc(14 * var(--u)); top: calc(7 * var(--u)); }
 .price s { position: relative; text-decoration: none; font: 400 calc(19 * var(--u)) / 1 'Marker', cursive; }
+
+
+/* ---- What is on the bill, and the pencil behind it ---- */
+
+.entry { position: relative; padding-bottom: calc(3 * var(--u)); }
+.entry .said { display: flex; justify-content: space-between; align-items: flex-end; gap: calc(10 * var(--u)); min-height: calc(30 * var(--u)); }
+.entry .part { position: relative; display: inline-block; font-size: calc(26 * var(--u)); line-height: 1.05; }
+.entry .deed { position: relative; display: inline-block; font-size: calc(18 * var(--u)); line-height: 1.05; margin-left: calc(9 * var(--u)); white-space: nowrap; }
+.entry .asked { position: relative; flex: none; font-size: calc(27 * var(--u)); line-height: 1.05; }
+.behind { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: calc(8 * var(--u)); margin-top: calc(5 * var(--u)) !important; min-height: calc(27 * var(--u)); color: var(--charcoal); }
+.costs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(21 * var(--u)); padding-left: calc(6 * var(--u)); }
+.cost { font-family: 'Marker', cursive; -webkit-text-stroke-width: 0; font-size: calc(15.5 * var(--u)); line-height: 1.45; }
+.cost > span { position: relative; display: inline-block; }
+.cost.riza { rotate: -4deg; translate: 0 calc(1.5 * var(--u)); transform: skewX(9deg); font-size: calc(16.5 * var(--u)); letter-spacing: -.02em; }
+.costs .none { font-size: calc(18 * var(--u)); }
+.cost .stroke.ring { scale: .9 .82; }
+.behind .left, .together .left { position: relative; margin-left: auto; font-size: calc(22 * var(--u)); line-height: 1.1; white-space: nowrap; }
+.together { display: flex; justify-content: space-between; align-items: baseline; margin-top: calc(5 * var(--u)); font-size: calc(19 * var(--u)); color: var(--charcoal); }
+.together .left { font-size: calc(25 * var(--u)); -webkit-text-stroke-width: calc(.8 * var(--u)); margin-bottom: calc(5 * var(--u)); }
+/* Another day, another pen, and the card lay on somebody's knee. */
+.entry.later .said { rotate: -1.5deg; transform-origin: 0 60%; color: var(--soot); -webkit-text-stroke-width: calc(.95 * var(--u)); translate: calc(5 * var(--u)) 0; }
+.entry.n2 .said { rotate: .9deg; translate: calc(1 * var(--u)) calc(1 * var(--u)); color: var(--carbon-blue); -webkit-text-stroke-width: calc(.2 * var(--u)); }
+.entry.crossed :is(.part, .deed) { opacity: .78; }
+.entry .instead { margin-left: calc(-4 * var(--u)); color: var(--red); }
+/* Below what is being written now, everything before it takes less room. */
+.jobcard:not(.hanging) .entry:not(:last-of-type) .part { font-size: calc(23 * var(--u)); }
+.jobcard:not(.hanging) .entry:not(:last-of-type) .said { min-height: 0; }
+.jobcard.hanging .trouble { margin-bottom: calc(14 * var(--u)); }
+
+/* ---- An open hand ---- */
+
+.old { left: 50%; bottom: calc(40 * var(--u)); width: calc(880 * var(--u)); height: calc(150 * var(--u)); margin-left: calc(-440 * var(--u)); pointer-events: none; }
+.off { left: calc(22 * var(--u)); bottom: calc(8 * var(--u)); width: calc(262 * var(--u)); }
+.off > .on { padding: calc(15 * var(--u)) calc(24 * var(--u)) calc(17 * var(--u)) calc(40 * var(--u)); min-height: calc(76 * var(--u)); }
+.off small { display: block; font-size: calc(13 * var(--u)); }
+.off p { color: var(--black); font-size: calc(26 * var(--u)); line-height: 1.05; }
+.stroke.wire { left: 0; top: calc(12 * var(--u)); stroke: var(--grey-dark); stroke-width: 2.1px; overflow: visible; scale: var(--n); transform-origin: 0 0; filter: drop-shadow(0 1px 0 var(--white)); }
+.from-box { left: calc(338 * var(--u)); bottom: calc(-14 * var(--u)); width: calc(268 * var(--u)); }
+.from-box > .on { padding: calc(20 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)) calc(28 * var(--u)); min-height: calc(104 * var(--u)); }
+.from-box .marker { font-size: calc(29 * var(--u)); line-height: 1; }
+.from-box .pencil { font-size: calc(19 * var(--u)); line-height: 1.08; margin-top: calc(6 * var(--u)) !important; color: var(--black); }
+.old .none { left: calc(652 * var(--u)); bottom: calc(24 * var(--u)); width: calc(210 * var(--u)); }
+.old .none > .on { padding: calc(20 * var(--u)) calc(24 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)); }
+.old .none p { font-size: calc(25 * var(--u)); line-height: 1.08; }
+
+/* ---- A nod ---- */
+
+.nod { right: calc(38 * var(--u)); bottom: calc(44 * var(--u)); }
+.nod > .on { padding: calc(13 * var(--u)) calc(30 * var(--u)) calc(15 * var(--u)) calc(26 * var(--u)); min-width: calc(178 * var(--u)); }
+.nod .answer { color: var(--charcoal); display: flex; align-items: center; gap: calc(9 * var(--u)); font-size: calc(25 * var(--u)); padding: calc(4 * var(--u)) 0; }
+.nod .with { display: none; order: -1; font-size: calc(12 * var(--u)); line-height: 1; padding: calc(3 * var(--u)) calc(5 * var(--u)) calc(1.5 * var(--u)); border: calc(1 * var(--u)) solid currentColor; -webkit-text-stroke-width: 0; opacity: .85; }
+.nod.with-keys .with { display: block; }
+
+/* ---- Somebody else's notebook ---- */
+
+.theirs { transform-origin: 50% 0; left: 50%; top: calc(34 * var(--u)); width: calc(736 * var(--u)); margin-left: calc(-470 * var(--u)); }
+.theirs > .on { transform-origin: 40% 60%; }
+.cover { position: relative; width: 100%; }
+.cover > .on { padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u)) calc(50 * var(--u)); }
+.full { left: calc(8 * var(--u)); top: calc(10 * var(--u)); width: calc(44 * var(--u)); height: calc(100% - 20 * var(--u)); }
+.week { position: relative; }
+.week > .on { padding: calc(24 * var(--u)) calc(18 * var(--u)) calc(30 * var(--u)) calc(28 * var(--u)); min-height: calc(496 * var(--u)); }
+.shade { position: absolute; inset: 0; pointer-events: none; }
+.stroke.band { left: calc(18 * var(--u)); top: calc(-2 * var(--u)); width: 14px; height: calc((100% + 4 * var(--u)) / var(--n)); overflow: hidden; scale: var(--n); transform-origin: 0 0; }
+.stroke.band path { stroke: var(--walnut); stroke-width: 7px; }
+.stroke.band path + path { stroke: var(--tomato); stroke-width: 4.6px; }
+/* Ink, and a hand that has shown thirty classes how it is done. */
+.mornings { font: 400 calc(18.5 * var(--u)) / calc(26 * var(--u)) 'Marker', cursive; color: var(--ink); filter: url(#gan-pencil); }
+.morning { display: grid; grid-template-columns: calc(98 * var(--u)) calc(40 * var(--u)) calc(56 * var(--u)) 1fr; column-gap: calc(8 * var(--u)); padding-bottom: calc(13 * var(--u)); }
+.morning > span { transform: skewX(-7deg); transform-origin: 0 50%; }
+.morning .degrees { text-align: right; padding-right: calc(6 * var(--u)); }
+.thumbed { left: calc(100% - 9 * var(--u)); bottom: calc(34 * var(--u)); z-index: 3; }
+.thumbed > .on { padding: calc(14 * var(--u)) calc(26 * var(--u)) calc(16 * var(--u)) calc(30 * var(--u)); }
+.thumbed p { font-size: calc(25 * var(--u)); line-height: 1.15; color: var(--charcoal); padding: calc(4 * var(--u)) 0; white-space: nowrap; }
 
 /* ---- Wall calendar ---- */
 

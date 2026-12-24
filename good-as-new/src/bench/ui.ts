@@ -25,10 +25,16 @@ import type { SavesLike } from '../ui/saving.ts';
 import { h } from '../ui/desk.ts';
 import { hex } from '../ui/look/colours.ts';
 import type { PaperSound } from '../ui/desk.ts';
+import { amends, goodbyes } from '../ui/papers/door.ts';
+import type { Sentence } from '../ui/papers/door.ts';
+import type { Hanging } from '../ui/papers/form.ts';
+import type { Board } from '../ui/papers/sentences.ts';
 import type { Card } from '../ui/papers/verdict.ts';
+import { OWN } from '../content/words/you.ts';
 import { ComplaintsScreen } from '../ui/screens/complaints.ts';
-import { ASKING, FAREWELL, SAVING, SETTINGS } from '../content/ui.ts';
-import { ACTIONS, drawerWith, fakeSaves, JOBS, PRICES, QUESTIONS, SENTENCES, SPEECH } from './ui/fake.ts';
+import { ASKING, FAREWELL, NOD, SAVING, SETTINGS } from '../content/ui.ts';
+import { actions, COSTS, DEAR, drawerWith, fakeSaves, JOBS, LINES, LONG_SENTENCES, PRICES, QUESTIONS, SPEECH, TOLD } from './ui/fake.ts';
+import { LONGEST_WEEK, WEEKS, week } from './ui/week.ts';
 import { drawShop, pictureFrom, THINGS } from './ui/world.ts';
 import { disk } from '../../tests/save/host.ts';
 import type { DatabaseTrouble } from '../../tests/save/host.ts';
@@ -142,7 +148,7 @@ function tidy(): void {
   ui = make();
   input.suspend(false);
   game = null;
-  card = null;
+  card = board = hanging = null;
 }
 
 /** One finished action in the shop: time passes, money comes in. */
@@ -154,6 +160,8 @@ function work(): void {
 }
 
 let card: Card<string> | null = null;
+let board: Board<string> | null = null;
+let hanging: Hanging | null = null;
 
 const loop = new Loop();
 loop.on('input', (dt) => {
@@ -167,7 +175,7 @@ loop.on('input', (dt) => {
       happened.push(signal.action);
       if (signal.action === 'pause') ui.pause();
       if (signal.action === 'act') work();
-      if (signal.action === 'act' && card !== null) card.part(pointed());
+      if (signal.action === 'act') point(pointed());
       if (signal.action === 'book' && !ui.notebook.isOpen) SCENES['notebook']!();
     }
   }
@@ -182,9 +190,13 @@ const pointed = (): string | null => {
   const [across, down] = [(x + 1) / 2, (1 - y) / 2];
   return THINGS.find(({ left, right, top, bottom }) => across > left && across < right && down > top && down < bottom)?.name ?? null;
 };
+const point = (name: string | null): void => {
+  card?.part(name, name === null ? null : COSTS[name]);
+  board?.part(name);
+};
 loop.on('view', (dt) => {
   if (tags) ui.tag.show(pointed(), pointer.at.x, pointer.at.y);
-  if (card !== null && pointed() !== null) card.part(pointed());
+  if (pointed() !== null) point(pointed());
   leaves?.(dt);
   ui.frame(dt);
 });
@@ -195,20 +207,35 @@ let tags = query.has('tags');
 // ---------------------------------------------------------------------------------------------
 
 const answered = (what: Promise<unknown>) => void what.then((answer) => happened.push(`answer ${JSON.stringify(answer)}`));
-const openCard = () => {
-  card = ui.verdict({ job: JOBS[texts], actions: ACTIONS[texts], usual: (action) => PRICES[action]! * (long ? 40 : 1) });
+/** `after`: how many lines there are on it already. */
+const openCard = (after = 0) => {
+  card = ui.verdict({
+    job: JOBS[texts], actions: actions(texts), lines: LINES[texts].slice(0, after),
+    usual: (action, grade) => (PRICES[action]! - (grade === 'original' ? 0 : 20)) * (long ? 40 : 1),
+  });
   void card.done.then((result) => {
     card = null;
     happened.push(`answer ${JSON.stringify(result)}`);
   });
   return card;
 };
+const talk = <Id extends string>(sentences: readonly Sentence<Id>[]) => {
+  const mine = ui.say<string>({ sentences: long ? LONG_SENTENCES : sentences });
+  board = mine;
+  answered(mine.said);
+  void mine.said.then(() => { board = null; });
+};
+const tell = (who: keyof typeof TOLD) => answered(ui.hear({
+  spoken: TOLD[who], answers: [{ id: 'nod', text: NOD }, ...(who === 'seref' ? [] : [{ id: 'own', text: OWN }])],
+}).answer);
+const read = (lines: readonly string[]) => void ui.theirs({ lines }).back.then(() => happened.push('given back'));
 const pick = (i: number) => {
   const { finger } = ui.desk;
   const element = finger.choices()[i]!;
   finger.mark(element, false);
   finger.choose(element);
 };
+const pickNamed = (label: string) => pick(ui.desk.finger.choices().findIndex((one) => one.getAttribute('aria-label') === label));
 const TODAY = { day: 3, weekday: 2, date: 15, month: 3 };
 const chart = (tab: keyof typeof SETTINGS.tabs) => () => ui.chart(tab);
 const inDrawer = (is: Record<Slot, Entry['is']>) => () => {
@@ -265,12 +292,50 @@ const SCENES: Record<string, () => unknown> = {
   'subtitles': () => ui.subtitles.say(SPEECH[texts]),
   'tag': () => ui.tag.show(long ? 'Belt of the alternator (Kirpi, 1300 estate)' : 'Distributor cap', window.innerWidth * 0.5, window.innerHeight * 0.55),
   'questions': () => answered(ui.ask({ questions: QUESTIONS[texts], enough: ASKING.enough }).answer),
-  'verdict': openCard,
+  'verdict': () => openCard(),
   'verdict-filled': () => {
-    openCard().part(long ? 'Belt of the alternator, the one you put on in March' : 'Belt of the alternator');
-    pick(1);
+    if (long) openCard().part(LINES.long[0].part, DEAR);
+    else openCard().part('Belt of the alternator', COSTS['Belt of the alternator']);
+    pickNamed(actions(texts)[0]!.text);
   },
-  'sentences': () => answered(ui.say({ sentences: SENTENCES[texts] }).said),
+  /** Something else, while you are in there. */
+  'verdict-second': () => {
+    openCard(1).part(LINES[texts][1].part, long ? null : LINES.usual[1].cost);
+    pickNamed(actions(texts)[long ? 3 : 0]!.text);
+  },
+  'verdict-third': () => {
+    openCard(2).part(LINES[texts][2].part, long ? DEAR : COSTS['Distributor cap']);
+    pickNamed(actions(texts)[long ? 0 : 2]!.text);
+  },
+  'bill': () => { hanging = ui.bill({ job: JOBS[texts], lines: LINES[texts].slice(0, 1), held: true }); },
+  'bill-three': () => { hanging = ui.bill({ job: JOBS[texts], lines: LINES[texts], held: true }); },
+  /** The second line was never done, so that part is still on the shelf at Nurten's. */
+  'bill-owned': () => {
+    SCENES['bill-three']!();
+    hanging!.own(1, long ? 40 : 0, null);
+  },
+  'sentences': () => talk(goodbyes('replace')),
+  /** After "I don't know yet, leave it with me". */
+  'sentences-later': () => talk(goodbyes('later')),
+  'sentences-back': () => talk(amends()),
+  'own': () => {
+    talk(goodbyes('replace'));
+    pickNamed('That was me.');
+  },
+  'own-pointed': () => {
+    SCENES['own']!();
+    board!.part(long ? LINES.long[0].part : 'Belt of the alternator');
+  },
+  'old': () => answered(ui.old({ part: long ? LINES.long[0].part! : 'Belt of the alternator', cloth: true }).given),
+  'old-bare': () => answered(ui.old({ part: 'Belt of the alternator', cloth: false }).given),
+  ...Object.fromEntries((['a', 'b', 'c'] as const).map((name) => [`week-${name}`, () => read(long ? LONGEST_WEEK : week(WEEKS[name]))])),
+  'week-light': () => {
+    read(long ? LONGEST_WEEK : week(WEEKS.a));
+    pickNamed('Turn it to the light');
+  },
+  'seref': () => tell('seref'),
+  'heard': () => tell('heard'),
+  'thanks': () => tell('thanks'),
   'calendar': () => answered(ui.calendar.show(TODAY, { day: 4, weekday: 3, date: 16, month: 3 }).torn),
   'sunday': () => ui.calendar.show({ day: 7, weekday: 6, date: 19, month: 3 }),
   'tin': () => void ui.tin({ money: long ? 124_350 : 1250, before: long ? 98_600 : 990, owed: [{ to: 'Hayri Bey', sum: 170, when: 'when the pension comes' }, ...(long ? [{ to: 'Gülizar Hanım', sum: 1240, when: 'she says Tuesday' }, { to: 'Şerafettin', sum: 85 }] : [])] }).shut.then(() => happened.push('the tin is shut')),
@@ -435,7 +500,10 @@ provide({
     if (type === 'work') work();
     if (type === 'lean') leaning = value === true;
     if (type === 'tags') tags = value === true;
-    if (type === 'hold') card?.hold(value === true);
+    if (type === 'hold') {
+      card?.hold(value === true);
+      board?.hold(value === true);
+    }
     if (type === 'calm') ui.desk.motion.calm = value === true;
     if (type === 'hint') ui.hints.wait({ name: 'putdown', keys: bindings.keys('putdown') }, value as number);
     if (type === 'faces') ui.subtitles.avoid(value as { left: number; top: number; right: number; bottom: number }[]);
@@ -444,6 +512,8 @@ provide({
   cam(name) {
     if (typeof name !== 'string') throw new Error('Papers have names, not places');
     tidy();
+    // Pictures of several papers in one go: no time passes between them, so nothing may be on its way.
+    if (query.has('still')) ui.desk.motion.calm = true;
     show(name);
   },
   light(name) {
@@ -455,7 +525,9 @@ provide({
   hit(name) {
     const element = ui.desk.finger.choices().find((one) => one.getAttribute('aria-label')?.startsWith(name));
     if (element === undefined) return null;
-    const box = (element.querySelector('.bar') ?? element.querySelector('span') ?? element).getBoundingClientRect();
+    // The name of a key over an answer is only there while the mouse turns the head.
+    const words = [...element.querySelectorAll('span')].find((one) => one.offsetParent !== null);
+    const box = (element.querySelector('.bar') ?? words ?? element).getBoundingClientRect();
     return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   },
 });

@@ -46,7 +46,7 @@ export class Notices {
     this.#desk = desk;
     this.#pile = h('div.notices', { 'aria-live': 'assertive' });
     desk.front.append(this.#pile);
-    desk.finger.always = this.#pile;
+    desk.finger.always.add(this.#pile);
     desk.finger.answer = (which) => {
       const answers = this.#slips.findLast(({ left }) => left === null)?.answers;
       const one = which === 'first' ? answers?.[0] : answers?.at(-1);
