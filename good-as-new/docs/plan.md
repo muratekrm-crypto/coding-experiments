@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.09a, c two of the three looks and 0.10 hands bench (last pictures; 0.09b has handed in), 1.15 car view, 1.23 voices, 1.27 paper interface, 1.25d fair engines, 1.29e a short round of words, 2.15 days. The road and the last six faults of week 1 (2.19) are in, rules only. The first blind round is over: 12 of 12 verdicts right, and "the game taught me to lie" (decision 14). Next: fresh judges for the looks, pick look and hands, then the one-bolt build (0.11), final materials (1.01) and the listening room (0.14); after 2.15: 1.25b, 1.25c, 1.31b; after 1.25d: 3.03; a second round of strangers; then the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 1.01 final materials, 1.02 shop building, 1.10 puppets (they begin now that the look is chosen: puppet film, decision 15); 0.10 hands bench (last piece: a pull that goes on, decision 16), 1.15 car view, 1.27 paper interface, 1.25d fair engines, 1.29e a short round of words, 2.15 days (back once more: the road changed the balance), 1.23 voices (being checked). Next: 0.11 one-bolt build as soon as 0.10 and 1.27 are in, 0.14 listening room after 1.23, the other models (1.03, 1.04, 1.07 to 1.09, 1.14, 1.18), 1.19; after 2.15: 1.25b, 1.25c, 1.31b; after 1.25d: 3.03; a second round of strangers; then the shelf (2.16) and Zeyno's rules (2.17); in the gaps 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -57,8 +57,8 @@
 | 0.08c | 3 | Corner: the room | done |
 | 0.08d | 4 | Corner: Sabri and your hand | done |
 | 0.09a | 4 | Look A: puppet film | done |
-| 0.09b | 4 | Look B: printed poster | doing |
-| 0.09c | 4 | Look C: painted chunky | doing |
+| 0.09b | 4 | Look B: printed poster | done, not taken |
+| 0.09c | 4 | Look C: painted chunky | done, not taken |
 | 0.10 | 4 | Hands bench: pull, turn, sweep | doing |
 | 0.11 | 4 | One-bolt build | todo |
 | 0.12 | 3 | Baked light | done |
@@ -101,15 +101,15 @@
 
 | id | L | Task | Needs | Status |
 |---|:-:|---|---|---|
-| 1.01 | 4 | Final materials and palette | 0.09 | todo |
-| 1.02 | 4 | The shop building | 1.01 | todo |
+| 1.01 | 4 | Final materials and palette | 0.09 | doing |
+| 1.02 | 4 | The shop building | 1.01 | doing |
 | 1.03 | 3 | Shop furniture and clutter | 1.01 | todo |
 | 1.04 | 4 | Keklik body | 1.01 | todo |
 | 1.05 | 3 | Keklik cabin, glass, lamps | 1.04 | todo |
 | 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | todo |
 | 1.08 | 4 | Your hands | 1.01, 0.10 | todo |
 | 1.09 | 3 | Tools | 1.01 | todo |
-| 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | todo |
+| 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | doing |
 | 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | todo |
 | 1.12 | 4 | How they move | 1.10 | todo |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
