@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { checkFolder, groupsOf, LIMITS } from '../../tools/lib/publish.mjs';
+import { changesSince, checkFolder, groupsOf, LIMITS, printsOf } from '../../tools/lib/publish.mjs';
 
 const HEAD = '<!doctype html>\n<html lang="en"><head>\n<title>Small Change</title>\n<meta name="claude:search" content="A game about a small shop by the sea." />\n<link rel="icon" href="data:," />\n';
 const GOOD = { 'index.html': `${HEAD}<script type="module" src="./assets/a.js"></script></head></html>`, 'assets/a.js': 'const x = 1;' };
@@ -60,5 +60,20 @@ describe('what may be published', () => {
       expect(bytes).toBeLessThanOrEqual(LIMITS.group);
     }
     expect(groups).toHaveLength(3);
+  });
+});
+
+describe('what is sent when a build is live already', () => {
+  it('only what is new, and the names nobody asks for any more', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'publish-'));
+    folders.push(folder);
+    for (const name of ['a.js', 'b.js', 'c.js']) writeFileSync(join(folder, name), name);
+    const live = printsOf(folder, [{ path: 'a.js' }, { path: 'b.js' }, { path: 'c.js' }]);
+    writeFileSync(join(folder, 'b.js'), 'something else');
+    writeFileSync(join(folder, 'd.js'), 'd');
+    const now = printsOf(folder, [{ path: 'a.js' }, { path: 'b.js' }, { path: 'd.js' }]);
+    expect(changesSince(live, now)).toEqual({ changed: ['b.js', 'd.js'], gone: ['c.js'] });
+    expect(changesSince({}, now).changed).toEqual(['a.js', 'b.js', 'd.js']);
+    expect(changesSince(now, now)).toEqual({ changed: [], gone: [] });
   });
 });

@@ -1021,7 +1021,7 @@ interface TestApi {
 | `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
 | `tools/strip` | How does it move? |
 | `tools/perf` | What does a picture cost in the worst views, and does anything stay behind after playing on? |
-| `tools/publish-check` | Does the build keep to section 8? The files in groups for publishing |
+| `tools/publish-check` | Does the build keep to section 8? The files in groups for publishing; with `--since docs/published.json` only what is new since the live build, and what to remove; `--note` writes down what is live |
 
 - `tools/bots/` is a player in Node: `body.ts` walks and reaches as the game does and refuses every command that no player has (`ALLOWED`: a new command for players belongs there), `characters.ts` holds the three as numbers, `film.ts` records a day for the page, `scenes.ts` finds moments for pictures, `offers.ts` says what of the things on sale would be of use.
 - Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
@@ -1063,7 +1063,7 @@ One line of text per copy (`src/save/codec.ts`): checksum, a header that can be 
 
 ### 10.1 How to change the state
 
-Until the first golden save is in `tests/golden/`, nothing: change what you like. From then on:
+Since the first published build, whose save is in `tests/golden/`:
 
 | You | Then |
 | --- | --- |
@@ -1077,7 +1077,7 @@ Until the first golden save is in `tests/golden/`, nothing: change what you like
 
 `tests/golden/golden.test.ts` opens every golden save, compares its fields with those of a shop from today, names each one that is missing or of another type, and plays a day, after which nobody may stand at a till any more. It cannot see a field that only changed its *meaning*: that one is up to you.
 
-**On publishing,** run `node tests/golden/make.mjs` and commit the file. A golden save and a published migration are never changed again.
+**On publishing,** run `node tests/golden/make.mjs` and commit the file. A golden save and a published migration are never changed again. The first one is of 24 December 2026, version 1: from now on the table counts.
 
 ## 11. Checks everybody runs
 

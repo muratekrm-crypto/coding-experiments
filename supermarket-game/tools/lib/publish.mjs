@@ -1,4 +1,5 @@
 /** What a folder has to be like to be published: docs/architecture.md 8, and what the publishing takes. */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, normalize, relative } from 'node:path';
 import { ROOT } from './paths.mjs';
@@ -118,6 +119,17 @@ export function groupsOf(files) {
     group.bytes += file.bytes;
   }
   return groups;
+}
+
+/** What is in each file, as sixteen letters. Kept for the build that is live, so that the next one sends only what is new. */
+export const printsOf = (folder, files) => Object.fromEntries(files.map(({ path }) => [path, createHash('sha256').update(readFileSync(join(folder, path))).digest('hex').slice(0, 16)]));
+
+/** What has to be sent, and what nobody needs any more. */
+export function changesSince(live, prints) {
+  return {
+    changed: Object.keys(prints).filter((path) => live[path] !== prints[path]),
+    gone: Object.keys(live).filter((path) => !(path in prints)),
+  };
 }
 
 export const nameFrom = (folder) => relative(process.cwd(), folder) || '.';
