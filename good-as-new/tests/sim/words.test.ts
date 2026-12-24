@@ -42,6 +42,7 @@ const ALL: { [K in Test['kind']]: Extract<Test, { kind: K }>[] | Test[] } = {
   lights: [{ kind: 'lights' }],
   feeler: [{ kind: 'feeler' }],
   warm: [{ kind: 'warm' }],
+  wait: [{ kind: 'wait', minutes: 3 }],
   dash: [{ kind: 'dash' }],
   drive: [{ kind: 'drive' }, { kind: 'drive', place: 'grating' }, { kind: 'drive', place: 'quince' }],
   shake: ['tailpipe', 'hanger_2', ...TINS, 'battery'].map((slot) => ({ kind: 'shake', slot })),

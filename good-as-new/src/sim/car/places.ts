@@ -14,7 +14,9 @@ export function thermostatOpen(run: CarRun): number {
 
 /** °C of a thing at this place that makes no heat of its own. */
 export function heatAt(run: CarRun, { heat }: Surroundings): number {
-  const { engine, rad, exhaust, ambient } = run.car.heat;
+  const { engine: water, rad, exhaust, ambient, soak } = run.car.heat;
+  // Iron without water round it is as hot as the fire makes it.
+  const engine = water + soak * line(run.car.fluids.coolant.level, 0.5, 0.1);
   let above = 0;
   if (heat.engine !== undefined) above += heat.engine * (engine - ambient);
   if (heat.rad !== undefined) above += heat.rad * (rad - ambient);
@@ -30,6 +32,12 @@ export function rubbing(run: CarRun, slot: SlotId): number {
   if (drive === undefined) return 0;
   return 60 * part(run, slot).damage ** 1.5 * line(run.live.mean.rpm * drive.ratio * (1 - run.live.slip), 0, 4000);
 }
+
+/** The iron beside the exhaust valves gets so many times as much hotter than the water as the average round the fire. */
+const HOT_SPOT = 1.6;
+
+/** °C where the engine is hottest. Water boils there first, and iron that has none gets hot there first. */
+export const hotSpot = ({ car: { heat } }: CarRun): number => heat.engine + HOT_SPOT * heat.soak;
 
 /** °C to the touch. */
 export function tempOf(run: CarRun, slot: SlotId): number {

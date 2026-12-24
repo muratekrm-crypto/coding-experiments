@@ -3,9 +3,9 @@
  * Every number that matters from one step to the next lies in the `CarState`, so a run can be
  * thrown away and made again at any moment.
  */
-import { offTheRoad } from './still.ts';
+import { cool, offTheRoad } from './still.ts';
 import type {
-  BoltId, BoltState, CarContent, CarSpec, CarState, CylinderSpec, CylinderState, Limit, LiveState, MaterialId,
+  BoltId, BoltState, CarContent, CarSpec, CarState, CylinderSpec, CylinderState, Fluid, Limit, LiveState, MaterialId,
   NodeId, PartState, RegionId, SlotId, SlotSpec, ThingId,
 } from './types.ts';
 
@@ -14,10 +14,17 @@ export type Incident =
   | { type: 'engine.started' }
   | { type: 'engine.died' }
   | { type: 'engine.boiled'; slot: SlotId }
+  /** Iron that no water cools: it ticks and smells of hot paint. Then the engine labours. After that something gives. */
+  | { type: 'engine.baked'; slot: SlotId }
+  | { type: 'engine.laboured'; slot: SlotId }
   | { type: 'gasket.blown'; slot: SlotId }
   | { type: 'hose.burst'; slot: SlotId }
   | { type: 'belt.thrown'; slot: SlotId }
+  /** One that ran has been gone for a while, and one that was gone is there again. */
   | { type: 'cylinder.dead'; slot: SlotId; cylinder: number }
+  | { type: 'cylinder.back'; cylinder: number }
+  /** Water runs out in a stream. So many litres by now. */
+  | { type: 'fluid.runs'; slot: SlotId; fluid: Fluid; litres: number }
   | { type: 'patch.failed'; slot: SlotId; material: MaterialId; why: Limit }
   /** Something that lay about has got into something that turns, or has gone overboard. */
   | { type: 'thing.struck'; slot: SlotId; what: ThingId }
@@ -165,6 +172,12 @@ export function runFor(car: CarState, kit: CarContent, tell: (incident: Incident
   // A car from an old save has never been on the loop.
   if (car.live.ride === undefined) Object.assign(car.live, offTheRoad());
   car.live.controls.steer ??= 0;
+  // Nor has it ever been told apart whether its iron bakes, or how long a cylinder has been gone.
+  if (car.live.bakes === undefined) {
+    Object.assign(car.live, cool());
+    car.live.smell.paint = 0;
+    for (const now of car.live.cylinders) now.gone = 0;
+  }
   const plan = planOf(spec);
   const run: CarRun = {
     car,

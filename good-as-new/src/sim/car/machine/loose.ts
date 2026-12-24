@@ -89,6 +89,16 @@ const STRIKES = 250;
 /** How often it throws out what it strikes. */
 const FLIES = 0.4;
 
+/** m/s² with which something wedged is pressed down, and what that adds to its drag. */
+const PINCHED = 25;
+const WEDGES = 1.5;
+/** Metres a rag has to be off to one side before it does nothing any more. */
+const APART = 0.15;
+/** What is left of a carpet where the corners are: the runners of a seat, and the foot of a pipe, are bare metal. */
+const RAILS = 0.3;
+/** Metres an hour of ordinary road moves a rag. */
+const CREEPS = 0.006;
+
 const shelfOf = (run: CarRun, { where }: Stranger): ShelfSpec | undefined => run.spec.regions[where]!.shelf;
 
 const thingOf = (run: CarRun, { what }: Stranger): ThingSpec => {
@@ -96,6 +106,16 @@ const thingOf = (run: CarRun, { what }: Stranger): ThingSpec => {
   if (thing === undefined) throw new Error(`Nobody knows the thing '${what}'`);
   return thing;
 };
+
+/** How firmly something is wedged: 1 in a corner or by a rag right under it, 0 by nothing, or by a rag that has worked its way out. */
+function wedged(run: CarRun, stranger: Stranger): number {
+  if (stranger.tucked !== undefined) return 1;
+  let holds = 0;
+  for (const one of run.car.strangers) {
+    if (one !== stranger && one.where === stranger.where && thingOf(run, one).hard === 0) holds = Math.max(holds, 1 - Math.abs(one.at[0]) / APART);
+  }
+  return holds;
+}
 
 /** It goes over the edge, to where the edge leads. */
 function tumble(run: CarRun, stranger: Stranger, into: string | null): void {
@@ -141,12 +161,14 @@ function slide(run: CarRun, stranger: Stranger, shelf: ShelfSpec, dt: number): n
   let struck = 0;
 
   // What presses it down on its shelf, in m/s². Less than nothing, and it hops.
-  const presses = GRAVITY + shelf.shakes * (front ? ride.front : ride.rear).bump;
+  const wedge = wedged(run, stranger);
+  const muffled = 1 - 0.9 * wedge;
+  const presses = GRAVITY + PINCHED * wedge + shelf.shakes * (front ? ride.front : ride.rear).bump;
   if (at[2] > 0 || presses < 0) {
     goes[2] -= presses * dt;
     at[2] += goes[2] * dt;
     if (at[2] <= 0) {
-      struck = strikes(thing, -goes[2], shelf.soft);
+      struck = strikes(thing, -goes[2], shelf.soft) * muffled;
       at[2] = 0;
       goes[2] = goes[2] < -0.4 ? -0.3 * thing.hard * goes[2] : 0;
     }
@@ -154,7 +176,7 @@ function slide(run: CarRun, stranger: Stranger, shelf: ShelfSpec, dt: number): n
 
   const rolls = thing.across > 0;
   const pushed = [-ride.sway + GRAVITY * ride.roll, ride.surge + GRAVITY * (slope - pitchOf(run))];
-  const holds = at[2] > 0 ? 0 : thing.drag * (1 + (rolls ? 1.5 : 1) * shelf.soft) * presses * dt;
+  const holds = at[2] > 0 ? 0 : (thing.drag * (1 + (rolls ? 1.5 : 1) * shelf.soft) + WEDGES * wedge) * presses * dt;
   const half = [shelf.wide / 2, shelf.long / 2];
   // Part of the push goes into making it turn.
   const [x, z] = [goes[0] + (pushed[0]! * dt) / (rolls ? 1.4 : 1), goes[1] + (pushed[1]! * dt) / (rolls ? 1.4 : 1)];
@@ -172,7 +194,7 @@ function slide(run: CarRun, stranger: Stranger, shelf: ShelfSpec, dt: number): n
       tumble(run, stranger, shelf.edge.to);
       return stranger.knock;
     }
-    struck = Math.max(struck, strikes(thing, met, shelf.soft));
+    struck = Math.max(struck, strikes(thing, met, shelf.nook === true ? RAILS * shelf.soft : shelf.soft) * muffled);
     goes[axis] *= met < TOUCHES ? 0 : -0.35 * thing.hard * (1 - 0.5 * shelf.soft);
   }
   return struck;
@@ -270,8 +292,10 @@ export const loose: System = {
     const hours = (dt / 3600) * jolts(run) * Math.min(1, live.speed / 9);
     for (const one of [...car.strangers]) {
       const shelf = shelfOf(run, one);
+      if (one.tucked !== undefined && (one.tucked -= hours) <= 0) delete one.tucked;
+      if (thingOf(run, one).hard === 0 && shelf !== undefined) one.at[0] = Math.min(shelf.wide / 2, one.at[0] + CREEPS * hours);
       if (shelf?.turns !== undefined) caught(run, one, shelf.turns, dt);
-      else if (shelf?.edge !== undefined && roll(live, 'dice') < 1 - Math.exp(-hours / travels(shelf.edge.over))) {
+      else if (shelf?.edge !== undefined && wedged(run, one) < 0.5 && roll(live, 'dice') < 1 - Math.exp(-hours / travels(shelf.edge.over))) {
         tumble(run, one, shelf.edge.to);
       }
     }

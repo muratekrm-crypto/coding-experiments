@@ -25,6 +25,8 @@ export const DAYS = {
   /** So many stories wait through the weeks for you, and how much each night makes one less urgent. */
   waits: 2,
   cools: 0.04,
+  /** And how much each lira paid for a lie makes it more. */
+  grudge: 0.003,
   /** Between the weeks a sound car is watched one day in so many, and every day from so many before you open again. Less damage than this in every part is sound. */
   watched: { every: 7, last: 3 },
   whole: 0.25,
@@ -34,8 +36,8 @@ export const DAYS = {
   stands: 9,
   /** Whoever has had to stop and wait on so many of the last days doesn't drive any more. */
   steams: { times: 3, days: 7 },
-  /** Whoever has been cheated like this, in the rain and with a sense of theatre, comes on the hook though it would still roll. */
-  hook: { mood: -0.7, drama: 0.5, rain: 0.3 },
+  /** Whoever has been cheated like this comes on the hook when it rains, though it would still roll. Only the very quiet ones drive. */
+  hook: { mood: -0.7, drama: 0.2, rain: 0.3 },
   /** From this mood down somebody has slept badly because of you. */
   badly: -0.2,
   /**

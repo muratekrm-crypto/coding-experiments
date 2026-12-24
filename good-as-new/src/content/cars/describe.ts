@@ -3,8 +3,9 @@
  * what it means. For bots and blind readers, who diagnose from these words alone, and wherever the
  * game needs them. The same thing is always called the same, so that one clue has one meaning.
  */
+import type { Stop, Stopped } from '../../sim/car/observe/stops.ts';
 import type {
-  Beat, Cranking, Dash, Heard, Lying, Mood, Observation, Smells, Smoke, Spot, Stain,
+  Air, Beat, Cranking, Dash, Heard, Lying, Mood, Observation, Smoke, Spot, Stain,
 } from '../../sim/car/observe/types.ts';
 import type { OnTheWay } from '../../sim/drive/lap.ts';
 import type { NoiseKind } from '../../sim/car/signals.ts';
@@ -163,8 +164,8 @@ const STAINS: Record<Stain['of'], string> = {
   water: 'water', crust: 'white crust', oil: 'oil', soot: 'black dust', dust: 'dust',
 };
 
-const SMELLS: Record<keyof Smells, string> = {
-  rubber: 'hot rubber', petrol: 'petrol', sweet: 'something sweet', oil: 'burnt oil', exhaust: 'exhaust gas',
+const SMELLS: Record<keyof Air, string> = {
+  rubber: 'hot rubber', petrol: 'petrol', sweet: 'something sweet', oil: 'burnt oil', exhaust: 'exhaust gas', paint: 'hot paint',
 };
 
 const PLACES: Record<PlaceKind, string> = {
@@ -195,8 +196,8 @@ function stained(all: readonly Stain[], most = 3): string[] {
   return [...places].map(([where, what]) => `${list(what)} ${where}`);
 }
 
-function smells(all: Smells): string {
-  const there = (Object.keys(SMELLS) as (keyof Smells)[]).filter((one) => all[one] > 0.1).sort((a, b) => all[b] - all[a]);
+function smells(all: Air): string {
+  const there = (Object.keys(SMELLS) as (keyof Air)[]).filter((one) => all[one] > 0.1).sort((a, b) => all[b] - all[a]);
   return there.length === 0 ? '' : `it smells ${list(there.map((one) => `${grade(all[one], 'strongly of', [0.25, 'faintly of'], [0.6, 'of'])} ${SMELLS[one]}`))}`;
 }
 
@@ -205,12 +206,13 @@ function smoke({ white, blue, black }: Smoke): string[] {
   return out.filter(([much]) => much > 0.2).map(([much, what]) => `${much > 0.65 ? 'thick ' : ''}${what} from the exhaust`);
 }
 
-function dials({ temp, charge, lamps }: Dash): string[] {
+function dials({ temp, charge, lamps, heater }: Dash, mood: Mood): string[] {
   const lamp = (much: number, name: string) => (much < 0.12 ? [] : [`the ${name} lamp ${much < 0.7 ? 'glowing' : 'on'}`]);
   return [
     `the needle for the water ${grade(temp, 'in the red', [0.05, 'at the bottom'], [0.35, 'low'], [0.65, 'in the middle'], [0.85, 'high'])}`,
     `the one for the battery ${grade(charge, 'high', [0.45, 'low'], [0.85, 'in the middle'])}`,
     ...lamp(lamps.charge, 'charge'), ...lamp(lamps.oil, 'oil'),
+    ...(mood.runs && temp > 0.4 && heater < 35 ? ['the heater blowing cold'] : []),
   ];
 }
 
@@ -218,6 +220,9 @@ const warmth = (degrees: number): string => grade(
   degrees, 'so hot that water dances on it', [16, 'cold'], [30, 'neither cold nor warm'], [44, 'hand-warm'],
   [58, 'hot, but a hand can stay on it'], [78, 'too hot to hold'], [115, 'too hot to touch'],
 );
+
+/** For hands. */
+const behind = (front: readonly string[]): string => `no hand gets at it past ${list(front.map(the))}`;
 
 const wetness = (what: string, much: number, ...words: readonly [string, string]): string[] =>
   (much < 0.12 ? [] : [`${much < 0.5 ? words[0] : words[1]} ${what}`]);
@@ -244,6 +249,15 @@ const OVER: Record<Seen<'jump'>['over'], string> = {
   battery: 'a jump lead from another battery',
 };
 
+const REASONS: Record<Stop, string> = {
+  charge: 'the charge lamp has come on', needle: 'the needle stands in the red', steam: 'it steams', oil: 'the oil lamp has come on',
+  iron: 'the iron ticks and smells of hot paint', knock: 'something knocks deep down', labours: 'the engine labours', thump: 'something has given way inside', died: 'it has gone quiet',
+};
+
+/** Why whoever stood beside it thought that this was enough. */
+const enough = (stopped: Stopped | null): string => (stopped === null ? ''
+  : `${stopped.after < 0.5 ? 'you stop right away' : `after ${minutes(stopped.after)} you stop`}: ${REASONS[stopped.by]}`);
+
 // ---------------------------------------------------------------------------------------------
 // Test by test
 // ---------------------------------------------------------------------------------------------
@@ -257,7 +271,7 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
   stand({ from, mood, heard: all, smells: air, stains, smoke: out, steam, dash }) {
     const sights = [
       ...steam.map(({ name, much }) => `${much > 0.6 ? 'a jet of ' : ''}steam from ${the(name)}`), ...smoke(out),
-      ...stained(stains), ...(dash === null ? [] : dials(dash)),
+      ...stained(stains), ...(dash === null ? [] : dials(dash, mood)),
     ];
     const [sight, smell] = [sights.length === 0 ? '' : `you see ${list(sights)}`, smells(air)];
     return say(
@@ -284,9 +298,9 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
       : pattern === 'wild' ? 'the tea slops about without any order'
         : `the tea trembles in even rings, ${grade(ripples, 'deep ones', [0.35, 'very fine ones'], [0.7, 'clear ones'])}`,
   )),
-  heat: ({ name, degrees, puffs }) =>
-    say(`${name}: ${warmth(degrees)}${puffs < 0.06 ? '' : `, and ${puffs < 0.3 ? 'small hot puffs brush' : 'hot puffs hit'} the palm`}`),
-  buzz: ({ name, buzz, gritty }) => say(`${name}: ${gritty > 0.1
+  heat: ({ name, degrees, puffs, hiddenBy }) =>
+    say(`${name}: ${hiddenBy.length === 0 ? '' : `${behind(hiddenBy)}, and that is `}${warmth(degrees)}${puffs < 0.06 ? '' : `, and ${puffs < 0.3 ? 'small hot puffs brush' : 'hot puffs hit'} the palm`}`),
+  buzz: ({ name, buzz, gritty, hiddenBy }) => say(`${name}: ${hiddenBy.length === 0 ? '' : `${behind(hiddenBy)}, and that `}${gritty > 0.1
     ? `buzzes under the hand, ${gritty > 0.45 ? 'as if it were full of gravel' : 'with some grit in it'}`
     : grade(buzz, 'shakes hard', [0.03, 'lies still'], [0.25, 'trembles a little with the engine'], [0.6, 'shakes with the engine'])}`),
   wet({ name, water, oil, crust }) {
@@ -296,8 +310,8 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
     ].map((one) => one.trim());
     return say(`${name}: ${all.length === 0 ? 'dry' : list(all)}`);
   },
-  play: ({ name, mm }) =>
-    say(`${name}: ${grade(mm, `rocks by ${count(mm)} millimetres`, [0.25, 'sits firmly'], [1.3, 'gives by a hair'])}`),
+  play: ({ name, mm, hiddenBy }) =>
+    say(`${name}: ${hiddenBy.length > 0 ? behind(hiddenBy) : grade(mm, `rocks by ${count(mm)} millimetres`, [0.25, 'sits firmly'], [1.3, 'gives by a hair'])}`),
   smell: ({ smells: air }) => say(smells(air) || 'it smells of nothing in particular'),
   look({ name, fitted, hiddenBy, signs, stains, missing, patch, things }) {
     if (hiddenBy.length > 0) return say(`${name}: out of sight behind ${list(hiddenBy.map(the))}`);
@@ -312,10 +326,10 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
       things.length === 0 ? '' : `somebody has left something there: ${list(things.map(thing))}`,
     ].filter((one) => one !== '').join('; '));
   },
-  wipe: awake(({ shows }) => {
-    if (shows.length === 0) return say('wiped dry and run hot, everything stays dry');
+  wipe: awake(({ shows, stopped }) => {
+    if (shows.length === 0) return say('wiped dry and run hot, everything stays dry', enough(stopped));
     const told = shows.map(({ of, where, minutes: after }) => `after ${minutes(after)}: ${STAINS[of]} ${where}`);
-    return say(`wiped dry and run hot, the first thing shows ${told[0]}`, told.length === 1 ? '' : `the next ${told[1]}`);
+    return say(`wiped dry and run hot, the first thing shows ${told[0]}`, [told.length === 1 ? '' : `the next ${told[1]}`, enough(stopped)].filter((one) => one !== '').join('; '));
   }),
   splash: awake(({ before, after }) => say(`with water on the belt: ${changes(before, after)}`)),
   mist: awake(({ mood, after, heard: all, sparks }) => say(
@@ -337,10 +351,10 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
           : after === before ? `cylinder ${before} is dead, and stays dead with its neighbour's ${what}`
             : `cylinder ${before} was dead, and with the ${what} it moves to cylinder ${after}`,
   )),
-  press: ({ mm }) => say(mm >= 44 ? 'the belt hangs loose, or there is none' : `the belt gives by ${count(mm)} millimetres under the thumb, ${
+  press: ({ mm, hangs }) => say(hangs !== null ? `the belt hangs loose: ${hangs === 'free' ? 'nothing holds the alternator' : 'it is too long for where the alternator stands'}` : mm >= 44 ? 'there is no belt' : `the belt gives by ${count(mm)} millimetres under the thumb, ${
     grade(mm, 'more than two fingers', [5, 'hard as a board'], [9, 'less than a finger'], [14, "about a finger's breadth"], [22, 'nearly two fingers'])}`),
   beltoff: awake(({ before, after }) => say(`with the belt off: ${changes(before, after)}`)),
-  spin: ({ name, rough, coasts }) => say(`${name}: ${grade(rough, 'grinds as if it were full of gravel', [0.12, 'turns like silk'], [0.4, 'turns with a little grit in it'])}, and ${
+  spin: ({ name, rough, coasts, hiddenBy }) => say(hiddenBy.length > 0 ? `${name}: ${behind(hiddenBy)}` : `${name}: ${grade(rough, 'grinds as if it were full of gravel', [0.12, 'turns like silk'], [0.4, 'turns with a little grit in it'])}, and ${
     grade(coasts, `goes on by itself for ${count(coasts)} turns`, [0.75, 'stops at once'], [1.5, 'stops after one turn'])}`),
   squeeze: ({ name, hard, perished, degrees }) => say(
     `${name}: ${warmth(degrees)}, ${grade(hard, 'hard as a tyre', [0.2, 'soft, with nothing pressing from inside'], [0.7, 'half hard'])}`,
@@ -386,14 +400,18 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
       !mood.runs ? "the engine can't be got to run, so there is nothing to hear" : quieter > 0.08 ? `with a blade in the gap at valve ${widest} the ticking goes away` : 'a blade in the gap changes nothing to the ear',
     );
   },
-  warm: awake(({ minutes: after, degrees, cold, hot }) =>
-    say(`${after === 0 ? 'it is warm already' : `after ${minutes(after)} it is ${degrees > 75 ? 'hot' : 'no more than warm'}`}: ${changes(cold, hot)}`)),
-  drive: awake(({ home, pulls, where, places }) => {
+  wait({ mood, minutes: after, shows, heard: all, stopped }) {
+    const sights = shows.map(({ of, where }) => `${STAINS[of]} ${where}`);
+    return say(`after ${minutes(after)} beside it: ${engine(mood)}`, [sights.length === 0 ? '' : `there is ${list(sights)}`, noises(all, 1), enough(stopped)].filter((one) => one !== '').join('; '));
+  },
+  warm: awake(({ minutes: after, degrees, cold, hot, stopped }) =>
+    say(`${after === 0 ? 'it is warm already' : `after ${minutes(after)} it is ${degrees > 75 ? 'hot' : 'no more than warm'}`}: ${changes(cold, hot)}`, enough(stopped))),
+  drive: awake(({ home, pulls, where, places, stopped }) => {
     const [first, ...more] = Object.keys(places);
     const told = onTheWay(places, where);
     return say(
       `${more.length > 0 || first === undefined ? 'once round, at the wheel' : `${where[first]}, at the wheel`}: ${told.length === 0 ? 'nothing stands out' : told.join('; ')}`,
-      !home ? "it doesn't get to the end by itself"
+      stopped !== null ? enough(stopped) : !home ? "it doesn't get to the end by itself"
         : pulls === 0 ? '' : `with the foot down it ${grade(pulls, 'goes like a young one', [0.95, 'hardly gets away'], [1.4, 'feels tired and flat'], [3, 'pulls as it should'])}`,
     );
   }),
@@ -413,7 +431,7 @@ const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
     const does = (by: number) => grade(by, 'picks up', [-15, 'sags'], [25, 'stays about the same']);
     return say(`the distributor turned a little earlier: the engine ${does(early)}`, `a little later: it ${does(late)}`);
   }),
-  dash: ({ mood, ...dash }) => say(engine(mood), `you see ${list(dials(dash))}`),
+  dash: ({ mood, ...dash }) => say(engine(mood), `you see ${list(dials(dash, mood))}`),
 };
 
 export function describe(seen: Observation): string {

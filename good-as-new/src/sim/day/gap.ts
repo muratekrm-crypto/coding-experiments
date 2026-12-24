@@ -40,13 +40,15 @@ function today(game: Here): Happened[] {
 
 const HEAVY = { towed: 0.7, pushed: 0.4, wheels: 0 };
 
-/** How much there is to tell. An old story is less of one, and a car can't stand there for ever. */
+/** How much there is to tell. An old story is less of one, and a car can't stand there for ever. But nobody forgets what they paid for a lie. */
 function weight(game: Here, car: CarId): number {
-  const { state: { clock } } = game;
+  const { state: { clock, jobs } } = game;
   const due = dueOf(game, car);
   const { ill } = garageOf(game, car);
   const since = due?.day ?? ill!.day;
-  return (due === undefined ? 0.4 : 1 - due.mood + HEAVY[due.how]) - DAYS.cools * Math.max(0, clock.day - since);
+  const old = jobs.find(({ id }) => id === due?.job);
+  const lost = old?.outcome === 'found out' ? old.paid : 0;
+  return (due === undefined ? 0.4 : 1 - due.mood + HEAVY[due.how]) + DAYS.grudge * lost - DAYS.cools * Math.max(0, clock.day - since);
 }
 
 function goElsewhere(game: Here, left: number): Ended[] {
@@ -56,7 +58,8 @@ function goElsewhere(game: Here, left: number): Ended[] {
     const due = dueOf(game, car);
     return due === undefined ? garageOf(game, car).ill !== null : due.day <= clock.day;
   });
-  const could = all.filter((car) => !(garageOf(game, car).stands && left > DAYS.stands) && (dueOf(game, car) !== undefined || comes(state, content, whoDrives(game, car))));
+  const stuck = new Set(all.filter((car) => garageOf(game, car).stands && left > DAYS.stands));
+  const could = all.filter((car) => !stuck.has(car) && (dueOf(game, car) !== undefined || comes(state, content, whoDrives(game, car))));
   const wait = new Set(could.sort((a, b) => weight(game, b) - weight(game, a)).slice(0, DAYS.waits));
   return all.filter((car) => !wait.has(car)).flatMap((car): Ended[] => {
     const who = whoDrives(game, car);
@@ -64,11 +67,13 @@ function goElsewhere(game: Here, left: number): Ended[] {
     const due = dueOf(game, car);
     const { ill, over } = garageOf(game, car);
     // The car has been mended over there, and it was only about you any more. Others had a better story.
-    if (ill === null && due !== undefined && due.how === 'wheels' && over !== null && over >= due.day - 1) {
+    if (!stuck.has(car) && ill === null && due !== undefined && due.how === 'wheels' && over !== null && over >= due.day - 1) {
       game.send({ type: 'job.away', car });
       return [];
     }
     goAcross(game, car, 'full');
+    // It is only the car that can't wait, or it is the story, and then they let it go.
+    if (!stuck.has(car)) game.send({ type: 'job.away', car });
     // What he tells them about you there is a story as well, and may be one of the two.
     mendAcross(game, car);
     return [{ car, who, by: content.plan.rival, cost: 0 }];

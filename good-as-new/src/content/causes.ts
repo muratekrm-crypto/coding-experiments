@@ -30,6 +30,9 @@ function leave(car: CarState, roll: Rng, what: ThingId, where: RegionId, whose: 
   car.strangers.push({ what, where, whose, at, goes: [0, 0, 0], knock: 0 });
 }
 
+/** The inlet valves, from the first cylinder to the last. */
+const INLETS = [2, 3, 6, 7];
+
 export const causes: Record<string, Cause> = {
   /** Stretched and polished, and nobody has moved the alternator since it was new. What it has lost lies around it. */
   belt_slack(car, roll) {
@@ -63,11 +66,24 @@ export const causes: Record<string, Cause> = {
     slacken(car, `${which}_nut`, roll.range(0.15, 0.3));
   },
 
-  /** One plug so full of soot that the current takes the easy way. */
+  /**
+   * One plug so full of soot that the current takes the easy way. Half the time that is all. Otherwise
+   * something has made it so and goes on doing it: a choke that stays out, and then the other three
+   * aren't far behind, or a guide that lets oil past the valve.
+   */
   plug_fouled(car, roll) {
-    const plug = part(car, `plug_${1 + roll.int(4)}`);
+    const n = roll.int(4);
+    const plug = part(car, `plug_${n + 1}`);
     plug.dirt = roll.range(0.88, 1);
+    // Nobody comes on the first day.
+    plug.baked = 1;
     plug.wear = Math.max(plug.wear, roll.range(0.2, 0.5));
+    const why = roll.next();
+    if (why < 0.5) return;
+    if (why < 0.75) {
+      part(car, 'choke_cable').dirt = roll.range(0.9, 1);
+      for (let other = 1; other <= 4; other++) part(car, `plug_${other}`).dirt = Math.max(part(car, `plug_${other}`).dirt, roll.range(0.25, 0.38));
+    } else part(car, `valve_${INLETS[n]!}`).wear = roll.range(0.86, 0.95);
   },
 
   /** A lead that was bent round a hot corner once too often. */

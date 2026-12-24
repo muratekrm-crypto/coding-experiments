@@ -6,7 +6,7 @@
  * The ratings of a material run from 0 to 5. The tables below say what a rating means.
  */
 import { clamp, line, mix } from '../num.ts';
-import { part, slotSpec } from './run.ts';
+import { held, part, slotSpec } from './run.ts';
 import type { CarRun } from './run.ts';
 import { heatAt, jolts, rubbing, shaking, wetAt } from './places.ts';
 import type {
@@ -37,6 +37,12 @@ const LIFE: Record<Limit, { hours: number; steep: number }> = {
 
 /** How much of the manifold joint an hour of all the engine's shaking costs, handed on by something quite stiff. */
 const CRACKS = 0.25;
+
+/** Acid creeps up at a furred battery pole, and whatever lies there is always a little wet. */
+const ACID = 0.09;
+
+/** How hard a sheet of tin that has come loose works at whatever keeps it from buzzing. */
+const BUZZES = 0.28;
 
 /** Which rating counts when a place asks for a job. */
 const PLACES: Record<PlaceKind, readonly Job[]> = {
@@ -125,16 +131,20 @@ function stress(run: CarRun, slot: SlotId, own: PartState, around: Surroundings)
   // Whatever ties two ends together wears by how hard they pull, and most of all round a pulley.
   // Whatever fills a gap between moving things is ground between them.
   const turns = slotSpec(run, slot).spins === true ? line(live.mean.rpm, 300, 1800) : 0;
+  const buzzes = run.spec.tins.some((tin) => tin.slot === slot) && live.mean.rpm > 100 ? BUZZES * line(run.bolts.has(slot) ? held(run, slot) : 1 - own.damage, 0.85, 0.45) : 0;
   const works = place === 'link' ? (around.pull ?? 0) * (line(live.mean.rpm, 100, 1500) * 0.3 + turns * 0.55)
     : place === 'gap' ? turns * 0.5 : 0;
+  // No rain gets under a lid.
+  const dry = slotSpec(run, slot).under.some((one) => part(run, one).fitted);
+  const acid = run.spec.electric.clamps.includes(slot) ? ACID * own.dirt : 0;
   return {
     // Between the balls it is much hotter than on the housing.
     heat: heatAt(run, around) + rubbing(run, slot) * (place === 'gap' ? 1.5 : 1),
     pressure: from * wide,
-    water: wetAt(run, slot),
+    water: dry ? 0 : wetAt(run, slot) + acid,
     petrol: around.petrol * (live.mean.rpm > 30 ? 1 : 0.3),
     oil: Math.max(oily, live.mean.rpm > 30 ? around.oil : around.oil * 0.3),
-    shaking: around.shake * (shaking(run) + 0.02 * live.speed * jolts(run)) * (bends ? 6 : 1) + works,
+    shaking: around.shake * (shaking(run) + 0.02 * live.speed * jolts(run)) * (bends ? 6 : 1) + works + buzzes,
   };
 }
 

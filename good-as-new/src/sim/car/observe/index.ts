@@ -6,18 +6,23 @@
 import { clamp, line } from '../../num.ts';
 import { lap } from '../../drive/lap.ts';
 import { coveredBy } from '../acts.ts';
-import { tension } from '../machine/belt.ts';
-import { signals, rest, stop, wait } from '../machine/index.ts';
+import { hangs, tension } from '../machine/belt.ts';
+import { drinks } from '../machine/breath.ts';
+import { swollen } from '../machine/cooling.ts';
+import { signals, rest, stop } from '../machine/index.ts';
 import { answersAt, buzzes, shaken } from '../machine/loose.ts';
 import { shaking, tempOf } from '../places.ts';
 import { fork, held, part, slotSpec } from '../run.ts';
 import type { CarRun } from '../run.ts';
 import type { Grime, NodeId, PartState, SlotId } from '../types.ts';
 import { byEar, byRod, closest, moodOf } from './ears.ts';
+import { Beside } from './stops.ts';
+import type { Stopped } from './stops.ts';
 import { crank, during, hold, live, running, warmUp } from './trials.ts';
-import type { Dash, Heard, Lying, Named, Observation, Spot, Stain, Test } from './types.ts';
+import type { Dash, Heard, Lying, Named, Observation, Shows, Spot, Stain, Test } from './types.ts';
 
-export type { Beat, Cranking, Dash, Heard, Lying, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './types.ts';
+export type { Air, Beat, Cranking, Dash, Heard, Lying, Mood, Named, Observation, Smells, Shows, Smoke, Spot, Stain, Test } from './types.ts';
+export type { Stop, Stopped } from './stops.ts';
 
 const named = (run: CarRun, slot: SlotId): Named => ({ slot, name: slotSpec(run, slot).name });
 
@@ -51,8 +56,8 @@ function inSight(run: CarRun, from: Spot): string[] {
   return [...seen];
 }
 
-function dashOf({ needles, lamps }: ReturnType<typeof signals>): Dash {
-  return { temp: needles.temp, charge: needles.charge, lamps: { charge: lamps.charge, oil: lamps.oil } };
+function dashOf({ needles, lamps, heater }: ReturnType<typeof signals>): Dash {
+  return { temp: needles.temp, charge: needles.charge, lamps: { charge: lamps.charge, oil: lamps.oil }, heater };
 }
 
 /** Which cylinder doesn't pull its weight. 0 when all do. */
@@ -99,6 +104,9 @@ function settled(run: CarRun, seconds = 3): number {
   return sum;
 }
 
+/** What keeps eyes and hands from a part, by name. */
+const inTheWay = (run: CarRun, slot: SlotId): string[] => coveredBy(run, slot).map((one) => slotSpec(run, one).name);
+
 function lookAt(run: CarRun, slot: SlotId): Observation {
   const own = part(run, slot);
   const spec = slotSpec(run, slot);
@@ -110,9 +118,14 @@ function lookAt(run: CarRun, slot: SlotId): Observation {
     const from = { damage: 0.12, dirt: 0.35, wear: 0.4 }[what];
     return sign !== undefined && own[what] > from ? [{ sign, much: own[what] }] : [];
   });
+  // Soot is dry. Oil that has burnt on is black as well, and wet.
+  const oiled = run.cylinders.find(({ spec: { plug } }) => plug === slot);
+  if (oiled !== undefined && Math.min(drinks(oiled), 2 * own.dirt) > 0.3) signs.push({ sign: 'greasy', much: own.dirt });
+  // Only for as long as something presses from inside.
+  if (swollen(run, slot) > 0.12) signs.push({ sign: 'bulged', much: swollen(run, slot) });
   const { patch } = own;
   return {
-    test: 'look', ...named(run, slot), fitted: own.fitted, hiddenBy: covers.map((one) => slotSpec(run, one).name),
+    test: 'look', ...named(run, slot), fitted: own.fitted, hiddenBy: inTheWay(run, slot),
     signs: hidden ? [] : signs.sort((a, b) => b.much - a.much),
     stains: hidden ? [] : stains(run, [spec.region]),
     missing: hidden ? 0 : (run.plan.bolts.get(slot) ?? []).filter((id) => run.car.bolts[id]!.missing || run.car.bolts[id]!.turn < 0.02).length,
@@ -124,24 +137,42 @@ function lookAt(run: CarRun, slot: SlotId): Observation {
   };
 }
 
+/** What has turned up by now where it was dry, or where there was less of it. */
+function turnsUp(run: CarRun, shows: Shows[], minutes: number, was: Readonly<Record<string, Grime>> = {}): void {
+  for (const [region, at] of Object.entries(run.car.grime)) {
+    for (const [of, key] of STAINS) {
+      if (of === 'dust' || of === 'crust' || at[key] - (was[region]?.[key] ?? 0) < 0.05) continue;
+      if (!shows.some((one) => one.region === region && one.of === of)) shows.push({ region, where: run.spec.regions[region]!.where, of, minutes });
+    }
+  }
+}
+
 /** Wipes a copy dry, warms it up and keeps looking. */
-function wipeAndRun(run: CarRun): Observation {
+function wipeAndRun(run: CarRun, on: boolean): Observation {
   const copy = running(run);
   const mood = moodOf(copy);
   for (const at of Object.values(copy.car.grime)) Object.assign(at, { oil: 0, dust: 0, soot: 0, crust: 0, wet: 0 });
-  const shows: Extract<Observation, { test: 'wipe' }>['shows'] = [];
-  for (let minutes = 1; minutes <= 25 && copy.live.running; minutes++) {
+  const shows: Shows[] = [];
+  const beside = new Beside(copy, on ? 'on' : 'fresh');
+  for (let minutes = 1; minutes <= 25 && copy.live.running && beside.stopped === null; minutes++) {
     // Somebody blips it now and then, as one does while waiting.
     hold(copy, 2500, 0.4);
-    wait(copy, 60);
-    for (const [region, at] of Object.entries(copy.car.grime)) {
-      for (const [of, key] of STAINS) {
-        if (of === 'dust' || of === 'crust' || at[key] < 0.05 || shows.some((one) => one.region === region && one.of === of)) continue;
-        shows.push({ region, where: run.spec.regions[region]!.where, of, minutes });
-      }
-    }
+    beside.wait(60);
+    turnsUp(copy, shows, minutes);
   }
-  return { test: 'wipe', mood, shows };
+  return { test: 'wipe', mood, shows, stopped: beside.stopped };
+}
+
+/** Stays beside a car as it is, and sees what comes. */
+function waitBeside(run: CarRun, minutes: number, on: boolean): Observation {
+  const copy = fork(run);
+  const was = structuredClone(copy.car.grime);
+  const shows: Shows[] = [];
+  const beside = new Beside(copy, on ? 'on' : 'fresh');
+  for (let minute = 1; minute <= minutes && beside.wait(60); minute++) turnsUp(copy, shows, minute, was);
+  const { stopped, seconds } = beside;
+  turnsUp(copy, shows, Math.ceil(seconds / 60), was);
+  return { test: 'wait', mood: moodOf(copy), minutes: stopped?.after ?? minutes, shows, heard: during(copy, 1, front(copy)), stopped };
 }
 
 /** Degrees a careful hand turns the distributor to see what that does. */
@@ -181,12 +212,15 @@ export function observe(run: CarRun, test: Test): Observation {
     case 'heat': {
       const { manifold, gasket } = run.spec.exhaust;
       const puffs = test.slot === manifold || test.slot === gasket ? Math.max(0, ...signals(run).engine.gap) : 0;
-      return { test: 'heat', ...named(run, test.slot), degrees: tempOf(run, test.slot), puffs: run.live.running ? puffs : 0 };
+      // Whoever can't get at it feels what is in front of it. Gas finds its way round that.
+      const front = coveredBy(run, test.slot)[0] ?? test.slot;
+      return { test: 'heat', ...named(run, test.slot), hiddenBy: inTheWay(run, test.slot), degrees: tempOf(run, front), puffs: run.live.running ? puffs : 0 };
     }
     case 'buzz': {
-      const { node, around } = slotSpec(run, test.slot);
+      const hiddenBy = inTheWay(run, test.slot);
+      const { node, around } = slotSpec(run, coveredBy(run, test.slot)[0] ?? test.slot);
       const gritty = byRod(run, signals(run), node).filter(({ kind }) => kind === 'growl').reduce((most, { loud }) => Math.max(most, loud), 0);
-      return { test: 'buzz', ...named(run, test.slot), buzz: clamp(around.shake * shaking(run) + 0.7 * gritty), gritty };
+      return { test: 'buzz', ...named(run, test.slot), hiddenBy, buzz: clamp(around.shake * shaking(run) + 0.7 * gritty), gritty };
     }
     case 'wet': {
       const at = car.grime[slotSpec(run, test.slot).region]!;
@@ -194,15 +228,20 @@ export function observe(run: CarRun, test: Test): Observation {
     }
     case 'play': {
       const own = part(run, test.slot);
+      const hiddenBy = inTheWay(run, test.slot);
+      if (hiddenBy.length > 0) return { test: 'play', ...named(run, test.slot), hiddenBy, mm: 0 };
       const rocks = (run.kit.kinds[own.kind]!.rocks ?? 0) * line(own.damage, 0.15, 0.8);
-      return { test: 'play', ...named(run, test.slot), mm: rocks + 5 * line(held(run, test.slot), 0.6, 0) };
+      // Something that lies on the cloth has no bolts that could be loose.
+      return { test: 'play', ...named(run, test.slot), hiddenBy, mm: rocks + (own.fitted ? 5 * line(held(run, test.slot), 0.6, 0) : 0) };
     }
     case 'smell':
       return { test: 'smell', smells: { ...run.live.smell } };
     case 'look':
       return lookAt(run, test.slot);
     case 'wipe':
-      return wipeAndRun(run);
+      return wipeAndRun(run, test.on === true);
+    case 'wait':
+      return waitBeside(run, test.minutes, test.on === true);
     case 'splash': {
       const dry = running(run);
       const wet = fork(dry);
@@ -251,7 +290,7 @@ export function observe(run: CarRun, test: Test): Observation {
       return { test: 'swap', mood, what: test.what, before, after, moves: before !== 0 && after !== 0 && after !== before };
     }
     case 'press':
-      return { test: 'press', mm: part(run, run.spec.belt.slot).fitted ? Math.min(45, 10 * Math.max(0.1, tension(run)) ** -0.75) : 45 };
+      return { test: 'press', mm: part(run, run.spec.belt.slot).fitted ? Math.min(45, 10 * Math.max(0.1, tension(run)) ** -0.75) : 45, hangs: hangs(run) };
     case 'beltoff': {
       const on = running(run);
       const mood = moodOf(on);
@@ -264,18 +303,20 @@ export function observe(run: CarRun, test: Test): Observation {
     }
     case 'spin': {
       const { damage } = part(run, test.slot);
-      return { test: 'spin', ...named(run, test.slot), rough: damage ** 1.1, coasts: 5 * (1 - damage) ** 1.5 };
+      const hiddenBy = inTheWay(run, test.slot);
+      return { test: 'spin', ...named(run, test.slot), hiddenBy, ...(hiddenBy.length > 0 ? { rough: 0, coasts: 0 } : { rough: damage ** 1.1, coasts: 5 * (1 - damage) ** 1.5 }) };
     }
     case 'squeeze': {
       let hot = run;
+      let stopped: Stopped | null = null;
       if (test.hot === true) {
         hot = running(run);
-        warmUp(hot);
-        hold(hot, 2500, 1);
+        ({ stopped } = warmUp(hot, test.on));
+        if (stopped === null) hold(hot, 2500, 1);
       }
       return {
         test: 'squeeze', ...named(run, test.slot), hard: clamp(hot.live.water / 0.8), perished: part(run, test.slot).wear,
-        degrees: tempOf(hot, test.slot),
+        degrees: tempOf(hot, test.slot), stopped,
       };
     }
     case 'twist': {
@@ -367,14 +408,14 @@ export function observe(run: CarRun, test: Test): Observation {
       const copy = running(run);
       const mood = moodOf(copy);
       const cold = during(copy, 1, front(copy));
-      const minutes = warmUp(copy);
-      return { test: 'warm', mood, minutes, degrees: copy.car.heat.engine, cold, hot: during(copy, 1, front(copy)) };
+      const { minutes, stopped } = warmUp(copy, test.on);
+      return { test: 'warm', mood, minutes, degrees: copy.car.heat.engine, cold, hot: during(copy, 1, front(copy)), stopped };
     }
     case 'drive': {
       const copy = running(run);
       const mood = moodOf(copy);
-      const { places, pulls, home } = lap(copy, test.place);
-      return { test: 'drive', mood, home, pulls, where: run.kit.loop.places, places };
+      const { places, pulls, home, stopped } = lap(copy, test.place, test.on);
+      return { test: 'drive', mood, home, pulls, where: run.kit.loop.places, places, stopped };
     }
     case 'shake': {
       const { mm, loud } = shaken(run, test.slot) ?? { mm: 5 * line(held(run, test.slot), 0.6, 0), loud: 0 };
@@ -425,6 +466,8 @@ export function describeCar(run: CarRun, from: Spot): string {
 /** What a test leaves behind on the car it was done to. */
 export function afterTest(run: CarRun, test: Test): void {
   const at = (slot: SlotId) => run.car.grime[slotSpec(run, slot).region]!;
+  // Nobody lets an engine run all night.
+  if (test.kind === 'overnight') stop(run);
   if (test.kind === 'splash') at(run.spec.belt.slot).wet = 1;
   if (test.kind === 'soap') run.live.soap = { slot: test.slot, left: 40 };
   if (test.kind === 'mist' || (test.kind === 'swap' && test.mist === true)) at(run.spec.engine.cylinders[0]!.lead).wet = 0.9;

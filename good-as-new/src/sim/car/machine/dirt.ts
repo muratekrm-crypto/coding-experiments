@@ -1,7 +1,7 @@
 /** Fuel in the bowl, water on the metal, dust, wear by the kilometre: what simply goes on. */
 import { clamp, line, mix, toward } from '../../num.ts';
 import { mend } from '../patch.ts';
-import { heatAt } from '../places.ts';
+import { heatAt, hotSpot } from '../places.ts';
 import { part, slotSpec } from '../run.ts';
 import type { CarRun } from '../run.ts';
 import type { RegionId, SlotId } from '../types.ts';
@@ -120,6 +120,7 @@ export const air: System = {
       sweet: 3.5 * steams * warm,
       oil: car.grime[slotSpec(run, spec.exhaust.manifold).region]!.oil * line(car.heat.exhaust, 150, 350),
       exhaust: 0.9 * widest * turning,
+      paint: line(hotSpot(run), 145, 185),
     };
     for (const key of Object.keys(goals) as (keyof typeof goals)[]) {
       live.smell[key] = clamp(toward(live.smell[key], clamp(goals[key]), dt, 45 / (1 + live.speed / 5)));

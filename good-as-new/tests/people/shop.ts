@@ -91,7 +91,8 @@ export const FAULTS: Record<CauseId, Fault> = {
       renew(game, 'rad_cap');
       fill(game, 'coolant');
     },
-    botch(game, slot) { patch('tube', 'joint')(game, slot); fill(game, 'coolant'); },
+    // The water first: whoever unscrews the cap again has the ring in his hand.
+    botch(game, slot) { fill(game, 'coolant'); patch('tube', 'joint')(game, slot); },
   },
   lead_cracked: {
     slot: worst(four('lead'), 'damage'), action: 'replace', look: true, botch: patch('tape', 'tube'),

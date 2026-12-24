@@ -37,9 +37,22 @@ export function leaksAt(run: CarRun, slot: SlotId): number {
   return open * (1 - mend(run, slot, 'seal')) * (finger === slot ? PINCHED : 1) * (soap?.slot === slot ? SOAPED : 1);
 }
 
+/** How far out the choke stays when it is pushed in, and its cable has rusted solid. Half out, and it wouldn't climb a hill on three cylinders. */
+const STICKS = 0.4;
+
+/** How far the choke is really shut, whatever the knob says. */
+function choked(run: CarRun): number {
+  const cable = part(run, run.spec.engine.choke);
+  return cable.fitted ? Math.max(run.live.controls.choke, STICKS * line(cable.dirt, 0.6, 0.9)) : 0;
+}
+
+/** How much oil a worn guide lets past the inlet valve of a cylinder: 0 none, 1 it drinks it. */
+export const drinks = ({ inletValve }: Cylinder): number => line(inletValve.wear, 0.62, 0.92);
+
 interface Openings {
   throttle: number;
   leaks: number;
+  choke: number;
 }
 
 /** Air that gets past the throttle: with the carburettor's blessing, and through leaks behind it. */
@@ -49,12 +62,12 @@ export function openings(run: CarRun): Openings {
   const carb = part(run, engine.carb);
   const pedal = part(run, engine.throttle).fitted ? controls.throttle * (1 - part(run, engine.throttle).damage) : 0;
   // Pulling the choke also props the throttle open a little: the fast idle.
-  const choke = part(run, engine.choke).fitted ? controls.choke : 0;
+  const choke = choked(run);
   const filter = 1 - 0.35 * part(run, engine.filter).dirt ** 2;
   const throttle = carb.fitted
     ? (engine.idle * carb.adjust * (1 + 0.9 * choke) + (1 - engine.idle) * pedal ** 1.8) * filter
     : 0;
-  return { throttle, leaks: leaksAt(run, engine.vacuum) + leaksAt(run, engine.intake) };
+  return { throttle, choke, leaks: leaksAt(run, engine.vacuum) + leaksAt(run, engine.intake) };
 }
 
 /**
@@ -66,11 +79,9 @@ export function shareOf(run: CarRun, { n }: Cylinder, { throttle, leaks }: Openi
 }
 
 /** What the carburettor mixes, as petrol per air. 1 is just right. */
-export function mixes(run: CarRun): number {
+export function mixes(run: CarRun, { throttle, leaks, choke } = openings(run)): number {
   const { engine } = run.spec;
-  const { controls, bowl } = run.live;
-  const { throttle, leaks } = openings(run);
-  const choke = part(run, engine.choke).fitted ? controls.choke : 0;
+  const { bowl } = run.live;
   const starved = line(bowl, 0, 0.15);
   const strangled = 0.6 * part(run, engine.filter).dirt ** 2;
   // At idle a carburettor gives a little more, because some of it never gets there.

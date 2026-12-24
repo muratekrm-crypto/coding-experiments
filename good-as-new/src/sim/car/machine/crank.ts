@@ -12,7 +12,9 @@ import { roll } from '../../rng.ts';
 import { slotSpec } from '../run.ts';
 import type { CarRun, Cylinder } from '../run.ts';
 import { breathes, burns, flows, keeps, leaksAt, mixes, openings, shareOf, thin, vapour } from './breath.ts';
+import { labours } from './cooling.ts';
 import { wouldCrank } from './electric.ts';
+import { drags } from './oil.ts';
 import { catches, coilGives, lateness, sparkAt, timely } from './spark.ts';
 import { TURN, omega, sound } from './system.ts';
 import type { System } from './system.ts';
@@ -25,6 +27,11 @@ const SUCKS = 8;
 const BURNS = 1.05;
 /** Below this many turns a minute an engine doesn't carry itself. */
 const STALLS = 330;
+/** Share of its push from which a cylinder counts as there, and seconds after which nobody takes it for a hiccup. */
+const RUNS = 0.6;
+const SURE = 5;
+/** Stands for the seconds of a cylinder that hasn't run since the engine was started. */
+const UNSEEN = -1;
 
 /** Share of the squeezed energy still in there `away` turns from the top. */
 function spring(away: number): number {
@@ -50,10 +57,11 @@ export function treacle(run: CarRun): number {
 function friction(run: CarRun, rpm: number, manifold: number): number {
   const { drag, litres } = run.spec.engine;
   const rubs = drag.rub + (drag.speed * rpm) / 1000 + drag.thick * (treacle(run) ** 0.45 - 1);
-  // Pistons grow faster than the holes they run in. Without water they get stuck.
-  const seizes = 1 + 9 * line(run.car.heat.engine, 140, 200);
-  return rubs * seizes + SUCKS * litres * (1 - manifold);
+  return rubs * stiff(run) + SUCKS * litres * (1 - manifold);
 }
+
+/** So many times as hard as it should be to turn. Pistons grow faster than the holes they run in, and without water they get stuck. */
+const stiff = (run: CarRun): number => (1 + 9 * line(run.car.heat.engine, 140, 200)) * drags(run);
 
 /** Joules of petrol in one cylinder: what burns if it is lit, vapour that can't, and what stays liquid. */
 function petrol(run: CarRun, fill: number): { burnt: number; raw: number; drips: number } {
@@ -67,13 +75,13 @@ function petrol(run: CarRun, fill: number): { burnt: number; raw: number; drips:
 /** Suction behind the throttle, from what comes in and what the cylinders take. */
 function suck(run: CarRun, dt: number): void {
   const { live, spec: { engine } } = run;
-  const { throttle, leaks } = openings(run);
-  const comes = engine.throat * (throttle + leaks) * flows(live.manifold);
+  const open = openings(run);
+  const comes = engine.throat * (open.throttle + open.leaks) * flows(live.manifold);
   const goes = (engine.litres / 2) * (Math.max(0, live.rpm) / 60) * breathes(live.rpm);
   const room = engine.litres * 1.2;
   live.manifold = clamp((live.manifold + (dt * comes) / room) / (1 + (dt * goes) / room), 0.05, 1);
   // Petrol takes its time along the walls, and none comes along without air.
-  if (live.rpm > 30) live.film += (mixes(run) - live.film) * Math.min(1, dt / 0.9);
+  if (live.rpm > 30) live.film += (mixes(run, open) - live.film) * Math.min(1, dt / 0.9);
 }
 
 /** The inlet valve shuts. This much is in, and has to be squeezed. */
@@ -96,7 +104,7 @@ function fire(run: CarRun, cylinder: Cylinder, gives: number): void {
   const lit = roll(live, 'dice') < spark.chance * burn.chance * catches(late, now.fill) && holds > 0.25;
   // No two pushes of an engine are quite alike.
   now.push = lit ? burn.push * holds * (0.95 + 0.1 * roll(live, 'dice')) : 0;
-  now.work = engine.work * now.fill * thin(now.fill) * now.push * timely(late);
+  now.work = engine.work * now.fill * thin(now.fill) * now.push * timely(late) * labours(run);
   now.mean += (now.push - now.mean) * 0.12;
   now.snap += ((roll(live, 'dice') < spark.leak ? 1 : 0) - now.snap) * 0.3;
   soak(now, lit ? 1 : 0, live.film, 1);
@@ -181,6 +189,8 @@ function notice(run: CarRun): void {
   const { live } = run;
   if (!live.running && live.rpm > 480 && live.pull === 0) {
     live.running = true;
+    // On the starter none of them had a chance. Who is missing is only known once the others have run.
+    for (const { now } of run.cylinders) now.gone = UNSEEN;
     run.tell({ type: 'engine.started' });
   } else if (live.running && live.rpm < 120) {
     live.running = false;
@@ -261,7 +271,7 @@ export function strength(run: CarRun): number {
   live.film = mixes(run);
   const has = Math.max(...[1, 0.85, 0.7].map((share) => averagePush(run, share * most, spark, holds)));
   [live.controls.throttle, live.film] = was;
-  return has / ((run.cylinders.length * engine.work * most * thin(most)) / (2 * TURN));
+  return Math.max(0, has - (stiff(run) - 1) * engine.drag.rub) / ((run.cylinders.length * engine.work * most * thin(most)) / (2 * TURN));
 }
 
 /** Nm all cylinders together give on average when they are `fill` full. `holds`: what `keeps` says of each. */
@@ -274,7 +284,7 @@ function averagePush(run: CarRun, fill: number, spark: number, holds: readonly n
     const alive = holds[i]! > 0.25 ? sparkAt(run, cylinder, fill, spark).chance * burn.chance : 0;
     sum += alive * burn.push * holds[i]!;
   });
-  return (sum * run.spec.engine.work * fill * thin(fill) * timely(lateness(run))) / (2 * TURN);
+  return (sum * run.spec.engine.work * fill * thin(fill) * timely(lateness(run)) * labours(run)) / (2 * TURN);
 }
 
 /** How far down the pedal is for this much air. */
@@ -317,17 +327,20 @@ function record(run: CarRun, dt: number, rpm: number, fill: number, gives: numbe
 export const engine: System = {
   name: 'crank',
 
-  /** A cylinder that has gone quiet is news. */
-  slow(run) {
+  /** A cylinder that ran and has gone quiet is news, once it is more than a hiccup, and so is one that is back. */
+  slow(run, dt) {
     // Whoever rolls along with the key off has asked for quiet.
     if (!run.live.running || (run.live.road !== null && !run.live.hold.engine)) return;
     for (const { n, now, spec } of run.cylinders) {
-      if (!now.dead && now.mean < 0.15) {
-        now.dead = true;
-        run.tell({ type: 'cylinder.dead', slot: spec.plug, cylinder: n });
-      } else if (now.dead && now.mean > 0.6) {
-        now.dead = false;
+      if (now.gone === UNSEEN) {
+        if (now.mean < RUNS) continue;
+        now.gone = 0;
       }
+      now.gone = (now.dead ? now.mean > RUNS : now.mean < 0.15) ? now.gone + dt : 0;
+      if (now.gone < SURE) continue;
+      now.gone = 0;
+      now.dead = !now.dead;
+      run.tell(now.dead ? { type: 'cylinder.dead', slot: spec.plug, cylinder: n } : { type: 'cylinder.back', cylinder: n });
     }
   },
 

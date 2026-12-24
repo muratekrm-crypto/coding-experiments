@@ -6,6 +6,7 @@
 import { clamp, line, mix } from '../num.ts';
 import type { Rng } from '../rng.ts';
 import { fresh } from './build.ts';
+import { brim } from './machine/cooling.ts';
 import { tempOf } from './places.ts';
 import { bolt, grip, held, part, refresh, slotSpec } from './run.ts';
 import type { CarRun } from './run.ts';
@@ -26,7 +27,8 @@ export type Why =
   | 'never';
 
 export type Outcome =
-  | { type: 'bolt.cracked' | 'bolt.turned' | 'bolt.stripped' | 'bolt.fitted'; bolt: BoltId; turn: number }
+  /** `feels`: tighter than it likes, it creaks. Tighter still, it begins to give, and the next pull strips it. */
+  | { type: 'bolt.cracked' | 'bolt.turned' | 'bolt.stripped' | 'bolt.fitted'; bolt: BoltId; turn: number; feels?: 'creaks' | 'gives' }
   | { type: 'part.off'; slot: SlotId }
   | { type: 'part.on'; slot: SlotId }
   | { type: 'part.fitted'; slot: SlotId; old: PartState }
@@ -34,7 +36,9 @@ export type Outcome =
   | { type: 'part.cleaned' | 'part.adjusted'; slot: SlotId; to: number }
   | { type: 'patch.put'; slot: SlotId; material: MaterialId }
   | { type: 'patch.off'; slot: SlotId; material: MaterialId }
-  | { type: 'fluid.poured' | 'fluid.drained'; fluid: Fluid; litres: number }
+  /** What went in, and what ran over the edge. */
+  | { type: 'fluid.poured'; fluid: Fluid; litres: number; over: number }
+  | { type: 'fluid.drained'; fluid: Fluid; litres: number }
   /** `hot`: °C, for whoever had a hand in it. */
   | { type: 'fluid.spilled'; fluid: Fluid; litres: number; hot: number }
   | { type: 'fluid.stirred'; fluid: Fluid; material: MaterialId }
@@ -53,6 +57,13 @@ export function coveredBy(run: CarRun, slot: SlotId): SlotId[] {
   return slotSpec(run, slot).under.filter((one) => part(run, one).fitted);
 }
 
+/**
+ * Where a thread is done for, and what a hand feels before that. It stops at each of them, however much
+ * further it was told to go: whoever wants more after that has to ask for it again.
+ */
+const STRIPS = 1.4;
+const FEELS = [['creaks', 1.2], ['gives', 1.3]] as const;
+
 export function turnBolt(run: CarRun, id: BoltId, to: number): Outcome[] {
   const spec = run.spec.bolts[id];
   const own = bolt(run, id);
@@ -60,12 +71,14 @@ export function turnBolt(run: CarRun, id: BoltId, to: number): Outcome[] {
   if (covers.length > 0) return blocked(id, 'covered', covers);
   if (own.missing) return blocked(id, 'off');
   const from = own.turn;
-  own.turn = clamp(to, 0, 1.4);
-  if (own.turn >= 1.4 && !own.stripped) {
+  const wants = clamp(to, 0, STRIPS);
+  const [feels, at] = (own.stripped ? [] : FEELS).find(([, turn]) => turn > from && turn < wants) ?? [undefined, wants];
+  own.turn = at;
+  if (own.turn >= STRIPS && !own.stripped) {
     own.stripped = true;
     return [{ type: 'bolt.stripped', bolt: id, turn: own.turn }];
   }
-  return [{ type: from > 0.6 && own.turn < from ? 'bolt.cracked' : 'bolt.turned', bolt: id, turn: own.turn }];
+  return [{ type: from > 0.6 && own.turn < from ? 'bolt.cracked' : 'bolt.turned', bolt: id, turn: own.turn, ...(feels === undefined ? {} : { feels }) }];
 }
 
 /** A new bolt or nut where one is missing or its thread is gone. Finger tight. */
@@ -105,15 +118,23 @@ function spill(run: CarRun, slot: SlotId, hot: number): Outcome[] {
   if (spills === undefined) return [];
   const fluid = run.car.fluids[spills.fluid];
   const pressed = spills.fluid === 'coolant' ? run.live.water : 0;
-  const to = Math.max(0, spills.to - 0.35 * line(pressed, 0.1, 0.9));
+  // An open neck holds what doesn't go over its edge. Whatever else comes off leaves a hole lower down.
+  const edge = slot === run.spec.cooling.cap ? brim(run) : spills.to;
+  const to = Math.max(0, edge - 0.35 * line(pressed, 0.1, 0.9));
   const lost = fluid.level - to;
   if (lost <= 0) return [];
   fluid.level = to;
   if (spills.fluid === 'coolant') run.live.water = 0;
   const at = run.car.grime[region]!;
   if (spills.fluid === 'oil') at.oil = clamp(at.oil + 0.3 * lost);
-  else at.wet = clamp(at.wet + 2 * lost);
+  else wets(run, slot, lost);
   return [{ type: 'fluid.spilled', fluid: spills.fluid, litres: lost * run.spec.fluids[spills.fluid].litres, hot }];
+}
+
+/** Such a share of all the water has gone over a part. */
+function wets(run: CarRun, slot: SlotId, much: number): void {
+  const at = run.car.grime[slotSpec(run, slot).region]!;
+  at.wet = clamp(at.wet + 2 * much);
 }
 
 export function putOn(run: CarRun, slot: SlotId): Outcome[] {
@@ -159,11 +180,19 @@ function reachable(run: CarRun, slot: SlotId): Outcome[] | null {
   return run.kit.kinds[own.kind]!.bench === true && own.fitted ? blocked(slot, 'on') : null;
 }
 
+/** Up to where care only wipes, and from where on it brushes to the bottom. */
+const WIPES = 0.5;
+const BRUSHES = 0.85;
+
 export function cleanPart(run: CarRun, slot: SlotId, care: number): Outcome[] {
   const stops = reachable(run, slot);
   if (stops !== null) return stops;
   const own = part(run, slot);
   own.dirt *= 1 - clamp(care);
+  if (own.baked !== undefined) own.baked *= 1 - line(care, WIPES, BRUSHES);
+  // A nail file takes the burnt skin off, and some of what is left under it.
+  const { files = 1 } = run.kit.kinds[own.kind]!;
+  own.wear = Math.min(own.wear, mix(own.wear, files, clamp(care)));
   run.live.cylinders.forEach((now, i) => {
     if (run.spec.engine.cylinders[i]!.plug === slot) now.soaked *= 1 - clamp(care);
   });
@@ -244,7 +273,8 @@ export function pour(run: CarRun, fluid: Fluid, amount: number): Outcome[] {
   const own = run.car.fluids[fluid];
   const before = own.level;
   // Water runs over. Oil is patient, and takes more than is good for it.
-  own.level = clamp(before + amount, 0, fluid === 'oil' ? 1.5 : 1);
+  const holds = Math.max(before, fluid === 'oil' ? 1.5 : fluid === 'coolant' ? brim(run) : 1);
+  own.level = clamp(before + amount, 0, holds);
   const share = (own.level - before) / Math.max(0.01, own.level);
   own.age *= 1 - share;
   own.foreign *= 1 - share;
@@ -253,7 +283,10 @@ export function pour(run: CarRun, fluid: Fluid, amount: number): Outcome[] {
     // Cold water into a hot engine. Some heads don't forgive that.
     heat.engine = mix(heat.engine, heat.ambient, 0.45 * share);
   }
-  return [{ type: 'fluid.poured', fluid, litres: (own.level - before) * run.spec.fluids[fluid].litres }];
+  const { litres } = run.spec.fluids[fluid];
+  const went = own.level - before;
+  if (fluid === 'coolant' && amount > went) wets(run, run.spec.cooling.cap, amount - went);
+  return [{ type: 'fluid.poured', fluid, litres: went * litres, over: Math.max(0, amount - went) * litres }];
 }
 
 export function drain(run: CarRun, fluid: Fluid): Outcome[] {
@@ -287,10 +320,14 @@ export function splash(run: CarRun, region: RegionId, amount: number): Outcome[]
   return [{ type: 'region.splashed', region }];
 }
 
-/** Puts something down in the car. */
+/** Hours of road that something stays in the corner where it has been pushed. */
+const TUCKED = 8;
+
+/** Puts something down in the car, out of the way if there is a corner for it. */
 export function lay(run: CarRun, what: ThingId, where: RegionId, whose: Who): Outcome[] {
-  if (run.kit.things[what] === undefined || run.spec.regions[where]?.shelf === undefined) return blocked(what, 'never');
-  run.car.strangers.push({ what, where, whose, at: [0, 0, 0], goes: [0, 0, 0], knock: 0 });
+  const shelf = run.spec.regions[where]?.shelf;
+  if (run.kit.things[what] === undefined || shelf === undefined) return blocked(what, 'never');
+  run.car.strangers.push({ what, where, whose, at: [0, 0, 0], goes: [0, 0, 0], knock: 0, ...(shelf.nook === true ? { tucked: TUCKED } : {}) });
   return [{ type: 'tool.laid', what, where, whose }];
 }
 

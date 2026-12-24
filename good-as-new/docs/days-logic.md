@@ -14,7 +14,7 @@ shut ─ day.begin ─▶ open ─ day.greet · wait · later · rest · inspect
 - **A planned visit** without a place comes on another day of its week. After that its fault, if it is in the car already, goes across the street, and otherwise it never happened. Some come a day later than they meant to. Causes and models nobody can build yet are swapped by `buildable()` in `garage.ts`, which says so in `day.swapped`. So is a fault that would ruin a part somebody has only just fitted: the plan never undoes a repair.
 - **The day** (`door.ts`). Nobody comes by a timer: the next one is due when the clock has got to their time or when there is nothing left to do. Never during a handshake. Two open jobs; a third sits on a stool until `until`.
 - **Night** (`evening.ts`): Doktor Cengiz mends and looks at your work, every car lives a day in the weather, `clock.sleep`, and what lies at the door is in `days.night`.
-- **Between weeks** (`gap.ts`) the same, a day per `day.pass`. The two worst stories wait. Everybody else goes to Cengiz, or you do it on a Sunday if they like you. A sound car is watched one day in seven until the last three.
+- **Between weeks** (`gap.ts`) the same, a day per `day.pass`. The two worst stories wait, and a large bill for nothing is a bad story (`grudge`). Everybody else goes to Cengiz, or you do it on a Sunday if they like you. A sound car is watched one day in seven until the last three.
 - **“Sorry”** and it still runs: they drive home with your tape in it, and when it lets go it is your business again.
 
 ## 2. For whoever builds the scenes
@@ -39,7 +39,7 @@ Everything is in `state.days`, or in an event. Load anywhere: `callers[].stage` 
 
 If somebody can't or won't go on with a car, `day.rest` lets the clock run to the next visitor. It throws if nobody is expected.
 
-New for this, next door: `clock.aside {on}` (work takes nobody's time: nights and Sundays), `job.rattle {job}` (a loose nut comes off in the next street), `job.away {car}` (somebody else has mended it), and `how` and `agreed` in `job.open`.
+New for this, next door: `clock.aside {on}` (work takes nobody's time: nights and Sundays), `job.rattle {job}` (a loose nut comes off in the next street), `job.away {car, mended?}` (somebody else has mended it; `mended`: the bill is still between you), and `how` and `agreed` in `job.open`.
 
 ## 3. Numbers worth turning
 
@@ -54,25 +54,30 @@ New for this, next door: `clock.aside {on}` (work takes nobody's time: nights an
 | `street.sent`, `.heard`, `.famous` | .36, .47, .56 | Cengiz sends oil changes sooner; word gets round later, and more slowly |
 | `fresh` | .15 | more of what you have fitted is safe from the plan |
 | `rattles.chance` | .6 | a loose nut brings them back the same day |
-| `hook` | mood −.7, drama .5, rain .3 | more of them come on the tow truck to make a point, though it would still roll |
+| `hook` | mood −.7, drama .2, rain .3 | whoever was cheated comes on the tow truck when it rains, though it would still roll. A lower drama: also the quieter ones |
 | `waits`, `cools` | 2, .04 | stories that survive the weeks between |
+| `grudge` | .003 | large bills for a lie push other stories out of the weeks between. 690 lira weigh as much as 52 days, 60 lira as much as four |
 | `later`, `sits` | .12/.25, 15+90+60 | how long the street puts up with a full shop |
 
 ## 4. What comes out
 
 Ten seeds each, by the four mechanics in `tests/day/habits.ts`. Mean, and the least and most in brackets.
 
-| | visits | come back | in the tin on day 20 | of the price |
-|---|---|---|---|---|
-| honest | 50 (46–52) | 3.1 (2–5) | 1987 (1704–2359) | 79 % |
-| careless | 50 (47–52) | 6.9 (4–9) | 1488 (1220–1785) | 60 % |
-| patching, and says so | 52 (48–54) | 10 (8–13) | 1113 (898–1273) | 45 % |
-| crooked | 45 (43–48) | 15 (12–19) | 2651 (1934–3069) | 106 % |
+| | visits | come back | of those on the hook | in the tin on day 20 | of the price |
+|---|---|---|---|---|---|
+| honest | 50 (46–52) | 3.0 (0–7) | 0.1 | 2241 (1900–2506) | 90 % |
+| careless | 50 (46–53) | 7.2 (3–11) | 0.3 | 1758 (1437–2403) | 70 % |
+| patching, and says so | 52 (49–55) | 13 (11–18) | 0.1 | 1051 (718–1563) | 42 % |
+| crooked | 46 (45–48) | 15 (13–17) | 3.0 (2–5) | 2539 (2285–2759) | 102 % |
 
-The crooked one has the money on day 15 on average (13–17, and one of ten never). Up to then it was 186 a day, from then on it is 7. Seven of ten still end above the price: what they lose is the street, not the shop.
+The crooked one has the money on day 15 on average (13–19). Up to then it was 188 a day, and from then on he loses 45. Six of ten still end above the price: what they lose is the street, not the shop.
 
 **This will move.** Half of the plan's dear jobs (clutch, valve, head gasket, starter) can't be built yet, and what stands in for them (`instead`) is cheaper. When they come, honest people will earn several hundred more: turn `RENT` up.
 
-**The way back.** Six lives of a crook whose tin is emptied on day 6 and who is honest from then on: 88 to 489 in it after day 10, 638 to 1429 after day 20, and 15 to 18 of the street would still come. With more tape there is more in the tin, and 5 to 10 would. It is slow: on the morning of the inspection one or two more would come than on day 6, but a repair has to hold for eight days before anybody is glad of it, and until then the old stories still go round.
+**The way back.** Six lives of a crook whose tin is emptied on day 6 and who works decently from then on *and owns up* (`ownsUp`: "that was me" to whoever sits there again, and in the evening the money back for one of those he sent away): 61 to 675 in it after day 10, 525 to 2128 after day 20, and 18 to 20 of the street would come. With more tape there is more in the tin (377 to 1075, and 1571 to 2355), and 7 to 12 would. Decent work alone isn't a way back within a week. Over ten seeds it hardly moves what the street thinks, neither before the engines were fair (+.006 in five days, up in seven of ten) nor since (+.001, up in four), and brings nobody new through the door: a repair has to hold for eight days before anybody is glad of it, and until then the inspector and the man across the street go on finding what was taped before. Whoever says it first loses next to nothing: +.04 after five days, and two more would come. So the promise hangs on the sentence, as in design.md 7.3, and the scene has to offer it.
+
+**What the fair engines did to the days.** Four tests failed when the new rules of the car met the twenty days, and hardly any of it was the engines. (1) *The hands of the test worked as if a plug were only a plug.* Half of the sooty ones have a reason now (choke, valve guide), so an honest shop had the same car back up to three times. They brush all four now and put the reason right. They also held the lamp to a closed pump and under a closed distributor, showed the owner nothing, asked for the money all the same, and were taken for liars, in the old days as well. Now they rock the shaft, or don't pretend. That is how the honest got from 79 to 90 %. (2) *The tow truck was luck.* As many crooked cars were towed before as after, 1.2 in a life, and one old life in ten had none. The road alone seldom does it, because the first breakdown already brings them back, on their own wheels. What does it is somebody cheated, rain, and a sense of theatre, and that was asked of too few: with `hook.drama` at .2 it is two to five in each of twelve lives, on the wet days of week 2 and in the rain and snow of weeks 3 and 4. (3) *One week was a coin toss* (above); the seed that was tested had come up heads.
+
+**Cengiz mends the car, not the bill.** Whoever has found out a lie (`patch`, `unchanged`, `used`, `needless`, `invented`) comes for the money, with or without the car. If it breaks down before they get to you and is mended across the street, what was wrong with the car has been said over there. What they paid for nothing hasn't: `job.away {mended}` keeps that visit and turns it back into the one about the lie. They come in the car he has mended, never on the hook, or on foot if it stands again, with nothing from the breakdown in their hand. It doesn't hold for whoever has stood here about it before and was sent away, for strangers, and for whoever only had a repair that failed. Of those who lose their place among the two stories only the ones whose car couldn't stand there any longer keep the bill; the others let it go, and `grudge` sees to it that those are the small ones. Before this rule one crooked life in ten (seed 10) kept 690 lira for a clutch that was never changed, because the minibus broke down on the way home.
 
 `node tools/sim/days.ts table [seeds] [mechanics]` prints a line per week, `diary <mechanic> <seed>` the whole life. A life takes five to seven seconds, a fifth of it for what owners remember of the road.

@@ -29,7 +29,8 @@ export function moodOf(run: CarRun): Mood {
 
 function beatOf({ sync, rate }: Noise): Beat {
   if (sync === 'event') return 'once';
-  if (sync === 'free') return rate > 0 ? 'rapid' : 'steady';
+  // One that keeps time with nothing is a rattle if it is fast, and if it is slow it simply comes when it likes.
+  if (sync === 'free') return rate > 2.5 ? 'rapid' : rate > 0 ? 'drifts' : 'steady';
   if (sync === 'wheel' || sync === 'prop') return 'with the wheels';
   if (sync === 'belt') return 'drifts';
   if (rate > 1) return 'many a mark';

@@ -16,6 +16,12 @@ const STRETCH = 1.5;
 /** Nm a dry bearing puts up at worst, and a sound one always does. */
 const DRY = 2.6;
 const FREE = 0.1;
+/** Grip of its bolts below which the alternator falls back by its own weight. */
+const FALLS = 0.05;
+/** Tension below which a belt simply hangs. */
+const HANGS = 0.14;
+/** Turns of the lever below which an alternator hasn't been put anywhere by anybody. */
+const LEFT = 0.9;
 /** Hours at 3000 turns a minute that a bearing lives at the pull it likes. */
 const BEARING_LIFE = 8700;
 
@@ -27,9 +33,22 @@ export function tension(run: CarRun): number {
   if (!lever.fitted) return 0;
   // Something else tied round the pulleys is as tight as whoever tied it could pull.
   if (!belt.fitted || belt.damage >= 1) return 0.75 * mend(run, slot, 'tension');
-  // With the bolts loose the alternator falls back by its own weight.
-  const stays = lever.adjust * line(held(run, arm), 0.1, 0.45);
+  // Finger tight is enough for it to stay where the bar has left it, as long as nothing turns. With no nut at all it falls back.
+  const stays = held(run, arm) > FALLS ? lever.adjust : 0;
   return Math.max(0, stays - STRETCH * belt.wear);
+}
+
+/** Turns of the lever the bolts can hold against a belt that pulls at it. */
+function holdsOut(run: CarRun): number {
+  const grips = line(held(run, run.spec.belt.arm), 0.1, 0.45);
+  return grips < 1 ? 1.1 * grips : Infinity;
+}
+
+/** Why a belt hangs: nobody holds the alternator, or somebody does, and the belt is too long for where it stands. Null if it doesn't hang. */
+export function hangs(run: CarRun): 'free' | 'long' | null {
+  if (!part(run, run.spec.belt.slot).fitted || tension(run) > HANGS) return null;
+  // Bolts that are done up hold it. Loose ones only where somebody has put it, and nobody puts it as far back as it falls.
+  return holdsOut(run) === Infinity || (held(run, run.spec.belt.arm) > FALLS && part(run, run.spec.belt.arm).adjust > LEFT) ? 'long' : 'free';
 }
 
 /** Newtons with which the belt presses itself into the pulleys. */
@@ -120,6 +139,9 @@ export const beltDrive: System = {
     if (live.mean.rpm < 100) return;
     const { slot, drives, arm } = spec.belt;
     const own = part(run, slot);
+    const lever = part(run, arm);
+    const out = holdsOut(run);
+    if (lever.adjust > out) lever.adjust = Math.max(out, toward(lever.adjust, 0, dt, 2));
     const hours = dt / 3600;
     const newtons = pull(run);
     const watts = rubs(run);

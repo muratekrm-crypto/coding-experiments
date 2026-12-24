@@ -31,7 +31,7 @@ people  hears job events ─▶ feel() ─▶ hands, word, mood ─▶ gossip �
 
 - `job.open { how }`: they come pushed, towed or on foot although the car would roll. `job.open { agreed: { slot, action, grade, price } }`: nobody shakes hands, the work can begin.
 - `job.rattle { job }`: what you left loose comes off in the next street, and they are due again today.
-- `job.away { car }`: somebody else has mended it, and nobody stands in your door about it any more.
+- `job.away { car, mended? }`: somebody else has mended it, and nobody stands in your door about it any more. With `mended` a lie they have found out, paid for and not yet talked to you about stays due.
 - `people` hears `day.gone`. Whoever sat on a stool for nothing or found the shutter down feels `waited`.
 
 A comeback is settled with `job.amends { job: job.back, how }`. `fix` makes the visit one you owe: work, then `job.hand`. `money` gives back what they paid, or for a bill that was only too high, what was too much. `sorry` is enough for those who wanted to hear it, once. `deny` and `charge` are possible. It also works before they know anything.

@@ -44,7 +44,13 @@ export class CarMachine {
     const own = this.bolt(bolt);
     // What has no thread left goes in the bin, and a new one comes out of the tin.
     if (own.stripped && to > 0 && own.turn < 0.1) this.#do({ type: 'bolt.fit', car: this.#id, by: 'you', bolt });
-    return Math.abs(own.turn - to) < 1e-3 || this.#do({ type: 'bolt.turn', car: this.#id, by: 'you', bolt, to });
+    // The rules stop where a bolt creaks, and again where it gives. A hand feels both by itself, and has pulled on.
+    while (Math.abs(this.bolt(bolt).turn - to) >= 1e-3) {
+      const before = this.bolt(bolt).turn;
+      if (!this.#do({ type: 'bolt.turn', car: this.#id, by: 'you', bolt, to })) return false;
+      if (this.bolt(bolt).turn === before) break;
+    }
+    return true;
   }
 
   off(slot: string): boolean {

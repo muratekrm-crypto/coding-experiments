@@ -4,11 +4,12 @@
  * pass a hundred degrees without boiling. Everything that goes wrong here goes wrong through that.
  */
 import { clamp, line, mix, toward } from '../../num.ts';
+import { roll } from '../../rng.ts';
 import { mend, within } from '../patch.ts';
-import { heatAt, thermostatOpen } from '../places.ts';
+import { heatAt, hotSpot, thermostatOpen } from '../places.ts';
 import { held, part, slotSpec } from '../run.ts';
 import type { CarRun } from '../run.ts';
-import type { SlotId } from '../types.ts';
+import type { PartState, SlotId } from '../types.ts';
 import { lateness } from './spark.ts';
 import { sound } from './system.ts';
 import type { System } from './system.ts';
@@ -20,18 +21,32 @@ const RADIATOR = 12_000;
 /** Share of the burning petrol's heat that goes into the iron: flat out, and how much more when hardly any burns. */
 const INTO_IRON = 0.22;
 const AT_IDLE = 0.36;
-/** Water boils first where the iron is hottest, beside the exhaust valves: so many times the average there. */
-const HOT_SPOT = 1.6;
 /** Longest stretch, in seconds, that is worked out in one go while it gets warmer or boils. */
 const STRIDE = 10;
 /** °C by which a bar of pressure lifts the boiling point. */
 const BAR = 22;
-/** °C at the hottest spot from which a head begins to warp. */
-const WARPS = 148;
-/** Share of a head gasket that each hour at a degree above that takes. */
-const COOKS = 0.26;
+/**
+ * °C at the hottest spot. Boiling water keeps the iron below all of these; without water it gets
+ * there, one after the other: it ticks and smells of hot paint, the engine labours, the head warps.
+ */
+const BAKES = 155;
+const LABOURS = 180;
+const WARPS = 200;
+/** °C it has to fall below one of them before that is over. */
+const CALMS = 15;
+/** Share of a head gasket that an hour takes at the last of them. It starts at the first, grows with the square, and has an end. */
+const COOKS = 5;
+const AT_MOST = 36;
+/** Share of the water below which none gets up to the heater any more. */
+const HEATER = 0.55;
+/** Litres a minute that nobody would call a drip, and litres after which it is told. */
+const STREAM = 0.3;
+const TOLD = 0.15;
 /** bar a new hose stands. */
 const HOSE = 2.2;
+/** Shares of what it stands from which it swells, so that anybody can see it, and from which it begins to weep. */
+const SWELLS = 0.7;
+const WEEPS = 0.85;
 /** mm² that dry up by themselves before anybody sees a drop. */
 const TIGHT = 0.004;
 
@@ -57,7 +72,7 @@ export function waterLeaks(run: CarRun): Leak[] {
     const hose = part(run, slot);
     // A clip that is only finger tight weeps, one that is off lets go.
     const loose = Math.max(0, 0.7 - held(run, slot));
-    add(slot, hose.fitted ? hole(hose.damage) + 30 * loose ** 3 : 300);
+    add(slot, hose.fitted ? hole(hose.damage) + 30 * loose ** 3 + 0.16 * line(strain(run, slot, hose), WEEPS, 1) : 300);
   }
   const radiator = part(run, cooling.radiator);
   add(cooling.radiator, radiator.fitted ? 0.5 * hole(radiator.damage) : 300);
@@ -69,9 +84,23 @@ export function waterLeaks(run: CarRun): Leak[] {
   return leaks;
 }
 
+/**
+ * How high water stands in an open neck before it goes over, as a share of all there is. Warm water
+ * wants more room, and a pump that turns pushes it up and out, the harder the faster it turns.
+ */
+export function brim(run: CarRun): number {
+  const moving = flow(run);
+  return 1 - 0.03 * line(run.car.heat.engine, 20, 95) - 0.05 * line(moving, 0, 0.3) - 0.25 * line(moving, 0.35, 1);
+}
+
 /** Litres a minute through a leak. Without pressure a slit nearly shuts, a burst hose doesn't. */
 export function runsOut(run: CarRun, { slot, area }: Leak): number {
   const weighs = 1e-6 + 0.02 * line(area, 1, 60);
+  const { cap } = run.spec.cooling;
+  if (slot === cap && !part(run, cap).fitted) {
+    const over = brim(run);
+    return 0.5 * area * Math.sqrt(run.live.water + weighs) * line(run.car.fluids.coolant.level, over, over + 0.04);
+  }
   // What sits high runs dry first, except that the pump lifts water up to it.
   const height = slotSpec(run, slot).spills?.to ?? 0;
   const there = Math.max(line(run.car.fluids.coolant.level, height - 0.08, height + 0.08), Math.min(1, 3 * flow(run)));
@@ -98,10 +127,16 @@ export function boilsAt(pressure: number): number {
 }
 
 /** bar a hose stands before it bursts. */
-export function hoseStands(run: CarRun, slot: SlotId): number {
-  const hose = part(run, slot);
+export function hoseStands(run: CarRun, slot: SlotId, hose = part(run, slot)): number {
   return HOSE * (1 - 0.75 * hose.wear) * (1 - 0.6 * hose.damage) + 1.2 * mend(run, slot, 'bind');
 }
+
+/** Pressure in a hose, as a share of what it stands. At 1 it bursts. */
+const strain = (run: CarRun, slot: SlotId, hose?: PartState): number => (run.live.water <= 0 ? 0 : run.live.water / hoseStands(run, slot, hose));
+
+/** How far a hose has swollen: 0 as it should be, 1 about to burst. Only while there is pressure in it. */
+export const swollen = (run: CarRun, slot: SlotId): number =>
+  (run.spec.cooling.hoses.includes(slot) && part(run, slot).fitted && part(run, slot).damage < 0.9 ? line(strain(run, slot), SWELLS, 1) : 0);
 
 /** m/s of air through the radiator. */
 function wind(run: CarRun): number {
@@ -169,7 +204,7 @@ function stretch(run: CarRun, dt: number): void {
 
   // Past the cap goes what it can't hold back, and steam where the iron is hotter than water can be.
   live.vents = 0.0045 * Math.max(0, wants - holds) * coolant.level;
-  const seethes = heat.engine + HOT_SPOT * heat.soak - boilsAt(live.water);
+  const seethes = hotSpot(run) - boilsAt(live.water);
   if (seethes > 0 && coolant.level > 0.02) {
     const steam = Math.min(0.5, 0.03 * seethes);
     live.vents += steam;
@@ -182,42 +217,102 @@ function stretch(run: CarRun, dt: number): void {
     live.boiling = false;
   }
   let lost = live.vents;
-  for (const leak of leaks) lost += runsOut(run, leak);
-  coolant.level = Math.max(0, coolant.level - ((lost / 60) * dt) / fluids.coolant.litres);
+  let most = STREAM;
+  let where: SlotId | null = null;
+  for (const leak of leaks) {
+    const runs = runsOut(run, leak);
+    lost += runs;
+    if (runs > most) [most, where] = [runs, leak.slot];
+  }
+  const was = coolant.level;
+  coolant.level = Math.max(0, was - ((lost / 60) * dt) / fluids.coolant.litres);
+  streams(run, where, (was - coolant.level) * fluids.coolant.litres * (most / Math.max(most, lost)));
   suffer(run, dt);
+}
+
+/** A stream of water is news, and so is every further litre of it. */
+function streams(run: CarRun, slot: SlotId | null, litres: number): void {
+  const { live } = run;
+  if (slot === null) {
+    live.stream = null;
+    return;
+  }
+  if (live.stream?.slot !== slot) live.stream = { slot, litres: 0, told: 0 };
+  const { stream } = live;
+  stream.litres += litres;
+  if (stream.litres < (stream.told === 0 ? TOLD : stream.told + 1)) return;
+  stream.told = stream.litres;
+  run.tell({ type: 'fluid.runs', slot, fluid: 'coolant', litres: stream.litres });
+}
+
+/** Share of its push an engine has left. What comes into a hot cylinder has swollen on the way, and there is less in it. */
+export const labours = (run: CarRun): number => 1 - 0.4 * line(hotSpot(run), LABOURS - 10, WARPS + 30);
+
+/** How far iron has got that no water cools. Each step is told once, and none is over before it has cooled a little. */
+function bakes(run: CarRun): void {
+  const { live, spec: { engine } } = run;
+  const hot = hotSpot(run);
+  if (live.bakes === 0 && hot < BAKES) return;
+  if (live.bakes < 1) {
+    live.bakes = 1;
+    run.tell({ type: 'engine.baked', slot: engine.head });
+  }
+  if (live.bakes < 2 && hot >= LABOURS) {
+    live.bakes = 2;
+    run.tell({ type: 'engine.laboured', slot: engine.head });
+  }
+  if (hot < BAKES - CALMS) live.bakes = 0;
+  else if (live.bakes === 2 && hot < LABOURS - CALMS) live.bakes = 1;
 }
 
 /** Hoses under pressure, and a head that gets too hot. */
 function suffer(run: CarRun, dt: number): void {
-  const { car, live, spec } = run;
+  const { spec } = run;
   const hours = dt / 3600;
   for (const slot of spec.cooling.hoses) {
     const hose = part(run, slot);
     if (!hose.fitted || hose.damage >= 1) continue;
-    const strain = live.water / hoseStands(run, slot);
-    if (strain >= 1) {
+    const share = strain(run, slot, hose);
+    if (share >= 1) {
       hose.damage = 1;
       run.tell({ type: 'hose.burst', slot });
     } else {
       // Rubber that is stretched nearly as far as it goes gets tired by the hour.
-      hose.wear = clamp(hose.wear + 0.01 * strain ** 8 * hours);
-      if (hose.damage > 0.05) hose.damage = Math.min(0.95, hose.damage + 0.5 * hose.damage * strain ** 4 * hours);
+      hose.wear = clamp(hose.wear + 0.01 * share ** 8 * hours);
+      if (hose.damage > 0.05) hose.damage = Math.min(0.95, hose.damage + 0.5 * hose.damage * share ** 4 * hours);
     }
   }
+  bakes(run);
   const gasket = part(run, spec.engine.headGasket);
-  // Boiling water keeps the iron below this. Without water nothing does, and nobody sees any steam.
-  const over = car.heat.engine + HOT_SPOT * car.heat.soak - WARPS;
+  const over = hotSpot(run) - BAKES;
   if (over <= 0 || gasket.damage >= 1) return;
   const whole = gasket.damage < 0.5;
-  gasket.damage = clamp(gasket.damage + COOKS * over * hours);
+  gasket.damage = clamp(gasket.damage + Math.min(AT_MOST, COOKS * (over / (WARPS - BAKES)) ** 2) * hours);
   if (!whole || gasket.damage < 0.5) return;
   gasket.adjust ||= 2;
   run.tell({ type: 'gasket.blown', slot: spec.engine.headGasket });
 }
 
-/** The hand of the gauge. That sits in the water: when there is none left it falls back, and people are relieved. */
-export function needle({ live, car }: CarRun): number {
-  return live.controls.key === 'off' ? 0 : line(car.heat.engine, 40, 125) * line(car.fluids.coolant.level, 0.05, 0.2);
+/**
+ * The hand of the gauge. What it shows is measured high up in the head: water that no longer goes round
+ * takes on the heat of the iron there, and the hand climbs. Once there is only steam it falls back, and
+ * people are relieved.
+ */
+export function needle({ live, car: { heat, fluids: { coolant } } }: CarRun): number {
+  if (live.controls.key === 'off') return 0;
+  return line(heat.engine + heat.soak * line(coolant.level, 0.6, 0.3), 40, 125) * line(coolant.level, 0.08, 0.3);
+}
+
+/** °C of what the heater blows. The first thing that runs dry is the way up to it. */
+export function heater(run: CarRun): number {
+  const { heat, fluids: { coolant } } = run.car;
+  return heat.ambient + 0.8 * Math.max(0, heat.engine - heat.ambient) * line(coolant.level, HEATER - 0.1, HEATER + 0.05) * Math.min(1, 5 * flow(run));
+}
+
+/** Iron ticks as it stretches, whenever it likes. Called at every step of a car that has got that hot. */
+export function ticksAway(run: CarRun, dt: number): void {
+  const { live } = run;
+  live.ticks = roll(live, 'dice') < (live.bakes + 0.5) * dt ? 1 : toward(live.ticks, 0, dt, 0.12);
 }
 
 export const cooling: System = {
@@ -251,6 +346,13 @@ export const cooling: System = {
     const { cooling: { cap, hoses } } = spec;
     const { node } = slotSpec(run, cap);
     out.needles.temp = needle(run);
+    out.heater = heater(run);
+    if (live.bakes > 0) {
+      sound(out, {
+        id: 'iron', kind: 'tick', at: slotSpec(run, spec.exhaust.gasket).node, sync: 'free', phase: 0, rate: live.bakes + 0.5, hz: live.bakes + 0.5,
+        loud: (0.25 + 0.3 * line(hotSpot(run), BAKES, LABOURS)) * (0.55 + 0.45 * live.ticks), bright: 0.9, rough: 0.05,
+      });
+    }
     for (const { slot, area } of waterLeaks(run)) {
       const jet = area * Math.sqrt(live.water) * line(car.fluids.coolant.level, 0.02, 0.2);
       const hot = line(heatAt(run, slotSpec(run, slot).around), 55, 95);

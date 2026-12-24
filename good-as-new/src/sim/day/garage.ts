@@ -135,12 +135,13 @@ export function goAcross(game: Here, car: CarId, why: Elsewhere): void {
 
 /**
  * Doktor Cengiz opens the bonnet, says "tss" and shows the owner what he has found. Then he changes it,
- * and prints it out. What they were going to say to you about the car they have said to him. What he
- * has told them about you they'll say to you.
+ * and prints it out. What they were going to say to you about the car they have said to him. What you
+ * have lied to them about, and what he has told them about you, they'll say to you. A stranger doesn't
+ * drive all that way for a bill.
  */
 export function mendAcross(game: Here, car: CarId): SlotId[] {
-  const { rival } = game.content.plan;
-  game.send({ type: 'job.away', car });
+  const { plan: { rival }, town } = game.content;
+  game.send({ type: 'job.away', car, mended: town.cars[car] !== undefined });
   game.send({ type: 'job.look', car, by: rival, via: 'mechanic' });
   const parts = putRight(game, car, rival);
   well(game, car);

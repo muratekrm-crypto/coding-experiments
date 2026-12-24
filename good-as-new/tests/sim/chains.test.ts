@@ -41,8 +41,8 @@ test('chain 1: belt too tight, pump bearing, belt thrown, boiled, head gasket', 
       assert.ok(boiled < blown, `seed ${seed}: the gasket went before it boiled`);
     }
   }
-  // Whoever happens to be in town when the belt goes gets away with a tow.
-  assert.ok(cooked * 2 >= SEEDS.length, `only ${cooked} of ${SEEDS.length} cooked the head gasket`);
+  // Whoever happens to be in town when the belt goes, or stops at the first steam, gets away with a tow.
+  assert.ok(cooked * 3 >= SEEDS.length, `only ${cooked} of ${SEEDS.length} cooked the head gasket`);
 });
 
 test('chain 1 stays away when the belt gives a finger\'s breadth', () => {

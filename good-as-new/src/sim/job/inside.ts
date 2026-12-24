@@ -55,7 +55,8 @@ export type JobCommand =
   /** What you left loose comes off before they are out of the street. They turn round. */
   | { type: 'job.rattle'; job: number }
   /** They have had it done elsewhere, and nobody will stand at your door about it. */
-  | { type: 'job.away'; car: CarId }
+  /** `mended`: somebody else has put it right, but it is still theirs, and so is your bill. */
+  | { type: 'job.away'; car: CarId; mended?: boolean }
   | { type: 'money.move'; amount: number; what: string };
 
 /** What a view may see of a handshake. */

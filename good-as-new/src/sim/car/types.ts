@@ -100,6 +100,8 @@ export interface KindSpec {
   bends?: boolean;
   /** Can only be cleaned or set lying on the cloth. */
   bench?: boolean;
+  /** Has faces that can be filed clean, and how worn they still are after that. */
+  files?: number;
   /** Has to come off before anything can be poured in under it. */
   lid?: boolean;
   /** Millimetres it can be rocked by hand once its bearing or joint has gone. */
@@ -153,6 +155,8 @@ export interface ShelfSpec {
   edge?: { to: RegionId | null; over: number };
   /** What turns in here. */
   turns?: SlotId;
+  /** There is a corner, under a seat or behind a pipe, where a hand can wedge something for a while. */
+  nook?: boolean;
 }
 
 export interface CylinderSpec {
@@ -347,6 +351,8 @@ export type Limit = 'heat' | 'pressure' | 'water' | 'petrol' | 'oil' | 'shaking'
 /** Something you can patch a car with. All ratings run from 0, useless, to 5, excellent. */
 export interface Material {
   name: string;
+  /** Minutes until it sits. */
+  takes: number;
   does: Record<Job, number>;
   stands: Record<Limit, number>;
   /** What it stands when something else ties it down, if that is more. */
@@ -525,6 +531,8 @@ export interface PartState {
   damage: number;
   /** What sits on it or in it: soot, fur, scale. */
   dirt: number;
+  /** How far soot has been baked on, 0 to 1. A rag doesn't take that off, only a brush. */
+  baked?: number;
   /** How it is set, in the unit its kind names. */
   adjust: number;
   /** Off, it lies on the cloth and still knows its slot. */
@@ -585,6 +593,8 @@ export interface Stranger {
   goes: [number, number, number];
   /** How loud it struck something last, fading. */
   knock: number;
+  /** Hours of road until it works its way out of the corner it has been pushed into. */
+  tucked?: number;
 }
 
 export interface LogLine {
@@ -664,6 +674,8 @@ export interface CylinderState {
   soaked: number;
   /** Has given up for good, or so it seems. Somebody has been told. */
   dead: boolean;
+  /** Seconds in which it has been the other way round. Below zero as long as it hasn't run since the engine was started. */
+  gone: number;
 }
 
 export interface Mean {
@@ -789,7 +801,13 @@ export interface LiveState {
   /** What the engine does, over about a second. Everything slow lives from this. */
   mean: Mean;
   /** What still hangs in the air. */
-  smell: { rubber: number; petrol: number; sweet: number; oil: number; exhaust: number };
+  smell: { rubber: number; petrol: number; sweet: number; oil: number; exhaust: number; paint: number };
+  /** What iron does that no water cools any more: 1 it ticks and smells of hot paint, 2 the engine labours. */
+  bakes: 0 | 1 | 2;
+  /** How loud its last tick still is. */
+  ticks: number;
+  /** Water that is running out in a stream somebody would see, and how much of it has been told. */
+  stream: { slot: SlotId; litres: number; told: number } | null;
   /** Seconds since things that change slowly were last looked at. */
   due: number;
   /** Kilometres at which general wear was last added up. */

@@ -11,12 +11,12 @@ import type { Signals } from '../signals.ts';
 import { flat } from '../still.ts';
 import { air, fuel, mileage, wetness } from './dirt.ts';
 import { belt, beltDrive, beltMean } from './belt.ts';
-import { cooling } from './cooling.ts';
+import { cooling, ticksAway } from './cooling.ts';
 import { engine, idle, settle, turn } from './crank.ts';
 import { electric, electrics } from './electric.ts';
 import { exhaust, goesOff } from './exhaust.ts';
 import { loose, looseStep, settleDown } from './loose.ts';
-import { oil, oilPressure } from './oil.ts';
+import { oil, oilPressure, seized } from './oil.ts';
 import { rideStep, springs } from './ride.ts';
 import { crankLoad, gearFor, road, roadStep } from './road.ts';
 import { ignition } from './spark.ts';
@@ -46,6 +46,7 @@ export function step(run: CarRun, dt: number): void {
   looseStep(run, dt);
   goesOff(run, dt);
   live.oil = toward(live.oil, oilPressure(run), dt, 0.35);
+  if (live.bakes > 0) ticksAway(run, dt);
   if (live.soap !== null && (live.soap.left -= dt) <= 0) live.soap = null;
   live.due += dt;
   if (live.due < OFTEN) return;
@@ -59,6 +60,7 @@ export function step(run: CarRun, dt: number): void {
  */
 export function cruise(run: CarRun, dt: number, speed: number, slope: number, revs: number): { speed: number; runs: boolean } {
   const { live } = run;
+  if (seized(run)) return { speed: 0, runs: false };
   live.world.slope = slope;
   // Whoever sits inside pushes the choke in as it warms up.
   if (live.wheel.wish !== 'nothing') live.controls.choke = chokeFor(run.car.heat.engine);
@@ -144,6 +146,7 @@ export function signals(run: CarRun): Signals {
     smoke: { white: 0, blue: 0, black: 0, steam: [] },
     shake: { amp: shaking(run), uneven: live.running ? live.mean.uneven : 0 },
     needles: { temp: 0, charge: 0, oil: 0, fuel: 0, speed: 0 },
+    heater: 0,
     lamps: { charge: 0, oil: 0, hand: 0, head: 0 },
     slotTemp: (slot) => tempOf(run, slot),
     slotWet: (slot) => wetAt(run, slot),
@@ -153,7 +156,7 @@ export function signals(run: CarRun): Signals {
     ride: { bump: { front: 0, rear: 0 }, sway: 0, surge: 0, roll: 0, pitch: 0, lift: { front: 0, rear: 0 } },
     road: null,
     sparks: [],
-    smells: { rubber: 0, petrol: 0, sweet: 0, oil: 0, exhaust: 0 },
+    smells: { rubber: 0, petrol: 0, sweet: 0, oil: 0, exhaust: 0, paint: 0 },
   };
   for (const system of SYSTEMS) system.show?.(run, out);
   return out;

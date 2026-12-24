@@ -7,10 +7,12 @@
 import { clamp } from '../../num.ts';
 import { comeIn } from '../../drive/trip.ts';
 import { drive } from '../driver.ts';
-import { signals, step, stop, wait } from '../machine/index.ts';
+import { signals, step, stop } from '../machine/index.ts';
 import { fork } from '../run.ts';
 import type { CarRun } from '../run.ts';
 import type { Signals } from '../signals.ts';
+import { Beside } from './stops.ts';
+import type { Stopped } from './stops.ts';
 import type { Cranking, Heard } from './types.ts';
 
 const DT = 1 / 120;
@@ -47,17 +49,18 @@ export function hold(run: CarRun, rpm: number, seconds: number): void {
   live(run, seconds);
 }
 
-/** Hot enough for the thermostat, or as hot as it gets in half an hour. Returns the minutes it took to get there. */
-export function warmUp(run: CarRun): number {
+/**
+ * Hot enough for the thermostat, or as hot as it gets in half an hour, unless there is a reason to stop
+ * before that. Returns the minutes it took to get there.
+ */
+export function warmUp(run: CarRun, on = false): { minutes: number; stopped: Stopped | null } {
+  const beside = new Beside(run, on ? 'on' : 'fresh');
   let minutes = 0;
-  while (run.live.running && run.car.heat.engine < 81 && minutes < 30) {
-    wait(run, 60);
-    minutes++;
-  }
+  while (run.car.heat.engine < 81 && minutes < 30 && beside.wait(60)) minutes++;
   // Until the top hose has had its share as well.
-  if (run.live.running) wait(run, 180);
-  live(run, 2);
-  return minutes;
+  beside.wait(180);
+  if (beside.stopped === null) live(run, 2);
+  return { minutes, stopped: beside.stopped };
 }
 
 /** Listens for a while instead of for an instant, because nobody hears a thousandth of a second. */

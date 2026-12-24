@@ -55,6 +55,8 @@ export interface Signals {
   shake: { amp: number; uneven: number };
   /** Hands of the dials, 0 to 1. */
   needles: { temp: number; charge: number; oil: number; fuel: number; speed: number };
+  /** °C of the air out of the heater. */
+  heater: number;
   /** 0 dark, 1 bright. */
   lamps: { charge: number; oil: number; hand: number; head: number };
   slotTemp(slot: SlotId): number;
@@ -112,5 +114,5 @@ export interface Signals {
   /** Ignition jumping where it shouldn't: visible in the dark. */
   sparks: { slot: SlotId; amount: number }[];
   /** What hangs in the air. */
-  smells: { rubber: number; petrol: number; sweet: number; oil: number; exhaust: number };
+  smells: { rubber: number; petrol: number; sweet: number; oil: number; exhaust: number; paint: number };
 }

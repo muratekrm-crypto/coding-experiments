@@ -12,9 +12,11 @@ import { build } from './build.ts';
 import type { NewCar } from './build.ts';
 import { drive } from './driver.ts';
 import { ask, comeIn, setOut } from '../drive/trip.ts';
-import { step, wait } from './machine/index.ts';
+import { step, stop, wait } from './machine/index.ts';
 import { afterTest, observe } from './observe/index.ts';
-import type { Observation, Test } from './observe/index.ts';
+import type { Observation, Stop, Test } from './observe/index.ts';
+import { Beside } from './observe/stops.ts';
+import { clamp } from '../num.ts';
 import { runFor, slotSpec } from './run.ts';
 import type { CarRun, Incident } from './run.ts';
 import type {
@@ -77,7 +79,9 @@ export type CarEvent =
   | On<Incident>
   | On<{ type: 'car.arrived' | 'car.left' }>
   | On<{ type: 'car.aged'; troubles: Trouble[] }>
-  | On<{ type: 'car.observed'; seen: Observation }>;
+  | On<{ type: 'car.observed'; seen: Observation }>
+  /** An engine nobody was watching has been turned off, because of this, so many minutes after it was left alone. */
+  | On<{ type: 'car.stopped'; why: Stop; after: number }>;
 
 export interface CarShape {
   state: CarsState & ClockState;
@@ -206,20 +210,52 @@ function wish(run: CarRun, what: AtTheWheel['wish'], aim: number): Outcome[] {
 }
 
 /** Minutes of work. One way of testing takes a glance, another a night. */
-function takes({ content: { minutes } }: Here, act: Act): number | undefined {
-  return (act.type === 'car.test' ? minutes[`car.test.${act.test.kind}`] : undefined) ?? minutes[act.type];
+function takes({ content: { minutes, materials } }: Here, act: Act): number | undefined {
+  const usual = (act.type === 'car.test' ? minutes[`car.test.${act.test.kind}`] : act.type === 'patch.put' ? materials[act.material]?.takes : undefined) ?? minutes[act.type];
+  // A quick wipe is quicker.
+  return usual !== undefined && 'care' in act ? usual * (0.5 + 0.5 * clamp(act.care ?? 1)) : usual;
+}
+
+/** Minutes a test took: less than it might have, if there was something nobody would sit through. */
+function took(seen: Observation, cost: number | undefined): number | undefined {
+  if (seen.test === 'wait') return seen.minutes;
+  if (!('stopped' in seen) || seen.stopped === null || cost === undefined) return cost;
+  return Math.min(cost, Math.max(0.5, seen.stopped.after));
+}
+
+/** Minutes for which anybody leaves an engine alone while they do something else. */
+const ALONE = 5;
+/** Cars somebody stands beside while the clock moves on. What they have seen of it is what the test says. */
+const watched = new WeakSet<CarState>();
+
+/** Time passes for a car. An engine that is left alone for long is turned off by whoever walks past when it shows something new that nobody would sit through. */
+function lives(game: Here, id: CarId, minutes: number): void {
+  const run = runOf(game, id);
+  if (!run.live.running || minutes <= ALONE || watched.has(run.car)) return wait(run, minutes * 60);
+  const beside = new Beside(run, 'seen');
+  beside.wait(minutes * 60);
+  const { stopped } = beside;
+  if (stopped !== null && stopped.by !== 'died') {
+    stop(run);
+    write(game, run.car, { by: 'car', act: 'car.stopped', with: stopped.by });
+    game.emit({ type: 'car.stopped', why: stopped.by, after: stopped.after, car: id });
+  }
+  wait(run, minutes * 60 - beside.seconds);
 }
 
 /** Every act goes the same way: do it, tell everybody, write it down. */
 function doIt(game: Here, command: Act & { car: CarId; by: Who }): void {
   const run = atHand(game, command.car);
   const { car: id, by } = command;
-  const cost = takes(game, command);
+  let cost = takes(game, command);
   if (command.type === 'car.test') {
     const seen = observe(run, command.test);
     write(game, run.car, { by, act: command.type, ...gist(command) });
     afterTest(run, command.test);
+    cost = took(seen, cost);
+    watched.add(run.car);
     game.emit({ type: 'car.observed', seen, car: id, by, ...(cost === undefined ? {} : { minutes: cost }) });
+    watched.delete(run.car);
     return;
   }
   const outcomes = perform(game, run, command, by);
@@ -315,7 +351,7 @@ export const cars: Module<CarShape, CarsState> = {
       if (ahead > passed) live.ahead = ahead - passed;
       else {
         delete live.ahead;
-        if (passed > ahead) wait(runOf(game, id), (passed - ahead) * 60);
+        if (passed > ahead) lives(game, id, passed - ahead);
       }
     }
   },

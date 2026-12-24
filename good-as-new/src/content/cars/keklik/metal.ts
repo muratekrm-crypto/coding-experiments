@@ -100,7 +100,7 @@ export const regions: CarSpec['regions'] = {
   carb: { where: 'round the carburettor', below: 'left' },
   left: {
     where: 'down the left side of the engine', below: 'sump',
-    shelf: { node: 'block', wide: 0.12, long: 0.5, shakes: 1.5, soft: 0.1, edge: { to: 'belt', over: 1.1 } },
+    shelf: { node: 'block', wide: 0.12, long: 0.5, shakes: 1.5, soft: 0.1, edge: { to: 'belt', over: 1.1 }, nook: true },
   },
   manifold: { where: 'on the exhaust side of the engine', below: 'sump' },
   block: { where: 'down the engine block', below: 'sump' },
@@ -123,7 +123,7 @@ export const regions: CarSpec['regions'] = {
   hub_fr: { where: 'inside the front right wheel', below: null },
   hub_rl: { where: 'inside the rear left wheel', below: null },
   hub_rr: { where: 'inside the rear right wheel', below: null },
-  cabin: { where: 'in the cabin', below: null, shelf: { node: 'floor', wide: 1.1, long: 0.6, shakes: 1, soft: 0.9 } },
+  cabin: { where: 'in the cabin', below: null, shelf: { node: 'floor', wide: 1.1, long: 0.6, shakes: 1, soft: 0.9, nook: true } },
   boot: { where: 'in the boot', below: null, shelf: { node: 'boot', wide: 1.1, long: 0.7, shakes: 1, soft: 0.5 } },
   body: { where: 'on the bodywork', below: null },
 };

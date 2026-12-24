@@ -214,10 +214,27 @@ export function rattle(game: Here, { job: id }: { job: number }): void {
   if (visit !== undefined) visit.day = game.state.clock.day;
 }
 
-/** Whatever they had to say to you, they have said it to somebody else. */
-export function away({ state: { desk } }: Here, { car }: { car: string }): void {
+/** What they have paid for and never got. A car that runs again doesn't make that good. */
+const BILLED: readonly Gap[] = ['patch', 'unchanged', 'used', 'needless', 'invented'];
+
+/**
+ * Whatever they had to say to you about the car, they have said it to somebody else. What it cost is
+ * still between the two of you: whoever has found out a lie and hasn't stood here about it comes for that,
+ * in a car that runs, and no longer talks about how it broke down.
+ */
+export function away(game: Here, { car, mended = false }: { car: string; mended?: boolean }): void {
+  const { desk, jobs } = game.state;
+  const dues = desk.due.filter((one) => one.car === car);
   desk.due = desk.due.filter((one) => one.car !== car);
   delete desk.roads[car];
+  if (!mended) return;
+  for (const { job: id } of dues) {
+    const job = jobOf(game, id);
+    const lies = job.truth.filter(({ what, known }) => BILLED.includes(what) && known.includes(job.who));
+    const sentAway = jobs.some(({ back, outcome }) => back === id && outcome === 'left');
+    if (job.outcome !== 'found out' || job.paid === 0 || lies.length === 0 || sentAway || who(game, job.who).poker) continue;
+    comeAbout(game, job, lies, 0);
+  }
 }
 
 const before = (game: Here, old: Job, slot: SlotId | null, how: How) => ({

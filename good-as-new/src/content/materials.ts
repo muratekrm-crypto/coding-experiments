@@ -8,6 +8,7 @@ import type { Material } from '../sim/car/types.ts';
 export const materials: Record<string, Material> = {
   tape: {
     name: 'insulating tape',
+    takes: 3,
     does: { seal: 2, bind: 3, tension: 1, conduct: 0, insulate: 4, fill: 1, hush: 1 },
     stands: { heat: 1, pressure: 1, water: 1, petrol: 1, oil: 1, shaking: 3 },
     fussy: 0.8,
@@ -20,6 +21,7 @@ export const materials: Record<string, Material> = {
   },
   tube: {
     name: 'inner tube',
+    takes: 8,
     does: { seal: 4, bind: 3, tension: 2, conduct: 0, insulate: 3, fill: 3, hush: 3 },
     stands: { heat: 2, pressure: 1, water: 5, petrol: 1, oil: 1, shaking: 4 },
     // Rubber stretched over a hole balloons, unless something holds it down.
@@ -34,6 +36,7 @@ export const materials: Record<string, Material> = {
   },
   wire: {
     name: 'wire',
+    takes: 4,
     does: { seal: 0, bind: 4, tension: 4, conduct: 3, insulate: 0, fill: 1, hush: 0 },
     stands: { heat: 5, pressure: 5, water: 4, petrol: 5, oil: 5, shaking: 2 },
     fussy: 0.1,
@@ -46,6 +49,7 @@ export const materials: Record<string, Material> = {
   },
   tie: {
     name: 'cable tie',
+    takes: 1,
     does: { seal: 0, bind: 4, tension: 2, conduct: 0, insulate: 1, fill: 0, hush: 1 },
     stands: { heat: 1, pressure: 5, water: 5, petrol: 3, oil: 4, shaking: 4 },
     fussy: 0,
@@ -58,6 +62,7 @@ export const materials: Record<string, Material> = {
   },
   tights: {
     name: 'tights',
+    takes: 2,
     does: { seal: 0, bind: 2, tension: 3, conduct: 0, insulate: 0, fill: 1, hush: 1 },
     stands: { heat: 2, pressure: 5, water: 3, petrol: 4, oil: 2, shaking: 3 },
     fussy: 0,
@@ -70,6 +75,7 @@ export const materials: Record<string, Material> = {
   },
   rope: {
     name: 'rope',
+    takes: 4,
     does: { seal: 0, bind: 3, tension: 3, conduct: 0, insulate: 0, fill: 1, hush: 2 },
     stands: { heat: 1, pressure: 5, water: 2, petrol: 4, oil: 3, shaking: 3 },
     fussy: 0,
@@ -82,6 +88,7 @@ export const materials: Record<string, Material> = {
   },
   soap: {
     name: 'soap',
+    takes: 1,
     does: { seal: 3, bind: 0, tension: 0, conduct: 0, insulate: 0, fill: 2, hush: 4 },
     stands: { heat: 1, pressure: 1, water: 0, petrol: 5, oil: 3, shaking: 2 },
     fussy: 0.2,
@@ -94,6 +101,7 @@ export const materials: Record<string, Material> = {
   },
   gum: {
     name: 'chewing gum',
+    takes: 1,
     does: { seal: 3, bind: 1, tension: 0, conduct: 0, insulate: 1, fill: 2, hush: 1 },
     stands: { heat: 0, pressure: 1, water: 4, petrol: 0, oil: 2, shaking: 3 },
     fussy: 0.6,
@@ -106,6 +114,7 @@ export const materials: Record<string, Material> = {
   },
   tin: {
     name: 'tin can and clips',
+    takes: 10,
     does: { seal: 3, bind: 3, tension: 1, conduct: 4, insulate: 0, fill: 1, hush: 0 },
     stands: { heat: 5, pressure: 1, water: 3, petrol: 5, oil: 5, shaking: 2 },
     fussy: 0.1,
@@ -118,6 +127,7 @@ export const materials: Record<string, Material> = {
   },
   card: {
     name: 'cardboard',
+    takes: 3,
     does: { seal: 2, bind: 0, tension: 0, conduct: 0, insulate: 2, fill: 3, hush: 2 },
     stands: { heat: 2, pressure: 1, water: 1, petrol: 1, oil: 2, shaking: 3 },
     fussy: 0.3,
@@ -130,6 +140,7 @@ export const materials: Record<string, Material> = {
   },
   foil: {
     name: 'kitchen foil',
+    takes: 2,
     does: { seal: 1, bind: 1, tension: 0, conduct: 5, insulate: 0, fill: 1, hush: 0 },
     stands: { heat: 4, pressure: 0, water: 4, petrol: 5, oil: 5, shaking: 1 },
     fussy: 0.1,
@@ -142,6 +153,7 @@ export const materials: Record<string, Material> = {
   },
   egg: {
     name: 'an egg',
+    takes: 2,
     does: { seal: 3, bind: 0, tension: 0, conduct: 0, insulate: 0, fill: 1, hush: 0 },
     stands: { heat: 3, pressure: 2, water: 5, petrol: 5, oil: 5, shaking: 4 },
     inside: true,
@@ -155,6 +167,7 @@ export const materials: Record<string, Material> = {
   },
   putty: {
     name: 'two-part putty',
+    takes: 8,
     does: { seal: 4, bind: 3, tension: 1, conduct: 0, insulate: 2, fill: 4, hush: 2 },
     stands: { heat: 3, pressure: 3, water: 4, petrol: 3, oil: 3, shaking: 3 },
     fussy: 0.9,
@@ -169,6 +182,7 @@ export const materials: Record<string, Material> = {
   },
   honey: {
     name: 'Engine Molasses',
+    takes: 2,
     does: { seal: 1, bind: 0, tension: 0, conduct: 0, insulate: 0, fill: 1, hush: 5 },
     stands: { heat: 2, pressure: 1, water: 0, petrol: 1, oil: 5, shaking: 5 },
     fussy: 0,

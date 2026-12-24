@@ -8,6 +8,7 @@ import { mend } from '../patch.ts';
 import { grip, part, slotSpec } from '../run.ts';
 import type { CarRun, Cylinder } from '../run.ts';
 import { sound } from './system.ts';
+import { drinks } from './breath.ts';
 import type { System } from './system.ts';
 
 /** °C between which cast iron closes most of the gaps it has. */
@@ -106,6 +107,8 @@ export const exhaust: System = {
     const wetRaw = clamp((mean.raw + 0.5 * mean.drips) / 9000) * line(car.heat.exhaust, 260, 90);
     out.smoke.white = clamp(0.7 * damp + 0.7 * wetRaw) * breath;
     out.smoke.black = clamp(line(mean.mixture, 1.25, 2.1) + 0.25 * line(mean.raw, 3000, 14_000) * line(car.heat.exhaust, 150, 300)) * breath;
-    out.smoke.blue = clamp(line(part(run, spec.engine.block).wear, 0.75, 1)) * breath;
+    // Oil past a guide is sucked in, so it comes when the throttle is shut and is gone uphill.
+    const drunk = run.cylinders.reduce((most, one) => Math.max(most, drinks(one)), 0) * line(live.manifold, 0.75, 0.4);
+    out.smoke.blue = Math.max(line(part(run, spec.engine.block).wear, 0.75, 1), 0.6 * drunk) * breath;
   },
 };

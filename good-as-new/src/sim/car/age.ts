@@ -14,8 +14,13 @@ import { held, part, runFor } from './run.ts';
 import type { CarRun, Incident } from './run.ts';
 import type { CarContent, CarState, Driver, Fluid, Leg, Weather } from './types.ts';
 
+/** What a machine does to warn whoever stands beside it, or to say that it has thought better of it. Nobody tells that as a story. */
+type Sign = 'engine.baked' | 'engine.laboured' | 'cylinder.back' | 'fluid.runs';
+const SIGNS: readonly Incident['type'][] = ['engine.baked', 'engine.laboured', 'cylinder.back', 'fluid.runs'] satisfies Sign[];
+const isMishap = (what: Incident): what is Exclude<Incident, { type: Sign }> => !SIGNS.includes(what.type);
+
 export type Mishap =
-  | Incident
+  | Exclude<Incident, { type: Sign }>
   /** The key was turned and nothing came of it. `cranks`: the starter at least turned. */
   | { type: 'start.failed'; cranks: boolean }
   /** What the owner has poured in, in litres. */
@@ -89,7 +94,9 @@ export function ageCar(
 ): Trouble[] {
   const diary = new Diary();
   // Whatever the machine reports goes into the diary, with the day and the kilometre.
-  const run = runFor(car, kit, (incident) => diary.note(incident));
+  const run = runFor(car, kit, (incident) => {
+    if (isMishap(incident)) diary.note(incident);
+  });
   const { heat, live } = car;
   let stranded = false;
   stop(run);

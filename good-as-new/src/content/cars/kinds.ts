@@ -41,7 +41,7 @@ export const kinds: Record<string, KindSpec> = {
   },
   dist_cap: { name: 'distributor cap', shows: { damage: 'cracked', dirt: 'corroded' }, life: 60_000 },
   rotor: { name: 'rotor arm', shows: { wear: 'burnt', damage: 'cracked' }, life: 50_000 },
-  points: { name: 'contact points', shows: { wear: 'burnt', dirt: 'greasy' }, life: 18_000, adjust: mm(0.4, 1) },
+  points: { name: 'contact points', shows: { wear: 'burnt', dirt: 'greasy' }, life: 18_000, adjust: mm(0.4, 1), files: 0.5 },
   coil: { name: 'ignition coil', shows: { dirt: 'greasy' }, life: 160_000 },
   lead: { name: 'plug lead', shows: { wear: 'perished' }, life: 70_000, bends: true },
   plug: {
@@ -65,7 +65,8 @@ export const kinds: Record<string, KindSpec> = {
   tank: { name: 'fuel tank', shows: { damage: 'holed', dirt: 'rusty' }, life: 400_000 },
 
   // Engine
-  block: { name: 'engine block', shows: { damage: 'cracked' }, life: 260_000 },
+  // Its bearings are deep inside: nobody sees them, everybody hears them.
+  block: { name: 'engine block', shows: {}, life: 260_000 },
   head: { name: 'cylinder head', shows: { damage: 'cracked' }, life: 300_000 },
   cover: { name: 'cover', shows: { damage: 'bent' }, life: 900_000 },
   gasket: {

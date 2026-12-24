@@ -7,7 +7,11 @@ import { FAULTS, patch, properly, putRight, snug } from '../people/shop.ts';
 import type { Fault } from '../people/shop.ts';
 
 /** A fault, and how somebody sees that it is one. Without `wrong` it is one if there is a reason to touch the part. */
-interface Known extends Fault { wrong?: (run: CarRun, slot: SlotId) => boolean }
+interface Known extends Fault {
+  wrong?: (run: CarRun, slot: SlotId) => boolean;
+  /** What shows it where the lamp doesn't. */
+  feel?: 'play' | 'twist';
+}
 
 const isWet = ({ dead, soaked }: CarRun['cylinders'][number]['now']): boolean => dead || soaked > 0.4;
 const wettest = ({ cylinders }: CarRun): SlotId => cylinders.reduce((a, b) => (b.now.soaked > a.now.soaked ? b : a)).spec.plug;
@@ -17,6 +21,10 @@ const torn = (slots: readonly SlotId[]) => (game: Game): SlotId => {
 };
 const HANGERS = ['hanger_1', 'hanger_2', 'hanger_3'];
 const TRIMS = ['trim_fl', 'trim_fr', 'trim_rl', 'trim_rr'];
+/** The inlet valve whose guide is worn most. */
+const wornGuide = ({ spec, car }: CarRun): SlotId =>
+  spec.engine.cylinders.map(({ inletValve }) => inletValve).reduce((a, b) => (car.parts[b]!.wear > car.parts[a]!.wear ? b : a));
+const isSooty = ({ car }: CarRun, slot: SlotId): boolean => car.parts[slot]!.dirt > 0.35;
 
 /** From the dearest to have mended to what is done in passing. */
 const ALL: Record<CauseId, Known> = {
@@ -25,7 +33,7 @@ const ALL: Record<CauseId, Known> = {
   // A slack belt hangs on the alternator, and there is nothing wrong with that.
   alt_bearing: { ...FAULTS['alt_bearing']!, wrong: ({ car }, slot) => car.parts[slot]!.damage > 0.12 || car.parts[slot]!.patch !== null },
   pump_bearing: {
-    slot: () => 'water_pump', action: 'replace', look: true, botch: patch('honey', 'gap'),
+    slot: () => 'water_pump', action: 'replace', look: false, feel: 'play', botch: patch('honey', 'gap'),
     mend(game) { renew(game, 'water_pump'); fill(game, 'coolant'); tighten(game, 11); },
   },
   manifold_leak: FAULTS['manifold_leak']!,
@@ -34,7 +42,7 @@ const ALL: Record<CauseId, Known> = {
   belt_slack: FAULTS['belt_slack']!,
   /** Turns and turns and won't catch, or has no strength. Whoever takes the cap off sees burnt faces, or hardly a gap. */
   points_worn: {
-    slot: () => 'points', action: 'replace', look: true,
+    slot: () => 'points', action: 'replace', look: false,
     wrong: ({ car }, slot) => car.parts[slot]!.wear > 0.55 || car.parts[slot]!.adjust < 0.33 || car.parts[slot]!.damage > 0.12,
     mend(game, slot) {
       const back = takeOff(game, slot);
@@ -45,7 +53,7 @@ const ALL: Record<CauseId, Known> = {
   },
   lead_cracked: FAULTS['lead_cracked']!,
   vacuum_leak: { slot: () => 'vac_pipe', action: 'replace', look: true, botch: patch('tape', 'tube'), mend: (game, slot) => renew(game, slot) },
-  tappet_loose: FAULTS['tappet_loose']!,
+  tappet_loose: { ...FAULTS['tappet_loose']!, feel: 'twist' },
   hanger_broken: {
     slot: torn(HANGERS), action: 'replace', look: true, botch: patch('tights', 'link'),
     wrong: ({ car }, slot) => car.parts[slot]!.damage > 0.3 || car.parts[slot]!.patch !== null,
@@ -65,7 +73,28 @@ const ALL: Record<CauseId, Known> = {
       FAULTS['clamp_dirty']!.mend(game, slot);
     },
   },
-  plug_fouled: FAULTS['plug_fouled']!,
+  /** One stumbles, and whoever has the brush in his hand looks at the other three. */
+  plug_fouled: {
+    ...FAULTS['plug_fouled']!,
+    mend(game) {
+      const run = runFor(game.state.cars['car']!, game.content);
+      for (const { plug } of run.spec.engine.cylinders) if (isSooty(run, plug)) FAULTS['plug_fouled']!.mend(game, plug);
+    },
+  },
+  /**
+   * Why a plug is sooty, in half of all cases: a choke that has rusted fast, or a guide that lets oil past
+   * its valve. Whoever only brushes the plug has the car back within weeks. Most of the street hasn't got
+   * the price of a valve with them, so the brush is what goes on the bill.
+   */
+  choke_rusty: {
+    slot: () => 'choke_cable', action: 'clean', look: true, botch: () => {}, wrong: ({ car }, slot) => car.parts[slot]!.dirt > 0.6,
+    mend: (game, slot) => properly(game, { type: 'part.clean', slot, care: 1 }),
+  },
+  guide_worn: {
+    slot: (game) => wornGuide(runFor(game.state.cars['car']!, game.content)), action: 'replace', look: false, botch: () => {},
+    wrong: ({ car }, slot) => car.parts[slot]!.wear > 0.6,
+    mend(game, slot) { renew(game, slot); fill(game, 'coolant'); },
+  },
   /** Whatever killed its spark, by now it swims in petrol. */
   plug_wet: {
     slot: (game) => wettest(runFor(game.state.cars['car']!, game.content)), action: 'clean', look: false, botch: () => {},
@@ -88,6 +117,8 @@ export interface Found {
   /** And then it lies about here. */
   where?: RegionId;
   action: Action;
+  /** What there is to show for it. Null if nobody would see anything before it is in your hand. */
+  shows: 'look' | 'play' | 'twist' | null;
   mend(): void;
   botch(): void;
 }
@@ -108,7 +139,9 @@ export function lookOver(hands: Game): Found[] {
   };
   const parts = Object.entries(ALL).flatMap(([id, fault]): Found[] => {
     const slot = fault.slot(hands);
-    return isWrong(fault, slot) ? [{ id, slot, action: fault.action, mend: () => fault.mend(hands, slot), botch: () => fault.botch(hands, slot) }] : [];
+    if (!isWrong(fault, slot)) return [];
+    const shows = fault.look ? 'look' : fault.feel ?? null;
+    return [{ id, slot, action: fault.action, shows, mend: () => fault.mend(hands, slot), botch: () => fault.botch(hands, slot) }];
   });
   // Whatever has to come off anyway is done up afterwards.
   const loose = Object.entries(run.spec.bolts).filter(([id, { slot, holds }]) => {
@@ -118,11 +151,11 @@ export function lookOver(hands: Game): Found[] {
   // A forgotten nut rattles like something dear, and costs nothing.
   const nuts = [...new Set(loose.map(([, { slot }]) => slot))].map((slot): Found => {
     const tighter = () => snug(hands, slot);
-    return { id: 'nut_loose', slot, action: 'adjust', mend: tighter, botch: tighter };
+    return { id: 'nut_loose', slot, action: 'adjust', shows: 'twist', mend: tighter, botch: tighter };
   });
   const things = car.strangers.map(({ what, where }): Found => {
     const out = () => work(hands, { type: 'tool.take', what, where });
-    return { id: what, slot: null, where, action: 'nothing', mend: out, botch: out };
+    return { id: what, slot: null, where, action: 'nothing', shows: null, mend: out, botch: out };
   });
   return [...parts, ...nuts, ...things];
 }

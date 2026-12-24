@@ -3,11 +3,12 @@
  * fuller the cylinder is, and the lead holds so many before it lets the spark out on the way. Who
  * wins is decided at every single firing.
  */
-import { clamp, line } from '../../num.ts';
+import { clamp, line, toward } from '../../num.ts';
 import { mend } from '../patch.ts';
-import { wetAt } from '../places.ts';
+import { hotSpot, wetAt } from '../places.ts';
 import { part } from '../run.ts';
 import type { CarRun, Cylinder } from '../run.ts';
+import { drinks } from './breath.ts';
 import { sound } from './system.ts';
 import type { System } from './system.ts';
 
@@ -46,8 +47,23 @@ function passes(run: CarRun): number {
   return burnt === 0 ? 1 : 1 - Math.min(0.93, 4 * burnt * line(run.live.volts, 12.4, 11));
 }
 
+/** What oil past a guide leaves on a plug in an hour, and how many times as much while the engine is cold. */
+const OILS = 0.13;
+const COLD = 8;
+
+/**
+ * Soot this thick bakes on, in about so many hours. A plug under such a crust never gets hot enough to
+ * burn itself clean, and gathers more by itself, this much in an hour.
+ */
+const BAKES = 0.8;
+const BAKED = 10;
+const GATHERS = 0.03;
+
 /** Degrees by which points that hardly open open late. */
 const LAZY = 26;
+/** How wet damp makes a plug hole that stands open, against petrol that floods it, and in how many hours. */
+const DAMP = 1.6;
+const OPEN = 6;
 
 /** Degrees the spark comes too late. Below zero it comes too early. */
 export function lateness(run: CarRun): number {
@@ -90,8 +106,12 @@ export const ignition: System = {
   /** Rich mixture and missed beats soot a plug, hard work burns it clean again. */
   slow(run, dt) {
     const { mean } = run.live;
-    if (mean.rpm < 200) return;
     const hours = dt / 3600;
+    if (mean.rpm < 200) {
+      // A hole that stands open over night draws damp, and the first sparks in there drown.
+      for (const { plug, now } of run.cylinders) if (!plug.fitted) now.soaked = toward(now.soaked, DAMP, hours, OPEN);
+      return;
+    }
     // Burnt points go on burning, and what they lose at the heel closes the gap.
     const points = part(run, run.spec.engine.points);
     points.adjust = Math.max(Math.min(0.1, points.adjust), points.adjust - 0.004 * line(points.wear, 0.6, 1) * (mean.rpm / 3000) * hours);
@@ -101,8 +121,12 @@ export const ignition: System = {
       const alive = clamp(now.mean);
       const rich = Math.max(0, mean.mixture - 1.25);
       const oil = Math.max(0, part(run, run.spec.engine.block).wear - 0.7);
-      const cleans = alive * line(mean.fill * mean.rpm, 900, 2600) * 0.35;
-      plug.dirt = clamp(plug.dirt + (0.25 * rich + 0.12 * oil + 0.16 * (1 - alive) * now.soaked - cleans * plug.dirt) * hours);
+      const sips = drinks(cylinder);
+      const drunk = sips > 0 ? sips * OILS * (1 + (COLD - 1) * line(run.car.heat.engine, 70, 40)) : 0;
+      if (plug.dirt > BAKES) plug.baked = toward(plug.baked ?? 0, 1, hours, BAKED);
+      const crust = plug.baked ?? 0;
+      const cleans = alive * line(mean.fill * mean.rpm, 900, 2600) * 0.35 * (1 - crust);
+      plug.dirt = clamp(plug.dirt + (0.25 * rich + 0.12 * oil + drunk + GATHERS * crust + 0.16 * (1 - alive) * now.soaked - cleans * plug.dirt) * hours);
       if (run.car.parts[spec.lead]!.patch !== null) continue;
       // A crack in a lead that keeps sparking burns itself wider.
       cylinder.lead.damage = clamp(cylinder.lead.damage + 0.01 * now.snap * hours);
@@ -112,10 +136,11 @@ export const ignition: System = {
   show(run, out) {
     const { live, spec } = run;
     out.engine.spark = lateness(run);
-    // Lit too early, a full charge goes off all at once and hammers on the piston.
+    // Lit too early, by the spark or by iron that glows, a full charge goes off all at once and hammers on the piston.
+    const early = Math.max(line(-out.engine.spark, 5, 13), line(hotSpot(run), 165, 200));
     sound(out, {
       id: 'pings', kind: 'rattle', at: spec.slots[spec.engine.head]!.node, sync: 'cam', phase: 0, rate: 4, hz: live.rpm / 30,
-      loud: live.running ? 0.6 * line(-out.engine.spark, 5, 13) * line(live.mean.fill, 0.42, 0.75) : 0, bright: 0.7, rough: 0.4,
+      loud: live.running ? 0.6 * early * line(live.mean.fill, 0.42, 0.75) : 0, bright: 0.7, rough: 0.4,
     });
     const { node } = spec.slots[spec.engine.cylinders[0]!.lead]!;
     for (const { n, now, spec: { fires, lead } } of run.cylinders) {

@@ -68,7 +68,9 @@ export function open(game: Here): void {
       continue;
     }
     if (free() <= 0 || stories() >= most || busy(due.who, due.car)) continue;
-    const how = onTheHook(game, due.who, due.mood) && due.how === 'wheels' ? 'towed' : due.how;
+    // Something else has gone wrong with it since, but what they have come about they can say without a car.
+    const walks = due.how === 'wheels' && garageOf(game, due.car).stands;
+    const how = onTheHook(game, due) ? 'towed' : walks ? 'foot' : due.how;
     add({ who: due.who, car: due.car, why: due.asked ? 'asked' : 'back', how, at: how === 'wheels' ? about(game, 'morning') : DAYS.at.morning - 20 });
   }
   const { tomorrow } = days;
@@ -113,10 +115,13 @@ export function open(game: Here): void {
 const wasSentAway = ({ state: { jobs } }: Here, { job, how }: Due): boolean =>
   how !== 'towed' && jobs.some(({ back, outcome }) => back === job && outcome === 'left') && jobs.find(({ id }) => id === job)!.outcome !== 'settled';
 
-/** They could have driven. They wanted you to see the truck. */
-function onTheHook({ state, content }: Here, who: PersonId, mood: number): boolean {
+/** They could have driven. They wanted you to see the truck. Whoever has had it mended since comes in it, to show you that it runs. */
+function onTheHook(game: Here, { who, car, how, mood, day }: Due): boolean {
+  const { state, content } = game;
   const { hook } = DAYS;
-  return mood <= hook.mood && characterOf(state, content, who).drama >= hook.drama && skyOf(content.plan, state.clock.day).rain >= hook.rain;
+  const { over } = garageOf(game, car);
+  return how === 'wheels' && (over === null || over < day) && mood <= hook.mood
+    && characterOf(state, content, who).drama >= hook.drama && skyOf(content.plan, state.clock.day).rain >= hook.rain;
 }
 
 function howOf(game: Here, car: CarId): Comes {

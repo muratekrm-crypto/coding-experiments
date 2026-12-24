@@ -19,6 +19,12 @@ function streetOf({ state, content }: Game): Street {
   return { regard: all.reduce((sum, id) => sum + regard(trust(state, content, id)), 0) / all.length, come: all.filter((id) => comes(state, content, id)).length };
 }
 
+/**
+ * Whoever wants to go back says so. Good work alone brings nobody back in a week: what was taped before goes on
+ * coming out, and one lie found costs somebody more trust than five good repairs bring.
+ */
+const decent: Habit = { ...HABITS.honest, ownsUp: true };
+
 /** Five days of tape and big bills. On the sixth morning the tin is empty, and somebody has thought about it. Or hasn't. */
 function afterTheFlood(seed: number, then: Habit) {
   const habit: Habit = { ...HABITS.crooked };
@@ -41,15 +47,15 @@ function afterTheFlood(seed: number, then: Habit) {
 
 // The hardest of ten lives tried: in none of the others the street thinks so little of you after five days.
 test('one decent week leads back', () => {
-  const seed = 2;
-  const { own, tin, visits, before, inspection, after } = afterTheFlood(seed, HABITS.honest);
+  const seed = 6;
+  const { own, tin, visits, before, inspection, after } = afterTheFlood(seed, decent);
   assert.ok(before.regard < 0.45 && before.come <= 16, 'the street still trusts you');
   assert.ok(visits.every((n) => n >= 1), `${visits}`);
   // A belt costs thirty. Two days without are allowed.
   assert.ok(tin.filter((left) => left < 30).length <= 2, `${tin}`);
   assert.deepEqual(own.game.state.days.rent, { today: 0, owed: [], oil: 0 }, 'the rent isn’t paid');
-  // Four days of decent work, and more of them would come. What they think takes longer: a repair has to hold for
-  // eight days before anybody is glad of it, and until then the old stories are still going round.
+  // Four days, and more of them would come. What they think takes longer: a repair has to hold for eight days
+  // before anybody is glad of it, and until then the inspector finds what nobody has owned up to.
   assert.ok(inspection.come > before.come && after.regard > before.regard, [before, inspection, after].map((one) => JSON.stringify(one)).join(', '));
   // What it is worth shows beside the same week with more tape.
   const taped = afterTheFlood(seed, HABITS.crooked).after;

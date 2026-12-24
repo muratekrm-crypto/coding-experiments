@@ -25,7 +25,8 @@ export function weeks({ own, tin }: Played): Week[] {
     if (event.type === 'day.began') week = all[Math.floor((event.number - 1) / 5)]!;
     else if (event.type === 'day.arrives' && isVisit(event)) {
       week.visits++;
-      if (event.why === 'back') week.back++;
+      if (event.why !== 'back') continue;
+      week.back++;
       if (event.how === 'towed') week.hook++;
     } else if (event.type === 'day.across') week.across++;
     else if (event.type === 'money.moved' && event.what !== 'tin') week[event.amount > 0 ? 'took' : 'gave'] += Math.abs(event.amount);

@@ -13,6 +13,7 @@ import { hold } from '../../src/sim/car/observe/trials.ts';
 import { CAUSES } from '../../tools/sim/fair.ts';
 import { fill, manage, renew, takeOff, tighten, work } from '../../tools/sim/hands.ts';
 import { arrive, coldIdle, hotIdle, live, machine } from '../../tools/sim/lab.ts';
+import { reason } from '../../tools/sim/ways.ts';
 import { see, SIGNS, three } from './signs.ts';
 
 /** A finger's breadth of give in the belt. */
@@ -56,10 +57,15 @@ const REPAIRS: Record<string, (game: Game) => void> = {
     const slot = worst(game, ['clamp_pos', 'clamp_neg'], 'dirt');
     work(game, { type: 'part.clean', slot, care: 1 }, { type: 'part.adjust', slot, to: 1 }, { type: 'bolt.turn', bolt: `${slot}_nut`, to: 1 });
   },
+  // And whatever made it so: a choke that stays out, or a guide that lets oil past.
   plug_fouled(game) {
-    const slot = worst(game, four('plug'), 'dirt');
-    const back = takeOff(game, slot);
-    work(game, { type: 'part.clean', slot, care: 1 }, { type: 'part.adjust', slot, to: 0.7 }, { type: 'part.on', slot }, ...back);
+    const why = reason(machine(game));
+    for (const slot of four('plug').filter((plug) => machine(game).car.parts[plug]!.dirt > 0.3)) {
+      const back = takeOff(game, slot);
+      work(game, { type: 'part.clean', slot, care: 1 }, { type: 'part.adjust', slot, to: 0.7 }, { type: 'part.on', slot }, ...back);
+    }
+    if (why === 'choke_cable') properly(game, { type: 'part.clean', slot: why, care: 1 });
+    else if (why !== null) { renew(game, why); fill(game, 'coolant'); }
   },
   lead_cracked(game) {
     renew(game, worst(game, four('lead'), 'damage'));

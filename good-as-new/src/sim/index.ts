@@ -51,6 +51,7 @@ export { fork, runFor } from './car/run.ts';
 export type { CarRun, Incident } from './car/run.ts';
 export { describeCar, observe } from './car/observe/index.ts';
 export type { Beat, Cranking, Dash, Heard, Lying, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './car/observe/index.ts';
+export type { Stop, Stopped } from './car/observe/stops.ts';
 export type { Noise, NoiseKind, Signals, Sync } from './car/signals.ts';
 export type * from './car/types.ts';
 export { dateOf, nextOf, skyOf, today } from './day/calendar.ts';

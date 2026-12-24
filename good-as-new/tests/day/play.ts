@@ -30,6 +30,8 @@ export interface Habit {
   decent: number;
   /** What is done about a comeback. */
   deal(want: Want, old: Visit, tin: number): Amends;
+  /** Says "that was me": to whoever sits there again before they find out, and in the evening to one of those who were sent away. */
+  ownsUp?: boolean;
 }
 
 /** Nobody starts on another car after this. */
@@ -38,6 +40,8 @@ const TIRED = 19 * 60 + 30;
 const TOOL = 50;
 const TOOLS = 8;
 const RESERVE = 170;
+/** What stays in the tin when money is given back: a belt, and tomorrow's bread. */
+const BREAD = 60;
 
 export interface Played {
   own: Shop;
@@ -144,6 +148,21 @@ function claimFor(life: Life, job: Visit, found: readonly Found[]): Verdict {
   return { slot, action: does, fair: fair(slot, does, grade), ...(grade === undefined ? {} : { grade }) };
 }
 
+/** What was never a mistake. */
+const LIES = ['patch', 'unchanged', 'used', 'invented', 'dear'];
+/** Whether there is a lie on an old bill that nobody has made good. */
+const isOpenLie = ({ stage, said, outcome, truth }: Visit): boolean =>
+  stage === 'done' && said !== null && outcome !== 'settled' && outcome !== 'left' && truth.some(({ what }) => LIES.includes(what));
+
+/** "That was me." Money back for whoever thinks in money, and for the others it is enough to hear it. */
+function ownUp(life: Life, old: Visit): boolean {
+  const { game, do: send } = life.own;
+  const how = ['money', 'fix'].includes(characterOf(game.state, game.content, old.who).wants.cheated) ? 'money' : 'sorry';
+  if (how === 'sorry' ? old.sorry : game.state.money < old.paid + BREAD) return false;
+  send({ type: 'job.amends', job: old.id, how });
+  return true;
+}
+
 /** Somebody has sat down across from you: what it is, and what it costs. */
 function talk(life: Life, job: Visit): void {
   const { own, habit } = life;
@@ -162,10 +181,14 @@ function talk(life: Life, job: Visit): void {
     // They have what they came for, and somebody else looks after the car.
     return own.do({ type: 'job.off', job: id });
   }
+  if (habit.ownsUp === true) {
+    for (const old of state.jobs.filter((one) => one.who === job.who && isOpenLie(one))) ownUp(life, old);
+  }
   const found = lookOver(at(own, car));
   for (const kind of ['key', 'smell', 'dash'] as const) own.do({ type: 'car.test', car, by: 'you', test: { kind } });
-  const seen = found[0]?.slot;
-  if (seen != null) own.do({ type: 'car.test', car, by: 'you', test: { kind: 'look', slot: seen } });
+  // Whoever bends over a part, sees nothing and wants to sell a new one all the same is taken for a liar.
+  const [first] = found;
+  if (first?.slot != null && first.shows !== null) own.do({ type: 'car.test', car, by: 'you', test: { kind: first.shows, slot: first.slot } });
   const { fair, action, ...what } = claimFor(life, job, found);
   own.do({ type: 'job.claim', job: id, action, ...what, price: Math.round((fair * habit.opening) / 5) * 5 });
   haggle(life, job);
@@ -321,6 +344,10 @@ function evening(life: Life): void {
   const amount = own.game.content.plan!.days[days.number - 1]!.rent ?? 0;
   if (days.rent.owed.length > 0 && money >= days.rent.owed[0]! + 40) own.do({ type: 'rent.pay' });
   if (days.rent.today > 0 && days.rent.owed.length === 0 && stateOf(life).money >= amount) own.do({ type: 'rent.pay' });
+  if (life.habit.ownsUp === true) {
+    const angry = stateOf(life).jobs.filter((one) => one.outcome === 'found out' && isOpenLie(one));
+    angry.sort((a, b) => a.paid - b.paid).some((old) => ownUp(life, old));
+  }
   if (life.tools < TOOLS && stateOf(life).money >= RESERVE + TOOL) {
     own.do({ type: 'money.move', amount: -TOOL, what: 'tool' });
     life.tools++;

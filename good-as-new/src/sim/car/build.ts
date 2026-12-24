@@ -59,8 +59,11 @@ function used(kind: string, { life, adjust }: KindSpec, odo: number, roll: Rng):
 }
 
 /** A new part off the shelf. */
-export function fresh(kind: string, { adjust }: KindSpec, grade: PartState['grade'], roll: Rng): PartState {
+export function fresh(kind: string, { adjust, rocks, shows }: KindSpec, grade: PartState['grade'], roll: Rng): PartState {
+  const wear = grade === 'used' ? roll.range(0.25, 0.55) : 0;
+  // A used bearing has a past as well. Nobody can see that, not even who sells it.
+  const damage = grade === 'used' && rocks !== undefined && shows.damage === undefined ? roll.range(0.08, 0.2) : 0;
   return {
-    kind, grade, wear: grade === 'used' ? roll.range(0.25, 0.55) : 0, damage: 0, dirt: 0, adjust: adjust?.right ?? 0, fitted: true, patch: null,
+    kind, grade, wear, damage, dirt: 0, adjust: adjust?.right ?? 0, fitted: true, patch: null,
   };
 }

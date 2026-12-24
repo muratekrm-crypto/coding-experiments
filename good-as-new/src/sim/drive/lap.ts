@@ -8,6 +8,8 @@ import { gearFor } from '../car/machine/road.ts';
 import { signals, step } from '../car/machine/index.ts';
 import { drive } from '../car/driver.ts';
 import { byEar } from '../car/observe/ears.ts';
+import { Beside } from '../car/observe/stops.ts';
+import type { Stopped } from '../car/observe/stops.ts';
 import type { Heard } from '../car/observe/types.ts';
 import { fork } from '../car/run.ts';
 import type { CarRun } from '../car/run.ts';
@@ -19,6 +21,8 @@ const DT = 1 / 120;
 /** Steps between two looks at the road, and between two moments of listening. A blow has died away after ten of the latter. */
 const THINKS = 12;
 const LISTENS = 4;
+/** Steps between two looks at the dials and out over the bonnet. */
+const GLANCES = 240;
 const A_SECOND = 1 / (LISTENS * DT);
 /** Seconds after which somebody gives up on a car that doesn't get round. */
 const PATIENCE = 260;
@@ -44,6 +48,8 @@ export interface Lap {
   /** Whether it got to the end by itself. */
   home: boolean;
   seconds: number;
+  /** What made whoever drove pull over. */
+  stopped: Stopped | null;
 }
 
 /** One noise at one place, while it is being listened to. */
@@ -76,7 +82,7 @@ function bandOf({ there, gone }: Band, of: 0 | 1, widest: number): [number, numb
 }
 
 /** Drives once round, or only over one place, and tells what there was to hear at the wheel. */
-export function lap(from: CarRun, only: PlaceId | null = null): Lap {
+export function lap(from: CarRun, only: PlaceId | null = null, on = false): Lap {
   const run = fork(from);
   const { live, kit: { loop }, spec: { road: spec } } = run;
   setOut(run);
@@ -102,10 +108,15 @@ export function lap(from: CarRun, only: PlaceId | null = null): Lap {
   let been = false;
   let home = false;
   let steps = 0;
+  const beside = new Beside(run, on ? 'on' : 'fresh');
   for (; steps < PATIENCE / DT; steps++) {
     if (steps % THINKS === 0) drivePace(run, THINKS * DT);
     drive(run, DT);
     step(run, DT);
+    if (steps % GLANCES === 0) {
+      beside.seconds = steps * DT;
+      if (live.running && !beside.look()) break;
+    }
     // It has died, and won't have it any more.
     if (!live.running && !live.hold.engine && live.speed < 0.1) break;
     if (steps % LISTENS !== 0) continue;
@@ -149,5 +160,5 @@ export function lap(from: CarRun, only: PlaceId | null = null): Lap {
       }];
     }).sort((a, b) => b.loud - a.loud);
   }
-  return { places, pulls, home, seconds: steps * DT };
+  return { places, pulls, home, seconds: steps * DT, stopped: beside.stopped };
 }

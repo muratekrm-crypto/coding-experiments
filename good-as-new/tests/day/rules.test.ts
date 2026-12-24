@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import { slice, whole } from '../../src/content/days.ts';
 import { demirkuyu } from '../../src/content/people/index.ts';
 import { createGame, dateOf } from '../../src/sim/index.ts';
+import type { Visit } from '../../src/sim/index.ts';
 import { DAYS } from '../../src/sim/day/tune.ts';
 import { renew } from '../../tools/sim/hands.ts';
-import { at } from '../people/shop.ts';
+import { FAULTS, at } from '../people/shop.ts';
 import { HABITS } from './habits.ts';
 import { play } from './play.ts';
 import { full, visit, week, Yard } from './yard.ts';
@@ -265,6 +266,86 @@ test('weeks go by one day at a time, and nothing else can be done meanwhile', ()
   assert.throws(() => yard.do({ type: 'day.pass' }));
   yard.begin();
   assert.equal(yard.state.clock.day, 15);
+});
+
+/** One Monday with a clutch on the bill that nobody has changed, and soap on the belt. */
+function unchangedClutch(who: string | null, car: string | null): { yard: Yard; job: Visit } {
+  const [monday, next] = week([visit(who, car, { causes: ['belt_slack'] })], []);
+  const yard = new Yard([monday!, { ...next!, on: 31 }], { sky: demirkuyu.plan.sky.map((one) => ({ ...one, rain: 1 })) }).begin();
+  const job = yard.greet();
+  yard.agree(job, 600, { slot: 'clutch', action: 'replace' });
+  FAULTS['belt_slack']!.botch(at(yard.own, job.car), 'belt');
+  yard.do({ type: 'job.hand', job: job.id, say: 'new' });
+  assert.equal(job.outcome, 'found out');
+  return { yard, job };
+}
+
+/** It rains for a month, on the first evening the belt is gone, and Doktor Cengiz has a new one. */
+function mendedAcross(who: string | null, car: string | null): { yard: Yard; job: Visit } {
+  const { yard, job } = unchangedClutch(who, car);
+  yard.state.cars[job.car]!.parts['belt']!.damage = 1;
+  yard.do({ type: 'day.end' });
+  yard.do({ type: 'day.pass' });
+  assert.ok(yard.heard('car.aged').some(({ troubles }) => troubles.some(({ then }) => then === 'stranded')), 'it still runs');
+  assert.equal(yard.heard('day.mended').at(-1)!.car, job.car);
+  // And a day later it won't go again.
+  if (yard.days.cars[job.car] !== undefined) yard.days.cars[job.car]!.stands = true;
+  while (yard.days.stage === 'gap') yard.do({ type: 'day.pass' });
+  yard.begin();
+  return { yard, job };
+}
+
+test('whoever has found out a lie comes for the money, though the car has been mended across the street', () => {
+  const { yard, job } = mendedAcross('nevzat', 'minibus');
+  const [back] = yard.callers.filter(({ why }) => why === 'back');
+  assert.equal(back?.who, 'nevzat');
+  assert.ok(back.how === 'wheels' || back.how === 'foot', `${back.how}, in a car that has been mended`);
+  while (yard.at('door')?.who !== 'nevzat') yard.serve(yard.greet());
+  assert.equal(yard.greet().back, job.id);
+  const said = yard.heard('line.said').filter(({ line }) => line.startsWith('comeback.'));
+  assert.deepEqual(said.map(({ line }) => line), ['comeback.part_not_changed', 'comeback.wants']);
+  const { money } = yard.state;
+  yard.do({ type: 'job.amends', job: job.id, how: 'money' });
+  assert.equal(yard.state.money, money - job.paid);
+});
+
+test('once it runs again they talk about the bill, not about how it broke down, and only once', () => {
+  const { yard, job } = unchangedClutch('nevzat', 'minibus');
+  const { desk } = yard.state;
+  const mended = (): unknown[] => {
+    desk.due = [{ job: job.id, car: job.car, who: job.who, day: 1, how: 'towed', mood: -1, holds: { what: 'part', id: 'belt' }, wants: 'money', about: 'failed', slot: 'belt', asked: false }];
+    yard.do({ type: 'job.away', car: job.car, mended: true });
+    return desk.due.map(({ about, slot, how, holds }) => [about, slot, how, holds]);
+  };
+  assert.deepEqual(mended(), [['unchanged', 'clutch', 'wheels', null]]);
+  yard.do({ type: 'job.open', car: job.car, who: job.who });
+  yard.do({ type: 'job.off', job: yard.state.jobs.at(-1)!.id });
+  assert.deepEqual(mended(), [], 'sent away, and here again');
+});
+
+test('a stranger doesn’t drive all that way for a bill', () => {
+  const { yard, job } = mendedAcross(null, null);
+  assert.deepEqual(yard.state.desk.due, []);
+  assert.ok(yard.callers.every(({ who }) => who !== job.who));
+});
+
+test('two stories wait through the weeks: a large bill is one of them, a small one isn’t', () => {
+  const waits = (paid: number): string[] => {
+    const [monday, next] = week([visit('hayri', 'cream'), visit('perihan', 'deluxe', { at: 'noon' }), visit('fikret', 'taxi', { at: 'afternoon' })], []);
+    const yard = new Yard([monday!, { ...next!, on: 15 }]).day();
+    const { desk, jobs, clock: { day } } = yard.state;
+    // Too little in the tin to put anything right on a Sunday.
+    yard.state.money = 50;
+    desk.due = jobs.map((job, i) => {
+      const bill = i === 0;
+      if (bill) Object.assign(job, { outcome: 'found out', paid, truth: [{ what: 'unchanged', slot: 'plug_1', known: [job.who] }] });
+      return { job: job.id, car: job.car, who: job.who, day, how: bill ? 'wheels' : 'towed', mood: -0.9, holds: null, wants: 'money', about: bill ? 'unchanged' : 'failed', slot: null, asked: false };
+    });
+    yard.do({ type: 'day.pass' });
+    return desk.due.map(({ who }) => who);
+  };
+  assert.ok(waits(690).includes('hayri'), 'nobody remembers 690 lira');
+  assert.deepEqual(waits(60).sort(), ['fikret', 'perihan']);
 });
 
 test('the inspector looks into the cars you have had, and everybody in the queue sees it', () => {
