@@ -3,6 +3,7 @@
  * this has to happen for the next thing to happen. A visit is a string of small scenes that each have a
  * reason, and a player who does the last thing first simply gives other reasons.
  */
+import type { ActId } from '../acts.ts';
 import type { Cond, Doing, Meanwhile, Scene } from '../types.ts';
 
 const inHands: Cond = { is: 'stage', of: ['talk', 'work'] };
@@ -20,6 +21,26 @@ const comes = (id: string, about: string, how: Doing['does'], is: { readonly how
     { name: 'in', order: 'greet', does: [{ who: 'comer', does: 'any.nods', at: 'your side' }] },
   ],
 });
+
+/** Once is enough today, and then something else. */
+const today = (played: ActId | 'backgammon' | 'the last car has gone'): Cond => ({ played, day: 'today' });
+/** The hook, a shoulder at the door post, or its own wheels: it leaves as it has come, unless it runs now. */
+const hooked = (who: 'owner' | 'comer'): Cond => ({ is: 'towed', of: who });
+const dead = (who: 'owner' | 'comer'): Cond => ({ any: [hooked(who), { is: 'pushed', of: who }] });
+const goesDead = (who: 'owner' | 'comer'): readonly Doing[] => [
+  { who, does: 'any.pushed off', at: 'street', looks: 'you', if: { is: 'pushed', of: who } },
+  { who, does: 'any.towed off', at: 'street', looks: 'street', if: hooked(who) },
+];
+/** On the first morning he has a sentence of his own for it. */
+const firstVisit: Cond = { all: [{ is: 'number', of: 1 }, { is: 'owner', of: 'hayri' }, { is: 'back', of: false }] };
+/** Long enough for a hand on a wing. */
+const felt: Cond = { any: [{ is: 'engine', of: false }, { all: [{ after: 3 }, { is: 'ear', of: ['quiet', 'chirps', 'squeals', 'whines', 'limps', 'eased'] }] }, { after: 12 }] };
+/** An old man, and nothing is making a noise any more. It has nothing to do with you. */
+const oldMan: readonly Doing[] = [
+  { who: 'sabri', does: 'sabri.paper again', at: 'stool', with: 'newspaper', looks: 'newspaper' },
+  { who: 'sabri', does: 'sabri.folds paper', at: 'stool', with: 'newspaper', looks: 'you', says: ['sabri.plain.4', 'sabri.plain.9'], if: { not: today('sabri.folds paper') } },
+  { who: 'sabri', does: 'sabri.other hand', at: 'his wing', with: 'glass', looks: 'glass', if: { not: today('sabri.other hand') } },
+];
 
 const goesOn: Meanwhile = { when: { any: [{ on: 'engine.started' }, { on: 'job.handed' }] }, go: 'end' };
 
@@ -52,7 +73,7 @@ export const visit: readonly Scene[] = [
     id: 'gives up', about: 'they have sat there long enough, or tomorrow has to do', rank: 'visit', cast: ['comer'], needs: ['comer'], again: 0, keeps: 30,
     on: { on: 'day.gone' },
     if: { not: { lately: 'job.handed', within: 60 } },
-    steps: [{ name: 'goes', does: [{ who: 'comer', does: 'any.drives off', at: 'away' }] }],
+    steps: [{ name: 'goes', does: [{ who: 'comer', does: 'any.drives off', at: 'street' }, ...goesDead('comer')] }],
   },
   {
     id: 'over there', about: 'you see them turn in at the glass door', rank: 'own', cast: ['cengiz'], again: 'day', keeps: 60,
@@ -63,7 +84,7 @@ export const visit: readonly Scene[] = [
   // ---- Walks --------------------------------------------------------------------------------------
   {
     id: 'goes for a walk', about: 'you have sent them for one', rank: 'visit', cast: ['comer'], needs: ['comer'], again: 0, on: { on: 'went' },
-    steps: [{ name: 'goes', does: [{ who: 'comer', does: 'any.walks off', at: 'gate', looks: 'street' }] }, { name: 'gone', does: [{ who: 'comer', does: 'any.stands', at: 'away' }] }],
+    steps: [{ name: 'goes', does: [{ who: 'comer', does: 'any.walks off', at: 'away', looks: 'street' }] }],
   },
   {
     id: 'is back', about: 'from the walk', rank: 'visit', cast: ['comer'], again: 0, on: { on: 'back' },
@@ -91,7 +112,7 @@ export const visit: readonly Scene[] = [
     id: 'the house is empty', about: 'next door the compressor stops in the middle of a sentence', rank: 'visit', cast: ['sabri', 'hayri', 'shop'], needs: ['sabri', 'hayri'], again: 'never',
     if: { all: [{ is: 'stage', of: 'work' }, { is: 'owner', of: 'hayri' }, { is: 'near' }, { is: 'tea', of: false }, { is: 'back', of: false }, { is: 'engine', of: false }, { played: 'the lid' }, { is: 'silent', of: { min: 8 } }] },
     steps: [
-      { name: 'the pump', does: [{ who: 'shop', does: 'shop.pump on' }, { who: 'sabri', does: 'sabri.booms', at: 'you', looks: 'you' }], until: { any: [{ on: 'engine.started' }, { on: 'job.handed' }, { after: 4 }] }, then: [{ if: { any: [{ on: 'engine.started' }, { on: 'job.handed' }] }, go: 'end' }] },
+      { name: 'the pump', does: [{ who: 'shop', does: 'shop.pump on' }, { who: 'sabri', does: 'sabri.whispers', at: 'you', looks: 'you' }], until: { any: [{ on: 'engine.started' }, { on: 'job.handed' }, { after: 4 }] }, then: [{ if: { any: [{ on: 'engine.started' }, { on: 'job.handed' }] }, go: 'end' }] },
       { name: 'stops', does: [{ who: 'shop', does: 'shop.pump off' }, { who: 'sabri', does: 'sabri.booms', at: 'you', looks: 'you', says: 'sabri.aloud.1' }] },
       { name: 'both', quiet: true, does: [{ who: 'hayri', does: 'hayri.hears him', with: 'hat', looks: 'hat' }, { who: 'sabri', does: 'sabri.sits down', at: 'stool' }] },
       { name: 'he says it', does: [{ who: 'hayri', does: 'hayri.says', looks: 'you', says: 'hayri.overhears.1' }] },
@@ -118,11 +139,11 @@ export const visit: readonly Scene[] = [
   },
   {
     id: 'the tray', about: 'he comes by himself, twice a day, with five glasses', rank: 'visit', cast: ['seref'], again: 'day', keeps: 30,
-    if: { all: [inHands, { here: 'fikret' }, { is: 'number', of: 1 }, { is: 'owner', of: 'fikret' }, { is: 'engine', of: false }, { any: [{ is: 'stage', of: 'work' }, { is: 'silent', of: { min: 20 } }] }, { is: 'silent', of: { min: 7 } }] },
+    if: { all: [inHands, { not: { any: [today('seref.brings'), today('seref.comes')] } }, { here: 'fikret' }, { is: 'number', of: 1 }, { is: 'owner', of: 'fikret' }, { is: 'engine', of: false }, { any: [{ is: 'stage', of: 'work' }, { is: 'silent', of: { min: 20 } }] }, { is: 'silent', of: { min: 7 } }] },
     steps: [
-      { name: 'in the gate', does: [{ who: 'seref', does: 'seref.brings', at: 'tea', with: 'tray', looks: 'car' }] },
+      { name: 'in the gate', does: [{ who: 'seref', does: 'seref.comes', at: 'tea', with: 'tray', looks: 'car' }, { who: 'seref', does: 'seref.brings', at: 'tea', with: 'tray', looks: 'car', if: { not: { played: 'seref.brings' } } }] },
       { name: 'whose boy', does: [{ who: 'sabri', does: 'sabri.looks up', looks: 'seref', says: 'sabri.shouts.6' }] },
-      { name: 'puts', does: [{ who: 'seref', does: 'seref.puts', at: 'bench', with: 'glass', looks: 'sabri' }, { who: 'sabri', does: 'sabri.nods', looks: 'seref' }] },
+      { name: 'puts', does: [{ who: 'seref', does: 'seref.puts', at: 'bench', with: 'glass', looks: 'sabri' }, { who: 'sabri', does: 'sabri.sits', looks: 'seref' }] },
       { name: 'strokes', does: [{ who: 'seref', does: 'seref.strokes', at: 'gate', with: 'chalk' }] },
       { name: 'goes', does: [{ who: 'seref', does: 'seref.goes', at: 'away' }] },
     ],
@@ -130,9 +151,12 @@ export const visit: readonly Scene[] = [
   {
     id: 'you call for tea', about: 'for them', rank: 'visit', cast: ['seref'], again: 0, on: { on: 'job.tea' }, keeps: 20,
     steps: [
-      { name: 'comes', does: [{ who: 'seref', does: 'seref.brings', at: 'tea', with: 'tray', if: { not: { played: 'seref.brings' } } }, { who: 'seref', does: 'seref.comes', at: 'tea', with: 'tray', if: { played: 'seref.brings' } }], until: { any: [{ on: 'job.handed' }, { after: 5 }] } },
+      // All of him once a day. After that it is a glass.
+      { name: 'who brings it', then: [{ if: { any: [today('seref.brings'), today('seref.comes')] }, go: 'a hand' }, { go: 'comes' }] },
+      { name: 'comes', does: [{ who: 'seref', does: 'seref.comes', at: 'tea', with: 'tray' }, { who: 'seref', does: 'seref.brings', at: 'tea', with: 'tray', if: { not: { played: 'seref.brings' } } }], until: { any: [{ on: 'job.handed' }, { after: 5 }] } },
       { name: 'puts', does: [{ who: 'seref', does: 'seref.glass', at: 'bench', with: 'glass', looks: 'owner' }] },
-      { name: 'goes', does: [{ who: 'seref', does: 'seref.goes', at: 'away' }, { who: 'hayri', does: 'hayri.rim', with: 'glass', says: 'hayri.tea.1', if: { all: [{ is: 'owner', of: 'hayri' }, { is: 'near' }, inHands] } }] },
+      { name: 'goes', does: [{ who: 'seref', does: 'seref.goes', at: 'away' }, { who: 'hayri', does: 'hayri.rim', with: 'glass', says: 'hayri.tea.1', if: { all: [{ is: 'owner', of: 'hayri' }, { is: 'near' }, inHands] } }], then: 'end' },
+      { name: 'a hand', does: [{ who: 'seref', does: 'seref.only a hand', at: 'gate', with: 'glass', looks: 'street' }] },
     ],
   },
   {
@@ -183,8 +207,9 @@ export const visit: readonly Scene[] = [
     id: 'half a turn', about: 'the compressor runs, and all one gets of it is his moustache', rank: 'visit', cast: ['sabri', 'shop'], needs: ['sabri'], again: 'never',
     if: { all: [{ is: 'stage', of: 'work' }, { is: 'number', of: 1 }, { is: 'owner', of: 'fikret' }, { is: 'engine', of: false }, { is: 'idle', of: { max: 12 } }, { is: 'silent', of: { min: 10 } }] },
     steps: [
-      { name: 'the pump', does: [{ who: 'shop', does: 'shop.pump on' }, { who: 'sabri', does: 'sabri.booms', at: 'you', looks: 'you', says: 'sabri.aloud.3' }], until: { any: [{ on: 'engine.started' }, { still: 3 }] } },
-      { name: 'stops', does: [{ who: 'shop', does: 'shop.pump off' }, { who: 'sabri', does: 'sabri.nods', looks: 'you' }] },
+      { name: 'the pump', does: [{ who: 'shop', does: 'shop.pump on' }, { who: 'sabri', does: 'sabri.whispers', at: 'you', looks: 'you', says: 'sabri.aloud.3' }], until: { any: [{ on: 'engine.started' }, { still: 3 }] } },
+      // He has said it. You didn't get it, and he has no idea.
+      { name: 'stops', does: [{ who: 'shop', does: 'shop.pump off' }, { who: 'sabri', does: 'sabri.sits down', at: 'stool', looks: 'nothing' }] },
     ],
   },
   {
@@ -197,7 +222,7 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'writes', does: [{ who: 'sabri', does: 'sabri.writes', at: 'floor', with: 'chalk', looks: 'floor', says: 'sabri.chalk.9' }] }],
   },
   {
-    id: 'tape', about: 'his thumbnail along the edge of it', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'visit', on: { on: 'patch.put' }, if: { is: 'engine', of: false },
+    id: 'tape', about: 'his thumbnail along the edge of it', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'visit', on: { on: 'patch.put' }, if: { all: [{ is: 'engine', of: false }, { lately: 'patch.put', within: 25, where: { material: 'tape' } }] },
     steps: [{ name: 'feels it', does: [{ who: 'sabri', does: 'sabri.tape', at: 'you', looks: 'hands' }] }],
   },
   {
@@ -205,7 +230,7 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'moves', does: [{ who: 'comer', does: 'any.crowded', looks: 'you' }] }],
   },
   {
-    id: 'you walk out', about: 'in the middle of it', rank: 'visit', cast: ['owner', 'sabri'], again: 60, on: { on: 'you.leaves' }, if: { all: [inHands, { is: 'near' }] },
+    id: 'you walk out', about: 'in the middle of it', rank: 'visit', cast: ['owner', 'sabri'], again: 'visit', on: { on: 'you.leaves' }, if: { all: [inHands, { is: 'near' }] },
     steps: [{
       name: 'your place', does: [
         { who: 'hayri', does: 'hayri.guards', at: 'your side', looks: 'engine', if: { role: 'owner', of: 'hayri' } },
@@ -241,7 +266,7 @@ export const visit: readonly Scene[] = [
     id: 'nobody moves', about: 'you stand there, and he has all the time in the world, for a while', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'visit',
     if: { all: [inHands, { is: 'idle', of: { min: 50 } }, { is: 'silent', of: { min: 5 } }, { is: 'engine', of: false }] },
     steps: [
-      { name: 'raps', does: [{ who: 'sabri', does: 'sabri.raps', at: 'his wing', looks: 'you' }], until: { any: [{ on: 'bolt.turned' }, { on: 'car.observed' }, { on: 'engine.started' }, { on: 'you.asks' }, { after: 5 }] } },
+      { name: 'raps', does: [{ who: 'sabri', does: 'sabri.knocks', at: 'stool', looks: 'you' }], until: { any: [{ on: 'bolt.turned' }, { on: 'car.observed' }, { on: 'engine.started' }, { on: 'you.asks' }, { after: 5 }] } },
     ],
   },
   {
@@ -253,6 +278,27 @@ export const visit: readonly Scene[] = [
   },
 
   // ---- It runs, and it runs quietly ---------------------------------------------------------------
+  // The palm lies there twice: when somebody first turns the key, and when you have been in there since.
+  // From the noise alone he knows as much as you do, and what he thinks of it he keeps to himself.
+  {
+    id: 'the first start', about: 'he can\'t hear it, so he feels what there is', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'visit', tells: 'a palm',
+    on: { on: 'engine.started' }, if: { all: [inHands, { not: firstVisit }] },
+    steps: [
+      { name: 'palm', does: [{ who: 'sabri', does: 'sabri.palm', at: 'his wing', looks: 'nothing' }], until: felt, then: [{ if: { is: 'engine', of: false }, go: 'end' }, { if: { is: 'ear', of: 'limps' }, go: 'counts' }, { go: 'end' }] },
+      { name: 'counts', does: [{ who: 'sabri', does: 'sabri.counts', at: 'his wing', looks: 'nothing' }] },
+    ],
+  },
+  {
+    id: 'it runs again', about: 'you have been in there, and it may have changed its mind', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'visit', tells: 'a palm',
+    on: { on: 'engine.started' }, if: { all: [inHands, { is: 'worked' }] },
+    steps: [
+      { name: 'palm', does: [{ who: 'sabri', does: 'sabri.palm again', at: 'his wing', looks: 'calendar' }], until: felt,
+        then: [{ if: { is: 'engine', of: false }, go: 'end' }, { if: { is: 'ear', of: 'squeals' }, go: 'no' }, { if: { is: 'ear', of: ['whines', 'chirps'] }, go: 'so-so' }, { if: { is: 'ear', of: 'limps' }, go: 'counts' }, { go: 'end' }] },
+      { name: 'no', does: [{ who: 'sabri', does: 'sabri.hurts', looks: 'you' }], then: 'end' },
+      { name: 'so-so', does: [{ who: 'sabri', does: 'sabri.tips', looks: 'you' }], then: 'end' },
+      { name: 'counts', does: [{ who: 'sabri', does: 'sabri.counts', at: 'his wing', looks: 'nothing' }, { who: 'sabri', does: 'sabri.counts again', at: 'his wing', looks: 'nothing', if: today('sabri.counts') }] },
+    ],
+  },
   {
     id: 'quiet', about: 'it has been making that noise, and now it doesn\'t', rank: 'visit', cast: ['sabri', 'owner'], again: 'visit',
     if: { all: [inHands, { is: 'relief' }] },
@@ -262,24 +308,13 @@ export const visit: readonly Scene[] = [
         does: [
           { who: 'owner', does: 'any.quiet', at: 'your side', looks: 'engine', if: { is: 'near' } },
           { who: 'fikret', does: 'fikret.stops drumming', at: 'roof', looks: 'nothing', if: { all: [{ role: 'owner', of: 'fikret' }, { is: 'near' }, { lately: 'cylinder.back', within: 60 }] } },
-          { who: 'sabri', does: 'sabri.palm', at: 'his wing', looks: 'nothing' },
+          { who: 'sabri', does: 'sabri.counts to four', at: 'his wing', looks: 'hands', if: { all: [{ lately: 'cylinder.back', within: 60 }, { not: { role: 'owner', of: 'fikret' } }] } },
         ],
         until: { any: [{ is: 'engine', of: false }, { after: 5 }] },
       },
-      { name: 'he nods', does: [{ who: 'sabri', does: 'sabri.nods', looks: 'you' }], then: [{ if: { all: [{ is: 'owner', of: 'hayri' }, { is: 'near' }] }, go: 'asks' }, { go: 'end' }] },
+      { name: 'a breath', does: [{ who: 'owner', does: 'any.breath', looks: 'engine', if: { is: 'near' } }], then: [{ if: { all: [{ is: 'owner', of: 'hayri' }, { is: 'near' }] }, go: 'asks' }, { go: 'an old man' }] },
       { name: 'asks', does: [{ who: 'hayri', does: 'hayri.says', looks: 'you', says: 'hayri.opening.5' }] },
-    ],
-  },
-  {
-    id: 'is it done', about: 'he can\'t hear it, so he tells you what gets as far as his hand', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 20,
-    on: { on: 'engine.started' }, if: { is: 'stage', of: 'work' },
-    steps: [
-      { name: 'palm', does: [{ who: 'sabri', does: 'sabri.palm', at: 'his wing', looks: 'nothing' }, { who: 'sabri', does: 'sabri.waits', at: 'his wing', looks: 'you', if: { played: 'sabri.palm', within: 60 } }], until: { any: [{ is: 'engine', of: false }, { all: [{ after: 3 }, { is: 'ear', of: ['quiet', 'chirps', 'squeals', 'whines', 'limps', 'eased'] }] }, { after: 12 }] },
-        then: [{ if: { is: 'engine', of: false }, go: 'end' }, { if: { is: 'ear', of: 'squeals' }, go: 'no' }, { if: { is: 'ear', of: ['whines', 'chirps'] }, go: 'so-so' }, { if: { is: 'ear', of: 'limps' }, go: 'counts' }, { go: 'yes' }] },
-      { name: 'no', does: [{ who: 'sabri', does: 'sabri.hurts', looks: 'you' }], then: 'end' },
-      { name: 'so-so', does: [{ who: 'sabri', does: 'sabri.tips', looks: 'you' }], then: 'end' },
-      { name: 'counts', does: [{ who: 'sabri', does: 'sabri.counts', looks: 'you' }], then: 'end' },
-      { name: 'yes', does: [{ who: 'sabri', does: 'sabri.nods', looks: 'you' }] },
+      { name: 'an old man', does: oldMan },
     ],
   },
 
@@ -287,25 +322,33 @@ export const visit: readonly Scene[] = [
   {
     id: 'the farewell', about: 'you have said it, and now it has to drive', rank: 'visit', cast: ['owner', 'sabri'], again: 0, on: { on: 'job.handed' }, keeps: 40,
     steps: [
-      { name: 'called back', does: [{ who: 'owner', does: 'any.comes back', at: 'your side', looks: 'you', if: { not: { here: 'owner' } } }] },
+      { name: 'called back', does: [
+        { who: 'owner', does: 'any.comes back', at: 'your side', looks: 'you', if: { not: { here: 'owner' } } },
+        { who: 'sabri', does: 'sabri.back from Vahit', at: 'his wing', if: { all: [{ not: { here: 'sabri' } }, today('backgammon'), { not: today('the last car has gone') }] } },
+      ] },
       // Everybody listens to the same thing, and each of them hears something else.
-      { name: 'listen', quiet: true, does: [{ who: 'owner', does: 'any.listens', at: 'your side', looks: 'engine' }, { who: 'sabri', does: 'sabri.palm', at: 'his wing', looks: 'owner', if: { not: { played: 'sabri.palm', within: 60 } } }], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
+      { name: 'listen', quiet: true, does: [{ who: 'owner', does: 'any.listens', at: 'your side', looks: 'engine' }, { who: 'sabri', does: 'sabri.stands', at: 'his wing', looks: 'owner' }], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
       { name: 'say it', does: [{ who: 'owner', does: 'hayri.takes book', with: 'notebook', if: { all: [{ role: 'owner', of: 'hayri' }, { played: 'hayri.lays book' }, { not: { played: 'hayri.takes book' } }] } }], until: { any: [{ on: 'job.left' }, { still: 1.5 }] } },
       { name: 'two raps', does: [
         { who: 'sabri', does: 'sabri.goodbye', at: 'his wing', looks: 'car' },
+        { who: 'sabri', does: 'sabri.goodbye anyway', at: 'his wing', looks: 'car', if: dead('owner') },
         { who: 'owner', does: 'any.gets in', at: 'seat', looks: 'you' },
-        { who: 'hayri', does: 'hayri.gets in', at: 'seat', looks: 'you', says: ['hayri.leaves.4', 'hayri.leaves.1', 'hayri.leaves.2'], if: { all: [{ role: 'owner', of: 'hayri' }, { is: 'back', of: false }] } },
-        { who: 'fikret', does: 'fikret.gets in', at: 'seat', looks: 'you', says: ['fikret.leaves.4', 'fikret.leaves.1', 'fikret.leaves.3', 'fikret.leaves.5'], if: { all: [{ role: 'owner', of: 'fikret' }, { is: 'back', of: false }] } },
+        { who: 'hayri', does: 'hayri.gets in', at: 'seat', looks: 'you', says: ['hayri.leaves.4', 'hayri.leaves.1', 'hayri.leaves.2'], if: { all: [{ role: 'owner', of: 'hayri' }, { is: 'back', of: false }, { not: dead('owner') }] } },
+        { who: 'fikret', does: 'fikret.gets in', at: 'seat', looks: 'you', says: ['fikret.leaves.4', 'fikret.leaves.1', 'fikret.leaves.3', 'fikret.leaves.5'], if: { all: [{ role: 'owner', of: 'fikret' }, { is: 'back', of: false }, { not: dead('owner') }] } },
+        { who: 'owner', does: 'any.tries it', at: 'seat', looks: 'hands', if: dead('owner') },
+        { who: 'street', does: 'tow.comes for it', if: hooked('owner') },
       ] },
       { name: 'goes', does: [
         { who: 'owner', does: 'any.drives off', at: 'street', looks: 'street' },
-        { who: 'hayri', does: 'hayri.four metres', at: 'street', looks: 'you', if: { all: [{ role: 'owner', of: 'hayri' }, { played: 'hayri.drives off' }, { not: { played: 'hayri.four metres' } }] } },
-        { who: 'fikret', does: 'fikret.hoots', at: 'street', if: { all: [{ role: 'owner', of: 'fikret' }, { not: { played: 'fikret.hoots' } }] } },
+        { who: 'hayri', does: 'hayri.four metres', at: 'street', looks: 'you', if: { all: [{ role: 'owner', of: 'hayri' }, { played: 'hayri.drives off' }, { not: { played: 'hayri.four metres' } }, { not: dead('owner') }] } },
+        { who: 'fikret', does: 'fikret.hoots', at: 'street', if: { all: [{ role: 'owner', of: 'fikret' }, { not: { played: 'fikret.hoots' } }, { not: dead('owner') }] } },
+        ...goesDead('owner'),
       ] },
       { name: 'the road', quiet: true, does: [
         { who: 'street', does: 'street.takes', if: { is: 'last', of: ['none', 'wait', 'quiet', 'eased', 'chirps'] } },
         { who: 'street', does: 'street.takes noise', if: { is: 'last', of: ['squeals', 'whines'] } },
         { who: 'street', does: 'street.takes limp', if: { is: 'last', of: 'limps' } },
+        { who: 'street', does: 'street.silence', if: dead('owner') },
       ] },
       { name: 'chalk', does: [{ who: 'sabri', does: 'sabri.plate', at: 'post', with: 'chalk' }, { who: 'shop', does: 'shop.seeds', if: { lately: 'said', within: 60, where: { line: 'fikret.leaves.3' } } }] },
     ],
@@ -315,7 +358,8 @@ export const visit: readonly Scene[] = [
     if: { not: { lately: 'job.handed', within: 30 } },
     steps: [
       { name: 'say it', until: { any: [{ on: 'job.opened' }, { still: 1 }] }, does: [{ who: 'sabri', does: 'sabri.sorry', looks: 'hands' }] },
-      { name: 'goes', quiet: true, does: [{ who: 'comer', does: 'any.drives home', at: 'street', looks: 'street' }] },
+      { name: 'the hook', does: [{ who: 'street', does: 'tow.comes for it', if: hooked('comer') }] },
+      { name: 'goes', quiet: true, does: [{ who: 'comer', does: 'any.drives home', at: 'street', looks: 'street' }, ...goesDead('comer')] },
       { name: 'nothing', quiet: true, does: [{ who: 'street', does: 'street.silence' }], then: [{ if: { role: 'comer', of: 'hayri' }, go: 'a hat' }, { go: 'sweep' }] },
       { name: 'a hat', does: [{ who: 'shop', does: 'shop.hat' }, { who: 'sabri', does: 'sabri.writes', at: 'floor', with: 'chalk', says: 'sabri.chalk.6' }], then: 'end' },
       { name: 'sweep', does: [{ who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'floor', says: 'sabri.after.3' }] },

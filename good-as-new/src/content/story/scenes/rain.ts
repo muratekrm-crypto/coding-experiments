@@ -47,11 +47,12 @@ export const rain: readonly Scene[] = [
     steps: [
       { name: 'the floor', does: [{ who: 'sabri', does: 'sabri.floor palm', at: 'floor', looks: 'floor' }] },
       { name: 'for us', does: [{ who: 'sabri', does: 'sabri.floor palm', at: 'floor', looks: 'you', says: 'sabri.rain.3' }] },
-      { name: 'the light', quiet: true, does: [{ who: 'street', does: 'tow.light' }, { who: 'sabri', does: 'sabri.room', at: 'stool', with: 'glass' }] },
-      { name: 'it stops', quiet: true, does: [{ who: 'street', does: 'tow.stops' }] },
+      { name: 'the light', quiet: true, does: [{ who: 'street', does: 'tow.light, dry' }, { who: 'street', does: 'tow.light', if: raining }, { who: 'sabri', does: 'sabri.room', at: 'stool', with: 'glass' }] },
+      { name: 'it stops', quiet: true, does: [{ who: 'street', does: 'tow.stops, dry' }, { who: 'street', does: 'tow.stops', if: raining }] },
       // The longest silence in the game. It is over when they get down, and not before.
       { name: 'the cab', quiet: true, does: [{ who: 'comer', does: 'any.towed in', at: 'truck', looks: 'you' }] },
-      { name: 'set down', quiet: true, does: [{ who: 'street', does: 'tow.sets down' }, { who: 'comer', does: 'any.stays outside', at: 'gate', looks: 'you' }] },
+      { name: 'set down', quiet: true, does: [{ who: 'street', does: 'tow.sets down, dry' }, { who: 'street', does: 'tow.sets down', if: raining },
+        { who: 'comer', does: 'any.stays in the gate', at: 'gate', looks: 'you' }, { who: 'comer', does: 'any.stays outside', at: 'gate', looks: 'you', if: raining }] },
       { name: 'in here', does: [
         { who: 'comer', does: 'any.quiet', at: 'your side', looks: 'car' },
         { who: 'fikret', does: 'fikret.patch', at: 'bench', with: 'patch', looks: 'you', if: { all: [{ role: 'comer', of: 'fikret' }, { is: 'holds', of: 'patch' }] } },
@@ -59,7 +60,7 @@ export const rain: readonly Scene[] = [
         { who: 'hayri', does: 'hayri.hat in hands', at: 'your side', with: 'hat', looks: 'you', says: 'hayri.tow.2', if: { all: [{ role: 'comer', of: 'hayri' }, { not: { is: 'holds', of: 'patch' } }] } },
       ] },
       { name: 'nobody', quiet: true, until: { any: [{ on: 'job.opened' }, { after: 5 }] } },
-      { name: 'ask him', does: [{ who: 'sabri', does: 'sabri.booms', at: 'you', looks: 'you', says: 'sabri.rain.5', if: { role: 'comer', of: ['fikret', 'bayram'] } }] },
+      { name: 'ask him', does: [{ who: 'sabri', does: 'sabri.booms', at: 'you', looks: 'you', says: 'sabri.rain.5', if: { all: [raining, { role: 'comer', of: ['fikret', 'bayram'] }] } }] },
       { name: 'now', order: 'greet', does: [{ who: 'street', does: 'tow.goes' }] },
     ],
   },
@@ -107,6 +108,9 @@ export const rain: readonly Scene[] = [
   {
     id: 'the first tea', about: 'he puts it down, and could go now', rank: 'visit', cast: ['seref'], again: 'day', on: { on: 'line.said', is: { line: 'street.seref' } }, keeps: 200,
     steps: [
+      // He has been in here with all of it already. Then he only has something to say.
+      { name: 'who it is', then: [{ if: { any: [{ played: 'seref.brings', day: 'today' }, { played: 'seref.comes', day: 'today' }] }, go: 'looks in' }, { go: 'comes' }] },
+      { name: 'looks in', does: [{ who: 'seref', does: 'any.looks in', at: 'gate', with: 'tray', looks: 'you' }], until: { any: [{ on: 'said', is: { who: 'seref' } }, { after: 20 }] }, then: 'goes' },
       { name: 'comes', does: [{ who: 'seref', does: 'seref.comes', at: 'tea', with: 'tray' }, { who: 'seref', does: 'seref.brings', at: 'tea', with: 'tray', if: { not: { played: 'seref.brings' } } }] },
       { name: 'stays', does: [{ who: 'seref', does: 'seref.stays', at: 'bench', with: 'tray', looks: 'you' }], until: { any: [{ on: 'said', is: { who: 'seref' } }, { after: 20 }] } },
       { name: 'goes', does: [{ who: 'seref', does: 'seref.goes', at: 'away' }] },
@@ -116,7 +120,7 @@ export const rain: readonly Scene[] = [
     id: 'it is settled', about: 'and what the old man does with it', rank: 'own', cast: ['sabri'], needs: ['sabri'], again: 'visit', on: [{ on: 'job.settled' }, { on: 'job.kept' }], keeps: 150,
     if: { is: 'stage', of: ['none', 'done'] },
     steps: [
-      { name: 'the shelf', quiet: true, does: [{ who: 'sabri', does: 'sabri.shelf', at: 'shelf', if: { is: 'today', of: 'tape' } }] },
+      { name: 'the shelf', quiet: true, does: [{ who: 'sabri', does: 'sabri.shelf', at: 'shelf', if: { is: 'stuff', of: 'tape' } }] },
       { name: 'late', does: [{ who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'nothing', says: ['sabri.after.2', 'sabri.after.1'] }] },
     ],
   },

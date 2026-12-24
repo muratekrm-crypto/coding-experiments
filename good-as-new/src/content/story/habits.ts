@@ -1,7 +1,8 @@
 /**
  * What people do when nothing asks anything of them. Every row has a reason (`if`), a place and a rest,
  * and nobody does the same thing twice running. What has just happened pulls hardest: whoever saw you
- * drop a bolt looks at the floor, and not at the calendar.
+ * drop a bolt looks at the floor, and not at the calendar. How often on one day the act itself knows
+ * (`acts.ts`), so a long day needs many of them, and in between somebody may just sit there.
  */
 import type { Cond, Habit } from './types.ts';
 
@@ -14,9 +15,10 @@ const nobodyWorks: Cond = { any: [{ is: 'idle', of: { min: 15 } }, { is: 'stage'
 const youWork: Cond = { all: [{ is: 'stage', of: ['talk', 'work'] }, { is: 'idle', of: { max: 12 } }] };
 
 const sabri: readonly Habit[] = [
-  { who: 'sabri', does: 'sabri.palm', at: ['his wing'], if: runs, looks: 'nothing', rest: 60, pull: 5 },
-  { who: 'sabri', does: 'sabri.rings', at: ['his wing'], with: 'glass', if: runs, looks: 'glass', rest: 90, pull: 3 },
-  { who: 'sabri', does: 'sabri.two hands', at: ['his wing'], if: { all: [runs, { is: 'runs', of: { min: 12 } }] }, rest: 240, pull: 2 },
+  { who: 'sabri', does: 'sabri.rings', at: ['his wing'], with: 'glass', if: runs, looks: 'glass', rest: 150, pull: 2 },
+  { who: 'sabri', does: 'sabri.washer', at: ['his bench'], if: { all: [runs, { is: 'runs', of: { min: 10 } }] }, looks: 'part', rest: 9000, pull: 2 },
+  { who: 'sabri', does: 'sabri.page shakes', at: ['his wing'], with: 'newspaper', if: { all: [runs, { is: 'runs', of: { min: 8 } }] }, looks: 'newspaper', rest: 9000, pull: 2 },
+  { who: 'sabri', does: 'sabri.spoon', at: ['his wing'], if: { all: [runs, { is: 'runs', of: { min: 12 } }, { played: 'the farewell' }] }, looks: 'nothing', rest: 9000, pull: 2.5 },
   { who: 'sabri', does: 'sabri.sole', at: ['his wing'], if: { all: [runs, { is: 'runs', of: { min: 25 } }] }, rest: 2400, pull: 3 },
   { who: 'sabri', does: 'sabri.shoe', at: ['stool'], if: dropped, looks: 'floor', rest: 40, pull: 9 },
   { who: 'sabri', does: 'sabri.cold tea', at: ['stool'], with: 'glass', if: quiet, looks: 'glass', rest: 500 },
@@ -25,7 +27,7 @@ const sabri: readonly Habit[] = [
   { who: 'sabri', does: 'sabri.nuts', at: ['his bench'], if: quiet, looks: 'you', rest: 320 },
   { who: 'sabri', does: 'sabri.hangs', at: ['spanners'], with: 'spanner', if: quiet, looks: 'spanner', rest: 420 },
   { who: 'sabri', does: 'sabri.post', at: ['post'], if: quiet, looks: 'street', rest: 480 },
-  { who: 'sabri', does: 'sabri.tarp', at: ['tarp'], if: { all: [quiet, nobodyWorks] }, rest: 1500, pull: 0.8 },
+  { who: 'sabri', does: 'sabri.tarp', at: ['tarp'], if: { all: [quiet, nobodyWorks, { not: { played: 'sabri.asks tarp', day: 'today' } }] }, rest: 1500, pull: 0.8 },
   { who: 'sabri', does: 'sabri.cat', at: ['stool'], if: { all: [quiet, { is: 'hour', of: { min: 9 } }] }, looks: 'nothing', rest: 2600, pull: 0.8 },
   { who: 'sabri', does: 'sabri.lunch', at: ['his bench'], if: { is: 'hour', of: [12, 13] }, rest: 9000, pull: 6 },
   { who: 'sabri', does: 'sabri.chews', at: ['stool'], if: { all: [{ played: 'sabri.lunch', within: 300 }, youWork] }, looks: 'hands', rest: 9000, pull: 8 },
@@ -41,10 +43,19 @@ const sabri: readonly Habit[] = [
   { who: 'sabri', does: 'sabri.wire', at: ['his bench'], with: 'part', if: quiet, looks: 'part', rest: 900 },
   { who: 'sabri', does: 'sabri.sugar', at: ['stool'], with: 'glass', if: quiet, looks: 'glass', rest: 1000 },
   { who: 'sabri', does: 'sabri.winds', at: ['stool'], if: { all: [quiet, { is: 'silent', of: { min: 6 } }] }, looks: 'nothing', rest: 9000 },
-  { who: 'sabri', does: 'sabri.tape finger', at: ['his bench'], if: quiet, looks: 'hands', rest: 2600 },
+  { who: 'sabri', does: 'sabri.label', at: ['his bench'], if: quiet, looks: 'hands', rest: 2600 },
   { who: 'sabri', does: 'sabri.fly', at: ['stool'], if: { all: [quiet, { is: 'silent', of: { min: 10 } }, { is: 'weather', of: ['sun', 'grey'] }] }, looks: 'nothing', rest: 2600 },
   { who: 'sabri', does: 'sabri.salutes', at: ['gate'], if: quiet, looks: 'street', rest: 3600 },
   { who: 'sabri', does: 'sabri.bulb', at: ['his bench'], if: quiet, looks: 'hands', rest: 9000, pull: 0.8 },
+  { who: 'sabri', does: 'sabri.leaf', at: ['calendar'], if: { all: [quiet, { is: 'hour', of: { max: 12 } }] }, looks: 'calendar', rest: 9000 },
+  { who: 'sabri', does: 'sabri.string', at: ['his bench', 'stool'], if: quiet, looks: 'hands', rest: 9000 },
+  { who: 'sabri', does: 'sabri.button', at: ['stool'], if: { all: [quiet, { is: 'silent', of: { min: 8 } }] }, looks: 'hands', rest: 9000 },
+  { who: 'sabri', does: 'sabri.vice', at: ['his bench'], if: quiet, looks: 'hands', rest: 9000 },
+  { who: 'sabri', does: 'sabri.biscuits', at: ['his bench', 'shelf'], if: quiet, looks: 'hands', rest: 9000 },
+  { who: 'sabri', does: 'sabri.wall', at: ['spanners'], if: { all: [quiet, { is: 'silent', of: { min: 6 } }] }, looks: 'nothing', rest: 9000 },
+  { who: 'sabri', does: 'sabri.cushion', at: ['stool'], if: quiet, looks: 'hands', rest: 9000 },
+  { who: 'sabri', does: 'sabri.file', at: ['his bench'], if: { all: [quiet, youWork] }, looks: 'hands', rest: 9000 },
+  { who: 'sabri', does: 'sabri.tyre leans', at: ['shelf'], if: quiet, looks: 'nothing', rest: 9000 },
   { who: 'sabri', does: 'sabri.sits', at: ['stool'], if: quiet, looks: 'hands', rest: 45, pull: 0.7 },
 ];
 
@@ -75,12 +86,20 @@ const hayri: readonly Habit[] = [
   { who: 'hayri', does: 'hayri.collar', at: ['step', 'gate'], if: { all: [quiet, { is: 'weather', of: ['rain', 'grey', 'snow'] }] }, rest: 700 },
   { who: 'hayri', does: 'hayri.looks out', at: ['gate'], if: quiet, looks: 'street', rest: 420 },
   { who: 'hayri', does: 'hayri.coat', at: ['step', 'gate'], if: quiet, rest: 1500 },
+  { who: 'hayri', does: 'hayri.headlamp', at: ['tail'], if: { all: [quiet, theirs] }, looks: 'car', rest: 9000 },
+  { who: 'hayri', does: 'hayri.edge', at: ['tail', 'roof'], if: { all: [quiet, { is: 'silent', of: { min: 8 } }] }, looks: 'floor', rest: 9000 },
+  { who: 'hayri', does: 'hayri.tins', at: ['bench', 'calendar'], if: quiet, looks: 'nothing', rest: 9000 },
+  { who: 'hayri', does: 'hayri.washer', at: ['bench'], if: { all: [quiet, { is: 'idle', of: { max: 25 } }] }, looks: 'hands', rest: 9000 },
+  { who: 'hayri', does: 'hayri.peppermint', if: { all: [quiet, { is: 'silent', of: { min: 14 } }] }, looks: 'hands', rest: 9000, pull: 1.5 },
+  { who: 'hayri', does: 'hayri.umbrella', at: ['bench'], with: 'umbrella', if: { all: [quiet, { is: 'weather', of: 'rain' }] }, rest: 9000, pull: 1.5 },
   { who: 'hayri', does: 'hayri.stands', at: ['roof'], looks: 'hands', rest: 40, pull: 0.6 },
 ];
 
 const fikret: readonly Habit[] = [
   { who: 'fikret', does: 'fikret.floor', if: dropped, looks: 'floor', rest: 40, pull: 9 },
-  { who: 'fikret', does: 'fikret.roof', at: ['roof'], if: { all: [theirs, runs, { is: 'limps' }] }, looks: 'nothing', rest: 80, pull: 6 },
+  // Twice, and each time in another way. If it should ever come round, his fingers are up there (`quiet`).
+  { who: 'fikret', does: 'fikret.roof', at: ['roof'], if: { all: [theirs, runs, { is: 'limps' }] }, looks: 'nothing', rest: 90, pull: 6 },
+  { who: 'fikret', does: 'fikret.roof again', at: ['roof'], if: { all: [theirs, runs, { is: 'limps' }, { not: { played: 'fikret.roof', within: 90 } }] }, looks: 'engine', rest: 90, pull: 5 },
   { who: 'fikret', does: 'fikret.with it', at: ['gate', 'post'], if: { is: 'scream' }, looks: 'engine', rest: 600, pull: 6 },
   { who: 'fikret', does: 'fikret.to the car', if: { all: [quiet, theirs, { is: 'silent', of: { min: 8 } }] }, looks: 'car', rest: 2600 },
   { who: 'fikret', does: 'fikret.whistles', if: { lately: 'bolt.cracked', within: 10 }, looks: 'hands', rest: 200, pull: 6 },
@@ -101,6 +120,13 @@ const fikret: readonly Habit[] = [
   { who: 'fikret', does: 'fikret.sits', at: ['chair', 'tyres'], if: quiet, looks: 'hands', rest: 440 },
   { who: 'fikret', does: 'fikret.boot', at: ['tail'], if: { all: [quiet, theirs] }, rest: 1500 },
   { who: 'fikret', does: 'fikret.cloth', at: ['tail'], with: 'rag', if: { all: [quiet, theirs] }, rest: 2000 },
+  { who: 'fikret', does: 'fikret.sign', at: ['roof'], if: { all: [quiet, theirs] }, looks: 'car', rest: 9000 },
+  { who: 'fikret', does: 'fikret.comb', at: ['roof', 'post'], with: 'comb', if: quiet, looks: 'nothing', rest: 9000 },
+  { who: 'fikret', does: 'fikret.coin', at: ['bench'], with: 'money', if: quiet, looks: 'hands', rest: 9000 },
+  { who: 'fikret', does: 'fikret.mat', at: ['gate'], if: { all: [quiet, theirs] }, looks: 'street', rest: 9000 },
+  { who: 'fikret', does: 'fikret.rocks chair', at: ['chair'], if: { all: [quiet, { is: 'silent', of: { min: 8 } }] }, looks: 'chair', rest: 9000 },
+  { who: 'fikret', does: 'fikret.yawns', at: ['post', 'gate'], if: { all: [quiet, { is: 'hour', of: { min: 13 } }] }, looks: 'nothing', rest: 9000 },
+  { who: 'fikret', does: 'fikret.pushups', at: ['bench'], if: { all: [quiet, { is: 'silent', of: { min: 14 } }] }, looks: 'you', rest: 9000 },
   { who: 'fikret', does: 'fikret.shifts', at: ['post', 'gate'], rest: 60, looks: 'hands', pull: 0.6 },
 ];
 
@@ -118,6 +144,13 @@ const anybody: readonly Habit[] = [
   { who: 'anybody', does: 'any.cat', at: ['step', 'tail'], if: quiet, rest: 1500 },
   { who: 'anybody', does: 'any.shows', at: ['chair', 'step'], if: quiet, rest: 1100 },
   { who: 'anybody', does: 'any.sits', at: ['chair', 'tyres'], if: quiet, looks: 'hands', rest: 440 },
+  { who: 'anybody', does: 'any.price list', at: ['calendar'], if: quiet, rest: 9000 },
+  { who: 'anybody', does: 'any.spanners', at: ['bench'], if: quiet, looks: 'spanner', rest: 9000 },
+  { who: 'anybody', does: 'any.wipes hands', with: 'handkerchief', if: quiet, looks: 'hands', rest: 9000 },
+  { who: 'anybody', does: 'any.pit', at: ['tail'], if: quiet, looks: 'floor', rest: 9000 },
+  { who: 'anybody', does: 'any.soles', at: ['step', 'roof'], if: quiet, looks: 'floor', rest: 9000 },
+  { who: 'anybody', does: 'any.hums', at: ['chair', 'step'], if: { all: [quiet, { is: 'silent', of: { min: 12 } }] }, looks: 'nothing', rest: 9000 },
+  { who: 'anybody', does: 'any.window', at: ['tail', 'passenger'], if: { all: [quiet, theirs] }, looks: 'car', rest: 9000 },
   { who: 'anybody', does: 'any.stands', at: ['roof', 'gate', 'step'], looks: 'hands', rest: 45, pull: 0.6 },
 ];
 

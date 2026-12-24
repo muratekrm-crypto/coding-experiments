@@ -9,6 +9,7 @@
  */
 import { ACTS } from '../content/story/acts.ts';
 import { SPOTS } from '../content/story/places.ts';
+import { WHEN } from '../content/story/when.ts';
 import type { Cond, Doing as Asked, Facts, Habit, Meanwhile, Order, Says, Scene, Script, Step, StoryEvent, Talk } from '../content/story/types.ts';
 import { aboutOf, arrange, nextScene, noticed, scene as sceneWords, SCENES } from '../content/words/index.ts';
 import type { About, Noticed, Told, Weather } from '../content/words/index.ts';
@@ -81,6 +82,12 @@ const CHOICE = 4;
 const LOOKS = 4;
 /** Steps one scene may take at once. More than that is a circle. */
 const HASTE = 12;
+/** So often a day one can see somebody do the same thing. The third time it is a cuckoo clock. */
+const TWICE = 2;
+/** With so many things of their own nobody begins who began like that on the last day. */
+const ANEW = 3;
+/** Minutes that go by at once, and somebody ought to say so. */
+const HOURS = 60;
 
 const has = (id: string): id is ActId => id in ACTS;
 const actOf = (who: PersonId, what: string): ActId => (has(`${who}.${what}`) ? `${who}.${what}` as ActId : `any.${what}` as ActId);
@@ -89,8 +96,9 @@ const SEATS: ReadonlySet<SpotId> = new Set(['stool', 'chair', 'tyres', 'step']);
 function begun(seed: number): Story {
   return {
     now: 0, rest: 0, chance: { story: sow(seed, 'story') }, next: 1, bodies: {}, runs: [], dues: [], played: {}, acts: {} as Story['acts'],
+    day: 0, dawn: 0, minute: 0, often: {}, before: [], works: false, did: {}, cars: {},
     mouth: { now: null, speaks: null, hush: 0, turns: [], free: 0, last: 0, said: [], small: {} }, lately: [], street: 0,
-    you: { job: null, at: 'door', idle: 0, pulls: 0, leaves: 0 }, ear: deaf(), round: null, comes: [], gone: [], out: [], orders: [],
+    you: { job: null, at: 'door', idle: 0, pulls: 0, leaves: 0, rod: false, hands: -1, off: -1 }, ear: deaf(), round: null, comes: [], gone: [], out: [], orders: [],
   };
 }
 
@@ -159,6 +167,8 @@ export class Director {
     const opened = events.find((one) => one.type === 'job.opened');
     // Whoever comes in says things in the order in which they come to them, and not in that of the rules.
     const order = opened === undefined || lines.length === 0 ? lines : arrange(lines.filter(({ job }) => job === opened.job), this.#about(lines[0]!));
+    // Whatever happens now happens this late.
+    this.#hours();
     for (const event of events) if (event.type !== 'line.said') this.#happens(event as StoryEvent);
     for (const said of opened === undefined ? lines : [...lines.filter(({ job }) => job !== opened.job), ...order]) {
       this.#happens(said);
@@ -181,7 +191,10 @@ export class Director {
   #beat(signals: Signals | null): void {
     const { story } = this;
     story.now += BEAT;
+    this.#hours();
+    const ran = story.ear.runs > 0;
     story.ear = listen(story.ear, BEAT, signals);
+    if (ran && story.ear.runs === 0) story.you.off = story.now;
     story.lately = story.lately.filter(({ at }) => story.now - at < MEMORY);
     this.#facts = this.#look(signals);
     this.#gather();
@@ -218,6 +231,18 @@ export class Director {
 
   #now(cast: Cast, time = 0, heard: readonly string[] = []): Now {
     return { ...cast, facts: this.facts, story: this.story, time, since: 0, heard };
+  }
+
+  /** A day begins, and nobody has done anything yet. Or it is suddenly an hour later. */
+  #hours(): void {
+    const { story } = this;
+    const { clock: { day, minute } } = this.#state;
+    const passed = minute - story.minute;
+    story.minute = minute;
+    if (day !== story.day) {
+      if (story.works) story.before = [...Object.keys(story.often), ...Object.keys(story.played).filter((id) => story.played[id]!.at >= story.dawn)];
+      Object.assign(story, { day, dawn: story.now, often: {}, did: {}, works: false });
+    } else if (passed >= HOURS && this.#state.days?.stage === 'open') this.#happens({ type: 'hours', passed: Math.floor(passed / 60), hour: Math.floor(minute / 60) });
   }
 
   // ---- What happens ---------------------------------------------------------------------------------
@@ -264,6 +289,7 @@ export class Director {
     if (/^(bolt|part|patch)\./.test(type)) {
       touch(story.ear);
       you.at = 'engine';
+      you.hands = story.now;
     }
     switch (type) {
       case 'job.opened':
@@ -285,6 +311,7 @@ export class Director {
         break;
       case 'day.began':
         you.pulls = you.leaves = 0;
+        story.works = true;
         break;
       case 'you.leaves':
         you.at = 'out';
@@ -295,6 +322,10 @@ export class Director {
       case 'day.arrives':
         story.gone = story.gone.filter((one) => one !== event.who);
         if (!story.comes.includes(event.who)) story.comes.push(event.who);
+        story.cars[event.who] = { how: event.how, runs: null };
+        break;
+      case 'engine.started':
+        this.#turned(event.car, true);
         break;
       case 'echo.thanks':
         story.gone = story.gone.filter((one) => one !== event.by);
@@ -303,6 +334,8 @@ export class Director {
       case 'car.observed': {
         const from = 'from' in event.seen ? event.seen.from : null;
         you.at = from === 'under' ? 'under' : from === 'cabin' || event.seen.test === 'dash' || event.seen.test === 'drive' ? 'wheel' : 'engine';
+        if (event.seen.test === 'rod') you.rod = true;
+        if (event.seen.test === 'key') this.#turned(event.car, event.seen.key.starts);
         break;
       }
       case 'gap.day':
@@ -319,10 +352,17 @@ export class Director {
     }
   }
 
+  /** The key, and what came of it. */
+  #turned(car: string, runs: boolean): void {
+    const who = this.#state.jobs.findLast((one) => one.car === car)?.who;
+    if (who !== undefined && this.story.cars[who] !== undefined) this.story.cars[who]!.runs = runs;
+  }
+
   #turnsTo(job: number): void {
     const { story } = this;
     if (story.you.job === job) return;
     story.you.job = job;
+    story.you.hands = story.you.off = story.now;
     story.ear = deaf();
   }
 
@@ -354,7 +394,9 @@ export class Director {
       }
       const body = story.bodies[who]!;
       const speaks = story.mouth.now?.who === who || story.mouth.turns.some((one) => one.who === who);
-      if (!speaks && !this.#held(who) && !story.dues.some(({ comer }) => comer === who) && (body.now.at === 'away') === near) this.#place(who, near ? 'roof' : 'away');
+      if (speaks || this.#held(who) || story.dues.some(({ comer }) => comer === who) || (body.now.at === 'away') !== near) continue;
+      // Nobody has staged it, but nobody is here again, or gone, from one moment to the next.
+      this.#does(who, { does: this.#can(actOf(who, near ? 'comes back' : 'walks off'), who) ?? (near ? 'any.comes' : 'any.goes out'), at: near ? 'roof' : 'away', with: null, looks: null }, 'scene');
     }
     for (const [who, body] of Object.entries(story.bodies)) {
       if (PLACES.has(who) && !this.#held(who) && story.now >= body.now.until) {
@@ -371,7 +413,7 @@ export class Director {
       }
       if (left || PLACES.has(who) || this.#held(who) || should.some((one) => one.who === who) || story.out.includes(who) || this.#waitedFor(who)) continue;
       // Nobody has staged it, and they have no business here any more.
-      this.#does(who, { does: actOf(who, who === 'sabri' ? 'goes home' : 'leaves'), at: 'away', with: null, looks: null }, 'scene');
+      this.#does(who, { does: this.#can(actOf(who, who === 'sabri' ? 'goes home' : 'leaves'), who) ?? 'any.goes', at: 'away', with: null, looks: null }, 'scene');
     }
   }
 
@@ -428,8 +470,21 @@ export class Director {
     const { row } = ACTS[what.does];
     if (row !== undefined) sceneWords(row, this.#about({ who, job: story.you.job }), this.#told);
     story.acts[what.does] = story.now;
+    story.often[what.does] = (story.often[what.does] ?? 0) + 1;
+    if (own === 'habit' && !ACTS[what.does].pose) story.did[who] = (story.did[who] ?? 0) + 1;
     this.#beats.push({ type: 'act', at: story.now, who, does: what.does, spot: at, own });
     if (own === 'scene') this.#happens({ type: 'does', who, does: what.does });
+  }
+
+  /**
+   * Whether one could see that today: what it speaks of is there, and nobody has seen it so often already
+   * that there are no other words left for it. Null: not today.
+   */
+  #can(does: ActId, who: PersonId, cast: Cast = { owner: this.facts.owner || null, comer: who }): ActId | null {
+    const { sees, row, pose } = ACTS[does];
+    const when = WHEN[does];
+    if (when !== undefined && !holds(when, this.#now(cast))) return null;
+    return pose === true || (this.story.often[does] ?? 0) < Math.min(TWICE, row === undefined ? sees.length : 1) ? does : null;
   }
 
   /** Of several things for the same person the last one that fits is meant. */
@@ -438,17 +493,26 @@ export class Director {
     const each = new Map<PersonId, Asked>();
     for (const doing of all) {
       const who = whoIs(doing.who, run);
-      if (who !== null && (doing.if === undefined || holds(doing.if, now))) each.set(who, doing);
+      if (who === null || (doing.if !== undefined && !holds(doing.if, now))) continue;
+      if (doing.says !== undefined || !each.has(who) || this.#can(own(doing.does, who), who, run) !== null) each.set(who, doing);
     }
     for (const [who, doing] of each) this.#performs(run, who, doing, aside);
   }
 
-  /** What a scene asks of somebody. Whoever isn't here and isn't told where to be stays away. */
+  /** What a scene asks of somebody. Whoever isn't here and isn't told where to be stays away, and whoever has gone until something brings them back. */
   #performs(run: Run, who: PersonId, doing: Asked, aside: boolean): void {
     const { story } = this;
     const body = story.bodies[who];
     if (body === undefined && doing.at === undefined && !PLACES.has(who)) return;
-    const does = doing.does in ACTS ? own(doing.does, who) : doing.does;
+    const asked = own(doing.does, who);
+    const { comes, leaves, out } = ACTS[asked];
+    if (comes !== true && (story.gone.includes(who) || body?.now.at === 'away')) return;
+    const goesOn = body !== undefined && body.own === 'scene' && body.now.does === asked;
+    // What nobody wants to see a third time they do without anybody having to look. The light and the street needn't.
+    const does = goesOn ? asked : this.#can(asked, who, run)
+      ?? (PLACES.has(who) ? null : leaves ? 'any.goes' : out ? 'any.goes out' : comes ? 'any.comes' : this.#restOf(who, doing.at ?? body?.now.at ?? 'gate'));
+    if (does === null) return;
+    if (comes === true) story.gone = story.gone.filter((one) => one !== who);
     const what = { does, at: doing.at ?? body?.now.at ?? 'street', with: doing.with ?? null, looks: this.#eyes(doing, run) };
     this.#does(who, what, 'scene');
     const { at, until } = story.bodies[who]!.now;
@@ -708,7 +772,7 @@ export class Director {
     const { mouth } = story;
     if (mouth.now !== null || mouth.turns.length === 0 || story.now < mouth.free || this.hushed) return;
     // Whoever is out for a walk and has something to say about their car puts their head in.
-    for (const { who, said } of mouth.turns) if (said !== null && story.out.includes(who) && story.bodies[who]?.now.at === 'away') this.#does(who, { does: 'any.looks in', at: 'gate', with: null, looks: 'you' }, 'scene');
+    for (const { who, said } of mouth.turns) if (said !== null && story.out.includes(who) && story.bodies[who]?.now.at === 'away') this.#does(who, { does: this.#can('any.looks in', who) ?? 'any.comes', at: 'gate', with: null, looks: 'you' }, 'scene');
     const at = mouth.turns.findIndex(({ who }) => who in story.bodies && story.bodies[who]!.now.at !== 'away');
     if (at < 0) return;
     const [turn] = mouth.turns.splice(at, 1);
@@ -723,7 +787,7 @@ export class Director {
     if (again) Object.assign(speech, { bubbles: [], until: story.now + ACTS['any.said so'].takes });
     story.mouth.now = speech;
     story.mouth.speaks = turn.run;
-    if (again) this.#does(who, { does: 'any.said so', at: story.bodies[who]!.now.at, with: null, looks: 'you' }, 'scene');
+    if (again) this.#does(who, { does: this.#can('any.said so', who) ?? actOf(who, 'says'), at: story.bodies[who]!.now.at, with: null, looks: 'you' }, 'scene');
     else if (said !== null) turn.hush += this.#bears(who, said.line, speech);
     story.mouth.hush = turn.hush;
     this.#beats.push({ type: 'line', ...speech });
@@ -746,11 +810,12 @@ export class Director {
     const cast: Cast = { owner: who, comer: who };
     const found = [who, 'anybody'].flatMap((one) => this.#script.bearings.filter((bearing) => bearing.who === one && (Array.isArray(bearing.line) ? bearing.line.includes(line) : bearing.line === line)))
       .find((one) => one.if === undefined || holds(one.if, this.#now(cast)));
+    const seen = found === undefined ? null : this.#can(found.does, who);
     const body = story.bodies[who]!;
-    const what = { does: found?.does ?? actOf(who, 'says'), at: found?.at ?? body.now.at, with: found?.with ?? null, looks: found?.looks ?? 'you' };
-    const lasts = Math.max(speech.until - story.now, found === undefined ? 0 : ACTS[what.does].takes);
+    const what = { does: seen ?? actOf(who, 'says'), at: found?.at ?? body.now.at, with: found?.with ?? null, looks: found?.looks ?? 'you' };
+    const lasts = Math.max(speech.until - story.now, seen === null ? 0 : ACTS[what.does].takes);
     // Somebody who only opens their mouth isn't doing anything worth telling.
-    if (found === undefined) story.bodies[who] = { ...body, now: { ...what, since: story.now, until: story.now + lasts } };
+    if (seen === null) story.bodies[who] = { ...body, now: { ...what, since: story.now, until: story.now + lasts } };
     else this.#does(who, what, 'scene', lasts);
     return found?.hush ?? 0;
   }
@@ -790,7 +855,7 @@ export class Director {
     mouth.small[key] = said + 1;
     const body = story.bodies[who]!;
     // What they have just done they need not do again to talk about it.
-    if (does !== undefined && does !== body.last && story.now - (story.acts[does] ?? -Infinity) > JUST) this.#does(who, { does, at: at ?? body.now.at, with: thing ?? null, looks: looks ?? 'you' }, 'habit');
+    if (does !== undefined && does !== body.last && story.now - (story.acts[does] ?? -Infinity) > JUST && this.#can(does, who) !== null) this.#does(who, { does, at: at ?? body.now.at, with: thing ?? null, looks: looks ?? 'you' }, 'habit');
     this.#opens({ who, said: null, scene: says, run: null, hush: hush ?? 0 });
   }
 
@@ -818,7 +883,7 @@ export class Director {
       }
       let roll = rng.next() * from.reduce((sum, { pull = 1 }) => sum + pull, 0);
       const { does, at, with: thing, looks } = from.find(({ pull = 1 }) => (roll -= pull) < 0) ?? from.at(-1)!;
-      this.#does(who, { does, at: at === undefined ? body.now.at : this.#free(who, at)!, with: thing ?? null, looks: whoIs(looks ?? 'nothing', { owner: this.facts.owner || null, comer: null }) }, 'habit');
+      this.#does(who, { does: own(does, who), at: at === undefined ? body.now.at : this.#free(who, at)!, with: thing ?? null, looks: whoIs(looks ?? 'nothing', { owner: this.facts.owner || null, comer: null }) }, 'habit');
     }
   }
 
@@ -828,8 +893,10 @@ export class Director {
     body.now = { does: this.#restOf(who, body.now.at), at: body.now.at, with: null, looks: 'hands', since: now, until: now + seconds };
   }
 
+  /** Nobody leans on a car that isn't there. */
   #free(who: PersonId, places: readonly SpotId[]): SpotId | undefined {
-    return places.find((one) => this.#room(who, one, false) === one);
+    const car = this.facts.stage !== 'none';
+    return places.find((one) => (car || SPOTS[one].car !== true) && this.#room(who, one, false) === one);
   }
 
   /** What they could do now. `least`: only what pulls at least so hard. */
@@ -838,12 +905,15 @@ export class Director {
     const mine = (this.#ways.get(who) ?? this.#ways.get('anybody') ?? []).filter(({ pull = 1 }) => pull >= least);
     if (mine.length === 0) return [];
     // To each person it is their own car, or it isn't.
-    const own = facts.owner === who;
-    const theirs = Object.create(facts, { near: { value: own && facts.near }, tea: { value: own && facts.tea } }) as Facts;
+    const car = facts.owner === who;
+    const theirs = Object.create(facts, { near: { value: car && facts.near }, tea: { value: car && facts.tea } }) as Facts;
     const now: Now = { ...this.#now({ owner: facts.owner || null, comer: who }), facts: theirs };
-    return mine.filter((one) =>
-      one.does !== body.last && story.now - (story.acts[actOf(who, one.does.slice(one.does.indexOf('.') + 1))] ?? -Infinity) >= one.rest
-      && (one.at === undefined || this.#free(who, one.at) !== undefined) && (one.if === undefined || holds(one.if, now)));
+    const fresh = (story.did[who] ?? 0) < ANEW;
+    return mine.filter(({ does: any, at, rest, if: reason }) => {
+      const does = own(any, who);
+      return does !== body.last && story.now - (story.acts[does] ?? -Infinity) >= rest && !(fresh && !ACTS[does].pose && story.before.includes(does))
+        && (at === undefined || this.#free(who, at) !== undefined) && (reason === undefined || holds(reason, now)) && this.#can(does, who) !== null;
+    });
   }
 }
 
