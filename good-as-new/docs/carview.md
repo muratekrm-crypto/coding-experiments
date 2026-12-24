@@ -57,7 +57,7 @@ Two things are shown larger than they are, because nobody could see them otherwi
 
 What swings comes to rest within a few seconds, exactly where a car stands that was just loaded. Glints on flat steel show it if anything still creeps.
 
-What turns is shown as it is up to five turns a second. Beyond that it creeps slowly forward behind a veil in its own colour, so it never seems to stand still or to run backwards.
+What turns is shown as it is up to five turns a second. Beyond that it creeps slowly forward, so it never seems to stand still or to run backwards, and its blades are gone, down to their roots: a veil in their colour stands in for them. Never both, or it looks like torn tin. Hub, bolts and pulleys stay solid.
 
 ## Models
 
@@ -65,7 +65,9 @@ Everything goes by name: `slot:`, `bolt:`, `door:`, `node:`, `needle:` (`temp`, 
 
 - **States.** A slot may have children `is:new`, `is:worn` and `is:broken`. A pack holds every name only once, so add the slot: `is:worn:hose_top`. Worn shows above 0.55 wear or 0.25 damage, broken above 0.25 damage if there is one. Without them a part is painted and bent instead, by `kinds[…].shows`.
 - **Lumps** in the craft `plaster` on a hose or clamp grow with crust and fur. A cap's ring is whatever is `rubber`.
-- **Hoses, leads and cables** need nothing: their middle line is found from the mesh, and they bend between what they hang on.
+- **Hoses, leads and cables** need nothing: their middle line is found from the mesh, and they bend between what they hang on. Close up every side of their skin is drawn as four that bulge out to where the normals say (`rounder.ts`), so twelve sides in the model are twenty-four in the hand. That needs smooth normals all round.
+- **The belt** only says what it looks like cut through (`strap.ts`): its edges, their crafts, how deep it sits. Around the pulleys in `userData.pulleys` it is laid by the view, a ring every 7 mm, so how many corners the model has along the way doesn't matter, and marks at one place of it are lost. The middle of each groove is where the node of its pulley is, and the pulley turns round its own Z.
+- **Fans** need blades that don't hang together with their hub, or they stay solid at any speed.
 - **Coarser copies** in a pack (`lods=(…)`, see `rendering.md`) are used as they are, and chosen by the millimetres they are off. They are found through the node they belong to and need no names of their own. Whatever bends a part (a hose, the ring of a cap, crust, the blades of a fast fan) bends all its copies, so a hose that has gone soft is soft from the door as well. Where a pack has none, they are made while the car loads (`coarse.ts`).
 - **Bolts** need no copies. Of a bolt that is in, only the head is drawn, with the corners it has, and six plain sides once it is a few pixels wide.
 
