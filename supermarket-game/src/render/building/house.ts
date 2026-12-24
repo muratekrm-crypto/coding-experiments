@@ -46,7 +46,7 @@ export function gapsOf(owned: Owned): Gap[] {
   return walls.all.flatMap((wall) => {
     const isAlongX = runsAlongX(wall);
     const across = isAlongX ? wall.z : wall.x;
-    return wall.openings.filter((opening) => isThere(opening, owned)).map((opening): Gap => {
+    return [...wall.openings, ...(wall.lights ?? [])].filter((opening) => isThere(opening, owned)).map((opening): Gap => {
       const [first, second] = opening.joins;
       const isFirstBelow = (isAlongX ? rooms.get(first).z : rooms.get(first).x)[1] <= across[0];
       return {

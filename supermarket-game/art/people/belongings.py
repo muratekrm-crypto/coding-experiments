@@ -10,7 +10,7 @@ import wardrobe
 from body import ARM, AT, RIG
 from cloth import Part, is_far, join, nothing, onto, patch, ribbon
 from items import block, rod
-from volume import box, gradient
+from volume import bell, box, gradient
 
 GRIP = RIG.sockets['grip_l'][1]
 
@@ -165,7 +165,8 @@ def satchel(over=0.026, wide=0.200, high=0.270, deep=0.050, y=0.985, hangs=0.0, 
 def shoulderbag(over=0.030, wide=0.150, high=0.200, deep=0.040, y=0.790, side=1, way=82, flap=True, slack=0.0):
     """A bag at the hip, on a strap across the chest. `way`: where it hangs, degrees from the front. side 1: on the left, under
     the arm that carries the basket. Slot 1 the bag, slot 2 the strap, slot 3 the clasp."""
-    f = shell(over)
+    under = shell(over)
+    f = lambda p: under(p) - 0.009 * bell(p, (-0.075, 1.285, 0.070), (0.05, 0.05, 0.06))        # over the collar and not through it
     a = np.radians(way)
     out = np.array([np.sin(a), 0, np.cos(a)])
     at = onto(f, np.array([[0.0, y + high * 0.75, -0.005]]), out, 0.0, 0.30)[0]
@@ -297,7 +298,7 @@ def peg(over=0.030, x=0.105, y=1.225, turn=35):
     return turned(join(*halves, spring), about(0, way, turn), at).weigh()
 
 
-def clips(over=0.016, y=0.130):
+def clips(over=0.022, y=0.130):
     """Clips round the ankles: somebody has come by bicycle. Slot 1."""
     if is_far():
         return nothing()

@@ -16,6 +16,7 @@ import { allGaps, freeOf, nichesOf } from './niches';
 import { atWall, boxesOf, boxOnWall, doorBetween, isFree, type Box, type Room } from './places';
 import { lampsOver, recessOf } from './shopfront';
 import { FRAME_WIDTH, PLASTER } from './measures';
+import { furnishYard } from './yardthings';
 
 export interface Fitting {
   /** Its name in the pack `building`. */
@@ -38,7 +39,7 @@ export interface Fitting {
 }
 
 /** How deep the hung pieces are, from art/building: their origin is in the middle of that. */
-const DEPTHS = { light_switch: 0.036, wall_calendar: 0.026, coat_hooks: 0.097, notice_board: 0.026, wall_ladder: 0.105, opening_photo: 0.0276, fascia_lamp: 0.587 } as const;
+const DEPTHS = { light_switch: 0.036, wall_calendar: 0.026, coat_hooks: 0.097, notice_board: 0.026, wall_ladder: 0.105, opening_photo: 0.0276, fascia_lamp: 0.587, broom_pegs: 0.146 } as const;
 type Hung = keyof typeof DEPTHS;
 
 /** A thing on a wall at this place along it. Its back lies on the plaster. */
@@ -58,6 +59,7 @@ const CALENDAR: Room = { wide: 0.26, up: [1.42, 1.8], deep: 0.01 };
 const PHOTO: Room = { wide: 0.405, up: [-0.276, 0.0345], deep: 0.01 };
 const HOOKS: Room = { wide: 0.76, up: [0.9, 1.86], deep: 0.09 };
 const NOTICES: Room = { wide: 0.94, up: [1.28, 1.92], deep: 0.01 };
+const PEGS: Room = { wide: 1.6, up: [0.14, 1.82], deep: 0.14 };
 const LADDER: Room = { wide: 2.4, up: [2.21, 2.7], deep: 0.09 };
 const HATCH = { size: 0.86, deep: 0.23 } as const;
 /** The middle of a cable under the ceiling, in the waist of its holders. */
@@ -81,9 +83,10 @@ export function fittingsOf(house: House, pieces: readonly Piece[]): Fitting[] {
   if (first) {
     const store = inside.find(({ spec }) => spec.use === 'storage');
     furnishShop(found, first.spec, boxes);
-    if (store) furnishStore(found, store.spec, first.spec, boxes);
-    found.push(...keepsakesOf(house, first.spec, store?.spec ?? null, pieces, boxes));
+    const inUse = store ? furnishStore(found, store.spec, first.spec, boxes) : [];
+    found.push(...keepsakesOf(house, first.spec, store?.spec ?? null, pieces, [...boxes, ...inUse]));
   }
+  found.push(...furnishYard(house));
   furnishStreet(found, house, boxes);
   return found;
 }
@@ -206,11 +209,11 @@ function furnishShop(found: Fitting[], spec: RoomSpec, boxes: readonly Box[]): v
   }
 }
 
-/** Where somebody works: hooks behind the door, a board for papers, and the ladder over everything. */
-function furnishStore(found: Fitting[], spec: RoomSpec, shop: RoomSpec, boxes: readonly Box[]): void {
+/** Where somebody works: hooks behind the door, a board for papers, brooms, and the ladder over everything. Answers which places at the walls are taken by it. */
+function furnishStore(found: Fitting[], spec: RoomSpec, shop: RoomSpec, boxes: readonly Box[]): Box[] {
   const sides = sidesOf(spec, allGaps());
   const door = doorBetween(sides, spec, shop.id);
-  if (!door) return;
+  if (!door) return [];
   const [side, gap] = door;
   const taken: Box[] = [...boxes];
   const put = (shape: Hung, room: Room, more?: Partial<Fitting>) => {
@@ -221,10 +224,12 @@ function furnishStore(found: Fitting[], spec: RoomSpec, shop: RoomSpec, boxes: r
   };
   put('coat_hooks', HOOKS, { inks: ['bottle', 'oat'] });
   put('notice_board', NOTICES, { inks: ['sky', 'butter'] });
+  put('broom_pegs', PEGS, { inks: ['bottle', 'tomato', 'soot'] });
   // The ladder is longer than the steps between the places: in the middle of the longest stretch.
   const [from, to] = freeOf(side, FRAME_WIDTH + 0.03).toSorted((a, b) => b[1] - b[0] - (a[1] - a[0]))[0] ?? [0, 0];
   const middle = from + Math.max(LADDER.wide / 2 + 0.3, (to - from) * 0.42);
   if (to - from > LADDER.wide + 0.6 && isFree(boxOnWall(side, middle, LADDER), boxes)) found.push({ shape: 'wall_ladder', ...onWall(side, middle, LADDER.up[0], 'wall_ladder') });
+  return taken.slice(boxes.length);
 }
 
 /** The outer face of the wall. */

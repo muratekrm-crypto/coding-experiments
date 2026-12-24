@@ -142,8 +142,8 @@ def keep_twine(p):
     if f:
         for tilt, turn in ((20, 0), (-35, 50)):
             q.append(tube([(0.0605 * math.cos(t), 0.0605 * math.sin(t), 0) for t in [2 * math.pi * i / 14 for i in range(14)]], 0.0018, 3, "straw", 1, closed=True, name="turn").turn("x", tilt).turn("z", turn).at(0.004, 0, z0 + 0.064))
-    # the end: as thick as twine is, and without a corner in it. It comes down slack, lies, and goes over the edge
-    w = 0.0015
+    # the end: a little thicker than twine is, or it would break up into dots three steps away. It comes down slack, lies, and goes over the edge
+    w = 0.0024
     on = counter + w
     line = [(0.004, 0.000, z0 + 0.010), (0.003, 0.001, z0 - 0.300), (0.000, 0.003, z0 - 0.800), (-0.003, 0.004, on + 0.300), (-0.002, 0.002, on + 0.070), (0.004, -0.004, on + 0.014), (0.024, -0.010, on),
             (0.052, 0.006, on), (0.058, 0.036, on), (0.036, 0.058, on), (0.004, 0.070, on), (-0.012, 0.092, on), (-0.010, 0.112, on - 0.002), (-0.006, 0.132, on - 0.010), (-0.004, 0.1425, on - 0.040),

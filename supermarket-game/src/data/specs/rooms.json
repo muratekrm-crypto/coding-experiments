@@ -51,6 +51,9 @@
       "openings": [
         { "id": "back_door", "kind": "door",    "from": 0.5, "to": 1.5, "sill": 0, "top": 2.1, "joins": ["back", "yard"] },
         { "id": "back_yard", "kind": "passage", "from": 3,   "to": 5.5, "sill": 0, "top": 2.4, "joins": ["back", "yard"] }
+      ],
+      "lights": [
+        { "id": "back_window", "kind": "window", "from": 5.8, "to": 7.4, "sill": 1, "top": 2.2, "joins": ["back", "yard"] }
       ]
     },
     "rear": {

@@ -1,6 +1,6 @@
 import { CELL, cellsOf, isOnGrid, overlaps, runsAlongX, type Rect, type Span } from '../../shared/grid';
 import type { Content } from '../content';
-import { keyed, list, number, object, oneOf, steps, text, type Report } from '../rules';
+import { keyed, list, number, object, oneOf, optional, steps, text, type Report } from '../rules';
 import type { Opening, RoomSpec } from '../types';
 
 const OUTSIDE = ['street', 'side_street', 'lane', 'flat'];
@@ -29,18 +29,11 @@ export function checkHouse(content: Content, report: Report): void {
       roof: oneOf(['ceiling', 'glass', 'beams', 'vault', 'sky']), step: steps(1, 0, 20),
     }),
   )(content.rooms, 'rooms', report);
-  keyed(
-    object({
-      x: span,
-      z: span,
-      openings: list(
-        object({
-          id: text(24), kind: oneOf(['window', 'door', 'passage']), from: number(-30, 30), to: number(-30, 30),
-          sill: number(0, 2), top: number(1, content.ceiling), joins: list(oneOf([...roomIds, ...OUTSIDE], 'room'), 2, 2),
-        }),
-      ),
-    }),
-  )(content.walls, 'walls', report);
+  const openingOf = (kinds: Opening['kind'][]) => object({
+    id: text(24), kind: oneOf(kinds), from: number(-30, 30), to: number(-30, 30),
+    sill: number(0, 2), top: number(1, content.ceiling), joins: list(oneOf([...roomIds, ...OUTSIDE], 'room'), 2, 2),
+  });
+  keyed(object({ x: span, z: span, openings: list(openingOf(['window', 'door', 'passage'])), lights: optional(list(openingOf(['window']))) }))(content.walls, 'walls', report);
 
   const rooms = Object.entries(content.rooms);
   const walls = Object.entries(content.walls);
@@ -55,7 +48,8 @@ export function checkHouse(content: Content, report: Report): void {
     const along = runsAlongX(wall) ? wall.x : wall.z;
     const across = runsAlongX(wall) ? wall.z : wall.x;
     if (Math.abs(across[1] - across[0] - CELL) > 1e-6) report(`walls.${id}`, 'is not one cell thick');
-    wall.openings.forEach((opening, i) => {
+    const all = [...wall.openings, ...(wall.lights ?? [])];
+    all.forEach((opening, i) => {
       const at = `walls.${id}.${opening.id}`;
       if (openingIds.has(opening.id)) report(at, 'exists twice');
       openingIds.add(opening.id);
@@ -65,7 +59,7 @@ export function checkHouse(content: Content, report: Report): void {
       if (opening.kind !== 'window' && opening.sill !== 0) report(at, 'cannot be walked through: its sill is not 0');
       if (width < 0.9) report(at, `is only ${width.toFixed(2)} m wide`);
       if (opening.kind === 'passage' && (width < 2 || width > 3)) report(at, 'is a passage, which should be 2 to 3 m wide');
-      if (wall.openings.slice(i + 1).some((other) => other.from < opening.to && other.to > opening.from)) report(at, 'overlaps another opening');
+      if (all.slice(i + 1).some((other) => other.from < opening.to && other.to > opening.from)) report(at, 'overlaps another opening');
       for (const side of opening.joins) {
         const room = content.rooms[side];
         if (room && !opensInto(opening, runsAlongX(wall) ? [room.x, room.z] : [room.z, room.x], across)) {

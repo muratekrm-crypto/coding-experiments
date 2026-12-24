@@ -4,8 +4,10 @@ import type { Ink, RoomId } from '../../data/types';
 import type { Span } from '../../shared/grid';
 import { blockAt, fromOutside, isOutside, outwards, type Gap, type House } from './house';
 import type { Bar, MeshBuilder, Paint } from './mesh';
+import { buildCornerSide } from './cornerside';
 import { buildThreshold } from './doorstep';
-import { boardUp, buildShopfront, RECESS, recessOf } from './shopfront';
+import { boardUp } from './boarded';
+import { buildShopfront, RECESS, recessOf } from './shopfront';
 import type { Alphabet } from '../writing/alphabet';
 import { buildGroove, buildUpstairs, grooveOf, holesOf, weatherOf, type Flat } from './upstairs';
 import { besides, buildFrame, buildReveal, wider } from './rooms';
@@ -138,14 +140,9 @@ export function buildFronts(shell: Shell, house: House, gaps: readonly Gap[]): v
     if (!room) continue;
     const isOurs = room === 'shop' || house.owned(room);
     buildShopfront(shell, inFront, { isOurs, wall: ink, paint: isOurs ? ours : theirs, name: isOurs ? (NAMES[room] ?? null) : null, number: '17' });
-    if (!isOurs) for (const gap of inFront) if (gap.opening.kind === 'window') boardUp(solid, gap);
+    if (!isOurs) for (const gap of inFront) if (gap.opening.kind === 'window') boardUp(solid, gap, shell.alphabet ?? null);
   }
-  // The side towards the side street, and what stops the sun above our ceilings.
-  const corner = gaps.filter((gap) => gap.through === 0 && gap.wall[1] === 21.5);
-  solid.face({
-    axis: 0, sign: 1, at: 21.5, z: [-22, STREET_SIDE], y: [0, 7.3], paint: { material: 'plaster', ink: 'butter' }, cuts: { y: [0.1, 0.3, 0.7, 1.5] }, shade: (_x, y) => near(y),
-    holes: corner.map(holeOf).map(({ along, y }) => ({ z: along, y })),
-  });
+  buildCornerSide(solid, gaps.filter((gap) => gap.through === 0 && gap.wall[1] === 21.5), shell.alphabet ?? null, holeOf);
 }
 
 function buildUpperWindow(solid: MeshBuilder, x: Span, y: Span): void {

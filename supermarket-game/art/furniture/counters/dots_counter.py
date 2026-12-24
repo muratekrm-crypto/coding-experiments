@@ -137,7 +137,7 @@ def _front(p):
     band = [(-BODY_X, FRONT, CORNER, full(10)), (BODY_X, FRONT), (BODY_X, BACK), (-BODY_X, BACK)]
     p.add(ring(band, [(0.03, 0.098), (-0.0045, 0.098), (-0.0045, 0.143), (0.0005, 0.146)] if p.near else [(-0.003, 0.098), (-0.003, 0.145)], "brass",
                ranks=[1, 1, 0] if p.near else None, name="kick_band"))
-    p.add(nameplate("PLEASE PAY HERE", (0.17, FRONT, UNDER - 0.0385), 0.37, 0.058, "enamel_bottle", "enamel_paper", text_height=0.0235, thick=0.0028, fine=0.03))
+    p.add(nameplate("PLEASE PAY HERE", (0.17, FRONT, UNDER - 0.0385), 0.37, 0.058, "enamel_bottle", "enamel_paper", text_height=0.0235, thick=0.0028, fine=0.05))
     if p.near:
         p.add([q.turn("z", 90).at(BODY_X, 0.20, UNDER - 0.037) for q in makers_plate((0, 0, 0), line="Ternsea   No. 1") if q])
         # two hooks under the edge for the bags of customers
@@ -147,47 +147,38 @@ def _front(p):
 
 
 def _knocks(p, c, r, reeds):
-    """Forty years of baskets and prams that all came round this corner at the same height, most of them from the queue:
-    three uneven places that run across the reeds, bare wood in the paint, and splinters round them."""
-    def low_high(t, spots):
-        """What is worn at t (counted in reeds round the corner): heights from, to."""
-        for a, b, z0, z1, seed in spots:
-            if a < t < b:
-                u = (t - a) / (b - a)
-                edge = math.sin(math.pi * u) ** 0.45
-                m = z0 + (z1 - z0) * (0.5 + 0.16 * math.sin(seed + 4.0 * u))
-                lo = m - (m - z0) * edge * (0.74 + 0.26 * math.sin(9.0 * u + seed * 2.0))
-                hi = m + (z1 - m) * edge * (0.72 + 0.28 * math.sin(12.0 * u + seed))
-                return lo, hi
-        return None
-    spots = ((5.05, 9.30, 0.575, 0.735, 1.0), (2.35, 4.75, 0.615, 0.690, 2.6), (6.30, 8.10, 0.752, 0.790, 4.2))
-    cols = (0.10, 0.24, 0.38, 0.52, 0.66, 0.80, 0.90) if p.near else (0.10, 0.50, 0.90)
+    """Forty years of hips, hands and baskets that all came round this corner. Paint goes at edges: on the crest of the reeds just under the top,
+    where one leans, and at the foot, where the broom and the prams knock. In between there are a few scratches that a basket left, no wider than
+    a match. Round the bare wood shows a rim of the primer of 1935."""
+    top, low = UNDER - 0.001, 0.1455
+    if not p.near:
+        rubs = ((4, top - 0.010, 0.020, 0.40), (5, top - 0.013, 0.026, 0.46), (6, top - 0.011, 0.022, 0.44), (5, low + 0.013, 0.026, 0.40))
+    else:
+        # reed, height of its middle, how long, how wide as a share of the reed
+        rubs = [(k, top - long / 2, long, wide) for k, long, wide in ((1, 0.010, 0.34), (2, 0.016, 0.44), (3, 0.013, 0.42), (4, 0.021, 0.50), (5, 0.030, 0.56), (6, 0.024, 0.54), (7, 0.034, 0.52), (8, 0.015, 0.44), (9, 0.010, 0.36))]
+        rubs += [(k, low + long / 2, long, wide) for k, long, wide in ((2, 0.012, 0.36), (4, 0.020, 0.46), (5, 0.030, 0.50), (6, 0.016, 0.44), (8, 0.024, 0.46))]
+        rubs += [(5, 0.560, 0.110, 0.09), (6, 0.525, 0.170, 0.11), (7, 0.590, 0.070, 0.08)]
 
-    def at(t, z, lift=0.0009):
+    def at(t, z, lift):
         u = t - math.floor(t)
         a = math.radians(180 + 90 * t / reeds)
         rr = r - 0.007 + 0.009 * math.sin(math.pi * max(0.0, min(1.0, (u - 0.03) / 0.94))) + lift if p.near else r - 0.002 + lift
         return c[0] + rr * math.cos(a), c[1] + rr * math.sin(a), z
-    for spot in spots:
-        for k in range(reeds):
-            low, high = [], []
-            for u in cols:
-                q = low_high(k + u, (spot,))
-                if q:
-                    crest = 0.86 + 0.14 * math.sin(math.pi * u)            # the hollows between the reeds keep their paint longer
-                    m, h = (q[0] + q[1]) / 2, (q[1] - q[0]) / 2 * crest
-                    i = k * 7 + round(u * 7)
-                    jag = 0.0065 * math.sin(i * 2.4 + spot[4]) if p.near else 0.0
-                    low.append((k + u, m - h - jag))
-                    high.append((k + u, m + h + 0.0055 * math.sin(i * 3.7 + spot[4]) * (jag != 0)))
-            if len(low) > 1:
-                flat = [[(math.pi / 2 * r * t / reeds, z) for t, z in line] for line in (low, high)]
-                p.add(surface([[at(*q) for q in line] for line in (low, high)], "wood_oak", uv=flat, name="knock"))
-    if p.near:                                 # splinters: one strip of paint gone here and there
-        for t, z, long, wide in ((4.86, 0.602, 0.034, 0.16), (5.42, 0.752, 0.022, 0.20), (6.60, 0.556, 0.030, 0.14), (7.35, 0.548, 0.046, 0.18), (8.55, 0.744, 0.030, 0.15), (9.48, 0.640, 0.052, 0.20),
-                                 (9.30, 0.708, 0.018, 0.14), (3.45, 0.702, 0.020, 0.16), (1.62, 0.655, 0.040, 0.16), (2.58, 0.596, 0.026, 0.18), (5.55, 0.548, 0.016, 0.12), (7.60, 0.806, 0.018, 0.14)):
-            p.add(surface([[at(t - wide * 0.12, z - long / 2), at(t + wide * 0.12, z - long / 2)], [at(t - wide / 2, z + long * 0.08), at(t + wide / 2, z - long * 0.04)],
-                           [at(t + wide * 0.02, z + long / 2), at(t + wide * 0.14, z + long / 2)]], "wood_oak", name="splinter"))
+    for n, (reed, mid, long, share) in enumerate(rubs):
+        # a scratch does not go deeper than the primer
+        for layer, (mat, slot, extra, lift) in enumerate((("wood_paint_milk", 0, 0.004 if share > 0.15 else 0.0, 0.0008), ("wood_oak", 0, 0.0, 0.0012))[:1 if share < 0.15 else 2]):
+            ends = mid + long / 2 > top - 0.004, mid - long / 2 < low + 0.004          # it goes on under the top or the band
+            half, wide = long / 2 + extra * (0.5 if any(ends) else 1), share / 2 + extra * 9
+            m = (5 if long > 0.12 else 3) if p.near else 2
+            rows = []
+            for i in range(m + 1):
+                v = -1 + 2 * i / m
+                blunt = v < 0 if ends[1] else v > 0 if ends[0] else False
+                w = wide * (1 if blunt else max(0.10, (1 - abs(v) ** 3.4))) * (1 + 0.38 * math.sin(v * 6.3 + n * 1.9) * p.near)
+                x = reed + 0.5 + 0.06 * math.sin(v * 2.6 + n * 2.3)
+                z_ = max(low, min(top, mid + half * v + (extra * 0.5 if ends[1] else -extra * 0.5 if ends[0] else 0)))
+                rows.append([at(max(reed + 0.05, x - w), z_, lift), at(x, z_, lift), at(min(reed + 0.95, x + w), z_, lift)])
+            p.add(surface(rows, mat, slot, uv=[[(math.pi / 2 * r * (reed + 0.02 * k) / reeds, q[2]) for k, q in enumerate(line)] for line in rows], name="knock"))
 
 
 def _name_of_the_shop(p, x0):
@@ -234,12 +225,14 @@ def _name_of_the_shop(p, x0):
     k = 1.0 if p.near else 2.2                 # from afar the layers need more air between them
     p.add(on_boards(move(shade), zones, 0.0006 * k, SHADE), on_boards(move(gold), zones, 0.0011 * k, GOLD))
     # rubbed away: by elbows and hips in front of the till, by baskets where the queue stands
-    gone = patch(0.318, 0.640, 0.040, 0.012, 1) + patch(0.150, 0.585, 0.026, 0.009, 2) + patch(-0.372, 0.592, 0.034, 0.010, 3) + patch(-0.705, 0.572, 0.028, 0.011, 5) + patch(0.870, 0.560, 0.030, 0.008, 7)
-    if p.near:
-        gone += patch(0.345, 0.622, 0.018, 0.006, 4) + patch(-0.590, 0.640, 0.020, 0.006, 6) + patch(0.560, 0.650, 0.019, 0.007, 8)
-        for a, b, long, wide_, turn in ((0.205, 0.622, 0.085, 0.0040, 4), (0.310, 0.600, 0.060, 0.0030, -7), (0.090, 0.640, 0.050, 0.0034, 10), (-0.370, 0.588, 0.085, 0.0040, -3), (-0.500, 0.628, 0.060, 0.0030, 6),
-                                        (-0.740, 0.620, 0.060, 0.0036, -12), (-0.330, 0.566, 0.044, 0.0028, 3), (0.640, 0.628, 0.055, 0.0030, 8), (0.800, 0.602, 0.040, 0.0032, -5), (1.010, 0.640, 0.045, 0.0030, 14)):
-            gone += sliver(a, b, long, wide_, turn)
+    # Coats pass from side to side: what they take is long and low, and there is more of it on the high places of the boards.
+    gone = []
+    for k, (cx, cz, wide_, high, count) in enumerate(((0.300, 0.624, 0.150, 0.052, 8), (-0.385, 0.600, 0.120, 0.040, 5), (-0.690, 0.590, 0.090, 0.040, 4), (0.840, 0.596, 0.110, 0.040, 4)) if p.near else ()):
+        for n in range(count):
+            a, b = math.sin(n * 2.39 + k), math.sin(n * 1.71 + 2 * k + 1)
+            gone += sliver(cx + wide_ * a * 0.8, cz + high * b * 0.8, 0.030 + 0.034 * abs(math.sin(n * 3.3 + k)), 0.0034 + 0.0036 * abs(math.sin(n * 2.1 + 1.3 * k)), 5 * math.sin(n * 1.3 + k), 0.001)
+    for x, z_, rx, rz, seed in ((0.322, 0.640, 0.018, 0.006, 1), (-0.372, 0.596, 0.015, 0.005, 3), (0.250, 0.606, 0.012, 0.004, 4)):
+        gone += patch(x, z_, rx, rz, seed)
     p.add(on_boards(gone, zones, 0.0016 * k, PAINT, FRAME, name="rubbed"))
     if p.near:
         _shoes(p)
@@ -300,6 +293,25 @@ def _behind(p):
     p.add(face(panelling(0.515, (z0, 0.4945), 1, 5), 1.18))
     if p.near:
         p.add(knob((0.71, y, 0.42), 0.016, "brass", "back"))
+    _hers(p, y)
+
+
+def _hers(p, y):
+    """What somebody who stood here for forty-one years had within reach: a cloth over a rail, labels on the drawers, and the pattern of brown paper
+    that every parcel was folded by, pinned inside where nobody else sees it."""
+    # a brass rail on the door, and the cloth on it
+    p.add(bar_handle((-0.900, y - 0.002, 0.735), (-0.660, y - 0.002, 0.735), 0.030, 0.0048, "brass", "back", 5 if p.near else 3, rosette=False))
+    n, m = (7, 4) if p.near else (3, 2)
+    rows = [[(-0.735 - 0.125 * (k / (n - 1) - 0.5) * (1.0 + 0.10 * t), y + 0.0372 + (0.0045 * math.sin(k * 2.1 + 1) * t + 0.003 * t if p.near else 0), 0.7395 - 0.300 * t) for k in range(n)] for t in [1 - i / (m - 1) for i in range(m)]]
+    p.add(surface(rows, "cloth_check", 0, name="cloth"))
+    p.add(surface([[(-0.6725 - 0.125 * k / (n - 1), y + 0.030 + u, z) for k in range(n)] for u, z in ((0.0075, 0.7390), (0.0, 0.7425), (-0.0075, 0.7390))], "cloth_check", 0, name="cloth"))
+    if not p.near:
+        return
+    for (a, b), turn, out, text in (((0.655, 0.800), 1.1, 0.010, "Rolls"), ((0.495, 0.645), 0.0, 0.0, "Lost & found")):
+        z = b - 0.030
+        q = [block((-0.046, 0.046), (-0.0022, 0), (z - 0.013, z + 0.013), "brass", name="holder"), decal([(-0.041, -0.0026, z - 0.009), (0.041, -0.0026, z - 0.009), (0.041, -0.0026, z + 0.009), (-0.041, -0.0026, z + 0.009)], "front", "label_matt", name="slip"),
+             letters(text, 0, z, -0.0030, 0.0092, "paint_sign", face="hand", fine=0.14, width=0.030 if len(text) < 6 else 0.066)]
+        p.add([c.turn("z", 180).at(0.923, y + 0.002 + out, 0).turn("y", turn, (0.923, y, (a + b) / 2)) for c in q])
 
 
 def _odds(p, z):

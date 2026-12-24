@@ -58,8 +58,7 @@ def low_aisle_shelf(p):
     if plate:
         p.add([q.turn("z", 90).at(w / 2, 0, crown - 0.0425) for q in plate if q])
 
-    top = board(w, (-d / 2, d / 2), h - crown, WOOD, BOARDS, at=(0, 0, crown), edge="round", bevel=0.012, back_edge="round", name="crown")
-    p.add(top)
+    p.add(crown_planks(w, -d / 2, d / 2, crown, h, 5))
     if copy_of(p) == 1:
         p.add(ring_stain((-0.21, 0.16, h), 0.043))
     for x in (-1, 1):

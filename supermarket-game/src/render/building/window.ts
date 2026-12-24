@@ -104,7 +104,7 @@ export function buildWindow(shell: Shell, gap: Gap, paint: Paint, isOurs: boolea
 }
 
 /** A thick board of oak, deep enough to sit on, and somebody has: it is pale in the middle. */
-function buildSill(shell: Shell, gap: Gap): void {
+export function buildSill(shell: Shell, gap: Gap): void {
   const { span: [from, to], opening: { sill }, wall, along } = gap;
   const deep = wall[1] - wall[0];
   const middle = (from + to) / 2;

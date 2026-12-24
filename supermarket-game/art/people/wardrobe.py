@@ -371,6 +371,8 @@ def tube_band(f, at, width, thick, slot=2, sides=10, mat='cloth', tight=0.0, ins
     start, turn = limb
     if is_far():
         sides = 6
+    elif roll and limb is ARMS:
+        sides = 14
     a = 2 * np.pi * np.arange(sides) / sides
     ring = np.stack([np.cos(a), np.zeros(sides), np.sin(a)], 1)
 
@@ -383,12 +385,12 @@ def tube_band(f, at, width, thick, slot=2, sides=10, mat='cloth', tight=0.0, ins
             lo, hi = np.where(d < off, m, lo), np.where(d < off, hi, m)
         return c + ring * lo[:, None] + np.stack([0 * a, tilt * ring[:, 2] * lo, 0 * a], 1)
     if roll:
-        prof = [(at - width - 0.001, 0.0005, 0.35), (at - width + 0.006, thick, 1.0), (at - 0.006, thick * 1.05, 1.0), (at + 0.001, 0.001, 0.6), (at - inside, -0.006, 0.12)]
+        prof = [(at - width - 0.001, 0.0005, 0.35), (at - width + 0.006, thick * 0.86, 1.0), (at - width * 0.45, thick * 1.08, 1.0), (at - 0.005, thick * 0.92, 1.0), (at + 0.002, thick * 0.25, 0.6), (at - inside, -0.006, 0.12)]
     else:
         prof = [(at - width - 0.002, -0.001, 0.4), (at - width, thick, 1.0), (at, thick - tight, 1.0), (at + 0.0022, thick - tight - 0.0028, 0.6), (at - inside, -0.005, 0.1)]
     outer = 2
     if is_far():
-        prof, outer = prof[1:3], 0
+        prof, outer = [prof[1], prof[-3]], 0
     rows = [round_(t, o) for t, o, _ in prof]
     if is_far():
         rows = [r * [1.10, 1, 1.10] for r in rows]      # six corners have to go round something round
@@ -426,7 +428,8 @@ def tube_band(f, at, width, thick, slot=2, sides=10, mat='cloth', tight=0.0, ins
                         v2.append(v[key]); n2.append(n[key]); uv2.append(uv[key] + [0.288, 0]); op.append(op[key])
                     tv[i, c3] = extra[key]
     p = Part(start + np.array(v2) @ turn.T, tv, np.array(n2) @ turn.T, uv2, mat, slot, open=op)
-    return p.weigh().mirrored(weld=False)
+    # a rolled sleeve sits above the elbow and stays round when that bends
+    return (p.hold('upperarm_l') if roll and limb is ARMS else p.weigh()).mirrored(weld=False)
 
 
 # --- garments ---------------------------------------------------------------------------------------------------

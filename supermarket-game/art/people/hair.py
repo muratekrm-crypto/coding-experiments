@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 import numpy as np
 
-from cloth import ROUND, WRAP, Dress, Part, is_far, join, nothing, sew
+from cloth import Dress, Part, is_far, join, nothing, sew
 from head import EYES
 from items import rod
 from mesher import Gone
@@ -79,24 +79,33 @@ class Scalp:
             return -smin(-(self.head.base(p) - t), inside, soft)
         return f
 
-    def grain(self, p):
-        """Cloth coordinates of hair: across and along the nearest lock."""
+    def nearest(self, p):
+        """Which lock a place belongs to."""
+        return np.argmin([self._along(k, p)[0] for k in range(len(self.lines))], axis=0)
+
+    def strands(self, slot):
+        """One dress per lock, whose hair runs along it. A triangle lies in one lock whole: strands that bend from
+        one lock into the next within a triangle look like crumpled foil."""
+        return tuple(Dress(lambda p, k=k: self._along(k, p)[1], 'hair', slot) for k in range(len(self.lines)))
+
+    def _along(self, k, p):
+        """How far places are from the surface of lock k, and their cloth coordinates: across it and along it."""
+        line, r = self.lines[k]
         best, uv = np.full(len(p), 1e9), np.zeros((len(p), 2))
-        for k, (line, r) in enumerate(self.lines):
-            seg = np.diff(line, axis=0)
-            n = np.linalg.norm(seg, axis=1)
-            start = np.concatenate([[0], np.cumsum(n)])
-            for i in range(len(seg)):
-                q = p - line[i]
-                t = np.clip(q @ seg[i] / n[i] ** 2, 0, 1)
-                d = q - t[:, None] * seg[i]
-                e = np.linalg.norm(d, axis=1) - (r[i] + (r[i + 1] - r[i]) * t)
-                on = e < best
-                side = np.cross(seg[i] / n[i], (line[i] + line[i + 1]) / 2 - self.c)
-                side /= max(np.linalg.norm(side), 1e-9)
-                best[on] = e[on]
-                uv[on] = np.stack([d[on] @ side + 0.047 * k, start[i] + t[on] * n[i]], 1)
-        return uv
+        seg = np.diff(line, axis=0)
+        n = np.linalg.norm(seg, axis=1)
+        start = np.concatenate([[0], np.cumsum(n)])
+        for i in range(len(seg)):
+            q = p - line[i]
+            t = np.clip(q @ seg[i] / n[i] ** 2, 0, 1)
+            d = q - t[:, None] * seg[i]
+            e = np.linalg.norm(d, axis=1) - (r[i] + (r[i + 1] - r[i]) * t)
+            on = e < best
+            side = np.cross(seg[i] / n[i], (line[i] + line[i + 1]) / 2 - self.c)
+            side /= max(np.linalg.norm(side), 1e-9)
+            best[on] = e[on]
+            uv[on] = np.stack([d[on] @ side + 0.047 * k, start[i] + t[on] * n[i]], 1)
+        return best, uv
 
 
 def _parted(parting, back=-0.045):
@@ -107,24 +116,15 @@ def _parted(parting, back=-0.045):
     return uv
 
 
-def _tousled(s, back=-0.040, wave=0.0):
-    """Grain of hair that falls from the whorl in all directions."""
-    whorl = s.c + [0.006, 0.10, back]
-
-    def uv(p):
-        q = p - whorl
-        far = np.linalg.norm(q, axis=1)
-        return np.stack([np.arctan2(q[:, 0], q[:, 2]) * ROUND / np.pi + wave * np.sin(far * 60), far], 1)
-    WRAP[uv] = 2 * ROUND            # where the round closes, behind, strands meet strands
-    return uv
-
-
 def _mirror(f):
     return lambda p: f(np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1))
 
 
 def _finish(head, f, lo, hi, fine, small=0.0065, large=0.035, wish=None, sink=0.0035, step=0.0055, half=True, joint='head', spread=0.012, slot=1, grain=None, seams=()):
-    uv = grain or (lambda q: np.stack([q[:, 2], q[:, 1]], 1))
+    if isinstance(grain, Scalp):
+        region, dress = grain.nearest, grain.strands(slot)
+    else:
+        region, dress = (lambda c: np.zeros(len(c), int)), (Dress(grain or (lambda q: np.stack([q[:, 2], q[:, 1]], 1)), 'hair', slot),)
     if is_far():
         fine_hair = f
         f = lambda p: fine_hair(p) - 0.003          # or the thin edge sinks into the coarse skull
@@ -137,7 +137,7 @@ def _finish(head, f, lo, hi, fine, small=0.0065, large=0.035, wish=None, sink=0.
         near.append(hat)
         fine *= 0.6
     try:
-        p = sew(f, lo, hi, step, fine / 2 if half else fine, cuts=cuts, seams=seams, half=half, region=lambda c: np.zeros(len(c), int), dress=(Dress(uv, 'hair', slot),),
+        p = sew(f, lo, hi, step, fine / 2 if half else fine, cuts=cuts, seams=seams, half=half, region=region, dress=dress,
                 around=lambda q: np.min([g(q) for g in near], axis=0), small=small, large=large, wish=wish, spread=spread, pieces=4)
     except Gone:
         return nothing()            # all of it is under the scarf
@@ -211,7 +211,7 @@ def bun(head, fine=900, size=1.0, up=62, parting=26, loose=1.0, full=1.0):
     if fine is None:
         return f
     round_ = (lambda v, n: np.where(np.linalg.norm(v - f.holds['bun'][0], axis=1) < 1.15 * r, 0.6, 1.0)) if is_far() else None
-    p = _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=s.grain, wish=round_)
+    p = _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=s, wish=round_)
     if not loose:
         return p
     q = s.at
@@ -240,28 +240,20 @@ def wreath(head, fine=420, tuft=1.0, high=24):
         (1, [(77, 3, -0.001), (78, -9, 0.001), (79, -19, -0.001)], [0.010, 0.008, 0.004]),
         (-1, [(77, 3, -0.001), (78, -9, 0.001), (79, -19, -0.001)], [0.010, 0.008, 0.004]))])
     h = high - 24
-    band = [s.comb([(w, u + h, b, t) for w, u, b, t in l], 2) for l in (
-        [(98, 8, 12, 6), (124, 11, 14, 8), (152, 13, 14, 8), (180, 12, 15, 8), (208, 13, 14, 8), (236, 11, 14, 8), (262, 8, 12, 6)],
-        [(100, -5, 13, 7), (126, -4, 15, 9), (154, -2, 15, 10), (182, -2, 15, 10), (208, -2, 15, 10), (234, -4, 15, 9), (260, -5, 13, 7)],
-        [(110, -18, 11, 6), (132, -19, 14, 9), (156, -19, 14, 9), (180, -19, 14, 9), (204, -19, 14, 9), (228, -19, 14, 9), (250, -18, 11, 6)])]
-    # nothing here has seen a comb: from the middle everything falls down and outwards, no two tufts alike
-    tufts = [s.lock([(w, u + h, o) for w, u, o in l], [r * 0.7, r, r * 0.92, r * 0.30], 3) for l, r in (
-        ([(181, 17, -0.002), (179, 5, 0.008), (174, -7, 0.012), (166, -19, 0.018 * k)], 0.0175),
-        ([(159, 17, -0.002), (152, 6, 0.008), (143, -5, 0.013), (134, -16, 0.021 * k)], 0.0175),
-        ([(202, 18, -0.002), (210, 7, 0.008), (220, -3, 0.014), (229, -13, 0.023 * k)], 0.0170),
-        ([(134, 14, -0.001), (126, 5, 0.008), (118, -4, 0.013), (112, -13, 0.020 * k)], 0.0160),
-        ([(227, 14, -0.001), (235, 5, 0.008), (243, -5, 0.013), (249, -15, 0.019 * k)], 0.0160),
-        ([(189, -11, 0.003), (194, -23, 0.007), (202, -33, 0.016 * k)], 0.0150),
-        ([(171, -14, 0.003), (165, -26, 0.007), (157, -37, 0.013 * k)], 0.0155),
-        ([(145, -13, 0.003), (138, -24, 0.007), (128, -32, 0.016 * k)], 0.0145),
-        ([(215, -13, 0.003), (222, -25, 0.007), (232, -35, 0.015 * k)], 0.0150))]
-    back = union(0.0070, *band, *tufts)
+    # Behind, broad locks fall side by side from one line and part a little on the way down. A shorter row lies over them, and only
+    # its tips stand off. All of them fall the same way: tufts that cross each other look like a crumpled cloth.
+    side = lambda way: np.sign(way - 180)
+    long_ = [s.comb([(w, 12 + h, 9, 4), (w + 2 * side(w), 2 + h, 14, 9), (w + 5 * side(w), -12 + h, 15, 11), (w + 8 * side(w), -23 + h, 13, 10), (w + 10 * side(w), -32 + e + h, 8, 4)], 3)
+             for w, e in ((104, 12), (127, 5), (149, 1), (170, -2), (192, 0), (213, 2), (234, 6), (256, 13))]
+    over = [s.lock([(w, 17 + h, -0.004), (w + 3 * side(w), 6 + h, 0.002), (w + 7 * side(w), -6 + h, 0.006), (w + 12 * side(w), -17 + e + h, 0.013 * k)], [0.0100, 0.0165, 0.0165, 0.0075], 3)
+            for w, e in ((116, 5), (138, 1), (160, -3), (182, 0), (203, -2), (224, 2), (246, 6))]
+    back = union(0.0050, *long_, *over)
 
     def f(p):
         return smin(wings(p), back(p), 0.0065)
     if fine is None:
         return f
-    return _finish(head, f, (-0.24, 1.36, -0.25), (0.24, 1.92, 0.22), fine, half=False, grain=s.grain)
+    return _finish(head, f, (-0.24, 1.36, -0.25), (0.24, 1.92, 0.22), fine, half=False, grain=s)
 
 
 def moustache(head, fine=150, wide=1.0, thick=1.0, droop=0.0, kind='brush'):
@@ -331,15 +323,15 @@ def mop(head, fine=640, wild=1.0, long=1.0, full=1.0):
         locks.append(s.lock([(w * 0.55 + 70 * np.sign(w) * (a > 70), 74, 0.001), (w * 0.94, 60, lift), (w, mid, lift * 1.25), (w + 0.5 * turn, end + 12, lift * (0.95 + 0.4 * wild * (i % 3 == 1))), (w + turn, end, 0.003 + 0.006 * wild * (i % 3 == 1))],
                             [0.012, 0.0185, 0.0200, 0.0150, 0.0035], 3))
     # over the top, across the whorl
-    for w, a, b in ((-20, 78, 58), (100, 80, 56), (-130, 80, 58)):
+    for w, a, b in ((-20, 78, 58), (62, 80, 56), (-78, 80, 58)):
         locks.append(s.lock([(w + 180, a, 0.004), (w, 86, 0.014 * full), (w, 0.5 * (a + b), 0.013 * full), (w + 10 * wild, b, 0.008 * full)], [0.014, 0.0205, 0.0195, 0.0100], 3))
     # the one that stands up
     locks.append(s.lock([(150, 70, 0.006), (168, 76, 0.017 * wild + 0.003), (205, 80, 0.032 * wild)], [0.0105, 0.0090, 0.0028], 3))
-    cap = s.cap(0.0030, 0.0100 * full, [(-180, -36), (-152, -36), (-126, -30), (-108, -18), (-98, -6), (-90, -1), (-82, -4), (-76, -8), (-70, 6), (-60, 22), (-40, 34), (0, 40), (40, 34),
+    cap = s.cap(0.0030, 0.0068 * full, [(-180, -36), (-152, -36), (-126, -30), (-108, -18), (-98, -6), (-90, -1), (-82, -4), (-76, -8), (-70, 6), (-60, 22), (-40, 34), (0, 40), (40, 34),
                                         (60, 22), (70, 6), (76, -8), (82, -4), (90, -1), (98, -6), (108, -18), (126, -30), (152, -36), (180, -36)], rough=2.0)
-    under = union(0.0045, *locks)
-    f = lambda p: smin(under(p), cap(p), 0.007)
-    return f if fine is None else _finish(head, f, (-0.19, 1.36, -0.26), (0.19, 1.94, 0.23), fine, half=False, grain=_tousled(s, wave=0.006 * wild))
+    under = union(0.0034, *locks)
+    f = lambda p: smin(under(p), cap(p), 0.006)
+    return f if fine is None else _finish(head, f, (-0.19, 1.36, -0.26), (0.19, 1.94, 0.23), fine, half=False, grain=s)
 
 
 def bob(head, fine=720, long=0.0, parting=0.030, fringe=0.0, full=1.0, flip=0.0, strands=1.0):
@@ -529,7 +521,7 @@ def plaits(head, fine=620, long=0.150, thick=0.0165, out=1.0, bend=(0.25, -0.75,
         braids.append(rod([end, end + g * thick * 0.9, end + g * thick * 2.2, end + g * thick * 3.0], [thick * 0.62, thick * 1.05, thick * 0.80, thick * 0.12], 5, mat='hair', slot=1))
     if fine is None:
         return f
-    p = _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=s.grain)
+    p = _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.94, 0.22), fine, half=False, grain=s)
     return join(p, *[q.hold('head') for q in braids])
 
 
@@ -566,7 +558,7 @@ def tail(head, fine=620, up=34, long=0.215, thick=0.030, full=1.0, fringe=22, sw
             d = d + g(p)
         return smin(smin(under(p), cap(p), 0.006), d, 0.004)
     f.holds = dict(tail=(root + [0, 0.010, -0.026], thick * 0.60))
-    return f if fine is None else _finish(head, f, (-0.17, 1.30, -0.36), (0.17, 1.94, 0.22), fine, half=False, grain=s.grain)
+    return f if fine is None else _finish(head, f, (-0.17, 1.30, -0.36), (0.17, 1.94, 0.22), fine, half=False, grain=s)
 
 
 STYLES = {'bun': bun, 'wreath': wreath, 'short': short, 'mop': mop, 'bob': bob, 'curls': curls, 'plaits': plaits, 'tail': tail}

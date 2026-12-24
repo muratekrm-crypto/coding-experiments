@@ -22,7 +22,7 @@ export function buildPipe(mesh: MeshBuilder, side: Side, shade: Shade): void {
   const cuts = Array.from({ length: Math.round(long) + 1 }, (_, i) => from + PLASTER - 0.004 + ((long - 2 * PLASTER + 0.008) * i) / Math.round(long));
   pull(mesh, profile(turned(PIPE.radius, 10, PIPE.out)), { course: line, cuts, paint: PAINT, shade: soft });
   // Collars where two lengths meet, and discs where it goes through the wall.
-  for (const where of [from + 0.8, from + 0.8 + (long - 1.6) / 2, to - 0.8]) pull(mesh, profile(turned(PIPE.radius + 0.005, 10, PIPE.out)), { course: line, cuts: [where - 0.02, where + 0.02], paint: { material: 'brass' }, shade: soft, capped: true });
+  for (const where of [from + 0.8, from + 0.8 + (long - 1.6) / 2, to - 0.8]) pull(mesh, profile(turned(PIPE.radius + 0.005, 10, PIPE.out)), { course: line, cuts: [where - 0.02, where + 0.02], paint: { material: 'enamel_milk' }, shade: soft, capped: true });
   for (const [where, way] of [[from + PLASTER, 1], [to - PLASTER, -1]] as const) {
     pull(mesh, profile(turned(0.04, 14, PIPE.out)), { course: line, cuts: [Math.min(where, where + way * 0.006), Math.max(where, where + way * 0.006)], paint: PAINT, shade: soft, capped: true });
   }

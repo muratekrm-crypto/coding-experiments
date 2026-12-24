@@ -13,7 +13,7 @@
   },
   "resting": { "brow_l": [1, 0], "brow_r": [8, -2] },
   "mouth": "chew",
-  "hair": { "style": "plaits", "ink": "ink", "fine": 400, "with": { "out": 1.0, "fringe": 18 } },
+  "hair": { "style": "plaits", "ink": "ink", "fine": 340, "with": { "out": 1.0, "fringe": 18 } },
   "build": {
     "base": "child",
     "scale": {
@@ -27,7 +27,7 @@
   "walk": "walk_easy",
   "fine": 1010,
   "wear": [
-    { "part": "shirt", "inks": ["milk", "milk", "milk"], "fine": 330, "with": { "sleeves": "long", "buttons": 0, "tucked": true, "hem": 0.99 } },
+    { "part": "shirt", "inks": ["milk", "milk", "milk"], "fine": 286, "with": { "sleeves": "long", "buttons": 0, "tucked": true, "hem": 0.99 } },
     { "part": "pinafore", "inks": ["leaf", "leaf", "milk"], "fine": 330, "with": { "hem": 0.52, "flare": 0.075 } },
     { "part": "legs", "inks": ["tomato", "tomato", "tomato"], "with": { "socks": [0.3, 0.3] } },
     { "part": "shoe", "inks": ["ink", "ink", "ink"], "with": { "laces": 0 } }

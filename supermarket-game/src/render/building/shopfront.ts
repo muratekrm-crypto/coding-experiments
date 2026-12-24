@@ -11,13 +11,14 @@ import type { Gap } from './house';
 import type { MeshBuilder, Paint, Shade, Vec3, Wear } from './mesh';
 import { profile, pull, type Course } from './moulding';
 import { buildEnamelSigns } from './enamel';
-import { buildHead as buildNail, buildPlate, buildRing } from './plates';
+import { buildPlate, buildRing } from './plates';
 
 /** The outer face of the wall. The woodwork stands in a recess of it: crates and tables can be pushed right up to a front. */
 const OUTER = 0.5;
 /** What everything else is nailed onto, and how far it lies behind the wall. */
 export const RECESS = 0.074;
 const GROUND = OUTER - RECESS;
+export const FRONT_OF_SHOP = GROUND;
 /** Somewhere behind all that. */
 const BACK = GROUND - 0.03;
 const PILASTER = 0.3;
@@ -31,7 +32,6 @@ const BASE = 0.4;
 const [RIGHT, STREET, UP]: Vec3[] = [[1, 0, 0], [0, 0, 1], [0, 1, 0]] as Vec3[];
 const GOLD: Paint = { material: 'paint_gold', ink: 'mustard' };
 const UMBER: Paint = { material: 'paint_umber' };
-const IRON: Paint = { material: 'iron_old' };
 
 /** The boards around an opening, seen across: away from its edge, and out of the house. */
 const architrave = profile([
@@ -312,23 +312,4 @@ function buildNumber({ solid, alphabet }: Shell, x: number, y: number, number: s
   const plate: Surface = { at: [x, y, GROUND + 0.002], along: RIGHT as Vec3, up: UP as Vec3 };
   buildPlate(solid, plate, { size: [0.2, 0.15], round: 0.03, thick: 0.007, paint: { material: 'enamel_sign' }, line: { paint: { material: 'enamel_paper' }, inset: 0.01, wide: 0.004 } });
   if (alphabet) write(solid, alphabet, { ...plate, at: [x, y - 0.037, GROUND + 0.009] }, { text: number, face: 'caprasimo', height: 0.074, paint: { material: 'enamel_paper' } });
-}
-
-/** Boards that somebody nailed across a window in a hurry. */
-export function boardUp(solid: MeshBuilder, { span: [from, to], opening: { sill, top } }: Gap): void {
-  const count = Math.round((top - sill) / 0.24);
-  const board = profile([[0, -0.08], [0.02, -0.08], [0.024, -0.076], [0.024, 0.076], [0.02, 0.08], [0, 0.08]]);
-  for (let i = 0; i < count; i++) {
-    const tilt = (((i * 37 + 11) % 17) / 17 - 0.5) * 0.05;
-    const y = sill + ((top - sill) * (i + 0.5)) / count;
-    const line: Vec3 = [Math.cos(tilt), Math.sin(tilt), 0];
-    const course: Course = { at: [(from + to) / 2 + ((i % 3) - 1) * 0.03, y, GROUND + 0.053 + (i % 2) * 0.001], along: line, out: STREET as Vec3, up: [-line[1], line[0], 0] };
-    const half = (to - from) / 2 + 0.07 + ((i * 5) % 3) * 0.02;
-    pull(solid, board, { course, cuts: [-half, half], paint: { material: 'wood_pine', ink: i % 3 === 1 ? 'clay' : 'sand' }, capped: true });
-    for (const side of [-1, 1]) {
-      for (const by of [-0.04, 0.035]) {
-        buildNail(solid, course, [side * (half - 0.05), by], 0.006, 0.0252, IRON);
-      }
-    }
-  }
 }

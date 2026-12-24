@@ -97,6 +97,8 @@ def jumper(fine=900, hem=0.835, neck='round', sleeves='long', ease=0.0195, belt=
     if neck == 'vee':
         line = edge_line(f, low, high, wide, 0.80, None, y=y + 0.004, slope=slope, inset=0.002)
         line[0, 0] = 0.0
+        if under:
+            line = line[line[:, 2] > -0.015]            # behind, it would look out between the neck and the collar of the coat
         p = ribbon(f, line, 0.020, 0.0040, 0.0040, columns=11, slot=2, mat='rib', sink=0.010)
         parts.append(p.weigh().mirrored(weld=False))
     else:

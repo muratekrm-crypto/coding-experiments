@@ -455,21 +455,30 @@ class Head:
         a, b, c = a[front], b[front], c[front]
         area = n[front, 2]
         side = lambda p, q, r: (q[:, 0] - p[:, 0]) * (r[1] - p[:, 1]) - (q[:, 1] - p[:, 1]) * (r[0] - p[:, 0])
-        under, share, place = [], [], []
-        for q in at:
+        def below(q):
+            """The triangle of the skin that is foremost at q, the shares of its corners, and how far in front it lies."""
             w = np.stack([side(b, c, q), side(c, a, q), side(a, b, q)], 1) / area[:, None]
             z = np.sum(w * np.stack([a[:, 2], b[:, 2], c[:, 2]], 1), 1)
-            inside = w.min(1) > -1e-6
-            k = int(np.argmax(np.where(inside, z, -1)))
-            under.append(front[k])
-            share.append(np.clip(w[k], 0, 1) / np.clip(w[k], 0, 1).sum())
-            place.append([q[0], q[1], z[k]])
-        under, share = np.array(under), np.array(share)
+            k = int(np.argmax(np.where(w.min(1) > -1e-6, z, -1)))
+            return k, np.clip(w[k], 0, 1) / np.clip(w[k], 0, 1).sum(), z[k]
+        found = [below(q) for q in at]
+        under, share = front[[k for k, _, _ in found]], np.array([w for _, w, _ in found])
         m = n[under] / np.linalg.norm(n[under], axis=1, keepdims=True)
+        place = np.array([[q[0], q[1], z] for q, (_, _, z) in zip(at, found)]) + m * lift
         w = across + 1
         r = [(i * w + k, i * w + k + 1) for i in range(down) for k in range(across)]
         tris = np.array([q for i, j in r for q in ((i, j, j + w), (i, j + w, i + w))])
-        return np.array(place) + m * lift, tris, uv, under, share
+        # The edges of the skin lie elsewhere than those of the patch. Where one would come through, the patch gives way.
+        inner = np.array([(i, j, 5 - i - j) for i in range(6) for j in range(6 - i)]) / 5
+        for _ in range(3):
+            more = np.zeros(len(place))
+            for tri in tris:
+                for q in inner @ place[tri]:
+                    miss = below(q[:2])[2] + 0.5 * lift - q[2]
+                    if miss > 0:
+                        more[tri] = np.maximum(more[tri], miss)
+            place[:, 2] += more
+        return place, tris, uv, under, share
 
     def pivots(self):
         e = self.eye_at

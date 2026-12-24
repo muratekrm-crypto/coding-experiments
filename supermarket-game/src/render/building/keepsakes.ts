@@ -62,6 +62,13 @@ export const SIZES = {
   keep_lighthouse: { wide: 0.34, up: [0, 0.44], deep: 0.022, inks: ['navy', 'mustard', 'tomato'] },
   keep_shoes: { wide: 0.22, up: [0, 0.076], deep: 0.257, inks: ['plum', 'walnut'] },
   keep_sign: { wide: 1.82, up: [0, 0.455], deep: 0.181, inks: ['bottle', 'walnut', 'teal'] },
+  keep_sill: { wide: 0.982, up: [0, 0.268], deep: 0.197, inks: ['sand'] },
+  keep_screws: { wide: 1.24, up: [0, 0.39], deep: 0.2, inks: ['teal'] },
+  keep_years_a: { wide: 0.905, up: [0, 0.686], deep: 0.0125, inks: ['oat', 'clay', 'cocoa'] },
+  keep_years_b: { wide: 0.905, up: [0, 0.686], deep: 0.0125, inks: ['oat', 'clay', 'cocoa'] },
+  keep_years_c: { wide: 0.72, up: [0, 0.685], deep: 0.0125, inks: ['oat', 'clay', 'cocoa'] },
+  keep_next_spring: { wide: 0.112, up: [0, 0.105], deep: 0.017 },
+  keep_rug: { wide: 1.348, up: [0, 0.0135], deep: 0.768, inks: ['bottle', 'apricot', 'berry'] },
 } as const satisfies Record<string, Size>;
 export type Keepsake = keyof typeof SIZES;
 
@@ -80,6 +87,8 @@ const LEAST = 0.6;
 /** From one iron to the next at most, and from the end of a board to the first. */
 const IRONS = { apart: 0.95, end: 0.17 } as const;
 
+/** From one of her photographs to the next. */
+const SPRING = 0.185;
 /** From the middle of the twine's shape to the edge its end hangs over. */
 const TWINE = 0.1105;
 /** Nobody gets into a gap that is no wider: twice half the shoulders of the player, see src/game/move/solids.ts. */
@@ -102,10 +111,16 @@ export function keepsakesOf(house: House, shop: RoomSpec, store: RoomSpec | null
   const [back, street, left, right] = sides as [Side, Side, Side, Side];
   highShelf(back, left);
   const [, toStore] = doorBetween(sides, shop, 'storage') ?? [];
-  if (toStore) behindTheCounter(back, toStore);
+  if (toStore) {
+    behindTheCounter(back, toStore);
+    everyYear(back, toStore);
+  }
   overTheCounter();
   atTheStreet();
-  if (store) upstairs(store);
+  if (store) {
+    upstairs(store);
+    mornings(store);
+  }
   return found;
 
   /** One long board that goes round a corner, and on it what nobody could throw away: groups, with room between them. */
@@ -189,6 +204,18 @@ export function keepsakesOf(house: House, shop: RoomSpec, store: RoomSpec | null
     put('keep_certificate', side, (edge + way * FRAME_WIDTH + side.span[way === 1 ? 1 : 0]) / 2, 1.5);
     // On the flat of the frame, which is a little lower than its outer edge.
     put('keep_marks', side, edge + way * 0.043, 0.3, FRONT - 0.007 - PLASTER);
+  }
+
+  /** A photograph for every spring, three rows of fourteen, up to the calendar beside the door: what one sees first who comes in from the street. */
+  function everyYear(side: Side, gap: Gap): void {
+    const before = gap.span[0] - side.span[0] > side.span[1] - gap.span[1];
+    // Between the frame of the door and the last picture there is the calendar.
+    const nearest = 0.7;
+    const rows = [['keep_years_a', 0], ['keep_years_b', 5], ['keep_years_c', 10]] as const;
+    const start = before ? gap.span[0] - nearest - 14 * SPRING : gap.span[1] + nearest;
+    for (const [shape, first] of rows) put(shape, side, start + (first + (shape === 'keep_years_c' ? 2 : 2.5)) * SPRING, 1.27);
+    // The nail for the next one. Its shape has a socket `picture`, from which a frame like the others can hang.
+    put('keep_next_spring', side, start + 13.5 * SPRING, 1.348);
   }
 
   /** The end of the counter leaves a gap at this wall in which nobody can stand, but a crate can. Its middle, on the side of the one who works there. */
@@ -276,6 +303,26 @@ export function keepsakesOf(house: House, shop: RoomSpec, store: RoomSpec | null
           }
         }
       }
+    }
+  }
+
+  /** Where the day begins: a rug to stand on at the sink, tea and the wireless on the sill over the yard, screws and string within reach of the light. */
+  function mornings(room: RoomSpec): void {
+    const walls = sidesOf(room, gapsOf(house.owned));
+    const sink = nichesOf(room).find(({ holds }) => holds === 'scullery');
+    if (sink) put('keep_rug', sink.side, middleOf(sink.along) + 0.05, 0.001, 0.1 - PLASTER);
+    for (const wall of walls) {
+      const window = wall.gaps.find(({ opening: { kind }, sides: beyond }) => kind === 'window' && beyond.includes('yard'));
+      if (!window) continue;
+      // In front of the curtain, in the thickness of the wall: nothing that stands in the room is in its way.
+      found.push({ shape: 'keep_sill', ...atWall(wall, middleOf(window.span), window.opening.sill + 0.02, SIZES.keep_sill.deep / 2 - 0.205 - PLASTER), ...inksOf('keep_sill') });
+      // Beside the sink, or as near to it as furniture leaves room.
+      const start = sink?.side.axis === wall.axis && sink.side.sign === wall.sign ? sink.along[1] : wall.span[0];
+      const half = SIZES.keep_screws.wide / 2;
+      for (const [from, to] of without([start + 0.1, wall.span[1]], wall.gaps.map(({ span: [a, b] }): Span => [a - FRAME_WIDTH - 0.05, b + FRAME_WIDTH + 0.05]))) {
+        for (let along = from + 0.12 + half; along + half <= to; along += 0.1) if (put('keep_screws', wall, along, 1.52)) return;
+      }
+      return;
     }
   }
 }

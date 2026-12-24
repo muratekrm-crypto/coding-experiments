@@ -135,9 +135,8 @@ def kit_key():
 
 def load(path):
     """Runs a script; its pieces are then in the REGISTRY of the kit."""
-    for p in (str(ART), str(Path(path).parent)):
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    # The folder of the last script goes: furniture/counters/till.py would hide the folder `till`.
+    sys.path[:] = [str(Path(path).parent), str(ART)] + [p for p in sys.path if not Path(p or ".").resolve().is_relative_to(ART)]
     from kit.piece import REGISTRY
     before = set(REGISTRY)
     _module(path, "art_" + Path(path).stem)

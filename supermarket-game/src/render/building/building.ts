@@ -8,6 +8,7 @@ import type { ShopState } from '../../sim/state/shop';
 import type { Materials } from '../material/materials';
 import type { WayIn, WaysIn } from '../sun';
 import type { Alphabet } from '../writing/alphabet';
+import { buildCasement } from './casement';
 import { buildDoor, buildFronts, type Shell } from './front';
 import { blockAt, gapsOf, isOutside, sidesOf, type House, type OurRoom } from './house';
 import { MeshBuilder } from './mesh';
@@ -15,6 +16,7 @@ import { coverRoofs } from './outside';
 import { buildPassage, buildRoom } from './rooms';
 import { RECESS } from './shopfront';
 import { buildWindow } from './window';
+import { buildYard } from './yard';
 
 export interface Building {
   /** Builds again if a room was bought or a surface changed, and says so. Cheap when nothing has. */
@@ -131,7 +133,8 @@ export function buildHouse(shell: Shell, house: House): void {
   for (const gap of gaps) {
     const { kind, id, joins } = gap.opening;
     const paint = { material: house.front.material, ink: isOurs(joins) ? house.front.ink : 'cocoa' } as const;
-    if (kind === 'window') buildWindow(shell, gap, paint, isOurs(joins));
+    if (kind === 'window' && !joins.some(isOutside)) buildCasement(shell, gap);
+    else if (kind === 'window') buildWindow(shell, gap, paint, isOurs(joins));
     else if (kind === 'passage') buildPassage(shell.solid, gap);
     else if (isOurs(joins) || joins.some(isOutside)) {
       const isInner = joins.every((side) => !isOutside(side) && house.owned(side));
@@ -139,6 +142,7 @@ export function buildHouse(shell: Shell, house: House): void {
     }
   }
   buildFronts(shell, house, gaps);
+  if (!house.owned('yard')) buildYard(shell);
   buildShadows(shell, house);
 }
 

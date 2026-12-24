@@ -98,7 +98,7 @@ def hook(at, size=0.03, r=0.003, mat="brass", way="front", name="hook"):
     """A cup hook, open at the top. at: where it is screwed in."""
     s = size
     line = [(0, 0, 0), (0, -s * 0.55, 0), (0, -s * 0.95, -s * 0.45), (0, -s * 1.35, -s * 0.12), (0, -s * 1.40, s * 0.16)]
-    p = tube(bend(line, s * 0.35, 3), r, 6 if near() else 4, mat, name=name)
+    p = tube(bend(line, s * 0.35, 2), r, 5 if near() else 4, mat, name=name)
     turn = {"front": 0, "right": 90, "back": 180, "left": -90}[way]
     return p.turn("z", turn).at(*at)
 
@@ -155,7 +155,7 @@ def nameplate(text, at, width, height, mat="enamel_milk", ink="enamel_ink", slot
     th = text_height or height * (0.42 if not line else 0.34)
     out.append(letters(text, x, z + (height * 0.12 if line else 0), f, th, ink, face=face, raised=raised, width=text_width, fine=fine))
     if line and near():
-        out.append(letters(line, x, z - height * 0.25, f, height * 0.12, ink, face="grotesk", fine=0.03))
+        out.append(letters(line, x, z - height * 0.25, f, height * 0.12, ink, face="grotesk", fine=0.06))
     if screws_mat and near():
         s = min(0.0042, height * 0.06)
         for sx in (-1, 1):

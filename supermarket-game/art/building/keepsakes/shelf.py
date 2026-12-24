@@ -23,9 +23,9 @@ def keep_bracket(p):
     p.add(block((-0.0145, 0.0145), (b, y), (h - 0.0065, h), "wood_paint_milk", 1, bevel=0.0015 if f else 0, name="arm"),
           block((-0.0145, 0.0145), (y - 0.0065, y), (0, h - 0.0065), "wood_paint_milk", 1, bevel=0.0015 if f else 0, hide="top", name="leg"))
     line = [(y - 0.006, 0.020), (y - 0.040, 0.052), (y - 0.084, 0.118), (y - 0.150, 0.166), (b + 0.026, h - 0.010)]
-    p.add(casting(line, [0.011, 0.012, 0.013, 0.012, 0.009], (-0.0055, 0.0055), "x", "wood_paint_milk", 1, between=3, bevel=0.0018, name="brace"))
+    p.add(casting(line, [0.011, 0.012, 0.013, 0.012, 0.009], (-0.0055, 0.0055), "x", "wood_paint_milk", 1, between=2, bevel=0, name="brace"))
     curl = [(y - 0.052 + r * math.cos(a), 0.146 + r * math.sin(a)) for a, r in [(math.radians(-150 + 48 * k), 0.034 - 0.0028 * k) for k in range(9)]]
-    p.add(casting(curl, [0.009 - 0.0036 * k / len(curl) for k in range(len(curl))], (-0.0045, 0.0045), "x", "wood_paint_milk", 1, between=2, bevel=0, name="curl"))
+    p.add(casting(curl, [0.009 - 0.0036 * k / len(curl) for k in range(len(curl))], (-0.0045, 0.0045), "x", "wood_paint_milk", 1, between=1, bevel=0, name="curl"))
     if f:
         p.add(screws([(0, y - 0.0066, 0.010), (0, y - 0.0066, 0.100)], "front", 0.0052, "wood_paint_milk"))
     p.colours({"iron": "bottle"})

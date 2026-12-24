@@ -52,7 +52,7 @@ def aisle_end(p):
     p.add(block(inside, (front + 0.016, front + 0.034), (tops[-1] + levels[-1]["h"], crown), PAINT, FRAME, hide="left right top", name="head"))
     # behind: a panelled wall, for ends that stand free
     p.add([q.turn("z", 180).at(w / 2 - SIDE, y1 - 0.004, 0) for q in panelling(w - 2 * SIDE, (FOOT + 0.006, crown), 2, 4)])
-    p.add(board(w, (y0, y1), h - crown, WOOD, BOARDS, at=(0, 0, crown), edge="round", bevel=0.012, back_edge="round", name="crown"))
+    p.add(crown_planks(w, y0, y1, crown, h, 3, ends="round"))
     # the guard
     x, t, z0, z1 = w / 2, 0.0014, 0.058, 0.100
     if p.near:

@@ -119,11 +119,12 @@ def cape(fine=900, hem=0.560, sides=0.715, room=0.0, folds=1.0, buttons=4, hood=
 
 def _spread(part, hangs=30):
     """Cloth that lies round arms that hang, `hangs` degrees below those of the rest pose: its sides go with the upper arms,
-    the middle with the trunk, and this undoes what the joints will do to it."""
+    the middle and most of the hem with the trunk, and this undoes what the joints will do to it."""
     v, n = part.v, part.n
     left = np.where(v[:, 0] < 0, -1.0, 1.0)[:, None]
     q, m = v * np.hstack([left, np.ones((len(v), 2))]), n * np.hstack([left, np.ones((len(v), 2))])
-    share = ramp(q[:, 0], 0.070, 0.215)
+    # What hangs from below the elbow stays behind when an arm goes up. Otherwise the whole side would stand like a wing.
+    share = ramp(q[:, 0], 0.070, 0.215) * (1 - 0.45 * ramp(SHOULDER[1] - q[:, 1], 0.32, 0.64))
     turn = np.eye(3) + share[:, None, None] * (rz(-hangs) - np.eye(3))
     back = np.linalg.inv(turn)
     q = np.einsum('pij,pj->pi', back, q - share[:, None] * (SHOULDER - rz(-hangs) @ SHOULDER))

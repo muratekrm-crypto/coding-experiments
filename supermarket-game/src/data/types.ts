@@ -111,6 +111,8 @@ export type Outside = 'street' | 'side_street' | 'lane' | 'flat';
 export interface WallSpec extends Rect {
   id: WallId;
   openings: Opening[];
+  /** Small windows onto the yard. They let in light and that is all: whoever walks, listens or puts up a rack takes the wall for whole. */
+  lights?: Opening[];
 }
 
 export interface Opening {

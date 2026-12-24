@@ -35,8 +35,10 @@ def small_jar(p):
         jar = lathe([(g, 0), (g, a), (g, b), (g * 0.86, lid)], 14, "glass_clear", slot=1, far_segs=7, ranks=[1, 1, 0],
                     tags=["foot", "wall", "shoulder"], name="filled")
         jar.sheet = True                               # no underside: nobody sees it from afar
-        cap = lathe([(R * 0.92, lid), (R * 0.90, H, "s"), (0, H)], 14, "enamel_tomato", slot=2, far_segs=6, name="lid")
+        cap = lathe([(R * 0.92, lid), (R * 0.90, H, "s"), (0, H)], 14, "enamel_tomato", slot=2, far_segs=8, tags=["side", "top"], name="lid")
         cap.sheet = True
+        # Eight corners, and paid for by its side at the back, which nobody sees from afar either
+        cap.f = [q for q in cap.f if not (q.tag == "side" and sum(cap.v[i][1] for i in q.i) / len(q.i) > R * 0.6)]
         p.add(label_area(jar, p.spec, "wall"), cap)
     p.colours({"content": "plum", "lid": "mustard"}, "jam")
     p.closeup(at=(0, -R * 0.4, H * 0.80), distance=0.24, yaw=26, pitch=24)

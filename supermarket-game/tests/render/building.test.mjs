@@ -64,15 +64,18 @@ describe('the house', () => {
 
   it('stays within its budget with everything that is screwed to it', () => {
     const { points, corners } = build(atStart);
-    const count = { rooms: 0, front: 0 };
+    const count = { yard: 0, rooms: 0, front: 0 };
+    const partOf = (z) => (z < -9.99 ? 'yard' : z < 0.1 ? 'rooms' : 'front');
     for (let i = 0; i < corners.length; i += 3) {
       const [x, , z] = points[corners[i]];
-      if (x < 8.25) count[z < 0.1 ? 'rooms' : 'front']++;
+      if (x < 8.25) count[partOf(z)]++;
     }
     // What Dot left behind has a budget of its own: tests/render/keepsakes.test.mjs.
-    for (const { shape, z } of fittingsOf(houseOf(atStart), [])) if (!shape.startsWith('keep_')) count[z < 0.1 ? 'rooms' : 'front'] += (models.meta.meshes[shape]?.lods[0]?.i[1] ?? 0) / 3;
+    for (const { shape, z } of fittingsOf(houseOf(atStart), [])) if (!shape.startsWith('keep_')) count[partOf(z)] += (models.meta.meshes[shape]?.lods[0]?.i[1] ?? 0) / 3;
     expect(count.rooms).toBeLessThan(50_000);
     expect(count.front).toBeLessThan(30_000);
+    // Seen from the back room only, and gone when it is bought.
+    expect(count.yard).toBeLessThan(26_000);
   });
 });
 

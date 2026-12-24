@@ -112,6 +112,8 @@ def pinafore(fine=760, hem=0.470, flare=0.055, folds=1.0, bib=1.205, half=0.088,
     """A dress without sleeves over something else: a bib, two broad straps over the shoulders, a wide skirt. Slot 2 is the
     band at the waist, slot 3 the buttons on the straps."""
     f = wardrobe.torso(0.029, 0.0, 0.0, over=None, folds=0.0, throat=0.020, shape=gown(flare, folds, waist))
+    cloth = f
+    f = lambda p: cloth(p) - 0.006 * ramp(p[:, 1], bib - 0.02, bib + 0.05)         # the straps go over a blouse and its folds
 
     def sides(p):
         """From the waist up only what lies between the arms."""

@@ -61,17 +61,22 @@ def lamp_post(p, is_broken=False):
 
 @piece("hydrant", group="street", size=(0.33, 0.715, 0.30), tris=(900, 480))
 def hydrant(p):
-    """Slot 1 is the paint."""
+    """Red for the brigade, cream for the main under the street: three inches, and somebody still tests it. Slot 1 is the paint."""
     f = p.near
-    p.add(shell([(0.13, 0), (0.13, 0.035), (0.095, 0.05), (0.09, 0.42), (0.115, 0.435), (0.115, 0.47), (0.1, 0.48), (0.098, 0.54), (0.075, 0.61), (0.035, 0.645), (0.03, 0.67)], 14, "enamel_tomato", 1, far_segs=10, ranks=[1, 0, 1, 0, 1, 0, 1, 0, 0, 0], name="body").at(0, 0.0176, 0))
-    p.add(prism([(0.026 * math.cos(k * math.tau / 5), 0.026 * math.sin(k * math.tau / 5)) for k in range(5)], (0.665, 0.715), "z", "enamel_tomato", 1, bevel=0.004 if f else 0, name="nut"))
+    red, cream = "enamel_tomato", "enamel_oat"
+    body = [(0.13, 0), (0.13, 0.035), (0.095, 0.05), (0.09, 0.42), (0.115, 0.435), (0.115, 0.47), (0.1, 0.48), (0.098, 0.54), (0.075, 0.61), (0.035, 0.645), (0.03, 0.67)]
+    ranks = [1, 0, 1, 0, 1, 0, 1, 0, 0, 0]
+    for i, j, mat, slot in ((0, 6, red, 1), (6, 10, cream, 0)):
+        p.add(shell(body[i:j + 1], 14, mat, slot, far_segs=10, ranks=ranks[i:j], name="body").at(0, 0.0176, 0))
+    p.add(prism([(0.026 * math.cos(k * math.tau / 5), 0.026 * math.sin(k * math.tau / 5)) for k in range(5)], (0.665, 0.715), "z", red, 1, bevel=0.004 if f else 0, name="nut"))
     for turn in (0, 90, 270):
-        n = shell([(0.05, 0.08), (0.05, 0.12), (0.062, 0.125), (0.062, 0.155), (0.03, 0.165), (0, 0.165)], 10, "enamel_tomato", 1, far_segs=10, ranks=[1, 0, 1, 0, 1], name="mouth")
-        p.add(n.turn("x", 90).turn("z", turn).at(0, 0.0176, 0.35))
+        for mouth, mat, slot, ranks in (([(0.05, 0.08), (0.05, 0.12), (0.062, 0.125)], red, 1, [1, 0]), ([(0.062, 0.125), (0.062, 0.155), (0.03, 0.165), (0, 0.165)], cream, 0, [1, 0, 1])):
+            p.add(shell(mouth, 10, mat, slot, far_segs=10, ranks=ranks, name="mouth").turn("x", 90).turn("z", turn).at(0, 0.0176, 0.35))
     if f:
         p.add(cable((0.10, -0.12, 0.32), (0.045, -0.105, 0.2), 0.03, 0.005, 6, "steel_dark"))
         p.add(screws([(0.112 * math.cos(k * math.tau / 6), 0.112 * math.sin(k * math.tau / 6), 0.036) for k in range(6)], "up", 0.012, "steel_dark"))
-        p.add(flake((0.02, -0.092, 0.14), 0.05, mat="rust", seed=2))
+        p.add(flake((0.02, -0.092, 0.14), 0.026, mat="rust", seed=2))
+        p.add(flake((-0.035, -0.087, 0.075), 0.018, mat="rust", seed=5))
     p.colours({"paint": "tomato"})
     p.closeup(at=(0, 0, 0.4), distance=0.9)
 

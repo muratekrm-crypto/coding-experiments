@@ -14,8 +14,8 @@
   },
   "resting": { "brow_l": [5, 3], "brow_r": [-1, 6], "lid_r": 5 },
   "mouth": "rest",
-  "hair": { "style": "short", "ink": "ink", "fine": 200, "with": { "full": 0.5 } },
-  "beard": { "style": "brush", "ink": "ink", "fine": 120 },
+  "hair": { "style": "short", "ink": "ink", "second": "ink", "fine": 200, "with": { "full": 0.5 } },
+  "beard": { "style": "brush", "ink": "ink", "second": "ink", "fine": 120 },
   "build": {
     "base": "tall",
     "scale": {
@@ -41,7 +41,7 @@
   ],
   "vary": [
     [{ "coat": ["navy", "navy", "brass"], "hat": ["navy", "butter"], "trousers": ["clay"] }, { "coat": ["moss", "moss", "walnut"], "hat": ["cocoa", "mustard"] }],
-    [{ "hair": "steel" }],
+    [{ "hair": ["soot", "oat"] }],
     [{ "spectacles": null }]
   ]
 }

@@ -1,6 +1,6 @@
 /** Profiles pulled along a line: skirting, rails, cornices, the frames of doors. */
 import { ShapeUtils, Vector2 } from 'three';
-import { cross, dot, type MeshBuilder, type Paint, type Shade, type Vec3, type Wear } from './mesh';
+import { cross, dot, thinned, type MeshBuilder, type Paint, type Shade, type Vec3, type Wear } from './mesh';
 
 /** Points of a cross-section, from its lower to its upper edge as one looks at the finished piece: out of the wall, and up. */
 export type Outline = readonly (readonly [out: number, up: number])[];
@@ -81,8 +81,15 @@ export function pull(mesh: MeshBuilder, { outline, parts }: Profile, { course: {
   };
   // Whether out, up and along turn to the right decides which way round the corners go.
   const isTurned = dot(cross(out, up), along) > 0;
+  // Only the cuts between which the shade does not go on straight. All parts share them, or a seam would open.
+  const places = cuts.map((cut) => place(cut, 0, 0).long);
+  const isEven = shade || wear;
+  const needed = cuts.length < 3 ? cuts : thinned(places, (i) => (isEven ? outline.flatMap(([o, u]) => {
+    const { point } = place(cuts[i] as Cut, o, u);
+    return [shade?.(...point) ?? 1, wear?.(...point) ?? 0];
+  }) : []), () => false).map((i) => cuts[i] as Cut);
   for (const [a, b] of parts) {
-    const rows = cuts.map((cut) =>
+    const rows = needed.map((cut) =>
       [a, b].map(({ out: o, up: u, normal, way }) => {
         const { point, long } = place(cut, o, u);
         const direction: Vec3 = [

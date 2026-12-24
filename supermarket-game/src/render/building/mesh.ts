@@ -181,21 +181,26 @@ export class MeshBuilder {
 
   panel({ at, u, v, size, paint, holes = [], rings = [], cuts: extra, shade, wear }: Panel): void {
     const normal = cross(u, v);
-    const cuts = (length: number, from: 0 | 2) =>
-      sorted([
-        0, length,
-        ...(extra?.[from / 2] ?? []),
-        ...rings.flatMap((ring) => (ring < length / 2 ? [ring, length - ring] : [])),
-        ...holes.flatMap((hole) => [hole[from], hole[from + 1] as number]),
-      ].filter((place) => place >= 0 && place <= length));
-    const [along, up] = [cuts(size[0], 0), cuts(size[1], 2)];
+    const placeOf = (a: number, b: number): Vec3 => [at[0] + u[0] * a + v[0] * b, at[1] + u[1] * a + v[1] * b, at[2] + u[2] * a + v[2] * b];
+    const cuts = (length: number, from: 0 | 2) => {
+      const fixed = [0, length, ...holes.flatMap((hole) => [hole[from], hole[from + 1] as number])];
+      const all = sorted([...fixed, ...(extra?.[from / 2] ?? []), ...rings.flatMap((ring) => (ring < length / 2 ? [ring, length - ring] : []))].filter((place) => place >= 0 && place <= length));
+      return { all, isFixed: (place: number) => fixed.some((one) => Math.abs(one - place) < 1e-4) };
+    };
+    const [first, second] = [cuts(size[0], 0), cuts(size[1], 2)];
+    const values = first.all.map((a) => second.all.map((b): readonly [number, number] => {
+      const place = placeOf(a, b);
+      return [shade?.(...place) ?? 1, wear?.(...place) ?? 0];
+    }));
+    const columns = thinned(first.all, (i) => values[i]?.flat() ?? [], first.isFixed);
+    const lines = thinned(second.all, (j) => columns.flatMap((i) => values[i]?.[j] ?? []), second.isFixed);
+    const [along, up] = [columns.map((i) => first.all[i] as number), lines.map((j) => second.all[j] as number)];
     const numbers = new Int32Array(along.length * up.length).fill(-1);
     const pointAt = (i: number, j: number): number => {
       const key = j * along.length + i;
       const known = numbers[key] as number;
       if (known >= 0) return known;
-      const [a, b] = [along[i] as number, up[j] as number];
-      const place: Vec3 = [at[0] + u[0] * a + v[0] * b, at[1] + u[1] * a + v[1] * b, at[2] + u[2] * a + v[2] * b];
+      const place = placeOf(along[i] as number, up[j] as number);
       const uv = [dot(place, u), dot(place, v)] as const;
       return (numbers[key] = this.vertex(place, normal, shade?.(...place) ?? 1, uv, paint, wear?.(...place)));
     };
@@ -299,4 +304,31 @@ export function dot(a: Vec3, b: Vec3): number {
 /** In order, and places that nearly fall together only once. */
 function sorted(places: number[]): number[] {
   return places.toSorted((a, b) => a - b).filter((place, i, all) => i === 0 || place - (all[i - 1] as number) > 1e-4);
+}
+
+/** Less than this nobody sees in the shade or the wear between two points. */
+const UNSEEN = 0.022;
+
+/**
+ * Which of these places along a line are needed: those between which shade and wear do not simply go on straight. Surfaces are
+ * cut wherever something might change; in most places nothing does, and a triangle that changes nothing is one too many.
+ */
+export function thinned(places: readonly number[], valuesAt: (i: number) => readonly number[], isFixed: (place: number) => boolean): number[] {
+  const last = places.length - 1;
+  const kept = [0];
+  const values = places.map((_, i) => valuesAt(i));
+  const goesOn = (from: number, to: number) => {
+    const [a, b] = [values[from] as readonly number[], values[to] as readonly number[]];
+    const long = (places[to] as number) - (places[from] as number);
+    for (let i = from + 1; i < to; i++) {
+      const share = long > 0 ? ((places[i] as number) - (places[from] as number)) / long : 0;
+      const here = values[i] as readonly number[];
+      for (let k = 0; k < here.length; k++) if (Math.abs((here[k] as number) - (a[k] as number) * (1 - share) - (b[k] as number) * share) > UNSEEN) return false;
+    }
+    return true;
+  };
+  for (let i = 1; i <= last; i++) {
+    if (i === last || isFixed(places[i] as number) || !goesOn(kept.at(-1) as number, i + 1)) kept.push(i);
+  }
+  return kept;
 }
