@@ -24,8 +24,9 @@ def tin(p):
                       flags=LABEL, name="lap")
         p.add(t, lap)
     else:
-        t = lathe([(0, 0), (R, 0), (R, b, "s"), (R - 0.001, H, "s"), (0, H)], 18, "tinplate", ranks=[1, 1, 0, 1],
-                  tags=["base", "wall", "rim", "lid"], far_segs=10, name="tin")
+        t = lathe([(r, 0), (r, a, "s"), (r, b, "s"), (r, H, "s"), (0, H)], 18, "tinplate", ranks=[0, 1, 0, 1],
+                  tags=["foot", "wall", "rim", "lid"], far_segs=8, name="tin")
+        t.sheet = True                                 # no underside: it stands on a board or on another tin
         p.add(label_area(t, p.spec, "wall", mat="label_satin"))
     p.colours({}, "peas")
     p.closeup(at=(0, -R * 0.3, H * 0.86), distance=0.30, yaw=24, pitch=38)
