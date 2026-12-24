@@ -100,7 +100,7 @@ All numbers with their reasons are in `feel.ts`. Nothing is played from a record
 |---|---|
 | under 0.8 | the ring moves on easily, the creak is low |
 | 1 | a tiny give, the engine settles back a hair, then the handle bends and nothing moves |
-| 1.1 to 1.4 | the bolt begins to move again *under* the load, the creak climbs, handle, hand and engine tremble. It takes a second at least and twice the way. A bolt that was tight when the pull began goes no further than 1.15 in it, unless somebody hangs on it for a second |
+| 1.1 to 1.4 | the bolt begins to move again *under* the load, the creak climbs, handle, hand and engine tremble. It takes a second at least and twice the way. **No pull goes further than 1.15 by itself, however long and hard it is:** what is beyond that takes another pull on a bolt that is tight already, and somebody who hangs on it for a second. The first strangers ruined a thread with one long pull and didn't know why |
 | 1.4 | it gives, all at once |
 
 A **seized** bolt creeps before it cracks, and a pull that was broken off counts. A **tired thread** never gets hard: the bend stops growing while the ring goes on. That's the warning.

@@ -36,10 +36,18 @@ test('rust gives in bit by bit: a pull that was broken off counts', () => {
   assert.fail('It never came');
 });
 
-test('nobody ruins a thread before they have had a second to notice', () => {
+test('one pull, however long and hard, ends where the bolt is tight', () => {
   const thread = new Thread(plain, TURN.seated);
+  for (let t = 0; t < 4; t += FRAME) assert.notEqual(thread.step(FRAME, -1), 'strip', `after ${t}`);
+  assert.ok(thread.turn > 0.95 && thread.turn <= LOAD.enough + 1e-3, `${thread.turn}`);
+});
+
+test('whoever hangs on it once more ruins it, and has had a second to notice', () => {
+  const thread = new Thread(plain, TURN.seated);
+  for (let t = 0; t < 0.7; t += FRAME) thread.step(FRAME, -1);
+  for (let t = 0; t < 0.3; t += FRAME) thread.rest(FRAME);
   let warned: number | null = null;
-  for (let t = 0; t < 3; t += FRAME) {
+  for (let t = 0; t < 4; t += FRAME) {
     const news = thread.step(FRAME, -1);
     if (warned === null && thread.turn >= TURN.warning) warned = t;
     if (news === 'strip') return assert.ok(t - warned! >= 0.9, `${t - warned!}`);
@@ -55,8 +63,7 @@ test('stopping early leaves it loose, stopping in time leaves it right', () => {
   };
   assert.ok(pull(0.03) < 0.8, `${pull(0.03)}`);
   assert.ok(Math.abs(pull(0.056) - 1) < 0.06, `${pull(0.056)}`);
-  assert.ok(pull(0.12, 2) < TURN.stripped, `${pull(0.12, 2)}`);
-  assert.ok(pull(0.14, 2) >= TURN.stripped, `${pull(0.14, 2)}`);
+  assert.ok(pull(0.3, 2) < TURN.warning + 0.1, `${pull(0.3, 2)}`);
 });
 
 test('a pull the wrong way does no harm to a bolt that is tight, unless somebody hangs on it', () => {

@@ -69,7 +69,8 @@ export class Thread {
     let wanted = loadOf(pull);
     const { kind } = this;
     if (this.load > -0.05) [this.#began, this.#hangs] = [this.turn, 0];
-    if (this.#began >= LOAD.tight && this.#hangs < LOAD.hangs) wanted = Math.max(wanted, -LOAD.enough);
+    // A pull that found it loose ends where it is tight. Whoever wants more than that pulls once more, and hangs on it.
+    if (this.#began < LOAD.tight || this.#hangs < LOAD.hangs) wanted = Math.max(wanted, -LOAD.enough);
     if (wanted > 0) wanted = Math.min(wanted, this.hold * 1.04);
     else if (this.stripped) wanted = Math.max(wanted, -0.14);
     else if (kind.tired && wanted < -TIRED.soft) wanted = Math.max(-TIRED.most, -TIRED.soft + (wanted + TIRED.soft) * 0.25);

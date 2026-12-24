@@ -11,8 +11,14 @@ import type { Content, Game, Signals } from '../../../sim/index.ts';
 import { CAR } from './car.ts';
 import { Listener } from './listener.ts';
 
-/** What is to be said about it. `bolt`: one of its bolts has stayed here. `belt`: it left without one. */
-export type Farewell = 'quiet' | 'squeals' | 'whines' | 'belt' | 'bolt' | 'still';
+/** What is to be said about it. `chirps`: only when it pulled away. `bolt`: one of its bolts has stayed here. `belt`: it left without one. */
+export type Farewell = 'quiet' | 'chirps' | 'squeals' | 'whines' | 'belt' | 'bolt' | 'still';
+
+export interface LeavingHeard {
+  readonly carDoor: Pick<Foley['carDoor'], 'shut'>;
+  /** Two short ones on the horn: somebody is content. */
+  toot(at: Spot): void;
+}
 
 /** Where the driver gets in, and where the hinge of the door is loudest. */
 const DOOR: Spot = [-0.8, 0.9, -0.05];
@@ -27,12 +33,16 @@ const TRIES = 7;
 const LISTENS = 1.2;
 /** Metres a second backwards, as people do it who can't see much. */
 const BACKS = 2.3;
-/** Metres down the road at which a noise has told everything, and at which nothing is heard any more. */
+/** Metres down the road at which somebody who is content says so, at which a noise has told everything, and at which nothing is heard any more. */
+const TOOTS = 21;
 const TOLD = 34;
 const GONE = 95;
 /** So loud somebody in the shop still hears it from there. */
 const LOUD = 0.12;
 const FAINT = 0.05;
+/** Seconds of it that make a noise, and seconds that make a chirp. */
+const NOISE = 0.6;
+const CHIRP = 0.1;
 
 export class Leaving {
   at: Spot = [0, 0, 0];
@@ -44,17 +54,19 @@ export class Leaving {
   gone = false;
   readonly ear = new Listener();
   readonly #game: Game;
-  readonly #foley: Pick<Foley, 'carDoor'>;
+  readonly #heard: LeavingHeard;
   #time = 0;
   #way: 'sits' | 'starts' | 'backs' | 'drives' | 'stands' = 'sits';
   #since = 0;
   #back = 0;
-  #loud = { squeal: 0, whine: 0 };
+  /** Seconds of each so far: of a chirp since the key was turned, of the others since it has been on the road. */
+  #loud = { chirp: 0, squeal: 0, whine: 0 };
+  #tooted = false;
 
   /** `state` is a game with the car in the shop. It is played on in here and nowhere else. */
-  constructor(content: Content, state: string, foley: Pick<Foley, 'carDoor'>) {
+  constructor(content: Content, state: string, heard: LeavingHeard) {
     this.#game = loadGame(content, state);
-    this.#foley = foley;
+    this.#heard = heard;
     this.signals = signals(this.#run);
   }
 
@@ -76,7 +88,7 @@ export class Leaving {
     const before = this.#time;
     this.#time += dt;
     const first = (at: number): boolean => before < at && this.#time >= at;
-    if (first(SITS)) this.#foley.carDoor.shut(0.55, 0.6, DOOR);
+    if (first(SITS)) this.#heard.carDoor.shut(0.55, 0.6, DOOR);
     this.#drive(dt, first);
     this.#game.tick(dt);
     this.#game.drain();
@@ -148,14 +160,24 @@ export class Leaving {
       this.told = 'still';
       return;
     }
-    if (this.#way !== 'drives') return;
     const of = (kind: string): number => Math.max(0, ...this.signals.noises.filter((one) => one.kind === kind && one.at === 'belt').map(({ loud }) => loud));
-    if (of('squeal') > LOUD) this.#loud.squeal += dt;
-    if (of('whine') > FAINT) this.#loud.whine += dt;
-    if (this.far < TOLD) return;
+    const [squeal, whine] = [of('squeal'), of('whine')];
+    if (squeal > FAINT) this.#loud.chirp += dt;
+    if (this.#way !== 'drives') return;
+    if (squeal > LOUD) this.#loud.squeal += dt;
+    if (whine > FAINT) this.#loud.whine += dt;
+    if (!this.#tooted && this.far > TOOTS) {
+      this.#tooted = true;
+      if (this.#sounds === 'quiet') this.#heard.toot(this.at);
+    }
+    if (this.far > TOLD) this.told = this.#sounds;
+  }
+
+  get #sounds(): Farewell {
     const { bolts, parts } = this.#car;
-    this.told = !parts.belt!.fitted ? 'belt'
-      : ['alt_arm', 'alt_pivot'].some((id) => bolts[id]!.turn < 0.02) ? 'bolt'
-        : this.#loud.squeal > 0.6 ? 'squeals' : this.#loud.whine > 0.6 ? 'whines' : 'quiet';
+    if (!parts.belt!.fitted) return 'belt';
+    if (['alt_arm', 'alt_pivot'].some((id) => bolts[id]!.turn < 0.02)) return 'bolt';
+    const { chirp, squeal, whine } = this.#loud;
+    return squeal > NOISE ? 'squeals' : whine > NOISE ? 'whines' : chirp > CHIRP ? 'chirps' : 'quiet';
   }
 }

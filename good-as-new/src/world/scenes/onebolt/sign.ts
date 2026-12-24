@@ -1,7 +1,7 @@
 /**
  * What an old man says with one hand. No pose of the pack can do any of it, so the hand is brought up
  * by its bones, on top of whatever the poses do: a key that is turned in the air, a flat hand that
- * shuts a lid, and the same hand on an ear when something screams.
+ * shuts a lid or tips from side to side, and the same hand on an ear when something screams.
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Object3D } from 'three';
@@ -33,8 +33,8 @@ const SHAPES = {
 } as const satisfies Readonly<Record<string, Shape>>;
 
 export type ShapeName = keyof typeof SHAPES;
-/** The three hands and how far down the flat one is go from 0 to 1. `twist` turns the key, `head` goes towards the car and `nod` down, in radians. */
-export type Part = ShapeName | 'down' | 'twist' | 'head' | 'nod';
+/** The three hands and how far down the flat one is go from 0 to 1. `twist` turns the key, `rock` tips the flat hand, `head` goes towards the car and `nod` down, in radians. */
+export type Part = ShapeName | 'down' | 'twist' | 'rock' | 'head' | 'nod';
 
 const ALONG = new Vector3(0, 1, 0);
 const ACROSS = new Vector3(1, 0, 0);
@@ -76,7 +76,7 @@ export class Sign {
       (way === undefined || palm === undefined ? new Quaternion() : between(lies, [new Vector3(...way), new Vector3(...palm)]));
     this.#turns = { key: turn(SHAPES.key), flat: turn(SHAPES.flat), ear: turn(SHAPES.ear) };
     const still = () => ({ from: 0, to: 0, since: 0, over: 1, now: 0 });
-    this.#going = { key: still(), flat: still(), ear: still(), down: still(), twist: still(), head: still(), nod: still() };
+    this.#going = { key: still(), flat: still(), ear: still(), down: still(), twist: still(), rock: still(), head: still(), nod: still() };
   }
 
   cue(part: Part, to: number, over: number): void {
@@ -138,7 +138,7 @@ export class Sign {
       const bent = SHAPE_NAMES.reduce((sum, name) => sum + SHAPES[name].fingers[i]![k]! * going[name].now, 0) / all;
       this.#turn(bone, ACROSS, bent * Math.min(1, much * 1.6));
     }));
-    this.#turn(this.#hand, ALONG, going.twist.now * (going.key.now / all));
+    this.#turn(this.#hand, ALONG, (going.twist.now * going.key.now + going.rock.now * going.flat.now) / all);
   }
 
   #keep(bone: Object3D): void {

@@ -36,16 +36,42 @@ const LATE = { near: 0.55, on: 0.16, stays: 0.09, back: 0.2 } as const;
 export interface Found {
   readonly at: Vector3;
   readonly stuff: Stuff;
-  /** It goes round when the engine runs, and nobody puts a finger on that then. */
-  readonly turns: boolean;
 }
 
 const stuffOf = (craft: number | undefined): Stuff => STUFF[CRAFT_NAMES[craft ?? -1] ?? 'resin'] ?? 'plastic';
 
-function first(ray: Ray, objects: readonly Object3D[]): { far: number; stuff: Stuff; object: Object3D } | null {
+function first(ray: Ray, objects: readonly Object3D[]): { far: number; stuff: Stuff } | null {
   const hit = new Raycaster(ray.origin, ray.direction).intersectObjects([...objects], false)[0];
   if (hit === undefined) return null;
-  return { far: hit.distance, stuff: stuffOf((hit.object as Mesh).geometry.getAttribute('mat')?.getX(hit.face!.a)), object: hit.object };
+  return { far: hit.distance, stuff: stuffOf((hit.object as Mesh).geometry.getAttribute('mat')?.getX(hit.face!.a)) };
+}
+
+/**
+ * Where a finger would get into something that goes round, or null. A fan has gaps between its blades
+ * only as long as it stands: while the engine runs, all of it is one disc.
+ */
+export function whirl(bay: Bay, ray: Ray): Vector3 | null {
+  let best: { far: number; at: Vector3 } | null = null;
+  for (const wheel of bay.turning.values()) {
+    const { geometry } = wheel as Mesh;
+    if (geometry.boundingBox === null) geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox!;
+    const { origin, direction } = ray.clone().applyMatrix4(wheel.matrixWorld.clone().invert());
+    // Into the drum that it fills: through its face, or from above over its rim.
+    const [across, along] = [direction.x ** 2 + direction.y ** 2, origin.x * direction.x + origin.y * direction.y];
+    const inside = along ** 2 - across * (origin.x ** 2 + origin.y ** 2 - Math.max(max.x, max.y, -min.x, -min.y) ** 2);
+    if (inside <= 0) continue;
+    const [front, rear] = [min.z, max.z].map((z) => (z - origin.z) / direction.z).sort((a, b) => a - b) as [number, number];
+    const way = Math.max(front, (-along - Math.sqrt(inside)) / across);
+    if (way <= 0 || way >= Math.min(rear, (-along + Math.sqrt(inside)) / across)) continue;
+    const at = wheel.localToWorld(origin.clone().addScaledVector(direction, way));
+    const far = at.distanceTo(ray.origin);
+    if (best === null || far < best.far) best = { far, at };
+  }
+  if (best === null) return null;
+  // Its own blades, as they stand while nothing moves, aren't in the way of it.
+  const before = bay.tris.meets(ray.origin, ray.direction, 1.6);
+  return before !== null && before.far < best.far - 0.02 ? null : best.at;
 }
 
 /** What one sees there. Past the edge of the car it is the nearest thing on the way to its middle, since that is as far as an arm goes. */
@@ -60,7 +86,6 @@ export function whatIs(bay: Bay, { origin, direction }: Ray): Found {
     return {
       at: origin.clone().addScaledVector(way, near?.far ?? still?.far ?? 0.7),
       stuff: near?.stuff ?? stuffOf(still?.craft),
-      turns: near !== null && [...bay.turning.values()].includes(near.object as Mesh),
     };
   }
 }

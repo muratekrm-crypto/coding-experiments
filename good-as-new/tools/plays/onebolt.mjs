@@ -179,6 +179,16 @@ export default async ({ page, gan, state, step, press, release, moveTo, click, k
   await listen(5);
   await key('KeyA');
   await until('over the running engine', (at_) => at_.dock === 'bay_front' && at_.way === null, 3);
+  // Whoever puts a finger into the fan, and keeps the button down, thinks better of it, and an old man says something.
+  await go('fan', 0.4);
+  const last = (await state()).notes.at(-1)?.t ?? 0;
+  await press();
+  await step(0.3);
+  now = await state();
+  const since = now.notes.filter(({ t }) => t > last).map(({ what, on }) => `${what} ${on}`);
+  expect(since.includes('shied fan'), `the hand shies away from the fan: ${since}`);
+  await step(0.8);
+  await release();
   await go('alternator', 0.4);
   await step(0.15);
   await press();

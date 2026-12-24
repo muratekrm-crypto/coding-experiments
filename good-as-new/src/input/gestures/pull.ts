@@ -4,6 +4,8 @@ import { Pace } from './pace.ts';
 
 /** With others wanting the same press, this many pixels in one direction are a pull. */
 const CLEARLY = 24;
+/** After so many pixels one can tell which way somebody goes. */
+const SHOWS = 8;
 
 /** How far along the line `at + s · axis` the point is that comes closest to the ray. */
 function alongLine(at: Vector3, axis: Vector3, { ray }: Sample): number | null {
@@ -40,6 +42,10 @@ export const pull: MakeRecogniser<'pull'> = (spec, press): Recogniser<PullReport
     add(sample) {
       last = sample;
       pace.add(sample);
+      if (spec.towards !== undefined) {
+        const went = sample.at.clone().sub(press.at);
+        if (went.length() > SHOWS && went.normalize().dot(spec.towards) < Math.SQRT1_2) return false;
+      }
       if (at === null) return true;
       if (axis !== null) {
         const now = alongLine(at, axis, sample);

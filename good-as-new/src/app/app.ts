@@ -23,7 +23,9 @@ import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
 import { OneBolt } from '../world/scenes/onebolt.ts';
+import type { Stand } from '../world/scenes/onebolt.ts';
 import type { Hour } from '../world/scenes/onebolt/car.ts';
+import type { Farewell } from '../world/scenes/onebolt/leaving.ts';
 import { Computer, withoutCard } from './computer.ts';
 import { HandCursor } from './hand-cursor.ts';
 import { Diary } from './diary.ts';
@@ -41,8 +43,8 @@ const WISHES: WebGLContextAttributes = {
   alpha: true, depth: false, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false,
   powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false,
 };
-/** Seconds with nothing left to be heard before a slip says that the bonnet is up, and until something is offered once more. */
-const OFFERS = { up: 15, again: 40 } as const;
+/** Seconds before a slip says that the bonnet is still up, by how the car runs, and until something is offered once more. */
+const OFFERS = { up: { well: 8, nearly: 14, badly: 40 }, again: 40 } as const;
 const WORLD: readonly Exclude<BusId, 'rod' | 'interface'>[] = ['engine', 'hands', 'street', 'voices', 'music'];
 
 /** The picture and everything in it. Lost and made anew as one. */
@@ -76,6 +78,7 @@ export class App {
   readonly #cursor: HandCursor;
   readonly #slate: Slate;
   readonly #ahead = new Vector3();
+  readonly #settings = new Settings();
   readonly #computer: Computer;
   readonly #photo = new Photo();
   /** The game has been saved before there was a photo of it. */
@@ -93,8 +96,12 @@ export class App {
   #bent = 1;
   #level = -1;
   #muted = false;
+  /** The browser has let something be heard. */
+  #awake = false;
   /** What lies there on a slip, and seconds until it is offered once more. */
-  #offers = { up: OFFERS.up as number, give: 0 };
+  #offers: { how: Stand | null; up: number; give: number } = { how: null, up: 0, give: 0 };
+  /** How often each kind of farewell has been told: the next time there is another line for it. */
+  readonly #farewells = new Map<Farewell, number>();
   /** The car that is on its way, as somebody hears it who has pulled the shutter down. */
   #parting: { readonly says: (text: string) => void; told: boolean; tea: number } | null = null;
   /** Set by a script that has put the camera somewhere else. */
@@ -111,7 +118,7 @@ export class App {
     this.#papers = papers;
     this.loop = loop;
     this.diary.watch(window);
-    const settings = new Settings();
+    const settings = this.#settings;
     // Every build has files of other names, so this is one of its own.
     this.#computer = new Computer(settings, import.meta.url.replace(/.*\//, ''));
     this.controls = readSettings(settings.read('controls') ?? DEFAULT_SETTINGS);
@@ -127,6 +134,7 @@ export class App {
       if (this.#plain && this.#playing) this.saves.autosave();
       this.#plain = false;
     };
+    this.saves.on('saved', () => settings.write('car', this.picture?.scene.nth ?? 0));
     this.saves.registerView('place', () => this.picture?.scene.place(), (kept) => this.picture?.scene.stand(kept));
     this.#desk = new PaperSounds(this.sound, () => this.#ear());
     this.#cursor = new HandCursor(papers);
@@ -147,9 +155,12 @@ export class App {
         resumed: () => {},
         left: () => {
           this.#playing = false;
-          this.picture?.scene.begin(0);
-          this.picture?.scene.stand(undefined);
+          const scene = this.picture?.scene;
+          // The morning before anybody comes, with the car that was left there.
+          scene?.begin(scene.nth);
+          scene?.stand(undefined);
         },
+        otherCar: () => this.picture?.scene.nth !== 0,
       },
     });
     this.#slate = new Slate(this.ui.hints, bindings);
@@ -251,6 +262,9 @@ export class App {
     // Programs are translated and the first picture is drawn while the shutter is still down.
     await breath();
     const began = performance.now();
+    // Under the title stands whatever stood there last.
+    const last = this.#settings.read('car');
+    if (typeof last === 'number' && Number.isInteger(last) && last > 0) scene.begin(last);
     scene.stand(undefined);
     scene.view(0);
     await stage.prepare((share) => arrived(0.86 + 0.08 * share));
@@ -337,7 +351,7 @@ export class App {
     this.#plain = false;
     this.#photo.want(2.5);
     this.#parting = null;
-    this.#offers = { up: OFFERS.up, give: 0 };
+    this.#offers = { how: null, up: 0, give: 0 };
     for (const slip of ['up', 'give']) this.ui.notices.take(slip);
   }
 
@@ -350,12 +364,14 @@ export class App {
     const { notices } = this.ui;
     const offers = this.#offers;
     const lies = (code: string): boolean => notices.shown.some((slip) => slip.code === code);
-    if (scene.waits === 0) {
-      offers.up = OFFERS.up;
+    const { waits } = scene;
+    if (waits === null || waits.how !== offers.how) {
+      Object.assign(offers, { how: waits?.how ?? null, up: 0 });
       if (lies('up')) notices.take('up');
-    } else if (scene.waits > offers.up) {
-      offers.up = scene.waits + OFFERS.again;
-      notices.tell({ code: 'up', level: 'warn', text: ONCE.up }, [{ text: ONCE.down, do: () => scene.swing(true) }], NOTICE.later);
+    }
+    if (waits !== null && waits.long > offers.up + OFFERS.up[waits.how]) {
+      offers.up = waits.long + OFFERS.again;
+      notices.tell({ code: 'up', level: 'warn', text: ONCE.up[waits.how] }, [{ text: ONCE.down, do: () => scene.swing(true) }], NOTICE.later);
     }
     if (!scene.shut) {
       offers.give = 0;
@@ -404,7 +420,9 @@ export class App {
     if (car === null || car.told === null) return;
     if (!parting.told) {
       parting.told = true;
-      parting.says(FAREWELL.heard[car.told]);
+      const [lines, before] = [FAREWELL.heard[car.told], this.#farewells.get(car.told) ?? 0];
+      this.#farewells.set(car.told, before + 1);
+      parting.says(lines[before % lines.length]!);
       this.diary.note(`went ${car.told}`);
     }
     // Whoever hears nothing any more hears that somebody pours a second glass.
@@ -455,7 +473,11 @@ export class App {
     // Escape and Shift are keys, too, but no browser takes them for a wish to hear something.
     if (navigator.userActivation?.isActive === false) return;
     const worked = await this.sound.unlock();
-    if (worked) this.ui.notices.take('mute');
+    if (worked) {
+      this.ui.notices.take('mute');
+      if (!this.#awake) this.picture?.scene.radio.wake();
+      this.#awake = true;
+    }
     if (worked || this.#muted) return;
     this.#muted = true;
     this.ui.notices.tell({ code: 'mute', level: 'aside', text: ONCE.mute });

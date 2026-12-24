@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Vector3 } from 'three';
+import { Vector2, Vector3 } from 'three';
 import { Gestures } from '../../src/input/gestures/gestures.ts';
 import type { GestureHandler } from '../../src/input/gestures/gestures.ts';
 import type { GestureKind, GestureTypes } from '../../src/input/gestures/types.ts';
@@ -129,6 +129,33 @@ test('pull: begins in the frame of the first movement and says direction, distan
   assert.equal(pull.last().speed, 0, 'stopping before letting go is no flick');
   go.release();
   assert.equal(pull.heard.at(-1), 'end');
+});
+
+test('a pull that only goes one way lets go of everybody who goes another', () => {
+  const down = { at: new Vector3(0, 0, 0), towards: new Vector2(0, 1) };
+  for (const [to, wanted] of [[[640, 460], true], [[690, 440], true], [[640, 260], false], [[760, 380], false], [[520, 360], false]] as const) {
+    const { gestures, go } = hand();
+    const [pull, click] = [note<'pull'>(down), note<'click'>({})];
+    gestures.on('click', click.handler);
+    gestures.on('pull', pull.handler);
+    go.at(640, 360);
+    assert.ok(go.press());
+    go.move(line([640, 360], [...to]), 0.2);
+    assert.equal(pull.heard.includes('begin'), wanted, `to ${to}`);
+    // Whoever meant something else has their head back while the button is still down.
+    assert.equal(gestures.busy, wanted, `to ${to}`);
+    go.release();
+    assert.deepEqual(click.heard, []);
+  }
+  const { gestures, go } = hand();
+  const [pull, click] = [note<'pull'>(down), note<'click'>({})];
+  gestures.on('click', click.handler);
+  gestures.on('pull', pull.handler);
+  go.at(640, 360);
+  go.press();
+  go.move(line([640, 360], [642, 357]), 0.1);
+  go.release();
+  assert.deepEqual([pull.heard, click.heard.at(-1)], [[], 'end'], 'a hand that shakes still clicks');
 });
 
 test('pull along an axis keeps the grabbed point under the cursor', () => {

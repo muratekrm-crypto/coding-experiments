@@ -137,14 +137,14 @@ export function beeper(chance: Rand, seconds: number): Voiced {
   })));
 }
 
-/** Two horns a third apart, as cars have them. */
-export function horn(chance: Rand, polite: boolean): Voiced {
+/** Two horns a third apart, as cars have them. `times`: how often it is pressed, if that isn't up to them. */
+export function horn(chance: Rand, polite: boolean, times?: number): Voiced {
   const hz = between(chance, 390, 450);
-  const presses = polite ? 1 + Math.round(chance.unit()) : 1;
+  const presses = times ?? (polite ? 1 + Math.round(chance.unit()) : 1);
   const cries: Cry[] = [];
   let at = 0;
   for (let k = 0; k < presses; k++) {
-    const long = polite ? between(chance, 0.07, 0.14) : between(chance, 0.4, 0.8);
+    const long = !polite ? between(chance, 0.4, 0.8) : times === undefined ? between(chance, 0.07, 0.14) : between(chance, 0.13, 0.17);
     for (const third of [1, 1.24]) {
       cries.push({ at, level: 0.5, attack: 0.012, release: 0.03, rough: 0.3, line: [[0, hz * third], [long, hz * third]], mouth: MOUTHS.crow });
     }

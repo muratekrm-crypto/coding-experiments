@@ -51,6 +51,8 @@ export interface PullSpec {
   plane?: Plane;
   /** A direction the thing can only move along, such as a plug out of its hole. Fills `along`. */
   axis?: Vector3;
+  /** Only this way of the picture, y down, give or take half a quarter turn. Whoever goes another way means something else. */
+  towards?: Vector2;
 }
 export interface PullReport extends Report {
   /** From the press to now, in pixels, y down. */

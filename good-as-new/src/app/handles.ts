@@ -4,8 +4,10 @@ import { provide, testing, whenReady } from '../test/api.ts';
 import type { FreeCam, Look } from '../test/api.ts';
 import { cameraMarks, counters, onScreen } from '../test/three.ts';
 import type { QualityName } from '../world/render/quality.ts';
+import type { Answer } from '../world/scenes/onebolt/sabri.ts';
 import type { App } from './app.ts';
 import { told } from './told.ts';
+import type { Noise } from './told.ts';
 
 /** The views the budget is measured in, and what one wants to see from outside. */
 const VIEWS: Readonly<Record<string, FreeCam>> = {
@@ -32,6 +34,15 @@ export function handles(app: App): void {
   /** How much of what the hands were heard doing somebody has already been told, and until when of what they felt. */
   let asked = 0;
   let felt = 0;
+  /** What the front of the engine sounded like when somebody last asked, and the loudest since. */
+  const noises: Partial<Record<string, { before: number; most: number }>> = {};
+  loop.on('sim', () => {
+    for (const { kind, at, loud } of app.picture?.scene.signals.noises ?? []) {
+      if (at !== 'belt') continue;
+      const one = noises[kind] ??= { before: 0, most: 0 };
+      one.most = Math.max(one.most, loud);
+    }
+  });
   /** Of the picture there is now: after a lost one there is another. */
   let counted: { stage: unknown; look: () => Look } | null = null;
   const count = (): (() => Look) => {
@@ -57,6 +68,7 @@ export function handles(app: App): void {
         programs: app.picture.stage.renderer.info.programs?.length ?? 0,
         wet: scene.game.state.cars['keklik']!.grime['belt']?.wet ?? 0,
         bonnet: scene.lid.sheet, shut: scene.shut, plate: scene.caller.plate, minute: scene.hour.minute, parting: scene.parting,
+        waits: scene.waits, radio: scene.radio.onAir,
       };
     },
     text: () => {
@@ -64,10 +76,18 @@ export function handles(app: App): void {
       const { signals, sabri, machine, hands: { work } } = app.picture.scene;
       const heard = app.heard.slice(asked).map(({ event }) => event);
       const did = (what: string, on?: string) => work.notes.some((note) => note.t > felt && note.what === what && (on === undefined || note.on === on));
-      const [thumb, refused, empty] = [did('touch', 'belt') ? machine.give() : null, did('refused', 'alternator'), did('empty')];
+      const [thumb, refused, empty, shied] = [did('touch', 'belt') ? machine.give() : null, did('refused', 'alternator'), did('empty'), did('shied')];
       asked = app.heard.length;
       felt = work.time;
-      return told(signals, sabri.mood, { heard, thumb, refused, empty });
+      const { onAir } = app.picture.scene.radio;
+      const said = told(signals, sabri.mood, {
+        heard, thumb, refused, empty, shied, noises: noises as Partial<Record<string, Noise>>, radio: onAir === null ? null : onAir.plays ? 'plays' : 'hisses',
+      });
+      for (const [kind, one] of Object.entries(noises)) {
+        one!.before = signals.noises.find((now) => now.kind === kind && now.at === 'belt')?.loud ?? 0;
+        one!.most = 0;
+      }
+      return said;
     },
     look: () => count()(),
     cam: (where) => {
@@ -90,13 +110,15 @@ export function handles(app: App): void {
       })(name);
     },
     send: (command) => {
-      const { free, title, use, tension, car, bonnet, sabri } = command as {
+      const { free, title, use, tension, car, bonnet, sabri, radio } = command as {
         free?: boolean; title?: boolean; use?: 'key' | 'lights'; tension?: number;
         /** Another one, by its number. */
         car?: number;
         bonnet?: 'up' | 'down';
         /** What somebody who asks him with a finger gets to see. */
-        sabri?: 'start' | 'shut' | null;
+        sabri?: Answer | null;
+        /** The number of a station, or anything else for silence. */
+        radio?: number | null;
       };
       if (free === false) app.watching = false;
       // Enter goes to the first line on the shutter if it isn't there already, and Enter chooses it.
@@ -110,6 +132,7 @@ export function handles(app: App): void {
       }
       if (bonnet !== undefined) picture().scene.swing(bonnet === 'down');
       if (sabri !== undefined) picture().scene.sabri.asked(sabri);
+      if (radio !== undefined) picture().scene.radio.tune(radio);
       if (tension !== undefined) {
         const { alternator, belt } = picture().scene.game.state.cars['keklik']!.parts;
         alternator!.adjust = tension + 1.5 * belt!.wear;

@@ -12,6 +12,8 @@ const SABRI: Readonly<Record<Mood, string>> = {
   greets: 'Sabri looks up at you.',
   shows: 'Sabri looks at the car, looks at you, and turns something in the air with two fingers, twice.',
   shuts: 'Sabri looks at the car, looks at you, and moves a flat hand down through the air, twice.',
+  weighs: 'Sabri looks at the car, looks at you, holds out a flat hand and tips it to one side and to the other.',
+  refuses: 'Sabri holds a hand over his ear and shakes his head at you.',
   listens: 'Sabri has stopped moving and listens.',
   doubts: 'Sabri looks over at the car as if something there bothered him.',
   eases: 'Sabri lifts his head, looks at the front of the engine, and nods, half.',
@@ -48,6 +50,12 @@ const engine = ({ rpm, engine: { starter } }: Signals): string => {
   return rpm < 1200 ? 'The engine runs, slowly, by itself.' : 'The engine runs fast.';
 };
 
+/** Each noise of the belt from 0 to 1, as it was when somebody last asked, and the loudest it has been since. */
+export interface Noise {
+  readonly before: number;
+  readonly most: number;
+}
+
 /** Since somebody last asked. */
 export interface Hands {
   /** What they were heard doing. */
@@ -58,15 +66,33 @@ export interface Hands {
   readonly refused: boolean;
   /** Whether the ring went to a hole and found no bolt in it. */
   readonly empty: boolean;
+  /** Whether they set out for something that goes round, and thought better of it. */
+  readonly shied: boolean;
+  /** What came from the front of the engine meanwhile. */
+  readonly noises: Readonly<Partial<Record<NoiseKind, Noise>>>;
+  /** What the radio on the bench does, or null while it is off. */
+  readonly radio: 'plays' | 'hisses' | null;
 }
 
-export function told(signals: Signals, mood: Mood, { heard, thumb, refused, empty }: Hands): string {
+/** A noise that is still there, how it has changed, or that there was one and it is gone. */
+function noise(name: string, loud: number, { before, most }: Noise): string | null {
+  const how = (much: number): string => (much > LOUD ? 'loud' : 'faint');
+  if (loud > FAINT) {
+    const changed = before <= FAINT ? '' : loud > before * 1.12 ? ', louder than before' : loud < before / 1.12 ? ', quieter than before' : '';
+    return `From the front of it comes a ${how(loud)} ${name}${changed}.`;
+  }
+  return most > FAINT ? `There was a ${how(most)} ${name} from the front of it, and it has stopped.` : null;
+}
+
+export function told(signals: Signals, mood: Mood, { heard, thumb, refused, empty, shied, noises, radio }: Hands): string {
   const said = [engine(signals)];
   if (signals.lamps.head > 0.05) said.push('The headlamps are on.');
-  for (const { kind, at, loud } of signals.noises) {
-    const noise = at === 'belt' && loud > FAINT ? NOISES[kind] : undefined;
-    if (noise !== undefined) said.push(`From the front of it comes a ${loud > LOUD ? 'loud' : 'faint'} ${noise}.`);
+  for (const [kind, name] of Object.entries(NOISES) as [NoiseKind, string][]) {
+    const loud = signals.noises.find((one) => one.kind === kind && one.at === 'belt')?.loud ?? 0;
+    const line = noise(name, loud, noises[kind] ?? { before: 0, most: 0 });
+    if (line !== null) said.push(line);
   }
+  if (radio !== null) said.push(radio === 'plays' ? 'The radio plays.' : 'The radio hisses.');
   const counted = new Map<string, number>();
   for (const event of heard) {
     const what = HANDS[event];
@@ -76,6 +102,7 @@ export function told(signals: Signals, mood: Mood, { heard, thumb, refused, empt
   if (thumb !== null) said.push(`Under your thumb the belt went down by ${Math.round(thumb)} millimetres.`);
   if (empty) said.push('The ring ticks on an empty hole.');
   if (refused) said.push('You leaned on something that doesn’t budge.');
+  if (shied) said.push('Your hand set out for something that goes round, and thought better of it. The old man clicked his tongue.');
   said.push(SABRI[mood]);
   return said.join(' ');
 }

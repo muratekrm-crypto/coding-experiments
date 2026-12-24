@@ -1,6 +1,7 @@
 /** Hands and a running engine: what one pulls at is what one hears, and nothing one presses stays silent. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { Ray, Vector3 } from 'three';
 import { CarMachine } from '../../src/hands/machine.ts';
 import { signals, runFor } from '../../src/sim/index.ts';
 import { CAR, contentFor, newGame } from '../../src/world/scenes/onebolt/car.ts';
@@ -199,6 +200,32 @@ describe('with the engine running', { skip }, () => {
     me.doUp('alt_pivot');
     assert.ok(machine.part('alternator').adjust < 0.05 && r.hands.belting.tension === 0);
   });
+});
+
+test('nobody gets a finger between the blades of a fan that goes round, however they stand just then', { skip }, async () => {
+  const { r } = await shop();
+  const { bay } = r.hands;
+  const { eye } = r.player.rig;
+  const fan = [...bay.turning].find(([name]) => /fan/.test(name))![1];
+  const middle = fan.getWorldPosition(new Vector3());
+  let hits = 0;
+  for (let i = 0; i < 40; i++) {
+    const [angle, far] = [i * 2.4, 0.14 * Math.sqrt((i + 0.5) / 40)];
+    const at = middle.clone().add(new Vector3(Math.cos(angle) * far, Math.sin(angle) * far, 0));
+    const ray = new Ray(eye.clone(), at.clone().sub(eye).normalize());
+    const said = [0, 0.4, 0.9, 1.7].map((turn) => {
+      fan.rotation.z = turn;
+      fan.updateMatrixWorld(true);
+      return r.hands.whirl(ray) !== null;
+    });
+    assert.equal(new Set(said).size, 1, `${i}: ${said}`);
+    // No hose hangs in front of its right half, as one sees it, and above its middle that is fan up to the rim.
+    if (at.x < middle.x - 0.01 && at.y > middle.y + 0.02) assert.ok(said[0], `${i}: ${[at.x - middle.x, at.y - middle.y]}`);
+    if (said[0]) hits++;
+  }
+  // The radiator stands in front of its lower half.
+  assert.ok(hits > 12, `${hits} of 40`);
+  assert.equal(r.hands.whirl(new Ray(eye.clone(), new Vector3(0.5, 0.86, -1.2).sub(eye).normalize())), null, 'and a wing is a wing');
 });
 
 test('a press on anything in the bay is answered with a sound', { skip }, async () => {

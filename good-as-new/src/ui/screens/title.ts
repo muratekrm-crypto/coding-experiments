@@ -60,6 +60,12 @@ export class TitleScreen {
     this.#shutter.draw(anyway);
   }
 
+  /** Down to the floor with it, so that something can change behind it. */
+  shut(): Promise<void> {
+    this.element.style.pointerEvents = 'none';
+    return new Promise((done) => this.#shutter.fall(done));
+  }
+
   /** The shutter goes up, and there is the shop. */
   up(done?: () => void): void {
     this.#let();

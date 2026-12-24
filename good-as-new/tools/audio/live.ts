@@ -4,7 +4,7 @@ import { Foley } from '../../src/audio/foley.ts';
 import { Surroundings } from '../../src/audio/room.ts';
 import type { Around } from '../../src/audio/room.ts';
 import { Street } from '../../src/audio/street.ts';
-import type { HabitId } from '../../src/audio/street-habits.ts';
+import type { Who } from '../../src/audio/street.ts';
 import type { PlaceId } from '../../src/audio/graph.ts';
 import type { VoiceKind } from '../../src/audio/worklet/voices.ts';
 import { dB, weighted } from './analyse.ts';
@@ -21,7 +21,7 @@ export type StandId = keyof typeof STANDS;
 
 export interface Happening {
   t: number;
-  who: HabitId;
+  who: Who;
   what: string;
   at: Spot;
 }

@@ -59,7 +59,7 @@ describe('two ways over the same six bolts', { skip }, () => {
     }
   });
 
-  test('too little stays loose, too much strips', async () => {
+  test('too little stays loose, one long pull gets it tight, and hanging on it after that strips it', async () => {
     const r = await rig('pull');
     const me = person(r);
     me.undo('housing_bolt_1');
@@ -67,7 +67,11 @@ describe('two ways over the same six bolts', { skip }, () => {
     me.doUp('housing_bolt_1', 0.02);
     assert.ok(r.machine.bolt('housing_bolt_1').turn < 0.7);
     me.doUp('housing_bolt_1', 0.16, 1.4);
-    assert.ok(r.machine.bolt('housing_bolt_1').stripped);
+    const { turn, stripped } = r.machine.bolt('housing_bolt_1');
+    assert.ok(!stripped && turn > 0.95 && turn < 1.2, `${turn}`);
+    r.step(0.4);
+    me.doUp('housing_bolt_1', 0.16, 3.2);
+    assert.ok(r.machine.bolt('housing_bolt_1').stripped, `${r.machine.bolt('housing_bolt_1').turn}`);
   });
 
   test('who pulls before the bolt is in gets it tight, and not too tight', async () => {

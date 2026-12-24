@@ -54,11 +54,11 @@ export const WORLDS = {
 
 /**
  * What a click on the bonnet is for. `lean`: it is up, and whoever clicks on it wants to see what is
- * under it. `edge`: they have been in there and have listened, so its front edge shuts it. `whole`:
- * there is nothing left to be heard, and all of it does. `shut`: it is down, and a click lifts it.
+ * under it. `done`: they have been in there and everything is done up again, so it comes down, wherever
+ * they take hold of it. `shut`: it is down, and a click lifts it.
  */
-export type Sheet = 'lean' | 'edge' | 'whole' | 'shut';
-export type What = 'bay' | 'window' | 'man' | 'bonnet';
+export type Sheet = 'lean' | 'done' | 'shut';
+export type What = 'bay' | 'window' | 'man' | 'bonnet' | 'radio';
 export interface Meant extends Aim {
   readonly what: What;
 }
@@ -72,9 +72,11 @@ const MEANS: readonly { readonly box: Box3; readonly what: What }[] = ([
   [[-1.5, 0.2, -0.62], [-0.78, 1.45, -0.1], 'window'],
   // Nobody climbs onto an old man's lap. He looks up when somebody wants something.
   [[1.45, 0, 0.1], [2.4, 1.45, 1.15], 'man'],
+  // On the bench, between the lamp and the basil, with room for a finger all round.
+  [[2.58, 0.84, -1.14], [2.88, 1.12, -0.76], 'radio'],
 ] as [P3, P3, What][]).map(([low, high, what]) => ({ box: new Box3(new Vector3(...low), new Vector3(...high)), what }));
 /** Where that brings one. */
-const LEANS: Readonly<Record<What, string | false>> = { bay: DOCK.id, window: WINDOW.id, man: false, bonnet: false };
+const LEANS: Readonly<Record<What, string | false>> = { bay: DOCK.id, window: WINDOW.id, man: false, bonnet: false, radio: false };
 
 /** Windows and roof, which lean in on all sides. A box round them would hold a lot of air, and whoever is behind that. Sides that look out, as x, y, z, and a point on each. */
 const HOUSE: readonly Plane[] = ([
@@ -99,8 +101,11 @@ function enters(ray: Ray, sides: readonly Plane[]): Vector3 | null {
 const LID = new Box3(new Vector3(-0.695, -0.045, -0.6), new Vector3(0.695, 0.055, 0.595));
 const LID_AT = new Matrix4().makeRotationX(0.92).setPosition(0, 1.377, -1.04);
 const TO_LID = LID_AT.clone().invert();
-/** So much of it is its front edge, for whoever wants to pull it down. */
-const EDGE = -0.22;
+
+/** Where on the open bonnet somebody points, whatever they mean by it. */
+export function onLid(ray: Ray): Vector3 | null {
+  return ray.clone().applyMatrix4(TO_LID).intersectBox(LID, new Vector3())?.applyMatrix4(LID_AT) ?? null;
+}
 
 /** What somebody means who looks or clicks there. */
 export function meant(ray: Ray, sheet: Sheet = 'lean'): Meant | null {
@@ -112,7 +117,6 @@ export function meant(ray: Ray, sheet: Sheet = 'lean'): Meant | null {
   };
   for (const { box: where, what } of MEANS) offer(ray.intersectBox(where, new Vector3()), what === 'bay' && sheet === 'shut' ? 'bonnet' : what);
   offer(enters(ray, HOUSE), 'window');
-  const on = sheet === 'shut' ? null : ray.clone().applyMatrix4(TO_LID).intersectBox(LID, new Vector3());
-  if (on !== null) offer(on.clone().applyMatrix4(LID_AT), sheet === 'whole' || (sheet === 'edge' && on.z < EDGE) ? 'bonnet' : 'bay');
+  if (sheet !== 'shut') offer(onLid(ray), sheet === 'done' ? 'bonnet' : 'bay');
   return (best as { aim: Meant } | null)?.aim ?? null;
 }

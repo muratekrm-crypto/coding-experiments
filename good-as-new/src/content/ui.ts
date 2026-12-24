@@ -167,8 +167,12 @@ export const NO_PICTURE = {
 /** Small slips, each said once. */
 export const ONCE = {
   mute: 'There is no sound on this computer right now. You can play all the same: watch the belt, the lamp and the tea.',
-  /** There is nothing left to be heard, and somebody still stands before an open bonnet. */
-  up: 'Nothing left to be heard, and the bonnet is still up.',
+  /** Somebody has worked on it, has heard it run, and still stands before an open bonnet. Says what was heard, and nothing about why. */
+  up: {
+    well: 'Nothing left to be heard, and the bonnet is still up.',
+    nearly: 'It runs, more or less, and the bonnet is still up.',
+    badly: 'It still complains, and the bonnet is still up.',
+  },
   down: 'Shut it',
   /** The bonnet is down. Whether that car is mended is not for a slip of paper to say. */
   give: 'The bonnet is down, and somebody is waiting for this car.',
@@ -184,14 +188,29 @@ export const FAREWELL = {
   out: (at: string): string => `out at ${at}`,
   next: 'The next one',
   enough: 'That’s enough for today',
-  /** What one hears of it, and nothing one couldn't hear. */
+  /** What one hears of it, and nothing one couldn't hear. The next time it is the next line. `quiet` leaves with two short ones on the horn. */
   heard: {
-    quiet: 'Gone, and not a sound.',
-    squeals: 'You can hear it as far as the crossroads. It will be back.',
-    whines: 'It sings all the way up the street. One day it will growl, and come back.',
-    belt: 'The red lamp went with it. It will come back on a rope.',
-    bolt: 'Something of it is still in your dish. It will be back for that.',
-    still: 'It doesn’t start. Three men push it out into the street.',
+    quiet: [
+      'Two toots at the corner. In this street that is a thank-you letter.',
+      'Not a squeak, and two toots at the corner. You won’t see it again before spring. That is the trouble with good work.',
+      'Nobody in the street looks up when it goes by. It toots twice all the same.',
+    ],
+    chirps: [
+      'One chirp when it pulls away. Let’s say it was a bird.',
+      'It chirps at the corner, once. Sabri heard it. Nobody else will, before winter.',
+    ],
+    squeals: [
+      'You can hear it as far as the crossroads. It will be back.',
+      'It screams all the way up the hill, and the dogs join in, one after the other. It will be back.',
+      'Windows open. In a minute the whole street will know where it was mended.',
+    ],
+    whines: [
+      'It sings all the way up the street. One day it will growl, and come back.',
+      'A thin, high song, as far as the corner and round it. Bearings sing like that before they go.',
+    ],
+    belt: ['The red lamp went with it. It will come back on a rope.'],
+    bolt: ['Something of it is still in your dish. It will be back for that.'],
+    still: ['It doesn’t start. Three men push it out into the street.'],
   },
 } as const;
 

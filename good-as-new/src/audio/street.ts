@@ -5,6 +5,7 @@
  *   street.tick(dt);                             // every frame, after `room.tick`
  *   if (street.praying) radio.level(0.2);        // a call to prayer is in the air, and radios go down
  *   street.startle();                            // something banged: sparrows off, dogs on
+ *   street.toot(at);                             // whoever drives off there says thank you with the horn
  *
  * Each neighbour is a habit in `street-habits.ts`: a generator that does something, says for how
  * many seconds it then has other things to do, and looks at the clock, the calendar and the sky
@@ -19,6 +20,7 @@ import type { Score } from './dsp/hit-events.ts';
 import type { Phrase } from './dsp/hit.ts';
 import type { AudioGraph, Spot, VoiceHandle } from './graph.ts';
 import type { Around, Surroundings } from './room.ts';
+import { horn } from './street-cries.ts';
 import { HABITS } from './street-habits.ts';
 import type { Habit, HabitId, Town } from './street-habits.ts';
 
@@ -36,6 +38,14 @@ const REPEAT = 0.12;
 /** Seconds after its last sound in which nobody else gets a mouth: the echo has to come home first. */
 const REST = 1.1;
 
+/**
+ * A horn as old as the car: how loud it is at its bumper and how much of it the walls give back. It has
+ * to be heard over the engine that takes it away, from behind a shutter.
+ */
+const THANKS = { level: 2, loud: 5, bright: 7000, echo: 0.55 } as const;
+/** Beside the neighbours, somebody who was in the shop a minute ago. */
+export type Who = HabitId | 'customer';
+
 /** One of those who can be heard at the same time. */
 export class Mouth {
   spot: Spot = [0, 0, 0];
@@ -45,7 +55,7 @@ export class Mouth {
   echo = 0.3;
   /** When it is free again. */
   until = -Infinity;
-  owner: HabitId | null = null;
+  owner: Who | null = null;
   readonly #voice: VoiceHandle<'far'>;
   readonly #ids: { next: number };
   #phrases: { it: Phrase; born: number }[] = [];
@@ -85,7 +95,7 @@ export class Mouth {
     this.#voice.set({ shutter: open });
   }
 
-  take(owner: HabitId, now: number, seconds: number): void {
+  take(owner: Who, now: number, seconds: number): void {
     this.owner = owner;
     this.until = now + seconds;
     this.#placed = false;
@@ -114,7 +124,7 @@ export class Mouth {
 export interface StreetOptions {
   seed?: number;
   /** What happened out there, for tools and tests. */
-  heard?: (who: HabitId, what: string, at: Spot) => void;
+  heard?: (who: Who, what: string, at: Spot) => void;
 }
 
 export class Street {
@@ -161,6 +171,24 @@ export class Street {
     this.#town.news.bang = this.#now;
   }
 
+  /**
+   * Two short ones on the horn, from somebody who drives off and is content. That is heard in any case:
+   * if everybody has something to say just then, whoever is nearly done with it stops.
+   */
+  toot(at: Spot): void {
+    const { cries, seconds } = horn(new Rand(Math.round(this.#now * 100) + 11), true, 2);
+    const how = { at, ...THANKS };
+    let mouth = this.#take('customer', seconds, how);
+    if (mouth === null) {
+      const done = this.#mouths.reduce((a, b) => (b.until < a.until ? b : a));
+      done.halt();
+      done.owner = null;
+      mouth = this.#take('customer', seconds, how);
+    }
+    mouth?.sing(cries.map((cry) => ({ ...cry, level: cry.level * THANKS.level })));
+    this.#heard?.('customer', 'toots', at);
+  }
+
   tick(dt: number): void {
     // After a pause of the game nobody catches up on what they missed.
     const seconds = Math.min(0.25, Math.max(0, dt));
@@ -182,7 +210,7 @@ export class Street {
     for (const mouth of this.#mouths) mouth.stop();
   }
 
-  #take(id: HabitId, seconds: number, { at, loud = 1, bright = 12000, echo = 0.3 }: Parameters<Town['take']>[2]): Mouth | null {
+  #take(id: Who, seconds: number, { at, loud = 1, bright = 12000, echo = 0.3 }: Parameters<Town['take']>[2]): Mouth | null {
     // Its own mouth again, if it still has one: that is how somebody goes on.
     const mouth = this.#mouths.find(({ owner }) => owner === id) ?? this.#mouths.find(({ owner }) => owner === null);
     if (!mouth) return null;

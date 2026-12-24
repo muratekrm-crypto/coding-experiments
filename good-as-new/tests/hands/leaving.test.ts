@@ -7,19 +7,21 @@ import { Leaving } from '../../src/world/scenes/onebolt/leaving.ts';
 import type { Farewell } from '../../src/world/scenes/onebolt/leaving.ts';
 
 /** Drives the car of a game home, and says what one hears of it. */
-function home(nth: number, before: (game: Game) => void): { told: Farewell | null; toldAt: number; ends: number; doors: number; far: number } {
+function home(nth: number, before: (game: Game) => void): { told: Farewell | null; toldAt: number; ends: number; doors: number; toots: number[]; far: number } {
   const game = newGame(nth);
   before(game);
   game.tick(0.1);
   let doors = 0;
-  const car = new Leaving(contentFor(nth), game.save(), { carDoor: { open: () => {}, swing: () => {}, shut: () => { doors++; } } });
+  let t = 0;
+  const toots: number[] = [];
+  const car = new Leaving(contentFor(nth), game.save(), { carDoor: { shut: () => { doors++; } }, toot: () => toots.push(t) });
   let [toldAt, ends] = [NaN, NaN];
-  for (let t = 0; t < 60 && Number.isNaN(ends); t += 1 / 60) {
+  for (; t < 60 && Number.isNaN(ends); t += 1 / 60) {
     car.step(1 / 60);
     if (car.told !== null && Number.isNaN(toldAt)) toldAt = t;
     if (car.gone) ends = t;
   }
-  return { told: car.told, toldAt, ends, doors, far: car.far };
+  return { told: car.told, toldAt, ends, doors, toots, far: car.far };
 }
 const bolts = (turn: number) => (game: Game): void => {
   for (const id of ['alt_arm', 'alt_pivot']) game.state.cars[CAR]!.bolts[id]!.turn = turn;
@@ -32,14 +34,28 @@ const both = (...all: ((game: Game) => void)[]) => (game: Game): void => all.for
 
 describe('the way home', () => {
   test('a belt that is right leaves without a sound, and nobody waits long to know', () => {
-    const { told, toldAt, ends, doors } = home(0, both(tension(1), bolts(1)));
+    const { told, toldAt, ends, doors, toots } = home(0, both(tension(1), bolts(1)));
     assert.equal(told, 'quiet');
     assert.equal(doors, 1);
+    assert.ok(toots.length === 1 && toots[0]! < toldAt, 'whoever drives it says thank you, and only then somebody writes about it');
     assert.ok(toldAt > 6 && toldAt < 17, `told after ${toldAt}`);
     assert.ok(ends < 30, `gone after ${ends}`);
   });
-  test('as it came, it is heard all the way up the street', () => assert.equal(home(0, () => {}).told, 'squeals'));
-  test('too tight sings', () => assert.equal(home(1, () => {}).told, 'whines'));
+  test('as it came, it is heard all the way up the street, and nobody thanks anybody', () => {
+    const { told, toots } = home(0, () => {});
+    assert.equal(told, 'squeals');
+    assert.deepEqual(toots, []);
+  });
+  test('too tight sings', () => {
+    const { told, toots } = home(1, () => {});
+    assert.equal(told, 'whines');
+    assert.deepEqual(toots, []);
+  });
+  test('nearly right chirps when it pulls away, and that is another matter than a squeal', () => {
+    const { told, toots } = home(0, both(tension(0.66), bolts(1)));
+    assert.equal(told, 'chirps');
+    assert.deepEqual(toots, []);
+  });
   test('a nut that is only finger tight lets go on the way, though it was quiet in the shop', () => {
     assert.equal(home(0, both(tension(1), bolts(0.2))).told, 'squeals');
   });
@@ -59,7 +75,7 @@ describe('the way home', () => {
   test('what stands in the shop stays there', () => {
     const game = newGame(2);
     const before = game.save();
-    const car = new Leaving(contentFor(2), before, { carDoor: { open: () => {}, swing: () => {}, shut: () => {} } });
+    const car = new Leaving(contentFor(2), before, { carDoor: { shut: () => {} }, toot: () => {} });
     for (let i = 0; i < 900; i++) car.step(1 / 60);
     assert.equal(game.save(), before);
     assert.equal(callerOf(2).trouble, 'loose');

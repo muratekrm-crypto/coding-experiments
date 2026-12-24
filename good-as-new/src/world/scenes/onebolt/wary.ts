@@ -13,6 +13,7 @@ export class Wary implements Job {
   /** `from`: where it is that the hand stays away from. */
   constructor(hands: Hands, from: () => Vector3) {
     [this.#hands, this.#from] = [hands, from];
+    hands.work.note('shied', 'fan');
   }
 
   leave(): void {}

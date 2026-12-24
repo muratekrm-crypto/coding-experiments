@@ -15,7 +15,7 @@ import { LivingHand } from './living.ts';
 import type { Model } from './model.ts';
 import { Presence } from './presence.ts';
 import { Spanner } from './spanner.ts';
-import { Touch, whatIs } from './touch.ts';
+import { Touch, whatIs, whirl } from './touch.ts';
 import type { Found } from './touch.ts';
 import { NEAR_CROWDED, Ways } from './ways.ts';
 import { Work } from './work.ts';
@@ -83,6 +83,8 @@ export class Hands {
     if (name === 'belt') return this.belting.spot;
     if (name === 'bracket') return this.belting.alternator.bracket;
     if (name === 'pulley') return this.belting.over;
+    // Above its middle, on the side where no hose hangs in front of it: between two blades, or on one of them.
+    if (name === 'fan') return this.bay.turning.get('slot:fan')!.getWorldPosition(new Vector3()).add(new Vector3(-0.05, 0.09, 0));
     const [, id = '', how, much = ''] = /^(\w+?)(?:([@+-])(-?[\d.]+))?$/.exec(name) ?? [];
     const bolt = this.work.bolts.find(({ spot }) => spot.id === id);
     if (bolt === undefined) return null;
@@ -97,6 +99,11 @@ export class Hands {
   /** What is under the cursor where nothing can be worked on. */
   under(ray: Ray): Found {
     return whatIs(this.bay, ray);
+  }
+
+  /** Where a finger would get into something that goes round while the engine runs, or null. */
+  whirl(ray: Ray): Vector3 | null {
+    return whirl(this.bay, ray);
   }
 
   /** Taps it with a finger, so that no press stays without an answer. */

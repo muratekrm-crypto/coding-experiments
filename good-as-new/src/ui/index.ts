@@ -73,6 +73,8 @@ export interface UiOptions {
     resumed(): void;
     /** Back to the title. */
     left(): void;
+    /** Whether another car stands behind the title than the one a new game begins with. */
+    otherCar?(): boolean;
   };
 }
 
@@ -246,6 +248,8 @@ export class Ui {
       goOn: () => void this.#open(last?.slot ?? 'auto'),
       begin: () => void this.#once(async () => {
         if (!(await mayBegin(saves, this.#asks))) return;
+        // One car doesn't turn into another before anybody's eyes.
+        if (game.otherCar?.() === true) await this.#title?.shut();
         game.begin();
         this.#play();
       }),

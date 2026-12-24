@@ -12,8 +12,8 @@ import type { AudioGraph } from '../../src/audio/graph.ts';
 import { Surroundings, arrive, indoors, placeOf, traffic } from '../../src/audio/room.ts';
 import type { Around } from '../../src/audio/room.ts';
 import { Street } from '../../src/audio/street.ts';
+import type { Who } from '../../src/audio/street.ts';
 import { HABITS, HOMES, bustle } from '../../src/audio/street-habits.ts';
-import type { HabitId } from '../../src/audio/street-habits.ts';
 import { VOICES } from '../../src/audio/worklet/voices.ts';
 import type { VoiceKind, VoiceParams } from '../../src/audio/worklet/voices.ts';
 import type { Voice } from '../../src/audio/dsp/core.ts';
@@ -204,11 +204,11 @@ test('walls dull, the door opens it up', () => {
 });
 
 /** The street without a sound, as fast as it goes: who did what, over so many minutes. */
-function town(around: Partial<Around>, minutes: number, { pace = 0, seed = 1 } = {}): { t: number; who: HabitId; what: string }[] {
+function town(around: Partial<Around>, minutes: number, { pace = 0, seed = 1 } = {}): { t: number; who: Who; what: string }[] {
   const deaf = { state: 'running', voice: () => ({ set() {}, move() {}, level() {}, stop() {} }) } as unknown as AudioGraph;
   const room = new Surroundings(deaf);
   room.set(around);
-  const list: { t: number; who: HabitId; what: string }[] = [];
+  const list: { t: number; who: Who; what: string }[] = [];
   let t = 0;
   const street = new Street(deaf, room, { seed, heard: (who, what) => list.push({ t, who, what }) });
   const from = room.now.hour;
@@ -219,7 +219,7 @@ function town(around: Partial<Around>, minutes: number, { pace = 0, seed = 1 } =
   }
   return list;
 }
-const count = (list: { who: HabitId }[], ...who: HabitId[]): number => list.filter((one) => who.includes(one.who)).length;
+const count = (list: { who: Who }[], ...who: Who[]): number => list.filter((one) => who.includes(one.who)).length;
 
 test('hours, days and the weather decide who is there', () => {
   const work = town({ hour: 10.4 }, 25);
@@ -287,6 +287,30 @@ test('a bang sends the sparrows off', () => {
   }
   assert.ok(chirps.length > 20);
   assert.ok(!chirps.some((at) => at > 300 && at < 320));
+});
+
+test('somebody who drives off content says so twice, however much is going on in the street', () => {
+  const cries: { at: number; what: readonly { at: number }[] }[] = [];
+  let t = 0;
+  const graph = {
+    state: 'running',
+    voice: () => ({ set: ({ songs }: { songs?: readonly { cries: readonly { at: number }[] }[] }) => { const last = songs?.at(-1); if (last) cries.push({ at: t, what: last.cries }); }, move() {}, level() {}, stop() {} }),
+  } as unknown as AudioGraph;
+  for (const seed of [1, 2, 3, 4]) {
+    const room = new Surroundings(graph);
+    room.set({ hour: 8.2 });
+    const said: string[] = [];
+    const street = new Street(graph, room, { seed, heard: (who, what) => { if (who === 'customer') said.push(what); } });
+    for (let k = 0; k < 40 * 30; k++, t += 1 / 30) street.tick(1 / 30);
+    for (let k = 0; k < 6; k++) {
+      cries.length = 0;
+      street.toot([21, 0.6, 9]);
+      assert.equal(cries.length, 1, `seed ${seed}, ${k}`);
+      assert.equal(new Set(cries[0]!.what.map(({ at }) => at)).size, 2, 'two presses, no more and no less');
+      for (let i = 0; i < 90; i++, t += 1 / 30) street.tick(1 / 30);
+    }
+    assert.deepEqual(said, Array(6).fill('toots'));
+  }
 });
 
 test('the compressor of the shop starts when air was used, and never while somebody listens', () => {

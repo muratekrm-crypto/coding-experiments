@@ -58,12 +58,21 @@ export class FarewellScreen {
     desk.finger.mark(desk.finger.choices([this.element])[0] ?? null, desk.finger.byKey);
   }
 
-  /** From left to right, in little jumps, as a hand writes. */
+  /** From left to right and one row after the other, in little jumps, as a hand writes. */
   #write(on: HTMLElement, text: string, done?: () => void): void {
     this.#desk.sound('chalk.draw', on, 0.5);
+    const words = document.createRange();
+    words.selectNodeContents(on);
+    const rows = [...words.getClientRects()].map(({ width }) => width);
+    const whole = rows.reduce((sum, width) => sum + width, 0);
     this.#desk.motion.run(on, 'written', text.length * LETTER, steady, (t) => {
       const share = Math.min(1, Math.ceil(t * text.length) / text.length);
-      on.style.clipPath = share >= 1 ? '' : `inset(-20% ${(1 - share) * 100}% -20% 0)`;
+      if (share >= 1) return void (on.style.clipPath = '');
+      let [row, left] = [0, share * whole];
+      while (row < rows.length - 1 && left > rows[row]!) left -= rows[row++]!;
+      // All of the rows above, down to their longest tails, and of this one as much as there is.
+      const [x, from, to] = [(left / on.offsetWidth) * 100, row === 0 ? -20 : ((row + 0.06) / rows.length) * 100, row === rows.length - 1 ? 120 : ((row + 1.06) / rows.length) * 100];
+      on.style.clipPath = `polygon(-1% -20%, 101% -20%, 101% ${from}%, ${x}% ${from}%, ${x}% ${to}%, -1% ${to}%)`;
     }, done);
   }
 

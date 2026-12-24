@@ -66,6 +66,37 @@ function* places(): Generator<Vector3> {
 }
 
 describe('what is meant', { skip }, () => {
+  test('from anywhere on the floor the radio can be reached, and the bonnet is for one thing at a time', async () => {
+    const { car, bonnet, sheet } = await shop();
+    const caster = new Raycaster();
+    const dial = new Vector3(2.68, 0.99, -0.95);
+    let [heard, closed] = [0, 0];
+    for (const eye of places()) {
+      const seen = (at: Vector3): Object3D | null => {
+        const way = at.clone().sub(eye);
+        caster.set(eye, way.clone().normalize());
+        caster.far = way.length() - 0.02;
+        return caster.intersectObjects(car, false)[0]?.object ?? null;
+      };
+      const at = (point: Vector3): Ray => new Ray(eye, point.clone().sub(eye).normalize());
+      // From the door he sits in front of it.
+      if (seen(dial) === null && eye.z < 1) {
+        heard++;
+        for (const state of ['lean', 'done', 'shut'] as const) assert.equal(meant(at(dial), state)?.what, 'radio', eye.toArray().join());
+      }
+      // Its hinges are down in the bay.
+      for (const point of sheet.filter(({ y }) => y > 1)) {
+        caster.set(eye, at(point).direction);
+        caster.far = 9;
+        if (caster.intersectObjects(car, false)[0]?.object !== bonnet || eye.z > -0.7) continue;
+        closed++;
+        // Done or not is the only thing that decides, and not where on it somebody clicks.
+        assert.deepEqual((['lean', 'done'] as const).map((state) => meant(at(point), state)?.what), ['bay', 'bonnet'], `from ${eye.toArray()} at ${point.toArray()}`);
+      }
+    }
+    assert.ok(heard >= 6 && closed > 150, `${heard}, ${closed}`);
+  });
+
   test('wherever one sees the old man, a click means him, on the bonnet the engine, and behind it the seat', async () => {
     const { car, bonnet, him, sheet, cabin } = await shop();
     const caster = new Raycaster();

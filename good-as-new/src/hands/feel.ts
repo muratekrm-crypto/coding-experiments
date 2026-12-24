@@ -27,7 +27,7 @@ export const LOAD = {
   climb: 13,
   /** The same above 1.1, where it takes a full second to ruin it. */
   warning: 0.3,
-  /** One that was tight already goes no further than this in one pull, unless somebody hangs on it for so many seconds. */
+  /** No pull goes further than this, unless it was so tight before it began and somebody hangs on it for so many seconds. */
   tight: 0.9, enough: 1.15, hangs: 1,
   /** The turn of the hand against the ring, per unit of load. */
   bend: 0.135,

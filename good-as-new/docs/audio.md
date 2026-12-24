@@ -106,10 +106,12 @@ room.set({ hour, day, month, celsius, rain, snow, wind, shutter, engine: loudnes
 sound.place(inCar ? 'cabin' : placeOf(eye));  room.tick(dt, eye);  street.tick(dt);     // every frame
 if (street.praying) radio.turn(0.15);                 // radios go down
 street.startle();                                     // a bonnet fell: sparrows off, dogs on
+street.toot(at);                                      // two short presses on a horn: somebody drives off and is pleased
 ```
 
 - **The way in** is `arrive()` in `room.ts`: between inside and outside, sound comes through whatever stands open and seems to come from there, duller the more it has to bend. A closed shutter is a drum skin.
 - **Neighbours are habits** in `street-habits.ts`, generators that look at clock, calendar and sky. They share six mouths; who gets none lets it be. A new neighbour is a new generator and a line in `HABITS`.
+- **A horn is a language:** neighbours toot by chance and politely; `toot()` is a customer's thank-you and the only sound out there that is meant for you. It lies 3 dB above the car it comes from (-24.5 LUFS behind a shut shutter).
 - **It steps back** by some 7 dB for a running car (`engine`). While `rod` is set the compressor waits and nothing drips; the world going dull is done by `sound.cover`, which the rod calls itself. From the bonnet the street lies near -50 LUFS, 28 dB below an idling engine.
 
 ```

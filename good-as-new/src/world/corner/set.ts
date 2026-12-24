@@ -7,7 +7,7 @@
  *
  * Nobody acts in it: that is up to the scene.
  */
-import { BoxGeometry, BufferAttribute, BufferGeometry, Mesh, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Matrix4, Mesh, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Bunch } from '../render/bunch.ts';
 import type { Daylight } from '../render/daylight.ts';
@@ -44,6 +44,8 @@ export interface CornerSet {
   readonly tea: SceneMaterial;
   /** Meshes of the still set, by region, and the glowing glass by its name in the pack. */
   readonly still: ReadonlyMap<string, Mesh<BufferGeometry, SceneMaterial>>;
+  /** Where something in the room stands, by its name in the pack. */
+  at(name: string): Matrix4;
   light(light: Daylight): void;
   /** Once per frame, after the camera has moved: takes coarser copies where nobody can tell. */
   refine(): void;
@@ -167,6 +169,10 @@ export async function buildSet(stage: Stage, { arrived }: SetOptions = {}): Prom
 
   return {
     models, sabri, tea, still,
+    at(name) {
+      panes.updateMatrixWorld(true);
+      return new Matrix4().copy(panes.find(name).matrixWorld);
+    },
     light(light) {
       stage.light = light;
       for (const [glass, [component, power]] of Object.entries(LAMPS)) {

@@ -321,6 +321,12 @@ export class Shutter {
     this.#desk.motion.run(this, 'pose', 190, drops, (t) => this.#hang(-height * (1 - t)), done);
   }
 
+  /** From where it belongs down to the floor. */
+  fall(done?: () => void): void {
+    this.#desk.sound('shutter.down', this.element, this.#options.down);
+    this.#desk.motion.run(this, 'pose', 170, drops, (t) => this.#hang(this.#above * t), done);
+  }
+
   up(done?: () => void): void {
     // From wherever it hangs, also when it was only just on its way there.
     this.#desk.motion.stop(this);
