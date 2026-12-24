@@ -8708,3 +8708,80 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Held by* `tests/rules/slots.test.ts` 'with the slot’s index lost says so, whichever saves are spoiled:
     ...' (all eight ways for three saves to be good or spoiled) and `tests/e2e/saves.spec.ts` 'a slot that
     has lost its index is damaged, not empty: ...'.
+- **D534. A shift that cannot be saved is not left without asking (M7, final review A, 2026-12-24; adds to
+  D72; SAVE-007, SAVE-009).**
+  - *The fault.* "Save and clock out" made its save and went to the title whatever came of it. With storage
+    full, or the write refused for another reason, the title came up with the last save that had worked, and
+    all the play since then was gone without a question. In a browser that keeps no saves the whole shift
+    was. A hint of ten seconds, once, was all the player had been told. "A save is never silently discarded"
+    is a fixed point.
+  - *Now* clocking out asks first when the save on the way out fails and the last one that worked does not
+    hold all there is. The question stands over the break card. It says why, and how much play would be
+    lost, and offers Export this shift (the file holds the shift as it is now; the question stays, and names
+    the file), Clock out without saving, and Cancel, which goes back to the break card and the shift as it
+    was. Escape and the gamepad's B are Cancel. A Second Helping begun from the receipt leaves its shift the
+    same way.
+  - *Said for as long as it lasts.* While saves fail, or there is no storage, the break card says so in a
+    line of its own, framed as the title frames the same news; with no storage its button reads "Clock out".
+    The hint comes back every ten minutes of the shift (`TROUBLE_AGAIN`), and once more when saving works
+    again. The title says so too when the last save failed for another reason than room, and no longer tells
+    the player to export a shift that is gone.
+  - *Closing the page.* While something would be lost the browser asks before the page is closed or
+    reloaded. The listener is there only then: a page that always has one cannot be kept for the browser's
+    Back button.
+  - *Where.* `src/ui/ask.ts` is a dialog that counts as the open screen while it is up, so that the keys,
+    the pad and Escape go to it as to any menu. A dialog's button can do something without answering (`act`
+    in `src/ui/dialog.ts`). `leave()` in `src/app/shift.ts` says whether the shift was left.
+  - *Held by* `tests/rules/leave.test.ts` (a store that fails for either reason, or none at all; nothing
+    asked when nothing would be lost; the hint again; a Second Helping); `tests/e2e/saves.spec.ts` 'a shift
+    that cannot be saved is not left without asking: ...' and 'without storage the title says so, ...', with
+    real clicks, a real Escape and a page asked to close; `tests/e2e/gamepad.spec.ts` 'a shift that cannot
+    be saved, on the pad: ...'; the Second Helping from the receipt in `tests/e2e/seconds.spec.ts`. The
+    screenshot matrix takes the break card with its line and the question (`break-unsaved`,
+    `leave-unsaved`): 954 pictures now.
+- **D535. A slot the browser will not hand over is not called empty, and a database it has closed is opened
+  again (M7, final review A, 2026-12-24; adds to D66 and D533; SAVE-007).**
+  - *The faults.* Both take a fault of the browser's store, so both are rare. A read that failed was taken
+    for "nothing there": a slot with a shift in it said "empty", and New shift wrote over it. And when the
+    browser closed the database under an open shift (the site's data cleared, its database service
+    restarted), every save after that failed until the page was loaded again.
+  - *Now* a read that fails is asked for once more, and then counts as unread, which is neither good nor
+    missing. A slot is empty only when all of it was read and no save is there. One that could not be read
+    says "Not read" and that nothing was changed; New shift leaves it alone. When only the newest save (or
+    the slot's index) cannot be read, the newest good one is offered as for a damaged save, and the question
+    says that loading the page again may bring the other back and that carrying on gives it up.
+  - *Export* gives the save that failed where there is one, and is then called so. Otherwise it gives the
+    newest good save, named with the time played in it; before, it did nothing at all where the newest
+    record was gone. A slot that could not be read at all offers no Export.
+  - *A closed connection* is opened again at the next read or write, and the work is done on the new one
+    (`transact` in `src/platform/storage.ts`): the player notices nothing. The first save after the site's
+    data were cleared holds the whole shift; its older backups fill up again with time.
+  - *Rejected:* playing on without saves when not one slot can be read. A database that opens and hands
+    nothing over has not been seen; New shift then says that no slot is free and why, and Clear on a card
+    still works.
+  - *Held by* `tests/rules/slots.test.ts` 'what the browser will not hand over is said to be unread, and
+    never taken for nothing'; `tests/e2e/saves.spec.ts` 'a slot the browser will not hand over is not called
+    empty: ...' and 'the browser closes the database under an open shift, its data cleared: ...' (the
+    browser's own command to clear a site's data, in the middle of a shift). The reviewer's own scripts find
+    neither fault any more.
+- **D536. The balance report says at its head how the reference's runs read one at a time; the bands and the
+  prices stay (M7, final review A, 2026-12-24; beside D198, D216, D228, D237 and D469).**
+  - *The finding.* "Gated bands: all met on every seed", said the head of `docs/BALANCE.md`, while its own
+    table shows in bold that none of the fifteen reference runs meets every band by itself: 11 miss the
+    removal rate's rise, 8 the payback medians' rise, 4 one of the others. Nothing was hidden, but the head
+    claimed more than the table.
+  - *Now* a line under it says just that. `runByRun` in `tools/balance/bands.ts` works it out from the
+    judged runs. In the committed report the same function read it off the report's own table; the next
+    matrix writes it by itself. Held by `tests/tools/draws.test.ts` 'its head says how the runs read one at
+    a time, ...'.
+  - *How the bands are judged stays.* Two runs of three, and the two rises on the five donuts pooled, are
+    the answers of the person who gave the brief (D216, D228, D237). The review would let a run miss by no
+    more than a tenth. That would change their rule; one reading is outside it today, the payback of the
+    first five minutes on donut 22's second run (4:07 against 2:00), which is the middle one of three
+    purchases.
+  - *The twelve levels that never pay stay* (tweezers' speed 3 to 6, multi-pluck 1 to 3, hand premium 1 to
+    5). The brief's own tables ask for them. The reference bought them 180 times over its fifteen runs, 177
+    times on its random fifth with no payback in view, and the card shows no payback then either. All twelve
+    cost $139,870 of a catalog of $814 million. They would pay only if the tweezers earned nearly what the
+    vac does, and each new tool is to open well ahead of the last (D212). They are for orders, stragglers
+    and candy, and `docs/KNOWN_ISSUES.md` names them.

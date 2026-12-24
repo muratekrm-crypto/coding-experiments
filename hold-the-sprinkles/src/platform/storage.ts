@@ -47,8 +47,18 @@ function done(tx: IDBTransaction): Promise<void> {
   });
 }
 
+function connect(): Promise<IDBDatabase> {
+  const open = indexedDB.open(DB_NAME, DB_VERSION);
+  open.onupgradeneeded = () => {
+    const db = open.result;
+    if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'key' });
+  };
+  return req(open);
+}
+
 export class IdbRecords implements RecordStore {
-  private readonly db: IDBDatabase;
+  private db: IDBDatabase;
+  private opening: Promise<IDBDatabase> | null = null;
 
   private constructor(db: IDBDatabase) {
     this.db = db;
@@ -58,44 +68,59 @@ export class IdbRecords implements RecordStore {
   static async open(): Promise<IdbRecords | null> {
     if (typeof indexedDB === 'undefined' || indexedDB === null) return null;
     try {
-      const open = indexedDB.open(DB_NAME, DB_VERSION);
-      open.onupgradeneeded = () => {
-        const db = open.result;
-        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'key' });
-      };
-      return new IdbRecords(await req(open));
+      return new IdbRecords(await connect());
     } catch {
       return null;
     }
   }
 
-  async get(key: string): Promise<unknown> {
-    return (await req(this.db.transaction(STORE, 'readonly').objectStore(STORE).get(key))) ?? null;
-  }
-
-  async commit(puts: readonly Keyed[], deletes: readonly string[] = []): Promise<void> {
-    const tx = this.db.transaction(STORE, 'readwrite');
-    const finished = done(tx);
-    const store = tx.objectStore(STORE);
+  /**
+   * One transaction, with its work begun at once. A browser can close the connection under an open page (the site's
+   * data cleared, its database service restarted); nothing could be saved after that until the page was loaded again,
+   * so the database is opened again and the work done on the new connection (D535).
+   */
+  private async transact<T>(mode: IDBTransactionMode, work: (tx: IDBTransaction) => Promise<T>): Promise<T> {
+    let tx: IDBTransaction;
     try {
-      for (const k of deletes) store.delete(k);
-      for (const v of puts) store.put(v);
+      tx = this.db.transaction(STORE, mode);
     } catch (e) {
-      // a put that throws (a value that cannot be stored) abandons the whole commit
-      try {
-        tx.abort();
-      } catch {
-        // already finished
-      }
-      await finished.catch(() => undefined);
-      throw e;
+      if (!(e instanceof DOMException) || e.name !== 'InvalidStateError') throw e;
+      this.opening ??= connect().finally(() => {
+        this.opening = null;
+      });
+      this.db = await this.opening;
+      tx = this.db.transaction(STORE, mode);
     }
-    await finished;
+    return work(tx);
   }
 
-  async keys(): Promise<string[]> {
-    const r = await req(this.db.transaction(STORE, 'readonly').objectStore(STORE).getAllKeys());
-    return r.map(String);
+  get(key: string): Promise<unknown> {
+    return this.transact('readonly', async (tx) => (await req(tx.objectStore(STORE).get(key))) ?? null);
+  }
+
+  commit(puts: readonly Keyed[], deletes: readonly string[] = []): Promise<void> {
+    return this.transact('readwrite', async (tx) => {
+      const finished = done(tx);
+      const store = tx.objectStore(STORE);
+      try {
+        for (const k of deletes) store.delete(k);
+        for (const v of puts) store.put(v);
+      } catch (e) {
+        // a put that throws (a value that cannot be stored) abandons the whole commit
+        try {
+          tx.abort();
+        } catch {
+          // already finished
+        }
+        await finished.catch(() => undefined);
+        throw e;
+      }
+      await finished;
+    });
+  }
+
+  keys(): Promise<string[]> {
+    return this.transact('readonly', async (tx) => (await req(tx.objectStore(STORE).getAllKeys())).map(String));
   }
 }
 
@@ -104,8 +129,11 @@ export class MemoryRecords implements RecordStore {
   readonly data = new Map<string, unknown>();
   /** Tests set this to make the next commit fail the way a full disk does. */
   failNext: StorageTrouble | null = null;
+  /** Tests set this to name the keys that cannot be read, as a browser that has lost a value's file refuses it. */
+  unreadable: ((key: string) => boolean) | null = null;
 
   get(key: string): Promise<unknown> {
+    if (this.unreadable?.(key)) return Promise.reject(new Error('read failed'));
     const v = this.data.get(key);
     return Promise.resolve(v === undefined ? null : structuredClone(v));
   }

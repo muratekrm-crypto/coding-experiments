@@ -224,9 +224,11 @@ a band is met on a donut when two of its three runs meet it (D237, the answer of
 - The reference's own longest gap between purchases passes 4:00 on 7 of its 15 runs, 5:05 at most (donut 33). The
   brief's four minutes are for "a policy that buys the best affordable item", and that player meets them on every
   donut, 3:53 at most (D186).
-- On one donut alone, the payback medians miss their band on 8 of 15 runs, and the removal rate falls from one ten
-  minutes to the next on 11 of 15. Both are held on the five donuts pooled instead, and met there on each of the
-  three runs (D216, D228).
+- On one donut alone, the payback medians miss their band on 8 of 15 runs, and the removal rate falls from
+  one ten minutes to the next on 11 of 15, by 15.0% at most (donut 44, first run, 3:50 to 4:00). Between
+  them they touch every run: read by itself, none of the fifteen meets every band. Both rises are held on
+  the five donuts pooled instead, and met there on each of the three runs (D216, D228, both answers of the
+  person who gave the brief).
 
 **Narrow passes:**
 

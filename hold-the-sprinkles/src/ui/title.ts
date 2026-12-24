@@ -41,10 +41,14 @@ export interface TitleState {
   cards: Card[];
   /** The slot Continue opens (the newest intact save), or null for none. */
   continueSlot: number | null;
-  storage: 'ok' | 'off' | 'full';
+  /** There is no storage; or the last shift's last save failed, for want of room ('full') or for another reason. */
+  storage: 'ok' | 'off' | 'full' | 'failed';
   /** The donut is still being made: the slot buttons wait. */
   preparing: boolean;
 }
+
+/** What the title says when a shift cannot be saved. */
+const STORAGE_NOTE = { off: 'title.storageOff', full: 'title.storageFull', failed: 'title.storageFailed' } as const;
 
 /** Shift time on a card, from ticks. */
 export function shiftTime(ticks: number): string {
@@ -214,8 +218,8 @@ export class TitleScreen {
     for (const b of [this.btnNew, this.btnSettings, this.btnCredits]) b.classList.toggle('hidden', none);
     if (none) this.btnContinue.classList.add('hidden');
     this.drawPicture(state);
-    const note = none ? '' : state.preparing ? t('title.preparing') : state.storage === 'off' ? t('title.storageOff') : state.storage === 'full' ? t('title.storageFull') : '';
-    setText(this.note, note);
+    const note = none || state.storage === 'ok' ? '' : t(STORAGE_NOTE[state.storage]);
+    setText(this.note, !none && state.preparing ? t('title.preparing') : note);
     this.note.classList.toggle('warn', !none && !state.preparing && state.storage !== 'ok');
 
     // Rebuild the cards, keeping the focus on the same button if it was on one.
@@ -263,7 +267,8 @@ export class TitleScreen {
     title.textContent = t('card.slot', { n: c.slot });
     title.id = `tc-title-${c.slot}`;
     card.setAttribute('aria-labelledby', title.id);
-    if (st.t === 'damaged') el('span', 'tc-stamp', head).textContent = t('card.damaged');
+    const unread = st.t === 'damaged' && st.why === 'unread';
+    if (st.t === 'damaged') el('span', 'tc-stamp', head).textContent = t(unread ? 'card.unread' : 'card.damaged');
     if (st.t === 'foreign') el('span', 'tc-stamp other', head).textContent = t('card.foreign');
     if (c.busy) el('span', 'tc-busy', head).textContent = t('card.busy');
 
@@ -286,7 +291,7 @@ export class TitleScreen {
       line('card.zones', t('card.zonesValue', { n: info.zones, total: ZONES.length }));
       line('card.lastPunch', fmtWhen(info.savedAt), 'when');
     }
-    if (st.t === 'damaged') el('p', 'tc-note', body).textContent = t('card.damagedNote');
+    if (st.t === 'damaged') el('p', 'tc-note', body).textContent = t(unread ? 'card.unreadNote' : 'card.damagedNote');
     if (st.t === 'foreign') el('p', 'tc-note', body).textContent = t('card.foreignNote');
 
     const actions = el('div', 'tc-actions', body);
@@ -301,10 +306,16 @@ export class TitleScreen {
       b.setAttribute('aria-describedby', title.id);
       b.addEventListener('click', () => this.host.card(c.slot, action));
     };
+    const exports = (): void => {
+      if (st.t === 'ok' || st.t === 'foreign') act('export', t('card.export'));
+      // a slot in trouble gives the save that failed, or, when none has, its newest good one; one that could not be
+      // read at all has nothing to give
+      const failed = c.hasDamaged || (st.t === 'damaged' && st.kept);
+      if (failed || (st.t === 'damaged' && st.info)) act('exportDamaged', t(failed ? 'card.exportDamaged' : 'card.export'));
+    };
     // without WebGL 2 a shift can only be exported
     if (this.picture === 'none') {
-      if (st.t === 'ok' || st.t === 'foreign') act('export', t('card.export'));
-      if (st.t === 'damaged' || c.hasDamaged) act('exportDamaged', t('card.exportDamaged'));
+      exports();
       if (actions.childElementCount === 0) actions.remove();
       return;
     }
@@ -315,8 +326,7 @@ export class TitleScreen {
     else if (st.t === 'damaged') act('play', t('card.open'), true, canPlay);
     // a finished shift can be followed by a Second Helping
     if (st.t === 'ok' && st.info.endTick >= 0) act('seconds', t('card.seconds'), false, canPlay);
-    if (st.t === 'ok' || st.t === 'foreign') act('export', t('card.export'));
-    if (st.t === 'damaged' || c.hasDamaged) act('exportDamaged', t('card.exportDamaged'));
+    exports();
     act('import', t('card.import'), false, stored && !c.busy && !state.preparing);
     if (st.t !== 'empty' || c.hasDamaged) act('clear', t('card.clear'), false, !c.busy);
   }

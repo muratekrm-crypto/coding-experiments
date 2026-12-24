@@ -14,6 +14,8 @@ export interface DialogButton {
   id: string;
   label: string;
   primary?: boolean;
+  /** This button answers nothing: it does this, and the question stays, with the words it resolves to under it. */
+  act?: () => Promise<string>;
 }
 
 export class Dialog {
@@ -26,6 +28,8 @@ export class Dialog {
   private answer: ((id: string) => void) | null = null;
   private cancelId = 'cancel';
   private returnTo: HTMLElement | null = null;
+  /** What a button that answers nothing had to say. */
+  private said: HTMLElement | null = null;
 
   constructor(parent: HTMLElement, behind: HTMLElement) {
     this.behind = behind;
@@ -49,6 +53,7 @@ export class Dialog {
     this.returnTo = document.activeElement instanceof HTMLElement && !this.root.contains(document.activeElement) ? document.activeElement : null;
     this.cancelId = cancelId;
     this.lines.textContent = '';
+    this.said = null;
     for (const l of lines) el('p', 'dialog-line', this.lines).textContent = l;
     this.row.textContent = '';
     let primary: HTMLElement | null = null;
@@ -57,7 +62,8 @@ export class Dialog {
       btn.type = 'button';
       btn.textContent = b.label;
       btn.dataset.answer = b.id;
-      btn.addEventListener('click', () => this.finish(b.id));
+      const act = b.act;
+      btn.addEventListener('click', () => (act ? void this.run(act) : this.finish(b.id)));
       if (b.primary && !primary) primary = btn;
     }
     this.behind.inert = true;
@@ -66,6 +72,18 @@ export class Dialog {
     return new Promise((resolve) => {
       this.answer = resolve;
     });
+  }
+
+  private async run(act: () => Promise<string>): Promise<void> {
+    const asked = this.answer;
+    const words = await act();
+    // (it may have been answered in the meantime)
+    if (asked === null || this.answer !== asked) return;
+    if (!this.said) {
+      this.said = el('p', 'dialog-line said', this.lines);
+      this.said.setAttribute('role', 'status');
+    }
+    this.said.textContent = words;
   }
 
   /** Close as if the cancel answer was chosen. */

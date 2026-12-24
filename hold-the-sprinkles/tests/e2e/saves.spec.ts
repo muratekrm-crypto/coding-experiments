@@ -1,12 +1,14 @@
 // Saves in the browser, through the title screen and real clicks: a shift is
 // saved in its slot and continues exactly after a reload; a damaged save is
 // reported and its newest good backup offered, the damaged copy kept, also in a
-// slot that has lost its index; a slot open in another tab is refused; a shift
-// goes out to a file and comes back into another slot; clearing asks first;
-// without storage the title says so and export still works; the run log comes
-// out of the Time Clock as CSV. The test hooks only stage (work done through
-// the rules, a byte spoiled on the disk) and observe; every choice is a click
-// or a key.
+// slot that has lost its index; a slot the browser will not hand over is not
+// taken for an empty one; a slot open in another tab is refused; a shift goes out
+// to a file and comes back into another slot; clearing asks first; without
+// storage the title says so and export still works; a shift that cannot be saved
+// is not left without asking; a database closed under an open shift is opened
+// again; the run log comes out of the Time Clock as CSV. The test hooks only
+// stage (work done through the rules, a byte spoiled on the disk) and observe;
+// every choice is a click or a key.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
@@ -15,7 +17,7 @@ import { TR } from '../../src/content/strings/tr.ts';
 import { lockName } from '../../src/app/slots.ts';
 import { BTN_USE } from '../../src/sim/index.ts';
 import { BUDGETS, median, record } from '../../tools/budgets.ts';
-import { expect, layoutProblems, test } from './fixtures.ts';
+import { expect, fullDisk, layoutProblems, test, unreadable } from './fixtures.ts';
 import { painting } from './paint.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the page and the saves.
@@ -51,15 +53,21 @@ async function workAndSave(page: Page): Promise<string> {
   }, BTN_USE);
 }
 
-/** Take a break with real input (the browser's own pointer release, or Escape) and clock out from the break card. */
-async function clockOut(page: Page): Promise<void> {
+/** Take a break with real input (the browser's own pointer release, or Escape). */
+async function takeBreak(page: Page): Promise<void> {
   const locked = await page.evaluate(() => window.__hts!.state().locked as boolean);
   if (locked) await page.evaluate(() => document.exitPointerLock());
   else await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__hts!.state().overlay === 'resume');
+}
+
+/** Take a break and clock out from the break card. */
+async function clockOut(page: Page): Promise<void> {
+  await takeBreak(page);
   await page.click('.overlay-action[data-pause="leave"]');
   await page.waitForFunction(() => window.__hts!.mode() === 'title');
 }
+
 
 const cards = (page: Page) => page.evaluate(() => window.__hts!.cards());
 const dialog = (page: Page) => page.locator('.dialog:not(.hidden)');
@@ -262,6 +270,68 @@ test('a slot that has lost its index is damaged, not empty: a good save is offer
   expect(await inSlot()).toEqual(kept);
 });
 
+test('a slot the browser will not hand over is not called empty: New shift leaves it alone, the save before the newest is offered, and read again it is the shift as it was', async ({ page }) => {
+  await openTitle(page);
+  await clockIn(page, '.title-btn.new');
+  await workAndSave(page);
+  const last = await workAndSave(page);
+  await clockOut(page);
+  const slot = page.locator('.timecard[data-slot="1"]');
+  const { tick } = (await cards(page))[0];
+  const newest = await page.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        const open = indexedDB.open('hold-the-sprinkles');
+        open.onsuccess = () => {
+          const index = open.result.transaction('saves').objectStore('saves').get('1/meta');
+          index.onsuccess = () => {
+            open.result.close();
+            resolve(`1/${(index.result as { main: string }).main}`);
+          };
+        };
+      }),
+  );
+
+  // none of it can be read: the card says so and offers nothing it cannot give, in both languages
+  await unreadable(page, '1/');
+  await page.evaluate(() => window.__hts!.refresh());
+  expect((await cards(page)).map((c) => [c.state, c.why])).toEqual([['damaged', 'unread'], ['empty', null], ['empty', null]]);
+  await expect(page.locator('.title-btn.continue')).toBeHidden();
+  for (const [locale, words] of [['tr', TR], ['en', EN]] as const) {
+    await page.click(`.title-lang [data-locale="${locale}"]`);
+    await expect(slot.locator('.tc-stamp')).toHaveText(words['card.unread']);
+    await expect(slot.locator('.tc-note')).toHaveText(words['card.unreadNote']);
+    expect(await layoutProblems(page)).toEqual([]);
+  }
+  await expect(slot.locator('[data-action="export"], [data-action="exportDamaged"]')).toHaveCount(0);
+  await page.click('[data-key="1:play"]');
+  await expect(dialog(page)).toContainText(fill(EN['dlg.unread'], { n: 1 }));
+  await page.click('.dialog-btn[data-answer="close"]');
+  await clockIn(page, '.title-btn.new');
+  expect(await page.evaluate(() => window.__hts!.slot())).toBe(2);
+  await clockOut(page);
+
+  // only the newest save cannot: the one before it is offered, what that gives up is said, and it can be taken away
+  await unreadable(page, newest);
+  await page.evaluate(() => window.__hts!.refresh());
+  expect((await cards(page))[0]).toMatchObject({ state: 'damaged', why: 'unread', tick });
+  await page.click('[data-key="1:play"]');
+  await expect(dialog(page)).toContainText(EN['why.unread']);
+  await expect(dialog(page)).toContainText(EN['dlg.unreadTip']);
+  await expect(dialog(page)).not.toContainText(EN['dlg.kept']);
+  await expect(page.locator('.dialog-btn[data-answer="backup"]')).toBeVisible();
+  expect(await layoutProblems(page)).toEqual([]);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('.dialog-btn[data-answer="export"]')]);
+  expect(file.suggestedFilename()).toMatch(/^hold-the-sprinkles-slot-1-\d+h\d+m\.json$/);
+
+  // the page loaded again, the browser hands it over: nothing was written over it
+  await page.reload();
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title' && window.__hts.cards().length === 3);
+  expect((await cards(page))[0]).toMatchObject({ state: 'ok', tick });
+  await clockIn(page, '[data-key="1:play"]');
+  expect(await page.evaluate(() => window.__hts!.begun())).toMatchObject({ hash: last, fromBackup: false });
+});
+
 test('a slot open in another tab is refused with a plain message, and New shift takes the next free slot', async ({ page, context }) => {
   await openTitle(page);
   const other = await context.newPage();
@@ -413,6 +483,129 @@ test('without storage the title says so, the shift says so, and export still wor
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('.overlay-action[data-pause="export"]')]);
   const text = readFileSync(await download.path(), 'utf8');
   expect(JSON.parse(text)).toMatchObject({ game: 'hold-the-sprinkles', kind: 'shift' });
+
+  // the break card says so, and does not offer to save; clocking out asks first
+  await expect(page.locator('.overlay-note')).toHaveText(EN['pause.savesOff']);
+  await expect(page.locator('.overlay-action[data-pause="leave"]')).toHaveText(EN['pause.leaveOff']);
+  await page.click('.overlay-action[data-pause="leave"]');
+  await expect(dialog(page)).toContainText(EN['dlg.unsavedOff']);
+  await expect(dialog(page)).toContainText(EN['dlg.unsavedAll']);
+  expect(await page.evaluate(() => window.__hts!.mode())).toBe('play');
+  await page.click('.dialog-btn[data-answer="leave"]');
+  await page.waitForFunction(() => window.__hts!.mode() === 'title');
+  expect((await cards(page))[0].state).toBe('empty');
+});
+
+test('a shift that cannot be saved is not left without asking: the break card says so, it can be taken away in a file, and Cancel goes back to it', async ({ page }) => {
+  await openTitle(page);
+  await clockIn(page, '.title-btn.new');
+  await workAndSave(page);
+  const kept = await page.evaluate(() => window.__hts!.state().tick as number);
+  // two minutes and five seconds of work go by, and a save finds the disk full
+  await fullDisk(page, true);
+  const now = await page.evaluate(async () => {
+    const h = window.__hts!;
+    h.stepTicks(125 * 60, { mf: 1 });
+    if (await h.save()) throw new Error('the save worked');
+    return { hash: h.hash(), tick: h.state().tick as number };
+  });
+  await takeBreak(page);
+  const note = page.locator('.overlay-note');
+  await expect(note).toHaveText(EN['pause.savesFull']);
+  expect(await layoutProblems(page)).toEqual([]);
+
+  // closing the page would lose the work as well: the browser asks first
+  const asked: string[] = [];
+  page.on('dialog', (d) => {
+    asked.push(d.type());
+    void d.dismiss();
+  });
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => asked).toEqual(['beforeunload']);
+  expect(page.isClosed()).toBe(false);
+
+  // Save and clock out: nothing is left, and the question says what would be lost
+  const leave = page.locator('.overlay-action[data-pause="leave"]');
+  await expect(leave).toHaveText(EN['pause.leave']);
+  await leave.click();
+  await expect(dialog(page)).toContainText(EN['dlg.unsavedFull']);
+  await expect(dialog(page)).toContainText(fill(EN['dlg.unsavedSince'], { time: '2 min 5 s' }));
+  await expect(note).toBeHidden(); // the question stands in the card's place
+  expect(await layoutProblems(page)).toEqual([]);
+  // Export gives the shift as it is now, and the question stays
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('.dialog-btn[data-answer="export"]')]);
+  const file = JSON.parse(readFileSync(await download.path(), 'utf8')) as { tick: number };
+  expect(file.tick).toBe(now.tick);
+  await expect(dialog(page).locator('.said')).toHaveText(fill(EN['dlg.exportedAs'], { file: download.suggestedFilename() }));
+  // Escape is Cancel: back on the break card, the shift open and untouched
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+  await expect(note).toBeVisible();
+  expect(await page.evaluate(() => ({ mode: window.__hts!.mode(), slot: window.__hts!.slot(), hash: window.__hts!.hash() }))).toEqual({ mode: 'play', slot: 1, hash: now.hash });
+
+  // there is room again: the card has nothing to say, and nobody asks when the page is closed or the shift left
+  await fullDisk(page, false);
+  expect(await page.evaluate(() => window.__hts!.save())).toBe(true);
+  await expect(note).toBeHidden();
+  await leave.click();
+  await page.waitForFunction(() => window.__hts!.mode() === 'title');
+  expect((await cards(page))[0]).toMatchObject({ state: 'ok', tick: now.tick });
+  await expect(page.locator('.title-note.warn')).toHaveCount(0);
+
+  // full again, and left all the same: the title says what is the matter, and the slot has what was saved last
+  await clockIn(page, '.title-btn.continue');
+  await fullDisk(page, true);
+  await page.evaluate(() => {
+    window.__hts!.freeze(true);
+    window.__hts!.stepTicks(600, { mf: 1 });
+  });
+  await takeBreak(page);
+  await leave.click();
+  await page.click('.dialog-btn[data-answer="leave"]');
+  await page.waitForFunction(() => window.__hts!.mode() === 'title');
+  await expect(page.locator('.title-note.warn')).toHaveText(EN['title.storageFull']);
+  expect((await cards(page))[0]).toMatchObject({ state: 'ok' });
+  expect((await cards(page))[0].tick).toBeGreaterThan(kept);
+  expect((await cards(page))[0].tick).toBeLessThan(now.tick + 600);
+  await page.close({ runBeforeUnload: true });
+  await expect.poll(() => page.isClosed()).toBe(true);
+  expect(asked).toEqual(['beforeunload']);
+});
+
+test('the browser closes the database under an open shift, its data cleared: it is opened again, and the next save holds the whole shift', async ({ page }) => {
+  // (how often the page finds its connection closed)
+  await page.addInitScript(() => {
+    const w = window as unknown as { __closed: number };
+    w.__closed = 0;
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (this: IDBDatabase, ...args) {
+      try {
+        return transaction.apply(this, args);
+      } catch (e) {
+        if ((e as DOMException).name === 'InvalidStateError') w.__closed++;
+        throw e;
+      }
+    };
+  });
+  const closed = () => page.evaluate(() => (window as unknown as { __closed: number }).__closed);
+  await openTitle(page);
+  await clockIn(page, '.title-btn.new');
+  await workAndSave(page);
+  expect(await closed()).toBe(0);
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Storage.clearDataForOrigin', { origin: new URL(page.url()).origin, storageTypes: 'indexeddb' });
+  // (workAndSave fails the test when its save does)
+  const hash = await workAndSave(page);
+  expect(await closed()).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.__hts!.saving())).toMatchObject({ trouble: null });
+  await clockOut(page);
+  await expect(page.locator('.title-note.warn')).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title' && window.__hts.cards().length === 3);
+  expect((await cards(page)).map((c) => c.state)).toEqual(['ok', 'empty', 'empty']);
+  await clockIn(page, '.title-btn.continue');
+  expect(await page.evaluate(() => window.__hts!.begun())).toMatchObject({ hash, fromBackup: false });
 });
 
 test('the run log comes out of the Time Clock as CSV, one line per purchase and a total each minute', async ({ page }) => {

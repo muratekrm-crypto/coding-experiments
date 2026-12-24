@@ -14,7 +14,7 @@ import { TR } from '../../src/content/strings/tr.ts';
 import { tIn, type Locale, type StrKey } from '../../src/i18n/index.ts';
 import { PICTURE_BACK, PICTURE_WAIT } from '../../src/ui/picture.ts';
 import { decodePng } from '../../tools/png.ts';
-import { PROD_URL, expect, layoutProblems, test } from './fixtures.ts';
+import { PROD_URL, expect, fullDisk, layoutProblems, test } from './fixtures.ts';
 import { smallText } from './layoutkit.ts';
 
 const SHOTS = process.env.HTS_WEBGL_SHOTS ?? '';
@@ -481,19 +481,15 @@ test.describe('a picture lost while playing', () => {
 
     // a save that fails (the storage full): the page is not reloaded, and the card says so and what to do
     await page.evaluate(() => {
-      const w = window as unknown as { __put: typeof IDBObjectStore.prototype.put; __page: number };
-      w.__page = 1;
-      w.__put = IDBObjectStore.prototype.put;
-      IDBObjectStore.prototype.put = () => {
-        throw new DOMException('no room', 'QuotaExceededError');
-      };
+      (window as unknown as { __page: number }).__page = 1;
     });
+    await fullDisk(page, true);
     await reload.click();
     await expect(page.locator('.overlay-sub')).toHaveText(EN['picture.notSaved']);
     await expect(page.locator('.overlay-action[data-pause="export"]')).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __page?: number }).__page)).toBe(1);
+    await fullDisk(page, false);
     await page.evaluate(() => {
-      IDBObjectStore.prototype.put = (window as unknown as { __put: typeof IDBObjectStore.prototype.put }).__put;
       window.__hts!.overlay('none');
       window.__hts!.draw();
     });

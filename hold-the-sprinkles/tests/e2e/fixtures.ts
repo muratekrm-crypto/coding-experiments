@@ -47,6 +47,35 @@ export function refusePointerLock(): void {
   } as typeof Element.prototype.requestPointerLock;
 }
 
+/** From now on every write to the saves' storage is refused, as a full disk refuses it (`true`), or none is. */
+export function fullDisk(page: Page, full: boolean): Promise<void> {
+  return page.evaluate((full) => {
+    const w = window as unknown as { __put?: typeof IDBObjectStore.prototype.put };
+    w.__put ??= IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = full
+      ? () => {
+          throw new DOMException('no room', 'QuotaExceededError');
+        }
+      : w.__put;
+  }, full);
+}
+
+/** From now on the browser will not hand over the saves whose keys begin so, as when a value's file is lost (null: it hands over all). */
+export function unreadable(page: Page, begin: string | null): Promise<void> {
+  return page.evaluate((begin) => {
+    const w = window as unknown as { __get?: typeof IDBObjectStore.prototype.get };
+    w.__get ??= IDBObjectStore.prototype.get;
+    const get = w.__get;
+    IDBObjectStore.prototype.get =
+      begin === null
+        ? get
+        : function (this: IDBObjectStore, key) {
+            if (String(key).startsWith(begin)) throw new DOMException('the data is lost', 'NotReadableError');
+            return get.call(this, key);
+          };
+  }, begin);
+}
+
 export const test = base.extend<{ watch: ConsoleWatch; lockOff: void; painter: void } & Options>({
   shellLock: [false, { option: true }],
   paint: ['always', { option: true }],

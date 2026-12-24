@@ -58,6 +58,7 @@ import {
   purchaseGaps,
   removalRisingBand,
   removalRisingTable,
+  runByRun,
   sameReading,
   shareAtSec,
   steadyBands,
@@ -458,6 +459,7 @@ async function matrix(): Promise<void> {
     `- Two of three (D237): every player whose run depends on its coin (${players.filter((m) => COIN_PLAYERS.has(m)).join(', ')}) plays draws ${DRAWS.join(', ')} of its coin on every seed, and a band judged on one seed's run is met there when at least two of that seed's three runs meet it; a band read on the seeds pooled is pooled at each draw and met when at least two of the three draws' pools meet it. The players that flip no coin (${players.filter((m) => !COIN_PLAYERS.has(m)).join(', ')}) play one run, which is every draw of theirs; a finishing band sets it against each of the reference's three runs.`,
   );
   L.push(`- Gated bands: ${failed === 0 ? '**all met on every seed**' : `**${failed} missed**`}. A few rows are shown and fail nothing, marked *(reported)*: the reasons are under the first table.`);
+  L.push(`- ${runByRun(judged)} Both ways of judging are the answers of the person who gave the brief (D216, D228, D237).`);
   L.push('- Times are h:mm:ss, or minutes and seconds with the minutes running on past the hour: 159:39 is 2 h 39 min 39 s.');
   L.push(`- CSV: \`docs/balance/runs.csv\` (one row per run), \`purchases.csv\` (with the reason for each), \`samples.csv\` (one row a minute), \`policies.csv\` (the matrix against the reference), \`summary.csv\`. The previous report is kept as \`docs/balance/BALANCE.previous.md\`.`);
   L.push('- What the model players are taken to be able to do, and what was changed while tuning, are the two sections before the last.', '');

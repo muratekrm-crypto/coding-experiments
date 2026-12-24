@@ -124,8 +124,11 @@ export interface SlotMeta extends Keyed {
 export type CardState =
   | { t: 'empty' }
   | { t: 'ok'; info: CardInfo }
-  /** Failed its checks; `why` is a short reason for the record. */
-  | { t: 'damaged'; info: CardInfo | null; why: string }
+  /**
+   * The newest save cannot be used: it failed its checks, or it, or the slot's index, is lost or could not be read
+   * (`why`, a short reason for the record). `kept`: a save that failed is there to be exported.
+   */
+  | { t: 'damaged'; info: CardInfo | null; why: string; kept: boolean }
   /** Written by a version of the game this build cannot read. */
   | { t: 'foreign'; info: CardInfo | null; why: string };
 
@@ -150,12 +153,15 @@ interface Stored {
   v: unknown;
 }
 
+/** What a read gives when the browser would not hand the value over: it may be there, and it may be good (D535). */
+const UNREAD = Symbol('unread');
+
 const asObject = (v: unknown): object | null => (v && typeof v === 'object' ? v : null);
 
 export type LoadResult =
   | { t: 'empty' }
   | { t: 'ok'; restored: Restored; writer: SlotWriter }
-  /** `kept`: a save that failed its checks is there to be set aside and exported (none is when only the index, or the record itself, is gone). */
+  /** As on the card. `kept`: a save that failed is there to be set aside and exported (none is when only the index, or the record itself, is gone or unread). */
   | { t: 'damaged'; why: string; mainTick: number | null; backup: BackupOffer | null; kept: boolean }
   | { t: 'foreign'; why: string };
 
@@ -174,6 +180,21 @@ function isMeta(v: unknown): v is SlotMeta {
     typeof m.card.tick === 'number' &&
     typeof m.card.remaining === 'number'
   );
+}
+
+/**
+ * With no index to name the newest save, the one to set aside, as it is stored: of those that fail their checks the
+ * one with the most play behind it, as far as that can still be read, a and b before the others (the newest is one of
+ * the two). Null when none has failed.
+ */
+function failedOf(stored: readonly Stored[]): object | null {
+  const bad = stored.filter((x) => asObject(x.v) !== null && damage(x.v) !== null);
+  const newest = bad.filter((x) => x.part === 'a' || x.part === 'b');
+  const played = (x: Stored): number => {
+    const tick = (x.v as Partial<SaveRecord>).tick;
+    return typeof tick === 'number' && Number.isFinite(tick) ? tick : -1;
+  };
+  return asObject((newest.length > 0 ? newest : bad).sort((x, y) => played(y) - played(x))[0]?.v);
 }
 
 /** Card details from an intact record's header. */
@@ -413,13 +434,17 @@ export class Slots {
     return this.store !== null;
   }
 
+  /** A value as stored, null when there is none, and UNREAD when the browser would not hand it over (it is asked twice). */
   private async read(key: string): Promise<unknown> {
     if (!this.store) return null;
-    try {
-      return await this.store.get(key);
-    } catch {
-      return null;
+    for (let i = 0; i < 2; i++) {
+      try {
+        return await this.store.get(key);
+      } catch {
+        // once more: what stood in the way may be gone
+      }
     }
+    return UNREAD;
   }
 
   private async meta(slot: number): Promise<SlotMeta | null> {
@@ -430,29 +455,30 @@ export class Slots {
   /** The time card of one slot. */
   async card(slot: number): Promise<Card> {
     // read side by side: each read can wait behind a busy frame
-    const [busy, damagedCopy, meta] = await Promise.all([this.busyElsewhere(slot), this.read(slotKey(slot, 'damaged')), this.meta(slot)]);
-    const hasDamaged = damagedCopy !== null;
-    if (!meta) {
-      // no index: a slot with no save in it, good or bad, is empty; otherwise its newest good one stands in
-      const stored = await this.stored(slot);
-      if (stored.length === 0) return { slot, state: { t: 'empty' }, busy, hasDamaged };
-      const good = this.intact(stored);
-      return { slot, state: { t: 'damaged', info: good.length > 0 ? infoOf(good[0].rec) : null, why: 'index' }, busy, hasDamaged };
+    const [busy, aside, index] = await Promise.all([this.busyElsewhere(slot), this.read(slotKey(slot, 'damaged')), this.read(slotKey(slot, 'meta'))]);
+    const hasDamaged = asObject(aside) !== null;
+    if (!isMeta(index)) {
+      const left = await this.withoutIndex(slot, index, aside);
+      if (!left) return { slot, state: { t: 'empty' }, busy, hasDamaged };
+      // its newest good save stands in
+      const good = this.intact(left.stored);
+      const info = good.length > 0 ? infoOf(good[0].rec) : null;
+      return { slot, state: { t: 'damaged', info, why: left.why, kept: failedOf(left.stored) !== null }, busy, hasDamaged };
     }
     // every save made from now on comes after this slot's newest, whatever the clock says
-    this.orders.see(orderOf(meta.card));
-    const main = await this.read(slotKey(slot, meta.main));
-    const why = damage(main);
-    if (why) return { slot, state: { t: 'damaged', info: meta.card, why }, busy, hasDamaged };
+    this.orders.see(orderOf(index.card));
+    const main = await this.read(slotKey(slot, index.main));
+    const why = main === UNREAD ? 'unread' : damage(main);
+    if (why) return { slot, state: { t: 'damaged', info: index.card, why, kept: asObject(main) !== null }, busy, hasDamaged };
     let env;
     try {
       env = envelopeOf(main as SaveRecord);
     } catch {
-      return { slot, state: { t: 'damaged', info: meta.card, why: 'header' }, busy, hasDamaged };
+      return { slot, state: { t: 'damaged', info: index.card, why: 'header', kept: true }, busy, hasDamaged };
     }
     const no = unreadable(env.sim);
-    if (no) return { slot, state: { t: 'foreign', info: meta.card, why: no }, busy, hasDamaged };
-    return { slot, state: { t: 'ok', info: meta.card }, busy, hasDamaged };
+    if (no) return { slot, state: { t: 'foreign', info: index.card, why: no }, busy, hasDamaged };
+    return { slot, state: { t: 'ok', info: index.card }, busy, hasDamaged };
   }
 
   async cards(): Promise<Card[]> {
@@ -460,6 +486,17 @@ export class Slots {
   }
 
   /** Every save stored in a slot other than the damaged copy, whatever its state. */
+  /**
+   * A slot whose index is of no use (`index`, as read; `aside`, the save set aside in it): the saves in it, and whether
+   * something of it could not be read or the index alone is lost. Null when it is empty: all of it was read, and no
+   * save is there, good or bad.
+   */
+  private async withoutIndex(slot: number, index: unknown, aside: unknown): Promise<{ stored: Stored[]; why: 'unread' | 'index' } | null> {
+    const stored = await this.stored(slot);
+    if ([index, aside, ...stored.map((x) => x.v)].includes(UNREAD)) return { stored, why: 'unread' };
+    return stored.length > 0 ? { stored, why: 'index' } : null;
+  }
+
   private async stored(slot: number, except: Part | null = null): Promise<Stored[]> {
     const which = PARTS.filter((p) => p !== 'damaged' && p !== except);
     const values = await Promise.all(which.map((p) => this.read(slotKey(slot, p))));
@@ -479,20 +516,9 @@ export class Slots {
     return out;
   }
 
-  /**
-   * The save to set aside, as it is stored: the newest, which the index names. With no index to name it: of those that
-   * fail their checks the one with the most play behind it, as far as that can still be read, a and b before the
-   * others (the newest is one of the two). Null when there is none.
-   */
+  /** The save to set aside, as it is stored: the newest, which the index names, or (without one) see `failedOf`. Null when there is none. */
   private async failed(slot: number, meta: SlotMeta | null): Promise<object | null> {
-    if (meta) return asObject(await this.read(slotKey(slot, meta.main)));
-    const bad = (await this.stored(slot)).filter((x) => asObject(x.v) !== null && damage(x.v) !== null);
-    const newest = bad.filter((x) => x.part === 'a' || x.part === 'b');
-    const played = (x: Stored): number => {
-      const tick = (x.v as Partial<SaveRecord>).tick;
-      return typeof tick === 'number' && Number.isFinite(tick) ? tick : -1;
-    };
-    return asObject((newest.length > 0 ? newest : bad).sort((x, y) => played(y) - played(x))[0]?.v);
+    return meta ? asObject(await this.read(slotKey(slot, meta.main))) : failedOf(await this.stored(slot));
   }
 
   private async busyElsewhere(slot: number): Promise<boolean> {
@@ -522,14 +548,15 @@ export class Slots {
    * check comes back as 'damaged' with the newest backup that passes them all.
    */
   async load(slot: number, worldFor: (seed: number) => World | Promise<World>): Promise<LoadResult> {
-    const meta = await this.meta(slot);
-    if (!meta) {
-      if ((await this.stored(slot)).length === 0) return { t: 'empty' };
-      return { t: 'damaged', why: 'index', mainTick: null, backup: await this.goodBackup(slot, null, worldFor), kept: (await this.failed(slot, null)) !== null };
+    const meta = await this.read(slotKey(slot, 'meta'));
+    if (!isMeta(meta)) {
+      const left = await this.withoutIndex(slot, meta, await this.read(slotKey(slot, 'damaged')));
+      if (!left) return { t: 'empty' };
+      return { t: 'damaged', why: left.why, mainTick: null, backup: await this.goodBackup(left.stored, worldFor), kept: failedOf(left.stored) !== null };
     }
     const main = await this.read(slotKey(slot, meta.main));
-    const why = damage(main);
-    if (why) return { t: 'damaged', why, mainTick: meta.card.tick, backup: await this.goodBackup(slot, meta.main, worldFor), kept: asObject(main) !== null };
+    const why = main === UNREAD ? 'unread' : damage(main);
+    if (why) return { t: 'damaged', why, mainTick: meta.card.tick, backup: await this.goodBackup(await this.stored(slot, meta.main), worldFor), kept: asObject(main) !== null };
     const rec = main as SaveRecord;
     try {
       const no = unreadable(envelopeOf(rec).sim);
@@ -537,13 +564,13 @@ export class Slots {
       const restored = await restore(rec, worldFor);
       return { t: 'ok', restored, writer: new SlotWriter(slot, this.store, { rec, part: meta.main, meta }, this.orders) };
     } catch (e) {
-      return { t: 'damaged', why: refusal(e, rec), mainTick: meta.card.tick, backup: await this.goodBackup(slot, meta.main, worldFor), kept: true };
+      return { t: 'damaged', why: refusal(e, rec), mainTick: meta.card.tick, backup: await this.goodBackup(await this.stored(slot, meta.main), worldFor), kept: true };
     }
   }
 
   /** The newest backup that passes every check, or null. */
-  private async goodBackup(slot: number, except: Part | null, worldFor: (seed: number) => World | Promise<World>): Promise<BackupOffer | null> {
-    for (const { part, rec } of this.intact(await this.stored(slot, except))) {
+  private async goodBackup(stored: readonly Stored[], worldFor: (seed: number) => World | Promise<World>): Promise<BackupOffer | null> {
+    for (const { part, rec } of this.intact(stored)) {
       try {
         if (unreadable(envelopeOf(rec).sim)) continue;
         await restore(rec, worldFor);
@@ -566,7 +593,9 @@ export class Slots {
     const rec = v as SaveRecord;
     const restored = await restore(rec, worldFor);
     const puts: Keyed[] = [];
-    const bad = await this.failed(slot, await this.meta(slot));
+    const meta = await this.meta(slot);
+    // (an index that could not be read before may be read now, and name the very save this carries on from)
+    const bad = meta?.main === part ? null : await this.failed(slot, meta);
     if (bad) puts.push({ ...bad, key: slotKey(slot, 'damaged') });
     const stored: SaveRecord = { ...rec, key: slotKey(slot, 'a') };
     puts.push(stored);
@@ -609,11 +638,12 @@ export class Slots {
     await this.store.commit([stored, meta], PARTS.map((p) => slotKey(slot, p)));
   }
 
-  /** The slot's newest save as a file, when it is intact. */
-  async exportFile(slot: number): Promise<string | null> {
+  /** The slot's newest save that is intact, as a file, with the time played in it. */
+  async exportFile(slot: number): Promise<{ text: string; tick: number } | null> {
     const meta = await this.meta(slot);
-    const v = meta ? await this.read(slotKey(slot, meta.main)) : this.intact(await this.stored(slot))[0]?.rec;
-    return v && damage(v) === null ? toFile(v as SaveRecord) : null;
+    const main = meta ? await this.read(slotKey(slot, meta.main)) : null;
+    const rec = damage(main) === null ? (main as SaveRecord) : this.intact(await this.stored(slot))[0]?.rec;
+    return rec ? { text: toFile(rec), tick: rec.tick } : null;
   }
 
   /**
@@ -621,7 +651,8 @@ export class Slots {
    * everything else as stored. It cannot be imported; it can be looked at.
    */
   async exportDamaged(slot: number): Promise<string | null> {
-    const v = (await this.read(slotKey(slot, 'damaged'))) ?? (await this.failed(slot, await this.meta(slot)));
+    const aside = await this.read(slotKey(slot, 'damaged'));
+    const v = aside === null ? await this.failed(slot, await this.meta(slot)) : asObject(aside);
     if (!v) return null;
     return JSON.stringify({ game: 'hold-the-sprinkles', kind: 'damaged-save', value: v }, (_k, x: unknown) => (x instanceof Uint8Array ? { base64: toBase64(x) } : x));
   }
@@ -632,8 +663,8 @@ export class Slots {
    */
   async migrateLegacy(): Promise<boolean> {
     if (!this.store) return false;
-    const old = await this.read('slot1');
-    if (!old || (await this.meta(1))) return false;
+    const old = asObject(await this.read('slot1'));
+    if (!old || (await this.read(slotKey(1, 'meta'))) !== null) return false;
     const puts: Keyed[] = [];
     const asRecord = (v: unknown, key: string): SaveRecord | null => {
       if (!v || typeof v !== 'object') return null;

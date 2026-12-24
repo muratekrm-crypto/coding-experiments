@@ -23,7 +23,7 @@ import { CONFETTI_START } from '../../src/render/party.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_USE, MODE_NO_CREW, TICK_HZ } from '../../src/sim/state.ts';
 import { PLAQUE_CARD_SECONDS } from '../../src/ui/plaquecard.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, fullDisk, test } from './fixtures.ts';
 import { ALL_CERTS, LAST_ONE, PLUCK, own } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the page, the state and the renderer's own counts.
@@ -282,6 +282,15 @@ test('the Staff Party Fund decorates the Pass and the ending, the receipt lists 
   const seconds = page.locator('.ending-seconds');
   await expect(seconds).toBeVisible();
   await expect(seconds).toHaveText(t('receipt.seconds'));
+  // (with the disk full the finished shift is not left without asking: Cancel stays, on the break card)
+  await fullDisk(page, true);
+  await seconds.click();
+  await expect(dialog(page)).toContainText(t('dlg.unsavedFull'));
+  await page.click('.dialog-btn[data-answer="cancel"]');
+  await page.waitForFunction(() => window.__hts!.state().overlay === 'resume');
+  expect(await page.evaluate(() => [window.__hts!.mode(), window.__hts!.slot(), window.__hts!.state().endTick])).toEqual(['play', 1, rung.endTick]);
+  await fullDisk(page, false);
+  await page.evaluate(() => window.__hts!.screen('ending'));
   await seconds.click();
   await expect(dialog(page)).toBeVisible();
   await expect(dialog(page)).toContainText(t('dlg.seconds'));

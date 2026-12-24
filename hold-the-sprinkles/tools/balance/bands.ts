@@ -196,6 +196,23 @@ export function drawnCell(b: { runs: readonly DrawReading[] }, missed: (v: strin
   return `${b.runs.map((r) => (r.pass ? r.value : missed(r.value.replace(/\*\*/g, '')))).join(' · ')} (${met} of ${b.runs.length})`;
 }
 
+/** The two rises, judged on the seeds pooled (D216, D228): a run's own reading of each is a row that fails nothing. */
+const RISES: Readonly<Record<string, string>> = { 'removal.rising.seed': "the removal rate's rise", 'payback.rise.seed': "the payback medians' rise" };
+
+/**
+ * How the runs come out read one at a time, without the two of three (D237) and without the pools (D216, D228): said
+ * at the head of the report, so that "met on every seed" is not taken for "met by every run" (D536). One list a seed,
+ * as `judgeOnDraws` gives it.
+ */
+export function runByRun(judged: readonly (readonly DrawnBand[])[]): string {
+  const missed = judged.flatMap((bs) => DRAWS.map((d) => bs.filter((b) => (b.gate || b.id in RISES) && !b.runs[d].pass).map((b) => b.id)));
+  const by = (is: (id: string) => boolean): number => missed.filter((ids) => ids.some(is)).length;
+  const clean = missed.filter((ids) => ids.length === 0).length;
+  const head = `Read one run at a time, without the two of three and without the pools, ${clean === 0 ? 'none' : clean} of the ${missed.length} reference runs meet${clean < 2 ? 's' : ''} every band`;
+  const parts = [...Object.entries(RISES).map(([id, name]) => [by((x) => x === id), name] as const), [by((x) => !(x in RISES)), 'one of the other bands'] as const].filter(([n]) => n > 0);
+  return parts.length === 0 ? `${head}.` : `${head}: ${parts.map(([n, name], i) => `${n}${i === 0 ? ` miss${n === 1 ? 'es' : ''}` : ''} ${name}`).join(', ')} (each in bold in the first table).`;
+}
+
 /** Every built catalog level, as "item#level". */
 export const CATALOG_LEVELS: readonly string[] = CATALOG.filter((it) => !it.planned).flatMap((it) => it.price.map((_, k) => `${it.id}#${k + 1}`));
 

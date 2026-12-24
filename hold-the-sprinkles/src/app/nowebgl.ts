@@ -32,7 +32,7 @@ export async function noWebglPage(parts: NoWebglParts): Promise<TitleScreen> {
     credits: () => undefined,
     language: (l) => parts.language(l),
     card: (slot, action) => {
-      if (slots && (action === 'export' || action === 'exportDamaged')) void exportSlotFile(slots, cards, slot, action === 'exportDamaged');
+      if (slots && (action === 'export' || action === 'exportDamaged')) void exportSlotFile(slots, cards, slot, action === 'exportDamaged', title);
     },
     reload: () => location.reload(),
   });

@@ -240,7 +240,7 @@ describe('a wall clock that jumped a year either way', () => {
     const file = await sl.exportFile(1);
     expect(file).not.toBeNull();
     await sl.claim(3);
-    await sl.importInto(3, fromFile(file!), worlds);
+    await sl.importInto(3, fromFile(file!.text), worlds);
     await sl.release(3);
     expect(continueSlotOf(await sl.cards())).toBe(3);
   });

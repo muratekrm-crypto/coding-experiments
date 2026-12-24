@@ -12,7 +12,8 @@ import type { World } from '../sim/worldgen.ts';
 import { fmtPercent, t, type StrKey } from '../i18n/index.ts';
 import { downloadText, pickTextFile, shiftFileName } from '../platform/files.ts';
 import { askPersistent } from '../platform/storage.ts';
-import { shiftTime, type CardAction, type TitleScreen } from '../ui/title.ts';
+import type { DialogButton } from '../ui/dialog.ts';
+import { shiftTime, type CardAction, type TitleScreen, type TitleState } from '../ui/title.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import { RunLog } from './runlog.ts';
 import { envelopeOf, fromFile, toFile, type Restored, type SaveExtras } from './save.ts';
@@ -42,6 +43,10 @@ export interface ShiftParts {
   began(b: { slot: number; sim: Sim; extras: SaveExtras | null; fromBackup: boolean; savedAt: number | null; isNew: boolean }): void;
   /** The shift is ending: the world stops at once, so the last save holds the last tick. */
   halt(): void;
+  /** It is not left after all (leave): the shift goes on, on the break card. */
+  stays(): void;
+  /** Ask something over the break card; resolves with the id of the button pressed ('cancel' for Escape). */
+  ask(lines: readonly string[], buttons: readonly DialogButton[]): Promise<string>;
   /** Back on the title. */
   ended(): void;
   /** The title is up and no shift is open: this is the donut to show behind it (the picture only: nothing of it is played or saved). */
@@ -50,9 +55,12 @@ export interface ShiftParts {
   extras(): SaveExtras;
   /** The simulation being played. */
   sim(): Sim;
-  /** A save failed or worked again: tell the player in the HUD. */
+  /** Saves have begun to fail, still do (said again every ten minutes of the shift), or work again: tell the player. */
   trouble(kind: 'full' | 'failed' | null): void;
 }
+
+/** While saves fail the player is told again after this long at work, in ticks. */
+const TROUBLE_AGAIN = 10 * 60 * 60;
 
 /**
  * The slot Continue opens: the intact shift saved last, not open in another
@@ -83,6 +91,7 @@ export function plainWhy(why: string): StrKey {
   if (why === 'checksum') return 'why.checksum';
   if (why.startsWith('older ')) return 'why.older';
   if (why === 'index') return 'why.index';
+  if (why === 'unread') return 'why.unread';
   if (why === 'header') return 'why.header';
   if (why === 'missing' || why === 'fields' || why === 'parts' || why.includes('inflate')) return 'why.parts';
   return 'why.counts';
@@ -97,6 +106,8 @@ export class ShiftManager {
   preparing = true;
   private askedPersist = false;
   private lastTrouble: 'full' | 'failed' | null = null;
+  /** The shift's tick when the player was last told that saves fail. */
+  private toldAt = 0;
   private busy = false;
   private leaving = false;
   /** Whose donut stands behind the title: the slot and the order of its save, or '' for a new shift's. */
@@ -108,9 +119,15 @@ export class ShiftManager {
     this.p = parts;
   }
 
-  get storage(): 'ok' | 'off' | 'full' {
-    if (!this.p.slots.available) return 'off';
-    return this.lastTrouble === 'full' ? 'full' : 'ok';
+  /** What the title says of saving. After a shift whose last saves failed it says so until the next one begins. */
+  get storage(): TitleState['storage'] {
+    return this.p.slots.available ? (this.lastTrouble ?? 'ok') : 'off';
+  }
+
+  /** What the player did since the last save that worked is nowhere but in this page: there is no storage, or saves fail. */
+  get unsaved(): boolean {
+    const w = this.writer;
+    return w !== null && (!w.stored || this.lastTrouble !== null) && w.ticks().main !== this.p.sim().s.tick;
   }
 
   /** Read the slots again and redraw the title. */
@@ -175,7 +192,8 @@ export class ShiftManager {
   newShift(): void {
     const free = this.cards.find((c) => c.state.t === 'empty' && !c.busy && !c.hasDamaged);
     if (!free) {
-      void this.p.title.say([t('title.allFull')]);
+      const unread = this.cards.some((c) => c.state.t === 'damaged' && c.state.why === 'unread');
+      void this.p.title.say([t(unread ? 'title.unreadFull' : 'title.allFull')]);
       return;
     }
     this.open(free.slot);
@@ -214,8 +232,7 @@ export class ShiftManager {
     const prev = this.p.sim().s;
     if (prev.endTick < 0) return;
     const from = this.slot;
-    await this.leave();
-    await this.offerSeconds(from, prev);
+    if (await this.leave()) await this.offerSeconds(from, prev);
   }
 
   /**
@@ -350,8 +367,16 @@ export class ShiftManager {
       await this.refresh();
       return;
     }
-    const lines = [t('dlg.damaged', { n: slot, why: t(plainWhy(res.why)) })];
     const b = res.backup;
+    const unread = res.why === 'unread';
+    if (unread && !b && !res.kept) {
+      // nothing in the slot could be read: there is nothing to carry on from, and nothing to export
+      await sl.release(slot);
+      await this.p.title.say([t('dlg.unread', { n: slot })]);
+      await this.refresh();
+      return;
+    }
+    const lines = [t('dlg.damaged', { n: slot, why: t(plainWhy(res.why)) })];
     if (b) {
       lines.push(
         res.mainTick !== null && res.mainTick > b.tick
@@ -359,6 +384,7 @@ export class ShiftManager {
           : t('dlg.backupAt', { time: shiftTime(b.tick) }),
       );
       if (res.kept) lines.push(t('dlg.kept'));
+      if (unread) lines.push(t('dlg.unreadTip'));
     } else lines.push(t('dlg.noBackup'));
     // a save this build can no longer bring forward is not a damaged one (D407), and its button does not call it so; nor
     // is any when only the slot's index is lost
@@ -410,8 +436,10 @@ export class ShiftManager {
     const ok = await w.save(() => ({ sim: this.p.sim(), extras: this.p.extras(), log: this.log.toJSON() }));
     if (w.stored) {
       const now = ok ? null : (w.trouble ?? 'failed');
-      if (now !== this.lastTrouble) {
+      const tick = this.p.sim().s.tick;
+      if (now !== this.lastTrouble || (now !== null && tick - this.toldAt >= TROUBLE_AGAIN)) {
         this.lastTrouble = now;
+        this.toldAt = tick;
         this.p.trouble(now);
       }
     }
@@ -421,14 +449,17 @@ export class ShiftManager {
   /**
    * Break menu: stop the world, save, give the slot back, read the time cards
    * again, and only then show the title, so that it never shows the cards as
-   * they were before the shift (they would be stale, and clickable).
+   * they were before the shift (they would be stale, and clickable). A shift
+   * that cannot be saved is not left without asking (D534). True once it is left.
    */
-  async leave(): Promise<void> {
-    if (this.slot === null || this.leaving) return;
+  async leave(): Promise<boolean> {
+    if (this.slot === null || this.leaving) return false;
     this.leaving = true;
     this.p.halt();
+    let left = false;
     try {
-      await this.save();
+      left = (await this.save()) || (await this.leaveUnsaved());
+      if (!left) return false;
       const slot = this.slot;
       // nothing more is written for this shift: the slot is given back last
       this.slot = null;
@@ -439,16 +470,48 @@ export class ShiftManager {
       if (this.continueSlot() === slot) this.pictured = this.lastSave();
     } finally {
       this.leaving = false;
-      this.p.ended();
+      if (left) this.p.ended();
+      else this.p.stays();
     }
+    return left;
   }
 
-  /** Break menu: the open shift as a file (works when storage does not). */
-  async exportCurrent(): Promise<void> {
+  /**
+   * The save made on the way out did not work: say why and what would be lost, and leave only when the player says so
+   * (D534). Export gives the shift as it is now, and the question stays for it.
+   */
+  private async leaveUnsaved(): Promise<boolean> {
+    const w = this.writer!;
+    const tick = this.p.sim().s.tick;
+    const kept = w.ticks().main;
+    // the last save that worked holds all there is: nothing was done since
+    if (kept === tick) return true;
+    const why: StrKey = !w.stored ? 'dlg.unsavedOff' : w.trouble === 'full' ? 'dlg.unsavedFull' : 'dlg.unsavedFailed';
+    const lost = kept === null ? t('dlg.unsavedAll') : t('dlg.unsavedSince', { time: shiftTime(tick - kept) });
+    const ans = await this.p.ask(
+      [t(why), lost],
+      [
+        {
+          id: 'export',
+          label: t('pause.export'),
+          primary: true,
+          act: async () => t(w.stored ? 'dlg.exportedAs' : 'dlg.exportedOff', { file: await this.exportCurrent() }),
+        },
+        { id: 'leave', label: t('dlg.leaveUnsaved') },
+        { id: 'cancel', label: t('ui.cancel') },
+      ],
+    );
+    return ans === 'leave';
+  }
+
+  /** Break menu: the open shift as a file (works when storage does not). Resolves with the file's name. */
+  async exportCurrent(): Promise<string> {
     const w = this.writer;
-    if (!w || this.slot === null) return;
+    if (!w || this.slot === null) return '';
     const rec = await w.snapshot(() => ({ sim: this.p.sim(), extras: this.p.extras(), log: this.log.toJSON() }));
-    downloadText(shiftFileName(this.slot, rec.tick, 'shift', 'json'), toFile(rec), 'application/json');
+    const file = shiftFileName(this.slot, rec.tick, 'shift', 'json');
+    downloadText(file, toFile(rec), 'application/json');
+    return file;
   }
 
   /** Time Clock: the run log as CSV. */
@@ -458,11 +521,11 @@ export class ShiftManager {
   }
 
   private exportSlot(slot: number): Promise<void> {
-    return exportSlotFile(this.p.slots, this.cards, slot, false);
+    return exportSlotFile(this.p.slots, this.cards, slot, false, this.p.title);
   }
 
   private exportDamaged(slot: number): Promise<void> {
-    return exportSlotFile(this.p.slots, this.cards, slot, true);
+    return exportSlotFile(this.p.slots, this.cards, slot, true, this.p.title);
   }
 
   private async importSlot(slot: number): Promise<void> {
@@ -544,15 +607,20 @@ export class ShiftManager {
 }
 
 /**
- * A time card's Export (or, `damaged`, Export the damaged save; where only the slot's index is lost no save is damaged,
- * and the newest is the one to take away): the slot's file offered as a download, named with the shift time its card
- * shows. Also used by the page without WebGL 2 (app/nowebgl.ts).
+ * A time card's Export (or, `damaged`, Export the save that failed; where none has, as when only the slot's index is
+ * lost, the newest good one is the one to take away): the slot's file offered as a download, named with the time
+ * played in it, or, of a save that failed, the time its card shows. When the browser hands nothing over the title
+ * says so. Also used by the page without WebGL 2 (app/nowebgl.ts).
  */
-export async function exportSlotFile(slots: Slots, cards: readonly Card[], slot: number, damaged: boolean): Promise<void> {
+export async function exportSlotFile(slots: Slots, cards: readonly Card[], slot: number, damaged: boolean, title: TitleScreen): Promise<void> {
   const failed = damaged ? await slots.exportDamaged(slot) : null;
-  const text = failed ?? (await slots.exportFile(slot));
-  if (!text) return;
-  const c = cards.find((x) => x.slot === slot);
-  const ticks = c && c.state.t !== 'empty' && c.state.info ? c.state.info.tick : 0;
-  downloadText(shiftFileName(slot, ticks, failed ? 'damaged' : 'shift', 'json'), text, 'application/json');
+  if (failed) {
+    const c = cards.find((x) => x.slot === slot);
+    const ticks = c && c.state.t !== 'empty' && c.state.info ? c.state.info.tick : 0;
+    downloadText(shiftFileName(slot, ticks, 'damaged', 'json'), failed, 'application/json');
+    return;
+  }
+  const good = await slots.exportFile(slot);
+  if (good) downloadText(shiftFileName(slot, good.tick, 'shift', 'json'), good.text, 'application/json');
+  else await title.say([t('dlg.unread', { n: slot })]);
 }

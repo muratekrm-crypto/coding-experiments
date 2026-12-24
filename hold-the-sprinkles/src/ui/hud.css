@@ -1824,6 +1824,26 @@ button:focus-visible,
   letter-spacing: 0.04em;
 }
 
+/* On a break while the shift is not being saved (hud.ts setSaving): a line of its own says so, framed as the title
+   frames the same news (.title-note.warn). */
+.overlay-note {
+  box-sizing: border-box;
+  max-width: 30rem;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0.45rem 0.8rem;
+  color: var(--cherry);
+  border: 3px solid var(--cherry);
+  border-radius: 8px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.overlay-note.hidden {
+  display: none;
+}
+
 /* On a break while the picture is lost (hud.ts setPicture): the second line says so, as running text. */
 .overlay-sub.picture {
   max-width: 30rem;

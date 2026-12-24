@@ -416,6 +416,65 @@ describe('slots', () => {
     expect((await sl.load(1, worlds)).t).toBe('empty');
   });
 
+  it('what the browser will not hand over is said to be unread, and never taken for nothing', async () => {
+    const store = new MemoryRecords();
+    const sl = slots(store);
+    await sl.claim(1);
+    const sim = newSim();
+    play(sim, 200);
+    const w = sl.fresh(1);
+    const ticks: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      await w.save(input(sim));
+      ticks.push(sim.s.tick);
+      play(sim, 200);
+    }
+    const whole = structuredClone([...store.data]);
+    const as = (unreadable: MemoryRecords['unreadable']): void => {
+      store.data.clear();
+      for (const [k, v] of structuredClone(whole)) store.data.set(k, v);
+      store.unreadable = unreadable;
+    };
+    const states = async () => (await sl.cards()).map((c) => c.state);
+
+    // a passing fault: asked again, the browser hands everything over
+    const asked = new Set<string>();
+    as((k) => !asked.has(k) && !!asked.add(k));
+    expect((await states()).map((s) => s.t)).toEqual(['ok', 'empty', 'empty']);
+    asked.clear();
+    expect((await sl.load(1, worlds)).t).toBe('ok');
+
+    // nothing of slot 1 can be read: not empty, nothing to carry on from, nothing to export, and nothing is written
+    as((k) => k.startsWith('1/'));
+    expect(await states()).toEqual([{ t: 'damaged', why: 'unread', info: null, kept: false }, { t: 'empty' }, { t: 'empty' }]);
+    expect(await sl.load(1, worlds)).toEqual({ t: 'damaged', why: 'unread', mainTick: null, backup: null, kept: false });
+    expect([await sl.exportFile(1), await sl.exportDamaged(1)]).toEqual([null, null]);
+    expect([...store.data]).toEqual(whole);
+    // nor is a slot empty of which only the save set aside earlier cannot be read
+    as((k) => k === slotKey(2, 'damaged'));
+    expect(await sl.card(2)).toMatchObject({ state: { t: 'damaged', why: 'unread', info: null, kept: false }, hasDamaged: false });
+    expect((await sl.load(2, worlds)).t).toBe('damaged');
+
+    // only the newest save: the one before it is offered, and is what Export gives; none has failed, so none is set aside
+    as((k) => k === slotKey(1, 'a'));
+    expect((await sl.card(1)).state).toMatchObject({ t: 'damaged', why: 'unread', info: { tick: ticks[2] }, kept: false });
+    expect(await sl.load(1, worlds)).toMatchObject({ t: 'damaged', why: 'unread', mainTick: ticks[2], backup: { part: 'b', tick: ticks[1] }, kept: false });
+    expect(await sl.exportDamaged(1)).toBeNull();
+    const file = await sl.exportFile(1);
+    expect([file!.tick, fromFile(file!.text).tick]).toEqual([ticks[1], ticks[1]]);
+    expect((await sl.recover(1, 'b', worlds)).restored.sim.s.tick).toBe(ticks[1]);
+    expect(store.data.has(slotKey(1, 'damaged'))).toBe(false);
+
+    // only the index: the newest good save stands in; the index read after all, that save is not set aside as a failed one
+    as((k) => k === slotKey(1, 'meta'));
+    expect((await sl.card(1)).state).toMatchObject({ t: 'damaged', why: 'unread', info: { tick: ticks[2] }, kept: false });
+    expect(await sl.load(1, worlds)).toMatchObject({ t: 'damaged', why: 'unread', mainTick: null, backup: { part: 'a', tick: ticks[2] }, kept: false });
+    store.unreadable = null;
+    expect((await sl.recover(1, 'a', worlds)).restored.sim.s.tick).toBe(ticks[2]);
+    expect(store.data.has(slotKey(1, 'damaged'))).toBe(false);
+    expect((await sl.card(1)).state).toMatchObject({ t: 'ok', info: { tick: ticks[2] } });
+  });
+
   it('keeps a save from another version and does not call it damage', async () => {
     const store = new MemoryRecords();
     const sl = slots(store);
@@ -481,7 +540,7 @@ describe('slots', () => {
     await sl.claim(3);
     const other = newSim();
     await sl.fresh(3).save(input(other));
-    await sl.importInto(3, fromFile(file!), worlds);
+    await sl.importInto(3, fromFile(file!.text), worlds);
     const res = await sl.load(3, worlds);
     expect(res.t).toBe('ok');
     if (res.t !== 'ok') return;
@@ -490,7 +549,7 @@ describe('slots', () => {
     expect(RunLog.parse(res.restored.log, res.restored.sim.s.tick).entries).toHaveLength(1);
     // an unreadable record is refused before anything is written
     const before = [...store.data.keys()].sort();
-    await expect(sl.importInto(2, { ...fromFile(file!), header: '{}' }, worlds)).rejects.toBeInstanceOf(SaveError);
+    await expect(sl.importInto(2, { ...fromFile(file!.text), header: '{}' }, worlds)).rejects.toBeInstanceOf(SaveError);
     expect([...store.data.keys()].sort()).toEqual(before);
   });
 

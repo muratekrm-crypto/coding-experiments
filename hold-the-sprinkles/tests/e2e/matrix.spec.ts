@@ -21,7 +21,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
-import { expect, layoutProblems, test } from './fixtures.ts';
+import { expect, fullDisk, layoutProblems, test } from './fixtures.ts';
 import { AT_THE_PASS, FULLEST, LATE, MATRIX, SCREENS, focusInView, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 import { CELLS, FIXTURE_CELLS, MATRIX_LANGS, type Cell, type MatrixLang } from './matrixcells.ts';
 import { AXIS, PAD, plugInPad } from './pad.ts';
@@ -244,6 +244,39 @@ async function titleCells(m: Matrix, lang: MatrixLang, device: Device): Promise<
 
 // --- in play, two hours in at the Pass ------------------------------------------------------------------------------
 
+/**
+ * The break card while the shift is not being saved (the disk full), and the question before it is left, with the
+ * shift exported from it: its longest form. Then the disk has room again, the shift is saved and still open, and the
+ * line that says so has had its time.
+ */
+async function unsavedCells(m: Matrix, lang: MatrixLang, device: Device): Promise<void> {
+  const page = m.page;
+  await fullDisk(page, true);
+  await page.evaluate(async () => {
+    const h = window.__hts!;
+    h.stepTicks(60);
+    if (await h.save()) throw new Error('the save worked');
+    h.overlay('resume');
+  });
+  await frames(page, 0.25);
+  await m.take('break-unsaved', lang, device);
+  await click(page, '.overlay-action[data-pause="leave"]');
+  const question = '#ui > .dialog';
+  await page.waitForSelector(`${question}:not(.hidden)`);
+  await Promise.all([page.waitForEvent('download'), click(page, `${question} .dialog-btn[data-answer="export"]`)]);
+  await page.waitForSelector(`${question} .said`);
+  await frames(page, 0.25);
+  await m.take('leave-unsaved', lang, device);
+  await click(page, `${question} .dialog-btn[data-answer="cancel"]`);
+  await page.waitForSelector(question, { state: 'hidden' });
+  await fullDisk(page, false);
+  await page.evaluate(async () => {
+    if (!(await window.__hts!.save())) throw new Error('the save failed');
+    window.__hts!.overlay('none');
+  });
+  await frames(page, 6.5, 2);
+}
+
 async function playCells(m: Matrix, lang: MatrixLang, device: Device): Promise<void> {
   const page = m.page;
   await setLang(page, lang);
@@ -267,6 +300,7 @@ async function playCells(m: Matrix, lang: MatrixLang, device: Device): Promise<v
     h.screen(null);
     h.overlay('none');
   });
+  await unsavedCells(m, lang, device);
   for (const [name] of SCREENS) {
     await page.evaluate((n) => {
       const h = window.__hts!;

@@ -13,7 +13,7 @@ import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_POUR, BTN_USE } from '../../src/sim/state.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, fullDisk, test } from './fixtures.ts';
 import { AT_THE_PASS, staged } from './layoutkit.ts';
 import { AXIS, PAD, padHold, padPress, padPresses, padRelease, padSet, padStick, padTrigger, padWake, plugInPad } from './pad.ts';
 import { BUY } from './stage.ts';
@@ -577,6 +577,32 @@ test('the break card and what opens over it, on the pad: Menu opens it, focus on
   await padPress(page, PAD.Y);
   await padPress(page, PAD.MENU);
   await atWork(page);
+});
+
+test('a shift that cannot be saved, on the pad: clocking out asks, B goes back to the card, and the question is answered with the d-pad and A', async ({ page }) => {
+  await atWorkByPad(page, PASS);
+  await fullDisk(page, true);
+  await tick(page, 1, 10);
+  const leave = '.overlay-action[data-pause="leave"]';
+  const question = page.locator('.dialog:not(.hidden)');
+  await padPress(page, PAD.MENU);
+  expect(await padTo(page, PAD.DOWN, leave)).toBe(true);
+  await padPress(page, PAD.A);
+  await expect(question).toBeVisible();
+  expect(await focused(page, '.dialog')).toMatchObject({ data: { answer: 'export' }, ring: true });
+  // the work's own buttons do nothing while it stands; B is Cancel, and the card has its focus back
+  await padPresses(page, [PAD.Y, PAD.VIEW]);
+  await expect(question).toBeVisible();
+  await padPress(page, PAD.B);
+  await expect(question).toBeHidden();
+  expect(await state(page)).toMatchObject({ screen: null, overlay: 'resume', onBreak: true });
+  expect(await focused(page, '.overlay')).toMatchObject({ data: { pause: 'leave' }, ring: true });
+  // asked again, and left without saving
+  await padPress(page, PAD.A);
+  await expect(question).toBeVisible();
+  expect(await padTo(page, PAD.RIGHT, '.dialog-btn[data-answer="leave"]')).toBe(true);
+  await padPress(page, PAD.A);
+  await page.waitForFunction(() => window.__hts!.mode() === 'title');
 });
 
 // --- the Supply Locker ------------------------------------------------------------------------------------------

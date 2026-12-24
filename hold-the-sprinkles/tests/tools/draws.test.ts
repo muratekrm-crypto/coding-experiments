@@ -13,6 +13,7 @@ import {
   judgeOnDraws,
   metOnDraws,
   pooledOnDraws,
+  runByRun,
   type BandResult,
 } from '../../tools/balance/bands.ts';
 import { MODELS, type PolicyId } from '../../tools/balance/models.ts';
@@ -134,6 +135,19 @@ describe('two of three (D237)', () => {
     const w = judgeOnDraws([[band('w', '5 > **4** /s', false)], [band('w', '5 < 6 /s', true)], [band('w', '5 < 6 /s', true)]])[0];
     expect(drawnCell(w)).toBe('**5 > 4 /s** · 5 < 6 /s · 5 < 6 /s (2 of 3)');
     expect(drawnCell(b, (v) => `${v} (missed)`)).toBe('79.7% · 81.3% (missed) · 78.0% (2 of 3)');
+  });
+
+  it("its head says how the runs read one at a time, the two rises on a run's own figures among them (D536)", () => {
+    // a seed's three runs: which of the four each of them misses; the last band is only shown, whatever it reads
+    const ids = ['share.4:00', 'finish', 'removal.rising.seed', 'payback.rise.seed'];
+    const seed = (...missed: string[][]) =>
+      judgeOnDraws(missed.map((m) => [...ids.map((id) => band(id, 'x', !m.includes(id), !id.endsWith('.seed'))), band('cadence.max', 'x', false, false)]));
+    const start = 'Read one run at a time, without the two of three and without the pools, ';
+    expect(runByRun([seed([], [], []), seed([], [], [])])).toBe(`${start}6 of the 6 reference runs meet every band.`);
+    expect(runByRun([seed(['removal.rising.seed'], ['share.4:00', 'finish'], ['payback.rise.seed', 'removal.rising.seed']), seed(['finish'], [], ['removal.rising.seed'])])).toBe(
+      `${start}1 of the 6 reference runs meets every band: 3 miss the removal rate's rise, 1 the payback medians' rise, 2 one of the other bands (each in bold in the first table).`,
+    );
+    expect(runByRun([seed(['finish'], ['finish'], ['finish'])])).toBe(`${start}none of the 3 reference runs meets every band: 3 miss one of the other bands (each in bold in the first table).`);
   });
 });
 

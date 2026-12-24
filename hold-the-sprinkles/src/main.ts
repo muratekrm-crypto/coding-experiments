@@ -37,7 +37,7 @@ import { AwayReceipt, wantsReceipt } from './ui/away.ts';
 import { EndingScreen } from './ui/ending.ts';
 import { CatalogScreen } from './ui/catalog.ts';
 import { CreditsScreen } from './ui/credits.ts';
-import { Hud } from './ui/hud.ts';
+import { Hud, type SavingState } from './ui/hud.ts';
 import { MapScreen, WAYPOINT_REACHED, type PoiKind } from './ui/map.ts';
 import { SettingsScreen } from './ui/settings.ts';
 import { TimeClockScreen } from './ui/timeclock.ts';
@@ -53,6 +53,7 @@ import { PICTURE_BACK, PICTURE_WAIT, PictureNote, type PictureState } from './ui
 import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
 import { focusFirst, keepFocus, moveFocus, padFocusRing } from './ui/focusnav.ts';
+import { AskScreen } from './ui/ask.ts';
 import { actionMark } from './ui/dom.ts';
 import { AutoQuality } from './app/autoquality.ts';
 import { Controls } from './app/controls.ts';
@@ -413,6 +414,30 @@ async function boot(): Promise<void> {
   openFromTitle = (which) => {
     if (mode === 'title' && !title.dialog.open) openOver(which === 'settings' ? settingsScreen : creditsScreen, 'title');
   };
+  // A question over the break card, which it goes back to: a shift that cannot be saved is not left without it (app/shift.ts).
+  // Asked from the shift's receipt (a Second Helping), it is a break first.
+  const asking = new AskScreen(ui, hud.overlay, {
+    open: (q) => {
+      if (!onBreak) {
+        screens.close(true);
+        takeBreak();
+      }
+      screens.open(q, 'pause');
+    },
+    close: (q) => {
+      if (screens.current === q) screens.close();
+    },
+  });
+  // While the shift is not being saved, closing or reloading the page would lose it: the browser asks first, in its own
+  // words. Listened to only then: a page that always listens cannot be kept for the browser's Back button.
+  const holdPage = (e: BeforeUnloadEvent): void => {
+    if (mode === 'play' && shift?.unsaved) e.preventDefault();
+  };
+  const showSaving = (state: SavingState): void => {
+    hud.setSaving(state);
+    if (state === 'ok') window.removeEventListener('beforeunload', holdPage);
+    else window.addEventListener('beforeunload', holdPage);
+  };
   screens.onClose = (base) => {
     // back to the break card: still a break
     if (base === 'pause') {
@@ -703,6 +728,7 @@ async function boot(): Promise<void> {
       if (__TEST_HOOKS__) begun = { tick: next.s.tick, hash: hashState(next.s), fromBackup };
       // a finished shift opened again: its time counts (it may have been finished in an earlier version)
       if (next.s.endTick >= 0) bestTimes.record(next.s.mode, next.s.endTick);
+      showSaving(slots.available ? 'ok' : 'off');
       game.setSim(next, extras ? extras.yaw : Game.SPAWN_YAW, extras ? extras.pitch : Game.SPAWN_PITCH);
       // the time since the save it came from was time away: the crew worked on
       awayWatch.cancel();
@@ -752,7 +778,13 @@ async function boot(): Promise<void> {
       halted = true;
       syncRunning();
     },
+    stays: () => {
+      halted = false;
+      syncRunning();
+    },
+    ask: (lines, buttons) => asking.ask(lines, buttons),
     ended: () => {
+      showSaving('ok');
       game.coldOpen.stop();
       coldDue = false;
       hintsDue = null;
@@ -777,8 +809,13 @@ async function boot(): Promise<void> {
     extras: () => game.extras(),
     sim: () => game.sim,
     trouble: (kind) => {
-      if (kind === 'full') hud.showText(() => t('hud.storageFull', { key: mark('pause') }), 10, 'lasting', 'hud.storageFull');
-      else if (kind === 'failed') hud.showText(() => t('hud.saveFailed', { key: mark('pause') }), 10, 'lasting', 'hud.saveFailed');
+      showSaving(kind ?? 'ok');
+      // (what was said of it before, on the line or waiting to come back, no longer holds)
+      hud.dropHint('hud.storageFull');
+      hud.dropHint('hud.saveFailed');
+      if (kind === null) hud.showHint('hud.saveBack', 6, 'passing');
+      else if (kind === 'full') hud.showText(() => t('hud.storageFull', { key: mark('pause') }), 10, 'lasting', 'hud.storageFull');
+      else hud.showText(() => t('hud.saveFailed', { key: mark('pause') }), 10, 'lasting', 'hud.saveFailed');
     },
   });
 
@@ -984,7 +1021,7 @@ async function boot(): Promise<void> {
   // leave Tab and Space to the browser: Tab moves the focus, Space presses.
   input.passThrough = (code) =>
     (code === 'key:Tab' || code === 'key:Space') &&
-    (mode === 'title' || screens.current === settingsScreen || screens.current === creditsScreen || (!screens.current && hud.overlayShown === 'resume'));
+    (mode === 'title' || screens.current === settingsScreen || screens.current === creditsScreen || screens.current === asking || (!screens.current && hud.overlayShown === 'resume'));
   // The break card: Escape (or the gamepad's Start) shows it and stops the world; a click
   // gets back to work.
   function takeBreak(): void {

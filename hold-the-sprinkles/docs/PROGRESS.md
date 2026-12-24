@@ -1056,6 +1056,15 @@ the work does not wait for the answer.
   budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
   and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510), M7-23
   (D511), M7-29 (D515), M7-24 (D516), M7-27 (D518 to D524), M7-4b (D527) and M7-31 (D529 to D531).
+- Merged 2026-12-24 at about 11:45 UTC: what the final review found in the saves. The most serious: "Save
+  and clock out" went to the title even when the save had failed, and the play since the last good save was
+  gone without a word. It asks now, says how much would be lost, and offers the shift as a file; and while
+  saves fail the break card and the title say so (D534). Two rare ones: a slot the browser could not read
+  was called empty, so that New shift could write over it, and once the browser had closed its database
+  under an open shift nothing could be saved until the page was loaded again (D535). The head of the balance
+  report now says how the reference's runs read one at a time (D536). `npm run check` PASS, 11 of 11 steps
+  in 1,314 s beside other work. On the same code 54 browser tests of the saves, the title, the Second
+  Helping and a lost picture passed, and on D534's alone 65, those with a gamepad among them.
 - Merged 2026-12-24 at about 11:10 UTC: small weak looks outside the glaze (M7-31, main session). The candy
   in the tubes, the domes and the Glazier's tank is what lies round them, in shape too (D529); ants are ants
   out to sixty metres (D530); the end of the crumb vac's reach is a line across the candy, the coffee drop

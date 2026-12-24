@@ -250,6 +250,10 @@ export type OverlayMode = 'start' | 'resume' | 'prompt' | 'none';
 
 /** What the break card offers besides getting back to work. */
 export type PauseAction = 'handbook' | 'settings' | 'export' | 'reload' | 'leave';
+/** How saving stands: it works, there is no storage, or the last save failed. */
+export type SavingState = 'ok' | 'off' | 'full' | 'failed';
+/** What the break card says of it. */
+const SAVING_KEYS = { off: 'pause.savesOff', full: 'pause.savesFull', failed: 'pause.savesFailed' } as const;
 const PAUSE_KEYS: Record<PauseAction, StrKey> = { handbook: 'pause.handbook', settings: 'pause.settings', export: 'pause.export', reload: 'pause.reload', leave: 'pause.leave' };
 
 /** An amount owed, to the cent, rounded up: the line never says $0.00 while something is owed. */
@@ -387,6 +391,7 @@ export class Hud {
   readonly overlay: HTMLElement;
   private readonly overlayTitle: HTMLElement;
   private readonly overlaySub: HTMLElement;
+  private readonly overlayNote: HTMLElement;
   private readonly overlayBtn: HTMLButtonElement;
   private readonly pauseBtns = new Map<PauseAction, HTMLButtonElement>();
   /** The break card's buttons (settings, export, save and clock out; save and reload while the picture is not back). */
@@ -396,6 +401,7 @@ export class Hud {
   private picture: PictureState = 'ok';
   /** Save and reload found that the shift could not be saved: the card says so instead, and what to do. */
   private pictureNotSaved = false;
+  private saving: SavingState = 'ok';
   /** The caps of the device used last (main.ts sets the input's); a key's labels until then. */
   keys: HudKeys = { mark: (a) => keyMark(a), pad: () => false };
   /** The marked words the hint line was last drawn with. */
@@ -589,6 +595,7 @@ export class Hud {
     const card = el('div', 'overlay-card tag', this.overlay);
     this.overlayTitle = el('div', 'overlay-title', card);
     this.overlaySub = el('div', 'overlay-sub', card);
+    this.overlayNote = el('div', 'overlay-note hidden', card);
     this.overlayBtn = el('button', 'btn', card);
     this.overlayBtn.type = 'button';
     // The break card: a click anywhere else gets back to work; these do not.
@@ -617,7 +624,7 @@ export class Hud {
     this.clockLabel.textContent = t('hud.shiftClock');
     this.clockShown = NaN;
     this.perf.relabel();
-    for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
+    this.labelPause();
     this.setOverlay(this.overlayMode);
     this.shown = nothingShown();
     this.said.key = '';
@@ -653,6 +660,10 @@ export class Hud {
     const sub: StrKey = !onBreak ? 'app.diner' : !picture ? 'pause.sub' : this.picture === 'lost' ? 'picture.lost' : this.pictureNotSaved ? 'picture.notSaved' : 'picture.gone';
     this.overlaySub.textContent = t(sub);
     this.overlaySub.classList.toggle('picture', picture);
+    // while the shift is not being saved the card says so (unless the line above has just said it)
+    const note = onBreak && this.saving !== 'ok' && !(picture && this.pictureNotSaved);
+    this.overlayNote.classList.toggle('hidden', !note);
+    this.overlayNote.textContent = note && this.saving !== 'ok' ? t(SAVING_KEYS[this.saving]) : '';
     // the card's button says how to go on with the device used last: a click, or the pad's A (start) or B (back)
     if (this.keys.pad()) fillRich(this.overlayBtn, t(mode === 'start' ? 'hud.padStart' : 'hud.padResume', { key: padMark(mode === 'start' ? 'A' : 'B') }));
     else this.overlayBtn.textContent = t(mode === 'start' ? 'hud.clickToStart' : 'hud.clickToResume');
@@ -671,6 +682,19 @@ export class Hud {
     this.picture = state;
     this.pictureNotSaved = notSaved;
     this.pauseBtns.get('reload')?.classList.toggle('hidden', state !== 'gone');
+    this.setOverlay(this.overlayMode);
+  }
+
+  /** The break card's buttons; with no storage, clocking out does not offer to save. */
+  private labelPause(): void {
+    for (const [a, b] of this.pauseBtns) b.textContent = t(a === 'leave' && this.saving === 'off' ? 'pause.leaveOff' : PAUSE_KEYS[a]);
+  }
+
+  /** Whether the shift is being saved: the break card says when it is not, for as long as it is so (D534). */
+  setSaving(state: SavingState): void {
+    if (state === this.saving) return;
+    this.saving = state;
+    this.labelPause();
     this.setOverlay(this.overlayMode);
   }
 
