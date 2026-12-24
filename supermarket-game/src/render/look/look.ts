@@ -5,8 +5,9 @@
  */
 import type { IUniform } from 'three';
 import type { Ink, MaterialSpec } from '../../data/types';
+import type { Lamps } from '../lamps';
 import type { GrainSet } from '../material/grain';
-import type { HourCurves } from './hours';
+import type { HourCurves, HourNow } from './hours';
 
 export interface Look {
   /** Lower snake case: ?look=<id>, `ctx.view.useLook(id)`. */
@@ -28,6 +29,11 @@ export interface Look {
    * 0 to 1, and the distance in metres. The sky leaves (0.5, 0.5, 0.5, 10000), glass what is behind it.
    */
   shape?: string;
+  /**
+   * GLSL: `vec3 contact(vec3 left)`, what is left of the light under and right beside what stands on a floor or a board, and
+   * between goods, from 0 to 1; what is drawn there is multiplied with it. Unless given it is soft. No uniforms.
+   */
+  contact?: string;
   /** Uniforms of its own, for all of the above. Their names begin with uOwn, and the GLSL declares them. */
   uniforms?: Record<string, IUniform>;
   /** Runs whenever it is turned on, for pictures it needs in its uniforms. They may arrive later. */
@@ -36,6 +42,8 @@ export interface Look {
   stop?(): void;
   /** Sun, sky, exposure and lamps from morning to night. */
   hours: HourCurves;
+  /** Runs before every picture, for uniforms of its own that change with the day: the light of the moment, its hour, and the lamps of the shop that are on. */
+  follow?(now: HourNow, hour: number, lamps: Lamps['on']): void;
   /** Changes materials: another grain, more varnish, other inks. */
   material?(spec: MaterialSpec): MaterialSpec;
   /** What an ink turns into in the shade, as "#RRGGBB". Then `Surface.shadeInk` holds the partner of the ink; otherwise the ink itself. */
@@ -46,6 +54,8 @@ export interface Look {
   silhouettes?: boolean;
   /** Asks for softAt(): a shine around lamps, a blurred far and near. Costs a row of smaller pictures. */
   softened?: boolean;
+  /** Asks for `Surface.own`: a structure worked out from it goes with the thing, however it moves and bends. */
+  rides?: boolean;
   /** People, hands and goods move in this many steps per second; smoothly unless given. */
   steps?: number;
 }

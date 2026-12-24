@@ -60,15 +60,33 @@ All colours come from these 34 inks. Tints and shades come from light, not from 
 
 ### 1.7 The chosen treatment
 
-*To be decided on the slice (plan, milestone 1).* Three treatments compete on the same rooms, goods and people:
+**Enamel, with eight things from the other two.** Decided on 24 December 2026 on the same eight views, five hours of the day, fourteen people and three strips of each look (B14 to B16).
 
-| | A: Enamel | B: Print | C: Model town |
+| Judged by | A: Enamel | B: Print | C: Model town |
 |---|---|---|---|
-| Idea | soft, physically lit, satin enamel, terrazzo, gentle film look | the world is a silkscreen print: light in three or four steps, grain and halftone in the shade, ink line on silhouettes | the world is a handmade model: painted wood with brush marks, felt, card, wrap light |
-| People | smooth painted volumes, cloth | flat colour with line | felt and wood, animated on twos |
-| Risk | can look like a toy advert | noise with thousands of goods | texture work on every asset |
+| Labels at 2 to 4 m | good, but burnt out where the 7:30 sun hits them | the best of the three | good |
+| Morning sun | the picture of the game: long windows on floor, shelves and faces | a shape, not a light | a lamp beside a table, a little dull |
+| A face at 1.5 m | alive: light goes into the skin, the eye has a spark | blotches by day, strong in the evening | the most charming puppets |
+| A full aisle in motion | calm | 7 % more flicker than the plain look | fine structure crawls a little |
+| Cost against the plain look, drawn here by the processor | high +39 %, low +34 % | high +9 %, low +24 % | high +1 to 27 %, low +8 to 40 % |
+| 180 products, 64 pieces of furniture, 48 people | needs the right materials, nothing else | needs second inks and flatter labels | needs structure made for every single thing |
 
-**Judged by:** labels at 2 to 4 m, the morning sun picture, a face at 1.5 m, a full aisle in motion, cost on a weak GPU, and whether 180 products, 64 pieces of furniture and 48 people can be finished in it.
+**Why.** It is the only one in which light tells the hour, goods look as if one could buy them, and people look back at you. It asks nothing of an asset but the right materials, so it can be finished everywhere. Its danger is to look like anybody's toy advert. Against that it takes from the others:
+
+1. *(Print)* **Shade is another colour, never a dirty one.** Walls out of the sun, the depth of a shelf and the folds of cloth go towards indigo and violet, not towards khaki and black; in the evening more than at noon.
+2. *(Print)* **After dark a lamp has a pool** with an edge one can see, on wall, floor and ceiling, and what lies beyond it is indigo.
+3. *(Print)* **The sky is painted:** flat clouds in two or three tones, pink and violet at dusk.
+4. *(Print)* **Labels never lose.** In any light at least the contrast of the plain look; in the far third of a view fewer tones and less gloss, so that near things step forward.
+5. *(Model town)* **Cloth is knitted, woven or felted** when it is an arm's length away, with a structure that rides on the garment.
+6. *(Model town)* **Rims, lids and foil are metal** that somebody has handled.
+7. *(Model town)* **Paint shows the brush,** calmly, along the board, and wears where hands and bags go.
+8. *(Model town)* **Faces are matt** like powder. Gloss is for eyes and the tip of a nose.
+
+Not taken: ink lines, halftone, light in steps, creased walls, movement on twos.
+
+**To be repaired in Enamel itself:** labels that burn out in low sun; tins that are too dark; shaded walls that look greenish; hair and hats that turn orange under a lamp; dark skin that turns grey by day; the muddy window at dusk; the price: at most 15 % above the plain look on high, nothing on low.
+
+*B17 replaces this chapter's lower half by ten rules with numbers for everybody who makes things for the game.*
 
 ### 1.8 Budgets
 

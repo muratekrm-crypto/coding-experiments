@@ -119,6 +119,8 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     shown.set(body.id, one);
     actors.set(body.id, actor);
     draw(one);
+    // A look that moves people in steps may leave the next pictures as they are.
+    uJoints.value.needsUpdate = true;
     return one;
   }
 

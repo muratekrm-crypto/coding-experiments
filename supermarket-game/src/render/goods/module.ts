@@ -92,7 +92,7 @@ export const goods: Module = {
     now += dt;
     if (ticks > JUMP) all.settle();
     ticks = 0;
-    shades?.setShapes(view.look.silhouettes ?? false);
+    shades?.setLook(view.look);
     all.follow(sim, now);
     script = performance.now() - began;
   },

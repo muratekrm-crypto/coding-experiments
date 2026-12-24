@@ -92,6 +92,7 @@ flat in float vStrength;
 uniform float uUp;
 uniform float uExposure;
 layout(location = 0) out vec4 oLight;
+layout(location = 1) out vec4 oShape;
 void main() {
   vec3 light = ${vec3(inkColour('butter'))};
   // What it adds, and how much of what is behind it the light uncovers.
@@ -149,6 +150,7 @@ void main() {
   }
   float strength = vStrength * uUp;
   oLight = vec4(light * add * strength / uExposure, seen * strength);
+  oShape = vec4(0.0);
 }
 `;
 

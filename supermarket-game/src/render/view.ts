@@ -132,7 +132,7 @@ export const view: Module = {
     for (const pack of packs) shapes.add(pack);
     const solids = createSolids({ name: 'solids', shapes, materials, world, casters, passes, marks });
     const feet = createFeet(world);
-    feet.setShapes(look.silhouettes ?? false);
+    feet.setLook(look);
     const furniture = createFurniture(solids, feet, () => ctx.settings.get('lessMotion'));
     const doors = createDoors(solids);
     const alphabet = createAlphabet(packs.find(({ name }) => name === 'letters') as Pack<LettersMeta>);
@@ -165,7 +165,7 @@ export const view: Module = {
         engine.setLook(look);
         daylight.setLook(look);
         light.changeSky();
-        feet.setShapes(look.silhouettes ?? false);
+        feet.setLook(look);
       },
       get quality() {
         return engine.quality;
@@ -221,6 +221,7 @@ export const view: Module = {
     const hour = moment.hour ?? clock.time / HOUR;
     const isOther = light.follow({ shop, house: building.house, layout: derived.layout, lamps: lamps.on, hour, dt });
     daylight.follow(hour, isOther, dt);
+    ctx.view.look.follow?.(daylight.now, hour, lamps.on);
     building.setLamps(daylight.now.lamps * 0.8 * moment.sign, daylight.now.lamps * 0.8 * moment.lamps);
     fittings.follow(building.house, shop, derived.layout, clock, daylight.now.lamps * moment.sign, moment.out);
     street.follow({ hour, strength: daylight.now.lamps, time: ctx.settings.get('lessMotion') ? 0 : engine.materials.uniforms.uTime.value, eye: engine.eye, ...ourLights(building.house, lamps.on), ...(moment.sign < 0.5 && { signs: [] }) });

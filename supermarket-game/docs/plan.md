@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, the slice. A01 to A19, A03b, B01, B02, B03, B04, B05, B06, B07, B09, B10, B11, B13, B20 and the first part of B12 are done. Running since 24 December 2026: B08, B14, B15, B16, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, A19, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, the slice. A01 to A19, A03b, B01 to B11, B13 to B16, B20 and the first part of B12 are done; Enamel is the look (`style.md` 1.7). Running since 24 December 2026: B17, B21, A20 and the second part of B12, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, A19, A20, B01 to B21, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** Dot is nobody's aunt: the player is the child who counted change at her counter on Saturdays (`design.md` 1). Invented names are checked before use (`names.md`). Prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -164,6 +164,12 @@ Level 4 · after: A11, A12, A17 · **done** (the cause: beside the open door a g
 **Files.** `src/sim/nav/**`, `src/sim/systems/movement.ts`, `tests/sim/nav*`; `src/sim/mind/{visit,outside,doors}.ts` where the cure needs it.
 **Check.** The saved shop empties. Forty weeks of bots: nobody stands longer than 20 s of game time without a reason that is visible in the state. As fast as before.
 
+#### A20 The same arithmetic everywhere
+Level 3 · after: A17, B08 · **doing**
+**Goal.** Node and the page live through the same day to the last digit, so that a day that differs is a mistake and never chance.
+**Files.** `src/shared/exact.ts`; for this change `src/sim/**`, `src/shared/**`, `tools/{day.mjs,lib/film.mjs,bots/**}`, `tests/golden/**`.
+**Check.** `day1`, `week2` and `full_shop` with five seeds each are the same to the last digit; not more than 5 % slower; the bots stay as they were.
+
 ## B. Slice at final quality
 
 #### B01 Goods of the slice
@@ -251,25 +257,31 @@ Level 4 · after: A14 · **done** (909 tests; a day with the radio off for two h
 **Check.** Seamless loops, loudness, spectra next to real recordings' typical balance, no masking of the till; score review by an agent that reads the notes; the till's notes fit the chords.
 
 #### B14 Look A: Enamel
-Level 4 · after: B01, B02, B03, B04, B05, B20 · **doing**
+Level 4 · after: B01, B02, B03, B04, B05, B20 · **done, and chosen** (low northern sun, windows that are reflected by formula, light that goes into skin, film; no textures. A third dearer than the plain look: B17)
 
 #### B15 Look B: Print
-Level 4 · after: as B14 · **doing**
+Level 4 · after: as B14 · **done** (best labels, best title picture, weak on faces by day; its shade inks, pools of light and sky go into B17)
 
 #### B16 Look C: Model town
-Level 4 · after: as B14 · **doing**
+Level 4 · after: as B14 · **done** (best cloth, foil and faces, light too dull; its cloth, metal, brush marks and matt skin go into B17)
 **Goal (each).** The slice in this treatment (`style.md` 1.7) as far as it can be taken: shading, light, texture, line, grading, faces, movement style. Same rooms, goods and people.
 **Files (each).** `src/render/look/{enamel,print,model}/**`, `art/textures/{enamel,print,model}/**`.
 **Check (each).** The same eight pictures and three strips from each; measured cost. The lead compares by the criteria in `style.md` 1.7, decides, and writes the decision there.
 
-#### B17 The chosen look everywhere
-Level 4 · after: B14 to B16 · **todo**
-**Goal.** The winner, with the best ideas of the others, becomes the only look: all slice assets tuned to it, rules written into `style.md` 1.7 by the lead, the others removed.
-**Files.** `src/render/look/**`, touch-ups in `art/**`.
-**Check.** Milestone picture set. Nothing in any picture belongs to another style.
+#### B17 The chosen look
+Level 4 · after: B14 to B16 · **doing**
+**Goal.** One look out of three: Enamel with eight things from the others (`style.md` 1.7), its own faults repaired, the hours of the day tuned, at most 15 % dearer than the plain look. Rules for everybody who makes things. The contest and its switches are gone.
+**Files.** `src/render/look/**`, `src/render/material/**`, `src/render/light/**`, `src/render/street/{things,loose,windows}.ts`, `art/textures/**`, `tests/render/**`.
+**Check.** The eight views at five hours and twelve random ones, before and after; labels measured in every light; fourteen faces; strips without flicker; cost.
+
+#### B21 The things of the slice, once more
+Level 4 · after: B01 to B05, B08, B20 · beside: B17 · **doing**
+**Goal.** Every single thing in the first shop at the level of the best: materials, lids, cloth, hair, walls and floor with a history, a window for the back room, a real yard behind its door.
+**Files.** `art/**` without textures, sound and music; `src/label/**`; `src/data/specs/{materials,rooms,street}.json`; `src/render/{building,street}/**` without the lamps.
+**Check.** A list of everything with marks before and after; milestone picture set; nothing below 4 of 5; budgets.
 
 #### B18 Feel
-Level 4 · after: B07 to B13, B17 · **todo**
+Level 4 · after: B07 to B13, B17, B21 · **todo**
 **Goal.** One pair of hands goes over the whole slice: timing, easing, camera, weight, sound offsets, first minute, transitions, until every action answers and nothing feels stiff.
 **Files.** Any file of the slice; no other task runs on them meanwhile.
 **Check.** Before and after strips of twelve actions; latency from press to first change is one frame for all of them.

@@ -145,6 +145,9 @@ out vec4 vSurface;                 // roughness, metal, coat, opacity
 out vec4 vGrain;                   // layer, strength, kind, 1 / metres it reaches; with labels: layer, water, height, 1 + the gloss it keeps or 0
 out vec4 vTone;                    // openness, edge, glow, highlight
 flat out float vPiece;
+#ifdef OWN
+out vec3 vOwn;
+#endif
 #ifdef SHELVED
 out vec4 vShelf;                   // metres: behind the front edge, up to the board, up to the top of what is before it, forward to that
 out vec4 vFacing;                  // normal in its own frame, height above its foot
@@ -192,6 +195,9 @@ void main() {
 #ifndef DEPTH
   vPiece = dice(piece.number);
   vPosition = world;
+#ifdef OWN
+  vOwn = position;
+#endif
   vNormal = normalize(mat3(piece.place) * away);
 
   int number = int(mat.x + 0.5);

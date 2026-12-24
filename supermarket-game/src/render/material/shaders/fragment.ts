@@ -19,7 +19,7 @@ struct Surface {
   float glow;        // light of its own
   float openness;    // 1 open, 0 fully shaded corner
   float edge;        // how convex, 0 to 1
-  float opacity;     // glass only
+  float opacity;     // of glass; on everything else it is free: what the look's \`material\` puts there, 1 unless given
   float near;        // 1 close to the eye, 0 where fine grain is no longer seen
   float bend;        // how much the surface turns within this pixel, for calm()
   vec2 uv;           // detail coordinates in tiles of the grain; on labels 0 to 1
@@ -28,6 +28,9 @@ struct Surface {
   float label;       // 1 on what is printed
   float sheen;       // share of its gloss that it keeps: less than 1 only on what is printed
   float piece;       // 0 to 1, another for every thing: a shelf, a person, a tin
+#ifdef OWN
+  vec3 own;          // metres in the thing's own space, before joints bend it: see Look.rides
+#endif
 };
 
 struct Light {
@@ -35,8 +38,12 @@ struct Light {
   vec3 sun;          // its colour and strength
   float sunny;       // share of it that arrives here: 0 in shadow. Not yet multiplied with the angle
   vec3 ambient;      // from all sides
+  vec3 around;       // the same without a direction, the mean of all sides
+  vec3 from;         // towards where most of it comes from; its length is how much brighter it is there than on the mean
   vec3 mirror;       // from the mirror direction, sharp
   vec3 soft;         // from the mirror direction, blurred
+  mat3x4 volume;     // where all that comes from: lightFrom(l.volume, direction) for any other direction
+  vec4 most;         // towards where most of the light comes from; w: how much of it does, 0 none to 1 all
 };
 
 /** Round things that are only a few pixels wide would glitter: the more a surface bends within a pixel, the duller its gloss. */
@@ -99,6 +106,9 @@ in vec4 vSurface;
 in vec4 vGrain;
 in vec4 vTone;
 flat in float vPiece;
+#ifdef OWN
+in vec3 vOwn;
+#endif
 #ifdef SHELVED
 in vec4 vShelf;
 in vec4 vFacing;
@@ -191,6 +201,9 @@ void main() {
 #endif
   s.uv = vUv;
   s.piece = vPiece;
+#ifdef OWN
+  s.own = vOwn;
+#endif
   s.ink = vInk;
   s.roughness = vSurface.x;
 
@@ -286,6 +299,7 @@ void main() {
   s.coat = max(s.coat, 0.8 * soaked);
 
   Light l;
+  l.volume = volume;
   l.sunward = SUNWARD;
   l.sun = uSunColour;
   l.sunny = dot(s.face, l.sunward) > 0.0 ? sunAt(s.position, s.face) : 0.0;
@@ -293,7 +307,10 @@ void main() {
   // A little light goes round through skin: a face with the window behind it is dim, but not dead.
   vec3 around = mix(lightFrom(volume, s.normal), vec3(volume[0].w, volume[1].w, volume[2].w), 0.35 * s.skin);
   l.ambient = forInk(around, s.ink);
+  l.around = vec3(volume[0].w, volume[1].w, volume[2].w);
+  l.from = (volume * vec3(0.2126, 0.7152, 0.0722)).xyz;
   l.soft = lightFrom(volume, mirrored);
+  l.most = mostFrom(volume);
   l.mirror = mirrorAt(s.position, mirrored, s.coat > 0.01 ? calm(0.12, s) : s.roughness, l.soft);
   if (uLampCount > 0 && outdoors > 0.0) {
     vec3 diffuse;

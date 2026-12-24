@@ -92,8 +92,10 @@ const lightFragment = /* glsl */ `
 precision highp float;
 flat in float vLight;
 layout(location = 0) out vec4 oLight;
+layout(location = 1) out vec4 oShape;
 void main() {
   oLight = vec4(0.0, 0.0, 0.0, vLight);
+  oShape = vec4(0.0);
 }
 `;
 
@@ -130,6 +132,7 @@ flat in float vWidth;
 flat in float vUp;
 uniform float uExposure;
 layout(location = 0) out vec4 oLight;
+layout(location = 1) out vec4 oShape;
 ${list('GELS', GELS)}
 void main() {
   float pixel = length(vec2(dFdx(vAt.x), dFdy(vAt.x)));
@@ -161,6 +164,7 @@ void main() {
   light = mix(light, ${vec3('milk')}, there);
   cover = max(cover, there);
   oLight = vec4(light * vUp / uExposure, cover * vUp);
+  oShape = vec4(0.0);
 }
 `;
 

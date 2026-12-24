@@ -48,7 +48,7 @@ async function play(options, script) {
 
 async function variants() {
   await play({ query: { test: 1, stage: 'furniture' }, width: 640, height: 360 }, async (page) => {
-    for (const look of ['base', 'review_lines']) {
+    for (const look of ['enamel', 'review_lines']) {
       for (const level of ['high', 'medium', 'low']) {
         const seen = await page.evaluate(async ([id, quality]) => {
           await __sc.look(id);
@@ -168,7 +168,7 @@ async function rounds() {
           await __sc.furniture.show(what);
           await __sc.advance(0);
         }
-        for (const look of ['review_lines', 'base']) await __sc.look(look);
+        for (const look of ['review_lines', 'enamel']) await __sc.look(look);
         for (const level of ['low', 'high']) await __sc.quality(level);
         if (round === 0) result.before = now();
       }

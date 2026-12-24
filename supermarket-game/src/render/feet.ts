@@ -7,6 +7,8 @@ import {
   BufferAttribute, CustomBlending, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, RawShaderMaterial,
   Sphere, SrcColorFactor, ZeroFactor, type Scene,
 } from 'three';
+import { CONTACT, dressContact } from './contact';
+import type { Look } from './look/look';
 
 export interface Foot {
   /**
@@ -57,6 +59,7 @@ layout(location = 0) out vec4 oLight;
 #ifdef SHAPES
 layout(location = 1) out vec4 oShape;
 #endif
+${CONTACT}
 void main() {
   vec2 beside = abs(vAt) - vSize.xy + vSize.w;
   float away = length(max(beside, 0.0)) + min(max(beside.x, beside.y), 0.0) - vSize.w;
@@ -64,15 +67,14 @@ void main() {
   float under = smoothstep(0.0, 1.0, -away / ${UNDER.toFixed(3)});
   float near3 = near * near * near;
   float dark = vSize.z * (0.36 * near3 + 0.28 * near3 * near3 * near3 * near3 + 0.2 * under);
-  oLight = vec4(1.0 - dark * vec3(0.94, 1.0, 1.0), 1.0);
+  oLight = vec4(contact(1.0 - dark * vec3(0.94, 1.0, 1.0)), 1.0);
 #ifdef SHAPES
   oShape = vec4(1.0);
 #endif
 }
 `;
 
-/** `hasShapes` says whether the look asks for silhouettes: then every shader writes two colours. */
-export function createFeet(world: Scene): Feet & { setShapes(hasShapes: boolean): void } {
+export function createFeet(world: Scene): Feet & { setLook(look: Look): void } {
   const geometry = new InstancedBufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), 2));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
@@ -92,6 +94,7 @@ export function createFeet(world: Scene): Feet & { setShapes(hasShapes: boolean)
     name: 'feet', glslVersion: GLSL3, vertexShader, fragmentShader,
     transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: ZeroFactor, blendDst: SrcColorFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
   });
+  dressContact(material, fragmentShader);
   const mesh = new Mesh(geometry, material);
   mesh.name = 'feet';
   mesh.matrixAutoUpdate = false;
@@ -151,10 +154,8 @@ export function createFeet(world: Scene): Feet & { setShapes(hasShapes: boolean)
         },
       };
     },
-    setShapes(hasShapes) {
-      material.dispose();
-      material.defines = hasShapes ? { SHAPES: 1 } : {};
-      material.needsUpdate = true;
+    setLook(next) {
+      dressContact(material, fragmentShader, next);
     },
     dispose() {
       mesh.removeFromParent();

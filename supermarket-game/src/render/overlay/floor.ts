@@ -52,6 +52,7 @@ uniform float uUp;
 uniform float uSeconds;
 uniform float uExposure;
 layout(location = 0) out vec4 oLight;
+layout(location = 1) out vec4 oShape;
 
 /** Softly between the squares, without their corners showing. */
 vec2 useAt(vec2 cell) {
@@ -83,6 +84,7 @@ void main() {
   float shown = uUp * smoothstep(0.0, 0.35, uSeconds - 0.1 - 0.045 * distance(uEye.xz, vPlace));
   vec3 light = ${vec3(inkColour('lamp'))} * (0.045 * way + 0.12 * spot * (0.35 + 0.65 * stop));
   oLight = vec4(light * shown / uExposure, (0.62 * way + 0.3 * spot) * shown);
+  oShape = vec4(0.0);
 }
 `;
 

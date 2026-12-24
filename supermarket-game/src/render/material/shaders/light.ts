@@ -59,6 +59,13 @@ vec3 lightFrom(mat3x4 volume, vec3 direction) {
   return max(vec4(direction, 1.0) * volume, 0.12 * vec3(volume[0].w, volume[1].w, volume[2].w));
 }
 
+/** Where most of the light of a place comes from. A single lamp far away would give 1, a cloudy sky over snow 0. */
+vec4 mostFrom(mat3x4 volume) {
+  vec4 all = volume * vec3(0.2126, 0.7152, 0.0722);
+  float most = length(all.xyz);
+  return vec4(all.xyz / max(most, 1e-5), clamp(most / max(all.w, 1e-5), 0.0, 1.0));
+}
+
 /**
  * Eyes know the colour of a thing in any light. Warm light turns red and yellow things deeper, but it would turn mint into
  * khaki: green and blue inks get most of it without its colour.

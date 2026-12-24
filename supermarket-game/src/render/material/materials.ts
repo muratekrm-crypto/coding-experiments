@@ -167,7 +167,7 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
     const flags: Record<string, boolean | undefined> = {
       BATCHED: batched, MULTI_DRAW: batched && hasMultiDraw, INSTANCED: instanced, SKINNED: skinned, LABELS: labels,
       GLASS: glass, TWO_SIDED: twoSided || glass, DEPTH: depth, MARK: mark, GLOSS: detail.gloss, SHAPES: look.silhouettes,
-      SHADES: look.shades !== undefined, ACROSS: across, SHELVED: instanced && labels && !depth && !mark,
+      SHADES: look.shades !== undefined, ACROSS: across, OWN: look.rides, SHELVED: instanced && labels && !depth && !mark,
     };
     material.defines = { ...LIGHT_DEFINES, INKS, WEAR: grains.indexOf('wear'), SUN_TAPS: detail.sunTaps };
     for (const [name, isOn] of Object.entries(flags)) if (isOn) material.defines[name] = 1;
