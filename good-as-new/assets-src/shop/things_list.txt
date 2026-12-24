@@ -1,0 +1,233 @@
+# What is in the shop, for whoever writes about it or makes it do something.
+# node | what it is | who uses it | its past
+# things_check.py says when a thing is missing here, or no longer there.
+
+## bench
+bench-top | bench of thick planks, black and polished where arms rest | you, before you Sabri | hollow where the vice was hammered at, notched by saws, burnt by one hot pot
+bench-frame | its legs, one doubled with an iron band | you | one leg is held by an iron band since the lorry engine
+bench-drawer_1 | drawer that doesn't quite close | you | its handle is from a wardrobe
+bench-drawer_2 | drawer that doesn't quite close | you | porcelain knob; the wardrobe's other half
+bench-drawer_3 | wide olive drawer, open a hand's width | you | from an army cupboard
+bench-drawer_shut | the drawer that never opens, with a scratched-out C | nobody | Cengiz's drawer; the key went the day he did
+bench-vice | vice, the jaw at the back of steel | you | older than the shop
+take:simit | half a simit | Vahit | bitten this morning, or yesterday
+bench-newspaper | newspaper with rings on it | everybody | the crossword is done in two handwritings
+take:lunch_tins | tower of enamel tins | Melek | comes full at noon and must go back empty
+take:jar | empty preserving jar | Melek | she wants it back too
+take:battery_water | bottle of battery water | you | the label warns in capitals because Vahit once drank from it
+take:mug | mug with brushes and pencils | you | a tea tin; holds what has no place of its own
+bench-lamp | lamp on an arm | you | clamped to the edge, its elbow in a splint
+take:oil_can | copper oil can with a long beak | Sabri | click-clack; the beak has been soldered twice
+bench-grease | tin of Kirpi grease | you | a hedgehog, because it sticks to everything
+bench-rag | red rag over the edge | you | was a curtain
+take:change | plate with small change | customers | under the coins lies the first money of the shop, never spent
+take:ear_box | small box with a ribbon, unopened | nobody | a hearing aid, three years old, from his wife: LISTEN TO ME
+bench-gearbox | gearbox under the bench | nobody | belongs to somebody who emigrated
+bench-gearbox_tag | the tag on it | nobody | says whose it is, in case
+broken_parts | box of broken parts, BELKİ (perhaps) | Sabri | he throws nothing away, because it might explain something
+take:broken_piston | piston with a hole in it | Sabri | from the taxi that was going to Ankara
+take:broken_cog | cog with three teeth gone | Sabri | they were found in the pudding of the gearbox
+take:broken_valve | bent valve | Sabri | the belt had been 'still good'
+take:broken_spring | spring in two halves | Sabri | it had been talking for weeks
+take:broken_rod | snapped push rod | Sabri | he keeps it for the look of the break
+take:broken_bulb | burnt bulb | Sabri | he can't say why
+take:broken_knob | knob of a gear lever | Sabri | came off in somebody's hand, in the arch
+take:good_shoes | his good shoes, stuffed with paper | Sabri | for weddings and the tax office
+bench-step | low wooden step with two hollows | nobody now | a boy stood on it to reach the vice
+bench-paint_1 | tin of paint | you | the blue of the shutter
+bench-paint_2 | tin of paint | you | the green of the drawers
+bench-board | pegboard | you | painted cream before the shop had a telephone
+bench-outlines | painted outlines of the tools | you | painted by the boy, very carefully
+bench-lent | notes where tools are missing | Sabri | one says who has it, one asks
+take:spanner_8 | spanner; of the set the 12 is missing | you | KİMDE? (who has it?)
+take:spanner_10 | spanner | you | the one that is always looked for
+take:spanner_14 | spanner | you | the one that fits nearly everything
+take:spanner_16 | spanner | you | fits nothing made here
+take:spanner_18 | spanner | you | has opened more bottles than bolts
+take:spanner_20 | spanner | you | found in an engine that had been rattling
+take:spanner_22 | spanner | you | bent by somebody proud
+take:hammer | hammer | you | third handle, second head, same hammer
+take:mallet | wooden mallet | you | for things that must not notice
+take:hacksaw | hacksaw | you | the blade is in the wrong way round for a left hand
+take:wheel_brace | wheel brace | you | has a dent from a landlord's car
+take:pliers | pliers with red grips | you | beside them hung a longer pair: VAHİT ALDI (Vahit took it)
+take:small_pliers | small pliers | Melek | she picks the ends of her wool with them
+take:snips | tin snips | you | cut the hearth
+take:pipe_wrench | pipe wrench | you | on loan from number four since spring
+take:clamp | clamp | you | holds the splint of the lamp while the glue dries
+take:hand_drill | hand drill | you | quieter than the electric one, he said once
+take:wire_brush | wire brush | you | balder every year, like its owner
+take:half_round_file | file | you | came as a pair
+take:flat_file | file | you | handle whittled by the boy
+bench-rack | rack with holes for the drivers | you | a chair leg
+take:driver_1 | screwdriver | you | opens paint
+take:driver_2 | screwdriver | you | ground down twice
+take:driver_3 | screwdriver | you | for the radio
+take:driver_4 | screwdriver | you | was longer once
+take:driver_5 | long screwdriver | Sabri | he held it to an engine and to his ear
+bench-jar_board | board with jars hanging from their lids | you | jam, until 1970
+take:jar_screws | jar of screws | you | apricot
+take:jar_nuts | jar of nuts | you | rose
+take:jar_fuses | jar of fuses | you | cherry; half of them are blown, and he can hear which, or could
+take:jar_washers | jar of washers | you | fig
+take:jar_springs | jar of springs | you | opens by itself
+bench-tin_bolts | tin of bolts, a hedgehog on it | you | sorted by the boy, unsorted since
+bench-tin_plugs | tin of spark plugs | you | the used ones he kept to read their colour
+bench-tin_rust | Pas Sil, against rust | you | takes the paint too
+bench-gift_shelf | small shelf with paper lace, empty | later: gifts | Melek put the lace there, for when there is something
+bench-cage_hook | hook for a cage, empty | later: the canary | the paint round it is cleaner than the rest
+
+## sabri
+sit:sabri | his chair, low, with a straw seat, mended with wire | Sabri | from a tea house that closed
+take:cushion | cushion in colours that argue | Sabri | knitted by Melek; he says it is warm
+sabri-table | table with six different tiles on top | Sabri | what the tiler left over; under the short leg is a matchbox
+scribbler | the Scribbler, first of its kind | Sabri, you | the arm of a sewing machine, a till roll, a rolling pin
+take:tea_glass | tea on a saucer | Sabri | he stands it on the wing and watches it
+take:sugar | two lumps | Sabri | he takes one, and gives the other to whoever is learning
+take:chalk | half a stick of chalk | Sabri | what he says he writes
+take:backgammon | backgammon board | Vahit, Sabri | every day at five; one can't see the dice, one can't hear them
+take:dice | the dice | Vahit, Sabri | one is lighter
+sit:guest | blue plastic stool | whoever comes | a dog bit one foot
+sabri-coat | his heavy jacket on a nail | Sabri | has kept the shape of his shoulders
+sabri-scarf | scarf over the same nail | nobody | she puts it there and he goes without
+
+## right_wall
+right_wall-shelf | two boards on irons | you | the upper board bends under forty years of could-be-useful
+take:headlamp_1 | old headlamp | nobody | they watch him work
+take:headlamp_2 | yellow headlamp | nobody | from a car that had been to France
+take:headlamp_3 | headlamp without its glass | nobody | its glass went into the desk lamp
+take:headlamp_4 | cracked headlamp | nobody | cracked by the same hailstone as the skylight
+take:headlamp_5 | headlamp | nobody | from a taxi
+take:headlamp_square | square headlamp | nobody | the modern one; the others don't talk to it
+take:tin_thinner | thinner | you | the lid has never been the right one
+take:tin_ayva_1 | Ayva motor oil | you | stands as the man from the oil company set it
+take:tin_ayva_2 | Ayva motor oil | you | the same
+take:tin_ayva_3 | Ayva motor oil, on the trolley | you | half empty; its place on the shelf is kept free
+take:tin_ayva_4 | Ayva motor oil | you | the same
+take:tin_ayva_5 | Ayva motor oil | you | the same
+take:tin_brake | Tosun brake fluid, dented | you | dented by somebody who braked too late
+take:tin_gear | Tosun gear oil | you | pours badly, so it is always half full
+take:jug | measuring jug | you | for oil; Vahit made lemonade in it once
+right_wall-filter_1 | oil filter in its box | you | the last of ten
+right_wall-filter_2 | diesel filter in its box | you | for a lorry that never came back
+take:filter | oil filter, box open | you | opened to compare, and it was the wrong one
+right_wall-tyre_rack | rack of angle iron | you | two water pipes on irons
+right_wall-tyre_1 | bald tyre | nobody | good enough for a swing
+right_wall-tyre_2 | bald tyre | nobody | the other half of the swing
+right_wall-tyre_3 | bald tyre, slipped over | nobody | its brother is in the river
+right_wall-drum | drum of Ayva oil with a pump | you | its puddle has been spreading since spring
+take:funnel | funnel | you | belongs in the drum, lies beside it
+gazoz_crate | crate of Kıpır | everybody | two full, four empty, one missing: the boy from the tea house keeps count
+right_wall-jerry_can | jerry can | you | army
+right_wall-bucket | bucket | you | cut from an inner tube, as they are sold on the market
+right_wall-hooks | rail with hooks | you | floorboard, nails, and half a door handle
+right_wall-belt_1 | V-belt | you | five sizes, none of them the one you need
+right_wall-belt_2 | V-belt | you | the same nail for twenty years
+right_wall-belt_3 | V-belt | you | from a car long scrapped
+right_wall-belt_4 | V-belt | you | a sewing machine's
+right_wall-belt_5 | V-belt | you | nobody knows
+right_wall-gaskets | gaskets on a wire | you | hung there as templates: you can always cut another
+take:broom | broom | you | worn slanted, because he always sweeps towards the drain
+take:shovel | shovel | you | coal in winter, and snow; its edge has gone round
+right_wall-extinguisher | extinguisher | nobody, so far | repainted every year; nobody knows whether there is anything in it
+right_wall-job_hooks | board with a hook for a job, and an empty place for a second | you | later: a second part-finished job
+take:job_card | job card on its board | you | nothing is written on it yet
+
+## office
+office-desk | a door laid on a chest of drawers and a trestle | you | the first door of this shop
+telephone | bakelite telephone, handset loose | you | he can't hear it, so it rings in red
+lamp:telephone | red lamp on the wall | Sabri | means the telephone
+office-bell_wire | the wire between the two | Sabri | laid by him in one evening, after the third lost customer
+office-doily | crocheted mat | Melek | whatever stands still long enough gets one
+take:ledger | VERESİYE, who owes what | you | held shut with a ring from an inner tube
+take:pencil | pencil on a string | you | pencils walk; one end is bitten
+take:cash_tin | cash tin, marked rent | you | the key was lost in the first week; the whole street knows how it opens
+lamp:desk | lamp made from a headlamp and a brake disc | you | the left eye of a Leylek
+take:bills | bills on a spike | you | every unpaid bill of eleven years
+sit:desk | car seat on legs of water pipe | you, Conta | from a Leylek; the best chair in the street
+calendar | tear-off calendar of the oil company, its leaf loose | you | the leaf of the day is calendar-leaf
+clock | clock with loose hands (clock-hour, clock-minute) | everybody | has gone since the war, but needs a knock on Mondays
+office-keys | board for keys, two hooks empty | you | cars that were fetched, and one that wasn't
+office-cabinet | filing cabinet with a dent | you | the dent is as high as a knee, and as old as the tax office
+office-cat_bed | an old overall in the lowest drawer | Conta | trodden round until it fitted
+office-folders | folders on top | you | taxes of a year both sides prefer to forget
+take:basil | basil in an olive tin | Melek | stroke it, don't smell it
+office-basin | stone basin | everybody | has seen more oil than water
+office-tap | brass tap that drips | everybody | its handle is a nut on a bolt
+take:soap | green soap on a string | everybody | soap walks too
+office-mirror | cracked mirror with a passport photo in the frame | everybody | the corner went the day the lift was brought in; the photo in the frame is a boy of thirteen
+take:guest_towel | white embroidered towel | nobody | for guests; hanging there for eleven years
+office-guest_note | note above it | Melek | GUEST TOWEL
+take:towel | the towel everybody uses | everybody | it used to be yellow
+office-hearth | oil drum cut open and beaten flat | nobody | half a word is still on it
+office-stove | bucket stove, cold | everybody in October | cold since April, and used as a shelf
+office-stove_pipe | its pipe | everybody | moved to a new hole; the old one has a lid
+take:kettle | two teapots, one on the other | you, Şeref never | its lid is a jam-jar lid
+office-firewood | firewood in a rack | later | slats, a table leg, the backgammon board before this one
+office-sofa_place | red patch with four dents in the floor | later: a sofa | somebody needed it more
+cat_dish | hub cap with a fish bone | Conta | Conta means gasket: she sits tight
+
+## left_wall
+take:radio | radio | everybody | two stations, and since it fell a third between them
+left_wall-radio_shelf | its shelf | everybody | a plank on two pipe clamps
+left_wall-radio_doily | its mat | Melek | hangs over the edge, or one wouldn't see it
+left_wall-aerial | bell wire up the wall | everybody | finds Izmir when it rains
+left_wall-box_empty | box marked EMPTY | nobody | full
+left_wall-box_not_empty | box marked NOT EMPTY | nobody | empty
+left_wall-box_winter | box marked WINTER | Melek | gloves, and a stove door
+left_wall-box_lamps | box of light bulbs | you | some of them work
+left_wall-carpet | rolled carpet | nobody | from somebody's mother; too good to lie here
+left_wall-jack | trolley jack | you | its handle is thrown back like an arm
+left_wall-stand_1 | axle stand | you | one of a pair
+left_wall-stand_2 | axle stand, fallen over | you | the other one, tired
+left_wall-gas | oxygen and acetylene on a cart | Vahit on Thursdays | strapped in with a car's seat belt
+sit:tyres | stack of four tyres with a car mat on top | later: Zeyno | nobody knows yet that it is a seat
+
+## dark
+tarp | the car under the tarp: cloth, rope, wheel, paw marks | Sabri | the car of his wedding; through a hole under the patch he polishes her
+bicycle | child's bicycle, one training wheel left | nobody now | a playing card in the spokes makes it a motorbike; he was nearly there without the second small wheel
+take:ball | flat football | nobody now | the goal is still on the wall
+dark-compressor | compressor | you | two wheels and one wooden leg; the old man whispers when it runs
+dark-hose | its hose | you | coiled over half a wheel rim
+dark-door_1 | car door, LEFT FRONT | nobody | from cars that no longer exist
+dark-door_2 | car door, RIGHT REAR | nobody | the car was sold in parts, this one twice
+dark-door_3 | car door, WHOSE? | nobody | came with a customer who left on foot
+dark-door_4 | car door, LEFT 150 | nobody | nobody paid 150
+dark-sign | sign, painted, rolled up, never hung | nobody | reads SABRİ USTA ve CENGİZ if one turns it
+dark-crate_1 | crate of Ayva | nobody | was here before the oil was
+dark-crate_2 | crate of hub caps | the whole street | from the potholes; everybody knows where to ask
+
+## loft
+loft-trunk_1 | green trunk | Melek | this is how they came to the town
+loft-trunk_2 | blue trunk | Melek | winter blankets, and something wrapped in one
+suitcase | cardboard suitcase | Sabri | GURBET (far from home)
+loft-ledgers_1 | six ledgers in string | nobody | other people's debts, forgiven by the bundle
+loft-ledgers_2 | three ledgers, fallen over | nobody | the last three before he stopped writing them
+loft-lamp | standard lamp with a fringe | later | of their first flat
+loft-mattress | rolled mattress | Sabri | for cars that had to be ready by morning, and one other night
+loft-machine | sewing machine under its hood | Melek | she wants it back; who carries it down?
+loft-bird_house | bird house with a star from the teacher | nobody now | the hole is too small for any bird
+wedding_photo | wedding photograph, its face to the wall | Sabri | S + M; the ring shows in it
+
+## floor
+trolley | trolley: frame, four loose wheels, cloth | you | a baker's rack; only the wheel from the hospital bed doesn't squeak
+tray | enamel tray for bolts, on the trolley | you | from a dentist
+take:hand_lamp | hand lamp at the pit | you | its handle is bound with tape
+floor-lamp_cord | its cord | you | mended where the jack rolled over it
+floor-cardboard | a box unfolded, to lie on | you | has the print of a back, in oil
+floor-cone | traffic cone | you | borrowed from the town
+
+## ceiling
+ceiling-hook_1 | hook on the beam | you | a crowbar
+ceiling-hook_2 | hook on the beam | you | the other end of the crowbar
+ceiling-long_things | pipes, a lath and an oar | you | the nearest water is an hour away
+ceiling-flags | paper flags | nobody | from an opening in 1973; the gap is from the great hail
+ceiling-exhaust | exhaust | nobody | the back half is still good
+ceiling-wires | what it hangs on | everybody | the string of a guitar, one of them
+
+## door_wall
+closed_sign | WE ARE CLOSED, and by hand: at lunch | Melek | she turns it, nobody else
+umbrella | umbrella with a tag, 1991 | a gentleman with a cough | still his
+door_wall-umbrella_nail | its nail | everybody | put in for it, that same day
+door_wall-crowbar | crowbar | you | for the shutter, when the chain sulks
+door_wall-dustpan | dustpan | you | cut from an oil tin, half a word still on it
