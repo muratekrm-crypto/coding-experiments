@@ -152,10 +152,16 @@ describe.skipIf(!hasBrowser())('the first day in a browser', () => {
     await pass(30);
     expect(await page.evaluate(() => [__sc.saves.current.value, __sc.saves.shops.value.length])).toEqual([null, 1]);
 
+    // The money of the shop behind the title is not that of the player: nothing was paid when the one takes the place of the other.
+    await page.evaluate(() => {
+      window.paid = [];
+      const watch = new MutationObserver(() => window.paid.push(...[...document.querySelectorAll('.hud-change')].map(({ textContent }) => textContent)));
+      watch.observe(document.querySelector('.layer-hud'), { childList: true, subtree: true, characterData: true });
+    });
     await page.keyboard.press('Enter');
-    await pass(0.5);
-    await expect.poll(async () => (await pass(0.1), (await now()).screens), PATIENT).toEqual([]);
-    expect(await now()).toEqual(before);
+    await expect.poll(async () => (await pass(0.1), await now()), PATIENT).toEqual(before);
+    await pass(1, 30);
+    expect(await page.evaluate(() => window.paid)).toEqual([]);
     expect(await page.evaluate(() => window.isTheSame)).toBe(true);
     expect(await page.evaluate(() => __sc.errors())).toEqual([]);
     expect(game.problems).toEqual([]);

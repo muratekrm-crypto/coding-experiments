@@ -24,12 +24,20 @@ export interface HudTime {
   news: number;
 }
 
-export function HudLayer({ hud, time, woken }: { hud: Hud; time: ReadonlySignal<HudTime>; woken: ReadonlySignal<number> }) {
+interface HudLayerProps {
+  hud: Hud;
+  time: ReadonlySignal<HudTime>;
+  /** Another number with every other shop: its money is counted from nothing, or the difference would look like paid. */
+  shop: ReadonlySignal<number>;
+  woken: ReadonlySignal<number>;
+}
+
+export function HudLayer({ hud, time, shop, woken }: HudLayerProps) {
   return (
     <div class="layer layer-hud" hidden={!hud.shown.value}>
       <div class="hud-top">
         <Clock time={time} woken={woken} stays={hud.counted.value !== null} />
-        <Money cents={hud.counted.value ?? hud.money.value} woken={woken} stays={hud.counted.value !== null} />
+        <Money key={shop.value} cents={hud.counted.value ?? hud.money.value} woken={woken} stays={hud.counted.value !== null} />
       </div>
       <Note note={hud.note.value} woken={woken} />
       <CarriedThing thing={hud.carried.value} woken={woken} />

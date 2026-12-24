@@ -47,6 +47,8 @@ export function createInterface(): Module {
   const heldRing = createRef<SVGCircleElement>();
   const aimHidden = signal(true);
   const time = signal<HudTime>({ time: '', weekday: '', day: '', news: 0 });
+  /** Another number with every other shop that is put on the screen. */
+  const shop = signal(0);
   let [width, height, last, drawnAim, drawnHeld, minutes] = [0, 0, 0, '', -1, -1];
 
   function wakeClock(): void {
@@ -109,7 +111,7 @@ export function createInterface(): Module {
       pages.className = 'ui-pages';
       host.append(pages);
       readClock(ctx);
-      render(<Layers state={made} time={time} aimHidden={aimHidden} place={place} held={heldRing} />, pages);
+      render(<Layers state={made} time={time} shop={shop} aimHidden={aimHidden} place={place} held={heldRing} />, pages);
       measure();
       new ResizeObserver(measure).observe(host);
       watchHints(host);
@@ -120,6 +122,8 @@ export function createInterface(): Module {
 
     reset(ctx) {
       state?.ui.closeAll();
+      if (state) state.ui.hud.money.value = null;
+      shop.value++;
       wakeClock();
       readClock(ctx);
     },
@@ -146,17 +150,18 @@ export function createInterface(): Module {
 interface LayersProps {
   state: UiState;
   time: Signal<HudTime>;
+  shop: Signal<number>;
   aimHidden: Signal<boolean>;
   place: RefObject<HTMLDivElement | null>;
   held: RefObject<SVGCircleElement | null>;
 }
 
-function Layers({ state, time, aimHidden, place, held }: LayersProps) {
+function Layers({ state, time, shop, aimHidden, place, held }: LayersProps) {
   const { ui, slips, offered, woken } = state;
   return (
     <>
       <div class="layer layer-pins" ref={(layer) => void (layer && ui.pins.mount(layer))} />
-      <HudLayer hud={ui.hud} time={time} woken={woken} />
+      <HudLayer hud={ui.hud} time={time} shop={shop} woken={woken} />
       <TillLayer isAway={ui.pointer.taken.value} />
       <AimLayer offered={offered} hidden={aimHidden} place={place} held={held} />
       <ScreensLayer ui={ui} />
