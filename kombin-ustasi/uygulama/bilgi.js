@@ -13,7 +13,7 @@ const Bilgi = (() => {
     'KAT': { kazak: 'Kazak', balikci: 'Balıkçı yaka', sweatshirt: 'Sweatshirt', hoodie: 'Kapüşonlu', hirka: 'Hırka', suveter: 'Süveter', yelek: 'Yelek', blazer: 'Blazer, ceket' },
     'DIŞ': { kaban: 'Kaban, palto', trenckot: 'Trençkot', mont: 'Şişme mont', sismeyelek: 'Şişme yelek', bomber: 'Bomber', dericeket: 'Deri ceket', kotceket: 'Kot ceket', parka: 'Parka, yağmurluk', ferace: 'Ferace, abaya' },
     'ALT': { pantolon: 'Kumaş pantolon, chino', kot: 'Kot', kargo: 'Kargo', esofman: 'Eşofman altı', tayt: 'Tayt', sort: 'Şort', etekmini: 'Mini etek', etekmidi: 'Midi etek', etekmaxi: 'Uzun etek' },
-    'TEK': { elbisemini: 'Mini elbise', elbisemidi: 'Midi elbise', elbisemaxi: 'Uzun elbise', tulum: 'Tulum', takim: 'Takım elbise' },
+    'TEK': { elbisemini: 'Mini elbise', elbisemidi: 'Midi elbise', elbisemaxi: 'Uzun elbise', tulum: 'Tulum, salopet', takim: 'Takım elbise', mayo: 'Mayo' },
     'AYK': { sneaker: 'Sneaker', kosu: 'Koşu ayakkabısı', loafer: 'Loafer, makosen', oxford: 'Oxford, derby', bot: 'Chelsea, düz bot', postal: 'Bağcıklı bot', cizme: 'Çizme', topuklu: 'Topuklu', babet: 'Babet', sandalet: 'Sandalet', terlik: 'Terlik' },
     'AKS': { kemer: 'Kemer', canta: 'El ya da omuz çantası', capraz: 'Çapraz çanta', sirtcantasi: 'Sırt çantası', gozluk: 'Gözlük', sapka: 'Şapka, kep', fotr: 'Fötr şapka', bere: 'Bere', atki: 'Atkı, omuz şalı', fular: 'Fular, bandana', sal: 'Başörtüsü, şal', kravat: 'Kravat', papyon: 'Papyon', kolye: 'Kolye', kupe: 'Küpe', yuzuk: 'Yüzük', bileklik: 'Bileklik', eldiven: 'Eldiven', corap: 'Çorap', cuzdan: 'Cüzdan', diger: 'Diğer' },
     'SAAT': { klasik: 'Klasik, üç kollu', kronograf: 'Kronograf', dalgic: 'Dalgıç', dijital: 'Dijital', akilli: 'Akıllı saat', kare: 'Köşeli kasa' }
@@ -162,7 +162,7 @@ ${ORTAMLAR}`;
   /* Tür anahtarı gelmediyse addan bul */
   const IPUCU = [
     ['SAAT', 'akilli', /akıllı saat|apple watch|galaxy watch|smartwatch|garmin|amazfit/], ['SAAT', 'dijital', /dijital|g-?shock|f-?91/], ['SAAT', 'kronograf', /kronograf/], ['SAAT', 'dalgic', /dalgıç|submariner|seamaster/], ['SAAT', 'klasik', /\bsaat/],
-    ['TEK', 'takim', /takım elbise|smokin|takım$/], ['TEK', 'tulum', /tulum/], ['TEK', 'elbisemaxi', /(uzun|maksi|maxi).*(elbise|abiye)|abiye/], ['TEK', 'elbisemini', /mini.*elbise/], ['TEK', 'elbisemidi', /elbise/],
+    ['TEK', 'takim', /takım elbise|smokin|takım$/], ['TEK', 'mayo', /mayo|bikini/], ['TEK', 'tulum', /tulum|salopet/], ['TEK', 'elbisemaxi', /(uzun|maksi|maxi).*(elbise|abiye)|abiye/], ['TEK', 'elbisemini', /mini.*elbise/], ['TEK', 'elbisemidi', /elbise/],
     ['AKS', 'sirtcantasi', /sırt çanta/], ['AKS', 'capraz', /çapraz/], ['AKS', 'canta', /çanta|clutch/], ['AKS', 'cuzdan', /cüzdan|kartlık/], ['AKS', 'kemer', /kemer/], ['AKS', 'gozluk', /gözlük/], ['AKS', 'bere', /\bbere/], ['AKS', 'fotr', /fötr|hasır şapka/], ['AKS', 'sapka', /şapka|kep\b/], ['AKS', 'atki', /atkı|pançu/], ['AKS', 'fular', /fular|bandana/], ['AKS', 'sal', /başörtü|eşarp|\bşal/], ['AKS', 'kravat', /kravat/], ['AKS', 'papyon', /papyon/], ['AKS', 'kolye', /kolye|zincir/], ['AKS', 'kupe', /küpe/], ['AKS', 'yuzuk', /yüzük|alyans/], ['AKS', 'bileklik', /bileklik|bilezik/], ['AKS', 'eldiven', /eldiven/], ['AKS', 'corap', /çorap/],
     ['AYK', 'topuklu', /topuklu|stiletto/], ['AYK', 'babet', /babet/], ['AYK', 'loafer', /loafer|makosen/], ['AYK', 'oxford', /oxford ayakkabı|derby|brogue|klasik ayakkabı|rugan ayakkabı/], ['AYK', 'cizme', /çizme/], ['AYK', 'postal', /postal|timberland|bağcıklı bot|martens|trekking/], ['AYK', 'bot', /\bbot(u|lar)?\b|chelsea/], ['AYK', 'sandalet', /sandalet|espadril/], ['AYK', 'terlik', /terlik/], ['AYK', 'kosu', /koşu ayakkabı|spor ayakkabı|new balance/], ['AYK', 'sneaker', /sneaker|ayakkabı|converse|vans/],
     ['DIŞ', 'trenckot', /trenç/], ['DIŞ', 'sismeyelek', /şişme yelek/], ['DIŞ', 'dericeket', /deri (ceket|mont)|biker/], ['DIŞ', 'kotceket', /kot (ceket|mont)|denim ceket/], ['DIŞ', 'bomber', /bomber/], ['DIŞ', 'parka', /parka|yağmurluk/], ['DIŞ', 'ferace', /ferace|abaya/], ['DIŞ', 'kaban', /kaban|palto/], ['DIŞ', 'mont', /mont/],
@@ -173,6 +173,8 @@ ${ORTAMLAR}`;
   const VARSAYILAN = { 'ÜST': 'tisort', 'KAT': 'kazak', 'DIŞ': 'kaban', 'ALT': 'pantolon', 'TEK': 'elbisemidi', 'AYK': 'sneaker', 'SAAT': 'klasik', 'AKS': 'diger' };
   const turBul = (ad, kat) => { const t = kck(ad), b = IPUCU.find(([k, , re]) => (!kat || k === kat) && re.test(t)); return b ? [b[0], b[1]] : [kat || '', VARSAYILAN[kat] || '']; };
   const sec = (l, v, y = l[0]) => l.find(x => kck(x) === kck(v)) || y;
+  /* çizime ait anahtarlar (model, desen stili, kumaş görünümü, kordon): tanınmayan biçim boş sayılır */
+  const anahtar = s => typeof s === 'string' && /^[a-z][a-z0-9-]{1,30}$/.test(s) ? s : '', hexAl = s => hexMi(s) ? s.toLowerCase() : '';
   const ALAN = ['renk', 'desen', 'kumas', 'kalip', 'mevsim', 'r', 'kasa', 'mm', 'kadran', 'kayis', 'yedek', 'su', 'metal', 'adet'];
 
   /* Claude'dan, formdan ya da kayıttan gelen parçayı tek biçime sokar. Tanınmıyorsa null. */
@@ -187,7 +189,7 @@ ${ORTAMLAR}`;
     const p = {
       kod: kodBul(o.kod), kat, sekil, ad: ad0 || SEKIL[kat][sekil], r: r >= 1 && r <= 5 ? r : 2, adet: adet >= 1 && adet <= 99 ? adet : 1,
       mevsim: sec(MEVSIM, o.mevsim), durum: sec(kat === 'SAAT' ? SAAT_DURUM : DURUM, o.durum), metal: kck(kis(o.metal, 20)), not: kis(o.not, 200),
-      giyim: Math.max(0, Math.round(+o.giyim) || 0), sonGiyim: /^\d{4}-\d\d-\d\d$/.test(o.sonGiyim) ? o.sonGiyim : '', foto: /^[\w-]{8,64}$/.test(o.foto) ? o.foto : '',
+      giyim: Math.max(0, Math.round(+o.giyim) || 0), sonGiyim: /^\d{4}-\d\d-\d\d$/.test(o.sonGiyim) ? o.sonGiyim : '', foto: typeof o.foto === 'string' && /^[\w-]{8,64}$/.test(o.foto) ? o.foto : '',
       tahmin: Array.isArray(o.tahmin) ? [...new Set(o.tahmin.map(t => kck(t)))].filter(t => ALAN.includes(t)) : []
     };
     if (kat === 'SAAT') {
@@ -197,10 +199,12 @@ ${ORTAMLAR}`;
       p.kadranHex = hexMi(o.kadranHex) ? o.kadranHex.toLowerCase() : renkBul(p.kadran) || '#f3f1ec';
       p.kayisHex = hexMi(o.kayisHex) ? o.kayisHex.toLowerCase() : renkBul(p.kayis) || (/bilezik|çelik|metal|hasır/.test(kck(p.kayis)) ? p.kasaHex : '#1a1a1c');
       if (p.metal === 'çelik') p.metal = 'gümüş';
+      Object.assign(p, { model: anahtar(o.model), kordon: anahtar(o.kordon), bezelHex: hexAl(o.bezelHex), bezelHex2: hexAl(o.bezelHex2) });
     } else {
       Object.assign(p, { renk: kis(o.renk, 40), desen: sec(DESEN, o.desen, o.desen ? 'desenli' : 'düz'), kumas: kis(o.kumas, 60), kalip: kis(o.kalip, 60) });
       p.hex = hexMi(o.hex) ? o.hex.toLowerCase() : renkBul(p.renk) || renkBul(p.ad) || '#b9b2a8';
-      p.hex2 = hexMi(o.hex2) ? o.hex2.toLowerCase() : '';
+      for (const h of ['hex2', 'hex3', 'hex4', 'hexb']) p[h] = hexAl(o[h]);
+      Object.assign(p, { model: anahtar(o.model), dstil: anahtar(o.dstil), doku: anahtar(o.doku), yazi: kis(o.yazi, 24) });
     }
     return p;
   }
@@ -290,32 +294,40 @@ ${gecmis.slice(0, 10).map(gecmisSatiri).join('\n') || 'henüz yok'}`;
     merkez && `Merkeze al: ${merkez}. Kombini bu parçanın etrafına kur, mutlaka kullan.`, acele && 'Acelesi var: ütü istemeyen, düğmesi ve katmanı az, en hızlı kombin.'].filter(Boolean).join('\n');
   const kimlikli = p => `${p.ad} (${p.kod})`;
 
+  /* Bir kombin için gereken bölümlerden dolapta (hazır) olmayanlar */
+  const eksikBolum = l => { const v = k => l.some(p => p.kat === k), ust = v('ÜST') || l.some(p => /^(kazak|balikci|sweatshirt|hoodie)$/.test(p.sekil)), tek = l.some(p => p.kat === 'TEK' && p.sekil !== 'mayo'); return [!tek && !ust && 'üst', !tek && !v('ALT') && 'alt', !v('AYK') && 'ayakkabı'].filter(Boolean); };
+  const FIKIR_KURALI = "Kombinde DOLAP'taki parçaları olduğu gibi kullan; dolabın yetmediği yerde dolapta olmayan bir parçayı fikir satırıyla öner. Dolapta işini gören varsa fikir yazma. Saati her zaman dolaptan seç.";
+  const FIKIR_BICIMI = `{"tip":"fikir","kat":"ALT","sekil":"pantolon","ad":"Koyu gri pileli pantolon","renk":"koyu gri","hex":"#55585e","desen":"düz","hex2":"","kumas":"yün","kalip":"pileli, düz paça","metal":"","r":3,"nasil":"nasıl giyilecek, en çok sekiz kelime","icinde":false}`;
+
   function kombinIstegi(b, istek, taban) {
+    const f = !!istek.fikir, eksik = eksikBolum(b.parcalar), kural = f ? KURAL.replace(/^- Yalnızca DOLAP[^\n]*/m, '- ' + FIKIR_KURALI) : KURAL;
     const trend = /trend|moda/.test(kck(istek.metin) + istek.stiller.join(' ')) ? '\n\n' + TREND : '';
     return `${ROL} Aşağıdaki dolaptan, istenen stilde, gerçekten giyilecek bir kombin kur. Seçenek yığma; bir stilist gibi karar ver.
 
-${KURAL}
+${kural}
 
 ${MODA()}${trend}
 
 ${baglam(b)}
 
 İSTEK
-${istekMetni(istek)}${taban ? `\n\nEKRANDAKİ KOMBİN: ${taban.parcalar.map(kimlikli).join(', ')}\nDEĞİŞİKLİK: ${taban.degisiklik}\nYalnızca bu değişikliğin gerektirdiği parçaları değiştir, sonucu yine baştan sona tam kombin olarak yaz.` : ''}
+${istekMetni(istek)}${taban ? `\n\nEKRANDAKİ KOMBİN: ${taban.parcalar.map(p => p.fikir ? `${p.ad} (dolapta yok, fikir)` : kimlikli(p)).join(', ')}\nDEĞİŞİKLİK: ${taban.degisiklik}\nYalnızca bu değişikliğin gerektirdiği parçaları değiştir, sonucu yine baştan sona tam kombin olarak yaz.` : ''}
 
 ${BICIM} Sırası:
 {"tip":"baslik","ad":"kombine iki dört kelimelik ad","stil":"stil adı","varsayim":"mevsim, hava ve ortam varsayımın, en çok on kelime","r":3,"g":2}
 {"tip":"parca","kod":"dolaptaki kod","nasil":"nasıl giyilecek, en çok sekiz kelime","icinde":false}
-{"tip":"saat","kod":"saatin kodu","neden":"neden bu saat, bir cümle"}
+${f ? FIKIR_BICIMI + '\n' : ''}{"tip":"saat","kod":"saatin kodu","neden":"neden bu saat, bir cümle"}
 {"tip":"neden","metin":"neden oldu: renk, oran ya da dokudan bir iki cümle"}
-{"tip":"dokunus","metin":"paça, kol, yaka ya da çorap gibi tek ayrıntı"}
+{"tip":"dokunus","metin":"paça, kol, yaka ya da çorap gibi tek ayrıntı"}${f ? '' : `
 {"tip":"alternatif","ad":"kısa ad","kodlar":["ikinci kombinin bütün kodları, ayakkabı ve saat dahil"],"metin":"ne değişti, ne kazandırır, bir cümle"}
-{"tip":"eksik","metin":"dolapta olmayan tek parça"}
+{"tip":"eksik","metin":"dolapta olmayan tek parça"}`}
 {"tip":"uyari","metin":"bilmesi gereken tek şey"}
-- parca satırını her parça için bir kez yaz: önce üst, sonra kat, dış, alt ya da tek parça, ayakkabı, en son aksesuarlar. Tek ayakkabı, tek saat.
+- ${f ? `Dolaptaki parça için parca, olmayan için fikir satırı yaz; kombin baştan ayağa tam olsun.${eksik.length ? ` Dolapta hiç ${eksik.join(', ')} yok: bunları fikirle tamamla.` : ''}
+${PARCA_KURALI}
+- ` : ''}parca satırını her parça için bir kez yaz: önce üst, sonra kat, dış, alt ya da tek parça, ayakkabı, en son aksesuarlar. Tek ayakkabı, tek saat.
 - icinde, üst ya da ince kazak pantolonun ya da eteğin içine girecekse true olur; başka parçada hep false.
 - Uyan saat yoksa saat satırında kod boş kalır, nedenini yaz.
-- eksik satırı yalnızca belirgin fark yaratacaksa, uyari satırı yalnızca gerçekten gerekiyorsa yazılır.
+- ${f ? '' : 'eksik satırı yalnızca belirgin fark yaratacaksa, '}uyari satırı yalnızca gerçekten gerekiyorsa yazılır.
 - İstek kombin değil de dolaba parça ekleme, silme ya da "kirli, terzide" gibi bir durum bildirimiyse yalnızca şunu yaz: {"tip":"dolap"}`;
   }
 
@@ -428,6 +440,18 @@ ${BICIM} Sırası:
 {"tip":"duzelt","metin":"ne değişsin, neden","kodlar":["dolaptan önerilen parçanın kodu"]}
 - iyi satırından en çok iki, duzelt satırından en çok iki tane yaz. Yalnızca kıyafeti konuş: beden, yüz, yaş ve oda hakkında yorum yapma.`;
 
+  const sorIstegi = (b, soru, foto, once = []) => `${govde(b, 'Kişinin giyim sorusunu dolabına bakarak yanıtla.')}
+${once.length ? `\nBU SOHBETTE AZ ÖNCE\n${once.map(c => `Soru: ${c.soru}\nCevabın: ${c.metin}`).join('\n')}\n` : ''}
+SORU
+${soru}${foto ? '\n(fotoğrafı ekte)' : ''}
+
+${BICIM} Sırası:
+{"tip":"cevap","metin":"sorunun doğrudan cevabı, en çok dört cümle","kodlar":["sözünü ettiğin dolap parçalarının kodları"]}
+{"tip":"ek","metin":"işini kolaylaştıracak tek cümle"}
+- İlk cümle soruyu yanıtlar: olur, olmaz ya da adıyla ne olduğu. Sonra nedeni ve nasıl yapılacağı.
+- Dolapta olmayan bir şey gerekiyorsa tür, renk ve kalıbıyla söyle; kodlar yalnızca dolaptaki parçalar içindir.
+- Giyimle ilgisi olmayan soruda bunu kısaca söyle. ek satırını gerekmiyorsa yazma.`;
+
   const havaIstegi = yer => `${yer} için bugünün hava durumuna bak. Yalnızca şu JSON nesnesini yaz: {"derece":"8–14","ozet":"parçalı bulutlu, akşam yağmur ihtimali","kaynak":"https://..."} Bulamadıysan {"derece":"","ozet":"","kaynak":""} yaz.`;
 
   /* Claude bu sayfada kapalıysa: herhangi bir sohbete yapıştırılacak metin */
@@ -444,15 +468,22 @@ ${BICIM} Sırası:
   const adAc = (metin, bak) => kis(metin, 500)
     .replace(/\s*\((?:(?:ÜST|UST|KAT|DIŞ|DIS|ALT|TEK|AYK|SAAT|AKS)\d+(?:,\s*)?)+\)/g, '')
     .replace(/(^|[^\p{L}\d])((?:ÜST|UST|KAT|DIŞ|DIS|ALT|TEK|AYK|SAAT|AKS)\d+)(?![\p{L}\d])/gu, (m, a, k) => { const p = bak(kodBul(k)); return p ? a + p.ad : m; });
+  const yerVar = (s, kat, bak) => s.parcalar.filter(x => (x.fikir || bak(x.kod))?.kat === kat).length < SINIR[kat];
+  /* Parçanın yalnızca çizim ve seçim için gereken alanları: fikirlerde, geçmişte ve planlarda saklanır */
+  const OZET = ['kat', 'sekil', 'ad', 'renk', 'hex', 'hex2', 'hex3', 'hex4', 'hexb', 'desen', 'dstil', 'doku', 'yazi', 'kumas', 'kalip', 'mevsim', 'metal', 'r', 'model', 'kasa', 'kasaHex', 'kadran', 'kadranHex', 'kayis', 'kayisHex', 'kordon', 'bezelHex', 'bezelHex2'];
+  const ozet = p => Object.fromEntries(OZET.filter(k => p[k]).map(k => [k, p[k]]));
   const icineGirer = p => p.kat === 'ÜST' || /^(kazak|balikci)$/.test(p.sekil);
   function kombinEkle(s, o, bak) {
     const m = (v, n) => adAc(v, bak).slice(0, n);
     if (o.tip === 'baslik') Object.assign(s, { ad: m(o.ad, 60), stil: m(o.stil, 40), varsayim: m(o.varsayim, 140), r: Math.min(5, Math.max(1, Math.round(+o.r) || 0)), g: Math.min(5, Math.max(1, Math.round(+o.g) || 0)) });
     else if (o.tip === 'parca' || o.tip === 'saat') {
-      const k = kodlariSuz([...s.parcalar.map(p => p.kod), o.kod], bak), kod = k[s.parcalar.length], p = kod && bak(kod);
-      if (p) s.parcalar.push({ kod, nasil: m(o.nasil || o.neden, 160), icinde: o.icinde === true && icineGirer(p) });
+      const kod = kodBul(o.kod), p = kod && !s.parcalar.some(x => x.kod === kod) && bak(kod);
+      if (p && yerVar(s, p.kat, bak)) s.parcalar.push({ kod, nasil: m(o.nasil || o.neden, 160), icinde: o.icinde === true && icineGirer(p) });
       else if (o.tip === 'saat' && !kodBul(o.kod)) s.saatsiz = m(o.neden, 200);
       else if (o.kod) s.dusen = (s.dusen || 0) + 1;
+    } else if (o.tip === 'fikir') {
+      const { tip, nasil, icinde, kod, ...a } = o, p = temizle({ ...a, kod: '', foto: '' });
+      if (p && p.kat !== 'SAAT' && yerVar(s, p.kat, bak)) s.parcalar.push({ kod: 'FİKİR' + (1 + s.parcalar.filter(x => x.fikir).length), fikir: ozet(p), nasil: m(nasil, 160), icinde: icinde === true && icineGirer(p) });
     } else if (o.tip === 'alternatif') { const k = kodlariSuz(o.kodlar, bak); s.alternatif = { ad: m(o.ad, 60), metin: m(o.metin, 260), kodlar: k.length > 1 ? k : [] }; }
     else if (['neden', 'dokunus', 'eksik', 'uyari'].includes(o.tip)) s[o.tip] = m(o.metin, 400);
     return s;
@@ -460,7 +491,7 @@ ${BICIM} Sırası:
   const sirala = l => l.sort((a, b) => SIRA.indexOf(a.kat) - SIRA.indexOf(b.kat));
 
   return { KAT, KATLAR, SEKIL, DESEN, MEVSIM, RESMI, METAL, DURUM, SAAT_DURUM, RENK, STIL, ATLAS, ORTAM, HAVA, PROFIL, TERCIH, ALAN, GUN,
-    kis, kck, kodBul, katBul, renkBul, turBul, temizle, okuyucu, satir, kayit, gunISO, gunOku, sirala, kodlariSuz, adAc, kombinEkle,
-    kombinIstegi, ekleIstegi, haftalikIstegi, valizIstegi, alayimIstegi, eksikIstegi, puanIstegi, havaIstegi, sohbetMetni };
+    kis, kck, kodBul, katBul, renkBul, turBul, temizle, okuyucu, satir, kayit, gunISO, gunOku, sirala, ozet, OZET, eksikBolum, icineGirer, SINIR, SIRA, hexMi, kodlariSuz, adAc, kombinEkle,
+    kombinIstegi, ekleIstegi, haftalikIstegi, valizIstegi, alayimIstegi, eksikIstegi, puanIstegi, sorIstegi, havaIstegi, sohbetMetni };
 })();
 if (typeof module !== 'undefined') module.exports = Bilgi;

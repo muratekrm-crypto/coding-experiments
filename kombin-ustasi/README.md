@@ -2,33 +2,60 @@
 
 Kıyafetlerini ve saatlerini bir kez sayarsın, sonra "kombin yap: şık" demen yeter. İki hâli var:
 
-- **Uygulama:** [uygulama/](uygulama/). claude.ai'de açılan bir sayfa. Dolabını kendisi saklar, kombini çizerek gösterir.
+- **Uygulama:** [uygulama/](uygulama/). claude.ai'de açılan bir sayfa. Sende olanı katalogdan seçersin; dolabını saklar, kombini gerçekçi resimlerle gösterir.
 - **Prompt:** [kombin-promptu.md](kombin-promptu.md). Claude ya da ChatGPT'ye yapıştırılan tek bir Türkçe metin.
 
 ## Uygulama
 
-- Kıyafetler ve saatler yazarak ya da fotoğrafla bir kez eklenir; kişinin hesabında özel olarak saklanır.
-- Stil seçilip "Kombin yap"a basılır. Claude kombini yalnızca o dolaptan kurar, sayfa da mankende gösterir.
-- Haftalık plan, valiz listesi, "Alayım mı?", eksik parçalar ve kombin puanlama vardır.
+- **Fotoğrafsız ekleme:** 73 kıyafet, ayakkabı ve aksesuar türü vardır (kazak, hoodie, sweatshirt, gömlek, kot…). Türünü bul; modelini, rengini, desenini, desen stilini ve kumaşını seç, dolabına as. 264 model, 56 desen stili vardır. İsteyen yazarak, sesle ya da fotoğrafla da ekler.
+- **Saatler:** 59 bilinen model hazırdır; kasa, kadran, bezel ve kayış seçilerek başka saat de kurulur. Akrep ve yelkovan o anki zamanı gösterir.
+- **Kombin:** "Karıştır" dolaptan anında kombin kurar. "Kombin yap" aynı işi Claude'a, seçilen stile ve havaya göre yaptırır. Dolap boşken ya da eksikken örnek kombin ve fikirler çizilir.
+- **Takvim:** ne giydiğin ve ne giyeceğin gün gün durur.
+- **Araçlar:** haftalık plan, valiz listesi, stiliste soru, "Alayım mı?", eksik parçalar, kombin puanlama, kombini resim olarak kaydetme.
 - Kirli, terzide ya da pili bitmiş gibi işaretlenen parçalar kombine girmez. Haftalık plan ve valiz, yıkanıp ütülenebilecekleri hesaba katar.
+- Dolap kişinin kendi hesabında, yalnızca ona açık durur.
 
-Sayfa derleme istemeyen düz HTML, CSS ve JavaScript'tir; claude.ai artifact'i olarak çalışır. Dosyalar:
+Sayfa derleme istemeyen düz HTML, CSS ve JavaScript'tir; claude.ai artifact'i olarak çalışır. `uygulama/` içindekiler:
 
 | Dosya | İşi |
 |---|---|
 | `index.html`, `stil.css` | Sayfa düzeni ve görünüm |
 | `bilgi.js` | Moda bilgisi, Claude'a giden metinler, cevapları okuma ve temizleme |
-| `cizim.js` | Kıyafet, saat ve manken çizimleri |
-| `app.js` | Kayıt, Claude çağrıları, ekranlar |
+| `katalog.js` | Türler, modeller, renkler, desenler, kumaşlar; arama sözcüklerini çözme |
+| `kur.js`, `ornekler.js` | Claude'suz kombin kuran puanlama; boş dolap için örnek kombinler |
+| `temel.js`, `resim.js` | Kayıt, Claude çağrıları, fotoğraf; resimleri ekrana koyma |
+| `kombin.js`, `ekle.js`, `araclar.js`, `app.js` | Ekranlar, araçlar, takvim ve başlangıç |
+| `cizim/` | Resim motoru: giysi, desen, saat ve üst üste giyilmiş kombin |
+| `giysi/` | Işık, siluet ve kumaş katmanları (WebP); `desen/` kumaş kareleri, `saat/` saat parçaları |
+| `kaynaklar.js` | Üç boyutlu modellerin sahipleri ve lisansları |
 
-Kendi artifact'inde yayımlarken beş dosyayı birlikte koy ve şu yetenekleri tanımla:
+Resimler hazır fotoğraf değildir. `giysi/` içindeki katmanlar ışığı ve kıvrımı tutar; renk, desen ve kumaş
+sayfada, seçime göre boyanır.
+
+Kendi artifact'inde yayımlarken klasördeki bütün dosyaları aynı yollarla koy (bir sürümde en çok 512 dosya
+olabiliyor, burada 494 var) ve şu yetenekleri tanımla:
 
 ```json
-{"db": {}, "user": {}, "sample": {"images": true, "webSearch": true}, "assets": {}, "ui": {"claims": "all"}, "dictation": {}, "downloads": true}
+{"db": {}, "user": {}, "sample": {"images": true, "webSearch": true}, "assets": {}, "ui": {"claims": "all"}, "dictation": {}, "downloads": {}}
 ```
 
-claude.ai dışında, örneğin `index.html` doğrudan açılınca yalnızca önizleme olarak çalışır: kayıt sayfa
-kapanınca silinir, Claude kombin kuramaz, parçalar elle seçilir.
+claude.ai dışında yalnızca önizleme olarak çalışır: kayıt sayfa kapanınca silinir, Claude kombin kuramaz,
+kombinleri "Karıştır" kurar. Tarayıcı resimleri okuyabilsin diye dosyayı çift tıklayıp açmak yerine
+klasörü bir sunucudan aç:
+
+```bash
+python3 -m http.server --directory kombin-ustasi/uygulama 8000
+```
+
+### Resimlerin kaynağı
+
+- **Giysiler:** Sketchfab'daki 123 açık lisanslı üç boyutlu modelden (120'si CC BY 4.0, 3'ü CC0) ışıklandırılıp
+  çekildi, sonra değiştirildi. Her modelin adı, sahibi ve bağlantısı `kaynaklar.js` içinde ve uygulamanın
+  Profil sayfasındadır.
+- **Ayakkabı, çanta, takı ve bazı aksesuarlar:** [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html)
+  ürün fotoğrafları, © Amazon.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.tr). Arka planları silindi,
+  yeniden boyanabilir hâle getirildi.
+- Saat parçaları ve desen kareleri bu proje için çizildi. Marka ve model adları yalnızca saati tanıtmak içindir.
 
 ## Promptun kurulumu
 
@@ -80,7 +107,7 @@ Sonrası için birkaç örnek:
 
 ## Bilmen gerekenler
 
-- Fotoğraftan ton ve kumaş yanlış okunabilir. `~` işaretli bilgiler tahmindir, düzeltmen yeter.
+- Fotoğraftan ya da yazıdan eklerken ton ve kumaş yanlış okunabilir. `~` işaretli bilgiler tahmindir, düzeltmen yeter.
 - Gerçek hava durumuna yalnızca internete bakabilen bir sohbette bakabilir.
 - Trend notu Aralık 2026 tarihli; promptta 10. bölümden, uygulamada `bilgi.js` içinden güncellenir.
 - Claude'un yeni proje sürümünde talimat sınırı 16.000 karakter ve prompt buna çok yakın. Ekleme
