@@ -12,7 +12,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
 | Two browser tabs share one autosave: the slip of 1.27 for it has never been seen on screen with a real second tab, nor the one for a storage that doesn't answer | 0.11 |
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
-| Radio: `radio.level(0.2)` while `street.praying` | 1.30 |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | in the briefs of 3.03 and 3.08 |
 | Trousers have no leg bones; standing up and walking are unsolved | 1.10 |
@@ -20,6 +19,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
 | A pack that changes its colours but not its shape is only noticed by `assets-src/light/<scene>.py --check`, not by the game: run it before every milestone | lead |
 | The loop leaves the street through the arch (x −36) and comes back round the bend (x 32): both ends stay open for a car, also in the model of the street | 2.01 |
-| `Signals.engine.spark` now has the points in it, not only the timing: the engine's voice must take it as "late and weak", and pops on lifting off belong to it (`live.pop`) | 1.30, 2.13 |
+| `Signals.engine.spark` now has the points in it, not only the timing: the engine's voice must take it as "late and weak", and pops on lifting off belong to it (`live.pop`) | in the brief of 1.30; still 2.13 |
 | Bearings, pump, weak cap and manifold can't be heard at the wheel (true to life). The drive must not promise that every fault is heard there | 2.13 |
 | A lap takes 114 seconds with the light, not 80. If it feels long in 3D, shorten the straight, never the places | 2.13 |

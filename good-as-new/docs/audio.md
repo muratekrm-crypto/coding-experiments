@@ -104,7 +104,7 @@ const room = new Surroundings(sound, { foley });      // rain, wind, stove, tube
 const street = new Street(sound, room, { seed: dayOfTheGame });   // the same seed is the same day
 room.set({ hour, day, month, celsius, rain, snow, wind, shutter, engine: loudness, rod: listening });
 sound.place(inCar ? 'cabin' : placeOf(eye));  room.tick(dt, eye);  street.tick(dt);     // every frame
-if (street.praying) radio.level(0.2);                 // radios go down
+if (street.praying) radio.turn(0.15);                 // radios go down
 street.startle();                                     // a bonnet fell: sparrows off, dogs on
 ```
 
