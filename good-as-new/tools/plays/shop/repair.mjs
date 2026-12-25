@@ -10,8 +10,8 @@ export const options = { page: 'index.html', query: 'scene=shop', size: '960x540
 
 /** What holds the alternator, and swings it. */
 const NUTS = ['alt_arm', 'alt_pivot'];
-/** Share of its turns that a belt slips: one hears it, and nobody would. */
-const [SQUEALS, QUIET] = [0.02, 0.002];
+/** How loud a belt squeals, 0 to 1: one hears it all over the street, and nobody would. */
+const [SQUEALS, QUIET] = [0.2, 0.01];
 
 export default async (play) => {
   const { gan, state, step, press, release, moveBy, click, key, shot, strip, reload, expect, page, options: { query } } = play;
@@ -65,10 +65,10 @@ export default async (play) => {
   // ---- Somebody comes, and one hears why ----
   let loudest = 0;
   await until('Hayri Bey stands in the bay', (now) => car(now)?.id === 'cream' && car(now).spot === 'bay' && car(now).rpm < 5, 60, 0.1, (now) => {
-    loudest = Math.max(loudest, car(now)?.slips ?? 0);
+    loudest = Math.max(loudest, car(now)?.squeals ?? 0);
   });
   const { tight } = car(await state());
-  expect(loudest > SQUEALS, `his belt slips: ${loudest}`);
+  expect(loudest > SQUEALS, `his belt squeals: ${loudest}`);
   await follow([[1.7, 1.2], [1.7, -1.25], [1.75, -3.1], [0.1, -3.1]]);
   await face(Math.PI, 0.05);
   await uses('bonnet');
@@ -90,7 +90,7 @@ export default async (play) => {
   await step(0.6);
   const set = car(await state()).tight;
   for (const id of NUTS) for (let i = 0; i < 4 && (await turn(id)) < 0.95; i++) await pulls(id, '-0.2');
-  console.log(`the belt slipped by ${loudest.toFixed(3)} at a tension of ${tight.toFixed(2)}; now it has ${set.toFixed(2)}`);
+  console.log(`the belt squealed with ${loudest.toFixed(2)} at a tension of ${tight.toFixed(2)}; now it has ${set.toFixed(2)}`);
   expect(set > 0.85 && set < 1.15, `it is as tight as it should be: ${set}`);
 
   // ---- Closed in the middle of a nut ----
@@ -124,8 +124,8 @@ export default async (play) => {
   await face(Math.PI);
   await shot('6-leaves');
   await until('it is gone', ({ cars }) => cars.every(({ id }) => id !== 'cream'), 40, 0.1, (then) => {
-    loudest = Math.max(loudest, then.cars.find(({ id }) => id === 'cream')?.slips ?? 0);
+    loudest = Math.max(loudest, then.cars.find(({ id }) => id === 'cream')?.squeals ?? 0);
   });
   expect(loudest < QUIET, `and nothing squeals: ${loudest}`);
-  console.log(`it left with a belt that slipped by ${loudest.toFixed(4)} at most`);
+  console.log(`it left with a squeal of ${loudest.toFixed(3)} at most`);
 };

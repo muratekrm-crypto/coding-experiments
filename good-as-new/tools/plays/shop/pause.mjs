@@ -1,7 +1,7 @@
 /**
- * How much has to be there before one can play, and how long the longest frame is while cars come in, the first and one that looks different. What counts is the
- * time the page itself works, not what this computer does besides, and every frame is drawn, because half of
- * what a new car costs is spent when it is seen for the first time.
+ * How much has to be there before one can play, and how long the longest frame is while cars come in: the first
+ * one, and one that looks different. What counts is the time the page itself works, not what this computer does
+ * besides, and every frame is drawn, because half of what a new car costs is spent when it is first seen.
  *   node tools/play.mjs tools/plays/shop/pause.mjs [--query scene=shop&quality=low] [--dist dist]
  */
 import { begin } from './walker.mjs';
@@ -17,10 +17,22 @@ export default async (play) => {
   const { page, state, gan, step, expect } = play;
   const devtools = await page.context().newCDPSession(page);
   await devtools.send('Performance.enable', { timeDomain: 'threadTicks' });
+  // Not `ScriptDuration`: it leaves out whatever a script like this one calls, and that is everything here.
   const worked = async () => {
     const { metrics } = await devtools.send('Performance.getMetrics');
-    return 1000 * metrics.find(({ name }) => name === 'ScriptDuration').value;
+    return 1000 * metrics.find(({ name }) => name === 'TaskDuration').value;
   };
+  const cost = async (what) => {
+    const before = await worked();
+    await what();
+    return (await worked()) - before;
+  };
+  // First of all it is held up on purpose, or nobody knows whether this would notice.
+  const held = await cost(() => page.evaluate(() => {
+    const from = performance.now();
+    while (performance.now() - from < 500) Math.sqrt(from);
+  }));
+  expect(held > 50, `a stop made on purpose is seen: ${held.toFixed(1)} ms`);
   const come = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name, decodedBodySize }) => ({ name, size: decodedBodySize / 1e6 })));
   const all = come.reduce((sum, { size }) => sum + size, 0);
   console.log(`${come.length} files, ${all.toFixed(1)} MB before the title: ${come.sort((a, b) => b.size - a.size).slice(0, 6).map(({ name, size }) => `${name.split('/').at(-1)} ${size.toFixed(1)}`).join(', ')}`);
@@ -31,13 +43,10 @@ export default async (play) => {
   const slow = [];
   const frames = [];
   const watch = async (what, done, seconds) => {
-    let before = await worked();
     for (let t = 0; t < seconds; t += 1 / 12) {
-      await gan('step', 1 / 12, 1);
-      const now = await worked();
-      frames.push(now - before);
-      if (now - before > 25) slow.push({ what, t: Number(t.toFixed(2)), ms: Math.round(now - before) });
-      before = now;
+      const ms = await cost(() => gan('step', 1 / 12, 1));
+      frames.push(ms);
+      if (ms > 25) slow.push({ what, t: Number(t.toFixed(2)), ms: Math.round(ms) });
       if (done(await state())) return;
     }
     throw new Error(`${what}: ${JSON.stringify((await state()).cars)}`);

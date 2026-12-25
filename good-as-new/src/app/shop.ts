@@ -69,7 +69,8 @@ function handle(app: App): Handle {
           bolts: on === null ? {} : Object.fromEntries(Object.entries(state.cars[on.id]!.bolts).map(([id, { turn }]) => [id, turn])),
         },
         cars: cars.all.map(({ id, spot, pose, rolls: { going, nose }, signals, view }) => ({
-          id, spot, pose, nose, rpm: signals.rpm, slips: signals.belt.slip, tight: signals.belt.tension, doors: Object.fromEntries(view.doors.map((door) => [door, view.isOpen(door)])), ...(going !== null && { to: going.to, at: going.at, speed: going.speed, by: going.by, leg: going.leg }),
+          id, spot, pose, nose, rpm: signals.rpm, tight: signals.belt.tension, squeals: signals.noises.find(({ kind }) => kind === 'squeal')?.loud ?? 0,
+          doors: Object.fromEntries(view.doors.map((door) => [door, view.isOpen(door)])), ...(going !== null && { to: going.to, at: going.at, speed: going.speed, by: going.by, leg: going.leg }),
         })),
       };
     },
