@@ -137,7 +137,7 @@
 | 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | doing |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
-| 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
+| 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | doing |
 | 1.20 | 4 | Patching by hand | 1.16 | todo |
 | 1.21 | 3 | Twelve noises and the rod | 0.06 | done |
 | 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | done |
