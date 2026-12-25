@@ -1316,7 +1316,7 @@ export const fikret: Stock = {
       'Have you got change? No? Never mind.',
       "(He counts it into your hand, note by note.) … {price}. #best",
       "Take it, quickly, before I look at it. #joke",
-      "That's my whole morning, that.",
+      "That's my whole morning, I've added it up.",
       "Here. One of them's wet, that was a fisherman. #passenger",
     ] },
     { if: { less: true }, say: [

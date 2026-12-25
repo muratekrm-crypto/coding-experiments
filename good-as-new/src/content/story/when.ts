@@ -107,6 +107,7 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'fikret.crowded': inHere,
   'fikret.chain': car,
   'fikret.mirror': own,
+  'fikret.whispers': own,
   'fikret.pats': own,
   'fikret.pocket': own,
   'fikret.boot': own,
