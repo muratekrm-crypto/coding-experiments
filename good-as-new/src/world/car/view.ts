@@ -69,7 +69,7 @@ const AJAR = 0.03;
 const INSIDE: ReadonlySet<string> = new Set(['tappet', 'valve', 'thermostat', 'rotor', 'points', 'air_filter']);
 /** Triangles a car may have in the picture. Whoever leans over its engine sees hardly anything else, so then it may have a good deal more. */
 const MOST: Readonly<Record<QualityName, { readonly around: number; readonly over: number }>> = {
-  low: { around: 55_000, over: 120_000 }, medium: { around: 90_000, over: 160_000 }, high: { around: 140_000, over: 200_000 },
+  low: { around: 55_000, over: 95_000 }, medium: { around: 90_000, over: 160_000 }, high: { around: 140_000, over: 200_000 },
 };
 /** Metres from the engine to the eye of whoever leans over it, and of whoever only stands there. */
 const LEANS = { over: 1.3, around: 2.2 };
