@@ -1,0 +1,49 @@
+# A whole visit, with your own hands
+
+`src/world/scenes/shop/visit/`. The rules (`src/sim/job`) know what a visit is, the cast (`docs/cast.md`) plays the people, the papers (`docs/ui.md`) lie before you. Here is what a click means, which one paper lies there, and what comes after it. Nothing in here decides anything: it hands a `Command` to the game and waits for what the game says.
+
+## What you do, and what comes of it
+
+| You | Then |
+|---|---|
+| click on somebody, or lean towards them | three questions (`ui.ask`). Walk away and they put them away |
+| take the pad off its nail, or `C` | the job card (`ui.verdict`). A finger over the car now says what a part is called, a click means it. Nothing says whether you are warm |
+| tear it off | that is said. If they have to think about it they take your hand, and the numbers lie there once they have said theirs (`shakes`) |
+| agree on a new part | it lies in its box on the cloth (`brings`), and is paid for when it goes in |
+| click on what hangs on the nail | what was agreed (`ui.bill`) |
+| slap the roof twice | the engine is started, both of you listen, then there are six things to say (`ui.say`) |
+| go to the tin | what is in it (`ui.tin`) |
+| pull the chain right down, with nobody expected any more | the evening, and the calendar: one leaf by hand, the others go by themselves |
+| nothing | after two minutes the clock goes on without you, so an evening always comes (`hours.ts`) |
+
+## What holds everywhere
+
+- **One paper at a time**, and none opens by itself unless somebody holds it out to you: a hand, a wish for the old part.
+- **You see who you talk to.** One straightens up and looks at them (`glance.ts`); if the car hides them down to the chin they come over first; the paper lies on the other side.
+- **Nobody answers a number that hasn't been said yet.** A paper that somebody holds out waits until they have got round to it, twelve seconds at most.
+- **What was said is said, what was only held is held again.** `keep` writes down which paper lies there and what was pointed at, ticked and priced on it. `stand` lays it there again.
+
+## The files
+
+| | |
+|---|---|
+| `visiting.ts` | which paper lies there, and what an answer to it does |
+| `talk.ts` | what one may say just now, and the command for it. No picture, no paper: bots play through it |
+| `papers.ts` | what stands on a paper, out of the state of the game |
+| `pointing.ts` | what a finger is on: the first of all the pieces of a car on the way from the eye, seen or not by the light |
+| `glance.ts`, `hours.ts`, `evening.ts` | where you look, what the clock does when you do nothing, and how a day ends |
+| `src/app/shop-papers.ts` | the last line, and back to the title |
+
+## Whoever builds the real thing
+
+Three places are held by a slip of paper or by nothing much. Take the place of one, and nothing else changes: `visit.shakes(job)`, the handshake; `visit.brings(slot, grade)`, somebody brings a box; `visit.heard({ spoken, answers })`, somebody has said something and waits for a nod.
+
+## Trying it
+
+```
+RENDER_FIRST=1 node tools/play.mjs tools/plays/shop/visit.mjs             a whole first day with a mouse, and the Monday after it
+CHAPTERS=<folder> FROM=hayri UNTIL=fikret node tools/play.mjs …           one chapter, from where the one before has ended
+npm test -- tests/visit                                                   no picture
+```
+
+In `tests/visit`: `bots` play three ways of living through `talk.ts` and end with the same money as without it; `papers` closes the page in the middle of every paper; `pointing` puts a finger on every part a car shows; `roof` has you talk to somebody from everywhere to everywhere; `idle` does nothing at all, and still gets to the last line.

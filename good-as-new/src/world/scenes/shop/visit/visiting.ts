@@ -20,7 +20,7 @@ import type { Shop } from '../../shop.ts';
 import type { Part } from '../parts.ts';
 import { Evening } from './evening.ts';
 import type { KeptEvening } from './evening.ts';
-import { actionsFor, costOf, goodbyesFor, headOf, linesOf, nameOf, questionsFor } from './papers.ts';
+import { actionsFor, costOf, goodbyesFor, headOf, linesOf, nameOf, priceOf, questionsFor } from './papers.ts';
 import type { Papers } from './papers.ts';
 import { Glance } from './glance.ts';
 import { Hours } from './hours.ts';
@@ -268,7 +268,7 @@ export class Visiting implements Part {
     const { slots } = cars[game.state.cars[visit.car]!.model]!;
     const usual = (action: Action, grade: Grade): number => fairPrice(prices!, kept.slot == null ? null : slots[kept.slot]!.kind, action, grade);
     const card = this.#papers.verdict<Action>({ job: headOf(game, visit), actions: actionsFor(visit), usual, lines: visit.stage === 'work' ? linesOf(game, visit) : [], side: this.#side(visit.who) });
-    const part = (slot: SlotId): void => card.part(nameOf(game, visit, slot), costOf(game, visit, slot));
+    const part = (slot: SlotId): void => card.part(nameOf(game, visit, slot), priceOf(game, visit, slot));
     let holds = false;
     const hold = (on: boolean): void => card.hold(holds = on);
     this.#lays({ kept, close: card.close, points: () => !holds, part, hold, filled: () => card.filled }, card.done, (said) => {

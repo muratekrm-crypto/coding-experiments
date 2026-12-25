@@ -26,6 +26,9 @@ export const nameOf = (game: Game, visit: Visit, slot: SlotId): string => slotOf
 /** What one costs you, by how new it is. */
 export const costOf = (game: Game, visit: Visit, slot: SlotId): Cost => game.content.prices!.kinds[slotOf(game, visit, slot).kind]!.part;
 
+/** The same for a card. Null: what never comes off nobody can sell you either. */
+export const priceOf = (game: Game, visit: Visit, slot: SlotId): Cost | null => (slotOf(game, visit, slot).fixed === true ? null : costOf(game, visit, slot));
+
 export function headOf({ content, state }: Game, { id, who, car, opened }: Visit): JobHead {
   const { plate, colour, model } = content.town!.cars[car] ?? state.cars[car]!;
   return {

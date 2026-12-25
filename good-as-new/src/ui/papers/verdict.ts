@@ -124,7 +124,8 @@ export function verdict<Id extends string>(desk: Desk, { job, actions, usual, li
   let written = '';
   const price = new PriceTag(desk, whole.text, () => tell());
 
-  const ready = () => chosen !== null && (!chosen.part || part !== null);
+  /** Nobody promises a new one of what nobody sells. */
+  const ready = () => chosen !== null && (!chosen.part || (part !== null && (chosen.buys !== true || cost !== null)));
   const tell = () => {
     const claim = chosen !== null && !chosen.part ? '—' : part ?? '';
     if (claim !== written) {
