@@ -4,7 +4,6 @@
  * smells like, and nobody else knows its name: signs come from the machine running with these parts.
  */
 import type { BoltId, CarState, Cause, Grime, PartState, RegionId, SlotId, ThingId, Who } from '../sim/car/types.ts';
-import { line, mix } from '../sim/num.ts';
 import type { Rng } from '../sim/rng.ts';
 
 function part(car: CarState, slot: SlotId): PartState {
@@ -23,6 +22,11 @@ function soil(car: CarState, region: RegionId, what: keyof Grime, much: number):
   const at = car.grime[region];
   if (at === undefined) throw new Error(`${car.model} has no region ${region}`);
   at[what] = Math.max(at[what], much);
+}
+
+/** A number that goes with the weather: one at so many degrees, another at so many, a straight line between and flat outside. */
+function byWeather({ heat: { ambient } }: CarState, [cold, least]: readonly [number, number], [warm, most]: readonly [number, number]): number {
+  return least + (most - least) * Math.min(1, Math.max(0, (ambient - cold) / (warm - cold)));
 }
 
 /** Puts something down somewhere, a hand's breadth this way or that. */
@@ -102,15 +106,13 @@ export const causes: Record<string, Cause> = {
   },
 
   /**
-   * A crack along the bend of the bottom hose, no longer than a fingernail. It has dripped for so long that there is
-   * just enough water left for the way to work. Cold rubber is stiff, and the same crack stands open wider in it.
+   * A crack along the bend of the bottom hose, no longer than a fingernail, and it drips. Cold rubber is stiff, and
+   * the same crack stands open wider in it.
    */
   hose_begun(car, roll) {
     const hose = part(car, 'hose_bottom');
-    hose.damage = Math.max(hose.damage, mix(0.126, 0.186, line(car.heat.ambient, 30, -5)) + 0.0015 * roll.wobble());
+    hose.damage = Math.max(hose.damage, byWeather(car, [19.5, 0.18], [25, 0.13]) + 0.0008 * roll.wobble());
     hose.wear = Math.max(hose.wear, roll.range(0.55, 0.65));
-    const { coolant } = car.fluids;
-    coolant.level = Math.min(coolant.level, mix(0.57, 0.58, line(car.heat.ambient, 22, 30)) + 0.004 * roll.wobble());
     soil(car, 'hose_bottom', 'wet', roll.range(0.4, 0.55));
     soil(car, 'hose_bottom', 'crust', roll.range(0.2, 0.3));
   },

@@ -94,8 +94,8 @@ export const whole: Plan = {
   ...common,
   tin: 120,
   sky,
-  // On any day of the first three weeks but the first two, when there is nobody to spare for a wedding.
-  once: [{ visit: { id: 'the bride', ...bride }, days: [3, 15] }],
+  // On any day of the first three weeks, once the heat is over: at thirty degrees her car would steam on the way to you already.
+  once: [{ visit: { id: 'the bride', ...bride }, days: [5, 15] }],
   days: days(RENT, [
     {
       monday: 1,

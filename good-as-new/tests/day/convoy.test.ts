@@ -50,7 +50,7 @@ const WAYS: Record<string, { how: 'runs' | 'steams'; patch: 'holds' | null; does
   'the lid off, and water': { how: 'runs', patch: null, does: ({ own }) => fill(at(own, CAR), 'coolant') },
 };
 
-for (const [degrees, rain] of [[14, 1], [24, 0], [0, 0]] as const) for (const [name, { how, patch, does }] of Object.entries(WAYS)) {
+for (const [degrees, rain] of [[14, 1], [25, 0], [0, 0]] as const) for (const [name, { how, patch, does }] of Object.entries(WAYS)) {
   test(`at ${degrees} degrees, ${rain > 0 ? 'in the rain' : 'dry'}, ${name}: it ${how}`, () => {
     const hands = afternoon(degrees, rain);
     // On the way to you there was nothing the matter but the noise.
@@ -118,7 +118,7 @@ test('in the big game she comes on one day of the first three weeks, and not on 
     }
     const [first, second = first, ...more] = came;
     days.add(first!);
-    assert.ok(first! >= 3 && second! <= 15 && more.length === 0, `seed ${seed}: ${came}`);
+    assert.ok(first! >= 5 && second! <= 15 && more.length === 0, `seed ${seed}: ${came}`);
   }
   assert.ok(days.size >= 5, [...days].join(' '));
 });
