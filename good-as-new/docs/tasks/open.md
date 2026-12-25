@@ -48,8 +48,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The same critic: the street is blank beige boxes | 1.14 |
 | The same critic: the forearm bends oddly at the lower bolt | the lead, when 1.16 has been through the grips |
 | The tiles of the old corner stood up to 9 mm clear of the plaster, and the sky shone through as a thin bright line, also in the paint of the car. `bead()` in `src/world/corner/set.ts` closes it. Look for the same in the new building, with a white sky behind it | 1.13 |
-| At noon the light by the door burns out a chin, a glass of tea, a white notebook | 1.13 |
-| All three people of 1.11 hardly touch the floor: no shade of contact under their shoes | 1.13 |
 | Taking hold of small bolts, one uses the whole hand; two fingers would do | 1.16 |
 | Things go back to the front panel on their own, without a hand | 1.16 |
 | The chalk street behind the shutter (`src/ui/screens/farewell.ts`, `src/world/scenes/onebolt/leaving.ts`) was made for one bolt. It can stay as the way out for every car whose noise can be heard from the street | 1.30, 1.31 |
@@ -86,6 +84,3 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Some scenes of the director never came up in a hundred games of the bots | 1.30 looks which, and whether that is a pity |
 | Thirty strangers have a wonderful line in `town.ts` (a magician on his way to a birthday, a goalkeeper of the second division, nine pigeons) and sentences anybody could say. Each needs one thing only theirs, seen and heard, before the first week is played: what they've brought, one habit, one answer | 2.22 a |
 | "Hayri never came back, and I missed him" (whoever had sold him a belt he didn't get). People one has wronged should be seen again, if only through the gate | 1.30, 2.22 |
-| The first pictures of the whole shop with a car in it (1.30b, 25 December). In the evening the tubes glow at the ceiling and light nothing: the car right under them stands in the dark, and so do floor and trolley. A tube over the bay is what one works by after four o'clock | 1.13 |
-| The same pictures at night: the dark bay is one surface of blue black without a shape in it. One should still make out a pillar, a covered car and tyres, from the small windows, the neon cross across the street and the gap under the door; the hand lamp does the rest | 1.13 |
-| The same pictures: "KAPALIYIZ" (closed) hangs inside beside the open door all day. It has a second side; whoever opens turns it round | 1.30, 1.32 |
