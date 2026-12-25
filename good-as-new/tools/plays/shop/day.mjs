@@ -1,7 +1,7 @@
 /**
  * The first morning with keys and mouse: the shutter goes up on its chain, a car comes in by itself, is let
- * go with two slaps on the roof and backs out again. In between the page is closed twice, once while the
- * car is still rolling and once while it stands there.
+ * go with two slaps on the roof and backs out again. In between somebody looks under its bonnet, and the page is
+ * closed three times: while the car is still rolling, while it stands there, and with its bonnet up.
  *   node tools/play.mjs tools/plays/shop/day.mjs [--query scene=shop&quality=low&strips=1] [--dist dist]
  */
 import { begin, legs } from './walker.mjs';
@@ -74,15 +74,26 @@ export default async (play) => {
   now = await state();
   expect(car(now)?.spot === 'bay' && now.day === 1 && now.shutter > 0.9, `everything is where it was: ${JSON.stringify(now)}`);
 
+  // ---- Its bonnet goes up, and one sees what is under it ----
+  await follow([[1.6, 1.2], [1.6, -1.25]]);
+  await face(Math.PI / 2, -0.3);
+  await click('bonnet');
+  await until('the bonnet is on its stay', (one) => car(one).doors.bonnet === 1, 6);
+  await shot('8-bonnet');
+  await again();
+  expect(car(await state()).doors.bonnet === 1, 'it is still up');
+  await click('bonnet');
+  await until('the bonnet is shut', (one) => car(one).doors.bonnet === 0, 6);
+
   // ---- And off again ----
   await follow([[1.75, 1.2]]);
   await face(Math.PI / 2, 0.1);
   await click('roof');
   await until('it backs out', (one) => car(one)?.to === 'gone', 6);
-  if (strips) await strip('8-out', 12, 0.6);
+  if (strips) await strip('9-out', 12, 0.6);
   else {
     await step(6);
-    await shot('8-out');
+    await shot('9-out');
   }
   await until('it is gone', ({ cars }) => cars.every(({ id }) => id !== 'cream'), 40);
 };

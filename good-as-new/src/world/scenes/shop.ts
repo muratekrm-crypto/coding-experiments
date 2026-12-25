@@ -269,10 +269,7 @@ export class Shop implements Scene {
 
   /** Where something is that a script may point at. */
   point(name: string): Vector3 | null {
-    const thing = this.things.get(name);
-    if (thing !== undefined) return thing.box.getCenter(new Vector3());
-    if (name in MARKS) return new Vector3(...MARKS[name as MarkId].at);
-    return null;
+    return this.things.middle(name) ?? (name in MARKS ? new Vector3(...MARKS[name as MarkId].at) : null);
   }
 
   // ---- Beginnings and saves

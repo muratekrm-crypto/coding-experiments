@@ -63,8 +63,8 @@ function handle(app: App): Handle {
         callers: state.days.callers.map(({ id, who, car, stage }) => ({ id, who, car, stage })),
         jobs: state.jobs.map(({ id, car, stage }) => ({ id, car, stage })),
         shutter: room.open, goal: chain.goal, gap: room.shutter.gap, above: ground.above, feet, things: things.names,
-        cars: cars.all.map(({ id, spot, pose, rolls: { going, nose }, signals }) => ({
-          id, spot, pose, nose, rpm: signals.rpm, ...(going !== null && { to: going.to, at: going.at, speed: going.speed, by: going.by, leg: going.leg }),
+        cars: cars.all.map(({ id, spot, pose, rolls: { going, nose }, signals, view }) => ({
+          id, spot, pose, nose, rpm: signals.rpm, doors: Object.fromEntries(view.doors.map((door) => [door, view.isOpen(door)])), ...(going !== null && { to: going.to, at: going.at, speed: going.speed, by: going.by, leg: going.leg }),
         })),
       };
     },

@@ -10,7 +10,7 @@ The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound a
 | `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `arrive`, `leave`, `put`; `load(who, …)` for somebody who gets in. What a car looks like is made in one place only, ahead of time (`views.ts`). Whose turn it is in the yard decides `traffic.ts`. |
 | `shop.day` | Whoever comes and goes. With `greets = false` nobody is greeted any more just by standing in the bay; `give(car)` hands one back, as two slaps on its roof do (`farewell.ts`). |
 | `shop.room`, `shop.ground` | The building, its lamps and its doors; where one can walk. `ground.gate(name, …)` puts something in the way, or takes it out. |
-| `shop.things` | What a click does something with: `things.add({ name, box, use })`. |
+| `shop.things` | What a click does something with: `things.add({ name, box, use })`, with `on` if it hangs on something that moves. What opens on the car in the bay is there by itself (`openings.ts`): `bonnet`, `boot`, `door_fl` and so on. |
 | `shop.air`, `shop.street`, `shop.foley` | What the room, the street and hands sound like. |
 | `shop.hour`, `shop.weather`, `shop.light` | What time it is to look at, what falls from the sky, and the light that comes of both. |
 
