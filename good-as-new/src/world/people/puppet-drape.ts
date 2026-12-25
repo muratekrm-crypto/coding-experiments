@@ -270,13 +270,13 @@ export class Drape {
         p.add(v1);
         p.y -= GRAVITY * dt * dt;
         // Petticoats: it wants to stand as it was sewn, and less so the further down it is.
-        p.lerp(this.#sewn(c, r, toRoom), starch[r - 1] ?? 0);
+        p.lerp(this.#sewn(c, r, toRoom), (starch[r - 1] ?? 0) * (1 - 0.9 * this.#bunched(c, r)));
       }
     }
     for (let i = 0; i < ROUNDS; i++) {
       for (let c = 0; c < columns; c++) {
         for (let r = 1; r <= rows; r++) this.#apart(c, r - 1, c, r, r === 1 ? 0 : 0.5, 0.35);
-        if (c + 1 < columns || round) for (let r = 1; r <= rows; r++) this.#apart(c, r, (c + 1) % columns, r, 0.5, 0.10);
+        if (c + 1 < columns || round) for (let r = 1; r <= rows; r++) this.#apart(c, r, (c + 1) % columns, r, 0.5, 0.10 * (1 - Math.max(this.#bunched(c, r), this.#bunched((c + 1) % columns, r))));
       }
       this.#pinned();
       for (const [c, column] of this.#p.entries()) {
@@ -301,6 +301,20 @@ export class Drape {
     b.addScaledVector(v1, -off * (1 - first));
   }
 
+  /** 0 to 1: how much of a knot is in a fist or hangs below one. Starch is of no use there, and folds lie on each other. */
+  #bunched(c: number, r: number): number {
+    const { columns, rows } = this.#props;
+    let most = 0;
+    if (r < rows - 2) return 0;
+    for (const side of SIDES) {
+      const { share, column } = this.#hands[side];
+      if (share <= 0) continue;
+      const off = Math.abs(c - column);
+      most = Math.max(most, share * clamp(1.5 - Math.min(off, columns - off) * 0.5, 0, 1));
+    }
+    return most;
+  }
+
   /** What hands have taken hold of: a fold, with a knot on either side drawn into it. */
   #pinned(): void {
     const { columns, rows } = this.#props;
@@ -314,8 +328,15 @@ export class Drape {
         const long = (this.#rest[column]?.[row] as Vector3).distanceTo(this.#rest[(column + beside + columns) % columns]?.[row] as Vector3);
         v1.copy(p).sub(at);
         // The fold is bigger than a fist, so its neighbours come up too.
-        const most = long * (1 - 0.62 * share);
+        const most = long * (1 - 0.72 * share);
         if (v1.length() > most) p.copy(at).addScaledVector(v1.normalize(), most);
+        // And what is below a fist hangs from it in one bunch.
+        for (let r = row + 1; r <= rows; r++) {
+          const [q, middle] = [this.#p[(column + beside + columns) % columns]?.[r] as Vector3, this.#p[column]?.[r] as Vector3];
+          const wide = long * (0.42 + 0.2 * (r - row));
+          v1.copy(q).sub(middle).setY(0);
+          if (v1.length() > wide) q.addScaledVector(v1.normalize(), (wide - Math.hypot(q.x - middle.x, q.z - middle.z)) * 0.5 * share);
+        }
       }
     }
   }

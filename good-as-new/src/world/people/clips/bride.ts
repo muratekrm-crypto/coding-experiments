@@ -222,7 +222,8 @@ const laughs: Clip = clip(ALL, function* (a, { how }) {
 
 /**
  * She has shaken your hand. The arm is still out there when she notices it, and it comes back slowly, as if it were
- * somebody else's. Over, back again. She tries it with a thumb, once. Then she shuts the hand and keeps it.
+ * somebody else's. She holds it up beside her, clear of ribbon and money, and whoever stands before her sees its back:
+ * that is where four fingers are. Over, back again. She tries it with a thumb, once. Then she keeps it.
  */
 const looks_at_glove: Clip = clip(ALL, function* (a, { side = 'r', how }) {
   const spare = other(side);
@@ -231,17 +232,21 @@ const looks_at_glove: Clip = clip(ALL, function* (a, { side = 'r', how }) {
   yield 5;
   a.look(`hand ${side}`);
   yield 4;
-  const near = (palm: readonly [number, number, number]): Spot => ({ from: 'chest', at: [5, -1, 25], fingers: [-0.3, 0.9, 0.25], palm, elbow: [0.7, -1, -0.1], grip: 'open' });
-  a.hand(side, near([-0.15, 0.1, 1]), { over: 8 });
+  const near = (palm: readonly [number, number, number]): Spot => ({ from: 'chest', at: [15, 3, 24], fingers: [-0.2, 0.95, 0.15], palm, elbow: [0.8, -1, -0.1], grip: 'open' });
+  const [back, front] = [near([-0.45, 0.05, -1]), near([-0.2, 0.1, 1])];
+  a.hand(side, back, { over: 8 });
   a.bend({ neck: [-4, 0, 0], head: [-8, 0, 5], chest: [-2, 0, 0] }, { over: 8 });
   a.mien(black ? { brows: [0.8, 0.95], lids: [0.35, 0.35] } : { brows: [0.6, 0.7] }, { over: 5 });
   a.mouth('small');
   yield 14;
-  a.hand(side, near([0.1, 0.15, -1]), { over: 7 });
-  yield 11;
+  a.hand(side, front, { over: 7 });
+  yield 9;
+  a.hand(side, back, { over: 7 });
+  yield 6;
   if (black) {
     a.mouth('half');
-    a.hand(spare, { from: 'chest', at: [-3.4, 1, 24], fingers: [-0.9, 0.3, 0.3], palm: [-0.2, 0, 1], elbow: [0.9, -0.8, 0], grip: 'thumb' }, { over: 6 });
+    // From below, at the palm: it lies between her and the print, and nothing lies between that and the street.
+    a.hand(spare, { from: 'chest', at: [-9, -3, 19], fingers: [-0.8, 0.55, 0.2], palm: [-0.3, 0.2, 1], elbow: [0.9, -0.8, 0], grip: 'thumb' }, { over: 6 });
     yield 7;
     for (let i = 0; i < 3; i++) {
       a.nudge(spare, [0, 2.4, 0, 0, 0, 0], { over: 1.5 });
@@ -252,11 +257,10 @@ const looks_at_glove: Clip = clip(ALL, function* (a, { side = 'r', how }) {
     a.nudge(spare, [0, 0, 0, 0, 0, 0], { over: 2 });
     // It stays. All five fingers of it.
     a.hand(spare, null, { over: 8 });
-    a.hand(side, near([-0.15, 0.1, 1]), { over: 6 });
     a.mien({ brows: [0.4, 0.4], lids: [0, 0] }, { over: 6 });
     yield 9;
     a.grip(side, 'hold', { over: 7 });
-    a.hand(side, { from: 'chest', at: [-2.5, -5, 6], fingers: [-0.8, 0.55, 0], palm: [0, 0, -1], elbow: [0.9, -0.9, 0.2], grip: 'fist' }, { over: 9, at: 4 });
+    a.hand(side, { from: 'chest', at: [1, -2, 7], fingers: [-0.8, 0.6, 0], palm: [0, 0, -1], elbow: [0.9, -0.9, 0.2], grip: 'hold' }, { over: 9, at: 4 });
     a.look('you');
     a.mouth('smile');
     a.mien({ cheeks: [0.7, 0.8], under: [0.5, 0.5], knit: [-0.6, -0.6] }, { over: 8 });
