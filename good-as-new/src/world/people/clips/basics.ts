@@ -68,10 +68,10 @@ const SIGHTS: Readonly<Record<string, readonly string[]>> = {
 };
 const ANYWHERE = ['car.bonnet', 'floor', 'left', 'right', 'street', 'you', 'ahead'] as const;
 
-/** A hand on the wheel of the car he sits in. Beside his left elbow there is a door. */
+/** A hand on the wheel of the car he sits in, wherever that is by now. Beside his left elbow there is a door. */
 export const at_wheel = (a: Actor, side: 'r' | 'l') => {
-  const out = flat(a.puppet.moves.yaw, to(side) * 0.17, 0).setY(0.05);
-  return { on: a.where('car.wheel').add(out), fingers: [-0.35, 0.65, 0.7], palm: [-0.8, -0.3, 0.5], elbow: [side === 'l' ? 0.3 : 0.8, -1, -0.1], grip: 'hold' } as const;
+  const on = (): Vector3 => a.where('car.wheel').add(flat(a.puppet.moves.yaw, to(side) * 0.17, 0).setY(0.05));
+  return { on, fingers: [-0.35, 0.65, 0.7], palm: [-0.8, -0.3, 0.5], elbow: [side === 'l' ? 0.3 : 0.8, -1, -0.1], grip: 'hold' } as const;
 };
 
 /** What somebody has with him is held as one holds it while one goes or stands about with it. */

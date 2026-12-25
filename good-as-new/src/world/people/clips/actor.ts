@@ -568,6 +568,8 @@ export class Actor {
           yield* this.#asks(met, place, tries);
           if (met.who !== 'you') past = PASSES;
         }
+        // That one has set out just now, perhaps round him: two who set out in the same moment choose the same side.
+        if (met.stands && ways.walking(stage).some(({ who }) => who === met.who)) yield* this.#until_past(met, () => false, 30);
         stage.yields(1);
         if (this.on && goes(true).distanceTo(moves.root) < 0.2) yield* this.hold(this.between(10, 24));
       } else if (wall !== null) {
@@ -748,14 +750,16 @@ export class Actor {
     yield* this.#until_past(met, () => met.at().distanceTo(root) > 2, 60);
   }
 
-  /** Until the other one is by, or has stood there for a second and doesn't want to go anywhere. */
+  /** Until the other one is by and goes away again, or has stood there for a second and doesn't want to go anywhere. */
   *#until_past(met: Met, is: () => boolean, most: number): Script {
-    let [last, stands] = [met.at(), 0];
+    const { root } = this.puppet.moves;
+    let [last, stands, least] = [met.at(), 0, Infinity];
     yield* this.until(() => {
       const now = met.at();
       stands = apart(now, last) < 0.02 ? stands + 1 : 0;
       last = now;
-      return stands > 12 || is();
+      least = Math.min(least, apart(now, root));
+      return stands > 12 || apart(now, root) > least + 0.4 || is();
     }, most);
   }
 

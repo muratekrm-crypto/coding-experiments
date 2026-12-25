@@ -385,6 +385,7 @@ export class Performer {
     const looks = looksAt(now.eyes, dt, { about, own: SIDES.includes(person.things.where('hat') as never) ? 'hat' : null, speaker, stirs, speaks: now.says !== null && !now.says.done, looks: eyesOf(this.who), luck: this.#luck });
     person.look(looks === null ? null : aim(looks));
     person.pass(dt);
+    if (now.rides) person.puppet.carried();
   }
 
   #stuck(dt: number): boolean {
