@@ -987,6 +987,15 @@ export const hayri: Stock = {
     "Good. That wasn't so bad.",
     { if: { done: false }, say: ["Good. When do you think it'll be ready?", 'Agreed. Shall I leave you the key?', 'Good. What do I do now, do I wait?'] },
   ],
+  // That it doesn't end like that.
+  'shake.back': [
+    { seen: 'You have let go. His hand comes after yours, stops halfway, and then comes all the way.', mood: 'quiet', say: [
+      'Oh. Did I say something wrong? | {theirs}, then. #beats',
+      "I'd thought we were nearly there. {theirs}?",
+      'Please. {theirs}. I had only just got used to it. #undercut',
+      '{theirs}. | I should have said that before. #beats',
+    ] },
+  ],
   'shake.leaves': [
     { mood: 'sad', say: [
       "I think I'd better go. Thank you for looking at it.",

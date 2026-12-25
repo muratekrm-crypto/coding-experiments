@@ -109,6 +109,13 @@ export class Visits {
 
   // -- Talking ---------------------------------------------------------------------------------
 
+  /** Nobody comes back from there because you wave. */
+  private married(): string | null {
+    const { job, game: { state: { people, clock, days } } } = this.bench;
+    if (job === null || people[job.who]?.feast !== clock.day || days.callers.find((one) => one.job === job.id)?.stays !== true) return null;
+    return this.say('town hall', `${this.name} is at the town hall by now, on foot.`, 'You wave across the street. Nobody there is getting married.');
+  }
+
   private absent(): string | null {
     if (this.bench.job === null) return this.say('nobody', 'There is nobody here to talk to.', 'You say it to an empty street.', 'Nobody answers. Nobody is here.');
     return this.here ? null : this.say('not here', `${this.name} isn't here. You have the key, that is all.`, `${this.name} has gone out.`);
@@ -157,6 +164,8 @@ export class Visits {
     const { job } = this.bench;
     if (job === null) return this.absent()!;
     if (this.here) return `${this.name} is right here.`;
+    const married = this.married();
+    if (married !== null) return married;
     this.bench.send({ type: 'job.near', job: job.id, who: job.who, here: true });
     return this.say('comes back', `You wave across the street. ${this.name} comes.`, `${this.name} comes back, and looks into the engine.`);
   }
@@ -194,6 +203,8 @@ export class Visits {
   price(slot: SlotId | null, action: Action, price: number, grade: Grade): string {
     const { bench } = this;
     const { id, claim } = bench.job!;
+    const married = this.married();
+    if (married !== null) return married;
     const again = claim !== null && claim.slot === slot && claim.action === action && bench.job!.stage === 'haggle';
     const back = this.here ? '' : `${this.back()}\n`;
     bench.send({ type: 'job.claim', job: id, slot, action, price: Math.round(price), ...(action === 'replace' ? { grade } : {}) });
@@ -270,6 +281,8 @@ export class Visits {
     const { bench } = this;
     const { job } = bench;
     if (job === null) return this.absent()!;
+    const married = this.married();
+    if (married !== null) return married;
     const sentence = this.even ? 'free' : said;
     if (job.stage === 'haggle') return 'You still have each other by the hand.';
     if (job.stage === 'talk' && sentence !== 'free') return `You haven't said yet what it is and what it costs. ${this.name} would like to know that first. (For nothing you can give it back at any time.)`;

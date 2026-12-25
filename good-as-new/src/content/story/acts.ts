@@ -361,6 +361,7 @@ const FIKRET = {
   'fikret.chain': act('chain', 7, '{who} bends down to a wing mirror, and lays the gold chain outside his shirt. Then inside. Then outside.', 'funny'),
   'fikret.tyre': act('tyre', 4, ['{who} kicks a front tyre, and looks round to see whether that told you anything.'], 'funny'),
   'fikret.mirror': act('wipes', 8, ['{who} breathes on the wing mirror, wipes it with his sleeve, and says something to the car. It is not for you.', "{who}'s lips are moving, close to the car. When you look he scratches his chin."]),
+  'fikret.whispers': act('leans', 5, "{who}'s mouth is close to the wing mirror."),
   'fikret.pats': act('pats', 4, '{who} pats the roof twice, quickly, while nobody is looking.'),
   'fikret.pocket': act('fiddles', 13, 'From the door pocket of his car {who} takes what people have left behind: a comb, one glove, a small red shoe. The shoe he puts back.'),
   'fikret.rank': act('greets', 9, ['{who} stands in the gate. Somebody hoots, and he raises a hand without turning round.', '{who} looks up the street, to where the rank is, and counts something on his fingers.']),
@@ -492,7 +493,7 @@ const FEAST = {
   'bride.looks at it': act('straightens', 5, '{who} puts her head on one side, and looks at how it sits on you.'),
   'bride.four': act('compares', 5, '{who} looks at the clock over the bench, at you, and at the clock.'),
   'bride.folds in': act('dress', 9, '{who} gets in behind the wheel, and pulls the dress in after her, metre by metre. The last bit is handed to her from the back seat.', 'funny'),
-  'bride.leaves the car': act('dress', 7, '{who} picks up the dress, looks once at the car, and goes, on foot, in those shoes.', 'leaves'),
+  'bride.leaves key': act('dress', 7, '{who} picks up the dress, looks once at the car, and goes, on foot, in those shoes.', 'leaves'),
   'father.goes along': act('goes', 6, "{who} gets out of the back, shuts the door as one shuts it on somebody asleep, and goes after her.", 'leaves'),
   'bride.off': act('sits', 7, '{who} drives off. A bit of white has stayed outside, in the door, and waves to you as far as the corner.', 'leaves'),
   'father.off': act('sits', 6, 'In the back window a hand goes up, with a handkerchief in it.', 'leaves'),
@@ -501,6 +502,7 @@ const FEAST = {
 
   // At six
   'street.hooting': act('world', 8, 'Somewhere a car hoots. Then another one. Then so many that one could walk on it.', 'loud'),
+  'street.hooting, far': act('world', 9, 'Somewhere on the other side of the town cars hoot, a great many of them. One waits for it to come nearer. It goes along there, and gets less.', 'loud'),
   'sabri.one finger': act('feels_wall', 7, '{who} has his palm on the iron post. He holds up one finger: wait.'),
   'street.convoy': act('world', 9, 'They come round the corner at walking pace, one behind the other, nineteen of them, with their lamps on and a hand on the horn. In front goes a white Keklik.', 'loud'),
   'street.convoy, tins': act('world', 9, 'They come round the corner at walking pace, one behind the other, nineteen of them, with their lamps on and a hand on the horn. In front goes a white Keklik, and behind the white Keklik go five tins.', 'loud'),
@@ -540,6 +542,7 @@ const OTHERS = {
   'any.goes': act('goes', 4, '{who} goes.', 'pose', 'leaves'),
   'any.goes out': act('goes', 4, '{who} goes out.', 'pose', 'out'),
   'any.listens': act('hears', 5, ['{who} listens, with a hand on the car.', '{who} listens, and looks at you and not at the engine.']),
+  'any.sees you': act('listens', 4, ['{who} has turned round to you. Then to the car again, as if it were its turn.', '{who} looks up, sees that it is you, and puts one foot in front of the other again.']),
   'any.breath': act('sighs', 4, ['{who} lets go of a breath.', '{who} has put the bag down, for the first time.']),
   'any.sits': act('sits', 16, ['{who} sits down, and moves the chair a little, away from the tyres.', '{who} sits with a bag on both knees.']),
   'any.clock': act('compares', 4, ['{who} looks at the clock over the bench.', '{who} looks at the clock, and at the street.']),

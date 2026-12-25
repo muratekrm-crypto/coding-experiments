@@ -134,14 +134,22 @@ export const rain: readonly Scene[] = [
 export const back: readonly Scene[] = [
   {
     id: 'you are back: hayri', about: 'from wherever you have been', rank: 'start', cast: ['hayri'], needs: ['hayri'], again: 60, on: { on: 'you.wakes' },
-    steps: [{ name: 'nods', does: [{ who: 'hayri', does: 'hayri.nods', looks: 'you', says: ['hayri.waits.4', 'hayri.waits.2'] }] }],
+    steps: [{ name: 'nods', does: [{ who: 'hayri', does: 'hayri.nods', looks: 'you', says: ['hayri.back.1', 'hayri.back.2', 'hayri.back.3'] }] }],
   },
   {
     id: 'you are back: fikret', about: 'from wherever you have been', rank: 'start', cast: ['fikret'], needs: ['fikret'], again: 60, on: { on: 'you.wakes' },
-    steps: [{ name: 'nods', does: [{ who: 'fikret', does: 'fikret.nods', looks: 'you', says: ['fikret.asides.5', 'fikret.waits.3'] }] }],
+    steps: [{ name: 'nods', does: [{ who: 'fikret', does: 'fikret.nods', looks: 'you', says: ['fikret.back.1', 'fikret.back.2', 'fikret.back.3'] }] }],
   },
   {
     id: 'you are back: sabri', about: 'from wherever you have been', rank: 'visit', cast: ['sabri'], needs: ['sabri'], again: 60, on: { on: 'you.wakes' }, if: { is: 'open' },
-    steps: [{ name: 'looks up', does: [{ who: 'sabri', does: 'sabri.looks up', looks: 'you' }] }],
+    steps: [{ name: 'looks up', does: [{ who: 'sabri', does: 'sabri.looks up', looks: 'you' }, { who: 'sabri', does: 'sabri.looks up', looks: 'you', says: ['sabri.back.1', 'sabri.back.2', 'sabri.back.3'], if: { not: { any: [{ here: 'hayri' }, { here: 'fikret' }, { here: 'bride' }] } } }] }],
+  },
+  {
+    id: 'you are back: bride', about: 'from wherever you have been, and it is later', rank: 'start', cast: ['bride'], needs: ['bride'], again: 60, on: { on: 'you.wakes' }, if: { is: 'near' },
+    steps: [{ name: 'looks up', does: [{ who: 'bride', does: 'bride.four', looks: 'you', says: 'bride.back.1' }] }],
+  },
+  {
+    id: 'you are back: anybody', about: 'from wherever you have been', rank: 'start', cast: ['owner'], needs: ['owner'], again: 60, on: { on: 'you.wakes' }, if: { all: [{ is: 'near' }, { not: { is: 'owner', of: ['hayri', 'fikret', 'bride'] } }] },
+    steps: [{ name: 'looks up', does: [{ who: 'owner', does: 'any.sees you', looks: 'you' }] }],
   },
 ];

@@ -94,6 +94,17 @@ const TABLE = {
     ["It's still too hot. I'll wait a little.", 'He holds the glass by the rim. Nobody is in a hurry.', 'warm', 'says', { tea: true }],
     ["I'll take the glass back to the tea house myself.", 'He is on his way out.', 'warm', 'says', { tea: true }],
   ],
+  /** You have been away from the game, and he hasn't. */
+  'hayri.back': [
+    ["There you are. | It hasn't moved. I kept an eye on it. #joke #beats", 'He stands exactly where he stood.', 'warm', 'says', { theirs: true }],
+    ['Somebody asked the time while you were gone. | I told them. #undercut', 'He has his hands behind his back.', 'warm'],
+    ["I didn't touch anything. The cat did. #joke", 'He steps back from the bench.'],
+  ],
+  /** It isn't a cup, it is the lid. */
+  'hayri.flask': [
+    ["It only has the one lid. | I've wiped it. #beats", 'He has turned the handle round to your side.', 'warm'],
+    ['I had mine at home. #undercut', 'You have given him the lid back, empty.', 'quiet'],
+  ],
   /** After `sabri.aloud.1`. */
   'hayri.overhears': [
     ["It's all right. He thinks he's whispering. | He's quite right, too. #joke #undercut", 'You have both heard it.', 'warm'],
@@ -150,6 +161,17 @@ const TABLE = {
     ['Cold in here.', 'He rubs his hands.', 'plain', 'says', COLD],
     ['Is it Wednesday?', 'He is standing in front of the calendar.'],
   ],
+  'fikret.back': [
+    ["There you are, I was about to do it myself, so be glad. #joke", 'He has his sleeves rolled up. He rolls them down again.', 'sly'],
+    ["Were you asleep? I'd have been asleep.", 'He has been standing there the whole time.'],
+    ['You missed nothing. A bus went past.', 'He has been standing there the whole time.'],
+  ],
+  /** Into the wing mirror, when he thinks that nobody is listening. */
+  'fikret.whispers': [
+    ["Don't look at me like that. | Nobody's selling you.", 'His mouth is close to the wing mirror.', 'quiet', 'says', { theirs: true }],
+    ['One more winter. Hm? One.', 'He has patted the roof, twice, quickly.', 'quiet', 'says', { theirs: true }],
+    ["Stand still. It doesn't hurt.", 'To the car. It is your spanner that he is looking at.', 'warm', 'says', { theirs: true }],
+  ],
   /** After `sabri.aloud.2`, with your hand still in his. */
   'fikret.overhears': [
     ["What's he saying about my feet, there's nothing wrong with my feet.", 'His feet have turned to the car. He moves them back.', 'sly'],
@@ -190,6 +212,7 @@ const TABLE = {
     ['At six we come past. | You\'ll hear it.', 'She is sitting at the wheel, with the dress up to her chin.'],
     ["Four o'clock to the town hall is leaving now. | Is. Leaving. Now.", 'You have done nothing, or haven\'t said so. She has looked at the clock, and got in.'],
   ],
+  'bride.back': [["There you are. | There. You. Are.", 'You have been away. She has read the clock over the bench in the meantime, several times.']],
   /** It is white, and has been in your hand. */
   'bride.glove': [
     ["That's stamped. | Now it's valid.", 'She has taken your hand. On the white glove there is one now, black, with all its fingers.', 'warm'],
@@ -244,6 +267,16 @@ const TABLE = {
     ['WHO TAUGHT YOU THAT', 'You have used a trick he hasn\'t shown you. No question mark.', 'sly', 'chalk'],
     ['I CAN SMELL IT FROM HERE #joke', 'Something you have taped is getting warm.', 'cross', 'chalk'],
     ['THIS IS A CHAIR #joke', 'You have put parts down on it.', 'cross', 'chalk'],
+  ],
+  'sabri.back': [
+    ["There you are. | It hasn't mended itself. #joke #beats", 'He has looked up, over the top of the newspaper.', 'plain', 'says', { car: true }],
+    ["Your tea went cold. | I drank it. #joke #beats", 'He has looked up, over the top of the newspaper.', 'plain', 'says', { tea: true }],
+    ['Shut the door.', 'He has looked up, over the top of the newspaper. There is no door.'],
+  ],
+  /** Every size but the first. */
+  'sabri.spanners': [
+    ['Ten. | The one that is never there. #joke #beats', 'A small nut. He holds out the spanner before you have looked for it.', 'sly'],
+    ['Seventeen. | Both hands. Breathe out. #beats', 'A bolt as thick as a thumb. He holds out the spanner.'],
   ],
   /** What he puts into your hand. */
   'sabri.hands': [
@@ -315,6 +348,12 @@ const TABLE = {
     ['', 'He lays the bit of tape on the shelf, beside other bits of tape. They all have dates.', 'quiet', 'does', { amends: true }],
     ['Come on. I\'m locking up.', 'You are still standing at the gate.'],
     ['', 'He gets the other chair, and puts it next to his.', 'warm', 'does'],
+  ],
+
+  // ---- Şeref, who has nine more glasses to bring round ------------------------------------------
+  'seref.first': [
+    ["You're the new one. | Two sugars, till I know you. #beats", 'He has stood a glass at your place. You have never seen him before.', 'sly'],
+    ["You're new. The glass isn't. | I count them. #joke #beats", 'He has stood a glass at your place. You have never seen him before.', 'sly'],
   ],
 } as const satisfies Record<string, readonly Row[]>;
 

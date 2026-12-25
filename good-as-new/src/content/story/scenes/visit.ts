@@ -112,12 +112,12 @@ export const visit: readonly Scene[] = [
     steps: [
       { name: 'wipes', does: [{ who: 'hayri', does: 'hayri.lid', at: 'your side', with: 'thermos', looks: 'thermos' }] },
       {
-        name: 'offers', does: [{ who: 'hayri', does: 'hayri.offers', at: 'calendar', looks: 'calendar' }],
+        name: 'offers', does: [{ who: 'hayri', does: 'hayri.offers', at: 'calendar', looks: 'calendar', says: 'hayri.flask.1' }],
         until: { any: [{ on: 'you.drinks' }, { on: 'you.takes', is: { what: 'thermos' } }, { on: 'job.handed' }, { after: 40 }] },
         then: [{ if: { any: [{ on: 'you.drinks' }, { on: 'you.takes', is: { what: 'thermos' } }] }, go: 'drunk' }],
       },
       { name: 'cold', does: [{ who: 'hayri', does: 'hayri.drinks it', at: 'your side', with: 'thermos', looks: 'nothing' }], then: 'end' },
-      { name: 'drunk', does: [{ who: 'hayri', does: 'hayri.wipes again', at: 'your side', with: 'thermos', looks: 'you' }] },
+      { name: 'drunk', does: [{ who: 'hayri', does: 'hayri.wipes again', at: 'your side', with: 'thermos', looks: 'you', says: 'hayri.flask.2' }] },
     ],
   },
   {
@@ -155,7 +155,7 @@ export const visit: readonly Scene[] = [
     steps: [
       { name: 'in the gate', does: [{ who: 'seref', does: 'seref.comes', at: 'tea', with: 'tray', looks: 'car' }, { who: 'seref', does: 'seref.brings', at: 'tea', with: 'tray', looks: 'car', if: { not: { played: 'seref.brings' } } }] },
       { name: 'whose boy', does: [{ who: 'sabri', does: 'sabri.looks up', looks: 'seref', says: 'sabri.shouts.6' }] },
-      { name: 'puts', does: [{ who: 'seref', does: 'seref.puts', at: 'bench', with: 'glass', looks: 'sabri' }, { who: 'sabri', does: 'sabri.sits', looks: 'seref' }] },
+      { name: 'puts', does: [{ who: 'seref', does: 'seref.puts', at: 'bench', with: 'glass', looks: 'you', says: 'seref.first.1' }, { who: 'sabri', does: 'sabri.sits', looks: 'seref' }] },
       { name: 'strokes', does: [{ who: 'seref', does: 'seref.strokes', at: 'gate', with: 'chalk' }] },
       { name: 'goes', does: [{ who: 'seref', does: 'seref.goes', at: 'away' }] },
     ],
@@ -166,7 +166,7 @@ export const visit: readonly Scene[] = [
       // All of him once a day. After that it is a glass.
       { name: 'who brings it', then: [{ if: { any: [today('seref.brings'), today('seref.comes')] }, go: 'a hand' }, { go: 'comes' }] },
       { name: 'comes', does: [{ who: 'seref', does: 'seref.comes', at: 'tea', with: 'tray' }, { who: 'seref', does: 'seref.brings', at: 'tea', with: 'tray', if: { not: { played: 'seref.brings' } } }], until: { any: [{ on: 'job.handed' }, { after: 5 }] } },
-      { name: 'puts', does: [{ who: 'seref', does: 'seref.glass', at: 'bench', with: 'glass', looks: 'owner' }] },
+      { name: 'puts', does: [{ who: 'seref', does: 'seref.glass', at: 'bench', with: 'glass', looks: 'owner' }, { who: 'seref', does: 'seref.glass', at: 'bench', with: 'glass', looks: 'you', says: 'seref.first.2', if: { not: { played: 'seref.glass' } } }] },
       { name: 'goes', does: [{ who: 'seref', does: 'seref.goes', at: 'away' }, { who: 'hayri', does: 'hayri.rim', with: 'glass', says: 'hayri.tea.1', if: { all: [{ is: 'owner', of: 'hayri' }, { is: 'near' }, inHands] } }], then: 'end' },
       { name: 'a hand', does: [{ who: 'seref', does: 'seref.only a hand', at: 'gate', with: 'glass', looks: 'street' }] },
     ],

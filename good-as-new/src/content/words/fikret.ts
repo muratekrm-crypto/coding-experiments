@@ -751,7 +751,7 @@ export const fikret: Stock = {
   ],
   'answer.not_mine': [
     { if: { was: true }, say: [
-      "A passenger's, they leave everything in there, umbrellas, a shoe, once a set of teeth… #passenger #joke",
+      "A passenger's, they leave everything in there, umbrellas, a shoe, once a tooth… #passenger #joke",
       'And whoever left that in there pays for this, do they?',
       "Not mine. I knew it. I told you it wasn't her.",
     ] },
@@ -1099,6 +1099,15 @@ export const fikret: Stock = {
       "Good. Now I'm hungry.",
       'Done. Give me my hand back.',
       "That's that. Have you got a light?",
+    ] },
+  ],
+  // Nobody lets go before he does.
+  'shake.back': [
+    { seen: 'You have let go. His hand is quicker.', mood: 'sly', say: [
+      'Where are you going? {theirs}!',
+      "Hey, that's a hand, not a door handle. {theirs}. #joke",
+      "All right, all right, {theirs}, and give me that hand back.",
+      '{theirs}. You were really going to go?',
     ] },
   ],
   'shake.leaves': [

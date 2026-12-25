@@ -9,7 +9,7 @@ import type { Cond, Doing, Scene, Step } from '../types.ts';
 /** The last car has gone, or it is so late that whoever still sits there goes home on foot. */
 const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, { all: [{ is: 'stays' }, { is: 'hour', of: { min: 17 } }, { not: { is: 'waiting' } }] }, { is: 'hour', of: { min: 19 } }] }] };
 /** They are still going to come past this evening, or she is still in here, and nobody shuts before that. */
-const coming: Cond = { any: [{ is: 'convoy', of: 'due' }, { all: [{ is: 'feast' }, { is: 'stage', of: ['talk', 'work'] }] }] };
+const coming: Cond = { any: [{ is: 'convoy', of: 'due' }, { all: [{ is: 'feast' }, { is: 'stage', of: ['talk', 'work'] }, { not: { is: 'stays' } }] }] };
 const wet: Cond = { is: 'weather', of: 'rain' };
 /** The same farewell two evenings running is a habit, and then it is nothing any more. */
 const lately = (played: ActId): Cond => ({ played, day: 'before' });
@@ -21,7 +21,7 @@ const today = (one: 'new' | 'holds' | 'more' | 'free' | 'tape' | 'new over tape'
 
 /** Something somebody can't have missed who has sat there all day. What else there was he keeps to himself. */
 const missed: Cond = { any: [
-  today('denied'), today('new over tape'), today('left'),
+  today('denied'), today('new over tape'), today('left'), { played: 'bride.leaves key', day: 'today' },
   // He had stood with his face to the wall because of those tins, and then you named her a part.
   { all: [{ played: 'sabri.left over', day: 'today' }, { any: (['bride.few holes', 'bride.six holes', 'bride.many holes'] as const).map((played): Cond => ({ played, day: 'today' })) }, { not: { played: 'she sees them', day: 'today' } }] },
 ] };
@@ -110,11 +110,15 @@ export const evening: readonly Scene[] = [
         { who: 'sabri', does: 'sabri.gives key', at: 'you', with: 'shutter key', looks: 'you', says: 'sabri.hands.3' },
         { who: 'sabri', does: 'sabri.hangs key', at: 'chain', with: 'shutter key', looks: 'hands', says: 'sabri.hands.6', if: missed },
       ] },
-      { name: 'the other chair', does: [{ who: 'owner', does: 'any.leaves', at: 'gate', if: { here: 'owner' } }, { who: 'sabri', does: 'sabri.other chair', at: 'stool', if: { any: [today('own'), today('settled')] } }] },
+      { name: 'the other chair', does: [{ who: 'owner', does: 'any.leaves', at: 'gate', if: { here: 'owner' } }, { who: 'sabri', does: 'sabri.other chair', at: 'stool', if: { all: [{ any: [today('own'), today('settled')] }, { not: { played: 'sabri.hangs key', day: 'today' } }] } }] },
       { name: 'his jacket', does: goesHome, until: { any: [{ on: 'you.pulls' }, { after: 7 }] } },
       { name: 'down', order: 'close', quiet: true, does: [{ who: 'shop', does: 'shop.shutter down' }] },
       { name: 'dark', quiet: true, does: [{ who: 'shop', does: 'shop.last light' }] },
-      { name: 'in the strip of light', quiet: true, does: [{ who: 'street', does: 'street.flowers', if: { is: 'flowers', of: 'morning' } }] },
+      { name: 'in the strip of light', quiet: true, does: [
+        { who: 'street', does: 'street.flowers', if: { is: 'flowers', of: 'morning' } },
+        // Her car is still in here.
+        { who: 'street', does: 'street.hooting, far', if: { all: [{ played: 'bride.leaves key', day: 'today' }, { not: { played: 'street.hooting, far', day: 'today' } }] } },
+      ] },
       { name: 'and outside', quiet: true, does: [{ who: 'hayri', does: 'hayri.new noise', at: 'outside', looks: 'nothing' }] },
       { name: 'again, or on', order: 'over', until: { any: [{ on: 'you.chooses' }, { after: 600 }] } },
     ],

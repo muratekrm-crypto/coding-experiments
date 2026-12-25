@@ -193,6 +193,7 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `shake.not_yet` | You clapped on yours, and they can't live with it | `yours` `theirs` |
 | `shake.deal` | It is agreed; `whose` number it was; `done`: the work is, too, so nobody says "start" | `price` `opened` `whose` `done` |
 | `shake.leaves` | They let go of your hand and go | `yours` `theirs` |
+| `shake.back` | You let go of somebody who would still like to have it done, and their hand comes after yours with one better number. Once. The words are there; the rule comes with 1.26 | `yours` `theirs` |
 | `shake.middle` | Şeref puts his hand on top, after eight shakes. Clap, or let yours sink with the two on top of it (`give`), and it is his number; hold on, and all three come apart | `price` |
 | `hand.still` | You give it back, and they can still hear it | `what` |
 | `hand.new` | You give it back, and there is something that wasn't there when it came | `what` |
@@ -237,12 +238,7 @@ After turning one: `npm run check`, then `node tools/sim/people.ts` with `tellin
 | `street.seref` | Şeref, with the first tea: from last night's talk what you'd most like to know, or least | `story` `from` `whom` `part` `price` `what` `material` `action` `grade` `denied` `thanked` |
 | `street.gift` | In the morning, from somebody who has every reason to | `with` |
 
-**For whoever writes these next.** Plain placeholders in the common voice only: `deal.done_already`, `comeback.not_done`, `answer.now`, `answer.about`, `answer.no { ask: 'what' }`, and the five kinds of `answer.since.what`. Until the voices have their own, they stand in `UNWRITTEN` (`tests/words/cases.ts`). What the voices have already and the facts now separate:
-
-- `comeback.part_not_changed` of Hayri and Fikret has groups for `adjust`, `clean` and `mend`. They belong to `comeback.not_done`.
-- `shake.deal`: whatever says "begin" or "start" needs `done: false`.
-- `hand.takes`: "But your hands are black." and "You've been working on it all this time." need `seen: true`, and Hayri's group for `say: 'free'` needs `found: true`.
-- `answer.since`: "It began {ago}. I was on my way to the post office." fits any `what`; "I know I should have come sooner." doesn't fit `you`.
+**What belongs together.** `comeback.part_not_changed` is only ever about a part that should have been a new one; whatever you had said you would set, clean or mend is `comeback.not_done`. `shake.deal`: whatever says "begin" or "start" has `done: false`. `hand.takes`: whatever speaks of the work has `seen: true`, and thanks for "no charge" `found: true`. `answer.since`: a sentence that is sorry to have come so late doesn't fit `you`. `answer.about` is the one question to which people don't like to answer: Hayri Bey says it nearly, Fikret in four words.
 
 ## 6. What comes back to you
 

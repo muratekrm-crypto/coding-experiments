@@ -164,6 +164,14 @@ export const bride: readonly Scene[] = [
   },
 
   {
+    id: 'she goes on foot', about: 'it is four, and her car lies on your cloth', rank: 'own', cast: ['father', 'sabri'], again: 'never', on: { on: 'day.overnight', is: { who: 'bride', stays: true } }, keeps: 30,
+    steps: [
+      { name: 'she goes', until: { any: [{ on: 'does', is: { does: 'bride.leaves key' } }, { after: 15 }] } },
+      { name: 'and he goes', does: [{ who: 'father', does: 'father.goes along', at: 'street', looks: 'floor' }, { who: 'sabri', does: 'sabri.sorry', looks: 'hands' }] },
+    ],
+  },
+
+  {
     id: 'a hand on the chain', about: 'you shut, and she has to go anyway', rank: 'visit', cast: ['bride'], again: 5, on: { on: 'you.pulls' }, if: { all: [hers, inHands] }, keeps: 10,
     steps: [{ name: 'the next one, please', order: 'send off', does: [{ who: 'bride', does: 'bride.nods', looks: 'you' }] }],
   },
@@ -174,6 +182,11 @@ export const bride: readonly Scene[] = [
     id: 'from far off', about: 'she has said six', rank: 'start', cast: ['street'], again: 'day',
     if: { all: [{ is: 'open' }, coming, { not: { played: 'street.hooting', day: 'today' } }, { not: { is: 'stage', of: 'haggle' } }, { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'hour', of: { min: 18 } }] }] },
     steps: [{ name: 'hoots', does: [{ who: 'street', does: 'street.hooting' }] }],
+  },
+  {
+    id: 'they come past elsewhere', about: 'nobody goes by a car that stands in pieces', rank: 'own', cast: ['street'], again: 'never',
+    if: { all: [{ is: 'open' }, { played: 'bride.leaves key', day: 'today' }, { is: 'hour', of: { min: 18 } }, { not: { played: 'street.hooting, far', day: 'today' } }] },
+    steps: [{ name: 'far off', quiet: true, does: [{ who: 'street', does: 'street.hooting, far' }] }],
   },
   {
     id: 'they all come past', about: 'nineteen cars at walking pace, and one of them has been in here', rank: 'start', cast: ['sabri', 'street', 'bride', 'father'], again: 'day', on: { on: 'does', is: { does: 'street.hooting' } }, if: { is: 'open' }, keeps: 60,

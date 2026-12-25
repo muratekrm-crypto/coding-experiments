@@ -99,4 +99,12 @@ describe('a bride in number fourteen', () => {
     inOrder(seen, 'bride.off', 'street.hooting', 'bride.pushes', 'bride.makes room, dry');
     assert.equal(past(seen)?.how, 'steams');
   });
+
+  it('her car in pieces at four: she goes on foot, nobody can call her back, and one hears them on the other side of the town', () => {
+    const seen = plays(7, 'rain', ['loosen the tensioner bolt', 'loosen the alternator bolts', 'take off the belt', ...Array.from({ length: 24 }, () => 'wait'), 'call her back', 'good as new']);
+    inOrder(seen, 'bride.leaves key', 'father.goes along', 'sabri.hangs key', 'street.hooting, far', 'hayri.new noise');
+    hasNot(seen, 'street.hooting', 'bride.pushes', 'bride.throws', 'bride.off', 'sabri.other chair');
+    assert.equal(past(seen), null);
+    assert.ok(seen.stage.game.state.jobs.at(-1)!.near.length === 0);
+  });
 });

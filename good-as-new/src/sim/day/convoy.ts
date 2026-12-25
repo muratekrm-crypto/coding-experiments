@@ -42,15 +42,26 @@ export function watch(game: Here): void {
   }
 }
 
-/** It is four o'clock. Nobody lets go of a hand for that, and nobody drives off in half a car. */
+/** It is four o'clock. Nobody lets go of a hand for that, and nobody drives off in half a car: then it is four o'clock on foot. */
 function goes(game: Here, caller: Caller, job: Job | undefined): void {
   if (caller.stage === 'door' || caller.stage === 'stool') return leave(game, caller, 'tired');
-  if (job === undefined || job.stage === 'haggle' || job.stage === 'done' || job.going === 'apart' || job.homeIn === 0) return;
-  game.send({ type: 'job.go', job: job.id });
+  if (job === undefined || job.stage === 'haggle' || job.stage === 'done' || caller.stays === true || job.homeIn === 0) return;
+  if (job.going !== 'apart') game.send({ type: 'job.go', job: job.id });
+  if (job.going === 'apart') goesOnFoot(game, caller, job);
 }
 
-function setsOut({ state: { days, cars } }: Here, { who, car, job, how }: Caller, at: number): void {
-  if (days.convoy !== undefined || cars[car] === undefined || how === 'foot') return;
+/** The car stays, whatever she has said about that before. */
+function goesOnFoot(game: Here, caller: Caller, job: Job): void {
+  const { id: visit, who, car } = caller;
+  caller.stays = true;
+  delete job.going;
+  Object.assign(job, { near: [], stayed: false });
+  game.emit({ type: 'line.said', who, line: 'claim.overnight', facts: { stays: true, apart: true, need: null }, job: job.id });
+  game.emit({ type: 'day.overnight', visit, who, car, stays: true });
+}
+
+function setsOut({ state: { days, cars } }: Here, { who, car, job, how, stays }: Caller, at: number): void {
+  if (days.convoy !== undefined || cars[car] === undefined || how === 'foot' || stays === true) return;
   days.convoy = { who, car, job, at, past: null };
 }
 

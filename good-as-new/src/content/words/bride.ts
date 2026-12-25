@@ -132,6 +132,7 @@ export const bride: Stock = {
   ],
   'shake.insulted': [{ if: TODAY, mood: 'cross', say: ["{price}? | For that I'd sell you the bus.", "{price}. | Through the pane I'd have thought I'd heard that wrong."] }],
   'shake.not_yet': [{ if: TODAY, say: ['Not {yours}. | Not. {yours}.', "No. That's with a window seat."] }],
+  'shake.back': [{ if: TODAY, seen: 'You have let go. A white glove comes after you.', say: ["I haven't punched that yet. | {theirs}.", "{theirs}. | Don't. Let. Go."] }],
   'shake.deal': [
     { if: TODAY, say: ['Done. Single or re– | Done.', 'Agreed. | A. Greed.'] },
     { if: { ...TODAY, done: false }, say: ['Good. And go! | GO!'] },

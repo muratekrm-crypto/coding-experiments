@@ -5,7 +5,7 @@ import { demirkuyu } from '../../src/content/people/index.ts';
 import { slice, whole } from '../../src/content/days.ts';
 import { createGame } from '../../src/sim/index.ts';
 import type { Command, GameEvent, Visit } from '../../src/sim/index.ts';
-import { fill, renew } from '../../tools/sim/hands.ts';
+import { fill, renew, takeOff } from '../../tools/sim/hands.ts';
 import { at, shop } from '../people/shop.ts';
 import type { Shop } from '../people/shop.ts';
 
@@ -81,6 +81,20 @@ test('nobody lets go of her at a quarter to, and at four she is off by herself',
   const { minute } = own.game.state.clock;
   assert.ok(minute >= 18 * 60, `${minute}`);
   assert.throws(() => own.do({ type: 'day.convoy' }), /Nobody is coming past/);
+});
+
+test('what lies on your cloth at four stays with you, and she goes on foot', () => {
+  const { own, job } = afternoon(14, 1);
+  takeOff(at(own, CAR), 'belt');
+  own.do({ type: 'clock.wait', minutes: 16 * 60 - own.game.state.clock.minute });
+  for (let i = 0; i < 60; i++) own.game.tick(1 / 60);
+  own.game.drain();
+  assert.deepEqual([job.stage, job.near, own.game.state.days.convoy], ['talk', [], undefined]);
+  assert.equal(own.game.state.days.callers.find(({ who }) => who === 'bride')!.stays, true);
+  assert.equal(own.heard.filter((event) => event.type === 'day.overnight').length, 1);
+  // Nobody has to be there for you to shut.
+  own.do({ type: 'day.end' });
+  assert.ok(!own.heard.some((event) => event.type === 'convoy.passed'));
 });
 
 test('in the big game she comes on one day of the first three weeks, and not on the same one in every life', () => {

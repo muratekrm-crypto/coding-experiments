@@ -167,6 +167,8 @@ export interface Facts {
   /** `done`: there is nothing left for you to begin with. */
   'shake.deal': { price: number; opened: number; whose: 'yours' | 'theirs' | 'middle'; done: boolean };
   'shake.leaves': { yours: number; theirs: number };
+  /** You have let go, and they would still have liked to have it done: their hand comes after yours, with one better number. Once. */
+  'shake.back': { yours: number; theirs: number };
   'shake.middle': { price: number };
 
   // You give it back.
@@ -276,7 +278,7 @@ export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'deal.done_already': ['part', 'action', 'gone', 'uses', 'manner'], 'claim.relieved': ['price', 'shown'], 'claim.waits': ['stays'], 'claim.only_car': ['apart'], 'claim.overnight': ['stays', 'apart', 'need'],
   'proof.convinces': ['what', 'part'], 'proof.shrugs': ['what', 'part'], 'proof.backfires': ['what', 'part'],
   'shake.usual': ['price'], 'shake.insulted': ['price'], 'shake.offers': ['count', 'yours', 'theirs'],
-  'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose', 'done'], 'shake.leaves': ['yours', 'theirs'],
+  'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose', 'done'], 'shake.leaves': ['yours', 'theirs'], 'shake.back': ['yours', 'theirs'],
   'shake.middle': ['price'],
   'hand.still': ['what'], 'hand.takes': ['say', 'price', 'found', 'minds', 'seen'], 'hand.senses': ['say'], 'hand.pays': ['price', 'agreed', 'with', 'less'],
   'hand.new': ['what'], 'leave.whole': ['part', 'more'], 'hand.old_part': ['part'], 'old_part.right': ['part'], 'old_part.wrong': ['part'],

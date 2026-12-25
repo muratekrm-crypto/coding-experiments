@@ -348,6 +348,7 @@ export const common: Stock = {
       "All right. Then let's begin.", "Good, can you start now?", "Fine. I'll be here if you need me.", "Good. And you'll be done today?",
     ] },
   ],
+  'shake.back': [{ seen: 'You have let go. The other hand comes after yours.', say: ["Wait. {theirs}.", "{theirs}, then. Come on.", "All right. {theirs}, and that's it."] }],
   'shake.leaves': [{ mood: 'cross', say: ["No. Then not.", "I'll ask across the street."] }],
   'shake.middle': ["Let's find the middle, and that's {price}.", "You two. {price}. Done."],
 
