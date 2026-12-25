@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.25f small rules that two strangers missed, 1.30a the director (second round), 1.30b the set: all of it in one place for the first time (it stands, hands work in it on one car after the other, the last measurements are running), 1.30c the cast: people who do what the director says, 2.16 the trade in parts, because the slice needs it. **The way to the slice comes before everything else:** 1.30b and 1.16, then 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
+| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.25f small rules that two strangers missed, 1.30b the set: all of it in one place for the first time (it stands, hands work in it on one car after the other, the last measurements are running), 1.30c the cast: people who do what the director says, 2.16 the trade in parts, because the slice needs it. **The way to the slice comes before everything else:** 1.30b and 1.16, then 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 23:59 UTC, the one-bolt build of commit `be11b44f`: M0 as it was closed, now with the finished engine of 1.07 under the bonnet, and the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -151,7 +151,7 @@
 | 1.29 | 3 | Words for the slice | 1.25 | done |
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
-| 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | doing: second round, after two strangers |
+| 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | doing |
 | 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | doing |
 | 1.30c | 4 | The cast: what the director says, done by people | 1.12, 1.30a | doing |
 | 1.30 | 5 | The slice from first light to the bouquet | all | todo |
