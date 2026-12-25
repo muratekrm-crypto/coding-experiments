@@ -32,8 +32,9 @@ const BEFORE = 7.6;
 const QUEUE = 5;
 /** Metres before the edge of the yard at which somebody looks whether it is free. */
 const LOOKS = 9;
-/** Seconds that a car which stands gives somebody to step aside. Nobody waits for ever. */
+/** Seconds that a car which stands gives somebody to step aside, and when it says so. Nobody waits for ever. */
 export const LETS = 4;
+const TOOTS = 2.5;
 
 /** On the way: from where to where, how far, and how. */
 export interface Trip extends Going {
@@ -108,7 +109,7 @@ function waysFor({ to, from, nth }: Pick<Trip, 'to' | 'from' | 'nth'>): readonly
 export class Traffic {
   onStands: (id: CarId, spot: Stand) => void = () => {};
   onGone: (id: CarId) => void = () => {};
-  /** Has waited for somebody who stands in the way. */
+  /** Has waited for somebody who stands in the way, you or another one. */
   onWaits: (id: CarId) => void = () => {};
   /** Whether somebody else than you is still right before it. It doesn't set off then, for a while. */
   isBefore: (id: CarId) => boolean = () => false;
@@ -315,7 +316,9 @@ export class Traffic {
   #held({ id, going }: Rolling, dt: number): boolean {
     if (going!.speed > 0.02) this.#lets = 0;
     else if (this.#lets < LETS && this.isBefore(id)) {
+      const before = this.#lets;
       this.#lets += dt;
+      if (before < TOOTS && this.#lets >= TOOTS && going!.by === 'engine') this.onWaits(id);
       return true;
     }
     return false;

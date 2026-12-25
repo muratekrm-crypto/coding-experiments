@@ -94,7 +94,7 @@ export interface FootNow {
 }
 
 type Task =
-  | { kind: 'walk'; path: Path; yaw: number | null; far: number; every: number; begun: boolean }
+  | { kind: 'walk'; path: Path; yaw: number | null; far: number; every: number; begun: boolean; backs?: boolean }
   | { kind: 'sit'; seat: Seat }
   | { kind: 'stand' };
 
@@ -315,10 +315,10 @@ export class Moves {
   }
 
   /** Walks along the points; `yaw` is how he stands at the end. Things to do are done one after the other. */
-  walk(points: readonly Vector3[], yaw: number | null = null): void {
+  walk(points: readonly Vector3[], yaw: number | null = null, backs = false): void {
     if (this.#sitting !== null && !this.#tasks.some(({ kind }) => kind === 'stand')) this.stand();
     const path = new Path([this.#end(), ...points].map((p) => new Vector3(p.x, 0, p.z)));
-    this.#tasks.push({ kind: 'walk', path, yaw, far: 0, every: 0, begun: false });
+    this.#tasks.push({ kind: 'walk', path, yaw, far: 0, every: 0, begun: false, backs });
   }
 
   turn(yaw: number): void {
@@ -384,10 +384,10 @@ export class Moves {
     const other: Side = side === 'r' ? 'l' : 'r';
     const now = this.#plants[other].yaw + way(other) * this.gait.turnout;
     // Half a metre back or to the side: nobody turns round for that.
-    const near = path.length < NEAR;
+    const near = path.length < NEAR || task.backs === true;
     const last = task.yaw ?? (near ? this.yaw : path.yaw(path.length));
     if (path.length > 0.02) {
-      const long = this.gait.step * this.#size.leg * (near ? 0.55 : 1);
+      const long = this.gait.step * this.#size.leg * (task.backs === true ? 0.8 : near ? 0.55 : 1);
       if (task.every === 0) task.every = path.length / Math.max(1, Math.round(path.length / long));
       const off = near ? 0 : between(now, path.yaw(task.far));
       if (task.far === 0 && Math.abs(off) > 52) {
@@ -433,7 +433,7 @@ export class Moves {
     if (!task.begun) {
       task.begun = true;
       // Whoever turns opens with the foot on that side, or he would stand in his own way.
-      const goal = task.path.length > NEAR ? task.path.yaw(0) : task.yaw ?? this.yaw;
+      const goal = task.path.length > NEAR && task.backs !== true ? task.path.yaw(0) : task.yaw ?? this.yaw;
       const off = between(this.yaw, goal);
       if (Math.abs(off) > 12) side = off > 0 ? 'l' : 'r';
     }

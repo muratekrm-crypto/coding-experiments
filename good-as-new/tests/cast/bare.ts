@@ -13,6 +13,9 @@ import type { Materials } from '../../src/world/render/materials.ts';
 import type { Mould } from '../../src/world/render/model.ts';
 import { looksOf } from '../../src/world/scenes/cast/people.ts';
 import { PLACES } from '../../src/world/scenes/cast/reach.ts';
+import { Floor } from '../../src/world/camera/floor.ts';
+import { PERSON, Walker } from '../../src/world/camera/walker.ts';
+import { bodyOf } from '../../src/world/scenes/cast/passing.ts';
 import { crossed } from '../../src/world/scenes/cast/lanes.ts';
 import type { Lane } from '../../src/world/scenes/cast/lanes.ts';
 import type { Room, Wheels } from '../../src/world/scenes/cast/room.ts';
@@ -79,12 +82,17 @@ export class Bare implements Room {
   readonly ways: Ways;
   readonly you = new Vector3(1.55, 1.6, 2.7);
   readonly ahead = new Vector3(0, 0, -1);
+  /** Your next step, metres a second, if nobody is in its way. Nothing while you stand. */
+  readonly stride = new Vector3();
   readonly troupe: Troupe;
   readonly stage: Stage;
   readonly captions: (Caption & { at: number })[] = [];
   readonly told: { who: string; what: string; much: number }[] = [];
   /** Where you stand, for whoever wants to say so. Otherwise it is where your hands are. */
   stays: readonly [number, number] | null = null;
+  /** Where you walk with a key held down, corner by corner, and are stopped by whoever stands there. */
+  #strides: Vector3[] = [];
+  readonly #feet = new Walker(new Floor({ solids: [], ground: [] }));
   /** Called after every pose. */
   onPose: () => void = () => {};
   #car: Rolls | null = null;
@@ -119,7 +127,7 @@ export class Bare implements Room {
     stage.onBeat = () => {
       for (let i = 0; i < 3; i++) {
         this.#rolls();
-        this.#walks();
+        this.walks();
         this.troupe.pass(POSE, stage.director);
         this.onPose();
       }
@@ -132,8 +140,41 @@ export class Bare implements Room {
     return new Bare(stage);
   }
 
+  /** From now on you have feet of your own, and go there. */
+  strides(corners: readonly Vector3[]): void {
+    if (this.#strides.length === 0) this.#feet.put(this.you.x, this.you.z);
+    this.#strides = corners.map((one) => one.clone());
+  }
+
+  /** You are there. */
+  get there(): boolean {
+    return this.#strides.length === 0;
+  }
+
+  /** One pose of that, as the real one does it. */
+  #steps(): void {
+    const { body } = this.#feet;
+    const people = [...this.troupe.all].flatMap(([who, { person: { puppet: { moves } }, plays: { now } }]) => (now.rides ? [] : bodyOf(moves.root, this.troupe.face(who)!)));
+    this.#feet.floor = new Floor({ solids: [...this.ways.solids, ...people], ground: [] });
+    for (let i = 0; i < 5; i++) {
+      while (this.#strides.length > 0 && Math.hypot(this.#strides[0]!.x - body.x, this.#strides[0]!.z - body.z) < (this.#strides.length > 1 ? 0.3 : 0.12)) this.#strides.shift();
+      const [to] = this.#strides;
+      const yaw = to === undefined ? 0 : Math.atan2(body.x - to.x, body.z - to.z);
+      this.#feet.step(POSE / 5, to === undefined ? 0 : 1, 0, yaw, yaw);
+    }
+    this.you.set(body.x, PERSON.eyes, body.z);
+    this.stride.set(this.#feet.wants.x, 0, this.#feet.wants.z);
+    this.#moves = this.stride.length() > 0;
+    if (this.#moves) this.ahead.copy(this.stride).normalize();
+  }
+
   /** You are where your hands are, and it takes you a moment to get there. */
-  #walks(): void {
+  walks(): void {
+    if (this.#strides.length > 0) {
+      this.#steps();
+      return;
+    }
+    this.stride.set(0, 0, 0);
     const { shop, outside, game: { state } } = this.stage;
     const { days } = state;
     const [x, y, z] = this.stays !== null ? [this.stays[0], 0, this.stays[1]] : days.stage !== 'open' || !(outside || shop.bench.hasCar) ? [1.55, 0, 2.7] : outside ? [0.5, 0, 7.6] : YOU[shop.bench.book.spot] ?? YOU['front']!;

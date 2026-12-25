@@ -18,6 +18,10 @@ The director counts seconds, a body takes as long as it takes. So the only thing
 
 `src/world/people/walk.ts`. They plan round furniture, cars, open doors and each other, and round you if you stand still. From the moment a car sets out for the bay the bay counts as taken: it brakes for you, and for nobody else. If the only way is through somebody, they ask with their eyebrows: whoever can, makes room, and goes back afterwards; if nobody can, they go past shoulder to shoulder, or round the other side. Whoever doesn't get a step further for nine seconds does what they came for from where they are. Nobody waits for ever, and no scene does.
 
+Where a car drives is a lane (`cast/lanes.ts`): its way in, its way out, and whatever a truck has on its hook. Nobody chooses a place in the lane of a car that is about to come or go, as long as there is another, and whoever stands there steps aside with his eyes on it. His own car only counts once it rolls: Hayri stands before his on the first morning, and he should. A car that stands doesn't set off while somebody is right before it, for four seconds at most (`isBefore` in `shop/traffic.ts`). Whoever pushes it, gets in or sits in it is no obstacle.
+
+You are a small car yourself (`cast/passing.ts`). Hold a key down, and whoever is within 1.35 m on that line, with his feet or his face, goes out of it at once and in quick steps, to one side or ahead of you, and does there whatever his hands were doing; only pushing, sitting down and getting in or out are finished first. Whoever comes to you doesn't choose a place that shuts you in: with him there you still get to the gate and to the back of the shop, and it isn't much farther. A head that is bent forward stops you as well as a body, so that you never see one from the inside.
+
 ## Where they come from
 
 Whoever is here before a shutter goes up has been here all along. Everybody else comes in through the street, or out of their own door over there, or gets out of the car they came in, and goes the same way. No car leaves without the one it belongs to. The first three are fetched beside the title, all others when they are first asked for, and nobody is drawn for the first time in the middle of a step.
@@ -36,7 +40,7 @@ Whoever is here before a shutter goes up has been here all along. Everybody else
 | `node tools/play.mjs bench/cast.play.mjs --query "tape=honest-1&scenes=thirteen\|a drip&every=2&to=22"` | strips of scenes |
 | `node tools/play.mjs tools/plays/shop/day.mjs` | the first morning by mouse and keys, saved and loaded three times |
 
-`npm test -- tests/cast` plays without a picture. `lives` has three tempers live the slice and measures every pose of everybody: feet that slide or sink, somebody in a wall, a bench, a car, in you or in somebody else, somebody who appears, vanishes or never arrives, a sentence nobody gets to say. `acts` has every act done in every place a scene, a habit or a talk asks for it. `save` stops in the middle of twenty moments.
+`npm test -- tests/cast` plays without a picture. `lives` has three tempers live the slice and measures every pose of everybody: feet that slide or sink, somebody in a wall, a bench, a car, in you or in somebody else, somebody who appears, vanishes or never arrives, a sentence nobody gets to say. `gaps` has you get up and walk through every narrow place while somebody stands in it, holds something out, points, pays or talks, on an empty stage and in moments of a life: a second on two metres is the most anybody costs you, one and a half round the nose of the car. `acts` has every act done in every place a scene, a habit or a talk asks for it. `save` stops in the middle of twenty moments.
 
 ## What you can ask of them
 

@@ -32,6 +32,7 @@ export class LiveRoom implements Room {
   readonly ways: Ways;
   readonly you = new Vector3();
   readonly ahead = new Vector3(0, 0, -1);
+  readonly stride = new Vector3();
   /** Whose faces are known here: somebody can be looked at by name. */
   faces: (who: string) => Vector3 | null = () => null;
   /** Who sits in his car. */
@@ -73,6 +74,7 @@ export class LiveRoom implements Room {
     const { player: { rig }, cars } = this.#shop;
     this.you.copy(rig.eye);
     this.ahead.copy(ahead(rig.look.yaw * DEG));
+    this.stride.set(rig.walker.wants.x, 0, rig.walker.wants.z);
     this.#still = this.#before.distanceTo(this.you) > 0.25 * dt ? 0 : this.#still + dt;
     this.#before.copy(this.you);
     const here = new Set<string>();
@@ -128,7 +130,7 @@ export class LiveRoom implements Room {
       return car === null ? null : placesOf(KEKLIK, matrixOf(car));
     };
     return {
-      ways: this.ways, you: this.you, ahead: this.ahead,
+      ways: this.ways, you: this.you, ahead: this.ahead, stride: this.stride,
       for: (other) => this.for(other), car: (other) => this.car(other), rolling: () => this.rolling(), sees: (place) => this.sees(place),
       crossed: (other, place, soon) => this.crossed(other, place, soon), rolls: (other, place, soon) => this.rolls(other, place, soon),
       tell: (other, what, much, at) => this.tell(other, what, much, at),

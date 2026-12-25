@@ -142,8 +142,10 @@ const DEG = 180 / Math.PI;
 const clamp = (x: number, low: number, high: number): number => Math.min(high, Math.max(low, x));
 /** By how much the steps of somebody grow who hurries, against how much quicker they come. */
 const LONGER = 0.65;
-/** What is left after a pose of a back that has gone along with a hand: while the hand is there, and when it has gone somewhere else. */
-const [LEANS, STRAIGHTENS] = [0.97, 0.84] as const;
+/** What is left after a pose of a back that has gone along with a hand, while the hand is there. */
+const LEANS = 0.97;
+/** And when it has gone somewhere else he comes up again: gently at first, and not past himself. For each pose. */
+const STRAIGHTENS = 0.36;
 /** Nobody who loads a game sees more of it than this. */
 const REMEMBERS = 12 * 60 * RATE;
 /** Poses that somebody needs to stand there as if he had stood there for long. */
@@ -177,6 +179,8 @@ export class Person implements Stage {
   /** How much of it is for where his hands are now, and how much for where they were. */
   readonly #goes = new Vector3();
   readonly #went = new Vector3();
+  /** How fast that goes, for each pose. */
+  readonly #rises = new Vector3();
   readonly #to: Record<Side, Where | null> = { r: null, l: null };
   readonly #sums = Object.fromEntries(PARTS.map((part) => [part, [0, 0, 0, 0, 0, 0, 0, 0, 0]])) as Record<Part, number[]>;
   /** How he walks when nothing is the matter, and how he does now. */
@@ -266,9 +270,22 @@ export class Person implements Stage {
     return this.#runs.some(({ rank, over, name }) => rank === 'does' && !over && name !== 'talks');
   }
 
+  /** He stands on his own feet, and no hand of his is on anything: he can take a step without letting go of what he is at. */
+  get loose(): boolean {
+    return this.still && !this.puppet.moves.sits && SIDES.every((side) => {
+      const { to, share } = this.palms[side];
+      return this.#pins[side] === null && (to === null || share < 0.05 || !('on' in to));
+    });
+  }
+
   /** Asks him to come to an end with it. Clips that hold on end at once, others finish what they are at. */
   ends(): void {
     for (const run of this.#runs) if (run.rank === 'does' && run.name !== 'talks') run.actor.on = false;
+  }
+
+  /** All of a sudden: whatever he was at stays undone. What he says he goes on saying. */
+  leaves_it(): void {
+    for (const run of this.#runs) if (run.rank === 'does' && run.name !== 'talks') this.#end(run);
   }
 
   /** Everything he was asked to do ends, and he stands there. */
@@ -293,12 +310,12 @@ export class Person implements Stage {
   }
 
   /** Goes there along these points and stands as `yaw` says. Ways round things: `walk.ts`. */
-  walk(points: readonly Vector3[], yaw: number | null = null): void {
+  walk(points: readonly Vector3[], yaw: number | null = null, backs = false): void {
     this.#way = { points: points.map(({ x, y, z }) => [x, y, z]), yaw };
     for (const side of SIDES) this.plant(side, null, 0, this.#clock, 5, 0.03, 0);
     // Whoever has been called back doesn't go there first.
     this.puppet.moves.forget();
-    this.puppet.walk(points, yaw);
+    this.puppet.walk(points, yaw, backs);
   }
 
   turn(yaw: number): void {
@@ -737,7 +754,9 @@ export class Person implements Stage {
         was.add(now);
         now.set(0, 0, 0);
       }
-      was.multiplyScalar(STRAIGHTENS ** poses);
+      const [rises, pulls, left] = [this.#rises, v2.copy(this.#rises).addScaledVector(was, STRAIGHTENS), Math.exp(-STRAIGHTENS * poses)];
+      was.addScaledVector(pulls, poses).multiplyScalar(left);
+      rises.addScaledVector(pulls, -STRAIGHTENS * poses).multiplyScalar(left);
       now.multiplyScalar(LEANS).addScaledVector(want, 0.55);
       along.copy(now).add(was);
       if (along.length() > 0.55) {

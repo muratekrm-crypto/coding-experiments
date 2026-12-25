@@ -102,8 +102,7 @@ export class Troupe {
   face(who: string): Vector3 | null {
     const one = this.all.get(who as PersonId);
     if (one === undefined) return null;
-    const { rig, moves } = one.person.puppet;
-    return rig.joint('head').at.clone().applyAxisAngle(UP, moves.yaw / DEG).add(moves.root);
+    return one.plays.head;
   }
 
   /** Is somebody before a car that is about to set off? Whoever sits in it or pushes it is where he belongs. */

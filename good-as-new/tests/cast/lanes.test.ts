@@ -100,6 +100,24 @@ for (const [how, comes] of Object.entries(COMES)) for (const [they, seconds] of 
   assert.deepEqual(hit, []);
 });
 
+test('a car doesn\'t set off with somebody before it, says so once, and doesn\'t wait for ever', async () => {
+  const { traffic, pass } = await set();
+  const car = traffic.put('one', 'apron');
+  const toots: number[] = [];
+  let seconds = 0;
+  traffic.onWaits = () => toots.push(seconds);
+  traffic.isBefore = () => true;
+  Object.assign(car, { waits: true });
+  let left = 0;
+  pass(20, () => {
+    seconds += POSE;
+    if (left === 0 && (car.going?.speed ?? 0) > 0.1) left = seconds;
+  });
+  assert.ok(left > 4 && left < 7, `it goes after ${left.toFixed(1)} s`);
+  assert.equal(toots.length, 1, 'one toot');
+  assert.ok(toots[0]! > 2 && toots[0]! < 3, `after ${toots[0]!.toFixed(1)} s`);
+});
+
 test('nor of one that backs out', async () => {
   const one = await set();
   one.traffic.put('one', 'bay');

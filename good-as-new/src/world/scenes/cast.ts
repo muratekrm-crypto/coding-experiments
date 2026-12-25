@@ -27,6 +27,7 @@ import type { Shop } from './shop.ts';
 import type { Part } from './shop/parts.ts';
 import { LiveRoom } from './cast/live.ts';
 import { Outline } from './cast/outline.ts';
+import { bodyOf } from './cast/passing.ts';
 import { looksOf, voiceOf } from './cast/people.ts';
 import { Troupe } from './cast/troupe.ts';
 import type { Actress, TroupeNow } from './cast/troupe.ts';
@@ -53,8 +54,6 @@ export interface CastKit {
 const FIRST: readonly PersonId[] = ['sabri', 'hayri', 'fikret'];
 /** Metres under the street. */
 const DEEP = -60;
-/** Somebody who stands about is as wide as that, and one bends as little as one has to round them. */
-const BODY = 0.2;
 const MOVED = 0.06;
 /** An engine that turns, revolutions a minute. */
 const RUNS = 60;
@@ -83,6 +82,7 @@ export interface KeptCast {
 
 interface Here {
   readonly at: Vector3;
+  readonly head: Vector3;
   readonly outline: Outline;
   readonly takeDown: () => void;
 }
@@ -199,9 +199,9 @@ export class Cast implements Part {
 
   /** Can be walked into, looked at and spoken to. */
   #shows(who: PersonId, person: Person): void {
-    const [at, outline] = [new Vector3(Infinity, 0, 0), new Outline()];
+    const [at, head, outline] = [new Vector3(Infinity, 0, 0), new Vector3(), new Outline()];
     const takeDown = this.#shop.things.add({ name: who, box: outline.box, on: outline.on, reach: SPEAKS, use: () => this.does({ type: 'you.asks', who }), ready: () => !person.puppet.moves.sits || this.troupe.all.get(who)?.plays.now.rides !== true });
-    this.#here.set(who, { at, outline, takeDown });
+    this.#here.set(who, { at, head, outline, takeDown });
   }
 
   #gone(who: PersonId): void {
@@ -385,13 +385,16 @@ export class Cast implements Part {
 
   #stands(): void {
     const { ground } = this.#shop;
-    for (const [who, { at, outline }] of this.#here) {
+    for (const [who, { at, head, outline }] of this.#here) {
       const { person, plays } = this.troupe.all.get(who)!;
       const { root } = person.puppet.moves;
-      outline.follow(root, this.troupe.face(who)!);
-      if (Math.hypot(at.x - root.x, at.z - root.z) < MOVED) continue;
+      const face = this.troupe.face(who)!;
+      outline.follow(root, face);
+      // Whoever bends forward is in the way with his head, although his shoes haven't moved.
+      if (Math.max(Math.hypot(at.x - root.x, at.z - root.z), Math.hypot(head.x - face.x, head.z - face.z)) < MOVED) continue;
       at.copy(root);
-      ground.gate(`person ${who}`, plays.now.rides ? null : { solids: [{ kind: 'circle', at: [root.x, root.z], r: BODY, from: 0, to: 1.8 }] });
+      head.copy(face);
+      ground.gate(`person ${who}`, plays.now.rides ? null : { solids: bodyOf(root, face) });
     }
   }
 

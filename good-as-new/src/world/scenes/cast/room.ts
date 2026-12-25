@@ -26,6 +26,8 @@ export interface Room {
   /** The eyes of whoever plays, and the way they look, flat. */
   readonly you: Vector3;
   readonly ahead: Vector3;
+  /** Where you want to go just now, metres a second, whether somebody is in the way or not. */
+  readonly stride: Vector3;
   /** Something that stands or hangs here, by its name. */
   where(name: string): Vector3 | null;
   seat(name: string): Seat | null;

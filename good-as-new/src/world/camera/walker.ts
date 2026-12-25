@@ -15,6 +15,8 @@ const STRIDE = 1.4; // Metres for two steps.
 
 export class Walker {
   readonly body = { x: 0, z: 0, vx: 0, vz: 0 };
+  /** Where he would go if nothing were in his way, metres a second. */
+  readonly wants = { x: 0, z: 0 };
   /** Height of the floor under the feet. */
   feet = 0;
   /** Metres walked so far, which is also what footsteps are counted by. */
@@ -51,6 +53,7 @@ export class Walker {
       const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
       const speed = (PERSON.speed * (this.floor.onStairs(body.x, body.z) ? STAIRS : 1)) / length;
       const [goalX, goalZ] = [(right * cos - ahead * sin) * speed, (-right * sin - ahead * cos) * speed];
+      Object.assign(this.wants, { x: goalX, z: goalZ });
       const [awayX, awayZ] = [body.vx - goalX, body.vz - goalZ];
       const [dx, dz] = [goalX * h + (awayX * (1 - fade)) / rate, goalZ * h + (awayZ * (1 - fade)) / rate];
       body.vx = goalX + awayX * fade;
