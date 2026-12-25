@@ -381,8 +381,11 @@ export class Performer {
     }
     if (person.still && !person.puppet.moves.sits && !now.rides && now.stage !== 'goes') this.#makes_room(dt);
     const { asked } = now;
-    const about = asked === null ? null : asked.looks;
-    const looks = looksAt(now.eyes, dt, { about, own: SIDES.includes(person.things.where('hat') as never) ? 'hat' : null, speaker, stirs, speaks: now.says !== null && !now.says.done, looks: eyesOf(this.who), luck: this.#luck });
+    const speaks = now.says !== null && !now.says.done;
+    // Somebody was listening to the engine when you said something. The answer is for you.
+    const answers = speaks && asked?.looks === 'engine' && asked.since !== now.says!.since;
+    const about = asked === null ? null : answers ? 'you' : asked.looks;
+    const looks = looksAt(now.eyes, dt, { about, own: SIDES.includes(person.things.where('hat') as never) ? 'hat' : null, speaker, stirs, speaks, looks: eyesOf(this.who), luck: this.#luck });
     person.look(looks === null ? null : aim(looks));
     person.pass(dt);
     if (now.rides) person.puppet.carried();
@@ -468,20 +471,27 @@ export class Performer {
     this.#goes();
   }
 
+  /** By how many degrees he would have to turn to have it before him. */
+  #off(to: Vector3): number {
+    const { root, yaw } = this.person.puppet.moves;
+    return Math.abs(between(yaw, yawOf(to.clone().sub(root).setY(0))));
+  }
+
   /** Nobody talks over his shoulder for long. */
   #rests(dt: number, speaker: PersonId | null): void {
     const { now, person } = this;
     const { moves } = person.puppet;
     const { asked } = now;
     if (asked === null || moves.sits || person.busy || !person.still || REACH[asked.at]?.fixed === true) return;
-    const means = speaker ?? (asked.looks === 'you' || (now.says !== null && !now.says.done) ? 'you' : null);
+    const speaks = now.says !== null && !now.says.done;
+    const means = speaker ?? (asked.looks === 'you' || speaks ? 'you' : null);
     const to = means === null ? null : means === 'you' ? this.#room.you : this.#room.where(means);
     if (to === null || to === undefined) {
       now.behind = 0;
       return;
     }
-    const off = Math.abs(between(moves.yaw, yawOf(to.clone().sub(moves.root).setY(0))));
-    now.behind = off > NECK ? now.behind + dt : 0;
+    // Whoever says something to you turns to you sooner than whoever only listens.
+    now.behind = this.#off(to) > (speaks ? TURNED : NECK) ? now.behind + dt : 0;
     if (now.behind < 0.75) return;
     now.behind = 0;
     person.do('goes', { at: [moves.root.x, FACE, moves.root.z], yaw: towards(moves.root, to, moves.yaw) });
@@ -496,7 +506,9 @@ export class Performer {
     // What is said behind a hand is said close to you, and a noise is done with the whole body: that has to be there.
     const secret = asked !== null && ACTS[asked.does].like === 'talks' && ACTS[asked.does].how !== undefined;
     const whole = secret || speech.bubbles.some((text) => pieces(text).some(({ noise }) => noise !== null));
-    const there = whole ? stage === 'does' || stage === 'rests' : this.arrived;
+    // He may begin on his last steps, but not with his back to you.
+    const backs = stage === 'goes' && this.now.goal?.seat === null && this.#off(this.#room.you) > NECK;
+    const there = whole ? stage === 'does' || stage === 'rests' : this.arrived && !backs;
     if (!there && (speech.mood !== 'loud' || secret) && waited < (secret ? BURSTS : WAY)) return false;
     this.now.says = begins(speech);
     return true;
