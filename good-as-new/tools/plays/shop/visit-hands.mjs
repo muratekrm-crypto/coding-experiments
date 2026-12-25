@@ -277,6 +277,7 @@ export function hands(play) {
     const before = (await state()).money;
     await slaps();
     await until('both have listened', lies('says'), 9);
+    await step(1);
     if (pictures[0] !== undefined) await play.shot(pictures[0]);
     await picks(words);
     // Whoever has paid for a new one may want to see the old one first.

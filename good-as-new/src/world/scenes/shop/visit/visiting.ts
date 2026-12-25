@@ -226,8 +226,8 @@ export class Visiting implements Part {
 
   /** The side on which nobody's face is. */
   #side(who: PersonId): 'left' | 'right' {
-    const face = this.#cast?.troupe.face(who);
-    return face != null && face.clone().project(this.#shop.stage.camera).x > 0 ? 'left' : 'right';
+    const face = this.#faceOf(who)();
+    return face !== null && this.#glance.side(face) === 'right' ? 'left' : 'right';
   }
 
   #asks(visit: Visit): void {

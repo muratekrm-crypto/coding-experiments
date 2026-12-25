@@ -41,8 +41,14 @@ export class Glance {
     if (at === null || this.#player.rig.dock !== null) return;
     const { x, z } = at.clone().project(this.#camera);
     if (z < 1 && Math.abs(x) > CLEAR && Math.abs(x) < EDGE) return;
-    // Behind you left and right are the other way round.
-    this.#turns = { face, beside: (z < 1 ? x : -x) < 0 ? -CLEAR : CLEAR, for: 0 };
+    this.#turns = { face, beside: this.side(at) === 'left' ? -CLEAR : CLEAR, for: 0 };
+  }
+
+  /** On which side of you somebody is. */
+  side(at: Vector3): 'left' | 'right' {
+    const { x, z } = at.clone().project(this.#camera);
+    // Behind you the picture is the other way round.
+    return (z < 1 ? x : -x) < 0 ? 'left' : 'right';
   }
 
   /** Whether whoever one has to do with stands there, and isn't on the way any more. */

@@ -19,8 +19,10 @@ const PIT = [-1.3, -0.7, 0, 0.7, 1.4, 2.1, 2.6];
 const EYES = [
   ...ROUND.map(([x, z]) => new Vector3(x, 1.6, z)), ...PIT.map((z) => new Vector3(0, -0.15, z)), ...STANDS.map(({ eye: { at } }) => new Vector3(...at)),
 ];
-/** On how many places of a part a finger tries it, and from how many eyes, the nearest first. */
-const [PLACES, FROM] = [10, 5];
+/** On how many places of a part a finger tries it, spread over all of it, and from how many eyes, the nearest first. */
+const [PLACES, FROM] = [16, 5];
+/** Of each of its pieces so many are known. */
+const KNOWN = 24;
 
 const { slots } = cars.cars['keklik']!;
 const l = await lab({ own: true });
@@ -40,9 +42,11 @@ for (const mould of [l.models.body, l.models.bay]) {
     if (slot === null || at === undefined) return;
     const all = places.get(slot) ?? [];
     places.set(slot, all);
-    for (let i = 0; i < PLACES; i++) all.push(new Vector3().fromBufferAttribute(at, Math.floor((i / PLACES) * at.count)).applyMatrix4(mesh.matrixWorld));
+    for (let i = 0; i < KNOWN; i++) all.push(new Vector3().fromBufferAttribute(at, Math.floor((i / KNOWN) * at.count)).applyMatrix4(mesh.matrixWorld));
   });
 }
+
+for (const [slot, all] of places) places.set(slot, Array.from({ length: PLACES }, (_, i) => all[Math.floor((i / PLACES) * all.length)]!));
 
 /** Somebody stands up from the car, and these parts are off it. */
 function without(off: ReadonlySet<SlotId>, game = arrived()): void {
