@@ -39,10 +39,10 @@ describe('the faces of a part', () => {
     const forced = new Map([['plug_2', 'oily']]);
     const has = new Set(['new', 'sooty', 'oily']);
     const car = { parts: { plug_2: part({ dirt: 0.9 }) } } as never;
-    assert.equal(faceWhen('plug_2', 'oily', has, forced)(car), true);
-    assert.equal(faceWhen('plug_2', 'sooty', has, forced)(car), false);
+    assert.equal(faceWhen('plug_2', 'oily', has)(car, forced), true);
+    assert.equal(faceWhen('plug_2', 'sooty', has)(car, forced), false);
     forced.clear();
-    assert.equal(faceWhen('plug_2', 'sooty', has, forced)(car), true);
+    assert.equal(faceWhen('plug_2', 'sooty', has)(car, forced), true);
   });
 
   it('what a model has a face for is known by the number that shows it', () => {
