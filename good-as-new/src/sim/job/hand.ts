@@ -14,6 +14,7 @@ import { owe, settle } from './amends.ts';
 import { comeAbout, reveal } from './back.ts';
 import { lineFor, linesOf, paidFor } from './bill.ts';
 import { beside, compare, leavesHow, listens, stillPlain } from './ears.ts';
+import type { Beside } from './ears.ts';
 import { broken, worked } from './harm.ts';
 import { carOf, driverOf, drivesOff, isOwner, isShop, jobOf, kindOf, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
@@ -75,14 +76,15 @@ function takes(game: Here, job: Job, say: Sentence, slot: SlotId | null, alone: 
   if (isApart(game, job, run)) return refuses();
 
   const [sign] = job.signs;
-  const there = sign !== undefined && stillPlain(beside(run), sign);
+  const at = beside(run);
+  const there = sign !== undefined && stillPlain(at, sign);
   if (there && (alone || (say !== 'free' && (job.claim!.action !== 'nothing' || job.owed)))) {
     said(game, job.who, 'hand.still', { what: sign.what }, id);
     return refuses();
   }
   const now = listens(game, job, run);
   const felt = compare(job.signs, now);
-  const signs = asks(game, job, run, felt);
+  const signs = asks(game, job, run, felt, at);
   // Nobody can be talked into driving off in a car that doesn't start.
   const stands = signs.some(({ what }) => what === 'start') && say !== 'free';
   if (askedNow(game, job, signs)) return refuses();
@@ -98,7 +100,7 @@ function takes(game: Here, job: Job, say: Sentence, slot: SlotId | null, alone: 
     return refuses();
   }
   if (asksForOld(game, job)) return refuses();
-  handOver(game, job, run, { say, slot, there, now, felt, signs, old, alone });
+  handOver(game, job, run, { say, slot, at, there, now, felt, signs, old, alone });
 }
 
 /** What you have promised to put right, about this car or the last time, and haven't. */
@@ -114,6 +116,8 @@ function notYet(game: Here, job: Job, old: Job | null, run: CarRun): SlotId | un
 interface Handing {
   say: Sentence;
   slot: SlotId | null;
+  /** What there was while you stood beside it. */
+  at: Beside;
   there: boolean;
   now: readonly Sign[];
   felt: Felt;
@@ -122,7 +126,7 @@ interface Handing {
   alone: boolean;
 }
 
-function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, felt, signs, old, alone }: Handing): void {
+function handOver(game: Here, job: Job, run: CarRun, { say, slot, at, there, now, felt, signs, old, alone }: Handing): void {
   const { id } = job;
   const person = who(game, job.who);
   const shop = isShop(game, job);
@@ -155,7 +159,7 @@ function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, fe
   job.outcome = unfound ? 'left' : 'running';
   const here = job.near;
   const seen = here.includes(job.who) && done;
-  const how = leavesHow(run, job.how);
+  const how = leavesHow(run, job.how, true, at);
   drivesOff(game, job);
   Object.assign(job, { stage: 'done', near: [] });
   delete job.going;

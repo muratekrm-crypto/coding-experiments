@@ -1,20 +1,21 @@
 /**
- * What cars look like, made ahead of time. To make one takes much longer than a blink, so whoever has gone
- * leaves theirs behind for the next one who is dressed the same. This is the only place that makes any:
+ * What cars look like, made ahead of time. Whoever has gone leaves theirs behind for the next one who is
+ * dressed the same. This is the only place that makes any:
  *
- *     views.expect([['hayri'], []]);           // while nobody minds if it takes a second
+ *     views.expect([['hayri'], []]);           // makes what is missing, a little with every picture
  *     if (views.ready(['hayri'], run)) …       // now, or not yet: then one asks again in the next frame
  *     const view = views.take(['hayri']);      // now, whatever it takes
  *     views.back(view);                        // and nothing of whose it was is left on it
  *
- * All the rust and dirt of another owner at once would take longer than a blink, too. So each time somebody asks
+ * All the rust and dirt of another owner at once would take longer than a blink. So each time somebody asks
  * whether it is `ready`, a few parts more look like those of the car that comes.
  */
 import type { Object3D } from 'three';
-import { signals } from '../../../sim/index.ts';
 import type { CarRun, CarSpec, CarState } from '../../../sim/index.ts';
 import type { Mould } from '../../render/model.ts';
 import type { Stage } from '../../render/stage.ts';
+import { atOnce } from '../../car/steps.ts';
+import type { Steps } from '../../car/steps.ts';
 import { CarView } from '../../car/view.ts';
 import type { CarModels } from '../../car/view.ts';
 import { Plates } from './plates.ts';
@@ -26,8 +27,8 @@ export type Wears = readonly string[];
 const DEEP = -60;
 /** So many are there even if everybody is dressed the same: one drives out, and the next one drives in. */
 const FEWEST = 2;
-/** `CarView.update` looks at ten parts and paints two. After so many times it has painted all of them, and so many go into a frame. */
-const ROUNDS = { all: 400, frame: 2 } as const;
+/** So many parts are painted in a frame. */
+const PAINTED = 4;
 
 interface Body {
   readonly wears: string;
@@ -49,8 +50,10 @@ export class Views {
   /** The graphics card is still to see these, or has seen them in the last picture. */
   #fresh: CarView[] = [];
   #drawn: CarView[] = [];
-  /** Whoever comes next, and how much of them is still to be painted. */
-  #next: { readonly car: CarState; readonly view: CarView; left: number } | null = null;
+  /** Somebody needs these, the first one first. */
+  #orders: { readonly wears: string; readonly work: Steps<CarView> }[] = [];
+  /** Whoever comes next, and what is still to be painted for them. Null if that is nothing. */
+  #next: { readonly car: CarState; readonly view: CarView; work: Steps<void> | null } | null = null;
 
   constructor(stage: Stage, spec: CarSpec, models: CarModels, press: Mould) {
     [this.#stage, this.#spec, this.#models, this.#press] = [stage, spec, models, press];
@@ -65,23 +68,40 @@ export class Views {
       wanted.set(wears.join(), one);
     });
     for (const { wears, much } of wanted.values()) {
-      const there = [...this.#all.values()].filter((one) => one.wears === wears.join()).length;
-      for (let i = there; i < much; i++) this.#make(wears);
+      const there = [...this.#all.values(), ...this.#orders].filter((one) => one.wears === wears.join()).length;
+      for (let i = there; i < much; i++) this.#order(wears);
     }
+  }
+
+  #order(wears: Wears): void {
+    this.#orders.push({ wears: wears.join(), work: this.#make(wears) });
+  }
+
+  /** The next small thing about whatever is being made. */
+  #goesOn(): void {
+    if (this.#orders[0]?.work.next().done === true) this.#orders.shift();
   }
 
   /** Asked once in every frame from the moment one knows that this car comes. */
   ready(wears: Wears, run: CarRun): boolean {
-    if (this.#next?.car !== run.car) this.#next = { car: run.car, view: this.#spare(wears) ?? this.#make(wears), left: ROUNDS.all };
-    const { view } = this.#next;
-    view.detail = 'far';
-    for (let i = 0; i < ROUNDS.frame && this.#next.left > 0; i++, this.#next.left--) view.update(run.car, signals(run), 1 / 60);
-    return this.#next.left === 0;
+    const { car } = run;
+    if (this.#next?.car !== car) {
+      const view = this.#spare(wears);
+      if (view === undefined) {
+        if (!this.#orders.some((one) => one.wears === wears.join())) this.#order(wears);
+        this.#goesOn();
+        return false;
+      }
+      this.#next = { car, view, work: view.becoming(car) };
+    }
+    const next = this.#next;
+    for (let i = 0; i < PAINTED && next.work !== null; i++) if (next.work.next().done === true) next.work = null;
+    return next.work === null;
   }
 
   take(wears: Wears): CarView {
     const next = this.#next?.view;
-    const view = next !== undefined && this.#all.get(next)!.wears === wears.join() ? next : this.#spare(wears) ?? this.#make(wears);
+    const view = next !== undefined && this.#all.get(next)!.wears === wears.join() ? next : this.#spare(wears) ?? this.#now(wears);
     if (view === next) this.#next = null;
     this.#free.delete(view);
     view.root.visible = true;
@@ -116,8 +136,16 @@ export class Views {
     return [...this.#free].find((view) => this.#all.get(view)!.wears === wears.join());
   }
 
-  #make(wears: Wears): CarView {
-    const view = new CarView(this.#stage, this.#spec, this.#models, { wears });
+  /** One that nobody has time to wait for, even if somebody is at it. */
+  #now(wears: Wears): CarView {
+    const order = this.#orders.find((one) => one.wears === wears.join());
+    this.#orders = this.#orders.filter((one) => one !== order);
+    return atOnce(order?.work ?? this.#make(wears));
+  }
+
+  *#make(wears: Wears): Steps<CarView> {
+    const view = yield* CarView.inSteps(this.#stage, this.#spec, this.#models, { wears });
+    yield;
     const plates = new Plates(this.#stage, this.#press, view);
     const whole = new Map<Object3D, Object3D | null>();
     view.root.traverse((one) => whole.set(one, one.parent));
@@ -142,6 +170,7 @@ export class Views {
       for (const shade of engine) shade.visible = inside && view.isOpen('bonnet') > 0;
       for (const shade of cabin) shade.visible = inside;
     }
+    this.#goesOn();
     for (const view of this.#drawn) if (this.#free.has(view)) view.root.visible = false;
     [this.#drawn, this.#fresh] = [this.#fresh, []];
   }

@@ -10,11 +10,13 @@
  *     cars.expect(['taxi', 'cream']);          // makes them ready, while nobody minds if it takes a second
  *     cars.onStands = (id, spot) => …; cars.onGone = (id) => …;
  */
-import { Object3D, Quaternion, Vector3 } from 'three';
+import { Object3D, Vector3 } from 'three';
 import { Machine } from '../../../audio/machine.ts';
 import type { AudioGraph } from '../../../audio/graph.ts';
 import { runFor, signals } from '../../../sim/index.ts';
 import type { CarId, CarRun, Comes, GameEvent, Signals } from '../../../sim/index.ts';
+import { patternOf } from '../../car/pattern.ts';
+import { calmly } from '../../car/steps.ts';
 import { loadCar } from '../../car/view.ts';
 import type { Load } from '../../car/springs.ts';
 import type { CarModels, CarView } from '../../car/view.ts';
@@ -32,7 +34,6 @@ import type { Wears } from './views.ts';
 import { AXLE } from './way.ts';
 import type { Pose } from './way.ts';
 
-const WHEELS = ['fl', 'fr', 'rl', 'rr'] as const;
 /** The tops of the cushions, in metres of the car. */
 export type Seat = 'driver' | 'passenger' | 'rear_left' | 'rear_right';
 const SEATS: Readonly<Record<Seat, readonly [number, number, number]>> = {
@@ -69,10 +70,7 @@ export class Car {
   lightens: (() => void) | null = null;
   /** Where people sit in it, looking ahead. The seats sway with the car. */
   readonly seats: Readonly<Record<Seat, Object3D>>;
-  readonly #sprung: Object3D;
-  readonly #wheels: readonly { readonly node: Object3D; readonly rest: Quaternion }[];
   readonly #loads = new Set<string>();
-  #turned = { rolled: 0, steer: 0 };
   #blinks = 0;
 
   constructor(rolls: Rolling, view: CarView, voice: Machine, now: Signals) {
@@ -80,18 +78,14 @@ export class Car {
     this.view = view;
     this.voice = voice;
     this.signals = now;
-    this.#sprung = view.root.getObjectByName('sprung')!;
+    const sprung = view.root.getObjectByName('sprung')!;
     this.seats = Object.fromEntries(Object.entries(SEATS).map(([name, at]) => {
       const seat = new Object3D();
       seat.name = `sit:${name}`;
       seat.position.set(...at);
-      this.#sprung.add(seat);
+      sprung.add(seat);
       return [name, seat];
     })) as Record<Seat, Object3D>;
-    this.#wheels = WHEELS.map((name) => {
-      const node = view.part(`wheel_${name}`)!;
-      return { node, rest: node.quaternion.clone() };
-    });
   }
 
   get id(): CarId {
@@ -149,29 +143,8 @@ export class Car {
     this.goesOut?.();
     this.lightens?.();
     for (const who of this.#loads) this.view.load(who, null);
-    for (const { node, rest } of this.#wheels) node.quaternion.copy(rest);
-  }
-
-  /** After the view has been brought up to date: what only somebody knows who has seen it roll. */
-  sways(radius: number): void {
-    const { ride } = this.signals;
-    const { steer, rolled } = this.rolls;
-    this.#sprung.rotation.x -= ride.pitch;
-    this.#sprung.position.y += (ride.lift.front + ride.lift.rear) / 2;
-    // As long as it stands, its wheels belong to whoever works on them.
-    if (rolled !== this.#turned.rolled || steer !== this.#turned.steer) {
-      this.#turned = { rolled, steer };
-      this.#wheels.forEach(({ node, rest }, i) => {
-        node.quaternion.setFromAxisAngle(ACROSS, -rolled / radius).multiply(rest);
-        if (i < 2) node.quaternion.premultiply(q.setFromAxisAngle(UP, steer));
-      });
-    }
-    this.view.root.updateMatrixWorld(true);
   }
 }
-
-const q = new Quaternion();
-const [UP, ACROSS] = [new Vector3(0, 1, 0), new Vector3(1, 0, 0)];
 
 export interface CarsKit extends TrafficKit {
   readonly stage: Stage;
@@ -219,7 +192,10 @@ export class Cars {
     const { stage, models, game } = this.#kit;
     const [car, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
     this.#models = car;
-    this.#views = new Views(stage, game().content.cars.keklik!, this.#models, press);
+    const spec = game().content.cars.keklik!;
+    // All that cars have in common. After that each of them is made in the blink of an eye.
+    await calmly(patternOf(spec, car));
+    this.#views = new Views(stage, spec, car, press);
   }
 
   /** The tow truck. Until it is there, what it would bring is pushed. */
@@ -375,8 +351,8 @@ export class Cars {
       car.view.detail = far > (car.view.detail === 'far' ? 11 : 12.5) ? 'far' : 'near';
       car.place();
       car.drives(run.car.live.controls, dt);
+      car.view.roll(car.rolls.rolled / run.spec.road.wheel, car.rolls.steer);
       car.view.update(run.car, car.signals, dt);
-      car.sways(run.spec.road.wheel);
       car.voice.hear(car.signals, ear, { hood: car.view.isOpen('bonnet') > 0.5 ? 0 : 1 });
     }
     this.#truck?.show(dt, ear, this.#traffic.tow);

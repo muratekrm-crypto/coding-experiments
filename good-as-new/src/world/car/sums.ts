@@ -23,12 +23,17 @@ function corner(x: number, y: number, z: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Soft noise in space, 0 to 1, always the same. */
+/** Between two corners of the noise that are next to each other. */
+const edge = (i: number, j: number, k: number, t: number): number => mix(corner(i, j, k), corner(i + 1, j, k), t);
+
+/** Soft noise in space, 0 to 1, always the same. Asked for each corner of a car, so it makes nothing that somebody has to clear away. */
 export function wander(x: number, y: number, z: number): number {
-  const [i, j, k] = [Math.floor(x), Math.floor(y), Math.floor(z)];
-  const [a, b, c] = [smooth(0, 1, x - i), smooth(0, 1, y - j), smooth(0, 1, z - k)];
-  const edge = (dy: number, dz: number) => mix(corner(i, j + dy, k + dz), corner(i + 1, j + dy, k + dz), a);
-  return mix(mix(edge(0, 0), edge(1, 0), b), mix(edge(0, 1), edge(1, 1), b), c);
+  const i = Math.floor(x);
+  const j = Math.floor(y);
+  const k = Math.floor(z);
+  const a = smooth(0, 1, x - i);
+  const b = smooth(0, 1, y - j);
+  return mix(mix(edge(i, j, k, a), edge(i, j + 1, k, a), b), mix(edge(i, j, k + 1, a), edge(i, j + 1, k + 1, a), b), smooth(0, 1, z - k));
 }
 
 /** A number from 0 to 1 for a name, always the same: which way a bolt leans, when a lid shivers. */

@@ -10,6 +10,7 @@ import type { Sign } from '../people/notice.ts';
 import { square } from './ahead.ts';
 import { failed, reveal } from './back.ts';
 import { alike, beside, comesFrom, compare, ear, isTold, leavesHow, listens, minds } from './ears.ts';
+import type { Beside } from './ears.ts';
 import { pieces, worked } from './harm.ts';
 import { carOf, driverOf, drivesOff, isShop, jobOf, kindOf, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
@@ -29,9 +30,9 @@ export function isApart(game: Here, job: Job, run: CarRun): boolean {
 }
 
 /** What there is now and wasn't when it came, and plain enough for this person to ask about. */
-export function asks(game: Here, job: Job, run: CarRun, { worse }: Felt): Sign[] {
+export function asks(game: Here, job: Job, run: CarRun, { worse }: Felt, known?: Beside): Sign[] {
   if (worse.length === 0) return [];
-  const at = beside(run);
+  const at = known ?? beside(run);
   return worse.filter((sign) => minds(who(game, job.who), at, sign));
 }
 

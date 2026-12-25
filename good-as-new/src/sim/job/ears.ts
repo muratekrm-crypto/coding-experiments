@@ -17,7 +17,7 @@ import type { How } from '../people/lines.ts';
 import { TUNE } from '../people/tune.ts';
 import type { Character } from '../people/types.ts';
 import { lineFor } from './bill.ts';
-import { driverOf, isShop, who } from './inside.ts';
+import { carOf, driverOf, isShop, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { suspects, without, worked } from './harm.ts';
 import { DOOR } from './tune.ts';
@@ -46,6 +46,11 @@ export function compare(came: readonly Sign[], goes: readonly Sign[]): Felt {
     better: came.filter((sign) => clear(sign) && !still(sign, goes)),
     worse: goes.filter((sign) => clear(sign) && !known(sign)),
   };
+}
+
+/** What somebody has noticed on their way to you. */
+export function noticed(game: Here, about: Pick<Job, 'car' | 'who'>): Sign[] {
+  return notice(carOf(game, about)!, driverOf(game, who(game, about.who)), game.state.desk.roads[about.car] ?? []);
 }
 
 /** What they notice about it now. */
@@ -79,10 +84,10 @@ export function beside(run: CarRun): Beside {
 
 /**
  * How it gets out of here. One that doesn't start goes the way it came; one that came on its own wheels and
- * doesn't start any more goes on the hook, and so does one that isn't all there.
+ * doesn't start any more goes on the hook, and so does one that isn't all there. `at`: if it has been started already.
  */
-export function leavesHow(run: CarRun | null, came: How | undefined, whole = true): How {
-  if (run === null || (whole && beside(run).runs)) return 'wheels';
+export function leavesHow(run: CarRun | null, came: How | undefined, whole = true, at?: Beside): How {
+  if (run === null || (whole && (at ?? beside(run)).runs)) return 'wheels';
   return whole && came === 'pushed' ? 'pushed' : 'towed';
 }
 

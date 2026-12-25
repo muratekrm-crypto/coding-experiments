@@ -6,6 +6,9 @@
 import { Ray, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import { craftIndex } from '../render/vertex.ts';
+import { atOnce } from './steps.ts';
+import type { Steps } from './steps.ts';
+import { clamp } from './sums.ts';
 
 /** Metres: parts of a mesh that lie this close belong together, even if no triangle joins them. */
 const TOUCHES = 0.006;
@@ -14,6 +17,8 @@ export class Tube {
   /** The line, from one end to the other. */
   readonly line: readonly Vector3[];
   readonly length: number;
+  /** Metres from each point of it to the next. */
+  readonly #pieces: readonly number[];
   /** Radius in the middle. */
   readonly radius: number;
   /** What it was measured from, or the rounder one that is drawn. */
@@ -25,19 +30,28 @@ export class Tube {
     this.line = line;
     this.radius = radius;
     this.#mesh = mesh;
-    this.length = line.slice(1).reduce((sum, p, i) => sum + p.distanceTo(line[i] as Vector3), 0);
+    this.#pieces = line.slice(1).map((p, i) => p.distanceTo(line[i] as Vector3));
+    this.length = this.#pieces.reduce((sum, one) => sum + one, 0);
   }
 
   /** `start` says which end is 0: the one nearer to it. */
   static of(geometry: BufferGeometry, start: Vector3): Tube {
+    return atOnce(Tube.found(geometry, start));
+  }
+
+  /** The same, one step after the other. */
+  static* found(geometry: BufferGeometry, start: Vector3): Steps<Tube> {
     const net = netOf(geometry);
     const { points } = net;
     const near = closed(net);
+    yield;
     const end = farthest(walk(near, points, 0));
+    yield;
     const one = walk(near, points, end);
     const other = farthest(one);
+    yield;
     const turned = (points[end] as Vector3).distanceTo(start) > (points[other] as Vector3).distanceTo(start);
-    const way = turned ? walk(near, points, other) : one;
+    const way = Array.from(turned ? walk(near, points, other) : one);
     const long = Math.max(...way.filter(Number.isFinite));
     const box = geometry.boundingBox?.getSize(new Vector3()) ?? new Vector3();
     let thick = Math.max(0.012, Math.min(box.x, box.y, box.z) * 0.45);
@@ -45,22 +59,19 @@ export class Tube {
     // The first guess is askew at the ends, because the way round a ring counts as way along the
     // hose. Asking which point of that line each corner is next to, a few times over, puts it right.
     for (let round = 0; round < 5; round++) {
+      yield;
       const rough = new Tube(line, 0);
-      thick = Math.max(0.012, rough.#across(points) * 1.1);
-      line = middles(points, points.map((p) => rough.along(p)), Math.min(26, Math.max(6, Math.ceil(rough.length / thick))));
+      const places = points.map((p) => rough.nearest(p));
+      thick = Math.max(0.012, across(places) * 1.1);
+      line = middles(points, places.map(({ t }, i) => rough.#beyond(t, points[i] as Vector3)), Math.min(26, Math.max(6, Math.ceil(rough.length / thick))));
     }
-    return new Tube(line, new Tube(line, 0).#across(points), geometry);
+    yield;
+    const rough = new Tube(line, 0);
+    return new Tube(line, across(points.map((p) => rough.nearest(p))), geometry);
   }
 
-  /** Radius in the middle, going by what lies round the line. */
-  #across(points: readonly Vector3[]): number {
-    const all = points.map((p) => this.nearest(p)).filter(({ t }) => t > 0.2 && t < 0.8).map(({ away }) => away).sort((a, b) => a - b);
-    return all[all.length >> 1] ?? 0.004;
-  }
-
-  /** Like `t` of `nearest`, but going on beyond both ends. */
-  along(p: Vector3): number {
-    const { t } = this.nearest(p);
+  /** Where a point is along the line, of which `t` is the nearest place: both ends go on for ever. */
+  #beyond(t: number, p: Vector3): number {
     if (t > 0 && t < 1) return t;
     const [end, next] = (t <= 0 ? [this.line[0], this.line[1]] : [this.line.at(-1), this.line.at(-2)]) as [Vector3, Vector3];
     const out = end.clone().sub(next).normalize();
@@ -109,20 +120,25 @@ export class Tube {
   }
 
   /** Where along the line a point is, 0 to 1, how far from it, and the point of the line next to it. */
-  nearest(p: Vector3): { t: number; away: number; on: Vector3 } {
-    let [best, t, walked] = [Infinity, 0, 0];
+  nearest(p: Vector3): Nearest {
+    const { line } = this;
+    let best = Infinity;
+    let t = 0;
+    let walked = 0;
     const on = new Vector3();
-    const [way, c] = [new Vector3(), new Vector3()];
-    for (let i = 0; i + 1 < this.line.length; i++) {
-      const [a, b] = [this.line[i], this.line[i + 1]] as [Vector3, Vector3];
-      way.subVectors(b, a);
-      const long = way.length();
-      const s = long === 0 ? 0 : Math.min(1, Math.max(0, c.subVectors(p, a).dot(way) / (long * long)));
-      c.copy(a).addScaledVector(way, s);
-      const away = c.distanceTo(p);
+    // Plain numbers: every corner of every hose is asked about, some of them a dozen times.
+    for (let i = 0; i + 1 < line.length; i++) {
+      const a = line[i] as Vector3;
+      const b = line[i + 1] as Vector3;
+      const long = this.#pieces[i] as number;
+      const [x, y, z] = [b.x - a.x, b.y - a.y, b.z - a.z];
+      const s = long === 0 ? 0 : clamp(((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / (long * long));
+      at.set(a.x + x * s, a.y + y * s, a.z + z * s);
+      const away = at.distanceTo(p);
       if (away < best) {
-        [best, t] = [away, (walked + s * long) / this.length];
-        on.copy(c);
+        best = away;
+        t = (walked + s * long) / this.length;
+        on.copy(at);
       }
       walked += long;
     }
@@ -166,7 +182,15 @@ export class Tube {
   }
 }
 
-const [ray, hit] = [new Ray(), new Vector3()];
+const [ray, hit, at] = [new Ray(), new Vector3(), new Vector3()];
+
+interface Nearest { readonly t: number; readonly away: number; readonly on: Vector3 }
+
+/** Radius of a hose in the middle, going by how far its corners are from the line. */
+function across(places: readonly Nearest[]): number {
+  const all = places.filter(({ t }) => t > 0.2 && t < 0.8).map(({ away }) => away).sort((a, b) => a - b);
+  return all[all.length >> 1] ?? 0.004;
+}
 
 /** Cuts a cloud of points into slices by a number each has, and joins the middles of those. */
 function middles(points: readonly Vector3[], along: readonly number[], count: number): Vector3[] {
@@ -188,18 +212,21 @@ function middles(points: readonly Vector3[], along: readonly number[], count: nu
   return soft;
 }
 
+/** One number for a place, `1 / fine` metres wide. With tenths of a millimetre that works up to six metres from the middle of a model. */
+export const placeOf = (x: number, y: number, z: number, fine: number): number =>
+  ((Math.round(x * fine) + HALF) * 2 * HALF + Math.round(y * fine) + HALF) * 2 * HALF + Math.round(z * fine) + HALF;
+const HALF = 65536;
+
 /** The corners of a mesh, those in the same place taken as one, and which lie next to which. */
 export function netOf(geometry: BufferGeometry): { points: Vector3[]; near: number[][]; whose: Int32Array } {
   const position = geometry.getAttribute('position');
   const points: Vector3[] = [];
   const whose = new Int32Array(position.count);
-  const known = new Map<string, number>();
-  const p = new Vector3();
+  const known = new Map<number, number>();
   for (let i = 0; i < position.count; i++) {
-    p.fromBufferAttribute(position, i);
-    const key = `${Math.round(p.x * 1e4)} ${Math.round(p.y * 1e4)} ${Math.round(p.z * 1e4)}`;
+    const key = placeOf(position.getX(i), position.getY(i), position.getZ(i), 1e4);
     let at = known.get(key);
-    if (at === undefined) known.set(key, at = points.push(p.clone()) - 1);
+    if (at === undefined) known.set(key, at = points.push(new Vector3().fromBufferAttribute(position, i)) - 1);
     whose[i] = at;
   }
   const near = points.map((): number[] => []);
@@ -220,10 +247,15 @@ export function netOf(geometry: BufferGeometry): { points: Vector3[]; near: numb
 
 /** Joins what lies close together, too: the strands of a braid touch without sharing a corner. */
 function closed({ points, near }: { points: Vector3[]; near: number[][] }): number[][] {
-  points.forEach((p, a) => {
-    for (let b = a + 1; b < points.length; b++) {
+  // In a row from left to right, each has to look only at the few that follow.
+  const row = points.map((_, i) => i).sort((a, b) => (points[a] as Vector3).x - (points[b] as Vector3).x);
+  row.forEach((a, k) => {
+    const p = points[a] as Vector3;
+    for (let n = k + 1; n < row.length; n++) {
+      const b = row[n] as number;
       const q = points[b] as Vector3;
-      if (Math.abs(p.x - q.x) > TOUCHES || p.distanceToSquared(q) > TOUCHES * TOUCHES || near[a]?.includes(b) === true) continue;
+      if (q.x - p.x > TOUCHES) break;
+      if (p.distanceToSquared(q) > TOUCHES * TOUCHES || near[a]?.includes(b) === true) continue;
       near[a]?.push(b);
       near[b]?.push(a);
     }
@@ -232,15 +264,19 @@ function closed({ points, near }: { points: Vector3[]; near: number[][] }): numb
 }
 
 /** How far it is to each point along the mesh. */
-function walk(near: readonly number[][], points: readonly Vector3[], from: number): number[] {
-  const far = points.map(() => Infinity);
-  const done = points.map(() => false);
+function walk(near: readonly number[][], points: readonly Vector3[], from: number): Float64Array {
+  const far = new Float64Array(points.length).fill(Infinity);
+  const done = new Uint8Array(points.length);
   far[from] = 0;
   for (let round = 0; round < points.length; round++) {
     let here = -1;
-    for (let i = 0; i < points.length; i++) if (done[i] === false && (here < 0 || (far[i] as number) < (far[here] as number))) here = i;
-    const so = far[here] as number;
-    if (so === Infinity) {
+    let so = Infinity;
+    for (let i = 0; i < far.length; i++) {
+      if (done[i] === 1 || (far[i] as number) >= so) continue;
+      here = i;
+      so = far[i] as number;
+    }
+    if (here < 0) {
       // The next piece of the mesh: over to it from wherever it comes nearest.
       const jump = leap(points, done);
       if (jump === null) break;
@@ -248,7 +284,7 @@ function walk(near: readonly number[][], points: readonly Vector3[], from: numbe
       round--;
       continue;
     }
-    done[here] = true;
+    done[here] = 1;
     const p = points[here] as Vector3;
     for (const next of near[here] as number[]) {
       const via = so + p.distanceTo(points[next] as Vector3);
@@ -259,12 +295,12 @@ function walk(near: readonly number[][], points: readonly Vector3[], from: numbe
 }
 
 /** The shortest way from what has been reached to what hasn't. */
-function leap(points: readonly Vector3[], done: readonly boolean[]): { from: number; to: number; away: number } | null {
+function leap(points: readonly Vector3[], done: Uint8Array): { from: number; to: number; away: number } | null {
   let best: { from: number; to: number; away: number } | null = null;
   for (let a = 0; a < points.length; a++) {
-    if (done[a] !== true) continue;
+    if (done[a] !== 1) continue;
     for (let b = 0; b < points.length; b++) {
-      if (done[b] === true) continue;
+      if (done[b] === 1) continue;
       const away = (points[a] as Vector3).distanceTo(points[b] as Vector3);
       if (best === null || away < best.away) best = { from: a, to: b, away };
       if (away < TOUCHES / 4) return best;
@@ -273,7 +309,7 @@ function leap(points: readonly Vector3[], done: readonly boolean[]): { from: num
   return best;
 }
 
-function farthest(way: readonly number[]): number {
+function farthest(way: Float64Array): number {
   let at = 0;
   way.forEach((far, i) => { if (Number.isFinite(far) && far > (way[at] as number)) at = i; });
   return at;

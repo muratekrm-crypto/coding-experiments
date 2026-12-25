@@ -22,7 +22,7 @@ function withCopies(slot: string) {
   assert.ok(levels.length > 1, `${slot} has no copies to test with`);
   const { stage } = table();
   const at = new Object3D();
-  const batch = new Batch(atOnce(sheetOf('one', [{ name: slot, levels }], true)), [{ at }], stage.materials.set(), () => null);
+  const batch = new Batch(atOnce(sheetOf('one', [{ name: slot, levels }], true)), [{ at }], stage.materials.set());
   const piece = batch.pieces[0] as Piece;
   const position = batch.geometry.getAttribute('position');
   const index = (batch.geometry.index as BufferAttribute).array;

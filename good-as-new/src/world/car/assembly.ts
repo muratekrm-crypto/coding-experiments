@@ -9,13 +9,14 @@ import type { CarState, RegionId, SlotId } from '../../sim/index.ts';
 import type { Materials, SceneMaterial } from '../render/materials.ts';
 import type { Model } from '../render/model.ts';
 import { Batch } from './batch.ts';
-import type { Eye, Hung, Piece, Placed } from './batch.ts';
+import type { Hung, Piece, Placed } from './batch.ts';
 import type { Forced } from './faces.ts';
 import type { Hangs, Lot, Pattern } from './pattern.ts';
 import type { Bolt, Part, Rig } from './rig.ts';
 import type { Contacts, Growth, Hose, Rubber, Shape } from './shape.ts';
 import type { Span, Spans } from './spans.ts';
 import type { Spinner } from './spin.ts';
+import type { Steps } from './steps.ts';
 
 /** Nodes that are no slot but can only be seen once a part is off. */
 const BEHIND: Readonly<Record<string, SlotId>> = { rocker_shaft: 'rocker_cover', gasket_eyes: 'head' };
@@ -57,7 +58,7 @@ export interface Tear {
 }
 
 /** Scale where water has dried, by the grime of a region, and how much of that comes from here. */
-interface Dried {
+export interface Dried {
   growth: Growth;
   shape: Shape;
   region: RegionId;
@@ -91,12 +92,11 @@ interface Kit {
   rig: Rig;
   spans: Spans;
   models: readonly Model[];
-  eye: () => Eye | null;
   /** Nodes that this car doesn't wear. */
   off: ReadonlySet<string>;
 }
 
-export function assemble({ materials, rig, spans, models, eye, off }: Kit, { plans, tears }: Pattern): Assembly {
+export function* assemble({ materials, rig, spans, models, off }: Kit, { plans, tears }: Pattern): Steps<Assembly> {
   const [outside, solid] = [new Set<Batch>(), new Set<Batch>()];
   const made: Assembly = {
     rig, materials, outside, solid, batches: [], drawn: [], turning: [], hoses: [], points: null, shapes: [], tears: new Map(), dried: new Map(), forced: new Map(),
@@ -120,7 +120,7 @@ export function assemble({ materials, rig, spans, models, eye, off }: Kit, { pla
     return { at: near.bone, other: far.bone };
   };
   for (const { sheet, lots, model: which, like, paint } of plans) {
-    const batch = new Batch(sheet, lots.map(({ hangs }) => hung(hangs)), ((models[which] as Model).meshOf(like) as { material: SceneMaterial }).material, eye);
+    const batch = new Batch(sheet, lots.map(({ hangs }) => hung(hangs)), ((models[which] as Model).meshOf(like) as { material: SceneMaterial }).material);
     made.batches.push(batch);
     if (which === 0) outside.add(batch);
     if (paint !== null) solid.add(batch);
@@ -134,6 +134,7 @@ export function assemble({ materials, rig, spans, models, eye, off }: Kit, { pla
       made.drawn.push({ piece, batch, node: object, part: rig.above(object), behind, bolt, seat: rig.bolts.get(seat ?? '') ?? null, when, fits: when === null });
       equip?.(made, batch, piece);
     });
+    yield;
   }
   for (const one of made.turning) one.rim = Math.max(...made.turning.filter(({ bearing }) => bearing === one.bearing).map(({ rim }) => rim));
   for (const [slot, { hangs, at, way }] of tears) if (!off.has(`slot:${slot}`)) made.tears.set(slot, { on: hung(hangs).at, at, way });

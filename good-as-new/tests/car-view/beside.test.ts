@@ -5,7 +5,8 @@ import type { BufferAttribute } from 'three';
 import { fork } from '../../src/sim/index.ts';
 import type { CarRun } from '../../src/sim/index.ts';
 import { arrive, bring, hotIdle, machine, without } from '../../tools/sim/lab.ts';
-import { apart, frame, look, picture } from './lab.ts';
+import type { Steps } from '../../src/world/car/steps.ts';
+import { apart, frame, look, lookInSteps, picture } from './lab.ts';
 
 type Seen = ReturnType<typeof look>;
 
@@ -91,6 +92,33 @@ test('a save is loaded in the middle: nothing stays from what stood there before
   stand(seen, without(rusty, ['hose_top', 'fan', 'battery']));
   stand(seen, clean);
   same(seen, ofClean, 'the car of the save');
+});
+
+test('one is made and dressed step by step while the other one runs, and both are as they would be alone', () => {
+  const seen = look();
+  stand(seen, clean);
+  const runs = fork(clean);
+  const comes = lookInSteps();
+  let steps = 0;
+  /** The one that is there moves on, right between two steps of the one that comes. */
+  const meanwhile = <T>(work: Steps<T>): T => {
+    for (;;) {
+      const { done, value } = work.next();
+      if (done === true) return value;
+      if (steps++ % 25 === 0) frame(seen, runs);
+    }
+  };
+  const other = meanwhile(comes);
+  meanwhile(other.view.becoming(rusty.car));
+  frame(other, rusty, 0);
+  same(other, ofRusty, 'the one that came in steps');
+  stand(seen, clean);
+  same(seen, ofClean, 'the one that was there');
+  // It has been looked at with nothing on before, and half of it has changed when somebody asks for all of it.
+  const work = other.view.becoming(clean.car);
+  for (let i = 0; i < 40; i++) work.next();
+  stand(other, clean);
+  same(other, ofClean, 'the one somebody could not wait for');
 });
 
 test('one drives off for good, and the others keep all they have', () => {

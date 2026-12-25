@@ -57,6 +57,18 @@ test('no plan breaks what was fitted yesterday', () => {
   assert.ok(yard.state.cars['taxi']!.parts['points']!.wear < 0.1, 'burnt again after a day');
 });
 
+test('what they have noticed they know when they turn up, and it stays that when their engine has run up to your door', () => {
+  const yard = new Yard(week([visit('fikret', 'taxi', { causes: ['points_worn'] })])).begin();
+  const { signs } = yard.at('door')!;
+  assert.ok(signs !== undefined && signs.length > 0);
+  yard.do({ type: 'car.wake', car: 'taxi', awake: true });
+  yard.own.game.tick(2);
+  yard.reopen();
+  const job = yard.greet();
+  assert.deepEqual(job.signs, signs);
+  assert.ok(yard.callers.every((one) => !('signs' in one)), 'it is written down twice');
+});
+
 test('across the street they find burnt points, and a melon, and leave a torn seat to whoever sits on it', () => {
   const yard = new Yard(week([visit('fikret', 'taxi', { causes: ['boot_roller'] })], [])).begin();
   const job = yard.greet();

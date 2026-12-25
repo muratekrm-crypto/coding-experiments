@@ -1,6 +1,5 @@
 /** Somebody comes in, says what is wrong, and answers what you ask. */
 import { needFor } from '../people/needs.ts';
-import { notice } from '../people/notice.ts';
 import { answer, tell, workBefore } from '../people/tell.ts';
 import type { Saying } from '../people/tell.ts';
 import { TUNE } from '../people/tune.ts';
@@ -8,8 +7,9 @@ import type { PersonId } from '../people/types.ts';
 import { complain, grumble, owe } from './amends.ts';
 import { costOf, lineFor } from './bill.ts';
 import { agree } from './deal.ts';
+import { noticed } from './ears.ts';
 import { leftAt } from './harm.ts';
-import { carOf, driverOf, isOwner, isShop, jobOf, kindOf, said, trustOf, who } from './inside.ts';
+import { carOf, isOwner, isShop, jobOf, kindOf, said, trustOf, who } from './inside.ts';
 import type { Here, JobCommand } from './inside.ts';
 import type { CarRun } from '../car/run.ts';
 import { onsetOf } from './onset.ts';
@@ -24,7 +24,7 @@ const QUESTIONS = 3;
 
 const speak = (game: Here, id: PersonId, { line, facts }: Saying, job: number): void => said(game, id, line, facts, job);
 
-export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ?? '', since, how, agreed }: On<'job.open'>): void {
+export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ?? '', since, how, agreed, signs: known }: On<'job.open'>): void {
   const { state } = game;
   if (state.jobs.some((one) => one.car === car && one.stage !== 'done')) throw new Error(`The car '${car}' is already in the shop`);
   const run = carOf(game, { car });
@@ -32,7 +32,7 @@ export function open(game: Here, { car, who: id = game.state.cars[car]?.owner ??
   const person = who(game, id);
   const roll = game.rng('visits');
   const troubles = state.desk.roads[car] ?? [];
-  const signs = notice(run, driverOf(game, person), troubles);
+  const signs = known ?? noticed(game, { car, who: id });
   const due = state.desk.due.find((one) => one.car === car && one.who === id) ?? null;
   const visits = state.jobs.filter((one) => one.who === id);
   const last = visits.at(-1);
