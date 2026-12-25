@@ -7,7 +7,7 @@ import { ACTION_NAMES } from '../../src/input/actions.ts';
 import { DEFAULT_SETTINGS } from '../../src/input/settings.ts';
 import { nextPrice } from '../../src/ui/papers/price.ts';
 import { trace } from '../../src/ui/screens/loading.ts';
-import { DEFAULTS, RANGES, readGameSettings } from '../../src/ui/settings.ts';
+import { DEFAULTS, RANGES, paperHow, readGameSettings } from '../../src/ui/settings.ts';
 
 const root = new URL('../..', import.meta.url).pathname;
 const read = (folder: string) => readdirSync(root + folder, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.ts')).map((name) => [name, readFileSync(`${root}${folder}/${name}`, 'utf8')] as const);
@@ -43,6 +43,16 @@ test('settings from anywhere make sense afterwards', () => {
   assert.deepEqual(read, { ...DEFAULTS, master: 1, brightness: RANGES.brightness[0], calm: true, paperSize: 2 });
   assert.equal(readGameSettings({}, { ...DEFAULTS, calm: true }).calm, true, 'what the computer wants, as long as nobody says otherwise');
   assert.equal(readGameSettings({ calm: false }, { ...DEFAULTS, calm: true }).calm, false);
+});
+
+test('sounds as paper: close by unless somebody says otherwise, and that is kept', () => {
+  assert.deepEqual(paperHow(DEFAULTS), { when: 'near', larger: false });
+  for (const soundPaper of ['off', 'near', 'always'] as const) {
+    const kept = readGameSettings(JSON.parse(JSON.stringify({ ...DEFAULTS, soundPaper, soundPaperLarge: true })));
+    assert.deepEqual(paperHow(kept), { when: soundPaper, larger: true });
+  }
+  for (const soundPaper of ['sometimes', '', true, 1, null]) assert.equal(readGameSettings({ soundPaper, soundPaperLarge: 'yes' }).soundPaper, 'near');
+  assert.equal(readGameSettings({ soundPaperLarge: 'yes' }).soundPaperLarge, false);
 });
 
 test('prices go up and down in numbers somebody would say', () => {

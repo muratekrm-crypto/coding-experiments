@@ -11,6 +11,7 @@ import { farewell } from './farewell.ts';
 import { lint } from './lint.ts';
 import { openings } from './openings.ts';
 import { radio } from './radio.ts';
+import { seen } from './seen.ts';
 
 export interface Part {
   /** Something has happened in the game: once for each event, after the rules and before `step`. */
@@ -32,4 +33,4 @@ export interface Part {
 }
 
 /** In this order, and by these names in a save. One that has to load something first comes when it is there. */
-export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, lint, openings, farewell };
+export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, lint, openings, farewell, seen };

@@ -118,6 +118,32 @@ test('nothing left to begin with, and no second time you hear about it', () => {
   assert.equal(one.find('shake.deal')!.done, true);
 });
 
+/** What you have done to it, and none of it has made it well. */
+const NOT_WELL: Record<string, [cause: string, seed: number, does: (one: Scene) => void]> = {
+  // The cracked one is somewhere else now, and is needed less there.
+  'only rarer': ['lead_cracked', 3, (one) => {
+    const [a, b] = [one.slot('lead_cracked'), 'lead_2'];
+    one.act({ type: 'part.off', slot: a }, { type: 'part.off', slot: b });
+    one.do({ type: 'part.swap', slot: a, with: b, car: one.car, by: 'you' });
+    one.act({ type: 'part.on', slot: a }, { type: 'part.on', slot: b });
+  }],
+  'a belt on the bench squeals at nobody': ['belt_slack', 2, (one) => one.act({ type: 'part.off', slot: 'belt' })],
+  'nor does an engine that doesn\'t start': ['belt_slack', 2, (one) => {
+    one.act({ type: 'part.off', slot: 'lead_1' }, { type: 'part.on', slot: 'lead_1' });
+    Object.assign(one.state.cars[one.car]!.battery, { charge: 0, health: 0 });
+  }],
+};
+
+for (const [how, [cause, seed, does]] of Object.entries(NOT_WELL)) {
+  test(`${how}: nobody calls that done`, () => {
+    const one = new Scene('bayram', cause, { seed, days: 6 });
+    does(one);
+    one.claim(one.slot(cause), FAULTS[cause]!.action, 60);
+    assert.equal(one.find('deal.done_already'), undefined);
+    assert.ok(one.job.shake !== null, 'they begin to haggle as if nothing had happened');
+  });
+}
+
 test('honest hands that work first lose between 15 and 30 % of what a day brings', () => {
   let [first, last] = [0, 0];
   for (const seed of [1, 2, 3]) {

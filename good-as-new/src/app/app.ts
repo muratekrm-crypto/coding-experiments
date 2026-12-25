@@ -18,6 +18,7 @@ import { DEFAULT_SETTINGS, readSettings } from '../input/settings.ts';
 import type { ControlSettings } from '../input/settings.ts';
 import { testing } from '../test/api.ts';
 import { Ui } from '../ui/index.ts';
+import { paperHow } from '../ui/settings.ts';
 import type { GameSettings } from '../ui/settings.ts';
 import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
@@ -254,6 +255,7 @@ export class App {
     };
     scene.note = (text) => this.diary.note(text);
     scene.calm = settings.calm;
+    scene.sounds = paperHow(settings);
     this.picture = { canvas, stage, scene };
     this.#fit();
     // Programs are translated and the first picture is drawn while the shutter is still down.
@@ -368,6 +370,7 @@ export class App {
     if (picture === null) return;
     picture.scene.brightness = game.brightness;
     picture.scene.calm = game.calm;
+    picture.scene.sounds = paperHow(game);
     if (game.quality !== this.#chosen) {
       this.#chosen = game.quality;
       void picture.stage.setQuality(this.#wanted(game.quality));

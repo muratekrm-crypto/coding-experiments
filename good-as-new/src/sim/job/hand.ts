@@ -7,13 +7,15 @@ import type { Sign } from '../people/notice.ts';
 import { workBefore } from '../people/tell.ts';
 import { TUNE } from '../people/tune.ts';
 import type { PersonId } from '../people/types.ts';
+import { again } from './again.ts';
+import { square } from './ahead.ts';
 import { needed } from './already.ts';
 import { owe, settle } from './amends.ts';
 import { comeAbout, reveal } from './back.ts';
 import { lineFor, linesOf, paidFor } from './bill.ts';
 import { beside, compare, leavesHow, listens, stillPlain } from './ears.ts';
 import { broken, worked } from './harm.ts';
-import { carOf, driverOf, drivesOff, isOwner, isShop, jobOf, kindOf, pay, said, who } from './inside.ts';
+import { carOf, driverOf, drivesOff, isOwner, isShop, jobOf, kindOf, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { touches } from './glove.ts';
 import { askedNow, asks, isApart, onTheWayHome, wavedOff } from './leave.ts';
@@ -163,8 +165,8 @@ function handOver(game: Here, job: Job, run: CarRun, { say, slot, there, now, fe
   if (agreed > 0) {
     const { with: kind, share } = person.pays ?? { with: null, share: 0 };
     said(game, job.who, 'hand.pays', { price: job.paid, agreed, with: job.paid > 0 ? kind : null, less: job.paid > 0 && job.paid < agreed }, id);
-    pay(game, Math.round(job.paid * (1 - share)), 'job');
-  }
+    square(game, job, Math.round(job.paid * (1 - share)), 'job');
+  } else square(game, job, 0, 'back');
   if (!unfound) touches(game, id);
   game.emit({ type: 'job.handed', job: id, who: job.who, say, paid: job.paid, told, how, minutes: TUNE.minutes.hand, ...(alone && { alone }) });
   game.emit({ type: 'job.felt', job: id, who: job.who, ...felt });
@@ -198,6 +200,7 @@ function comesOut(game: Here, job: Job, here: readonly PersonId[]): void {
   for (const id of new Set([job.who, ...here, ...job.watched.map((one) => one.who)])) {
     reveal(game, job, id, job.truth.filter((finding) => saw(id, finding)), 'seen');
   }
+  again(game, job);
   // Whoever undid it knows what should have been done up.
   const run = carOf(game, job)!;
   const own = workBefore(run.car.log, isOwner(game, job), job.opened)?.on;

@@ -7,8 +7,11 @@
 import { Bone, BufferAttribute, BufferGeometry, Matrix4, Object3D, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import type { SceneMaterial } from '../world/render/materials.ts';
 
-/** Measured on the model: the middle of each ring, the way out of a bolt, and the middle of the handle. */
-const MODEL = { size: 13, thumb: [-0.122, -0.0032, -0.0356], little: [0.0901, -0.0032, 0.0393], out: [0.322, 0.413, -0.852], grip: [0, 0, 0.0003] } as const;
+/**
+ * Measured on the model: the middle of each ring, the way out of a bolt, and where the middle of the fist is. That is as
+ * far out as the handle goes: there the force is, and the bolt stays in sight. The little finger ends before the free ring.
+ */
+const MODEL = { size: 13, thumb: [-0.122, -0.0032, -0.0356], little: [0.0901, -0.0032, 0.0393], out: [0.322, 0.413, -0.852], grip: [0.026, 0, 0.0103] } as const;
 /** Where along the handle its bones are, on the model. */
 const JOINTS = [-0.105, -0.07, -0.035, 0, 0.035, 0.07];
 
@@ -25,9 +28,11 @@ export interface Ring {
 /** How much longer and thicker than the model the handle is. A 17 isn't a 13 seen from nearer. */
 const handleScale = (size: number) => Math.sqrt(size / MODEL.size);
 
-/** How far the handle lies above its rings, and over which part of the way from a ring it gets there, on the model. */
+/** How far the handle lies above the ring that works, and over which part of the way from there it gets up to that, on the model. */
 const OFFSET = 0.026;
 const NECK = [0.014, 0.052] as const;
+/** The free ring is nearly in line with the handle, because a hand lies right beside it: how far it is below that, and from where. */
+const FREE = { below: 0.006, neck: [0.01, 0.026] } as const;
 const OUT = new Vector3(...MODEL.out).normalize();
 
 const soft = (t: number) => t * t * (3 - 2 * t);
@@ -43,10 +48,11 @@ function shape(size: number, p: Vector3, normal: Vector3): void {
   away.addScaledVector(OUT, -away.dot(OUT));
   const far = away.length();
   const near = 1 - soft(share(far, [0.015, 0.035]));
-  const t = share(far, NECK);
+  const [offset, neck] = end === 'thumb' ? [OFFSET, NECK] : [FREE.below, FREE.neck];
+  const t = share(far, neck);
   p.multiplyScalar(h).lerp(middle.clone().multiplyScalar(h).add(p.clone().divideScalar(h).sub(middle).multiplyScalar(s)), near);
-  p.addScaledVector(OUT, OFFSET * h * soft(t));
-  const steep = (OFFSET * 6 * t * (1 - t)) / (NECK[1] - NECK[0]);
+  p.addScaledVector(OUT, (OFFSET - offset * (1 - soft(t))) * h);
+  const steep = (offset * 6 * t * (1 - t)) / (neck[1] - neck[0]);
   if (far > 1e-6) normal.applyAxisAngle(away.cross(OUT).normalize(), Math.atan(steep));
 }
 

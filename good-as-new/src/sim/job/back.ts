@@ -13,7 +13,7 @@ import type { SignKind } from '../people/notice.ts';
 import { TUNE } from '../people/tune.ts';
 import type { Character, PersonId, Want } from '../people/types.ts';
 import { linesOf } from './bill.ts';
-import { ear } from './ears.ts';
+import { ear, listens } from './ears.ts';
 import { leftAt } from './harm.ts';
 import { carOf, isShop, jobOf, kindOf, takeOut, trustOf, who } from './inside.ts';
 import type { Here } from './inside.ts';
@@ -66,6 +66,19 @@ export function wantOf(game: Here, job: Job): Want {
     && one.truth.some(({ what, known }) => LIED.includes(what) && known.includes(job.who)));
   const want = !isLie(job) ? honest : before && cheated !== 'fix' ? 'money' : cheated;
   return want === 'money' && job.paid === 0 ? 'fix' : want;
+}
+
+/** What was new on the way home can be gone by the morning, and nobody gets up early about something that isn't there any more. */
+export function blowsOver(game: Here, due: Due): boolean {
+  const job = jobOf(game, due.job);
+  const run = carOf(game, job);
+  if (due.about !== 'worse' || job.outcome !== 'failed' || run === null) return false;
+  if (listens(game, job, run).some(({ what }) => what === job.fresh)) return false;
+  const { desk } = game.state;
+  desk.due = desk.due.filter((one) => one !== due);
+  job.outcome = 'running';
+  delete job.fresh;
+  return true;
 }
 
 /** Puts them in the diary. Whoever is coming anyway comes for the worse of the two. */

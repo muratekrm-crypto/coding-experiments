@@ -4,6 +4,8 @@ import type { NoiseKind } from '../car/signals.ts';
 export const DOOR = {
   /** What was there for one moment of a whole morning, or faintly for a few, nobody would swear to: how strong, times how often. */
   passing: 0.05,
+  /** From here on an engine shakes so that anybody sees it. */
+  uneven: 0.45,
   /** What was at least this much as strong when it came isn't new, unless there is so much more of it now. */
   louder: 0.6, oftener: 0.2,
   /** Seconds between "Nothing? Really nothing?" and the key, if you say no more than that. */
@@ -34,6 +36,11 @@ export const DOOR = {
   gone: { doubt: 0.6, looks: 0.5 },
   /** What is left of the patience for a second handshake, and how far they doubt what you have only just found. */
   again: { patience: 0.6, doubt: 0.45 },
+  /**
+   * Days within which a second new one in the same place is something to ask about, and how far they doubt it.
+   * Whoever can read neither a car nor a face so well only says what a lot of coils a car needs.
+   */
+  another: { days: 60, doubt: 0.35, sees: 0.25 },
   /** A bolt turned out this far lies on your cloth, where everybody can see it. */
   out: 0.05,
 } as const;

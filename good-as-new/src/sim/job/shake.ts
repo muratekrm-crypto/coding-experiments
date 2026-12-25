@@ -194,9 +194,10 @@ function callSeref(shake: Shake): void {
   shake.middle = clamp(round(clamp(between, least, Math.max(least, before?.limit ?? limit))), least, yours);
 }
 
-/** Clap, and it is his number, unless you'd rather take theirs. Anything else, and three hands come apart. */
+/** Clap, or let yours sink with the two on top of it, and it is his number, unless you'd rather take theirs. Hold on to yours, and three hands come apart. */
 function answerSeref(shake: Shake, act: Move): void {
-  if (act.move === 'clap') close(shake, act.on === 'theirs' ? shake.theirs : shake.middle!);
+  if (act.move === 'clap' && act.on === 'theirs') close(shake, shake.theirs);
+  else if (act.move === 'clap' || act.move === 'give') close(shake, shake.middle!);
   else shake.end = 'off';
 }
 

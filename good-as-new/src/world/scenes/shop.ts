@@ -19,6 +19,7 @@ import type { MarkId } from '../../content/places/shop.ts';
 import { STEP, createGame, dateOf, loadGame, skyOf } from '../../sim/index.ts';
 import type { Content, Game, GameEvent } from '../../sim/index.ts';
 import { Player } from '../camera/player.ts';
+import type { How } from '../fx/paper.ts';
 import type { Daylight } from '../render/daylight.ts';
 import { Models } from '../render/model.ts';
 import type { Stage } from '../render/stage.ts';
@@ -125,6 +126,7 @@ export class Shop implements Scene {
   /** What falls from the sky. Whoever builds weather changes it, and the light follows. */
   weather: Weather = { look: 'sun', much: 0 };
   light: Daylight;
+  sounds: How = { when: 'near', larger: false };
   done: () => void = () => {};
   note: (text: string) => void = () => {};
 

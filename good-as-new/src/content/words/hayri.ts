@@ -800,6 +800,11 @@ export const hayri: Stock = {
       "Not overnight, please. I'd lie awake.",
     ] },
   ],
+  // It is harder for him to say than for you to hear.
+  'claim.only_car': [
+    { if: { apart: true }, mood: 'quiet', say: ["I'd rather not begin again. If you'd just put it all back?", "I think we had finished talking about it. I'll wait for the rest.", "Please. Only so that I can drive it home."] },
+    { if: { apart: false }, mood: 'quiet', say: ["I think I'll go now, if I may.", 'We had finished talking about it, I believe.', 'Another time, perhaps. Good day to you.'] },
+  ],
   'claim.waits': [
     "Of course. I'll walk. It's eleven hundred and forty steps. #joke",
     "Then I'll leave it here and come by later.",

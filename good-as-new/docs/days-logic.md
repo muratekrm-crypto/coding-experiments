@@ -89,3 +89,73 @@ The table was counted again after 1.25f. Then three of ten crooks ended above th
 **Cengiz mends the car, not the bill.** Whoever has found out a lie (`patch`, `unchanged`, `used`, `needless`, `invented`) comes for the money, with or without the car. If it breaks down before they get to you and is mended across the street, what was wrong with the car has been said over there. What they paid for nothing hasn't: `job.away {mended}` keeps that visit and turns it back into the one about the lie. They come in the car he has mended, never on the hook, or on foot if it stands again, with nothing from the breakdown in their hand. It doesn't hold for whoever has stood here about it before and was sent away, for strangers, and for whoever only had a repair that failed. Of those who lose their place among the two stories only the ones whose car couldn't stand there any longer keep the bill; the others let it go, and `grudge` sees to it that those are the small ones. Before this rule one crooked life in ten (seed 10) kept 690 lira for a clutch that was never changed, because the minibus broke down on the way home. What only somebody's back minds (`comfort` in `kinds.ts`: seats and mats) he leaves alone, unless it was promised.
 
 `node tools/sim/days.ts table [seeds] [mechanics]` prints a line per week, `diary <mechanic> <seed>` the whole life. A life takes five to seven seconds, a fifth of it for what owners remember of the road.
+
+## 5. Trade
+
+A part is one thing in one place, with a history. **Nobody lies about one:** what is wrong with it is true whether anybody knows it or not, the hand finds it, and Rıza only leaves it out.
+
+`createGame(market, seed)` has the shelf (`market` in `src/content/stock.ts` is `{ ...demirkuyu, ...trade }`). Content without `trade` has no `state.trade`, and every part is simply there, as in all games before. The same holds at Cengiz's and on your Sundays (`clock.aside`).
+
+**Where things are.** `state.trade.things`: `at` is `shelf`, `cloth`, `car`, `box`, `vahit` or `riza`, and whatever has left all of them went with a `thing.gone`. The numbers are in `own`, and while a thing sits in a car only in the car. In: `part.fit {slot, thing}`, or `{slot, grade}` for the one of that grade that has lain there longest. Out: it lies on the `cloth` as somebody's; after the handover in the box; with whoever asked for it, at their home. `part.take {slot}` lifts a part off the cloth so that it can go to Vahit; until something is fitted there the slot is `away`. What isn't there answers `act.blocked {on, why: 'none'}`: a part, a roll (`tape`) or a tool (`feeler`).
+
+| Command | |
+|---|---|
+| `trade.go {to}` | `nurten`, `riza`, `vahit`, or `null` for home. Five minutes a leg. `state.trade.out` says where you stand |
+| `trade.buy {what, book?}` | From whoever you are with. `what`: `{kind, grade}`, `{material}` or `{tool}`. An original costs you a tenth less than the list, and the bill goes by the list |
+| `trade.ask {kind}` | "Is the other one any good?" One question a visit; the answer stays in `told` |
+| `trade.send {who, what, book?}` · `trade.order {what, book?}` | Şeref's boy (a coin) or Zeyno, who then isn't beside the car; by telephone, and it comes with the next visitor or in the morning |
+| `trade.settle {amount?}` | At Nurten's, or anywhere on a Saturday |
+| `offer.try {thing, how}` · `.bid {thing, price}` · `.take` · `.sell` | At Rıza's table. `how`: spin, rock, look, press, sniff, shake |
+| `trade.mend {thing}` · `trade.throw {thing}` | Onto Vahit's bench; to the scrap |
+| `job.ahead {job}` | "Could you pay for the part first?" It comes off the bill, or goes back |
+| `tool.give {tool, who}` | In the scene where somebody gives it. If nobody does, it hangs there that evening |
+
+| Event | For the line, or the picture |
+|---|---|
+| `trade.went {to, from, alone}` · `trade.shut {who}` · `shop.peeked {job, who, car}` | `alone`: who stays behind with their car. Whoever has peeked knows about the tape |
+| `trade.got {thing, kind, grade, from, paid, book, before, errand}` · `.stocked` · `.tool` | `before`: how many of these you have had from them |
+| `trade.told {kind, copy, before}` | `good`, `fair`, `poor`. `before`: how many copies you have bought without asking |
+| `trade.short {who, price, left, credit}` · `trade.owed {owes, why, looks}` | `why`: bought, saturday, late, paid. `looks`: Saturdays on which she had to look at you |
+| `offer.shown {thing, kind, ask, doctor, life, praises, leaves, mornings, yours}` | His story. Each morning another doctor. `yours`: it has been yours before |
+| `offer.tried {how, seen}` · `.answered {price, ask, takes, found}` · `.bought {got, scrap, from}` | `seen` is an `Observation` as on a car, or null where there is nothing to be learned. `found`: what he has watched you find |
+| `vahit.took {how, price, ready, finds}` · `.no {why, finds}` · `mended {thing, how, from}` | `never`, `too far`, `sound`. He brings it over in the morning |
+| `errand.gone {by, what}` · `errand.back {by, what, missed}` | `missed`: jobs somebody would have watched |
+| `trade.stuck {job, slot, kind, needs, ways}` | Also in `state.trade.stuck` as long as it is so. Each way has a `who` who could mention it, the best first |
+| `job.again {who, part, days, paid, times, asks}` · `job.old_part {give, plain}` | "Another coil?" `plain`: anybody can see what was wrong with it |
+
+**No view may show** `own`, `leaves`, `offer.floor`, `ways` as a list, or `found` before somebody has said it. `leaves` is for whoever writes his lines: he may sound as if he had just thought of something, and never says that it is missing.
+
+**Another one?** Whoever has paid for a new part in the same place within `DOOR.another.days` asks and wants to see the old one, whatever they think of you. Only Hayri Bey, who can read neither a car nor a face, just says what a lot of coils a car needs (`asks: false`). The old one on the counter with nothing wrong with it, or none at all, and both bills are lies to them. Whoever really had to change it again has nothing to fear.
+
+**What comes out.** Twenty days with the shelf and with the small rules of 1.25f, five seeds each, mean and spread. *For a lira more*: what the better box has brought beyond the lira it cost more than the copy.
+
+| | in the tin on day 20 | of the price | for parts | come back | torque wrench on day | for a lira more |
+|---|---|---|---|---|---|---|
+| honest, whatever they can pay | 2334 ± 114 | 93 % | 888 | 4.8 | 8 9 9 9 12 | +.12 |
+| honest, only copies | 2286 ± 130 | 91 % | 765 | 4.8 | 8 9 9 9 12 |  |
+| honest, only originals | 2030 ± 300 | 81 % | 993 | 4.4 | 8 11 12 13 13 | −.13 |
+| honest, used ones wherever there are any, tested first | 2155 ± 209 | 86 % | 701 | 5.0 | 9 9 11 11 12 |  |
+| honest, the same, and believes him | 2106 ± 115 | 84 % | 779 | 5.6 | 9 9 10 11 11 |  |
+| honest, and works before naming a price | 1618 ± 172 | 65 % | 830 | 5.0 | 11 11 12 14 18 | −.24 |
+| careless, whatever they can pay | 2026 ± 213 | 81 % | 1018 | 7.0 | 9 9 9 9 11 | +.10 |
+| careless, only copies | 2070 ± 150 | 83 % | 900 | 7.0 | 8 9 9 9 11 |  |
+| careless, only originals | 1813 ± 231 | 73 % | 1059 | 7.0 | 9 9 11 11 13 | −.26 |
+| patching, and says so | 1226 ± 201 | 49 % | 635 | 13.4 | 12 12 13 20 never |  |
+| crooked | 2466 ± 128 | 99 % | 77 | 15.6 | 3 4 4 4 4 |  |
+
+**No habit wins by itself.** Originals for everybody cost an honest shop three hundred lira and a careless one two hundred; copies for everybody cost nothing one could count in five lives, only what the better box would have brought. Used parts for everybody are cheap to buy and cheap to sell: they are for whoever can't pay for more. **Working before the price** makes a living, two thirds of an honest one, and the shelf changes little about that (without one it was 1529 over ten seeds). The least anybody here had of an evening was 193 lira, so `stuck` is for whoever plays worse than these. Rıza's table, 400 mornings: a third each; whoever tests saves 31 % against new, whoever trusts him loses 7 %. In five whole lives that comes to fifty lira, which is less than luck does: his table is a matter of the single part.
+
+`node tools/sim/trade.ts table [seed] [mornings]` shows the table with what he says and what it is, `prices` the prices, `lives [seeds] [mechanics]` the lives above.
+
+**Numbers worth turning.** `TRADE` in `src/sim/trade/tune.ts`; prices and rolls in `src/content/{prices,stock,tools}.ts`; what turns up on the table in `riza.ts`.
+
+| | now | turn it up and |
+|---|---|---|
+| `rebate` in `stock.ts` | .1 | the better box is worth more to you, until it pays to sell it to everybody |
+| `riza.asks` | 1.15 to 1.6 × used | testing saves less, trusting loses more |
+| `riza.lie`, `stays`, `has` | 6, .45, .35 | the very part is there more often, and Nurten sells less |
+| `riza.buys` | .5, .35, .2 | the box is worth more. Below `asks × floor`, or somebody gets rich between two counters |
+| `soft.good`, `.poor` | 1.4, 9 (a copy that isn't listed: 2.2) | copies come back sooner |
+| `book` | 160 | fewer are ever stuck |
+| `peeks` | .7 | going yourself costs more trust |
+| `torque` in `tools.ts` | 240 | it comes later |

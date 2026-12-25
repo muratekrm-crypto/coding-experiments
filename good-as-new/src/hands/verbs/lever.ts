@@ -292,7 +292,8 @@ export class Levering implements Verb {
   recall(): void {
     const { rules, view } = this.verbs;
     this.#game = rules.game;
-    this.#pulleys = [view.root.getObjectByName('pump_pulley') ?? null, view.root.getObjectByName('alternator_pulley') ?? null];
+    // From their parts: one that lies on the cloth just now isn't in the car.
+    this.#pulleys = [view.part('water_pump')?.getObjectByName('pump_pulley') ?? null, view.part(this.arm)?.getObjectByName('alternator_pulley') ?? null];
     this.#belt = (view.part(rules.spec.belt.slot)?.getObjectByName('belt') as Mesh | undefined) ?? null;
     this.#job = null;
     this.#falls = null;

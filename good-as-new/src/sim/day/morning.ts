@@ -4,6 +4,7 @@
  * comes on another one of the same week, or has never happened.
  */
 import type { CarId, CauseId } from '../car/types.ts';
+import { blowsOver } from '../job/back.ts';
 import type { Due } from '../job/types.ts';
 import { clamp, line } from '../num.ts';
 import { characterOf, comes, regard, trust } from '../people/opinion.ts';
@@ -66,6 +67,7 @@ export function open(game: Here): void {
   const stories = (): number => days.callers.filter(({ why }) => why === 'back' || why === 'again').length;
   const dues = desk.due.filter((one) => one.day <= clock.day).sort((a, b) => a.mood - b.mood);
   for (const due of dues) {
+    if (blowsOver(game as unknown as Parameters<typeof blowsOver>[0], due)) continue;
     if (wasSentAway(game, due)) {
       goAcross(game, due.car, 'no');
       continue;

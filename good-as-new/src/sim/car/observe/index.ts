@@ -16,6 +16,7 @@ import { fork, held, part, slotSpec } from '../run.ts';
 import type { CarRun } from '../run.ts';
 import type { Grime, NodeId, PartState, SlotId } from '../types.ts';
 import { byEar, byRod, closest, moodOf } from './ears.ts';
+import { rocksBy, signsOn, turnsLike } from './part.ts';
 import { Beside } from './stops.ts';
 import type { Stopped } from './stops.ts';
 import { crank, during, hold, live, running, warmUp } from './trials.ts';
@@ -111,13 +112,8 @@ function lookAt(run: CarRun, slot: SlotId): Observation {
   const own = part(run, slot);
   const spec = slotSpec(run, slot);
   const covers = coveredBy(run, slot);
-  const { shows } = run.kit.kinds[own.kind]!;
   const hidden = covers.length > 0;
-  const signs = (['damage', 'dirt', 'wear'] as const).flatMap((what) => {
-    const sign = shows[what];
-    const from = { damage: 0.12, dirt: 0.35, wear: 0.4 }[what];
-    return sign !== undefined && own[what] > from ? [{ sign, much: own[what] }] : [];
-  });
+  const signs = own.away === true ? [] : signsOn(run.kit.kinds[own.kind]!, own);
   // Soot is dry. Oil that has burnt on is black as well, and wet.
   const oiled = run.cylinders.find(({ spec: { plug } }) => plug === slot);
   if (oiled !== undefined && Math.min(drinks(oiled), 2 * own.dirt) > 0.3) signs.push({ sign: 'greasy', much: own.dirt });
@@ -232,7 +228,7 @@ export function observe(run: CarRun, test: Test): Observation {
       const own = part(run, test.slot);
       const hiddenBy = inTheWay(run, test.slot);
       if (hiddenBy.length > 0) return { test: 'play', ...named(run, test.slot), hiddenBy, mm: 0 };
-      const rocks = (run.kit.kinds[own.kind]!.rocks ?? 0) * line(own.damage, 0.15, 0.8);
+      const rocks = rocksBy(run.kit.kinds[own.kind]!, own);
       // Something that lies on the cloth has no bolts that could be loose.
       return { test: 'play', ...named(run, test.slot), hiddenBy, mm: rocks + (own.fitted ? 5 * line(held(run, test.slot), 0.6, 0) : 0) };
     }
@@ -304,9 +300,8 @@ export function observe(run: CarRun, test: Test): Observation {
       return { test: 'beltoff', mood, before: during(on, 1.5, front(on)), after: during(off, 1.5, front(off)) };
     }
     case 'spin': {
-      const { damage } = part(run, test.slot);
       const hiddenBy = inTheWay(run, test.slot);
-      return { test: 'spin', ...named(run, test.slot), hiddenBy, ...(hiddenBy.length > 0 ? { rough: 0, coasts: 0 } : { rough: damage ** 1.1, coasts: 5 * (1 - damage) ** 1.5 }) };
+      return { test: 'spin', ...named(run, test.slot), hiddenBy, ...(hiddenBy.length > 0 ? { rough: 0, coasts: 0 } : turnsLike(part(run, test.slot))) };
     }
     case 'squeeze': {
       let hot = run;

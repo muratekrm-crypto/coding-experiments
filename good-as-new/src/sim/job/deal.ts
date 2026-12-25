@@ -3,6 +3,7 @@ import { TUNE } from '../people/tune.ts';
 import { regard } from '../people/opinion.ts';
 import type { Proof } from '../people/types.ts';
 import { clamp } from '../num.ts';
+import { asksAgain, lastOne, wonders } from './again.ts';
 import { doneAlready, leaves, usesIt } from './already.ts';
 import { agreedFor, costOf, lineFor, linesOf, MOST, outlay, share } from './bill.ts';
 import { carOf, jobOf, kindOf, said, trustOf, who } from './inside.ts';
@@ -86,15 +87,17 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
     job.later = true;
     return said(game, job.who, 'claim.waits', { stays }, id);
   }
-  // They only want their car now.
+  // They only want their car now. Whoever has shaken your hand on something pays for that, and for nothing else.
   if (job.going !== undefined) {
-    if (part === null) return said(game, job.who, 'claim.doubts', { part, action, why: 'feels' }, id);
-    return said(game, job.who, 'also.declines', { part, price }, id);
+    if (job.price !== null && part !== null) return said(game, job.who, 'also.declines', { part, price }, id);
+    return said(game, job.who, 'claim.only_car', { apart: job.going === 'apart' }, id);
   }
   const { prices } = game.content;
   const line: Claim = { slot, part, action, grade, price, fair: fairPrice(prices, part, action, grade), cost: costOf(prices, { part, action }) };
   const also = put(job, line, early);
-  const doubt = doubtOf(game, job, line);
+  const had = action === 'replace' ? lastOne(game, job, slot!) : null;
+  const asks = had !== null && wonders(person);
+  const doubt = Math.max(doubtOf(game, job, line), asks ? clamp(DOOR.another.doubt * (1.3 - word)) : 0);
   if (!also) job.shown = [];
   // "And while I'm in there." Everybody has heard that one before.
   job.doubt = also ? Math.max(job.doubt, doubt, job.extra ? clamp(DOOR.again.doubt * (1.3 - word)) : 0) : doubt;
@@ -108,8 +111,9 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
     if (job.doubt < 0.35 || person.poker) said(game, job.who, 'claim.believes', { part, action }, id);
     else said(game, job.who, 'claim.doubts', { part, action, why: person.cars >= P.knows ? 'knows' : 'feels' }, id);
   }
-  if (action === 'replace' && word < street.oldPart && job.old === undefined) {
-    job.old = { slot: slot!, how: 'asked' };
+  if (had !== null) asksAgain(game, job, had, line, asks);
+  if (action === 'replace' && (asks || word < street.oldPart) && job.old === undefined) {
+    job.old = { slot: slot!, how: 'asked', ...(asks ? { again: had.id } : {}) };
     said(game, job.who, 'claim.old_part', { part: part! }, id);
   }
   putOut(game, job, asking(job).reduce((sum, one) => sum + one.price, 0));

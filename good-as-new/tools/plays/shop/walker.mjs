@@ -32,6 +32,13 @@ export function legs({ state, step, press, release, expect }) {
       await step(Math.min(0.1, Math.max(1 / 60, least / 4)));
     }
     await stop();
+    // The head swings on for a moment after the key, and whoever points at something meanwhile misses it.
+    for (let i = 0, last = null; i < 60; i++) {
+      const { yaw: aside, pitch: up } = await state();
+      if (last !== null && Math.abs(between(last.aside, aside)) + Math.abs(up - last.up) < 1e-4) break;
+      last = { aside, up };
+      await step(1 / 30);
+    }
   }
 
   /** Straight there. `every` is told where one is on the way. */

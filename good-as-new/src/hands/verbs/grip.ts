@@ -13,6 +13,7 @@ import { alongAt, leanBy } from '../bay.ts';
 import type { Grip } from '../bay.ts';
 import { MIRROR } from '../limb.ts';
 import type { Side } from '../limb.ts';
+import { gazed } from '../craning.ts';
 import { leaves, seen, sleeveIn } from '../reach.ts';
 import { FINGERS, LONG, PINCH, TUBE, gripOf, levers, ringOf, sizeOf } from '../spanner.ts';
 import { DEEP, RIGHT, STAND } from '../stand.ts';
@@ -35,7 +36,7 @@ const ELBOWS = [-60, -30, 0, 35, 65];
 /** So many of the best ones are asked whether they go through metal. */
 const ASKED = 26;
 /** What each line in the metal costs, and all the rest. From `bad` on a tube is tried, which costs a little itself: it has to be put on first. */
-const COSTS = { bad: 2.5, tube: 0.5, handle: 5, fist: 1.6, sleeve: 1.1, covers: 1.2, short: 1.4, high: 0.015, across: 3.5 } as const;
+const COSTS = { bad: 2.5, tube: 0.5, handle: 5, fist: 1.6, sleeve: 1.1, covers: 3, short: 1.4, high: 0.015, across: 3.5 } as const;
 /** So far beyond the middle of the picture, as share of half its width, an arm may go before it is the other one's work. */
 const MIDDLE = 0.08;
 /** Knuckles, finger joints and the heel of a fist, as seen from the wrist of a right hand, and the lines between them that say where it is. */
@@ -148,7 +149,9 @@ function* withTool({ at, out, tool: size, by = NOWHERE }: Bolted, side: Side, me
   // In the mirror of a left hand the head goes the other way.
   const bent = mirrorWay(by.clone(), side).setLength(by.length());
   const eye = new Vector3(...STAND.at).add(bent);
-  const shows = (point: Vector3) => seen(point.clone().sub(bent));
+  const [own, back] = [new Vector3(...STAND.at), gazed(by, at).invert()];
+  const stands = (point: Vector3) => mirror(mirror(point.clone(), side).sub(own).sub(by).applyQuaternion(back).add(own), side);
+  const shows = (point: Vector3) => seen(stands(point));
   const asked: { cost: number; grip: Grip }[] = [];
   const [handle, turned] = [new Vector3(), new Quaternion()];
   const reach = (degrees: number, grip: Grip, into: ArmPose, roll: number | null): number => {
@@ -159,6 +162,7 @@ function* withTool({ at, out, tool: size, by = NOWHERE }: Bolted, side: Side, me
     reachWith(handle, turned, how, shoulder, elbowTo(grip.elbow), into);
     return how;
   };
+  const looks = () => leaves(stands(pose.wrist), stands(pose.elbow), stands(pose.shoulder));
   const leans = at.distanceTo(eye) > DEEP_LEANS.from ? [...LEANS, ...DEEP_LEANS.leans] : LEANS;
   for (const { from, long } of rows) for (const lean of leans) for (const elbow of ELBOWS) {
     if (elbow === ELBOWS[0]) yield;
@@ -169,7 +173,7 @@ function* withTool({ at, out, tool: size, by = NOWHERE }: Bolted, side: Side, me
     if (end.deep > 0.02 && Math.abs(end.x) < 1.2 && Math.abs(end.y) < 1.2) continue;
     const bend = wristBend(pose);
     const strain = Math.max(0, Math.abs(bend.up) - 0.4) * 2 + Math.max(0, Math.abs(bend.side) - 0.25) * 3 + (Math.abs(bend.up) + Math.abs(bend.side)) * 0.3;
-    const cost = strain + leaves(...([pose.wrist, pose.elbow, pose.shoulder].map((joint) => joint.clone().sub(bent)) as [Vector3, Vector3, Vector3])) + (Math.abs(lean[1]) + Math.abs(lean[2])) * 0.6
+    const cost = strain + looks() + (Math.abs(lean[1]) + Math.abs(lean[2])) * 0.6
       + Math.max(0, elbow - 40) * COSTS.high + covers(pose, mirror(at.clone(), side), eye) + (1 - long / STROKE) * COSTS.short + Math.max(0, -MIDDLE - shows(pose.wrist).x) * COSTS.across;
     asked.push({ cost, grip });
   }
@@ -189,7 +193,8 @@ function* withTool({ at, out, tool: size, by = NOWHERE }: Bolted, side: Side, me
       const sleeve = sleeveIn(metal, ...([pose.wrist, pose.elbow, pose.shoulder].map((joint) => mirror(joint.clone(), side)) as [Vector3, Vector3, Vector3]));
       const lines = handles[((Math.round(degrees / STEP) % n) + n) % n]!;
       through += fist + sleeve + lines;
-      all += (fist * COSTS.fist + sleeve * COSTS.sleeve + lines * COSTS.handle) / 3;
+      // Its middle has been asked already. At its ends only an arm from above counts.
+      all += (fist * COSTS.fist + sleeve * COSTS.sleeve + lines * COSTS.handle) / 3 + (share === 0.5 ? 0 : Math.max(0, looks() - 8));
       if (best !== null && all >= best.cost) break;
     }
     if (best === null || all < best.cost) best = { grip, cost: all, through };

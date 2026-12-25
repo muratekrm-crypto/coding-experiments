@@ -12,6 +12,7 @@ import { cars as content } from '../../src/content/cars/index.ts';
 import { Model } from '../../src/hands/model.ts';
 import { createGame, loadGame, runFor, signals } from '../../src/sim/index.ts';
 import type { CarRun, Game } from '../../src/sim/index.ts';
+import type { Senses } from '../../src/hands/verbs/senses.ts';
 import type { CarView } from '../../src/world/car/view.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
 import type { Stage } from '../../src/world/render/stage.ts';
@@ -50,22 +51,25 @@ const shelf = new Views(stage, spec, models, press);
 const views: Record<Id, CarView> = { cream: shelf.take([]), green: shelf.take([]) };
 for (const { root } of Object.values(views)) root.position.y = 0;
 const heard: string[] = [];
-const bay = (id: Id) => ({ id, view: views[id], rolls: { going: null, goes: false } });
+const bay = (id: Id, of: Game) => ({ id, view: views[id], rolls: { going: null, goes: false }, signals: signals(runFor(of.state.cars[id]!, content)) });
+const sound = new AudioGraph();
 const shop = {
-  stage, player, things: new Things(), game: begun(), note() {}, done() {},
-  foley: new Foley(new AudioGraph(), { heard: (event) => { heard.push(event); } }),
+  stage, player, things: new Things(), game: begun(), note() {}, done() {}, sound,
+  foley: new Foley(sound, { heard: (event) => { heard.push(event); } }),
   cars: { models, bay: null as ReturnType<typeof bay> | null },
   room: { small, moves() {} }, ground: { gate() {} },
 };
 /** Whatever else in the shop one takes hold of, such as the chain of the shutter. */
 let pulled = 0;
 player.gestures.on('pull', { grab: () => ({}), end: () => { pulled++; } });
-const packs = { hands: new Model(await read('hands')), things: new Model(await read('hand_first')), tools: new Model(await read('tools')) };
-const hands = new (Hands as unknown as new (one: Shop, of: typeof packs) => Hands)(shop as unknown as Shop, packs);
+const tools = await read('tools');
+const packs = { hands: new Model(await read('hands')), things: new Model(await read('hand_first')), tools: new Model(tools) };
+type Made = ConstructorParameters<typeof Senses>[0]['shelf'];
+const hands = new (Hands as unknown as new (one: Shop, of: typeof packs, shelf: Made) => Hands)(shop as unknown as Shop, packs, own.of(tools));
 let run: CarRun | null = null;
 
 function stands(id: Id | null, up = false): void {
-  shop.cars.bay = id === null ? null : bay(id);
+  shop.cars.bay = id === null ? null : bay(id, shop.game);
   run = id === null ? null : runFor(shop.game.state.cars[id]!, content);
   if (id === null) return;
   views[id].sync(shop.game.state.cars[id]!);
@@ -189,6 +193,7 @@ test('a save in the middle of a pull is opened with empty hands', () => {
   player.goTo('bay_front');
   step(1.5);
   assert.equal(hands.verbs.work.task, null);
+  assert.equal(hands.verbs.bench.cloth.scale.x, 1, 'the cloth is spread out, and not as somebody has gathered it up once');
   undoes('green');
 });
 

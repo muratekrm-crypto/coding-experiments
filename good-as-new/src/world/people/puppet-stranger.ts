@@ -159,7 +159,7 @@ const TEMPERS: Readonly<Record<string, Temper>> = {
 const GLASSES: Readonly<Record<string, number>> = { m3: 40, m4: 45, m5: 30, w2: 45, w3: 60 };
 const BEARDS = new Set(['m3', 'm4']);
 const WEATHER: Readonly<Record<Season, 'warm' | 'mild' | 'cold'>> = { spring: 'mild', summer: 'warm', autumn: 'mild', winter: 'cold' };
-const MOUTHS = ['closed', 'small', 'open', 'wide', 'smile', 'pressed'] as const;
+const MOUTHS = ['closed', 'small', 'open', 'wide', 'round', 'smile', 'pressed', 'teeth'] as const;
 
 export function stranger(seed: number, told: Told = {}): Stranger {
   const luck = chance(seed * 7919 + 13);

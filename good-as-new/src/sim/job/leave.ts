@@ -7,6 +7,7 @@ import type { CarRun } from '../car/run.ts';
 import type { How } from '../people/lines.ts';
 import { notice, still } from '../people/notice.ts';
 import type { Sign } from '../people/notice.ts';
+import { square } from './ahead.ts';
 import { failed, reveal } from './back.ts';
 import { alike, beside, comesFrom, compare, ear, isTold, leavesHow, listens, minds } from './ears.ts';
 import { pieces, worked } from './harm.ts';
@@ -125,6 +126,7 @@ function stays(job: Job, going: NonNullable<Job['going']>): void {
 function goes(game: Here, job: Job, how: How, home?: () => void): void {
   delete job.going;
   Object.assign(job, { stage: 'done', outcome: 'left', near: [] });
+  square(game, job, 0, 'back');
   home?.();
   drivesOff(game, job);
   game.emit({ type: 'job.left', job: job.id, who: job.who, how });

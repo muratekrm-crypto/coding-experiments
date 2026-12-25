@@ -98,7 +98,10 @@ export interface Kept {
 
 /** `MIGRATIONS[1]` turns a save of version 1 into one of version 2. They run one after the other. */
 export type Migrations = Readonly<Record<number, (kept: Kept) => void>>;
-export const MIGRATIONS: Migrations = {};
+export const MIGRATIONS: Migrations = {
+  /** The shop has a shelf now, and the street its counters. Whatever a save doesn't know yet begins like in a new game (`resume` in `src/sim/game.ts`), and what is in the cars stays there. */
+  1: () => {},
+};
 
 export interface SavesOptions {
   /** The state of the running game as JSON, or null if there is none. */

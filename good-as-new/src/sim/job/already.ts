@@ -10,11 +10,12 @@ import type { Sign } from '../people/notice.ts';
 import { TUNE } from '../people/tune.ts';
 import type { Character } from '../people/types.ts';
 import { linesOf } from './bill.ts';
-import { listens } from './ears.ts';
-import { isLoose, worked } from './harm.ts';
+import { beside, listens, stillPlain } from './ears.ts';
+import { isLoose, pieces, worked } from './harm.ts';
 import { isShop } from './inside.ts';
 import type { Here } from './inside.ts';
 import { badness, seenTo, workOn } from './truth.ts';
+import { DOOR } from './tune.ts';
 import type { Finding, Job } from './types.ts';
 
 /** Whoever comes for company as much as for the car is ashamed for you, and pays. Everybody else uses it. */
@@ -63,6 +64,18 @@ function helped(run: CarRun, job: Job, acts: readonly string[]): boolean {
   return Object.entries(bad).some(([slot, was]) => badness(run, slot) < was.bad) || loose.some((bolt) => !isLoose(run, bolt));
 }
 
+/** Nobody says so of a car that lies on your cloth, whatever it did when it last ran. */
+function isWhole(run: CarRun, job: Job): boolean {
+  const { missing, loose } = pieces(run, job);
+  return missing.length === 0 && loose.length === 0;
+}
+
+/** Nobody says so either while they can still hear any of it, however much rarer it has got, or while it doesn't run at all. */
+function isPlain(run: CarRun, signs: readonly Sign[]): boolean {
+  const at = beside(run);
+  return !at.runs || signs.some((sign) => stillPlain(at, sign) || (sign.what === 'limp' && at.uneven > DOOR.uneven));
+}
+
 /**
  * Whether what they came for has gone before there was a handshake. Who came without a noise can't miss one, and
  * then it is what you say you'll do, and have done.
@@ -75,6 +88,6 @@ export function doneAlready(game: Here, job: Job, run: CarRun): boolean {
   const [sign] = job.signs;
   // What only the road has said is out of date as soon as anybody has touched the car. That alone is no repair.
   if ((sign === undefined || sign.times !== undefined) && !helped(run, job, work.map(({ act }) => act))) return false;
-  if (sign !== undefined) return !still(sign, listens(game, job, run));
+  if (sign !== undefined) return isWhole(run, job) && !still(sign, listens(game, job, run)) && !isPlain(run, job.signs);
   return linesOf(job).some(({ slot, action }) => slot !== null && seenTo(run, slot, action, work).length > 0);
 }

@@ -18,7 +18,7 @@ import { drawing, loop, tick } from '../look/strokes.ts';
 import { drops } from '../motion.ts';
 import { choosable, mark } from '../papers/marks.ts';
 import { SIZES } from '../papers/subtitles.ts';
-import { DEFAULTS, QUALITIES, RANGES } from '../settings.ts';
+import { DEFAULTS, QUALITIES, RANGES, SOUND_PAPERS } from '../settings.ts';
 import type { GameSettings } from '../settings.ts';
 
 export interface SettingsOptions {
@@ -213,7 +213,7 @@ export class SettingsScreen {
     this.#page.className = `page ${tab}`;
     this.#page.replaceChildren();
     const { game, controls, fullscreen } = this.#options;
-    const { sizes, qualities, percent, times, degrees } = SETTINGS;
+    const { sizes, qualities, soundPapers, percent, times, degrees } = SETTINGS;
     if (tab === 'picture') {
       this.#choice('quality', QUALITIES.map((name) => qualities[name]), () => QUALITIES.indexOf(game.quality), (i) => { game.quality = QUALITIES[i]!; });
       this.#number('sharpness', 6, times);
@@ -243,6 +243,8 @@ export class SettingsScreen {
       this.#choice('paperSize', sizes, () => game.paperSize, (i) => { game.paperSize = i; });
       this.#switch('names', () => game.names, (on) => { game.names = on; });
       this.#switch('soundMarks', () => game.soundMarks, (on) => { game.soundMarks = on; });
+      this.#choice('soundPaper', SOUND_PAPERS.map((name) => soundPapers[name]), () => SOUND_PAPERS.indexOf(game.soundPaper), (i) => { game.soundPaper = SOUND_PAPERS[i]!; });
+      this.#switch('soundPaperLarge', () => game.soundPaperLarge, (on) => { game.soundPaperLarge = on; });
       this.#switch('hints', () => game.hints, (on) => { game.hints = on; });
       this.#example();
     } else this.#keys();

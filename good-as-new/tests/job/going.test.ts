@@ -98,6 +98,23 @@ for (const [name, go] of Object.entries(WAYS)) {
   });
 }
 
+test('whoever has said no hears no price any more, and says what they are waiting for', () => {
+  for (const who of CUSTOMERS) {
+    const one = new Scene(who, 'belt_slack');
+    one.act({ type: 'part.off', slot: 'belt' });
+    one.do({ type: 'job.off', job: one.job.id });
+    assert.equal(one.job.going, 'apart', who);
+    for (const price of [60, 40, 20]) one.claim('belt', 'replace', price);
+    assert.deepEqual(one.said().filter(({ line }) => line.startsWith('claim.') || line === 'also.declines').map(({ line }) => line), Array(3).fill('claim.only_car'), who);
+    assert.equal(one.find('claim.only_car')!.apart, true);
+    assert.deepEqual([one.job.shake, one.job.price], [null, null], `${who} still has a hand out`);
+    // And as soon as it is in one piece they are off.
+    one.act({ type: 'part.on', slot: 'belt' });
+    wait(one, 1);
+    assert.equal(one.job.stage, 'done', who);
+  }
+});
+
 test('half a car is fetched on the hook', () => {
   const one = new Scene('hayri', null);
   one.job.how = 'pushed';
