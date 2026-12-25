@@ -8,6 +8,7 @@ import type { Ctx } from '../../app';
 import { economy } from '../../data/economy';
 import { turnBetween } from '../../shared/heading';
 import { insideOf, type Carton } from '../../sim/state/shop';
+import { operatedBy } from '../../sim/state/tills';
 import { carriedBy } from '../../sim/systems/cartons';
 import type { ReasonCode } from '../../sim/types';
 import { FOLD } from '../../render/goods/pace';
@@ -123,8 +124,9 @@ const KNEES = 0.7;
  */
 const CARDS = { ahead: 0.2, left: 0.4, down: 0.8, pitch: 0.7 };
 /**
- * With something in both hands the elbow presses it against the ribs, further back and lower: whoever looks at their feet
- * sees a corner of it, and nothing of it ahead. How soon it is there, per second.
+ * With something in both hands, and with both of them at work behind a counter, the elbow presses it against the ribs,
+ * further back and lower: whoever looks at their feet sees a corner of it, and nothing of it ahead. How soon it is there,
+ * per second.
  */
 const TUCKED = { ahead: -0.33, left: 0.3, down: 0.95, pitch: 1.3 };
 const TUCKS = 9;
@@ -172,7 +174,7 @@ export function createCarry(ctx: Ctx): CarryParts {
   let last: Hands = { eye: now, heading: 0, pitch: 0, bob: 0, speed: 0 };
   let lastSpeed = 0;
 
-  /** The cardboard, and how far it is tucked away: 0 while it is all one carries, 1 with a carton in the hands. */
+  /** The cardboard, and how far it is tucked away: 0 while it is all one has to do with, 1 while both hands are needed. */
   const flat: Held = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0 };
   const flatMatrix = new Matrix4();
   let tucked = 0;
@@ -378,7 +380,7 @@ export function createCarry(ctx: Ctx): CarryParts {
       else movement = null;
       // Asked again: a throw may just have landed.
       const isBusy = carriedBy(ctx.sim.state, 0) !== null;
-      Object.assign(flat, underArm(hands, isBusy, dt));
+      Object.assign(flat, underArm(hands, isBusy || operatedBy(ctx.sim.state, 0) !== null, dt));
       hasCards = left?.kind === 'cards' || keeps > 0;
       if (hasCards) matrixOf(flat, flatMatrix);
       if (!isBusy && left?.kind !== 'cards') {

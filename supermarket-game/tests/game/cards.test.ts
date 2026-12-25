@@ -1,31 +1,10 @@
 /** Flat cartons under the arm: where one sees them. src/game/carry/carry.ts */
-import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FLAT } from '../../src/render/goods/cards';
-import { fieldIn } from '../../src/shared/field';
+import { seenOfCards } from './cardboard';
 import { startLab, type Lab } from './lab';
 
-const EIGHT = FLAT.d * 8;
-
-/** The parts of the picture, −1 to 1, in which points of all the eight are seen. */
-function seen(lab: Lab, aspect: number): Vector3[] {
-  const { eye, pose, carry } = lab.player;
-  const camera = new PerspectiveCamera(fieldIn(58, aspect), aspect, 0.05, 50);
-  camera.position.set(eye.x, eye.y, eye.z);
-  camera.rotation.set(pose.pitch, pose.heading + Math.PI, 0, 'YXZ');
-  camera.updateMatrixWorld();
-  const { cards } = carry;
-  if (!cards) throw new Error('No cardboard');
-  const place = new Matrix4().makeRotationFromEuler(camera.rotation.clone().set(cards.pitch, cards.heading, cards.roll, 'YXZ')).setPosition(cards.x, cards.y, cards.z);
-  const points: Vector3[] = [];
-  for (let x = 0; x <= 12; x++) for (const y of [0, 0.5, 1]) for (let z = 0; z <= 12; z++) {
-    const point = new Vector3((x / 12 - 0.5) * FLAT.w, y * EIGHT, (z / 12 - 0.5) * FLAT.h).applyMatrix4(place);
-    if (point.clone().applyMatrix4(camera.matrixWorldInverse).z > -0.05) continue;
-    point.project(camera);
-    if (Math.abs(point.x) < 1 && Math.abs(point.y) < 1) points.push(point);
-  }
-  return points;
-}
+const seen = (lab: Lab, aspect: number) => seenOfCards(lab.player, aspect);
 
 async function carrying(withCarton: boolean): Promise<Lab> {
   const lab = await startLab();

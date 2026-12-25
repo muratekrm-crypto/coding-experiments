@@ -6,6 +6,7 @@ import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { furniture } from '../../src/data/index.ts';
 import { PIECES } from '../../src/shared/coins.ts';
+import { seenOfCards } from '../game/cardboard.ts';
 import { openTill, SEVEN } from './shop.mjs';
 
 const WINDOWS = [[600, 800], [750, 800], [800, 600], [800, 500], [1024, 600], [1280, 720], [2560, 1080]];
@@ -60,6 +61,19 @@ describe('the seat at the counter', () => {
       shop.until('gone', () => shop.till.visits.length === 0);
       shop.empty();
     }
+  });
+
+  it.each(WINDOWS)('keeps the cardboard under the arm out of the picture in a window of %i × %i', async (width, height) => {
+    const shop = await openTill({ fps: 20, size: { width, height } });
+    shop.state.player.hands.left = { kind: 'cards', count: 8 };
+    shop.visitor(SEVEN.slice(0, 6), { way: 'round' });
+    shop.until('goods', () => shop.till.belt.length === 6);
+    const seen = () => seenOfCards(shop.player, width / height).length;
+    expect(seen()).toBe(0);
+    shop.sweep();
+    shop.until('cash', () => shop.stage() === 'cash');
+    shop.run(0.8);
+    expect(seen()).toBe(0);
   });
 
   it('goes along when the window is pulled narrower, and leaves alone who has turned the head', async () => {
