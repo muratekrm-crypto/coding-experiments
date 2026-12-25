@@ -184,6 +184,27 @@ test('from the engine it is one step further than the left wing, and back', () =
   }
 });
 
+test('the mouse alone goes from the closed front to the key and back', () => {
+  stands();
+  opens('bonnet', false);
+  player.goTo('nose');
+  until('before the car', () => at() === 'nose' && player.rig.way === null, 8);
+  const edge = (side: 1 | -1, id: string): void => {
+    browser.moveTo(640, 360);
+    step(0.2);
+    browser.moveTo(side < 0 ? 4 : 1276, 360);
+    until(id, () => at() === id && player.rig.way === null, 8);
+    browser.moveTo(640, 360);
+    step(0.2);
+  };
+  edge(1, WINDOW.id);
+  click('key');
+  until('it runs', () => run().live.rpm > 400, 6);
+  edge(-1, 'nose');
+  assert.ok(run().live.rpm > 400, 'and goes on running');
+  off();
+});
+
 test('on the wings the cloth and the dish are what one means there, and no bottle under the sheet', () => {
   opens('bonnet', true);
   const { bench } = hands.verbs;

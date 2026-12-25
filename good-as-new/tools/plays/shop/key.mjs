@@ -147,7 +147,7 @@ export default async (play) => {
       await shot('belt-lights');
       log(`it squeals ${without.toFixed(2)} without lights and ${lit.toFixed(2)} with them`);
       expect(lit > without, 'the lights are one load more');
-      await gan('send', { command: { minute: EVENING } });
+      await gan('send', { minute: EVENING });
       await step(1);
       await moveTo('lights', 0.4);
       await shot('belt-evening');
