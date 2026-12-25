@@ -10,6 +10,7 @@ import { turnsOf } from '../../world/car/patches/handwork.ts';
 import { clamp } from '../../world/car/sums.ts';
 import type { Goal, Hint, Job } from '../job.ts';
 import { PINCH, STRAP } from '../holds.ts';
+import type { Side } from '../limb.ts';
 import { Arm } from '../verbs/feel/arm.ts';
 import type { Doing, Under, Verb } from '../verbs/verb.ts';
 import type { Strand } from './between.ts';
@@ -109,8 +110,9 @@ export class Peeling implements Verb {
     if (meant === null) return null;
     const { work, verbs: { player: { rig } } } = this.#host;
     const back = rig.eye.clone().sub(under.at).normalize();
-    const arm = new Arm(work, under.at.clone().addScaledVector(back, 0.03), PINCH, back, 'right');
-    return (into) => arm.put(into, under.at.clone().addScaledVector(back, 0.03), { hold: STRAP, closed: 0.2, where: `at patch ${meant.slot}` });
+    const at = under.at.clone().addScaledVector(back, 0.03);
+    const arm = new Arm(work, at, PINCH, back);
+    return Object.assign((into: Goal) => arm.put(into, at, { hold: STRAP, closed: 0.2, where: `at patch ${meant.slot}` }), { side: arm.side });
   }
 
   #pulls(moved: Vector3, speed: number): void {
@@ -204,12 +206,13 @@ export class Peeling implements Verb {
 }
 
 class Pulls implements Job {
-  readonly side = 'right';
+  readonly side: Side;
   readonly #peeling: Peeling;
   readonly #arm: Arm;
 
   constructor(peeling: Peeling, { work }: Patching, at: Vector3, back: Vector3) {
-    [this.#peeling, this.#arm] = [peeling, new Arm(work, at, PINCH, back, 'right')];
+    [this.#peeling, this.#arm] = [peeling, new Arm(work, at, PINCH, back)];
+    this.side = this.#arm.side;
   }
 
   step(_dt: number, into: Goal): boolean {
