@@ -2,6 +2,7 @@
  * The renderer. One `Stage` holds the scene and everything that lights and draws it; the rest of
  * the game puts objects in it, tells it the light and the camera, and calls `draw` once a frame.
  */
+import './still.ts';
 import {
   Color, IcosahedronGeometry, InstancedMesh, MathUtils, Mesh, PerspectiveCamera, Scene, SkinnedMesh, Vector2, Vector3, WebGLRenderer,
 } from 'three';
@@ -450,13 +451,13 @@ export class Stage {
     this.pass(dt);
     if (unseen.on) {
       // Whoever asks where something is gets the same answer. The rest waits for the next picture.
-      this.scene.updateMatrixWorld();
+      this.scene.updateMatrixWorld(false);
       this.#missed = true;
       return;
     }
     if (this.#changing) return;
     if (this.#autoScale && this.pace.picture(performance.now() / 1000)) this.#fit();
-    this.scene.updateMatrixWorld();
+    this.scene.updateMatrixWorld(false);
     this.#open();
     this.shades.update(this.camera.position);
     this.#drawShadows();
