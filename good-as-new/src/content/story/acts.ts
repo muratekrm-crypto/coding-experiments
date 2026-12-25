@@ -402,7 +402,7 @@ const FIKRET = {
   'fikret.spits': act('handshake', 4, '{who} wipes his hand on his trousers, twice, and puts it out as if he were going to pull you over the table.'),
   'fikret.to the car': act('turns', 4, '{who} looks over his shoulder at his car, as if it could overhear you.'),
   'fikret.enjoys': act('stands', 3, ["{who} is enjoying himself. His ears are red.", '{who} shakes, and hums something.']),
-  'fikret.slaps': act('pays', 4, ['{who} counts the notes out into your hand, one by one, and looks at you after each of them.', '{who} pulls a roll out of his shirt pocket, and wets his thumb.']),
+  'fikret.slaps': act('pays', 4, ['{who} counts the notes out to you, one by one, and looks up after each of them.', '{who} pulls a roll out of his shirt pocket, and wets his thumb.']),
 
   // Coming and going
   'fikret.arrives': act('gets_out', 7, ['A taxi stops half in the gate and half in the street. {who} gets out, leaves the door open and the engine running, and looks up at the sign.', 'The taxi comes in, a little too fast, and stops a hand from the bench. {who} gets out with a bag of sunflower seeds.'], 'comes'),
@@ -581,7 +581,7 @@ const OTHERS = {
   'any.walks off': act('goes', 5, '{who} goes out into the street, and looks back twice.', 'out'),
   'any.comes back': act('goes', 4, '{who} is back.', 'comes'),
   'any.hand': act('handshake', 3, '{who} puts out a hand.', 'pose'),
-  'any.pays': act('pays', 4, ['{who} counts it out, and looks for the last coin in another pocket.', '{who} puts the notes into your hand, and closes your fingers over them, so that they stay there.']),
+  'any.pays': act('pays', 4, ['{who} counts it out, and looks for the last coin in another pocket.', '{who} holds the notes out to you, and doesn\'t let go of them at once.']),
   'any.gets in': act('gets_in', 4, ['{who} gets in.', '{who} gets in, and moves the seat back to where it was.']),
   /** For a car that won't. */
   'any.tries it': act('sits', 5, '{who} sits down at the wheel, turns the key, and listens to what comes of it.'),
