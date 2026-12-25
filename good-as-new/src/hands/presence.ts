@@ -7,7 +7,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { aimAt } from '../world/camera/docks.ts';
 import { nearAngle } from '../world/camera/motion.ts';
 import type { Rig } from '../world/camera/rig.ts';
-import { AHEAD, EYE, RIGHT } from './bay.ts';
+import { AHEAD, RIGHT, STAND, whereverIStand } from './stand.ts';
 import { clamp } from './ease.ts';
 
 /** Share of the way in on which there is nothing yet, and of the way out after which there is nothing any more. */
@@ -22,12 +22,17 @@ export const SINKS = 0.8;
 const LANDS = 0.86;
 const HOLDS = 0.12;
 
-const DOWN = AHEAD.clone().cross(RIGHT).normalize();
-const HOME = new Vector3(...EYE.at);
-const LOOK = aimAt(EYE.at, EYE.to);
+const [DOWN, HOME] = [new Vector3(), new Vector3()];
+const LOOK = { yaw: 0, pitch: 0 };
 const turned = (yaw: number, pitch: number) => new Quaternion().setFromEuler(new Euler(pitch, yaw, 0, 'YXZ'));
 const ONE = new Vector3(1, 1, 1);
-const BACK = turned(LOOK.yaw, LOOK.pitch).invert();
+const BACK = new Quaternion();
+whereverIStand(() => {
+  DOWN.copy(AHEAD).cross(RIGHT).normalize();
+  HOME.set(...STAND.at);
+  Object.assign(LOOK, aimAt(STAND.at, STAND.to));
+  BACK.copy(turned(LOOK.yaw, LOOK.pitch)).invert();
+});
 
 export class Presence {
   /** They are out of their pockets. */

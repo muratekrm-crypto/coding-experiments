@@ -179,3 +179,9 @@ export const GRIPS = {
 
 export type GripName = keyof typeof GRIPS;
 export const GRIP_NAMES = Object.keys(GRIPS) as readonly GripName[];
+
+/** The lid of a jar: the palm over it, all five finger tips round its rim. Not among the others, because no thing of the packs is held like that. */
+export const CAPPING: Grip = {
+  at: [-1.2, -5.8, -9.8], out: [0, -1, 0], aim: [0, 0, -1], round: [], tips: ALL, holds: TRIPOD,
+  open: { ...four(16, 34, 20, 10, 2), thumb: FACING }, shut: { ...four(38, 50, 30, 8, 2), thumb: thumb([-0.46, -0.70, -0.55], [-0.80, 0.30, 0.52], 16, 22) },
+};

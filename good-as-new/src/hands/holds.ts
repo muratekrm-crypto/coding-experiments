@@ -7,10 +7,11 @@
  */
 import { Vector3 } from 'three';
 import type { Closed } from './closing.ts';
-import { GRIPS } from './grips.ts';
+import { CAPPING, GRIPS } from './grips.ts';
 import type { Grip } from './grips.ts';
 import { JOINTS } from './pose.ts';
 import { ROUNDS } from './rounds.ts';
+import { FINGERS, PINCH as TWO, levers } from './spanner.ts';
 
 export interface Hold {
   readonly grip: Grip;
@@ -46,6 +47,10 @@ export function fist(roll: number): Hold {
   return hold;
 }
 
+/** Round the handle of a driver, which is as round as it looks, and round a cap. */
+const DRIVING = known('driver', GRIPS.lamp);
+const CAPPED = known('cap', CAPPING);
+
 /** Nothing in it, and nothing meant: as a hand is on its way. */
 export const OPEN: Hold = { grip: { ...GRIPS.rest, shut: GRIPS.nut.open }, round: null };
 /** The first finger stretched out, to touch something with its tip. */
@@ -55,6 +60,13 @@ export const TIP = new Vector3(...GRIPS.press.at).divideScalar(100);
 /** The belt between thumb and first finger, and where that is. */
 export const STRAP: Hold = known('strap', GRIPS.nut);
 export const PINCH = new Vector3(...GRIPS.nut.at).divideScalar(100);
+
+/** How a hand has the tool of that number (`spanner.ts`), with its fist rolled round it by so many radians. */
+export function holding(tool: number, roll: number): Hold {
+  if (levers(tool)) return fist(roll);
+  return tool >= TWO ? STRAP : tool >= FINGERS ? CAPPED : DRIVING;
+}
+
 /** A bottle about as thick as a wrist, and where its axis runs through the hand, straight across. */
 export const BOTTLE: Hold = known('bottle', GRIPS.bottle);
 export const HOLLOW = new Vector3(-0.006, -0.047, -0.084);
