@@ -93,3 +93,5 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | When somebody asks for the old part, the three labels lie across his face (`12-pays-old` of `visit.mjs`) | 1.30 |
 | A leaf of the calendar falls by itself while one reaches for "Tear off the day" | 1.30d, or 1.30 |
 | Whoever stands beside a car that is about to go is made to step aside by five centimetres, and leaves what he was doing for it. Since 25 December he takes it up again, if something was still to come after it (`#steps_aside` in `cast/performer.ts`); a rap, a nod or a sentence with a gesture is cut off as before | 1.30c, when it next touches `#lets_by` |
+| With people in it the shop draws more triangles than it may (1.15c, 25 December): 354,000 to 390,000 of 350,000 on low, 431,000 to 498,000 with two cars, 629,000 to 864,000 of 700,000 on high, where Hayri alone counts 214,000. On high a person needs a lighter copy as well | 1.30, 1.32 |
+| The wheels of a car jump by a part of a turn when it stops | 1.30 |
