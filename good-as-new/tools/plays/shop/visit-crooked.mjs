@@ -64,9 +64,10 @@ export default async (play) => {
     evening, night, monday,
     /** Somebody stands there, and it is your turn to say something. */
     comeback: async () => {
-      const { callers } = await until('somebody comes', (now) => now.callers.some(({ stage }) => stage !== 'gone'), 5);
-      const { who: name, car } = callers.find(({ stage }) => stage !== 'gone');
-      console.log(`${name} comes, and ${callers.map((one) => one.who).join(', ')}`);
+      const stands = ({ stage }) => stage !== 'gone' && stage !== 'expected';
+      const { callers } = await until('somebody comes', (now) => now.callers.some(stands), 90);
+      const { who: name, car } = callers.find(stands);
+      console.log(`${name} comes, of ${callers.map((one) => one.who).join(', ')}`);
       await follow([[1.75, 2.8]]);
       await face(Math.PI);
       await comes(name, car);

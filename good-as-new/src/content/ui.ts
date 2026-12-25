@@ -147,6 +147,7 @@ export const HINTS = {
   putdown: 'Put it down',
   book: 'Your notebook',
   dock: 'Round the car',
+  card: 'Your pad',
 } as const;
 export type HintName = keyof typeof HINTS;
 

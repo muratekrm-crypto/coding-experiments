@@ -49,6 +49,9 @@ export class Desk {
   readonly seen: Sheet['name'][] = [];
   /** The day on the calendar, as long as it is held before your eyes. */
   hangs: number | null = null;
+  /** What stands on Sabri's slate, and what nobody has to be told any more. */
+  slate: string | null = null;
+  readonly known = new Set<string>();
 
   get lies(): readonly Sheet[] {
     return this.#lies;
@@ -116,6 +119,7 @@ export class Desk {
       return { torn: promise.then((yes) => yes ?? false), close: () => { this.hangs = null; close(); }, tear: () => sheet.answers(true) };
     } },
     tag: { show() {} },
+    hints: { wait: ({ name }: { name: string }) => { this.slate = name; }, did: (name: string) => { this.known.add(name); this.slate = null; }, never: () => { this.slate = null; } },
   } as unknown as Papers;
 }
 
@@ -143,7 +147,7 @@ export function stand(game: () => Game, desk = new Desk()) {
     day: { passes: true, kept: { coming: [], leaving: [] }, give() {} }, chain,
     room: { small: { find: () => pad } },
     hands: { verbs, parts: { bring: (slot: SlotId, grade: Grade) => brought.push({ slot, grade }) }, get on() { return bay(); } },
-    player: { input: { pressed: () => false }, pointer: { locked: false, mode: 'look', at: { x: 0, y: 0 }, ray: () => new Ray(new Vector3(), new Vector3(0, 0, -1)) }, rig: { eye: new Vector3(), yaw: 0, pitch: 0, dock: null, way: null, turn() {} }, leave: () => {} },
+    player: { input: { pressed: () => false, bindings: { keys: () => ['KeyC'] } }, pointer: { locked: false, mode: 'look', at: { x: 0, y: 0 }, ray: () => new Ray(new Vector3(), new Vector3(0, 0, -1)) }, rig: { eye: new Vector3(), yaw: 0, pitch: 0, dock: null, way: null, turn() {} }, leave: () => {} },
     part: (name: string) => (name === 'cast' ? cast : undefined), done() {}, note() {},
   } as unknown as Shop;
   const visit = new Visiting(shop, desk.papers);

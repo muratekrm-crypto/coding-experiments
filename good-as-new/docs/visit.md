@@ -16,6 +16,7 @@
 | pull the chain right down, with nobody expected any more | the evening, and the calendar: one leaf by hand, the others go by themselves |
 | click on the notebook on the wing | what Hayri Bey has written down (`ui.theirs`). He looks the other way |
 | nothing | after two minutes the clock goes on without you, so an evening always comes (`hours.ts`) |
+| bends over it for a minute, and holds no pad | the key for the pad stands on Sabri's slate, once in a lifetime (`nail.ts`) |
 
 ## What holds everywhere
 

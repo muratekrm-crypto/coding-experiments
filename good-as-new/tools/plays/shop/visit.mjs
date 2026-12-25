@@ -18,8 +18,11 @@ export const life = (play) => {
 
   /** Whoever is the next to come. They tell what it does, and are asked twice. */
   const next = async () => {
-    const { callers } = await until('somebody comes', (now) => now.callers.some(({ stage }) => stage !== 'gone'), 5);
-    const { who: name, car: id } = callers.find(({ stage }) => stage !== 'gone');
+    // In the order in which they stand in the gate, and not in that of the calendar.
+    const stands = ({ stage }) => stage !== 'gone' && stage !== 'expected';
+    const { callers } = await until('somebody comes', (now) => now.callers.some(stands), 90);
+    const { who: name, car: id } = callers.find(stands);
+    console.log(`${name} comes`);
     await follow([[1.75, 2.8]]);
     await face(Math.PI);
     await comes(name, id);
