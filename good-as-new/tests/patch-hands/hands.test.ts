@@ -313,3 +313,18 @@ test('whatever a part needs room for on the cloth, the tape makes room', async (
     l.step(0.8);
   }
 });
+
+test('what is wound on goes over a tear with its lips, on a hose that has fallen in as well', async () => {
+  const l = await lab([], { game: arrived('hose_split') });
+  const { car } = l.rules;
+  for (const level of [1, 0.1]) {
+    car.fluids.coolant!.level = level;
+    car.live.water = 0;
+    l.step(1.5);
+    const [lips, out] = [new Vector3(), new Vector3()];
+    assert.ok(l.view.leaksAt('hose_top', lips, out));
+    const part = l.view.part('hose_top')!;
+    const { h } = l.patches.bed('hose_top', 'tube', 'wrap')!.bed.find(part.worldToLocal(lips.addScaledVector(out, 0.0026)));
+    assert.ok(h < 0.0005, `with that much water: ${level}, ${(h * 1000).toFixed(1)} mm of it look out`);
+  }
+});

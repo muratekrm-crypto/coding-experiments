@@ -56,6 +56,8 @@ const RATHER = 0.035;
 const BESIDE = 0.032;
 /** And by how much a place on another part has to be the better one. */
 const OTHER = 0.05;
+/** Metres a ray may go past a tear and still mean it, and past the part that has it, to be worth a closer look. */
+const [GRAZES, ROUND] = [0.02, 0.12];
 /** Seconds: the fingers close, they open again, and nobody waits any longer for a hand on its way. */
 const [CLOSES, OPENS, LATE] = [0.13, 0.12, 0.6];
 const THERE = 0.007;
@@ -291,12 +293,12 @@ export class Patching implements Verb {
   }
 
   /** The place that is meant: on that part, or one right beside where the pointer is, if such a thing would much rather go there. */
-  #siteFor({ slot, at, ray }: Under, stuff: MaterialId): Place | null {
+  #siteFor({ slot, at, far, ray }: Under, stuff: MaterialId): Place | null {
     const { patches, verbs: { view, rules } } = this;
     if (patches === null) return null;
     let best: Place | null = null;
     for (const [other, { places }] of Object.entries(rules.spec.slots)) {
-      if (places.length === 0 || view.part(other) === null || (other !== slot && !this.#beside(other, at, patches))) continue;
+      if (places.length === 0 || view.part(other) === null || ((other !== slot || far > FAR) && !this.#beside(other, at, patches) && !this.#grazed(other, ray, far, patches))) continue;
       const found = this.#bestOn(other, ray, stuff, patches);
       if (found === null) continue;
       if (other !== slot) found.far += OTHER;
@@ -312,6 +314,19 @@ export class Patching implements Verb {
       const wheels = place === 'link' ? patches.bed(slot, place, 'wrap')?.wheels ?? null : null;
       if (wheels !== null) return Math.abs(here.z) < BESIDE && wheels.some(({ x, y, r }) => Math.hypot(here.x - x, here.y - y) < r + 0.01);
       return spot.distanceTo(here) < BESIDE;
+    });
+  }
+
+  /** Whether a ray goes past one of its places before it comes to anything else: a tear stands higher than the hose it is in, once that has fallen in. */
+  #grazed(slot: SlotId, ray: Ray, far: number, patches: Patches): boolean {
+    return patches.spots(slot).some(({ place, at }) => {
+      const on = patches.on(slot, place)!;
+      const meant = (spot: Vector3, within: number) => ray.distanceToPoint(on.localToWorld(spot)) < within && spot.distanceTo(ray.origin) < Math.min(far, FAR);
+      if (!meant(at.clone(), ROUND)) return false;
+      const { bed, hurt: { u, v } } = patches.bed(slot, place, 'wrap')!;
+      const tear = new Vector3();
+      bed.on(u, v, 0, tear, new Vector3());
+      return meant(tear, GRAZES);
     });
   }
 
@@ -357,7 +372,7 @@ export class Patching implements Verb {
       this.#stirs(fluid, stuff, under.at);
       return nothing;
     }
-    const found = under.lies || under.far > FAR ? null : this.#siteFor(under, stuff);
+    const found = under.lies ? null : this.#siteFor(under, stuff);
     if (found === null) {
       work.start(this.#shakes(under, () => work.foley.cloth(0.07)));
       return nothing;
@@ -649,6 +664,7 @@ class Fetches implements Job {
     const where = `${this.#back ? 'home' : 'take'} ${stuff}`;
     if (!this.#there) {
       this.#thing.hand(work.limbs.right, piece.home, into, { closed: this.#back ? 1 : 0, where });
+      if (this.#back) this.#thing.settles(dt);
       if (!work.there(THERE) && this.#time < LATE) return true;
       [this.#there, this.#time] = [true, 0];
       const at = piece.home.elements.slice(12, 15) as [number, number, number];
@@ -658,6 +674,7 @@ class Fetches implements Job {
       } else work.foley.cloth(0.16, at);
     }
     this.#thing.hand(work.limbs.right, piece.home, into, { closed: this.#back ? 0 : 1, where });
+    if (!this.#back) this.#thing.settles();
     if (this.#time < (this.#back ? OPENS : CLOSES)) return true;
     if (!this.#back) this.#host.has(this.#thing);
     return false;
