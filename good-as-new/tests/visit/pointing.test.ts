@@ -8,6 +8,7 @@ import { Object3D, Ray, Vector3 } from 'three';
 import { cars } from '../../src/content/cars/index.ts';
 import { STANDS } from '../../src/hands/verbs/places.ts';
 import type { SlotId } from '../../src/sim/index.ts';
+import { SHOWN_LATER } from '../../src/world/render/model.ts';
 import { Pointing } from '../../src/world/scenes/shop/visit/pointing.ts';
 import type { Shop } from '../../src/world/scenes/shop.ts';
 import { Things } from '../../src/world/shop/things.ts';
@@ -39,7 +40,8 @@ for (const mould of [l.models.body, l.models.bay]) {
   model.traverse((mesh) => {
     const at = (mesh as Partial<{ geometry: { getAttribute(name: string): Parameters<Vector3['fromBufferAttribute']>[0] } }>).geometry?.getAttribute('position');
     const { slot } = l.view.whose(mesh);
-    if (slot === null || at === undefined) return;
+    // The valves are somewhere in the head, and no car shows them.
+    if (slot === null || at === undefined || SHOWN_LATER.test(mesh.name)) return;
     const all = places.get(slot) ?? [];
     places.set(slot, all);
     for (let i = 0; i < KNOWN; i++) all.push(new Vector3().fromBufferAttribute(at, Math.floor((i / KNOWN) * at.count)).applyMatrix4(mesh.matrixWorld));
@@ -75,10 +77,12 @@ test('Every part of the car can be meant by its own name', () => {
     const key = [...over(slot)].sort().join(' ');
     lids.set(key, [...(lids.get(key) ?? []), slot]);
   }
+  const lost: SlotId[] = [];
   for (const [key, under] of lids) {
     without(new Set(key.split(' ').filter((lid) => lid !== '')));
-    for (const slot of under) assert.ok(meant(slot), `with ${key || 'nothing'} off, the ${slot} can be meant`);
+    for (const slot of under) if (!meant(slot)) lost.push(slot);
   }
+  assert.deepEqual(lost, [], 'nothing is left over that nobody can point at');
 });
 
 test('A finger over a broken one is a finger over a whole one', () => {

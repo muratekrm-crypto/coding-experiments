@@ -135,7 +135,7 @@ export function hands(play) {
   const agrees = async (name, picture) => {
     await until('they have your hand', (now) => job(now, name).stage !== 'talk', 3);
     for (let i = 0; i < 12 && job(await state(), name).stage === 'haggle'; i++) {
-      const now = await until('they say a number', (one) => lies('hand')(one) || job(one, name).stage !== 'haggle', 6);
+      const now = await until('they say a number', (one) => lies('hand')(one) || job(one, name).stage !== 'haggle', 24);
       if (job(now, name).stage !== 'haggle') break;
       if (i === 0 && picture !== undefined) await play.shot(picture);
       await key(i < 2 ? 'Digit1' : 'Digit2');

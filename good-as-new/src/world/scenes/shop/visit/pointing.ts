@@ -3,8 +3,8 @@
  * beside, at what is behind an open door. A finger over a part says what it is called and nothing else, whatever is
  * the matter with it.
  */
-import { Box3, Mesh, Raycaster, Sphere, Vector3 } from 'three';
-import type { Intersection, Object3D, Ray } from 'three';
+import { Box3, Mesh, Ray, Raycaster, Sphere, Vector3 } from 'three';
+import type { Intersection, Object3D } from 'three';
 import type { Under, Verb } from '../../../../hands/verbs/verb.ts';
 import { Touch } from '../../../../hands/touch.ts';
 import type { SlotId } from '../../../../sim/index.ts';
@@ -83,17 +83,25 @@ export class Pointing {
     if (on === null) return null;
     if (verbs.work.here) return verbs.under(ray).slot;
     const met = this.#met(on.view, ray);
-    if (met === null) return null;
+    if (met === null || met.slot === null) return null;
     // Somebody who stands in the way is meant, and no part behind them.
     const thing = things.under(ray);
     return thing === null || ON_IT.has(thing.name) || met.far < farTo(thing, ray) ? met.slot : null;
   }
 
-  /** The first of the car on the way, as it stands there with its doors open. Null if that is only sheet metal and nobody's part. */
-  #met(view: CarView, { origin, direction }: Ray): { readonly slot: SlotId; readonly far: number } | null {
+  /** Whether anything of the car is between an eye and what it looks for: a roof, a raised bonnet, a door. */
+  hides(eye: Vector3, what: Vector3): boolean {
+    const { on } = this.#shop.hands;
+    const way = what.clone().sub(eye);
+    const far = way.length();
+    return on !== null && this.#met(on.view, new Ray(eye, way.divideScalar(far)), far) !== null;
+  }
+
+  /** The first of the car on the way, as it stands there with its doors open. No `slot`: only sheet metal, and nobody's part. */
+  #met(view: CarView, { origin, direction }: Ray, reach = REACH): { readonly slot: SlotId | null; readonly far: number } | null {
     const ray = this.#ray;
     ray.set(origin, direction);
-    ray.far = REACH;
+    ray.far = reach;
     // A car has two million triangles. The balls they lie in are asked first, and nothing behind the nearest hit at all.
     const near: { mesh: Mesh; from: number }[] = [];
     for (const mesh of this.#piecesOf(view)) {
@@ -110,7 +118,7 @@ export class Pointing {
       mesh.raycast(ray, hits);
       for (const { distance } of hits) if (distance < ray.far) [met, ray.far] = [{ slot, far: distance }, distance];
     }
-    return met === null || met.slot === null ? null : { slot: met.slot, far: met.far };
+    return met;
   }
 
   /** All that a car is put together from. What is off it is still in there. */

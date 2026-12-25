@@ -80,6 +80,8 @@ interface KeptVisit {
 const [RUNS, LISTENS, STARTS] = [300, 2.4, 5] as const;
 /** And seconds more, for somebody who has come from the other end of the shop. */
 const WALKS = 4;
+/** Seconds until somebody who is asked to come over has set off, and at most until they are there. */
+const [SETS_OFF, COMES] = [1, 7] as const;
 /** Seconds before what somebody holds out to you is before your eyes: they are still talking. */
 const HOLDS_OUT = 1.3;
 /** And at most so long for somebody to get round to it who has more to say than that, or whom an engine drowns out. */
@@ -113,6 +115,8 @@ export class Visiting implements Part {
   #thanks: { readonly who: PersonId | null; for: number } = { who: null, for: 0 };
   /** What the finger is on, and seconds until that is asked again. */
   #finger: { readonly on: SlotId | null; asks: number } = { on: null, asks: 0 };
+  /** Seconds since somebody was asked to come over, because there is a car between you. 0: nobody was. */
+  #comes = 0;
   /** Seconds until an engine that they won't have like that is switched off. */
   #stops = 0;
 
@@ -225,6 +229,24 @@ export class Visiting implements Part {
   }
 
   readonly #faceOf = (who: PersonId) => (): Vector3 | null => this.#cast?.troupe.face(who) ?? null;
+
+  /** Whether one would talk to the hat of somebody, or to nothing at all. A head turns just above the chin. */
+  #hidden(who: PersonId): boolean {
+    const chin = this.#faceOf(who)();
+    return chin !== null && this.pointing.hides(this.#shop.player.rig.eye, chin);
+  }
+
+  /** Nobody talks across a roof: they come over first. True once they are there, or as good as. */
+  #meets(dt: number, who: PersonId): boolean {
+    if (this.#comes === 0) {
+      if (!this.#hidden(who)) return true;
+      this.#cast!.does({ type: 'you.tells', who });
+    }
+    this.#comes += dt;
+    if (this.#comes < SETS_OFF || (!this.#glance.stands && this.#comes < COMES)) return false;
+    this.#comes = 0;
+    return true;
+  }
 
   /** The side on which nobody's face is. */
   #side(who: PersonId): 'left' | 'right' {
@@ -349,6 +371,8 @@ export class Visiting implements Part {
     this.#away();
     this.#stops = 0;
     this.#giving = { job: visit.id, for: 0, heard: 0 };
+    // He can come over while both listen.
+    if (this.#hidden(visit.who)) this.#cast!.does({ type: 'you.tells', who: visit.who });
   }
 
   get #runs(): boolean {
@@ -375,7 +399,7 @@ export class Visiting implements Part {
     // One that won't start has said what there is to say about it.
     if (giving.heard < LISTENS && (giving.heard > 0 || giving.for < STARTS)) return;
     // Whoever is still on his way to the wing has no side yet that a paper could keep clear of.
-    if (!this.#glance.stands && giving.for < STARTS + WALKS) return;
+    if ((!this.#glance.stands && giving.for < STARTS + WALKS) || !this.#meets(dt, visit.who)) return;
     this.#giving = null;
     this.#glance.beside(this.#faceOf(visit.who));
     this.#says(visit);
@@ -495,7 +519,7 @@ export class Visiting implements Part {
     if (this.#hasMore(visit!.who) && (this.#held.talks += dt) < TALKS) return;
     this.#held.for += dt;
     // They come first, and hold it out then.
-    if (this.#held.for < HOLDS_OUT || (!this.#glance.stands && this.#held.for < HOLDS_OUT + WALKS)) return;
+    if (this.#held.for < HOLDS_OUT || (!this.#glance.stands && this.#held.for < HOLDS_OUT + WALKS) || !this.#meets(dt, visit!.who)) return;
     this.#glance.at(this.#faceOf(visit!.who));
     if (wish === 'hand') this.shakes(visit!);
     else this.#old(visit!);
