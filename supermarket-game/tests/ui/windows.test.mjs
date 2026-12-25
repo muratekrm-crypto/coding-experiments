@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { faultsOf, follows, isPostcard, pull, reset, SCENES, WINDOWS } from '../../tools/lib/windows.mjs';
 import { sitDown } from '../game/driver.mjs';
-import { describeOnce } from '../lib/once.mjs';
+import { describeOnce, SIM } from '../lib/once.mjs';
 
 function hasBrowser() {
   try {
@@ -176,7 +176,10 @@ describe.skipIf(!hasBrowser())('a window', () => {
   });
 });
 
-describeOnce('all there is to read, in every window', ['src/ui', 'src/data/text', 'tools/lib/windows.mjs', 'tests/ui/windows.test.mjs'], () => describe.skipIf(!hasBrowser()).each([1, 1.5])('with type of %s', (text) => {
+// The pages show what the bots of a whole week have left behind.
+const NEEDS = [...SIM, 'src/ui', 'src/game', 'tools/bots', 'tools/lib/windows.mjs', 'tests/game/driver.mjs', 'tests/ui/windows.test.mjs'];
+
+describeOnce('all there is to read, in every window', NEEDS, () => describe.skipIf(!hasBrowser()).each([1, 1.5])('with type of %s', (text) => {
   let hand;
   beforeAll(async () => {
     hand = await sitDown({ title: true, click: false });

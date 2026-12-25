@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openGame } from '../../tools/lib/browser.mjs';
-import { describeOnce } from '../lib/once.mjs';
+import { describeOnce, SIM } from '../lib/once.mjs';
 
 function hasBrowser() {
   try {
@@ -16,7 +16,7 @@ const KEYS = ['dear', 'cheap', 'not_found', 'surprise', 'found', 'waiting', 'del
 const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 // Drawing a crowd takes a minute or two: only when something has changed that has a say in it.
-describeOnce('remarks in the browser', ['src/ui/remarks', 'src/ui/world', 'src/audio/voice', 'src/data/text', 'src/render/people', 'src/game/camera', 'tests/remarks/browser.test.mjs'], () => describe.skipIf(!hasBrowser())('with twenty people', () => {
+describeOnce('remarks in the browser', [...SIM, 'src/ui/remarks', 'src/ui/world', 'src/audio/voice', 'src/data/text', 'src/render/people', 'src/game/camera', 'tests/remarks/browser.test.mjs'], () => describe.skipIf(!hasBrowser())('with twenty people', () => {
   let game;
   let page;
   beforeAll(async () => {

@@ -212,7 +212,9 @@ async function fullEvening() {
     let last = null;
     playDay(sim, keeper, {
       each(events) {
-        if (events.some(({ type, to }) => type === 'phase.changed' && to === 'closing')) last = JSON.stringify(sim.state);
+        // Nobody serves those who are left when a page goes on from here: as few of them as possible.
+        const { tick, clock: { phase } } = sim.state;
+        if (phase === 'closing' && (!last || tick % 50 === 0)) last = JSON.stringify(sim.state);
         if (!last || !events.some(({ type }) => type === 'day.closed')) return;
         const { length } = sheetOf(sim, sim.state.clock.day)?.lines ?? [];
         if (length > longest) [longest, evening] = [length, last];
