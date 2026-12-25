@@ -17,6 +17,8 @@ const MONEY_KEYS = ['money_1', 'money_2', 'money_3', 'money_4', 'money_5', 'mone
 
 /** Held on a compartment: seconds until the next coin follows, and from then on between two. */
 const REPEATS = { first: 0.36, next: 0.14 };
+/** Seconds after which a button that has handed over, and is still down, goes on with the goods of the next one. A tap does one thing. */
+const GOES_ON = 0.36;
 
 /** Metres from the place behind the counter from which E walks the rest, and how far in front of that place one is still behind the counter. */
 const COMES = { from: 2.1, front: 0.3 };
@@ -117,8 +119,12 @@ export function addTillVerbs(verbs: Verbs, { serving, practice, come }: Parts): 
     id: `till.next.${by}`, on: 'anywhere', by, says: 'Next', shown: 'never', chain: 'serve',
     when: isWorking,
     press(ctx, target, grip) {
-      if (stage() === 'goods' || grip.seconds > 0) sweep(ctx, by === 'take' ? target : null, grip);
-      else if (by === 'hand_over') serving.handOver();
+      if (stage() === 'goods' || grip.seconds > 0) {
+        sweep(ctx, by === 'take' ? target : null, grip);
+        return;
+      }
+      grip.wait = GOES_ON;
+      if (by === 'hand_over') serving.handOver();
       else serving.next();
     },
     hold: (ctx, target, grip) => sweep(ctx, by === 'take' ? target : null, grip),

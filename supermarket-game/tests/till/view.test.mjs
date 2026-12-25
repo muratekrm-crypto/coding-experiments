@@ -169,6 +169,24 @@ describeOnce('a counter with a customer', NEEDS, () => {
     expect(shop.visit.rung).toHaveLength(1);
   });
 
+  it('hands over with one tap and leaves the goods of the next one alone, unless Space stays down', async () => {
+    for (const [code, seconds, isHeld] of [['MouseLeft', 0.06], ['Space', 0.06], ['Space', 0.25], ['Space', 1.2, true]]) {
+      const shop = await openTill();
+      const first = shop.visitor(SEVEN.slice(0, 2), { way: 'exact' });
+      shop.visitor(SEVEN.slice(2, 6), {}, 'queue');
+      shop.sweep();
+      shop.until('the goods of the next one', () => shop.stage() === 'cash' && shop.till.belt.length === 4);
+      shop.run(0.4);
+      shop.down(code);
+      shop.run(seconds);
+      shop.up(code);
+      shop.run(0.4);
+      expect(shop.visit.customer, `${code} ${seconds} s`).not.toBe(first);
+      if (isHeld) expect(shop.visit.rung.length).toBeGreaterThan(1);
+      else expect(shop.visit.rung, `${code} ${seconds} s`).toEqual([]);
+    }
+  });
+
   it('lets nothing fly ahead of the hand that comes for it', async () => {
     const shop = await openTill();
     shop.visitor(SEVEN);
