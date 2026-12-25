@@ -101,6 +101,8 @@ export const PULL = {
 export const LINE = {
   /** Bolts of a kind somebody has done before it opens. */
   after: 2,
+  /** And before a line does the last bit as well, over those that sit already. It feels nothing: so tight does it go, each up to that much differently, and so many seconds it hangs on one at most. */
+  nips: 30, right: 1.02, differs: 0.05, most: 0.9,
   /** So tight are they run down. That's where they begin to feel hard, and the rest is a pull of one's own. */
   tight: 0.8,
   /** Metres of pull that say which way is meant. */
@@ -109,13 +111,17 @@ export const LINE = {
   minds: 0.25,
   /** Metres from the press where nobody is pulling any more: that far the way of the pull, beside it, and as cosine what "beside" is. */
   reach: { undo: 0.24, 'do up': 0.12 }, aside: 0.1, fan: 0.5,
+  /** What is left of a pull of at least so many metres when a hand is back among neighbours that stand close by. */
+  back: [0.6, 0.045],
 } as const;
 
 /** Degrees a loose bolt is turned before the fingers can do the rest: with a second stroke, or in one. */
 export const TURNS = { free: 48, whole: 78 } as const;
 
 /** On its last threads: so many metres out, after so many more turns, which take so many seconds, and this share as crooked as one without a thread. */
-export const LAST = { out: 0.0045, turns: 1.5, long: 0.16, crooked: 0.35 } as const;
+export const LAST = { out: 0.0045, turns: 1.5, long: 0.16, crooked: 0.35,
+  /** One that shows how loose it is: turns it seems to have made by the time it comes out, and seconds until one sees it. */
+  shown: 2.5, shows: 0.07 } as const;
 
 /** With more waiting the hand saves this share of its time for each, up to so many. */
 export const HURRY = { each: 0.09, most: 4 } as const;
@@ -123,11 +129,11 @@ export const HURRY = { each: 0.09, most: 4 } as const;
 /** Swings per second and how fast they die away. */
 export const SWING = {
   handle: [13, 0.24], handleLoaded: [11, 0.9],
-  engine: [8.5, 0.11], radiator: [12, 0.16], shield: [15, 0.13],
+  engine: [8.5, 0.11], radiator: [12, 0.16], body: [14, 0.3], shield: [15, 0.13],
 } as const;
 
 /** Metres things give under a full load. */
-export const GIVE = { engine: 0.0017, radiator: 0.0014, eye: 0.0014 } as const;
+export const GIVE = { engine: 0.0017, radiator: 0.0014, body: 0.0004, eye: 0.0014 } as const;
 
 export const HAND = {
   /** Travel: least time, and more with the root of the way. Practice shortens it. */
@@ -144,6 +150,8 @@ export const HAND = {
   clear: 0.12,
   /** It goes along with a bolt only so far. A longer one comes out alone, or goes in. */
   rides: 0.05,
+  /** Seconds a bolt is still a hand's after that has let go of it: its head may still tremble. */
+  keeps: 0.4,
   /** How far the fingers of a hand with nothing in it are closed. */
   open: 0.25,
   /** How far such a hand draws back from what it has just let go. */

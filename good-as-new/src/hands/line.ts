@@ -24,18 +24,28 @@ export class Line {
   readonly #empty: boolean;
   /** When it began to be pulled the other way. */
   #turnedAt: number | null = null;
+  /** Metres from the press it has been at most. */
+  #most = 0;
   /** Passed while the cursor could still have been pulling. They count once it turns out it wasn't. */
   readonly #passed: Bolt[] = [];
 
-  /** `lying`: the first one was taken out of the dish, and that can only go in. */
-  constructor(first: Bolt, way: Vector3, lying = false) {
+  readonly #nips: boolean;
+
+  /** `lying`: the first one was taken out of the dish, and that can only go in. `nips`: an old hand, whose line does the last bit, too. */
+  constructor(first: Bolt, way: Vector3, lying = false, nips = false) {
     this.#first = first;
     this.#turn = first.thread.turn;
     this.#way = way;
     this.#seen = new Set([first]);
     this.sense = lying ? 'do up' : null;
     this.#lying = lying;
+    this.#nips = nips && this.#turn > LINE.tight - 0.02;
     this.#empty = !first.in;
+  }
+
+  /** It began at a bolt that sat already: whoever does that up and has done it often means the last bit. */
+  get nips(): boolean {
+    return this.#nips;
   }
 
   /** `t` seconds after the press the cursor is `moved` metres from there and over that bolt. Gives the ones to be done from now on. */
@@ -57,7 +67,11 @@ export class Line {
     if (undone) this.sense = 'undo';
     // Along the handle nothing is meant, however far somebody goes.
     else if (!this.#lying && Math.abs(along) > Math.max(LINE.means, PULL.along * far)) this.#mean(t, along > 0 ? 'undo' : 'do up');
-    if (far < LINE.aside) return;
+    this.#most = Math.max(this.#most, far);
+    // Four in a hand's breadth: nobody can draw on over those, but back over them once the first is out, or in and the others aren't.
+    const first = undone || (this.sense === 'do up' && where === 'hole' && thread.turn > LINE.tight && (this.#nips || over?.where === 'loose'));
+    if (first && over !== null && over !== this.#first && this.#most > LINE.back[1] && far < this.#most * LINE.back[0]) this.going = true;
+    if (this.going || far < LINE.aside) return;
     // From an empty hole without a clear pull: whoever draws there wants bolts in it.
     if (this.sense === null && this.#empty) this.sense = 'do up';
     if (this.sense === null) return;

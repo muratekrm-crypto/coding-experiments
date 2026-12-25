@@ -48,6 +48,8 @@ export interface Job {
   readonly side?: Side;
   /** Fills in where the hand should be. `false` when it is done. */
   step(dt: number, into: Goal): boolean;
+  /** The same for the other hand, for what takes both. `false` as long as that has nothing to do. */
+  other?(dt: number, into: Goal): boolean;
   /** Something else comes first: leave everything as one could find it. */
   leave(): void;
 }
