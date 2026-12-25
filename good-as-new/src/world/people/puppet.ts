@@ -67,7 +67,9 @@ export interface PuppetOptions {
   /** Height of the floor, metres, where feet are put. */
   ground?: (x: number, z: number) => number;
   /** Something to add to the mesh, like loose wool: src/world/looks. Shown from close by only. */
-  fuzz?: (mesh: SkinnedMesh<BufferGeometry, SceneMaterial>, seed: number) => Object3D | null;
+  fuzz?: (mesh: SkinnedMesh<BufferGeometry, SceneMaterial>, seed: number, nap: number) => Object3D | null;
+  /** How long the loose hair on his clothes is, as a share of what is usual: something for one day is brushed, a work coat isn't. */
+  nap?: number;
 }
 
 /** A hand that is led: where it is, how much of it is that and not the pose, and what its fingers do. */
@@ -170,7 +172,7 @@ export class Puppet extends Object3D {
 
   constructor(mould: Mould, options: PuppetOptions = {}) {
     super();
-    const { seed = 1, slots = {}, grime = {}, wears = () => true, build = {}, gait = {}, arms = 9, breath = {}, temper, feelings = {}, idle, ground, fuzz } = options;
+    const { seed = 1, slots = {}, grime = {}, wears = () => true, build = {}, gait = {}, arms = 9, breath = {}, temper, feelings = {}, idle, ground, fuzz, nap = 1 } = options;
     this.mould = mould;
     const { pack } = mould;
     this.name = pack.name;
@@ -212,7 +214,7 @@ export class Puppet extends Object3D {
       const model = mould.levels(node)[0];
       if (model !== undefined) (this.#nodes[i] as Object3D).add(new Mesh(model.geometry, this.#dress.of(node)));
     });
-    const wool = fuzz?.(this.mesh, seed) ?? null;
+    const wool = fuzz?.(this.mesh, seed, nap) ?? null;
     if (wool !== null) {
       combed((wool as Mesh).geometry);
       grained((wool as Mesh).geometry, 1);

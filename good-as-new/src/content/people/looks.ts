@@ -32,6 +32,7 @@ export interface Look {
   readonly arms: number;
   readonly idle?: string;
   readonly breath: { readonly every: number; readonly deep: number };
+  readonly nap?: number;
   readonly gait: Readonly<Record<string, number>>;
   readonly temper: Own;
   readonly feelings: Readonly<Record<string, Own>>;
@@ -141,7 +142,8 @@ export const LOOKS = {
    * they have said it. The mouth is ahead of everything else. When it's quiet round her, one sees that she's tired.
    */
   bride: {
-    pack: 'bride', seed: 26, arms: 10, idle: 'before_me', breath: { every: 38, deep: 1.7 },
+    // Whoever sewed it brushed it. With hair as long as on a coat it is a jumper, and the stitches are gone.
+    pack: 'bride', nap: 0.42, seed: 26, arms: 10, idle: 'before_me', breath: { every: 38, deep: 1.7 },
     gait: { step: 0.56, poses: 6, sway: 3.2, bob: 2.1, twist: 6, swing: 14, lean: 5, stoop: 1, turnout: 4, lift: 4.4, roll: 0.9, wide: 1.0, stand: 1.1, loose: 0, sit: 8 },
     temper: { brows: [0.15, 0.35], knit: [-0.1, -0.05], lids: [1.06, 1.12], cheeks: [0.15, 0.2], head: [0, 0, 2.5], shoulders: 0.4 },
     feelings: {
@@ -160,7 +162,7 @@ export const LOOKS = {
    * they stand like a roof over everything he feels, and underneath it runs.
    */
   bride_father: {
-    pack: 'bride_father', seed: 61, arms: 12, idle: 'belly', breath: { every: 48, deep: 1.9 },
+    pack: 'bride_father', nap: 0.7, seed: 61, arms: 12, idle: 'belly', breath: { every: 48, deep: 1.9 },
     gait: { step: 0.44, poses: 9, sway: 3.8, bob: 1.1, twist: 3, swing: 7, lean: 1, stoop: 4, turnout: 17, lift: 2.2, roll: 0.6, wide: 1.2, stand: 1.2, loose: -1, sit: 24 },
     temper: { brows: [0.1, 0.2], knit: [-0.55, -0.6], lids: [0.9, 0.86], under: [0.25, 0.3], head: [2, 0, 1.5], shoulders: 0.6 },
     feelings: {
