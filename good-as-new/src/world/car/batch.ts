@@ -25,6 +25,8 @@ const PIXELS_OFF: Readonly<Record<QualityName, number>> = { low: 2.4, medium: 1.
 const SPECK: Readonly<Record<QualityName, number>> = { low: 3.2, medium: 2, high: 1.3 };
 /** A hose or a lead shows every corner of its outline against whatever is behind it, so its copies count as so many times further off. */
 const BENT = 2;
+/** Metres a copy may be off that only throws the shadow. The same numbers as in render/thrower.ts. */
+const SHADE_OFF: Readonly<Record<QualityName, number>> = { low: 0.006, medium: 0.004, high: 0.003 };
 /** Metres: what is smaller throws no shadow that anybody would miss. */
 const NO_SHADE = 0.016;
 /** Metres round the view in which parts are already drawn, so one that comes into view is there. */
@@ -143,6 +145,7 @@ export class Batch {
   readonly #now: Int8Array;
   readonly #eye: () => Eye | null;
   #stale = true;
+  #quality: QualityName = 'high';
 
   constructor(name: string, parts: readonly PieceOptions[], material: SceneMaterial, book: Book, eye: () => Eye | null) {
     const places: Placed[] = parts.map(({ at }) => at);
@@ -234,7 +237,11 @@ export class Batch {
     const eye = this.#eye();
     let changed = this.#stale;
     if (eye !== null) {
-      const { camera, height } = eye;
+      const { camera, height, quality } = eye;
+      if (quality !== this.#quality) {
+        this.#quality = quality;
+        this.#stale = changed = true;
+      }
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       const pixels = height / (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -259,13 +266,18 @@ export class Batch {
     let [shaded, off] = [0, 0];
     for (const piece of this.pieces) {
       if (!piece.shown) continue;
-      const span = piece.spans[Math.min(1, piece.spans.length - 1)] as { from: number; count: number };
       if (piece.loose) off = this.#copy(this.loose.geometry.index as BufferAttribute, piece.spans[0] as { from: number; count: number }, off);
-      else if (piece.ball.radius > NO_SHADE) shaded = this.#copy(this.shade.geometry.index as BufferAttribute, span, shaded);
+      else if (piece.ball.radius > NO_SHADE) shaded = this.#copy(this.shade.geometry.index as BufferAttribute, this.#shadowOf(piece), shaded);
     }
     commit(this.shade, shaded);
     commit(this.loose, off);
     this.loose.visible = off > 0;
+  }
+
+  /** The coarsest copy whose shadow nobody can tell from its own, and never the finest where there is another. */
+  #shadowOf({ spans }: Piece): { from: number; count: number } {
+    const most = SHADE_OFF[this.#quality];
+    return spans.findLast(({ error }, level) => level > 1 && error <= most) ?? spans[Math.min(1, spans.length - 1)]!;
   }
 
   #copy(list: BufferAttribute, { from, count }: { from: number; count: number }, at: number): number {

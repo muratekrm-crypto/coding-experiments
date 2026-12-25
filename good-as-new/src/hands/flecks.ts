@@ -63,6 +63,7 @@ export class Flecks {
   }
 
   step(dt: number): void {
+    this.#many.visible = this.#all.some(({ left }) => left > 0);
     const matrix = new Matrix4();
     const turn = new Quaternion();
     this.#all.forEach((fleck, i) => {

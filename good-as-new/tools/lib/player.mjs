@@ -178,8 +178,12 @@ export function makePlayer(session, { out, options }) {
 
     state: () => session.gan('state'),
     text: () => session.gan('text'),
-    /** Any other function of `window.__gan`: gan('cam', 'side'). */
-    gan: (name, ...args) => session.gan(name, ...args),
+    /** Any other function of `window.__gan`: gan('cam', 'side'). The world stands still until another quality is there, and so does the play. */
+    gan: async (name, ...args) => {
+      const answer = await session.gan(name, ...args);
+      if (name === 'quality') await session.settled();
+      return answer;
+    },
     /** JavaScript in the page, as text. */
     run: (code) => session.run(code),
     log: (...things) => console.log(...things),

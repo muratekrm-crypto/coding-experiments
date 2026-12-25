@@ -10,6 +10,7 @@ const USAGE = `node tools/budget.mjs [view …] [options]     all views when non
   --budgets <file>      default tools/budgets.json
   --dist <folder>       a finished build instead of the sources
   --size 1920x1080      default. Render targets grow with it
+  --who                 also who draws them: the dearest names of each view, and how much of it is shadow
 
 Exits with 1 if anything is over. A view in the file:
   "bay": { "page": "bench/corner.html", "query": "", "cams": ["bay"], "lights": ["noon"],
@@ -38,7 +39,7 @@ function readViews(values, names, budgets) {
 
 await main(USAGE, async () => {
   const { values, positionals } = readArgs({
-    quality: { type: 'string' }, cam: { type: 'string' }, light: { type: 'string' }, budgets: { type: 'string' },
+    quality: { type: 'string' }, cam: { type: 'string' }, light: { type: 'string' }, budgets: { type: 'string' }, who: { type: 'boolean' },
   });
   const budgets = JSON.parse(readFileSync(values.budgets ?? new URL('budgets.json', import.meta.url), 'utf8'));
   const views = readViews(values, positionals, budgets);
@@ -63,7 +64,7 @@ await main(USAGE, async () => {
           if (light !== null) await session.gan('light', light);
           if (cam !== null) await session.gan('cam', cam);
           await session.gan('step', 1 / 60, 2);
-          const look = await session.gan('look');
+          const look = await session.gan('look', values.who === true);
           const cells = COLUMNS.map(([key, title, digits]) => {
             const amount = look[key].toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
             const limit = limits[key];
@@ -74,6 +75,9 @@ await main(USAGE, async () => {
           });
           if (look.calls === 0) throw new Error(`${name} ${level} ${cam ?? ''}: nothing was drawn, so nothing was measured`);
           console.log(`${[name, level, cam, light].filter((part) => part !== null).join(' ')}:  ${cells.join('  ')}`);
+          for (const { name: whose, calls, tris, shadow } of (look.who ?? []).slice(0, 24)) {
+            console.log(`    ${tris.toLocaleString('en-US').padStart(9)}  ${String(calls).padStart(4)} calls  ${shadow > 0 ? `${Math.round((100 * shadow) / tris)} % shadow` : ''}`.padEnd(42) + whose);
+          }
         }
       }
       await session.close();
