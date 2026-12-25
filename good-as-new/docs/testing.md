@@ -74,6 +74,8 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 **Speed:** `play` draws only the frames that are photographed. In all the others a `Stage` moves its things, its clock and its eye, and draws nothing, shadows and reflections neither; the next picture catches up with them. `gan('look')` draws one frame to have something to count. If something of yours grows over the frames that are drawn and looks wrong, compare with `--draw-all`.
 
+**Frame by frame:** `step(1)` is sixty frames, and between two of them everything happens that was promised in the first, as in a browser (`__gan.live`). `__gan.step(dt, n)` runs `n` frames in one breath: an answer that a paper gives in the first of them is only heard after the last.
+
 **Blind first:** `--blind` takes no pictures at all, only says where they would be, and so needs no render slot and waits for nobody. Whether a play goes through is a question for a blind run, minutes after you ask it; what it looks like is one for a second run with pictures. A play that fails blind still leaves `failed.png`.
 
 **Memory:** `texMB` is every texture with format, layers and mip levels, including shadow maps and other targets ("drawn into"). Multisampled and depth buffers are listed apart.

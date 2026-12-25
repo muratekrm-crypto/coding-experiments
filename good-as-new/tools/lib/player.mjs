@@ -24,7 +24,7 @@ export function makePlayer(session, { out, options }) {
 
   async function frame(n = 1, dt = FRAME) {
     played += n * dt;
-    await session.gan('step', dt, n);
+    await session.gan('live', dt, n);
   }
 
   async function put(x, y) {

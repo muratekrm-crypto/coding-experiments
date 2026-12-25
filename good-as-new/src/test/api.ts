@@ -75,6 +75,8 @@ export interface TestApi extends TestParts {
   waiting(): string[];
   /** Takes the clock over if necessary, then advances and draws `n` frames of `dt` seconds. */
   step(dt: number, n?: number): void;
+  /** The same, but between two frames everything happens that has been promised, as in a browser. */
+  live(dt: number, n?: number): Promise<void>;
   /** While off, frames run without filling the picture, which is many times faster. See undrawn.ts. */
   draw(on: boolean): void;
   /** Hands the clock back to the display. */
@@ -92,6 +94,24 @@ declare global {
 }
 
 const ONE_PROVIDER = ['state', 'send', 'fast', 'cam', 'light', 'quality', 'look'] as const;
+
+/** Runs `frame` so many times. In between it is somebody else's turn, and what has been promised is done before the next. */
+async function inTurns(n: number, frame: () => void): Promise<void> {
+  const { port1, port2 } = new MessageChannel();
+  try {
+    for (let i = 0; i < n; i++) {
+      if (i > 0) {
+        await new Promise((goOn) => {
+          port1.onmessage = goOn;
+          port2.postMessage(null);
+        });
+      }
+      frame();
+    }
+  } finally {
+    port1.close();
+  }
+}
 
 /** Collects the parts and builds the handle from them. The page has one; tests make their own. */
 export class TestHub {
@@ -138,6 +158,13 @@ export class TestHub {
       return (part(name) as (...args: unknown[]) => unknown)(...args);
     }])) as unknown as Pick<TestParts, (typeof ONE_PROVIDER)[number]>;
 
+    const checked = (dt: number, n: number): void => {
+      // The loop would shorten it silently, and the script's clock would drift from the game's.
+      if (!(dt >= 0 && dt <= MAX_DT)) throw new RangeError(`__gan.step: dt has to be 0 to ${MAX_DT} s, got ${dt}`);
+      if (!(Number.isInteger(n) && n >= 1)) throw new RangeError(`__gan.step: n has to be a whole number from 1, got ${n}`);
+      loop.setMode('manual');
+    };
+
     loop.setMode('manual');
     return {
       ...forwarded,
@@ -146,11 +173,12 @@ export class TestHub {
       },
       waiting: () => [...hub.#pending.values()].map(({ what }) => what),
       step(dt, n = 1) {
-        // The loop would shorten it silently, and the script's clock would drift from the game's.
-        if (!(dt >= 0 && dt <= MAX_DT)) throw new RangeError(`__gan.step: dt has to be 0 to ${MAX_DT} s, got ${dt}`);
-        if (!(Number.isInteger(n) && n >= 1)) throw new RangeError(`__gan.step: n has to be a whole number from 1, got ${n}`);
-        loop.setMode('manual');
+        checked(dt, n);
         for (let i = 0; i < n; i++) loop.step(frozen ? 0 : dt);
+      },
+      async live(dt, n = 1) {
+        checked(dt, n);
+        await inTurns(n, () => loop.step(frozen ? 0 : dt));
       },
       draw(on) {
         undrawn.off = unseen.on = !on;

@@ -16,6 +16,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** What a page answers that has no handle, like the room where one only listens. Time passes there as it does everywhere. */
 const PLAIN = {
   step: (dt, n = 1) => sleep(dt * n * 1000),
+  live: (dt, n = 1) => sleep(dt * n * 1000),
   draw: () => undefined,
   text: () => 'whatever you have made this page play. It has no words for it.',
 };
@@ -97,7 +98,8 @@ export async function openPage({ page: path, query, dist, size, scale, full, loc
       for (let tries = 0; tries < 6; tries++) {
         const answer = await page.evaluate(([fn, given]) => {
           const { __gan: handle } = window;
-          return handle === undefined ? null : Promise.resolve(handle[fn](...given)).then((value) => [value]);
+          // A build from before 25 December only knows frames that follow each other without a breath.
+          return handle === undefined ? null : Promise.resolve(handle[fn in handle || fn !== 'live' ? fn : 'step'](...given)).then((value) => [value]);
         }, [name, args]).catch((error) => {
           // It went through a door in the middle of the call.
           if (GONE.test(error.message)) return null;

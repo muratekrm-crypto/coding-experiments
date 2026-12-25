@@ -51,6 +51,23 @@ describe('window.__gan', () => {
     assert.ok(Math.abs(api.time() - 0.15) < 1e-9);
   });
 
+  test('between two frames of a play everything happens that was promised in the first', async () => {
+    const { loop, api } = setup();
+    const heard: string[] = [];
+    let frame = 0;
+    loop.on('render', () => {
+      const of = ++frame;
+      heard.push(`frame ${of}`);
+      // As far away as an answer on a sheet of paper is from whoever waits for it.
+      void Promise.resolve().then(() => {}).then(() => {}).then(() => {}).then(() => { heard.push(`answer ${of}`); });
+    });
+    await api.live(0.05, 3);
+    assert.deepEqual(heard, ['frame 1', 'answer 1', 'frame 2', 'answer 2', 'frame 3', ...(heard.length > 5 ? ['answer 3'] : [])]);
+    assert.ok(Math.abs(api.time() - 0.15) < 1e-9);
+    await assert.rejects(api.live(MAX_DT * 2), RangeError);
+    await assert.rejects(api.live(0.01, 0), RangeError);
+  });
+
   test('refuses steps the loop would shorten', () => {
     const { api } = setup();
     assert.throws(() => api.step(MAX_DT * 2), RangeError);
