@@ -1,4 +1,4 @@
-/** Dish, cloth, bottles, rod and tea stand on the same two hands' width of sheet metal, and nothing of it stands in anything else. */
+/** Dish, cloth, bottles, rod and tea stand on the same two hands' width of sheet metal, and nothing of it stands in anything else, or on a hem. */
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { Vector3 } from 'three';
@@ -15,6 +15,8 @@ before(async () => { l = await lab(); });
 const [GLASS, BLADE, RIM] = [0.02, 0.006, 0.014];
 /** Metres a foot may sink into something, and be above the ground that it rests on. */
 const [SINKS, RESTS] = [0.006, 0.008];
+/** And a dish, under which a wing falls off to both sides. */
+const TILTS = 0.045;
 /** Of the thirteen places of a foot, so many have to have ground under them. */
 const ENOUGH = 7;
 
@@ -85,10 +87,16 @@ for (const { id } of STANDS) {
         const far = between(one, other);
         if (far < 0) wrong.push(`${one.name} stands ${(far * -1000).toFixed(0)} mm in ${other.name}`);
       }
-      // What lies there lies on whatever is highest, and the cloth is for that.
-      if (one.along !== undefined) continue;
+      if (one.along !== undefined) {
+        // What lies there lies on whatever is highest. In front the cloth is for that, on a wing it stays free.
+        const { at, along } = one;
+        const lies = Array.from({ length: 41 }, (_, i) => at.clone().addScaledVector(along, i / 20 - 1)).filter(({ x, z }) => cloth(x, z)).length;
+        if (lies > 0 && id !== 'bay_front') wrong.push(`${one.name} lies over the hem of the cloth`);
+        continue;
+      }
       const foot = footOf(one);
       const over = foot.filter(([x, z]) => cloth(x, z)).length;
+      if (over > 0 && over < foot.length) wrong.push(`${one.name} stands on the hem of the cloth`);
       if (over > 0 && (one.name === 'dish' || one.name === 'tea')) wrong.push(`${one.name} stands on the cloth, ${over} of ${foot.length}`);
       const from = one.at.y + 0.1;
       const above = foot.map(([x, z]) => from - (l.bench.tris.cast(new Vector3(x, from, z), new Vector3(0, -1, 0), 1.2) ?? Infinity) - one.at.y);
@@ -97,6 +105,9 @@ for (const { id } of STANDS) {
       const rests = above.filter((high) => high > -RESTS).length;
       const through = foot.some(([x, z]) => l.bench.tris.cast(new Vector3(x, one.at.y + 0.02, z), new Vector3(0, 1, 0), one.tall - 0.02) !== null);
       if (through) wrong.push(`something of the car goes through ${one.name}`);
+      // A wing is bent, and a dish lies on its highest places. One on the stay of the bonnet is a hand's width over
+      // everything. In front it bridges the narrow panel over the grille, and has little under it.
+      if (one.name === 'dish' && id !== 'bay_front' && above.filter((high) => high > -TILTS).length < ENOUGH) wrong.push('dish stands in the air');
       if (one.name !== 'dish' && rests < ENOUGH) wrong.push(`${one.name} rests on ${rests} of ${foot.length} places of its foot`);
     }
     assert.deepEqual(wrong, []);

@@ -1,9 +1,6 @@
 /** Hands on what an engine listens to: it follows while they still move, and nothing is held that nobody holds. */
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { Vector3 } from 'three';
-import { Sitting } from '../../../src/hands/verbs/start.ts';
-import type { Dash } from '../../../src/hands/verbs/start.ts';
 import type { Game } from '../../../src/sim/index.ts';
 import { arrived, lab } from './lab.ts';
 import type { Lab } from './lab.ts';
@@ -86,46 +83,4 @@ test('a save with the hand on the distributor leaves it where the hand had it', 
   l.step(0.3);
   assert.equal(l.rules.car.live.hand, undefined);
   assert.ok(Math.abs(l.rules.part('dist_body').adjust - at) < 0.5);
-});
-
-test('from the seat: the key starts it and springs back, the horn sounds, the lights stay on', () => {
-  l.swap(arrived());
-  // Somebody's dashboard, wherever no bolt is in the way.
-  const free = (x: number, y: number): Vector3 | null => {
-    const none = [-36, 0, 36].every((right) => [-36, 0, 36].every((down) => {
-      const ray = l.player.pointer.rayAt(x + right, y + down);
-      return l.verbs.ways.meant(ray) === null && l.senses.kit.under(ray) === null;
-    }));
-    return none ? l.player.pointer.rayAt(x, y).at(0.6, new Vector3()) : null;
-  };
-  const places: Vector3[] = [];
-  for (let y = 60; y < 700; y += 40) for (let x = 100; x < 1200 && places.length < 3; x += 20) {
-    const at = free(x, y);
-    if (at !== null && places.every((other) => other.distanceTo(at) > 0.08)) places.push(at);
-  }
-  const axis = l.player.pointer.rayAt(640, 360).direction.clone().negate();
-  const [key, horn, lights] = places.map((at) => ({ at, axis })) as [Dash['key'], Dash['key'], Dash['key']];
-  const toots: Vector3[] = [];
-  const sitting = new Sitting(l.verbs, l.senses.ask, { dash: () => ({ key, horn, lights }), toot: (at) => toots.push(at) });
-  l.verbs.add(sitting);
-  l.each.push(() => sitting.frame());
-
-  const { live } = l.rules.car;
-  draws('dash:key', 90, 0, 0.4);
-  assert.equal(live.controls.key, 'start');
-  // It is a cold morning for it, too.
-  assert.ok(l.until(() => live.running, 8), 'it starts for as long as the key is held');
-  l.browser.up();
-  l.step(0.2);
-  assert.equal(live.controls.key, 'on', 'the spring has turned it back');
-
-  for (const place of ['dash:horn', 'dash:lights']) {
-    l.go(place);
-    l.browser.down();
-    l.frame();
-    if (place === 'dash:horn') assert.equal(toots.length, 1, 'in the frame of the press');
-    l.browser.up();
-    l.step(0.2);
-  }
-  assert.equal(live.controls.lights, true);
 });

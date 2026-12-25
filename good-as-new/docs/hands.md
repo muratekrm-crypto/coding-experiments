@@ -265,11 +265,12 @@ It adds its verbs by itself:
 | `touch.ts` | A bare hand on what is where it belongs. A belt gives, a wheel runs on in its bearing, a hose is soft or tight, a thin pipe is pinched, a clamp twists on its pole, a sheet of tin is held still. Everything else gets a flat hand, and hot is hot (`hurt.ts`) |
 | `listen.ts` | The rod: the head comes down to its handle, the shop goes away, and along a housing it is another noise every few centimetres |
 | `pour.ts`, `spray.ts` | Water, coolant, oil and petrol are tipped, soapy water and cleaner are pointed and squeezed. Soap shows where air goes |
-| `tune.ts`, `start.ts` | The distributor by its body once its clamp is loose, the choke by its cable, the accelerator between two fingers. Key, lights and horn are written (`Sitting`), and no scene has them yet |
+| `tune.ts`, `start.ts` | The distributor by its body once its clamp is loose, the choke by its cable, the accelerator between two fingers. The dashboard is in `seat.ts` |
+| `seat.ts` | `Sitting`: key, lights and horn, for a left hand that comes over the sill of the driver's window. The shop has it by `window.ts` (`docs/app.md`). A click starts the engine and lets go when it has caught, a button that is kept down holds the starter for as long as that, a click on an engine that runs turns it off. The rules hear of it when the hand is there, and a key that nobody holds is brought back by its spring, whether somebody has walked off or a save was opened |
 | `feel/tea.ts` | A glass of tea on whichever side one leans in: it shows what the engine does to all it hangs in |
 
 - **No word says what a hand has found.** It is in how the finger moves, and in what one hears. `feel/ask.ts` only gives numbers that a skin could have got hold of, and none of them knows a cause.
-- **Where things stand** is in `homes` of each of them, once for every place one leans in at; without one there it stays in front. `tests/verbs/feel/homes.test.ts` says what stands in what.
+- **Where things stand** is in `homes` of each of them, once for every place one leans in at; without one there it stays in front. A wing has room for one bottle at most, at the end of the picture and away from where an arm comes in: the water on the left, for the leads. On the right the stay of the bonnet takes that room. The rod lies on the right one only. In the shop nobody takes a bottle through the sheet over it (`shop/hands.ts`). `tests/verbs/feel/homes.test.ts` says what stands in what, or on a hem.
 - **Which act tells which cause from its nearest double**: `tests/verbs/feel/acts.ts`. The tests do them without a picture, `tools/plays/feel.mjs` does them on `/bench/feel.html` (`?only=…`), `node tools/hands/splits.ts` prints the numbers. Three causes have none from the bonnet: `hanger_broken`, `boot_roller`, `tool_left`.
 - `tools/plays/shop/senses.mjs` has rod, paper and tea together in the shop.
 
