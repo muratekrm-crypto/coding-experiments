@@ -326,8 +326,8 @@ export interface TownSpec {
   litter: [x: number, z: number, reach: number][];
   /** What each shape of the pack `street` is painted with, slot by slot, unless its own record says something else. */
   paints: Record<string, Ink[]>;
-  /** Where the cat sits, from which hour on. It changes its place when nobody looks. */
-  cat: { from: number; x: number; y: number; z: number; heading: number }[];
+  /** Where the cat sits, from which hour on. It changes its place when nobody looks. `narrow`: no room to turn round or lie down. */
+  cat: { from: number; x: number; y: number; z: number; heading: number; narrow?: boolean }[];
 }
 
 /** A floor, a wall finish or a shopfront one can choose. */

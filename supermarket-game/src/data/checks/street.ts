@@ -6,6 +6,8 @@ import { PLACES, type TownHouse } from '../types';
 const ELSEWHERE = new Set(['lighthouse']);
 /** What has to stay free on each pavement beside whatever stands there, in metres. A pram needs one. */
 const PASSAGE = 1.5;
+/** Between these metres in front of our houses people go, with their shoulders. */
+const WALKED = [0.8, 3.15] as const;
 
 interface Hole { at: string; x: [number, number]; y: [number, number] }
 
@@ -56,11 +58,20 @@ export function checkStreet(content: Content, report: Report): void {
   list(list(number(-120, 60), 3, 3))(content.town.weeds, 'town.weeds', report);
   list(list(number(-120, 60), 3, 3))(content.town.litter, 'town.litter', report);
   keyed(list(ink, 1, 3))(content.town.paints, 'town.paints', report);
-  list(object({ from: number(0, 24), x: along, y: number(0, 6), z: number(-4, 14), heading: number(-360, 360) }), 1)(content.town.cat, 'town.cat', report);
+  list(object({ from: number(0, 24), x: along, y: number(0, 6), z: number(-4, 14), heading: number(-360, 360), narrow: optional(flag) }), 1)(content.town.cat, 'town.cat', report);
 
   checkHouses(content.town.houses, report);
   checkLamps(content, report);
   checkPavements(content, report);
+  checkCat(content, report);
+}
+
+/** Those who walk by do not know of the cat, so on our pavement it sits where nobody walks: by the wall or at the kerb. */
+function checkCat({ town: { cat } }: Content, report: Report): void {
+  const [from, to] = WALKED;
+  cat.forEach(({ y, z }, i) => {
+    if (y < 0.3 && z > from && z < to) report(`town.cat[${i}]`, `sits where people walk: from ${from} to ${to} metres`);
+  });
 }
 
 function checkHouses(houses: readonly TownHouse[], report: Report): void {

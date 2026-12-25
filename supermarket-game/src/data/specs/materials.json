@@ -4,7 +4,7 @@
     "paper", "card", "weave", "knit", "denim", "leather", "rubber", "skin", "hair", "roller", "plywood",
     "cork", "straw", "lino", "tiles", "checker", "bricks", "cobble", "slabs", "asphalt", "roof", "tin",
     "felt", "rib", "cord", "stripe", "band", "pin", "awning", "check", "dot", "window", "tartan",
-    "flower", "wallpaper", "mouth", "wear", "print"
+    "flower", "wallpaper", "mouth", "wear", "print", "cat"
   ],
   "materials": {
     "enamel_milk":     { "number": 1,  "ink": "milk",   "roughness": 0.3, "metal": 0, "coat": 0.6, "grain": "enamel",   "grainSize": 0.5,  "grainStrength": 0.3 },
@@ -153,6 +153,12 @@
     "coin":           { "number": 210, "ink": "steel",    "roughness": 0.36, "metal": 0.8, "coat": 0,  "grain": "hammered",   "grainSize": 0.05, "grainStrength": 0.25 },
     "banknote":       { "number": 211, "ink": "paper",    "roughness": 0.7,  "metal": 0, "coat": 0.08, "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.35 },
 
-    "litho_old":      { "number": 240, "ink": "oat",      "roughness": 0.5,  "metal": 0.06, "coat": 0.12, "grain": "hammered",   "grainSize": 0.3,  "grainStrength": 0.5 }
+    "litho_old":      { "number": 240, "ink": "oat",      "roughness": 0.5,  "metal": 0.06, "coat": 0.12, "grain": "hammered",   "grainSize": 0.3,  "grainStrength": 0.5 },
+
+    "fur_cat":        { "number": 241, "ink": "ink",      "second": "milk", "roughness": 0.97, "metal": 0, "coat": 0, "grain": "cat",        "grainSize": 1,    "grainStrength": 1 },
+    "fur_plain":      { "number": 242, "ink": "ink",      "roughness": 0.97, "metal": 0, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+    "cat_line":       { "number": 243, "ink": "ink",      "roughness": 0.85, "metal": 0, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+    "cat_pupil":      { "number": 245, "ink": "ink",      "roughness": 0.1,  "metal": 0, "coat": 1,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+    "cat_nose":       { "number": 244, "ink": "blush",    "roughness": 0.38, "metal": 0, "coat": 0.25, "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 }
   }
 }

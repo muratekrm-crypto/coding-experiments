@@ -12,7 +12,6 @@ import type { MeshBuilder, Paint, Shade, Vec3, Wear } from './mesh';
 import { profile, pull, type Course } from './moulding';
 import { buildEnamelSigns } from './enamel';
 import { buildPlate, buildRing } from './plates';
-import { BOARD as CAT_BOARD } from '../street/cat';
 
 /** The outer face of the wall. The woodwork stands in a recess of it: crates and tables can be pushed right up to a front. */
 const OUTER = 0.5;
@@ -103,7 +102,7 @@ export function buildShopfront(shell: Shell, gaps: readonly Gap[], front: Front)
 const along = (x: number, y: number, z = GROUND): Course => ({ at: [x, y, z], along: RIGHT as Vec3, out: STREET as Vec3, up: UP as Vec3 });
 
 /** Everything around one opening, its sill, and what lies in front of it. */
-function surround(shell: Shell, { span: [from, to], opening: { id, sill, top } }: Gap, paint: Paint, { isOurs, number }: Front): void {
+function surround(shell: Shell, { span: [from, to], opening: { sill, top } }: Gap, paint: Paint, { isOurs, number }: Front): void {
   const { solid } = shell;
   const foot = sill === 0 ? 0.2 : 0;
   for (const [edge, way] of [[from, -1], [to, 1]] as const) {
@@ -122,14 +121,6 @@ function surround(shell: Shell, { span: [from, to], opening: { id, sill, top } }
   }
   pull(solid, sillBoard, { course: along((from + to) / 2, sill), cuts: [-half - 0.11, -half, 0, half, half + 0.11], paint, capped: true, shade: (_x, y) => (y < sill - 0.05 ? 0.6 : 1) });
   buildBase(solid, [from - 0.105, to + 0.105], sill - 0.07, paint);
-  if (isOurs && id === 'shop_window') buildCatBoard(solid, paint);
-}
-
-/** The ledge is too shallow for a cat, so somebody has nailed a piece of a shelf to it. Two blocks carry it. */
-function buildCatBoard(solid: MeshBuilder, paint: Paint): void {
-  const { x: [from, to], y, z } = CAT_BOARD;
-  solid.bar({ x: [from, to], y: [...y], z: [...z], paint: { material: 'wood_oak' }, bevel: 0.006 });
-  for (const x of [from + 0.07, to - 0.07]) solid.bar({ x: [x - 0.014, x + 0.014], y: [y[0] - 0.09, y[0] + 0.002], z: [GROUND, z[1] - 0.05], paint, bevel: 0.006, shade: () => 0.7 });
 }
 
 /** Panels under a window, one for each light. */

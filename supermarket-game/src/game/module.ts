@@ -249,7 +249,11 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       if (glide.left < -0.4 || (Math.hypot(dx, dz) < 0.02 && Math.hypot(me.vx, me.vz) < 0.2)) glide = null;
     }
     const { state, derived } = ctx.sim;
-    walk(me, wish, dt, derived.walkFloor, peopleNear(crowd, state.bodies, me, alpha, near, partly(ctx).view?.people), carry.load);
+    const others = [...peopleNear(crowd, state.bodies, me, alpha, near, partly(ctx).view?.people)];
+    // Nobody walks through a cat that sits on the pavement.
+    const cat = partly(ctx).view?.cat?.now;
+    if (cat && cat.y >= 0 && cat.y < 0.3) others.push({ x: cat.x, z: cat.z, radius: 0.13 });
+    walk(me, wish, dt, derived.walkFloor, others, carry.load);
     if (dt > 0) speed = me.moved / dt;
 
     const feet = step(steps, me.moved, speed);

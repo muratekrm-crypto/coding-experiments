@@ -60,6 +60,10 @@ All CC0 1.0 from OpenGameArt; the licence was read on each page on 23 December 2
 | Book Flip Sounds | Voltiment555 | `book-flip-sounds` |
 | Solo Seagull Sound Effects | Rango Mango | `solo-seagull-sound-effects` |
 | Various Paper Sound Effects | Luckius | `various-paper-sound-effects` |
+| Footsteps | GboxMikeFozzy | `footsteps-0` |
+| small metal clasp (open, close, switching) | sinny | `small-metal-clasp-open-close-switching` |
+| Cat Purr & Meow | Kerzoven | `cat-purr-meow` |
+| Cat Flapping Ears sound | Bashar3A | `cat-flapping-ears-sound` |
 
 Read and kept ready for later sounds; nothing of them is in the game yet. Rows that stay unused are removed before release.
 
@@ -72,10 +76,9 @@ Read and kept ready for later sounds; nothing of them is in the game yet. Rows t
 | Rain (loopable) | Ylmir | `rain-loopable` |
 | Doorbell | frosty ham | `doorbell` |
 | Doorbell ring | Dub, submitted by qubodup | `doorbell-ring` |
-| Footsteps | GboxMikeFozzy | `footsteps-0` |
 | coin sounds | syncopika | `coin-sounds` |
 | Equipment Clicks II | LFA | `equipment-clicks-ii` |
-| small metal clasp; glass bottle | sinny | `small-metal-clasp-open-close-switching`, `glass-bottle-open-close` |
+| glass bottle | sinny | `glass-bottle-open-close` |
 | Opening and Closing a Map Sounds | Spring Spring | `opening-and-closing-a-map-sounds` |
 | Crowd Shouting/Speaking Ambience | StarNinjas | `crowd-shoutingspeaking-ambience` |
 | Apple Bite | AntumDeluge | `apple-bite` |

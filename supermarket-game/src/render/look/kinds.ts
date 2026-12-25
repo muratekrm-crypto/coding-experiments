@@ -7,7 +7,7 @@ import type { MaterialSpec } from '../../data/types';
 export const KIND = { cloth: 2, floor: 4, hair: 6, matt: 8, eye: 10, paint: 12, lamp: 14 } as const;
 
 const KINDS: readonly (readonly [RegExp, number])[] = [
-  [/^(cotton|wool|denim|cloth_|felt|fabric|canvas)/, KIND.cloth],
+  [/^(cotton|wool|denim|cloth_|felt|fabric|canvas|fur_)/, KIND.cloth],
   [/^(wood_boards|wood_floor)$/, KIND.floor],
   [/^hair_/, KIND.hair],
   [/^(paper|card|plaster|wall_paint|wallpaper|newsprint|chalk|cork)/, KIND.matt],

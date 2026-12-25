@@ -12,6 +12,8 @@ import { createFirstPerson } from './game/module';
 import { createStocking } from './game/stock/module';
 import { createSwitches } from './game/switches';
 import { createCheckout } from './game/till/module';
+import { createPetting } from './game/verbs/cat';
+import { createCat } from './render/cat/module';
 import { fx } from './render/fx/module';
 import { goods } from './render/goods/module';
 import { hands } from './render/hands/module';
@@ -30,11 +32,13 @@ export const modules: Module[] = [
   createGlasses(),
   createSwitches(),
   createStocking(),
+  createPetting(),
 
   // Pictures: src/render
   view, // first: light, building, camera
   hands, // of the player
   people,
+  createCat(), // after everybody it looks at
   createCheckout(), // what lies on counters with a till, and what one does behind them: after the hands it goes through
   goods, // everything for sale, after those who hold some of it
   fx, // dust and scraps that others stir up

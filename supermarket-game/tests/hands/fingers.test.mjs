@@ -75,7 +75,8 @@ describe('Movement', () => {
     if (isHolding) takeCarton(lab);
     const roll = dice(7);
     const next = () => roll.next().value;
-    const actions = Object.keys(MOMENTS);
+    // `stroke` has a test of its own in tests/cat: another number of actions would be another row of dice, and the limits belong to this one.
+    const actions = Object.keys(MOMENTS).filter((action) => action !== 'stroke');
     const before = { right: null, left: null };
     let [far, wide, slowest] = [0, 0, 0];
     for (let press = 0; press < 400; press++) {

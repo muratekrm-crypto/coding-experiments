@@ -37,7 +37,8 @@ DRAWN = 92
 
 
 def names() -> list[str]:
-    return json.loads((ROOT / "src/data/specs/materials.json").read_text())["grains"]
+    """All but the fur of the cat, which does not repeat: art/cat/build.py paints it on its skin."""
+    return [name for name in json.loads((ROOT / "src/data/specs/materials.json").read_text())["grains"] if name != "cat"]
 
 
 def look(packed: np.ndarray, is_pattern: bool, size: int = 300) -> np.ndarray:

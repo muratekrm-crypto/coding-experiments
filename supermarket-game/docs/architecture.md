@@ -785,6 +785,7 @@ press({ view, player }, { slot }) {
 | `flip` | middle of the sign | `size, moves(share), hand`: the right one brings the right edge round, the left one the left | grips 90, lands 290 |
 | `lift`, `lower` | | stay up until `lower` or `stop()` | lands 250; 220 |
 | `wave`, `point` | `point`: what is meant | | greets 200; shows 160 |
+| `stroke` | | `fur`: where the back of the animal is, who hears that the palm lies on it, and whether there is to be another stroke; `hand`. From the brow to the tail, as far as the forearm passes beside the head: over the head and the neck alone with an animal that looks straight at one | lands 280 |
 
 A `target` is a point of the world with the heading of the thing there. It is a function if it moves meanwhile. What is more than 0.8 m from the eyes is touched where it is seen, along the line of sight: nobody notices, but do not build something on `placeOf` there. At the till one leans over the counter, and hands are really where they seem to be (`leaning` in `work/till.ts`, `Goal.isThere`). What goes to a place more than 15 cm to the left of the glass goes from the right hand into the left one, which puts it into the bag; it comes a little late or not at all if things come too fast, and nobody waits for it. For goods it is the middle of the underside, like everywhere (7.7); `plain.ts` shows how to get it from a slot (`unitIn`) or a piece (`pointOf`).
 
@@ -879,7 +880,7 @@ written.paint('tomato');  written.remove();
 | `houses` | one record each: `row`, `x` (along its row), wall, ink, dirt, windows, doors, shop front, roof, chimneys. `place` names one that can wake up |
 | `lamps` | ten posts. The one of `shop` always burns, the others when their place is awake; `broken` ones are mended then |
 | `things` | shapes of the pack `street` that stand about. `solid` (half width, half depth) puts one into the walk grid as well |
-| `wires`, `weeds`, `litter`, `cat`, `paints` | cables with bulbs or washing; where the cat sits from which hour; inks of the shapes |
+| `wires`, `weeds`, `litter`, `cat`, `paints` | cables with bulbs or washing; where the cat sits from which hour, on our pavement only by the wall or at the kerb, for nobody walks around it; inks of the shapes |
 
 - **Rows** (`lie.ts`): `far` opposite, `near` on our side, `hill_*` up to the school, `side`, `lane`, `backs` and `lane_end` around the lane behind us, `end` with the cinema. `lie.ts` also knows how the ground lies: flat wherever people walk (x −16 to 44), then down to the quay; up to the school from z = 12 on.
 - **Asleep and awake.** `ctx.view.street.wake(places)` with a set of `PlaceId`: boards and paper come down, dirt fades to a quarter, patches are mended, the lamp burns. It builds the street anew, so call it when something has changed, not per picture.
@@ -890,6 +891,8 @@ written.paint('tomato');  written.remove();
 - **Sun of its own.** The fronts opposite look north. So that they are not grey all day, meshes with `across` get a second sun which comes from our side, with a shadow map of its own that is drawn anew only when the hour has moved on (`sun.ts`).
 - **The sea** is drawn by the sky (`sky/sea.ts`), not by a mesh: nothing ends at the horizon.
 - **Costs.** 60,000 triangles and 12 draw calls at most for the eye (`tests/render/street.test.mjs` counts five views); 7.11 has the limits for all passes. The sun gets one mesh of bare points for each side of the street, and reflections leave out what is far off (`isTooFarToMirror`). It is close to that: whoever adds something takes something away. `isHidden(part, eye)` leaves out what the house covers anyway.
+- **The cat** is `ctx.view.cat`, once its module has loaded. `cat.now` says in every picture where it is (`x, y, z, heading`), what it sits `on`, its `pose`, and whether it sleeps or is on its way. `cat.settle({ x, y, z, heading, pose: 'curl' })` has it somewhere else than where it goes by itself, `y` being what it lies on: a blanket in the window, a basket, a sill that is ours. It is there as soon as nobody sees the old place or the new one, goes on living there, and can be stroked there too; `settle(null)` lets it go. `isWide: false` where it cannot turn round. The poses are `sit`, `loaf`, `curl`, `stand` and `crouch`. Nothing of it is in the state, and no rule may ask for it.
+  `street/cat.ts` knows its places and when it may move, `cat/mind.ts` what it wants, `cat/body.ts` how it does that, `cat/skin.ts` bends its skin on the processor, `game/verbs/cat.ts` is what hands do with it. It is made in `art/cat` (`build.py`: figure, poses, clips, fur). A clip is written in `clips.py`; what one hears of it stands beside it as notes.
 - **Heard** in `audio/map/street.ts`: harbour, ship and school from their directions, our lamp when one stands under it.
 
 ### 7.16 Dust and scraps

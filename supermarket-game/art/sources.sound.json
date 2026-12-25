@@ -511,6 +511,124 @@
     "WAV/Paper Sound - 1",
     "WAV/Paper Sound - 2"
    ]
+  },
+  "footsteps-0": {
+   "title": "Footsteps",
+   "author": "GboxMikeFozzy",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/footsteps-0",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/01-footstep_0.ogg",
+     "bytes": 9715,
+     "sha256": "33c9bef5e8aeb1069455699a34a0c5e1ef1787fd3f61594b0859d7e6bb9f9dec"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/02-footstep.ogg",
+     "bytes": 10531,
+     "sha256": "f05396c807eb8eaecffb2a1ead611ec971c5a7914d1d081c91d7796e852692a2"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/03-footstep.ogg",
+     "bytes": 14136,
+     "sha256": "9817cc93897ed1de5da87675b26be4196bfda3daa6f1de9dc4398a68d250cdb9"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/04-footstep.ogg",
+     "bytes": 13771,
+     "sha256": "b373ff981e44d6f7ba2291225a4803078771029615ed81606136fdb9599906d5"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/05-footstep.ogg",
+     "bytes": 13595,
+     "sha256": "f1b4893dd3cebe23438567a0dcaf047848a52b594e7eb03e5c212d99e83d2298"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/06-footstep.ogg",
+     "bytes": 11329,
+     "sha256": "39147cc1b98abb4b5378ad07b15d50d18f2aa0f0fd2f5514f078c1e574d14773"
+    }
+   ],
+   "used": [
+    "01-footstep_0",
+    "02-footstep",
+    "03-footstep",
+    "04-footstep",
+    "05-footstep",
+    "06-footstep"
+   ]
+  },
+  "small-metal-clasp-open-close-switching": {
+   "title": "small metal clasp (open, close, switching)",
+   "author": "sinny",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/small-metal-clasp-open-close-switching",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/small_metal_clasp.mp3",
+     "bytes": 9054,
+     "sha256": "662dde97f54101e0f3e9b302e35e02d74dde98a935bc788648197729adf3b19f"
+    }
+   ],
+   "used": [
+    "small_metal_clasp"
+   ]
+  },
+  "cat-purr-meow": {
+   "title": "Cat Purr & Meow",
+   "author": "Kerzoven",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/cat-purr-meow",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/cat_purractive_loop.wav",
+     "bytes": 733218,
+     "sha256": "5b41fbabf4a43e526face6922a74a1fa2d1930d0901e0df590989bf7d68cc97a"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/cat_mewfood.wav",
+     "bytes": 99450,
+     "sha256": "3550f080882b52e236c8810a353756b2e0395fb7dadf0aeface0a06893cd181f"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/cat_mewpurr.wav",
+     "bytes": 124464,
+     "sha256": "a58487959ee00c812f9f02ca822a668173bcf04a98c6dd98a902514a1d3994ea"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/cat_mewpurr2.wav",
+     "bytes": 213444,
+     "sha256": "918a896111936f3f6316d1cc7fd64aa1ef0a31a4162dfcbe02c058758b0f2458"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/cat_softmew.wav",
+     "bytes": 218620,
+     "sha256": "7de9fed4401b677ccbf072781182857d875093a8e9b5727fc21b38028cfd5a90"
+    }
+   ],
+   "used": [
+    "cat_mewfood",
+    "cat_mewpurr",
+    "cat_mewpurr2",
+    "cat_purractive_loop",
+    "cat_softmew"
+   ]
+  },
+  "cat-flapping-ears-sound": {
+   "title": "Cat Flapping Ears sound",
+   "author": "Bashar3A",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/cat-flapping-ears-sound",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/cat%20flap%20ears.wav",
+     "bytes": 147112,
+     "sha256": "2bc92b1c3fd28777b9fe2e54d25e731cda346a911e49687c441cccb3a195ad52"
+    }
+   ],
+   "used": [
+    "cat%20flap%20ears"
+   ]
   }
  }
 }

@@ -54,6 +54,8 @@ export const MOMENTS = {
   lower: { lands: 220 },
   wave: { greets: 200 },
   point: { shows: 160 },
+  /** The palm is on the fur. */
+  stroke: { lands: 280 },
 } as const;
 
 export type Action = keyof typeof MOMENTS;

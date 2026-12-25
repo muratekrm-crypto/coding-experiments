@@ -71,7 +71,7 @@ describe('what follows from the table', () => {
   it('has a shape in the pack for everything it names, and a colour for each slot', () => {
     const named = [
       ...town.things.map(({ shape }) => shape), ...town.houses.flatMap(({ fixed = [], shop }) => [...fixed.map(({ shape }) => shape), ...(shop?.sign ? [shop.sign] : [])]),
-      'street_lamp', 'street_lamp_broken', 'cat', 'lost_bag', 'gull',
+      'street_lamp', 'street_lamp_broken', 'cat_board', 'lost_bag', 'gull',
     ];
     for (const shape of new Set(named)) expect(shapes.has(shape), shape).toBe(true);
     for (const shape of Object.keys(town.paints)) expect(shapes.has(shape), shape).toBe(true);

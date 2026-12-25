@@ -32,6 +32,16 @@ export interface Place {
 /** The same, asked again in every picture if it moves: a lever, a drawer. */
 export type Target = Place | (() => Place);
 
+/** An animal under the hand, for `stroke`. */
+export interface Fur {
+  /** A place on it between its brow (0) and its tail (1), and the way out of it there, of length 1. */
+  at(along: number): { at: readonly number[]; out: readonly number[] };
+  /** In every picture: where the palm lies on it, null while it is in the air or has gone. */
+  lies(along: number | null): void;
+  /** Asked at the end of every stroke: once more? */
+  goesOn(): boolean;
+}
+
 export interface Order {
   /** What the hand goes to. See `Action` for what each one makes of it. In front of the player unless given. */
   target?: Target;
@@ -61,6 +71,8 @@ export interface Order {
   quick?: number;
   /** For `pull`, `shut` and `flip`, in every picture while it lasts: how far the lever is, from 0 to 1 and back, or the drawer or the sign, from 0 to 1. */
   moves?(share: number): void;
+  /** For `stroke`: what lies under the hand. */
+  fur?: Fur;
   /** In the picture in which something is touched or let go, as MOMENTS says. It comes even if other work has begun by then. */
   at?(moment: Moment): void;
 }

@@ -1,4 +1,4 @@
-"""Things people left in the street: a bench, a bicycle that somebody has taken the wheels of, a dustbin with a cat, a paper bag."""
+"""Things people left in the street: a bench, a bicycle that somebody has taken the wheels of, a dustbin, a board for a cat, a paper bag."""
 import math
 
 from furniture.common import shell
@@ -85,34 +85,20 @@ def dustbin(p):
     p.add([q.turn("y", 4).at(0.008, 0, 0.6) for q in lid])
 
 
-@piece("cat", group="street", size=(0.217, 0.388, 0.40), tris=(1500, 700), overhang=True)
-def cat(p):
-    """Sits with its tail along the edge and watches the shop. Slot 1 is the fur, slot 2 its bib and feet."""
+@piece("cat_board", group="street", size=(0.50, 0.202, 0.332), tris=(420, 120), overhang=True)
+def cat_board(p):
+    """A piece of a shelf nailed to the ledge of our window, because the ledge is too narrow for a cat. Its top is where the nails are.
+    Slot 1 is the paint of the front, which somebody has given to the two brackets as well."""
     f = p.near
-    s = 12 if f else 8
-    fur = "felt"
-    # body: egg-shaped, leaning back a little
-    p.add(shell([(0.0, 0.0), (0.075, 0.004), (0.098, 0.05), (0.094, 0.11), (0.07, 0.19), (0.05, 0.245), (0.03, 0.27), (0, 0.275)], s, fur, 1, name="body").warp(lambda x, y, z: (x * 0.92, y * 1.12 + 0.03 - z * 0.22, z)))
-    head = [shell([(0, -0.052), (0.04, -0.04), (0.058, -0.005), (0.05, 0.03), (0.028, 0.048), (0, 0.052)], s, fur, 1, name="head").warp(lambda x, y, z: (x * 1.02, y * 0.95, z))]
-    head.append(ball(0.026, (0, -0.047, -0.015), 8 if f else 5, 5 if f else 3, fur, 2, name="muzzle"))
-    for x in (-1, 1):
-        ear = surface([[(x * 0.034 - 0.02, -0.012, 0.036), (x * 0.034 + 0.02, -0.012, 0.036)], [(x * 0.042 - 0.002, 0.0, 0.083), (x * 0.042 + 0.002, 0.0, 0.083)]], fur, 1, back="same", thick=0.012, name="ear")
-        head.append(ear)
-        if f:
-            head.append(ball(0.0095, (x * 0.024, -0.0465, 0.01), 6, 4, "enamel_mustard", name="eye"))
-            head.append(block((x * 0.024 - 0.0018, x * 0.024 + 0.0018), (-0.0572, -0.045), (0.004, 0.017), "enamel_ink", name="pupil"))
-    if f:
-        head.append(ball(0.006, (0, -0.0725, -0.007), 6, 3, "plastic_tomato", name="nose"))
-    p.add([q.turn("z", -16).at(0, -0.045, 0.305) for q in head])
-    for x in (-0.032, 0.032):
-        p.add(tube([(x, -0.035, 0.16), (x, -0.062, 0.08), (x, -0.066, 0.02)], [0.03, 0.02, 0.018], s // 2 + 1, fur, 1, name="leg"))
-        p.add(ball(0.024, (x, -0.082, 0.024), 7, 4, fur, 2, name="paw"))
-        p.add(ball(0.05, (x * 1.9, 0.02, 0.05), 8, 5, fur, 1, name="haunch"))
-    p.add(ball(0.035, (0, -0.052, 0.185), 8 if f else 5, 5, fur, 2, name="bib"))
-    m = p.moving("tail", (0.02, 0.115, 0.02), (0, 0, 1), (-40, 40))
-    m.add(tube([(0.02, 0.1, 0.022), (0.06, 0.15, 0.02), (0.05, 0.21, 0.02), (0.0, 0.25, 0.03), (-0.03, 0.27, 0.06)], [0.02, 0.019, 0.018, 0.016, 0.01], s // 2 + 1, fur, 1, name="tail"))
-    p.colours({"fur": "soot", "bib": "milk"})
-    p.closeup(at=(0, -0.05, 0.28), distance=0.55)
+    top = 0.202
+    p.add(board(0.5, (-0.166, 0.166), 0.022, "wood_oak", at=(0, 0, top - 0.022), edge="round" if f else "square", bevel=0.007))
+    for x in (-0.165, 0.165):
+        side = [(0.126, 0.0), (0.126, 0.105), (0.020, 0.105), (0.020, top - 0.021), (-0.132, top - 0.021), (-0.132, top - 0.044), (-0.110, top - 0.052)]
+        p.add(prism(side, (x - 0.014, x + 0.014), "x", "wood_paint_milk", 1, bevel=0.004 if f else 0, name="bracket"))
+        for y in (-0.095, 0.075) if f else ():
+            p.add(decal([(x + 0.0042 * math.cos(k * math.pi / 3), y + 0.0042 * math.sin(k * math.pi / 3), top + 0.0004) for k in range(6)], "top", "steel_dark", name="nail"))
+    p.colours({"paint": "bottle"})
+    p.closeup(at=(0.1, -0.1, 0.18), distance=0.7)
 
 
 @piece("lost_bag", group="street", size=(0.19, 0.155, 0.117), tris=(160, 100), overhang=True)

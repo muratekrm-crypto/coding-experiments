@@ -2,7 +2,7 @@
  * Lantern Street and the harbour: everything one sees out of doors but our own house. It is built once from
  * data/specs/street.json, and again when a place of the town wakes up.
  */
-import { BufferAttribute, BufferGeometry, Mesh, Vector3, type PerspectiveCamera, type Scene } from 'three';
+import { BufferAttribute, BufferGeometry, Mesh, Vector3, type Scene } from 'three';
 import { rooms, street as plan, town } from '../../data/index';
 import type { PlaceId, TownHouse } from '../../data/types';
 import type { Feet } from '../feet';
@@ -19,7 +19,7 @@ import { CREST } from './lie';
 import { buildLoose } from './loose';
 import type { LitPane } from './parts';
 import { stampFrom } from './stamps';
-import { createThings } from './things';
+import { createThings, type Things } from './things';
 import { buildWay } from './ways';
 import type { WideLight } from './windows';
 import { Writer } from './writer';
@@ -30,9 +30,11 @@ export interface Street {
   wake(places: ReadonlySet<PlaceId>): void;
   /**
    * One picture further: `strength` is that of lamps now, 0 by day; `time` in seconds moves what moves out there; `windows`
-   * are those of ours that are lit. `isQuiet`: nobody will come to us any more today, and the cat knows.
+   * are those of ours that are lit.
    */
-  follow(now: { hour: number; strength: number; time: number; eye: PerspectiveCamera; isQuiet: boolean; windows: readonly WideLight[]; signs: readonly WideLight[] }): void;
+  follow(now: { hour: number; strength: number; time: number; windows: readonly WideLight[]; signs: readonly WideLight[] }): void;
+  /** What flies and blows about out there. */
+  readonly movers: Things['movers'];
   readonly triangles: number;
   dispose(): void;
 }
@@ -126,11 +128,11 @@ export function createStreet({ materials, world, casters, passes, solids, feet }
       awake = new Set(places);
       build();
     },
-    follow({ hour, strength, time, eye, isQuiet, windows, signs }) {
+    follow({ hour, strength, time, windows, signs }) {
       look.value[1] = strength * 0.85;
       for (const { mesh, lit } of meshes) for (const pane of lit) turn(mesh.geometry, pane, strength > 0.02 && hour >= pane.hours[0] && hour < pane.hours[1]);
       const burns = (index: number) => nth(town.lamps, index).place === 'shop' || awake.has(nth(town.lamps, index).place as PlaceId);
-      things.follow(time, hour, strength, burns, eye, isQuiet);
+      things.follow(time, hour, strength, burns);
       const { uLampCount, uLamps, uWet } = materials.uniforms;
       uWet.value = dewAt(hour);
       let count = 0;
@@ -148,6 +150,7 @@ export function createStreet({ materials, world, casters, passes, solids, feet }
       }
       uLampCount.value = count;
     },
+    movers: things.movers,
     get triangles() {
       return triangles;
     },

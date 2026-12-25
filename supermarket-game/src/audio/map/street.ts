@@ -4,9 +4,11 @@
  */
 import type { Ctx } from '../../app';
 import { town as records } from '../../data/index';
+import { partly } from '../../game/player';
+import type { Cat } from '../../render/cat/module';
 import { HOUR } from '../../shared/calendar';
 import { isBehindGlass, isInside } from '../places';
-import type { Chance, Hit, SoundMap } from '../rules';
+import type { Chance, Hit, Loop, SoundMap } from '../rules';
 import type { Spot } from '../space';
 import { wasLastGuest } from '../../sim/systems/arrivals';
 import { busCalls, quieter, schoolRings, townAt, windAt, type Town } from '../town';
@@ -154,6 +156,20 @@ const chances: Chance[] = [
   },
 ];
 
+/** One has to be close to hear it purr: the ear within a metre, or a hand on it. Decibels it loses per metre beyond half a one, and where nothing is left. */
+const PURR = { near: 0.5, falls: 16, ends: 1.5 } as const;
+
+function purrOf(ctx: Ctx): Loop[] {
+  const { view } = partly(ctx);
+  const cat: Cat | undefined = view?.cat;
+  if (!view || !cat || cat.purr < 0.02) return [];
+  const { position: ear } = view.eye;
+  const { x, y, z } = cat.now;
+  const away = Math.hypot(ear.x - x, ear.y - y - 0.15, ear.z - z);
+  if (away > PURR.ends) return [];
+  return [{ key: 'the cat purrs', sound: 'cat_purr', at: { x, y: y + 0.12, z }, db: 12 * (cat.purr - 1) + 3 - PURR.falls * Math.max(0, away - PURR.near), fade: 0.4 }];
+}
+
 /** The day on which the school bell has rung already. */
 let rang = -1;
 /** The hour at the last tick, and ticks since the evening began. */
@@ -179,6 +195,7 @@ export const street: SoundMap = {
       { key: 'wind', sound: 'wind', at: outside(ctx, -2, 1), db: more('wind') - 5 + 11 * at.wind },
       // Down the street, where it ends at the quay.
       { key: 'sea', sound: 'sea', at: outside(ctx, -5, 2), db: (inside ? 0 : 9) + more('sea') + at.town.sea + 2 * at.wind - 1 - aside },
+      ...purrOf(ctx),
       ...(hums ? [{ key: 'street lamp', sound: 'lamp_hum' as const, at: { x: ourLamp.x, y: LAMP.y, z: ourLamp.z }, db: LAMP.db }] : []),
     ];
   },

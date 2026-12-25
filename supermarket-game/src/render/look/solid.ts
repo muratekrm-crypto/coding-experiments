@@ -129,6 +129,8 @@ vec3 solid(Surface s, Light l, Room room, float kind) {
     float fur = away * away * smoothstep(0.0, 0.2, facing) * (0.35 + 0.65 * smoothstep(0.86, 0.96, s.roughness));
     light *= 0.96 - 0.12 * facing;
     light += sqrt(ink) * 0.62 * fur * (ambient + sunlight * 0.35) * s.openness;
+    // The coat of an animal is combed and shines a little. What is black has nothing else to show its form with.
+    ONLY_IF(s.roughness > 0.965) light += min((lightFrom(l.volume, reflect(-s.view, s.normal)) + l.lamps * 3.0 + sunlight * 0.25) * (0.013 + 0.15 * away * away * away) * s.openness, vec3(0.08));
   }
 #ifdef SKINNED
   ONLY_IF(kind == HAIR) {
