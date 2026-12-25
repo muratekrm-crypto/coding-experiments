@@ -29,6 +29,7 @@ SLOTS = dict(skin='skin_2', hair='hair_black', cloth_a='navy', cloth_b='sour_che
 
 class SKULL(Near):
     third = 'mustard'
+    tapers = 0.9
     stain = ('8A5A38', 0.24)
     own = {'pressed': dict(w=2.6, corner=(-0.95, -0.8), lips=0.5, push=0.12), 'half': dict(corner=(-0.5, 1.3)), 'closed': dict(corner=(-0.25, -0.35))}
 

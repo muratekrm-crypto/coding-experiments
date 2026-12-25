@@ -124,7 +124,7 @@ class Head:
         self.numbers = (face, self.nape, tris, mouth_tris, detail)
         self.eyes = {s: np.array(face.eyes[i], float) for i, s in enumerate(SIDES)}
         # Narrow faces have less room for it: beside a chin the skin turns away, and no two pieces meet well there.
-        narrow = np.clip((5.8 - face.jaw) / 1.3 + self.tapers, 0, 1.6) * np.clip((-8.6 - PLUG[:, 1]) / 2.4, 0, 1)
+        narrow = np.clip((5.8 - face.jaw) / 1.3 + self.tapers, 0, 1 + self.tapers) * np.clip((-8.6 - PLUG[:, 1]) / 2.4, 0, 1)
         wide = np.clip((face.jaw + 0.6) / 6.0, 0.82, 1.12) * (1 - 0.20 * narrow)
         # Under a long nose the mouth makes room.
         self.line = min(self.low(LINE) + face.lip_high, self.under_nose - 1.7)
@@ -422,7 +422,13 @@ class Head:
         shape = simplify(_settled(shape, block, self.detail), min(1, self.mouth_tris * 1.6 / shape.tris))
         shape = pick(shape, shape.face_centres()[:, 2] < -0.0512)                          # not the back of the block
         shape = without_crumbs(self._cut(shape, value, 1), 0.03)
-        return join([self._lips_red(shape, made)] + [piece for row in getattr(made, 'teeth', []) for piece in _teeth(*row, *self.face.teeth)])
+        return join([self._lips_red(shape, made)] + [self._behind_skin(piece) for row in getattr(made, 'teeth', []) for piece in _teeth(*row, *self.face.teeth)])
+
+    def _behind_skin(self, teeth: Shape) -> Shape:
+        """A row is straighter than a jaw: beside a wide mouth its roots would come out through the cheek."""
+        for _ in range(12):
+            teeth.v[:, 2] += np.clip(self.whole(teeth.v) + 0.12 * CM, 0, 0.15 * CM)
+        return teeth
 
     def _lips_red(self, shape: Shape, made: Clay) -> Shape:
         """Cuts the skin along the edge of the lips, a little outside of it and along the line between them."""
