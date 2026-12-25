@@ -2,6 +2,9 @@
  * What gives: hoses that swell and go soft, crust and fur that grow, a split that opens, a ring of
  * rubber that has gone, a battery that bulges. Only the corners of one part are moved, and only when
  * something about it has changed.
+ *
+ * How a part gives belongs to its model: `Hose`, `Gash` and the others are made once and remember
+ * nothing. How far it has gone belongs to the car: that is its `Shape`.
  */
 import { Matrix4, Vector3 } from 'three';
 import type { Box3, BufferAttribute, BufferGeometry } from 'three';
@@ -17,31 +20,38 @@ import type { Tube } from './tube.ts';
 /** Steps in which a picture changes: finer ones nobody could see. */
 const FINE = 48;
 
-/** A part whose corners somebody moves. */
+/** A part of a car whose corners somebody moves. */
 export class Shape {
   readonly piece: Piece;
   readonly #batch: Batch;
+  /** All corners of the batch, as the model has them and as they are on this car. */
   readonly #rest: Float32Array;
   readonly #to: Float32Array;
   #now = NaN;
 
   constructor(batch: Batch, piece: Piece) {
+    if (!batch.sheet.soft) throw new Error(`${piece.name} has the shape of its model, on every car`);
     this.#batch = batch;
     this.piece = piece;
+    this.#rest = (batch.sheet.geometry.getAttribute('position') as BufferAttribute).array as Float32Array;
     this.#to = (batch.geometry.getAttribute('position') as BufferAttribute).array as Float32Array;
-    this.#rest = this.#to.slice(piece.from * 3, (piece.from + piece.count) * 3);
   }
 
   /** `state` stands for everything `move` depends on. Nothing happens while that stays the same. */
   form(state: number, move: (p: Vector3, i: number) => void): void {
-    const now = Math.round(state * FINE);
-    if (now === this.#now) return;
-    this.#now = now;
-    for (let i = 0; i < this.piece.count; i++) {
-      move(p.fromArray(this.#rest, i * 3), i);
-      p.toArray(this.#to, (this.piece.from + i) * 3);
+    if (this.is(state)) return;
+    this.#now = Math.round(state * FINE);
+    const { from, count } = this.piece;
+    for (let i = 0; i < count; i++) {
+      move(p.fromArray(this.#rest, (from + i) * 3), i);
+      p.toArray(this.#to, (from + i) * 3);
     }
     this.#batch.touch(this.piece, 'position');
+  }
+
+  /** Whether it already looks like that. */
+  is(state: number): boolean {
+    return Math.round(state * FINE) === this.#now;
   }
 }
 const p = new Vector3();
@@ -109,7 +119,6 @@ export interface Rubber {
 
 /** A hose with water in it. */
 export class Hose {
-  readonly #shape: Shape;
   readonly #tube: Tube;
   readonly #lumps: Lumps | null;
   /** Per corner: its lump, or -1; where along the hose; and the point in the middle next to it. */
@@ -119,30 +128,29 @@ export class Hose {
   readonly #bend: number;
   readonly #crusts: number;
 
-  constructor(batch: Batch, piece: Piece, geometry: BufferGeometry, tube: Tube) {
-    this.#shape = new Shape(batch, piece);
+  /** `geometry` has the corners of all its copies. */
+  constructor(name: string, geometry: BufferGeometry, tube: Tube) {
+    const position = geometry.getAttribute('position');
     this.#tube = tube;
-    this.#lumps = lumpsOf(geometry, 'plaster', piece.name);
-    this.#lump = new Int32Array(piece.count).fill(-1);
-    this.#lumps?.which.forEach((i, k) => { this.#lump[i] = k; });
-    this.#along = new Float32Array(piece.count);
-    this.#middle = new Float32Array(piece.count * 3);
+    this.#lumps = lumpsOf(geometry, 'plaster', name);
+    this.#lump = whichLump(this.#lumps, position.count);
+    this.#along = new Float32Array(position.count);
+    this.#middle = new Float32Array(position.count * 3);
     this.#bend = tube.bend().t;
     this.#crusts = this.#lumps === null ? 0 : 1;
-    const position = geometry.getAttribute('position');
-    for (let i = 0; i < piece.count; i++) {
+    for (let i = 0; i < position.count; i++) {
       const { t, on } = tube.nearest(p.fromBufferAttribute(position, i));
       this.#along[i] = t;
       on.toArray(this.#middle, i * 3);
     }
   }
 
-  show({ tight, empty, perished, crust }: Rubber): void {
+  show(shape: Shape, { tight, empty, perished, crust }: Rubber): void {
     const long = this.#tube.length;
     const grows = 0.05 * tight * (1 + 0.9 * perished);
     // Four numbers in one, each with room for a hundred steps.
     const state = Math.round(tight * 40) + 100 * Math.round(empty * 40) + 1e4 * Math.round(perished * 20) + 1e6 * Math.round(crust * 40) * this.#crusts;
-    this.#shape.form(state / FINE, (at, i) => {
+    shape.form(state / FINE, (at, i) => {
       const k = this.#lump[i] as number;
       if (k >= 0) return grow(this.#lumps as Lumps, k, crust, at);
       const t = this.#along[i] as number;
@@ -166,23 +174,19 @@ const middle = new Vector3();
 
 /** Opens a split in a hose, from nothing to a burst. */
 export class Gash {
-  readonly #shape: Shape;
   readonly #tube: Tube;
   readonly #up: Vector3;
-  #open = -1;
 
-  constructor(batch: Batch, piece: Piece, tube: Tube, up: Vector3) {
-    this.#shape = new Shape(batch, piece);
+  constructor(tube: Tube, up: Vector3) {
     this.#tube = tube;
     this.#up = up;
   }
 
-  show(much: number): void {
+  show(shape: Shape, much: number): void {
     const open = Math.round(much * 100) / 100;
-    if (open === this.#open) return;
-    this.#open = open;
+    if (shape.is(open)) return;
     const corners = open > 0 ? splitShape(this.#tube, this.#up, open) : [];
-    this.#shape.form(open, (at, i) => {
+    shape.form(open, (at, i) => {
       const to = corners[i];
       if (to !== undefined) at.copy(to);
     });
@@ -191,34 +195,37 @@ export class Gash {
 
 /** Fur, crust or scale as a part of its own, or modelled onto one. */
 export class Growth {
-  readonly #shape: Shape;
   readonly #lumps: Lumps;
   readonly #lump: Int32Array;
 
-  constructor(batch: Batch, piece: Piece, lumps: Lumps) {
-    this.#shape = new Shape(batch, piece);
+  /** `count`: how many corners the whole part has. */
+  constructor(lumps: Lumps, count: number) {
     this.#lumps = lumps;
-    this.#lump = new Int32Array(piece.count).fill(-1);
-    lumps.which.forEach((i, k) => { this.#lump[i] = k; });
+    this.#lump = whichLump(lumps, count);
   }
 
-  show(much: number): void {
-    this.#shape.form(much, (at, i) => {
+  show(shape: Shape, much: number): void {
+    shape.form(much, (at, i) => {
       const k = this.#lump[i] as number;
       if (k >= 0) grow(this.#lumps, k, much, at);
     });
   }
 }
 
+/** For each corner of a part the number of its entry in the lumps, or -1. */
+function whichLump(lumps: Lumps | null, count: number): Int32Array {
+  const all = new Int32Array(count).fill(-1);
+  lumps?.which.forEach((i, k) => { all[i] = k; });
+  return all;
+}
+
 /** The ring of rubber in a cap: it shrinks, and in the end there is nothing left of it but a groove. */
 export class Ring {
-  readonly #shape: Shape;
   readonly #rubber: Uint8Array;
   readonly #middle = new Vector3();
   readonly #top: number;
 
-  constructor(batch: Batch, piece: Piece, geometry: BufferGeometry) {
-    this.#shape = new Shape(batch, piece);
+  constructor(geometry: BufferGeometry) {
     const [mat, position] = [geometry.getAttribute('mat'), geometry.getAttribute('position')];
     this.#rubber = Uint8Array.from({ length: mat.count }, (_, i) => Number(mat.getX(i) === craftIndex('rubber')));
     let [n, top] = [0, -Infinity];
@@ -233,8 +240,8 @@ export class Ring {
   }
 
   /** 0 sound, 1 gone. */
-  show(gone: number): void {
-    this.#shape.form(gone, (at, i) => {
+  show(shape: Shape, gone: number): void {
+    shape.form(gone, (at, i) => {
       if (this.#rubber[i] === 0 || gone <= 0) return;
       const angle = Math.atan2(at.z - this.#middle.z, at.x - this.#middle.x);
       // It doesn't go evenly: a few crumbs stay in the groove for a long time.
@@ -249,21 +256,19 @@ export class Ring {
 /** A box whose sides come out: a battery that has been boiled once too often. What is printed on it, and what has
  * cracked or run down it, goes along: `place` leads from the space of such a piece into that of the box. */
 export class Bulge {
-  readonly #shape: Shape;
   readonly #box: Box3;
   readonly #place: Matrix4;
   readonly #back: Matrix4;
 
-  constructor(batch: Batch, piece: Piece, box: Box3, place = new Matrix4()) {
-    this.#shape = new Shape(batch, piece);
+  constructor(box: Box3, place = new Matrix4()) {
     this.#box = box;
     this.#place = place;
     this.#back = place.clone().invert();
   }
 
-  show(much: number): void {
+  show(shape: Shape, much: number): void {
     const { min: low, max: high } = this.#box;
-    this.#shape.form(much, (at) => {
+    shape.form(much, (at) => {
       at.applyMatrix4(this.#place);
       const y = (at.y - low.y) / (high.y - low.y);
       const [x, z] = [(2 * at.x - low.x - high.x) / (high.x - low.x), (2 * at.z - low.z - high.z) / (high.z - low.z)];
@@ -277,11 +282,9 @@ export class Bulge {
 
 /** The contact points under the distributor cap: the arm swings off the anvil, and what is between them can be seen. */
 export class Contacts {
-  readonly #shape: Shape;
   readonly #arm: Uint8Array;
 
-  constructor(batch: Batch, piece: Piece, geometry: BufferGeometry) {
-    this.#shape = new Shape(batch, piece);
+  constructor(geometry: BufferGeometry) {
     const mat = geometry.getAttribute('mat');
     // The plate they are screwed to is zinc. Block, spring and contact are what moves.
     const [still, zinc] = [craftIndex('steel'), colourIndex('zinc')];
@@ -289,8 +292,8 @@ export class Contacts {
   }
 
   /** `gap` in millimetres. Shown more than twice as wide, or nobody could tell a good one from a bad one. */
-  show(gap: number): void {
-    this.#shape.form(gap, (at, i) => {
+  show(shape: Shape, gap: number): void {
+    shape.form(gap, (at, i) => {
       if (this.#arm[i] === 1) at.z += 0.0024 * gap * smooth(PIVOT, 0, at.x);
     });
   }

@@ -15,26 +15,28 @@ import type { Box3, Material, Matrix4, Sphere } from 'three';
 import { kinds } from '../../content/cars/kinds.ts';
 import type { BoltId, CarSpec, CarState, GameEvent, NodeId, Signals, SlotId } from '../../sim/index.ts';
 import { mergeStill } from '../render/merge.ts';
-import type { Model, Models, Mould } from '../render/model.ts';
+import type { Model, Models } from '../render/model.ts';
 import { UNPAINTED } from '../render/palette.ts';
 import type { QualityName } from '../render/quality.ts';
 import { CASTS } from '../render/shadows.ts';
 import type { Stage } from '../render/stage.ts';
 import { assemble } from './assembly.ts';
 import type { Assembly } from './assembly.ts';
-import type { Eye } from './batch.ts';
+import type { Batch, Eye } from './batch.ts';
 import { simplifying } from './coarse.ts';
 import { Curtains } from './curtains.ts';
 import { Belt } from './belt.ts';
 import type { BeltState, Pulley, Standing } from './belt.ts';
 import { Dress } from './dress.ts';
-import { Fittings, hang } from './fittings.ts';
+import { Fittings } from './fittings.ts';
 import { Gauges } from './gauges.ts';
 import type { Said } from './gauges.ts';
 import { Gives } from './gives.ts';
 import type { Emission } from './gives.ts';
-import { Hinges } from './hinges.ts';
+import type { Hinges } from './hinges.ts';
 import { paintOf } from './paints.ts';
+import { Frame, patternOf } from './pattern.ts';
+import type { CarModels, Lot } from './pattern.ts';
 import { Rig, shownUnder } from './rig.ts';
 import type { Bolt, Part } from './rig.ts';
 import { Rocking } from './rock.ts';
@@ -44,17 +46,11 @@ import { outBy, outOf, seat } from './seats.ts';
 import { Spans } from './spans.ts';
 import { Springs } from './springs.ts';
 import type { Load } from './springs.ts';
+import { atOnce } from './steps.ts';
 import { chance, clamp, ease, ramp, wrap } from './sums.ts';
 import { Water } from './water.ts';
 
-export type { Emission, Load };
-
-/** The models one car is put together from. Only the first two have to be there. */
-export interface CarModels {
-  body: Mould;
-  bay: Mould;
-  cabin?: Mould;
-}
+export type { CarModels, Emission, Load };
 
 /** Cars one can look into. To ask the server for a file that isn't there would be an error on every visit. */
 const WITH_CABIN: ReadonlySet<string> = new Set(['keklik']);
@@ -104,14 +100,14 @@ const TAU = 2 * Math.PI;
 
 export class CarView {
   /** On the ground between the axles. */
-  readonly root = new Object3D();
+  readonly root: Object3D;
   /** Slots and bolts of the car that no model has. */
   readonly missing: readonly string[];
   readonly #stage: Stage;
   readonly #spec: CarSpec;
   readonly #models: readonly Model[];
   /** Everything above the springs. */
-  readonly #sprung = new Object3D();
+  readonly #sprung: Object3D;
   readonly #rig: Rig;
   readonly #spans: Spans;
   readonly #made: Assembly;
@@ -148,21 +144,17 @@ export class CarView {
   #round = 0;
 
   /** `wears`: what this one has on of all that its model brings, as in `wear:taxi`. A car without that is plain. */
-  constructor(stage: Stage, spec: CarSpec, { body, bay, cabin }: CarModels, { wears = [] }: { wears?: readonly string[] } = {}) {
+  constructor(stage: Stage, spec: CarSpec, moulds: CarModels, { wears = [] }: { wears?: readonly string[] } = {}) {
+    const pattern = atOnce(patternOf(spec, moulds));
+    const { root, sprung, models, hinges } = new Frame(moulds);
     this.#stage = stage;
     this.#spec = spec;
-    this.root.name = 'car';
-    this.#sprung.name = 'sprung';
-    this.root.add(this.#sprung);
-    const make = (mould: Mould) => mould.make({ slots: { paint_a: 'cream', paint_b: 'cream' } });
-    const inside = [bay, ...(cabin === undefined ? [] : [cabin])].map(make);
-    const outside = make(body);
-    this.#models = [outside, ...inside];
-    this.#sprung.add(...this.#models);
-    this.#hinges = new Hinges(this.#models);
-    this.#doors = this.#hinges.names.filter((id) => /^[fr][lr]$/.test(id));
-    hang(this.root);
-    this.#rig = new Rig(spec, this.#models, this.root);
+    this.root = root;
+    this.#sprung = sprung;
+    this.#models = models;
+    this.#hinges = hinges;
+    this.#doors = hinges.names.filter((id) => /^[fr][lr]$/.test(id));
+    this.#rig = new Rig(spec, models, pattern.rests);
     for (const { home, spec: { kind } } of this.#rig.allParts) {
       if (!UNSPRUNG.has(kind) || !this.#models.includes(home.parent as Model)) continue;
       this.root.add(home.node);
@@ -173,29 +165,27 @@ export class CarView {
     const engine = this.#rig.node('engine');
     this.#engine = engine === null ? null : { node: engine, at: engine.position.clone() };
 
-    this.#spans = new Spans(this.#rig, this.#sprung, (name) => this.#models.find((model) => model.has(name))?.meshOf(name)?.geometry ?? null);
+    this.#spans = new Spans(this.#rig, sprung, pattern.courses);
     this.root.add(this.#spans);
     this.#belt = this.#beltOf(`slot:${spec.belt.slot}`);
     this.#pulleys = (this.#belt?.belt.pulleys ?? []).flatMap((pulley) => {
       const node = this.#rig.node(PULLEYS[pulley.slot] ?? pulley.slot);
       return node === null ? [] : [{ pulley, node }];
     });
-    const nodes = this.#models.flatMap((model) => model.mould.pack.nodes.map(({ name }) => ({ model, name, off: !isWorn(model.find(name), wears) })));
-    const glowing = nodes.filter(({ name, off }) => name.startsWith('glow:') && !off);
-    const apart = new Set([...[...glowing, ...nodes.filter(({ off }) => off)].map(({ name }) => name), ...(this.#belt === null ? [] : [`slot:${spec.belt.slot}`])]);
-    this.#made = assemble(
-      { stage, spec, rig: this.#rig, spans: this.#spans, eye: () => this.#eye() },
-      this.#models.map((model) => ({ model, outside: model === outside })), apart,
-    );
-    this.#dress = new Dress(this.#rig, this.#spans);
-    for (const { batch, place } of this.#made.solid) this.#dress.add(batch, this.#rig, place);
+    const nodes = models.flatMap((model) => model.mould.pack.nodes.map(({ name }) => ({ model, name, off: !isWorn(model.find(name), wears) })));
+    const off = new Set(nodes.flatMap((one) => (one.off ? [one.name] : [])));
+    this.#made = assemble({ materials: stage.materials, rig: this.#rig, spans: this.#spans, models, eye: () => this.#eye(), off }, pattern);
+    this.#dress = new Dress(pattern.sources);
+    pattern.plans.forEach(({ paint, lots }, i) => {
+      if (paint !== null) this.#dress.add(this.#made.batches[i] as Batch, paint.ground, paint.skins.map((skin, k) => (off.has((lots[k] as Lot).node) ? null : skin)));
+    });
 
     this.#gauges = new Gauges(this.#rig, stage.materials);
-    for (const { model, name } of glowing) {
-      const mesh = model.meshOf(name);
+    for (const { model, name, off: dark } of nodes) {
+      const mesh = name.startsWith('glow:') && !dark ? model.meshOf(name) : null;
       if (mesh !== null) this.#gauges.adopt(name.slice('glow:'.length), mesh, stage.materials.set({ glow: 0 }));
     }
-    this.#fittings = new Fittings(nodes.flatMap(({ model, name, off }) => (off ? [] : [model.find(name)])), wears);
+    this.#fittings = new Fittings(nodes.flatMap(({ model, name, off: left }) => (left ? [] : [model.find(name)])), wears);
     this.missing = [...this.#rig.missing, ...this.#gauges.missing];
     this.#water = Water.in(spec, this.#rig, stage.materials);
     this.#gives = new Gives(spec, this.#rig, this.#made.tears);
@@ -236,7 +226,7 @@ export class CarView {
       batch.seen.layers.set(0);
       batch.shade.layers.set(CASTS);
       // Glass lets the sun through, and nothing that glows or is wet has a shadow of its own.
-      if (!this.#made.solid.some((one) => one.batch === batch)) batch.shade.visible = false;
+      if (!this.#made.solid.has(batch)) batch.shade.visible = false;
     }
     for (const { spinner: { veil } } of this.#made.turning) veil?.layers.set(0);
     for (const { mesh } of this.#gauges.lamps) mesh.layers.set(0);
@@ -343,7 +333,7 @@ export class CarView {
     for (const batch of this.#made.batches) {
       const shows = near || this.#made.outside.has(batch);
       batch.visible = shows;
-      if (!this.#made.solid.some((one) => one.batch === batch)) batch.shade.visible = false;
+      if (!this.#made.solid.has(batch)) batch.shade.visible = false;
     }
     if (this.#belt !== null) this.#belt.belt.mesh.visible = near;
     this.#fresh = true;
@@ -569,11 +559,11 @@ export class CarView {
   /** Scale grows where water has dried. The first drop already leaves its hem, so it starts fast. */
   #dry(car: CarState): void {
     const { grime } = car;
-    for (const one of this.#made.dried) {
+    for (const one of this.#made.dried.values()) {
       const much = this.#dress.soils ? Math.round(24 * ((grime[one.region]?.crust ?? 0) * one.share(car)) ** 0.28) / 24 : 0;
       if (much === one.now) continue;
       one.now = much;
-      one.growth.show(much);
+      one.growth.show(one.shape, much);
       this.#shownStale = true;
     }
   }
@@ -620,7 +610,7 @@ export class CarView {
     for (const { home, fitted, spec: { kind } } of this.#rig.allParts) if (!home.left) home.node.visible = fitted || kind === 'clamp';
     for (const one of this.#made.drawn) {
       const { piece, batch, node, part, behind, bolt, seat: from, when } = one;
-      one.fits = when === null || when(car);
+      one.fits = when === null || when(car, this.#made);
       let shown = shownUnder(node) && one.fits;
       if (part !== null && this.#covered(part)) shown = false;
       if (behind !== null && behind.fitted && !behind.home.left && part?.home.left !== true) shown = false;
@@ -830,7 +820,7 @@ export class CarView {
     const { live: { water }, fluids: { coolant } } = car;
     const empty = 1 - ramp(0.3, 0.75, coolant.level);
     const { opens } = this.#spec.cooling;
-    for (const { hose, slot, look } of this.#made.hoses) {
+    for (const { hose, shape, slot, look } of this.#made.hoses) {
       const own = car.parts[slot];
       if (own === undefined) continue;
       const tight = own.fitted ? clamp(water / opens, 0, 1.25) : 0;
@@ -838,7 +828,7 @@ export class CarView {
       look.empty = own.fitted ? empty : 0.4;
       look.perished = ramp(0.4, 1, own.wear);
       look.crust = car.grime[this.#spec.slots[slot]?.region ?? '']?.crust ?? 0;
-      hose.show(look);
+      hose.show(shape, look);
     }
   }
 
