@@ -120,8 +120,13 @@ const stands: Clip = clip(ALL, function* (a) {
 
 // ---- To go, to sit, to lean
 
+/** Share of the time that a step takes otherwise. */
+const BRISK = 0.64;
+
 const goes: Clip = clip(['body'], function* (a, { at = 'ahead', yaw }) {
   a.look(at);
+  // Two steps are taken as they come. Whoever has to go through the whole shop goes there.
+  a.pace(Math.max(BRISK, 1 - 0.1 * Math.max(0, a.where(at).sub(a.puppet.moves.root).setY(0).length() - 1.2)));
   yield 2;
   yield* a.walk(at, yaw ?? null);
 });
@@ -591,9 +596,10 @@ const wipes: Clip = clip(['hands', 'eyes', 'body'], function* (a, { at, times = 
 const pushes: Clip = clip(ALL, function* (a, { at = 'car.tail' }) {
   yield* puts_on(a);
   const tail = () => a.where(at);
-  const back = tail().sub(a.puppet.position).setY(0);
-  const yaw = yawOf(back);
-  yield* a.walk(tail().setY(0).add(ahead(yaw, -0.78)), yaw);
+  // From behind it, on whichever side of it he comes from.
+  const [nose, end] = [a.where('car.nose'), a.where('car.tail')];
+  const yaw = yawOf(nose.add(end).multiplyScalar(0.5).sub(tail()).setY(0));
+  yield* a.walk(tail().setY(0).add(ahead(yaw, -BEHIND)), yaw);
   a.look(at);
   a.hand('both', null);
   const grip = (side: Side) => () => tail().add(flat(a.puppet.moves.yaw, to(side) * 0.3, 0)).setY(tail().y);
@@ -606,6 +612,7 @@ const pushes: Clip = clip(ALL, function* (a, { at = 'car.tail' }) {
   a.bend({ hips: [-18, 0, 0], waist: [-12, 0, 0], chest: [-8, 0, 0], shift: [0, -8, -4], shoulders: [2.5, 2.5, 2] }, { over: 9, exact: true });
   yield 9;
   a.feel('furious', 5);
+  const gone = (): number => tail().sub(a.puppet.position).setY(0).dot(ahead(yaw)) - BEHIND;
   while (a.on) {
     // Winds up, throws himself into it, and has to breathe.
     a.bend({ hips: [-15, 0, 0], shift: [0, -11, -12], chest: [-14, 0, 0], neck: [8, 0, 0] }, { over: 6, exact: true });
@@ -614,12 +621,14 @@ const pushes: Clip = clip(ALL, function* (a, { at = 'car.tail' }) {
     a.mouth('teeth');
     a.mien({ lids: [-0.8, -0.8], cheeks: [0.7, 0.7] }, { over: 4 });
     a.tell('pushes', 1);
-    for (let i = 0; i < 9 && a.on; i++) {
+    for (let i = 0; i < 9 && a.on && gone() < 0.05; i++) {
       a.hit({ chest: [a.between(-1.5, 1.5), a.between(-1, 1), 0], head: [a.between(-2, 2), 0, a.between(-2, 2)] });
       yield 2;
     }
-    const gone = tail().sub(a.puppet.position).setY(0).length() - 0.72;
-    if (gone > 0.12) yield* a.walk(besides(a, gone, 0), a.puppet.moves.yaw);
+    if (gone() >= 0.05) {
+      yield* goes_along(a, gone, yaw, drives);
+      return;
+    }
     a.tell('pushes', 0);
     a.mouth('open');
     a.mien({ lids: [0, 0], cheeks: [0, 0], brows: [0.4, 0.4] }, { over: 5 });
@@ -628,6 +637,46 @@ const pushes: Clip = clip(ALL, function* (a, { at = 'car.tail' }) {
     a.mouth('teeth');
   }
 });
+
+/** How far behind it somebody stands who pushes it. */
+const BEHIND = 0.76;
+
+/** It rolls, and now it mustn't stop. Behind it, for as long as it goes, with straight arms; and then nobody has any breath left. */
+function* goes_along(a: Actor, gone: () => number, yaw: number, drives: Side): Script {
+  const { moves } = a.puppet;
+  a.foot(drives, { front: 0, heel: 0 }, { over: 3 });
+  a.weight('both', { over: 3 });
+  a.bend({ hips: [-17, 0, 0], waist: [-8, 0, 0], chest: [-4, 0, 0], shift: [0, -5, 4], neck: [-4, 0, 0], head: [-7, 0, 0], shoulders: [3.5, 3.5, 3], heels: [0, 0] }, { over: 7, exact: true });
+  a.stage.walk([moves.root.clone().add(ahead(yaw, FAR))], yaw);
+  let [stands, was] = [0, moves.root.clone()];
+  for (let i = 0; a.on && stands < 6; i++) {
+    const now = gone();
+    // Where the car is, whoever walks behind it: does that still change?
+    const car = moves.root.clone().add(ahead(yaw, now));
+    // An arm is longer or shorter by a hand, and his steps do the rest.
+    a.pace(Math.min(1.5, Math.max(0.42, 0.62 - 2.2 * now)));
+    stands = car.distanceTo(was) < 0.004 ? stands + 1 : 0;
+    was = car;
+    if (i % 9 === 0) a.mouth(i % 27 === 18 ? 'open' : 'teeth');
+    a.hit({ chest: [a.between(-1, 1), 0, 0] });
+    yield 1;
+  }
+  a.stage.stop();
+  a.tell('pushes', 0);
+  a.pace(1);
+  // Not off it at once: one last look whether it stays.
+  yield* a.still();
+  a.mouth('open');
+  a.mien({ lids: [0, 0], cheeks: [0, 0], brows: [0.5, 0.5] }, { over: 5 });
+  for (let i = 0; i < 2 && a.on; i++) {
+    a.bend({ shoulders: [3, 3, 0], chest: [4, 0, 0] }, { over: 5 });
+    yield 7;
+    a.bend({ shoulders: [0, 0, 0], chest: [-3, 0, 0] }, { over: 7 });
+    yield 9;
+  }
+}
+/** Farther than anybody pushes a car: he goes until it stands. */
+const FAR = 12;
 
 /** A fist below the chin that holds together whatever he has on, in front of any scarf, with the elbow down where it is dry. */
 const HOLDS_SHUT: Spot = { from: 'chest', at: [1, 7, 8], fingers: [-0.7, 0.7, -0.1], palm: [-0.2, 0, -1], elbow: [0.3, -1, 0.1], grip: 'fist' };

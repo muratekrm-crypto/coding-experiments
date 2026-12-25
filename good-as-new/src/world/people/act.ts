@@ -137,6 +137,8 @@ export interface PersonNow extends Here {
 const UP = new Vector3(0, 1, 0);
 const DEG = 180 / Math.PI;
 const clamp = (x: number, low: number, high: number): number => Math.min(high, Math.max(low, x));
+/** By how much the steps of somebody grow who hurries, against how much quicker they come. */
+const LONGER = 0.65;
 /** Nobody who loads a game sees more of it than this. */
 const REMEMBERS = 12 * 60 * RATE;
 /** Poses that somebody needs to stand there as if he had stood there for long. */
@@ -247,6 +249,16 @@ export class Person implements Stage {
     return this.#runs.filter(({ over, rank }) => !over && rank !== 'stands').map(({ name }) => name).reverse();
   }
 
+  /** Whether he is still at something he was asked to do. What he says doesn't count: that is his voice. */
+  get busy(): boolean {
+    return this.#runs.some(({ rank, over, name }) => rank === 'does' && !over && name !== 'talks');
+  }
+
+  /** Asks him to come to an end with it. Clips that hold on end at once, others finish what they are at. */
+  ends(): void {
+    for (const run of this.#runs) if (run.rank === 'does' && run.name !== 'talks') run.actor.on = false;
+  }
+
   /** Everything he was asked to do ends, and he stands there. */
   drop(): void {
     for (const run of this.#runs) if (run.rank !== 'stands') this.#end(run);
@@ -331,11 +343,11 @@ export class Person implements Stage {
     this.#stride();
   }
 
-  /** Whoever is in a hurry takes his steps quicker, not longer. */
+  /** Whoever is in a hurry takes his steps quicker, and a little longer. */
   #stride(): void {
     let share = 1;
     for (const { over, pace } of this.#runs) if (!over && pace !== 1) share = pace;
-    Object.assign(this.puppet.moves.gait, this.#gait, { poses: this.#gait.poses * share * this.#yields });
+    Object.assign(this.puppet.moves.gait, this.#gait, { poses: this.#gait.poses * share * this.#yields, step: this.#gait.step * (share < 1 ? 1 + (1 - share) * LONGER : 1) });
   }
 
   /** A feeling gets into the legs, and more slowly than into the face. `share` 1: at once. */

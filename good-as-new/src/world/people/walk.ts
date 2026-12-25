@@ -78,7 +78,7 @@ const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1,
 export class Ways implements Paths {
   readonly #plan: FloorPlan;
   readonly #blocks = new Map<string, Solid>();
-  readonly #people = new Map<unknown, () => Vector3 | null>();
+  readonly #people = new Map<unknown, { where: () => Vector3 | null; still: () => boolean }>();
   /** What a step into a cell costs, for as long as nothing is moved. */
   readonly #costs = new Map<number, number>();
   #floor: Floor;
@@ -97,9 +97,9 @@ export class Ways implements Paths {
     this.#floor = new Floor({ ...this.#plan, solids: [...this.#plan.solids, ...this.#blocks.values()] });
   }
 
-  /** Somebody who stands or walks about here, and where; `null` while he is away. */
-  meets(who: unknown, where: () => Vector3 | null): void {
-    this.#people.set(who, where);
+  /** Somebody who stands or walks about here, and where; `null` while he is away. A `Person` knows himself whether he stands. */
+  meets(who: unknown, where: () => Vector3 | null, still = (): boolean => (who as { still?: boolean }).still === true): void {
+    this.#people.set(who, { where, still });
   }
 
   forget(who: unknown): void {
@@ -145,7 +145,7 @@ export class Ways implements Paths {
     const way = ahead(yaw);
     let met: Met | null = null;
     let first = true;
-    for (const [other, where] of this.#people) {
+    for (const [other, { where, still }] of this.#people) {
       if (other === who) {
         first = false;
         continue;
@@ -158,7 +158,7 @@ export class Ways implements Paths {
       if (along < 0.05 || along > 2.4 || beside > APART * 0.86) continue;
       const room = Math.hypot(dx, dz) - APART;
       // Whoever came into the shop first goes first, and you before everybody.
-      if (met === null || room < met.room) met = { who: other, at: () => (where() ?? p).clone(), room, first: other === 'you' || first, stands: (other as { still?: boolean }).still === true };
+      if (met === null || room < met.room) met = { who: other, at: () => (where() ?? p).clone(), room, first: other === 'you' || first, stands: still() };
     }
     return met;
   }
@@ -202,7 +202,7 @@ export class Ways implements Paths {
 
   #others(who: unknown): Vector3[] {
     const all: Vector3[] = [];
-    for (const [other, where] of this.#people) {
+    for (const [other, { where }] of this.#people) {
       const p = other === who ? null : where();
       if (p !== null) all.push(p);
     }
