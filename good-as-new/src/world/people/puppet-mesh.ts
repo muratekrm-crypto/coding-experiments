@@ -10,8 +10,8 @@ import { grained } from './puppet-wool.ts';
 
 export const MOUTHS = ['closed', 'small', 'open', 'wide', 'round', 'smile', 'half', 'pressed', 'teeth', 'ciyk', 'tucked'] as const;
 export type Mouth = (typeof MOUTHS)[number];
-/** People in the crowd have six mouths; these come nearest to the others. */
-const NEAREST: Readonly<Partial<Record<Mouth, Mouth>>> = { round: 'small', half: 'smile', teeth: 'wide', ciyk: 'wide', tucked: 'closed' };
+/** People in the crowd have eight mouths; these come nearest to the others. */
+const NEAREST: Readonly<Partial<Record<Mouth, Mouth>>> = { half: 'smile', ciyk: 'teeth', tucked: 'closed' };
 
 const TAKEN = [['position', Float32Array, 3], ['normal', Int8Array, 4], ['uv', Float32Array, 2], ['mat', Uint8Array, 4], ['mask', Uint8Array, 4],
   ['skinIndex', Uint8Array, 4], ['skinWeight', Uint8Array, 4]] as const;

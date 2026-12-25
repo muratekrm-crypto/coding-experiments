@@ -22,7 +22,7 @@ from lib.checks import _islands
 from lib.ops import simplify
 from lib.finish import bake_points, blockers, openness, shade, wear
 from lib.shape import unit
-from people.kit import hair
+from people.kit import cloth, hair
 from people.kit.frame import ATLAS, SIDES, Body, Frame, hold
 from people.kit.head import MOUTHS, Face, Head
 from people.kit.skin import evened, grain, knuckles, softened
@@ -64,7 +64,7 @@ class Person:
 
     def wear(self, name: str, shape: Shape, *trims: Shape, **how) -> Shape:
         """A piece of clothing with everything that is sewn onto it. Gives the clothing back, for `Cloth` and `under`."""
-        self.add(name, join([shape, *trims]) if trims else shape, **how)
+        self.add(name, join([*cloth.lined(shape), *trims]), **how)
         return shape
 
     def sometimes(self, *names: str) -> None:
