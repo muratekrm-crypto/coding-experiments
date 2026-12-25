@@ -268,8 +268,9 @@ type Seen<T extends Observation['test']> = Extract<Observation, { test: T }>;
 const awake = <T extends { mood: Mood }>(tell: (seen: T) => string) => (seen: T): string => (seen.mood.runs ? tell(seen) : NOTHING_RUNS);
 
 const WORDS: { [T in Observation['test']]: (seen: Seen<T>) => string } = {
-  stand({ from, mood, heard: all, smells: air, stains, smoke: out, steam, dash }) {
+  stand({ from, mood, heard: all, smells: air, stains, smoke: out, steam, dash, trails = [] }) {
     const sights = [
+      ...trails.map(({ name }) => name),
       ...steam.map(({ name, much }) => `${much > 0.6 ? 'a jet of ' : ''}steam from ${the(name)}`), ...smoke(out),
       ...stained(stains), ...(dash === null ? [] : dials(dash, mood)),
     ];

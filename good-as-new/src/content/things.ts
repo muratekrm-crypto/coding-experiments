@@ -9,5 +9,6 @@ export const things: Record<string, ThingSpec> = {
   spanner: { name: 'a spanner', kg: 0.22, drag: 0.22, hard: 0.95, across: 0, signed: true },
   screwdriver: { name: 'a screwdriver', kg: 0.12, drag: 0.16, hard: 0.8, across: 0, signed: true },
   bolt: { name: 'a loose bolt', kg: 0.05, drag: 0.15, hard: 1, across: 0 },
+  tins: { name: 'five tins on strings', kg: 0.6, drag: 0.3, hard: 0.85, across: 0, trails: 5 },
   rag: { name: 'a rag', kg: 0.08, drag: 0.6, hard: 0, across: 0 },
 };

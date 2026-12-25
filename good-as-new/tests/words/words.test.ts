@@ -6,7 +6,7 @@ import { ways } from '../../src/content/words/pick.ts';
 import { choices, linesOf, SCENES, scene, VOICES, words, you } from '../../src/content/words/index.ts';
 import type { SceneId, Told } from '../../src/content/words/index.ts';
 import type { LineId, PersonId } from '../../src/sim/index.ts';
-import { ABOUT, ABOUTS, before, can, factsOf, IDS, people, said } from './cases.ts';
+import { ABOUT, ABOUTS, before, can, factsOf, FEAST, IDS, people, said, SINCE } from './cases.ts';
 
 const count = (bubble: string): number => bubble.split(/\s+/).filter((word) => word !== '').length;
 
@@ -16,6 +16,8 @@ const SPEAKERS: readonly PersonId[] = ['hayri', 'fikret', 'sabri', 'seref'];
 /** Those who have words of their own only for the moments that count. */
 const SOME = Object.keys(VOICES).filter((who) => !SPEAKERS.includes(who));
 const has = (who: PersonId, line: LineId): boolean => linesOf(VOICES[who], line).length > 0;
+/** Something they say on any day, and not only in a white dress, or about it. */
+const usually = (who: PersonId, line: LineId): boolean => ways(linesOf(VOICES[who], line)).some((way) => way.if['feast'] === undefined && way.if['lastFeast'] === undefined);
 
 /** Everything in the stocks, before anything is filled in. */
 const WRITTEN = [...Object.entries(VOICES), ['anybody', common] as const].flatMap(([who, stock]) =>
@@ -49,7 +51,7 @@ describe('enough to say', () => {
 
   test('whoever has words of their own for a moment has three, whatever it is about', () => {
     const few: string[] = [];
-    for (const who of SOME) for (const line of IDS.filter((one) => has(who, one))) for (const facts of factsOf(line)) {
+    for (const who of SOME) for (const line of IDS.filter((one) => usually(who, one))) for (const facts of factsOf(line)) {
       if (!can(who, line, facts)) continue;
       const { from, all } = choices(said(who, line, facts), ABOUT);
       if (from !== who || all.length < 3) few.push(`${who} ${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
@@ -57,11 +59,31 @@ describe('enough to say', () => {
     assert.deepEqual(few.slice(0, 20), []);
   });
 
+  test('she gets married once, and has two ways for whatever can be said to her that day', () => {
+    const DAY: { readonly [L in LineId]?: (facts: Record<string, unknown>) => boolean } = {
+      'arrive.first': () => true, 'telling.noise': ({ when }) => when === 'rolling', 'answer.now': ({ what }) => what === 'noise', 'answer.when': ({ when }) => when === 'rolling',
+      'answer.since': ({ what, days }) => what === 'sudden' && days !== null, 'answer.no': ({ ask }) => ask === 'who' || ask === 'did', 'answer.unnoticed': ({ ask }) => ask === 'smell',
+      'answer.needs': ({ what }) => what === 'wedding', 'answer.mine': ({ thing, was }) => thing === 'tins' && was === true,
+      'claim.believes': () => true, 'claim.doubts': () => true, 'claim.relieved': () => true, 'claim.old_part': () => true, 'claim.waits': ({ stays }) => stays === false, 'claim.overnight': () => true,
+      'deal.done_already': () => true, 'also.declines': () => true, 'proof.convinces': () => true, 'proof.shrugs': () => true,
+      'shake.offers': () => true, 'shake.insulted': () => true, 'shake.not_yet': () => true, 'shake.deal': () => true, 'shake.leaves': () => true,
+      'leave.whole': () => true, 'hand.still': () => true, 'hand.new': () => true, 'hand.takes': () => true, 'hand.pays': () => true,
+      'tea.takes': () => true, 'watch.stays': () => true, 'own.hears': ({ what }) => what !== 'failed',
+    };
+    const few: string[] = [];
+    for (const [line, comes] of Object.entries(DAY) as [LineId, (facts: Record<string, unknown>) => boolean][]) for (const facts of factsOf(line).filter(comes)) for (const one of before(line, facts)) {
+      const { from, all } = choices(said('bride', line, facts), FEAST, one);
+      if (from !== 'bride' || all.length < 2) few.push(`${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
+      for (const { say, bubbles } of all) if (bubbles.length > 2 || bubbles.some((bubble) => count(bubble) > 14 || count(bubble) === 0)) few.push(`${line}: ${say}`);
+    }
+    assert.deepEqual([...new Set(few)].slice(0, 20), []);
+  });
+
   test('nothing is written that nobody could ever say', () => {
     const never: string[] = [];
     for (const [who, stock] of [...Object.entries(VOICES), ['nurten', common] as const]) {
       for (const line of IDS) {
-        const used = new Set(factsOf(line).flatMap((facts) => ABOUTS.flatMap((about) => before(line, facts).flatMap((one) => choices(said(who, line, facts), about, one).all.map(({ id }) => id)))));
+        const used = new Set(factsOf(line).flatMap((facts) => [...ABOUTS, ...(who === 'bride' ? [FEAST, SINCE] : [])].flatMap((about) => before(line, facts).flatMap((one) => choices(said(who, line, facts), about, one).all.map(({ id }) => id)))));
         for (const { id, say } of ways(linesOf(stock, line))) if (!used.has(id)) never.push(`${who} ${line}: ${say}`);
       }
     }

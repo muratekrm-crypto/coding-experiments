@@ -98,7 +98,7 @@ export function when(at: When | 'sometimes', place: string | null): string {
     revs: 'when I put my foot down', hill: 'uphill', road: 'on the open road', standing: "when I'm standing still",
     rain: 'when it rains', sometimes: 'now and then',
     bends: 'in every bend', bumps: 'over every bump', stopping: 'whenever I stop or set off', speed: 'at one speed and no other',
-    lifting: 'when I take my foot off',
+    lifting: 'when I take my foot off', rolling: 'as long as it rolls',
   }[at];
 }
 
@@ -110,6 +110,7 @@ export function where(at: When | 'sometimes', place: string | null): string {
     lights: 'with the lights on', revs: 'when I put my foot down', hill: 'on the hill', road: 'out on the open road',
     standing: 'at the crossing', rain: 'in the rain', sometimes: 'on the road',
     bends: 'in a bend', bumps: 'on a bad road', stopping: 'at the light', speed: 'on the way', lifting: 'when I took my foot off',
+    rolling: 'on the way',
   }[at];
 }
 

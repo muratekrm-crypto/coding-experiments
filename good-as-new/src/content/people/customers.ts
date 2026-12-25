@@ -1,4 +1,4 @@
-/** The twelve who bring cars. Who they are in words is in docs/design/people.md. */
+/** The twelve who bring cars, and one who brings hers on the only day she can't. Who they are in words is in docs/design/people.md. */
 import type { Character } from '../../sim/people/types.ts';
 
 export const customers: Record<string, Character> = {
@@ -149,5 +149,20 @@ export const customers: Record<string, Character> = {
     talks: { gulizar: 3, bayram: 3, anahit: 4 }, credit: 0.5,
     wants: { cheated: 'sorry', failed: 'fix' }, gift: 'a song', thanks: ['hoots', 'crosses'],
     driver: 'zeki', way: [[6, 'the wedding hall'], [16, 'the quince']],
+  },
+  /** Comes once, in the dress, and has thirty minutes. Afterwards she has a jumper on, and tells people about it. */
+  bride: {
+    name: 'Nilgün', from: 'town', shoes: 0.6,
+    // Eight hours a day she sees people's faces while they say where they want to go.
+    cars: 0.05, nose: { car: 0.1, you: 0.45 }, honest: 1, drama: 0.3, hurry: 0.8, patience: 3.5, purse: 300, manner: 'hurried',
+    body: { grip: 'true', brows: 'true', shoulders: 'true', feet: 'true' },
+    hands: 0.55, word: 0.65,
+    // Every departure to the minute, and what it sounds like she can do with both arms.
+    witness: { kind: 1, rhythm: 0.9, when: 0.95, sure: 1 },
+    marries: { goes: 16 * 60, past: 18 * 60 }, brings: 'father', gloves: true,
+    believes: { part: 1.2, strip: 1, rag: 0.9, rod: 1.3, box: 1 },
+    talks: { fikret: 2, zeki: 3 }, credit: 0.9,
+    wants: { cheated: 'heart', failed: 'heart' }, pays: { with: 'notes with a hole in them', share: 0 }, thanks: ['hoots', 'passes'],
+    driver: 'bride', way: [[2, "the hairdresser's"], [6, 'the bus station'], [9, 'the town hall']],
   },
 };

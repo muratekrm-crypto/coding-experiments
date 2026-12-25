@@ -12,6 +12,9 @@ export const ASK: Readonly<Record<Ask, string>> = {
   why: 'What do you need it for?',
 };
 
+/** Holding up what lay in their car, or pointing at all that hangs on it. */
+export const WHOSE = { one: 'Is this yours?', many: 'Are these yours?' } as const;
+
 /** After pointing at a part, or at nothing. */
 export const CLAIM: Readonly<Record<Action, string>> = {
   replace: 'It needs a new one.',

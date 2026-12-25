@@ -93,6 +93,15 @@ export interface Character {
   shares?: boolean;
   /** Can't say when it does that, but what they were doing the day it began. */
   dates?: true;
+  /**
+   * Gets married on the day on which they come, and what the car is needed for is that. In minutes: when they have to
+   * go, whatever state it is in, and when everybody comes past, hooting.
+   */
+  marries?: { goes: number; past: number };
+  /** Somebody else sits in the car, and can hear what is said. */
+  brings?: PersonId;
+  /** Has white gloves on, that day. */
+  gloves?: true;
   /** What they need the car for, one for each week and then from the beginning. Without any: every day. */
   needs?: readonly Need[];
 
@@ -181,6 +190,8 @@ export interface PersonState {
   heard: Hearsay[];
   /** The day you were given something. */
   gave: number | null;
+  /** The day they got married. */
+  feast?: number;
   /** Only for people who aren't in the content: passers-by. */
   character?: Character;
 }

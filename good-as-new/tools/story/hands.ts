@@ -7,7 +7,7 @@ const TESTS: Partial<Record<Test['kind'], number>> = {
 };
 const DOES: Partial<Record<Command['type'], number>> = {
   'bolt.turn': 3, 'bolt.fit': 3, 'part.off': 3, 'part.on': 3, 'part.fit': 4, 'part.swap': 5, 'part.clean': 7, 'part.adjust': 4, 'patch.put': 8, 'patch.off': 4, 'fluid.pour': 6, 'fluid.drain': 6,
-  'car.wipe': 4, 'car.splash': 2, 'job.ask': 4, 'job.tea': 2, 'job.claim': 4, 'job.shake': 2, 'job.show': 3, 'job.hand': 2, 'job.own': 3, 'job.old_part': 2, 'job.amends': 3, 'echo.answer': 1,
+  'car.wipe': 4, 'car.splash': 2, 'job.ask': 4, 'job.wipe': 5, 'job.tea': 2, 'tool.take': 6, 'job.claim': 4, 'job.shake': 2, 'job.show': 3, 'job.hand': 2, 'job.own': 3, 'job.old_part': 2, 'job.amends': 3, 'echo.answer': 1,
 };
 
 export const costs = (command: Command): number =>

@@ -393,7 +393,7 @@ export class Director {
 
   #gather(): void {
     const { story } = this;
-    const should = expected(this.#state);
+    const should = expected(this.#state, this.#game.content.people);
     const { jobs, days } = this.#state;
     story.comes = story.comes.filter((who) => !(who in story.bodies)
       && story.lately.some(({ type, at, of }) => (type === 'day.arrives' || type === 'echo.thanks') && (of['who'] === who || of['by'] === who) && story.now - at < LINGERS));
@@ -401,7 +401,7 @@ export class Director {
       // They have gone home and left you the key, and now you have called them.
       const called = as === 'owner' && days?.callers.some((one) => one.who === who && one.stays === true) === true;
       if (who in story.bodies || (story.gone.includes(who) && !called) || story.comes.includes(who) || this.#waitedFor(who)) continue;
-      const at: SpotId = as === 'sabri' ? 'stool' : as === 'owner' ? 'roof' : as === 'stool' ? 'chair' : 'door';
+      const at: SpotId = as === 'sabri' ? 'stool' : as === 'owner' ? 'roof' : as === 'back seat' ? as : as === 'stool' ? 'chair' : 'door';
       story.bodies[who] = this.#body(who, at);
       if (!called) continue;
       story.gone = story.gone.filter((one) => one !== who);
@@ -436,7 +436,12 @@ export class Director {
         story.out = story.out.filter((one) => one !== who);
         continue;
       }
-      if (left || PLACES.has(who) || this.#held(who) || should.some((one) => one.who === who) || story.out.includes(who) || this.#waitedFor(who)) continue;
+      if (left || PLACES.has(who) || this.#held(who) || should.some((one) => one.who === who) || story.out.includes(who) || this.#waitedFor(who) || this.#isCast(who)) continue;
+      // Whoever has only gone by out there doesn't have to go.
+      if (body.now.at === 'street') {
+        delete story.bodies[who];
+        continue;
+      }
       // Nobody has staged it, and they have no business here any more.
       this.#does(who, { does: this.#can(actOf(who, who === 'sabri' ? 'goes home' : 'leaves'), who) ?? 'any.goes', at: 'away', with: null, looks: null }, 'scene');
     }
@@ -445,6 +450,11 @@ export class Director {
   /** Something is about to happen with them, as soon as others are done. */
   #waitedFor(who: PersonId): boolean {
     return this.story.dues.some(({ owner, comer, id }) => (comer === who || owner === who) && (this.#scene(id).keeps ?? 0) > 0);
+  }
+
+  /** Has a part by name in something that is about to begin. */
+  #isCast(who: PersonId): boolean {
+    return this.story.dues.some(({ id }) => { const { cast, keeps = 0 } = this.#scene(id); return keeps > 0 && cast.includes(who); });
   }
 
   #body(who: PersonId, at: SpotId): Body {

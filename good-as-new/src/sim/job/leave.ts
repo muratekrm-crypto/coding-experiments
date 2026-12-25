@@ -10,7 +10,7 @@ import type { Sign } from '../people/notice.ts';
 import { square } from './ahead.ts';
 import { failed, reveal } from './back.ts';
 import { alike, beside, comesFrom, compare, ear, isTold, leavesHow, listens, minds } from './ears.ts';
-import { pieces } from './harm.ts';
+import { pieces, worked } from './harm.ts';
 import { carOf, driverOf, drivesOff, isShop, jobOf, kindOf, said, who } from './inside.ts';
 import type { Here } from './inside.ts';
 import { truthOf } from './truth.ts';
@@ -98,6 +98,23 @@ export function leave(game: Here, job: Job, towed = false): void {
     game.emit({ type: 'job.felt', job: job.id, who: job.who, ...felt });
     onTheWayHome(game, job, run, felt, how);
   });
+}
+
+/**
+ * They have to be somewhere else now. What you have done they pay for on their way out, whether you have said a
+ * word about it or not, and what lies in pieces keeps them until it doesn't. A question they still ask, and don't
+ * wait for the answer.
+ */
+export function mustGo(game: Here, { job: id }: { job: number }): void {
+  const job = jobOf(game, id);
+  if (job.stage !== 'talk' && job.stage !== 'work') throw new Error(`Job ${id} can't end like that: ${job.stage}`);
+  const run = carOf(game, job);
+  if (run !== null && job.stage === 'work' && (worked(run, job, isShop(game, job)) || job.things !== undefined || job.price === 0) && !isApart(game, job, run)) {
+    job.homeIn = 0;
+    return;
+  }
+  leave(game, job);
+  if (job.going === 'asks') leave(game, job);
 }
 
 /** Whoever has shaken hands on it has. They wait, and then they want to hear how it went. */

@@ -38,6 +38,8 @@ const TABLE = {
   passenger: spot(1.2, 0.3, 90, { or: 'roof', car: true }),
   tail: spot(0.9, 2.5, 20, { or: 'gate', car: true }),
   seat: spot(-0.36, 0.3, 0, { car: true }),
+  /** Behind the driver. Whoever sits in there stays in there. */
+  'back seat': spot(-0.4, 1.15, 0, { car: true }),
   chair: spot(2.2, 2.3, 60, { or: 'tyres' }),
   tyres: { at: [-2.2, 0, 3.4], turn: -40, or: 'step' },
   step: spot(2.1, 5.2, 150, { room: 2 }),
