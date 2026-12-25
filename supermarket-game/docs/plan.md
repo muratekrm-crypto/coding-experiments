@@ -366,7 +366,7 @@ Level 4 · after: B23, B25 to B29, B31 to B34 and everything else that came out 
 
 *Ends with:* days 1 to 7 as a real beginning, except the people of milestone 3.
 
-*Order* (so that nobody works on the same files): first C02, C04, C05, C06, C13, C17; then C01, C03, C07, C09 (after C04), C10, C11, C12; then C08 (after C06 and C07), C14 (after C02), C15 (after C01 to C05, C09, C14); then C16, C18, C19. The state of the world changes in C03, C04, C09, C10, C11 and C15: each of them adds its fields to the same step of `STATE_VERSION`, which counts once per published build (architecture 10.1).
+*Order* (so that nobody works on the same files): first C02, C04, C05, C06, C13, C17; then C01, C03, C07, C09 (after C04), C10, C11, C12, C13b (after C13); then C08 (after C06 and C07), C14 (after C02), C15 (after C01 to C05, C09, C14); then C16, C18, C19. The state of the world changes in C03, C04, C09, C10, C11 and C15: each of them adds its fields to the same step of `STATE_VERSION`, which counts once per published build (architecture 10.1).
 
 #### C01 Title, shops, settings, pause
 Level 3 · after: B19 · **todo**
@@ -440,11 +440,16 @@ Level 4 · after: B19 · **todo**
 **Files.** `src/sim/systems/{street,arrivals}.ts`, `src/data/kinds.ts`, `src/data/text/kinds.ts`.
 **Check.** A better window measurably brings more people in, and other people. Targets of `design.md` 9 for week one.
 
-#### C13 Wardrobe for passers-by
-Level 4 · after: B05 · **todo**
-**Goal.** Bodies, heads, hair, garments and things to carry, and a generator that dresses each kind believably, for the season and the weather, without twins.
-**Files.** `art/people/wardrobe/**`, `src/data/wardrobe.ts`.
-**Check.** A crowd of forty at 3 and 8 m; no two alike; no clipping in walk, reach and crouch.
+#### C13 Dock hands, clerks, tourists, anglers
+Level 4 · after: B27 · **todo** (was: wardrobe for passers-by. B27 has shown that recipes with an outline of their own and a small wardrobe beat a generator that mixes parts)
+**Goal.** Five strangers of each of these four kinds of C12, as good as the twenty-two of B27, and rows of the wardrobe that belong to the weather, for everybody.
+**Files.** `art/people/**`, `src/data/specs/people/**`, `src/data/strangers.ts`, `src/render/people/looks.ts`.
+**Check.** Line-ups by day and evening, a crowd of forty at 3 and 8 m, strips of walk, reach and crouch without a tear; the lead tells twenty pairs apart.
+
+#### C13b Bargain hunters, gourmets, backpackers, magpies
+Level 4 · after: C13 · **todo**
+**Goal.** Five of each, in the same way; sixty strangers in all. Whoever cannot come in the first days lies in a second pack.
+**Files.** As C13. **Check.** As C13; the kind is told from a picture without words in ten of twelve cases; bots on days 20 and 40.
 
 #### C14 Building mode I
 Level 4 · after: C02 · **todo**
@@ -487,7 +492,7 @@ Level 5 · after: C19 · **todo**
 **Check.** Eight simulated weeks with a good, a careless and an absent shop: visits, trust and stamps move as designed; everyone eats; a moved product is searched once and learned.
 
 #### D02 Wardrobe and heads for the cast
-Level 4 · after: C13 · **todo**
+Level 4 · after: C13b · **todo**
 **Goal.** The remaining parts the 48 need: head shapes, ages, beards, hats, uniforms, knitwear, wheelchair, sticks, signature items.
 **Files.** `art/people/{heads,wardrobe,items}/**`.
 **Check.** Part sheets; every part on three bodies in motion.
