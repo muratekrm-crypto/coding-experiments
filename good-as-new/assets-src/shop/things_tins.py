@@ -1,6 +1,7 @@
 """Tins, jars and bottles. Whoever sells oil on this estate paints a fruit or an animal on it."""
 from shop.things_parts import *
 from shop.things_tools import driver
+from tools import vessels
 
 
 
@@ -60,21 +61,14 @@ def round_tin(r=0.055, h=0.12, colour='sanayi_blue', words='GRES', size=0.024, b
 
 
 def oil_can() -> Shape:
-    """Pressed with the thumb: click-clack. The spout has been soldered twice."""
-    body = spun([(0, 0.0), (0.052, 0.0), (0.056, 0.004), (0.054, 0.02), (0.02, 0.092), (0.014, 0.098), (0.014, 0.112), (0, 0.112)],
-                   13).material('sheet', 'copper')
-    beak = tube(spline([(0, 0.108, 0), (0.004, 0.15, 0), (0.05, 0.215, 0), (0.115, 0.25, 0)]), 0.0062, sides=6, step=1,
-                angle=22).taper(0.6, 'x').material('brass', 'brass')
-    blob_ = ball(0.0095, 7, wobble=0).move(0.016, 0.163, 0).material('steel', 'zinc')
-    return join(body, beak, blob_).paint('wet', near((0.06, 0.03, 0), 0.06) * 0.8).wear(bare=1.5)
+    """Pressed with the thumb: click-clack. The one that the hands take (assets-src/tools)."""
+    made = vessels.oil_can()
+    return join(made.body, *[part.shape for part in made.parts])
 
 
-def funnel(r=0.07, colour='zinc') -> Shape:
-    line = [(0.008, 0), (0.011, 0.055), (r * 0.94, 0.12), (r, 0.121), (r, 0.142), (r - 0.003, 0.142), (r - 0.004, 0.123), (0.009, 0.058),
-            (0.0065, 0.0)]
-    lug_ = wire([(r - 0.001, 0.136, 0), (r + 0.024, 0.138, 0.004), (r + 0.024, 0.112, 0.004), (r - 0.008, 0.108, 0)], 0.003,
-                4).material('steel', 'zinc')
-    return join(spun(line, 14, closed=True, wobble=0.002).material('sheet', colour).paint('wet', patchy(0.03, 0.4, 3) * 0.7), lug_)
+def funnel() -> Shape:
+    """Stood on its mouth, so that no dust gets in."""
+    return vessels.funnel().body.turn(z=90).stand()
 
 
 def jar(kind='screws', r=0.036, h=0.085, seed=0) -> Thing:
@@ -139,7 +133,7 @@ def oil_drum() -> Shape:
     line = [(0, 0.012), (r - 0.012, 0.012), (r - 0.004, 0.0), (r + 0.004, 0.004), (r, 0.022), (r, h * 0.31), (r + 0.011, h * 0.33),
             (r, h * 0.35), (r, h * 0.64), (r + 0.011, h * 0.66), (r, h * 0.68), (r, h - 0.022), (r + 0.004, h - 0.004), (r - 0.004, h),
             (r - 0.012, h - 0.014), (0, h - 0.016)]
-    body = lathe(line, 0, 20, wobble=0.003).smooth(50).material('paint', 'sanayi_blue')
+    body = lathe(line, 0, 40, wobble=0.003).smooth(50).material('paint', 'sanayi_blue')
     body.material('paint', 'mustard', where=lambda p, n:
                   (p[:, 1] > h * 0.35) & (p[:, 1] < h * 0.64) & (np.hypot(p[:, 0], p[:, 2]) > r * 0.9))
     body.dent((0.2, h * 0.5, 0.2), 0.16, 0.028).paint('dirt', patchy(0.2, 0.5, 4) * 0.6)

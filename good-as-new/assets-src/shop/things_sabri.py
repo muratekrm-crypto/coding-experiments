@@ -3,9 +3,11 @@
 Everything is within reach of one arm, and everything has been mended by him, except the cushion,
 which is hers.
 """
-from shop.things_parts import *
-from shop.things_bench import tag
+from lib.ops import trim
 from shop.building_plan import RIGHT_WALL
+from shop.things_bench import tag
+from shop.things_parts import *
+from tools import tea
 
 
 
@@ -59,19 +61,14 @@ def coat() -> Shape:
 
 
 def tea_glass(full=0.7) -> Thing:
-    """Thin-waisted, on a saucer with a gold line; the spoon lies across, the sugar waits."""
-    line = [(0.0, 0.004), (0.0165, 0.004), (0.021, 0.012), (0.0155, 0.036), (0.0145, 0.042), (0.017, 0.056), (0.0225, 0.077),
-            (0.021, 0.077), (0.0155, 0.056), (0.013, 0.042), (0.014, 0.036), (0.0185, 0.013), (0.0, 0.009)]
-    glass = spun(line, 18).smooth(80).material('lens', 'white')
-    top = 0.009 + 0.066 * full
-    tea = spun([(0, 0.0095), (0.0175, 0.0135), (0.013, 0.037), (0.0125, 0.042), (0.0142, min(top, 0.055)), (0, min(top, 0.055))],
-                  18).smooth(70).material('resin', 'tea')
-    saucer = spun([(0, 0.0015), (0.02, 0.0), (0.026, 0.002), (0.045, 0.0095), (0.0465, 0.0115), (0.043, 0.0115), (0.026, 0.0055),
-                      (0, 0.0045)], 16).smooth(60).material('porcelain', 'white')
-    line_ = cut_out(disc(0.0425, 16), 0.0006, 0, [disc(0.0395, 16)], back=False).move(0, 0.0109, 0).material('enamel', 'tomato')
-    spoon = join(wire([(-0.034, 0.0128, 0.024), (0.03, 0.0136, 0.029)], 0.0017, 4),
-                 ball(0.0068, 7, wobble=0).scale(1.35, 0.42, 1).move(-0.039, 0.0105, 0.0236)).material('steel', 'chrome')
-    return Thing(join(saucer, line_, spoon), glass=(glass, {'draw': 'glass'}), tea=tea)
+    """The one of the tea house (assets-src/tools), drunk down to `full`. The spoon lies in the saucer; the sugar waits."""
+    made, dish_, spoon = tea.glass(), tea.saucer(), tea.spoon()
+    drink, _, glass = (part.shape for part in made.parts)
+    seat = dish_.points['seat'][1]
+    level = 0.0765 * full
+    drink = trim(drink, (0, level, 0), (0, 1, 0)).material('resin', 'tea').move(0, seat, 0)
+    beside = spoon.body.turn(y=18, x=0).move(0.0, 0.0105, 0.036)
+    return Thing(join(dish_.body, beside), glass=(join(glass, made.body).move(0, seat, 0), {'draw': 'glass'}), tea=drink)
 
 
 def sugar(seed=0) -> Shape:

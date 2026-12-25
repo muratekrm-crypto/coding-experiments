@@ -16,7 +16,7 @@ from shop import things_sabri as sabri
 from shop.things_spare import coarser, spare
 
 PACK = 'shop_things'
-LIMIT = 72_000
+LIMIT = 80_000
 REGIONS = (bench, sabri, right, office, left, dark, loft, middle)
 
 

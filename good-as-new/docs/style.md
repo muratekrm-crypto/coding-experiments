@@ -112,11 +112,14 @@ The shop is dark, the door is bright. Shadows are never black: they take the blu
 |---|---|---|---|
 | `morning` | low gold sun through the plane tree, across the floor | floor and walls blue, far corners teal | every lamp |
 | `noon` | everything: the sun bounces, the shop is cream and wide awake | short clear shade | every lamp |
-| `evening` | bulbs over bench and stove, islands of gold | the door, blue as ink | the sun |
+| `afternoon` | the houses opposite, burning; the sun is behind our own roofs | blue shade on our side of the street | every lamp |
+| `evening` | the tubes on whatever stands under them, bulbs at the bench: islands | the door, blue as ink; dark corners | the sun |
 | `rain` | the door, silver, and once more in the wet ground | the tubes, a warm bulb | colour |
 | `fog` | the door, white; the street is gone | the stove, red | distance |
 | `snow` | the ground: cold light from below | every window, warm | brown |
 | `lamp` | the one in your hand | the rest of the night, blue | all else |
+
+**White is for lamps.** What lies in the sun is seen better than what lies beside it: grain, folds, letters. More light than a white sheet can show rolls off before it meets the colour (`rolledOff` in `src/world/looks/shade.ts`), so red lacquer gets lighter and stays red. Only a lamp, its picture in lacquer and a glint on metal may be white, and only in small places. Seen from the dark of the room the street is turned down (`OUTDOORS` in `daylight.ts`): the door is the brightest thing there is, and still a picture.
 
 **The weeks.** 1 heat: `morning`, `noon`, `evening`, dust in the beam; colours of the week are `mustard`, `tomato`, `tile_blue`. 2 rain: `grey_cool`, `zinc`, `sanayi_blue`, and the neon twice. 3 cold: `chalk`, `grey_warm`, and the red of the stove. 4 snow: `white`, `blue_pale`, `navy`, lit windows in `glow_warm`. Mix any two hours with `mixDaylight`; never invent a lamp for a scene.
 

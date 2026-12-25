@@ -5,7 +5,7 @@ from shop.things import REGIONS
 from shop.things_spare import coarser, spare
 
 PACK = 'shop_small'
-LIMIT = 58_000
+LIMIT = 76_000
 
 
 def build(pack: Pack) -> None:

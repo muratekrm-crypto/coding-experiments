@@ -101,7 +101,7 @@ def mortar(q: np.ndarray, seed=1, ridges=5) -> Shape:
     return join(parts).material('concrete', 'grey_warm').project(seed=seed)
 
 
-def bricks(low, high, within=None, size=(0.21, 0.075), seed=1, y=-0.034, colours=('brick', 'brick', 'brick', 'brick', 'rust'), gap=0.011, missing=(), wash=None, plain=9.0) -> Shape:
+def bricks(low, high, within=None, size=(0.21, 0.075), seed=1, y=-0.034, colours=('brick', 'brick', 'brick', 'brick', 'rust'), gap=0.011, missing=(), wash=None, plain=9.0, joint='grey_warm', uneven=0.0025) -> Shape:
     """Courses of brick on a flat field. `within` is an outline: only what shows is laid. `wash` says how
     much of the bricks at a place is still white from a brush; above `plain`, out of everybody's light, they have no rims."""
     rng = chance('bricks', *low, seed=seed)
@@ -116,11 +116,11 @@ def bricks(low, high, within=None, size=(0.21, 0.075), seed=1, y=-0.034, colours
                 colour = colours[int(rng.integers(len(colours)))]
                 if wash and rng.random() < wash((l + r) / 2, (b + t) / 2):
                     colour = ('chalk', 'chalk', 'plaster_old', 'beige')[int(rng.integers(4))]
-                brick_ = tile(q, rng.normal(0, 0.8, 2), y + rng.normal(0, 0.0025), 0.01, 0.006) if b < plain else face(q, y + 0.01)
+                brick_ = tile(q, rng.normal(0, 0.8, 2), y + np.clip(rng.normal(0, uneven), -0.007, 0.016), 0.01, 0.006) if b < plain else face(q, y + 0.01)
                 parts.append(brick_.material('concrete', colour, float(rng.uniform(-0.3, 0.1))))
             a += long
     back = np.array([low, (high[0], low[1]), high, (low[0], high[1])], float)
-    parts.append(face(back, y - 0.002).material('concrete', 'grey_warm'))
+    parts.append(face(back, y - 0.002).material('concrete', joint))
     return join(parts).project(seed=seed)
 
 
@@ -228,8 +228,8 @@ def nut(size=0.014, colour='steel') -> Shape:
     return prism(six(size), [(1, 0), (1, size * 0.4), (0.86, size * 0.5)], bottom=False).material('steel', colour).turn(y=chance('nut', size).uniform(0, 60))
 
 
-def rag(at, wide=0.1, colour='rag_grey', seed=1) -> Shape:
-    """A piece of cloth stuffed into a hole: only the bulge of it shows."""
-    s = ball(0.5, sides=8, wobble=0).move(0, -0.5, 0).scale(wide, wide * 0.62, wide * 0.5)
+def rag(at, wide=0.1, colour='rag_grey', seed=1, tall=0.5) -> Shape:
+    """A piece of cloth stuffed into a hole, `tall` times as high as it is wide: only the bulge of it shows."""
+    s = ball(0.5, sides=8, wobble=0).move(0, -0.5, 0).scale(wide, wide * min(0.62, tall), wide * tall)
     s.warp(lambda p: p * (1 + 0.24 * np.sin(p[:, :1] * 120 + seed) + 0.16 * np.sin(p[:, 1:2] * 160 + seed * 2)))
     return s.smooth(90).move(at).material('weave', colour)

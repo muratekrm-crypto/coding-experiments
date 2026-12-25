@@ -27,7 +27,7 @@ def _slat(long: float, seed: int, segments=2) -> Shape:
     rng = chance('slat', seed=seed)
     x = np.linspace(-long / 2, long / 2, segments + 1)
     shift = rng.normal(0, 0.005)
-    ring_ = [(k * SLAT * 1.03 - 0.002, -b) for k, b in BULGE] + [(SLAT * 1.02, 0.003), (SLAT * 0.5, -0.0125), (-0.002, 0.003)]
+    ring_ = [(k * SLAT * 1.08 - 0.005, -b) for k, b in BULGE] + [(SLAT * 1.03, 0.003), (SLAT * 0.5, -0.0125), (-0.005, 0.003)]
     g = np.stack([np.stack([np.full(len(ring_), q + shift), [p[0] for p in ring_], [p[1] + rng.normal(0, 0.0012) for p in ring_]], 1) for q in x])
     s = Shape.grid(g, False, True)
     if (s.face_vectors() * (s.face_centres() - [0, SLAT / 2, -0.006])).sum() < 0:
@@ -200,7 +200,7 @@ def fittings(pack: Pack) -> None:
     x = X1 + 0.187
     line = np.concatenate([[(x, y + 0.136 * np.sin(q), z - 0.136 * np.cos(q)) for q in np.linspace(np.pi, 0, 8)],
                            [(x + 0.004, 2.2, z - 0.128), (x, 1.12, z - 0.1), (x, 0.99, z - 0.07), (x, 0.95, z), (x, 0.99, z + 0.07), (x, 1.12, z + 0.1), (x + 0.003, 2.2, z + 0.128)]])
-    pack.add('shutter-chain', chain(Curve(line, True), 0.15, 0.0095, fine=lambda p: p[1] < 1.95).paint('bare', between('y', 0.9, 1.8, 0.4) * 0.8), parent='door:shutter')
+    pack.add('shutter-chain', chain(Curve(line, True), 0.15, 0.0095, fine=lambda p: p[1] < 3.2).paint('bare', between('y', 0.9, 1.8, 0.4) * 0.8), parent='door:shutter')
 
 
 def dark(pack: Pack) -> None:
@@ -215,11 +215,11 @@ def dark(pack: Pack) -> None:
         d = np.exp(-((p[:, 0] - 0.55) / 0.5) ** 2 - ((p[:, 1] - 0.85) / 0.42) ** 2)
         return p + np.outer(d, [0, 0, -0.055])
 
-    k = np.linspace(0, 1, 4)
+    k = np.linspace(-0.07, 1.07, 4)         # each hooks into the next, or the sky shows between them
     xs = np.linspace(-wide / 2, wide / 2, 6)
     for i in range(n):
         droop = rng.normal(0, 0.004)
-        g = np.stack([np.stack([np.full(4, x), 0.03 + (i + k) * pitch + droop * x, -0.015 * np.sin(np.pi * np.clip(k, 0.04, 0.96)) ** 0.8 + rng.normal(0, 0.0012, 4)], 1) for x in xs])
+        g = np.stack([np.stack([np.full(4, x), 0.03 + (i + k) * pitch + droop * x, -0.015 * np.sin(np.pi * np.clip(k, 0.04, 0.96)) ** 0.8 + 0.004 * np.clip(k, 0, 1) ** 4 + rng.normal(0, 0.0012, 4)], 1) for x in xs])
         s = showing(Shape.grid(g), (0, 0, -1)).smooth(60)
         s.material('rust', 'rust').material('rust', 'rust_light', where=lambda p, n_: noise(p * [1, 2, 1], 0.5, 3, 2) > 0.22)
         s.material('paint', 'green_dark', -0.4, where=lambda p, n_: noise(p * [1, 1.6, 1], 0.62, 9, 2) + (p[:, 1] - 1.3) * 0.22 > 0.12)
