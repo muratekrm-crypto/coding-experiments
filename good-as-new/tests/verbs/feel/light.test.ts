@@ -1,7 +1,7 @@
 /** What lies on the wings costs little where there are few triangles to spend, and what isn't there costs nothing. */
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
-import { InstancedMesh, Mesh } from 'three';
+import { InstancedBufferGeometry, InstancedMesh, Mesh } from 'three';
 import type { Object3D } from 'three';
 import type { QualityName } from '../../../src/world/render/quality.ts';
 import { sparing } from '../../../src/world/fx/sparse.ts';
@@ -23,9 +23,10 @@ function drawn(): { all: number; swarms: number } {
     if (object instanceof Mesh) {
       const { index, drawRange } = object.geometry;
       const own = Math.min(index?.count ?? object.geometry.getAttribute('position')?.count ?? 0, drawRange.count) / 3;
-      const many = object instanceof InstancedMesh ? object.count : 1;
-      sum.all += own * many;
-      if (object instanceof InstancedMesh) sum.swarms += own * many;
+      const { geometry } = object;
+      const many = object instanceof InstancedMesh ? object.count : geometry instanceof InstancedBufferGeometry ? geometry.instanceCount : null;
+      sum.all += own * (many ?? 1);
+      if (many !== null) sum.swarms += own * many;
     }
     object.children.forEach(count);
   };
