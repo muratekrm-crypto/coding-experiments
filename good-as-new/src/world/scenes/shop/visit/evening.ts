@@ -18,6 +18,8 @@ type Lays = <T>(is: 'tin' | 'leaves', paper: { readonly answer: Promise<T | null
 const PULL = 0.2;
 /** Lower than that nobody sees any more what goes by out there. */
 const SEES = 0.4;
+/** Seconds that nineteen cars take at walking pace, or two gloves on a boot lid. */
+const PARADE = 45;
 /** Seconds in the dark before the calendar is there, before the next leaf goes by itself, and how long one falls. */
 const [DARK, LEAF, FALLS] = [5, 7, 0.35] as const;
 
@@ -33,6 +35,8 @@ const AWAY = 0.6;
 export interface KeptEvening {
   /** What was in the tin when you last looked. */
   readonly saw: number | null;
+  /** Seconds that they still take to go past. */
+  readonly passing?: number;
 }
 
 export class Evening {
@@ -43,6 +47,7 @@ export class Evening {
   #goal = 0;
   #pulled = 0;
   #saw: number | null = null;
+  #passing = 0;
   /** Seconds behind the last shutter. */
   #dark = 0;
   /** Seconds until the next leaf, in the weeks between two days. */
@@ -135,7 +140,9 @@ export class Evening {
         return;
       // It has been announced, and nobody goes by a shutter that is down.
       case 'convoy.passed':
-        if (this.#days.stage === 'open') this.#up();
+        if (this.#days.stage !== 'open') return;
+        this.#passing = PARADE;
+        this.#up();
         return;
       // It is light outside, and somebody stands before it.
       case 'day.began':
@@ -156,7 +163,8 @@ export class Evening {
     this.#goal = goal;
     const { stage } = this.#days;
     if (stage === 'open' && this.#pulled > PULL) this.#nobodyWaits();
-    if (stage === 'open' && goal < SEES && this.#days.convoy?.past === null) this.#up();
+    this.#passing = Math.max(0, this.#passing - dt);
+    if (stage === 'open' && goal < SEES && (this.#days.convoy?.past === null || this.#passing > 0)) this.#up();
     const { eye } = this.#shop.player.rig;
     if (this.#looks !== null && Math.hypot(eye.x - this.#looks.x, eye.z - this.#looks.z) > AWAY) this.#looks.close();
     const today = this.#today;
@@ -189,11 +197,12 @@ export class Evening {
   }
 
   keep(): KeptEvening {
-    return { saw: this.#saw };
+    return { saw: this.#saw, passing: this.#passing };
   }
 
-  stand({ saw = null }: Partial<KeptEvening> = {}): void {
+  stand({ saw = null, passing = 0 }: Partial<KeptEvening> = {}): void {
     this.#today?.close();
+    this.#passing = passing;
     [this.#saw, this.#pulled, this.#next, this.#leaf, this.#today, this.#looks, this.#goal] = [saw, 0, FALLS, null, null, null, this.#shop.chain.goal];
   }
 

@@ -163,6 +163,10 @@ test('a shutter doesn\'t stay down before somebody who has said that they come p
   waits(0.3);
   assert.equal(here.chain.goal, 1, 'and when they come one sees them');
   here.chain.pull(-1);
+  waits(0.3);
+  assert.equal(here.chain.goal, 1, 'all of them');
+  waits(45);
+  here.chain.pull(-1);
   waits(0.5);
   assert.equal(here.chain.goal, 0);
 });
