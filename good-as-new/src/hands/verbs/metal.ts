@@ -1,6 +1,6 @@
 /**
- * Everything hard on a car that is being taken apart, as a hand meets it. Each part is a heap of its own, so
- * what has come off is no longer in anybody's way, and where the fan was there is room for a fist.
+ * Everything hard on a car that is being taken apart, as a hand meets it. What has come off is no longer in
+ * anybody's way, and where the fan was there is room for a fist.
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { SlotId } from '../../sim/index.ts';
@@ -56,9 +56,16 @@ const heaps = new Once<Tris>();
 const trisOf = (parts: readonly Piece[]): Tris => heaps.get(parts, null, () => new Tris(parts));
 
 export class Layers implements Metal, Ground {
-  #body: Tris | null = null;
+  /** All of the car in one heap: a line that asks it goes through the cells once, and not through those of every part. */
+  #all: Tris | null = null;
+  /** Whose each piece of it is, and a 1 for each that is on. */
+  #whose: readonly (SlotId | null)[] = [];
+  #counts = new Uint8Array(0);
+  /** Each part once more by itself, for whoever has one in hand. */
   readonly #parts = new Map<SlotId, Tris>();
-  readonly #on: Tris[] = [];
+  readonly #on = new Set<SlotId>();
+  /** What counts for a part that is only in the way of others. */
+  #others: { readonly but: SlotId; readonly changes: number; readonly counts: Uint8Array } | null = null;
   /** Counts how often something has come off or gone back, for whoever keeps sums about what is in the way. */
   changes = 0;
   /** From the shop into the space of the car. */
@@ -69,10 +76,12 @@ export class Layers implements Metal, Ground {
   take({ body, bay }: CarModels, root: Matrix4): this {
     this.clear();
     const pieces = [body, bay].flatMap(piecesOf).filter(({ bolt }) => !bolt);
-    const own = new Map<SlotId | null, Piece[]>();
-    for (const piece of pieces) own.set(piece.slot, [...(own.get(piece.slot) ?? []), piece]);
-    this.#body = trisOf(own.get(null) ?? []);
-    for (const [slot, parts] of own) if (slot !== null) {
+    const own = new Map<SlotId, Piece[]>();
+    for (const piece of pieces) if (piece.slot !== null) own.set(piece.slot, [...(own.get(piece.slot) ?? []), piece]);
+    this.#all = trisOf(pieces);
+    this.#whose = pieces.map(({ slot }) => slot);
+    this.#counts = new Uint8Array(pieces.length).fill(1);
+    for (const [slot, parts] of own) {
       const heap = trisOf(parts);
       if (heap.count > 0) this.#parts.set(slot, heap);
     }
@@ -84,64 +93,55 @@ export class Layers implements Metal, Ground {
 
   /** There is no car, and nothing is in anybody's way. */
   clear(): void {
-    this.#body = null;
+    this.#all = null;
     this.#parts.clear();
-    this.#on.length = 0;
+    this.#on.clear();
     this.changes++;
   }
 
   /** Says which parts are on. */
   has(on: (slot: SlotId) => boolean): void {
-    if (this.#body === null) return;
-    const now = [this.#body, ...[...this.#parts].filter(([slot]) => on(slot)).map(([, heap]) => heap)];
-    if (now.length === this.#on.length && now.every((heap, i) => heap === this.#on[i])) return;
-    this.#on.splice(0, Infinity, ...now);
+    if (this.#all === null) return;
+    const now = [...this.#parts.keys()].filter(on);
+    if (now.length === this.#on.size && now.every((slot) => this.#on.has(slot))) return;
+    this.#on.clear();
+    for (const slot of now) this.#on.add(slot);
+    this.#whose.forEach((slot, i) => { this.#counts[i] = slot === null || this.#on.has(slot) ? 1 : 0; });
     this.changes++;
   }
 
   tops(net: Net): void {
-    const own = { ...net, matrix: net.matrix.clone().multiply(this.#root) };
-    for (const heap of this.#on) heap.tops(own);
+    this.#all?.tops({ ...net, matrix: net.matrix.clone().multiply(this.#root) }, this.#counts);
   }
 
   cast(from: Vector3, way: Vector3, most: number): number | null {
     return this.meets(from, way, most)?.far ?? null;
   }
 
-  meets(from: Vector3, way: Vector3, most: number): ReturnType<Metal['meets']> {
-    const [at, along] = this.#inside === null ? [from, way] : [from.clone().applyMatrix4(this.#inside), way.clone().transformDirection(this.#inside)];
-    let best: ReturnType<Metal['meets']> = null;
-    let least = most;
-    for (const heap of this.#on) {
-      const hit = heap.meets(at, along, least);
-      if (hit !== null) [best, least] = [hit, hit.far];
-    }
-    return best;
+  meets(from: Vector3, way: Vector3, most: number): ReturnType<Tris['meets']> {
+    if (this.#all === null) return null;
+    if (this.#inside === null) return this.#all.meets(from, way, most, this.#counts);
+    return this.#all.meets(at.copy(from).applyMatrix4(this.#inside), along.copy(way).transformDirection(this.#inside), most, this.#counts);
   }
 
   /** The part that is met first, or null for the body and for nothing at all. */
   whose(from: Vector3, way: Vector3, most: number): SlotId | null {
-    const [at, along] = this.#inside === null ? [from, way] : [from.clone().applyMatrix4(this.#inside), way.clone().transformDirection(this.#inside)];
-    let [far, whose] = [this.#body?.cast(at, along, most) ?? most, null as SlotId | null];
-    for (const [slot, heap] of this.#parts) {
-      if (!this.#on.includes(heap)) continue;
-      const hit = heap.cast(at, along, far);
-      if (hit !== null && hit < far) [far, whose] = [hit, slot];
-    }
-    return whose;
+    const hit = this.meets(from, way, most);
+    return hit === null ? null : this.#whose[hit.part]!;
   }
 
   /** The same for one part alone, wherever it is: `moved` is how far that is from where it belongs, in the space of the car. */
   meetsOne(slot: SlotId, moved: Matrix4 | null, from: Vector3, way: Vector3, most: number): ReturnType<Metal['meets']> {
     const heap = this.#parts.get(slot);
     if (heap === undefined) return null;
-    const [at, along] = [from.clone(), way.clone()];
+    at.copy(from);
+    along.copy(way);
     if (this.#inside !== null) {
       at.applyMatrix4(this.#inside);
       along.transformDirection(this.#inside);
     }
     if (moved !== null) {
-      const back = moved.clone().invert();
+      back.copy(moved).invert();
       at.applyMatrix4(back);
       along.transformDirection(back);
     }
@@ -151,20 +151,28 @@ export class Layers implements Metal, Ground {
   /** Parts that aren't on, but would be met there if they were, before anything else: the nearest first. */
   gaps(from: Vector3, way: Vector3, most: number): { readonly slot: SlotId; readonly far: number }[] {
     const least = this.cast(from, way, most) ?? most;
-    return [...this.#parts].filter(([, heap]) => !this.#on.includes(heap))
-      .map(([slot]) => ({ slot, far: this.meetsOne(slot, null, from, way, least)?.far ?? Infinity }))
+    return [...this.#parts.keys()].filter((slot) => !this.#on.has(slot))
+      .map((slot) => ({ slot, far: this.meetsOne(slot, null, from, way, least)?.far ?? Infinity }))
       .filter(({ far }) => far < Infinity).sort((a, b) => a.far - b.far);
   }
 
   /** Whether a line meets anything but this one. */
   crossesBut(but: SlotId, a: Vector3, b: Vector3): boolean {
-    const [from, to] = this.#inside === null ? [a, b] : [a.clone().applyMatrix4(this.#inside), b.clone().applyMatrix4(this.#inside)];
-    const own = this.#parts.get(but);
-    return this.#on.some((heap) => heap !== own && heap.crosses(from, to));
+    if (this.#others?.but !== but || this.#others.changes !== this.changes) {
+      this.#others = { but, changes: this.changes, counts: this.#counts.map((on, i) => (this.#whose[i] === but ? 0 : on)) };
+    }
+    return this.#crosses(a, b, this.#others.counts);
   }
 
   crosses(a: Vector3, b: Vector3): boolean {
-    const [from, to] = this.#inside === null ? [a, b] : [a.clone().applyMatrix4(this.#inside), b.clone().applyMatrix4(this.#inside)];
-    return this.#on.some((heap) => heap.crosses(from, to));
+    return this.#crosses(a, b, this.#counts);
+  }
+
+  #crosses(a: Vector3, b: Vector3, on: Uint8Array): boolean {
+    if (this.#all === null) return false;
+    if (this.#inside === null) return this.#all.crosses(a, b, on);
+    return this.#all.crosses(at.copy(a).applyMatrix4(this.#inside), along.copy(b).applyMatrix4(this.#inside), on);
   }
 }
+
+const [at, along, back] = [new Vector3(), new Vector3(), new Matrix4()];
