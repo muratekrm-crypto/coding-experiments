@@ -82,6 +82,18 @@ test('less than once round is nothing, and falls off', async () => {
   assert.equal(l.patches.begun.size, 0);
 });
 
+test('whoever has just finished can put some more on, and it lies on top of the rest', async () => {
+  const l = await lab(['tape'], { game: arrived('hose_split') });
+  l.take('tape');
+  l.rounds('hurt:hose_top', 2, { wide: 80, along: 30 });
+  l.lets(3);
+  const [before, care] = [turnsOf(l.patches.workOn('hose_top')!), l.care('hose_top')!];
+  l.rounds('hurt:hose_top', 3, { wide: 80, along: 40 });
+  l.lets(3);
+  assert.ok(turnsOf(l.patches.workOn('hose_top')!) > before + 2, 'the first turns are still there');
+  assert.ok(l.care('hose_top')! > care, `${l.care('hose_top')!.toFixed(2)} after ${care.toFixed(2)}`);
+});
+
 test('whoever saves in the middle of it finds it half done, and goes on', async () => {
   const l = await lab(['tube'], { game: arrived('hose_split') });
   l.take('tube');

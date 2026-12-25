@@ -61,6 +61,8 @@ const [CLOSES, OPENS, LATE] = [0.13, 0.12, 0.6];
 const THERE = 0.007;
 /** Metres round the middle of an open filler that go in, and up and down from it. */
 const [NECK, DEEP] = [0.035, 0.12];
+/** Life above which nothing has happened to it yet. */
+const FRESH = 0.97;
 /** Metres to the right of the nose from which on the other hand takes it, and seconds until it has it. */
 const [ASIDE, PASSES] = [{ left: -0.03, right: 0.03 }, 0.26];
 /** Metres to its own side that a hand waits beside what the pointer is on. */
@@ -362,7 +364,7 @@ export class Patching implements Verb {
     const { site, on } = found;
     const stroke = strokeFor(wayFor(stuff, site.place), stuff, site, work.foley, on);
     const begun = this.patches!.begun.get(site.slot);
-    const own = on === null ? begun : begun?.over;
+    const own = on === null ? begun ?? this.#fresh(site.slot) : begun?.over;
     if (own?.stuff === stuff && own.place === site.place) stroke.goesOn(own);
     else if (stuff === 'egg' && stroke instanceof Smearing) {
       work.foley.knock('glass', 0.22, under.at.toArray());
@@ -371,6 +373,11 @@ export class Patching implements Verb {
     this.#at = { stuff, slot: site.slot, stroke, ends: null, seen: -1 };
     work.start(new Puts(this));
     return stroke.press(press);
+  }
+
+  /** What somebody has only just put there can have some more of the same. Whatever has got old is begun anew. */
+  #fresh(slot: SlotId): Handwork | null {
+    return (this.verbs.rules.part(slot).patch?.life ?? 0) > FRESH ? this.patches!.workOn(slot) : null;
   }
 
   #shakes(under: Under, sounds: () => void): Job {
