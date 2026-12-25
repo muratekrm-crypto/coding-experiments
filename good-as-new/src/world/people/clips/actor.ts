@@ -169,8 +169,8 @@ export interface Stage {
   seatAt(seat: Seat): void;
   /** A foot somewhere in the world until it is let go, however far the rest of him goes. */
   plant(side: Side, at: Vector3 | null, yaw: number, start: number, over: number, high: number, heel: number): void;
-  /** Steps take this share of their time until the clip is over. */
-  pace(part: Actor, share: number): void;
+  /** Steps take this share of their time until the clip is over, but not fewer than `least` poses while he is calm. */
+  pace(part: Actor, share: number, least?: number): void;
 }
 
 /** What `src/audio/voice.ts` knows about somebody who speaks. `Speaker` is one. */
@@ -347,8 +347,8 @@ export class Actor {
   }
 
   /** Hurries (0.6) or drags his feet (1.5) from the next step on. */
-  pace(share: number): void {
-    this.stage.pace(this, share);
+  pace(share: number, least = 0): void {
+    this.stage.pace(this, share, least);
   }
 
   // ---- Hands

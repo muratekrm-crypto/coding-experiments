@@ -332,10 +332,10 @@ export class Person implements Stage {
     this.#pins[side] = { from: foot.at.clone(), fromYaw: foot.yaw, fromHeel: this.#heels[side], to: at?.clone() ?? null, yaw: at === null ? 0 : yaw, start, over: Math.max(1, over), high, heel };
   }
 
-  pace(part: Actor, share: number): void {
+  pace(part: Actor, share: number, least = 0): void {
     const run = this.#runs.find(({ actor }) => actor === part);
     if (run === undefined) return;
-    run.pace = share;
+    run.pace = Math.max(share, Math.min(1, least / this.#own.poses));
     this.#stride();
   }
 

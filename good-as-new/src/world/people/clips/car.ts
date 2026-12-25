@@ -247,7 +247,8 @@ const on_roof = (a: Actor): Touch => ({ on: a.where('car.roof').add(new Vector3(
 /** In the open door there is glass on his left: what that hand has to say it says above it. */
 const above = (at: Spot, what: Placed, out: number, front: number, up = 3): Placed => (at === 'door' ? { ...what, from: 'head', at: [out, up, front] } : what);
 const shows = (a: Actor, at: Spot, side: 'l' | 'both', over: number): void => {
-  a.hand('l', above(at, a.at('wide_open'), 27, 9), { over, how: 'wind' });
+  // With every shout it comes down by a hand's breadth.
+  a.hand('l', above(at, a.at('wide_open'), 27, 9, 7), { over, how: 'wind' });
   if (side === 'both') a.hand('r', 'wide_open', { over, how: 'wind' });
 };
 

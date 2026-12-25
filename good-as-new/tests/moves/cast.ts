@@ -26,6 +26,7 @@ const props = maker(NO_MATERIALS);
 
 const THINGS: Readonly<Record<string, readonly [number, number, number]>> = {
   calendar: [1.43, 1.72, -7.38], clock: [2.898, 1.9, -6.13], tea: [2.443, 0.53, 0.75], compressor: [-3.3, 0.8, -1.86], wall: [2.86, 1.05, 0.35], street: [1.5, 1.3, 11],
+  chain: [1.69, 1.35, 4.75],
 };
 const SEATS = { stool: { at: new Vector3(1.95, 0.282, 0.6), yaw: 42 }, guest: { at: new Vector3(2.5, 0.442, 1.412), yaw: 90 } };
 
@@ -140,6 +141,7 @@ const BEHIND: Begin = { at: [-1.6, 0, 1.6], yaw: 0 };
 const BEGINS: Readonly<Partial<Record<ClipName, Begin>>> = {
   gets_up: 'stool', nods_off: 'stool', nearer: 'stool', tea_watched: 'stool', feels_wall: 'stool', chalk: 'stool',
   gets_in: BEHIND, tries: BEHIND, looks_into: { at: [0, 0, -2.45], yaw: 180 }, calendar: { at: [1, 0, -5.2], yaw: 0 }, pushes: { at: [0, 0, 3], yaw: 0 },
+  shutter: { at: [1.75, 0, 4.6], yaw: 160 },
 };
 /** Puts him where a clip begins, and lets him begin. */
 export function begins(person: Person, clip: ClipName, corner: Corner | null = null): void {
