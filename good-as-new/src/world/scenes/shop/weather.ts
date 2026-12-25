@@ -137,6 +137,12 @@ export async function weather(shop: Shop): Promise<Part> {
   const uniforms = stage.materials.set().uniforms;
   let time = 0;
 
+  const fall = (dt: number): void => {
+    rain.view(stage.camera, dt);
+    snow.view(stage.camera, dt);
+    mist.view(dt);
+  };
+
   sky.set(goal);
 
   return {
@@ -164,11 +170,11 @@ export async function weather(shop: Shop): Promise<Part> {
         above.step(dt);
       }
       windscreen(dt);
+      fall(dt);
     },
-    view(dt) {
-      rain.view(stage.camera, dt);
-      snow.view(stage.camera, dt);
-      mist.view(dt);
+    view() {
+      // Time passes in `step`, also while somebody only watches. Here it all just follows the eye.
+      fall(0);
       uniforms.uRain!.value = sky.wet;
     },
     stand() {

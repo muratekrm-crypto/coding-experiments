@@ -120,7 +120,8 @@ void main() {
   // Before a bright sky a drop is a dark ring round a bright spot.
   float ring = smoothstep(0.35, 0.95, length(lean));
   c.rgb *= mix(1.0, 0.30, ring);
-  c.a = max(c.a, 0.18 + 0.5 * ring);
+  // The sky over a roof is many times brighter than white, so there the ring has to let next to nothing through.
+  c.a = max(c.a, 0.18 + mix(0.80, 0.5, uSteep) * ring);
   oColour = vec4(shown(c.rgb), c.a);
 }
 `;
