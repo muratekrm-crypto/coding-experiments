@@ -13,10 +13,13 @@ const ALL = ['none', 'clamp_dirty', 'belt_slack', 'plug_fouled'];
 /** Turns a minute: it runs by itself, it stands, and as fast as a starter turns it. */
 const [RUNS, STANDS, CRANKS] = [500, 5, 60];
 const EVENING = 1190;
+/** A furred clamp fails now and then. This one does at the first turn, and clicks. */
+const SEEDS = { clamp_dirty: '&seed=9' };
 
 export default async (play) => {
   const { page, gan, state, step, press, release, moveTo, click, key, shot, reload, expect, log, options: { query } } = play;
   const errors = [];
+  let begun = false;
   page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text()); });
   const { face, follow } = legs(play);
   /** The view follows the pointer a little, so it is aimed twice. */
@@ -37,9 +40,16 @@ export default async (play) => {
     await step(1);
   };
   const comes = async (cause) => {
-    await page.evaluate((search) => history.replaceState(null, '', `?${search}`), query.replace(/visit=\w+/, `visit=${cause}`));
+    await page.evaluate((search) => history.replaceState(null, '', `?${search}`), query.replace(/visit=\w+/, `visit=${cause}${SEEDS[cause] ?? ''}`));
     await reload();
-    await begin(play);
+    const first = !begun;
+    begun = true;
+    if (first) return begin(play);
+    // What was played before is saved, and the paper asks what is to become of it.
+    await step(0.8);
+    const box = await page.locator('[data-pick][aria-label^="New game"]').first().boundingBox({ timeout: 120_000 });
+    await click([box.x + box.width / 2, box.y + box.height / 2]);
+    await begin(play, 'Delete it');
   };
   const walks = async () => {
     await follow([[-1.7, -2.4], [-1.6, 0.3]]);
@@ -66,8 +76,14 @@ export default async (play) => {
       expect((await rpm()) > RUNS, 'a click beside the key turns nothing off');
       await key('KeyA');
       await leansAt('nose');
+      await uses('bonnet');
+      await leansAt('bay_front');
+      await step(1);
       await shot('none-paper');
       log(await heard());
+      // The left wing is one step on, and the window one more.
+      await key('KeyD');
+      await leansAt('bay_left');
       await key('KeyD');
       await leansAt('driver_window');
       await uses('key');
