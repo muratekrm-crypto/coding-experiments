@@ -17,6 +17,8 @@ Every milestone ends with somebody who has never seen the game, neither code nor
 | Borrowed eyes looked out of their own hood, nose or scarf | the head is left out, and the eyes go round it |
 | "Nothing stands here" lay over the goods beside a bare board | on the bare board itself |
 | The label of the cardboard peeked out from behind the day sheet | it goes away while a page is open |
+| An open carton in the hands said twice what is in it, on the flap and on the wall below | once |
+| The day sheet called jam "next to the flour" that stands on another rack | "next to" is one board of one rack, all else is "near" |
 
 What carried it: the tins that land in rows, the hand full of coins, "Breakfast tea? My glasses say no.", the list on the day sheet that says *too low* eight times, the lamp upstairs that goes out over the empty street.
 
