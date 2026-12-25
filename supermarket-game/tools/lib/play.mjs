@@ -20,7 +20,7 @@ export const HELP = `Orders, one after the other, with ; between them. Seconds a
   where                             where one stands, and what one points at
   cartons                           where the full ones are, for go and see
   go <x> <z>                        walks there, straight, in metres of the plan (src/data/specs/rooms.json)
-  see <x> <y> <z>                   looks there
+  see <x> <y> <z>                   looks there, and points at it
   click [right]                     hold left|right <seconds>          wheel <notches>          up is positive
   key <name> [<seconds>]            e q v f c tab space enter escape shift up down 1 … 0
   point <x> <y>                     brings the cursor there, in pixels of the picture (in menus, or without a caught mouse)
@@ -196,7 +196,12 @@ export function createPlayer(hand, folder) {
       const path = await hand.walkTo(number(x, 'x'), number(z, 'z'));
       played += (path?.length ?? 0) / 60;
     },
-    see: ([x, y, z]) => hand.lookAt(number(x, 'x'), number(y, 'y'), number(z, 'z')),
+    async see([x, y, z]) {
+      const place = [number(x, 'x'), number(y, 'y'), number(z, 'z')];
+      await hand.lookAt(...place);
+      // Without a caught mouse the cursor has stayed behind.
+      await hand.pointAt(...place);
+    },
     async run(words) {
       await page.keyboard.down('ShiftLeft');
       await ORDERS.walk(words);
