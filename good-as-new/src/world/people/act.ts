@@ -849,7 +849,11 @@ export class Person implements Stage {
     const [goes, went] = [this.#way?.points.at(-1), now.way?.points.at(-1)];
     const same = goes !== undefined && went !== undefined && Math.hypot(goes[0] - went[0], goes[2] - went[2]) < 0.05;
     if (!now.sits && Math.hypot(root.x - now.at[0], root.z - now.at[2]) > (same ? 0.3 : 0.05)) this.puppet.place(new Vector3(...now.at), now.yaw);
-    if (now.way !== null && this.puppet.still) this.walk(now.way.points.map((p) => new Vector3(...p)), now.way.yaw);
+    if (now.way !== null && this.puppet.still) {
+      // Whoever was taking his last step has arrived: he isn't to go the whole way again.
+      const there = went !== undefined && Math.hypot(root.x - went[0], root.z - went[2]) < 0.15;
+      this.walk(now.way.points.slice(there ? -1 : 0).map((p) => new Vector3(...p)), now.way.yaw);
+    }
   }
 
   dispose(): void {

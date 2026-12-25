@@ -244,7 +244,8 @@ def tower(head, skin, rng) -> Shape:
     else is proud of. The colour was her idea, too. One curl has already gone its own way."""
     knot, round_ = np.array([0.0, 14.6, 3.0]), np.array([6.0, 5.6, 5.8])
     heap = [egg(knot, round_)]
-    h = hair.coat(head, hair.line_at(7.7, 7.2, 1.2, 0.2, -3.4), 0.9, 0.9, 1.2, extra=heap, fade=1.6)
+    line, wisps = hair.line_at(7.7, 7.2, 1.2, 0.2, -3.4), lambda p: 0.32 * np.sin(p[:, 0] * 2.3 + 0.8 * np.sin(p[:, 0] * 0.9)) * ease((-p[:, 2] - 2.0) / 3.0)
+    h = hair.coat(head, lambda p: line(p) + wisps(p), 0.9, 0.9, 1.2, extra=heap, fade=1.6)
     parting = np.array([(-2.9, 7.0, -8.4), (-2.6, 9.6, -7.2), (-2.2, 11.6, -4.8)])
     waves = (((-2.0, 9.6, -7.0), (1.4, 9.4, -6.8), (4.6, 8.4, -5.2), (7.0, 6.2, -2.4), (7.8, 4.0, 0.0)), (0.5, 1.15, 1.35, 1.2, 0.6)), (((-3.4, 9.4, -6.6), (-5.2, 8.8, -4.6), (-7.0, 7.0, -2.4), (-7.8, 4.6, 0.0)), (0.5, 1.15, 1.2, 0.6))
     for points, wide in waves:
@@ -316,7 +317,7 @@ def earrings(head) -> Shape:
 
 # Where fingers have been that have held on: four from under the edge of her hand up onto its back. On a right hand, cm
 # from the wrist: how far to the fingertips at that edge and at their own tips, how far across they reach, half as wide.
-FINGERS = ((-9.2, -8.8, 0.4, 0.74), (-7.1, -6.4, -1.2, 0.84), (-4.9, -4.1, -1.4, 0.84), (-2.8, -1.9, 0.3, 0.70))
+FINGERS = ((-9.7, -9.7, -0.5, 0.74), (-7.7, -7.5, -1.8, 0.84), (-5.7, -5.2, -1.8, 0.84), (-3.9, -3.1, -0.3, 0.70))
 EDGE = ((2.6, -2.8), (5.6, -1.6), (5.8, 1.2), (3.6, 3.2))         # the way round it: across, and up from the palm
 
 
@@ -347,19 +348,19 @@ def _hand_on(limb_, made: Shape) -> Shape:
             patch._turn_inside_out()
         return patch
 
-    parts, k = [], np.array([0, 0.18, 0.36, 0.52, 0.68, 0.82, 0.94, 1.0])
-    round_ = np.array([1.15, 1.0, 0.94, 1.02, 0.98, 0.98, 0.78, 0.40])   # thinner where a finger bends, and a tip
+    parts, k = [], np.array([0, 0.20, 0.40, 0.58, 0.74, 0.87, 0.95, 1.0])
+    round_ = np.array([1.10, 1.0, 0.92, 1.04, 1.0, 0.94, 0.68, 0.20])   # thinner where a finger bends, and a tip
     for z0, z1, reach, half in FINGERS:
         path = spline(np.array([*[(x, y, 0.0) for x, y in EDGE], (reach, 3.4, 0.0)])).at(k)
         path[:, 2] = z0 + (z1 - z0) * k
         parts.append(laid(path[:, None] + np.array([-1.0, 0, 1.0])[None, :, None] * np.array([0.08, 0, 1.0]) * (half * round_)[:, None, None]))
-    a, b = np.array([-3.9, 3.4, -8.2]), np.array([-2.5, 3.4, -2.9])
+    a, b = np.array([-4.3, 3.4, -9.4]), np.array([-3.3, 3.4, -5.0])
     across = unit(np.cross(b - a, [0, 1.0, 0]))
     parts.append(laid((a + (b - a) * k[1:, None])[:, None] + np.array([-1.0, 0, 1.0])[None, :, None] * across * (1.05 * round_[1:])[:, None, None]))
-    turn = np.linspace(0, 2 * np.pi, 15)
-    edge = 1 + 0.06 * np.sin(3 * turn + 1) + 0.05 * np.sin(5 * turn)
-    ring = np.stack([0.5 + 4.0 * np.sign(np.cos(turn)) * np.abs(np.cos(turn)) ** 0.8 * edge, np.full(15, 0.0), -6.4 + 4.9 * np.sin(turn) * edge], 1)
-    parts.append(laid(np.array([[0.4, -3.4, -6.4]]) + (ring - [0.4, 0, -6.4]) * np.array([0.04, 0.45, 0.78, 1.0])[:, None, None]))
+    turn = np.linspace(0, 2 * np.pi, 17)
+    edge = 1 + 0.07 * np.sin(2 * turn + 1) + 0.04 * np.sin(5 * turn)
+    ring = np.stack([0.4 + 4.1 * np.cos(turn) * edge, np.full(17, 0.0), -6.2 + 5.0 * np.sin(turn) * edge], 1)
+    parts.append(laid(np.array([[0.4, -3.4, -6.4]]) + (ring - [0.4, 0, -6.4]) * np.array([0.04, 0.55, 1.0])[:, None, None]))
     return on.sew(join(parts).material('felt', 'oil_black').wear(0, 0))
 
 
@@ -400,14 +401,14 @@ def _tube(f, s: str, rows, sides=14, pleats=0.0) -> Shape:
     ring = np.cos(k)[:, None] * top * 0.95 + np.sin(k)[:, None] * side
     fold = np.where(np.arange(sides) % 2, 1.0, -1.0)[:, None] * pleats
     shape = Shape.grid(np.array([e + (w - e) * t + ring * (r + fold * deep) for t, r, deep in rows])[:, ::-1] * CM, False, True).smooth(75)
-    high = np.clip(((shape.v / CM - e) @ way) / np.linalg.norm(w - e), 0, 1)
-    lower = ease((high - 0.35) / 0.35)
-    return hold(shape, **{f'fore_{s}': 1 - lower, f'roll_{s}': lower})
+    high = ((shape.v / CM - e) @ way) / np.linalg.norm(w - e)
+    lower, hand = ease((high - 0.35) / 0.35), 0.6 * ease((high - 0.90) / 0.14)
+    return hold(shape, **{f'fore_{s}': 1 - lower, f'roll_{s}': lower - hand, f'hand_{s}': hand})
 
 
 def _gauntlet(f, s: str) -> Shape:
     """It goes up into the sleeve, and its edge is rolled over once."""
-    return _tube(f, s, ((0.55, 3.0, 0), (0.92, 2.75, 0), (1.0, 3.05, 0), (1.05, 3.25, 0), (1.06, 2.9, 0), (1.02, 2.3, 0))).material('felt', 'white')
+    return _tube(f, s, ((0.55, 3.0, 0), (0.92, 2.75, 0), (1.0, 2.9, 0), (1.07, 2.95, 0), (1.06, 2.5, 0))).material('felt', 'white')
 
 
 def _gathered(f, s: str) -> Shape:
@@ -567,7 +568,7 @@ def build(pack: Pack) -> None:
     p.on_head('mole', mole(p.head, p.skin), lods=(0.5, 0.01), least=2)
 
     waist = f.waist[1]
-    bodice = cloth.top(f, more=0.9, room=2.5, hem=waist - 5.0, sleeves=1.74, neck='round', deep=5.0, craft='felt', colour='white', limp=0.75, puff=1.7, over=None, tris=1250, seed=26)
+    bodice = cloth.top(f, more=0.9, room=2.5, hem=waist - 5.0, sleeves=1.74, neck='round', deep=5.0, craft='felt', colour='white', limp=0.75, puff=1.7, over=None, tris=1400, seed=26)
     on = trims.Cloth(bodice)
     seams = [[on.front(w * x, y, 0.0) for x, y in ((8.0, n - 15.0), (6.4, n - 24.0), (5.0, waist + 3.0))] for w in (1, -1)]
     p.wear('bodice', bodice, trims.chest(f, 3.6, 'skin', deep=9.0), *[running(on, line) for line in seams],

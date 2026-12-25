@@ -222,7 +222,12 @@ export class Puppet extends Object3D {
 
     this.rig.build(build);
     const around = (...names: string[]) => new Girth(this.#sewn, new Set(names.map((name) => this.rig.joint(name).node)));
-    this.girth = around('hips', 'waist', 'chest', 'seat_r', 'seat_l');
+    // Whoever wears a skirt to the floor lays hands on it, not on the hips below.
+    const cloth = pack.nodes.flatMap(({ props }) => {
+      const { drape } = props as { drape?: DrapeProps };
+      return drape?.round === true ? Array.from({ length: drape.columns }, (_, i) => `${drape.net}_${i}_1`) : [];
+    });
+    this.girth = around('hips', 'waist', 'chest', 'seat_r', 'seat_l', ...cloth);
     const legs = around('thigh_r', 'thigh_l', 'knee_r', 'knee_l', 'shin_r', 'shin_l');
     this.arms = { r: new Arm(this.rig, this.girth, legs, 'r'), l: new Arm(this.rig, this.girth, legs, 'l') };
     this.drapes = new Map(pack.nodes.flatMap(({ name, props }) => {
