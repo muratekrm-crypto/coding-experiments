@@ -40,6 +40,9 @@ const PLACES: Readonly<Record<string, readonly [Emission['kind'], at: readonly [
   'steam:rad_cap': ['steam', [-0.17, 0.76, -1.7], [0, 0.8, -0.6], 'white'],
   'jet:hose_top': ['jet', [0.09, 0.75, -1.54], [0.35, 0.9, -0.35], 'coolant'],
   'drip:water_pump': ['drip', [0.02, 0.5, -1.62], [0, -1, 0], 'coolant'],
+  // Where one can see them land.
+  'drip:pool': ['drip', [0.5, 0.5, 3.0], [0, -1, 0], 'coolant'],
+  'drip:oil': ['drip', [0.5, 0.5, 3.0], [0, -1, 0], 'oil_old'],
   'spill:oil': ['jet', [0.02, 0.3, -1.3], [0, -1, 0], 'oil_old'],
   'blow_2': ['smoke', [0.13, 0.7, -1.3], [0.25, 1, 0], 'soot'],
   'smoke:belt': ['smoke', [-0.09, 0.45, -1.62], [-0.4, 0.9, -0.2], 'grey_cool'],
@@ -175,7 +178,8 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     if (o.car !== undefined) view.root.visible = o.car;
     if (o.clear === true) {
       out.clear();
-      alone.length = 0;
+      out.puddles.stand([]);
+      alone.length = geyser = 0;
     }
     if (o.lamp !== undefined) {
       stage.lamp.on = o.lamp || lit === 'evening';

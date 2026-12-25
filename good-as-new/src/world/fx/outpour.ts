@@ -153,8 +153,8 @@ export class Outpour {
     known.time += dt;
     // Falling pressure lets it sink back in jerks, not evenly.
     const push = amount * (0.86 + 0.14 * Math.sin(known.time * 17) * Math.sin(known.time * 6.1));
-    for (let i = 0; i < STRINGS; i++) this.#string(known, i, dt, at, way, 1.4 + 7.4 * Math.sqrt(push), 0.0052 * Math.sqrt(0.25 + push), 'coolant', 0.05, 0.22);
-    this.cotton.breathe('billow', known.mouth, dt, at, way, clamp(0.25 + amount), 'white');
+    for (let i = 0; i < STRINGS; i++) this.#string(known, i, dt, at, way, 1.4 + 7.4 * Math.sqrt(push), 0.0085 * Math.sqrt(0.25 + push), 'coolant', 0.05, 0.30);
+    this.cotton.breathe('billow', known.mouth, dt, at, way, clamp(0.12 + 0.75 * amount), 'white');
   }
 
   #string(known: Known, i: number, dt: number, at: Vector3, way: Vector3, speed: number, r: number, colour: ColourName, astray: number, holds: number): void {
@@ -189,8 +189,10 @@ export class Outpour {
         const n = known.beat;
         this.water.crumb(at, way.x * 2 + luck(n, 54) - 0.5, way.y + 0.6 * luck(n, 55), way.z * 2 + luck(n, 56) - 0.5, 0.0018 + 0.0016 * luck(n, 57), 'soot', 1.6);
       }
-    } else if (key === 'smoke:belt') cotton.breathe('rubber', known.mouth, dt, at, way, amount, colour);
-    else {
+    } else if (key === 'smoke:belt') {
+      // Burnt rubber is dark. Oil on a hot pipe isn't, and that is how one tells them apart.
+      cotton.breathe('rubber', known.mouth, dt, at, way, amount, 'grey_dark');
+    } else {
       // Oil burns off all along the pipe and not at one point of it.
       const n = ++known.beat;
       spot.copy(at);
@@ -209,7 +211,7 @@ export class Outpour {
     }
     // As the pressure falls it goes less far, gets thin and at last only runs down.
     const strings = 1 + Math.min(STRINGS - 1, Math.floor(amount * 7));
-    for (let i = 0; i < strings; i++) this.#string(known, i, dt, at, way, 0.35 + 5.4 * amount, 0.0010 + 0.0020 * Math.sqrt(amount), colour, 0.04 + 0.022 * i, 0.02 + 0.09 * amount);
+    for (let i = 0; i < strings; i++) this.#string(known, i, dt, at, way, 0.35 + 5.4 * amount, 0.0016 + 0.0028 * Math.sqrt(amount), colour, 0.03 + 0.018 * i, 0.05 + 0.16 * amount);
   }
 
   #drips({ amount }: Emission, dt: number, known: Known): void {

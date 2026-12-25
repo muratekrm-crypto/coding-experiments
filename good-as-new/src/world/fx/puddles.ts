@@ -33,12 +33,13 @@ const FRAGMENT = /* glsl */ `
 varying vec2 vOut;
 varying vec3 vDye;
 flat varying vec4 vPool;
-float ground(vec2 p) { return texture(uCraft, vec3(p, uGrimeLayer), 1.0).r; }
+/** Water has a smooth shore, so the floor is read from one of its small pictures. */
+float ground(vec2 p) { return textureLod(uCraft, vec3(p, uGrimeLayer), 4.5).r; }
 /** Above 0 where it is wet. */
 float depthAt(vec2 off, vec2 pos) {
   float far = length(off);
-  float bumps = ground(pos * 0.9 + vPool.y) - 0.5, fine = ground(pos * 3.7 + vPool.y * 2.0) - 0.5;
-  return 1.0 - far + bumps * 1.1 + fine * 0.35;
+  float bumps = ground(pos * 0.9 + vPool.y) - 0.5, fine = ground(pos * 2.6 + vPool.y * 2.0) - 0.5;
+  return 1.0 - far + bumps * 0.8 + fine * 0.5;
 }
 void main() {
   vec2 pos = vec2(vPos.x, vPos.z);
@@ -76,7 +77,8 @@ void main() {
     level += lamp * max(way.y, 0.0);
     glint += lamp * pow(max(dot(n, normalize(way + eye)), 0.0), 120.0) * 8.0;
   }
-  float hides = vPool.z * smoothstep(0.0, 0.5, deep);
+  // As flat as a sheet of coloured film: it is thinner only right at its rim.
+  float hides = vPool.z * smoothstep(0.0, 0.10, deep);
   float film = smoothstep(0.35, 0.0, deep) * step(lum(vDye), 0.03);
   vec3 sheen = (0.5 + 0.5 * cos(6.2831 * (deep * 3.0 + vec3(0.0, 0.33, 0.67)))) * film * 0.5;
   vec3 light = vDye * level * hides + seen * f * (1.0 + sheen * 3.0) + glint;

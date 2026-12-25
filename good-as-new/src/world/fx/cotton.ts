@@ -52,13 +52,13 @@ interface Breed {
  * climbs, blue is combed and lies in the air like a scarf, black is short, hard and falls apart.
  */
 const BREEDS = {
-  billow: { tuft: 'clump', rate: [8, 28], life: [1.3, 3.6], first: [0.012, 0.085], last: [0.075, 0.56], speed: [0.45, 5.6], astray: 0.13, drag: 2.3, rise: 0.75, wander: 0.5, pull: 0.36, long: 0.45, turn: 0.7, thin: [0.30, 0.03], shade: 0.66 },
+  billow: { tuft: 'clump', rate: [8, 32], life: [1.3, 3.4], first: [0.012, 0.125], last: [0.075, 0.56], speed: [0.45, 5.0], astray: 0.12, drag: 2.2, rise: 0.75, wander: 0.5, pull: 0.12, long: 0.10, turn: 0.9, thin: [0.30, 0.03], shade: 0.66 },
   white: { tuft: 'clump', rate: [4, 12], life: [2.2, 4.6], first: [0.03, 0.07], last: [0.14, 0.42], speed: [0.7, 1.7], astray: 0.13, drag: 1.5, rise: 0.30, wander: 0.22, pull: 0.35, long: 0.05, turn: 0.55, thin: [0.22, 0.02], shade: 0.70 },
-  blue: { tuft: 'strand', rate: [4, 9], life: [3.4, 6.5], first: [0.045, 0.08], last: [0.20, 0.40], speed: [0.5, 1.1], astray: 0.10, drag: 1.1, rise: -0.015, wander: 0.10, pull: 0.22, long: 0.12, turn: 0.22, thin: [0.26, 0.10], shade: 0.8 },
+  blue: { tuft: 'strand', rate: [2.2, 4.6], life: [3.4, 6.5], first: [0.045, 0.08], last: [0.22, 0.44], speed: [0.6, 1.5], astray: 0.16, drag: 0.95, rise: -0.015, wander: 0.18, pull: 0.22, long: 0.18, turn: 0.22, thin: [0.32, 0.17], shade: 0.8 },
   black: { tuft: 'clump', rate: [7, 20], life: [0.9, 1.7], first: [0.022, 0.05], last: [0.07, 0.19], speed: [1.6, 3.4], astray: 0.15, drag: 2.6, rise: 0.10, wander: 0.3, pull: 0.12, long: 0, turn: 1.8, thin: [0.16, 0.02], shade: 0.45 },
   puff: { tuft: 'clump', rate: [0, 0], life: [0.45, 0.62], first: [0.012, 0.024], last: [0.034, 0.075], speed: [0.8, 1.5], astray: 0.05, drag: 2.4, rise: 0.2, wander: 0, pull: 0.10, long: 0, turn: 0.8, thin: [0.05, 0.0], shade: 0.7 },
-  rubber: { tuft: 'torn', rate: [5, 14], life: [1.1, 2.4], first: [0.012, 0.03], last: [0.07, 0.17], speed: [0.5, 1.5], astray: 0.35, drag: 2.0, rise: 0.40, wander: 0.35, pull: 0.45, long: 0.25, turn: 1.2, thin: [0.30, 0.08], shade: 0.6 },
-  fume: { tuft: 'strand', rate: [3, 9], life: [1.6, 3.2], first: [0.018, 0.035], last: [0.07, 0.17], speed: [0.14, 0.34], astray: 0.35, drag: 0.7, rise: 0.22, wander: 0.18, pull: 1.0, long: 0.6, turn: 0.2, thin: [0.36, 0.16], shade: 0.85 },
+  rubber: { tuft: 'torn', rate: [5, 14], life: [1.1, 2.4], first: [0.012, 0.03], last: [0.05, 0.13], speed: [0.5, 1.5], astray: 0.35, drag: 2.0, rise: 0.40, wander: 0.35, pull: 0.45, long: 0.25, turn: 1.2, thin: [0.30, 0.08], shade: 0.6 },
+  fume: { tuft: 'strand', rate: [3, 9], life: [1.6, 3.2], first: [0.018, 0.035], last: [0.07, 0.17], speed: [0.14, 0.34], astray: 0.35, drag: 0.7, rise: 0.22, wander: 0.18, pull: 0.4, long: 0.25, turn: 0.35, thin: [0.36, 0.18], shade: 0.85 },
   dust: { tuft: 'torn', rate: [9, 26], life: [0.7, 1.8], first: [0.012, 0.05], last: [0.05, 0.2], speed: [0.25, 0.9], astray: 0.6, drag: 2.6, rise: -0.25, wander: 0.2, pull: 0.2, long: 0.1, turn: 0.9, thin: [0.35, 0.16], shade: 0.7 },
   breath: { tuft: 'torn', rate: [9, 14], life: [0.9, 1.5], first: [0.016, 0.022], last: [0.07, 0.12], speed: [0.5, 0.9], astray: 0.12, drag: 2.4, rise: 0.12, wander: 0.15, pull: 0.3, long: 0.15, turn: 0.5, thin: [0.42, 0.30], shade: 0.8 },
   curl: { tuft: 'strand', rate: [2.2, 3.2], life: [1.4, 1.9], first: [0.008, 0.010], last: [0.022, 0.032], speed: [0.09, 0.12], astray: 0.15, drag: 0.4, rise: 0.05, wander: 0.09, pull: 3.0, long: 0.9, turn: 0.15, thin: [0.32, 0.26], shade: 0.9 },
@@ -123,8 +123,8 @@ export class Cotton {
     from.owed += dt * between(BREEDS[breed].rate, amount) * (this.few ? 0.6 : 1);
     while (from.owed >= 1) {
       from.owed--;
-      // Two that came out one after the other in the same pose are not in the same place.
-      this.#born(breed, at, way, amount, colour, from.owed * POSE * 0.5);
+      // All that came out in the same pose have come out one after the other, or they would fly in bunches.
+      this.#born(breed, at, way, amount, colour, POSE * luck(this.#count, 13));
     }
   }
 
@@ -231,7 +231,7 @@ export class Cotton {
     // Whole for a third of its life. Then the holes come, and at last there are only threads.
     one.cut = one.thin + (1 - one.thin) * smooth(Math.max(0, (share - 0.22) / 0.78)) * 0.98;
     const speed = Math.hypot(one.vx, one.vy, one.vz);
-    const long = Math.min(1.5, breed.long + breed.pull * speed);
+    const long = Math.min(0.8, breed.long + breed.pull * speed);
     const s = long / Math.max(speed, 1e-3);
     one.px = one.vx * s;
     one.py = one.vy * s;

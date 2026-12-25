@@ -135,7 +135,7 @@ vec4 threadColour() {
   int madeOf = int(vThread.w + 0.5);
   if (madeOf == ${GLOWING}) {
     // White where it is hottest.
-    vec3 light = mix(vStain, vec3(1.0), 0.75 * deep * deep) * vRod.z * (0.35 + 0.65 * deep);
+    vec3 light = mix(vStain, vec3(1.0), 0.55 * deep * deep) * vRod.z * (0.35 + 0.65 * deep);
     return vec4(shown(light) * fills, fills * 0.6);
   }
   if (madeOf == ${HALO}) {

@@ -46,7 +46,7 @@ void main() {
   vCut = vec4(cut, looks.w, big, mirror);
   vTint = tintOf(looks.x, 0.0);
   // Combed out as thin as that, light passes through more of it, and takes its colour along.
-  if (tile > 11.5) vTint *= vTint * 1.1;
+  if (tile > 11.5) vTint *= 0.55 + 0.45 * vTint;
   vSide = u;
   vUp = v;
   vOut = toEye;
@@ -69,7 +69,8 @@ void main() {
   vec4 t = texture(uWool, vUv);
   // The last row of the picture is combed out: a veil, and one sees the wall through it.
   float veil = step(0.75, vUv.y);
-  float cover = smoothstep(vCut.x, vCut.x + mix(0.30, 0.45, veil), t.a) * mix(1.0, 0.62, veil);
+  // The less there is left of it the sharper: it falls to pieces, and never gets pale.
+  float cover = smoothstep(vCut.x, vCut.x + mix(0.30, 0.45, veil) * clamp(1.4 - 1.4 * vCut.x, 0.12, 1.0), t.a) * mix(1.0, 0.55, veil);
   if (cover < 0.01) discard;
   vec2 lean = t.xy * 2.0 - 1.0;
   lean.x *= vCut.w;
