@@ -139,7 +139,7 @@ def frill(f, on) -> Shape:
         edge.append(max(over))
     high, wide = (np.convolve(np.r_[one[-3:], one, one[:3]], np.array([1, 2, 3, 4, 3, 2, 1]) / 16, 'valid') for one in np.array(edge).T)
     flute = np.sin(k * 12)
-    rows = [foot + out * (wide + r + d * flute)[:, None] + way * (high + up + u * flute)[:, None] for r, up, d, u in ((-1.3, -0.6, 0, 0), (0.4, 1.15, 0.15, 0.1), (2.5, 1.25, 0.6, 1.1))]
+    rows = [foot + out * (wide + r + d * flute)[:, None] + way * (high + up + u * flute)[:, None] for r, up, d, u in ((-1.3, -0.6, 0, 0), (0.4, 1.05, 0.15, 0.08), (2.3, 1.0, 0.42, 0.62))]
     return f.dress(both(Shape.grid(np.array(rows) * CM, False, True).smooth(120)).material('weave', 'white').wear(0, 0.4), arms=False, legs=False)
 
 
