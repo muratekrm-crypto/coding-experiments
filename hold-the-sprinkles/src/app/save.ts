@@ -5,11 +5,12 @@
 // saves so that only regions that changed are encoded again.
 
 import { TOTAL_SPRINKLES, V_MAX } from '../sim/geom.ts';
-import { REGIONS, SaveError, encodeRegionCells, makeHeader, regionCells, restoreState, type SaveHeader } from '../sim/serialize.ts';
+import { REGIONS, SaveError, encodeRegion, encodeRegionCells, makeHeader, regionCells, restoreState, type SaveHeader } from '../sim/serialize.ts';
 import { attachSim, type Sim } from '../sim/state.ts';
 import type { World } from '../sim/worldgen.ts';
 import { fromBase64, toBase64 } from '../platform/base64.ts';
 import { crc32, crc32Text, crc32Words } from '../platform/crc32.ts';
+import { deflateNow } from '../platform/deflatenow.ts';
 import { canDeflate, deflate, inflate } from '../platform/storage.ts';
 
 /** What the interface remembers between sessions (nothing here changes the rules). */
@@ -341,8 +342,12 @@ export async function pristineParts(world: World): Promise<PristineParts> {
 }
 
 export class RecordMaker {
+  /** Every region as the last save encoded it; null where it has changed since, or is being encoded. */
   private readonly cache: (Uint8Array | null)[] = new Array<Uint8Array | null>(REGIONS).fill(null);
   private readonly sums = new Array<number>(REGIONS).fill(0);
+  /** Which make() read a region last, by number: only that one may put it in the cache. */
+  private readonly readBy = new Array<number>(REGIONS).fill(0);
+  private makes = 0;
   private deflated = canDeflate;
   /** Regions encoded by the last make() (the rest were reused as they were). */
   lastEncoded = 0;
@@ -385,7 +390,14 @@ export class RecordMaker {
     const { sim, extras, log } = typeof input === 'function' ? input() : input;
     const fresh: number[] = [];
     for (let r = 0; r < REGIONS; r++) if (sim.saveDirty[r] || !this.cache[r]) fresh.push(r);
-    for (const r of fresh) sim.saveDirty[r] = 0;
+    // What the cache has of them is out of date from here on: a record asked for before this one is done (an export and a
+    // save at once, or the page closed) finds nothing there, and encodes them for itself.
+    const mine = ++this.makes;
+    for (const r of fresh) {
+      sim.saveDirty[r] = 0;
+      this.cache[r] = null;
+      this.readBy[r] = mine;
+    }
     // nothing is ever added back, so a full count means every mask is still the world's own
     const untouched = sim.s.remaining === TOTAL_SPRINKLES;
     const ready = this.pristine;
@@ -397,6 +409,8 @@ export class RecordMaker {
       this.deflated = ready.deflated;
       fresh.length = 0;
     }
+    const regions = this.cache.slice();
+    const regionSums = this.sums.slice();
     const parts: (Promise<{ data: Uint8Array; deflated: boolean }> | undefined)[] = new Array(fresh.length);
     const copies: (Uint16Array | null)[] = [];
     const start = (i: number, cells: Uint16Array): void => {
@@ -424,11 +438,14 @@ export class RecordMaker {
       for (let i = 0; i < fresh.length; i++) {
         await time.check();
         const r = fresh[i];
-        this.cache[r] = made[i].data;
-        this.sums[r] = crc32(made[i].data);
+        regions[r] = made[i].data;
+        regionSums[r] = crc32(made[i].data);
         this.deflated = made[i].deflated;
+        if (this.readBy[r] !== mine) continue;
+        this.cache[r] = regions[r];
+        this.sums[r] = regionSums[r];
       }
-      const rec = seal({ key: '', savedAt: now, order, tick, header, regions: this.cache.map((x) => x!), tileDone: d.data, deflated: this.deflated, log }, this.sums);
+      const rec = seal({ key: '', savedAt: now, order, tick, header, regions: regions.map((x) => x!), tileDone: d.data, deflated: this.deflated, log }, regionSums);
       time.end();
       this.lastBlockMs = time.longest;
       return rec;
@@ -441,5 +458,22 @@ export class RecordMaker {
       this.lastBlockMs = time.longest;
       throw e;
     }
+  }
+
+  /**
+   * The same record, finished when this returns: for a page that is being closed. The regions that are not in the cache
+   * as they are now are packed by plain code, less tightly. It only looks: what the next save has to encode stays marked.
+   */
+  makeNow({ sim, extras, log }: SaveInput, now: number, order: number): SaveRecord {
+    const pack = (b: Uint8Array): Uint8Array => (canDeflate ? deflateNow(b) : b);
+    const sums = this.sums.slice();
+    const regions = this.cache.map((made, r) => {
+      if (made && !sim.saveDirty[r]) return made;
+      const blob = pack(encodeRegion(sim.world, sim.s, r));
+      sums[r] = crc32(blob);
+      return blob;
+    });
+    const env: Envelope = { sim: makeHeader(sim.s), extras };
+    return seal({ key: '', savedAt: now, order, tick: sim.s.tick, header: JSON.stringify(env), regions, tileDone: pack(sim.s.tileDone.slice()), deflated: canDeflate, log }, sums);
   }
 }

@@ -62,6 +62,7 @@ import { Screens } from './app/screens.ts';
 import { ShiftManager } from './app/shift.ts';
 import { noWebglPage } from './app/nowebgl.ts';
 import { Slots } from './app/slots.ts';
+import { ClosingCopies } from './app/closing.ts';
 import { pristineParts, type UiMemory } from './app/save.ts';
 import type { TrialClock } from './app/trial.ts';
 import type { TrialCard, TrialLine } from './ui/trial.ts';
@@ -230,7 +231,7 @@ async function boot(): Promise<void> {
     return w;
   };
   const sim = Game.newSim(worldFor(newSeed));
-  const slots = new Slots(await IdbRecords.open(), WebLocks.create());
+  const slots = new Slots(await IdbRecords.open(), WebLocks.create(), new ClosingCopies(browserStore()));
   // the parts a new shift's first save is made of, prepared a slice at a time while the title is up
   void pristineParts(sim.world).then(
     (p) => (slots.pristine = p),
@@ -1348,11 +1349,8 @@ async function boot(): Promise<void> {
       refreshTitle();
     }
   });
-  // Closing the page saves it, unless it was hidden first: then it was saved when it was hidden
-  // and nothing has moved since, and a second save would restamp the shift with the time it was
-  // closed, so the time it spent hidden would no longer count as time away (D125).
   window.addEventListener('pagehide', () => {
-    if (document.visibilityState !== 'hidden') void game.save();
+    if (mode === 'play') shift?.pageCloses(document.visibilityState === 'hidden');
   });
   // Losing the focus stops the world only with Pause on focus loss; getting it back never ends a break.
   window.addEventListener('blur', () => {

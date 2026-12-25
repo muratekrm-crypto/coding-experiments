@@ -1,5 +1,6 @@
 // Saves in the browser, through the title screen and real clicks: a shift is
-// saved in its slot and continues exactly after a reload; a damaged save is
+// saved in its slot and continues exactly after a reload; a page closed in the
+// middle of play loses nothing; a damaged save is
 // reported and its newest good backup offered, the damaged copy kept, also in a
 // slot that has lost its index; a slot the browser will not hand over is not
 // taken for an empty one; a slot open in another tab is refused; a shift goes out
@@ -36,9 +37,9 @@ async function clockIn(page: Page, selector: string): Promise<void> {
   await page.waitForFunction(() => window.__hts!.mode() === 'play');
 }
 
-/** Work a little through the rules with the display clock stopped (pluck, walk), save, and return the state's hash. */
-async function workAndSave(page: Page): Promise<string> {
-  return page.evaluate(async (use) => {
+/** Work a little through the rules with the display clock stopped (pluck, walk), and return where the shift stands then. */
+async function work(page: Page): Promise<{ hash: string; tick: number; remaining: number }> {
+  return page.evaluate((use) => {
     const h = window.__hts!;
     h.freeze(true);
     for (let i = 0; i < 5; i++) {
@@ -48,9 +49,16 @@ async function workAndSave(page: Page): Promise<string> {
       h.play(22, { aimYaw: t.yaw, aimPitch: t.pitch, buttons: use }, 0);
     }
     h.stepTicks(90, { mf: 1 });
-    if (!(await h.save())) throw new Error('the save failed');
-    return h.hash();
+    const s = h.state();
+    return { hash: h.hash(), tick: s.tick as number, remaining: s.remaining as number };
   }, BTN_USE);
+}
+
+/** The same, saved; returns the state's hash. */
+async function workAndSave(page: Page): Promise<string> {
+  const { hash } = await work(page);
+  if (!(await page.evaluate(() => window.__hts!.save()))) throw new Error('the save failed');
+  return hash;
 }
 
 /** Take a break with real input (the browser's own pointer release, or Escape). */
@@ -118,6 +126,35 @@ test('a shift is saved in its slot and continues exactly where it was after a re
   await clockIn(page, '.title-btn.continue');
   // the state as it came out of the save (the game runs on from there at once)
   expect(await page.evaluate(() => window.__hts!.begun())).toEqual({ tick: saved.tick, hash, fromBackup: false });
+});
+
+test('a page closed, loaded again or sent elsewhere in the middle of play loses nothing done since the last save', async ({ page, context }) => {
+  await openTitle(page);
+  await clockIn(page, '.title-btn.new');
+  await workAndSave(page);
+  let p = page;
+  for (const way of ['closed', 'loaded again', 'sent elsewhere', 'closed with the disk full'] as const) {
+    const saved = (await p.evaluate(() => window.__hts!.saving()))!.ticks.main!;
+    const now = await work(p);
+    expect(now.tick, way).toBeGreaterThan(saved);
+    if (way.endsWith('full')) {
+      await fullDisk(p, true);
+      expect(await p.evaluate(() => window.__hts!.save())).toBe(false);
+    }
+    // for real: the page goes as it would under a player's hand, with nothing waited for
+    if (way.startsWith('closed')) {
+      await p.close();
+      p = await context.newPage();
+    } else if (way === 'loaded again') await p.reload();
+    else await p.goto('about:blank');
+    await openTitle(p);
+    expect((await cards(p))[0], way).toMatchObject({ state: 'ok', tick: now.tick, remaining: now.remaining });
+    await clockIn(p, '.title-btn.continue');
+    expect(await p.evaluate(() => window.__hts!.begun()), way).toEqual({ tick: now.tick, hash: now.hash, fromBackup: false });
+    // the shift goes on from there, and its next save leaves nothing lying about
+    await workAndSave(p);
+    expect(await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('hts.closing'))), way).toEqual([]);
+  }
 });
 
 test('an autosave keeps the main thread at most 8 ms at a stretch (median of several saves) @budget', async ({ page }) => {

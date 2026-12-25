@@ -264,7 +264,7 @@ export class SettingsStore {
 }
 
 /** The browser's localStorage, or null when it is blocked. */
-export function browserStore(): KeyValueStore | null {
+export function browserStore(): Storage | null {
   try {
     const ls = globalThis.localStorage;
     const probe = '__hts_probe__';

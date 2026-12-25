@@ -9336,3 +9336,45 @@ Numbered, newest last. One or two sentences of reasoning each.
     packages; a fixed wait of two seconds at closing, which a busy machine outlasts; reading the game's
     database from the wrapper to see whether the save has landed; a signal from the game, which would then
     have to know of its wrapper.
+- **D562. A page closed, reloaded or left in the middle of play leaves a copy of its shift that is written
+  at once (found by S-2, 2026-12-25; SAVE-002, SAVE-009; follows D64, D72, D125, D534).**
+  - *What was wrong.* The brief: "Do not count on a save at the moment the page closes: storage is
+    asynchronous, so "hidden" is the last reliable point." A page that closes does turn hidden, and the game
+    began a save then, but a save waits for several answers of the browser and a page that is going gets
+    none. In Chromium it landed in 3 of 8 closings of a tab (0 of 8 in its headless shell) and never on a
+    reload or on the way to another page. So up to 30 seconds of work were gone, or with a full disk all of
+    it since the last save that had landed.
+  - *What happens now.* At `pagehide` the open shift is packed in one go and written to `localStorage`
+    (`hts.closing.<slot>`: its order among all saves, then the text of an ordinary save file). That is done
+    when the call returns. While this copy is newer than the slot's newest save, by order and not by the
+    clock, it is what the time card shows, what is opened and what is exported. The next save that lands in
+    the database takes it away, and so do Clear, an import over the slot and carrying on from a backup. A
+    slot whose index is lost offers it like any backup (`src/app/closing.ts`, `slots.ts`, `shift.ts`).
+  - *Where none is left:* when the page was hidden first and the save made then has landed, for that one
+    stands with its time, and the time spent hidden counts as time away (D125); when the shift is a moment
+    old and its first save is still on its way; and when a trial shift is over (D560).
+  - *Where saves fail* (a full disk) a copy is left too, also of a shift none of whose saves ever landed:
+    the title shows its slot as one without an index and offers to carry on from it.
+  - *What it takes.* With every region of the mask changed, 85,000 to 131,000 characters over a whole shift
+    (the store holds some five million; a text over four million is not written), made and written in 19 to
+    47 ms while the page goes, when no frame follows, and read back in 1 to 4.
+  - *Packed by the game's own code* (`src/platform/deflatenow.ts`), for the browser's compression answers
+    later: some sixty lines that pack runs of one byte only, in the ordinary format, which the usual reader
+    reads. Compared with zlib over every length of run there is.
+  - *A copy that cannot be read is passed over without a word.* The slot's own save is whole, and it is what
+    the brief promises.
+  - *Found on the way: two records made at once could spoil one,* since M2. A save begun while a file was
+    being exported took the regions the export was still packing as the save before had left them: the
+    counts would not have agreed with the mask, and the save would have counted as damaged. It takes a
+    fraction of a second's coincidence, and was never seen in play. A record under way now keeps its regions
+    to itself, and any other packs them anew.
+  - *Held by* `tests/rules/closing.test.ts` (sixteen breakages made on purpose, one at a time, were each
+    caught) and by `tests/e2e/saves.spec.ts`, which really closes, reloads and leaves a page, and closes one
+    with a full disk; it failed before the change. By hand: Firefox 162.0.2 and WebKitGTK 2.52.6, six of six
+    each, and a whole Firefox window closed, which ends the browser, five of five.
+  - *What is left:* a browser that crashes or is killed, and a power cut, lose what was done since the last
+    save, at most 30 seconds.
+  - *Rejected:* an explicit `commit()` of the database at `pagehide`, which outlives a closed tab (16 of 16)
+    but not a reload (1 of 8) or the way to another page (3 of 8); the browser's own question at every
+    closing, which is a chore; saving every few seconds, which still loses some; every save in
+    `localStorage`, which holds up the frame.

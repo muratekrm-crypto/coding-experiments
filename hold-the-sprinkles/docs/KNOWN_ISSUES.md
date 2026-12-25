@@ -99,6 +99,12 @@ fine for now; finish it, and we change them later if need be). Everything below 
 - **A chain of popping candy left burning goes off all at once** when the player comes back after time away: paid
   in full, and never seen burning (`tests/rules/combos.test.ts`, 'a chain left burning goes off on the first tick
   back, all of it, and a save made then loads').
+- **A crash costs up to half a minute.** A page that is closed, reloaded or left in the middle of play keeps
+  everything (D562). A browser that crashes or is killed, and a power cut, lose what was done since the last
+  save, which is made every 30 seconds.
+- **The game says "Exported as …" as soon as it has handed the file over**, also when the player then
+  cancels the question where to put it, in a browser set to ask or in the desktop window: a page is not
+  told.
 - **A save from an older development build is brought up to date without a word** where levels are paid back or a
   perk is put back: the player finds the money or the stars and no message (D404, D405).
 - **The credits do not name a maker.** `credits.maker` reads "[The maker's name goes here]" in both languages, for
@@ -205,9 +211,10 @@ long drip (D553).
   build starts, plays, opens the Supply Locker, takes a break and goes on after a reload in both; five and
   six sprinkles were plucked with real mouse input; and 36 views on High, Medium and Low look as they do in
   Chromium, with not a word on the console (D480, D481). Where they differ it is by the grain of single
-  pixels, and on WebKit's title by words and cards that sit a pixel or two off. Not tried: Safari itself;
-  sound and a gamepad in either; any browser on a real graphics card; a key let go while Cmd is held on a
-  Mac (`docs/JOBS.md`, M7-13).
+  pixels, and on WebKit's title by words and cards that sit a pixel or two off. On 2026-12-25 a page closed,
+  reloaded or left in the middle of play kept everything in both (D562). Not tried: Safari itself; sound and
+  a gamepad in either; any browser on a real graphics card; a key let go while Cmd is held on a Mac
+  (`docs/JOBS.md`, M7-13).
 - **The desktop window was tried on one kind of machine only**: Linux, drawing in software, under a made-up
   screen without a window manager. Not tried: Windows, macOS, a real graphics card, a packaged application,
   and whether full screen fills a real screen (it is granted and given back). Where a card is not good

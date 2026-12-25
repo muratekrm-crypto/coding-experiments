@@ -13,6 +13,11 @@
 //   n/meta       the index: which of a and b is newest, the backups' ages, and
 //                what the time card shows.
 //
+// A page closed in the middle of play leaves a copy of its shift outside the
+// database, which has no time to answer (closing.ts). While that copy is newer
+// than the slot's newest save it is what the time card shows, what is opened
+// and what is exported.
+//
 // A damaged save is detected when it is read (sums, then every count against
 // the mask); the newest backup that passes the same checks is offered, and the
 // player is told plainly what happened. A slot is empty only when no save is
@@ -29,13 +34,15 @@ import type { World } from '../sim/worldgen.ts';
 import { toBase64 } from '../platform/base64.ts';
 import type { LockProvider, SlotLock } from '../platform/locks.ts';
 import { troubleOf, type Keyed, type RecordStore, type StorageTrouble } from '../platform/storage.ts';
+import { ClosingCopies } from './closing.ts';
 import { RecordMaker, damage, envelopeOf, restore, seal, toFile, type PristineParts, type Restored, type SaveInput, type SaveRecord } from './save.ts';
 
 export const SLOTS = 3;
 /** Ten minutes of play, in ticks. */
 export const TEN_MINUTES = 10 * 60 * 60;
 
-export type Part = 'a' | 'b' | 'stage' | 'ten' | 'session' | 'damaged';
+export type Part = 'a' | 'b' | 'stage' | 'ten' | 'session' | 'damaged' | 'closing';
+/** What the database holds of a slot besides its index (the closing copy lies elsewhere). */
 export const PARTS: readonly Part[] = ['a', 'b', 'stage', 'ten', 'session', 'damaged'];
 export const slotKey = (slot: number, part: Part | 'meta'): string => `${slot}/${part}`;
 export const lockName = (slot: number): string => `hold-the-sprinkles/slot-${slot}`;
@@ -262,6 +269,9 @@ export class SlotWriter {
   private queuedRun: Promise<boolean> | null = null;
   /** Where each save made here stands among all saves (shared by the slots of a page). */
   private readonly orders: SaveOrder;
+  private readonly closing: ClosingCopies;
+  /** The order of the closing copy left here, 0 for one that was there before, null once a newer save has taken it away. */
+  private left: number | null = 0;
   /** The newest record made, stored or not (export works without storage). */
   latest: SaveRecord | null = null;
   lastSavedAt = 0;
@@ -273,10 +283,11 @@ export class SlotWriter {
   /** The same over every save this writer made (the budget is 8 ms). */
   longestBlockMs = 0;
 
-  constructor(slot: number, store: RecordStore | null, from: { rec: SaveRecord; part: 'a' | 'b'; meta: SlotMeta | null } | null, orders: SaveOrder = new SaveOrder()) {
+  constructor(slot: number, store: RecordStore | null, from: { rec: SaveRecord; part: 'a' | 'b'; meta: SlotMeta | null } | null, orders: SaveOrder = new SaveOrder(), closing: ClosingCopies = new ClosingCopies(null)) {
     this.slot = slot;
     this.store = store;
     this.orders = orders;
+    this.closing = closing;
     this.main = from ? from.rec : null;
     this.mainPart = from ? from.part : null;
     this.stageTick = from?.meta?.stageTick ?? null;
@@ -324,6 +335,20 @@ export class SlotWriter {
       return this.save(next);
     });
     return this.queuedRun;
+  }
+
+  /**
+   * The page is being closed: a copy of the game as it is now is left where a page can still write. The slot's saves and
+   * their backups stay as they are. A shift whose first save is not there yet gets none: it is a moment old, unless that
+   * is because its saves fail. False when no copy was left.
+   */
+  leaveCopy(capture: () => SaveInput): boolean {
+    if (!this.store || (!this.main && !this.trouble)) return false;
+    const now = Date.now();
+    const rec = this.maker.makeNow(capture(), now, this.orders.next(now));
+    if (!this.closing.put(this.slot, rec)) return false;
+    this.left = rec.order!;
+    return true;
   }
 
   /** A sealed record of the game as it is now, for a file; waits for a save in progress. */
@@ -399,6 +424,11 @@ export class SlotWriter {
     this.trouble = null;
     this.lastSavedAt = rec.savedAt;
     this.saves++;
+    // (a save begun before the page was closed is older than the copy left then)
+    if (this.left !== null && orderOf(rec) > this.left) {
+      this.closing.drop(slot);
+      this.left = null;
+    }
     return true;
   }
 
@@ -424,10 +454,12 @@ export class Slots {
   pristine: PristineParts | null = null;
   /** The order of every save made through these slots: above every order read from them so far. */
   readonly orders = new SaveOrder();
+  private readonly closing: ClosingCopies;
 
-  constructor(store: RecordStore | null, locks: LockProvider) {
+  constructor(store: RecordStore | null, locks: LockProvider, closing: ClosingCopies = new ClosingCopies(null)) {
     this.store = store;
     this.locks = locks;
+    this.closing = closing;
   }
 
   get available(): boolean {
@@ -452,6 +484,18 @@ export class Slots {
     return isMeta(v) ? v : null;
   }
 
+  /** The copy left when the slot's page was closed, while it is newer than the slot's newest save and this build can read it. */
+  private newerCopy(slot: number, meta: SlotMeta): SaveRecord | null {
+    const rec = this.closing.get(slot);
+    if (!rec || orderOf(rec) <= orderOf(meta.card)) return null;
+    this.orders.see(orderOf(rec));
+    try {
+      return unreadable(envelopeOf(rec).sim) ? null : rec;
+    } catch {
+      return null;
+    }
+  }
+
   /** The time card of one slot. */
   async card(slot: number): Promise<Card> {
     // read side by side: each read can wait behind a busy frame
@@ -467,6 +511,9 @@ export class Slots {
     }
     // every save made from now on comes after this slot's newest, whatever the clock says
     this.orders.see(orderOf(index.card));
+    const copy = this.newerCopy(slot, index);
+    const left = copy && infoOf(copy);
+    if (left) return { slot, state: { t: 'ok', info: left }, busy, hasDamaged };
     const main = await this.read(slotKey(slot, index.main));
     const why = main === UNREAD ? 'unread' : damage(main);
     if (why) return { slot, state: { t: 'damaged', info: index.card, why, kept: asObject(main) !== null }, busy, hasDamaged };
@@ -500,7 +547,9 @@ export class Slots {
   private async stored(slot: number, except: Part | null = null): Promise<Stored[]> {
     const which = PARTS.filter((p) => p !== 'damaged' && p !== except);
     const values = await Promise.all(which.map((p) => this.read(slotKey(slot, p))));
-    return which.map((part, i) => ({ part, v: values[i] })).filter((x) => x.v !== null);
+    const all: Stored[] = which.map((part, i) => ({ part, v: values[i] }));
+    all.push({ part: 'closing', v: this.closing.get(slot) });
+    return all.filter((x) => x.v !== null);
   }
 
   /**
@@ -554,6 +603,11 @@ export class Slots {
       if (!left) return { t: 'empty' };
       return { t: 'damaged', why: left.why, mainTick: null, backup: await this.goodBackup(left.stored, worldFor), kept: failedOf(left.stored) !== null };
     }
+    const copy = this.newerCopy(slot, meta);
+    if (copy) {
+      const restored = await restore(copy, worldFor).catch(() => null);
+      if (restored) return { t: 'ok', restored, writer: new SlotWriter(slot, this.store, { rec: copy, part: meta.main, meta }, this.orders, this.closing) };
+    }
     const main = await this.read(slotKey(slot, meta.main));
     const why = main === UNREAD ? 'unread' : damage(main);
     if (why) return { t: 'damaged', why, mainTick: meta.card.tick, backup: await this.goodBackup(await this.stored(slot, meta.main), worldFor), kept: asObject(main) !== null };
@@ -562,7 +616,7 @@ export class Slots {
       const no = unreadable(envelopeOf(rec).sim);
       if (no) return { t: 'foreign', why: no };
       const restored = await restore(rec, worldFor);
-      return { t: 'ok', restored, writer: new SlotWriter(slot, this.store, { rec, part: meta.main, meta }, this.orders) };
+      return { t: 'ok', restored, writer: new SlotWriter(slot, this.store, { rec, part: meta.main, meta }, this.orders, this.closing) };
     } catch (e) {
       return { t: 'damaged', why: refusal(e, rec), mainTick: meta.card.tick, backup: await this.goodBackup(await this.stored(slot, meta.main), worldFor), kept: true };
     }
@@ -588,7 +642,7 @@ export class Slots {
    */
   async recover(slot: number, part: Part, worldFor: (seed: number) => World | Promise<World>): Promise<{ restored: Restored; writer: SlotWriter }> {
     if (!this.store) throw new SaveError('storage');
-    const v = await this.read(slotKey(slot, part));
+    const v = part === 'closing' ? this.closing.get(slot) : await this.read(slotKey(slot, part));
     if (damage(v) !== null) throw new SaveError('damaged', part);
     const rec = v as SaveRecord;
     const restored = await restore(rec, worldFor);
@@ -607,18 +661,20 @@ export class Slots {
     const newMeta: SlotMeta = { key: slotKey(slot, 'meta'), v: 1, main: 'a', stageTick, tenTick, sessionTick, card: cardOfRecord(rec) };
     puts.push(newMeta);
     await this.store.commit(puts);
-    return { restored, writer: new SlotWriter(slot, this.store, { rec: stored, part: 'a', meta: newMeta }, this.orders) };
+    this.closing.drop(slot);
+    return { restored, writer: new SlotWriter(slot, this.store, { rec: stored, part: 'a', meta: newMeta }, this.orders, this.closing) };
   }
 
   /** Empty a slot: its save, every backup and any damaged copy. */
   async clear(slot: number): Promise<void> {
     if (!this.store) return;
     await this.store.commit([], [...PARTS.map((p) => slotKey(slot, p)), slotKey(slot, 'meta')]);
+    this.closing.drop(slot);
   }
 
   /** A writer for a new shift in an empty slot. */
   fresh(slot: number): SlotWriter {
-    const w = new SlotWriter(slot, this.store, null, this.orders);
+    const w = new SlotWriter(slot, this.store, null, this.orders, this.closing);
     w.maker.pristine = this.pristine;
     return w;
   }
@@ -636,12 +692,13 @@ export class Slots {
     const stored: SaveRecord = { ...rec, key: slotKey(slot, 'a'), savedAt: now, order: this.orders.next(now) };
     const meta: SlotMeta = { key: slotKey(slot, 'meta'), v: 1, main: 'a', stageTick: null, tenTick: null, sessionTick: null, card: cardOfRecord(stored) };
     await this.store.commit([stored, meta], PARTS.map((p) => slotKey(slot, p)));
+    this.closing.drop(slot);
   }
 
   /** The slot's newest save that is intact, as a file, with the time played in it. */
   async exportFile(slot: number): Promise<{ text: string; tick: number } | null> {
     const meta = await this.meta(slot);
-    const main = meta ? await this.read(slotKey(slot, meta.main)) : null;
+    const main = meta ? (this.newerCopy(slot, meta) ?? (await this.read(slotKey(slot, meta.main)))) : null;
     const rec = damage(main) === null ? (main as SaveRecord) : this.intact(await this.stored(slot))[0]?.rec;
     return rec ? { text: toFile(rec), tick: rec.tick } : null;
   }

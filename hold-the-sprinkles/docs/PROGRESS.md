@@ -1061,9 +1061,11 @@ the work does not wait for the answer.
   at the end; until then it lacks the trial shift's cells, which are in `docs/screenshots/s1/`.
 - S-2, the desktop window, is merged (2026-12-25; D561): `tools/desktop/`, after `npm ci --prefix
   tools/desktop`, is played with `npm start --prefix tools/desktop` and tested with `npm run smoke:desktop`
-  (16 steps, 101 s; not in the gates). It found that a tab closed in the middle of play loses the work since
-  the last autosave: that is mended next (D562). S-3 (the photo mode) runs from the state with S-1 in; then
-  S-4 (the second order) alone, with a demo after it, and a full verify with all four in.
+  (16 steps, 101 s; not in the gates).
+- Found by S-2 and mended (2026-12-25; D562): a page closed, reloaded or left in the middle of play lost the
+  work since the last autosave. It now leaves a copy in `localStorage` as it goes, and the slot opens with
+  that. S-3 (the photo mode) runs from the state with S-1 in; then S-4 (the second order) alone, with a demo
+  after it, and a full verify with all four in.
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),

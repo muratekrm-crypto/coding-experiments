@@ -7,8 +7,10 @@
 
 import { onLocaleChange, type Locale } from '../i18n/index.ts';
 import { WebLocks } from '../platform/locks.ts';
+import { browserStore } from '../platform/settings.ts';
 import { IdbRecords } from '../platform/storage.ts';
 import { TitleScreen } from '../ui/title.ts';
+import { ClosingCopies } from './closing.ts';
 import { exportSlotFile } from './shift.ts';
 import { SLOTS, Slots, type Card } from './slots.ts';
 
@@ -45,7 +47,7 @@ export async function noWebglPage(parts: NoWebglParts): Promise<TitleScreen> {
   title.render({ cards: empty(), continueSlot: null, storage: 'ok', preparing: false });
   title.show();
   // the saves, as the title would show them; older saves are brought forward first, as at the game's start
-  const sl = new Slots(await IdbRecords.open(), WebLocks.create());
+  const sl = new Slots(await IdbRecords.open(), WebLocks.create(), new ClosingCopies(browserStore()));
   slots = sl;
   if (sl.available) {
     await sl.migrateLegacy().catch(() => false);

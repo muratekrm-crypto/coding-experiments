@@ -16,7 +16,7 @@ import type { DialogButton } from '../ui/dialog.ts';
 import { shiftTime, type CardAction, type TitleScreen, type TitleState } from '../ui/title.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import { RunLog } from './runlog.ts';
-import { envelopeOf, fromFile, toFile, type Restored, type SaveExtras } from './save.ts';
+import { envelopeOf, fromFile, toFile, type Restored, type SaveExtras, type SaveInput } from './save.ts';
 import { MAX_STAMP, SLOTS, orderOf, refusal, type Card, type Slots, type SlotWriter } from './slots.ts';
 
 export interface ShiftParts {
@@ -435,6 +435,9 @@ export class ShiftManager {
     if (!restored) void this.save();
   }
 
+  /** What a save of the open shift captures. */
+  private readonly capture = (): SaveInput => ({ sim: this.p.sim(), extras: this.p.extras(), log: this.log.toJSON() });
+
   /** Save the open shift. False when nothing is open, storage is off or the write failed. */
   async save(): Promise<boolean> {
     const w = this.writer;
@@ -442,7 +445,7 @@ export class ShiftManager {
     // (read before the save is made: one already on its way when the shift ended does not hold its end)
     const last = this.end === 'last';
     if ((__TRIAL__ || __TEST_HOOKS__) && this.end === 'kept') return true;
-    const ok = await w.save(() => ({ sim: this.p.sim(), extras: this.p.extras(), log: this.log.toJSON() }));
+    const ok = await w.save(this.capture);
     if (w.stored) {
       const now = ok ? null : (w.trouble ?? 'failed');
       const tick = this.p.sim().s.tick;
@@ -454,6 +457,19 @@ export class ShiftManager {
     }
     if ((__TRIAL__ || __TEST_HOOKS__) && ok && last) this.end = 'kept';
     return ok;
+  }
+
+  /**
+   * The page is being closed, reloaded or left. A save begun now would not be finished, so the open shift leaves a copy
+   * that is (closing.ts), stamped with this moment. Not when the page was `hidden` first: it was saved then, nothing has
+   * moved since, and the time it spent hidden is to count as time away (D125). Unless that save is still under way, or
+   * failed.
+   */
+  pageCloses(hidden: boolean): void {
+    const w = this.writer;
+    if (!w || (hidden && !w.busy && !w.trouble)) return;
+    if ((__TRIAL__ || __TEST_HOOKS__) && this.end === 'kept') return;
+    w.leaveCopy(this.capture);
   }
 
   /**
@@ -537,7 +553,7 @@ export class ShiftManager {
         return name;
       }
     }
-    const rec = await w.snapshot(() => ({ sim: this.p.sim(), extras: this.p.extras(), log: this.log.toJSON() }));
+    const rec = await w.snapshot(this.capture);
     const file = shiftFileName(this.slot, rec.tick, 'shift', 'json');
     downloadText(file, toFile(rec), 'application/json');
     return file;

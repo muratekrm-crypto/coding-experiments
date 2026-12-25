@@ -349,7 +349,8 @@ test('a closed shift opened with the clock a year ahead gets the cap and no more
     return h.saving()!.lastSavedAt;
   });
 
-  // closed, and opened again with the clock a year ahead
+  // closed (left first: the time away counts from there, D562), and opened again with the clock a year ahead
+  await page.goto('about:blank');
   await page.clock.setSystemTime(savedAt + YEAR_MS);
   await openTitle(page);
   await expect(lastPunch(page, 1)).toContainText('2026');
