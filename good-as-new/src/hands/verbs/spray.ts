@@ -46,7 +46,7 @@ export const SQUEEZED: Readonly<Record<'soapy_water' | 'cleaner', VesselSpec>> =
   },
   cleaner: {
     name: 'cleaner', hold: BOTTLES['cleaner']!, tall: 0.187, wide: 0.0265, sounds: 'steel', squeezed: true,
-    homes: { bay_front: [-0.366, -1.272, 0], bay_right: [0.64, -0.902, 0] },
+    homes: { bay_front: [-0.366, -1.272, 0] },
     mouth: [0.0088, 0.1805, 0], out: [1, 0, 0], faces: [1, 0, 0],
     inside: [[0, 0.004], [0.0255, 0.004], [0.0255, 0.15], [0, 0.151]],
     lasts: 30, speed: 2.6, thick: 0, colour: 'cream', murk: 0.3,

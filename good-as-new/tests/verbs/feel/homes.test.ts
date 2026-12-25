@@ -15,6 +15,8 @@ before(async () => { l = await lab(); });
 const [GLASS, BLADE, RIM] = [0.02, 0.006, 0.014];
 /** Metres a foot may sink into something, and be above the ground that it rests on. */
 const [SINKS, RESTS] = [0.006, 0.008];
+/** And a dish, under which a wing falls off to both sides. */
+const TILTS = 0.045;
 /** Of the thirteen places of a foot, so many have to have ground under them. */
 const ENOUGH = 7;
 
@@ -103,6 +105,9 @@ for (const { id } of STANDS) {
       const rests = above.filter((high) => high > -RESTS).length;
       const through = foot.some(([x, z]) => l.bench.tris.cast(new Vector3(x, one.at.y + 0.02, z), new Vector3(0, 1, 0), one.tall - 0.02) !== null);
       if (through) wrong.push(`something of the car goes through ${one.name}`);
+      // A wing is bent, and a dish lies on its highest places. One on the stay of the bonnet is a hand's width over
+      // everything. In front it bridges the narrow panel over the grille, and has little under it.
+      if (one.name === 'dish' && id !== 'bay_front' && above.filter((high) => high > -TILTS).length < ENOUGH) wrong.push('dish stands in the air');
       if (one.name !== 'dish' && rests < ENOUGH) wrong.push(`${one.name} rests on ${rests} of ${foot.length} places of its foot`);
     }
     assert.deepEqual(wrong, []);

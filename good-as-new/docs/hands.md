@@ -270,7 +270,7 @@ It adds its verbs by itself:
 | `feel/tea.ts` | A glass of tea on whichever side one leans in: it shows what the engine does to all it hangs in |
 
 - **No word says what a hand has found.** It is in how the finger moves, and in what one hears. `feel/ask.ts` only gives numbers that a skin could have got hold of, and none of them knows a cause.
-- **Where things stand** is in `homes` of each of them, once for every place one leans in at; without one there it stays in front. A wing has room for one bottle, at the end of the picture: the water on the left, for the leads, and the cleaner on the right, for the battery. `tests/verbs/feel/homes.test.ts` says what stands in what, or on a hem.
+- **Where things stand** is in `homes` of each of them, once for every place one leans in at; without one there it stays in front. A wing has room for one bottle at most, at the end of the picture and away from where an arm comes in: the water on the left, for the leads. On the right the stay of the bonnet takes that room. `tests/verbs/feel/homes.test.ts` says what stands in what, or on a hem.
 - **Which act tells which cause from its nearest double**: `tests/verbs/feel/acts.ts`. The tests do them without a picture, `tools/plays/feel.mjs` does them on `/bench/feel.html` (`?only=…`), `node tools/hands/splits.ts` prints the numbers. Three causes have none from the bonnet: `hanger_broken`, `boot_roller`, `tool_left`.
 - `tools/plays/shop/senses.mjs` has rod, paper and tea together in the shop.
 
