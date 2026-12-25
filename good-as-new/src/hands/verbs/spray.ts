@@ -39,7 +39,7 @@ const BURNS = 2;
 export const SQUEEZED: Readonly<Record<'soapy_water' | 'cleaner', VesselSpec>> = {
   soapy_water: {
     name: 'soapy_water', hold: BOTTLES['soapy_water']!, tall: 0.215, wide: 0.034, sounds: 'plastic', squeezed: true,
-    homes: { bay_front: [0.366, -1.13, 0] },
+    homes: { bay_front: [0.366, -1.063, 0] },
     mouth: [0.0012, 0.2145, 0], out: [0, 1, 0], faces: [1, 0, 0],
     inside: [[0, 0.004], [0.034, 0.012], [0.03, 0.078], [0.033, 0.128], [0.022, 0.168], [0, 0.172]],
     lasts: 16, speed: 1.5, thick: 0, colour: 'cream', murk: 0.6,

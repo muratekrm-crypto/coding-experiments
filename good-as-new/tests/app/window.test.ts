@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Object3D, PerspectiveCamera, Ray, Vector3 } from 'three';
+import { Box3, Object3D, PerspectiveCamera, Ray, Vector3 } from 'three';
 import { Foley } from '../../src/audio/foley.ts';
 import { AudioGraph } from '../../src/audio/graph.ts';
 import { cars as content } from '../../src/content/cars/index.ts';
@@ -181,6 +181,32 @@ test('from the engine it is one step further than the left wing, and back', () =
     step(0.1);
     browser.key('keyup', code);
     until(id, () => at() === id && player.rig.way === null, 6);
+  }
+});
+
+test('on the wings the cloth and the dish are what one means there, and no bottle under the sheet', () => {
+  opens('bonnet', true);
+  const { bench } = hands.verbs;
+  const { kit } = hands.senses;
+  for (const id of ['bay_left', 'bay_right']) {
+    player.goTo(id);
+    until(id, () => at() === id && player.rig.way === null, 8);
+    for (const lies of [bench.cloth, bench.dish]) {
+      const { min, max } = new Box3().setFromObject(lies);
+      for (const [u, v] of [[0.5, 0.5], [0.25, 0.3], [0.25, 0.7], [0.75, 0.3], [0.75, 0.7]] as const) {
+        const { eye } = player.rig;
+        const to = new Vector3(min.x + (max.x - min.x) * u, max.y - 0.01, min.z + (max.z - min.z) * v);
+        assert.equal(kit.under(new Ray(eye.clone(), to.sub(eye).normalize()))?.spec.name, undefined, `${id}, ${lies === bench.dish ? 'dish' : 'cloth'}`);
+      }
+    }
+  }
+  // In front, where nothing is over them, each can be had.
+  player.goTo('bay_front');
+  until('in front', () => at() === 'bay_front' && player.rig.way === null, 8);
+  for (const [name, piece] of kit.pieces) {
+    const { eye } = player.rig;
+    const middle = new Box3().setFromObject(piece.object).getCenter(new Vector3());
+    assert.equal(kit.under(new Ray(eye.clone(), middle.sub(eye).normalize()))?.spec.name, name);
   }
 });
 

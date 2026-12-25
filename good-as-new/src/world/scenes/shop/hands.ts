@@ -38,6 +38,8 @@ export interface KeptHands {
 
 /** As far as a bonnet is open when its sheet comes down on whatever stands under it. */
 const COVERS = 0.1;
+/** What lies on the sheet is as thick as a hand takes it to be, and a little of that is in the sheet, in m. */
+const IN_IT = 0.05;
 
 export class Hands {
   readonly verbs: Verbs;
@@ -66,6 +68,14 @@ export class Hands {
     this.parts = equip(this.verbs);
     // Whatever else they learn joins them here.
     this.senses = new Senses({ verbs: this.verbs, stage, tools: packs.tools, shelf, graph: sound });
+    // Nobody takes a bottle down on the rail through the wing over it: there dish and cloth are meant, or a bolt.
+    const { kit } = this.senses;
+    const under = kit.under.bind(kit);
+    kit.under = (ray, homes) => {
+      const piece = under(ray, homes);
+      const reach = (piece?.under(ray) ?? 0) - IN_IT;
+      return reach > 0 && this.verbs.bench.tris.cast(ray.origin, ray.direction, reach) !== null ? null : piece;
+    };
     this.#trolley = new Trolley(room, ground, stage.camera);
     this.lid = new Lid(this.verbs, this.parts, this.#trolley);
     this.#meets(null);
