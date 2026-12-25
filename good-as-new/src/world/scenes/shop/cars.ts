@@ -237,6 +237,10 @@ export class Cars {
     return this.#here.get(id) ?? null;
   }
 
+  get tow(): Tow | null {
+    return this.#traffic.tow;
+  }
+
   get bay(): Car | null {
     return this.all.find(({ spot }) => spot === 'bay') ?? null;
   }

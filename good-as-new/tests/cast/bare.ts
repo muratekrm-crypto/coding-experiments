@@ -4,6 +4,7 @@ import type { Solid } from '../../src/world/camera/floor.ts';
 import { SPOTS } from '../../src/content/story/places.ts';
 import type { PersonId } from '../../src/sim/index.ts';
 import { Person } from '../../src/world/people/act.ts';
+import { ROLLS } from '../../src/world/people/clips/actor.ts';
 import { KEKLIK, WALLS, placesOf } from '../../src/world/people/clips/places.ts';
 import { maker } from '../../src/world/people/clips/things.ts';
 import type { Seat } from '../../src/world/people/puppet-moves.ts';
@@ -12,10 +13,14 @@ import type { Materials } from '../../src/world/render/materials.ts';
 import type { Mould } from '../../src/world/render/model.ts';
 import { looksOf } from '../../src/world/scenes/cast/people.ts';
 import { PLACES } from '../../src/world/scenes/cast/reach.ts';
+import { crossed } from '../../src/world/scenes/cast/lanes.ts';
+import type { Lane } from '../../src/world/scenes/cast/lanes.ts';
 import type { Room, Wheels } from '../../src/world/scenes/cast/room.ts';
 import type { Caption } from '../../src/world/scenes/cast/speech.ts';
 import { Troupe } from '../../src/world/scenes/cast/troupe.ts';
 import type { TroupeNow } from '../../src/world/scenes/cast/troupe.ts';
+import { Way } from '../../src/world/scenes/shop/way.ts';
+import type { Pose } from '../../src/world/scenes/shop/way.ts';
 import type { Stage } from '../../tools/story/stage.ts';
 import { mouldOf } from '../puppet/people.ts';
 
@@ -47,6 +52,8 @@ async function fetched(): Promise<void> {
 }
 
 /** The car before you: where its middle is, where it rolls to, and whose it is. */
+/** Where it stands before the door, and where it is gone. */
+const [BEFORE, GONE] = [7.7, 12] as const;
 /** Metres a second, with somebody at the wheel. */
 const DRIVES = 1.6;
 
@@ -76,6 +83,7 @@ export class Bare implements Room {
   /** Called after every pose. */
   onPose: () => void = () => {};
   #car: Rolls | null = null;
+  #lanes: readonly Lane[] = [];
   #blocked = NaN;
   #shoves = false;
   #speed = 0;
@@ -128,25 +136,53 @@ export class Bare implements Room {
 
   #rolls(): void {
     const { shop: { bench: { hasCar } }, game: { state: { days } } } = this.stage;
-    if (hasCar && this.#car === null) this.#car = { z: 7.7, to: 0, who: days.callers.findLast(({ stage }) => stage === 'in')?.who ?? null };
-    if (this.#car === null) return;
+    if (hasCar && this.#car === null) {
+      this.#car = { z: BEFORE, to: 0, who: days.callers.findLast(({ stage }) => stage === 'in')?.who ?? null };
+      this.#speed = 0;
+    }
+    if (this.#car === null) {
+      const waits = days.callers.find(({ stage, how }) => stage === 'door' && how !== 'foot');
+      this.#lanes = waits === undefined ? [] : [{ car: waits.car, rolls: false, ways: [straight(BEFORE, 0)], leg: 0, at: 0 }];
+      return;
+    }
     // Nobody's car goes home without them.
     const owner = this.#car.who === null ? undefined : this.troupe.all.get(this.#car.who);
-    if (!hasCar && owner?.plays.now.rides !== false) this.#car.to = 12;
+    if (!hasCar && owner?.plays.now.rides !== false) this.#car.to = GONE;
     const left = this.#car.to - this.#car.z;
     // Whoever has it pushed waits until there is a shoulder against it.
     const pushed = [...this.troupe.all.values()].some(({ person }) => person.doing.includes('pushes'));
     // It weighs a ton: like the real one it is slow to start, after a game has been loaded, too.
     // And once it rolls it rolls, whoever is still behind it.
     if (left === 0) this.#speed = 0;
-    else if (!pushed) this.#speed = DRIVES;
+    else if (!pushed) this.#speed = Math.min(DRIVES, this.#speed + 0.8 * POSE);
     else this.#speed = this.#shoves || (this.#speed > 0 && this.#speed < DRIVES) ? Math.min(0.8, this.#speed + 0.5 * POSE) : 0;
     this.#car.z += Math.sign(left) * Math.min(Math.abs(left), this.#speed * POSE);
     this.#places = placesOf(KEKLIK, new Matrix4().makeTranslation(0, 0, this.#car.z));
-    if (!hasCar && this.#car.z >= 12) this.#car = null;
+    const { z, to } = this.#car;
+    const goes = hasCar ? to : GONE;
+    this.#lanes = z === goes ? [] : [{ car: this.#own(this.#car.who), rolls: this.#speed > 0, ways: [straight(z, goes)], leg: 0, at: 0 }];
+    if (!hasCar && z >= GONE) this.#car = null;
     const now = this.#car === null ? NaN : Math.round(this.#car.z * 2) / 2;
     if (Object.is(now, this.#blocked)) return;
     this.#blocks(now);
+  }
+
+  #own(who: PersonId | null): string | null {
+    return this.stage.game.state.days.callers.findLast((one) => one.who === who)?.car ?? null;
+  }
+
+  /** Cars that somebody else drives, and what they have before them. */
+  passes(cars: readonly Pose[], lanes: readonly Lane[]): void {
+    this.#lanes = lanes;
+    cars.forEach(({ x, z, turn }, i) => this.ways.block(`car ${i}`, carSolid(x, z, (turn * 180) / Math.PI)));
+  }
+
+  crossed(who: PersonId, place: Vector3, soon?: number): boolean {
+    return crossed(this.#lanes, place, this.#own(who), soon);
+  }
+
+  rolls(who: PersonId, place: Vector3, soon: number): boolean {
+    return crossed(this.#lanes.filter(({ rolls }) => rolls), place, this.#own(who), soon);
   }
 
   /** A car stands in the bay, whatever the game says. */
@@ -185,6 +221,12 @@ export class Bare implements Room {
 
   where(name: string): Vector3 | null {
     if (name === 'your hands') return this.you.clone().addScaledVector(this.ahead, 0.5).setY(1);
+    if (name === ROLLS) {
+      const lane = this.#lanes.find(({ rolls }) => rolls) ?? this.#lanes[0];
+      if (lane === undefined) return null;
+      const { x, z } = lane.ways[lane.leg]!.at(lane.at);
+      return new Vector3(x, 0.9, z);
+    }
     const face = this.troupe.face(name);
     if (face !== null) return face;
     if (this.#car !== null || !name.startsWith('car.')) {
@@ -226,3 +268,6 @@ export class Bare implements Room {
     if (what === 'door') this.ways.block('door', much > 0.5 && this.#car !== null ? doorSolid(0, this.#car.z, 0) : null);
   }
 }
+
+/** Along the middle of the bay, in with its nose first or out the other way. */
+const straight = (from: number, to: number): Way => new Way({ x: 0, z: from, turn: 0 }, from > to ? 1 : -1, [[Math.abs(from - to), 0, 0]]);

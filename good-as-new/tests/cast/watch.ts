@@ -5,6 +5,7 @@
 import { Vector3 } from 'three';
 import { ACTS } from '../../src/content/story/acts.ts';
 import type { PersonId } from '../../src/sim/index.ts';
+import { under } from '../../src/world/scenes/cast/lanes.ts';
 import type { Side } from '../../src/world/people/puppet-rig.ts';
 import { SIDES } from '../../src/world/people/puppet-rig.ts';
 import type { Stage } from '../../tools/story/stage.ts';
@@ -27,6 +28,8 @@ const DOORS = 20.3;
 const BRUSH = 0.6;
 const WAY = 9;
 const SPEECHLESS = 20;
+/** Half a car, and half of somebody seen from the side. */
+const CAR = [0.8 + 0.2, 2.03 + 0.15] as const;
 
 export interface Wrong {
   /** Seconds of play. */
@@ -114,6 +117,11 @@ export class Watch {
         if (moves.seated < 0.05 && !rides && ball.y < -SINKS) this.#says(who, `sinks, ${doing}`, -ball.y);
       }
       if (moves.sits || rides) continue;
+      const car = bare.car(who);
+      if (car?.rolls === true && !person.doing.some((clip) => clip === 'pushes' || clip === 'gets_in' || clip === 'gets_out')) {
+        const { x, z } = p.setFromMatrixPosition(car.at);
+        if (under({ x, z, turn: 0 }, moves.root, ...CAR)) this.#says(who, `is driven over, ${doing}`, CAR[0] - Math.abs(moves.root.x - x));
+      }
       const inside = bare.ways.fits(moves.root.x, moves.root.z, SLIM);
       // Whoever leans on something, or is half in a car, touches it.
       const touches = person.doing.some((clip) => TOUCHES.has(clip));

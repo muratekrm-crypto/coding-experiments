@@ -2,6 +2,7 @@
 import { Matrix4, Object3D, Quaternion, Vector3 } from 'three';
 import { SPOTS } from '../../../content/story/places.ts';
 import type { CarId, PersonId } from '../../../sim/index.ts';
+import { ROLLS } from '../../people/clips/actor.ts';
 import { KEKLIK, WALLS, placesOf } from '../../people/clips/places.ts';
 import { ahead, yawOf } from '../../people/puppet-moves.ts';
 import type { Seat } from '../../people/puppet-moves.ts';
@@ -13,6 +14,8 @@ import type { Car } from '../shop/cars.ts';
 import { poseAt } from '../shop/way.ts';
 import { PLACES } from './reach.ts';
 import type { Room, Wheels } from './room.ts';
+import { Lanes, crossed } from './lanes.ts';
+import type { Lane } from './lanes.ts';
 
 /** The nodes on which one sits, and how high the wood is. */
 const SEATS: Readonly<Record<string, string>> = { stool: 'sit:sabri', chair: 'sit:guest', tyres: 'sit:tyres', desk: 'sit:desk' };
@@ -37,6 +40,8 @@ export class LiveRoom implements Room {
   told: (who: PersonId, what: string, much: number) => void = () => {};
   readonly #shop: Shop;
   readonly #seats = new Map<string, Seat>();
+  readonly #ways = new Lanes();
+  #lanes: readonly Lane[] = [];
   /** One is on its way into the bay. */
   #comes = false;
   /** Where every car stood when ways were last asked about it. */
@@ -81,6 +86,7 @@ export class LiveRoom implements Room {
       this.ways.block(`car ${car.id}`, carSolid(x, z, turn * DEG));
       this.ways.block(`door ${car.id}`, open ? doorSolid(x, z, turn * DEG) : null);
     }
+    this.#lanes = this.#ways.of(cars.all.map(({ rolls }) => rolls), cars.tow, new Set(this.#shop.day.kept.leaving.map(({ car }) => car)));
     // A car that comes in stops for you, and for nobody else. So nobody sets out through the bay any more.
     const comes = cars.all.some(({ rolls }) => rolls.going?.to === 'bay');
     if (comes !== this.#comes) {
@@ -120,6 +126,7 @@ export class LiveRoom implements Room {
     return {
       ways: this.ways, you: this.you, ahead: this.ahead,
       for: (other) => this.for(other), car: (other) => this.car(other), sees: (place) => this.sees(place),
+      crossed: (other, place, soon) => this.crossed(other, place, soon), rolls: (other, place, soon) => this.rolls(other, place, soon),
       tell: (other, what, much, at) => this.tell(other, what, much, at),
       where: (name) => (name.startsWith('car.') ? places()?.where(name) ?? null : this.where(name)),
       seat: (name) => (name.startsWith('car.') ? places()?.seat(name) ?? null : this.seat(name)),
@@ -128,6 +135,11 @@ export class LiveRoom implements Room {
 
   where(name: string): Vector3 | null {
     if (name === 'your hands') return this.you.clone().addScaledVector(this.ahead, 0.5).add(new Vector3(0, -0.55, 0));
+    if (name === ROLLS) {
+      const car = (this.#lanes.find(({ rolls }) => rolls) ?? this.#lanes[0])?.car;
+      const pose = car == null ? undefined : this.#shop.cars.get(car)?.pose;
+      return pose === undefined ? null : new Vector3(pose.x, 0.9, pose.z);
+    }
     const face = this.faces(name);
     if (face !== null) return face;
     if (name.startsWith('car.')) {
@@ -140,6 +152,14 @@ export class LiveRoom implements Room {
 
   seat(name: string): Seat | null {
     return this.#seats.get(name) ?? null;
+  }
+
+  crossed(who: PersonId, place: Vector3, soon?: number): boolean {
+    return crossed(this.#lanes, place, this.of(who)?.id ?? null, soon);
+  }
+
+  rolls(who: PersonId, place: Vector3, soon: number): boolean {
+    return crossed(this.#lanes.filter(({ rolls }) => rolls), place, this.of(who)?.id ?? null, soon);
   }
 
   sees({ x, z }: Vector3): boolean {

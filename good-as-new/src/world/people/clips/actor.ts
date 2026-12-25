@@ -109,6 +109,9 @@ export interface Paths {
   stood(): Vector3 | null;
 }
 
+/** The name of whatever is driving just now: a car. */
+export const ROLLS = 'what rolls';
+
 export interface Around {
   /** The eyes of whoever plays. */
   you(): Vector3;

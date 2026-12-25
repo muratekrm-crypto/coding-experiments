@@ -31,6 +31,10 @@ export interface Room {
   seat(name: string): Seat | null;
   /** Theirs if it is here, or else the one in the bay. */
   car(who: PersonId): Wheels | null;
+  /** Whether a car drives over that place on its next so many metres, or is about to. Whose own it is knows when it will. */
+  crossed(who: PersonId, place: Vector3, soon?: number): boolean;
+  /** Whether one that is driving does. */
+  rolls(who: PersonId, place: Vector3, soon: number): boolean;
   /** Whether you could see somebody who stands there. */
   sees(place: Vector3): boolean;
   /** Somebody has done something to the world: opened a door, knocked on tin. */
