@@ -130,6 +130,9 @@ export const rain: readonly Scene[] = [
   },
 ];
 
+/** Whoever has something to say to you when you come back. Sabri Usta lets them. */
+const talker: Cond = { any: [{ here: 'hayri' }, { here: 'fikret' }, { here: 'bride' }] };
+
 /** Somebody comes back to their game. Nobody says the last thing again: they say what one says. */
 export const back: readonly Scene[] = [
   {
@@ -142,7 +145,7 @@ export const back: readonly Scene[] = [
   },
   {
     id: 'you are back: sabri', about: 'from wherever you have been', rank: 'visit', cast: ['sabri'], needs: ['sabri'], again: 60, on: { on: 'you.wakes' }, if: { is: 'open' },
-    steps: [{ name: 'looks up', does: [{ who: 'sabri', does: 'sabri.looks up', looks: 'you' }, { who: 'sabri', does: 'sabri.looks up', looks: 'you', says: ['sabri.back.1', 'sabri.back.2', 'sabri.back.3'], if: { not: { any: [{ here: 'hayri' }, { here: 'fikret' }, { here: 'bride' }] } } }] }],
+    steps: [{ name: 'looks up', does: [{ who: 'sabri', does: 'sabri.looks up', looks: 'you', if: talker }, { who: 'sabri', does: 'sabri.looks up', looks: 'you', says: ['sabri.back.1', 'sabri.back.2', 'sabri.back.3'], if: { not: talker } }] }],
   },
   {
     id: 'you are back: bride', about: 'from wherever you have been, and it is later', rank: 'start', cast: ['bride'], needs: ['bride'], again: 60, on: { on: 'you.wakes' }, if: { is: 'near' },

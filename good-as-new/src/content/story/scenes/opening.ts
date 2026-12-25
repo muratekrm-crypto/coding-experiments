@@ -11,9 +11,9 @@ const firstVisit: Cond = { all: [{ is: 'number', of: 1 }, { is: 'owner', of: 'ha
 /** Whoever has their hands in there already, or somebody's hand in theirs, needs nobody to point at the key. */
 const knows: readonly Cond[] = [{ on: 'engine.started' }, { on: 'bolt.turned' }, { on: 'bolt.cracked' }, { is: 'stage', of: ['haggle', 'work'] }];
 
-/** What somebody has in front of them first on a car that has something, by the size of the spanner: ten, and seventeen. */
+/** What wants a ten, and what wants a seventeen. Not what holds the belt: there the thirteen has its moment, and nothing comes before it. */
 const SMALL = ['clamp_pos_nut', 'clamp_neg_nut', 'coil_nut_1', 'coil_nut_2', 'cover_nut_1', 'cover_nut_2', 'cover_nut_3', 'cover_nut_4', 'shield_screw_1', 'shield_screw_2', 'shield_screw_3'];
-const THICK = ['alt_pivot', 'starter_bolt_1', 'starter_bolt_2', 'starter_bolt_3', 'mount_l_bolt_1', 'mount_l_bolt_2', 'mount_r_bolt_1', 'mount_r_bolt_2'];
+const THICK = ['starter_bolt_1', 'starter_bolt_2', 'starter_bolt_3', 'mount_l_bolt_1', 'mount_l_bolt_2', 'mount_r_bolt_1', 'mount_r_bolt_2'];
 
 export const opening: readonly Scene[] = [
   {
