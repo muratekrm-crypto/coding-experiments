@@ -287,7 +287,10 @@ export function hands(play) {
   const givesBack = async (name, id, words, pictures = []) => {
     const before = (await state()).money;
     await slaps();
-    await until('both have listened', lies('says'), 9);
+    // Whoever was at the other end of the shop comes over first, and may take as long as the rules let them.
+    let comes = 0;
+    await until('both have listened', (now) => (comes += 0.1, lies('says')(now)), 21);
+    console.log(`${name} has listened after ${comes.toFixed(0)} s`);
     await step(1);
     if (pictures[0] !== undefined) await play.shot(pictures[0]);
     await picks(words);
