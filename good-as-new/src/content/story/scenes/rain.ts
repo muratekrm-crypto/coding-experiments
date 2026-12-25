@@ -94,7 +94,10 @@ export const rain: readonly Scene[] = [
     steps: [
       { name: 'comes over', does: [{ who: 'comer', does: 'any.crosses', at: 'gate', looks: 'you' }, { who: 'sabri', does: 'sabri.stands up for it', at: 'stool', looks: 'comer' }], until: { any: [{ on: 'said', is: { line: ['thanks.says', 'thanks.through'] } }, { after: 25 }] } },
       // The same sentence, whoever you were. Nobody helps you with it.
-      { name: 'waits', quiet: true, does: [{ who: 'comer', does: 'any.waits for you', looks: 'you' }], until: { any: [{ on: 'echo.answered' }, { on: 'job.owned' }, { after: 14 }] } },
+      { name: 'waits', quiet: true, does: [{ who: 'comer', does: 'any.waits for you', looks: 'you' }], until: { any: [{ on: 'echo.answered' }, { on: 'job.owned' }, { after: 14 }] }, then: [{ if: { any: [{ on: 'job.owned' }, { on: 'echo.answered', is: { how: 'own' } }] }, go: 'hears it' }, { go: 'goes on' }] },
+      // You have said that it was you. Nobody walks off in the middle of that.
+      { name: 'hears it', until: { any: [{ on: 'said', is: { line: 'own.hears' } }, { after: 10 }] } },
+      { name: 'stands there', quiet: true, does: [{ who: 'comer', does: 'any.quiet', looks: 'you' }], until: { any: [{ on: 'you.leaves' }, { after: 4 }] } },
       { name: 'goes on', does: [{ who: 'comer', does: 'any.goes on', at: 'street' }] },
     ],
   },

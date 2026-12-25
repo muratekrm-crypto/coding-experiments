@@ -46,8 +46,8 @@ function evenings(stage: Stage): ActId[][] {
 
 /** Two days each, watched from the corner. A game is a big thing to keep: only what is asked about stays. */
 const SEEDS = Number(process.env['GAN_SEEDS'] ?? 2);
-/** In game 26 he was over at Vahit's when the last car left, and there was no evening. */
-const seeds = new Set([...Array.from({ length: SEEDS }, (_, i) => i + 1), 26]);
+/** In game 26 he was over at Vahit's when the last car left, and there was no evening. In game 43 somebody walked off in the middle of a confession. */
+const seeds = new Set([...Array.from({ length: SEEDS }, (_, i) => i + 1), 26, 43]);
 const lives = Object.entries(TEMPERS as Record<string, Temper>).flatMap(([name, temper]) => [...seeds].map((seed) => {
   const watch = new Watch();
   const { stage, text, ended } = plays(temper, seed, undefined, watch.on(new Stage(seed)));
