@@ -41,7 +41,7 @@ function deeds({ jobs, clock: { day } }: SeenState): Deed[] {
   const all = jobs.filter(({ said, gone, opened }) => said?.day === day || gone?.day === day || opened.day === day).flatMap((job): Deed[] => {
     const taped = Object.keys(job.patched).length > 0;
     return [
-      ...(job.said === null ? [] : [job.said.say, ...(taped && job.said.say === 'new' ? ['new over tape' as const] : [])]),
+      ...(job.unfound === true ? ['unfound' as const] : job.said === null ? [] : [job.said.say, ...(taped && job.said.say === 'new' ? ['new over tape' as const] : [])]),
       ...(taped ? ['tape' as const] : []),
       ...(job.claim !== null && job.paid > DEAR * job.claim.fair ? ['dear' as const] : []),
       ...((job.told ?? []).length > 0 || job.sorry ? ['own' as const] : []),
@@ -87,6 +87,7 @@ export function factsOf(state: SeenState, story: Story, signals: Signals | null,
     stage: visit?.stage ?? 'none',
     owner: visit?.who ?? '',
     near: visit !== null && visit.near.includes(visit.who),
+    stays: visit !== null && days?.callers.find(({ job }) => job === visit.id)?.stays === true,
     get towed() { return dead(story, true); },
     get pushed() { return dead(story, false); },
     back: visit !== null && visit.back !== null,

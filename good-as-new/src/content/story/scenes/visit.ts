@@ -81,10 +81,22 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'waves', does: [{ who: 'cengiz', does: 'cengiz.waves', at: 'across', looks: 'you' }] }],
   },
 
+  {
+    id: 'the key stays', about: 'the car sleeps here, and they go home without it', rank: 'visit', cast: ['comer'], needs: ['comer'], again: 0, on: { on: 'day.overnight', is: { stays: true } }, keeps: 20,
+    steps: [
+      { name: 'says so', until: { any: [{ on: 'said', is: { line: 'claim.overnight' } }, { after: 6 }] } },
+      { name: 'goes', does: [{ who: 'comer', does: 'any.leaves key', at: 'gate', looks: 'car' }] },
+    ],
+  },
+
   // ---- Walks --------------------------------------------------------------------------------------
   {
     id: 'goes for a walk', about: 'you have sent them for one', rank: 'visit', cast: ['comer'], needs: ['comer'], again: 0, on: { on: 'went' },
-    steps: [{ name: 'goes', does: [{ who: 'comer', does: 'any.walks off', at: 'away', looks: 'street' }] }],
+    steps: [
+      // "I'll walk", and then they walk.
+      { name: 'says so', until: { any: [{ not: { lately: 'line.said', within: 8, where: { line: 'claim.waits' } } }, { on: 'said', is: { line: 'claim.waits' } }, { after: 6 }] } },
+      { name: 'goes', does: [{ who: 'comer', does: 'any.walks off', at: 'away', looks: 'street' }] },
+    ],
   },
   {
     id: 'is back', about: 'from the walk', rank: 'visit', cast: ['comer'], again: 0, on: { on: 'back' },
@@ -334,6 +346,8 @@ export const visit: readonly Scene[] = [
         { who: 'sabri', does: 'sabri.goodbye anyway', at: 'his wing', looks: 'car', if: dead('owner') },
         { who: 'owner', does: 'any.gets in', at: 'seat', looks: 'you' },
         { who: 'hayri', does: 'hayri.gets in', at: 'seat', looks: 'you', says: ['hayri.leaves.4', 'hayri.leaves.1', 'hayri.leaves.2'], if: { all: [{ role: 'owner', of: 'hayri' }, { is: 'back', of: false }, { not: dead('owner') }] } },
+        // It runs as it has run all the time, and he needn't come by to say so.
+        { who: 'hayri', does: 'hayri.gets in', at: 'seat', looks: 'you', says: ['hayri.leaves.1', 'hayri.leaves.2'], if: { all: [{ role: 'owner', of: 'hayri' }, { is: 'today', of: 'unfound' }, { not: dead('owner') }] } },
         { who: 'fikret', does: 'fikret.gets in', at: 'seat', looks: 'you', says: ['fikret.leaves.4', 'fikret.leaves.1', 'fikret.leaves.3', 'fikret.leaves.5'], if: { all: [{ role: 'owner', of: 'fikret' }, { is: 'back', of: false }, { not: dead('owner') }] } },
         { who: 'owner', does: 'any.tries it', at: 'seat', looks: 'hands', if: dead('owner') },
         { who: 'street', does: 'tow.comes for it', if: hooked('owner') },
@@ -352,6 +366,11 @@ export const visit: readonly Scene[] = [
       ] },
       { name: 'chalk', does: [{ who: 'sabri', does: 'sabri.plate', at: 'post', with: 'chalk' }, { who: 'shop', does: 'shop.seeds', if: { lately: 'said', within: 60, where: { line: 'fikret.leaves.3' } } }] },
     ],
+  },
+  {
+    id: 'fetches it', about: 'you have given it up, and they have walked home already', rank: 'visit', cast: ['comer'], again: 0, on: { on: 'job.left' }, keeps: 20,
+    if: { all: [{ played: 'the key stays' }, { not: { here: 'comer' } }] },
+    steps: [{ name: 'comes', does: [{ who: 'comer', does: 'any.comes back', at: 'gate', looks: 'car' }] }],
   },
   {
     id: 'without a word', about: 'they have had enough of you', rank: 'visit', cast: ['comer', 'sabri', 'shop'], needs: ['comer'], again: 0, on: { on: 'job.left' }, keeps: 40,

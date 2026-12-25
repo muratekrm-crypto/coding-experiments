@@ -11,7 +11,7 @@ import { ACTS } from '../content/story/acts.ts';
 import { SPOTS } from '../content/story/places.ts';
 import { WHEN } from '../content/story/when.ts';
 import type { Cond, Doing as Asked, Facts, Habit, Meanwhile, Order, Says, Scene, Script, Step, StoryEvent, Talk } from '../content/story/types.ts';
-import { aboutOf, arrange, nextScene, noticed, scene as sceneWords, SCENES } from '../content/words/index.ts';
+import { aboutOf, arrange, fits, nextScene, noticed, scene as sceneWords, SCENES } from '../content/words/index.ts';
 import type { About, Noticed, Told, Weather } from '../content/words/index.ts';
 import { skyOf } from '../sim/index.ts';
 import type { Game, GameEvent, LineId, PersonId, Said, Signals } from '../sim/index.ts';
@@ -82,6 +82,8 @@ const CHOICE = 4;
 const LOOKS = 4;
 /** Steps one scene may take at once. More than that is a circle. */
 const HASTE = 12;
+/** From then on it cools down. */
+const DUSK = 17 * 60;
 /** So often a day one can see somebody do the same thing. The third time it is a cuckoo clock. */
 const TWICE = 2;
 /** With so many things of their own nobody begins who began like that on the last day. */
@@ -225,8 +227,22 @@ export class Director {
     return look === 'fog' ? 'grey' : look;
   }
 
+  /** Undefined: it is an ordinary day under such a sky. */
+  get #degrees(): number | undefined {
+    const { content: { plan }, state: { clock } } = this.#game;
+    if (plan === undefined) return undefined;
+    const { day, night } = skyOf(plan, clock.day);
+    return clock.minute < DUSK ? day : (day + night) / 2;
+  }
+
   #about(said: Pick<Said, 'who' | 'job'>): About {
-    return aboutOf(this.#game.state, said, this.#game.content.people ?? {}, this.#weather);
+    const degrees = this.#degrees;
+    return aboutOf(this.#game.state, said, this.#game.content.people ?? {}, this.#weather, undefined, degrees === undefined ? {} : { degrees });
+  }
+
+  /** Whether everything is there that a row of the stock takes for granted. Most take nothing. */
+  #fits(row: SceneId, who: PersonId): boolean {
+    return Object.keys(SCENES[row].if).length === 0 || fits(row, this.#about({ who, job: this.story.you.job }));
   }
 
   #now(cast: Cast, time = 0, heard: readonly string[] = []): Now {
@@ -382,13 +398,19 @@ export class Director {
     story.comes = story.comes.filter((who) => !(who in story.bodies)
       && story.lately.some(({ type, at, of }) => (type === 'day.arrives' || type === 'echo.thanks') && (of['who'] === who || of['by'] === who) && story.now - at < LINGERS));
     for (const { who, as } of should) {
-      if (who in story.bodies || story.gone.includes(who) || story.comes.includes(who) || this.#waitedFor(who)) continue;
+      // They have gone home and left you the key, and now you have called them.
+      const called = as === 'owner' && days?.callers.some((one) => one.who === who && one.stays === true) === true;
+      if (who in story.bodies || (story.gone.includes(who) && !called) || story.comes.includes(who) || this.#waitedFor(who)) continue;
       const at: SpotId = as === 'sabri' ? 'stool' : as === 'owner' ? 'roof' : as === 'stool' ? 'chair' : 'door';
       story.bodies[who] = this.#body(who, at);
+      if (!called) continue;
+      story.gone = story.gone.filter((one) => one !== who);
+      this.#does(who, { does: this.#can(actOf(who, 'comes back'), who) ?? 'any.comes', at, with: null, looks: 'you' }, 'scene');
     }
-    for (const { who, stage, job } of days?.callers ?? []) {
+    for (const { who, stage, job, stays } of days?.callers ?? []) {
       const visit = jobs.find(({ id }) => id === job);
-      if (stage !== 'in' || visit === undefined || visit.stage === 'done' || !(who in story.bodies)) continue;
+      // Whoever has left you the key for the night isn't out for a walk.
+      if (stage !== 'in' || stays === true || visit === undefined || visit.stage === 'done' || !(who in story.bodies)) continue;
       const near = visit.near.includes(who);
       const out = story.out.includes(who);
       if (near === out) {
@@ -487,6 +509,7 @@ export class Director {
     const { sees, row, pose } = ACTS[does];
     const when = WHEN[does];
     if (when !== undefined && !holds(when, this.#now(cast))) return null;
+    if (row !== undefined && !this.#fits(row, who)) return null;
     return pose === true || (this.story.often[does] ?? 0) < Math.min(TWICE, row === undefined ? sees.length : 1) ? does : null;
   }
 
@@ -497,6 +520,8 @@ export class Director {
     for (const doing of all) {
       const who = whoIs(doing.who, run);
       if (who === null || (doing.if !== undefined && !holds(doing.if, now))) continue;
+      // What takes something for granted that isn't so leaves it to the row above.
+      if (typeof doing.says === 'string' && each.has(who) && !this.#fits(doing.says, who)) continue;
       if (doing.says !== undefined || !each.has(who) || this.#can(own(doing.does, who), who, run) !== null) each.set(who, doing);
     }
     for (const [who, doing] of each) this.#performs(run, who, doing, aside);
@@ -539,7 +564,7 @@ export class Director {
   #line(who: PersonId, says: Says | undefined): SceneId | null {
     if (says === undefined) return null;
     if (typeof says !== 'string') return nextScene(says, this.#about({ who, job: this.story.you.job }), this.#told);
-    return this.#told[`${says}~scene`] === undefined || SCENES[says].tags.includes('runner') ? says : null;
+    return this.#fits(says, who) && (this.#told[`${says}~scene`] === undefined || SCENES[says].tags.includes('runner')) ? says : null;
   }
 
   // ---- Scenes ---------------------------------------------------------------------------------------

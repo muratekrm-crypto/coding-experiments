@@ -275,7 +275,7 @@ export class Stage {
   /** Whether somebody means it who pulls the shutter down with people in the shop. */
   meansIt(): string | null {
     const { week, bench } = this.shop;
-    const names = [...week!.waiting, ...week!.inHand].map(({ who }) => bench.person(who));
+    const names = [...week!.waiting, ...week!.inHand.filter(({ stays }) => stays !== true)].map(({ who }) => bench.person(who));
     const early = !this.game.state.days.quiet && names.length === 0;
     if (this.#asked || (names.length === 0 && !early)) return null;
     this.#asked = true;

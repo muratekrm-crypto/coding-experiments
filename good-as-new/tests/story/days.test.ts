@@ -8,7 +8,7 @@ import type { Plan } from '../../src/sim/day/types.ts';
 import { plays, TEMPERS } from '../../tools/story/players.ts';
 import type { Temper } from '../../tools/story/players.ts';
 import { Stage } from '../../tools/story/stage.ts';
-import { day, OPENS } from './cars.ts';
+import { day, OPENS, tomorrow } from './cars.ts';
 import { unasked } from './mentions.ts';
 import { Watch } from './watch.ts';
 
@@ -115,6 +115,35 @@ describe('a car that won\'t go', () => {
   });
 });
 
+describe('a car that stays', () => {
+  const left = (): Stage => {
+    const stage = new Stage(3, undefined, tomorrow(day({})));
+    new Watch().on(stage);
+    stage.begin();
+    for (const line of [...OPENS, 'take off the belt; can it stay here overnight?', 'wait']) stage.do(line);
+    return stage;
+  };
+
+  it('is left here with its key, and its owner goes home, once', () => {
+    const stage = left();
+    const his = acts(stage, 'hayri').map(({ does }) => does);
+    assert.equal(his.at(-1), 'hayri.leaves key');
+    assert.ok(!his.includes('hayri.walks off'), 'he goes for a walk as well');
+    assert.ok(stage.director.people.every(({ who }) => who !== 'hayri'));
+    assert.match(stage.do('pull the chain'), /It is early/);
+  });
+
+  it('is fetched by whoever it belongs to, whatever you say about it', () => {
+    for (const [line, goes] of [['start it together: no charge', /drives (off|home)$/], ['send them home', /drives (off|home)$/]] as const) {
+      const stage = left();
+      for (const one of ['fit a new belt; tighten the belt until it gives a finger', line, 'wait']) stage.do(one);
+      const his = acts(stage, 'hayri').map(({ does }) => does).filter((does) => ACTS[does].leaves === true || ACTS[does].comes === true).slice(-3);
+      assert.deepEqual(his.slice(0, 2), ['hayri.leaves key', 'hayri.comes back'], line);
+      assert.match(his[2] ?? '', goes, line);
+    }
+  });
+});
+
 describe('you', () => {
   const morning = (): Stage => {
     const stage = new Stage(5);
@@ -147,6 +176,18 @@ describe('you', () => {
     assert.ok(his.indexOf('sabri.calls you in') >= 0 && his.indexOf('sabri.calls you in') < his.indexOf('sabri.gives rod'), his.slice(-8).join(', '));
     assert.ok(!his.includes('sabri.gives chain'));
     assert.deepEqual([...watch.wrong], []);
+  });
+
+  it('may say that you haven\'t found it, and nobody thanks you for how it runs', () => {
+    const stage = new Stage(3, undefined, day({}));
+    stage.begin();
+    for (const line of [...OPENS, 'start the engine; listen']) stage.do(line);
+    const walks = stage.do("I couldn't find it");
+    assert.ok(walks.indexOf('Hayri Bey: "') < walks.indexOf('tea house'), `he goes before he has said so:\n${walks}`);
+    const text = stage.do("I couldn't find it");
+    assert.match(text, /I couldn't find it\. No charge\./);
+    assert.match(text, /drives off/);
+    assert.doesNotMatch(text, /tell you how it runs|You took nothing/);
   });
 
   it('can knock in the dark, and are heard out there', () => {

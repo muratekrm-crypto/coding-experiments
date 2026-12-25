@@ -68,7 +68,7 @@ type Shape<E> = { readonly [K in Exclude<keyof E, 'type'>]?: Wanted<E[K]> };
 export type On = { [T in EventName]: { readonly on: T; readonly is?: Shape<Extract<StoryEvent, { type: T }>> } }[EventName];
 
 /** One of the four things you can say, over tape or not; more than the street takes; and what you do afterwards. */
-export type Deed = Sentence | 'tape' | 'new over tape' | 'dear' | 'own' | 'denied' | 'settled' | 'left';
+export type Deed = Sentence | 'tape' | 'new over tape' | 'dear' | 'own' | 'denied' | 'settled' | 'left' | 'unfound';
 
 /** `wait`: not long enough to say. `eased`: it did something, somebody saw to it, and now it doesn't any more. */
 export type Heard = 'none' | 'wait' | 'quiet' | 'chirps' | 'squeals' | 'whines' | 'limps' | 'eased';
@@ -99,6 +99,8 @@ export interface Facts {
   owner: PersonId | '';
   /** Can see your hands. */
   near: boolean;
+  /** Their car stays here tonight, and they have gone home without it. */
+  stays: boolean;
   /** Whose car won't go by itself: it came that way and nobody has got it to run, or the last turn of the key brought nothing. */
   towed: readonly PersonId[];
   pushed: readonly PersonId[];

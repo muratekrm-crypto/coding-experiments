@@ -50,7 +50,7 @@ export const rain: readonly Scene[] = [
       { name: 'the light', quiet: true, does: [{ who: 'street', does: 'tow.light, dry' }, { who: 'street', does: 'tow.light', if: raining }, { who: 'sabri', does: 'sabri.room', at: 'stool', with: 'glass' }] },
       { name: 'it stops', quiet: true, does: [{ who: 'street', does: 'tow.stops, dry' }, { who: 'street', does: 'tow.stops', if: raining }] },
       // The longest silence in the game. It is over when they get down, and not before.
-      { name: 'the cab', quiet: true, does: [{ who: 'comer', does: 'any.towed in', at: 'truck', looks: 'you' }] },
+      { name: 'the cab', quiet: true, does: [{ who: 'comer', does: 'any.towed in', at: 'truck', looks: 'you' }, { who: 'fikret', does: 'fikret.towed in, dry', at: 'truck', looks: 'you', if: { all: [{ role: 'comer', of: 'fikret' }, { not: raining }] } }] },
       { name: 'set down', quiet: true, does: [{ who: 'street', does: 'tow.sets down, dry' }, { who: 'street', does: 'tow.sets down', if: raining },
         { who: 'comer', does: 'any.stays in the gate', at: 'gate', looks: 'you' }, { who: 'comer', does: 'any.stays outside', at: 'gate', looks: 'you', if: raining }] },
       { name: 'in here', does: [

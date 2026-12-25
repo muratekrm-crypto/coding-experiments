@@ -7,7 +7,7 @@ import type { ActId } from '../acts.ts';
 import type { Cond, Doing, Scene, Step } from '../types.ts';
 
 /** The last car has gone, or it is so late that whoever still sits there goes home on foot. */
-const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, { is: 'hour', of: { min: 19 } }] }] };
+const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, { all: [{ is: 'stays' }, { is: 'hour', of: { min: 17 } }, { not: { is: 'waiting' } }] }, { is: 'hour', of: { min: 19 } }] }] };
 const wet: Cond = { is: 'weather', of: 'rain' };
 /** The same farewell two evenings running is a habit, and then it is nothing any more. */
 const lately = (played: ActId): Cond => ({ played, day: 'before' });
@@ -79,7 +79,8 @@ export const evening: readonly Scene[] = [
       // Nobody stays behind in the dark. Whoever is still here goes first.
       { name: 'out', does: [{ who: 'owner', does: 'any.leaves', at: 'gate', if: { here: 'owner' } }, { who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket', if: { here: 'sabri' } }] },
       { name: 'down', order: 'close', quiet: true, does: [{ who: 'shop', does: 'shop.shutter down' }] },
-      { name: 'last light', quiet: true, does: [{ who: 'shop', does: 'shop.last light' }] },
+      // Whoever has it up again at once sees no last light.
+      { name: 'last light', quiet: true, does: [{ who: 'shop', does: 'shop.last light', if: { not: { is: 'open' } } }] },
     ],
   },
   {
