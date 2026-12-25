@@ -68,8 +68,10 @@ export const LOOKED = 2;
 export interface Sight extends Spot3 {
   heading: number;
   pitch: number;
-  /** Degrees from top to bottom of the picture. */
+  /** Degrees from top to bottom of the picture, as it is seen in this window. */
   field: number;
+  /** Width of the window by its height. */
+  aspect: number;
 }
 
 /** Something held before the eyes. As long as it is up, it decides how one sees and what one points at. */

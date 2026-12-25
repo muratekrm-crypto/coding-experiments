@@ -14,6 +14,7 @@ import { ScrollArea } from '../parts/scroll';
 import { Slider } from '../parts/slider';
 import { Tabs } from '../parts/tabs';
 import { after } from '../timers';
+import { canFill, useFullScreen } from './fullscreen';
 import { Keys } from './keys';
 import './settings.css';
 import { PARTS, type Part } from './settings.parts';
@@ -235,7 +236,7 @@ function Picture({ settings, trial }: PartProps) {
         <Choice label={picture.quality.name} now={quality} onChoose={setQuality} options={optionsOf(picture.quality.by)} />
       </Setting>
       <Switch settings={settings} name="headMovement" says={picture.headMovement} unless={isCalm && picture.headMovement.unless} />
-      {document.fullscreenEnabled && <FullScreen />}
+      {canFill() && <FullScreen />}
     </>
   );
 }
@@ -255,19 +256,12 @@ function useLevel(trial: Trial): Trial['level'] {
   return level;
 }
 
-/** Not kept: no page may begin with it. */
 function FullScreen() {
-  const [on, setOn] = useState(document.fullscreenElement !== null);
-  useEffect(() => {
-    const changed = () => setOn(document.fullscreenElement !== null);
-    document.addEventListener('fullscreenchange', changed);
-    return () => document.removeEventListener('fullscreenchange', changed);
-  }, []);
+  const [on, fill] = useFullScreen();
   const { name, about } = words.picture.fullScreen;
-  const change = (wanted: boolean) => (wanted ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => undefined);
   return (
     <Setting name={name} about={about}>
-      <Toggle label={name} on={on} onChange={(wanted) => void change(wanted)} />
+      <Toggle label={name} on={on} onChange={fill} />
     </Setting>
   );
 }

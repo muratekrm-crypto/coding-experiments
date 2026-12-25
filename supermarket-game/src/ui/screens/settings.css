@@ -22,7 +22,7 @@
   container-type: size;
   display: flex;
   flex-direction: column;
-  width: min(40rem, 60vw);
+  width: min(40rem, 60cqw);
   padding: var(--s6) var(--s8) var(--s3) var(--s8);
   animation: settings-in var(--t-tear) var(--ease-paper) backwards;
 }
@@ -96,6 +96,40 @@
   }
   .settings-sheet .tab-face {
     font-size: 1rem;
+  }
+}
+
+/* An upright window: the shop stands above the sheet instead of beside it. */
+@container ui (width < 48rem) {
+  .settings-sheet {
+    inset: max(0rem, min(32%, 100% - 34rem)) 0 0;
+    width: auto;
+    padding: var(--s4) var(--s6) var(--s2);
+    animation-name: page-in;
+  }
+  [data-leaving] > .settings-sheet {
+    animation-name: page-out;
+  }
+  .settings-sheet .page-head h1 {
+    font-size: 2.25rem;
+  }
+}
+/* Too low for both. */
+@container ui (width < 48rem) and (height < 34rem) {
+  .settings-sheet {
+    inset: 0;
+    padding: var(--s3) var(--s4) var(--s1);
+  }
+}
+@container ui (height < 34rem) {
+  .settings-sheet .page-head {
+    margin-bottom: var(--s1);
+  }
+  .settings-sheet .page-head h1 {
+    font-size: var(--size-title);
+  }
+  .settings-end {
+    padding: var(--s1) 0;
   }
 }
 

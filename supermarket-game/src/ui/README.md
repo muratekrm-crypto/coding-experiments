@@ -14,7 +14,9 @@ Pages: `order order_short order_long order_all settings daysheet parts papers si
 - One loud thing per screen: `t-loud` or `t-head`, usually one word or one sum. Everything else is `body`, `small` or `title`. To the left. Rules instead of boxes. Figures in columns, to the right (`t-numbers`).
 - Sizes in rem, distances `var(--s1)` to `var(--s16)`, colours `var(--ink)` and so on from the palette. The colours of a section are `var(--flat)` (ground, takes ink) and `var(--deep)` (type and main buttons, takes milk). A colour written as a number fails a test.
 - Only these inks are type on paper: `ink soot cocoa walnut bottle navy plum berry sea`. `tomato teal moss clay` are too pale for it.
-- Text grows to 150 %. Pages lie in a container: ask it with `@container (width < 74rem)`, not the window.
+- Text grows to 150 %. Pages lie in a container: ask it with `@container (width < 74rem)`, not the window. For the window itself ask `@container ui (width < 48rem)`: these rem grow with the type, so large type and a small window are one case. Not `@media`, whose rem do not.
+- The root size goes from 11 px on a postcard to 27 px on the largest screen; no type is smaller than 11 px (`--size-small`). Small windows: under 48rem across things stand below each other, under 34rem of height a page scrolls as a whole. The day sheet has no room for a column beside it under 51rem: there the till has a front, on which the note and the buttons lie.
+- The badge of the Enter key stands on whatever that key would press: `controls.css` moves it to the button that has the focus.
 - Buttons say what happens, never "OK". What is not possible says why (`unless`); it is never just grey, and never missing.
 - `alert`, `confirm`, `prompt`, `window.open` and downloads by link do nothing on the host page. Use `ui.ask()`.
 - Time in pages: `after(seconds, …)` from `timers.ts`, not `setTimeout`. It runs while the game is paused, and scripts can step it.
@@ -208,4 +210,4 @@ export async function leaveShop(ui: Ui, leave: () => void): Promise<void> {
 
 ## In tests
 
-`__sc.advance()` moves slips, stamps and sliding pages exactly as far as it says, `__sc.setting('textSize', 1.5)` changes a setting, `__sc.cues()` lists what the sounds were told. `tests/ui/browser.test.mjs` shows how to walk a page by keyboard; add your page to its list.
+`__sc.advance()` moves slips, stamps and sliding pages exactly as far as it says, `__sc.setting('textSize', 1.5)` changes a setting, `__sc.cues()` lists what the sounds were told. `tests/ui/browser.test.mjs` shows how to walk a page by keyboard; add your page to its list. Add it to `SCENES` in `tools/lib/windows.mjs` as well: `tests/ui/windows.test.mjs` then looks at it in every window, and `node tools/windows.mjs --only name` draws it. `__sc.ui` is `ctx.ui`.

@@ -33,18 +33,20 @@
   size-adjust: 80%;
 }
 
-/* One root size: everything else is a multiple of it. A window that is small or narrow gets smaller type, down to 14 px. */
+/* One root size: everything else is a multiple of it. A window that is small or narrow gets smaller type, down to 11 px. */
 :root {
   --text-size: 1;
   font-size: calc(15px * var(--text-size));
-  font-size: round(nearest, clamp(14px, 9px + min(100vh, 56.25vw) / 120, 27px) * var(--text-size), 1px);
+  font-size: round(nearest, clamp(11px, 9px + min(100vh, 75vw) / 120, 27px) * var(--text-size), 1px);
   --hair: max(1px, round(nearest, 0.06rem, 1px));
   --line: max(2px, round(nearest, 0.12rem, 1px));
   --ease-paper: cubic-bezier(0.2, 0.75, 0.25, 1);
   --contact: drop-shadow(0 1px 1px rgb(from var(--ink) r g b / 0.28)) drop-shadow(0 2px 4px rgb(from var(--ink) r g b / 0.16));
 }
 
+/* Its size decides what stands beside what: `@container ui (width < 48rem)`. Large type makes a window small as well. */
 .ui {
+  container: ui / size;
   position: absolute;
   inset: 0;
   overflow: hidden;

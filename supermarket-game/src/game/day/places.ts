@@ -1,15 +1,16 @@
 /** Where the camera stands for the title and for the night, and where the day begins. */
 import type { PerspectiveCamera } from 'three';
+import { fieldIn } from '../../shared/field';
 import type { Pose } from '../player';
 
 type Spot = readonly [x: number, y: number, z: number];
 
-/** Looks from one place to another. Radians and metres, like everything that has eyes here. */
+/** Looks from one place to another. Radians and metres, like everything that has eyes here; `fov` as at 16:9. */
 function lookFrom(eye: PerspectiveCamera, [x, y, z]: Spot, [toX, toY, toZ]: Spot, fov: number): void {
   eye.position.set(x, y, z);
   const [dx, dy, dz] = [toX - x, toY - y, toZ - z];
   eye.rotation.set(Math.atan2(dy, Math.hypot(dx, dz)), Math.atan2(dx, dz) + Math.PI, 0, 'YXZ');
-  eye.fov = fov;
+  eye.fov = fieldIn(fov, eye.aspect);
 }
 
 /** Across the street, a little to the right: the harbour behind the last roof, the lit shop, and below it stones that are quiet enough for words. Somebody stands there and breathes. */

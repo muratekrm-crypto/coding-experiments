@@ -73,7 +73,7 @@ export function Button({ children, look = 'plain', cost, icon, hotkey, unless, b
           {reasonInside && <span class="button-reason">{unless}</span>}
         </span>
         {hotkey && (
-          <span class="button-stub">
+          <span class="button-stub" data-code={hotkey}>
             <Key code={hotkey} soft />
           </span>
         )}

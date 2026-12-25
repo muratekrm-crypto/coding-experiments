@@ -1,7 +1,7 @@
 /** Moves the words of the prompt to their place. Their size is measured once, when they change. */
 import type { UiState } from '../ui';
 import { hasLessMotion } from '../motion';
-import { createBeside } from './beside';
+import { createBeside, type Box } from './beside';
 
 export interface WordsPlace {
   /** The element they stand in. */
@@ -12,6 +12,9 @@ export interface WordsPlace {
 
 /** Seconds without words after which the next ones begin at their own place, and do not come from the last. */
 const FORGETS = 0.3;
+/** What the words keep off. Seconds after which it is measured again: plates come and go at their leisure. */
+const PLATES = '.news, .hud-clock, .hud-money:not([data-quiet]), .hud-note:not([data-quiet]), .hud-carried, .layer-captions > *, .till-strip > *';
+const LOOKS_AGAIN = 0.25;
 
 export function createWordsPlace(): WordsPlace {
   const beside = createBeside();
@@ -22,13 +25,16 @@ export function createWordsPlace(): WordsPlace {
   let rem = 16;
   let drawn = '';
   let silent = 0;
+  let taken: Box[] = [];
+  let looked = Infinity;
 
   function draw(dt: number): void {
     const prompt = last?.offered.peek();
     if (!last || !place || !prompt || slip.w === 0) return;
     const { aim, about: { now } } = last;
-    const at = aim.by === 'free' ? aim : { x: picture.w / 2, y: picture.h / 2 };
-    const { x, y } = beside.place({ aim: at, about: now, slip, picture, rem, isBrief: prompt.brief !== undefined }, dt, hasLessMotion());
+    // The cursor may have been left outside a window that has become smaller.
+    const at = aim.by === 'free' ? { x: Math.min(aim.x, picture.w), y: Math.min(aim.y, picture.h) } : { x: picture.w / 2, y: picture.h / 2 };
+    const { x, y } = beside.place({ aim: at, about: now, slip, picture, rem, isBrief: prompt.brief !== undefined, taken }, dt, hasLessMotion());
     // Whole pixels, so that the type stays sharp.
     const next = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
     if (next === drawn) return;
@@ -50,10 +56,21 @@ export function createWordsPlace(): WordsPlace {
     },
     frame(state, width, height, dt) {
       last = state;
+      // Another window is another picture: what was near the aim in the old one can be far from it now.
+      if (width !== picture.w || height !== picture.h) {
+        beside.forget();
+        looked = Infinity;
+      }
       Object.assign(picture, { w: width, h: height });
       silent = state.offered.peek() && state.aim.by !== 'none' ? 0 : silent + dt;
       if (silent > FORGETS) beside.forget();
-      draw(dt);
+      looked += dt;
+      if (silent === 0 && looked > LOOKS_AGAIN && place) {
+        looked = 0;
+        taken = [...(place.closest('.ui')?.querySelectorAll(PLATES) ?? [])].map((plate) => plate.getBoundingClientRect());
+      }
+      // While time stands still nothing slides: it is where it belongs.
+      draw(dt || Infinity);
     },
   };
 }

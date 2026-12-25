@@ -6,6 +6,7 @@
 import { Matrix4 } from 'three';
 import type { Ctx, Module } from '../../app';
 import { groups } from '../../data/index';
+import { fieldIn } from '../../shared/field';
 import { PAIR, whereTheyLie } from '../../render/overlay/lies';
 import { openNeeds } from '../../sim/state/shoppers';
 import { areHandsFree } from '../../sim/systems/cartons';
@@ -34,7 +35,7 @@ const ZOOM = { first: 1.18, least: 1, most: 4, notch: 1.17 };
 /** Per second: how fast the zoom follows the wheel, and the borrowed eyes the head they belong to. */
 const ZOOMS = 14;
 const FOLLOWS = { place: 16, turn: 9 };
-/** Degrees from top to bottom: nearly all that somebody has in the corners of their eyes. */
+/** Degrees from top to bottom at 16:9: nearly all that somebody has in the corners of their eyes. */
 const FIELD = 74;
 /** Metres before the bridge of the nose, so that no brim and no fringe hangs into the picture. */
 const BEFORE = 0.05;
@@ -53,7 +54,7 @@ export function createGlasses(): Module {
   let ctx: Ctx;
   const latch = createLatch(() => true, () => ctx.settings.get('toggleHolds'));
   /** Where the borrowed eyes are, a little calmer than the head. */
-  const eyes: Sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: FIELD };
+  const eyes: Sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: FIELD, aspect: 1 };
   let isNew = true;
 
   const glasses: Glasses = {
@@ -105,6 +106,7 @@ export function createGlasses(): Module {
       sight.field = fieldThrough(sight.field, glasses.zoom);
       const share = ease(inside);
       if (share <= 0) return;
+      eyes.field = fieldIn(FIELD, sight.aspect);
       const mix = (key: 'x' | 'y' | 'z' | 'pitch' | 'field') => void (sight[key] += (eyes[key] - sight[key]) * share);
       mix('x');
       mix('y');

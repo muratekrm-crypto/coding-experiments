@@ -74,9 +74,8 @@ export function OrderClipboard({ ctx, close, first }: { ctx: Ctx; close(): void;
   // What was taken on stands at the end of the list, and one wants to order it at once.
   useLayoutEffect(() => {
     const group = taken.lines > 0 && [...(sheet.current?.querySelectorAll<HTMLElement>('.table-group') ?? [])].at(-1);
-    const list = group && group.closest('.scroll-inside')?.parentElement;
-    if (!group || !list) return;
-    list.scrollTop = group.offsetTop;
+    if (!group) return;
+    group.scrollIntoView({ block: 'start' });
     group.nextElementSibling?.querySelector<HTMLElement>('[tabindex="0"], input, button')?.focus({ preventScroll: true });
   }, [taken]);
   const { state } = ctx.sim;

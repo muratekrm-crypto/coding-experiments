@@ -9,6 +9,8 @@ export const LEAVES = 0.18;
 export interface Slip {
   /** Without scale, in pixels. 0 until it was measured. */
   readonly size: { w: number; h: number };
+  /** The type has another size now. */
+  measure(): void;
   place(at: Placed | null): void;
   /** Goes away; then it is gone for good. */
   leave(): void;
@@ -28,12 +30,14 @@ export function createSlip(into: HTMLElement, text: string, tilt: number): Slip 
     </Paper>,
     element,
   );
-  // Read once: words and type do not change while it hangs there.
-  const size = { w: element.offsetWidth, h: element.offsetHeight };
+  const size = { w: 0, h: 0 };
+  const measure = () => void Object.assign(size, { w: element.offsetWidth, h: element.offsetHeight });
+  measure();
   let drawn = '';
 
   return {
     size,
+    measure,
     place(at) {
       element.hidden = at === null;
       if (!at) return;

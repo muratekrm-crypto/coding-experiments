@@ -190,6 +190,7 @@ export const view: Module = {
     began = performance.now();
     const { engine, building, street, doors, furniture, signs, fittings, lamps, camera, daylight, light } = parts;
     const { state: { shop, clock }, derived } = ctx.sim;
+    engine.shape();
     camera.place(ctx, dt, alpha);
     engine.materials.uniforms.uTime.value += dt;
     if (building.follow(shop)) {

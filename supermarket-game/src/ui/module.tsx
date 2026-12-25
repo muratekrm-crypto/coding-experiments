@@ -23,7 +23,7 @@ import { SlipsLayer } from './slips';
 import { pass, passForAnimations } from './timers';
 import { TillLayer } from './till/line';
 import { writeTokens } from './tokens';
-import { createUi, type UiState } from './ui';
+import { createUi, type UiState, type Ui } from './ui';
 import { AimLayer } from './world/crosshair';
 import { HudLayer, type HudTime } from './world/hud';
 import { createWordsPlace } from './world/words';
@@ -34,6 +34,8 @@ declare module '../test/api' {
     cues(): UiCue[];
     /** Changes a setting, such as textSize. */
     setting<K extends keyof SettingValues>(name: K, value: SettingValues[K]): void;
+    /** Asks, tells and writes notes, as the rules do. */
+    ui: Ui;
   }
 }
 
@@ -189,6 +191,7 @@ function addTests(ctx: Ctx, test: NonNullable<Ctx['test']>): void {
   const cues: UiCue[] = [];
   onCue((cue) => cues.push(cue));
   test.cues = () => cues;
+  test.ui = ctx.ui;
   test.setting = (name, value) => ctx.settings.set(name, value);
   const advance = test.advance.bind(test);
   // Preact draws after the current task.

@@ -12,10 +12,11 @@ const point = new Vector3();
 /** After every change of the world. `eye` and `view` are read anew for each picture, and changed by what is held before the eyes. */
 export function lendEyes(ctx: Ctx, eye: Readonly<Spot3>, view: Readonly<View>, mouse: Mouse): void {
   const { view: picture, audio, ui } = partly(ctx);
-  const sight: Sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: 0 };
+  const sight: Sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: 0, aspect: 1 };
   const see = () => {
     [sight.x, sight.y, sight.z] = [eye.x, eye.y, eye.z];
-    [sight.heading, sight.pitch, sight.field] = [view.heading, view.pitch, ctx.settings.get('fieldOfView')];
+    [sight.heading, sight.pitch] = [view.heading, view.pitch];
+    ({ field: sight.field, aspect: sight.aspect } = ctx.player.pane);
     ctx.player.lens?.see(sight);
     return sight;
   };

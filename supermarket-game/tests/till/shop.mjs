@@ -60,15 +60,16 @@ export const keyOf = (piece) => KEYS[PIECES.toReversed().indexOf(piece)];
 
 /**
  * `stands`: the player has stepped behind the counter already. `fps`: pictures in a second. `around`: gets the checkout, and
- * gives back what stands in its place. `people`: with bodies, hands and all, which takes ten times as long.
+ * gives back what stands in its place. `people`: with bodies, hands and all, which takes ten times as long. `size`: of the
+ * window, in pixels.
  */
-export async function openTill({ preset = 'slice', stands = true, fps = 60, around = (checkout) => checkout, people = false } = {}) {
+export async function openTill({ preset = 'slice', stands = true, fps = 60, around = (checkout) => checkout, people = false, size = SIZE } = {}) {
   /** What the checkout has put into the picture and not taken away again: models, and packages of goods. */
   const things = new Set();
   const units = new Set();
   /** What people have been told to look at, by body: a place in the room, or null for whatever they like. */
   const looks = new Map();
-  const eye = new PerspectiveCamera(58, SIZE.width / SIZE.height, 0.05, 160);
+  const eye = new PerspectiveCamera(58, size.width / size.height, 0.05, 160);
   const spot = new Vector3();
   const [world, casters] = [new Scene(), new Scene()];
   const batch = { materials: materialsFor(), world, casters, passes: new Set(), marks: new Set(), touch: () => undefined };
@@ -94,6 +95,7 @@ export async function openTill({ preset = 'slice', stands = true, fps = 60, arou
       furniture.follow(sim.state, sim.derived.layout, dt);
       eye.position.copy(player.eye);
       eye.rotation.set(player.pose.pitch, player.pose.heading + Math.PI, 0, 'YXZ');
+      Object.assign(eye, { fov: player.pane.field, aspect: player.pane.aspect }).updateProjectionMatrix();
       eye.updateMatrixWorld();
     },
   };
@@ -154,6 +156,7 @@ export async function openTill({ preset = 'slice', stands = true, fps = 60, arou
     },
   };
   const lab = await startLab(preset, [createGlasses(), picture, ...(people ? [realPeople] : []), ofPlayer, sound, around(createCheckout()), forSale]);
+  lab.resize(size.width, size.height);
   const counter = Object.values(lab.state.shop.furniture).find(({ kind }) => kind === 'dots_counter');
   const { frame } = lab;
   const till = () => lab.state.tills[counter.id];
@@ -181,7 +184,7 @@ export async function openTill({ preset = 'slice', stands = true, fps = 60, arou
     pointAt(place) {
       for (let i = 0; i < 2; i++) {
         spot.copy(place).project(eye);
-        lab.cursor((SIZE.width * (1 + spot.x)) / 2, (SIZE.height * (1 - spot.y)) / 2);
+        lab.cursor((size.width * (1 + spot.x)) / 2, (size.height * (1 - spot.y)) / 2);
         shop.run(0.05);
       }
     },

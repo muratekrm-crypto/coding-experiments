@@ -203,7 +203,7 @@ describe('borrowed eyes', () => {
     lab.move(300, 40);
     lab.run(0.6);
     expect([glassesOf(lab).borrowed, glassesOf(lab).inside]).toEqual([id, 1]);
-    const sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: 58 };
+    const sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: 58, aspect: 16 / 9 };
     lab.player.lens?.see(sight);
     const body = bodyOf(lab, id);
     expect(Math.hypot(sight.x - body.x, sight.z - body.z)).toBeLessThan(0.35);

@@ -10,6 +10,7 @@ export const startWords = {
   shop: (day: string, money: string) => `${day}, ${money} in the till`,
   others: 'Another shop',
   settings: 'Settings',
+  fullScreen: 'Full screen',
   full: {
     title: 'Five shops are kept',
     text: (day: number) => `The one that has slept longest is on day ${day}. It would make room.`,

@@ -23,7 +23,7 @@
 }
 .seen-slip {
   width: max-content;
-  max-width: 21rem;
+  max-width: min(21rem, 100cqw - var(--s8));
   padding: var(--s3) var(--s6) var(--s4);
 }
 .seen-title {
@@ -86,6 +86,12 @@
   bottom: var(--s8);
   rotate: -1.5deg;
   animation: borrowed-in var(--t-slide) var(--ease-paper);
+}
+@container ui (width < 48rem) or (height < 34rem) {
+  .borrowed {
+    left: var(--s4);
+    bottom: var(--s4);
+  }
 }
 @keyframes borrowed-in {
   from { translate: 0 1.2rem; opacity: 0; }

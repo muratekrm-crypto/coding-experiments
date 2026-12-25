@@ -6,6 +6,7 @@ import { shake } from '../motion';
 import { Key } from '../parts/key';
 import { Paper } from '../paper/paper';
 import type { Prompt } from '../ui';
+import { Detail } from './detail';
 
 export interface AimLayerProps {
   offered: ReadonlySignal<Prompt | null>;
@@ -50,8 +51,10 @@ export function AimLayer({ offered, hidden, place, words, held }: AimLayerProps)
             <Paper>
               {prompt.title && (
                 <p class="prompt-title">
-                  <span class="t-strong">{prompt.title}</span>
-                  {prompt.detail && <span class="t-soft t-numbers"> {prompt.detail}</span>}
+                  <span class="prompt-parts">
+                    <span class="prompt-part t-strong">{prompt.title}</span>
+                    {prompt.detail && <Detail text={prompt.detail} />}
+                  </span>
                 </p>
               )}
               {prompt.offers.length > 0 && <div class="prompt-offers">

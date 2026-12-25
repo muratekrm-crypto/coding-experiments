@@ -53,7 +53,7 @@ supermarket-game/
 - Money is a whole number of cents. Prices are multiples of 5.
 - Game time is seconds since midnight. One tick is **0.1 s of real time** and, at normal pace, 9 s of game time (40 s per hour).
 - Ids are lower snake case and never change once saved: `vob_garden_peas`, `wall_shelf`, `halloran`. Things created in play get numbers from one counter in the state.
-- Angles of view: eye height 1.62 m, crouched 1.05 m, vertical field of view 58 degrees by default.
+- Angles of view: eye height 1.62 m, crouched 1.05 m, vertical field of view 58 degrees by default, at 16:9; for other windows see 7.9.
 - Code: small files, named exports, no default exports, no barrel files, comments only where the reason is not visible. No `any` in shared interfaces.
 
 ## 5. Simulation
@@ -620,6 +620,7 @@ ctx.view.doors.get('shop_door')?.move('door', angle);  // radians, within the li
 ```
 
 - Modules of `src/game` stand before `view` in `src/modules.ts`. So `ctx.view` is not there yet in their `init`: take the camera in `reset`. And in their `frame` the eye still stands where the last picture was taken: aim from your own numbers or at the end of the pose, which `view` calls first of all. Whatever is highlighted or moved before `picture` draws is seen in the same picture.
+- **The eye in any window.** `fieldIn(usual, aspect)` in `src/shared/field.ts` is the one place that says how wide it opens: the setting is meant for 16:9, a narrow window gets at least 72 degrees across and at most 84 from top to bottom, a wide one at most 110 across. The picture, the ray, the opera glasses, the title and the night ask it. `ctx.player.pane` is the field and the shape of this picture, and the engine takes the shape from the page before the camera is placed, so both agree in the very picture in which somebody pulls at the window. `tests/game/field.test.ts` holds them together to a pixel in twelve windows.
 - `ctx.view.camera.tripod` belongs to `__sc.camera()` and goes before every pose.
 - `ctx.view.camera.scene` is a pose for scenes without the player: the title and the night. It goes before whoever holds the camera, and the ears go with it. `ctx.view.moment` shows another hour than that of the clock (`hour`), dims the lamp upstairs, which is a mesh of its own for that (`lamps`), and those over the sign (`sign`) and lets lamps look switched off (`out`). All of it is only for the eye; the state knows nothing of it. `ctx.view.isLit` says whether there is light to draw with.
 - The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked. What has the highlight `IN_HAND` (`finish.ts`) covers it and gets none: the hands, a solid after `hold(true)`, goods that were asked for as `'hand'` or `'basket'`.
@@ -994,6 +995,7 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 | `belt.ts`, `bags.ts`, `scale.ts`, `pan.ts`, `drawer.ts`, `money.ts`, `receipt.ts`, `card.ts`, `friend.ts`, `returns.ts`, `armful.ts`, `wheels.ts` | the parts of the counter, each with its own movements. `friend` is the card that gets a stamp (`sun.ts`: how many suns can be on it on that day, and what the new one is for, or what was missing), `returns` the basket for what nobody wanted: on the floor behind the counter with something in it, else below the shelf for the knees; `armful` is the basket on the arm of the player |
 | `farewell.ts` | the ten things that happen once it is paid, each at its second from `goodbyeOf()` |
 | `looks.ts`, `seat.ts` | where the customer looks, after a long wait at the clock on the wall; where the head of the player is and turns to, a little further back and up before tall people, so that every face is whole |
+| `framing.ts` | `headFor(work, usual, eyes, pane)`: how far the head turns and leans back in this window until all that the work needs lies well inside the picture, and the face of whoever stands there |
 | `lines.ts`, `src/ui/till` | the one quiet line, and which keys are named until somebody knows them (`practice.ts`) |
 | `pace.ts` | all durations, read by `src/audio/map/till.ts` as well. Those of the hands are in `timing.ts` (7.13) |
 
@@ -1068,6 +1070,7 @@ interface TestApi {
 | `tools/hands` | Can a person do it with mouse and keyboard only, from the title to the second morning, with the pointer lock and without? |
 | `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; how long nobody was inside, at a stretch and together; stuck, broke, idle? |
 | `tools/milestone` | How does it look? The same views each time beside those of the time before. `--set looks` takes the eight views the look is judged by, with the same people and goods every time |
+| `tools/windows` | Everything one can have on the screen in windows from 400 × 225 to 3840 × 2160: a sheet for each size, and what is cut off, covered, too small or out of reach. `--text 1.5`, `--size`, `--only`; `--blind` needs no slot. `tools/hands` and `tests/till/browser.mjs` take a `--size` too |
 | `tools/strip` | How does it move? |
 | `tools/ladder` | What there is to buy in the first year, from which day and for how much, and who can afford it when: the plan in `tools/lib/ladder.mjs`, which a test holds the data against |
 | `tools/play` | For somebody who plays by writing (`docs/briefs/critic.md`): a page stays open and takes orders in plain words, "look 30 0; walk ahead 1.5; film pour 12 0.1 ( hold left 1.2 ); sounds". Real mouse and keys, nothing told that is not to be seen or heard |
@@ -1099,7 +1102,7 @@ interface PointerDeal {
 - `taken` turns true: the game ends the pointer lock, stops walking and ignores presses. It turns false: the game may ask for the lock again. Pages of kind `hand` leave the pointer with the game; other pages also pause it (`ctx.pause('screen')`) unless they say `pauses: false`.
 - The interface alone listens to the Escape key. With pointer lock the browser swallows that key: when the lock ends and `taken` is false, the game calls `escape()`. It takes one page away, or opens `menu`.
 - The game calls `aim('locked')` with the lock, `aim('free', x, y)` in pixels of the picture without it, `aim('none')` in scenes. The interface draws the mark, the prompt (`ui.prompt()`) and the ring of a held button (`ui.held()`) there.
-- **Words stand beside a thing, never on it.** `ui.prompt(words, about)` takes the outline of the thing in pixels (`game/interact/outline.ts`, from its box); `ui/world/beside.ts` puts the slip next to it at the height of the aim, on the side with more room, and leaves it there for as long as `about.key` stays the same. Things that stand close together say so with `among` in `things.add`: the money in the drawer is one group, so its words stand beside the drawer and do not jump from coin to coin.
+- **Words stand beside a thing, never on it.** `ui.prompt(words, about)` takes the outline of the thing in pixels (`game/interact/outline.ts`, from its box); `ui/world/beside.ts` puts the slip next to it at the height of the aim, on the side with more room, and leaves it there for as long as `about.key` stays the same. Things that stand close together say so with `among` in `things.add`: the money in the drawer is one group, so its words stand beside the drawer and do not jump from coin to coin. They keep off the clock, the notes and the slip of the till (`taken`), under or over the thing if there is no room beside it, and never lie on the aim. The parts of `detail` are joined with ` · `, and lines break only between them, without a dot at either end (`ui/world/detail.tsx`).
 - The camera sets `ctx.ui.pins.project`, which turns a point of the world into pixels and distance.
 - The interface adds `cues()` and `setting(name, value)` to `window.__sc`, and its own clock follows `advance()`. How to build pages: `src/ui/README.md`.
 

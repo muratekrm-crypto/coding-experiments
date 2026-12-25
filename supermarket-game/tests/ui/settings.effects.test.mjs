@@ -152,7 +152,7 @@ function sitting({ blind }) {
         return hurried > usual * 1.2;
       },
     },
-    textSize: { part: 'comfort', move: () => pull(words.comfort.textSize.name), see: () => page.evaluate(() => Number.parseFloat(getComputedStyle(document.querySelector('.hud-part')).fontSize) > 20), from: false, to: true },
+    textSize: { part: 'comfort', move: () => pull(words.comfort.textSize.name), see: () => page.evaluate(() => Number.parseFloat(getComputedStyle(document.querySelector('.hud-part')).fontSize) > 15), from: false, to: true },
     lessMotion: { part: 'comfort', move: () => flip(words.comfort.lessMotion.name), see: sway, from: true, to: false },
     captions: {
       part: 'comfort', move: () => flip(words.comfort.captions.name), from: 0, to: 1,

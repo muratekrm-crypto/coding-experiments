@@ -44,7 +44,24 @@
 /* The page with the settings covers the corner: there they stand beside it. */
 .ui > .layer-captions:has(~ .ui-pages .screen:not([data-leaving]) > .settings-sheet) {
   top: var(--s6);
-  left: calc(min(40rem, 60vw) + var(--s6));
+  left: calc(min(40rem, 60cqw) + var(--s6));
+}
+@container ui (width < 48rem) {
+  .ui > .layer-captions:has(~ .ui-pages .screen:not([data-leaving]) > .settings-sheet) {
+    left: var(--s6);
+  }
+}
+/* No room beside the note: below it. */
+@container ui (width < 34rem) {
+  .ui > .layer-captions:has(~ .ui-pages .hud-note:not([data-quiet])) {
+    top: 15rem;
+  }
+}
+@container ui (width < 30rem) or (height < 26rem) {
+  .ui > .layer-captions {
+    top: 4.6rem;
+    left: var(--s3);
+  }
 }
 :root[data-motion='less'] .caption {
   animation-name: fade;

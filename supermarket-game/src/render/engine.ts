@@ -43,6 +43,8 @@ export interface Engine {
   scale: number;
   readonly quality: Quality;
   setQuality(quality: Quality): void;
+  /** Gives the eye the shape of the page as it is now. First of all in a picture: how wide it opens depends on it. */
+  shape(): void;
   /** One picture. False if there was nothing to draw on. */
   draw(brightnessAt: (x: number, y: number, z: number) => number): boolean;
   /** Called after every picture. */
@@ -149,8 +151,6 @@ export function createEngine({ root, quality: firstQuality, log, isTest }: Engin
     if (width !== size.width || height !== size.height) {
       Object.assign(size, { width, height });
       renderer.setSize(width, height, false);
-      eye.aspect = width / height;
-      eye.updateProjectionMatrix();
       finish.uniforms.uSize.value.set(width, height);
     }
     const [w, h] = [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
@@ -208,6 +208,9 @@ export function createEngine({ root, quality: firstQuality, log, isTest }: Engin
       sun.setSize(quality.sunMap);
       inTime(grain.setSize(quality.grain));
       environment.forget();
+    },
+    shape() {
+      if (wanted.width >= 1 && wanted.height >= 1) eye.aspect = wanted.width / wanted.height;
     },
     draw(brightnessAt) {
       if (isLost || !fit()) return false;

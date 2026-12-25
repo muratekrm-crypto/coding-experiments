@@ -70,7 +70,7 @@ export function createRemarks(): Module {
   let sight: Sight | null = null;
   let owned = '';
   let rng: Rng = createRng(1, 'remarks');
-  let [count, looked] = [0, 0];
+  let [count, looked, type] = [0, 0, 0];
   let plates: Rect[] = [];
   let waiting: { left: number; utterance: Utterance }[] = [];
   let all: Said[] = [];
@@ -183,6 +183,8 @@ export function createRemarks(): Module {
     looked -= dt;
     const [width, height] = [layer.clientWidth, layer.clientHeight];
     const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    if (type !== rem) for (const { slip } of all) if (type !== 0) slip.measure();
+    type = rem;
     const now = all.filter((said) => said.age < said.stays).flatMap((said) => {
       const wanted = look(ctx, said, width, height, dt);
       if (!wanted) return [];

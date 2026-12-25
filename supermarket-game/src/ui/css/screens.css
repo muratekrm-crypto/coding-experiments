@@ -113,8 +113,11 @@
 /* The page below stays where it is, behind a coarse halftone: ink in dots, nothing half seen through. */
 .screen-slip {
   display: grid;
-  place-items: center;
+  place-items: safe center;
+  overflow-y: auto;
   padding: var(--s8);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) var(--clay);
   --dot: radial-gradient(circle, var(--ink) 1.15px, #0000 1.5px);
   background: var(--dot) 0 0 / 6px 6px, var(--dot) 3px 3px / 6px 6px;
 }
@@ -187,8 +190,15 @@
   gap: var(--s2);
   padding: var(--s6);
 }
+/* Not on the ways out of the title, nor on what is written at the till. */
+.ui:has(.start) .layer-slips {
+  justify-content: flex-start;
+}
+.ui:has(.till-strip) .layer-slips {
+  padding-bottom: 14rem;
+}
 .news {
-  max-width: 24rem;
+  max-width: min(24rem, 100%);
   animation: news-in var(--t-tear) var(--ease-paper) backwards;
 }
 .news .paper {
@@ -211,7 +221,7 @@
   left: 0;
   top: 0;
   visibility: hidden;
-  max-width: 22rem;
+  max-width: min(22rem, 100cqw - var(--s8));
   animation: fade var(--t-press);
 }
 .hint .paper {
@@ -271,4 +281,23 @@
 }
 .setting-about {
   display: block;
+}
+
+/* ------------------------------------------------------------------ small windows */
+
+@container ui (width < 48rem) or (height < 30rem) {
+  .screen-slip,
+  .layer-slips {
+    padding: var(--s4);
+  }
+}
+@container ui (width < 30rem) {
+  .dialog {
+    padding: var(--s6) var(--s4) var(--s4) var(--s8);
+  }
+  .dialog-answers {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s3);
+  }
 }

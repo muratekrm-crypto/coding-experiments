@@ -49,6 +49,9 @@ export const TIMES = {
   tear: 0.22,
 } as const;
 
+/** Pixels: nobody has to read anything smaller, in however small a window. */
+export const SMALLEST = 11;
+
 /** What lies on what, from below. */
 export const LAYERS = { pins: 10, hud: 20, aim: 30, screens: 40, slips: 60, hint: 70 } as const;
 
@@ -100,7 +103,7 @@ export function tokensAsCss(): string {
   const kebab = (name: string) => name.replaceAll('_', '-');
   const root = [
     ...Object.entries(inks).map(([name, colour]) => [kebab(name), colour]),
-    ...Object.entries(TYPE).map(([name, size]) => [`size-${name}`, `${size}rem`]),
+    ...Object.entries(TYPE).map(([name, size]) => [`size-${name}`, size < 1 ? `max(${SMALLEST}px, ${size}rem)` : `${size}rem`]),
     ...Object.entries(FACES).map(([name, families]) => [`face-${name}`, families]),
     ...SPACES.map((steps) => [`s${steps}`, `round(nearest, ${steps * 0.25}rem, 1px)`]),
     ...Object.entries(TIMES).map(([name, seconds]) => [`t-${name}`, `${seconds * 1000}ms`]),

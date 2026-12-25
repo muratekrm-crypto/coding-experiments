@@ -9,7 +9,7 @@ import { Button } from '../parts/button';
 import { ScrollArea } from '../parts/scroll';
 import { Stamp } from '../parts/stamp';
 import { after } from '../timers';
-import { TIMES } from '../tokens';
+import { SMALLEST, TIMES } from '../tokens';
 import './daysheet.css';
 import type { AheadLine } from './daysheet.ahead';
 import type { ChangeLine, Sheet, SheetLine } from './daysheet.lines';
@@ -36,7 +36,9 @@ const FAST = 0.018;
 /** The last line is out: seconds until Dot has something to say. */
 const NOTE = 0.5;
 /** Parts of the usual size of type, and how far its lines are apart. The till takes the first with which one sees the whole evening at once; if there is none, one turns the wheel. */
-const TYPES = [{ size: 1, lines: 1.24 }, { size: 0.96, lines: 1.24 }, { size: 0.92, lines: 1.24 }, { size: 0.88, lines: 1.24 }, { size: 0.84, lines: 1.22 }, { size: 0.84, lines: 1.14 }, { size: 0.84, lines: 1.08 }] as const;
+const TYPES = [{ size: 1, lines: 1.24 }, { size: 0.96, lines: 1.24 }, { size: 0.92, lines: 1.24 }, { size: 0.88, lines: 1.24 }, { size: 0.84, lines: 1.22 }, { size: 0.84, lines: 1.14 }, { size: 0.84, lines: 1.08 },
+  // For small windows, where the smaller ones could not be read any more.
+  { size: 0.88, lines: 1.08 }, { size: 0.92, lines: 1.08 }, { size: 1, lines: 1.08 }] as const;
 type Type = (typeof TYPES)[number];
 const styleOf = ({ size, lines }: Type) => ({ '--type': size, '--lines': lines });
 
@@ -79,6 +81,8 @@ function largestType(strip: HTMLElement | null): Type {
   };
   const before = Object.fromEntries(['--type', '--lines'].map((name) => [name, paper.style.getPropertyValue(name)]));
   const found = TYPES.find((type) => {
+    // In a small window all type is small already, and one turns the wheel sooner.
+    if (type.size * rem < SMALLEST) return false;
     set(styleOf(type));
     return paper.offsetHeight <= room - EDGE * rem;
   });
@@ -100,9 +104,9 @@ export function DaySheet({ sheet, isTorn = false, onTear, onCount, onOrder, clos
 
   const whole = type === null || done;
   useLayoutEffect(() => {
-    if (!whole) return;
-    const measure = () => setType(largestType(strip.current));
-    measure();
+    // In the middle of the evening all of it has to be laid out once more.
+    const measure = () => setType(whole ? largestType(strip.current) : null);
+    if (whole) measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [whole, sheet]);
@@ -158,33 +162,34 @@ export function DaySheet({ sheet, isTorn = false, onTear, onCount, onOrder, clos
   return (
     <div class="daysheet" data-torn={torn || undefined} data-done={done || undefined} onPointerDown={hurry}>
       <div class="daysheet-side">
-        {noted && (
-          <Paper shape="notice" stock="butter" class="daysheet-note">
-            <p class="t-dot">{sheet.remark}</p>
-          </Paper>
-        )}
-        {!done && (
-          <Button key="hurry" hotkey="Space" first onPress={hurry}>
-            {words.faster}
-          </Button>
-        )}
-        {done && !torn && (
-          <Button key="tear" look="main" hotkey="Enter" first onPress={tear}>
-            {words.tear}
-          </Button>
-        )}
-        {torn && (
-          <>
-            {onOrder && (
-              <Button key="order" look="main" icon="clipboard" hotkey="Enter" first onPress={onOrder}>
-                {words.order}
-              </Button>
-            )}
-            <Button key="away" look={onOrder ? 'plain' : 'main'} hotkey="Escape" first={!onOrder} onPress={close}>
-              {words.away}
+        {/* In a narrow window its place on the till is kept, or the paper would be pushed when it comes. */}
+        <Paper shape="notice" stock="butter" class={`daysheet-note ${noted ? '' : 'daysheet-waits'}`}>
+          <p class="t-dot">{sheet.remark}</p>
+        </Paper>
+        <div class="daysheet-buttons">
+          {!done && (
+            <Button key="hurry" hotkey="Space" first onPress={hurry}>
+              {words.faster}
             </Button>
-          </>
-        )}
+          )}
+          {done && !torn && (
+            <Button key="tear" look="main" hotkey="Enter" first onPress={tear}>
+              {words.tear}
+            </Button>
+          )}
+          {torn && (
+            <>
+              {onOrder && (
+                <Button key="order" look="main" icon="clipboard" hotkey="Enter" first onPress={onOrder}>
+                  {words.order}
+                </Button>
+              )}
+              <Button key="away" look={onOrder ? 'plain' : 'main'} hotkey="Escape" first={!onOrder} onPress={close}>
+                {words.away}
+              </Button>
+            </>
+          )}
+        </div>
       </div>
       <div class="daysheet-till">
         <div ref={strip} class="daysheet-strip">

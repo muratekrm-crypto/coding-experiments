@@ -12,7 +12,7 @@
   padding: 0 0.32rem;
   background: var(--ink);
   color: var(--milk);
-  font: 700 0.875rem / 1.45rem var(--face-machine);
+  font: 700 var(--size-small) / 1.45rem var(--face-machine);
   text-align: center;
   white-space: nowrap;
 }
@@ -101,6 +101,30 @@
   display: block;
   font-size: var(--size-small);
   font-weight: 500;
+}
+
+/* Whatever has the focus is pressed by Enter, so the badge of the main button goes over to it. A page below another one gets no keys. */
+.screen[inert] .button-stub[data-code='Enter'] .key,
+.screen:has(:is(button, input, textarea):focus) .button:not(:focus) .button-stub[data-code='Enter'] .key {
+  visibility: hidden;
+}
+.screen:has(.button-stub[data-code='Enter']) .button:focus:not(:has(.button-stub[data-code='Enter']))::after {
+  content: 'Enter';
+  position: absolute;
+  z-index: 1;
+  top: var(--badge-top, -0.85rem);
+  inset-inline: var(--badge, auto -0.5rem);
+  padding: 0 0.32rem;
+  background: var(--ink);
+  box-shadow: 0 0 0 var(--line) var(--milk);
+  color: var(--milk);
+  font: 700 var(--size-small) / 1.3rem var(--face-machine);
+}
+
+/* Its own key keeps its place, and its word can still be read. */
+.button:has(.button-stub) {
+  --badge: -0.5rem auto;
+  --badge-top: -1.15rem;
 }
 
 /* A slip of paper to press. */
@@ -489,6 +513,9 @@
 [aria-sort] .table-sort svg {
   fill: var(--deep);
 }
+.table-group {
+  scroll-margin-top: 2rem;
+}
 .table-group th {
   height: 2.1rem;
   padding-top: 0.3rem;
@@ -511,6 +538,7 @@
 }
 
 .meter {
+  max-width: 100%;
   display: inline-block;
   vertical-align: baseline;
   overflow: visible;

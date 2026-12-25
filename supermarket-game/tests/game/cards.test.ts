@@ -2,6 +2,7 @@
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { FLAT } from '../../src/render/goods/cards';
+import { fieldIn } from '../../src/shared/field';
 import { startLab, type Lab } from './lab';
 
 const EIGHT = FLAT.d * 8;
@@ -9,7 +10,7 @@ const EIGHT = FLAT.d * 8;
 /** The parts of the picture, −1 to 1, in which points of all the eight are seen. */
 function seen(lab: Lab, aspect: number): Vector3[] {
   const { eye, pose, carry } = lab.player;
-  const camera = new PerspectiveCamera(58, aspect, 0.05, 50);
+  const camera = new PerspectiveCamera(fieldIn(58, aspect), aspect, 0.05, 50);
   camera.position.set(eye.x, eye.y, eye.z);
   camera.rotation.set(pose.pitch, pose.heading + Math.PI, 0, 'YXZ');
   camera.updateMatrixWorld();
@@ -52,14 +53,16 @@ function look(lab: Lab, degrees: number): void {
 describe('eight flat cartons under the arm', () => {
   it.each([750 / 800, 1280 / 720, 2560 / 1080])('beside a carton in both hands they are a corner at the lower left at most: %f', async (aspect) => {
     const lab = await carrying(true);
-    for (const degrees of [60, 0, -30, -50]) {
+    // An upright window shows more of what is below, and so the corner a little earlier and higher.
+    const clear = aspect < 1 ? [60, 0, -30] : [60, 0, -30, -50];
+    for (const degrees of [60, 0, -30, -50, -62]) {
       look(lab, degrees);
-      expect(seen(lab, aspect), `${degrees}°`).toEqual([]);
-    }
-    look(lab, -62);
-    for (const { x, y } of seen(lab, aspect)) {
-      expect(x).toBeLessThan(-0.15);
-      expect(y).toBeLessThan(-0.7);
+      const points = seen(lab, aspect);
+      if (clear.includes(degrees)) expect(points, `${degrees}°`).toEqual([]);
+      for (const { x, y } of points) {
+        expect(x).toBeLessThan(-0.15);
+        expect(y).toBeLessThan(aspect < 1 ? -0.55 : -0.7);
+      }
     }
   });
 

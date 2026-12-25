@@ -6,6 +6,7 @@
  *   node tools/hands.mjs --lock refused        only one of them: acted or refused
  *   node tools/hands.mjs --cartons 5 --log     more cartons unpacked; every step with its time
  *   node tools/hands.mjs --seed 9              another first day
+ *   node tools/hands.mjs --size 750x800        in a window of this size
  *
  * New game on the title; cartons from the pavement to the shelf, a price, the sign, the till until cash and card have
  * been had or the evening comes, a refill, the sign again; the day sheet, printed, read and torn off; tomorrow's order
@@ -24,7 +25,8 @@ import { sitDown } from '../tests/game/driver.mjs';
 import { createCashier } from '../tests/till/cashier.mjs';
 import { importGame } from './lib/sim.mjs';
 
-const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, seed: { type: 'string', default: '10' }, log: { type: 'boolean', default: false } } });
+const { values } = parseArgs({ options: { lock: { type: 'string', default: 'both' }, cartons: { type: 'string', default: '3' }, seed: { type: 'string', default: '10' }, log: { type: 'boolean', default: false }, size: { type: 'string', default: '1280x720' } } });
+const [WIDTH, HEIGHT] = values.size.split('x').map(Number);
 const CARTONS = Number(values.cartons);
 /** The first customer of all pays exactly, the second needs change. With seed 10 the third one pays by card. */
 const SEED = Number(values.seed);
@@ -49,7 +51,7 @@ if (locks.some((lock) => !(lock in names))) throw new Error('--lock is acted, re
 async function play(lock) {
   const begin = performance.now();
   const wrong = [];
-  const hand = await sitDown({ title: true, seed: SEED, lock, click: false });
+  const hand = await sitDown({ title: true, seed: SEED, lock, click: false, width: WIDTH, height: HEIGHT });
   const { page } = hand;
   /** From here on nobody can help from outside. */
   const lockOut = () => page.evaluate(() => {

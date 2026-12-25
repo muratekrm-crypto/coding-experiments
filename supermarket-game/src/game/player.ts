@@ -23,6 +23,8 @@ export interface Player {
   readonly pose: Readonly<Pose>;
   /** Where the eyes are, steps and bent knees included. */
   readonly eye: Readonly<Spot3>;
+  /** How the window shows the shop without anything before the eyes: degrees from top to bottom, and width by height. */
+  readonly pane: { readonly field: number; readonly aspect: number };
   /** What one points at, or null. */
   readonly aim: Aimed | null;
   /** Who has the mouse. In 'free' the cursor is the aim. */

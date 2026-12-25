@@ -4,6 +4,7 @@
  *
  *     node tests/till/browser.mjs                 everything
  *     node tests/till/browser.mjs twenty          only this part
+ *     node tests/till/browser.mjs --size 750x800  in a window of this size
  *
  * twenty    twenty customers in a row, in cash and by card, with torn labels, a scale, second thoughts and mistakes: how
  *           long each of them takes, and what is heard at every step
@@ -15,7 +16,8 @@ import { importGame } from '../../tools/lib/sim.mjs';
 import { sitDown } from '../game/driver.mjs';
 import { createCashier } from './cashier.mjs';
 
-const { positionals } = parseArgs({ allowPositionals: true });
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '1280x720' } } });
+const [WIDTH, HEIGHT] = values.size.split('x').map(Number);
 const PARTS = { twenty, cursor, hundred };
 const SEVEN = [
   'vob_garden_peas', 'bramble_end_plum_jam', 'fennimore_breakfast_tea', 'ridolina_spaghetti', 'dunkerby_butter_biscuits', 'vob_chopped_tomatoes',
@@ -43,7 +45,7 @@ if (failures > 0) process.exitCode = 1;
 
 /** Behind the counter of the slice, with a script that knows customers and nothing about how they are served. */
 async function atWork(script, lock = 'acted') {
-  const hand = await sitDown({ preset: 'slice', blind: false, width: 1280, height: 720, sharpness: 0.5, lock });
+  const hand = await sitDown({ preset: 'slice', blind: false, width: WIDTH, height: HEIGHT, sharpness: 0.5, lock });
   try {
     await hand.page.evaluate(prepare);
     await hand.page.evaluate(() => {

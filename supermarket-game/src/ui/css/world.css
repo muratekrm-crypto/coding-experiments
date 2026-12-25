@@ -68,7 +68,7 @@
   will-change: transform;
 }
 .prompt {
-  max-width: 19rem;
+  max-width: min(19rem, 100cqw - var(--s8));
   animation: prompt-in var(--t-press) var(--ease-paper);
 }
 .prompt-brief .paper {
@@ -85,6 +85,30 @@
   margin-bottom: var(--s1);
   padding-bottom: var(--s1);
   border-bottom: var(--hair) solid var(--sand);
+}
+/* Every part has room for a dot on its left; at the beginning of a line that is outside of what one sees. */
+.prompt-parts {
+  --dot: 0.8em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-left: calc(-1 * var(--dot));
+  clip-path: inset(0 0 0 var(--dot));
+}
+.prompt-part {
+  position: relative;
+  padding-left: var(--dot);
+}
+/* A space is enough after the name. */
+.prompt-parts > .prompt-part:first-child {
+  margin-right: -0.52em;
+}
+.prompt-dot {
+  position: absolute;
+  left: 0;
+  width: var(--dot);
+  text-align: center;
+  white-space: pre;
 }
 .prompt-offer {
   display: grid;
@@ -257,4 +281,93 @@
 }
 .hud-detail {
   display: block;
+}
+
+/* ------------------------------------------------------------------ small windows */
+
+/* No room for three things beside each other: the note hangs below the clock and the money. */
+@container ui (width < 48rem) {
+  .hud-note {
+    right: var(--s6);
+    top: calc(var(--s6) + 4rem + var(--s3));
+  }
+  .hud-carried {
+    right: var(--s6);
+  }
+}
+/* A postcard, or large type: smaller plates, nearer to the edge. */
+@container ui (width < 30rem) or (height < 26rem) {
+  .hud-top {
+    left: var(--s3);
+    top: var(--s3);
+    gap: var(--s2);
+  }
+  .hud-clock .paper {
+    min-height: 3rem;
+    padding: var(--s2) 1rem;
+  }
+  .hud-hour {
+    font-size: 1.5rem;
+  }
+  .hud-day {
+    width: 5.8rem;
+    margin-left: var(--s2);
+    padding-left: var(--s2);
+    line-height: 1.15;
+  }
+  .hud-money .paper-tag {
+    padding: var(--s1) var(--s3) var(--s1) 1.8rem;
+  }
+  .hud-money .t-price {
+    font-size: 1.35rem;
+  }
+  .hud-note {
+    right: var(--s3);
+    width: 14rem;
+  }
+  .hud-carried {
+    right: var(--s3);
+    bottom: var(--s3);
+  }
+  .hud-carried .paper {
+    gap: var(--s3);
+    padding: var(--s2) var(--s3);
+  }
+}
+@container ui (height < 26rem) and (width >= 48rem) {
+  .hud-note {
+    top: var(--s3);
+  }
+}
+@container ui (width < 30rem) or ((width < 48rem) and (height < 26rem)) {
+  .hud-note {
+    top: calc(var(--s3) + 3.4rem + var(--s3));
+  }
+}
+/* A slip as large as the window covers the plates by half: then rather not at all. */
+@container ui (height < 34rem) or ((width < 48rem) and (height < 48rem)) {
+  .ui-pages:has(.screen-slip:not([data-leaving])) :is(.layer-hud, .layer-till) {
+    visibility: hidden;
+  }
+}
+@container ui (width < 60rem) {
+  .ui-pages:has(.screen-slip:not([data-leaving])) .layer-till {
+    visibility: hidden;
+  }
+}
+/* A postcard: a smaller note, and what one could do now goes before what one carries. */
+@container ui (height < 22rem) {
+  .hud-note {
+    width: 11.5rem;
+  }
+  .hud-note .paper-notice {
+    padding: 1.5rem var(--s3) var(--s2);
+  }
+  .hud-note .t-dot {
+    font-size: 1.15rem;
+    line-height: 1.1;
+  }
+  .ui-pages:has(.layer-aim:not([hidden]) .prompt) .hud-carried {
+    visibility: hidden;
+  }
 }

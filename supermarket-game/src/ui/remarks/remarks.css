@@ -62,6 +62,14 @@
   opacity: 0;
   transition: translate var(--t-slide), opacity var(--t-slide);
 }
+@container ui (width < 36rem) {
+  .said-paper {
+    width: max-content;
+    max-width: min(18rem, 100cqw - var(--s8));
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
 @keyframes said-in {
   from { scale: 0.82; opacity: 0; }
 }

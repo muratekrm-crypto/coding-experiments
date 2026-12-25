@@ -7,6 +7,7 @@ import type { Ctx, Module } from '../app';
 import { TICK } from '../app';
 import { footfall } from '../audio/map/walking';
 import { PUT, STORE } from '../render/goods/pace';
+import { fieldIn } from '../shared/field';
 import { headingOfTurn, turnBetween } from '../shared/heading';
 import { insideOf, placeInRack, type Carton } from '../sim/state/shop';
 import { carriedBy, middleOf } from '../sim/systems/cartons';
@@ -51,7 +52,7 @@ declare module '../test/api' {
     /** All things of a kind that could be pointed at from here, and their middles. */
     things(kind: TargetKind): { target: Target; x: number; y: number; z: number }[];
     /** Where the player is in this picture, between two ticks, how fast, and how much nearer everything looks. */
-    now(): Pose & { eye: { x: number; y: number; z: number }; speed: number; mode: PointerMode; zoom: number };
+    now(): Pose & { eye: { x: number; y: number; z: number }; speed: number; mode: PointerMode; zoom: number; field: number };
   }
 }
 
@@ -274,13 +275,19 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     door.frame(ctx, dt, alpha, me, { x: me.vx, z: me.vz });
   }
 
+  /** How the window shows the shop: the same for the camera, src/game/camera/lend.ts. */
+  const pane = {
+    get aspect() { return Math.max(1, devices.mouse.width) / Math.max(1, devices.mouse.height); },
+    get field() { return fieldIn(ctx.settings.get('fieldOfView'), pane.aspect); },
+  };
+  const fieldNow = () => fieldThrough(pane.field, player.lens?.zoom ?? 1);
+
   function rayNow(): Ray {
     const { mouse, pointer } = devices;
-    const fov = fieldThrough(ctx.settings.get('fieldOfView'), player.lens?.zoom ?? 1);
     const [width, height] = [Math.max(1, mouse.width), Math.max(1, mouse.height)];
     const isFree = pointer.mode === 'free';
     const [across, up] = isFree ? [(mouse.x / width) * 2 - 1, 1 - (mouse.y / height) * 2] : [0, 0];
-    return rayThrough(eye, view.heading, view.pitch, across, up, fov, width / height);
+    return rayThrough(eye, view.heading, view.pitch, across, up, fieldNow(), pane.aspect);
   }
 
   /** While something is held, only what goes on with it counts: from slot to slot, never to the price tags between them. */
@@ -421,6 +428,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
 
   const player: Player = {
     pose, eye, things, verbs, refuse,
+    pane,
     lens: null,
     get aim() { return player.lens?.isUp ? far : aim.now; },
     get mode() { return devices.pointer.mode; },
@@ -508,7 +516,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
         return { target: now.target, far: now.far, ...(prompt?.title !== undefined && { title: prompt.title }), offers: (prompt?.offers ?? []).map(({ key, verb, unless }) => ({ key, verb, ...(unless ? { unless } : {}) })) };
       };
       ctx.test.player.things = (kind) => [...(things.of(kind)?.boxes(ctx, 1) ?? [])].flatMap(({ target, x, y, z }) => (target ? [{ target, x, y, z }] : []));
-      ctx.test.player.now = () => ({ x: me.x, z: me.z, heading: view.heading, pitch: view.pitch, crouched: crouch.isOn, eye: { ...eye }, speed, mode: devices.pointer.mode, zoom: player.lens?.zoom ?? 1 });
+      ctx.test.player.now = () => ({ x: me.x, z: me.z, heading: view.heading, pitch: view.pitch, crouched: crouch.isOn, eye: { ...eye }, speed, mode: devices.pointer.mode, zoom: player.lens?.zoom ?? 1, field: fieldNow() });
     },
 
     reset() {

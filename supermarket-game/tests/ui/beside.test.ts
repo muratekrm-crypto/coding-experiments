@@ -54,6 +54,36 @@ describe('the words of the prompt', () => {
     expect(beside.place(words(outline('somebody', 100, 1180)), 1 / 60, false).x - middle.x).toBeLessThan(320);
   });
 
+  it('in an upright window stand under the aim if the thing fills the picture, and never on the aim', () => {
+    const upright = { w: 420, h: 720 };
+    const at = beside.place(words(outline('wall', -100, 600, -50, 900), { aim: { x: 210, y: 360 }, picture: upright, rem: 12, slip: { w: 200, h: 90 } }), 1 / 60, false);
+    expect(at.y).toBeGreaterThan(360);
+    expect(at.y).toBeLessThan(400);
+  });
+
+  it('keep off the clock and the notes, and go round to the other side of the thing for it', () => {
+    const upright = { w: 420, h: 720 };
+    const about = outline('shelf', -20, 440, 200, 380);
+    const given = { aim: { x: 210, y: 300 }, picture: upright, rem: 12, slip: { w: 200, h: 90 } };
+    expect(rest(words(about, given)).side).toBe('below');
+    expect(rest(words(about, { ...given, taken: [{ left: 200, right: 400, top: 450, bottom: 500 }] })).side).toBe('above');
+  });
+
+  it('are never far from the aim with the plates of the till on the glass, and come back when what drove them off is gone', () => {
+    const clock = { left: 24, right: 145, top: 24, bottom: 82 };
+    const till = [{ left: 24, right: 330, top: 625, bottom: 698 }, { left: 24, right: 262, top: 585, bottom: 615 }];
+    const customer = outline('customer', 520, 760, 60, 700);
+    const slip = { w: 125, h: 38 };
+    const away = ({ x, y }: { x: number; y: number }) => Math.hypot(Math.max(x - middle.x, 0, middle.x - x - slip.w), Math.max(y - middle.y, 0, middle.y - y - slip.h));
+    const free = words(customer, { slip, taken: [clock, ...till] });
+    const first = rest(free);
+    expect(covers(first, free)).toBe(false);
+    expect(away(first)).toBeLessThan(19 * 16);
+    const crowded = rest({ ...free, taken: [clock, ...till, { left: 200, right: 1200, top: 120, bottom: 560 }] });
+    expect(away(crowded)).toBeGreaterThan(19 * 16);
+    expect(away(rest(free))).toBeLessThan(19 * 16);
+  });
+
   it('do not move while one stays on a thing, whatever the aim does on it', () => {
     const about = outline('slot', 500, 780);
     const first = rest(words(about));

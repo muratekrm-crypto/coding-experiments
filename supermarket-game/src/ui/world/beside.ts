@@ -15,6 +15,13 @@ export interface About {
   side?: 'left' | 'right';
 }
 
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 export interface Words {
   aim: { x: number; y: number };
   about: About | null;
@@ -25,6 +32,8 @@ export interface Words {
   rem: number;
   /** Only a number that runs along with the hands: these work close to the aim. */
   isBrief?: boolean;
+  /** What else lies on the glass, the clock and the notes: the words keep off it if they can. */
+  taken?: readonly Box[];
 }
 
 type Side = 'left' | 'right' | 'below' | 'above';
@@ -79,6 +88,9 @@ export function createBeside(): Beside {
       const part = isNew || isQuick ? 1 : 1 - Math.exp(-dt / SOON);
       now.x += (goal.x - now.x) * part;
       now.y += (goal.y - now.y) * part;
+      // On its way, too, in a window that has become smaller.
+      now.x = Math.max(0, Math.min(words.picture.w - slip.w, now.x));
+      now.y = Math.max(0, Math.min(words.picture.h - slip.h, now.y));
       return { x: now.x, y: now.y, side: goal.side };
     },
   };
@@ -92,15 +104,21 @@ function isFine({ x, y, side }: { x: number; y: number; side: Side }, words: Wor
   const { aim, slip, picture, rem } = words;
   const { left, right, top, bottom } = outlineOf(words);
   const least = (GAP * rem) / 3;
-  if (x < 0 || y < 0 || x + slip.w > picture.w || y + slip.h > picture.h) return false;
+  if (x < 0 || y < 0 || x + slip.w > picture.w || y + slip.h > picture.h || !isFree({ x, y }, words)) return false;
   // It was as far away as it may be then, and is so still.
   const ideal = find(words, side);
   const isOn = x < right + least && x + slip.w > left - least && y < bottom + least && y + slip.h > top - least;
   if (isOn && Math.hypot(ideal.x - x, ideal.y - y) > least) return false;
-  if (isSame) return true;
+  // Something may have driven it far off that is gone again.
+  if (isSame) return awayOf({ x, y }, words) <= Math.max(MOST * rem, awayOf(ideal, words)) + least;
   if (ideal.side !== side || Math.abs(ideal.x - x) > SLACK * rem) return false;
   return aim.y > y - LINE * rem && aim.y < y + slip.h + LINE * rem;
 }
+
+/** From the aim to the nearest point of the slip. */
+const awayOf = ({ x, y }: { x: number; y: number }, { aim, slip }: Words) => Math.hypot(Math.max(x - aim.x, 0, aim.x - x - slip.w), Math.max(y - aim.y, 0, aim.y - y - slip.h));
+const isOnIt = ({ x, y }: { x: number; y: number }, { slip }: Words, { left, top, right, bottom }: Box) => x < right && y < bottom && x + slip.w > left && y + slip.h > top;
+const isFree = (place: { x: number; y: number }, words: Words) => (words.taken ?? []).every((box) => !isOnIt(place, words, box));
 
 function find(words: Words, before: Side | null): { x: number; y: number; side: Side } {
   const { aim, slip, picture, rem, isBrief } = words;
@@ -115,10 +133,17 @@ function find(words: Words, before: Side | null): { x: number; y: number; side: 
   // Not to and fro in the middle of the picture, and to the right if it does not matter.
   const usual = wanted ?? (before === 'left' ? 'left' : 'right');
   if (room[usual] >= 0 && (wanted !== undefined || room[side] - room[usual] < WORTH * rem)) side = usual;
-  if (room[side] >= 0) return { x: side === 'right' ? atRight : atLeft - slip.w, y, side };
+  const places: { x: number; y: number; side: Side }[] = [];
+  for (const one of [side, side === 'left' ? 'right' : 'left'] as const) if (room[one] >= 0) places.push({ x: one === 'right' ? atRight : atLeft - slip.w, y, side: one });
   // No room beside it: under it, or over it.
   const x = inside(aim.x - slip.w / 2, slip.w, picture.w);
-  if (bottom + gap + slip.h + edge <= picture.h) return { x, y: bottom + gap, side: 'below' };
-  if (top - gap - slip.h - edge >= 0) return { x, y: top - gap - slip.h, side: 'above' };
-  return { x: inside(side === 'right' ? atRight : atLeft - slip.w, slip.w, picture.w), y, side };
+  if (bottom + gap + slip.h + edge <= picture.h) places.push({ x, y: bottom + gap, side: 'below' });
+  if (top - gap - slip.h - edge >= 0) places.push({ x, y: top - gap - slip.h, side: 'above' });
+  // It fills the picture: on it, but never on the aim.
+  if (aim.y + least + slip.h + edge <= picture.h) places.push({ x, y: aim.y + least, side: 'below' });
+  if (aim.y - least - slip.h - edge >= 0) places.push({ x, y: aim.y - least - slip.h, side: 'above' });
+  // Under or over it there is room to the side of what is in the way.
+  const pushed = places.filter((place) => place.side === 'below' || place.side === 'above').flatMap((place) =>
+    (words.taken ?? []).filter((box) => isOnIt(place, words, box)).flatMap((box) => [box.left - gap - slip.w, box.right + gap].map((to) => ({ ...place, x: to }))).filter((to) => to.x >= edge && to.x + slip.w + edge <= picture.w));
+  return [...places, ...pushed].find((place) => isFree(place, words)) ?? places[0] ?? { x: inside(side === 'right' ? atRight : atLeft - slip.w, slip.w, picture.w), y, side };
 }

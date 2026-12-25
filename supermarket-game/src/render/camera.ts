@@ -1,16 +1,17 @@
 /** Where the picture is taken from: the eyes of the player, unless somebody else holds the camera. */
 import type { PerspectiveCamera } from 'three';
 import type { Ctx } from '../app';
+import { fieldIn } from '../shared/field';
 import { EYE_CROUCHED, EYE_STANDING } from '../sim/systems/player';
 
-/** Sets position, rotation and `fov` of the eye. The projection is worked out afterwards. */
+/** Sets position, rotation and `fov` of the eye; it has the shape of the window already. The projection is worked out afterwards. */
 export type Pose = (eye: PerspectiveCamera, ctx: Ctx, dt: number, alpha: number) => void;
 
 /** A camera on a tripod, for pictures. */
 export interface Tripod {
   pos: readonly [x: number, y: number, z: number];
   look: readonly [x: number, y: number, z: number];
-  /** Degrees from top to bottom. */
+  /** Degrees from top to bottom, in every window. */
   fov?: number;
 }
 
@@ -33,7 +34,7 @@ export const plainPose: Pose = (eye, { sim, settings }) => {
   eye.position.set(x, crouched ? EYE_CROUCHED : EYE_STANDING, z);
   // The camera of three.js looks along −z.
   eye.rotation.set(pitch, heading + Math.PI, 0, 'YXZ');
-  eye.fov = settings.get('fieldOfView');
+  eye.fov = fieldIn(settings.get('fieldOfView'), eye.aspect);
 };
 
 /** Per second, and radians that nobody sees. */
@@ -42,7 +43,7 @@ const NOTHING = 0.0005;
 
 export function createCameraSocket(eye: PerspectiveCamera): CameraSocket {
   let holder: Pose = plainPose;
-  let fov = eye.fov;
+  let { fov, aspect } = eye;
 
   const socket: CameraSocket = {
     tripod: null,
@@ -57,7 +58,7 @@ export function createCameraSocket(eye: PerspectiveCamera): CameraSocket {
         eye.position.set(...tripod.pos);
         eye.up.set(0, 1, 0);
         eye.lookAt(...tripod.look);
-        eye.fov = tripod.fov ?? ctx.settings.get('fieldOfView');
+        eye.fov = tripod.fov ?? fieldIn(ctx.settings.get('fieldOfView'), eye.aspect);
       } else {
         (scene ?? holder)(eye, ctx, dt, alpha);
         if (!aside.isHeld) {
@@ -67,8 +68,8 @@ export function createCameraSocket(eye: PerspectiveCamera): CameraSocket {
         }
         if (aside.heading !== 0 || aside.pitch !== 0) eye.rotation.set(Math.min(1.5, Math.max(-1.5, eye.rotation.x + aside.pitch)), eye.rotation.y + aside.heading, eye.rotation.z, 'YXZ');
       }
-      if (eye.fov !== fov) {
-        fov = eye.fov;
+      if (eye.fov !== fov || eye.aspect !== aspect) {
+        ({ fov, aspect } = eye);
         eye.updateProjectionMatrix();
       }
       eye.updateMatrixWorld();

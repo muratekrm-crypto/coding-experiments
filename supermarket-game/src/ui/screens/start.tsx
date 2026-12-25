@@ -11,6 +11,7 @@ import { Paper } from '../paper/paper';
 import { Button } from '../parts/button';
 import { Key } from '../parts/key';
 import { after } from '../timers';
+import { canFill, useFullScreen } from './fullscreen';
 import './start.css';
 
 const DAYS = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
@@ -28,9 +29,25 @@ export interface StartProps {
   onSettings(): void;
 }
 
+/** Pixels: in less than that one would rather have the whole screen, and is told so first. */
+const SMALL = { width: 900, height: 560 };
+
+function useSmall(): boolean {
+  const look = () => window.innerWidth < SMALL.width || window.innerHeight < SMALL.height;
+  const [isSmall, setSmall] = useState(look);
+  useEffect(() => {
+    const changed = () => setSmall(look());
+    window.addEventListener('resize', changed);
+    return () => window.removeEventListener('resize', changed);
+  }, []);
+  return isSmall;
+}
+
 export function Start({ shops, isKnown, onNew, onGoOn, onSettings }: StartProps) {
   const [isList, setList] = useState(false);
   const [takesLong, setLong] = useState(false);
+  const [isFull, fill] = useFullScreen();
+  const isSmall = useSmall();
   useEffect(() => after(LOOKS, () => setLong(true)), []);
   if (!isKnown.value) {
     return (
@@ -41,6 +58,7 @@ export function Start({ shops, isKnown, onNew, onGoOn, onSettings }: StartProps)
       </div>
     );
   }
+  const fullScreen = canFill() && !isFull && <Button key="full" onPress={() => fill(true)}>{words.fullScreen}</Button>;
   const [latest, ...others] = shops.value.toSorted((a, b) => b.newest.at - a.newest.at);
   return (
     <div class="start">
@@ -52,11 +70,14 @@ export function Start({ shops, isKnown, onNew, onGoOn, onSettings }: StartProps)
             {words.goOn}
           </Button>
         )}
+        {latest && isSmall && fullScreen}
         <Button key={latest ? 'second' : 'only'} look={latest ? 'plain' : 'main'} hotkey={latest ? undefined : 'Enter'} first={!latest} onPress={onNew}>
           {words.fresh}
         </Button>
+        {!latest && isSmall && fullScreen}
         {others.length > 0 && <Button onPress={() => setList(!isList)}>{words.others}</Button>}
         <Button onPress={onSettings}>{words.settings}</Button>
+        {!isSmall && fullScreen}
       </div>
       {isList && (
         <ul class="start-list">

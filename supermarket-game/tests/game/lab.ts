@@ -42,6 +42,8 @@ export interface Lab {
   cursor(x: number, y: number): void;
   turn(notches: number): void;
   mode: PointerMode;
+  /** Somebody pulls at the corner of the window. */
+  resize(width: number, height: number): void;
   /** A page of the interface opens or closes. */
   page(isOpen: boolean): void;
   place(x: number, z: number, at?: { x: number; y: number; z: number }): void;
@@ -71,7 +73,8 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
     mouse: {
       get x() { return mouse.x; },
       get y() { return mouse.y; },
-      ...SIZE,
+      get width() { return mouse.width; },
+      get height() { return mouse.height; },
       take() {
         const { right, down } = mouse;
         [mouse.right, mouse.down] = [0, 0];
@@ -117,6 +120,7 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
     get offers() { return prompt?.offers ?? []; },
     get mode() { return mode; },
     set mode(next) { change(next); },
+    resize: (width, height) => void Object.assign(mouse, { width, height }),
     page: (isOpen) => void (taken.value = isOpen),
     frame(dt = 1 / FPS) {
       clock += dt * 1000;
@@ -144,7 +148,7 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
     cursor(x, y) {
       [mouse.right, mouse.down] = [mouse.right + x - mouse.x, mouse.down + y - mouse.y];
       [mouse.x, mouse.y] = [x, y];
-      look.moveTo((x / SIZE.width) * 2 - 1, (y / SIZE.height) * 2 - 1);
+      look.moveTo((x / mouse.width) * 2 - 1, (y / mouse.height) * 2 - 1);
     },
     turn(notches) {
       for (let i = 0; i < Math.abs(notches); i++) wheel.turn({ deltaX: 0, deltaY: -100 * Math.sign(notches), deltaMode: 0, timeStamp: clock + i });

@@ -233,14 +233,14 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
 const within = (value, size) => (value >= 0 && value < size ? value : ((value % size) + size) % size);
 
 /** Where a point of the world is in the picture. */
-function project({ heading, pitch, eye }, point, width, height, fov = 58) {
+function project({ heading, pitch, eye, field }, point, width, height) {
   const [dx, dy, dz] = [point.x - eye.x, point.y - eye.y, point.z - eye.z];
   const flat = dx * Math.sin(heading) + dz * Math.cos(heading);
   const right = -dx * Math.cos(heading) + dz * Math.sin(heading);
   const ahead = flat * Math.cos(pitch) + dy * Math.sin(pitch);
   const up = dy * Math.cos(pitch) - flat * Math.sin(pitch);
   if (ahead < 0.1) return null;
-  const high = Math.tan((fov * Math.PI) / 360);
+  const high = Math.tan((field * Math.PI) / 360);
   return { x: (0.5 + (right / ahead / high / (width / height)) * 0.5) * width, y: (0.5 - (up / ahead / high) * 0.5) * height };
 }
 

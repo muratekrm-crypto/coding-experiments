@@ -7,15 +7,24 @@
 .start {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: safe flex-end;
   align-items: flex-start;
   height: 100%;
-  padding: var(--s8) 4rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: var(--s8) min(4rem, 5cqw);
   color: var(--milk);
 }
 .start-title {
-  font: 6.5rem / 1 var(--face-shop);
+  font: min(6.5rem, 24cqw) / 1 var(--face-shop);
   letter-spacing: -0.02em;
+}
+/* On one line wherever a window is wider than it is high. */
+@container ui (aspect-ratio > 1) {
+  .start-title {
+    font-size: min(6.5rem, 21cqh, 13.4cqw);
+    white-space: nowrap;
+  }
 }
 .start-under {
   margin: var(--s1) 0 var(--s6);
@@ -46,6 +55,23 @@
   gap: var(--s2);
 }
 
+@container ui (height < 30rem) {
+  .start {
+    padding-block: var(--s4);
+  }
+  .start-under {
+    margin: 0 0 var(--s3);
+    font-size: 1rem;
+  }
+  .start-row {
+    min-height: 2.75rem;
+    gap: var(--s2) var(--s3);
+  }
+  .start-row .button-main .button-face {
+    min-height: 2.75rem;
+  }
+}
+
 /* ------------------------------------------------------------------ Escape */
 
 .menu {
@@ -53,7 +79,6 @@
   grid-template-columns: 17rem 1fr;
   gap: var(--s8);
   width: min(60rem, 100%);
-  max-height: 100%;
   padding-block: var(--s6) var(--s6);
   padding-right: var(--s8);
 }
@@ -140,5 +165,50 @@
   }
   .menu-list > div {
     min-height: 2.1rem;
+  }
+}
+/* What stood beside the ways out stands below them. */
+@container (width < 50rem) {
+  .menu {
+    grid-template-columns: 1fr;
+    width: min(32rem, 100%);
+    padding-right: var(--s6);
+  }
+  .menu-keys {
+    padding: var(--s4) 0 0;
+    border-top: var(--hair) dashed var(--clay);
+    border-left: 0;
+  }
+}
+@container (width < 32rem) {
+  .menu {
+    padding-left: var(--s8);
+    padding-right: var(--s4);
+  }
+  .menu-glasses {
+    grid-template-columns: auto 1fr;
+    padding: var(--s3);
+  }
+  .menu-glasses > :is(p, .button) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .menu-glasses > .icon {
+    grid-row: auto;
+  }
+  .menu-glasses > .button {
+    order: 1;
+    margin: var(--s2) 0 0;
+  }
+  .menu-list > div {
+    grid-template-columns: 4.25rem 1fr;
+    padding-block: 0.2rem;
+  }
+  .menu-list dd {
+    display: block;
+    line-height: 1.25;
+  }
+  .menu-list b {
+    margin-right: 0.3em;
   }
 }
