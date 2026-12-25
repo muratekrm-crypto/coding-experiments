@@ -579,7 +579,9 @@ export class Performer {
     const { asked, stage } = this.now;
     // What is said behind a hand is said close to you, and a noise is done with the whole body: that has to be there.
     const secret = asked !== null && ACTS[asked.does].like === 'talks' && ACTS[asked.does].how !== undefined;
-    const whole = secret || speech.bubbles.some((text) => pieces(text).some(({ noise }) => noise !== null));
+    // And what is said about a thing that he gives you is said when you see it in his hand.
+    const gives = asked !== null && ACTS[asked.does].like === 'hands_over';
+    const whole = secret || gives || speech.bubbles.some((text) => pieces(text).some(({ noise }) => noise !== null));
     // He may begin on his last steps, but not with his back to you.
     const backs = stage === 'goes' && this.now.goal?.seat === null && this.#off(this.#room.you) > NECK;
     const there = whole ? stage === 'does' || stage === 'rests' : this.arrived && !backs;
