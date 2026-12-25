@@ -25,9 +25,11 @@ import { CASTS } from '../render/shadows.ts';
 import { EXPRESSIONS, Face } from './face.ts';
 import type { Expression, Feeling, Temper } from './face.ts';
 import { Arm } from './puppet-arms.ts';
+import { Drape } from './puppet-drape.ts';
+import type { DrapeProps } from './puppet-drape.ts';
 import { Girth, sew } from './puppet-mesh.ts';
 import type { Mouth, Sewn } from './puppet-mesh.ts';
-import { Far, FAR_FROM, NEAR_AGAIN, moulded } from './puppet-far.ts';
+import { Far, FAR_FROM, NEAR_AGAIN, moulded, together } from './puppet-far.ts';
 import type { FarPose } from './puppet-far.ts';
 import { Head } from './puppet-head.ts';
 import type { Socket } from './puppet-head.ts';
@@ -38,7 +40,7 @@ import { POSES } from './puppet-poses.ts';
 import type { ArmGoal, Grip, GripName, Pose, PoseName } from './puppet-poses.ts';
 import { Rig, SIDES, chance, turned, way } from './puppet-rig.ts';
 import type { Build, Side, Turn } from './puppet-rig.ts';
-import { coloured, skinOf, slotsIn } from './puppet-skin.ts';
+import { coloured, skinOf, slotsIn, soiled } from './puppet-skin.ts';
 import type { Complexion, Skin } from './puppet-skin.ts';
 import { combed, grained, woolShows } from './puppet-wool.ts';
 
@@ -134,8 +136,12 @@ export class Puppet extends Object3D {
   /** How far from the bones his clothes are. */
   readonly girth: Girth;
   readonly arms: Readonly<Record<Side, Arm>>;
-  readonly #sewn: Sewn;
-  readonly #wears: (name: string) => boolean;
+  /** Cloth that goes its own way, by the name of its net: a skirt to the floor, a veil. */
+  readonly drapes: ReadonlyMap<string, Drape>;
+  /** Tulle: one sees through it, so it is a mesh of its own. */
+  #sheer: { sewn: Sewn; mesh: SkinnedMesh<BufferGeometry, SceneMaterial> } | null = null;
+  #sewn: Sewn;
+  #wears: (name: string) => boolean;
   readonly #plan: () => Moves;
   #moves: Moves;
   #far: Far | null = null;
@@ -188,22 +194,21 @@ export class Puppet extends Object3D {
     const worn = pack.nodes.filter(has).flatMap((node) => mould.levels(node)[0]?.geometry ?? []);
     this.skin = skinOf(named.skin ?? SLOT_DEFAULTS.skin, slotsIn(worn), head);
     this.#dress = mould.dress({ slots: { ...slots, ...this.skin.slots }, grime });
-    this.#sewn = sew(mould, pack.nodes.filter((node) => has(node) && node.draw === 'set' && node.skin !== null));
-    for (const { geometry } of this.#sewn.levels) coloured(geometry, this.skin);
+    this.#sewn = this.#sew('set') as Sewn;
     const first = this.#sewn.levels[0] as Sewn['levels'][number];
     this.mesh = new SkinnedMesh(first.geometry, this.#dress.of(pack.nodes.find((node) => node.draw === 'set') as PackNode));
     this.mesh.name = pack.name;
     this.rig = new Rig(pack, mould.places(), this.#nodes);
     const { eyes, ball = 0.022 } = head;
     if (eyes !== undefined) this.rig.eyes({ r: new Vector3().fromArray(eyes), l: new Vector3().fromArray(eyes, 3) });
-    const { joints } = this.#sewn;
-    this.mesh.bind(new Skeleton(joints.map((joint) => this.#nodes[joint] as Bone), joints.map((joint) => this.rig.unmoved(joint))), new Matrix4());
+    this.#hang(this.mesh, this.#sewn);
     // Whatever he does, he does it near his feet.
     this.mesh.boundingSphere = new Sphere(new Vector3(0, 0.85, 0), 1.25);
     this.add(this.mesh);
+    this.#veil();
     // Glass can't be sewn on: spectacles hang on the head as they are.
     pack.nodes.forEach((node, i) => {
-      if (!has(node) || (node.draw === 'set' && node.skin !== null)) return;
+      if (!has(node) || node.skin !== null) return;
       const model = mould.levels(node)[0];
       if (model !== undefined) (this.#nodes[i] as Object3D).add(new Mesh(model.geometry, this.#dress.of(node)));
     });
@@ -220,6 +225,10 @@ export class Puppet extends Object3D {
     this.girth = around('hips', 'waist', 'chest', 'seat_r', 'seat_l');
     const legs = around('thigh_r', 'thigh_l', 'knee_r', 'knee_l', 'shin_r', 'shin_l');
     this.arms = { r: new Arm(this.rig, this.girth, legs, 'r'), l: new Arm(this.rig, this.girth, legs, 'l') };
+    this.drapes = new Map(pack.nodes.flatMap(({ name, props }) => {
+      const { drape } = props as { drape?: DrapeProps };
+      return drape === undefined ? [] : [[name, new Drape(this.rig, drape)] as const];
+    }));
     this.rig.rest();
     this.#arms0 = Math.max(this.arms.r.clear(arms), this.arms.l.clear(arms));
     this.#legs = new Legs(this.rig);
@@ -233,6 +242,89 @@ export class Puppet extends Object3D {
     this.#feelings = feelings;
     if (idle !== undefined) this.pose(idle, 1, 0);
     this.#compose(0);
+  }
+
+  // ---- What he has on
+
+  /** Everything he wears that hangs on bones and is drawn like this, in one piece. */
+  #sew(draw: PackNode['draw']): Sewn | null {
+    const worn = this.mould.pack.nodes.filter((node) => node.mesh !== null && node.draw === draw && node.skin !== null && this.#wears(node.name));
+    if (worn.length === 0) return null;
+    const sewn = sew(this.mould, worn);
+    for (const { geometry } of sewn.levels) coloured(geometry, this.skin);
+    return sewn;
+  }
+
+  #hang(mesh: SkinnedMesh, { joints }: Sewn): void {
+    mesh.bind(new Skeleton(joints.map((joint) => this.#nodes[joint] as Bone), joints.map((joint) => this.rig.unmoved(joint))), new Matrix4());
+  }
+
+  #veil(): void {
+    const sewn = this.#sew('glass');
+    if (sewn === null) return;
+    const node = this.mould.pack.nodes.find(({ draw, skin }) => draw === 'glass' && skin !== null) as PackNode;
+    const mesh = new SkinnedMesh((sewn.levels[0] as Sewn['levels'][number]).geometry, this.#dress.of(node));
+    mesh.name = `${this.name} sheer`;
+    mesh.boundingSphere = this.mesh.boundingSphere;
+    this.#hang(mesh, sewn);
+    this.#sheer = { sewn, mesh };
+    this.add(mesh);
+  }
+
+  /** Puts something on, or takes it off for good: a veil, a note that was pinned to a dress, a glove that is black now.
+   * It is all sewn anew, which takes as long as one picture may: not for things that come and go. */
+  change(wears: (name: string) => boolean): void {
+    const old = [this.mesh.skeleton, ...(this.#sheer === null ? [] : [this.#sheer.mesh.skeleton])];
+    for (const { geometry } of [...this.#sewn.levels, ...(this.#sheer?.sewn.levels ?? [])]) geometry.dispose();
+    this.#wears = wears;
+    this.#sewn = this.#sew('set') as Sewn;
+    this.#sewn.show(this.#mouth);
+    this.#hang(this.mesh, this.#sewn);
+    this.#sheer?.mesh.removeFromParent();
+    this.#sheer = null;
+    this.#veil();
+    for (const skeleton of old) skeleton.dispose();
+    this.#soiled();
+    if (this.#far !== null) {
+      this.#far.mesh.removeFromParent();
+      this.#far.dispose();
+      this.#far = null;
+    }
+    this.detail = this.#level;
+    const afar = this.#afar;
+    this.#afar = false;
+    this.mesh.visible = true;
+    this.afar = afar;
+    this.#compose(0);
+  }
+
+  /** One thing goes and another comes: a note and the two holes it leaves, a glove and the same one with a hand on it. */
+  swap(off: string, on: string | null = null): void {
+    const before = this.#wears;
+    if (before(off) || (on !== null && !before(on))) this.change((name) => name === on || (name !== off && before(name)));
+  }
+
+  /** Whether this node of his pack is on him now. */
+  wears(node: string): boolean {
+    return this.#wears(node);
+  }
+
+  #hem = 0;
+
+  /** How wet and grey the lowest hand of a long skirt is, 0 to 1. It has been over a street in the rain, and it stays so. */
+  get hem(): number {
+    return this.#hem;
+  }
+
+  set hem(share: number) {
+    if (share === this.#hem) return;
+    this.#hem = share;
+    this.#soiled();
+  }
+
+  #soiled(): void {
+    if (this.drapes.size === 0) return;
+    for (const { geometry } of [...this.#sewn.levels, ...(this.#sheer?.sewn.levels ?? [])]) soiled(geometry, this.#hem);
   }
 
   // ---- What the body is like
@@ -455,6 +547,7 @@ export class Puppet extends Object3D {
     this.#head.features(face);
     if (poses > 0) this.#touch();
     rig.soften();
+    for (const drape of this.drapes.values()) drape.pass(moves, this.quaternion, poses);
     rig.write();
     if (face.now.mouth !== this.#mouth) {
       this.#mouth = face.now.mouth;
@@ -568,7 +661,7 @@ export class Puppet extends Object3D {
         for (let i = 0; i < 400 && !(i > 140 && moves.stepping?.side === side && Math.abs(moves.stepping.t - t) < 0.04); i++) moves.advance(0.25);
       }
       this.#compose(0);
-      return moulded(this.mesh);
+      return this.#sheer === null ? moulded(this.mesh) : together(moulded(this.mesh), moulded(this.#sheer.mesh));
     });
     this.#moves = own;
     this.lead = lead;
@@ -589,6 +682,7 @@ export class Puppet extends Object3D {
     if (on) this.#far ??= this.#mouldFar();
     this.#afar = on;
     this.mesh.visible = !on;
+    if (this.#sheer !== null) this.#sheer.mesh.visible = !on;
     if (this.#far !== null) this.#far.mesh.visible = on;
     for (const fuzz of this.#fuzz) fuzz.visible = !on;
     this.#compose(0);
@@ -619,11 +713,15 @@ export class Puppet extends Object3D {
   set detail(level: number) {
     this.#level = clamp(level, 0, this.#sewn.levels.length - 1);
     this.mesh.geometry = (this.#sewn.levels[this.#level] as Sewn['levels'][number]).geometry;
+    if (this.#sheer !== null) {
+      const { sewn, mesh } = this.#sheer;
+      mesh.geometry = (sewn.levels[Math.min(this.#level, sewn.levels.length - 1)] as Sewn['levels'][number]).geometry;
+    }
   }
 
   get triangles(): number {
-    if (this.#afar) return (this.#sewn.levels.at(-1) as Sewn['levels'][number]).triangles;
-    return (this.#sewn.levels[this.#level] as Sewn['levels'][number]).triangles;
+    const of = ({ levels }: Sewn): number => (levels[this.#afar ? levels.length - 1 : Math.min(this.#level, levels.length - 1)] as Sewn['levels'][number]).triangles;
+    return of(this.#sewn) + (this.#sheer === null ? 0 : of(this.#sheer.sewn));
   }
 
   get material(): SceneMaterial {
@@ -635,8 +733,9 @@ export class Puppet extends Object3D {
     this.removeFromParent();
     this.#dress.dispose();
     this.mesh.skeleton.dispose();
+    this.#sheer?.mesh.skeleton.dispose();
     this.#far?.dispose();
-    for (const { geometry } of this.#sewn.levels) geometry.dispose();
+    for (const { geometry } of [...this.#sewn.levels, ...(this.#sheer?.sewn.levels ?? [])]) geometry.dispose();
   }
 }
 

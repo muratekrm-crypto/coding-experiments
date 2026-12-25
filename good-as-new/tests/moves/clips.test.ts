@@ -109,6 +109,8 @@ for (const name of EVERYBODY) {
     for (const clip of Object.keys(CLIPS) as ClipName[]) {
       const corner = await Corner.open();
       const person = await corner.comes(name);
+      // Who waves has wound the glass down first.
+      if (clip === 'waves_out') corner.window = 1;
       begins(person, clip);
       const { slid, back, tin, doors, roof } = watch(person, corner, (LONG[clip] ?? 9) * 12);
       if (slid > 0.005) wrong.push(`${clip}: a foot slides ${(slid * 1000).toFixed(1)} mm`);

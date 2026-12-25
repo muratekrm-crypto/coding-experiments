@@ -10,7 +10,7 @@ import { mouldOf, packOf, person } from './people.ts';
 
 const NAMES = Object.keys(LOOKS) as LookName[];
 const CARRIED: Readonly<Record<LookName, readonly Extra[]>> = {
-  sabri: ['chalk', 'chalk.held', 'tea'], hayri: ['hat.held', 'hat.worn', 'notebook', 'notebook.held', 'pencil.held'], fikret: ['jacket'],
+  sabri: ['chalk', 'chalk.held', 'tea'], hayri: ['hat.held', 'hat.worn', 'notebook', 'notebook.held', 'pencil.held'], fikret: ['jacket'], bride: ['bouquet', 'veil.held'], bride_father: ['hanky', 'hanky.held'],
 };
 
 /** Everything one can see of a face, without the small things it does by itself. */

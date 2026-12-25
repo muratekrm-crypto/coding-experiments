@@ -9,7 +9,8 @@
  * `send` takes: `row` (names, `stranger:7` is a stranger with that seed, `hayri+hat.worn+notebook` wears just these
  * of the things that are not always there; `gap` metres), `at` (x and z on the floor), `yaw`, `feels` (a feeling for each of the row), `grime`, `black`,
  * `feel`, `pose`, `act` (walk, turn, sit, around) with `who`, `look` ([x, y, z], or "camera"), `yaw`
- * for everybody, `smooth`, `detail`, `pass` (seconds that go by unseen), `gait` (numbers to try).
+ * for everybody, `smooth`, `detail`, `pass` (seconds that go by unseen), `gait` (numbers to try), and for the bride
+ * `dressed` (veil, notes, spent, black: see `looks.ts`) and `hem` (0 to 1).
  *
  * By hand: drag to look, WASD to walk, 1 to 6 for the cameras, B for black, space lets them walk.
  */
@@ -22,8 +23,8 @@ import { counters, screenHit } from '../test/three.ts';
 import { furred } from '../world/looks/motion/fibres.ts';
 import { EXPRESSIONS } from '../world/people/face.ts';
 import type { Feeling } from '../world/people/face.ts';
-import { wearing } from '../content/people/looks.ts';
-import type { Extra } from '../content/people/looks.ts';
+import { dressed, wearing } from '../content/people/looks.ts';
+import type { Dressed, Extra } from '../content/people/looks.ts';
 import { FIRSTS } from '../world/people/puppet-firsts.ts';
 import type { First } from '../world/people/puppet-firsts.ts';
 import { stranger } from '../world/people/puppet-stranger.ts';
@@ -85,6 +86,9 @@ interface Wish {
   detail?: number;
   pass?: number;
   gait?: PuppetOptions['gait'];
+  /** For the bride: what she has on by now, and how much of the street is on her hem. */
+  dressed?: Dressed;
+  hem?: number;
 }
 
 function known<T extends string>(names: readonly T[], kind: string, wanted: string): T {
@@ -236,7 +240,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     stage.blink();
   };
 
-  const send = async ({ row: names, gap = 0.95, black: on, feel, pose, act: what, who, look, yaw, smooth, detail, pass, gait, feels, grime, at }: Wish): Promise<void> => {
+  const send = async ({ row: names, gap = 0.95, black: on, feel, pose, act: what, who, look, yaw, smooth, detail, pass, gait, feels, grime, at, dressed: dress, hem }: Wish): Promise<void> => {
     if (names !== undefined) await row(names, gap, { ...(gait && { gait }), ...(grime && { grime }) });
     if (on !== undefined) dark = on;
     if (look !== undefined) follow = look === 'camera';
@@ -244,6 +248,8 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     feels?.forEach((name, i) => [...people.values()][i]?.feel(known(Object.keys(EXPRESSIONS) as Feeling[], 'expression', name)));
     for (const [key, person] of chosen) {
       if (yaw !== undefined || at !== undefined) person.place(at === undefined ? person.moves.root.clone() : new Vector3(at[0], 0, at[1]), yaw ?? person.moves.yaw);
+      if (dress !== undefined) person.change(dressed(dress));
+      if (hem !== undefined) person.hem = hem;
       if (feel !== undefined) person.feel(known(Object.keys(EXPRESSIONS) as Feeling[], 'expression', feel));
       if (typeof pose === 'string') person.pose(known(Object.keys(POSES) as PoseName[], 'pose', pose));
       else if (pose !== undefined) person.blend(pose);

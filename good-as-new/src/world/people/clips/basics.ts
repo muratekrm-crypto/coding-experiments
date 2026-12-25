@@ -46,7 +46,7 @@ export function* raps(a: Actor, side: Side, times = 2, hard = 1): Script {
 
 /** Where hands live while there is nothing to do: the first is home, now and then it is one of the others. */
 const HOMES: Readonly<Record<string, readonly PoseName[]>> = {
-  sabri: ['behind', 'behind', 'one_hip'], hayri: ['brim'], fikret: ['akimbo', 'one_hip', 'belly'], zeyno: ['straps', 'pocket', 'akimbo'],
+  sabri: ['behind', 'behind', 'one_hip'], hayri: ['brim'], fikret: ['akimbo', 'one_hip', 'belly'], bride: ['before_me', 'akimbo', 'one_hip'], bride_father: ['belly', 'before_me', 'behind'], zeyno: ['straps', 'pocket', 'akimbo'],
 };
 const ANYBODY: readonly PoseName[] = ['before_me', 'behind', 'pocket', 'elbow', 'one_hip', 'crossed'];
 /** Hands that may stay where they are while the feet go. */
@@ -63,6 +63,8 @@ const SIGHTS: Readonly<Record<string, readonly string[]>> = {
   sabri: ['you', 'car.engine', 'car.engine', 'hand r', 'floor', 'street'],
   hayri: ['car.bonnet', 'clock', 'feet', 'you', 'street', 'floor', 'roof'],
   fikret: ['car.bonnet', 'you', 'street', 'street', 'sky', 'left', 'hand l'],
+  bride: ['you', 'clock', 'car.bonnet', 'you', 'street', 'feet', 'clock'],
+  bride_father: ['bride', 'bride', 'floor', 'car.bonnet', 'bride', 'sky'],
 };
 const ANYWHERE = ['car.bonnet', 'floor', 'left', 'right', 'street', 'you', 'ahead'] as const;
 

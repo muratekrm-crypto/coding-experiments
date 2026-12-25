@@ -214,13 +214,14 @@ class Dress {
 
   /** The material for a node. What sort of glass or liquid it is, its properties say. */
   of({ name, draw, props }: PackNode): SceneMaterial {
-    const { tint, clean, murk, stir, dye, part, fading } = props as {
-      tint?: number; clean?: number; murk?: number; stir?: number; dye?: number; part?: readonly [number, number, number, number]; fading?: number;
+    const { tint, clean, net, murk, stir, dye, part, fading } = props as {
+      tint?: number; clean?: number; net?: number; murk?: number; stir?: number; dye?: number; part?: readonly [number, number, number, number]; fading?: number;
     };
-    const key = draw === 'set' ? draw : JSON.stringify([draw, tint, clean, murk, stir, dye, part, fading]);
+    const key = draw === 'set' ? draw : JSON.stringify([draw, tint, clean, net, murk, stir, dye, part, fading]);
     let material = this.#made.get(key);
     if (material !== undefined) return material;
     if (draw === 'set') material = this.#materials.set();
+    else if (draw === 'glass' && net !== undefined) material = this.#materials.net(net);
     else if (draw === 'glass') material = this.#materials.glass({ ...(tint !== undefined && { tint }), ...(clean !== undefined && { clean }) });
     else if (draw === 'liquid') material = this.#materials.liquid({ ...(murk !== undefined && { murk }), ...(stir !== undefined && { stir }), ...(dye !== undefined && { dye }) });
     else {

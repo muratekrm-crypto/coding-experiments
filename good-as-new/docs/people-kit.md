@@ -20,6 +20,7 @@ node tools/shot.mjs --page bench/puppets.html --cam side --send '{"row":["hayri"
 
 7. **Whom one looks in the face** gets a head from `near.py`: `class SKULL(Near)` and `Person(…, made=SKULL)`. Its iris is painted in strokes and has a light in it, `more` puts clay where no number does, `stains` says where sun or years are (`stain` is their colour), `listens` gives the ears bones, `own` changes what a mouth does on him (`own = {'pressed': dict(corner=(-0.9, -0.8))}`: the numbers of `SHAPES` in `head.py`). Leave the brows level at rest and the mouth wide enough to fall, or he has one feeling. White hair on a face is `brow` and `moustache` from `near.py` with `add_brows`: hairs of 2 to 3 mm that all take the light as the tuft would; thick threads of white wool are splinters of paper. `finer(shape)` makes stitches small enough for forty centimetres. In `looks.ts` he gets his own way of doing `listening`, `trusting` (what you get for the truth) and `seeing` (he has noticed the lie): a face is a character only if these three differ from everybody else's. `p.sometimes(…)` names what comes and goes, a hat that is held or worn: otherwise he is shaded as if he always had it on.
 8. **Shut your eyes once, open your mouth twice, look up, and lift an arm** before you say it is done (`lids: 0`; `ciyk` and `round`; a look at the lamp; `stretches`). A shut eye is a line: every lid has a dark thread along its edge and a crease where it folds, `lash` makes lashes out of it that one can see from a table away. In a mouth `square` says what sort of hole it is (2 an almond, 5 a letter box): a squeal and clenched teeth have their corners back in the cheeks, a scream has teeth in a hole. `cords` are the tendons of the neck. No moustache hangs lower than the line between the lips. A sleeve that folds over on a lifted arm gets a `lining` by itself; a second sleeve inside it is cut away by `in_sleeves` (`near.py`).
+9. **Cloth that goes its own way** (`drape.py`, `puppet-drape.ts`; `bride.py` is the one to learn from): a skirt to the floor, a veil. A `Net` is a few columns by a few rows of knots, each of them a bone, and `place(a, t, out)` says where it hangs when nobody moves. What one sees are as many `layer`s on it as you like, and `on` and `stitches` sew things to it. `starch` is how much a row stands by itself: less, and it is a wet towel; more, and it is a cone. Tulle is `draw='glass'` with `net=`, how much of it is thread. The game lets it fall and keeps it off legs, floor, stool and car; `puppet.drapes.get('skirt')` can be held (`hold`), shut into a room (`room`) and left hanging out of it (`spill`). `puppet.hem`, 0 to 1, is the street on its lowest hand. `puppet.swap('note_3', 'holes_3')` takes one thing off and puts another on: everything is sewn anew, so not every second.
 
 What goes wrong most often: a collar that is open at the back (a test looks for skin there), hands shaded inside trousers they don't always hang on (`company` in `crowd.py`), two layers of the same colour, a hat like a thimble, `project` on skin: it breaks the clay along triangles, `skin.py` doesn't. This street wears navy, brown, bottle green, grey and wine red, and one loud thing a person at most; turquoise and orange belong to the shop.
 
@@ -31,9 +32,11 @@ What goes wrong most often: a collar that is open at the back (a test looks for 
 | `bone:ear_r/l` | only heads that listen have them; `ears` in an expression turns them |
 | `mouth.closed` … `mouth.tucked` | eleven, swapped. They meet the face in a ring of 34 points, so never move one alone |
 | `m1.head` … | several people in one pack: a name and a dot before it |
+| `skirt_3_2` | the second knot down in the fourth column of a net called `skirt` |
+| `veil.held`, `hanky.held` | hangs from a hand (`HANGS` in `clips/things.ts`): it swings by itself |
 | anything else | clothes; `wears: (name) => boolean` chooses |
 
-Everything on bones becomes one mesh at runtime, whatever it is made of. Clear glass would be a call more: leave it out.
+Everything on bones becomes one mesh at runtime, whatever it is made of. Clear glass would be a call more: leave it out. Tulle is that call.
 
 ## In the game
 
@@ -47,5 +50,6 @@ Everything on bones becomes one mesh at runtime, whatever it is made of. Clear g
 |---|--:|--:|
 | somebody who talks to you | 22,000 | 1, and 1 for loose wool |
 | down the street, from 15 m | 1,500 | 1, without bones, eight poses |
+| a dress to the floor | 6,000 more, coarser copies counted | 1 more for tulle, none from 15 m |
 
 Head 2,700 with 500 a mouth, a hand 780, a shoe 420, hair 800, clothes the rest. Whom one looks in the face gets `face_tris=6500, mouth_tris=800`. `LIMIT` counts all mouths: 44,000. Tests: `node --test tests/puppet/*.test.ts`.

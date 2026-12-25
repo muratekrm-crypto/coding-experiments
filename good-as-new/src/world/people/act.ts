@@ -22,6 +22,7 @@ import type { Expression, Feeling } from './face.ts';
 import type { Mouth } from './puppet-mesh.ts';
 import type { Gait, Seat } from './puppet-moves.ts';
 import { ahead, between, ease, flat } from './puppet-moves.ts';
+import { cabin } from './puppet-drape.ts';
 import { SIDES, chance, turned, way } from './puppet-rig.ts';
 import type { Side } from './puppet-rig.ts';
 import { Puppet, RATE } from './puppet.ts';
@@ -100,6 +101,8 @@ interface Run {
   mouth: Mouth | null;
   gaze: Gaze | null;
   pace: number;
+  /** Steps that only this clip takes. */
+  strides: Partial<Gait> | null;
   readonly hands: Partial<Record<Side, Claim>>;
 }
 
@@ -216,12 +219,15 @@ export class Person implements Stage {
   place(at: Vector3, yaw = 0): void {
     this.puppet.place(at, yaw);
     this.#way = null;
+    for (const cloth of this.puppet.drapes.values()) cloth.room = null;
   }
 
   placeSeated(seat: Seat): void {
     this.#seat = seat;
     this.puppet.placeSeated(seat);
     this.#way = null;
+    // Whoever is put into a car has all her cloth in there with her.
+    for (const cloth of this.puppet.drapes.values()) [cloth.room, cloth.spill] = [this.#on === null ? null : cabin(seat), 0];
   }
 
   /** Does something. Whoever else is using a layer it needs has to stop; the rest goes on. */
@@ -325,6 +331,13 @@ export class Person implements Stage {
     this.#stride();
   }
 
+  strides(part: Actor, how: Partial<Gait> | null): void {
+    const run = this.#runs.find(({ actor }) => actor === part);
+    if (run === undefined) return;
+    run.strides = how;
+    this.#stride();
+  }
+
   yields(share: number): void {
     if (share === this.#yields) return;
     this.#yields = share;
@@ -336,6 +349,7 @@ export class Person implements Stage {
     let share = 1;
     for (const { over, pace } of this.#runs) if (!over && pace !== 1) share = pace;
     Object.assign(this.puppet.moves.gait, this.#gait, { poses: this.#gait.poses * share * this.#yields });
+    for (const { over, strides } of this.#runs) if (!over && strides !== null) Object.assign(this.puppet.moves.gait, strides);
   }
 
   /** A feeling gets into the legs, and more slowly than into the face. `share` 1: at once. */
@@ -455,7 +469,7 @@ export class Person implements Stage {
     actor.now = this.#clock;
     const run: Run = {
       name, args, seed, rank, clip, actor, script: clip.script(actor, args), from: this.#here(), had: this.things.save(), begun: this.#clock,
-      over: false, until: null, feels: null, mouth: null, gaze: null, pace: 1, hands: {},
+      over: false, until: null, feels: null, mouth: null, gaze: null, pace: 1, strides: null, hands: {},
     };
     this.#runs.push(run);
     return run;
@@ -513,6 +527,7 @@ export class Person implements Stage {
     this.#act(poses);
     this.puppet.look(this.#lookAt());
     this.puppet.pass(poses / RATE);
+    this.things.sway();
   }
 
   /** Everything but the picture. */
