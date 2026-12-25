@@ -147,3 +147,26 @@ test('the tin tells what was in it before', () => {
   game.dispatch({ type: 'money.move', amount: 30, what: 'gift' });
   assert.deepEqual(opens(), { money: 90, before: 60 });
 });
+
+test('a shutter doesn\'t stay down before somebody who has said that they come past, and the pull after that is the last one', () => {
+  const { game, here, waits } = morning();
+  const [caller] = game.state.days.callers;
+  game.state.days.convoy = { who: caller!.who, car: caller!.car, job: null, at: 18 * 60, past: null };
+  here.chain.pull(-0.3);
+  waits(0.3);
+  assert.ok(here.chain.goal < 1, 'one may pull at it');
+  here.chain.pull(-0.5);
+  waits(0.3);
+  assert.equal(here.chain.goal, 1, 'but not all the way');
+  here.chain.pull(-0.5);
+  game.dispatch({ type: 'day.convoy' });
+  waits(0.3);
+  assert.equal(here.chain.goal, 1, 'and when they come one sees them');
+  here.chain.pull(-1);
+  waits(0.3);
+  assert.equal(here.chain.goal, 1, 'all of them');
+  waits(45);
+  here.chain.pull(-1);
+  waits(0.5);
+  assert.equal(here.chain.goal, 0);
+});

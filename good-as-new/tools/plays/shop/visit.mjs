@@ -14,7 +14,7 @@ export const options = { page: 'index.html', query: 'scene=shop&quality=low', si
 /** All of its chapters, for whoever wants to live some of them otherwise. */
 export const life = (play) => {
   const { state, step, key, shot, expect } = play;
-  const { until, talksTo, lies, reads, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
+  const { until, talksTo, lies, reads, opens, closes, uses, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
 
   /** Whoever is the next to come. They tell what it does, and are asked twice. */
   const next = async () => {
@@ -121,6 +121,7 @@ export const life = (play) => {
       await step(3);
       await shot('16-monday');
       expect(now.clock.day === 8, `a Monday later: ${JSON.stringify(now.clock)}`);
+      expect(now.weather.look === 'rain', `and it rains: ${JSON.stringify(now.weather)}`);
     },
     /** Whoever comes first, whatever they have: a look at it, no idea, and the truth. */
     first: async () => {
@@ -142,23 +143,38 @@ export const life = (play) => {
       await claims(null, null, 'There’s nothing wrong with it', { picture: '20-nothing' });
       await step(3);
       await shot('21-believes');
-      // Whoever doesn't believe it wants it back all the same, and without a bill.
-      const now = await until('they go, or wait for their car', (one) => job(one, name).stage === 'done' || job(one, name).stage !== 'talk' || one.visit.lies === null, 12);
+      // Whoever hears that it is quiet takes it as it is. Whoever doesn't wants it back all the same, and without a bill.
+      let now = await state();
+      for (let i = 0; i < 24 && job(now, name).stage !== 'done'; i++) {
+        await step(0.5);
+        now = await state();
+      }
+      console.log(`${name}: ${job(now, name).stage}, ${job(now, name).price}`);
       if (job(now, name).stage !== 'done') await givesBack(name, id, 'No charge');
       else await until('they are gone', ({ cars }) => cars.every((one) => one.id !== id), 120);
+      await shot('22-gone');
     },
     /** The shutter comes down for the last time. One line, and the name of the shop. */
     end: async () => {
       await follow([[1.7, 1.2], [1.7, 2.8]]);
+      await until('she has gone', ({ people }) => people.every((one) => one.who !== 'bride'), 60);
+      // A hand on the chain, and one hears them. Whoever has said that they come past does so first.
+      const plays = (scene) => ({ story }) => story.scenes.some((one) => one.startsWith(`${scene}:`));
+      await toTheChain();
+      await uses('chain');
+      await until('they come', plays('they all come past'), 30);
+      await step(12);
+      await shot('23-past');
+      await until('they have gone past', (now) => !plays('they all come past')(now), 120);
       await closes();
       await until('that was it', ({ stage }) => stage === 'over', 5);
-      await shot('22-over');
+      await shot('24-over');
       await until('everything has been said', ({ visit }) => visit.over, 90);
       await step(4);
-      await shot('23-last-line');
+      await shot('25-last-line');
       await until('the name of the shop', ({ covered }) => covered, 20);
       await step(1);
-      await shot('24-title');
+      await shot('26-title');
     },
   };
 };

@@ -45,7 +45,7 @@ import { coming, Day } from './shop/day.ts';
 import type { KeptDay } from './shop/day.ts';
 import { Hands } from './shop/hands.ts';
 import type { KeptHands } from './shop/hands.ts';
-import { HourShown } from './shop/hour.ts';
+import { HourShown, forecast } from './shop/hour.ts';
 import { PARTS } from './shop/parts.ts';
 import type { Part } from './shop/parts.ts';
 
@@ -347,9 +347,8 @@ export class Shop implements Scene {
 
   #become(game: Game): void {
     this.game = game;
-    const { look, rain } = skyOf(game.content.plan!, game.state.clock.day);
-    this.weather = { look, much: look === 'sun' ? 0 : Math.max(0.5, rain) };
     this.hour.set(game.state.clock);
+    this.weather = forecast(game.content.plan!, this.hour.day);
   }
 
   greet(): void {
@@ -455,7 +454,9 @@ export class Shop implements Scene {
       if ('by' in event && event.by === 'you') this.done();
       if (event.type !== 'clock.moved') this.note(event.type);
     }
+    const { day: before } = this.hour;
     this.hour.step(dt, game.state.clock);
+    if (this.hour.day !== before) this.weather = forecast(game.content.plan!, this.hour.day);
     this.#lives(dt, events);
     this.#steps();
   }

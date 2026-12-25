@@ -112,6 +112,12 @@ export class Talk {
 
   // ---- Giving it back
 
+  /** Whoever is out for a walk hears that you are done. Whoever has left you the key for the night has slept elsewhere. */
+  fetch({ id, who, near }: Visit): void {
+    const stays = this.#state.days.callers.some(({ job, stays: left }) => job === id && left === true);
+    if (!stays && !near.includes(who)) this.#do({ type: 'job.near', job: id, who, here: true });
+  }
+
   /** What you can say when you give it back. As long as nobody has shaken hands on anything there is only one thing. */
   maySay({ stage }: Visit): readonly Sentence[] {
     return stage === 'work' ? ['new', 'holds', 'more', 'free'] : ['free'];

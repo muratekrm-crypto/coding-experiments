@@ -102,7 +102,7 @@ export class Pointing {
     const ray = this.#ray;
     ray.set(origin, direction);
     ray.far = reach;
-    // A car has two million triangles. The balls they lie in are asked first, and nothing behind the nearest hit at all.
+    // A car has a quarter of a million triangles. The balls they lie in are asked first, and nothing behind the nearest hit at all.
     const near: { mesh: Mesh; from: number }[] = [];
     for (const mesh of this.#piecesOf(view)) {
       const { center, radius } = ball.copy(mesh.geometry.boundingSphere!).applyMatrix4(mesh.matrixWorld);

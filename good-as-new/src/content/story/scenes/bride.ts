@@ -178,9 +178,9 @@ export const bride: readonly Scene[] = [
 
   // ---- Six o'clock --------------------------------------------------------------------------------
   {
-    // Whoever has a hand on the chain already, or somebody else's car over the pit.
+    // Whoever has a hand on the chain already, or somebody else's car over the pit. But she can't come past before she has gone.
     id: 'from far off', about: 'she has said six', rank: 'start', cast: ['street'], again: 'day',
-    if: { all: [{ is: 'open' }, coming, { not: { played: 'street.hooting', day: 'today' } }, { not: { is: 'stage', of: 'haggle' } }, { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'hour', of: { min: 18 } }] }] },
+    if: { all: [{ is: 'open' }, coming, { not: { here: 'bride' } }, { not: { played: 'street.hooting', day: 'today' } }, { not: { is: 'stage', of: 'haggle' } }, { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'hour', of: { min: 18 } }] }] },
     steps: [{ name: 'hoots', does: [{ who: 'street', does: 'street.hooting' }] }],
   },
   {
@@ -191,7 +191,8 @@ export const bride: readonly Scene[] = [
   {
     id: 'they all come past', about: 'nineteen cars at walking pace, and one of them has been in here', rank: 'start', cast: ['sabri', 'street', 'bride', 'father'], again: 'day', on: { on: 'does', is: { does: 'street.hooting' } }, if: { is: 'open' }, keeps: 60,
     steps: [
-      { name: 'one finger', order: 'convoy', does: [
+      // He means it: until they are round the corner nobody gives anybody a key.
+      { name: 'one finger', order: 'convoy', quiet: true, does: [
         { who: 'sabri', does: 'sabri.back from Vahit', at: 'post', if: { not: { here: 'sabri' } } },
         { who: 'sabri', does: 'sabri.one finger', at: 'post', looks: 'street', if: { here: 'sabri' } },
       ], until: { any: [{ all: [{ on: 'convoy.passed' }, { after: 7 }] }, { after: 10 }] }, then: [{ if: { is: 'convoy', of: 'runs' }, go: 'round the corner' }, { if: { is: 'convoy', of: ['steams', 'stands'] }, go: 'without a sound' }, { go: 'end' }] },

@@ -73,7 +73,7 @@ export function typed(line: string, stage: Stage): string | null {
       // But whoever gets married at five sees a hand on the chain and is off before six.
       const { days: { quiet }, clock: { minute } } = game.state;
       const { stays, waiting } = director.facts;
-      const enough = quiet || (stays && !waiting && minute >= FIVE) || minute >= SIX;
+      const enough = quiet || (stays && waiting.length === 0 && minute >= FIVE) || minute >= SIX;
       if (!enough && commandOf({ what: 'send off', who: null }, game.state) === null) shop.bench.send({ type: 'clock.wait', minutes: SIX - minute });
     }
     stage.you({ type: 'you.pulls' });

@@ -123,6 +123,7 @@ export async function weather(shop: Shop): Promise<Part> {
   let said: Weather = shop.weather;
   const uniforms = stage.materials.set().uniforms;
   let time = 0;
+  let { day } = shop.hour;
 
   const fall = (dt: number): void => {
     rain.view(stage.camera, dt);
@@ -138,8 +139,9 @@ export async function weather(shop: Shop): Promise<Part> {
       if (shop.weather !== said) {
         goal = shop.weather;
         said = goal;
-        // Whoever holds the sun for a picture wants all of it at once.
-        if (shop.hour.held) sky.set(goal);
+        // Whoever holds the sun for a picture wants all of it at once, and what has come in a night has been there for hours.
+        if (shop.hour.held || shop.hour.day !== day) sky.set(goal);
+        ({ day } = shop.hour);
       }
       sky.step(dt, goal);
       if (sky.now !== said) shop.weather = said = sky.now;
@@ -166,6 +168,7 @@ export async function weather(shop: Shop): Promise<Part> {
     },
     stand() {
       goal = said = shop.weather;
+      ({ day } = shop.hour);
       sky.set(goal);
     },
     stop() {

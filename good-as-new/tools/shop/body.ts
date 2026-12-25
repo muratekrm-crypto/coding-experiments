@@ -116,6 +116,8 @@ function giveBack({ bench, visits }: Shopful, asking: boolean): string | null {
   return theirs ? `You put ${name} into their hands. ${bench.say('given back', `${bench.person(who)} holds ${it} like a lost child.`, `${bench.person(who)} looks at ${it} for a while, and puts ${it} on the front seat.`)}` : `${bench.person(who)} doesn't want ${name}, and lays ${it} on your bench.`;
 }
 
+const NO_TINS = 'Nothing on a string hangs on anything here. (walk round the car, if there is one)';
+
 /** What still hangs on the car can be pointed at. */
 function pointAt(line: Line, { bench, visits }: Shopful): string | null {
   const what = thingIn(line) ?? bench.book.seen ?? null;
@@ -179,8 +181,8 @@ const PIPES = ['pipe', 'silencer', 'hanger'];
 export const FOUND: readonly Rule[] = [
   rule('wipe my hands', /^(wipe|clean|wash|dry)( off)? (my |your |both |the )*hands?\b/, (_, { visits }) => visits.wipe()),
   rule('untie the tins', /^(untie|cut|unhook|undo)\b.*\b(tins|cans|strings?)\b/, (line, shop) => take(line, shop)
-    ?? (shop.bench.car.strangers.some(({ what }) => what === 'tins') ? 'You haven\'t been round to the back yet. (look at the tins)' : 'Nobody has tied anything to this car.')),
-  rule('show them the tins', /^(ask|tell|show|point|whose|who|why|what|are|is|do|does|did|have)\b.*\b(tins|cans|strings?)\b/, (line, shop) => giveBack(shop, true) ?? pointAt(line, shop)),
+    ?? (shop.bench.car.strangers.some(({ what }) => what === 'tins') ? 'You haven\'t been round to the back yet. (look at the tins)' : NO_TINS)),
+  rule('show them the tins', /^(ask|tell|show|point|whose|who|why|what|are|is|do|does|did|have)\b.*\b(tins|cans|strings?)\b/, (line, shop) => giveBack(shop, true) ?? pointAt(line, shop) ?? NO_TINS),
   rule('ask whose it is', /^(ask|whose|is (it|this|that)|does)\b.*\b(whose|yours|his|hers|theirs|belongs?)\b|^whose\b(?! car)|^(show|hold up) (him |her |them )?(it|them|bottle|melon|marble|tin|spanner|screwdriver)\b/, (line, shop) => (line.has(/\bcar\b/) ? null
     : giveBack(shop, true) ?? pointAt(line, shop) ?? (line.has(/\bwhose\b/) ? 'You have nothing in your hand that could be anybody\'s. (take out what lies there first)' : null))),
   rule('give it back', /^(give|hand|return)\b.*\b(it|them|back|over|bottle|melon|marble|tin|paint|spanner|screwdriver)\b/, (line, shop) => (line.has(/\b(money|half|some|\d+|key|car|old|part|together)\b/) ? null : giveBack(shop, false))),

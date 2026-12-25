@@ -65,11 +65,11 @@ function handle(app: App): Handle {
   return {
     views,
     state: () => {
-      const { game: { state }, room, cars, hour, ground, chain, things, hands: { on, verbs, parts } } = scene();
+      const { game: { state }, room, cars, hour, weather, ground, chain, things, hands: { on, verbs, parts } } = scene();
       const { feet } = scene().player.rig.walker;
       return {
         story: null, people: [], ...people()?.told, visit: visit()?.told ?? null,
-        day: state.days.number, stage: state.days.stage, clock: state.clock, shown: hour.shown, money: state.money,
+        day: state.days.number, stage: state.days.stage, clock: state.clock, shown: hour.shown, weather, money: state.money,
         callers: state.days.callers.map(({ id, who, car, stage }) => ({ id, who, car, stage })),
         jobs: state.jobs.map(({ id, who, car, stage, price, paid, said, outcome }) => ({ id, who, car, stage, price, paid, say: said?.say ?? null, outcome })),
         shutter: room.open, goal: chain.goal, gap: room.shutter.gap, above: ground.above, feet, things: things.names,
