@@ -33,8 +33,8 @@ import type { LampName } from '../shop/room.ts';
 import { swingsOf } from '../shop/swings.ts';
 import type { Swing } from '../shop/swings.ts';
 import { Things, boxOf } from '../shop/things.ts';
-import { Cars } from './shop/cars.ts';
-import type { KeptCar } from './shop/cars.ts';
+import { Cars, NOBODY } from './shop/cars.ts';
+import type { KeptCars } from './shop/cars.ts';
 import { Day } from './shop/day.ts';
 import type { KeptDay } from './shop/day.ts';
 import { HourShown } from './shop/hour.ts';
@@ -77,7 +77,7 @@ interface Place extends Whereabouts {
   readonly open: readonly string[];
   /** Lamps that somebody has switched the other way than the hour would. */
   readonly lamps: readonly LampName[];
-  readonly cars: Readonly<Record<string, KeptCar>>;
+  readonly cars: KeptCars;
   readonly day: KeptDay;
   readonly parts: Readonly<Record<string, unknown>>;
 }
@@ -215,8 +215,13 @@ export class Shop implements Scene {
 
   /** The rest of the world: the street, and whatever hangs in `PARTS`. */
   async #fill(): Promise<void> {
-    const { stage, room, models } = this;
-    this.#outside = await models.load(STREET_PACK).then((mould) => Outside.build(stage, room.regions, mould), () => null);
+    const { stage, room, models, ground, cars } = this;
+    // Both are still being built (1.14). Without them there is no street, and what the truck would bring is pushed.
+    await models.load(STREET_PACK).then(async (mould) => {
+      this.#outside = await Outside.build(stage, room.regions, mould);
+      ground.add(mould);
+    }, () => {});
+    void cars.loadTruck().catch(() => {});
     for (const [name, make] of Object.entries(PARTS)) {
       const part = make(this);
       if (part instanceof Promise) void part.then((one) => this.#join(name, one));
@@ -322,7 +327,7 @@ export class Shop implements Scene {
     return {
       dock: rig.dock?.id ?? null, x, z, yaw: rig.look.yaw, pitch: rig.look.pitch, above: this.ground.above, title: this.#title,
       shutter: this.chain.goal, open: this.#swings.filter(({ goal }) => goal > 0.5).map(({ name }) => name), lamps: this.room.others,
-      cars: this.cars.kept(), day: this.day.kept,
+      cars: this.cars.kept, day: this.day.kept,
       parts: { ...this.#kept, ...Object.fromEntries([...this.#parts].flatMap(([name, part]) => (part.keep === undefined ? [] : [[name, part.keep()]]))) },
     };
   }
@@ -331,7 +336,7 @@ export class Shop implements Scene {
   #first(): Place {
     const { at: [x, , z], turn } = MARKS['you.start'];
     const you = this.#title ? TITLE : { x, z, yaw: (turn * Math.PI) / 180, pitch: 0 };
-    return { dock: null, ...you, above: false, title: this.#title, shutter: this.#title ? UP : 0, open: [], lamps: [], cars: {}, day: { coming: [], leaving: [] }, parts: {} };
+    return { dock: null, ...you, above: false, title: this.#title, shutter: this.#title ? UP : 0, open: [], lamps: [], cars: NOBODY, day: { coming: [], leaving: [] }, parts: {} };
   }
 
   stand(kept: unknown): void {
@@ -344,7 +349,7 @@ export class Shop implements Scene {
     this.#bars();
     for (const swing of this.#swings) swing.set(all.open.includes(swing.name) ? 1 : 0);
     this.room.others = all.lamps;
-    this.cars.stand(all.cars);
+    this.cars.kept = all.cars;
     this.day.kept = all.day;
     this.#kept = all.parts;
     for (const [name, part] of this.#parts) part.stand?.(all.parts[name]);

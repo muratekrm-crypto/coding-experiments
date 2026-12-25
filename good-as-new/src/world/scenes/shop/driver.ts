@@ -6,8 +6,8 @@
 import type { CarId, CarRun, Game } from '../../../sim/index.ts';
 import type { Way } from './way.ts';
 
-/** m/s along the road, in a bend, between the posts, and by hand. */
-const PACE = { road: 7.5, bend: 2.7, door: 1.5, back: 1.7, hands: 0.75 } as const;
+/** m/s along the road, in a bend, between the posts, by hand, and by hand along the street. */
+const PACE = { road: 7.5, bend: 2.7, door: 1.5, back: 1.7, hands: 0.8, pushed: 1.5 } as const;
 /** m/s² somebody brakes with who carries a glass of tea on the seat beside them. */
 const BRAKES = 1.1;
 /** Seconds on the key and off again, before somebody gets out and pushes. */
@@ -31,9 +31,13 @@ export class Driver {
   /** Seconds since the last change of gear. */
   #shifted = 9;
 
-  constructor(game: Game, car: CarId) {
+  readonly #road: number;
+
+  /** `road`: m/s where nothing is in the way. */
+  constructor(game: Game, car: CarId, road: number = PACE.road) {
     this.#game = game;
     this.#car = car;
+    this.#road = road;
   }
 
   /** `until`: metres along the way that one can go at most just now, because somebody stands there. True when it has arrived. */
@@ -50,12 +54,12 @@ export class Driver {
 
   #pace({ at, by }: Going, way: Way, left: number): number {
     if (left < 0.02) return 0;
-    if (by === 'hands') return Math.min(PACE.hands, Math.sqrt(2 * 0.4 * left) + 0.05);
-    let most: number = way.gear < 0 ? PACE.back : PACE.road;
+    if (by === 'hands') return Math.min(way.gear > 0 && way.at(at + 3).x < -6 ? PACE.pushed : PACE.hands, Math.sqrt(2 * 0.4 * left) + 0.05);
+    let most: number = way.gear < 0 ? PACE.back : this.#road;
     // Whoever knows the way slows down before the bend and not in it.
     for (let ahead = 0; ahead < 24; ahead += 1) {
       const { bend, x, z } = way.at(at + ahead);
-      const here = z < 7.6 && x > -3 && way.gear > 0 ? PACE.door : Math.abs(bend) > 0.09 ? PACE.bend : PACE.road;
+      const here = z < 7.6 && x > -3 && way.gear > 0 ? PACE.door : Math.abs(bend) > 0.09 ? PACE.bend : this.#road;
       most = Math.min(most, Math.sqrt(here * here + 2 * BRAKES * ahead));
     }
     return Math.min(most, Math.sqrt(2 * BRAKES * 0.8 * left) + 0.04);
@@ -83,7 +87,7 @@ export class Driver {
         // On the clutch as long as it creeps, as everybody does it who has a wall on both sides.
         clutch: this.#shifted < 0.2 || (slow && (!moves || off < -0.25)) ? 1 : slow || this.#shifted < 0.6 ? 0.42 : 0,
         throttle: moves && off > -0.1 ? Math.min(0.42, 0.1 + 0.16 * Math.max(0, off)) : 0,
-        brake: moves && off > -0.12 ? 0 : Math.min(0.5, 0.05 + 0.12 * -off),
+        brake: moves && off > -0.12 ? 0 : Math.min(0.5, 0.06 + (moves ? 0.12 : 0.3) * -off),
         handbrake: false, steer: Math.min(1, Math.max(-1, -bend * gear * run.spec.road.ride.circle)),
       });
       this.#stuck = moves && speed < 0.08 ? this.#stuck + dt : 0;

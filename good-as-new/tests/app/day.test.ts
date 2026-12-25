@@ -5,14 +5,15 @@ import { demirkuyu } from '../../src/content/people/index.ts';
 import { slice } from '../../src/content/days.ts';
 import { createGame } from '../../src/sim/index.ts';
 import type { Game } from '../../src/sim/index.ts';
-import type { Cars, Spot } from '../../src/world/scenes/shop/cars.ts';
+import type { Cars } from '../../src/world/scenes/shop/cars.ts';
+import type { Stand } from '../../src/world/scenes/shop/traffic.ts';
 import { Day } from '../../src/world/scenes/shop/day.ts';
 import { onlyThis } from '../../src/world/scenes/shop/visit.ts';
 
 const DT = 1 / 30;
 
 function set(game: Game) {
-  const here = new Map<string, Spot>();
+  const here = new Map<string, Stand>();
   const told: string[] = [];
   let open = 0;
   const cars = {
@@ -25,14 +26,15 @@ function set(game: Game) {
       here.set(id, spot);
       day.stands(id, spot);
     },
-    enter: (id: string) => {
-      told.push(`${id} drives in`);
-      here.set(id, 'bay');
-      day.stands(id, 'bay');
-    },
+    open: true,
     leave: (id: string) => {
       told.push(`${id} leaves`);
       here.delete(id);
+      const next = [...here.keys()][0];
+      if (next === undefined || [...here.values()].includes('bay')) return;
+      told.push(`${next} drives in`);
+      here.set(next, 'bay');
+      day.stands(next, 'bay');
     },
     take: (id: string) => here.delete(id),
   } as unknown as Cars;

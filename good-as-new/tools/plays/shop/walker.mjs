@@ -68,6 +68,7 @@ export async function begin({ page, state, step, click, expect }, words = 'New g
   const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox({ timeout: 30_000 });
   expect(box !== null, `there is "${words}" to choose`);
   await click([box.x + box.width / 2, box.y + box.height / 2]);
+  // What is read from the storage takes real time, and the clock of the game knows nothing of it.
   for (let i = 0; (await state()).covered; i++) {
     expect(i < 300, 'the paper goes up');
     await page.waitForTimeout(100);

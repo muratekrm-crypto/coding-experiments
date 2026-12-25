@@ -1,10 +1,10 @@
 /**
- * All cars that are here: what one sees and hears of each, where it stands, and how it comes and goes.
- * There is one owner for them and their running machines, and that is this. Everybody else asks:
+ * All cars that are here: what one sees and hears of each. Who stands where and whose turn it is decides
+ * `traffic.ts`. There is one owner for them and their running machines, and that is this. Everybody else asks:
  *
  *     cars.bay                                 // the one between the posts, or null: `view`, `run`, `signals`, `pose`
  *     cars.get('cream')?.view.open('fl', 1)
- *     cars.arrive('cream', 'engine');          // by the arch, to the bay, or to the apron if somebody is in there
+ *     cars.arrive('cream', 'wheels');          // by the arch, to the bay, or as near as there is room
  *     cars.leave('cream');                     // backwards, and by the arch
  *     cars.put('taxi', 'kerb');                // stands there, as if it had always
  *     cars.onStands = (id, spot) => …; cars.onGone = (id) => …;
@@ -14,7 +14,7 @@ import type { Object3D } from 'three';
 import { Machine } from '../../../audio/machine.ts';
 import type { AudioGraph } from '../../../audio/graph.ts';
 import { runFor, signals } from '../../../sim/index.ts';
-import type { CarId, CarRun, Game, GameEvent, Signals } from '../../../sim/index.ts';
+import type { CarId, CarRun, Comes, GameEvent, Signals } from '../../../sim/index.ts';
 import { CarView, loadCar } from '../../car/view.ts';
 import type { CarModels } from '../../car/view.ts';
 import type { Models, Mould } from '../../render/model.ts';
@@ -22,38 +22,15 @@ import type { Regions } from '../../render/regions.ts';
 import type { Stage } from '../../render/stage.ts';
 import { carAt } from '../../shop/ground.ts';
 import type { Ground } from '../../shop/ground.ts';
-import { Driver } from './driver.ts';
-import type { Going } from './driver.ts';
 import { Plates } from './plates.ts';
-import { AXLE, poseAt, wayIn, waysOut } from './way.ts';
-import type { Pose, Way } from './way.ts';
-
-/** Where a car stands. `way`: it is on one. */
-export type Spot = 'bay' | 'apron' | 'kerb' | 'wall' | 'way';
-const MARK = { bay: 'car.hook', apron: 'car.apron', kerb: 'car.kerb', wall: 'car.parked' } as const;
+import { Tow } from './tow.ts';
+import { Traffic } from './traffic.ts';
+import type { Kept, Rolling, Spot, Stand, TrafficKit } from './traffic.ts';
+import { Truck } from './truck.ts';
+import { AXLE } from './way.ts';
+import type { Pose } from './way.ts';
 
 const WHEELS = ['fl', 'fr', 'rl', 'rr'] as const;
-/** Seconds whoever has come lets the engine run, so that you can hear what they have come for. */
-const LISTENS = 4;
-/** Somebody has to be so far from the line of a car. */
-const APART = 1.25;
-/** The shutter has to be up so far, in metres, before anybody drives in. */
-const HIGH = 2;
-/** Metres in front of the door where they wait for that. */
-const BEFORE = 7.6;
-
-/** On the way: from where to where, how far, and how. */
-interface Trip extends Going {
-  readonly to: 'bay' | 'apron' | 'gone';
-  readonly from: Pose;
-  leg: number;
-}
-
-/** What a save says about a car. */
-export interface KeptCar {
-  readonly spot: Spot;
-  readonly on?: Trip;
-}
 
 /** How high the ground is where a wheel stands: the apron falls to the drain, and the road rises in its middle. */
 export function groundAt(z: number): number {
@@ -63,26 +40,19 @@ export function groundAt(z: number): number {
 }
 
 export class Car {
-  readonly id: CarId;
   readonly view: CarView;
   readonly voice: Machine;
-  spot: Spot = 'bay';
-  pose: Pose = poseAt('car.hook');
+  /** Where it is, and where to. */
+  readonly rolls: Rolling;
   /** What the rules gave off in the last frame. */
   signals: Signals;
-  /** Metres its wheels have rolled, ahead less back, and where the front ones point. */
-  rolled = 0;
-  steer = 0;
-  /** Seconds since it has come to stand. */
-  rests = 0;
   /** Takes it out of the part of the world it stands in. One that rolls is in none, and always drawn. */
-  goesOut: () => void = () => {};
-  going: (Trip & { readonly ways: readonly Way[]; readonly driver: Driver }) | null = null;
+  goesOut: (() => void) | null = null;
   readonly #sprung: Object3D | undefined;
   readonly #wheels: readonly (Object3D | null)[];
 
-  constructor(id: CarId, view: CarView, voice: Machine, now: Signals) {
-    this.id = id;
+  constructor(rolls: Rolling, view: CarView, voice: Machine, now: Signals) {
+    this.rolls = rolls;
     this.view = view;
     this.voice = voice;
     this.signals = now;
@@ -90,32 +60,45 @@ export class Car {
     this.#wheels = WHEELS.map((name) => view.part(`wheel_${name}`));
   }
 
+  get id(): CarId {
+    return this.rolls.id;
+  }
+
+  get spot(): Spot {
+    return this.rolls.spot;
+  }
+
+  get pose(): Pose {
+    return this.rolls.pose;
+  }
+
   /** The way its nose looks. */
   ahead(out = new Vector3()): Vector3 {
     return out.set(-Math.sin(this.pose.turn), 0, -Math.cos(this.pose.turn));
   }
 
-  /** Stands on its wheels, wherever they are. */
+  /** Stands on its wheels, wherever they are, or hangs on the hook with two of them. */
   place(): void {
-    const { x, z, turn } = this.pose;
+    const { pose: { x, z, turn }, nose } = this.rolls;
     const reach = Math.cos(turn) * AXLE;
-    const [front, rear] = [groundAt(z - reach), groundAt(z + reach)];
+    const [front, rear] = [groundAt(z - reach) + nose, groundAt(z + reach)];
     const { root } = this.view;
     root.position.set(x, (front + rear) / 2, z);
     root.rotation.set((front - rear) / (2 * AXLE), turn, 0, 'YXZ');
   }
 
   /** After the view has been brought up to date: what only somebody knows who has seen it roll. */
-  rolls(radius: number): void {
+  sways(radius: number): void {
     const { ride } = this.signals;
+    const { steer, rolled } = this.rolls;
     if (this.#sprung !== undefined) {
       this.#sprung.rotation.x -= ride.pitch;
       this.#sprung.position.y += (ride.lift.front + ride.lift.rear) / 2;
     }
     this.#wheels.forEach((wheel, i) => {
       if (wheel === null) return;
-      if (i < 2) wheel.quaternion.premultiply(q.setFromAxisAngle(UP, this.steer));
-      wheel.quaternion.multiply(q.setFromAxisAngle(ACROSS, -this.rolled / radius));
+      if (i < 2) wheel.quaternion.premultiply(q.setFromAxisAngle(UP, steer));
+      wheel.quaternion.multiply(q.setFromAxisAngle(ACROSS, -rolled / radius));
     });
     this.view.root.updateMatrixWorld(true);
   }
@@ -124,25 +107,25 @@ export class Car {
 const q = new Quaternion();
 const [UP, ACROSS] = [new Vector3(0, 1, 0), new Vector3(1, 0, 0)];
 
-export interface CarsKit {
+export interface CarsKit extends TrafficKit {
   readonly stage: Stage;
   readonly models: Models;
   readonly sound: AudioGraph;
   readonly ground: Ground;
   readonly regions: Regions;
-  game(): Game;
-  /** Somebody's feet, for whoever drives to look out for. */
-  feet(): { readonly x: number; readonly z: number; readonly y: number };
-  /** Metres under the shutter. */
-  gap(): number;
 }
 
+/** What a save says about all of them. */
+export type KeptCars = Kept;
+export const NOBODY: KeptCars = { cars: {}, yard: null, tow: null };
+
 export class Cars {
-  onStands: (id: CarId, spot: Spot) => void = () => {};
+  onStands: (id: CarId, spot: Stand) => void = () => {};
   onGone: (id: CarId) => void = () => {};
   /** Has waited for somebody who stands in the way. */
   onWaits: (id: CarId) => void = () => {};
   readonly #kit: CarsKit;
+  readonly #traffic: Traffic;
   readonly #here = new Map<CarId, Car>();
   /** Made ahead of time, by what they wear. */
   readonly #spare = new Map<string, CarView[]>();
@@ -151,14 +134,26 @@ export class Cars {
   readonly #home = new Map<CarId, number>();
   #packs: CarModels | null = null;
   #press: Mould | null = null;
-  #waited = 0;
+  #truck: Truck | null = null;
 
   constructor(kit: CarsKit) {
     this.#kit = kit;
+    this.#traffic = new Traffic(kit);
+    this.#traffic.onStands = (id, spot) => this.onStands(id, spot);
+    this.#traffic.onWaits = (id) => this.onWaits(id);
+    this.#traffic.onGone = (id) => {
+      this.take(id);
+      this.onGone(id);
+    };
   }
 
   async load(): Promise<void> {
     [this.#packs, this.#press] = await Promise.all([loadCar(this.#kit.models, 'keklik'), this.#kit.models.load('plates')]);
+  }
+
+  /** The tow truck. Until it is there, what it would bring is pushed. */
+  async loadTruck(): Promise<void> {
+    this.#truck = await Truck.load(this.#kit);
   }
 
   get all(): readonly Car[] {
@@ -188,34 +183,32 @@ export class Cars {
     if (spare.length === 0) this.#spare.set(wears.join(), [this.#make(wears)]);
   }
 
-  arrive(id: CarId, by: Going['by']): void {
-    const car = this.#bring(id);
-    const to = this.bay === null && !this.all.some(({ going }) => going?.to === 'bay') ? 'bay' : 'apron';
-    this.#sets(car, { to, from: poseAt('car.hook'), leg: 0, by, at: by === 'hands' ? wayIn().where(({ x }) => x > -7.5) : 0, speed: 0 });
+  /** Somebody else has just come in by the arch, and there is no room under it yet. */
+  get open(): boolean {
+    return this.#traffic.open && this.#traffic.tow === null;
   }
 
-  /** From the apron into the bay, now that it is free. */
-  enter(id: CarId): void {
-    const car = this.#here.get(id)!;
-    this.#sets(car, { to: 'bay', from: car.pose, leg: 0, by: 'engine', at: wayIn().where(({ z }) => z <= car.pose.z), speed: 0 });
+  /** By the arch and as near as there is room, or out of the side street on the hook. */
+  arrive(id: CarId, how: Comes): void {
+    this.#wakes(id);
+    const tows = how === 'towed' && this.#truck !== null;
+    this.#shows(tows ? this.#traffic.bring(id, new Tow(this.#kit.game().content)) : this.#traffic.arrive(id, how === 'wheels' ? 'engine' : 'hands'));
   }
 
+  /** Backwards, and out by the arch, as soon as nobody is in the way. */
   leave(id: CarId): void {
-    const car = this.#here.get(id)!;
-    this.#sets(car, { to: 'gone', from: car.pose, leg: 0, by: 'engine', at: 0, speed: 0 });
+    this.#traffic.leave(id);
   }
 
-  put(id: CarId, spot: Exclude<Spot, 'way'>): Car {
-    const car = this.#bring(id);
-    Object.assign(car, { going: null, pose: poseAt(MARK[spot]), rests: LISTENS });
-    this.#moves(car);
-    this.#parks(car, spot);
-    return car;
+  put(id: CarId, spot: Stand): Car {
+    this.#wakes(id);
+    return this.#shows(this.#traffic.put(id, spot));
   }
 
   /** It isn't here any more, and whoever drives it switches off somewhere else. */
   take(id: CarId): void {
     if (!this.#here.has(id)) return;
+    this.#traffic.drop(id);
     this.#clear(id);
     if (this.#kit.game().state.cars[id] === undefined) return;
     this.#home.set(id, 1);
@@ -227,7 +220,7 @@ export class Cars {
     const car = this.#here.get(id)!;
     this.#here.delete(id);
     car.voice.stop();
-    car.goesOut();
+    car.goesOut?.();
     car.view.root.visible = false;
     const wears = this.#wears(id).join();
     this.#spare.set(wears, [...(this.#spare.get(wears) ?? []), car.view]);
@@ -245,46 +238,44 @@ export class Cars {
     return view;
   }
 
-  #bring(id: CarId): Car {
+  #wakes(id: CarId): void {
+    this.#home.delete(id);
+    this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: true });
+  }
+
+  /** What one sees and hears of something that is here. */
+  #shows(rolls: Rolling): Car {
+    const { id } = rolls;
     const known = this.#here.get(id);
-    if (known !== undefined) return known;
+    if (known !== undefined) {
+      this.#moves(known);
+      return known;
+    }
     const wears = this.#wears(id);
     const view = this.#spare.get(wears.join())?.pop() ?? this.#make(wears);
     const run = this.run(id);
-    const car = new Car(id, view, new Machine(this.#kit.sound, run, { character: 'saloon' }), signals(run));
+    const car = new Car(rolls, view, new Machine(this.#kit.sound, run, { character: 'saloon' }), signals(run));
     view.root.visible = true;
     view.sync(run.car);
     this.#plates.get(view)!.words = run.car.plate;
     this.#here.set(id, car);
-    this.#home.delete(id);
-    this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: true });
+    this.#moves(car);
     return car;
   }
 
-  #sets(car: Car, trip: Trip): void {
-    const ways = trip.to === 'gone' ? waysOut(trip.from) : [wayIn()];
-    car.goesOut();
-    car.spot = 'way';
-    car.going = { ...trip, ways, driver: new Driver(this.#kit.game(), car.id) };
-    car.pose = ways[trip.leg]!.at(trip.at);
-    this.#moves(car);
-  }
-
-  #parks(car: Car, spot: Exclude<Spot, 'way'>): void {
-    car.goesOut();
-    car.spot = spot;
-    car.goesOut = this.#kit.regions.put(spot === 'bay' ? 'shop' : 'street', car.view.root);
-  }
-
+  /** The things that have to know where it is now. */
   #moves(car: Car): void {
-    const { x, z, turn } = car.pose;
+    const { spot, pose: { x, z, turn }, id } = car;
     car.place();
     car.voice.stand([x, 0, z], turn);
-    this.#kit.ground.gate(`car ${car.id}`, carAt(x, z, turn));
+    this.#kit.ground.gate(`car ${id}`, carAt(x, z, turn));
+    car.goesOut?.();
+    car.goesOut = spot === 'way' ? null : this.#kit.regions.put(spot === 'bay' ? 'shop' : 'street', car.view.root);
   }
 
   // ---- Every frame
 
+  /** Whoever drives works the pedals. Before the game ticks. */
   step(dt: number): void {
     for (const [id, left] of this.#home) {
       if (left > 0) this.#home.set(id, left - dt);
@@ -293,69 +284,11 @@ export class Cars {
         if (this.#kit.game().state.cars[id] !== undefined) this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: false });
       }
     }
-    for (const car of this.all) {
-      if (car.going !== null) this.#rolls(car, dt);
-      else {
-        const before = car.rests;
-        car.rests += dt;
-        if (before < LISTENS && car.rests >= LISTENS) this.#kit.game().dispatch({ type: 'car.wish', car: car.id, by: 'owner', wish: 'stop' });
-      }
-    }
-  }
-
-  #rolls(car: Car, dt: number): void {
-    const going = car.going!;
-    const way = going.ways[going.leg]!;
-    const end = going.to === 'apron' ? way.where(({ z }) => z <= poseAt('car.apron').z) : Infinity;
-    const until = Math.min(end, this.#free(car, way));
-    const before = going.at;
-    const run = this.run(car.id);
-    let there = going.driver.step(dt, going, way, run, until);
-    there ||= going.at >= end - 0.04 && going.speed < 0.06;
-    if (going.driver.gives && going.by === 'engine') going.by = 'hands';
-    const here = way.at(going.at);
-    car.pose = here;
-    car.rolled += (going.at - before) * way.gear;
-    car.steer += (Math.atan(2 * AXLE * here.bend * way.gear) - car.steer) * Math.min(1, dt * 6);
-    this.#waited = until < end && going.speed < 0.05 ? this.#waited + dt : 0;
-    if (this.#waited > 2.5) {
-      this.#waited = -6;
-      this.onWaits(car.id);
-    }
-    this.#moves(car);
-    if (!there) return;
-    if (going.leg < going.ways.length - 1) {
-      Object.assign(going, { leg: going.leg + 1, at: 0, speed: 0 });
-      return;
-    }
-    car.going = null;
-    if (going.to === 'gone') {
-      this.take(car.id);
-      this.onGone(car.id);
-      return;
-    }
-    this.#parks(car, going.to);
-    car.rests = 0;
-    going.driver.stops(true);
-    this.onStands(car.id, going.to);
-  }
-
-  /** Metres along its way that are free: nobody drives over anybody, through a shutter or into another car. */
-  #free(car: Car, way: Way): number {
-    const { at, by } = car.going!;
-    const { x, z, y } = this.#kit.feet();
-    if (way.gear > 0 && this.#kit.gap() < HIGH && z > 0 && car.pose.z > BEFORE - 0.1 && car.going!.to === 'bay') {
-      return way.where((pose) => pose.z <= BEFORE);
-    }
-    // Whoever lies in the pit is driven over, and has a good view.
-    if (y < -0.5) return Infinity;
-    for (let ahead = by === 'hands' ? 1.2 : 0; ahead < 7; ahead += 0.25) {
-      const pose = way.at(at + ahead);
-      const [dx, dz] = [x - pose.x, z - pose.z];
-      const [across, along] = [dx * Math.cos(pose.turn) - dz * Math.sin(pose.turn), (dx * Math.sin(pose.turn) + dz * Math.cos(pose.turn)) * -way.gear];
-      if (Math.abs(across) < APART && along > 0 && along < 2.4) return at + Math.max(0, ahead - 0.8);
-    }
-    return Infinity;
+    const before = this.all.map(({ rolls: { spot, pose } }) => ({ spot, pose }));
+    this.#traffic.step(dt);
+    this.all.forEach((car, i) => {
+      if (car.spot !== before[i]?.spot || car.pose !== before[i]?.pose) this.#moves(car);
+    });
   }
 
   /** Brings every one of them up to date with the rules. After the game has ticked. */
@@ -369,35 +302,33 @@ export class Cars {
       car.view.detail = far > (car.view.detail === 'far' ? 11 : 12.5) ? 'far' : 'near';
       car.place();
       car.view.update(run.car, car.signals, dt);
-      car.rolls(run.spec.road.wheel);
+      car.sways(run.spec.road.wheel);
       car.voice.hear(car.signals, ear, { hood: car.view.isOpen('bonnet') > 0.5 ? 0 : 1 });
     }
+    this.#truck?.show(dt, ear, this.#traffic.tow);
   }
 
   // ---- Saves
 
-  kept(): Record<CarId, KeptCar> {
-    return Object.fromEntries(this.all.map(({ id, spot, going }) => {
-      if (going === null) return [id, { spot }];
-      const { to, from, leg, by, at, speed } = going;
-      return [id, { spot, on: { to, from, leg, by, at, speed } }];
-    }));
+  get kept(): KeptCars {
+    return this.#traffic.kept;
   }
 
   /** Everything as a save says. What it doesn't know isn't here. */
-  stand(kept: Readonly<Record<CarId, KeptCar>>): void {
+  set kept(kept: KeptCars) {
     for (const { id } of this.all) this.#clear(id);
     this.#home.clear();
     const { cars } = this.#kit.game().state;
-    for (const [id, { live }] of Object.entries(cars)) if (live.awake && kept[id] === undefined) this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: false });
-    for (const [id, { spot, on }] of Object.entries(kept)) {
-      if (cars[id] === undefined) continue;
-      if (on === undefined) this.put(id, spot === 'way' ? 'bay' : spot);
-      else this.#sets(this.#bring(id), on);
+    for (const [id, { live }] of Object.entries(cars)) if (live.awake && kept.cars[id] === undefined) this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: false });
+    this.#traffic.kept = kept;
+    for (const rolls of this.#traffic.all) {
+      this.#wakes(rolls.id);
+      this.#shows(rolls);
     }
   }
 
   stop(): void {
     for (const { voice } of this.all) voice.stop();
+    this.#truck?.stop();
   }
 }

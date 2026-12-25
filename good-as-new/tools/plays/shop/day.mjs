@@ -1,0 +1,88 @@
+/**
+ * The first morning with keys and mouse: the shutter goes up on its chain, a car comes in by itself, is let
+ * go with two slaps on the roof and backs out again. In between the page is closed twice, once while the
+ * car is still rolling and once while it stands there.
+ *   node tools/play.mjs tools/plays/shop/day.mjs [--query scene=shop&quality=low&strips=1] [--dist dist]
+ */
+import { begin, legs } from './walker.mjs';
+
+export const options = { page: 'index.html', query: 'scene=shop&quality=low', size: '960x540' };
+
+export default async (play) => {
+  const { gan, state, step, press, release, moveTo, click, shot, strip, reload, expect, page, options: { query } } = play;
+  const strips = query.includes('strips');
+  const { face, follow } = legs(play);
+  const until = async (what, done, most) => {
+    for (let t = 0; t < most; t += 0.1) {
+      if (done(await state())) return;
+      await step(0.1);
+    }
+    expect(done(await state()), `${what} within ${most} s: ${JSON.stringify(await state())}`);
+  };
+  const car = (now) => now.cars[0];
+  /** Closes the page as a player does, and goes on with the first line on the shutter. */
+  const again = async () => {
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await page.waitForTimeout(300);
+    await reload();
+    await begin(play, 'Continue');
+  };
+
+  await shot('1-title');
+  await begin(play);
+  await shot('2-behind-the-shutter');
+  let now = await state();
+  expect(now.gap < 0.02 && now.day === 0 && now.cars.length === 0, `nothing has begun: ${JSON.stringify(now)}`);
+
+  // ---- The chain: a click is one good pull, and with the hand it goes as far as the hand does ----
+  await face(Math.atan2(-1.14, -0.7), 0.1);
+  const { x, y } = await gan('hit', 'chain');
+  await moveTo([x, y], 0.4);
+  expect((await state()).under === 'chain', 'the hand is on the chain');
+  await press();
+  for (let i = 1; i <= 24; i++) await moveTo([x, y + i * 9], 1 / 30);
+  await release();
+  await step(1);
+  const { shutter } = await state();
+  expect(shutter > 0.1 && shutter < 0.9, `a part of the way: ${shutter}`);
+  await shot('3-half');
+  for (let i = 0; i < 5 && (await state()).goal < 0.95; i++) {
+    await click('chain');
+    await step(0.7);
+  }
+  await until('the shutter is up', ({ gap }) => gap > 2.3, 5);
+  await until('the day has begun', ({ day }) => day === 1, 2);
+  // Out of the way, where one sees it come.
+  await follow([[1.7, 3.2]]);
+  await face(Math.PI);
+  await shot('4-morning');
+
+  // ---- Somebody comes ----
+  await until('a car on its way', ({ cars }) => cars.length === 1, 20);
+  await until('it is at the turn', (one) => car(one).at > 24, 20);
+  await shot('5-turns');
+  const before = car(await state());
+  await again();
+  now = car(await state());
+  expect(now?.to === 'bay' && now.at >= before.at - 0.5, `it goes on rolling where it was: ${JSON.stringify([before, now])}`);
+  if (strips) await strip('6-in', 12, 0.5);
+  await until('it stands in the bay', (one) => car(one)?.spot === 'bay', 25);
+  await until('they are greeted', ({ callers }) => callers.some(({ stage }) => stage === 'in'), 3);
+  await until('the engine is switched off', (one) => car(one).rpm < 5, 8);
+  await shot('7-stands');
+  await again();
+  now = await state();
+  expect(car(now)?.spot === 'bay' && now.day === 1 && now.shutter > 0.9, `everything is where it was: ${JSON.stringify(now)}`);
+
+  // ---- And off again ----
+  await follow([[1.75, 1.2]]);
+  await face(Math.PI / 2, 0.1);
+  await click('roof');
+  await until('it backs out', (one) => car(one)?.to === 'gone', 6);
+  if (strips) await strip('8-out', 12, 0.6);
+  else {
+    await step(6);
+    await shot('8-out');
+  }
+  await until('it is gone', ({ cars }) => cars.every(({ id }) => id !== 'cream'), 40);
+};

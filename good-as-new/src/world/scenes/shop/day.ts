@@ -1,6 +1,6 @@
 /**
  * What the day asks of the set. The rules say who comes, when, and how; here they get a car that drives
- * in, a place in the bay or a wait on the apron, and a way home. There is one owner for the day, and
+ * in, somebody who speaks to them, and a way home. There is one owner for the day, and
  * that is this.
  *
  * As long as nobody has a face, whoever has come is greeted as soon as their car stands in the bay,
@@ -8,7 +8,8 @@
  * away and does both by word of mouth.
  */
 import type { CarId, Comes, Game, GameEvent } from '../../../sim/index.ts';
-import type { Cars, Spot } from './cars.ts';
+import type { Cars } from './cars.ts';
+import type { Stand } from './traffic.ts';
 
 /** Seconds from the news that somebody comes until they turn into the street, and from a handshake until they drive off. */
 const COMES = 2.5;
@@ -85,7 +86,7 @@ export class Day {
   }
 
   /** A car has come to stand. */
-  stands(car: CarId, spot: Spot): void {
+  stands(car: CarId, spot: Stand): void {
     const visit = this.#visit(car);
     if (visit === undefined) return;
     if (spot === 'bay') this.#greet(car);
@@ -116,21 +117,14 @@ export class Day {
     if (days.stage === 'gap') game.dispatch({ type: 'day.pass' });
     if (days.stage === 'shut' && open() > OPEN) game.dispatch({ type: 'day.begin' });
     for (const one of this.#leaving) one.left -= dt;
-    // Nobody backs out through a shutter.
-    const go = this.#leaving.find(({ left }) => left <= 0);
-    if (go !== undefined && (open() > 0.7 || cars.get(go.car)?.spot !== 'bay')) {
-      this.#leaving = this.#leaving.filter((one) => one !== go);
-      cars.leave(go.car);
-    }
+    for (const { car, left } of this.#leaving) if (left <= 0) cars.leave(car);
+    this.#leaving = this.#leaving.filter(({ left }) => left > 0);
     for (const one of this.#coming) one.left -= dt;
     const [next] = this.#coming;
-    if (next !== undefined && next.left <= 0) {
+    if (next !== undefined && next.left <= 0 && cars.open) {
       this.#coming.shift();
-      cars.arrive(next.car, next.how === 'wheels' ? 'engine' : 'hands');
+      cars.arrive(next.car, next.how);
     }
-    const waits = cars.all.find(({ spot }) => spot === 'apron');
-    const busy = cars.all.some(({ spot }) => spot === 'bay' || spot === 'way');
-    if (waits !== undefined && !busy && !this.#leaving.some(({ car }) => car === waits.id)) cars.enter(waits.id);
     if (open() === 0) this.#ends(game);
   }
 

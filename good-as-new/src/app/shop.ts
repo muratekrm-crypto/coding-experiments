@@ -2,10 +2,10 @@
 import { slice } from '../content/days.ts';
 import { demirkuyu } from '../content/people/index.ts';
 import { describeCar } from '../sim/index.ts';
-import type { Command, Look } from '../sim/index.ts';
+import type { Command, Comes, Look } from '../sim/index.ts';
 import { testing } from '../test/api.ts';
 import { Shop } from '../world/scenes/shop.ts';
-import type { Spot } from '../world/scenes/shop/cars.ts';
+import type { Stand } from '../world/scenes/shop/traffic.ts';
 import { onlyThis, visitOf } from '../world/scenes/shop/visit.ts';
 import type { LampName } from '../world/shop/room.ts';
 import type { App } from './app.ts';
@@ -43,8 +43,9 @@ export interface Wish {
   /** To put somebody somewhere: metres, degrees. */
   to?: { x: number; z: number; yaw?: number; pitch?: number; above?: boolean };
   /** A car that stands there, as if it had always. */
-  put?: { car: string; spot: Exclude<Spot, 'way'> };
-  arrive?: string;
+  put?: { car: string; spot: Stand };
+  /** By itself, or as this says. */
+  arrive?: string | { car: string; how: Comes };
   leave?: string;
   /** Straight to the rules. */
   command?: Command;
@@ -62,8 +63,8 @@ function handle(app: App): Handle {
         callers: state.days.callers.map(({ id, who, car, stage }) => ({ id, who, car, stage })),
         jobs: state.jobs.map(({ id, car, stage }) => ({ id, car, stage })),
         shutter: room.open, goal: chain.goal, gap: room.shutter.gap, above: ground.above, feet, things: things.names,
-        cars: cars.all.map(({ id, spot, pose, going, signals }) => ({
-          id, spot, pose, rpm: signals.rpm, ...(going !== null && { to: going.to, at: going.at, speed: going.speed, by: going.by, leg: going.leg }),
+        cars: cars.all.map(({ id, spot, pose, rolls: { going, nose }, signals }) => ({
+          id, spot, pose, nose, rpm: signals.rpm, ...(going !== null && { to: going.to, at: going.at, speed: going.speed, by: going.by, leg: going.leg }),
         })),
       };
     },
@@ -71,8 +72,8 @@ function handle(app: App): Handle {
       const { room, cars, hour, under } = scene();
       const [h, m] = [Math.floor(hour.shown / 60), Math.floor(hour.shown % 60)];
       const share = room.open < 0.02 ? 'down' : room.open < 0.9 ? 'half way up' : 'up';
-      const told = cars.all.map(({ id, spot, going }) => {
-        const where = going !== null ? (going.to === 'gone' ? 'leaves' : 'comes in') : { bay: 'stands in the bay', apron: 'waits on the apron', kerb: 'stands at the kerb', wall: 'stands at the wall', way: '' }[spot];
+      const told = cars.all.map(({ id, spot, rolls: { going } }) => {
+        const where = going !== null ? (going.to === 'gone' ? 'leaves' : 'comes in') : { bay: 'stands in the bay', apron: 'waits on the apron', kerb: 'stands at the kerb', wall: 'stands at the wall', road: 'waits in the road', way: 'hangs on the hook' }[spot];
         return `The car "${id}" ${where}. ${going === null ? describeCar(cars.run(id), 'front') : ''}`;
       });
       return [`It is ${h}:${String(m).padStart(2, '0')}. The shutter is ${share}.`, ...told, under === null ? '' : `Under the cursor: ${under}.`].filter(Boolean).join('\n');
@@ -90,7 +91,7 @@ function handle(app: App): Handle {
       }
       if (use !== undefined) one.use(use);
       if (put !== undefined) one.cars.put(put.car, put.spot);
-      if (arrive !== undefined) one.cars.arrive(arrive, 'engine');
+      if (arrive !== undefined) one.cars.arrive(...(typeof arrive === 'string' ? [arrive, 'wheels'] as const : [arrive.car, arrive.how] as const));
       if (leave !== undefined) one.cars.leave(leave);
       if (straight !== undefined) one.game.dispatch(straight);
     },

@@ -109,13 +109,19 @@ export interface Gate {
 export class Ground {
   /** Places to lean in. Whoever brings one puts it here. */
   readonly docks = new Map<string, readonly Dock[]>();
-  readonly #solids: readonly Solid[];
+  readonly #solids: Solid[];
   readonly #gates = new Map<string, Gate>();
   #floors: readonly [Floor, Floor] | null = null;
   #above = false;
 
   constructor(moulds: readonly Mould[]) {
     this.#solids = [...WALLS, ...HEADS, ...moulds.flatMap(solidsOf)];
+  }
+
+  /** What came later than the building. */
+  add(mould: Mould): void {
+    this.#solids.push(...solidsOf(mould));
+    this.#floors = null;
   }
 
   gate(name: string, gate: Gate | null): void {

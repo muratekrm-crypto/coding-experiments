@@ -15,6 +15,7 @@ export interface Pose {
 
 /** So many metres while the bend goes evenly from one to the other: radians per metre, to the left. */
 type Piece = readonly [metres: number, from: number, to: number];
+type Point = Pose & { readonly bend: number };
 
 /** Metres from the middle to the back axle. */
 export const AXLE = 1.21;
@@ -33,13 +34,13 @@ const QUARTER = Math.PI / 2;
 export class Way {
   /** 1 goes ahead, −1 backs. */
   readonly gear: 1 | -1;
-  readonly #points: readonly (Pose & { readonly bend: number })[];
+  #points: readonly Point[];
 
   constructor(from: Pose, gear: 1 | -1, pieces: readonly Piece[]) {
     this.gear = gear;
     let { turn } = from;
     let [x, z] = [from.x + Math.sin(turn) * AXLE, from.z + Math.cos(turn) * AXLE];
-    const points: (Pose & { bend: number })[] = [];
+    const points: Point[] = [];
     const note = (bend: number): void => {
       points.push({ x: x - Math.sin(turn) * AXLE, z: z - Math.cos(turn) * AXLE, turn, bend });
     };
@@ -65,11 +66,18 @@ export class Way {
     this.#points = points;
   }
 
+  /** The same line the other way, from one place on it to another before that. */
+  back(from: number, to: number): Way {
+    const way = new Way(this.at(from), this.gear === 1 ? -1 : 1, []);
+    way.#points = this.#points.slice(Math.round(to / FINE), Math.round(from / FINE) + 1).reverse().map((point) => ({ ...point, bend: -point.bend }));
+    return way;
+  }
+
   get long(): number {
     return (this.#points.length - 1) * FINE;
   }
 
-  at(metres: number): Pose & { readonly bend: number } {
+  at(metres: number): Point {
     const last = this.#points.length - 1;
     const share = Math.min(last, Math.max(0, metres / FINE));
     const i = Math.min(last - 1, Math.floor(share));
@@ -106,8 +114,15 @@ export function wayIn(): Way {
   return new Way({ x: GONE, z: theirs, turn: -QUARTER }, 1, [[begins - GONE, 0, 0], ...quarter(1), [ends - BAY.z, 0, 0]]);
 }
 
-/** From wherever one stands to our lane and out by the arch. */
+/** Where those stop who come and find somebody else in the way, before the first turn, and those behind them. */
+export const HOLDS = -9.5;
+export const queued = (nth: number): Pose => ({ x: HOLDS - 5 * nth, z: theirs, turn: -QUARTER });
+/** Where everybody comes from. */
+export const ARCH: Pose = { x: GONE, z: theirs, turn: -QUARTER };
+
+/** From wherever one stands and out by the arch, or straight on if one hasn't turned in yet. */
 export function waysOut(from: Pose): Way[] {
+  if (from.turn < -QUARTER / 2) return [new Way(from, 1, [[STREET.end + 8 - from.x, 0, 0]])];
   const ways: Way[] = [];
   let here = from;
   if (from.turn < QUARTER * 0.8) {
@@ -117,15 +132,61 @@ export function waysOut(from: Pose): Way[] {
     ways.push(back);
     here = back.at(back.long);
   }
-  return [...ways, over(here)];
+  const { pieces, along } = aside(ours - here.z, 1, 0.17);
+  return [...ways, new Way(here, 1, [...pieces, [here.x - along - GONE, 0, 0]])];
 }
 
-/** Ahead and over to our lane, by a bend to one side and the same to the other. */
-function over(from: Pose): Way {
-  const aside = ours - from.z;
-  const metres = Math.max(1.5, Math.sqrt(Math.abs(aside) * 6));
-  // For small angles a double bend shifts by twice the bend times the square of a piece.
-  const bend = aside / (2 * metres * metres);
-  const pieces: Piece[] = [[metres, 0, bend], [metres, bend, 0], [metres, 0, -bend], [metres, -bend, 0]];
-  return new Way(from, 1, [...pieces, [Math.max(1, from.x - GONE - 4 * metres), 0, 0]]);
+/** Along the kerb the nose looks to the arch. From there one goes back until one can turn in, and then into the bay. */
+export function waysRound(from: Pose): Way[] {
+  const turns = new Way({ x: 0, z: 0, turn: QUARTER }, 1, quarter(-1));
+  const [here, there] = [turns.at(0), turns.at(turns.long)];
+  const x = BAY.x - (there.x - here.x);
+  const { pieces, along } = aside(BACKS_TO - from.z, -1, 0.17);
+  const back = new Way(from, -1, [...pieces, [Math.max(0, x - from.x - along), 0, 0]]);
+  const stands = back.at(back.long);
+  return [back, new Way(stands, 1, [[Math.max(0, stands.x - x), 0, 0], ...quarter(-1), [stands.z + (there.z - here.z) - BAY.z, 0, 0]])];
+}
+
+/** From the kerb to the wall beside the door, where it stands in nobody's way. */
+export function waysAside(from: Pose): Way[] {
+  const { x, z } = poseAt('car.parked');
+  const { pieces, along } = aside(z - from.z, 1, 0.2);
+  const back = Math.max(0, x + along - from.x);
+  return [new Way(from, -1, [[back, 0, 0]]), new Way({ ...from, x: from.x + back }, 1, pieces)];
+}
+
+/** Metres from the middle of the truck to the hook, and from there to the middle of what hangs on it. */
+export const HOOK = { far: 3.14, car: 1.72 } as const;
+
+/** The apron lies on the way into the bay. */
+export const APRON = poseAt('car.apron').z;
+
+/** The truck comes out of the side street behind the corner, with a car behind it, to where that one is let down. */
+export function wayTowed(): Way {
+  const bend = new Way({ x: 0, z: 0, turn: 0 }, 1, quarter(1));
+  const [from, to] = [bend.at(0), bend.at(bend.long)];
+  const { x, z } = poseAt('car.kerb');
+  return new Way({ x: STREET.end + 3.2, z: z - (to.z - from.z) + 6, turn: 0 }, 1, [
+    [6, 0, 0], ...quarter(1), [STREET.end + 3.2 + (to.x - from.x) - (x - HOOK.far - HOOK.car), 0, 0],
+  ]);
+}
+
+interface Aside {
+  readonly pieces: readonly Piece[];
+  /** Metres along the street that it takes. */
+  readonly along: number;
+}
+
+/** So far out into the street, with the nose looking to the arch before and after: a bend, and the same the other way. */
+function aside(out: number, gear: 1 | -1, tight: number): Aside {
+  const metres = Math.max(1.5, Math.sqrt(Math.abs(out) / (2 * tight)));
+  const straight = { x: 0, z: 0, turn: QUARTER };
+  let bend = (gear * out) / (2 * metres * metres);
+  for (;;) {
+    const pieces: Piece[] = [[metres, 0, bend], [metres, bend, 0], [metres, 0, -bend], [metres, -bend, 0]];
+    const way = new Way(straight, gear, pieces);
+    const { x, z } = way.at(way.long);
+    if (Math.abs(z - out) < 0.002) return { pieces, along: Math.abs(x) };
+    bend *= out / z;
+  }
 }
