@@ -7,6 +7,7 @@ import type { YouEvent } from '../../src/content/story/index.ts';
 import type { Action, Game, GameEvent, Grade, PersonId, SlotId } from '../../src/sim/index.ts';
 import type { Papers } from '../../src/world/scenes/shop/visit/papers.ts';
 import { Visiting } from '../../src/world/scenes/shop/visit/visiting.ts';
+import type { ActId } from '../../src/content/story/acts.ts';
 import type { Shop } from '../../src/world/scenes/shop.ts';
 import { Things } from '../../src/world/shop/things.ts';
 
@@ -127,15 +128,15 @@ export class Desk {
 export function stand(game: () => Game, desk = new Desk()) {
   const things = new Things();
   const pad = new Object3D();
-  const chain = { goal: 1, pull(share: number) { chain.goal = Math.min(1, Math.max(0, chain.goal + share)); } };
+  const chain = { goal: 1, held: false, pull(share: number) { chain.goal = Math.min(1, Math.max(0, chain.goal + share)); } };
   const camera = new PerspectiveCamera();
   let car: string | null = null;
   /** What people still have to say, one after the other. */
   const turns: { who: PersonId }[] = [];
-  /** Who speaks, where the head of whoever has come is, where they have put their notebook, and what they have been told by you. */
+  /** Who speaks, where the head of whoever has come is and where their face is turned to, what they do, where they have put their notebook, and what they have been told by you. */
   const cast = {
-    here: true, speaker: null as PersonId | null, head: null as Vector3 | null, book: null as Vector3 | null, told: [] as YouEvent[],
-    troupe: { face: () => cast.head?.clone() ?? null, all: { has: () => cast.here, get: () => ({ person: { things: { where: () => (cast.book === null ? 'worn' : 'left'), at: () => cast.book } } }) } }, does(event: YouEvent) { cast.told.push(event); }, asks: () => false, director: { hasMore: (who: string) => turns.some((one) => one.who === who) },
+    here: true, speaker: null as PersonId | null, head: null as Vector3 | null, ahead: null as Vector3 | null, act: null as ActId | null, book: null as Vector3 | null, told: [] as YouEvent[],
+    troupe: { face: () => cast.head?.clone() ?? null, facing: () => cast.ahead?.clone() ?? null, all: { has: () => cast.here, get: () => ({ person: { things: { where: () => (cast.book === null ? 'worn' : 'left'), at: () => cast.book } }, plays: { now: { asked: cast.act === null ? null : { does: cast.act } } } }) } }, does(event: YouEvent) { cast.told.push(event); }, asks: () => false, director: { hasMore: (who: string) => turns.some((one) => one.who === who) },
   };
   const brought: { slot: SlotId; grade: Grade }[] = [];
   const verbs = { tool: null as string | null, work: { here: false }, add() {}, take(tool: string | null) { verbs.tool = tool; } };

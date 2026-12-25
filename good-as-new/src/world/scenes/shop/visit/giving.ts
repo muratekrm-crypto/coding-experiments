@@ -4,6 +4,7 @@
  */
 import type { GameEvent, Sentence, SlotId, Visit } from '../../../../sim/index.ts';
 import type { Shop } from '../../shop.ts';
+import { TURNS } from './other.ts';
 import type { Other } from './other.ts';
 import { goodbyesFor, nameOf } from './papers.ts';
 import type { Papers } from './papers.ts';
@@ -16,6 +17,8 @@ interface Listening {
   readonly job: number;
   for: number;
   heard: number;
+  /** Seconds since they have been there, and are to turn to you. Left out: they aren't there yet. */
+  turns?: number;
 }
 
 /** What you have said and they haven't answered yet, because they want to see the old part first. */
@@ -107,10 +110,14 @@ export class Giving {
     // Nobody says it to an empty shop.
     if (visit.near.includes(visit.who) && !other.isHere(visit.who) && listening.for < FETCHED) return;
     // Whoever is still on his way to the wing has no side yet that a paper could keep clear of.
-    if ((!other.glance.stands && listening.for < STARTS + WALKS) || !other.meets(dt, visit.who)) return;
+    if (listening.turns === undefined) {
+      if ((!other.glance.stands && listening.for < STARTS + WALKS) || !other.meets(dt, visit.who)) return;
+      listening.turns = 0;
+      other.cast?.does({ type: 'you.tells', who: visit.who, across: false });
+    }
+    if ((listening.turns += dt) < TURNS && !other.isTurned(visit.who)) return;
     this.#listening = null;
     other.glance.beside(other.face(visit.who));
-    other.cast?.does({ type: 'you.tells', who: visit.who, across: false });
     this.says(visit);
   }
 

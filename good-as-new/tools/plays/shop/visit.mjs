@@ -166,15 +166,23 @@ export const life = (play) => {
       await step(12);
       await shot('23-past');
       await until('they have gone past', (now) => !plays('they all come past')(now), 120);
+      // And one more, for the key. Whoever has a chain before their eyes is turned to him.
+      await toTheChain();
+      await uses('chain');
+      await until('he sets out with it', ({ people }) => people.some(({ who: one, act }) => one === 'sabri' && / key$/.test(act ?? '')), 30);
+      await step(2);
+      await shot('24-sets-out');
+      await step(4);
+      await shot('25-key');
       await closes();
       await until('that was it', ({ stage }) => stage === 'over', 5);
-      await shot('24-over');
+      await shot('26-over');
       await until('everything has been said', ({ visit }) => visit.over, 90);
       await step(4);
-      await shot('25-last-line');
+      await shot('27-last-line');
       await until('the name of the shop', ({ covered }) => covered, 20);
       await step(1);
-      await shot('26-title');
+      await shot('28-title');
     },
   };
 };
