@@ -155,6 +155,7 @@
 | 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | done |
 | 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | done |
 | 1.30c | 4 | The cast: what the director says, done by people | 1.12, 1.30a | doing |
+| 1.30d | 4 | A whole visit, with your own hands: asking, pointing, the card, your word, the money, the night | 1.30c, 1.16c, 1.27b | todo |
 | 1.30 | 5 | The slice from first light to the bouquet | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | done |
@@ -225,6 +226,8 @@
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
 **1.31** Eight strangers, two visits each, in the real build: all sixteen troubles of week 1. *Check:* fourteen right in the first round, the rest after one change; no second answer that can be defended.
 **1.32** Critic, newcomer, somebody muted, somebody blind, somebody who streams; what earlier critics called serious is looked at first by the lead. *Check:* a round in which nobody names anything serious.
+
+**1.30d A whole visit.** *Brief:* `docs/tasks/1.30d.md`. Cut out of 1.30, so that the slice can be played to its end weeks before it is polished. *Owns:* `src/world/scenes/shop/visit/`, `src/app/shop-papers.ts`, `tools/plays/shop/visit*.mjs`, `tests/visit/`. *Needs:* 1.30c, 1.16c, 1.27b. *Check:* from a new save to the last line of the slice with real mouse and keyboard, honest and crooked, saved in the middle of every paper; a stranger gets through the first visit from pictures alone.
 
 ---
 
