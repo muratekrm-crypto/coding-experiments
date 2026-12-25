@@ -133,7 +133,8 @@ export const visit: readonly Scene[] = [
   },
   {
     id: 'look at his feet', about: 'in the middle of the handshake', rank: 'visit', cast: ['sabri', 'fikret'], needs: ['sabri', 'fikret'], again: 'never',
-    if: { all: [{ is: 'stage', of: 'haggle' }, { is: 'owner', of: 'fikret' }, { is: 'feet', of: 'car' }, { is: 'silent', of: { min: 0.5 } }] },
+    // His hand has to be in yours by then, or one looks at his feet instead of at his hand.
+    if: { all: [{ is: 'stage', of: 'haggle' }, { is: 'owner', of: 'fikret' }, { is: 'feet', of: 'car' }, { is: 'silent', of: { min: 5 } }] },
     steps: [
       { name: 'aloud', does: [{ who: 'sabri', does: 'sabri.booms', at: 'you', looks: 'you', says: 'sabri.aloud.2' }] },
       { name: 'feet', quiet: true, does: [{ who: 'fikret', does: 'fikret.moves feet', looks: 'floor' }] },

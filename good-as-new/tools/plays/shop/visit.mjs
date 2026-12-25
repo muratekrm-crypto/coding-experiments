@@ -11,7 +11,8 @@ import { car, chapters, hands, job } from './visit-hands.mjs';
 
 export const options = { page: 'index.html', query: 'scene=shop&quality=low', size: '960x540', timeout: 600 };
 
-export default async (play) => {
+/** All of its chapters, for whoever wants to live some of them otherwise. */
+export const life = (play) => {
   const { state, step, key, shot, expect } = play;
   const { until, talksTo, lies, reads, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
 
@@ -32,7 +33,7 @@ export default async (play) => {
     return name;
   };
 
-  await chapters(play, {
+  return {
     /** The shutter goes up, and he pushes it in. */
     morning: async () => {
       await begin(play);
@@ -156,5 +157,7 @@ export default async (play) => {
       await step(1);
       await shot('24-title');
     },
-  });
+  };
 };
+
+export default (play) => chapters(play, life(play));

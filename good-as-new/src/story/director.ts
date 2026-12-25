@@ -20,7 +20,7 @@ import { happened, hits, holds, whoIs } from './cond.ts';
 import type { Cast, Now } from './cond.ts';
 import { deaf, hear as listen, touch } from './ear.ts';
 import { expected, factsOf } from './facts.ts';
-import { shut, speak } from './mouth.ts';
+import { belongs, shut, speak } from './mouth.ts';
 import type { ActId, SceneId, SpotId, Thing } from './names.ts';
 import { noticeOf } from './notices.ts';
 import type { Body, Doing, Due, Run, Speech, Story, Turn } from './state.ts';
@@ -155,7 +155,12 @@ export class Director {
   /** Whether anybody still has something to say, or a scene is in the middle of one. For a host without a clock. */
   get busy(): boolean {
     const { mouth, now, runs } = this.story;
-    return mouth.now !== null || mouth.turns.some(({ who }) => who in this.story.bodies) || mouth.free > now || runs.some((run) => this.#acts(run));
+    return mouth.now !== null || mouth.turns.some((turn) => turn.who in this.story.bodies && belongs(turn, this.facts.stage)) || mouth.free > now || runs.some((run) => this.#acts(run));
+  }
+
+  /** Whether they are going to say something now that they haven't begun with yet. */
+  hasMore(who: PersonId): boolean {
+    return this.story.mouth.turns.some((turn) => turn.who === who && belongs(turn, this.facts.stage));
   }
 
   /** Somebody is in the middle of something, and it isn't the cat. */
@@ -669,7 +674,11 @@ export class Director {
     // The street doesn't put itself between two sentences, and it doesn't perform.
     if (scene.rank === 'street' && scene.on === undefined && runs.some((run) => this.#acts(run))) return false;
     const mine = this.#castOf(scene, due);
-    if (RANKS[scene.rank] < RANKS.visit && this.#shakes && mine.includes(this.facts.owner)) return false;
+    if (this.#shakes) {
+      // What is between the two of you may begin, and besides that only what you ask for or what comes in by the gate.
+      const ofItself = [scene.on ?? []].flat().every(({ on }) => on === 'you.looks');
+      if (mine.includes(this.facts.owner) ? RANKS[scene.rank] < RANKS.visit : ofItself && RANKS[scene.rank] < RANKS.start) return false;
+    }
     return !runs.some((run) => {
       const other = this.#scene(run.id);
       // Whoever only waits for you has time for whatever you do instead.
@@ -821,7 +830,7 @@ export class Director {
     if (mouth.now !== null || mouth.turns.length === 0 || story.now < mouth.free || this.hushed) return;
     // Whoever is out for a walk and has something to say about their car puts their head in.
     for (const { who, said } of mouth.turns) if (said !== null && story.out.includes(who) && story.bodies[who]?.now.at === 'away') this.#does(who, { does: this.#can('any.looks in', who) ?? 'any.comes', at: 'gate', with: null, looks: 'you' }, 'scene');
-    const at = mouth.turns.findIndex(({ who }) => who in story.bodies && story.bodies[who]!.now.at !== 'away');
+    const at = mouth.turns.findIndex((turn) => turn.who in story.bodies && story.bodies[turn.who]!.now.at !== 'away' && belongs(turn, this.facts.stage));
     if (at < 0) return;
     const [turn] = mouth.turns.splice(at, 1);
     this.#opens(turn!);

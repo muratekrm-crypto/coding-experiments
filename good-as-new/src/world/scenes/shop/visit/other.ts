@@ -63,9 +63,9 @@ export class Other {
     return true;
   }
 
-  /** They have something to say that they haven't begun with yet. */
+  /** They have something to say to this that they haven't begun with yet. */
   hasMore(who: PersonId): boolean {
-    return this.cast?.director.story.mouth.turns.some((turn) => turn.who === who) ?? false;
+    return this.cast?.director.hasMore(who) ?? false;
   }
 
   /** Whether anybody at all is speaking. */
