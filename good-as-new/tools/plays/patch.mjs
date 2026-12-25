@@ -241,7 +241,7 @@ const DOES = {
     await h.rounds(2.9, { wide: 45, seconds: 2.5 });
   },
   gum: (h) => h.rubs(3.2, { wide: 26, high: 9 }),
-  card: (h) => h.rubs(4, { wide: 28, high: 22 }),
+  card: (h) => h.rounds(2.2, { along: 30, wide: 95, seconds: 3 }),
 };
 
 async function inTheShop(play, asked, { goes, takes, at }) {
