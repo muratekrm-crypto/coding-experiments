@@ -178,7 +178,8 @@ const PIPES = ['pipe', 'silencer', 'hanger'];
 /** What you have in your hand and isn't a part. Before everything else, because "give it back" is also what one says about the car. */
 export const FOUND: readonly Rule[] = [
   rule('wipe my hands', /^(wipe|clean|wash|dry)( off)? (my |your |both |the )*hands?\b/, (_, { visits }) => visits.wipe()),
-  rule('untie the tins', /^(untie|cut|unhook|undo)\b.*\b(tins|cans|strings?)\b/, (line, shop) => take(line, shop)),
+  rule('untie the tins', /^(untie|cut|unhook|undo)\b.*\b(tins|cans|strings?)\b/, (line, shop) => take(line, shop)
+    ?? (shop.bench.car.strangers.some(({ what }) => what === 'tins') ? 'You haven\'t been round to the back yet. (look at the tins)' : 'Nobody has tied anything to this car.')),
   rule('show them the tins', /^(ask|tell|show|point|whose|who|why|what|are|is|do|does|did|have)\b.*\b(tins|cans|strings?)\b/, (line, shop) => giveBack(shop, true) ?? pointAt(line, shop)),
   rule('ask whose it is', /^(ask|whose|is (it|this|that)|does)\b.*\b(whose|yours|his|hers|theirs|belongs?)\b|^whose\b(?! car)|^(show|hold up) (him |her |them )?(it|them|bottle|melon|marble|tin|spanner|screwdriver)\b/, (line, shop) => (line.has(/\bcar\b/) ? null
     : giveBack(shop, true) ?? pointAt(line, shop) ?? (line.has(/\bwhose\b/) ? 'You have nothing in your hand that could be anybody\'s. (take out what lies there first)' : null))),
