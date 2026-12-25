@@ -20,7 +20,7 @@ import type { Mouth } from './cotton.ts';
 import { Puddles } from './puddles.ts';
 import { OPEN } from './space.ts';
 import type { Space } from './space.ts';
-import { GLOWING, HALO, Threads } from './threads.ts';
+import { BUBBLE, GLOWING, HALO, Threads } from './threads.ts';
 import { Water, source } from './water.ts';
 import type { Source } from './water.ts';
 
@@ -51,6 +51,9 @@ const SLOW = 2.6;
 const FAST = 0.16;
 /** Into how many strings a jet falls at most. */
 const STRINGS = 5;
+/** Bubbles that there are at most, and how wide the widest gets, metres. */
+const BUBBLES = 24;
+const BLOWN = 0.011;
 /** Metres that a spark jumps at most, in how many corners. */
 const LEAP = 0.055;
 const CORNERS = 7;
@@ -63,6 +66,8 @@ export class Outpour {
   readonly #known: Known[] = [];
   readonly #hangs: Known[] = [];
   readonly #arcs: { known: Known | null; much: number; way: Vector3 }[] = [];
+  readonly #bubbles = Array.from({ length: BUBBLES }, () => ({ at: new Vector3(), age: 1, life: 0, big: 0 }));
+  #blown = 0;
   #arcCount = 0;
   #hangCount = 0;
   #time = 0;
@@ -72,6 +77,10 @@ export class Outpour {
     this.puddles = new Puddles(stage);
     this.water = new Water(420, space, this.puddles);
     this.threads = new Threads(stage, 520);
+    // Water that falls into water takes air down with it.
+    this.water.lands = (x, y, z, speed, r) => {
+      if (r > 0.0012 && speed > 1 && luck(this.#blown + x * 37, 71) < 0.16) this.#blow(spot.set(x, y, z), 0.5 + luck(this.#blown, 72) * 0.5);
+    };
     for (let i = 0; i < 40; i++) {
       this.#known.push({ key: '', of: 0, mouth: mouth(), quiet: 1000, was: 0, beat: 0, drop: 0, time: 0, strings: Array.from({ length: STRINGS }, source), at: new Vector3(), colour: 'white' });
     }
@@ -117,11 +126,23 @@ export class Outpour {
     }
   }
 
+  #blow(at: Vector3, share: number): void {
+    const one = this.#bubbles[this.#blown++ % BUBBLES]!;
+    one.at.copy(at);
+    one.at.x += (luck(this.#blown, 73) - 0.5) * 0.05;
+    one.at.z += (luck(this.#blown, 74) - 0.5) * 0.05;
+    one.age = 0;
+    one.life = 0.5 + 1.1 * luck(this.#blown, 75);
+    one.big = BLOWN * share;
+  }
+
   #steams({ at, way, amount }: Emission, dt: number, known: Known): void {
     this.cotton.breathe('billow', known.mouth, dt, at, way, amount, 'white');
     // Where water boils it is spat out too, in gulps.
     const gulp = clamp((amount - 0.55) / 0.4) * clamp(Math.sin(known.time * 9) + Math.sin(known.time * 23.7) + 0.5);
     if (gulp > 0) this.#string(known, 0, dt, at, way, 2.5 + 3.4 * amount * gulp, 0.0035 * Math.sqrt(gulp), 'coolant', 0.10, 0.16);
+    // And it froths at the rim.
+    if (amount > 0.3 && Math.floor(known.time * 7) !== Math.floor((known.time - dt) * 7)) this.#blow(spot.copy(at).setY(at.y + 0.004), 0.35 + 0.4 * luck(this.#blown, 76));
   }
 
   /** A pot under pressure is opened: a column of water to the ceiling, for as long as somebody says so. `amount` 0 to 1. */
@@ -278,6 +299,14 @@ export class Outpour {
       const { known, much, way } = this.#arcs[i]!;
       if (known !== null) this.#arc(known, much, way);
     }
+    for (let i = 0; i < BUBBLES; i++) {
+      const one = this.#bubbles[i]!;
+      if (one.age >= one.life) continue;
+      one.age += dt;
+      // Blown up at once, and then it only waits. When it goes it is gone from one picture to the next.
+      const r = one.big * Math.min(1, 0.25 + one.age * 5);
+      threads.drop(spot.copy(one.at).setY(one.at.y + r * 0.5), r, DOWN, 0, white, BUBBLE, i * 0.13);
+    }
     this.water.draw(threads);
     threads.end();
     this.#hangCount = this.#arcCount = 0;
@@ -287,6 +316,7 @@ export class Outpour {
   clear(): void {
     this.cotton.clear();
     this.water.clear();
+    for (const one of this.#bubbles) one.life = 0;
     for (const known of this.#known) known.quiet = 1000;
   }
 
@@ -298,5 +328,6 @@ export class Outpour {
 }
 
 const UP = new Vector3(0, 1, 0);
+const white = colourIndex('white');
 const DOWN = new Vector3(0, -1, 0);
 const [velocity, spot, side, run, a, b, c] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
