@@ -18,6 +18,8 @@ The director counts seconds, a body takes as long as it takes. So the only thing
 
 `src/world/people/walk.ts`. They plan round furniture, cars, open doors and each other, and round you if you stand still. From the moment a car sets out for the bay the bay counts as taken: it brakes for you, and for nobody else. If the only way is through somebody, they ask with their eyebrows: whoever can, makes room, and goes back afterwards; if nobody can, they go past shoulder to shoulder, or round the other side. Whoever doesn't get a step further for nine seconds does what they came for from where they are. Nobody waits for ever, and no scene does.
 
+Where a car drives is a lane (`cast/lanes.ts`): its way in, its way out, and whatever a truck has on its hook. Nobody chooses a place in the lane of a car that is about to come or go, as long as there is another, and whoever stands there steps aside with his eyes on it. His own car only counts once it rolls: Hayri stands before his on the first morning, and he should. A car that stands doesn't set off while somebody is right before it, for four seconds at most (`isBefore` in `shop/traffic.ts`). Whoever pushes it, gets in or sits in it is no obstacle.
+
 ## Where they come from
 
 Whoever is here before a shutter goes up has been here all along. Everybody else comes in through the street, or out of their own door over there, or gets out of the car they came in, and goes the same way. No car leaves without the one it belongs to. The first three are fetched beside the title, all others when they are first asked for, and nobody is drawn for the first time in the middle of a step.

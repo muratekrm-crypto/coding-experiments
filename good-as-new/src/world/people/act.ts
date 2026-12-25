@@ -142,8 +142,10 @@ const DEG = 180 / Math.PI;
 const clamp = (x: number, low: number, high: number): number => Math.min(high, Math.max(low, x));
 /** By how much the steps of somebody grow who hurries, against how much quicker they come. */
 const LONGER = 0.65;
-/** What is left after a pose of a back that has gone along with a hand: while the hand is there, and when it has gone somewhere else. */
-const [LEANS, STRAIGHTENS] = [0.97, 0.84] as const;
+/** What is left after a pose of a back that has gone along with a hand, while the hand is there. */
+const LEANS = 0.97;
+/** And when it has gone somewhere else he comes up again: gently at first, and not past himself. For each pose. */
+const STRAIGHTENS = 0.36;
 /** Nobody who loads a game sees more of it than this. */
 const REMEMBERS = 12 * 60 * RATE;
 /** Poses that somebody needs to stand there as if he had stood there for long. */
@@ -177,6 +179,8 @@ export class Person implements Stage {
   /** How much of it is for where his hands are now, and how much for where they were. */
   readonly #goes = new Vector3();
   readonly #went = new Vector3();
+  /** How fast that goes, for each pose. */
+  readonly #rises = new Vector3();
   readonly #to: Record<Side, Where | null> = { r: null, l: null };
   readonly #sums = Object.fromEntries(PARTS.map((part) => [part, [0, 0, 0, 0, 0, 0, 0, 0, 0]])) as Record<Part, number[]>;
   /** How he walks when nothing is the matter, and how he does now. */
@@ -737,7 +741,9 @@ export class Person implements Stage {
         was.add(now);
         now.set(0, 0, 0);
       }
-      was.multiplyScalar(STRAIGHTENS ** poses);
+      const [rises, pulls, left] = [this.#rises, v2.copy(this.#rises).addScaledVector(was, STRAIGHTENS), Math.exp(-STRAIGHTENS * poses)];
+      was.addScaledVector(pulls, poses).multiplyScalar(left);
+      rises.addScaledVector(pulls, -STRAIGHTENS * poses).multiplyScalar(left);
       now.multiplyScalar(LEANS).addScaledVector(want, 0.55);
       along.copy(now).add(was);
       if (along.length() > 0.55) {
