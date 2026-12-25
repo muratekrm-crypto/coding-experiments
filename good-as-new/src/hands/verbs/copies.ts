@@ -15,6 +15,9 @@ export interface Copy extends Thing {
 type Looks = Partial<Pick<PartState, 'wear' | 'damage' | 'dirt' | 'adjust' | 'patch'>>;
 const NEW: Looks = { wear: 0, damage: 0, dirt: 0, patch: null };
 
+/** How one looks before anybody has had it in a car. */
+export const newOf = (grade: Grade): Looks => (grade === 'used' ? { ...NEW, wear: 0.35, dirt: 0.4 } : NEW);
+
 const keyOf = (slot: SlotId, grade: Grade | null): string => `${grade === null ? 'old' : 'new'}:${slot}`;
 
 export class Copies {
@@ -46,7 +49,7 @@ export class Copies {
 
   /** One out of a box, as it looks before anybody has had it in a car. */
   bring(slot: SlotId, grade: Grade): Copy | null {
-    return this.#make(slot, grade, grade === 'used' ? { ...NEW, wear: 0.35, dirt: 0.4 } : NEW);
+    return this.#make(slot, grade, newOf(grade));
   }
 
   /** The one that has come off, as it looks now. `bad` for one that nobody has here any more but in the books. */
@@ -54,14 +57,19 @@ export class Copies {
     return this.#make(slot, null, bad === null ? null : { wear: bad, damage: bad, dirt: bad });
   }
 
-  /** `looks` null: as the one on the car does. */
+  /** What such a one looks like, for whoever shows it. `looks` null: as the one on the car does. */
+  look(slot: SlotId, looks: Looks | null): Mesh {
+    const { car } = this.#rules;
+    if (looks !== null) this.#view.sync({ ...car, parts: { ...car.parts, [slot]: { ...car.parts[slot]!, ...looks } } });
+    const mesh = this.#view.twin(slot);
+    if (looks !== null) this.#view.sync(car);
+    return mesh;
+  }
+
   #make(slot: SlotId, grade: Grade | null, looks: Looks | null): Copy | null {
     const part = this.#part(slot);
     if (part === null) return null;
-    const { car } = this.#rules;
-    if (looks !== null) this.#view.sync({ ...car, parts: { ...car.parts, [slot]: { ...car.parts[slot]!, ...looks } } });
-    const object: Mesh = this.#view.twin(slot);
-    if (looks !== null) this.#view.sync(car);
+    const object = this.look(slot, looks);
     const key = keyOf(slot, grade);
     this.drop(key);
     this.#scene.add(object);

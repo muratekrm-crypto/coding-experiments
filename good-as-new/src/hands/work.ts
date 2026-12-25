@@ -367,7 +367,7 @@ export class Work {
     if (task === null || task.order !== null) return;
     const { bolt, bolt: { where, thread } } = task;
     task.held = false;
-    const done = task.spent || (sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) || this.#slack(bolt) : where === 'hole' && thread.turn > LINE.tight - 0.02);
+    const done = task.spent || (sense === 'undo' ? !bolt.in || (thread.turn <= TURN.loose && this.holds(bolt)) || this.slack(bolt) : where === 'hole' && thread.turn > LINE.tight - 0.02);
     if (done) return;
     if (sense === 'do up' && where === 'entering' && !this.sets(bolt)) bolt.seats = LINE.tight;
     // Pulled a little the wrong way on the way there, or let go of already.
@@ -381,7 +381,7 @@ export class Work {
   order(order: Order): void {
     const { bolt, sense, nips = false } = order;
     // What is that far already is left alone. Only an empty hole says that it is one.
-    if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || this.#slack(bolt) : bolt.where === 'hole' && bolt.thread.turn > (nips ? TURN.right : LINE.tight) - 0.02) return;
+    if (sense === 'undo' ? (!bolt.in && bolt.where !== 'loose') || this.slack(bolt) : bolt.where === 'hole' && bolt.thread.turn > (nips ? TURN.right : LINE.tight) - 0.02) return;
     this.#orders.push({ right: LINE.right + LINE.differs * Math.sin(this.done * 2.4 + this.#orders.length * 1.7), ...order });
   }
 
@@ -1003,7 +1003,7 @@ export class Work {
   }
 
   /** Whether a pull that undoes has nothing left to do there: something holds the bolt on its last threads, or it is a clip. */
-  #slack(bolt: Bolt): boolean {
+  slack(bolt: Bolt): boolean {
     const { keeps } = bolt.part;
     return bolt.in && (keeps === undefined ? this.holds(bolt) && bolt.thread.turn < TURN.seated : bolt.thread.turn < keeps + 0.05);
   }

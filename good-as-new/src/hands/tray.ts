@@ -79,6 +79,10 @@ export interface Lying {
   /** Metres it takes up along x and z. */
   readonly wide: number;
   readonly deep: number;
+  /** A hose or a wire. */
+  readonly soft: boolean;
+  /** On how many others it lies. */
+  readonly over: number;
 }
 
 interface Row {
@@ -94,12 +98,16 @@ interface Row {
 }
 
 const ROWS: readonly Row[] = [
-  { on: 'cloth', long: 0.13, deep: 0.066, rows: [0], over: 0.028, hangs: 0.072 },
+  { on: 'cloth', long: 0.13, deep: 0.066, rows: [0], over: 0.028, hangs: 0.03 },
   { on: 'trolley', long: 0.31, deep: 0.2, rows: [-0.1, 0.1], over: 0.05, hangs: 0.1 },
   { on: 'floor', long: 0.9, deep: 0.3, rows: [0], over: 0.3, hangs: 0.3 },
 ];
 /** Metres between two things. */
 const APART = 0.012;
+/** Share of a wire that may lie over others: nobody lays out four of them side by side, and in the end they are one heap. */
+const HEAPS = [0.5, 1] as const;
+/** Radians nobody lays anything down straighter than. */
+const ASKEW = 0.13;
 
 /**
  * Parts in the order in which they came off, from left to right, each beside the one before. Nobody has to
@@ -123,33 +131,36 @@ export class Layout {
     for (const { on, long, deep: half, rows, over: hard, hangs: soft } of ROWS) {
       const over = hangs ? soft : hard;
       if (on === 'cloth' && big) continue;
-      for (const spin of wide > deep ? [Math.PI / 2, 0] : [0, Math.PI / 2]) {
+      for (const heap of hangs ? HEAPS : [0]) for (const spin of wide > deep ? [Math.PI / 2, 0] : [0, Math.PI / 2]) {
         const [w, d] = spin === 0 ? [wide, deep] : [deep, wide];
         if (d > 2 * (rows.length === 1 ? half : half / 2) + 2 * over || w > 2 * long + over) continue;
         for (const z of rows) {
-          const x = this.#room(on, z, w, long);
-          if (x !== null) return this.#put({ what, on, x, z, spin, wide: w, deep: d });
+          const x = this.#room(on, z, w, long, heap, hangs ? over : 0);
+          if (x !== null) return this.#put({ what, on, x, z, spin, wide: w, deep: d, soft: hangs });
         }
       }
     }
     // More than anybody has room for: on top of the rest.
-    return this.#put({ what, on: 'floor', x: 0, z: 0, spin: 0, wide, deep });
+    return this.#put({ what, on: 'floor', x: 0, z: 0, spin: 0, wide, deep, soft: hangs });
   }
 
-  #put(one: Lying): Lying {
-    this.#lying.push(one);
-    return one;
+  #put(one: Omit<Lying, 'over'>): Lying {
+    const under = this.#lying.filter(({ on, x, z, wide, deep }) => on === one.on && Math.abs(x - one.x) < (wide + one.wide) / 2 && Math.abs(z - one.z) < (deep + one.deep) / 2);
+    const lying = { ...one, spin: one.spin + ASKEW * Math.sin(5 * this.#lying.length + 1), over: Math.max(0, ...under.map(({ over }) => over + 1)) };
+    this.#lying.push(lying);
+    return lying;
   }
 
-  /** The first gap from the left that is wide enough: +x is the left of whoever works there. */
-  #room(on: On, z: number, wide: number, long: number): number | null {
-    const others = this.#lying.filter((one) => one.on === on && Math.abs(one.z - z) < 0.05).sort((a, b) => b.x - a.x);
-    if (others.length === 0 && wide > 2 * long) return 0;
+  /** The first gap from the left that is wide enough: +x is the left of whoever works there. What `hangs` may lie so far over the right end. */
+  #room(on: On, z: number, wide: number, long: number, heap: number, hangs: number): number | null {
+    const others = this.#lying.filter((one) => one.on === on && Math.abs(one.z - z) < 0.05 && (heap < 1 || !one.soft)).sort((a, b) => b.x - a.x);
+    if (wide > 2 * long) return others.length === 0 ? 0 : null;
     let from = long;
     for (const other of [...others, null]) {
-      const to = other === null ? -long : other.x + other.wide / 2 + APART;
+      const apart = heap > 0 && other?.soft === true ? -heap * Math.min(wide, other.wide) : APART;
+      const to = other === null ? -long - hangs : other.x + other.wide / 2 + apart;
       if (from - to >= wide) return from - wide / 2;
-      if (other !== null) from = Math.min(from, other.x - other.wide / 2 - APART);
+      if (other !== null) from = Math.min(from, other.x - other.wide / 2 - apart);
     }
     return null;
   }

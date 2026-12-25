@@ -29,7 +29,7 @@ import { toolsFor } from '../tools.ts';
 import { whatIs } from '../touch.ts';
 import type { Found, Stuff } from '../touch.ts';
 import type { On } from '../tray.ts';
-import { Ways } from '../ways.ts';
+import { CROWDED, Ways } from '../ways.ts';
 import { Work } from '../work.ts';
 import { CarBench, toolFor } from './bench.ts';
 import { Peeking } from './peeking.ts';
@@ -55,7 +55,7 @@ const HEAD = 0.006;
 /** Nobody sees these from anywhere. One can still feel them, no further away than this, if no more lines of hand and tool than that are in the metal. */
 const BLIND = { far: 1.5, through: 5 } as const;
 /** Metres from the eye to the furthest bolt somebody gets a spanner on without going elsewhere. */
-const FAR = 1.3;
+const FAR = 1.42;
 /** Metres somebody pulls who no longer only wants to feel something. */
 const PULLS = 0.045;
 /** Milliseconds a frame may spend on looking for grips nobody has asked for yet. */
@@ -89,6 +89,7 @@ export class Verbs {
   readonly #peeking: Peeking;
   /** How far, as things are, for each bolt that somebody has asked about. */
   readonly #leans = new Map<BoltId, Vector3 | null>();
+  readonly #found = new Set<BoltId>();
   #changes = -1;
   readonly #pair: Pair;
   readonly #root: Matrix4;
@@ -132,7 +133,17 @@ export class Verbs {
     for (const kind of KINDS) this.#listen(kind);
     // A bolt under the pointer comes before everything else, as long as nothing is in the hand.
     this.ways = new Ways(player, this.work, () => !this.work.here || this.#tool !== null);
-    this.ways.crowded = ({ origin, direction }) => this.bench.tris.whose(origin, direction, FAR + 0.4) !== null;
+    this.ways.crowded = (ray) => {
+      const { tris } = this.bench;
+      // What lies over a bolt is all one sees of it.
+      if (this.lying(ray, tris.cast(ray.origin, ray.direction, FAR + 0.4) ?? FAR + 0.4) !== null) return () => 0;
+      const on = tris.whose(ray.origin, ray.direction, FAR + 0.4);
+      // And round a clip that is slack already one means the hose.
+      return on === null ? null : (bolt) => {
+        const { slot, holds } = rules.spec.bolts[bolt.spot.id]!;
+        return (slot === on || holds.includes(on)) && !(bolt.part.keeps !== undefined && this.work.slack(bolt)) ? CROWDED.own : CROWDED.other;
+      };
+    };
     // What holds the same part comes off with it. Whatever else lies on the way is none of its business.
     this.ways.alike = ({ spot: first }, { spot: other }) => first.kind === other.kind && rules.spec.bolts[first.id]!.holds.some((slot) => rules.spec.bolts[other.id]!.holds.includes(slot));
     this.recall();
@@ -252,14 +263,22 @@ export class Verbs {
     if (!this.#there(id) || this.rules.covered(this.rules.spec.bolts[id]!.slot)) return false;
     const [head, by] = [this.#head(bolt), this.#lean(bolt)];
     const far = head.distanceTo(new Vector3(...STAND.at).add(by ?? NOWHERE));
-    if (by !== null) return far < FAR;
     // What is done up from below needs a car that stands higher.
-    return far < BLIND.far && bolt.out().y > -0.5 && (this.bench.spots.get(id)!.through ?? 0) <= BLIND.through;
+    if (by === null ? far >= BLIND.far || bolt.out().y <= -0.5 : far >= FAR) return false;
+    // Asking for the grips looks for them, if nobody has yet. Without room for a hand there are none, however well one sees it.
+    const spot = this.bench.spots.get(id)!;
+    return Object.keys(spot.grips).length > 0 && (by !== null || spot.through! <= BLIND.through);
+  }
+
+  /** A finger is on one, and the head goes after it. From now on one knows where it is, from every side of the car. */
+  finds(bolt: Bolt): void {
+    this.craning.after(bolt);
+    this.#found.add(bolt.spot.id);
   }
 
   /** Whether nobody sees a bolt just now, and no finger has shown where it is. */
   hides(bolt: Bolt): boolean {
-    return bolt !== this.craning.found && this.#peeking.sees(this.player.rig.eye, this.#head(bolt)) === 0;
+    return !this.#found.has(bolt.spot.id) && this.#peeking.sees(this.player.rig.eye, this.#head(bolt)) === 0;
   }
 
   #head({ part }: Bolt): Vector3 {
@@ -293,8 +312,8 @@ export class Verbs {
   /** The nearest part that lies somewhere under a ray, for whoever has put them there to say. */
   lying: (ray: Ray, most: number) => { readonly slot: SlotId; readonly far: number; readonly stuff: Stuff } | null = () => null;
 
-  /** What lies somewhere and belongs where a ray goes, for the same one to say. */
-  belongs: (ray: Ray, on: SlotId | null) => SlotId | null = () => null;
+  /** What lies somewhere and belongs where a ray goes that ends on something so far away, for the same one to say. */
+  belongs: (ray: Ray, on: SlotId | null, far: number) => SlotId | null = () => null;
 
   /** What the pointer is on. */
   under(ray: Ray): Under {
@@ -304,7 +323,7 @@ export class Verbs {
     if (lies !== null) return { ...lies, at: ray.at(lies.far, new Vector3()), ray: ray.clone(), lies: true, gap: null };
     const slot = this.bench.tris.whose(ray.origin, found.at.clone().sub(ray.origin).normalize(), far + 0.003);
     const beside = slot === null ? this.#beside(ray, far) : null;
-    return { ...found, far, slot, ...beside, ray: ray.clone(), lies: false, gap: this.belongs(ray, beside?.slot ?? slot) };
+    return { ...found, far, slot, ...beside, ray: ray.clone(), lies: false, gap: this.belongs(ray, beside?.slot ?? slot, beside?.far ?? far) };
   }
 
   /** A wire in front of a wide wing is meant a little beside it, too. */
@@ -352,7 +371,7 @@ export class Verbs {
     const ahead = middle.clone().sub(eye).normalize();
     const right = ahead.clone().cross(new Vector3(0, 1, 0)).normalize();
     const up = right.clone().cross(ahead);
-    // Neither beside a bolt, where a press means the bolt, nor on its very edge, if that can be helped.
+    // Neither beside a bolt nor behind something else a press would mean, nor on its very edge, if that can be helped.
     const near: Vector3[] = [];
     for (let i = 0; i < 160; i++) {
       // Round and round, always a little further out.
@@ -360,10 +379,16 @@ export class Verbs {
       const way = middle.clone().addScaledVector(right, r * Math.cos(a)).addScaledVector(up, r * Math.sin(a)).sub(eye).normalize();
       if (this.bench.tris.whose(eye, way, 1.8) !== slot) continue;
       const at = eye.clone().addScaledVector(way, this.bench.tris.cast(eye, way, 1.8)!);
-      const free = this.ways.under(new Ray(eye.clone(), way)) === null;
+      const ray = new Ray(eye.clone(), way);
+      const under = this.under(ray);
+      if (under.slot !== slot || under.lies || under.gap !== null) continue;
+      if (this.ways.under(ray) !== null) {
+        near[1] ??= at;
+        continue;
+      }
       const inside = [right, up].every((off) => [-EDGE, EDGE].every((much) => this.bench.tris.whose(eye, way.clone().addScaledVector(off, much).normalize(), 1.8) === slot));
-      if (free && inside) return at;
-      near[free ? 0 : 1] ??= at;
+      if (inside) return at;
+      near[0] ??= at;
     }
     return near[0] ?? near[1] ?? null;
   }
@@ -373,6 +398,7 @@ export class Verbs {
   /** Reads everything anew: another game has begun or an old one was opened. */
   recall(): void {
     this.craning.stop();
+    this.#found.clear();
     this.bench.read();
     this.work.recall();
     for (const verb of this.#verbs) verb.recall?.();

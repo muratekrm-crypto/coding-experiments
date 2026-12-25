@@ -19,7 +19,7 @@ import { Spanner } from './spanner.ts';
 import { EYE } from './stand.ts';
 import { Touch, whatIs, whirl } from './touch.ts';
 import type { Found } from './touch.ts';
-import { NEAR_CROWDED, Ways } from './ways.ts';
+import { CROWDED, Ways } from './ways.ts';
 import { Wiping } from './wiping.ts';
 import { Work } from './work.ts';
 
@@ -62,7 +62,7 @@ export class Hands {
     this.elsewhere = this.#pair.elsewhere;
     this.belting = new Belting(stage, this.bay, this.work, machine, player, packs.bay);
     // Whatever is nearer wins, and a bolt sits on top of what it holds.
-    this.belting.free = ({ ray }) => this.work.here && this.ways.under(ray, NEAR_CROWDED) === null;
+    this.belting.free = ({ ray }) => this.work.here && this.ways.under(ray, CROWDED.own) === null;
     this.ways = new Ways(player, this.work, (press) => !this.work.here || (this.belting.free(press) && this.belting.meant(press) !== null));
     this.recall();
   }

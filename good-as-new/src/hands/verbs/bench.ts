@@ -278,6 +278,8 @@ export class CarBench implements Bench {
       if (bolts.includes(bolt)) continue;
       this.view.put(this.#name(bolt), object);
       this.#taken.delete(bolt);
+      const fresh = this.#fresh.get(this.#name(bolt));
+      if (fresh !== undefined) fresh.look.visible = false;
     }
     for (const bolt of bolts) {
       // A clip is loosened where it sits.
@@ -291,7 +293,35 @@ export class CarBench implements Bench {
         object.quaternion.copy(quaternion);
       } else new Matrix4().compose(position, quaternion, ONE).multiply(own.inside).decompose(object.position, object.quaternion, new Vector3());
       object.updateMatrixWorld();
+      const fresh = own === undefined ? undefined : this.#fresh.get(own.slot);
+      if (fresh === undefined) continue;
+      fresh.lies ||= bolt.where === 'loose';
+      [object.visible, fresh.look.visible] = [!fresh.lies, fresh.lies];
+      fresh.look.position.copy(object.position);
+      fresh.look.quaternion.copy(object.quaternion);
     }
+  }
+  /** New ones of parts that are their own bolts, and whether they lie in the dish yet in place of the old ones. */
+  readonly #fresh = new Map<SlotId, { readonly look: Mesh; lies: boolean }>();
+
+  /** A new one of a cap or a plug has come out of its box. It takes the place of the old one as soon as that is out. */
+  unpack(slot: SlotId, look: Mesh): void {
+    this.forget(slot);
+    look.visible = false;
+    this.cloth.parent!.add(look);
+    this.#fresh.set(slot, { look, lies: false });
+  }
+
+  /** It is in, or has gone back into its box. */
+  forget(slot: SlotId): void {
+    this.#fresh.get(slot)?.look.removeFromParent();
+    this.#fresh.get(slot)?.look.geometry.dispose();
+    this.#fresh.delete(slot);
+  }
+
+  /** Slots with a new one that isn't in yet. */
+  get unpacked(): Iterable<SlotId> {
+    return this.#fresh.keys();
   }
 
   /** What the car calls the thing that moves. */
@@ -307,7 +337,8 @@ export class CarBench implements Bench {
   /** After the car has moved by itself (`view.update`): what the hands do to it comes on top. */
   show(): void {
     for (const [{ object: { position, quaternion } }, node] of this.#moved) {
-      if (position.lengthSq() === 0) continue;
+      // It swings for a long time after nobody sees it any more, and has the whole engine on it.
+      if (position.lengthSq() < STILL ** 2) continue;
       node.position.add(position);
       node.quaternion.premultiply(quaternion);
       node.updateMatrixWorld(true);
@@ -316,6 +347,8 @@ export class CarBench implements Bench {
 }
 
 const ONE = new Vector3(1, 1, 1);
+/** Metres nobody sees. */
+const STILL = 1e-5;
 
 /** How big a part is with everything on it, as seen from `from`. */
 function shapeOf(mould: Mould, places: readonly Matrix4[], slot: SlotId, from: Matrix4): Box3 {

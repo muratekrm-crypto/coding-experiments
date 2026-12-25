@@ -3,11 +3,12 @@
  * part itself, and it goes back. Hold on, and everything that lies there follows, the last one first, until
  * there is something to choose.
  */
-import { Matrix4, Quaternion, Raycaster, Vector3 } from 'three';
-import type { Ray } from 'three';
+import { Matrix4, Quaternion, Ray, Raycaster, Vector3 } from 'three';
 import type { Press } from '../../input/gestures/types.ts';
 import type { Grade, SlotId } from '../../sim/index.ts';
+import { CLOTH } from '../bay.ts';
 import type { Bolt } from '../bolts.ts';
+import { clamp } from '../ease.ts';
 import { LINE } from '../feel.ts';
 import { Finding } from '../finding.ts';
 import type { Goal, Hint } from '../job.ts';
@@ -17,7 +18,7 @@ import { Touch, stuffOf } from '../touch.ts';
 import type { Stuff } from '../touch.ts';
 import { Layout, highest } from '../tray.ts';
 import type { Lying } from '../tray.ts';
-import { Copies } from './copies.ts';
+import { Copies, newOf } from './copies.ts';
 import type { Copy } from './copies.ts';
 import type { Search } from './grip.ts';
 import { takeAt } from './hold.ts';
@@ -54,10 +55,18 @@ const NEAR = { least: 0.07, share: 0.35 } as const;
 const APART = 0.36;
 /** Metres beside a thin thing that still mean it. */
 const BESIDE = 0.012;
+const ONE = new Vector3(1, 1, 1);
+/** Metres one wire lies higher that lies over another. */
+const THICK = 0.008;
+/** Metres behind an empty place at which something else is meant, and not what belongs there. */
+const DEEP = 0.04;
 /** Metres from which on nobody puts something hard on a cloth. */
 const BIG = 0.24;
+/** Metres from the middle of the cloth within which it is under everything, and how steep it may be for things to stay on it. */
+const EDGE = { x: CLOTH.wide * 0.47, z: CLOTH.deep * 0.45 } as const;
+const STEEP = 0.6;
 /** Metres of cloth. */
-const THICK = 0.002;
+const WIRE = 0.002;
 /** Above this a finger goes round it, and the other hand is asked. */
 const BAD = 5;
 
@@ -97,7 +106,7 @@ export class Parts implements Verb, Hands {
     this.shapes = new Shapes(verbs.models, verbs.rules.spec);
     this.copies = new Copies(verbs.view, verbs.rules, verbs.scene, (slot) => this.thing(slot));
     verbs.lying = (ray, most) => this.#lyingAt(ray, most);
-    verbs.belongs = (ray, on) => this.#gapAt(ray, on);
+    verbs.belongs = (ray, on, far) => this.#gapAt(ray, on, far);
   }
 
   // ---- What there is ------------------------------------------------------------------------------
@@ -302,7 +311,7 @@ export class Parts implements Verb, Hands {
       if (far < Math.max(NEAR.least, one.shape.sides[0] * NEAR.share) && far < (best?.far ?? Infinity)) best = { slot: one.slot, far };
     }
     if (best !== null) return best.slot;
-    const gaps = this.#verbs.bench.tris.gaps(ray.origin, ray.direction, 1.6).filter((slot) => this.thing(slot) !== null);
+    const gaps = this.#verbs.bench.tris.gaps(ray.origin, ray.direction, 1.6).map(({ slot }) => slot).filter((slot) => this.thing(slot) !== null);
     return gaps.includes(thing.slot) ? thing.slot : gaps[0] ?? null;
   }
 
@@ -329,7 +338,8 @@ export class Parts implements Verb, Hands {
     this.#known = null;
     if (came !== null) this.known++;
     if (came === 'on' && moving.more && this.known > KNOWS) this.#chain = moving.into;
-    if (came === null && refused !== null && !moving.back) this.#tell(refused);
+    // On its way back it has just knocked against what is in front of it. That a belt is too short for two nuts one can't see.
+    if (came === null && refused !== null && (!moving.back || refused.why === 'bolted')) this.#tell(refused);
   }
 
   /** A finger goes to what holds it, or to what is in front of it. */
@@ -339,7 +349,7 @@ export class Parts implements Verb, Hands {
       const bolts = stops.map((id) => this.bolt(id)).filter((bolt): bolt is Bolt => bolt !== null && bolt.in);
       // The one that is hardest to see comes last, and there the head stays for a while.
       const list = bolts.sort((a, b) => Number(this.#verbs.hides(a)) - Number(this.#verbs.hides(b)));
-      if (list.length > 0) work.then(new Finding(work, list.slice(-5), { sees: (bolt) => this.#verbs.craning.after(bolt) }));
+      if (list.length > 0) work.then(new Finding(work, list.slice(-5), { sees: (bolt) => this.#verbs.finds(bolt) }));
       return;
     }
     if (why !== 'behind') return;
@@ -363,45 +373,62 @@ export class Parts implements Verb, Hands {
   }
 
   /** Where the middle of a thing is that lies there. */
-  #placeOf(thing: Thing, { on, x, z, spin, wide, deep }: Lying): Down {
+  #placeOf(thing: Thing, { on, x, z, spin, wide, deep, over }: Lying): Down {
     const { middle: [a, b], high } = this.#footprint(thing);
     const base = this.#verbs.surface(on);
-    const turn = new Quaternion().setFromAxisAngle(UP, spin);
-    const at = new Vector3(-a, 0, -b).applyQuaternion(turn);
-    at.set(at.x + x, 0, at.z + z).applyMatrix4(base);
-    at.y = (on === 'cloth' ? this.#under(at, wide, deep) : base.elements[13]!) + high;
-    return { on, at, turned: new Quaternion().setFromRotationMatrix(base).multiply(turn).multiply(thing.shape.lies.turned) };
+    const turned = new Quaternion().setFromRotationMatrix(base).multiply(new Quaternion().setFromAxisAngle(UP, spin));
+    const at = new Vector3(x, 0, z).applyMatrix4(base);
+    if (on === 'cloth') {
+      const { high: top, up } = this.#under(x, z, wide, deep);
+      turned.premultiply(new Quaternion().setFromUnitVectors(UP, up));
+      at.y = top;
+    }
+    at.add(new Vector3(-a, high + over * WIRE, -b).applyQuaternion(turned));
+    return { on, at, turned: turned.multiply(thing.shape.lies.turned) };
   }
 
-  /** The highest point of the cloth under a thing of that size. */
-  #under({ x, z }: Vector3, wide: number, deep: number): number {
+  /** How high and how steep the cloth is under a thing of that size. */
+  #under(x: number, z: number, wide: number, deep: number): { high: number; up: Vector3 } {
     const { cloth, tris } = this.#verbs.bench;
     const caster = new Raycaster();
-    let most = 0;
+    const points: Vector3[] = [];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
-      const from = new Vector3(i * wide * 0.4, 0, j * deep * 0.4).applyQuaternion(cloth.quaternion).add(new Vector3(x, 1.4, z));
-      caster.set(from, UP.clone().negate());
+      const from = new Vector3(clamp(x + i * wide * 0.4, -EDGE.x, EDGE.x), 0, clamp(z + j * deep * 0.4, -EDGE.z, EDGE.z)).applyMatrix4(cloth.matrixWorld);
+      caster.set(from.setY(1.4), UP.clone().negate());
       const [hit] = caster.intersectObject(cloth, false);
-      if (hit !== undefined) most = Math.max(most, hit.point.y + THICK);
+      if (hit !== undefined) points.push(hit.point);
     }
-    return most > 0 ? most : highest(tris, x, z, 0.02) + THICK;
+    const middle = new Vector3(x, 0, z).applyMatrix4(cloth.matrixWorld);
+    if (points.length < 4) return { high: highest(tris, middle.x, middle.z, 0.02) + THICK, up: UP };
+    // The plane that is nearest to all of them, lifted until none of them is above it.
+    const mean = points.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(points.length);
+    let [xx, xz, zz, xy, zy] = [1e-9, 0, 1e-9, 0, 0];
+    for (const p of points) {
+      const [dx, dy, dz] = p.clone().sub(mean).toArray();
+      [xx, xz, zz, xy, zy] = [xx + dx * dx, xz + dx * dz, zz + dz * dz, xy + dx * dy, zy + dz * dy];
+    }
+    const whole = xx * zz - xz * xz;
+    const [byX, byZ] = [(xy * zz - zy * xz) / whole, (zy * xx - xy * xz) / whole].map((slope) => clamp(slope, -STEEP, STEEP)) as [number, number];
+    const over = Math.max(...points.map((p) => p.y - mean.y - byX * (p.x - mean.x) - byZ * (p.z - mean.z)));
+    return { high: mean.y + byX * (middle.x - mean.x) + byZ * (middle.z - mean.z) + over + THICK, up: new Vector3(-byX, 1, -byZ).normalize() };
   }
 
   /** The nearest thing that lies under a ray. */
   #lyingAt(ray: Ray, most: number): { slot: SlotId; key: string; far: number; stuff: Stuff } | null {
     const { tris } = this.#verbs.bench;
     const back = this.#root.clone().invert();
-    let best: { slot: SlotId; key: string; far: number; stuff: Stuff } | null = null;
-    for (const { what, on } of this.layout.all) {
-      const thing = this.#called(what);
-      if (thing === null || thing.place !== 'lies' || on !== 'cloth') continue;
-      const moved = back.clone().multiply(thing.matrix()).multiply(thing.shape.home.clone().invert());
-      // A thin thing is meant a little beside it, too.
-      const hit = tris.meetsOne(thing.slot, moved, ray.origin, ray.direction, best?.far ?? most);
-      const near = hit?.far ?? this.#beside(thing, ray);
-      if (near !== null && near < (best?.far ?? most + 0.03)) best = { slot: thing.slot, key: what, far: near, stuff: this.stuff(thing.slot) };
-    }
-    return best;
+    const things = this.layout.all.filter(({ on }) => on === 'cloth').map(({ what }) => this.#called(what)).filter((thing) => thing?.place === 'lies') as Thing[];
+    const nearest = (far: (thing: Thing) => number | null, within: number) => {
+      let best: { slot: SlotId; key: string; far: number; stuff: Stuff } | null = null;
+      for (const thing of things) {
+        const at = far(thing);
+        if (at !== null && at < (best?.far ?? within)) best = { slot: thing.slot, key: thing.key, far: at, stuff: this.stuff(thing.slot) };
+      }
+      return best;
+    };
+    // A thin thing is meant a little beside it, too, as long as there is nothing else.
+    return nearest((thing) => tris.meetsOne(thing.slot, back.clone().multiply(thing.matrix()).multiply(thing.shape.home.clone().invert()), ray.origin, ray.direction, most)?.far ?? null, most)
+      ?? nearest((thing) => this.#beside(thing, ray), most + 0.03);
   }
 
   /** How far away a thing is that a ray only just misses. */
@@ -421,13 +448,27 @@ export class Parts implements Verb, Hands {
 
   /**
    * A new one out of its box: it lies on the cloth, and goes in like any other. What was there before stays
-   * on the cloth from then on. A save doesn't know of it before it is on, so whoever keeps the boxes brings it again.
+   * on the cloth from then on. A cap or a plug takes the place of the old one in the dish instead, once that is out.
+   * A save doesn't know of it before it is on, so whoever keeps the boxes brings it again.
    */
   bring(slot: SlotId, grade: Grade): void {
+    if (this.#screwed.has(slot)) {
+      const { bench, rules } = this.#verbs;
+      rules.ready.set(slot, grade);
+      bench.unpack(slot, this.copies.look(slot, newOf(grade)));
+      this.work.foley.part.set('cloth', 0.05, 'steel', bench.dish.position.toArray());
+      return;
+    }
     const copy = this.copies.bring(slot, grade);
     if (copy === null) return;
     this.layout.take(copy.key);
     copy.lie(this.down(copy));
+    const own = this.thing(slot)!;
+    if (this.layout.of(copy.key)!.on !== 'cloth' && this.layout.of(slot)?.on === 'cloth') {
+      // The old one makes room for it: what is to go in next is what one wants to see.
+      for (const key of [slot, copy.key]) this.layout.take(key);
+      for (const one of [copy, own]) one.lie(this.down(one));
+    }
     this.work.foley.part.set('cloth', copy.shape.sides[0], this.stuff(slot), copy.middle.toArray());
     this.#told = false;
   }
@@ -464,9 +505,40 @@ export class Parts implements Verb, Hands {
   }
 
   /** What comes off next is meant before what has come off. Otherwise an empty place asks for its part. */
-  #gapAt({ origin, direction }: Ray, on: SlotId | null): SlotId | null {
-    const [gap = null] = this.#verbs.bench.tris.gaps(origin, direction, 1.6).filter((one) => this.thing(one)?.place === 'lies');
-    return gap !== null && on !== null && this.thing(on) !== null && this.stops(on) === null ? null : gap;
+  #gapAt(ray: Ray, on: SlotId | null, far: number): SlotId | null {
+    const { bench: { tris }, rules: { spec: { slots } } } = this.#verbs;
+    const gaps = tris.gaps(ray.origin, ray.direction, 1.6).filter(({ slot }) => this.thing(slot)?.place === 'lies');
+    let gap = gaps[0] ?? this.#besideGap(ray, far);
+    if (gap === null) return null;
+    // Where a cap belongs a rotor goes in first. Whoever wants the cap without it takes the cap itself.
+    for (const one of gaps) if (slots[one.slot]!.behind.includes(gap.slot)) gap = one;
+    // Through the place of an alternator one sees a hose, and whoever presses there means the hose. A lead belongs right on what one sees.
+    const other = on !== null && this.thing(on) !== null && (gap.far < far - DEEP || this.stops(on) === null);
+    return other ? null : gap.slot;
+  }
+
+  /** Nobody hits the place of a belt to the millimetre when there is no belt. */
+  #besideGap(ray: Ray, far: number): { readonly slot: SlotId; readonly far: number } | null {
+    let best: { slot: SlotId; far: number } | null = null;
+    let least = BESIDE;
+    const at = new Vector3();
+    for (const thing of this.#things.values()) {
+      if (thing?.place !== 'lies' || !thing.soft) continue;
+      const inside = this.#homeOf(thing);
+      for (const point of thing.shape.points) {
+        const beside = ray.distanceToPoint(at.copy(point).applyMatrix4(inside));
+        const away = at.distanceTo(ray.origin);
+        if (beside < least && away < far + DEEP / 2) [best, least] = [{ slot: thing.slot, far: away }, beside];
+      }
+    }
+    return best;
+  }
+
+  /** From the space of a part into the world, if it were where it belongs. */
+  #homeOf(thing: Thing): Matrix4 {
+    const home = { at: new Vector3(), turned: new Quaternion() };
+    thing.home(home);
+    return new Matrix4().compose(home.at, home.turned, ONE).multiply(new Matrix4().makeTranslation(thing.shape.middle.clone().negate()));
   }
 
   grab(under: Under, _press: Press): Doing | null {
@@ -493,7 +565,12 @@ export class Parts implements Verb, Hands {
   /** The one that is meant, and the other one if it could be both. */
   #which(under: Under, { slot, gap }: { readonly slot: SlotId; readonly gap: boolean }): readonly [Thing, Thing | null] {
     const own = this.thing(slot)!;
-    if (gap) return this.copies.fresh(slot) === null ? [own, null] : [own, this.copies.fresh(slot)];
+    if (gap) {
+      const fresh = this.copies.fresh(slot);
+      // On the trolley nobody sees which is which, and what has come out of a box has come for this place.
+      const seen = fresh === null || [own, fresh].every(({ key }) => this.layout.of(key)?.on === 'cloth');
+      return seen ? [own, fresh] : [fresh, null];
+    }
     const key = under.lies ? this.#lyingAt(under.ray, under.far + 0.05)?.key : undefined;
     return [key === undefined ? own : this.#called(key)!, null];
   }
@@ -549,9 +626,15 @@ export class Parts implements Verb, Hands {
     if (place === 'home') {
       const thing = this.thing(slot);
       if (thing === null) return null;
-      const home = { at: new Vector3(), turned: new Quaternion() };
-      thing.home(home);
-      return home.at;
+      // Where a press brings it, as near to its middle as there is such a place, and else its middle.
+      const inside = this.#homeOf(thing);
+      const middle = thing.shape.middle.clone().applyMatrix4(inside);
+      const { player: { rig: { eye } }, ways } = this.#verbs;
+      const points = [middle, ...thing.shape.points.map((p) => p.clone().applyMatrix4(inside)).sort((a, b) => a.distanceTo(middle) - b.distanceTo(middle))];
+      return points.find((p) => {
+        const ray = new Ray(eye.clone(), p.clone().sub(eye).normalize());
+        return this.#verbs.under(ray).gap === slot && ways.under(ray) === null;
+      }) ?? middle;
     }
     const key = this.layout.of(name) === null ? slot : name;
     const thing = this.layout.of(key) === null ? null : this.#called(key);
@@ -563,7 +646,7 @@ export class Parts implements Verb, Hands {
     const { eye } = this.#verbs.player.rig;
     const middle = thing.middle;
     const points = thing.shape.points.map((p) => p.clone().applyMatrix4(thing.matrix())).sort((a, b) => a.distanceTo(middle) - b.distanceTo(middle));
-    return points.find((p) => this.#lyingAt({ origin: eye, direction: p.clone().sub(eye).normalize(), distanceToPoint: () => Infinity } as unknown as Ray, 3)?.key === thing.key) ?? middle;
+    return points.find((p) => this.#lyingAt(new Ray(eye, p.clone().sub(eye).normalize()), 3)?.key === thing.key) ?? middle;
   }
 
   // ---- Every frame --------------------------------------------------------------------------------
@@ -578,6 +661,8 @@ export class Parts implements Verb, Hands {
     for (const thing of this.#things.values()) if (thing !== null && !thing.rests) thing.rock(dt);
     if (this.#moving !== null && !this.work.busy) this.#moving = null;
     this.#agree();
+    const { bench, rules: { ready } } = this.#verbs;
+    for (const slot of bench.unpacked) if (!ready.has(slot)) bench.forget(slot);
     if (this.#chain !== null && !this.work.busy) this.#goOn(this.#chain);
   }
 
@@ -634,6 +719,7 @@ export class Parts implements Verb, Hands {
     const { rules } = this.#verbs;
     this.#moving = this.#known = this.#chain = null;
     this.#told = false;
+    rules.ready.clear();
     this.copies.clear();
     this.layout.clear();
     for (const thing of this.#things.values()) {

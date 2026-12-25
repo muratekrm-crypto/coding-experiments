@@ -136,11 +136,11 @@ export class Layers implements Metal, Ground {
   }
 
   /** Parts that aren't on, but would be met there if they were, before anything else: the nearest first. */
-  gaps(from: Vector3, way: Vector3, most: number): SlotId[] {
+  gaps(from: Vector3, way: Vector3, most: number): { readonly slot: SlotId; readonly far: number }[] {
     const least = this.cast(from, way, most) ?? most;
     return [...this.#parts].filter(([, heap]) => !this.#on.includes(heap))
       .map(([slot]) => ({ slot, far: this.meetsOne(slot, null, from, way, least)?.far ?? Infinity }))
-      .filter(({ far }) => far < Infinity).sort((a, b) => a.far - b.far).map(({ slot }) => slot);
+      .filter(({ far }) => far < Infinity).sort((a, b) => a.far - b.far);
   }
 
   /** Whether a line meets anything but this one. */

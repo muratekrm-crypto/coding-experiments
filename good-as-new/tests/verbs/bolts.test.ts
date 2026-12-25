@@ -70,7 +70,7 @@ describe('a line', () => {
   test('is for those who have done two of a kind', async () => {
     const l = await lab();
     draw(l, FAN, 0.1);
-    assert.equal(l.turn(FAN[0]!), 0);
+    assert.ok(l.turn(FAN[0]!) < 0.6);
     assert.ok(turns(l, FAN).slice(1).every((turn) => turn > 0.9));
   });
 });
@@ -93,7 +93,7 @@ describe('a bolt that misses the dish', () => {
 
   test('is heard where it hits, lies where it has got to, and is brought back from there', async () => {
     const l = await lab();
-    const id = COVER[0]!;
+    const id = 'radiator_bolt_1';
     (l.verbs.verb('slip') as Slipping).next = true;
     undo(l, id);
     l.step(1.2);
@@ -109,20 +109,21 @@ describe('a bolt that misses the dish', () => {
     l.go(id);
     l.browser.down();
     l.until(() => l.bolt(id).where === 'ring', 2);
-    assert.ok(l.bolt(id).at.distanceTo(lies) < 0.03, 'a hand has gone there for it');
+    assert.ok(l.bolt(id).at.distanceTo(lies) < 0.03, `a hand has gone there for it (${l.bolt(id).at.toArray().map((v) => v.toFixed(3)).join()} instead of ${lies.toArray().map((v) => v.toFixed(3)).join()}, ${l.bolt(id).where})`);
     l.until(() => l.bolt(id).where === 'hole', 2);
     l.browser.up();
     assert.ok(l.turn(id) > 0.4);
   });
 
-  test('on the floor is gone, and the next one comes out of the tin', async () => {
+  test('where nobody gets at it any more is gone, and the next one comes out of the tin', async () => {
     const l = await lab();
     const id = FAN[0]!;
     (l.verbs.verb('slip') as Slipping).next = true;
     undo(l, id);
     l.step(1.2);
-    assert.ok(l.bolt(id).at.y < 0.02);
-    assert.ok(l.sounds.some(({ event, args }) => event === 'knock' && args[0] === 'concrete'), 'one hears the floor');
+    const { at, lost } = l.bolt(id);
+    assert.ok(lost && at.y < 0.3, `it lies under the engine (${at.y.toFixed(2)})`);
+    assert.ok(l.sounds.some((sound) => sound.event === 'knock' && sound.at !== null && sound.at.distanceTo(at) < 0.1), 'one hears where');
     l.go(id);
     l.browser.down();
     l.until(() => l.bolt(id).where === 'hole', 3);

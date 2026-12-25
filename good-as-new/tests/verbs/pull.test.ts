@@ -1,7 +1,7 @@
 /** Parts under a hand: what is free comes, what isn't says why, and nothing that has come off is ever lost. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { Vector3 } from 'three';
+import { Ray, Vector3 } from 'three';
 import type { SlotId } from '../../src/sim/index.ts';
 import { lab } from './lab.ts';
 import type { Lab } from './lab.ts';
@@ -120,16 +120,31 @@ describe('the belt', () => {
 describe('back on', () => {
   test('a press on an empty place brings what belongs there', async () => {
     const l = await lab();
-    const home = l.verbs.point('lead_1')!.clone();
     pull(l, 'lead_1');
-    const { x, y } = l.seen(home);
-    l.moveTo(x, y, 0.3);
-    l.step(0.1);
-    l.browser.down();
-    l.frame();
-    l.browser.up();
-    rests(l);
+    click(l, 'home:lead_1');
     assert.equal(l.fitted('lead_1'), true);
+  });
+
+  test('of two that are missing in one place the one that sits deeper is meant, until it is in', async () => {
+    const l = await lab();
+    for (const id of l.rules.boltsOf('dist_cap')) l.rules.turn(id, 0);
+    for (const slot of ['dist_cap', 'rotor']) assert.equal(l.rules.off(slot), null);
+    l.step(0.5);
+    click(l, 'home:rotor');
+    assert.deepEqual([l.fitted('rotor'), l.fitted('dist_cap')], [true, false]);
+    click(l, 'home:dist_cap');
+    assert.equal(l.fitted('dist_cap'), true);
+  });
+
+  test('a small thing beside a wire on the cloth is what a press on it takes', async () => {
+    const l = await lab();
+    for (const id of l.rules.boltsOf('dist_cap')) l.rules.turn(id, 0);
+    for (const slot of ['lead_1', 'lead_2', 'dist_cap', 'rotor']) l.rules.off(slot);
+    l.step(0.5);
+    for (const { what, on } of l.parts.layout.all) if (on === 'cloth') {
+      const { eye } = l.player.rig;
+      assert.equal(l.verbs.under(new Ray(eye.clone(), l.verbs.point(what)!.sub(eye).normalize())).slot, what);
+    }
   });
 
   test('one of the same kind goes into the other place, and the rules know that it is another one', async () => {

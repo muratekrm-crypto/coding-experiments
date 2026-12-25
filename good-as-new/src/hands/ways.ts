@@ -22,8 +22,8 @@ export const WAYS: readonly WayName[] = ['pull', 'turn'];
 
 /** Share of the height of the picture within which a cursor means a bolt. */
 const NEAR = 0.05;
-/** The same where the bolt sits on something else a hand could take hold of. */
-export const NEAR_CROWDED = 0.034;
+/** The same where the bolt sits on something a hand could take hold of, and beside something it has nothing to do with. */
+export const CROWDED = { own: 0.034, other: 0.02 } as const;
 /** The same while the ring is still over that bolt: what one sees is what one means. */
 const NEAR_READY = 0.075;
 /** A line is never as exact as a click. */
@@ -36,8 +36,8 @@ const ROUND = 0.07;
 
 export class Ways {
   way: WayName = 'pull';
-  /** Whether a ray is on something that a hand could take, too: then a bolt is only meant close by. */
-  crowded: (ray: Ray) => boolean = () => false;
+  /** How near a ray has to come to a bolt where it is on something a hand could take, too, in shares of the height of the picture. */
+  crowded: (ray: Ray) => ((bolt: Bolt) => number) | null = () => null;
   /** Whether a line goes on from one to the other, or only passes over it. */
   alike: (first: Bolt, other: Bolt) => boolean = () => true;
   readonly #player: Player;
@@ -55,17 +55,19 @@ export class Ways {
   }
 
   /** The bolt a ray means, if any. */
-  under(ray: Ray, near = this.crowded(ray) ? NEAR_CROWDED : NEAR, like: Bolt | null = null): Bolt | null {
+  under(ray: Ray, near: number | null = null, like: Bolt | null = null): Bolt | null {
+    const crowd = near === null ? this.crowded(ray) : null;
     const { pointer } = this.#player;
     const at = pointer.screen(ray.origin.clone().addScaledVector(ray.direction, 1))!;
     let best: Bolt | null = null;
-    let least = near * pointer.size.y;
+    let least = Infinity;
     for (const bolt of this.#work.bolts) {
       if (like !== null && !this.alike(like, bolt)) continue;
       const seen = pointer.screen(bolt.ring(0));
       if (seen === null) continue;
       const far = seen.distanceTo(at);
-      if (far < least && !this.#work.hides(bolt) && !this.#work.away(bolt)) [best, least] = [bolt, far];
+      const most = near ?? crowd?.(bolt) ?? NEAR;
+      if (far < Math.min(least, most * pointer.size.y) && !this.#work.hides(bolt) && !this.#work.away(bolt)) [best, least] = [bolt, far];
     }
     return best;
   }

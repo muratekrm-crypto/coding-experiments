@@ -58,6 +58,8 @@ export interface LabOptions {
   readonly own?: boolean;
   /** Whether the eye stays where it is instead of leaning over. */
   readonly cuts?: boolean;
+  /** The car is shown once in so many frames. For long jobs, where nobody looks at every single picture. */
+  readonly shows?: number;
 }
 
 let last: ReturnType<typeof build> | null = null;
@@ -66,10 +68,11 @@ let last: ReturnType<typeof build> | null = null;
  * There is one lab for all the tests of a file, as there is one shop for all the cars of a game: building it takes
  * seconds, and whatever another car might find left of the one before is worth finding here.
  */
-export async function lab({ game = arrived(), at = 'bay_front', done = 0, own = false, cuts = true }: LabOptions = {}) {
+export async function lab({ game = arrived(), at = 'bay_front', done = 0, own = false, cuts = true, shows = 1 }: LabOptions = {}) {
   const l = own || last === null ? build(game) : last;
   if (!own) last = l;
   l.player.rig.settings.cuts = cuts;
+  l.shows = shows;
   l.begin(game, at, done);
   return l;
 }
@@ -98,14 +101,18 @@ function build(game: Game) {
 
   const camera = new PerspectiveCamera();
   const each: (() => void)[] = [];
+  let frames = 0;
   const frame = () => {
     time += FRAME;
     player.frame(FRAME);
     verbs.frame(FRAME);
     verbs.step(FRAME);
-    view.update(rules.car, signals(run), FRAME);
-    verbs.show();
-    scene.updateMatrixWorld();
+    if (++frames % lab.shows === 0) {
+      view.update(rules.car, signals(run), FRAME * lab.shows);
+      verbs.show();
+      // The car has just done that for all its parts.
+      for (const child of scene.children) if (child !== view.root) child.updateMatrixWorld();
+    }
     player.rig.apply(camera);
     for (const act of each) act();
   };
@@ -162,7 +169,8 @@ function build(game: Game) {
     while (!is() && time - from < most) frame();
     return is();
   };
-  return {
+  const lab = {
+    shows: 1,
     get game() { return rules.game; },
     rules, view, models, stage, scene, verbs, parts, player, browser, camera, sounds, events, each, begin, frame, step, moveTo, seen, go, until,
     work: verbs.work, bench: verbs.bench,
@@ -179,5 +187,6 @@ function build(game: Game) {
       verbs.recall();
     },
   };
+  return lab;
 }
 export type Lab = Awaited<ReturnType<typeof lab>>;

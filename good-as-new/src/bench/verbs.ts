@@ -39,7 +39,7 @@ function light(stage: Stage): void {
     tubes: { level: 0.4, from: [0, 0.9, -0.2] }, fire: { level: 0.05, from: [0, 0.2, 0.3] },
   }));
   stage.light = {
-    ...DAYLIGHT.noon, exposure: { inside: 0.9, outside: 0.9 },
+    ...DAYLIGHT.noon, exposure: { inside: 0.9, outside: 0.9 }, sun: { ...DAYLIGHT.noon.sun, strength: 0.8 },
     inside: {
       door: { colour: '#a9bfd8', strength: 1 }, bounce: { colour: '#ffe0b4', strength: 0.4 },
       tubes: { colour: '#fff0d2', strength: 0.42 }, fire: { colour: '#ff8240', strength: 0.7 },
