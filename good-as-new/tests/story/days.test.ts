@@ -46,38 +46,36 @@ function evenings(stage: Stage): ActId[][] {
 
 /** Two days each, watched from the corner. A game is a big thing to keep: only what is asked about stays. */
 const SEEDS = Number(process.env['GAN_SEEDS'] ?? 2);
-const lives = Object.entries(TEMPERS as Record<string, Temper>).flatMap(([name, temper]) => Array.from({ length: SEEDS }, (_, i) => {
+/** In game 26 he was over at Vahit's when the last car left, and there was no evening. */
+const seeds = new Set([...Array.from({ length: SEEDS }, (_, i) => i + 1), 26]);
+const lives = Object.entries(TEMPERS as Record<string, Temper>).flatMap(([name, temper]) => [...seeds].map((seed) => {
   const watch = new Watch();
-  const { stage, text, ended } = plays(temper, i + 1, undefined, watch.on(new Stage(i + 1)));
+  const { stage, text, ended } = plays(temper, seed, undefined, watch.on(new Stage(seed)));
   return {
-    name: `${name}, seed ${i + 1}`, ended, wrong: [...watch.wrong], twice: twice(text), evenings: evenings(stage),
+    name: `${name}, seed ${seed}`, ended, wrong: [...watch.wrong], twice: twice(text), evenings: evenings(stage),
     eats: acts(stage, 'sabri').flatMap(({ does }) => (EATS.has(does) ? [does] : [])),
   };
 }));
 
 describe('two days', () => {
   it('get to the second shutter, and whoever has sat in the corner has nothing to say about them', () => {
-    for (const { name, ended, wrong } of lives) assert.deepEqual([name, ended, wrong], [name, true, []]);
+    assert.deepEqual(lives.flatMap(({ name, ended, wrong }) => [...ended ? [] : ['never gets home'], ...wrong].map((one) => `${name}: ${one}`)), []);
   });
 
   it('have no sentence in them that has been told already', () => {
-    for (const { name, twice: again } of lives) assert.deepEqual(again, [], name);
+    assert.deepEqual(lives.flatMap(({ name, twice: again }) => again.map((one) => `${name}: ${one}`)), []);
   });
 
   it('don\'t end the same way', () => {
-    for (const { name, evenings: [one = [], other = []] } of lives) {
-      assert.ok(one.length > 1 && other.length > 1, `${name}: nobody goes home`);
-      assert.notEqual(one.at(-1), other.at(-1), `${name}: he goes as he went yesterday`);
+    assert.deepEqual(lives.flatMap(({ name, evenings: [one = [], other = []] }) => {
+      if (one.length < 2 || other.length < 2) return [`${name}: there is no evening`];
       const same = one.filter((does) => other.includes(does));
-      assert.ok(same.length <= 1, `${name}, on both evenings: ${same.join(', ')}`);
-    }
+      return [...one.at(-1) === other.at(-1) ? [`${name}: he goes as he went yesterday`] : [], ...same.length > 1 ? [`${name}, on both evenings: ${same.join(', ')}`] : []];
+    }), []);
   });
 
   it('have hours in between, and he never eats the same thing in them', () => {
-    for (const { name, eats } of lives) {
-      assert.ok(eats.length >= 2, `${name}: he has eaten ${eats.length} times`);
-      assert.equal(new Set(eats).size, eats.length, name);
-    }
+    assert.deepEqual(lives.filter(({ eats }) => eats.length < 2 || new Set(eats).size < eats.length).map(({ name, eats }) => `${name}: ${eats.join(', ')}`), []);
   });
 });
 

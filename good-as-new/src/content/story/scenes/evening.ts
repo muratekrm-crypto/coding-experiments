@@ -19,7 +19,7 @@ const today = (one: 'new' | 'holds' | 'more' | 'free' | 'tape' | 'new over tape'
 
 export const evening: readonly Scene[] = [
   {
-    id: 'the last car has gone', about: 'a word, two raps for the one that never answers, and a rod', rank: 'visit', cast: ['sabri', 'shop', 'owner'], needs: ['sabri'], again: 'day', if: over,
+    id: 'the last car has gone', about: 'a word, two raps for the one that never answers, and a rod', rank: 'visit', cast: ['sabri', 'shop', 'owner'], again: 'day', if: over,
     // Whoever pulls the shutter down now gets everything that hasn't been given, and quickly.
     meanwhile: [{ when: { all: [{ is: 'pulls', of: { min: 1 } }, { is: 'number', of: 1 }, { not: { played: 'sabri.gives rod' } }, { not: { played: 'sabri.takes rod' } }] }, go: 'the rod' }],
     steps: [
@@ -28,6 +28,8 @@ export const evening: readonly Scene[] = [
       // The rest of the day goes by at once. Nobody has to stand there and watch it.
       { name: 'nobody else', order: 'rest', quiet: true, does: [{ who: 'shop', does: 'shop.afternoon' }, { who: 'shop', does: 'shop.grey afternoon' }, { who: 'shop', does: 'shop.wet afternoon' }] },
       { name: 'flat light', does: [{ who: 'shop', does: 'shop.evening' }, { who: 'shop', does: 'shop.evening, no sun', if: { not: { is: 'weather', of: 'sun' } } }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'you.asks' }, { still: 4 }] } },
+      // The last car may have gone while he was over there, losing.
+      { name: 'from over there', does: [{ who: 'sabri', does: 'sabri.back from Vahit', at: 'stool', if: { not: { here: 'sabri' } } }] },
       {
         name: 'a word', does: [
           { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'nothing', says: ['sabri.plain.2', 'sabri.plain.8', 'sabri.plain.5'] },
