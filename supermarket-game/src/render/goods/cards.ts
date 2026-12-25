@@ -110,8 +110,8 @@ interface Stack {
 }
 
 export interface Cards {
-  /** `holding` is where the player has theirs, if somebody says so. */
-  follow(state: WorldState, now: number, holding: Pose | null): void;
+  /** `holding` is where the player has theirs, if somebody says so. `false`: they are not in the picture. */
+  follow(state: WorldState, now: number, holding: Pose | null | false): void;
   /** Takes over the solid of an open, empty carton. */
   fold(solid: Solid, from: Pose, size: { w: number; h: number; d: number }, product: ProductId, by: number, now: number): void;
   /** They leave an arm for a cage, and are the last `count` of those `inside` then. */
@@ -327,8 +327,9 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
   }
 
   const cards: Cards = {
-    follow(state, now, holding) {
+    follow(state, now, at) {
       const { player: { hands: { left } }, bodies, shop } = state;
+      const holding = at || null;
       /** Of those that are being folded, how many each one still has: they may lie in the cage already. */
       const rest = new Map<number, number>();
       for (let i = foldings.length - 1; i >= 0; i--) {
@@ -347,7 +348,7 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
         drop(one);
         foldings.splice(i, 1);
       }
-      if (left?.kind === 'cards') carry(state, 0, left.count, holding);
+      if (left?.kind === 'cards') carry(state, 0, at === false ? 0 : left.count, holding);
       for (const id in bodies) {
         const held = bodies[id]?.hands.left;
         if (held?.kind === 'cards') carry(state, Number(id), held.count, holding);

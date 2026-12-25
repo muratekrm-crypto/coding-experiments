@@ -300,6 +300,24 @@ describe('cardboard', () => {
   });
 });
 
+describe('flat ones under the arm', () => {
+  it('are gone while the eyes are somewhere else, and the same ones are back afterwards', () => {
+    const { shop } = shopWith(TINS, { isCarrying: false });
+    for (const id in shop.sim.state.shop.cartons) delete shop.sim.state.shop.cartons[id];
+    shop.sim.state.player.hands.left = { kind: 'cards', count: 3 };
+    const draw = (arm: Matrix4 | false) => {
+      shop.offer.hold(null, arm);
+      shop.show();
+      return shop.drawn('cartons');
+    };
+    const arm = new Matrix4().makeTranslation(3, 1, -5.2);
+    const before = draw(arm);
+    expect(before).toHaveLength(3);
+    expect(draw(false)).toEqual([]);
+    expect(draw(arm)).toEqual(before);
+  });
+});
+
 describe('eight flat ones and one more', () => {
   it('fall together, and nothing is left under the arm or jumps', () => {
     const { shop, carton } = shopWith(TINS);

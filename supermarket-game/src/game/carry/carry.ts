@@ -15,6 +15,7 @@ import { FOLD } from '../../render/goods/pace';
 import { follow, part, type Spring } from '../camera/spring';
 import type { Spot3 } from '../interact/things';
 import { contactOf, solidsNear, type Contact } from '../move/solids';
+import { partly } from '../player';
 import { weightOf, type Spot } from './spot';
 import { airTime, RISE, tossTo } from './toss';
 
@@ -63,8 +64,8 @@ export interface CarryParts extends Carry {
   nod(): void;
   /** That carton is on its way out of the hands to there, for so many seconds. The goods show it. */
   leave(carton: number, to: Held, seconds: number): void;
-  /** The same as `cards`, for the goods: worked out by `frame`. */
-  readonly underArm: Matrix4 | null;
+  /** The same as `cards`, for the goods: worked out by `frame`. `false` while nobody may see them. */
+  readonly underArm: Matrix4 | null | false;
   /** Another world. */
   reset(): void;
   aimAt(spot: Spot | ReasonCode | null): void;
@@ -124,9 +125,9 @@ const KNEES = 0.7;
  */
 const CARDS = { ahead: 0.2, left: 0.4, down: 0.8, pitch: 0.7 };
 /**
- * With something in both hands, and with both of them at work behind a counter, the elbow presses it against the ribs,
- * further back and lower: whoever looks at their feet sees a corner of it, and nothing of it ahead. How soon it is there,
- * per second.
+ * With something in both hands, with both of them at work behind a counter or at the opera glasses, the elbow presses it
+ * against the ribs, further back and lower: whoever looks at their feet sees a corner of it, and nothing of it ahead. How
+ * soon it is there, per second: with the glasses it has to be gone before the house is dark.
  */
 const TUCKED = { ahead: -0.33, left: 0.3, down: 0.95, pitch: 1.3 };
 const TUCKS = 9;
@@ -178,6 +179,8 @@ export function createCarry(ctx: Ctx): CarryParts {
   const flat: Held = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0 };
   const flatMatrix = new Matrix4();
   let tucked = 0;
+  /** One sees with the eyes of somebody else, who would see it hang in the air: the player has no body. */
+  let isFromOutside = false;
   let hasCards = false;
   let letsGo: number | null = null;
   /** Seconds the arm keeps those that wait for the one that is being folded. */
@@ -308,7 +311,7 @@ export function createCarry(ctx: Ctx): CarryParts {
       return hasCards ? flat : null;
     },
     get underArm() {
-      return hasCards ? flatMatrix : null;
+      return !hasCards ? null : isFromOutside ? false : flatMatrix;
     },
     get moving() {
       return movement ? movement.seconds - movement.passed : 0;
@@ -380,7 +383,9 @@ export function createCarry(ctx: Ctx): CarryParts {
       else movement = null;
       // Asked again: a throw may just have landed.
       const isBusy = carriedBy(ctx.sim.state, 0) !== null;
-      Object.assign(flat, underArm(hands, isBusy || operatedBy(ctx.sim.state, 0) !== null, dt));
+      const { glasses } = partly(ctx);
+      isFromOutside = (glasses?.inside ?? 0) > 0;
+      Object.assign(flat, underArm(hands, isBusy || operatedBy(ctx.sim.state, 0) !== null || (glasses?.raised ?? 0) > 0, dt));
       hasCards = left?.kind === 'cards' || keeps > 0;
       if (hasCards) matrixOf(flat, flatMatrix);
       if (!isBusy && left?.kind !== 'cards') {

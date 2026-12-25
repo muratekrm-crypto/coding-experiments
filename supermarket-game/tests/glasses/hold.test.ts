@@ -1,6 +1,7 @@
 /** The opera glasses in the hands of a player: up and down, near and far, and with somebody else's eyes. */
 import { describe, expect, it } from 'vitest';
 import { createGlasses } from '../../src/game/glasses/module';
+import { seenOfCards } from '../game/cardboard';
 import { startLab, type Lab } from '../game/lab';
 
 const start = (preset = 'week2') => startLab(preset, [createGlasses()]);
@@ -105,6 +106,21 @@ describe('up and down', () => {
     lab.tap('KeyV');
     expect(glassesOf(lab).isUp).toBe(false);
     expect(lab.prompt).toMatchObject({ reason: 'The glasses need both hands' });
+  });
+
+  it.each([750 / 800, 1280 / 720])('and flat cardboard goes under the elbow: out of the picture before the barrels open: %f', async (aspect) => {
+    const lab = await start('slice');
+    lab.state.player.hands.left = { kind: 'cards', count: 8 };
+    lab.place(6.5, -2.2, { x: 6.5, y: 1.62 - Math.tan((35 * Math.PI) / 180), z: -3.2 });
+    lab.run(0.6);
+    expect(seenOfCards(lab.player, aspect).length).toBeGreaterThan(5);
+    lab.down('KeyV');
+    // Dark after 0.12 seconds, and open again from 0.195 on: DIVES in src/render/overlay/module.ts.
+    lab.run(0.19);
+    lab.run(0.5, () => expect(seenOfCards(lab.player, aspect)).toEqual([]));
+    lab.up('KeyV');
+    lab.run(1);
+    expect(seenOfCards(lab.player, aspect).length).toBeGreaterThan(5);
   });
 
   it('a page and another shop take them down', async () => {

@@ -90,7 +90,7 @@ export interface Cartons {
   /** The same for one that comes or goes: with the height it needs to pass over the edge. */
   outOf(carton: number, place: number, target: Pose): ReturnType<Place>;
   /** Said by whoever moves the hands of the player; null: it waits in front of the camera. */
-  hold(place: Matrix4 | null, underArm?: Matrix4 | null): void;
+  hold(place: Matrix4 | null, underArm?: Matrix4 | null | false): void;
   mark(carton: number | null): void;
   isCalm: boolean;
   /** Cartons with goods in them, and the units they stand for. */
@@ -117,7 +117,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
   const [target, unit, spot] = [createPose(), createPose(), createPose()];
   const [at, turn, size] = [new Vector3(), new Quaternion(), new Vector3()];
   let holding: Pose | null = null;
-  let cardsAt: Pose | null = null;
+  let cardsAt: Pose | null | false = null;
   let marked: number | null = null;
   let isNew = true;
   let isJump = false;
@@ -526,7 +526,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     },
     hold(matrixOfHands, underArm = null) {
       holding = matrixOfHands ? poseOf(matrixOfHands.elements, holding ?? createPose()) : null;
-      cardsAt = underArm ? poseOf(underArm.elements, cardsAt ?? createPose()) : null;
+      cardsAt = underArm && poseOf(underArm.elements, cardsAt || createPose());
     },
     mark(id) {
       marked = id;
