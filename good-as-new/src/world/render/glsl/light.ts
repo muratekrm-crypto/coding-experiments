@@ -394,7 +394,10 @@ vec3 photographed(Surface s) {
 
 vec3 throughAir(vec3 colour, vec3 p, float inside) {
   float density = uAirDensity * mix(1.0, uAirInside, inside);
-  float haze = 1.0 - exp(-distance(p, cameraPosition) * density);
-  return mix(colour, uAirColour, haze);
+  float far = distance(p, cameraPosition) * density;
+  // In fog whatever is brighter than the fog itself gets through better: first there are two lamps, then a car.
+  float lamps = mix(1.0, 0.4, smoothstep(0.02, 0.05, uAirDensity));
+  vec3 bright = max(colour - uAirColour, vec3(0.0));
+  return mix(uAirColour, colour - bright, exp(-far)) + bright * exp(-far * lamps);
 }
 `;
