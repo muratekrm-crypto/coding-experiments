@@ -102,12 +102,12 @@ export const life = (play) => {
     },
     /** One leaf by hand. The others go by themselves while one looks at them. */
     night: async () => {
-      await until('the calendar is there', lies('leaves'), 12);
-      // The one that lay there while the shutter came down may be falling just now.
+      const { clock: { day: today } } = await until('the calendar is there', lies('leaves'), 12);
+      // Each of them lies there for seven seconds, and who knows since when this one does. The next is there in full.
+      const { clock: { day } } = await until('the first has fallen', ({ clock }) => clock.day > today, 12);
       for (let i = 0; i < 20 && !await reads('Tear off the day'); i++) await step(0.1);
       await step(0.6);
       await shot('14-leaf');
-      const { clock: { day } } = await state();
       await picks('Tear off the day');
       await until('it is the day after', ({ clock }) => clock.day === day + 1, 3);
       await until('a week has gone by', ({ stage }) => stage !== 'gap', 120);
