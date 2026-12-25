@@ -80,6 +80,19 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 `GAN_E2E=1 npm test` also runs the tools' own browser tests, about a minute and a half.
 
+## A picture without a browser
+
+`tools/lib/draw.ts` draws whatever a test has put together in Node: a picture in two or three seconds, no browser, no render slot. So one can look at every step of a movement while the queue is long.
+
+```ts
+import { Sheet } from '../../tools/lib/draw.ts';
+const sheet = new Sheet([640, 360], 3);        // the size of one picture, and how many side by side
+sheet.add(l.scene, l.camera);                  // `l` is a lab such as tests/verbs/feel/lab.ts
+sheet.save('shots/wire.jpg');
+```
+
+It shows what stands where, what is in front of what, bones, the colours of palette and slots, and the dirt that is painted into corners. It doesn't show materials, glass, liquids, prints, lamps, shadows, or grime and wet that the car has on: one sun, and everything is a smooth something of its colour. It says whether a hand is in the way or a knot sits right. Whether something looks good is only seen in `shot`.
+
 ## Sitting down at the game
 
 Whoever has never seen the game plays it by hand, looks at pictures and decides what to do next: strangers, critics, the lead.
