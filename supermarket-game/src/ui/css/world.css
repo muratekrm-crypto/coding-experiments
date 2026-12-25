@@ -282,6 +282,10 @@
 .hud-detail {
   display: block;
 }
+/* The day sheet comes out of the till where it lay, and may be narrower. */
+.layer-hud[data-away] .hud-carried {
+  opacity: 0;
+}
 
 /* ------------------------------------------------------------------ small windows */
 

@@ -31,11 +31,13 @@ interface HudLayerProps {
   /** Another number with every other shop: its money is counted from nothing, or the difference would look like paid. */
   shop: ReadonlySignal<number>;
   woken: ReadonlySignal<number>;
+  /** A page has the mouse and the keys, so nobody asks what the hands carry. */
+  isAway: boolean;
 }
 
-export function HudLayer({ hud, time, shop, woken }: HudLayerProps) {
+export function HudLayer({ hud, time, shop, woken, isAway }: HudLayerProps) {
   return (
-    <div class="layer layer-hud" hidden={!hud.shown.value}>
+    <div class="layer layer-hud" hidden={!hud.shown.value} data-away={isAway || undefined}>
       <div class="hud-top">
         <Clock time={time} woken={woken} stays={hud.counted.value !== null} />
         <Money key={shop.value} cents={hud.counted.value ?? hud.money.value} woken={woken} stays={hud.counted.value !== null} />

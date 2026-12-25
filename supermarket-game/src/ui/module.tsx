@@ -176,7 +176,7 @@ function Layers({ state, time, shop, aimHidden, place, words, held }: LayersProp
   return (
     <>
       <div class="layer layer-pins" ref={(layer) => void (layer && ui.pins.mount(layer))} />
-      <HudLayer hud={ui.hud} time={time} shop={shop} woken={woken} />
+      <HudLayer hud={ui.hud} time={time} shop={shop} woken={woken} isAway={ui.pointer.taken.value} />
       <TillLayer isAway={ui.pointer.taken.value} />
       <AimLayer offered={offered} hidden={aimHidden} place={place} words={words} held={held} />
       <ScreensLayer ui={ui} />

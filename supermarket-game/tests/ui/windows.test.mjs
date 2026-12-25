@@ -131,6 +131,18 @@ describe.skipIf(!hasBrowser())('a window', () => {
     await pass(0.5);
   });
 
+  it('says what the hands carry only while they are free to do something with it', async () => {
+    const isSeen = async () => (await pass(0.5), page.evaluate(() => document.querySelector('.hud-carried')?.checkVisibility({ opacityProperty: true }) ?? null));
+    await page.evaluate(() => (__sc.state().player.hands.left = { kind: 'cards', count: 1 }));
+    expect(await isSeen()).toBe(true);
+    // The day sheet does not cover it, nor does the menu.
+    await page.keyboard.press('Escape');
+    expect(await isSeen()).toBe(false);
+    await page.keyboard.press('Escape');
+    expect(await isSeen()).toBe(true);
+    await page.evaluate(() => (__sc.state().player.hands.left = null));
+  });
+
   it('breaks the small words of a prompt only between its parts, and no line begins or ends with a dot', async () => {
     const lines = new Set();
     for (const title of ['Tea', 'Chopped Tomatoes', 'Bramble End Raspberry Jam', 'Dunkerby Butter Biscuits, family tin']) {
