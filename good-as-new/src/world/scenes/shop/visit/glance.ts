@@ -55,6 +55,7 @@ export class Glance {
 
   /** You have said it, and now one sees all of them: the face they make, and the hand with the money. */
   answers(face: Face): void {
+    this.#player.leave();
     this.#looks({ face, aside: 0, above: ABOVE, near: GONE });
   }
 

@@ -178,9 +178,12 @@ export class Visiting implements Part {
     this.#table.lay({ kept, close: card.close, points: () => !holds, part, hold, filled: () => card.filled }, card.done, (said) => {
       if (said === null) return;
       const { action, price, grade } = said;
-      if (action === 'later') return this.talk.later(visit);
-      this.talk.claim(visit, { slot: action === 'nothing' ? null : kept.slot ?? null, action, price: price ?? 0, ...(grade !== undefined && { grade }) });
-      if (this.talk.wants(visit) === 'hand') this.#other.glance.at(this.#other.face(visit.who));
+      if (action === 'later') this.talk.later(visit);
+      else this.talk.claim(visit, { slot: action === 'nothing' ? null : kept.slot ?? null, action, price: price ?? 0, ...(grade !== undefined && { grade }) });
+      const { glance, face } = this.#other;
+      if (this.talk.wants(visit) === 'hand') glance.at(face(visit.who));
+      // Nobody holds out a hand for that, but they do make a face.
+      else glance.answers(face(visit.who));
     });
     if (pointed !== null) part(pointed);
     if (filled !== null) card.fill(filled);
