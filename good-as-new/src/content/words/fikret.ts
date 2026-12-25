@@ -751,7 +751,7 @@ export const fikret: Stock = {
   ],
   'answer.not_mine': [
     { if: { was: true }, say: [
-      "A passenger's, they leave everything in there, umbrellas, a shoe, once a tooth… #passenger #joke",
+      "A passenger's, they leave everything in there, umbrellas, a shoe, once a tooth… #passenger #joke #tail",
       'And whoever left that in there pays for this, do they?',
       "Not mine. I knew it. I told you it wasn't her.",
     ] },
@@ -847,6 +847,7 @@ export const fikret: Stock = {
       "You've done it already? Ha. Then let's talk about the price again. #joke",
       "It's done? Then what have you got left to sell me? #joke",
       "Already? You never do that first, didn't Sabri tell you? #tail",
+      "Done already, and I'm to pay for it as if it weren't?",
     ] },
     { if: { uses: true, gone: 'noise' }, mood: 'sly', say: ["It's gone, I can hear that, so now I'm in no hurry. #joke #tail"] },
     { if: { uses: false }, mood: 'warm', say: [

@@ -522,7 +522,7 @@ export const hayri: Stock = {
   // To describe it well enough that he won't have to do it. He does it every time.
   'answer.now': [
     { if: { what: 'noise' }, say: [
-      "I do it better when nobody is looking. #joke | {noise}",
+      "I do it better when nobody is looking. | {noise} #joke",
       '(He looks round first.) {noise}',
       'Shall I? | {noise}',
       '{noise} | The baker says it was higher. #baker',
@@ -556,6 +556,7 @@ export const hayri: Stock = {
     { if: { what: 'flat' }, say: [
       'It has no strength. A bicycle overtook me, and rang its bell. #joke',
       'It has got slow. I had thought that was me. #undercut',
+      'It still goes everywhere, but no longer gladly.',
       "I press the pedal, and it takes note of that. #joke",
     ] },
     { if: { what: 'lamp' }, say: [

@@ -98,7 +98,7 @@ const TABLE = {
   'hayri.back': [
     ["There you are. | It hasn't moved. I kept an eye on it. #joke #beats", 'He stands exactly where he stood.', 'warm', 'says', { theirs: true }],
     ['Somebody asked the time while you were gone. | I told them. #undercut', 'He has his hands behind his back.', 'warm'],
-    ["I didn't touch anything. The cat did. #joke", 'He steps back from the bench.'],
+    ["I didn't touch anything. The cat did. #undercut", 'He steps back from the bench.'],
   ],
   /** It isn't a cup, it is the lid. */
   'hayri.flask': [
@@ -162,7 +162,7 @@ const TABLE = {
     ['Is it Wednesday?', 'He is standing in front of the calendar.'],
   ],
   'fikret.back': [
-    ["There you are, I was about to do it myself, so be glad. #joke", 'He has his sleeves rolled up. He rolls them down again.', 'sly'],
+    ["There you are. Two more minutes and I'd have done it myself. #joke", 'He has his sleeves rolled up. He rolls them down again.', 'sly'],
     ["Were you asleep? I'd have been asleep.", 'He has been standing there the whole time.'],
     ['You missed nothing. A bus went past.', 'He has been standing there the whole time.'],
   ],
@@ -275,7 +275,7 @@ const TABLE = {
   ],
   /** Every size but the first. */
   'sabri.spanners': [
-    ['Ten. | The one that is never there. #joke #beats', 'A small nut. He holds out the spanner before you have looked for it.', 'sly'],
+    ['Ten. | The one that walks off. #joke #beats', 'A small nut. He holds out the spanner before you have looked for it.', 'sly'],
     ['Seventeen. | Both hands. Breathe out. #beats', 'A bolt as thick as a thumb. He holds out the spanner.'],
   ],
   /** What he puts into your hand. */
