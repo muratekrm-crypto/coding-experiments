@@ -24,6 +24,12 @@ export class Many extends InstancedMesh<BufferGeometry, SceneMaterial> {
     this.count = 0;
   }
 
+  /** For what comes and goes, such as drops: only the first so many are there now. None of them costs nothing. */
+  set shown(count: number) {
+    this.count = count;
+    this.visible = count > 0;
+  }
+
   /** Puts one more down and returns its number. */
   put(matrix: Matrix4, slots?: Slots): number {
     const at = this.count;

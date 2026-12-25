@@ -28,6 +28,18 @@ export interface Look {
   targetMB: number;
   /** Multisampled and depth buffers, on top of `texMB`. They grow with the window. */
   bufferMB: number;
+  /** Who has drawn them, the dearest first, if somebody has asked. */
+  who?: Share[];
+}
+
+/** What everything of one name costs in a frame. */
+export interface Share {
+  /** The names from the scene down to it. */
+  name: string;
+  calls: number;
+  tris: number;
+  /** The part of `tris` that went into shadow maps. */
+  shadow: number;
 }
 
 /** In pixels of the page, as a mouse event has them. */
@@ -48,7 +60,8 @@ export interface TestParts {
   cam(where: string | FreeCam): void;
   light(state: string): void;
   quality(level: string): void;
-  look(): Look;
+  /** `who`: and how much of it belongs to whom. */
+  look(who?: boolean): Look;
   /** What a player perceives right now, in words. */
   text(): string;
   /** Null when the name is unknown or not on the screen. */
@@ -142,17 +155,16 @@ export class TestHub {
       draw(on) {
         undrawn.off = unseen.on = !on;
       },
-      look() {
+      look(who = false) {
         // Nothing is counted in a frame nobody looks at, so this one goes the whole way but for the pixels.
-        if (unseen.on) {
-          unseen.on = false;
-          try {
-            loop.step(0);
-          } finally {
-            unseen.on = true;
-          }
+        const { on } = unseen;
+        unseen.on = false;
+        try {
+          if (on) loop.step(0);
+          return part('look')(who);
+        } finally {
+          unseen.on = on;
         }
-        return part('look')();
       },
       real() {
         if (frozen) throw new Error('__gan.real(): the game is frozen, call freeze(false) first');
