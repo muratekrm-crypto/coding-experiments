@@ -26,8 +26,8 @@ const comes = (id: string, about: string, how: Doing['does'], is: { readonly how
 const today = (played: ActId | 'backgammon' | 'the last car has gone'): Cond => ({ played, day: 'today' });
 /** The hook, a shoulder at the door post, or its own wheels: it leaves as it has come, unless it runs now. */
 const hooked = (who: 'owner' | 'comer'): Cond => ({ is: 'towed', of: who });
-const dead = (who: 'owner' | 'comer'): Cond => ({ any: [hooked(who), { is: 'pushed', of: who }] });
-const goesDead = (who: 'owner' | 'comer'): readonly Doing[] => [
+export const dead = (who: 'owner' | 'comer'): Cond => ({ any: [hooked(who), { is: 'pushed', of: who }] });
+export const goesDead = (who: 'owner' | 'comer'): readonly Doing[] => [
   { who, does: 'any.pushed off', at: 'street', looks: 'you', if: { is: 'pushed', of: who } },
   { who, does: 'any.towed off', at: 'street', looks: 'street', if: hooked(who) },
 ];
@@ -161,7 +161,7 @@ export const visit: readonly Scene[] = [
     ],
   },
   {
-    id: 'you call for tea', about: 'for them', rank: 'visit', cast: ['seref'], again: 0, on: { on: 'job.tea' }, keeps: 20,
+    id: 'you call for tea', about: 'for them', rank: 'visit', cast: ['seref'], again: 0, on: { on: 'job.tea' }, keeps: 20, tells: 'tea',
     steps: [
       // All of him once a day. After that it is a glass.
       { name: 'who brings it', then: [{ if: { any: [today('seref.brings'), today('seref.comes')] }, go: 'a hand' }, { go: 'comes' }] },
@@ -332,7 +332,7 @@ export const visit: readonly Scene[] = [
 
   // ---- Going --------------------------------------------------------------------------------------
   {
-    id: 'the farewell', about: 'you have said it, and now it has to drive', rank: 'visit', cast: ['owner', 'sabri'], again: 0, on: { on: 'job.handed' }, keeps: 40,
+    id: 'the farewell', about: 'you have said it, and now it has to drive', rank: 'visit', cast: ['owner', 'sabri'], again: 0, on: { on: 'job.handed' }, keeps: 40, tells: 'goodbye',
     steps: [
       { name: 'called back', does: [
         { who: 'owner', does: 'any.comes back', at: 'your side', looks: 'you', if: { not: { here: 'owner' } } },
@@ -373,7 +373,7 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'comes', does: [{ who: 'comer', does: 'any.comes back', at: 'gate', looks: 'car' }] }],
   },
   {
-    id: 'without a word', about: 'they have had enough of you', rank: 'visit', cast: ['comer', 'sabri', 'shop'], needs: ['comer'], again: 0, on: { on: 'job.left' }, keeps: 40,
+    id: 'without a word', about: 'they have had enough of you', rank: 'visit', cast: ['comer', 'sabri', 'shop'], needs: ['comer'], again: 0, on: { on: 'job.left' }, keeps: 40, tells: 'goodbye',
     if: { not: { lately: 'job.handed', within: 30 } },
     steps: [
       { name: 'say it', until: { any: [{ on: 'job.opened' }, { still: 1 }] }, does: [{ who: 'sabri', does: 'sabri.sorry', looks: 'hands' }] },

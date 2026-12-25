@@ -143,7 +143,7 @@ export const bride: Stock = {
   'hand.new': [{ if: TODAY, say: ["That's new. | That. Is. New.", "It didn't do that at ten past eleven."] }],
   'hand.takes': [
     { if: { ...TODAY, say: 'new' }, mood: 'warm', say: ['Good as new. | That makes two of us.', 'Good. Then open the gate. | Open. The. Gate.'] },
-    { if: { ...TODAY, say: 'holds' }, say: ['Not for ever? | Tonight is enough.', 'Till when? | No. Tonight is enough.'] },
+    { if: { ...TODAY, say: 'holds' }, say: ['Not forever? | Tonight is enough.', 'Till when? | No. Tonight is enough.'] },
     { if: { ...TODAY, say: 'more' }, say: ["Is that before five, or after? | Write it down. I'll read it on the bus.", 'Something else? | Tell me tomorrow. To. Morrow.'] },
     { if: { ...TODAY, say: 'free', found: true }, mood: 'warm', say: [
       "No charge? | I'm hung with money like a lemon tree, and YOU say no charge.",
@@ -157,7 +157,7 @@ export const bride: Stock = {
       '(She unpins it herself, note after note, with the pins between her teeth.) {price}. | {price}.',
       '(She unpins the notes one by one, and lays them face up, like every day.) {price}. | Count it. Slower.',
     ] },
-    { if: { ...TODAY, less: true }, say: ["{price}, then. | For tonight that's enough.", "Not for ever, so not {agreed}. | {price}."] },
+    { if: { ...TODAY, less: true }, say: ["{price}, then. | For tonight that's enough.", "Not forever, so not {agreed}. | {price}."] },
     // One pins it to whoever is getting married.
     { if: { ...TODAY, price: 0 }, mood: 'warm', say: [
       "(She unpins one note, and pins it on you.) That's not for the car. | That's for luck.",

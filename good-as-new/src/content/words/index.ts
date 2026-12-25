@@ -23,7 +23,7 @@ export { noise } from './noise.ts';
 export { NOTICED, noticed } from './noticed.ts';
 export type { Noticed } from './noticed.ts';
 export { page } from './notes.ts';
-export { called } from './called.ts';
+export { called, NAMELESS } from './called.ts';
 export { fits, nextScene, SCENES, scene, spent } from './scenes.ts';
 export type { Scene, SceneId } from './scenes.ts';
 export * as you from './you.ts';

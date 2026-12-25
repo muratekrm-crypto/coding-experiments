@@ -6,7 +6,7 @@ import { Scene } from '../people/scene.ts';
 
 const gloves = ({ own: { heard } }: Scene) => heard.filter((event): event is Extract<GameEvent, { type: 'job.glove' }> => event.type === 'job.glove');
 
-test('black hands leave it on the glove, wiped ones don\'t, and it happens once', () => {
+test('black hands leave it on the glove, wiped ones don\'t, and a black one doesn\'t get blacker', () => {
   for (const [does, black, wiped] of [['nothing', false, false], ['work', true, false], ['wipe', false, true]] as const) {
     const one = new Scene('bride', 'tins_tied', { days: 0 });
     if (does !== 'nothing') one.act({ type: 'part.clean', slot: 'plug_1', care: 0.5 });
@@ -15,7 +15,7 @@ test('black hands leave it on the glove, wiped ones don\'t, and it happens once'
     assert.deepEqual(gloves(one).map((event) => [event.black, event.wiped]), [[black, wiped]], does);
     one.act({ type: 'part.clean', slot: 'plug_2', care: 0.5 });
     one.say('new');
-    assert.equal(gloves(one).length, 1, does);
+    assert.deepEqual(gloves(one).slice(1).map((event) => event.black), does === 'work' ? [] : [true], `${does}, and then you worked on it`);
   }
 });
 

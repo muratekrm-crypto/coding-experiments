@@ -160,6 +160,7 @@ function asPlanned(game: Here, visit: PlannedVisit, late: number, { free, busy, 
   }
   if (sure === undefined && how !== 'here' && leftOf(content.plan, days.number) > 0 && game.rng('dawdling').chance(DAYS.dawdles)) return;
   if (busy(who, car) || (state.cars[car] !== undefined && dueOf(game, car) !== undefined)) return;
+  if (state.people[who] === undefined) game.send({ type: 'people.meet', id: who });
   // His own car he sees to himself, and what stands at the back of your shop is nobody else's business.
   if (how !== 'here' && !comes(state, content, who)) {
     days.done.push(id);

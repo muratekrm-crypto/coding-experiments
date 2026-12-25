@@ -63,6 +63,9 @@ const WAYS: Record<CauseId, (parts: Parts) => Way[]> = {
     const slot = worst(parts, HOSES, 'damage');
     return [{ does: 'puts a new hose on and does the clips up', hands: mended, fresh: [slot], says: each([slot], 'adjust', 'mend') }];
   },
+  hose_begun: () => [
+    { does: 'puts a new hose on before it goes', hands: mended, fresh: ['hose_bottom'], says: each(['hose_bottom'], 'mend') },
+  ],
   cap_weak: () => [
     { does: 'puts a new cap on', hands: (game) => { renew(game, 'rad_cap'); fill(game, 'coolant'); }, fresh: ['rad_cap'], says: each(['rad_cap', 'radiator'], 'mend') },
   ],
@@ -79,6 +82,7 @@ const WAYS: Record<CauseId, (parts: Parts) => Way[]> = {
     { does: 'puts new hangers on', hands: (game) => { for (const slot of HANGERS) renew(game, slot); }, fresh: HANGERS, says: each([...HANGERS, 'silencer'], 'adjust', 'mend') },
   ],
   boot_roller: () => [{ does: 'takes it out of the boot', hands: mended, says: each([null], 'nothing') }],
+  tins_tied: () => [{ does: 'unties them', hands: mended, says: each([null], 'nothing') }],
   loose_tin(parts) {
     const trim = worst(parts, ['trim_fl', 'trim_fr', 'trim_rl', 'trim_rr'], 'damage');
     return parts[trim]!.damage > 0.3
@@ -121,7 +125,7 @@ function eachWay(cause: CauseId, seed: number, look: (way: Way, lies: Lies, name
   }
 }
 
-test('all sixteen causes are here', () => assert.deepEqual(Object.keys(WAYS).sort(), [...CAUSES].sort()));
+test('all eighteen causes are here', () => assert.deepEqual(Object.keys(WAYS).sort(), [...CAUSES].sort()));
 
 for (const cause of CAUSES) {
   test(`${cause}: mended and said so is no lie, whichever part they point at. A new one that isn’t in there is one`, () => {

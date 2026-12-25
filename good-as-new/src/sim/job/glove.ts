@@ -14,11 +14,11 @@ export function wipe({ state: { desk } }: Here): void {
   desk.hands = 'wiped';
 }
 
-/** Two hands, and one of them has a glove on. It only happens to a glove once. */
+/** Two hands, and one of them has a glove on. Nobody makes a black glove blacker, and nobody is thanked for the same rag twice. */
 export function touches(game: Here, id: number): void {
   const job = jobOf(game, id);
-  if (job.glove || who(game, job.who).gloves !== true) return;
-  job.glove = true;
-  const { hands } = game.state.desk;
+  const { hands = 'clean' } = game.state.desk;
+  if (job.glove === 'black' || job.glove === hands || who(game, job.who).gloves !== true) return;
+  job.glove = hands;
   game.emit({ type: 'job.glove', job: id, who: job.who, black: hands === 'black', wiped: hands === 'wiped' });
 }

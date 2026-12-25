@@ -1,7 +1,7 @@
 /** What anybody in the room could see, hear or smell, worked out anew for every beat. */
 import type { Weather } from '../content/words/index.ts';
 import type { Deed, Facts } from '../content/story/types.ts';
-import type { MaterialId, PersonId, Signals } from '../sim/index.ts';
+import type { Character, MaterialId, PersonId, Signals } from '../sim/index.ts';
 import { LOUD, verdict } from './ear.ts';
 import type { Story } from './state.ts';
 import type { SeenState, SeenVisit } from './visible.ts';
@@ -19,8 +19,13 @@ export function visitOf({ jobs, days }: SeenState, { you }: Story): SeenVisit | 
   return caller === undefined ? (job.stage === 'done' ? null : job) : caller.stage === 'in' ? job : null;
 }
 
+/** Whoever gets married today, once they have stood at the gate. */
+const inWhite = ({ people, clock: { day } }: SeenState): PersonId | undefined => Object.keys(people).find((id) => people[id]!.feast === day);
+
+type Company = Readonly<Record<PersonId, Pick<Character, 'brings'>>>;
+
 /** Whoever has every reason to be in here now. */
-export function expected(state: SeenState): { who: PersonId; as: 'sabri' | 'door' | 'stool' | 'owner' | 'thanks' }[] {
+export function expected(state: SeenState, people: Company = {}): { who: PersonId; as: 'sabri' | 'door' | 'stool' | 'owner' | 'thanks' | 'back seat' }[] {
   const { days, jobs, echo } = state;
   if (days?.stage !== 'open') return [];
   const all: ReturnType<typeof expected> = [{ who: 'sabri', as: 'sabri' }];
@@ -28,6 +33,9 @@ export function expected(state: SeenState): { who: PersonId; as: 'sabri' | 'door
   for (const { who, stage, job } of days.callers) {
     if (stage === 'door' || stage === 'stool') add(who, stage);
     else if (stage === 'in' && jobs.some((one) => one.id === job && one.near.includes(who))) add(who, 'owner');
+    // Whoever has come along for the wedding stays in the car, whatever is done to it.
+    const brings = who === inWhite(state) ? people[who]?.brings : undefined;
+    if (brings !== undefined && stage === 'in' && jobs.some((one) => one.id === job && one.stage !== 'done')) add(brings, 'back seat');
   }
   if (echo.here !== null) add(echo.here.who, 'thanks');
   return all;
@@ -71,6 +79,9 @@ export function factsOf(state: SeenState, story: Story, signals: Signals | null,
   const squeal = engine ? signals.noises.reduce((most, one) => (one.kind === 'squeal' ? Math.max(most, one.loud) : most), 0) : 0;
   const shake = visit?.shake ?? null;
   const car = visit === null ? undefined : state.cars[visit.car];
+  const bride = inWhite(state);
+  const convoy = days?.convoy;
+  const hers = days?.callers.find(({ who }) => who === bride)?.car;
   return {
     open: days?.stage === 'open',
     gap: days?.stage === 'gap',
@@ -88,6 +99,10 @@ export function factsOf(state: SeenState, story: Story, signals: Signals | null,
     owner: visit?.who ?? '',
     near: visit !== null && visit.near.includes(visit.who),
     stays: visit !== null && days?.callers.find(({ job }) => job === visit.id)?.stays === true,
+    feast: bride !== undefined,
+    get behind() { return hers === undefined ? [] : state.cars[hers]?.strangers.filter(({ where }) => where === 'tail').map(({ what }) => what) ?? []; },
+    convoy: convoy === undefined ? '' : convoy.past?.how ?? 'due',
+    flowers: days?.night?.bouquet === true ? 'morning' : convoy?.past?.bouquet ?? '',
     get towed() { return dead(story, true); },
     get pushed() { return dead(story, false); },
     back: visit !== null && visit.back !== null,

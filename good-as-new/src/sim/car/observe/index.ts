@@ -185,12 +185,14 @@ export function observe(run: CarRun, test: Test): Observation {
   switch (test.kind) {
     case 'stand': {
       const out = signals(run);
+      const tied = lying(run, car.strangers.filter(({ what }) => run.kit.things[what]!.trails !== undefined).map(({ where }) => where));
       return {
         test: 'stand', from: test.from, mood: moodOf(run), heard: byEar(run, out, test.from), smells: out.smells,
         stains: stains(run, inSight(run, test.from)),
         smoke: { white: out.smoke.white, blue: out.smoke.blue, black: out.smoke.black },
         steam: out.smoke.steam.map(({ slot, amount }) => ({ ...named(run, slot), much: amount })),
         dash: test.from === 'cabin' ? dashOf(out) : null,
+        ...(test.from === 'rear' && tied.length > 0 && { trails: tied }),
       };
     }
     case 'listen':

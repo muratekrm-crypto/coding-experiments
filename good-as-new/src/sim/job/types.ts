@@ -188,8 +188,8 @@ export interface Job {
   /** It was done before you named a price, and they could hear that. */
   already?: true;
 
-  /** Yours has been in their glove. */
-  glove?: true;
+  /** Your hand has been in their glove, and that was on it. */
+  glove?: 'clean' | 'black' | 'wiped';
 
   /** "I don't know yet." And, whether you have said that or not, you have given it back like that: it is what it was, nothing was on the bill, and they know both. */
   later?: true;

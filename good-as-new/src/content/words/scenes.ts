@@ -188,6 +188,7 @@ const TABLE = {
   'bride.leaves': [
     ["At six we come past here, all of us, hooting. | Don't shut before six.", 'She is sitting at the wheel, with the dress up to her chin.', 'warm'],
     ['At six we come past. | You\'ll hear it.', 'She is sitting at the wheel, with the dress up to her chin.'],
+    ["Four o'clock to the town hall is leaving now. | Is. Leaving. Now.", 'You have done nothing, or haven\'t said so. She has looked at the clock, and got in.'],
   ],
   /** It is white, and has been in your hand. */
   'bride.glove': [
@@ -251,11 +252,12 @@ const TABLE = {
     ['Fifty years in this pocket. | It sticks. Lift it. #beats', 'He gives you the key to the shutter.', 'warm'],
     ["Drink. It's for your hands.", 'After a stuck bolt he puts a hot glass of tea into them.', 'warm'],
     ["Hold that. | Till you know what's wrong. #beats", 'He gives you a bad part, still warm from the engine.'],
+    ["It hangs here. | I haven't given it to you. #beats", 'He has hung the key to the shutter on the nail beside the chain.', 'quiet'],
   ],
   /** Between the last car and the shutter. He says it at the right volume, and the day decides which. */
   'sabri.evening': [
     ['Good as new, you said. | Was it? #beats', "You said it today, and it wasn't. He looks at the car's empty place.", 'quiet', 'says', { car: false, untrue: 'known' }],
-    ['You told him. | I saw his face. #beats', 'You have said "It\'ll hold. Not forever." His chair is a little closer to the pit.', 'warm', 'says', { said: 'holds' }],
+    ['Not forever, you said. | And they paid. #beats', 'You have said "It\'ll hold. Not forever." His chair is a little closer to the pit.', 'warm', 'says', { said: 'holds' }],
     ['You took nothing. | Melek will ask me why. #beats', 'You have said "No charge."', 'sly', 'says', { said: 'free' }],
     ['I said that too, once. | It rained that night. #beats', 'You have said "Good as new" over a patch. The street is still dry.', 'quiet', 'says', { untrue: 'patch', weather: ['sun', 'grey'] }],
     ['Fikret asked who taught you. | I said nothing. Loudly. #joke #beats', 'Fikret has paid more than he meant to.', 'sly', 'says', { dear: 'fikret' }],

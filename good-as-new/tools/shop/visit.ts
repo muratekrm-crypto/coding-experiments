@@ -4,7 +4,7 @@
  */
 import { you } from '../../src/content/words/index.ts';
 import { MOST } from '../../src/sim/job/bill.ts';
-import type { Action, Amends, CauseId, Due, Grade, PersonId, Sentence, SlotId, Visit } from '../../src/sim/index.ts';
+import type { Action, Amends, CauseId, Due, Grade, PersonId, Sentence, SlotId, ThingId, Visit } from '../../src/sim/index.ts';
 import type { Given } from '../../src/sim/job/inside.ts';
 import type { Ask, Proof } from '../../src/sim/people/types.ts';
 import type { Bench } from './bench.ts';
@@ -122,6 +122,18 @@ export class Visits {
     const asked = bench.job.asked.includes(what);
     bench.send({ type: 'job.ask', job: bench.job.id, ask: what });
     return `${asked ? 'You have asked that before.\n' : ''}${this.news.me(you.ASK[what])}`;
+  }
+
+  /** "Is this yours?" It is no question about the car, so nobody counts it. */
+  whose(thing: ThingId): string {
+    this.bench.send({ type: 'job.ask', job: this.bench.job!.id, ask: 'whose', thing });
+    return this.news.me(this.bench.game.content.things[thing]!.trails === undefined ? you.WHOSE.one : you.WHOSE.many);
+  }
+
+  /** A rag, before somebody holds out a hand. */
+  wipe(): string {
+    this.bench.send({ type: 'job.wipe' });
+    return this.say('wipe hands', 'You wipe your hands on the rag, finger by finger.', 'The rag, and then the other side of the rag.');
   }
 
   tea(): string {

@@ -14,7 +14,7 @@ export const rain: readonly Scene[] = [
   {
     id: 'another morning', about: 'it is dark again, and this time you know where the chain is', rank: 'start', cast: ['shop'], again: 'day', if: { all: [{ is: 'open', of: false }, { is: 'gap', of: false }, { is: 'number', of: { min: 1 } }, { not: { played: 'the last shutter' } }] },
     steps: [
-      { name: 'dark', does: [{ who: 'shop', does: 'shop.dark' }, { who: 'shop', does: 'rain.first', if: raining }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { after: 30 }] } },
+      { name: 'dark', does: [{ who: 'shop', does: 'shop.dark' }, { who: 'shop', does: 'rain.first', if: raining }, { who: 'street', does: 'street.flowers', if: { is: 'flowers', of: 'morning' } }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { after: 30 }] } },
       { name: 'up', order: 'open', quiet: true, does: [{ who: 'shop', does: 'shop.up' }] },
     ],
   },

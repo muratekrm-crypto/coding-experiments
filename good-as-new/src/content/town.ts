@@ -60,6 +60,7 @@ const passers: readonly Passer[] = [
   by('Doctor Selim', 'Doctor Selim, a real one', 'white', 'BE', '331', 44_000),
   by('Pakize', 'Pakize, who has never driven this far', 'beige', 'BH', '054', 27_000),
   by('Kâzım', 'Kâzım, with nine pigeons', 'brown', 'BK', '640', 87_000),
+  by('Müzeyyen', 'Müzeyyen, who sews wedding dresses and has one on the back seat', 'white', 'BN', '276', 52_000),
   by('Rasim', 'Rasim, who sells carpets and has one with him', 'orange', 'CA', '488', 76_000),
   by('Sevim Hanım', 'Sevim Hanım, back from the notary', 'grey', 'CE', '161', 58_000),
   by('Ferit', 'Ferit, one of twins, and he won’t say which', 'yellow', 'CF', '222', 66_000),
