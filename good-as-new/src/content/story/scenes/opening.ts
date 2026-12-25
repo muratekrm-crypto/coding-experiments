@@ -42,7 +42,7 @@ export const opening: readonly Scene[] = [
       { name: 'he does it', does: [{ who: 'sabri', does: 'sabri.pulls', at: 'chain', looks: 'nothing' }] },
 
       // The title goes up with the shutter. Nobody talks into it: he stands there, and takes three seconds too long.
-      { name: 'up', order: 'open', quiet: true, until: { any: [{ on: 'you.asks', is: { who: 'hayri' } }, { after: 9 }] }, does: [{ who: 'shop', does: 'shop.up' }, { who: 'hayri', does: 'hayri.caught', at: 'gate', looks: 'you' }, { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'hands' }] },
+      { name: 'up', order: 'open', quiet: true, does: [{ who: 'shop', does: 'shop.up' }, { who: 'hayri', does: 'hayri.caught', at: 'gate', looks: 'you' }, { who: 'sabri', does: 'sabri.heard nothing', at: 'stool', looks: 'hands' }] },
       { name: 'caught', does: [{ who: 'hayri', does: 'hayri.hat in hands', at: 'gate', with: 'hat', says: 'hayri.opening.3' }] },
       { name: 'who he is', does: [{ who: 'hayri', does: 'hayri.stands', at: 'gate', with: 'hat', says: 'hayri.opening.4' }] },
       { name: 'the pump', does: [{ who: 'shop', does: 'shop.pump on' }, { who: 'sabri', does: 'sabri.raps', at: 'stool', looks: 'you' }], until: { any: [{ on: 'engine.started' }, { after: 4 }] } },

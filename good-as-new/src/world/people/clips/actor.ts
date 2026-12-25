@@ -568,6 +568,8 @@ export class Actor {
           yield* this.#asks(met, place, tries);
           if (met.who !== 'you') past = PASSES;
         }
+        // That one has set out just now, perhaps round him: two who set out in the same moment choose the same side.
+        if (met.stands && ways.walking(stage).some(({ who }) => who === met.who)) yield* this.#until_past(met, () => false, 30);
         stage.yields(1);
         if (this.on && goes(true).distanceTo(moves.root) < 0.2) yield* this.hold(this.between(10, 24));
       } else if (wall !== null) {

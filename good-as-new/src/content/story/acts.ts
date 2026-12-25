@@ -86,6 +86,8 @@ const act = (asked: Asked, takes: number, sees: string | readonly string[], ...f
 const row = (id: SceneId, asked: Asked, takes: number, ...flags: Flag[]): Act => ({ ...act(asked, takes, [], ...flags), row: id });
 
 const SABRI = {
+  /** While the shutter goes up: long enough for Hayri to be looked at, and no longer. */
+  'sabri.heard nothing': act('sits', 9, '{who} sits on his chair with both hands on his knees, as if it had been somebody else.', 'pose'),
   'sabri.sits': act('sits', 20, ['{who} sits on his chair with both hands on his knees.', '{who} sits, and looks at your hands.'], 'pose'),
   'sabri.stands': act('stands', 6, '{who} stands where he can see your hands.', 'pose'),
   'sabri.says': act('talks', 3, '{who} looks straight at you.', 'pose'),
