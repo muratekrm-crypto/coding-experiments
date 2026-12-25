@@ -25,14 +25,15 @@ describeOnce('words about keys at the till', NEEDS, () => {
     const shop = await openTill({ fps: 30 });
     expect(words()).toEqual(['Step away']);
     const heard = [];
-    for (let i = 0; i < 7; i++) {
-      shop.visitor(SEVEN.slice(0, 4), { way: i % 3 === 2 ? 'card' : 'round' });
+    for (let i = 0; i < 8; i++) {
+      shop.visitor(SEVEN.slice(0, 4), { way: i % 2 ? 'card' : 'round' });
       heard.push(await said(shop, () => shop.serve(PRACTISED)));
       shop.run(2.4);
       shop.empty();
     }
     expect(heard[0]).toEqual(expect.arrayContaining(['Scan, or hold and sweep', 'Hold and sweep', 'Give', 'Take back', 'Hand over']));
-    expect(heard.slice(5)).toEqual([[], []]);
+    expect(heard[1]).toContain('Take the card');
+    expect(heard.slice(6)).toEqual([[], []]);
     // The sum is there all the same.
     shop.visitor(SEVEN.slice(0, 4));
     shop.until('goods', () => shop.till.belt.length === 4);
@@ -56,6 +57,17 @@ describeOnce('words about keys at the till', NEEDS, () => {
     shop.press('Space', 0.2);
     // While the customer looks for their bag nobody has to do anything.
     shop.run(1.5);
+    expect(words()).toEqual([]);
+    shop.run(2);
+    shop.empty();
+    shop.visitor(SEVEN.slice(0, 2), { way: 'card' });
+    shop.sweep();
+    shop.until('the card on the tray', () => shop.stage() === 'card');
+    shop.run(3.5);
+    expect(words()).toEqual([]);
+    shop.run(0.8);
+    expect(words()).toEqual(['Take the card']);
+    shop.press('Space', 0.2);
     expect(words()).toEqual([]);
   });
 

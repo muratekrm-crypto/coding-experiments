@@ -37,6 +37,7 @@ const KEYS = {
   give: { by: ['money_1', 'money_10'], does: 'Give', skill: 'till.give' },
   takeBack: { by: ['take_back'], does: 'Take back', skill: 'till.take_back' },
   handOver: { by: ['hand_over'], does: 'Hand over', skill: 'till.hand_over' },
+  card: { by: ['hand_over'], does: 'Take the card', skill: 'till.card' },
 } as const satisfies Record<string, Named>;
 
 export function createLines(serving: Serving, practice: Practice, codeOf: (action: ActionId) => string): Lines {
@@ -80,7 +81,7 @@ export function createLines(serving: Serving, practice: Practice, codeOf: (actio
     // One can always go. It is only not said while somebody waits, or says goodbye.
     if (!visit) return till && till.visits.length === 0 ? [KEYS.leave] : [];
     switch (line?.about) {
-      case 'total': return [];
+      case 'total': return visit.stage === 'card' ? [KEYS.card] : [];
       case 'weighing': return [KEYS.picture];
       case 'typing': return [KEYS.type, KEYS.ringUp];
       case 'change':
