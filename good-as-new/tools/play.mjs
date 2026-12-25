@@ -1,10 +1,14 @@
 /** Plays a script with a real mouse and a real keyboard. `node tools/play.mjs --help` */
 import { existsSync, mkdirSync } from 'node:fs';
+import { getPriority, setPriority } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pageOptions, readArgs, UsageError } from './lib/args.mjs';
 import { main, openPage } from './lib/page.mjs';
 import { ExpectError, makePlayer } from './lib/player.mjs';
+
+/** As nice as the tests of the queue. */
+const POLITE = 5;
 
 const USAGE = `node tools/play.mjs <script.mjs> [options]
 
@@ -43,6 +47,8 @@ await main(USAGE, async () => {
   const out = values.out ?? join('shots', basename(file).replace(/(\.play)?\.m?js$/, ''));
   mkdirSync(out, { recursive: true });
 
+  // Nobody has to wait for a blind one, so it leaves the processor to those who can't choose.
+  if (options.blind && getPriority() === 0) setPriority(POLITE);
   // Without a picture in it a page needs no place among those who draw.
   const session = await openPage(options, 'play', script.options?.draws === false || options.blind ? async () => () => {} : undefined);
   const player = makePlayer(session, { out, options });

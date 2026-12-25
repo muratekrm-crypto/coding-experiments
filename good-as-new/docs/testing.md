@@ -76,7 +76,7 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 **Frame by frame:** `step(1)` is sixty frames, and between two of them everything happens that was promised in the first, as in a browser (`__gan.live`). `__gan.step(dt, n)` runs `n` frames in one breath: an answer that a paper gives in the first of them is only heard after the last.
 
-**Blind first:** `--blind` takes no pictures at all, only says where they would be, and so needs no render slot and waits for nobody. Whether a play goes through is a question for a blind run, minutes after you ask it; what it looks like is one for a second run with pictures. A play that fails blind still leaves `failed.png`.
+**Blind first:** `--blind` takes no pictures at all, only says where they would be, and so needs no render slot, waits for nobody, and runs at the priority of a test. Whether a play goes through is a question for a blind run, minutes after you ask it; what it looks like is one for a second run with pictures. A play that fails blind still leaves `failed.png`.
 
 **Memory:** `texMB` is every texture with format, layers and mip levels, including shadow maps and other targets ("drawn into"). Multisampled and depth buffers are listed apart.
 
