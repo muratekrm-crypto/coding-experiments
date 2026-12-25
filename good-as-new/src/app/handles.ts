@@ -30,6 +30,7 @@ export function handles(app: App): void {
         covered: ui.covered, sound: app.sound.state, lock: app.input.lock.state,
         dock: rig.dock?.id ?? null, under: scene.under, nth: scene.nth,
         slips: ui.notices.shown.map(({ text }) => text), at: { ...rig.walker.body }, yaw: rig.look.yaw, pitch: rig.look.pitch,
+        mouse: { x: scene.player.pointer.at.x, y: scene.player.pointer.at.y, moves: scene.player.pointer.mode },
         programs: stage.renderer.info.programs?.length ?? 0, changing: stage.changing,
         ...handle.state(),
       };

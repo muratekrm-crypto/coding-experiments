@@ -62,6 +62,33 @@ export function legs({ state, step, press, release, expect }) {
   return { face, goTo, follow, stop };
 }
 
+/**
+ * A mouse that finds what it is told to, whichever way it moves things: as a cursor, as a hand under a locked
+ * pointer, or as a head that turns until what is meant lies in the middle.
+ */
+export function aims({ gan, state, moveTo, moveBy, expect }) {
+  return async function goes(name, seconds = 0.35) {
+    let [gain, last] = [0.5, null];
+    for (let i = 0; i < 12; i++) {
+      const at = await gan('hit', name);
+      expect(at !== null, `one sees ${name}`);
+      const { lock, mouse } = await state();
+      const [dx, dy] = [at.x - mouse.x, at.y - mouse.y];
+      const off = Math.hypot(dx, dy);
+      // The view follows the hand a little, so the last bit of the way is aimed again.
+      if (off < 1.5) return at;
+      if (lock !== 'held') await moveTo([at.x, at.y], i === 0 ? seconds : 0.08);
+      else {
+        if (mouse.moves === 'hand') gain = 1;
+        else if (last !== null) gain = Math.min(3, Math.max(0.05, last.by / Math.max(1, last.off - off)));
+        last = { off, by: off * gain };
+        await moveBy(dx * gain, dy * gain, i === 0 ? seconds : 0.08);
+      }
+    }
+    return gan('hit', name);
+  };
+}
+
 /** From the title into the shop, by the first line on the paper. */
 export async function begin({ page, state, step, click, expect }, words = 'New game') {
   await step(0.8);

@@ -9,14 +9,15 @@ import { Chain } from '../../src/world/shop/chain.ts';
 import type { Room } from '../../src/world/shop/room.ts';
 import { boxOf, Things } from '../../src/world/shop/things.ts';
 import { table } from '../car-view/lab.ts';
-import { makePlayer } from '../input/host.ts';
+import { makePlayer, settle } from '../input/host.ts';
+import type { LockManner } from '../input/host.ts';
 
 const building = table().of(await parsePack(readFileSync(new URL('../../public/assets/packs/shop_building.wasm', import.meta.url)))).make();
 const FRAME = 1 / 60;
 
 /** Somebody stands there and looks at it. */
-function stands(x: number, z: number, yaw: number) {
-  const { browser, player } = makePlayer({ world: { floor: { solids: [], ground: [] }, docks: [], start: { x, z, yaw } } });
+function stands(x: number, z: number, yaw: number, manner: LockManner = 'refuse') {
+  const { browser, player } = makePlayer({ manner, world: { floor: { solids: [], ground: [] }, docks: [], start: { x, z, yaw } } });
   const things = new Things();
   const chain = new Chain({ building, open: 0 } as unknown as Room, new Foley(new AudioGraph()));
   things.add({ name: 'chain', box: boxOf(building.find('shutter-chain')), use() {} });
@@ -39,7 +40,7 @@ function stands(x: number, z: number, yaw: number) {
     browser.up();
     frame();
   };
-  return { chain, pulls };
+  return { chain, pulls, browser, player, frame };
 }
 
 for (const [where, x, z, yaw] of [['the beginning', 1.55, 2.7, 2.95], ['close by', 1.6, 3.9, 3.1], ['the side', 0.2, 3.9, -2.1]] as const) {
@@ -54,3 +55,23 @@ for (const [where, x, z, yaw] of [['the beginning', 1.55, 2.7, 2.95], ['close by
     assert.ok(chain.goal < 2 * once - 0.03, `up with the hand, and it comes down: ${chain.goal}`);
   });
 }
+
+test('with the pointer locked it goes with the mouse, and the head keeps still', async () => {
+  const { chain, browser, player, frame } = stands(1.69, 3.7, Math.PI, 'grant');
+  browser.down();
+  browser.up();
+  await settle();
+  frame();
+  assert.ok(player.pointer.locked);
+  const before = chain.goal;
+  const { yaw, pitch } = player.rig.look;
+  browser.down();
+  for (let i = 0; i < 20; i++) {
+    browser.move(0, 10);
+    frame();
+  }
+  browser.up();
+  frame();
+  assert.ok(chain.goal > before + 0.08, `${chain.goal}`);
+  assert.deepEqual([player.rig.look.yaw, player.rig.look.pitch], [yaw, pitch]);
+});
