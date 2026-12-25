@@ -10,7 +10,7 @@ const EYE = new Vector3(1.2, 1.6, 0.4);
 /** Somebody who stands beside the roof and looks over it. */
 function looker() {
   const camera = new PerspectiveCamera(55, 16 / 9, 0.05, 50);
-  const rig = { eye: EYE, yaw: Math.PI / 2, pitch: 0.1, dock: null, turn(yaw: number, pitch: number) {
+  const rig = { eye: EYE.clone(), yaw: Math.PI / 2, pitch: 0.1, dock: null, way: null, get look() { return { yaw: rig.yaw, pitch: rig.pitch }; }, turn(yaw: number, pitch: number) {
     rig.yaw += yaw;
     rig.pitch += pitch;
     look();
@@ -57,4 +57,35 @@ test('somebody who walks has not come yet', () => {
   assert.equal(glance.stands, false);
   waits(0.7, face);
   assert.equal(glance.stands, true);
+});
+
+/** From the bonnet round to the door, at the pace of somebody who has been called. */
+const comes = (t: number): Vector3 => new Vector3(0.2 - 1.6 * Math.sin(t), 1.6, 0.4 - 3 * Math.cos(t));
+
+test('one goes along with whoever comes over, and doesn\'t stare at the place where he was', () => {
+  const { camera, glance, waits } = looker();
+  const face = comes(0);
+  glance.at(() => face);
+  waits(1, face);
+  for (let t = 0; t < 2.6; t += 0.6 / 60) {
+    face.copy(comes(t));
+    waits(1 / 60, face);
+    const { x, z } = face.clone().project(camera);
+    assert.ok(z < 1 && Math.abs(x) < 0.8, `after ${t.toFixed(1)} he is at ${x.toFixed(2)}`);
+  }
+});
+
+test('unless one looks somewhere else, or walks: then nobody turns one\'s head', () => {
+  for (const does of ['looks', 'walks'] as const) {
+    const { glance, waits, rig } = looker();
+    const face = comes(0);
+    glance.at(() => face);
+    waits(1.2, face);
+    if (does === 'looks') rig.turn(0.4, 0);
+    else rig.eye.x += 0.2;
+    const { yaw } = rig;
+    face.copy(comes(2));
+    waits(2, face);
+    assert.equal(rig.yaw, yaw, does);
+  }
 });

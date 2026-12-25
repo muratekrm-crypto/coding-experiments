@@ -296,6 +296,11 @@ export function hands(play) {
     await slaps();
     // Whoever was at the other end of the shop comes over first, and may take as long as the rules let them.
     let comes = 0;
+    if (pictures[0] !== undefined) {
+      await step(2.5);
+      comes += 2.5;
+      await play.shot(`${pictures[0]}-comes`);
+    }
     await until('both have listened', (now) => (comes += 0.1, lies('says')(now)), 21);
     console.log(`${name} has listened after ${comes.toFixed(0)} s`);
     await step(1);

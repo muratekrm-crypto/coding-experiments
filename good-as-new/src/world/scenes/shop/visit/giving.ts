@@ -76,8 +76,8 @@ export class Giving {
     this.#stops = 0;
     this.#listening = { job: visit.id, for: 0, heard: 0 };
     talk.fetch(visit);
-    // He can come over while both listen.
-    other.calls(visit.who);
+    // He can come over while both listen, and one sees him come.
+    if (other.calls(visit.who)) other.glance.at(other.face(visit.who));
   }
 
   get #runs(): boolean {
