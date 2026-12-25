@@ -516,7 +516,7 @@ export class Performer {
     const { ways } = this.#room;
     const room = ways.makes_room(person, this.at);
     if (room !== null) {
-      person.do('lets_pass', { at: [room.at.x, FACE, room.at.z], how: (room.for as Person).name });
+      this.#steps_aside({ at: [room.at.x, FACE, room.at.z], how: (room.for as Person).name });
       now.off = 0;
       return;
     }
@@ -524,7 +524,7 @@ export class Performer {
     now.close = ways.aside(person, this.at) === null ? 0 : now.close + dt;
     if (now.close > BEARS) {
       now.close = 0;
-      person.do('lets_pass');
+      this.#steps_aside({});
       return;
     }
     const { goal, stage } = now;
@@ -546,9 +546,16 @@ export class Performer {
       this.#looked = AGAIN;
       return false;
     }
-    person.do('lets_pass', { at: [spot.x, FACE, spot.z], how: ROLLS });
+    this.#steps_aside({ at: [spot.x, FACE, spot.z], how: ROLLS });
     now.off = 0;
     return true;
+  }
+
+  /** His hand comes back empty from whatever it was reaching for. He reaches for it again before he goes on with the rest. */
+  #steps_aside(args: Movement['args']): void {
+    const { now, person } = this;
+    if (now.next.length > 0) now.next.unshift(...this.#prepares());
+    person.do('lets_pass', args);
   }
 
   /** He is at something that nobody leaves half done. */
