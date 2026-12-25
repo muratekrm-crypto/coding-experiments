@@ -13,15 +13,20 @@ import { CarRules } from '../../../hands/verbs/rules.ts';
 import { Senses } from '../../../hands/verbs/senses.ts';
 import { BESIDE, Verbs } from '../../../hands/verbs/verbs.ts';
 import type { GameEvent } from '../../../sim/index.ts';
+import type { Dock } from '../../camera/docks.ts';
 import { sparing } from '../../fx/sparse.ts';
 import type { Mould } from '../../render/model.ts';
 import { Trolley } from '../../shop/trolley.ts';
 import type { Shop } from '../shop.ts';
 import type { Car } from './cars.ts';
 import { Lid, NOSE } from './lid.ts';
+import { WINDOW } from './window.ts';
 
 /** Where an engine is under a bonnet, seen from the car. */
 const ENGINE = new Box3(new Vector3(-0.62, 0.35, -1.88), new Vector3(0.62, 0.93, -0.74));
+/** The driver's window is one step further than the wing beside it, or than the front of a car whose bonnet is down. */
+const [WING, SHUT] = ['bay_left', [{ ...NOSE, right: WINDOW.id }, { ...WINDOW, left: NOSE.id }]] as const;
+const LEFT_OF: Dock = { ...WINDOW, left: WING };
 const BY_IT = new Matrix4().makeTranslation(0, 0, BESIDE);
 
 /** What these hands have learned, and what they had in them. */
@@ -99,9 +104,12 @@ export class Hands {
     this.#leans();
   }
 
-  /** One leans in where the bonnet is up, or before one that is down. */
+  /** One leans in where the bonnet is up, or before one that is down, and at the window of the driver in any case. */
   #leans(): void {
-    this.#shop.player.docks = this.#on === null ? [] : this.lid.open ? this.verbs.docks : [NOSE];
+    const { player } = this.#shop;
+    if (this.#on === null) player.docks = [];
+    else if (!this.lid.open) player.docks = SHUT;
+    else player.docks = [...this.verbs.docks.map((dock) => (dock.id === WING ? { ...dock, right: WINDOW.id } : dock)), LEFT_OF];
   }
 
   /** Before the cars change: nobody has anything of one that isn't there any more. */
