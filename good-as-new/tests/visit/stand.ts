@@ -47,6 +47,8 @@ export class Desk {
   readonly #lies: Sheet[] = [];
   /** Everything that has ever lain there. */
   readonly seen: Sheet['name'][] = [];
+  /** The day on the calendar, as long as it is held before your eyes. */
+  hangs: number | null = null;
 
   get lies(): readonly Sheet[] {
     return this.#lies;
@@ -109,7 +111,9 @@ export class Desk {
     },
     calendar: { show: (today: { day: number }, tomorrow: object | null = null) => {
       const { sheet, promise, close } = this.#lay('leaf', { today, tomorrow });
-      return { torn: promise.then((yes) => yes ?? false), close, tear: () => sheet.answers(true) };
+      this.hangs = today.day;
+      // A leaf that has been torn off leaves the calendar where it is, with the next day on it.
+      return { torn: promise.then((yes) => yes ?? false), close: () => { this.hangs = null; close(); }, tear: () => sheet.answers(true) };
     } },
     tag: { show() {} },
   } as unknown as Papers;

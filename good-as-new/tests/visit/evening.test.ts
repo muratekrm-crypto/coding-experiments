@@ -74,6 +74,9 @@ test('the shutter comes down by itself, and the weeks are leaves', () => {
     waits(0.6);
   }
   assert.equal(here.desk.top, null, 'and then it is morning');
+  assert.equal(here.desk.hangs, 7, 'what one has torn off last leaves today');
+  waits(3);
+  assert.equal(here.desk.hangs, null, 'and then the calendar is on its nail again');
   assert.equal(game.state.days.stage, 'shut');
   assert.equal(game.state.clock.day, 8);
 });
@@ -83,6 +86,7 @@ test('whoever does nothing lives through the weeks all the same', () => {
   waits(90);
   assert.equal(game.state.days.stage, 'shut');
   assert.equal(here.desk.top, null);
+  assert.equal(here.desk.hangs, null);
 });
 
 test('and whoever puts the calendar away, or closes the page over it', () => {

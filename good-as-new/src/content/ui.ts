@@ -110,6 +110,9 @@ export const LEAVES = [
   { dish: 'Leek with carrots, bread', says: 'The road is as long as your worst tyre.' },
   { dish: 'Meatballs, potatoes', says: 'He who knows everything has never opened a gearbox.' },
   { dish: 'Whatever is left', says: 'A good neighbour knocks. A better one brings soup.' },
+  { dish: 'Chicken, rice, more rice', says: 'On Sundays even a donkey walks slower.' },
+  { dish: 'Chickpeas, onion salad', says: 'New day, same bolt.' },
+  { dish: 'Aubergine, somehow', says: 'Tea goes cold for nobody but the one who talks.' },
 ] as const;
 
 export const TIN = {

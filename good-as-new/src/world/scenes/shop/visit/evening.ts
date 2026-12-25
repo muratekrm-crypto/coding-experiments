@@ -19,6 +19,9 @@ const PULL = 0.2;
 /** Seconds in the dark before the calendar is there, before the next leaf goes by itself, and how long one falls. */
 const [DARK, LEAF, FALLS] = [5, 7, 0.35] as const;
 
+/** Seconds one looks at the day it is now, before the calendar is on its nail again. */
+const TODAY = 3;
+
 /** Seconds behind the last shutter in which somebody outside may still have something to say. */
 const LISTENS = 30;
 
@@ -46,6 +49,8 @@ export class Evening {
   #looks: { readonly x: number; readonly z: number; close(): void } | null = null;
   /** The leaf that lies there, and how one tears it off. */
   #leaf: { readonly day: number; tear(): void } | null = null;
+  /** The last one has fallen, and what is under it is today. */
+  #today: { left: number; close(): void } | null = null;
 
   constructor(shop: Shop, papers: Papers, lays: Lays) {
     [this.#shop, this.#papers, this.#lays] = [shop, papers, lays];
@@ -111,6 +116,7 @@ export class Evening {
       // The rules may have been quicker, and then the leaf has only followed.
       if (yes === true && this.#days.stage === 'gap' && this.#shop.game.state.clock.day === day) this.#shop.game.dispatch({ type: 'day.pass' });
       this.#next = yes === true ? FALLS : LEAF;
+      if (yes === true && this.#days.stage !== 'gap') this.#today = { left: TODAY, close };
     });
     this.#leaf = { day, tear };
     this.#next = LEAF;
@@ -140,6 +146,11 @@ export class Evening {
     if (stage === 'open' && this.#pulled > PULL) this.#nobodyWaits();
     const { eye } = this.#shop.player.rig;
     if (this.#looks !== null && Math.hypot(eye.x - this.#looks.x, eye.z - this.#looks.z) > AWAY) this.#looks.close();
+    const today = this.#today;
+    if (today !== null && ((today.left -= dt) <= 0 || stage === 'open')) {
+      this.#today = null;
+      today.close();
+    }
     this.#dark = stage === 'over' ? this.#dark + dt : 0;
     if (stage === 'gap') this.#passes(dt);
     else if (this.#leaf !== null) this.#leaf.tear();
@@ -169,7 +180,8 @@ export class Evening {
   }
 
   stand({ saw = null }: Partial<KeptEvening> = {}): void {
-    [this.#saw, this.#pulled, this.#next, this.#leaf, this.#looks, this.#goal] = [saw, 0, FALLS, null, null, this.#shop.chain.goal];
+    this.#today?.close();
+    [this.#saw, this.#pulled, this.#next, this.#leaf, this.#today, this.#looks, this.#goal] = [saw, 0, FALLS, null, null, null, this.#shop.chain.goal];
   }
 
   stop(): void {
