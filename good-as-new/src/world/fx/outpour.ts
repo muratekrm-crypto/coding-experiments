@@ -266,7 +266,7 @@ export class Outpour {
       b.y += wild * 2 * (luck(n + i, 96) - 0.5) + 0.010 * Math.sin(share * Math.PI);
       b.z += wild * 2 * (luck(n + i, 97) - 0.5);
       run.copy(b).sub(a).normalize();
-      threads.span(a, 0.0011 * (1.1 - 0.7 * share), b, 0.0011 * (1.1 - 0.7 * (share + 1 / CORNERS)), run, run, blue, GLOWING, 90 * much);
+      threads.span(a, 0.0008 * (1.1 - 0.7 * share), b, 0.0008 * (1.1 - 0.7 * (share + 1 / CORNERS)), run, run, blue, GLOWING, 90 * much);
       if (i === 2 || i === 4) {
         // A thin one that gets nowhere.
         c.copy(b);

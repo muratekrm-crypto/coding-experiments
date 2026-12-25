@@ -176,6 +176,8 @@ export class Cloud {
   /** Tufts that are drawn, and how many pictures full they are together, the last time they were laid out. */
   count = 0;
   covers = 0;
+  /** So many pictures full it may be. Beyond that every tuft gets a little smaller. */
+  most = Infinity;
   readonly #stage: Stage;
   readonly #numbers: Float32Array;
   readonly #far: Float32Array;
@@ -222,13 +224,9 @@ export class Cloud {
     const camera: PerspectiveCamera = this.#stage.camera;
     const [n, far, order] = [this.#numbers, this.#far, this.#order];
     const e = camera.position;
-    const focal = 1 / Math.tan((camera.fov * Math.PI) / 360);
-    let covers = 0;
     for (let k = 0; k < count; k++) {
       const i = k * HELD;
       const d = Math.hypot(n[i]! - e.x, n[i + 1]! - e.y, n[i + 2]! - e.z);
-      const half = (n[i + 3]! * focal) / Math.max(d, 0.1);
-      covers += Math.min(1, (half * half) / camera.aspect);
       far[k] = d;
       let at = k;
       while (at > 0 && far[order[at - 1]!]! < d) {
@@ -237,7 +235,14 @@ export class Cloud {
       }
       order[at] = k;
     }
-    this.covers = covers;
+    let size = 1;
+    this.covers = this.#measure(size);
+    // What hangs over the edge of the picture doesn't shrink in step with the rest, so it takes a few goes.
+    for (let i = 0; i < 6 && this.covers > this.most; i++) {
+      size *= Math.sqrt(this.most / this.covers) * 0.99;
+      this.covers = this.#measure(size);
+    }
+    if (size < 1) for (let k = 0; k < count; k++) n[k * HELD + 3]! *= size;
     for (let part = 0; part < 3; part++) {
       const attribute = this.#attributes[part]!;
       const to = attribute.array as Float32Array;
@@ -249,6 +254,28 @@ export class Cloud {
     }
     this.mesh.geometry.instanceCount = count;
     this.mesh.visible = count > 0;
+  }
+
+  /** How many pictures full the cards are, if each is `size` times as big: only what is in the picture counts. */
+  #measure(size: number): number {
+    const camera: PerspectiveCamera = this.#stage.camera;
+    const n = this.#numbers, m = camera.matrixWorld.elements, e = camera.position;
+    const focal = 1 / Math.tan((camera.fov * Math.PI) / 360);
+    let sum = 0;
+    for (let k = 0; k < this.count; k++) {
+      const i = k * HELD;
+      const x = n[i]! - e.x, y = n[i + 1]! - e.y, z = n[i + 2]! - e.z, big = n[i + 3]! * size;
+      const deep = -(x * m[8]! + y * m[9]! + z * m[10]!), away = Math.hypot(x, y, z);
+      // As in the shader: whoever walks into a cloud parts it.
+      const near = Math.min(1, Math.max(0, (away - big * 0.5) / (big * 0.8 + 0.12)));
+      if (deep <= 0.02 || n[i + 10]! + (1 - near * near * (3 - 2 * near)) * 0.8 >= 1) continue;
+      // Drawn out it is longer than it gets narrower.
+      const half = (big * focal * (1 + Math.hypot(n[i + 4]!, n[i + 5]!, n[i + 6]!)) ** 0.25) / deep;
+      const u = ((x * m[0]! + y * m[1]! + z * m[2]!) * focal) / deep, v = ((x * m[4]! + y * m[5]! + z * m[6]!) * focal) / deep;
+      const wide = Math.min(camera.aspect, u + half) - Math.max(-camera.aspect, u - half), high = Math.min(1, v + half) - Math.max(-1, v - half);
+      if (wide > 0 && high > 0) sum += (wide * high) / (4 * camera.aspect);
+    }
+    return sum;
   }
 
   dispose(): void {

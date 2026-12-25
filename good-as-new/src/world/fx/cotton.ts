@@ -173,6 +173,8 @@ export class Cotton {
 
   lay(): void {
     const { cloud } = this;
+    // Three pictures full is all that may lie over the scene, and rain and glass want some of it.
+    cloud.most = this.few ? 1.25 : 2.5;
     cloud.begin();
     for (const one of this.#ones) if (one.breed !== null) cloud.add(one);
     this.also?.(cloud);

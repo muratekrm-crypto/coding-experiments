@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { Vector3 } from 'three';
 import { Outpour } from '../../src/world/fx/outpour.ts';
 import type { Emission } from '../../src/world/car/gives.ts';
+import { Rain } from '../../src/world/weather/rain.ts';
 import { stand } from './stand.ts';
 
 const STEP = 1 / 60;
@@ -79,19 +80,30 @@ test('puddles are where they were when a game is taken up again', () => {
   assert.deepEqual(again.puddles.keep(), out.puddles.keep());
 });
 
-test('at its worst it stays within its calls and triangles, and holds no more than it began with', () => {
-  const { stage, wool, hung } = stand();
-  const out = new Outpour(stage, wool);
-  const list = [gives('steam:rad_cap', 'steam', 1), gives('jet:hose_top', 'jet', 1), gives('smoke:oil', 'smoke', 1), gives('tail:black', 'smoke', 1), gives('drip:water_pump', 'drip', 1), gives('blow_2', 'steam', 1), gives('spark_lead_2', 'spark', 1)];
-  const arrays = hung.map((mesh) => mesh.geometry.getAttribute('position'));
-  let worst = 0;
-  for (let t = 0; t < 12; t += STEP) {
-    out.geyser(STEP, new Vector3(0, 0.8, 0), new Vector3(0, 1, 0), 1);
-    out.hear(list, STEP);
-    out.step(STEP);
-    worst = Math.max(worst, hung.reduce((sum, { visible, geometry }) => sum + (visible ? (geometry.index!.count / 3) * ((geometry as { instanceCount?: number }).instanceCount ?? 1) : 0), 0));
+test('at its worst, with a geyser in the bay and a cloudburst before the door, it stays within its calls, triangles and screens, and holds no more than it began with', () => {
+  const list = [gives('steam:rad_cap', 'steam', 1), gives('jet:hose_top', 'jet', 1), gives('smoke:oil', 'smoke', 1), gives('tail:black', 'smoke', 1), gives('drip:water_pump', 'drip', 1), gives('blow_2', 'smoke', 1), gives('spark_lead_2', 'spark', 1)];
+  for (const [few, share] of [[false, 1], [true, 0.5]] as const) {
+    const { stage, wool, hung } = stand();
+    const out = new Outpour(stage, wool), rain = new Rain(stage, { edges: [{ from: [-20, 3, 7], to: [20, 3, 7], thick: 6 }] });
+    out.few = rain.few = few;
+    rain.much = 1;
+    const arrays = hung.map((mesh) => mesh.geometry.getAttribute('position'));
+    // As close as one stands to it.
+    stage.camera.position.set(0, 1.6, 2);
+    stage.camera.lookAt(0, 1.6, 0);
+    stage.camera.updateMatrixWorld();
+    let [worst, covers] = [0, 0];
+    for (let t = 0; t < 12; t += STEP) {
+      out.geyser(STEP, new Vector3(0, 0.8, 0), new Vector3(0, 1, 0), 1);
+      out.hear(list, STEP);
+      out.step(STEP);
+      rain.view(stage.camera, STEP);
+      worst = Math.max(worst, hung.reduce((sum, { visible, geometry }) => sum + (visible ? (geometry.index!.count / 3) * ((geometry as { instanceCount?: number }).instanceCount ?? 1) : 0), 0));
+      covers = Math.max(covers, out.cotton.cloud.covers);
+    }
+    assert.ok(hung.length <= 25 * share, `${hung.length} calls`);
+    assert.ok(worst < 40_000 * share, `${worst} triangles`);
+    assert.ok(covers < 3 * share, `${covers} screens of cotton`);
+    assert.deepEqual(hung.map((mesh) => mesh.geometry.getAttribute('position')), arrays);
   }
-  assert.ok(hung.length <= 5, `${hung.length} calls`);
-  assert.ok(worst < 25_000, `${worst} triangles`);
-  assert.deepEqual(hung.map((mesh) => mesh.geometry.getAttribute('position')), arrays);
 });

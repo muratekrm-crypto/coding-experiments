@@ -161,6 +161,8 @@ void main() {
   p.y = groundAt(p.z);
   if (origin.w > 1.5) {
     p = origin.xyz + vec3((luck(n) - 0.5) * 0.5, 0.0, 0.0);
+    // Nobody sees from below what lands on a roof.
+    if (origin.w < 2.5 && p.y > cameraPosition.y) there = false;
     if (origin.w > 2.5) {
       if (uCar[3].w < 0.5) there = false;
       p = (uCar * vec4(p, 1.0)).xyz;
