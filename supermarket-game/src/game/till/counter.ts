@@ -19,6 +19,7 @@ import { spotOf, type Desk } from './desk';
 import { createDrawer, type Drawer } from './drawer';
 import { createFarewell } from './farewell';
 import { createFriend } from './friend';
+import { keysOf, type KeyBox } from './keys';
 import { createLooks } from './looks';
 import { createMine } from './mine';
 import { createCash } from './money';
@@ -48,7 +49,9 @@ export interface Counter {
   pressPicture(place: number, isIdle: boolean): void;
   /** The glass finds no bars on it: over it, and back to where it lay. */
   misread(unit: number): void;
-  /** One of the keys of the till, by its point on the model. */
+  /** The keys one can click while a price is typed. */
+  readonly keys: readonly KeyBox[];
+  /** One of those, or any other key of the till by its point on the model. */
   pressKey(name: string): void;
   /** A price that is being typed stands on the wheels; null brings the sum back. */
   typed(cents: number | null): void;
@@ -93,6 +96,7 @@ export function createCounter(ctx: Ctx, desk: Desk): Counter {
   );
   const scale = createScale(ctx, desk);
   const looks = createLooks(ctx, desk);
+  const keys = keysOf(desk);
   /** Whoever points at the counter points at all that stands on it. */
   const takeOff = desk.solid.carry({
     moveTo: () => {}, show: () => {}, remove: () => {},
@@ -227,7 +231,7 @@ export function createCounter(ctx: Ctx, desk: Desk): Counter {
   }
 
   return {
-    desk, belt, drawer, returns, scale, weigh, misread,
+    desk, belt, drawer, returns, scale, keys, weigh, misread,
     unweigh() {
       for (const ware of scale.empty()) if (belt.wares.has(ware.id)) belt.fetch(ware);
     },
@@ -238,9 +242,10 @@ export function createCounter(ctx: Ctx, desk: Desk): Counter {
       if (isIdle) ctx.audio?.play('switch_on', { at: target, db: -5, gap: 0 }, 'a key without a picture');
     },
     pressKey(name) {
-      const target = desk.spot(name);
+      const one = keys.find(({ key }) => key === name);
+      const target = one ? { x: one.x, y: one.y, z: one.z, heading: one.heading } : desk.spot(name);
       mine.play('press', { target, hand: 'left' });
-      const isFigure = name.startsWith('digit');
+      const isFigure = Number.isFinite(Number(name));
       ctx.audio?.play(isFigure ? 'ui_type' : 'switch_on', { bus: 'hands', at: target, db: isFigure ? 7 : -5, gap: 0 }, 'a key of the till');
     },
     typed(cents) {

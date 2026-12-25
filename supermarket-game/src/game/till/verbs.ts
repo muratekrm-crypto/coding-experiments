@@ -114,6 +114,14 @@ export function addTillVerbs(verbs: Verbs, { serving, practice, come }: Parts): 
     press: (_, { place }) => serving.weighing.press(place),
   };
 
+  const figure: Verb<'figure'> = {
+    id: 'till.figure', on: 'figure', by: 'take',
+    says: (_, { key }) => (key === 'total' ? 'Ring it up' : key === 'back' ? 'One figure less' : 'Type'),
+    get shown() { return practice.has('till.type') ? 'never' : undefined; },
+    when: () => serving.typing.unit !== null,
+    press: (_, { key }) => serving.typing.press(key),
+  };
+
   /** Wherever one points: nobody has to aim to serve. A key means whatever comes next, and only the mouse what lies in its way. */
   const goOn = (by: 'take' | 'hand_over'): Verb<'anywhere'> => {
     const isMouse = by === 'take';
@@ -218,6 +226,7 @@ export function addTillVerbs(verbs: Verbs, { serving, practice, come }: Parts): 
   verbs.add(leave);
   verbs.add(scan);
   verbs.add(picture);
+  verbs.add(figure);
   for (const verb of [over, card, collect]) verbs.add(verb);
   verbs.add(overToThem);
   for (const verb of [give, takeBack]) verbs.add(verb);

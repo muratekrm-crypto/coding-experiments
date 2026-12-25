@@ -6,7 +6,7 @@ import type { Ctx } from '../../app';
 import { economy } from '../../data/economy';
 import { servedAt, type OnBelt, type TillState } from '../../sim/state/tills';
 import type { Counter } from './counter';
-import { CLEARS, digitKey, keyOf } from './keys';
+import { keyOf, type TypeKey } from './keys';
 
 export interface Typing {
   /** The thing whose price is wanted; null while nothing is typed. */
@@ -21,6 +21,8 @@ export interface Typing {
   back(): void;
   /** Rings it up. Without a price the customer is asked first. */
   confirm(): boolean;
+  /** One of the keys of the till was clicked. */
+  press(key: TypeKey): void;
   /** Ends it if the thing is gone. */
   frame(): void;
   forget(): void;
@@ -63,6 +65,34 @@ export function createTyping(ctx: Ctx, at: TypesAt, changed: () => void, turns: 
     return true;
   }
 
+  function add(figures: `${number}`): void {
+    const next = Number(`${said === null ? cents : 0}${figures}`);
+    counter?.pressKey(figures);
+    if (next > economy.prices.highestTagCents) {
+      ctx.player.refuse('Nothing here costs that much');
+      return;
+    }
+    said = null;
+    show(next);
+  }
+
+  /** `by`: the key that says so. Usually it is the one for this kind of goods. */
+  function ringUp(by?: TypeKey): boolean {
+    if (unit === null) return false;
+    if (cents === 0) return ask();
+    if (cents % STEP !== 0) {
+      ctx.player.refuse('Prices end in 0 or 5');
+      return true;
+    }
+    const thing = find();
+    if (thing) counter?.pressKey(by ?? keyOf(thing.unit.product));
+    const result = ctx.player.act({ type: 'till.type', unit, price: cents });
+    // The customer has said what was wrong with it.
+    if (result.ok && !result.accepted) ask();
+    else typing.forget();
+    return true;
+  }
+
   const typing: Typing = {
     get unit() { return unit; },
     get cents() { return cents; },
@@ -77,35 +107,17 @@ export function createTyping(ctx: Ctx, at: TypesAt, changed: () => void, turns: 
       turns(true);
       return true;
     },
-    figure(digit) {
-      const next = (said === null ? cents : 0) * 10 + digit;
-      counter?.pressKey(digitKey(digit));
-      if (next > economy.prices.highestTagCents) {
-        ctx.player.refuse('Nothing here costs that much');
-        return;
-      }
-      said = null;
-      show(next);
-    },
+    figure: (digit) => add(`${digit}`),
     back() {
-      counter?.pressKey(CLEARS);
+      counter?.pressKey('back');
       said = null;
       show(Math.floor(cents / 10));
     },
-    confirm() {
-      if (unit === null) return false;
-      if (cents === 0) return ask();
-      if (cents % STEP !== 0) {
-        ctx.player.refuse('Prices end in 0 or 5');
-        return true;
-      }
-      const thing = find();
-      if (thing) counter?.pressKey(keyOf(thing.unit.product));
-      const result = ctx.player.act({ type: 'till.type', unit, price: cents });
-      // The customer has said what was wrong with it.
-      if (result.ok && !result.accepted) ask();
-      else typing.forget();
-      return true;
+    confirm: () => ringUp(),
+    press(key) {
+      if (key === 'back') typing.back();
+      else if (key === 'total') ringUp(key);
+      else add(key);
     },
     frame() {
       if (unit !== null && !find()) typing.forget();

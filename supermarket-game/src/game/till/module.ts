@@ -14,7 +14,7 @@ import { createLines, type Lines } from './lines';
 import { createPractice, type Practice } from './practice';
 import { createSeat, type Seat } from './seat';
 import { createServing, hasInHand, type Serving } from './serving';
-import { createDeals, createMoney, createPictures, createWares } from './things';
+import { createDeals, createFigures, createMoney, createPictures, createWares } from './things';
 import { addTillVerbs, wayTo } from './verbs';
 
 declare module '../../test/api' {
@@ -48,7 +48,7 @@ export function createCheckout(): Module {
   let arm: Armful;
 
   /** Whoever serves does not switch off the radio because it stands behind the tray. The customer is meant only while there is something to hand over. */
-  const isWork = (target: Target): boolean => target.kind === 'ware' || target.kind === 'picture' || target.kind === 'money' || target.kind === 'deal' || (target.kind === 'person' && serving.visit?.customer === target.body && serving.visit.stage === 'cash' && hasInHand(serving.visit));
+  const isWork = (target: Target): boolean => target.kind === 'ware' || target.kind === 'picture' || target.kind === 'figure' || target.kind === 'money' || target.kind === 'deal' || (target.kind === 'person' && serving.visit?.customer === target.body && serving.visit.stage === 'cash' && hasInHand(serving.visit));
 
   /** As the rules see it: they hear of a step once per tick. */
   const isThere = ({ sim: { state } }: Ctx, piece: Piece) => wayTo(piece, state.player).metres <= tillRules.reach.stepsIn;
@@ -107,6 +107,7 @@ export function createCheckout(): Module {
       const { things, verbs } = ctx.player;
       things.add(createWares(serving));
       things.add(createPictures(serving));
+      things.add(createFigures(serving));
       things.add(createMoney(serving));
       things.add(createDeals(ctx, serving, counters));
       addTillVerbs(verbs, {

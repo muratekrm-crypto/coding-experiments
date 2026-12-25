@@ -284,6 +284,41 @@ describeOnce('serving', NEEDS, () => {
     expect(shop.visit.rung.map(({ unit }) => unit.product)).toEqual(inOrder);
   });
 
+  it.each([[750, 800], [1024, 600], [1280, 720]])('a price can be clicked on the keys of the till, in a window of %i × %i', async (width, height) => {
+    const shop = await openTill({ size: { width, height } });
+    const { things } = shop.player;
+    shop.mode = 'free';
+    shop.visitor(SEVEN.slice(0, 2), { way: 'round' });
+    shop.until('both on the belt', () => shop.till.belt.length === 2);
+    shop.run(0.5);
+    const boxes = () => [...things.of('figure').boxes(shop.app.ctx, 1)];
+    expect(boxes()).toEqual([]);
+    const [torn] = shop.till.belt.toSorted((a, b) => a.at - b.at);
+    torn.torn = true;
+    const { price } = products.get(torn.unit.product);
+    shop.press('MouseLeft', 0.6);
+    // Each of them is the one that is meant where it is seen, and they are large enough to hit.
+    const keys = boxes();
+    expect(keys).toHaveLength(13);
+    for (const { target, ...at } of keys) {
+      shop.pointAt(at);
+      expect(shop.player.aim?.target, target.key).toEqual(target);
+    }
+    const click = (key) => {
+      shop.pointAt(keys.find(({ target }) => target.key === key));
+      shop.press('MouseLeft', 0.2);
+      return tillLine.value?.cents;
+    };
+    expect([click('1'), click('00'), click('back'), click('back'), click('back')]).toEqual([1, 100, 10, 1, 0]);
+    let cents = 0;
+    for (const figure of `${price}`) expect(click(figure)).toBe(cents = cents * 10 + Number(figure));
+    expect(shop.visit.rung).toHaveLength(0);
+    click('total');
+    expect(shop.visit.rung.map((one) => one.price)).toEqual([price]);
+    expect(shop.types()).not.toContain('till.asked');
+    expect(boxes()).toEqual([]);
+  });
+
   it('works with a free cursor and nothing else, although the open hand is in front of the drawer', async () => {
     const shop = await openTill();
     shop.mode = 'free';

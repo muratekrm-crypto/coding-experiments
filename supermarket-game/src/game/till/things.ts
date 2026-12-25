@@ -10,6 +10,7 @@ import { priceAtTill } from '../../sim/state/prices';
 import { missingChange, pointOnBelt } from '../../sim/state/tills';
 import type { AimBox, Target, Thing } from '../interact/things';
 import type { Counter } from './counter';
+import type { TypeKey } from './keys';
 import { PICTURES } from './pictures';
 import type { Serving } from './serving';
 
@@ -23,6 +24,8 @@ declare module '../interact/things' {
     deal: { till: number; part: 'tray' | 'imprinter' | 'palm' | 'returns' };
     /** One of the keys with pictures, from 0 on. */
     picture: { till: number; place: number };
+    /** A key of the till, while a price is typed. */
+    figure: { till: number; key: TypeKey };
   }
 }
 
@@ -118,6 +121,20 @@ export function createPictures(serving: Serving): Thing<'picture'> {
       return product ? { title: products.get(product).name } : null;
     },
     mark: (_, target) => serving.counter?.scale.mark(target?.place ?? null),
+  };
+}
+
+export function createFigures(serving: Serving): Thing<'figure'> {
+  function* boxes(): Generator<AimBox> {
+    const { counter, till, typing } = serving;
+    if (!counter || !till || typing.unit === null) return;
+    for (const { key, ...box } of counter.keys) yield { target: { kind: 'figure', till: till.id, key }, ...box, piece: till.id };
+  }
+  return {
+    kind: 'figure',
+    asked: 'frame',
+    boxes,
+    among: (_, { till }) => ({ key: `keys ${till}`, boxes: [...boxes()] }),
   };
 }
 

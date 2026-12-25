@@ -183,7 +183,7 @@ export function createPlayer(hand, folder) {
       const { x, z, heading, pitch, eye } = await hand.now();
       const degrees = (radians) => ((radians * 180) / Math.PI).toFixed(0);
       const { target = null } = (await hand.aim()) ?? {};
-      return `at ${x.toFixed(2)} ${z.toFixed(2)}, looks ${degrees(heading)} degrees to the left of the street and ${degrees(pitch)} up, eyes at ${eye.y.toFixed(2)}, points at ${JSON.stringify(target)}`;
+      return `at ${x.toFixed(2)} ${z.toFixed(2)}, looks ${degrees(Math.atan2(Math.sin(heading), Math.cos(heading)))} degrees to the left of the street and ${degrees(pitch)} up, eyes at ${eye.y.toFixed(2)}, points at ${JSON.stringify(target)}`;
     },
     async cartons() {
       const all = await page.evaluate(() => {
