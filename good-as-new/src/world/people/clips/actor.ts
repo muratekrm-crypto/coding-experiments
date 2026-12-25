@@ -539,6 +539,8 @@ export class Actor {
     };
     yield* this.#waits_for_gap();
     if (yield* this.#elbows(place)) past = PASSES;
+    // Somebody has told him something else while he was letting the others by.
+    if (!this.on) return;
     goes(false);
     yield 1;
     // Whoever is still in the way after that many tries stays there, and so does he.

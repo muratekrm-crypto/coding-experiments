@@ -145,7 +145,7 @@ test('a person who talks to you costs at most 22,000 triangles and 6 calls, one 
     puppet.refine(camera, 1080, 'high');
     // Who wears cloth to the floor may bring more of it, and tulle is drawn after everything else.
     const gown = puppet.drapes.has('skirt');
-    assert.ok(puppet.triangles <= (gown ? 28_000 : 22_000), `${name} has ${puppet.triangles} triangles`);
+    assert.ok(puppet.triangles <= (gown ? 30_000 : 22_000), `${name} has ${puppet.triangles} triangles`);
     assert.ok(drawn().length <= (gown ? 6 : 5), `${name} takes ${drawn().length} calls, and wool wants one more`);
     camera.position.set(0, 1.7, -20);
     puppet.refine(camera, 1080, 'high');

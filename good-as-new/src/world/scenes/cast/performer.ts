@@ -280,6 +280,8 @@ export class Performer {
     }
     const far = Math.hypot(at.x - moves.root.x, at.z - moves.root.z);
     if (!moves.sits && far < THERE && Math.abs(between(moves.yaw, yaw)) < TURNED) {
+      // On his way to where he was sent before he comes past here, and here he stays.
+      if (!person.still) person.stop();
       this.#arrives();
       return;
     }
