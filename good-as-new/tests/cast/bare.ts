@@ -146,8 +146,7 @@ export class Bare implements Room {
     if (!hasCar && this.#car.z >= 12) this.#car = null;
     const now = this.#car === null ? NaN : Math.round(this.#car.z * 2) / 2;
     if (Object.is(now, this.#blocked)) return;
-    this.#blocked = now;
-    this.ways.block('car', this.#car === null ? null : carSolid(0, now, 0));
+    this.#blocks(now);
   }
 
   /** A car stands in the bay, whatever the game says. */
@@ -158,8 +157,13 @@ export class Bare implements Room {
   #stands(car: Rolls | null): void {
     this.#car = car;
     this.#places = placesOf(KEKLIK, new Matrix4().makeTranslation(0, 0, car?.z ?? 0));
-    this.#blocked = car === null ? NaN : Math.round(car.z * 2) / 2;
-    this.ways.block('car', car === null ? null : carSolid(0, this.#blocked, 0));
+    this.#blocks(car === null ? NaN : Math.round(car.z * 2) / 2);
+  }
+
+  #blocks(z: number): void {
+    this.#blocked = z;
+    this.ways.block('car', this.#car === null ? null : carSolid(0, z, 0));
+    this.ways.block('bay', this.#car !== null && this.#car.to === 0 && z > 0 ? carSolid(0, 0, 0) : null);
   }
 
   save(): KeptBare {

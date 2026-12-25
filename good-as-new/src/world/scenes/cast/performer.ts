@@ -70,7 +70,7 @@ const MOST = 14;
 /** On the way, and for so many seconds not a step further: then he isn't on the way any more. And a sentence waits for whoever walks no longer than that. */
 const STUCK = 9;
 const STEP = 0.2;
-const WAY = 26;
+const WAY = 16;
 const TRIES = 4;
 /** And whoever has a secret for you keeps it for so long. */
 const BURSTS = 11;
