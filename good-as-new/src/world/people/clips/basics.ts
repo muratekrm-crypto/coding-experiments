@@ -154,10 +154,10 @@ const BRISK = 0.64;
 /** And so many poses it takes at the least, or an angry man has nothing left by which to be quicker. */
 const QUICK = 5;
 
-const goes: Clip = clip(['body'], function* (a, { at = 'ahead', yaw }) {
+const goes: Clip = clip(['body'], function* (a, { at = 'ahead', yaw, how }) {
   a.look(at);
-  // Two steps are taken as they come. Whoever has to go through the whole shop goes there.
-  a.pace(Math.max(BRISK, 1 - 0.1 * Math.max(0, a.where(at).sub(a.puppet.moves.root).setY(0).length() - 1.2)), QUICK);
+  // Two steps are taken as they come. Whoever has to go through the whole shop goes there, and whoever has been called doesn't stroll.
+  a.pace(how === 'called' ? BRISK : Math.max(BRISK, 1 - 0.1 * Math.max(0, a.where(at).sub(a.puppet.moves.root).setY(0).length() - 1.2)), QUICK);
   yield 2;
   yield* a.walk(at, yaw ?? null);
 });

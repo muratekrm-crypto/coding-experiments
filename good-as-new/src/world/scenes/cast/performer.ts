@@ -84,6 +84,8 @@ const PUSHES = 34;
 /** Metres and degrees within which one is there already. */
 const THERE = 0.34;
 const TURNED = 42;
+/** Two slaps on a roof, or a word across the shop: they have waited for that. */
+const CALLED: ReadonlySet<ActId> = new Set(['any.waits for you', 'any.comes back']);
 /** Further than that one doesn't go without what one is asked to have with one. */
 const FAR = 1.1;
 /** One arm. */
@@ -283,7 +285,7 @@ export class Performer {
     }
     if (now.tries === 0 && this.#packs(far)) return;
     now.tries++;
-    person.do('goes', { at: [at.x, FACE, at.z], yaw });
+    person.do('goes', { at: [at.x, FACE, at.z], yaw, ...(asked.at === 'you' && CALLED.has(asked.does) && { how: 'called' }) });
     if (asked.at === 'away' || asked.at === 'outside') person.do('wears');
     this.#stage('goes');
   }

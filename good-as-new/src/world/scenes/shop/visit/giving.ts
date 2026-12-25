@@ -17,6 +17,8 @@ interface Listening {
   readonly job: number;
   for: number;
   heard: number;
+  /** They have been asked to come over, or there was no need to. */
+  called?: true;
   /** Seconds since they have been there, and are to turn to you. Left out: they aren't there yet. */
   turns?: number;
 }
@@ -73,14 +75,12 @@ export class Giving {
 
   /** Both of you listen first. */
   begins(visit: Visit): void {
-    const { table, talk, other } = this.#round;
+    const { table, talk } = this.#round;
     if (this.#listening?.job === visit.id || table.lying?.kept.is === 'says') return;
     table.away();
     this.#stops = 0;
     this.#listening = { job: visit.id, for: 0, heard: 0 };
     talk.fetch(visit);
-    // He can come over while both listen, and one sees him come.
-    if (other.calls(visit.who)) other.glance.at(other.face(visit.who));
   }
 
   get #runs(): boolean {
@@ -102,6 +102,11 @@ export class Giving {
     if (listening.for === 0 && !this.#runs) {
       this.#started = true;
       this.#key(visit.car, 'start');
+    }
+    // He can come over while both listen, and one sees him come. Whoever is out for a walk is called as soon as he can be seen.
+    if (listening.called === undefined && other.isHere(visit.who)) {
+      listening.called = true;
+      if (other.calls(visit.who)) other.glance.at(other.face(visit.who));
     }
     listening.for += dt;
     if (this.#runs) listening.heard += dt;
