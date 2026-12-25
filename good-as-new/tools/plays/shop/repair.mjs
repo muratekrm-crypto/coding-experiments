@@ -4,7 +4,7 @@
  * in the middle of a nut and opened again, the bonnet comes down, and the car leaves without a sound from its belt.
  *   node tools/play.mjs tools/plays/shop/repair.mjs [--lock grant] [--query scene=shop&strips=1] [--dist dist]
  */
-import { aims, begin, legs } from './walker.mjs';
+import { begin, legs } from './walker.mjs';
 
 export const options = { page: 'index.html', query: 'scene=shop', size: '960x540', timeout: 600 };
 
@@ -14,10 +14,14 @@ const NUTS = ['alt_arm', 'alt_pivot'];
 const [SQUEALS, QUIET] = [0.2, 0.01];
 
 export default async (play) => {
-  const { gan, state, step, press, release, moveBy, click, key, shot, strip, reload, expect, page, options: { query } } = play;
+  const { state, step, press, release, moveTo, moveBy, click, key, shot, strip, reload, expect, page, options: { query } } = play;
   const strips = query.includes('strips');
   const { face, follow } = legs(play);
-  const goes = aims(play);
+  /** With a locked pointer this turns the head, or moves the hand. The view follows a little, so it is aimed twice. */
+  const goes = async (name, seconds = 0.35) => {
+    await moveTo(name, seconds);
+    await moveTo(name, 0.05);
+  };
   const until = async (what, done, most, every = 0.1, look = () => {}) => {
     for (let t = 0; t < most; t += every) {
       const now = await state();
@@ -70,7 +74,7 @@ export default async (play) => {
   const { tight } = car(await state());
   expect(loudest > SQUEALS, `his belt squeals: ${loudest}`);
   await follow([[1.7, 1.2], [1.7, -1.25], [1.75, -3.1], [0.1, -3.1]]);
-  await face(Math.PI, 0.05);
+  await face(Math.PI);
   await uses('bonnet');
   await until('one leans in under it', ({ dock, hands }) => dock === 'bay_front' && hands.here, 8);
   await step(0.8);

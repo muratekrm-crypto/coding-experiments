@@ -3,6 +3,9 @@
  * or when there is nothing left to do. Nobody arrives by a timer, so nothing here is lost when the
  * player looks out of the window for an hour.
  */
+import { leavesHow } from '../job/ears.ts';
+import { carOf } from '../job/inside.ts';
+import type { How } from '../people/lines.ts';
 import type { PersonId } from '../people/types.ts';
 import { needOf } from '../people/needs.ts';
 import { characterOf, regard, trust } from '../people/opinion.ts';
@@ -10,7 +13,7 @@ import type { Need } from '../people/types.ts';
 import { gapAfter, leftOf, today } from './calendar.ts';
 import { dueOf, garageOf, goAcross } from './garage.ts';
 import { DAYS } from './tune.ts';
-import type { Caller, Gone, Here } from './types.ts';
+import type { Caller, Comes, Gone, Here } from './types.ts';
 
 /** Minutes since the midnight before this working day. Whoever works through the next one is at 25 o'clock. */
 export const now = (game: Here): number => {
@@ -163,16 +166,23 @@ export function overnight(game: Here, { visit }: { visit: number }): void {
 }
 
 /** Away, and not to you. */
-export function leave(game: Here, caller: Caller, why: Exclude<Gone, 'tomorrow' | 'late'>): void {
-  gone(game, caller, why);
+export function leave(game: Here, caller: Caller, why: Exclude<Gone, 'tomorrow' | 'late'>, how?: How): void {
+  gone(game, caller, why, how);
   goAcross(game, caller.car, why);
 }
 
-function gone(game: Here, caller: Caller, why: Gone): void {
+/** The way they came is the way they go, unless it starts by now. Whoever came on foot goes on foot. */
+function goesHow(game: Here, { car, how, stage }: Caller): Comes {
+  const { cars } = game.state;
+  if (stage === 'expected' || how === 'foot' || cars[car] === undefined) return how;
+  return leavesHow(carOf(game as unknown as Parameters<typeof carOf>[0], { car }), how === 'here' ? undefined : how);
+}
+
+function gone(game: Here, caller: Caller, why: Gone, how = goesHow(game, caller)): void {
   const { id: visit, who, car } = caller;
   const late = caller.stage === 'expected';
   caller.stage = 'gone';
-  game.emit({ type: 'day.gone', visit, who, car, why, late });
+  game.emit({ type: 'day.gone', visit, who, car, why, late, how });
 }
 
 /** Not today. If there is no tomorrow this week, whoever has something to say to you keeps it, and the others can't wait so long. */
@@ -188,16 +198,16 @@ export function putOff(game: Here, caller: Caller, why: Extract<Gone, 'tomorrow'
 }
 
 /** They took the car and went. */
-export function hearLeft(game: Here, job: number): void {
+export function hearLeft(game: Here, job: number, how: How): void {
   const caller = game.state.days.callers.find((one) => one.job === job && one.stage === 'in');
   if (caller === undefined) return;
   const { jobs, days } = game.state;
   const back = jobs.find(({ id }) => id === jobs.find((one) => one.id === job)!.back);
   // You were sorry, and it does run. So they drive home with it, the way it is.
-  if (back !== undefined && ((back.outcome === 'settled' && back.sorry) || back.outcome === 'let go') && !days.cars[caller.car]!.stands) return gone(game, caller, 'left');
+  if (back !== undefined && ((back.outcome === 'settled' && back.sorry) || back.outcome === 'let go') && !days.cars[caller.car]!.stands) return gone(game, caller, 'left', how);
   // It does something it didn't do before you had it, and that is something they'll tell you, and nobody else.
-  if (dueOf(game, caller.car) !== undefined && !days.cars[caller.car]!.stands) return gone(game, caller, 'left');
-  leave(game, caller, 'left');
+  if (dueOf(game, caller.car) !== undefined && !days.cars[caller.car]!.stands) return gone(game, caller, 'left', how);
+  leave(game, caller, 'left', how);
 }
 
 /** They came before the plan had meant them to, and what it had in store for this car is mended now. Whoever else drives it gets something new. */
@@ -210,18 +220,19 @@ function hasHadIt({ state: { days }, content: { plan } }: Here, { who, car }: Ca
 }
 
 /** They have it back. What you left loose doesn't always get as far as the next street. */
-export function hearHanded(game: Here, id: number): void {
+export function hearHanded(game: Here, id: number, how: How): void {
   const { days, jobs } = game.state;
   const caller = days.callers.find((one) => one.job === id);
   if (caller === undefined) return;
   // It is as it was, and they know it. Somebody else has a look at it.
-  if (jobOf(game, caller)!.unfound) return hearLeft(game, id);
+  if (jobOf(game, caller)!.unfound) return hearLeft(game, id, how);
   const garage = garageOf(game, caller.car);
   Object.assign(garage, { ill: null, stands: false, here: false });
   hasHadIt(game, caller);
   const job = jobs.find((one) => one.id === id)!;
   const visits = days.callers.filter(({ why }) => why !== 'unfinished').length;
-  if (!job.truth.some(({ what }) => what === 'loose') || visits >= today(game).room || !game.rng('rattles').chance(DAYS.rattles.chance)) return;
+  // On the hook nothing rattles off.
+  if (how !== 'wheels' || !job.truth.some(({ what }) => what === 'loose') || visits >= today(game).room || !game.rng('rattles').chance(DAYS.rattles.chance)) return;
   days.quiet = false;
   days.callers.push({
     ...caller, id: days.next++, why: 'back', how: 'wheels', since: 0, at: now(game) + DAYS.rattles.after, stage: 'expected', job: null, plan: null, from: null, put: false,

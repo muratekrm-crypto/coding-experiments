@@ -32,7 +32,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The same critic: water falls as white pellets instead of a stream | 1.18 |
 | The same critic: headlamps are on and light nothing, not even the wall in front of them | 1.13 |
 | The same critic: the red hose and the rim of a wheel show their corners close up. (The knit is finer on Sabri, Hayri and Fikret, `finer` in `assets-src/people/near.py`; the crowd's jumpers still have the coarse one) | 1.07, 1.12 |
-| The mist before the door (`MIST` in `src/world/scenes/onebolt.ts`) is there because the fronts across are simple; take it out with the real street | 1.14 |
 | On `low` the one-bolt build draws 396,000 to 489,000 triangles, 350,000 are allowed (`node tools/budget.mjs onebolt --quality low`; it counted nothing at all until 0.18, whatever it said before) | 1.13, 1.30 |
 | The second strict critic (24 December): every car has the same rust spots. A second car of the same model has to have had another life. (Number, rag, dish and bottle have been their own since 0.18.) | 1.17 (dirt and rust by seed) |
 | The same critic: the mallet on the board can't be taken, though the radio next to it plays | 1.09 |
@@ -45,7 +44,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The third strict critic (24 December): the hanging hose has corners; under parts that lie on the cloth there is no shade of contact | hose 1.07, shade 1.09 and 1.12 |
 | The same critic: the back of the shop is bare, the panes of the door are flat olive, the patches of brick look stuck on | 1.13, with the building of 1.02 |
 | The same critic: hammers, drawers, compressor and pit do nothing when one clicks them. What can be reached has to answer, if only with a sound | 1.09, 1.13 |
-| The same critic: the street is blank beige boxes | 1.14 |
 | The same critic: the forearm bends oddly at the lower bolt | the lead, when 1.16 has been through the grips |
 | The tiles of the old corner stood up to 9 mm clear of the plaster, and the sky shone through as a thin bright line, also in the paint of the car. `bead()` in `src/world/corner/set.ts` closes it. Look for the same in the new building, with a white sky behind it | 1.13 |
 | Taking hold of small bolts, one uses the whole hand; two fingers would do | 1.16 |
@@ -79,9 +77,8 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | The third blind reader of the engine should get plugs and points closer up and lit: at 60 pixels the end that matters could only be read after enlarging | 1.07b |
 | The engine's own list (1.07): the slot `valve` should say `under: ['rocker_cover']`; oily, white, nested, creamy and torn have no numbers of their own yet; the words for damage don't know coil, water pump, carburettor and fuel pump; coil and washer bottle hang on the wings | 1.07b |
 | Turning the choke and the throttle by hand (`turn:choke`, `turn:throttle` in `keklik_bay`) isn't driven by anything; the new place at the belt (`bay_belt`) isn't used | 1.16, 1.16b, 1.30b |
-| Movements the director asks for and nobody has made, most needed first: Sabri lends, counts, shows the rod, pulls the chain · Hayri drops money, holds the passenger's door, gives with the other hand, his lid · Şeref brings a tray · Fikret stops drumming | 1.30c |
-| Sentences the director would like to have: somebody who comes back after a break of yours; Hayri offering tea from a flask with one lid; Fikret talking to his car; Sabri handing over any other spanner than the 13; Şeref the first time he comes in | in the brief of 1.29f |
 | Some scenes of the director never came up in a hundred games of the bots | 1.30 looks which, and whether that is a pity |
 | Thirty strangers have a wonderful line in `town.ts` (a magician on his way to a birthday, a goalkeeper of the second division, nine pigeons) and sentences anybody could say. Each needs one thing only theirs, seen and heard, before the first week is played: what they've brought, one habit, one answer | 2.22 a |
 | "Hayri never came back, and I missed him" (whoever had sold him a belt he didn't get). People one has wronged should be seen again, if only through the gate | 1.30, 2.22 |
 | Every car that passes in the street would carry the same number: `91 KL 407` is pressed into the plates of the far Keklik (`assets-src/cars/keklik/far.py`, pack `keklik_far`). The near one leaves the works with bare plates since 25 December and gets its number from `src/world/car/plate.ts`: do the same for the far one, or give it a handful of numbers and colours | whoever puts the first passing car into the picture: 2.14 |
+| A test that lets an engine warm up always costs 18 minutes on the clock (`car.test.warm` in `src/content/cars/index.ts`), though the test itself knows how long it took: somebody who starts a hot engine "for a minute" loses a third of an hour. `took()` in `src/sim/car/module.ts` should answer `seen.minutes + 3` for it; look at the bots' table afterwards. And `src/sim/index.ts` should export `notFound` for whoever draws the slip | the lead, with the next landing |

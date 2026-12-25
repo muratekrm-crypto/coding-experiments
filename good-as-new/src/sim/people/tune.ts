@@ -20,19 +20,21 @@ export interface Play {
   insult: number;
   /** They want to have brought your price down by this share before they shake on it. */
   beaten: number;
+  /** How much less they would pay for what you have done before you named a price. */
+  done: number;
 }
 
 const manners: Record<Manner, Play> = {
   // Can't stand it. Gives in quickly, and goes home with a bad taste.
-  soft: { starts: 0.8, offers: 0.76, hold: 0.45, give: 0.3, holding: 1.4, giving: 0.8, insult: 2.3, beaten: 0 },
+  soft: { starts: 0.8, offers: 0.76, hold: 0.45, give: 0.3, holding: 1.4, giving: 0.8, insult: 2.3, beaten: 0, done: 0.25 },
   // Says what they think and meets you half way.
-  fair: { starts: 0.76, offers: 0.8, hold: 0.12, give: 0.42, holding: 1.3, giving: 0.8, insult: 2, beaten: 0 },
+  fair: { starts: 0.76, offers: 0.8, hold: 0.12, give: 0.42, holding: 1.3, giving: 0.8, insult: 2, beaten: 0, done: 0.3 },
   // Is here for this.
-  sport: { starts: 0.58, offers: 0.7, hold: 0.36, give: 0.1, holding: 0.8, giving: 1, insult: 2.8, beaten: 0.12 },
+  sport: { starts: 0.58, offers: 0.7, hold: 0.36, give: 0.1, holding: 0.8, giving: 1, insult: 2.8, beaten: 0.12, done: 0.33 },
   // Says one number and stands by it.
-  stone: { starts: 0.88, offers: 0.84, hold: 0.05, give: 0.1, holding: 1.6, giving: 0.8, insult: 1.8, beaten: 0 },
+  stone: { starts: 0.88, offers: 0.84, hold: 0.05, give: 0.1, holding: 1.6, giving: 0.8, insult: 1.8, beaten: 0, done: 0.32 },
   // Has the money in their hand already, and one foot in the car.
-  hurried: { starts: 0.9, offers: 0.72, hold: 0.3, give: 0.3, holding: 1.2, giving: 0.9, insult: 2.6, beaten: 0 },
+  hurried: { starts: 0.9, offers: 0.72, hold: 0.3, give: 0.3, holding: 1.2, giving: 0.9, insult: 2.6, beaten: 0, done: 0.27 },
 };
 
 export const TUNE = {
@@ -199,7 +201,9 @@ export const TUNE = {
     dear: 1.3,
   },
   /** What somebody would have noticed: when things happen, and what it smells like. Below that they can't say. */
-  senses: { when: 0.4, nose: 0.3,
+  senses: {
+    /** How well somebody has to keep track of things to know since when, and since what. */
+    since: 0.5, when: 0.4, nose: 0.3,
     /** A smell this strong gets through any cold, and after so many days nobody remembers what others have done to the car. */
     stinks: 0.4, heard: 3 },
   /** What gets back to you of what you did. */

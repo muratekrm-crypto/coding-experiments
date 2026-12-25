@@ -13,6 +13,7 @@ You are one of several builders of **Good as New**, a first-person 3D game about
    - Only what draws or bakes stands in a queue, and the tools do that by themselves: `tools/shot.mjs`, `tools/play.mjs`, `tools/budget.mjs`, and Blender that renders or bakes (`node tools/lib/lock.mjs -- …`). Two of these run at once, for everybody together. Collect several views into one run and do something else while you wait.
    - Blender that only builds a model: `nice -n 5`, no queue. Long simulations: `nice -n 10`. One heavy process of your own at a time.
    - While you work, run the single test files you need. Keep commands under two minutes; longer ones go into the background and write into a file.
+   - Before you hand over: `npm run types` and the tests of what you touched (`npm test -- tests/<folder> …`). The whole `npm run check` is the lead's, on several finished branches at once and in front of everybody, whatever your brief says about it.
    - `tools/sit.mjs` lets you use a built page by hand, picture by picture ([`testing.md`](../testing.md)).
    - Stop everything you started before you finish, and only what you started.
    - Commit every piece as soon as it stands. A session can end without warning.

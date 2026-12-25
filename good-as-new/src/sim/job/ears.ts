@@ -13,6 +13,7 @@ import type { SlotId } from '../car/types.ts';
 import { line } from '../num.ts';
 import { notice, still } from '../people/notice.ts';
 import type { Sign } from '../people/notice.ts';
+import type { How } from '../people/lines.ts';
 import { TUNE } from '../people/tune.ts';
 import type { Character } from '../people/types.ts';
 import { lineFor } from './bill.ts';
@@ -72,6 +73,15 @@ export function beside(run: CarRun): Beside {
     steam: Math.max(0, ...smoke.steam.map(({ amount }) => amount)),
     heard: copy.live.running ? [...heard, ...byEar(copy, signals(copy), 'front')] : [],
   };
+}
+
+/**
+ * How it gets out of here. One that doesn't start goes the way it came; one that came on its own wheels and
+ * doesn't start any more goes on the hook, and so does one that isn't all there.
+ */
+export function leavesHow(run: CarRun | null, came: How | undefined, whole = true): How {
+  if (run === null || (whole && beside(run).runs)) return 'wheels';
+  return whole && came === 'pushed' ? 'pushed' : 'towed';
 }
 
 const loudness = ({ heard }: Beside, { noise }: Sign): number =>

@@ -27,7 +27,6 @@ import { Tow } from './tow.ts';
 import { Traffic } from './traffic.ts';
 import type { Kept, Rolling, Spot, Stand, TrafficKit } from './traffic.ts';
 import { Truck } from './truck.ts';
-import { bare } from './plates.ts';
 import { Views } from './views.ts';
 import type { Wears } from './views.ts';
 import { AXLE } from './way.ts';
@@ -215,8 +214,8 @@ export class Cars {
 
   async load(): Promise<void> {
     const { stage, models, game } = this.#kit;
-    const [{ body, ...rest }, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
-    this.#models = { ...rest, body: models.of(bare(body.pack, press.pack)) };
+    const [car, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
+    this.#models = car;
     this.#views = new Views(stage, game().content.cars.keklik!, this.#models, press);
   }
 
@@ -254,9 +253,9 @@ export class Cars {
     this.#views!.expect(ids.map((id) => this.#wears(id)));
   }
 
-  /** Whether there is something to see of it already. If not, one asks again in the next frame. */
+  /** Whether it already looks like itself. If not, one asks again in the next frame: that is what gets it there. */
   ready(id: CarId): boolean {
-    return this.#views!.ready(this.#wears(id));
+    return this.#views!.ready(this.#wears(id), this.run(id));
   }
 
   /** Somebody else has just come in by the arch, and there is no room under it yet. */

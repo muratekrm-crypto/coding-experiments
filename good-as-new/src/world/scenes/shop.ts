@@ -158,6 +158,7 @@ export class Shop implements Scene {
     shop.hands = await share(0.15, Hands.load(shop, kit.base));
     await share(0.15, shop.#fill());
     shop.begin();
+    shop.#rehearse();
     return shop;
   }
 
@@ -245,6 +246,34 @@ export class Shop implements Scene {
       if (part instanceof Promise) void part.then((one) => this.#join(name, one));
       else this.#join(name, part);
     }
+  }
+
+  /**
+   * Whatever is done for the first time takes many times as long. So before anybody sees it, whoever comes today
+   * has stood in the bay for a moment and hands have been laid on their car, in a game that nobody plays.
+   */
+  #rehearse(): void {
+    const { game, cars, hands, player: { rig } } = this;
+    const { town } = game.content;
+    this.game = createGame(game.content, 1);
+    for (const id of coming(game)) {
+      const known = town!.cars[id];
+      if (known === undefined) continue;
+      const { model, owner, colour, plate, odo } = known;
+      this.game.dispatch({ type: 'car.arrive', car: { id, model, owner, colour, plate, odo } });
+      cars.put(id, 'bay');
+      for (let i = 0; i < 3; i++) {
+        hands.frame(STEP);
+        hands.step(STEP);
+        this.game.tick(STEP);
+        cars.show(STEP, rig.eye.toArray(), this.game.drain());
+        hands.show();
+      }
+      hands.forget();
+      cars.kept = NOBODY;
+    }
+    this.game = game;
+    hands.forget();
   }
 
   /** Something new is there, sooner or later. */

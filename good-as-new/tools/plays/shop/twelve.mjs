@@ -17,7 +17,7 @@ const DAY = [
   { name: '05-noon', sends: [{ to: { x: 2.3, z: -4.4, yaw: 150 } }, { minute: 775 }], wait: 0.5, cam: 'wide' },
   { name: '06-noon-street', cam: 'front' },
   // What the truck brings in the afternoon.
-  { name: '07-hook', sends: [{ minute: 1010 }, { arrive: { car: 'taxi', how: 'towed' } }, { to: { x: 2.7, z: 7, yaw: 120 } }], wait: 20, cam: { p: [-3.2, 1.6, 6.2], t: [-3.6, 0.9, 10.5], fov: 62 } },
+  { name: '07-hook', sends: [{ minute: 1010 }, { arrive: { car: 'taxi', how: 'towed' } }, { to: { x: 2.7, z: 7, yaw: 120 } }], wait: 24, cam: { p: [-3.2, 1.6, 6.2], t: [-3.6, 0.9, 10.5], fov: 62 } },
   // Evening.
   { name: '08-evening', sends: [{ minute: 1130 }], wait: 0.5, cam: 'front' },
   { name: '09-bench', cam: 'bench' },

@@ -1,5 +1,7 @@
 /** Legs for plays in the shop: they go where one wants to, by the keys, and say when they can't. */
-const TURNS = { left: 'ArrowLeft', right: 'ArrowRight' };
+const TURNS = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' };
+/** Radians beside what somebody looks at. */
+const NEAR = 0.05;
 
 /** Angle from one to the other, the short way round. */
 const between = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -16,14 +18,18 @@ export function legs({ state, step, press, release, expect }) {
     for (const key of [...held]) await hold(key, false);
   };
 
-  /** Looks that way: yaw in radians, 0 is towards the back wall. */
-  async function face(yaw, within = 0.05) {
+  /** Looks that way, in radians: 0 is towards the back wall, and straight ahead. A hand at the shutter's chain has left the head looking up. */
+  async function face(yaw, pitch = 0) {
     for (let i = 0; i < 300; i++) {
-      const off = between((await state()).yaw, yaw);
-      if (Math.abs(off) < within) break;
-      await hold(TURNS.left, off > 0);
-      await hold(TURNS.right, off < 0);
-      await step(Math.min(0.1, Math.max(1 / 60, Math.abs(off) / 4)));
+      const now = await state();
+      const [aside, up] = [between(now.yaw, yaw), pitch - now.pitch].map((off) => (Math.abs(off) < NEAR ? 0 : off));
+      if (aside === 0 && up === 0) break;
+      await hold(TURNS.left, aside > 0);
+      await hold(TURNS.right, aside < 0);
+      await hold(TURNS.up, up > 0);
+      await hold(TURNS.down, up < 0);
+      const least = Math.min(...[aside, up].filter((off) => off !== 0).map(Math.abs));
+      await step(Math.min(0.1, Math.max(1 / 60, least / 4)));
     }
     await stop();
   }
@@ -60,33 +66,6 @@ export function legs({ state, step, press, release, expect }) {
   }
 
   return { face, goTo, follow, stop };
-}
-
-/**
- * A mouse that finds what it is told to, whichever way it moves things: as a cursor, as a hand under a locked
- * pointer, or as a head that turns until what is meant lies in the middle.
- */
-export function aims({ gan, state, moveTo, moveBy, expect }) {
-  return async function goes(name, seconds = 0.35) {
-    let [gain, last] = [0.5, null];
-    for (let i = 0; i < 12; i++) {
-      const at = await gan('hit', name);
-      expect(at !== null, `one sees ${name}`);
-      const { lock, mouse } = await state();
-      const [dx, dy] = [at.x - mouse.x, at.y - mouse.y];
-      const off = Math.hypot(dx, dy);
-      // The view follows the hand a little, so the last bit of the way is aimed again.
-      if (off < 1.5) return at;
-      if (lock !== 'held') await moveTo([at.x, at.y], i === 0 ? seconds : 0.08);
-      else {
-        if (mouse.moves === 'hand') gain = 1;
-        else if (last !== null) gain = Math.min(3, Math.max(0.05, last.by / Math.max(1, last.off - off)));
-        last = { off, by: off * gain };
-        await moveBy(dx * gain, dy * gain, i === 0 ? seconds : 0.08);
-      }
-    }
-    return gan('hit', name);
-  };
 }
 
 /** From the title into the shop, by the first line on the paper. */

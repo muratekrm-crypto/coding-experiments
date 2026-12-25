@@ -79,6 +79,8 @@ export function weeks(seed: number, visits = 4): Heard[] {
     for (let n = roll.int(3); n > 0; n--) play.scene(...mixed([...row(`${who}.talks`, 8), ...row(`${who}.asides`, 8)]));
     if (roll.chance(0.3)) play.scene(...mixed<SceneId>(['sabri.aloud.5', 'sabri.aloud.6', 'sabri.aloud.7', ...row('sabri.shouts', 8)]));
     if (cause !== null) play.work(job, cause, roll.chance(0.6) ? 'mend' : 'botch');
+    // Whoever has heard that nothing is wrong with it doesn't stand about while you work.
+    if (job.stage !== 'work') return;
     const say = roll.pick<Sentence>(['new', 'new', 'holds', 'more', 'free']);
     play.hand(job, say, say === 'more' ? 'alternator' : undefined);
     // It is still there. So once more, and properly.

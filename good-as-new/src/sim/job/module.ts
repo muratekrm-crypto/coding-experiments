@@ -8,7 +8,7 @@ import type { Happening, Module } from '../game.ts';
 import { amends } from './amends.ts';
 import { away, look, morning, rattle, road } from './back.ts';
 import { claim, shake, show } from './deal.ts';
-import { hand } from './hand.ts';
+import { goHome, hand } from './hand.ts';
 import { isOwner, jobOf, pay } from './inside.ts';
 import type { Here, JobShape, JobState } from './inside.ts';
 import { leave, watchTheDoor } from './leave.ts';
@@ -66,12 +66,17 @@ export const job: Module<JobShape, JobState> = {
     'job.amends': amends, 'job.look': look, 'job.rattle': rattle, 'job.away': away,
     'money.move': (game, { amount, what }) => pay(game, amount, what),
   },
-  tick: watchTheDoor,
+  tick(game, dt) {
+    watchTheDoor(game);
+    goHome(game, dt);
+  },
   hear(game, event: Happening) {
     // A game without people is still a game.
     if (game.content.people === undefined) return;
     if (event.type === 'clock.moved') {
       const { day, minute, passed } = event as ClockEvent;
+      // Whoever wants to go home doesn't watch you work for ten minutes first.
+      goHome(game, passed * 60);
       for (let ago = Math.ceil((passed - minute) / DAY) - 1; ago >= 0; ago--) morning(game, day - ago);
     } else if (event.type === 'car.aged') road(game, event as Extract<CarEvent, { type: 'car.aged' }>);
     else if (game.state.jobs.length > 0 && 'car' in event && 'by' in event) watch(game, event as CarEvent);

@@ -3,12 +3,16 @@
  * leaves theirs behind for the next one who is dressed the same. This is the only place that makes any:
  *
  *     views.expect([['hayri'], []]);           // while nobody minds if it takes a second
- *     if (views.ready(['hayri'])) …            // now, or not yet: then one asks again in the next frame
+ *     if (views.ready(['hayri'], run)) …       // now, or not yet: then one asks again in the next frame
  *     const view = views.take(['hayri']);      // now, whatever it takes
  *     views.back(view);                        // and nothing of whose it was is left on it
+ *
+ * All the rust and dirt of another owner at once would take longer than a blink, too. So each time somebody asks
+ * whether it is `ready`, a few parts more look like those of the car that comes.
  */
 import type { Object3D } from 'three';
-import type { CarSpec } from '../../../sim/index.ts';
+import { signals } from '../../../sim/index.ts';
+import type { CarRun, CarSpec, CarState } from '../../../sim/index.ts';
 import type { Mould } from '../../render/model.ts';
 import type { Stage } from '../../render/stage.ts';
 import { CarView } from '../../car/view.ts';
@@ -22,6 +26,8 @@ export type Wears = readonly string[];
 const DEEP = -60;
 /** So many are there even if everybody is dressed the same: one drives out, and the next one drives in. */
 const FEWEST = 2;
+/** `CarView.update` looks at ten parts and paints two. After so many times it has painted all of them, and so many go into a frame. */
+const ROUNDS = { all: 400, frame: 2 } as const;
 
 interface Body {
   readonly wears: string;
@@ -43,6 +49,8 @@ export class Views {
   /** The graphics card is still to see these, or has seen them in the last picture. */
   #fresh: CarView[] = [];
   #drawn: CarView[] = [];
+  /** Whoever comes next, and how much of them is still to be painted. */
+  #next: { readonly car: CarState; readonly view: CarView; left: number } | null = null;
 
   constructor(stage: Stage, spec: CarSpec, models: CarModels, press: Mould) {
     [this.#stage, this.#spec, this.#models, this.#press] = [stage, spec, models, press];
@@ -62,13 +70,19 @@ export class Views {
     }
   }
 
-  ready(wears: Wears): boolean {
-    if (this.#spare(wears) === undefined) this.#make(wears);
-    return true;
+  /** Asked once in every frame from the moment one knows that this car comes. */
+  ready(wears: Wears, run: CarRun): boolean {
+    if (this.#next?.car !== run.car) this.#next = { car: run.car, view: this.#spare(wears) ?? this.#make(wears), left: ROUNDS.all };
+    const { view } = this.#next;
+    view.detail = 'far';
+    for (let i = 0; i < ROUNDS.frame && this.#next.left > 0; i++, this.#next.left--) view.update(run.car, signals(run), 1 / 60);
+    return this.#next.left === 0;
   }
 
   take(wears: Wears): CarView {
-    const view = this.#spare(wears) ?? this.#make(wears);
+    const next = this.#next?.view;
+    const view = next !== undefined && this.#all.get(next)!.wears === wears.join() ? next : this.#spare(wears) ?? this.#make(wears);
+    if (view === next) this.#next = null;
     this.#free.delete(view);
     view.root.visible = true;
     return view;

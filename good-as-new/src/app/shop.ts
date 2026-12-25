@@ -95,12 +95,12 @@ function handle(app: App): Handle {
       if (shutter !== undefined || lamps !== undefined || to !== undefined || minute !== undefined) {
         const now = one.place();
         const { yaw = now.yaw * 180 / Math.PI, pitch = now.pitch * 180 / Math.PI, ...where } = to ?? {};
-        one.stand({ ...now, ...where, ...(to !== undefined && { above: to.above ?? false }), yaw: yaw * Math.PI / 180, pitch: pitch * Math.PI / 180, ...(shutter !== undefined && { shutter }) });
+        one.stand({ ...now, ...where, ...(to !== undefined && { dock: null, above: to.above ?? false }), yaw: yaw * Math.PI / 180, pitch: pitch * Math.PI / 180, ...(shutter !== undefined && { shutter }) });
         if (lamps !== undefined) for (const name of one.lamps) one.room.switch(name, lamps.includes(name));
       }
       if (use !== undefined) one.use(use);
       if (put !== undefined) one.cars.put(put.car, put.spot);
-      if (arrive !== undefined) one.cars.arrive(...(typeof arrive === 'string' ? [arrive, 'wheels'] as const : [arrive.car, arrive.how] as const));
+      if (arrive !== undefined) one.day.comes(...(typeof arrive === 'string' ? [arrive, 'wheels'] as const : [arrive.car, arrive.how] as const));
       if (leave !== undefined) one.cars.leave(leave);
       if (straight !== undefined) one.game.dispatch(straight);
     },

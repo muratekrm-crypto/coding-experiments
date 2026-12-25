@@ -215,12 +215,48 @@ export const common: Stock = {
     { if: { when: ['sometimes', null] }, say: ["I couldn't tell you when.", "I don't know. I turn the radio up. #joke"] },
   ],
   'answer.since': ['About {days}.', 'It began {ago}, more or less.', "I don't know. A while. One gets used to it. #long", "Since before the last rain. It could have been before that. #long",
-    { if: { days: null }, say: ["I couldn't tell you the day.", "I don't know. I only noticed it now."] }],
+    { if: { days: null }, say: ["I couldn't tell you the day.", "I don't know. I only noticed it now."] },
+    { if: { what: 'you' }, say: ["Since I had it back from you.", "Since I was here. {ago}."] },
+    { if: { what: 'work' }, say: ["{days}. Somebody had just been at it.", "It began {ago}, right after somebody had it open."] },
+    { if: { what: 'road' }, say: ["It began {ago}, on the road. I remember where.", "{days}. It hasn't been the same since that day."] },
+    { if: { what: 'sudden' }, say: ["It began {ago}, from one moment to the next.", "{days}. It was fine, and then it wasn't."] },
+    { if: { what: 'slow', days: { min: 2 } }, say: ["{days}, and a little more every day."] },
+    { if: { what: 'slow' }, say: ["It's been coming on for a while. I heard it properly {ago}.", "It crept up on me. I first noticed it {ago}."] }],
+  // Asked what it does, and what has brought them back.
+  'answer.now': [
+    { if: { what: 'noise' }, say: ["Now? It goes like this. | {noise}", "{noise} | That's what it does."] },
+    { if: { what: 'start' }, say: ["It doesn't start as it should.", "I turn the key, and it won't."] },
+    { if: { what: 'steam' }, say: ["It boils.", "It gets hot, and then there's steam."] },
+    { if: { what: 'thirst' }, say: ["It keeps wanting water.", "I fill up the water, and it goes somewhere."] },
+    { if: { what: 'smell' }, say: ["It smells of {smell}.", "There's a smell of {smell}."] },
+    { if: { what: 'limp' }, say: ["It shakes, and it has no strength.", "The whole car trembles."] },
+    { if: { what: 'flat' }, say: ["It runs, and it's tired.", "It has no strength any more."] },
+    { if: { what: 'lamp' }, say: ["There's a red lamp.", "A lamp comes on, a red one."] },
+    { if: { what: 'died' }, say: ["It goes out on me.", "It stops, and then it stays stopped."] },
+  ],
+  'answer.about': [
+    { if: { about: 'patch' }, say: ["It's about {part.the}. That was only patched.", "You patched {part.the}, and you didn't tell me."] },
+    { if: { about: 'unchanged' }, say: ["It's about {part.the}. You said it was done.", "Nothing was done to {part.the}. That's why I'm here."] },
+    { if: { about: 'needless' }, say: ["It's about {part.the}. There was nothing wrong there.", "I paid you for {part.the}, and I needn't have."] },
+    { if: { about: 'used' }, say: ["It's about {part.the}. That wasn't what I paid for.", "You said {part.the} would be new."] },
+    { if: { about: 'danger' }, say: ["You saw that it was dangerous, and you let me drive.", "It's about {part.the}. Somebody could have been hurt."] },
+    { if: { about: 'broken' }, say: ["It's about {part.the}. That was whole before.", "Something got broken in here, and nobody told me."] },
+    { if: { about: 'loose' }, say: ["Something was left loose.", "Something came off that you had undone."] },
+    { if: { about: 'tool' }, say: ["You left something in my car.", "I've brought you back something of yours."] },
+    { if: { about: 'invented' }, say: ["You said something was coming, and nothing came.", "You told me there was more to come. There wasn't."] },
+    { if: { about: 'waved off' }, say: ["I asked you about that, and you said it was nothing.", "You told me not to worry about it."] },
+    { if: { about: 'worse' }, say: ["It does something it never did before you had it.", "It came home with something new."] },
+    { if: { about: 'still' }, say: ["What I came for is still there.", "It's the same as before I came to you."] },
+    { if: { about: ['died', 'failed'] }, say: ["What you did hasn't lasted.", "It held {days}, and then it didn't."] },
+    { if: { about: 'asked' }, say: ["You asked me to come.", "You said I should bring it back."] },
+    { if: { about: 'dear' }, say: ["It's about what I paid last time.", "I've been told that it was too much, last time."] },
+  ],
   'answer.who': [{ if: { who: 'you' }, say: ["You did. {ago}.", "But that was you."] }, "{who}. {ago}.", "{who} had a look at it. It cost me."],
   'answer.smell': ["Yes. {smell}.", "Now that you say it: {smell}."],
   'answer.did': ["I tried something with {part.the}.", "I had it open for a moment. Only to look.", "A little. It didn't help."],
   // They would know, so it rules something out.
   'answer.no': [
+    { if: { ask: 'what' }, say: ["It isn't doing anything just now.", "I've been listening all morning, and there was nothing."] },
     { if: { ask: 'when' }, say: ["It doesn't, I'd have noticed.", "It isn't doing anything, and I was listening the whole way.", "It hasn't done anything today."] },
     { if: { ask: 'who' }, say: ["Nobody drives it but me.", "It's only ever been with me.", "Nobody's touched it, as far as I know."] },
     { if: { ask: 'smell' }, say: ["No, I drive with the window down, I'd smell that.", "I haven't smelt anything.", "No, and I've got a good nose."] },
@@ -251,6 +287,15 @@ export const common: Stock = {
     "{part.the}? Are you sure?", "Hm. I'd have thought something else.", "I've been told something else.",
   ],
   'claim.old_part': ["And I'd like to have the old one.", "Keep the old {part} for me. I want to see it."],
+  // It is quiet, and you haven't shaken hands yet.
+  'deal.done_already': [
+    { if: { uses: false }, mood: 'quiet', say: ["You've done it already? You should have asked for the money first.", "It's done? But we haven't said a price. What do I owe you?"] },
+    { if: { uses: true, manner: 'sport' }, mood: 'sly', say: ["It's quiet already. So what are we shaking hands about?", "You've done it! Then let's talk about what it's worth now."] },
+    { if: { uses: true, manner: 'stone' }, say: ["It's done already. Then it costs less.", "You've done it. I'd have paid more before."] },
+    { if: { uses: true, manner: 'soft' }, mood: 'quiet', say: ["It's gone already. I don't like to say it, but that's a lot.", "You've already done it? Then I'd thought of a little less."] },
+    { if: { uses: true, manner: 'fair' }, say: ["It's gone already. You might have told me the price first.", "You've done it already. Then we both know it wasn't much."] },
+    { if: { uses: true, manner: 'hurried' }, say: ["Done already? Good. Then it can't cost that.", "It's gone, I can hear that. So make it less, I have to go."] },
+  ],
   'claim.relieved': [{ mood: 'warm', say: ["Nothing? Really nothing? Eyvallah.", "And I've been lying awake over that. #long", "Good. Then I'll take it home."] }],
   'claim.waits': [
     { if: { stays: true }, say: ["Fine. You've got the key.", "All right. I'll come by later."] },
@@ -277,10 +322,12 @@ export const common: Stock = {
     "{theirs}.", "{theirs}. That's a good price.", "{theirs}, and we stay friends.", "I'll give you {theirs}.", "{theirs}, then.",
   ],
   'shake.not_yet': ["No. Not at {yours}.", "Wait. We're not there yet.", "I haven't said yes."],
-  'shake.deal': [{ mood: 'warm', say: [
-    "Agreed.", "Done.", "All right. Then let's begin.",
-    "Good, can you start now?", "Fine, I'll be outside if you need me.", "All right, that's what I've got with me anyway.", "Good. And you'll be done today?",
-  ] }],
+  'shake.deal': [
+    { mood: 'warm', say: ["Agreed.", "Done.", "All right, that's what I've got with me anyway."] },
+    { if: { done: false }, mood: 'warm', say: [
+      "All right. Then let's begin.", "Good, can you start now?", "Fine, I'll be outside if you need me.", "Good. And you'll be done today?",
+    ] },
+  ],
   'shake.leaves': [{ mood: 'cross', say: ["No. Then not.", "I'll ask across the street."] }],
   'shake.middle': ["Let's find the middle, and that's {price}.", "You two. {price}. Done."],
 
@@ -359,10 +406,11 @@ export const common: Stock = {
   ],
 
   'comeback.patch_sold_as_new': [DENIED, { mood: 'cross', say: ["This was in there. {material}.", "Good as new, was it? {material}.", "I paid {price} for this. For {material}.", "I had a look under the bonnet. | You know what I found."] }],
-  'comeback.part_not_changed': [DENIED, { if: { action: 'replace' }, mood: 'cross', say: [
+  'comeback.part_not_changed': [DENIED, { mood: 'cross', say: [
     "That's still the old {part}.", "I paid for {part.a}. Where {part.is} {part.it}?", "Nothing's been changed in there.",
     "There's five years of dust on my new {part}.", "I'd put a mark on the old {part}. | The mark's still there.", "Tell me again about the new {part}.", "Somebody looked at the new {part}. They laughed.",
-  ] }, { if: { action: ['adjust', 'clean', 'mend'] }, mood: 'cross', say: [
+  ] }],
+  'comeback.not_done': [DENIED, { mood: 'cross', say: [
     "Nobody's touched {part.the}. It's as it was.", "I paid you for {part.the}, and you did nothing.", "I had {part.the} looked at. Nothing's been done there.",
   ] }, { if: { action: 'clean' }, mood: 'cross', say: ["You said you'd cleaned {part.it}. It's still black, all of it."] },
   { if: { action: 'adjust' }, mood: 'cross', say: ["You said you'd set {part.it}. Nobody has turned anything there."] }],

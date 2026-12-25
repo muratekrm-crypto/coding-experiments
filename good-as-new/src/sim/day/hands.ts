@@ -12,7 +12,7 @@ import { bolt, fork, grip, part, slotSpec } from '../car/run.ts';
 import type { CarRun } from '../car/run.ts';
 import type { BoltId, CarId, Fluid, SlotId, Who } from '../car/types.ts';
 import { STEP } from '../game.ts';
-import { badness } from '../job/truth.ts';
+import { badness, offBy } from '../job/truth.ts';
 import type { Here } from './types.ts';
 
 interface Hands {
@@ -130,7 +130,7 @@ function mend(hands: Hands, slot: SlotId, anew: boolean): boolean {
   }
   if (own.dirt > 0.35) clean(hands, slot);
   if (slot === arm) tighten(hands);
-  else if (adjust !== undefined && adjust.unit !== 'port' && Math.abs(own.adjust - adjust.right) > 0.12 * (adjust.high - adjust.low)) set(hands, slot, adjust.right);
+  else if (adjust !== undefined && offBy(run, slot) > 0) set(hands, slot, adjust.right);
   if (!own.fitted) hands.act({ type: 'part.on', slot });
   snug(hands, slot);
   return false;

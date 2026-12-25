@@ -7,7 +7,6 @@ import type { BufferGeometry } from 'three';
 import type { CarRun } from '../../src/sim/index.ts';
 import { plateParts } from '../../src/world/car/plate.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
-import { bare } from '../../src/world/scenes/shop/plates.ts';
 import { Views } from '../../src/world/scenes/shop/views.ts';
 import { arrive, bring, machine } from '../../tools/sim/lab.ts';
 import { frame, spec, table } from '../car-view/lab.ts';
@@ -20,7 +19,7 @@ const [body, bay, cabin, plates] = [await pack('keklik_body'), await pack('kekli
 /** A shop with one body for everybody. */
 function shop() {
   const { stage, scene, of } = table();
-  return { stage, scene, of, views: new Views(stage, spec, { body: of(bare(body, plates)), bay: of(bay), cabin: of(cabin) }, of(plates)) };
+  return { stage, scene, of, views: new Views(stage, spec, { body: of(body), bay: of(bay), cabin: of(cabin) }, of(plates)) };
 }
 
 function shows({ stage, scene, views }: ReturnType<typeof shop>, run: CarRun): Seen {

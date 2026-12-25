@@ -75,8 +75,7 @@ export class Day {
     switch (event.type) {
       case 'day.arrives':
         if (event.how === 'foot') return this.#greet(event.car);
-        if (event.how === 'here') return;
-        this.#coming.push({ car: event.car, how: event.how, left: COMES });
+        if (event.how !== 'here') this.comes(event.car, event.how, COMES);
         return;
       case 'day.gone': return this.#goes(event.car);
       case 'day.stays': if (!event.here) this.#goes(event.car); return;
@@ -85,6 +84,11 @@ export class Day {
         return this.#goes(car);
       }
     }
+  }
+
+  /** Turns in by the arch in so many seconds, or as soon as there is room and their car looks like theirs. */
+  comes(car: CarId, how: Comes, left = 0): void {
+    if (!this.#coming.some((one) => one.car === car)) this.#coming.push({ car, how, left });
   }
 
   #goes(car: CarId): void {
@@ -128,7 +132,9 @@ export class Day {
     this.#leaving = this.#leaving.filter(({ left }) => left > 0);
     for (const one of this.#coming) one.left -= dt;
     const [next] = this.#coming;
-    if (next !== undefined && next.left <= 0 && cars.open && cars.ready(next.car)) {
+    // From the first news on: until they turn into the street, their car has time to become theirs.
+    const ready = next !== undefined && cars.ready(next.car);
+    if (ready && next.left <= 0 && cars.open) {
       this.#coming.shift();
       cars.arrive(next.car, next.how);
     }

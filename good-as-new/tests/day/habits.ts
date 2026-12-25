@@ -1,4 +1,4 @@
-/** Four ways to run this shop. */
+/** Five ways to run this shop. */
 import type { Habit } from './play.ts';
 
 /** What Sabri wants. Whoever has it together would like to be left in peace. */
@@ -18,6 +18,8 @@ export const HABITS = {
   careless: { ...honest, opening: 1.3, slips: 0.25 },
   /** Hasn't bought a new hose in years, and says so. */
   patching: { ...honest, work: 'patch', slips: 0 },
+  /** Honest, and does the work before naming a price. Once is enough to learn it, but this one never does. */
+  first: { ...honest, first: true },
 } satisfies Record<string, Habit>;
 
 export type HabitName = keyof typeof HABITS;
