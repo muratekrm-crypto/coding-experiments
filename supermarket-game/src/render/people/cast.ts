@@ -124,7 +124,14 @@ export interface Figure {
 /** What is not in the way of something that hangs on an arm: that arm, and the other one. */
 const ARM = /^(clavicle|upperarm|lowerarm|elbow|hand|fingers_\d+|thumb)_/;
 
+/** Joints of the head and the neck, face included: ears, beards and hats hang on them, and so do collars, more or less. */
+const HEAD = /^(neck|head|jaw|lid|brow)/;
+/** What hangs on them with at least this share of its weight goes with the head. */
+const WITH_HEAD = 0.2;
+
 export interface Cast extends Omit<PeopleMeta, 'meshes'> {
+  /** The shapes that nobody sees of themselves: their own head, and what is worn on it and round the neck. */
+  onHead: ReadonlySet<string>;
   /** Turns against the parent, four whole numbers each. */
   turns: Int16Array;
   hips: Float32Array;
@@ -147,7 +154,24 @@ export function createCast({ blocks, meta }: Pack<PeopleMeta>): Cast {
     const spans = Array.from({ length: worn.length / 2 }, (_, k) => [worn[k * 2], worn[k * 2 + 1]] as [number, number]);
     return [id, { ...readFigure(meta.rig, bodies, person), coat: readCoat(mesh, spans, (joint) => isBody[joint] === true) }];
   }));
-  return { ...meta, turns, hips, roots, figures };
+  return { ...meta, onHead: readHeads(mesh, meta), turns, hips, roots, figures };
+}
+
+function readHeads({ joints, weights }: { joints: Uint8Array; weights: Uint8Array }, { meshes, rig, people }: PeopleMeta): Set<string> {
+  // Behind the joints of the rig come those of the two eyes, and one for what is tucked under the arm.
+  const isHead = [...rig.joints.map((name) => HEAD.test(name)), true, true];
+  const found = new Set<string>();
+  for (const shape of new Set(Object.values(people).flatMap(({ parts }) => parts.map((part) => part.shape)))) {
+    const [first = 0, count = 0] = meshes[shape]?.lods.at(-1)?.v ?? [];
+    let [on, all] = [0, 0];
+    for (let at = first * 4; at < (first + count) * 4; at++) {
+      const weight = weights[at] as number;
+      all += weight;
+      if (isHead[joints[at] as number]) on += weight;
+    }
+    if (on > all * WITH_HEAD) found.add(shape);
+  }
+  return found;
 }
 
 /** In the file every turn is the difference from the frame before. */

@@ -30,6 +30,8 @@ export function createGlassesSlips(): Module {
   let shown = '';
   let pointed: string | null = null;
   let rested = 0;
+  /** Nothing stands in it: the slip lies in the middle of the bare board, and not beside it, over the goods of a neighbour. */
+  let isBare = false;
   /** For which slot and tick the slip was last worked out: in between nothing can have changed. */
   let written = '';
   const element = typeof document === 'undefined' ? null : document.createElement('div');
@@ -50,6 +52,7 @@ export function createGlassesSlips(): Module {
     if (now === written && shown !== '') return;
     written = now;
     const slip = slipOn(ctx.sim, slot);
+    isBare = slip === null;
     const next = slip ? JSON.stringify(slip) : `free ${slot}`;
     if (next !== shown) {
       shown = next;
@@ -57,7 +60,7 @@ export function createGlassesSlips(): Module {
       render(<div key={slot} class="seen">{slip ? <SeenSlip slip={slip} /> : <FreeSlip />}</div>, element);
     }
     const heading = headingOfTurn(place.front.rot);
-    const aside = place.w / 2 + BESIDE;
+    const aside = isBare ? 0 : place.w / 2 + BESIDE;
     [pin.at.x, pin.at.y, pin.at.z] = [place.front.x + Math.cos(heading) * aside, place.front.y + 0.14, place.front.z - Math.sin(heading) * aside];
     pin.hidden = false;
   }
@@ -106,6 +109,7 @@ export function createGlassesSlips(): Module {
       pointed = slot;
       // Once one is there, the next slot answers at once.
       if (shown !== '' || rested >= RESTS) showSlot(ctx, slot);
+      if (pin) pin.shift.x = isBare ? -pin.box.w / 2 : 0;
     },
   };
 }

@@ -6,7 +6,7 @@ import { floorAt } from '../../src/render/people/module';
 import { counterAt, thingAt } from '../../src/render/people/things';
 import { createShapes } from '../../src/render/solids/shapes';
 import { startPreset } from '../../src/test/presets';
-import { kit, pack } from './troupe.mjs';
+import { cast, kit, pack } from './troupe.mjs';
 
 const LOOKS = ['fenwick', 'halloran', 'a stranger', 'another one'];
 
@@ -26,7 +26,16 @@ function stage() {
   };
   const shapes = createShapes(['position', 'normal', 'uv', 'mat', 'joints', 'weights']);
   shapes.add(pack);
-  return { there, view, crowd: createCrowd(view, kit, shapes, floorAt) };
+  /** By the first index: what belongs to which shape. */
+  const names = new Map(shapes.names.flatMap((name) => shapes.get(name).lods.map(({ solid }) => [solid.first * 4, name])));
+  /** The shapes that are drawn from here: in the picture, or for the shadows in the street. */
+  const listed = (pass) => {
+    for (const hook of view.passes) hook(eye, pass, 1);
+    const [scene, list] = pass === 'eye' ? [view.world, 'people solid'] : [view.casters, 'people shadow'];
+    const { _multiDrawStarts: starts, _multiDrawCount: count } = scene.children.find(({ name }) => name === list);
+    return Array.from({ length: count }, (_, k) => names.get(starts[k])).toSorted();
+  };
+  return { there, view, listed, crowd: createCrowd(view, kit, shapes, floorAt) };
 }
 
 function walkers() {
@@ -63,6 +72,56 @@ describe('the place where somebody is drawn', () => {
       // 0.15 s at the pace of a quick walk.
       isNear(0.27);
     }
+  });
+});
+
+describe('somebody whose eyes one has', () => {
+  it.each(Object.keys(cast.people))('%s: all of the head is on the list, with what is worn on it and round the neck, and nothing else', (who) => {
+    for (const { part, shape } of cast.people[who].parts) {
+      const isOnHead = /^(head|mouth|hair|hair_bare|beard|hat|spectacles|bows|pencil|spoon|scarf|bowtie|cloth_over)$/.test(part);
+      const isBelow = /^(hands|legs|trousers|skirt|shoe|boot|coat|cape|jacket|cardigan|dress|apron|handbag|shoulderbag|satchel|kitbag|briefcase|umbrella|stick|newspaper|toolbelt)$/.test(part);
+      if (isOnHead || isBelow) expect(cast.onHead.has(shape), `${part} (${shape})`).toBe(isOnHead);
+    }
+  });
+
+  it('has no head in the picture, but still throws the shadow of one, and gets it back', () => {
+    const { sim, ids: [one, other] } = walkers();
+    const { crowd, listed, view: { eye } } = stage();
+    eye.position.set(-5.4, 1.6, 8);
+    eye.updateMatrixWorld();
+    const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null, counterAt: () => null };
+    crowd.tick(sim.state.tick, Object.values(sim.state.bodies), sim.state.walking.walks, around);
+    crowd.frame(sim.state.tick, 0.5);
+    const heads = (names) => names.filter((name) => cast.onHead.has(name));
+    const passes = () => ['eye', 'outside'].map(listed);
+    const usual = passes();
+    const both = heads(usual[0]);
+    expect(both.length).toBeGreaterThan(8);
+    expect(heads(usual[1])).toHaveLength(both.length);
+    crowd.lend(one);
+    const [seen, shadows] = passes();
+    const { who } = crowd.actors.get(other);
+    expect(heads(seen).filter((name) => !cast.people[who].parts.some(({ shape }) => shape === name))).toEqual([]);
+    expect(heads(seen).length).toBeGreaterThan(3);
+    expect(usual[0].length - seen.length).toBe(both.length - heads(seen).length);
+    expect(shadows).toEqual(usual[1]);
+    crowd.lend(other);
+    expect(heads(listed('eye')).length).toBe(both.length - heads(seen).length);
+    crowd.lend(null);
+    expect(passes()).toEqual(usual);
+  });
+
+  it('is without it from the first picture on when they come into it only now', () => {
+    const { sim, ids: [one] } = walkers();
+    const { crowd, listed, view: { eye } } = stage();
+    eye.position.set(-5.4, 1.6, 8);
+    eye.updateMatrixWorld();
+    crowd.lend(one);
+    crowd.tick(sim.state.tick, [sim.state.bodies[one]], sim.state.walking.walks, { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null, counterAt: () => null });
+    crowd.frame(sim.state.tick, 0.5);
+    const seen = listed('eye');
+    expect(seen.length).toBeGreaterThan(2);
+    expect(seen.filter((name) => cast.onHead.has(name))).toEqual([]);
   });
 });
 

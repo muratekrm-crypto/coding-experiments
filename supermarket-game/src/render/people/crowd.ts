@@ -34,6 +34,8 @@ interface Shown {
   actor: Actor;
   row: number;
   parts: number[];
+  /** Those of the parts that belong to the head. */
+  head: number[];
   face: { id: number; skin: number; mouth: number };
   shades: Foot[];
   highlight: number;
@@ -49,6 +51,7 @@ export interface Crowd {
   frame(tick: number, alpha: number): void;
   highlight(id: number, isOn: boolean): void;
   show(id: number, isShown: boolean): void;
+  lend(id: number | null): void;
   voice(id: number, voice: Voice | null): void;
   brows(id: number, how: Brows): void;
   socket(id: number, name: string, target: Matrix4): boolean;
@@ -69,6 +72,8 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
   const free: number[] = [];
   let rows = 0;
   let pictures = 0;
+  /** Whose eyes one looks through. */
+  let lent: number | null = null;
   const looks = createLooks(cast.people);
   const mouths = new Map(cast.mouths.map((name, field) => [name, field]));
   const frustum = new Frustum();
@@ -101,7 +106,7 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     const isItself = who === body.look.split('#')[0] || who === body.person;
     const actor = new Actor(kit, floorAt, who, body, isItself ? 1 : Math.min(SIZES[1], Math.max(SIZES[0], body.height / person.height)));
     const row = takeRow();
-    const parts: number[] = [];
+    const [parts, head]: [number[], number[]] = [[], []];
     const face = { id: -1, skin: NO_INK, mouth: -1 };
     const worn = dress(person, look.choice);
     for (const [k, { part, shape }] of person.parts.entries()) {
@@ -114,8 +119,10 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       batch.setLook(id, 0, 0, 1, row);
       if (part === 'mouth') Object.assign(face, { id, skin: first });
       parts.push(id);
+      if (cast.onHead.has(shape)) head.push(id);
+      batch.setSeen(id, body.id !== lent || !cast.onHead.has(shape));
     }
-    const one: Shown = { actor, row, parts, face, shades: [feet.add(), feet.add()], highlight: 0, isHidden: false, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
+    const one: Shown = { actor, row, parts, head, face, shades: [feet.add(), feet.add()], highlight: 0, isHidden: false, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
     actor.reset(tick, body);
     shown.set(body.id, one);
     actors.set(body.id, actor);
@@ -201,6 +208,12 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       one.isHidden = !isShown;
       for (const part of one.parts) batch.show(part, isShown);
       draw(one);
+    },
+    lend(id) {
+      if (id === lent) return;
+      for (const part of shown.get(lent ?? -1)?.head ?? []) batch.setSeen(part, true);
+      lent = id;
+      for (const part of shown.get(lent ?? -1)?.head ?? []) batch.setSeen(part, false);
     },
     voice(id, voice) {
       const actor = actors.get(id);

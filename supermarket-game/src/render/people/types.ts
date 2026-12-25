@@ -17,6 +17,8 @@ export interface People {
   highlight(id: number, isOn: boolean): void;
   /** Not in the picture for a while, with everything they carry: they stand in the way of borrowed eyes. */
   show(id: number, isShown: boolean): void;
+  /** One looks out of the eyes of somebody: their own head, and what is worn on it, is not in the picture. null: all have their heads again. */
+  lend(id: number | null): void;
   /** Whose mouth moves with this voice: a function that says how loud it is, 0 to 1. null when it is silent again. */
   voice(id: number, level: Voice | null): void;
   /** The brows go up, or are drawn together, on top of what the mood does, until they are told null. For whoever knows what is being said. */

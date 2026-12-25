@@ -20,6 +20,8 @@ export interface Batch {
   /** `layer` is the row of a person in the texture of joints. */
   setLook(id: number, highlight: number, glow: number, openness: number, layer: number): void;
   show(id: number, isShown: boolean): void;
+  /** Still there for the sun, but not for the eye: a head that one looks out of. */
+  setSeen(id: number, isSeen: boolean): void;
   /** Small things need not stop the sun. */
   setShadow(id: number, stopsSun: boolean): void;
   /** Things that exist. */
@@ -46,6 +48,7 @@ export interface BatchOptions {
 
 const SHOWN = 1;
 const SHADOW = 2;
+const UNSEEN = 4;
 /** Beyond this many times its radius a thing is drawn in its light version, but never nearer than NEVER_NEARER metres. */
 const FAR = 8;
 const NEVER_NEARER = 2.2;
@@ -114,7 +117,7 @@ export function createBatch({ name, shapes, materials, world, casters, passes, m
     marking.begin();
     seen.length = 0;
     for (const id of order) {
-      if (((flags[id] as number) & SHOWN) === 0 || (pass === 'mirror' && !mirrored) || !isInView(id)) continue;
+      if (((flags[id] as number) & (SHOWN | UNSEEN)) !== SHOWN || (pass === 'mirror' && !mirrored) || !isInView(id)) continue;
       const { lods, hasGlass } = shapeOf[id] as Shape;
       if (pass === 'eye') version[id] = chooseVersion(id, lods.length - 1, detail);
       solid.push(id, (lods[pass === 'eye' ? (version[id] as number) : lods.length - 1] as Lod).solid);
@@ -145,7 +148,7 @@ export function createBatch({ name, shapes, materials, world, casters, passes, m
     const { shadow } = lists;
     shadow.begin();
     for (const id of order) {
-      if (flags[id] !== (SHOWN | SHADOW) || !isInView(id)) continue;
+      if (((flags[id] as number) & (SHOWN | SHADOW)) !== (SHOWN | SHADOW) || !isInView(id)) continue;
       const [z, radius] = [spheres[id * 4 + 2] as number, spheres[id * 4 + 3] as number];
       if (pass === 'inside' ? z - radius > SPLIT : z + radius < SPLIT) continue;
       shadow.push(id, ((shapeOf[id] as Shape).lods.at(-1) as Lod).solid);
@@ -208,6 +211,9 @@ export function createBatch({ name, shapes, materials, world, casters, passes, m
     },
     show(id, isShown) {
       flags[id] = isShown ? (flags[id] as number) | SHOWN : (flags[id] as number) & ~SHOWN;
+    },
+    setSeen(id, isSeen) {
+      flags[id] = isSeen ? (flags[id] as number) & ~UNSEEN : (flags[id] as number) | UNSEEN;
     },
     setShadow(id, stopsSun) {
       flags[id] = stopsSun ? (flags[id] as number) | SHADOW : (flags[id] as number) & ~SHADOW;

@@ -147,9 +147,10 @@ function createOverlay(): Module {
     return from;
   }
 
-  /** Whoever stands cheek by cheek with the one whose eyes one has steps out of the picture. */
+  /** Whoever stands cheek by cheek with the one whose eyes one has steps out of the picture, and so does the head these eyes are in. */
   function clearView({ view, sim: { state }, glasses: { borrowed, inside } }: Ctx): void {
     const own = borrowed === null || inside < 0.5 ? undefined : state.bodies[borrowed];
+    view.people?.lend(own?.id ?? null);
     if (!own && aside.size === 0) return;
     for (const { id, x, z } of Object.values(state.bodies)) {
       const isNear = own !== undefined && id !== own.id && Math.hypot(x - own.x, z - own.z) < CROWDS[aside.has(id) ? 1 : 0];

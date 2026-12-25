@@ -125,6 +125,7 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
         place: (id) => made.actors.get(id)?.drawn ?? null,
         highlight: made.highlight,
         show: made.show,
+        lend: made.lend,
         voice: made.voice,
         brows: made.brows,
         lookAt(id, at) {

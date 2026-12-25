@@ -8,10 +8,11 @@
   opacity: 0;
 }
 
-.layer-aim {
+:is(.layer-aim, .layer-till) {
   transition: opacity var(--t-flip);
 }
-.ui[data-borrowed] :is(.layer-aim, .layer-said) {
+/* The list in somebody else's pocket lies where the slip of the till was. */
+.ui[data-borrowed] :is(.layer-aim, .layer-said, .layer-till) {
   opacity: 0;
 }
 

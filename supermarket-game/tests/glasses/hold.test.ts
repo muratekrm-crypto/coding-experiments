@@ -1,4 +1,5 @@
 /** The opera glasses in the hands of a player: up and down, near and far, and with somebody else's eyes. */
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createGlasses } from '../../src/game/glasses/module';
 import { seenOfCards } from '../game/cardboard';
@@ -231,6 +232,40 @@ describe('borrowed eyes', () => {
     expect(lab.player.pose.x).toBeCloseTo(x, 1);
     expect(lab.player.pose.z).toBeCloseTo(z, 1);
     expect(lab.player.pose.heading).toBeCloseTo(heading, 5);
+  });
+
+  it('go round the head when it turns, and never through it', async () => {
+    const lab = await start();
+    const id = visitor(lab);
+    // Somebody who looks over the shoulder and down into the basket within a quarter of a second.
+    const axis = new Vector3(4, 1.6, -4);
+    const place = new Matrix4();
+    const [turn, nose, size] = [new Quaternion(), new Vector3(), new Vector3(1, 1, 1)];
+    let [heading, pitch] = [0, 0];
+    const socket = (_: number, name: string, target: Matrix4) => {
+      if (name !== 'glasses') return false;
+      turn.setFromEuler(new Euler(-pitch, heading, 0, 'YXZ'));
+      target.copy(place.compose(nose.set(0, 0, 0.12).applyQuaternion(turn).add(axis), turn, size));
+      return true;
+    };
+    Object.assign(lab.app.ctx, { view: { people: { socket, place: () => null }, doors: new Map() } });
+    lab.tap('KeyV');
+    lab.run(0.3);
+    expect(glassesOf(lab).borrow(id)).toBe(true);
+    lab.run(0.6);
+    const sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: 58, aspect: 16 / 9 };
+    let [nearest, farthest] = [9, 0];
+    for (let i = 0; i < 60; i++) {
+      const t = Math.min(1, i / 15);
+      [heading, pitch] = [2.4 * t, -1.1 * t];
+      lab.frame();
+      lab.player.lens?.see(sight);
+      const metres = axis.distanceTo(nose.set(sight.x, sight.y, sight.z));
+      [nearest, farthest] = [Math.min(nearest, metres), Math.max(farthest, metres)];
+    }
+    expect(nearest).toBeGreaterThan(0.15);
+    expect(farthest).toBeLessThan(0.2);
+    expect([sight.heading, sight.pitch]).toEqual([expect.closeTo(2.4, 1), expect.closeTo(-1.1, 1)]);
   });
 
   it('lowering the glasses gives them back, and so does whoever goes home', async () => {

@@ -37,7 +37,8 @@ const ZOOMS = 14;
 const FOLLOWS = { place: 16, turn: 9 };
 /** Degrees from top to bottom at 16:9: nearly all that somebody has in the corners of their eyes. */
 const FIELD = 74;
-/** Metres before the bridge of the nose, so that no brim and no fringe hangs into the picture. */
+/** Metres from the axis of the head to the bridge of the nose, and from there to the borrowed eyes: no collar comes that far. */
+const NOSE = 0.12;
 const BEFORE = 0.05;
 
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -53,8 +54,10 @@ export function createGlasses(): Module {
   let inside = 0;
   let ctx: Ctx;
   const latch = createLatch(() => true, () => ctx.settings.get('toggleHolds'));
-  /** Where the borrowed eyes are, a little calmer than the head. */
+  /** Where the borrowed eyes are, a little calmer than the head, and the axis of that head. */
   const eyes: Sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: FIELD, aspect: 1 };
+  const axis = { x: 0, y: 0, z: 0 };
+  const way = { x: 0, y: 0, z: 0 };
   let isNew = true;
 
   const glasses: Glasses = {
@@ -161,15 +164,24 @@ export function createGlasses(): Module {
       heading = Math.atan2(dx, dz);
       pitch = Math.asin(Math.min(1, Math.max(-1, dy / Math.max(1e-6, Math.hypot(dx, dy, dz)))));
     }
-    x += Math.sin(heading) * BEFORE;
-    z += Math.cos(heading) * BEFORE;
     const [near, turned] = isNew ? [1, 1] : [1 - Math.exp(-FOLLOWS.place * dt), 1 - Math.exp(-FOLLOWS.turn * dt)];
     isNew = false;
-    eyes.x += (x - eyes.x) * near;
-    eyes.y += (y - eyes.y) * near;
-    eyes.z += (z - eyes.z) * near;
+    ahead(heading, pitch, NOSE);
+    axis.x += (x - way.x - axis.x) * near;
+    axis.y += (y - way.y - axis.y) * near;
+    axis.z += (z - way.z - axis.z) * near;
     eyes.pitch += (pitch - eyes.pitch) * turned;
     eyes.heading += turnBetween(eyes.heading, heading) * turned;
+    // Before the head as far as it has turned for the borrowed eyes: they go round it, and never through it.
+    ahead(eyes.heading, eyes.pitch, NOSE + BEFORE);
+    [eyes.x, eyes.y, eyes.z] = [axis.x + way.x, axis.y + way.y, axis.z + way.z];
+  }
+
+  /** So many metres in this direction, in `way`. */
+  function ahead(heading: number, pitch: number, metres: number): void {
+    way.x = Math.sin(heading) * Math.cos(pitch) * metres;
+    way.y = Math.sin(pitch) * metres;
+    way.z = Math.cos(heading) * Math.cos(pitch) * metres;
   }
 
   return {

@@ -10,7 +10,13 @@ import { startLab, type Lab } from '../game/lab';
 const world = new Scene();
 const passes = new Set<(camera: unknown, pass: string) => void>();
 const unseen = new Set<number>();
-const people = { place: () => null, highlight: () => undefined, socket: () => false, show: (id: number, isShown: boolean) => void (isShown ? unseen.delete(id) : unseen.add(id)) };
+/** Whose head is out of the picture. */
+let lent: number | null = null;
+const people = {
+  place: () => null, highlight: () => undefined, socket: () => false,
+  show: (id: number, isShown: boolean) => void (isShown ? unseen.delete(id) : unseen.add(id)),
+  lend: (id: number | null) => void (lent = id),
+};
 /** As much of the picture as the overlay writes into. */
 const view: Module = {
   id: 'view',
@@ -72,7 +78,7 @@ describe('a full shop', () => {
     expect(kinds.filter((kind) => kind === 0).length).toBeGreaterThanOrEqual(looking * 0.8);
   });
 
-  it('takes whoever stands too near out of the view of borrowed eyes, and puts them back', () => {
+  it('takes the head of borrowed eyes and whoever stands too near out of their view, and puts them back', () => {
     const { ctx } = lab.app;
     const { bodies } = lab.state;
     const inside = Object.values(bodies).filter(({ role }) => role === 'shopper');
@@ -84,11 +90,11 @@ describe('a full shop', () => {
       for (const module of [createdGlasses, overlay]) module.frame?.(ctx, 1 / 30, 0.5);
     };
     for (let i = 0; i < 30; i++) frame();
-    expect(unseen.has(lender?.id ?? 0)).toBe(false);
+    expect([unseen.has(lender?.id ?? 0), lent]).toEqual([false, lender?.id]);
     for (const { id } of near(lender?.id ?? 0)) expect(unseen.has(id), `${id}`).toBe(true);
     expect(unseen.size).toBeLessThan(inside.length);
     ctx.glasses.giveBack();
     for (let i = 0; i < 30; i++) frame();
-    expect(unseen.size).toBe(0);
+    expect([unseen.size, lent]).toEqual([0, null]);
   });
 });
