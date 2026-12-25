@@ -7,7 +7,7 @@ The director (`docs/story.md`) says in words who does what, where, and what is s
 `act('fiddles watch', 10, '{who} winds his watch …')`: *like* `fiddles`, *how* `watch`.
 
 1. **Whoever is at something finishes it**, or as much of it as one can't leave in the air. Then they put down what they don't need any more and take what they do.
-2. **They go there.** Places are in `content/story/places.ts`; what a seat, a shelf or a wing at such a place is called stands in `cast/reach.ts`. `you` is an arm's length from you, on the side they come from, where they hide nobody else from you.
+2. **They go there.** Places are in `content/story/places.ts`; what a seat, a shelf or a wing at such a place is called stands in `cast/reach.ts`. `you` is an arm's length from you, on the side they come from, where they hide nobody else from you; whoever is there already stays, unless another place is half a metre better (`withYou` in `cast/spots.ts`).
 3. **They do it**, with its thing in hand. `cast/movement.ts` turns the words into a movement of `src/world/people/clips` (its README says how to write one). What one does *before* one goes (startled, caught, stepping back) comes before the way.
 4. **Eyes**: what the act `looks` at, now and then whoever speaks or walks about, and their own things (`cast/eyes.ts`). Nobody looks at what is broken unless the scene says so in as many words.
 5. **What they say** waits until they are there, unless it is `loud`. What is said behind a hand waits for the hand, and afterwards they step back from your face. Every sentence is on paper, clear of all faces.

@@ -66,6 +66,10 @@ function beside(wants: Wants, at: Vector3, room: Room, back: number | null): Vec
 
 /** Of so many places beside you the way there is worked out. */
 const TRIED = 5;
+/** Degrees from one of them to the next, and metres between two that have the same way for all but the last steps. */
+const [FAN, SAME_WAY] = [24, 0.9] as const;
+/** Metres that another place has to be better for somebody who is with you already. */
+const SETTLED = 0.5;
 /** Metres that somebody would rather walk than speak to the back of your head. */
 const BEHIND = 1.6;
 
@@ -115,34 +119,42 @@ function near(points: readonly Vector3[], at: Vector3): number {
 /**
  * An arm's length from you, where you can see him without turning round, and on the side he comes from.
  * But nobody walks round the whole pit for that when he sits a step behind you: he comes up behind you, then.
+ * And whoever is with you already doesn't set out again for a hand's width.
  */
 function withYou(wants: Wants, room: Room): Vector3 {
   const { who, me, from } = wants;
   const { you } = room;
   const yours = yawOf(room.ahead);
   const others = room.ways.others(me).map((p) => p.clone().sub(you).setY(0)).filter((p) => p.length() > 0.5 && p.length() < SIGHT && Math.abs(between(yours, yawOf(p))) < 60).map(yawOf);
-  const hides = (i: number): boolean => others.some((yaw) => Math.abs(between(yaw, yours + i * 24)) < HIDES);
-  const found: { at: Vector3; cost: number }[] = [];
-  const shuts = shutter(wants, room);
+  const hides = (yaw: number): boolean => others.some((other) => Math.abs(between(other, yaw)) < HIDES);
+  let found: { at: Vector3; cost: number }[] = [];
+  /** `round`: degrees from where you look. Not in front of your nose, and not behind your ear. */
+  const finds = (at: Vector3, round: number, far: number): void => {
+    if (!room.ways.fits(at.x, at.z) || !room.ways.free(me, at)) return;
+    const turn = Math.abs(round) / FAN;
+    found.push({ at, cost: Math.abs(turn - 2) * 0.22 + (far > WITH_YOU + 0.15 ? 0.4 : 0) + (turn > 5 ? BEHIND : 0) + (hides(yours + round) ? MINDS : 0) + (room.crossed(who, at) ? CROSSED : 0) });
+  };
+  const far = flat(from, you);
+  if (far >= NOSE && far < WITH_YOU + 0.45) finds(from.clone().setY(0), between(yours, yawOf(from.clone().sub(you).setY(0))), far);
+  const [here] = found;
   for (let i = -7; i <= 7; i++) {
-    for (const far of [WITH_YOU, WITH_YOU + 0.3]) {
-      const at = you.clone().setY(0).add(ahead(yours + i * 24, far));
-      if (!room.ways.fits(at.x, at.z) || !room.ways.free(me, at)) continue;
-      // Not in front of your nose, and not behind your ear.
-      found.push({ at, cost: Math.abs(Math.abs(i) - 2) * 0.22 + (far > WITH_YOU ? 0.4 : 0) + (Math.abs(i) > 5 ? BEHIND : 0) + (hides(i) ? MINDS : 0) + (room.crossed(who, at) ? CROSSED : 0) });
-    }
+    for (const far of [WITH_YOU, WITH_YOU + 0.3]) finds(you.clone().setY(0).add(ahead(yours + i * FAN, far)), i * FAN, far);
   }
-  found.sort((a, b) => a.cost + flat(a.at, from) - b.cost - flat(b.at, from));
-  let [best, least] = [you.clone().setY(0).add(ahead(yours, WITH_YOU)), Infinity];
-  const tried: Vector3[] = [];
-  for (const { at, cost: own } of found) {
-    if (own + flat(at, from) >= least || tried.length === TRIED) break;
-    // Its neighbour is reached the same way.
-    if (tried.some((one) => flat(one, at) < 0.5)) continue;
-    const cost = own + (shuts(at) ? SHUTS : 0);
-    if (cost + flat(at, from) >= least) continue;
-    tried.push(at);
-    const all = cost + long(from, room.ways.way(me, from, at, true), at);
+  const shuts = shutter(wants, room);
+  let [best, least] = here === undefined ? [you.clone().setY(0).add(ahead(yours, WITH_YOU)), Infinity] : [here.at, here.cost - SETTLED];
+  const tried: { at: Vector3; way: number }[] = [];
+  // As the crow flies it is only a step to the other side of you. What has been tried near a place knows how far it is on foot.
+  const hopes = ({ at, cost }: { at: Vector3; cost: number }): number =>
+    cost + tried.reduce((long, one) => (flat(one.at, at) < SAME_WAY ? Math.max(long, one.way - flat(one.at, at)) : long), flat(at, from));
+  while (tried.length < TRIED && found.length > 0) {
+    found.sort((a, b) => hopes(a) - hopes(b));
+    const { at, cost } = found[0]!;
+    if (hopes(found[0]!) >= least) break;
+    // Its neighbours are reached the same way.
+    found = found.filter((one) => flat(one.at, at) >= 0.5);
+    const way = long(from, room.ways.way(me, from, at, true), at);
+    tried.push({ at, way });
+    const all = cost + way + (cost + way < least && shuts(at) ? SHUTS : 0);
     if (all < least) [best, least] = [at, all];
   }
   return best;

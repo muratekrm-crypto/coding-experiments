@@ -45,8 +45,10 @@ for (const bonnet of [0, 1]) {
       for (const spot of OWNERS) {
         const [x, , z] = SPOTS[spot].at;
         for (const head of HEADS) {
-          const { at } = standAt('you', { who: 'fikret', me: {}, from: new Vector3(x, 0, z), to: eye, stays: null, sits: false }, bare);
+          const comes = (from: Vector3) => standAt('you', { who: 'fikret', me: {}, from, to: eye, stays: null, sits: false }, bare).at;
+          const at = comes(new Vector3(x, 0, z));
           for (const down of [0, 0.5]) assert.ok(!pointing.hides(eye, at.clone().setY(head - down)), `from ${spot} he comes to ${at.x.toFixed(2)}, ${at.z.toFixed(2)}, and is still behind it, ${down} m below the chin`);
+          assert.ok(comes(at).distanceTo(at) < 0.01, `from ${spot} he comes to ${at.x.toFixed(2)}, ${at.z.toFixed(2)}, and doesn't stay there`);
         }
       }
     });
