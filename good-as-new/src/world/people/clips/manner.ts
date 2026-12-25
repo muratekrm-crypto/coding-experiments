@@ -33,6 +33,10 @@ export const MANNERS = {
   hayri: { tempo: 1.1, size: 0.72, past: 0.35, wind: 0.8, loose: 0.6, hands: 0.45, nods: 1, show: 0.75, stare: 1.3, hand: 'r' },
   /** Every movement is an offer. It winds up, goes too far, and enjoys being there. */
   fikret: { tempo: 0.95, size: 1.3, past: 1.7, wind: 1.6, loose: 1.6, hands: 1.2, nods: 0.8, show: 1, stare: 0.8, hand: 'l' },
+  /** Everything at once and a size too big, as for people behind glass. Then once more, slower, in case you hadn't seen it. */
+  bride: { tempo: 0.82, size: 1.22, past: 1.5, wind: 1.1, loose: 1.3, hands: 1.1, nods: 1.2, show: 1, stare: 0.8, hand: 'r' },
+  /** He begins every movement, and halfway through it he remembers what day it is. */
+  bride_father: { tempo: 1.25, size: 0.85, past: 0.8, wind: 0.8, loose: 1.5, hands: 0.4, nods: 1.2, show: 0.4, stare: 1.7, hand: 'r' },
   zeyno: { tempo: 0.78, size: 1.15, past: 1.8, wind: 1, loose: 1.4, hands: 0.9, nods: 1, show: 1, stare: 0.9, hand: 'r' },
 } as const satisfies Readonly<Record<string, Manner>>;
 
