@@ -14,20 +14,26 @@
 | slap the roof twice | the engine is started, both of you listen, then there are six things to say (`ui.say`) |
 | go to the tin | what is in it (`ui.tin`) |
 | pull the chain right down, with nobody expected any more | the evening, and the calendar: one leaf by hand, the others go by themselves |
+| click on the notebook on the wing | what Hayri Bey has written down (`ui.theirs`). He looks the other way |
 | nothing | after two minutes the clock goes on without you, so an evening always comes (`hours.ts`) |
 
 ## What holds everywhere
 
 - **One paper at a time**, and none opens by itself unless somebody holds it out to you: a hand, a wish for the old part.
-- **You see who you talk to.** One straightens up and looks at them (`glance.ts`); if the car hides them down to the chin they come over first; the paper lies on the other side.
-- **Nobody answers a number that hasn't been said yet.** A paper that somebody holds out waits until they have got round to it, twelve seconds at most.
+- **You see who you talk to.** One straightens up and looks at them (`glance.ts`); if the car hides them down to the chin, or down to the belt while they haggle, they come over first; the paper lies on the other side. Until there is money in your hand they look at you.
+- **Nobody answers a number that hasn't been said yet.** A paper that somebody holds out waits until they have got round to it.
 - **What was said is said, what was only held is held again.** `keep` writes down which paper lies there and what was pointed at, ticked and priced on it. `stand` lays it there again.
 
 ## The files
 
 | | |
 |---|---|
-| `visiting.ts` | which paper lies there, and what an answer to it does |
+| `visiting.ts` | what a click means, and which paper it lays |
+| `table.ts` | the one paper that lies there, and what a save knows of it |
+| `giving.ts` | giving a car back: engine, listening, one sentence, and what comes of it |
+| `seldom.ts`, `book.ts` | the old part, somebody who has come back, a thank-you, his notebook on the wing |
+| `boxes.ts` | new parts in their boxes, and when they are paid for |
+| `other.ts` | whoever you have to do with: where their face is, whether you see it, whether they have finished |
 | `talk.ts` | what one may say just now, and the command for it. No picture, no paper: bots play through it |
 | `papers.ts` | what stands on a paper, out of the state of the game |
 | `pointing.ts` | what a finger is on: the first of all the pieces of a car on the way from the eye, seen or not by the light |
