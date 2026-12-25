@@ -31,8 +31,8 @@ export type YouEvent =
   | { type: 'you.drinks' }
   | { type: 'you.looks'; at: PersonId | SpotId | Thing }
   | { type: 'you.asks'; who: PersonId }
-  /** You have something to say to them, and there is a car between you. */
-  | { type: 'you.tells'; who: PersonId }
+  /** You have something to say to them. `across`: and there is a car between you. */
+  | { type: 'you.tells'; who: PersonId; across: boolean }
   | { type: 'you.nods' }
   /** Two knocks on metal, as Sabri Usta does it. */
   | { type: 'you.raps' }

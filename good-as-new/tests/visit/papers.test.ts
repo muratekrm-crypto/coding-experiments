@@ -144,11 +144,12 @@ test('nobody is spoken to across a roof', () => {
     visit.pointing.hides = () => roof;
     visit.slaps();
     life.waits(9);
-    assert.ok(cast.told.some((event) => event.type === 'you.tells' && event.who === 'hayri'), 'he is asked to come over');
+    assert.ok(cast.told.some((event) => event.type === 'you.tells' && event.who === 'hayri' && event.across), 'he is asked to come over');
     assert.equal(desk.lies.length, 0, 'and the paper waits for him');
     if (comes) [roof, cast.head] = [false, new Vector3(1, 1.4, -0.6)];
     life.waits(comes ? 2 : 9);
     assert.equal(desk.top?.name, 'say', comes ? 'there he is' : 'he has his reasons');
+    assert.deepEqual(cast.told.at(-1), { type: 'you.tells', who: 'hayri', across: false }, 'and he is all ears');
   }
 });
 

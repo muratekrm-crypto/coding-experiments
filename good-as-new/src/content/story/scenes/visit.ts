@@ -264,9 +264,14 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'empty', does: [{ who: 'shop', does: 'shop.glass empty' }] }],
   },
   {
-    id: 'a word with you', about: 'one doesn\'t say that sort of thing across a roof', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0, on: { on: 'you.tells' },
-    if: { is: 'near' },
+    id: 'a word with you', about: 'one doesn\'t say that sort of thing across a roof', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0,
+    on: { on: 'you.tells', is: { across: true } }, if: { is: 'near' },
     steps: [{ name: 'comes over', does: [{ who: 'owner', does: 'any.waits for you', at: 'you', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.shaken' }, { after: 20 }] } }],
+  },
+  {
+    id: 'all ears', about: 'he has heard it run, and now he wants to hear you', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0, on: { on: 'you.tells', is: { across: false } },
+    if: { is: 'near' },
+    steps: [{ name: 'looks at you', does: [{ who: 'owner', does: 'any.listens', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.refused' }, { after: 60 }] } }],
   },
   {
     id: 'two hands', about: 'you have a hand in yours, and have forgotten it', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 'visit',

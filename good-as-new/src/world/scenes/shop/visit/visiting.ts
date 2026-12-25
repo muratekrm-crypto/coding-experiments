@@ -240,7 +240,7 @@ export class Visiting implements Part {
   #meets(dt: number, who: PersonId): boolean {
     if (this.#comes === 0) {
       if (!this.#hidden(who)) return true;
-      this.#cast!.does({ type: 'you.tells', who });
+      this.#cast!.does({ type: 'you.tells', who, across: true });
     }
     const before = this.#comes;
     this.#comes += dt;
@@ -375,7 +375,7 @@ export class Visiting implements Part {
     this.#stops = 0;
     this.#giving = { job: visit.id, for: 0, heard: 0 };
     // He can come over while both listen.
-    if (this.#hidden(visit.who)) this.#cast!.does({ type: 'you.tells', who: visit.who });
+    if (this.#hidden(visit.who)) this.#cast!.does({ type: 'you.tells', who: visit.who, across: true });
   }
 
   get #runs(): boolean {
@@ -405,6 +405,7 @@ export class Visiting implements Part {
     if ((!this.#glance.stands && giving.for < STARTS + WALKS) || !this.#meets(dt, visit.who)) return;
     this.#giving = null;
     this.#glance.beside(this.#faceOf(visit.who));
+    this.#cast?.does({ type: 'you.tells', who: visit.who, across: false });
     this.#says(visit);
   }
 
