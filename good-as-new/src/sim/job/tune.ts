@@ -4,6 +4,8 @@ import type { NoiseKind } from '../car/signals.ts';
 export const DOOR = {
   /** What was there for one moment of a whole morning, or faintly for a few, nobody would swear to: how strong, times how often. */
   passing: 0.05,
+  /** From here on an engine shakes so that anybody sees it. */
+  uneven: 0.45,
   /** What was at least this much as strong when it came isn't new, unless there is so much more of it now. */
   louder: 0.6, oftener: 0.2,
   /** Seconds between "Nothing? Really nothing?" and the key, if you say no more than that. */

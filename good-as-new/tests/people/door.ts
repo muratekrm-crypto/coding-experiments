@@ -141,7 +141,7 @@ export const DOOR_SCENES: Record<string, () => Scene[]> = {
     one.do({ type: 'job.off', job: one.job.id });
     assert.deepEqual([one.job.stage, lines(one).at(-1)], ['talk', 'hand.new']);
     one.claim(NEXT, 'replace', 30);
-    assert.deepEqual([one.job.stage, one.find('also.declines')!.part], ['talk', 'lead'], 'he only wants his car');
+    assert.deepEqual([one.job.stage, one.find('claim.only_car')!.apart], ['talk', one.job.going === 'apart'], 'he only wants his car');
     one.do({ type: 'job.off', job: one.job.id });
     assert.deepEqual([one.job.stage, one.job.outcome, events(one, 'job.felt').length], ['done', 'found out', 1]);
     assert.equal(one.state.desk.due[0]!.slot, NEXT);

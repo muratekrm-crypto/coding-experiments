@@ -45,6 +45,17 @@ test('no pattern and no opening price is best against everybody', () => {
   assert.ok(new Set(own.map(({ opening }) => opening)).size >= 3, 'one opening price is right for all of them');
 });
 
+test('three hands on top of each other: whoever lets theirs sink with them gets his number, and whoever holds on to it nothing', () => {
+  for (const [move, ends] of [['give', 'deal'], ['clap', 'deal'], ['hold', 'off'], ['let go', 'off']] as const) {
+    const shake = on('fikret', 130, { patience: 60 });
+    while (shake.middle === null && shake.end === 'none') pump(people['fikret']!, shake, { move: 'hold' });
+    const { middle } = shake;
+    assert.ok(middle !== null, 'he never came');
+    pump(people['fikret']!, shake, move === 'clap' ? { move, on: 'yours' } : { move });
+    assert.deepEqual([shake.end, shake.price], [ends, ends === 'deal' ? middle : 0], move);
+  }
+});
+
 test('from an insulting price nobody gets rich', () => {
   const rude = play(SOME, 2.6, reader);
   assert.ok(rude.ended.filter(({ insulted }) => insulted).length > 0.6 * SOME.length);

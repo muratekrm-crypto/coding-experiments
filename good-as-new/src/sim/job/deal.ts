@@ -83,10 +83,10 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
     job.later = true;
     return said(game, job.who, 'claim.waits', { stays }, id);
   }
-  // They only want their car now.
+  // They only want their car now. Whoever has shaken your hand on something pays for that, and for nothing else.
   if (job.going !== undefined) {
-    if (part === null) return said(game, job.who, 'claim.doubts', { part, action, why: 'feels' }, id);
-    return said(game, job.who, 'also.declines', { part, price }, id);
+    if (job.price !== null && part !== null) return said(game, job.who, 'also.declines', { part, price }, id);
+    return said(game, job.who, 'claim.only_car', { apart: job.going === 'apart' }, id);
   }
   const { prices } = game.content;
   const line: Claim = { slot, part, action, grade, price, fair: fairPrice(prices, part, action, grade), cost: costOf(prices, { part, action }) };

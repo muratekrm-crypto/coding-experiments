@@ -302,6 +302,10 @@ export const common: Stock = {
     { if: { stays: false }, say: ["I'd sooner wait here.", "No, I need it. I'll come back when you know."] },
   ],
 
+  'claim.only_car': [
+    { if: { apart: true }, say: ["Put it back together. That's all I want.", "I've said no. All of it back in there, and I'm off.", "No price any more. I only want my car, in one piece."] },
+    { if: { apart: false }, say: ["I've said no. The key, please.", "That's settled. I'm asking somewhere else."] },
+  ],
   'claim.overnight': [
     { if: { stays: true, apart: false }, say: ["All right. Then I'll walk home.", "If it has to stay, it has to stay."] },
     { if: { stays: true, apart: true }, say: ["Like that it isn't going anywhere.", "I can hardly drive it like that, can I. Keep it."] },
@@ -392,7 +396,7 @@ export const common: Stock = {
     { if: { again: false }, say: ["You've thrown {part.it} away?", "You knew I wanted to see it.", "Can you get {part.it} back out of the bin?"] },
     { if: { again: true }, mood: 'cross', say: ["Again?", "You threw the last one away as well.", "That's what you said last time."] },
   ],
-  'also.declines': ["No, only what we said.", "Leave {part.the}, I have to be somewhere.", "No, not another {price}."],
+  'also.declines': ["No, only what we said.", "Leave {part.the}, I have to be somewhere.", "Not {price} on top of that, no."],
   // They have to be somewhere, and now this.
   'own.hears': [
     { if: { what: 'nothing' }, say: ["{part.the}? What about {part.it}?", "What's the matter with {part.the}?", "Sorry, what was you?"] },

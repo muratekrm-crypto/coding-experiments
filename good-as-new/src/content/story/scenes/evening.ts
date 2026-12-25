@@ -23,7 +23,7 @@ export const evening: readonly Scene[] = [
     // Whoever pulls the shutter down now gets everything that hasn't been given, and quickly.
     meanwhile: [{ when: { all: [{ is: 'pulls', of: { min: 1 } }, { is: 'number', of: 1 }, { not: { played: 'sabri.gives rod' } }, { not: { played: 'sabri.takes rod' } }] }, go: 'the rod' }],
     steps: [
-      { name: 'home on foot', does: [{ who: 'owner', does: 'any.walks home', at: 'gate', looks: 'street', if: { is: 'near' } }] },
+      { name: 'home on foot', does: [{ who: 'owner', does: 'any.walks home', at: 'gate', looks: 'street', if: { all: [{ is: 'near' }, { not: { is: 'only' } }] } }] },
       { name: 'sits', does: [{ who: 'sabri', does: 'sabri.sits down', at: 'stool' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { still: 4 }] }, then: [{ if: { is: 'hour', of: { min: 17 } }, go: 'flat light' }, { go: 'nobody else' }] },
       // The rest of the day goes by at once. Nobody has to stand there and watch it.
       { name: 'nobody else', order: 'rest', quiet: true, does: [{ who: 'shop', does: 'shop.afternoon' }, { who: 'shop', does: 'shop.grey afternoon' }, { who: 'shop', does: 'shop.wet afternoon' }] },

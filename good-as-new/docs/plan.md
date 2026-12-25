@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.25f small rules that two strangers missed, 1.30b the set: all of it in one place for the first time (it stands, hands work in it on one car after the other, the last measurements are running), 1.30c the cast: people who do what the director says, 2.16 the trade in parts, because the slice needs it. **The way to the slice comes before everything else:** 1.30b and 1.16, then 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
+| **Doing** | In worktrees: 1.11b the bride, her father and shut eyes that look shut, 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.29f the bride's visit in rules, words and acts, 1.30c the cast: people who do what the director says, 2.16 the trade in parts, because the slice needs it. The set (1.30b) stands on the main branch since 25 December: shop, street, light, a car that comes and goes, your legs and hands in one scene. **The way to the slice comes before everything else:** 1.16 and 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
 | **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 23:59 UTC, the one-bolt build of commit `be11b44f`: M0 as it was closed, now with the finished engine of 1.07 under the bonnet, and the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -164,7 +164,7 @@
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | done |
 | 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | done |
 | 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | done |
-| 1.29f | 4 | The bride: rules, words and acts of the slice's last visit, and sentences nobody has written yet | 1.25f, 1.30a | todo |
+| 1.29f | 4 | The bride: rules, words and acts of the slice's last visit, and sentences nobody has written yet | 1.25f, 1.30a | doing |
 | 1.33 | 4 | You answer: nod, shake your head, do the noise yourself · a: rules and words · b: head, mouth and sound | a: 1.29f · b: 1.30b, a | todo |
 | 1.31c | 2 | The shop in words, third round: what two strangers typed in their first week | 1.25e, 1.30a | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
