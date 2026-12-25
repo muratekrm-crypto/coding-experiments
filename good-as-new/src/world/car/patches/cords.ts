@@ -122,6 +122,17 @@ export function pinches(work: Handwork, age: Lies['age']): Pinch[] {
   return Array.from({ length: turns }, (_, i) => ({ u: wayOf(work, i + 0.5).u, pull }));
 }
 
+/** Anywhere but at the knot, and rather on top: there it is hottest, and there somebody finds it. */
+function breaksAt(turned: (share: number) => number, bed: Lies['bed'], luck: number): number {
+  let [best, least] = [0.5, Infinity];
+  for (let share = 0.2; share <= 0.8; share += 0.03) {
+    bed.on(0, turned(share), 0, at, out);
+    const under = out.dot(bed.down) + 0.25 * wander(share * 5, 2, luck * 8);
+    if (under < least) [best, least] = [share, under];
+  }
+  return best;
+}
+
 export function tie(clay: Clay, work: Handwork, { bed, age, under = null }: Lies): void {
   const cord = CORDS[work.stuff] ?? CORDS['rope']!;
   const name = `${work.stuff} ${work.from} ${work.marks.length}`;
@@ -138,8 +149,8 @@ export function tie(clay: Clay, work: Handwork, { bed, age, under = null }: Lies
   const count = turns * each;
   const [line, outs]: [Vector3[], Vector3[]] = [[], []];
   const snapped = age.gone === null ? 0 : age.gone.t;
-  // It breaks where it is bent round to and fro the most: anywhere but at the knot.
-  const breaks = 0.35 + 0.3 * chance(name, 4);
+  const turned = (share: number): number => (work.from / 360) * TAU + work.round * share * turns * TAU;
+  const breaks = snapped === 0 ? 0 : breaksAt(turned, bed, chance(name, 4));
   const flat: readonly [number, number] = work.stuff === 'tie' ? [1, 0.3] : [1, 1];
   const strands: { points: Vector3[]; outs: Vector3[] }[] = [];
   const lag = Math.round(each * 0.5);
@@ -149,7 +160,7 @@ export function tie(clay: Clay, work: Handwork, { bed, age, under = null }: Lies
     // However far somebody went round, both ends meet at the knot.
     const share = i / count;
     const now = wayOf(work, share * led);
-    const v = (work.from / 360) * TAU + work.round * share * turns * TAU;
+    const v = turned(share);
     const spread = 2.05 * radius;
     // Turns pull each other together as it gets tight, and lie side by side the way they were led.
     const mid = ((low + high) / 2) * FINE;
@@ -161,7 +172,8 @@ export function tie(clay: Clay, work: Handwork, { bed, age, under = null }: Lies
     const lies = relief.at(u, v) + radius * flat[1];
     const near = Math.abs(share - breaks) * turns;
     let h = lies - cord.bites * radius * firm + (1 - firm) ** 1.6 * (0.0012 + 0.0075 * below + 0.002 * wander(share * 9, 2, chance(name) * 8));
-    h += snapped * smooth(0.42, 0.02, near) * (0.011 + 0.012 * chance(name, 9)) * (0.4 + cord.stiff);
+    // Wire springs open over half the way round, string only lets go.
+    h += snapped * smooth(mix(0.42, 0.62, cord.stiff), 0.02, near) * (0.011 + 0.012 * chance(name, 9)) * (0.4 + cord.stiff);
     h += snapped * below * 0.006 * (1 - cord.stiff);
     places.push({ u, v, h });
     if (i >= lag) {
