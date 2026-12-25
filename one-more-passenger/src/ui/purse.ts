@@ -193,7 +193,7 @@ export class Purse {
   /** LOST, and struck out what the cloud has promised; FOUND, and what the neighbours bring: a slip of paper that comes up behind the purse. */
   private drawSlip(desk: Desk): void {
     const { scale: s } = this.at;
-    const [w, h, row] = [262, 116, 50];
+    const [w, h, row] = [284, 116, 50];
     const up = outBack(this.out, 1.3);
     const x = this.at.x + 92 * s;
     const y = this.at.y - (128 + 40 * up - 40) * s;
@@ -210,7 +210,7 @@ export class Purse {
     desk.frontPrint.pic(paper, place);
     if (this.out < 1) return;
     const put = (text: string, line: number, color: number, k = 1): number => {
-      const size = Math.min(42, (42 * 128) / Math.max(1, numberWidth(desk.art, text, 42))) * k;
+      const size = Math.min(42, (42 * 126) / Math.max(1, numberWidth(desk.art, text, 42))) * k;
       const wide = numberWidth(desk.art, text, size);
       printNumber(desk, 'i', text, x + (w / 2 - 18 - wide) * s, y + (-h + 41 + row * line) * s, size * s, s, { front: true, color, rot: -0.02 });
       return wide;
