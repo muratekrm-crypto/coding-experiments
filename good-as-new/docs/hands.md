@@ -22,6 +22,7 @@ Press, pull the first bolt and, **without letting go**, draw on over its neighbo
 - **It begins where nobody pulls any more:** 10 cm out and more than 60° beside the pull, or straight on, over another bolt at least 24 cm away (12 cm for doing up). A hand that shoots past the mark when a bolt gives therefore takes nothing with it, not even `housing_bolt_1`, 20 cm from `alt_arm` and right in the way of its pull. Until then everything is the pull it always was, also when the cursor passes over a neighbour. Neighbours passed on the way count once the line has begun.
 - **Out:** each one cracks and runs out, one after another. The two that the belt pulls at only get loose.
 - **In:** each one is run down to 0.8, where it begins to feel hard. The last nip of each is a pull of one's own.
+- **From the thirtieth of a kind** a second line over bolts that sit does that last nip as well (`LINE.nips`), each a little differently (`LINE.differs`). It feels nothing on its way: a tired thread goes in it without a warning, which a pull of one's own would have given.
 - What is that far already is left alone, and the hands finish what was drawn after the button is up. The next press on a bolt takes them off the rest.
 - **It opens with the third bolt of a kind.** `hands.practice` is the number of bolts done; the game sets it from what it has stored for that kind of bolt, and it counts on by itself. Before that a long pull is just a pull.
 
@@ -199,7 +200,7 @@ class Tap implements Verb {
 }
 ```
 
-- `Under` says what is there: `slot` (the part, null for body, dish and cloth), `at`, `out` (away from the surface), `stuff` (for the sound), `far`, `lies` (it's off the car), `gap` (a part that lies on the cloth and belongs just there). It is the nearest thing an eye sees, and what has come off is in nobody's way (`metal.ts`). Behind an empty place something else is meant as soon as it is 4 cm further away.
+- `Under` says what is there: `slot` (the part, null for body, dish and cloth), `at`, `out` (away from the surface), `stuff` (for the sound), `far`, `lies` (it's off the car), `gap` (a part that lies on the cloth and belongs just there). It is the nearest thing an eye sees, and what has come off is in nobody's way (`metal.ts`). An empty place counts as long as one sees it: not behind something else, and what lies more than 4 cm behind the place is meant instead of it. Where two things are missing in one place, the one that sits deeper comes first, the rotor before its cap.
 - **Feeling comes before doing.** A verb with `feels = true` only asks how something is (a palm on it, a thumb, two fingers at a pulley). It gets a press first, and as soon as somebody pulls further than 4.5 cm it is told `cancel`, and the same press goes on with the verb that takes the part off: nobody has to choose a mode. One that needs a long way itself, such as turning a pulley, says so with `stays(report)`. Where something lies or is missing it's the other way round.
 - What `grab` gives back is one entry for each gesture the press may still become, with the `spec` that gesture takes (docs/controls.md). The one that can only be itself wins, `click` is what's left. **Say what you take, do it at once**: a press without an answer in the same frame is a bug, and `tests/verbs/ground.test.ts` presses everywhere to find it.
 - **The hand itself is a `Job`** (`job.ts`): `step(dt, into)` says where wrist and fingers want to be, `leave()` lets go. `work.start(job)` ends whatever it did before. `Touch`, `Part` and `Wiping` are jobs. `side` says which hand. What the other one does meanwhile the same job says in `other(dt, into)`: the finger on the belt while the bar pulls (`lever.ts`). `work.then(job)` is what the hand does of its own accord afterwards, and there is room for one.
@@ -219,9 +220,29 @@ A bolt is meant within 5 % of the picture's height, within 3.4 % if it sits on a
 
 Once in a hundred a bolt misses the dish (`slipping.ts`). It hops from one thing to the next, each hop is heard where it is, and where a hand gets at it, it is picked up there. From everywhere else the next one comes out of the tin. For a save it lies in the dish.
 
-**Parts** (`pull.ts`). Everything that has a slot, is no bolt itself and isn't fixed for good is a `Thing`: `shapes.ts` finds out how big it is, how it is held and how it lies, `hold.ts` how fingers close round it. Press and pull: it rocks as long as it sticks, gives with a pop and is in the hand. What still holds it is shown by a finger, what is in front of it is knocked against. Let go and it is laid on the cloth, in the order in which things came, or on the trolley or beside it when it's too big (`tray.ts`). A click on it, or on the place where it's missing, puts it back; whoever keeps the button down gets everything back, the last one first, until a decision is theirs. Things of one kind fit in each other's place.
+**Parts** (`pull.ts`). Everything that has a slot, is no bolt itself and isn't fixed for good is a `Thing`: `shapes.ts` finds out how big it is, how it is held and how it lies, `hold.ts` how fingers close round it. Press and pull: it rocks as long as it sticks, gives with a pop and is in the hand. What still holds it is shown by a finger, what is in front of it is knocked against. Let go and it is laid on the cloth, in the order in which things came, or on the trolley or beside it when it's too big (`tray.ts`). A click on it, or on the place where it's missing, puts it back; whoever keeps the button down gets everything back, the last one first, until a decision is theirs. Things of one kind fit in each other's place. A part that is its own bolt (a plug, a cap) comes out of the dish instead: where another hole of its kind is empty too, the hand holds it over the one the pointer is at until somebody lets go (`swapping.ts`), so plugs 3 and 4 change places as leads do.
 
-`equip()` gives back these `Parts`, for whoever owns the shop around it: `parts.bring(slot, grade)` puts a new one beside the old one on the cloth, and the one that is put in is `part.fit` or `part.on` for the rules; `parts.gone(slot)` when an owner or the box has the old one; `parts.remind()` before the bonnet comes down: if something still lies there, a finger taps on it, and it says `true`.
+`equip()` gives back these `Parts`, for whoever owns the shop around it: `parts.bring(slot, grade)` puts a new one beside the old one on the cloth, and the one that is put in is `part.fit` or `part.on` for the rules. If there is no room for both, the old one goes to the trolley; a new cap or plug lies in the dish. It isn't in a save as long as nobody has fitted it: whoever keeps the boxes brings it again after a load; `parts.gone(slot)` when an owner or the box has the old one; `parts.remind()` before the bonnet comes down: if something still lies there, a finger taps on it, and it says `true`.
+
+### What answers
+
+Every action is heard, and something else moves with it. A new verb needs a line of its own here.
+
+| Action | Heard | And besides |
+|---|---|---|
+| Knuckle on anything | A knock by what it is made of | A little dust falls off it |
+| Ring onto a head | The spanner fits | Rust crumbles off a seized one |
+| Pull that holds | Creaking, higher the harder | The handle bends, the arm trembles, crumbs fall |
+| It gives | A crack | The view gets a blow, the engine nods, rust falls |
+| Out, into the dish | The thread, then the tray, by its size | It spins and rolls until it lies |
+| Past the dish | A knock at every hop, where it hits | It hops through the engine, and sometimes a hand gets at it |
+| Tight, too tight | It seats, it groans, it strips | Crumbs, and a head that hangs askew from then on |
+| Part to and fro | It sticks, a hose squeaks | The engine goes along on its mounts, dirt falls out |
+| Part comes off | A pop | The engine swings back, the view gets a blow by its weight, dirt falls |
+| Part laid down | Cloth, bench or floor, by what it is made of | It rolls until it rests |
+| Part goes on | It seats | The engine takes the knock |
+| Something in the way, or the wrong part | Both things knock | What is in the way rocks, the hand flies back and tries once more |
+| Bar behind the alternator | Steel on aluminium, the belt creaks | The belt goes tight under the finger, and friction gives a little of it back |
 
 ## Tests
 

@@ -148,10 +148,16 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   loop.on('render', (dt) => stage.draw(dt));
 
   let saved = '';
+  /** What a press would take now, which is what one sees by the hand that waits there. */
+  const offers = () => {
+    const ray = player.pointer.ray();
+    const { slot, lies, gap } = verbs.under(ray);
+    return { bolt: verbs.ways.under(ray)?.spot.id ?? null, slot, lies, gap };
+  };
   const look = cameraMarks(stage.camera, Object.fromEntries(verbs.docks.map(({ id, at, to, fov }) => [id, { p: at, t: to, fov: fov ?? 46 }])));
   provide({
     state: () => ({
-      time, task: work.task, size: work.size, busy: work.busy, tool: verbs.tool,
+      time, task: work.task, size: work.size, busy: work.busy, tool: verbs.tool, offers: offers(), gives: rules.give(),
       bolts: Object.fromEntries(work.bolts.map((bolt) => [bolt.spot.id, { where: bolt.where, turn: bolt.thread.turn, load: bolt.thread.load, stripped: bolt.thread.stripped, rules: rules.bolt(bolt.spot.id).turn }])),
       parts: Object.fromEntries(Object.entries(rules.car.parts).map(([slot, { fitted, adjust }]) => [slot, { fitted, adjust }])),
       ...work.measure(), notes: work.notes, sounds, said,
@@ -167,7 +173,9 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
       return point === null ? null : onScreen(point, stage.camera, canvas);
     }),
     send: (command) => {
-      const { save, back, go, act } = command as { save?: true; back?: true; go?: string; act?: object[] };
+      const { save, back, go, act, stops, bring } = command as { save?: true; back?: true; go?: string; act?: object[]; stops?: string; bring?: string };
+      if (stops !== undefined) return [rules.stops(stops)];
+      if (bring !== undefined) parts.bring(bring, 'original');
       if (go !== undefined) player.goTo(go);
       for (const one of act ?? []) rules.act(one as Parameters<CarRules['act']>[0]);
       if (act !== undefined) verbs.recall();

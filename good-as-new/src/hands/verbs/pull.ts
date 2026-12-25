@@ -507,7 +507,8 @@ export class Parts implements Verb, Hands {
   /** What comes off next is meant before what has come off. Otherwise an empty place asks for its part. */
   #gapAt(ray: Ray, on: SlotId | null, far: number): SlotId | null {
     const { bench: { tris }, rules: { spec: { slots } } } = this.#verbs;
-    const gaps = tris.gaps(ray.origin, ray.direction, 1.6).filter(({ slot }) => this.thing(slot)?.place === 'lies');
+    // A place that lies right behind an air filter isn't one that anybody sees.
+    const gaps = tris.gaps(ray.origin, ray.direction, 1.6).filter((gap) => gap.far < far + DEEP && this.thing(gap.slot)?.place === 'lies');
     let gap = gaps[0] ?? this.#besideGap(ray, far);
     if (gap === null) return null;
     // Where a cap belongs a rotor goes in first. Whoever wants the cap without it takes the cap itself.

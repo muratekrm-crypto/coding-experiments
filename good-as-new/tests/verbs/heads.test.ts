@@ -59,4 +59,28 @@ describe('what is no bolt', () => {
     assert.equal(l.fitted('plug_2'), false);
     assert.equal(l.turn('plug_2_thread'), 0);
   });
+
+  test('a plug out of the dish goes into the hole it is held over, and the other one lies there instead', async () => {
+    const l = await lab({ at: 'bay_left' });
+    const [three, four] = ['plug_3', 'plug_4'];
+    Object.assign(l.rules.car.parts[three!]!, { dirt: 0.9 });
+    Object.assign(l.rules.car.parts[four!]!, { dirt: 0.1 });
+    for (const lead of ['lead_3', 'lead_4']) l.rules.off(lead);
+    for (const plug of [three, four]) l.rules.turn(`${plug}_thread`, 0);
+    l.verbs.recall();
+    l.step(0.5);
+    const { x, y } = l.seen(l.bolt('plug_3_thread').at);
+    l.moveTo(x, y, 0.3);
+    l.browser.down();
+    l.until(() => l.bolt('plug_3_thread').where === 'ring');
+    l.go('plug_4_thread');
+    l.step(1);
+    assert.equal(l.bolt('plug_4_thread').where, 'ring', 'it waits over that hole as long as it is held');
+    l.browser.up();
+    l.until(() => l.fitted(four!), 2);
+    assert.deepEqual([l.fitted(three!), l.fitted(four!)], [false, true]);
+    assert.ok(l.rules.part(four!).dirt > 0.8 && l.rules.part(three!).dirt < 0.2, 'the soot has gone along');
+    assert.equal(l.bolt('plug_3_thread').where, 'loose');
+    assert.ok(l.bolt('plug_3_thread').at.distanceTo(l.bench.dish.position) < 0.09, 'the other one lies in the dish');
+  });
 });

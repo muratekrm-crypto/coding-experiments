@@ -123,6 +123,8 @@ export function mechanic(l: Lab, at = STANDS[0]!) {
     const brings = () => [l.parts.copies.fresh(slot) === null ? slot : `new:${slot}`, `home:${slot}`].some((name) => anywhere(name, () => {
       l.go(name);
       l.step(0.05);
+      const { slot: on, lies, gap } = verbs.under(player.pointer.ray());
+      if (name.startsWith('home:') ? gap !== slot : !lies || on !== slot) return false;
       browser.down();
       l.step(0.05);
       browser.up();

@@ -26,6 +26,9 @@ const STUFF: Readonly<Partial<Record<CraftName, Stuff>>> = {
 /** Soft things have to be hit harder to be heard at all. */
 const FORCE: Readonly<Partial<Record<Stuff, number>>> = { rubber: 0.5, cloth: 0.55, plastic: 0.34, wood: 0.3 };
 
+/** Nothing lies on those that would fall off. */
+const CLEAN: ReadonlySet<Stuff> = new Set(['glass', 'cloth']);
+
 /** The way the back of a hand faces that stretches out a finger. */
 export const BACK = asSeen(-0.1, 0.8, 0.6);
 /** The same for a left one. */
@@ -123,6 +126,8 @@ export class Touch implements Job {
     this.#knocked = true;
     const { at, stuff } = this.#found;
     this.#work.foley.knock(stuff, FORCE[stuff] ?? 0.2, at.toArray());
+    // Dust of thirty years.
+    if (!CLEAN.has(stuff)) this.#work.crumbs(at, 2, 0.6);
     this.#work.note('touched', stuff);
   }
 

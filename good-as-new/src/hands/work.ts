@@ -74,7 +74,7 @@ export interface Order {
 type Phase = 'go' | 'on' | 'swing' | 'ride' | 'flick' | 'fetch' | 'carry' | 'enter' | 'back';
 
 interface Task {
-  readonly bolt: Bolt;
+  bolt: Bolt;
   /** Null while a person pulls. */
   order: Order | null;
   phase: Phase;
@@ -310,6 +310,9 @@ export class Work {
 
   /** Whether this one misses the dish. Whoever says so sees to it from then on. */
   slips: (bolt: Bolt) => boolean = () => false;
+
+  /** Whether one out of the dish could go into another hole as well. Then the hand holds it over one until somebody lets go. */
+  waits: (bolt: Bolt) => boolean = () => false;
 
   /** One can get at it, but not see it just now. Nobody presses on what they don't see. */
   hides: (bolt: Bolt) => boolean = () => false;
@@ -572,6 +575,22 @@ export class Work {
     return mix(...arc, sense === null ? 0.5 : PULL.starts[sense]);
   }
 
+  /** The one in the hand turns out to be this one, which has lain in the dish so far: it goes into that hole now, and the other one lies there. */
+  trade(other: Bolt): void {
+    const task = this.#task;
+    if (task === null || task.bolt.where !== 'ring') return;
+    const { bolt } = task;
+    const { at } = other.loose;
+    const { position, quaternion } = bolt.part.object;
+    other.part.object.position.copy(position);
+    other.part.object.quaternion.copy(quaternion);
+    other.take(this.dish);
+    bolt.where = 'loose';
+    bolt.lies(this.dish, at.clone());
+    task.bolt = other;
+    this.#next(task, 'carry');
+  }
+
   /** Whether the handle, as it lies, has room both ways. */
   #free(bolt: Bolt): boolean {
     const [low, high] = this.gripOn(bolt).arc;
@@ -589,6 +608,7 @@ export class Work {
 
   /** A press on an empty hole may still turn into a pull that undoes. The bolt waits a moment for that. */
   #sure(task: Task): boolean {
+    if (task.held && task.lying && this.waits(task.bolt)) return false;
     return task.order !== null || task.lying || this.#wish.round !== undefined || this.#meant(task) !== null || this.time - this.#since > PULL.looks;
   }
 

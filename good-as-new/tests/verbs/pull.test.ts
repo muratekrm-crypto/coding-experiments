@@ -136,6 +136,20 @@ describe('back on', () => {
     assert.equal(l.fitted('dist_cap'), true);
   });
 
+  test('a place behind something isn\'t meant by who presses on what is in front of it', async () => {
+    const l = await lab({ at: 'bay_left' });
+    for (const slot of ['heat_shield', 'downpipe', 'manifold']) {
+      for (const id of l.rules.boltsOf(slot)) l.rules.turn(id, 0);
+      l.rules.off(slot);
+    }
+    l.verbs.recall();
+    l.step(0.5);
+    // From the left the hot side is behind the air filter.
+    const { eye } = l.player.rig;
+    const under = l.verbs.under(new Ray(eye.clone(), l.verbs.point('home:manifold')!.sub(eye).normalize()));
+    assert.deepEqual([under.slot, under.gap], ['air_lid', null]);
+  });
+
   test('a small thing beside a wire on the cloth is what a press on it takes', async () => {
     const l = await lab();
     for (const id of l.rules.boltsOf('dist_cap')) l.rules.turn(id, 0);
