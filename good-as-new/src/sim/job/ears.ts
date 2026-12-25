@@ -84,10 +84,10 @@ export function beside(run: CarRun): Beside {
 
 /**
  * How it gets out of here. One that doesn't start goes the way it came; one that came on its own wheels and
- * doesn't start any more goes on the hook, and so does one that isn't all there.
+ * doesn't start any more goes on the hook, and so does one that isn't all there. `at`: if it has been started already.
  */
-export function leavesHow(run: CarRun | null, came: How | undefined, whole = true): How {
-  if (run === null || (whole && beside(run).runs)) return 'wheels';
+export function leavesHow(run: CarRun | null, came: How | undefined, whole = true, at?: Beside): How {
+  if (run === null || (whole && (at ?? beside(run)).runs)) return 'wheels';
   return whole && came === 'pushed' ? 'pushed' : 'towed';
 }
 
