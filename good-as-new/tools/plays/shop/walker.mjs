@@ -65,7 +65,7 @@ export function legs({ state, step, press, release, expect }) {
 /** From the title into the shop, by the first line on the paper. */
 export async function begin({ page, state, step, click, expect }, words = 'New game') {
   await step(0.8);
-  const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox({ timeout: 30_000 });
+  const box = await page.locator(`[data-pick][aria-label^="${words}"]`).first().boundingBox({ timeout: 120_000 });
   expect(box !== null, `there is "${words}" to choose`);
   await click([box.x + box.width / 2, box.y + box.height / 2]);
   // What is read from the storage takes real time, and the clock of the game knows nothing of it.

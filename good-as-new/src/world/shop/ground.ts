@@ -73,7 +73,7 @@ export function solidsOf(mould: Mould): Solid[] {
   const places = mould.places();
   return mould.pack.nodes.flatMap(({ mesh, props, name }, i): Solid[] => {
     const { solid } = props as { solid?: boolean | 'round' };
-    if (mesh === null || (!solid && !ALSO.test(name)) || name === 'stairs') return [];
+    if (mesh === null || (!solid && !ALSO.test(name)) || name === 'stairs' || name.startsWith('trolley')) return [];
     const { low, high } = mould.mesh(mesh);
     return [solidOf(low, high, places[i]!, solid === 'round')];
   });

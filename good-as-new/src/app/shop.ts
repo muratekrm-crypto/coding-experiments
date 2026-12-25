@@ -56,27 +56,32 @@ function handle(app: App): Handle {
   return {
     views,
     state: () => {
-      const { game: { state }, room, cars, hour, ground, chain, things } = scene();
+      const { game: { state }, room, cars, hour, ground, chain, things, hands: { on, verbs, parts } } = scene();
       const { feet } = scene().player.rig.walker;
       return {
         day: state.days.number, stage: state.days.stage, clock: state.clock, shown: hour.shown, money: state.money,
         callers: state.days.callers.map(({ id, who, car, stage }) => ({ id, who, car, stage })),
         jobs: state.jobs.map(({ id, car, stage }) => ({ id, car, stage })),
         shutter: room.open, goal: chain.goal, gap: room.shutter.gap, above: ground.above, feet, things: things.names,
+        hands: {
+          on: on?.id ?? null, here: verbs.work.here, tool: verbs.tool, task: verbs.work.task === null ? null : { bolt: verbs.work.task.bolt, phase: verbs.work.task.phase },
+          busy: verbs.work.busy, lies: parts.layout.all.map(({ what }) => what),
+          bolts: on === null ? {} : Object.fromEntries(Object.entries(state.cars[on.id]!.bolts).map(([id, { turn }]) => [id, turn])),
+        },
         cars: cars.all.map(({ id, spot, pose, rolls: { going, nose }, signals, view }) => ({
           id, spot, pose, nose, rpm: signals.rpm, doors: Object.fromEntries(view.doors.map((door) => [door, view.isOpen(door)])), ...(going !== null && { to: going.to, at: going.at, speed: going.speed, by: going.by, leg: going.leg }),
         })),
       };
     },
     text: () => {
-      const { room, cars, hour, under } = scene();
+      const { room, cars, hour, under, hands } = scene();
       const [h, m] = [Math.floor(hour.shown / 60), Math.floor(hour.shown % 60)];
       const share = room.open < 0.02 ? 'down' : room.open < 0.9 ? 'half way up' : 'up';
       const told = cars.all.map(({ id, spot, rolls: { going } }) => {
         const where = going !== null ? (going.to === 'gone' ? 'leaves' : 'comes in') : { bay: 'stands in the bay', apron: 'waits on the apron', kerb: 'stands at the kerb', wall: 'stands at the wall', road: 'waits in the road', way: 'hangs on the hook' }[spot];
         return `The car "${id}" ${where}. ${going === null ? describeCar(cars.run(id), 'front') : ''}`;
       });
-      return [`It is ${h}:${String(m).padStart(2, '0')}. The shutter is ${share}.`, ...told, under === null ? '' : `Under the cursor: ${under}.`].filter(Boolean).join('\n');
+      return [`It is ${h}:${String(m).padStart(2, '0')}. The shutter is ${share}.`, ...told, hands.verbs.work.here ? 'Your hands are over the engine.' : '', under === null ? '' : `Under the cursor: ${under}.`].filter(Boolean).join('\n');
     },
     send: (command) => {
       const one = scene();

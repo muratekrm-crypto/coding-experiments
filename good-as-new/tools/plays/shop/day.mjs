@@ -9,7 +9,7 @@ import { begin, legs } from './walker.mjs';
 export const options = { page: 'index.html', query: 'scene=shop&quality=low', size: '960x540' };
 
 export default async (play) => {
-  const { gan, state, step, press, release, moveTo, click, shot, strip, reload, expect, page, options: { query } } = play;
+  const { gan, state, step, press, release, moveTo, click, key, shot, strip, reload, expect, page, options: { query } } = play;
   const strips = query.includes('strips');
   const { face, follow } = legs(play);
   const until = async (what, done, most) => {
@@ -35,7 +35,6 @@ export default async (play) => {
   expect(now.gap < 0.02 && now.day === 0 && now.cars.length === 0, `nothing has begun: ${JSON.stringify(now)}`);
 
   // ---- The chain: a click is one good pull, and with the hand it goes as far as the hand does ----
-  await face(Math.atan2(-1.14, -0.7), 0.1);
   const { x, y } = await gan('hit', 'chain');
   await moveTo([x, y], 0.4);
   expect((await state()).under === 'chain', 'the hand is on the chain');
@@ -81,7 +80,10 @@ export default async (play) => {
   await until('the bonnet is on its stay', (one) => car(one).doors.bonnet === 1, 6);
   await shot('8-bonnet');
   await again();
-  expect(car(await state()).doors.bonnet === 1, 'it is still up');
+  now = await state();
+  expect(car(now).doors.bonnet === 1 && now.dock === 'bay_front', `it is still up, and one leans in: ${now.dock}`);
+  await key('KeyS');
+  await step(1);
   await click('bonnet');
   await until('the bonnet is shut', (one) => car(one).doors.bonnet === 0, 6);
 

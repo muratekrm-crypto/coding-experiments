@@ -4,14 +4,18 @@
  */
 import { Vector3 } from 'three';
 import type { Foley } from '../../../audio/foley.ts';
+import type { Block } from '../../camera/space.ts';
 import { boxIn } from '../../shop/things.ts';
 import type { Car } from './cars.ts';
+import { NOSE } from './lid.ts';
 import type { Shop } from '../shop.ts';
 import type { Part } from './parts.ts';
 
 type At = [number, number, number];
 type Voice = { open(at: At): void; swings(speed: number, at: At): void; shut(hard: number, at: At): void };
 
+/** The open bonnet of a car in the bay, for a head that has to go round it. */
+const RAISED: readonly Block[] = [{ at: [0, 1.38, -0.99], size: [1.42, 0.05, 1.12], tilt: 0.995 }];
 const DOORS = ['fl', 'fr', 'rl', 'rr'];
 /** From one end to the other in a second is a slam. */
 const SLAM = 2.5;
@@ -36,6 +40,7 @@ export function openings(shop: Shop): Part {
 
   /** One that has come to rest in the way is in the way. */
   const rests = (name: string): void => {
+    if (name === 'bonnet') ground.gate('bonnet', known.get(name)!.share < 0.5 ? null : { blocks: RAISED });
     if (!DOORS.includes(name)) return;
     const { box, on } = things.get(thingOf(name))!;
     const now = box.clone().applyMatrix4(on!.matrixWorld);
@@ -46,6 +51,7 @@ export function openings(shop: Shop): Part {
   const leaves = (): void => {
     for (const one of takeDown) one();
     for (const name of known.keys()) ground.gate(`car door ${name}`, null);
+    ground.gate('bonnet', null);
     known.clear();
     takeDown = [];
     car = null;
@@ -60,11 +66,12 @@ export function openings(shop: Shop): Part {
       takeDown.push(things.add({
         name: thingOf(name), box: boxIn(on), on,
         // Whoever leans over the engine has the sheet over their head and means what is under it.
-        ready: () => rig.dock === null,
+        ready: () => rig.dock === null || (name === 'bonnet' && rig.dock.id === NOSE.id),
         use() {
           const opens = view.isOpen(name) < 0.5;
-          if (opens) says(name).open(middle(name));
-          view.open(name, opens ? 1 : 0);
+          // That one is lifted by hand.
+          if (name === 'bonnet') shop.hands.lid.go(opens);
+          else view.open(name, opens ? 1 : 0);
         },
       }));
       rests(name);
@@ -76,6 +83,7 @@ export function openings(shop: Shop): Part {
     const one = known.get(name)!;
     if (share !== one.share) {
       const speed = Math.abs(share - one.share) / Math.max(dt, 1e-3);
+      if (one.share === 0) says(name).open(middle(name));
       if (share === 0) says(name).shut(Math.min(1, speed / SLAM), middle(name));
       else says(name).swings(speed, middle(name));
       Object.assign(one, { share, moves: true });

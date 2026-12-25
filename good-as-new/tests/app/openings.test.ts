@@ -37,7 +37,7 @@ function yard() {
   const player = { rig: { dock: null as object | null } };
   const cars: { bay: object | null } = { bay: { rolls: { going: null }, view } };
   const shop = {
-    cars, things, player, stage: { touch() {} }, note: says('note'), done: says('done'),
+    cars, things, player, hands: { lid: { go: (up: boolean) => view.open('bonnet', up ? 1 : 0) } }, stage: { touch() {} }, note: says('note'), done: says('done'),
     ground: { gate: (name: string, gate: unknown) => (gate === null ? gates.delete(name) : gates.set(name, gate)) },
     foley: {
       bonnet: { latch: says('latch'), lift: says('lift'), stay: says('stay'), drop: says('drop') },

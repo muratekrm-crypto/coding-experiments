@@ -38,6 +38,8 @@ import type { KeptCars } from './shop/cars.ts';
 import { inBay } from './shop/traffic.ts';
 import { coming, Day } from './shop/day.ts';
 import type { KeptDay } from './shop/day.ts';
+import { Hands } from './shop/hands.ts';
+import type { KeptHands } from './shop/hands.ts';
 import { HourShown } from './shop/hour.ts';
 import { PARTS } from './shop/parts.ts';
 import type { Part } from './shop/parts.ts';
@@ -84,6 +86,7 @@ interface Place extends Whereabouts {
   readonly lamps: readonly LampName[];
   readonly cars: KeptCars;
   readonly day: KeptDay;
+  readonly hands: Partial<KeptHands>;
   readonly parts: Readonly<Record<string, unknown>>;
 }
 
@@ -99,15 +102,18 @@ export class Shop implements Scene {
   readonly chain: Chain;
   readonly cars: Cars;
   readonly day: Day;
+  /** On the car in the bay. */
+  hands!: Hands;
   readonly hour = new HourShown();
   /** What the air and the street sound like. `air.arrive(spot)` says how something outside is heard. */
   readonly air: Surroundings;
   readonly street: Street;
   readonly nth = 0;
-  /** There is nothing else to do as long as the shutter is down. */
+  /** There is nothing else to do as long as the shutter is down, and later it is a spanner. */
   get pull(): 'waits' | 'pulls' | null {
     if (this.chain.held) return 'pulls';
-    return this.room.shutter.gap < HEAD && this.under === 'chain' ? 'waits' : null;
+    if (this.room.shutter.gap < HEAD && this.under === 'chain') return 'waits';
+    return this.hands.pull;
   }
 
   /** Behind the title it has long been open. */
@@ -148,8 +154,9 @@ export class Shop implements Scene {
     });
     const [room] = await Promise.all([share(0.4, Room.load(stage, models)), share(0.1, stage.load())]);
     const shop = new Shop(kit, models, room, play);
-    await share(0.3, shop.cars.load());
-    await share(0.2, shop.#fill());
+    await share(0.2, shop.cars.load());
+    shop.hands = await share(0.15, Hands.load(shop, kit.base));
+    await share(0.15, shop.#fill());
     shop.begin();
     return shop;
   }
@@ -271,7 +278,7 @@ export class Shop implements Scene {
 
   /** Where something is that a script may point at. */
   point(name: string): Vector3 | null {
-    return this.things.middle(name) ?? (name in MARKS ? new Vector3(...MARKS[name as MarkId].at) : null);
+    return this.hands.point(name) ?? this.things.middle(name) ?? (name in MARKS ? new Vector3(...MARKS[name as MarkId].at) : null);
   }
 
   // ---- Beginnings and saves
@@ -332,7 +339,7 @@ export class Shop implements Scene {
     return {
       dock: rig.dock?.id ?? null, x, z, yaw: rig.look.yaw, pitch: rig.look.pitch, above: this.ground.above, title: this.#title,
       shutter: this.chain.goal, open: this.#swings.filter(({ goal }) => goal > 0.5).map(({ name }) => name), lamps: this.room.others,
-      cars: this.cars.kept, day: this.day.kept,
+      cars: this.cars.kept, day: this.day.kept, hands: this.hands.kept,
       parts: { ...this.#kept, ...Object.fromEntries([...this.#parts].flatMap(([name, part]) => (part.keep === undefined ? [] : [[name, part.keep()]]))) },
     };
   }
@@ -340,7 +347,7 @@ export class Shop implements Scene {
   /** What a beginning looks like: behind the title a morning that has long begun, and for you one that hasn't. */
   #first(): Place {
     const cars = this.#visitor ?? NOBODY;
-    return { dock: null, ...(this.#title ? TITLE : cars === NOBODY ? BEGINS : BEFORE), above: false, title: this.#title, shutter: this.#title || cars !== NOBODY ? UP : 0, open: [], lamps: [], cars, day: { coming: [], leaving: [] }, parts: {} };
+    return { dock: null, ...(this.#title ? TITLE : cars === NOBODY ? BEGINS : BEFORE), above: false, title: this.#title, shutter: this.#title || cars !== NOBODY ? UP : 0, open: [], lamps: [], cars, day: { coming: [], leaving: [] }, hands: {}, parts: {} };
   }
 
   stand(kept: unknown): void {
@@ -353,8 +360,11 @@ export class Shop implements Scene {
     this.#bars();
     for (const swing of this.#swings) swing.set(all.open.includes(swing.name) ? 1 : 0);
     this.room.others = all.lamps;
+    this.hands.forget();
     this.cars.kept = all.cars;
     this.day.kept = all.day;
+    this.hands.kept = all.hands;
+    this.hands.recall();
     this.#kept = all.parts;
     for (const [name, part] of this.#parts) part.stand?.(all.parts[name]);
     ground.put(this.player, all.x, all.z, all.above);
@@ -374,15 +384,17 @@ export class Shop implements Scene {
   frame(dt: number): void {
     this.ground.step(this.player);
     this.player.frame(dt);
+    this.hands.frame(dt);
   }
 
   step(dt: number): void {
     const { game, day, cars } = this;
     this.#moves(dt);
     cars.step(dt);
+    this.hands.step(dt);
     game.tick(dt);
     day.step(dt);
-    const events = game.drain();
+    const events = [...this.hands.heard(), ...game.drain()];
     for (const event of events) {
       day.hear(event);
       for (const part of this.#parts.values()) part.hear?.(event);
@@ -418,6 +430,7 @@ export class Shop implements Scene {
     const ear = this.player.rig.eye.toArray();
     this.#sun(dt);
     this.cars.show(dt, ear, events);
+    this.hands.show();
     for (const part of this.#parts.values()) part.step?.(dt);
     const { state: { clock }, content } = this.game;
     const { month, weekday } = dateOf(content.plan!, clock.day);

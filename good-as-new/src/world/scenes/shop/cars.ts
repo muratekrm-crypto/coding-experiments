@@ -17,7 +17,7 @@ import { runFor, signals } from '../../../sim/index.ts';
 import type { CarId, CarRun, Comes, GameEvent, Signals } from '../../../sim/index.ts';
 import { loadCar } from '../../car/view.ts';
 import type { Load } from '../../car/springs.ts';
-import type { CarView } from '../../car/view.ts';
+import type { CarModels, CarView } from '../../car/view.ts';
 import type { Models } from '../../render/model.ts';
 import type { Regions } from '../../render/regions.ts';
 import type { Stage } from '../../render/stage.ts';
@@ -191,6 +191,7 @@ export class Cars {
   /** On their way home: for a moment they go on living, until whoever drives has switched off. */
   readonly #home = new Map<CarId, number>();
   #views: Views | null = null;
+  #models: CarModels | null = null;
   #truck: Truck | null = null;
 
   constructor(kit: CarsKit) {
@@ -207,12 +208,18 @@ export class Cars {
   async load(): Promise<void> {
     const { stage, models, game } = this.#kit;
     const [packs, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
+    this.#models = packs;
     this.#views = new Views(stage, game().content.cars.keklik!, packs, press);
   }
 
   /** The tow truck. Until it is there, what it would bring is pushed. */
   async loadTruck(): Promise<void> {
     this.#truck = await Truck.load(this.#kit);
+  }
+
+  /** What all of them are made of. */
+  get models(): CarModels {
+    return this.#models!;
   }
 
   get all(): readonly Car[] {
