@@ -100,6 +100,23 @@ describe('a part under a hand', () => {
     rests(l);
     assert.equal(l.fitted('lead_2'), false);
   });
+
+  test('and so has whoever has a computer that thinks slowly about how a hand goes there', async (t) => {
+    const l = await lab();
+    // Whoever asks the time has none left.
+    let now = performance.now();
+    t.mock.method(performance, 'now', () => (now += 40));
+    l.go('lead_2');
+    const { x, y } = l.browser;
+    l.browser.down();
+    l.frame();
+    for (const side of [1, -1, 1]) l.moveTo(x + side * 90, y - 40, 0.12);
+    // And the mouse is back where it was before the hand is there.
+    l.moveTo(x, y, 0.05);
+    l.browser.up();
+    rests(l);
+    assert.equal(l.fitted('lead_2'), false);
+  });
 });
 
 describe('the belt', () => {

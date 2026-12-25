@@ -609,6 +609,7 @@ export class Parts implements Verb, Hands {
     if (this.layout.of(thing.key)?.on !== 'cloth' && thing.place !== 'on') return null;
     const known = this.#ask(thing, meant.gap ? thing.middle : under.at);
     this.#look(known, LOOKS);
+    this.work.soon = known.found === null;
     if (known.found === null || known.found.length === 0) return null;
     const side = this.#sideFor(thing, known, known.point);
     const hold = known.found.find((one) => one.side === side) ?? known.found[0]!;

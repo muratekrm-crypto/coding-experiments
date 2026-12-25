@@ -103,6 +103,8 @@ export class Moving implements Job {
   #alone: boolean;
   #time = 0;
   readonly #moved = new Vector3();
+  /** The farthest somebody has pulled before the hand was there. */
+  readonly #pulled = new Vector3();
   readonly #ray = new Ray();
   readonly #point: Vector3;
   #search: Search<readonly Taking[]> | null;
@@ -252,6 +254,7 @@ export class Moving implements Job {
     this.#think();
     if (this.phase === 'look') {
       if (this.#search !== null) {
+        this.#early(dt);
         this.#sets(into);
         return true;
       }
@@ -263,6 +266,7 @@ export class Moving implements Job {
       this.#go(this.#far ? 'fetch' : 'reach');
       if (this.back && !this.#far) this.#ahead(this.#home);
     }
+    if (this.phase === 'reach') this.#early(dt);
     this.#act(dt);
     // It has become something else in that very step.
     if (this.#done) {
@@ -358,7 +362,17 @@ export class Moving implements Job {
     if (!this.#there) return;
     work.foley.knock(hands.stuff(thing.slot), 0.1 + 0.08 * thing.weight, this.#spot);
     work.note('takes', thing.slot);
+    // However long the hand has taken: what was pulled by then counts, and the last jerk is one that is seen.
+    if (!this.#held && !this.back) this.#moved.copy(this.#pulled);
+    this.loosened = Math.min(this.loosened, hands.sticks(thing.slot) - 0.5);
     this.#go(this.back ? 'close' : 'sit');
+  }
+
+  /** Somebody pulls, and the hand is still on its way. */
+  #early(dt: number): void {
+    if (this.back || !this.#held) return;
+    if (this.#moved.lengthSq() > this.#pulled.lengthSq()) this.#pulled.copy(this.#moved);
+    this.#counts(dt);
   }
 
   #inShy(): void {
@@ -377,7 +391,6 @@ export class Moving implements Job {
     if (why === null) this.#rock(dt, !feels);
     else this.#refuse(dt, why);
     if (this.phase !== 'sit') return;
-    // A pull that was over before the hand was there counts all the same.
     if (this.#held || (feels ? this.#time < TAKE.feels : this.#time < 0.3)) return;
     thing.rocked.held = false;
     this.#still();
@@ -399,14 +412,33 @@ export class Moving implements Job {
     rocked.axis.normalize();
   }
 
+  /** How far to one side it is pulled, and how hard. */
+  get #sideways(): number {
+    return clamp(this.#moved.dot(RIGHT) / PART.reach, -1, 1) + clamp(this.#moved.y / PART.reach, -1, 1) * 0.4;
+  }
+
+  get #tug(): number {
+    return clamp(this.#moved.length() / TAKE.tug, 0, 1);
+  }
+
+  /** Every time to and fro loosens it, and so does a steady pull. */
+  #counts(dt: number): void {
+    const [side, tug] = [this.#sideways, this.#tug];
+    if (this.#way === 0 ? Math.abs(side) > 0.45 : (this.#turned - side) * this.#way > PART.back) {
+      this.loosened += this.#way === 0 ? 0.5 : 1;
+      this.#way = this.#way === 0 ? Math.sign(side) : -this.#way;
+      this.#turned = side;
+    }
+    this.#turned = this.#way > 0 ? Math.max(this.#turned, side) : Math.min(this.#turned, side);
+    if (tug > 0.55) this.loosened += dt * TAKE.steady * tug;
+  }
+
   /** Free, or only stuck: more play with every time to and fro, and then it is off. */
   #rock(dt: number, counts: boolean): void {
     const { thing } = this;
     const hands = this.#hands;
     const { work } = hands;
-    const moved = this.#moved;
-    const side = clamp(moved.dot(RIGHT) / PART.reach, -1, 1) + clamp(moved.y / PART.reach, -1, 1) * 0.4;
-    const tug = clamp(moved.length() / TAKE.tug, 0, 1);
+    const [side, tug] = [this.#sideways, this.#tug];
     const most = hands.sticks(thing.slot);
     const before = this.loosened;
     thing.rocked.turn = clamp(Math.abs(side) + tug * 0.3, 0, 1) * (TAKE.rocks + TAKE.more * Math.min(3, this.loosened));
@@ -418,13 +450,7 @@ export class Moving implements Job {
       }
       return;
     }
-    if (this.#way === 0 ? Math.abs(side) > 0.45 : (this.#turned - side) * this.#way > PART.back) {
-      this.loosened += this.#way === 0 ? 0.5 : 1;
-      this.#way = this.#way === 0 ? Math.sign(side) : -this.#way;
-      this.#turned = side;
-    }
-    this.#turned = this.#way > 0 ? Math.max(this.#turned, side) : Math.min(this.#turned, side);
-    if (tug > 0.55) this.loosened += dt * TAKE.steady * tug;
+    this.#counts(dt);
     if (Math.floor(this.loosened * 2) > Math.floor(before * 2) && this.loosened < most) {
       if (thing.shape.way === 'tube') work.foley.hose(0.5, this.loosened / most, this.#spot);
       work.foley.part.stick(this.#size, hands.stuff(thing.slot), this.#spot);

@@ -323,6 +323,7 @@ export class Work {
 
   /** The bolt a ring is held over, ready to go down. */
   get over(): Bolt | null {
+    if (this.soon) return null;
     return this.bolts.find(({ spot: { id } }) => this.#task === null && this.limb.to === `ready ${id}`) ?? null;
   }
 
@@ -346,6 +347,8 @@ export class Work {
 
   /** Fills in where the bare hand waits, while the cursor is on something it could take hold of. */
   hint: Hint | null = null;
+  /** The cursor is on such a thing, and it isn't clear yet how one takes it. That is what a press means now, and not the bolt the hand still lingers over. */
+  soon = false;
 
   /** The way the handle of a bolt points in the middle of its arc. What a pull means is measured against that. */
   middle(bolt: Bolt): Vector3 {

@@ -517,7 +517,8 @@ export class Verbs {
   /** Somewhere to wait for a hand with nothing to do. */
   #hover(): void {
     const { player: { gestures, pointer }, work } = this;
-    this.work.hint = null;
+    work.hint = null;
+    work.soon = false;
     if (!work.here || gestures.busy || work.busy) return;
     const ray = pointer.ray();
     if (this.#tool === null && this.ways.under(ray) !== null) return;
