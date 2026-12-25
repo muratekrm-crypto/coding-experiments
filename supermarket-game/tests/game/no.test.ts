@@ -212,17 +212,38 @@ describe('the sign in the door', () => {
     lab.place(6.5, -0.8, SIGN);
     lab.run(0.3);
     expect(angle()).toBeGreaterThan(1.4);
+    // The leaf is shut first, in the same movement.
     lab.tap('MouseLeft');
+    lab.run(0.6);
     expect(state.clock.phase).toBe('open');
+    expect(angle()).toBeLessThan(0.3);
   });
 
-  it('is left alone by whoever carries a carton through the door', async () => {
-    const { lab } = await shelf();
-    lab.state.clock.phase = 'morning';
-    hold(lab, PEAS, 12);
-    lab.place(6.5, -1.3, SIGN);
-    lab.run(0.2);
-    lab.tap('MouseLeft');
-    expect(lab.state.clock.phase).toBe('morning');
+  describe.each([['closed', false], ['open', true]])('with a full carton in the hands, %s', (_, isOpen) => {
+    // Before the shut leaf, and in the open doorway from inside and from outside.
+    it.each([[-1.3, 0, true], [-0.8, -0.4, false], [1.5, 0.6, false]])('says why it cannot be turned, from z %d', async (z, by, isShut) => {
+      const { lab } = await shelf();
+      const { state } = lab;
+      state.clock.phase = 'morning';
+      hold(lab, PEAS, 12);
+      const carton = close(lab);
+      carton.open = isOpen;
+      if (!isShut) {
+        lab.place(6.5, by, SIGN);
+        lab.run(1);
+      }
+      lab.place(6.5, z, SIGN);
+      lab.run(0.1);
+      expect(lab.player.aim?.target.kind).toBe('sign');
+      // In the open doorway nobody asked yet, and it says nothing of itself.
+      expect(lab.offers.some(({ unless }) => unless !== null)).toBe(isShut);
+      lab.cues.length = 0;
+      lab.tap('MouseLeft');
+      expect(lab.cues).toEqual(['refuse']);
+      expect(JSON.stringify(lab.prompt)).toContain('Put the carton down first');
+      lab.run(1);
+      expect(state.clock.phase).toBe('morning');
+      expect(carton.open).toBe(isOpen);
+    });
   });
 });

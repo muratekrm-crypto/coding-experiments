@@ -258,9 +258,13 @@ function topAfter(seconds: number, h: number): number {
   return (h - low) * 0.3 + low;
 }
 
-/** The heel of the right hand comes down on it. Then the left one tucks it under the arm. */
-export const flatten: Maker = (tools, { target }) => {
+/** Metres a hand goes along with cardboard that it lets go of. */
+const GOES_ALONG = 0.2;
+
+/** The heel of the right hand comes down on it. Then the left one tucks it under the arm, or sends it on its way `to` somewhere. */
+export const flatten: Maker = (tools, { target, to }) => {
   const { carton, onCarton } = tools;
+  const away = tools.spot(to);
   const hits = secondsTo('flatten', 'hits');
   const isHeld = target === undefined;
   const spot = tools.spot(target);
@@ -292,12 +296,21 @@ export const flatten: Maker = (tools, { target }) => {
         goal.shape = mixed(goal.shape, ease(t / FOLD));
       },
     },
-    { ...tools.home('left'), takes: TUCK - FOLD, lasts: TUCK - FOLD },
+    to ? {
+      takes: TUCK - FOLD, lasts: TUCK - FOLD - 0.03, shapes: 0.1,
+      aim(goal, t) {
+        onCarton('left', goal, place);
+        goal.at.y += (topAfter(FOLD, h) - h) * 0.9;
+        goal.at.addScaledVector(v.copy(away.at).sub(goal.at).normalize(), GOES_ALONG * ease(t / (TUCK - FOLD)));
+        goal.shape = SHAPES.open;
+      },
+    } : { ...tools.home('left'), takes: TUCK - FOLD, lasts: TUCK - FOLD },
   ];
   const flat = SHAPES.flat;
   const shape = flat.slice();
   const mixed = (hold: Float64Array, share: number) => mixShapes(hold, flat, share * 0.7, shape);
-  return { steps: { right, left } };
+  // What has fallen lies there: nobody waits over it with open hands.
+  return { steps: { right, left }, ...(to && { leaves: 'both' }) };
 };
 
 /** Cardboard from under the left arm: the flat of the hand on it all the way, and a last push. */

@@ -51,10 +51,13 @@ interface Folding {
   product: ProductId;
   since: number;
   by: number;
+  /** It is let go of before it was under the arm: into that place of a cage, or down to there. */
+  goes?: { cage: number; place: number } | { to: Pose };
 }
 
 /** Some on their way from an arm into a cage. */
 interface Toss {
+  by: number;
   solids: Solid[];
   products: (ProductId | null)[];
   /** Where the arm was, and which of those under it they were. */
@@ -68,6 +71,7 @@ interface Toss {
 
 /** Some that somebody leaves at the kerb. Nobody counts them there: they lie until one has seen it. */
 interface Left {
+  by: number;
   solids: Solid[];
   from: Pose;
   to: Pose;
@@ -76,6 +80,8 @@ interface Left {
 
 /** Seconds until they lie, and until they are gone. */
 const [FALLS, LIES] = [0.32, 1.6];
+/** Metres from the player to where they lie: in sight, wherever the arm had them. */
+const FALL = { ahead: 0.8, left: 0.32 };
 
 interface Stack {
   solids: Solid[];
@@ -87,7 +93,7 @@ interface Stack {
 }
 
 export interface Cards {
-  /** `holding` is where the hands of the player are, if somebody says so and nothing else is in them. */
+  /** `holding` is where the player has theirs, if somebody says so. */
   follow(state: WorldState, now: number, holding: Pose | null): void;
   /** Takes over the solid of an open, empty carton. */
   fold(solid: Solid, from: Pose, size: { w: number; h: number; d: number }, product: ProductId, by: number, now: number): void;
@@ -176,7 +182,7 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
 
   function carry(state: WorldState, by: number, count: number, holding: Pose | null): void {
     let busy = 0;
-    for (const folding of foldings) if (folding.by === by) busy++;
+    for (const folding of foldings) if (folding.by === by && !folding.goes) busy++;
     if (armOf(state, by, holding)) setStack(arms, by, Math.max(0, count - busy), state, arm, onArm);
   }
 
@@ -195,7 +201,7 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
   function followFolding(state: WorldState, one: Folding, now: number, holding: Pose | null): boolean {
     const { solid, from, size: { w, h, d }, product, since, by } = one;
     const t = now - since;
-    if (t >= TUCK) return false;
+    if (t >= (one.goes ? FOLD : TUCK)) return false;
     if (t < FOLD) {
       // It comes up to meet the hand. Then the flaps swing out, and the sides go down between them.
       const way = flatAt(t);
@@ -230,12 +236,38 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
     flat?.remove();
   }
 
+  /** Flat now, it goes on with the others. */
+  function letGo({ from: { y, ...from }, size: { h }, product, since, by, goes }: Folding, now: number): void {
+    if (!goes) return;
+    const at = { ...from, y: y + h * 0.3 };
+    const go = { by, solids: [printed(product)], from: at, since: Math.min(now, since + FOLD) };
+    if ('to' in goes) leaving.push({ ...go, to: goes.to });
+    else tosses.push({ ...go, products: [product], lowest: 0, cage: goes.cage, first: goes.place });
+  }
+
+  /**
+   * The uppermost `count` leave this arm. Those of them that are still being folded go last, and nobody waits for them but
+   * the rest: `since` is when all of them set off.
+   */
+  function letGoOf(by: number, count: number, now: number) {
+    const fresh = foldings.filter((one) => one.by === by && !one.goes).slice(-count);
+    const since = fresh.reduce((latest, one) => Math.max(latest, one.since + FOLD), now);
+    // A full arm was emptied right before the last one was folded.
+    for (const one of [...tosses, ...leaving]) if (one.by === by && now - one.since < 0.02) one.since = since;
+    const stack = arms.get(by);
+    const rest = count - fresh.length;
+    const lowest = stack && rest > 0 ? Math.max(0, stack.solids.length - rest) : 0;
+    const taken = stack && rest > 0 ? { solids: stack.solids.splice(lowest), products: stack.products.splice(lowest), from: { ...stack.at }, lowest } : null;
+    return { fresh, since, taken: taken && taken.solids.length > 0 ? taken : null };
+  }
+
   /** How many of those in this cage are still in the air. `goal` is where the cage has its first one. */
-  function followTosses(cage: number, now: number): number {
-    let flying = 0;
+  function followTosses(state: WorldState, cage: number, now: number, holding: Pose | null): number {
+    let flying = foldings.filter(({ goes }) => goes && 'cage' in goes && goes.cage === cage).length;
     for (let i = tosses.length - 1; i >= 0; i--) {
-      const { solids, products, from, lowest, cage: into, first, since } = tosses[i] as Toss;
+      const { by, solids, products, from, lowest, cage: into, first, since } = tosses[i] as Toss;
       if (into !== cage) continue;
+      if (now < since) keepUnderArm(state, by, from, holding);
       const t = (now - since) / TOSS;
       if (t >= 1) {
         for (const solid of solids) solid.remove();
@@ -247,6 +279,11 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       solids.forEach((solid, n) => show(solid, tossed(within(from, onArm(lowest + n, own), start), within(goal, inCage(first + n, own), end), t, spot)));
     }
     return flying;
+  }
+
+  /** They wait where they are for the one that is being folded, wherever the arm goes. */
+  function keepUnderArm(state: WorldState, by: number, from: Pose, holding: Pose | null): void {
+    if (armOf(state, by, holding)) copyPose(arm, from);
   }
 
   /** Down like a leaf that is too heavy to sail. Returns false once they are gone. */
@@ -277,6 +314,13 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       const rest = new Map<number, number>();
       for (let i = foldings.length - 1; i >= 0; i--) {
         const one = foldings[i] as Folding;
+        if (one.goes) {
+          if (followFolding(state, one, now, holding)) continue;
+          letGo(one, now);
+          drop(one);
+          foldings.splice(i, 1);
+          continue;
+        }
         const held = one.by === 0 ? left : bodies[one.by]?.hands.left;
         const has = rest.get(one.by) ?? (held?.kind === 'cards' ? held.count : 0);
         rest.set(one.by, has - 1);
@@ -294,11 +338,12 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
         const solid = furniture.get(Number(id));
         if (!solid?.socket('cards', matrix)) continue;
         poseOf(matrix.elements, goal);
-        setStack(cages, Number(id), Math.max(0, (shop.cages[id] ?? 0) - followTosses(Number(id), now)), state, goal, inCage);
+        setStack(cages, Number(id), Math.max(0, (shop.cages[id] ?? 0) - followTosses(state, Number(id), now, holding)), state, goal, inCage);
       }
       sweep(cages);
       for (let i = leaving.length - 1; i >= 0; i--) {
         const one = leaving[i] as Left;
+        if (now < one.since) keepUnderArm(state, one.by, one.from, holding);
         if (followLeft(one, now)) continue;
         for (const solid of one.solids) solid.remove();
         leaving.splice(i, 1);
@@ -311,20 +356,23 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       foldings.push({ solid, flat: null, from: { ...from }, size, product, since: now, by });
     },
     toss(by, count, cage, inside, now) {
-      const stack = arms.get(by);
-      if (!stack) return;
-      const products = stack.products.slice(-count);
-      const solids = products.map(printed);
-      tosses.push({ solids, products, from: { ...stack.at }, lowest: stack.products.length - products.length, cage, first: inside - products.length, since: now });
+      const { fresh, since, taken } = letGoOf(by, count, now);
+      fresh.forEach((one, i) => void (one.goes = { cage, place: inside - fresh.length + i }));
+      if (taken) tosses.push({ by, ...taken, cage, first: inside - count, since });
     },
     leave(by, count, now) {
-      const stack = arms.get(by);
-      if (!stack) return;
+      const at = arms.get(by)?.at;
       const { elements: m } = eye.matrixWorld;
       const heading = Math.atan2(-(m[8] as number), -(m[10] as number));
-      const ahead = by === 0 ? 0.55 : 0;
-      const to = standAt(createPose(), stack.at.x + Math.sin(heading) * ahead, 0.006, stack.at.z + Math.cos(heading) * ahead, heading + 0.25);
-      leaving.push({ solids: stack.products.slice(-count).map(printed), from: { ...stack.at }, to, since: now });
+      const { fresh, since, taken } = letGoOf(by, count, now);
+      const under = leaving.filter((one) => one.by === by && one.since === since).reduce((sum, { solids }) => sum + solids.length, 0);
+      const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+      const [x, z] = by === 0
+        ? [(m[12] as number) + sin * FALL.ahead + cos * FALL.left, (m[14] as number) + cos * FALL.ahead - sin * FALL.left]
+        : [at?.x ?? fresh[0]?.from.x ?? 0, at?.z ?? fresh[0]?.from.z ?? 0];
+      const ground = (i: number): Pose => standAt(createPose(), x, 0.006 + i * FLAT.d, z, heading + 0.25);
+      if (taken) leaving.push({ by, solids: taken.solids, from: taken.from, to: ground(under), since });
+      fresh.forEach((one, i) => void (one.goes = { to: ground(under + (taken?.solids.length ?? 0) + i) }));
     },
     settle() {
       foldings.forEach(drop);
@@ -340,7 +388,8 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       folded.length = 0;
     },
     get count() {
-      let count = foldings.length + tosses.reduce((sum, { solids }) => sum + solids.length, 0);
+      // Nobody counts what lies at the kerb.
+      let count = foldings.filter(({ goes }) => !goes || 'cage' in goes).length + tosses.reduce((sum, { solids }) => sum + solids.length, 0);
       for (const stacks of [arms, cages]) for (const { solids } of stacks.values()) count += solids.length;
       return count;
     },

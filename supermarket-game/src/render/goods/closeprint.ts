@@ -5,7 +5,7 @@
 import { products } from '../../data/index';
 import type { ProductId } from '../../data/types';
 import { hasLabels, loadDesign, printLabel, type Size } from '../../label/library';
-import { loadLetters, NAME, SMALL } from './letters';
+import { FACES, loadLetters } from './letters';
 import { printPlain } from './plain';
 import { UPRIGHT } from './upright';
 
@@ -26,7 +26,7 @@ export interface Answer {
 
 async function printed({ product, page, isPlain }: Wish): Promise<ImageBitmap> {
   if (isPlain || !(await hasLabels(products.get(product).brand))) {
-    for (const face of [NAME, SMALL]) face.url = new URL(face.url, page).href;
+    for (const face of FACES) face.url = new URL(face.url, page).href;
     await loadLetters();
     return createImageBitmap(printPlain(product, CLOSE), UPRIGHT);
   }

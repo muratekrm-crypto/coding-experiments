@@ -6,6 +6,7 @@ import { maps } from '../../src/audio/maps';
 import { createPlayer } from '../../src/audio/player';
 import type { AnyRule, Hit } from '../../src/audio/rules';
 import { soundIds, sounds, type SoundId } from '../../src/audio/table';
+import { slotPacking } from '../../src/data/fitting';
 import { POURS, tippedAt } from '../../src/render/goods/pace';
 import type { Command, Sim, SimEvent } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
@@ -64,6 +65,17 @@ describe('the maps', () => {
     // The first one is heard when the first tin has reached the board.
     expect(delays[0]).toBeCloseTo(POURS);
     expect(delays.at(-1)).toBeCloseTo(POURS + tippedAt(8));
+  });
+
+  it('say in words that a place is full to whoever has not filled it', () => {
+    const sim = startPreset('slice');
+    const found = Object.values(sim.state.shop.furniture).flatMap(({ id, slots }) => slots.flatMap((row, level) => row.map((slot, i) => ({ slot, name: `${id}:${level}:${i}` })))).find(({ slot }) => slot.product === 'vob_garden_peas')!;
+    const kind = sim.state.shop.furniture[Number(found.name.split(':')[0])]!.kind;
+    const total = slotPacking(kind, Number(found.name.split(':')[1]), 'vob_garden_peas')!.capacity;
+    const wordsOf = (by: number) =>
+      hear(sim, [{ type: 'slot.poured', tick: 0, slot: found.name, product: 'vob_garden_peas', count: 1, places: [total - 1], from: [0], carton: 1, total, by } as unknown as SimEvent]).flatMap(({ caption }) => caption ?? []);
+    expect(wordsOf(0)).toEqual([]);
+    expect(wordsOf(1)).toEqual(['The place is full']);
   });
 
   it('click up for dearer and down for cheaper', () => {

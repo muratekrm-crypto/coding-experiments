@@ -39,10 +39,10 @@ export async function openHands({ preset = 'slice', isPlain = false, fov = 58, o
   }, ...others]);
   const seen = (ctx) => Object.assign(Object.create(ctx), { view });
   lab.frame();
-  const { offer: hands, limbs } = all;
+  const { offer: hands, limbs, arms } = all;
 
   return {
-    lab, hands, limbs, rig, eye, shown, view,
+    lab, hands, limbs, arms, rig, eye, shown, view,
     /** A point as far away as the eye sees it: to the right, up, ahead. */
     ahead(right, up, far) {
       const { x, y, z } = eye.position.clone().set(right, up, -far).applyMatrix4(eye.matrixWorld);

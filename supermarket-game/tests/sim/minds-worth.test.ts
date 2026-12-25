@@ -4,11 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { visitorsFor } from '../../src/sim/systems/arrivals';
+import { createMeter } from '../lib/effort';
 import { describeOnce, SIM } from '../lib/once.mjs';
 import { busyShop, carelessGoods, carelessLamps, hireClerks, labShop, quietGoods, salesOf, startShop, swapStands, TEA, thoughtfulGoods, tryOut } from './minds-lab';
 import { must } from './shop-helpers';
-
-declare const process: { cpuUsage(since?: { user: number }): { user: number } };
 
 describeOnce('days compared with each other', [...SIM, 'tests/sim'], () => {
   describe('what the player can do about it shows within a day', () => {
@@ -36,15 +35,12 @@ describeOnce('days compared with each other', [...SIM, 'tests/sim'], () => {
     hireClerks(sim);
     for (let i = 0; i < 900; i++) sim.tick();
     expect(Object.values(sim.state.shoppers).length).toBeGreaterThan(15);
-    // The best of several rounds, in time of this program alone, because others run on this machine. In the lab the
-    // whole day is measured.
-    let best = Infinity;
-    for (let round = 0; round < 8; round++) {
-      const start = process.cpuUsage();
-      for (let i = 0; i < 40; i++) sim.tick();
-      best = Math.min(best, process.cpuUsage(start).user / 1000 / 40);
+    // In milliseconds of a quiet machine, whatever else this one does. In the lab the whole day is measured.
+    const meter = createMeter();
+    for (let slice = 0; slice < 200; slice++) {
+      meter.run(() => sim.tick());
       sim.drain();
     }
-    expect(best).toBeLessThan(2.5);
+    expect(meter.usual()).toBeLessThan(2.5);
   });
 });

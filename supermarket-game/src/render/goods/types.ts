@@ -38,14 +38,17 @@ export interface Wave {
 }
 
 export interface Goods {
+  /** False in a new world until everything one sees there has its label: on the shelves, in the baskets and under the arms. */
+  readonly isPrinted: boolean;
   /** The outline around one of the goods, a price tag or a carton; null for none. */
   mark(target: GoodsTarget | null): void;
   /**
    * Where the carton, the tray or the flat cartons are that the player carries, in the world. Said in every frame by
    * whoever moves the hands: src/game/carry, later the hands themselves. null: goods wait in front of the camera.
    * The way into the hands and a throw are theirs, too. Down to the floor or into a rack a carton goes by itself.
+   * `underArm` is the place of the flat cartons, also while a carton is in the hands.
    */
-  hold(place: Matrix4 | null): void;
+  hold(place: Matrix4 | null, underArm?: Matrix4 | null): void;
   /** Asked for right before a slot is faced up: where its rows begin to close, and how fast that spreads. */
   wave(slot: string, wave: Wave): void;
   /** Places that would take what is in the hands: a strip of coloured paper lies in their rail until the next call. */

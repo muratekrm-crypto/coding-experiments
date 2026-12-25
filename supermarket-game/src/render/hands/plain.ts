@@ -8,7 +8,8 @@ import type { Ctx } from '../../app';
 import { cartonPacking, slotPacking } from '../../data/fitting';
 import { packages, products } from '../../data/index';
 import type { ProductId } from '../../data/types';
-import { isAimedAt, isThrown } from '../../game/player';
+import { isAimedAt, isThrown, letsGo } from '../../game/player';
+import { HANGS } from '../../game/things/sign';
 import { beside } from '../../game/stock/along';
 import { headingOfTurn } from '../../shared/heading';
 import { findSlot, placeInRack, type CartonPlace } from '../../sim/state/shop';
@@ -73,6 +74,8 @@ function aimed({ player: { aim } }: Ctx, ...kinds: string[]): Place | null {
   return aim && kinds.includes(aim.target.kind) ? { ...aim.at } : null;
 }
 
+const atFeet = ({ player: { eye, pose } }: Ctx): Place => ({ x: eye.x + Math.sin(pose.heading) * 0.8, y: eye.y - 0.9, z: eye.z + Math.cos(pose.heading) * 0.8 });
+
 export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
   if ('by' in event && event.by !== 0) return;
   switch (event.type) {
@@ -89,7 +92,7 @@ export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
     case 'carton.flattened': {
       const place = placeOf(ctx, event.at);
       const action = event.type === 'carton.opened' ? 'open' : 'flatten';
-      if (!place) hands.play(action);
+      if (!place) hands.play(action, letsGo(ctx) === null ? {} : { to: aimed(ctx, 'floor', 'furniture') ?? atFeet(ctx) });
       else {
         // One that stands somewhere is worked on from above.
         const { w, h } = cartonPacking(event.product);
@@ -98,13 +101,10 @@ export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
       }
       return;
     }
-    case 'cards.dropped': {
-      const { eye, pose } = ctx.player;
-      hands.play('drop', {
-        target: inCageOf(ctx, event) ?? aimed(ctx, 'floor') ?? { x: eye.x + Math.sin(pose.heading) * 0.8, y: eye.y - 0.9, z: eye.z + Math.cos(pose.heading) * 0.8 },
-      });
+    case 'cards.dropped':
+      // The hands that fold the last one let all of them go.
+      if (letsGo(ctx) === null) hands.play('drop', { target: inCageOf(ctx, event) ?? aimed(ctx, 'floor') ?? atFeet(ctx) });
       return;
-    }
 
     case 'slot.poured':
     case 'slot.swept': {
@@ -161,8 +161,10 @@ export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
       return;
     case 'phase.changed': {
       // At closing time it turns by itself.
-      if (ctx.player.aim?.target.kind !== 'sign') return;
-      const [box] = ctx.player.things.of('sign')?.boxes(ctx, 1) ?? [];
+      const { aim, things, isAtSign } = ctx.player;
+      if (aim?.target.kind !== 'sign' && !isAtSign) return;
+      // The leaf goes the last bit of its way under the hand.
+      const [box] = isAtSign ? [{ ...HANGS, heading: 0 }] : (things.of('sign')?.boxes(ctx, 1) ?? []);
       if (!box) return;
       // The door turns the sign itself, as quickly as the hand. The leaf may stand open.
       const { x, y, z, heading } = box;

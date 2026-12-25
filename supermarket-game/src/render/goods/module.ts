@@ -117,6 +117,8 @@ function addTestFunctions({ test }: Ctx, shown: AllGoods, labels: Labels, closeu
     await test.advance(0);
     await labels.settled();
     await closeups.settled();
+    // The first picture of a new shop waits for them, and is a dear one with all of its shadows: whoever counts wants the next.
+    await test.advance(0);
     await before();
   };
 }

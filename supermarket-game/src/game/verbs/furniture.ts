@@ -19,6 +19,23 @@ const lamp: Verb<'furniture'> = {
   press: (ctx, target) => void ctx.player.act({ type: 'furniture.switch', piece: target.piece, on: !pieceOf(ctx, target)?.on }),
 };
 
+const roomIn = (ctx: Ctx, target: Target<'furniture'>) => {
+  const piece = pieceOf(ctx, target);
+  return ((piece && specs.get(piece.kind).cards) ?? 0) - (ctx.sim.state.shop.cages[target.piece] ?? 0);
+};
+const cardsUnderArm = ({ sim }: Ctx) => {
+  const { left } = sim.state.player.hands;
+  return left?.kind === 'cards' ? left.count : 0;
+};
+
+/** The empty carton in the hands goes in with those under the arm, if there is room for all of them. */
+const flattenIntoCage: Verb<'furniture'> = {
+  id: 'cards.drop.all', on: 'furniture', by: 'take',
+  says: (ctx) => (cardsUnderArm(ctx) > 0 ? 'Flatten, put all in' : 'Flatten, put it in'),
+  when: (ctx, target) => carriedBy(ctx.sim.state, 0)?.count === 0 && roomIn(ctx, target) > cardsUnderArm(ctx),
+  press: (ctx, { piece }) => ctx.player.carry.letGoOfAll(piece),
+};
+
 const cage: Verb<'furniture'> = {
   id: 'cards.drop', on: 'furniture', by: 'take', says: 'Put cardboard in',
   when(ctx, target) {
@@ -52,12 +69,15 @@ const radioTurn: Verb<'radio'> = {
 const phase = ({ sim }: Ctx) => sim.state.clock.phase;
 
 /** Whoever comes through the door with a carton opens that, and not the shop. */
-const hasHand = (ctx: Ctx) => carriedBy(ctx.sim.state, 0) === null || 'hands_full';
+const hasHand = (ctx: Ctx) => {
+  const carton = carriedBy(ctx.sim.state, 0);
+  return carton === null || (carton.kind === 'tray' ? 'Put the tray down first' : 'Put the carton down first');
+};
 
 const open: Verb<'sign'> = {
   id: 'sign.open', on: 'sign', by: 'take', says: 'Open the shop',
   when: (ctx) => phase(ctx) === 'morning' && hasHand(ctx),
-  press: (ctx) => void ctx.player.act({ type: 'shop.open' }),
+  press: (ctx) => ctx.player.shutDoorFor(() => ctx.player.act({ type: 'shop.open' })),
 };
 
 /** Seconds: a double click must not end the day that has just begun. */
@@ -65,7 +85,7 @@ const CLOSES = 0.5;
 const close: Verb<'sign'> = {
   id: 'sign.close', on: 'sign', by: 'take', says: 'Close the shop', takes: CLOSES, mustHold: true,
   when: (ctx) => phase(ctx) === 'open' && hasHand(ctx),
-  press: (ctx) => void ctx.player.act({ type: 'shop.close' }),
+  press: (ctx) => ctx.player.shutDoorFor(() => ctx.player.act({ type: 'shop.close' })),
 };
 
 /** Until the evening has pages of its own. */
@@ -75,7 +95,7 @@ const bed: Verb<'door'> = {
   press: (ctx) => void ctx.player.act({ type: 'day.end' }),
 };
 
-export const furnitureVerbs = [lamp, cage];
+export const furnitureVerbs = [lamp, flattenIntoCage, cage];
 export const radioVerbs = [radioSwitch, radioTurn];
 export const doorVerbs = [bed];
 export const signVerbs = [open, close];

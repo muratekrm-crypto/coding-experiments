@@ -55,6 +55,20 @@ describe('up and down', () => {
     expect(glassesOf(lab).isUp).toBe(false);
   });
 
+  it('while they are up the hands offer nothing else, whatever one points at', async () => {
+    const lab = await start();
+    const shelf = Object.values(lab.state.shop.furniture).find(({ kind, rot }) => kind === 'wall_shelf' && rot === 0);
+    const { x, y, z } = front(lab, `${shelf?.id}:1:0`);
+    lab.place(x, z + 0.9, { x, y, z });
+    lab.run(0.2);
+    expect(lab.prompt?.offers.length).toBeGreaterThan(0);
+    lab.tap('KeyV');
+    lab.run(0.5, () => expect(lab.prompt).toBeNull());
+    lab.tap('KeyV');
+    lab.run(0.5);
+    expect(lab.prompt?.offers.length).toBeGreaterThan(0);
+  });
+
   it('for hands that would rather not hold: any press is one', async () => {
     const lab = await start();
     lab.settings.set('toggleHolds', true);

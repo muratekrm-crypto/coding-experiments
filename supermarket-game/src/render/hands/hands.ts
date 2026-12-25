@@ -6,6 +6,7 @@
 import { Euler, Matrix4, Quaternion, Vector3, type PerspectiveCamera } from 'three';
 import type { Ctx } from '../../app';
 import { follow as towards, type Spring } from '../../game/camera/spring';
+import type { Held } from '../../game/carry/carry';
 import { weightOf } from '../../game/carry/spot';
 import { HOUR } from '../../shared/calendar';
 import type { ProductId } from '../../data/types';
@@ -17,12 +18,12 @@ import { createArm, type Arm } from './arm';
 import type { Drawn } from './draw';
 import { createGrabs, handOn, type Grab } from './grab';
 import { socketOf, type Socket } from './grip';
-import { createHold, holdCarton, holdTray, type CartonHold, type Hold, type Size } from './hold';
+import { createHold, createOverCards, holdCarton, holdTray, type CartonHold, type Hold, type Size } from './hold';
 import { createLimb, type Goal, type Limb, type Step } from './limb';
 import { SIDES, type Side } from './pack';
 import type { Rig } from './rig';
 import type { Shade } from './shade';
-import { but, SHAPES } from './shape';
+import { SHAPES } from './shape';
 import { createSwing, type Swing } from './swing';
 import { hurry, MOMENTS, type Action, type Moment } from './timing';
 import type { Hands, Movable, Order, Playing, Target } from './types';
@@ -44,6 +45,7 @@ export interface AllHands {
   /** For tests. */
   readonly rig: Rig;
   readonly limbs: Record<Side, Limb>;
+  readonly arms: Record<Side, Arm>;
 }
 
 /** What a hand does when it has nothing to do. */
@@ -90,6 +92,8 @@ const NODS = { speed: -0.8, rate: 18, seconds: 0.3 };
 const IDLE = { fingers: [-0.1, 0.3, -1], palm: [-0.15, -1, -0.45] } as const;
 /** Seconds after which a package lies in the hand as it should, wherever it came from. */
 const JOINS = 0.09;
+/** Seconds in which the forearms come up behind a carton that is lifted. */
+const LIFTS = 0.18;
 
 /** A package that was still on its way when its hand had to do something else. */
 interface Loose {
@@ -150,8 +154,6 @@ function mirrored({ elements }: Matrix4): Matrix4 {
   for (const place of [1, 2, 4, 8, 12]) next.elements[place] = -(elements[place] as number);
   return next;
 }
-/** Where the left hand presses flat cartons against the hip, seen from the middle of the lowest: x is to the back, z down to its lower edge. */
-const PRESSES = { x: -0.09, z: -0.13, fingers: [-0.86, 0, 0.5] } as const;
 /** The middle of a hand that holds a package, as the eye sees it, and lower for each metre that a tall one stands over it. */
 const HELD = new Vector3(0.215, -0.2, -0.46);
 const LOWER = 0.35;
@@ -159,20 +161,22 @@ const LOWER = 0.35;
 const BESIDE = { ahead: 0.3, left: 0.3, down: 0.42 };
 /** Beside a page that covers the left half: the back of the hand, its share of the way from the middle to the edge, and metres. */
 const SHOWN = { across: 0.55, y: -0.05, z: -0.46, fingers: [-0.3, 0.86, -0.42], palm: [-0.32, -0.3, -0.9] } as const;
-const OVER_CARDS = but(SHAPES.flat, { index: [-3, 14, 18, 10], middle: [0, 16, 18, 10], ring: [2, 18, 20, 12], little: [6, 20, 20, 12], thumb: [4, -18, 2, 6, 8] });
 
 export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands {
   const limbs: Record<Side, Limb> = { right: createLimb('right', rig), left: createLimb('left', rig) };
   const arms: Record<Side, Arm> = { right: createArm(rig), left: createArm(rig) };
   const grabs = createGrabs(rig);
   const base: Record<Side, Base> = { right: 'rest', left: 'rest' };
+  /** 1 while a carton is in both hands, and on the way there and back in between. */
+  const carries: Record<Side, number> = { right: 0, left: 0 };
   const running: Partial<Record<Side, Running>> = {};
   const due: Due[] = [];
   const loose: Loose[] = [];
   const kept = new Set<Kept>();
   const carton = { place: new Matrix4(), size: { w: 0.42, h: 0.32, d: 0.3 } as Size, isOpen: false, isTray: false, get isIn() { return base.right === 'carton'; } };
   /** Flat ones under the left arm. */
-  const cards = { place: new Matrix4(), count: 0 };
+  const cards = { place: new Matrix4(), count: 0, thick: 1 };
+  const overCards = createOverCards(rig);
   const holds = new Map<string, CartonHold>();
   const hold: Hold = createHold();
   const watch = { hour: 0, minute: 0 };
@@ -236,13 +240,13 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     palm.set(IDLE.palm[0] * out, IDLE.palm[1], IDLE.palm[2]);
   }
 
-  /** The flat of the left hand on the outermost of `count` cards. */
+  /** The left hand on the outermost of `count` cards, its thumb over the upper edge of as many as there were last. */
   function onCards(goal: Goal, { place, count } = cards): void {
-    const { x, z, fingers } = PRESSES;
-    Object.assign(goal, { socket: 'palm', shape: OVER_CARDS, isHeld: true });
-    goal.at.set(x, FLAT.d * count + 0.001, z).applyMatrix4(place);
-    goal.fingers.set(...fingers).transformDirection(place);
-    goal.palm.set(0, -1, 0).transformDirection(place);
+    const { at, fingers, palm, shape } = overCards(cards.thick);
+    Object.assign(goal, { socket: 'palm', shape, isHeld: true });
+    goal.at.set(at.x, FLAT.d * count + at.y, at.z).applyMatrix4(place);
+    goal.fingers.copy(fingers).transformDirection(place);
+    goal.palm.copy(palm).transformDirection(place);
   }
 
   /** The left one around the handles of a basket, beside the body: out of the picture until one looks down. */
@@ -289,6 +293,10 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     aim: (goal) => bases[base[side]](side, goal),
   });
 
+  function compose(at: Readonly<Held>, into: Matrix4): void {
+    into.compose(v.set(at.x, at.y, at.z), q.setFromEuler(angles.set(at.pitch, at.heading, at.roll, 'YXZ')), ONE);
+  }
+
   function follow({ sim: { state }, player }: Ctx, dt: number): Record<Side, Base> {
     const { left, right } = state.player.hands;
     const at = player.carry.held;
@@ -301,7 +309,9 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
       weight += (goal - weight) * (base.right === 'carton' ? 1 - Math.exp(-FEELS * dt) : 1);
     }
     cards.count = left?.kind === 'cards' ? left.count : 0;
-    if (at) (found ? carton : cards).place.compose(v.set(at.x, at.y, at.z), q.setFromEuler(angles.set(at.pitch, at.heading, at.roll, 'YXZ')), ONE);
+    if (cards.count > 0) cards.thick = cards.count;
+    if (found && at) compose(at, carton.place);
+    if (player.carry.cards) compose(player.carry.cards, cards.place);
     // Thrown: it flies on without them.
     if (found && at && !player.carry.isBusy) return { right: 'carton', left: 'carton' };
     return { right: right?.kind === 'product' ? 'unit' : isShown ? 'shown' : 'rest', left: isOffering ? 'offer' : left?.kind === 'cards' || left?.kind === 'basket' ? left.kind : 'rest' };
@@ -435,7 +445,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
 
   /** Back to what it holds. With nothing in it, it waits a little before it goes. */
   function toHome(side: Side, run: Running | null): Step[] {
-    const steps = run?.work.leaves === side ? [home(side)] : [waiting(side), home(side)];
+    const steps = run?.work.leaves === side || run?.work.leaves === 'both' ? [home(side)] : [waiting(side), home(side)];
     if (run) (steps[0] as Step).begins = () => leave(side, run);
     return steps;
   }
@@ -666,14 +676,16 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
     }
   }
 
-  function drawArm(side: Side): void {
+  function drawArm(side: Side, dt: number): void {
+    const both = base.right === 'carton' ? 1 : 0;
+    carries[side] += Math.max(-dt / LIFTS, Math.min(dt / LIFTS, both - carries[side]));
     const [limb, arm] = [limbs[side], arms[side]];
     const isAway = base[side] === 'rest' && !running[side] && limb.rested > AWAY;
     drawn.show(side, !isAway);
     if (isAway) return;
     arm.wrist.copy(limb.wrist);
     arm.hand.copy(limb.hand);
-    arm.follow(eye, limb.rise);
+    arm.follow(eye, limb.rise, carries[side]);
     rig.pose(arm, limb.shape, watch);
     drawn.write(side, rig.matrices, eye, limb);
     // One that is on its way is drawn nearer than it is, and has let go.
@@ -710,7 +722,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
   };
 
   return {
-    offer, rig, limbs,
+    offer, rig, limbs, arms,
     reset() {
       inHand?.unit?.remove();
       inHand = null;
@@ -746,7 +758,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
         limbs[side].frame(eye, dt);
         // The game stands still: then it has no time to come and go in.
         if ((wasShown || base[side] === 'shown') && given.paused && !running[side]) limbs[side].settle();
-        drawArm(side);
+        drawArm(side, dt);
       }
       passOn();
       movePackages(dt);

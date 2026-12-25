@@ -21,7 +21,7 @@ export interface Work {
   /** The carton in the hands leans towards the shelf for it. */
   leans?: boolean;
   /** This hand does not wait in the picture for more to do. */
-  leaves?: Side;
+  leaves?: Side | 'both';
 }
 
 /** A target with its directions, looked up anew if it moves. */

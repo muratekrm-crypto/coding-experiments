@@ -87,7 +87,8 @@ export const stock: SoundMap = {
         const isSlot = what === 'slot';
         hits.push({
           sound: 'row_full', at, delay: POURS + startOf(i) + THUMPS, pitch: isSlot ? -4 : 2 - 2 * size, db: isSlot ? 1 : -5 + 3 * size, gap: 0,
-          ...(isSlot && { caption: 'The place is full', weight: 1 }),
+          // Whoever poured has felt it, and sees the shelf.
+          ...(isSlot && by !== 0 && { caption: 'The place is full', weight: 1 }),
         });
       });
       return hits;

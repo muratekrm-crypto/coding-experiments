@@ -6,7 +6,6 @@ import type { PointerMode } from './input/pointer';
 import type { Target, Things } from './interact/things';
 import type { By, Choice, Verbs } from './interact/verbs';
 import { wordsFor } from './interact/words';
-import { partly } from './player';
 
 /** In the order in which they stand on the prompt. */
 export const BUTTONS: readonly By[] = ['take', 'take_back', 'glasses', 'use', 'wheel', 'put_down'];
@@ -36,15 +35,18 @@ const LOOK: Prompt = { offers: [{ key: 'MouseLeft', verb: 'Look around' }] };
 const only = ({ words, times }: Said): Prompt => ({ offers: [], reason: words, refused: times });
 
 export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bindings, mode, said, isAtWork = false }: PromptOptions): Prompt | null {
-  // Through the opera glasses a slot has its own ticket, in the same place.
-  if (mode === 'waiting') return partly(ctx).glasses?.slot ? null : LOOK;
+  // While the opera glasses are at the eyes the hands have nothing else to offer: their own ticket hangs in the same place.
+  const isLooking = ctx.player.lens?.isUp ?? false;
+  if (mode === 'waiting') return isLooking ? null : LOOK;
   if (mode === 'away') return null;
-  if (!target) return said && only(said);
+  if (!target) return isLooking ? null : said && only(said);
+  const { title, detail, brief, isShy } = things.of(target.kind)?.describe?.(ctx, target as never) ?? {};
   const chosen: { by: By; choice: Choice }[] = [];
   for (const by of BUTTONS) {
     const choice = verbs.choose(ctx, target, by);
-    if (!choice) continue;
+    if (!choice || (isLooking && !choice.verb.id.startsWith('glasses.'))) continue;
     const { shown } = choice.verb;
+    if (choice.why !== null && isShy && said?.by !== by) continue;
     if (shown === 'never' || (shown && shown !== mode)) continue;
     chosen.push({ by, choice });
   }
@@ -59,8 +61,7 @@ export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bind
     const holds = verb.isHeld ?? (verb.takes !== undefined || verb.mustHold !== undefined || (verb.hold !== undefined && verb.chain !== undefined));
     offers.push({ key, verb: typeof verb.says === 'string' ? verb.says : verb.says(ctx, own), hold: holds, unless });
   }
-  if (offers.length === 0 && !said) return null;
-  const { title, detail, brief } = things.of(target.kind)?.describe?.(ctx, target as never) ?? {};
+  if (offers.length === 0 && (!said || isLooking)) return null;
   const isTold = !said || offers.some(({ unless }) => unless === said.words);
   return {
     ...(title !== undefined && { title }), ...(detail !== undefined && { detail }), offers,

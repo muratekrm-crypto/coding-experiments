@@ -12,7 +12,7 @@ declare module '../interact/things' {
 
 const DOOR = 'shop_door';
 /** Where it hangs while the door is shut, and the hinge, as in art/building/shop_door.py. The leaf swings into the shop. */
-const HANGS = { x: 6.5, y: 1.74, z: 0.2 };
+export const HANGS = { x: 6.5, y: 1.74, z: 0.2 };
 const HINGE = { x: 5.973, z: 0.2 };
 const SIZE = { halfW: 0.15, halfH: 0.12, halfD: 0.05, margin: 0.035, isThin: true } as const;
 /** All of the leaf: while the whole door glows because it is time to open, one may press it anywhere. */
@@ -35,11 +35,15 @@ export const createSign = (angle: () => number): Thing<'sign'> => ({
     const { thing } = partly(ctx).day?.next ?? {};
     const isNext = thing !== null && thing !== undefined && 'door' in thing && thing.door === DOOR;
     if (isNext) yield { ...board, ...LEAF };
-    if (turned > AWAY && carriedBy(ctx.sim.state, 0) === null) yield { ...board, ...HANGS, heading: 0, ...(isNext ? LEAF : { margin: MARGIN_AWAY }) };
+    if (turned <= AWAY) return;
+    // Whoever carries something through the door wants to put it down out there: for them it is no larger than the sign itself.
+    const isLeaf = isNext && carriedBy(ctx.sim.state, 0) === null;
+    yield { ...board, ...HANGS, heading: 0, ...(isLeaf ? LEAF : { margin: MARGIN_AWAY }) };
   },
   describe({ sim }) {
     const { phase } = sim.state.clock;
-    return { title: phase === 'open' ? 'The shop is open' : 'The shop is closed' };
+    // With full hands one looks past it on the way through the open door.
+    return { title: phase === 'open' ? 'The shop is open' : 'The shop is closed', isShy: angle() > AWAY };
   },
   mark: outlineOf<'sign'>((ctx, { door }) => partly(ctx).view?.doors.get(door)),
 });

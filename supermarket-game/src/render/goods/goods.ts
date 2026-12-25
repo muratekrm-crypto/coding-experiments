@@ -66,6 +66,9 @@ export interface GoodsOptions {
   touch(z: number, radius: number): void;
 }
 
+/** Pictures of a new world until all who carry something have asked for its label: the first one that is shown waits for them. */
+const ASKS = 2;
+
 export function createGoods({ shapes, plates, labels, closeups, layers, printer, shades, materials, world, casters, passes, marks, furniture, feet, eye, touch }: GoodsOptions): AllGoods {
   // In the small picture that polished things mirror nobody misses them.
   const batch = { materials, world, casters, passes, marks, mirrored: false, variant: { labels: true } };
@@ -75,6 +78,7 @@ export function createGoods({ shapes, plates, labels, closeups, layers, printer,
 
   const dresses = new Map<ProductId, Dress>();
   let version = labels.version;
+  let asks = ASKS;
   const dressOf = (product: ProductId): Dress => {
     let dress = dresses.get(product);
     if (!dress) {
@@ -97,6 +101,9 @@ export function createGoods({ shapes, plates, labels, closeups, layers, printer,
   const all: AllGoods = {
     slots, hands, cartons, barTrays, tags, crowd, stream: createStream(),
     offer: {
+      get isPrinted() {
+        return asks === 0;
+      },
       mark(target) {
         slots.mark(target && ('slot' in target || 'display' in target) ? target : null);
         tags.mark(target && 'tag' in target ? target.tag : null);
@@ -123,10 +130,12 @@ export function createGoods({ shapes, plates, labels, closeups, layers, printer,
       hands.follow(now);
       tags.follow(state, derived.slots, now);
       strips.follow(derived.slots, now);
+      if (asks > 1 || (asks === 1 && labels.isSettled)) asks--;
     },
     tell: (sim, event, now, isThere = false) => tellEvent(sim, all, event, now, isThere),
     reset() {
       for (const part of [slots, barTrays, cartons, hands, tags, strips]) part.reset();
+      asks = ASKS;
     },
     settle() {
       for (const part of [slots, cartons, hands]) part.settle();

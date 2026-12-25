@@ -52,6 +52,7 @@ const flattenThere: Verb<'carton'> = {
 
 /* ------------------------------------------------------------------ the one in the hands */
 
+const isClosed = (ctx: Ctx) => carried(ctx)?.open === false;
 /**
  * The button that uses what is in the hands opens a closed one, wherever one looks, and held it goes on into pouring as soon
  * as one looks at a place for it: src/game/stock/pour.ts.
@@ -61,18 +62,24 @@ const openHeld: Verb<'anywhere'> = {
   id: 'held.open', on: 'anywhere', by: 'take', chain: 'pour', mustHold: true, isHeld: false,
   // Over other cartons it has to say which one.
   says: (ctx, target) => (target?.kind === 'carton' ? 'Open yours' : 'Open the carton'),
-  when(ctx) {
-    const carton = carried(ctx);
-    return !!carton && !carton.open;
-  },
+  // Whoever clicks on the sign wants to turn it, and is told why that does not go.
+  when: (ctx, target) => isClosed(ctx) && target?.kind !== 'sign',
   press: tearOpen,
 };
 /** Nothing else is on this key there, and somebody may try it. */
-const openHeldToo: Verb<'anywhere'> = { ...openHeld, id: 'held.open.use', by: 'use', shown: 'never', chain: undefined } as Verb<'anywhere'>;
+const openHeldToo: Verb<'anywhere'> = { ...openHeld, id: 'held.open.use', by: 'use', when: isClosed, shown: 'never', chain: undefined } as Verb<'anywhere'>;
 
 const isEmpty = (ctx: Ctx) => carried(ctx)?.count === 0;
 const flatten = (ctx: Ctx) => void ctx.player.act({ type: 'carton.flatten' });
-const flattenHeld: Verb<'anywhere'> = { id: 'held.flatten', on: 'anywhere', by: 'take', says: 'Flatten', when: isEmpty, press: flatten };
+const cardsUnderArm = ({ sim }: Ctx) => {
+  const { left } = sim.state.player.hands;
+  return left?.kind === 'cards' ? left.count : 0;
+};
+const flattenHeld: Verb<'anywhere'> = {
+  id: 'held.flatten', on: 'anywhere', by: 'take', says: 'Flatten',
+  when: (ctx) => isEmpty(ctx) && (cardsUnderArm(ctx) < economy.cartons.cardsUnderArm || 'arm_full'),
+  press: flatten,
+};
 const flattenHeldToo: Verb<'anywhere'> = { ...flattenHeld, id: 'held.flatten.use', by: 'use', shown: 'never' };
 
 /** True if it can be put down now, or why not. False without anything to put down. */
@@ -130,21 +137,21 @@ function store(by: 'take' | 'take_back' | 'put_down'): Verb<'place'> {
   };
 }
 
-/** With an empty one in the hands and no room under the arm the flat ones go first. */
-const canCardsGo = (ctx: Ctx): boolean => {
-  const { left } = ctx.sim.state.player.hands;
-  return !carried(ctx) || (isEmpty(ctx) && left?.kind === 'cards' && left.count >= economy.cartons.cardsUnderArm);
+/** Outside, the paper man takes them from the kerb: all of them at once, and an empty carton is folded on the way down. */
+const flattenAtKerb: Verb<'floor'> = {
+  id: 'held.flatten.kerb', on: 'floor', by: 'take',
+  says: (ctx) => (cardsUnderArm(ctx) > 0 ? 'Flatten, leave all here' : 'Flatten, leave it here'),
+  when: (ctx, target) => target.kerb && ctx.player.pose.z > 0.5 && isEmpty(ctx),
+  press: (ctx) => ctx.player.carry.letGoOfAll(),
 };
-
-/** Outside, the paper man takes them from the kerb. */
 const kerb: Verb<'floor'> = {
   id: 'cards.kerb', on: 'floor', by: 'take', says: 'Leave cardboard here',
-  when: (ctx, target) => target.kerb && ctx.player.pose.z > 0.5 && canCardsGo(ctx) && ctx.sim.state.player.hands.left?.kind === 'cards',
+  when: (ctx, target) => target.kerb && ctx.player.pose.z > 0.5 && !carried(ctx) && cardsUnderArm(ctx) > 0,
   press: (ctx) => void ctx.player.act({ type: 'cards.drop' }),
 };
 
 export const cartonVerbs = [take, openThere, flattenThere];
 export const heldVerbs = [openHeld, openHeldToo, flattenHeld, flattenHeldToo, drop];
 export const placeVerbs = [store('take'), store('take_back'), store('put_down')];
-export const floorVerbs = [putOn('floor'), kerb, dropThere];
+export const floorVerbs = [putOn('floor'), flattenAtKerb, kerb, dropThere];
 export const stackVerbs = [putOn('carton')];

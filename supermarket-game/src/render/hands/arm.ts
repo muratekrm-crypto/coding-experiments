@@ -17,12 +17,20 @@ const HIDDEN = 0.075;
 const BEYOND = 0.16;
 /** Radians a wrist bends easily: down and up, and to the sides. */
 const BENDS = { flat: 0.95, side: 0.62 };
+/**
+ * With something in both hands that is lifted high they bend far less, and the forearms come up behind it: radians, and
+ * the metres below the eye from which on, and at which all of it.
+ */
+const HIGH = { flat: 0.3, side: 0.36, from: 0.42, all: 0.22 };
 /** Where elbows go when they may choose: outwards, down, back. */
 const POLE = new Vector3(0.62, -1, 0.42);
 
 export interface Arm extends ArmBones {
-  /** `wrist` and `hand` have been set. `eye` tells what is up and what is in the picture. `rise`: the most the forearm may go up from the hand to the elbow, as a sine. */
-  follow(eye: PerspectiveCamera, rise: number): void;
+  /**
+   * `wrist` and `hand` have been set. `eye` tells what is up and what is in the picture. `rise`: the most the forearm may
+   * go up from the hand to the elbow, as a sine. `carries`: 1 with something in both hands.
+   */
+  follow(eye: PerspectiveCamera, rise: number, carries?: number): void;
 }
 
 export function createArm(rig: Rig): Arm {
@@ -50,8 +58,10 @@ export function createArm(rig: Rig): Arm {
     shoulder.y = Math.min(shoulder.y, edge);
   }
 
-  function findElbow(rise: number): void {
+  function findElbow(rise: number, carries: number): void {
     const { shoulder, elbow, wrist, hand } = arm;
+    const t = Math.max(0, Math.min(1, (wrist.dot(up) + HIGH.from) / (HIGH.from - HIGH.all)));
+    const high = carries * t * t * (3 - 2 * t);
     const { fore, upper } = rig;
     way.subVectors(wrist, shoulder);
     const far = Math.max(way.length(), 0.08);
@@ -66,8 +76,8 @@ export function createArm(rig: Rig): Arm {
     // Seen from the hand: a wrist does not bend any further than it can.
     z.subVectors(elbow, wrist).normalize().applyQuaternion(unturned.copy(hand).invert());
     const flat = Math.hypot(z.y, z.z);
-    const bend = within(Math.atan2(z.y, z.z), BENDS.flat);
-    const aside = within(Math.atan2(z.x, flat), BENDS.side);
+    const bend = within(Math.atan2(z.y, z.z), BENDS.flat + (HIGH.flat - BENDS.flat) * high);
+    const aside = within(Math.atan2(z.x, flat), BENDS.side + (HIGH.side - BENDS.side) * high);
     z.set(Math.sin(aside), Math.cos(aside) * Math.sin(bend), Math.cos(aside) * Math.cos(bend)).applyQuaternion(hand);
     const lifted = z.dot(up) - rise;
     if (lifted > 0) z.addScaledVector(up, -lifted).normalize();
@@ -108,9 +118,9 @@ export function createArm(rig: Rig): Arm {
     into.setFromRotationMatrix(basis.makeBasis(side, pole.crossVectors(z, side), z));
   }
 
-  function follow(eye: PerspectiveCamera, rise: number): void {
+  function follow(eye: PerspectiveCamera, rise: number, carries = 0): void {
     findShoulder(eye);
-    findElbow(rise);
+    findElbow(rise, carries);
     turnBones();
   }
 

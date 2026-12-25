@@ -42,6 +42,8 @@ export interface Labels {
   readonly version: number;
   /** Products asked for that have no picture of their own, only a plain one. */
   readonly missing: ReadonlySet<ProductId>;
+  /** False while something that was asked for is on its way. */
+  readonly isSettled: boolean;
   /** Resolves when everything that was asked for up to now is there. */
   settled(): Promise<void>;
   dispose(): void;
@@ -163,6 +165,9 @@ export async function createLabels({ renderer, onError }: LabelOptions): Promise
     },
     get version() {
       return version;
+    },
+    get isSettled() {
+      return busy.with === null;
     },
     async settled() {
       while (busy.with) await busy.with;

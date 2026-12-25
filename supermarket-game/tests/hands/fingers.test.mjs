@@ -104,6 +104,21 @@ describe('Movement', () => {
     expect(slowest).toBeLessThan(75);
   });
 
+  it('with a carton at eye level the wrists stay nearly straight, and the forearms come up behind it', async () => {
+    const { lab, arms } = await openHands();
+    takeCarton(lab);
+    const { eye } = lab.player;
+    for (const up of [10, 30, 50]) {
+      lab.lookAt(eye.x, eye.y + 3 * Math.sin(MathUtils.degToRad(up)), eye.z - 3 * Math.cos(MathUtils.degToRad(up)));
+      lab.run(1);
+      for (const { wrist, elbow, hand } of Object.values(arms)) {
+        const arm = elbow.clone().sub(wrist).normalize();
+        // The hand lies along −z, so a straight wrist has its arm along +z.
+        expect(MathUtils.radToDeg(new Vector3(0, 0, 1).applyQuaternion(hand).angleTo(arm))).toBeLessThan(35);
+      }
+    }
+  });
+
   it('takes next to no time to work out', async () => {
     const { lab, hands, ahead } = await openHands();
     const times = [];

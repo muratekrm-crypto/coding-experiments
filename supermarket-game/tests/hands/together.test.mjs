@@ -121,7 +121,8 @@ it('The left hand lies on the outermost of the flat cartons, whatever its owner 
       const at = new Vector3().setFromMatrixPosition(hands.placeOf('left', 'palm', palm)).applyMatrix4(on);
       expect(Math.abs(at.y - count * FLAT.d), `${count} at ${i}`).toBeLessThan(0.005);
       expect(Math.abs(at.x)).toBeLessThan(FLAT.w / 2 - 0.08);
-      expect(Math.abs(at.z)).toBeLessThan(FLAT.h / 2 - 0.08);
+      // The thumb goes over the upper edge.
+      expect(Math.abs(at.z)).toBeLessThan(FLAT.h / 2 - 0.04);
     }
     lab.up('KeyW');
   }

@@ -137,6 +137,23 @@ describe('In a hurry', () => {
 });
 
 describe('The open hand', () => {
+  it('let go of cardboard at the kerb and leave at once', async () => {
+    const { lab, shown } = await openHands({ isPlain: true });
+    const { shop: { cartons }, player } = lab.state;
+    const carton = Object.values(cartons).find(({ at }) => at.where === 'floor');
+    Object.assign(carton, { at: { where: 'hands', by: 0 }, open: true, count: 0, batches: [] });
+    player.hands = { left: { kind: 'cards', count: 3 }, right: { kind: 'carton', carton: carton.id } };
+    lab.place(11, 2.6, { x: 11, y: 0, z: 4.2 });
+    lab.run(1);
+    lab.tap('MouseLeft');
+    expect(player.hands).toEqual({ left: null, right: null });
+    // They fold it, open, and go down with it.
+    lab.run(0.3);
+    expect(shown).toEqual({ right: true, left: true });
+    lab.run(0.7);
+    expect(shown).toEqual({ right: false, left: false });
+  });
+
   it('stays in the picture as long as change is counted into it, and goes when it has been given', () => {
     const { lab, hands, shown, ahead } = shop;
     const palm = () => new Vector3().setFromMatrixPosition(hands.placeOf('left', 'palm', new Matrix4()));

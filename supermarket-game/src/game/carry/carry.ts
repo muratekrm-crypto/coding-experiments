@@ -5,10 +5,12 @@
  */
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import type { Ctx } from '../../app';
+import { economy } from '../../data/economy';
 import { turnBetween } from '../../shared/heading';
-import { insideOf } from '../../sim/state/shop';
+import { insideOf, type Carton } from '../../sim/state/shop';
 import { carriedBy } from '../../sim/systems/cartons';
 import type { ReasonCode } from '../../sim/types';
+import { FOLD } from '../../render/goods/pace';
 import { follow, part, type Spring } from '../camera/spring';
 import type { Spot3 } from '../interact/things';
 import { contactOf, solidsNear, type Contact } from '../move/solids';
@@ -31,8 +33,14 @@ export interface Carry {
   readonly isLanding: boolean;
   /** Where the carton, tray or cardboard is now. null: the hands are empty. */
   readonly held: Readonly<Held> | null;
+  /** Where the lowest of the flat cartons under the arm is, whatever else is carried. null: there are none. */
+  readonly cards: Readonly<Held> | null;
   /** Seconds that are left of a movement into or out of the hands. */
   readonly moving: number;
+  /** The empty carton in the hands is folded right now and leaves them in the same movement, with so many flat ones in all. null: it does not. */
+  readonly letsGo: number | null;
+  /** Folds the empty carton in the hands and lets it go with all those under the arm: into that cage, or at the kerb. */
+  letGoOfAll(cage?: number): void;
   /** Lets it go there. `land` gives the command and says whether it was obeyed; if not, it comes back. */
   toss(spot: Spot, land: () => boolean): void;
   /** 0 to 1: how far one has wound up for a throw. null: not at all. */
@@ -54,6 +62,8 @@ export interface CarryParts extends Carry {
   nod(): void;
   /** That carton is on its way out of the hands to there, for so many seconds. The goods show it. */
   leave(carton: number, to: Held, seconds: number): void;
+  /** The same as `cards`, for the goods: worked out by `frame`. */
+  readonly underArm: Matrix4 | null;
   /** Another world. */
   reset(): void;
   aimAt(spot: Spot | ReasonCode | null): void;
@@ -112,6 +122,16 @@ const KNEES = 0.7;
  * that one then sees the print and not only a line.
  */
 const CARDS = { ahead: 0.2, left: 0.4, down: 0.8, pitch: 0.7 };
+/**
+ * With something in both hands the elbow presses it against the ribs, further back and lower: whoever looks at their feet
+ * sees a corner of it, and nothing of it ahead. How soon it is there, per second.
+ */
+const TUCKED = { ahead: -0.33, left: 0.3, down: 0.95, pitch: 1.3 };
+const TUCKS = 9;
+/** The same share while the last one is folded and all of them are about to go: they come up a little, and stay well below what one looks at. */
+const GATHERED = 0.62;
+/** Metres from its middle to its lower edge. Those who crouch do not push it through the floor. */
+const HALF = 0.31;
 
 interface Movement {
   kind: 'in' | 'toss';
@@ -152,13 +172,19 @@ export function createCarry(ctx: Ctx): CarryParts {
   let last: Hands = { eye: now, heading: 0, pitch: 0, bob: 0, speed: 0 };
   let lastSpeed = 0;
 
+  /** The cardboard, and how far it is tucked away: 0 while it is all one carries, 1 with a carton in the hands. */
+  const flat: Held = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0 };
+  const flatMatrix = new Matrix4();
+  let tucked = 0;
+  let hasCards = false;
+  let letsGo: number | null = null;
+  /** Seconds the arm keeps those that wait for the one that is being folded. */
+  let keeps = 0;
+
   let target: Held = now;
 
-  /** Where the hands hold it in this picture. */
-  function atRest({ eye, heading, pitch, bob, speed }: Hands, dt: number): Held {
-    const { state, derived } = ctx.sim;
-    const carton = carriedBy(state, 0);
-    const weight = carton ? weightOf(carton) : 0.3;
+  /** Everything lags a little behind a turn, and what is in the hands gives way. */
+  function swingAlong({ heading, speed }: Hands, weight: number, dt: number): void {
     if (lastHeading !== null) swing.at = Math.max(-MOST, Math.min(MOST, swing.at - turnBetween(lastHeading, heading) * by(weight, LAG)));
     lastHeading = heading;
     follow(swing, 0, by(weight, CATCHES_UP), dt);
@@ -167,12 +193,25 @@ export function createCarry(ctx: Ctx): CarryParts {
     if (!movement) sag.speed -= Math.max(0, speed - lastSpeed) * by(weight, DRAGS);
     lastSpeed = speed;
     follow(sag, 0, by(weight, RIGHTS_ITSELF), dt);
+  }
 
+  /** Where the arm holds the cardboard. The body is under the eyes, wherever these look. */
+  function underArm({ eye, heading, bob }: Hands, isBusy: boolean, dt: number): Held {
+    const goal = isBusy ? 1 : keeps > 0 ? GATHERED : 0;
+    tucked = hasCards ? tucked + (goal - tucked) * part(TUCKS, dt) : isBusy ? 1 : 0;
+    const mix = (key: keyof typeof CARDS) => CARDS[key] + (TUCKED[key] - CARDS[key]) * tucked;
+    const [far, left, upright, sin, cos] = [mix('ahead'), mix('left'), mix('pitch'), Math.sin(heading), Math.cos(heading)];
+    return {
+      x: eye.x + sin * far + cos * left, z: eye.z + cos * far - sin * left,
+      y: Math.max(HALF * Math.sin(upright) + 0.02, eye.y - mix('down') - bob * 0.5),
+      heading: heading + swing.at + Math.PI / 2, pitch: upright, roll: 0,
+    };
+  }
+
+  /** Where the hands hold the carton in this picture. */
+  function atRest({ eye, heading, pitch, bob }: Hands, carton: Carton, weight: number, dt: number): Held {
+    const { derived } = ctx.sim;
     const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
-    if (!carton) {
-      const { ahead: far, left, down, pitch: upright } = CARDS;
-      return { x: eye.x + sin * far + cos * left, y: eye.y - down - bob * 0.5, z: eye.z + cos * far - sin * left, heading: heading + swing.at + Math.PI / 2, pitch: upright, roll: 0 };
-    }
     const { d, h } = insideOf(carton);
     // Before a shelf the arms are pulled in.
     let room = AHEAD;
@@ -263,8 +302,26 @@ export function createCarry(ctx: Ctx): CarryParts {
     get held() {
       return isHolding ? now : null;
     },
+    get cards() {
+      return hasCards ? flat : null;
+    },
+    get underArm() {
+      return hasCards ? flatMatrix : null;
+    },
     get moving() {
       return movement ? movement.seconds - movement.passed : 0;
+    },
+    get letsGo() {
+      return letsGo;
+    },
+    letGoOfAll(cage) {
+      const { hands } = ctx.sim.state.player;
+      const count = hands.left?.kind === 'cards' ? hands.left.count : 0;
+      const go = () => ctx.player.act(cage === undefined ? { type: 'cards.drop' } : { type: 'cards.drop', piece: cage }).ok;
+      letsGo = count + 1;
+      // A full arm has to be emptied before the rules let one more under it.
+      if ((count < economy.cartons.cardsUnderArm || go()) && ctx.player.act({ type: 'carton.flatten' }).ok && go()) keeps = FOLD;
+      letsGo = null;
     },
     toss(to, land) {
       if (!carriedBy(ctx.sim.state, 0) || movement?.land) return;
@@ -298,7 +355,7 @@ export function createCarry(ctx: Ctx): CarryParts {
     },
     reset() {
       leaving = null;
-      [movement, spot, wound, lastHeading, drawn, leant, isHolding] = [null, null, null, null, 0, 0, false];
+      [movement, spot, wound, lastHeading, drawn, leant, isHolding, hasCards, keeps] = [null, null, null, null, 0, 0, false, false, 0];
       [swing.at, swing.speed, sag.at, sag.speed, lastSpeed, ahead] = [0, 0, 0, 0, 0, AHEAD];
     },
     aimAt(next) {
@@ -308,18 +365,28 @@ export function createCarry(ctx: Ctx): CarryParts {
       last = hands;
       if (leaving) leaving.passed += dt;
       const { left, right } = ctx.sim.state.player.hands;
-      const isFlying = movement?.land !== undefined;
       isHolding = right?.kind === 'carton' || left?.kind === 'cards';
-      if (!isHolding) {
-        [movement, lastHeading] = [null, null];
+      keeps = Math.max(0, keeps - dt);
+      if (!isHolding && keeps === 0) {
+        [movement, lastHeading, hasCards] = [null, null, false];
         return null;
       }
-      Object.assign(now, step(atRest(hands, dt), dt));
-      // It has just landed: it is drawn where it stands from now on.
-      if (isFlying && !movement && carriedBy(ctx.sim.state, 0) === null && ctx.sim.state.player.hands.left?.kind !== 'cards') {
+      const carton = carriedBy(ctx.sim.state, 0);
+      const weight = carton ? weightOf(carton) : 0.3;
+      swingAlong(hands, weight, dt);
+      if (carton) Object.assign(now, step(atRest(hands, carton, weight, dt), dt));
+      else movement = null;
+      // Asked again: a throw may just have landed.
+      const isBusy = carriedBy(ctx.sim.state, 0) !== null;
+      Object.assign(flat, underArm(hands, isBusy, dt));
+      hasCards = left?.kind === 'cards' || keeps > 0;
+      if (hasCards) matrixOf(flat, flatMatrix);
+      if (!isBusy && left?.kind !== 'cards') {
+        // It has just landed: it is drawn where it stands from now on.
         isHolding = false;
         return null;
       }
+      if (!isBusy) Object.assign(now, flat);
       return matrixOf(now, matrix);
     },
   };

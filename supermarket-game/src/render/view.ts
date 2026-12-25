@@ -71,7 +71,7 @@ export interface View {
    * the eye: no rule asks for it, and no saved shop knows it.
    */
   readonly moment: { hour: number | null; lamps: number; sign: number; out: ReadonlySet<number> };
-  /** False until the first light of a new world is there; so long the picture before stays. */
+  /** False until the first light of a new world is there, and all its labels; so long the picture before stays. */
   readonly isLit: boolean;
   /** The light of this moment. */
   readonly hour: HourNow;
@@ -146,7 +146,7 @@ export const view: Module = {
       renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, street, writing, fittings, volume: light, lamps, passes, marks,
       hour: daylight.now, hourAt: daylight.at, moment: { hour: null, lamps: 1, sign: 1, out: new Set() },
       get isLit() {
-        return light.isReady;
+        return light.isReady && (ctx.view.goods?.isPrinted ?? true);
       },
       get house() {
         return building.house;
@@ -233,8 +233,8 @@ export const picture: Module = {
   frame(ctx) {
     if (!parts) return;
     const { engine, light } = parts;
-    // A moment longer the picture before, rather than one without light.
-    if (!light.isReady) return;
+    // A moment longer the picture before, rather than one without light or with bare packages.
+    if (!ctx.view.isLit) return;
     const isDrawn = engine.draw(light.luminanceAt);
     script = performance.now() - began;
     // Through the opera glasses the shop does not look as one wants to remember it.

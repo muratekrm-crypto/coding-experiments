@@ -4,7 +4,8 @@
  *     node tests/goods/browser.mjs               everything
  *     node tests/goods/browser.mjs costs life    only these parts
  *
- * costs    the whole house stocked, 7,000 units in the picture at once: draw calls, triangles, script
+ * costs    the whole house stocked, 7,000 units in the picture at once: draw calls, triangles, and what is written anew
+ *          for a picture. The milliseconds are told and not judged: they say more about who else uses this machine.
  * switch   from how far the light version of every package can no longer be told from the good one
  * life     trade in front of the camera, a lost context, another shop: no message, and the state is what one sees
  */
@@ -59,37 +60,57 @@ async function costs() {
       await rest();
       const all = __sc.perf();
       const { drawn } = __sc.goods.stats;
-      // Nothing changes from here on. Others use this machine too, so the quickest pictures say most.
+      const { world } = __sc.view;
+      const mine = world.children.filter(({ name }) => / (near|far) (solid|glass|mark)$|^(cartons|tags) |^shades of goods$/.test(name));
+      /** Lists of units that the picture before did not have like this, and how many units are in them. */
+      const last = new Map();
+      const writtenAnew = () => {
+        let units = 0;
+        for (const { geometry } of mine) {
+          const version = Object.values(geometry.attributes).reduce((sum, list) => sum + (list.version ?? list.data?.version ?? 0), 0);
+          if (last.has(geometry) && last.get(geometry) !== version) units += geometry.instanceCount ?? 0;
+          last.set(geometry, version);
+        }
+        return units;
+      };
+      writtenAnew();
+      // Nothing changes from here on.
       const scripts = [];
+      let idle = 0;
       for (let i = 0; i < 40; i++) {
         await __sc.advance(0);
         scripts.push(__sc.goods.script);
+        idle += writtenAnew();
       }
       scripts.sort((a, b) => a - b);
       // Somebody walks through the shop: other slots come into view, and others change their version.
       const walking = [];
+      const written = [];
       for (let i = 0; i < 40; i++) {
         __sc.camera({ pos: [2 + i * 0.05, 1.62, -1], look: [3 + i * 0.05, 1.2, -6], fov: 70 });
         await __sc.advance(0);
         walking.push(__sc.goods.script);
+        written.push(writtenAnew());
       }
       walking.sort((a, b) => a - b);
+      // The first of these pictures is one from another place. All lists together hold 10,200 units, and of these 4,900 are usual.
+      const perPicture = written.slice(1).reduce((sum, units) => sum + units, 0) / (written.length - 1);
       __sc.camera(null);
       await __sc.show('house');
       await rest();
       // The same picture without goods.
-      const { world } = __sc.view;
-      const mine = world.children.filter(({ name }) => / (near|far) (solid|glass|mark)$|^(cartons|tags) |^shades of goods$/.test(name));
       for (const mesh of mine) mesh.layers.disableAll();
       await __sc.advance(0);
       const without = __sc.perf();
-      return { all, without, drawn, meshes: mine.length, script: scripts[4], usual: scripts[20], walking: walking[20], slowest: walking.at(-1), counts: __sc.goods.counts(), missing: __sc.goods.missing() };
+      return { all, without, drawn, meshes: mine.length, idle, perPicture, script: scripts[0], usual: scripts[20], walking: walking[20], slowest: walking.at(-1), counts: __sc.goods.counts(), missing: __sc.goods.missing() };
     });
     const { all, without, drawn, meshes } = seen;
     const [calls, triangles] = [all.calls - without.calls, all.triangles - without.triangles];
     check(meshes > 10 && drawn >= 7000 && calls <= 80 && triangles <= 500_000, `${drawn} units in the picture take ${calls} calls and ${triangles} triangles`);
     check(all.calls <= 250 && all.triangles <= 900_000 && all.textureMB <= 260, `the whole picture: ${all.calls} calls, ${all.triangles} triangles, ${all.textureMB} MB of textures`);
-    check(seen.script < 0.5, `when nothing changes the goods take ${seen.script} ms of script at best, ${seen.usual} usually; while somebody walks ${seen.walking} usually, ${seen.slowest} at worst`);
+    check(seen.idle === 0, `when nothing changes ${seen.idle} units are written anew in 40 pictures`);
+    check(seen.perPicture < 6000, `while somebody walks ${Math.round(seen.perPicture)} units are written anew for a picture`);
+    console.log(`         script of the goods: ${seen.script} ms at best, ${seen.usual} usually; while somebody walks ${seen.walking} usually, ${seen.slowest} at worst`);
     check(JSON.stringify(seen.counts.state) === JSON.stringify(seen.counts.picture), `the state and the picture have the same: ${JSON.stringify(seen.counts.picture)}`);
     console.log(`         without shape: ${seen.missing.shapes.length} packages, without label: ${seen.missing.labels.length} products`);
   });

@@ -6,10 +6,10 @@
  * carries it.
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { FLAPS_IN_HANDS, MODEL } from '../goods/cards';
-import { bodyInHand, closeOn, distanceTo, either, type Distance } from './grip';
+import { FLAPS_IN_HANDS, FLAT, MODEL } from '../goods/cards';
+import { bodyInHand, closeOn, distanceTo, either, thumbTo, type Distance } from './grip';
 import type { Rig } from './rig';
-import { mixShapes, shapeOf, SHAPES, type Shape } from './shape';
+import { but, mixShapes, shapeOf, SHAPES, type Shape } from './shape';
 
 export interface Hold {
   wrist: Vector3;
@@ -151,5 +151,37 @@ export function holdTray(rig: Rig, { w }: Size): CartonHold {
       into.shape.set(held.shape);
       return into;
     },
+  };
+}
+
+/**
+ * Flat cartons under the left arm: the hand lies on the outermost near the upper edge, and the thumb goes over that edge,
+ * down behind a few of them and onto the edges of many. x is to the back, y away from the hip, z down.
+ */
+const OVER = { x: -0.1, z: -0.255, fingers: new Vector3(-0.72, 0, 0.69).normalize(), closed: but(SHAPES.flat, { index: [-3, 16, 22, 12], middle: [0, 18, 22, 12], ring: [2, 20, 24, 14], little: [6, 24, 24, 14], thumb: [20, -30, 30, 14, 18] }) };
+/** So thick a thumb reaches round, in metres; and how far it lies on what is thicker. */
+const [ROUND, ONTO] = [0.03, 0.036];
+
+/** For so many of them: the middle of the palm above the outermost, and the hand. */
+export function createOverCards(rig: Rig): (count: number) => { at: Vector3; fingers: Vector3; palm: Vector3; shape: Shape } {
+  const found = new Map<number, ReturnType<ReturnType<typeof createOverCards>>>();
+  return (count) => {
+    const known = found.get(count);
+    if (known) return known;
+    const { x, z, fingers, closed } = OVER;
+    const thick = count * FLAT.d;
+    const palm = new Vector3(0, -1, 0);
+    // The hands are worked out as right ones: back and front change places.
+    const ahead = fingers.clone().setX(-fingers.x);
+    const hand = turnTo(new Vector3(0, 1, 0).cross(ahead.clone().negate()), new Vector3(0, 1, 0));
+    const wrist = new Vector3(-x, thick + 0.001, z).sub(PALM.clone().applyQuaternion(hand));
+    const inHand = (place: Vector3) => place.sub(wrist).applyQuaternion(hand.clone().invert());
+    const stack = distanceTo(bodyInHand({ at: new Vector3(0, thick / 2, 0), turn: new Quaternion(), half: new Vector3(FLAT.w / 2, thick / 2, FLAT.h / 2) }, wrist, hand));
+    const shape = closeOn(rig, SHAPES.open, closed, stack);
+    const top = -FLAT.h / 2;
+    thumbTo(rig, shape, inHand(thick <= ROUND ? new Vector3(-x + 0.03, 0, top + 0.012) : new Vector3(-x + 0.03, thick - ONTO, top)), stack);
+    const next = { at: new Vector3(x, 0.001, z), fingers, palm, shape };
+    found.set(count, next);
+    return next;
   };
 }

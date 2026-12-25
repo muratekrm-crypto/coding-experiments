@@ -16,7 +16,7 @@ import { frontOf, insideOf } from '../../src/sim/state/shop';
 import type { Sim, SimEvent } from '../../src/sim/types';
 import { bareShop } from '../../src/test/fullshop';
 import { startPreset } from '../../src/test/presets';
-import { openGoods, posesOf } from './workshop';
+import { openGoods, plainLabels, posesOf } from './workshop';
 
 const FRAME = 1 / 30;
 const LEVEL = 1;
@@ -300,6 +300,44 @@ describe('cardboard', () => {
   });
 });
 
+describe('eight flat ones and one more', () => {
+  it('fall together, and nothing is left under the arm or jumps', () => {
+    const { shop, carton } = shopWith(TINS);
+    const { sim } = shop;
+    const { hands } = sim.state.player;
+    Object.assign(sim.state.shop.cartons[carton.id]!, { count: 0, batches: [] });
+    hands.left = { kind: 'cards', count: 8 };
+    const arm = new Matrix4().makeTranslation(3, 0.7, -4.2);
+    const chest = new Matrix4().makeTranslation(3, 1.1, -4.7);
+    const draw = (inHands: Matrix4 | null) => {
+      shop.offer.hold(inHands, arm);
+      shop.show(1 / 60);
+    };
+    for (let i = 0; i < 4; i++) draw(chest);
+    // One press: what the hands do with it in src/game/carry/carry.ts.
+    shop.do({ type: 'cards.drop' });
+    shop.do({ type: 'carton.flatten' });
+    shop.do({ type: 'cards.drop' });
+    let before = shop.drawn('cartons');
+    let lying = before;
+    let farthest = 0;
+    for (let i = 0; i < 180; i++) {
+      draw(null);
+      const now = shop.drawn('cartons');
+      if (now.length === before.length) for (const [k, { x, y, z }] of now.entries()) farthest = Math.max(farthest, Math.hypot(x - before[k]!.x, y - before[k]!.y, z - before[k]!.z));
+      before = now;
+      if (i === 60) lying = now;
+    }
+    expect(hands).toMatchObject({ left: null, right: null });
+    // Thrown, 8 metres a second at the most, and never from one place to another.
+    expect(farthest).toBeLessThan(8 / 60);
+    // They lie on the ground for a moment, all nine, and then they are gone.
+    expect(lying).toHaveLength(9);
+    expect(before).toEqual([]);
+    for (const { y } of lying) expect(y).toBeLessThan(0.2);
+  });
+});
+
 describe('on the way out', () => {
   it.each(packed)('%s goes through no board, into a carton that is higher than the one above', (product) => {
     const { shop, slot, name, carton, view } = shopWith(product, { count: slotPacking('wall_shelf', LEVEL, product).capacity });
@@ -408,5 +446,29 @@ describe('the walls of a carton', () => {
         }
       }
     }
+  });
+});
+
+describe('a shop that has just been opened', () => {
+  it('is not shown before everything has its label, the goods in the arms of people too', () => {
+    const waits = { isSettled: false };
+    const labels = plainLabels();
+    const shop = openGoods(startPreset('slice'), { labels: Object.defineProperty(labels, 'isSettled', { get: () => waits.isSettled }) });
+    for (let i = 0; i < 5; i++) shop.show();
+    expect(shop.offer.isPrinted).toBe(false);
+    waits.isSettled = true;
+    shop.show();
+    expect(shop.offer.isPrinted).toBe(true);
+    // A new product in the middle of the day keeps nobody waiting.
+    waits.isSettled = false;
+    shop.show();
+    expect(shop.offer.isPrinted).toBe(true);
+    // Another game: even when all is there, one picture passes in which people ask for what they carry.
+    shop.goods.reset();
+    waits.isSettled = true;
+    shop.show();
+    expect(shop.offer.isPrinted).toBe(false);
+    shop.show();
+    expect(shop.offer.isPrinted).toBe(true);
   });
 });

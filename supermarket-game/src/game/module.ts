@@ -443,6 +443,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     lookTo(heading, pitch, seconds) {
       turning = { heading: turnBetween(view.heading, heading), pitch: pitch - view.pitch, seconds: Math.max(1e-3, seconds), passed: 0, moved: 0 };
     },
+    shutDoorFor: (then) => door.shutFor(ctx, then),
+    get isAtSign() { return door.isTurning; },
     get stillFor() { return stillFor; },
     lean: ({ x, y, z }) => void Object.assign(lean, { x, y, z }),
   };
@@ -569,7 +571,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       const held = carry.frame(ctx, dt, { eye, heading: view.heading, pitch: view.pitch, bob: body.offset.up, speed });
       answering = null;
       if (hasChanged) now = look(0, alpha);
-      picture?.goods?.hold(held);
+      picture?.goods?.hold(held, carry.underArm);
       showSpot(now);
       tellInterface(now, dt);
       // Once per tick, as late as possible: what the simulation knows of the player is never older than one picture.

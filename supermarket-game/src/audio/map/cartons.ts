@@ -1,11 +1,11 @@
 /** Cartons from the van to the cage. */
-import { middleOf } from '../../sim/systems/cartons';
+import { carriedBy, middleOf } from '../../sim/systems/cartons';
 import type { Carton, CartonPlace, ShopState } from '../../sim/state/shop';
 import { placeInRack } from '../../sim/state/shop';
-import { isThrown } from '../../game/player';
+import { isThrown, letsGo } from '../../game/player';
 import type { ProductId } from '../../data/types';
 import { weightOf } from '../../game/carry/spot';
-import { FLAP, FLAPS, PUT, STAMPS, STORE, TOSS, TUCK } from '../../render/goods/pace';
+import { FLAP, FLAPS, FOLD, PUT, STAMPS, STORE, TOSS, TUCK } from '../../render/goods/pace';
 import type { Hit, SoundMap } from '../rules';
 import type { Spot } from '../space';
 import { touchOf } from './stock';
@@ -61,15 +61,21 @@ export const cartons: SoundMap = {
     },
 
     // The flaps are pushed aside, the heel of the hand comes down, and it is under the arm.
-    'carton.flattened': ({ at }, { sim }) => {
-      const place = placeOf(sim.state.shop, at);
-      return [{ sound: 'carton_flap', at: place, db: -5, pitch: 2 }, { sound: 'carton_flat', at: place, delay: STAMPS }, { sound: 'carton_tuck', delay: TUCK - 0.05 }];
+    'carton.flattened': ({ at }, ctx) => {
+      const place = placeOf(ctx.sim.state.shop, at);
+      const blow = [{ sound: 'carton_flap', at: place, db: -5, pitch: 2 }, { sound: 'carton_flat', at: place, delay: STAMPS }] as const;
+      return letsGo(ctx) === null ? [...blow, { sound: 'carton_tuck', delay: TUCK - 0.05 }] : blow;
     },
 
     // One slap, however many they are: the more, the deeper.
-    'cards.dropped'({ piece, count }, { sim }) {
+    'cards.dropped'({ piece, count: these }, ctx) {
+      const { sim } = ctx;
+      const all = letsGo(ctx);
+      // They wait for the one that is folded, and fall with it.
+      if (all !== null && carriedBy(sim.state, 0)) return [];
+      const [count, waits] = [all ?? these, all === null ? 0 : FOLD];
       const cage = piece === null ? undefined : sim.state.shop.furniture[piece];
-      return [{ sound: 'carton_tuck', db: -4, pitch: 2 }, { sound: 'cards_drop', at: cage && { x: cage.x, y: 0.5, z: cage.z }, delay: TOSS, pitch: 1.5 - 0.5 * count, db: -4 + 0.6 * count }];
+      return [{ sound: 'carton_tuck', delay: waits, db: -4, pitch: 2 }, { sound: 'cards_drop', at: cage && { x: cage.x, y: 0.5, z: cage.z }, delay: waits + TOSS, pitch: 1.5 - 0.5 * count, db: -4 + 0.6 * count }];
     },
   },
 

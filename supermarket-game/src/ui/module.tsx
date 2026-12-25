@@ -4,6 +4,7 @@ import { createRef, render, type RefObject } from 'preact';
 import type { Ctx, Module } from '../app';
 import { capitalise } from '../shared/text';
 import { clockText, dayOfSeason, seasonOf, weekdayOf, yearOf } from '../shared/calendar';
+import type { Sim } from '../sim/types';
 import type { SettingValues } from '../settings';
 import './css/base.css';
 import './css/paper.css';
@@ -59,9 +60,16 @@ export function createInterface(): Module {
     time.value = { ...time.peek(), news: time.peek().news + 1 };
   }
 
-  function readClock({ sim }: Ctx): void {
-    const { day, time: seconds } = sim.state.clock;
-    const now = day * 1440 + Math.floor(seconds / 60 / CLOCK_STEP) * CLOCK_STEP;
+  /** The game the plate was read in last. */
+  let read: Sim | null = null;
+  function readClock({ sim, day: frame }: Partial<Pick<Ctx, 'day'>> & Pick<Ctx, 'sim'>): void {
+    const { day, time: seconds, phase } = sim.state.clock;
+    // The clock of the simulation stands still once the shop is empty. The plate goes along with the light outside.
+    const shown = phase === 'evening' ? Math.max(seconds / 60, (frame?.hour ?? 0) * 60) : seconds / 60;
+    let now = day * 1440 + Math.floor(shown / CLOCK_STEP) * CLOCK_STEP;
+    // It never goes back, whatever the light does at night.
+    if (phase === 'evening' && read === sim && Math.floor(minutes / 1440) === day) now = Math.max(now, minutes);
+    read = sim;
     if (now === minutes) return;
     minutes = now;
     const year = yearOf(day) > 1 ? `, year ${yearOf(day)}` : '';

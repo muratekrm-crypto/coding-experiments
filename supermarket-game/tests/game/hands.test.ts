@@ -1,6 +1,9 @@
 /** The shop run by hand: every verb the rules offer, with the presses of a real player. */
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { startLab, type Lab } from './lab';
+import { furniture } from '../../src/data/index';
+import { FLAT } from '../../src/render/goods/cards';
 import { carriedBy, middleOf } from '../../src/sim/systems/cartons';
 import { findSlot, frontOf, slotId } from '../../src/sim/state/shop';
 import { priceOf } from '../../src/sim/state/prices';
@@ -122,22 +125,85 @@ describe('cartons', () => {
     expect(lab.state.shop.cages[cage.id]).toBe(1);
   });
 
-  it('at the kerb with an empty one in the hands and no room under the arm the flat ones go down first, then that one', async () => {
-    const lab = await startLab();
-    const carton = lab.state.shop.cartons[takePeas(lab)];
-    if (carton) Object.assign(carton, { count: 0, batches: [], open: true });
-    lab.state.player.hands.left = { kind: 'cards', count: 8 };
-    lab.place(11, 2.6, { x: 11, y: 0, z: 4.2 });
-    lab.run(0.2);
-    expect(lab.offers.find(({ key }) => key === 'MouseLeft')).toMatchObject({ verb: 'Leave cardboard here', unless: null });
-    lab.tap('MouseLeft');
-    expect(lab.state.player.hands).toMatchObject({ left: null, right: { kind: 'carton' } });
-    lab.run(0.6);
-    expect(lab.offers.find(({ key }) => key === 'MouseLeft')).toMatchObject({ verb: 'Flatten', unless: null });
-    lab.tap('MouseLeft');
-    lab.run(0.6);
-    lab.tap('MouseLeft');
-    expect(lab.state.player.hands).toEqual({ left: null, right: null });
+  describe('everything flat goes at once', () => {
+    const withEmpty = async (cards: number) => {
+      const lab = await startLab();
+      const id = takePeas(lab);
+      const carton = lab.state.shop.cartons[id];
+      if (carton) Object.assign(carton, { count: 0, batches: [], open: true });
+      lab.state.player.hands.left = cards > 0 ? { kind: 'cards', count: cards } : null;
+      const says = () => lab.offers.find(({ key }) => key === 'MouseLeft');
+      return { lab, id, says };
+    };
+
+    it.each([[8, 'Flatten, leave all here'], [3, 'Flatten, leave all here'], [0, 'Flatten, leave it here']])('at the kerb with %d under the arm and an empty one in the hands: one click', async (cards, verb) => {
+      const { lab, id, says } = await withEmpty(cards);
+      lab.place(11, 2.6, { x: 11, y: 0, z: 4.2 });
+      lab.run(0.2);
+      expect(says()).toMatchObject({ verb, unless: null });
+      lab.tap('MouseLeft');
+      expect(lab.state.player.hands).toEqual({ left: null, right: null });
+      expect(lab.state.shop.cartons[id]).toBeUndefined();
+    });
+
+    it.each([[8, 0.6], [3, 0.6], [8, 1]])('and until they fall, %d of them stay below what one looks at, %d down', async (cards, down) => {
+      const { lab } = await withEmpty(cards);
+      const { eye } = lab.player;
+      lab.place(11, 2.6, { x: 11, y: 0, z: 4.2 });
+      lab.lookAt(11, eye.y - Math.sin(down), eye.z + Math.cos(down));
+      lab.run(1);
+      lab.tap('MouseLeft');
+      const forward = new Vector3(0, -Math.sin(down), Math.cos(down));
+      const up = new Vector3(0, Math.cos(down), Math.sin(down));
+      let pictures = 0;
+      for (let at = lab.player.carry.cards; at; at = lab.player.carry.cards) {
+        pictures++;
+        const place = new Matrix4().compose(new Vector3(at.x, at.y, at.z), new Quaternion().setFromEuler(new Euler(at.pitch, at.heading, at.roll, 'YXZ')), new Vector3(1, 1, 1));
+        for (const x of [-FLAT.w / 2, FLAT.w / 2]) {
+          for (const z of [-FLAT.h / 2, FLAT.h / 2]) {
+            const corner = new Vector3(x, cards * FLAT.d, z).applyMatrix4(place).sub(eye as Vector3);
+            if (corner.dot(forward) > 0.05) expect(corner.dot(up) / corner.dot(forward)).toBeLessThan(-0.05);
+          }
+        }
+        lab.frame();
+      }
+      expect(pictures).toBeGreaterThan(5);
+      expect(pictures).toBeLessThan(24);
+    });
+
+    it('at the cage, if there is room for all of them', async () => {
+      const { lab, says } = await withEmpty(8);
+      const cage = pieceOf(lab, 'cardboard_cage');
+      lab.place(cage.x, cage.z + 1, { x: cage.x, y: 0.7, z: cage.z });
+      lab.run(0.2);
+      expect(says()).toMatchObject({ verb: 'Flatten, put all in', unless: null });
+      lab.tap('MouseLeft');
+      expect(lab.state.player.hands).toEqual({ left: null, right: null });
+      expect(lab.state.shop.cages[cage.id]).toBe(9);
+    });
+
+    it('at a cage without room for all of them the empty one stays in the hands', async () => {
+      const { lab, says } = await withEmpty(8);
+      const cage = pieceOf(lab, 'cardboard_cage');
+      const room = furniture.get('cardboard_cage').cards ?? 0;
+      lab.state.shop.cages[cage.id] = room - 5;
+      lab.place(cage.x, cage.z + 1, { x: cage.x, y: 0.7, z: cage.z });
+      lab.run(0.2);
+      expect(says()).toMatchObject({ verb: 'Put cardboard in', unless: null });
+      lab.tap('MouseLeft');
+      expect(lab.state.shop.cages[cage.id]).toBe(room);
+      expect(lab.state.player.hands).toMatchObject({ left: { kind: 'cards', count: 3 }, right: { kind: 'carton' } });
+    });
+
+    it('elsewhere a full arm is no place for another one, and the words say so before the click', async () => {
+      const { lab, id, says } = await withEmpty(8);
+      lab.lookAt(4, 1.4, -5);
+      lab.run(0.2);
+      expect(says()?.verb ?? 'Flatten').toBe('Flatten');
+      lab.tap('MouseLeft');
+      expect(lab.state.shop.cartons[id]).toBeDefined();
+      expect(lab.state.player.hands.left).toEqual({ kind: 'cards', count: 8 });
+    });
   });
 });
 

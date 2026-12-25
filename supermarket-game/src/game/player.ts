@@ -51,6 +51,10 @@ export interface Player {
   glideTo(place: Point, seconds: number): void;
   /** Turns the head there within so many seconds. Whoever moves the mouse does it on top of that, and with more than a twitch instead of it. */
   lookTo(heading: number, pitch: number, seconds: number): void;
+  /** Shuts the shop door first, if it stands open, and then does this: whoever turns the sign needs it in front of them. */
+  shutDoorFor(then: () => void): void;
+  /** That is being done right now, by the hand at the sign. */
+  readonly isAtSign: boolean;
   /** Seconds since the player turned the head themselves. */
   readonly stillFor: number;
   /** The head is so many metres away from where it would be over the feet, until something else is said: leaning over a counter. */
@@ -70,6 +74,9 @@ export const partly = (ctx: Ctx): Partly => ctx;
 
 /** Asked at `carton.put`: the player has thrown it, so it has come all the way already, and touches the ground at this moment. */
 export const isThrown = (ctx: { player?: Partial<Player> }): boolean => ctx.player?.carry?.isLanding ?? false;
+
+/** Asked at `carton.flattened` and `cards.dropped`: so many flat cartons leave the hands in one movement with the one that is folded right now. */
+export const letsGo = (ctx: { player?: Partial<Player> }): number | null => ctx.player?.carry?.letsGo ?? null;
 
 /** The player points at this place or its tag, so what happens to it is their doing. */
 export const isAimedAt = (ctx: { player?: Partial<Player> }, slot: string): boolean => {

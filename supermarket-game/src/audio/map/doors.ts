@@ -23,10 +23,15 @@ export function bell(at: Spot, way: 'in' | 'out'): Hit {
   return { sound: isIn ? 'bell_glad' : 'bell_calm', at: { ...at, y: 2.4 }, bell: isIn ? 89 : 84, gap: 0.8, caption: isIn ? 'The shop bell: somebody comes in' : 'Somebody goes out', weight: 1 };
 }
 
-/** The same door when the player walks through it, for whoever moves its leaf: it begins to open, meets the bell, falls shut. Nobody needs to be told that. */
-export function doorSounds(id: string, what: 'opens' | 'rings' | 'shuts', way: 'in' | 'out'): Hit[] {
+/** The same door when the player walks through it, for whoever moves its leaf: it begins to open, meets the bell, falls shut, or is wedged. Nobody needs to be told that. */
+export function doorSounds(id: string, what: 'opens' | 'rings' | 'shuts' | 'wedged' | 'freed', way: 'in' | 'out'): Hit[] {
   const at = { x: 6.5, y: 1.2, z: 0 };
   if (what === 'rings') return BELLS.has(id) ? [{ ...bell(at, way), caption: '' }] : [];
+  // Wood under wood: pushed in with the foot, and knocked out again.
+  if (what === 'wedged' || what === 'freed') {
+    const foot = { x: 6.12, y: 0.03, z: -0.74 };
+    return [{ sound: 'carton_slide', at: foot, pitch: 7, db: -11 }, { sound: 'furniture_put', at: foot, delay: what === 'wedged' ? 0.2 : 0, pitch: what === 'wedged' ? 7 : 10, db: what === 'wedged' ? -7 : -11 }];
+  }
   return [what === 'opens' ? { sound: 'door_open', at, gap: 0.4, db: -2 } : { sound: 'door_close', at, gap: 0.4, db: -3 }];
 }
 

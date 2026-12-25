@@ -64,6 +64,8 @@ export interface Description {
   detail?: string;
   /** All that is said while the hands are at it: "18 of 40". */
   brief?: string;
+  /** Why something is not possible here is only told to whoever tries it. */
+  isShy?: boolean;
 }
 
 export interface Thing<K extends TargetKind = TargetKind> {

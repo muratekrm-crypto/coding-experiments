@@ -137,7 +137,7 @@ function ownThings(object: Object3D): number {
 }
 
 /** Every product has a layer of its own from the start. */
-export function plainLabels(): Labels {
+export function plainLabels(more: Partial<Labels> = {}): Labels {
   const layers = new Map<string, number>();
   return {
     uniform: { value: new DataArrayTexture() }, bareCarton: 1, version: 0, missing: new Set(), isDrawn: () => true,
@@ -146,8 +146,9 @@ export function plainLabels(): Labels {
       layers.set(key, layers.get(key) ?? layers.size + 2);
       return layers.get(key) as number;
     },
+    isSettled: true,
     settled: async () => {},
-    dispose: () => {},
+    dispose: () => {}, ...more,
   };
 }
 

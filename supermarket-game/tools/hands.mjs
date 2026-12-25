@@ -189,6 +189,8 @@ async function play(lock) {
     offers(await pointAt('the sign', (target) => target.kind === 'sign', [SIGN]), verb);
     // Closing is held.
     await hand.press('left', verb === 'Close the shop' ? 0.7 : undefined);
+    // With a delivery outside the leaf stands open, and the hand shuts it before it turns the sign.
+    await hand.record(0.6);
     await expect(verb, ({ clock }) => after.includes(clock.phase));
     say(verb);
   };
