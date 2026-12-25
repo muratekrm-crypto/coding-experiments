@@ -36,13 +36,13 @@ export const KEKLIK: CarPlaces = {
     /** For whoever leans out of the window: under his forearm, where his finger goes up without hiding his face, and the tin that he pats. */
     'car.ledge': [-0.9, 0.95, -0.02], 'car.finger': [-1.06, 1.22, 0.2], 'car.flank': [-0.87, 0.8, -0.1],
     'car.pillar': [-0.72, 1.1, -0.45], 'car.wheel_front': [-0.75, 0.3, -1.21],
-    /** The same for whoever sits behind the driver. */
-    'rear.handle': [-0.84, 0.905, 0.8], 'rear.hinge': [-0.825, 0.6, 0.234], 'rear.door_edge': [-1.5, 0.93, 0.62], 'rear.by_door': [-1.26, 0, 1.44], 'rear.beside': [-1.18, 0, 0.84], 'rear.pillar': [-0.73, 1.1, 0.3],
-    'rear.out r': [-1.02, 0, 0.6], 'rear.out l': [-1.04, 0, 0.84], 'rear.foot r': [-0.27, 0.27, 0.5], 'rear.foot l': [-0.47, 0.27, 0.52], 'rear.ledge': [-0.89, 0.99, 0.62], 'rear.window': [-0.8, 1.05, 0.62],
+    /** The same for whoever sits behind the driver. That door is narrower: one comes out along it, not straight, and holds on to what is behind it. */
+    'rear.handle': [-0.84, 0.905, 0.8], 'rear.hinge': [-0.825, 0.6, 0.234], 'rear.door_edge': [-1.35, 0.93, 0.57], 'rear.by_door': [-1.26, 0, 1.44], 'rear.beside': [-1.2, 0, 1.0], 'rear.pillar': [-0.76, 1.12, 0.95],
+    'rear.out r': [-1.07, 0, 0.81], 'rear.out l': [-0.98, 0, 1.03], 'rear.foot r': [-0.27, 0.27, 0.5], 'rear.foot l': [-0.47, 0.27, 0.52], 'rear.ledge': [-0.89, 0.99, 0.62], 'rear.window': [-0.8, 1.05, 0.62],
   },
   seats: {
     'car.seat': { at: [-0.34, 0.4, 0.2], yaw: 0 }, 'car.edge': { at: [-0.6, 0.41, 0.13], yaw: 90 },
-    'rear.seat': { at: [-0.36, 0.42, 0.86], yaw: 0 }, 'rear.edge': { at: [-0.6, 0.42, 0.74], yaw: 90 },
+    'rear.seat': { at: [-0.36, 0.42, 0.86], yaw: 0 }, 'rear.edge': { at: [-0.58, 0.42, 0.73], yaw: 112 },
     /** Not to sit on: here one stands with a hip against the wing. */
     'car.lean l': { at: [-1.08, 0.9, -1.15], yaw: 90 }, 'car.lean r': { at: [1.08, 0.9, -1.15], yaw: -90 },
   },
