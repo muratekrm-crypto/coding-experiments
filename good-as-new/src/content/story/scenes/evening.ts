@@ -47,7 +47,9 @@ export const evening: readonly Scene[] = [
         { who: 'sabri', does: 'sabri.shows rod', at: 'you', with: 'rod', looks: 'nothing', says: 'sabri.hands.1' },
         { who: 'sabri', does: 'sabri.sets rod', at: 'you', with: 'rod', looks: 'you', says: 'sabri.hands.1', if: used },
       ], then: [{ if: { is: 'pulls', of: { min: 1 } }, go: 'end' }] },
-      { name: 'the tarpaulin', quiet: true, does: [{ who: 'sabri', does: 'sabri.asks tarp', at: 'tarp', looks: 'nothing' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'day.arrives' }, { after: 11 }] }, then: [{ if: { is: 'pulls', of: { min: 1 } }, go: 'end' }] },
+      { name: 'the tarpaulin', quiet: true, does: [{ who: 'sabri', does: 'sabri.asks tarp', at: 'tarp', looks: 'nothing' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'day.arrives' }, { after: 11 }] },
+        // The second evening ends with a key, and he doesn't go before that.
+        then: [{ if: { any: [{ is: 'pulls', of: { min: 1 } }, { is: 'number', of: { min: 2 } }] }, go: 'end' }] },
       // And with that he has gone. Pull it now or in an hour: it is your chain.
       { name: 'the chain', does: [{ who: 'sabri', does: 'sabri.gives chain', at: 'chain', looks: 'you' }], until: { any: [{ is: 'pulls', of: { min: 1 } }, { on: 'day.arrives' }, { after: 14 }] } },
       { name: 'home', does: [{ who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket' }], then: 'end' },
@@ -78,6 +80,7 @@ export const evening: readonly Scene[] = [
     id: 'the last shutter', about: 'he puts a warm key into your hand, and out there somebody begins again', rank: 'start', cast: ['sabri', 'shop', 'hayri'], again: 'never',
     on: [{ on: 'you.pulls' }, { on: 'does', is: { does: 'sabri.at the chain' } }], if: { all: [{ is: 'open' }, { is: 'number', of: { min: 2 } }, { not: { is: 'stage', of: 'haggle' } }] },
     steps: [
+      { name: 'from over there', does: [{ who: 'sabri', does: 'sabri.back from Vahit', at: 'gate', if: { not: { here: 'sabri' } } }] },
       { name: 'the key', does: [{ who: 'sabri', does: 'sabri.gives key', at: 'you', with: 'shutter key', looks: 'you', says: 'sabri.hands.3' }] },
       { name: 'the other chair', does: [{ who: 'owner', does: 'any.leaves', at: 'gate', if: { here: 'owner' } }, { who: 'sabri', does: 'sabri.other chair', at: 'stool', if: { any: [today('own'), today('settled')] } }] },
       { name: 'his jacket', does: [{ who: 'sabri', does: 'sabri.goes home', at: 'gate', with: 'jacket' }, { who: 'sabri', does: 'sabri.goes without looking', at: 'gate', with: 'jacket', if: lately('sabri.goes home') }], until: { any: [{ on: 'you.pulls' }, { after: 7 }] } },

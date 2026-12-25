@@ -27,7 +27,7 @@ export function outside(line: string, stage: Stage): string | null {
       return bench.say('after them', 'You get as far as the corner. From there one sees a great many cars, and not that one.', 'At the corner you stop. Nobody turns round.');
     }
   }
-  if (/^(look|watch|listen)\b/.test(text)) {
+  if (/^(look|watch|listen)( (around|round|about|on|up|down|back)| (at|to|into) the (street|sky|sign|shop|people|tea house|rain))*$/.test(text)) {
     stage.pass(3);
     return bench.say('from out here', 'From out here it is a gate with a lamp in it, and over it a sign: GOOD AS NEW.', 'The street goes on to both sides. On one of them there is a tea house.', 'Somebody looks at you as one looks at somebody who has left the tap running.');
   }

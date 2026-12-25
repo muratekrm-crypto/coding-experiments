@@ -15,6 +15,7 @@ import type { Told } from '../../src/content/words/index.ts';
 import { createGame, loadGame, runFor, signals } from '../../src/sim/index.ts';
 import type { Game, GameEvent, PersonId, Signals } from '../../src/sim/index.ts';
 import { commandOf, Director } from '../../src/story/index.ts';
+import type { Plan } from '../../src/sim/day/types.ts';
 import type { Beat } from '../../src/story/index.ts';
 import type { Book } from '../shop/bench.ts';
 import { pack, unpack } from '../shop/pack.ts';
@@ -24,7 +25,6 @@ import { Overheard } from './overheard.ts';
 import { cap, Teller } from './tell.ts';
 import { outside, typed } from './typed.ts';
 
-const CONTENT = { ...demirkuyu, plan };
 const BEAT = 0.25;
 /** So long anybody listens to people who have something to say, and watches how half a day goes by. */
 const LISTENS = 26;
@@ -78,8 +78,10 @@ export class Stage {
   #sound: Signals | null = null;
   #listened = 0;
 
-  constructor(seed: number, kept?: Kept) {
-    const real = kept === undefined ? createGame(CONTENT, seed) : loadGame(CONTENT, kept.game);
+  /** `days`: other people on other days, for whoever wants to see somebody in particular. */
+  constructor(seed: number, kept?: Kept, days: Plan = plan) {
+    const content = { ...demirkuyu, plan: days };
+    const real = kept === undefined ? createGame(content, seed) : loadGame(content, kept.game);
     const notes = kept === undefined ? book(seed) : JSON.parse(kept.shop) as Book;
     this.game = new Overheard(real, (events) => this.#hears(events), (command) => this.pass(costs(command)));
     this.director = new Director(real, slice, notes.told as Told, kept?.story);
@@ -97,8 +99,8 @@ export class Stage {
     return called(who, aboutOf(state, { who, job: null }, content.people ?? {}, 'sun'), this.shop.bench.book.told as Told).replace(/^.*,.*$/, '$&,');
   }
 
-  static load(text: string): Stage {
-    return new Stage(0, JSON.parse(unpack(text)) as Kept);
+  static load(text: string, days?: Plan): Stage {
+    return new Stage(0, JSON.parse(unpack(text)) as Kept, days);
   }
 
   save(): string {

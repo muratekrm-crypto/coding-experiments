@@ -506,7 +506,7 @@ export class Director {
     if (body === undefined && doing.at === undefined && !PLACES.has(who)) return;
     const asked = own(doing.does, who);
     const { comes, leaves, out } = ACTS[asked];
-    if (comes !== true && (story.gone.includes(who) || body?.now.at === 'away')) return;
+    if (comes !== true && (story.gone.includes(who) || body?.now.at === 'away' || (body !== undefined && this.#going(body) && body.now.does !== asked))) return;
     const goesOn = body !== undefined && body.own === 'scene' && body.now.does === asked;
     // What nobody wants to see a third time they do without anybody having to look. The light and the street needn't.
     const does = goesOn ? asked : this.#can(asked, who, run)
@@ -520,6 +520,11 @@ export class Director {
     const line = this.#line(who, doing.says);
     if (line === null) return;
     if (this.#turn({ who, said: null, scene: line, run: run.key, hush: 0 })) run.open += 1;
+  }
+
+  /** On the way out. Whatever else there was to do, they have left it. */
+  #going({ now: { does } }: Body): boolean {
+    return ACTS[does].leaves === true || ACTS[does].out === true;
   }
 
   #eyes({ looks, says }: Pick<Asked, 'looks' | 'says'>, cast: Cast): string | null {
@@ -787,7 +792,7 @@ export class Director {
     if (again) Object.assign(speech, { bubbles: [], until: story.now + ACTS['any.said so'].takes });
     story.mouth.now = speech;
     story.mouth.speaks = turn.run;
-    if (again) this.#does(who, { does: this.#can('any.said so', who) ?? actOf(who, 'says'), at: story.bodies[who]!.now.at, with: null, looks: 'you' }, 'scene');
+    if (again && !this.#going(story.bodies[who]!)) this.#does(who, { does: this.#can('any.said so', who) ?? actOf(who, 'says'), at: story.bodies[who]!.now.at, with: null, looks: 'you' }, 'scene');
     else if (said !== null) turn.hush += this.#bears(who, said.line, speech);
     story.mouth.hush = turn.hush;
     this.#beats.push({ type: 'line', ...speech });
@@ -812,6 +817,7 @@ export class Director {
       .find((one) => one.if === undefined || holds(one.if, this.#now(cast)));
     const seen = found === undefined ? null : this.#can(found.does, who);
     const body = story.bodies[who]!;
+    if (this.#going(body)) return found?.hush ?? 0;
     const what = { does: seen ?? actOf(who, 'says'), at: found?.at ?? body.now.at, with: found?.with ?? null, looks: found?.looks ?? 'you' };
     const lasts = Math.max(speech.until - story.now, seen === null ? 0 : ACTS[what.does].takes);
     // Somebody who only opens their mouth isn't doing anything worth telling.
@@ -856,7 +862,7 @@ export class Director {
     mouth.small[key] = said + 1;
     const body = story.bodies[who]!;
     // What they have just done they need not do again to talk about it.
-    if (does !== undefined && does !== body.last && story.now - (story.acts[does] ?? -Infinity) > JUST && this.#can(does, who) !== null) this.#does(who, { does, at: at ?? body.now.at, with: thing ?? null, looks: looks ?? 'you' }, 'habit');
+    if (does !== undefined && does !== body.last && story.now - (story.acts[does] ?? -Infinity) > JUST && this.#anew(who, does) && this.#can(does, who) !== null) this.#does(who, { does, at: at ?? body.now.at, with: thing ?? null, looks: looks ?? 'you' }, 'habit');
     this.#opens({ who, said: null, scene: says, run: null, hush: hush ?? 0 });
   }
 
@@ -900,6 +906,12 @@ export class Director {
     return places.find((one) => (car || SPOTS[one].car !== true) && this.#room(who, one, false) === one);
   }
 
+  /** Nobody begins a day with what they did on the last one. */
+  #anew(who: PersonId, does: ActId): boolean {
+    const { did, before } = this.story;
+    return (did[who] ?? 0) >= ANEW || ACTS[does].pose === true || !before.includes(does);
+  }
+
   /** What they could do now. `least`: only what pulls at least so hard. */
   #habits(who: PersonId, body: Body, least: number): Habit[] {
     const { story, facts } = this;
@@ -909,10 +921,9 @@ export class Director {
     const car = facts.owner === who;
     const theirs = Object.create(facts, { near: { value: car && facts.near }, tea: { value: car && facts.tea } }) as Facts;
     const now: Now = { ...this.#now({ owner: facts.owner || null, comer: who }), facts: theirs };
-    const fresh = (story.did[who] ?? 0) < ANEW;
     return mine.filter(({ does: any, at, rest, if: reason }) => {
       const does = own(any, who);
-      return does !== body.last && story.now - (story.acts[does] ?? -Infinity) >= rest && !(fresh && !ACTS[does].pose && story.before.includes(does))
+      return does !== body.last && story.now - (story.acts[does] ?? -Infinity) >= rest && this.#anew(who, does)
         && (at === undefined || this.#free(who, at) !== undefined) && (reason === undefined || holds(reason, now)) && this.#can(does, who) !== null;
     });
   }
