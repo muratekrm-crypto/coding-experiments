@@ -48,9 +48,9 @@ npm run verify    # every verification layer; the gate for a milestone and for d
 
 Other commands: `npm run test:rules`, `npm run test:content`, `npm run balance` (the balance simulator; `-- --quick`
 for one seed), `npm run demo:saves` (shift files at 30 min, 2 h, Last Call and the last sprinkle, each on the donut and
-on the bagel, for a slot's Import), `npm run build:demo` (the hosted preview page's build: three.js and the fonts
-from a CDN, not the release), `npm run build:trial` (the trial shift, `dist-trial/`: the release, over after zone 3;
-its saves go on in the full game), and `node tools/ledger.ts` (the requirements ledger).
+on the bagel, and a finished shift, for a slot's Import), `npm run build:demo` (the hosted preview page's build: three.js
+and the fonts from a CDN, not the release), `npm run build:trial` (the trial shift, `dist-trial/`: the release, over
+after zone 3; its saves go on in the full game), and `node tools/ledger.ts` (the requirements ledger).
 
 ## Controls
 

@@ -1069,8 +1069,10 @@ the work does not wait for the answer.
   `docs/screenshots/s3/`.
 - S-4, the second order, is merged (2026-12-25; D564 to D566): a finished shift's Second Helping can be an
   everything bagel, with or without the crew; its pictures are in `docs/screenshots/s4/`. All four stretch
-  goals are built. Next: a demo of the bagel, the kept save of schema 11, and a full verify with all four
-  in, which turns OOS-021 to OOS-024 done (D558).
+  goals are built. The user has a demo of it since that day at 12:01 UTC, with three shift files to open; the
+  kept save of schema 11 is made (from a1bcd786), and `npm run demo:saves` writes a finished shift too, from
+  which a bagel can be ordered. Next: a full verify with all four in, which turns OOS-021 to OOS-024 done
+  (D558).
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),

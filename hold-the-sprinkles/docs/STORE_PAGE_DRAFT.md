@@ -25,8 +25,10 @@ rates. The counter only goes down. In English, and in Turkish as *Sade Olsun*.
   40 order tickets, 24 house rules you can put back at any time, 24 things to find under the sprinkles and one
   hair, and 33 plaques.
 - **A real ending, then seconds.** The last sprinkle comes off by hand, with the tweezers. Table 7 has one more
-  thing to say. Then a Second Helping: a new donut, laid out differently, with your house rules and plaques. Or No
-  Crew: just you and the tools.
+  thing to say. Then a Second Helping: a new donut, laid out differently, or one everything bagel, hold everything.
+  Your house rules and plaques come along; the crew is hired afresh, or not at all (No Crew: just you and the
+  tools).
+- **A photo mode.** Everything stops, the camera flies, and the picture is yours as a file.
 
 ## How long it takes
 
@@ -57,6 +59,9 @@ Every option is in Settings from the first minute. None of it is an unlock.
 *For whoever publishes it (not page text).* It runs in a desktop web browser, with keyboard and mouse or a gamepad.
 Every automated test runs in Chromium; Firefox and WebKitGTK (Safari's engine) were tried by hand and played,
 Safari itself never. No frame rate has been measured on a graphics card, and no person has played a whole shift
-yet. No desktop wrapper has been built (a stretch goal of the brief). No price, platform, review or award is given
-here, and none should be added that is not true. The maker's name is still a placeholder in the in-game Credits.
-Pictures: `docs/screenshots/`.
+yet. No price, platform, review or award is given here, and none should be added that is not true. The maker's
+name is still a placeholder in the in-game Credits. Pictures: `docs/screenshots/`.
+
+Two builds a store may ask for. A demo: `npm run build:trial` makes the same game, over when zone 4 is certified
+(about an hour in), and its save goes on in the full one. A window of its own for the desktop: `tools/desktop/`
+(Electron). It was tried on Linux only, by an automatic test, never on Windows or macOS, and there is no installer.
