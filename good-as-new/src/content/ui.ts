@@ -22,6 +22,8 @@ export const moment = ({ day: on, minute }: { day: number; minute: number }): st
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] as const;
+/** As one writes it by hand. The month counts from one. */
+export const dated = ({ day: on, month }: { day: number; month: number }): string => `${on}\u00a0${MONTHS[month - 1]!}`;
 
 // ---------------------------------------------------------------------------------------------
 // Papers in the game
@@ -34,7 +36,7 @@ export const CARD = {
   street: '7th Street, No. 14, Demirkuyu',
   title: 'Job card',
   number: 'No.',
-  day: 'Day', owner: 'Owner', plate: 'Plate', car: 'Car',
+  date: 'Date', owner: 'Owner', plate: 'Plate', car: 'Car',
   fault: 'The trouble is',
   point: 'point at the part',
   work: 'What it needs',

@@ -10,7 +10,8 @@ import type { BillLine } from './bill.ts';
 
 export interface JobHead {
   number: number;
-  day: number;
+  /** When it was opened, as it hangs on the wall: "3 October". */
+  date: string;
   owner: string;
   plate: string;
   car: string;
@@ -28,7 +29,7 @@ export function form(desk: Desk, layer: HTMLElement, job: JobHead, over?: SheetS
     h('header', { rule: 'bottom bold' },
       h('div', null, h('h2.print', { lang: 'tr' }, caps(CARD.shop)), h('p.print', null, CARD.trade), h('p.print', null, CARD.street)),
       h('div.right', null, h('h3.print', null, CARD.title), h('p.typed.serial', null, `${CARD.number} ${String(job.number).padStart(6, '0')}`))),
-    h('div.fields', null, field(CARD.day, String(job.day)), field(CARD.plate, job.plate), field(CARD.owner, job.owner), field(CARD.car, job.car)),
+    h('div.fields', null, field(CARD.date, job.date), field(CARD.plate, job.plate), field(CARD.owner, job.owner), field(CARD.car, job.car)),
   );
   return paper;
 }

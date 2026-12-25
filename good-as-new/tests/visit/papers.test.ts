@@ -8,6 +8,7 @@ import { createGame, loadGame } from '../../src/sim/index.ts';
 import type { Command, Game, Visit } from '../../src/sim/index.ts';
 import { FAULTS, at } from '../people/shop.ts';
 import type { Shop } from '../people/shop.ts';
+import { headOf } from '../../src/world/scenes/shop/visit/papers.ts';
 import { stand } from './stand.ts';
 import type { Stand } from './stand.ts';
 
@@ -93,6 +94,12 @@ test('an open question', () => {
   after.here.visit.meets('hayri');
   const { questions } = after.here.desk.top!.options as { questions: { id: string; asked: boolean }[] };
   assert.deepEqual(questions.filter(({ asked }) => asked).map(({ id }) => id), ['since'], 'and is crossed out on the card');
+});
+
+test('the card has the date from the wall, not the number of a day in a game', () => {
+  const { game, job } = arrives();
+  const on = (day: number): string => headOf(game, { ...job, opened: { day, minute: 540 } }).date.replace('\u00a0', ' ');
+  assert.deepEqual([1, 5, 6, 8].map(on), ['26 September', '30 September', '1 October', '3 October']);
 });
 
 test('a half filled card', () => {
