@@ -3,6 +3,7 @@ import { ACTS, SPOTS } from '../../src/content/story/index.ts';
 import type { ActId } from '../../src/content/story/index.ts';
 import { SCENES } from '../../src/content/words/index.ts';
 import type { SceneId } from '../../src/content/words/index.ts';
+import { belongs } from '../../src/story/mouth.ts';
 import { missing } from './mentions.ts';
 import type { Stage } from '../../tools/story/stage.ts';
 
@@ -54,6 +55,8 @@ export class Watch {
       if (time > STUCK && step !== 'again, or on') this.wrong.add(`'${id}' is stuck in '${step}'`);
     }
     for (const turn of story.mouth.turns) {
+      // With a hand in the air only the number is talked about, and it is you who lets them wait.
+      if (!belongs(turn, director.facts.stage)) this.#turns.delete(turn);
       const since = this.#turns.get(turn) ?? this.#turns.set(turn, story.now).get(turn)!;
       if (story.now - since > WAITS && turn.who in story.bodies && story.bodies[turn.who]!.now.at !== 'away') this.wrong.add(`${turn.who} never gets to say ${turn.said?.line ?? turn.scene}`);
     }
