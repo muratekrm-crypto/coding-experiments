@@ -145,8 +145,9 @@ export class Shop implements Scene {
     const { stage, input, controls, sound, foley } = kit;
     [this.stage, this.sound, this.foley, this.models, this.room] = [stage, sound, foley, models, room];
     this.#play = play;
-    this.game = createGame(play.content, 1);
     this.light = stage.light;
+    this.game = createGame(play.content, 1);
+    this.hour.set(this.game.state.clock);
 
     this.ground = new Ground([room.building, room.things, room.small].map(({ mould }) => mould));
     const { at: [x, , z], turn } = MARKS['you.start'];
@@ -162,7 +163,7 @@ export class Shop implements Scene {
 
     const game = (): Game => this.game;
     this.cars = new Cars({
-      stage, models, sound, ground: this.ground, game, gap: () => room.shutter.gap,
+      stage, models, sound, ground: this.ground, regions: room.regions, game, gap: () => room.shutter.gap,
       feet: () => {
         const { body: { x, z }, feet } = this.player.rig.walker;
         return { x, z, y: feet };

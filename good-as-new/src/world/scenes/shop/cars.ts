@@ -17,12 +17,14 @@ import { runFor, signals } from '../../../sim/index.ts';
 import type { CarId, CarRun, Game, GameEvent, Signals } from '../../../sim/index.ts';
 import { CarView, loadCar } from '../../car/view.ts';
 import type { CarModels } from '../../car/view.ts';
-import type { Models } from '../../render/model.ts';
+import type { Models, Mould } from '../../render/model.ts';
+import type { Regions } from '../../render/regions.ts';
 import type { Stage } from '../../render/stage.ts';
 import { carAt } from '../../shop/ground.ts';
 import type { Ground } from '../../shop/ground.ts';
 import { Driver } from './driver.ts';
 import type { Going } from './driver.ts';
+import { Plates } from './plates.ts';
 import { AXLE, poseAt, wayIn, waysOut } from './way.ts';
 import type { Pose, Way } from './way.ts';
 
@@ -73,6 +75,8 @@ export class Car {
   steer = 0;
   /** Seconds since it has come to stand. */
   rests = 0;
+  /** Takes it out of the part of the world it stands in. One that rolls is in none, and always drawn. */
+  goesOut: () => void = () => {};
   going: (Trip & { readonly ways: readonly Way[]; readonly driver: Driver }) | null = null;
   readonly #sprung: Object3D | undefined;
   readonly #wheels: readonly (Object3D | null)[];
@@ -125,6 +129,7 @@ export interface CarsKit {
   readonly models: Models;
   readonly sound: AudioGraph;
   readonly ground: Ground;
+  readonly regions: Regions;
   game(): Game;
   /** Somebody's feet, for whoever drives to look out for. */
   feet(): { readonly x: number; readonly z: number; readonly y: number };
@@ -141,9 +146,11 @@ export class Cars {
   readonly #here = new Map<CarId, Car>();
   /** Made ahead of time, by what they wear. */
   readonly #spare = new Map<string, CarView[]>();
+  readonly #plates = new WeakMap<CarView, Plates>();
   /** On their way home: for a moment they go on living, until whoever drives has switched off. */
   readonly #home = new Map<CarId, number>();
   #packs: CarModels | null = null;
+  #press: Mould | null = null;
   #waited = 0;
 
   constructor(kit: CarsKit) {
@@ -151,7 +158,7 @@ export class Cars {
   }
 
   async load(): Promise<void> {
-    this.#packs = await loadCar(this.#kit.models, 'keklik');
+    [this.#packs, this.#press] = await Promise.all([loadCar(this.#kit.models, 'keklik'), this.#kit.models.load('plates')]);
   }
 
   get all(): readonly Car[] {
@@ -200,23 +207,31 @@ export class Cars {
 
   put(id: CarId, spot: Exclude<Spot, 'way'>): Car {
     const car = this.#bring(id);
-    Object.assign(car, { spot, going: null, pose: poseAt(MARK[spot]), rests: LISTENS });
-    this.#stands(car);
+    Object.assign(car, { going: null, pose: poseAt(MARK[spot]), rests: LISTENS });
+    this.#moves(car);
+    this.#parks(car, spot);
     return car;
   }
 
-  /** Nothing is left of it. What it looked like is kept for the next one. */
+  /** It isn't here any more, and whoever drives it switches off somewhere else. */
   take(id: CarId): void {
-    const car = this.#here.get(id);
-    if (car === undefined) return;
+    if (!this.#here.has(id)) return;
+    this.#clear(id);
+    if (this.#kit.game().state.cars[id] === undefined) return;
+    this.#home.set(id, 1);
+    this.#kit.game().dispatch({ type: 'car.wish', car: id, by: 'owner', wish: 'stop' });
+  }
+
+  /** Nothing is left of it. What it looked like is kept for the next one. */
+  #clear(id: CarId): void {
+    const car = this.#here.get(id)!;
     this.#here.delete(id);
     car.voice.stop();
+    car.goesOut();
     car.view.root.visible = false;
     const wears = this.#wears(id).join();
     this.#spare.set(wears, [...(this.#spare.get(wears) ?? []), car.view]);
     this.#kit.ground.gate(`car ${id}`, null);
-    this.#home.set(id, 1);
-    if (this.#kit.game().state.cars[id] !== undefined) this.#kit.game().dispatch({ type: 'car.wish', car: id, by: 'owner', wish: 'stop' });
   }
 
   #wears(id: CarId): readonly string[] {
@@ -226,6 +241,7 @@ export class Cars {
   #make(wears: readonly string[]): CarView {
     const view = new CarView(this.#kit.stage, this.#kit.game().content.cars.keklik!, this.#packs!, { wears });
     view.root.visible = false;
+    this.#plates.set(view, new Plates(this.#kit.stage, this.#press!, view));
     return view;
   }
 
@@ -238,6 +254,7 @@ export class Cars {
     const car = new Car(id, view, new Machine(this.#kit.sound, run, { character: 'saloon' }), signals(run));
     view.root.visible = true;
     view.sync(run.car);
+    this.#plates.get(view)!.words = run.car.plate;
     this.#here.set(id, car);
     this.#home.delete(id);
     this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: true });
@@ -246,13 +263,20 @@ export class Cars {
 
   #sets(car: Car, trip: Trip): void {
     const ways = trip.to === 'gone' ? waysOut(trip.from) : [wayIn()];
+    car.goesOut();
     car.spot = 'way';
     car.going = { ...trip, ways, driver: new Driver(this.#kit.game(), car.id) };
     car.pose = ways[trip.leg]!.at(trip.at);
-    this.#stands(car);
+    this.#moves(car);
   }
 
-  #stands(car: Car): void {
+  #parks(car: Car, spot: Exclude<Spot, 'way'>): void {
+    car.goesOut();
+    car.spot = spot;
+    car.goesOut = this.#kit.regions.put(spot === 'bay' ? 'shop' : 'street', car.view.root);
+  }
+
+  #moves(car: Car): void {
     const { x, z, turn } = car.pose;
     car.place();
     car.voice.stand([x, 0, z], turn);
@@ -298,7 +322,7 @@ export class Cars {
       this.#waited = -6;
       this.onWaits(car.id);
     }
-    this.#stands(car);
+    this.#moves(car);
     if (!there) return;
     if (going.leg < going.ways.length - 1) {
       Object.assign(going, { leg: going.leg + 1, at: 0, speed: 0 });
@@ -310,7 +334,8 @@ export class Cars {
       this.onGone(car.id);
       return;
     }
-    Object.assign(car, { spot: going.to, rests: 0 });
+    this.#parks(car, going.to);
+    car.rests = 0;
     going.driver.stops(true);
     this.onStands(car.id, going.to);
   }
@@ -361,8 +386,10 @@ export class Cars {
 
   /** Everything as a save says. What it doesn't know isn't here. */
   stand(kept: Readonly<Record<CarId, KeptCar>>): void {
-    for (const { id } of this.all) this.take(id);
+    for (const { id } of this.all) this.#clear(id);
+    this.#home.clear();
     const { cars } = this.#kit.game().state;
+    for (const [id, { live }] of Object.entries(cars)) if (live.awake && kept[id] === undefined) this.#kit.game().dispatch({ type: 'car.wake', car: id, awake: false });
     for (const [id, { spot, on }] of Object.entries(kept)) {
       if (cars[id] === undefined) continue;
       if (on === undefined) this.put(id, spot === 'way' ? 'bay' : spot);
