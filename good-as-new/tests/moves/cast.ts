@@ -43,6 +43,22 @@ async function shopSolids(): Promise<readonly Solid[]> {
   return furniture;
 }
 
+/** A door as `car/hinges.ts` has it: what is wanted of it, and how far it stands open while it swings. */
+class Swing {
+  want = 0;
+  now = 0;
+  #goes = 0;
+
+  pass(): void {
+    for (let i = 0; i < 5; i++) {
+      const w = 2 * Math.PI * 0.62;
+      this.#goes += (w * w * (this.want - this.now) - 2 * 0.82 * w * this.#goes) / 60;
+      this.now += this.#goes / 60;
+      if (this.now <= 0 && this.want === 0) this.now = this.#goes = 0;
+    }
+  }
+}
+
 /** A shop with a car on the hook, its bonnet up, and ears that hear it. */
 export class Corner {
   readonly ways: Ways;
@@ -52,13 +68,11 @@ export class Corner {
   readonly solids: readonly Solid[];
   /** Whether you are somebody one can run into. */
   solidYou = false;
-  /** What is wanted of the door, and how far it stands open while it swings. */
-  door = 0;
-  doorNow = 0;
+  readonly #front = new Swing();
+  readonly #rear = new Swing();
   /** How far the glass has gone down. */
   window = 0;
   pose = 0;
-  #doorGoes = 0;
   #turned = -1;
   #chirped = 0;
   readonly #places = placesOf(KEKLIK, new Matrix4());
@@ -91,6 +105,7 @@ export class Corner {
         tell: (what, much) => {
           this.heard.push({ what, much, pose: this.pose });
           if (what === 'door') this.opens(much);
+          if (what === 'door rear') this.#rear.want = much;
           if (what === 'window') this.window = much;
           if (what === 'key') this.#turned = much === 0 ? -1 : 0;
         },
@@ -102,8 +117,22 @@ export class Corner {
     return person;
   }
 
+  /** How far the driver's door stands open, and the one behind it. */
+  get doorNow(): number {
+    return this.#front.now;
+  }
+
+  get rearNow(): number {
+    return this.#rear.now;
+  }
+
+  /** What is wanted of the driver's door. */
+  get door(): number {
+    return this.#front.want;
+  }
+
   opens(share: number): void {
-    this.door = share;
+    this.#front.want = share;
     this.ways.block('door', share > 0.5 ? doorSolid(0, 0, 0) : null);
   }
 
@@ -115,13 +144,8 @@ export class Corner {
   /** One pose of everybody. */
   pass(): void {
     this.pose++;
-    // As `car/hinges.ts` has it.
-    for (let i = 0; i < 5; i++) {
-      const w = 2 * Math.PI * 0.62;
-      this.#doorGoes += (w * w * (this.door - this.doorNow) - 2 * 0.82 * w * this.#doorGoes) / 60;
-      this.doorNow += this.#doorGoes / 60;
-      if (this.doorNow <= 0 && this.door === 0) this.doorNow = this.#doorGoes = 0;
-    }
+    this.#front.pass();
+    this.#rear.pass();
     if (this.#turned >= 0) this.#turned += POSE;
     const chirps = this.#turned < 2.6 ? 0 : 1 + Math.floor((this.#turned - 2.6) / 1.75);
     for (const { ears } of this.people.values()) {
@@ -140,14 +164,14 @@ const BEHIND: Begin = { at: [-1.6, 0, 1.6], yaw: 0 };
 /** Where somebody has to be for it to make sense. Everything else is done beside the engine. */
 const BEGINS: Readonly<Partial<Record<ClipName, Begin>>> = {
   gets_up: 'stool', nods_off: 'stool', nearer: 'stool', tea_watched: 'stool', feels_wall: 'stool', chalk: 'stool',
-  gets_in: BEHIND, tries: BEHIND, looks_into: { at: [0, 0, -2.45], yaw: 180 }, calendar: { at: [1, 0, -5.2], yaw: 0 }, pushes: { at: [0, 0, 3], yaw: 0 },
+  gets_in: BEHIND, tries: BEHIND, gets_in_behind: { at: [-1.6, 0, 2.6], yaw: 0 }, pushes_back: { at: [0, 0, 3.1], yaw: 0 }, steps_over: { at: [-1.6, 0, 3], yaw: 0 }, looks_into: { at: [0, 0, -2.45], yaw: 180 }, calendar: { at: [1, 0, -5.2], yaw: 0 }, pushes: { at: [0, 0, 3], yaw: 0 },
   shutter: { at: [1.75, 0, 4.6], yaw: 160 },
 };
 /** Puts him where a clip begins, and lets him begin. */
 export function begins(person: Person, clip: ClipName, corner: Corner | null = null): void {
   const from = BEGINS[clip] ?? WING;
-  const seat = clip === 'gets_out' || clip === 'turns_off' ? 'car.seat' : from === 'stool' ? 'stool' : null;
-  person.stands(seat === 'car.seat' ? FLOOR_OF_THE_CAR : null);
+  const seat = clip === 'gets_out' || clip === 'turns_off' || clip === 'waves_out' ? 'car.seat' : clip === 'gets_out_behind' ? 'rear.seat' : from === 'stool' ? 'stool' : null;
+  person.stands(seat === 'car.seat' || seat === 'rear.seat' ? FLOOR_OF_THE_CAR : null);
   if (seat !== null) person.placeSeated(person.around.seat?.(seat) as Seat);
   else if (from !== 'stool') person.place(new Vector3(...from.at), from.yaw);
   // Whoever has only just come needs a moment to stand there.

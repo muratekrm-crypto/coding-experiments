@@ -12,6 +12,7 @@ import { POSES } from '../puppet-poses.ts';
 import { ALL, clip } from './actor.ts';
 import type { Actor, Clip, Ears, Script } from './actor.ts';
 import { aims, at_wheel, other, raps, seatOf } from './basics.ts';
+import { gathers, holding, housed, outdoors, skirt, stuffs_in } from './dress.ts';
 import { ON_THE_EAR, puts_on } from './hat.ts';
 import type { Spot as Placed, Touch, Where } from './spots.ts';
 
@@ -35,7 +36,7 @@ type Listener = Readonly<Record<Hearing, (a: Actor, at: Spot) => Script>>;
 const seconds = (n: number) => n * 12;
 /** The frame of a window is lower than a head: out and in again goes below it. */
 const ducks = (a: Actor, over: number): void => a.bend({ shift: [-7, -4, -2], waist: [-21, 4, 11], chest: [-16, 5, 11], neck: [-5, 0, 0], head: [13, 0, -2] }, { over, lead: 'all', exact: true });
-const pulls_in = (a: Actor, over = 9): void => {
+export const pulls_in = (a: Actor, over = 9): void => {
   ducks(a, over * 0.5);
   a.bend({ shift: [0, 0, 0], waist: [0, 0, 0], chest: [0, 0, 0], neck: [0, 0, 0], head: [0, 0, 0] }, { over: over * 0.8, at: over * 0.5 });
 };
@@ -48,7 +49,7 @@ const lends_an_ear = (a: Actor, at: Spot, much = 1, over = 10): void => {
   } else a.bend({ hips: [-3 * much, 0, 0], waist: [-7 * much, 0, 0], chest: [-6 * much, 6 * much, 0], neck: [-3 * much, 0, 0], head: [2 * much, 13 * much, 9 * much] }, { over, lead: 'head' });
 };
 /** A forearm where the glass has gone down. */
-const ledge = (a: Actor, over = 9): void => {
+export const ledge = (a: Actor, over = 9): void => {
   a.hand('l', { on: a.where('car.ledge'), fingers: [0.25, -0.5, 0.8], palm: [-0.15, -1, 0], elbow: [0.8, 0.5, -0.7], grip: 'soft' }, { over });
 };
 
@@ -572,21 +573,24 @@ export function swings(t: number): number {
   return own * t > Math.PI - Math.atan2(own, dies * w) ? 0 : Math.exp(-dies * w * t) * (Math.cos(own * t) + ((dies * w) / own) * Math.sin(own * t));
 }
 
+/** Which door: the driver's, or the one behind it. */
+export type Door = 'car' | 'rear';
+
 /** A place on the door: metres from its hinge, how high, and how far inside it (or outside, if less than nought). */
-function on_door(a: Actor, share: number, along: number, high: number, inside: number): Vector3 {
-  const hinge = place(a, 'car.hinge');
-  const shut = yawOf(place(a, 'car.handle').sub(hinge));
-  const wide = between(shut, yawOf(place(a, 'car.door_edge').sub(hinge)));
+function on_door(a: Actor, by: Door, share: number, along: number, high: number, inside: number): Vector3 {
+  const hinge = place(a, `${by}.hinge`);
+  const shut = yawOf(place(a, `${by}.handle`).sub(hinge));
+  const wide = between(shut, yawOf(place(a, `${by}.door_edge`).sub(hinge)));
   const yaw = shut + wide * share;
   return hinge.setY(high).add(ahead(yaw, along)).add(ahead(yaw - 90 * Math.sign(wide), inside));
 }
 
 /** Shoves the door or pulls it along, and stays on it until it has stopped. */
-function* moves_door(a: Actor, much: 0 | 1, side: 'r' | 'l', rest: Omit<Touch, 'on'>, at: readonly [along: number, high: number, inside: number], over: number): Script {
+export function* moves_door(a: Actor, much: 0 | 1, side: 'r' | 'l', rest: Omit<Touch, 'on'>, at: readonly [along: number, high: number, inside: number], over: number, by: Door = 'car'): Script {
   let share = 1 - much;
-  a.hand(side, { ...rest, on: () => on_door(a, share, ...at) }, { over });
+  a.hand(side, { ...rest, on: () => on_door(a, by, share, ...at) }, { over });
   yield over + 1;
-  a.tell('door', much);
+  a.tell(by === 'car' ? 'door' : 'door rear', much);
   const began = a.now;
   while (share !== much) {
     yield 1 / a.manner.tempo;
@@ -594,22 +598,23 @@ function* moves_door(a: Actor, much: 0 | 1, side: 'r' | 'l', rest: Omit<Touch, '
   }
 }
 
-function* opens(a: Actor): Script {
-  const yaw = seatOf(a, 'car.seat').yaw;
-  yield* a.walk('car.by_door', yaw - 78);
-  a.look('car.handle');
+export function* opens(a: Actor, by: Door = 'car'): Script {
+  const yaw = seatOf(a, `${by}.seat`).yaw;
+  yield* a.walk(`${by}.by_door`, yaw - 78);
+  a.look(`${by}.handle`);
   yield 2;
   a.bend({ hips: [3, 0, 0], waist: [4, 6, 0] }, { over: 8, at: 9 });
-  yield* moves_door(a, 1, 'l', { fingers: [-0.5, 0.1, 0.85], palm: [-0.3, 0.9, 0.2], elbow: [0.9, -0.8, -0.3], grip: 'hold' }, [0.67, 0.87, -0.03], 8);
+  yield* moves_door(a, 1, 'l', { fingers: [-0.5, 0.1, 0.85], palm: [-0.3, 0.9, 0.2], elbow: [0.9, -0.8, -0.3], grip: 'hold' }, [0.67, 0.87, -0.03], 8, by);
   a.calm(8);
 }
 
 /** Backwards, like somebody with a hip: he sits down sideways first, then one leg, then the other. */
-function* climbs_in(a: Actor): Script {
-  const [seat, edge] = [seatOf(a, 'car.seat'), seatOf(a, 'car.edge')];
-  yield* a.walk('car.beside', edge.yaw);
+export function* climbs_in(a: Actor, by: Door = 'car'): Script {
+  const [seat, edge] = [seatOf(a, `${by}.seat`), seatOf(a, `${by}.edge`)];
+  yield* a.walk(`${by}.beside`, edge.yaw);
+  if (skirt(a) !== undefined) yield* gathers(a, ['r']);
   a.look(() => edge.at);
-  a.hand('l', { on: a.where('car.pillar'), fingers: [-0.2, 0.9, 0.3], palm: [0.4, 0, -0.9], elbow: [1, 0, -0.4], grip: 'hold' }, { over: 9 });
+  a.hand('l', { on: a.where(`${by}.pillar`), fingers: [-0.2, 0.9, 0.3], palm: [0.4, 0, -0.9], elbow: [1, 0, -0.4], grip: 'hold' }, { over: 9 });
   a.bend({ neck: [-6, 0, 0], head: [-6, 0, 0] }, { over: 8 });
   a.stage.sit(edge);
   yield* a.until(() => a.puppet.moves.seated > 0.4, 60);
@@ -624,18 +629,19 @@ function* climbs_in(a: Actor): Script {
   a.stage.plant('r', r, feet.r.yaw, a.now, 1, 0, 0);
   a.hand('l', null, { over: 8 });
   a.bend({ waist: [5, 0, 8], chest: [2, 0, 5], shift: [0, 2, -2] }, { over: 6 });
-  a.plant('r', place(a, 'car.foot r'), { over: 10, high: 18, yaw: seat.yaw - 6 });
+  a.plant('r', place(a, `${by}.foot r`), { over: 10, high: 18, yaw: seat.yaw - 6 });
   yield 4;
   // The rest of him goes round after the first leg, and the second one waits until it has to.
   const turn = 14;
   for (let i = 1; i <= turn; i++) {
     const s = ease(i / turn);
     a.stage.seatAt({ at: edge.at.clone().lerp(seat.at, s), yaw: edge.yaw + (seat.yaw - edge.yaw) * s });
-    if (i === 8) a.plant('l', place(a, 'car.foot l'), { over: 9, high: 18, yaw: seat.yaw + 6 });
+    if (i === 9) housed(a, seat, 1);
+    if (i === 8) a.plant('l', place(a, `${by}.foot l`), { over: 9, high: 18, yaw: seat.yaw + 6 });
     yield 1;
   }
   // From here on the floor of the car is what his feet are on.
-  a.stage.stands(place(a, 'car.foot r').y);
+  a.stage.stands(place(a, `${by}.foot r`).y);
   a.stage.seatAt(seat);
   yield 4;
   a.bend({ neck: [0, 0, 0], head: [0, 0, 0], waist: [-6, 0, 0], chest: [0, 0, 0], shift: [0, 0, 0] }, { over: 7 });
@@ -644,14 +650,16 @@ function* climbs_in(a: Actor): Script {
   a.plant('l', null, { over: 4, high: 1 });
   a.bend({ waist: [0, 0, 0] }, { over: 7 });
   yield 5;
+  skirt(a)?.hold('r', 0);
 }
 
 /** Slams it, or shuts it so that nobody is frightened. */
-function* shuts(a: Actor): Script {
-  a.look('car.door_edge');
+export function* shuts(a: Actor, by: Door = 'car'): Script {
+  yield* stuffs_in(a, by);
+  a.look(`${by}.door_edge`);
   a.bend({ waist: [-7, 6, 8], chest: [-5, 8, 5], shift: [-3, 0, 0] }, { over: 8 });
   a.bend({ waist: [0, 0, 0], chest: [0, 0, 0], shift: [0, 0, 0] }, { over: 10, at: 11 });
-  yield* moves_door(a, 0, 'l', PULL, [0.44, 0.8, 0.115], 8);
+  yield* moves_door(a, 0, 'l', PULL, [0.44, 0.8, 0.115], 8, by);
 }
 const PULL = { fingers: [0.1, 0.1, 1], palm: [-1, 0, 0], elbow: [-0.2, -0.3, -1], grip: 'hold' } as const;
 
@@ -671,7 +679,7 @@ function* winds_down(a: Actor): Script {
   a.nudge('l', [0, 0, 0, 0, 0, 0], { over: 3 });
 }
 
-const gets_in: Clip = clip(ALL, function* (a, { how }) {
+const gets_in: Clip = clip(ALL, (a, { how }) => holding(a, (function* () {
   if (how !== 'open') yield* opens(a);
   // One hand is for the pillar, and the other one has the hat before it, all the way in.
   if (a.has('hat') === 'r') a.hand('r', POSES.brim.r as Where, { over: 8 });
@@ -696,14 +704,15 @@ const gets_in: Clip = clip(ALL, function* (a, { how }) {
   a.hand('r', at_wheel(a, 'r'), { over: 8 });
   a.look('ahead');
   yield 9;
-});
+})()));
 
-const gets_out: Clip = clip(ALL, function* (a) {
-  const [seat, edge] = [seatOf(a, 'car.seat'), seatOf(a, 'car.edge')];
+/** Shoves the door open and gets out of it. The hat comes along. */
+export function* climbs_out(a: Actor, by: Door = 'car'): Script {
+  const [seat, edge] = [seatOf(a, `${by}.seat`), seatOf(a, `${by}.edge`)];
   if (a.sits === false) return;
-  a.look('car.handle');
+  a.look(`${by}.handle`);
   a.bend({ waist: [0, 6, 10], chest: [0, 8, 8], shift: [-4, 0, 0] }, { over: 9, at: 9 });
-  yield* moves_door(a, 1, 'l', { ...PULL, fingers: [-0.35, 0.3, 0.9], grip: 'flat' }, [0.44, 0.8, 0.12], 7);
+  yield* moves_door(a, 1, 'l', { ...PULL, fingers: [-0.35, 0.3, 0.9], grip: 'flat' }, [0.44, 0.8, 0.12], 7, by);
   if (a.has('hat') === 'left') {
     a.look('hat');
     a.hand('r', { on: a.where('hat'), fingers: [-0.1, 0, 1], palm: [0, -1, 0], elbow: [0.8, -0.8, 0], grip: 'hold' }, { over: 8 });
@@ -716,13 +725,15 @@ const gets_out: Clip = clip(ALL, function* (a) {
   const { feet } = a.puppet.moves;
   for (const side of ['r', 'l'] as const) a.stage.plant(side, feet[side].at.clone(), feet[side].yaw, a.now, 1, 0, 0);
   a.bend({ neck: [-12, 0, 0], head: [-12, 0, 0], waist: [2, 0, -6], chest: [0, 0, -4], shift: [0, 1, -2] }, { over: 7 });
-  a.plant('l', place(a, 'car.out l'), { over: 10, high: 14, yaw: edge.yaw + 6 });
+  a.plant('l', place(a, `${by}.out l`), { over: 10, high: 14, yaw: edge.yaw + 6 });
   yield 4;
   const turn = 14;
   for (let i = 1; i <= turn; i++) {
     const s = ease(i / turn);
     a.stage.seatAt({ at: seat.at.clone().lerp(edge.at, s), yaw: seat.yaw + (edge.yaw - seat.yaw) * s });
-    if (i === 8) a.plant('r', place(a, 'car.out r'), { over: 9, high: 16, yaw: edge.yaw - 6 });
+    if (i === 3) housed(a, seat, 1);
+    if (i === 8) outdoors(a);
+    if (i === 8) a.plant('r', place(a, `${by}.out r`), { over: 9, high: 16, yaw: edge.yaw - 6 });
     yield 1;
   }
   a.stage.stands(null);
@@ -731,7 +742,7 @@ const gets_out: Clip = clip(ALL, function* (a) {
   a.plant('r', null, { over: 4, high: 1 });
   a.plant('l', null, { over: 4, high: 1 });
   a.bend({ neck: [-10, 0, 0], head: [-14, 0, 0], waist: [-10, 0, 0], chest: [-6, 0, 0], shift: [0, 0, 0] }, { over: 6 });
-  a.hand('l', { on: a.where('car.pillar'), fingers: [-0.2, 0.9, 0.3], palm: [0.4, 0, -0.9], elbow: [1, 0, -0.4], grip: 'hold' }, { over: 7 });
+  a.hand('l', { on: a.where(`${by}.pillar`), fingers: [-0.2, 0.9, 0.3], palm: [0.4, 0, -0.9], elbow: [1, 0, -0.4], grip: 'hold' }, { over: 7 });
   yield 6;
   a.puppet.stand();
   a.mouth('pressed');
@@ -740,8 +751,12 @@ const gets_out: Clip = clip(ALL, function* (a) {
   a.hand('l', null, { over: 8 });
   a.ease(['neck', 'head', 'waist', 'chest'], 8);
   a.look('you');
-  yield* a.walk(place(a, 'car.beside').add(place(a, 'car.beside').sub(place(a, 'car.seat')).setY(0).setLength(0.25)), edge.yaw);
-});
+  // A step away from the door: his elbow is in the way when it swings.
+  const beside = place(a, `${by}.beside`);
+  yield* a.walk(beside.clone().add(beside.clone().sub(place(a, `${by}.hinge`)).setY(0).setLength(0.12)), edge.yaw);
+}
+
+const gets_out: Clip = clip(ALL, (a) => climbs_out(a));
 
 // ---- The key
 
@@ -838,7 +853,7 @@ function* over_the_door(a: Actor, open: boolean, most: number): Script {
 function* reaches_in(a: Actor): Script {
   yield* out_of_the_door(a);
   // The other one slides along the top of the door: an arm isn't as long as that.
-  a.hand('l', { on: on_door(a, 1, 0.38, 1.36, 0.01), fingers: [-0.7, -0.15, 0.7], palm: [0, -1, 0], elbow: [1, 0.1, -0.2], grip: 'hold' }, { over: 10, how: 'heavy', arc: 0.04 });
+  a.hand('l', { on: on_door(a, 'car', 1, 0.38, 1.36, 0.01), fingers: [-0.7, -0.15, 0.7], palm: [0, -1, 0], elbow: [1, 0.1, -0.2], grip: 'hold' }, { over: 10, how: 'heavy', arc: 0.04 });
   a.hand('r', { on: a.where('car.key'), fingers: [-0.5, -0.05, 0.85], palm: [-0.7, -0.6, 0], elbow: [0.9, 0.2, 0], grip: 'key' }, { over: 10, how: 'heavy' });
   a.bend({ shift: [8, -5, 6], hips: [-7, -6, -6], waist: [-15, -8, -10], chest: [-10, -8, -8], neck: [4, 6, 0], head: [10, 10, 8], shoulders: [0, 0, 0] }, { over: 10, how: 'heavy', exact: true });
   yield 12;

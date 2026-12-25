@@ -19,18 +19,14 @@ type Made =
   | 'feels_wall' | 'kicks' | 'straightens' | 'peers' | 'sighs' | 'startled'
   // Written for the story (`clips/story.ts`).
   | 'caught' | 'counts' | 'thermos' | 'rod' | 'touches_you' | 'drops' | 'handle' | 'tray' | 'shutter' | 'fiddles' | 'reads' | 'raps' | 'draws'
-  | 'broom' | 'pats' | 'eats' | 'shoe' | 'boot' | 'fans';
+  | 'broom' | 'pats' | 'eats' | 'shoe' | 'boot' | 'fans'
+  // For somebody with both arms full of white, and for whoever stands beside her (`clips/bride.ts`).
+  | 'holds_dress' | 'laughs' | 'cries';
 
 /** And those that nobody has made yet. Whoever makes one takes it out of here, and whoever writes an act looks up there first. */
 type Missing =
   /** The hand that isn't let go: how it comes, a second one on top, once more, and back into the pocket. */
-  | 'handshake'
-  /** Both arms full of white, and only the elbows free: over a floor, out of a car, and back into one. */
-  | 'dress'
-  /** Shoulders that shake, seen from behind. Later all of him. */
-  | 'laughs'
-  /** Sitting, hands on the knees, and nothing moves. */
-  | 'cries';
+  | 'handshake';
 
 /** Several acts are the same movement with something else in the hand. `world` is nobody's: light, weather, a car in the street, the cat. */
 export type Clip = Made | Missing | 'world';
@@ -402,7 +398,7 @@ const FIKRET = {
   'fikret.spits': act('handshake', 4, '{who} wipes his hand on his trousers, twice, and puts it out as if he were going to pull you over the table.'),
   'fikret.to the car': act('turns', 4, '{who} looks over his shoulder at his car, as if it could overhear you.'),
   'fikret.enjoys': act('stands', 3, ["{who} is enjoying himself. His ears are red.", '{who} shakes, and hums something.']),
-  'fikret.slaps': act('pays', 4, ['{who} counts the notes out into your hand, one by one, and looks at you after each of them.', '{who} pulls a roll out of his shirt pocket, and wets his thumb.']),
+  'fikret.slaps': act('pays', 4, ['{who} counts the notes out to you, one by one, and looks up after each of them.', '{who} pulls a roll out of his shirt pocket, and wets his thumb.']),
 
   // Coming and going
   'fikret.arrives': act('gets_out', 7, ['A taxi stops half in the gate and half in the street. {who} gets out, leaves the door open and the engine running, and looks up at the sign.', 'The taxi comes in, a little too fast, and stops a hand from the bench. {who} gets out with a bag of sunflower seeds.'], 'comes'),
@@ -436,17 +432,17 @@ const FEAST = {
   /** As soon as it stands it is quiet. */
   'street.wedding stops': act('world', 5, 'The car stops in the gate. So does the noise. Somewhere a sparrow finishes what it was saying.'),
   'street.wedding stops, rain': act('world', 5, 'The car stops in the gate. So does the noise. Now one hears the rain again.'),
-  'bride.steps out': act('dress', 9, 'Out of the car comes a shoe. Then a hand that looks for something to hold on to. Then a great deal of white, for a long time, and when all of it is out there is a bride in it. She holds it up out of the dust with both arms.', 'comes'),
-  'bride.steps out, rain': act('dress', 9, 'Out of the car comes a shoe. Then a hand that looks for something to hold on to. Then a great deal of white, for a long time, and when all of it is out there is a bride in it. She holds it up out of the puddles with both arms.', 'comes'),
+  'bride.steps out': act('holds_dress', 9, 'Out of the car comes a shoe. Then a hand that looks for something to hold on to. Then a great deal of white, for a long time, and when all of it is out there is a bride in it. She holds it up out of the dust with both arms.', 'comes'),
+  'bride.steps out, rain': act('holds_dress', 9, 'Out of the car comes a shoe. Then a hand that looks for something to hold on to. Then a great deal of white, for a long time, and when all of it is out there is a bride in it. She holds it up out of the puddles with both arms.', 'comes'),
   'father.sits': act('cries', 7, 'In the back seat sits an old man in a dark suit, with a flower in his buttonhole. He is crying, as quietly as one can.', 'comes'),
   'bride.says': act('talks', 3, '{who} says it as one speaks through a pane: straight at you.', 'pose'),
-  'bride.quiet': act('dress', 5, "{who} does not move. The dress takes a moment longer.", 'pose'),
+  'bride.quiet': act('holds_dress', 5, "{who} does not move. The dress takes a moment longer.", 'pose'),
   'bride.nods': act('nods', 2, '{who} nods, as to the next one in the queue.', 'pose'),
   'father.says': act('talks', 3, '{who} says something to the seat in front of him.', 'pose'),
   'father.stands': act('sits', 9, '{who} sits in the back, and looks straight ahead.', 'pose'),
 
   // While you work
-  'bride.holds': row('bride.waits.1', 'dress', 10),
+  'bride.holds': row('bride.waits.1', 'holds_dress', 10),
   'bride.rustles': act('straightens', 6, 'There are bank notes pinned to the front of the dress, one under the other. When {who} breathes in, they rustle.'),
   'bride.counts': act('pays', 9, '{who} counts the notes on the front of her dress with one finger, from the bottom to the top. Then from the top to the bottom. It comes to the same.', 'funny'),
   'bride.veil': row('bride.waits.6', 'sighs', 5, 'funny'),
@@ -457,7 +453,7 @@ const FEAST = {
   'bride.today': act('calendar', 7, '{who} looks for today on your calendar, and finds it.'),
   'bride.prices': act('reads', 9, '{who} reads your price list under her breath. Then once more, slower.', 'funny'),
   'bride.window': act('feels_wall', 9, '{who} lays her glove flat against the side window. After a while a hand lays itself against it, from inside.'),
-  'bride.lifts': act('dress', 4, "{who} lifts the dress a hand's breadth higher."),
+  'bride.lifts': act('holds_dress', 4, "{who} lifts the dress a hand's breadth higher."),
   /** It runs, and it stands. */
   'bride.accuses': act('hears', 6, "{who} listens. It runs, and it doesn't do it. She looks at the car as one looks at a child when there are visitors.", 'funny'),
   'bride.bus': act('calendar', 6, '{who} has turned to the calendar, and talks to that.'),
@@ -495,8 +491,8 @@ const FEAST = {
   'bride.many holes': act('straightens', 7, 'Where the notes were the white is full of pinholes, from the top to the bottom. {who} strokes them flat with her thumb.'),
   'bride.looks at it': act('straightens', 5, '{who} puts her head on one side, and looks at how it sits on you.'),
   'bride.four': act('compares', 5, '{who} looks at the clock over the bench, at you, and at the clock.'),
-  'bride.folds in': act('dress', 9, '{who} gets in behind the wheel, and pulls the dress in after her, metre by metre. The last bit is handed to her from the back seat.', 'funny'),
-  'bride.leaves key': act('dress', 7, '{who} picks up the dress, looks once at the car, and goes, on foot, in those shoes.', 'leaves'),
+  'bride.folds in': act('holds_dress', 9, '{who} gets in behind the wheel, and pulls the dress in after her, metre by metre. The last bit is handed to her from the back seat.', 'funny'),
+  'bride.leaves key': act('holds_dress', 7, '{who} picks up the dress, looks once at the car, and goes, on foot, in those shoes.', 'leaves'),
   'father.goes along': act('goes', 6, "{who} gets out of the back, shuts the door as one shuts it on somebody asleep, and goes after her.", 'leaves'),
   'bride.off': act('sits', 7, '{who} drives off. A bit of white has stayed outside, in the door, and waves to you as far as the corner.', 'leaves'),
   'father.off': act('sits', 6, 'In the back window a hand goes up, with a handkerchief in it.', 'leaves'),
@@ -581,7 +577,7 @@ const OTHERS = {
   'any.walks off': act('goes', 5, '{who} goes out into the street, and looks back twice.', 'out'),
   'any.comes back': act('goes', 4, '{who} is back.', 'comes'),
   'any.hand': act('handshake', 3, '{who} puts out a hand.', 'pose'),
-  'any.pays': act('pays', 4, ['{who} counts it out, and looks for the last coin in another pocket.', '{who} puts the notes into your hand, and closes your fingers over them, so that they stay there.']),
+  'any.pays': act('pays', 4, ['{who} counts it out, and looks for the last coin in another pocket.', '{who} holds the notes out to you, and doesn\'t let go of them at once.']),
   'any.gets in': act('gets_in', 4, ['{who} gets in.', '{who} gets in, and moves the seat back to where it was.']),
   /** For a car that won't. */
   'any.tries it': act('sits', 5, '{who} sits down at the wheel, turns the key, and listens to what comes of it.'),

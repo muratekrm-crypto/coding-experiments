@@ -135,7 +135,14 @@ export function hands(play) {
   const agrees = async (name, picture) => {
     await until('they have your hand', (now) => job(now, name).stage !== 'talk', 3);
     for (let i = 0; i < 12 && job(await state(), name).stage === 'haggle'; i++) {
-      const now = await until('they say a number', (one) => lies('hand')(one) || job(one, name).stage !== 'haggle', 24);
+      const answers = (one) => lies('hand')(one) || job(one, name).stage !== 'haggle';
+      // Whoever takes their time is clicked on.
+      for (let s = 0; s < 12 && !answers(await state()); s++) await step(1);
+      if (!answers(await state())) {
+        console.log(`${name} takes their time`);
+        await talksTo(name);
+      }
+      const now = await until('they say a number', answers, 12);
       if (job(now, name).stage !== 'haggle') break;
       if (i === 0 && picture !== undefined) {
         // One turns to them first.
@@ -287,7 +294,10 @@ export function hands(play) {
   const givesBack = async (name, id, words, pictures = []) => {
     const before = (await state()).money;
     await slaps();
-    await until('both have listened', lies('says'), 9);
+    // Whoever was at the other end of the shop comes over first, and may take as long as the rules let them.
+    let comes = 0;
+    await until('both have listened', (now) => (comes += 0.1, lies('says')(now)), 21);
+    console.log(`${name} has listened after ${comes.toFixed(0)} s`);
     await step(1);
     if (pictures[0] !== undefined) await play.shot(pictures[0]);
     await picks(words);

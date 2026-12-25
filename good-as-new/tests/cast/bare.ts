@@ -29,7 +29,7 @@ export const POSE = 1 / 12;
 const NO_MATERIALS = new Proxy({}, { get: () => () => ({ dispose() {} }) }) as Materials;
 const props = maker(NO_MATERIALS);
 
-const PACKS = ['sabri', 'hayri', 'fikret', 'people_crowd', 'zeyno_first'];
+const PACKS = ['sabri', 'hayri', 'fikret', 'bride', 'bride_father', 'people_crowd', 'zeyno_first'];
 const SEATS: Readonly<Record<string, Seat>> = {
   stool: { at: new Vector3(1.95, 0.282, 0.6), yaw: 42 }, chair: { at: new Vector3(2.5, 0.442, 1.412), yaw: 58 }, tyres: { at: new Vector3(-2.2, 0.66, 3.4), yaw: -40 },
 };

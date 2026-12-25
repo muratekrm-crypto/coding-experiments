@@ -20,7 +20,7 @@ import type { Vector3 } from 'three';
 import type { Expression, Feeling } from '../face.ts';
 import type { Mouth } from '../puppet-mesh.ts';
 import { ahead, between, Path, yawOf } from '../puppet-moves.ts';
-import type { Seat } from '../puppet-moves.ts';
+import type { Gait, Seat } from '../puppet-moves.ts';
 import { POSES } from '../puppet-poses.ts';
 import type { Pose, PoseName } from '../puppet-poses.ts';
 import type { Side } from '../puppet-rig.ts';
@@ -171,6 +171,7 @@ export interface Stage {
   plant(side: Side, at: Vector3 | null, yaw: number, start: number, over: number, high: number, heel: number): void;
   /** Steps take this share of their time until the clip is over, but not fewer than `least` poses while he is calm. */
   pace(part: Actor, share: number, least?: number): void;
+  strides(part: Actor, how: Partial<Gait> | null): void;
 }
 
 /** What `src/audio/voice.ts` knows about somebody who speaks. `Speaker` is one. */
@@ -349,6 +350,11 @@ export class Actor {
   /** Hurries (0.6) or drags his feet (1.5) from the next step on. */
   pace(share: number, least = 0): void {
     this.stage.pace(this, share, least);
+  }
+
+  /** Other steps than usual, until this clip is over or `null` ends it: one long one over a puddle. */
+  strides(how: Partial<Gait> | null): void {
+    this.stage.strides(this, how);
   }
 
   // ---- Hands

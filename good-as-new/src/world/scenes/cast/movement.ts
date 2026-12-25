@@ -46,7 +46,7 @@ export const ON_FEET: ReadonlySet<string> = new Set([
 /** Of those, the ones that know that somebody has to get up first, and sit down again afterwards. */
 export const ITSELF: ReadonlySet<string> = new Set(['palm', 'calendar', 'tyre', 'gets_up', 'gets_in']);
 /** They go on until something else comes. */
-export const HOLDS: ReadonlySet<string> = new Set(['leans', 'looks_into', 'pushes', 'in_rain', 'listens', 'hears']);
+export const HOLDS: ReadonlySet<string> = new Set(['leans', 'looks_into', 'pushes', 'in_rain', 'listens', 'hears', 'holds_dress']);
 /** Done where one is, and only then does one go: somebody is startled, or puts something down for you and leaves you alone with it. */
 const FIRST: ReadonlySet<string> = new Set(['startled', 'caught', 'steps_back', 'lets_pass', 'thermos offers']);
 export const isFirst = (does: ActId): boolean => FIRST.has(ACTS[does].like) || FIRST.has(`${ACTS[does].like} ${ACTS[does].how ?? ''}`);

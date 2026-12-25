@@ -296,3 +296,18 @@ test('the pad is in the hand or on its nail', () => {
   assert.equal(pad.visible, true);
   assert.equal(life.here.shop.hands.verbs.tool, null);
 });
+
+test('whoever has bent over it for a minute and doesn\'t know what to say it with sees the key on the slate, and never again', () => {
+  const life = arrives();
+  const { desk, visit, shop } = life.here;
+  life.waits(80);
+  assert.equal(desk.slate, null, 'nobody has bent over anything yet');
+  Object.assign(shop.player.rig, { dock: { id: 'bay_front' } });
+  life.waits(55);
+  assert.equal(desk.slate, null, 'one may look for as long as that');
+  life.waits(8);
+  assert.equal(desk.slate, 'card');
+  visit.card();
+  assert.equal(desk.top?.name, 'verdict');
+  assert.ok(desk.known.has('card') && desk.slate === null, 'and now one knows');
+});

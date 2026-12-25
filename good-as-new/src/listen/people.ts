@@ -1,4 +1,4 @@
-/** Twenty people who say something, one of them in ten moods, and three who do the noise of a car with the mouth. */
+/** Twenty-two people who say something, one of them in ten moods, and three who do the noise of a car with the mouth. */
 import { Speaker } from '../audio/voice.ts';
 import type { Mood } from '../audio/voice.ts';
 import { QUEUE } from '../audio/machine.ts';
@@ -108,7 +108,7 @@ export const PEOPLE = {
   voice_sabri: person('sabri'), voice_melek: person('melek'), voice_zeyno: person('zeyno'), voice_cengiz: person('cengiz'), voice_seref: person('seref'),
   voice_nurten: person('nurten'), voice_riza: person('riza'), voice_vahit: person('vahit'), voice_hayri: person('hayri'), voice_fikret: person('fikret'),
   voice_bayram: person('bayram'), voice_perihan: person('perihan'), voice_rustu: person('rustu'), voice_gulizar: person('gulizar'), voice_anahit: person('anahit'),
-  voice_onur: person('onur'), voice_adem: person('adem'), voice_nevzat: person('nevzat'), voice_salih: person('salih'), voice_zeki: person('zeki'),
+  voice_onur: person('onur'), voice_adem: person('adem'), voice_nevzat: person('nevzat'), voice_salih: person('salih'), voice_zeki: person('zeki'), voice_bride: person('bride'), voice_bride_father: person('bride_father'),
   moods,
   mouth_tick: impression('tick'), mouth_knock: impression('knock'), mouth_squeal: impression('squeal'), mouth_growl: impression('growl'),
   mouth_hiss: impression('hiss'), mouth_hum: impression('hum'), mouth_whine: impression('whine'), mouth_clunk: impression('clunk'),

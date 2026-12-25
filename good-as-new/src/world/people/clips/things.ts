@@ -21,15 +21,23 @@ const SEWN = {
   pencil: { held: ['pencil.held'], worn: null },
   chalk: { held: ['chalk.held'], worn: 'chalk' },
   tea: { held: ['tea'], worn: null },
+  hanky: { held: ['hanky.held'], worn: 'hanky' },
+  bouquet: { held: ['bouquet'], worn: null },
+  /** What a veil is once it has come off a head. */
+  veil: { held: ['veil.held'], worn: null },
 } as const satisfies Readonly<Record<string, Sewn>>;
 type Sewn = { readonly held: readonly string[]; readonly worn: string | null };
 type SewnName = keyof typeof SEWN;
+/** Cloth: it hangs from a hand, whichever way that is turned. */
+const HANGS: ReadonlySet<ThingName> = new Set(['hanky', 'veil']);
+/** Metres below the hand where most of it is. */
+const HEAVY = 0.16;
 
 export const THING_NAMES = ['hat', 'cap', 'notebook', 'pencil', 'chalk', 'tea', 'key', 'seed', 'seeds', 'notes', 'rag', 'part',
-  'hanky', 'thermos', 'lid', 'newspaper', 'rod', 'broom', 'tray', 'spanner', 'wire', 'watch', 'coin', 'bread', 'apple', 'spoon', 'card'] as const;
+  'hanky', 'thermos', 'lid', 'newspaper', 'rod', 'broom', 'tray', 'spanner', 'wire', 'watch', 'coin', 'bread', 'apple', 'spoon', 'card', 'bouquet', 'veil'] as const;
 export type ThingName = (typeof THING_NAMES)[number];
 /** `spun`: how far it has gone round in that hand, degrees. `from`: only up there until this hand is free again. */
-type State = { is: 'held'; side: Side; spun?: number } | { is: 'worn'; from?: Side } | { is: 'left'; at: readonly [number, number, number]; yaw: number } | { is: 'gone' };
+type State = { is: 'held'; side: Side; spun?: number } | { is: 'worn'; from?: Side } | { is: 'left'; at: readonly [number, number, number]; yaw: number; tip?: number } | { is: 'gone' };
 export type ThingsNow = Partial<Record<ThingName, State>>;
 
 /** Makes a thing that no pack brings along. Its origin lies in the palm, its y runs up through the fist to the thumb, its z to the fingertips of a flat hand, its -x to those of a closed one; a glass stands on its origin. */
@@ -166,9 +174,47 @@ export class Things {
     this.#go(thing, { is: 'gone' });
   }
 
-  /** It stays where it is put, in the world. */
-  leave(thing: ThingName, at: Vector3, yaw = 0): void {
-    this.#go(thing, { is: 'left', at: [at.x, at.y, at.z], yaw });
+  /** Where the heavy end of a cloth is, and where it was one pose ago, in the world. */
+  readonly #ends = new Map<ThingName, { now: Vector3; was: Vector3 }>();
+
+  /** Once per pose, when the hands are where they will be drawn: cloth comes a little later than they do. */
+  sway(): void {
+    for (const [thing, now] of this.#now) {
+      const mesh = now.is === 'held' && HANGS.has(thing) ? this.#shown(thing, now) : null;
+      if (mesh?.parent === null || mesh === null) {
+        this.#ends.delete(thing);
+        continue;
+      }
+      const hand = mesh.parent.getWorldPosition(new Vector3());
+      const end = this.#ends.get(thing) ?? { now: hand.clone().setY(hand.y - HEAVY), was: hand.clone().setY(hand.y - HEAVY) };
+      const goes = end.now.clone().sub(end.was).multiplyScalar(0.62);
+      end.was.copy(end.now);
+      const down = end.now.clone().add(goes).sub(hand);
+      down.y -= 0.068;
+      // Behind a hand that has gone somewhere else at once there is nothing to be dragged.
+      if (down.length() > 1) down.set(0, -1, 0);
+      end.now.copy(hand).add(down.setLength(HEAVY));
+      this.#ends.set(thing, end);
+      // Its breadth stays with the hand, as far as that goes together with hanging.
+      const turn = mesh.parent.getWorldQuaternion(new Quaternion());
+      const up = down.clone().negate().normalize();
+      const side = new Vector3(1, 0, 0).applyQuaternion(turn);
+      side.addScaledVector(up, -side.dot(up));
+      if (side.lengthSq() < 0.01) side.set(0, 0, 1).applyQuaternion(turn).addScaledVector(up, -new Vector3(0, 0, 1).applyQuaternion(turn).dot(up));
+      side.normalize();
+      mesh.scale.set(1, 1, 1);
+      mesh.quaternion.copy(turn.invert()).multiply(new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(side, up, side.clone().cross(up))));
+    }
+  }
+
+  /** Somebody blows into it, or the wind does: metres it is pushed in one pose. */
+  puff(thing: ThingName, push: Vector3): void {
+    this.#ends.get(thing)?.was.sub(push);
+  }
+
+  /** It stays where it is put, in the world. `tip`: degrees it has fallen over, forwards. */
+  leave(thing: ThingName, at: Vector3, yaw = 0, tip = 0): void {
+    this.#go(thing, { is: 'left', at: [at.x, at.y, at.z], yaw, ...(tip !== 0 && { tip }) });
   }
 
   #go(thing: ThingName, now: State): void {
@@ -181,7 +227,7 @@ export class Things {
       // Into the room he stands in: it doesn't come along when he goes.
       (this.#puppet.parent ?? this.#puppet).add(mesh);
       mesh.position.set(...now.at);
-      mesh.rotation.set(0, (now.yaw * Math.PI) / 180, 0);
+      mesh.rotation.set(((now.tip ?? 0) * Math.PI) / 180, (now.yaw * Math.PI) / 180, 0, 'YXZ');
       mesh.scale.set(1, 1, 1);
     } else if (now.is === 'held' && this.#isSewn(thing, 'held')) {
       this.#puppet.bone(`hand_${now.side}`).add(mesh);

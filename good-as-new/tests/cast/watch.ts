@@ -5,6 +5,7 @@
 import { Vector3 } from 'three';
 import { ACTS } from '../../src/content/story/acts.ts';
 import type { PersonId } from '../../src/sim/index.ts';
+import type { Asked } from '../../src/world/scenes/cast/performer.ts';
 import { under } from '../../src/world/scenes/cast/lanes.ts';
 import type { Side } from '../../src/world/people/puppet-rig.ts';
 import { SIDES } from '../../src/world/people/puppet-rig.ts';
@@ -28,6 +29,8 @@ const DOORS = 20.3;
 const BRUSH = 0.6;
 const WAY = 9;
 const SPEECHLESS = 20;
+/** Her father stands where a car has its back seat, or its wheel, until he can sit in one (task 1.30e: this goes then). */
+const later = (asked: Asked | null): boolean => asked?.at === 'back seat' || asked?.does === 'father.wheel';
 /** Half a car, and half of somebody seen from the side. */
 const CAR = [0.8 + 0.2, 2.03 + 0.15] as const;
 
@@ -116,8 +119,7 @@ export class Watch {
         else if (flat(ball, was) > SLIDES) this.#says(who, `a foot slides, ${doing}`, flat(ball, was));
         if (moves.seated < 0.05 && !rides && ball.y < -SINKS) this.#says(who, `sinks, ${doing}`, -ball.y);
       }
-      // Her father stands where the back seat is until he gets a seat in it (task 1.30e: this line goes then).
-      if (asked?.at === 'back seat') continue;
+      if (later(asked)) continue;
       if (moves.sits || rides) continue;
       const car = bare.car(who);
       if (car?.rolls === true && !person.doing.some((clip) => clip === 'pushes' || clip === 'gets_in' || clip === 'gets_out')) {
@@ -130,7 +132,7 @@ export class Watch {
       const stuck = this.#lasts(known, 'in', !inside && person.still && !touches, BRUSH);
       if (stuck > 0) this.#says(who, `stands in something, ${doing}`, stuck);
       for (const [other, { person: { puppet: { moves: theirs }, still }, plays: { now: { asked: wants } } }] of bare.troupe.all) {
-        if (other <= who || theirs.sits || wants?.at === 'back seat') continue;
+        if (other <= who || theirs.sits || later(wants)) continue;
         const both = this.#lasts(known, other, flat(moves.root, theirs.root) < (still && person.still ? APART : PAST), BRUSH);
         if (both > 0) this.#says(who, `stands in ${other}, ${doing}`, both);
       }
