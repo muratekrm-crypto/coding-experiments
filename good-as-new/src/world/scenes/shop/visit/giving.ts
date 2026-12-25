@@ -148,7 +148,9 @@ export class Giving {
   }
 
   hear(event: GameEvent): void {
-    const { talk } = this.#round;
+    const { talk, other } = this.#round;
+    // Whoever has said it looks at whoever answers.
+    if (this.#said !== null && (event.type === 'job.refused' || event.type === 'job.handed') && event.job === this.#said.job) other.glance.answers(other.face(event.who));
     switch (event.type) {
       // They say why, and then there is work to do again.
       case 'job.refused':
