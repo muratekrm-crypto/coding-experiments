@@ -7,6 +7,7 @@ with: the ribbon with the bonnet, a bow with its door. `src/world/car/wedding.ts
 """
 import numpy as np
 
+from cars.keklik import bright
 from cars.keklik.form import SCUTTLE, _deck, deck, nose
 from hands.sculpt import CM, yarn
 from lib import Pack, Shape, join, lathe, text, wrap
@@ -260,31 +261,47 @@ BUMPER_FOOT = (0.396, 2.012)                                       # y and z of 
 TINS = (('paste', paste, -0.430, 0.600, 0.050, 0.118), ('tuna', tuna, -0.205, 0.235, 0.050, 0.036), ('beans', beans, 0.030, 0.760, 0.041, 0.112),
         ('oil', oil, 0.215, 0.430, 0.034, 0.150), ('sardines', sardines, 0.450, 0.520, 0.050, 0.034))
 KNOTS = 4
-COLOURS = ('wool_cream', 'tomato', 'wool_cream', 'blue_pale', 'wool_cream')
+COLOURS = ('wool_cream', 'wool_cream', 'tomato', 'blue_pale', 'wool_cream')
+STRING = 0.27                                                       # cm: parcel string, and no bar of iron
+
+
+def _tied(x: float, colour: str) -> tuple[Shape, float]:
+    """Twice round the blade of the bumper, a knot below it and what was left of the string in a bow. And where that is, metres."""
+    p, n, _, _ = bright.bumper_line(1)
+    outer = (bright._on(p, n, x)[0] + bright._on(p, n, x)[1] * 0.0395)[2] / CM
+    x, foot = x / CM, BUMPER_FOOT[0] / CM
+    round_it = [(-1.2, -3.0), (1.0, 0.1), (4.5, 0.75), (8.0, 0.2), (9.5, -2.2), (8.2, -5.0), (3.5, -5.6), (-0.2, -5.0)]        # up from its lower edge, and out
+    turns = [(x + side, foot + up, outer + out) for side, k in ((-0.62, 1), (0.55, -1)) for up, out in round_it]
+    parts = [yarn([*turns, (x, foot - 1.2, outer - 2.6)], STRING, (1, 1), 3, 26)]
+    knot = np.array([x, foot - 1.5, outer - 2.6])
+    for w, wide, low in ((1, 2.9, -1.0), (-1, 2.3, -1.7)):
+        parts.append(yarn(knot + np.array([(0, 0, 0.2), (w * wide * 0.7, 1.0, 1.0), (w * wide, low * 0.2, 1.1), (w * wide * 0.6, low, 0.7), (0, 0, 0.2)]), STRING, (1, 1), 3, 8))
+        parts.append(yarn(knot + np.array([(0, 0, 0.3), (w * 0.7, -1.9, 0.9), (w * 1.3 + 0.3, -4.0 - w * 0.9, 0.5)]), STRING, (1, 0.7), 3, 5))
+    ball = lathe([(0, -0.006), (0.0062, -0.002), (0.0055, 0.004), (0, 0.007)], 0, 6, steps=1, wobble=0.0008).smooth(180).move(*(knot * CM))
+    return join(*parts, ball).material('rope', colour), knot[2] * CM
 
 
 def tins(bones: Skeleton) -> tuple[list[Shape], list[dict]]:
     """`tie_2_0` to `tie_2_4` are the knots along the third string, the first where it is tied to its loop, and `tin_2` is what hangs on it."""
     parts, told = [], []
-    y0, z0 = BUMPER_FOOT
+    y0 = BUMPER_FOOT[0]
     for i, (name, make, x, long, r, tall) in enumerate(TINS):
-        z = z0 - 0.10 * (x / 0.6) ** 2
+        colour = COLOURS[i]
+        loop, z = _tied(x, colour)
         top = np.array([x, y0, z])
         down = lambda s: top - np.array([0, s, 0])
         names = [f'tie_{i}_{k}' for k in range(KNOTS + 1)]
         for k, one in enumerate(names):
             bones.bone(one, down(long * k / KNOTS), down(long * k / KNOTS + 0.03), None, (0, 0, 1))
         bones.bone(f'tin_{i}', down(long), down(long + tall), None, (0, 0, 1))
-        colour = COLOURS[i]
-        loop = yarn([(x * 100 + 0.4, y0 * 100 - 0.8, z * 100), (x * 100 + 0.6, y0 * 100 + 3.6, z * 100 + 3.9), (x * 100, y0 * 100 + 9.6, z * 100 + 2.2), (x * 100 - 0.6, y0 * 100 + 3.6, z * 100 + 3.9), (x * 100 - 0.4, y0 * 100 - 0.8, z * 100)], 0.40, (1, 1), 3, 9)
-        parts.append(hold(loop.material('rope', colour), bumper=1.0))
+        parts.append(hold(loop, bumper=1.0))
         rows = KNOTS * 3
         line = np.array([down(long * k / rows) for k in range(rows + 1)]) / CM
-        cord = yarn(line, 0.40, (1, 1), 4, rows + 1).material('rope', colour)
+        cord = yarn(line, STRING, (1, 1), 4, rows + 1).material('rope', colour)
         s = np.clip((y0 - cord.v[:, 1]) / long, 0, 1) * KNOTS
         parts.append(hold(cord, **{one: np.clip(1 - np.abs(s - k), 0, 1) for k, one in enumerate(names)}))
         yaw = 37 * i
-        knot = lathe([(0, -0.004), (0.006, -0.004), (0.0085, 0), (0.0072, 0.006), (0, 0.010)], 0, 6, steps=1, wobble=0.0006).smooth(180).material('rope', colour)
+        knot = lathe([(0, -0.004), (0.005, -0.004), (0.0068, 0), (0.0058, 0.005), (0, 0.009)], 0, 6, steps=1, wobble=0.0006).smooth(180).material('rope', colour)
         tin = join(make(), knot).turn(y=yaw).move(*down(long)).wear(0.7, 0.9)
         parts.append(hold(tin, **{f'tin_{i}': 1.0}))
         told.append(dict(name=name, at=[round(float(a), 4) for a in top], long=long, r=r, tall=tall, yaw=yaw))
