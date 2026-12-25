@@ -6206,7 +6206,8 @@ Numbered, newest last. One or two sentences of reasoning each.
   - 18 contact sheets (one for each size and language, every cell labelled), every cell full size at 1280 x
     800 in English and Turkish with the keyboard and mouse and in English with the pad, and the display at
     its fullest at the five other sizes: 107 files, 21 MB, with a README of every file, its moment and what
-    was looked for and seen.
+    was looked for and seen. (Taken anew by the final verify, M7-6: 113 files, 23 MB, for the two cells of
+    D535 came to it.)
   - The rest (189 MB) is made again by `tests/e2e/matrix.spec.ts` into `artifacts/matrix/`, and the sheets
     by `node tools/matrix-sheets.ts --width 300 --quality 62`.
   - *Rejected:* committing all 882 pictures full size (189 MB in the repository for what the spec makes
@@ -9245,3 +9246,11 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Held by* `tests/e2e/title.spec.ts`, `tests/e2e/wholegame.spec.ts`, `tests/e2e/hudlayout.spec.ts` 'at
     150% in 1280 x 720' in both languages, and `tests/rules/handbookdata.test.ts` 'names the pages just
     issued in one hint, one or several, and says where to read them on a gamepad'.
+- **D558. The stretch goals come after M7's exit (M7, 2026-12-25; CTX-031, OOS-020 to OOS-024).**
+  - *Why.* The brief allows its four stretch goals "only after every check in "Verification" passes". That
+    is so for the first time with this exit, whose own condition is a ledger with nothing open.
+  - *What.* They are cut from the game as this exit leaves it, with that reason, and none of their parts is
+    in the build. They stay in `docs/JOBS.md` as S-1 to S-4, in the brief's order, and come next (D320). A
+    row of theirs turns done when the goal is built and the full check has passed with it.
+  - *Rejected:* leaving the rows open, for then nothing could ever say that the game itself is finished; and
+    building them before the exit, which the brief rules out.

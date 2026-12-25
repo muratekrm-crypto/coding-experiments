@@ -213,6 +213,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   matrix, the gallery and the layout pictures (`HTS_LAYOUT_SHOTS=1`) are taken again from the final build
   and looked at (the gallery's Last Call has a new place to stand, D528); and Firefox and WebKitGTK draw
   and play the final build once more, as the graphics jobs bring new shaders (D480).
+  *Done 2026-12-25 with the second run (`docs/VERIFY_REPORT.txt`, `docs/FINAL_REPORT.md`; D557, D558).*
 - **M7-15** Three tests the M6 exit's sweep found missing (job M6-25a): a catalog row nearly affordable,
   seen on screen (ECO-020: every other state of a row is in a picture); a held mouse button or key buying
   again, and the locker's page and scroll kept when it is closed and opened (ECO-021: only the pad's A held
@@ -669,6 +670,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    M7-27 and M7-24, and M7-29; then M7-4b (*merged 2026-12-24*); then M7-30 (*merged 2026-12-24*), and
    beside it M7-31 in the main session (*merged 2026-12-24*) and M7-14 (the final review, in two halves,
    with the findings of both fixed; *merged 2026-12-24*); last M7-6 (`npm ci && npm run verify` from a clean
-   clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit
+   clone, and the final report; *done 2026-12-25*). M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit
    (D391).
-5. Stretch goals S-1 to S-4, only after every check passes.
+5. Stretch goals S-1 to S-4, in this order, now that every check passes (D558).

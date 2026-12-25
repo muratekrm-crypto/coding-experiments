@@ -24,18 +24,18 @@ npm run verify    # every verification layer; the gate for a milestone and for d
   open `index.html` from there. It needs no server code and asks for nothing but its own files. Opened straight
   from the disk (`file://`), the game cannot start (browsers refuse the page's module script and styles there), and
   the page says so and what to do instead: `npm run preview` serves `dist/` at http://127.0.0.1:4318/.
-- **Check** (12 to 22 minutes here, on four cores shared with other work): type check, lint and both builds; the
+- **Check** (12 to 13 minutes here on four cores, up to 22 beside other work): type check, lint and both builds; the
   rules tests (30 seeds for the finds); the content tests; the model players' tests and the steady player's run on
   the house seed (three draws, with every gated band); the sound bank rendered offline; half an hour of random play;
   and the browser tests tagged `@check` (the first minutes through real input, the same state hash in Node and in
   the browser, the honest picture).
-- **Verify** (5 h 13 min at its last full run, on 2026-12-22, 13 of 13 steps; 4 h 45 min of it the browser tests,
-  which take 1 h 18 min since they paint only what they look at): all of check's layers in full (1,000 find seeds),
-  the whole balance matrix (every model player and policy on five seeds), three shifts of random play to the bell,
-  the budgets in Node and in the browser, and every browser test, among them the first 15 minutes through real
-  input, a whole game to the ending and a Second Helping, the screenshot matrix, the settings and the sound checks.
-  It writes `docs/VERIFY_REPORT.txt` and ends with a table of the brief's budgets, each with its limit and what was
-  measured.
+- **Verify** (2 h 30 min here, on 2026-12-25, from a clean clone with next to nothing beside it, 14 of 14
+  steps; 2 h 01 min of it the browser tests): all of check's layers in full (1,000 find seeds), the whole
+  balance matrix (every model player and policy on five seeds), three shifts of random play to the bell, the
+  budgets in Node and in the browser, and every browser test, among them the first 15 minutes through real
+  input, a whole game to the ending and a Second Helping, the screenshot matrix, the settings and the sound
+  checks. It writes `docs/VERIFY_REPORT.txt` and ends with a table of the brief's budgets, each with its
+  limit and what was measured.
 - **Tests.** The dev server and the test build (`npm run build:test`, `dist-test/`) also carry the test hooks
   (`window.__hts`, `src/testhooks/`); the browser tests open the game with `?test=1`, which skips the cold open. The
   release build has none of this. The browser tests run in Playwright 1.63.0's Chromium: where it was built, that
@@ -122,7 +122,8 @@ itself while frames run long. Both can be set by hand.
   - `PROGRESS.md`: where the work stands. `DECISIONS.md`: every numbered decision and why. `JOBS.md`: the jobs left.
   - `BALANCE.md` with `balance/` (the CSV tables and the previous report): the bands and the model players'
     results.
-  - `VERIFY_REPORT.txt`: the last `npm run verify`.
+  - `VERIFY_REPORT.txt`: the last `npm run verify`. `FINAL_REPORT.md`: what was built, how to play and check
+    it, and what is open, for somebody who has seen none of the work.
   - `PLAYTEST.md`: the checklist for a person's first session, and what to send back.
   - `CREDITS.md`: the packages, typefaces and licences. `DISCLOSURE.md`: how the game was made.
   - `NAMECHECK.md`: the check of every proper name. `STORE_PAGE_DRAFT.md`: a draft store page.

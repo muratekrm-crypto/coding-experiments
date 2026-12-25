@@ -16,7 +16,11 @@
 - The image viewer in this environment can show an earlier copy of a file already opened under the
   same path: copy a retaken screenshot to a new name before judging it (checked 2026-12-10).
 
-**Status: working, with no usage limit since 2026-12-20 (D339): the next job starts as soon as one is
+**Status: M7's exit was met on 2026-12-25: every requirement is done with evidence or cut with a reason,
+`npm run verify` is green from a clean clone, and `docs/FINAL_REPORT.md` went out. The stretch goals S-1 to
+S-4 (`docs/JOBS.md`) come next (D558).**
+
+**Working, with no usage limit since 2026-12-20 (D339): the next job starts as soon as one is
 finished, with no "continue" needed and no asking (D320, D339), two at a time where they keep to their own
 files (D340).** Every job left is in `docs/JOBS.md`, by tier, each run as a subagent in its own worktree and
 squash-merged after review. A demo goes to the user after every tier 4 or 5 job and at each milestone exit;
@@ -1035,11 +1039,19 @@ the work does not wait for the answer.
   while any row is still planned), VER-021 (text length limits for every table, not only the catalog and
   tickets), TECH-003 (the licence list it names, `docs/CREDITS.md`, does not exist yet: M7).
 
-## Current milestone: M7 Hardening (running since 2026-12-22)
+## Current milestone: the stretch goals (M7 Hardening ran from 2026-12-22 to 2026-12-25)
 
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
+- M7's exit, 2026-12-25 (main session, M7-6): d123aa30 cloned afresh, `npm ci` and `npm run verify` with
+  next to nothing beside it: PASS, 14/14 steps, 8,986 s (`docs/VERIFY_REPORT.txt`). The first such run, on
+  7809913a (9,583 s, 2026-12-24), had passed 13 of 14: two of its 603 browser tests failed, and both faults
+  lay in the tests (D557). Found while the second ran, and put right in the documents: the casual player is
+  not ahead of every kind of crew in every half hour (the ants lead in 5 of 1,726, on donuts 33 and 44:
+  KNOWN_ISSUES section 5, PIL-003); twelve rows of the ledger and one time in PLAYTEST were from the tables
+  before D538; the matrix's cells show a purchase's line at one size only (below). The kept screenshot
+  matrix is this run's, and `docs/FINAL_REPORT.md` is the message as it went out.
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),
@@ -1047,7 +1059,7 @@ the work does not wait for the answer.
   open, the ending) and M7-27 (the effects and the aim marks), the last of them; then M7-4b (the known
   issues and the other documents). M7-14, the final independent review, ran in two halves, and the findings
   of both are fixed. M7-30 (candy to be seen from afar, clear rock candy, the glaze's last weak points) is
-  merged. Left: M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+  merged. Last M7-6, `npm ci && npm run verify` from a clean clone and the final report.
   Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing
   carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six
   faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461),
@@ -2232,73 +2244,26 @@ the work does not wait for the answer.
   graphics": the graphics pass, D468.
 
 ### Open problems
-- Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
-  2% later (6,251 and 6,218 removed at minute 15; D148).
-  - Pointer-locked mouse moves reach the page before the next frame (a probe: 60 of 60).
-  - The source is not found. A suspect is the first movement reported when pointer lock returns after a
-    screen closes.
-  - The margins against the brief's 20% are wide.
-- No native speaker has read the Turkish jokes made again in M6-12 (D338) yet.
-- The late game's bands (D190) are met, judged two of three (D237, D469), some with little room: seed 11's
-  share at 4:00 (79.93, 79.98 and 78.08% against 80%), the finds on the house seed (one every 10:55, 11:54
-  and 12:31 against 12:00) and the best-payback player's longest wait (3:53 against 4:00). A change to the
-  rules or the tables looks at these edges first.
-- The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
-  ending (M5) the moments stop with everything else when one sprinkle is left.
-- On seeds 101 to 120, 6 of 20 miss a gated band (D147):
-  - five open at a start median of 2:51, because their first buy is random and the two speed levels
-    then come before the apron;
-  - seed 107 buys vac suction 4 at 13.6 times its half hour's median, and seed 110 busbot speed 1 at
-    3.5 times.
-
-  Two weak spots remain for the runs over the whole game (M5): the 90-120 median sits level with or
-  under the 60-90 one, and 1:30 to 2:00 holds only zone 6, the posts, the Glazier and sometimes zone 7.
-- Tips are about a third of the house seed's income late in the second hour (a lunch-rush find order, a
-  find that pays dollars and the housefly in ten minutes): M5 weighs the tip jar's last two levels.
-- Read over the whole run since M5 (D158), the bands that were reported to 2:00 are gated: a find every
-  10:06 to 11:01 on the five seeds; every built perk taken by some player; the casual player rings the
-  bell at 6:09 to 6:17 (limit 6:30) and the expert at 3:17 to 3:27, 0.76 to 0.82 of the reference
-  (limits 3:15 and 0.75). The reference's stars are in D190's list.
-- A new tool's delivered lead (reported, D109, D121): the vac opens 1.25-1.64 times ahead of the full
-  scraper and the Glazier 0.69-1.84 times ahead of the full vac (runs to 2:02), against 1.35-1.5 and
-  1.66 by work rate. The five minutes after the unlock hold shopping, map visits to bring an inlet
-  along and drives back to unload out of hookup range: on seed 33 the reference player is idle a
-  quarter to a third of each of those minutes. A model player that moved the inlet to the middle of the
-  stretch it is about to drive would need fewer visits; judged with the whole arc (M5).
-- Friction levels are partly bought by the reference player's random fifth purchase, where the brief
-  wants them bought "at a sensible moment and not by accident". Over the whole matrix the best-payback
-  policy buys every level before 95% of the donut on every seed (D185), so their stated worths hold.
-- The best-payback policy (which never saves for a certificate) is at 0.88 to 1.06 of the reference's
-  share at 2:00 and rings the bell at 0.96 to 1.03 of the reference's time.
-- The scraper arrives at 37-39 minutes on four seeds and at 29:21 on seed 44 (the tool table says
-  40-50): tips, finds and the first perks bring the money forward; M5 tunes the gates.
-- The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
-  about 90 purchases); a leaner first hour would help if the later bands get tight.
-- A whole fill of the far field's pieces texture blocks the main thread for 0.23 to 0.75 s when a game on
-  another seed is put on screen and when the colour-blind option is turned on or off (D460); a game on the
-  world already there fills only what differs.
-- `tests/e2e/perks.spec.ts`'s milestones test is the longest of its file: 3.6 minutes in the M6 exit's first
-  verify (D438), 6.6 beside two jobs' work, of the 8 it is allowed. Since M7-13 it draws the world only
-  where it looks at it.
-- The thresholds of the graphics benchmark and of the automatic resolution come from the frame budget, not
-  from any device (D452; KNOWN_ISSUES, M7-4b, and the playtest's seventh check): what a handheld or an
-  integrated chip chooses and holds, late in a shift too, and whether a change of resolution can be seen in
-  play, is not known.
-- Seen by M7-19 and left (D453): the marble and the party's balloons are visibly many-sided in outline;
-  faint fine lines are left on the Pass's chrome post (gallery 13); what the player carries when the ending
-  starts, or picks up during it, still shows its own prompt. The layout test of the display at 150% in 1280
-  x 720 failed once ("stat meets fork"), then passed every later run; a late font is suspected, not proven,
-  and the test waits for the fonts now.
-- The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
-  made stronger if the user asks (D400; M6-21's demo).
-- The rules' list of removed cells for the effects drops what is over 4,096 a frame without notice (D401).
-  M7-13 looked and left it: no frame of a late shift comes near it, and only the spray of the pieces over
-  the limit would be missing.
-- `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
-- The `last-*` screens staged before the bell still draw every frame of their prelude. The ending's two
-  browser tests draw one frame in ten in their waits since the M6 exit (D436: 2.2 and 1.9 minutes beside a
-  second worker, against over 4.1 and 3.2 drawn whole), and the screens staged after the bell since M6-33
-  (D292: 50 s to 1.8 minutes each). Since M7-12 most specs paint only what they look at (D472).
-- With the post pass on, the canvas allocates its own default MSAA buffer, which since D280 serves only the
-  tool in the hand; an R11G11B10 target would also halve the targets' memory. Weigh both with the memory
-  budget in M7.
+What is cut, unverified or imperfect in the game is in `docs/KNOWN_ISSUES.md`; here is only what a
+maintainer meets while working on it.
+- The pacing bands with little room (KNOWN_ISSUES, section 5): any change to rules, prices or values plays
+  every shift anew and moves them all. `node tools/balance/run.ts --matrix` shows which, `node
+  tools/balance/seedcheck.ts` plays donuts no price was fitted to, and the fixtures the browser tests start
+  from move with them.
+- Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to 2%
+  later (D148). Pointer-locked mouse moves reach the page before the next frame (a probe: 60 of 60); the
+  source is not found, and the first movement reported when pointer lock comes back after a screen closes is
+  suspected. The brief allows 20%.
+- `tests/e2e/perks.spec.ts`'s milestones test is the longest of its file (D438), and on a machine loaded
+  with two suites more some long tests run out of their limits: they pass by themselves (D525).
+- `vitest list` cannot collect the sharded find tests, which register in a loop; `vitest run` is fine.
+- The matrix's cells of the display at its fullest show a purchase's line over the tool card at 1280 x 720
+  only: `afterFullHud` in `tests/e2e/matrix.spec.ts` leaves the class `show` on `.stat-flash`, so its
+  animation does not run again at the next size (KNOWN_ISSUES, section 4). To mend first, with a check that
+  every such cell shows it.
+- The layout test of the display at 150% in 1280 x 720 failed once ("stat meets fork") and passed every
+  later run; a late font is suspected, not proven, and the test waits for the fonts (D453).
+- With the post pass on, the canvas holds an edge-smoothing buffer of its own, which serves only the tool in
+  the hand (D280); an R11G11B10 target would also halve the targets' memory. Neither was tried.
+- The rules' list of removed cells for the effects drops what is over 4,096 a frame (D401); no frame of a
+  late shift comes near it.

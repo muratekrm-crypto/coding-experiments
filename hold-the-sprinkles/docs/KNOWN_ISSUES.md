@@ -1,6 +1,6 @@
 # Known issues
 
-Everything in Hold the Sprinkles that is cut, unverified or imperfect, as of 2026-12-24. What has been put right
+Everything in Hold the Sprinkles that is cut, unverified or imperfect, as of 2026-12-25. What has been put right
 is not here. D455 and its like are entries of `docs/DECISIONS.md`; TOOL-006 and its like are rows of
 `docs/requirements.json`. Times of play are the shift times of the balance simulator's model players
 (`docs/BALANCE.md`), not of people.
@@ -23,10 +23,12 @@ The five that matter most:
   pouch's swell and bounce, the counter over each inlet, the wave of colour at a certificate, a finished zone's
   wipe and confetti, and the light that shifts at a milestone. All seven are built and checked now; when they came
   cannot be mended, so the row is marked cut (MS-003, D429, D455).
-- **None of the four stretch goals is built.** The brief puts them "only after every check in "Verification"
-  passes": a demo build that ends after zone 3 and hands its save to the full game, a smoke test of a desktop
-  wrapper, a photo mode, and a second order ("one everything bagel, hold everything"). `npm run build:demo` is
-  something else, the whole game for a hosted preview page (OOS-020 to OOS-024, CTX-031).
+- **None of the four stretch goals is built yet.** The brief puts them "only after every check in
+  "Verification" passes", which was so for the first time with the final verify (2026-12-25); they are cut
+  from this state of the game and come next (D558): a demo build that ends after zone 3 and hands its save
+  to the full game, a smoke test of a desktop wrapper, a photo mode, and a second order ("one everything
+  bagel, hold everything"). `npm run build:demo` is something else, the whole game for a hosted preview page
+  (OOS-020 to OOS-024, CTX-031).
 
 Nothing on the brief's Core and Supporting lists is cut (CTX-025 to CTX-030).
 
@@ -71,8 +73,8 @@ fine for now; finish it, and we change them later if need be). Everything below 
 - **Opened straight from the disk, the game cannot start.** A browser gives a page opened as a file none of the
   game's parts. The page says so and names `npm run preview` (D462; `tests/e2e/fromdisk.spec.ts`). To see it: open
   `dist/index.html` from a file manager.
-- **Where no graphics card draws, the page can be played 5.4 to 5.7 s after it is opened.** The budget is 3 s; the
-  page's own work, which the budget test times with the painting left out, takes 1.34 and 1.47 s (TECH-053, D488).
+- **Where no graphics card draws, the page can be played 5.8 s after it is opened.** The budget is 3 s; the
+  page's own work, which the budget test times with the painting left out, takes 2.01 s (TECH-053, D488).
 - **Where no graphics card draws, the first bar of music comes 4.2 to 7.7 s after a mood is chosen**: the band
   mixes its first bars between frames, and a frame is slow there (D295).
 - **In Chrome a gamepad press alone cannot start the sound.** Chrome counts a click or a key as the player's
@@ -158,24 +160,25 @@ long drip (D553).
   real frame rates on real graphics hardware from a headless machine; say so in the final report and rely on the
   counts above as proxies." Whether the brief's floor, a handheld with a four-core laptop-class processor and
   integrated graphics at 1280 x 800, holds 30 frames a second, or the 60 the brief aims for, is not known
-  (TECH-059, TECH-060). What stands in for it was measured on 2026-12-23 and 24 (the ledger rows named;
-  `npm run verify` measures them again and ends with the table, D471):
+  (TECH-059, TECH-060). What stands in for it was measured by the final `npm run verify`, on 2026-12-25 with
+  nothing else running (the ledger rows named; D471). What was taken beside other work, or by hand, is from
+  earlier days:
 
 | Budget | Limit | Measured | Row |
 |---|---|---|---|
-| Draw calls in the densest view at High | 200 | 134; 185 with a step of a new time of day | TECH-047 |
-| Triangles, the same | 1,200,000 | 1,014,670; 1,108,800 with such a step; 1,091,239 in a longer search by hand on an earlier build | TECH-047, D473 |
-| Live pieces, the same | 150,000 | 127,001 | TECH-047 |
-| The page's own work a frame at Low, late in the game, 95 frames in 100 | 8 ms | 2.3 ms; 4.5 beside other jobs | TECH-048 |
-| One tick of the simulation | 1.5 ms | 0.026 ms | TECH-043 |
-| The longest stretch of an autosave | 8 ms | 2.0 ms in the browser; **9.6 at a load of 10** | TECH-051 |
-| Playable after the page is opened | 3 s | 1.34 and 1.47 s; **up to 3.3 beside two other jobs** | TECH-053 |
-| Memory after a second half hour of late game | 10% more at most | 0.2% more: 131.2 MB, then 131.5 | TECH-049, D517 |
-| A save | 1 MB | 119,514 bytes; the worst that can be, 894,469 | TECH-050 |
-| The build after gzip | 1.5 MB | 491,952 bytes | TECH-052 |
-| Half an hour away, at loading | 250 ms | 54.5 ms | TECH-046 |
-| A whole playthrough without pictures | 180 s | 12.2 s | TECH-044 |
-| The balance matrix | 3,600 s | 940 s; 2,633 beside other work | TECH-045 |
+| Draw calls in the densest view at High | 200 | 124; 130 with a step of a new time of day; 174 if the whole room were drawn in that frame | TECH-047, D483 |
+| Triangles, the same | 1,200,000 | 1,014,680; 1,060,592 with such a step; 1,141,081 with the whole room; 1,091,239 in a longer search by hand on an earlier build | TECH-047, D473 |
+| Live pieces, the same | 150,000 | 127,082 | TECH-047 |
+| The page's own work a frame at Low, late in the game, 95 frames in 100 | 8 ms | 2.8 ms; 4.5 beside other jobs | TECH-048 |
+| One tick of the simulation | 1.5 ms | 0.025 ms | TECH-043 |
+| The longest stretch of an autosave | 8 ms | 1.8 ms in the browser, 4.8 in Node; **9.6 at a load of 10** | TECH-051 |
+| Playable after the page is opened | 3 s | 2.01 s; **up to 3.3 beside two other jobs** | TECH-053 |
+| Memory after a second half hour of late game | 10% more at most | 0.6% more: 131.5 MB, then 132.3 MB | TECH-049, D517 |
+| A save | 1 MB | 114,935 bytes; the worst that can be, 788,571 | TECH-050 |
+| The build after gzip | 1.5 MB | 650,075 bytes | TECH-052 |
+| Half an hour away, at loading | 250 ms | 38.2 ms | TECH-046 |
+| A whole playthrough without pictures | 180 s | 11.6 s | TECH-044 |
+| The balance matrix | 3,600 s | 818 s; 2,633 beside other work | TECH-045 |
 
 - **Two of those are over their limit where the machine was busy** (in bold). The brief has a browser timing fail
   only when it misses by more than double, and wants the smaller misses listed here (TECH-056).
@@ -200,7 +203,7 @@ long drip (D553).
   (Safari's engine) were tried by hand with the finished game (ab373706): the reference player's whole first
   shift, replayed, came to the same state as in Node after each of its 27 ten-minute parts; the shipped
   build starts, plays, opens the Supply Locker, takes a break and goes on after a reload in both; five and
-  six sprinkles were plucked with a real mouse; and 36 views on High, Medium and Low look as they do in
+  six sprinkles were plucked with real mouse input; and 36 views on High, Medium and Low look as they do in
   Chromium, with not a word on the console (D480, D481). Where they differ it is by the grain of single
   pixels, and on WebKit's title by words and cards that sit a pixel or two off. Not tried: Safari itself;
   sound and a gamepad in either; any browser on a real graphics card; a key let go while Cmd is held on a
@@ -211,6 +214,10 @@ long drip (D553).
   and instance data about 13 times faster when written straight into the array (TECH-033).
 - **No one has run the browser tests with everything painted.** Since D472 a test paints only what it looks at;
   `HTS_PAINT=always` paints every frame, and the suite has not been run that way.
+- **One line of the display is looked at in small windows only:** what a purchase changed, which flashes
+  over the tool card for two seconds. The screenshot matrix puts it up at 1280 x 720, its first size, and
+  not again at the five larger ones; `tests/e2e/hudlayout.spec.ts` holds it at 1280 x 800 and in smaller
+  windows, where it has the least room.
 - **Two runs of the first fifteen minutes with real key presses and the same code differ by up to 2%** in
   sprinkles plucked, and why is not known (D148). The test allows 20%.
 - **`vitest list` cannot list four test files** (`tests/rules/finds-placement-a.test.ts` to `-d`), though
@@ -257,9 +264,12 @@ a band is met on a donut when two of its three runs meet it (D237, the answer of
 - A find comes every 11:58 on donut 33 and every 11:59 on donut 22, held at 12:00. On the runs that pass,
   the longest wait for something new is 14:51 (donut 11), held at 15:00.
 - The fast expert takes 0.76 to 0.81 times the reference's time; the floor is 0.75.
-- The casual player's own work is the largest single source in every half hour; in the narrowest, the one
-  that ends at 1:27, by 46.5% against the ants' 45.8% (the reference's narrowest is 56.5% against 39.7%). It
-  is not always more than all the crew together: 43.5% at its lowest (PIL-003, house donut).
+- The reference does more than half of all the work itself in every half hour of its 15 runs, 55.4% at the
+  least, so the player is always the largest single source. **The casual player, who stands idle for 15% of
+  the time, is not quite:** on two of the five donuts the ants take more than it does in 5 of 1,726 half
+  hours (one begins every minute), 48.7% against 46.7% at the most (donut 44, the half hour that ends at
+  1:50). All the crew together take more than it does in 486 of them, and its own share is 36.8% at its
+  lowest (donut 22; PIL-003).
 
 **On donuts no price was fitted to.** The prices and the model's habits were set while looking at the five
 donuts above. Twenty others (seeds 101 to 120) were played on 2026-12-24, with the last prices, by the

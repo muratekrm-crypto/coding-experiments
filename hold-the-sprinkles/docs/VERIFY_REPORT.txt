@@ -1,14 +1,33 @@
-verify: PASS  (13/13 steps, 18785 s)
-  ok    1 static               typecheck                                        2.2 s
+verify: PASS  (14/14 steps, 8986 s)
+  ok    1 static               typecheck                                        2.3 s
   ok    1 static               lint                                             0.3 s
-  ok    1 static               build (production)                               0.8 s
+  ok    1 static               build (production)                               0.9 s
   ok    1 static               build (test)                                     1.2 s
-  ok    2 rules                rule tests (1000 find seeds)                   332.9 s
-  ok    3 content              content tests                                    3.9 s
-  ok    4 balance              model players, policies and band limits match the brief    29.9 s
-  ok    4 balance              policy matrix, draws 0, 1 and 2 of every player that flips a coin, judged two of three (D237)   940.0 s
-  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)    98.3 s
-  ok    6 whole game           random actions: three shifts played to the bell, never stuck   140.7 s
-  ok    8 budgets              budgets timed in Node (saving, thirty minutes away, crew soak), one file at a time    13.4 s
-  ok    5-11 browser           all browser tests but the timed ones         17081.7 s
-  ok    8 budgets              budgets timed in the browser, alone on one worker   139.2 s
+  ok    2 rules                rule tests (1000 find seeds)                   381.4 s
+  ok    3 content              content tests                                   74.4 s
+  ok    4 balance              model players, policies and band limits match the brief   161.0 s
+  ok    4 balance              policy matrix, draws 0, 1 and 2 of every player that flips a coin, judged two of three (D237)   819.0 s
+  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)    76.9 s
+  ok    6 whole game           random actions: three shifts played to the bell, never stuck   103.4 s
+  ok    8 budgets              budgets measured in Node (the tick, thirty minutes away, saves, playthroughs, the build), one file at a time    94.4 s
+  ok    5-11 browser           all browser tests but the timed ones          6352.0 s
+  ok    8 budgets              budgets measured in the browser (script time, counts, memory, opening, saves), alone on one worker   918.3 s
+  ok    8 budgets              every budget in the brief's table, as measured above     0.7 s
+
+Budgets (docs/SPEC.md), measured in software rendering on this machine: a fixed loop takes 20.4 ms here (20 ms where the limits were set), factor 1.00
+        row       what                                                          measured       budget        runs  load  taken
+  ok    TECH-043  a tick, every crew type maxed and the fan firing                 0.025         1.50 ms       10   1.2  2026-12-25T00:31Z  106 gusts in 10 min; mean 0.024 ms, longest tick 9 ms
+  ok    TECH-044  one playthrough of the reference policy                          11.65          180 s         3   1.4  2026-12-25T00:33Z
+  ok    TECH-045  the whole policy-by-seed matrix, all cores                         818         3600 s         1   3.5  2026-12-25T00:28Z  157 runs
+  ok    TECH-046  30 minutes of time away                                          38.17          250 ms        5   1.2  2026-12-25T00:31Z
+  ok    TECH-047  draw calls in the densest view at High                             124          200           1   1.1  2026-12-25T02:25Z  zone 8 untouched, from the Glazier, of 480 views
+  ok    TECH-047  triangles in the densest view at High                        1,014,680    1,200,000           1   1.1  2026-12-25T02:25Z  zone 1 (classic) untouched, of 480 views
+  ok    TECH-047  live instances in the densest view at High                     127,082      150,000           1   1.1  2026-12-25T02:25Z  zone 6 (pearls) untouched, of 480 views
+  ok    TECH-048  script time a frame, late game at Low, 95th percentile            2.80         8.00 ms        7   1.0  2026-12-25T02:28Z  half the frames under 1.8 ms
+  ok    TECH-049  heap after the second 30 minutes over the first                  0.610        10.00 %         1   1.0  2026-12-25T02:31Z  131.5 MB, then 132.3 MB
+  ok    TECH-050  the largest save of a whole reference run                      114,935    1,000,000 bytes     1   1.3  2026-12-25T00:32Z  at 4:13, glaze 42431, header 22311, log 49921
+  ok    TECH-050  the largest save of the worst shift built                      788,571    1,000,000 bytes     1   1.2  2026-12-25T00:32Z  at 0:30, glaze 234282, header 16722, log 5839; log at its cap 537295
+  ok    TECH-051  an autosave's longest stretch, every region changed               4.84         8.00 ms        5   1.2  2026-12-25T00:31Z
+  ok    TECH-051  an autosave's longest stretch, in the browser                     1.80         8.00 ms        5   1.3  2026-12-25T02:34Z
+  ok    TECH-052  the JavaScript of the build after gzip                         650,075    1,500,000 bytes     1   1.2  2026-12-25T00:32Z  2,035,539 before it
+  ok    TECH-053  from opening the page to playing, on localhost                    2.01         3.00 s         5   1.6  2026-12-25T02:32Z  the page's own work; 5.8 s with a processor painting
