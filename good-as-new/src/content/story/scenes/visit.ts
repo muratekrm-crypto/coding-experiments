@@ -264,7 +264,7 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'empty', does: [{ who: 'shop', does: 'shop.glass empty' }] }],
   },
   {
-    id: 'a word with you', about: 'one doesn\'t say that sort of thing across a roof', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0,
+    id: 'a word with you', about: 'one doesn\'t say that sort of thing across a roof, or a shop', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0,
     on: { on: 'you.tells', is: { across: true } }, if: { is: 'near' },
     steps: [{ name: 'comes over', does: [{ who: 'owner', does: 'any.waits for you', at: 'you', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.shaken' }, { after: 20 }] } }],
   },

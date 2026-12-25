@@ -153,6 +153,20 @@ test('nobody is spoken to across a roof', () => {
   }
 });
 
+test('or through half the shop', () => {
+  const life = arrives();
+  const { cast, visit, desk } = life.here;
+  cast.head = new Vector3(-1.4, 1.4, -3.2);
+  visit.pointing.hides = () => false;
+  visit.slaps();
+  life.waits(8);
+  assert.ok(cast.told.some((event) => event.type === 'you.tells' && event.across), 'he stands at the nose, and is asked to come over');
+  assert.equal(desk.lies.length, 0);
+  cast.head = new Vector3(0.4, 1.4, -0.9);
+  life.waits(2);
+  assert.equal(desk.top?.name, 'say');
+});
+
 test('whoever has a number in the air comes out from behind his door', () => {
   const life = arrives();
   const { cast, visit, desk } = life.here;

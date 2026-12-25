@@ -90,7 +90,7 @@ export const bearings: readonly Bearing[] = [
   { who: 'hayri', line: 'shake.usual', does: 'hayri.gives hand', at: 'you', looks: 'hands' },
   { who: 'hayri', line: 'shake.deal', does: 'hayri.other hand', at: 'you', looks: 'you', hush: 2 },
   { who: 'hayri', line: 'shake.insulted', does: 'hayri.wallet', with: 'wallet', looks: 'wallet', hush: 5 },
-  { who: 'hayri', line: 'hand.pays', does: 'hayri.drops money', at: 'pay', with: 'money', looks: 'nothing' },
+  { who: 'hayri', line: 'hand.pays', does: 'hayri.drops money', at: 'you', with: 'money', looks: 'nothing' },
   { who: 'hayri', line: 'hand.new', does: 'hayri.listens', at: 'your side', looks: 'engine', hush: 3 },
   { who: 'hayri', line: 'hand.old_part', does: 'hayri.hand out', at: 'you', looks: 'hands' },
   { who: 'hayri', line: 'old_part.right', does: 'hayri.wraps', at: 'you', with: 'part' },

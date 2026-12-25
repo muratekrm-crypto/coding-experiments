@@ -8,6 +8,8 @@ import type { Pointing } from './pointing.ts';
 
 /** Metres from the chin to the belt. Whoever has a number in the air is looked at with everything he has: face, hand and all. */
 export const BELT = 0.5;
+/** And no farther away than that: money goes from hand to hand. */
+const NEAR = 2.2;
 /** Seconds between two looks whether somebody who is asked to come over can be seen now, and at most until they are there. */
 const [LOOKS, COMES] = [0.5, 12] as const;
 
@@ -15,7 +17,7 @@ export class Other {
   readonly glance: Glance;
   readonly #shop: Shop;
   readonly #pointing: Pointing;
-  /** Seconds since somebody was asked to come over, because there is a car between you. 0: nobody was. */
+  /** Seconds since somebody was asked to come over, because there is a car between you, or half the shop. 0: nobody was. */
   #comes = 0;
 
   constructor(shop: Shop, glance: Glance, pointing: Pointing) {
@@ -34,17 +36,17 @@ export class Other {
     return face !== null && this.glance.side(face) === 'right' ? 'left' : 'right';
   }
 
-  /** Whether one would talk to the hat of somebody, or to nothing at all. A head turns just above the chin. `down`: and how far below that one wants to see them. */
-  #hidden(who: PersonId, down: number): boolean {
+  /** Whether they are too far away, or one would talk to the hat of somebody, or to nothing at all. A head turns just above the chin. `down`: and how far below that one wants to see them. */
+  #apart(who: PersonId, down: number): boolean {
     const chin = this.face(who)();
     if (chin === null) return false;
     const { eye } = this.#shop.player.rig;
-    return this.#pointing.hides(eye, chin) || (down > 0 && this.#pointing.hides(eye, chin.setY(chin.y - down)));
+    return Math.hypot(chin.x - eye.x, chin.z - eye.z) > NEAR || this.#pointing.hides(eye, chin) || (down > 0 && this.#pointing.hides(eye, chin.setY(chin.y - down)));
   }
 
-  /** Nobody talks across a roof. True if there is something between you, and they have been asked to come over. */
+  /** Nobody talks across a roof, or through half the shop. True if they have been asked to come over. */
   calls(who: PersonId, down = 0): boolean {
-    if (!this.#hidden(who, down)) return false;
+    if (!this.#apart(who, down)) return false;
     this.cast!.does({ type: 'you.tells', who, across: true });
     return true;
   }
@@ -56,7 +58,7 @@ export class Other {
     this.#comes += dt;
     // They finish their sentence first, and stand there as if they weren't coming.
     const looks = Math.floor(before / LOOKS) < Math.floor(this.#comes / LOOKS);
-    if (this.#comes < COMES && (!this.glance.stands || !looks || this.#hidden(who, down))) return false;
+    if (this.#comes < COMES && (!this.glance.stands || !looks || this.#apart(who, down))) return false;
     this.#comes = 0;
     return true;
   }
