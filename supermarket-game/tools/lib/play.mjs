@@ -79,7 +79,9 @@ export function createPlayer(hand, folder) {
   const { page } = hand;
   mkdirSync(folder, { recursive: true });
   let shots = 0;
-  let played = 0;
+  /** Seconds that went by faster than the hand counts them. */
+  let quickly = 0;
+  const played = () => hand.passed + quickly;
   let heard = 0;
   let sung = 0;
   /** Takes a picture whenever `every` seconds have passed. */
@@ -103,7 +105,6 @@ export function createPlayer(hand, folder) {
       const part = film && film.pictures.length < film.count ? Math.min(left, film.next - film.passed) : left;
       await hand.step(Math.max(1, Math.round(part * 60)));
       left -= part;
-      played += part;
       if (!film) continue;
       film.passed += part;
       if (film.pictures.length < film.count && film.passed >= film.next - 1e-6) {
@@ -145,7 +146,7 @@ export function createPlayer(hand, folder) {
       // Nobody touches anything: with a third of the pictures the same happens in a third of the time.
       const quick = Math.floor(seconds) - 1;
       await page.evaluate((time) => window.__sc.advance(time, { fps: 20 }), quick);
-      played += quick;
+      quickly += quick;
       return pass(seconds - quick);
     },
     async look([right = '0', up = '0']) {
@@ -193,8 +194,7 @@ export function createPlayer(hand, folder) {
       return all.toSorted((one, other) => one.far - other.far).slice(0, 12).map(({ product, count, x, y, z }) => `${product} ${count}: see ${x.toFixed(2)} ${(y + 0.2).toFixed(2)} ${z.toFixed(2)}`).join('\n') || 'none on a floor';
     },
     async go([x, z]) {
-      const path = await hand.walkTo(number(x, 'x'), number(z, 'z'));
-      played += (path?.length ?? 0) / 60;
+      await hand.walkTo(number(x, 'x'), number(z, 'z'));
     },
     async see([x, y, z]) {
       const place = [number(x, 'x'), number(y, 'y'), number(z, 'z')];
@@ -266,7 +266,7 @@ export function createPlayer(hand, folder) {
       const begun = songs.filter(({ time }) => time > sung).map(({ clock, id }) => `${id.replaceAll('-', ' ')} from ${clock} on`);
       sung = songs.at(-1)?.time ?? sung;
       // The clock of the sounds runs on while a picture is being drawn; what counts for the one who plays is the time of the game.
-      const at = (sound) => Math.max(0, played - (tick - sound.tick) / 10);
+      const at = (sound) => Math.max(0, played() - (tick - sound.tick) / 10);
       const audible = since.filter(({ not }) => not === '');
       const side = (pan) => (Math.abs(pan) < 0.15 ? 'in front' : pan < 0 ? 'left' : 'right');
       const lines = audible.map(({ id, db, pan, why, ...sound }) => `${at(sound).toFixed(1).padStart(7)} s  ${id.padEnd(22)} ${db.toFixed(0).padStart(4)} dB  ${side(pan).padEnd(8)}  ${why}`);
@@ -313,7 +313,7 @@ export function createPlayer(hand, folder) {
   return {
     async play(text) {
       const lines = await run(readOrders(text));
-      return [...lines, `(${Math.floor(played / 60)} min ${Math.round(played % 60)} s played; the mouse ${(await mode()) === 'locked' ? 'is caught by the game' : `is a cursor at ${Math.round(hand.cursor.x)}, ${Math.round(hand.cursor.y)}`})`];
+      return [...lines, `(${Math.floor(played() / 60)} min ${Math.floor(played() % 60)} s played; the mouse ${(await mode()) === 'locked' ? 'is caught by the game' : `is a cursor at ${Math.round(hand.cursor.x)}, ${Math.round(hand.cursor.y)}`})`];
     },
   };
 }

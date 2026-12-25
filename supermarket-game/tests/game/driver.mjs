@@ -18,6 +18,11 @@ const PER_PIXEL = 0.0021;
 const PER_DRAGGED = 0.0034;
 const BUTTONS = { left: 'left', right: 'right', middle: 'middle' };
 
+/** Radians. Whoever has the place so far to one side has walked past it: they stop and turn round, and do not go in a ring about it. */
+const MISSED = 0.9;
+/** Seconds without getting nearer after which somebody stands on the place, and one leaves it at that. */
+const TAKEN = 4;
+
 const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 /**
@@ -36,6 +41,7 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
   const { page, problems } = game;
   await page.evaluate(prepare, lock);
   let [x, y] = [width / 2, height / 2];
+  let pictures = 0;
 
   /** Browsers hand on movements of the mouse together with their next picture. */
   const arrive = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
@@ -68,19 +74,30 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
       await page.setViewportSize({ width, height });
       await hand.step(2);
     },
+    /** Seconds of the game that have passed. */
+    get passed() {
+      return pictures / FPS;
+    },
     now: () => page.evaluate(() => __sc.player.now()),
     aim: () => page.evaluate(() => __sc.player.aim()),
     /** Lets so many pictures pass. */
-    step: (pictures = 1) => page.evaluate((n) => __sc.advance(n / 60, { fps: 60 }), pictures),
+    step(count = 1) {
+      pictures += count;
+      return page.evaluate((n) => __sc.advance(n / 60, { fps: 60 }), count);
+    },
     /** The same, and where the player was in each of them. */
-    record: (seconds) => page.evaluate(async (n) => {
-      const path = [];
-      for (let i = 0; i < n; i++) {
-        await __sc.advance(1 / 60, { fps: 60 });
-        path.push(__sc.player.now());
-      }
-      return path;
-    }, Math.round(seconds * FPS)),
+    record(seconds) {
+      const count = Math.round(seconds * FPS);
+      pictures += count;
+      return page.evaluate(async (n) => {
+        const path = [];
+        for (let i = 0; i < n; i++) {
+          await __sc.advance(1 / 60, { fps: 60 });
+          path.push(__sc.player.now());
+        }
+        return path;
+      }, count);
+    },
     down: (key) => page.keyboard.down(key),
     up: (key) => page.keyboard.up(key),
     async key(key, seconds = 0.05) {
@@ -169,11 +186,18 @@ export async function sitDown({ preset = 'slice', lock = 'acted', blind = true, 
       const { x: fromX, z: fromZ } = await hand.now();
       await hand.face(Math.atan2(tx - fromX, tz - fromZ), 0);
       await page.keyboard.down('KeyW');
+      let [nearest, since] = [Infinity, hand.passed];
       for (let i = 0; i < seconds * 6; i++) {
         const now = await hand.now();
         const far = Math.hypot(tx - now.x, tz - now.z);
-        if (far < near) break;
-        if (far > 0.5) await steer(Math.atan2(tx - now.x, tz - now.z), now);
+        if (far < nearest - 0.05) [nearest, since] = [far, hand.passed];
+        if (far < near || hand.passed - since > TAKEN) break;
+        const ahead = Math.atan2(tx - now.x, tz - now.z);
+        if (Math.abs(turnBetween(now.heading, ahead)) > MISSED) {
+          await page.keyboard.up('KeyW');
+          await hand.face(ahead, 0);
+          await page.keyboard.down('KeyW');
+        } else if (far > 0.5) await steer(ahead, now);
         path.push(...(await hand.record(Math.min(0.15, Math.max(1 / FPS, (far - near * 0.6) / 4)))));
       }
       await page.keyboard.up('KeyW');
