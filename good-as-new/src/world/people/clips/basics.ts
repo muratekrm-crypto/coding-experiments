@@ -637,21 +637,30 @@ const pushes: Clip = clip(ALL, function* (a, { at = 'car.tail' }) {
   // From behind it, on whichever side of it he comes from.
   const [nose, end] = [a.where('car.nose'), a.where('car.tail')];
   const yaw = yawOf(nose.add(end).multiplyScalar(0.5).sub(tail()).setY(0));
-  yield* a.walk(tail().setY(0).add(ahead(yaw, -BEHIND)), yaw);
+  const stood = tail();
+  // It may be rolling before he is ready: a loaded game does all this again behind a car that is on its way already.
+  const leaves = (): boolean => {
+    const off = tail().sub(stood).setY(0).length() > 0.03;
+    const to = tail().sub(a.puppet.position).setY(0);
+    return off && to.dot(ahead(yaw)) > 0 && Math.abs(to.cross(ahead(yaw)).y) < 0.4;
+  };
+  for (const pose of a.walk(stood.clone().setY(0).add(ahead(yaw, -BEHIND)), yaw)) {
+    if (leaves()) break;
+    yield pose;
+  }
   a.look(at);
   a.hand('both', null);
   const grip = (side: Side) => () => tail().add(flat(a.puppet.moves.yaw, to(side) * 0.3, 0)).setY(tail().y);
   for (const side of ['l', 'r'] as const) a.hand(side, { on: grip(side), fingers: [0.1, 0.75, 0.6], palm: [0, -0.4, 1], elbow: [0.7, -0.9, -0.2], grip: 'flat' }, { over: 7, at: side === 'r' ? 1.5 : 0 });
-  yield 6;
+  yield* a.until(leaves, 6);
   const drives = a.right;
   // Short legs can't stand as far behind them.
   const leg = Math.min(1, a.puppet.rig.joint('thigh_r').rest.at.y / 0.8) ** 2;
   a.foot(drives, { front: -30 * leg, heel: 30 }, { over: 7 });
   a.bend({ hips: [-18, 0, 0], waist: [-12, 0, 0], chest: [-8, 0, 0], shift: [0, -8, -4], shoulders: [2.5, 2.5, 2] }, { over: 9, exact: true });
-  yield 9;
+  yield* a.until(leaves, 9);
   a.feel('furious', 5);
   const gone = (): number => tail().sub(a.puppet.position).setY(0).dot(ahead(yaw)) - BEHIND;
-  // It may roll while he breathes: a loaded game does all this again behind a car that is on its way already.
   const rolls = (): boolean => gone() >= 0.05;
   while (a.on && !rolls()) {
     // Winds up, throws himself into it, and has to breathe.

@@ -9,7 +9,7 @@
  *
  * It is fetched soon, never first: nobody is seen before the shutter is a hand's width up.
  */
-import { Box3, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { Speaker } from '../../audio/voice.ts';
 import { slice } from '../../content/story/index.ts';
 import type { StoryEvent, YouEvent } from '../../content/story/index.ts';
@@ -26,6 +26,7 @@ import type { Mould } from '../render/model.ts';
 import type { Shop } from './shop.ts';
 import type { Part } from './shop/parts.ts';
 import { LiveRoom } from './cast/live.ts';
+import { Outline } from './cast/outline.ts';
 import { looksOf, voiceOf } from './cast/people.ts';
 import { Troupe } from './cast/troupe.ts';
 import type { Actress, TroupeNow } from './cast/troupe.ts';
@@ -80,7 +81,7 @@ export interface KeptCast {
 
 interface Here {
   readonly at: Vector3;
-  readonly box: Box3;
+  readonly outline: Outline;
   readonly takeDown: () => void;
 }
 
@@ -191,9 +192,9 @@ export class Cast implements Part {
 
   /** Can be walked into, looked at and spoken to. */
   #shows(who: PersonId, person: Person): void {
-    const [at, box] = [new Vector3(Infinity, 0, 0), new Box3()];
-    const takeDown = this.#shop.things.add({ name: who, box, reach: 2.8, use: () => this.does({ type: 'you.asks', who }), ready: () => !person.puppet.moves.sits || this.troupe.all.get(who)?.plays.now.rides !== true });
-    this.#here.set(who, { at, box, takeDown });
+    const [at, outline] = [new Vector3(Infinity, 0, 0), new Outline()];
+    const takeDown = this.#shop.things.add({ name: who, box: outline.box, on: outline.on, reach: 2.8, use: () => this.does({ type: 'you.asks', who }), ready: () => !person.puppet.moves.sits || this.troupe.all.get(who)?.plays.now.rides !== true });
+    this.#here.set(who, { at, outline, takeDown });
   }
 
   #gone(who: PersonId): void {
@@ -365,12 +366,10 @@ export class Cast implements Part {
 
   #stands(): void {
     const { ground } = this.#shop;
-    for (const [who, { at, box }] of this.#here) {
+    for (const [who, { at, outline }] of this.#here) {
       const { person, plays } = this.troupe.all.get(who)!;
       const { root } = person.puppet.moves;
-      const { x, y, z } = this.troupe.face(who)!;
-      box.min.set(Math.min(x, root.x) - 0.2, 0.3, Math.min(z, root.z) - 0.2);
-      box.max.set(Math.max(x, root.x) + 0.2, y + 0.2, Math.max(z, root.z) + 0.2);
+      outline.follow(root, this.troupe.face(who)!);
       if (Math.hypot(at.x - root.x, at.z - root.z) < MOVED) continue;
       at.copy(root);
       ground.gate(`person ${who}`, plays.now.rides ? null : { solids: [{ kind: 'circle', at: [root.x, root.z], r: BODY, from: 0, to: 1.8 }] });

@@ -30,8 +30,12 @@ const APART = 0.56;
 const PAST = 0.42;
 /** So near somebody is that he can't be overlooked. */
 const BESIDE = 1.3;
+/** Metres of his way that one step commits somebody to, with the one that ends it. */
+const STEP = 0.8;
+/** Past somebody, shoulder to shoulder: any nearer is through him. */
+const SQUEEZES = 0.38;
 /** Whoever walks as near as this, one lets by before one sets out oneself. */
-const NEAR_BY = 1.8;
+const NEAR_BY = 2.6;
 const TALL = 1.7;
 /** Farther than this nobody in the street walks in one go; a search that finds nothing has to end. */
 const MOST = 24_000;
@@ -176,6 +180,36 @@ export class Ways implements Paths {
   /** Is there nobody else on this place? */
   free(who: unknown, place: Vector3): boolean {
     return this.others(who).every((p) => flatly(p, place) >= APART);
+  }
+
+  /** Whoever the next step along a way leads into, wherever he looks. Not through anybody, but away from everybody. */
+  into(who: unknown, points: readonly Vector3[]): Met | null {
+    const way = new Path(points);
+    if (way.length < 0.15) return null;
+    let first = true;
+    for (const [other, { where, still }] of this.#people) {
+      if (other === who) first = false;
+      const p = other === who ? null : where();
+      if (p === null) continue;
+      const far = (to: Vector3): number => Math.hypot(p.x - to.x, p.z - to.z);
+      const now = far(points[0]!);
+      let least = Infinity;
+      for (let at = 0.15; at < STEP && at <= way.length; at += 0.15) least = Math.min(least, far(way.at(at)));
+      if (least < SQUEEZES && least < now - 0.01) return { who: other, at: () => (where() ?? p).clone(), room: now - PAST, first: other === 'you' || first, stands: still() };
+    }
+    return null;
+  }
+
+  /** Everybody else who is walking. `first` as in `ahead`. */
+  walking(who: unknown): { readonly who: unknown; readonly at: Vector3; readonly first: boolean }[] {
+    const all: { who: unknown; at: Vector3; first: boolean }[] = [];
+    let first = true;
+    for (const [other, { where, still }] of this.#people) {
+      if (other === who) first = false;
+      const p = other === who || still() ? null : where();
+      if (p !== null) all.push({ who: other, at: p.clone().setY(0), first: other === 'you' || first });
+    }
+    return all;
   }
 
   /** How far away the nearest is who is on his feet and about to pass, or Infinity. */
