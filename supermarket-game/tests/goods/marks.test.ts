@@ -1,4 +1,5 @@
 /** The outline: around the unit a hand would take next, a slot, or a whole display. */
+import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { ProductId } from '../../src/data/types';
 import { bareShop } from '../../src/test/fullshop';
@@ -61,5 +62,30 @@ describe('the outline', () => {
     };
     expect(markOf('hand')).toBeLessThan(-100);
     expect(markOf('till')).toBe(0);
+  });
+
+  it('goes behind the carton in both hands, what is in it, and the flat ones under the arm', () => {
+    const sim = startPreset('slice', { bot: true, shop: { ...bareShop, cartons: [{ product: TINS, x: 4, z: -4, open: true }] } });
+    const { shop: { cartons }, player: { hands } } = sim.state;
+    const carton = Object.values(cartons)[0]!;
+    hands.left = { kind: 'cards', count: 3 };
+    sim.do({ type: 'carton.take', carton: carton.id });
+    const shop = openGoods(sim);
+    const marks = () => ({ cards: shop.drawn('cartons').map(({ mark }) => mark), goods: shop.goods.crowd.bunches.flatMap((bunch) => posesOf(bunch).map((_, i) => bunch.parts.all.lists.iLook[i * 4]!)) });
+    shop.offer.hold(new Matrix4().setPosition(3, 1, -3.4), new Matrix4().setPosition(3, 1, -4));
+    shop.rest(0.5);
+    // Four flaps and a body, and three flat ones.
+    expect(marks().cards).toHaveLength(8);
+    expect(marks().goods.length).toBeGreaterThan(3);
+    expect([...marks().cards, ...marks().goods].every((mark) => mark < -100)).toBe(true);
+    // Down on the floor it is a thing like any other.
+    hands.left = null;
+    shop.do({ type: 'carton.put', x: 3, z: -4.5, heading: 0 });
+    shop.offer.hold(null);
+    shop.rest(1);
+    expect([...marks().cards, ...marks().goods].every((mark) => mark === 0)).toBe(true);
+    shop.offer.mark({ carton: carton.id });
+    shop.show();
+    expect(marks().cards).toEqual([1, 1, 1, 1, 1]);
   });
 });

@@ -50,8 +50,8 @@ export interface GoodsShop {
   rest(seconds?: number): void;
   /** What stands on the price tags and cards one sees, and where they are. */
   tags(): { text: string; x: number; y: number; z: number }[];
-  /** Where the things of one list are, such as `cartons`, flat ones included. */
-  drawn(list: 'cartons' | 'tags'): { layer: number; x: number; y: number; z: number }[];
+  /** Where the things of one list are, such as `cartons`, flat ones included. `mark`: 1 has the outline, far below zero covers it. */
+  drawn(list: 'cartons' | 'tags'): { mark: number; layer: number; x: number; y: number; z: number }[];
   /** Things that are kept for the picture, to see whether any of them stay behind. */
   kept(): Record<string, number>;
 }
@@ -108,15 +108,15 @@ export function openGoods(sim: Sim, { labels = plainLabels(), closeups }: { labe
     rest(seconds = 3) {
       for (let t = 0; t < seconds; t += 1 / 30) shop.show();
     },
-    tags: () => shop.drawn('tags').map(({ layer, ...at }) => ({ text: printed[layer] ?? '', ...at })),
+    tags: () => shop.drawn('tags').map(({ layer, x, y, z }) => ({ text: printed[layer] ?? '', x, y, z })),
     drawn(name) {
       const list = world.children.find((child) => child.name === `${name} solid`) as DrawList;
       const { _multiDrawCount: length, _indirectTexture: order } = list;
       const [rows, ids] = [list.rows().image.data as Float32Array, order.image.data as Uint32Array];
       return Array.from({ length }, (_, i) => {
-        // As in src/render/solids/instances.ts: three rows of the matrix, four inks, and last of all the layer.
+        // As in src/render/solids/instances.ts: three rows of the matrix, four inks, then the outline, and last of all the layer.
         const row = rows.subarray((ids[i] as number) * 20);
-        return { layer: row[19] as number, x: row[3] as number, y: row[7] as number, z: row[11] as number };
+        return { mark: row[16] as number, layer: row[19] as number, x: row[3] as number, y: row[7] as number, z: row[11] as number };
       });
     },
     kept() {

@@ -184,8 +184,9 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       folded.push(products.pop() ?? null);
     }
     while (solids.length < count) {
-      products.push(folded.pop() ?? guess(state, key + solids.length));
-      solids.push(prints.add('carton_flat', matrix.identity(), { shadow: false }));
+      const product = folded.pop() ?? guess(state, key + solids.length);
+      products.push(product);
+      solids.push(print(product, stacks === arms && key === 0));
     }
     solids.forEach((solid, i) => {
       const product = products[i];
@@ -231,8 +232,7 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
     }
     if (!one.flat) {
       solid.show(false);
-      one.flat = prints.add('carton_flat', matrix.identity(), { shadow: false });
-      one.flat.label(labels.layerOf('carton', product));
+      one.flat = print(product, by === 0);
     }
     if (!armOf(state, by, holding)) return false;
     const { left } = by === 0 ? state.player.hands : (state.bodies[by]?.hands ?? { left: null });
@@ -257,7 +257,7 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
   function letGo({ from: { y, ...from }, size: { h }, product, since, by, goes }: Folding, now: number): void {
     if (!goes) return;
     const at = { ...from, y: y + h * 0.3 };
-    const go = { by, solids: [printed(product)], from: at, since: Math.min(now, since + FOLD) };
+    const go = { by, solids: [print(product, by === 0)], from: at, since: Math.min(now, since + FOLD) };
     if ('to' in goes) leaving.push({ ...go, to: goes.to });
     else tosses.push({ ...go, products: [product], lowest: 0, cage: goes.cage, first: goes.place });
   }
@@ -318,11 +318,13 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
     return true;
   }
 
-  const printed = (product: ProductId | null): Solid => {
+  /** One more of them. Those of the player cover every outline behind them, as their hands do. */
+  function print(product: ProductId | null, isMine: boolean): Solid {
     const solid = prints.add('carton_flat', matrix.identity(), { shadow: false });
     solid.label(product ? labels.layerOf('carton', product) : labels.bareCarton);
+    if (isMine) solid.hold(true);
     return solid;
-  };
+  }
 
   const cards: Cards = {
     follow(state, now, holding) {

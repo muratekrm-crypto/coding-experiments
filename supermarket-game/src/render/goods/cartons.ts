@@ -62,6 +62,8 @@ interface View {
   going: Waiting[];
   isStale: boolean;
   isMarked: boolean;
+  /** The player has it. */
+  isMine: boolean;
 }
 
 export interface Cartons {
@@ -176,7 +178,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     const spec = packages.get(products.get(carton.product).package);
     const view: View = {
       carton, spec, isTray: carton.kind === 'tray', solid: createSolidOf(carton, false), hasShadow: false, foot: null, pose: createPose(), from: createPose(), since: 0, time: 0,
-      at: carton.at, hasLanded: false, opened: -1, grasp: carton.at.where === 'hands' && carton.at.by === 0 ? 1 : 0, wet: -1, count: -1, bunch: null, coming: [], going: [], isStale: true, isMarked: false,
+      at: carton.at, hasLanded: false, opened: -1, grasp: carton.at.where === 'hands' && carton.at.by === 0 ? 1 : 0, wet: -1, count: -1, bunch: null, coming: [], going: [], isStale: true, isMarked: false, isMine: false,
     };
     views.set(carton.id, view);
     // Goods for a tray that has come into being with them.
@@ -265,8 +267,17 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
       // Neighbours on four sides, and card around them: only what is above the rim stands in the light.
       bunch.shelf(i, 0, NO_BOARD, rim - y, besideOf(close(heightAt(column - 1, row)), close(heightAt(column + 1, row))), spec.d);
     });
+    if (view.isMine) bunch.hold();
     const { pose } = view;
     bunch.bounds(pose.x, pose.y + packing.h / 2, pose.z, Math.hypot(packing.w, packing.h, packing.d) / 2 + 0.02);
+  }
+
+  /** Around the one that somebody points at. In the hands of the player it has none and covers those behind it, as the hands do. */
+  function outline({ solid, bunch, isMarked, isMine }: View): void {
+    solid.hold(isMine);
+    if (isMine) return bunch?.hold();
+    solid.highlight(isMarked);
+    bunch?.mark(0, 0);
   }
 
   const hasChanged = ({ coming, going }: View, now: number) => coming.some(({ until }) => until <= now) || going.some(({ until }) => until <= now);
@@ -281,7 +292,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
       view.hasShadow = isStill;
       view.wet = -1;
       dress(view);
-      if (view.isMarked) view.solid.highlight(true);
+      outline(view);
     }
     put(view);
     swing(view, view.opened < 0 ? 0 : view.opened + 10);
@@ -392,10 +403,10 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
         fill(view, now);
       }
       view.isStale = false;
-      const isMarked = marked === carton.id;
-      if (isMarked !== view.isMarked) {
-        view.isMarked = isMarked;
-        view.solid.highlight(isMarked);
+      const [isMarked, isMine] = [marked === carton.id, carton.at.where === 'hands' && carton.at.by === 0];
+      if (isMarked !== view.isMarked || isMine !== view.isMine) {
+        Object.assign(view, { isMarked, isMine });
+        outline(view);
       }
     }
     for (const [id, one] of leaving) followLeaving(state, id, one, now);
