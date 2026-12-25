@@ -31,6 +31,7 @@ import { Shades } from './shades.ts';
 import { CASTS, CASTS_STILL, Shadows } from './shadows.ts';
 import { sharedUniforms } from './shared.ts';
 import { Thrower } from './thrower.ts';
+import { unseen } from './unseen.ts';
 
 export interface StageOptions {
   quality?: QualityName;
@@ -143,6 +144,8 @@ export class Stage {
   #sunStale = true;
   #lampStale = true;
   #mirrorsStale = true;
+  /** Frames have gone by that nobody looked at, and what moved in them has not been drawn. */
+  #missed = false;
   /** What can be seen from where. Without it everything in front of the camera is drawn. */
   regions: Regions | null = null;
   /** Set to false while nothing that throws a shadow moves. */
@@ -445,13 +448,20 @@ export class Stage {
   draw(dt: number): void {
     if (this.#crafts === null) return;
     this.pass(dt);
+    if (unseen.on) {
+      // Whoever asks where something is gets the same answer. The rest waits for the next picture.
+      this.scene.updateMatrixWorld();
+      this.#missed = true;
+      return;
+    }
     if (this.#changing) return;
     if (this.#autoScale && this.pace.picture(performance.now() / 1000)) this.#fit();
     this.scene.updateMatrixWorld();
     this.#open();
     this.shades.update(this.camera.position);
     this.#drawShadows();
-    this.#drawMirrors(1);
+    this.#drawMirrors(this.#missed ? 12 : 1);
+    this.#missed = false;
     this.#drawScene();
   }
 
@@ -534,13 +544,14 @@ export class Stage {
   #drawShadows(): void {
     const { lamp } = this;
     const u = this.#shared;
-    if (this.#sunStale || (this.moving && this.#light.sun.strength > 0)) {
+    const moving = this.moving || this.#missed;
+    if (this.#sunStale || (moving && this.#light.sun.strength > 0)) {
       this.shadows.drawSun(this.scene, u.uSunTo.value, this.#sunStale);
       this.#sunStale = false;
     }
     const held = this.#lampWas;
     const lampMoved = !held.at.equals(lamp.at) || !held.to.equals(lamp.to) || held.angle !== lamp.angle || held.reach !== lamp.reach;
-    if (lamp.on && (this.moving || lampMoved || this.#lampStale)) {
+    if (lamp.on && (moving || lampMoved || this.#lampStale)) {
       this.shadows.drawLamp(this.scene, lamp.at, lamp.to, lamp.angle, Math.min(lamp.reach, this.#quality.lampShadows));
       held.at.copy(lamp.at);
       held.to.copy(lamp.to);

@@ -16,6 +16,7 @@ import { TestHub } from '../src/test/api.ts';
 import type { TestParts } from '../src/test/api.ts';
 import { imageBytes, TextureLedger } from '../src/test/texmem.ts';
 import { Undrawn } from '../src/test/undrawn.ts';
+import { unseen } from '../src/world/render/unseen.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), 'gan-harness-'));
@@ -63,6 +64,24 @@ describe('window.__gan', () => {
       const call = api[name] as (...args: unknown[]) => unknown;
       assert.throws(() => call('x'), new RegExp(`__gan\\.${name}\\(\\)`));
     }
+  });
+
+  test('counts what a frame costs in one that is drawn, though nobody looks', () => {
+    const { loop, hub, api } = setup();
+    const cost = { calls: 0, tris: 0, textures: 0, texMB: 0, targetMB: 0, bufferMB: 0 };
+    loop.on('input', () => { cost.calls = 0; });
+    loop.on('render', () => { if (!unseen.on) cost.calls = 300; });
+    hub.provide({ look: () => ({ ...cost }) });
+    api.draw(false);
+    api.step(0.05, 4);
+    assert.equal(cost.calls, 0);
+    assert.equal(api.look().calls, 300);
+    api.step(0.05);
+    assert.equal(cost.calls, 0);
+    api.draw(true);
+    api.step(0.05);
+    assert.equal(cost.calls, 300);
+    assert.ok(Math.abs(api.time() - 0.3) < 1e-9);
   });
 
   test('uses the newest part and forgets removed ones', () => {
