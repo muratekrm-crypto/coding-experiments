@@ -27,7 +27,11 @@ const EASY = 0.46;
 /** From the middle of him to the middle of somebody else. */
 const APART = 0.56;
 /** Shoulder past shoulder, with a hand on somebody's back. */
-const PAST = 0.38;
+const PAST = 0.42;
+/** So near somebody is that he can't be overlooked. */
+const BESIDE = 1.3;
+/** Whoever walks as near as this, one lets by before one sets out oneself. */
+const NEAR_BY = 1.8;
 const TALL = 1.7;
 /** Farther than this nobody in the street walks in one go; a search that finds nothing has to end. */
 const MOST = 24_000;
@@ -38,6 +42,8 @@ const ROOM = 4.5;
 interface Others {
   readonly at: readonly Vector3[];
   readonly apart: number;
+  /** Where you are, if you are one of them. */
+  readonly you?: Vector3 | null;
 }
 
 const at = (i: number): number => i * CELL;
@@ -135,12 +141,19 @@ export class Ways implements Paths {
   way(who: unknown, from: Vector3, to: Vector3, round = false, past = false): Vector3[] {
     const all = this.others(who);
     const near = all.filter((p) => flatly(p, to) < APART);
+    // Whoever stands right beside him he sees before he sets out. All others may have gone by the time he is there.
+    const beside = [...this.#people].flatMap(([other, { where, still }]) => {
+      const p = other === who || !still() ? null : where();
+      return p !== null && flatly(p, from) < BESIDE && !near.some((one) => flatly(p, one) < CELL) ? [p] : [];
+    });
     const stands = this.stood();
+    const you = this.#people.get('you')?.where() ?? null;
     const search = (at: readonly Vector3[]) => {
-      const others = { at, apart: past ? PAST : APART };
+      const others = { at, apart: past ? PAST : APART, you };
       return { others, ...this.#search(this.#nearest(from, others), this.#nearest(to, others), others) };
     };
-    let found = search(round ? all : stands === null || near.some((p) => flatly(p, stands) < CELL) ? near : [...near, stands]);
+    const seen = [...near, ...beside];
+    let found = search(round ? all : stands === null || seen.some((p) => flatly(p, stands) < CELL) ? seen : [...seen, stands]);
     if (!round && !found.whole) found = search(near);
     const { others, cells, whole } = found;
     const taken = near.length > 0;
@@ -165,6 +178,16 @@ export class Ways implements Paths {
     return this.others(who).every((p) => flatly(p, place) >= APART);
   }
 
+  /** How far away the nearest is who is on his feet and about to pass, or Infinity. */
+  walks_by(who: unknown, from: Vector3): number {
+    let least = Infinity;
+    for (const [other, { where, still }] of this.#people) {
+      const p = other === who || still() ? null : where();
+      if (p !== null) least = Math.min(least, flatly(p, from));
+    }
+    return least < NEAR_BY ? least : Infinity;
+  }
+
   /** Who is in front of him on the next two metres, and how much room there is until then. `past` as above. */
   ahead(who: unknown, from: Vector3, yaw: number, past = false): Met | null {
     const way = ahead(yaw);
@@ -180,7 +203,8 @@ export class Ways implements Paths {
       const [dx, dz] = [p.x - from.x, p.z - from.z];
       const along = dx * way.x + dz * way.z;
       const beside = Math.abs(dx * way.z - dz * way.x);
-      if (along < 0.05 || along > 2.4 || beside > (past ? PAST : APART) * 0.86) continue;
+      // Two who walk towards each other come closer from the side as well.
+      if (along < 0.05 || along > 2.4 || beside > (past ? PAST : APART) * (still() ? 0.86 : 1.1)) continue;
       const room = Math.hypot(dx, dz) - (past ? PAST : APART);
       // Whoever came into the shop first goes first, and you before everybody.
       if (met === null || room < met.room) met = { who: other, at: () => (where() ?? p).clone(), room, first: other === 'you' || first, stands: still() };
@@ -286,8 +310,10 @@ export class Ways implements Paths {
     if (cost === Infinity) return cost;
     for (const p of others.at) {
       const far = Math.hypot(p.x - at(i), p.z - at(j));
-      if (far < others.apart) return Infinity;
-      if (far < others.apart + 0.25) cost += 1.5;
+      // People squeeze past each other, and nobody past you.
+      const apart = others.you && flatly(p, others.you) < CELL ? APART : others.apart;
+      if (far < apart) return Infinity;
+      if (far < apart + 0.25) cost += 1.5;
     }
     return cost;
   }

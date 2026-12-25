@@ -47,6 +47,9 @@ async function fetched(): Promise<void> {
 }
 
 /** The car before you: where its middle is, where it rolls to, and whose it is. */
+/** Metres a second, with somebody at the wheel. */
+const DRIVES = 1.6;
+
 interface Rolls {
   z: number;
   to: number;
@@ -58,6 +61,7 @@ export interface KeptBare {
   readonly you: readonly number[];
   readonly ahead: readonly number[];
   readonly shoves: boolean;
+  readonly speed: number;
   readonly troupe: TroupeNow;
 }
 
@@ -74,6 +78,7 @@ export class Bare implements Room {
   #car: Rolls | null = null;
   #blocked = NaN;
   #shoves = false;
+  #speed = 0;
   #moves = false;
   #places = placesOf(KEKLIK, new Matrix4());
 
@@ -131,7 +136,12 @@ export class Bare implements Room {
     const left = this.#car.to - this.#car.z;
     // Whoever has it pushed waits until there is a shoulder against it.
     const pushed = [...this.troupe.all.values()].some(({ person }) => person.doing.includes('pushes'));
-    this.#car.z += Math.sign(left) * Math.min(Math.abs(left), (pushed ? (this.#shoves ? 0.8 : 0) : 1.6) * POSE);
+    // It weighs a ton: like the real one it is slow to start, after a game has been loaded, too.
+    // And once it rolls it rolls, whoever is still behind it.
+    if (left === 0) this.#speed = 0;
+    else if (!pushed) this.#speed = DRIVES;
+    else this.#speed = this.#shoves || (this.#speed > 0 && this.#speed < DRIVES) ? Math.min(0.8, this.#speed + 0.5 * POSE) : 0;
+    this.#car.z += Math.sign(left) * Math.min(Math.abs(left), this.#speed * POSE);
     this.#places = placesOf(KEKLIK, new Matrix4().makeTranslation(0, 0, this.#car.z));
     if (!hasCar && this.#car.z >= 12) this.#car = null;
     const now = this.#car === null ? NaN : Math.round(this.#car.z * 2) / 2;
@@ -153,14 +163,15 @@ export class Bare implements Room {
   }
 
   save(): KeptBare {
-    return structuredClone({ car: this.#car, you: this.you.toArray(), ahead: this.ahead.toArray(), shoves: this.#shoves, troupe: this.troupe.save() });
+    return structuredClone({ car: this.#car, you: this.you.toArray(), ahead: this.ahead.toArray(), shoves: this.#shoves, speed: this.#speed, troupe: this.troupe.save() });
   }
 
-  load({ car, you, ahead, shoves, troupe }: KeptBare): void {
+  load({ car, you, ahead, shoves, speed, troupe }: KeptBare): void {
     this.#stands(car);
     this.you.fromArray(you);
     this.ahead.fromArray(ahead);
     this.#shoves = shoves;
+    this.#speed = speed;
     this.troupe.load(troupe);
   }
 

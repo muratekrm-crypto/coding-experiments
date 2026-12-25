@@ -59,6 +59,11 @@ export default async (play) => {
 
   // ---- He has been standing there since eight ----
   const who = (now, name) => now.people.find((one) => one.who === name);
+  const looksAt = async (name) => {
+    const now = await state();
+    const [x, , z] = who(now, name).where;
+    await face(Math.atan2(now.at.x - x, now.at.z - z), -0.05);
+  };
   await until('Hayri Bey stands in the gate', (one) => who(one, 'hayri')?.at === 'gate', 6);
   expect(who(await state(), 'sabri') !== undefined, 'the old man sits where he sat');
   if (strips) await strip('5-caught', 14, 1.5);
@@ -74,7 +79,7 @@ export default async (play) => {
   await until('it stands in the bay', (one) => car(one)?.spot === 'bay', 40);
   await until('they are greeted', ({ callers }) => callers.some(({ stage }) => stage === 'in'), 20);
   await until('he tells what it does', (one) => who(one, 'hayri').at === 'your side' && who(one, 'hayri').stage === 'rests', 40);
-  await face(Math.PI / 2, 0);
+  await looksAt('hayri');
   await shot('7-stands');
   await again();
   now = await state();
@@ -100,12 +105,13 @@ export default async (play) => {
   await face(Math.PI / 2, 0.1);
   await click('roof');
   // Nobody's car goes home without them.
+  await shot('9-slapped');
   await until('he gets in', (one) => who(one, 'hayri')?.rides, 60);
   await until('it backs out', (one) => car(one)?.to === 'gone', 12);
-  if (strips) await strip('9-out', 12, 0.6);
+  if (strips) await strip('10-out', 12, 0.6);
   else {
     await step(6);
-    await shot('9-out');
+    await shot('10-out');
   }
   await until('it is gone', ({ cars }) => cars.every(({ id }) => id !== 'cream'), 40);
 };

@@ -81,3 +81,33 @@ test('it can be saved in the middle of anything, and goes on from the same pose'
   assert.deepEqual(wrong, []);
   assert.ok(busy.size > 10, `they were only doing ${[...busy].join(' | ')}`);
 });
+
+test('whoever pushes a car goes on pushing it, with his hands on it', async () => {
+  const stage = new Stage(7);
+  const bare = await Bare.on(stage);
+  /** Metres from the tail of the car to whoever pushes it. */
+  const behind = (shop: Bare): number | null => {
+    const one = [...shop.troupe.all.values()].find(({ person }) => person.doing.includes('pushes'));
+    const tail = shop.where('car.tail');
+    return one === undefined || tail === null ? null : one.person.puppet.position.distanceTo(tail.setY(0));
+  };
+  const kept: { game: string; bare: ReturnType<Bare['save']> }[] = [];
+  let was = Infinity;
+  bare.onPose = () => {
+    const { z } = bare.where('car.tail') ?? { z: NaN };
+    // Close together while it is just beginning to roll: he is somewhere else in it each time when all of it is done again.
+    if (behind(bare) === null || z > was - 0.02 * (kept.length + 1) || kept.length === 12) return;
+    if (was < Infinity) kept.push({ game: stage.save(), bare: bare.save() });
+    was = z;
+  };
+  plays(TEMPERS.honest, 7, () => {}, stage);
+  assert.equal(kept.length, 12, 'somebody pushes a car');
+  for (const { game, bare: before } of kept) {
+    const again = await Bare.on(Stage.load(game));
+    again.load(before);
+    const far: number[] = [];
+    again.onPose = () => far.push(behind(again) ?? 0);
+    for (let i = 0; i < 8; i++) again.stage.onBeat();
+    assert.ok(Math.max(...far) < 1.15, `metres behind it: ${far.map((one) => one.toFixed(2)).join(' ')}`);
+  }
+});

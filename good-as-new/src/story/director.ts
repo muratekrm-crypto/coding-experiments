@@ -609,6 +609,12 @@ export class Director {
     return this.story.runs.some((other) => other.key > run.key && this.#castOf(this.#scene(other.id), other).some((one) => mine.includes(one)));
   }
 
+  /** They have their key back, and nothing else brings them here. */
+  #letGo(who: PersonId): boolean {
+    const { days } = this.#state;
+    return days?.stage === 'open' && days.callers.some((one) => one.who === who && one.stage === 'gone') && !expected(this.#state).some((one) => one.who === who);
+  }
+
   #begins(): void {
     const { story } = this;
     for (const due of [...story.dues]) {
@@ -691,8 +697,8 @@ export class Director {
   #goesOn(run: Run): void {
     const scene = this.#scene(run.id);
     if (this.#paused(run)) {
-      // The street doesn't wait until somebody has time to look.
-      if (scene.rank === 'street') this.#ends(run);
+      // The street doesn't wait until somebody has time to look, and nobody waits in here whose car has been let go.
+      if (scene.rank === 'street' || this.#castOf(scene, run).some((who) => this.#letGo(who))) this.#ends(run);
       return;
     }
     run.time += BEAT;

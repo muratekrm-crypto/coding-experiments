@@ -216,7 +216,7 @@ export class Cast implements Part {
   get told(): object {
     const { story, facts } = this.director;
     return {
-      story: { now: story.now, scenes: story.runs.map(({ id }) => id), facts },
+      story: { now: story.now, scenes: story.runs.map(({ id, step }) => `${id}: ${step}`), due: story.dues.map(({ id }) => id), facts },
       people: [...this.troupe.all].map(([who, { person, plays: { now } }]) => ({
         who, act: now.asked?.does ?? null, at: now.asked?.at ?? null, stage: now.stage, doing: person.doing, rides: now.rides,
         where: person.puppet.moves.root.toArray().map((v) => Math.round(v * 100) / 100), yaw: Math.round(person.puppet.moves.yaw), triangles: person.puppet.triangles,

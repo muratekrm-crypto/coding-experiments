@@ -651,29 +651,29 @@ const pushes: Clip = clip(ALL, function* (a, { at = 'car.tail' }) {
   yield 9;
   a.feel('furious', 5);
   const gone = (): number => tail().sub(a.puppet.position).setY(0).dot(ahead(yaw)) - BEHIND;
-  while (a.on) {
+  // It may roll while he breathes: a loaded game does all this again behind a car that is on its way already.
+  const rolls = (): boolean => gone() >= 0.05;
+  while (a.on && !rolls()) {
     // Winds up, throws himself into it, and has to breathe.
     a.bend({ hips: [-15, 0, 0], shift: [0, -11, -12], chest: [-14, 0, 0], neck: [8, 0, 0] }, { over: 6, exact: true });
-    yield 6;
+    yield* a.until(rolls, 6);
     a.bend({ hips: [-28, 0, 0], waist: [-8, 0, 0], shift: [0, -7, 11 * leg], chest: [-2, 0, 0], neck: [-14, 0, 0], head: [-14, 0, 0], shoulders: [4, 4, 3], heels: [drives === 'r' ? 14 : 8, drives === 'r' ? 8 : 14] }, { over: 5, how: 'wind', exact: true });
     a.mouth('teeth');
     a.mien({ lids: [-0.8, -0.8], cheeks: [0.7, 0.7] }, { over: 4 });
     a.tell('pushes', 1);
-    for (let i = 0; i < 9 && a.on && gone() < 0.05; i++) {
+    for (let i = 0; i < 9 && a.on && !rolls(); i++) {
       a.hit({ chest: [a.between(-1.5, 1.5), a.between(-1, 1), 0], head: [a.between(-2, 2), 0, a.between(-2, 2)] });
       yield 2;
     }
-    if (gone() >= 0.05) {
-      yield* goes_along(a, gone, yaw, drives);
-      return;
-    }
+    if (rolls()) break;
     a.tell('pushes', 0);
     a.mouth('open');
     a.mien({ lids: [0, 0], cheeks: [0, 0], brows: [0.4, 0.4] }, { over: 5 });
     a.bend({ hips: [-16, 0, 0], shift: [0, -7, -2], chest: [-12, 0, 0], neck: [-6, 0, 0], head: [-8, 0, 0], shoulders: [0.5, 0.5, 2], heels: [0, 0] }, { over: 9, exact: true });
-    yield 12;
+    yield* a.until(rolls, 12);
     a.mouth('teeth');
   }
+  if (a.on) yield* goes_along(a, gone, yaw, drives);
 });
 
 /** How far behind it somebody stands who pushes it. */
