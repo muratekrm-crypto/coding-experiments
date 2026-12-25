@@ -220,13 +220,13 @@ export default async (play) => {
 /** Where one stands to reach it, and how one walks there from the nose of the car. */
 const FETCHES = {
   tube: [[1.7, -3.1], [1.7, -1.25], [1.7, 1.5]],
-  gum: [[1.7, -3.1], [1.7, -1.25], [1.75, 0.6]],
-  wire: [[1.6, -2.7]],
-  tape: [[1.6, -2.3]],
-  card: [[-1.5, -3.5]],
+  gum: [[1.7, -3.1], [1.7, -1.25], [1.6, 0.3]],
+  wire: [[1.7, -3.1], [1.7, -2.6]],
+  tape: [[1.7, -3.1], [1.7, -2.2]],
+  card: [[-0.6, -4.5], [-1.35, -4.6]],
 };
 /** Where it lies, and how far down one looks. */
-const LOOKS = { tube: [[2.44, 1.94], -0.7], gum: [[2.6, 0.76], -0.9], wire: [[2.36, -2.5], -0.7], tape: [[2.4, -1.98], -0.7], card: [[-2.3, -4.2], -0.9] };
+const LOOKS = { tube: [[2.44, 1.94], -0.7], gum: [[2.6, 0.76], -0.9], wire: [[2.36, -2.5], -0.7], tape: [[2.4, -1.98], -0.7], card: [[-2.31, -4.24], -0.75] };
 const HOSE = 'hurt:hose_top';
 /** As somebody does it who has done it before. */
 const DOES = {
@@ -242,7 +242,7 @@ const DOES = {
 };
 
 async function inTheShop(play, asked, { goes, takes, at }) {
-  const { page, state, step, click, log, reload, press, release } = play;
+  const { page, state, step, click, log, reload } = play;
   // Half an hour in the queue is long: whatever goes wrong is told at the end, and the rest is looked at all the same.
   const wrong = [];
   const expect = (ok, what) => {
@@ -288,13 +288,14 @@ async function inTheShop(play, asked, { goes, takes, at }) {
       await goes(`take_${stuff}`);
       await until(`${stuff} can be reached`, ({ under }) => under === `take_${stuff}`, 0.5);
       await shot(`3-${stuff}-lies-there`);
-      await press('left');
-      await release('left');
-      for (let i = 1; i <= 3; i++) {
-        await step(0.22);
-        await shot(`3-${stuff}-taken-${i}`);
+      await click();
+      expect((await state()).dock === `takes ${stuff}`, `one bends down to it, ${JSON.stringify((await state()).dock)}`);
+      for (const [i, wait] of [0.2, 0.3, 0.2].entries()) {
+        await step(wait);
+        await shot(`3-${stuff}-taken-${i + 1}`);
       }
-      await step(0.8);
+      await until('one stands there again', ({ dock }) => dock === null);
+      await step(0.6);
       await follow([...[...FETCHES[stuff]].reverse(), [0.1, -3.1]]);
       await face(Math.PI, -0.35);
     }

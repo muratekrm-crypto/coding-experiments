@@ -13,6 +13,8 @@ import { LIES } from '../../src/world/scenes/shop/patches.ts';
 const read = async (name: string): Promise<Model> => new Model(await parsePack(new Uint8Array(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url)))));
 /** Metres it may float or sink, and places along each side of it where somebody looks. */
 const [OFF, LOOKS] = [0.004, 7];
+/** Metres from it, for whoever looks for it. */
+const STANDS = 0.9;
 const DOWN = new Vector3(0, -1, 0);
 
 test('each of them rests on what is under it, and stands in nothing', async () => {
@@ -44,6 +46,15 @@ test('each of them rests on what is under it, and stands in nothing', async () =
       if (first !== undefined && first.point.y > highest) [highest, what] = [first.point.y, first.object.name];
     }
     if (Math.abs(highest - y) > OFF) wrong.push(`${stuff} lies at ${y}, and ${what} is at ${highest.toFixed(4)}`);
+    // Whoever walks round it finds it from more than one side.
+    const top = new Vector3(x, y + max.y, z);
+    const seen = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).filter((way) => {
+      const eye = new Vector3(x + STANDS * Math.cos(way), 1.6, z + STANDS * Math.sin(way));
+      caster.set(eye, top.clone().sub(eye).normalize());
+      caster.far = eye.distanceTo(top) - 0.01;
+      return caster.intersectObjects(shop, false).length === 0;
+    }).length;
+    if (seen < 2) wrong.push(`${stuff} is seen from ${seen} of 16 sides`);
   }
   assert.deepEqual(wrong, []);
   assert.deepEqual(Object.keys(LIES).sort(), Object.keys(materials).sort());

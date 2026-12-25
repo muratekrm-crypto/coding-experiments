@@ -12,6 +12,8 @@ import { Model } from '../../../hands/model.ts';
 import { Patching } from '../../../hands/patch/patching.ts';
 import { STUFFS } from '../../../hands/patch/stuffs.ts';
 import type { CarId, MaterialId } from '../../../sim/index.ts';
+import type { Dock } from '../../camera/docks.ts';
+import type { Player } from '../../camera/player.ts';
 import { Patches } from '../../car/patches.ts';
 import type { KeptPatches } from '../../car/patches.ts';
 import type { CarView } from '../../car/view.ts';
@@ -39,52 +41,76 @@ export const LIES: Readonly<Record<MaterialId, Rests>> = {
   // Somebody has their table there and chews.
   gum: [2.6, 0.471, 0.76, -52],
   soap: [2.585, 0.83, -4.6, 88],
-  // Among the boxes under the stairs.
-  card: [-2.3, 0.359, -4.2, 12],
+  // On the boxes under the stairs.
+  card: [-2.31, 0.57, -4.24, 12],
   rope: [-2.35, 0.921, -4.62, -8],
   tights: [1.94, 0.751, -7.02, -17],
 };
 
 /** Seconds: the fingers close, and the arm is out of the picture with it. */
 const [CLOSES, AWAY] = [0.14, 0.34];
-/** Metres from which nobody waits for a hand any more, seconds after which they don't either, and an arm without a step. */
-const [THERE, LATE, ARM] = [0.03, 0.75, 0.72];
+/** Metres from which nobody waits for a hand any more, and seconds after which they don't either. */
+const [THERE, LATE] = [0.03, 1.1];
+/** Metres from one's eyes to what one is about to take, and how little one bends down for it where there is no room. */
+const [BENT, HARDLY] = [0.64, 0.05];
+/** The shoulder comes along a little. */
+const SHOULDER = [0.2, -0.22, 0.26] as const;
+/** Degrees: further out than usual, for what is on a table has a table round it. */
+const ELBOW = -15;
 /** Where it goes to: under one's own chin. */
 const TAKEN = new Vector3(0.12, -0.55, -0.25);
 const UP = new Vector3(0, 1, 0);
 
+/** Whoever reaches for something bends down to it, the way they look at it already. `null` where a head has no room to move. */
+function bends(player: Player, name: string, to: Vector3): Dock | null {
+  const { rig, docks } = player;
+  const way = to.clone().sub(rig.eye);
+  const far = Math.max(HARDLY, way.length() - BENT);
+  way.normalize();
+  for (const by of [far, HARDLY]) {
+    const at = rig.eye.clone().addScaledVector(way, by);
+    const dock: Dock = { id: `takes ${name}`, at: at.toArray(), to: to.toArray(), fov: rig.fov, limits: { yaw: 0, pitch: 0 }, settle: 0 };
+    player.docks = [...docks, dock];
+    if (player.goTo(dock.id)) return dock;
+  }
+  return null;
+}
+
 /** Somebody reaches for it, and takes it along. */
 class Fetching implements Act {
   readonly side = 'right';
-  readonly stand: Act['stand'];
+  readonly stand: Dock;
+  readonly stuff: MaterialId;
   readonly #shop: Shop;
   readonly #mesh: Mesh;
   readonly #high: number;
-  readonly #done: () => void;
   #time = 0;
   #has: { t: number; from: Vector3 } | null = null;
+  /** It is out of the picture. */
+  done = false;
 
-  constructor(shop: Shop, mesh: Mesh, done: () => void) {
-    [this.#shop, this.#mesh, this.#done] = [shop, mesh, done];
-    const { eye } = shop.player.rig;
+  constructor(shop: Shop, stuff: MaterialId, mesh: Mesh, stand: Dock) {
+    [this.#shop, this.stuff, this.#mesh, this.stand] = [shop, stuff, mesh, stand];
     this.#high = mesh.geometry.boundingBox!.max.y;
-    this.stand = { at: eye.toArray(), to: mesh.position.toArray() };
+  }
+
+  /** Between somebody's fingers. Whoever walks off now takes it along. */
+  get has(): boolean {
+    return this.#has !== null;
   }
 
   step(dt: number, arm: Arm): boolean {
+    // Before its first step nobody knows how far that hand has to go.
+    const waits = this.#time === 0 || (arm.left > THERE && this.#time < LATE);
     this.#time += dt;
     const { player: { rig }, foley } = this.#shop;
     const at = this.#mesh.position.clone().addScaledVector(UP, this.#high * 0.7);
-    const way = at.clone().sub(rig.eye);
-    // For what is further away than an arm one leans over and takes a step, and the arm is where that is.
-    const reach = way.clone().setLength(Math.max(0, way.length() - ARM));
     const right = new Vector3(Math.cos(rig.yaw), 0, -Math.sin(rig.yaw));
     const ahead = new Vector3(-Math.sin(rig.yaw), 0, -Math.cos(rig.yaw));
-    const shoulder = [0.2 + reach.dot(right) * 0.8, -0.24 + reach.y * 0.6, 0.19 + reach.dot(ahead)] as const;
     const back = UP.clone().addScaledVector(ahead, -0.35).normalize();
     if (this.#has === null) {
-      arm.puts({ where: 'fetches', at, part: PINCH, back, hold: STRAP, closed: 0.1, shoulder });
-      if (arm.left > THERE && this.#time < LATE) return true;
+      arm.puts({ where: 'fetches', at, part: PINCH, back, hold: STRAP, closed: 0.1, shoulder: SHOULDER, elbow: ELBOW });
+      if (waits) return true;
       this.#has = { t: 0, from: at };
       foley.cloth(0.2, at.toArray());
     }
@@ -94,10 +120,10 @@ class Fetching implements Act {
     const now = this.#has.from.clone().lerp(to, share);
     this.#mesh.position.copy(now).addScaledVector(UP, -this.#high * 0.7);
     this.#mesh.updateMatrix();
-    arm.puts({ where: 'fetches', at: now, part: PINCH, back, hold: STRAP, closed: 1, shoulder: [shoulder[0], shoulder[1] - 0.1 * share, shoulder[2] * (1 - 0.6 * share)] });
-    if (share < 1) return true;
-    this.#done();
-    return false;
+    const [aside, high, forward] = SHOULDER;
+    arm.puts({ where: 'fetches', at: now, part: PINCH, back, hold: STRAP, closed: 1, shoulder: [aside, high - 0.1 * share, forward * (1 - 0.6 * share)], elbow: ELBOW });
+    this.done = share === 1;
+    return !this.done;
   }
 }
 
@@ -128,7 +154,7 @@ export async function patches(shop: Shop): Promise<Part> {
   });
 
   const meshes = new Map<MaterialId, Mesh>();
-  const coming = new Set<MaterialId>();
+  let fetching: Fetching | null = null;
   const home = (stuff: MaterialId): void => {
     const [x, y, z, turn] = LIES[stuff]!;
     const mesh = meshes.get(stuff)!;
@@ -150,17 +176,29 @@ export async function patches(shop: Shop): Promise<Part> {
     things.add({
       name: `take_${stuff}`, box: boxOf(mesh),
       // Without a car there is nobody to do it to.
-      ready: () => mesh.visible && !coming.has(stuff) && shop.hands.on !== null && player.rig.dock === null,
+      ready: () => mesh.visible && fetching === null && shop.hands.on !== null && player.rig.dock === null,
       use: () => {
-        coming.add(stuff);
-        verbs.elsewhere.start(new Fetching(shop, mesh, () => {
-          coming.delete(stuff);
-          patching.lay(stuff);
-          shop.done();
-        }));
+        const dock = bends(player, stuff, mesh.position);
+        if (dock === null) takes(stuff);
+        else verbs.elsewhere.start(fetching = new Fetching(shop, stuff, mesh, dock));
       },
     });
   }
+  const takes = (stuff: MaterialId): void => {
+    patching.lay(stuff);
+    shop.done();
+  };
+  /** It has been taken, or somebody has thought better of it. */
+  const fetches = (): void => {
+    if (fetching === null) return;
+    const { stand, stuff, has, done } = fetching;
+    const goes = player.rig.dock !== stand;
+    if (!goes && !done) return;
+    fetching = null;
+    if (has) takes(stuff);
+    else home(stuff);
+    if (!goes) player.leave();
+  };
 
   const leaves = (id: CarId): void => {
     const known = on.get(id);
@@ -189,6 +227,7 @@ export async function patches(shop: Shop): Promise<Part> {
       const here = new Set(cars.all.map(({ id }) => id));
       for (const id of [...on.keys()]) if (!here.has(id)) leaves(id);
       for (const car of cars.all) comes(car).show(shop.game.state.cars[car.id]!, car.signals, dt);
+      fetches();
       if (shop.hands.on !== at) {
         at = shop.hands.on;
         for (const stuff of at === null ? [] : cloth) patching.lay(stuff);
@@ -200,7 +239,7 @@ export async function patches(shop: Shop): Promise<Part> {
         if (used.has(stuff) && used.get(stuff)! < day) used.delete(stuff);
         const shows = !fetched.has(stuff) && !used.has(stuff);
         // Nobody sees how it gets back: it was on the cloth, and now it isn't any more.
-        if (shows && !mesh.visible && !coming.has(stuff)) home(stuff);
+        if (shows && !mesh.visible) home(stuff);
         mesh.visible = shows;
       }
     },
@@ -215,6 +254,8 @@ export async function patches(shop: Shop): Promise<Part> {
       for (const [id, one] of Object.entries(all)) kept.set(id, one);
       for (const [stuff, day] of Object.entries(gone)) used.set(stuff, day);
       patching.clear();
+      if (fetching !== null) home(fetching.stuff);
+      fetching = null;
       cloth = lay.filter((stuff) => STUFFS[stuff] !== undefined);
       at = null;
     },
