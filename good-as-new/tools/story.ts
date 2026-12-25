@@ -8,7 +8,8 @@
  *     node tools/story.ts curve [seed]               what is new, funny and quiet, minute by minute
  *
  * Besides everything the shop in words understands: wait · look around · look at Hayri Bey · go out ·
- * go back in · pull the chain · take the notebook · ask Sabri · knock.
+ * walk further · run after them · go back in · pull the chain · take the notebook · ask Sabri ·
+ * knock (or shout, in the dark) · take the lid · nod.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { Stage } from './story/stage.ts';

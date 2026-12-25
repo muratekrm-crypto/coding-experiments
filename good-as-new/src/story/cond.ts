@@ -46,15 +46,16 @@ export function holds(cond: Cond, now: Now, path: string | null = null): boolean
   if ('all' in cond) return cond.all.every((one, i) => holds(one, now, path === null ? null : `${path}/${i}`));
   if ('not' in cond) return !holds(cond.not, now, path === null ? null : `${path}/!`);
   if ('on' in cond) return path !== null && now.heard.includes(path);
-  if ('is' in cond) return cond.of === undefined ? so(now.facts[cond.is]) : meets(now.facts[cond.is], cond.of);
+  if ('is' in cond) return cond.of === undefined ? so(now.facts[cond.is]) : meets(now.facts[cond.is], typeof cond.of === 'string' ? whoIs(cond.of, now) : cond.of);
   if ('after' in cond) return now.time >= cond.after;
   if ('still' in cond) return now.time >= cond.still && now.facts.silent >= cond.still && now.facts.idle >= cond.still;
   if ('role' in cond) return meets(now[cond.role], cond.of);
   if ('here' in cond) return now.facts.here.includes(whoIs(cond.here, now) ?? '');
   const { story } = now;
   if ('played' in cond) {
+    if (cond.day === 'before') return story.before.includes(cond.played);
     const at = story.played[cond.played]?.at ?? story.acts[cond.played as keyof Story['acts']];
-    return at !== undefined && story.now - at <= (cond.within ?? Infinity);
+    return at !== undefined && story.now - at <= (cond.within ?? Infinity) && (cond.day !== 'today' || at >= story.dawn);
   }
   return story.lately.some(({ type, at, of }) => type === cond.lately && story.now - at <= cond.within && shaped(cond.where, of, now));
 }
