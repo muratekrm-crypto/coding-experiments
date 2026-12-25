@@ -1762,7 +1762,7 @@ export const fikret: Stock = {
     { if: { story: ['held', 'praise'], own: false }, mood: 'warm', say: ["{whom} is driving again, and quietly, so they know something there at Sabri's.", '{whom} drove past just now. You heard nothing.'] },
     { if: { story: 'free', own: true, to: 'seref' }, mood: 'warm', say: ["They didn't take anything, but you know that, you brought the tea."] },
     { if: { story: 'free', own: true, to: 'riza' }, mood: 'warm', say: ['How do they live, Rıza, if they take nothing?'] },
-    { if: { story: 'free', own: true, to: 'zeki' }, mood: 'warm', say: ["I had my wallet out, like this, and they shook their head, like that."] },
+    { if: { story: 'free', own: true, to: 'zeki' }, mood: 'warm', say: ["I'd counted it out, like this, and they shook their head, like that."] },
     { if: { story: 'free', own: true }, mood: 'warm', say: ["They looked at it, at Sabri's, and didn't take a thing, so go there.", 'I owe somebody something. I hate that.'] },
     { if: { story: 'free', own: false }, mood: 'warm', say: ["'No charge,' they said to {whom}, so either they're honest or they're new. #joke", 'They took nothing from {whom}. Nothing at all.'] },
     { if: { story: 'amends', own: true, to: 'seref' }, mood: 'warm', say: ['That story about me and Sabri\'s, you can stop telling it now.'] },
