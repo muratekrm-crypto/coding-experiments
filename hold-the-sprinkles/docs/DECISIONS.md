@@ -9273,3 +9273,34 @@ Numbered, newest last. One or two sentences of reasoning each.
   - The staging also wrote two figures with a point in Turkish (13.6 cm, $999.9K) where the game writes a
     comma. It goes by the language now.
   - *Rejected:* a higher count, for how many pieces fit differs with the size, the banner and the language.
+- **D560. The trial shift: a build of its own that ends once zone 4 is certified, and hands its save to the
+  full game (S-1, 2026-12-25; OOS-021; follows D558).**
+  - *Why.* The first of the brief's stretch goals: "a demo build flag that ends after zone 3 (about an hour)
+    with a "shift's over" card and carries its save into the full game". `npm run build:demo` was taken: it
+    makes the whole game for a hosted preview page (D201).
+  - *What.* `npm run build:trial` makes `dist-trial/`: the release with the constant `__TRIAL__` on. The
+    test build has it on a page opened with `?trial=1`; nothing turns it on in the release. The rules,
+    prices, saves, slots and keys are the full game's, and nothing in a save says where it came from.
+  - *When it is over.* When zone 4 is certified, bought or on credit (`trialOver` in `src/app/trial.ts`):
+    zones 1 to 3 are what the player had. The reference player is there 57 to 61 minutes into each of its 15
+    runs (59 at the median), the expert at 37 to 39 minutes, the casual player at 94 to 97
+    (`docs/balance/purchases.csv`): the brief's "about an hour".
+  - *How it ends.* The certificate has its ceremony first, 4.5 seconds of play when it was bought and 7.5 on
+    credit, whose line is longer. Only play with no screen open counts, so that the locker or the away
+    receipt is read to its end; a pour, a ride or another short scene is finished too. Then the world stands
+    still, the display steps aside, the shift is saved and the card comes up. It says how long the shift
+    was, what came off and what is left, that the donut is kept (or, in the break card's words, that it
+    could not be saved) and how to go on. Export and Back to the title are all it offers, and no key, click
+    or button brings play back.
+  - *A shift that comes in over*, by Continue or from the full game, opens on the card. No time away is
+    credited to it and its slot is not written, so that the full game finds it as it was left. In the same
+    way nothing is written after the last save, and Export hands out the slot's own save.
+  - *The release* holds none of it: no file, style or page flag, only the five strings in the tables and one
+    empty method.
+  - *Rejected:* ending when zone 3 is finished, for a player may buy zone 4 long before that; ending in the
+    rules, which would make two games of one; a mark in the save; a card that can be closed to look round,
+    for then something would have to keep play from going on behind it; a price, a link or a countdown on
+    the card (pillar 6); a build without the later zones, for the save has to be the full game's.
+  - *Held by* `tests/rules/trial.test.ts`, `tests/content/trialbuild.test.ts` (which makes both builds and
+    compares them), `tests/e2e/trial.spec.ts`, the `trial-*` cells of the screenshot matrix, and a static
+    step of its own in `npm run check` (12 steps now) and `npm run verify` (15).

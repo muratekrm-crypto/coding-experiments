@@ -63,6 +63,8 @@ import { ShiftManager } from './app/shift.ts';
 import { noWebglPage } from './app/nowebgl.ts';
 import { Slots } from './app/slots.ts';
 import { pristineParts, type UiMemory } from './app/save.ts';
+import type { TrialClock } from './app/trial.ts';
+import type { TrialCard, TrialLine } from './ui/trial.ts';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -190,6 +192,11 @@ async function boot(): Promise<void> {
   let shift: ShiftManager | null = null;
   // set once the screens exist; the title's buttons wait (disabled) until then
   let openFromTitle: ((which: 'settings' | 'credits') => void) | null = null;
+  // the trial shift (app/trial.ts): its own build, or `?trial=1` in the dev and test builds; no other holds its code
+  const trialCode = __TRIAL__ || (__TEST_HOOKS__ && params.get('trial') === '1') ? await Promise.all([import('./app/trial.ts'), import('./ui/trial.ts')]) : null;
+  let trial: { clock: TrialClock; card: TrialCard; line: TrialLine; scene: () => boolean } | null = null;
+  /** The trial shift is over: the world stands still, its card is up (or is coming), and nothing brings play back. */
+  const shiftOver = (): boolean => (__TRIAL__ || __TEST_HOOKS__) && trial !== null && trial.clock.over;
   const title = new TitleScreen(ui, {
     continue: () => shift?.continue(),
     newShift: () => shift?.newShift(),
@@ -202,6 +209,7 @@ async function boot(): Promise<void> {
     // the picture has not come back: on the title no shift is open, so there is nothing to save first
     reload: () => location.reload(),
   });
+  const trialLine = trialCode ? new trialCode[1].TrialLine(title.root) : null;
   if (!skipTitle) {
     title.render({ cards: [], continueSlot: null, storage: 'ok', preparing: true });
     title.show();
@@ -276,7 +284,7 @@ async function boot(): Promise<void> {
   let coldDue = false;
   const coldHeld = (): boolean => coldDue || game.coldOpen.active;
   const syncRunning = (): void => {
-    game.running = mode === 'play' && !onBreak && !halted && !coldHeld() && !(settings.s.pauseOnBlur && blurred);
+    game.running = mode === 'play' && !onBreak && !halted && !shiftOver() && !coldHeld() && !(settings.s.pauseOnBlur && blurred);
   };
   game.running = false;
   game.quiet = true;
@@ -403,6 +411,37 @@ async function boot(): Promise<void> {
   };
   const creditsScreen = new CreditsScreen(ui, { close: () => screens.close() });
   const awayReceipt = new AwayReceipt(ui, { close: () => screens.close() });
+  if (trialCode) {
+    const [rules, page] = trialCode;
+    const card = new page.TrialCard(ui, {
+      sim: () => game.sim,
+      export: () => shift?.exportCurrent() ?? Promise.resolve(''),
+      leave: () => void shift?.leave(),
+    });
+    trial = { clock: new rules.TrialClock(), card, line: trialLine!, scene: () => rules.sceneOn(game) };
+  }
+  /**
+   * The trial shift is over: the world stands still from here on, the display steps aside as under the title, the shift
+   * is saved, and then its card comes up. `asItIs`: it came in over already, and nothing of it is written.
+   */
+  const endTrial = async (asItIs: boolean): Promise<void> => {
+    if (!trial) return;
+    onBreak = false;
+    syncRunning();
+    it.cancel();
+    controls.release();
+    input.setContext('menu');
+    input.releaseLock();
+    hud.setOverlay('none');
+    hud.root.classList.add('title-open');
+    trial.card.forget();
+    await shift!.finishTrial(asItIs);
+    if (shiftOver()) showTrialCard();
+  };
+  // (over the title: that is where its one way out goes)
+  const showTrialCard = (): void => {
+    if (trial) screens.open(trial.card, 'title');
+  };
   /** When the shift was left (the page hidden), to credit the crew's time on return. */
   const awayWatch = new AwayWatch();
   // Settings and Credits open over the title or the break card and go back there; the
@@ -418,14 +457,15 @@ async function boot(): Promise<void> {
   // Asked from the shift's receipt (a Second Helping), it is a break first.
   const asking = new AskScreen(ui, hud.overlay, {
     open: (q) => {
-      if (!onBreak) {
+      if (!onBreak && !shiftOver()) {
         screens.close(true);
         takeBreak();
       }
       screens.open(q, 'pause');
     },
     close: (q) => {
-      if (screens.current === q) screens.close();
+      if (shiftOver()) showTrialCard();
+      else if (screens.current === q) screens.close();
     },
   });
   // While the shift is not being saved, closing or reloading the page would lose it: the browser asks first, in its own
@@ -435,6 +475,7 @@ async function boot(): Promise<void> {
   };
   const showSaving = (state: SavingState): void => {
     hud.setSaving(state);
+    trial?.card.setSaving(state);
     if (state === 'ok') window.removeEventListener('beforeunload', holdPage);
     else window.addEventListener('beforeunload', holdPage);
   };
@@ -456,6 +497,7 @@ async function boot(): Promise<void> {
       tickets.event(ev);
       perks.event(ev);
       shift?.log.event(ev, s);
+      trial?.clock.event(ev);
       // a sprinkle plucked, or a brush stroke: how to look and pluck is known, so its hint goes, for good; the one on
       // dragging (the pointer was refused) keeps its time on the line, and does not come back from under another
       if (lookHint && (ev.t === 'pluck' || ev.t === 'stroke')) {
@@ -591,7 +633,9 @@ async function boot(): Promise<void> {
     handbook.frame(dt);
     settingsScreen.frame();
     endingScreen.frame(dt);
-    if (mode === 'play' && !coldHeld()) {
+    // the trial shift: over a few seconds after zone 4's certificate; a screen the player has open goes first
+    if (trial && game.running && !screens.current && trial.clock.update(dt, game.sim, trial.scene)) void endTrial(false);
+    if (mode === 'play' && !coldHeld() && !shiftOver()) {
       // the receipt, a few seconds after the bell (app/ending.ts); a screen the player has open goes first
       if (game.ending.receiptDue && !screens.current && game.ending.takeReceipt()) {
         it.cancel();
@@ -631,7 +675,7 @@ async function boot(): Promise<void> {
     if (backUntil === Infinity) backUntil = performance.now() + PICTURE_BACK * 1000;
     showPicture();
     // last, when all the frame's own work is behind it
-    quality.end(mode === 'title' ? 'title' : onBreak ? 'break' : 'work', mode === 'play' && (game.staged || coldDue), performance.now() - game.frameBegan);
+    quality.end(mode === 'title' ? 'title' : onBreak || shiftOver() ? 'break' : 'work', mode === 'play' && (game.staged || coldDue), performance.now() - game.frameBegan);
     title.setQuality(quality.view().measuring ? 'measuring' : settings.s.preset === 'auto' ? qualityOnTitle : null);
     // measured on a break: said once the player is back at work
     if (qualityNews && mode === 'play' && !onBreak && !screens.current && !coldHeld()) {
@@ -757,7 +801,9 @@ async function boot(): Promise<void> {
       game.setSim(next, extras ? extras.yaw : Game.SPAWN_YAW, extras ? extras.pitch : Game.SPAWN_PITCH);
       // the time since the save it came from was time away: the crew worked on
       awayWatch.cancel();
-      const gone = savedAt !== null ? absenceTicks(savedAt, Date.now()) : 0;
+      // a shift past the trial's zones opens on its card, as it is: no time away either
+      const over = trial?.clock.begin(next) ?? false;
+      const gone = savedAt !== null && !over ? absenceTicks(savedAt, Date.now()) : 0;
       if (gone > 0) controls.queue({ t: 'away', ticks: gone });
       it.cancel();
       catalog.seenLocker = false;
@@ -788,7 +834,10 @@ async function boot(): Promise<void> {
       if (!skipTitle) started = true;
       game.coldOpen.stop();
       coldDue = false;
-      if (testCard) {
+      if (over) {
+        hintsDue = null;
+        void endTrial(true);
+      } else if (testCard) {
         // test builds: the clock-in card, as before there was a title (with `&coldopen` its click plays the cold open)
         hud.setOverlay('start');
         coldDue = isNew && coldWanted;
@@ -813,6 +862,7 @@ async function boot(): Promise<void> {
       game.coldOpen.stop();
       coldDue = false;
       hintsDue = null;
+      trial?.clock.reset();
       mode = 'title';
       onBreak = false;
       halted = false;
@@ -1004,7 +1054,7 @@ async function boot(): Promise<void> {
   };
   input.onLock((locked, byEscape) => {
     // on the title the pointer is not used; a screen gives it back on purpose
-    if (mode !== 'play' || screens.current) return;
+    if (mode !== 'play' || screens.current || shiftOver()) return;
     // the cold open holds the view and hands control over when it ends; lost to Escape (the pause key), it is skipped
     if (coldHeld()) {
       if (!locked && byEscape) skipCold(true);
@@ -1053,7 +1103,7 @@ async function boot(): Promise<void> {
     code === 'key:Enter' || code === 'key:NumpadEnter'
       ? enterChooses() && !screenKeys.some((a) => input.getBindings()[a].includes(code))
       : (code === 'key:Tab' || code === 'key:Space') &&
-        (mode === 'title' || screens.current === settingsScreen || screens.current === creditsScreen || screens.current === asking || (!screens.current && hud.overlayShown === 'resume'));
+        (mode === 'title' || shiftOver() || screens.current === settingsScreen || screens.current === creditsScreen || screens.current === asking || (!screens.current && hud.overlayShown === 'resume'));
   // The break card: Escape (or the gamepad's Start) shows it and stops the world; a click
   // gets back to work.
   function takeBreak(): void {
@@ -1120,6 +1170,11 @@ async function boot(): Promise<void> {
    */
   let pauseArmed = false;
   const pausePressed = (): void => {
+    // the trial shift is over: the pause key answers a question over its card, and does nothing else
+    if (shiftOver()) {
+      screens.action('pause');
+      return;
+    }
     const armed = pauseArmed;
     pauseArmed = false;
     if (armed && menuOpen()) closeEveryMenu();
@@ -1200,7 +1255,7 @@ async function boot(): Promise<void> {
       settings.set('perfOverlay', !settings.s.perfOverlay);
       return;
     }
-    if (screens.action(a)) return;
+    if (screens.action(a) || shiftOver()) return;
     if (mode === 'title') {
       // the stick also arrives as navigation; the keyboard's movement keys move the focus
       if (a.startsWith('move') && input.device !== 'kbm') return;
@@ -1261,6 +1316,8 @@ async function boot(): Promise<void> {
     awayReceipt.relabel();
     endingScreen.relabel();
     title.relabel();
+    trial?.card.relabel();
+    trial?.line.relabel();
     pictureNote.relabel();
     renderer.redrawSigns();
   });
@@ -1282,7 +1339,7 @@ async function boot(): Promise<void> {
         // the player's own tools stop now, whatever was toggled or locked; the crew work on (not before
         // control has begun: the world has not started)
         controls.release();
-        if (!coldHeld()) awayWatch.leave();
+        if (!coldHeld() && !shiftOver()) awayWatch.leave();
       }
       void game.save();
     } else {
@@ -1334,6 +1391,8 @@ async function boot(): Promise<void> {
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: isSoftware(deviceName(renderer)), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();
+        // (the trial shift's card comes up by itself, when the shift is over)
+        if (name === 'trial') throw new Error("the trial shift's card is not opened by hand");
         if (name === 'settings' || name === 'credits') openOver(named[name], mode === 'title' ? 'title' : 'pause');
         else if (name === 'handbook' && onBreak && !screens.current) openOver(handbook, 'pause');
         else screens.open(named[name]);
@@ -1341,6 +1400,7 @@ async function boot(): Promise<void> {
       close: () => screens.close(),
       current: () => {
         for (const [k, v] of Object.entries(named)) if (screens.current === v) return k;
+        if (trial && screens.current === trial.card) return 'trial';
         return null;
       },
       mapPeek: () => map.peek(),

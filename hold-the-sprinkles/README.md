@@ -45,7 +45,8 @@ npm run verify    # every verification layer; the gate for a milestone and for d
 Other commands: `npm run test:rules`, `npm run test:content`, `npm run balance` (the balance simulator; `-- --quick`
 for one seed), `npm run demo:saves` (shift files at 30 min, 2 h, Last Call and the last sprinkle, for a slot's
 Import), `npm run build:demo` (the hosted preview page's build: three.js and the fonts from a CDN, not the
-release), and `node tools/ledger.ts` (the requirements ledger).
+release), `npm run build:trial` (the trial shift, `dist-trial/`: the release, over after zone 3; its saves go on in
+the full game), and `node tools/ledger.ts` (the requirements ledger).
 
 ## Controls
 
@@ -103,11 +104,12 @@ itself while frames run long. Both can be set by hand.
 - `src/audio/`: the synthesised sound effects and the band, played through Web Audio.
 - `src/platform/`: input (keyboard, mouse and gamepad into one state), rebinding, settings, storage, files, the
   one-tab lock, time away on the wall clock, best times.
-- `src/app/`: the game loop and the shift: saves and slots, the run log, the cold open, the ending, interaction.
+- `src/app/`: the game loop and the shift: saves and slots, the run log, the cold open, the ending, interaction,
+  the trial shift's end (`trial.ts`).
 - `src/i18n/`: the string lookup and number formats of both languages. `src/testhooks/`: `window.__hts`, in dev and
   test builds only. `src/main.ts` starts it all.
 - `public/`: copied into every build: the icons and `licences.txt`, the copyright notices and licences of the
-  others' work in the game. `index.html` is the page. The configuration: `vite.config.ts` (the three builds),
+  others' work in the game. `index.html` is the page. The configuration: `vite.config.ts` (the four builds),
   `vitest.config.ts`, `playwright.config.ts`, `tsconfig.json`, `tsconfig.sim.json`, `.oxlintrc.json`.
 - `tools/`: `balance/` (the balance simulator and its model players), `check.ts`, `verify.ts` and `pipeline.ts`
   (the two gates), `budgets.ts` (the brief's budgets, and the table verify ends with), `ledger.ts`,

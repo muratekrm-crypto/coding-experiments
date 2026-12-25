@@ -26,6 +26,8 @@ export interface Screen {
    * keeper (frame) leaves it alone. Otherwise, while the pad is in use, a focus whose control went away is put back.
    */
   readonly ownFocus?: boolean;
+  /** Nothing the player presses closes it (the trial shift's card, ui/trial.ts): its own buttons say what comes next. */
+  readonly stays?: boolean;
 }
 
 /** What a screen was opened over, and what closing it returns to. */
@@ -49,7 +51,7 @@ export class Screens {
     input.onUiNav((n) => {
       this.navToScreen = this.current !== null;
       if (!this.current) return;
-      if (n === 'back') this.close();
+      if (n === 'back' && !this.current.stays) this.close();
       else this.current.nav(n);
     });
   }

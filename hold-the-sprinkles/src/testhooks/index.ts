@@ -426,7 +426,7 @@ function forceCost(quality: AutoQuality, gm: Game, own: Meter, cost: ForcedCost 
   quality.meter = { interval: () => cost.frame ?? refresh * Math.ceil((cost.script + picture()) / refresh), script: () => cost.script, picture };
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'plaques' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'plaques' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending' | 'trial';
 
 export interface CardView {
   slot: number;

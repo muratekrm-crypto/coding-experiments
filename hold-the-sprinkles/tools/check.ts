@@ -11,6 +11,7 @@ const steps: Step[] = [
   { layer: '1 static', name: 'lint', cmd: 'npm run -s lint' },
   { layer: '1 static', name: 'build (production)', cmd: 'npm run -s build' },
   { layer: '1 static', name: 'build (test)', cmd: 'npm run -s build:test' },
+  { layer: '1 static', name: 'build (the trial shift)', cmd: 'npm run -s build:trial' },
   { layer: '2 rules', name: 'rule tests (30 find seeds)', cmd: 'npx vitest run tests/rules', env: { HTS_FIND_SEEDS: '30' } },
   { layer: '3 content', name: 'content tests', cmd: 'npx vitest run tests/content' },
   { layer: '4 balance', name: 'model players, policies and band limits match the brief', cmd: 'npx vitest run tests/tools' },

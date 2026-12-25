@@ -2,6 +2,7 @@ node_modules
 dist/
 dist-test/
 dist-demo/
+dist-trial/
 demo-saves/
 test-results/
 playwright-report/

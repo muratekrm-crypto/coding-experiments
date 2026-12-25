@@ -17,6 +17,11 @@ apart and the twelve that give way to nothing all up (the HUD cells), and the fo
 `tests/content/matrixcells.test.ts` holds the list against the code: a screen, interface class, overlay, settings tab or
 fixture added later and not in the list fails.
 
+Added since: the trial shift's three cells (`trial-title`, `trial-over`, `trial-over-unsaved`; job S-1, D560), with the
+keyboard and with the pad, so 59 pictures per size and language, 1,062 in all. The 108 new ones were taken on 2026-12-25
+and passed every check. `docs/screenshots/s1/` shows the same screens; the sheets here take them in when the matrix is next
+made as a whole.
+
 What is kept here (24 MB, 113 files): the whole matrix as 18 contact sheets, one per size and language; every cell
 full size at 1280 x 800 in English and Turkish with the keyboard and mouse and in English with the pad; the
 heads-up display at its fullest at the five other sizes. The rest (the pseudo-locale and the other sizes full size,

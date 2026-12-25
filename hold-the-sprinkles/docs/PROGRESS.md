@@ -1054,9 +1054,13 @@ the work does not wait for the answer.
   screenshot matrix is this run's, and `docs/FINAL_REPORT.md` is the message as it went out.
 - After the exit, 2026-12-25 (main session): the looks at the display ask for each piece by name (D559;
   three test files, no code of the game), and the display's kept pictures and the 18 contact sheets are
-  taken anew with a purchase's line and the fork's gauge up. S-1 (the trial shift) and S-2 (the desktop
-  wrapper) run side by side from the exit's commit; then S-3 (the photo mode), then S-4 (the second order)
-  alone, with a demo after it.
+  taken anew with a purchase's line and the fork's gauge up.
+- S-1, the trial shift, is merged (2026-12-25; D560): `npm run build:trial` makes `dist-trial/`, which ends
+  once zone 4 is certified, with a card, and hands its save to the full game. The gates have one static step
+  more: `npm run check` 12, `npm run verify` 15. S-2 (the desktop wrapper) and S-3 (the photo mode, from
+  this state) run side by side; then S-4 (the second order) alone, with a demo after it, and a full verify
+  with all four in. The kept screenshot matrix is renewed with that verify; until then it lacks the trial
+  shift's cells, which are in `docs/screenshots/s1/`.
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar),

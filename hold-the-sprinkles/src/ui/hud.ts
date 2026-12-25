@@ -678,6 +678,11 @@ export class Hud {
     else this.overlayBtn.textContent = t(mode === 'start' ? 'hud.clickToStart' : 'hud.clickToResume');
   }
 
+  /** A banner is up under the counter: a milestone's, or Last Call's. */
+  get bannerUp(): boolean {
+    return this.bannerTimer > 0;
+  }
+
   get overlayShown(): OverlayMode {
     return this.overlayMode;
   }

@@ -2,13 +2,15 @@ import { readFileSync } from 'node:fs';
 import { createLogger, defineConfig, type Logger, type Plugin } from 'vite';
 import { fromDiskScript, noScriptHtml } from './src/app/fromdisk.ts';
 
-// Three builds from one source tree:
+// Four builds from one source tree:
 //   vite build               -> dist/       production, no test hooks
 //   vite build --mode test   -> dist-test/  same game plus window.__hts (see src/testhooks)
 //   vite build --mode demo   -> dist-demo/  the production game for a hosted preview page: three.js and the
 //                                           fonts load from the jsDelivr CDN at the exact versions pinned in
 //                                           package.json, so the upload holds only the game's own code
 //                                           (docs/DECISIONS.md, D201). The game itself makes no network requests.
+//   vite build --mode trial  -> dist-trial/ the trial shift: the production game, over after zone 3 with a card that says so
+//                                           (src/app/trial.ts). Its saves are the full game's.
 // Relative base so the build runs from any static host or from a desktop wrapper.
 
 const PKG = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { dependencies: Record<string, string> };
@@ -88,16 +90,17 @@ function noWarnings(): { logger: Logger; plugin: Plugin } {
 
 export default defineConfig(({ mode }) => {
   const quiet = noWarnings();
-  const hooks = mode !== 'production' && mode !== 'demo';
+  const hooks = mode !== 'production' && mode !== 'demo' && mode !== 'trial';
   return {
     base: './',
     define: {
       __TEST_HOOKS__: JSON.stringify(hooks),
+      __TRIAL__: JSON.stringify(mode === 'trial'),
     },
     customLogger: quiet.logger,
     plugins: mode === 'demo' ? [demo(), saidByThePage(), quiet.plugin] : [saidByThePage(), quiet.plugin],
     build: {
-      outDir: mode === 'test' ? 'dist-test' : mode === 'demo' ? 'dist-demo' : 'dist',
+      outDir: mode === 'test' ? 'dist-test' : mode === 'demo' ? 'dist-demo' : mode === 'trial' ? 'dist-trial' : 'dist',
       target: 'es2022',
       sourcemap: mode === 'test',
       // Vite's notice counts minified bytes before gzip. The brief's budget is 1.5 MB after it, about 4.8 MB before it

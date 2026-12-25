@@ -162,6 +162,10 @@ const CLICKS: Record<string, readonly [listens: string, proof: Proof][]> = {
     ['b.', ['saves.spec.ts', 'the first visit starts in Turkish', '.title-lang-btn[data-locale=']],
     ['b.', [...TITLE_OUT, '[data-key="1:clear"]']],
   ],
+  'trial.ts': [
+    ['this.exportBtn', ['trial.spec.ts', 'a shift from the full game already past zone 3', "page.click('.trial-export')"]],
+    ['this.backBtn', ['trial.spec.ts', 'a shift from the full game already past zone 3', "page.click('.trial-back')"]],
+  ],
 };
 
 const read = (path: string): string => readFileSync(new URL(path, import.meta.url), 'utf8');

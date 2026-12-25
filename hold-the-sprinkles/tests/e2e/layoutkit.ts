@@ -474,6 +474,12 @@ export const BODY_TEXT = [
   '.overlay-sub',
   // the title's word on the picture, and the page without WebGL 2 (job M7-1)
   '.title-picture',
+  // the trial shift: its line on the title, and its card
+  '.title-trial',
+  '.trial-sub',
+  '.trial-kept',
+  '.trial-on',
+  '.trial-said',
 ];
 /** Words that make any text body text. */
 export const BODY_WORDS = 8;

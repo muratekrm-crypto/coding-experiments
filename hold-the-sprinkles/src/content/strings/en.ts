@@ -970,6 +970,12 @@ export const EN = {
   'why.older': 'it was saved by an earlier version of the game, and part of it no longer exists in this one',
   'dlg.importOlder': 'That save comes from an earlier version of the game, and part of it no longer exists in this one, so it was not imported.',
 
+  'trial.line': 'This is a trial shift. It ends after zone {n}.',
+  'trial.over': "Shift's over",
+  'trial.kept': 'The donut is kept as you left it.',
+  'trial.goOn': 'To go on, export the shift here and import it on a time card in the full game.',
+  'trial.back': 'Back to the title',
+
   'pause.title': 'On break',
   'pause.sub': 'The sprinkles will wait.',
   'pause.settings': 'Settings',

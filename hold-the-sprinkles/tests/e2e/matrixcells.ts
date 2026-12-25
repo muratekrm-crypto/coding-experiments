@@ -5,8 +5,8 @@
 // tests/content/matrixcells.test.ts holds the list against the code, so that a screen, a card, an overlay, a
 // settings tab or a fixture added later and not taken here fails a test.
 
-/** How a cell is staged: the title and what opens from it; a shift two hours in at the Pass; the display at its fullest; a fixture. */
-export type CellGroup = 'title' | 'play' | 'hud' | 'fixture' | 'ending';
+/** How a cell is staged: the title and what opens from it; a shift two hours in at the Pass; the display at its fullest; a fixture; the ending; the trial shift (`&trial=1`). */
+export type CellGroup = 'title' | 'play' | 'hud' | 'fixture' | 'ending' | 'trial';
 
 export interface Cell {
   /** Its name in the pictures' file names and in the report. */
@@ -88,6 +88,18 @@ export const CELLS: readonly Cell[] = [
   // --- the ending: the last sprinkle plucked, the bell rung, the receipt printed ---
   { name: 'ending', group: 'ending', what: "The ending's receipt as it prints after the bell", covers: ['class:EndingScreen', 'screen:ending'], pad: false, root: '.screen.ending' },
   { name: 'ending-credits', group: 'ending', what: "The ending's receipt rolled to its foot: the credits", covers: [], pad: false, root: '.screen.ending' },
+
+  // --- the trial shift (src/app/trial.ts; its own build, or a test page opened with `&trial=1`) ---
+  { name: 'trial-title', group: 'trial', what: "The title of the trial build, with the line on its sign that says what it is (slot 1 holds a shift)", covers: ['class:TrialLine'], pad: true, root: '.title-screen' },
+  { name: 'trial-over', group: 'trial', what: "The card at the trial shift's end, the world standing still behind it", covers: ['class:TrialCard', 'screen:trial'], pad: true, root: '.screen.trial' },
+  {
+    name: 'trial-over-unsaved',
+    group: 'trial',
+    what: 'The same while the shift cannot be saved (the disk is full), once it has been exported (its longest form)',
+    covers: [],
+    pad: true,
+    root: '.screen.trial',
+  },
 ];
 
 /**

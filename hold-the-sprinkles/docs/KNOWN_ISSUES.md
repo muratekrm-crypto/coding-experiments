@@ -23,12 +23,12 @@ The five that matter most:
   pouch's swell and bounce, the counter over each inlet, the wave of colour at a certificate, a finished zone's
   wipe and confetti, and the light that shifts at a milestone. All seven are built and checked now; when they came
   cannot be mended, so the row is marked cut (MS-003, D429, D455).
-- **None of the four stretch goals is built yet.** The brief puts them "only after every check in
-  "Verification" passes", which was so for the first time with the final verify (2026-12-25); they are cut
-  from this state of the game and come next (D558): a demo build that ends after zone 3 and hands its save
-  to the full game, a smoke test of a desktop wrapper, a photo mode, and a second order ("one everything
-  bagel, hold everything"). `npm run build:demo` is something else, the whole game for a hosted preview page
-  (OOS-020 to OOS-024, CTX-031).
+- **Three of the four stretch goals are not built yet.** The brief puts them "only after every check in
+  "Verification" passes", which was so for the first time with the final verify (2026-12-25), so they come
+  after it (D558). Built: the trial shift, which is the release, over after zone 3 with a card, its save the
+  full game's (`npm run build:trial`; D560). Still to come: a smoke test of a desktop wrapper, a photo mode,
+  and a second order ("one everything bagel, hold everything"). `npm run build:demo` is something else, the
+  whole game for a hosted preview page (OOS-020 to OOS-024, CTX-031).
 
 Nothing on the brief's Core and Supporting lists is cut (CTX-025 to CTX-030).
 

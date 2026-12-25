@@ -110,6 +110,11 @@ export class ShiftManager {
   private toldAt = 0;
   private busy = false;
   private leaving = false;
+  /**
+   * The trial shift (app/trial.ts): 'last', the shift is over and its next save is the last; 'kept', its slot holds all of
+   * it, and nothing more is written there, so that the time it was left stays as it is.
+   */
+  private end: 'no' | 'last' | 'kept' = 'no';
   /** Whose donut stands behind the title: the slot and the order of its save, or '' for a new shift's. */
   private pictured = '';
   /** Done once the title's picture is the one it should be. */
@@ -421,6 +426,7 @@ export class ShiftManager {
     this.writer = writer;
     this.pictured = '';
     this.lastTrouble = null;
+    this.end = 'no';
     const sim = restored ? restored.sim : (start ?? this.p.newSim(this.p.worldFor(this.p.newSeed())));
     this.log = restored ? RunLog.parse(restored.log, sim.s.tick) : new RunLog();
     this.log.session(sim, new Date());
@@ -433,6 +439,9 @@ export class ShiftManager {
   async save(): Promise<boolean> {
     const w = this.writer;
     if (!w) return false;
+    // (read before the save is made: one already on its way when the shift ended does not hold its end)
+    const last = this.end === 'last';
+    if ((__TRIAL__ || __TEST_HOOKS__) && this.end === 'kept') return true;
     const ok = await w.save(() => ({ sim: this.p.sim(), extras: this.p.extras(), log: this.log.toJSON() }));
     if (w.stored) {
       const now = ok ? null : (w.trouble ?? 'failed');
@@ -443,7 +452,18 @@ export class ShiftManager {
         this.p.trouble(now);
       }
     }
+    if ((__TRIAL__ || __TEST_HOOKS__) && ok && last) this.end = 'kept';
     return ok;
+  }
+
+  /**
+   * The trial shift is over (app/trial.ts): it is saved one last time, and once more on the way out should that fail.
+   * `asItIs`: it was over when it was opened, so its slot holds all of it already, and nothing is written.
+   */
+  async finishTrial(asItIs: boolean): Promise<void> {
+    if (!__TRIAL__ && !__TEST_HOOKS__) return;
+    this.end = asItIs ? 'kept' : 'last';
+    if (!asItIs) await this.save();
   }
 
   /**
@@ -508,6 +528,15 @@ export class ShiftManager {
   async exportCurrent(): Promise<string> {
     const w = this.writer;
     if (!w || this.slot === null) return '';
+    if ((__TRIAL__ || __TEST_HOOKS__) && this.end === 'kept') {
+      // the file is the slot's own save, as from its time card
+      const kept = await this.p.slots.exportFile(this.slot);
+      if (kept) {
+        const name = shiftFileName(this.slot, kept.tick, 'shift', 'json');
+        downloadText(name, kept.text, 'application/json');
+        return name;
+      }
+    }
     const rec = await w.snapshot(() => ({ sim: this.p.sim(), extras: this.p.extras(), log: this.log.toJSON() }));
     const file = shiftFileName(this.slot, rec.tick, 'shift', 'json');
     downloadText(file, toFile(rec), 'application/json');

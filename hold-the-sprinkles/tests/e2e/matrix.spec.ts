@@ -150,8 +150,8 @@ const perSize = (g: Cell['group']): number => inGroup(g).reduce((n, c) => n + de
 // --- the title and what opens from it ---------------------------------------------------------------------------
 
 /** The title with a shift in slot 1: thirty minutes into the reference shift, saved, and the shift left from the break card. */
-async function titleWithShift(page: Page): Promise<void> {
-  await page.goto('./?test=1&fresh&preset=test');
+async function titleWithShift(page: Page, trial = false): Promise<void> {
+  await page.goto(`./?test=1&fresh&preset=test${trial ? '&trial=1' : ''}`);
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.evaluate(async () => {
     const h = window.__hts!;
@@ -355,6 +355,41 @@ async function awayCells(m: Matrix): Promise<void> {
   }
 }
 
+// --- the trial shift's end (src/app/trial.ts) -------------------------------------------------------------------------
+
+/** From a trial page's title into the shift half an hour in, and on until zone 4's certificate has had its ceremony and the card is up. */
+async function trialOver(page: Page): Promise<void> {
+  await click(page, '.title-btn.continue');
+  await page.waitForFunction(() => window.__hts!.mode() === 'play');
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    h.overlay('none');
+    h.teleport(0, 0.6 / 57);
+    h.look(0, -1.2);
+    h.grant(1e9);
+    for (let l = 2; l <= 3; l++) if (!h.command({ t: 'buy', item: 'paper.cert' })) throw new Error('the certificate was refused');
+    h.advance(12, 10, { noDraw: true });
+  });
+  await page.waitForFunction(() => window.__hts!.openScreen() === 'trial');
+  await frames(page, 0.25);
+}
+
+/** The card in each language and with each device, at the window as it is. */
+async function trialCells(m: Matrix, name: 'trial-over' | 'trial-over-unsaved'): Promise<void> {
+  const page = m.page;
+  for (const device of ['kbm', 'pad'] as const) {
+    if (device === 'pad') await padNow(page);
+    else await kbmNow(page);
+    for (const lang of MATRIX_LANGS) {
+      await setLang(page, lang);
+      await frames(page, 0.25);
+      // (the signs behind the card follow the language)
+      await draw(page);
+      await m.take(name, lang, device);
+    }
+  }
+}
+
 /**
  * Before the display is put up at its fullest again (at the next size): what fullHud put up the last time has had its
  * time (eight seconds of the game's frames, none drawn: the cards, the banner, the stat, the slip and the pop go as
@@ -488,4 +523,33 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
     }
     m.done(perSize('ending') * MATRIX.length);
   });
+
+  for (const [w, h] of MATRIX) {
+    test(`the trial shift's title and its card at ${w} x ${h}`, async ({ page }) => {
+      test.setTimeout(w * h > 2_500_000 ? 1_500_000 : 900_000);
+      await page.addInitScript(plugInPad);
+      await page.setViewportSize({ width: w, height: h });
+      await titleWithShift(page, true);
+      const m = new Matrix(page, `trial ${w}x${h}`);
+      for (const device of ['kbm', 'pad'] as const) {
+        if (device === 'pad') await padNow(page);
+        for (const lang of MATRIX_LANGS) {
+          await setLang(page, lang);
+          await titleFrames(page);
+          await draw(page);
+          await m.take('trial-title', lang, device);
+        }
+      }
+      await trialOver(page);
+      await trialCells(m, 'trial-over');
+      // the same with the disk full, and the shift exported from the card
+      await titleWithShift(page, true);
+      await fullDisk(page, true);
+      await trialOver(page);
+      await Promise.all([page.waitForEvent('download'), click(page, '.trial-export')]);
+      await page.waitForSelector('.trial-said:not(.hidden)');
+      await trialCells(m, 'trial-over-unsaved');
+      m.done(perSize('trial'));
+    });
+  }
 });

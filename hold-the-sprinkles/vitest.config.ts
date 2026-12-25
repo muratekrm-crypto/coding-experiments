@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  define: { __TEST_HOOKS__: 'true' },
+  define: { __TEST_HOOKS__: 'true', __TRIAL__: 'false' },
   test: {
     environment: 'node',
     include: ['tests/rules/**/*.test.ts', 'tests/content/**/*.test.ts', 'tests/sound/**/*.test.ts', 'tests/tools/**/*.test.ts', 'tests/budgets/**/*.test.ts', 'tests/game/**/*.test.ts'],

@@ -302,6 +302,11 @@ export class Game {
     return this.coldOpen.active || (this.sim.s.lastOne >= 0 && this.sim.s.endTick < 0) || this.ending.staging;
   }
 
+  /** The world runs slowed for a moment: a find is rising. */
+  get slowed(): boolean {
+    return this.slowFor > 0;
+  }
+
   /** The player drives the Glazier, seen from behind it (settings). */
   private thirdPerson(): boolean {
     return this.sim.s.p.tool === TOOL_RIDE && this.parts.settings.s.rideCamera === 'third';

@@ -976,6 +976,12 @@ export const TR: Record<StrKey, string> = {
   'why.older': 'oyunun daha eski bir sürümüyle kaydedilmiş ve bir kısmı bu sürümde artık yok',
   'dlg.importOlder': 'Bu kayıt oyunun daha eski bir sürümünden ve bir kısmı bu sürümde artık yok, bu yüzden içe aktarılmadı.',
 
+  'trial.line': 'Deneme vardiyası: {n}. bölgeden sonra biter.',
+  'trial.over': 'Mesai bitti',
+  'trial.kept': 'Donut bıraktığınız gibi duruyor.',
+  'trial.goOn': 'Devam etmek için vardiyayı buradan dışa aktarın, tam sürümde bir mesai kartına içe aktarın.',
+  'trial.back': 'Ana ekrana dön',
+
   'pause.title': 'Moladasınız',
   'pause.sub': 'Şekerler bekler.',
   'pause.settings': 'Ayarlar',
