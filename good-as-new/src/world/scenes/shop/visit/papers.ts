@@ -1,7 +1,7 @@
 /** What a visit lays before you, and what stands on it. It is `Ui`, or whatever a test puts in its place. */
-import { BILL, SAYING } from '../../../../content/ui.ts';
+import { BILL, SAYING, dated } from '../../../../content/ui.ts';
 import { ASK, CLAIM, SAY } from '../../../../content/words/you.ts';
-import { notFound } from '../../../../sim/index.ts';
+import { dateOf, notFound } from '../../../../sim/index.ts';
 import type { Action, Game, SlotId, Visit } from '../../../../sim/index.ts';
 import type { Ask } from '../../../../sim/people/types.ts';
 import type { Ui } from '../../../../ui/index.ts';
@@ -32,7 +32,7 @@ export const priceOf = (game: Game, visit: Visit, slot: SlotId): Cost | null => 
 export function headOf({ content, state }: Game, { id, who, car, opened }: Visit): JobHead {
   const { plate, colour, model } = content.town!.cars[car] ?? state.cars[car]!;
   return {
-    number: FIRST + id, day: opened.day, owner: content.people![who]?.name ?? who, plate: plate ?? '',
+    number: FIRST + id, date: dated(dateOf(content.plan!, opened.day)), owner: content.people![who]?.name ?? who, plate: plate ?? '',
     car: [content.cars[model]!.name, colour].filter(Boolean).join(', '),
   };
 }

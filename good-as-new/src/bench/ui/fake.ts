@@ -2,14 +2,14 @@
 import type { Entry, Slot } from '../../app/save.ts';
 import type { SavesLike } from '../../ui/saving.ts';
 import { prices } from '../../content/prices.ts';
-import { BILL } from '../../content/ui.ts';
+import { BILL, dated } from '../../content/ui.ts';
 import type { Action } from '../../sim/people/lines.ts';
 import type { BillLine, Cost } from '../../ui/papers/bill.ts';
 import type { CardAction } from '../../ui/papers/verdict.ts';
 
 export const JOBS = {
-  usual: { number: 4117, day: 3, owner: 'Fikret', plate: '34 TB 218', car: 'Tosbağa, yellow' },
-  long: { number: 4132, day: 27, owner: 'Gülizar Hanım (Şerafettin’s sister)', plate: '34 ĞÜŞ 1907', car: 'Kaplumbağa 1300 estate, mustard' },
+  usual: { number: 4117, date: dated({ day: 3, month: 10 }), owner: 'Fikret', plate: '34 TB 218', car: 'Tosbağa, yellow' },
+  long: { number: 4132, date: dated({ day: 26, month: 9 }), owner: 'Gülizar Hanım (Şerafettin’s sister)', plate: '34 ĞÜŞ 1907', car: 'Kaplumbağa 1300 estate, mustard' },
 } as const;
 
 export const QUESTIONS = {
