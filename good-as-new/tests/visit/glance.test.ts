@@ -47,6 +47,43 @@ for (let turn = 0; turn < 360; turn += 40) {
   });
 }
 
+/** From the hat to the hands, and how broad a head is: metres from the middle of a face. */
+const WHOLE = [[0, 0.24], [0, -0.45], [-0.14, 0], [0.14, 0]] as const;
+/** Eyes above the floor and metres away: the beekeeper has bent down all his life, and stands an arm's length from you. */
+const SIZES = [[1.3, 0.8], [1.3, 1.1], [1.6, 0.9], [1.6, 2.2], [1.75, 1.3]] as const;
+
+for (const how of ['beside', 'answers'] as const) {
+  for (const [high, far] of SIZES) {
+    for (const turn of [0, 100, 250]) {
+      test(`${how}: of somebody ${high} m high, ${far} m away at ${turn} degrees, one sees the whole head and the hands`, () => {
+        const { camera, glance, waits } = looker();
+        const face = new Vector3(EYE.x + far * Math.cos(turn * Math.PI / 180), high, EYE.z + far * Math.sin(turn * Math.PI / 180));
+        glance[how](() => face);
+        waits(1.2, face);
+        const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+        for (const [x, y] of WHOLE) {
+          const seen = face.clone().addScaledVector(right, x).setY(high + y).project(camera);
+          assert.ok(Math.abs(seen.x) < 1 && Math.abs(seen.y) < 1, `${x}, ${y} is at ${seen.x.toFixed(2)}, ${seen.y.toFixed(2)}`);
+        }
+      });
+    }
+  }
+}
+
+test('and nobody stares after whoever has paid and goes', () => {
+  const { glance, waits, rig } = looker();
+  const face = new Vector3(EYE.x, 1.6, EYE.z - 1.2);
+  glance.answers(() => face);
+  waits(1.2, face);
+  face.set(EYE.x + 1.6, 1.6, EYE.z - 1.6);
+  waits(1, face);
+  const { yaw } = rig;
+  assert.ok(yaw < -0.5, 'round you one goes along with them');
+  face.set(EYE.x + 4, 1.6, EYE.z + 1);
+  waits(1, face);
+  assert.equal(rig.yaw, yaw);
+});
+
 test('somebody who walks has not come yet', () => {
   const { glance, waits } = looker();
   const face = new Vector3(3, 1.6, 0);
