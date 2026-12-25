@@ -1,6 +1,6 @@
 /** Keys that press a button. They count on the page on top only, and not while somebody types. */
 import { createContext } from 'preact';
-import { useContext, useEffect, useRef } from 'preact/hooks';
+import { useContext, useLayoutEffect, useRef } from 'preact/hooks';
 
 export type Hotkeys = Map<string, (event: KeyboardEvent) => void>;
 
@@ -11,7 +11,9 @@ export function useHotkey(code: string | undefined, press: (event: KeyboardEvent
   const keys = useContext(HotkeysOfPage);
   const latest = useRef(press);
   latest.current = press;
-  useEffect(() => {
+  // With the button and not after the next picture: the first one of the title takes seconds on a slow computer, and a
+  // key that comes in between would be lost.
+  useLayoutEffect(() => {
     if (!code || !keys) return;
     const listener = (event: KeyboardEvent) => latest.current(event);
     keys.set(code, listener);

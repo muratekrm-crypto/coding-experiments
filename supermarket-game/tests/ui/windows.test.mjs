@@ -88,6 +88,20 @@ describe.skipIf(!hasBrowser())('a window', () => {
     await pass(0.5);
   });
 
+  it('hears a key as soon as the button for it is there, though nothing has been drawn yet', async () => {
+    const answer = await page.evaluate(async () => {
+      const asked = __sc.ui.ask({ title: 'Tear it up?', yes: 'Tear it up', no: 'Keep it' });
+      const isThere = () => document.querySelector(".screen[aria-label='Tear it up?'] .button-stub[data-code='Enter']") !== null;
+      // Neither a timer nor a picture comes between these.
+      for (let i = 0; i < 200 && !isThere(); i++) await Promise.resolve();
+      if (!isThere()) return 'no button';
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true, cancelable: true }));
+      return Promise.race([asked, new Promise((done) => setTimeout(() => done('not heard'), 1_000))]);
+    });
+    expect(answer).toBe(true);
+    await pass(0.5);
+  });
+
   it('that is pulled leaves an open page open, and whoever walks walks on', async () => {
     await page.getByRole('button', { name: 'New game' }).click();
     await pass(2);
