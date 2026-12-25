@@ -11,6 +11,8 @@ import { soft } from '../ease.ts';
 import { GRIPS } from '../grips.ts';
 import type { GripName } from '../grips.ts';
 import type { Hold } from '../holds.ts';
+import type { Goal } from '../job.ts';
+import type { Limb } from '../limb.ts';
 import type { Model } from '../model.ts';
 import { Piece } from '../verbs/feel/kit.ts';
 import type { Verbs } from '../verbs/verbs.ts';
@@ -32,6 +34,11 @@ const [LONG, DEEP, HANGS, FINE] = [0.13, 0.066, 0.035, 0.01];
 const [ON_PART, ON_THING, IN_AIR] = [4, 1.5, 0.2];
 /** Metres one thing lies higher than what is under it, and seconds in which somebody shoves it aside. */
 const [HIGHER, SHOVES] = [0.012, 0.22];
+/** Metres from a shoulder to a wrist that still holds something with ease, and that somebody leans over at most for the rest. */
+const [ARM, LEANS] = [0.66, 0.3];
+/** Degrees: it hangs, or the arm is in front of whatever the hand does. */
+const ELBOW = -62;
+const NOWHERE = new Vector3();
 /** Radians nobody lays anything down straighter than. */
 const ASKEW = 0.13;
 
@@ -105,6 +112,8 @@ export class Lying {
   /** What it takes up on the cloth, once it lies there. */
   plot: Plot | null = null;
   readonly #box: Box3;
+  /** Seen from it, where a hand takes it. */
+  readonly #grip: Matrix4;
   readonly #stage: Stage;
   /** How it lies on the cloth, wherever that is, and how it lay before somebody shoved it aside. */
   readonly #lies = { at: new Vector3(), turn: new Quaternion() };
@@ -126,14 +135,14 @@ export class Lying {
       return mesh;
     };
     const { position, quaternion } = pack.node(`grip:${name}`);
-    const grip = new Matrix4().compose(position, quaternion, ONE);
+    this.#grip = new Matrix4().compose(position, quaternion, ONE);
     const geometry = pack.geometry(`take:${stuff}`);
     geometry.computeBoundingBox();
     this.#box = geometry.boundingBox!;
     this.#probe.geometry = geometry;
     const size = this.#box.getSize(new Vector3());
     const object = make(whole ? `take:${stuff}` : name);
-    this.piece = new Piece({ name: toolOf(stuff), hold: holdOf(pack.props(`grip:${name}`)['hold']), tall: size.y, wide: Math.max(size.x, size.z) / 2, homes: {}, sounds }, object, grip, pointer);
+    this.piece = new Piece({ name: toolOf(stuff), hold: holdOf(pack.props(`grip:${name}`)['hold']), tall: size.y, wide: Math.max(size.x, size.z) / 2, homes: {}, sounds }, object, this.#grip, pointer);
     this.rest = whole ? null : make(`take:${stuff}`);
   }
 
@@ -184,9 +193,37 @@ export class Lying {
       .sort((a, b) => a.distanceTo(middle) - b.distanceTo(middle)).map((at) => at.applyMatrix4(this.piece.home));
   }
 
-  show(dt: number, limb: Parameters<Piece['show']>[1], left: number, cloth: Object3D): void {
+  /** The hand of an arm, either of them, as a goal, that has this there. */
+  hand(limb: Limb, there: Matrix4, into: Goal, { closed, where, leans = true }: { readonly closed: number; readonly where: string; readonly leans?: boolean }): void {
+    const left = limb.side === 'left';
+    const { grip } = this.piece.spec.hold;
+    const hand = limb.hand.reachFor(there.clone().multiply(this.#grip), grip);
+    into.at.setFromMatrixPosition(hand);
+    // From thumb to little finger, which is the other way round.
+    into.along.setFromMatrixColumn(hand, 0).multiplyScalar(left ? -1 : 1);
+    into.out.setFromMatrixColumn(hand, 1);
+    // An arm is only so long. For the rest somebody leans over, or doesn't get there.
+    const shoulder = limb.root(NOWHERE).add(limb.aside);
+    const far = into.at.clone().sub(shoulder);
+    far.setLength(Math.max(0, far.length() - ARM));
+    if (leans) {
+      far.clampLength(0, LEANS);
+      into.lean.copy(limb.mirror(far.clone(), true)).setLength(far.length());
+    } else into.at.sub(far);
+    if (!leans) into.lean.set(0, 0, 0);
+    Object.assign(into, { hold: this.piece.spec.hold, closed, where, elbow: ELBOW });
+  }
+
+  /** `from`: the other hand had it so shortly ago that it is still on its way, by that share. */
+  show(dt: number, limb: Limb, left: number, cloth: Object3D, from: { readonly limb: Limb; readonly share: number } | null = null): void {
     this.#stays(dt, cloth);
     this.piece.show(dt, limb);
+    if (from !== null && this.piece.held) {
+      const [at, turn, other, turned] = [new Vector3(), new Quaternion(), new Vector3(), new Quaternion()];
+      this.piece.object.matrix.decompose(at, turn, new Vector3());
+      this.piece.inHand(from.limb, new Matrix4()).decompose(other, turned, new Vector3());
+      this.piece.object.matrix.compose(other.lerp(at, soft(from.share)), turned.slerp(turn, soft(from.share)), ONE);
+    }
     this.piece.spares(this.#stage.quality === 'low');
     // A piece of it is only there while somebody has it.
     this.piece.object.visible = this.piece.held ? this.rest === null || left > 0.02 : this.rest === null && cloth.visible;

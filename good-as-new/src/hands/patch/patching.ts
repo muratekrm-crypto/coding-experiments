@@ -16,6 +16,7 @@ import { roundWheels } from '../../world/car/patches/strands.ts';
 import type { Stage } from '../../world/render/stage.ts';
 import { clamp } from '../ease.ts';
 import type { Goal, Hint, Job } from '../job.ts';
+import type { Limb, Side } from '../limb.ts';
 import type { Model } from '../model.ts';
 import { AHEAD, RIGHT } from '../stand.ts';
 import type { Doing, Under, Verb } from '../verbs/verb.ts';
@@ -60,6 +61,10 @@ const [CLOSES, OPENS, LATE] = [0.13, 0.12, 0.6];
 const THERE = 0.007;
 /** Metres round the middle of an open filler that go in, and up and down from it. */
 const [NECK, DEEP] = [0.035, 0.12];
+/** Metres to the right of the nose from which on the other hand takes it, and seconds until it has it. */
+const [ASIDE, PASSES] = [{ left: -0.03, right: 0.03 }, 0.26];
+/** Metres to its own side that a hand waits beside what the pointer is on. */
+const BY = 0.025;
 /** Seconds between two times that somebody chews. */
 const CHEWS = 0.36;
 /** Metres from the eye to the mouth: down, and ahead. */
@@ -105,6 +110,9 @@ export class Patching implements Verb {
   /** What is in the hand and wants something done to it first, and for how many more seconds. */
   #chews: { stuff: MaterialId; left: number } | null = null;
   #there = false;
+  /** The hand that has it, and by how much it has come over from the other one. */
+  #side: Side = 'right';
+  #passes = 1;
   /** Which parts of the car lay on the cloth when somebody last looked for room there. */
   #crowd = '';
   #dt = 0;
@@ -205,13 +213,14 @@ export class Patching implements Verb {
     if (thing === null) return null;
     return (into) => {
       const { piece } = thing;
-      piece.hand(this.work.limbs.right, piece.home, into, 0, `at ${thing.stuff}`);
+      thing.hand(this.work.limbs.right, piece.home, into, { closed: 0, where: `at ${thing.stuff}` });
       into.at.addScaledVector(into.out, WAITS);
     };
   }
 
   /** The hand is round it. */
   has(thing: Lying): void {
+    [this.#side, this.#passes] = ['right', 1];
     this.verbs.take(toolOf(thing.stuff));
     thing.piece.held = true;
     this.work.note('took', thing.stuff);
@@ -238,13 +247,30 @@ export class Patching implements Verb {
 
   // ---- What one does with it
 
+  /** The one that has it. */
+  get limb(): Limb {
+    return this.work.limbs[this.#side];
+  }
+
+  /** Whoever works to the left of their nose does it with the left hand, or has an arm across all of it. */
+  passes(at: Vector3 | null): Side {
+    const { eye, crane } = this.verbs.player.rig;
+    const aside = at === null ? 1 : at.clone().sub(eye).add(crane.by).dot(RIGHT);
+    const side = this.#at !== null ? this.#side : aside < ASIDE.left ? 'left' : aside > ASIDE.right ? 'right' : this.#side;
+    if (side !== this.#side) {
+      this.#side = side;
+      this.#passes = 0;
+    }
+    return side;
+  }
+
   /** Where the hand has it while nobody presses. */
   hangs({ at, far, ray }: Under, higher: number, into: Goal): void {
     const thing = this.held;
     if (thing === null) return;
     const over = far < FAR ? at.clone() : ray.at(0.8, new Vector3());
-    over.addScaledVector(UP, HANGS + higher).addScaledVector(RIGHT, 0.025);
-    thing.piece.hand(this.work.limbs.right, lyingAt(over, UP.clone().addScaledVector(AHEAD, -0.7), m), into, 1, `with ${thing.stuff}`, false);
+    over.addScaledVector(UP, HANGS + higher).addScaledVector(RIGHT, this.#side === 'left' ? -BY : BY);
+    thing.hand(this.limb, lyingAt(over, UP.clone().addScaledVector(AHEAD, -0.7), m), into, { closed: 1, where: `with ${thing.stuff}`, leans: false });
   }
 
   /** An open filler under the pointer. Whatever goes in there is gone. */
@@ -311,6 +337,7 @@ export class Patching implements Verb {
     const { work } = this;
     const nothing: Doing = { click: { spec: {} } };
     if (this.#chews !== null) return nothing;
+    this.passes(under.at);
     const now = this.#at;
     // Whoever takes hold again goes on, wherever on that part they do.
     if (now !== null && now.ends === null && (now.slot === under.slot || now.stroke.site.on(0, 0, 0).distanceTo(under.at) < 0.09)) {
@@ -321,13 +348,13 @@ export class Patching implements Verb {
     if (now !== null) this.#concludes();
     const fluid = under.far < FAR ? this.#filler(under.at) : null;
     if (fluid !== null) {
-      work.start(new Shakes((higher, into) => this.hangs(under, higher, into), () => {}));
+      work.start(this.#shakes(under, () => {}));
       this.#stirs(fluid, stuff, under.at);
       return nothing;
     }
     const found = under.lies || under.far > FAR ? null : this.#siteFor(under, stuff);
     if (found === null) {
-      work.start(new Shakes((higher, into) => this.hangs(under, higher, into), () => work.foley.cloth(0.07)));
+      work.start(this.#shakes(under, () => work.foley.cloth(0.07)));
       return nothing;
     }
     const { site, on } = found;
@@ -342,6 +369,10 @@ export class Patching implements Verb {
     this.#at = { stuff, slot: site.slot, stroke, ends: null, seen: -1 };
     work.start(new Puts(this));
     return stroke.press(press);
+  }
+
+  #shakes(under: Under, sounds: () => void): Job {
+    return Object.assign(new Shakes((higher, into) => this.hangs(under, higher, into), sounds), { side: this.#side });
   }
 
   #stirs(fluid: Fluid, stuff: MaterialId, at: Vector3): void {
@@ -374,7 +405,7 @@ export class Patching implements Verb {
       now.seen = stroke.changes;
       this.patches?.under(now.slot, stroke.work);
     }
-    thing.piece.hand(this.work.limbs.right, stroke.hand(m), into, 1, `patch ${now.slot}`);
+    thing.hand(this.limb, stroke.hand(m), into, { closed: 1, where: `patch ${now.slot}` });
     return true;
   }
 
@@ -484,11 +515,12 @@ export class Patching implements Verb {
   }
 
   show(): void {
-    const { right } = this.work.limbs;
     const left = this.#at?.stroke.left ?? 1;
+    this.#passes = Math.min(1, this.#passes + this.#dt / PASSES);
+    const from = this.#passes < 1 ? { limb: this.work.limbs[this.#side === 'left' ? 'right' : 'left'], share: this.#passes } : null;
     const { cloth } = this.verbs.bench;
     if (this.#crowd !== this.#parts.layout.all.filter(({ on }) => on === 'cloth').map(({ what }) => what).join()) this.#lays();
-    for (const thing of this.#things.values()) thing.show(this.#dt, right, left, cloth);
+    for (const thing of this.#things.values()) thing.show(this.#dt, this.limb, left, cloth, from);
     const now = this.#at;
     if (now !== null && now.stroke.between !== null) this.#strand.show(now.stuff, now.stroke.way, now.stroke.between);
     else if (!this.#peeling.busy) this.#strand.hide();
@@ -512,6 +544,7 @@ export class Patching implements Verb {
     this.#chews = null;
     const thing = this.held;
     if (thing === null) return false;
+    this.passes(null);
     this.work.start(new Fetches(this, thing, true));
     return true;
   }
@@ -605,7 +638,7 @@ class Fetches implements Job {
     this.#time += dt;
     const where = `${this.#back ? 'home' : 'take'} ${stuff}`;
     if (!this.#there) {
-      piece.hand(work.limbs.right, piece.home, into, this.#back ? 1 : 0, where);
+      this.#thing.hand(work.limbs.right, piece.home, into, { closed: this.#back ? 1 : 0, where });
       if (!work.there(THERE) && this.#time < LATE) return true;
       [this.#there, this.#time] = [true, 0];
       const at = piece.home.elements.slice(12, 15) as [number, number, number];
@@ -614,7 +647,7 @@ class Fetches implements Job {
         piece.held = false;
       } else work.foley.cloth(0.16, at);
     }
-    piece.hand(work.limbs.right, piece.home, into, this.#back ? 0 : 1, where);
+    this.#thing.hand(work.limbs.right, piece.home, into, { closed: this.#back ? 0 : 1, where });
     if (this.#time < (this.#back ? OPENS : CLOSES)) return true;
     if (!this.#back) this.#host.has(this.#thing);
     return false;
@@ -637,7 +670,7 @@ class Chews implements Job {
 
   step(dt: number, into: Goal): boolean {
     const { work } = this.#host;
-    this.#thing.piece.hand(work.limbs.right, lyingAt(this.#host.mouth(), UP, m), into, 1, 'chews', false);
+    this.#thing.hand(work.limbs.right, lyingAt(this.#host.mouth(), UP, m), into, { closed: 1, where: 'chews', leans: false });
     return this.#host.chew(dt);
   }
 
@@ -645,11 +678,11 @@ class Chews implements Job {
 }
 
 class Puts implements Job {
-  readonly side = 'right';
+  readonly side: Side;
   readonly #host: Patching;
 
   constructor(host: Patching) {
-    this.#host = host;
+    [this.#host, this.side] = [host, host.limb.side];
   }
 
   step(dt: number, into: Goal): boolean {
@@ -677,7 +710,8 @@ class Putting implements Verb {
 
   hover(under: Under): Hint {
     this.#under = under;
-    return (into) => this.#host.hangs(this.#under!, 0, into);
+    const side = this.#host.passes(under.far < FAR ? under.at : null);
+    return Object.assign((into: Goal) => this.#host.hangs(this.#under!, 0, into), { side });
   }
 }
 
