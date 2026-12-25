@@ -1,0 +1,29 @@
+[
+ {
+  "name": "early",
+  "slot": 1,
+  "tick": 20400,
+  "remaining": 31414947,
+  "schema": 11,
+  "endTick": -1,
+  "money": 26350
+ },
+ {
+  "name": "hour",
+  "slot": 2,
+  "tick": 218400,
+  "remaining": 31126932,
+  "schema": 11,
+  "endTick": -1,
+  "money": 19864874
+ },
+ {
+  "name": "bell",
+  "slot": 3,
+  "tick": 955800,
+  "remaining": 0,
+  "schema": 11,
+  "endTick": 953390,
+  "money": 0
+ }
+]

@@ -1,7 +1,7 @@
 # Saves written by earlier builds
 
 Real saves, each written by an earlier build of the game with that build's own code: for the toy's format 1, and
-for every state schema from 2 to 10, the last commit that wrote it (job M7-9). Nothing here was written or edited by
+for every state schema from 2 to 11, the last commit that wrote it (job M7-9). Nothing here was written or edited by
 hand. `tests/rules/oldsaves.test.ts` opens every one through the app layer and checks that it opens honestly;
 `tests/e2e/oldsaves.spec.ts` puts some of them where the page finds them (IndexedDB, and Import with a file chooser).
 
@@ -48,6 +48,7 @@ Times are of the shift; "levels" counts catalog levels bought.
 | `schema8` | 3303a3c4 (last of schema 8) | 2, 8 | slots 1-3 | 0:05; 1:00; after the bell (4:16), the fund open |
 | `schema9` | 3fcafc48 (last of schema 9) | 2, 9 | slots 1-3 | 0:05 with a ticket on the rail; 1:00; after the bell (4:25), the fund open |
 | `schema10` | a2e1a907 (last of schema 10) | 2, 10 | slots 1-3 | 0:05; 1:00; after the bell (4:25), the fund open |
+| `schema11` | a1bcd786 (first of schema 11, which is today's) | 2, 11 | slots 1-3 | the same, with what is on the plate: the donut |
 
 Slot points are `early` (5 minutes, slot 1), `hour` (slot 2) and the last one in slot 3: `late` (3:00, before the
 reference player could finish a shift), `last` (one sprinkle left: schema 4 had no bell yet) or `bell` (after it).

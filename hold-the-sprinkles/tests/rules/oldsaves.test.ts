@@ -1,5 +1,5 @@
 // Saves written by earlier builds themselves (tests/fixtures/saves: for format 1
-// and every state schema from 2 to 10, the IndexedDB records and the export
+// and every state schema from 2 to 11, the IndexedDB records and the export
 // files the last build of each wrote, with its own code). Each opens in this
 // build through the app layer as the title opens it (the single save of before
 // the slots moved into slot 1, every slot's newest save, every exported file),

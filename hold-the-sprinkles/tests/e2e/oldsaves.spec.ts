@@ -1,5 +1,5 @@
 // Saves written by earlier builds of the game (tests/fixtures/saves: for format
-// 1 and every state schema from 2 to 10, what the last build of each stored in
+// 1 and every state schema from 2 to 11, what the last build of each stored in
 // IndexedDB and the files it exported, made with its own code), put where this
 // build finds them: the records straight into the page's own database before it
 // starts, the files through Import with the browser's real file chooser. Each
