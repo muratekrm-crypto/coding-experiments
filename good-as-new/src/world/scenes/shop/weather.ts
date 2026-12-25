@@ -2,17 +2,18 @@
  * The weather before the door: rain on the apron and off the canopy, drops on the glass overhead, fog that
  * drifts, snow that settles. The game says what it is to be, and here it becomes that slowly. The light follows by itself.
  */
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { Matrix4 } from 'three';
 import type { Mesh, Object3D } from 'three';
 import { loadWool } from '../../fx/cloud.ts';
 import { luck } from '../../looks/motion/twos.ts';
 import { Mist } from '../../weather/mist.ts';
-import { Pane } from '../../weather/panes.ts';
+import { glassOf, Pane } from '../../weather/panes.ts';
 import { Rain } from '../../weather/rain.ts';
 import type { Cover } from '../../weather/rain.ts';
 import { Sky } from '../../weather/sky.ts';
 import type { Weather } from '../../weather/sky.ts';
 import { Snow } from '../../weather/snow.ts';
+import { ARMS, BEAT, LONG, SCREEN, wipes } from '../../weather/wipers.ts';
 import type { Car } from './cars.ts';
 import type { Shop } from '../shop.ts';
 import type { Part } from './parts.ts';
@@ -54,20 +55,10 @@ const PANELS = ([[-0.5, 0.5, 0.88, -1.7, 0.95, -0.75, 26], [-0.48, 0.48, 1.495, 
 /** The canopy, as seen from above: low x and z, high x and z. */
 const ROOF = [-2.45, 5.2, 2.05, 6.65] as const;
 
-/** The windscreen of a Keklik, in the metres of its glass: across, down from its upper edge, and out of it. */
-const SCREEN = new Matrix4().set(
-  1, 0, 0, 0,
-  0, -0.84, -0.543, 1.052,
-  0, 0.543, -0.84, -0.99,
-  0, 0, 0, 1,
-);
-/** Where the wipers turn on it, how long they are, and seconds from lying flat to lying flat again. */
-const WIPERS = [['wiper_l', -0.4, 0.61], ['wiper_r', 0.1, 0.61]] as const;
-const [ARM, SWEEP, BEAT] = [0.44, 98 * (Math.PI / 180), 1.25];
+/** The skylight, from above. */
 const TOP = new Matrix4().set(1, 0, 0, 0, 0, 0, 1, 3, 0, 1, 0, 0, 0, 0, 0, 1);
 /** Behind this a car stands under a roof. */
 const OUT = 7;
-const UP = new Vector3(0, 1, 0);
 
 export async function weather(shop: Shop): Promise<Part> {
   const { stage, cars } = shop;
@@ -76,7 +67,7 @@ export async function weather(shop: Shop): Promise<Part> {
   const rain = new Rain(stage, { edges: EDGES, covers: COVERS, roofs: ROOFS, car: PANELS });
   const snow = new Snow(stage, wool, ROOF);
   const mist = new Mist(stage, wool);
-  const skylight = stage.scene.getObjectByName('skylight-milky') as Mesh | undefined;
+  const skylight = glassOf(stage.scene, 'skylight-milky');
   const above = skylight === undefined ? null : new Pane(stage, skylight.geometry, TOP, 0.12);
   if (above !== null) {
     above.mesh.matrixAutoUpdate = false;
@@ -85,7 +76,6 @@ export async function weather(shop: Shop): Promise<Part> {
   }
   /** One windscreen is enough: of the car one sees best. All of them have the same. */
   let screen: Pane | null = null;
-  const wiping = new Quaternion();
 
   const nearest = (): Car | null => {
     let best: Car | null = null, far = 14;
@@ -99,17 +89,17 @@ export async function weather(shop: Shop): Promise<Part> {
   };
 
   const glasses = new WeakMap<Object3D, Mesh | undefined>();
-  const glassOf = ({ view: { root } }: Car): Mesh | undefined => {
-    if (!glasses.has(root)) glasses.set(root, root.getObjectByName('glass_screen') as Mesh | undefined);
+  const inFront = ({ view: { root } }: Car): Mesh | undefined => {
+    if (!glasses.has(root)) glasses.set(root, glassOf(root, 'glass_screen'));
     return glasses.get(root);
   };
 
   const windscreen = (dt: number): void => {
     const car = sky.rain > 0.01 ? nearest() : null;
     rain.on = car === null ? null : car.view.root.matrixWorld;
-    const glass = car === null ? undefined : glassOf(car);
-    if (screen === null && glass?.geometry !== undefined) {
-      screen = new Pane(stage, glass.geometry, SCREEN, 1, WIPERS.map(([, x, y]) => [x, y, ARM, 0] as const));
+    const glass = car === null ? undefined : inFront(car);
+    if (screen === null && glass !== undefined) {
+      screen = new Pane(stage, glass.geometry, SCREEN, 1, ARMS.map(({ at: [x, y] }) => [x, y, LONG, 0] as const));
       screen.mesh.matrixAutoUpdate = false;
       stage.join(screen.mesh, { casts: false });
     }
@@ -121,14 +111,11 @@ export async function weather(shop: Shop): Promise<Part> {
     screen.mesh.matrix.copy(glass.matrixWorld);
     // They hang on the ignition: where the engine is dead, so are they, and the drops stay where they are.
     const goes = car.signals.rpm > 200;
-    const share = 0.5 - 0.5 * Math.cos((screen.time / BEAT) * Math.PI * 2);
-    for (let i = 0; i < WIPERS.length; i++) {
-      const [slot] = WIPERS[i]!;
-      const arm: Object3D | null = goes && car.view.sees(slot) ? car.view.part(slot) : null;
-      screen.wipes(i, arm === null ? 0 : BEAT);
-      // The car has just put it where it lies when it rests.
-      arm?.quaternion.multiply(wiping.setFromAxisAngle(UP, -SWEEP * share));
-    }
+    ARMS.forEach((one, i) => {
+      const arm = car.view.sees(one.slot) ? car.view.part(one.slot) : null;
+      screen!.wipes(i, goes && arm !== null ? BEAT : 0);
+      if (arm !== null) wipes(arm, one, goes ? screen!.time : null);
+    });
   };
 
   /** What somebody else has said it should be, and what was said last from here. */

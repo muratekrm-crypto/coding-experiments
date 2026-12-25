@@ -3,7 +3,7 @@
  * where one sees from below how it drums. A pane is any piece of glass; the drops lie on a second skin of it.
  */
 import { DoubleSide, Matrix4, Mesh, Vector4 } from 'three';
-import type { BufferGeometry, ShaderMaterial } from 'three';
+import type { BufferGeometry, Object3D, ShaderMaterial } from 'three';
 import type { Stage } from '../render/stage.ts';
 import { THREAD_FRAGMENT } from '../fx/threads.ts';
 import { stuff } from '../fx/stuff.ts';
@@ -47,8 +47,8 @@ float wiped(vec2 p) {
     vec2 q = p - w.xy;
     float r = length(q);
     if (r > w.z || r < w.z * 0.22) continue;
-    // From lying flat to upright and back, slower at both ends.
-    float angle = atan(-q.y, -q.x) / 1.71;
+    // From lying flat to a bit past upright and back, slower at both ends.
+    float angle = (2.94 - atan(-q.y, -q.x)) / 1.71;
     if (angle < 0.0 || angle > 1.0) continue;
     float goes = acos(clamp(1.0 - 2.0 * angle, -1.0, 1.0)) / 6.2831, beat = fract(uFall / w.w);
     float a = fract(beat - goes), b = fract(beat + goes);
@@ -126,7 +126,11 @@ void main() {
 }
 `;
 
-/** A wiper on a pane, in the metres of the pane: where it turns, how long it is, seconds there and back. */
+/** The glass that a node of a model carries: the node by itself is only a place. */
+export const glassOf = (model: Object3D, name: string): Mesh<BufferGeometry> | undefined =>
+  model.getObjectByName(name)?.children.find((one): one is Mesh<BufferGeometry> => one instanceof Mesh);
+
+/** A wiper on a pane, in the metres of the pane: where it turns, how long it is, seconds there and back. It lies to the right of where it turns. */
 export type Wiper = readonly [x: number, y: number, long: number, seconds: number];
 
 export class Pane {
