@@ -35,8 +35,8 @@ function costs(yard: Yard, command: Command): number {
   return best;
 }
 
-test('an evening with thirteen cars takes less than a tenth of a second, and a day between the weeks less than that', () => {
-  assert.equal(Object.keys(town.cars).length, 13);
+test('an evening with fourteen cars takes less than a tenth of a second, and a day between the weeks less than that', () => {
+  assert.equal(Object.keys(town.cars).length, 14);
   const evening = costs(street(2), { type: 'day.end' });
   const yard = street(22);
   yard.do({ type: 'day.end' });

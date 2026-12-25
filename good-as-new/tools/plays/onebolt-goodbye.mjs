@@ -4,7 +4,7 @@
  * The belts are set by the script; everything else is done with the mouse.
  *   node tools/play.mjs tools/plays/onebolt-goodbye.mjs [--dist dist]
  */
-export const options = { page: 'index.html', size: '1280x720' };
+export const options = { page: 'index.html', query: 'scene=onebolt', size: '1280x720' };
 
 const FRAME = 1 / 60;
 

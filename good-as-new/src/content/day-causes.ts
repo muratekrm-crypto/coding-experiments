@@ -37,6 +37,8 @@ export const WRONG = {
   valve: ['valve_burnt'],
   looseTin: ['loose_tin'],
   oneRing: ['ring'],
+  /** What everybody hears, and what nobody has asked about. */
+  tinsOverHose: ['tins_tied', 'hose_begun'],
 } as const satisfies Record<string, readonly CauseId[]>;
 
 /** What strangers come with. Some of it costs nothing to put right, and that gets around. */

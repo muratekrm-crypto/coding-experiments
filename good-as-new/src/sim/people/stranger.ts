@@ -4,7 +4,7 @@ import { TUNE } from './tune.ts';
 import type { Character, PersonId } from './types.ts';
 
 export function stranger(name: PersonId, people: Record<PersonId, Character>, roll: Rng): Character {
-  const all = Object.values(people).filter(({ driver }) => driver !== null);
+  const all = Object.values(people).filter(({ driver, marries }) => driver !== null && marries === undefined);
   const one = () => roll.pick(all);
   const a = one();
   const { witness } = one();

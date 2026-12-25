@@ -62,7 +62,7 @@ The Fındık arrives, and the test loop comes into its own.
 | **9 Thu** | Bayram, loaded | `joint_worn` or `uj_worn` | "Carry less" |
 | | Rüştü Bey: a click since his own people changed the wheels | `nuts_loose` | Free, delicate |
 | | Evening: the tarp comes off the **Turna**. Sabri has you push it. Engine off, it still makes a sound | | "Twenty-seven years." |
-| **10 Sat** | **Set piece: Inspection day.** Rüştü's table at the end of the street, bunting, a queue of everybody you've worked for. Bonnets go up one by one. Rent | | Your work, in public |
+| **10 Sat** | **Set piece: Inspection day.** Rüştü's table at the end of the street, bunting (it is 29 October and hangs there anyway: he is the only official in Demirkuyu who works on the holiday, and wants that noted), a queue of everybody you've worked for. Bonnets go up one by one. Rent | | Your work, in public |
 
 ## Interlude 2: three weeks
 
@@ -80,7 +80,7 @@ The Kervan arrives. So does real money.
 | | Madam Anahit | `choke_stuck` | Nearly free |
 | **13 Wed** | Nevzat, cash in hand: "Till New Year. Just till New Year." Adem stands behind him | `brake_leak` and `pads_worn` | The worst offer in the game |
 | | Fikret | `clutch_worn` | The big job: gearbox off |
-| **14 Thu** | Hayri Bey: a page and a half of notes | `nothing_wrong` | What do you charge for that? |
+| **14 Thu** | Hayri Bey: a page and a half of notes | `nothing_wrong` | What do you charge for that? (It is 24 November, Teachers’ Day. The calendar on the wall says so, and nobody else does: he least of all) |
 | | Gülizar, lights fading | `alt_dead` | |
 | | Night: the old ledgers in the loft. The Turna's repairs, dated. The wages book | | Two dates |
 | **15 Sat** | **Set piece: Zeyno's morning.** You sit in the estate meeting about the café people. Then you walk back and find out what you've taught her | one of your regulars, played by her | You, from outside |

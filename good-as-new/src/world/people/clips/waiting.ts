@@ -33,7 +33,7 @@ const HABITS_OF: Readonly<Record<string, readonly Habit[]>> = {
   ],
   fikret: [
     habit('seeds', 5.5, 17, { then: 'seeds' }), habit('chain', 1.8, 70), habit('no_watch', 2.6, 75, { then: 'sighs' }), habit('two_arms', 1.5, 210),
-    habit('stretches', 1.3, 170, { on: 'feet' }), habit('tyre', 1.6, 190, { on: 'feet', needs: ['car.wheel_front'] }), habit('greets', 2, 65, { then: 'seeds' }),
+    habit('stretches', 1.3, 170, { on: 'feet' }), habit('tyre', 1.6, 190, { on: 'feet', needs: ['car.wheel fl'] }), habit('greets', 2, 65, { then: 'seeds' }),
     habit('hair', 1.7, 90), habit('drums', 1.9, 50), habit('peers', 1.8, 55, { on: 'feet', needs: ['car.engine'] }),
     habit('leans', 2.4, 150, { on: 'feet', needs: ['car.engine'], args: { at: 'car.lean l', much: 40 }, then: 'seeds' }), habit('sighs', 1, 90),
   ],

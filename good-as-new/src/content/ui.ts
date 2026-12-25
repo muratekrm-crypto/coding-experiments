@@ -102,16 +102,6 @@ export const CALENDAR = {
   dish: 'Dish of the day',
 } as const;
 
-/** On the lower part of a leaf. One a day, over and over. */
-export const LEAVES = [
-  { dish: 'Lentil soup, rice, quince in syrup', says: 'Whoever hurries drinks his tea twice: once hot, once off his shirt.' },
-  { dish: 'Beans with butter, pickles', says: 'A borrowed spanner has long legs.' },
-  { dish: 'Stuffed peppers, yoghurt', says: 'Ask the price before you sit down and the news after.' },
-  { dish: 'Leek with carrots, bread', says: 'The road is as long as your worst tyre.' },
-  { dish: 'Meatballs, potatoes', says: 'He who knows everything has never opened a gearbox.' },
-  { dish: 'Whatever is left', says: 'A good neighbour knocks. A better one brings soup.' },
-] as const;
-
 export const TIN = {
   title: 'In the tin',
   owed: 'Owed',
@@ -144,6 +134,7 @@ export const HINTS = {
   putdown: 'Put it down',
   book: 'Your notebook',
   dock: 'Round the car',
+  card: 'Your pad',
 } as const;
 export type HintName = keyof typeof HINTS;
 
@@ -464,6 +455,7 @@ export const ACTIONS = {
   'tool.4': 'Tool 4', 'tool.5': 'Tool 5', 'tool.6': 'Tool 6',
   'tool.7': 'Tool 7', 'tool.8': 'Tool 8', 'tool.9': 'Tool 9',
   'putdown': 'Put it down',
+  'card': 'Job card',
   'book': 'Notebook',
   'pause': 'Pause',
 } as const;

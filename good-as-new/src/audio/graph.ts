@@ -4,8 +4,11 @@
  * Everything here may be called at any time, also before the first click and on a machine without
  * sound. Nothing throws; it just stays quiet, and what was set is used once sound begins.
  */
-import { BEHIND_GLASS, BUSES, BUS_GAIN, COVERED, FADE, GLASS, IN_WORLD, NEAR, echoGain } from './worklet/levels.ts';
+import { Glides } from './glide.ts';
+import { BEHIND_GLASS, BUSES, BUS_GAIN, COVERED, GLASS, IN_WORLD, distanceGain, echoGain } from './worklet/levels.ts';
 import type { BusId } from './worklet/levels.ts';
+import { Joined } from './worklet/rest.ts';
+import type { Report } from './worklet/rest.ts';
 import type { PlaceId } from './worklet/room.ts';
 import { VOICES } from './worklet/voices.ts';
 import type { VoiceKind, VoiceParams } from './worklet/voices.ts';
@@ -25,6 +28,8 @@ const POST_EVERY = 15;
 const GLIDE = 0.03;
 /** The same for a hand that covers an ear. */
 const COVER = 0.12;
+/** Metres a place has to move, and how far a head has to turn, before anybody could hear it. */
+const STEP = 0.004;
 
 export interface VoiceHandle<K extends VoiceKind> {
   /** Any part of the parameters. Cheap: calls are collected and sent sixty times a second. */
@@ -57,7 +62,13 @@ interface Live {
 
 interface Output {
   spot: Spot | null;
+  /** How loud it is, the first thing behind the voice. */
+  gain: GainNode | null;
+  /** What distance leaves of it. */
+  far: GainNode | null;
   panner: PannerNode | null;
+  /** Where the panner has it. */
+  placed: Spot | null;
   echo: GainNode | null;
 }
 
@@ -81,6 +92,9 @@ export class AudioGraph {
   #volume = 1;
   #output: GainNode | null = null;
   #ear: { at: Spot; ahead: Spot; up: Spot } = { at: [0, 1.6, 0], ahead: [0, 0, -1], up: [0, 1, 0] };
+  /** The ear as the browser knows it. */
+  #put: readonly number[] = [];
+  readonly #glides = new Glides();
 
   get state(): SoundState {
     return this.#state;
@@ -169,22 +183,35 @@ export class AudioGraph {
 
   voice<K extends VoiceKind>(kind: K, { bus = VOICES[kind].bus, spots = {}, level = 1, wide = false }: VoiceOptions = {}): VoiceHandle<K> {
     const { outputs: names } = VOICES[kind];
-    const outputs: Output[] = names.map((name) => ({ spot: spots[name] ?? null, panner: null, echo: null }));
+    const outputs: Output[] = names.map((name) => ({ spot: spots[name] ?? null, gain: null, far: null, panner: null, placed: null, echo: null }));
     let node: AudioWorkletNode | null = null;
     let loudness = level;
-    const gains: GainNode[] = [];
     // Everything ever set, so a voice made before the first click starts in the right state.
     const known: Partial<VoiceParams[K]> = {};
     let pending: Partial<VoiceParams[K]> | null = null;
     let posted = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
-    const post = () => {
-      timer = null;
-      if (!node || !pending) return;
+    /** What the way to the ear leaves of an output. */
+    const arrive = (output: Output, glide = GLIDE): void => {
+      const { spot, far, echo } = output;
+      const away = spot && this.#distance(spot);
+      if (far && away !== null) this.#glide(far.gain, distanceGain(away), glide);
+      if (echo) this.#glide(echo.gain, this.loudness(bus) * (away === null ? 1 : echoGain(away)), glide);
+    };
+    const joined = new Joined(names.length, (i, on) => {
+      const output = outputs[i]!;
+      if (!node || !output.gain) return;
+      if (on) {
+        arrive(output, 0);
+        node.connect(output.gain, i);
+      } else node.disconnect(output.gain, i);
+    });
+    const post = (params: Partial<VoiceParams[K]>): void => {
       posted = performance.now();
-      node.port.postMessage(pending);
       pending = null;
+      joined.say();
+      node!.port.postMessage(params);
     };
 
     const live: Live = {
@@ -197,25 +224,18 @@ export class AudioGraph {
           outputChannelCount: names.map(() => 1),
           processorOptions: { kind },
         });
-        outputs.forEach((output, i) => {
-          const gain = new GainNode(context, { gain: loudness });
-          gains.push(gain);
-          node!.connect(gain, i);
+        for (const output of outputs) {
+          output.gain = new GainNode(context, { gain: loudness });
           if (IN_WORLD[bus]) {
             output.echo = new GainNode(context, { gain: 0 });
-            gain.connect(output.echo).connect((BEHIND_GLASS[bus] ? this.#sendGlass : this.#sendNear)!);
+            output.gain.connect(output.echo).connect((BEHIND_GLASS[bus] ? this.#sendGlass : this.#sendNear)!);
           }
-          this.#connect(output, gain, master, wide);
-        });
-        live.hear();
-        node.port.postMessage(known);
-        pending = null;
-      },
-      hear: () => {
-        for (const { spot, echo } of outputs) {
-          if (echo) this.#glide(echo.gain, this.loudness(bus) * (spot ? echoGain(this.#distance(spot)) : 1));
+          this.#connect(output, master, wide);
         }
+        node.port.onmessage = ({ data }: MessageEvent<Report>) => joined.hear(data);
+        post(known);
       },
+      hear: () => outputs.forEach((output, i) => { if (joined.has(i)) arrive(output); }),
     };
     this.#live.add(live);
     if (this.#state === 'running') live.begin();
@@ -227,31 +247,33 @@ export class AudioGraph {
         pending = { ...pending, ...params };
         if (timer !== null) return;
         const wait = POST_EVERY - (performance.now() - posted);
-        if (wait <= 0) post();
-        else timer = setTimeout(post, wait);
+        if (wait <= 0) post(pending);
+        else timer = setTimeout(() => {
+          timer = null;
+          if (node && pending) post(pending);
+        }, wait);
       },
       move: (name, spot, glide) => {
-        const i = names.indexOf(name);
-        const output = outputs[i];
+        const output = outputs[names.indexOf(name)];
         if (!output) return;
-        const placed = output.spot !== null;
+        const had = output.spot !== null;
         output.spot = spot;
-        if (!node) return;
-        if (placed) this.#carry(output, glide);
+        if (!output.gain) return;
+        if (had) this.#carry(output);
         else {
-          gains[i]!.disconnect(this.#buses.get(bus)!);
-          this.#connect(output, gains[i]!, this.#buses.get(bus)!, wide);
+          output.gain.disconnect(this.#buses.get(bus)!);
+          this.#connect(output, this.#buses.get(bus)!, wide);
         }
-        live.hear();
+        arrive(output, glide);
       },
       level: (gain) => {
         loudness = gain;
-        for (const g of gains) this.#glide(g.gain, gain);
+        for (const output of outputs) this.#glide(output.gain?.gain, gain);
       },
       stop: () => {
         this.#live.delete(live);
         if (timer !== null) clearTimeout(timer);
-        for (const g of gains) this.#glide(g.gain, 0);
+        for (const output of outputs) this.#glide(output.gain?.gain, 0);
         const old = node;
         node = null;
         // Only once nobody hears it any more.
@@ -316,38 +338,50 @@ export class AudioGraph {
     return pane;
   }
 
-  #connect(output: Output, from: AudioNode, to: AudioNode, wide: boolean): void {
+  #connect(output: Output, to: AudioNode, wide: boolean): void {
+    const from = output.gain!;
     if (!output.spot) {
       from.connect(to);
       return;
     }
-    output.panner = new PannerNode(this.#context!, {
-      panningModel: wide ? 'equalpower' : 'HRTF', distanceModel: 'inverse', refDistance: NEAR, rolloffFactor: FADE,
-    });
-    this.#carry(output, 0);
-    from.connect(output.panner).connect(to);
+    const context = this.#context!;
+    // It only says from where. How far is a level like any other, and may glide.
+    output.panner = new PannerNode(context, { panningModel: wide ? 'equalpower' : 'HRTF', distanceModel: 'inverse', rolloffFactor: 0 });
+    output.placed = null;
+    this.#carry(output);
+    output.far = new GainNode(context, { gain: distanceGain(this.#distance(output.spot)) });
+    from.connect(output.far).connect(output.panner).connect(to);
   }
 
-  #carry({ panner, spot }: Output, glide = GLIDE): void {
-    if (!panner || !spot) return;
-    this.#glide(panner.positionX, spot[0], glide);
-    this.#glide(panner.positionY, spot[1], glide);
-    this.#glide(panner.positionZ, spot[2], glide);
+  /**
+   * A place is simply set, never glided to: the panner itself blends from one direction into the next. As long as a
+   * place glides every single sample gets a direction of its own, which is three times the work for the audio thread,
+   * and an exponential glide never ends.
+   */
+  #carry(output: Output): void {
+    const { panner, spot, placed } = output;
+    if (!panner || !spot || !spot.every(Number.isFinite)) return;
+    if (placed && spot.every((v, i) => Math.abs(v - placed[i]!) < STEP)) return;
+    output.placed = spot;
+    [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = spot;
   }
 
   #placeEar(): void {
     const ear = this.#context?.listener;
     if (!ear) return;
     const { at, ahead, up } = this.#ear;
+    const now = [...at, ...ahead, ...up];
+    if (!now.every(Number.isFinite) || (this.#put.length > 0 && now.every((v, i) => Math.abs(v - this.#put[i]!) < STEP))) return;
+    this.#put = now;
     // Firefox had only the old functions for a long time.
     if (!ear.positionX) {
       ear.setPosition(...at);
       ear.setOrientation(...ahead, ...up);
       return;
     }
-    [ear.positionX, ear.positionY, ear.positionZ].forEach((p, i) => this.#glide(p, at[i]!));
-    [ear.forwardX, ear.forwardY, ear.forwardZ].forEach((p, i) => this.#glide(p, ahead[i]!));
-    [ear.upX, ear.upY, ear.upZ].forEach((p, i) => this.#glide(p, up[i]!));
+    [ear.positionX.value, ear.positionY.value, ear.positionZ.value] = at;
+    [ear.forwardX.value, ear.forwardY.value, ear.forwardZ.value] = ahead;
+    [ear.upX.value, ear.upY.value, ear.upZ.value] = up;
   }
 
   #distance([x, y, z]: Spot): number {
@@ -356,9 +390,7 @@ export class AudioGraph {
   }
 
   #glide(param: AudioParam | undefined, value: number, seconds = GLIDE): void {
-    if (!param || !this.#context || !Number.isFinite(value)) return;
-    if (seconds === 0) param.value = value;
-    else param.setTargetAtTime(value, this.#context.currentTime, seconds / 3);
+    if (param && this.#context && Number.isFinite(value)) this.#glides.to(param, value, this.#context.currentTime, seconds);
   }
 }
 

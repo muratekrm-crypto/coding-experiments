@@ -134,6 +134,18 @@ test('nobody drives through a shutter or over somebody, and the horn says so', (
   assert.ok(live(40, () => traffic.get('a')!.spot === 'bay'));
 });
 
+test('whoever has slapped the roof and stays there is in nobody\'s way', () => {
+  for (const x of [1.08, 1.21, -1.08]) {
+    const { traffic, car, live, stand } = set();
+    traffic.arrive(car('a'), 'engine');
+    assert.ok(live(60, () => traffic.get('a')!.spot === 'bay'));
+    live(5);
+    stand({ x, z: 0.35, y: 0 });
+    traffic.leave('a');
+    assert.ok(live(60, () => traffic.get('a') === undefined), `from ${x} m one sees it drive off`);
+  }
+});
+
 test('closed at any moment and opened again, all of it goes on where it was', () => {
   const { traffic, car, live, reload, tow, spots, told } = set();
   let left = 0;

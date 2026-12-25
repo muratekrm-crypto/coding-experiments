@@ -280,6 +280,8 @@ export class Machine {
   #turn: readonly [cos: number, sin: number] = [1, 0];
   /** Where each noise sits, in the car's own space. */
   readonly #sits: (Spot | null)[] = NOISE_OUTPUTS.map(() => null);
+  /** It stands there without a sound, and has said so. */
+  #silent = false;
 
   constructor(graph: AudioGraph, metal: Metal, state: EngineState = {}) {
     this.#graph = graph;
@@ -301,8 +303,11 @@ export class Machine {
   /** Once per frame. `ear` is where the player's head is, `state` what no signal says: the bonnet. */
   hear(signals: Signals, ear: Spot, state: EngineState = {}): void {
     const ahead = this.#graph.latency + QUEUE;
-    this.#engine.set(engineOf(signals, { ...this.#state, ...state }, ahead));
     const placed = this.#air.hear(signals, this.#home(ear), ahead);
+    const silent = signals.rpm === 0 && !signals.engine.starter && placed.every(({ note }) => note === null);
+    if (silent && this.#silent) return;
+    this.#silent = silent;
+    this.#engine.set(engineOf(signals, { ...this.#state, ...state }, ahead));
     placed.forEach(({ note, spot }, i) => {
       if (note === null || this.#sits[i] === spot) return;
       this.#sits[i] = spot;

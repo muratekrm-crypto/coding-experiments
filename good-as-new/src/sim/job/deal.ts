@@ -8,12 +8,14 @@ import { doneAlready, leaves, usesIt } from './already.ts';
 import { agreedFor, costOf, lineFor, linesOf, MOST, outlay, share } from './bill.ts';
 import { carOf, jobOf, kindOf, said, trustOf, who } from './inside.ts';
 import type { Hands, Here, JobCommand } from './inside.ts';
+import { touches } from './glove.ts';
 import { hearsNothing, leave } from './leave.ts';
 import { strengthOf } from './proof.ts';
 import { insults, pump, showThem, takeHand } from './shake.ts';
 import type { Move, Stance } from './shake.ts';
 import { DOOR } from './tune.ts';
 import type { Claim, Job } from './types.ts';
+import { KNOWS } from './whose.ts';
 import { fairPrice, stanceOf } from './worth.ts';
 
 type On<T extends JobCommand['type']> = Extract<JobCommand, { type: T }>;
@@ -25,8 +27,9 @@ function doubtOf(game: Here, job: Job, { slot, action }: Claim): number {
   const { nose, cars } = who(game, job.who);
   const { word } = trustOf(game, job.who);
   // "Nothing wrong with it", to somebody who has heard it himself.
-  if (slot === null) return action === 'nothing' && job.signs.length > 0 ? 0.6 * (1.2 - word) : 0;
+  if (slot === null) return action === 'nothing' && job.signs.length > 0 && job.explained !== true ? 0.6 * (1.2 - word) : 0;
   const looked = job.looked[slot];
+  if (job.explained === true && looked !== true) return KNOWS;
   const doubt = looked === true ? 0
     : looked === false ? P.lie * nose.you
     : job.tests === 0 ? P.blind * (0.3 + 0.7 * cars) : P.guess;
@@ -103,7 +106,7 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
     // "Fine, do it" is not what anybody says about something that is done.
     job.already = true;
     said(game, job.who, 'deal.done_already', { part: part!, action, gone: job.signs[0]?.what ?? null, uses: usesIt(person), manner: person.manner }, id);
-  } else if (action === 'nothing' && job.doubt < 0.5) said(game, job.who, 'claim.relieved', { price }, id);
+  } else if (action === 'nothing' && job.doubt < 0.5) said(game, job.who, 'claim.relieved', { price, shown: job.explained === true }, id);
   else if (job.already !== true || job.extra) {
     if (job.doubt < 0.35 || person.poker) said(game, job.who, 'claim.believes', { part, action }, id);
     else said(game, job.who, 'claim.doubts', { part, action, why: person.cars >= P.knows ? 'knows' : 'feels' }, id);
@@ -159,6 +162,7 @@ function putOut(game: Here, job: Job, price: number): void {
   }
   job.shake = takeHand(person, price, at);
   job.stage = 'haggle';
+  touches(game, id);
   after(game, job, null);
 }
 

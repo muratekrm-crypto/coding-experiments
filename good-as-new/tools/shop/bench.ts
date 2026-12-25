@@ -6,6 +6,7 @@
 import { demirkuyu } from '../../src/content/people/index.ts';
 import { fairPrice } from '../../src/sim/index.ts';
 import { dateOf, skyOf } from '../../src/sim/day/calendar.ts';
+import { NAMELESS } from '../../src/content/words/index.ts';
 import type { Told, Weather } from '../../src/content/words/index.ts';
 import type {
   Act, Action, BoltId, BoltSpec, CarId, CarSpec, CarState, CauseId, Command, Game, GameEvent, Grade, Lying, Observation, PersonId, SlotId, SlotSpec, Spot, Test, ThingId, Visit, Weather as Sky, Who,
@@ -131,6 +132,9 @@ export class Bench {
   get turning(): boolean { return this.hasCar && this.car.live.rpm !== 0; }
 
   person(id: PersonId): string {
+    // In a white dress nobody has a name, and nobody asks whoever sits behind her for one.
+    if (this.game.state.people[id]?.feast === this.game.state.clock.day) return 'the bride';
+    if (NAMELESS[id] !== undefined) return NAMELESS[id];
     return this.game.content.people?.[id]?.name ?? this.game.state.people[id]?.character?.name ?? demirkuyu.people[id]?.name ?? 'Somebody';
   }
 
@@ -231,6 +235,7 @@ export class Bench {
   /** Something that lies about where nobody would put it. */
   thing({ what, name, where, whose }: Lying): string {
     this.book.seen = what;
+    if (this.game.content.things[what]!.trails !== undefined) return `${cap(where)}, on the ground, ${name}.`;
     return `${this.say('lies there', `${cap(where)} lies ${name}`, `There is ${name} lying ${where}`)}${whose === null ? '' : whose === 'you' ? ', with your own mark on it' : `, with the letter ${whose.charAt(0).toUpperCase()} scratched into it`}.`;
   }
 

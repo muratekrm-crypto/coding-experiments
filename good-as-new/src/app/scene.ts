@@ -12,6 +12,8 @@ import type { FreeCam } from '../test/api.ts';
 import type { Player } from '../world/camera/player.ts';
 import type { How } from '../world/fx/paper.ts';
 import type { Stage } from '../world/render/stage.ts';
+import type { Subtitles } from '../ui/papers/subtitles.ts';
+import type { Papers } from '../world/scenes/shop/visit/papers.ts';
 import type { App } from './app.ts';
 
 /** What a scene is built with. */
@@ -21,6 +23,10 @@ export interface SceneKit {
   readonly controls: ControlSettings;
   readonly sound: AudioGraph;
   readonly foley: Foley;
+  /** The strips of paper that say what somebody says. */
+  readonly subtitles: Subtitles;
+  /** What a visit lays before you. */
+  readonly papers: Papers;
   /** Where the folder `assets` is. */
   readonly base: string;
   /** Told a share from 0 to 1 while things arrive. */

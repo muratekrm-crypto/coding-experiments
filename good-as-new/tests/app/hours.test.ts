@@ -4,7 +4,8 @@ import { Color } from 'three';
 import { DAYLIGHT } from '../../src/world/render/daylight.ts';
 import { isDark, lightAt } from '../../src/world/shop/hours.ts';
 import type { Weather } from '../../src/world/shop/hours.ts';
-import { HourShown } from '../../src/world/scenes/shop/hour.ts';
+import { HourShown, forecast } from '../../src/world/scenes/shop/hour.ts';
+import { slice } from '../../src/content/days.ts';
 
 test('somebody switches on the lamps when it gets dark, and off again in the morning', () => {
   for (const hour of [7, 8, 11, 14, 17]) assert.equal(isDark(lightAt(hour * 60)), false, `${hour} o'clock`);
@@ -42,4 +43,19 @@ test('the sun goes after the clock, quickly, and through a night in some seconds
   assert.equal(hour.shown, 520);
   for (let i = 0; i < 60 * 12; i++) hour.step(1 / 60, { day: 2, minute: 480 });
   assert.equal(hour.shown, 480);
+});
+
+test('a week behind the shutter has all of its weather, and the rain is there before it goes up again', () => {
+  const hour = new HourShown();
+  hour.set({ day: 1, minute: 1070 });
+  const seen = [forecast(slice, hour.day)];
+  for (let day = 2; day <= 8; day++) {
+    for (let i = 0; i < 60 * 2; i++) {
+      const before = hour.day;
+      hour.step(1 / 60, { day, minute: 465 });
+      if (hour.day !== before) seen.push(forecast(slice, hour.day));
+    }
+  }
+  assert.deepEqual(seen.map(({ look }) => look), ['sun', 'sun', 'sun', 'sun', 'grey', 'rain', 'rain', 'rain']);
+  assert.deepEqual(seen.at(-1), { look: 'rain', much: 1 });
 });

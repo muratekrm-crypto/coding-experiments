@@ -72,6 +72,8 @@ interface Style {
   joins?: string;
   /** Feels it, and hasn't heard a voice for years, his own included. */
   palm?: boolean;
+  /** Has letters of their own for it. */
+  mouth?: { readonly [kind in NoiseKind]?: Syllable };
   ends?: string;
 }
 
@@ -98,6 +100,8 @@ const STYLES: Record<PersonId, Style> = {
   nevzat: { more: -2, ends: ', and so on.' },
   salih: { more: 2, stretch: 4, ends: '.' },
   zeki: { trills: true, stretch: 2, ends: '!' },
+  // Loud enough for a hall with nine buses in it.
+  bride: { louder: 0.3, loses: true, mouth: { rattle: { one: 'tangır', twin: 'tungur', long: 'tangırtungurtangır' } }, ends: '!' },
 };
 
 /** A beat, then what comes between it and the next, over and over. */
@@ -151,7 +155,7 @@ export function noise(impression: Impression, who: PersonId, vary = 0): string {
   const { kind, rhythm, sure } = impression;
   const style = STYLES[who] ?? {};
   const take = takeOf(vary);
-  const { one, twin, long } = (style.palm ? PALM : MOUTH)[kind];
+  const { one, twin, long } = style.mouth?.[kind] ?? (style.palm ? PALM : MOUTH)[kind];
   // He whispers what shakes the floor, and lets the whole street know what he can hardly feel.
   const loud = style.palm ? 1 - impression.loud : impression.loud + (style.louder ?? 0);
 
@@ -173,3 +177,12 @@ export function noise(impression: Impression, who: PersonId, vary = 0): string {
   if (loud >= 0.7) return text.toUpperCase() + ends;
   return loud >= 0.35 ? text.charAt(0).toUpperCase() + text.slice(1) + ends : `…${text}${ends}`;
 }
+
+/** So much of it that one knows which it is. */
+const AGAIN = 2;
+const SYLLABLES = /[^aeıioöuü]*[aeıioöuü]+(?:[^aeıioöuü](?![aeıioöuü]))*/gi;
+
+/** The same again for whoever hasn't got it, a syllable at a time. "Tan. Gır. Tun. Gur." */
+export const slowly = (impression: Impression, who: PersonId): string =>
+  noise(impression, who).toLocaleLowerCase('tr').replace(/[^\p{L}]+/gu, ' ').trim().split(' ').slice(0, AGAIN)
+    .flatMap((word) => word.match(SYLLABLES) ?? [word]).map((one) => `${one.charAt(0).toLocaleUpperCase('tr')}${one.slice(1)}.`).join(' ');

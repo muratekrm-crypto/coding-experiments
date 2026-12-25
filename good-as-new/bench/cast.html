@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bench: the theatre</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #14110f;
+      }
+      #view {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #ui {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      .scenes {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 13em;
+        overflow-y: auto;
+        opacity: 0.25;
+        font: 12px/1.5 system-ui, sans-serif;
+      }
+      .scenes:hover {
+        opacity: 1;
+      }
+      .scenes button {
+        display: block;
+        width: 100%;
+        padding: 0 6px;
+        border: 0;
+        background: #14110fcc;
+        color: #e8dcc6;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="view"></div>
+    <div id="ui"></div>
+    <script type="module" src="../src/bench/cast.ts"></script>
+  </body>
+</html>

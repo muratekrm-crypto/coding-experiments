@@ -9,7 +9,7 @@ import type { Texture } from 'three';
 import type { Book } from './book.ts';
 import {
   DECAL_VERTEX, DEFAULT_SHADE, DEFAULT_SURFACE, SET_VERTEX, SKY_FRAGMENT, SKY_VERTEX,
-  decalFragment, glassFragment, liquidFragment, setFragment,
+  decalFragment, glassFragment, liquidFragment, netFragment, setFragment,
 } from './glsl/set.ts';
 import type { LookCode } from './glsl/set.ts';
 import type { Look } from './look.ts';
@@ -45,11 +45,12 @@ export interface SetOptions {
   twoSided?: boolean;
 }
 
-type Kind = 'set' | 'glass' | 'liquid' | 'decal' | 'sky';
+type Kind = 'set' | 'glass' | 'net' | 'liquid' | 'decal' | 'sky';
 
 const SHADERS: Readonly<Record<Kind, { vertex: string; fragment: (look: LookCode) => string }>> = {
   set: { vertex: SET_VERTEX, fragment: setFragment },
   glass: { vertex: SET_VERTEX, fragment: glassFragment },
+  net: { vertex: SET_VERTEX, fragment: netFragment },
   liquid: { vertex: SET_VERTEX, fragment: liquidFragment },
   decal: { vertex: DECAL_VERTEX, fragment: decalFragment },
   sky: { vertex: SKY_VERTEX, fragment: () => SKY_FRAGMENT },
@@ -174,6 +175,11 @@ export class Materials {
   /** Window panes, jars, a tea glass. `tint` 0 is clear, 1 dyes strongly; `clean` 0 is a workshop window. */
   glass({ tint = 0.15, clean = 0.6 }: { tint?: number; clean?: number } = {}): SceneMaterial {
     return this.#over(this.#make('glass', { uGlass: { value: tint }, uClean: { value: clean } }, {}), DoubleSide);
+  }
+
+  /** Tulle: a veil. `threads` is how much of it is in the way, 0 to 1. Points that are `bare` are its bound edge. */
+  net(threads = 0.35): SceneMaterial {
+    return this.#over(this.#make('net', { uNet: { value: threads } }, {}), DoubleSide);
   }
 
   /**

@@ -40,7 +40,8 @@ await main(USAGE, async () => {
   const out = values.out ?? join('shots', basename(file).replace(/(\.play)?\.m?js$/, ''));
   mkdirSync(out, { recursive: true });
 
-  const session = await openPage(options, 'play');
+  // Without a picture in it a page needs no place among those who draw.
+  const session = await openPage(options, 'play', script.options?.draws === false ? async () => () => {} : undefined);
   const player = makePlayer(session, { out, options });
   const began = Date.now();
   try {

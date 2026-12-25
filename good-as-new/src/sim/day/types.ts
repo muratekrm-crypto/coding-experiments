@@ -36,12 +36,16 @@ export interface PlannedVisit {
   since: number;
   /** And what has only just happened, on the way to you. */
   just?: readonly CauseId[];
+  /** What nobody could have found this morning: it breaks a street away from your door, in the weather of that hour. */
+  corner?: readonly CauseId[];
   /** If it isn't left to the road. */
   how?: Comes;
   /** On this day and no other. Everybody else may well come a day later than they meant to. */
   sure?: true;
   /** `ill`: only if something you or the road did to the car gives them a reason. `calm`: only if nobody else has a story today. */
   only?: 'ill' | 'calm';
+  /** To the minute, for whoever has looked at the clock. */
+  clock?: number;
 }
 
 export interface PlannedDay {
@@ -72,6 +76,8 @@ export interface Plan {
   instead: Readonly<Record<CauseId, readonly CauseId[]>>;
   /** What is wrong with the cars of people nobody knows. */
   passing: readonly CauseId[];
+  /** Comes on one of these working days, whichever it turns out to be, and only once. */
+  once?: readonly { visit: PlannedVisit; days: readonly [first: number, last: number] }[];
   /** Across the street. Whoever doesn't come to you goes to him. */
   rival: PersonId;
   /** What Doktor Cengiz doesn't want to do himself: which part is changed, what makes it due, and what he lets them pay you. */
@@ -179,6 +185,8 @@ export interface Caller {
   late?: true;
   /** You have asked whether you may keep the car until tomorrow, and this is what they said. */
   stays?: boolean;
+  /** Breaks on the way here, so that it has been like that since today. */
+  corner?: readonly CauseId[];
   /** What they have noticed about their car. It is thought over while they are still on their way, and gone once it has been said. */
   signs?: Sign[];
 }
@@ -224,6 +232,8 @@ export type Night = Signs & {
   gift: { who: PersonId; with: string } | null;
   /** Whoever has something on their mind that has to do with you. */
   badly: PersonId[];
+  /** Somebody had no hand free for it yesterday. */
+  bouquet?: true;
 };
 
 export interface Days {
@@ -258,6 +268,35 @@ export interface Days {
   queue: CarId[];
   /** What was wrong with the last few strangers. */
   lately: CauseId[];
+  /** From which day on somebody comes who comes once. */
+  once?: Record<string, number>;
+  convoy?: Convoy;
+}
+
+/** What it was like when they came past. */
+export interface Passed {
+  /** `steams`: it has boiled, and is being pushed. `stands`: pushed as well, and for another reason. */
+  how: 'runs' | 'steams' | 'stands';
+  /** The furthest the needle got. */
+  needle: number;
+  /** They still hop along behind it. */
+  tins: boolean;
+  /** What you had tied or taped was still doing what it should at the end. Null: there was nothing. */
+  patch: 'holds' | 'gone' | null;
+  /** You had told them that there was something with the water. */
+  warned: boolean;
+  /** Lands in front of your door as they come past, or lies there in the morning, or never comes. */
+  bouquet: 'now' | 'morning' | null;
+}
+
+/** A wedding on its way to your door. */
+export interface Convoy {
+  who: PersonId;
+  car: CarId;
+  job: number | null;
+  /** Minutes since midnight. */
+  at: number;
+  past: Passed | null;
 }
 
 export interface DaysState {
@@ -305,6 +344,8 @@ export type DayCommand =
   | { type: 'day.overnight'; visit: number }
   /** You drink tea until the next one comes. */
   | { type: 'day.rest' }
+  /** Somebody has got married, and all of them come past. It is as late as it has to be for that. */
+  | { type: 'day.convoy' }
   /** The inspector's table: the next bonnet goes up. */
   | { type: 'day.inspect'; car: CarId }
   /** The shutter comes down, whatever is still open. What follows is a morning, or the first day of some weeks. */
@@ -341,6 +382,7 @@ export type DayEvent =
   | { type: 'day.mended'; who: PersonId; car: CarId; by: 'you' | PersonId; parts: SlotId[]; cost: number }
   /** Nobody else is coming. */
   | { type: 'day.quiet' }
+  | ({ type: 'convoy.passed'; who: PersonId; car: CarId } & Passed)
   | { type: 'day.inspected'; car: CarId; who: PersonId; left: number }
   /** A car that isn't finished: `here` over night, or home with its owner as it is. */
   | { type: 'day.stays'; car: CarId; who: PersonId; here: boolean }

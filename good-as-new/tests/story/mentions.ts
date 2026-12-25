@@ -40,7 +40,7 @@ const MENTIONS: Readonly<Record<string, Mention>> = {
     words: /\byour (hands?|sleeve|chest|ears?|forehead|mouth|spanner go|feet)\b|\bleans over to you\b|\bmoves you\b|\buntil you look up\b|\bcomes up close\b|\bwhere you are looking\b|\bholds out a spanner\b/i,
     asks: fact('you'), there: ({ you }) => you !== 'out',
     // In the evening he calls you in first, and in the dark there is no way out.
-    but: ['sabri.gives chain', 'sabri.gives key', 'sabri.gives rod', 'sabri.takes rod', 'sabri.sets rod', 'shop.card', 'sabri.shows chain'],
+    but: ['sabri.gives chain', 'sabri.gives key', 'sabri.takes down key', 'sabri.gives rod', 'sabri.takes rod', 'sabri.sets rod', 'shop.card', 'sabri.shows chain'],
   },
   'a glass of yours': { words: /\btea you left\b|\bYour tea is\b/i, asks: played, there: (_facts, { director: { story } }) => ['seref.puts', 'sabri.pours', 'sabri.gives tea'].some((one) => (story.often[one] ?? 0) > 0) },
 };

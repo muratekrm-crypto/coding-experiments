@@ -5,6 +5,7 @@
  */
 import type { LineId, Said } from '../../sim/people/lines.ts';
 import type { PersonId } from '../../sim/people/types.ts';
+import { bride } from './bride.ts';
 import { common } from './common.ts';
 import type { Loose } from './fill.ts';
 import { fikret } from './fikret.ts';
@@ -22,14 +23,14 @@ export { noise } from './noise.ts';
 export { NOTICED, noticed } from './noticed.ts';
 export type { Noticed } from './noticed.ts';
 export { page } from './notes.ts';
-export { called } from './called.ts';
+export { called, NAMELESS } from './called.ts';
 export { fits, nextScene, SCENES, scene, spent } from './scenes.ts';
 export type { Scene, SceneId } from './scenes.ts';
 export * as you from './you.ts';
 export type { About, Mood, Spoken, Told, Weather } from './types.ts';
 
 /** Who has a voice of their own, for everything they can say or for a few lines so far. */
-export const VOICES: Readonly<Record<PersonId, Stock>> = { hayri, fikret, sabri, seref, ...others };
+export const VOICES: Readonly<Record<PersonId, Stock>> = { hayri, fikret, sabri, seref, bride, ...others };
 
 export const linesOf = (stock: Stock | undefined, line: LineId): readonly (string | Group<LineId>)[] =>
   (stock?.[line] ?? []) as readonly (string | Group<LineId>)[];
@@ -49,7 +50,8 @@ export interface Before {
 export function known({ who, facts }: Pick<Said, 'who' | 'facts'>, about: About, { moved = true, far = false, event = false, gap = false, taught = true, first = false, lamp }: Before = {}): Loose {
   const loose = facts as Loose;
   return {
-    weather: about.weather, siftah: about.siftah, back: about.back, moved, far, event, gap, taught, first, lamp, lastSay: about.last?.say, lastTea: about.last?.tea, lastSettled: about.last?.settled,
+    weather: about.weather, siftah: about.siftah, back: about.back, moved, far, event, gap, taught, first, lamp, lastSay: about.last?.say, lastTea: about.last?.tea, lastSettled: about.last?.settled, lastFeast: about.last?.feast,
+    feast: about.around.feast,
     own: loose['whom'] === who, ...loose['impression'] as object | undefined, ...loose,
   };
 }

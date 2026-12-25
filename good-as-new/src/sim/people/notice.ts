@@ -28,7 +28,9 @@ export type When =
   /** On the loop: round every bend, over every bump, whenever one stops or sets off, and at one speed and no other. */
   | 'bends' | 'bumps' | 'stopping' | 'speed'
   /** When the foot comes off the gas. */
-  | 'lifting';
+  | 'lifting'
+  /** As long as the wheels go round, and not a moment longer, whatever the engine does. */
+  | 'rolling';
 
 export type Smell = 'rubber' | 'petrol' | 'sweet' | 'oil' | 'exhaust';
 
@@ -275,8 +277,21 @@ function whenOf(moments: readonly Moment[], much: (one: Moment) => number): Pick
   if (has('hill') && has('town')) against('hill', at('hill'), at('town'));
   if (has('open') && has('town')) against('road', at('open'), at('town'));
   if (has('town')) against('standing', at('stand'), at('town'));
+  if (isRolling(moments, much)) {
+    // Most people are only warm once they roll, but it isn't the warmth.
+    found.splice(0, Infinity, { when: 'rolling', by: 2 }, ...found.filter(({ when }) => when === 'hill' || when === 'road'));
+  }
   const when = found.sort((a, b) => b.by - a.by).map((one) => one.when);
   return { when: when.length === 0 ? ['always'] : when, minutes: minutesOf(moments, much, when[0]) };
+}
+
+/** Moments at which it goes along the road. */
+const ROLLS: readonly Moment['at'][] = ['town', 'hill', 'open'];
+
+/** Nothing at all at the kerb, cold or warm, and there on every road, at any speed. */
+function isRolling(moments: readonly Moment[], much: (one: Moment) => number): boolean {
+  const [on, off] = [moments.filter(({ at }) => ROLLS.includes(at)), moments.filter(({ at }) => !ROLLS.includes(at))];
+  return on.length > 0 && off.some(({ at }) => at === 'stand') && on.every((one) => much(one) > FAINT) && off.every((one) => much(one) === 0);
 }
 
 /** The minute after which it is gone, or before which it isn't there. */

@@ -3,7 +3,7 @@
  * card that gives up and comes back, a storage that doesn't answer, no sound, and no picture at all.
  *   node tools/play.mjs tools/plays/onebolt-slips.mjs [--dist dist]
  */
-export const options = { page: 'index.html', size: '800x500' };
+export const options = { page: 'index.html', query: 'scene=onebolt', size: '800x500' };
 
 const FRAME = 1 / 60;
 

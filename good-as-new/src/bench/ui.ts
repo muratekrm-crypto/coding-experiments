@@ -236,7 +236,7 @@ const pick = (i: number) => {
   finger.choose(element);
 };
 const pickNamed = (label: string) => pick(ui.desk.finger.choices().findIndex((one) => one.getAttribute('aria-label') === label));
-const TODAY = { day: 3, weekday: 2, date: 15, month: 3 };
+const TODAY = { day: 3, weekday: 2, date: 28, month: 8 };
 const chart = (tab: keyof typeof SETTINGS.tabs) => () => ui.chart(tab);
 const inDrawer = (is: Record<Slot, Entry['is']>) => () => {
   drawer = is;
@@ -336,7 +336,7 @@ const SCENES: Record<string, () => unknown> = {
   'seref': () => tell('seref'),
   'heard': () => tell('heard'),
   'thanks': () => tell('thanks'),
-  'calendar': () => answered(ui.calendar.show(TODAY, { day: 4, weekday: 3, date: 16, month: 3 }).torn),
+  'calendar': () => answered(ui.calendar.show(TODAY, { day: 4, weekday: 3, date: 29, month: 8 }).torn),
   'sunday': () => ui.calendar.show({ day: 7, weekday: 6, date: 19, month: 3 }),
   'tin': () => void ui.tin({ money: long ? 124_350 : 1250, before: long ? 98_600 : 990, owed: [{ to: 'Hayri Bey', sum: 170, when: 'when the pension comes' }, ...(long ? [{ to: 'Gülizar Hanım', sum: 1240, when: 'she says Tuesday' }, { to: 'Şerafettin', sum: 85 }] : [])] }).shut.then(() => happened.push('the tin is shut')),
   'notebook': () => ui.notebook.show({ sections: BOOK, open: 2, turned: (page) => void happened.push(`page ${page}`) }),

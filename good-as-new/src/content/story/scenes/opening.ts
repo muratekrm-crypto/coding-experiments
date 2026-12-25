@@ -11,6 +11,10 @@ const firstVisit: Cond = { all: [{ is: 'number', of: 1 }, { is: 'owner', of: 'ha
 /** Whoever has their hands in there already, or somebody's hand in theirs, needs nobody to point at the key. */
 const knows: readonly Cond[] = [{ on: 'engine.started' }, { on: 'bolt.turned' }, { on: 'bolt.cracked' }, { is: 'stage', of: ['haggle', 'work'] }];
 
+/** What wants a ten, and what wants a seventeen. Not what holds the belt: there the thirteen has its moment, and nothing comes before it. */
+const SMALL = ['clamp_pos_nut', 'clamp_neg_nut', 'coil_nut_1', 'coil_nut_2', 'cover_nut_1', 'cover_nut_2', 'cover_nut_3', 'cover_nut_4', 'shield_screw_1', 'shield_screw_2', 'shield_screw_3'];
+const THICK = ['starter_bolt_1', 'starter_bolt_2', 'starter_bolt_3', 'mount_l_bolt_1', 'mount_l_bolt_2', 'mount_r_bolt_1', 'mount_r_bolt_2'];
+
 export const opening: readonly Scene[] = [
   {
     id: 'first light',
@@ -23,6 +27,10 @@ export const opening: readonly Scene[] = [
     instead: ['arrive.first'],
     meanwhile: [
       { when: pulls(3), go: 'up' },
+      // Or in one go, and then nobody has counted.
+      { when: { all: [{ on: 'day.began' }, { not: { played: 'shop.up' } }] }, go: 'up' },
+      // Let go before anybody has said a word about the key: then nobody says it to an empty bay.
+      { when: { any: [{ on: 'job.handed' }, { on: 'job.left' }] }, go: 'end' },
       // Whoever knocks from in here is heard out there, and he is the last person who would knock back.
       { when: { all: [{ on: 'you.raps' }, { played: 'hayri.shoes' }, { is: 'pulls', of: 0 }] }, does: [{ who: 'hayri', does: 'hayri.hush', at: 'outside', looks: 'nothing' }] },
     ],
@@ -39,11 +47,13 @@ export const opening: readonly Scene[] = [
       { name: 'belt', does: [{ who: 'shop', does: 'shop.belt' }], until: { any: [pulls(3), { after: 10 }] }, then: 'up' },
       { name: 'he does it', does: [{ who: 'sabri', does: 'sabri.pulls', at: 'chain', looks: 'nothing' }] },
 
-      // The title goes up with the shutter. Nobody talks into it.
-      { name: 'up', order: 'open', quiet: true, does: [{ who: 'shop', does: 'shop.up' }, { who: 'hayri', does: 'hayri.caught', at: 'gate', looks: 'you' }, { who: 'sabri', does: 'sabri.sits', at: 'stool', looks: 'hands' }] },
+      // The title goes up with the shutter. Nobody talks into it: he stands there, and takes three seconds too long.
+      { name: 'up', order: 'open', quiet: true, does: [{ who: 'shop', does: 'shop.up' }, { who: 'hayri', does: 'hayri.caught', at: 'gate', looks: 'you' }, { who: 'sabri', does: 'sabri.heard nothing', at: 'stool', looks: 'hands' }] },
       { name: 'caught', does: [{ who: 'hayri', does: 'hayri.hat in hands', at: 'gate', with: 'hat', says: 'hayri.opening.3' }] },
       { name: 'who he is', does: [{ who: 'hayri', does: 'hayri.stands', at: 'gate', with: 'hat', says: 'hayri.opening.4' }] },
       { name: 'the pump', does: [{ who: 'shop', does: 'shop.pump on' }, { who: 'sabri', does: 'sabri.raps', at: 'stool', looks: 'you' }], until: { any: [{ on: 'engine.started' }, { after: 4 }] } },
+      // It is loud, so nobody hears him come.
+      { name: 'he comes', does: [{ who: 'sabri', does: 'sabri.stands', at: 'you', looks: 'you' }] },
       { name: 'the pump stops', does: [{ who: 'shop', does: 'shop.pump off' }, { who: 'sabri', does: 'sabri.booms', at: 'you', says: 'sabri.opening.2' }] },
       { name: 'both have heard it', quiet: true, does: [{ who: 'hayri', does: 'hayri.hears him', with: 'hat', looks: 'hat' }] },
       { name: 'in', order: 'greet', quiet: true, does: [{ who: 'hayri', does: 'hayri.pushes', at: 'tail', looks: 'car' }] },
@@ -96,5 +106,15 @@ export const opening: readonly Scene[] = [
     if: { is: 'number', of: 1 },
     keeps: 12,
     steps: [{ name: 'holds it out', does: [{ who: 'sabri', does: 'sabri.gives spanner', at: 'you', with: 'spanner', says: 'sabri.opening.6' }] }],
+  },
+  {
+    id: 'ten', about: 'a small nut, and he has that one in his pocket as well', rank: 'visit', cast: ['sabri'], again: 'never', needs: ['sabri'], keeps: 12,
+    on: [{ on: 'bolt.turned', is: { bolt: SMALL } }, { on: 'bolt.cracked', is: { bolt: SMALL } }], if: { is: 'stage', of: ['talk', 'work'] },
+    steps: [{ name: 'holds it out', does: [{ who: 'sabri', does: 'sabri.gives spanner', at: 'you', with: 'spanner', says: 'sabri.spanners.1' }] }],
+  },
+  {
+    id: 'seventeen', about: 'a thick one', rank: 'visit', cast: ['sabri'], again: 'never', needs: ['sabri'], keeps: 12,
+    on: [{ on: 'bolt.turned', is: { bolt: THICK } }, { on: 'bolt.cracked', is: { bolt: THICK } }], if: { is: 'stage', of: ['talk', 'work'] },
+    steps: [{ name: 'holds it out', does: [{ who: 'sabri', does: 'sabri.gives spanner', at: 'you', with: 'spanner', says: 'sabri.spanners.2' }] }],
   },
 ];

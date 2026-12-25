@@ -55,15 +55,15 @@ export class Teller {
     const same = this.#last === who && HE.has(who);
     this.#last = who;
     return cap(text.replaceAll("{who}'s", same ? 'his' : `${this.#name(who)}'s`).replace('{who}', () => (same ? 'he' : HE.has(who) ? this.#first(who) : this.#name(who))).replaceAll('{who}', HE.has(who) ? 'he' : this.#name(who))
-      .replaceAll('{owner}', owner === null ? 'the customer' : this.#name(owner)).replace(/([.!?] )he\b/g, '$1He'));
+      .replaceAll('{owner}', owner === null ? 'the customer' : this.#name(owner)).replace(/([.!?] )(\p{Ll})/gu, (_, stop: string, first: string) => `${stop}${first.toUpperCase()}`));
   }
 
   line({ who, how, bubbles, mood, seen, since }: Speech, acted: Beat | null): string[] {
     const name = this.#name(who);
     const said = bubbles.join(' … ');
     this.#last = who;
-    // What the rules see somebody do, and what one has just seen him do, is one and the same.
-    const same = acted?.type === 'act' && acted.who === who && acted.at === since;
+    // What the rules see somebody do, and what one has just seen him do, is one and the same. How he stands there isn't.
+    const same = acted?.type === 'act' && ACTS[acted.does].pose !== true && acted.who === who && acted.at === since;
     const again = seen !== undefined && this.#known(seen);
     return [
       ...(seen === undefined || same || again ? [] : [cap(seen)]),

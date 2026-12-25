@@ -22,6 +22,7 @@ import type { Expression, Feeling } from './face.ts';
 import type { Mouth } from './puppet-mesh.ts';
 import type { Gait, Seat } from './puppet-moves.ts';
 import { ahead, between, ease, flat } from './puppet-moves.ts';
+import { cabin } from './puppet-drape.ts';
 import { SIDES, chance, turned, way } from './puppet-rig.ts';
 import type { Side } from './puppet-rig.ts';
 import { Puppet, RATE } from './puppet.ts';
@@ -100,6 +101,8 @@ interface Run {
   mouth: Mouth | null;
   gaze: Gaze | null;
   pace: number;
+  /** Steps that only this clip takes. */
+  strides: Partial<Gait> | null;
   readonly hands: Partial<Record<Side, Claim>>;
 }
 
@@ -137,6 +140,10 @@ export interface PersonNow extends Here {
 const UP = new Vector3(0, 1, 0);
 const DEG = 180 / Math.PI;
 const clamp = (x: number, low: number, high: number): number => Math.min(high, Math.max(low, x));
+/** By how much the steps of somebody grow who hurries, against how much quicker they come. */
+const LONGER = 0.65;
+/** What is left after a pose of a back that has gone along with a hand: while the hand is there, and when it has gone somewhere else. */
+const [LEANS, STRAIGHTENS] = [0.97, 0.84] as const;
 /** Nobody who loads a game sees more of it than this. */
 const REMEMBERS = 12 * 60 * RATE;
 /** Poses that somebody needs to stand there as if he had stood there for long. */
@@ -167,6 +174,10 @@ export class Person implements Stage {
   #voice: Voice | null = null;
   /** How far the trunk goes along with a hand that touches something, metres, in his own space. */
   readonly #along = new Vector3();
+  /** How much of it is for where his hands are now, and how much for where they were. */
+  readonly #goes = new Vector3();
+  readonly #went = new Vector3();
+  readonly #to: Record<Side, Where | null> = { r: null, l: null };
   readonly #sums = Object.fromEntries(PARTS.map((part) => [part, [0, 0, 0, 0, 0, 0, 0, 0, 0]])) as Record<Part, number[]>;
   /** How he walks when nothing is the matter, and how he does now. */
   readonly #own: Readonly<Gait>;
@@ -216,12 +227,15 @@ export class Person implements Stage {
   place(at: Vector3, yaw = 0): void {
     this.puppet.place(at, yaw);
     this.#way = null;
+    for (const cloth of this.puppet.drapes.values()) cloth.room = null;
   }
 
   placeSeated(seat: Seat): void {
     this.#seat = seat;
     this.puppet.placeSeated(seat);
     this.#way = null;
+    // Whoever is put into a car has all her cloth in there with her.
+    for (const cloth of this.puppet.drapes.values()) [cloth.room, cloth.spill] = [this.#on === null ? null : cabin(seat), 0];
   }
 
   /** Does something. Whoever else is using a layer it needs has to stop; the rest goes on. */
@@ -245,6 +259,16 @@ export class Person implements Stage {
   /** What is he at? The newest first. */
   get doing(): readonly ClipName[] {
     return this.#runs.filter(({ over, rank }) => !over && rank !== 'stands').map(({ name }) => name).reverse();
+  }
+
+  /** Whether he is still at something he was asked to do. What he says doesn't count: that is his voice. */
+  get busy(): boolean {
+    return this.#runs.some(({ rank, over, name }) => rank === 'does' && !over && name !== 'talks');
+  }
+
+  /** Asks him to come to an end with it. Clips that hold on end at once, others finish what they are at. */
+  ends(): void {
+    for (const run of this.#runs) if (run.rank === 'does' && run.name !== 'talks') run.actor.on = false;
   }
 
   /** Everything he was asked to do ends, and he stands there. */
@@ -272,6 +296,8 @@ export class Person implements Stage {
   walk(points: readonly Vector3[], yaw: number | null = null): void {
     this.#way = { points: points.map(({ x, y, z }) => [x, y, z]), yaw };
     for (const side of SIDES) this.plant(side, null, 0, this.#clock, 5, 0.03, 0);
+    // Whoever has been called back doesn't go there first.
+    this.puppet.moves.forget();
     this.puppet.walk(points, yaw);
   }
 
@@ -318,10 +344,17 @@ export class Person implements Stage {
     this.#pins[side] = { from: foot.at.clone(), fromYaw: foot.yaw, fromHeel: this.#heels[side], to: at?.clone() ?? null, yaw: at === null ? 0 : yaw, start, over: Math.max(1, over), high, heel };
   }
 
-  pace(part: Actor, share: number): void {
+  pace(part: Actor, share: number, least = 0): void {
     const run = this.#runs.find(({ actor }) => actor === part);
     if (run === undefined) return;
-    run.pace = share;
+    run.pace = Math.max(share, Math.min(1, least / this.#own.poses));
+    this.#stride();
+  }
+
+  strides(part: Actor, how: Partial<Gait> | null): void {
+    const run = this.#runs.find(({ actor }) => actor === part);
+    if (run === undefined) return;
+    run.strides = how;
     this.#stride();
   }
 
@@ -331,11 +364,12 @@ export class Person implements Stage {
     this.#stride();
   }
 
-  /** Whoever is in a hurry takes his steps quicker, not longer. */
+  /** Whoever is in a hurry takes his steps quicker, and a little longer. */
   #stride(): void {
     let share = 1;
     for (const { over, pace } of this.#runs) if (!over && pace !== 1) share = pace;
-    Object.assign(this.puppet.moves.gait, this.#gait, { poses: this.#gait.poses * share * this.#yields });
+    Object.assign(this.puppet.moves.gait, this.#gait, { poses: this.#gait.poses * share * this.#yields, step: this.#gait.step * (share < 1 ? 1 + (1 - share) * LONGER : 1) });
+    for (const { over, strides } of this.#runs) if (!over && strides !== null) Object.assign(this.puppet.moves.gait, strides);
   }
 
   /** A feeling gets into the legs, and more slowly than into the face. `share` 1: at once. */
@@ -455,7 +489,7 @@ export class Person implements Stage {
     actor.now = this.#clock;
     const run: Run = {
       name, args, seed, rank, clip, actor, script: clip.script(actor, args), from: this.#here(), had: this.things.save(), begun: this.#clock,
-      over: false, until: null, feels: null, mouth: null, gaze: null, pace: 1, hands: {},
+      over: false, until: null, feels: null, mouth: null, gaze: null, pace: 1, strides: null, hands: {},
     };
     this.#runs.push(run);
     return run;
@@ -513,6 +547,8 @@ export class Person implements Stage {
     this.#act(poses);
     this.puppet.look(this.#lookAt());
     this.puppet.pass(poses / RATE);
+    this.things.settle(poses, this.puppet.moves.drive);
+    this.things.sway();
   }
 
   /** Everything but the picture. */
@@ -696,12 +732,31 @@ export class Person implements Stage {
     if (poses > 0) {
       const want = v1.set(0, 0, 0);
       for (const side of SIDES) if (this.palms[side].share > 0.05) want.add(this.palms[side].lacks);
-      along.multiplyScalar(0.97).addScaledVector(want, 0.55);
+      const [now, was] = [this.#goes, this.#went];
+      if (SIDES.map((side) => this.#lets_go(side)).some(Boolean)) {
+        was.add(now);
+        now.set(0, 0, 0);
+      }
+      was.multiplyScalar(STRAIGHTENS ** poses);
+      now.multiplyScalar(LEANS).addScaledVector(want, 0.55);
+      along.copy(now).add(was);
+      if (along.length() > 0.55) {
+        const share = 0.55 / along.length();
+        for (const one of [now, was, along]) one.multiplyScalar(share);
+      }
     }
-    if (along.length() > 0.55) along.setLength(0.55);
     if (along.length() < 0.002) return [0, 0, 0];
     const down = Math.min(0, along.y);
     return [clamp(along.z * 0.65 + down * 0.8, -0.6, 0.35) * 95, clamp(-along.x * 20, -12, 12), clamp(-along.x * 55, -22, 22)];
+  }
+
+  /** This hand has just been sent somewhere else, and the other one isn't on anything that he leans over for. */
+  #lets_go(side: Side): boolean {
+    const { to } = this.palms[side];
+    if (to === this.#to[side]) return false;
+    this.#to[side] = to;
+    const other = this.palms[side === 'r' ? 'l' : 'r'];
+    return !(other.share > 0.05 && other.come > 0.5 && other.to !== null && 'on' in other.to);
   }
 
   #mien(now: Puppet['face']['now']): void {
@@ -834,7 +889,11 @@ export class Person implements Stage {
     const [goes, went] = [this.#way?.points.at(-1), now.way?.points.at(-1)];
     const same = goes !== undefined && went !== undefined && Math.hypot(goes[0] - went[0], goes[2] - went[2]) < 0.05;
     if (!now.sits && Math.hypot(root.x - now.at[0], root.z - now.at[2]) > (same ? 0.3 : 0.05)) this.puppet.place(new Vector3(...now.at), now.yaw);
-    if (now.way !== null && this.puppet.still) this.walk(now.way.points.map((p) => new Vector3(...p)), now.way.yaw);
+    if (now.way !== null && this.puppet.still) {
+      // Whoever was taking his last step has arrived: he isn't to go the whole way again.
+      const there = went !== undefined && Math.hypot(root.x - went[0], root.z - went[2]) < 0.15;
+      this.walk(now.way.points.slice(there ? -1 : 0).map((p) => new Vector3(...p)), now.way.yaw);
+    }
   }
 
   dispose(): void {

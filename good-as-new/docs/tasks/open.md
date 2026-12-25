@@ -9,6 +9,7 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | `assets-src/cars/keklik/skin.py` belongs in `assets-src/lib/` before a second car is built | second car |
 | Wet ground hardly looks wet: ripples, darker stone, long reflections | 1.18 |
 | Snow takes the treble out of the street, not yet out of the echo and your own hands | winter milestone |
+| Snow lies on the road (1.18), but the plane tree beside the shop still stands in full green, and roofs, canopy and cars have none | 5.03 |
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | in the briefs of 3.03 and 3.08 |
 | On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
@@ -79,3 +80,12 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | Trade: how soon the torque wrench hangs on the wall depends on how freely a bot spends (a fifth of the tin). A person buys it when they want it: watch the first strangers | 2.28 |
 | A hedge of the trade that wants to be seen: with `state.trade` a part can be `away` (`part.taken`) and a fitted one can come from anywhere (`why: 'none'`). The views don't know either yet | 1.34 |
 | Lint in the light (`src/world/looks/motion/lint.ts`) is right when it moves; in a still at double resolution the curls look like small white scribbles on a hat, or on the ground before the gate. None in front of a face or of anything one looks at, and none outside in the sun | 1.13, 1.32 |
+| Weather and steam (1.18): the water that a boiling radiator throws up can hardly be seen, and there is no shimmer of heat over an exhaust | 1.30, or the round after the next critic |
+| The wipers have no rule in the simulation: they go with the running engine as soon as there is water on the glass (`src/world/weather/wipers.ts`). There is a knob for them in the cabin (`wipers_knob`) | 2.13 (a drive in the rain) |
+| Nobody who hasn't read the briefs has named the sixteen strips of steam, smoke, sparks and drips yet (`docs/tasks/1.18.md`, check 2) | the lead, before 1.31 |
+| The shop's budget with weather in it hasn't been measured in the whole shop, only by the parts: 5 calls and 15,458 triangles more on high, 5 and 7,788 on low | 1.30 |
+| White cloth in the noon sun of the gate burns out: a bride glows like a lamp there, and one can't read the notes on her dress. The same light eats the faces near the door and the white boot of Hayri's car | 1.13 |
+| Her father's calm, listening, trusting and seeing look nearly the same (1.11b). The hem that has been through the rain is hardly grey, and the note she unpins is pink on the dress and green in her hand | 1.30e |
+| Everybody's head went through the glass of the open car door, and somebody whose game was loaded could walk his way twice: mended by 1.11b in `clips/car.ts`, `clips/places.ts` and `act.ts`. Whoever makes the next car has to measure `car.beside`, `car.pillar` and all `rear.*` places for it | 3.04 (the Fındık), 4.03 |
+| One's own breath in the cold (1.18, `others` in `src/world/scenes/shop/gives.ts`): in a still of the second Monday it is a white ball of cotton at the chain, and the lead had to look into the code to learn what it was. It moves with every breath, so it may be clear when one plays. If not: thinner, larger, from the lower edge of the picture upwards | 1.30 (does a stranger say "it's cold"?) |
+| The pack `tools` is asked for twice (`src/world/scenes/shop/hands.ts`: once by the old `loadModel`, once by `shop.models`), and before one can press *New game* 28 MB have been asked for, people and radio included. The title needs a tenth of that | 1.30, with the old `src/hands/model.ts` |

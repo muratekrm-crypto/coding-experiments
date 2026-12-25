@@ -7,11 +7,11 @@ import { leavesHow, noticed } from '../job/ears.ts';
 import { carOf } from '../job/inside.ts';
 import type { How } from '../people/lines.ts';
 import type { PersonId } from '../people/types.ts';
-import { needOf } from '../people/needs.ts';
+import { needFor } from '../people/needs.ts';
 import { characterOf, regard, trust } from '../people/opinion.ts';
 import type { Need } from '../people/types.ts';
-import { gapAfter, leftOf, today } from './calendar.ts';
-import { dueOf, garageOf, goAcross } from './garage.ts';
+import { gapAfter, leftOf, skyOf, today } from './calendar.ts';
+import { breaks, dueOf, garageOf, goAcross } from './garage.ts';
 import { DAYS } from './tune.ts';
 import type { Caller, Comes, Gone, Here } from './types.ts';
 
@@ -82,6 +82,12 @@ function arrive(game: Here, caller: Caller, early: number): void {
   caller.at = now(game);
   caller.until = caller.at + patience(game, caller);
   caller.stage = 'door';
+  if (caller.corner !== undefined) {
+    game.send({ type: 'car.world', car, ambient: skyOf(game.content.plan, game.state.clock.day).day });
+    breaks(game, car, caller.corner);
+  }
+  // The day they come on is the day.
+  if (characterOf(game.state, game.content, who).marries !== undefined && game.state.people[who]!.feast === undefined) game.send({ type: 'people.marries', id: who });
   // That takes the rules longer than anything else, so it is done before anybody can be seen.
   if (caller.job === null) caller.signs = noticed(game as unknown as Parameters<typeof noticed>[0], caller);
   game.emit({ type: 'day.arrives', visit, who, car, why, how, from, ...(late && { late }) });
@@ -99,11 +105,11 @@ export function greet(game: Here, { visit }: { visit: number }): void {
   const caller = waiting(game, visit);
   if (inHand(game).length >= DAYS.jobs) return sit(game, { visit });
   const { errand } = game.content.plan;
-  const { who, car, why, how, since, signs } = caller;
+  const { who, car, why, how, since, corner, signs } = caller;
   if (caller.job === null) {
     game.send({
       type: 'job.open', car, who, ...(signs && { signs }),
-      ...(since > 0 ? { since } : {}), ...(how === 'foot' || how === 'here' ? {} : { how }),
+      ...(since > 0 || corner !== undefined ? { since } : {}), ...(how === 'foot' || how === 'here' ? {} : { how }),
       ...(why === 'sent' || why === 'rent' ? { agreed: { slot: errand.slot, action: 'replace', grade: 'original', price: why === 'sent' ? errand.price : 0 } } : {}),
     });
     caller.job = game.state.jobs.at(-1)!.id;
@@ -131,7 +137,7 @@ export function rest(game: Here): void {
 
 /** What they need the car for before you open again, on a Thursday that is two nights. Null: nothing they couldn't put off. */
 function needs({ state, content }: Here, who: PersonId): Need | null {
-  const { what, until } = needOf(characterOf(state, content, who), state.clock.day);
+  const { what, until } = needFor(state, content, who, state.clock.day);
   return until !== null && until <= (gapAfter(content.plan, state.days.number) || Infinity) ? what : null;
 }
 
@@ -191,8 +197,13 @@ function gone(game: Here, caller: Caller, why: Gone, how = goesHow(game, caller)
 /** Not today. If there is no tomorrow this week, whoever has something to say to you keeps it, and the others can't wait so long. */
 export function putOff(game: Here, caller: Caller, why: Extract<Gone, 'tomorrow' | 'late' | 'shut'>): void {
   const { state: { days }, content: { plan, town } } = game;
-  const { who, car, why: about, plan: visit, from } = caller;
+  const { who, car, why: about, plan: visit, from, corner, stage } = caller;
   gone(game, caller, why);
+  if (corner !== undefined) {
+    // Nobody is late for a wedding by a day. If you haven't seen them, it wasn't today.
+    if (stage === 'expected') days.done = days.done.filter((id) => id !== visit);
+    return;
+  }
   if (!hasReason(game, caller)) return;
   if (leftOf(plan, days.number) > 0 && (town.cars[car] !== undefined || why === 'tomorrow')) {
     if (about === 'rent') days.rent.oil++;

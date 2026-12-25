@@ -58,6 +58,8 @@ export function needed(game: Here, job: Job, run: CarRun, found: readonly Findin
 /** Whether your hands have done it any good: a bolt that was only undone and done up again is no repair. */
 function helped(run: CarRun, job: Job, acts: readonly string[]): boolean {
   if (acts.includes('patch.put') || acts.some((act) => act.startsWith('fluid.'))) return true;
+  // Or something that had no business in there.
+  if ((job.things ?? []).length > 0) return true;
   const { bad, loose } = job.before;
   return Object.entries(bad).some(([slot, was]) => badness(run, slot) < was.bad) || loose.some((bolt) => !isLoose(run, bolt));
 }

@@ -22,6 +22,8 @@ export type Stand = Exclude<Spot, 'way'>;
 export const LISTENS = 4;
 /** Somebody has to be so far from the line of a car. */
 const APART = 1.25;
+/** And no farther than anybody can stand from its doors, where it goes dead straight: whoever has slapped its roof isn't in its way. */
+const BESIDE = 1.06;
 /** The shutter has to be up so far, in metres, before anybody drives in. */
 const HIGH = 2;
 /** Metres in front of the door where they wait for that. */
@@ -30,6 +32,8 @@ const BEFORE = 7.6;
 const QUEUE = 5;
 /** Metres before the edge of the yard at which somebody looks whether it is free. */
 const LOOKS = 9;
+/** Seconds that a car which stands gives somebody to step aside. Nobody waits for ever. */
+export const LETS = 4;
 
 /** On the way: from where to where, how far, and how. */
 export interface Trip extends Going {
@@ -106,6 +110,8 @@ export class Traffic {
   onGone: (id: CarId) => void = () => {};
   /** Has waited for somebody who stands in the way. */
   onWaits: (id: CarId) => void = () => {};
+  /** Whether somebody else than you is still right before it. It doesn't set off then, for a while. */
+  isBefore: (id: CarId) => boolean = () => false;
   /** With somebody's car on its hook, or nothing. */
   tow: Tow | null = null;
   readonly #kit: TrafficKit;
@@ -113,6 +119,8 @@ export class Traffic {
   /** Who drives before the door just now. */
   #yard: string | null = null;
   #waited = 0;
+  /** Seconds that it has let somebody step aside. */
+  #lets = 0;
 
   constructor(kit: TrafficKit) {
     this.#kit = kit;
@@ -274,7 +282,7 @@ export class Traffic {
     const end = !last ? Infinity
       : going.to === 'apron' ? way.where(({ z }) => z <= APRON)
       : going.to === 'road' && way.gear > 0 ? way.where(({ x }) => x >= queued(going.nth).x) : Infinity;
-    const until = Math.min(end, this.#free(car, way));
+    const until = Math.min(end, this.#held(car, dt) ? going.at : this.#free(car, way));
     const before = going.at;
     const run = runFor(this.#kit.game().state.cars[car.id]!, this.#kit.game().content);
     let there = going.driver.step(dt, going, way, run, until);
@@ -303,6 +311,16 @@ export class Traffic {
     this.onStands(car.id, going.to);
   }
 
+  /** Whoever stands sets off when there is nobody before him any more. Once it rolls they have to look after themselves. */
+  #held({ id, going }: Rolling, dt: number): boolean {
+    if (going!.speed > 0.02) this.#lets = 0;
+    else if (this.#lets < LETS && this.isBefore(id)) {
+      this.#lets += dt;
+      return true;
+    }
+    return false;
+  }
+
   /** Metres along its way that are free: nobody drives over anybody, through a shutter or into another car. */
   #free(car: Rolling, way: Way): number {
     const { at, by, to } = car.going!;
@@ -329,7 +347,7 @@ export class Traffic {
       const pose = way.at(at + ahead);
       const [dx, dz] = [x - pose.x, z - pose.z];
       const [across, along] = [dx * Math.cos(pose.turn) - dz * Math.sin(pose.turn), (dx * Math.sin(pose.turn) + dz * Math.cos(pose.turn)) * -way.gear];
-      if (Math.abs(across) >= APART || along <= 0 || along >= 2.4) continue;
+      if (Math.abs(across) >= (Math.abs(Math.sin(pose.turn)) < 0.02 ? BESIDE : APART) || along <= 0 || along >= 2.4) continue;
       this.#waits(car);
       return Math.min(most, at + Math.max(0, ahead - 0.8));
     }

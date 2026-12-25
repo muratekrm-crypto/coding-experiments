@@ -20,6 +20,7 @@ import { loudness, numbers, thirds } from '../../tools/audio/analyse.ts';
 import { alike, neighbours } from '../../tools/audio/alike.ts';
 import { Original } from '../../tools/audio/cars.ts';
 import { RATE, apart, hear, sound } from '../../tools/audio/crowd.ts';
+import { percent } from '../../tools/audio/perform.ts';
 import { USUAL } from '../../tools/audio/scenes-voices.ts';
 import { onsets, pitchTrack, resonances } from '../../tools/audio/speech.ts';
 import { PUBLISHED, tube } from '../../tools/audio/vowels.ts';
@@ -291,20 +292,16 @@ test('the same sound at any rate and in blocks of any size', () => {
   for (const rate of [44100, 96000]) assert.ok(Math.abs(level(rate, 128) - level(48000, 128)) < 1.5, `${rate} Hz`);
 });
 
-test('three people at once cost less than eight hundredths of a core, even a shared one', () => {
+test('three people at once cost less than a twentieth of a core', () => {
   const { score } = mumble(LINES[4]!, voices.salih, 1);
   const mouth = new Mouth(RATE);
   const out = [new Float32Array(128)];
-  let best = Infinity;
-  for (let k = 0; k < 8; k++) {
-    mouth.set({ ...voices.salih, score: { ...score, id: k + 1 } });
-    // Its own time, not the clock's: whoever else works on the machine doesn't count.
-    const from = process.cpuUsage();
+  let id = 0;
+  const mouths = percent(() => {
+    mouth.set({ ...voices.salih, score: { ...score, id: ++id } });
     for (let i = 0; i < score.seconds * RATE; i += 128) mouth.render(out, 128);
-    best = Math.min(best, process.cpuUsage(from).user / 1e6 / score.seconds);
-  }
-  // The budget is four. Twice that here, because a shared core is a slower core.
-  assert.ok(3 * best < 0.08, `${(300 * best).toFixed(1)} %`);
+  }) / score.seconds;
+  assert.ok(3 * mouths < 5, `${(3 * mouths).toFixed(1)} %`);
 });
 
 test('lips are seen shut when they are heard shut', () => {
