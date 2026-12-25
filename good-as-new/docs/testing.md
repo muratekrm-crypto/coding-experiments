@@ -70,7 +70,7 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 **Pointer lock** is refused unless you say `--lock grant`, which uses full Chromium. Try both.
 
-**Speed:** `play` fills in the picture only for frames that are photographed. Shadow maps and other targets with a size of their own are always drawn. If something you accumulate over frames at the size of the canvas looks wrong, compare with `--draw-all`.
+**Speed:** `play` draws only the frames that are photographed. In all the others a `Stage` moves its things, its clock and its eye, and draws nothing, shadows and reflections neither; the next picture catches up with them. `gan('look')` draws one frame to have something to count. If something of yours grows over the frames that are drawn and looks wrong, compare with `--draw-all`.
 
 **Memory:** `texMB` is every texture with format, layers and mip levels, including shadow maps and other targets ("drawn into"). Multisampled and depth buffers are listed apart.
 
