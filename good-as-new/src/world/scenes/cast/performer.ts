@@ -71,6 +71,8 @@ const MOST = 14;
 const STUCK = 9;
 const STEP = 0.2;
 const WAY = 16;
+/** And for so many more while he is shoulder to shoulder with somebody. */
+const PASSES = 3;
 const TRIES = 4;
 /** And whoever has a secret for you keeps it for so long. */
 const BURSTS = 11;
@@ -509,7 +511,11 @@ export class Performer {
     // He may begin on his last steps, but not with his back to you.
     const backs = stage === 'goes' && this.now.goal?.seat === null && this.#off(this.#room.you) > NECK;
     const there = whole ? stage === 'does' || stage === 'rests' : this.arrived && !backs;
-    if (!there && (speech.mood !== 'loud' || secret) && waited < (secret ? BURSTS : WAY)) return false;
+    if (!there && (speech.mood !== 'loud' || secret)) {
+      const late = waited - (secret ? BURSTS : WAY);
+      // Whoever is just squeezing past somebody gets past first: he would stop there to say it.
+      if (late < 0 || (late < PASSES && this.#room.ways.aside(this.person, this.at) !== null)) return false;
+    }
     this.now.says = begins(speech);
     return true;
   }
