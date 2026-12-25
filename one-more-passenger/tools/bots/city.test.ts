@@ -10,9 +10,10 @@ import { summarise } from './summary.ts';
 const fourth = (bot: string, seed: number, most?: number): Run => run(bot, seed, 4, most, evening(4, seed));
 
 test('Act IV takes as long as the design says: something new every few minutes, districts of different lengths, and a million at the end', () => {
-  const runs = [fourth('average', 1)];
+  // Medians of three, as the targets are: a single game has its own luck with the order of the districts.
+  const runs = [1, 2, 3].map((seed) => fourth('average', seed));
   const s = summarise('average', runs, 4);
-  assert.deepEqual([s.done, s.best, s.districts.length], [1, 1_000_000, 10]);
+  assert.deepEqual([s.done, s.best, s.districts.length], [3, 1_000_000, 10]);
   assert.ok(s.minutes >= 54 && s.minutes <= 72, `${s.minutes}`);
   assert.ok(s.stale < 8 && s.dry < 8 && s.trip >= 25 && s.trip <= 60, `${s.stale}, ${s.dry}, ${s.trip}`);
   assert.ok(s.purchases >= 24 && s.wall >= 1 && s.order.length >= 15, `${s.purchases}, ${s.wall}, ${s.order.length}`);

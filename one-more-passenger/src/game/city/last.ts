@@ -33,12 +33,19 @@ export class LastStop {
   private ending: Ending | null = null;
   private game!: Game;
   onDone: () => void = () => {};
+  /** The album: over the last picture it may be opened, there are new stamps in it. See `Stamps`. */
+  book: { key(code: string): boolean; down(x: number, y: number): boolean; move(x: number, y: number): boolean; up(): boolean } | null = null;
 
   constructor(private readonly o: LastHouse) {}
 
   /** The picture belongs to the ending. */
   get active(): boolean {
     return this.ending?.active ?? false;
+  }
+  /** Nothing moves any more: the last picture hangs there, and has been looked at for a moment. */
+  get still(): boolean {
+    const { ending } = this;
+    return this.active && ending!.now.part === 'last' && ending!.now.t > 3;
   }
   private get near(): boolean {
     // (The very first frame of all comes before there is a game.)
@@ -149,15 +156,19 @@ export class LastStop {
   }
 
   down(x: number, y: number): void {
+    if (this.still && this.book?.down(x, y)) return;
     this.ending!.down(x, y);
   }
   move(x: number, y: number): void {
+    if (this.still && this.book?.move(x, y)) return;
     this.ending!.move(x, y);
   }
   up(): void {
+    if (this.still && this.book?.up()) return;
     this.ending!.up();
   }
   key(code: string, down: boolean): boolean {
+    if (down && this.still && this.book?.key(code)) return true;
     return this.active && code !== 'Escape' && this.ending!.key(code, down);
   }
 

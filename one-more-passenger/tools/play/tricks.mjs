@@ -11,7 +11,7 @@ import { expect, pocket, reload, sameBus } from './lib.mjs';
 
 /** Where the games are taken from: the first moment of a played game at which this is so. */
 const MOMENTS = {
-  hoist: (g) => g.inside?.trick?.step === 'hoist',
+  hoist: (g) => g.inside?.trick?.step === 'hoist' && g.inside.depth === 0 && g.bus.phase === 'board' && g.strain(g.bus) < 0.45,
   pack: (g) => g.inside?.trick?.step === 'pack',
   up: (g) => g.inside?.trick?.step === 'up' && g.inside.depth === 2,
   taut: (g) => g.inside?.trick?.step === 'pull',
@@ -134,12 +134,12 @@ export default async (page, h) => {
     await drag(p, p.at[0] + 60, p.at[1] - 30);
     await h.step(900);
     s = await h.state();
-    expect(!T(s).roof.held && T(s).roof.pieces.length === 0, 'dropped on the pile, it lies there again');
+    expect(!T(s).roof.held && T(s).roof.pieces.length === 0, `dropped on the pile, it lies there again: ${JSON.stringify([p, s.game.phase, T(s).roof])}`);
     p = await parcel();
     await drag(p, 120, 980);
     await h.step(1000);
     s = await h.state();
-    expect(!T(s).roof.held && T(s).roof.pieces.length === 0 && s.game.people >= people && T(s).roof.pile.some((q) => q.id === p.id), 'dropped in the street, it hops back');
+    expect(!T(s).roof.held && T(s).roof.pieces.length === 0 && s.game.people >= people && T(s).roof.pile.some((q) => q.id === p.id), `dropped in the street, it hops back: ${JSON.stringify([p, people, s.game.people, s.game.phase, T(s).roof])}`);
     // The mouse leaves the window with it.
     await h.mouse.move(p.at[0], p.at[1], { ms: 80 });
     await h.mouse.down();

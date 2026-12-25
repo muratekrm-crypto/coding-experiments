@@ -41,13 +41,12 @@ const CLEAR = [0, 0, 0, 0];
 /** Up to so many pixels the glass has smooth edges as well. */
 const SMALL = 4.2e6;
 
-/** This sheet in another size; or a new one, if it was of another kind. */
+/** This sheet in another size; or a new one, if it was of another kind: then whoever asks throws the old one away, once nobody draws with it any more. */
 function sheet(old: RenderTexture | null | undefined, w: number, h: number, resolution: number, smooth: boolean): RenderTexture {
   if (old?.source.antialias === smooth) {
     old.resize(w, h, resolution);
     return old;
   }
-  old?.destroy(true);
   return RenderTexture.create({ width: w, height: h, resolution, antialias: smooth, dynamic: true });
 }
 
@@ -215,6 +214,7 @@ export class GameApp {
     if (same && !sheets) return;
     this.laid = `${w}x${h}@${res.canvas}`;
     if (!same) r.resize(w, h, res.canvas);
+    const old = [this.world, this.press ? this.glass : null];
     this.world = sheet(this.world, w, h, res.world, step.smooth);
     if (this.plain) this.plain.texture = this.world;
     if (this.press) {
@@ -222,6 +222,7 @@ export class GameApp {
       this.glass = sheet(this.glass, w, h, res.canvas, step.smooth && w * h * res.canvas ** 2 < SMALL);
       this.press.feed(this.world, this.glass);
     }
+    for (const x of old) if (x && x !== this.world && x !== this.glass) x.destroy(true);
     if (same) return void (this.clock.running || this.clock.frames === 0 || this.render());
     this.scale = Math.min(w / DESIGN_W, h / DESIGN_H);
     const v = this.visible;

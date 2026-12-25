@@ -6,6 +6,7 @@ import { printShop } from '../render/ink.ts';
 import { Floor, type House } from './floor.ts';
 import type { Knock } from './knock.ts';
 import { ParcelPrints } from './parcels.ts';
+import { Plates } from './plates.ts';
 import { Tricks } from './tricks.ts';
 import { ABOVE } from '../core/data/text3.ts';
 import type { AboveView, HudModel } from '../ui/index.ts';
@@ -59,6 +60,8 @@ export class Below {
   readonly news: DiveNews;
   /** The three tricks: a parcel on the roof, one rope for two, and the one that ticks. */
   readonly tricks: Tricks;
+  /** What is advised in Act III hangs on cards beside the crowd. */
+  readonly plates: Plates;
   /** The little light of Act II, where the first window will be. */
   knock: Knock | null = null;
   /** How often each answer was given: they take turns. */
@@ -72,6 +75,7 @@ export class Below {
     app.scene.addChild(this.dive.view);
     home.bend = (aim) => this.dive.bend(0, aim);
     this.news = new DiveNews(this, house);
+    this.plates = new Plates(app, house.hud);
     this.tricks = new Tricks(house, this, hand);
     house.sound.within = (level) => this.floors[level] ?? null;
     // Whoever pulls the cord in vain hears why, and sees whom to shove.
@@ -96,6 +100,7 @@ export class Below {
     this.dive.curtain.snap((inside?.deepest ?? 0) > 0 ? 1 : 0);
     this.waited = 99;
     this.turn();
+    this.plates.clear();
     this.tricks.reset(game);
     // Whoever comes back finds everything as it was, at once: while the page opens the rooms are painted with all the rest, behind the paper.
     if (this.wanted === 0) return;
@@ -412,6 +417,8 @@ export class Below {
   finish(dt: number, real: number): void {
     for (const f of this.floors) if (f) f.finish(dt, real);
     this.tricks.frame(dt);
+    this.house.hud.keepOff.push(...this.plates.boxes());
+    this.plates.frame(dt);
   }
 
   state(): Record<string, unknown> {

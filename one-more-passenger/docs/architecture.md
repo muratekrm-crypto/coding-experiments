@@ -60,7 +60,10 @@ Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `
 
 **Haggling** (`shop.ts`, `FEEL.haggle`). `state.waited` counts *breaths with a shove of the player in them* since the last purchase, one a bar however many shoves there were (`heard`): patience
 softens the mechanic, noise does not. After 26 of them the tags go down by a tenth, and by another for every 6 more, to 40 % at the least; a burst counts as 26, a parcel that is folded as one.
-It only counts while the purse cannot pay for anything on the wall: whoever saves up on purpose waits for nothing. Each step is `haggled {share}`; `Offer.full` is the price before.
+One burst takes the tags down by two steps at the most (`drop`), however low they would be by then. It only counts while the purse cannot pay for anything on the wall: whoever saves up on purpose waits for nothing. Each step is `haggled {share}`; `Offer.full` is the price before.
+
+**Timing pays** (`flairOf` in `fares.ts`, `FEEL.flair`). Each perfect shove in a row from the second on adds to the star over the cab, 0.2 fares in Act I and 0.1 in Act II, five times at the most:
+`Receipt.flair`, already in what the bus is worth. The longest row of the trip counts, so a later miss takes nothing away. The applause (`FEEL.applause`, by act) is smaller where flair pays.
 
 **The drought guard** (`comes` in `goals.ts`, `FEEL.early`). Whoever has seen nothing new for 200 s of play (the last entry of `state.news`) meets what waits at up to 1.6 times as many people as they
 have had. Only for what is new once and then stays: kinds, stops with a mood, tricks, the third level. Never for what hangs on the wall or for milestones. So `at`, `meet` and `third` in
@@ -206,14 +209,14 @@ out, with no time at all.
 That is `FOLD_SECONDS * POP` of `render/interior/fold.ts`, and a test holds the two together. The next small bus comes 2.2 s later, with a new queue.
 At `folded` the strain outside falls in one step: it must be seen and heard from in there, and it is what the whole act is about.
 
-**Three tricks** (T48): things to *do* between the levels, from 15,500, 25,000 and 33,000 people on (`TRICK` in `data/act3.ts`). **They are only there while
+**Three tricks** (T48): things to *do* between the levels, from 4,000, 15,000 and 25,000 people on (`TRICK` in `data/act3.ts`). **They are only there while
 `TRICK.on` is true.** It is true: the picture shows them; bots and tests put it on (`--plain` leaves them out). None is a part, and none adds a
 percentage for nothing: each is a choice between the levels.
 
 | | What one does | What it is good for |
 |---|---|---|
-| The roof | Outside, take a parcel off the pile in the belly and throw it up: `hoist {parcel}` | Up there it takes no room, and pays 1.5 times. While they breathe in it goes easily, against the breath out it knocks. Two places, three from 47,000 on. At each scream the topmost slides off, with all its people |
-| The rope | Two cords, one rope: fill level 2 to half and leave it standing, `dive {to: 1}`, and pull that cord on the breath out | Both leave in one parcel, folded twice: all of it twice as flat, at twice the fare. Off the beat the rope slips, and it is an ordinary load. The bus that waits holds its breath |
+| The roof | Outside, take a parcel off the pile in the belly and throw it up: `hoist {parcel}` | Up there it takes no room, and pays 1.4 times. While they breathe in it goes easily, against the breath out it knocks. Two places, three from 39,500 on. At each scream the topmost slides off, with all its people |
+| The rope | Two cords, one rope: fill level 2 to half and leave it standing, `dive {to: 1}`, and pull that cord on the breath out | Both leave in one parcel, folded twice: all of it twice as flat, at 1.6 times the fare. Off the beat the rope slips, and it is an ordinary load. The bus that waits holds its breath |
 | The parcel that ticks | Leave with the street bus before it rings, 12 bars later | Its fare × 2.5. Too late, and it springs open to twice its room, and everybody jumps (`shock`). On the roof it falls off instead. So: leave now, one more load, or up with it |
 
 | `inside.` | null unless it is there |
@@ -338,8 +341,8 @@ After the third, then after every fifth, or after a crooked last shove, there is
 Lines: `JAMMED`, `PACKED`. Somebody who is folded in the middle of the scream has saved the bus: `rescued` with `part: 'city'`.
 
 A burst: `spatOut` (`people` are outside, `back` will return), then `walkedBack` as the doors open again: `SPAT`. `city.back` is how many are on their way back meanwhile; the number
-in the corner and the one on the plate count them in. Whoever was settled from earlier trips comes back in any
-case. `cause.tip` is `city` when the wave went round too often and `springs` when the tower did: `CITY_WHY_TIP`. `emptied` comes on the road, when the last bus of a
+in the corner and the one on the plate count them in. Whoever was settled from earlier trips comes back,
+but the giant at the door comes out as far as the last place where it held (`heldAt`: a fold, or a quarter of it; `CITY.steps`, `slips`), and those have to be shoved in once more. Not at night. `cause.tip` is `city` when the wave went round too often and `springs` when the tower did: `CITY_WHY_TIP`. `emptied` comes on the road, when the last bus of a
 district has got away with everybody; its street stays empty from then on. `gesture` of the parts, with `people`: `lifts` (crane), `knocks` (ball), `winds` (windmill, once a bar at most),
 `slides` (soap), `tows`, `pops` (air bag).
 
@@ -421,7 +424,7 @@ or loaded game, without a word about how it came to be), `note(event)`, `frame(d
 | `show.ts`, `sound.ts` | What happens, for eye and ear. `show.air` finds a place for words that covers nothing |
 | `gadgets.ts`, `habits.ts`, `debut.ts` | Parts at work; what special people do all the time; the entrance of each kind |
 | `moods.ts`, `ride.ts`, `letgo.ts` | What goes on at a stop, its name and its pot; what comes up on the way; people let go where there is no way in |
-| `speech.ts`, `lessons.ts`, `title.ts` | Bubbles, the six lines of chalk, what the mechanic says at the stall, and when each sign comes in |
+| `speech.ts`, `lessons.ts`, `title.ts` | Bubbles, the lines of chalk (on a strip of paper with `plate`, in the colour the door pads have at that moment), what the mechanic says at the stall, and when each sign comes in |
 | `finale.ts`, `cloth.ts` | The hundredth, and the open road after it |
 | `stamps.ts` | The one place where the game and the stamp album meet: it orders the book's pictures after the start (`prepare`), paints a little in every frame, passes on `stamp` and keeps what is won while no book is there yet or nothing hangs in the picture. While the book is open the street waits (`waits`) |
 | `night.ts` | The one place where the game and Night Shift meet. While a night is on, `play.game` is the night, and the story waits in `night.story`, which is what is saved as the story and handed over. It has the shutter, the signs of the night, the certificate, the drawer of its own (`omp.night`, `omp.night.on`, `omp.nights`), and brings the stamps home. `start()` is called by `city.last.onDone` and by the visor, `leave()` goes home |
@@ -461,9 +464,11 @@ uses `below.ts` and `plunge.ts` of Act III, with a window that opens beside the 
 | `giant.ts` | `Colossus`: which `GiantView` is alive (one, and the next one while it is painted), how it comes, stands, goes in (`door`), is spat out and sinks. `mouth` and `brow` are places on the screen for whoever wants to point or speak |
 | `feel.ts` | From `city.rule` to `GiantPose`, and `light` 0..1: how good this moment is. The lips take it as their colour (`stage.light`): **orange lips = let go now**, in all ten places. This is what teaches the rule |
 | `grip.ts` | The hand: leans, stamps, folds floors; `zone` = what it would do where the pointer is |
-| `tools.ts` | Crane, padded ball, the stamp, the steamroller among the people |
-| `bangs.ts`, `ear.ts` | What happens, for eye and ear; every `gesture` has a case in both. Words stand in the sky over the giant (`sky()`), never on its face |
-| `talk.ts` | Who says what; the name of the giant; one line of chalk after three wrong ones or a long wait, never before |
+| `tools.ts` | Crane and padded ball (behind signs, cards and hand), the stamp, the steamroller among the people |
+| `bangs.ts`, `ear.ts` | What happens, for eye and ear; every `gesture` has a case in both. Words stand in the sky over the giant (`sky()`), never on its face. After a burst a card says how many are out, back in, and to be shoved once more. At 999,999 everything is silent (`still`) |
+| `talk.ts` | Who says what; the name of the giant on a card under the plate; one line on a card under that after three wrong ones or a long wait, never before |
+| `lead.ts` | What a place asks for, drawn: the fields of the form, arrows on the roof, rounds of the wave; and always at the same place in the sky, left of the number, the dial of the places where it is all about the moment: the drum with its ring and eight gears (wedding), the soap bubble (bathhouse), the carpet that rolls itself up (bazaar) |
+| `../plates.ts` | `Plates`: words on cream cards with an arrow, for the city (`city.plates`) and for the advice of Act III (`below.plates`, `advise` looks for a place clear of faces and signs). `boxes()` go into `hud.keepOff` |
 | `board.ts` | The map, and the plate in the corner that it folds into |
 | `entry.ts` | From Act III to Act IV: what hung at the door tears off, the camera falls back, the plate counts |
 | `last.ts` | The end: from the event `ending: empty` on it gives bus, street and crowd to `Ending`, and nobody else draws or hears anything. `frame()` returns true then |

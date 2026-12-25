@@ -274,7 +274,7 @@ export class Hud {
   down(x: number, y: number): boolean {
     const spot = this.move(x, y);
     if (spot === 'cord') this.cord.grab(x, y);
-    else if (spot === 'part') this.shelf.press(this.shelf.hover);
+    else if (spot === 'part') this.shelf.press(this.shelf.hit(x, y));
     else if (spot === 'pause') this.calls.pause?.();
     else if (spot === 'horn') this.blow();
     else if (spot === 'above') this.above.tube.hot ? this.calls.shout?.() : this.calls.out?.(this.above.hit(x, y)!);
@@ -357,9 +357,9 @@ export class Hud {
   /** What hangs there for good and must stay readable: the number, the cord, the board, the signpost, the dream. */
   fixed(): Rect[] {
     const { cord, shown, scale: s } = this;
-    const out: Rect[] = [...this.above.rects];
+    const out: Rect[] = [...this.above.rects, ...this.shelf.tells];
     if (shown.count > 0.1) out.push(this.count.rect);
-    if (shown.dream > 0.1) out.push(this.dream.rect);
+    if (shown.dream > 0.1 && this.dream.rect.width > 0) out.push({ x: this.dream.rect.x - 12 * s, y: this.dream.rect.y, width: this.dream.rect.width + 24 * s, height: this.dream.rect.height + 14 * s });
     if (shown.shelf > 0.1) out.push(this.shelf.rect);
     if (shown.shelf > 0.1 && this.shelf.sale) out.push(this.shelf.sale);
     if (shown.cord > 0.1) out.push({ x: cord.grip.x - 60 * s, y: cord.grip.y - 200 * s, width: 120 * s, height: 270 * s });
@@ -388,7 +388,7 @@ export class Hud {
     const soon = [
       { x: count.at.x - 190 * s, y: top, width: 380 * s, height: 270 * s },
       { x: cord.at.x - 70 * s, y: top, width: 140 * s, height: (cord.at.length + 130) * s },
-      this.dream.rect,
+      { x: this.dream.at.x - 185 * s, y: top, width: 385 * s, height: Math.max(210 * s, this.dream.rect.y + this.dream.rect.height - top) },
     ];
     const { door } = this.places;
     const words = [...this.keepOff, ...this.bubbles.boxes(), ...this.chalk.boxes()];

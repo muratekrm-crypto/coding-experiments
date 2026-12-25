@@ -29,6 +29,7 @@ export class Stamps {
     if (this.album) return;
     const { play } = this;
     this.album = new Album(play.app, { sound: (what) => void play.sound.play('album', { what, n: play.game.album.found }) });
+    play.city.last.book = this;
     const { hud } = play.app;
     // Over signs and map, under the hand.
     hud.addChildAt(this.album.view, hud.getChildIndex(play.stage.front));
@@ -48,7 +49,7 @@ export class Stamps {
   /** Nothing hangs in the picture now: the title, the way into another act, the end. What is won meanwhile waits. */
   private get hidden(): boolean {
     const { play } = this;
-    return play.lessons.still || play.leap.t >= 0 || play.city.entry.on || play.plunge.on || play.city.last.active || play.night.covers;
+    return play.lessons.still || play.leap.t >= 0 || play.city.entry.on || play.plunge.on || (play.city.last.active && !play.city.last.still) || play.night.covers;
   }
 
   /** In every frame, by its own clock: also while the game waits for it. */

@@ -168,7 +168,8 @@ test('one stroke presses it out through the door, or through a vent if there is 
     assert.ok(e, 'it is out');
     assert.equal(e.vent, via);
     assert.ok(e.mine && e.coins > 0 && e.size > 0.4);
-    assert.equal(e.seconds, flowOf(0.05));
+    // (A stroke begins with a hand that lies on it, and that has squeezed a breath of it out already.)
+    assert.ok(e.seconds <= flowOf(0.05) && e.seconds > flowOf(0.05) - 0.03);
     const now = game.live().fill;
     assert.ok(now < fill && now > game.live().packed, 'not all at once');
     stepUntil(game, () => only(events, 'aired').length === 1);

@@ -16,7 +16,7 @@ const GLOW = mix(SUNFLOWER, PAPER, 0.4);
 /**
  * The way in and out, for those who have never been there. The picture shows it: light falls out of the window and somebody calls; inside the cord
  * wants to be pulled when it is tight; and when the parcel lies on the pile the board of the big bus hops. Only who does nothing about it for a while
- * gets a line of chalk. What the next step is, the rules know (`Guide`).
+ * gets a line on a card. What the next step is, the rules know (`Guide`).
  */
 export class Usher {
   private game!: Game;
@@ -49,7 +49,7 @@ export class Usher {
     this.later.push({ at: this.time + seconds, fn });
   }
   private wipe(): void {
-    if (this.line) this.hud.chalk.wipe(this.line);
+    if (this.line) this.below.plates.hide(this.line);
     this.line = null;
   }
 
@@ -85,13 +85,14 @@ export class Usher {
     return m;
   }
 
-  private write(step: Step, x: number, y: number, to: Spot, bow = 0.2): void {
+  private write(step: Step, to: Spot, bow = 0.2): void {
     if (this.line !== step) {
       this.wipe();
       this.line = step;
       this.written++;
     }
-    this.hud.chalk.write(step, INSIDE_PROMPT[step], x, y, { size: 50 * this.hud.scale, to, bow });
+    const { below } = this;
+    below.plates.advise(step, INSIDE_PROMPT[step], below.focus?.stage ?? this.stage, to, bow);
   }
 
   /** In the city something jams now and then, and it is the same way in and out: see `JAM`. */
@@ -120,20 +121,17 @@ export class Usher {
     const still = !busy && !below.dive.flying && bus.phase === 'board';
     if (still) this.waited += dt;
     const late = step !== null && this.waited > PATIENCE[step];
-    const v = stage.app.visible;
     const s = hud.scale;
     const depth = inside?.depth ?? 0;
     if (late && still) {
       if (step === 'dive' && depth === 0) {
         const at = below.glass(1);
-        if (at) this.write(step, at.x - 330 * s, at.y - 190 * s, { x: at.x - 316 * at.size, y: at.y - 90 * at.size }, -0.2);
-      } else if (step === 'shove' && depth > 0) this.write(step, v.x + 380 * s, v.y + v.height - 40 * s, { x: hud.places.door.x + 40, y: hud.places.door.y + hud.places.door.height + 40 }, 0.2);
-      else if (step === 'leave' && depth > 0) {
-        const { x, y } = hud.cord.grip;
-        this.write(step, x - 150 * s, y + 205 * s, { x: x - 30 * s, y: y + 48 * s }, 0.24);
-      } else if (step === 'surface' && depth > 0) {
+        if (at) this.write(step, { x: at.x - 316 * at.size, y: at.y - 90 * at.size }, -0.2);
+      } else if (step === 'shove' && depth > 0) this.write(step, { x: hud.places.door.x + 40, y: hud.places.door.y + hud.places.door.height + 40 });
+      else if (step === 'leave' && depth > 0) this.write(step, { x: hud.cord.grip.x - 30 * s, y: hud.cord.grip.y + 48 * s }, 0.24);
+      else if (step === 'surface' && depth > 0) {
         const p = hud.above.plates[depth - 1]!.at;
-        this.write(step, p.x + 40 * s, p.y + 170 * s, { x: p.x, y: p.y + 74 * s }, -0.2);
+        this.write(step, { x: p.x, y: p.y + 74 * s }, -0.2);
       }
     } else if (this.line && (!still || this.line !== step)) this.wipe();
     this.shine(dt, step);

@@ -1,10 +1,12 @@
 import { ACT4 } from '../core/data/act4.ts';
-import { CRAM, SHOUT, STREAK } from '../core/data/text.ts';
+import { BEAT, CRAM, FILLS, SHOUT, SLICK, STREAK } from '../core/data/text.ts';
 import { INSIDE_SHOUT } from '../core/data/text3.ts';
-import type { Game, GameEvent, Receipt } from '../core/index.ts';
+import type { Game, GameEvent, Receipt, Shove } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { PropKind, Vent } from '../render/fx/index.ts';
+import { PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { LANE } from '../render/scene.ts';
+import { Chalk } from '../ui/chalk.ts';
 import type { Hud } from '../ui/index.ts';
 import { commas } from '../ui/model.ts';
 import { hash } from '../ui/kit.ts';
@@ -184,6 +186,13 @@ export class Show {
           else if (shove.grade === 'dull' && shove.shock > 0.12) warp.hitStop(0.05);
           hud.shake(shove.grade === 'dull' ? 0.55 : 0.3);
         }
+        if (word) {
+          const { w, h: high } = fx.wordSize(word);
+          // It hangs askew, and swings a little.
+          const tilt = 12 + w * air.size * 0.09;
+          this.praise = { at: this.time, box: { x: air.word.x - (w * air.size) / 2 - 10, y: air.word.y - (high * air.size) / 2 - tilt, width: w * air.size + 20, height: high * air.size + 2 * tilt } };
+        }
+        if (you) this.tell(shove, n);
         if (shove.applause > 0) this.applaud(n, shove.applause, shove.opening, air.coins);
         break;
       }
@@ -264,7 +273,8 @@ export class Show {
     const half = (w * size) / 2;
     const tall = word ? (high * size) / 2 : 0;
     // What hangs above: the board and the signpost are never near.
-    const above = this.hud.fixed().filter((r) => r.y < 400);
+    // Nor on what is written there for somebody to read.
+    const above = [...this.hud.fixed().filter((r) => r.y < 400), ...this.hud.chalk.boxes().map((r) => ({ x: r.x - 14, y: r.y, width: r.width + 28, height: r.height + 16 }))].sort((a, b) => a.y - b.y);
     const under = (x: number, y: number, dx: number, dy: number): number =>
       above.reduce((y, r) => (x + dx > r.x && x - dx < r.x + r.width && y - dy < r.y + r.height ? r.y + r.height + dy : y), y);
     const x = Math.max(v.x + half + 20, at.x + Math.cos(h.angle) * (half + 40));
@@ -279,6 +289,66 @@ export class Show {
     // No room above the word: then under it, next to the hand.
     return { size, word: { x, y }, coins: coins(over.x, over.y) === over.y ? over : { x: x - half * 0.38, y: y + tall + 92 } };
   }
+
+  /**
+   * To whoever is new: a shove that missed the moment says by which side, and somebody who needs the room of two says that. Each a few times and never one right
+   * after the other; whoever has the beat, or does not want it, is left alone.
+   */
+  private tell(shove: Shove, n: number): void {
+    const { stage, hud, game } = this;
+    if (stage.level !== 0 || game.belly || game.night) return;
+    const s = hud.scale;
+    const { misses } = this;
+    if (shove.grade === 'dull') {
+      const { exhale } = game.breath;
+      const side = shove.phase > 0.2 && shove.phase < exhale ? 'early' : 'late';
+      const often = misses[side];
+      misses.since++;
+      if (often < 5 && game.state.stats.trips < 12 && (often < 2 ? misses.since > 1 || often === 0 : misses.since > 3)) {
+        misses[side]++;
+        misses.since = 0;
+        this.slip(BEAT[side][often < 2 ? 0 : 1], this.hole(shove.opening), side === 'early' ? PINK : TOMATO, often < 2 ? 1.7 : 1);
+      }
+    } else {
+      if (n > 0) misses.since = Math.max(misses.since, 1);
+      if (this.eased && this.eases <= 6) this.slip(SLICK.now, this.hole(shove.opening), TURQUOISE, 0.9);
+    }
+    if (this.eased) stage.fx.drops(this.hole(shove.opening).x, this.hole(shove.opening).y, 12, Math.PI, 1.3, 520, 1.1);
+    this.eased = false;
+    const big = shove.parties.find((p) => p.load / p.people > 1.6);
+    if (!big || !hud.count.rect.width) return;
+    const told = this.bigs.get(big.kind) ?? 0;
+    if (told >= 3) return;
+    this.bigs.set(big.kind, told + 1);
+    const { at } = hud.count;
+    hud.chalk.write('fills', FILLS(Math.round(big.load)), at.x - 40 * s, at.y + 108 * s, { size: 33 * s, plate: SUNFLOWER, pop: true, rot: -0.02 });
+    this.after(1.9, () => hud.chalk.wipe('fills'));
+  }
+  /** A few words on a strip of paper beside the door, for so many seconds: where nothing else hangs, and not on the bus. */
+  private slip(words: string, h: { x: number; y: number }, plate: number, hold: number): void {
+    const { stage, hud } = this;
+    const s = hud.scale;
+    const at = stage.toScreen(h.x, h.y);
+    const size = 40 * s;
+    const wide = Chalk.width(words, size) + 40 * s;
+    hud.chalk.wipe('beat');
+    const praised = this.time - this.praise.at < 0.7;
+    if (praised) hud.keepOff.push(this.praise.box);
+    const spot = hud.free(wide, size * 1.7, { x: at.x - wide * 0.5 - 40 * s, y: at.y - 190 * s }, [{ x: at.x - 10 * s, y: at.y - 500, width: 1100, height: 1000 }]);
+    if (praised) hud.keepOff.pop();
+    hud.chalk.write('beat', words, spot.x + wide / 2, spot.y + size * 1.2, { size, plate, pop: true, rot: -0.04 });
+    const n = ++this.notes;
+    this.after(hold, () => n === this.notes && hud.chalk.wipe('beat'));
+  }
+  private notes = 0;
+  /** Where the last word of praise stands. */
+  private praise = { at: -9, box: { x: 0, y: 0, width: 0, height: 0 } };
+  /** The shoehorn has made the next shove easy; and how often it has done so. */
+  private eased = false;
+  private eases = 0;
+  private readonly misses = { early: 0, late: 0, since: 9 };
+  /** How often it has been said of each kind that they are big. */
+  private readonly bigs = new Map<string, number>();
 
   /** They clap: hands here and there, and coins that somebody throws. */
   private applaud(streak: number, coins: number, hole: string, at: Spot): void {
@@ -332,7 +402,16 @@ export class Show {
         const s = spot('exhaust');
         fx.drops(s.x, s.y - 60, 14, -1.1, 1.1, 1100, 1.1);
       }
-    } else if (cue === 'slick') fx.drops(door.x, door.y + door.half, from === 'sill' ? 5 : 10, Math.PI * 0.75, 1.2, 420, 1);
+    } else if (cue === 'slick') {
+      fx.drops(door.x, door.y + door.half, from === 'sill' ? 5 : 10, Math.PI * 0.75, 1.2, 420, 1);
+      if (from === 'shoehorn' && !this.game.belly) {
+        // It bows to the door: the next one is for it.
+        this.hud.bolted.hop('shoehorn', 2.4);
+        this.sound.play('press', { x: stage.toScreen(door.x, door.y).x, gain: 1 });
+        this.eased = true;
+        if (this.eases++ < 6) this.slip(SLICK.next, door, TURQUOISE, 1.6);
+      }
+    }
     else if (cue === 'hiccup') {
       rig.sag.kick(-190);
       rig.sway.kick(70);
@@ -448,7 +527,7 @@ export class Show {
       const word = words[this.roll++ % words.length]!;
       const c = this.middle;
       const at = stage.toScreen(c.x, c.y);
-      this.after(falls ? 0.44 : 0.16, () => fx.stamp(word, at.x, at.y - 60, { grade: r.grade as 1 | 2 | 3, sub: `×${r.cram.toFixed(1)}`, size: 0.84, hold: 0.7 + 0.12 * r.grade }));
+      this.after(falls ? 0.44 : 0.16, () => fx.stamp(word, at.x, at.y - 60, { grade: r.grade as 1 | 2 | 3, sub: `×${(r.cram + r.flair).toFixed(1)}`, size: 0.84, hold: 0.7 + 0.12 * r.grade }));
     }
   }
 

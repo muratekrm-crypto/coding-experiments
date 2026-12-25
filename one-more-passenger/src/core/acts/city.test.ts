@@ -8,7 +8,7 @@ import { Game, WHOLE } from '../game.ts';
 import { play } from '../play/player.ts';
 import { SteadyHand } from '../play/steady.ts';
 import { cityLayer, cityScene, crowded, DT, insideLayer, letGoAt, only, record, shove, sound, stepUntil } from '../testing.ts';
-import { peopleIn, type Gesture } from './cityrules.ts';
+import { heldAt, peopleIn, type Gesture } from './cityrules.ts';
 
 const steps = (game: Game, seconds: number): void => {
   for (let t = 0; t < seconds; t += DT) game.step(DT);
@@ -490,7 +490,7 @@ test('now and then something jams: nothing is folded until one load has been dri
   sound(road.game);
 });
 
-test('a burst spits out the people of this district and nobody else; a third of them comes back by itself', () => {
+test('a burst spits out the people of this district and nobody else; a third of them comes back by itself, and the giant at the door is a step further out', () => {
   for (const [at, before] of [['pier', 21_000], ['bazaar', 21_000], ['factory', 30_000]] as const) {
     const game = cityScene({ at, aboard: before });
     const events = record(game);
@@ -504,7 +504,9 @@ test('a burst spits out the people of this district and nobody else; a third of 
     sound(game);
     const [spat] = only(events, 'spatOut');
     assert.equal(spat!.people, aboard);
-    assert.ok(Math.abs(spat!.back - before - CITY.back * (aboard - before)) < 2, 'whoever was settled comes back, and a third of the others');
+    const held = heldAt(DISTRICTS.find((d) => d.id === at)!, aboard);
+    assert.ok(held < aboard);
+    assert.ok(Math.abs(spat!.back - Math.min(held, before + CITY.back * (aboard - before))) < 2, 'whoever was settled comes back, and a third of the others, but no more than have held');
     stepUntil(game, () => game.bus.phase === 'board');
     assert.equal(crowded(game), kept + spat!.back);
     assert.deepEqual(only(events, 'walkedBack').map((e) => e.people), [spat!.back]);
@@ -572,10 +574,14 @@ test('the parts of the city do what their tags say', () => {
   assert.equal(toll.game.do({ type: 'pullAway' }), null);
   assert.ok(only(toll.events, 'paid')[0]!.receipt.tips > 0);
 
-  const back = own({ 'return-tickets': 1 });
-  onBeat(back.game);
-  blowUp(back.game);
-  assert.ok(only(back.events, 'spatOut')[0]!.back > 0.6 * only(back.events, 'spatOut')[0]!.people);
+  const [none, back] = [own({}), own({ 'return-tickets': 1 })].map(({ game, events }) => {
+    const { kept } = cityLayer(game);
+    for (let i = 0; i < 40 && crowded(game) - kept < 2800; i++) onBeat(game);
+    blowUp(game);
+    const [spat] = only(events, 'spatOut');
+    return spat!.back / spat!.people;
+  });
+  assert.ok(none! < 0.4 && back! > 0.6);
 
   const bag = own({ 'air-bag': 1 });
   onBeat(bag.game);

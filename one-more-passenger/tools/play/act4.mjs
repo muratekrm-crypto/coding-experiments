@@ -368,7 +368,8 @@ export default async (page, h) => {
       const was = (await h.state()).game.people;
       for (let i = 0; i < 3; i++) await byHand(h);
       s = await h.state();
-      expect(s.game.people > was || s.game.phase !== 'board', `one can play ${name}`);
+      // (Where it is tight, something may slide off the roof by that.)
+      expect(s.game.people !== was || s.game.phase !== 'board', `one can play ${name}`);
       expect(!s.city.map?.open && !s.city.last?.active, `no map and no end in ${name}`);
       await shot(`jump-${name.replaceAll(' ', '-')}`);
     };

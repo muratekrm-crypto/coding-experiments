@@ -88,7 +88,11 @@ function onSale(w: World): PartDef[] {
 
 /** At each stop the garage hangs out the cheapest parts there are. What hangs already keeps its hook. */
 export function restock(w: World): void {
-  if (w.state.bus.phase === 'recover') haggle(w, FEEL.haggle.pity);
+  if (w.state.bus.phase === 'recover') {
+    const { after, each, pity, drop } = FEEL.haggle;
+    const { waited } = w.state;
+    haggle(w, Math.min(pity, Math.max(after, waited) + drop * each - waited));
+  }
   const wanted = onSale(w).slice(0, HOOKS);
   const { hooks } = w.state;
   for (let i = 0; i < HOOKS; i++) if (!wanted.some((p) => p.id === hooks[i])) hooks[i] = null;

@@ -1,6 +1,6 @@
-import { ell, InkBatch, noise1, type Painter } from '../render/ink.ts';
-import { css, INK, PAPER } from '../render/palette.ts';
-import { clamp01, sliceX, type Rect } from './kit.ts';
+import { ell, InkBatch, noise1, poly, type Painter } from '../render/ink.ts';
+import { css, INK, mix, PAPER } from '../render/palette.ts';
+import { clamp01, outBack, sliceX, type Rect } from './kit.ts';
 import type { Prints } from './prints.ts';
 import { widthOf } from './prints.ts';
 
@@ -20,8 +20,12 @@ export interface ChalkOpts {
   /** An arrow is drawn from the writing to here, with a bow (default 0.2; < 0 bends the other way). */
   to?: { x: number; y: number };
   bow?: number;
-  /** Now is its moment, 0..1: it is full white and a little larger. At 0 it steps back. Without this a line is as it is. */
+  /** Now is its moment, 0..1: it is full white (or its plate has its colour) and a little larger. At 0 it steps back. Without this a line is as it is. */
   lit?: number;
+  /** Not on the bare picture, but in ink on a strip of paper of this colour: to be read before a street full of windows, too. */
+  plate?: number;
+  /** It is stuck on in one go instead of being written. */
+  pop?: boolean;
 }
 
 interface Line {
@@ -70,7 +74,7 @@ export class Chalk {
       have.x = x;
       have.y = y;
       // What it points at may have moved, too.
-      if (o.to || o.lit !== undefined) have.o = o;
+      if (o.to || o.lit !== undefined || o.plate !== undefined) have.o = o;
       return;
     }
     this.wipe(id);
@@ -132,6 +136,7 @@ export class Chalk {
 
   private line(l: Line): void {
     const { size, wide, px, py } = this.lay(l);
+    if (l.o.plate !== undefined) return this.strip(l, l.o.plate);
     const color = l.o.color ?? PAPER;
     const bits = parse(l.text);
     const x0 = l.o.align === 'left' ? 0 : -wide / 2;
@@ -158,9 +163,46 @@ export class Chalk {
       const sx = 1 + 0.07 * lit;
       this.batch.pic(sliceX(paint(color), from, till), { x: px, y: py, rot, sx }, 0.42 + 0.58 * lit);
     }
+    this.point(l, from, color, edge);
+  }
 
+  /** Ink on a strip of paper. */
+  private strip(l: Line, plate: number): void {
+    const { size, wide, px, py } = this.lay(l);
+    const x0 = l.o.align === 'left' ? 0 : -wide / 2;
+    const pad = size * 0.3;
+    const lean = 1.5 + 2 * noise1(l.n * 1.7, 5);
+    const paint = (plate: number) => this.prints.get(`strip:${l.text}:${size}:${plate}`, [x0 - pad - 7, -size * 1.02 - 8, x0 + wide + pad + 11, size * 0.4 + 11], (p) => {
+      const [a, b, c, d] = [x0 - pad, x0 + wide + pad, -size * 0.98, size * 0.36];
+      p.solid(poly(a, c + lean, b, c - lean * 0.4, b + 2, d, a - 1, d + 1), plate, Math.max(3.4, size * 0.1), { shade: 0 });
+      let x = x0;
+      for (const c of parse(l.text)) {
+        if (c.sign === 'full' || c.sign === 'blow') paintFace(p, c.sign, x, size, PAPER);
+        else if (c.sign) paintSign(p, c.sign, x, size, INK, 0);
+        else p.text(c.text, x, 0, size, INK, { align: 'left' });
+        x += width(c, size);
+      }
+    });
+    const from = l.wiped >= 0 ? clamp01(l.wiped / WIPE) : 0;
+    const till = l.o.pop ? 1 : clamp01(l.age / WRITE);
+    if (till <= from) return;
+    const rot = l.o.rot ?? -0.02;
+    const { lit } = l.o;
+    const k = (l.o.pop ? 0.6 + 0.4 * outBack(clamp01(l.age / 0.16), 2.2) : 1) * (lit === undefined ? 1 : 0.97 + 0.08 * lit);
+    const at = { x: px, y: py, rot, sx: k };
+    if (lit === undefined || lit > 0.98) this.batch.pic(sliceX(paint(plate), from, till), at);
+    else {
+      this.batch.pic(sliceX(paint(mix(PAPER, plate, 0.16)), from, till), at, 0.9);
+      if (lit > 0.02) this.batch.pic(sliceX(paint(plate), from, till), at, lit);
+    }
+    this.point(l, from, plate, size * 0.2);
+  }
+
+  /** The arrow, if it has one. */
+  private point(l: Line, from: number, color: number, edge: number): void {
     const { to } = l.o;
     if (!to) return;
+    const { size, wide, px, py } = this.lay(l);
     const drawn = clamp01((l.age - WRITE) / 0.3);
     if (drawn <= 0) return;
     // The arrow leaves the writing on the side it is needed.

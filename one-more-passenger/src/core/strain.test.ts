@@ -151,8 +151,10 @@ test('every burst has a reason, and it is the right one', () => {
     },
     lean: () => {
       const game = scene({ aboard: { regular: 15 }, line });
+      // It holds, but not for ever: only a long hold is told as one.
       game.tamper((s) => (s.bus.riders[0]!.load = 1.5));
       game.do({ type: 'beginShove' });
+      game.tamper((s) => (s.bus.hand!.held = 3));
       return screaming(game);
     },
     jolt: () => {
@@ -166,6 +168,11 @@ test('every burst has a reason, and it is the right one', () => {
   for (const r of REASONS) assert.equal(reason[r]().reason, r);
   assert.equal(reason.jolt().tip, 'hiccupper');
   assert.equal(reason.air().tip, 'dough');
+  // An ordinary hold is not what the driver complains of: it was too full.
+  const quick = scene({ aboard: { regular: 15 }, line });
+  quick.tamper((s) => (s.bus.riders[0]!.load = 1.5));
+  quick.do({ type: 'beginShove' });
+  assert.equal(screaming(quick).reason, 'full');
 });
 
 test('the last straw gets the blame, even if it is not the largest', () => {

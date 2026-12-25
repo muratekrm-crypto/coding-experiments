@@ -3,7 +3,7 @@ import { FEEL } from '../core/data/feel.ts';
 import { AIR_TALK, DOUGH_BARKS, DOUGH_SAID, DOUGH_WHY_TIP, PFFT } from '../core/data/text2.ts';
 import { INSIDE_SAID, INSIDE_WHY_TIP } from '../core/data/text3.ts';
 import { CITY_WHY_TIP } from '../core/data/text4.ts';
-import { BARKS, DRIVER, FOUND, HAGGLE, KIND_BARKS, NO, NOPE, ROOMY, SOLD, TIRED, WHY, WHY_TIP, WIDE } from '../core/data/text.ts';
+import { BARKS, DRIVER, FOUND, HAGGLE, KIND_BARKS, NO, NO_SALE, NOPE, ROOMY, SOLD, TIRED, WHY, WHY_TIP, WIDE } from '../core/data/text.ts';
 import type { Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { Hud } from '../ui/index.ts';
@@ -14,6 +14,7 @@ import type { Ground, Spot, Stage } from './stage.ts';
 /** Lines in a shuffled order: nothing is said twice before everything has been said. */
 class Deck {
   private left: string[] = [];
+  private last = '';
   constructor(private readonly lines: readonly string[], private readonly rng: Rng) {}
   draw(): string {
     if (this.left.length === 0) {
@@ -22,8 +23,10 @@ class Deck {
         const j = this.rng.int(i + 1);
         [this.left[i], this.left[j]] = [this.left[j]!, this.left[i]!];
       }
+      // Not the same one twice in a row, either.
+      if (this.left.at(-1) === this.last) this.left.unshift(this.left.pop()!);
     }
-    return this.left.pop()!;
+    return (this.last = this.left.pop()!);
   }
 }
 
@@ -88,6 +91,11 @@ export class Speech {
 
   /** The prices have come down since the last part was sold. */
   private soft = false;
+  /** They have come down at least once in this game, and the last trip has ended in a burst. */
+  private haggled = false;
+  private fell = false;
+  /** This trip it has been said that these are big people. */
+  private sized = false;
   private windy = 0;
   /** The most people that the driver has seen aboard, and how wide those are who are aboard now: 1 = nobody but regular ones. */
   private most = 0;
@@ -110,6 +118,8 @@ export class Speech {
     this.level = 'easy';
     this.crowdRest = 5;
     this.driverRest = 2;
+    // Whoever comes back later does not begin with the same words.
+    for (let i = Math.floor(game.state.time) % 17; i > 0; i--) this.rng.next();
   }
 
   /** The next of these lines, each of them once in a game; then nothing. */
@@ -210,6 +220,11 @@ export class Speech {
     this.after(seconds * 0.8 + 0.1, () => this.many(this.deck(`pfft ${kind}`, PFFT[kind]), at, { hold: 1.4, loud: kind === 'big' && this.rng.next() < 0.3 }));
   }
   private puffed = -9;
+  /** A hand lies still on the air. */
+  still(): void {
+    const line = this.once(AIR_TALK.still);
+    if (line) this.driver(line, { hold: 2.4 });
+  }
   wrongWay(): void {
     this.driver(this.deck('wrong way', AIR_TALK.wrongWay), { hold: 1.7 });
   }
@@ -279,6 +294,7 @@ export class Speech {
         const why = (fewer && this.once(WIDE)) || lines[told % lines.length]!;
         this.most = Math.max(this.most, e.people);
         this.lying = e.coins;
+        this.fell = true;
         // First it is quiet for a moment. Then the driver says why, and then those in the street have something to say.
         this.after(0.75, () => this.driver(why, { hold: 2.6 }));
         for (const [i, at] of [1.5, 1.95].entries()) {
@@ -303,7 +319,7 @@ export class Speech {
         break;
       case 'haggled':
         // One line for each step down: they give in a little, and at the last one they say that it is the last.
-        this.soft = true;
+        this.soft = this.haggled = true;
         this.offer = HAGGLE[Math.min(HAGGLE.length, Math.round((1 - e.share) / FEEL.haggle.off)) - 1]!;
         this.after(0.6, () => this.sell());
         break;
@@ -330,6 +346,10 @@ export class Speech {
         }
         if (e.phase === 'board') {
           this.level = 'easy';
+          this.sized = false;
+          // The last burst has brought a sale, and this one none: only because there is money for something. Said once or twice, or it looks like a mistake.
+          if (this.fell && !this.offer && this.haggled && this.game.wall.offers.some((o) => o.affordable) && this.game.wall.offers.every((o) => o.price >= o.full)) this.offer = this.once(NO_SALE) || null;
+          this.fell = false;
           this.after(0.9, () => this.sell());
           if (here && this.game.mood?.id !== 'wrong-bus') this.after(0.35, () => this.driver(this.deck(bus.trip.mood!, here.driver), { hold: 1.9 }));
         }
@@ -380,6 +400,12 @@ export class Speech {
       const up = ['easy', 'tight', 'alarm'].indexOf(level) > ['easy', 'tight', 'alarm'].indexOf(this.level);
       this.level = level;
       if (up) this.driver(this.deck(level, DRIVER[level]), { hold: 1.7 });
+    }
+    // Full, and with fewer than there have been: the number alone would be a riddle.
+    if (!this.game.belly && this.game.live().fill > 0.97 && !this.sized && this.wide > 1.12 && this.game.live().people < 0.92 * this.most && this.driverRest <= 1.5) {
+      this.sized = true;
+      const line = this.once(WIDE);
+      if (line) return this.driver(line, { hold: 2.4 });
     }
     // Much air, and nobody presses: the driver has heard it.
     const { belly } = this.game;

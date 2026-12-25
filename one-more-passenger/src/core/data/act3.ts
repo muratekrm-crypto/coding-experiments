@@ -50,7 +50,7 @@ export const BY_THE_LOAD = 1500;
 
 export const CALLS = {
   /** Somebody calls from inside: the first time when the bus is this full, later when it is that full, and nobody has been in there for so many stops. */
-  first: 0.5,
+  first: 0.42,
   again: 0.72,
   after: 2,
   /** The third level opens at this many people, when the bus around it is this full. */
@@ -79,7 +79,7 @@ export const KIT = {
   openings: ['door', 'window'],
   decks: [
     {
-      share: 0.62, pays: 3.8, squeeze: 2.2, base: { room: 6, work: 13, stake: 3, shock: 1.1 },
+      share: 0.62, pays: 4.5, squeeze: 2, base: { room: 6, work: 13, stake: 3, shock: 1.1 },
       parts: { shoehorn: 1, sill: 1, 'mint-gum': 1, megaphone: 1, goat: 1, hatch: 1, cologne: 1, 'wide-door': 1, whistle: 1, chandelier: 1 },
     },
     // Short and quick.
@@ -95,16 +95,16 @@ export const TRICK = {
   on: true as boolean,
   /** Up on the roof: a parcel takes no room there, and pays for the view. When the bus screams the topmost slides off, and from this strain on they wobble. */
   roof: {
-    at: 15_500, pays: 1.5, wobbles: 0.8,
+    at: 4_000, pays: 1.4, wobbles: 0.8,
     /** So many have a place up there, and one more from this number of people on. */
-    most: 2, more: 47_000,
+    most: 2, more: 39_500,
     /** Seconds until the hand is at the door again, and the shock if they were breathing out. */
     takes: 0.6, knock: 0.16,
   },
   /** One cord for two: if the bus in there stands in the first one with at least this fill, and the cord is pulled as they breathe out, all of it is folded twice. */
-  rope: { at: 25_000, fill: 0.5, flat: 0.5, pays: 2 },
+  rope: { at: 15_000, fill: 0.5, flat: 0.5, pays: 1.6 },
   /** An alarm clock in this share of the parcels, one at a time. In so many bars it rings: the parcel takes `opens` times its room, and everybody jumps. If the bus has left before, it pays. */
-  clock: { at: 33_000, often: 0.35, bars: 12, pays: 2.5, opens: 2, shock: 0.2 },
+  clock: { at: 25_000, often: 0.35, bars: 12, pays: 2.5, opens: 2, shock: 0.2 },
 };
 export type TrickId = 'roof' | 'rope' | 'clock';
 
@@ -187,11 +187,11 @@ export const ACT3 = {
       effects: [{ type: 'pile', times: 0.95 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'conveyor', name: 'Conveyor belt', about: 'With every shove of a conductor somebody falls straight into the small bus.', price: [23_400_000], shown: { best: 29_000 }, slot: 'skirt.front',
+      id: 'conveyor', name: 'Conveyor belt', about: 'With every shove of a conductor somebody falls straight into the small bus.', price: [19_000_000], shown: { best: 29_000 }, slot: 'skirt.front',
       effects: [{ type: 'belt', upTo: 0.6 }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     {
-      id: 'cousin', name: "Apprentice's cousin", about: 'Drives the smallest bus while you are elsewhere. He has to stand on a box.', price: [38_200_000, 89_100_000], shown: { best: 36_000 }, needs: ['apprentice'], slot: 'cab.hood',
+      id: 'cousin', name: "Apprentice's cousin", about: 'Drives the smallest bus while you are elsewhere. He has to stand on a box.', price: [31_000_000, 72_000_000], shown: { best: 36_000 }, needs: ['apprentice'], slot: 'cab.hood',
       effects: [{ type: 'apprentice', deck: 2, can: [0.5, 1] }, { type: 'mod', stat: 'room', times: 1.055 }],
     },
     // The one that never runs out.
@@ -211,8 +211,10 @@ export const ACT3 = {
     { id: 'lining', at: 17_500, name: 'Behind the lining', room: 1.02 },
     { id: 'far-seam', at: 22_500, name: 'The far seam', room: 1.02 },
     { id: 'hem', at: 29_000, name: 'Under the hem', room: 1.02 },
-    { id: 'crumbs', at: 36_000, name: 'Where the crumbs go', room: 1.03 },
-    { id: 'last-stitch', at: 43_000, name: 'The last stitch' },
+    { id: 'moth-hole', at: 32_500, name: 'The moth hole', room: 1.02 },
+    { id: 'crumbs', at: 36_000, name: 'Where the crumbs go', room: 1.02 },
+    { id: 'last-stitch', at: 42_000, name: 'The last stitch' },
+    { id: 'laundry-label', at: 46_000, name: 'The laundry label', room: 1.01 },
     { id: 'fifty-thousand', at: 50_000, name: 'Fifty thousand', room: 1.1 },
   ],
 
@@ -235,7 +237,7 @@ export const ACT3 = {
     },
     {
       // Two green eyes, in one of the doors.
-      id: 'night-cat', name: 'THE CAT AT NIGHT', about: 'Two green eyes: not in that door', inside: true, meet: { act: 'inside', best: 43_000 },
+      id: 'night-cat', name: 'THE CAT AT NIGHT', about: 'Two green eyes: not in that door', inside: true, meet: { act: 'inside', best: 32_500 },
       effects: [{ type: 'lies', bars: 5, share: 0.17, most: 2 }, { type: 'dark', share: 0.2, most: 1.6, lit: 3, rough: 1.3 }],
     },
   ],

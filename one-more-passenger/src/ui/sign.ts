@@ -283,21 +283,24 @@ function paintOpen(p: Painter, name: string): void {
   p.flecks(-W / 2, y0, W, H, 0.7);
 }
 
+/** Height of the number: the frame above it stays free. */
+const NUMBER = 66;
+
 /** The number on the board, and where what is written beside it begins: that keeps its size as long as it can, the number gives way. */
 function numberOf(g: GoalView): { text: string; size: number; at: number } {
   const text = commas(g.at);
   const least = widthOf(`${g.at < 1e4 ? commas(g.at) : `${Math.round(g.at / 1000)}K`} ${GOAL.more}`, 25, 'Tabela Display');
-  const size = 78 * Math.min(1, (W - 58 - least) / widthOf(text, 78, 'Tabela Display'));
-  return { text, size, at: -W / 2 + 34 + widthOf(text, size, 'Tabela Display') };
+  const size = NUMBER * Math.min(1, (W - 62 - least) / widthOf(text, NUMBER, 'Tabela Display'));
+  return { text, size, at: -W / 2 + 38 + widthOf(text, size, 'Tabela Display') };
 }
 
 function paintBoard(p: Painter, g: GoalView): void {
   const [x0, x1, y0] = [-W / 2, W / 2, -H / 2];
   paintTin(p);
   const { text, size } = numberOf(g);
-  p.text(text, x0 + 22, -14 + (size - 78) * 0.36, size, PAPER, { align: 'left', shadow: 3.6 });
+  p.text(text, x0 + 26, -13 + (size - NUMBER) * 0.36, size, PAPER, { align: 'left', shadow: 3.6 });
   const name = 26 * Math.min(1, (W - 46) / widthOf(g.name, 26));
-  p.text(g.name, x0 + 22, 19, Math.max(20, name), PAPER, { font: 'Tabela Text', align: 'left' });
+  p.text(g.name, x0 + 26, 19, Math.max(20, name), PAPER, { font: 'Tabela Text', align: 'left' });
   for (const [x, y] of [[x0 + 18, y0 + 20], [x1 - 36, y0 + 18]] as const) p.blot(ell(x, y, 3));
   p.flecks(x0, y0, W, H, 0.7);
 }
@@ -307,15 +310,15 @@ function paintGot(p: Painter, g: GoalView): void {
   const [x0, y0] = [-W / 2, -H / 2];
   paintTin(p, SUNFLOWER);
   const lines: [string, number, boolean][] = [];
-  if (g.who) lines.push([g.who, 36, true]);
-  if (g.what) lines.push([g.who ? `${g.what} ${GOAL.shop}` : g.what, g.who ? 24 : 34, !g.who]);
-  if (g.what && !g.who) lines.push([GOAL.shop, 25, false]);
+  if (g.who) lines.push([g.who, 34, true]);
+  // Where it is comes first, in letters as large as the thing itself.
+  if (g.what) lines.push(...(g.who ? [[`${GOAL.at} ${g.what}`, 34, true] as [string, number, boolean]] : ([[g.what, 34, true], [GOAL.shop, 28, true]] as [string, number, boolean][])));
   p.text(GOAL.got, x0 + 22, y0 + 48, 40, TOMATO, { align: 'left', shadow: 0 });
   let y = y0 + 48;
   for (const [text, most, head] of lines) {
     const font = head ? 'Tabela Display' : 'Tabela Text';
     const size = Math.min(most, (most * (W - 44)) / widthOf(text, most, font));
-    y += head ? 42 : 32;
+    y += head ? 38 : 32;
     p.text(text, x0 + 22, y, size, INK, { font, align: 'left' });
   }
   p.flecks(x0, y0, W, H, 0.7);

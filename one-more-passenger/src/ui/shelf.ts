@@ -1,4 +1,4 @@
-import { BUTTON, DOES, SHOP } from '../core/data/text.ts';
+import { BUTTON, DOES, EFFECT, SHOP } from '../core/data/text.ts';
 import { approach, Spring } from '../engine/spring.ts';
 import { INK, mix, PAPER, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { ell, poly, type Painter } from '../render/ink.ts';
@@ -12,6 +12,11 @@ import { HANG } from './parts/pictures.ts';
 const PART = 0.62;
 const HOOK_Y = WALL.pole + 14;
 /** The last hook: what follows. */
+/** Letters over the hooks: at most so large, and the room there is for them. */
+const SIGN = 28;
+const SIGN_ROOM = PLACE.to - 6 - (PLACE.from + 36);
+/** So far the mouse has to go after a purchase before a card opens again. */
+const RESTS = 48;
 const LAST = WALL.hooks - 1;
 /** Seconds that the seller looks over the rail, with what they say. */
 const SELLS = 3.4;
@@ -91,10 +96,15 @@ export class Shelf {
   /** Where a card lies open, and the board that says that there is a sale: no words go there. */
   card: Rect | null = null;
   sale: Rect | null = null;
+  /** And where it says what has just been bolted on. */
+  readonly tells: Rect[] = [];
   private sales = 0;
   /** The card shakes its head, too. */
   private readonly jolt = new Spring(0, { freq: 6, damping: 0.16 });
   private taught = 0;
+  /** The mouse, and where it was as something was bought with it. */
+  private readonly mouse = { x: 0, y: 0 };
+  private rests: { x: number; y: number } | null = null;
   private hand = 0;
   private handAt = 0;
   private focusFor = 0;
@@ -122,6 +132,15 @@ export class Shelf {
   }
   /** The mouse is here. */
   point(x: number, y: number): void {
+    // Somebody has just bought here, and the mouse has not gone away yet: the card of what hangs there now would only be in the way.
+    if (this.rests && Math.hypot(x - this.rests.x, y - this.rests.y) < RESTS * this.at.scale) {
+      this.hover = -1;
+      this.peek = false;
+      return;
+    }
+    this.rests = null;
+    this.mouse.x = x;
+    this.mouse.y = y;
     this.hover = this.hit(x, y);
     this.peek = this.placeAt(x, y) === LAST && this.slots[LAST]!.id !== null;
   }
@@ -136,6 +155,7 @@ export class Shelf {
     slot.news = 0;
     if (this.onBuy(slot.id) !== false) {
       this.focusFor = Math.min(this.focusFor, 0);
+      if (!byKey) this.rests = { ...this.mouse };
       this.hover = -1;
       return;
     }
@@ -306,12 +326,15 @@ export class Shelf {
       b.pic(art.pic.post!, { ...spot(i), x: this.at.x + (hookX(i) + PLACE.from + WALL.step - 3) * s });
     });
     b.pic(art.pic.pole!, { x: this.at.x, y: this.at.y, sx: s });
+    // All of them in letters of one size, as large as the longest allows.
+    const words = this.slots.map((slot, i) => (i === LAST ? SHOP.next : slot.id && !slot.gone ? (DOES[slot.id] ?? '') : ''));
+    const size = Math.floor(words.reduce((n, w, i) => (i === LAST || !w ? n : Math.min(n, (SIGN * SIGN_ROOM) / widthOf(w, SIGN, 'Tabela Display'))), SIGN) * 2) / 2;
     this.slots.forEach((slot, i) => {
       // Over its place: the key, and what it does.
-      const word = i === LAST ? SHOP.next : slot.id && !slot.gone ? (DOES[slot.id] ?? '') : '';
+      const word = words[i]!;
       const lit = slot.can && !slot.gone;
       const to = i === LAST ? PLACE.last : PLACE.to;
-      const sign = prints.get(`sign:${i}:${word}:${lit}`, [PLACE.from - 2, -WALL.h, to + 3, -WALL.body + 4], (p) => paintSign(p, i === LAST ? '' : `${i + 1}`, word, to, lit), this.crisp);
+      const sign = prints.get(`sign:${i}:${word}:${lit}:${size}`, [PLACE.from - 2, -WALL.h, to + 3, -WALL.body + 4], (p) => paintSign(p, i === LAST ? '' : `${i + 1}`, word, to, lit, size), this.crisp);
       t.pic(sign, spot(i));
     });
     this.slots.forEach((slot, i) => {
@@ -417,14 +440,14 @@ export class Shelf {
     const u = (this.taught % TAP) / TAP;
     return u > 0.4 && u < 0.62 ? Math.sin(((u - 0.4) / 0.22) * Math.PI) : 0;
   }
-  /** A small hand comes from above, touches the tag, and coins hop out of the purse: so it is done. */
+  /** A small hand comes from below, touches the patch, and coins hop out of the purse over all of it: so it is done, and every word stays free. */
   private drawHand(desk: Desk): void {
     if (this.hand <= 0) return;
     const { front: b, art } = desk;
     const s = this.at.scale;
     const u = (this.taught % TAP) / TAP;
     const tx = this.at.x + (hookX(this.handAt) + TAG.x + 104) * s;
-    const ty = this.at.y + (HOOK_Y + TAG.y - 26) * s;
+    const ty = this.at.y + (HOOK_Y + TAG.y + 30) * s;
     // Away, there, away.
     const near = u < 0.4 ? smooth(u / 0.4) : u < 0.62 ? 1 : 1 - smooth((u - 0.62) / 0.38);
     const far = (1 - near) * 40 + (1 - this.hand) * 60;
@@ -433,10 +456,12 @@ export class Shelf {
         const k = clamp01((u - 0.5 - i * 0.05) / 0.36);
         if (k <= 0 || k >= 1) continue;
         const e = smooth(k);
-        b.pic(art.pic.coin!, { x: lerp(this.till.x, tx - 40 * s, e), y: lerp(this.till.y, ty + 20 * s, e) - Math.sin(k * Math.PI) * 74 * s, rot: k * 5, sx: 0.66 * s * (0.4 + 0.6 * Math.abs(Math.cos(k * 8 + i))), sy: 0.66 * s });
+        // First along, high over the names, then straight down on its own patch.
+        const along = smooth(clamp01(k / 0.8));
+        b.pic(art.pic.coin!, { x: lerp(this.till.x, tx - 40 * s, along), y: lerp(this.till.y, ty + 20 * s, e) - Math.sin(k * Math.PI) * 210 * s, rot: k * 5, sx: 0.66 * s * (0.4 + 0.6 * Math.abs(Math.cos(k * 8 + i))), sy: 0.66 * s });
       }
     }
-    b.pic(art.pic.finger!, { x: tx + far * 0.5 * s, y: ty - far * s, rot: Math.PI + 0.42, sx: 0.92 * s * this.hand });
+    b.pic(art.pic.finger!, { x: tx + far * 0.4 * s, y: ty + far * s, rot: -0.42, sx: 0.92 * s * this.hand });
   }
 
   /** Why all prices are down, and until when: a board on the rail, as long as it is so. */
@@ -488,6 +513,7 @@ export class Shelf {
   private drawTold(desk: Desk): void {
     const s = this.at.scale;
     const { view } = this;
+    this.tells.length = 0;
     for (const o of this.told) {
       const goal = o.to();
       const half = widthOf(o.word, 40, 'Tabela Display') / 2 + 26;
@@ -498,6 +524,7 @@ export class Shelf {
       if (up <= 0.02) continue;
       const x = Math.max(view.x + (half + 16) * s, Math.min(view.x + view.width - (half + 16) * s, goal.x));
       const y = Math.max(view.y + 60 * s, goal.y - 118 * s - 10 * Math.sin(Math.min(1, o.t / TELLS) * Math.PI) * s);
+      this.tells.push({ x: x - (half + 14) * s, y: y - 44 * s, width: (2 * half + 28) * s, height: 88 * s });
       desk.front.ribbon([goal.x, goal.y, lerp(goal.x, x, 0.6), y], [2 * s * up, 5 * s * up], INK);
       desk.front.disc(goal.x, goal.y, 8 * s * up, INK);
       desk.frontPrint.pic(pic, { x, y, rot: 0.04 * Math.sin(o.t * 5), sx: s * up });
@@ -552,14 +579,14 @@ function paintKey(p: Painter, key: string, x: number, y: number, size: number): 
 }
 
 /** Over a place: its key, and what the thing does. `x1` = the right end of the place. */
-function paintSign(p: Painter, key: string, word: string, x1: number, lit: boolean): void {
+function paintSign(p: Painter, key: string, word: string, x1: number, lit: boolean, most: number): void {
   const x0 = PLACE.from;
   p.fill(poly(x0, -WALL.h + 5, x1, -WALL.h + 5, x1, -WALL.body - 1, x0, -WALL.body - 1), lit ? SUNFLOWER : DARK, { slip: 0 });
   const from = key ? x0 + 36 : x0 + 6;
   if (key) paintKey(p, key, x0 + 18, -120.5, 23);
   if (!word) return;
   const wide = x1 - 6 - from;
-  const size = Math.min(29, (29 * wide) / widthOf(word, 29, 'Tabela Display'));
+  const size = Math.min(most, (most * wide) / widthOf(word, most, 'Tabela Display'));
   p.text(word, key ? from : (x0 + x1) / 2, -119 + size * 0.35, size, lit ? INK : PAPER, { align: key ? 'left' : 'center' });
 }
 
@@ -590,6 +617,9 @@ function cardOf(o: OfferView, i: number, can: boolean, money: number): Card {
   const [head, body] = [38, 29];
   // Low and wide: it lies over the skirt of the bus and leaves the people alone.
   const lines = wrap(o.about, 600, body);
+  // Before the joke, what it is good for.
+  const does = EFFECT[o.id] ?? DOES[o.id] ?? '';
+  const top = does ? 40 : 0;
   const off = o.full > o.price;
   const rows = lines.length + (off ? 1 : 0);
   // The price again, because the hand lies over the tag.
@@ -599,9 +629,9 @@ function cardOf(o: OfferView, i: number, can: boolean, money: number): Card {
   const last = can ? SHOP.click : SHOP.need(num(missing));
   const full = off ? num(o.full) : '';
   const was = off ? widthOf(full, 30, 'Tabela Display') + 22 : 0;
-  const wide = Math.max(widthOf(o.name, head, 'Tabela Display') + widthOf(price, 42, 'Tabela Display') + was + 84 + 13 * Math.min(8, o.owned), widthOf(last, 30, 'Tabela Display') + 140, off ? widthOf(SHOP.why, body) : 0, ...lines.map((l) => widthOf(l, body))) + 48;
+  const wide = Math.max(widthOf(o.name, head, 'Tabela Display') + widthOf(price, 42, 'Tabela Display') + was + 84 + 13 * Math.min(8, o.owned), widthOf(last, 30, 'Tabela Display') + 140, off ? widthOf(SHOP.why, body) : 0, does ? widthOf(does, 30, 'Tabela Display') + 30 : 0, ...lines.map((l) => widthOf(l, body))) + 48;
   const step = body * 1.2;
-  const high = 58 + rows * step + 50;
+  const high = 58 + top + rows * step + 50;
   return {
     key: `card:${o.id}:${o.owned}:${full}:${price}:${last}`, wide, high,
     paint: (p) => {
@@ -610,13 +640,17 @@ function cardOf(o: OfferView, i: number, can: boolean, money: number): Card {
       p.solid(s, can ? SUNFLOWER : PAPER, 6, { shade: 0 });
       p.text(o.name, -x + 22, -high + 44, head, INK, { align: 'left' }).text(price, x - 52, -high + 46, 42, INK, { align: 'right' });
       paintCoin(p, x - 32, -high + 31, 15);
-      lines.forEach((l, n) => p.text(l, -x + 22, -high + 80 + n * step, body, INK, { font: 'Tabela Text', align: 'left' }));
+      if (does) {
+        const w = widthOf(does, 30, 'Tabela Display');
+        p.fill(poly(-x + 14, -high + 58, -x + 34 + w, -high + 57, -x + 36 + w, -high + 94, -x + 13, -high + 95), mix(TURQUOISE, INK, 0.12), { slip: 0, under: null }).text(does, -x + 22, -high + 86, 30, PAPER, { align: 'left' });
+      }
+      lines.forEach((l, n) => p.text(l, -x + 22, -high + 80 + top + n * step, body, INK, { font: 'Tabela Text', align: 'left' }));
       if (off) {
         // What it cost before, and why it does not any more.
         const at = x - 64 - widthOf(price, 42, 'Tabela Display');
         const w = widthOf(full, 30, 'Tabela Display');
         p.text(full, at, -high + 43, 30, INK, { align: 'right' }).line([at - w - 6, -high + 40, at + 5, -high + 26], 5, { color: TOMATO, ends: [0.8, 0.5] });
-        p.text(SHOP.why, -x + 22, -high + 80 + lines.length * step, body, TOMATO, { font: 'Tabela Text', align: 'left' });
+        p.text(SHOP.why, -x + 22, -high + 80 + top + lines.length * step, body, TOMATO, { font: 'Tabela Text', align: 'left' });
       }
       // One dot for each one that is on the bus already.
       const from = x - 70 - widthOf(price, 42, 'Tabela Display') - was;

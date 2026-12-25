@@ -139,7 +139,8 @@ export class Roof {
     const high = home.dough.belly!.body.m.h * set.glass;
     const g = this.goal;
     const near = Math.abs(x - g.x) < 0.95 * high;
-    const up = y < g.y + 0.5 * high || (h.vy < -800 && y < g.y + 0.9 * high) || h.vy < -1700;
+    // A good part of the way up; or it is thrown. (In a bus that is not high the pile nearly reaches the roof.)
+    const up = y < Math.min(g.y + 0.5 * high, g.y + 0.7 * Math.max(0, h.start.y - g.y)) || (h.vy < -800 && y < g.y + 0.9 * high) || h.vy < -1700;
     const far = Math.hypot(x - h.start.x, y - h.start.y) > 24;
     if (!cancelled && near && up && far && this.insight) {
       const no = (this.no = give({ type: 'hoist', parcel: h.id }));

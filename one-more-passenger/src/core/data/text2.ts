@@ -59,8 +59,10 @@ export const PFFT: Readonly<Record<'small' | 'big' | 'alone', readonly string[]>
 };
 
 /** The driver, when there is much air aboard, and as a hand presses while they breathe out. */
-export const AIR_TALK: Readonly<Record<'much' | 'wrongWay' | 'yoga', readonly string[]>> = {
-  much: ['We carry wind today.', 'Half of that is air.', 'The belly squeaks. Press it.', 'It rises like dough.', 'Where the bulge is. There.'],
+export const AIR_TALK: Readonly<Record<'much' | 'still' | 'wrongWay' | 'yoga', readonly string[]>> = {
+  much: ['We carry wind today.', 'Half of that is air.', 'Push the air to the door!', 'It rises like dough.', 'Push that bulge to the door.'],
+  /** A hand lies still on the air: a little comes out, and that was the right place already. */
+  still: ['Now push it to the door!', 'It leaks! Push all of it.', 'Do not stay there. Push!'],
   wrongWay: ['Not now! They breathe out!', 'It only wobbles that way.', 'Wait for the breath in.'],
   // The teacher, after a pfffft.
   yoga: ['And out.', 'And out. All of you.', 'Let it go. Good. Again.', 'Breathe with the bus.', 'Where is your elbow now?'],
@@ -69,8 +71,8 @@ export const AIR_TALK: Readonly<Record<'much' | 'wrongWay' | 'yoga', readonly st
 /** The first of Act II: the mechanic clears the old wall, and the hundredth passenger does not get off. */
 export const GIFTS = { mechanic: 'All of it. On the house.', conductor: 'I like it here. I can shove.' } as const;
 
-/** Each one when it is first of use: with the first big pocket, and when the first vent hangs. */
-export const DOUGH_PROMPT = { knead: 'Press the air out.', place: 'Drag the vent.' } as const;
+/** Each one when it is first of use: with the first big pocket (to whatever way out is nearer), and when the first vent hangs. */
+export const DOUGH_PROMPT = { knead: 'Push the air to the door.', vent: 'Push the air to the vent.', place: 'Drag the vent.' } as const;
 
 /** Stamped as the seams of the tin give way, and as the two thousandth is in. */
 export const DOUGH_SHOUT = { gives: 'IT GIVES!', twoThousand: 'TWO THOUSAND' } as const;

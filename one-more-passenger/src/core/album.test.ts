@@ -68,6 +68,14 @@ const line = Array.from({ length: 5 }, () => 'regular');
 
 /** How each can be won, by hand. The others are won by the bots: see `tools/bots/album.test.ts`. */
 const WAYS: Partial<Record<StampId, () => Game>> = {
+  bridge() {
+    // One more into a full bus without air, then off, and under it.
+    const game = at(doughScene({ aboard: { regular: 14 }, line, pockets: [] }), 'bridge');
+    shove(game);
+    assert.equal(game.do({ type: 'pullAway' }), null);
+    stepUntil(game, () => has(game, 'bridge'), 60);
+    return game;
+  },
   hello() {
     const game = scene({ line });
     assert.ok(!has(game, 'hello'));

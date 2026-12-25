@@ -1,9 +1,10 @@
+import { AlphaFilter } from 'pixi.js';
 import { behind, worst, type Command, type Game, type GameEvent, type Refusal } from '../core/index.ts';
 import { apart, wayOut } from '../core/acts/air.ts';
 import { AIR as RULE } from '../core/data/act2.ts';
 import { approach } from '../engine/spring.ts';
 import type { Bubble, Knead } from '../audio/sfx/act2.ts';
-import type { HandPose } from '../render/hand.ts';
+import { HandView, type HandPose } from '../render/hand.ts';
 import { InkBatch } from '../render/ink.ts';
 import { INK, mix, PAPER, SUNFLOWER } from '../render/palette.ts';
 import { LANE } from '../render/scene.ts';
@@ -17,6 +18,14 @@ type Arrow = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight';
 const WAY: Readonly<Record<Arrow, readonly [number, number]>> = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [1, 0], ArrowRight: [-1, 0] };
 /** What flies out of a vent with a large one. */
 const HATS = ['cap', 'strawhat', 'shoe', 'simit', 'cap', 'heel', 'strawhat', 'bag'] as const;
+
+/** So far beside a pocket (in belly heights) a press is still meant for it; and from here on (0 = cab, 1 = door) one without air under it is meant for the door. */
+const BESIDE = 0.2;
+const BY_THE_DOOR = 0.68;
+/** Seconds: a hand that lies still on the air so long hears what is missing; and one round of the glove that shows it. */
+const STILL = 1;
+const ROUND = 2.6;
+const ROUNDS = 3;
 
 /** Air on its way out, for eye and ear at once: what flutters in the sound flutters in the neck, too. */
 interface Leak {
@@ -60,10 +69,20 @@ export class Air {
   private squeaks: Bubble | null = null;
   private leaks: Leak[] = [];
   private hint = 0;
+  /** The first lesson is written there: the way is shown large, and a glove goes it. */
+  teach = false;
+  private readonly glove = new HandView();
+  private pale: AlphaFilter | null = null;
+  private shows = 0;
+  private lesson1 = 0;
+  /** Seconds that the hand has let some air out without moving it, and how often the driver has said what is missing. */
+  private lies = 0;
+  private hinted = 0;
   private time = 0;
   private wrong = 0;
   private told = 0;
   private near = 0;
+  private shouted = -9;
   /** Swipes that are still seen: whose, which way, how hard, and where it will get out. */
   private readonly flicks: { pocket: number; x: number; y: number; dx: number; dy: number; k: number; to: number | null; t: number }[] = [];
 
@@ -136,6 +155,17 @@ export class Air {
     Object.assign(this.to, p);
     this.byKey = false;
     return this.dig();
+  }
+  /**
+   * What a press at this place of the screen would be for: the air (a pocket lies there, or just beside), the door (near it, and no air in the way: that is a shove
+   * like any other), or only the dough. null = it is not on the belly.
+   */
+  meant(x: number, y: number): 'air' | 'door' | 'dough' | null {
+    if (!this.on || this.palm) return null;
+    const p = this.find(x, y, 0.03);
+    if (!p) return null;
+    if (this.game.belly!.pockets.some((q) => apart(q.x, q.y, p.x, p.y) < q.r + BESIDE)) return 'air';
+    return p.x > BY_THE_DOOR ? 'door' : 'dough';
   }
   private dig(): boolean {
     if (this.give({ type: 'knead', x: this.to.x, y: this.to.y }) !== null) return false;
@@ -340,7 +370,10 @@ export class Air {
     }
     const v = stage.app.visible;
     const k = hud.scale;
-    if (e.mine && e.size > 0.16) {
+    // One shout at a time: two of them on each other are none. The coins are told all the same.
+    const loud = e.mine && e.size > 0.16 && this.time - this.shouted > 1.1;
+    if (loud) {
+      this.shouted = this.time;
       const size = (0.42 + 0.5 * e.size) * Math.max(0.8, k);
       const { w, h } = fx.wordSize('PFFFT!');
       const coins = e.coins > 0 ? 110 : 0;
@@ -400,9 +433,10 @@ export class Air {
     const { stage } = this;
     const { dough } = stage;
     this.marks.view.visible = this.on;
-    if (!this.on) return;
-    if (this.marks.view.parent !== dough.over) dough.over.addChild(this.marks.view);
+    if (!this.on) return void (this.glove.view.visible = false);
+    if (this.marks.view.parent !== dough.over) dough.over.addChild(this.marks.view, this.glove.view);
     this.leak(dt);
+    this.seep(dt);
     this.hear(dt);
     this.mark(dt);
   }
@@ -444,6 +478,27 @@ export class Air {
         const v = 700 + 700 * l.size + 300 * ((n * 0.381) % 1);
         fx.loose.throw(HATS[n % HATS.length]!, p.x, p.y, Math.cos(a) * v, Math.sin(a) * v, LANE + 14 + 40 * ((n * 0.5698) % 1), 0, 0.72);
       }
+    }
+  }
+
+  /** The hand lies on the air and does not push it: a little steam at the way out says that this is the right thing to press, and the driver says what is missing. */
+  private seep(dt: number): void {
+    const { stage, game } = this;
+    const belly = game.belly!;
+    const p = belly.seeps === null ? undefined : belly.pockets.find((q) => q.id === belly.seeps);
+    if (!p) return void (this.lies = 0);
+    const out = wayOut(p.x, p.y, belly.vents);
+    const at = out.via < 0 ? stage.dough.belly!.door : stage.dough.belly!.vents[out.via]!;
+    const l = this.lane(at);
+    const angle = out.via < 0 ? Math.PI : stage.dough.belly!.vents[out.via]!.angle;
+    if (this.lies === 0) this.sound.play('pfft', { size: 0.05, through: out.via < 0 ? 'door' : 'vent', x: this.see(at).x, gain: -9 });
+    if (out.via >= 0) stage.dough.flow.set(out.via, Math.max(stage.dough.flow.get(out.via) ?? 0, 0.25));
+    stage.fx.steam(l.x, l.y, angle + 0.12 * Math.sin(this.time * 31), 0.34);
+    const before = this.lies;
+    this.lies += dt;
+    if (before < STILL && this.lies >= STILL && this.hinted < 3 && this.out < 8) {
+      this.hinted++;
+      this.speech.still();
     }
   }
 
@@ -505,7 +560,7 @@ export class Air {
     const belly = game.belly!;
     b.begin(0, 0);
     const p = game.bus.phase === 'board' && !game.bus.hand && game.bus.scream === null ? worst(belly, 0.012) : undefined;
-    const want = p && belly.gives > 0.6 && (this.out < 5 || p.share > 0.05) ? 1 : 0;
+    const want = p && (this.teach || (belly.gives > 0.6 && (this.out < 5 || p.share > 0.05))) ? 1 : 0;
     this.hint = approach(this.hint, want, want ? 0.12 : 0.05, dt);
     if (p && this.hint > 0.03) {
       const k = stage.k;
@@ -520,7 +575,9 @@ export class Air {
       const from = r + 14;
       const n = Math.max(1, Math.min(5, Math.floor((far - from - 24) / 34)));
       const color = mix(PAPER, SUNFLOWER, 0.35);
-      for (let i = 0; i < n; i++) {
+      this.guide(dt, { x: a.x, y: a.y }, { x: e.x, y: e.y });
+      if (this.teach) this.arrow(a.x + dx * from, a.y + dy * from, e.x - dx * 6, e.y - dy * 6);
+      else for (let i = 0; i < n; i++) {
         // They run ahead, one after the other.
         const u = (i + ((this.time * 1.7) % 1)) / n;
         const d = from + (far - from - 24) * u;
@@ -531,8 +588,54 @@ export class Air {
         b.ribbon(line, 7 * this.hint, color);
       }
     }
+    else this.guide(dt, null, null);
     this.streaks(dt);
     b.end(this.time);
+  }
+  /** One large arrow, from the air to the way out. It grows, and then it beckons. */
+  private arrow(x0: number, y0: number, x1: number, y1: number): void {
+    const { marks: b } = this;
+    const grown = Math.min(1, this.lesson1 / 0.45);
+    const [wx, wy] = [x1 - x0, y1 - y0];
+    const long = Math.max(60, Math.hypot(wx, wy)) * grown;
+    const [dx, dy] = [wx / (Math.hypot(wx, wy) || 1), wy / (Math.hypot(wx, wy) || 1)];
+    const nudge = 7 * Math.sin(this.time * 5.4);
+    const [ex, ey] = [x0 + dx * (long + nudge), y0 + dy * (long + nudge)];
+    // A little bow, so that it does not look like a crack in the glass.
+    const bow = 0.09 * long;
+    const line: number[] = [];
+    for (let i = 0; i <= 10; i++) {
+      const u = i / 10;
+      const side = bow * 4 * u * (1 - u);
+      line.push(x0 + (ex - x0) * u + dy * side, y0 + (ey - y0) * u - dx * side);
+    }
+    const s = 40 * grown;
+    const head = [ex - dx * s - dy * s * 0.8, ey - dy * s + dx * s * 0.8, ex, ey, ex - dx * s + dy * s * 0.8, ey - dy * s - dx * s * 0.8];
+    for (const [w, c] of [[25, INK], [13, SUNFLOWER]] as const) {
+      b.ribbon(line, w * grown, c);
+      b.ribbon(head, w * grown, c);
+    }
+  }
+  /** A glove goes the way that the air should go: down on it, along, off. Whoever has a hand in there themselves needs none. */
+  private guide(dt: number, from: Spot | null, to: Spot | null): void {
+    const { glove } = this;
+    this.lesson1 = this.teach ? this.lesson1 + dt : 0;
+    if (!this.teach) this.shows = 0;
+    const on = this.teach && from !== null && to !== null && !this.palm && this.shows < ROUNDS * ROUND && this.lesson1 > 0.5;
+    glove.view.visible = on;
+    if (!on) return;
+    this.shows += dt;
+    const t = this.shows % ROUND;
+    const u = Math.max(0, Math.min(1, (t - 0.55) / 1.15));
+    const way = u * u * (3 - 2 * u);
+    const down = Math.min(1, t / 0.3);
+    const off = Math.max(0, Math.min(1, (t - 1.8) / 0.3));
+    const lift = 60 * ((1 - down) ** 2 + off * off);
+    glove.view.visible = off < 1;
+    // Clearly not the hand of whoever plays: one sees through it.
+    if (!this.pale) glove.view.filters = [(this.pale = new AlphaFilter({ alpha: 0, antialias: 'inherit' }))];
+    this.pale.alpha = 0.62 * Math.min(1, down * 1.5) * (1 - off);
+    glove.update({ x: from.x + (to.x - from.x) * 0.94 * way + lift * 0.4, y: from.y + (to.y - from.y) * 0.94 * way + lift, gesture: 'open', press: 0.7 * down * (1 - off), angle: -0.12 - 0.3 * Math.sin(Math.PI * u), scale: 0.95 }, dt);
   }
 
   /** What a swipe has sent off leaves lines behind it, and where it will get out there is a light: so one knows at once that it was a good one. */
@@ -578,14 +681,15 @@ export class Air {
     }
   }
   /** For the first lesson: the back of the largest pocket on the screen, and where the way out is. */
-  lesson(): { pocket: Spot; vent: Spot | null; size: number } | null {
+  lesson(): { pocket: Spot; middle: Spot; r: number; vent: Spot | null; size: number } | null {
     if (!this.on) return null;
     const belly = this.game.belly!;
     const p = worst(belly, 0.02);
     if (!p) return null;
     const out = wayOut(p.x, p.y, belly.vents);
     const back = behind(p, belly.vents);
-    return { size: p.share, pocket: this.see(this.stage.dough.spot(back.x, back.y)), vent: out.via >= 0 ? this.see(this.stage.dough.belly!.vents[out.via]!) : null };
+    const seen = this.stage.dough.pockets.find((q) => q.id === p.id);
+    return { size: p.share, r: (seen?.r ?? 60) * SCALE * this.stage.camera.now.zoom, middle: this.see(this.stage.dough.spot(p.x, p.y)), pocket: this.see(this.stage.dough.spot(back.x, back.y)), vent: out.via >= 0 ? this.see(this.stage.dough.belly!.vents[out.via]!) : null };
   }
 
   state(): Record<string, unknown> {

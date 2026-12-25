@@ -29,12 +29,12 @@ const parts4: readonly PartDef[] = ACT4.parts;
 /** The longest line of each export, by where it goes: bubble 28, button 14, note 60, paint on the picture less. */
 const LONGEST: Readonly<Record<keyof typeof text | keyof typeof text2 | keyof typeof text3 | keyof typeof text4 | 'SAID' | 'GUEST_BARKS' | 'AROUND' | 'NAMES' | 'ABOUT', number>> = {
   NOPE: 28, TIRED: 28, SAID: 28, GUEST_BARKS: 28, AROUND: 28, NAMES: 16, ABOUT: 48,
-  WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, SOLD: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
+  BEAT: 28, SLICK: 28, FILLS: 28, NO_SALE: 28, WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, SOLD: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
   WIDE: 34, FOUND: 28, ROOMY: 30, HEADS: 12, GOAL: 16, SLIP: 12,
-  DOES: 16, SHOP: 30, MONEY: 14, HOW: 60, ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
+  DOES: 16, EFFECT: 48, SHOP: 30, MONEY: 14, HOW: 60, ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
   DOUGH_WHY_TIP: 60, DOUGH_BARKS: 28, DOUGH_DEBUT: 48, DOUGH_ROAD: 28, DOUGH_SAID: 28, CREW: 28, PFFT: 28, AIR_TALK: 28, GIFTS: 28, DOUGH_PROMPT: 60, DOUGH_SHOUT: 12, DOUGH_AFTER: 40,
   INSIDE_WHY_TIP: 60, INSIDE_BARKS: 28, CALLING: 28, NEPHEW: 28, FOLDED: 28, APPRENTICE: 28, MUFFLED: 28, TUBE_TALK: 28, RESCUED: 28, INSIDE_ROAD: 28, INSIDE_SAID: 28, INSIDE_PROMPT: 60, INSIDE_SHOUT: 12, INSIDE_AFTER: 40, ABOVE: 12, TRICK_PROMPT: 60, TRICK_TALK: 28, TRICK_SHOUT: 12,
-  CITY_WHY_TIP: 60, CITY_BARKS: 28, DISTRICT_TALK: 28, GESTURES: 28, RULE_PROMPT: 60, RULE_KEYS: 60, JAMMED: 28, PACKED: 28, SPAT: 28, CITY_ROAD: 28, MAP: 24, CITY_SHOUT: 12, LAST_WORDS: 28, END_TALK: 28, CREDITS: 30, CREDITS_NONE: 30, END_LONGEST: 28, END_SKIP: 24,
+  CITY_WHY_TIP: 60, CITY_BARKS: 28, DISTRICT_TALK: 28, GESTURES: 28, RULE_PROMPT: 60, RULE_KEYS: 60, NOBODY: 28, SLIP_OUT: 12, JAMMED: 28, PACKED: 28, SPAT: 28, CITY_ROAD: 28, MAP: 24, CITY_SHOUT: 12, LAST_WORDS: 28, END_TALK: 28, CREDITS: 30, CREDITS_NONE: 30, END_LONGEST: 28, END_SKIP: 24,
 };
 
 /** Every string under `x`, with where it is. */
@@ -120,7 +120,9 @@ test('stamps, prompts, signs and sayings come in the numbers asked for', () => {
   assert.ok(text.STREAK.length > 0);
   const prompts = Object.values(text.PROMPT);
   assert.ok(prompts.length <= 5);
-  for (const p of [...prompts, ...Object.values(text2.DOUGH_PROMPT), ...Object.values(text3.INSIDE_PROMPT), ...Object.values(text4.RULE_PROMPT)]) assert.ok(p.split(' ').length <= 4, `'${p}' is more than four words`);
+  // Where the air has to go needs a word or two more: "Press the air out" has sent people to press in the middle of it.
+  for (const p of Object.values(text2.DOUGH_PROMPT)) assert.ok(p.split(' ').length <= 6, `'${p}' is more than six words`);
+  for (const p of [...prompts, ...Object.values(text3.INSIDE_PROMPT), ...Object.values(text4.RULE_PROMPT)]) assert.ok(p.split(' ').length <= 4, `'${p}' is more than four words`);
   assert.equal(text.SIGNS.shop.length + text.SIGNS.stop.length, 24);
   assert.equal(text.BAND.length, 12);
 });
@@ -155,8 +157,9 @@ test('the road sign can promise whatever waits', () => {
     const something = [...kinds2, ...moods2].some((k) => k.meet?.best === at) || parts2.some((p) => p.shown?.best === at) || i === ACT2.milestones.length - 1;
     assert.ok(something, `nothing to promise at '${id}'`);
   }
+  // The last ones before the city promise nothing but the city.
   for (const [i, { id, at }] of ACT3.milestones.entries()) {
-    assert.ok(moods3.some((k) => k.meet?.best === at) || parts3.some((p) => p.shown?.best === at) || i === ACT3.milestones.length - 1, `nothing to promise at '${id}'`);
+    assert.ok(moods3.some((k) => k.meet?.best === at) || parts3.some((p) => p.shown?.best === at) || i >= ACT3.milestones.length - 3, `nothing to promise at '${id}'`);
   }
 });
 

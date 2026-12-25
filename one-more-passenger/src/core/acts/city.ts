@@ -16,7 +16,7 @@ import { enter } from '../trip.ts';
 import type { World } from '../world.ts';
 import type { Act } from './act.ts';
 import {
-  biteOf, bountyOf, CITY_EFFECTS, cityOf, comeAgain, districtOf, flatnessOf, foldFloor, giantAt, goesDone, hereOf, levelsWith, oiledOf, outside, peopleIn, rulesAt, rulesOf,
+  biteOf, bountyOf, CITY_EFFECTS, cityOf, comeAgain, districtOf, flatnessOf, foldFloor, giantAt, goesDone, heldAt, hereOf, levelsWith, oiledOf, outside, peopleIn, rulesAt, rulesOf,
   shouted, spaceOf, spared, stamp, takeOff, unitOf, type CityEffect, type Gesture, type RuleGlance, type RuleId,
 } from './cityrules.ts';
 import { inside } from './inside.ts';
@@ -386,9 +386,13 @@ export const city: Act<City> = {
   settle(w, s, bus, _receipt, why) {
     if (onStreet(bus) && why === 'burst' && s.at) {
       const lost = sum(bus.riders);
-      w.emit({ type: 'spatOut', level: 0, people: s.settled + lost, back: s.settled + comeBack(w, lost) });
+      const all = s.settled + lost;
+      // At night nothing is settled, and the clock is dear enough.
+      const held = nightOf(s) ? all : heldAt(districtOf(s.at)!, all);
+      w.emit({ type: 'spatOut', level: 0, people: all, back: Math.min(held, s.settled + comeBack(w, lost)) });
       // The people of this trip follow in a moment, see `gone`.
-      [s.back, s.settled] = [s.settled, 0];
+      [s.back, s.settled, s.memo[HELD]] = [s.settled, 0, held];
+      hold(s);
       s.worn++;
       w.touch(bus);
     }
@@ -407,6 +411,7 @@ export const city: Act<City> = {
       const again = why === 'burst' ? comeBack(w, n) : 0;
       s.back += again;
       s.rest += n - again;
+      hold(s);
     }
     w.touch(bus);
   },
@@ -419,6 +424,7 @@ export const city: Act<City> = {
       if (s.back > 0) w.emit({ type: 'walkedBack', level: 0, people: s.back });
       s.settled += s.back;
       s.back = 0;
+      delete s.memo[HELD];
     } else tow(w, s, bus);
     const d = districtAt(s);
     if (d) s.goes = goesDone(d, aboardOf(s, bus));
@@ -466,6 +472,14 @@ export const city: Act<City> = {
 
 /** Of so many who a burst has thrown out, those who come back by themselves. */
 const comeBack = (w: World, n: number): number => Math.floor(n * Math.min(1, CITY.back + levelsWith(w, 'returns').reduce((sum, x) => sum + x.n * x.effect.share, 0)));
+
+/** Where a burst has torn it open, as long as they are out there: see `heldAt`. */
+const HELD = 'held';
+/** More than that do not come back by themselves. */
+function hold(s: City): void {
+  const over = s.back - (s.memo[HELD] ?? Infinity);
+  if (over > 0) [s.back, s.rest] = [s.back - over, s.rest + over];
+}
 
 const isAboutTheDriver = (bus: Bus): boolean => [...bus.riders, ...bus.queue, ...(bus.hand ? [bus.hand.party] : [])].some((p) => p.kind === DRIVER);
 

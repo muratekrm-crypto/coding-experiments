@@ -50,10 +50,10 @@ export default async (page, h) => {
     await h.step(300);
     s = await h.state();
     expect(s.game.hand === null && !s.hand.down, `the ${how} has been let go when the focus went away`);
-    expect(shoves(s) === before + 1, 'and that was a shove like any other');
+    expect(shoves(s) === before, 'and that was no shove: they stand in the line again');
     await rest();
     s = await shove(h, { by: how === 'key' ? 'key' : 'mouse' });
-    expect(shoves(s) === before + 2 || s.game.phase !== 'board', `the next press with the ${how} counts`);
+    expect(shoves(s) === before + 1 || s.game.phase !== 'board', `the next press with the ${how} counts`);
     sameBus(s, `after the focus went away from the ${how}`);
   }
 

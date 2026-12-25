@@ -9,7 +9,7 @@ import { Prints, wrap, widthOf } from '../prints.ts';
 import { paintMenu, SHEET, slab, turnOf, V, type MenuArt } from './art.ts';
 import { HOW } from '../../core/data/text.ts';
 import type { UiArt } from '../art.ts';
-import { How, PLACES } from './how.ts';
+import { How, LATER, PLACES } from './how.ts';
 import { Field, isFullscreen, setFullscreen, type Page } from './sheet.ts';
 import type { BusBefore, MenuCalls, MenuModel, MenuSettings, MenuSound, MenuSpot } from './types.ts';
 import { HELP, W } from './words.ts';
@@ -82,6 +82,9 @@ export class Menu {
   private readonly field: Field;
   /** Made when somebody asks. */
   private how: How | null = null;
+  /** Pictures on its second page; and whether that one is up. */
+  private later = 0;
+  private second = false;
   private readonly off: (() => void)[] = [];
 
   private opened = false;
@@ -208,6 +211,7 @@ export class Menu {
     const min = Math.floor(m.seconds / 60);
     this.before = m.before ?? null;
     this.night = m.night ?? null;
+    this.later = Math.min(LATER.length - 1, m.later ?? 0);
     this.numbers = [[W.trips, whole(m.trips)], [W.time, long(min)], ...(m.best === undefined ? [] : [[W.best, whole(m.best)] as const])];
     for (const k of KNOBS) this.turn[k].snap(turnOf(this.settings[k]));
     for (const l of LEVERS) this.lever[l].snap(this.stands(l));
@@ -379,7 +383,7 @@ export class Menu {
   }
   private list(): readonly Item[] {
     if (!this.page) return ORDER.filter((i) => (i !== 'before' || this.before) && (i !== 'night' || this.night));
-    return this.page === 'done' || this.page === 'how' ? ['go'] : this.page === 'replace' || this.page === 'before' ? ['go', 'no'] : ['field', 'go', 'no'];
+    return this.page === 'done' || (this.page === 'how' && this.later === 0) ? ['go'] : this.page === 'how' || this.page === 'replace' || this.page === 'before' ? ['go', 'no'] : ['field', 'go', 'no'];
   }
   private local(x: number, y: number): [number, number] {
     return [(x - this.at.x) / this.at.scale, (y - this.at.y) / this.at.scale];
@@ -453,6 +457,8 @@ export class Menu {
           this.how = new How(this.ui);
           this.visor.addChildAt(this.how.view, this.visor.getChildIndex(this.frontPrint.view));
         }
+        // What is new comes first; the basics are one button away.
+        this.second = this.later > 0;
         return this.turnTo('how');
       case 'export': {
         let text = '';
@@ -503,6 +509,10 @@ export class Menu {
 
   private pressSheet(it: Item): void {
     if (it === 'field') return this.field.focus();
+    if (it === 'no' && this.page === 'how') {
+      this.second = !this.second;
+      return this.sound('hover');
+    }
     if (it === 'no') return this.shut();
     if (it !== 'go') return;
     if (this.page === 'done') return this.resume();
@@ -922,7 +932,7 @@ export class Menu {
   }
 
   private buttonX(i: 'go' | 'no'): number {
-    return this.shown === 'done' || this.shown === 'how' ? 0 : i === 'go' ? -160 : 160;
+    return this.shown === 'done' || (this.shown === 'how' && this.later === 0) ? 0 : i === 'go' ? -160 : 160;
   }
 
   private drawSheet(): void {
@@ -943,8 +953,10 @@ export class Menu {
     if (how) {
       how.view.position.set(dx, dy);
       how.view.rotation = rot;
-      how.update(this.frame, (text, x, y, size, color, o = {}) => this.text(t, text, x * Math.cos(rot) - y * Math.sin(rot) + dx, y * Math.cos(rot) + x * Math.sin(rot) + dy, size, color, { font: 'Tabela Display', ...o, rot: (o.rot ?? 0) + rot }));
-      HOW.steps.forEach((step, i) => wrap(step, 212, 27, 'Tabela Display').forEach((l, j) => this.text(t, l, PLACES[i]! + dx, dy + 52 + j * 31, 27, INK, { font: 'Tabela Display', rot })));
+      how.update(this.frame, (text, x, y, size, color, o = {}) => this.text(t, text, x * Math.cos(rot) - y * Math.sin(rot) + dx, y * Math.cos(rot) + x * Math.sin(rot) + dy, size, color, { font: 'Tabela Display', ...o, rot: (o.rot ?? 0) + rot }), this.second ? this.later : 0);
+      // The fewer there are, the larger they are written.
+      const [steps, places, wide, size] = this.second ? [HOW.acts.slice(0, this.later), LATER[this.later]!, [0, 470, 300, 256][this.later]!, [0, 36, 30, 27][this.later]!] : [HOW.steps, PLACES, 212, 27];
+      steps.forEach((step, i) => wrap(step, wide, size, 'Tabela Display').forEach((l, j) => this.text(t, l, places[i]! + dx, dy + 25 + size + j * size * 1.15, size, INK, { font: 'Tabela Display', rot })));
     } else if (asks) {
       // The postcard of the other bus: it stays, or it has arrived.
       const bob = 0.03 * Math.sin(this.time * 2.2);
@@ -961,9 +973,9 @@ export class Menu {
       }
     } else if (this.message) this.text(t, this.message, dx, dy + 134, 32, this.bad ? mix(TOMATO, INK, 0.25) : mix(0x12a6a0, INK, 0.35), { font: 'Tabela Display', rot });
     const go = page === 'export' ? W.copy : page === 'import' ? W.load : page === 'replace' ? W.replace : page === 'before' ? W.bringBack : how ? W.back : W.goOn;
-    const no = page === 'export' ? W.back : page === 'import' ? W.cancel : W.keep;
+    const no = page === 'export' ? W.back : page === 'import' ? W.cancel : how ? (this.second ? HOW.first : HOW.more) : W.keep;
     for (const i of ['go', 'no'] as const) {
-      if (i === 'no' && (page === 'done' || how)) continue;
+      if (i === 'no' && (page === 'done' || (how && this.later === 0))) continue;
       const hot = this.lift.get(i) ?? 0;
       const s = 1 + 0.05 * hot - (this.held === i ? 0.05 : 0);
       put(pic[`btn${i === 'go' ? 'Go' : 'No'}${hot > 0.5 ? 'Hot' : ''}`]!, this.buttonX(i), BUTTON_Y, s);

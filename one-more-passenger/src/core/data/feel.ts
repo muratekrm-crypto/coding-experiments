@@ -84,17 +84,25 @@ export const FEEL = {
   /**
    * They applaud a perfect shove with coins: this share of what the ones who went in pay, times the streak. A perfect shove makes the
    * streak longer, a good one keeps it, a dull one ends it. How high it counts is the stat `cheer`.
+   * By act: less where a row pays at the star as well, see `flair`.
    */
-  applause: 0.25,
+  applause: [0.15, 0.12, 0.2, 0.2],
+
+  /**
+   * Each perfect shove in a row from the second on also adds this to what everybody pays, in plain fares, up to `most` times: the star over the cab grows.
+   * By act: in the second one a row is easier to keep.
+   */
+  flair: { each: [0.2, 0.1], most: 5 },
 
   /** After each burst in a row the neighbours find this much more of the coins that rolled away, and at most so many times. */
   neighbours: { more: 0.55, most: 8 },
 
   /**
    * The mechanic gives in to whoever cannot pay for anything on the wall: after so many breaths with a shove in them since the last purchase `off` for every
-   * `each` more, down to `least` of the price. A burst counts as `pity` of them: nobody can watch that.
+   * `each` more, down to `least` of the price. A burst counts as `pity` of them, nobody can watch that; but one burst lets the prices fall by `drop` steps
+   * at most, or bursting would be better business than leaving.
    */
-  haggle: { after: 26, each: 6, off: 0.1, least: 0.4, pity: 26 },
+  haggle: { after: 26, each: 6, off: 0.1, least: 0.4, pity: 26, drop: 2 },
 
   /** Whoever has seen nothing new for so many seconds meets what waits at up to `reach` times as many people as they have had. */
   early: { after: 200, reach: 1.6 },

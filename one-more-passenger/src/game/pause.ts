@@ -48,10 +48,10 @@ export class Pause {
     this.prepare();
     while (!printShop.work(1000));
     const { play } = this;
-    const { stats, time, best } = play.story.state;
+    const { stats, time, best, layers } = play.story.state;
     play.app.input.releaseAll();
     play.sound.pause(true);
-    this.menu!.open({ settings: play.settings.now, trips: stats.trips, seconds: time, best, before: play.before(), night: play.night.on ? 'home' : play.night.offer });
+    this.menu!.open({ settings: play.settings.now, trips: stats.trips, seconds: time, best, before: play.before(), night: play.night.on ? 'home' : play.night.offer, later: ['dough', 'inside', 'city'].filter((id) => id in layers).length });
   }
 
   update(dt: number): void {

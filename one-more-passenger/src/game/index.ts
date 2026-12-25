@@ -143,6 +143,7 @@ export class OnTheRoad {
     this.city.entry.up = () => this.below.depth > 0 && void this.give({ type: 'dive', to: 0 });
     this.lessons.air = this.air;
     this.hand.elsewhere = () => this.below.pose(this.hand.at) ?? (this.below.depth > 0 ? null : this.city.on ? this.city.pose() : this.air.pose());
+    this.hand.belly = () => (this.below.depth > 0 || this.city.on ? null : this.air.meant(this.hand.at.x, this.hand.at.y));
     this.letGo = new LetGo(this.stage, this.sound, this.speech);
     this.moods.more = (over) => this.letGo.draw(over);
     this.pause = new Pause(this);
@@ -434,7 +435,7 @@ export class OnTheRoad {
       hand.pulls = false;
       hud.up();
       this.air.release(p);
-      hand.release();
+      hand.release(p.cancelled);
     });
     input.events.on('wheel', (w) => {
       this.stirred = true;
@@ -476,11 +477,11 @@ export class OnTheRoad {
         if (guest !== null) hand.begin(guest, undefined, true);
       }
     });
-    input.events.on('keyup', ({ code }) => {
+    input.events.on('keyup', ({ code, cancelled }) => {
       if (last.active) return void last.key(code, false);
       if (night.covers) return;
       this.air.key(code, false, false);
-      if (!pause.keyup(code) && (code === 'Space' || code === 'KeyH')) hand.release();
+      if (!pause.keyup(code) && (code === 'Space' || code === 'KeyH')) hand.release(cancelled);
     });
   }
 
@@ -524,6 +525,8 @@ export class OnTheRoad {
     this.stamps.update(real);
     const { waits } = this;
     hand.points = waits;
+    // Tools and lamps that hang with the hand do not lie on the menu.
+    this.works.under.renderable = this.city.tools.under.renderable = !waits;
     const dt = waits ? 0 : real * stage.warp.speed;
     // Nobody is in the hand, nobody screams, nothing rolls: a moment in which a picture may take a little longer.
     const { bus } = outer;

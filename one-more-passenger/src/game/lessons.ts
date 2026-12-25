@@ -8,6 +8,7 @@ import { HUD_PIECES, type Hud, type HudModel, type HudPiece } from '../ui/index.
 import type { Air } from './air.ts';
 import { BREATHES } from './coach.ts';
 import type { Hand } from './hand.ts';
+import { PINK, SUNFLOWER } from '../render/palette.ts';
 import { SCALE } from './camera.ts';
 import type { Stage } from './stage.ts';
 import { TITLE, Title } from './title.ts';
@@ -222,21 +223,22 @@ export class Lessons {
     const s = hud.scale;
     const size = 40 * s;
     const [a, b] = [`[full] ${PROMPT.inhale}`, `[blow] ${PROMPT.exhale}`];
-    const wide = Math.max(Chalk.width(a, size), Chalk.width(b, size)) * 1.07;
+    const wide = Math.max(Chalk.width(a, size), Chalk.width(b, size)) * 1.07 + size * 0.7;
     const key = `${Math.round(stage.app.visible.width)}:${Math.round(stage.app.visible.height)}`;
     if (this.line !== 'exhale' || this.spot?.for !== key) {
       hud.chalk.wipe('exhale');
       hud.chalk.wipe('inhale');
-      const at = hud.free(wide + 20 * s, size * 3, { x: lip.x - 400 * s, y: lip.y - 330 * s }, this.faces(), patient);
+      const at = hud.free(wide + 20 * s, size * 3.5, { x: lip.x - 400 * s, y: lip.y - 330 * s }, this.faces(), patient);
       // In the sky beside the door, always there: rather a moment later than anywhere else.
       if (at.busy && patient) return;
-      this.spot = { x: at.x + 10 * s, y: at.y + size * 1.25, for: key };
+      this.spot = { x: at.x + 10 * s + size * 0.3, y: at.y + size * 1.35, for: key };
     }
     const { x, y } = this.spot;
     const { phase, exhale } = game.breath;
     const out = phase >= exhale - 0.02 ? Math.min(1, (phase - exhale + 0.02) / 0.03) : Math.max(0, 1 - phase / 0.04);
-    this.write('exhale', b, x, y + size * 1.45, { x: lip.x - 6 * s, y: lip.y }, -0.18, 40, { align: 'left', lit: out });
-    hud.chalk.write('inhale', a, x, y, { size, align: 'left', lit: 1 - out });
+    // In the colours that the lips of the door have at the same moment: whoever looks there needs no words any more.
+    this.write('exhale', b, x, y + size * 1.62, { x: lip.x - 6 * s, y: lip.y }, -0.18, 40, { align: 'left', lit: out, plate: SUNFLOWER });
+    hud.chalk.write('inhale', a, x, y, { size, align: 'left', lit: 1 - out, plate: PINK });
   }
   /** For how long this has been so. */
   private since(name: string, on: boolean, dt: number): number {
@@ -362,24 +364,38 @@ export class Lessons {
     const at = board && (!hand.held || this.line === 'knead') && game.bus.scream === null ? (this.air?.lesson() ?? null) : null;
     const v = stage.app.visible;
     const s = hud.scale;
-    const spot = (to: { x: number; y: number }): { x: number; y: number } => ({ x: Math.max(v.x + 720 * s, Math.min(v.x + v.width - 700 * s, to.x - 40 * s)), y: v.y + 150 * s });
+    // Once found, the place stays: the bus sways, the words do not.
+    const spot = (id: Lesson, text: string, to: { x: number; y: number }): { x: number; y: number } => {
+      const key = `${id} ${text} ${Math.round(v.width)}:${Math.round(v.height)}`;
+      if (this.line !== id || this.spot?.for !== key) {
+        const wide = Chalk.width(text, 50 * s) + 30 * s;
+        const at = hud.free(wide, 74 * s, { x: to.x - 40 * s, y: v.y + 130 * s }, this.faces(), true);
+        this.spot = { x: at.x + wide / 2, y: at.y + 56 * s, for: key };
+      }
+      return this.spot;
+    };
     const { pffts } = game.state.stats;
     // Whoever has let air out before, in this game or another day, knows.
     const big = at !== null && at.size > 0.045 && (this.air?.out ?? 0) === 0 && pffts < 12;
     const waits = this.since('knead', big && !done.has('knead') && (this.line === null || this.line === 'knead'), dt);
-    if (at && waits > 0.8 && (this.told.knead ?? 0) < 3) {
-      const p = spot(at.pocket);
-      this.write('knead', DOUGH_PROMPT.knead, p.x, p.y, { x: at.pocket.x, y: at.pocket.y - 26 * s }, 0.2, 50);
+    // Whoever is just speaking has the word: their bubble would lie on the arrow.
+    const quiet = this.line === 'knead' || waits > 4 || hud.bubbles.boxes().length === 0;
+    if (at && waits > 0.8 && quiet && (this.told.knead ?? 0) < 3) {
+      const words = at.vent ? DOUGH_PROMPT.vent : DOUGH_PROMPT.knead;
+      const p = spot('knead', words, at.middle);
+      this.write('knead', words, p.x, p.y, { x: at.middle.x + 0.62 * at.r, y: at.middle.y - 0.62 * at.r }, 0.2, 50);
       if (this.waited > 16) this.finish('knead');
     } else if (this.line === 'knead' && !big) this.wipe('knead');
+    if (this.air) this.air.teach = this.line === 'knead';
     // It hangs, and it can be moved: said once, when the air is somewhere else.
     const far = at !== null && at.vent !== null && Math.abs(at.vent.x - at.pocket.x) > 240 * s && (this.air?.out ?? 0) > 1;
     const hangs = this.since('place', far && !done.has('place') && !this.air?.palm && (this.line === null || this.line === 'place'), dt);
     if (at?.vent && hangs > 0.7 && (this.told.place ?? 0) < 1) {
-      const p = spot(at.vent);
+      const p = spot('place', DOUGH_PROMPT.place, at.vent);
       this.write('place', DOUGH_PROMPT.place, p.x, p.y, { x: at.vent.x, y: at.vent.y - 30 * s }, 0.2, 50);
     } else if (this.line === 'place') {
-      if (at?.vent && this.waited < 7) this.write('place', DOUGH_PROMPT.place, spot(at.vent).x, spot(at.vent).y, { x: at.vent.x, y: at.vent.y - 30 * s }, 0.2, 50);
+      const p = at?.vent && spot('place', DOUGH_PROMPT.place, at.vent);
+      if (p && at?.vent && this.waited < 7) this.write('place', DOUGH_PROMPT.place, p.x, p.y, { x: at.vent.x, y: at.vent.y - 30 * s }, 0.2, 50);
       else this.finish('place');
     }
   }

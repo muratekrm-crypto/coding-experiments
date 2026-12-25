@@ -17,7 +17,7 @@ export const WHY: Readonly<Record<Reason, readonly string[]>> = {
   hurry: ['Too soon. The last one was still wobbling.', 'Too fast. Let them settle first.', 'One after the other. Not one into the other.'],
   lean: ['Pressed too long. The door gave in.', 'You leaned on it until it popped.'],
   jolt: ['Something shook the bus.', 'One jolt, and off went the lid.'],
-  air: ['Too much air in there. Press it out.', 'It was half air. Expensive air.', 'They would have fitted without the air.'],
+  air: ['Too much air. Push it to the door.', 'It was half air. Expensive air.', 'They would have fitted without the air.'],
 };
 
 /** Where `cause.tip` knows more than the reason: `WHY_TIP[cause.tip] ?? WHY[cause.reason]`. */
@@ -26,6 +26,13 @@ export const WHY_TIP: Readonly<Partial<Record<string, readonly string[]>>> = {
   hiccupper: ['The hiccupper hiccupped. That did it.', 'Hic. And that was the bus.'],
   traffic: ['They honked us apart.', 'One honk, and everybody jumped.'],
 };
+
+/** Beside the door, to whoever has just missed the moment. The first one of each says what to do; the colour is that of the door while one should wait. */
+export const BEAT = { early: ['Too early! Pink: wait.', 'Too early!'], late: ['Too late! Let go sooner.', 'Too late!'] } as const;
+/** The oil, the shoehorn, the wrestler: what makes the next shoves slide in says so, and the shove that has had it. */
+export const SLICK = { next: 'Shoehorn: next one is easy!', now: 'Easy!' } as const;
+/** Under the number, as somebody gets in who needs the room of so many. */
+export const FILLS = (places: number): string => `takes ${places} places`;
 
 /** It burst with fewer people than before: some of them take the room of two. */
 export const WIDE: readonly string[] = ['Big people! They fill two places.', 'Fewer people, but wider ones.'];
@@ -181,21 +188,33 @@ export const SHOUT = { saved: 'NOT TODAY!', hundred: 'ONE HUNDRED!', perfect: 'P
  * part has been bolted on. Easy English, and the same words for the same thing: nobody should have to guess twice.
  */
 export const DOES: Readonly<Record<string, string>> = {
-  benches: '+3 places', shoehorn: 'Easy shoves', sill: 'First 4 slide in', 'roof-rack': '+2 places', 'front-door': '+2 places', 'evil-eye': 'Saves the bus', 'change-tray': 'More tips',
-  'open-window': '+2 places', 'mint-gum': 'Longer breath', 'second-hand': 'Two at a time', 'running-board': '+4 places', megaphone: 'Breathe out!', goat: 'Calm crowd', hatch: 'New door',
-  'tip-jar': 'More tips', bathtub: '+4 places', cologne: 'Longer breath', 'wide-door': 'Faster door', whistle: 'Easy timing', accordion: 'Longer bus', horn: 'More money', tea: 'Calm crowd',
-  wardrobe: '+4 places', plunger: '+1 each shove', 'disco-ball': 'More tips', suspenders: 'Steady bus', funnel: 'Better hatch', dish: 'More tips', chandelier: 'Calm crowd', piano: 'More money',
+  benches: '+3 places', shoehorn: '5th is easy', sill: 'First 4 easy', 'roof-rack': '+2 on roof', 'front-door': '+2 at door', 'evil-eye': 'Saves the bus', 'change-tray': 'More tips',
+  'open-window': '+2 at window', 'mint-gum': 'Longer breath', 'second-hand': 'Two at a time', 'running-board': '+4 outside', megaphone: 'Breathe out!', goat: 'Calm crowd', hatch: 'New door',
+  'tip-jar': 'More tips', bathtub: '+4 in the tub', cologne: 'Longer breath', 'wide-door': 'Faster door', whistle: 'Easy timing', accordion: 'Longer bus', horn: 'More money', tea: 'Calm crowd',
+  wardrobe: '+4 at the back', plunger: '+1 each shove', 'disco-ball': 'More tips', suspenders: 'Steady bus', funnel: 'Better hatch', dish: 'More tips', chandelier: 'Calm crowd', piano: 'More money',
   weld: '+3 places',
-  crew: 'Shoves for you', vent: 'Lets air out', panels: 'More room', snorkels: 'Less air', revolving: 'More at once', cord: 'Drives for you', pin: 'Wider push', yoga: 'Longer breath',
+  crew: 'Auto shoves', vent: 'Lets air out', panels: 'Bigger belly', snorkels: 'Less air', revolving: 'More at once', cord: 'Drives for you', pin: 'Wider push', yoga: 'Longer breath',
   pea: 'Crew on beat', corset: 'Steady bus', 'group-ticket': 'More money', foot: '+1 each shove', 'second-belly': 'New door', bellows: 'Lets air out', 'safety-pin': 'Saves the bus',
   cork: 'More money', organ: 'Air pays', net: 'Lose fewer', hose: 'Easy start', skirt: 'Easy shoves', foghorn: 'All shove', piston: 'Moves the air', glove: 'Push any time', siphon: 'Air pays',
-  ballroom: 'Calm crowd', strip: 'More room',
+  ballroom: 'Calm crowd', strip: 'Bigger again',
   string: 'Flat parcels', slide: 'Faster way in', postage: 'More money', doorbell: 'Rings for you', coach: 'More at once', 'small-tickets': 'More money', 'luggage-horn': 'Flat parcels',
   periscope: 'More warning', 'second-small': 'Faster bus', 'parcel-press': 'Flat parcels', apprentice: 'Drives for you', mattress: 'Softer bursts', stools: 'Room inside', tube: 'Go from inside',
   'false-floor': 'Hides a parcel', wax: 'Safe parcels', origami: 'Flat parcels', conveyor: 'Loads for you', cousin: 'Drives for you', seam: 'More room',
   hangar: 'Bigger bites', crane: 'Lifts for you', 'wrecking-ball': 'Shoves for you', 'red-carpet': 'Easy start', confetti: 'Longer breath', 'return-tickets': 'Lose fewer', 'coffee-urn': 'Better folding',
   windmill: 'Air pulls in', 'soap-bucket': 'Slides in', 'tow-rope': 'Pulls more in', 'oil-can': 'Fewer jams', turnstile: 'More money', hooter: 'Breathe out!', steamroller: 'More room',
   triplicate: 'More money', 'air-bag': 'Saves the bus', lane: 'More room',
+};
+
+/**
+ * The same as a whole sentence, on the card: for the parts whose own words are more of a joke than a description. All others say it themselves, and there the two
+ * or three words are enough.
+ */
+export const EFFECT: Readonly<Partial<Record<string, string>>> = {
+  benches: 'Room for three more people.', shoehorn: 'Every fifth shove makes the next one easy.', 'roof-rack': 'Room for two more, up on the roof.', 'front-door': 'Room for two more, behind the door.', 'open-window': 'Room for two more, half outside.',
+  'mint-gum': 'More time to shove: they breathe out longer.', 'second-hand': 'Each shove pushes in two people.', 'running-board': 'Room for four more, outside.', hatch: 'A second door. Drag people up there.', bathtub: 'Room for four more, on the roof.',
+  accordion: 'A longer bus: room for more people.', wardrobe: 'Room for four more, at the back.', weld: 'Room for three more, every time.', goat: 'Every seventh shove calms everybody down.', funnel: 'Shoves through the hatch are easier.', whistle: 'It is easier to hit the good moment.',
+  'wide-door': 'You can shove faster, one after the other.', 'tip-jar': 'Three perfect shoves in a row bring money.', 'change-tray': 'Two perfect shoves in a row bring money.', 'disco-ball': 'Long rows of perfect shoves bring more money.',
+  panels: 'A bigger belly: room for more people.', strip: 'Again a bigger belly. As often as you like.', 'second-belly': 'One more door, at the front.', corset: 'The bus is calmer when they breathe.', ballroom: 'Pushing air out calms everybody down.', organ: 'Pushing air out brings money.',
 };
 
 /** The garage, for somebody who has never bought anything there. In bubbles the mechanic speaks. */
@@ -219,25 +238,31 @@ export const SHOP = {
 
 /**
  * What the money is about: under the purse; under the cloud, what it is and, while the bus is half empty, what makes it grow; on its star; and after a burst what
- * would have been paid, and what the neighbours have picked up.
+ * would have been paid, and what the neighbours have picked up. `row`: before what a row of perfect shoves has just added to the star.
  */
-export const MONEY = { purse: 'MONEY', go: 'if you GO now', fuller: 'Full pays more', tight: 'TIGHT', lost: 'LOST', found: 'FOUND' } as const;
+export const MONEY = { purse: 'MONEY', go: 'if you GO now', fuller: 'Full pays more', tight: 'TIGHT', row: 'In a row:', lost: 'LOST', found: 'FOUND' } as const;
 
 /** Under the number of people: how full the bus is. */
 export const HEADS = { aboard: 'ON BOARD', full: 'FULL!', record: 'NEW RECORD!', inside: 'IN HERE' } as const;
 
 /** On the road sign: how many are missing, and what has come because they are not missing any more. */
-export const GOAL = { more: 'more', got: 'NEW!', shop: 'in the shop' } as const;
+export const GOAL = { more: 'more', got: 'NEW!', shop: 'in the shop', at: 'Shop:' } as const;
 
 /** On the slip on which a new stamp of the album lands. */
 export const SLIP = 'New stamp:';
 
-/** One page behind the pause: four pictures, and under each of them a few words. */
+/** Behind the pause: four pictures, and under each of them a few words; and a second page as soon as there is more to know. */
 export const HOW = {
   title: 'How it works',
   steps: ['Shove people in while they breathe out.', 'Tight pays more: ×2, ×3! Too tight, and it bursts.', 'Pull GO! Now everybody pays into your purse.', 'Buy the yellow parts. They make the bus better.'],
+  /** The second page: one picture more for each act that has been reached, from the second on. */
+  acts: ['Air takes up room. Push it to the door or a vent.', 'Click the small bus inside. Fill it, pull GO: one parcel!', 'Now whole buildings get in. Each street has its own rule.'],
+  more: 'New rules',
+  first: 'The basics',
 } as const;
 
+/** After a burst, when the prices stay as they are: whoever can pay for something gets no sale. */
+export const NO_SALE: readonly string[] = ['No sale. You have money!', 'You can buy this. No sale!'];
 /** What the mechanic says when the prices come down. */
 export const HAGGLE: readonly string[] = ['You buy nothing? Cheaper!', 'Still nothing? Even cheaper!', 'Please buy. Cheaper again!', 'Cheaper! I have children.', 'My last price! Buy, please.'];
 /** And when it is sold at such a price: from now on the next one costs what it says. */

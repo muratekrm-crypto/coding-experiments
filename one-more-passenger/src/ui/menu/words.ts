@@ -54,5 +54,5 @@ export const HELP = {
   home: 'Back to the last stop. The night waits.',
   over: 'Hold it for two seconds to tear it up.',
   resume: MENU.keys,
-  how: 'Four pictures. No homework.',
+  how: 'A few pictures. No homework.',
 } as const;

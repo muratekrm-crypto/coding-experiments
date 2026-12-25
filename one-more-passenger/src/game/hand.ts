@@ -49,6 +49,8 @@ export class Hand {
   onDrop: (who: Person, at: Spot) => void = () => {};
   /** Where the hand is while it has the dough, or a neck, instead of a passenger; null = neither. */
   elsewhere: () => HandPose | null = () => null;
+  /** What a press at the pointer would be for, if it is on the belly of Act II. */
+  belly: () => 'air' | 'door' | 'dough' | null = () => null;
   /** Whoever says `elsewhere` counts this up when it goes over to something else: then the hand glides there, too. */
   turns = 0;
   private turned = 0;
@@ -77,6 +79,7 @@ export class Hand {
   private idle = 99;
   private strain = 0;
   private wave = 0;
+  private sway = 0;
 
   constructor(
     private stage: Stage<Ground>,
@@ -165,9 +168,14 @@ export class Hand {
       const at = this.seek(p, 1);
       // Whoever waits to be asked is easy to take, but never by a press at the door.
       const who = stage.crowd.pick(p.x, p.y, 26, at ? undefined : game.mood?.guest);
+      const belly = at ? null : this.belly();
       if (who && who !== stage.crowd.guest && who.role === 'queue') person = who.id;
       else if (at) opening = at;
-      else if (p.x > NOSE / stage.k || (stage.dough.on && stage.dough.place(p.x, p.y, 0.03))) return false;
+      else if (belly === 'door') {
+        // Right beside the door, and no air there: whoever presses here means the people.
+        opening = this.nearest(p);
+        this.blind = true;
+      } else if (p.x > NOSE / stage.k || (stage.dough.on && stage.dough.place(p.x, p.y, 0.03))) return false;
       else {
         opening = this.nearest(p);
         this.blind = p.x > stage.crowd.body.rear;
@@ -193,9 +201,15 @@ export class Hand {
     return true;
   }
 
-  release(): void {
+  /** `lost`: nobody has let go, the window has lost the focus. That is no shove: they stand in the line again, as if nothing had been. */
+  release(lost = false): void {
     if (!this.down) return;
     this.down = false;
+    if (lost) {
+      this.give({ type: 'aim', opening: null });
+      this.give({ type: 'endShove' });
+      return;
+    }
     const who = this.mode === 'carry' ? this.who : null;
     this.give({ type: 'endShove' });
     if (who) this.onDrop(who, { x: who.bean.x, y: who.bean.y });
@@ -468,12 +482,17 @@ export class Hand {
     if (this.over) return { x, y, gesture: 'point', angle: -0.8, scale: SMALL };
     const over = crowd.pick(stage.pointer.x, stage.pointer.y, 6);
     if (this.game.bus.phase !== 'board') return { x, y, gesture: 'open', angle: 0, scale: size };
+    // On the belly the hand shows before the press what it will be good for: flat on the dough, or behind whoever is next at the door.
+    const belly = over ? null : this.belly();
+    if (belly === 'door') return { x, y, gesture: 'push', angle: 0.05, press: 0.1, scale: size };
+    if (belly) return { x, y, gesture: 'open', angle: 0.12 * Math.sin(this.sway * 2.6), press: belly === 'air' ? 0.75 : 0.45, scale: size * 1.12 };
     if (over && over === crowd.guest) return { x, y, gesture: 'push', angle: 0.05, press: 0.1, scale: size };
     return { x, y, gesture: over && !over.act ? 'grab' : 'open', angle: 0, scale: size };
   }
 
   frame(dt: number): void {
     this.idle += dt;
+    this.sway += dt;
     this.wave = this.over === 'shoo' ? this.wave + dt : 0;
     const s = this.now;
     const h = this.pose();

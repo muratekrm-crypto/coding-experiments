@@ -93,8 +93,9 @@ export const ALBUM = {
   idle: 'Point at a stamp: it tells how you get it.',
   empty: 'Nothing here yet. Push somebody.',
   /** Pages of an act that has not begun. */
-  shut: 'These pages are stuck together',
-  shutLine: 'They come apart further down the road.',
+  /** Pages of acts that have not begun, from the second chapter on: what is the matter with them, and when they open. */
+  shut: ['These pages are stuck together', 'Somebody sat on these', 'Tea. All over this one', 'Not even we have read this'],
+  shutLine: ['They open at 100 people.', 'They open at 2,000 people.', 'They open at 50,000 people.', 'They open when everybody is in.'],
   /** Where a stamp comes from before anybody kept a book. */
   old: 'Long ago',
   secret: 'Secret',

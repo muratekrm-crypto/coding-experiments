@@ -44,6 +44,8 @@ export interface EndingHost {
   onDone(): void;
 }
 
+/** Seconds before the last shove until the hand shows by itself what it could do. */
+const ITCH = 13;
 export type Part = 'none' | 'empty' | 'walk' | 'queue' | 'over' | 'credits' | 'last';
 
 /** When what happens, in seconds of each part. */
@@ -603,11 +605,16 @@ export class Ending {
       h.press = p;
       h.strain = clamp01(this.held - 0.2);
     } else {
-      h.gesture = 'open';
-      h.x += (pointer.x - h.x) * grab;
-      h.y += (pointer.y - h.y) * grab;
+      // If nothing happens for long, the hand begins to itch: twice it closes and leans towards the one who waits, and then it is quiet again.
+      const itch = this.pressing || t < ITCH ? 0 : (t - ITCH) % 5.5;
+      const flex = itch > 0 && itch < 1.7 ? Math.sin((itch / 1.7) * Math.PI * 2) ** 2 : 0;
+      const to = Math.atan2(near.y - pointer.y, near.x - pointer.x);
+      h.gesture = flex > 0.35 ? 'push' : 'open';
+      h.x += (pointer.x + 54 * flex * Math.cos(to) - h.x) * grab;
+      h.y += (pointer.y + 54 * flex * Math.sin(to) - h.y) * grab;
       h.angle = lerp(h.angle ?? 0, 0, grab);
-      h.press = h.strain = 0;
+      h.press = 0.3 * flex;
+      h.strain = 0;
     }
   }
 

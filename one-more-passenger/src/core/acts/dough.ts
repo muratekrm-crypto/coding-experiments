@@ -11,7 +11,7 @@ import type { Bus, Party, Shove } from '../state.ts';
 import { bump, strainOf } from '../strain.ts';
 import type { World } from '../world.ts';
 import type { Act } from './act.ts';
-import { apart, exitAt, givesAt, keepIn, merge, radiusOf, stepPalm, stepPockets, swallow, swipe, type Dough, type Leak, type Palm, type Pocket } from './air.ts';
+import { apart, exitAt, givesAt, keepIn, merge, radiusOf, stepPalm, stepPockets, swallow, swipe, wayOut, type Dough, type Leak, type Palm, type Pocket } from './air.ts';
 import {
   airOf, corkFor, crewDone, crewDue, crewRests, DOUGH_RULES, doughOf, drillOf, gripOf, laughFor, loudness, oneOfThem, reliefOf, relieved, shareOf, stillIn, type DoughEffect,
 } from './doughrules.ts';
@@ -124,6 +124,14 @@ function letOut(w: World, s: Dough, bus: Bus, p: Pocket, via: number): void {
   if (p.mine) haggle(w, AIR.work);
   w.emit({ type: 'pfft', level: bus.level, pocket: p.id, mine: p.mine, vent: via < 0 ? null : via, x: p.x, y: p.y, size: loudness(share), seconds, coins: Math.round(laugh * sheet.fare), cork: cork !== undefined });
   pocketLeaves(w, bus, p.mine);
+}
+
+/** The pocket that a hand lies on without moving, while they breathe in: a little of it gets out. */
+function seeping(w: World, s: Dough, bus: Bus): Pocket | null {
+  const h = s.palm;
+  if (!h || h.press < 0.6 || Math.hypot(h.vx, h.vy) > AIR.hand.still || givesAt(w.state.breath.phase) < 0.6) return null;
+  const { room: all } = w.live(bus).sheet;
+  return s.pockets.find((p) => p.fly <= 0 && apart(p.x, p.y, h.x, h.y) < radiusOf(p.size / all)) ?? null;
 }
 
 function knead(w: World, s: Dough, c: { x: number; y: number; force?: number }): Refusal | null {
@@ -272,10 +280,20 @@ export const dough: Act<Dough> = {
       const grip = gripOf(w, bus, s);
       stepPockets(w, s, all, grip, dt);
       for (const { into, gone, small } of merge(s, all)) {
+        // As much air as before, but added up in another order: the last digit has to be the one that a loaded game finds.
+        w.touch(bus);
         const fizz = into.mine && bus.phase === 'board' ? w.live(bus).effects.find((x) => x.effect.type === 'fizz') : undefined;
         const coins = fizz ? (fizz.effect as Extract<DoughEffect, { type: 'fizz' }>).times * laughFor(w, bus, small / all, -1, true) : 0;
         if (coins > 0) bus.trip.used[`${dough.id}.air`] = (bus.trip.used[`${dough.id}.air`] ?? 0) + coins;
         w.emit({ type: 'merged', level: 0, pocket: into.id, gone, x: into.x, y: into.y, size: loudness(into.size / all), coins: Math.round(coins * w.live(bus).sheet.fare) });
+      }
+      const seeps = bus.phase === 'board' ? seeping(w, s, bus) : null;
+      if (seeps) {
+        const [part, least] = AIR.hand.seep;
+        seeps.size = Math.max(0, seeps.size - Math.max(part * seeps.size, least * all) * dt);
+        seeps.mine = true;
+        w.touch(bus);
+        if (seeps.size < AIR.hand.rest * all) letOut(w, s, bus, seeps, wayOut(seeps.x, seeps.y, grip.vents).via);
       }
       if (bus.phase === 'board') for (const p of [...s.pockets]) {
         const via = exitAt(p, radiusOf(p.size / all), grip.vents);
@@ -309,6 +327,8 @@ export interface Belly {
   vents: number[];
   /** The hand in the dough, where it really is, and how hard it presses. */
   hand: { x: number; y: number; press: number } | null;
+  /** The pocket that a still hand squeezes a little air out of just now, by id. */
+  seeps: number | null;
   /** How far the hand reaches, in belly heights. */
   reach: number;
   /** How willingly the dough gives now, 0..1: high while they breathe in. */
@@ -350,7 +370,7 @@ export function bellyOf(w: World): Belly | null {
   return {
     pockets: s.pockets.map((p) => ({ id: p.id, x: p.x, y: p.y, r: r(p.size), share: p.size / sheet.room, vx: p.vx, vy: p.vy })),
     leaving: s.leaving.map((l) => ({ id: l.id, x: l.x, y: l.y, r: r(l.left), done: 1 - l.left / l.size, vent: l.via < 0 ? null : l.via })),
-    vents: [...gripOf(w, bus, s).vents], hand: s.palm && { x: s.palm.x, y: s.palm.y, press: s.palm.press }, reach: AIR.hand.reach * gripOf(w, bus, s).wide,
+    vents: [...gripOf(w, bus, s).vents], hand: s.palm && { x: s.palm.x, y: s.palm.y, press: s.palm.press }, seeps: bus.phase === 'board' ? (seeping(w, s, bus)?.id ?? null) : null, reach: AIR.hand.reach * gripOf(w, bus, s).wide,
     gives: givesAt(phase, gripOf(w, bus, s).warm), relief: reliefIn(w, bus, s), air: shareOf(w, bus, s), crew,
   };
 }

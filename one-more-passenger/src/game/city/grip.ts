@@ -12,6 +12,9 @@ export type Zone = 'shove' | 'stamp' | 'fold';
 const FOLLOW = 0.26;
 const BANG = 0.3;
 const FOLD = 0.32;
+/** So long the hand shows the cord after a shove at nobody, and so long nobody shoves at all until it does it by itself. */
+const POINTS = 2.6;
+const PATIENCE = 5;
 /** Whoever stamps so near to an empty field means that one. */
 const SNAP = 0.13;
 
@@ -45,6 +48,8 @@ export class Grip {
     this.game = game;
     this.bang = this.fold = this.after = this.refused = 9;
     this.zone = null;
+    this.vain = 9;
+    this.alone = 0;
   }
 
   /** The place on the giant, 0..1 from the end with the face to the end that goes in, and from the roof to the street; null = beside it. */
@@ -143,6 +148,18 @@ export class Grip {
     return !!city && city.rules.includes('floors') && (city.rule.floors ?? 0) === 0 && !this.known();
   }
   known: () => boolean = () => false;
+  /** Nobody is left here: where the cord hangs, and the hand shows it (`City.nobody`). */
+  cord: () => Spot | null = () => null;
+  /** Seconds since it has shoved at nobody, and how long there has been nobody. */
+  private vain = 9;
+  private alone = 0;
+  get waits(): number {
+    return this.alone;
+  }
+  /** It has: from now on it shows the cord for a while. */
+  empty(): void {
+    this.vain = 0;
+  }
 
   /** Before `pose`. */
   frame(dt: number): void {
@@ -150,6 +167,8 @@ export class Grip {
     this.fold += dt;
     this.after += dt;
     this.refused += dt;
+    this.vain += dt;
+    this.alone = this.cord() ? this.alone + dt : 0;
   }
   private was = 0;
   private turn(what: number): void {
@@ -182,6 +201,13 @@ export class Grip {
         x: p.x + 7 * slip * Math.sin(t * 13) + 8 * weak * Math.sin(t * 41), y: p.y + 20 * slip * Math.sin(t * 9) + 6 * weak * Math.sin(t * 53), gesture: effort > 0.42 || weak > 0 ? 'strain' : 'push', press: lean ? 0.4 + 0.6 * charge : 0.2,
         strain: Math.max(effort, weak), angle: Math.max(-0.9, Math.min(0.5, view.palm.angle * 0.8)) + 0.04, scale: k,
       };
+    }
+    const cord = held ? null : this.cord();
+    if (cord && (this.vain < POINTS || (hand.rests && this.alone > PATIENCE))) {
+      // There is only one thing to do here, and it does it in the air.
+      this.turn(7);
+      const pump = Math.max(0, Math.sin(game.state.time * 5.2));
+      return { x: cord.x + 26, y: cord.y + 78 + 30 * pump, gesture: pump > 0.25 ? 'pull' : 'point', angle: -0.6, scale: 0.92 };
     }
     const no = this.refused < 0.3 ? 9 * Math.sin(this.refused * 60) * (1 - this.refused / 0.3) : 0;
     const stamp = this.stamping;

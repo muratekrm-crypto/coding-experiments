@@ -78,14 +78,20 @@ export function explain(w: World, bus: Bus, dt: number): Cause {
   // A fair shove that would have gone in without all that air.
   const all = strain.crowd + strain.breath + strain.lean + Object.values(strain.shock).reduce((a, b) => a + b, 0);
   if (tip === 'shove' && last?.grade !== 'dull' && all < 0.97) for (const id of Object.keys(dead)) if (strain.acts[id]! > 0.06) tip = id;
-  return { reason: reasonOf(tip, last, tip in dead), tip, people, fill, strain, shove: last };
+  // The words have to be true for whoever has just done it. An ordinary hold is no long one, and where the best shove would not have fitted either, it was too full.
+  if (tip === 'lean' && (bus.hand?.held ?? 0) < LONG) tip = 'breath';
+  const full = tip === 'shove' && last !== null && all - last.shock * (1 - S.onExhale / S.onInhale) >= 1;
+  return { reason: reasonOf(tip, last, tip in dead, full), tip, people, fill, strain, shove: last };
 }
+/** Seconds: whoever has held on for less has not "pressed too long". */
+const LONG = 2.6;
 
-function reasonOf(tip: string, last: Shove | null, dead: boolean): Reason {
+function reasonOf(tip: string, last: Shove | null, dead: boolean, full: boolean): Reason {
   if (tip === 'breath') return 'full';
   if (dead) return 'air';
   if (tip === 'lean') return 'lean';
   if (tip !== 'shove') return 'jolt';
+  if (full && last?.grade === 'dull') return 'full';
   if (last?.grade === 'dull') return 'inhale';
   return last && last.before > last.shock ? 'hurry' : 'full';
 }

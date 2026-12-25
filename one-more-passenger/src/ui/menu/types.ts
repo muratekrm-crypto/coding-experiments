@@ -15,6 +15,8 @@ export interface MenuModel {
   before?: BusBefore | null;
   /** Night Shift: begin one, go on with the one that waits, or go home from it. null = the story has not ended yet, and nobody has heard of it. */
   night?: 'start' | 'on' | 'home' | null;
+  /** Acts reached after the first one: so many pictures more explain how it works. */
+  later?: number;
 }
 
 /**

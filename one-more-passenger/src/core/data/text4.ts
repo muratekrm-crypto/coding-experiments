@@ -65,23 +65,23 @@ export const GESTURES = {
   later: ['Now it is yesterday.', 'Which breakfast is this?'],
   puffs: ['That floor was not empty!', 'It has opened again.'],
   springs: ['BOING.', 'There goes the ninth floor!'],
-  opens: ['A window is open again.'],
-  lifts: ['Up you go.', 'Mind the hook!'],
-  knocks: ['Thud. Sorry. Thud.', 'It has a cushion on it!'],
-  winds: ['Once round, and in.'],
-  slides: ['And the rest. Swish.'],
-  tows: ['It shook me in!'],
+  opens: ['A window is open again.', 'Somebody wants fresh air.'],
+  lifts: ['Up you go.', 'Mind the hook!', 'Lift with the knees.', 'By crane! Like a piano.'],
+  knocks: ['Thud. Sorry. Thud.', 'It has a cushion on it!', 'Come in! It is open now.', 'Was that the doorbell?'],
+  winds: ['Once round, and in.', 'It is winding us up.', 'Round again? I feel ill.', 'Like spaghetti. In we go.'],
+  slides: ['And the rest. Swish.', 'Who put soap here?', 'Whoops. Good evening.'],
+  tows: ['It shook me in!', 'One pothole, and I am in.'],
   pops: ['Better one third than all.'],
 } as const satisfies Partial<Record<Gesture, readonly string[]>>;
 
 /** What to do, for whoever has tried for a while and still has not found out. */
 export const RULE_PROMPT: Readonly<Record<RuleId, string>> = {
   slosh: 'Shove with the sway.',
-  carpet: 'One firm. One quick.',
+  carpet: 'One firm. Quick: another!',
   wave: 'Hold on: three rounds.',
   asleep: 'Tap softly. Shh.',
-  band: 'One on each drum.',
-  soap: 'Hold until they fill.',
+  band: 'Drum beats: let go.',
+  soap: 'Hold. Bubble full? Go.',
   whistle: 'Stack. Then the whistle.',
   stamps: 'Three stamps. Then shove.',
   jetlag: 'Their breath, not ours.',
@@ -92,6 +92,12 @@ export const RULE_KEYS: Readonly<Partial<Record<RuleId, string>>> = {
   stamps: 'F stamps. Space shoves.',
   floors: 'F folds. Space shoves.',
 };
+
+/** On the card after a burst: how many it has thrown out, how many of them walk back in, and how many have to be shoved in once more. */
+export const SLIP_OUT = { out: 'THROWN OUT', back: 'BACK IN', gone: 'ONCE MORE' } as const;
+
+/** A shove where nobody is left: they all are aboard, and there is only the cord. */
+export const NOBODY: readonly string[] = ['Nobody left here. Pull!', 'That was a lamp post. Pull!', 'You are shoving air. Pull!', 'Even the cat is in. Pull!'];
 
 /** The apprentices down there: something has jammed, you are on your way, it goes on again; the small bus has burst, and that was good enough; and nobody has come. */
 export const JAMMED: Readonly<Record<'calls' | 'crooked' | 'done' | 'bang' | 'left', readonly string[]>> = {

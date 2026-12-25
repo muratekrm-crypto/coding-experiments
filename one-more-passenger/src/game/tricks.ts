@@ -128,7 +128,7 @@ export class Tricks {
     mid!.end(set.time);
   }
 
-  /** The picture shows it, and after a while one line of chalk says it. What the next step is, the rules know. */
+  /** The picture shows it, and after a while one line on a card says it. What the next step is, the rules know. */
   private teach(dt: number): void {
     const { set, below, roof, hand } = this;
     const { hud } = set.house;
@@ -149,32 +149,27 @@ export class Tricks {
     if (this.waited < PATIENCE[step] || busy) return void (busy && this.wipe());
     const s = hud.scale;
     const { grip } = hud.cord;
-    if (step === 'hoist') {
-      const g = roof.goal;
-      this.write(step, g.x - 120 * s, g.y + 205 * s, { x: g.x - 30 * s, y: g.y + 24 * s }, 0.2);
-    } else if (step === 'pack') {
+    const cord = { x: grip.x, y: grip.y + 60 * s };
+    const plate = (level: number): Spot => ({ x: hud.above.plates[level]!.at.x, y: hud.above.plates[level]!.at.y + 80 * s });
+    if (step === 'hoist') this.write(step, { x: roof.goal.x - 30 * s, y: roof.goal.y + 24 * s }, 0.2);
+    else if (step === 'pack') {
       const at = below.glass(2);
-      if (at) this.write(step, at.x + 60 * s, at.y + 330 * s, { x: at.x, y: at.y + 130 * at.size }, 0.2);
-    } else if (step === 'up') {
-      const { at } = hud.above.plates[1]!;
-      this.write(step, at.x + 60 * s, at.y + 230 * s, { x: at.x, y: at.y + 80 * s }, -0.2);
-    } else if (step === 'pull') this.write(step, grip.x + 120 * s, grip.y + 235 * s, { x: grip.x, y: grip.y + 60 * s }, 0.24);
-    else if (below.depth > 0) {
-      const { at } = hud.above.plates[0]!;
-      this.write(step, at.x + 60 * s, at.y + 230 * s, { x: at.x, y: at.y + 80 * s }, -0.2);
-    } else this.write(step, grip.x + 90 * s, grip.y + 250 * s, { x: grip.x, y: grip.y + 60 * s }, 0.24);
+      if (at) this.write(step, { x: at.x, y: at.y + 130 * at.size }, 0.2);
+    } else if (step === 'up') this.write(step, plate(1), -0.2);
+    else if (step === 'pull') this.write(step, cord, 0.24);
+    else this.write(step, below.depth > 0 ? plate(0) : cord, 0.24);
   }
-  private write(step: Step, x: number, y: number, to: Spot, bow: number): void {
-    const { hud } = this.set.house;
+  private write(step: Step, to: Spot, bow: number): void {
+    const { set, below } = this;
     if (this.line !== step) {
       this.wipe();
       this.line = step;
       this.written++;
     }
-    hud.chalk.write(`trick ${step}`, TRICK_PROMPT[step], x, y, { size: 50 * hud.scale, to, bow });
+    below.plates.advise(`trick ${step}`, TRICK_PROMPT[step], below.focus?.stage ?? set.house.home, to, bow);
   }
   private wipe(): void {
-    if (this.line) this.set.house.hud.chalk.wipe(`trick ${this.line}`);
+    if (this.line) this.below.plates.hide(`trick ${this.line}`);
     this.line = null;
   }
 

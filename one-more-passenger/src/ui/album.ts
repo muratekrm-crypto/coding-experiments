@@ -593,7 +593,7 @@ export class Album {
       l.words.pic(this.prints.get(key, box, paint), { x: X(x), y: Y(x, y), sx: sx * k, sy: o.k * k }, alpha);
     const cx = PAGE.w / 2;
     if (!p.open) {
-      this.shut(l, X, Y, sx, o.k, side, print);
+      this.shut(l, p, which, X, Y, sx, o.k, side, print);
       return;
     }
     const color = CHAPTER[which]!;
@@ -686,11 +686,16 @@ export class Album {
   }
 
   /** Two pages in brown paper and string. */
-  private shut(l: Layer, X: (x: number) => number, Y: (x: number, y: number) => number, sx: number, k: number, side: 0 | 1, print: (key: string, box: readonly [number, number, number, number], x: number, y: number, paint: (q: Painter) => void) => void): void {
+  private shut(l: Layer, p: PageGlance, which: number, X: (x: number) => number, Y: (x: number, y: number) => number, sx: number, k: number, side: 0 | 1, print: (key: string, box: readonly [number, number, number, number], x: number, y: number, paint: (q: Painter) => void) => void): void {
     const strip = this.art.pic.wrap!;
     for (const y of [-196, 170]) for (let x = 20; x < PAGE.w; x += 40) l.art.pic(strip, { x: X(x), y: Y(x, y), sx: sx * 1.02, sy: k });
-    if (side === 0) print('shut', [-370, -60, 370, 40], PAGE.w / 2, 4, (q) => void q.text(ALBUM.shut, 0, 0, 42, MUTED));
-    else print('shutline', [-370, -60, 370, 40], PAGE.w / 2, 4, (q) => void q.text(ALBUM.shutLine, 0, 0, 32, MUTED, { font: 'Tabela Text' }));
+    const n = Math.min(ALBUM.shut.length, Math.max(1, which)) - 1;
+    if (side === 0) print(`shut ${n}`, [-370, -60, 370, 40], PAGE.w / 2, -72, (q) => void q.text(ALBUM.shut[n]!, 0, 0, 42, MUTED));
+    else print(`shutline ${n}`, [-370, -60, 370, 40], PAGE.w / 2, -72, (q) => void q.text(ALBUM.shutLine[n]!, 0, 0, 38, CHAPTER[which] === SUNFLOWER ? TOMATO : mix(CHAPTER[which]!, INK, 0.32)));
+    // What is behind it shows through the paper: other stamps on each of them.
+    l.stamps.wash = { color: SHAPE, k: 1, keep: 0.2 };
+    p.stamps.slice(side * 3, side * 3 + 3).forEach((s, i) => l.stamps.pic(this.stamps.shape[s.id], { x: X(PAGE.w / 2 + (i - 1) * 200), y: Y(PAGE.w / 2 + (i - 1) * 200, 52), rot: 0.16 * (hash(i + which * 7 + side * 3) - 0.5), sx: sx * GRID.size * 0.62, sy: k * GRID.size * 0.62 }, 0.4));
+    l.stamps.wash = null;
   }
 
   private tabs(o: { x: number; y: number; k: number }, up: number): void {

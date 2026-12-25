@@ -243,6 +243,31 @@ test('haggling: only an empty purse softens the mechanic, and a burst counts as 
   assert.ok(game.state.stats.bursts === 1 && game.state.waited === pity);
 });
 
+test('haggling: one burst never lets the prices fall by more than two steps', () => {
+  const { after, off, drop } = FEEL.haggle;
+  for (const waited of [0, 14, after, after + 1, after + 9]) {
+    const game = scene({ line });
+    shove(game);
+    game.tamper((s) => ([s.waited, s.bus.riders[0]!.load, s.money] = [waited, 90, 0]));
+    const share = (): number => game.wall.offers[0]!.price / game.wall.offers[0]!.full;
+    const before = share();
+    stepUntil(game, () => game.bus.phase === 'recover');
+    assert.ok(before - share() < drop * off + 0.02, `${waited}: from ${before} to ${share()}`);
+  }
+});
+
+test('perfect shoves in a row raise the fare of everybody, and a dull one takes nothing away', () => {
+  const game = scene({ line });
+  game.tamper((s) => (s.bus.trip.longest = 1));
+  shove(game);
+  const plain = game.worth;
+  game.tamper((s) => (s.bus.trip.longest = 5));
+  assert.equal(game.worth.flair, 4 * FEEL.flair.each[0]!);
+  assert.ok(game.worth.total >= plain.total + Math.floor(plain.plain * game.worth.flair) - 1);
+  game.tamper((s) => ([s.bus.trip.streak, s.bus.trip.longest] = [0, 99]));
+  assert.equal(game.worth.flair, FEEL.flair.most * FEEL.flair.each[0]!);
+});
+
 test('the tag says how many trips away it is, by what the last trips brought', () => {
   const game = scene({ line });
   assert.equal(game.wall.offers[0]!.trips, null);

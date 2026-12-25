@@ -19,6 +19,7 @@ import { Colossus, giantOf } from './giant.ts';
 import { Grip } from './grip.ts';
 import { Lead } from './lead.ts';
 import { LastStop } from './last.ts';
+import { Plates } from '../plates.ts';
 import { Shots } from './shots.ts';
 import { Talk } from './talk.ts';
 import { Tools } from './tools.ts';
@@ -36,6 +37,8 @@ const kindOf = (id: string): string => DISTRICTS.find((d) => d.id === id)?.kind 
 
 /** On the screen of 1080p, at the door: where the window opens beside the lips when something has jammed, and how large it is. */
 const PANE = { x: 1690, y: 520, size: 0.36 } as const;
+/** The signpost, in units of `hud.scale` from the upper right corner: in a narrow window the cloud with the money hangs under it instead of behind it. */
+const POST = { w: 290, h: 246 } as const;
 /** "Everybody breathe out!": these two can call it, the loudest first. */
 const HORNS = ['hooter', 'megaphone'] as const;
 
@@ -55,6 +58,8 @@ export class City {
   readonly talk: Talk;
   readonly tools: Tools;
   readonly lead: Lead;
+  /** What is written over the town, on cards. */
+  readonly plates: Plates;
   private readonly ride = new CityRide();
   /** The window is open: 0..1, with a little too much on the way. */
   private pane = 0;
@@ -70,10 +75,14 @@ export class City {
     this.grip = new Grip(stage, hand, this.giant, this.feel, give, game);
     this.lead = new Lead(this.giant, this.feel);
     this.tools = new Tools(stage, hud, this.giant, this.grip);
-    this.bangs = new Bangs(stage, hud, sound, this.giant, this.feel, this.shots, this.tools, this.lead, game);
+    this.plates = new Plates(stage.app, hud);
+    this.bangs = new Bangs(stage, hud, sound, this.giant, this.feel, this.shots, this.tools, this.lead, this.plates, game);
     this.tools.under.addChildAt(this.lead.view, 0);
     this.board = new Board(stage.app, hud, sound, give);
-    this.talk = new Talk(stage, hud, speech, this.giant, game);
+    this.talk = new Talk(stage, hud, speech, this.giant, this.plates, game);
+    this.grip.cord = () => (this.nobody && !this.inside() ? hud.cord.grip : null);
+    this.lead.stand = () => ({ x: stage.app.visible.x + 480 * hud.scale, y: stage.app.visible.y + 408 * hud.scale, s: hud.scale });
+    this.talk.drum = () => this.lead.beats;
     this.grip.known = this.lead.known = () => this.talk.knows;
     this.ear = new CityEar(sound, game, () => ({ giant: this.giant.mouth?.x ?? 500, door: this.shots.fit.door }));
     this.entry = new Entry(stage, hud, sound, speech, this.shots, this.giant, this.board, game);
@@ -99,6 +108,7 @@ export class City {
     this.lead.reset();
     this.pane = this.wish = 0;
     stage.casts.length = 0;
+    this.o.hud.corner = { w: 0, h: 0 };
     if (!game.city) {
       stage.own = null;
       stage.light = null;
@@ -160,12 +170,19 @@ export class City {
     this.talk.keys = false;
     this.press(() => this.grip.press(x, y));
   }
+  private nagged = false;
   /** Whoever presses wants to go on: camera and giant come at once. */
   private press(what: () => void): void {
     this.bangs.sigh = 0;
     if (this.game.bus.phase === 'board') {
       this.shots.quick = true;
       this.giant.hurry = true;
+    }
+    if (this.nobody && !this.inside()) {
+      this.grip.empty();
+      this.talk.nobody();
+      this.o.hud.cord.shake(1);
+      return;
     }
     what();
   }
@@ -294,6 +311,12 @@ export class City {
     this.call(dt);
     this.bangs.frame(dt);
     this.grip.frame(dt);
+    // Whoever has not found the cord by now is told, once at each stop.
+    if (this.grip.waits < 7) this.nagged = false;
+    else if (!this.nagged) {
+      this.nagged = true;
+      this.talk.nobody();
+    }
     const mood = this.feel.pose(dt, game, city);
     giant.stuffed = city.rules.includes('whistle') ? Math.max(0, this.feel.stuffed.value) : 0;
     giant.frame(dt, game, city, mood);
@@ -302,9 +325,11 @@ export class City {
   /** The signs and the words, once everything has moved. */
   finish(dt: number, real: number): void {
     if (!this.on) return;
+    if (!this.game.night) this.o.hud.corner = POST;
     this.tools.frame(dt, this.game);
     this.lead.frame(dt, this.game, this.game.city);
     this.talk.frame(dt, this.o.hand.held);
+    this.plates.frame(dt);
     if (!this.entry.on) {
       this.board.wanted = !this.inside();
       // On the last ride it is held up once more, as on the first: one is still outside.
@@ -338,7 +363,7 @@ export class City {
     const { city, bus } = this.game;
     return {
       on: this.on, tools: this.tools.state(), last: this.last.state(), phase: this.game.breath.phase, bus: bus.phase, near: Math.round(this.shots.near * 100) / 100, zone: this.grip.zone, light: Math.round(this.feel.light * 100) / 100, giant: this.giant.state_(),
-      mouth: this.giant.mouth, talk: this.talk.state(), entry: this.entry.state(), map: this.board.state(), glance: city && { ...city, map: undefined }, places: city?.map.map((p) => ({ id: p.id, state: p.state, aboard: p.aboard, people: p.people })),
+      mouth: this.giant.mouth, talk: this.talk.state(), plates: this.plates.state(), entry: this.entry.state(), map: this.board.state(), glance: city && { ...city, map: undefined }, places: city?.map.map((p) => ({ id: p.id, state: p.state, aboard: p.aboard, people: p.people })),
     };
   }
 }

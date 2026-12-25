@@ -2,6 +2,7 @@ import { DEBUT } from '../core/data/text.ts';
 import { DOUGH_DEBUT } from '../core/data/text2.ts';
 import type { DoughKindId, Game, GameEvent } from '../core/index.ts';
 import type { Kind, Mood } from '../render/people.ts';
+import { PAPER, SUNFLOWER } from '../render/palette.ts';
 import { LANE } from '../render/scene.ts';
 import type { Bean } from '../squeeze/index.ts';
 import type { Hud } from '../ui/index.ts';
@@ -482,15 +483,15 @@ export class Debut {
     if (!free) return this.wipe();
     const s = hud.scale;
     const name = game.book.kinds.get(n.kind)!.name;
-    const [big, small] = [44 * s, 31 * s];
+    const [big, small] = [40 * s, 29 * s];
     if (!n.at) {
       // Near them, where nothing else hangs or stands: over their heads, mostly. On as many lines as there are sentences.
       const lines = sentences(NOTES[n.kind] ?? '');
-      const wide = Math.max(widthOf(name, big, 'Tabela Display'), ...lines.map((l) => widthOf(l, small, 'Tabela Display'))) + 24 * s;
-      const high = big * 1.35 + lines.length * small * 1.22 + 10 * s;
+      const wide = Math.max(widthOf(name, big, 'Tabela Display'), ...lines.map((l) => widthOf(l, small, 'Tabela Display'))) + 44 * s;
+      const high = big * 1.45 + lines.length * small * 1.36 + 14 * s;
       const face = stage.seeStreet(n.who.place, -150);
       const at = hud.free(wide, high, { x: face.x, y: face.y - 330 * s }, this.faces());
-      n.at = { x: at.x + 12 * s, y: at.y + big * 1.02 };
+      n.at = { x: at.x + 20 * s, y: at.y + big * 1.12 };
       n.lines = lines;
     }
     const { x, y } = n.at;
@@ -498,8 +499,8 @@ export class Debut {
     const b = n.who.bean;
     const crown = n.who.role === 'queue' ? stage.seeStreet(b.x, b.y - b.a * 1.5) : undefined;
     const last = n.lines!.length;
-    n.lines!.forEach((l, i) => hud.chalk.write(i ? `about${i + 1}` : 'about', l, x + 2 * s, y + small * (1.18 + 1.22 * i), { size: small, align: 'left', rot: -0.012, to: i === last - 1 && crown && crown.y > y ? crown : undefined, bow: 0.14 }));
-    hud.chalk.write('debut', name, x, y, { size: big, align: 'left', rot: -0.012 });
+    n.lines!.forEach((l, i) => hud.chalk.write(i ? `about${i + 1}` : 'about', l, x + 2 * s, y + big * 0.36 + small * (1.02 + 1.36 * i), { size: small, align: 'left', rot: -0.012, plate: PAPER, to: i === last - 1 && crown && crown.y > y ? crown : undefined, bow: 0.14 }));
+    hud.chalk.write('debut', name, x, y, { size: big, align: 'left', rot: -0.012, plate: SUNFLOWER });
   }
   /** The heads in the line. */
   private faces(): { x: number; y: number; width: number; height: number }[] {

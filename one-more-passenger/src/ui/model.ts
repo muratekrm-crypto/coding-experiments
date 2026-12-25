@@ -67,6 +67,8 @@ export interface HudModel {
   /** What pulling away now would bring, and how many times the plain fare that is, 1..3. */
   worth: number;
   cram: number;
+  /** How much of `cram` comes from perfect shoves in a row. */
+  flair: number;
   mayPullAway: boolean;
   /** How much the cord invites, 0..1. */
   invite: number;
@@ -83,7 +85,7 @@ export interface HudModel {
 }
 
 export function emptyModel(): HudModel {
-  return { count: 0, strain: 0, fill: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, nextAt: null, above: [], callsUp: 0, horn: null };
+  return { count: 0, strain: 0, fill: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, flair: 0, mayPullAway: false, invite: 0, goal: null, offers: [], next: null, nextAt: null, above: [], callsUp: 0, horn: null };
 }
 
 /** Where something is going on at the stop, there is a moment to go: the cord knows it. */
@@ -107,7 +109,8 @@ export function modelOf(game: Game): HudModel {
     money: game.state.money,
     boarding,
     worth: worth.total,
-    cram: worth.cram,
+    cram: worth.cram + worth.flair,
+    flair: worth.flair,
     mayPullAway: game.mayPullAway,
     invite: game.mayPullAway ? Math.min(1, Math.max(calls(game.mood), (worth.cram - 1.15) / 1.1)) : 0,
     goal: goal && { id: goal.milestone.id, at: goal.milestone.at, name: goal.milestone.name, best: goal.best, share: goal.share, kinds: goal.kinds, parts: goal.parts, who: game.book.kinds.get(goal.kinds[0] ?? '')?.name, what: game.book.parts.get(goal.parts[0] ?? '')?.name },

@@ -1,10 +1,14 @@
+import { EVERYBODY } from '../../core/data/act4.ts';
 import { STREAK } from '../../core/data/text.ts';
-import { CITY_SHOUT } from '../../core/data/text4.ts';
+import { CITY_SHOUT, SLIP_OUT } from '../../core/data/text4.ts';
+import type { RuleId } from '../../core/acts/cityrules.ts';
 import type { Game, GameEvent } from '../../core/index.ts';
 import type { PropKind } from '../../render/fx/index.ts';
+import { INK, mix, TOMATO, TURQUOISE } from '../../render/palette.ts';
 import { LANE } from '../../render/scene.ts';
 import type { Hud } from '../../ui/index.ts';
 import { SCALE } from '../camera.ts';
+import { type Plates, type Row, sizeOf } from '../plates.ts';
 import type { Sound } from '../sound.ts';
 import type { Spot, Stage } from '../stage.ts';
 import type { Feel } from './feel.ts';
@@ -27,6 +31,9 @@ const SPILLS: Readonly<Record<string, readonly PropKind[]>> = {
   tower: ['seat', 'shoe', 'seat', 'melon', 'bag', 'seat', 'heel', 'seat', 'suitcase'],
 };
 
+/** Where nothing else says how many a good one was: there `gesture` does it. */
+const COUNTS: ReadonlySet<string> = new Set<RuleId>(['slosh', 'carpet', 'soap', 'stamps', 'jetlag', 'floors', 'asleep']);
+
 /** What happens in Act IV, for the eye: what `Show` is for the acts before. The words stand in the sky over the giant, never on its face. */
 export class Bangs {
   private readonly later: { at: number; fn: () => void }[] = [];
@@ -43,6 +50,7 @@ export class Bangs {
     private readonly shots: Shots,
     private readonly tools: Tools,
     private readonly lead: Lead,
+    private readonly plates: Plates,
     private game: Game,
   ) {}
 
@@ -50,6 +58,7 @@ export class Bangs {
     this.game = game;
     this.later.length = 0;
     this.sigh = 0;
+    this.slip = null;
   }
   after(seconds: number, fn: () => void): void {
     this.later.push({ at: this.time + seconds, fn });
@@ -105,6 +114,7 @@ export class Bangs {
     const { stage, hud, giant, feel, sound } = this;
     const { fx, camera, warp, rig, street, dough } = stage;
     const h = this.door;
+    this.lead.note(e);
     switch (e.type) {
       case 'took':
         giant.view?.shove(0.16);
@@ -126,12 +136,15 @@ export class Bangs {
         dough.shove('door', (you ? 1 : 0.6) * (0.6 + 0.9 * rough + 0.3 * f));
         street.pop();
         giant.bitten(you ? shove.charge * (perfect ? 1 : 0.7) : 0.4);
-        const word = perfect && you && !none ? (n < 2 ? 'POP!' : n <= STREAK.length + 1 || n % 3 === 0 ? STREAK[Math.min(STREAK.length - 1, n - 2)] : undefined) : undefined;
+        const { still } = this;
+        const word = perfect && you && !none && !still ? (n < 2 ? 'POP!' : n <= STREAK.length + 1 || n % 3 === 0 ? STREAK[Math.min(STREAK.length - 1, n - 2)] : undefined) : undefined;
         const size = 0.8 + 0.02 * Math.min(8, n);
         const at = this.sky(word ? fx.wordSize(word).w * size : 100);
-        fx.pop(h.x, h.y, shove.grade, { angle: h.angle, word, size: perfect ? 0.72 : 1, wordSize: size, at });
+        if (still) this.poof(1.2);
+        else fx.pop(h.x, h.y, shove.grade, { angle: h.angle, word, size: perfect ? 0.72 : 1, wordSize: size, at });
         if (!you) break;
         camera.kick(perfect ? 1.5 : shove.grade === 'good' ? 0.7 : -0.6, h.x, h.y);
+        if (still) break;
         if (perfect) warp.hitStop(0.035);
         else if (shove.grade === 'dull') warp.hitStop(0.045);
         hud.shake(shove.grade === 'dull' ? 0.55 : 0.3);
@@ -141,19 +154,29 @@ export class Bangs {
           const p = giant.mouth;
           if (p) fx.drops(...stage.laneOf(p.x, p.y - 90), 7, -Math.PI / 2, 1.6, 520, 1);
         }
+        // One sees what the trick of the place is good for: so many. At the wedding with every shove, for there it grows; elsewhere if it was worth it.
+        const people = shove.parties.reduce((sum, p) => sum + p.people, 0);
+        const rule = this.game.city?.rules[0];
+        const times = people / this.game.live().unit;
+        if (rule === 'band' ? people > 0 : COUNTS.has(rule ?? '') && times > 1.5) {
+          const lips = stage.toScreen(h.x, h.y);
+          fx.fareNumber(lips.x - 130, lips.y - 210, people, { size: 0.46 + 0.14 * Math.min(3.4, times), coin: false, hold: 0.7 });
+        }
         if (shove.applause > 0) this.after(0.09, () => fx.fareNumber(at.x + 20, at.y + 78, shove.applause, { size: 0.5, hold: 0.55 }));
         break;
       }
       case 'swallowed': {
         const { whole, coins, go, goes } = e;
-        warp.hitStop(whole ? 0.07 : 0.03);
+        const { still } = this;
+        warp.hitStop(still ? 0.16 : whole ? 0.07 : 0.03);
+        if (still) this.after(0.05, () => warp.slow(0.4, 0.9));
         camera.kick(whole ? 2.4 : 1.2, h.x, h.y);
         stage.shake.add(whole ? 0.5 : 0.25);
         dough.jolt(0.9, 0.2, 1);
         dough.belly!.bump(whole ? 420 : 200);
         this.poof(1.5);
         // The cannon has been waiting for this.
-        if (whole && this.game.state.parts['confetti']) this.after(0.1, () => {
+        if (whole && !still && this.game.state.parts['confetti']) this.after(0.1, () => {
           hud.bolted.hop('confetti', 3);
           fx.confetti(150);
           sound.play('fanfare', { tier: 1, gain: -4 });
@@ -166,7 +189,7 @@ export class Bangs {
             purse.settle();
           });
         }
-        this.after(0.06, () => {
+        if (!still) this.after(0.06, () => {
           const v = stage.app.visible;
           const [x, y] = [v.x + v.width * 0.36, v.y + v.height * 0.5];
           fx.stamp(CITY_SHOUT.swallowed, x, y, { grade: e.last ? 3 : 2, size: whole ? 0.86 : 0.56, sub: goes > 1 ? `${go}/${goes}` : undefined, hold: 0.62, tilt: -0.05 });
@@ -207,9 +230,23 @@ export class Bangs {
         dough.belly!.bump(-500);
         dough.jolt(0.8, 0.4, -1.4);
         hud.burst();
+        if (e.coins > 0) {
+          const { purse } = hud;
+          purse.expect(e.coins);
+          this.after(2.4, () => {
+            purse.land(e.coins);
+            purse.settle();
+          });
+        }
         street.burst(stage.real(h.x).x);
         break;
       }
+      case 'spatOut':
+        if (e.people > 0) this.slip = { t: 0, people: e.people, back: e.back, again: false };
+        break;
+      case 'walkedBack':
+        if (this.slip) Object.assign(this.slip, { t: 0, again: true });
+        break;
       case 'stamped':
         feel.stamp(e.u, e.v, true);
         this.after(0.07, () => {
@@ -242,6 +279,35 @@ export class Bangs {
       }
       default:
     }
+  }
+
+  /** What the last burst has cost in people: thrown out, back in, and to be shoved in once more. Beside the slip over the purse, which says it in money. */
+  private slip: { t: number; people: number; back: number; again: boolean } | null = null;
+  private account(dt: number): void {
+    const { slip, hud, plates, stage } = this;
+    if (!slip) return;
+    slip.t += dt;
+    // Once they are back there is time to read it, unless the hand is at work again.
+    if (slip.again && slip.t > (this.game.bus.hand ? 2.6 : 4.5)) {
+      this.slip = null;
+      return plates.hide('burst');
+    }
+    if (!slip.again && slip.t < 0.7) return;
+    const s = hud.scale;
+    const n = (x: number): string => x.toLocaleString('en-US');
+    const rows: Row[] = [{ text: SLIP_OUT.out, size: 27, right: n(slip.people), struck: true, rightColor: TOMATO }];
+    if (slip.again) {
+      rows.push({ text: SLIP_OUT.back, size: 27, right: `+${n(slip.back)}`, rightColor: mix(TURQUOISE, INK, 0.35) });
+      if (slip.people > slip.back) rows.push({ text: SLIP_OUT.gone, size: 34, right: n(slip.people - slip.back), rightColor: TOMATO });
+    }
+    const wide = sizeOf({ rows, least: 360 }).w * s;
+    const { x, y, height } = hud.count.rect;
+    plates.show('burst', { rows, least: 360, x: Math.max(stage.app.visible.x, x + hud.count.rect.width / 2 - wide / 2), y: y + height + 30 * s, rot: 0.012 });
+  }
+
+  /** Everybody but one: this number stands alone. No praise, no coins, no shouting; for a moment the whole picture holds its breath with it. */
+  private get still(): boolean {
+    return !this.game.night && this.game.live().people >= EVERYBODY - 1;
   }
 
   private gesture(what: string, n: number, people?: number): void {
@@ -428,6 +494,7 @@ export class Bangs {
     this.breathe();
     this.time += dt;
     this.sigh = Math.max(0, this.sigh - dt);
+    this.account(dt);
     for (let i = this.later.length - 1; i >= 0; i--) if (this.time >= this.later[i]!.at) this.later.splice(i, 1)[0]!.fn();
   }
 }

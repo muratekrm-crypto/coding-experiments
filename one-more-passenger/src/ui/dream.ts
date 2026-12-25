@@ -1,7 +1,7 @@
 import { MONEY } from '../core/data/text.ts';
 import { approach, Spring } from '../engine/spring.ts';
 import { poly } from '../render/ink.ts';
-import { INK, PAPER, TOMATO, TURQUOISE } from '../render/palette.ts';
+import { INK, PAPER, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { clamp01, lerp, numberWidth, outBack, printNumber, ramp, smooth, type Desk, type Rect } from './kit.ts';
 import { short, type HudModel } from './model.ts';
 import { widthOf } from './prints.ts';
@@ -9,6 +9,8 @@ import { widthOf } from './prints.ts';
 /** Seconds that the cloud falls into the crowd, and that a torn one leaves its number hanging. */
 const FALL = 0.42;
 const TORN = 1.3;
+/** Seconds that a slip hangs beside the star. */
+const GAIN = 1.5;
 
 /**
  * What the driver dreams of: a cloud over the cab with what pulling away now would bring, and on it a star with how many times the
@@ -46,16 +48,30 @@ export class Dream {
   private before = 0;
   /** For the star. */
   private explained = 0;
+  /** What a row of perfect shoves has added to the star, as long as it hangs beside it. `rows`: how often, for at first it says why. */
+  private flair = 0;
+  private gain = { t: 9, words: '' };
+  private rows = 0;
 
   update(dt: number, m: HudModel): void {
     const on = m.boarding && m.worth > 0;
     if (on) {
       if (m.worth > this.worth) this.size.kick(1.1 + 1.3 * this.greed);
       if (m.cram > this.cram + 0.04) this.star.kick(3);
+      if (m.flair > this.flair + 0.01) {
+        const more = `+${(m.flair - this.flair).toFixed(1)}`;
+        this.gain = { t: 0, words: this.rows++ < 8 ? `${MONEY.row} ${more}` : more };
+        this.star.kick(5);
+      }
+      this.flair = m.flair;
       this.worth = m.worth;
       this.cram = m.cram;
       if (!m.scream) this.before = m.worth;
-    } else this.worth = Math.min(this.worth, m.worth);
+    } else {
+      this.worth = Math.min(this.worth, m.worth);
+      this.flair = 0;
+    }
+    this.gain.t += dt;
     this.greed = approach(this.greed, clamp01((m.cram - 1) / 2), 0.1, dt);
     this.there = approach(this.there, on ? 1 : 0, on ? 0.12 : 0.05, dt);
     this.size.target = on ? 0.64 + 0.2 * this.greed : this.size.target;
@@ -172,7 +188,21 @@ export class Dream {
         desk.backPrint.pic(pic, { x: sx + 14 * big, y: sy + 47 * big, rot, sx: s * outBack(this.explained, 1.4) });
       }
     }
+    if (this.gain.t < GAIN && !goal) this.raise(desk, x, y, k, s);
     if (this.told > 0.02 && !goal) this.sign(desk, x - 18 * s, y + (84 * this.size.value + 10) * s, s);
+  }
+
+  /** A row of perfect shoves makes the star grow: how much, on a slip that flies up to it from the side of the door. */
+  private raise(desk: Desk, x: number, y: number, k: number, s: number): void {
+    const { t, words } = this.gain;
+    const half = widthOf(words, 31, 'Tabela Display') / 2 + 13;
+    const pic = desk.prints.get(`gain ${words}`, [-half - 8, -30, half + 10, 26], (p) => void p.solid(poly(-half, -21, half, -23, half + 2, 17, -half + 1, 19), SUNFLOWER, 5, { shade: 0 }).text(words, 0, 9, 31, INK));
+    const come = outBack(clamp01(t / 0.22), 1.6);
+    const off = smooth(clamp01((t - GAIN + 0.3) / 0.3));
+    // In the street the cloud has sky to its left, over the bus of Act II to its right.
+    const side = this.left ? 1 : -1;
+    const from = x + side * (180 * k + half * s);
+    desk.frontPrint.pic(pic, { x: lerp(from + side * 60 * s * (1 - come), x + 120 * k, off), y: lerp(y - (this.left ? 6 : 34) * k, y - 62 * k, off), rot: -0.05, sx: s * come * (1 - off) });
   }
 
   /** What it is: said on a small board that hangs from it. */

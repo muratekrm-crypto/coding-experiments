@@ -39,7 +39,11 @@ export class Tools {
     this.ball = get('wrecking-ball');
     this.roller = get('steamroller');
     this.own = { stamp: this.stamp.scale.x, hook: this.hook.scale.x, ball: this.ball.scale.x, roller: this.roller.scale.x };
-    this.under.addChild(this.ropes.view, this.hook, this.ball, this.stamp);
+    this.under.addChild(this.stamp);
+    // What swings in from above swings behind signs, cards and hand.
+    const far = new Container({ label: 'crane and ball', eventMode: 'none' });
+    far.addChild(this.ropes.view, this.hook, this.ball);
+    hud.view.addChildAt(far, 0);
     stage.dough.view.addChild(this.roller);
   }
 
@@ -114,7 +118,7 @@ export class Tools {
         this.ball.position.set(p.x, p.y);
         this.ball.rotation = a * 0.8;
         // The cushion goes first.
-        this.ball.scale.set(-own.ball * 3, own.ball * 3);
+        this.ball.scale.set(-own.ball * 2, own.ball * 2);
       }
       ropes.end(this.time);
     }

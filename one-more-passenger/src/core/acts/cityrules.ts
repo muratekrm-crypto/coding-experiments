@@ -188,6 +188,16 @@ export function goesDone(d: District, inside: number): number {
   return n;
 }
 
+/** So many of a district are left aboard after a burst, at most: see `CITY.steps`. Whoever is in whole stays in. */
+export function heldAt(d: District, inside: number): number {
+  const at = giantAt(d, inside);
+  if (!at) return inside;
+  const steps = Math.max(CITY.steps, at.giant.goes ?? 1);
+  const done = ((inside - at.from) * steps) / at.giant.people;
+  const held = Math.floor(done + 1e-9);
+  return at.from + Math.ceil((Math.max(0, done - held < CITY.slips ? held - 1 : held) * at.giant.people) / steps);
+}
+
 /** "Everybody breathe out!", at the door of a whole district. */
 export function shouted(w: World, s: City, part: string): void {
   if (s.at && w.focus.level === 0 && w.book.effects.get(part)?.some((x) => x.effect.type === 'shout')) for (const rule of rulesOf(s)) rule.loud?.(hereOf(w, s, w.focus));
