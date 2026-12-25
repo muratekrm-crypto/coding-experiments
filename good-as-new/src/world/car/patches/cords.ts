@@ -143,6 +143,7 @@ export function tie(clay: Clay, work: Handwork, { bed, age, under = null }: Lies
   const flat: readonly [number, number] = work.stuff === 'tie' ? [1, 0.3] : [1, 1];
   const strands: { points: Vector3[]; outs: Vector3[] }[] = [];
   const lag = Math.round(each * 0.5);
+  const ahead = wayOf(work, led).u < wayOf(work, 0).u ? -1 : 1;
   const places: { u: number; v: number; h: number }[] = [];
   for (let i = 0; i <= count; i++) {
     // However far somebody went round, both ends meet at the knot.
@@ -150,9 +151,11 @@ export function tie(clay: Clay, work: Handwork, { bed, age, under = null }: Lies
     const now = wayOf(work, share * led);
     const v = (work.from / 360) * TAU + work.round * share * turns * TAU;
     const spread = 2.05 * radius;
-    // Turns pull each other together as it gets tight.
+    // Turns pull each other together as it gets tight, and lie side by side the way they were led.
     const mid = ((low + high) / 2) * FINE;
-    const u = mix(now.u, mid + (share - 0.5) * turns * spread, 0.6 * firm);
+    const beside = mix(now.u, mid + ahead * (share - 0.5) * turns * spread, 0.85 * firm);
+    // And the two ends come across the others to where the knot is.
+    const u = mix(beside, mid, 0.85 * smooth(0.2, 0.02, Math.min(i, count - i) / each));
     bed.on(u, v, 0, at, out);
     const below = Math.max(0, out.dot(bed.down));
     const lies = relief.at(u, v) + radius * flat[1];

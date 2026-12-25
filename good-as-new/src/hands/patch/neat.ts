@@ -28,6 +28,8 @@ const THUMB = 0.0095;
 const mean = (all: readonly number[]): number => (all.length === 0 ? 0 : all.reduce((sum, one) => sum + one, 0) / all.length);
 const spread = (all: readonly number[]): number => Math.sqrt(mean(all.map((one) => (one - mean(all)) ** 2)));
 const every = (marks: readonly number[], size: number, k: number): number[] => marks.filter((_, i) => i % size === k);
+/** Half of them are less. */
+const middle = (all: readonly number[]): number => [...all].sort((a, b) => a - b)[all.length >> 1] ?? 0;
 
 /** What each half of the doing is worth, for a test to look at. Everything from 0 to 1. */
 export interface Neat {
@@ -38,8 +40,9 @@ export interface Neat {
   readonly care: number;
 }
 
-function wound(work: Handwork, { u }: Ground): Neat {
+function wound(work: Handwork, ground: Ground): Neat {
   const along = every(work.marks, 2, 0).map((one) => one * FINE);
+  const u = work.place === 'link' ? middle(along) : ground.u;
   const pulls = every(work.marks, 2, 1).map((one) => one / 100);
   const wide = WIDE[work.stuff] ?? 0.02;
   // How many turns lie over each place of the tear.
@@ -71,10 +74,12 @@ function tied(work: Handwork, { u }: Ground): Neat {
   return { covers, even, firm, end, care: enough * (0.35 + 0.65 * covers) * clamp(0.1 + 0.15 * even + 0.75 * firm) };
 }
 
-function smeared(work: Handwork, { u, v, round, radius }: Ground): Neat {
+function smeared(work: Handwork, { round, radius, ...hurt }: Ground): Neat {
   const dabs = every(work.marks, 3, 0).map((along, i) => ({
     u: along * FINE, v: round ? (work.marks[i * 3 + 1]! * Math.PI) / 180 : work.marks[i * 3 + 1]! * FINE, much: work.marks[i * 3 + 2]! / 100,
   })).filter(({ much }) => much > 0);
+  // A belt has no place where it hurts. It is as good wherever somebody rubs it.
+  const { u, v } = work.place === 'link' ? { u: middle(dabs.map((one) => one.u)), v: middle(dabs.map((one) => one.v)) } : hurt;
   const strip = WIDE[work.stuff] !== undefined;
   const reach = strip ? WIDE[work.stuff]! / 2 : THUMB;
   const across = (a: number, b: number): number => (round ? Math.atan2(Math.sin(a - b), Math.cos(a - b)) * radius : a - b);
