@@ -60,6 +60,8 @@ interface Maker<P> {
   readonly outputs: readonly string[];
   /** Where it goes unless somebody says otherwise. */
   readonly bus: BusId;
+  /** Its outputs have nothing to do with each other. See `rest.ts`. */
+  readonly apart?: boolean;
   make(sampleRate: number): Voice<P>;
 }
 
@@ -77,7 +79,7 @@ export const VOICES: { readonly [K in VoiceKind]: Maker<VoiceParams[K]> } = {
   far: { outputs: FAR_OUTPUTS, bus: 'street', make: (rate) => new Far(rate) },
   bed: { outputs: BED_OUTPUTS, bus: 'street', make: (rate) => new Bed(rate) },
   rain: { outputs: RAIN_OUTPUTS, bus: 'street', make: (rate) => new Rain(rate) },
-  noise: { outputs: NOISE_OUTPUTS, bus: 'engine', make: (rate) => new Noise(rate) },
+  noise: { outputs: NOISE_OUTPUTS, bus: 'engine', apart: true, make: (rate) => new Noise(rate) },
   rod: { outputs: ROD_OUTPUTS, bus: 'rod', make: (rate) => new Rod(rate) },
   mouth: { outputs: MOUTH_OUTPUTS, bus: 'voices', make: (rate) => new Mouth(rate) },
 };

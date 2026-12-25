@@ -133,6 +133,14 @@ The band and the radio play scores written as text: [`src/content/music/README.m
 - **It makes room:** `radio.hush(true)` while the rod is on the metal. While `street.praying` the volume goes down by hand, as people do it: `radio.turn(0.15)`, and back.
 - **It is often silent.** Between two pieces a station says nothing for one to four minutes. Don't fill that.
 
+## What it costs
+
+All the voices of the shop together take 8 % of one core here while nothing runs, 20 % with an engine, 24 % for somebody who walks around it (`Realtime AudioW` in the browser's threads; it was 52 to 65 %). Three things keep it there:
+
+- **A place is set, never glided to.** While the position of a panner or of the listener follows `setTargetAtTime` or a ramp, every sample gets a direction of its own: three times the work for *all* panners. And an exponential glide never ends. The panner blends directions by itself. Distance is a level in front of it (`far` in `graph.ts`), and levels may glide (`glide.ts`, straight lines only).
+- **Whoever is silent is taken off** (`worklet/rest.ts`): after two seconds without a sound and without a word a voice loses its connection, and gets it back before the next message goes out. So don't `set` what hasn't changed on a voice that is silent: `Machine` and `Surroundings` show how. A voice that begins by itself after a longer silence is some hundredths of a second late.
+- **`wide`** for whatever is as wide as rain: left and right cost a tenth of a place one can point at.
+
 ## Loading
 
 `graph.ts` fetches the built worklet as text and starts it from a blob, so it works from any folder and inside a published page. The development server hands it over directly.
