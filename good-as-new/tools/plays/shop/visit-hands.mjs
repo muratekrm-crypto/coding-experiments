@@ -298,7 +298,7 @@ export function hands(play) {
     await step(1.5);
     if (pictures[1] !== undefined) await play.shot(pictures[1]);
     const now = await state();
-    const { paid } = job(now, name);
+    const { paid = 0 } = job(now, name);
     expect(now.money === before + paid, `what they pay is in the tin: ${before}, ${paid}, ${now.money}`);
     let took = 0;
     await until('they get in', (one) => (took += 0.1, who(one, name)?.rides && car(one, id)?.to === 'gone'), 90);

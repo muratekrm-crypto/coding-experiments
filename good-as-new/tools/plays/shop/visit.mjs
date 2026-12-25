@@ -7,13 +7,30 @@
  *   FROM=hayri UNTIL=fikret node tools/play.mjs …      one chapter, from where the one before has ended
  */
 import { begin } from './walker.mjs';
-import { chapters, hands, job } from './visit-hands.mjs';
+import { car, chapters, hands, job } from './visit-hands.mjs';
 
 export const options = { page: 'index.html', query: 'scene=shop&quality=low', size: '960x540', timeout: 600 };
 
 export default async (play) => {
   const { state, step, key, shot, expect } = play;
   const { until, talksTo, lies, reads, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
+
+  /** Whoever is the next to come. They tell what it does, and are asked twice. */
+  const next = async () => {
+    const { callers } = await until('somebody comes', (now) => now.callers.some(({ stage }) => stage !== 'gone'), 5);
+    const { who: name, car: id } = callers.find(({ stage }) => stage !== 'gone');
+    await follow([[1.75, 2.8]]);
+    await face(Math.PI);
+    await comes(name, id);
+    for (const one of ['Digit1', 'Digit2']) {
+      await talksTo(name);
+      await until('there is something to ask', lies('asks'), 2);
+      await key(one);
+      await until('it is asked', lies(null), 2);
+      await step(3);
+    }
+    return name;
+  };
 
   await chapters(play, {
     /** The shutter goes up, and he pushes it in. */
@@ -100,6 +117,44 @@ export default async (play) => {
       await step(3);
       await shot('16-monday');
       expect(now.clock.day === 8, `a Monday later: ${JSON.stringify(now.clock)}`);
+    },
+    /** Whoever comes first, whatever they have: a look at it, no idea, and the truth. */
+    first: async () => {
+      const name = await next();
+      await toTheNose();
+      await face(Math.PI);
+      await lifts();
+      await claims(null, null, 'I don’t know yet', { picture: '17-no-idea' });
+      await step(3);
+      await shuts();
+      expect(await givesBack(name, car(await state()).id, 'I couldn’t find it', ['18-says', '19-goes']) === 0, 'and that costs nothing');
+    },
+    /** And the last of all: nothing is wrong with it, whether that is so or not. */
+    last: async () => {
+      const name = await next();
+      const { id } = car(await state());
+      await toTheNose();
+      await face(Math.PI);
+      await claims(null, null, 'There’s nothing wrong with it', { picture: '20-nothing' });
+      await step(3);
+      await shot('21-believes');
+      // Whoever doesn't believe it wants it back all the same, and without a bill.
+      const now = await until('they go, or wait for their car', (one) => job(one, name).stage === 'done' || job(one, name).stage !== 'talk' || one.visit.lies === null, 12);
+      if (job(now, name).stage !== 'done') await givesBack(name, id, 'No charge');
+      else await until('they are gone', ({ cars }) => cars.every((one) => one.id !== id), 120);
+    },
+    /** The shutter comes down for the last time. One line, and the name of the shop. */
+    end: async () => {
+      await follow([[1.7, 1.2], [1.7, 2.8]]);
+      await closes();
+      await until('that was it', ({ stage }) => stage === 'over', 5);
+      await shot('22-over');
+      await until('everything has been said', ({ visit }) => visit.over, 90);
+      await step(4);
+      await shot('23-last-line');
+      await until('the name of the shop', ({ covered }) => covered, 20);
+      await step(1);
+      await shot('24-title');
     },
   });
 };
