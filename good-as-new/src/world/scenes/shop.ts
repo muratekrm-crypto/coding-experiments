@@ -35,6 +35,7 @@ import type { Swing } from '../shop/swings.ts';
 import { Things, boxOf } from '../shop/things.ts';
 import { Cars, NOBODY } from './shop/cars.ts';
 import type { KeptCars } from './shop/cars.ts';
+import { inBay } from './shop/traffic.ts';
 import { Day } from './shop/day.ts';
 import type { KeptDay } from './shop/day.ts';
 import { HourShown } from './shop/hour.ts';
@@ -44,8 +45,8 @@ import type { Part } from './shop/parts.ts';
 /** What is played in it. */
 export interface Play {
   readonly content: Content;
-  /** By the side door: the day has begun, and the first car stands in the bay. */
-  readonly visit: boolean;
+  /** By the side door: the day has begun, and the first car stands in the bay, with its bonnet up if one likes. */
+  readonly visit: { readonly up: boolean } | null;
   /** A number for another game. */
   seed(): number;
 }
@@ -124,6 +125,8 @@ export class Shop implements Scene {
   readonly #parts = new Map<string, Part>();
   /** What a save knew of parts that are still on their way. */
   #kept: Readonly<Record<string, unknown>> = {};
+  /** Whoever has come by the side door. */
+  #visitor: KeptCars | null = null;
   #outside: Outside | null = null;
   #title = true;
   #bright = 1;
@@ -145,6 +148,7 @@ export class Shop implements Scene {
     const shop = new Shop(kit, models, room, play);
     await share(0.3, shop.cars.load());
     await share(0.2, shop.#fill());
+    shop.begin();
     return shop;
   }
 
@@ -275,9 +279,10 @@ export class Shop implements Scene {
   // ---- Beginnings and saves
 
   begin(): void {
-    const { content, seed } = this.#play;
+    const { content, seed, visit } = this.#play;
     this.#become(createGame(content, seed()));
     this.#title = true;
+    if (visit !== null) this.#visit(visit.up);
   }
 
   #become(game: Game): void {
@@ -290,25 +295,19 @@ export class Shop implements Scene {
   greet(): void {
     this.#title = false;
     this.stand(undefined);
-    if (this.#play.visit) this.#visit();
   }
 
-  /** The day is on, and what somebody has come for stands in the bay with its bonnet shut. */
-  #visit(): void {
-    this.chain.set(UP);
+  /** The day is on, and what somebody has come for stands in the bay, also behind the title. */
+  #visit(up: boolean): void {
     this.game.dispatch({ type: 'day.begin' });
     for (let i = 0; i < 9; i++) {
       this.game.tick(STEP);
-      for (const event of this.game.drain()) {
-        if (event.type !== 'day.arrives') continue;
-        this.cars.put(event.car, 'bay');
-        this.day.stands(event.car, 'bay');
-        this.hour.set(this.game.state.clock);
-        this.#bars();
-        this.#shine();
-        this.stage.blink();
-        return;
-      }
+      const came = this.game.drain().find((event): event is Extract<GameEvent, { type: 'day.arrives' }> => event.type === 'day.arrives');
+      if (came === undefined) continue;
+      this.#visitor = { ...NOBODY, cars: { [came.car]: inBay() }, doors: { [came.car]: up ? ['bonnet', 'stay'] : [] } };
+      this.day.stands(came.car, 'bay');
+      this.hour.set(this.game.state.clock);
+      return;
     }
     throw new Error('Nobody has come');
   }
@@ -340,7 +339,8 @@ export class Shop implements Scene {
 
   /** What a beginning looks like: behind the title a morning that has long begun, and for you one that hasn't. */
   #first(): Place {
-    return { dock: null, ...(this.#title ? TITLE : BEGINS), above: false, title: this.#title, shutter: this.#title ? UP : 0, open: [], lamps: [], cars: NOBODY, day: { coming: [], leaving: [] }, parts: {} };
+    const cars = this.#visitor ?? NOBODY;
+    return { dock: null, ...(this.#title ? TITLE : BEGINS), above: false, title: this.#title, shutter: this.#title || cars !== NOBODY ? UP : 0, open: [], lamps: [], cars, day: { coming: [], leaving: [] }, parts: {} };
   }
 
   stand(kept: unknown): void {

@@ -56,6 +56,9 @@ export interface KeptCar {
   readonly on: Trip | null;
 }
 
+/** One that has always stood there. */
+export const inBay = (): KeptCar => ({ spot: 'bay', pose: poseAt('car.hook'), waits: false, goes: false, pushed: false, on: null });
+
 export interface Rolling {
   readonly id: CarId;
   spot: Spot;

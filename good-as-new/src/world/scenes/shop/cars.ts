@@ -9,8 +9,7 @@
  *     cars.put('taxi', 'kerb');                // stands there, as if it had always
  *     cars.onStands = (id, spot) => …; cars.onGone = (id) => …;
  */
-import { Quaternion, Vector3 } from 'three';
-import type { Object3D } from 'three';
+import { Object3D, Quaternion, Vector3 } from 'three';
 import { Machine } from '../../../audio/machine.ts';
 import type { AudioGraph } from '../../../audio/graph.ts';
 import { runFor, signals } from '../../../sim/index.ts';
@@ -31,6 +30,11 @@ import { AXLE } from './way.ts';
 import type { Pose } from './way.ts';
 
 const WHEELS = ['fl', 'fr', 'rl', 'rr'] as const;
+/** The tops of the cushions, in metres of the car. */
+export type Seat = 'driver' | 'passenger' | 'rear_left' | 'rear_right';
+const SEATS: Readonly<Record<Seat, readonly [number, number, number]>> = {
+  driver: [-0.34, 0.5, 0.2], passenger: [0.34, 0.5, 0.2], rear_left: [-0.34, 0.46, 0.84], rear_right: [0.34, 0.46, 0.84],
+};
 
 /** How high the ground is where a wheel stands: the apron falls to the drain, and the road rises in its middle. */
 export function groundAt(z: number): number {
@@ -48,16 +52,29 @@ export class Car {
   signals: Signals;
   /** Takes it out of the part of the world it stands in. One that rolls is in none, and always drawn. */
   goesOut: (() => void) | null = null;
-  readonly #sprung: Object3D | undefined;
-  readonly #wheels: readonly (Object3D | null)[];
+  /** Where people sit in it, looking ahead. The seats sway with the car. */
+  readonly seats: Readonly<Record<Seat, Object3D>>;
+  readonly #sprung: Object3D;
+  readonly #wheels: readonly { readonly node: Object3D; readonly rest: Quaternion }[];
+  #turned = { rolled: 0, steer: 0 };
 
   constructor(rolls: Rolling, view: CarView, voice: Machine, now: Signals) {
     this.rolls = rolls;
     this.view = view;
     this.voice = voice;
     this.signals = now;
-    this.#sprung = view.root.getObjectByName('sprung');
-    this.#wheels = WHEELS.map((name) => view.part(`wheel_${name}`));
+    this.#sprung = view.root.getObjectByName('sprung')!;
+    this.seats = Object.fromEntries(Object.entries(SEATS).map(([name, at]) => {
+      const seat = this.#sprung.getObjectByName(`sit:${name}`) ?? new Object3D();
+      seat.name = `sit:${name}`;
+      seat.position.set(...at);
+      this.#sprung.add(seat);
+      return [name, seat];
+    })) as Record<Seat, Object3D>;
+    this.#wheels = WHEELS.map((name) => {
+      const node = view.part(`wheel_${name}`)!;
+      return { node, rest: node.quaternion.clone() };
+    });
   }
 
   get id(): CarId {
@@ -87,19 +104,28 @@ export class Car {
     root.rotation.set((front - rear) / (2 * AXLE), turn, 0, 'YXZ');
   }
 
+  /** Out of the way, so that somebody else can have its body. */
+  goes(): void {
+    this.voice.stop();
+    this.goesOut?.();
+    this.view.root.visible = false;
+    for (const { node, rest } of this.#wheels) node.quaternion.copy(rest);
+  }
+
   /** After the view has been brought up to date: what only somebody knows who has seen it roll. */
   sways(radius: number): void {
     const { ride } = this.signals;
     const { steer, rolled } = this.rolls;
-    if (this.#sprung !== undefined) {
-      this.#sprung.rotation.x -= ride.pitch;
-      this.#sprung.position.y += (ride.lift.front + ride.lift.rear) / 2;
+    this.#sprung.rotation.x -= ride.pitch;
+    this.#sprung.position.y += (ride.lift.front + ride.lift.rear) / 2;
+    // As long as it stands, its wheels belong to whoever works on them.
+    if (rolled !== this.#turned.rolled || steer !== this.#turned.steer) {
+      this.#turned = { rolled, steer };
+      this.#wheels.forEach(({ node, rest }, i) => {
+        node.quaternion.setFromAxisAngle(ACROSS, -rolled / radius).multiply(rest);
+        if (i < 2) node.quaternion.premultiply(q.setFromAxisAngle(UP, steer));
+      });
     }
-    this.#wheels.forEach((wheel, i) => {
-      if (wheel === null) return;
-      if (i < 2) wheel.quaternion.premultiply(q.setFromAxisAngle(UP, steer));
-      wheel.quaternion.multiply(q.setFromAxisAngle(ACROSS, -rolled / radius));
-    });
     this.view.root.updateMatrixWorld(true);
   }
 }
@@ -115,9 +141,11 @@ export interface CarsKit extends TrafficKit {
   readonly regions: Regions;
 }
 
-/** What a save says about all of them. */
-export type KeptCars = Kept;
-export const NOBODY: KeptCars = { cars: {}, yard: null, tow: null };
+/** What a save says about all of them, and which of their doors stand open. */
+export interface KeptCars extends Kept {
+  readonly doors: Readonly<Record<CarId, readonly string[]>>;
+}
+export const NOBODY: KeptCars = { cars: {}, yard: null, tow: null, doors: {} };
 
 export class Cars {
   onStands: (id: CarId, spot: Stand) => void = () => {};
@@ -219,9 +247,7 @@ export class Cars {
   #clear(id: CarId): void {
     const car = this.#here.get(id)!;
     this.#here.delete(id);
-    car.voice.stop();
-    car.goesOut?.();
-    car.view.root.visible = false;
+    car.goes();
     const wears = this.#wears(id).join();
     this.#spare.set(wears, [...(this.#spare.get(wears) ?? []), car.view]);
     this.#kit.ground.gate(`car ${id}`, null);
@@ -311,7 +337,8 @@ export class Cars {
   // ---- Saves
 
   get kept(): KeptCars {
-    return this.#traffic.kept;
+    const doors = this.all.map(({ id, view }) => [id, view.doors.filter((door) => view.isOpen(door) > 0.5)]);
+    return { ...this.#traffic.kept, doors: Object.fromEntries(doors) };
   }
 
   /** Everything as a save says. What it doesn't know isn't here. */
@@ -323,7 +350,8 @@ export class Cars {
     this.#traffic.kept = kept;
     for (const rolls of this.#traffic.all) {
       this.#wakes(rolls.id);
-      this.#shows(rolls);
+      const { view } = this.#shows(rolls);
+      for (const door of view.doors) view.open(door, kept.doors[rolls.id]?.includes(door) ? 1 : 0, true);
     }
   }
 

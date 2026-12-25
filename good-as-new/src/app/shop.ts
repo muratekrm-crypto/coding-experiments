@@ -109,7 +109,7 @@ export const shop: Kind = {
     const content = { ...demirkuyu, plan: slice };
     const seed = Number(asked.get('seed') ?? NaN);
     return Shop.build(kit, {
-      content: visit === null ? content : onlyThis(content, visit), visit: visit !== null,
+      content: visit === null ? content : onlyThis(content, visit), visit,
       seed: () => (Number.isFinite(seed) ? seed : testing ? 1 : Math.floor(Math.random() * 2 ** 31)),
     });
   },

@@ -7,8 +7,8 @@ The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound a
 | | |
 |---|---|
 | `shop.game` | The one game. Changed by `dispatch` alone. After a save has been opened it is another object, so nobody keeps it. |
-| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `pose`, `voice`. `arrive`, `leave`, `put`, `expect` (makes one long before it is seen). |
-| `shop.day` | Whoever comes and goes. `greets = false` and nobody is greeted any more by themselves; `give(car)` hands one back. |
+| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `arrive`, `leave`, `put`, `expect` (makes one long before it is seen). Whose turn it is in the yard decides `traffic.ts`. |
+| `shop.day` | Whoever comes and goes. With `greets = false` nobody is greeted any more just by standing in the bay; `give(car)` hands one back, as two slaps on its roof do (`farewell.ts`). |
 | `shop.room`, `shop.ground` | The building, its lamps and its doors; where one can walk. `ground.gate(name, …)` puts something in the way, or takes it out. |
 | `shop.things` | What a click does something with: `things.add({ name, box, use })`. |
 | `shop.air`, `shop.street`, `shop.foley` | What the room, the street and hands sound like. |
@@ -36,7 +36,7 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 | `keep`, `stand` | at every save; at every beginning and every opened save | – ; what `keep` gave, or `undefined` |
 | `wake`, `stop` | when sound is allowed; for good | – |
 
-- **People**: a part. Marks are in `content/places/shop.ts`, seats are the nodes `sit:*` (`shop.room.small.find('sit:sabri')`). Whoever stands about is a `ground.gate`, whoever can be spoken to is one of the `things`. Take `day.greets` away and call `day.give`.
+- **People**: a part. Marks are in `content/places/shop.ts`, seats are the nodes `sit:*` (`shop.room.small.find('sit:sabri')`), in a car `cars.get(id).seats.driver`. Whoever stands about is a `ground.gate`, whoever can be spoken to is one of the `things`. Take `day.greets` away and call `day.give`.
 - **What flies and drips**: a part with `step`; where it comes from says `cars.bay?.view.at('exhaust', out)`, how much of it `cars.bay?.signals`.
 - **Dirt on a car**: `cars.bay?.view`, in `view`. It has been brought up to date when you get there.
 - **Paper sounds**: `App.ui` tells `src/app/paper-sounds.ts`, which knows nothing of the shop.
@@ -46,4 +46,4 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 
 ## The side door
 
-`?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>` opens the shop with exactly that car in the bay; the cause `none` is a car that has nothing. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` and any `command` of the rules (`src/app/shop.ts`). The plays are in `tools/plays/shop/`.
+`?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>&up` opens the shop with exactly that car in the bay, with `up` its bonnet too; the cause `none` is a car that has nothing. Its saves lie in a drawer of their own. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` and any `command` of the rules (`src/app/shop.ts`). The plays are in `tools/plays/shop/`.
