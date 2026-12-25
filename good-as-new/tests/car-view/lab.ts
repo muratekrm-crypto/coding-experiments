@@ -1,4 +1,5 @@
 /** A car with its picture, without a graphics card: everything but the last step to the screen. */
+import '../../src/world/render/still.ts';
 import { readFileSync } from 'node:fs';
 import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import type { BufferAttribute, BufferGeometry, Object3D } from 'three';
@@ -107,12 +108,12 @@ export function frame({ view, scene }: Seen, run: CarRun, dt = 1 / 60): void {
     stepCar(run, STEP);
   }
   view.update(run.car, signals(run), dt);
-  scene.updateMatrixWorld();
+  scene.updateMatrixWorld(false);
 }
 
 /** Where everything on the car is, as numbers to compare. What isn't drawn isn't there. */
 export function picture({ view, scene }: Seen): Map<string, readonly number[]> {
-  scene.updateMatrixWorld();
+  scene.updateMatrixWorld(false);
   const all = new Map<string, readonly number[]>();
   const walk = (object: Object3D) => {
     if (!object.visible) return;
