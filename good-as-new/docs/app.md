@@ -45,6 +45,14 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 - **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part.
 - **Baked light**: `Room` makes the `Place` of the shop. That one call is what changes, and its `#shine` says what each lamp gives.
 
+## What is loaded when
+
+- **Now**, in `Shop.build`: what the title and the first minute can't do without. The strip on the title waits for it, and it is full: 25 MB.
+- **Soon**, a part that returns a promise: fetched as soon as the room stands, beside the title and while the chain is pulled. Nobody waits for it. People belong here, for none is seen before `shop.room.shutter.gap` is a hand's width; the tow truck comes this way too.
+- **Later**, a part when it first needs it: what only some days have. Nothing so far.
+
+Whatever comes soon or later is drawn once where nobody sees it, as `views.ts` does with a car. Otherwise the graphics card first meets it in the middle of a step, and one feels that.
+
 ## The side door
 
 `?visit=<cause>&seed=<n>&who=<owner>&at=<morning|noon|afternoon|evening>&up` opens the shop with exactly that car in the bay, with `up` its bonnet too; the cause `none` is a car that has nothing. Its saves lie in a drawer of their own. Under `?test=1` (docs/testing.md) `state()`, `text()` and `hit(name)` know every one of the things, and `send` takes `shutter`, `minute`, `weather`, `lamps`, `use`, `to`, `put`, `arrive`, `leave` and any `command` of the rules (`src/app/shop.ts`). The plays are in `tools/plays/shop/`.
