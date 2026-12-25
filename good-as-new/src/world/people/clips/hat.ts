@@ -32,11 +32,10 @@ export function* puts_on(a: Actor): Script {
   a.hand(side, 'side', { over: 8 });
 }
 
-/** And off with it, if it was only up there because of that. */
-export function* takes_off(a: Actor): Script {
+/** And off with it, if it was only up there because of that. `side`: whoever comes in, with this hand. */
+export function* takes_off(a: Actor, side = a.stage.things.lent('hat')): Script {
   const { things } = a.stage;
-  const side = things.lent('hat');
-  if (side === null) return;
+  if (side === null || things.where('hat') !== 'worn') return;
   a.hand(side, ON_THE_HEAD, { over: 8 });
   a.bend({ neck: [-3, 0, 0], head: [-5, 0, 0] }, { over: 7 });
   yield 8.5;

@@ -94,6 +94,17 @@ const TABLE = {
     ["It's still too hot. I'll wait a little.", 'He holds the glass by the rim. Nobody is in a hurry.', 'warm', 'says', { tea: true }],
     ["I'll take the glass back to the tea house myself.", 'He is on his way out.', 'warm', 'says', { tea: true }],
   ],
+  /** You have been away from the game, and he hasn't. */
+  'hayri.back': [
+    ["There you are. | It hasn't moved. I kept an eye on it. #joke #beats", 'He stands exactly where he stood.', 'warm', 'says', { theirs: true }],
+    ['Somebody asked the time while you were gone. | I told them. #undercut', 'He has his hands behind his back.', 'warm'],
+    ["I didn't touch anything. The cat did. #undercut", 'He steps back from the bench.'],
+  ],
+  /** It isn't a cup, it is the lid. */
+  'hayri.flask': [
+    ["It only has the one lid. | I've wiped it. #beats", 'He has turned the handle round to your side.', 'warm'],
+    ['I had mine at home. #undercut', 'You have given him the lid back, empty.', 'quiet'],
+  ],
   /** After `sabri.aloud.1`. */
   'hayri.overhears': [
     ["It's all right. He thinks he's whispering. | He's quite right, too. #joke #undercut", 'You have both heard it.', 'warm'],
@@ -150,6 +161,17 @@ const TABLE = {
     ['Cold in here.', 'He rubs his hands.', 'plain', 'says', COLD],
     ['Is it Wednesday?', 'He is standing in front of the calendar.'],
   ],
+  'fikret.back': [
+    ["There you are. Two more minutes and I'd have done it myself. #joke", 'He has his sleeves rolled up. He rolls them down again.', 'sly'],
+    ["Were you asleep? I'd have been asleep.", 'He has been standing there the whole time.'],
+    ['You missed nothing. A bus went past.', 'He has been standing there the whole time.'],
+  ],
+  /** Into the wing mirror, when he thinks that nobody is listening. */
+  'fikret.whispers': [
+    ["Don't look at me like that. | Nobody's selling you.", 'His mouth is close to the wing mirror.', 'quiet', 'says', { theirs: true }],
+    ['One more winter. Hm? One.', 'He has patted the roof, twice, quickly.', 'quiet', 'says', { theirs: true }],
+    ["Stand still. It doesn't hurt.", 'To the car. It is your spanner that he is looking at.', 'warm', 'says', { theirs: true }],
+  ],
   /** After `sabri.aloud.2`, with your hand still in his. */
   'fikret.overhears': [
     ["What's he saying about my feet, there's nothing wrong with my feet.", 'His feet have turned to the car. He moves them back.', 'sly'],
@@ -166,6 +188,49 @@ const TABLE = {
     ['', 'He stays in the cab of the tow truck with the window up. The wipers go. Then he gets out.', 'quiet', 'does', { towed: true, weather: 'rain' }],
     ['', 'He puts what is left of the patch on your bench, exactly in the middle.', 'quiet', 'does', { theirs: true }],
     ["No tea. I've got something to say first.", 'You have reached for the bell to the tea house.', 'quiet'],
+  ],
+
+  // ---- Nilgün, on the one day, and her father ---------------------------------------------------
+  /** She can't sit down, and she sees nothing but the road and the clock. */
+  'bride.waits': [
+    ['', 'She holds the dress off your floor with both hands. When one gets tired she takes an elbow.', 'plain', 'does'],
+    ['Is that oil? | Is. That. Oil?', 'She has stopped with one shoe in the air.'],
+    ['People shout at me through a hole in a pane. All day. | I can hear them.', 'You work. She watches the rain, or whatever there is instead.', 'quiet'],
+    ["What does it look like in there? | No. Don't show me.", 'The bonnet is up. She stands so that she sees the ribbon and nothing else.'],
+    ["It's {clock}. | I'm only reading it out.", 'She has looked at the clock over the door.'],
+    ['', 'The veil has got into her mouth. She has no hand free, and blows.', 'plain', 'does'],
+  ],
+  /** It has nothing to do with today. She comes back to it by herself. */
+  'bride.talks': [
+    ["At a quarter past nine there's a bus to Uzunova. Nobody ever gets in. | Nobody.", 'You work. She talks to the calendar on the wall.'],
+    ['It goes all the same. With all its lights on.', 'A little later. She means the bus.', 'quiet'],
+    ["I asked the driver once what's there. | He says he turns round.", 'Later still. She has forgotten to look at the clock.', 'quiet'],
+    ["I've sold two for tomorrow. | Both to me.", 'She has nothing left to do here, and hasn\'t gone yet.', 'warm'],
+  ],
+  'bride.leaves': [
+    ["At six we come past here, all of us, hooting. | Don't shut before six.", 'She is sitting at the wheel, with the dress up to her chin.', 'warm'],
+    ['At six we come past. | You\'ll hear it.', 'She is sitting at the wheel, with the dress up to her chin.'],
+    ["Four o'clock to the town hall is leaving now. | Is. Leaving. Now.", 'You have done nothing, or haven\'t said so. She has looked at the clock, and got in.'],
+  ],
+  'bride.back': [["There you are. | There. You. Are.", 'You have been away. She has read the clock over the bench in the meantime, several times.']],
+  /** It is white, and has been in your hand. */
+  'bride.glove': [
+    ["That's stamped. | Now it's valid.", 'She has taken your hand. On the white glove there is one now, black, with all its fingers.', 'warm'],
+    ['You wiped them. | You. Wiped them.', 'She has taken your hand, and looks at the glove. It is as white as before. The rag lies on the bench.', 'quiet'],
+  ],
+  /** On the evening. */
+  'bride.passes': [
+    ['TANGIR-TUNGUR-TANGIR!', 'She hangs out of the window as far as the dress lets her, and does it with both arms.', 'loud'],
+    ['YOU SAID SO! | YOU! SAID! SO!', 'She is pushing, and has seen you at the gate.', 'loud'],
+  ],
+  /** Nobody hears a whole sentence from him, and all of them are about the car. */
+  'father.says': [
+    ["I was going to drive her. I can't see the…", 'Out of the back seat, to the seat in front of him.', 'sad'],
+    ['The second one, you have to let it… and then…', 'His left foot does it on the floor mat.', 'quiet'],
+    ['It had thirty-one thousand on it, when she…', 'He has looked at the numbers in the dashboard.', 'sad'],
+    ['Not in third. Uphill never in…', 'To the side window.', 'quiet'],
+    ["The handle, you have to lift it a little, otherwise…", 'Somebody has tried to open the other door.', 'quiet'],
+    ["There's a blanket in the back, for her…", 'He strokes the place beside him on the seat.', 'quiet'],
   ],
 
   // ---- Sabri Usta ----------------------------------------------------------------------------
@@ -203,6 +268,16 @@ const TABLE = {
     ['I CAN SMELL IT FROM HERE #joke', 'Something you have taped is getting warm.', 'cross', 'chalk'],
     ['THIS IS A CHAIR #joke', 'You have put parts down on it.', 'cross', 'chalk'],
   ],
+  'sabri.back': [
+    ["There you are. | It hasn't mended itself. #joke #beats", 'He has looked up, over the top of the newspaper.', 'plain', 'says', { car: true }],
+    ["Your tea went cold. | I drank it. #joke #beats", 'He has looked up, over the top of the newspaper.', 'plain', 'says', { tea: true }],
+    ['Shut the door.', 'He has looked up, over the top of the newspaper. There is no door.'],
+  ],
+  /** Every size but the first. */
+  'sabri.spanners': [
+    ['Ten. | The one that walks off. #joke #beats', 'A small nut. He holds out the spanner before you have looked for it.', 'sly'],
+    ['Seventeen. | Both hands. Breathe out. #beats', 'A bolt as thick as a thumb. He holds out the spanner.'],
+  ],
   /** What he puts into your hand. */
   'sabri.hands': [
     ['It was a screwdriver once. | Handle on the bone. #beats', 'He gives you a long rod, and shows you behind his own ear.'],
@@ -210,11 +285,12 @@ const TABLE = {
     ['Fifty years in this pocket. | It sticks. Lift it. #beats', 'He gives you the key to the shutter.', 'warm'],
     ["Drink. It's for your hands.", 'After a stuck bolt he puts a hot glass of tea into them.', 'warm'],
     ["Hold that. | Till you know what's wrong. #beats", 'He gives you a bad part, still warm from the engine.'],
+    ["It hangs here. | I haven't given it to you. #beats", 'He has hung the key to the shutter on the nail beside the chain.', 'quiet'],
   ],
   /** Between the last car and the shutter. He says it at the right volume, and the day decides which. */
   'sabri.evening': [
     ['Good as new, you said. | Was it? #beats', "You said it today, and it wasn't. He looks at the car's empty place.", 'quiet', 'says', { car: false, untrue: 'known' }],
-    ['You told him. | I saw his face. #beats', 'You have said "It\'ll hold. Not forever." His chair is a little closer to the pit.', 'warm', 'says', { said: 'holds' }],
+    ['Not forever, you said. | And they paid. #beats', 'You have said "It\'ll hold. Not forever." His chair is a little closer to the pit.', 'warm', 'says', { said: 'holds' }],
     ['You took nothing. | Melek will ask me why. #beats', 'You have said "No charge."', 'sly', 'says', { said: 'free' }],
     ['I said that too, once. | It rained that night. #beats', 'You have said "Good as new" over a patch. The street is still dry.', 'quiet', 'says', { untrue: 'patch', weather: ['sun', 'grey'] }],
     ['Fikret asked who taught you. | I said nothing. Loudly. #joke #beats', 'Fikret has paid more than he meant to.', 'sly', 'says', { dear: 'fikret' }],
@@ -272,6 +348,12 @@ const TABLE = {
     ['', 'He lays the bit of tape on the shelf, beside other bits of tape. They all have dates.', 'quiet', 'does', { amends: true }],
     ['Come on. I\'m locking up.', 'You are still standing at the gate.'],
     ['', 'He gets the other chair, and puts it next to his.', 'warm', 'does'],
+  ],
+
+  // ---- Şeref, who has nine more glasses to bring round ------------------------------------------
+  'seref.first': [
+    ["You're the new one. | Two sugars, till I know you. #beats", 'He has stood a glass at your place. You have never seen him before.', 'sly'],
+    ["You're new. The glass isn't. | I count them. #joke #beats", 'He has stood a glass at your place. You have never seen him before.', 'sly'],
   ],
 } as const satisfies Record<string, readonly Row[]>;
 

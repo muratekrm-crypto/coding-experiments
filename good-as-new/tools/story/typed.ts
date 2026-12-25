@@ -1,6 +1,7 @@
 /** Lines that are about people and doors and not about cars, so the shop in words has no rule for them. */
 import type { Thing } from '../../src/content/story/index.ts';
 import type { PersonId } from '../../src/sim/index.ts';
+import { commandOf } from '../../src/story/orders.ts';
 import type { Stage } from './stage.ts';
 import { cap } from './tell.ts';
 
@@ -11,6 +12,8 @@ const meant = (line: string): PersonId | null => WHO.find(([word]) => word.test(
 const JUST_UP = 20;
 /** Minutes on the wall for every time you do nothing. */
 const WAITS = 5;
+/** From then on nobody is expected any more, minutes of the day, and from five on nobody comes while somebody's car stays in the bay. */
+const [FIVE, SIX] = [17 * 60, 18 * 60] as const;
 
 /** Whoever is out there and does something that one can do out there. Null: for that one has to be in here. */
 export function outside(line: string, stage: Stage): string | null {
@@ -66,6 +69,12 @@ export function typed(line: string, stage: Stage): string | null {
       if (asks !== null) return held ? `There is a hand in yours. ${asks}` : asks;
       // The chain takes both hands.
       if (held) shop.do('let go');
+      // Somebody would still have come. In the shop itself the shutter is down now, and the day goes by outside.
+      // But whoever gets married at five sees a hand on the chain and is off before six.
+      const { days: { quiet }, clock: { minute } } = game.state;
+      const { stays, waiting } = director.facts;
+      const enough = quiet || (stays && waiting.length === 0 && minute >= FIVE) || minute >= SIX;
+      if (!enough && commandOf({ what: 'send off', who: null }, game.state) === null) shop.bench.send({ type: 'clock.wait', minutes: SIX - minute });
     }
     stage.you({ type: 'you.pulls' });
     stage.pass(4);
@@ -83,6 +92,8 @@ export function typed(line: string, stage: Stage): string | null {
     stage.you({ type: 'you.waits' });
     const before = stage.log.length;
     shop.bench.send({ type: 'clock.wait', minutes: WAITS });
+    // Whoever had till four looks at the clock whether you do anything or not.
+    if (shop.bench.hasCar) shop.bench.street();
     for (let waited = 0; waited < 16 && (stage.log.length === before || waited < 4); waited += 1) stage.pass(1);
     return '';
   }

@@ -110,7 +110,7 @@ export class Senses {
 
     return {
       ...trials(this.bench, ears, (mood) => (mood.runs ? null : say('needs engine', "The engine can't be got to run, so this shows nothing.", 'Without a running engine there is nothing to learn here.'))),
-      stand: ({ mood, heard, smells, stains, smoke, steam, dash }) => {
+      stand: ({ mood, heard, smells, stains, smoke, steam, dash, trails = [] }) => {
         const sights = [
           ...steam.map(({ name, much }) => `${much > 0.6 ? 'a jet of ' : ''}steam from ${theName(name)}`), ...this.smoke(smoke),
         ];
@@ -119,8 +119,8 @@ export class Senses {
         return together(
           ears.listen(mood, heard.slice(0, 2)),
           sights.length > 0 ? say('sights', `You see ${list(sights)}.`, `There is ${list(sights)}.`, `What catches your eye: ${list(sights)}.`)
-            : air + spots === '' ? say('no sights', 'There is nothing to see or smell that would catch you.', 'Nothing drips, nothing smokes, nothing smells.', 'Your eyes and your nose find nothing.') : '',
-          spots, air, dash === null ? '' : this.dials(dash, mood.runs),
+            : air + spots === '' && trails.length === 0 ? say('no sights', 'There is nothing to see or smell that would catch you.', 'Nothing drips, nothing smokes, nothing smells.', 'Your eyes and your nose find nothing.') : '',
+          ...trails.map((one) => this.bench.thing(one)), spots, air, dash === null ? '' : this.dials(dash, mood.runs),
         );
       },
       listen: ({ mood, heard }) => ears.listen(mood, heard),

@@ -2,7 +2,8 @@
  * A car on its way from a wedding: the ribbon, the bows, the cards over its plates, and the five tins behind it.
  *
  *     const wedding = new Wedding(view.root, await models.load('keklik_wedding'), await models.load('keklik_body'));
- *     stage.join(wedding.model);
+ *     stage.join(wedding.model);               // for light and shadow, and then back to the car it is tied to
+ *     view.root.add(wedding.model);
  *     wedding.onClank = (tin, hard, at) => …;
  *     wedding.update(dt);                      // every frame, after the car
  *

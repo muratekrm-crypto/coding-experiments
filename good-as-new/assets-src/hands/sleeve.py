@@ -68,6 +68,7 @@ def sleeve(arm: Arm, fine=1.0, tris=1900, patch=False, seed=1) -> Shape:
     s.add(egg(e - arm.inside * 1.3, (4.3, 4.3, 4.3)), r=0.02)                        # the tip of the elbow pushes
     s.add(ring(r0, 4.55, 4.0, 0.40, 0.66, 0.4 + turn), ring(r0 + 1.45, 4.85, 4.3, 0.30, 0.74, 1.7 + turn),
           ring(r0 + 2.9, 5.1, 4.55, 0.45, 0.80, 3.1 + turn), r=0.0015)
+    s.add(limb(at(r0 + 1.6), at(r0 + 3), 4.55, 4.75), r=0.002)                         # no skin shows between two turns of it
     s.cut(limb(at(r0 - 6), at(r0 + 1.6), 4.0, 4.05), r=0.004)
     s.cut(egg(arm.shoulder + to * 13, (15, 15, 13.5)), r=0.006)
 
@@ -116,12 +117,13 @@ def wear_in(shape: Shape, arm: Arm, spots, seed=4) -> Shape:
 
 
 def weigh(shape: Shape, arm: Arm) -> Shape:
-    """The sleeve hangs on the forearm next to the elbow, which doesn't roll when the hand does, goes round
-    the joint in a band of nine centimetres, and is held by two bones above it."""
+    """The sleeve lies on the forearm and turns with the skin under it, more and more towards the cuff: an arm is
+    wider than it is thick, and one that turned alone would come through the cloth. It goes round the joint in
+    a band of nine centimetres, and is held by two bones above it."""
     p = shape.v / CM - np.array(arm.elbow)
     up = _ease(p @ unit(arm.way + arm.to) / 9.0 + 0.5)
     high = up * np.clip((p @ arm.to - 5) / (arm.upper - 5), 0, 1)
-    shape.bones, shape.weights = ['fore1', 'upper', 'top'], np.stack([1 - up, up - high, high], 1)
+    shape.bones, shape.weights = ['forearm', 'upper', 'top'], np.stack([1 - up, up - high, high], 1)
     return shape
 
 

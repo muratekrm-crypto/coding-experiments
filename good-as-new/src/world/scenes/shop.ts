@@ -9,6 +9,7 @@
  *     loop: scene.frame(dt); scene.step(dt); scene.view(dt);
  */
 import { Vector3 } from 'three';
+import type { Ray } from 'three';
 import { Surroundings, placeOf } from '../../audio/room.ts';
 import { Street } from '../../audio/street.ts';
 import type { AudioGraph } from '../../audio/graph.ts';
@@ -25,6 +26,8 @@ import { Models } from '../render/model.ts';
 import type { Stage } from '../render/stage.ts';
 import { Chain, UP } from '../shop/chain.ts';
 import { Ground } from '../shop/ground.ts';
+import type { Subtitles } from '../../ui/papers/subtitles.ts';
+import type { Papers } from './shop/visit/papers.ts';
 import type { Gate } from '../shop/ground.ts';
 import { isDark, lightAt } from '../shop/hours.ts';
 import type { Weather } from '../shop/hours.ts';
@@ -34,6 +37,7 @@ import type { LampName } from '../shop/room.ts';
 import { swingsOf } from '../shop/swings.ts';
 import type { Swing } from '../shop/swings.ts';
 import { Things, boxOf } from '../shop/things.ts';
+import type { Thing } from '../shop/things.ts';
 import { Cars, NOBODY } from './shop/cars.ts';
 import type { KeptCars } from './shop/cars.ts';
 import { inBay } from './shop/traffic.ts';
@@ -41,7 +45,7 @@ import { coming, Day } from './shop/day.ts';
 import type { KeptDay } from './shop/day.ts';
 import { Hands } from './shop/hands.ts';
 import type { KeptHands } from './shop/hands.ts';
-import { HourShown } from './shop/hour.ts';
+import { HourShown, forecast } from './shop/hour.ts';
 import { PARTS } from './shop/parts.ts';
 import type { Part } from './shop/parts.ts';
 
@@ -96,6 +100,10 @@ export class Shop implements Scene {
   readonly stage: Stage;
   readonly sound: AudioGraph;
   readonly foley: Foley;
+  /** What somebody says, on paper. */
+  readonly subtitles: Subtitles;
+  /** What is laid before you when there is something to say. */
+  readonly papers: Papers;
   readonly models: Models;
   readonly room: Room;
   readonly ground: Ground;
@@ -127,12 +135,18 @@ export class Shop implements Scene {
   weather: Weather = { look: 'sun', much: 0 };
   light: Daylight;
   sounds: How = { when: 'near', larger: false };
+  /** Asked before anything is used that lies under a click, by its name or null: a hand may be pointing. True if that was all. */
+  meant: (name: string | null, ray: Ray) => boolean = () => false;
+  /** Two slaps on the roof, once somebody is there who can say something about it. */
+  slaps: (() => void) | null = null;
   done: () => void = () => {};
   note: (text: string) => void = () => {};
 
   readonly #play: Play;
   readonly #swings: readonly Swing[];
   readonly #parts = new Map<string, Part>();
+  /** Whatever comes when it is there. Nobody waits for it, but a script that wants to see it. */
+  readonly soon: Promise<void>[] = [];
   /** What a save knew of parts that are still on their way. */
   #kept: Readonly<Record<string, unknown>> = {};
   /** Whoever has come by the side door. */
@@ -165,8 +179,8 @@ export class Shop implements Scene {
   }
 
   private constructor(kit: SceneKit, models: Models, room: Room, play: Play) {
-    const { stage, input, controls, sound, foley } = kit;
-    [this.stage, this.sound, this.foley, this.models, this.room] = [stage, sound, foley, models, room];
+    const { stage, input, controls, sound, foley, subtitles, papers } = kit;
+    [this.stage, this.sound, this.foley, this.models, this.room, this.subtitles, this.papers] = [stage, sound, foley, models, room, subtitles, papers];
     this.#play = play;
     this.light = stage.light;
     this.game = createGame(play.content, 1);
@@ -177,7 +191,7 @@ export class Shop implements Scene {
       input, settings: controls, camera: stage.camera,
       world: { floor: this.ground.plans[0], docks: [], start: BEGINS },
       aim: () => null,
-      onAct: (ray) => this.things.under(ray)?.use(ray),
+      onAct: (ray) => this.#uses(this.things.under(ray), ray),
     });
     this.chain = new Chain(room, foley);
     this.#swings = swingsOf([room.building, room.things, room.small]);
@@ -245,7 +259,7 @@ export class Shop implements Scene {
     void cars.loadTruck();
     for (const [name, make] of Object.entries(PARTS)) {
       const part = make(this);
-      if (part instanceof Promise) void part.then((one) => this.#join(name, one));
+      if (part instanceof Promise) this.soon.push(part.then((one) => this.#join(name, one)));
       else this.#join(name, part);
     }
   }
@@ -296,7 +310,16 @@ export class Shop implements Scene {
   use(name: string): void {
     const thing = this.things.get(name);
     if (thing === undefined) throw new Error(`There is no "${name}" to use, only ${this.things.names.join(', ')}`);
-    thing.use(this.player.pointer.ray());
+    this.#uses(thing, this.player.pointer.ray());
+  }
+
+  #uses(thing: Thing | null, ray: Ray): void {
+    if (!this.meant(thing?.name ?? null, ray)) thing?.use(ray);
+  }
+
+  /** Opened by the side door: one car, and nobody who tells a story about it. */
+  get alone(): boolean {
+    return this.#play.visit !== null;
   }
 
   get lamps(): readonly LampName[] {
@@ -324,9 +347,8 @@ export class Shop implements Scene {
 
   #become(game: Game): void {
     this.game = game;
-    const { look, rain } = skyOf(game.content.plan!, game.state.clock.day);
-    this.weather = { look, much: look === 'sun' ? 0 : Math.max(0.5, rain) };
     this.hour.set(game.state.clock);
+    this.weather = forecast(game.content.plan!, this.hour.day);
   }
 
   greet(): void {
@@ -432,7 +454,9 @@ export class Shop implements Scene {
       if ('by' in event && event.by === 'you') this.done();
       if (event.type !== 'clock.moved') this.note(event.type);
     }
+    const { day: before } = this.hour;
     this.hour.step(dt, game.state.clock);
+    if (this.hour.day !== before) this.weather = forecast(game.content.plan!, this.hour.day);
     this.#lives(dt, events);
     this.#steps();
   }

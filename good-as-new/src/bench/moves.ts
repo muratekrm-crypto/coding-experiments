@@ -10,7 +10,8 @@
  * everybody: `at` and `yaw`, `sit` (a seat by its name), `do` (a clip, or `{clip, at, with, …}`),
  * `goes` (points), `feel`, `look`, `say` and `mood`, `noise` (what an owner hears), `ears`, `waits`,
  * `notice`, `smooth`. And for the page: `black`, `you` (where you stand in their way), `door`, `window`, `bonnet`, `pass` (seconds that go
- * by unseen), `save` and `load`.
+ * by unseen), `save` and `load`. For the bride: `dressed` (veil, notes, spent, black: see `looks.ts`) and `hem`, 0 to 1.
+ * `wedding=1` in the query ties ribbon, card and tins to the car.
  *
  * By hand: drag to look, WASD to walk, 1 to 9 for the cameras, B for black, M lets everybody wait.
  *
@@ -22,6 +23,8 @@ import { AudioGraph } from '../audio/graph.ts';
 import { Speaker, stranger as throat } from '../audio/voice.ts';
 import type { Mood, Traits } from '../audio/voice.ts';
 import { cars } from '../content/cars/index.ts';
+import { dressed } from '../content/people/looks.ts';
+import type { Dressed } from '../content/people/looks.ts';
 import { MARKS } from '../content/places/shop.ts';
 import { voices } from '../content/voices.ts';
 import { createGame, runFor, signals } from '../sim/index.ts';
@@ -30,6 +33,7 @@ import { installTestApi, provide, testing, whenReady } from '../test/api.ts';
 import type { FreeCam } from '../test/api.ts';
 import { counters, screenHit } from '../test/three.ts';
 import { CarView, loadCar } from '../world/car/view.ts';
+import { Wedding } from '../world/car/wedding.ts';
 import { all, block, tube, turned, wobble } from '../world/corner/shape.ts';
 import { furred } from '../world/looks/motion/fibres.ts';
 import { Person } from '../world/people/act.ts';
@@ -46,6 +50,7 @@ import type { Seat } from '../world/people/puppet-moves.ts';
 import { Ways, carSolid, doorSolid, solidsOf } from '../world/people/walk.ts';
 import { DAYLIGHT } from '../world/render/daylight.ts';
 import { Models } from '../world/render/model.ts';
+import type { Mould } from '../world/render/model.ts';
 import { Place } from '../world/render/place.ts';
 import { QUALITIES } from '../world/render/quality.ts';
 import type { QualityName } from '../world/render/quality.ts';
@@ -116,6 +121,8 @@ interface Wish {
   pass?: number;
   save?: true;
   load?: true;
+  dressed?: Dressed;
+  hem?: number;
 }
 
 function known<T extends string>(names: readonly T[], kind: string, wanted: string): T {
@@ -198,6 +205,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
   }
 
   let car: CarView | null = null;
+  let wedding: Wedding | null = null;
   let places: Placed | null = null;
   let glass: Object3D | undefined;
   const game = createGame(cars, 3);
@@ -208,6 +216,12 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     const state = game.state.cars.car as Parameters<CarView['sync']>[0];
     car.sync(state);
     car.update(state, signals(runFor(state, cars)), 0);
+    if (query.has('wedding')) {
+      const [mould, body] = await Promise.all(['keklik_wedding', 'keklik_body'].map((name) => models.load(name))) as [Mould, Mould];
+      wedding = new Wedding(car.root, mould, body);
+      stage.join(wedding.model);
+      car.root.add(wedding.model);
+    }
     const inside = furniture(stage);
     stage.join(inside);
     stage.scene.updateMatrixWorld();
@@ -248,6 +262,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     tell: (what: string, much: number) => {
       heard.push(`${what} ${much}`);
       if (what === 'door') opens(much);
+      if (what === 'door rear') car?.open('rl', much);
       if (what === 'window') lower(much);
       if (what === 'key') engine.turned = much === 0 ? -1 : 0;
     },
@@ -331,6 +346,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
     // Whoever holds on to a door trusts that it moves when he does.
     const state = game.state.cars.car as Parameters<CarView['sync']>[0];
     car.update(state, signals(runFor(state, cars)), dt);
+    wedding?.update(dt);
   };
   const cam = (where: string | FreeCam) => {
     const { p, t, fov } = typeof where === 'string' ? CAMERAS[known(CAMERA_NAMES, 'camera', where)] as FreeCam : where;
@@ -346,7 +362,7 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
   };
 
   const one = (name: string, person: Person, wish: Wish) => {
-    const { at, yaw, sit, do: what, goes, feel, look, say, mood, noise, ears, waits, notice, smooth } = wish;
+    const { at, yaw, sit, do: what, goes, feel, look, say, mood, noise, ears, waits, notice, smooth, dressed: dress, hem } = wish;
     if (at !== undefined || yaw !== undefined) {
       const place = typeof at === 'string' ? around.where(at) : at === undefined ? person.puppet.moves.root.clone() : new Vector3(...at);
       if (place === null) throw new Error(`There is no place "${String(at)}" here`);
@@ -358,6 +374,8 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
       person.placeSeated(seat);
     }
     if (smooth !== undefined) person.puppet.smooth = smooth;
+    if (dress !== undefined) person.puppet.change(dressed(dress));
+    if (hem !== undefined) person.puppet.hem = hem;
     if (feel !== undefined) person.feel(feel);
     if (look !== undefined) person.look(look);
     if (ears !== undefined) Object.assign(person.ears, ears);

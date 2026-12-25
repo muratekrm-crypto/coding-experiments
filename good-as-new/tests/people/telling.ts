@@ -9,7 +9,7 @@ import { stream } from '../../src/sim/rng.ts';
 import { bring } from '../../tools/sim/lab.ts';
 import { table } from '../../tools/sim/print.ts';
 
-export const CUSTOMERS: readonly PersonId[] = Object.entries(demirkuyu.people).filter(([, { from }]) => from === 'town').map(([id]) => id);
+export const CUSTOMERS: readonly PersonId[] = Object.entries(demirkuyu.people).filter(([, { from, marries }]) => from === 'town' && marries === undefined).map(([id]) => id);
 export const TEN: readonly PersonId[] = CUSTOMERS.filter((id) => id !== 'nevzat' && id !== 'zeki');
 
 export interface Witnessed {

@@ -32,6 +32,7 @@ export interface Look {
   readonly arms: number;
   readonly idle?: string;
   readonly breath: { readonly every: number; readonly deep: number };
+  readonly nap?: number;
   readonly gait: Readonly<Record<string, number>>;
   readonly temper: Own;
   readonly feelings: Readonly<Record<string, Own>>;
@@ -39,7 +40,7 @@ export interface Look {
 }
 
 /** What is only there when somebody asks for it: in hands, in the rain, in autumn. */
-const EXTRAS = ['cap.held', 'hat.held', 'hat.worn', 'notebook', 'notebook.held', 'pencil.held', 'chalk', 'chalk.held', 'tea', 'jacket'] as const;
+const EXTRAS = ['cap.held', 'hat.held', 'hat.worn', 'notebook', 'notebook.held', 'pencil.held', 'chalk', 'chalk.held', 'tea', 'jacket', 'hanky', 'hanky.held', 'bouquet', 'veil.held'] as const;
 export type Extra = (typeof EXTRAS)[number];
 
 /** What a jacket leaves no room for. */
@@ -51,6 +52,27 @@ export function wearing(...extras: readonly Extra[]): (node: string) => boolean 
   const on: ReadonlySet<string> = new Set(extras);
   const away = new Set(extras.map((name) => UNDER[name]));
   return (node) => (!all.has(node) || on.has(node)) && !away.has(node);
+}
+
+/** What changes on the bride in the course of a day. `notes`: what the aunts have pinned to her, up to six. `spent`: how many of them she has taken off, the last one first. */
+export interface Dressed {
+  readonly veil?: boolean;
+  readonly notes?: number;
+  readonly spent?: number;
+  /** The gloves that have your hand on them. */
+  readonly black?: readonly ('r' | 'l')[];
+}
+
+/** For her pack: `wears: dressed({ veil: false, black: ['r'] })`, and `puppet.change(…)` with the same. */
+export function dressed({ veil = true, notes = 5, spent = 0, black = [] }: Dressed = {}): (node: string) => boolean {
+  const usual = wearing();
+  return (node) => {
+    const [, what, count] = /^(note|holes)_(\d)$/.exec(node) ?? [];
+    if (count !== undefined) return Number(count) <= notes && Number(count) > notes - spent === (what === 'holes');
+    const [, side, print] = /^glove\.([rl])(\.black)?$/.exec(node) ?? [];
+    if (side !== undefined) return black.includes(side as 'r' | 'l') === (print !== undefined);
+    return node === 'veil' ? veil : usual(node);
+  };
 }
 
 export const LOOKS = {
@@ -114,6 +136,44 @@ export const LOOKS = {
       hurt: { mouth: 'pressed', brows: [0.6, -0.4], knit: [-0.95, -0.9], lids: [0.74, 0.7], under: [0.3, 0.3], cheeks: [-0.1, -0.2], avoids: [-24, -7, 0.6], head: [-6, -9, 3], shoulders: -1 },
     },
     wears: wearing(),
+  },
+  /**
+   * Eight hours a day she looks at people through a hole in a pane: she leans in, the brows go up, and she waits until
+   * they have said it. The mouth is ahead of everything else. When it's quiet round her, one sees that she's tired.
+   */
+  bride: {
+    // Whoever sewed it brushed it. With hair as long as on a coat it is a jumper, and the stitches are gone.
+    pack: 'bride', nap: 0.42, seed: 26, arms: 10, idle: 'before_me', breath: { every: 38, deep: 1.7 },
+    gait: { step: 0.56, poses: 6, sway: 3.2, bob: 2.1, twist: 6, swing: 14, lean: 5, stoop: 1, turnout: 4, lift: 4.4, roll: 0.9, wide: 1.0, stand: 1.1, loose: 0, sit: 8 },
+    temper: { brows: [0.15, 0.35], knit: [-0.1, -0.05], lids: [1.06, 1.12], cheeks: [0.15, 0.2], head: [0, 0, 2.5], shoulders: 0.4 },
+    feelings: {
+      listening: { mouth: 'half', brows: [0.7, 0.95], knit: [0, -0.1], lids: [1.3, 1.36], cheeks: [0.1, 0.3], head: [-3, 0, 8], near: 12, restless: 0.5 },
+      trusting: { mouth: 'smile', brows: [0.45, 0.6], knit: [-0.5, -0.5], lids: [0.96, 0.98], under: [0.55, 0.6], cheeks: [0.85, 0.95], head: [-2, 0, 6], near: 6, late: 2 },
+      amused: { mouth: 'wide', jaw: 3, brows: [0.5, 0.7], knit: [-0.3, -0.3], lids: [0.62, 0.6], under: [0.9, 0.95], cheeks: [1.1, 1.15], head: [8, 0, -5], shoulders: 1.5, late: 1 },
+      doubting: { mouth: 'pressed', brows: [-0.6, 1], knit: [0.35, 0], lids: [0.86, 1.2], under: [0.35, 0], cheeks: [0.35, 0], head: [-4, 9, -8] },
+      hurt: { mouth: 'pressed', brows: [0.4, 0.3], knit: [-1, -1], lids: [0.86, 0.82], under: [0.5, 0.5], cheeks: [-0.1, -0.1], avoids: [14, -20, 0.6], head: [-6, 0, 4], shoulders: -1.5, blinks: 2.2 },
+      furious: { mouth: 'teeth', brows: [-1, -0.95], knit: [0.9, 0.9], lids: [1.2, 1.24], under: [0.5, 0.5], cheeks: [0.4, 0.4], jaw: 2, head: [-3, 0, 2], shoulders: 2, near: 13, restless: 0.1, blinks: 0.3 },
+      seeing: { mouth: 'closed', brows: [0.2, 0.05], knit: [-0.4, -0.2], lids: [1.16, 1.14], under: [0.2, 0.25], head: [-1, 0, -3], near: 4, restless: 0, blinks: 0.15 },
+    },
+    wears: dressed(),
+  },
+  /**
+   * He has practised a stern face at the mirror, and it lasts as long as he thinks of it. The brows were never in on it:
+   * they stand like a roof over everything he feels, and underneath it runs.
+   */
+  bride_father: {
+    pack: 'bride_father', nap: 0.7, seed: 61, arms: 12, idle: 'belly', breath: { every: 48, deep: 1.9 },
+    gait: { step: 0.44, poses: 9, sway: 3.8, bob: 1.1, twist: 3, swing: 7, lean: 1, stoop: 4, turnout: 17, lift: 2.2, roll: 0.6, wide: 1.2, stand: 1.2, loose: -1, sit: 24 },
+    temper: { brows: [0.1, 0.2], knit: [-0.55, -0.6], lids: [0.9, 0.86], under: [0.25, 0.3], head: [2, 0, 1.5], shoulders: 0.6 },
+    feelings: {
+      listening: { mouth: 'pressed', brows: [0.4, 0.55], knit: [-0.6, -0.65], lids: [1.1, 1.06], under: [0.3, 0.3], head: [1, 0, 6], near: 6, restless: 0.3 },
+      trusting: { mouth: 'half', brows: [0.5, 0.55], knit: [-0.85, -0.85], lids: [0.8, 0.76], under: [0.6, 0.65], cheeks: [0.6, 0.7], head: [-3, 0, 5], shoulders: -1.5, late: 7, blinks: 1.8 },
+      amused: { mouth: 'half', brows: [0.6, 0.6], knit: [-0.8, -0.8], lids: [0.66, 0.62], under: [0.85, 0.9], cheeks: [0.9, 1], head: [2, 0, -4], late: 5 },
+      hurt: { mouth: 'pressed', brows: [0.35, 0.3], knit: [-1.1, -1.1], lids: [0.52, 0.46], under: [0.75, 0.8], cheeks: [0.25, 0.3], avoids: [-10, -16, 0.5], head: [-7, 0, 4], shoulders: 1, blinks: 2.6, tremble: 1 },
+      furious: { mouth: 'pressed', brows: [-0.5, -0.45], knit: [-0.1, -0.1], lids: [1.1, 1.14], under: [0.4, 0.4], head: [5, 0, 0], shoulders: 2, near: 2, blinks: 0.5 },
+      seeing: { mouth: 'closed', brows: [0.2, 0.25], knit: [-0.7, -0.7], lids: [0.96, 0.9], under: [0.4, 0.45], head: [-2, 0, 2], restless: 0 },
+    },
+    wears: wearing('hanky'),
   },
 } as const satisfies Readonly<Record<string, Look>>;
 export type LookName = keyof typeof LOOKS;

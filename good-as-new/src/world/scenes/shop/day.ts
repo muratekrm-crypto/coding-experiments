@@ -17,8 +17,8 @@ const COMES = 2.5;
 const LEAVES = 2.2;
 /** The shutter has to be so far up before a day begins. */
 const OPEN = 0.6;
-/** Nobody shuts before six by mistake. */
-const EVENING = 18 * 60;
+/** Nobody shuts before six by mistake, or before five if somebody's car stays the night. */
+const [EVENING, LATE] = [18 * 60, 17 * 60] as const;
 
 interface Soon {
   readonly car: CarId;
@@ -50,6 +50,8 @@ export function coming(game: Game): CarId[] {
 export class Day {
   /** Whoever stands in the bay is spoken to at once. */
   greets = true;
+  /** The weeks between two days go by in one night. Whoever has a calendar for them takes that away. */
+  passes = true;
   readonly #kit: DayKit;
   #coming: Soon[] = [];
   #leaving: Soon[] = [];
@@ -125,7 +127,7 @@ export class Day {
     const { cars, open } = this.#kit;
     const game = this.#kit.game();
     const { days } = game.state;
-    if (days.stage === 'gap') game.dispatch({ type: 'day.pass' });
+    if (this.passes && days.stage === 'gap') game.dispatch({ type: 'day.pass' });
     if (days.stage === 'shut' && open() > OPEN) game.dispatch({ type: 'day.begin' });
     for (const one of this.#leaving) one.left -= dt;
     for (const { car, left } of this.#leaving) if (left <= 0) cars.leave(car);
@@ -141,11 +143,16 @@ export class Day {
     if (open() === 0) this.#ends(game);
   }
 
+  /** Whoever is still in here has left you the key, and nobody else is waited for. */
+  #onlyStays({ state: { days, jobs } }: Game): boolean {
+    return days.callers.every(({ stage, stays, job }) => stage === 'gone' || (stage === 'in' && (stays === true || jobs.find(({ id }) => id === job)?.stage === 'done')));
+  }
+
   /** The shutter is down. If nobody else is coming, or it is six, that was the day. */
   #ends(game: Game): void {
     const { days, clock, jobs } = game.state;
     const { cars } = this.#kit;
-    if (days.stage !== 'open' || !(days.quiet || clock.minute >= EVENING)) return;
+    if (days.stage !== 'open' || !(days.quiet || clock.minute >= (this.#onlyStays(game) ? LATE : EVENING))) return;
     if (jobs.some(({ stage }) => stage === 'haggle') || cars.all.some(({ spot }) => spot === 'way')) return;
     game.dispatch({ type: 'day.end' });
     this.#coming = [];

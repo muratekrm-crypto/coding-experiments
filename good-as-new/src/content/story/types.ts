@@ -3,7 +3,7 @@
  * where, and which thing in the world lets it go on. How to write one is in docs/story.md; what plays
  * them is `src/story/`.
  */
-import type { GameEvent, MaterialId, PersonId } from '../../sim/index.ts';
+import type { GameEvent, MaterialId, PersonId, ThingId } from '../../sim/index.ts';
 import type { LineId, Sentence } from '../../sim/people/lines.ts';
 import type { SceneId, Weather } from '../words/index.ts';
 import type { ActId } from './acts.ts';
@@ -26,9 +26,13 @@ export type YouEvent =
   /** Closer than one stands to people. */
   | { type: 'you.crowds'; who: PersonId }
   | { type: 'you.takes'; what: Thing }
+  /** Somebody holds something out to you, or a hand, and you don't take it. */
+  | { type: 'you.refuses'; what?: Thing }
   | { type: 'you.drinks' }
   | { type: 'you.looks'; at: PersonId | SpotId | Thing }
   | { type: 'you.asks'; who: PersonId }
+  /** You have something to say to them. `across`: and there is a car between you, or half the shop. */
+  | { type: 'you.tells'; who: PersonId; across: boolean }
   | { type: 'you.nods' }
   /** Two knocks on metal, as Sabri Usta does it. */
   | { type: 'you.raps' }
@@ -59,7 +63,8 @@ export type EventName = StoryEvent['type'];
 export type Thing =
   | 'glass' | 'thermos' | 'hat' | 'notebook' | 'pencil' | 'seeds' | 'shell' | 'wallet' | 'money' | 'key' | 'chalk'
   | 'rag' | 'rod' | 'broom' | 'newspaper' | 'glasses' | 'apple' | 'lamp' | 'spanner' | 'patch' | 'part' | 'shutter key'
-  | 'bucket' | 'tray' | 'handkerchief' | 'chair' | 'card' | 'bread' | 'ball' | 'jacket' | 'comb' | 'umbrella';
+  | 'bucket' | 'tray' | 'handkerchief' | 'chair' | 'card' | 'bread' | 'ball' | 'jacket' | 'comb' | 'umbrella'
+  | 'bouquet' | 'glove' | 'veil';
 
 /** A value, one of several, or anything between two. For a list: that it is in there. */
 export type Wanted<T> = [T] extends [readonly (infer One)[]] ? One | readonly One[]
@@ -101,6 +106,14 @@ export interface Facts {
   near: boolean;
   /** Their car stays here tonight, and they have gone home without it. */
   stays: boolean;
+  /** Somebody stands in here, or has stood in here, who gets married today. */
+  feast: boolean;
+  /** What hangs behind their car that isn't the car's. */
+  behind: readonly ThingId[];
+  /** `due`: they are still going to come past. After that, how they did. */
+  convoy: 'due' | 'runs' | 'steams' | 'stands' | '';
+  /** The bouquet: thrown at your door as they went by, or in front of it in the morning. */
+  flowers: 'now' | 'morning' | '';
   /** They want nothing more from you than their car, and stand there until it can go. */
   only: boolean;
   /** Whose car won't go by itself: it came that way and nobody has got it to run, or the last turn of the key brought nothing. */
@@ -196,7 +209,7 @@ export interface Doing {
 }
 
 /** Something the rules have to be told. The host makes a command of it. */
-export type Order = 'open' | 'greet' | 'let go' | 'rest' | 'close' | 'pass' | 'over';
+export type Order = 'open' | 'greet' | 'let go' | 'send off' | 'rest' | 'convoy' | 'close' | 'pass' | 'over';
 
 export interface Meanwhile {
   readonly when: Cond;

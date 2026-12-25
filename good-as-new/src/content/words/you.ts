@@ -12,6 +12,9 @@ export const ASK: Readonly<Record<Ask, string>> = {
   why: 'What do you need it for?',
 };
 
+/** Holding up what lay in their car, or pointing at all that hangs on it. */
+export const WHOSE = { one: 'Is this yours?', many: 'Are these yours?' } as const;
+
 /** After pointing at a part, or at nothing. */
 export const CLAIM: Readonly<Record<Action, string>> = {
   replace: 'It needs a new one.',
@@ -21,6 +24,13 @@ export const CLAIM: Readonly<Record<Action, string>> = {
   nothing: "There's nothing wrong with it.",
   later: "I don't know yet. Leave it with me.",
 };
+
+/** While somebody has your hand: your number again, or theirs. */
+export const SHAKE = {
+  hold: (yours: number): string => `${yours}.`,
+  take: (theirs: number): string => `${theirs}, then.`,
+  off: 'Then not.',
+} as const;
 
 /** What you say when you give it back. */
 export const SAY: Readonly<Record<Sentence, string>> = {
@@ -58,3 +68,6 @@ export const OWN = 'That was me.';
 export const TEA = 'Tea?';
 /** So that nobody watches your hands. */
 export const AWAY = 'This will take a while. Go for a walk.';
+
+/** The last words of the slice. */
+export const LAST = 'Outside somebody clears his throat. What comes then is not a belt.';

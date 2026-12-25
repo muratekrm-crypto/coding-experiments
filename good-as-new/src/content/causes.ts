@@ -24,6 +24,11 @@ function soil(car: CarState, region: RegionId, what: keyof Grime, much: number):
   at[what] = Math.max(at[what], much);
 }
 
+/** A number that goes with the weather: one at so many degrees, another at so many, a straight line between and flat outside. */
+function byWeather({ heat: { ambient } }: CarState, [cold, least]: readonly [number, number], [warm, most]: readonly [number, number]): number {
+  return least + (most - least) * Math.min(1, Math.max(0, (ambient - cold) / (warm - cold)));
+}
+
 /** Puts something down somewhere, a hand's breadth this way or that. */
 function leave(car: CarState, roll: Rng, what: ThingId, where: RegionId, whose: Who | null): void {
   const at: [number, number, number] = [roll.range(-0.04, 0.04), roll.range(-0.04, 0.04), 0];
@@ -100,6 +105,18 @@ export const causes: Record<string, Cause> = {
     hose.wear = Math.max(hose.wear, roll.range(0.6, 0.8));
   },
 
+  /**
+   * A crack along the bend of the bottom hose, no longer than a fingernail, and it drips. Cold rubber is stiff, and
+   * the same crack stands open wider in it.
+   */
+  hose_begun(car, roll) {
+    const hose = part(car, 'hose_bottom');
+    hose.damage = Math.max(hose.damage, byWeather(car, [19.5, 0.18], [25, 0.13]) + 0.0008 * roll.wobble());
+    hose.wear = Math.max(hose.wear, roll.range(0.55, 0.65));
+    soil(car, 'hose_bottom', 'wet', roll.range(0.4, 0.55));
+    soil(car, 'hose_bottom', 'crust', roll.range(0.2, 0.3));
+  },
+
   /** The rubber in the cap has gone. The hoses are as old as the cap, but nobody knows that yet. */
   cap_weak(car, roll) {
     const cap = part(car, 'rad_cap');
@@ -153,6 +170,11 @@ export const causes: Record<string, Cause> = {
   /** Shopping that never got to the kitchen. */
   boot_roller(car, roll) {
     leave(car, roll, roll.pick(['bottle', 'melon', 'marble', 'tin_can']), 'boot', car.owner);
+  },
+
+  /** Somebody's cousins, a ball of string, and an hour in which nobody was looking. */
+  tins_tied(car, roll) {
+    leave(car, roll, 'tins', 'tail', 'cousins');
   },
 
   /** The screws of a shield or a plate have shaken loose, or the clips of a wheel trim have lost their grip. */

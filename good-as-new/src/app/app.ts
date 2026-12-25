@@ -244,7 +244,7 @@ export class App {
     this.#errands ??= this.#kind.errands?.(this) ?? null;
     if (testing) this.handle ??= this.#kind.handle(this);
     const scene = await this.#kind.build({
-      stage, input: this.input, controls: this.controls, sound: this.sound, foley, base,
+      stage, input: this.input, controls: this.controls, sound: this.sound, foley, base, subtitles: this.ui.subtitles, papers: this.ui,
       arrived: (share) => arrived(share * 0.86),
     });
     scene.done = () => {
@@ -354,11 +354,13 @@ export class App {
     this.#errands?.play();
   }
 
-  /** Enough for today: what is there now is what the folder shows and what stands under the title. */
-  async rest(): Promise<void> {
+  /** Enough for today: what is there now is what the folder shows and what stands under the title. Unless it is over: then it `keeps` what it had. */
+  async rest(keeps = true): Promise<void> {
     this.photo.forget();
-    await this.photo.now();
-    await this.saves.save('auto');
+    if (keeps) {
+      await this.photo.now();
+      await this.saves.save('auto');
+    }
     this.#playing = false;
   }
 

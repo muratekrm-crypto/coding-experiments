@@ -96,3 +96,24 @@ export function coloured(geometry: BufferGeometry, { tones }: Skin): void {
     if (tone !== undefined) mat.setY(i, tone);
   }
 }
+
+/** Metres above the floor up to which a street gets into a dress. */
+const SPLASHED = 0.34;
+const clean = new WeakMap<BufferGeometry, Uint8Array>();
+
+/** Wet and grey along the hem, 0 to 1, and unevenly: it climbs higher where a foot has thrown it up. As modelled, whoever wears it stands. */
+export function soiled(geometry: BufferGeometry, share: number): void {
+  const [position, mask, craft] = [geometry.getAttribute('position'), geometry.getAttribute('mask'), geometry.getAttribute('mat')];
+  let was = clean.get(geometry);
+  if (was === undefined) clean.set(geometry, was = new Uint8Array(mask.array));
+  const clay = craftIndex('clay');
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    if (y > SPLASHED || craft.getX(i) === clay) continue;
+    const round = Math.atan2(x, z);
+    const high = SPLASHED * share * (0.62 + 0.22 * Math.sin(round * 3 + 1) + 0.16 * Math.sin(round * 7 + 2));
+    const much = Math.min(1, Math.max(0, (high - y) / 0.14)) * share;
+    mask.array[i * 4 + 2] = Math.max(was[i * 4 + 2] as number, 215 * much);
+  }
+  mask.needsUpdate = true;
+}

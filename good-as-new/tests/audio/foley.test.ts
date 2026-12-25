@@ -13,6 +13,7 @@ import type { RubParams } from '../../src/audio/dsp/rub.ts';
 import { Foley } from '../../src/audio/foley.ts';
 import type { AudioGraph, Spot } from '../../src/audio/graph.ts';
 import { band, dB, fft, spectrum } from '../../tools/audio/analyse.ts';
+import { percent } from '../../tools/audio/perform.ts';
 
 const RATE = 48000;
 const SIZES = [10, 13, 17, 19, 24];
@@ -399,10 +400,7 @@ test('twenty events at once cost less than a twentieth of a core', () => {
   const rubs = (['thread', 'rag-paint', 'tape'] as const).map((kind) => ({ kind, voice: new Rub(RATE) }));
   const voices = many(4, () => new Hit(RATE));
   let id = 0;
-  let worst = 0;
-  let best = Infinity;
-  for (let round = 0; round < 8; round++) {
-    const before = process.cpuUsage();
+  const all = percent(() => {
     // Twenty in the same instant every second, the loud and long ones among them, and three things rubbing.
     for (let k = 0; k < 20; k++) {
       const event = (['bolt.crack', 'bolt.tray', 'drop', 'spanner.slip', 'part.pop'] as const)[k % 5]!;
@@ -413,15 +411,9 @@ test('twenty events at once cost less than a twentieth of a core', () => {
       for (const voice of voices) voice.render(out, 128);
       for (const { voice } of rubs) voice.render(out, 128);
     }
-    const { user, system } = process.cpuUsage(before);
-    const percent = (user + system) / 1e4;
-    if (round > 1) {
-      best = Math.min(best, percent);
-      worst = Math.max(worst, percent);
-    }
-  }
-  console.log(`twenty events and three things rubbing: ${best.toFixed(1)} to ${worst.toFixed(1)} % of one core`);
-  assert.ok(best < 5);
+  });
+  console.log(`twenty events and three things rubbing: ${all.toFixed(1)} % of one core`);
+  assert.ok(all < 5);
 });
 
 /** A graph that writes down what it is told. */

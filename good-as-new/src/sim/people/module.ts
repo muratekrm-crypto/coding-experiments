@@ -14,7 +14,7 @@ import * as echo from './echo.ts';
 import type { EchoCommand, EchoEvent } from './echo.ts';
 import { listen } from './hearsay.ts';
 import type { Said } from './lines.ts';
-import { needOf, serves } from './needs.ts';
+import { needFor, serves } from './needs.ts';
 import { write } from './notes.ts';
 import { characterOf, feel, street } from './opinion.ts';
 import type { Signs } from './opinion.ts';
@@ -25,7 +25,11 @@ import { TUNE } from './tune.ts';
 import type { Character, PeopleContent, PeopleState, PersonId, PersonState, Story, StoryKind } from './types.ts';
 
 /** Somebody walks in whom nobody here knows. They have only heard what people say. */
-export type PeopleCommand = { type: 'people.meet'; id: PersonId } | EchoCommand;
+export type PeopleCommand =
+  | { type: 'people.meet'; id: PersonId }
+  /** Today is the day. */
+  | { type: 'people.marries'; id: PersonId }
+  | EchoCommand;
 
 export type PeopleEvent =
   | Said
@@ -77,7 +81,7 @@ function hear(game: Here, event: JobEvent): void {
     case 'job.held': {
       const { doubt, claim, said, opened } = state.jobs.find(({ id }) => id === event.job)!;
       // Whoever has heard you lie waits for the other shoe.
-      feel(at, 'held', doubt >= 1 ? 0.25 : serves(needOf(characterOf(state, game.content, event.who), opened.day), claim!, said!.say));
+      feel(at, 'held', doubt >= 1 ? 0.25 : serves(needFor(state, game.content, event.who, opened.day), claim!, said!.say));
       begin(state, 'held', event.who, about(event.job, event.who));
       return;
     }
@@ -211,18 +215,25 @@ function morning(game: Here, days: number): void {
   game.emit({ type: 'street.morning', shoeWas, gift: given, ...street(state, content) });
 }
 
+const asTheyAre = ({ hands, word }: Pick<Character, 'hands' | 'word'>): PersonState => ({ hands, word, mood: 0, most: {}, heard: [], gave: null });
+
 export const people: Module<PeopleShape, PeopleState> = {
   name: 'people',
   init: ({ people: all = {} }) => ({
-    people: Object.fromEntries(Object.entries(all).map(([id, { hands, word }]) =>
-      [id, { hands, word, mood: 0, most: {}, heard: [], gave: null } satisfies PersonState])),
+    people: Object.fromEntries(Object.entries(all).filter(([, { marries }]) => marries === undefined).map(([id, one]) => [id, asTheyAre(one)])),
     talk: { stories: [], shoe: null },
     echo: silence(),
   }),
   commands: {
     'people.meet': (game, { id }) => {
       const { state, content } = game;
-      if (state.people[id] !== undefined || content.people[id] !== undefined) throw new Error(`${id} has been here before`);
+      const known = content.people[id];
+      if (state.people[id] !== undefined || (known !== undefined && known.marries === undefined)) throw new Error(`${id} has been here before`);
+      if (known !== undefined) {
+        // Somebody who only comes to be married has been in town all along, and nobody in this street knew.
+        state.people[id] = asTheyAre(known);
+        return game.emit({ type: 'people.met', who: id });
+      }
       const { needs, any, thanks, leaves } = content.strangers ?? { needs: {}, any: [], thanks: [], leaves: [] };
       const need = needs[id] ?? (any.length > 0 ? game.rng('needs').pick(any) : 'daily');
       const roll = game.rng('echo');
@@ -232,11 +243,10 @@ export const people: Module<PeopleShape, PeopleState> = {
       const { hands, word } = character;
       // Somebody at the station said something about you.
       const mean = (of: 'hands' | 'word') => all.reduce((sum, one) => sum + state.people[one]![of], 0) / Math.max(1, all.length);
-      state.people[id] = {
-        hands: clamp(0.5 * hands + 0.5 * mean('hands')), word: clamp(0.5 * word + 0.5 * mean('word')), mood: 0, most: {}, heard: [], gave: null, character,
-      };
+      state.people[id] = { ...asTheyAre({ hands: clamp(0.5 * hands + 0.5 * mean('hands')), word: clamp(0.5 * word + 0.5 * mean('word')) }), character };
       game.emit({ type: 'people.met', who: id });
     },
+    'people.marries': ({ state: { people: all, clock: { day } } }, { id }) => { all[id]!.feast = day; },
     'echo.answer': echo.answer,
   },
   tick(game) {

@@ -140,6 +140,28 @@ void main() {
 }
 `;
 
+/** Tulle: a net of threads, so fine that from two steps away one only sees that something is white. Bound where `bare` is. */
+export const netFragment = (look: LookCode): string => /* glsl */ `
+${HEAD}
+uniform float uNet;        // how much of it is thread, seen straight on
+${look.surface}
+${look.shade}
+void main() {
+  vec3 eye = normalize(cameraPosition - vPos), plain = plainNormal();
+  Surface s = readSurface(vPos, eye, plain, vUv, vTint.rgb, vTint.a, vec4(vMask.x, 0.0, vMask.zw), uGrime, vCraft.x, vCraft.y, vNormalIn.w);
+  lookSurface(s);
+  // Two sets of threads that cross, every 3.6 mm. Where a pixel holds several of them it holds their mean.
+  vec2 at = vec2(vUv.x + vUv.y, vUv.x - vUv.y) / 0.0036, wide = max(fwidth(at), 1e-4);
+  vec2 thread = smoothstep(0.5 - uNet * 0.5 - wide * 0.7, vec2(0.5), abs(fract(at) - 0.5));
+  float cover = mix(max(thread.x, thread.y) * 0.9 + uNet * 0.12, uNet, smoothstep(0.25, 0.7, max(wide.x, wide.y)));
+  // Seen along the cloth there is more of it in the way.
+  cover = 1.0 - pow(1.0 - min(cover, 0.95), 1.0 / max(abs(dot(plain, eye)), 0.22));
+  cover = max(cover, smoothstep(0.5, 0.9, vMask.y) * 0.93);
+  oColour = vec4(squeezed(throughAir(lookShade(s), vPos, s.inside)) * cover, cover);
+  writeShape(s.normal, 252.0);
+}
+`;
+
 /** Glass is drawn over what is behind it: `ONE, ONE_MINUS_SRC_ALPHA`. */
 export const glassFragment = (look: LookCode): string => /* glsl */ `
 ${HEAD}

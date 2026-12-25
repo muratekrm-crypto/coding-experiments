@@ -3,7 +3,7 @@
  * still squeals and one that is right. And the radio, because it stands there.
  *   node tools/play.mjs tools/plays/onebolt-done.mjs [--dist dist]
  */
-export const options = { page: 'index.html', size: '1280x720' };
+export const options = { page: 'index.html', query: 'scene=onebolt', size: '1280x720' };
 
 const FRAME = 1 / 60;
 

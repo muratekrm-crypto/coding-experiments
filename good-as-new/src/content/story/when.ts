@@ -24,6 +24,10 @@ const steam: Cond = { any: [{ is: 'steam' }, { lately: 'engine.boiled', within: 
 const drives: Cond = { not: { any: [{ is: 'towed', of: 'comer' }, { is: 'pushed', of: 'comer' }] } };
 /** You are where hands, sleeves and whispers get to, and not out in the street. */
 const inHere: Cond = { not: { is: 'you', of: 'out' } };
+/** She stands in here, in white. */
+const white: Cond = { all: [{ is: 'feast' }, here('bride')] };
+/** Her cousins have been at it, and nobody has taken them off. */
+const tins: Cond = { is: 'behind', of: 'tins' };
 const free = (spot: 'chair'): Cond => ({ not: { is: 'taken', of: spot } });
 
 export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
@@ -65,7 +69,10 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'shop.glass empty': today('sabri.other glass'),
   'sabri.takes rod': { is: 'rod' },
   'sabri.sets rod': { is: 'rod' },
-  'sabri.goes without looking': today('sabri.gives key'),
+  'sabri.goes without looking': { any: [today('sabri.gives key'), today('sabri.takes down key')] },
+  'sabri.goes past nail': today('sabri.hangs key'),
+  'sabri.takes down key': { played: 'sabri.hangs key' },
+  'shop.key on nail': { played: 'sabri.hangs key' },
   'sabri.post rain': rain,
   'sabri.goodbye': { any: [car, { lately: 'job.handed', within: 90 }] },
   'sabri.counts to four': { any: [today('sabri.counts'), today('sabri.counts again')] },
@@ -100,6 +107,7 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'fikret.crowded': inHere,
   'fikret.chain': car,
   'fikret.mirror': own,
+  'fikret.whispers': own,
   'fikret.pats': own,
   'fikret.pocket': own,
   'fikret.boot': own,
@@ -122,11 +130,53 @@ export const WHEN: Readonly<Partial<Record<ActId, Cond>>> = {
   'any.asks sabri': here('sabri'),
   'any.stays outside': rain,
   'any.waits for you': inHere,
+  // It goes from hand to hand.
+  'any.pays': inHere,
+  'fikret.slaps': inHere,
   'any.window': own,
   'any.pit': car,
   'any.gets in': drives,
   'any.drives off': drives,
   'any.drives home': drives,
+
+  'street.wedding stops': noRain,
+  'street.wedding stops, rain': rain,
+  'bride.steps out': noRain,
+  'bride.steps out, rain': rain,
+  'bride.holds': white,
+  'bride.rustles': white,
+  'bride.counts': { all: [white, today('bride.rustles')] },
+  'bride.veil': white,
+  'bride.chair': white,
+  'bride.card': white,
+  'bride.stork': white,
+  'bride.lifts': white,
+  'bride.ring': white,
+  'bride.window': { all: [white, here('father')] },
+  'bride.accuses': { all: [white, tins, { is: 'engine' }] },
+  'bride.stamped': { lately: 'job.glove', within: 60, where: { black: true } },
+  'bride.unstamped': { lately: 'job.glove', within: 60, where: { wiped: true } },
+  'bride.makes room': { all: [rain, { is: 'you', of: 'out' }] },
+  'bride.makes room, dry': { all: [noRain, { is: 'you', of: 'out' }] },
+  'father.pane': sky('rain', 'grey', 'snow'),
+  'father.laughs': tins,
+  'sabri.to the wall': tins,
+  'sabri.back to the wall': today('sabri.to the wall'),
+  'sabri.left over': { all: [inHere, today('sabri.to the wall')] },
+  'sabri.laughs': white,
+  'sabri.pocket': today('bride.ring'),
+  'sabri.pin': { all: [inHere, today('bride.looks at it')] },
+  'cat.tink': tins,
+  'cat.dress': white,
+  'seref.stops': tins,
+  'street.apron': today('seref.stops'),
+  'seref.passport': today('seref.stops'),
+  'street.both arms': { is: 'feast' },
+  'street.one metre': { all: [{ is: 'feast' }, noRain] },
+  'cengiz.whitest': white,
+  'street.takes tins': tins,
+  'street.convoy, tins': tins,
+  'street.flowers': { is: 'flowers', of: 'morning' },
 
   'seref.brings': car,
   'seref.puts': here('sabri'),

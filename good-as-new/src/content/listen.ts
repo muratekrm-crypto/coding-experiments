@@ -281,6 +281,8 @@ export const SHELVES = [
       tape('voice_nevzat', ['Nevzat', 'Nevzat'], ['Alçak, hızlı, parayı çoktan çıkarmış.', 'Low, fast, and already paying.'], ['Sabırsızlığı duyulmalı.', 'You can hear his impatience.']),
       tape('voice_salih', ['Salih', 'Salih'], ['Balıkçı: on kelime, gerisi rüzgâr.', 'The fisherman: ten words, and the rest is wind.'], ['Az, ağır, tuzlu.', 'Little, slow and salty.']),
       tape('voice_zeki', ['Zeki', 'Zeki'], ['Eski şarkıcı: titreyen, tutulan notalar.', 'The old singer: everything that can be held trembles.'], ['Tize yetişemez ama dener.', 'The top notes are gone, and he goes for them.']),
+      tape('voice_bride', ['Gelin', 'The bride'], ['Otogarda bilet satar: her şeyi camın deliğinden, iki kere söyler.', 'She sells tickets at the bus station: everything through a hole in a pane, and twice.'], ['İkincisi daha yavaş.', 'The second time is slower.']),
+      tape('voice_bride_father', ['Gelinin babası', 'Her father'], ['Fiile kadar gelir, sonra boğazı düğümlenir.', 'He gets as far as the verb, and then his throat shuts.'], ['Burnunu çekişi.', 'How he sniffs.']),
       tape('moods', ['Ruh halleri', 'Moods'], ['Aynı cümle, aynı Fikret, başka gün.', 'The same sentence and the same Fikret on another day.'], ['Kelimeyi anlamadan hali anlaşılmalı.', 'You know how he feels without a single word.'],
         { first: 'annoyed', dial: much(['etraf', 'around him'], ['sakin', 'quiet'], ['gürültü', 'a din'], 0), choices: [
           { id: 'neutral', name: both('sakin', 'calm') }, { id: 'warm', name: both('sıcak', 'warm') }, { id: 'annoyed', name: both('kızgın', 'annoyed') },
@@ -349,6 +351,8 @@ export const SAYS = {
   nevzat: "I didn't ask what's wrong. I asked what it costs to be quiet.",
   salih: 'Bad since Thursday.',
   zeki: "She must arrive. Leaving is the band's problem.",
+  bride: "It does it when I drive. When I drive it. As soon as I stop, it stops. It stops.",
+  bride_father: "I was going to… I'd have driven her… the clutch is heavy.",
 } as const;
 
 export type MarkId = 'right' | 'nearly' | 'wrong';

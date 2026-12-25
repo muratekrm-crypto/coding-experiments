@@ -404,6 +404,8 @@ export interface ThingSpec {
   across: number;
   /** Whoever owns one of these scratches a letter into it. */
   signed?: true;
+  /** Hangs behind on strings, so many of them, and needs nothing to lie on: as long as the car rolls they hop along the road. */
+  trails?: number;
 }
 
 /** What a road is made of. */
