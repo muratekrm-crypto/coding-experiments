@@ -50,6 +50,8 @@ export interface CastKit {
 
 /** Everybody of the first morning, fetched before anybody asks for them. */
 const FIRST: readonly PersonId[] = ['sabri', 'hayri', 'fikret'];
+/** Metres under the street. */
+const DEEP = -60;
 /** Somebody who stands about is as wide as that, and one bends as little as one has to round them. */
 const BODY = 0.2;
 const MOVED = 0.06;
@@ -100,11 +102,15 @@ export class Cast implements Part {
   /** The first morning: the day has begun, and nobody in here knows it yet. */
   #before: { text: string; state: GameState } | null = null;
   #pending: TroupeNow | null = null;
+  /** Whoever hangs under the street, and for how many pictures yet. */
+  #rehearsed: PersonId[] = [];
+  #pictures = 2;
   #chirp = 0;
 
   static async join(shop: Shop, kit: CastKit): Promise<Cast> {
     const cast = new Cast(shop, kit, await LiveRoom.open(shop));
     await Promise.all([...new Set(FIRST.map((who) => looksOf(who).pack))].map((pack) => cast.#fetch(pack)));
+    cast.#rehearses();
     cast.stand(undefined);
     return cast;
   }
@@ -139,24 +145,48 @@ export class Cast implements Part {
       void this.#fetch(pack);
       return null;
     }
-    let made = this.#made.get(who);
-    if (made === undefined) {
-      const { room } = this;
-      const own = room.for(who);
-      const person: Person = new Person(mould, {
-        ...looks, who, props: this.#props, fuzz: furred,
-        around: {
-          ways: room.ways, you: () => room.you.clone(), where: (name) => own.where(name), seat: (name) => own.seat(name),
-          tell: (what, much) => room.tell(who, what, much, this.troupe.face(who) ?? person.puppet.position),
-        },
-      });
-      const voice = new Speaker(this.#shop.sound, voiceOf(who));
-      made = { person, mouth: voice, voice };
-      this.#made.set(who, made);
-    }
+    const made = this.#made.get(who) ?? this.#makeUp(who, mould, looks);
     this.#shop.stage.join(made.person.puppet);
     this.#shows(who, made.person);
     return made;
+  }
+
+  #makeUp(who: PersonId, mould: Mould, looks: Omit<ReturnType<typeof looksOf>, 'pack'>): Actress & { voice: Speaker } {
+    const { room } = this;
+    const own = room.for(who);
+    const person: Person = new Person(mould, {
+      ...looks, who, props: this.#props, fuzz: furred,
+      around: {
+        ways: room.ways, you: () => room.you.clone(), where: (name) => own.where(name), seat: (name) => own.seat(name),
+        tell: (what, much) => room.tell(who, what, much, this.troupe.face(who) ?? person.puppet.position),
+      },
+    });
+    const voice = new Speaker(this.#shop.sound, voiceOf(who));
+    const made = { person, mouth: voice, voice };
+    this.#made.set(who, made);
+    return made;
+  }
+
+  /** Whoever comes first is drawn once under the street. Otherwise the graphics card meets them in the middle of a step. */
+  #rehearses(): void {
+    for (const who of FIRST) {
+      const { pack, ...looks } = looksOf(who);
+      const { person: { puppet } } = this.#makeUp(who, this.#moulds.get(pack)!, looks);
+      puppet.position.y = DEEP;
+      puppet.traverse((part) => part.frustumCulled = false);
+      this.#shop.stage.join(puppet);
+      this.#rehearsed.push(who);
+    }
+  }
+
+  /** They have been drawn. Whoever has come on in the meantime stays. */
+  #rested(): void {
+    for (const who of this.#rehearsed) {
+      const { person: { puppet } } = this.#made.get(who)!;
+      puppet.traverse((part) => part.frustumCulled = true);
+      if (!this.troupe.all.has(who)) puppet.removeFromParent();
+    }
+    this.#rehearsed = [];
   }
 
   /** Can be walked into, looked at and spoken to. */
@@ -180,6 +210,18 @@ export class Cast implements Part {
   #called(who: PersonId): string {
     const { game, weather: { look } } = this.#shop;
     return called(who, aboutOf(game.state, { who, job: null }, game.content.people ?? {}, look === 'fog' ? 'grey' : look), this.#told);
+  }
+
+  /** Who is here and what he is at, for scripts. */
+  get told(): object {
+    const { story, facts } = this.director;
+    return {
+      story: { now: story.now, scenes: story.runs.map(({ id }) => id), facts },
+      people: [...this.troupe.all].map(([who, { person, plays: { now } }]) => ({
+        who, act: now.asked?.does ?? null, at: now.asked?.at ?? null, stage: now.stage, doing: person.doing, rides: now.rides,
+        where: person.puppet.moves.root.toArray().map((v) => Math.round(v * 100) / 100), yaw: Math.round(person.puppet.moves.yaw), triangles: person.puppet.triangles,
+      })),
+    };
   }
 
   /** Whoever is saying something just now. */
@@ -339,6 +381,7 @@ export class Cast implements Part {
 
   view(): void {
     const { stage } = this.#shop;
+    if (this.#rehearsed.length > 0 && this.#pictures-- === 0) this.#rested();
     const { camera, renderer: { domElement: canvas } } = stage;
     const faces = [];
     const tall = canvas.clientHeight / (2 * Math.tan((camera.fov * Math.PI) / 360));

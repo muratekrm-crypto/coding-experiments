@@ -3,7 +3,9 @@ import { slice } from '../content/days.ts';
 import { demirkuyu } from '../content/people/index.ts';
 import { describeCar } from '../sim/index.ts';
 import type { Command, Comes, Look } from '../sim/index.ts';
-import { testing } from '../test/api.ts';
+import { testing, whenReady } from '../test/api.ts';
+import type { YouEvent } from '../content/story/index.ts';
+import type { Cast } from '../world/scenes/cast.ts';
 import { Shop } from '../world/scenes/shop.ts';
 import type { Stand } from '../world/scenes/shop/traffic.ts';
 import { onlyThis, visitOf } from '../world/scenes/shop/visit.ts';
@@ -49,16 +51,20 @@ export interface Wish {
   leave?: string;
   /** Straight to the rules. */
   command?: Command;
+  /** Something you do that only the people in there understand: a nod, a question. */
+  you?: YouEvent;
 }
 
 function handle(app: App): Handle {
   const scene = (): Shop => app.picture!.scene as Shop;
+  const people = (): Cast | undefined => scene().part('cast') as Cast | undefined;
   return {
     views,
     state: () => {
       const { game: { state }, room, cars, hour, ground, chain, things, hands: { on, verbs, parts } } = scene();
       const { feet } = scene().player.rig.walker;
       return {
+        story: null, people: [], ...people()?.told,
         day: state.days.number, stage: state.days.stage, clock: state.clock, shown: hour.shown, money: state.money,
         callers: state.days.callers.map(({ id, who, car, stage }) => ({ id, who, car, stage })),
         jobs: state.jobs.map(({ id, car, stage }) => ({ id, car, stage })),
@@ -86,7 +92,7 @@ function handle(app: App): Handle {
     },
     send: (command) => {
       const one = scene();
-      const { shutter, minute, weather, use, lamps, to, put, arrive, leave, command: straight } = command as Wish;
+      const { shutter, minute, weather, use, lamps, to, put, arrive, leave, command: straight, you } = command as Wish;
       if (weather !== undefined) one.weather = weather;
       if (minute !== undefined) {
         one.hour.set({ day: one.game.state.clock.day, minute });
@@ -103,8 +109,9 @@ function handle(app: App): Handle {
       if (arrive !== undefined) one.day.comes(...(typeof arrive === 'string' ? [arrive, 'wheels'] as const : [arrive.car, arrive.how] as const));
       if (leave !== undefined) one.cars.leave(leave);
       if (straight !== undefined) one.game.dispatch(straight);
+      if (you !== undefined) people()?.does(you);
     },
-    point: (name) => scene().point(name),
+    point: (name) => people()?.troupe.face(name) ?? scene().point(name),
   };
 }
 
@@ -114,10 +121,13 @@ export const shop: Kind = {
     const visit = visitOf(asked);
     const content = { ...demirkuyu, plan: slice };
     const seed = Number(asked.get('seed') ?? NaN);
-    return Shop.build(kit, {
+    const building = Shop.build(kit, {
       content: visit === null ? content : onlyThis(content, visit), visit,
       seed: () => (Number.isFinite(seed) ? seed : testing ? 1 : Math.floor(Math.random() * 2 ** 31)),
     });
+    // Nobody who plays waits for whatever comes later, but a script would see an empty shop.
+    if (testing) whenReady(building.then(({ soon }) => Promise.all(soon)), 'whatever comes soon');
+    return building;
   },
   handle,
 };

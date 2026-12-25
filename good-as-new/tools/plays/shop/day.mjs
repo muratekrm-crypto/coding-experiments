@@ -1,7 +1,8 @@
 /**
- * The first morning with keys and mouse: the shutter goes up on its chain, a car comes in by itself, is let
- * go with two slaps on the roof and backs out again. In between somebody looks under its bonnet, and the page is
- * closed three times: while the car is still rolling, while it stands there, and with its bonnet up.
+ * The first morning with keys and mouse: the shutter goes up on its chain, and behind it stands somebody with his
+ * hat in his hands. He pushes his car in, it is let go with two slaps on the roof, he gets in, and it backs out
+ * again. In between somebody looks under its bonnet, and the page is closed three times: while the car is being
+ * pushed, while it stands there, and with its bonnet up.
  *   node tools/play.mjs tools/plays/shop/day.mjs [--query scene=shop&quality=low&strips=1] [--dist dist]
  */
 import { begin, legs } from './walker.mjs';
@@ -56,22 +57,29 @@ export default async (play) => {
   await face(Math.PI);
   await shot('4-morning');
 
-  // ---- Somebody comes ----
-  await until('a car on its way', ({ cars }) => cars.length === 1, 20);
-  await until('it is at the turn', (one) => car(one).at > 24, 20);
-  await shot('5-turns');
+  // ---- He has been standing there since eight ----
+  const who = (now, name) => now.people.find((one) => one.who === name);
+  await until('Hayri Bey stands in the gate', (one) => who(one, 'hayri')?.at === 'gate', 6);
+  expect(who(await state(), 'sabri') !== undefined, 'the old man sits where he sat');
+  if (strips) await strip('5-caught', 14, 1.5);
+  await until('he puts his shoulder to it', (one) => who(one, 'hayri').doing.includes('pushes'), 60);
+  await until('it rolls', (one) => car(one).to === 'bay' && car(one).speed > 0.1, 20);
+  await shot('5-pushes');
   const before = car(await state());
   await again();
   now = car(await state());
   expect(now?.to === 'bay' && now.at >= before.at - 0.5, `it goes on rolling where it was: ${JSON.stringify([before, now])}`);
-  if (strips) await strip('6-in', 12, 0.5);
-  await until('it stands in the bay', (one) => car(one)?.spot === 'bay', 25);
-  await until('they are greeted', ({ callers }) => callers.some(({ stage }) => stage === 'in'), 3);
-  await until('the engine is switched off', (one) => car(one).rpm < 5, 8);
+  await face(Math.PI);
+  if (strips) await strip('6-in', 12, 0.8);
+  await until('it stands in the bay', (one) => car(one)?.spot === 'bay', 40);
+  await until('they are greeted', ({ callers }) => callers.some(({ stage }) => stage === 'in'), 20);
+  await until('he tells what it does', (one) => who(one, 'hayri').at === 'your side' && who(one, 'hayri').stage === 'rests', 40);
+  await face(Math.PI / 2, 0);
   await shot('7-stands');
   await again();
   now = await state();
   expect(car(now)?.spot === 'bay' && now.day === 1 && now.shutter > 0.9, `everything is where it was: ${JSON.stringify(now)}`);
+  expect(who(now, 'hayri') !== undefined && who(now, 'sabri') !== undefined, `and so is everybody: ${JSON.stringify(now.people)}`);
 
   // ---- Its bonnet goes up, and one sees what is under it ----
   await follow([[1.6, 1.2], [1.6, -1.25]]);
@@ -91,7 +99,9 @@ export default async (play) => {
   await follow([[1.75, 1.2]]);
   await face(Math.PI / 2, 0.1);
   await click('roof');
-  await until('it backs out', (one) => car(one)?.to === 'gone', 6);
+  // Nobody's car goes home without them.
+  await until('he gets in', (one) => who(one, 'hayri')?.rides, 60);
+  await until('it backs out', (one) => car(one)?.to === 'gone', 12);
   if (strips) await strip('9-out', 12, 0.6);
   else {
     await step(6);

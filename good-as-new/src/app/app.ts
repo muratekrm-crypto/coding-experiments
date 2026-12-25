@@ -243,7 +243,7 @@ export class App {
     this.#errands ??= this.#kind.errands?.(this) ?? null;
     if (testing) this.handle ??= this.#kind.handle(this);
     const scene = await this.#kind.build({
-      stage, input: this.input, controls: this.controls, sound: this.sound, foley, base,
+      stage, input: this.input, controls: this.controls, sound: this.sound, foley, base, subtitles: this.ui.subtitles,
       arrived: (share) => arrived(share * 0.86),
     });
     scene.done = () => {
