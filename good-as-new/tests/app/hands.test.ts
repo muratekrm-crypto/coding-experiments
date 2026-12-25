@@ -12,19 +12,26 @@ import { cars as content } from '../../src/content/cars/index.ts';
 import { Model } from '../../src/hands/model.ts';
 import { createGame, loadGame, runFor, signals } from '../../src/sim/index.ts';
 import type { CarRun, Game } from '../../src/sim/index.ts';
-import { CarView } from '../../src/world/car/view.ts';
+import type { CarView } from '../../src/world/car/view.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
 import type { Stage } from '../../src/world/render/stage.ts';
 import { Hands } from '../../src/world/scenes/shop/hands.ts';
+import { bare } from '../../src/world/scenes/shop/plates.ts';
+import { Views } from '../../src/world/scenes/shop/views.ts';
 import type { Shop } from '../../src/world/scenes/shop.ts';
 import { Things } from '../../src/world/shop/things.ts';
 import { spec, table } from '../car-view/lab.ts';
 import { makePlayer } from '../input/host.ts';
+import { all, differs, settle } from './alike.ts';
 
 const FRAME = 1 / 60;
+const EYE = new Vector3(0.05, 1.5, -2.95);
 const read = async (name: string) => parsePack(new Uint8Array(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url))));
 const own = table();
-const models = { body: own.of(await read('keklik_body')), bay: own.of(await read('keklik_bay')) };
+const [plates, engine] = [await read('plates'), await read('keklik_bay')];
+const body = bare(await read('keklik_body'), plates);
+const wares = (of: typeof own.of) => ({ press: of(plates), models: { body: of(body), bay: of(engine) } });
+const { press, models } = wares(own.of);
 const small = own.of(await read('shop_small')).make();
 own.scene.add(small.find('trolley'));
 
@@ -40,7 +47,9 @@ type Id = 'cream' | 'green';
 const camera = new PerspectiveCamera(48, 16 / 9, 0.03, 60);
 const { browser, player } = makePlayer({ world: { floor: { solids: [], ground: [] }, docks: [], start: { x: 0.2, z: -3.1, yaw: Math.PI } }, settings: { cuts: false } });
 const stage = Object.assign({ ...own.stage, camera } as unknown as Stage, { touch() {} });
-const views: Record<Id, CarView> = { cream: new CarView(stage, spec, models), green: new CarView(stage, spec, models) };
+const shelf = new Views(stage, spec, models, press);
+const views: Record<Id, CarView> = { cream: shelf.take([]), green: shelf.take([]) };
+for (const { root } of Object.values(views)) root.position.y = 0;
 const heard: string[] = [];
 const bay = (id: Id) => ({ id, view: views[id], rolls: { going: null, goes: false } });
 const shop = {
@@ -49,6 +58,9 @@ const shop = {
   cars: { models, bay: null as ReturnType<typeof bay> | null },
   room: { small, moves() {} }, ground: { gate() {} },
 };
+/** Whatever else in the shop one takes hold of, such as the chain of the shutter. */
+let pulled = 0;
+player.gestures.on('pull', { grab: () => ({}), begin: () => { pulled++; } });
 const packs = { hands: new Model(await read('hands')), things: new Model(await read('hand_first')), tools: new Model(await read('tools')) };
 const hands = new (Hands as unknown as new (one: Shop, of: typeof packs) => Hands)(shop as unknown as Shop, packs);
 let run: CarRun | null = null;
@@ -99,6 +111,24 @@ function undoes(id: Id): void {
   assert.ok(turn(id) < before - 0.05, `${id}: ${turn(id)} is less than ${before}`);
 }
 
+/** Somebody pulls where no car is. */
+function pulls(): void {
+  const before = pulled;
+  browser.down();
+  for (let i = 0; i < 12; i++) {
+    browser.moveTo(browser.x, browser.y + 9);
+    frame();
+  }
+  browser.up();
+  step(0.2);
+  assert.equal(pulled, before + 1);
+}
+
+test('before anybody has come, a pull is for whatever else there is', () => {
+  step(0.2);
+  pulls();
+});
+
 test('a hand lifts the bonnet, and then one leans in', () => {
   stands('cream');
   step(0.2);
@@ -134,6 +164,7 @@ test('the next car gets the same hands, and nobody touches the last one', () => 
   step(0.5);
   assert.equal(hands.on, null);
   assert.deepEqual(player.docks, []);
+  pulls();
   const left = turn('cream');
   stands('green');
   step(0.2);
@@ -168,4 +199,25 @@ test('a car that goes away under somebody lets them stand up', () => {
   step(1.5);
   assert.equal(player.rig.dock, null);
   assert.ok(new Vector3().setFromMatrixPosition(small.find('trolley').matrixWorld).distanceTo(new Vector3().setFromMatrixPosition(new Matrix4().multiplyMatrices(hands.verbs.surface('floor'), new Matrix4().makeTranslation(0, 0, 0.5)))) < 0.01);
+});
+
+test('nothing they have done is to be seen on whoever gets that body next', () => {
+  for (const view of Object.values(views)) shelf.back(view);
+  const other = table();
+  const fresh = wares(other.of);
+  const there = { ...other.stage, camera: new PerspectiveCamera(48, 16 / 9, 0.03, 60) } as unknown as Stage;
+  const looks = ([[shelf, stage, own.scene], [new Views(there, spec, fresh.models, fresh.press), there, other.scene]] as const).map(([from, on, scene]) => {
+    const view = from.take([]);
+    const next = runFor(begun().state.cars.green!, content);
+    view.root.position.y = 0;
+    view.sync(next.car);
+    from.plate(view, '82 AR 355');
+    on.camera.position.copy(EYE);
+    on.camera.lookAt(0, 0.7, 0);
+    settle({ view, scene, stage: on }, next);
+    const look = all(view);
+    from.back(view);
+    return look;
+  });
+  assert.equal(differs(looks[0]!, looks[1]!), null);
 });

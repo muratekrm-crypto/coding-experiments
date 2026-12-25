@@ -7,6 +7,7 @@
  *     const view = views.take(['hayri']);      // now, whatever it takes
  *     views.back(view);                        // and nothing of whose it was is left on it
  */
+import type { Object3D } from 'three';
 import type { CarSpec } from '../../../sim/index.ts';
 import type { Mould } from '../../render/model.ts';
 import type { Stage } from '../../render/stage.ts';
@@ -22,12 +23,21 @@ const DEEP = -60;
 /** So many are there even if everybody is dressed the same: one drives out, and the next one drives in. */
 const FEWEST = 2;
 
+interface Body {
+  readonly wears: string;
+  readonly plates: Plates;
+  /** All that it is made of, and what each of it hangs on. */
+  readonly whole: ReadonlyMap<Object3D, Object3D | null>;
+  /** What the parts under the bonnet throw their shadows with. */
+  readonly within: readonly Object3D[];
+}
+
 export class Views {
   readonly #stage: Stage;
   readonly #spec: CarSpec;
   readonly #models: CarModels;
   readonly #press: Mould;
-  readonly #all = new Map<CarView, { readonly wears: string; readonly plates: Plates }>();
+  readonly #all = new Map<CarView, Body>();
   readonly #free = new Set<CarView>();
   /** The graphics card is still to see these, or has seen them in the last picture. */
   #fresh: CarView[] = [];
@@ -68,8 +78,16 @@ export class Views {
     this.#all.get(view)!.plates.words = words;
   }
 
-  /** The rules say most of what one sees of a car, but not this. */
+  /**
+   * The rules say most of what one sees of a car, but not this. Whatever somebody has hung onto it goes, be it
+   * a driver or a string of beads, and what still lies on a cloth or in a hand is where it belongs again.
+   */
   back(view: CarView): void {
+    const { whole } = this.#all.get(view)!;
+    for (const [piece, on] of whole) if (piece.parent !== on) view.put(piece.name.slice(piece.name.indexOf(':') + 1), piece);
+    const others: Object3D[] = [];
+    view.root.traverse((one) => { if (!whole.has(one) && whole.has(one.parent!)) others.push(one); });
+    for (const one of others) one.removeFromParent();
     for (const door of view.doors) view.open(door, 0, true);
     for (const lamp of ['brake', 'turn_l', 'turn_r', 'taxi'] as const) view.light(lamp, 0);
     view.detail = 'near';
@@ -83,7 +101,11 @@ export class Views {
 
   #make(wears: Wears): CarView {
     const view = new CarView(this.#stage, this.#spec, this.#models, { wears });
-    this.#all.set(view, { wears: wears.join(), plates: new Plates(this.#stage, this.#press, view) });
+    const plates = new Plates(this.#stage, this.#press, view);
+    const whole = new Map<Object3D, Object3D | null>();
+    view.root.traverse((one) => whole.set(one, one.parent));
+    const within = view.root.children.filter(({ name, visible }) => visible && name.startsWith(this.#models.bay.pack.name) && name.endsWith('shade'));
+    this.#all.set(view, { wears: wears.join(), plates, whole, within });
     this.#free.add(view);
     // For one picture it is drawn where nobody sees it. Then the graphics card knows it, too.
     view.root.position.y = DEEP;
@@ -91,8 +113,15 @@ export class Views {
     return view;
   }
 
-  /** Once for every picture, before it is drawn. */
+  /**
+   * Once for every picture, before it is drawn. The shadows that the parts of an engine throw on each other cost
+   * more than all the others of a car. Nobody misses them under a shut bonnet, nor on the smallest computers.
+   */
   show(): void {
+    for (const [view, { within }] of this.#all) {
+      const seen = view.detail === 'near' && view.isOpen('bonnet') > 0 && this.#stage.quality !== 'low';
+      for (const shade of within) shade.visible = seen;
+    }
     for (const view of this.#drawn) if (this.#free.has(view)) view.root.visible = false;
     [this.#drawn, this.#fresh] = [this.#fresh, []];
   }

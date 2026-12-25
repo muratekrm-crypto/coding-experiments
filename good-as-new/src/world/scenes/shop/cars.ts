@@ -27,6 +27,7 @@ import { Tow } from './tow.ts';
 import { Traffic } from './traffic.ts';
 import type { Kept, Rolling, Spot, Stand, TrafficKit } from './traffic.ts';
 import { Truck } from './truck.ts';
+import { bare } from './plates.ts';
 import { Views } from './views.ts';
 import type { Wears } from './views.ts';
 import { AXLE } from './way.ts';
@@ -78,7 +79,7 @@ export class Car {
     this.signals = now;
     this.#sprung = view.root.getObjectByName('sprung')!;
     this.seats = Object.fromEntries(Object.entries(SEATS).map(([name, at]) => {
-      const seat = this.#sprung.getObjectByName(`sit:${name}`) ?? new Object3D();
+      const seat = new Object3D();
       seat.name = `sit:${name}`;
       seat.position.set(...at);
       this.#sprung.add(seat);
@@ -207,9 +208,9 @@ export class Cars {
 
   async load(): Promise<void> {
     const { stage, models, game } = this.#kit;
-    const [packs, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
-    this.#models = packs;
-    this.#views = new Views(stage, game().content.cars.keklik!, packs, press);
+    const [{ body, ...rest }, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
+    this.#models = { ...rest, body: models.of(bare(body.pack, press.pack)) };
+    this.#views = new Views(stage, game().content.cars.keklik!, this.#models, press);
   }
 
   /** The tow truck. Until it is there, what it would bring is pushed. */

@@ -69,10 +69,11 @@ export default async (play) => {
     await until('it is shut, and one is free to go', ({ dock, cars }) => dock === null && cars[0].doors.bonnet === 0, 5);
     await follow([[1.75, -3.1], [1.7, -1.25], [1.3, 0.3]]);
     await face(Math.PI / 2, 0.1);
+    const given = (await state()).cars[0].id;
     await click('roof');
     await until('it backs out', ({ cars }) => cars[0]?.to === 'gone', 6);
     await follow([[1.3, 1.4], [1.7, 2.6]]);
-    await until('it is gone', ({ cars }) => cars.length === 0, 40);
+    await until('it is gone', ({ cars }) => cars.every(({ id }) => id !== given), 40);
   };
 
   await begin(play);
@@ -99,7 +100,8 @@ export default async (play) => {
 
   // ---- And somebody else ----
   const next = first === 'taxi' ? 'cream' : 'taxi';
-  await gan('send', { arrive: next });
+  // Whoever is next on that day may be on the way already.
+  if (!(await state()).cars.some(({ id }) => id === next)) await gan('send', { arrive: next });
   await follow([[1.7, 1.2]]);
   await until('the next one stands there', ({ cars }) => cars[0]?.id === next && cars[0].spot === 'bay', 60);
   await step(3);
