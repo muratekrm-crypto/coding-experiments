@@ -37,6 +37,8 @@ import { sparing } from '../world/fx/sparse.ts';
 import { DAYLIGHT } from '../world/render/daylight.ts';
 import { Models } from '../world/render/model.ts';
 import { Place, evenVolume } from '../world/render/place.ts';
+import { QUALITIES } from '../world/render/quality.ts';
+import type { QualityName } from '../world/render/quality.ts';
 import { Stage } from '../world/render/stage.ts';
 
 const CAR = 'car';
@@ -225,6 +227,12 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
   loop.on('render', (dt) => stage.draw(dt));
 
   let saved = '';
+  const quality = (name: string): Promise<void> => {
+    if (!(QUALITIES as readonly string[]).includes(name)) throw new Error(`There is no quality "${name}", only ${QUALITIES.join(', ')}`);
+    const changing = stage.setQuality(name as QualityName);
+    whenReady(changing, `quality ${name}`);
+    return changing;
+  };
   const look = cameraMarks(stage.camera, Object.fromEntries(verbs.docks.map(({ id, at, to, fov }) => [id, { p: at, t: to, fov: fov ?? 46 }])));
   provide({
     state: () => ({
@@ -238,6 +246,7 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
       patches: Object.fromEntries(Object.entries(rules.car.parts).flatMap(([slot, { patch }]) => (patch === null ? [] : [[slot, patch]]))),
     }),
     look: counters(stage.renderer, loop),
+    quality,
     cam: (where) => {
       look(free = where);
       stage.blink();
