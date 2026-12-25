@@ -5,7 +5,7 @@
  */
 import { Vector3 } from 'three';
 import type { YouEvent } from '../content/story/index.ts';
-import type { CarId, Command, GameState } from '../sim/index.ts';
+import type { CarId, Command, GameState, PersonId } from '../sim/index.ts';
 import type { Cast } from '../world/scenes/cast.ts';
 import type { TroupeNow } from '../world/scenes/cast/troupe.ts';
 import type { Shop } from '../world/scenes/shop.ts';
@@ -50,7 +50,12 @@ const TURNS = 3.2;
 /** Seconds after which it isn't waited for any more, and that somebody is looked at who has spoken. */
 const PATIENCE = 45;
 const LISTENS = 1.2;
+/** And whoever has just begun something, if he means you, or if you have nothing in your hands. */
+const NOTICES = 5;
+const IDLE: ReadonlySet<string> = new Set(['chain', 'waits', 'out']);
 const OPEN = 0.6;
+/** Seconds until somebody's car goes, if they are in it by then: as long as it takes to put everybody where they were. */
+const GOES = 3;
 
 const unpacked = async (text: string): Promise<Kept> => {
   const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -91,16 +96,24 @@ export class Theatre {
     const { state } = shop.game;
     const cast = { told, story, troupe, held: [], before: null };
     shop.stand({ title: false, x, z, ...turnTo(new Vector3(x, 1.6, z), new Vector3(...look)), shutter: state.days.stage === 'open' ? 1 : 0, parts: { cast } });
-    this.#parks(state, bay);
+    this.#parks(state, bay, troupe);
     [this.#next, this.#at, this.#since, this.#spot] = [mark.next, mark.at, 0, spot];
   }
 
-  #parks({ days }: GameState, bay: CarId | null): void {
-    const { cars } = this.#shop;
+  /** Whoever has paid and isn't here any more has taken his car with him. Whoever is, is about to. */
+  #parks({ days, jobs }: GameState, bay: CarId | null, { people }: TroupeNow): void {
+    const { cars, day } = this.#shop;
     if (bay !== null) cars.put(bay, 'bay');
     const free = ['apron', 'kerb', 'wall'] as const;
     let i = 0;
-    for (const { car, stage, how } of days.callers) if (stage !== 'expected' && stage !== 'gone' && how !== 'foot' && car !== bay && i < free.length) cars.put(car, free[i++]!);
+    for (const { car, who, stage, how, job } of days.callers) {
+      if (stage === 'expected' || stage === 'gone' || how === 'foot' || car === bay || cars.get(car) !== null || i === free.length) continue;
+      const done = job !== null && jobs.find(({ id }) => id === job)?.stage === 'done';
+      if (done && people[who] === undefined) continue;
+      if (done && cars.bay === null) cars.put(car, 'bay');
+      else cars.put(car, free[i++]!);
+      if (done) day.kept = { ...day.kept, leaving: [...day.kept.leaving, { car, how, left: GOES }] };
+    }
   }
 
   /** Before the shop moves. */
@@ -151,6 +164,17 @@ export class Theatre {
     return SPOTS[spot] ?? SPOTS['front']!;
   }
 
+  /** Whoever has begun something just now. */
+  #stirs(): PersonId | null {
+    const { troupe, director: { story } } = this.#cast;
+    let [who, since]: [PersonId | null, number] = [null, story.now - NOTICES];
+    for (const [name, { plays: { now: { asked } } }] of troupe.all) {
+      if (asked === null || asked.since < since || !(IDLE.has(this.#spot) || asked.at === 'you' || asked.looks === 'you')) continue;
+      [who, since] = [name, asked.since];
+    }
+    return who;
+  }
+
   /** One walks there, and looks at whoever speaks. */
   #moves(dt: number): void {
     const { chain, player: { rig } } = this.#shop;
@@ -164,9 +188,12 @@ export class Theatre {
       const step = Math.min(far, WALKS * dt) / far;
       Object.assign(body, { x: body.x + dx * step, z: body.z + dz * step, vx: 0, vz: 0 });
     }
-    const speaks = this.#cast.speaker;
+    const speaks = this.#cast.speaker ?? this.#stirs();
     this.#heard = speaks === null ? { ...this.#heard, ago: this.#heard.ago + dt } : { who: speaks, ago: 0 };
-    const face = this.#heard.ago < LISTENS ? this.#cast.troupe.face(this.#heard.who) : null;
+    const { troupe, room } = this.#cast;
+    const spoken = this.#heard.ago < LISTENS ? troupe.face(this.#heard.who) : null;
+    // Nobody stares at a wall because there is somebody behind it.
+    const face = spoken !== null && room.sees(spoken) ? spoken : null;
     const { yaw, pitch } = turnTo(rig.eye, face ?? new Vector3(...look));
     const by = 1 - Math.exp(-TURNS * dt);
     rig.look.yaw += Math.atan2(Math.sin(yaw - rig.look.yaw), Math.cos(yaw - rig.look.yaw)) * by;

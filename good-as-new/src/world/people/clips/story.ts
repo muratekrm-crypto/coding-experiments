@@ -8,7 +8,7 @@ import { ahead, flat } from '../puppet-moves.ts';
 import type { Side } from '../puppet-rig.ts';
 import { clip } from './actor.ts';
 import type { Actor, Clip, Script } from './actor.ts';
-import { clutched, other, raps, to } from './basics.ts';
+import { besides, clutched, other, raps, to } from './basics.ts';
 import { puts_on, takes_off } from './hat.ts';
 import type { Out, Spot, Touch, Where } from './spots.ts';
 import { GLASS_HIGH } from './things.ts';
@@ -104,7 +104,14 @@ const behind_hand: Clip = clip(['hands', 'body', 'eyes'], function* (a, { how = 
     yield 9;
   }
   yield 3;
-  a.bend({ head: [-3, 0, 0] }, { over: 5 });
+  // It is out. He takes his face out of yours, and looks from there how it was received.
+  a.hand(side, null, { over: 8 });
+  a.bend({ hips: [0, 0, 0], waist: [0, 0, 0], chest: [0, 0, 0], neck: [0, 0, 0], head: [-3, 0, 0], shoulders: [0, 0, 0] }, { over: 8 });
+  yield 4;
+  const { ways } = a.stage.around;
+  // Straight back if there is room, and past the corner of the car if there isn't.
+  const back = a.sits ? undefined : [0.62, 0.48, 0.34].flatMap((far) => [0, 0.3, -0.3, 0.55, -0.55].map((left) => besides(a, -far, left))).find(({ x, z }) => ways?.fits(x, z) !== false);
+  if (back !== undefined) yield* a.walk(back, a.puppet.moves.yaw);
   yield* a.hold(9);
 });
 

@@ -21,7 +21,7 @@ import { GOES_ITSELF, HOLDS, HOMES, ITSELF, ON_FEET, TO_YOU, aim, finds, isFirst
 import type { Movement } from './movement.ts';
 import { REACH } from './reach.ts';
 import type { Room } from './room.ts';
-import { standAt, towards } from './spots.ts';
+import { NOSE, standAt, towards } from './spots.ts';
 import { begins, pieces } from './speech.ts';
 import type { SaysNow } from './speech.ts';
 
@@ -362,7 +362,13 @@ export class Performer {
       case 'goes':
         if (now.you !== null && now.time > 1 && Math.hypot(this.#room.you.x - now.you[0], this.#room.you.z - now.you[1]) > FOLLOWS) this.#goes();
         else if (!person.busy && person.still) this.#got();
-        else if (this.#meets()) this.#arrives();
+        else if (this.#meets()) {
+          const { x, y, z } = this.at;
+          const yaw = yawOf(this.#room.you.clone().sub(this.at).setY(0));
+          person.stop();
+          [now.goal, now.you] = [{ at: [x, y, z], yaw, seat: null }, null];
+          person.do('goes', { at: [x, FACE, z], yaw });
+        }
         else if (this.#stuck(dt)) this.#arrives();
         break;
       case 'does':
@@ -394,9 +400,9 @@ export class Performer {
     const { asked, goal } = this.now;
     const { you } = this.#room;
     const { root, yaw, sits } = this.person.puppet.moves;
-    if (sits || goal?.seat !== null || !TO_YOU.has(ACTS[asked!.does].like)) return false;
+    if (sits || goal?.seat !== null || !TO_YOU.has(ACTS[asked!.does].like) || Math.hypot(goal.at[0] - root.x, goal.at[2] - root.z) < 0.3) return false;
     const to = you.clone().sub(root).setY(0);
-    return to.length() < MEETS && Math.abs(between(yaw, yawOf(to))) < 50;
+    return to.length() < MEETS && to.length() > NOSE && Math.abs(between(yaw, yawOf(to))) < 50;
   }
 
   /** He is where this piece of the way went to. In or out of a car is only a piece of it. */
@@ -427,7 +433,10 @@ export class Performer {
   #done(): void {
     const { now } = this;
     this.#stage('rests');
-    if (ACTS[now.asked!.does].like === 'gets_in') now.rides = true;
+    const { like, how } = ACTS[now.asked!.does];
+    if (like === 'gets_in') now.rides = true;
+    // Whoever has told you something behind his hand has stepped back from you, and stays there.
+    if (like === 'talks' && how !== undefined && now.goal?.seat === null) now.goal = { ...now.goal, at: [this.at.x, this.at.y, this.at.z] };
     if (!isFirst(now.asked!.does) || now.did) return;
     now.did = true;
     this.#goes();

@@ -35,7 +35,7 @@ export const KEKLIK: CarPlaces = {
     'car.out r': [-1.02, 0, -0.1], 'car.out l': [-1.04, 0, 0.14], 'car.foot r': [-0.25, 0.27, -0.24], 'car.foot l': [-0.45, 0.27, -0.2],
     /** For whoever leans out of the window: under his forearm, where his finger goes up without hiding his face, and the tin that he pats. */
     'car.ledge': [-0.9, 0.95, -0.02], 'car.finger': [-1.06, 1.22, 0.2], 'car.flank': [-0.87, 0.8, -0.1],
-    'car.pillar': [-0.72, 1.1, -0.45], 'car.wheel_front': [-0.75, 0.3, -1.21],
+    'car.pillar': [-0.72, 1.1, -0.45], 'car.wheel fl': [-0.75, 0.3, -1.21], 'car.wheel fr': [0.75, 0.3, -1.21], 'car.wheel rl': [-0.75, 0.3, 1.21], 'car.wheel rr': [0.75, 0.3, 1.21],
   },
   seats: {
     'car.seat': { at: [-0.34, 0.4, 0.2], yaw: 0 }, 'car.edge': { at: [-0.6, 0.41, 0.13], yaw: 90 },

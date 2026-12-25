@@ -34,6 +34,9 @@ class Voice {
 
 const TIMES = [0.42, 1.08, 1.5, 2.5, 3.42];
 
+/** A thread drawn out between two fingers sounds like it: all teeth and tendons, and the jaw stays where it is. */
+const DRAWN = ['ciyk', 'teeth'];
+
 /** Metres that the parts of him that count go in each pose, what his mouth is like in it, and how far his jaw hangs. */
 async function performs(name: string, begin: (person: Person, voice: Voice) => void, parts: readonly string[], speaksAfter: number): Promise<{ goes: number[]; mouths: string[]; jaws: number[]; hands: number[]; began: number }> {
   const corner = await Corner.open();
@@ -89,7 +92,7 @@ test('whoever does the noise of a car is at it before it is heard, and every bea
       assert.ok(quiet < loud * 0.7, `${name}, ${how}: he moves ${(quiet * 100).toFixed(1)} cm where nothing is heard, and ${(loud * 100).toFixed(1)} cm on the beat`);
       for (const at of TIMES) {
         const pose = began + Math.round(at * 12);
-        assert.ok(['wide', 'round', 'open'].includes(mouths[pose] as string), `${name}, ${how}: ${mouths[pose]} at ${at} s, where he is heard`);
+        assert.ok(['wide', 'round', 'open', ...(how === 'squeal' ? DRAWN : [])].includes(mouths[pose] as string), `${name}, ${how}: ${mouths[pose]} at ${at} s, where he is heard`);
       }
       for (let pose = began + 22; pose < began + 28; pose++) assert.equal(mouths[pose], 'closed', `${name}, ${how}: his mouth is open where nothing is heard`);
     }
@@ -101,9 +104,12 @@ test('the mouth is the middle of every noise: it opens as far as nobody would in
     for (const how of NOISE_NAMES) {
       const { mouths, jaws, hands, began } = await performs(name, (person) => person.do('noise', { how }), ['head'], 5);
       const heard = jaws.map((jaw, pose) => ({ jaw, pose, mouth: mouths[pose] })).slice(began, began + 44);
-      // Whatever only hisses goes through the teeth.
-      const least = how === 'hiss' ? 9 : 14;
-      assert.ok(Math.max(...heard.map(({ jaw }) => jaw)) > least, `${name}, ${how}: his jaw only goes down by ${Math.max(...jaws).toFixed(0)} degrees`);
+      if (how === 'squeal') assert.ok(heard.filter(({ mouth }) => DRAWN.includes(mouth as string)).length > 8, `${name}, ${how}: nobody sees his teeth`);
+      else {
+        // Whatever only hisses goes through the teeth.
+        const least = how === 'hiss' ? 9 : 14;
+        assert.ok(Math.max(...heard.map(({ jaw }) => jaw)) > least, `${name}, ${how}: his jaw only goes down by ${Math.max(...jaws).toFixed(0)} degrees`);
+      }
       const near = Math.min(...hands.slice(0, began + 44));
       assert.ok(near > 0.24, `${name}, ${how}: a hand is ${(near * 100).toFixed(0)} cm from his head in pose ${hands.indexOf(near)}`);
     }

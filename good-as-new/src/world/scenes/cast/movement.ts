@@ -77,6 +77,8 @@ export function movementOf(does: ActId, at: SpotId, thing: Thing | null, looks: 
     ...(how !== undefined && { how }), ...(clip in ROUND && { times: Math.max(1, Math.round(takes / ROUND[clip]!)) }), ...(held !== null && { with: held }),
     ...(TO_YOU.has(clip) ? { at: 'you' } : ABOUT.has(clip) ? (looks === null ? {} : { at: aim(looks) }) : hand === undefined ? {} : { at: hand }),
   };
+  // Out of whose way that is says whoever comes.
+  if (clip === 'lets_pass') return { clip, args: {} };
   if (clip === 'looks_into') return { clip, args: { ...args, at: 'car.engine' } };
   if (clip === 'pushes') return { clip, args: { at: 'car.tail' } };
   // Getting out of a car is how one gets to where one is wanted, and that is done when one is there.

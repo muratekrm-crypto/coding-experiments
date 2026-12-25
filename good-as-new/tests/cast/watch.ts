@@ -44,6 +44,8 @@ interface Known {
   lasts: Map<string, number>;
   since: number;
   readonly last: Vector3;
+  /** Where he would be a step further on. */
+  readonly next: Vector3;
   seen: boolean;
 }
 
@@ -92,13 +94,14 @@ export class Watch {
       const doing = `${asked?.does ?? 'nothing'} @${asked?.at} ${stage}${person.doing.length > 0 ? ` (${person.doing.join()})` : ''}`;
       let known = this.#known.get(who);
       if (known === undefined || !known.seen) {
-        this.#known.set(who, known = { carries: { r: null, l: null }, rides, lasts: new Map(), since: -1, stood: moves.root.clone(), last: moves.root.clone(), seen: true });
+        this.#known.set(who, known = { carries: { r: null, l: null }, rides, lasts: new Map(), since: -1, stood: moves.root.clone(), last: moves.root.clone(), next: moves.root.clone(), seen: true });
         if (bare.stage.director.facts.open && !rides && bare.sees(moves.root.clone().setY(1.2)) && moves.root.z < DOORS && this.poses > 3) this.#says(who, `is there from one moment to the next, ${doing}`, 0);
       }
       const key = `${asked?.does}`;
       if (stage === 'does' && plays.now.time < POSE * 1.5) this.did.set(key, (this.did.get(key) ?? 0) + 1);
       if (!Number.isFinite(moves.root.x + boneAt(puppet, 'head').y)) this.#says(who, `is nowhere, ${doing}`, 1);
       if (!moves.sits && !rides && flat(known.last, moves.root) > 0.35) this.#says(who, `jumps, ${doing}`, flat(known.last, moves.root));
+      known.next.copy(moves.root).multiplyScalar(2).sub(known.last);
       known.last.copy(moves.root);
       known.rides = rides;
       for (const side of SIDES) {
@@ -132,7 +135,7 @@ export class Watch {
       p.copy(moves.root);
     }
     for (const [who, known] of this.#known) if (!bare.troupe.all.has(who)) {
-      if (known.seen && !known.rides && bare.stage.director.facts.open && bare.sees(known.last.clone().setY(1.2)) && known.last.z < DOORS) this.#says(who, 'is gone from one moment to the next', 0);
+      if (known.seen && !known.rides && bare.stage.director.facts.open && bare.sees(known.next.clone().setY(1.2)) && known.last.z < DOORS) this.#says(who, 'is gone from one moment to the next', 0);
       known.seen = false;
     }
     const speech = bare.stage.director.story.mouth.now;

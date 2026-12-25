@@ -21,6 +21,8 @@ export interface Stand {
 
 /** From the middle of you to the middle of whoever has come to you: near enough for a hand. */
 const WITH_YOU = 0.98;
+/** Nearer than that nobody comes to somebody he only wants to tell something. */
+export const NOSE = 0.8;
 /** Nobody stands closer to you than that by himself. */
 const APART = 0.74;
 /** What is this far round to the side, degrees, one turns to; and then not quite. */
@@ -139,5 +141,7 @@ export function standAt(spot: SpotId, { who, me, from, to, stays, sits }: Wants,
   const before = seat !== null && !sits ? room.seat(seat) : null;
   if (before !== null) at.copy(before.at).setY(0).add(ahead(before.yaw, 0.46));
   const free = beside(me, at, from, room, fixed === true ? yaw + 180 : null);
+  // You stand where he meant to stand and say something to you. He won't do that into your collar.
+  if (fixed !== true && to !== null && to.distanceTo(room.you) < 0.01 && flat(free, room.you) < NOSE) return standAt('you', { who, me, from, to, stays, sits }, room);
   return { at: free, yaw: to === null || fixed === true ? stays ?? yaw : towards(free, to, yaw), seat: null };
 }

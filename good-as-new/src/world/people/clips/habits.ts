@@ -667,9 +667,11 @@ const stretches: Clip = clip(ALL, function* (a) {
   a.mouth(null);
 });
 
+const WHEELS = ['car.wheel fl', 'car.wheel fr', 'car.wheel rl', 'car.wheel rr'] as const;
+
 /** A kick against a front wheel, and another one that stays there: a foot on the tyre, and a look that says how much air is in it. It tells nobody anything, but it has to be done. */
 const tyre: Clip = clip(ALL, function* (a) {
-  const wheel = a.nearest(['car.wheel_front']);
+  const wheel = a.nearest(WHEELS);
   const at = beside_car(a, wheel, 0.42);
   const goes = wheel.clone().sub(at).setY(0).normalize();
   const yaw = yawOf(goes);

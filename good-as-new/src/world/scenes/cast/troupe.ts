@@ -59,7 +59,7 @@ const FIRST: readonly Intent[] = [
 ];
 /** Where people come from: the first of these that you can't see. The street goes on to the left, to the arch. */
 const FROM: readonly (readonly [number, number])[] = [[-5.6, 9.4], [6.4, 9.4], [-9, 9.7], [-14, 9.9], [-20, 10], [-30, 10]];
-/** Seconds after the first light in which whoever is said to be here has been here before. */
+/** Seconds after the first light, or after a load, in which whoever is said to be here has been here before. */
 const DAWN = 3;
 /** Inside the doors of the others in the street, metres. Whoever has one comes out of it and goes back in. */
 const INSIDE = 1.1;
@@ -67,6 +67,8 @@ const DOORS = new Map(Object.values(PLOTS as Readonly<Record<string, Plot>>).fla
   (who === undefined || door === undefined || side === 'ours' ? [] : [[who, new Vector3((door[0] + door[1]) / 2, 0, FRONTS.theirs + INSIDE)]])));
 /** Near enough to it that nobody sees where he went. */
 const AT_DOOR = 0.5;
+/** Half a car, metres: whatever lies within that and doesn't lie on the floor lies on it. */
+const ON_IT = [0.9, 2.1] as const;
 /** How far a beat is ahead of the clock that is told to wait. */
 const HOLD = 0.35;
 
@@ -142,12 +144,24 @@ export class Troupe {
         one.mouth.move([x, y, z]);
         one.mouth.update(dt);
       }
+      this.#clears(who, one);
       const { rides, asked } = one.plays.now;
       const { room } = this.#company;
       if (!one.leaves && asked?.at !== 'away') continue;
       const door = DOORS.get(who);
       const { at, now: { stage } } = one.plays;
       if (rides ? room.car(who) === null : at.z > 6 && (!room.sees(at) || (door !== undefined && (stage === 'rests' || door.distanceTo(at) < AT_DOOR)))) this.#leaves(who);
+    }
+  }
+
+  /** A glass on a wing doesn't stay in the air when the car goes: whoever put it there has taken it away. */
+  #clears(who: PersonId, { person: { things } }: One): void {
+    const car = this.#company.room.car(who);
+    if (car === null || !car.rolls) return;
+    const [wide, long] = ON_IT;
+    for (const [thing, at] of [...things.lying()]) {
+      const { x, y, z } = new Vector3(...at).applyMatrix4(car.at.clone().invert());
+      if (y > 0.4 && Math.abs(x) < wide && Math.abs(z) < long) things.hide(thing);
     }
   }
 
@@ -252,6 +266,7 @@ export class Troupe {
 
   /** Everybody as they were. Whoever hasn't been fetched yet isn't here yet: call it once they are. */
   load({ people }: TroupeNow): void {
+    this.#open = 0;
     for (const who of [...this.all.keys()]) this.#leaves(who);
     for (const [name, kept] of Object.entries(people)) {
       const who = name as PersonId;

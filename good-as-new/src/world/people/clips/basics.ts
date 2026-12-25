@@ -4,6 +4,7 @@ import { ahead, between, flat, yawOf } from '../puppet-moves.ts';
 import type { Seat } from '../puppet-moves.ts';
 import type { Feeling } from '../face.ts';
 import { POSES } from '../puppet-poses.ts';
+import type { Pose } from '../puppet-poses.ts';
 import type { PoseName } from '../puppet-poses.ts';
 import type { Side } from '../puppet-rig.ts';
 import { ALL, clip } from './actor.ts';
@@ -126,7 +127,12 @@ const stands: Clip = clip(ALL, function* (a) {
         a.calm(8);
         a.hand(side, POSES.brim[side] as Where, { over: 9 });
         if (now === 'hip_and_hat') a.hand(other(side), 'hip', { over: 8 });
-      } else a.pose(now, { over: 9 });
+      } else {
+        a.pose(now, { over: 9 });
+        // A hand that this one has no use for hangs, and isn't left where the last one had it.
+        const { r, l, both }: Pose = POSES[now];
+        for (const [side, at] of [['r', r ?? both], ['l', l ?? both]] as const) if (at === undefined) a.hand(side, null, { over: 9 });
+      }
       for (const { side, how } of full) a.hand(side, how, { over: 7 });
       was = all;
     }

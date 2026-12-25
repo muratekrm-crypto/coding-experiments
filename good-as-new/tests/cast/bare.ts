@@ -15,6 +15,7 @@ import { PLACES } from '../../src/world/scenes/cast/reach.ts';
 import type { Room, Wheels } from '../../src/world/scenes/cast/room.ts';
 import type { Caption } from '../../src/world/scenes/cast/speech.ts';
 import { Troupe } from '../../src/world/scenes/cast/troupe.ts';
+import type { TroupeNow } from '../../src/world/scenes/cast/troupe.ts';
 import type { Stage } from '../../tools/story/stage.ts';
 import { mouldOf } from '../puppet/people.ts';
 
@@ -45,6 +46,21 @@ async function fetched(): Promise<void> {
   }
 }
 
+/** The car before you: where its middle is, where it rolls to, and whose it is. */
+interface Rolls {
+  z: number;
+  to: number;
+  readonly who: PersonId | null;
+}
+
+export interface KeptBare {
+  readonly car: Rolls | null;
+  readonly you: readonly number[];
+  readonly ahead: readonly number[];
+  readonly shoves: boolean;
+  readonly troupe: TroupeNow;
+}
+
 export class Bare implements Room {
   readonly ways: Ways;
   readonly you = new Vector3(1.55, 1.6, 2.7);
@@ -55,8 +71,7 @@ export class Bare implements Room {
   readonly told: { who: string; what: string; much: number }[] = [];
   /** Called after every pose. */
   onPose: () => void = () => {};
-  /** The car before you: where its middle is, and whether it still rolls. */
-  #car: { z: number; to: number } | null = null;
+  #car: Rolls | null = null;
   #blocked = NaN;
   #shoves = false;
   #moves = false;
@@ -107,12 +122,12 @@ export class Bare implements Room {
   }
 
   #rolls(): void {
-    const { hasCar } = this.stage.shop.bench;
-    if (hasCar && this.#car === null) this.#car = { z: 7.7, to: 0 };
+    const { shop: { bench: { hasCar } }, game: { state: { days } } } = this.stage;
+    if (hasCar && this.#car === null) this.#car = { z: 7.7, to: 0, who: days.callers.findLast(({ stage }) => stage === 'in')?.who ?? null };
     if (this.#car === null) return;
     // Nobody's car goes home without them.
-    const boards = [...this.troupe.all.values()].some(({ plays: { now } }) => !now.rides && now.asked?.at === 'seat');
-    if (!hasCar && !boards) this.#car.to = 12;
+    const owner = this.#car.who === null ? undefined : this.troupe.all.get(this.#car.who);
+    if (!hasCar && owner?.plays.now.rides !== false) this.#car.to = 12;
     const left = this.#car.to - this.#car.z;
     // Whoever has it pushed waits until there is a shoulder against it.
     const pushed = [...this.troupe.all.values()].some(({ person }) => person.doing.includes('pushes'));
@@ -123,6 +138,30 @@ export class Bare implements Room {
     if (Object.is(now, this.#blocked)) return;
     this.#blocked = now;
     this.ways.block('car', this.#car === null ? null : carSolid(0, now, 0));
+  }
+
+  /** A car stands in the bay, whatever the game says. */
+  parks(): void {
+    this.#stands({ z: 0, to: 0, who: null });
+  }
+
+  #stands(car: Rolls | null): void {
+    this.#car = car;
+    this.#places = placesOf(KEKLIK, new Matrix4().makeTranslation(0, 0, car?.z ?? 0));
+    this.#blocked = car === null ? NaN : Math.round(car.z * 2) / 2;
+    this.ways.block('car', car === null ? null : carSolid(0, this.#blocked, 0));
+  }
+
+  save(): KeptBare {
+    return structuredClone({ car: this.#car, you: this.you.toArray(), ahead: this.ahead.toArray(), shoves: this.#shoves, troupe: this.troupe.save() });
+  }
+
+  load({ car, you, ahead, shoves, troupe }: KeptBare): void {
+    this.#stands(car);
+    this.you.fromArray(you);
+    this.ahead.fromArray(ahead);
+    this.#shoves = shoves;
+    this.troupe.load(troupe);
   }
 
   for(): Room {

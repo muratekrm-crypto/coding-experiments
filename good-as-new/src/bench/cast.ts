@@ -112,7 +112,7 @@ function handle(app: App): Handle {
         (app.picture!.scene as Shop).step(STEP);
       }
       plain.send(command);
-      return scene === undefined ? undefined : begins(scene, nth);
+      if (scene !== undefined) whenReady(begins(scene, nth), `"${scene}"`);
     },
     point: (name) => cast?.troupe.face(name) ?? plain.point(name),
   };
