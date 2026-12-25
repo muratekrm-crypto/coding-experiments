@@ -13,6 +13,8 @@ const ALL = ['none', 'clamp_dirty', 'belt_slack', 'plug_fouled'];
 /** Turns a minute: it runs by itself, it stands, and as fast as a starter turns it. */
 const [RUNS, STANDS, CRANKS] = [500, 5, 60];
 const EVENING = 1190;
+/** As loud as a squeal has to be to be heard over an engine. */
+const SQUEALS = 0.15;
 /** A furred clamp fails now and then. This one does at the first turn, and clicks. */
 const SEEDS = { clamp_dirty: '&seed=9' };
 
@@ -40,7 +42,8 @@ export default async (play) => {
     await step(1);
   };
   const comes = async (cause) => {
-    await page.evaluate((search) => history.replaceState(null, '', `?${search}`), query.replace(/visit=\w+/, `visit=${cause}${SEEDS[cause] ?? ''}`));
+    // The rest of the address stays: without its `test=1` the page would be sent back to the first car.
+    await page.evaluate((to) => history.replaceState(null, '', location.search.replace(/visit=\w+(&seed=\d+)?/, to)), `visit=${cause}${SEEDS[cause] ?? ''}`);
     await reload();
     const first = !begun;
     begun = true;
@@ -126,7 +129,7 @@ export default async (play) => {
       expect((await rpm()) < STANDS, 'and the hand has given up');
       await shot('clamp-after');
     },
-    /** A belt that slips has a harder life with the lights on. */
+    /** A belt that slips squeals from a cold start on, and with the lights too. */
     async belt_slack() {
       await walks();
       await uses('key');
@@ -146,7 +149,7 @@ export default async (play) => {
       const lit = await loudest(3);
       await shot('belt-lights');
       log(`it squeals ${without.toFixed(2)} without lights and ${lit.toFixed(2)} with them`);
-      expect(lit > without, 'the lights are one load more');
+      expect(Math.min(without, lit) > SQUEALS, 'one hears the belt');
       await gan('send', { minute: EVENING });
       await step(1);
       await moveTo('lights', 0.4);
