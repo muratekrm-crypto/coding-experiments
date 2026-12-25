@@ -62,7 +62,8 @@ async function start() {
   if (await ask('/do', '').then(() => true, () => false)) return void console.log(`"${values.name}" is open already`);
   rmSync(socketPath, { force: true });
   const out = openSync(log, 'w');
-  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), 'serve', ...process.argv.slice(3)], { detached: true, stdio: ['ignore', out, out], cwd: process.cwd() });
+  const options = Object.entries(values).flatMap(([name, value]) => (typeof value === 'string' ? [`--${name}`, value] : value ? [`--${name}`] : []));
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), 'serve', ...options], { detached: true, stdio: ['ignore', out, out], cwd: process.cwd() });
   closeSync(out);
   const isOpen = () => existsSync(socketPath) && ask('/do', '').then(() => true, () => false);
   // Opening can take minutes: the page waits for a render slot.
