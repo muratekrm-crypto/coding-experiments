@@ -92,6 +92,18 @@ vec2 ripples(vec2 p) {
   return lean;
 }
 
+/** As long as it rains the ground is as wet as it can be. As soon as it has stopped it begins to dry, and no drop falls any more. */
+float rained() { return smoothstep(0.92, 1.0, uRain); }
+
+/** 0 on the ground right before the door, 1 under the open sky: whoever has a gate that high has a roof over it. */
+float underRoof(vec3 p) {
+  if (uOpening.z <= uOpening.x) return 1.0;
+  vec2 out_ = max(vec2(uOpening.x - 0.55 - p.x, uOpeningAt - p.z), vec2(p.x - uOpening.z - 0.55, p.z - uOpeningAt - 1.45));
+  float ragged = (texture(uCraft, vec3(p.xz * 0.45, uGrimeLayer), 1.0).r - 0.5) * 0.7;
+  // It splashes in a little way, and feet carry the rest.
+  return mix(0.16, 1.0, smoothstep(-0.30, 0.02, max(out_.x, out_.y) + ragged * 0.35));
+}
+
 /** Directions of U and V on the surface, from how they change across the screen. */
 mat3 grainFrame(vec3 n, vec3 p, vec2 uv) {
   vec3 px = dFdx(p), py = dFdy(p);
@@ -143,7 +155,7 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   vec3 colour = tint * mix(c.low, c.high, clamp(tone, 0.0, 1.0));
   colour *= 1.0 + (clouds - 0.5) * c.clouds * 1.6;
   float metal = c.metal, coat = c.coat, fuzz = c.fuzz, streak = c.streak, bleed = c.bleed, deep = c.deep;
-  float hollow = mix(1.0, smoothstep(-0.15, 0.62, tone), c.hollow), pool = 0.0;
+  float hollow = mix(1.0, smoothstep(-0.15, 0.62, tone), c.hollow), pool = 0.0, runs = 0.0;
 
   // Rubbed bare: the edge follows scuffs and the picture itself, never the shape of the mesh.
   float rub = mask.y * smoothstep(0.02, 0.2, mask.y);
@@ -192,21 +204,26 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
     float oil = clamp(mask.w + grime.x * (0.35 + 0.9 * patchy.a) * mix(1.15, 0.75, up), 0.0, 1.0);
     oil = smoothstep(0.25, 0.75, oil + (clouds - 0.5) * 0.5 * smoothstep(0.02, 0.4, oil));
     float flatness = smoothstep(0.6, 0.98, plain.y);
-    float rain = clamp(uRain * smoothstep(0.35, 0.0, inside) + grime.w, 0.0, 1.0);
+    float rain = clamp(uRain * smoothstep(0.35, 0.0, inside) * (flatness > 0.0 ? underRoof(pos) : 1.0) + grime.w, 0.0, 1.0);
     if (rain > 0.02 && flatness > 0.0) {
       // Puddles lie in the hollows of the ground, which know nothing of tiles or stones.
       // Water has a smooth shore, so the clouds are read from one of their small pictures.
       float low = texture(uCraft, vec3(pos.xz * 0.085 + 0.41, uGrimeLayer), 3.5).r;
-      pool = flatness * rain * smoothstep(0.47, 0.42, low + (tone - c.mean) * 0.08 + (1.0 - rain) * 0.3);
+      low += (texture(uCraft, vec3(pos.zx * 0.27 + 0.13, uGrimeLayer), 2.0).r - 0.5) * 0.16;
+      pool = flatness * smoothstep(0.02, 0.5, rain) * smoothstep(0.50, 0.45, low + (tone - c.mean) * 0.10 + (1.0 - rain) * 0.25);
+      // Between them it runs down to the drain in thin sheets.
+      runs = flatness * rain * smoothstep(0.42, 0.62, texture(uCraft, vec3(pos.x * 0.61 + 0.3 * low, pos.z * 0.10 - uClock * 0.05 * rained(), uGrimeLayer), 1.0).r);
     }
-    float water = clamp(max(rain * 0.7, pool), 0.0, 1.0);
+    float water = clamp(max(rain * mix(0.45, 0.85, up), pool), 0.0, 1.0);
     float film = max(oil, water);
-    colour *= mix(vec3(1.0), mix(vec3(1.0 - c.soak), vec3(0.42, 0.33, 0.25), oil * 0.8), film);
+    // Wet stone is darker, and its colour is deeper than a shadow would make it.
+    colour = mix(colour, colour * colour / (max(colour.r, max(colour.g, colour.b)) + 1e-3), 0.45 * water);
+    colour *= mix(vec3(1.0), mix(vec3((1.0 - c.soak) * 0.62), vec3(0.42, 0.33, 0.25), oil * 0.8), film);
     rough = mix(rough, 0.34, film * 0.8);
-    float skin = max(oil * 0.85, max(pool, water * 0.6));
-    c.coatRough = mix(c.coatRough, mix(0.22, 0.035, max(pool, oil * 0.6)), step(coat, skin));
+    float skin = max(oil * 0.85, max(pool, water * mix(0.7, 0.95, runs)));
+    c.coatRough = mix(c.coatRough, mix(mix(0.17, 0.10, runs), 0.035, max(pool, oil * 0.6)), step(coat, skin));
     coat = max(coat, skin);
-    slope *= 1.0 - max(pool * 0.97, oil * 0.45);
+    slope *= 1.0 - max(max(pool * 0.97, runs * 0.55), oil * 0.45);
     fuzz *= 1.0 - film * 0.8;
   }
 
@@ -238,9 +255,15 @@ Surface readSurface(vec3 pos, vec3 eye, vec3 plain, vec2 uv, vec3 tint, float sh
   s.coatRough = clamp(sqrt(sqrt(ca * ca + spread * 0.5)) - shine * 0.08, 0.02, 1.0);
   // Clear coat fills most of the relief and shows the rest as a slight waviness.
   s.coatNormal = normalize(mix(plain, n, 0.55));
-  if (pool > 0.05 && uRain > 0.05 && near > 0.0) {
-    vec2 lean = ripples(pos.xz) * 0.16 * pool * sqrt(near) * uRain * (1.0 - inside);
-    s.coatNormal = normalize(s.coatNormal + vec3(lean.x, 0.0, lean.y));
+  float hit = max(pool, runs * 0.45) * rained() * (1.0 - inside);
+  if (hit > 0.02) {
+    // Across the street a ring is finer than a pixel, but the water is still never quite even.
+    float seen = smoothstep(13.0, 2.0, distance(pos, cameraPosition));
+    if (seen > 0.0) {
+      vec2 lean = ripples(pos.xz) * 0.24 * hit * seen;
+      s.coatNormal = normalize(s.coatNormal + vec3(lean.x, 0.0, lean.y));
+    }
+    s.coatRough = mix(s.coatRough, 0.12, hit * (1.0 - seen) * 0.8);
   }
   s.graze = 1.0 - smoothstep(0.015, 0.2, curve);
   s.fuzz = fuzz;

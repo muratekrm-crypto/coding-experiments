@@ -65,23 +65,24 @@ flat varying vec3 vUp;
 flat varying vec3 vOut;
 void main() {
   vec4 t = texture(uWool, vUv);
-  float cover = smoothstep(vCut.x, vCut.x + 0.20, t.a);
+  float cover = smoothstep(vCut.x, vCut.x + 0.30, t.a);
   if (cover < 0.01) discard;
   vec2 lean = t.xy * 2.0 - 1.0;
   lean.x *= vCut.w;
   // The torn rim of a tuft is thin, and where it has been pulled apart all of it is.
   float thick = clamp((t.a - vCut.x) * 1.6 + t.z * 0.7, 0.0, 1.0);
-  vec3 n = normalize(vSide * lean.x * 1.25 + vUp * lean.y * 1.25 + vOut * sqrt(max(0.05, 1.0 - dot(lean, lean))));
-  float inner = vCut.y * mix(0.50, 1.0, smoothstep(0.02, 0.42, t.z + (1.0 - thick) * 0.3));
+  vec3 n = normalize(vSide * lean.x + vUp * lean.y + vOut * sqrt(max(0.05, 1.0 - dot(lean, lean))));
+  float inner = vCut.y * mix(0.70, 1.0, smoothstep(0.02, 0.42, t.z + (1.0 - thick) * 0.3));
 
   float clearly;
   vec3 to = mainLight(clearly);
   float facingIt = dot(n, to) * clearly;
-  vec3 front = fromVolume(n) * mix(vec3(0.84, 0.97, 1.14), vec3(1.12, 1.0, 0.86), smoothstep(-0.6, 0.7, facingIt)) * (1.0 + facingIt * 0.7);
+  vec3 front = fromVolume(n) * mix(vec3(0.92, 0.985, 1.07), vec3(1.10, 1.0, 0.88), smoothstep(-0.6, 0.7, facingIt)) * (1.0 + facingIt * 0.55);
   // Held against the light, cotton glows, and most where there is least of it.
   float against = max(dot(to, -vOut), 0.0) * clearly;
   vec3 behind = fromVolume(-vOut) * (0.30 + 1.5 * against * against);
-  vec3 light = front * inner + behind * exp(-3.2 * thick) * 0.9;
+  // White cotton swallows next to nothing: light that has gone in comes out again somewhere, whichever side it came from.
+  vec3 light = front * inner * 1.15 + vec3(vRed.w, vGreen.w, vBlue.w) * 0.45 * vCut.y + behind * exp(-3.2 * thick) * 0.9;
 
   if (vLit.x > 0.0 && most(uSunColour) > 0.0) {
     float nl = dot(n, uSunTo), into = max(dot(uSunTo, -vOut), 0.0);
@@ -118,8 +119,16 @@ function card(): InstancedBufferGeometry {
   return shape.setAttribute('position', new BufferAttribute(new Float32Array(position), 3)).setIndex(index) as InstancedBufferGeometry;
 }
 
-/** The picture, with smaller ones for tufts that are far away. */
-export async function loadWool(stage: Stage): Promise<WebGLRenderTarget> {
+const loaded = new WeakMap<Stage, Promise<WebGLRenderTarget>>();
+
+/** The picture, with smaller ones for tufts that are far away. Whoever asks gets the same one. */
+export function loadWool(stage: Stage): Promise<WebGLRenderTarget> {
+  let wool = loaded.get(stage);
+  if (wool === undefined) loaded.set(stage, wool = unpackWool(stage));
+  return wool;
+}
+
+async function unpackWool(stage: Stage): Promise<WebGLRenderTarget> {
   const grey = await stage.pictures.grey('assets/fx/wool.webp');
   const side = (grey.image as { width: number }).width / 2;
   const target = new WebGLRenderTarget(side, side, { depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });

@@ -38,7 +38,7 @@ interface Known {
   /** How full the next drop is, 0 to 1. */
   drop: number;
   time: number;
-  strings: readonly [Source, Source, Source];
+  strings: readonly Source[];
   at: Vector3;
   colour: ColourName;
 }
@@ -49,6 +49,8 @@ const DROP = 0.0034;
 /** Seconds between two drops, when there is hardly any and when it is nearly a string. */
 const SLOW = 2.6;
 const FAST = 0.16;
+/** Into how many strings a jet falls at most. */
+const STRINGS = 5;
 /** Metres that a spark jumps at most, in how many corners. */
 const LEAP = 0.055;
 const CORNERS = 7;
@@ -71,7 +73,7 @@ export class Outpour {
     this.water = new Water(420, space, this.puddles);
     this.threads = new Threads(stage, 520);
     for (let i = 0; i < 40; i++) {
-      this.#known.push({ key: '', of: 0, mouth: mouth(), quiet: 1000, was: 0, beat: 0, drop: 0, time: 0, strings: [source(), source(), source()], at: new Vector3(), colour: 'white' });
+      this.#known.push({ key: '', of: 0, mouth: mouth(), quiet: 1000, was: 0, beat: 0, drop: 0, time: 0, strings: Array.from({ length: STRINGS }, source), at: new Vector3(), colour: 'white' });
     }
     for (let i = 0; i < 6; i++) this.#arcs.push({ known: null, much: 0, way: new Vector3() });
   }
@@ -130,18 +132,18 @@ export class Outpour {
     known.time += dt;
     // Falling pressure lets it sink back in jerks, not evenly.
     const push = amount * (0.86 + 0.14 * Math.sin(known.time * 17) * Math.sin(known.time * 6.1));
-    for (let i = 0; i < 3; i++) this.#string(known, i, dt, at, way, 1.4 + 7.4 * Math.sqrt(push), 0.0062 * Math.sqrt(0.25 + push), 'coolant', 0.045, 0.26);
+    for (let i = 0; i < STRINGS; i++) this.#string(known, i, dt, at, way, 1.4 + 7.4 * Math.sqrt(push), 0.0052 * Math.sqrt(0.25 + push), 'coolant', 0.05, 0.22);
     this.cotton.breathe('billow', known.mouth, dt, at, way, clamp(0.25 + amount), 'white');
   }
 
   #string(known: Known, i: number, dt: number, at: Vector3, way: Vector3, speed: number, r: number, colour: ColourName, astray: number, holds: number): void {
     // Each string sways by itself, so that a jet is a bundle and never a pipe.
     const t = known.time, wild = astray * speed;
-    velocity.copy(way).multiplyScalar(speed * (1 - 0.06 * i));
+    velocity.copy(way).multiplyScalar(speed * (1 - 0.05 * i));
     velocity.x += wild * (Math.sin(t * 7.3 + i * 2.1) + 0.5 * Math.sin(t * 19 + i * 5));
     velocity.y += wild * 0.5 * Math.sin(t * 8.9 + i * 3.3);
     velocity.z += wild * (Math.cos(t * 6.1 + i * 2.7) + 0.5 * Math.sin(t * 23 + i * 4));
-    this.water.pour(known.strings[i as 0 | 1 | 2], dt, at, velocity, r * (1 - 0.2 * i), colour, holds);
+    this.water.pour(known.strings[i]!, dt, at, velocity, r * (1 - 0.13 * i), colour, holds);
   }
 
   #smokes({ key, at, way, amount, colour }: Emission, dt: number, known: Known): void {
@@ -185,8 +187,8 @@ export class Outpour {
       return;
     }
     // As the pressure falls it goes less far, gets thin and at last only runs down.
-    const strings = amount > 0.45 ? 3 : amount > 0.12 ? 2 : 1;
-    for (let i = 0; i < strings; i++) this.#string(known, i, dt, at, way, 0.35 + 5.4 * amount, 0.0012 + 0.0034 * Math.sqrt(amount), colour, 0.05 + 0.03 * i, 0.03 + 0.17 * amount);
+    const strings = 1 + Math.min(STRINGS - 1, Math.floor(amount * 7));
+    for (let i = 0; i < strings; i++) this.#string(known, i, dt, at, way, 0.35 + 5.4 * amount, 0.0010 + 0.0020 * Math.sqrt(amount), colour, 0.04 + 0.022 * i, 0.02 + 0.09 * amount);
   }
 
   #drips({ amount }: Emission, dt: number, known: Known): void {

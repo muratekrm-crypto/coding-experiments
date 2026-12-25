@@ -14,7 +14,7 @@ import type { PerspectiveCamera, ShaderMaterial } from 'three';
 import { luck } from '../looks/motion/twos.ts';
 import type { Stage } from '../render/stage.ts';
 import { stuff } from '../fx/stuff.ts';
-import { CLEAR, THREAD_FRAGMENT, THREAD_VERTEX, knowsPixels, strip } from '../fx/threads.ts';
+import { CLEAR, FOIL, THREAD_FRAGMENT, THREAD_VERTEX, knowsPixels, strip } from '../fx/threads.ts';
 import { GROUND } from './ground.ts';
 
 /** An edge that water runs off, from one end to the other, metres. */
@@ -35,9 +35,9 @@ export interface Cover {
 }
 export const COVERS = 6;
 
-/** The four kinds of thread, as the program below knows them: near rain, far rain, drops off an edge, strings off an edge. */
 /** How many threads there are at most, and how many crowns stand on the ground. */
-const [NEARS, FARS, CROWNS] = [420, 760, 190];
+const [NEARS, FARS, CROWNS] = [560, 1300, 240];
+/** The four kinds of thread, as the program below knows them: near rain, far rain, drops off an edge, strings off an edge. */
 const [NEAR, FAR, DROPS, STRING] = [0, 1, 2, 3] as const;
 /** From how high above the ground it is drawn. */
 const HIGH = 8;
@@ -79,8 +79,8 @@ void main() {
     p.xz += uGust * (${HIGH.toFixed(1)} - p.y);
     if (covered(p)) { none(); return; }
     vec3 run = normalize(vec3(uGust.x, -1.0, uGust.y));
-    float span = (far ? 0.30 : 0.13) * (0.6 + 0.9 * seed.z), r = far ? 0.0019 : 0.0013;
-    thread(p, r, p - run * span, r * 0.8, run, run, 1.0, ${CLEAR}.0, 0.0, clear);
+    float span = (far ? 0.50 : 0.24) * (0.6 + 0.9 * seed.z), r = far ? 0.0044 : 0.0021;
+    thread(p, r, p - run * span, r * 0.8, run, run, 1.0, ${FOIL}.0, seed.x * 7.0, clear);
     return;
   }
   // Water that has gathered somewhere: it swells, lets go, and falls faster and faster.
@@ -97,7 +97,7 @@ void main() {
     // By the way fallen and not by time: how fast it goes there gives how far aside.
     float ta = sqrt(2.0 * down * a / 9.8), tb = sqrt(2.0 * down * b / 9.8);
     vec3 pa = origin.xyz + hang + vec3(v.x * ta, -down * a, v.z * ta), pb = origin.xyz + next + vec3(v.x * tb, -down * b, v.z * tb);
-    float thick = 0.0036 * (0.5 + 0.5 * wet);
+    float thick = 0.0052 * (0.5 + 0.5 * wet);
     vec3 run = normalize(pb - pa);
     thread(pa, thick * (1.0 - 0.45 * a), pb, b > 0.9 ? 0.0006 : thick * (1.0 - 0.45 * b), run, run, 0.0, ${CLEAR}.0, 0.0, clear);
     return;
@@ -106,7 +106,7 @@ void main() {
   float swells = period * 0.18;
   vec3 v = leaves.xyz * (0.8 + 0.4 * luck(n)) + vec3(uGust.x, 0.0, uGust.y) * 1.2;
   vec3 p = origin.xyz + vec3((luck(n + 0.2) - 0.5) * 0.05, 0.0, (luck(n + 0.6) - 0.5) * 0.02);
-  float r = 0.0026 + 0.0018 * seed.z;
+  float r = 0.0036 + 0.0026 * seed.z;
   if (age < swells) {
     r *= age / swells;
     vec3 down = vec3(0.0, -1.0, 0.0);
@@ -118,7 +118,7 @@ void main() {
   if (p.y < groundAt(p.z)) { none(); return; }
   vec3 now = v + vec3(0.0, -9.8 * t, 0.0);
   float speed = length(now);
-  thread(p, r, p - now * min(0.016, 0.05 / speed), r * 0.7, now / speed, now / speed, 1.0, ${CLEAR}.0, 0.0, clear);
+  thread(p, r, p - now * min(0.022, 0.07 / speed), r * 0.7, now / speed, now / speed, 1.0, ${CLEAR}.0, 0.0, clear);
 }
 `;
 

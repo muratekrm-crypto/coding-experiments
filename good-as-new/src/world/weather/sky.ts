@@ -15,6 +15,7 @@ const COMES = 14;
 /** Seconds until ground under the open sky is soaked, and until it is dry again. */
 const SOAKS = 16;
 const DRIES = 420;
+const DRIPS = 0.92;
 /** Hours, played in seconds, until snow lies as high as it gets, and until it is gone. */
 const SETTLES = 90;
 const MELTS = 240;
@@ -41,8 +42,13 @@ export class Sky {
     this.rain = goal.look === 'rain' ? goal.much : 0;
     this.snow = goal.look === 'snow' ? goal.much : 0;
     this.fog = goal.look === 'fog' ? goal.much : 0;
-    this.wet = Math.max(this.rain > 0 ? Math.min(1, 0.55 + this.rain) : 0, this.fog * 0.35, this.snow * 0.15);
+    this.wet = this.#soaked;
     this.lies = this.snow;
+  }
+
+  /** What the ground is on its way to. Above 0.92 the renderer has drops fall into the puddles. */
+  get #soaked(): number {
+    return Math.max(this.rain > 0 ? DRIPS + (1 - DRIPS) * Math.min(1, this.rain * 1.8) : 0, this.fog * 0.35, this.snow * 0.15);
   }
 
   step(dt: number, goal: Weather): void {
@@ -57,8 +63,9 @@ export class Sky {
     this.rain = towards(this.rain, is('rain'), most);
     this.snow = towards(this.snow, is('snow'), most);
     this.fog = towards(this.fog, is('fog'), most);
-    const soaked = Math.max(this.rain > 0 ? Math.min(1, 0.55 + this.rain) : 0, this.fog * 0.35, this.snow * 0.15);
-    this.wet = towards(this.wet, soaked, soaked > this.wet ? dt / SOAKS : dt / DRIES);
+    const soaked = this.#soaked;
+    // The last drops are gone from the puddles long before the puddles are.
+    this.wet = towards(this.wet, soaked, soaked > this.wet ? dt / SOAKS : this.wet > DRIPS ? dt * 0.04 : dt / DRIES);
     this.lies = towards(this.lies, this.snow, this.snow > this.lies ? dt / SETTLES : dt / MELTS);
   }
 }

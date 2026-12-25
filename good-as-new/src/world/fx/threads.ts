@@ -17,6 +17,8 @@ export const CRUMB = 2;
 export const BUBBLE = 3;
 /** A soft light round a spark, on what is in the air there. */
 export const HALO = 4;
+/** Rain: a ribbon of silver foil. */
+export const FOIL = 5;
 
 export const THREAD_VERTEX = /* glsl */ `
 varying vec4 vThread;    // across, along, how much of a pixel it fills, made of
@@ -99,8 +101,10 @@ vec4 resin(vec3 n, vec3 eye, vec3 stain, float body) {
     glint += lamp * (pow(max(dot(n, normalize(way + eye)), 0.0), 90.0) * 9.0 + stain * 0.10);
   }
   float dyed = 1.0 - min(stain.r, min(stain.g, stain.b)) / most(stain);
-  vec3 through = past * mix(vec3(1.0), stain, 0.35 + 0.65 * dyed) * 0.9 + stain * level * (0.12 + 0.55 * dyed);
+  vec3 through = past * mix(vec3(1.0), stain, 0.35 + 0.65 * dyed) * 0.9 + stain * level * (0.30 + 0.40 * dyed);
   float cover = clamp(body + (1.0 - body) * f + dyed * 0.35, 0.0, 1.0);
+  // Old oil lets nothing through.
+  cover = mix(cover, 0.97, smoothstep(0.35, 0.03, most(stain)));
   return vec4(through * (cover - f * cover) + off * f + glint, cover);
 }
 
@@ -109,7 +113,7 @@ vec3 filmed(float x) { return 0.5 + 0.5 * cos(6.2831 * (x + vec3(0.0, 0.33, 0.67
 
 vec4 threadColour() {
   vec2 q = vThread.xy;
-  float half_ = vRod.y, r = vRod.x, off = abs(q.x), end = 0.0;
+  float half_ = vRod.y, r = vRod.x, off = abs(q.x), end = 0.0, ropy = 0.0;
   if (vRod.w > 0.5) {
     // Round at both ends, thinner behind: what falls has a tail.
     float along = q.y * half_, straight = max(half_ - r, 0.0);
@@ -117,11 +121,17 @@ vec4 threadColour() {
     float tail = 1.0 - 0.75 * smoothstep(-0.2, 1.0, q.y) * smoothstep(0.4, 1.5, straight / r);
     off = length(vec2(q.x / tail, end));
     q.x /= tail;
+  } else {
+    // What runs is never as even as a tube: it is wrung like a rope, and the twist runs along with it.
+    float s = dot(vPos, normalize(vAlong)) - uClock * 2.3;
+    ropy = 0.55 * sin(s * 290.0 + q.x * 1.6) + 0.35 * sin(s * 610.0 - q.x * 2.4 + 1.0);
+    off /= 0.78 + 0.22 * sin(s * 170.0 + 0.7);
+    q.x = clamp(q.x / (0.78 + 0.22 * sin(s * 170.0 + 0.7)), -1.0, 1.0);
   }
   float edge = fwidth(off) + 1e-4, fills = vThread.z * (1.0 - smoothstep(1.0 - min(edge, 0.7), 1.0, off));
   if (fills < 0.01) return vec4(0.0);
   float deep = sqrt(max(0.0, 1.0 - min(off * off, 1.0)));
-  vec3 eye = vToEye, n = normalize(vAcross * q.x + vAlong * end + eye * (deep + 0.05));
+  vec3 eye = vToEye, n = normalize(vAcross * q.x + vAlong * (end + ropy * 0.55) + eye * (deep + 0.05));
   int madeOf = int(vThread.w + 0.5);
   if (madeOf == ${GLOWING}) {
     // White where it is hottest.
@@ -131,6 +141,18 @@ vec4 threadColour() {
   if (madeOf == ${HALO}) {
     float soft = max(0.0, 1.0 - off);
     return vec4(shown(vStain * vRod.z * soft * soft * soft), 0.0);
+  }
+  if (madeOf == ${FOIL}) {
+    // A narrow ribbon of foil, wrung round itself: here it shows the sky, a finger further down the dark of a gate.
+    float turn = vRod.z * 6.28 + q.y * half_ * 21.0;
+    vec3 flat_ = normalize(vAcross * sin(turn) + eye * abs(cos(turn)) + vAlong * 0.25 * sin(turn * 2.0 + 1.0));
+    vec3 light = surroundings(vPos, reflect(-eye, flat_), 0.12, vLit.z) * 0.80 + vec3(vRed.w, vGreen.w, vBlue.w) * (0.22 + 0.75 * pow(abs(cos(turn)), 6.0));
+    if (vLit.y > 0.0 && most(uLampColour) > 0.0) {
+      vec3 way;
+      float far;
+      light += lampLight(vPos, way, far) * vLit.y * (0.2 + pow(max(dot(flat_, normalize(way + eye)), 0.0), 20.0) * 3.0);
+    }
+    return vec4(shown(light * vStain) * fills * 0.8, fills * 0.8);
   }
   if (madeOf == ${CRUMB}) {
     vec3 light = fromVolume(n);
@@ -151,7 +173,7 @@ vec4 threadColour() {
     vec3 light = seen * mix(vec3(1.0), filmed(rim * 1.7 + vRod.z + q.y * 0.3) * 1.6, 0.55) * (0.10 + 0.95 * rim * rim);
     return vec4(shown(light) * fills, (0.06 + 0.5 * rim * rim * rim) * fills);
   }
-  vec4 c = resin(n, eye, vStain, 0.16 + 0.34 * (1.0 - deep));
+  vec4 c = resin(n, eye, vStain, 0.20 + 0.45 * (1.0 - deep));
   // Finer than a pixel only its glints are left, so rain far away is drawn in light.
   return vec4(shown(c.rgb) * fills, c.a * fills);
 }

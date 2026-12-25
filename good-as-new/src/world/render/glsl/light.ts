@@ -343,11 +343,20 @@ vec3 roomIn(Surface s, vec3 baked, float freely) {
     float gap = clamp(mix(0.35, 1.0, smoothstep(0.0, 0.7, s.open)), 0.0, 1.0);
     gap *= mix(1.0, min(here, 1.0), 0.5);
     vec3 seen = surroundings(s.pos, rc, s.coatRough, s.inside);
-    if (s.pool > 0.0 || uRain * (1.0 - s.inside) * s.plain.y > 0.3) {
-      // Lamps on wet ground are drawn out towards whoever looks: every ripple shows them a bit
-      // higher or lower, and none of them to the side.
-      vec3 long1 = normalize(rc * vec3(1.0, 0.55, 1.0)), long2 = normalize(rc * vec3(1.0, 1.9, 1.0) + vec3(0.0, 0.05, 0.0));
-      seen = seen * 0.4 + (surroundings(s.pos, long1, s.coatRough + 0.08, s.inside) + surroundings(s.pos, long2, s.coatRough + 0.12, s.inside)) * 0.3;
+    float wet = uRain * (1.0 - s.inside) * smoothstep(0.6, 0.95, s.plain.y);
+    if (s.pool > 0.0 || wet > 0.05) {
+      // Lamps and doors on wet ground are drawn out towards whoever looks: every ripple and every stone
+      // shows them a bit higher or lower, and none of them to the side. A puddle keeps more of the picture.
+      vec3 sum = vec3(0.0);
+      float all = 0.0;
+      for (int i = 0; i < 5; i++) {
+        float step_ = float(i) - 1.6, weight = exp(-step_ * step_ * 0.22);
+        vec3 way = normalize(vec3(rc.x, max(rc.y, 0.015) * exp2(step_ * mix(1.05, 0.55, s.pool)), rc.z));
+        sum += surroundings(s.pos, way, min(s.coatRough + 0.04, 0.20), s.inside) * weight;
+        all += weight;
+      }
+      // And a little more of it than water gives back in truth: this street is lit for a film.
+      seen = mix(seen, sum / all, max(wet, s.pool) * mix(0.95, 0.55, s.pool)) * (1.0 + 0.7 * max(wet, s.pool));
     }
     shine += seen * coated * gap * mix(1.0, freely, 0.5);
   }

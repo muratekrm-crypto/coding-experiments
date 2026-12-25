@@ -69,7 +69,7 @@ export async function gives(shop: Shop): Promise<Part> {
     return car.view.gives;
   };
 
-  const cars_ = (dt: number): void => {
+  const comesOut = (dt: number): void => {
     let nth = 0;
     for (const car of cars.all) {
       nth++;
@@ -128,7 +128,7 @@ export async function gives(shop: Shop): Promise<Part> {
     step(dt) {
       time += dt;
       out.few = stage.quality === 'low';
-      cars_(dt);
+      comesOut(dt);
       shakes(dt);
       others(dt);
       const { x, z } = rig.walker.body;

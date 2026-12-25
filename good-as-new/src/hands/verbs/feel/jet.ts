@@ -2,18 +2,17 @@
  * What leaves a bottle: a string that falls, thins as it gets faster, swings when the hand does and tears
  * into drops when there is little of it. Where it lands it jumps, and says so once.
  */
-import { BufferAttribute, BufferGeometry, IcosahedronGeometry, Matrix4, Mesh, Quaternion, Vector3 } from 'three';
-import { Many } from '../../../world/render/instances.ts';
+import { Vector3 } from 'three';
+import { Threads } from '../../../world/fx/threads.ts';
 import type { SceneMaterial } from '../../../world/render/materials.ts';
 import type { Stage } from '../../../world/render/stage.ts';
-import { SHINE_NEUTRAL, colourIndex, craftIndex } from '../../../world/render/vertex.ts';
+import { colourIndex } from '../../../world/render/vertex.ts';
 import type { ColourName } from '../../../world/render/vertex.ts';
 import { clamp } from '../../ease.ts';
-import { dressed } from '../../things.ts';
 import type { Metal } from '../../tris.ts';
 
 export const GRAVITY = 9.8;
-const [RINGS, SIDES, DROPS] = [56, 7, 60];
+const [RINGS, DROPS, LANDINGS] = [56, 60, 24];
 /** Metres: as thick as it leaves the thickest neck, and as thin as a string can be. */
 const THICK = 0.0032;
 const THIN = 0.0004;
@@ -21,15 +20,15 @@ const THIN = 0.0004;
 const TEARS = 0.3;
 /** Metres below which it is on the floor, and nobody sees it any more. */
 const FLOOR = 0;
-const ZERO = new Matrix4().makeScale(0, 0, 0);
 
 interface Ring {
   readonly at: Vector3;
   readonly velocity: Vector3;
-  readonly pace: number;
-  readonly flow: number;
+  pace: number;
+  flow: number;
   /** Nothing hangs between it and the one that left before it. */
   torn: boolean;
+  number: number;
 }
 
 interface Drop {
@@ -50,35 +49,33 @@ export interface Landing {
 }
 
 export class Jet {
-  /** It has landed on something, in the step that is just over. */
-  readonly landed: Landing[] = [];
+  /** It has landed on something, in the step that is just over. The next step uses these again. */
+  readonly landed: { at: Vector3; way: Vector3; hard: number; much: number }[] = [];
   /** Of the car that stands there. */
   readonly #metal: () => Metal;
-  readonly #mesh: Mesh<BufferGeometry, SceneMaterial>;
-  readonly #many: Many;
+  readonly #threads: Threads;
+  readonly #colour: number;
+  /** The oldest first. Those that have landed wait behind for the next that leaves. */
   readonly #rings: Ring[] = [];
+  readonly #spare: Ring[] = [];
+  readonly #landings: { at: Vector3; way: Vector3; hard: number; much: number }[] = [];
   readonly #drops: Drop[] = [];
   #next = 0;
+  #count = 0;
   #chance = 11;
   #clock = 0;
   /** Nothing came out in the last step. */
   #gap = true;
 
-  constructor(stage: Stage, metal: () => Metal, material: SceneMaterial, colour: ColourName) {
+  /** `_material` was what a string was made of. Now it is the resin that all water of the game is made of (`src/world/fx/threads.ts`). */
+  constructor(stage: Stage, metal: () => Metal, _material: SceneMaterial, colour: ColourName) {
     this.#metal = metal;
-    this.#mesh = new Mesh(hollow(colour), material);
-    this.#mesh.frustumCulled = false;
-    this.#mesh.raycast = () => {};
-    stage.join(this.#mesh, { casts: false });
-    const drop = dressed(new IcosahedronGeometry(1, 1), { craft: 'lens', colour, shine: 250, grain: [0.01, 0.01] });
-    this.#many = new Many(drop, stage.materials.set(), DROPS, stage.book);
-    this.#many.frustumCulled = false;
-    this.#many.raycast = () => {};
-    for (let i = 0; i < DROPS; i++) {
-      this.#many.put(ZERO);
-      this.#drops.push({ at: new Vector3(), velocity: new Vector3(), size: 0, left: 0 });
-    }
-    stage.join(this.#many, { casts: false });
+    this.#colour = colourIndex(colour);
+    this.#threads = new Threads(stage, RINGS + DROPS);
+    for (let i = 0; i < RINGS; i++) this.#spare.push({ at: new Vector3(), velocity: new Vector3(), pace: 0, flow: 0, torn: false, number: 0 });
+    for (let i = 0; i < DROPS; i++) this.#drops.push({ at: new Vector3(), velocity: new Vector3(), size: 0, left: 0 });
+    for (let i = 0; i < LANDINGS; i++) this.#landings.push({ at: new Vector3(), way: new Vector3(), hard: 0, much: 0 });
+    this.show();
   }
 
   get flows(): boolean {
@@ -95,25 +92,43 @@ export class Jet {
   step(dt: number, mouth: Vector3, velocity: Vector3, flow: number): void {
     this.#clock += dt;
     this.landed.length = 0;
-    if (flow > 0.01 && this.#rings.length < RINGS) {
-      const last = this.#rings.at(-1);
+    if (flow > 0.01 && this.#spare.length > 0) {
       // Little of it comes in gulps.
       const holds = flow > TEARS || Math.sin(this.#clock * 47) + Math.sin(this.#clock * 29) > 1.1 - 2.6 * (flow / TEARS);
-      if (holds) this.#rings.push({ at: mouth.clone(), velocity: velocity.clone(), pace: Math.max(0.1, velocity.length()), flow, torn: last === undefined || this.#gap });
+      if (holds) {
+        const ring = this.#spare.pop()!;
+        ring.at.copy(mouth);
+        ring.velocity.copy(velocity);
+        ring.pace = Math.max(0.1, velocity.length());
+        ring.flow = flow;
+        ring.torn = this.#rings.length === 0 || this.#gap;
+        ring.number = this.#count++;
+        this.#rings.push(ring);
+      }
       this.#gap = !holds;
     } else this.#gap = true;
-    for (let i = this.#rings.length - 1; i >= 0; i--) {
+    let kept = 0;
+    let cut = false;
+    for (let i = 0; i < this.#rings.length; i++) {
       const ring = this.#rings[i]!;
-      const from = ring.at.clone();
+      from.copy(ring.at);
       ring.velocity.y -= GRAVITY * dt;
       ring.at.addScaledVector(ring.velocity, dt);
-      const way = ring.at.clone().sub(from);
+      way.copy(ring.at).sub(from);
       const far = way.length();
       const hit = this.#metal().cast(from, way.divideScalar(Math.max(1e-9, far)), far);
-      if (hit === null && ring.at.y > FLOOR) continue;
+      if (hit === null && ring.at.y > FLOOR) {
+        // What hung on one that has landed is an end now.
+        ring.torn ||= cut;
+        cut = false;
+        this.#rings[kept++] = ring;
+        continue;
+      }
       if (hit !== null) this.#lands(from.addScaledVector(way, hit), ring);
-      this.#rings.splice(i, 1);
+      cut = true;
+      this.#spare.push(ring);
     }
+    this.#rings.length = kept;
     for (const drop of this.#drops) {
       if (drop.left <= 0) continue;
       drop.left -= dt;
@@ -123,8 +138,14 @@ export class Jet {
   }
 
   #lands(at: Vector3, { velocity, flow }: Ring): void {
-    const hard = velocity.length();
-    this.landed.push({ at, way: velocity.clone().normalize(), hard, much: flow });
+    const hard = velocity.length(), landing = this.#landings[this.landed.length];
+    if (landing !== undefined) {
+      landing.at.copy(at);
+      landing.way.copy(velocity).normalize();
+      landing.hard = hard;
+      landing.much = flow;
+      this.landed.push(landing);
+    }
     for (let n = 0.6 + 1.6 * flow; n > this.#roll(); n--) this.spatter(at, 0.3 + 0.22 * hard, 0.0007 + 0.0011 * this.#roll());
   }
 
@@ -135,71 +156,41 @@ export class Jet {
     const up = 0.35 + 0.65 * this.#roll();
     drop.at.copy(at);
     drop.velocity.set(Math.cos(a) * (1 - up * up), up, Math.sin(a) * (1 - up * up)).multiplyScalar(speed * (0.5 + 0.7 * this.#roll()));
-    Object.assign(drop, { size, left: 0.16 + 0.14 * this.#roll() });
+    drop.size = size;
+    drop.left = 0.16 + 0.14 * this.#roll();
   }
 
   clear(): void {
+    this.#spare.push(...this.#rings);
     this.#rings.length = 0;
     for (const drop of this.#drops) drop.left = 0;
     this.show();
   }
 
+  /** Half its thickness at one of its points: the same water, faster and so thinner, with the beads that will tear it. */
+  #wide({ velocity, pace, flow, number }: Ring): number {
+    const faster = pace / Math.max(0.1, velocity.length());
+    return Math.max(THIN, THICK * Math.sqrt(flow * faster) * (1 + (number % 2 === 0 ? 0.6 : -0.6) * (1 - faster) * (1.2 - flow)));
+  }
+
   show(): void {
-    const position = this.#mesh.geometry.getAttribute('position') as BufferAttribute;
-    const normal = this.#mesh.geometry.getAttribute('normal') as BufferAttribute;
-    this.#mesh.visible = this.#rings.length > 1;
-    // Rings that belong to nothing are as small as a point, so whatever is between them can't be seen.
-    this.#rings.forEach(({ at, velocity, pace, flow, torn }, i) => {
-      const next = this.#rings[i + 1];
-      const speed = Math.max(0.1, velocity.length());
-      const wobbles = 1 + 0.16 * Math.sin(i * 1.9 + this.#clock * 31);
-      const ends = torn || next === undefined || next.torn;
-      const r = ends ? 0 : Math.max(THIN, THICK * Math.sqrt(flow * (pace / speed)) * wobbles);
-      const along = velocity.clone().normalize();
-      const side = Math.abs(along.x) < 0.9 ? new Vector3(1, 0, 0).cross(along).normalize() : new Vector3(0, 0, 1).cross(along).normalize();
-      const over = along.clone().cross(side);
-      for (let k = 0; k <= SIDES; k++) {
-        const a = (k / SIDES) * Math.PI * 2;
-        const way = side.clone().multiplyScalar(Math.cos(a)).addScaledVector(over, Math.sin(a));
-        const n = i * (SIDES + 1) + k;
-        position.setXYZ(n, at.x + way.x * r, at.y + way.y * r, at.z + way.z * r);
-        normal.setXYZ(n, way.x, way.y, way.z);
-      }
-    });
-    const spans = Math.max(0, this.#rings.length - 1);
-    const index = this.#mesh.geometry.index!;
-    for (let i = 0; i < spans; i++) {
-      // Torn means that between this one and the last there is air.
-      const air = this.#rings[i + 1]!.torn;
-      for (let k = 0; k < SIDES; k++) {
-        const [a, b] = [i * (SIDES + 1) + k, (i + 1) * (SIDES + 1) + k];
-        const o = (i * SIDES + k) * 6;
-        if (air) for (let j = 0; j < 6; j++) index.setX(o + j, a);
-        else [a, b, a + 1, b, b + 1, a + 1].forEach((n, j) => index.setX(o + j, n));
-      }
+    const threads = this.#threads, rings = this.#rings;
+    threads.begin();
+    for (let i = 1; i < rings.length; i++) {
+      const [ring, ahead] = [rings[i]!, rings[i - 1]!];
+      if (ring.torn) continue;
+      way.copy(ring.velocity).normalize();
+      way2.copy(ahead.velocity).normalize();
+      threads.span(ring.at, this.#wide(ring), ahead.at, ahead.torn ? THIN * 0.4 : this.#wide(ahead), way, way2, this.#colour);
     }
-    this.#mesh.geometry.setDrawRange(0, spans * SIDES * 6);
-    position.needsUpdate = normal.needsUpdate = index.needsUpdate = true;
-    const [turned, scale] = [new Quaternion(), new Vector3()];
-    this.#drops.forEach(({ at, velocity, size, left }, i) => {
-      if (left <= 0) return void this.#many.move(i, ZERO);
+    for (const { at, velocity, size, left } of this.#drops) {
+      if (left <= 0) continue;
       const speed = velocity.length();
-      turned.setFromUnitVectors(new Vector3(0, 1, 0), velocity.clone().normalize());
       // What flies fast is a dash, not a ball.
-      this.#many.move(i, new Matrix4().compose(at, turned, scale.set(size, size * clamp(1 + speed * 2.2, 1, 4), size)));
-    });
+      threads.drop(at, size, way.copy(velocity).divideScalar(Math.max(speed, 1e-3)), size * clamp(speed * 4, 0, 6), this.#colour);
+    }
+    threads.end();
   }
 }
 
-function hollow(colour: ColourName): BufferGeometry {
-  const count = RINGS * (SIDES + 1);
-  const [mat, mask] = [new Uint8Array(count * 4), new Uint8Array(count * 4)];
-  for (let i = 0; i < count; i++) {
-    mat.set([craftIndex('lens'), colourIndex(colour), SHINE_NEUTRAL, 0], i * 4);
-    mask.set([255, 0, 0, 0], i * 4);
-  }
-  return new BufferGeometry()
-    .setAttribute('position', new BufferAttribute(new Float32Array(count * 3), 3)).setAttribute('normal', new BufferAttribute(new Float32Array(count * 3), 3))
-    .setAttribute('uv', new BufferAttribute(new Float32Array(count * 2), 2)).setAttribute('mat', new BufferAttribute(mat, 4))
-    .setAttribute('mask', new BufferAttribute(mask, 4, true)).setIndex(new BufferAttribute(new Uint16Array(RINGS * SIDES * 6), 1));
-}
+const [from, way, way2] = [new Vector3(), new Vector3(), new Vector3()];
