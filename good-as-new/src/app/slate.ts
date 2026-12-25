@@ -15,8 +15,9 @@ export class Slate {
   /** Seconds at this place without having done anything. */
   #idle = 0;
   #at: string | null = null;
-  /** Metres walked when somebody last looked. */
+  /** Metres walked, when somebody last looked and in all. */
   #walked = 0;
+  #way = 0;
 
   constructor(hints: Ui['hints'], bindings: Bindings) {
     this.#hints = hints;
@@ -47,9 +48,10 @@ export class Slate {
 
   /** On one's feet: there is something to lean over, or one has to go there first. */
   #stands({ docks, rig: { walker: { walked } } }: Scene['player']): void {
-    if (walked > this.#walked + 1) this.#hints.did('walk');
     if (walked !== this.#walked) this.#idle = 0;
+    this.#way += Math.max(0, walked - this.#walked);
     this.#walked = walked;
+    if (this.#way > 1) this.#hints.did('walk');
     if (docks.length > 0) this.#hints.wait({ name: 'lean', keys: [...this.#bindings.keys('act')] }, PATIENCE.lean);
     else if (this.#idle > PATIENCE.walk) this.#hints.wait({ name: 'walk', keys: [...this.#bindings.keys('walk.forward')].slice(0, 1) }, 0.1);
   }

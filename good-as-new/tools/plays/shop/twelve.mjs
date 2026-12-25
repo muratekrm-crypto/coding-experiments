@@ -28,7 +28,7 @@ const DAY = [
 ];
 
 export default async (play) => {
-  const { gan, state, step, shot, expect } = play;
+  const { gan, state, step, shot, key, expect } = play;
   const until = async (what, done) => {
     for (let t = 0; t < 60; t += 0.1) {
       if (done(await state())) return;
@@ -37,8 +37,14 @@ export default async (play) => {
     throw new Error(`${what}: ${JSON.stringify((await state()).cars)}`);
   };
   await begin(play);
+  // Whoever has gone a few steps isn't told any more how that is done.
+  await key('KeyW', 1.2);
   for (const { name, sends = [], wait = 0, comes, stands, cam } of DAY) {
-    for (const one of sends) await gan('send', one);
+    for (const one of sends) {
+      await gan('send', one);
+      // What opens on a car is there again a frame after everything has been put in its place.
+      await step(1 / 30);
+    }
     if (comes !== undefined) await until('somebody comes', ({ cars }) => cars[0]?.at > comes);
     if (stands !== undefined) await until(`${stands} stands there`, ({ cars }) => cars.some(({ id, spot }) => id === stands && spot === 'bay'));
     await step(wait);
