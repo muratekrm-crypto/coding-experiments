@@ -22,6 +22,13 @@ export const CLAIM: Readonly<Record<Action, string>> = {
   later: "I don't know yet. Leave it with me.",
 };
 
+/** While somebody has your hand: your number again, or theirs. */
+export const SHAKE = {
+  hold: (yours: number): string => `${yours}.`,
+  take: (theirs: number): string => `${theirs}, then.`,
+  off: 'Then not.',
+} as const;
+
 /** What you say when you give it back. */
 export const SAY: Readonly<Record<Sentence, string>> = {
   new: 'Good as new.',
@@ -58,3 +65,6 @@ export const OWN = 'That was me.';
 export const TEA = 'Tea?';
 /** So that nobody watches your hands. */
 export const AWAY = 'This will take a while. Go for a walk.';
+
+/** The last words of the slice. */
+export const LAST = 'Outside somebody clears his throat. What comes then is not a belt.';

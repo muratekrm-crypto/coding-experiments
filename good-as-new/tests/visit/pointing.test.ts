@@ -1,0 +1,94 @@
+/**
+ * Pointing: every part of the car can be meant from somewhere, by its own name, as soon as nothing lies over it. A
+ * finger over a broken one is a finger over a whole one.
+ */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Object3D, Ray, Vector3 } from 'three';
+import { cars } from '../../src/content/cars/index.ts';
+import { STANDS } from '../../src/hands/verbs/places.ts';
+import type { SlotId } from '../../src/sim/index.ts';
+import { Pointing } from '../../src/world/scenes/shop/visit/pointing.ts';
+import type { Shop } from '../../src/world/scenes/shop.ts';
+import { Things } from '../../src/world/shop/things.ts';
+import { arrived, lab } from '../verbs/lab.ts';
+
+/** Where eyes can be: round the car, down in the pit, and over the engine. */
+const ROUND = [[1.75, -3.1], [0.1, -3.1], [-1.75, -3.1], [1.75, -1.25], [1.7, 0], [1.7, 1.25], [1.6, 2.8], [0.8, 3.2], [-0.8, 3.2], [-1.7, 1.25], [-1.7, 0], [-1.75, -1.25]] as const;
+const PIT = [-1.3, -0.7, 0, 0.7, 1.4, 2.1, 2.6];
+const EYES = [
+  ...ROUND.map(([x, z]) => new Vector3(x, 1.6, z)), ...PIT.map((z) => new Vector3(0, -0.15, z)), ...STANDS.map(({ eye: { at } }) => new Vector3(...at)),
+];
+/** On how many places of a part a finger tries it, and from how many eyes, the nearest first. */
+const [PLACES, FROM] = [10, 5];
+
+const { slots } = cars.cars['keklik']!;
+const l = await lab({ own: true });
+const pointing = new Pointing({
+  things: new Things(), room: { small: { find: () => new Object3D() } }, hands: { verbs: l.verbs, get on() { return { view: l.view }; } },
+} as unknown as Shop, () => {});
+const from = (eye: Vector3, at: Vector3): Ray => new Ray(eye.clone(), at.clone().sub(eye).normalize());
+
+/** Some places on every part a model shows, from its own metal. */
+const places = new Map<SlotId, Vector3[]>();
+for (const mould of [l.models.body, l.models.bay]) {
+  const model = mould.make();
+  model.updateMatrixWorld(true);
+  model.traverse((mesh) => {
+    const at = (mesh as Partial<{ geometry: { getAttribute(name: string): Parameters<Vector3['fromBufferAttribute']>[0] } }>).geometry?.getAttribute('position');
+    const { slot } = l.view.whose(mesh);
+    if (slot === null || at === undefined) return;
+    const all = places.get(slot) ?? [];
+    places.set(slot, all);
+    for (let i = 0; i < PLACES; i++) all.push(new Vector3().fromBufferAttribute(at, Math.floor((i / PLACES) * at.count)).applyMatrix4(mesh.matrixWorld));
+  });
+}
+
+/** Somebody stands up from the car, and these parts are off it. */
+function without(off: ReadonlySet<SlotId>, game = arrived()): void {
+  for (const slot of off) game.state.cars['car']!.parts[slot]!.fitted = false;
+  l.begin(game, 'bay_front', 0);
+  l.player.leave();
+  l.step(1);
+  assert.equal(l.verbs.work.here, false, 'nobody leans in any more');
+}
+
+function meant(slot: SlotId): boolean {
+  const all = places.get(slot)!;
+  const eyes = EYES.toSorted((a, b) => a.distanceTo(all[0]!) - b.distanceTo(all[0]!)).slice(0, FROM);
+  return eyes.some((eye) => all.some((place) => pointing.under(from(eye, place)) === slot));
+}
+
+/** All that lies over it, and over that. */
+function over(slot: SlotId, all = new Set<SlotId>()): ReadonlySet<SlotId> {
+  for (const lid of [...slots[slot]!.under, ...slots[slot]!.behind]) if (!all.has(lid)) over(lid, all.add(lid));
+  return all;
+}
+
+test('Every part of the car can be meant by its own name', () => {
+  assert.ok(places.size > 90, 'the models know most of the parts');
+  without(new Set());
+  const hidden = [...places.keys()].filter((slot) => !meant(slot));
+  for (const slot of hidden) assert.ok(over(slot).size > 0, `nothing lies over the ${slot}, and no finger gets there`);
+  const lids = new Map<string, SlotId[]>();
+  for (const slot of hidden) {
+    const key = [...over(slot)].sort().join(' ');
+    lids.set(key, [...(lids.get(key) ?? []), slot]);
+  }
+  for (const [key, under] of lids) {
+    without(new Set(key.split(' ')));
+    for (const slot of under) assert.ok(meant(slot), `with ${key} off, the ${slot} can be meant`);
+  }
+});
+
+test('A finger over a broken one is a finger over a whole one', () => {
+  const rays = [...places.values()].flatMap((all) => all.slice(0, 2).map((place) => from(EYES.toSorted((a, b) => a.distanceTo(place) - b.distanceTo(place))[0]!, place)));
+  const names = (): (SlotId | null)[] => rays.map((ray) => pointing.under(ray));
+  without(new Set());
+  const whole = names();
+  assert.ok(whole.filter((slot) => slot !== null).length > 40);
+  for (const cause of ['belt_slack', 'points_worn']) {
+    without(new Set(), arrived(cause));
+    assert.deepEqual(names(), whole, cause);
+  }
+});

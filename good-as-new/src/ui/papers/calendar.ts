@@ -108,9 +108,9 @@ export class WallCalendar {
 
   /**
    * Hangs it up. With `tomorrow` the leaf can be torn off, and the promise says that it was. Without
-   * it, or when somebody turns away, it is only looked at.
+   * it, or when somebody turns away, it is only looked at. `tear` does it for whoever doesn't.
    */
-  show(today: Leaf, tomorrow: Leaf | null = null): { torn: Promise<boolean>; close(): void } {
+  show(today: Leaf, tomorrow: Leaf | null = null): { torn: Promise<boolean>; tear(): void; close(): void } {
     this.#back?.remove();
     this.#today = today;
     const desk = this.#desk;
@@ -140,6 +140,7 @@ export class WallCalendar {
       if (this.#back === back) this.#back = null;
       back.away('here');
     };
+    let tear = (): void => {};
     if (tomorrow !== null) {
       const line = h('p.pencil.pull', null, h('span', null, CALENDAR.tear));
       // On a strip of masking tape that hangs out at the side.
@@ -147,17 +148,21 @@ export class WallCalendar {
       strip.text.append(line);
       strip.set();
       const leaf = this.#leaf;
+      let gone = false;
       const pull = () => {
+        if (gone || back.gone) return;
+        gone = true;
         back.release();
         strip.remove();
         this.#tear(leaf);
         this.#today = tomorrow;
         settle(true);
       };
+      tear = pull;
       choosable(desk, line, CALENDAR.tear, pull, { on: line.firstChild as HTMLElement, seed: 12 });
       back.take({ keys: 'list', takesMouse: true, back: () => close(false) });
     } else settle(false);
-    return { torn, close: () => close(false) };
+    return { torn, tear: () => tear(), close: () => close(false) };
   }
 
   get today(): Leaf | null {

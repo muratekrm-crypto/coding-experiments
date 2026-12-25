@@ -464,6 +464,7 @@ export const ACTIONS = {
   'tool.4': 'Tool 4', 'tool.5': 'Tool 5', 'tool.6': 'Tool 6',
   'tool.7': 'Tool 7', 'tool.8': 'Tool 8', 'tool.9': 'Tool 9',
   'putdown': 'Put it down',
+  'card': 'Job card',
   'book': 'Notebook',
   'pause': 'Pause',
 } as const;

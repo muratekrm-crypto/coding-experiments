@@ -7,11 +7,13 @@ import { testing, whenReady } from '../test/api.ts';
 import type { YouEvent } from '../content/story/index.ts';
 import type { Cast } from '../world/scenes/cast.ts';
 import { Shop } from '../world/scenes/shop.ts';
+import type { Visiting } from '../world/scenes/shop/visit/visiting.ts';
 import type { Stand } from '../world/scenes/shop/traffic.ts';
 import { onlyThis, visitOf } from '../world/scenes/shop/visit.ts';
 import type { LampName } from '../world/shop/room.ts';
 import type { App } from './app.ts';
 import type { Handle, Kind } from './scene.ts';
+import { ShopPapers } from './shop-papers.ts';
 
 /** From where the budget is measured, and what one wants to see from outside. */
 const views: Handle['views'] = {
@@ -58,16 +60,17 @@ export interface Wish {
 function handle(app: App): Handle {
   const scene = (): Shop => app.picture!.scene as Shop;
   const people = (): Cast | undefined => scene().part('cast') as Cast | undefined;
+  const visit = (): Visiting | undefined => scene().part('visit') as Visiting | undefined;
   return {
     views,
     state: () => {
       const { game: { state }, room, cars, hour, ground, chain, things, hands: { on, verbs, parts } } = scene();
       const { feet } = scene().player.rig.walker;
       return {
-        story: null, people: [], ...people()?.told,
+        story: null, people: [], ...people()?.told, visit: visit()?.told ?? null,
         day: state.days.number, stage: state.days.stage, clock: state.clock, shown: hour.shown, money: state.money,
         callers: state.days.callers.map(({ id, who, car, stage }) => ({ id, who, car, stage })),
-        jobs: state.jobs.map(({ id, car, stage }) => ({ id, car, stage })),
+        jobs: state.jobs.map(({ id, who, car, stage, price, paid, said, outcome }) => ({ id, who, car, stage, price, paid, say: said?.say ?? null, outcome })),
         shutter: room.open, goal: chain.goal, gap: room.shutter.gap, above: ground.above, feet, things: things.names,
         hands: {
           on: on?.id ?? null, here: verbs.work.here, tool: verbs.tool, task: verbs.work.task === null ? null : { bolt: verbs.work.task.bolt, phase: verbs.work.task.phase },
@@ -129,5 +132,6 @@ export const shop: Kind = {
     if (testing) whenReady(building.then(({ soon }) => Promise.all(soon)), 'whatever comes soon');
     return building;
   },
+  errands: (app) => new ShopPapers(app),
   handle,
 };

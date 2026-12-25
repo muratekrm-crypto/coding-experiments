@@ -1,6 +1,6 @@
 /**
  * Two slaps on the roof: that is how one sends a car home. Whoever sits in it hears that, if there is
- * nothing left to do. As long as nobody has a face, this is the only goodbye there is.
+ * nothing left to do. As long as nobody has a face, this is the only goodbye there is. Otherwise it only begins one.
  */
 import { Box3, Vector3 } from 'three';
 import type { Shop } from '../shop.ts';
@@ -24,7 +24,8 @@ export function farewell(shop: Shop): Part {
     use() {
       slap(0.45);
       second = AGAIN;
-      if (!day.give(cars.bay!.id)) shop.note('not yet');
+      if (shop.slaps != null) shop.slaps();
+      else if (!day.give(cars.bay!.id)) shop.note('not yet');
       shop.done();
     },
   });

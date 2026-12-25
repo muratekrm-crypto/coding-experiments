@@ -61,6 +61,12 @@ export class Things {
     return this.#all.get(name);
   }
 
+  /** An arm goes no farther, but a voice does. */
+  reaches(name: string, metres: number): void {
+    const thing = this.#all.get(name);
+    if (thing !== undefined) Object.assign(thing, { reach: metres });
+  }
+
   get names(): readonly string[] {
     return [...this.#all.keys()];
   }
