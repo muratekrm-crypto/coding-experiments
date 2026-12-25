@@ -153,6 +153,15 @@ describe.skipIf(!hasBrowser())('a window', () => {
     }
     expect(Math.max(...lines)).toBeGreaterThan(1);
   });
+
+  it('shows every name on a prompt to its last letter, with small words behind it and without', async () => {
+    const wrong = [];
+    for (const [title, detail] of [['The shop is closed'], ['Dunkerby Butter Biscuits, family tin'], ['Tea'], ['Chopped Tomatoes', '12 of 40'], ['Bramble End Raspberry Jam', '12 of 40 · ƒ2.20 · fair']]) {
+      await page.evaluate((words) => __sc.ui.prompt({ ...words, offers: [{ key: 'KeyE', verb: 'Open' }] }), { title, detail });
+      wrong.push(...(await faultsOf(page)));
+    }
+    expect(wrong).toEqual([]);
+  });
 });
 
 describeOnce('all there is to read, in every window', ['src/ui', 'src/data/text', 'tools/lib/windows.mjs', 'tests/ui/windows.test.mjs'], () => describe.skipIf(!hasBrowser()).each([1, 1.5])('with type of %s', (text) => {

@@ -93,14 +93,14 @@
   flex-wrap: wrap;
   align-items: baseline;
   margin-left: calc(-1 * var(--dot));
-  clip-path: inset(0 0 0 var(--dot));
+  clip-path: inset(0 -1em 0 var(--dot));
 }
 .prompt-part {
   position: relative;
   padding-left: var(--dot);
 }
-/* A space is enough after the name. */
-.prompt-parts > .prompt-part:first-child {
+/* A space is enough between the name and what comes after it. */
+.prompt-parts > .prompt-part:first-child:not(:last-child) {
   margin-right: -0.52em;
 }
 .prompt-dot {

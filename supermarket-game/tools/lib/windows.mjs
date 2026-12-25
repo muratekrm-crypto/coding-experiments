@@ -246,12 +246,31 @@ export async function pull({ page, hand }, [width, height]) {
 export const faultsOf = (page) => page.evaluate(async () => {
   // Sizes are told, and what is placed by them moves, just before a picture.
   for (let i = 0; i < 2; i++) await new Promise((done) => requestAnimationFrame(done));
+  // What still moves is judged where it comes to rest, however busy the computer is.
+  for (const each of document.getAnimations()) if (Number.isFinite(each.effect?.getComputedTiming().endTime)) each.finish();
   const faults = new Set();
   const all = [...document.querySelectorAll('.ui *')].filter((one) => one.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !one.closest('[data-quiet], [data-leaving], .only-heard, .t-only-read, svg, [inert], [hidden]'));
   const says = (one) => (one.textContent ?? '').trim().replaceAll(/\s+/g, ' ').slice(0, 40);
   const [width, height] = [document.documentElement.clientWidth, document.documentElement.clientHeight];
   const isOut = (box, { left, top, right, bottom }, by = 1.5) => box.left < left - by || box.top < top - by || box.right > right + by || box.bottom > bottom + by;
-  const hasWords = (one) => [...one.childNodes].some((node) => node.nodeType === 3 && node.data.trim() !== '');
+  /** What `clip-path: inset()` leaves of something. */
+  const leftOf = (one, insets) => {
+    const { left, top, right, bottom } = one.getBoundingClientRect();
+    const [above, side, below = above, other = side] = insets;
+    return { left: left + other, top: top + above, right: right - side, bottom: bottom - below };
+  };
+  const wordsIn = (one) => [...one.childNodes].filter((node) => node.nodeType === 3 && node.data.trim() !== '');
+  const hasWords = (one) => wordsIn(one).length > 0;
+  /** Where its own words are, without what stands in elements inside it. */
+  const ownWords = (one) => {
+    const boxes = wordsIn(one).map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect();
+    });
+    const of = (side, pick) => pick(...boxes.map((box) => box[side]));
+    return { left: of('left', Math.min), top: of('top', Math.min), right: of('right', Math.max), bottom: of('bottom', Math.max) };
+  };
   /** The nearest thing around it that can be scrolled down, and how far. */
   const scrolls = (one) => {
     for (let up = one.parentElement; up; up = up.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(up).overflowY)) return up;
@@ -275,6 +294,9 @@ export const faultsOf = (page) => page.evaluate(async () => {
       if (place.height < 40) faults.add(`only ${Math.round(place.height)} px of it can be seen: "${says(one)}"`);
     }
     for (let up = one; up && !up.classList.contains('layer') && up !== roll; up = up.parentElement) {
+      const insets = /^inset\(([^)]*)\)$/.exec(getComputedStyle(up).clipPath)?.[1].split(' ').map(Number.parseFloat);
+      // A dot between two parts is not seen where a line begins.
+      if (insets && !one.matches('.prompt-dot') && isOut(ownWords(one), leftOf(up, [insets[0], insets[1] ?? insets[0], insets[2], insets[3]]))) faults.add(`cut off: "${says(one)}" in .${up.className}`);
       if (getComputedStyle(up).overflowX !== 'hidden' && getComputedStyle(up).overflowX !== 'clip') continue;
       if (up.matches('.hud-day')) continue;
       if (isOut(box, up.getBoundingClientRect(), 3)) faults.add(`cut off: "${says(one)}" in .${up.className}`);
