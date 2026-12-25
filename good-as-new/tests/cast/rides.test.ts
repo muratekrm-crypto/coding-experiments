@@ -55,7 +55,7 @@ test('a glass on the wing isn\'t there any more when the car goes, whoever has p
   assert.equal([...things.lying()].filter(([, at]) => at[1] === wing.y).length, 0, 'and then it is gone');
 });
 
-test('and the old man takes his tea off the wing before Hayri Bey drives home', async () => {
+for (const later of [0, 100]) test(`and the old man takes his tea off the wing before he raps on it, ${later === 0 ? 'if he stands there' : 'and comes over for it'}`, async () => {
   const stage = new Stage(1);
   const bare = await Bare.on(stage);
   const { game } = stage;
@@ -65,13 +65,12 @@ test('and the old man takes his tea off the wing before Hayri Bey drives home', 
   while (game.state.jobs.length === 0) stage.pass(0.5);
   for (let i = 0; i < 400 && !stands(); i++) stage.pass(0.5);
   assert.ok(stands(), 'he has put it there');
-  let [gone, rolled] = [false, false];
-  bare.onPose = () => {
-    if (rolled) return;
-    rolled = bare.rolling().length > 0;
-    if (!rolled) gone = !stands();
-  };
+  stage.pass(later);
+  let gone = false;
+  bare.onPose = () => { if (bare.rolling().length === 0) gone = !stands(); };
+  bare.told.length = 0;
   game.dispatch({ type: 'job.hand', job: game.state.jobs[0]!.id, say: 'free' });
-  for (let i = 0; i < 300 && !rolled; i++) stage.pass(0.25);
-  assert.ok(rolled && gone, 'it is in his hand when the car sets off');
+  for (let i = 0; i < 300 && bare.rolling().length === 0; i++) stage.pass(0.25);
+  assert.ok(gone, 'it is in his hand when the car sets off');
+  assert.ok(bare.told.some(({ who, what }) => who === 'sabri' && what === 'rap'), 'and he has rapped on it all the same');
 });

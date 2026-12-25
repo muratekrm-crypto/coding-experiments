@@ -241,7 +241,14 @@ export function hands(play) {
     await key('KeyC');
     await until('the card is in the hand', lies('card'), 2);
     if (slot !== null) {
-      await uses(at);
+      // A lead is as thick as a finger. One reads what it is called before one clicks, and tries again if it was the one behind it.
+      for (let i = 0; i < 4 && (await state()).visit.lies.slot !== slot; i++) {
+        await goes(at);
+        await step(0.4);
+        await goes(at);
+        await click();
+        await step(0.2);
+      }
       await until(`it is the ${slot}`, ({ visit }) => visit.lies.slot === slot, 2);
     }
     await picks(words);
