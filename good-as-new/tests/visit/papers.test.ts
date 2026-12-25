@@ -1,6 +1,7 @@
 /** One paper at a time, and whatever lies there when the page is closed lies there again: the same one, with what you had pointed at. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Vector3 } from 'three';
 import { slice } from '../../src/content/days.ts';
 import { demirkuyu } from '../../src/content/people/index.ts';
 import { createGame, loadGame } from '../../src/sim/index.ts';
@@ -38,7 +39,7 @@ const wrap = (game: Game): Life => {
 };
 
 /** Hayri Bey's car stands in the bay, and he beside it. */
-function comes(): Life {
+function arrives(): Life {
   const life = wrap(createGame(content, 1));
   life.do({ type: 'day.begin' });
   life.waits(0.2);
@@ -83,7 +84,7 @@ function agrees(life: Life): void {
 }
 
 test('an open question', () => {
-  const life = comes();
+  const life = arrives();
   assert.ok(life.here.visit.meets('hayri'));
   const after = same(life, 'ask');
   after.here.desk.top!.answers('since');
@@ -95,7 +96,7 @@ test('an open question', () => {
 });
 
 test('a half filled card', () => {
-  const life = comes();
+  const life = arrives();
   life.here.visit.card();
   life.here.visit.pointing.meant('belt');
   life.here.desk.top!.filled = { action: 'adjust', price: 55 };
@@ -107,7 +108,7 @@ test('a half filled card', () => {
 });
 
 test('an offer in the air', () => {
-  const life = comes();
+  const life = arrives();
   life.here.claims(AGREED);
   assert.equal(life.job.stage, 'haggle');
   life.waits(2);
@@ -115,7 +116,7 @@ test('an offer in the air', () => {
 });
 
 test('nobody answers a number that hasn\'t been said yet', () => {
-  const life = comes();
+  const life = arrives();
   life.here.claims(AGREED);
   life.here.turns.push({ who: 'hayri' }, { who: 'hayri' });
   life.waits(5);
@@ -126,12 +127,33 @@ test('nobody answers a number that hasn\'t been said yet', () => {
   life.here.desk.top!.answers('hold');
   // An engine is so loud that he doesn't get round to it.
   life.here.turns.push({ who: 'hayri' });
+  life.here.cast.speaker = 'sabri';
+  life.waits(20);
+  assert.equal(life.here.desk.lies.length, 0, 'as long as somebody speaks it goes on');
+  life.here.cast.speaker = null;
   life.waits(16);
   assert.equal(life.here.desk.top?.name, 'ask', 'and nobody waits for ever');
 });
 
+test('nobody is spoken to across a roof', () => {
+  for (const comes of [true, false]) {
+    const life = arrives();
+    const { cast, visit, desk } = life.here;
+    let roof = true;
+    cast.head = new Vector3(-1.2, 1.4, 0.4);
+    visit.pointing.hides = () => roof;
+    visit.slaps();
+    life.waits(9);
+    assert.ok(cast.told.some((event) => event.type === 'you.tells' && event.who === 'hayri'), 'he is asked to come over');
+    assert.equal(desk.lies.length, 0, 'and the paper waits for him');
+    if (comes) [roof, cast.head] = [false, new Vector3(1, 1.4, -0.6)];
+    life.waits(comes ? 2 : 9);
+    assert.equal(desk.top?.name, 'say', comes ? 'there he is' : 'he has his reasons');
+  }
+});
+
 test('a box with four sentences', () => {
-  const life = comes();
+  const life = arrives();
   life.here.claims(AGREED);
   agrees(life);
   life.here.visit.slaps();
@@ -143,7 +165,7 @@ test('a box with four sentences', () => {
 });
 
 test('while both listen', () => {
-  const life = comes();
+  const life = arrives();
   life.here.claims(AGREED);
   agrees(life);
   life.here.visit.slaps();
@@ -155,7 +177,7 @@ test('while both listen', () => {
 });
 
 test('a hand that wants the old part, and what was said before it stands', () => {
-  const life = comes();
+  const life = arrives();
   life.here.claims({ slot: 'belt', action: 'replace', price: 90, grade: 'original' });
   agrees(life);
   assert.deepEqual(life.here.brought, [{ slot: 'belt', grade: 'original' }]);
@@ -175,7 +197,7 @@ test('a hand that wants the old part, and what was said before it stands', () =>
 });
 
 test('a new part in its box', () => {
-  const life = comes();
+  const life = arrives();
   life.here.claims({ slot: 'belt', action: 'replace', price: 90, grade: 'original' });
   agrees(life);
   const { money } = life.game.state;
@@ -185,7 +207,7 @@ test('a new part in its box', () => {
 });
 
 test('what was agreed, taken off its nail', () => {
-  const life = comes();
+  const life = arrives();
   life.here.claims({ slot: null, action: 'nothing', price: 0 });
   life.waits(0.2);
   life.here.visit.card();
@@ -193,7 +215,7 @@ test('what was agreed, taken off its nail', () => {
 });
 
 test('one paper at a time, and none is laid where nobody asked for it', () => {
-  const life = comes();
+  const life = arrives();
   life.waits(5);
   assert.deepEqual(life.here.desk.seen, [], 'nothing comes by itself');
   life.here.visit.meets('hayri');
@@ -206,7 +228,7 @@ test('one paper at a time, and none is laid where nobody asked for it', () => {
 });
 
 test('the pad is in the hand or on its nail', () => {
-  const life = comes();
+  const life = arrives();
   const { pad, visit, desk } = life.here;
   assert.equal(pad.visible, true);
   visit.card();

@@ -80,11 +80,11 @@ interface KeptVisit {
 const [RUNS, LISTENS, STARTS] = [300, 2.4, 5] as const;
 /** And seconds more, for somebody who has come from the other end of the shop. */
 const WALKS = 4;
-/** Seconds until somebody who is asked to come over has set off, and at most until they are there. */
-const [SETS_OFF, COMES] = [1, 7] as const;
+/** Seconds between two looks whether somebody who is asked to come over can be seen now, and at most until they are there. */
+const [LOOKS, COMES] = [0.5, 12] as const;
 /** Seconds before what somebody holds out to you is before your eyes: they are still talking. */
 const HOLDS_OUT = 1.3;
-/** And at most so long for somebody to get round to it who has more to say than that, or whom an engine drowns out. */
+/** And at most so much silence until somebody gets round to it whom an engine drowns out. */
 const TALKS = 12;
 /** And before one notices that somebody who has thanked you is still standing there. */
 const THANKS = 1.2;
@@ -109,7 +109,7 @@ export class Visiting implements Part {
   #boxes: KeptVisit['boxes'] = [];
   /** What lay there when it was saved. */
   #again: Kept | null = null;
-  /** What somebody holds out to you, for how long, how long they had other things to say first, and whether you have put it away. */
+  /** What somebody holds out to you, for how long, how long they didn't get round to it, and whether you have put it away. */
   #held = { what: '', for: 0, talks: 0, away: false };
   /** Who stands there after a thank-you, and for how long already. */
   #thanks: { readonly who: PersonId | null; for: number } = { who: null, for: 0 };
@@ -242,8 +242,11 @@ export class Visiting implements Part {
       if (!this.#hidden(who)) return true;
       this.#cast!.does({ type: 'you.tells', who });
     }
+    const before = this.#comes;
     this.#comes += dt;
-    if (this.#comes < SETS_OFF || (!this.#glance.stands && this.#comes < COMES)) return false;
+    // They finish their sentence first, and stand there as if they weren't coming.
+    const looks = Math.floor(before / LOOKS) < Math.floor(this.#comes / LOOKS);
+    if (this.#comes < COMES && (!this.#glance.stands || !looks || this.#hidden(who))) return false;
     this.#comes = 0;
     return true;
   }
@@ -516,7 +519,7 @@ export class Visiting implements Part {
     if (what !== this.#held.what) this.#held = { what, for: 0, talks: 0, away: false };
     if (what === '' || this.#held.away || this.#lying !== null) return;
     // Whoever answers a number that hasn't been said yet hears it long after hands have been shaken on another one.
-    if (this.#hasMore(visit!.who) && (this.#held.talks += dt) < TALKS) return;
+    if (this.#hasMore(visit!.who) && (this.#cast!.speaker !== null || (this.#held.talks += dt) < TALKS)) return;
     this.#held.for += dt;
     // They come first, and hold it out then.
     if (this.#held.for < HOLDS_OUT || (!this.#glance.stands && this.#held.for < HOLDS_OUT + WALKS) || !this.#meets(dt, visit!.who)) return;
