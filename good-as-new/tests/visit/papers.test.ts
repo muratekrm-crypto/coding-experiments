@@ -114,6 +114,22 @@ test('an offer in the air', () => {
   agrees(same(life, 'ask'));
 });
 
+test('nobody answers a number that hasn\'t been said yet', () => {
+  const life = comes();
+  life.here.claims(AGREED);
+  life.here.turns.push({ who: 'hayri' }, { who: 'hayri' });
+  life.waits(5);
+  assert.equal(life.here.desk.lies.length, 0, 'he is still at the belt');
+  life.here.turns.length = 0;
+  life.waits(2);
+  assert.equal(life.here.desk.top?.name, 'ask', 'now he has said it');
+  life.here.desk.top!.answers('hold');
+  // An engine is so loud that he doesn't get round to it.
+  life.here.turns.push({ who: 'hayri' });
+  life.waits(16);
+  assert.equal(life.here.desk.top?.name, 'ask', 'and nobody waits for ever');
+});
+
 test('a box with four sentences', () => {
   const life = comes();
   life.here.claims(AGREED);

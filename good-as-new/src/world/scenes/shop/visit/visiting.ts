@@ -82,6 +82,8 @@ const [RUNS, LISTENS, STARTS] = [300, 2.4, 5] as const;
 const WALKS = 4;
 /** Seconds before what somebody holds out to you is before your eyes: they are still talking. */
 const HOLDS_OUT = 1.3;
+/** And at most so long for somebody to get round to it who has more to say than that, or whom an engine drowns out. */
+const TALKS = 12;
 /** And before one notices that somebody who has thanked you is still standing there. */
 const THANKS = 1.2;
 /** Metres. One speaks to somebody across a car, and to nobody who has gone away. */
@@ -105,8 +107,8 @@ export class Visiting implements Part {
   #boxes: KeptVisit['boxes'] = [];
   /** What lay there when it was saved. */
   #again: Kept | null = null;
-  /** What somebody holds out to you, for how long, and whether you have put it away. */
-  #held = { what: '', for: 0, away: false };
+  /** What somebody holds out to you, for how long, how long they had other things to say first, and whether you have put it away. */
+  #held = { what: '', for: 0, talks: 0, away: false };
   /** Who stands there after a thank-you, and for how long already. */
   #thanks: { readonly who: PersonId | null; for: number } = { who: null, for: 0 };
   /** What the finger is on, and seconds until that is asked again. */
@@ -487,14 +489,21 @@ export class Visiting implements Part {
     const visit = this.#here;
     const wish = visit === null ? null : this.talk.wants(visit);
     const what = wish === 'hand' ? `hand ${visit!.id} ${visit!.shake!.count}` : wish === 'old' ? `old ${visit!.id}` : '';
-    if (what !== this.#held.what) this.#held = { what, for: 0, away: false };
+    if (what !== this.#held.what) this.#held = { what, for: 0, talks: 0, away: false };
     if (what === '' || this.#held.away || this.#lying !== null) return;
+    // Whoever answers a number that hasn't been said yet hears it long after hands have been shaken on another one.
+    if (this.#hasMore(visit!.who) && (this.#held.talks += dt) < TALKS) return;
     this.#held.for += dt;
     // They come first, and hold it out then.
     if (this.#held.for < HOLDS_OUT || (!this.#glance.stands && this.#held.for < HOLDS_OUT + WALKS)) return;
     this.#glance.at(this.#faceOf(visit!.who));
     if (wish === 'hand') this.shakes(visit!);
     else this.#old(visit!);
+  }
+
+  /** They have something to say that they haven't begun with yet. */
+  #hasMore(who: PersonId): boolean {
+    return this.#cast?.director.story.mouth.turns.some((turn) => turn.who === who) ?? false;
   }
 
   view(): void {
@@ -527,7 +536,7 @@ export class Visiting implements Part {
     const { lies = null, giving = null, said = null, started = false, boxes = [], evening } = structuredClone((kept ?? {}) as Partial<KeptVisit>);
     this.#away();
     [this.#again, this.#giving, this.#said, this.#started, this.#boxes, this.#stops] = [lies, giving, said, started, boxes, 0];
-    this.#held = { what: '', for: 0, away: false };
+    this.#held = { what: '', for: 0, talks: 0, away: false };
     this.evening.stand(evening);
     // A save doesn't know what lies in a box, only that somebody has brought one.
     for (const { slot, grade, job } of boxes) if (this.#shop.cars.bay !== null && this.talk.visit(job)?.car === this.#shop.hands.on?.id) this.brings(slot, grade);

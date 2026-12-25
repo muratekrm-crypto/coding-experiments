@@ -16,11 +16,11 @@ import { arrived, lab } from '../verbs/lab.ts';
 /** Where eyes can be: round the car, down in the pit, and over the engine. */
 const ROUND = [[1.75, -3.1], [0.1, -3.1], [-1.75, -3.1], [1.75, -1.25], [1.7, 0], [1.7, 1.25], [1.6, 2.8], [0.8, 3.2], [-0.8, 3.2], [-1.7, 1.25], [-1.7, 0], [-1.75, -1.25]] as const;
 const PIT = [-1.3, -0.7, 0, 0.7, 1.4, 2.1, 2.6];
-const EYES = [
-  ...ROUND.map(([x, z]) => new Vector3(x, 1.6, z)), ...PIT.map((z) => new Vector3(0, -0.15, z)), ...STANDS.map(({ eye: { at } }) => new Vector3(...at)),
-];
-/** On how many places of a part a finger tries it, spread over all of it, and from how many eyes, the nearest first. */
-const [PLACES, FROM] = [16, 5];
+const EYES = [ROUND.map(([x, z]) => new Vector3(x, 1.6, z)), PIT.map((z) => new Vector3(0, -0.15, z)), STANDS.map(({ eye: { at } }) => new Vector3(...at))];
+/** On how many places of a part a finger tries it, spread over all of it, and from how many eyes of each kind. */
+const [PLACES, FROM] = [16, 3];
+/** Those of each kind that are nearest. From the pit nobody sees a wiper, however near it is. */
+const near = (at: Vector3, most: number): Vector3[] => EYES.flatMap((all) => all.toSorted((a, b) => a.distanceTo(at) - b.distanceTo(at)).slice(0, most));
 /** Of each of its pieces so many are known. */
 const KNOWN = 24;
 
@@ -59,8 +59,7 @@ function without(off: ReadonlySet<SlotId>, game = arrived()): void {
 
 function meant(slot: SlotId): boolean {
   const all = places.get(slot)!;
-  const eyes = EYES.toSorted((a, b) => a.distanceTo(all[0]!) - b.distanceTo(all[0]!)).slice(0, FROM);
-  return eyes.some((eye) => all.some((place) => pointing.under(from(eye, place)) === slot));
+  return near(all[0]!, FROM).some((eye) => all.some((place) => pointing.under(from(eye, place)) === slot));
 }
 
 /** All that lies over it, and over that. */
@@ -71,22 +70,19 @@ function over(slot: SlotId, all = new Set<SlotId>()): ReadonlySet<SlotId> {
 
 test('Every part of the car can be meant by its own name', () => {
   assert.ok(places.size > 90, 'the models know most of the parts');
-  without(new Set());
-  const hidden = [...places.keys()].filter((slot) => !meant(slot));
-  for (const slot of hidden) assert.ok(over(slot).size > 0, `nothing lies over the ${slot}, and no finger gets there`);
   const lids = new Map<string, SlotId[]>();
-  for (const slot of hidden) {
+  for (const slot of places.keys()) {
     const key = [...over(slot)].sort().join(' ');
     lids.set(key, [...(lids.get(key) ?? []), slot]);
   }
   for (const [key, under] of lids) {
-    without(new Set(key.split(' ')));
-    for (const slot of under) assert.ok(meant(slot), `with ${key} off, the ${slot} can be meant`);
+    without(new Set(key.split(' ').filter((lid) => lid !== '')));
+    for (const slot of under) assert.ok(meant(slot), `with ${key || 'nothing'} off, the ${slot} can be meant`);
   }
 });
 
 test('A finger over a broken one is a finger over a whole one', () => {
-  const rays = [...places.values()].flatMap((all) => all.slice(0, 2).map((place) => from(EYES.toSorted((a, b) => a.distanceTo(place) - b.distanceTo(place))[0]!, place)));
+  const rays = [...places.values()].flatMap((all) => near(all[0]!, 1).map((eye) => from(eye, all[0]!)));
   const names = (): (SlotId | null)[] => rays.map((ray) => pointing.under(ray));
   without(new Set());
   const whole = names();

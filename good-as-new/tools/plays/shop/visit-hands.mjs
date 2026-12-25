@@ -293,7 +293,9 @@ export function hands(play) {
     const now = await state();
     const { paid } = job(now, name);
     expect(now.money === before + paid, `what they pay is in the tin: ${before}, ${paid}, ${now.money}`);
-    await until('they get in', (one) => who(one, name)?.rides && car(one, id)?.to === 'gone', 60);
+    let took = 0;
+    await until('they get in', (one) => (took += 0.1, who(one, name)?.rides && car(one, id)?.to === 'gone'), 90);
+    console.log(`${name} says goodbye for ${took.toFixed(0)} s`);
     await until('they are gone', ({ cars }) => cars.every((one) => one.id !== id), 40);
     return paid;
   };

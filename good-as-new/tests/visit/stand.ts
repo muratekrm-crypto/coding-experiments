@@ -3,7 +3,7 @@
  * test says what somebody does with them. Whatever is answered is answered at once.
  */
 import { Object3D, PerspectiveCamera, Ray, Vector3 } from 'three';
-import type { Action, Game, GameEvent, Grade, SlotId } from '../../src/sim/index.ts';
+import type { Action, Game, GameEvent, Grade, PersonId, SlotId } from '../../src/sim/index.ts';
 import type { Papers } from '../../src/world/scenes/shop/visit/papers.ts';
 import { Visiting } from '../../src/world/scenes/shop/visit/visiting.ts';
 import type { Shop } from '../../src/world/scenes/shop.ts';
@@ -117,6 +117,9 @@ export function stand(game: () => Game, desk = new Desk()) {
   const chain = { goal: 1, pull(share: number) { chain.goal = Math.min(1, Math.max(0, chain.goal + share)); } };
   const camera = new PerspectiveCamera();
   let car: string | null = null;
+  /** What people still have to say, one after the other. */
+  const turns: { who: PersonId }[] = [];
+  const cast = { speaker: null, troupe: { face: () => null }, does() {}, asks: () => false, director: { story: { mouth: { turns } } } };
   const brought: { slot: SlotId; grade: Grade }[] = [];
   const verbs = { tool: null as string | null, work: { here: false }, add() {}, take(tool: string | null) { verbs.tool = tool; } };
   const bay = () => (car === null ? null : { id: car, spot: 'bay', signals: { get rpm() { return game().state.cars[car!]!.live.running ? 800 : 0; } }, view: { isOpen: () => 0 } });
@@ -128,11 +131,11 @@ export function stand(game: () => Game, desk = new Desk()) {
     room: { small: { find: () => pad } },
     hands: { verbs, parts: { bring: (slot: SlotId, grade: Grade) => brought.push({ slot, grade }) }, get on() { return bay(); } },
     player: { input: { pressed: () => false }, pointer: { locked: false, mode: 'look', at: { x: 0, y: 0 }, ray: () => new Ray(new Vector3(), new Vector3(0, 0, -1)) }, rig: { eye: new Vector3(), dock: null, way: null }, leave: () => {} },
-    part: () => undefined, done() {}, note() {},
+    part: (name: string) => (name === 'cast' ? cast : undefined), done() {}, note() {},
   } as unknown as Shop;
   const visit = new Visiting(shop, desk.papers);
   return {
-    desk, visit, shop, brought, pad, chain,
+    desk, visit, shop, brought, pad, chain, turns,
     /** Whose car stands in the bay. */
     stands(id: string | null): void { car = id; },
     /** Time passes for the papers. The rules have their own. */
