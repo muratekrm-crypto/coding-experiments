@@ -7,13 +7,14 @@
  * and whoever crosses the street does so while you have your arms in another car.
  */
 import type { KindId, SlotId } from '../car/types.ts';
+import type { Job } from '../job/types.ts';
 import { heaviest, isGood, knowsOf, mention, news, overTea, wants, worst } from './hearsay.ts';
 import type { Action } from './lines.ts';
 import { needOf } from './needs.ts';
 import type { SignKind } from './notice.ts';
 import { characterOf } from './opinion.ts';
 import { begin } from './talk.ts';
-import { forgetFor, full, isMute, isOpen, jobOf, leftOf, note, numberOf, said, spokenToday, today } from './tally.ts';
+import { drives, forgetFor, full, isMute, isOpen, jobOf, leftOf, note, numberOf, said, spokenToday, today } from './tally.ts';
 import type { Here } from './tally.ts';
 import { alike, asSaid, fresh, pick, SPOKEN, whyOf } from './thanks.ts';
 import type { Left, Street } from './thanks.ts';
@@ -51,7 +52,8 @@ export function remember(game: Here, id: number): void {
   const { echo } = state;
   const job = jobOf(game, id);
   // That this one was put right at last they have said when they took it.
-  if (job.owed || job.claim === null) return;
+  // And nobody thanks you for not knowing.
+  if (job.owed || job.claim === null || job.unfound === true) return;
   const { felt } = echo;
   const mine = felt?.job === id ? felt : null;
   echo.felt = null;
@@ -120,6 +122,8 @@ function now(game: Here, next: Echo['next'][number]): void {
   const { echo } = game.state;
   echo.next = echo.next.filter((one) => one !== next);
   const left = leftOf(game, next.job);
+  // Since this morning it may have been pushed past here. Then nobody says today how well it runs.
+  if (left !== undefined && next.way !== 'leaves' && !drives(game, left.car)) return;
   // Somebody else has thanked you since this morning. There is tomorrow.
   if (SPOKEN.includes(next.way) && spokenToday(echo)) return;
   if (next.way === 'passes' && isMute(echo) && !full(echo) && instead(game)) {
@@ -198,21 +202,18 @@ function burdened(game: Here): number {
 
 function streetOf(game: Here): Street {
   const { state, content } = game;
-  const { days, jobs, cars, echo } = state;
+  const { cars, echo } = state;
   return {
     number: echo.number, lately: echo.lately, isMute: isMute(echo),
     isAway: ({ car }) => cars !== undefined && cars[car] === undefined,
     characterOf: (who) => characterOf(state, content, who),
-    drives({ car }) {
-      const garage = days?.cars[car];
-      return !jobs.some((one) => one.car === car && one.stage !== 'done')
-        && (garage === undefined || (garage.ill === null && garage.across === null && !garage.stands && !garage.here));
-    },
+    drives: ({ car }) => drives(game, car),
     friendOf: ({ job }) => Object.keys(content.people).find((id) => content.people[id]!.drops === true && knowsOf(game, id, job)) ?? null,
   };
 }
 
-function thank(game: Here, left: Left, how: Way, by: PersonId): void {
+/** `ails`: they have come because of something else that it does. */
+function thank(game: Here, left: Left, how: Way, by: PersonId, ails = false): void {
   const { state, content } = game;
   const { job, who, part, action, say, day, gone, need, until } = left;
   const { clock, cars, echo } = state;
@@ -227,7 +228,7 @@ function thank(game: Here, left: Left, how: Way, by: PersonId): void {
   });
   if (how === 'friend') said(game, by, 'thanks.through', { why, part, action, say, days, from: who }, job);
   if (how !== 'crosses' && how !== 'visit') return;
-  said(game, who, 'thanks.says', { why, part, action, say, days, need: until !== null && clock.day > until ? need : null, gone }, job);
+  said(game, who, 'thanks.says', { why, part, action, say, days, need: until !== null && clock.day > until ? need : null, gone, ails }, job);
   echo.here = { job, who, until: how === 'visit' ? null : clock.minute + TUNE.echo.stands };
 }
 
@@ -244,6 +245,10 @@ export function answer(game: Here, { how, slot }: EchoCommand): void {
 }
 
 // ——— At the door ———
+
+/** Nobody thanks you for what they have just come to complain about, or for there being nothing while there is something. */
+const isBackAgain = (left: Left, { signs }: Job): boolean =>
+  signs.length > 0 && (whyOf(left) === 'nothing' || signs.some(({ what }) => what === left.gone));
 
 /** They have said what the car does. If there is something else, it comes now, and it is one thing. */
 export function come(game: Here): void {
@@ -266,9 +271,9 @@ export function come(game: Here): void {
   // They have asked how you are, and that was that. Unless it's more than that.
   for (const { job: old } of mine) forgetFor(game, old);
   if (!spokenToday(echo)) {
-    const own = mine.findLast((one) => !one.quiet && one.car === job.car && fresh('visit', one, echo));
-    if (own !== undefined && game.rng('echo').chance(own.price / TUNE.echo.dear)) return thank(game, own, 'visit', who);
-    const other = echo.out.find((one) => one.number < echo.number && fresh('friend', one, echo) && knowsOf(game, who, one.job));
+    const own = mine.findLast((one) => !one.quiet && one.car === job.car && !isBackAgain(one, job) && fresh('visit', one, echo));
+    if (own !== undefined && game.rng('echo').chance(own.price / TUNE.echo.dear)) return thank(game, own, 'visit', who, job.signs.length > 0);
+    const other = echo.out.find((one) => one.number < echo.number && drives(game, one.car) && fresh('friend', one, echo) && knowsOf(game, who, one.job));
     if (other !== undefined) return thank(game, other, 'friend', who);
   }
   if (wants(game, job)) return;

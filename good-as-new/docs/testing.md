@@ -70,11 +70,11 @@ export default async ({ click, drag, key, step, state, expect, shot }) => {
 
 **Pointer lock** is refused unless you say `--lock grant`, which uses full Chromium. Try both.
 
-**Speed:** `play` fills in the picture only for frames that are photographed. Shadow maps and other targets with a size of their own are always drawn. If something you accumulate over frames at the size of the canvas looks wrong, compare with `--draw-all`.
+**Speed:** `play` draws only the frames that are photographed. In all the others a `Stage` moves its things, its clock and its eye, and draws nothing, shadows and reflections neither; the next picture catches up with them. `gan('look')` draws one frame to have something to count. If something of yours grows over the frames that are drawn and looks wrong, compare with `--draw-all`.
 
 **Memory:** `texMB` is every texture with format, layers and mip levels, including shadow maps and other targets ("drawn into"). Multisampled and depth buffers are listed apart.
 
-`npm test` leaves out test files that passed before and depend on nothing that has changed since (`tools/lib/unchanged.mjs`; all worktrees share the memory). `npm test -- --all` runs everything, `npm test -- tests/audio` one folder. All worktrees stand in one queue: at most as many test files run at once as the machine has processors, each is asked for again when its turn comes, and what somebody else is running isn't run twice. A file that passes is one line, one that fails says everything; what failed last time comes first, then the quick ones. A test that opens files names them with `new URL(…, import.meta.url)`, otherwise it runs every time.
+`npm test` leaves out test files that passed before and depend on nothing that has changed since (`tools/lib/unchanged.mjs`; all worktrees share the memory). Of a pack it counts only what a test can name: load packs with ``new URL(`…/packs/${name}.wasm`, import.meta.url)`` and write their names out somewhere (`'keklik_bay'`, or `` `${car}_bay` ``), and a new model elsewhere won't send your test round again. Whoever lists the folder or opens files without saying which runs every time. `npm test -- --all` runs everything, `npm test -- tests/audio` one folder. All worktrees stand in one queue: at most as many test files run at once as the machine has processors, each is asked for again when its turn comes, and what somebody else is running isn't run twice. A file that passes is one line, one that fails says everything; what failed last time comes first, then the quick ones. A test that opens files names them with `new URL(…, import.meta.url)`, otherwise it runs every time.
 
 `GAN_E2E=1 npm test` also runs the tools' own browser tests, about a minute and a half.
 

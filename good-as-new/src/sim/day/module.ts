@@ -29,7 +29,7 @@ export const days: Module<DayShape, DaysState> = {
   }),
   commands: {
     'day.begin': open,
-    'day.greet': door.greet, 'day.wait': door.sit, 'day.later': door.later, 'day.rest': door.rest,
+    'day.greet': door.greet, 'day.wait': door.sit, 'day.later': door.later, 'day.overnight': door.overnight, 'day.rest': door.rest,
     'day.inspect': inspect, 'day.end': end, 'day.pass': pass,
     'rent.pay': rent.pay, 'rent.work': rent.work,
   },

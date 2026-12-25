@@ -9,12 +9,11 @@ import type { Pack } from '../../src/world/render/pack.ts';
 import { Puppet } from '../../src/world/people/puppet.ts';
 import type { PuppetOptions } from '../../src/world/people/puppet.ts';
 
-const PACKS = new URL('../../public/assets/packs/', import.meta.url);
 const packs = new Map<string, Promise<Pack>>();
 
 export function packOf(name: string): Promise<Pack> {
   let pack = packs.get(name);
-  if (pack === undefined) packs.set(name, pack = parsePack(new Uint8Array(readFileSync(new URL(`${name}.wasm`, PACKS)))));
+  if (pack === undefined) packs.set(name, pack = parsePack(new Uint8Array(readFileSync(new URL(`../../public/assets/packs/${name}.wasm`, import.meta.url)))));
   return pack;
 }
 

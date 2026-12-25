@@ -5,14 +5,14 @@ Twenty working days, thirteen cars, twenty people. **The plan says what would ha
 ## 1. How it hangs together
 
 ```
-shut ─ day.begin ─▶ open ─ day.greet · wait · later · rest · inspect · rent.pay/work ─ day.end ─▶ shut (or gap, or over)
+shut ─ day.begin ─▶ open ─ day.greet · wait · later · overnight · rest · inspect · rent.pay/work ─ day.end ─▶ shut (or gap, or over)
                                                                                      gap ─ day.pass ×n ─▶ shut
 ```
 
 - **Content:** `days.ts` is the plan (`whole`, `slice`), `day-causes.ts` what is broken in it, `town.ts` the cars, what is worn on them, and strangers. `createGame({ ...demirkuyu, plan: slice }, seed)` is the slice. Before the first `day.begin` the module does nothing.
 - **Morning** (`morning.ts`), until the day has no more room: unfinished cars · `desk.due` (on a Monday only one old story, so that Tuesday has the other) · who promised to come today · what has broken by itself · the plan of this week · an oil change you owe · strangers up to two visits · somebody who has heard of you. Whoever doesn't trust you turns in at the glass door instead.
 - **A planned visit** without a place comes on another day of its week. After that its fault, if it is in the car already, goes across the street, and otherwise it never happened. Some come a day later than they meant to. Causes and models nobody can build yet are swapped by `buildable()` in `garage.ts`, which says so in `day.swapped`. So is a fault that would ruin a part somebody has only just fitted: the plan never undoes a repair.
-- **The day** (`door.ts`). Nobody comes by a timer: the next one is due when the clock has got to their time or when there is nothing left to do. Never during a handshake. Two open jobs; a third sits on a stool until `until`.
+- **The day** (`door.ts`). Nobody comes by a timer: the next one is due when the clock has got to their time or when there is nothing left to do. Never during a handshake. Two open jobs; a third sits on a stool until `until`. "Can it stay here overnight?" weighs what "Could you come tomorrow?" weighs at the gate: what they think of you, how much of a hurry they are in, and what they need the car for before you open again. Only what lies in pieces has to stay. Nobody is put off twice.
 - **Night** (`evening.ts`): Doktor Cengiz mends and looks at your work, every car lives a day in the weather, `clock.sleep`, and what lies at the door is in `days.night`.
 - **Between weeks** (`gap.ts`) the same, a day per `day.pass`. The two worst stories wait, and a large bill for nothing is a bad story (`grudge`). Everybody else goes to Cengiz, or you do it on a Sunday if they like you. A sound car is watched one day in seven until the last three.
 - **“Sorry”** and it still runs: they drive home with your tape in it, and when it lets go it is your business again.
@@ -24,11 +24,13 @@ Everything is in `state.days`, or in an event. Load anywhere: `callers[].stage` 
 | Event | Show |
 |---|---|
 | `day.began` {number, date, weather, night, scenes} | First light. `night`: coin, gift, `shoe` and `shoeWas`, stools, `badly` (who slept badly because of you). `scenes`: names of set pieces |
+| `rent.taken` {amount} | You had it and didn't put it down. In the morning it is gone from the tin, and a receipt lies under the glass |
 | `rent.due / paid / owed / worked` | Money on a table under a glass. `worked`: a crate of bolts (`minutes`), or an oil change next time |
-| `day.arrives` {visit, who, car, why, how, from} | They roll in, push, hang on the hook, walk, or (`here`) have never left. Answer with `day.greet` when you turn round. `from`: who sent them |
+| `day.arrives` {visit, who, car, why, how, from, late} | They roll in, push, hang on the hook, walk, or (`here`) have never left. Answer with `day.greet` when you turn round. `from`: who sent them. `late`: they come today because it had got too late, so nobody has agreed on anything |
 | `day.waits` {until} · `day.gone` {why, late} | A stool. `tired`, `no`, `shut`: a little less yours. `late`: they never got as far as the door |
 | `day.across` {who, why} | You see them turn in at the glass door |
 | `day.quiet` | Nobody else is coming. The shutter is yours |
+| `day.overnight` {stays} | You have asked whether the car can stay (`day.overnight {visit}`, any time before they have it back). They walk home, or they take it: at once if nothing was agreed yet, and otherwise when the shutter comes down |
 | `day.stays` {here} | The car stays the night, or goes home as it is |
 | `day.inspected` {car, left} | After `day.inspect {car}`. What came out is in `truth.out` |
 | `day.closed` {took, gave, left} | The tin |

@@ -4,7 +4,7 @@
  * and `calendar.ts` says what came of it. Without a calendar none of these words mean anything, and
  * the line goes on to the next rule.
  */
-import { aboutOf } from '../../src/content/words/index.ts';
+import { aboutOf, you } from '../../src/content/words/index.ts';
 import type { Caller, GameEvent, PersonId } from '../../src/sim/index.ts';
 import { Bench } from './bench.ts';
 import type { Weeks } from './bench.ts';
@@ -163,6 +163,17 @@ export class Week {
     return this.bench.say('tomorrow?', 'You: "Today I can\'t. Could you come tomorrow?"', 'You: "Tomorrow morning? Then I have time for it."');
   }
 
+  /** Somebody whose car is in here, and who would like to drive home in it. */
+  overnight(caller: Caller): string {
+    const { bench } = this;
+    const { stage } = bench.game.state.jobs.find(({ id }) => id === caller.job)!;
+    if (stage === 'haggle') return this.visits.held();
+    if (caller.stays !== undefined) return caller.stays ? `${cap(this.calendar.car(caller.car))} is staying anyway. (close up)` : `${this.name(caller.who)} has said no to that.`;
+    const turned = caller.job === bench.job?.id ? '' : this.back(caller);
+    bench.send({ type: 'day.overnight', visit: caller.id });
+    return [turned, this.news.me(you.OVERNIGHT)].filter((one) => one !== '').join('\n');
+  }
+
   /** The hands are idle, and the next one isn't due yet. */
   rest(): string {
     const { bench } = this;
@@ -245,6 +256,7 @@ export class Week {
     const stopped = bench.job === null ? '' : this.hands.stop();
     const before = this.news.tell();
     const { day } = bench.game.state.clock;
+    const sky = bench.sky(day);
     bench.send({ type: 'day.end' });
     // Up to the tin it is evening. The rest is the night's, and most of that nobody sees.
     const all = bench.heard.splice(0);
@@ -253,11 +265,11 @@ export class Week {
     const told = this.news.tell();
     this.book.night.push(...all.slice(shut + 1).filter((event) => isStreet(event) || (event.type === 'day.mended' && event.by === 'you')));
     bench.book.job = null;
-    const about = aboutOf(bench.game.state, { who: 'sabri', job: null }, bench.game.content.people!, bench.weatherOn(day));
+    const about = aboutOf(bench.game.state, { who: 'sabri', job: null }, bench.game.content.people!, bench.weatherOn(day), undefined, { day, minute, degrees: (sky.day + sky.night) / 2 });
     const over = (days.stage as string) === 'over';
     // A Friday or a Sunday in between. The simulation passes over it without a word.
     const free = !over && bench.game.state.clock.day === day + 2 ? bench.date(day + 1).split(' ')[0] === 'Fri' ? 'Friday. On Fridays the shutter stays down, as it always has.' : 'Sunday. The shutter stays down, and you sleep until the cat has had enough of that.' : '';
-    return [stopped, before, bench.say('shutter down', 'You pull down the shutter.', 'The shutter comes down.', 'Shutter down. The street goes quiet.'), told, over ? '' : this.calendar.night({ ...about, day }), free, over ? '' : '(open the shutter)'].filter((one) => one !== '').join('\n');
+    return [stopped, before, bench.say('shutter down', 'You pull down the shutter.', 'The shutter comes down.', 'Shutter down. The street goes quiet.'), told, over ? '' : this.calendar.night(about), free, over ? '' : '(open the shutter)'].filter((one) => one !== '').join('\n');
   }
 }
 
@@ -274,6 +286,12 @@ export const WEEK: readonly Rule[] = [
   rule('pay the rent', /^(pay|give|put|leave|count|hand)\b.*\b(rent|sabri|under glass)\b|\b(sort|work|oil change|bolts)\b.*\b(rent|for sabri|instead)\b|^sort (crate of )?bolts$/, when((line, week) => week.pay(line)), true),
   rule('open the shutter', /^((open|pull up|raise|lift|roll up)( up)?( shutter| shop| up| for day)*|shutter up|good morning|morning|start (next |new )?day|next (day|morning)|(wait|sleep)( until| till)? (tomorrow|(next )?morning)|get up|go to (bed|sleep)|sleep)$/, when((line, week, { bench }) =>
     (bench.game.state.days.stage === 'open' ? (line.has(/\b(sleep|bed|tomorrow|next)\b/) ? week.evening() : 'The shutter is up.') : week.morning())), true),
+  rule('ask them to leave it till tomorrow', /\b(overnight|(till|until|for|to) (tomorrow|night|morning|next day)|tonight|(back|again) tomorrow|tomorrow)\b/, when((line, week, { bench }) => {
+    if (!line.has(/^ ?(ask|tell|say|can|could|may|leave|keep|let|it|this|will|need|come|i|overnight)\b/) || line.has(/^ ?(overnight|(leave|keep) (it|car)( here)? overnight) *$/) && week.inHand.every(({ stays }) => stays !== undefined)) return null;
+    const stays = line.has(/\b(leave|keep|stay|longer|overnight)\b/);
+    const theirs = week.named(line, week.inHand) ?? (week.named(line, week.waiting) === undefined && (stays || week.waiting.length === 0) ? week.inHand.find(({ job }) => job === bench.job?.id) : undefined);
+    return theirs === undefined ? null : week.overnight(theirs);
+  }), true),
   rule('close up', /^(close|lock|shut)( up)?( shop| shutter)?( for (day|night|today))?$|^(good night|call it (a )?(day|night)|end( of)? day|end day|go home|pull down shutter|(lower|drop) shutter|shutter down|finish( up)?( for)? (day|today)|(days?|nights?)( \d+)?|\d+ (days?|nights?)|(wait|skip|pass)( \d+)? (days?|nights?)|1 (day|night)|(leave|keep) (it|car)( here)? overnight|overnight)$/, when((_, week) => week.evening()), true),
   rule('sit down and wait', /^((sit( down)?( and)? )?(drink|have|make( myself)?) (my |own |some |glass of )*(tea|coffee|cigarette)|sit( down)?( and)?( wait)?( for (next|somebody|someone|customer).*)?|wait for (next|somebody|someone|customer|who)\b.*|rest|take (break|rest)|drink (my |own )?tea|have (break|rest))$/, when((_, week) => week.rest()), true),
   rule('next', /^(next|new customer|call (next|another)|another (customer|car)|next (customer|car|1|one)( please)?)$/, when((_, week) => week.next()), true),

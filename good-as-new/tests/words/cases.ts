@@ -13,13 +13,16 @@ export const IDS = Object.keys(LINES) as LineId[];
 export const ABOUT: About = {
   seed: 1,
   names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
-  day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null, visit: 3,
+  day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null, visit: 3, drove: true, since: 6,
+  around: { car: true, theirs: true, degrees: 22, waits: false, towed: false, tea: false, gone: [], dear: [], said: [], untrue: [], amends: false },
 };
 /** What else there is to know. The lines have to be enough in all of it. */
 export const ABOUTS: readonly About[] = [
   ABOUT,
-  { ...ABOUT, weather: 'rain', siftah: true, back: true, last: { say: 'new', tea: true, settled: false } },
+  { ...ABOUT, weather: 'rain', siftah: true, back: true, last: { say: 'new', tea: true, settled: false }, around: { ...ABOUT.around, degrees: 11 } },
   { ...ABOUT, weather: 'rain', last: { say: 'holds', tea: false, settled: true } },
+  // On the hook since yesterday, at thirty degrees.
+  { ...ABOUT, drove: false, since: 1, around: { ...ABOUT.around, degrees: 30 } },
 ];
 
 const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
@@ -33,13 +36,13 @@ const VALUES: Record<string, readonly unknown[]> = {
   key: ['clicks', 'nothing', 'slow', 'long'], times: [1, 2, 7], smell: ['rubber', 'petrol', 'sweet', 'oil', 'exhaust'],
   what: SIGNS, since: [1, 4, 7], rain: [true, false], part: PARTS, also: [null, 'lights', 'warm'],
   who: ['you', 'cengiz', 'riza'], act: ['fluid.pour', 'bolt.turn', 'part.fit', 'patch.put'], ask: ['when', 'who', 'smell', 'did'], until: [null, 0, 1, 3, 4, 7], slip: ['belt', 'battery', 'hub_fl'],
-  action: ['replace', 'adjust', 'clean', 'mend'], why: ['knows', 'feels'], price: [40, 75, 775], stays: [true, false],
+  action: ['replace', 'adjust', 'clean', 'mend'], why: ['knows', 'feels'], price: [40, 75, 775], stays: [true, false], apart: [false, true], need: [null, 'wedding', 'trip', 'sale'], found: [true, false], minds: [false, true], less: [false, true],
   count: [1, 2, 3, 5, 8], yours: [40, 175, 1075], theirs: [35, 130, 850], opened: [200], whose: ['yours', 'theirs', 'middle'],
   say: ['new', 'holds', 'more', 'free'], agreed: [175], with: [null], how: ['wheels', 'pushed', 'towed'],
   material: ['tape', 'tights', 'gum'], grade: ['used', 'copy'], fair: [40, 125], promised: [5], want: ['fix', 'money', 'sorry', 'heart'],
   wanted: ['fix', 'heart'], matched: [true, false], to: ['melek', 'seref', 'riza', 'zeki'],
-  story: ['lie', 'danger', 'denied', 'insult', 'dear', 'failed', 'held', 'free', 'amends', 'praise'], whom: ['hayri', 'fikret', null],
-  denied: [false, true], waved: [true, false], more: [0, 3], again: [true, false], mended: [true, false], thing: ['spanner', 'rag'], struck: [null, 'fan'],
+  story: ['lie', 'danger', 'denied', 'insult', 'dear', 'failed', 'held', 'free', 'amends', 'praise', 'unfound'], whom: ['hayri', 'fikret', null],
+  kerb: [false, true], denied: [false, true], waved: [true, false], more: [0, 3], again: [true, false], mended: [true, false], thing: ['spanner', 'rag'], struck: [null, 'fan'],
 };
 
 /** Where a fact means something else in one line. */
@@ -57,9 +60,10 @@ const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = 
   'hand.takes': { price: [0, 175] },
   'hand.pays': { price: [0, 40, 175], with: [null, 'fish', 'labour', 'the roll'] },
   'amends.accepts': { how: ['fix', 'money', 'sorry'] }, 'amends.surprised': { how: ['fix', 'money', 'sorry'] }, 'amends.refuses': { how: ['deny', 'charge'] },
-  'own.hears': { what: ['nothing', ...GAPS] }, 'comeback.and': { what: GAPS, part: ['belt', 'lead', null] },
+  'own.hears': { what: ['nothing', 'failed', ...GAPS], here: [false, true], grade: [null, 'used', 'copy'] }, 'comeback.and': { what: GAPS, part: ['belt', 'lead', null], grade: [null, 'used', 'copy'] },
   'street.gift': { with: ['a barometer', 'sunflower seeds', 'cheese'] },
   'gossip.tells': { part: ['belt', null], price: [175, null] },
+  'arrive.across': { part: [...PARTS, null] },
 };
 
 /** Things the rules never say together. */
@@ -67,6 +71,10 @@ function possible(line: LineId, facts: Record<string, unknown>): boolean {
   if (facts['place'] != null && facts['when'] !== 'cold' && facts['when'] !== 'warm') return false;
   if (facts['also'] != null && facts['also'] === facts['when']) return false;
   if (line === 'answer.needs') return (facts['what'] === 'daily') === (facts['until'] === null) && (facts['what'] !== 'trip' || facts['until'] === TUNE.needs.trip) && (facts['what'] !== 'sale' || facts['until'] !== 0);
+  if ((line === 'own.hears' || line === 'comeback.and') && (facts['grade'] !== null) !== (facts['what'] === 'used')) return false;
+  if (line === 'hand.takes') return facts['found'] === true ? facts['minds'] === false : facts['say'] === 'free' && facts['price'] === 0;
+  if (line === 'hand.pays') return (facts['less'] === true) === (facts['price'] === 40);
+  if (line === 'claim.overnight') return facts['stays'] === true ? facts['need'] === null : facts['apart'] === false || facts['need'] === null;
   if (line === 'own.hears' && facts['what'] === 'nothing') return facts['mended'] === false;
   // What was left in there, or only said, has no part to it.
   if (line === 'comeback.and' && facts['part'] === null) return ['tool', 'waved off'].includes(facts['what'] as string);
@@ -90,16 +98,16 @@ const THANKED = (['replace', 'adjust', 'clean', 'mend', 'nothing'] as const).fla
 
 /** A story as it is after no, some, and many mouths. */
 const HEARSAY = (VALUES['story'] as StoryKind[]).flatMap((story) => {
-  const all = { story, from: 'bayram', whom: 'anahit', part: 'belt', price: 175, what: null, material: null, denied: story === 'denied', thanked: false };
+  const all = { story, from: 'bayram', whom: 'anahit', part: 'belt', price: 175, what: null, material: null, action: 'replace', grade: null, denied: story === 'denied', thanked: false };
   const bad = story === 'lie' || story === 'danger' || story === 'denied';
-  const found = story === 'danger' ? [{ what: 'danger' }] : bad ? [{ what: 'patch', material: 'tape' }, { what: 'unchanged' }, { what: 'needless' }, { what: 'used' }, { what: 'invented' }] : [];
-  return [all, { ...all, from: 'anahit' }, ...found.map((one) => ({ ...all, ...one })), { ...all, part: null }, { ...all, part: null, price: null, whom: null }]
-    .flatMap((one) => (bad ? [one, { ...one, thanked: true }] : [{ ...one, price: story === 'free' ? null : one.price }]));
+  const found = story === 'danger' ? [{ what: 'danger' }] : bad ? [{ what: 'patch', material: 'tape' }, { what: 'unchanged' }, { what: 'unchanged', action: 'adjust' }, { what: 'needless' }, { what: 'needless', action: 'clean' }, { what: 'used', grade: 'used' }, { what: 'used', grade: 'copy' }, { what: 'invented' }] : [];
+  return [all, { ...all, from: 'anahit' }, ...found.map((one) => ({ ...all, ...one })), { ...all, part: null, action: null }, { ...all, part: null, action: null, price: null, whom: null }]
+    .flatMap((one) => (bad ? [one, { ...one, thanked: true }] : [{ ...one, price: story === 'free' || story === 'unfound' ? null : one.price }]));
 });
 
 /** Lines whose facts hang together so closely that they are easier to list than to rule out. */
 const LISTED: { readonly [L in LineId]?: readonly Record<string, unknown>[] } = {
-  'thanks.says': THANKED.flatMap((one) => [null, 'wedding', 'trip', 'sale'].flatMap((need) => [null, 'noise', 'start'].map((gone) => ({ ...one, need, gone })))),
+  'thanks.says': THANKED.flatMap((one) => [null, 'wedding', 'trip', 'sale'].flatMap((need) => [null, 'noise', 'start'].flatMap((gone) => (one.why === 'nothing' ? [false] : [false, true]).map((ails) => ({ ...one, need, gone, ails }))))),
   'thanks.through': THANKED.map((one) => ({ ...one, from: 'bayram' })),
   'arrive.heard': HEARSAY,
   // By the third mouth it is mostly his own that it went through.
@@ -135,12 +143,15 @@ export function before(line: LineId, facts: Record<string, unknown>): Before[] {
 export const said = (who: PersonId, line: LineId, facts: Record<string, unknown>): Said =>
   ({ type: 'line.said', who, line, facts, job: null }) as unknown as Said;
 
-/** Whether the rules can ever let this person say this, going by who they are. */
+/** Whether the rules can ever let this person say this in their own words, going by who they are. */
 /** What Sabri says about his own car. The rest of that visit is still anybody's. */
 const TURNA: readonly LineId[] = ['hand.new', 'leave.whole', 'hand.takes', 'own.hears', 'amends.keeps', 'thanks.says'];
 
 export function can(who: PersonId, line: LineId, facts: Record<string, unknown>): boolean {
   const { from, winks, cousin, expert, boss, lonely, witness, honest, manner, cars, nose, poker, talks, gift, hurry, pays, wants, drama, shares, needs = ['daily'] }: Character = people[who]!;
+  // Few have words of their own for these, and everybody else uses everybody's.
+  const few = !['hayri', 'fikret'].includes(who) && ((line === 'thanks.says' && facts['ails'] === true) || (line === 'own.hears' && facts['what'] === 'failed') || (line === 'hand.takes' && facts['found'] === false) || facts['less'] === true);
+  if (few) return false;
   if (who === 'sabri' && TURNA.includes(line)) return true;
   if (from === 'street') return line === 'gossip.tells' ? facts['whom'] !== who && facts['to'] === 'melek' : who === 'seref' && (line === 'shake.middle' || line === 'street.seref');
   // Nobody brings news of themselves.
@@ -170,6 +181,9 @@ export function can(who: PersonId, line: LineId, facts: Record<string, unknown>)
     case 'answer.unnoticed': return !can(who, 'answer.no', facts);
     case 'answer.needs': return needs.includes(facts['what'] as 'daily');
     case 'claim.waits': return !lonely || facts['stays'] === true;
+    case 'claim.overnight': return facts['need'] === null || needs.includes(facts['need'] as 'trip');
+    // Whoever has all the time in the world minds nothing.
+    case 'hand.takes': return hurry > 0 || facts['minds'] === false;
     case 'proof.backfires': case 'old_part.wrong': return cars >= TUNE.proof.knows;
     case 'shake.middle': return false;
     case 'shake.usual': return manner !== 'sport';

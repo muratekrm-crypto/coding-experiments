@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **Milestone** | M1 "It makes a sound". M0 closed on 24 December (0.19) |
-| **Doing** | In worktrees: 1.05 inside the Keklik (second round), 1.12 how they move, 1.14 the view through the door and the tow truck, 1.16 and 1.16b your hands on the real car, 1.25e what a week in words found, 1.30a the director. **The way to the slice comes before everything else:** 1.07, 1.12, then 1.16 to 1.20, 1.26, 1.13, 1.14, then 1.30. The processor is the narrow place, not the render slots: five or six builders at once fill it |
+| **Doing** | In worktrees: 1.05 inside the Keklik (second round), 1.12 how they move (third round: a stranger has to recognise the noises), 1.16 and 1.16b your hands on the real car, 1.19 paper sounds, the Scribbler and tea, 1.25f small rules that two strangers missed, 1.30a the director (second round), 1.30b the set: all of it in one place for the first time (it stands, and hands work in it). **The way to the slice comes before everything else:** 1.16, 1.05 into 1.30b, then 1.30c, then 1.30; 1.17 to 1.20, 1.26, 1.13 and the bride beside it. The processor is the narrow place, not the render slots |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief and its letter ([`tasks/letters/`](tasks/letters/README.md)) |
-| **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 20:05 UTC, the one-bolt build of commit `f1452bad`: M0 as it was closed, with the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
+| **Published** | <https://claude.ai/artifact/3mFxsBWcJ6o6dhauTgoZo3> (slug `1660397f-13ba-4c6d-9c88-bee07900154e`, private). Since 24 December, 23:59 UTC, the one-bolt build of commit `be11b44f`: M0 as it was closed, now with the finished engine of 1.07 under the bonnet, and the listening room as `listen.html` inside it ("Only listen" on the title). How it is put there: [`publishing.md`](publishing.md) |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
 
 ## How to work
@@ -130,13 +130,14 @@
 | 1.11b | 4 | The bride, her father, five tins | 1.11, 1.12, 1.04 | todo |
 | 1.12 | 4 | How they move | 1.10 | doing |
 | 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
-| 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | doing |
+| 1.14 | 3 | Forecourt, view across the street, tow truck | 1.01 | done |
 | 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | done |
+| 1.15c | 4 | A car comes in without a stutter: what belongs to the model is made once, the rest in small steps | 1.05, 1.16 | todo |
 | 1.16 | 4 | Verbs on the real car: the ground, bolts, parts, cloth, belt | 1.08, 1.15 | doing |
 | 1.16b | 4 | Verbs on the real car: touch, listen, spray, pour, tune, start | 1.16 (ground), 1.07 | doing |
 | 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
-| 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
+| 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | doing |
 | 1.20 | 4 | Patching by hand | 1.16 | todo |
 | 1.21 | 3 | Twelve noises and the rod | 0.06 | done |
 | 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | done |
@@ -151,7 +152,7 @@
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
 | 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | done |
 | 1.30a | 4 | The director: scenes that can be interrupted, habits, the whole slice in words | 1.25b, 1.25c, 1.31b | doing: second round, after two strangers |
-| 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | todo |
+| 1.30b | 4 | The set: No. 14, the street, a car and you, in one scene | 1.05, 1.14, 1.16 | doing |
 | 1.30c | 4 | The cast: what the director says, done by people | 1.12, 1.30a | todo |
 | 1.30 | 5 | The slice from first light to the bouquet | all | todo |
 | 1.29e | 4 | A short round after the fourth stranger: the money on the floor, the part's name back as a question, the swindler's price | 1.29c, 2.19 | done |
@@ -161,8 +162,8 @@
 | 1.25d | 4 | Fair engines: tests that stop in time, two signs before every end, three ways for every fault | 2.19 | done |
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | done |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | done |
-| 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | doing |
-| 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | todo |
+| 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | done |
+| 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | doing |
 | 1.29f | 4 | The bride: rules, words and acts of the slice's last visit, and sentences nobody has written yet | 1.25f, 1.30a | todo |
 | 1.33 | 4 | You answer: nod, shake your head, do the noise yourself · a: rules and words · b: head, mouth and sound | a: 1.29f · b: 1.30b, a | todo |
 | 1.31c | 2 | The shop in words, third round: what two strangers typed in their first week | 1.25e, 1.30a | todo |
@@ -185,6 +186,8 @@
 **1.13** *Owns:* `assets-src/light/shop.py`, `public/assets/light/`. *Check:* morning, noon, rain, evening; no leaks or blotches.
 **1.14** Street front, two facades opposite, arch in the distance, sky. *Owns:* `assets-src/street/front.py`. *Check:* view through the shutter at three times of day.
 **1.15** Parts on and off, bolts, belts that run, shaking, hoses, needles, lamps, damage, leaks. *Owns:* `src/world/car/`. *Check:* every sign of the ten causes visible; state restored after loading.
+
+**1.15c** Making the view of a car costs seconds and 70 MB today; the second Keklik should cost next to nothing. *Owns:* `src/world/car/`, the keeping of `src/hands/tris.ts`. *Check:* ratios of time and memory, the same pictures as before, a rusty car beside a clean one, a car driving in while somebody looks round.
 **1.16** Look, touch, listen, turn, pull/fit, spray, pour, tune, start and rev. Automatic spanner, blocked parts knock, cloth and tray, sweep after two. *Owns:* `src/hands/verbs/`, `src/hands/tools.ts`. *Check:* scripted input takes the whole engine front apart and back together; every action answers in the next frame.
 **1.16b** What a hand feels, a rod hears, a bottle pours and a screw tunes, for all sixteen causes. *Owns:* `src/hands/verbs/{touch,listen,spray,pour,tune,start,hurt}.ts`. *Check:* a fresh agent tells each cause from its double by the pictures alone, then by the sounds alone, 8 of 10.
 **1.17** *Owns:* `src/world/car/grime.ts`. *Check:* wipe, run, first wet place visible; survives saving.

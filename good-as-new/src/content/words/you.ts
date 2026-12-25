@@ -29,6 +29,11 @@ export const SAY: Readonly<Record<Sentence, string>> = {
   free: 'No charge.',
 };
 
+/** Instead of `free`, when you have looked for it and are no wiser. */
+export const UNFOUND = "I couldn't find it. No charge.";
+/** To somebody whose car is over the pit already. */
+export const OVERNIGHT = 'This takes longer. Can it stay here overnight?';
+
 export const SHOW: Readonly<Record<Proof, string>> = {
   part: 'Look at this.',
   strip: 'Look at the line.',

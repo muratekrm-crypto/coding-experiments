@@ -144,6 +144,8 @@ export interface Job {
   /** What they have noticed, the clearest first, and for how many days. Views get it through what is said. */
   signs: Sign[];
   since: number;
+  /** It couldn't come here by itself. */
+  how?: Exclude<How, 'wheels'>;
   today: Today;
   asked: Ask[];
 
@@ -176,7 +178,13 @@ export interface Job {
   /** What was agreed. */
   price: number | null;
 
+  /** "I don't know yet." And you have given it back like that: it is what it was, nothing was on the bill, and they know both. */
+  later?: true;
+  unfound?: true;
+
   said: ({ say: Sentence; slot: SlotId | null } & Moment) | null;
+  /** "Good as new", over this. You knew better, and so did whoever sat there all day. */
+  lied?: Gap[];
   /** When they took it without a deal. */
   gone?: Moment;
   /** They want to go and can't yet: it lies in pieces, or they have just asked you something. */

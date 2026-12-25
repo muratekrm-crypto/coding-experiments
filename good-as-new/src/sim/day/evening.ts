@@ -3,8 +3,10 @@
  * lives another day with whatever is inside it, everybody sleeps and talks, and in the morning
  * something lies at the door.
  */
+import { runOf } from '../car/module.ts';
 import type { CarId } from '../car/types.ts';
 import { OPENS } from '../clock.ts';
+import { park } from '../drive/trip.ts';
 import { regard, trust } from '../people/opinion.ts';
 import { TUNE } from '../people/tune.ts';
 import { gapAfter, leftOf, nextOf, today } from './calendar.ts';
@@ -28,6 +30,11 @@ export function end(game: Here): void {
   for (const one of days.callers) {
     if (one.stage === 'expected') putOff(game, one, late ? 'late' : 'shut');
     else if (one.stage === 'door' || one.stage === 'stool') putOff(game, one, 'shut');
+  }
+  // Whoever pulls the shutter down turns the last key back first. What goes home unfinished is parked there.
+  for (const car of Object.keys(state.cars)) {
+    const run = runOf(game as unknown as Parameters<typeof runOf>[0], car);
+    if (run.live.running) park(run);
   }
   for (const one of inHand(game)) leaveUnfinished(game, one);
   while (days.queue.length > 0) inspect(game, { car: days.queue[0]! });
@@ -54,15 +61,17 @@ export function end(game: Here): void {
 }
 
 /** It isn't finished. It stays if they trust you with it, and it has to if it can't go. */
-function leaveUnfinished(game: Here, { who, car, job }: Caller): void {
+function leaveUnfinished(game: Here, { who, car, job, stays }: Caller): void {
   const { state, content } = game;
   const { days } = state;
   const garage = garageOf(game, car);
   const apart = garage.stands || Object.values(state.cars[car]!.parts).some(({ fitted }) => !fitted);
-  const trusts = trust(state, content, who).word >= TUNE.street.overnight;
+  // They have said that they need it tonight.
+  if (stays === false && !apart) return void game.send({ type: 'job.off', job: job!, towed: true });
+  const trusts = stays === true || trust(state, content, who).word >= TUNE.street.overnight;
   if (leftOf(content.plan, days.number) > 0) {
     garage.here = apart || trusts;
-    days.unfinished.push({ job: job!, who, car });
+    days.unfinished.push({ job: job!, who, car, ...(stays === undefined ? {} : { asked: true as const }) });
     game.emit({ type: 'day.stays', car, who, here: garage.here });
     return;
   }

@@ -6,6 +6,7 @@
  */
 import { MAX_DT } from '../app/loop.ts';
 import type { Loop } from '../app/loop.ts';
+import { unseen } from '../world/render/unseen.ts';
 import { TextureLedger, watchTextures } from './texmem.ts';
 import { Undrawn } from './undrawn.ts';
 
@@ -139,7 +140,19 @@ export class TestHub {
         for (let i = 0; i < n; i++) loop.step(frozen ? 0 : dt);
       },
       draw(on) {
-        undrawn.off = !on;
+        undrawn.off = unseen.on = !on;
+      },
+      look() {
+        // Nothing is counted in a frame nobody looks at, so this one goes the whole way but for the pixels.
+        if (unseen.on) {
+          unseen.on = false;
+          try {
+            loop.step(0);
+          } finally {
+            unseen.on = true;
+          }
+        }
+        return part('look')();
       },
       real() {
         if (frozen) throw new Error('__gan.real(): the game is frozen, call freeze(false) first');

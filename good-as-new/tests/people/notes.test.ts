@@ -94,8 +94,8 @@ test('seven mornings with their dates, and one line that has nothing to do with 
 
 test('places stay where they are: on every page the school is as far out as on the others', () => {
   const found = new Map<string, Set<number>>();
-  for (const cause of ['lead_cracked', 'belt_slack', 'hose_split', 'manifold_leak']) for (const day of [11, 32, 41]) {
-    const own = owns('hayri', cause);
+  for (const seed of [1, 2, 3]) for (const cause of ['lead_cracked', 'hose_split', 'manifold_leak']) for (const day of [11, 32]) {
+    const own = owns('hayri', cause, seed);
     while (own.game.state.clock.day < day) own.do({ type: 'clock.sleep' });
     own.do({ type: 'job.open', car: 'car', since: 7 });
     for (const { began, gone, place } of mornings(own)) {

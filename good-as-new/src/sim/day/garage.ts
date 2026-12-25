@@ -143,9 +143,13 @@ export function mendAcross(game: Here, car: CarId): SlotId[] {
   const { plan: { rival }, town } = game.content;
   game.send({ type: 'job.away', car, mended: town.cars[car] !== undefined });
   game.send({ type: 'job.look', car, by: rival, via: 'mechanic' });
+  const garage = garageOf(game, car);
+  const dead = garage.stands || (garage.ill !== null && garage.ill.then !== 'drove on');
   const parts = putRight(game, car, rival);
   well(game, car);
-  garageOf(game, car).over = game.state.clock.day;
+  garage.over = game.state.clock.day;
+  // What it says at the top of the bill is what cost most. That needn't be what it was.
+  if (dead) garage.bill = { part: parts.length === 0 ? null : game.state.cars[car]!.parts[parts.reduce((a, b) => (costOf(game, car, [b]) > costOf(game, car, [a]) ? b : a))]!.kind };
   game.emit({ type: 'day.mended', who: game.state.cars[car]!.owner, car, by: rival, parts, cost: 0 });
   return parts;
 }

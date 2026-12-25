@@ -1,4 +1,5 @@
 /** What has got to you of what you did, what is still out there, and how much of it a day can take. */
+import type { CarId } from '../car/types.ts';
 import type { Inside } from '../game.ts';
 import type { Job } from '../job/types.ts';
 import type { Facts, LineId, Said } from './lines.ts';
@@ -21,6 +22,13 @@ export const leftOf = ({ state: { echo } }: Here, job: number): Left | undefined
 
 export function said<L extends LineId>(game: Here, who: PersonId, line: L, facts: Facts[L], job: number): void {
   game.emit({ type: 'line.said', who, line, facts, job } as unknown as Said);
+}
+
+/** Whether this car could drive past your door now. Nobody hears that it runs like new while it stands across the street or in your shop. */
+export function drives({ state: { days, jobs } }: Here, car: CarId): boolean {
+  const garage = days?.cars[car];
+  return !jobs.some((one) => one.car === car && one.stage !== 'done')
+    && (garage === undefined || (garage.ill === null && garage.across === null && !garage.stands && !garage.here));
 }
 
 /** How many things have got to you today. */

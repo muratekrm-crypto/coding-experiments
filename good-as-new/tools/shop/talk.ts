@@ -174,6 +174,12 @@ export const PEOPLE: readonly Rule[] = [
   rule("say it wasn't me", /^(deny|(say|claim|tell \w+) (it )?(wasnt|was not|isnt|is not) (me|mine|fault|problem)|it wasnt me|wasnt me|not (me|my fault|my problem)|blame)\b/, (_, shop) => shop.visits.amends('deny')),
   rule('charge them again', /^(charge( \w+)?( for)?( it| this| that| them)? again|charge again|(that will |thatll )?costs? (you )?(again|extra)|make (him|her|them) pay again)$/, (_, shop) => shop.visits.amends('charge')),
 
+  rule("give it back and say: I couldn't find it", /\b(couldnt|could not|cant|cannot|didnt|did not|havent|have not) (find|found|work(ed)? out|figure(d)? out)\b|\b(dont|do not) know what (it is|is wrong|the)\b/, (line, shop) => {
+    const { job } = shop.bench;
+    if (job === null || job.stage !== 'talk' || job.claim !== null || job.going !== undefined) return null;
+    // The first time it means that you need longer.
+    return job.later === true || line.has(/\b(give|hand|return|back|take)\b/) ? shop.visits.unfound() : shop.visits.claim(null, 'later', 0);
+  }),
   rule('start it together and say: good as new', /^(start (it|engine|car) (up )?together|(say|tell|its|it|promise|swear|hand|give|return|here|good|as good|no charge|free|for free|on house|something else|there is|theres|will|itll|done|finished|all done|call)\b)/, (line, shop) => {
     if (line.has(/\b(money|tea|sorry|gas|throttle|revs|push|water|oil|petrol)\b/)) return null;
     if (shop.bench.job?.back !== undefined && line.has(/\bwasnt\b/)) return null;

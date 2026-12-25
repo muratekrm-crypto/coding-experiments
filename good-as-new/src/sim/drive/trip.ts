@@ -1,5 +1,6 @@
 /** Setting out on the loop, and coming home from it. */
 import { lineOf } from '../car/lane.ts';
+import { stop } from '../car/machine/index.ts';
 import { settleDown } from '../car/machine/loose.ts';
 import type { CarRun } from '../car/run.ts';
 import { flat, offTheRoad } from '../car/still.ts';
@@ -26,6 +27,17 @@ export function comeIn(run: CarRun): void {
   live.wheel.wish = live.running ? 'idle' : 'nothing';
   Object.assign(live.controls, { key: live.running ? 'on' : 'off', gear: 0, clutch: 0, brake: 0, throttle: 0, steer: 0, handbrake: true });
   settleDown(run);
+}
+
+/**
+ * Somebody has got to where they were going, and turned the key back. Nobody watches an engine that isn't
+ * in the shop, so one that was still turning in the books would turn until the tank is dry.
+ */
+export function park(run: CarRun): void {
+  comeIn(run);
+  stop(run);
+  run.live.controls.lights = false;
+  run.live.finger = null;
 }
 
 /** What whoever drives asks for from now on. Whatever is left out stays as it was. */

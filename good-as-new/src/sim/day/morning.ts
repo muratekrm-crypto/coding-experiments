@@ -41,6 +41,7 @@ export function open(game: Here): void {
     type: 'day.began', number: days.number, date: dateOf(plan, clock.day), weather: skyOf(plan, clock.day),
     night: days.night === null ? null : { ...days.night }, scenes: day.scenes,
   });
+  rent.collect(game);
   rent.comesDue(game);
 
   // Whoever is there anyway takes nobody's place.
@@ -52,9 +53,9 @@ export function open(game: Here): void {
     });
   };
 
-  for (const { job, who, car } of days.unfinished) {
+  for (const { job, who, car, asked } of days.unfinished) {
     const { here } = garageOf(game, car);
-    add({ who, car, job, why: 'unfinished', at: about(game, 'morning') - 20, ...(here ? { stage: 'in', how: 'here' } : {}) });
+    add({ who, car, job, why: 'unfinished', at: about(game, 'morning') - 20, put: asked === true, ...(here ? { stage: 'in', how: 'here' } : {}) });
   }
   days.unfinished = [];
 
@@ -75,10 +76,10 @@ export function open(game: Here): void {
   }
   const { tomorrow } = days;
   days.tomorrow = [];
-  for (const { who, car, why, plan: visit, from } of tomorrow) {
+  for (const { who, car, why, plan: visit, from, late } of tomorrow) {
     if (busy(who, car) || (why === 'back' && dueOf(game, car) === undefined)) continue;
-    if (free() <= 0) days.tomorrow.push({ who, car, why, plan: visit, from });
-    else add({ who, car, why: why === 'back' ? 'back' : 'asked', how: howOf(game, car), at: about(game, 'morning'), plan: visit, from, put: true });
+    if (free() <= 0) days.tomorrow.push({ who, car, why, plan: visit, from, ...(late && { late }) });
+    else add({ who, car, why: why === 'back' ? 'back' : 'asked', how: howOf(game, car), at: about(game, 'morning'), plan: visit, from, put: true, ...(late && { late }) });
   }
   for (const [car, { ill, across }] of Object.entries(days.cars)) {
     if (ill === null || across !== null || dueOf(game, car) !== undefined) continue;
@@ -196,7 +197,7 @@ const distance = (part: PartOfDay, used: readonly number[]): number => Math.min(
 /** Whoever has something good to say about you, from their own car. */
 function teller(game: Here): PersonId | null {
   const { state, content } = game;
-  const glad = new Set(state.jobs.filter(({ outcome, said }) => outcome === 'held' || outcome === 'settled' || said?.say === 'free').map(({ who }) => who));
+  const glad = new Set(state.jobs.filter(({ outcome, said, unfound }) => outcome === 'held' || outcome === 'settled' || (said?.say === 'free' && unfound !== true)).map(({ who }) => who));
   const all = [...glad].filter((id) => content.people[id] !== undefined && regard(trust(state, content, id)) >= DAYS.likes);
   return all.length === 0 ? null : game.rng('heard').pick(all);
 }
