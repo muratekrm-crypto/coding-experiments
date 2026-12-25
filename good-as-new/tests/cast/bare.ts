@@ -110,7 +110,9 @@ export class Bare implements Room {
     const { hasCar } = this.stage.shop.bench;
     if (hasCar && this.#car === null) this.#car = { z: 7.7, to: 0 };
     if (this.#car === null) return;
-    if (!hasCar) this.#car.to = 12;
+    // Nobody's car goes home without them.
+    const boards = [...this.troupe.all.values()].some(({ plays: { now } }) => !now.rides && now.asked?.at === 'seat');
+    if (!hasCar && !boards) this.#car.to = 12;
     const left = this.#car.to - this.#car.z;
     // Whoever has it pushed waits until there is a shoulder against it.
     const pushed = [...this.troupe.all.values()].some(({ person }) => person.doing.includes('pushes'));

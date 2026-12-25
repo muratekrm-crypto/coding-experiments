@@ -6,6 +6,8 @@
 import { Vector3 } from 'three';
 import { ACTS } from '../../../content/story/acts.ts';
 import { SPOTS } from '../../../content/story/places.ts';
+import { FRONTS, PLOTS } from '../../../content/places/street.ts';
+import type { Plot } from '../../../content/places/street.ts';
 import type { NoiseKind } from '../../../sim/car/signals.ts';
 import type { PersonId } from '../../../sim/index.ts';
 import type { Intent, Speech, Story } from '../../../story/index.ts';
@@ -57,6 +59,14 @@ const FIRST: readonly Intent[] = [
 ];
 /** Where people come from: the first of these that you can't see. The street goes on to the left, to the arch. */
 const FROM: readonly (readonly [number, number])[] = [[-5.6, 9.4], [6.4, 9.4], [-9, 9.7], [-14, 9.9], [-20, 10], [-30, 10]];
+/** Seconds after the first light in which whoever is said to be here has been here before. */
+const DAWN = 3;
+/** Inside the doors of the others in the street, metres. Whoever has one comes out of it and goes back in. */
+const INSIDE = 1.1;
+const DOORS = new Map(Object.values(PLOTS as Readonly<Record<string, Plot>>).flatMap(({ who, door, side }): [PersonId, Vector3][] =>
+  (who === undefined || door === undefined || side === 'ours' ? [] : [[who, new Vector3((door[0] + door[1]) / 2, 0, FRONTS.theirs + INSIDE)]])));
+/** Near enough to it that nobody sees where he went. */
+const AT_DOOR = 0.5;
 /** How far a beat is ahead of the clock that is told to wait. */
 const HOLD = 0.35;
 
@@ -71,6 +81,8 @@ export class Troupe {
   /** Whoever sits at a wheel although nobody has said a word about them yet, or any more. */
   readonly drives = new Set<PersonId>();
   readonly #company: Company;
+  /** Seconds since the shop has been open. */
+  #open = Infinity;
   /** Seconds that a sentence has been waiting for whoever says it. */
   #waited = 0;
   #speech = -1;
@@ -100,11 +112,12 @@ export class Troupe {
 
   pass(dt: number, { people, story, facts }: Directs): void {
     const here = new Set<PersonId>();
+    this.#open = facts.open ? this.#open + dt : 0;
     const all = facts.open ? people : [...people, ...this.#early(people, facts.number)];
     for (const intent of all) {
       if (NOBODY.has(intent.who)) continue;
       here.add(intent.who);
-      const one = this.all.get(intent.who) ?? this.#comes(intent, facts.open);
+      const one = this.all.get(intent.who) ?? this.#comes(intent);
       if (one === null) continue;
       one.leaves = false;
       if (one.plays.now.asked?.since !== intent.since || one.plays.now.asked.does !== intent.does || one.plays.now.asked.at !== intent.at) {
@@ -121,7 +134,7 @@ export class Troupe {
     for (const [who, one] of [...this.all]) {
       if (!here.has(who) && !one.leaves) {
         one.leaves = true;
-        if (one.plays.now.asked?.at !== 'away' && !one.plays.now.rides && !this.#boards(one)) one.plays.asks({ does: 'any.leaves', at: 'away', with: null, looks: null, since: story.now });
+        if (one.plays.now.asked?.at !== 'away' && !one.plays.now.rides && !this.#boards(one)) one.plays.asks({ does: 'any.leaves', at: 'away', with: null, looks: null, since: story.now }, DOORS.get(who));
       }
       one.plays.pass(dt, speaker === who ? null : speaker, this.#stirs(who));
       if (one.mouth !== null) {
@@ -131,8 +144,10 @@ export class Troupe {
       }
       const { rides, asked } = one.plays.now;
       const { room } = this.#company;
-      const gone = one.leaves || asked?.at === 'away';
-      if (gone && (rides ? room.car(who) === null : one.plays.at.z > 6 && !room.sees(one.plays.at))) this.#leaves(who);
+      if (!one.leaves && asked?.at !== 'away') continue;
+      const door = DOORS.get(who);
+      const { at, now: { stage } } = one.plays;
+      if (rides ? room.car(who) === null : at.z > 6 && (!room.sees(at) || (door !== undefined && (stage === 'rests' || door.distanceTo(at) < AT_DOOR)))) this.#leaves(who);
     }
   }
 
@@ -174,7 +189,7 @@ export class Troupe {
     return one;
   }
 
-  #comes(intent: Intent, open: boolean): One | null {
+  #comes(intent: Intent): One | null {
     // Whoever is out there is no one until they come back.
     if (SPOTS[intent.at].away === true) return null;
     const one = this.#joins(intent.who);
@@ -183,11 +198,11 @@ export class Troupe {
     const { room } = this.#company;
     const { does, at, with: thing, looks, since } = intent;
     // Behind a shutter anybody may have been standing for as long as he likes, and so may whoever isn't said to come.
-    if (!open || ACTS[does].comes !== true) plays.puts({ does, at, with: thing, looks, since });
+    if (this.#open < DAWN && ACTS[does].comes !== true) plays.puts({ does, at, with: thing, looks, since });
     else if (ACTS[does].like === 'gets_out' && room.for(intent.who).seat('car.seat') !== null) plays.boards();
     else {
       const [x, z] = FROM.find(([px, pz]) => !room.sees(new Vector3(px, 1.2, pz))) ?? FROM.at(-1)!;
-      const from = new Vector3(x, 0, z);
+      const from = DOORS.get(intent.who)?.clone() ?? new Vector3(x, 0, z);
       const [tx, , tz] = SPOTS[at].at;
       person.place(from, yawOf(new Vector3(tx, 0, tz).sub(from)));
     }

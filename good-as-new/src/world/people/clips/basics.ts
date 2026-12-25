@@ -171,7 +171,14 @@ const turns: Clip = clip(['body', 'eyes'], function* (a, { at = 'you' }) {
   a.look(at);
   a.bend({ chest: [0, 6 * Math.sign(between(a.puppet.moves.yaw, yawOf(a.where(at).sub(a.puppet.position)))), 0] }, { over: 5, lead: 'head' });
   yield 4;
-  yield* a.face(at, 0, 8);
+  // Nobody gets up from a chair to look round.
+  if (a.sits) {
+    const off = Math.max(-34, Math.min(34, between(a.puppet.moves.yaw, yawOf(a.where(at).sub(a.puppet.position))) * 0.5));
+    a.bend({ waist: [0, off * 0.35, 0], chest: [0, off * 0.65, 0] }, { over: 8 });
+    yield* a.hold(18);
+    a.bend({ waist: [0, 0, 0], chest: [0, 0, 0] }, { over: 9 });
+    yield 6;
+  } else yield* a.face(at, 0, 8);
 });
 
 const sits: Clip = clip(['body', 'eyes', 'hands'], function* (a, { at = 'stool' }) {
@@ -254,7 +261,10 @@ const steps_back: Clip = clip(ALL, function* (a, { at = 'car.engine' }) {
   a.mien({ lids: [-0.9, -0.7], knit: [0.5, 0.5] }, { over: 3, at: 2 });
   a.pace(0.6);
   yield 2;
-  yield* a.walk(besides(a, -0.62, 0.1), a.puppet.moves.yaw);
+  // As far as there is room behind him.
+  const { ways } = a.stage.around;
+  const back = [0.62, 0.5, 0.38, 0.26].map((far) => besides(a, -far, 0.1)).find(({ x, z }) => ways?.fits(x, z) !== false);
+  if (back !== undefined) yield* a.walk(back, a.puppet.moves.yaw);
   a.mien({ lids: [-0.2, 0.1], knit: [0, 0] }, { over: 5 });
   yield 8;
   a.feel('doubting', 6);

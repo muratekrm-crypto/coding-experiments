@@ -17,7 +17,7 @@ import type { EyesNow } from './eyes.ts';
 import { CARRIED } from '../../people/clips/basics.ts';
 import { SIDES } from '../../people/puppet-rig.ts';
 import type { ThingName } from '../../people/clips/things.ts';
-import { GOES_ITSELF, HOLDS, HOMES, ITSELF, ON_FEET, aim, finds, isFirst, movementOf, thingOf } from './movement.ts';
+import { GOES_ITSELF, HOLDS, HOMES, ITSELF, ON_FEET, TO_YOU, aim, finds, isFirst, movementOf, thingOf } from './movement.ts';
 import type { Movement } from './movement.ts';
 import { REACH } from './reach.ts';
 import type { Room } from './room.ts';
@@ -51,6 +51,10 @@ export interface PerformerNow {
   eyes: EyesNow;
   /** He sits at the wheel, and goes wherever that goes. */
   rides: boolean;
+  /** Behind it he is away. */
+  door: readonly [number, number, number] | null;
+  /** Where he was when he last got on, and how long ago that is. */
+  got: { at: readonly [number, number]; ago: number };
   /** Seconds for which whom he means has been behind him, somebody has stood on his toes, and he has stood where he only made room. */
   behind: number;
   close: number;
@@ -63,7 +67,9 @@ export interface PerformerNow {
 /** Seconds that somebody gets to come to an end with a gesture, and with anything at all. */
 const ENDS = 1.3;
 const MOST = 14;
-/** On the way for longer than that, he isn't on the way any more. */
+/** On the way, and for so many seconds not a step further: then he isn't on the way any more. And a sentence waits for whoever walks no longer than that. */
+const STUCK = 9;
+const STEP = 0.2;
 const WAY = 26;
 const TRIES = 4;
 /** And whoever has a secret for you keeps it for so long. */
@@ -79,6 +85,8 @@ const FAR = 1.1;
 const REACHES = 1.05;
 /** What stays with somebody whatever he does. */
 const STAYS: ReadonlySet<ThingName> = new Set(['hat', 'cap', 'tray']);
+/** From here one can hold something out to you. */
+const MEETS = 1.35;
 /** You have gone somewhere else, and he comes along. */
 const FOLLOWS = 1.35;
 /** So far round nobody turns his head for long. */
@@ -92,7 +100,7 @@ const FACE = 1.35;
 export class Performer {
   readonly who: PersonId;
   readonly person: Person;
-  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, tries: 0, did: false, next: [], goal: null, you: null, eyes: freshEyes(), rides: false, behind: 0, close: 0, off: 0, says: null, luck: 0 };
+  now: PerformerNow = { asked: null, from: null, stage: 'rests', time: 0, tries: 0, did: false, next: [], goal: null, you: null, eyes: freshEyes(), rides: false, door: null, got: { at: [0, 0], ago: 0 }, behind: 0, close: 0, off: 0, says: null, luck: 0 };
   readonly #room: Room;
   #luck: () => number;
   readonly #seed: number;
@@ -172,9 +180,10 @@ export class Performer {
     return typeof name === 'string' ? (name === 'you' ? this.#room.you : this.#room.where(name)) : new Vector3(...name as [number, number, number]);
   }
 
-  /** Something new to do. */
-  asks(asked: Asked): void {
+  /** Something new to do. `door`: his own, if he only has to cross the street to be away. */
+  asks(asked: Asked, door?: Vector3): void {
     const { now, person } = this;
+    this.now.door = door === undefined ? null : [door.x, door.y, door.z];
     const { asked: was, goal } = now;
     now.asked = asked;
     [now.did, now.tries, now.next] = [false, 0, []];
@@ -186,6 +195,7 @@ export class Performer {
       return;
     }
     if (isFirst(asked.does) && !person.puppet.moves.sits) {
+      if (!person.still) person.stop();
       this.#does();
       return;
     }
@@ -210,6 +220,11 @@ export class Performer {
     const { like } = ACTS[asked.does];
     // Whoever sits in a car gets out of it before he does anything else, and nobody gets out while it rolls.
     const inside = like === 'sits' || like === 'gets_in' || like === 'talks' || like === 'stands';
+    // Whoever drives off is in there, whatever the place is called that he drives to.
+    if (now.rides && ACTS[asked.does].leaves === true) {
+      this.#stage('rests');
+      return;
+    }
     if (now.rides && !(inside && (asked.at === 'seat' || like === 'gets_in'))) {
       this.#stage('goes');
       if (this.#room.car(this.who)?.rolls === true) return;
@@ -223,7 +238,8 @@ export class Performer {
       return;
     }
     const { moves } = person.puppet;
-    const { at, yaw, seat } = this.#stand(asked);
+    const { door } = now;
+    const { at, yaw, seat } = door === null ? this.#stand(asked) : { at: new Vector3(...door), yaw: yawOf(new Vector3(...door).sub(this.at)), seat: null };
     now.goal = { at: [at.x, at.y, at.z], yaw, seat };
     now.you = asked.at === 'you' ? [this.#room.you.x, this.#room.you.z] : null;
     if (seat === WHEEL) {
@@ -340,13 +356,14 @@ export class Performer {
         this.#goes();
         break;
       case 'gets':
-        if (person.busy && now.time < WAY) break;
+        if (person.busy && now.time < MOST) break;
         this.#goes();
         break;
       case 'goes':
         if (now.you !== null && now.time > 1 && Math.hypot(this.#room.you.x - now.you[0], this.#room.you.z - now.you[1]) > FOLLOWS) this.#goes();
         else if (!person.busy && person.still) this.#got();
-        else if (now.time > WAY) this.#arrives();
+        else if (this.#meets()) this.#arrives();
+        else if (this.#stuck(dt)) this.#arrives();
         break;
       case 'does':
         if (!person.busy) {
@@ -362,6 +379,24 @@ export class Performer {
     const looks = looksAt(now.eyes, dt, { about, speaker, stirs, speaks: now.says !== null && !now.says.done, looks: eyesOf(this.who), luck: this.#luck });
     person.look(looks === null ? null : aim(looks));
     person.pass(dt);
+  }
+
+  #stuck(dt: number): boolean {
+    const { got } = this.now;
+    const { x, z } = this.at;
+    if (Math.hypot(x - got.at[0], z - got.at[1]) > STEP || this.now.time < STUCK / 2) this.now.got = { at: [x, z], ago: 0 };
+    else got.ago += dt;
+    return this.now.got.ago > STUCK;
+  }
+
+  /** What he has for you he gives you where he meets you, and not where it was meant to be. */
+  #meets(): boolean {
+    const { asked, goal } = this.now;
+    const { you } = this.#room;
+    const { root, yaw, sits } = this.person.puppet.moves;
+    if (sits || goal?.seat !== null || !TO_YOU.has(ACTS[asked!.does].like)) return false;
+    const to = you.clone().sub(root).setY(0);
+    return to.length() < MEETS && Math.abs(between(yaw, yawOf(to))) < 50;
   }
 
   /** He is where this piece of the way went to. In or out of a car is only a piece of it. */

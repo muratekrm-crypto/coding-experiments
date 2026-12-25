@@ -252,7 +252,7 @@ const laces: Clip = clip(ALL, function* (a) {
 /** The leaf is of yesterday. Somebody has to do it. He looks round first whether anybody sees that he does. */
 const calendar: Clip = clip(ALL, function* (a) {
   const leaf = a.where('calendar');
-  const at = leaf.clone().setY(0).add(new Vector3(-0.05, 0, 0.52));
+  const at = leaf.clone().setY(0).add(new Vector3(-0.22, 0, 0.52));
   yield* there_and_back(a, at, yawOf(leaf.clone().sub(at).setY(0)), reads(a, leaf));
 });
 function* reads(a: Actor, leaf: Vector3): Script {

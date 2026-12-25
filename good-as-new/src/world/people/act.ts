@@ -284,6 +284,8 @@ export class Person implements Stage {
   walk(points: readonly Vector3[], yaw: number | null = null): void {
     this.#way = { points: points.map(({ x, y, z }) => [x, y, z]), yaw };
     for (const side of SIDES) this.plant(side, null, 0, this.#clock, 5, 0.03, 0);
+    // Whoever has been called back doesn't go there first.
+    this.puppet.moves.forget();
     this.puppet.walk(points, yaw);
   }
 

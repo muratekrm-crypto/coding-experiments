@@ -309,6 +309,11 @@ export class Moves {
     return this.#sitting !== null;
   }
 
+  /** Whatever he was going to do he isn't any more. The step that has begun is his last one there. */
+  forget(): void {
+    this.#tasks.length = 0;
+  }
+
   /** Walks along the points; `yaw` is how he stands at the end. Things to do are done one after the other. */
   walk(points: readonly Vector3[], yaw: number | null = null): void {
     if (this.#sitting !== null && !this.#tasks.some(({ kind }) => kind === 'stand')) this.stand();
@@ -333,11 +338,14 @@ export class Moves {
   stop(): void {
     this.#tasks.length = 0;
     if (this.#step !== null) {
-      const { to, side } = this.#step;
-      const yaw = to.yaw + way(side) * this.gait.turnout;
-      const middle = to.at.clone().sub(flat(yaw, way(side) * this.#size.half, 0));
-      this.#tasks.push({ kind: 'walk', path: new Path([middle, middle]), yaw, far: 0, every: 0, begun: false });
+      const middle = this.#lands(this.#step);
+      this.#tasks.push({ kind: 'walk', path: new Path([middle, middle]), yaw: this.#step.to.yaw + way(this.#step.side) * this.gait.turnout, far: 0, every: 0, begun: false });
     }
+  }
+
+  /** Under the middle of him when this step is done. */
+  #lands({ to, side }: Step): Vector3 {
+    return to.at.clone().sub(flat(to.yaw + way(side) * this.gait.turnout, way(side) * this.#size.half, 0));
   }
 
   /** Where he will be when everything planned is done. */
@@ -347,6 +355,7 @@ export class Moves {
       if (task.kind === 'walk') return task.path.at(Infinity);
       if (task.kind === 'sit') return this.#before(task.seat);
     }
+    if (this.#step !== null) return this.#lands(this.#step);
     return this.#plants.r.at.clone().add(this.#plants.l.at).multiplyScalar(0.5);
   }
 

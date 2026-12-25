@@ -55,7 +55,7 @@ export const GOES_ITSELF: ReadonlySet<string> = new Set(['pushes', 'gets_in']);
 /** What is about whoever or whatever one looks at, and not about what is in reach. */
 const ABOUT: ReadonlySet<string> = new Set(['turns', 'points', 'listens', 'nods', 'crouches', 'peers', 'startled']);
 /** What is given to somebody, or got from them. */
-const TO_YOU: ReadonlySet<string> = new Set(['hands_over', 'receives', 'pays', 'drops', 'touches_you']);
+export const TO_YOU: ReadonlySet<string> = new Set(['hands_over', 'receives', 'pays', 'drops', 'touches_you']);
 
 /** Seconds that one round takes of what goes round and round: a scene says how long somebody is at it. */
 const ROUND: Readonly<Record<string, number>> = { hat_brim: 2 };

@@ -16,11 +16,16 @@ import { POSE } from './bare.ts';
 const SLIDES = 0.006;
 const SINKS = 0.02;
 const APART = 0.42;
+/** And who squeezes past whom. */
+const PAST = 0.34;
 /** Half a shoulder: whoever leans against something is close to it. */
 const SLIM = 0.13;
+const TOUCHES: ReadonlySet<string> = new Set(['leans', 'gets_in', 'gets_out', 'looks_into', 'sits', 'pushes']);
+/** In a doorway over there nobody sees where somebody comes from. */
+const DOORS = 20.3;
 /** Seconds: a shoulder that brushes another one is no accident yet, and nobody is on the way for longer than that. */
 const BRUSH = 0.6;
-const WAY = 24;
+const WAY = 9;
 const SPEECHLESS = 20;
 
 export interface Wrong {
@@ -33,8 +38,11 @@ export interface Wrong {
 
 interface Known {
   readonly carries: Record<Side, Vector3 | null>;
+  rides: boolean;
+  readonly stood: Vector3;
   /** Seconds that something has lasted. */
-  readonly lasts: Map<string, number>;
+  lasts: Map<string, number>;
+  since: number;
   readonly last: Vector3;
   seen: boolean;
 }
@@ -84,14 +92,15 @@ export class Watch {
       const doing = `${asked?.does ?? 'nothing'} @${asked?.at} ${stage}${person.doing.length > 0 ? ` (${person.doing.join()})` : ''}`;
       let known = this.#known.get(who);
       if (known === undefined || !known.seen) {
-        this.#known.set(who, known = { carries: { r: null, l: null }, lasts: new Map(), last: moves.root.clone(), seen: true });
-        if (bare.stage.director.facts.open && !rides && bare.sees(moves.root.clone().setY(1.2)) && this.poses > 3) this.#says(who, `is there from one moment to the next, ${doing}`, 0);
+        this.#known.set(who, known = { carries: { r: null, l: null }, rides, lasts: new Map(), since: -1, stood: moves.root.clone(), last: moves.root.clone(), seen: true });
+        if (bare.stage.director.facts.open && !rides && bare.sees(moves.root.clone().setY(1.2)) && moves.root.z < DOORS && this.poses > 3) this.#says(who, `is there from one moment to the next, ${doing}`, 0);
       }
       const key = `${asked?.does}`;
       if (stage === 'does' && plays.now.time < POSE * 1.5) this.did.set(key, (this.did.get(key) ?? 0) + 1);
       if (!Number.isFinite(moves.root.x + boneAt(puppet, 'head').y)) this.#says(who, `is nowhere, ${doing}`, 1);
       if (!moves.sits && !rides && flat(known.last, moves.root) > 0.35) this.#says(who, `jumps, ${doing}`, flat(known.last, moves.root));
       known.last.copy(moves.root);
+      known.rides = rides;
       for (const side of SIDES) {
         const foot = moves.feet[side];
         const ball = boneAt(puppet, `toe_${side}`);
@@ -103,23 +112,27 @@ export class Watch {
       }
       if (moves.sits || rides) continue;
       const inside = bare.ways.fits(moves.root.x, moves.root.z, SLIM);
-      const stuck = this.#lasts(known, 'in', !inside && person.still, BRUSH);
+      // Whoever leans on something, or is half in a car, touches it.
+      const touches = person.doing.some((clip) => TOUCHES.has(clip));
+      const stuck = this.#lasts(known, 'in', !inside && person.still && !touches, BRUSH);
       if (stuck > 0) this.#says(who, `stands in something, ${doing}`, stuck);
-      for (const [other, { person: { puppet: { moves: theirs } } }] of bare.troupe.all) {
+      for (const [other, { person: { puppet: { moves: theirs }, still } }] of bare.troupe.all) {
         if (other <= who || theirs.sits) continue;
-        const both = this.#lasts(known, other, flat(moves.root, theirs.root) < APART, BRUSH);
+        const both = this.#lasts(known, other, flat(moves.root, theirs.root) < (still && person.still ? APART : PAST), BRUSH);
         if (both > 0) this.#says(who, `stands in ${other}, ${doing}`, both);
       }
       const close = this.#lasts(known, 'you', bare.you.y > 1 && flat(moves.root, bare.you) < APART, BRUSH);
       if (close > 0) this.#says(who, `stands in you, ${doing}`, close);
-      const far = this.#lasts(known, 'way', stage === 'goes', WAY);
-      if (far > 0) this.#says(who, `is on the way for ever, ${doing}`, far);
+      if (known.since !== asked?.since) [known.since, known.lasts] = [asked?.since ?? -1, new Map()];
+      const far = this.#lasts(known, 'way', stage === 'goes' && flat(known.stood, moves.root) < 0.25, WAY);
+      if (flat(known.stood, moves.root) > 0.25) known.stood.copy(moves.root);
+      if (far > 0) this.#says(who, `is on the way and doesn't get on, ${doing}`, far);
       const gone = this.#lasts(known, 'gone', leaves || asked?.at === 'away', 60);
       if (gone > 0) this.#says(who, `goes and never gets away, ${doing}`, gone);
       p.copy(moves.root);
     }
     for (const [who, known] of this.#known) if (!bare.troupe.all.has(who)) {
-      if (known.seen && bare.stage.director.facts.open && bare.sees(known.last.clone().setY(1.2)) && known.last.z < 20) this.#says(who, 'is gone from one moment to the next', 0);
+      if (known.seen && !known.rides && bare.stage.director.facts.open && bare.sees(known.last.clone().setY(1.2)) && known.last.z < DOORS) this.#says(who, 'is gone from one moment to the next', 0);
       known.seen = false;
     }
     const speech = bare.stage.director.story.mouth.now;

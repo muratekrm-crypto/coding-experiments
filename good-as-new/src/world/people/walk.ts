@@ -26,11 +26,19 @@ const TIGHT = 0.29;
 const EASY = 0.46;
 /** From the middle of him to the middle of somebody else. */
 const APART = 0.56;
+/** Shoulder past shoulder, with a hand on somebody's back. */
+const PAST = 0.38;
 const TALL = 1.7;
 /** Farther than this nobody in the street walks in one go; a search that finds nothing has to end. */
 const MOST = 24_000;
 /** Metres that somebody goes to let somebody else through. */
 const ROOM = 4.5;
+
+/** Where everybody else is, and how far one keeps from them. */
+interface Others {
+  readonly at: readonly Vector3[];
+  readonly apart: number;
+}
 
 const at = (i: number): number => i * CELL;
 const cell = (x: number): number => Math.round(x / CELL);
@@ -120,15 +128,22 @@ export class Ways implements Paths {
 
   /**
    * Corners from here to there, or to as near as one gets. The last one is the place itself, unless
-   * somebody stands on it. `round`: also round everybody where he is now.
+   * somebody stands on it. `round`: also round everybody where he is now. You are gone round from the
+   * beginning if you stand there, because nobody knows whether you ever go away again. `past`: they have
+   * made room for him as well as they could, and he turns his shoulder.
    */
-  way(who: unknown, from: Vector3, to: Vector3, round = false): Vector3[] {
+  way(who: unknown, from: Vector3, to: Vector3, round = false, past = false): Vector3[] {
     const all = this.others(who);
-    const others = round ? all : all.filter((p) => flatly(p, to) < APART);
-    const goal = this.#nearest(to, others);
-    const start = this.#nearest(from, others);
-    const taken = others.some((p) => flatly(p, to) < APART);
-    const { cells, whole } = this.#search(start, goal, others);
+    const near = all.filter((p) => flatly(p, to) < APART);
+    const stands = this.stood();
+    const search = (at: readonly Vector3[]) => {
+      const others = { at, apart: past ? PAST : APART };
+      return { others, ...this.#search(this.#nearest(from, others), this.#nearest(to, others), others) };
+    };
+    let found = search(round ? all : stands === null || near.some((p) => flatly(p, stands) < CELL) ? near : [...near, stands]);
+    if (!round && !found.whole) found = search(near);
+    const { others, cells, whole } = found;
+    const taken = near.length > 0;
     const points = this.#pulled(cells, others).map(([x, z]) => new Vector3(x, 0, z));
     // Whoever stands close to something first takes a step away from it; whoever is free just goes.
     if (flatly(points[0] as Vector3, from) < CELL) points.shift();
@@ -140,13 +155,18 @@ export class Ways implements Paths {
     return this.#careful(from, points);
   }
 
+  stood(): Vector3 | null {
+    const you = this.#people.get('you');
+    return you?.still() === true ? you.where() : null;
+  }
+
   /** Is there nobody else on this place? */
   free(who: unknown, place: Vector3): boolean {
     return this.others(who).every((p) => flatly(p, place) >= APART);
   }
 
-  /** Who is in front of him on the next two metres, and how much room there is until then. */
-  ahead(who: unknown, from: Vector3, yaw: number): Met | null {
+  /** Who is in front of him on the next two metres, and how much room there is until then. `past` as above. */
+  ahead(who: unknown, from: Vector3, yaw: number, past = false): Met | null {
     const way = ahead(yaw);
     let met: Met | null = null;
     let first = true;
@@ -160,8 +180,8 @@ export class Ways implements Paths {
       const [dx, dz] = [p.x - from.x, p.z - from.z];
       const along = dx * way.x + dz * way.z;
       const beside = Math.abs(dx * way.z - dz * way.x);
-      if (along < 0.05 || along > 2.4 || beside > APART * 0.86) continue;
-      const room = Math.hypot(dx, dz) - APART;
+      if (along < 0.05 || along > 2.4 || beside > (past ? PAST : APART) * 0.86) continue;
+      const room = Math.hypot(dx, dz) - (past ? PAST : APART);
       // Whoever came into the shop first goes first, and you before everybody.
       if (met === null || room < met.room) met = { who: other, at: () => (where() ?? p).clone(), room, first: other === 'you' || first, stands: still() };
     }
@@ -207,7 +227,7 @@ export class Ways implements Paths {
       for (let far = 0; far <= line.length; far += 0.15) if (flatly(line.at(far), { x, z }) < APART) return false;
       return true;
     };
-    const others = this.others(who);
+    const others = { at: this.others(who), apart: APART };
     const start = this.#nearest(from, others);
     const known = new Map<number, number>([[key(...start), 0]]);
     const queue = new Queue();
@@ -256,7 +276,7 @@ export class Ways implements Paths {
     return all;
   }
 
-  #cost(i: number, j: number, others: readonly Vector3[]): number {
+  #cost(i: number, j: number, others: Others): number {
     const k = key(i, j);
     let cost = this.#costs.get(k);
     if (cost === undefined) {
@@ -264,16 +284,16 @@ export class Ways implements Paths {
       this.#costs.set(k, cost);
     }
     if (cost === Infinity) return cost;
-    for (const p of others) {
+    for (const p of others.at) {
       const far = Math.hypot(p.x - at(i), p.z - at(j));
-      if (far < APART) return Infinity;
-      if (far < APART + 0.25) cost += 1.5;
+      if (far < others.apart) return Infinity;
+      if (far < others.apart + 0.25) cost += 1.5;
     }
     return cost;
   }
 
   /** The nearest cell where he can stand. */
-  #nearest({ x, z }: Vector3, others: readonly Vector3[]): readonly [number, number] {
+  #nearest({ x, z }: Vector3, others: Others): readonly [number, number] {
     const [i, j] = [cell(x), cell(z)];
     let best: readonly [number, number] | null = null;
     let least = Infinity;
@@ -291,7 +311,7 @@ export class Ways implements Paths {
     return best ?? [i, j];
   }
 
-  #search([i0, j0]: readonly [number, number], [i1, j1]: readonly [number, number], others: readonly Vector3[]): { cells: [number, number][]; whole: boolean } {
+  #search([i0, j0]: readonly [number, number], [i1, j1]: readonly [number, number], others: Others): { cells: [number, number][]; whole: boolean } {
     const guess = (i: number, j: number): number => {
       const [a, b] = [Math.abs(i - i1), Math.abs(j - j1)];
       return Math.max(a, b) + 0.414 * Math.min(a, b);
@@ -331,7 +351,7 @@ export class Ways implements Paths {
   }
 
   /** The same way without its small corners, as if somebody had pulled a string tight. */
-  #pulled(cells: readonly [number, number][], others: readonly Vector3[]): [number, number][] {
+  #pulled(cells: readonly [number, number][], others: Others): [number, number][] {
     const costs = cells.map(([i, j]) => this.#cost(i, j, others));
     const straight = (a: number, b: number): boolean => {
       const [[i0, j0], [i1, j1]] = [cells[a]!, cells[b]!];
