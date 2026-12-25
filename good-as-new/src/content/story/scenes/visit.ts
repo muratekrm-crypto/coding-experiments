@@ -92,6 +92,8 @@ export const visit: readonly Scene[] = [
   // ---- Walks --------------------------------------------------------------------------------------
   {
     id: 'goes for a walk', about: 'you have sent them for one', rank: 'visit', cast: ['comer'], needs: ['comer'], again: 0, on: { on: 'went' },
+    // Two slaps on a roof carry as far as the gate.
+    meanwhile: [{ when: { on: 'back' }, go: 'end' }],
     steps: [
       // "I'll walk", and then they walk.
       { name: 'says so', until: { any: [{ not: { lately: 'line.said', within: 8, where: { line: 'claim.waits' } } }, { on: 'said', is: { line: 'claim.waits' } }, { after: 6 }] } },
@@ -100,6 +102,8 @@ export const visit: readonly Scene[] = [
   },
   {
     id: 'is back', about: 'from the walk', rank: 'visit', cast: ['comer'], again: 0, on: { on: 'back' },
+    // Whoever is called goes straight to you, and not to where they stood before.
+    if: { not: { lately: 'you.tells', within: 3 } }, meanwhile: [{ when: { on: 'you.tells', is: { across: true } }, go: 'end' }],
     steps: [{ name: 'comes', does: [{ who: 'comer', does: 'any.comes back', at: 'your side', looks: 'you' }] }],
   },
 
@@ -265,9 +269,13 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'empty', does: [{ who: 'shop', does: 'shop.glass empty' }] }],
   },
   {
-    id: 'a word with you', about: 'one doesn\'t say that sort of thing across a roof, or a shop', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0,
-    on: { on: 'you.tells', is: { across: true } }, if: { is: 'near' },
-    steps: [{ name: 'comes over', does: [{ who: 'owner', does: 'any.waits for you', at: 'you', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.shaken' }, { after: 20 }] } }],
+    id: 'a word with you', about: 'one doesn\'t say that sort of thing across a roof, or a shop', rank: 'visit', cast: ['owner'], again: 0,
+    // Whoever is just on their way out of the gate, or busy with something else, comes all the same.
+    on: { on: 'you.tells', is: { across: true } }, if: { all: [{ is: 'near' }, { is: 'stage', of: ['talk', 'haggle', 'work'] }] }, keeps: 20,
+    steps: [{ name: 'comes over', does: [
+      { who: 'owner', does: 'any.comes back', at: 'you', looks: 'you', if: { not: { here: 'owner' } } },
+      { who: 'owner', does: 'any.waits for you', at: 'you', looks: 'you', if: { here: 'owner' } },
+    ], until: { any: [{ on: 'job.handed' }, { on: 'job.shaken' }, { after: 20 }] } }],
   },
   {
     id: 'all ears', about: 'he has heard it run, and now he wants to hear you', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0, on: { on: 'you.tells', is: { across: false } },
