@@ -7,9 +7,11 @@
  * The beam through the door is worked out exactly from the opening and the sun instead of being
  * sampled along the way, so it has neither noise nor steps.
  */
+import { OUTDOORS } from '../render/daylight.ts';
 import { MARKS_LAYER } from './surface.ts';
 
 export const SHADE = /* glsl */ `
+const float OUTDOORS = ${OUTDOORS};
 const vec3 SEAM = vec3(0.95, 0.16, 0.05);   // tomato, where the sun ends
 
 /** Metres of the way from a to b that lie in the beam of the sun through a hole in the wall. */
@@ -84,7 +86,41 @@ float paper(vec3 p, vec3 r, vec3 turn, float rough) {
   return on.x * on.y * (1.0 - smoothstep(2.4, 5.4, length(to))) * smoothstep(0.08, 0.4, r.y);
 }
 
+/**
+ * How much of the light on a surface is left when there is more of it than a white sheet can show. It
+ * rolls off here, before it meets the colour: so concrete in the sun keeps its grain, cloth its folds
+ * and red its red. In the shade, which is anything up to a white sheet's worth, nothing changes.
+ */
+float rolledOff(vec3 light, float eye) {
+  float all = lum(light) * eye, over = all - 0.92;
+  return over <= 0.0 ? 1.0 : (0.92 + over / (1.0 + over * 1.5)) / all;
+}
+
+/**
+ * By night the lamps of the shop throw a carpet out at the door, as wide as the shutter is high, and whoever
+ * stands on it has a long shadow to the street. The near tube does it: it hangs so far in and so high.
+ */
+void outOfTheDoor(inout Lit sum, Surface s) {
+  vec3 lamp = uGlowIn[2] * 34.0 + uGlowIn[3] * 5.0;
+  float beyond = s.pos.z - uOpeningAt;
+  if (most(lamp) < 0.01 || uOpening.z <= uOpening.x || beyond <= 0.0) return;
+  vec3 way = vec3(-0.24, 3.05, uOpeningAt - 3.34) - s.pos;
+  float far = length(way), through = beyond / -way.z, soft = 0.04 + 0.42 * through;
+  vec2 at = s.pos.xy + way.xy * through;
+  float lit = smoothstep(uOpening.x - soft, uOpening.x + soft, at.x) * smoothstep(uOpening.z + soft, uOpening.z - soft, at.x)
+    * smoothstep(uOpening.w + soft * 0.3, uOpening.w - soft * 0.3, at.y);
+  if (lit <= 0.0) return;
+  #if SHADES > 0 && defined(STILL)
+    lit *= shades(s.pos, s.plain, way / far, 0.12).y;
+  #endif
+  addLight(sum, s, way / far, lamp / (far * far), lit * (1.0 - s.inside));
+}
+
 vec3 lookShade(Surface s) {
+  // From the dark of a room the street would be white. A cameraman turns its lamps down, and hangs a net
+  // before the sun that comes in by the door. The sky does the same (dimmed in stage.ts).
+  float dimmed = min(OUTDOORS / uExposure, 1.0), outdoors = mix(dimmed, 1.0, s.inside);
+  vec3 sunlight = uSunColour * mix(1.0, dimmed, s.inside);
   vec3 body = s.colour * (1.0 - s.metal);
   // Where the lacquer and the bare metal look, and how far that swings within a pixel.
   vec3 overCoat = reflect(-s.eye, s.coatNormal), overMetal = reflect(-s.eye, s.normal);
@@ -111,9 +147,11 @@ vec3 lookShade(Surface s) {
   if (s.bleed > 0.5) sun *= smoothstep(0.0, 0.4, dot(s.plain, uSunTo));
   if (sun > 0.0) {
     float lit = s.inside > 0.0 ? sun * mix(1.0, mix(0.08, 1.0, throughLeaves(s.pos)), s.inside) : sun;
-    addLight(sum, s, uSunTo, uSunColour, lit);
-    sum.body += uSunColour * SEAM * lit * (1.0 - lit) * 1.1 * max(dot(s.normal, uSunTo), 0.0) * s.inside;
+    addLight(sum, s, uSunTo, sunlight, lit);
+    sum.body += sunlight * SEAM * lit * (1.0 - lit) * 1.1 * max(dot(s.normal, uSunTo), 0.0) * s.inside;
   }
+
+  if (s.inside < 1.0) outOfTheDoor(sum, s);
 
   // ---- The lamp in the hand. What it lights up shines back, and that is how the underside of a
   // bonnet gets its glow and a dark engine its depth.
@@ -167,7 +205,7 @@ vec3 lookShade(Surface s) {
   if (s.bleed > 0.5) {
     // Clay is a little like wax: at an ear or the rim of a hand the light behind it comes through red.
     sum.body += level * vec3(1.6, 0.42, 0.24) * rim * rim * max(dot(to, -s.eye) * 0.5 + 0.5, 0.0) * s.open;
-    sum.body += uSunColour * vec3(0.9, 0.18, 0.08) * rim * rim * max(dot(uSunTo, -s.eye), 0.0) * sun * 0.5;
+    sum.body += sunlight * vec3(0.9, 0.18, 0.08) * rim * rim * max(dot(uSunTo, -s.eye), 0.0) * sun * 0.5;
   }
   if (uOpening.z > uOpening.x && s.inside > 0.0 && (s.bleed > 0.5 || s.fuzz > 0.2)) {
     // Whoever stands before the door has its light round the edges.
@@ -177,10 +215,8 @@ vec3 lookShade(Surface s) {
     sum.shine += uGlowIn[0] * mix(s.colour, vec3(lum(s.colour)), 0.4) * rim * rim * rim * behind * s.open * 0.42 / (1.0 + far * far * 0.05);
   }
 
-  vec3 light = sum.body * body + sum.shine + s.glow;
+  vec3 light = sum.body * rolledOff(sum.body, uExposure * outdoors) * body + sum.shine + s.glow;
   if (s.deep > 0.0) light = throughClear(s, light, sum.shine);
-  // From the dark of a room the street would be white. A cameraman turns its lamps down.
-  light *= mix(pow(min(0.8 / uExposure, 1.0), 0.8), 1.0, s.inside);
-  return light + hangingLight(s.pos) * mix(0.2, 1.0, s.inside);
+  return light * outdoors + hangingLight(s.pos) * mix(0.2, 1.0, s.inside);
 }
 `;

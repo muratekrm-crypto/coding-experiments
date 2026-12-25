@@ -38,6 +38,12 @@ export interface Daylight {
 
 const glow = (colour: string, strength: number): Glow => ({ colour, strength });
 
+/** The exposure up to which the light of the day is let in as it is. An eye that is open wider gets that much less of it. */
+export const OUTDOORS = 0.7;
+
+/** What is left of street, sky and sun for an eye that is used to the dark. */
+export const dimmed = (exposure: number): number => Math.min(1, OUTDOORS / exposure);
+
 /**
  * Whoever sees two of these the size of a stamp should say at once which hour it is. So each has one
  * lamp that makes the picture, one colour against it, and keeps the rest down: docs/style.md, 4.
