@@ -101,56 +101,79 @@ export class Key {
 }
 
 type Switch = keyof Dash;
-/** How a hand lies on each of them. The ways its back faces are those of somebody who comes in at the window from behind the wheel. */
+/**
+ * How a hand lies on each of them. Between key and door there is less room than a hand is wide. So it comes over the
+ * sill from above, thumb down, and has its back towards the wheel; that way it stands before none of the clocks, too.
+ */
 interface Lies {
   readonly back: Vector3;
   readonly part: Vector3;
   readonly hold: Put['hold'];
   readonly elbow: number;
-  readonly shoulder?: Put['shoulder'];
+  readonly shoulder: Put['shoulder'];
 }
 const LIES: Readonly<Record<Switch, Lies>> = {
-  key: { back: new Vector3(0.15, 0.42, 0.9).normalize(), part: PINCH, hold: STRAP, elbow: -40 },
-  lights: { back: new Vector3(-0.4, 0.42, 0.8).normalize(), part: PINCH, hold: STRAP, elbow: -40 },
-  horn: { back: new Vector3(-0.2, 0.8, 0.55).normalize(), part: PALM, hold: FLAT, elbow: -30, shoulder: [0.05, -0.16, 0.42] },
+  key: { back: new Vector3(0.81, 0.34, 0.3).normalize(), part: PINCH, hold: STRAP, elbow: 49, shoulder: [0.28, -0.1, -0.01] },
+  lights: { back: new Vector3(0.65, 0.66, 0.55).normalize(), part: PINCH, hold: STRAP, elbow: -27, shoulder: [0.24, -0.08, -0.12] },
+  horn: { back: new Vector3(-0.1, 0.8, 0.55).normalize(), part: PALM, hold: FLAT, elbow: 40, shoulder: [0.2, -0.1, 0.1] },
 };
-/** What the wrist does of the turn of a key. The rest is done by the fingers. */
-const WRIST = 0.5;
-/** Metres in front of it from where a hand goes straight at it. */
-const BEFORE = 0.05;
-/** Metres short of it a hand counts as being there, and seconds after which nobody waits for that any longer. */
-const [THERE, LATE] = [0.006, 0.7];
+/** What the wrist does of the turn of a key. An arm that comes in like that hasn't much more left in it, and the rest is done by the fingers. */
+const WRIST = 0.35;
+/** The way in from there, in metres: down past the frame of the little window, and the last of it straight at the key. */
+const IN = new Vector3(0.042, 0.011, 0.09);
+/** Outside, above the sill. A hand that went straight from a pocket to the key would go through the door. */
+const OVER = { at: new Vector3(-0.825, 1.206, -0.002), elbow: 14, shoulder: [0.477, 0.094, -0.25] } as const;
+/** Metres from there it is far enough round the corner, and short of the key it counts as being there; and seconds nobody waits longer for either. */
+const [ROUND, THERE, LATE] = [0.175, 0.006, 0.7];
+/** Seconds a hand has to be on a new way before anybody asks how far it still has to go. */
+const LEAVES = 0.04;
 /** Seconds: the fingers close, they stay a moment when all is well, and longer when somebody listens for what went wrong. */
 const [CLOSES, STAYS, LISTENS] = [0.07, 0.32, 1.3];
 /** Seconds a palm lies on a horn, and a knob is held after it has gone. */
 const TOUCHES = 0.24;
 
-/** A hand on one of them. */
+/** A hand on one of them: over the sill, to it, and the same way out again. */
 abstract class Reaching implements Act {
   readonly side = 'left';
   readonly stand: Stand;
   readonly name: Switch;
   protected readonly cabin: Cabin;
   protected time = 0;
-  #there = false;
+  #way: 'over' | 'to' | 'there' | 'back';
 
-  constructor(cabin: Cabin, name: Switch) {
-    [this.cabin, this.stand, this.name] = [cabin, cabin.stand, name];
+  /** `inside`: that hand is in there already. */
+  constructor(cabin: Cabin, name: Switch, inside: boolean) {
+    [this.cabin, this.stand, this.name, this.#way] = [cabin, cabin.stand, name, inside ? 'to' : 'over'];
   }
 
   step(dt: number, arm: Arm): boolean {
     this.time += dt;
-    const { at, axis } = this.cabin.dash()[this.name];
-    const { back, part, hold, elbow, shoulder } = LIES[this.name];
-    arm.puts({
-      where: this.name, at, part, back: turnedBy(back, axis, -this.turned(dt) * WRIST), hold, closed: this.#there ? 1 : 0.1,
-      clear: axis.clone().multiplyScalar(BEFORE), elbow, ...(shoulder === undefined ? {} : { shoulder }),
-    });
-    if (!this.#there) {
-      if (this.time > 0.05 && (arm.left < THERE || this.time > LATE)) [this.#there, this.time] = [true, 0];
+    this.#puts(dt, arm);
+    if (this.#way === 'there') {
+      if (!this.has()) this.#heads('back');
       return true;
     }
-    return this.has();
+    if (this.time < LEAVES || (arm.left > (this.#way === 'to' ? THERE : ROUND) && this.time < LATE)) return true;
+    if (this.#way === 'back') return false;
+    this.#heads(this.#way === 'over' ? 'to' : 'there');
+    return true;
+  }
+
+  #puts(dt: number, arm: Arm): void {
+    const { at, axis } = this.cabin.dash()[this.name];
+    const { back, ...lies } = LIES[this.name];
+    const turned = turnedBy(back, axis, -this.turned(dt) * WRIST);
+    if (this.#way === 'over' || this.#way === 'back') arm.puts({ ...lies, ...OVER, where: this.#way, back: turned, closed: 0.1 });
+    else arm.puts({ ...lies, where: this.name, at, back: turned, closed: this.#way === 'there' ? 1 : 0.1, clear: IN });
+  }
+
+  #heads(way: 'to' | 'there' | 'back'): void {
+    [this.#way, this.time] = [way, 0];
+  }
+
+  /** It is wanted there once more, before it has gone. */
+  protected returns(): void {
+    if (this.#way === 'back') this.#heads('to');
   }
 
   /** Radians it is turned while the hand is on it. */
@@ -167,8 +190,8 @@ class Touching extends Reaching {
   readonly #does: () => void;
   #done = false;
 
-  constructor(cabin: Cabin, name: Switch, does: () => void) {
-    super(cabin, name);
+  constructor(cabin: Cabin, name: Switch, inside: boolean, does: () => void) {
+    super(cabin, name, inside);
     this.#does = does;
   }
 
@@ -196,8 +219,8 @@ class Turning extends Reaching {
   /** The starter has been on since somebody asked for it. */
   #cranked = false;
 
-  constructor(cabin: Cabin, ask: Ask, down: () => boolean) {
-    super(cabin, 'key');
+  constructor(cabin: Cabin, ask: Ask, inside: boolean, down: () => boolean) {
+    super(cabin, 'key', inside);
     [this.#ask, this.#down] = [ask, down];
   }
 
@@ -206,7 +229,10 @@ class Turning extends Reaching {
     this.#down = down;
     // Whoever clicks while the starter turns has heard enough.
     if (this.#phase === 'wakes' && this.#ask.run.live.controls.key === 'start') this.#lets();
-    else if (this.#phase === 'listens' || this.#phase === 'stays') this.#goes('takes');
+    else if (this.#phase === 'listens' || this.#phase === 'stays') {
+      this.#goes('takes');
+      this.returns();
+    }
   }
 
   /** Nobody holds it any more: they have walked off. */
@@ -309,8 +335,10 @@ export class Sitting {
   /** `down`: whether the button is still down. */
   press(name: Switch, down: () => boolean): void {
     if (this.#act instanceof Turning && name === 'key') return this.#act.again(down);
+    // Whoever has just had it somewhere in there doesn't take it out first.
+    const inside = this.#act !== null;
     this.#lets();
-    this.#act = name === 'key' ? new Turning(this.#cabin, this.#ask, down) : new Touching(this.#cabin, name, name === 'horn' ? this.#toots : this.#switches);
+    this.#act = name === 'key' ? new Turning(this.#cabin, this.#ask, inside, down) : new Touching(this.#cabin, name, inside, name === 'horn' ? this.#toots : this.#switches);
     this.#elsewhere().start(this.#act);
   }
 

@@ -1,4 +1,4 @@
-/** Dish, cloth, bottles, rod and tea stand on the same two hands' width of sheet metal, and nothing of it stands in anything else. */
+/** Dish, cloth, bottles, rod and tea stand on the same two hands' width of sheet metal, and nothing of it stands in anything else, or on a hem. */
 import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 import { Vector3 } from 'three';
@@ -85,10 +85,16 @@ for (const { id } of STANDS) {
         const far = between(one, other);
         if (far < 0) wrong.push(`${one.name} stands ${(far * -1000).toFixed(0)} mm in ${other.name}`);
       }
-      // What lies there lies on whatever is highest, and the cloth is for that.
-      if (one.along !== undefined) continue;
+      if (one.along !== undefined) {
+        // What lies there lies on whatever is highest. In front the cloth is for that, on a wing it stays free.
+        const { at, along } = one;
+        const lies = Array.from({ length: 41 }, (_, i) => at.clone().addScaledVector(along, i / 20 - 1)).filter(({ x, z }) => cloth(x, z)).length;
+        if (lies > 0 && id !== 'bay_front') wrong.push(`${one.name} lies over the hem of the cloth`);
+        continue;
+      }
       const foot = footOf(one);
       const over = foot.filter(([x, z]) => cloth(x, z)).length;
+      if (over > 0 && over < foot.length) wrong.push(`${one.name} stands on the hem of the cloth`);
       if (over > 0 && (one.name === 'dish' || one.name === 'tea')) wrong.push(`${one.name} stands on the cloth, ${over} of ${foot.length}`);
       const from = one.at.y + 0.1;
       const above = foot.map(([x, z]) => from - (l.bench.tris.cast(new Vector3(x, from, z), new Vector3(0, -1, 0), 1.2) ?? Infinity) - one.at.y);

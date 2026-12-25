@@ -36,6 +36,9 @@ export interface KeptHands {
   readonly known: number;
 }
 
+/** As far as a bonnet is open when its sheet comes down on whatever stands under it. */
+const COVERS = 0.1;
+
 export class Hands {
   readonly verbs: Verbs;
   /** For whoever brings a new one in its box, or takes an old one away. */
@@ -161,7 +164,11 @@ export class Hands {
   /** On top of what the car looks like by itself, and with what it sounds like by now. */
   show(): void {
     this.verbs.show();
-    if (this.#on !== null) this.senses.hear(this.#on.signals);
+    if (this.#on === null) return;
+    this.senses.hear(this.#on.signals);
+    // Bottles and rod have no place on a bonnet that is shut, and none that goes through its sheet.
+    const under = this.#on.view.isOpen('bonnet') < COVERS;
+    for (const { object, held } of this.senses.kit.pieces.values()) object.visible = held || !under;
   }
 
   /** What scripts can point at. */

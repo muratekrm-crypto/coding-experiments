@@ -27,7 +27,7 @@ type Name = keyof typeof LITRES;
 export const POURED: Readonly<Record<Name, VesselSpec>> = {
   water_bottle: {
     name: 'water_bottle', hold: BOTTLES['water_bottle']!, tall: 0.198, wide: 0.036, sounds: 'plastic',
-    homes: { bay_front: [-0.366, -1.415, 0], bay_left: [-0.735, -0.92, 0] },
+    homes: { bay_front: [-0.366, -1.415, 0], bay_left: [-0.66, -1.448, 0] },
     mouth: [0.003, 0.198, 0.002], out: [0, 1, 0], faces: [0, 0, 1],
     inside: [[0, 0.0055], [0.031, 0.0055], [0.0342, 0.01], [0.0342, 0.048], [0.0317, 0.053], [0.0342, 0.058], [0.0335, 0.112], [0.0312, 0.117], [0.033, 0.123], [0.032, 0.146], [0.0245, 0.166], [0.0135, 0.18], [0.0125, 0.192], [0, 0.1925]],
     dent: { at: [0.034, 0.09, -0.012], wide: 0.034, deep: 0.011 },

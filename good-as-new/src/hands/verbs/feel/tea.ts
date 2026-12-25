@@ -13,7 +13,7 @@ import { ABOVE } from './kit.ts';
 import { leansAt } from './place.ts';
 
 /** Along x and z of the car: beside the dish, or on whichever wing one works over. No place there is flat enough for a saucer. */
-const STANDS: Readonly<Record<string, readonly [x: number, z: number]>> = { bay_front: [0.215, -1.79], bay_left: [-0.62, -1.2], bay_right: [0.622, -1.22] };
+const STANDS: Readonly<Record<string, readonly [x: number, z: number]>> = { bay_front: [0.215, -1.79], bay_left: [-0.62, -1.2], bay_right: [0.655, -1.435] };
 /** Millimetres above which the glass begins to sing on the metal, and how loud for each of them. */
 const [SINGS, LOUD] = [1.1, 0.02];
 /** Seconds a wave is remembered. */

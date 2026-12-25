@@ -17,8 +17,8 @@ type Three = readonly [number, number, number];
 const [PULLS, CHOKES] = [0.035, 0.16];
 /** Seconds a window takes to go all the way, and how much of that it needs to get going and to stop. */
 const [WINDS, EASES] = [1.7, 0.18];
-/** Metres before a knob and before the middle of the wheel where a hand has it. */
-const HUB = 0.022;
+/** Metres before the middle of the wheel where a palm lies on it, and before that of a knob: fingers reach past what they hold, and behind it is sheet. */
+const [HUB, KNOB] = [0.022, 0.016];
 
 /** Where things were before anybody had touched them. Bodies are handed on, and so nobody finds that out anew. */
 const untouched = new WeakMap<Object3D, { readonly at: Vector3; readonly turned: Quaternion }>();
@@ -69,15 +69,16 @@ export class Inside {
     return this.#down;
   }
 
-  #knob(node: Object3D): Knob {
+  #knob(node: Object3D, before = 0): Knob {
     node.updateWorldMatrix(true, false);
-    return { at: node.getWorldPosition(new Vector3()), axis: new Vector3(0, 1, 0).transformDirection(node.matrixWorld) };
+    const axis = new Vector3(0, 1, 0).transformDirection(node.matrixWorld);
+    return { at: node.getWorldPosition(new Vector3()).addScaledVector(axis, before), axis };
   }
 
   /** Where a hand finds everything now. */
   dash(): Dash {
-    const wheel = this.#knob(this.#nodes.wheel);
-    return { key: this.#knob(this.#nodes.keyGrip), lights: this.#knob(this.#nodes.lights), horn: { ...wheel, at: wheel.at.addScaledVector(wheel.axis, HUB) } };
+    const { keyGrip, lights, wheel } = this.#nodes;
+    return { key: this.#knob(keyGrip), lights: this.#knob(lights, KNOB), horn: this.#knob(wheel, HUB) };
   }
 
   /** Once a frame, after the car has been brought up to date. `open`: whether the window belongs down. `shake`: metres. */
