@@ -194,8 +194,8 @@ def tin(pack: Pack) -> None:
             parts.append(s.paint('dirt', patchy(0.7, 0.5, n) * 0.6))
             n += 1
     for k in range(8):
-        wide = 0.945
-        z0 = DARK_BACK - THICK + 0.955 * k
+        wide = 0.985
+        z0 = DARK_BACK - THICK - 0.01 + 0.955 * k
         for a, b in (((DARK_LEFT - THICK, -4.2), (-4.35, west)) if k % 3 else ((DARK_LEFT - THICK, west),)):
             kind = kinds[[2, 5, 4, 0, 2, 6, 3, 5, 2, 4, 0, 5, 2][n % 13]]
             parts.append(sheet(a, b, z0, 5, wide / 5, TOP + 0.012 + 0.005 * (n % 2), 1).material(*kind).paint('dirt', 0.4))
@@ -358,8 +358,10 @@ def cobweb(pack: Pack) -> None:
 
 
 def shell(pack: Pack) -> None:
-    """The outside of the walls as plain plates. Nobody sees them; they keep the sun out where the inside
-    is only a skin. Doors, windows and the gap under the eaves stay open."""
+    """The outside of the walls as plain plates, and behind the skins and the tin a lining that looks inside.
+    Nobody ever sees the one; it keeps the sun out where the inside is only a skin. Of the other one sees
+    what a crack should show, which is nothing, and not the sky. Doors, windows, the gap under the eaves
+    and the sheet that a storm bent stay open."""
     from shop.building_plan import BACK_DOOR, DARK_DOOR, DOOR, WINDOWS
     t = THICK
     low, high = -0.05, TOP - 0.03
@@ -377,7 +379,20 @@ def shell(pack: Pack) -> None:
         plate_(rect_(-LEFT, -DARK_LEFT + t, low, high), [], '-z', (0, 0, DARK_BACK - t), '-z', 0),
         plate_(rect_(DARK_BACK - t, FRONT + t, low, high), [np.column_stack([-w[k][:, 0], w[k][:, 1]]) for k in ('dark_1', 'dark_2')], '-x', (DARK_LEFT - t, 0, 0), '-x', 0),
         plate_(rect_(DARK_LEFT - t, RIGHT + t, low, high), [rect_(DOOR[0], DOOR[1], low + 0.001, DOOR[2]), rect_(DARK_DOOR[0], DARK_DOOR[1], low + 0.001, DARK_DOOR[2])], 'z', (0, 0, FRONT + t - 0.012), 'z', 0)]
-    pack.add('shell', join(parts), allow=('floating',))
+    # The holes of the lining are those that a window leaves outside (building_windows.py).
+    o = {k: rect_(a0 + 0.035, a1 - 0.03, b0 + 0.05, b1 - 0.02) for k, (a0, a1, b0, b1) in WINDOWS.items()}
+    back = t - 0.012
+    lining = [
+        plate_(rect_(BACK - t, FRONT + t, low, high), [], '-x', (RIGHT + back, 0, 0), '-x', 0),
+        plate_(rect_(LEFT - t, RIGHT + t, low, high), [o[k] for k in ('loft_1', 'loft_2', 'office')] + [rect_(BACK_DOOR[0], BACK_DOOR[1], 0.0, BACK_DOOR[2])], 'z', (0, 0, BACK - back), 'z', 0),
+        plate_(rect_(-DARK_BACK, -BACK + t, low, high), [], 'x', (LEFT - back, 0, 0), 'x', 0),
+        plate_(rect_(DARK_LEFT - t, LEFT, low, high), [], 'z', (0, 0, DARK_BACK - back), 'z', 0),
+        plate_(rect_(-FRONT - t, -DARK_BACK + t, low, high), [o[k] for k in ('dark_1', 'dark_2')], 'x', (DARK_LEFT - back, 0, 0), 'x', 0),
+        plate_(rect_(-RIGHT - t, -DARK_LEFT + t, low, high), [rect_(-DOOR[1], -DOOR[0], low + 0.001, DOOR[2]), rect_(-DARK_DOOR[1], -DARK_DOOR[0], low + 0.001, DARK_DOOR[2])], '-z', (0, 0, FRONT + t - 0.024), '-z', 0)]
+    roof = [skin(outline, holes, (), ('concrete', 'concrete_dark'), step=9.0, deep=0.0, seed=1).turn(x=180).move(0, TOP + 0.062, 0) for outline, holes in (
+        (rect_(LEFT - 0.05, RIGHT + t, BACK - t, FRONT + t), [rect_(S0, S1, SZ0, SZ1), rect_(2.15, RIGHT + 0.2, 0.78, 1.45)]),
+        (rect_(DARK_LEFT - t, LEFT - 0.05, DARK_BACK - t, FRONT + t), []))]
+    pack.add('shell', join(*parts, *lining, *roof).material('concrete', 'soot'), allow=('floating',))
 
 
 def build(pack: Pack) -> None:

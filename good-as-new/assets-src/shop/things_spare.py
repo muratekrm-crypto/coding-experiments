@@ -21,11 +21,12 @@ FAR = 0.01          # metres the second copy may be off
 NEARLY = 0.008      # and from here on it is only drawn where nobody can read
 FAR_SHARES = (0.5, 0.35, 0.25, 0.18, 0.13, 0.09, 0.06, 0.04)
 KEPT = 0.93         # of the surface has to be like that
+ROUND = ('right_wall-drum', 'right_wall-belt', 'take:headlamp', 'take:tea_glass')     # against the light everybody sees the corners of these
 
 
 def spare(pack: Pack, off: float) -> None:
     for node in pack.meshes:
-        if node.shape.tris >= SMALL:
+        if node.shape.tris >= SMALL and not node.name.startswith(ROUND):
             for share in copies._shares(node.shape, (off,)):
                 node.shape.simplify(_readable(node.shape, share))
 

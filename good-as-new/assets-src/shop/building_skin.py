@@ -27,9 +27,10 @@ class Spot:
     spine: np.ndarray | None = None     # the deepest line of a crack
 
 
-def skin(outline, holes=(), spots=(), look: Look = ('plaster', 'plaster_old'), step=0.42, dense=(), deep=0.03, seed=1, sides: Look | None = None) -> Shape:
+def skin(outline, holes=(), spots=(), look: Look = ('plaster', 'plaster_old'), step=0.42, dense=(), deep=0.03, seed=1, sides: Look | None = None, torn=0) -> Shape:
     """`dense` lists (a, b, width, height, step): places with more points, so that masks can be painted there.
-    `holes` are cut through; their edge goes back `deep` metres and is made of `sides`."""
+    `holes` are cut through; their edge goes back `deep` metres and is made of `sides`. The first `torn` of them
+    are where plaster came down: it broke at a slant, and the break is as white as on the day it was mixed."""
     outer = _ccw(np.asarray(outline, float))
     holes = [_ccw(np.asarray(h, float))[::-1] for h in holes]
     rims = [denser(outer, step), *[denser(h, step if step > 5 else min(step, 0.3)) for h in holes]]
@@ -90,10 +91,23 @@ def skin(outline, holes=(), spots=(), look: Look = ('plaster', 'plaster_old'), s
         if s.look:
             top.material(*s.look, where=lambda *_, here=_within(middle, s.outline): here)
     parts = [top]
-    for r in rims[1:]:
+    for r in rims[1:1 + torn]:
+        rows = _broken(r, deep, chance('broken', len(r), seed=seed))
+        parts.append(Shape.grid(rows, True, False).material(look[0], 'white', -0.3).smooth(28))
+    for r in rims[1 + torn:]:
         side = Shape.grid(np.stack([np.column_stack([r[:, 0], np.full(len(r), y), -r[:, 1]]) for y in (-deep, 0.0)], 1), True, False)
         parts.append(side.material(*(sides or look)))
     return join(parts).project(seed=seed)
+
+
+def _broken(rim: np.ndarray, deep: float, rng) -> np.ndarray:
+    """From the bricks up to the edge of the plaster that is left. It leans into the hole, more in one place than in the next."""
+    out, n = [], len(rim)
+    for low, wide in ((deep, 0.019), (deep * 0.55, 0.012), (0.004, 0.003), (0.0, 0.0)):
+        q = inset(rim[::-1], wide)[::-1] if wide else rim
+        q = rim + (q - rim) * rng.uniform(0.35, 1.3, n)[:, None]
+        out.append(np.column_stack([q[:, 0], np.full(n, -low) + rng.normal(0, 0.0016, n) * (low > 0.005), -q[:, 1]]))
+    return np.stack(out, 1)
 
 
 def box_(a0, a1, b0, b1) -> np.ndarray:

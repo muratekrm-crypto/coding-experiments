@@ -3,7 +3,24 @@
 A tool lies on y = 0 with its top towards -Z and comes as (shape, outlines): the outline stays on the
 board while the tool is out, so that one glance in the evening tells what hasn't come home.
 """
+from tools import handles, roll
+
 from shop.things_parts import *
+
+
+def in_the_place_of(tool, outline, turn=90.0, tip=0.0) -> Shape:
+    """A tool as the hands use it (assets-src/tools), so that what is taken off the board is what hung there.
+    Those lie along x; `turn` lays the working end towards -Z, `tip` first rolls them onto their back. It is made
+    to fit the outline that was painted for it."""
+    whole = join(tool.body, *[part.shape for part in tool.parts]).turn(x=tip).turn(y=turn)
+    q = np.concatenate([np.asarray(o, float) for o in outline])
+    low, high = q.min(0), q.max(0)
+    size = whole.high - whole.low
+    wide, long = (high - low) / size[[0, 2]]
+    whole.scale(wide, min(1.15, (wide * long)**0.5), long)
+    now = (whole.low + whole.high) / 2
+    middle = (low + high) / 2
+    return whole.move(middle[0] - now[0], -whole.low[1], -middle[1] - now[2])
 
 
 
@@ -15,17 +32,13 @@ def spanner(long: float, size: float) -> tuple[Shape, list]:
     q = np.array(jaw) * size
     c, s_ = np.cos(0.26), np.sin(0.26)
     q = np.stack([q[:, 0] * c - q[:, 1] * s_, q[:, 0] * s_ + q[:, 1] * c], 1) + [0, h - size * 0.9]
-    top = cut_out(q, size * 0.42, size * 0.09, back=False)
-    shaft = cut_out([(-size * 0.4, -h + size), (size * 0.4, -h + size), (size * 0.34, h - size * 1.6), (-size * 0.34, h - size * 1.6)],
-                    size * 0.3, size * 0.1, back=False)
-    eye = cut_out(disc(size * 0.84, 12, (0, -h + size * 0.84)), size * 0.5, size * 0.12, [disc(size * 0.5, 6, (0, -h + size * 0.84))],
-                  back=False)
-    shape = join(top, shaft, eye).material('steel', 'steel').wear(bare=0.6)
-    return shape, [
+    outline = [
         q,
         np.array([(-size * 0.4, -h + size * 0.5), (size * 0.4, -h + size * 0.5), (size * 0.36, h - size), (-size * 0.36, h - size)]),
         disc(size * 0.84, 12, (0, -h + size * 0.84))
     ]
+    known = min((8, 10, 12, 13, 14, 17, 19), key=lambda n: abs(roll.long_of(n) - long))
+    return in_the_place_of(roll.spanner(known), outline, -90), outline
 
 
 def handle_(long, wide, colour, material='wood', at=0.0, sides=8) -> Shape:
@@ -36,21 +49,14 @@ def handle_(long, wide, colour, material='wood', at=0.0, sides=8) -> Shape:
 
 
 def hammer(head=0.115, r=0.0165, long=0.31, club=False) -> tuple[Shape, list]:
-    top = long / 2 - r
-    parts = [handle_(long - 0.012, 0.036 if not club else 0.042, 'pine', at=long / 2)]
+    top, w = long / 2 - r, 0.022 if club else 0.019
+    stick = np.array([(-w, -long / 2), (w, -long / 2), (w * 0.75, top), (-w * 0.75, top)])
     if club:
-        parts.append(brick(head, 0.055, 0.075, 0.01, (1, 0, 0)).move(0, -0.005, -top + 0.012).material('wood', 'oak').wear(bare=0.4))
-        outline = [np.array([(-head / 2, top - 0.05), (head / 2, top - 0.05), (head / 2, top + 0.026), (-head / 2, top + 0.026)])]
-    else:
-        k = spun([(0, 0), (r * 0.9, 0), (r * 1.06, 0.004), (r * 1.06, 0.022), (r * 0.72, 0.032), (r * 0.95, 0.045), (r * 0.95, 0.066),
-                     (r * 0.6, 0.078), (r * 0.86, 0.088), (r * 0.8, head - 0.012), (r * 0.4, head - 0.003), (0, head)], 10)
-        parts.append(
-            k.turn(z=-90).move(-head / 2, r * 0.95,
-                               -top).material('steel', 'iron').paint('bare',
-                                                                     near((-head / 2, r, -top), 0.03) + near((head / 2, r, -top), 0.03)))
-        outline = [np.array([(-head / 2, top - r), (head / 2, top - r * 0.9), (head / 2, top + r * 0.9), (-head / 2, top + r)])]
-    w = 0.019 if not club else 0.022
-    return join(parts), outline + [np.array([(-w, -long / 2), (w, -long / 2), (w * 0.75, top), (-w * 0.75, top)])]
+        block = brick(head, 0.055, 0.075, 0.01, (1, 0, 0)).move(0, -0.005, -top + 0.012).material('wood', 'oak').wear(bare=0.4)
+        return join(handle_(long - 0.012, 0.042, 'pine', at=long / 2), block), [
+            np.array([(-head / 2, top - 0.05), (head / 2, top - 0.05), (head / 2, top + 0.026), (-head / 2, top + 0.026)]), stick]
+    outline = [np.array([(-head / 2, top - r), (head / 2, top - r * 0.9), (head / 2, top + r * 0.9), (-head / 2, top + r)]), stick]
+    return in_the_place_of(handles.hammer(), outline), outline
 
 
 def pliers(colour='tomato', long=0.2) -> tuple[Shape, list]:
@@ -58,13 +64,8 @@ def pliers(colour='tomato', long=0.2) -> tuple[Shape, list]:
     half = np.array([(0.004, 0.0), (0.011, 0.012), (0.012, 0.03), (0.0075, 0.062), (0.0005, 0.064), (0.0005, 0.016), (-0.007, 0.006),
                      (-0.013, -0.008), (-0.02, -0.03), (-0.0245, -0.075), (-0.021, -0.13), (-0.0125, -0.13), (-0.0155, -0.075),
                      (-0.0105, -0.034), (-0.002, -0.012)]) * k + [0, 0.035 * k]
-    one = cut_out(half, 0.011 * k, 0.002, back=False).material('steel', 'iron')
-    grip = lambda s: limb([(s * q[0] * k, 0.006 * k, -(q[1] + 0.035) * k) for q in
-                           ((-0.0155, -0.036), (-0.0205, -0.07), (-0.0175, -0.137))], [(0.0075 * k, 0.0085 * k)] * 3, 6, ('vinyl', colour))
-    two = one.copy().flip('x').move(0, 0.0004, 0)
-    pin = spun([(0.0085 * k, 0), (0.0075 * k, 0.0025), (0, 0.003)], 8).move(0, 0.011 * k, -0.035 * k).material('steel', 'steel')
-    q = half.copy()
-    return join(one, two, grip(1), grip(-1), pin), [q, q * [-1, 1]]
+    outline = [half, half * [-1, 1]]
+    return in_the_place_of(handles.pliers(), outline).material('vinyl', colour, where=lambda p, n: p[:, 2] > 0.02 * k), outline
 
 
 def pipe_wrench() -> tuple[Shape, list]:
@@ -145,14 +146,7 @@ def wheel_brace() -> tuple[Shape, list]:
 def wire_brush() -> tuple[Shape, list]:
     back = np.array([(-0.014, -0.13), (0.014, -0.13), (0.013, -0.02), (0.021, 0.01), (0.021, 0.12), (-0.021, 0.12), (-0.021, 0.01),
                      (-0.013, -0.02)])
-    wood = cut_out(back, 0.02, 0.005, back=False).material('wood', 'pine')
-    rng = chance('bristles')
-    tufts = [
-        spun([(0.0032, 0), (0.0042, 0.026), (0, 0.027)], 4).turn(y=45, x=rng.uniform(-9, 9), z=rng.uniform(-9, 9)).move(x, 0.019, -z)
-        for x in (-0.0125, -0.0042, 0.0042, 0.0125)
-        for z in np.arange(0.014, 0.116, 0.0112)
-    ]
-    return join(wood, join(tufts).material('hair', 'brass')), [back]
+    return in_the_place_of(handles.wire_brush(), [back], 90, -90), [back]
 
 
 def file_tool(long=0.27, colour='pine', wide=0.022) -> tuple[Shape, list]:
@@ -165,9 +159,12 @@ def file_tool(long=0.27, colour='pine', wide=0.022) -> tuple[Shape, list]:
 
 def driver(long=0.22, colour='tomato', grip=0.014) -> Shape:
     """A screwdriver, point down, standing in its rack: 0 is where the grip sits."""
-    handle = spun([(grip * 0.5, 0), (grip, 0.008), (grip * 0.82, 0.03), (grip * 1.05, 0.055), (grip * 1.0, long * 0.42),
-                      (grip * 0.6, long * 0.46), (0, long * 0.462)], 7).smooth(38).material('bakelite', colour)
-    return join(handle, spun([(0, -long * 0.52), (0.0045, -long * 0.5), (0.0035, 0.002)], 5).material('steel', 'steel'))
+    made = (handles.driver_flat if grip > 0.0125 else handles.driver_cross)()
+    whole = made.body.turn(z=90 + 180)
+    size = whole.high - whole.low
+    whole.scale(grip * 2 / size[0], long / size[1], grip * 2 / size[2])
+    whole.material('bakelite', colour, where=lambda p, n: p[:, 1] - whole.low[1] > long * 0.58)
+    return whole.move(-(whole.low[0] + whole.high[0]) / 2, -long * 0.52 - whole.low[1], 0)
 
 
 def tool_board(wide=2.5, high=0.92) -> Shape:

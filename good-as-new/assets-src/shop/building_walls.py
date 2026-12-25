@@ -34,6 +34,12 @@ def under_roof(points, wall=None) -> np.ndarray:
     return q if wall is None else np.column_stack([np.minimum(q[:, 0], wall), q[:, 1]])
 
 
+def laid_bare(hole: np.ndarray, seed: int) -> Shape:
+    """The bricks behind plaster that came down: burnt more or less, laid by eye, the joints full of pale mortar."""
+    return bricks(hole.min(0) - 0.03, hole.max(0) + 0.03, hole, seed=seed, gap=0.014, joint='plaster_old', uneven=0.006,
+                  colours=('brick', 'brick', 'rust', 'brick', 'brown', 'rust_light'))
+
+
 def brush_edge(a0: float, a1: float, b: float, seed: int, wave=0.004) -> list:
     """The upper edge of a coat of paint, from right to left."""
     a = np.arange(a1, a0, -0.11)
@@ -105,9 +111,9 @@ def right_wall(pack: Pack) -> None:
         crack([(2.3, 2.79), (2.42, 2.4), (2.36, 1.98), (2.6, 1.55)], 0.007, 7), crack([(4.78, 3.16), (4.86, 3.5), (4.84, 3.9)], 0.007, 8),
         crack([(-6.6, 2.4), (-6.2, 2.9), (-6.25, 3.5)], 0.006, 9), crack([(-5.4, 1.9), (-5.2, 2.5), (-5.3, 3.3), (-5.1, 3.9)], 0.007, 10)]
     outline = [(a0, -0.02), (a1, -0.02), (a1, HIGH), (a0, HIGH)]
-    wall = skin(outline, [fell_1, fell_2, fell_3, window_], spots, OLD, seed=3, deep=0.04)
+    wall = skin(outline, [fell_1, fell_2, fell_3, window_], spots, OLD, seed=3, deep=0.04, torn=3)
     wall.paint('dirt', (tide(damp, 0.05, 0.75, 0.22, 4)))
-    behind = [bricks(q.min(0) - 0.03, q.max(0) + 0.03, q, seed=i, plain=3.2) for i, q in enumerate((fell_1, fell_2, fell_3))]
+    behind = [laid_bare(q, i) for i, q in enumerate((fell_1, fell_2, fell_3))]
     parts = [wall, *behind, *[mortar(q, 7 + i) for i, (q, w) in enumerate(bare) if w != 'hole'], old_window(window_)]
     pack.add('right_wall', side.lay(join(parts)))
 
@@ -152,8 +158,8 @@ def left_wall(pack: Pack) -> None:
         Spot(np.array([(2.2, 2.86), (2.34, 2.84), (2.36, 2.9), (2.49, 2.88), (2.5, 2.8), (2.62, 2.81), (2.63, 2.97), (2.75, 2.96), (2.78, 3.08), (2.89, 3.06), (2.9, 3.3), (3.02, 3.32), (3.01, 3.94), (2.2, 3.94)]), ('paint', 'plaster_blue', -0.4)),
         crack([(3.36, 1.55), (3.41, 2.1), (3.36, 2.55), (3.4, 2.94)], 0.009, 21), crack([(4.1, 2.55), (4.02, 2.2), (4.12, 1.85), (3.98, 1.56)], 0.006, 22),
         crack([(5.0, 1.55), (5.06, 2.15)], 0.007, 23), crack([(5.6, 2.4), (6.0, 2.8), (6.15, 3.3)], 0.006, 24), crack([(6.9, 2.5), (7.1, 3.0), (6.95, 3.7)], 0.007, 25)]
-    wall = skin([(a0, -0.02), (a1, -0.02), (a1, HIGH), (a0, HIGH)], [fell, low], spots, OLD, seed=4, deep=0.04)
-    behind = [bricks(q.min(0) - 0.03, q.max(0) + 0.03, q, seed=30 + i) for i, q in enumerate((fell, low))]
+    wall = skin([(a0, -0.02), (a1, -0.02), (a1, HIGH), (a0, HIGH)], [fell, low], spots, OLD, seed=4, deep=0.04, torn=2)
+    behind = [laid_bare(q, 30 + i) for i, q in enumerate((fell, low))]
     pack.add('left_wall', side.lay(join(wall, *behind, *[mortar(q, 40 + i) for i, (q, w) in enumerate(bare) if w != 'hole'])))
     fill = [side.hang(slate_tile(), a0 + 0.3, 0.7), side.hang(eye_tile(), a0 + 2.5, 0.5)]
     scraper = join(cut_out([(-0.035, 0.0), (0.035, 0.0), (0.02, 0.09), (-0.02, 0.09)], 0.0015, 0).material('steel', 'steel'),
@@ -189,9 +195,9 @@ def back_wall(pack: Pack) -> None:
         crack([(d1 + 0.05, dh + 0.05), (1.25, 2.35), (1.2, 2.7), (1.4, 2.98)], 0.007, 31), crack([(d0 - 0.05, dh + 0.05), (-0.1, 2.5), (-0.05, 3.1), (-0.3, 3.7)], 0.007, 32),
         crack([(-0.7, 3.52), (-0.5, 3.75), (-0.52, 3.94)], 0.006, 33), crack([(2.28, 1.96), (2.5, 2.2), (2.75, 2.25)], 0.006, 34)]
     hole = disc(sr + 0.012, 14, (sx, sy))
-    wall = skin(outline, [*high, *[box_(*w) for w in panes], hole], spots, OLD, seed=6, deep=0.04)
+    wall = skin(outline, [*high, *[box_(*w) for w in panes], hole], spots, OLD, seed=6, deep=0.04, torn=1)
     wall.paint('dirt', near((sx + 0.03, 0.0, -sy - 0.1), 0.42, 0.95) * 0.85)
-    behind = [bricks(q.min(0) - 0.03, q.max(0) + 0.03, q, seed=60 + i, plain=3.2) for i, q in enumerate(high)]
+    behind = [laid_bare(q, 60 + i) for i, q in enumerate(high)]
     solid, glass = zip(*[window(w, g, 70 + i, special=s, bars=b) for i, (w, g, s, b) in enumerate(zip(
         panes, ((4, 2), (3, 2), (2, 1)), ({(1, 1): 'card', (3, 0): 'star', (2, 0): 'wiped'}, {(0, 1): 'gone', (1, 0): 'clean'}, {(1, 0): 'wiped'}), (6, 5, 3)))])
     lid = lathe([(0.082, 0), (0.084, 0.012), (0.074, 0.016), (0.06, 0.01), (0, 0.012)], sides=16, wobble=0).smooth(30).material('sheet', 'zinc').paint('dirt', 0.4)
@@ -248,7 +254,7 @@ def door_wall(pack: Pack) -> None:
         crack([(d0, dh), (-1.72, 3.3), (-1.68, 3.62), (-1.85, 3.9)], 0.008, 41), crack([(d1, dh), (2.1, 3.3), (2.05, 3.6), (2.2, 3.93)], 0.008, 42),
         crack([(-2.85, 1.7), (-2.6, 2.4), (-2.62, 3.1), (-2.4, 3.8)], 0.006, 43), crack([(0.3, 3.05), (0.36, 3.4), (0.24, 3.75)], 0.005, 44)]
     fell = under_roof([(-1.45, 4), (-1.4, 3.72), (-1.1, 3.66), (-1.02, 3.4), (-0.7, 3.3), (-0.42, 3.36), (-0.35, 3.62), (-0.12, 3.7), (-0.1, 4)])
-    wall = skin(outline, [fell], spots, OLD, seed=8, deep=0.04)
+    wall = skin(outline, [fell], spots, OLD, seed=8, deep=0.04, torn=1)
     rng = chance('scar', 1)
     stubs = []      # bricks of the old wall that broke off where they liked
     for k in range(int(3.36 / 0.085)):
@@ -259,7 +265,7 @@ def door_wall(pack: Pack) -> None:
     left, bare_1 = tiles(a0, d0 - 0.02, {(1, 3): 'crack', (2, 2): 'crack', (5, 1): 'chip', (6, 2): 'missing', (3, 4): 'hole', (6, 5): 'chip', (6, 0): 'missing', (4, 6): 'white', (0, 5): 'brown', (5, 0): 'crack'}, 31)
     right, bare_2 = tiles(d1 + 0.02, 2.47, {(0, 2): 'missing', (0, 3): 'chip', (1, 1): 'crack', (2, 5): 'chip', (2, 2): 'missing', (0, 0): 'chip', (1, 4): 'flower', (2, 0): 'missing'}, 33)
     bits = [mortar(q, 70 + i) for i, (q, w) in enumerate([*bare_1, *bare_2])]
-    behind = bricks(fell.min(0) - 0.03, fell.max(0) + 0.03, fell, seed=77)
+    behind = laid_bare(fell, 77)
     # Colours of cars at the height of their bumpers, the way they came in.
     marks = [scrape(d0 - 0.03 - l, b, l, c, i) for i, (b, l, c) in enumerate(((0.47, 0.34, 'mustard'), (0.52, 0.2, 'cream'), (0.6, 0.27, 'turquoise'), (0.68, 0.16, 'tomato'), (0.44, 0.12, 'white')))]
     marks += [scrape(d1 + 0.03, b, l, c, 20 + i) for i, (b, l, c) in enumerate(((0.5, 0.3, 'tomato'), (0.58, 0.18, 'sanayi_blue'), (0.65, 0.24, 'cream')))]
