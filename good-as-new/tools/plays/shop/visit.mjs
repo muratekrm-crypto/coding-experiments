@@ -14,7 +14,7 @@ export const options = { page: 'index.html', query: 'scene=shop&quality=low', si
 /** All of its chapters, for whoever wants to live some of them otherwise. */
 export const life = (play) => {
   const { state, step, key, shot, expect } = play;
-  const { until, talksTo, lies, reads, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
+  const { until, talksTo, lies, reads, opens, closes, uses, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
 
   /** Whoever is the next to come. They tell what it does, and are asked twice. */
   const next = async () => {
