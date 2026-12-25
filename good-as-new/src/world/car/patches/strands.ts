@@ -146,10 +146,21 @@ class Way {
 const ways = new WeakMap<readonly Wheel[], Way>();
 const [at, out] = [new Vector3(), new Vector3()];
 
-/** Something with a knot in it that does the work of a belt. */
-export function looped(clay: Clay, work: Handwork, wheels: readonly Wheel[], age: Age, { turns, speed, tension, slip }: Runs, down: Vector3): void {
+function wayRound(wheels: readonly Wheel[]): Way {
   let way = ways.get(wheels);
   if (way === undefined) ways.set(wheels, way = new Way(wheels));
+  return way;
+}
+
+/** Where a belt lies that somebody has led so much of the way round, and the way out there. */
+export function roundWheels(wheels: readonly Wheel[], share: number, place: Vector3, off: Vector3): void {
+  const way = wayRound(wheels);
+  way.at(share * way.long, () => 0, place, off);
+}
+
+/** Something with a knot in it that does the work of a belt. */
+export function looped(clay: Clay, work: Handwork, wheels: readonly Wheel[], age: Age, { turns, speed, tension, slip }: Runs, down: Vector3): void {
+  const way = wayRound(wheels);
   const cord = CORDS[work.stuff] ?? CORDS['rope']!;
   const name = `${work.stuff} ${work.from} ${work.marks.length}`;
   const { look, worn } = looksOf(work, age, name);
@@ -158,7 +169,9 @@ export function looped(clay: Clay, work: Handwork, wheels: readonly Wheel[], age
   const travel = turns * (wheels[0]?.r ?? 0.05) * TAU * (speed > FAST ? 1 / 12 : 1);
   const running = smooth(0.4, 4, speed);
   // Nylon gives: the older it is the further it hangs, until it only touches where it is lowest.
-  const slack = clamp(1 - tension) * 0.7 + 0.5 * slackOf(age);
+  const slack = clamp(1 - tension) * 0.7 + 0.5 * slackOf(age) + 0.5 * (1 - (work.end ?? 0) / 100);
+  // Somebody still leads it round, and it is as long as they have got.
+  const led = work.end === null ? clamp(turnsOf(work)) : 1;
   const waves = (run: number): number => {
     const p = TAU * 0.43 * turns;
     return 0.03 * slack * (0.4 - 0.7 * (run % 2)) + running * (0.0012 + 0.009 * slack) * Math.sin(p * (run + 1.3) + run * 2) + 0.0014 * smooth(0.05, 0.4, slip) * running * Math.sin(17 * p);
@@ -170,7 +183,7 @@ export function looped(clay: Clay, work: Handwork, wheels: readonly Wheel[], age
     const points: Vector3[] = [];
     const outs: Vector3[] = [];
     for (let i = 0; i <= steps; i++) {
-      way.at((i / steps) * way.long + travel, waves, at, out);
+      way.at(work.round * (i / steps) * led * way.long + travel, waves, at, out);
       at.z += (n - (strands - 1) / 2) * cord.radius * 2 + 0.0008 * Math.sin(i * 1.7 + n);
       points.push(at.clone());
       outs.push(out.clone());
@@ -178,6 +191,7 @@ export function looped(clay: Clay, work: Handwork, wheels: readonly Wheel[], age
     // A stocking is thick where nobody has stretched it yet: beside the knot, and at its heel.
     sweep(clay, { points, outs, radius: (t) => cord.radius * thin * (1 + (work.stuff === 'tights' ? 0.3 * smooth(0.06, 0, Math.min(t, 1 - t)) + 0.25 * wander(t * 9, chance(name) * 9, 1) : 0)), sides: cord.sides, look, worn, flat: work.stuff === 'tights' ? [1.2, 0.8] : [1, 1] });
   }
+  if (led < 1) return;
   // ---- The knot, and two ends that beat against everything they pass
   way.at(travel, waves, at, out);
   const [here, off] = [at.clone(), out.clone()];

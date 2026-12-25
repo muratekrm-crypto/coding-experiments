@@ -1,0 +1,171 @@
+/** Everything here is done with a mouse on a real car: what one takes, how one leads it, when one lets go. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Vector3 } from 'three';
+import { materials } from '../../src/content/materials.ts';
+import { STUFFS } from '../../src/hands/patch/stuffs.ts';
+import { turnsOf } from '../../src/world/car/patches/handwork.ts';
+import type { Command, Game, SlotId } from '../../src/sim/index.ts';
+import { spec } from '../car-view/lab.ts';
+import { arrived } from '../verbs/lab.ts';
+import { lab } from './lab.ts';
+
+/** As if it had snapped on the way here. */
+function gone(game: Game, slot: SlotId): void {
+  const act = (one: object) => game.dispatch({ car: 'car', by: 'you', ...one } as Command);
+  for (const bolt of spec.slots['alternator']!.frees ?? []) act({ type: 'bolt.turn', bolt, to: 0.3 });
+  act({ type: 'part.adjust', slot: 'alternator', to: 0 });
+  act({ type: 'part.off', slot });
+  assert.equal(game.state.cars['car']!.parts[slot]!.fitted, false);
+  game.drain();
+}
+
+test('hands know what to do with every material there is, and with no other', () => {
+  assert.deepEqual(Object.keys(STUFFS).sort(), Object.keys(materials).sort());
+});
+
+test('tape goes on turn by turn, where it is led, and whoever takes care does it better', async () => {
+  const l = await lab(['tape'], { game: arrived('hose_split') });
+  l.take('tape');
+  assert.equal(l.verbs.tool, 'patch:tape');
+
+  l.rounds('hurt:hose_top', 5, { along: 70, wide: 80, seconds: 6 });
+  const { work } = l.patching.now!;
+  assert.equal(work.way, 'wrap');
+  assert.ok(turnsOf(work) > 4.5 && turnsOf(work) < 5.5, `${turnsOf(work)} turns`);
+  assert.ok(Math.abs(work.marks.at(-2)! - work.marks[0]!) > 100, 'it went along the hose');
+  assert.equal(l.rules.part('hose_top').patch, null, 'nobody has let go of it yet');
+  l.lets(3);
+  const neat = l.care('hose_top')!;
+  assert.equal(l.rules.part('hose_top').patch!.material, 'tape');
+  assert.equal(l.verbs.tool, 'patch:tape', 'there is more on the roll');
+
+  l.rules.act({ type: 'patch.off', slot: 'hose_top' });
+  l.step(0.3);
+  l.rounds('hurt:hose_top', 2.4, { along: 200, wide: 32, seconds: 0.9, shakes: 0.35 });
+  l.lets(3);
+  const hurried = l.care('hose_top')!;
+  assert.ok(neat > 0.6 && hurried < 0.35, `${neat} and ${hurried}`);
+  assert.ok(l.sounds.some(({ event }) => event === 'tape.pull') && l.sounds.some(({ event }) => event === 'paper.tear'));
+});
+
+test('less than once round is nothing, and falls off', async () => {
+  const l = await lab(['tape'], { game: arrived('hose_split') });
+  l.take('tape');
+  l.rounds('hurt:hose_top', 0.6);
+  l.lets(0.3);
+  l.step(2.5);
+  assert.equal(l.rules.part('hose_top').patch, null);
+  assert.equal(l.work.notes.at(-1)!.what, 'falls off');
+  assert.equal(l.patches.begun.size, 0);
+});
+
+test('whoever saves in the middle of it finds it half done, and goes on', async () => {
+  const l = await lab(['tube'], { game: arrived('hose_split') });
+  l.take('tube');
+  l.rounds('hurt:hose_top', 2, { seconds: 2 });
+  const before = turnsOf(l.patching.now!.work);
+  const kept = JSON.parse(JSON.stringify(l.patches.keep()));
+  l.browser.up();
+  l.reload();
+  l.patches.stand(kept);
+  l.step(0.3);
+  assert.equal(l.verbs.tool, null);
+  assert.equal(l.rules.part('hose_top').patch, null);
+  assert.ok(Math.abs(turnsOf(l.patches.begun.get('hose_top')!) - before) < 0.1);
+  l.take('tube');
+  l.rounds('hurt:hose_top', 2, { seconds: 2, along: 30 });
+  assert.ok(turnsOf(l.patching.now!.work) > before + 1.5, `${turnsOf(l.patching.now!.work)} after ${before}`);
+  l.lets(3);
+  assert.equal(l.rules.part('hose_top').patch!.material, 'tube');
+});
+
+test('wire over an inner tube ties it down, and a last pull too many snaps it', async () => {
+  const l = await lab(['tube', 'wire'], { game: arrived('hose_split') });
+  l.take('tube');
+  l.rounds('hurt:hose_top', 4, { seconds: 4, along: 30 });
+  l.lets(3);
+  l.take('wire');
+  l.rounds('hurt:hose_top', 2, { seconds: 2, wide: 60 });
+  l.lets(0.3);
+  assert.equal(l.patching.now!.work.over!.stuff, 'wire');
+  l.rounds('hurt:hose_top', 3, { seconds: 2, wide: 40 });
+  l.lets(2.5);
+  const { patch } = l.rules.part('hose_top');
+  assert.equal(patch!.material, 'tube');
+  assert.equal(patch!.tie?.material, 'wire');
+  const tight = l.patches.workOn('hose_top')!.over!.end!;
+  assert.ok(tight > 80, `${tight}`);
+
+  l.take('wire');
+  l.rules.act({ type: 'patch.off', slot: 'hose_top' });
+  l.rounds('hurt:hose_top', 2, { seconds: 2, wide: 60 });
+  l.lets(0.3);
+  l.rounds('hurt:hose_top', 5.5, { seconds: 3.5, wide: 40 });
+  l.lets(2.5);
+  assert.ok(l.patches.workOn('hose_top')!.end! < 40, 'it has snapped');
+});
+
+test('gum is chewed first, then it goes where the thumb goes', async () => {
+  const l = await lab(['gum'], { game: arrived('hose_split') });
+  l.take('gum');
+  l.go('hurt:hose_top');
+  l.browser.down();
+  l.step(0.2);
+  l.browser.up();
+  assert.equal(l.patching.now, null, 'nobody has finished chewing');
+  l.step(3);
+  l.rubs('hurt:hose_top', 2.5, { wide: 24, high: 8 });
+  l.lets(3);
+  const { patch } = l.rules.part('hose_top');
+  assert.equal(patch!.material, 'gum');
+  assert.equal(l.patches.workOn('hose_top')!.way, 'smear');
+  assert.equal(l.verbs.tool, null, 'there is nothing left in the hand');
+});
+
+test('what is stuffed goes in with pushing, and what sticks out can be tucked in', async () => {
+  const l = await lab(['card'], { game: arrived('hose_split') });
+  l.take('card');
+  l.rubs('patch:thermostat_housing', 4, { wide: 26, high: 20 });
+  l.lets(4);
+  const { patch } = l.rules.part('thermostat_housing');
+  assert.equal(patch?.material, 'card');
+  const { marks } = l.patches.workOn('thermostat_housing')!;
+  assert.ok(marks.some((mark, i) => i % 3 === 2 && mark > 50), 'somebody tucked it in');
+  assert.deepEqual(l.patching.fetched, [], 'there was only one');
+});
+
+test('it comes off again, and leaves something behind', async () => {
+  const l = await lab(['tape'], { game: arrived('hose_split') });
+  l.take('tape');
+  l.rounds('hurt:hose_top', 3, { seconds: 3 });
+  l.lets(3);
+  l.verbs.take(null);
+  l.step(1);
+  l.go('hurt:hose_top');
+  l.browser.down();
+  l.step(0.1);
+  l.moveTo(l.browser.x + 420, l.browser.y - 160, 1.2);
+  l.lets(0.5);
+  assert.equal(l.rules.part('hose_top').patch, null);
+  assert.ok(l.patches.rests.has('hose_top'));
+  assert.ok(l.fitted('hose_top'), 'and the hose is still there');
+});
+
+test('tights do for a belt, and run', async () => {
+  const game = arrived();
+  gone(game, 'belt');
+  const l = await lab(['tights'], { game });
+  l.take('tights');
+  l.rounds('patch:belt', 1.6, { seconds: 2, wide: 60 });
+  l.lets(0.3);
+  l.go('patch:belt');
+  l.browser.down();
+  l.moveTo(l.browser.x + 220, l.browser.y - 60, 0.6);
+  l.lets(2.5);
+  const { patch } = l.rules.part('belt');
+  assert.equal(patch?.material, 'tights');
+  assert.equal(patch?.place, 'link');
+  const mesh = l.patches.meshOn('belt')!;
+  assert.ok(mesh.geometry.boundingBox!.getSize(new Vector3()).length() > 0.2, 'round all the wheels');
+});

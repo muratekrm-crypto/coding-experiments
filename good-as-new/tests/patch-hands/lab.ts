@@ -10,22 +10,35 @@ import { Patches } from '../../src/world/car/patches.ts';
 import { parsePack } from '../../src/world/render/pack.ts';
 import { spec } from '../car-view/lab.ts';
 import { FRAME, lab as bare } from '../verbs/lab.ts';
-import type { LabOptions } from '../verbs/lab.ts';
+import type { Lab, LabOptions } from '../verbs/lab.ts';
 
 const pack = new Model(await parsePack(new Uint8Array(readFileSync(new URL('../../public/assets/packs/materials.wasm', import.meta.url)))));
 
+/** One picture in so many. Nobody looks at them, and drawing a car takes longest. */
+const SHOWS = 3;
+
+const known = new WeakMap<Lab, { readonly patches: Patches; readonly patching: Patching }>();
+
+/** The same lab for all tests of a file, with another car in it. */
 export async function lab(fetched: readonly string[], options: LabOptions = {}) {
-  const l = await bare({ ...options, own: true });
-  const patches = new Patches(l.stage, l.view, spec, 'car');
-  const patching = new Patching({ verbs: l.verbs, stage: l.stage, pack, parts: l.parts, patches: () => patches });
-  let heard = 0;
+  const l = await bare({ shows: SHOWS, ...options });
+  let mine = known.get(l);
+  if (mine === undefined) {
+    const own = new Patches(l.stage, l.view, spec, 'car');
+    known.set(l, mine = { patches: own, patching: new Patching({ verbs: l.verbs, stage: l.stage, pack, parts: l.parts, patches: () => own }) });
+  }
+  const { patches, patching } = mine;
+  patches.stand(undefined);
+  patching.clear();
+  let [heard, frames] = [0, 0];
   const show = () => {
+    if (++frames % SHOWS !== 0) return;
     for (; heard < l.events.length; heard++) {
       const event = l.events[heard] as GameEvent;
       patches.react(event);
       patching.hear(event);
     }
-    patches.show(l.rules.car, signals(runFor(l.rules.car, cars)), FRAME);
+    patches.show(l.rules.car, signals(runFor(l.rules.car, cars)), FRAME * SHOWS);
   };
   l.each.push(show);
   for (const stuff of fetched) patching.lay(stuff);

@@ -9,6 +9,7 @@ import type { MaterialId } from '../../sim/index.ts';
 import { DABS } from '../../world/car/patches/dabs.ts';
 import { FINE, STEPS, turnsOf } from '../../world/car/patches/handwork.ts';
 import type { Handwork, Way } from '../../world/car/patches/handwork.ts';
+import { roundWheels } from '../../world/car/patches/strands.ts';
 import { clamp, mix, smooth } from '../../world/car/sums.ts';
 import type { Foley } from '../../audio/foley.ts';
 import { AHEAD, RIGHT } from '../stand.ts';
@@ -234,6 +235,12 @@ abstract class Round extends Stroke {
   /** Where what lies on the hose leaves it for the hand. */
   protected leaves(): Between {
     const out = new Vector3();
+    const { where: { wheels }, place, part } = this.site;
+    if (wheels !== null && place === 'link') {
+      const from = new Vector3();
+      roundWheels(wheels, this.round * Math.min(1, this.turned), from, out);
+      return { from: part.localToWorld(from), out: out.transformDirection(part.matrixWorld), to: this.at, pull: this.pull };
+    }
     const v = this.marks.length === 0 ? this.#front : this.from / CIRCLE + this.round * this.turned * TAU;
     const from = this.site.on(this.u, v, 0.001, out);
     return { from, out, to: this.at, pull: this.pull };

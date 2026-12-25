@@ -8,9 +8,11 @@
  *     patching.hear(event);                 // whatever the game says about the car they are on
  */
 import { Matrix4, Ray, Vector3 } from 'three';
+import type { Object3D } from 'three';
 import type { Press } from '../../input/gestures/types.ts';
 import type { Fluid, GameEvent, Limit, MaterialId, SlotId } from '../../sim/index.ts';
 import type { Patches } from '../../world/car/patches.ts';
+import { wheelsOf } from '../../world/car/patches/beds.ts';
 import type { Handwork } from '../../world/car/patches/handwork.ts';
 import type { Stage } from '../../world/render/stage.ts';
 import { clamp } from '../ease.ts';
@@ -52,6 +54,8 @@ const [FAR, HANGS, WAITS] = [1.45, 0.035, 0.04];
 const RATHER = 0.035;
 /** Metres from where the pointer is to a place that is meant although something else is in front of it. */
 const BESIDE = 0.032;
+/** And by how much a place on another part has to be the better one. */
+const OTHER = 0.05;
 /** Seconds: the fingers close, they open again, and nobody waits any longer for a hand on its way. */
 const [CLOSES, OPENS, LATE] = [0.13, 0.12, 0.6];
 const THERE = 0.007;
@@ -79,6 +83,8 @@ interface AtWork {
 interface Place {
   readonly site: Site;
   readonly on: Handwork | null;
+  /** Metres it is away from what the pointer is on, and more for places such a thing is no good for. */
+  far: number;
 }
 
 export class Patching implements Verb {
@@ -238,43 +244,50 @@ export class Patching implements Verb {
     return null;
   }
 
-  /** The place on that part which is meant, or one right beside where the pointer is, on whatever part that is. */
+  /** The place that is meant: on that part, or one right beside where the pointer is, if such a thing would much rather go there. */
   #siteFor({ slot, at, ray }: Under, stuff: MaterialId): Place | null {
-    const own = slot === null ? null : this.#bestOn(slot, ray, stuff);
-    if (own !== null) return own;
-    let [best, least] = [null as Place | null, Infinity];
-    for (const [other, { places }] of Object.entries(this.verbs.rules.spec.slots)) {
-      if (places.length === 0 || other === slot || this.verbs.view.part(other) === null) continue;
-      const spots = this.patches?.spots(other) ?? [];
-      const near = Math.min(...spots.map((spot) => this.verbs.view.part(other)!.localToWorld(spot.at.clone()).distanceTo(at)));
-      if (near > BESIDE || near >= least) continue;
-      const found = this.#bestOn(other, ray, stuff);
-      if (found !== null) [best, least] = [found, near];
+    const { patches, verbs: { view, rules } } = this;
+    if (patches === null) return null;
+    let best: Place | null = null;
+    for (const [other, { places }] of Object.entries(rules.spec.slots)) {
+      const part = places.length === 0 ? null : view.part(other);
+      if (part === null || (other !== slot && !this.#beside(other, part, at))) continue;
+      const found = this.#bestOn(other, part, ray, stuff, patches);
+      if (found === null) continue;
+      if (other !== slot) found.far += OTHER;
+      if (best === null || found.far < best.far) best = found;
     }
     return best;
   }
 
-  #bestOn(slot: SlotId, ray: Ray, stuff: MaterialId): Place | null {
-    const { patches, verbs: { view, rules, player } } = this;
-    const part = view.part(slot);
-    if (patches === null || part === null || rules.covered(slot)) return null;
+  /** Whether one of its places is there. A belt is wherever its wheels are. */
+  #beside(slot: SlotId, part: Object3D, at: Vector3): boolean {
+    const here = part.worldToLocal(at.clone());
+    const wheels = wheelsOf(part);
+    if (wheels !== null) return Math.abs(here.z) < BESIDE && wheels.some(({ x, y, r }) => Math.hypot(here.x - x, here.y - y) < r + 0.01);
+    return this.patches!.spots(slot).some((spot) => spot.at.distanceTo(here) < BESIDE);
+  }
+
+  #bestOn(slot: SlotId, part: Object3D, ray: Ray, stuff: MaterialId, patches: Patches): Place | null {
+    const { rules, player } = this.verbs;
+    if (rules.covered(slot)) return null;
     const { likes, ties } = STUFFS[stuff]!;
     // Somebody ties down what is there already.
     const { patch } = rules.part(slot);
     const there = ties === true && patch !== null && patch.life > 0 && STUFFS[patch.material]?.ties !== true ? patches.workOn(slot) : null;
     const begun = patches.begun.get(slot);
-    let [best, least] = [null as Site | null, Infinity];
+    let best: Place | null = null;
     for (const { place } of patches.spots(slot)) {
       if (begun !== undefined && begun.stuff === stuff && place !== begun.place) continue;
       const where = patches.bed(slot, place, wayFor(stuff, place));
       if (where === null) continue;
       const site = new Site({ slot, place }, part, where, player.pointer, player.rig.eye);
       const { u, v } = site.touches(ray);
-      const far = ray.distanceToPoint(site.on(u, v, 0)) + RATHER * (likes.includes(place) ? likes.indexOf(place) : likes.length) - (there?.place === place ? 1 : 0);
-      if (far < least) [best, least] = [site, far];
+      const beside = where.wheels !== null && place === 'link' ? 0 : ray.distanceToPoint(site.on(u, v, 0));
+      const far = beside + RATHER * (likes.includes(place) ? likes.indexOf(place) : likes.length) - (there?.place === place ? 1 : 0);
+      if (best === null || far < best.far) best = { site, far, on: there !== null && there.place === place && where.bed.round ? there : null };
     }
-    if (best === null) return null;
-    return { site: best, on: there !== null && there.place === best.place && best.where.bed.round ? there : null };
+    return best;
   }
 
   /** Somebody presses with it on something. */

@@ -244,12 +244,14 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
       return point === null ? null : onScreen(point, stage.camera, canvas);
     }),
     send: (command) => {
-      const { save, back, go, act, car: next, age, work, lay } = command as { lay?: string; save?: true; back?: true; go?: string; act?: object[]; car?: string; age?: [SlotId, number, Limit]; work?: [SlotId, unknown] };
+      const { save, back, go, act, car: next, age, work, lay, fails } = command as { fails?: [SlotId, Limit]; lay?: string; save?: true; back?: true; go?: string; act?: object[]; car?: string; age?: [SlotId, number, Limit]; work?: [SlotId, unknown] };
       if (go !== undefined) player.goTo(go);
-      if (lay !== undefined) fetches(lay);
+      if (lay !== undefined && next === undefined) fetches(lay);
       for (const one of act ?? []) rules.act(one as Parameters<CarRules['act']>[0]);
       if (act !== undefined) verbs.recall();
       if (age !== undefined) ages(rules.game, ...age);
+      // The rules say so by themselves if one waits for it. Nobody who takes pictures does.
+      if (fails !== undefined) hear({ type: 'patch.failed', car: CAR, slot: fails[0], why: fails[1], material: rules.part(fails[0]).patch!.material } as GameEvent);
       if (work !== undefined) patches.done(work[0], handworkFrom(work[1])!);
       if (save === true) saved = JSON.stringify([rules.game.save(), patches.keep()]);
       if (back === true || next !== undefined) {
@@ -259,6 +261,8 @@ async function boot(canvas: HTMLCanvasElement, cursor: SVGElement, loop: Loop, q
         run = runFor(rules.car, cars);
         view.sync(rules.car);
         verbs.recall();
+        patching?.clear();
+        if (lay !== undefined) fetches(lay);
       }
       return [];
     },
