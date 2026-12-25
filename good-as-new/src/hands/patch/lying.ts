@@ -7,6 +7,7 @@ import type { Intersection, Object3D, Ray } from 'three';
 import type { Pointer } from '../../input/pointer.ts';
 import type { MaterialId } from '../../sim/index.ts';
 import type { Stage } from '../../world/render/stage.ts';
+import { elbowOf, elbowTo } from '../arm.ts';
 import { soft } from '../ease.ts';
 import { GRIPS } from '../grips.ts';
 import type { GripName } from '../grips.ts';
@@ -41,6 +42,12 @@ const [ARM, LEANS] = [0.66, 0.3];
 /** Degrees: it hangs, or the arm is in front of whatever the hand does. */
 const ELBOW = -62;
 const NOWHERE = new Vector3();
+/** Radians a wrist is bent and still at ease. For more than that, somebody takes the thing another way. */
+const EASE = 0.95;
+/** Times one feels for the way that suits an elbow, which goes along with the hand. */
+const FEELS = 4;
+/** Seconds in which fingers roll something round to how it is to lie. */
+const ROLLS = 0.09;
 /** Radians nobody lays anything down straighter than. */
 const ASKEW = 0.13;
 
@@ -79,6 +86,15 @@ export function roomFor([long, short]: readonly [number, number], parts: readonl
 }
 
 const [caster, down] = [new Raycaster(), new Vector3(0, -1, 0)];
+
+/** How far a hand whose arm goes off towards `fore` has to turn, about `up` first and then over, so that its elbow can be towards `elbow`. */
+function eased(fore: Vector3, elbow: Vector3, up: Vector3, into: Quaternion): Quaternion {
+  const [level, there] = [fore, elbow].map((way) => way.clone().addScaledVector(up, -way.dot(up))) as [Vector3, Vector3];
+  into.setFromAxisAngle(up, Math.atan2(up.dot(level.clone().cross(there)), level.dot(there)));
+  const now = fore.clone().applyQuaternion(into);
+  const over = now.angleTo(elbow) - EASE;
+  return over > 0 ? into.premultiply(new Quaternion().setFromAxisAngle(now.cross(elbow).normalize(), over)) : into;
+}
 
 /** How high and how steep it is there, in the space of the cloth: on the cloth, or on the car where that ends. */
 function restsOn({ x, z, wide, deep }: Plot, { cloth, dish, tris }: Verbs['bench']): { readonly high: number; readonly up: Vector3 } {
@@ -122,6 +138,8 @@ export class Lying {
   /** Its shape, for a ray that comes to where it lies. */
   readonly #probe = new Mesh();
   readonly #lay = { at: new Vector3(), turn: new Quaternion(), t: 1 };
+  /** How far the hand is turned that has it, or goes there, seen from the thing: now, and when the fingers closed on it. */
+  readonly #held = { now: new Quaternion(), since: new Quaternion() };
 
   constructor(stuff: MaterialId, stage: Stage, pack: Model, pointer: Pointer) {
     [this.stuff, this.#stage] = [stuff, stage];
@@ -211,36 +229,66 @@ export class Lying {
     return Array.from({ length: many }, (_, i) => new Vector3().fromBufferAttribute(all, Math.floor((i / many) * all.count)));
   }
 
-  /** The hand of an arm, either of them, as a goal, that has this there. */
+  /**
+   * The hand of an arm, either of them, as a goal, that has this there. It comes from where its elbow is, whichever way
+   * round the thing is: nobody reaches round behind something because it happens to lie that way.
+   */
   hand(limb: Limb, there: Matrix4, into: Goal, { closed, where, leans = true }: { readonly closed: number; readonly where: string; readonly leans?: boolean }): void {
     const left = limb.side === 'left';
     const { grip } = this.piece.spec.hold;
-    const hand = limb.hand.reachFor(there.clone().multiply(this.#grip), grip);
-    into.at.setFromMatrixPosition(hand);
+    const { now } = this.#held;
+    const [base, up] = [new Quaternion().setFromRotationMatrix(there), new Vector3().setFromMatrixColumn(there, 1).normalize()];
+    const [middle, turn] = [new Vector3().setFromMatrixPosition(this.#grip).applyMatrix4(there), new Quaternion()];
+    const straight = limb.hand.reachFor(there.clone().multiply(this.#grip), grip);
+    const [from, fore] = [new Vector3().setFromMatrixPosition(straight).sub(middle), new Vector3().setFromMatrixColumn(straight, 2)];
+    // An arm that would be a strange sight hangs down further than it was asked to (`limb.ts`). Whoever is there by now knows where it is.
+    const { wrist, elbow: own } = limb.seen;
+    const [mine, sure] = [own.sub(wrist).normalize(), limb.to.endsWith(where) ? 1 - soft(limb.carried.share) : 0];
+    const [hangs, elbow, shoulder, lean] = [limb.mirror(elbowTo(ELBOW), true).setLength(elbowTo(ELBOW).length()), new Vector3(), new Vector3(), new Vector3()];
+    for (let i = 0; i < FEELS; i++) {
+      into.at.copy(from).applyQuaternion(turn).add(middle);
+      // An arm is only so long. For the rest somebody leans over, or doesn't get there.
+      shoulder.copy(limb.root(NOWHERE)).add(limb.aside);
+      lean.copy(into.at).sub(shoulder);
+      lean.setLength(Math.max(0, lean.length() - ARM));
+      if (leans) shoulder.add(lean.clampLength(0, LEANS));
+      else into.at.sub(lean);
+      elbowOf(shoulder, into.at, fore.clone().applyQuaternion(turn), hangs, elbow);
+      if (i < FEELS - 1) eased(fore, elbow.sub(into.at).normalize().lerp(mine, sure).normalize(), up, turn);
+    }
+    now.copy(base).invert().multiply(turn).multiply(base);
     // From thumb to little finger, which is the other way round.
-    into.along.setFromMatrixColumn(hand, 0).multiplyScalar(left ? -1 : 1);
-    into.out.setFromMatrixColumn(hand, 1);
-    // An arm is only so long. For the rest somebody leans over, or doesn't get there.
-    const shoulder = limb.root(NOWHERE).add(limb.aside);
-    const far = into.at.clone().sub(shoulder);
-    far.setLength(Math.max(0, far.length() - ARM));
-    if (leans) {
-      far.clampLength(0, LEANS);
-      into.lean.copy(limb.mirror(far.clone(), true)).setLength(far.length());
-    } else into.at.sub(far);
-    if (!leans) into.lean.set(0, 0, 0);
+    into.along.setFromMatrixColumn(straight, 0).multiplyScalar(left ? -1 : 1).applyQuaternion(turn);
+    into.out.setFromMatrixColumn(straight, 1).applyQuaternion(turn);
+    if (leans) into.lean.copy(limb.mirror(lean.clone(), true)).setLength(lean.length());
+    else into.lean.set(0, 0, 0);
     Object.assign(into, { hold: this.piece.spec.hold, closed, where, elbow: ELBOW });
+  }
+
+  /** The fingers close on it as it lies there, or, bit by bit, turn it so that it can lie down like that. */
+  settles(dt = Infinity): void {
+    this.#held.since.slerp(this.#held.now, 1 - Math.exp(-dt / ROLLS));
+  }
+
+  /** Where it is in the hand of that arm. */
+  #inHand(limb: Limb): Matrix4 {
+    const round = new Vector3().setFromMatrixPosition(this.#grip);
+    const back = this.#held.since.clone().invert();
+    return this.piece.inHand(limb, new Matrix4()).multiply(new Matrix4().compose(round.clone().sub(round.clone().applyQuaternion(back)), back, ONE));
   }
 
   /** `from`: the other hand had it so shortly ago that it is still on its way, by that share. */
   show(dt: number, limb: Limb, left: number, cloth: Object3D, from: { readonly limb: Limb; readonly share: number } | null = null): void {
     this.#stays(dt, cloth);
     this.piece.show(dt, limb);
-    if (from !== null && this.piece.held) {
+    if (this.piece.held) {
       const [at, turn, other, turned] = [new Vector3(), new Quaternion(), new Vector3(), new Quaternion()];
-      this.piece.object.matrix.decompose(at, turn, new Vector3());
-      this.piece.inHand(from.limb, new Matrix4()).decompose(other, turned, new Vector3());
-      this.piece.object.matrix.compose(other.lerp(at, soft(from.share)), turned.slerp(turn, soft(from.share)), ONE);
+      this.piece.object.matrix.copy(this.#inHand(limb));
+      if (from !== null) {
+        this.piece.object.matrix.decompose(at, turn, new Vector3());
+        this.#inHand(from.limb).decompose(other, turned, new Vector3());
+        this.piece.object.matrix.compose(other.lerp(at, soft(from.share)), turned.slerp(turn, soft(from.share)), ONE);
+      }
     }
     this.piece.spares(this.#stage.quality === 'low');
     // A piece of it is only there while somebody has it.
