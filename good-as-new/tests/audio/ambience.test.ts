@@ -431,7 +431,5 @@ test('a day of rain with a busy street costs less than 6 % of a core', () => {
   const bed = cost('bed', { road: 0.7, wind: 0.5, leaves: 1 });
   const car = cost('far', { machine: 'car', on: true, speed: 0.5, load: 1 });
   const all = rain + bed + 3 * car;
-  // Other work on the same machine makes everything look dearer; the engine tells by how much.
-  const slow = Math.max(1, cost('engine', { rpm: 3000, load: 0.5 }) / 5);
-  assert.ok(all / slow < 6, `rain ${rain}, bed ${bed}, a mouth ${car}, machine ${slow}`);
+  assert.ok(all < 6, `rain ${rain}, bed ${bed}, a mouth ${car}`);
 });
