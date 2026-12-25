@@ -1,5 +1,7 @@
 /** Whoever you have to do with: where their face is, whether one sees it, and whether they have finished talking. */
+import { MathUtils } from 'three';
 import type { Vector3 } from 'three';
+import type { ActId } from '../../../../content/story/acts.ts';
 import type { PersonId } from '../../../../sim/index.ts';
 import type { Cast } from '../../cast.ts';
 import type { Shop } from '../../shop.ts';
@@ -12,6 +14,10 @@ export const BELT = 0.5;
 const NEAR = 2.2;
 /** Seconds between two looks whether somebody who is asked to come over can be seen now, and at most until they are there. */
 const [LOOKS, COMES] = [0.5, 12] as const;
+/** So far round, degrees, somebody may be turned away and still have their face to you. */
+const TOWARDS = 40;
+/** And seconds one waits for that at most. Some people look at the wall while they talk. */
+export const TURNS = 2;
 
 export class Other {
   readonly glance: Glance;
@@ -28,7 +34,26 @@ export class Other {
     return this.#shop.part('cast') as Cast | undefined;
   }
 
+  /** Whether one could see them: whoever is out for a walk is nobody's opposite number. */
+  isHere(who: PersonId): boolean {
+    return this.cast?.troupe.all.has(who) ?? true;
+  }
+
   readonly face = (who: PersonId) => (): Vector3 | null => this.cast?.troupe.face(who) ?? null;
+
+  /** What somebody does just now, for whoever wants to see it. */
+  does(who: PersonId): ActId | null {
+    return this.cast?.troupe.all.get(who)?.plays.now.asked?.does ?? null;
+  }
+
+  /** Whether they have their face to you. Whoever has just come over still has to turn round. */
+  isTurned(who: PersonId): boolean {
+    const face = this.face(who)();
+    const ahead = this.cast?.troupe.facing(who) ?? null;
+    if (face === null || ahead === null) return true;
+    const you = this.#shop.player.rig.eye.clone().sub(face).setY(0);
+    return MathUtils.radToDeg(ahead.setY(0).angleTo(you)) < TOWARDS;
+  }
 
   /** The side on which nobody's face is. */
   side(who: PersonId): 'left' | 'right' {

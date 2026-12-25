@@ -12,11 +12,11 @@ const NIGHT: Daylight = {
   ...DAYLIGHT.lamp, inside: { ...DAYLIGHT.lamp.inside, tubes, fire }, exposure: { ...DAYLIGHT.lamp.exposure, inside: DAYLIGHT.evening.exposure.inside },
 };
 
-/** The first two hours are gold and hardly change; the way to noon is slow, and so is the evening. */
+/** The first two hours are gold and hardly change, and the way to noon is slow. Then the sun goes behind our own roofs. */
 const HOURS: readonly (readonly [hour: number, light: Daylight])[] = [
   [5.4, NIGHT], [6.8, DAYLIGHT.morning], [8.4, DAYLIGHT.morning],
-  [11.4, mixDaylight(DAYLIGHT.morning, DAYLIGHT.noon, 0.32)], [13, DAYLIGHT.noon], [15.2, DAYLIGHT.noon],
-  [19, DAYLIGHT.evening], [21, DAYLIGHT.evening], [22.6, NIGHT],
+  [11.4, mixDaylight(DAYLIGHT.morning, DAYLIGHT.noon, 0.32)], [13, DAYLIGHT.noon], [14.4, DAYLIGHT.noon],
+  [16.6, DAYLIGHT.afternoon], [17.3, DAYLIGHT.afternoon], [19, DAYLIGHT.evening], [21, DAYLIGHT.evening], [22.6, NIGHT],
 ];
 
 export interface Weather {
@@ -26,7 +26,7 @@ export interface Weather {
 }
 
 /** So little comes in by the door and the roof that somebody has switched on the lamps. */
-export const isDark = ({ inside: { door, bounce } }: Daylight): boolean => door.strength + bounce.strength / 2 < 5;
+export const isDark = ({ inside: { door, bounce } }: Daylight): boolean => door.strength + bounce.strength / 2 < 7;
 
 function clear(hour: number): Daylight {
   const next = HOURS.findIndex(([at]) => at > hour);

@@ -108,3 +108,36 @@ describe('a bride in number fourteen', () => {
     assert.ok(seen.stage.game.state.jobs.at(-1)!.near.length === 0);
   });
 });
+
+it('a hand on the chain just when one hears them: they come past first, and the key is for after that', () => {
+  const stage = new Stage(5, undefined, wedding('rain'));
+  stage.begin();
+  for (let i = 0; stage.game.state.days.number < 2; i++) stage.do(i < 3 || i % 2 === 0 ? PULLS : 'wait');
+  const from = stage.log.length;
+  for (const line of ["there's nothing wrong with it", 'no charge']) if (stage.game.state.jobs.at(-1)?.stage !== 'done') stage.do(line);
+  const heard = (what: string): boolean => stage.log.some(({ beat }) => beat.type === 'act' && beat.does === what);
+  for (let i = 0; i < 400 && !heard('street.hooting'); i++) stage.pass(0.5);
+  stage.pass(3);
+  stage.you({ type: 'you.pulls' });
+  stage.pass(80);
+  stage.you({ type: 'you.pulls' });
+  stage.pass(60);
+  const told = stage.log.slice(from).flatMap(({ beat }) => (beat.type === 'act' ? [beat.does] : []));
+  inOrder({ stage, told }, 'street.hooting', 'bride.pushes', 'sabri.pushes too', 'sabri.back from the corner', 'sabri.gives key', 'shop.shutter down');
+});
+
+it('a hand on the chain while she is still getting in: first she drives off, and only then does one hear them come', () => {
+  const stage = new Stage(5, undefined, wedding('sun'));
+  stage.begin();
+  for (let i = 0; stage.game.state.days.number < 2; i++) stage.do(i < 3 || i % 2 === 0 ? PULLS : 'wait');
+  for (const line of [...TINS, ...TAPE]) stage.do(line);
+  const { game } = stage;
+  const from = stage.log.length;
+  game.dispatch({ type: 'job.hand', job: game.state.jobs.at(-1)!.id, say: 'holds' });
+  // In the shop itself the rules run all the time, and know at once that she is on her way.
+  game.tick(1 / 60);
+  stage.you({ type: 'you.pulls' });
+  stage.pass(150);
+  const told = stage.log.slice(from).flatMap(({ beat }) => (beat.type === 'act' ? [beat.does] : []));
+  inOrder({ stage, told }, 'bride.folds in', 'bride.off', 'street.hooting');
+});

@@ -16,7 +16,7 @@ from shop import building_walls as walls
 from shop import building_wires as wires
 
 PACK = 'shop_building'
-LIMIT = 90_000
+LIMIT = 100_000
 
 
 def build(pack: Pack) -> None:

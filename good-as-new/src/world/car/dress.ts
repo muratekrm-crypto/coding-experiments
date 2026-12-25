@@ -15,6 +15,7 @@ import type { Kind } from './faces.ts';
 import { indoors } from './fittings.ts';
 import type { Rig } from './rig.ts';
 import type { Course } from './spans.ts';
+import type { Steps } from './steps.ts';
 import { tearsAt } from './marks.ts';
 import { ramp, smooth } from './sums.ts';
 
@@ -128,10 +129,10 @@ export class Dress {
     });
   }
 
-  /** Everything at once. */
-  all(car: CarState): void {
+  /** Everything, one part after the other. */
+  *all(car: CarState): Steps<void> {
     this.#read(car);
-    for (const one of this.#worn) this.#paint(one, car);
+    for (const one of this.#worn) if (this.#paint(one, car)) yield;
   }
 
   /** A few parts, so that nobody notices the work. */

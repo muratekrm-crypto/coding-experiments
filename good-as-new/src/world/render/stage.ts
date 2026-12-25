@@ -8,7 +8,7 @@ import {
 } from 'three';
 import type { Object3D, WebGLArrayRenderTarget } from 'three';
 import { Book } from './book.ts';
-import { DAYLIGHT, between, shining, sunDirection } from './daylight.ts';
+import { DAYLIGHT, between, dimmed, shining, sunDirection } from './daylight.ts';
 import type { Daylight } from './daylight.ts';
 import { Eye } from './eye.ts';
 import { Lens } from './lens.ts';
@@ -113,7 +113,7 @@ export class Stage {
   readonly book = new Book();
   readonly lamp: HandLamp = {
     on: false, at: new Vector3(0, 1.5, 0), to: new Vector3(0, -0.5, -1).normalize(),
-    colour: '#ffdca8', strength: 4.2, angle: 0.62, reach: 9,
+    colour: '#ffdca8', strength: 2.6, angle: 0.62, reach: 9,
   };
   readonly #shared = sharedUniforms(this.book);
   readonly #screen: Screen;
@@ -351,16 +351,22 @@ export class Stage {
     this.#shine();
     u.uSunTo.value.set(...sunDirection(light.sun));
     u.uSunColour.value.set(...shining(light.sun));
-    u.uSkyTop.value.set(...shining(light.sky.top));
-    u.uSkyRim.value.set(...shining(light.sky.rim));
-    u.uSkyGround.value.set(...shining(light.sky.ground));
     u.uSkyHaze.value = light.sky.haze;
     u.uClouds.value = light.sky.clouds;
     u.uLeaves.value = light.sun.leaves ?? 0;
-    u.uAirColour.value.set(...shining(light.air));
+    this.#hang(1);
     u.uAirDensity.value = light.air.density;
     this.lens.grade = this.#look.grade?.(light.grade) ?? light.grade;
     this.#sunStale = this.#mirrorsStale = true;
+  }
+
+  /** The sky and the haze before it, as much of them as an eye used to the dark is let see. */
+  #hang(share: number): void {
+    const u = this.#shared;
+    const { sky, air } = this.#light;
+    for (const [uniform, glow] of [[u.uSkyTop, sky.top], [u.uSkyRim, sky.rim], [u.uSkyGround, sky.ground], [u.uAirColour, air]] as const) {
+      uniform.value.set(...shining(glow)).multiplyScalar(share);
+    }
   }
 
   // ---- Look, quality, size ---------------------------------------------------------------------
@@ -514,6 +520,7 @@ export class Stage {
     // Out of the dark it takes a moment, into the dark a while.
     const pace = wanted < this.#exposure ? 3.2 : 1.3;
     this.#exposure = this.#exposure === 0 ? wanted : between(this.#exposure, wanted, 1 - Math.exp(-dt * pace));
+    this.#hang(dimmed(this.#exposure));
     const { camera, lens } = this;
     const looked = camera.getWorldDirection(new Vector3()).multiplyScalar(lens.focus).add(camera.position);
     this.#eye.look(dt, this.#lightAt(looked), this.#exposure, lens.lean, this.#look.eye);
@@ -579,7 +586,10 @@ export class Stage {
     // The hand lamp moves too fast to be part of a picture that is taken now and then.
     const lamp = this.#shared.uLampColour.value.clone();
     this.#shared.uLampColour.value.set(0, 0, 0);
+    // Whoever walks out takes the picture along, so it is taken with an eye that is used to the day.
+    this.#hang(dimmed(1));
     if (this.#mirrors.work(this.scene, faces)) this.#showMirrors();
+    this.#hang(dimmed(this.#exposure));
     this.#shared.uLampColour.value.copy(lamp);
   }
 

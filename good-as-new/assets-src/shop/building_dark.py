@@ -12,6 +12,8 @@ from shop.building_skin import Spot, blot, box_, crack, denser, mend, runs, skin
 from shop.building_walls import CEMENT, HIGH
 from shop.building_windows import window
 
+ROUND = 0.04        # metres that a wall goes on behind the next one, or the corner stands open
+
 
 def hand(at, size: float, turn: float, left=False) -> list[Spot]:
     """A hand pressed into wet cement: a palm and five fingers."""
@@ -67,10 +69,10 @@ def dark_bay(pack: Pack) -> None:
     spots = [*hands, *rust, *kicks(), mend(smear((-3.6, 1.15), 0.9, 0.66, 51, 6), ('concrete', 'grey_cool'), 0.005, 0.03),
              crack([(-1.7, 2.0), (-1.75, 1.5), (-1.55, 1.0), (-1.62, 0.5)], 0.008, 51), crack([(1.0, 1.95), (1.05, 1.4), (0.92, 0.9)], 0.007, 52),
              crack([(-4.6, 1.9), (-4.5, 1.3), (-4.62, 0.7)], 0.007, 53)]
-    render = skin([(a0, -0.02), (a1, -0.02), *edge], (), spots, CEMENT, seed=12, step=0.42)
+    render = skin([(a0, -0.02), (a1 + ROUND, -0.02), (a1 + ROUND, 1.98), *edge], (), spots, CEMENT, seed=12, step=0.42)
     lip = _edge_of(np.array(edge), 0.0, -0.026).material(*CEMENT)
     panes = [WINDOWS['dark_1'], WINDOWS['dark_2']]
-    upper = _walled(a0, a1, 1.84, HIGH + 0.02, panes, block, red, 13, _limed((-4.35, -3.3, -2.75)))
+    upper = _walled(a0, a1 + ROUND, 1.84, HIGH + 0.02, panes, block, red, 13, _limed((-4.35, -3.3, -2.75)))
     solid, glass = zip(*[window(w, g, 80 + i, special=s, bars=5) for i, (w, g, s) in enumerate(zip(panes, ((3, 2), (3, 2)), ({(0, 1): 'card', (1, 0): 'wiped'}, {(2, 0): 'gone', (0, 0): 'star'})))])
     lintels = [brick(w[1] - w[0] + 0.36, 0.05, 0.11, 0.008, (4, 0, 0)).move((w[0] + w[1]) / 2, -0.036, -w[3] - 0.045).material(*CEMENT) for w in panes]
     frames = [_surround(w) for w in panes]
@@ -85,9 +87,9 @@ def dark_bay(pack: Pack) -> None:
     edge = [(a1, 1.95), (-2.95, 1.98), (-3.3, 2.05), (-3.55, 1.94), (-3.85, 2.02), (-4.12, 1.86), (-4.4, 1.9), (-4.62, 1.66), (-4.6, 1.4), (-4.78, 1.22), (-4.72, 0.92), (-4.92, 0.72), (-4.86, 0.42), (-5.04, 0.24), (-5.0, -0.02)]
     render = skin([(-5.0, -0.02), (a1, -0.02), *edge[:-1]], (), [crack([(-3.4, 1.98), (-3.45, 1.4), (-3.3, 0.8)], 0.008, 61), crack([(-4.2, 1.8), (-4.0, 1.2), (-4.1, 0.6)], 0.006, 62)], CEMENT, seed=14, step=0.42)
     lip = _edge_of(np.array(edge), 0.0, -0.026).material(*CEMENT)
-    low = _walled(a0, -4.55, -0.05, 1.95, (), block, red, 15, lambda a, b: 0.72)
+    low = _walled(a0 - ROUND, -4.55, -0.05, 1.95, (), block, red, 15, lambda a, b: 0.72)
     behind = _walled(-4.55, -3.2, 1.56, 1.95, (), block, red, 17, _limed((-5.75, -4.75)))     # where the render stops lower
-    high = _walled(a0, a1, 1.95, HIGH + 0.02, (), block, red, 16, _limed((-5.75, -4.75)))
+    high = _walled(a0 - ROUND, a1, 1.95, HIGH + 0.02, (), block, red, 16, _limed((-5.75, -4.75)))
     pack.add('dark_back', side.lay(join(render, lip, low, behind, high)))
     pack.add('dark_mortar', heap(), solid=True)
 

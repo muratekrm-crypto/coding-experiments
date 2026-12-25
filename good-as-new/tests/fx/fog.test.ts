@@ -1,12 +1,17 @@
 /** Fog is what still comes through it. Seen from the bay it must not be a white sheet in the door. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DAYLIGHT } from '../../src/world/render/daylight.ts';
+import { DAYLIGHT, dimmed } from '../../src/world/render/daylight.ts';
 
 const { air, sky, outside, exposure } = DAYLIGHT.fog;
 
 test('its white stays below that of paper, from the bay as well as from the street', () => {
-  for (const eye of [exposure.inside, exposure.outside]) for (const { strength } of [air, sky.rim, sky.top]) assert.ok(strength * eye < 1, `${strength * eye}`);
+  for (const eye of [exposure.inside, exposure.outside]) {
+    for (const { strength } of [air, sky.rim, sky.top]) {
+      const white = strength * dimmed(eye) * eye;
+      assert.ok(white < 1, `${white}`);
+    }
+  }
 });
 
 test('the house opposite keeps a fifth of itself and more, and its roof ends before a lighter sky', () => {

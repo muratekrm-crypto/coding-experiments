@@ -58,7 +58,7 @@ def window(rect_, grid=(3, 2), seed=1, sill='concrete', deep=0.24, special=None,
                 solid.append(tile(q + rng.normal(0, 0.004, (4, 2)), (1, -1.5), y - 0.004, 0.006, 0.002).material('cardboard', 'card'))
                 continue
             if what == 'gone':
-                solid.append(rag((q[:, 0].mean(), y + 0.012, -q[:, 1].mean()), np.ptp(q[:, 0]) * 1.15, 'rag_red', seed))
+                solid.append(rag((q[:, 0].mean(), y + 0.012, -q[:, 1].mean()), np.ptp(q[:, 0]) * 1.3, 'rag_red', seed, np.ptp(q[:, 1]) / np.ptp(q[:, 0])))
                 continue
             pane = _pane(q, y, 5)
             if what == 'star':

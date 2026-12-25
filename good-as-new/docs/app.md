@@ -7,11 +7,11 @@ The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound a
 | | |
 |---|---|
 | `shop.game` | The one game. Changed by `dispatch` alone. After a save has been opened it is another object, so nobody keeps it. |
-| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `leave`, `put`; `load(who, …)` for somebody who gets in. What a car looks like is made in one place only, ahead of time (`views.ts`), and whoever comes next gets the same body: whatever you have hung on it is taken off when its owner drives away. Whose turn it is in the yard decides `traffic.ts`. |
+| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `leave`, `put`; `load(who, …)` for somebody who gets in. What a car looks like is made in one place only, ahead of time (`views.ts`): what all of them have in common while the game loads, and every body in small steps, one in each picture, as soon as somebody `expect`s it. Whoever comes next gets the same body: whatever you have hung on it is taken off when its owner drives away. Whose turn it is in the yard decides `traffic.ts`. |
 | `shop.hands` | Your two hands (`hands.ts`), on the car that has come to rest in the bay, and on none while one rolls. `hands.verbs` is what `docs/hands.md` tells about: a verb, a tool or a sense joins in the constructor, beside `equip`. `hands.senses` is what they find out with: rod, bottles, fingers, tea. `hands.parts` for new parts out of a box. `hands.lid.go(true)` lifts the bonnet. |
-| `shop.day` | Whoever comes and goes. `comes(car, how)` has somebody turn in by the arch, and before that their body is painted with their rust, a little in every frame: all at once it would be felt. With `greets = false` nobody is greeted any more just by standing in the bay; `give(car)` hands one back, as two slaps on its roof do (`farewell.ts`). |
+| `shop.day` | Whoever comes and goes. `comes(car, how)` has somebody turn in by the arch, and before that their body is painted with their rust, a few parts in every frame: all at once it would be felt. With `greets = false` nobody is greeted any more just by standing in the bay; `give(car)` hands one back, as two slaps on its roof do (`farewell.ts`). |
 | `shop.room`, `shop.ground` | The building, its lamps and its doors; where one can walk. `ground.gate(name, …)` puts something in the way, or takes it out. |
-| `shop.things` | What a click does something with: `things.add({ name, box, use })`, with `on` if it hangs on something that moves. What opens on the car in the bay is there by itself (`openings.ts`): `bonnet`, `boot`, `door_fl` and so on. What a ray meets first is meant, so a box ends where the thing ends: the roof's is the sheet alone, and the doors' end below it. |
+| `shop.things` | What a click does something with: `things.add({ name, box, use })`, with `on` if it hangs on something that moves. What opens on the car in the bay is there by itself (`openings.ts`): `bonnet`, `boot`, `door_fl` and so on. What a ray meets first is meant, so a box ends where the thing ends: the roof's is the sheet alone, and the doors' end below the glass. The driver's door, when it is shut, is its handle: everything one sees through its window is `window` or `seats`, and leads to the key. |
 | `shop.air`, `shop.street`, `shop.foley` | What the room, the street and hands sound like. |
 | `shop.hour`, `shop.weather`, `shop.light` | What time it is to look at, what falls from the sky, and the light that comes of both. |
 
@@ -21,6 +21,18 @@ The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound a
 2. **sim** `scene.step`: the shutter and the doors → whoever drives works the pedals → hands → `game.tick` → `day.step` → for every event `day.hear`, then `hear` of the parts → the light → the cars are brought up to date, and what hands hold of them → `step` of the parts → air and street.
 3. **view** `scene.view`: the camera has its place → `view` of the parts → everything gets as fine as it has to be from there.
 4. **render** `stage.draw`.
+
+Some commands of the rules think for longer than a frame has, because somebody drives a car for a morning or a night. So they are asked for where nothing moves that one could see stop:
+
+| Command | What is thought over | Asked for |
+|---|---|---|
+| `day.begin` | what has happened to the cars that come today | once the shutter is up to `OPEN` (`day.ts`). Whoever lays a paper over the morning asks for it behind that |
+| `day.end` | a night for every car | when the shutter is down. Then a copy of the game begins the next day, so that their bodies can be made |
+| `day.pass` | a day between the weeks | behind whatever tells of the little town |
+| `day.arrives` (an event) | what they have noticed about their car | by the rules themselves, when somebody turns up and is still behind the arch. `day.greet` only reads it |
+| `job.hand` | what they hear of the car now | when the last word is said. The longest of all that happen in plain sight |
+
+What is done for the first time takes many times as long. `#rehearse` in `shop.ts` does all of it once while the game loads.
 
 Behind a screen `dt` is 0 for the first and nothing else runs but the last two. Behind the title `idle` runs instead of `step`: the same without the game and without events.
 
@@ -43,7 +55,16 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
 - **Sounds one sees**: `seen.ts` has two lots of torn paper, one for whoever is in the bay, one for whoever runs within 14 m of you. They change cars and are never made while somebody plays. `shop.sounds` says who wants to see them and how large (`Scene.sounds`, set by the app from the settings).
 - **What the papers of the interface sound like**: `App.ui` tells `src/app/paper-sounds.ts`, which knows nothing of the shop.
 - **Patches**: `cars.bay?.view.part(slot)` is where to put one, `hear` tells when one is made.
-- **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part.
+- **The driver's window**: `window.ts` has a place to lean in there (`WINDOW`), and a hand for `key`, `lights` and `horn`, which are things as long as one leans in. What moves inside a car, key, knobs and the glass of that door, is in `inside.ts`. If somebody sits at the wheel (`seats.driver` has a child) no hand goes in past them, and a click on the key is a sign. Whoever has seated them says what comes of it:
+
+  ```ts
+  const window = shop.part('window') as DriversWindow;
+  window.asks = (what) => { … };      // 'start' or 'stop': nod, and then car.wish
+  window.taken = () => zeyno.sits;    // if a child of the seat says too little
+  ```
+
+  Left alone, it happens after a second. For the cast `people.ts` says it: whoever has come with the car and still sits in it has the key.
+- **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part. Each day brings its own (`forecast` in `shop/hour.ts`), also the nights that go by behind the shutter.
 - **Baked light**: `Room` makes the `Place` of the shop. That one call is what changes, and its `#shine` says what each lamp gives.
 
 ## What is loaded when

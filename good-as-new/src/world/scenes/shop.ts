@@ -45,7 +45,7 @@ import { coming, Day } from './shop/day.ts';
 import type { KeptDay } from './shop/day.ts';
 import { Hands } from './shop/hands.ts';
 import type { KeptHands } from './shop/hands.ts';
-import { HourShown } from './shop/hour.ts';
+import { HourShown, forecast } from './shop/hour.ts';
 import { PARTS } from './shop/parts.ts';
 import type { Part } from './shop/parts.ts';
 
@@ -266,7 +266,8 @@ export class Shop implements Scene {
 
   /**
    * Whatever is done for the first time takes many times as long. So before anybody sees it, whoever comes today
-   * has stood in the bay for a moment and hands have been laid on their car, in a game that nobody plays.
+   * has stood in the bay for a moment and hands have been laid on their car, in a game that nobody plays. And
+   * they have thought about it on their way here and on their way home: nothing takes the rules longer.
    */
   #rehearse(): void {
     const { game, cars, hands, player: { rig } } = this;
@@ -287,6 +288,8 @@ export class Shop implements Scene {
       }
       hands.forget();
       cars.kept = NOBODY;
+      this.game.dispatch({ type: 'job.open', car: id });
+      this.game.dispatch({ type: 'job.hand', job: this.game.state.jobs.at(-1)!.id, say: 'free' });
     }
     this.game = game;
     hands.forget();
@@ -347,9 +350,8 @@ export class Shop implements Scene {
 
   #become(game: Game): void {
     this.game = game;
-    const { look, rain } = skyOf(game.content.plan!, game.state.clock.day);
-    this.weather = { look, much: look === 'sun' ? 0 : Math.max(0.5, rain) };
     this.hour.set(game.state.clock);
+    this.weather = forecast(game.content.plan!, this.hour.day);
   }
 
   greet(): void {
@@ -455,7 +457,9 @@ export class Shop implements Scene {
       if ('by' in event && event.by === 'you') this.done();
       if (event.type !== 'clock.moved') this.note(event.type);
     }
+    const { day: before } = this.hour;
     this.hour.step(dt, game.state.clock);
+    if (this.hour.day !== before) this.weather = forecast(game.content.plan!, this.hour.day);
     this.#lives(dt, events);
     this.#steps();
   }

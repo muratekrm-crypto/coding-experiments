@@ -65,6 +65,35 @@ test('the second car of a model takes a fifth of the first at most, and next to 
   assert.ok(looked < 16, `it holds ${looked.toFixed(1)} MB with the lists of its triangles`);
 });
 
+/** Seconds that each step takes until a car is there that nobody has seen the like of, and one more of them. */
+function inSteps(): { first: number[]; second: number[] } {
+  const others = table();
+  const fresh = { body: others.of({ ...packs.body }), bay: others.of({ ...packs.bay }), cabin: others.of({ ...packs.cabin }) };
+  const through = (): number[] => {
+    const work = CarView.inSteps(others.stage, spec, fresh);
+    const all: number[] = [];
+    for (let done = false; !done;) {
+      const from = worked();
+      done = work.next().done === true;
+      all.push(worked() - from);
+    }
+    return all;
+  };
+  return { first: through(), second: through() };
+}
+
+test('in steps, none of them takes more than a fiftieth of the first car', () => {
+  // Whatever else goes on in here now and then, like somebody clearing up, doesn't meet the same step three times.
+  const runs = [inSteps(), inSteps(), inSteps()];
+  for (const which of ['first', 'second'] as const) {
+    const [one, ...more] = runs.map((run) => run[which]) as [number[], ...number[][]];
+    assert.ok(more.every(({ length }) => length === one.length), 'the same car, but not the same steps');
+    const least = one.map((took, i) => Math.min(took, ...more.map((run) => run[i] as number)));
+    const longest = Math.max(...least);
+    assert.ok(longest < first.took / 50, `step ${least.indexOf(longest)} of ${least.length} of the ${which} one takes ${(1000 * longest).toFixed(0)} ms, the whole first car ${(1000 * first.took).toFixed(0)}`);
+  }
+});
+
 test('what cars have in common was measured from a car that is gone for good', async () => {
   // Nothing goes before the work is done in which somebody last asked for it.
   await new Promise((done) => { setTimeout(done, 0); });

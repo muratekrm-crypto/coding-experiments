@@ -177,7 +177,7 @@ export class Listening implements Verb {
     this.#piece = kit.add({
       name: 'rod', hold: ROD, tall, wide: tall / 2, along: this.#tip.x - 0.01, sounds: 'steel',
       // In front it lies with its handle on the cloth.
-      homes: { bay_front: [-0.235, -1.842, 0, 0.007], bay_left: [-0.715, -1.42, 90], bay_right: [0.715, -1.045, 90] },
+      homes: { bay_front: [-0.235, -1.842, 0, 0.007], bay_right: [0.715, -1.605, 90] },
     }, new Mesh(tools.geometry('take:rod'), stage.materials.set()));
   }
 

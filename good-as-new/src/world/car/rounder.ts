@@ -10,7 +10,7 @@ import { netOf } from './tube.ts';
 const FOLD = 0.45;
 
 /** An edge between two corners, whichever comes first. */
-const edge = (a: number, b: number): string => (a < b ? `${a} ${b}` : `${b} ${a}`);
+const edge = (a: number, b: number): number => (a < b ? a * 2 ** 26 + b : b * 2 ** 26 + a);
 
 /** `error` is how many metres the model was off. */
 export function rounder(from: BufferGeometry): { geometry: BufferGeometry; error: number } {
@@ -18,8 +18,8 @@ export function rounder(from: BufferGeometry): { geometry: BufferGeometry; error
   const [position, normal, mat] = [from.getAttribute('position'), from.getAttribute('normal'), from.getAttribute('mat')];
   const { array: list } = from.index as BufferAttribute;
   const skin = mostOf(from);
-  const bulges = new Map<string, Vector3>();
-  const flat = new Set<string>();
+  const bulges = new Map<number, Vector3>();
+  const flat = new Set<number>();
   const eachSide = (visit: (a: number, b: number, d: number) => void) => {
     for (let c = 0; c < list.length; c += 3) {
       if (mat.getX(list[c] as number) !== skin) continue;
@@ -41,7 +41,7 @@ export function rounder(from: BufferGeometry): { geometry: BufferGeometry; error
   });
   for (const name of flat) bulges.set(name, new Vector3());
 
-  const middles = new Map<string, number>();
+  const middles = new Map<number, number>();
   const pairs: [number, number][] = [];
   eachSide((a, b) => {
     if (middles.has(edge(a, b))) return;

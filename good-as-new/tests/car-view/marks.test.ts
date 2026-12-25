@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { BoxGeometry, CatmullRomCurve3, TubeGeometry, Vector3 } from 'three';
 import type { BufferGeometry } from 'three';
 import { BURNS, fur, hole, scale, split, stud } from '../../src/world/car/marks.ts';
+import { atOnce } from '../../src/world/car/steps.ts';
 import { Tube } from '../../src/world/car/tube.ts';
 import { colourIndex } from '../../src/world/render/vertex.ts';
 
@@ -38,7 +39,7 @@ test('every growth looks outward', () => {
   const box = new BoxGeometry(0.06, 0.02, 0.06, 6, 3, 6) as BufferGeometry;
   const all: Record<string, BufferGeometry> = {
     split: split(tube, UP), burn: split(tube, UP, BURNS), fur: fur(box, 'clamp', new Vector3(), 0.03, 30).geometry,
-    scale: scale(box, 'cap', new Vector3(0, 0.01, 0), new Vector3(0, -1, 0), { reach: 0.03, hidden: 0.002, count: 60 }).geometry, hole: hole(0.006), stud: stud(0.004, 0.012),
+    scale: atOnce(scale(box, 'cap', new Vector3(0, 0.01, 0), new Vector3(0, -1, 0), { reach: 0.03, hidden: 0.002, count: 60 })).geometry, hole: hole(0.006), stud: stud(0.004, 0.012),
   };
   for (const [name, geometry] of Object.entries(all)) {
     const { out, inward } = faces(geometry);

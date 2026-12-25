@@ -15,7 +15,7 @@ import type { QualityName } from '../render/quality.ts';
 import { CASTS } from '../render/shadows.ts';
 import type { SceneMaterial } from '../render/materials.ts';
 import { coarser } from './coarse.ts';
-import { atOnce } from './steps.ts';
+import { atOnce, CORNERS } from './steps.ts';
 import type { Steps } from './steps.ts';
 
 /** How many pixels a simpler copy may be off. The same numbers as in render/model.ts. */
@@ -90,7 +90,6 @@ export interface Hung { at: Placed; other?: Placed }
 /** Copies the places of all parts for the graphics card. There is nothing to bind: vertices are in the part's own space. */
 class Places extends Skeleton {
   readonly #all: readonly Placed[];
-  before: (() => void) | null = null;
 
   constructor(all: readonly Placed[]) {
     super(all.map(() => null) as never[], all.map(() => new Matrix4()));
@@ -99,7 +98,6 @@ class Places extends Skeleton {
   }
 
   override update(): void {
-    this.before?.();
     const { boneMatrices, boneTexture } = this;
     if (boneMatrices === null) return;
     this.#all.forEach(copyPlace, boneMatrices);
@@ -113,9 +111,7 @@ function copyPlace(this: Float32Array, { matrixWorld }: Placed, i: number): void
 }
 
 class Drawing extends SkinnedMesh<BufferGeometry, SceneMaterial> {
-  readonly #choose: (() => void) | null;
-
-  constructor(name: string, whole: BufferGeometry, material: SceneMaterial, places: Places, choose: (() => void) | null) {
+  constructor(name: string, whole: BufferGeometry, material: SceneMaterial, places: Places) {
     const geometry = new BufferGeometry();
     for (const [key, attribute] of Object.entries(whole.attributes)) geometry.setAttribute(key, attribute);
     super(geometry, material);
@@ -125,7 +121,6 @@ class Drawing extends SkinnedMesh<BufferGeometry, SceneMaterial> {
     this.bind(places, new Matrix4());
     this.boundingSphere = new Sphere(new Vector3(), Infinity);
     this.frustumCulled = false;
-    this.#choose = choose;
   }
 
   /** A list with room for so many corners. It grows with what is to be seen: all parts in all their copies never are. */
@@ -140,12 +135,6 @@ class Drawing extends SkinnedMesh<BufferGeometry, SceneMaterial> {
 
   /** The parts answer for themselves. */
   override raycast(): void {}
-
-  /** The last thing before drawing: by now the camera stands where it will be in this picture. */
-  override updateMatrixWorld(force?: boolean): void {
-    super.updateMatrixWorld(force);
-    this.#choose?.();
-  }
 }
 
 export interface Eye {
@@ -163,12 +152,14 @@ export interface Eye {
 
 /** Puts parts on a sheet, one after the other. */
 export function* sheetOf(name: string, forms: readonly Form[], soft = false): Steps<Sheet> {
+  yield;
   const total = forms.reduce((sum, { levels }) => levels.reduce((all, { geometry }) => all + geometry.getAttribute('position').count, sum), 0);
   const whole = {
     position: new Float32Array(total * 3), normal: new Int8Array(total * 4), uv: new Float32Array(total * 2), mat: new Uint8Array(total * 4), mask: new Uint8Array(total * 4),
     skinIndex: new Uint16Array(total * 4), skinWeight: new Uint8Array(total * 4),
   };
   const lists: { from: number; index: ArrayLike<number> }[] = [];
+  yield;
   const outlines: Outline[] = [];
   /** Forms that hang on two things have the second one of each behind all the first ones. */
   let second = forms.length;
@@ -206,7 +197,12 @@ export function* sheetOf(name: string, forms: readonly Form[], soft = false): St
   }
   const index = total > 65535 ? new Uint32Array(corner) : new Uint16Array(corner);
   let to = 0;
-  for (const list of lists) for (let k = 0; k < list.index.length; k++) index[to++] = (list.index[k] as number) + list.from;
+  for (const { index: list, from } of lists) {
+    for (let k = 0; k < list.length; k++) {
+      index[to++] = (list[k] as number) + from;
+      if (to % (8 * CORNERS) === 0) yield;
+    }
+  }
   const geometry = new BufferGeometry();
   for (const [key, array] of Object.entries(whole)) geometry.setAttribute(key, new BufferAttribute(array, array.length / total, BYTES_OF_ONE.has(key)));
   geometry.setIndex(new BufferAttribute(index, 1));
@@ -241,12 +237,11 @@ export class Batch {
   readonly #places: Places;
   /** Which level of each part is in `seen` now, -1 for none. */
   readonly #now: Int8Array;
-  readonly #eye: () => Eye | null;
   #stale = true;
   #quality: QualityName = 'high';
 
   /** `hung`: what each part of the sheet moves with on this car. */
-  constructor(sheet: Sheet, hung: readonly Hung[], material: SceneMaterial, eye: () => Eye | null) {
+  constructor(sheet: Sheet, hung: readonly Hung[], material: SceneMaterial) {
     this.sheet = sheet;
     const { geometry: whole, soft, name } = sheet;
     for (const [key, attribute] of Object.entries(whole.attributes) as [string, BufferAttribute][]) this.geometry.setAttribute(key, attribute);
@@ -254,11 +249,10 @@ export class Batch {
     this.geometry.setIndex(whole.index);
     this.pieces = sheet.outlines.map((outline, i) => ({ ...outline, at: (hung[i] as Hung).at, shown: true, loose: false, whole: false }));
     this.#now = new Int8Array(hung.length).fill(-1);
-    this.#eye = eye;
     this.#places = new Places([...hung.map(({ at }) => at), ...hung.flatMap(({ other }) => other ?? [])]);
-    this.seen = new Drawing(name, this.geometry, material, this.#places, () => this.#look());
-    this.shade = new Drawing(`${name} shade`, this.geometry, material, this.#places, null);
-    this.loose = new Drawing(`${name} loose`, this.geometry, material, this.#places, null);
+    this.seen = new Drawing(name, this.geometry, material, this.#places);
+    this.shade = new Drawing(`${name} shade`, this.geometry, material, this.#places);
+    this.loose = new Drawing(`${name} loose`, this.geometry, material, this.#places);
     this.shade.layers.set(CASTS);
     this.loose.layers.enable(CASTS);
     this.loose.visible = false;
@@ -268,11 +262,6 @@ export class Batch {
   join(car: Object3D, scene: Scene): void {
     car.add(this.shade, this.seen);
     scene.add(this.loose);
-  }
-
-  /** Runs once the scene knows where everything is, right before the places are copied. */
-  set before(work: () => void) {
-    this.#places.before = work;
   }
 
   set visible(on: boolean) {
@@ -291,26 +280,19 @@ export class Batch {
     return (this.seen.visible ? this.seen.geometry.drawRange.count : 0) / 3 + (this.loose.visible ? this.loose.geometry.drawRange.count : 0) / 3;
   }
 
-  /** Works out which parts the camera sees. Only when that changes a new list goes to the graphics card. */
-  #look(): void {
-    const eye = this.#eye();
+  /** Works out which parts an eye sees that has been told to `look`. Only when that changes a new list goes to the graphics card. */
+  choose(eye: Eye): void {
     let changed = this.#stale;
-    if (eye !== null) {
-      const { camera, height, quality } = eye;
-      if (quality !== this.#quality) {
-        this.#quality = quality;
-        this.#stale = changed = true;
-      }
-      camera.updateMatrixWorld();
-      frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      const pixels = height / (2 * Math.tan((camera.fov * Math.PI) / 360));
-      for (let i = 0; i < this.pieces.length; i++) {
-        const level = levelOf(this.pieces[i] as Piece, this.#now[i] as number, pixels, eye);
-        if (level === this.#now[i]) continue;
-        this.#now[i] = level;
-        changed = true;
-      }
-    } else if (changed) for (let i = 0; i < this.pieces.length; i++) this.#now[i] = (this.pieces[i] as Piece).shown ? 0 : -1;
+    if (eye.quality !== this.#quality) {
+      this.#quality = eye.quality;
+      this.#stale = changed = true;
+    }
+    for (let i = 0; i < this.pieces.length; i++) {
+      const level = levelOf(this.pieces[i] as Piece, this.#now[i] as number, eye);
+      if (level === this.#now[i]) continue;
+      this.#now[i] = level;
+      changed = true;
+    }
     if (!changed) return;
     lists.seen.length = lists.shade.length = lists.loose.length = 0;
     for (let i = 0; i < this.pieces.length; i++) {
@@ -375,6 +357,16 @@ type Span = Outline['spans'][number];
 const lists = { seen: [] as Span[], shade: [] as Span[], loose: [] as Span[] };
 const frustum = new Frustum();
 const view = new Matrix4();
+/** Pixels of the picture that something takes which is as long as it is far away. */
+let pixels = 1;
+
+/** Before anything is chosen for a picture: this is where it is seen from. */
+export function look({ camera, height }: Eye): void {
+  camera.updateMatrixWorld();
+  frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  pixels = height / (2 * Math.tan((camera.fov * Math.PI) / 360));
+}
+
 const ball = new Sphere();
 const p = new Vector3();
 /** Metres a part may stick out of its box: a hose swells, fur grows. */
@@ -414,7 +406,7 @@ function awayFrom(point: Vector3, { min, max }: Box3, { elements: m }: Matrix4):
   return p.length();
 }
 
-function levelOf({ shown, loose, whole, ball: own, box, at, spans }: Piece, now: number, pixels: number, eye: Eye): number {
+function levelOf({ shown, loose, whole, ball: own, box, at, spans }: Piece, now: number, eye: Eye): number {
   if (!shown || loose) return -1;
   const { camera, quality, crowded } = eye;
   ball.copy(own).applyMatrix4(at.matrixWorld);

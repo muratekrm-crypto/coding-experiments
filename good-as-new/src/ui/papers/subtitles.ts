@@ -37,6 +37,9 @@ export function readingTime(text: string): number {
   return Math.max(1.8, 0.9 + text.split(/\s+/).length * 0.34);
 }
 
+/** Units by which the label with the name looks out over its strip. */
+const LABEL = 17;
+
 /** How far each size is from the middle one. */
 export const SIZES = [0.84, 1, 1.22, 1.5] as const;
 
@@ -189,7 +192,7 @@ export class Subtitles {
     let best = spots[0]!;
     let least = Infinity;
     spots.forEach((spot, i) => {
-      const box: Box = { left: spot[1], top: spot[2], right: spot[1] + width, bottom: spot[2] + height };
+      const box: Box = { left: spot[1], top: spot[2] - LABEL * unit, right: spot[1] + width, bottom: spot[2] + height };
       const cost = this.#faces.reduce((sum, face) => sum + overlap(face, box) * 10, 0)
         + papers.reduce((sum, paper) => sum + overlap(paper, box) * 4, 0)
         // Moving to and fro is worse than being a little in the way.

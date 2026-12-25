@@ -3,7 +3,7 @@
  * of day and weather are a mix of two of these (`mixDaylight`), and nothing is baked twice.
  *
  * The unit is the brightness of a white matt sheet: under a clear noon sky about 1 from the sky and
- * about 5 from the sun.
+ * about 4 from the sun, which is a little less than the truth: a film shows less than an eye sees.
  */
 import { GRADES, mixGrades } from './grade.ts';
 import type { Grade } from './grade.ts';
@@ -38,6 +38,12 @@ export interface Daylight {
 
 const glow = (colour: string, strength: number): Glow => ({ colour, strength });
 
+/** The exposure up to which the light of the day is let in as it is. An eye that is open wider gets that much less of it. */
+export const OUTDOORS = 0.7;
+
+/** What is left of street, sky and sun for an eye that is used to the dark. */
+export const dimmed = (exposure: number): number => Math.min(1, OUTDOORS / exposure);
+
 /**
  * Whoever sees two of these the size of a stamp should say at once which hour it is. So each has one
  * lamp that makes the picture, one colour against it, and keeps the rest down: docs/style.md, 4.
@@ -45,53 +51,61 @@ const glow = (colour: string, strength: number): Glow => ({ colour, strength });
 export const DAYLIGHT = {
   /** Every lamp is off. The door is the light: low gold through the plane tree, and a blue floor beside it. */
   morning: {
-    inside: { door: glow('#70b0f2', 8.5), bounce: glow('#ffb062', 4.2), tubes: glow('#dcefe6', 0), fire: glow('#ff9a48', 0) },
-    outside: { door: glow('#9cc0f0', 0.75), bounce: glow('#ffbe84', 0.7), tubes: glow('#ffd9a0', 0), fire: glow('#ffb060', 0) },
-    sun: { ...glow('#ffb35c', 6.0), towards: 158, height: 20, leaves: 0.9 },
-    sky: { top: glow('#4f97d6', 0.7), rim: glow('#ffe2b4', 1.5), ground: glow('#8b7a66', 0.6), clouds: 0.18, haze: 1 },
+    inside: { door: glow('#7ab4f0', 8.5), bounce: glow('#ffb872', 4.6), tubes: glow('#dcefe6', 0), fire: glow('#ff9a48', 0) },
+    outside: { door: glow('#9cc0f0', 0.8), bounce: glow('#ffbe84', 0.7), tubes: glow('#ffd9a0', 0), fire: glow('#ffb060', 0) },
+    sun: { ...glow('#ffc580', 6.2), towards: 158, height: 20, leaves: 0.9 },
+    sky: { top: glow('#4f97d6', 0.9), rim: glow('#ffe2b4', 1.7), ground: glow('#8b7a66', 0.6), clouds: 0.18, haze: 1 },
     air: { ...glow('#ffd8ac', 0.9), density: 0.005 },
-    exposure: { inside: 2.8, outside: 0.75 }, wet: 0, grade: GRADES.heat,
+    exposure: { inside: 2.8, outside: 0.72 }, wet: 0, grade: GRADES.heat,
   },
   /** The sun stands over the roofs and never gets in, but everything it hits throws light inside. */
   noon: {
-    inside: { door: glow('#d2e6fa', 5.2), bounce: glow('#ffe0b4', 16.0), tubes: glow('#dcefe6', 0), fire: glow('#ff9a48', 0) },
-    outside: { door: glow('#cfdcef', 1.15), bounce: glow('#ffe6c6', 1.0), tubes: glow('#ffd9a0', 0), fire: glow('#ffb060', 0) },
-    sun: { ...glow('#fff0d6', 7.2), towards: 205, height: 62 },
-    sky: { top: glow('#5f9ada', 1.0), rim: glow('#dfeaf4', 1.7), ground: glow('#94897a', 0.8), clouds: 0.25, haze: 0.4 },
+    inside: { door: glow('#d2e6fa', 5.4), bounce: glow('#ffe4be', 8.0), tubes: glow('#dcefe6', 0), fire: glow('#ff9a48', 0) },
+    outside: { door: glow('#c6d8f0', 1.3), bounce: glow('#ffe6c6', 0.9), tubes: glow('#ffd9a0', 0), fire: glow('#ffb060', 0) },
+    sun: { ...glow('#fff0d6', 4.6), towards: 205, height: 62 },
+    sky: { top: glow('#5f9ada', 1.2), rim: glow('#dfeaf4', 2.0), ground: glow('#94897a', 0.8), clouds: 0.25, haze: 0.4 },
     air: { ...glow('#dfe6ee', 1.3), density: 0.003 },
-    exposure: { inside: 2.9, outside: 0.62 }, wet: 0, grade: GRADES.neutral,
+    exposure: { inside: 2.9, outside: 0.52 }, wet: 0, grade: GRADES.neutral,
+  },
+  /** The sun is behind our own roofs. We stand in the shade, and the houses opposite burn and throw it back in. */
+  afternoon: {
+    inside: { door: glow('#a9c0ea', 4.4), bounce: glow('#ff9e58', 9.5), tubes: glow('#dcefe6', 0), fire: glow('#ff9a48', 0) },
+    outside: { door: glow('#8eaef0', 0.95), bounce: glow('#ffae70', 0.6), tubes: glow('#ffc070', 0.02), fire: glow('#ffb060', 0) },
+    sun: { ...glow('#ffa95e', 6.4), towards: 293, height: 21 },
+    sky: { top: glow('#5a86d0', 0.85), rim: glow('#ffd09a', 1.6), ground: glow('#7f6a5c', 0.4), clouds: 0.3, haze: 0.8 },
+    air: { ...glow('#ffc890', 0.8), density: 0.006 },
+    exposure: { inside: 2.8, outside: 0.8 }, wet: 0, grade: GRADES.heat,
   },
   /** Night stands blue in the door, and lamps make islands. */
   evening: {
-    inside: { door: glow('#3f6ee6', 0.9), bounce: glow('#ff8a4a', 0), tubes: glow('#c8eadc', 0.42), fire: glow('#ff9c48', 1.4) },
-    outside: { door: glow('#3a63e4', 1.0), bounce: glow('#ff8a4a', 0.02), tubes: glow('#ffb45c', 0.2), fire: glow('#ffa24a', 0.18) },
-    sun: { ...glow('#ff9a55', 0), towards: 250, height: 4 },
-    sky: { top: glow('#1f3f9e', 0.8), rim: glow('#e08a72', 0.6), ground: glow('#2b2a35', 0.15), clouds: 0.45, haze: 0 },
+    inside: { door: glow('#3f6ee6', 1.3), bounce: glow('#ff8a4a', 0), tubes: glow('#d2ecdc', 1.1), fire: glow('#ffa04e', 2.4) },
+    outside: { door: glow('#3a63e4', 1.0), bounce: glow('#ff8a4a', 0.02), tubes: glow('#ffb45c', 0.25), fire: glow('#ffa24a', 0.24) },
+    sun: { ...glow('#ff9a55', 0), towards: 293, height: 4 },
+    sky: { top: glow('#1f3f9e', 0.9), rim: glow('#e08a72', 0.75), ground: glow('#2b2a35', 0.15), clouds: 0.45, haze: 0 },
     air: { ...glow('#3f5cc0', 0.4), density: 0.014 },
     exposure: { inside: 1.9, outside: 2.5 }, wet: 0, grade: GRADES.evening,
   },
   /** Week 2. Silver: a grey door, a wet yard that doubles every lamp, and the tubes on at noon. */
   rain: {
-    inside: { door: glow('#c0d2e4', 5.8), bounce: glow('#c8d2dc', 0), tubes: glow('#e4f0ea', 0.3), fire: glow('#ff9a50', 0.14) },
-    outside: { door: glow('#b4c6da', 1.5), bounce: glow('#c8d2dc', 0.1), tubes: glow('#ffb45c', 0.3), fire: glow('#ffb060', 0) },
+    inside: { door: glow('#c0d2e4', 6.6), bounce: glow('#c8d2dc', 0), tubes: glow('#e4f0ea', 0.3), fire: glow('#ff9a50', 0.6) },
+    outside: { door: glow('#b4c6da', 1.7), bounce: glow('#c8d2dc', 0.1), tubes: glow('#ffb45c', 0.3), fire: glow('#ffb060', 0) },
     sun: { ...glow('#ffffff', 0), towards: 180, height: 50 },
-    sky: { top: glow('#93a4b8', 1.2), rim: glow('#cfdae4', 2.0), ground: glow('#5c6066', 0.4), clouds: 0.8, haze: 0 },
+    sky: { top: glow('#93a4b8', 1.3), rim: glow('#cfdae4', 2.0), ground: glow('#5c6066', 0.4), clouds: 0.8, haze: 0 },
     air: { ...glow('#b4c4d4', 1.1), density: 0.010 },
     exposure: { inside: 2.2, outside: 0.7 }, wet: 1, grade: GRADES.rain,
   },
   /** Week 3. White fog where the street was, and a stove. */
   fog: {
-    inside: { door: glow('#d4dee6', 3.0), bounce: glow('#e6e6e2', 0.6), tubes: glow('#e4f0ea', 0.25), fire: glow('#ff8a46', 0.8) },
-    // It is hardly brighter out there than in the room, or whoever stands in the bay sees a white sheet in the door.
-    outside: { door: glow('#cdd6de', 0.40), bounce: glow('#d6d6d2', 0.14), tubes: glow('#ffc070', 0.12), fire: glow('#ffb060', 0.03) },
+    inside: { door: glow('#d4dee6', 3.4), bounce: glow('#e6e6e2', 0.6), tubes: glow('#e4f0ea', 0.35), fire: glow('#ff8a46', 1.4) },
+    outside: { door: glow('#cdd6de', 0.72), bounce: glow('#d6d6d2', 0.3), tubes: glow('#ffc070', 0.26), fire: glow('#ffb060', 0.07) },
     sun: { ...glow('#fff2e0', 0), towards: 158, height: 14 },
-    sky: { top: glow('#c4ccd4', 0.45), rim: glow('#dde0e2', 0.47), ground: glow('#a9aaa8', 0.33), clouds: 0.3, haze: 0 },
-    air: { ...glow('#d8dde2', 0.43), density: 0.06 },
-    exposure: { inside: 2.1, outside: 2.0 }, wet: 0.35, grade: GRADES.cold,
+    sky: { top: glow('#c4ccd4', 1.08), rim: glow('#dde0e2', 1.16), ground: glow('#a9aaa8', 0.8), clouds: 0.3, haze: 0 },
+    air: { ...glow('#d8dde2', 1.06), density: 0.06 },
+    exposure: { inside: 2.1, outside: 0.82 }, wet: 0.35, grade: GRADES.cold,
   },
   /** Week 4. The ground is the lamp: cold light from below, and every window warm. */
   snow: {
-    inside: { door: glow('#bcd8ff', 4.2), bounce: glow('#dbe8ff', 8.0), tubes: glow('#e4f0ea', 0.1), fire: glow('#ff9048', 0.8) },
+    inside: { door: glow('#bcd8ff', 5.0), bounce: glow('#dbe8ff', 8.0), tubes: glow('#e4f0ea', 0.2), fire: glow('#ff9048', 1.4) },
     outside: { door: glow('#b4cdf4', 1.0), bounce: glow('#e2ecff', 1.5), tubes: glow('#ffb45c', 0.35), fire: glow('#ffa24a', 0.1) },
     sun: { ...glow('#ffe6c8', 3.0), towards: 160, height: 17 },
     sky: { top: glow('#7fb0e4', 0.95), rim: glow('#eaf0fa', 1.5), ground: glow('#dfe8f6', 1.2), clouds: 0.4, haze: 0.3 },
@@ -101,10 +115,10 @@ export const DAYLIGHT = {
   /** Nothing burns but the lamp in the hand. */
   lamp: {
     inside: { door: glow('#3d66d8', 0.4), bounce: glow('#ffffff', 0), tubes: glow('#ffffff', 0), fire: glow('#ff8648', 0) },
-    outside: { door: glow('#3f62c8', 0.12), bounce: glow('#ffffff', 0), tubes: glow('#ffb45c', 0.02), fire: glow('#ffa24a', 0.10) },
+    outside: { door: glow('#3f62c8', 0.20), bounce: glow('#ffffff', 0), tubes: glow('#ffb45c', 0.04), fire: glow('#ffa24a', 0.17) },
     sun: { ...glow('#ffffff', 0), towards: 180, height: 40 },
-    sky: { top: glow('#0c1530', 0.12), rim: glow('#26355f', 0.13), ground: glow('#14151c', 0.05), clouds: 0.4, haze: 0 },
-    air: { ...glow('#1c2542', 0.08), density: 0.012 },
+    sky: { top: glow('#0c1530', 0.30), rim: glow('#26355f', 0.33), ground: glow('#14151c', 0.05), clouds: 0.4, haze: 0 },
+    air: { ...glow('#1c2542', 0.20), density: 0.012 },
     exposure: { inside: 2.8, outside: 4 }, wet: 0, grade: GRADES.evening,
   },
 } as const satisfies Record<string, Daylight>;

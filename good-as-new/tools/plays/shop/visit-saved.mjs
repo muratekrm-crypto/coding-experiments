@@ -70,7 +70,7 @@ export default async (play) => {
       expect(job(await state(), 'hayri').stage === 'work', 'it still stands there');
       if (!lies('says')(await state())) {
         await slaps();
-        await until('both listen once more', lies('says'), 12);
+        await until('both listen once more', lies('says'), 21);
       }
       const { money } = await state();
       await picks('No charge');

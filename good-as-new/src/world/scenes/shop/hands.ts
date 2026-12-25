@@ -13,15 +13,20 @@ import { CarRules } from '../../../hands/verbs/rules.ts';
 import { Senses } from '../../../hands/verbs/senses.ts';
 import { BESIDE, Verbs } from '../../../hands/verbs/verbs.ts';
 import type { GameEvent } from '../../../sim/index.ts';
+import type { Dock } from '../../camera/docks.ts';
 import { sparing } from '../../fx/sparse.ts';
 import type { Mould } from '../../render/model.ts';
 import { Trolley } from '../../shop/trolley.ts';
 import type { Shop } from '../shop.ts';
 import type { Car } from './cars.ts';
 import { Lid, NOSE } from './lid.ts';
+import { WINDOW } from './window.ts';
 
 /** Where an engine is under a bonnet, seen from the car. */
 const ENGINE = new Box3(new Vector3(-0.62, 0.35, -1.88), new Vector3(0.62, 0.93, -0.74));
+/** The driver's window is one step further than the wing beside it, or than the front of a car whose bonnet is down. */
+const [WING, SHUT] = ['bay_left', [{ ...NOSE, right: WINDOW.id }, { ...WINDOW, left: NOSE.id }]] as const;
+const LEFT_OF: Dock = { ...WINDOW, left: WING };
 const BY_IT = new Matrix4().makeTranslation(0, 0, BESIDE);
 
 /** What these hands have learned, and what they had in them. */
@@ -30,6 +35,11 @@ export interface KeptHands {
   readonly done: number;
   readonly known: number;
 }
+
+/** As far as a bonnet is open when its sheet comes down on whatever stands under it. */
+const COVERS = 0.1;
+/** What lies on the sheet is as thick as a hand takes it to be, and a little of that is in the sheet, in m. */
+const IN_IT = 0.05;
 
 export class Hands {
   readonly verbs: Verbs;
@@ -58,6 +68,14 @@ export class Hands {
     this.parts = equip(this.verbs);
     // Whatever else they learn joins them here.
     this.senses = new Senses({ verbs: this.verbs, stage, tools: packs.tools, shelf, graph: sound });
+    // Nobody takes a bottle down on the rail through the wing over it: there dish and cloth are meant, or a bolt.
+    const { kit } = this.senses;
+    const under = kit.under.bind(kit);
+    kit.under = (ray, homes) => {
+      const piece = under(ray, homes);
+      const reach = (piece?.under(ray) ?? 0) - IN_IT;
+      return reach > 0 && this.verbs.bench.tris.cast(ray.origin, ray.direction, reach) !== null ? null : piece;
+    };
     this.#trolley = new Trolley(room, ground, stage.camera);
     this.lid = new Lid(this.verbs, this.parts, this.#trolley);
     this.#meets(null);
@@ -99,9 +117,12 @@ export class Hands {
     this.#leans();
   }
 
-  /** One leans in where the bonnet is up, or before one that is down. */
+  /** One leans in where the bonnet is up, or before one that is down, and at the window of the driver in any case. */
   #leans(): void {
-    this.#shop.player.docks = this.#on === null ? [] : this.lid.open ? this.verbs.docks : [NOSE];
+    const { player } = this.#shop;
+    if (this.#on === null) player.docks = [];
+    else if (!this.lid.open) player.docks = SHUT;
+    else player.docks = [...this.verbs.docks.map((dock) => (dock.id === WING ? { ...dock, right: WINDOW.id } : dock)), LEFT_OF];
   }
 
   /** Before the cars change: nobody has anything of one that isn't there any more. */
@@ -153,7 +174,11 @@ export class Hands {
   /** On top of what the car looks like by itself, and with what it sounds like by now. */
   show(): void {
     this.verbs.show();
-    if (this.#on !== null) this.senses.hear(this.#on.signals);
+    if (this.#on === null) return;
+    this.senses.hear(this.#on.signals);
+    // Bottles and rod have no place on a bonnet that is shut, and none that goes through its sheet.
+    const under = this.#on.view.isOpen('bonnet') < COVERS;
+    for (const { object, held } of this.senses.kit.pieces.values()) object.visible = held || !under;
   }
 
   /** What scripts can point at. */

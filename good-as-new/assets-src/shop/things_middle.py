@@ -3,6 +3,7 @@ from lib.solids import tidy
 
 from shop.things_parts import *
 from shop.building_plan import BEAM_LOW, BEAM_WIDE, BEAMS, DOOR_WALL, PIT, RIGHT_WALL
+from tools import lights
 
 
 
@@ -41,19 +42,11 @@ def exhaust() -> Shape:
     return join(pipe_, box_, *seams_, flange_)
 
 
-def inspection_lamp() -> Thing:
-    """The lamp of the pit: a cage, a hook, a handle bound with tape."""
-    grip = spun([(0, 0), (0.014, 0), (0.0185, 0.012), (0.016, 0.06), (0.019, 0.105), (0.026, 0.11), (0.026, 0.122), (0, 0.122)],
-                   9).material('rubber', 'rubber')
-    bars = [
-        wire([(np.cos(a) * 0.026, 0.12, np.sin(a) * 0.026), (np.cos(a) * 0.04, 0.155, np.sin(a) * 0.04),
-              (np.cos(a) * 0.04, 0.215, np.sin(a) * 0.04), (0, 0.262, 0)], 0.0022, 3) for a in np.arange(6) / 6 * 6.283
-    ]
-    ring_ = tube(Curve(circle(0.04).p, True), 0.0026, sides=3, step=1, angle=32).move(0, 0.185, 0)
-    hook = wire([(0, 0.258, 0), (0, 0.29, 0), (0.02, 0.31, 0), (0.036, 0.294, 0), (0.034, 0.28, 0)], 0.0036, 4, 0.01)
-    bulb = spun([(0.012, 0.12), (0.016, 0.14), (0.027, 0.17), (0.026, 0.19), (0.014, 0.21), (0, 0.213)],
-                   9).smooth(70).material('lens', 'glow_warm')
-    return Thing(join(grip, join(*bars, ring_, hook).material('steel', 'zinc'), bulb))
+def inspection_lamp() -> Shape:
+    """The lamp of the pit, lying as somebody left it: the one that the hands take (assets-src/tools), without its lead."""
+    made = lights.hand_lamp()
+    return join(made.body, *[part.shape.material('lens', 'glow_warm') if part.name.startswith('glow') else part.shape
+                             for part in made.parts if not part.name.endswith(('cable', 'glass'))])
 
 
 def dustpan() -> Shape:
@@ -256,9 +249,7 @@ def build(things: Pack, small: Pack) -> None:
 
     region = things.add('floor')
     stood(things, 'floor-cardboard', cardboard(), region, -1.45, 0.75, 84)
-    small_lamp = inspection_lamp()
-    lamp_at = (PIT[1] + 0.2, float(ground(0.62, 1.9)[0]) + 0.04, 1.95)
-    put(small, 'take:hand_lamp', small_lamp, None, at=lamp_at, turn=(90, 130, 0))
+    put(small, 'take:hand_lamp', inspection_lamp(), None, at=(PIT[1] + 0.31, float(ground(0.73, 1.86)[0]), 1.86), turn=(0, 40, 0))
     lead = cord([(0.66, 0.045, 1.9), (0.74, 0.012, 1.82), (0.86, 0.012, 2.0), (1.0, 0.012, 1.88), (0.9, 0.012, 1.66), (1.1, 0.012, 1.5), (1.5, 0.012, 1.4), (2.0, 0.012, 1.62), (2.3, 0.012, 1.7)], 0.0062, 'wire_yellow')
     things.add('floor-lamp_cord', on_ground(lead), parent=region)
     stood(things, 'floor-cone', cone(), region, -1.72, 4.62, 15)

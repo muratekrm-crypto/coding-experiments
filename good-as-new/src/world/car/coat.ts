@@ -12,6 +12,7 @@ import { colourIndex, craftIndex } from '../render/vertex.ts';
 import type { Batch, Piece, Sheet } from './batch.ts';
 import { ledger } from './ledger.ts';
 import type { Ledger } from './ledger.ts';
+import { CORNERS } from './steps.ts';
 import type { Steps } from './steps.ts';
 import { smooth, wander } from './sums.ts';
 
@@ -83,7 +84,7 @@ export function* groundOf(sheet: Sheet, places: readonly Matrix4[], spots: reado
   const { count } = position;
   const ground = {
     fine: new Uint8Array(count), coarse: new Uint8Array(count), up: new Uint8Array(count), near: new Uint8Array(count * NEAR), share: new Uint8Array(count * NEAR),
-    long: longOnes(sheet), reaches: [] as number[][],
+    long: yield* longOnes(sheet), reaches: [] as number[][],
   };
   const [p, n, turn, best] = [new Vector3(), new Vector3(), new Matrix3(), [] as { i: number; w: number }[]];
   yield;
@@ -94,6 +95,7 @@ export function* groundOf(sheet: Sheet, places: readonly Matrix4[], spots: reado
       && p.copy(ball.center).applyMatrix4(matrix).distanceTo(one.at) < ball.radius + one.reach * (one.runs === true ? 2.4 : 1));
     ground.reaches.push(close.map(({ i }) => i));
     for (let v = from; v < from + many; v++) {
+      if (v % CORNERS === 0) yield;
       p.fromBufferAttribute(position, v).applyMatrix4(matrix);
       n.fromBufferAttribute(normal, v).applyMatrix3(turn).normalize();
       ground.fine[v] = wander(p.x * 105, p.y * 105, p.z * 105) * 255;
@@ -229,12 +231,13 @@ export class Coat {
 }
 
 /** Marks every corner that has a long edge in one of the copies that the model brought. */
-function longOnes({ geometry, outlines }: Sheet): Uint8Array {
+function* longOnes({ geometry, outlines }: Sheet): Steps<Uint8Array> {
   const long = new Uint8Array(geometry.getAttribute('position').count);
   const at = geometry.getAttribute('position').array;
   const all = (geometry.index as BufferAttribute).array;
   for (const { from, count, own } of outlines.flatMap(({ spans }) => spans)) {
     if (!own) continue;
+    yield;
     for (let k = 0; k < count; k++) {
       const i = all[from + k] as number;
       const j = all[from + (k % 3 === 2 ? k - 2 : k + 1)] as number;

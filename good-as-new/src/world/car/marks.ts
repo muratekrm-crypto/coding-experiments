@@ -7,6 +7,7 @@ import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
 import { colourIndex, craftIndex, STAYS_CLEAN } from '../render/vertex.ts';
 import type { ColourName, CraftName } from '../render/vertex.ts';
 import { only } from './coarse.ts';
+import type { Steps } from './steps.ts';
 import { chance, smooth, wander } from './sums.ts';
 import { netOf } from './tube.ts';
 import type { Tube } from './tube.ts';
@@ -71,9 +72,10 @@ const ACROSS = [-1.9, -1.15, -0.72, 0, 0.72, 1.15, 1.9] as const;
  */
 export function split(tube: Tube, up: Vector3, burnt?: number): BufferGeometry {
   const clay = new Clay();
+  const place = tearsAt(tube, up, burnt);
   for (let i = 0; i < ALONG; i++) {
     for (const [k, x] of ACROSS.entries()) {
-      const { at, normal } = splitPoint(tube, up, i, x, burnt === undefined ? 1 : 0.55, burnt);
+      const { at, normal } = splitPoint(tube, place, i, x, burnt === undefined ? 1 : 0.55, burnt);
       const dark = k === 3;
       const edge = k === 2 || k === 4;
       const skin: ColourName = burnt === undefined ? 'hose' : k === 1 || k === 5 ? 'grey_warm' : 'grey_dark';
@@ -99,8 +101,7 @@ const around = new Vector3();
 const normal = new Vector3();
 const point = new Vector3();
 /** One corner of a split that gapes `open` far. */
-function splitPoint(tube: Tube, up: Vector3, i: number, x: number, open: number, burnt?: number): { at: Vector3; normal: Vector3 } {
-  const { t, out } = tearsAt(tube, up, burnt);
+function splitPoint(tube: Tube, { t, out }: ReturnType<typeof tearsAt>, i: number, x: number, open: number, burnt?: number): { at: Vector3; normal: Vector3 } {
   const s = (i / (ALONG - 1)) * 2 - 1;
   const long = tube.radius * (0.55 + 0.75 * open) * (burnt === undefined ? 1 : 2.2);
   const wide = tube.radius * (0.055 + 0.36 * open) * Math.sqrt(Math.max(0, 1 - s * s)) * (0.8 + 0.4 * chance('ragged', i));
@@ -120,7 +121,8 @@ function splitPoint(tube: Tube, up: Vector3, i: number, x: number, open: number,
 /** All corners of a split that gapes `open` far, one after the other, for a mesh made by `split`. */
 export function splitShape(tube: Tube, up: Vector3, open: number): Vector3[] {
   const all: Vector3[] = [];
-  for (let i = 0; i < ALONG; i++) for (const x of ACROSS) all.push(splitPoint(tube, up, i, x, open).at);
+  const place = tearsAt(tube, up);
+  for (let i = 0; i < ALONG; i++) for (const x of ACROSS) all.push(splitPoint(tube, place, i, x, open).at);
   return all;
 }
 
@@ -229,16 +231,19 @@ export function fur(geometry: BufferGeometry, name: string, heart: Vector3, reac
   return { geometry: clay.done(), roots: new Float32Array(roots), ranks: new Float32Array(ranks) };
 }
 
+/** What is drawn less than this to where water comes from stays free of scale. */
+const LEAST = 0.08;
+
 /**
  * What water leaves where it dries: thin pale scales on the skin of a part, big and close together
  * at `heart`, smaller and rarer away from it, and furthest down in a run that gets narrower. `hidden`
  * metres round the heart lie under the leaking thing itself. A mesh with long triangles can't show a
  * hem in its corners. `big` times the size, on what is looked at from further off.
  */
-export function scale(geometry: BufferGeometry, name: string, heart: Vector3, down: Vector3, { reach, hidden, count, big = 1 }: { reach: number; hidden: number; count: number; big?: number }): Fur {
+export function* scale(geometry: BufferGeometry, name: string, heart: Vector3, down: Vector3, { reach, hidden, count, big = 1 }: { reach: number; hidden: number; count: number; big?: number }): Steps<Fur> {
   const position = geometry.getAttribute('position');
   const index = geometry.index as BufferAttribute;
-  const [a, b, c, p, q, n] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+  const [a, b, c, p, q, n, middle, spot] = [new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   const pull = (at: Vector3): number => {
     q.subVectors(at, heart);
     const below = q.dot(down);
@@ -247,6 +252,12 @@ export function scale(geometry: BufferGeometry, name: string, heart: Vector3, do
     const far = below > 0 ? Math.hypot(beside * (1 + 1.2 * Math.min(1, below / reach)), 0.42 * below) : Math.hypot(beside, 1.5 * below);
     return smooth(reach, hidden, far);
   };
+  /** Whether a triangle, `wide` from its middle, lies where nothing gets to. Most of a radiator does. */
+  const beyond = (middle: Vector3, wide: number): boolean => {
+    q.subVectors(middle, heart);
+    const below = q.dot(down);
+    return below - wide > reach / 0.42 || -below - wide > reach / 1.5 || q.addScaledVector(down, -below).length() - wide > reach;
+  };
   const corners = (k: number) => {
     a.fromBufferAttribute(position, index.getX(k));
     b.fromBufferAttribute(position, index.getX(k + 1));
@@ -254,23 +265,34 @@ export function scale(geometry: BufferGeometry, name: string, heart: Vector3, do
   };
   // Places all over the skin, as many to every bit of it. Those that are drawn first are likelier to lie near the heart.
   const places: { at: Vector3; out: Vector3; near: number; rank: number }[] = [];
+  let looked = 0;
   for (let k = 0; k < index.count; k += 3) {
     corners(k);
     n.crossVectors(q.subVectors(b, a), p.subVectors(c, a));
     const area = n.length() / 2;
     // Nothing dries on the underside, it drips off.
     if (area < 1e-9 || n.normalize().dot(down) > 0.55) continue;
+    middle.copy(a).add(b).add(c).divideScalar(3);
+    if (beyond(middle, Math.max(middle.distanceTo(a), middle.distanceTo(b), middle.distanceTo(c)))) continue;
     const many = area / 0.0000012;
     for (let i = 0; i < many; i++) {
       if (i + 1 > many && chance(name, k * 7 + i) > many - i) break;
-      let [u, v] = [chance(name, k * 131 + i * 2), chance(name, k * 131 + i * 2 + 1)];
-      if (u + v > 1) [u, v] = [1 - u, 1 - v];
-      const at = a.clone().multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v);
-      const near = pull(at) * (0.62 + 0.38 * wander(at.x * 140, at.y * 140, at.z * 140));
-      if (near > 0.08) places.push({ at, out: n.clone(), near, rank: -Math.log(1 - chance(`${name} rank`, k * 131 + i)) / near ** 3 });
+      if (++looked % 4096 === 0) yield;
+      let u = chance(name, k * 131 + i * 2);
+      let v = chance(name, k * 131 + i * 2 + 1);
+      if (u + v > 1) {
+        u = 1 - u;
+        v = 1 - v;
+      }
+      spot.copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v);
+      let near = pull(spot);
+      if (near > LEAST) near *= 0.62 + 0.38 * wander(spot.x * 140, spot.y * 140, spot.z * 140);
+      if (near > LEAST) places.push({ at: spot.clone(), out: n.clone(), near, rank: -Math.log(1 - chance(`${name} rank`, k * 131 + i)) / near ** 3 });
     }
   }
+  yield;
   places.sort((one, other) => one.rank - other.rank);
+  yield;
   const clay = new Clay();
   const [roots, ranks]: [number[], number[]] = [[], []];
   const [side, across] = [new Vector3(), new Vector3()];
@@ -282,6 +304,7 @@ export function scale(geometry: BufferGeometry, name: string, heart: Vector3, do
     const size = big * (0.0004 + 0.0026 * chance(`${name} size ${i}`) ** 4) * (0.35 + 0.75 * near);
     if (laid.every((one) => one.at.distanceTo(at) > 0.55 * (one.size + size))) laid.push({ at, out, size });
   }
+  yield;
   laid.forEach(({ at, out, size }, k) => {
     const near = pull(at);
     side.set(out.y, out.z, out.x).cross(out).normalize();

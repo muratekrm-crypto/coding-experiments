@@ -4,6 +4,7 @@
  */
 import type { GameEvent, Sentence, SlotId, Visit } from '../../../../sim/index.ts';
 import type { Shop } from '../../shop.ts';
+import { TURNS } from './other.ts';
 import type { Other } from './other.ts';
 import { goodbyesFor, nameOf } from './papers.ts';
 import type { Papers } from './papers.ts';
@@ -16,6 +17,10 @@ interface Listening {
   readonly job: number;
   for: number;
   heard: number;
+  /** They have been asked to come over, or there was no need to. */
+  called?: true;
+  /** Seconds since they have been there, and are to turn to you. Left out: they aren't there yet. */
+  turns?: number;
 }
 
 /** What you have said and they haven't answered yet, because they want to see the old part first. */
@@ -47,6 +52,8 @@ export interface Round {
 const [RUNS, LISTENS, STARTS] = [300, 2.4, 5] as const;
 /** And seconds more, for somebody who has come from the other end of the shop. */
 const WALKS = 4;
+/** And at most so many until somebody who was out for a walk has come in at the gate. */
+const FETCHED = 15;
 /** Seconds they look at the old part before you say it again. */
 const LOOKS = 1.3;
 
@@ -68,13 +75,12 @@ export class Giving {
 
   /** Both of you listen first. */
   begins(visit: Visit): void {
-    const { table, other } = this.#round;
+    const { table, talk } = this.#round;
     if (this.#listening?.job === visit.id || table.lying?.kept.is === 'says') return;
     table.away();
     this.#stops = 0;
     this.#listening = { job: visit.id, for: 0, heard: 0 };
-    // He can come over while both listen.
-    other.calls(visit.who);
+    talk.fetch(visit);
   }
 
   get #runs(): boolean {
@@ -97,15 +103,26 @@ export class Giving {
       this.#started = true;
       this.#key(visit.car, 'start');
     }
+    // He can come over while both listen, and one sees him come. Whoever is out for a walk is called as soon as he can be seen.
+    if (listening.called === undefined && other.isHere(visit.who)) {
+      listening.called = true;
+      if (other.calls(visit.who)) other.glance.at(other.face(visit.who));
+    }
     listening.for += dt;
     if (this.#runs) listening.heard += dt;
     // One that won't start has said what there is to say about it.
     if (listening.heard < LISTENS && (listening.heard > 0 || listening.for < STARTS)) return;
+    // Nobody says it to an empty shop.
+    if (visit.near.includes(visit.who) && !other.isHere(visit.who) && listening.for < FETCHED) return;
     // Whoever is still on his way to the wing has no side yet that a paper could keep clear of.
-    if ((!other.glance.stands && listening.for < STARTS + WALKS) || !other.meets(dt, visit.who)) return;
+    if (listening.turns === undefined) {
+      if ((!other.glance.stands && listening.for < STARTS + WALKS) || !other.meets(dt, visit.who)) return;
+      listening.turns = 0;
+      other.cast?.does({ type: 'you.tells', who: visit.who, across: false });
+    }
+    if ((listening.turns += dt) < TURNS && !other.isTurned(visit.who)) return;
     this.#listening = null;
     other.glance.beside(other.face(visit.who));
-    other.cast?.does({ type: 'you.tells', who: visit.who, across: false });
     this.says(visit);
   }
 
@@ -143,7 +160,9 @@ export class Giving {
   }
 
   hear(event: GameEvent): void {
-    const { talk } = this.#round;
+    const { talk, other } = this.#round;
+    // Whoever has said it looks at whoever answers.
+    if (this.#said !== null && (event.type === 'job.refused' || event.type === 'job.handed') && event.job === this.#said.job) other.glance.answers(other.face(event.who));
     switch (event.type) {
       // They say why, and then there is work to do again.
       case 'job.refused':

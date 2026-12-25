@@ -1,10 +1,15 @@
 /**
  * What opens on the car in the bay: its bonnet, its boot, its doors. A click swings it, the hinges are heard as
- * fast as it goes, and nobody walks through a door that stands open. Whoever leaves shuts them first.
+ * fast as it goes, and nobody walks or looks through a door that stands open. Whoever leaves shuts them first.
+ *
+ * A door is its sheet and not the glass above it. Behind the driver's one there is the key, and whoever clicks on that
+ * door wants to get in: it opens by its handle, and all the rest of it means its window (`window.ts`).
  */
-import { Vector3 } from 'three';
+import { Box3, Vector3 } from 'three';
+import type { Object3D } from 'three';
 import type { Foley } from '../../../audio/foley.ts';
 import type { Block } from '../../camera/space.ts';
+import type { Gate } from '../../shop/ground.ts';
 import { boxIn } from '../../shop/things.ts';
 import type { Car } from './cars.ts';
 import { NOSE } from './lid.ts';
@@ -17,6 +22,10 @@ type Voice = { open(at: At): void; swings(speed: number, at: At): void; shut(har
 /** The open bonnet of a car in the bay, for a head that has to go round it. */
 const RAISED: readonly Block[] = [{ at: [0, 1.38, -0.99], size: [1.42, 0.05, 1.12], tilt: 0.995 }];
 const DOORS = ['fl', 'fr', 'rl', 'rr'];
+const DRIVERS = 'fl';
+/** Metres above the floor where the sheet of a door ends and its glass begins, and what a hand needs round a handle. */
+const SILL = 0.94;
+const FIST = 0.035;
 /** From one end to the other in a second is a slam. */
 const SLAM = 2.5;
 
@@ -26,26 +35,46 @@ const voices = ({ bonnet, carDoor }: Foley): Record<string, Voice> => {
   return { bonnet: lid, boot: lid, ...Object.fromEntries(DOORS.map((name) => [name, door])) };
 };
 
+/** The room something takes up, turned as it is turned. */
+function inTheWay(whole: Box3, on: Object3D): Gate {
+  const [size, at] = [whole.getSize(new Vector3()), whole.getCenter(new Vector3()).applyMatrix4(on.matrixWorld)];
+  const { elements: m } = on.matrixWorld;
+  const turn = Math.atan2(m[8]!, m[0]!);
+  return {
+    solids: [{ kind: 'box', at: [at.x, at.z], size: [size.x, size.z], turn, from: at.y - size.y / 2, to: at.y + size.y / 2 }],
+    blocks: [{ at: at.toArray(), size: size.toArray(), turn }],
+  };
+}
+
 export function openings(shop: Shop): Part {
   const { cars, things, ground, foley, player: { rig }, stage } = shop;
   const voice = voices(foley);
   let car: Car | null = null;
   let takeDown: (() => void)[] = [];
-  /** How far each of them is open, and whether it is on its way. */
-  const known = new Map<string, { share: number; moves: boolean }>();
+  /** How far each of them is open, whether it is on its way, and all of it that is in somebody's way. */
+  const known = new Map<string, { share: number; moves: boolean; readonly whole: Box3 }>();
 
   const thingOf = (name: string): string => (DOORS.includes(name) ? `door_${name}` : name);
   const middle = (name: string): At => things.middle(thingOf(name))!.toArray();
   const says = (name: string): Voice => voice[name]!;
 
+  /** What a click on a door has to hit, as it stands now. */
+  const means = (name: string, on: Object3D): void => {
+    const { share, whole } = known.get(name)!;
+    const { box } = things.get(thingOf(name))!;
+    const handle = name === DRIVERS && share === 0 ? on.getObjectByName(`handle_${name}`) : undefined;
+    if (handle !== undefined) box.copy(boxIn(handle)).applyMatrix4(on.matrixWorld.clone().invert().multiply(handle.matrixWorld)).expandByScalar(FIST);
+    else box.copy(whole).max.y = Math.min(whole.max.y, SILL - on.position.y);
+  };
+
   /** One that has come to rest in the way is in the way. */
   const rests = (name: string): void => {
     if (name === 'bonnet') ground.gate('bonnet', known.get(name)!.share < 0.5 ? null : { blocks: RAISED });
     if (!DOORS.includes(name)) return;
-    const { box, on } = things.get(thingOf(name))!;
-    const now = box.clone().applyMatrix4(on!.matrixWorld);
-    const [size, at] = [now.getSize(new Vector3()), now.getCenter(new Vector3())];
-    ground.gate(`car door ${name}`, known.get(name)!.share < 0.05 ? null : { solids: [{ kind: 'box', at: [at.x, at.z], size: [size.x, size.z], from: 0.3, to: 1.3 }] });
+    const { share, whole } = known.get(name)!;
+    const { on } = things.get(thingOf(name))!;
+    means(name, on!);
+    ground.gate(`car door ${name}`, share < 0.05 ? null : inTheWay(whole, on!));
   };
 
   const leaves = (): void => {
@@ -62,9 +91,10 @@ export function openings(shop: Shop): Part {
     const { view } = next;
     for (const name of view.doors.filter((one) => one in voice)) {
       const on = view.root.getObjectByName(`door:${name}`)!;
-      known.set(name, { share: view.isOpen(name), moves: false });
+      const whole = boxIn(on);
+      known.set(name, { share: view.isOpen(name), moves: false, whole });
       takeDown.push(things.add({
-        name: thingOf(name), box: boxIn(on), on,
+        name: thingOf(name), box: whole.clone(), on,
         // Whoever leans over the engine has the sheet over their head and means what is under it.
         ready: () => rig.dock === null || (name === 'bonnet' && rig.dock.id === NOSE.id),
         use() {

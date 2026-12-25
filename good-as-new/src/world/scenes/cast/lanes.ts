@@ -48,6 +48,14 @@ export function crossed(lanes: readonly Lane[], place: { readonly x: number; rea
   });
 }
 
+/** Nobody sets off while somebody is still in the first metre before him. */
+const FIRST = 1;
+
+/** Is somebody right before this car, and not beside it? */
+export function before(lane: Lane, place: { readonly x: number; readonly z: number }): boolean {
+  return crossed([lane], place, null, FIRST) && !under(lane.ways[lane.leg]!.at(lane.at), place, WIDE, 2.03);
+}
+
 /** Of all cars that are here. Those that only stand have the same way before them for a long time, so it is kept. */
 export class Lanes {
   readonly #known = new Map<string, readonly Way[]>();

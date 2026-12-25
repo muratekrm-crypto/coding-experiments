@@ -108,7 +108,7 @@ test('a part keeps its object, and two parts of a kind can change places', () =>
 test('every part that can come off has a twin for the cloth, where it is and as big as it is', () => {
   const { view, scene } = look();
   view.sync(machine(arrive(1)).car);
-  scene.updateMatrixWorld();
+  scene.updateMatrixWorld(false);
   for (const [slot, { fixed }] of Object.entries(spec.slots)) {
     if (fixed === true || view.part(slot) === null) continue;
     const twin = view.twin(slot);
@@ -131,7 +131,7 @@ test('a twin has everything that hangs on its part, in the state the part is in'
   };
   const same = (slot: string, not: RegExp): void => {
     view.sync(car);
-    scene.updateMatrixWorld();
+    scene.updateMatrixWorld(false);
     const { geometry } = view.twin(slot);
     assert.equal(geometry.index?.count, under(view.part(slot) as Object3D, not), slot);
     geometry.dispose();

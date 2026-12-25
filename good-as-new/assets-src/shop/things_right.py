@@ -28,13 +28,13 @@ def headlamp(r=0.09, kind='ribbed', seed=0) -> Thing:
     """An eye without a car. It lies back on its bowl and looks into the room."""
     bowl = [(0, 0), (r * 0.22, 0.0), (r * 0.3, r * 0.12), (r * 0.72, r * 0.42), (r * 0.94, r * 0.78), (r * 0.97, r * 0.9)]
     tail = spun([(0, 0), (r * 0.2, 0), (r * 0.2, r * 0.25), (0, r * 0.25)], 8).move(0, -r * 0.2, 0).material('bakelite', 'bakelite_black')
-    back = spun(bowl, 16, seed=seed).smooth(60).material('sheet', ('iron', 'zinc', 'rust', 'zinc', 'iron')[seed % 5])
-    rim = lathe([(r * 0.86, r * 0.86), (r * 1.0, r * 0.84), (r * 1.06, r * 0.94), (r * 1.0, r * 1.06), (r * 0.86, r * 1.02)], 0, 18,
+    back = spun(bowl, 24, seed=seed).smooth(60).material('sheet', ('iron', 'zinc', 'rust', 'zinc', 'iron')[seed % 5])
+    rim = lathe([(r * 0.86, r * 0.86), (r * 1.0, r * 0.84), (r * 1.06, r * 0.94), (r * 1.0, r * 1.06), (r * 0.86, r * 1.02)], 0, 32,
                 closed=True, wobble=0).smooth(70).material('chrome', 'chrome')
     if seed % 3 == 1:
         rim.material('rust', 'rust', where=lambda p, n: noise(p, 0.05, seed) > 0.12)
     if kind == 'empty':
-        inner = spun([(r * 0.92, r * 0.92), (r * 0.7, r * 0.45), (r * 0.25, r * 0.16), (0, r * 0.14)], 16)
+        inner = spun([(r * 0.92, r * 0.92), (r * 0.7, r * 0.45), (r * 0.25, r * 0.16), (0, r * 0.14)], 32)
         showing(inner, (0, 1, 0)).smooth(80).material('chrome', 'steel', -0.3)
         bulb = join(
             spun([(r * 0.12, r * 0.1), (r * 0.12, r * 0.3), (0, r * 0.3)], 7).material('brass', 'brass'),
@@ -42,7 +42,7 @@ def headlamp(r=0.09, kind='ribbed', seed=0) -> Thing:
         return Thing(join(back, tail, rim, inner, bulb))
     glass = [
         spun([(r * 0.9, r * 0.93), (r * 0.72, r * 1.1), (r * 0.4, r * 1.2), (0, r * 1.24)],
-                16).smooth(80).material('lens', 'paper_yellow' if kind == 'yellow' else 'chalk')
+                32).smooth(80).material('lens', 'paper_yellow' if kind == 'yellow' else 'chalk')
     ]
     if kind == 'ribbed':
         for x in np.linspace(-0.6, 0.6, 7) * r:
@@ -92,7 +92,7 @@ def hanging_belts() -> list[Shape]:
         p = [(0, 0, 0), (wide * 0.32, 0, 0.05), (wide * 0.5, 0, long * 0.55), (wide * 0.36, 0, long * 0.93), (0, 0, long),
              (-wide * 0.42, 0, long * 0.92), (-wide * 0.5, 0, long * 0.5), (-wide * 0.3, 0, 0.05)]
         c = spline(p, True).move(0, 0.014 + 0.004 * (i % 2), -0.004)
-        out.append(join(v_belt(c, 0.014 + 0.002 * (i % 3), th, (0, 1, 0), 22).material('rubber', colour), nail(0.045)))
+        out.append(join(v_belt(c, 0.014 + 0.002 * (i % 3), th, (0, 1, 0), 9).material('rubber', colour), nail(0.045)))
     return out
 
 
@@ -250,7 +250,7 @@ def build(things: Pack, small: Pack) -> None:
 
     stood(things, 'right_wall-drum', oil_drum(), region, 2.54, 1.98, -112, solid='round')
     fy = float(ground(2.54, 1.98)[0]) + 0.844
-    small.add('take:funnel', funnel().turn(z=180).move(0, 0.142, 0), at=(2.62, fy, 2.1), turn=(0, 30, 0))
+    small.add('take:funnel', funnel(), at=(2.62, fy, 2.1), turn=(0, 30, 0))
     stood(small, 'gazoz_crate', gazoz_crate(), None, 2.66, 2.56, -86, solid=True)
     stood(things, 'right_wall-jerry_can', jerry_can(), region, 2.7, 3.0, -62)
     stood(things, 'right_wall-bucket', bucket(), region, 2.6, 3.36, 30)

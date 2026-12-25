@@ -21,7 +21,8 @@ import type { KeptGiving, Round } from './giving.ts';
 import { Glance } from './glance.ts';
 import { Hours } from './hours.ts';
 import { Nail } from './nail.ts';
-import { BELT, Other } from './other.ts';
+import { Key } from './key.ts';
+import { BELT, Other, TURNS } from './other.ts';
 import { actionsFor, headOf, linesOf, nameOf, priceOf, questionsFor } from './papers.ts';
 import type { Papers } from './papers.ts';
 import { Pointing } from './pointing.ts';
@@ -34,6 +35,16 @@ interface KeptVisit extends KeptGiving {
   readonly lies: Kept | null;
   readonly boxes: readonly Boxed[];
   readonly evening: KeptEvening;
+}
+
+/** What somebody holds out to you, for how long, how long they didn't get round to it, and how long they have been there without turning to you: null until they are. */
+interface Held {
+  readonly what: string;
+  for: number;
+  talks: number;
+  turns: number | null;
+  /** You have put it away. */
+  away: boolean;
 }
 
 /** Seconds before what somebody holds out to you is before your eyes, and more for somebody who has come from the other end of the shop. */
@@ -55,13 +66,13 @@ export class Visiting implements Part {
   readonly #other: Other;
   readonly #giving: Giving;
   readonly #seldom: Seldom;
+  readonly #key: Key;
   readonly #boxes: Boxes;
   readonly #hours: Hours;
   readonly #nail: Nail;
   /** What lay there when it was saved. */
   #again: Kept | null = null;
-  /** What somebody holds out to you, for how long, how long they didn't get round to it, and whether you have put it away. */
-  #held = { what: '', for: 0, talks: 0, away: false };
+  #held: Held = { what: '', for: 0, talks: 0, turns: null, away: false };
   /** What the finger is on, and seconds until that is asked again. */
   #finger: { readonly on: SlotId | null; asks: number } = { on: null, asks: 0 };
 
@@ -73,6 +84,7 @@ export class Visiting implements Part {
     this.#other = new Other(shop, new Glance(shop.player, shop.stage.camera), this.pointing);
     const round: Round = { shop, papers, talk: this.talk, table: this.#table, other: this.#other };
     this.#giving = new Giving(round);
+    this.#key = new Key(shop, this.#other);
     this.#seldom = new Seldom(round, () => this.#here, (heard) => this.heard(heard));
     this.#boxes = new Boxes(shop, this.talk, (slot, grade) => this.brings(slot, grade));
     this.evening = new Evening(shop, papers, (is, { answer, close }, then = () => {}) => this.#table.lay({ kept: { is, job: null }, close }, answer, then));
@@ -178,9 +190,12 @@ export class Visiting implements Part {
     this.#table.lay({ kept, close: card.close, points: () => !holds, part, hold, filled: () => card.filled }, card.done, (said) => {
       if (said === null) return;
       const { action, price, grade } = said;
-      if (action === 'later') return this.talk.later(visit);
-      this.talk.claim(visit, { slot: action === 'nothing' ? null : kept.slot ?? null, action, price: price ?? 0, ...(grade !== undefined && { grade }) });
-      if (this.talk.wants(visit) === 'hand') this.#other.glance.at(this.#other.face(visit.who));
+      if (action === 'later') this.talk.later(visit);
+      else this.talk.claim(visit, { slot: action === 'nothing' ? null : kept.slot ?? null, action, price: price ?? 0, ...(grade !== undefined && { grade }) });
+      const { glance, face } = this.#other;
+      if (this.talk.wants(visit) === 'hand') glance.at(face(visit.who));
+      // Nobody holds out a hand for that, but they do make a face.
+      else glance.answers(face(visit.who));
     });
     if (pointed !== null) part(pointed);
     if (filled !== null) card.fill(filled);
@@ -258,6 +273,7 @@ export class Visiting implements Part {
     const { kept } = this.#table.lying ?? {};
     if (kept != null && kept.job !== null && (this.talk.visit(kept.job) === null || this.#left(kept))) this.#table.away();
     this.evening.step(dt);
+    this.#key.step();
     const { lying } = this.#table;
     this.pointing.on = lying?.part !== undefined && (lying.kept.is === 'card' || lying.points!());
   }
@@ -274,7 +290,7 @@ export class Visiting implements Part {
   #holdsOut(dt: number, visit: Visit | null): void {
     const wish = visit === null ? null : this.talk.wants(visit);
     const what = wish === 'hand' ? `hand ${visit!.id} ${visit!.shake!.count}` : wish === 'old' ? `old ${visit!.id}` : '';
-    if (what !== this.#held.what) this.#held = { what, for: 0, talks: 0, away: false };
+    if (what !== this.#held.what) this.#held = { what, for: 0, talks: 0, turns: null, away: false };
     if (what === '' || this.#held.away || this.#table.lying !== null) return;
     const { who } = visit!;
     const { glance } = this.#other;
@@ -282,7 +298,12 @@ export class Visiting implements Part {
     if (this.#other.hasMore(who) && (this.#other.speaks || (this.#held.talks += dt) < TALKS)) return;
     this.#held.for += dt;
     // They come first, and hold it out then.
-    if (this.#held.for < HOLDS_OUT || (!glance.stands && this.#held.for < HOLDS_OUT + WALKS) || !this.#other.meets(dt, who, wish === 'hand' ? BELT : 0)) return;
+    if (this.#held.turns === null) {
+      if (this.#held.for < HOLDS_OUT || (!glance.stands && this.#held.for < HOLDS_OUT + WALKS) || !this.#other.meets(dt, who, wish === 'hand' ? BELT : 0)) return;
+      this.#held.turns = 0;
+    }
+    // And with a face, not with an ear.
+    if ((this.#held.turns += dt) < TURNS && !this.#other.isTurned(who)) return;
     glance.at(this.#other.face(who));
     if (wish === 'hand') this.shakes(visit!);
     else this.#old(visit!);
@@ -318,7 +339,7 @@ export class Visiting implements Part {
     const { lies = null, boxes = [], evening, ...giving } = structuredClone((all ?? {}) as Partial<KeptVisit>);
     this.#table.away();
     this.#again = lies;
-    this.#held = { what: '', for: 0, talks: 0, away: false };
+    this.#held = { what: '', for: 0, talks: 0, turns: null, away: false };
     this.#giving.stand(giving);
     this.#boxes.stand(boxes);
     this.evening.stand(evening);

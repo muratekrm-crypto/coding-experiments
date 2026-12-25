@@ -76,8 +76,10 @@ export function* draftsOf(kit: Kit, node: Object3D, mesh: Mesh<BufferGeometry, S
     return slices(geometry, place, cuts).map((slice) => ({ form: { name, levels: [{ geometry: slice, error: 0 }], cut: true }, lot: { node: name, hangs: { node: name } }, place }));
   }
   if (course !== undefined) {
+    yield;
     const { geometry: fine, error } = rounder(whole.geometry);
     course.tube.wears(fine);
+    yield;
     levels = [{ geometry: fine, error: 0 }, ...(levels.length === 1 ? [] : [{ geometry: whole.geometry, error }, ...levels.slice(1)])];
   }
   const { equip, soft } = equipOf(kit, node, levels, course);
@@ -247,8 +249,8 @@ function* marks({ rig, tears }: Kit, { id, spec: { kind }, home: { node } }: Par
     const line = crack(geometry, id, up, damage === 'cracked' ? 0.0006 : 0.0016);
     if (line !== null) add(`crack:${id}`, line, { hangs: still, when: beyond(0.15) });
   }
-  const dries = (name: string, heart: Vector3, { region, ...size }: { region: RegionId; reach: number; hidden: number; count: number; big?: number }, share: (car: CarState) => number) => {
-    const scales = scale(drawn, name, heart, up.clone().negate(), size);
+  const dries = function* (name: string, heart: Vector3, { region, ...size }: { region: RegionId; reach: number; hidden: number; count: number; big?: number }, share: (car: CarState) => number): Steps<void> {
+    const scales = yield* scale(drawn, name, heart, up.clone().negate(), size);
     const levels = [{ geometry: scales.geometry, error: 0 }];
     const growth = new Growth(lumpsOfFur(scales), scales.ranks.length);
     drafts.push({
@@ -262,15 +264,13 @@ function* marks({ rig, tears }: Kit, { id, spec: { kind }, home: { node } }: Par
   const leak = DRIES[own];
   const from = leak === undefined ? null : rig.node(leak.from);
   if (leak !== undefined && from !== null) {
-    yield;
-    dries(id, new Vector3(...leak.at).applyMatrix4(rig.rest(from)).applyMatrix4(place.clone().invert()), { ...leak, count: 560 }, () => 1);
+    yield* dries(id, new Vector3(...leak.at).applyMatrix4(rig.rest(from)).applyMatrix4(place.clone().invert()), { ...leak, count: 560 }, () => 1);
   }
   const wets = HOSES[id];
   if (wets !== undefined && course !== undefined) {
     yield;
-    dries(`${id} split`, tearsAt(course.tube, up).at, { region: wets, reach: 0.062, hidden: 0, count: 640 }, (car) => splitShare(car, id));
-    yield;
-    dries(`${id} end`, new Vector3(), { region: wets, reach: 0.05, hidden: 0, count: 200 }, (car) => 1 - splitShare(car, id));
+    yield* dries(`${id} split`, tearsAt(course.tube, up).at, { region: wets, reach: 0.062, hidden: 0, count: 640 }, (car) => splitShare(car, id));
+    yield* dries(`${id} end`, new Vector3(), { region: wets, reach: 0.05, hidden: 0, count: 200 }, (car) => 1 - splitShare(car, id));
   }
   if (dirt === 'furred') {
     const lumps = fur(geometry, id, new Vector3(0, 0.014, 0), 0.026, 46);

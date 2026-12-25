@@ -78,9 +78,10 @@ vec3 turned(vec3 v, vec4 q) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
 
 /**
  * How much of the light is left near cars and people, which baked light knows nothing about. Each
- * is a box with round edges: x is what remains of light from all around, y of the main light.
+ * is a box with round edges: x is what remains of light from all around, y of the main light, which
+ * spreads by so much for every metre.
  */
-vec2 shades(vec3 p, vec3 n, vec3 to) {
+vec2 shades(vec3 p, vec3 n, vec3 to, float spread) {
   vec2 left = vec2(1.0);
   #if SHADES > 0
     for (int i = 0; i < SHADES; i++) {
@@ -103,7 +104,7 @@ vec2 shades(vec3 p, vec3 n, vec3 to) {
       vec3 w = clamp(local + lt * t, -halves.xyz, halves.xyz) - local;
       t = max(0.0, dot(w, lt));
       float miss = length(w - lt * t);
-      float wide = 0.06 + t * 0.55;
+      float wide = 0.06 + t * spread;
       float hit = 1.0 - smoothstep(at.w - wide * 0.6, at.w + wide, miss);
       left.y *= 1.0 - hit * min(1.0, 1.6 * at.w / wide) * halves.w * smoothstep(0.0, at.w * 0.5, t);
     }
@@ -304,7 +305,7 @@ vec3 bakedLight(Surface s, out float freely) {
   #if SHADES > 0 && defined(STILL)
     float clearly;
     vec3 to = mainLight(clearly);
-    vec2 left = shades(s.pos, s.plain, to);
+    vec2 left = shades(s.pos, s.plain, to, 0.55);
     freely = left.x;
     light *= left.x * mix(1.0, left.y, 0.85 * clearly);
   #endif
