@@ -135,7 +135,14 @@ export function hands(play) {
   const agrees = async (name, picture) => {
     await until('they have your hand', (now) => job(now, name).stage !== 'talk', 3);
     for (let i = 0; i < 12 && job(await state(), name).stage === 'haggle'; i++) {
-      const now = await until('they say a number', (one) => lies('hand')(one) || job(one, name).stage !== 'haggle', 24);
+      const answers = (one) => lies('hand')(one) || job(one, name).stage !== 'haggle';
+      // Whoever takes their time is clicked on.
+      for (let s = 0; s < 12 && !answers(await state()); s++) await step(1);
+      if (!answers(await state())) {
+        console.log(`${name} takes their time`);
+        await talksTo(name);
+      }
+      const now = await until('they say a number', answers, 12);
       if (job(now, name).stage !== 'haggle') break;
       if (i === 0 && picture !== undefined) {
         // One turns to them first.

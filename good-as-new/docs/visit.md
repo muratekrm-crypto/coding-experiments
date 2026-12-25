@@ -16,12 +16,13 @@
 | pull the chain right down, with nobody expected any more | the evening, and the calendar: one leaf by hand, the others go by themselves |
 | click on the notebook on the wing | what Hayri Bey has written down (`ui.theirs`). He looks the other way |
 | nothing | after two minutes the clock goes on without you, so an evening always comes (`hours.ts`) |
+| bends over it for a minute, and holds no pad | the key for the pad stands on Sabri's slate, once in a lifetime (`nail.ts`) |
 
 ## What holds everywhere
 
 - **One paper at a time**, and none opens by itself unless somebody holds it out to you: a hand, a wish for the old part.
 - **You see who you talk to.** One straightens up and looks at them (`glance.ts`); if they are more than two steps away, or the car hides them down to the chin (down to the belt while they haggle), they come over first; the paper lies on the other side. Until there is money in your hand they look at you.
-- **Nobody answers a number that hasn't been said yet.** A paper that somebody holds out waits until they have got round to it.
+- **Nobody answers a number that hasn't been said yet.** A paper that somebody holds out waits until they have got round to it. So that this doesn't take long, only what belongs to the number is said between the card and the handshake (`belongs` in `src/story/mouth.ts`): whatever else is on their mind comes when hands have been shaken, and nobody else begins with anything of their own because you happened to look that way.
 - **What was said is said, what was only held is held again.** `keep` writes down which paper lies there and what was pointed at, ticked and priced on it. `stand` lays it there again.
 
 ## The files
@@ -47,7 +48,9 @@ Three places are held by a slip of paper or by nothing much. Take the place of o
 ## Trying it
 
 ```
-RENDER_FIRST=1 node tools/play.mjs tools/plays/shop/visit.mjs             a whole first day with a mouse, and the Monday after it
+RENDER_FIRST=1 node tools/play.mjs tools/plays/shop/visit.mjs             the slice with a mouse, honestly, up to the last line
+RENDER_FIRST=1 node tools/play.mjs tools/plays/shop/visit-crooked.mjs     a price that is too high, a battery that never leaves its box, and a week later
+RENDER_FIRST=1 node tools/play.mjs tools/plays/shop/visit-saved.mjs       the page closed over every paper, and in the end nobody pays
 CHAPTERS=<folder> FROM=hayri UNTIL=fikret node tools/play.mjs …           one chapter, from where the one before has ended
 npm test -- tests/visit                                                   no picture
 ```

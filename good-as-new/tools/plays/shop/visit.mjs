@@ -11,14 +11,18 @@ import { car, chapters, hands, job } from './visit-hands.mjs';
 
 export const options = { page: 'index.html', query: 'scene=shop&quality=low', size: '960x540', timeout: 600 };
 
-export default async (play) => {
+/** All of its chapters, for whoever wants to live some of them otherwise. */
+export const life = (play) => {
   const { state, step, key, shot, expect } = play;
   const { until, talksTo, lies, reads, opens, closes, picks, toTheChain, lifts, leansIn, shuts, tightens, toTheNose, follow, face, agrees, claims, comes, givesBack, pullsOff, putsOn } = hands(play);
 
   /** Whoever is the next to come. They tell what it does, and are asked twice. */
   const next = async () => {
-    const { callers } = await until('somebody comes', (now) => now.callers.some(({ stage }) => stage !== 'gone'), 5);
-    const { who: name, car: id } = callers.find(({ stage }) => stage !== 'gone');
+    // In the order in which they stand in the gate, and not in that of the calendar.
+    const stands = ({ stage }) => stage !== 'gone' && stage !== 'expected';
+    const { callers } = await until('somebody comes', (now) => now.callers.some(stands), 90);
+    const { who: name, car: id } = callers.find(stands);
+    console.log(`${name} comes`);
     await follow([[1.75, 2.8]]);
     await face(Math.PI);
     await comes(name, id);
@@ -32,7 +36,7 @@ export default async (play) => {
     return name;
   };
 
-  await chapters(play, {
+  return {
     /** The shutter goes up, and he pushes it in. */
     morning: async () => {
       await begin(play);
@@ -156,5 +160,7 @@ export default async (play) => {
       await step(1);
       await shot('24-title');
     },
-  });
+  };
 };
+
+export default (play) => chapters(play, life(play));

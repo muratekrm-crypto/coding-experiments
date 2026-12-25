@@ -20,6 +20,7 @@ import { Giving } from './giving.ts';
 import type { KeptGiving, Round } from './giving.ts';
 import { Glance } from './glance.ts';
 import { Hours } from './hours.ts';
+import { Nail } from './nail.ts';
 import { BELT, Other } from './other.ts';
 import { actionsFor, headOf, linesOf, nameOf, priceOf, questionsFor } from './papers.ts';
 import type { Papers } from './papers.ts';
@@ -56,6 +57,7 @@ export class Visiting implements Part {
   readonly #seldom: Seldom;
   readonly #boxes: Boxes;
   readonly #hours: Hours;
+  readonly #nail: Nail;
   /** What lay there when it was saved. */
   #again: Kept | null = null;
   /** What somebody holds out to you, for how long, how long they didn't get round to it, and whether you have put it away. */
@@ -75,6 +77,7 @@ export class Visiting implements Part {
     this.#boxes = new Boxes(shop, this.talk, (slot, grade) => this.brings(slot, grade));
     this.evening = new Evening(shop, papers, (is, { answer, close }, then = () => {}) => this.#table.lay({ kept: { is, job: null }, close }, answer, then));
     this.#hours = new Hours(() => shop.game);
+    this.#nail = new Nail(papers.hints, () => shop.player.input.bindings.keys('card'));
     this.pointing.meant = (slot) => this.#means(slot);
     shop.meant = (name, ray) => {
       const { lying } = this.#table;
@@ -171,6 +174,7 @@ export class Visiting implements Part {
     const part = (slot: SlotId): void => card.part(nameOf(game, visit, slot), priceOf(game, visit, slot));
     let holds = false;
     const hold = (on: boolean): void => card.hold(holds = on);
+    this.#nail.taken();
     this.#table.lay({ kept, close: card.close, points: () => !holds, part, hold, filled: () => card.filled }, card.done, (said) => {
       if (said === null) return;
       const { action, price, grade } = said;
@@ -246,6 +250,7 @@ export class Visiting implements Part {
     this.#finger.asks -= dt;
     this.#other.glance.step(dt, visit === null ? null : this.#other.face(visit.who)());
     this.#hours.step(dt);
+    this.#nail.step(dt, visit?.stage === 'talk' && visit.claim === null && this.#table.lying === null && this.#shop.player.rig.dock !== null);
     if (this.#again !== null) this.#comesBack(this.#again);
     this.#holdsOut(dt, visit);
     this.#seldom.step(dt, visit);

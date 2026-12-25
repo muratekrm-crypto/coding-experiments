@@ -6,6 +6,7 @@
 import { scene as sceneWords, words } from '../content/words/index.ts';
 import type { About, Spoken, Told } from '../content/words/index.ts';
 import { SCENES } from '../content/words/index.ts';
+import type { Facts } from '../content/story/types.ts';
 import type { SceneId } from './names.ts';
 import type { Speech, Story, Turn } from './state.ts';
 
@@ -19,6 +20,12 @@ const NOTHING = 1;
 /** Between two sentences of the same person, and between two people. */
 const SAME = 0.5;
 const OTHER = 0.9;
+
+/** What somebody says to a number, before their hand comes and while it is in yours. */
+const NUMBER = /^(shake|deal|claim|also)\./;
+
+/** With a hand in the air one says what belongs to the number. Whatever else is on their mind can wait until it is shaken. */
+export const belongs = ({ said, run }: Turn, stage: Facts['stage']): boolean => stage !== 'haggle' || run !== null || (said !== null && NUMBER.test(said.line));
 
 /** `raps`, `chalk` and everything else a row of the stock does without a voice. */
 export const howOf = (id: SceneId): Speech['how'] => SCENES[id].how;

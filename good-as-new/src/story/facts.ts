@@ -3,6 +3,7 @@ import type { Weather } from '../content/words/index.ts';
 import type { Deed, Facts } from '../content/story/types.ts';
 import type { Character, MaterialId, PersonId, Signals } from '../sim/index.ts';
 import { LOUD, verdict } from './ear.ts';
+import { belongs } from './mouth.ts';
 import type { Story } from './state.ts';
 import type { SeenState, SeenVisit } from './visible.ts';
 
@@ -134,6 +135,6 @@ export function factsOf(state: SeenState, story: Story, signals: Signals | null,
     rod: you.rod,
     get taken() { return Object.values(bodies).map((one) => one.now.at); },
     idle: now - you.idle,
-    silent: mouth.now === null && !mouth.turns.some(({ who }) => who in bodies) ? now - mouth.last : 0,
+    silent: mouth.now === null && !mouth.turns.some((turn) => turn.who in bodies && belongs(turn, visit?.stage ?? 'none')) ? now - mouth.last : 0,
   };
 }
