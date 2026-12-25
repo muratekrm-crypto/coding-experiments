@@ -1,6 +1,8 @@
 /** Flat cartons: how an empty one is folded and tucked away, those under the arm of somebody, and those in the cage. */
 import { Matrix4, Quaternion, Vector3, type PerspectiveCamera } from 'three';
+import { town } from '../../data/index';
 import type { ProductId } from '../../data/types';
+import { LAMP_FOOT } from '../../sim/nav/grid';
 import type { WorldState } from '../../sim/types';
 import type { Furniture } from '../furniture';
 import type { Solid, Solids } from '../solids/solids';
@@ -82,6 +84,21 @@ interface Left {
 const [FALLS, LIES] = [0.32, 1.6];
 /** Metres from the player to where they lie: in sight, wherever the arm had them. */
 const FALL = { ahead: 0.8, left: 0.32 };
+/** Half of one from corner to corner, however it is turned. */
+const REACH = Math.hypot(FLAT.w, FLAT.h) / 2;
+/** What stands out there, with as much room around it as they need to lie beside it. */
+const STANDS = [...town.things, ...town.lamps.map(({ x, z }) => ({ x, z, solid: LAMP_FOOT }))]
+  .flatMap(({ x, z, solid }) => (solid ? [{ x, z, w: solid[0] + REACH, d: solid[1] + REACH }] : []));
+
+/** Beside a hydrant or a lamp post, and not through it. */
+export function besideThings(x: number, z: number): { x: number; z: number } {
+  const near = STANDS.find((one) => Math.abs(x - one.x) < one.w && Math.abs(z - one.z) < one.d);
+  if (!near) return { x, z };
+  const [aside, far] = [x - near.x, z - near.z];
+  return near.w - Math.abs(aside) < near.d - Math.abs(far)
+    ? { x: near.x + (aside < 0 ? -near.w : near.w), z }
+    : { x, z: near.z + (far < 0 ? -near.d : near.d) };
+}
 
 interface Stack {
   solids: Solid[];
@@ -367,9 +384,9 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       const { fresh, since, taken } = letGoOf(by, count, now);
       const under = leaving.filter((one) => one.by === by && one.since === since).reduce((sum, { solids }) => sum + solids.length, 0);
       const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
-      const [x, z] = by === 0
-        ? [(m[12] as number) + sin * FALL.ahead + cos * FALL.left, (m[14] as number) + cos * FALL.ahead - sin * FALL.left]
-        : [at?.x ?? fresh[0]?.from.x ?? 0, at?.z ?? fresh[0]?.from.z ?? 0];
+      const { x, z } = by === 0
+        ? besideThings((m[12] as number) + sin * FALL.ahead + cos * FALL.left, (m[14] as number) + cos * FALL.ahead - sin * FALL.left)
+        : { x: at?.x ?? fresh[0]?.from.x ?? 0, z: at?.z ?? fresh[0]?.from.z ?? 0 };
       const ground = (i: number): Pose => standAt(createPose(), x, 0.006 + i * FLAT.d, z, heading + 0.25);
       if (taken) leaving.push({ by, solids: taken.solids, from: taken.from, to: ground(under), since });
       fresh.forEach((one, i) => void (one.goes = { to: ground(under + (taken?.solids.length ?? 0) + i) }));

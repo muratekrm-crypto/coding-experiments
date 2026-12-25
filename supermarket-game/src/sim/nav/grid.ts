@@ -14,7 +14,7 @@ import type { Derived, WorldState } from '../types';
 export const STEP = 0.25;
 const { lanes } = street;
 /** Half the width of a lamp post at its foot. */
-const LAMP_FOOT = [0.17, 0.17] as const;
+export const LAMP_FOOT = [0.17, 0.17] as const;
 /** The part of the town people walk in, with the ends of the lanes. */
 export const TOWN: Rect = { x: [lanes.left.x[0], lanes.right.way.x[1]], z: [street.backLane[0], lanes.far_left.way.z[1]] };
 export const COLUMNS = Math.round((TOWN.x[1] - TOWN.x[0]) / STEP) + 1;
