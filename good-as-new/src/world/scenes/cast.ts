@@ -243,11 +243,16 @@ export class Cast implements Part {
     this.#yours.does(event);
   }
 
+  /** Whoever sits at the wheel of a car. */
+  wheel(car: CarId): PersonId | null {
+    return [...this.troupe.all.keys()].find((one) => this.room.rides(one) && this.room.of(one)?.id === car) ?? null;
+  }
+
   /** A sign to whoever sits at the wheel of a car: the key. False if nobody does. Nobody has said yet with which face it is done. */
   asks(car: CarId, wish: 'start' | 'stop'): boolean {
-    const who = [...this.troupe.all.keys()].find((one) => this.room.rides(one) && this.room.of(one)?.id === car);
-    if (who !== undefined) this.#does(who, 'key', wish === 'start' ? 1 : 0);
-    return who !== undefined;
+    const who = this.wheel(car);
+    if (who !== null) this.#does(who, 'key', wish === 'start' ? 1 : 0);
+    return who !== null;
   }
 
   // ---- What a director may see of the rules

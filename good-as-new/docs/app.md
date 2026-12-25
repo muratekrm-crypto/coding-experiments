@@ -51,7 +51,7 @@ Write `src/world/scenes/shop/<yours>.ts` with a function `(shop) => Part` and ad
   window.taken = () => zeyno.sits;    // if a child of the seat says too little
   ```
 
-  Left alone, it happens after a second.
+  Left alone, it happens after a second. For the cast `people.ts` says it: whoever has come with the car and still sits in it has the key.
 - **Weather**: set `shop.weather`; the light and the sound of the room follow. Drops are a part. Each day brings its own (`forecast` in `shop/hour.ts`), also the nights that go by behind the shutter.
 - **Baked light**: `Room` makes the `Place` of the shop. That one call is what changes, and its `#shine` says what each lamp gives.
 
