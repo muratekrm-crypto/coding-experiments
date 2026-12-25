@@ -279,8 +279,9 @@ export const visit: readonly Scene[] = [
   },
   {
     id: 'all ears', about: 'he has heard it run, and now he wants to hear you', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0, on: { on: 'you.tells', is: { across: false } },
-    if: { is: 'near' },
-    steps: [{ name: 'looks at you', does: [{ who: 'owner', does: 'any.listens', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.refused' }, { after: 60 }] } }],
+    if: { all: [{ is: 'near' }, { is: 'stage', of: ['talk', 'haggle', 'work'] }] }, keeps: 4,
+    // Not `any.listens`: that is an ear for an engine, and one would say it to his profile.
+    steps: [{ name: 'looks at you', does: [{ who: 'owner', does: 'any.sees you', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.refused' }, { after: 60 }] } }],
   },
   {
     id: 'two hands', about: 'you have a hand in yours, and have forgotten it', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 'visit',
