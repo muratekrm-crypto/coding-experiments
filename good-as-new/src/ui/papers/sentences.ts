@@ -20,6 +20,8 @@ export interface Saying<Id extends string> {
   sentences: readonly Sentence<Id>[];
   /** Leaves without having said anything, if that is possible. */
   back?: boolean;
+  /** Which side the person doesn't stand on. In the middle, if nobody is in the way. */
+  side?: 'left' | 'right';
 }
 
 export interface Board<Id extends string> {
@@ -55,10 +57,10 @@ function brand(pen: Pen, width: number, height: number, unit: number): void {
   pen.restore();
 }
 
-export function say<Id extends string>(desk: Desk, { sentences, back = false }: Saying<Id>): Board<Id> {
+export function say<Id extends string>(desk: Desk, { sentences, back = false, side }: Saying<Id>): Board<Id> {
   type Any = Sentence<Id | Always>;
   const paper = new Paper(desk, {
-    name: 'sentences', turn: -0.9, sound: 'card.lay', weight: 0.6,
+    name: side === undefined ? 'sentences' : `sentences ${side}`, turn: -0.9, sound: 'card.lay', weight: 0.6,
     sheet: {
       colour: stock('cardboard'), seed: 77, body: 'board', edges: { top: 'torn', right: 'torn', left: 'torn' }, lift: 1.1,
       stains: [{ kind: 'oil', x: 0.045, y: 0.8, size: 1.3 }], print: brand,

@@ -112,6 +112,10 @@ export class LiveRoom implements Room {
     return car === null ? null : { id: car.id, at: matrixOf(car), rolls: car.rolls.going !== null, bay: car.spot === 'bay' && car.rolls.going === null };
   }
 
+  rolling(): readonly Matrix4[] {
+    return this.#shop.cars.all.filter(({ rolls }) => rolls.going !== null).map(matrixOf);
+  }
+
   for(who: PersonId): Room {
     const places = () => {
       const car = this.#means(who);
@@ -119,7 +123,7 @@ export class LiveRoom implements Room {
     };
     return {
       ways: this.ways, you: this.you, ahead: this.ahead,
-      for: (other) => this.for(other), car: (other) => this.car(other), sees: (place) => this.sees(place),
+      for: (other) => this.for(other), car: (other) => this.car(other), rolling: () => this.rolling(), sees: (place) => this.sees(place),
       tell: (other, what, much, at) => this.tell(other, what, much, at),
       where: (name) => (name.startsWith('car.') ? places()?.where(name) ?? null : this.where(name)),
       seat: (name) => (name.startsWith('car.') ? places()?.seat(name) ?? null : this.seat(name)),

@@ -11,6 +11,8 @@ const meant = (line: string): PersonId | null => WHO.find(([word]) => word.test(
 const JUST_UP = 20;
 /** Minutes on the wall for every time you do nothing. */
 const WAITS = 5;
+/** From then on nobody is expected any more, minutes of the day. */
+const SIX = 18 * 60;
 
 /** Whoever is out there and does something that one can do out there. Null: for that one has to be in here. */
 export function outside(line: string, stage: Stage): string | null {
@@ -66,6 +68,9 @@ export function typed(line: string, stage: Stage): string | null {
       if (asks !== null) return held ? `There is a hand in yours. ${asks}` : asks;
       // The chain takes both hands.
       if (held) shop.do('let go');
+      // Somebody would still have come. In the shop itself the shutter is down now, and the day goes by outside.
+      const { days: { quiet }, clock: { minute } } = game.state;
+      if (!quiet && minute < SIX) shop.bench.send({ type: 'clock.wait', minutes: SIX - minute });
     }
     stage.you({ type: 'you.pulls' });
     stage.pass(4);

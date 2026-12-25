@@ -10,6 +10,8 @@ import type { Cond, Doing, Scene, Step } from '../types.ts';
 const over: Cond = { all: [{ is: 'open' }, { any: [{ all: [{ is: 'empty' }, { is: 'stage', of: ['none', 'done'] }, { not: { is: 'waiting' } }] }, { all: [{ is: 'stays' }, { is: 'hour', of: { min: 17 } }, { not: { is: 'waiting' } }] }, { is: 'hour', of: { min: 19 } }] }] };
 /** They are still going to come past this evening, or she is still in here, and nobody shuts before that. */
 const coming: Cond = { any: [{ is: 'convoy', of: 'due' }, { all: [{ is: 'feast' }, { is: 'stage', of: ['talk', 'work'] }, { not: { is: 'stays' } }] }] };
+/** Whoever pulls at the chain while somebody is expected finds them in the gate, and the day goes on. */
+const enough: Cond = { any: [{ is: 'empty' }, { is: 'hour', of: { min: 18 } }] };
 const wet: Cond = { is: 'weather', of: 'rain' };
 /** The same farewell two evenings running is a habit, and then it is nothing any more. */
 const lately = (played: ActId): Cond => ({ played, day: 'before' });
@@ -90,7 +92,7 @@ export const evening: readonly Scene[] = [
     ],
   },
   {
-    id: 'the shutter comes down', about: 'the street goes out, from the top', rank: 'visit', cast: ['shop', 'sabri'], again: 'day', keeps: 40, on: { on: 'you.pulls' }, if: { all: [{ is: 'open' }, { is: 'number', of: 1 }, { not: { is: 'stage', of: 'haggle' } }] },
+    id: 'the shutter comes down', about: 'the street goes out, from the top', rank: 'visit', cast: ['shop', 'sabri'], again: 'day', keeps: 40, on: { on: 'you.pulls' }, if: { all: [{ is: 'open' }, enough, { is: 'number', of: 1 }, { not: { is: 'stage', of: 'haggle' } }] },
     steps: [
       { name: 'wait for him', until: { any: [{ on: 'day.closed' }, { not: { played: 'the last car has gone', within: 400 } }, { played: 'sabri.shows rod' }, { played: 'sabri.sets rod' }, { played: 'sabri.goes home' }, { after: 25 }] } },
       // Nobody stays behind in the dark. Whoever is still here goes first.
@@ -102,7 +104,7 @@ export const evening: readonly Scene[] = [
   },
   {
     id: 'the last shutter', about: 'he puts a warm key into your hand, and out there somebody begins again', rank: 'start', cast: ['sabri', 'shop', 'hayri'], again: 'never',
-    on: [{ on: 'you.pulls' }, { on: 'does', is: { does: 'sabri.at the chain' } }], if: { all: [{ is: 'open' }, { is: 'number', of: { min: 2 } }, { not: { is: 'stage', of: 'haggle' } }, { not: coming }] },
+    on: [{ on: 'you.pulls' }, { on: 'does', is: { does: 'sabri.at the chain' } }], if: { all: [{ is: 'open' }, enough, { is: 'number', of: { min: 2 } }, { not: { is: 'stage', of: 'haggle' } }, { not: coming }] },
     steps: [
       { name: 'from over there', does: [{ who: 'sabri', does: 'sabri.back from Vahit', at: 'gate', if: { not: { here: 'sabri' } } }] },
       calls,
@@ -130,7 +132,7 @@ export const evening: readonly Scene[] = [
   },
   {
     id: 'off the nail', about: 'he takes it down himself, and nobody has asked him to', rank: 'start', cast: ['sabri', 'shop'], needs: ['sabri'], again: 'never',
-    on: [{ on: 'you.pulls' }, { on: 'does', is: { does: 'sabri.at the chain' } }], if: { all: [{ is: 'open' }, hangs, { not: missed }, { any: [today('new'), today('holds'), today('more'), today('free')] }, { not: { is: 'stage', of: 'haggle' } }, { not: coming }] },
+    on: [{ on: 'you.pulls' }, { on: 'does', is: { does: 'sabri.at the chain' } }], if: { all: [{ is: 'open' }, enough, hangs, { not: missed }, { any: [today('new'), today('holds'), today('more'), today('free')] }, { not: { is: 'stage', of: 'haggle' } }, { not: coming }] },
     steps: [
       calls,
       { name: 'the key', does: [{ who: 'sabri', does: 'sabri.takes down key', at: 'you', with: 'shutter key', looks: 'you', says: 'sabri.hands.3' }] },

@@ -13,6 +13,7 @@ Code: `src/input/` (keys, pointer, gestures) and `src/world/camera/` (body, came
 | Arrows | look | ← → next dock · ↓ leave |
 | Edge of the window | turns slowly, only without pointer lock | push or rest there: next dock |
 | Wheel, 1-9 · Q · Tab · Esc | tools · put down · notebook · pause | the same |
+| C | the job card, off its nail and back | the same |
 
 **Pointer lock** is asked for at the first click. If it's refused, missing or throws, everything works by dragging, and it isn't asked for again until `input.lock.forgive()`. While leaning in the lock is kept and the game moves its own cursor, so **the game always has to draw the cursor** (`player.pointer.at`, CSS pixels). When the browser takes the lock back or the window loses the keyboard, all keys are let go, the gesture is cancelled, and a lost lock also counts as `pause`.
 

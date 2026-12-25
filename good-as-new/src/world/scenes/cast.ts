@@ -64,6 +64,8 @@ const NOISES = { none: 'quiet', wait: 'quiet', quiet: 'quiet', eased: 'quiet', l
 const CHIRPS = 1.7;
 /** Before anybody has come it stands there already, behind the shutter. */
 const APRON = [-0.2, 7.7] as const;
+/** Metres across which one speaks to somebody: a car may stand between you. */
+const SPEAKS = 4.5;
 /** Seconds that a car waits for whoever is still walking to it. */
 const WAITS = 0.8;
 /** Half as wide as a face with its hat, metres. */
@@ -194,7 +196,7 @@ export class Cast implements Part {
   /** Can be walked into, looked at and spoken to. */
   #shows(who: PersonId, person: Person): void {
     const [at, outline] = [new Vector3(Infinity, 0, 0), new Outline()];
-    const takeDown = this.#shop.things.add({ name: who, box: outline.box, on: outline.on, reach: 2.8, use: () => this.does({ type: 'you.asks', who }), ready: () => !person.puppet.moves.sits || this.troupe.all.get(who)?.plays.now.rides !== true });
+    const takeDown = this.#shop.things.add({ name: who, box: outline.box, on: outline.on, reach: SPEAKS, use: () => this.does({ type: 'you.asks', who }), ready: () => !person.puppet.moves.sits || this.troupe.all.get(who)?.plays.now.rides !== true });
     this.#here.set(who, { at, outline, takeDown });
   }
 

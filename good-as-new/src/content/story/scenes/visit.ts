@@ -264,6 +264,16 @@ export const visit: readonly Scene[] = [
     steps: [{ name: 'empty', does: [{ who: 'shop', does: 'shop.glass empty' }] }],
   },
   {
+    id: 'a word with you', about: 'one doesn\'t say that sort of thing across a roof, or a shop', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0,
+    on: { on: 'you.tells', is: { across: true } }, if: { is: 'near' },
+    steps: [{ name: 'comes over', does: [{ who: 'owner', does: 'any.waits for you', at: 'you', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.shaken' }, { after: 20 }] } }],
+  },
+  {
+    id: 'all ears', about: 'he has heard it run, and now he wants to hear you', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 0, on: { on: 'you.tells', is: { across: false } },
+    if: { is: 'near' },
+    steps: [{ name: 'looks at you', does: [{ who: 'owner', does: 'any.listens', looks: 'you' }], until: { any: [{ on: 'job.handed' }, { on: 'job.refused' }, { after: 60 }] } }],
+  },
+  {
     id: 'two hands', about: 'you have a hand in yours, and have forgotten it', rank: 'visit', cast: ['owner'], needs: ['owner'], again: 'visit',
     if: { all: [{ is: 'stage', of: 'haggle' }, { is: 'idle', of: { min: 40 } }, { is: 'silent', of: { min: 12 } }] },
     steps: [{ name: 'once more', does: [{ who: 'owner', does: 'any.shakes again', looks: 'hands' }] }],
@@ -338,8 +348,8 @@ export const visit: readonly Scene[] = [
         { who: 'owner', does: 'any.comes back', at: 'your side', looks: 'you', if: { not: { here: 'owner' } } },
         { who: 'sabri', does: 'sabri.back from Vahit', at: 'his wing', if: { all: [{ not: { here: 'sabri' } }, today('backgammon'), { not: today('the last car has gone') }] } },
       ] },
-      // Everybody listens to the same thing, and each of them hears something else.
-      { name: 'listen', quiet: true, does: [{ who: 'owner', does: 'any.listens', at: 'your side', looks: 'engine' }, { who: 'sabri', does: 'sabri.stands', at: 'his wing', looks: 'owner' }], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
+      // Everybody listens to the same thing, and each of them hears something else. Until there is money in your hand the owner looks at you, and at nothing else.
+      { name: 'listen', quiet: true, does: [{ who: 'owner', does: 'any.listens', looks: 'you' }, { who: 'sabri', does: 'sabri.stands', at: 'his wing', looks: 'owner' }], until: { any: [{ on: 'engine.died' }, { after: 3.5 }] } },
       { name: 'say it', does: [{ who: 'owner', does: 'hayri.takes book', with: 'notebook', if: { all: [{ role: 'owner', of: 'hayri' }, { played: 'hayri.lays book' }, { not: { played: 'hayri.takes book' } }] } }], until: { any: [{ on: 'job.left' }, { still: 1.5 }] } },
       { name: 'two raps', does: [
         { who: 'sabri', does: 'sabri.goodbye', at: 'his wing', looks: 'car' },

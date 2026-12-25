@@ -31,6 +31,8 @@ export interface Room {
   seat(name: string): Seat | null;
   /** Theirs if it is here, or else the one in the bay. */
   car(who: PersonId): Wheels | null;
+  /** Where every car is that is on its way just now, whoever it belongs to. */
+  rolling(): readonly Matrix4[];
   /** Whether you could see somebody who stands there. */
   sees(place: Vector3): boolean;
   /** Somebody has done something to the world: opened a door, knocked on tin. */

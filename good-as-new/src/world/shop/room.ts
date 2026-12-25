@@ -52,7 +52,7 @@ const SUNLIT = 1;
 /** Share of the daylight in here that comes in by the roof and the back windows. */
 const ABOVE = 0.3;
 /** What is moved by hand or by a clock, and so isn't merged with the rest. */
-const APART = ['trolley', 'telephone-handset', 'clock-hour', 'clock-minute', 'calendar-leaf', 'lamp:desk-glass', 'lamp:telephone', 'scribbler-paper', 'scribbler-needle', 'scribbler-drum'];
+const APART = ['take:job_card', 'trolley', 'telephone-handset', 'clock-hour', 'clock-minute', 'calendar-leaf', 'lamp:desk-glass', 'lamp:telephone', 'scribbler-paper', 'scribbler-needle', 'scribbler-drum'];
 const ELSEWHERE: Readonly<Record<string, RegionName>> = { bicycle: 'dark', 'take:ball': 'dark', 'door:dark': 'dark', 'dark_wall-panes': 'dark', suitcase: 'loft', wedding_photo: 'loft', 'lamp:bulb_loft': 'loft' };
 
 const regionOf = ({ name }: PackPart): RegionName => (/^(dark|tarp)[_-]/.test(name) ? 'dark' : /^loft-(?!joists|railing)/.test(name) ? 'loft' : 'shop');

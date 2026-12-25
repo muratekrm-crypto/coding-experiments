@@ -22,6 +22,8 @@ export type Stand = Exclude<Spot, 'way'>;
 export const LISTENS = 4;
 /** Somebody has to be so far from the line of a car. */
 const APART = 1.25;
+/** And no farther than anybody can stand from its doors, where it goes dead straight: whoever has slapped its roof isn't in its way. */
+const BESIDE = 1.06;
 /** The shutter has to be up so far, in metres, before anybody drives in. */
 const HIGH = 2;
 /** Metres in front of the door where they wait for that. */
@@ -329,7 +331,7 @@ export class Traffic {
       const pose = way.at(at + ahead);
       const [dx, dz] = [x - pose.x, z - pose.z];
       const [across, along] = [dx * Math.cos(pose.turn) - dz * Math.sin(pose.turn), (dx * Math.sin(pose.turn) + dz * Math.cos(pose.turn)) * -way.gear];
-      if (Math.abs(across) >= APART || along <= 0 || along >= 2.4) continue;
+      if (Math.abs(across) >= (Math.abs(Math.sin(pose.turn)) < 0.02 ? BESIDE : APART) || along <= 0 || along >= 2.4) continue;
       this.#waits(car);
       return Math.min(most, at + Math.max(0, ahead - 0.8));
     }

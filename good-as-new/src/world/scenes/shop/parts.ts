@@ -13,6 +13,7 @@ import { gives } from './gives.ts';
 import { openings } from './openings.ts';
 import { radio } from './radio.ts';
 import { seen } from './seen.ts';
+import { visit } from './visit/index.ts';
 import { weather } from './weather.ts';
 
 export interface Part {
@@ -35,4 +36,4 @@ export interface Part {
 }
 
 /** In this order, and by these names in a save. One that has to load something first comes when it is there. */
-export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, openings, farewell, seen, weather, gives, cast };
+export const PARTS: Readonly<Record<string, (shop: Shop) => Part | Promise<Part>>> = { clock, radio, openings, farewell, seen, weather, gives, cast, visit };
