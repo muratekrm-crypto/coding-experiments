@@ -36,7 +36,7 @@ import { Things, boxOf } from '../shop/things.ts';
 import { Cars, NOBODY } from './shop/cars.ts';
 import type { KeptCars } from './shop/cars.ts';
 import { inBay } from './shop/traffic.ts';
-import { Day } from './shop/day.ts';
+import { coming, Day } from './shop/day.ts';
 import type { KeptDay } from './shop/day.ts';
 import { HourShown } from './shop/hour.ts';
 import { PARTS } from './shop/parts.ts';
@@ -283,6 +283,7 @@ export class Shop implements Scene {
     this.#become(createGame(content, seed()));
     this.#title = true;
     if (visit !== null) this.#visit(visit.up);
+    this.cars.expect(coming(this.game));
   }
 
   #become(game: Game): void {
@@ -319,6 +320,7 @@ export class Shop implements Scene {
   open(state: string): void {
     this.#become(loadGame(this.#play.content, state));
     this.#title = false;
+    this.cars.expect(coming(this.game));
   }
 
   glance(): { day: number; minute: number; money: number | null } {

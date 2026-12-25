@@ -20,6 +20,7 @@ function set(game: Game) {
     get all() { return [...here].map(([id, spot]) => ({ id, spot })); },
     get: (id: string) => (here.has(id) ? { id, spot: here.get(id)! } : null),
     expect: () => {},
+    ready: () => true,
     arrive: (id: string, by: string) => {
       told.push(`${id} comes by ${by}`);
       const spot = [...here.values()].includes('bay') ? 'apron' : 'bay';

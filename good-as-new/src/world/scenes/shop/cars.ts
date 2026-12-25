@@ -7,6 +7,7 @@
  *     cars.arrive('cream', 'wheels');          // by the arch, to the bay, or as near as there is room
  *     cars.leave('cream');                     // backwards, and by the arch
  *     cars.put('taxi', 'kerb');                // stands there, as if it had always
+ *     cars.expect(['taxi', 'cream']);          // makes them ready, while nobody minds if it takes a second
  *     cars.onStands = (id, spot) => …; cars.onGone = (id) => …;
  */
 import { Object3D, Quaternion, Vector3 } from 'three';
@@ -14,18 +15,20 @@ import { Machine } from '../../../audio/machine.ts';
 import type { AudioGraph } from '../../../audio/graph.ts';
 import { runFor, signals } from '../../../sim/index.ts';
 import type { CarId, CarRun, Comes, GameEvent, Signals } from '../../../sim/index.ts';
-import { CarView, loadCar } from '../../car/view.ts';
-import type { CarModels } from '../../car/view.ts';
-import type { Models, Mould } from '../../render/model.ts';
+import { loadCar } from '../../car/view.ts';
+import type { Load } from '../../car/springs.ts';
+import type { CarView } from '../../car/view.ts';
+import type { Models } from '../../render/model.ts';
 import type { Regions } from '../../render/regions.ts';
 import type { Stage } from '../../render/stage.ts';
 import { carAt } from '../../shop/ground.ts';
 import type { Ground } from '../../shop/ground.ts';
-import { Plates } from './plates.ts';
 import { Tow } from './tow.ts';
 import { Traffic } from './traffic.ts';
 import type { Kept, Rolling, Spot, Stand, TrafficKit } from './traffic.ts';
 import { Truck } from './truck.ts';
+import { Views } from './views.ts';
+import type { Wears } from './views.ts';
 import { AXLE } from './way.ts';
 import type { Pose } from './way.ts';
 
@@ -35,6 +38,10 @@ export type Seat = 'driver' | 'passenger' | 'rear_left' | 'rear_right';
 const SEATS: Readonly<Record<Seat, readonly [number, number, number]>> = {
   driver: [-0.34, 0.5, 0.2], passenger: [0.34, 0.5, 0.2], rear_left: [-0.34, 0.46, 0.84], rear_right: [0.34, 0.46, 0.84],
 };
+
+/** Metres before the bend, and seconds from one tick of the relay to the next but one. */
+const INDICATES = 5;
+const BLINK = 0.74;
 
 /** How high the ground is where a wheel stands: the apron falls to the drain, and the road rises in its middle. */
 export function groundAt(z: number): number {
@@ -56,7 +63,9 @@ export class Car {
   readonly seats: Readonly<Record<Seat, Object3D>>;
   readonly #sprung: Object3D;
   readonly #wheels: readonly { readonly node: Object3D; readonly rest: Quaternion }[];
+  readonly #loads = new Set<string>();
   #turned = { rolled: 0, steer: 0 };
+  #blinks = 0;
 
   constructor(rolls: Rolling, view: CarView, voice: Machine, now: Signals) {
     this.rolls = rolls;
@@ -104,11 +113,30 @@ export class Car {
     root.rotation.set((front - rear) / (2 * AXLE), turn, 0, 'YXZ');
   }
 
+  /** Somebody gets in, or leans on it; null lets go. Whoever drives home in it needn't. */
+  load(who: string, load: Load | null): void {
+    this.#loads.add(who);
+    this.view.load(who, load);
+  }
+
+  /** A foot on the brake, and which way it will turn, as whoever drives remembers to say. */
+  lamps(braking: boolean, dt: number): void {
+    const { going, pushed } = this.rolls;
+    const way = going?.ways[going.leg];
+    this.view.light('brake', braking ? 1 : 0);
+    const bend = way === undefined || pushed || way.gear < 0 ? 0 : way.at(going!.at + INDICATES).bend;
+    const side = Math.abs(bend) < 0.02 ? 0 : Math.sign(bend);
+    this.#blinks = side === 0 ? 0 : (this.#blinks + dt) % BLINK;
+    const on = side !== 0 && this.#blinks < BLINK / 2 ? 1 : 0;
+    this.view.light('turn_l', side > 0 ? on : 0);
+    this.view.light('turn_r', side < 0 ? on : 0);
+  }
+
   /** Out of the way, so that somebody else can have its body. */
   goes(): void {
     this.voice.stop();
     this.goesOut?.();
-    this.view.root.visible = false;
+    for (const who of this.#loads) this.view.load(who, null);
     for (const { node, rest } of this.#wheels) node.quaternion.copy(rest);
   }
 
@@ -155,13 +183,9 @@ export class Cars {
   readonly #kit: CarsKit;
   readonly #traffic: Traffic;
   readonly #here = new Map<CarId, Car>();
-  /** Made ahead of time, by what they wear. */
-  readonly #spare = new Map<string, CarView[]>();
-  readonly #plates = new WeakMap<CarView, Plates>();
   /** On their way home: for a moment they go on living, until whoever drives has switched off. */
   readonly #home = new Map<CarId, number>();
-  #packs: CarModels | null = null;
-  #press: Mould | null = null;
+  #views: Views | null = null;
   #truck: Truck | null = null;
 
   constructor(kit: CarsKit) {
@@ -176,7 +200,9 @@ export class Cars {
   }
 
   async load(): Promise<void> {
-    [this.#packs, this.#press] = await Promise.all([loadCar(this.#kit.models, 'keklik'), this.#kit.models.load('plates')]);
+    const { stage, models, game } = this.#kit;
+    const [packs, press] = await Promise.all([loadCar(models, 'keklik'), models.load('plates')]);
+    this.#views = new Views(stage, game().content.cars.keklik!, packs, press);
   }
 
   /** The tow truck. Until it is there, what it would bring is pushed. */
@@ -203,12 +229,14 @@ export class Cars {
 
   // ---- Coming and going
 
-  /** Makes what one will see of a car, long before it comes: it takes longer than a blink. */
-  expect(id: CarId): void {
-    if (this.#here.has(id)) return;
-    const wears = this.#wears(id);
-    const spare = this.#spare.get(wears.join()) ?? [];
-    if (spare.length === 0) this.#spare.set(wears.join(), [this.#make(wears)]);
+  /** Makes what one will see of whoever comes that day, in their order. For when nobody minds if it takes a second. */
+  expect(ids: readonly CarId[]): void {
+    this.#views!.expect(ids.map((id) => this.#wears(id)));
+  }
+
+  /** Whether there is something to see of it already. If not, one asks again in the next frame. */
+  ready(id: CarId): boolean {
+    return this.#views!.ready(this.#wears(id));
   }
 
   /** Somebody else has just come in by the arch, and there is no room under it yet. */
@@ -243,25 +271,17 @@ export class Cars {
     this.#kit.game().dispatch({ type: 'car.wish', car: id, by: 'owner', wish: 'stop' });
   }
 
-  /** Nothing is left of it. What it looked like is kept for the next one. */
+  /** Nothing is left of it. What it looked like is there for the next one. */
   #clear(id: CarId): void {
     const car = this.#here.get(id)!;
     this.#here.delete(id);
     car.goes();
-    const wears = this.#wears(id).join();
-    this.#spare.set(wears, [...(this.#spare.get(wears) ?? []), car.view]);
+    this.#views!.back(car.view);
     this.#kit.ground.gate(`car ${id}`, null);
   }
 
-  #wears(id: CarId): readonly string[] {
+  #wears(id: CarId): Wears {
     return this.#kit.game().content.town?.cars[id]?.wears ?? [];
-  }
-
-  #make(wears: readonly string[]): CarView {
-    const view = new CarView(this.#kit.stage, this.#kit.game().content.cars.keklik!, this.#packs!, { wears });
-    view.root.visible = false;
-    this.#plates.set(view, new Plates(this.#kit.stage, this.#press!, view));
-    return view;
   }
 
   #wakes(id: CarId): void {
@@ -277,13 +297,11 @@ export class Cars {
       this.#moves(known);
       return known;
     }
-    const wears = this.#wears(id);
-    const view = this.#spare.get(wears.join())?.pop() ?? this.#make(wears);
+    const view = this.#views!.take(this.#wears(id));
     const run = this.run(id);
     const car = new Car(rolls, view, new Machine(this.#kit.sound, run, { character: 'saloon' }), signals(run));
-    view.root.visible = true;
     view.sync(run.car);
-    this.#plates.get(view)!.words = run.car.plate;
+    this.#views!.plate(view, run.car.plate);
     this.#here.set(id, car);
     this.#moves(car);
     return car;
@@ -327,11 +345,13 @@ export class Cars {
       const far = camera.position.distanceTo(car.view.root.position);
       car.view.detail = far > (car.view.detail === 'far' ? 11 : 12.5) ? 'far' : 'near';
       car.place();
+      car.lamps(run.car.live.controls.brake > 0.02, dt);
       car.view.update(run.car, car.signals, dt);
       car.sways(run.spec.road.wheel);
       car.voice.hear(car.signals, ear, { hood: car.view.isOpen('bonnet') > 0.5 ? 0 : 1 });
     }
     this.#truck?.show(dt, ear, this.#traffic.tow);
+    this.#views!.show();
   }
 
   // ---- Saves

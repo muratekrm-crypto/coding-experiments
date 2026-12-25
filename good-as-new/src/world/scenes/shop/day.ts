@@ -7,6 +7,7 @@
  * and has it back when somebody gives it to them (`give`). Whoever builds the people takes `greets`
  * away and does both by word of mouth.
  */
+import { loadGame } from '../../../sim/index.ts';
 import type { CarId, Comes, Game, GameEvent } from '../../../sim/index.ts';
 import type { Cars } from './cars.ts';
 import type { Stand } from './traffic.ts';
@@ -38,6 +39,14 @@ export interface KeptDay {
   readonly leaving: readonly Soon[];
 }
 
+/** Whose cars come today, or tomorrow if today is over, in their order. One begins the day on a copy and has a look. */
+export function coming(game: Game): CarId[] {
+  const copy = loadGame(game.content, game.save());
+  if (copy.state.days.stage === 'gap') copy.dispatch({ type: 'day.pass' });
+  if (copy.state.days.stage === 'shut') copy.dispatch({ type: 'day.begin' });
+  return copy.state.days.callers.filter(({ stage, how }) => stage === 'expected' && how !== 'foot').sort((a, b) => a.at - b.at).map(({ car }) => car);
+}
+
 export class Day {
   /** Whoever stands in the bay is spoken to at once. */
   greets = true;
@@ -63,12 +72,10 @@ export class Day {
   }
 
   hear(event: GameEvent): void {
-    const { cars } = this.#kit;
     switch (event.type) {
       case 'day.arrives':
         if (event.how === 'foot') return this.#greet(event.car);
         if (event.how === 'here') return;
-        cars.expect(event.car);
         this.#coming.push({ car: event.car, how: event.how, left: COMES });
         return;
       case 'day.gone': return this.#goes(event.car);
@@ -121,7 +128,7 @@ export class Day {
     this.#leaving = this.#leaving.filter(({ left }) => left > 0);
     for (const one of this.#coming) one.left -= dt;
     const [next] = this.#coming;
-    if (next !== undefined && next.left <= 0 && cars.open) {
+    if (next !== undefined && next.left <= 0 && cars.open && cars.ready(next.car)) {
       this.#coming.shift();
       cars.arrive(next.car, next.how);
     }
@@ -139,5 +146,6 @@ export class Day {
     this.#leaving = [];
     // What doesn't stay the night has gone while it was dark.
     for (const { id } of cars.all) if (days.cars[id]?.here !== true) cars.take(id);
+    cars.expect(coming(game));
   }
 }

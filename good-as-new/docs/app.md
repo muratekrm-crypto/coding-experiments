@@ -7,7 +7,7 @@ The frame (`src/app/app.ts`) owns the window, the papers, the saves, the sound a
 | | |
 |---|---|
 | `shop.game` | The one game. Changed by `dispatch` alone. After a save has been opened it is another object, so nobody keeps it. |
-| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `arrive`, `leave`, `put`, `expect` (makes one long before it is seen). Whose turn it is in the yard decides `traffic.ts`. |
+| `shop.cars` | Every car that is here: `bay`, `get(id)`, each with `view`, `signals`, `spot`, `pose`, `seats`. `arrive`, `leave`, `put`; `load(who, …)` for somebody who gets in. What a car looks like is made in one place only, ahead of time (`views.ts`). Whose turn it is in the yard decides `traffic.ts`. |
 | `shop.day` | Whoever comes and goes. With `greets = false` nobody is greeted any more just by standing in the bay; `give(car)` hands one back, as two slaps on its roof do (`farewell.ts`). |
 | `shop.room`, `shop.ground` | The building, its lamps and its doors; where one can walk. `ground.gate(name, …)` puts something in the way, or takes it out. |
 | `shop.things` | What a click does something with: `things.add({ name, box, use })`. |
