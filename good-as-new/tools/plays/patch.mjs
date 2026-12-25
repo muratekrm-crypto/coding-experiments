@@ -7,7 +7,14 @@
  *   node tools/play.mjs tools/plays/patch.mjs --query only=save               saved in the middle of it, and gone on with
  *   node tools/play.mjs tools/plays/patch.mjs --query only=ages               the same patch at 10, 70 and 100 % of its life
  *   node tools/play.mjs tools/plays/patch.mjs --query only=ends               how six of them give up, from picture to picture
+ *
+ * And in the shop itself: somebody stands before a car with a split hose, looks round, walks to whatever comes to
+ * their mind, takes it along and puts it on. Closed and opened again at the end, it is still there.
+ *   node tools/play.mjs tools/plays/patch.mjs --page index.html --query 'scene=shop&visit=hose_split&who=hayri&up&do=tube,wire'
+ *   (or do=gum, or do=card)
  */
+import { begin, legs } from './shop/walker.mjs';
+
 export const options = { page: 'bench/patch.html', size: '1280x720', scale: '0.6' };
 
 const TAU = Math.PI * 2;
@@ -48,7 +55,7 @@ const ACTS = [
 const ENDS = [['tape', 'heat'], ['tube', 'pressure'], ['gum', 'heat'], ['wire', 'shaking'], ['soap', 'water'], ['card', 'pressure']];
 
 export default async (play) => {
-  const { gan, moveTo, press, release, step, state, shot, strip, expect, log, options: { query = '' } } = play;
+  const { gan, moveTo, press, release, step, state, shot, strip, expect, log, options: { page = '', query = '' } } = play;
   const asked = new URLSearchParams(query);
   const only = asked.get('only')?.split(',') ?? null;
   const wanted = (name) => (only === null ? !['save', 'ages', 'ends'].includes(name) : only.some((word) => name.includes(word)));
@@ -67,7 +74,9 @@ export default async (play) => {
     await step(0.05);
     await release('left');
     await step(0.6);
-    expect((await state()).tool === `patch:${stuff}`, `${stuff} is in the hand, not ${(await state()).tool}`);
+    const now = await state();
+    const tool = now.tool ?? now.hands?.tool;
+    expect(tool === `patch:${stuff}`, `${stuff} is in the hand, not ${tool}`);
   };
   /** Hands on one place. */
   const at = (place, pictures = null) => {
@@ -126,6 +135,11 @@ export default async (play) => {
     await gan('cam', { p: [x + far * 0.2, y + far * 0.72, z - far * 0.72], t: [x, y - 0.005, z], fov: 38 });
     await shot(name);
   };
+
+  if (page.startsWith('index')) {
+    await inTheShop(play, asked, { goes, takes, at });
+    return;
+  }
 
   for (const act of ACTS) {
     if (!wanted(act.name)) continue;
@@ -201,3 +215,97 @@ export default async (play) => {
     await strip(`ends-${stuff}`, 5, { heat: 1.1, pressure: 0.09, water: 0.8, shaking: 0.12 }[by]);
   }
 };
+
+/** Where one stands to reach it, and how one walks there from the nose of the car. */
+const FETCHES = {
+  tube: [[1.7, -3.1], [1.7, -1.25], [1.7, 1.5]],
+  gum: [[1.7, -3.1], [1.7, -1.25], [1.75, 0.6]],
+  wire: [[1.6, -2.7]],
+  tape: [[1.6, -2.3]],
+  card: [[-1.5, -3.5]],
+};
+/** Where it lies, and how far down one looks. */
+const LOOKS = { tube: [[2.44, 1.94], -0.7], gum: [[2.6, 0.76], -0.9], wire: [[2.36, -2.5], -0.7], tape: [[2.4, -1.98], -0.7], card: [[-2.3, -4.2], -0.9] };
+const HOSE = 'hurt:hose_top';
+/** As somebody does it who has done it before. */
+const DOES = {
+  tube: (h) => h.rounds(4, { along: 70, wide: 95, seconds: 5 }),
+  tape: (h) => h.rounds(5, { along: 80, wide: 85, seconds: 5.5 }),
+  wire: async (h) => {
+    await h.rounds(2.2, { wide: 70, seconds: 2.4 });
+    await h.lets(0.35);
+    await h.rounds(2.9, { wide: 45, seconds: 2.5 });
+  },
+  gum: (h) => h.rubs(3.2, { wide: 26, high: 9 }),
+  card: (h) => h.rubs(4, { wide: 28, high: 22 }),
+};
+
+async function inTheShop(play, asked, { goes, takes, at }) {
+  const { page, state, step, click, shot, expect, log, reload, press, release } = play;
+  const { face, follow } = legs(play);
+  const stuffs = (asked.get('do') ?? 'tube,wire').split(',');
+  const until = async (what, is, most = 6) => {
+    for (let t = 0; t < most && !is(await state()); t += 0.1) await step(0.1);
+    expect(is(await state()), `${what}: ${JSON.stringify(await state())}`);
+  };
+  const leansIn = async (name) => {
+    await click('engine');
+    await until('one leans in', ({ dock, hands }) => dock === 'bay_front' && hands.here);
+    await step(1);
+    await shot(name);
+  };
+  /** What the game has written down about the hose. */
+  const written = () => page.evaluate(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    const all = Object.keys(localStorage).map((key) => localStorage.getItem(key)).join('').replaceAll('\\', '');
+    return /"material":"(\w+)","place":"tube","tie":(?:null|"(\w+)"),"care":([\d.]+)/.exec(all)?.slice(1) ?? null;
+  });
+
+  await begin(play);
+  await leansIn('1-hose');
+  await play.key('KeyS');
+  await until('one stands there again', ({ dock }) => dock === null);
+
+  // Somebody stands at the car and looks round.
+  for (const [i, turn] of [-1.2, -1.9, -2.6, 0.6, 1.5].entries()) {
+    await face(turn, -0.12);
+    await shot(`2-looks-round-${i + 1}`);
+  }
+  for (const stuff of stuffs) {
+    await follow(FETCHES[stuff]);
+    const { at: { x, z } } = await state();
+    const [there, down] = LOOKS[stuff];
+    await face(Math.atan2(x - there[0], z - there[1]), down);
+    await goes(`take_${stuff}`);
+    await until(`${stuff} can be reached`, ({ under }) => under === `take_${stuff}`, 0.5);
+    await shot(`3-${stuff}-lies-there`);
+    await press('left');
+    await release('left');
+    for (let i = 1; i <= 3; i++) {
+      await step(0.22);
+      await shot(`3-${stuff}-taken-${i}`);
+    }
+    await step(0.8);
+    await follow([...FETCHES[stuff]].reverse());
+    await follow([[0.1, -3.1]]);
+    await face(Math.PI, -0.35);
+  }
+  await leansIn('4-on-the-cloth');
+  for (const stuff of stuffs) {
+    await takes(stuff);
+    await shot(`5-${stuff}-in-hand`);
+    await step(stuff === 'gum' ? 3 : 0);
+    const hands = at(HOSE, `6-${stuff}`);
+    await DOES[stuff](hands);
+    await hands.lets(4);
+    await shot(`7-${stuff}-done`);
+  }
+  const now = await written();
+  log('written down', JSON.stringify(now));
+  expect(now !== null && now[0] === stuffs[0], `it is on the hose, and ${stuffs[0]}: ${JSON.stringify(now)}`);
+  await page.waitForTimeout(300);
+  await reload();
+  await begin(play, 'Continue');
+  await step(1);
+  await shot('8-still-there');
+}
