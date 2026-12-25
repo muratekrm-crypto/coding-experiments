@@ -115,6 +115,7 @@ RING = 34                                                         # points
 
 class Head:
     own: dict = {}                                                # what a mouth of his does differently: SHAPES, by name
+    tapers = 0.0                                                  # 0 to 1: a jaw that is wide but turns away early, see below
 
     def __init__(self, face: Face, nape=(0, -13.5, 5.8), tris=2700, mouth_tris=340, detail=0.0018):
         """`nape` is where the neck ends, in the head's own cm."""
@@ -123,7 +124,7 @@ class Head:
         self.numbers = (face, self.nape, tris, mouth_tris, detail)
         self.eyes = {s: np.array(face.eyes[i], float) for i, s in enumerate(SIDES)}
         # Narrow faces have less room for it: beside a chin the skin turns away, and no two pieces meet well there.
-        narrow = np.clip((5.8 - face.jaw) / 1.3, 0, 1) * np.clip((-8.6 - PLUG[:, 1]) / 2.4, 0, 1)
+        narrow = np.clip((5.8 - face.jaw) / 1.3 + self.tapers, 0, 1.6) * np.clip((-8.6 - PLUG[:, 1]) / 2.4, 0, 1)
         wide = np.clip((face.jaw + 0.6) / 6.0, 0.82, 1.12) * (1 - 0.20 * narrow)
         # Under a long nose the mouth makes room.
         self.line = min(self.low(LINE) + face.lip_high, self.under_nose - 1.7)
@@ -238,8 +239,13 @@ class Head:
             h.add(bead(put([(-1.9, -0.9, -1.25), (-0.8, -1.90, -1.40), (0.6, -2.10, -1.30), (1.8, -1.6, -0.85), (2.5, -0.7, -0.1)]),
                        np.array([0.35, 0.5, 0.62, 0.58, 0.4]) * (0.6 + 0.6 * bag)), r=0.006)
             h.add(egg(c + np.array([w * 2.2 * e, 0.1, 1.0]), (0.95, 2.1, 1.7), (0, -w * 20, 0)), r=0.010)
+            # The lower lid is the end of the cheek, laid round the ball: it comes up to the wet edge (`lids`), and what
+            # one sees below that is a fold and not the rest of a ball.
+            h.add(bead(put([(-1.85, -0.35, -0.95), (-1.0, -1.18, -1.52), (0.35, -1.42, -1.55), (1.55, -1.08, -1.12), (2.25, -0.35, -0.35)]),
+                       np.array([0.26, 0.40, 0.44, 0.40, 0.28]) * (0.94 + 0.10 * bag)), r=0.004)
             # Skin and lids nearly touch: a black gap round an eye is a hole in a mask.
-            h.cut(egg(c, f.eye + 0.25), egg(c + np.array([0, 0.02 + 0.25 * up, -1.7]), (1.80 * e, (1.22 + 0.20 * up) * e, 1.6), (0, 0, -w * (f.slant + 2))), r=0.0022)
+            low, high = np.sin(np.radians(f.below[i] - 5.0)) * (f.eye + 0.25), 0.02 + 0.25 * up + (1.22 + 0.20 * up) * e
+            h.cut(egg(c, f.eye + 0.25), egg(c + np.array([0, (low + high) / 2, -1.7]), (1.80 * e, (high - low) / 2, 1.6), (0, 0, -w * (f.slant + 2))), r=0.0016)
 
     def ear(self, side: str) -> Solid:
         """The right one, or its other half."""
@@ -338,17 +344,19 @@ class Head:
         bite = f.bite * belly * 0.5
         upper = np.stack([x, bow, middle[:, 2] + out + bite + (0.10 if gap else 0.27) + 0.45 * (1 - full)], 1)
         lower = np.stack([x * 0.94, down - thick * 0.80, middle[:, 2] + out - bite + 0.22 + 0.45 * (1 - full)], 1)
+        paint = f.lip is not None
+        fuller = 1.12 + ((0.08 if gap else 0.30) * np.clip(1 - (t / 0.75) ** 2, 0, 1) if paint else 0)      # what is painted has a belly, and there the light is
         # Shut lips are a slope and no shelf: what lies above a shelf is in the dark, and looks like a moustache.
         h.add(bead(upper, thick), r=0.0035 if gap else 0.008)
-        h.add(bead(lower, thick * 1.12), r=0.0035)
+        h.add(bead(lower, thick * fuller), r=0.0035)
         # Where they are red is drawn on the face with one line round both, whatever the clay does below it.
         fine = np.linspace(-1, 1, 41)
         soft = lambda row: _softly(row, len(fine))
-        ends = 1 - np.abs(fine) ** 3.5
+        ends = np.clip(1 - np.abs(fine / 0.91) ** 3.2, 0, 1) ** 0.5 if paint else 1 - np.abs(fine) ** 3.5      # no brush gets into a corner
         line_, high, low = soft(y0 + lift), soft(bow + thick * 0.80), soft(down - thick * 1.60)
         h.mouth = dict(x=soft(x), line=line_, up=line_ + (high - line_) * ends, down=line_ + (low - line_) * ends, front=soft(middle[:, 2]), hole=hole if gap else None)
         if not gap:
-            stroke(h, np.stack([x, y0 + lift, middle[:, 2] - 0.2], 1), 0.34 + (0.10 if kind == 'pressed' else 0), 0.62, (0.08, 0.08))
+            stroke(h, np.stack([x * (1.06 if paint else 1), y0 + lift, middle[:, 2] - 0.2], 1), 0.34 + (0.10 if kind == 'pressed' else 0), 0.62, (0.08, 0.08))
         else:
             back = middle[4, 2] + 1.3
             h.teeth = [(row, x, up if row == 1 else down, back - 0.25, share, wide - 0.35, -m['aside'] * 0.6) for row, share in ((1, m['top']), (-1, m['low'])) if share > 0]
@@ -358,7 +366,7 @@ class Head:
             k = 8 if w > 0 else 0
             at = np.array([x[k] + w * 0.25, y0 + lift[k], middle[k, 2]])
             rise = m['corner'][i]
-            stroke(h, [at + [w * 0.1, 0.45 + 0.3 * max(rise, 0), 0], at + [w * 0.32, 0, 0.1], at + [w * 0.12, -0.6, 0.1]], 0.30 + 0.14 * abs(rise) + (0.35 if m['tuck'] == i else 0), 0.7, (0.3, 0.3))
+            stroke(h, [at + [w * 0.1, 0.45 + 0.3 * max(rise, 0), 0], at + [w * 0.32, 0, 0.1], at + [w * 0.12, -0.6, 0.1]], 0.30 + 0.14 * abs(rise) + (0.35 if m['tuck'] == i else 0) + 0.14 * paint, 0.7, (0.3, 0.3))
         stroke(h, [(-1.9, y0 - 1.75 - m['down'] * 0.6, middle[4, 2]), (0.1, y0 - 1.9 - m['down'] * 0.6, middle[4, 2]), (2.0, y0 - 1.7 - m['down'] * 0.6, middle[4, 2])],
                0.30, 1.4, soft=True)
         if not gap:
@@ -446,7 +454,7 @@ class Head:
             out.material('clay', 'skin', where=lambda *_: skin)
             out.material('clay', 'soot', where=lambda *_: skin & (deep(c) > 0))
         if self.face.lip is not None:
-            out.material('clay', self.face.lip, where=lambda *_: (lips(c) > 0.04) & (out.surface == style.surface('clay', 'skin')))
+            out.material('clay', self.face.lip, 0.55, where=lambda *_: (lips(c) > 0.04) & (out.surface == style.surface('clay', 'skin')))
         p = shape.v / CM
         out.point['wet'] = np.where(lips(p) > 0, LIP, out.point['wet'])
         # Dirt and shadow would gather in the hollow above the lips, and give a girl a moustache.
@@ -568,7 +576,21 @@ class Head:
             out[f'brow_{s}'], out[f'cheek_{s}'] = brow * free, cheek * (1 - brow) * free
             taken = taken + out[f'brow_{s}'] + out[f'cheek_{s}']
         out['head'] = np.clip(1 - neck - jaw - taken, 0, 1)
+        for i, (s, w) in enumerate(SIDES.items()):
+            mine = self._goes_with_lid(p, i, s, w)
+            if mine.any():
+                out = {name: share * (1 - mine) for name, share in out.items()}
+                out[f'under_{s}'] = mine
         return hold(shape, **out)
+
+    def _goes_with_lid(self, p, i: int, s: str, w: int) -> np.ndarray:
+        """How much of the skin below an eye is lifted with the lower lid: all of it at the edge, nothing on the cheek."""
+        f, k = self.face, np.radians(self.face.slant) * w
+        q = p - self.eyes[s]
+        side, up = q[:, 0] * np.cos(k) - q[:, 1] * np.sin(k), q[:, 0] * np.sin(k) + q[:, 1] * np.cos(k)
+        below = f.below[i] - 4 - np.degrees(np.arctan2(up, np.hypot(q[:, 2], 0.35 * side)))      # degrees round the ball, from its edge
+        far = np.linalg.norm(q, axis=1) - f.eye
+        return ease((below + 9) / 6) * (1 - ease((below - 4) / 30)) * ease((1.9 - far) / 1.1) * ease((1.25 - np.abs(side) / f.eye) / 0.5) * (q[:, 2] < 0)
 
     # --- eyes ----------------------------------------------------------------------------------------------------------
 
@@ -598,8 +620,8 @@ class Head:
         f, w, i = self.face, SIDES[side], list(SIDES).index(side)
         at = self.eyes[side] * CM
         line = 6.0 if f.lash else 4.6
-        upper, crease = lid(f.eye, f.open[i], f.open[i] + 95, -f.slant * w, thick=0.20, line=line, fold=0.10 + 0.02 * f.hoods[i])
-        lower, _ = lid(f.eye, f.below[i], f.below[i] - 60, 0, thick=0.14)
+        upper, crease = lid(f.eye, f.open[i], f.open[i] + 95, -f.slant * w, thick=0.25, line=line, fold=0.08 + 0.02 * f.hoods[i])
+        lower, _ = lid(f.eye, f.below[i], f.below[i] - 60, 0, thick=0.19)
         upper.point['wet'] = np.where(crease, 0.62, float(flushed(np.array([0.4]))[0]))
         lower.point['wet'] = np.full(len(lower.v), float(flushed(np.array([0.5]))[0]))
         # Shut, an eye is a line and nothing else: a dark thread along the edge, and it is there on everybody.
