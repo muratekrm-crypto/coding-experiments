@@ -1,0 +1,39 @@
+{
+  "kind": "commuter",
+  "name": "The watchmaker",
+  "age": 52,
+  "height": 1.71,
+  "eyes": 1.54,
+  "skin": "clay",
+  "brows": "ink",
+  "iris": "cocoa",
+  "head": { "odd": 0.5, "flush": 0.7, "width": 0.97, "height": 1.04, "depth": 1.0, "crown": 0.5, "square": 2.2, "jaw": 0.98, "chin": 1.0, "cheeks": 0.45, "age": 0.5, "nose": "long", "nose_out": 0.95, "nose_long": 0.95, "ears": 1.0, "eye": 1.04, "eye_gap": 1.0, "lid": 36, "bags": 0.6, "brow": 1.35, "brow_arch": 0.9, "mouth": 1.0 },
+  "resting": { "brow_l": [4, 0], "brow_r": [2, 0], "lid_l": 3, "lid_r": 3 },
+  "mouth": "smile",
+  "hair": { "style": "short", "ink": "ink", "fine": 200, "with": { "full": 0.5 } },
+  "beard": { "style": "full", "ink": "ink", "second": "soot", "fine": 290, "with": { "long": 0.03, "full": 1.05, "lip": "curl" } },
+  "build": { "scale": { "pelvis": [1.0, 1, 1.0], "spine_01": [1.0, 1, 1.04], "spine_02": [0.98, 1, 1.02], "belly": [1.04, 1, 1.12], "clavicle_l": [0.96, 1, 1], "thigh_l": [0.94, 0.98, 0.96], "calf_l": [0.94, 0.98, 0.94] } },
+  "posture": { "spine_01": [0, 0, 0], "spine_02": [1, 0, 0], "spine_03": [3, 0, 0], "neck": [4, 0, 0], "head": [-7, 0, 0], "clavicle_l": [0, 0, -5] },
+  "idle": "idle_1",
+  "walk": "walk_easy",
+  "fine": 850,
+  "wear": [
+    { "part": "shirt", "inks": ["milk", "milk", "milk"], "fine": 100 },
+    { "part": "bowtie", "inks": ["navy"] },
+    { "part": "coat", "inks": ["steel", "ink", "ink"], "pattern": "cloth_check", "fine": 460, "with": { "low": 1.16, "hem": 0.42, "double": true, "belt": 0.04, "pockets": "welt", "flare": 0.022, "buttons": 3, "waist": -0.008 } },
+    { "part": "trousers", "inks": ["soot"], "fine": 290, "with": { "bottom": 0.056 } },
+    { "part": "shoe", "inks": ["ink", "ink", "ink"] }
+  ],
+  "hat": { "part": "turban", "inks": ["berry", "butter"], "fine": 440 },
+  "items": [
+    { "part": "spectacles", "inks": ["brass"], "with": { "kind": "half" } },
+    { "part": "umbrella", "inks": ["ink", "walnut", "steel"] },
+    { "part": "scarf", "inks": ["oat", "navy"], "pattern": "cloth_check", "worn": false, "with": { "over": 0.034, "long": [0.8, 0.93], "fringe": false, "turns": [12, 6] } }
+  ],
+  "vary": [
+    [{ "coat": { "inks": ["sand", "sand", "cocoa"], "pattern": null }, "hat": ["navy", "sky"], "trousers": ["cocoa"] }, { "coat": { "inks": ["soot", "soot", "steel"], "pattern": null }, "hat": ["mustard", "tomato"], "trousers": ["clay"] }],
+    [{ "scarf": true, "spectacles": null }, { "spectacles": null }],
+    [{ "hair": ["steel", "milk"] }],
+    [{ "bowtie": ["tomato"], "umbrella": ["navy", "oak", "brass"] }]
+  ]
+}

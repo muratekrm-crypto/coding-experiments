@@ -1,0 +1,34 @@
+{
+  "kind": "parent",
+  "name": "The night father",
+  "age": 33,
+  "height": 1.8,
+  "eyes": 1.61,
+  "skin": "sand",
+  "brows": "walnut",
+  "iris": "walnut",
+  "head": { "odd": -0.6, "width": 0.94, "height": 1.06, "depth": 1.0, "crown": 0.4, "square": 2.2, "jaw": 0.9, "chin": 0.95, "cheeks": 0.3, "hollow": 0.3, "age": 0.15, "nose": "point", "nose_out": 0.75, "nose_wide": 1.1, "ears": 1.2, "ear_out": 1.6, "eye": 1.02, "eye_gap": 0.98, "lid": 30, "bags": 1.2, "brow": 1.1, "brow_arch": 0.7, "mouth": 0.95 },
+  "resting": { "brow_l": [8, -4], "brow_r": [6, -3], "lid_l": 8, "lid_r": 10 },
+  "mouth": "rest",
+  "hair": { "style": "short", "ink": "walnut", "fine": 520, "with": { "line": 9, "full": 0.75, "parting": 20 } },
+  "build": { "base": "thin", "scale": { "thigh_l": [0.86, 1.08, 0.88], "calf_l": [0.86, 1.08, 0.88], "spine_01": [0.88, 1.04, 0.88], "spine_02": [0.88, 1.04, 0.9], "spine_03": [0.9, 1.04, 0.92], "upperarm_l": [0.86, 1.05, 0.88], "lowerarm_l": [0.86, 1.05, 0.88] } },
+  "posture": { "spine_01": [4, 0, 0], "spine_02": [5, 0, 0], "spine_03": [8, 0, 0], "neck": [9, 0, 0], "head": [-18, 0, 0], "clavicle_l": [0, 0, -10] },
+  "idle": "idle_2",
+  "walk": "walk_easy",
+  "fine": 940,
+  "wear": [
+    { "part": "coat", "inks": ["bottle", "sand", "pine"], "pattern": "felt", "fine": 760, "with": { "front": "closed", "toggles": 4, "hood": 0.95, "hem": 0.62, "flare": 0.016, "folds": 0.5, "pockets": "patch", "collar": [0.026, 0.036, 0.044], "ease": 0.028 } },
+    { "part": "trousers", "inks": ["soot"], "fine": 300, "with": { "bottom": 0.05 } },
+    { "part": "shoe", "inks": ["tomato", "milk", "milk"] }
+  ],
+  "items": [
+    { "part": "spectacles", "inks": ["soot"], "with": { "kind": "round", "size": 1.06 } },
+    { "part": "shoulderbag", "inks": ["cocoa", "cocoa", "brass"], "worn": false, "with": { "over": 0.04, "side": -1, "y": 0.7 } }
+  ],
+  "vary": [
+    [{ "coat": ["clay", "cocoa", "oak"], "shoe": ["navy", "milk", "milk"], "trousers": ["navy"] }, { "coat": ["navy", "oat", "pine"], "shoe": ["mustard", "milk", "milk"], "trousers": ["oat"] }],
+    [{ "shoulderbag": true }],
+    [{ "spectacles": null }],
+    [{ "hair": "ink" }]
+  ]
+}

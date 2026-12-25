@@ -22,7 +22,7 @@ const names = Object.keys(people);
 const FOUR = [0, 1, 2, 3];
 const SIDES = ['l', 'r'];
 /** What is worn round the trunk, and what of it hangs. */
-const ROUND = new Set(['boilersuit', 'shirt', 'pinafore', 'jumper', 'jacket', 'cape', 'coat', 'cardigan', 'apron', 'dress']);
+const ROUND = new Set(['boilersuit', 'dungarees', 'shirt', 'pinafore', 'jumper', 'jacket', 'cape', 'coat', 'cardigan', 'apron', 'dress']);
 const HANGS = new Set(['pinafore', 'jacket', 'cape', 'coat', 'cardigan', 'apron', 'dress', 'skirt']);
 const EVERY = 3;
 /** On one knee a hem lies on the floor; with a broom, or with cartons, the feet stand far apart. */

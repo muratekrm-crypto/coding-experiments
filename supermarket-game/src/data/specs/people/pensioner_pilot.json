@@ -1,0 +1,37 @@
+{
+  "kind": "pensioner",
+  "name": "The pilot",
+  "age": 72,
+  "height": 1.64,
+  "eyes": 1.48,
+  "skin": "sand",
+  "brows": "milk",
+  "iris": "walnut",
+  "head": { "odd": 0.7, "width": 0.94, "height": 1.03, "depth": 1.0, "crown": 0.4, "square": 2.3, "jaw": 0.95, "chin": 1.05, "chin_out": 0.004, "cheeks": 0.4, "hollow": 0.45, "age": 1.1, "nose": "hook", "nose_out": 0.95, "ears": 1.2, "ear_out": 1.3, "eye": 0.97, "eye_gap": 0.98, "lid": 30, "bags": 0.8, "brow": 1.5, "brow_arch": 0.6, "mouth": 1.0 },
+  "resting": { "brow_l": [-2, 2], "brow_r": [5, 0], "lid_l": 8 },
+  "mouth": "rest",
+  "hair": { "style": "crop", "ink": "milk", "fine": 240, "with": { "line": 8, "thick": 0.009 } },
+  "beard": { "style": "chin", "ink": "milk", "second": "oat", "fine": 240, "with": { "long": 0.022, "lip": null } },
+  "build": { "base": "old", "scale": { "thigh_l": [0.9, 0.92, 0.92], "calf_l": [0.9, 0.92, 0.92] } },
+  "posture": { "spine_01": [-2, 0, 0], "spine_02": [0, 0, 0], "spine_03": [2, 0, 0], "neck": [3, 0, 0], "head": [-5, 0, 0], "clavicle_l": [0, 0, -3] },
+  "idle": "idle_behind",
+  "walk": "walk_easy",
+  "fine": 940,
+  "wear": [
+    { "part": "jumper", "inks": ["oat", "oat", "oat"], "fine": 150, "with": { "neck": "roll", "ease": 0.011, "under": 1.12 } },
+    { "part": "jacket", "inks": ["sea", "sea", "brass"], "pattern": "felt", "fine": 700, "with": { "double": true, "low": 1.17, "hem": 0.745, "buttons": 3, "collar": [0.034, 0.05, 0.07], "lapel": 0.07, "pockets": "welt", "breast": false, "ease": 0.025, "flare": 0.02 } },
+    { "part": "trousers", "inks": ["clay"], "fine": 290, "with": { "bottom": 0.056 } },
+    { "part": "shoe", "inks": ["ink", "ink", "ink"] }
+  ],
+  "hat": { "part": "cap", "inks": ["ink", "ink", "brass"], "fine": 300, "with": { "kind": "peaked" } },
+  "items": [
+    { "part": "spectacles", "inks": ["steel"], "worn": false, "with": { "kind": "half" } },
+    { "part": "scarf", "inks": ["tomato", "milk"], "pattern": "cloth_check", "worn": false, "with": { "over": 0.034, "long": [0.8, 0.93], "fringe": false } }
+  ],
+  "vary": [
+    [{ "jacket": ["oat", "oat", "brass"], "jumper": ["navy", "navy", "navy"], "trousers": ["navy"], "hat": ["milk", "ink", "brass"] }, { "jacket": { "inks": ["cocoa", "sand", "sand"], "pattern": "cloth_tartan" }, "jumper": ["milk", "milk", "milk"], "hat": ["cocoa", "ink", "brass"] }],
+    [{ "hat": null }],
+    [{ "scarf": true }],
+    [{ "spectacles": true }]
+  ]
+}

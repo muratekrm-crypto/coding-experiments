@@ -28,19 +28,44 @@ def _names(code):
     return out
 
 
+def _around(names, g, seen):
+    """What a piece of code finds by its names. Of a module of ours only what the code asks it for: a new hat in a file does
+    not make all the others anew."""
+    text = []
+    for n in sorted(names):
+        if n not in g:
+            continue
+        if n.startswith('_') and isinstance(g[n], dict):
+            text.append(n)                      # where a module keeps what it has made: not part of what it does
+            continue
+        if isinstance(g[n], types.ModuleType) and _is_ours(g[n]):
+            text += [f'{n}.{a}' + _digest(vars(g[n])[a], seen) for a in sorted(names) if a != n and a in vars(g[n])]
+        else:
+            text.append(n + _digest(g[n], seen))
+    return text
+
+
+def by_word(fn):
+    """Marks a function that only finds another one by its name. Whoever asks it has to say in `code` which one that was."""
+    fn.by_word = True
+    return fn
+
+
+def _is_ours(module):
+    f = getattr(module, '__file__', None)
+    return bool(f) and os.path.dirname(os.path.abspath(f)) == HERE
+
+
 def _digest(o, seen):
     """Text that changes whenever the thing would behave differently."""
     if id(o) in seen:
         return ''
     if isinstance(o, types.FunctionType):
         seen.add(id(o))
-        if not _ours(o):
+        if not _ours(o) or getattr(o, 'by_word', False):
             return o.__qualname__
         text = [inspect.getsource(o)] if o.__closure__ is None else [o.__qualname__]
-        for n in sorted(_names(o.__code__)):
-            if n in o.__globals__:
-                text.append(n + _digest(o.__globals__[n], seen))
-        return '\n'.join(text)
+        return '\n'.join(text + _around(_names(o.__code__), o.__globals__, seen))
     if isinstance(o, type):
         seen.add(id(o))
         if not _ours(o):
@@ -49,15 +74,12 @@ def _digest(o, seen):
         g = vars(__import__('sys').modules[o.__module__])
         for m in vars(o).values():
             if isinstance(m, types.FunctionType):
-                for n in sorted(_names(m.__code__)):
-                    if n in g:
-                        text.append(n + _digest(g[n], seen))
+                text += _around(_names(m.__code__), g, seen)
         return '\n'.join(text)
     if isinstance(o, types.ModuleType):
-        f = getattr(o, '__file__', None)
-        if f and os.path.dirname(os.path.abspath(f)) == HERE:
+        if _is_ours(o):
             seen.add(id(o))
-            text = [open(f).read()]
+            text = [open(o.__file__).read()]
             for n, x in sorted(vars(o).items()):        # and everything it brings in
                 if isinstance(x, (types.FunctionType, types.ModuleType, type)):
                     text.append(n + _digest(x, seen))
@@ -85,7 +107,7 @@ def fingerprint(fn):
 
 def remember(fn, *args, tag='', code=None, **kw):
     """fn(*args, **kw), taken from the drawer when nothing has changed. args must have a stable repr.
-    code: the function that does the work, when fn only looks it up by name."""
+    code: the function that does the work, or several, when fn only looks it up by name."""
     key = hashlib.sha256((fingerprint(code or fn) + tag + repr(args) + repr(sorted(kw.items()))).encode()).hexdigest()[:24]
     path = os.path.join(FOLDER, f'{fn.__name__}-{key}.pkl')
     if os.path.exists(path):

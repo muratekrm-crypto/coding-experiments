@@ -34,22 +34,29 @@ What counts in the end is the game: `?stage=furniture&show=people`, face at 1.5 
 Find the nearest thing that exists and copy how it is made.
 
 - **Something they wear or carry on themselves** (a satchel, a key on a string) is a function in `belongings.py`, or in `items.py` if it sits on the head; its name is the `part` of the recipe, `with` its arguments. Arguments called `head` and `bun` are filled in with those of the person. It returns a `Part`: `rod` bends a round bar along a line, `block` is a box with broken edges, `join` puts pieces together.
-- **Clothes** are functions in `wardrobe.py`, `knitwear.py`, `outdoors.py` or `gowns.py`, found by the same rule. If they have an argument `fine`, it is the number of triangles.
-- **Hair, beards and hats** also stand in the tables `STYLES`, `BEARDS` and `HATS` at the end of their files.
+- **Clothes** are functions in `wardrobe.py`, `knitwear.py`, `outdoors.py`, `gowns.py` or `workwear.py`, found by the same rule. If they have an argument `fine`, it is the number of triangles.
+- **What sits on the head** is a function in `headwear.py` or `wound.py`, called with the head; with `fine=None` it gives only the volume it covers, so that hair can go under it. **Hair and beards** also stand in the tables `STYLES` and `BEARDS` at the end of `hair.py`.
 - Every piece says what moves it: `.hold('spine_03')` fixes it to one joint, `.weigh()` lets it bend with the body below it, as cloth does.
 - `is_far()` is true while the light version is made: leave out what is smaller than a finger.
 
 ## Strangers
 
-Whoever has a `kind` (one of `src/data/kinds.ts`) is a stranger, and stands for all bodies of that kind. At least two per kind, better three: `src/render/people/looks.ts` gives a body one of its kind whom nobody else in sight looks like. `vary` makes more of each:
+Whoever has a `kind` (one of `src/data/kinds.ts`) is a stranger, and stands for all bodies of that kind. Five or six per kind; every one also needs a line in `src/data/strangers.ts`, because the simulation deals out faces (`src/sim/systems/faces.ts`): whoever comes in gets, among their kind, the one who has been away longest, and never one of the last four. When that one comes a second time, `src/render/people/looks.ts` dresses them differently. `vary` is their wardrobe:
 
     "vary": [
-      [{ "coat": ["navy", "navy", "brass"], "hat": ["navy", "butter"] }, { "coat": ["moss", "moss", "walnut"] }],
-      [{ "hair": "steel" }],
-      [{ "spectacles": null }]
+      [{ "coat": ["navy", "navy", "brass"], "hat": ["navy", "butter"] }, { "coat": { "inks": ["moss", "walnut", "walnut"], "pattern": "cloth_check" } }],
+      [{ "hat": null }],
+      [{ "scarf": true }],
+      [{ "hair": "steel" }]
     ]
 
-Every row is a list of changes of which a body has one, or none. A change names a part and its new inks, or `null` to leave it out; `hair` and `hat` go by these names. Shapes stay the same, so a change costs nothing. Look at all of them once: `person.changed(recipe, change)` makes a recipe with one of them.
+Every row is a list of changes of which a body has one, or none. A change names a part and says one of four things: its new inks; new inks and another `pattern` (`null` for plain); `null`, it stays at home; `true`, it is put on. What may be put on stands in `wear`, `items` or `hat` with `"worn": false`. Only one row may decide whether a part is worn, and nobody leaves at home what they hold in their left hand.
+
+**The first row counts most**: two visits in a row never show the same choice of it, so it holds the largest pieces of cloth. At least one other row changes the outline (a hat, a scarf, a bag). Look at all of them: `show.py` takes choices behind a name, `commuter_cape#2,1` is the second choice of the first row and the first of the second.
+
+A hat may stay at home if it leaves the ears free. The build then makes the hair twice, pressed flat under the hat (`hair`) and as it falls without (`hair_bare`, with other numbers in `hair.bare` if it needs them), and the budget counts the heavier of the two.
+
+**Six at a glance.** What tells people of one kind apart is, in this order: outline, how they stand and walk, face, skin and hair, and only then the colour of their clothes. Before you make another one, put the others of the kind in a line-up and look for the outline that is missing.
 
 ## Files
 
@@ -60,9 +67,11 @@ Every row is a list of changes of which a body has one, or none. A change names 
 | `body.py`, `head.py`, `hands.py`, `hair.py`, `mouth.py` | what is modelled; all numbers a recipe may set for a head stand at the top of `head.py` |
 | `cloth.py` | sewing: seams, hems, buttons, cloth coordinates, the light version |
 | `wardrobe.py` | shirt, trousers, apron, shoes, boots, bow tie, and what garments leave free or hide of each other |
-| `knitwear.py`, `outdoors.py`, `gowns.py`, `headwear.py` | jumper and cardigan; coat, jacket and boiler suit; dress, skirt and legs; caps, hats and scarves |
+| `knitwear.py`, `outdoors.py`, `gowns.py`, `workwear.py` | jumper and cardigan; coat, jacket, cape and boiler suit; dress, skirt and legs; dungarees |
+| `headwear.py`, `wound.py` | caps, hats and scarves; long cloth that is wound round the head |
 | `items.py` | spectacles, spoon, pencil, and what such things are made of |
-| `belongings.py` | bags, satchel, tool belt, key, scarf, newspaper; briefcase, handbag and stick for the left hand |
+| `belongings.py` | bags, satchel, kit bag, tool belt, braces, key, scarf, newspaper; briefcase, handbag, stick and umbrella for the left hand |
+| `cache.py` | what is made once stays made, as long as its numbers and the code it uses stay the same |
 | `person.py`, `build.py` | recipe to parts; parts and clips to the pack |
 | `clips/act.py`, `acts.py`, `walk.py` | the acting bench, all clips, all walks |
 | `strip.py` | what the game does with a clip for one person: feet that stand, hands that arrive |
@@ -78,7 +87,7 @@ A recipe lists `wear` from the skin outwards. Every garment fits every body and 
 | `shirt` (cloth, collar, buttons) | `neck`: `collar`, `open` down to `low`; `sleeves`: `long`, `rolled`, `short`; `buttons`; `hem`, `tucked` |
 | `jumper` (wool, ribs, patches) | `neck`: `round`, `roll`, `vee`; `sleeves`: `long`, `short`; `patches`; `hem` |
 | `cardigan` (wool, ribs, buttons) | `low`, `buttons`, `patches`, `pockets` |
-| `jacket`, `coat` (cloth, belt and straps, buttons) | `front`: `open` with lapels down to `low`, `closed` to the throat; `hem`; `double`; `buttons`; `belt` and `cuffs`: widths; `pockets`: `patch`, `flap`, `welt`, `null`; `collar`: `[stand, fall, point]`; `waist` and `flare`: more or less round waist and hem; `facing`: slot of the collar |
+| `jacket`, `coat` (cloth, belt and straps, buttons) | `front`: `open` with lapels down to `low`, `closed` to the throat; `hem`; `double`; `buttons`; `belt` and `cuffs`: widths; `pockets`: `patch`, `flap`, `welt`, `null`; `collar`: `[stand, fall, point]`; `waist` and `flare`: more or less round waist and hem; `facing`: slot of the collar; `yoke`: height from which on shoulders are leather; `toggles`: so many of wood on cords in place of buttons; `hood` |
 | `boilersuit` (cloth, collar and belt, studs) | `neck`, `sleeves`, `turn_up`, `belt`, `pockets` |
 | `dress` (cloth, collar, belt) | `neck`, `sleeves`, `low`, `hem`, `flare`, `belt`, `buttons`, `pockets` |
 | `skirt` (cloth, waistband, buttons) | `hem`, `flare`, `pleats`: how many, 0 for soft folds; `buttons`, `pockets`; `under`: the height up to which something else hides it |
@@ -87,11 +96,12 @@ A recipe lists `wear` from the skin outwards. Every garment fits every body and 
 | `trousers` (cloth, turn-up) | `bottom`: 0.056 to the shoe, 0.50 shorts; `turn_up`, `crease`, `wide` |
 | `legs` (socks, rims and plaster) | `socks`: `[left, right]`, two heights, 0 for none; `stockings`; `scab`: a plaster on the left knee |
 | `shoe`, `boot` (upper, sole, laces or rim) | `high`, `laces`, `toe`; for boots `mat`: `leather`, `rubber`, and `rim`. Trousers go into boots that are higher than 0.22 |
+| `dungarees` (cloth, band and turn-ups, buttons), over a shirt | `bib`: height of its upper edge; `half`: half the width between the straps; `turn_up`, `bottom`, `wide` |
 | `apron`, `bowtie` | `bib`, `bottom`, `pocket`; `size` |
 
-`hat` stands beside `wear`, because it is made for one head: `cap` with `kind` `flat`, `peaked`, `wool` (`full`, `peak`, `low`, `bobble`), `hat` (`tall`, `dent`, `brim` and `rise` in front, beside, behind, `band`), `headscarf` with `tied` `chin`, `nape` or `top`, a bow above the forehead (`back`, `tails`). Hair and beards also know a few numbers, among them `parting, full, line` of `short`, `wild, long` of `mop`, `long, fringe, flip` of `bob`, `size` of `curls`, `out, fringe` of `plaits`, `up, long, thick, swing` of `tail`, `long` of the beard `full`. All others stand in the first line of the function that makes the piece.
+`hat` stands beside `wear`, because it is made for one head: `cap` with `kind` `flat`, `peaked`, `wool` (`full`, `peak`, `low`, `bobble`), `hat` (`tall`, `dent`, `brim` and `rise` in front, beside, behind, `band`), `headscarf` with `tied` `chin`, `nape` or `top`, a bow above the forehead (`back`, `tails`), `turban` (`full`, `high`, `folds`, `inner`: the band that shows below it), `wrap`, a scarf round head and neck (`bulge`: hair pinned up under it, `loose`). Hair and beards also know a few numbers, among them `parting, full, line` of `short`, `wild, long` of `mop`, `long, fringe, flip` of `bob`, `size` of `curls`, `out, fringe` of `plaits`, `up, long, thick, swing` of `tail`, `line, thick, knots` of `crop`, `size, line, long` of `cloud`, `long` of the beard `full`. All others stand in the first line of the function that makes the piece.
 
-`items` are what somebody has on them: `spectacles` (`kind`: `round`, `half`, `square`, `wing`), `pencil`, `spoon`, `satchel`, `shoulderbag`, `toolbelt`, `key`, `scarf`, `newspaper`, `cloth_over`, `peg`, `clips` (round the ankles of whoever came by bicycle), `bows` for plaits. They lie on the clothes, so most of them want `over`, the thickness of all that is worn below. `briefcase`, `handbag` and `stick` are held in the left hand: one per person. The game lets them hang and swing, sets the stick on the floor, and tucks them under the arm when the hand is needed; the pictures of the workshop leave them stiff in the hand.
+`items` are what somebody has on them: `spectacles` (`kind`: `round`, `half`, `square`, `wing`), `pencil`, `spoon`, `satchel`, `shoulderbag`, `kitbag`, `braces`, `toolbelt`, `key`, `scarf`, `newspaper`, `cloth_over`, `peg`, `clips` (round the ankles of whoever came by bicycle), `bows` for plaits. They lie on the clothes, so most of them want `over`, the thickness of all that is worn below. `briefcase`, `handbag`, `stick` and `umbrella` are held in the left hand: one per person. The game lets them hang and swing, sets the stick on the floor, and tucks them under the arm when the hand is needed; the pictures of the workshop leave them stiff in the hand.
 
 `fine` is the number of triangles a piece should have. A person has 7,000: about 3,000 go into head and hands, 600 into hair or a hat, 500 to 750 into shoes, the rest is cloth. The build says when it is too much; take it from what is plain and dark.
 

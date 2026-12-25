@@ -1,0 +1,35 @@
+{
+  "kind": "commuter",
+  "name": "The crane driver",
+  "age": 44,
+  "height": 1.69,
+  "eyes": 1.52,
+  "skin": "blush",
+  "brows": "clay",
+  "iris": "walnut",
+  "head": { "odd": -0.7, "flush": 1.3, "width": 1.04, "height": 1.0, "depth": 1.0, "crown": 0.4, "square": 2.4, "jaw": 1.04, "chin": 0.98, "cheeks": 0.7, "age": 0.3, "nose": "round", "nose_out": 1.0, "nose_wide": 1.05, "ears": 0.95, "eye": 1.02, "eye_gap": 1.02, "lid": 34, "bags": 0.3, "brow": 1.1, "brow_arch": 0.7, "mouth": 1.1, "lips": 1.0 },
+  "resting": { "brow_l": [0, 1], "brow_r": [4, 0], "lid_l": 4, "lid_r": 4 },
+  "mouth": "rest",
+  "hair": { "style": "bob", "ink": "clay", "fine": 600, "with": { "parting": 0.026, "full": 1.0, "flip": 0.012, "long": -0.008 } },
+  "build": { "scale": { "pelvis": [1.14, 1, 1.1], "spine_01": [1.1, 1, 1.08], "spine_02": [1.16, 1, 1.12], "spine_03": [1.22, 1, 1.16], "clavicle_l": [1.14, 1, 1.08], "upperarm_l": [1.2, 0.99, 1.2], "lowerarm_l": [1.2, 0.99, 1.16], "hand_l": [1.1, 1.02, 1.08], "thigh_l": [1.1, 0.97, 1.08], "calf_l": [1.08, 0.97, 1.08], "neck": [1.1, 0.94, 1.08], "foot_l": [1.08, 1.02, 1.06], "ball_l": [1.08, 1.02, 1.06] } },
+  "posture": { "spine_01": [1, 0, 0], "spine_02": [2, 0, 0], "spine_03": [4, 0, 0], "neck": [5, 0, 0], "head": [-8, 0, 0], "clavicle_l": [0, 0, -9], "upperarm_l": [0, 0, 6] },
+  "idle": "idle_pocket",
+  "walk": "walk_heavy",
+  "fine": 940,
+  "wear": [
+    { "part": "jacket", "inks": ["navy", "ink", "ink"], "pattern": "felt", "fine": 720, "with": { "front": "closed", "yoke": 1.185, "hem": 0.745, "buttons": 4, "collar": [0.03, 0.046, 0.054], "pockets": "patch", "breast": false, "ease": 0.026, "flare": 0.006 } },
+    { "part": "trousers", "inks": ["walnut"], "fine": 340, "with": { "bottom": 0.074, "turn_up": 0.05 } },
+    { "part": "boot", "inks": ["mustard", "ink", "ink"], "with": { "high": 0.105, "laces": 3, "rim": 0 } }
+  ],
+  "hat": { "part": "cap", "inks": ["tomato", "tomato", "milk"], "fine": 330, "with": { "kind": "wool", "full": 0.8 } },
+  "items": [
+    { "part": "kitbag", "inks": ["moss", "sand", "walnut"] },
+    { "part": "scarf", "inks": ["mustard", "ink"], "pattern": "cloth_stripe", "worn": false, "with": { "over": 0.034, "long": [0.8, 0.93], "fringe": false } }
+  ],
+  "vary": [
+    [{ "jacket": ["bottle", "walnut", "brass"], "hat": ["mustard", "mustard", "milk"], "trousers": ["navy"], "boot": ["walnut", "ink", "ink"] }, { "jacket": { "inks": ["clay", "ink", "ink"], "pattern": "cloth_tartan" }, "hat": ["teal", "teal", "milk"], "trousers": ["soot"] }],
+    [{ "hat": null }],
+    [{ "kitbag": null }, { "kitbag": ["navy", "oat", "walnut"] }],
+    [{ "scarf": true }]
+  ]
+}

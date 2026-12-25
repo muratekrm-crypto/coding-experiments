@@ -13,7 +13,7 @@
   },
   "resting": { "brow_l": [2, 0], "brow_r": [7, 0] },
   "mouth": "whistle",
-  "hair": { "style": "curls", "ink": "coral", "fine": 200 },
+  "hair": { "style": "curls", "ink": "coral", "fine": 200, "bare": { "size": 1.32 } },
   "posture": { "spine_01": [4, 0, 0], "spine_02": [3, 0, 0], "neck": [4, 0, 0], "head": [-7, 0, 0] },
   "idle": "idle_1",
   "walk": "walk_brisk",
@@ -21,7 +21,7 @@
   "wear": [
     { "part": "jumper", "inks": ["oat", "oat", "oat"], "fine": 220, "with": { "neck": "roll", "ease": 0.012 } },
     { "part": "cape", "inks": ["teal", "teal", "brass"], "fine": 660 },
-    { "part": "trousers", "inks": ["navy"], "fine": 290, "with": { "bottom": 0.046 } },
+    { "part": "trousers", "inks": ["navy"], "fine": 330, "with": { "bottom": 0.046, "clip": 0.13, "ease": 0.0145 } },
     { "part": "shoe", "inks": ["walnut", "ink", "ink"] }
   ],
   "hat": { "part": "cap", "inks": ["mustard", "mustard", "milk"], "fine": 330, "with": { "kind": "wool", "bobble": true } },
@@ -30,6 +30,8 @@
   ],
   "vary": [
     [{ "cape": ["mustard", "mustard", "ink"], "hat": ["sea", "sea", "milk"] }, { "cape": ["berry", "berry", "brass"], "hat": ["navy", "navy", "apricot"], "trousers": ["cocoa"] }],
-    [{ "hair": "brass" }, { "hair": "walnut" }]
+    [{ "hat": null }],
+    [{ "hair": "brass" }, { "hair": "walnut" }],
+    [{ "jumper": { "inks": ["oat", "navy", "oat"], "pattern": "cloth_stripe" }, "shoe": ["ink", "milk", "milk"] }]
   ]
 }

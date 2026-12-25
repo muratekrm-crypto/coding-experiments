@@ -1,4 +1,4 @@
-"""What people put on their heads: caps, hats, scarves. Every piece is built over the head it sits on, with the hair
+"""What people put on their heads: caps, hats, scarves; what is wound round them is in wound.py. Every piece is built over the head it sits on, with the hair
 pressed flat below it. Called with fine=None a function returns only the volume it covers: there hair ends and skin is
 left out. Slot 1 is the cloth, slot 2 bands and ribs, slot 3 buttons and trimmings."""
 import numpy as np
@@ -188,7 +188,10 @@ def hat(head, fine=320, tall=0.108, top=0.76, dent=1.0, brim=(0.054, 0.046, 0.04
     open_ = [0.7, 1.0, 1.0, 0.9, 0.7, 0.5, 0.25]
     if is_far():
         rows, open_ = [at(-0.05, 0.0075), at(0.97, 0.0070), at(-0.12, -0.0040)], [0.7, 1.0, 0.3]
-    p = wardrobe.smooth_strip(rows, np.array([0, 1.0, 0]), 1, 'cloth', open_, None if is_far() else [0, 0, 140, 0, 90, 0, 0])
+    sharp = None if is_far() else [0, 0, 140, 0, 90, 0, 0]
+    if not band and not is_far():               # no ribbon hides the seam: the brim turns up and lies on the crown
+        rows, open_, sharp = [hoop(shell.solid, edge, a, 0.0110, 0.0002), hoop(shell.solid, edge, a, 0.0085, 0.0022), at(0.05, 0.0050), *rows[1:]], [0.9, 1.0, 0.9, *open_[1:]], [0, 0, *sharp]
+    p = wardrobe.smooth_strip(rows, np.array([0, 1.0, 0]), 1, 'cloth', open_, sharp)
     p.n[np.abs(p.v[:, 0]) < 1e-6, 0] = 0
     parts.append(p.hold('head').mirrored())
     if band:
@@ -247,5 +250,3 @@ def headscarf(head, fine=480, tied='chin', bulge=0.016, tails=0.060, folds=1.0, 
         p.w[:, weights.J['head']] = w
     return join(*parts)
 
-
-HATS = {'cap': cap, 'hat': hat, 'headscarf': headscarf}

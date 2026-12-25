@@ -115,7 +115,8 @@ function stand({ materials, world, casters, passes, marks, feet, touch }: View, 
 function dress(batch: Batch, shapes: Shapes, { parts }: Person, row: number, place: Matrix4): (mouth: number) => void {
   let face = -1;
   let skin = NO_INK;
-  for (const { part, shape, inks, pattern } of parts) {
+  for (const { part, shape, inks, pattern, off } of parts) {
+    if (off) continue;
     const id = batch.add(shapes.get(shape));
     const [first = NO_INK, second = NO_INK, third = NO_INK] = inks.map((ink) => (ink ? inkNumber(ink) : NO_INK));
     batch.setPlace(id, place);

@@ -4,7 +4,9 @@ grows full later; that, an uneven line and a few loose ends are what keeps hair 
 from contextlib import contextmanager
 
 import numpy as np
+from scipy.spatial import cKDTree
 
+from cache import by_word
 from cloth import Dress, Part, is_far, join, nothing, sew
 from head import EYES
 from items import rod
@@ -120,11 +122,11 @@ def _mirror(f):
     return lambda p: f(np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1))
 
 
-def _finish(head, f, lo, hi, fine, small=0.0065, large=0.035, wish=None, sink=0.0035, step=0.0055, half=True, joint='head', spread=0.012, slot=1, grain=None, seams=()):
+def _finish(head, f, lo, hi, fine, small=0.0065, large=0.035, wish=None, sink=0.0035, step=0.0055, half=True, joint='head', spread=0.012, slot=1, grain=None, seams=(), mat='hair'):
     if isinstance(grain, Scalp):
         region, dress = grain.nearest, grain.strands(slot)
     else:
-        region, dress = (lambda c: np.zeros(len(c), int)), (Dress(grain or (lambda q: np.stack([q[:, 2], q[:, 1]], 1)), 'hair', slot),)
+        region, dress = (lambda c: np.zeros(len(c), int)), (Dress(grain or (lambda q: np.stack([q[:, 2], q[:, 1]], 1)), mat, slot),)
     if is_far():
         fine_hair = f
         f = lambda p: fine_hair(p) - 0.003          # or the thin edge sinks into the coarse skull
@@ -352,10 +354,15 @@ def bob(head, fine=720, long=0.0, parting=0.030, fringe=0.0, full=1.0, flip=0.0,
         q = np.where(z > 0, z, 0.075 * np.arctan2(z, np.abs(x) + 1e-6)) + 0.1178
         return (q + 0.010 * np.sin(q * 41) * np.where(x < 0, 1, -0.6) * np.minimum(q / 0.03, 1)) / 0.0500
 
+    def closed(p):
+        """1 where a fringe has covered the parting: hair of both sides lies there as one sheet."""
+        return fringe * ramp(p[:, 2], 0.020, 0.060)
+
     def solid(p):
         q = flow(p)
-        comb = strands * 0.0050 * (np.abs(np.sin(np.pi * q)) ** 0.7 - 0.72)
-        top = head.base(p) - 0.0145 * full * (0.75 + 0.25 * ramp(EYES + 0.13 * k - p[:, 1], 0, 0.06)) + 0.0060 * np.exp(-0.5 * ((p[:, 0] - parting) / 0.0060) ** 2) * ramp(p[:, 2], -0.030, 0.0) * ramp(p[:, 1], EYES + 0.07, EYES + 0.11)
+        comb = strands * 0.0050 * (np.abs(np.sin(np.pi * q)) ** 0.7 - 0.72) * (1 - closed(p) * np.exp(-0.5 * ((p[:, 0] - parting) / 0.024) ** 2))
+        dent = 0.0060 * np.exp(-0.5 * ((p[:, 0] - parting) / 0.0060) ** 2) * ramp(p[:, 2], -0.030, 0.0) * ramp(p[:, 1], EYES + 0.07, EYES + 0.11)
+        top = head.base(p) - 0.0145 * full * (0.75 + 0.25 * ramp(EYES + 0.13 * k - p[:, 1], 0, 0.06)) + dent * (1 - closed(p))
         d = smin(top, curtain(p), 0.030)
         ends = end + 0.0060 * np.abs(np.cos(np.pi * q)) - p[:, 1]
         return -smin(-(d - comb * ramp(p[:, 1], EYES + 0.165 * k, EYES + 0.120 * k)), -ends, 0.006)
@@ -372,7 +379,7 @@ def bob(head, fine=720, long=0.0, parting=0.030, fringe=0.0, full=1.0, flip=0.0,
         return -smin(-solid(p), free, 0.008)
     if fine is None:
         return f
-    valleys = lambda p: np.sin(np.pi * flow(p)) * np.clip((p[:, 0] - parting) / 0.004, -1, 1)
+    valleys = lambda p: np.sin(np.pi * flow(p)) * np.clip((p[:, 0] - parting) / 0.004, -1, 1) + 2 * closed(p)
     grain = lambda p: np.stack([0.05 * flow(p), p[:, 1] + 0.5 * np.abs(p[:, 0])], 1)
     return _finish(head, f, (-0.19, end - 0.02, -0.25), (0.19, 1.92, 0.22), fine, half=False, grain=grain, seams=() if is_far() else (valleys,))
 
@@ -591,12 +598,58 @@ def tail(head, fine=620, up=34, long=0.215, thick=0.030, full=1.0, fringe=22, sw
     return f if fine is None else _finish(head, f, (-0.17, 1.30, -0.36), (0.17, 1.94, 0.22), fine, half=False, grain=s)
 
 
-STYLES = {'bun': bun, 'wreath': wreath, 'short': short, 'mop': mop, 'bob': bob, 'curls': curls, 'plaits': plaits, 'tail': tail}
-COVERS = {'bun', 'short', 'mop', 'bob', 'curls', 'plaits', 'tail'}            # styles that hide the skin of the skull
+def crop(head, fine=420, line=0.0, thick=0.0075, knots=0.0, burns=0.0):
+    """Cut close all over. line: how far the hairline has gone back, degrees, most of it beside the forehead. knots: how high
+    the small knots of tight curls stand, metres. burns: how far it goes down before the ears, degrees."""
+    s = Scalp(head)
+    b = burns
+    half = [(0, 46), (18, 45), (36, 41), (52, 31), (64, 16), (71, 2 - b), (76, -4 - b), (81, -4 - b), (86, 0), (92, 0), (98, -9), (106, -21), (120, -31), (144, -37), (180, -37)]
+    back = lambda a: line * (0.45 + 0.75 * np.exp(-0.5 * ((a - 34) / 17) ** 2)) * (1 if a < 60 else max(0, 1 - (a - 60) / 14))
+    cap = s.cap(0.0016, thick, [(-a, u + back(a)) for a, u in half[:0:-1]] + [(a, u + back(a)) for a, u in half], grow=0.026, rough=0.7)
+    if fine is None:
+        return cap
+    q = 330.0
+    bumps = lambda p: np.sin(p[:, 0] * q + 0.6 * np.sin(p[:, 1] * 90)) * np.sin(p[:, 1] * q + 1.0) * np.sin(p[:, 2] * q + 0.7 * np.sin(p[:, 0] * 70))
+    f = cap if is_far() or not knots else (lambda p: cap(p) - knots * bumps(p))
+    return _finish(head, f, (-0.17, 1.36, -0.25), (0.17, 1.92, 0.22), fine, half=False, small=0.0060)
+
+
+def cloud(head, fine=720, size=1.0, line=0.0, long=1.0, knobs=1.0):
+    """Tight curls that have been left to grow: one round cloud of soft knobs that stands off all round. size: how far.
+    long: how much of it falls behind and beside the neck."""
+    s = Scalp(head)
+    low = 1 - long
+    half = [(0, 43 + line), (20, 41 + line), (40, 34 + line), (56, 20), (67, 5), (76, -7), (84, -11 + 8 * low), (96, -20 + 12 * low), (112, -30 + 12 * low), (140, -38 + 10 * low), (180, -40 + 10 * low)]
+    cap = s.cap(0.0035 + 0.0055 * size, 0.0720 * size, [(-a, u) for a, u in half[:0:-1]] + half, soft=0.014, grow=0.060, rough=0.4)
+    if fine is None:
+        return cap
+    # Knobs sit where a sunflower has its seeds, seen from the middle of the skull, and meet in valleys.
+    many = round(84 * (0.45 + 0.55 * size))
+    k = np.arange(many) + 0.5
+    up, turn = 1 - 2 * k / many, np.pi * (1 + 5 ** 0.5) * k
+    seeds = cKDTree(np.stack([np.sqrt(1 - up * up) * np.cos(turn), up, np.sqrt(1 - up * up) * np.sin(turn)], 1))
+    wide = 2 * np.sqrt(np.pi / many) * 0.72
+    mid = np.array([0, EYES + 0.045, -0.015])
+
+    def f(p):
+        q = p - mid
+        d, _ = seeds.query(q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9))
+        return cap(p) + 0.0190 * knobs * (0.35 + 0.65 * size) * (np.minimum((d / wide) ** 2, 1.3) - 0.45)
+    wool = lambda p: np.stack([np.arctan2(p[:, 0], p[:, 2]) * 0.14, p[:, 1]], 1)
+    return _finish(head, f, (-0.26, 1.31, -0.31), (0.26, 2.00, 0.25), fine, half=False, small=0.0085, large=0.030, step=0.0065, grain=wool)
+
+
+STYLES = {'bun': bun, 'wreath': wreath, 'short': short, 'mop': mop, 'bob': bob, 'curls': curls, 'plaits': plaits, 'tail': tail, 'crop': crop, 'cloud': cloud}
+COVERS = {'bun', 'short', 'mop', 'bob', 'curls', 'plaits', 'tail', 'crop', 'cloud'}            # styles that hide the skin of the skull
 BEARDS = {'full', 'chin'}                                   # everything else is a moustache
 OVER_EARS = {'bob'}
 
 
+@by_word
+def maker(style):
+    return STYLES[style]
+
+
 def volume_of(head, style, **more):
     """Only the volume of a style, to leave out the skin under it and to place things in it."""
-    return STYLES[style](head, None, **more)
+    return maker(style)(head, None, **more)

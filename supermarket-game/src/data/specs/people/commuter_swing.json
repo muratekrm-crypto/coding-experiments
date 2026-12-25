@@ -1,0 +1,34 @@
+{
+  "kind": "commuter",
+  "name": "The swing coat",
+  "age": 29,
+  "height": 1.69,
+  "eyes": 1.53,
+  "skin": "sand",
+  "brows": "ink",
+  "iris": "cocoa",
+  "head": { "odd": 0.5, "width": 1.0, "height": 0.97, "depth": 0.98, "crown": 0.5, "square": 2.1, "jaw": 0.9, "chin": 0.84, "cheeks": 0.85, "cheek_y": 0.003, "nose": "round", "nose_out": 0.72, "nose_wide": 0.92, "nose_tip": 0.86, "eye": 1.08, "eye_gap": 1.05, "lid": 36, "lid_tilt": 0.0, "brow": 0.85, "brow_arch": 0.8, "mouth": 0.95, "lips": 1.4, "neck": 0.86 },
+  "resting": { "brow_l": [4, 0], "brow_r": [1, 1], "lid_l": 3 },
+  "mouth": "rest",
+  "hair": { "style": "bob", "ink": "ink", "fine": 720, "with": { "fringe": 1.0, "parting": 0.0, "full": 1.1, "long": -0.006 } },
+  "build": { "scale": { "pelvis": [0.96, 1, 0.94], "spine_01": [0.92, 0.98, 0.92], "spine_02": [0.9, 0.98, 0.92], "spine_03": [0.9, 0.98, 0.94], "clavicle_l": [0.88, 1, 0.94], "upperarm_l": [0.88, 1.0, 0.9], "lowerarm_l": [0.88, 1.0, 0.9], "thigh_l": [0.9, 0.96, 0.92], "calf_l": [0.9, 0.96, 0.92], "neck": [0.86, 1.04, 0.86] } },
+  "posture": { "spine_01": [-1, 0, 0], "spine_02": [1, 0, 0], "neck": [4, 0, 0], "head": [-5, 0, 0], "clavicle_l": [0, 0, -4] },
+  "idle": "idle_2",
+  "walk": "walk_brisk",
+  "fine": 900,
+  "wear": [
+    { "part": "coat", "inks": ["coral", "coral", "ink"], "pattern": "felt", "fine": 760, "with": { "front": "closed", "hem": 0.555, "flare": 0.085, "folds": 0.9, "buttons": 3, "collar": [0.026, 0.058, 0.06], "pockets": null, "ease": 0.024, "waist": 0.004 } },
+    { "part": "legs", "inks": ["navy", "navy"], "with": { "stockings": true } },
+    { "part": "boot", "inks": ["ink", "ink", "ink"], "with": { "high": 0.27 } }
+  ],
+  "items": [
+    { "part": "shoulderbag", "inks": ["navy", "navy", "brass"], "with": { "over": 0.04, "side": -1, "y": 0.7 } },
+    { "part": "spectacles", "inks": ["ink"], "worn": false, "with": { "kind": "wing" } }
+  ],
+  "vary": [
+    [{ "coat": { "inks": ["milk", "ink", "ink"], "pattern": "cloth_check" }, "legs": ["tomato", "tomato"], "shoulderbag": ["tomato", "tomato", "brass"] }, { "coat": ["leaf", "leaf", "ink"], "legs": ["ink", "ink"], "shoulderbag": ["mustard", "mustard", "brass"] }],
+    [{ "spectacles": true }],
+    [{ "shoulderbag": null }],
+    [{ "hair": "cocoa" }]
+  ]
+}

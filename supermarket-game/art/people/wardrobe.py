@@ -62,6 +62,8 @@ def beneath(wear):
             hem = o.get('with', {}).get('hem', {'coat': 0.470, 'skirt': 0.400, 'dress': 0.420}.get(o['part'], 1.0))
             if w['part'] == 'trousers' and hem < 0.70:
                 more['waist'] = round(hem + 0.24, 3)
+            if w['part'] == 'trousers' and o['part'] == 'jacket':
+                more['waist'] = round(o.get('with', {}).get('hem', 0.785) + 0.075, 3)
             shaft = o.get('with', {}).get('high', 0.300) if o['part'] == 'boot' else 0
             if w['part'] in ('trousers', 'boilersuit') and shaft > 0.22:
                 more['tuck'] = shaft
@@ -307,12 +309,12 @@ def smooth_strip(rows, way, slot, mat, open_, edge=None, closed=False, thin=0.0)
 
 
 def collar(f, stand=0.024, fall=0.034, point=0.056, gap=0.10, spread=0.40, lift=0.0055, slot=2, steps=8, mat='cloth', off=0.0030,
-           y=NECK[0], slope=NECK[1], open_=0.0, thick=0.0045, front=0.75, root=-0.007, beside=1.0, behind=0.003):
+           y=NECK[0], slope=NECK[1], open_=0.0, thick=0.0045, front=0.75, root=-0.007, beside=1.0, behind=0.003, shade=0.4):
     """A turned-down collar: stands up from the seam, folds over and lies on the shoulders. gap: half opening in front
     (radians). point: length of the leaf at its tips, which look sideways by `spread`. open_: how far the front falls
     away from the neck when the shirt is worn open. front: height of the stand there. beside: share of the fall that is left
     over the shoulders, where a big collar would stand off. behind: how much higher it lies in the nape, where coarse
-    cloth bridges the hollow."""
+    cloth bridges the hollow. shade: how light it is between the front edge of the leaf and what it lies on."""
     a = gap + (np.pi - gap) * np.linspace(0, 1, 5 if is_far() else steps) ** 1.15
     way = np.stack([np.sin(a), np.zeros_like(a), np.cos(a)], 1)
     side = np.stack([np.cos(a), np.zeros_like(a), -np.sin(a)], 1)
@@ -361,7 +363,7 @@ def collar(f, stand=0.024, fall=0.034, point=0.056, gap=0.10, spread=0.40, lift=
     p.n[back, 0] = 0
     p.uv[:, 0] -= p.uv[:, 0].max()
     # the short front edge of the leaf
-    e = Part(np.array([crest[0], mid[0], edge[0], under[0], fold[0]]), [(0, 1, 4), (1, 3, 4), (1, 2, 3)], np.tile(way[0] - side[0] * EDGE, (5, 1)), None, mat, slot, open=np.array([1, 1, 1, .4, .5]))
+    e = Part(np.array([crest[0], mid[0], edge[0], under[0], fold[0]]), [(0, 1, 4), (1, 3, 4), (1, 2, 3)], np.tile(way[0] - side[0] * EDGE, (5, 1)), None, mat, slot, open=np.array([1, 1, 1, shade, shade + 0.1]))
     x = e.v[e.t]
     cr = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0])
     bad = np.sum(cr * side[0], 1) > 0
@@ -505,10 +507,10 @@ def bowtie(size=0.052, wide=0.040, y=1.338, fat=0.62):
     return p
 
 
-def trousers(fine=700, ease=0.012, turn_up=0.0, bottom=0.056, waist=0.935, folds=1.0, wide=0.0, crease=0.0, apron=False, tuck=None):
+def trousers(fine=700, ease=0.012, turn_up=0.0, bottom=0.056, waist=0.935, folds=1.0, wide=0.0, crease=0.0, apron=False, tuck=None, clip=None):
     """Straight legs with a knee that has been sat in and cloth that rests on the shoe. turn_up: width of a turned-up
     end (slot 2). crease: height of a pressed fold in front. apron: leaves out what a bib apron hides. tuck: height of the
-    boots they are tucked into."""
+    boots they are tucked into. clip: height of the clips that hold them to the ankle."""
     if tuck:
         bottom, thin = tuck - 0.035, body.leg(0.0035)
     rows = [(a, b + wide * w, c + wide * w, d, 2.0, x) for (a, b, c, d, _, x), w in zip(LEG, (1, 1, 0.8, 0.6, 0.4, 0.2, 0.05, 0, 0))]
@@ -526,6 +528,9 @@ def trousers(fine=700, ease=0.012, turn_up=0.0, bottom=0.056, waist=0.935, folds
             knee = np.exp(-0.5 * ((y - 0.470) / 0.045) ** 2)
             e = e + folds * 0.0105 * knee * (0.30 + 0.70 * ramp(-q[:, 2], -0.03, 0.03)) * ridge((y - 0.47) / 0.062 + 0.5 + 0.22 * np.sin(a))
             low = np.exp(-0.5 * ((y - (bottom + 0.066)) / 0.040) ** 2)
+            if clip:                            # what is held lies flat, and stands off the heel below
+                low = low * (1 - np.exp(-0.5 * ((y - clip) / np.where(y < clip, 0.012, 0.030)) ** 2))
+                e = e + 0.009 * (1 - ramp(y, bottom + 0.020, clip - 0.006)) * ramp(-q[:, 2], 0.0, 0.05)
             e = e + folds * 0.0125 * low * ridge((y - bottom) / 0.064 + 0.16 * np.sin(a + 0.5))
             hip = np.exp(-0.5 * ((y - 0.80) / 0.045) ** 2) * ramp(q[:, 2], 0.0, 0.05)
             e = e + folds * 0.006 * hip * ridge((y + 0.55 * q[:, 0]) / 0.064)
@@ -535,6 +540,8 @@ def trousers(fine=700, ease=0.012, turn_up=0.0, bottom=0.056, waist=0.935, folds
         if tuck:                                # cloth that is drawn in by the boot and bulges over it
             into = ramp(y, tuck - 0.004, tuck + 0.050)
             d = thin(q) + (d - thin(q)) * into - 0.0070 * np.exp(-0.5 * ((y - tuck - 0.040) / 0.020) ** 2)
+        if wide:                                # wide legs that touch would be sewn together
+            d = np.maximum(d, (0.022 if turn_up else 0.011) - q[:, 0] - 0.2 * ramp(y, 0.64, 0.74))
         d = smin(d, seat(q), 0.05)
         o = smin(leg(q * m, ease * 0.75), seat(q * m), 0.05)
         return smin(smin(d, o, 0.012), trunk(p, ease), 0.045)

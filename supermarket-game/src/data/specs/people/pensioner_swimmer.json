@@ -1,0 +1,35 @@
+{
+  "kind": "pensioner",
+  "name": "The swimming teacher",
+  "age": 70,
+  "height": 1.74,
+  "eyes": 1.55,
+  "skin": "cocoa",
+  "brows": "oat",
+  "iris": "ink",
+  "head": { "odd": -0.6, "flush": 0.6, "width": 0.93, "height": 1.06, "depth": 1.0, "crown": 0.5, "square": 2.1, "jaw": 0.9, "chin": 0.95, "cheeks": 0.55, "cheek_y": 0.006, "hollow": 0.25, "age": 0.6, "nose": "broad", "nose_out": 0.95, "nose_wide": 0.92, "ears": 0.95, "eye": 1.05, "eye_gap": 1.02, "lid": 42, "bags": 0.4, "brow": 0.9, "brow_arch": 1.2, "mouth": 1.1, "lips": 1.7 },
+  "resting": { "brow_l": [6, 0], "brow_r": [3, 0] },
+  "mouth": "smile",
+  "hair": { "style": "cloud", "ink": "milk", "fine": 520, "with": { "size": 0.3, "long": 0.7 } },
+  "build": { "base": "thin", "scale": { "pelvis": [0.96, 1, 0.92], "clavicle_l": [1.0, 1, 0.96], "thigh_l": [0.88, 0.97, 0.9], "calf_l": [0.86, 0.97, 0.88], "neck": [0.86, 1.1, 0.86] } },
+  "posture": { "spine_01": [-3, 0, 0], "spine_02": [-1, 0, 0], "spine_03": [-1, 0, 0], "neck": [4, 0, 0], "head": [-2, 0, 0], "clavicle_l": [0, 0, -2] },
+  "idle": "wait_folded",
+  "walk": "walk_brisk",
+  "fine": 940,
+  "wear": [
+    { "part": "jumper", "inks": ["tomato", "tomato", "tomato"], "fine": 150, "with": { "neck": "roll", "ease": 0.011, "under": 1.0 } },
+    { "part": "coat", "inks": ["butter", "navy", "navy"], "pattern": "cloth_window", "fine": 640, "with": { "low": 1.05, "hem": 0.4, "flare": 0.02, "buttons": 2, "pockets": "patch", "ease": 0.024 } },
+    { "part": "trousers", "inks": ["navy"], "fine": 300, "with": { "bottom": 0.05, "wide": 0.012 } },
+    { "part": "shoe", "inks": ["milk", "tomato", "tomato"] }
+  ],
+  "items": [
+    { "part": "scarf", "inks": ["apricot", "milk"], "pattern": "cloth_band", "worn": false, "with": { "over": 0.034, "long": [0.8, 0.93], "fringe": false } },
+    { "part": "spectacles", "inks": ["tomato"], "worn": false, "with": { "kind": "round" } }
+  ],
+  "vary": [
+    [{ "coat": { "inks": ["teal", "milk", "milk"], "pattern": "cloth_stripe" }, "jumper": ["mustard", "mustard", "mustard"], "trousers": ["cocoa"] }, { "coat": ["berry", "berry", "brass"], "jumper": ["milk", "milk", "milk"], "trousers": ["soot"] }],
+    [{ "scarf": true }],
+    [{ "spectacles": true }],
+    [{ "hair": "steel" }]
+  ]
+}

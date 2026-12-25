@@ -52,6 +52,8 @@ def march(f, lo, hi, step):
 
 STRETCH = 9.0       # a turn of the surface makes an edge count at most sqrt(1 + this) times as long
 RIM = 1.35          # edges on borders and seams are made this much shorter than others
+ON = 1e-5            # metres: nearer than this is on a line
+AWAY = 0.006         # and farther than this is away from it
 
 
 def reach(p, a, b, c):
@@ -219,6 +221,32 @@ class Skin:
             self.VF[b].add(i)
             self.VF[c].add(i)
         self.E = {e: m for e, m in self.E.items() if self.VF[e[0]] & self.VF[e[1]]}
+
+    def claim(self, k):
+        """The new border belongs to lines[k] everywhere, also where whole triangles lay on the line and slice() could not
+        tell on which side."""
+        bit = 1 << k
+        for key in self.open_edges():
+            on = np.abs(self.lines[k](np.array([self.P[i] for i in key]))) < ON
+            if key not in self.E and on.all():
+                self.E[key] = bit
+                for i in key:
+                    self.M[i] |= bit
+
+    def open_edges(self):
+        """Those with a triangle on one side only."""
+        n = {}
+        for t in self.F:
+            if t is not None:
+                a, b, c = t
+                for key in ((a, b) if a < b else (b, a), (b, c) if b < c else (c, b), (c, a) if c < a else (a, c)):
+                    n[key] = n.get(key, 0) + 1
+        return [key for key, m in n.items() if m == 1]
+
+    def torn(self, cuts):
+        """Whether the surface ends somewhere far from every cut."""
+        p = np.array(self.P)[np.unique(self.open_edges()).astype(int)]
+        return bool(cuts) and len(p) > 0 and bool(np.any(np.min([np.abs(g(p)) for g in self.lines[:cuts]], 0) > AWAY))
 
     def largest(self, keep=1):
         n = len(self.P)
@@ -684,29 +712,39 @@ def within(g, zone):
     return lambda p: np.minimum(g(p), -zone(p))
 
 
-def skin(f, lo, hi, step, triangles, cuts=(), seams=(), half=True, small=0.006, large=0.08, wish=None, spread=0.03, rounds=9, pieces=1):
+def skin(f, lo, hi, step, triangles, cuts=(), seams=(), half=True, small=0.006, large=0.08, wish=None, spread=0.03, rounds=9, pieces=1, heal=True):
     """Meshes the zero surface of f. `cuts` are volumes: the part inside stays, the rest is cut off with a clean
-    border. `seams` are lines the edges must follow. With `half` only x >= 0 is made, ready for mirrored()."""
+    border. `seams` are lines the edges must follow. With `half` only x >= 0 is made, ready for mirrored().
+    `heal` is for whatever shows its borders; those of a head lie under hair and collar."""
     cuts, seams = list(cuts), list(seams)
     if half:
         cuts = [lambda p: -p[:, 0]] + cuts
         lo = (max(lo[0], -2.5 * step), lo[1], lo[2])
     lines = cuts + seams
-    v, t = march(f, lo, hi, step)
-    v = settle(f, v, (), 1)
-
-    size = Size(f, v, t, small, large, wish, spread)
-    s = Skin(f, v, t, lines, size)
-    for k in range(len(lines)):
-        s.slice(k)
-        if k < len(cuts):
-            s.drop(k)
-    if not s.F:
-        raise Gone
-    s.largest(pieces)
-    # what was cut off or fell off must not count any more
-    left = cKDTree(s.arrays()[0])
-    size.fit(triangles, lambda p: left.query(p, distance_upper_bound=1.5 * step)[0] < 1.5 * step)
-    s.run(rounds, border=(1 << len(cuts)) - 1)
-    v, t, mark = s.arrays()
-    return Piece(v, t, shading(f, v, size), mark, dict(s.E))
+    raw, faces = march(f, lo, hi, step)
+    raw = settle(f, raw, (), 1)
+    # The second time the border is made sure of, for the few pieces that come out with a hole beside it.
+    out = None
+    for sure in (False, True):
+        size = Size(f, raw, faces, small, large, wish, spread)
+        s = Skin(f, raw, faces, lines, size)
+        for k in range(len(lines)):
+            s.slice(k)
+            if k < len(cuts):
+                s.drop(k)
+                if sure:
+                    s.claim(k)
+        if not s.F:
+            raise Gone
+        s.largest(pieces)
+        # what was cut off or fell off must not count any more
+        left = cKDTree(s.arrays()[0])
+        size.fit(triangles, lambda p: left.query(p, distance_upper_bound=1.5 * step)[0] < 1.5 * step)
+        s.run(rounds, border=(1 << len(cuts)) - 1)
+        torn = heal and s.torn(len(cuts))
+        if out is None or not torn:
+            v, t, mark = s.arrays()
+            out = Piece(v, t, shading(f, v, size), mark, dict(s.E))
+        if not torn:
+            break
+    return out

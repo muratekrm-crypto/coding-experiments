@@ -1,5 +1,5 @@
 /**
- * What somebody always has with them and holds in the left hand: a briefcase, a handbag, a walking stick. When the hand is
+ * What somebody always has with them and holds in the left hand: a briefcase, a handbag, a walking stick, an umbrella. When the hand is
  * needed for a basket or a bag, it goes under the arm. art/people/belongings.py makes these things as they hang from the
  * grip, y up and z ahead; here they get a joint of their own, behind the eyes.
  */
@@ -10,7 +10,7 @@ import { soft, type Puppet } from './puppet';
 import type { Root } from './track';
 import type { Pack } from '../pack';
 
-export type Held = 'briefcase' | 'handbag' | 'stick';
+export type Held = 'briefcase' | 'handbag' | 'stick' | 'umbrella';
 
 interface Tucked {
   /** Where its grip is under the arm: metres outwards from the ribs, above the joint of the chest, and ahead. */
@@ -25,6 +25,7 @@ const TUCKED: Record<Held, Tucked> = {
   briefcase: { at: [0.068, 0.2, -0.05], turn: [0.1, 0, 0.1], room: 0.2 },
   handbag: { at: [0.074, 0.24, -0.03], turn: [0.06, 0, 0.12], room: 0.24 },
   stick: { at: [0.04, 0.14, 0.24], turn: [1.2, 0.06, 0], room: 0.07 },
+  umbrella: { at: [0.045, 0.13, 0.2], turn: [1.25, 0.06, 0], room: 0.09 },
 };
 /** From the joint of the chest to the ribs, clothes included (metres, usual width). */
 const RIBS = { wide: 0.152, clothes: 0.03 };

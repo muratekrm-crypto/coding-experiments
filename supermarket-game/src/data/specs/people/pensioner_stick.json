@@ -36,11 +36,13 @@
   "hat": { "part": "cap", "inks": ["moss", "moss", "walnut"], "pattern": "felt", "fine": 280, "with": { "kind": "flat", "full": 1.15 } },
   "items": [
     { "part": "spectacles", "inks": ["cocoa"], "with": { "kind": "round" } },
-    { "part": "stick", "inks": ["walnut", "ink", "brass"] }
+    { "part": "stick", "inks": ["walnut", "ink", "brass"] },
+    { "part": "scarf", "inks": ["sea", "milk"], "pattern": "cloth_stripe", "worn": false, "with": { "over": 0.034, "long": [0.8, 0.93], "fringe": false, "turns": [12, 6] } }
   ],
   "vary": [
-    [{ "jacket": ["navy", "navy", "brass"], "hat": ["navy", "navy", "brass"], "jumper": ["tomato", "tomato", "tomato"] }, { "jacket": ["clay", "clay", "cocoa"], "hat": ["cocoa", "cocoa", "cocoa"], "jumper": ["teal", "teal", "teal"], "trousers": ["soot"] }],
-    [{ "hair": ["clay", "milk"] }],
-    [{ "spectacles": null }]
+    [{ "jacket": ["navy", "navy", "brass"], "hat": ["navy", "navy", "brass"], "jumper": ["tomato", "tomato", "tomato"], "shoe": ["walnut", "ink", "ink"] }, { "jacket": { "inks": ["clay", "cocoa", "cocoa"], "pattern": "cloth_check" }, "hat": ["cocoa", "cocoa", "cocoa"], "jumper": ["teal", "teal", "teal"], "trousers": ["soot"], "shoe": ["soot", "oat", "ink"] }],
+    [{ "hat": null }],
+    [{ "scarf": true, "spectacles": null }],
+    [{ "hair": ["clay", "milk"] }]
   ]
 }

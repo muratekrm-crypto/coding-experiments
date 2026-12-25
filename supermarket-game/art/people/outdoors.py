@@ -32,10 +32,12 @@ def mantle(flare, folds, hem):
 
 
 def coat(fine=960, hem=0.470, front='open', low=1.115, lapel=0.060, collar=(0.030, 0.046, 0.066), double=False, buttons=3, belt=0.0, pockets='patch', breast=False,
-         flare=0.012, folds=1.0, ease=0.026, waist=0.0, sleeve=WRIST - 0.006, cuffs=0.0, facing=1, detail=True):
+         flare=0.012, folds=1.0, ease=0.026, waist=0.0, sleeve=WRIST - 0.006, cuffs=0.0, facing=1, detail=True, yoke=0.0, toggles=0, hood=0.0):
     """front: 'open' down to `low` with lapels, or 'closed' to the throat. collar: how high it stands, how far it falls, and
-    how long its points are. double: two rows of buttons. pockets: 'patch', 'flap', 'welt' or None. cuffs: width of a strap
-    round the sleeve. facing: slot of collar and lapels. Slot 2 is the second cloth (belt, straps), slot 3 the buttons."""
+    how long its points are; a closed coat with three noughts has none. double: two rows of buttons. pockets: 'patch', 'flap', 'welt' or None. cuffs: width of a strap
+    round the sleeve. facing: slot of collar and lapels. yoke: height
+    from which on shoulders and back are leather, for those who carry things. toggles: so many wooden ones on cords instead of
+    buttons. hood: how large a hood lies on the back. Slot 2 is the second cloth (belt, straps, yoke, cords), slot 3 the buttons."""
     shape = mantle(flare, folds, hem)
     f = wardrobe.top(ease, 0.0, waist, (ease * 0.98, ease * 1.06, ease * 0.92), end=sleeve, over=None, folds=0.9, stack=1.15, throat=0.0165, shape=shape)
     open_ = front == 'open'
@@ -45,8 +47,9 @@ def coat(fine=960, hem=0.470, front='open', low=1.115, lapel=0.060, collar=(0.03
     if open_:
         cuts.append((wardrobe.vee(low, high, wide, power), (0.004, 0.012)))
     wide_ = max(flare - 0.03, 0)
-    main = sew(f, (-0.02, hem - 0.05, -0.25 - wide_), (0.60, 1.42, 0.26 + wide_), 0.0085, fine / 2, cuts=cuts, seams=[wardrobe.armhole], region=wardrobe.lies_on_arm,
-               dress=(Dress(round_trunk), Dress(round_arm)), wish=wardrobe.finer_at_elbow(sleeve), weigh=dict(skirt=1.0))
+    main = sew(f, (-0.02, hem - 0.05, -0.25 - wide_), (0.60, 1.42, 0.26 + wide_), 0.0085, fine / 2, cuts=cuts, seams=[wardrobe.armhole, *([lambda p: yoke - p[:, 1]] if yoke else [])],
+               region=(lambda c: np.where(wardrobe.lies_on_arm(c), 1, 2 * (c[:, 1] > yoke))) if yoke else wardrobe.lies_on_arm,
+               dress=(Dress(round_trunk), Dress(round_arm), Dress(round_trunk, 'leather', 2)), wish=wardrobe.finer_at_elbow(sleeve), weigh=dict(skirt=1.0))
     parts = [main]
     stand, fall, point = collar
     if open_:
@@ -54,8 +57,8 @@ def coat(fine=960, hem=0.470, front='open', low=1.115, lapel=0.060, collar=(0.03
         r = wardrobe.ring(f, [0.8], 0.0, 0.0, y0, slope)[0]
         gap = float(np.arcsin(min(wide / np.hypot(r[0], r[2] + 0.026), 0.95)))
         parts.append(wardrobe.collar(f, stand, fall, point, gap=gap, spread=0.62, lift=0.0105, slot=facing, off=0.0050, y=y0, slope=slope, open_=0.004, front=0.62, thick=0.0055, steps=11, beside=0.72))
-    else:
-        parts.append(wardrobe.collar(f, stand, fall, point, gap=0.12, spread=0.34, lift=0.0070, slot=facing, off=0.0040, y=y0, slope=slope, front=0.80, thick=0.0055, steps=11, beside=0.72))
+    elif stand:
+        parts.append(wardrobe.collar(f, stand, fall, point, gap=0.12, spread=0.34, lift=0.0070, slot=facing, off=0.0040, y=y0, slope=slope, front=0.80, thick=0.0055, steps=11, beside=0.72, shade=0.8))
     # the edge of the front that lies on top
     x = 0.080 if double else 0.030
     start = low - 0.004 if open_ else 1.326
@@ -64,7 +67,9 @@ def coat(fine=960, hem=0.470, front='open', low=1.115, lapel=0.060, collar=(0.03
     xs = np.concatenate([[0.003 if open_ else x - 0.006, x * 0.85 if open_ else x], np.full(k, x), [x - 0.014]])
     parts.append(lip(f, np.stack([xs, ys, 0 * ys], 1), 0.028, 0.0042))
     ys = np.linspace(start - (0.022 if open_ else 0.040), max(hem + 0.17, 0.800) if hem < 0.75 else hem + 0.075, buttons)
-    if detail and not is_far():
+    if toggles and not is_far():
+        parts += _toggles(f, np.linspace(1.262, max(hem + 0.17, 0.830), toggles))
+    elif detail and not is_far():
         for s in ((1, -1) if double else (1,)):
             parts += buttoned(f, ys, s * 0.052 if double else 0.010, 0.0115, lift=0.0030, sides=9)
     if belt:
@@ -78,6 +83,8 @@ def coat(fine=960, hem=0.470, front='open', low=1.115, lapel=0.060, collar=(0.03
         parts.append(patch(f, c, (0.30, 0.12, 1), (0.10, 1, 0), 0.030, 0.0085, 0.0050, nx=2, ny=1, slot=facing).weigh())
     if cuffs:
         parts.append(wardrobe.tube_band(f, sleeve - 0.024, cuffs, 0.0035, slot=2, inside=0.012))
+    if hood:
+        parts.append(_hood(f, hood, 'cloth'))
     return hanging(join(*parts))
 
 
@@ -87,6 +94,23 @@ def jacket(fine=980, hem=0.785, front='open', low=1.080, lapel=0.052, collar=(0.
     return coat(fine, hem, front, low, lapel, collar, buttons=buttons, pockets=pockets, breast=breast, flare=flare, folds=folds, ease=ease, waist=waist, sleeve=sleeve, **more)
 
 
+def _toggles(f, ys):
+    """Wooden pegs that go through loops of cord, each cord held by a patch on either side of the front."""
+    from cloth import ribbon
+    parts = []
+    for y in ys:
+        way = (0, 0, 1)
+        cord = onto(f, np.array([[x, y, 0.0] for x in (-0.050, -0.020, 0.014, 0.050)]), way, 0.0, 0.26)
+        parts.append(ribbon(f, cord, 0.0095, 0.0060, 0.003, columns=5, slot=2, mat='leather'))
+        for x in (-0.054, 0.056):
+            c = onto(f, np.array([[x, y, 0.0]]), way, 0.0, 0.26)[0]
+            parts.append(patch(f, c, (0.25 * np.sign(x), 0, 1), (0, 1, 0), 0.0125, 0.0165, 0.0062, nx=1, ny=1, slot=2, mat='leather'))
+        a, b = onto(f, np.array([[0.004, y - 0.022, 0.0], [0.004, y + 0.022, 0.0]]), way, 0.0145, 0.26)
+        peg = rod([a, a * 0.75 + b * 0.25, a * 0.25 + b * 0.75, b], [0.0040, 0.0070, 0.0070, 0.0040], 6, mat='wood', slot=3)
+        parts.append(peg)
+    return [p.weigh(skirt=1.0) for p in parts]
+
+
 CAPE = [  # height, half width, half depth, middle: a bell that begins under the arms
     (0.440, 0.352, 0.292, 0.003), (0.560, 0.330, 0.268, 0.001), (0.700, 0.297, 0.236, -0.001), (0.820, 0.265, 0.207, -0.003), (0.940, 0.231, 0.178, -0.005), (1.050, 0.198, 0.150, -0.005),
     (1.130, 0.177, 0.131, -0.005), (1.200, 0.165, 0.117, -0.006), (1.255, 0.150, 0.102, -0.011), (1.305, 0.111, 0.081, -0.017), (1.350, 0.067, 0.063, -0.020),
@@ -94,10 +118,11 @@ CAPE = [  # height, half width, half depth, middle: a bell that begins under the
 cape_stack = Stack(CAPE)
 
 
-def cape(fine=1050, hem=0.545, room=0.0, folds=1.0, buttons=5, hood=1.0, sleeve=WRIST - 0.036, wide=0.060, mat='cloth'):
+def cape(fine=1050, hem=0.545, room=0.0, folds=1.0, buttons=5, hood=1.0, sleeve=WRIST - 0.036, wide=0.060, mat='cloth', soft=0.0):
     """A rain cape with sleeves, as half the harbour wears it: oilskin in one wide bell from the shoulders to the thigh, with
     a hood that lies on the back. The sleeves are as wide as the rest of it, `wide` metres of room round the wrist, so arms may
-    go wherever they like and the bell hangs on. room: metres wider at the hem. Arms stand off from it: `wardrobe.OFF`."""
+    go wherever they like and the bell hangs on. room: metres wider at the hem. soft:
+    metres over which the back bends, for small people without a hood on it. Arms stand off from it: `wardrobe.OFF`."""
     def shape(p, ease):
         a = np.abs(np.arctan2(p[:, 0], p[:, 2] + 0.01))
         down = np.clip((1.150 - p[:, 1]) / 0.54, 0, 1.2)
@@ -123,10 +148,10 @@ def cape(fine=1050, hem=0.545, room=0.0, folds=1.0, buttons=5, hood=1.0, sleeve=
         parts += _pockets(f, 'flap', 0.850, True)
     if hood:
         parts.append(_hood(f, hood, mat))
-    return _bell(join(*parts), on_sleeve)
+    return _bell(join(*parts), on_sleeve, soft)
 
 
-def _bell(part, on_sleeve):
+def _bell(part, on_sleeve, soft):
     """Cloth that stands off the body: what lies outside the sleeves is weighed as if it lay on the trunk, or it would take
     itself for a piece of the arm and go up with it like a wing."""
     v = part.v
@@ -134,7 +159,8 @@ def _bell(part, on_sleeve):
     trunk = v.copy()
     trunk[:, 0] = np.sign(v[:, 0]) * (np.abs(v[:, 0]) + (near - np.abs(v[:, 0])) * ramp(1.215 - v[:, 1], 0.0, 0.070))
     on = ramp(on_sleeve(v), -0.034, 0.012)[:, None]
-    part.w = weights.field(v, skirt=1.0) * on + weights.field(trunk, skirt=1.0) * (1 - on)
+    bends = [weights.field(trunk + [0, dy, 0], skirt=1.0) for dy in ((-soft, -soft / 2, 0, soft / 2, soft) if soft else (0,))]
+    part.w = weights.field(v, skirt=1.0) * on + sum(bends) / len(bends) * (1 - on)
     return part
 
 

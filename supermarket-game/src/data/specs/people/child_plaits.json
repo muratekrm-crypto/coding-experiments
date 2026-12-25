@@ -33,10 +33,13 @@
     { "part": "shoe", "inks": ["ink", "ink", "ink"], "with": { "laces": 0 } }
   ],
   "items": [
-    { "part": "bows", "inks": ["tomato", "butter"], "with": { "one": true, "size": 0.044 } }
+    { "part": "bows", "inks": ["tomato", "butter"], "with": { "one": true, "size": 0.044 } },
+    { "part": "spectacles", "inks": ["teal"], "worn": false, "with": { "kind": "round" } }
   ],
   "vary": [
-    [{ "pinafore": ["berry", "berry", "milk"], "legs": ["mustard", "mustard", "mustard"] }, { "pinafore": ["sea", "sea", "milk"], "shirt": ["butter", "butter", "butter"] }],
-    [{ "hair": "walnut" }, { "hair": "cocoa" }]
+    [{ "pinafore": { "inks": ["berry", "milk", "milk"], "pattern": "cloth_check" }, "legs": ["mustard", "mustard", "mustard"], "bows": ["mustard", "milk"] }, { "pinafore": ["sea", "sea", "milk"], "shirt": { "inks": ["butter", "tomato", "butter"], "pattern": "cloth_band" } }],
+    [{ "bows": null, "spectacles": true }, { "bows": null }],
+    [{ "hair": "walnut" }, { "hair": "cocoa" }],
+    [{ "shoe": ["mustard", "ink", "ink"] }]
   ]
 }

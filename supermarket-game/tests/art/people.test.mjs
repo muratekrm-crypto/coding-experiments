@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { grains, materials, palette } from '../../src/data/index';
 import { kinds } from '../../src/data/kinds';
 import { createCast } from '../../src/render/people/cast';
+import { dress, outfits } from '../../src/render/people/looks';
 import { createPoser } from '../../src/render/people/pose';
 import { readPack } from '../../tools/lib/pack.mjs';
 import { ROOT } from '../../tools/lib/paths.mjs';
@@ -44,36 +45,40 @@ it('has everybody who has a recipe, in the size the recipe says', () => {
   }
 });
 
-it('has at least two strangers for every kind of people that come in', () => {
-  for (const { id } of kinds.all) expect(names.filter((name) => people[name].kind === id).length, id).toBeGreaterThan(1);
+it('has at least five strangers for every kind of people that come in', () => {
+  for (const { id } of kinds.all) expect(names.filter((name) => people[name].kind === id).length, id).toBeGreaterThan(4);
   for (const id of names) expect(kinds.has(people[id].kind ?? 'commuter'), id).toBe(true);
 });
 
 describe.each(names)('%s', (id) => {
   const { parts, idle, walk, mouth, vary = [], held } = people[id];
 
-  it('keeps to the budget, near and far', () => {
-    const triangles = (level) => parts.reduce((sum, { shape }) => sum + meshes[shape].lods[level].i[1] / 3, 0);
+  it('keeps to the budget, near and far, whatever it has on', () => {
+    const ways = outfits(vary).map((choice) => dress({ parts, vary }, choice));
+    const triangles = (level) => Math.max(...ways.map((worn) => parts.reduce((sum, { shape }, part) => sum + (worn[part] ? meshes[shape].lods[level].i[1] / 3 : 0), 0)));
     expect(triangles(0)).toBeLessThanOrEqual(7000);
     expect(triangles(1)).toBeLessThanOrEqual(2500);
   });
 
   it('wears inks, patterns, clips and a mouth that exist', () => {
     const changes = vary.flat(2);
-    for (const [part, inks] of changes) expect(inks === null || inks.length === parts[part].inks.length, parts[part].part).toBe(true);
-    for (const { shape, inks, pattern } of [...parts, ...changes.map(([part, other]) => ({ ...parts[part], inks: other ?? [] }))]) {
+    for (const [part, how] of changes) if (Array.isArray(how)) expect(how.length, parts[part].part).toBe(parts[part].inks.length);
+    const dyed = changes.filter(([, how]) => Array.isArray(how)).map(([part, inks, pattern]) => ({ shape: parts[part].shape, inks, pattern }));
+    for (const { shape, inks, pattern } of [...parts, ...dyed]) {
       expect(inks.filter((ink) => ink && !(ink in palette)), shape).toEqual([]);
       if (pattern) expect(materials.get(pattern).number, shape).toBeGreaterThan(0);
     }
     expect([idle, walk].every((clip) => clip in clips) && mouths.includes(mouth)).toBe(true);
   });
 
-  it('has choices that differ, and one of what it holds', () => {
+  it('has choices that differ, and always what it holds', () => {
     for (const choices of vary) {
       expect(choices[0]).toEqual([]);
       expect(new Set(choices.map((choice) => JSON.stringify(choice))).size).toBe(choices.length);
     }
-    if (held) expect(parts.filter(({ part }) => part === held.part)).toHaveLength(1);
+    if (!held) return;
+    expect(parts.filter(({ part }) => part === held.part)).toHaveLength(1);
+    expect(vary.flat(2).filter(([part, how]) => parts[part].part === held.part && !Array.isArray(how))).toEqual([]);
   });
 
   it.each(['idle_1', idle])('stands on its soles in %s', (clip) => {
@@ -126,6 +131,54 @@ function slip(id, clip, name, side) {
   }
   return most;
 }
+
+/** Borders of a surface that go round no more than five corners and are wider than two fingers: triangles that are missing. */
+function holesIn({ v: [first], i: [from, corners] }) {
+  const places = new Map();
+  const at = (k) => {
+    const place = AXES.map((axis) => position[(first + index[k]) * 3 + axis]);
+    const key = place.map((x) => Math.round(x * 10000)).join();
+    places.set(key, place);
+    return key;
+  };
+  const edges = new Map();
+  for (let k = from; k < from + corners; k += 3) {
+    const [a, b, c] = [at(k), at(k + 1), at(k + 2)];
+    for (const [x, y] of [[a, b], [b, c], [c, a]]) if (x !== y) edges.set([x, y].toSorted().join(' '), (edges.get([x, y].toSorted().join(' ')) ?? 0) + 1);
+  }
+  const next = new Map();
+  for (const [key, times] of edges) {
+    if (times !== 1) continue;
+    const [a, b] = key.split(' ');
+    for (const [x, y] of [[a, b], [b, a]]) next.set(x, [...(next.get(x) ?? []), y]);
+  }
+  const filled = Array.from({ length: corners / 3 }, (_, n) => [0, 1, 2].map((corner) => at(from + n * 3 + corner)));
+  const holes = [];
+  while (next.size > 0) {
+    const round = [next.keys().next().value];
+    for (const x of round) {
+      for (const y of next.get(x) ?? []) if (!round.includes(y)) round.push(y);
+      next.delete(x);
+    }
+    const [wide, high, deep] = AXES.map((axis) => { const all = round.map((x) => places.get(x)[axis]); return Math.max(...all) - Math.min(...all); });
+    // The end of a trouser leg in a boot is flat, and nobody sees it. A patch or a button lies open on the cloth.
+    const near = new Set(filled.filter((three) => three.some((key) => round.includes(key))).flat());
+    const isPatch = filled.every((three) => three.every((key) => near.has(key)) || !three.some((key) => near.has(key)));
+    if (round.length <= 5 && !isPatch && Math.max(wide, deep) > 0.02 && high > 0.002) holes.push(places.get(round[0]).map((x) => Number(x.toFixed(3))));
+  }
+  return holes;
+}
+
+it('has no holes in what people wear', () => {
+  const holes = {};
+  for (const [name, { lods: [near] }] of Object.entries(meshes)) {
+    if (/^(boilersuit|shirt|pinafore|jumper|jacket|cape|coat|cardigan|dress|skirt|trousers|dungarees|legs)\./.test(name) || /\.(hat|hair|hair_bare)$/.test(name)) {
+      const found = holesIn(near);
+      if (found.length > 0) holes[name] = found;
+    }
+  }
+  expect(holes).toEqual({});
+});
 
 it('poses people exactly as the workshop does', () => {
   const proofs = json('tests/art/people.json');

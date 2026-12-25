@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import sys
+from itertools import product
 from multiprocessing import Pool
 
 for name in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS'):
@@ -157,7 +158,7 @@ def sizes(person):
     v, part = next((v, p) for name, p, _, v, _ in shape if name == 'head')
     eye = part.mat[:, 0] == MATERIALS.index('eye')
     head = person.build.matrices(stoop(person.posture, world)[None], RIG.at[:1])[0][RIG['head']]
-    tops = [float(v[:, 1].max()) for name, _, _, v, _ in shape if name in ('head', 'hair')]
+    tops = [float(v[:, 1].max()) for name, _, _, v, _ in shape if name in ('head', 'hair', 'hair_bare')]
     top = max(tops + ([head[1] @ [0, person.head.y(1.0), -0.012, 1]] if person.recipe.get('hat') else []))
     return round(top - floor, 2), round(float(v[eye, 1].mean()) - floor, 2)
 
@@ -189,23 +190,46 @@ def check(recipe, height, eyes):
 
 def varied(recipe, names):
     """What `vary` changes, as the game wants it: for each row of the recipe the choices, the recipe itself first, and for
-    each choice the parts that look different, by their place in `names`, with their inks or null."""
-    looks = {o.name: o.look.inks for o in orders(recipe)}
-    rows, wrong = [], []
-    for row in recipe.get('vary', []):
+    each choice the parts that look different, by their place in `names`: with their inks, with null if they stay at home,
+    with true if they are put on; and behind the inks another cloth, if it changes."""
+    looks = {o.name: o for o in orders(recipe)}
+    rows, wrong, moved = [], [], {}
+    for row, choices in enumerate(recipe.get('vary', [])):
         rows.append([[]])
-        for change in row:
-            other = {o.name: o.look.inks for o in orders(changed(recipe, change))}
-            rows[-1].append([[names.index(n), other.get(n)] for n in names if other.get(n) != looks[n]])
-            wrong += [f'{recipe["id"]}.json: no ink "{x}"' for inks in other.values() for x in inks if x and x not in INKS]
+        for change in choices:
+            other = {o.name: o for o in orders(changed(recipe, change))}
+            rows[-1].append([])
+            for place, n in enumerate(names):
+                was, is_ = looks[n], other[n]
+                if is_.worn != was.worn:
+                    rows[-1][-1].append([place, True if is_.worn else None])
+                    if moved.setdefault(n, row) != row:
+                        wrong.append(f'{recipe["id"]}.json: two rows say whether the {n} is worn')
+                if is_.look.pattern != was.look.pattern:
+                    rows[-1][-1].append([place, is_.look.inks, is_.look.pattern])
+                elif is_.look.inks != was.look.inks:
+                    rows[-1][-1].append([place, is_.look.inks])
+            wrong += [f'{recipe["id"]}.json: no ink "{x}"' for o in other.values() for x in o.look.inks if x and x not in INKS]
+            wrong += [f'{recipe["id"]}.json: no material "{o.look.pattern}"' for o in other.values() if o.look.pattern and o.look.pattern not in TABLE]
     return rows, wrong
+
+
+def most(meshes, parts, rows):
+    """The triangles of somebody, near and far, in whatever they may have on."""
+    out = [0, 0]
+    for choice in product(*rows):
+        worn = {place: not p.get('off') for place, p in enumerate(parts)}
+        worn.update({place: how is True for change in choice for place, how, *_ in change if how in (None, True)})
+        for far in (0, 1):
+            out[far] = max(out[far], sum(meshes[p['shape']]['lods'][far]['i'][1] // 3 for place, p in enumerate(parts) if worn[place]))
+    return out
 
 
 def put_person(blocks, meshes, name):
     recipe = load(name)
     name = recipe['id']
     near = Person(recipe)
-    parts, count = [], [0, 0]
+    parts = []
     for o in orders(recipe):
         shape = f'{name}.{o.name}' if o.own else f'{o.name}.{o.key}'
         if shape not in meshes:
@@ -213,9 +237,7 @@ def put_person(blocks, meshes, name):
             if not any(map(len, made)):
                 continue                        # all of the hair is under a scarf
             meshes[shape] = dict(bounds=BOUNDS, lods=[put_part(blocks, p, far) for far, p in enumerate(made)])
-        for far in (0, 1):
-            count[far] += meshes[shape]['lods'][far]['i'][1] // 3
-        parts.append(dict(part=o.name, shape=shape, inks=o.look.inks, **({'pattern': o.look.pattern} if o.look.pattern else {})))
+        parts.append(dict(part=o.name, shape=shape, inks=o.look.inks, **({'pattern': o.look.pattern} if o.look.pattern else {}), **({} if o.worn else {'off': True})))
     recipe = near.recipe
     height, eyes = sizes(near)
     about = dict(name=recipe['name'], row=put_body(blocks, near), floor=round(person_floor(near), 5), height=height, eyes=eyes,
@@ -227,6 +249,7 @@ def put_person(blocks, meshes, name):
     if 'vary' in recipe:
         about['vary'], bad = varied(recipe, [p['part'] for p in parts])
         wrong += bad
+    count = most(meshes, parts, about.get('vary', []))
     if count[0] > NEAR or count[1] > FAR:
         wrong.append(f'{name}: {count[0]} triangles near (at most {NEAR}), {count[1]} far (at most {FAR})')
     return about, count, wrong, near

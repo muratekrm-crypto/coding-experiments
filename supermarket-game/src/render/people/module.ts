@@ -64,7 +64,7 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
     others.push({ id: 0, x: player.x, z: player.z, eye: player.crouched ? 1.1 : 1.62, squeezes: false });
     for (const { id, x, z, eye, gait } of all) others.push({ id, x, z, eye, squeezes: gait === 'squeeze' });
     around.tick = tick;
-    crowd.tick(tick, all, plans, around);
+    crowd.tick(tick, all, plans, around, bodies ? undefined : state.faces.of);
   }
 
   const spot = new Matrix4();

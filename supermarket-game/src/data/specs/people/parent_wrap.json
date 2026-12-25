@@ -1,0 +1,35 @@
+{
+  "kind": "parent",
+  "name": "The denim jacket",
+  "age": 31,
+  "height": 1.63,
+  "eyes": 1.46,
+  "skin": "clay",
+  "brows": "ink",
+  "iris": "cocoa",
+  "head": { "odd": 0.5, "flush": 0.9, "width": 0.96, "height": 1.0, "depth": 0.98, "crown": 0.4, "square": 2.0, "jaw": 0.9, "chin": 0.88, "cheeks": 0.7, "cheek_y": 0.003, "nose": "long", "nose_out": 0.8, "nose_long": 0.8, "eye": 1.12, "eye_gap": 1.0, "lid": 42, "brow": 1.15, "brow_arch": 1.0, "mouth": 1.05, "lips": 1.4 },
+  "resting": { "brow_l": [2, 0], "brow_r": [8, -1] },
+  "mouth": "smile",
+  "hair": { "style": "bun", "ink": "ink", "fine": 300 },
+  "build": { "scale": { "pelvis": [1.02, 0.97, 0.98], "spine_01": [0.94, 0.96, 0.94], "spine_02": [0.92, 0.96, 0.94], "spine_03": [0.9, 0.96, 0.94], "clavicle_l": [0.89, 1, 0.94], "upperarm_l": [0.88, 0.94, 0.92], "lowerarm_l": [0.9, 0.94, 0.92], "thigh_l": [0.98, 0.9, 0.98], "calf_l": [0.94, 0.9, 0.94], "hand_l": [0.94, 0.94, 0.94] } },
+  "posture": { "spine_01": [2, 0, 0], "spine_02": [0, 0, 0], "neck": [3, 0, 0], "head": [-4, 0, 0] },
+  "idle": "idle_1",
+  "walk": "walk_brisk",
+  "fine": 900,
+  "wear": [
+    { "part": "jacket", "inks": ["navy", "sky", "brass"], "pattern": "denim", "fine": 860, "with": { "front": "closed", "hem": 0.835, "buttons": 5, "collar": [0, 0, 0], "pockets": "flap", "breast": false, "ease": 0.026, "flare": 0.04, "waist": 0.002 } },
+    { "part": "trousers", "inks": ["oat"], "fine": 460, "with": { "bottom": 0.046, "wide": 0.034, "waist": 0.885, "ease": 0.007 } },
+    { "part": "shoe", "inks": ["milk", "milk", "sky"] }
+  ],
+  "hat": { "part": "wrap", "inks": ["teal", "navy", "brass"], "fine": 700 },
+  "items": [
+    { "part": "satchel", "inks": ["plum", "ink", "brass"], "with": { "over": 0.032, "wide": 0.15, "high": 0.33, "deep": 0.07, "y": 0.93 } },
+    { "part": "spectacles", "inks": ["soot"], "worn": false, "with": { "kind": "square" } }
+  ],
+  "vary": [
+    [{ "hat": { "inks": ["apricot", "tomato", "brass"], "pattern": "cloth_dot" }, "jacket": { "inks": ["tomato", "tomato", "brass"], "pattern": null }, "trousers": ["navy"] }, { "hat": ["milk", "tomato", "brass"], "jacket": { "inks": ["moss", "moss", "brass"], "pattern": null }, "trousers": ["berry"], "satchel": ["mustard", "ink", "brass"] }],
+    [{ "satchel": null }],
+    [{ "spectacles": true }],
+    [{ "shoe": ["tomato", "milk", "milk"] }]
+  ]
+}

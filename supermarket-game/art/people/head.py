@@ -277,7 +277,7 @@ class Head:
             deep = (0.030 if pieces > 1 else 0.015) if is_far() else 0.0070         # few triangles need more overlap below a hat
             cuts.append(lambda p: -deep - hide(p))
         size = dict(step=step * 1.6, small=0.012, large=0.12, spread=0.03, rounds=14) if is_far() else dict(step=step, small=0.0034, large=0.040, spread=spread, rounds=9)
-        return skin(self.volume, (-0.02, throat - 0.03, -0.17), (0.19, self.y(1.0) + 0.05, 0.21), triangles=triangles / 2, cuts=cuts, wish=wish, pieces=pieces, **size)
+        return skin(self.volume, (-0.02, throat - 0.03, -0.17), (0.19, self.y(1.0) + 0.05, 0.21), triangles=triangles / 2, cuts=cuts, wish=wish, pieces=pieces, heal=False, **size)
 
     def crooked(self, p):
         """Both halves of a face are made alike; this is where they stop being so. Eyes stay where they are."""
@@ -533,10 +533,16 @@ class Head:
         area = n[front, 2]
         side = lambda p, q, r: (q[:, 0] - p[:, 0]) * (r[1] - p[:, 1]) - (q[:, 1] - p[:, 1]) * (r[0] - p[:, 0])
         def below(q):
-            """The triangle of the skin that is foremost at q, the shares of its corners, and how far in front it lies."""
+            """The triangle of the skin that is foremost at q, the shares of its corners, and how far in front it lies. Where
+            the skin has ended, below a scarf, it is the nearest one."""
             w = np.stack([side(b, c, q), side(c, a, q), side(a, b, q)], 1) / area[:, None]
             z = np.sum(w * np.stack([a[:, 2], b[:, 2], c[:, 2]], 1), 1)
-            k = int(np.argmax(np.where(w.min(1) > -1e-6, z, -1)))
+            on = w.min(1) > -1e-6
+            if not on.any():
+                w = np.clip(w, 0, 1) / np.clip(w, 0, 1).sum(1, keepdims=True)
+                x, y, z = (np.sum(w * np.stack([a[:, i], b[:, i], c[:, i]], 1), 1) for i in range(3))
+                on = np.hypot(x - q[0], y - q[1]) < np.hypot(x - q[0], y - q[1]).min() + 1e-6
+            k = int(np.argmax(np.where(on, z, -1)))
             return k, np.clip(w[k], 0, 1) / np.clip(w[k], 0, 1).sum(), z[k]
         x = np.linspace(-1, 1, across + 1) * WIDE * self.r['mouth'] / 1000
         rise = np.arange(0, TOP + 0.25, 0.5) / 1000

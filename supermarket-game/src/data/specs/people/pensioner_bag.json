@@ -32,12 +32,15 @@
     { "part": "legs", "inks": ["sand", "sand"], "with": { "stockings": true } },
     { "part": "shoe", "inks": ["walnut", "ink", "ink"], "with": { "high": 0.065, "laces": 0, "heel": 0.026 } }
   ],
+  "hat": { "part": "hat", "inks": ["navy", "tomato"], "pattern": "felt", "fine": 200, "worn": false, "with": { "tall": 0.08, "top": 0.8, "dent": 0.0, "brim": [0.03, 0.034, 0.024], "rise": [-20, -16, 20], "band": 0.022, "low": -0.03 } },
   "items": [
     { "part": "spectacles", "inks": ["berry"], "with": { "kind": "wing", "size": 0.94, "bar": 0.0026 } },
     { "part": "handbag", "inks": ["navy", "navy", "brass"] }
   ],
   "vary": [
-    [{ "cardigan": ["leaf", "leaf", "milk"], "dress": ["butter", "tomato", "milk"], "handbag": ["walnut", "walnut", "brass"] }, { "cardigan": ["navy", "navy", "milk"], "dress": ["blush", "berry", "milk"], "handbag": ["berry", "berry", "brass"] }],
-    [{ "hair": "milk" }, { "hair": "apricot" }]
+    [{ "cardigan": ["leaf", "leaf", "milk"], "dress": { "inks": ["butter", "tomato", "milk"], "pattern": "cloth_dot" }, "handbag": ["walnut", "walnut", "brass"] }, { "cardigan": ["navy", "navy", "milk"], "dress": { "inks": ["blush", "berry", "milk"], "pattern": "cloth_check" }, "handbag": ["berry", "berry", "brass"] }],
+    [{ "hat": true }],
+    [{ "hair": "milk" }, { "hair": "apricot" }],
+    [{ "spectacles": null }]
   ]
 }

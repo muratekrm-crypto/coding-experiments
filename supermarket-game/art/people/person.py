@@ -18,7 +18,9 @@ import knitwear
 import outdoors
 import wardrobe
 import weights
-from cache import remember
+import workwear
+import wound
+from cache import by_word, remember
 from cloth import GAME, MATERIALS, Part, is_far, join, level, sunk
 from head import head_of
 from rig import SPECS, Build
@@ -26,10 +28,16 @@ from rot import euler, rx, rz
 
 
 def load(name):
-    """A recipe by its file name; that name is what the game calls the look of a person. To try something out: the path of
-    any other file that ends in .json."""
+    """A recipe by its file name; that name is what the game calls the look of a person. `commuter_cape#2,1` has the second
+    and the first choice of the two rows of `vary`. To try something out: the path of any other file that ends in .json."""
+    name, _, choices = name.partition('#')
     path = name if name.endswith('.json') else os.path.join(SPECS, name + '.json')
-    return {**json.load(open(path)), 'id': os.path.basename(path)[:-5]}
+    r = {**json.load(open(path)), 'id': os.path.basename(path)[:-5]}
+    for row, choice in zip(r.get('vary', []), choices.split(',') if choices else []):
+        r = changed(r, row[int(choice) - 1]) if int(choice) else r
+    if choices:
+        r['name'] += f' #{choices}'
+    return r
 
 
 def shaped(r):
@@ -49,27 +57,27 @@ def shaped(r):
 
 
 def changed(r, change):
-    """A recipe with one choice of its `vary`: {part: other inks, or null to leave it out}; `hair` is an ink, or two of them,
-    for hair, brows and beard."""
+    """A recipe with one choice of its `vary`: what each part named there looks like instead. A list are other inks; null
+    leaves the part at home, true puts on one that is `"worn": false`; {"inks": …, "pattern": …} changes the cloth too.
+    `hair` is an ink, or two of them, for hair, brows and beard."""
     r = copy.deepcopy(r)
-    for name, inks in change.items():
+    for name, how in change.items():
         if name == 'hair':
-            first, *more = [inks] if isinstance(inks, str) else inks
+            first, *more = [how] if isinstance(how, str) else how
             r['brows'] = more[-1] if more and 'second' not in r['hair'] else first
             for q in (r['hair'], r.get('beard')):
                 if q:
                     q.update({k: ink for k, ink in zip(('ink', 'second'), (first, *more)) if k in q})
             continue
-        if name == 'hat':
-            r['hat'] = {**r['hat'], 'inks': inks} if inks else None
-            continue
-        pile = next(x for x in (r['wear'], r.get('items', [])) if any(w['part'] == name for w in x))
-        w = next(w for w in pile if w['part'] == name)
-        if inks:
-            w['inks'] = inks
-        else:
-            pile.remove(w)
+        w = r['hat'] if name == 'hat' else next(w for w in r['wear'] + r.get('items', []) if w['part'] == name)
+        w.update({'worn': bool(how)} if how is None or how is True else how if isinstance(how, dict) else {'inks': how})
     return r
+
+
+def may_go(r):
+    """Whether the hat comes off or goes on in one of the choices: then the head needs hair for both."""
+    hat = r.get('hat')
+    return bool(hat) and (hat.get('worn') is False or any('hat' in c and (c['hat'] is None or c['hat'] is True) for row in r.get('vary', []) for c in row))
 
 
 def _head_skin(numbers, triangles, throat, hidden, hat=None):
@@ -94,9 +102,20 @@ def _scalp(numbers, hidden):
     return remember_volume(numbers, style, more)
 
 
+@by_word
+def hatter(kind):
+    """The function that makes something for the head."""
+    return next(getattr(room, kind) for room in (headwear, wound) if hasattr(room, kind))
+
+
 def _covers(numbers, hat):
     kind, more = hat
-    return headwear.HATS[kind](head_of(numbers), None, **more)
+    return hatter(kind)(head_of(numbers), None, **more)
+
+
+def _by(fn, hidden=None, hat=None):
+    """The code that makes something for a head with this hair and this hat, for the cache."""
+    return fn, *([hairdresser.maker(hidden[0])] if hidden else []), *([hatter(hat[0])] if hat else [])
 
 
 _volumes = {}
@@ -168,7 +187,7 @@ def _face(numbers, hat=None, ears=True):
 def _mouth(numbers, triangles, throat, hidden, hat=None):
     """The patch that carries the drawn mouth. It takes shade, warmth and joints from the skin it lies on, so that nobody
     sees where it ends. Its first coordinates belong to the drawing, so the warmth goes where others keep their edge."""
-    skin = remember(_head_skin, numbers, triangles, throat, hidden, *([hat] if hat else []), tag='far' if is_far() else '')
+    skin = remember(_head_skin, numbers, triangles, throat, hidden, *([hat] if hat else []), code=_by(_head_skin, hidden, hat), tag='far' if is_far() else '')
     h = head_of(numbers)
     v, t, uv, under, share = h.mouth(h.even(skin.v), skin.t, *((3, 3, 0.0025) if is_far() else (6, 5)))
     take = lambda x: np.einsum('pk,pk...->p...', share, x[skin.t[under]])
@@ -180,11 +199,11 @@ def _mouth(numbers, triangles, throat, hidden, hat=None):
 
 def _hair(numbers, style, fine, more, hat=None):
     with hairdresser.below(hat and _covers(numbers, hat)):
-        return hairdresser.STYLES[style](head_of(numbers), fine, **more)
+        return hairdresser.maker(style)(head_of(numbers), fine, **more)
 
 
 def _hat(numbers, kind, fine, more):
-    return headwear.HATS[kind](head_of(numbers), fine, **more)
+    return hatter(kind)(head_of(numbers), fine, **more)
 
 
 def _beard(numbers, style, fine, more):
@@ -219,7 +238,7 @@ def _item(numbers, kind, more, holds):
 
 def tailor(kind):
     """The function that makes a garment."""
-    return next(getattr(room, kind) for room in (wardrobe, knitwear, outdoors, gowns) if hasattr(room, kind))
+    return next(getattr(room, kind) for room in (wardrobe, knitwear, outdoors, gowns, workwear) if hasattr(room, kind))
 
 
 def _garment(kind, fine, more):
@@ -234,7 +253,7 @@ class Look:
 
 
 #: Share of its triangles that a piece keeps for people far away.
-LIGHT = dict(head=0.30, mouth=0.30, hair=0.42, beard=0.45, hat=0.50, shoe=0.30, boot=0.30, apron=0.40)
+LIGHT = dict(head=0.30, mouth=0.30, hair=0.42, hair_bare=0.42, beard=0.45, hat=0.50, shoe=0.30, boot=0.30, apron=0.40)
 CLOTHES = 0.44
 
 
@@ -242,9 +261,10 @@ class Order:
     """One piece of a person before it is made: who makes it, from which numbers, and how it is painted.
     Two people who order the same share it."""
 
-    def __init__(self, name, look, *steps, own=False):
-        """steps: (function, arguments, code that does the work). A `Fine` among the arguments is a number of triangles."""
-        self.name, self.look, self.steps, self.own = name, look, steps, own
+    def __init__(self, name, look, *steps, own=False, worn=True):
+        """steps: (function, arguments, code that does the work). A `Fine` among the arguments is a number of triangles.
+        worn: False for what is in the wardrobe, until a choice of `vary` puts it on."""
+        self.name, self.look, self.steps, self.own, self.worn = name, look, steps, own, worn
 
     def make(self, far=False):
         with level(far):
@@ -271,8 +291,8 @@ class Fine:
 
 
 def _shock(r):
-    """Hair of one ink, or streaked with a second one."""
-    return Look([r['ink'], r['second']], 'hair_streaks') if 'second' in r else Look([r['ink']])
+    """Hair of one ink, or streaked with a second one. Tight curls are felt: strands or stitches would make a cap of them."""
+    return Look([r['ink'], r['second']], 'hair_streaks') if 'second' in r else Look([r['ink']], 'felt' if r['style'] == 'cloud' else None)
 
 
 def orders(r):
@@ -283,16 +303,29 @@ def orders(r):
     more = (hs or {}).get('with', {})
     hidden = (hs['style'], more) if hs and hs['style'] in hairdresser.COVERS else None
     hat = r.get('hat')
-    under = [[hat['part'], hat.get('with', {})]] if hat else []
+    cover = [hat['part'], hat.get('with', {})] if hat else None
+    bares = may_go(r)
+    if bares and _covers(num, cover).beyond(head_of(num).ear_at[None])[0] <= 0:
+        raise ValueError(f'{r.get("id")}: nobody takes off a {hat["part"]} that covers the ears')
+    # A hat that may be left at home sits on a whole head.
+    below = None if bares else cover
+    under = [below] if below else []
     long = bool(hs and hs['style'] in hairdresser.OVER_EARS)
     skin = r['skin']
     brows = r.get('brows', hs['ink'] if hs else 'soot')
-    out = [Order('head', Look([skin, brows, r.get('iris', 'cocoa')]), (_head_skin, [*face, hidden, *under], None), (_face, [num, *(under or [None] * long), *[False] * long], None), own=True),
-           Order('mouth', Look([skin]), (_mouth, [*face, hidden, *under], None), own=True),
+    out = [Order('head', Look([skin, brows, r.get('iris', 'cocoa')]), (_head_skin, [*face, hidden, *under], _by(_head_skin, hidden, below)),
+                 (_face, [num, *(under or [None] * long), *[False] * long], _by(_face, None, below)), own=True),
+           Order('mouth', Look([skin]), (_mouth, [*face, hidden, *under], _by(_mouth, hidden, below)), own=True),
            Order('hands', Look([skin]), (_hands, [r.get('bare', bare)], None))]
     holds = None
     if hs:
-        out.append(Order('hair', _shock(hs), (_hair, [num, hs['style'], Fine(hs.get('fine', 600)), more, *under], None), own=True))
+        on = bool(hat) and hat.get('worn', True)
+        args = [num, hs['style'], Fine(hs.get('fine', 600)), more]
+        if hat:
+            out.append(Order('hair', _shock(hs), (_hair, [*args, cover], _by(_hair, [hs['style']], cover)), own=True, worn=on))
+        if bares or not hat:
+            args = [*args[:3], {**more, **hs.get('bare', {})}] if hat else args
+            out.append(Order('hair_bare' if hat else 'hair', _shock(hs), (_hair, args, _by(_hair, [hs['style']])), own=True, worn=not on))
         holds = getattr(hairdresser.volume_of(head_of(num), hs['style'], **more), 'holds', None)
     if r.get('beard'):
         q = r['beard']
@@ -302,14 +335,14 @@ def orders(r):
         usual = inspect.signature(make).parameters.get('fine')
         fine = usual and Fine(w.get('fine', usual.default))
         inks = [skin, *w['inks']] if w['part'] == 'legs' else w['inks']
-        out.append(Order(w['part'], Look(inks, w.get('pattern')), (_garment, [w['part'], fine, w.get('with', {})], make)))
+        out.append(Order(w['part'], Look(inks, w.get('pattern')), (_garment, [w['part'], fine, w.get('with', {})], make), worn=w.get('worn', True)))
     if hat:
-        fine = Fine(hat.get('fine', inspect.signature(headwear.HATS[hat['part']]).parameters['fine'].default))
-        out.append(Order('hat', Look(hat['inks'], hat.get('pattern')), (_hat, [num, hat['part'], fine, hat.get('with', {})], None), own=True))
+        fine = Fine(hat.get('fine', inspect.signature(hatter(hat['part'])).parameters['fine'].default))
+        out.append(Order('hat', Look(hat['inks'], hat.get('pattern')), (_hat, [num, hat['part'], fine, hat.get('with', {})], _by(_hat, None, cover)), own=True, worn=hat.get('worn', True)))
     for w in r.get('items', []):
         make = maker(w['part'])
         fits = bool({'head', 'bun', 'plaits'} & set(inspect.signature(make).parameters))        # made for this head alone
-        out.append(Order(w['part'], Look(w['inks'], w.get('pattern')), (_item, [num if fits else None, w['part'], w.get('with', {}), holds if fits else None], make), own=fits))
+        out.append(Order(w['part'], Look(w['inks'], w.get('pattern')), (_item, [num if fits else None, w['part'], w.get('with', {}), holds if fits else None], make), own=fits, worn=w.get('worn', True)))
     return out
 
 
@@ -331,7 +364,7 @@ class Person:
         self.lids = None                # what the clip says, or for all it says: 0 as they hang, 1 closed
         self.parts = []
         for o in orders(r):
-            p = o.make(far)
+            p = o.make(far) if o.worn else ()
             if len(p):
                 self.parts.append((o.name, p, o.look) + weights.pack(weights.fold(p.w) if far else p.w))
 

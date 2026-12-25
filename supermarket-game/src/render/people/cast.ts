@@ -46,6 +46,8 @@ export interface PersonPart {
   /** Of the colour slots, in their order. */
   inks: (Ink | null)[];
   pattern?: MaterialName;
+  /** In the wardrobe: only a choice of `vary` puts it on. */
+  off?: true;
 }
 
 export interface Person {
@@ -66,8 +68,11 @@ export interface Person {
   parts: PersonPart[];
   /** Strangers: among which people of the town they belong, and what differs from one to the next who has this look. */
   kind?: KindId;
-  /** One of each row is chosen: parts by their number with other inks, or null for those that are left out. */
-  vary?: [part: number, inks: (Ink | null)[] | null][][][];
+  /**
+   * One of each row is chosen: parts by their number, with other inks and perhaps another cloth, with null if they are left
+   * out, or with true if they are put on. Only one row says whether a part is worn. The row that changes most comes first.
+   */
+  vary?: [part: number, how: (Ink | null)[] | true | null, pattern?: MaterialName | null][][][];
   /** What the left hand holds whenever it is free, and how far that reaches from the grip (metres). */
   held?: { part: Held; long: number };
 }

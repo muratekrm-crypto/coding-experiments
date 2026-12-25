@@ -38,7 +38,8 @@
     { "part": "scarf", "inks": ["mustard", "navy"], "pattern": "cloth_band", "with": { "over": 0.034, "long": [0.74, 0.92] } }
   ],
   "vary": [
-    [{ "jacket": ["berry", "berry", "pine"], "skirt": ["sea", "sea"], "scarf": ["sea", "milk"] }, { "jacket": ["bottle", "bottle", "pine"], "skirt": ["apricot", "apricot"], "scarf": ["apricot", "bottle"] }],
+    [{ "jacket": ["berry", "berry", "pine"], "skirt": { "inks": ["sea", "sea"], "pattern": null }, "scarf": ["sea", "milk"] }, { "jacket": ["bottle", "bottle", "pine"], "skirt": { "inks": ["apricot", "moss"], "pattern": "cloth_tartan" }, "scarf": ["apricot", "bottle"] }],
+    [{ "scarf": null }],
     [{ "hair": "brass" }, { "hair": "ink" }],
     [{ "spectacles": null }]
   ]

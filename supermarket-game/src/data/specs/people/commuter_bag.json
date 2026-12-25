@@ -32,10 +32,13 @@
     { "part": "shoe", "inks": ["plum", "ink", "ink"], "with": { "high": 0.06, "laces": 0 } }
   ],
   "items": [
-    { "part": "shoulderbag", "inks": ["cocoa", "cocoa", "brass"] }
+    { "part": "shoulderbag", "inks": ["cocoa", "cocoa", "brass"] },
+    { "part": "scarf", "inks": ["mustard", "milk"], "pattern": "cloth_band", "worn": false, "with": { "over": 0.034, "long": [0.8, 0.93], "fringe": false } }
   ],
   "vary": [
-    [{ "jacket": ["teal", "teal", "brass"], "shoe": ["teal", "ink", "ink"], "shoulderbag": ["clay", "clay", "brass"] }, { "jacket": ["tomato", "tomato", "ink"], "shoe": ["ink", "ink", "ink"], "shoulderbag": ["navy", "navy", "brass"] }],
-    [{ "hair": "walnut" }, { "hair": "clay" }]
+    [{ "jacket": ["teal", "teal", "brass"], "shoe": ["teal", "ink", "ink"], "shoulderbag": ["clay", "clay", "brass"] }, { "jacket": { "inks": ["oat", "navy", "brass"], "pattern": "cloth_window" }, "skirt": ["navy", "navy"], "shoe": ["navy", "ink", "ink"], "shoulderbag": ["navy", "navy", "brass"] }, { "jacket": ["tomato", "tomato", "ink"], "shoe": ["ink", "ink", "ink"] }],
+    [{ "scarf": true, "shoulderbag": null }, { "shoulderbag": null }],
+    [{ "hair": "walnut" }, { "hair": "clay" }],
+    [{ "jumper": { "inks": ["milk", "navy", "milk"], "pattern": "cloth_stripe" } }]
   ]
 }

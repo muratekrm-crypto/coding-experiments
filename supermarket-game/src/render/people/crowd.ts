@@ -4,6 +4,7 @@
  */
 import { DataTexture, FloatType, Frustum, Matrix4, RGBAFormat, Sphere, Vector3 } from 'three';
 import { materials as specs } from '../../data/index';
+import type { Face } from '../../sim/state/faces';
 import type { Body } from '../../sim/state/people';
 import type { Foot } from '../feet';
 import { inkNumber, NO_INK } from '../material/inks';
@@ -15,7 +16,7 @@ import { createCarry } from './carry';
 import type { Brows, Voice } from './face';
 import type { Surroundings } from './gaze';
 import type { Kit } from './kit';
-import { createLooks, dress, type Look } from './looks';
+import { createLooks, dress } from './looks';
 import { TICK, type Plan } from './track';
 
 /** Rows of joints that are there from the start; more come when they are needed. */
@@ -31,7 +32,6 @@ const SIZES = [0.94, 1.06] as const;
 
 interface Shown {
   actor: Actor;
-  look: Look;
   row: number;
   parts: number[];
   face: { id: number; skin: number; mouth: number };
@@ -43,8 +43,8 @@ interface Shown {
 
 export interface Crowd {
   readonly actors: ReadonlyMap<number, Actor>;
-  /** After every tick. */
-  tick(tick: number, bodies: Iterable<Body>, plans: Record<number, Plan | undefined>, around: Surroundings): void;
+  /** After every tick. `faces`: what the simulation knows of the strangers among them. */
+  tick(tick: number, bodies: Iterable<Body>, plans: Record<number, Plan | undefined>, around: Surroundings, faces?: Record<number, Face>): void;
   /** Before every picture: `alpha` says how much of the next tick has passed. */
   frame(tick: number, alpha: number): void;
   highlight(id: number, isOn: boolean): void;
@@ -94,8 +94,8 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     return rows++;
   }
 
-  function add(tick: number, body: Body): Shown {
-    const look = looks.of(body, [...shown.values()].map((one) => one.look));
+  function add(tick: number, body: Body, known?: Face): Shown {
+    const look = looks.of(body, known);
     const { who } = look;
     const person = cast.people[who] as Kit['cast']['people'][string];
     const isItself = who === body.look.split('#')[0] || who === body.person;
@@ -104,9 +104,10 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     const parts: number[] = [];
     const face = { id: -1, skin: NO_INK, mouth: -1 };
     const worn = dress(person, look.choice);
-    for (const [k, { part, shape, pattern }] of person.parts.entries()) {
-      const inks = worn[k];
-      if (!inks) continue;
+    for (const [k, { part, shape }] of person.parts.entries()) {
+      const how = worn[k];
+      if (!how) continue;
+      const { inks, pattern } = how;
       const id = batch.add(shapes.get(shape));
       const [first = NO_INK, second = NO_INK, third = NO_INK] = inks.map((ink) => (ink ? inkNumber(ink) : NO_INK));
       batch.setInks(id, first, second, third, pattern ? specs.get(pattern).number : 0);
@@ -114,7 +115,7 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       if (part === 'mouth') Object.assign(face, { id, skin: first });
       parts.push(id);
     }
-    const one: Shown = { actor, look, row, parts, face, shades: [feet.add(), feet.add()], highlight: 0, isHidden: false, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
+    const one: Shown = { actor, row, parts, face, shades: [feet.add(), feet.add()], highlight: 0, isHidden: false, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
     actor.reset(tick, body);
     shown.set(body.id, one);
     actors.set(body.id, actor);
@@ -153,13 +154,13 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
 
   const crowd: Crowd = {
     actors,
-    tick(tick, bodies, plans, around) {
+    tick(tick, bodies, plans, around, faces) {
       const here = new Set<number>();
       for (const body of bodies) {
         here.add(body.id);
         const one = shown.get(body.id);
         if (one) one.actor.tick(tick, body, plans[body.id] ?? null, around);
-        else add(tick, body);
+        else add(tick, body, faces?.[body.id]);
       }
       for (const [id, one] of shown) if (!here.has(id)) remove(id, one);
     },

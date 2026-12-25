@@ -15,13 +15,17 @@ export interface SceneOptions {
   speed?: number;
   /** Who plays, where only one does, and with what in the left hand. `commuter_cape#2,1` has the second and the first choice of the two rows of `vary`. */
   look?: string;
+  /** `line`: who stands in it, and six metres away, instead of the first fourteen. */
+  looks?: readonly string[];
   carries?: 'basket' | 'bag';
   /** `gestures`: metres between the rows, so that one can look at somebody from the side. */
   apart?: number;
-  /** `faces`: where somebody stands, and which way they look. */
+  /** `faces`: where somebody stands, and which way they look; `line`: only the way. */
   x?: number;
   z?: number;
   heading?: number;
+  /** `faces`: how high above the floor the eyes are that one looks into. */
+  eyes?: number;
 }
 
 /** A small play: who is in it, from where it is best seen, and what happens in every tick. */
@@ -35,8 +39,11 @@ const DT = 0.1;
 const FIRST = 90_000;
 const LOOKS = [
   'fenwick', 'halloran', 'lind', 'brandt', 'commuter_case', 'pensioner_bag', 'parent_jumper', 'child_satchel', 'commuter_bag', 'pensioner_stick', 'parent_scarf', 'child_plaits', 'commuter_cape',
-  'child_sister',
+  'child_sister', 'pensioner_cook', 'commuter_swing', 'parent_wrap', 'child_puddles', 'pensioner_swimmer', 'commuter_clocks', 'parent_launderette', 'child_swimbag', 'pensioner_nets',
+  'commuter_crane', 'parent_duffle', 'pensioner_pilot',
 ];
+/** So many of them stand in one picture, unless it is said who. */
+const ROW = 14;
 /** Shopping of all sizes. */
 const GOODS = [
   'lollops_corn_leaps', 'vob_garden_peas', 'olio_fronda_olive_oil', 'perlman_milk_chocolate', 'bramble_end_honey', 'fennimore_breakfast_tea',
@@ -79,9 +86,11 @@ const gesture = (tick: number, kind: GestureKind, seconds: number | null, target
 type Maker = (bodies: Scene['bodies'], options: SceneOptions & { speed: number }) => Omit<Scene, 'bodies'>;
 
 const makers: Record<SceneName, Maker> = {
-  line(bodies) {
-    LOOKS.forEach((_, k) => add(bodies, { x: 1 + k * 0.75, z: 2.2, mood: k / 6.5 - 1 }));
-    return { camera: { pos: [5.9, 1.6, 9.6], look: [5.9, 0.95, 2.2], fov: 44 }, lead() {} };
+  line(bodies, { looks = LOOKS.slice(0, ROW), heading = 0 }) {
+    const middle = 5.9;
+    looks.forEach((look, k) => add(bodies, { look, x: middle + (k - (looks.length - 1) / 2) * 0.75, z: 2.2, heading, mood: (2 * k) / Math.max(1, looks.length - 1) - 1 }));
+    const far = Math.max(6, looks.length * 0.53);
+    return { camera: { pos: [middle, 1.6, 2.2 + far], look: [middle, 0.95, 2.2], fov: 44 }, lead() {} };
   },
 
   crowd(bodies) {
@@ -191,11 +200,11 @@ const makers: Record<SceneName, Maker> = {
     };
   },
 
-  faces(bodies, { look, x = 6.4, z = -2.95, heading = Math.PI }) {
+  faces(bodies, { look, x = 6.4, z = -2.95, heading = Math.PI, eyes = 1.5 }) {
     // Where customers stand while they pay: the window is behind them, and we are the clerk. With other numbers anywhere else.
     add(bodies, { x, z, heading, ...(look ? { look } : {}) });
     const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
-    return { camera: { pos: [x + sin * 0.95, 1.6, z + cos * 0.95], look: [x, 1.5, z], fov: 40 }, lead() {} };
+    return { camera: { pos: [x + sin * 0.95, eyes + 0.1, z + cos * 0.95], look: [x, eyes, z], fov: 40 }, lead() {} };
   },
 };
 

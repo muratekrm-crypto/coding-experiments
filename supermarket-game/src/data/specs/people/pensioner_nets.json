@@ -1,0 +1,34 @@
+{
+  "kind": "pensioner",
+  "name": "The net mender",
+  "age": 83,
+  "height": 1.54,
+  "eyes": 1.38,
+  "skin": "blush",
+  "brows": "milk",
+  "iris": "walnut",
+  "head": { "odd": 0.6, "flush": 1.2, "width": 1.0, "height": 0.93, "depth": 1.0, "crown": 0.4, "square": 2.1, "jaw": 0.94, "chin": 0.95, "chin_out": 0.005, "cheeks": 0.7, "jowls": 0.3, "age": 1.4, "nose": "hook", "nose_out": 0.9, "nose_long": 0.9, "ears": 1.1, "eye": 1.0, "eye_gap": 0.98, "lid": 36, "bags": 0.7, "brow": 0.9, "brow_arch": 1.0, "mouth": 0.92 },
+  "resting": { "brow_l": [7, 0], "brow_r": [2, 2], "lid_r": 5 },
+  "mouth": "doubt",
+  "hair": { "style": "bun", "ink": "milk", "fine": 300 },
+  "build": { "base": "old", "scale": { "pelvis": [1.06, 0.92, 1.06], "spine_01": [1.04, 0.9, 1.08], "spine_02": [1.02, 0.9, 1.04], "spine_03": [0.96, 0.9, 1.0], "thigh_l": [0.96, 0.88, 0.98], "calf_l": [0.92, 0.88, 0.94], "upperarm_l": [0.92, 0.97, 0.94], "lowerarm_l": [0.9, 0.97, 0.92] } },
+  "posture": { "spine_01": [5, 0, 0], "spine_02": [8, 0, 0], "spine_03": [10, 0, 0], "neck": [11, 0, 0], "head": [-26, 0, 0], "clavicle_l": [0, 0, -8], "upperarm_l": [0, 0, 6] },
+  "idle": "idle_3",
+  "walk": "walk_old",
+  "fine": 900,
+  "wear": [
+    { "part": "coat", "inks": ["plum", "plum", "walnut"], "pattern": "felt", "fine": 760, "with": { "front": "closed", "hem": 0.36, "flare": 0.046, "folds": 1.2, "buttons": 5, "collar": [0.028, 0.044, 0.05], "pockets": "flap", "ease": 0.028 } },
+    { "part": "legs", "inks": ["oat", "oat"], "with": { "stockings": true } },
+    { "part": "boot", "inks": ["walnut", "ink", "ink"], "with": { "high": 0.15, "laces": 3, "rim": 0 } }
+  ],
+  "hat": { "part": "headscarf", "inks": ["sea", "milk"], "pattern": "cloth_flower", "with": { "tied": "chin", "bulge": 0.022, "back": 0.035, "tails": 0.075 } },
+  "items": [
+    { "part": "handbag", "inks": ["tomato", "milk", "milk"], "pattern": "cloth_awning", "with": { "wide": 0.185, "high": 0.25, "deep": 0.07 } },
+    { "part": "spectacles", "inks": ["steel"], "worn": false, "with": { "kind": "round" } }
+  ],
+  "vary": [
+    [{ "coat": ["moss", "moss", "walnut"], "hat": { "inks": ["butter", "tomato"], "pattern": "cloth_check" }, "handbag": { "inks": ["sea", "milk", "milk"], "pattern": "cloth_stripe" } }, { "coat": { "inks": ["soot", "steel", "ink"], "pattern": "cloth_pin" }, "hat": { "inks": ["lilac", "milk"], "pattern": "cloth_dot" }, "handbag": { "inks": ["leaf", "butter", "milk"], "pattern": "cloth_tartan" } }],
+    [{ "spectacles": true }],
+    [{ "legs": ["soot", "soot"], "boot": ["ink", "ink", "ink"] }]
+  ]
+}

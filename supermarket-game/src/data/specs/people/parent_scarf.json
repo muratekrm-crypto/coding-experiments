@@ -32,10 +32,13 @@
   ],
   "hat": { "part": "headscarf", "inks": ["berry", "butter"], "pattern": "cloth_dot", "with": { "tied": "top", "bulge": 0.044, "tails": 0.06 } },
   "items": [
-    { "part": "peg", "inks": ["pine", "pine", "steel"] }
+    { "part": "peg", "inks": ["pine", "pine", "steel"] },
+    { "part": "spectacles", "inks": ["tomato"], "worn": false, "with": { "kind": "wing" } }
   ],
   "vary": [
-    [{ "hat": ["teal", "milk"], "skirt": ["teal", "teal"], "shirt": ["blush", "blush", "milk"] }, { "hat": ["mustard", "navy"], "skirt": ["navy", "navy"], "shirt": ["milk", "milk", "milk"] }],
-    [{ "hair": "ink" }]
+    [{ "hat": ["teal", "milk"], "skirt": ["teal", "teal"], "shirt": { "inks": ["milk", "navy", "milk"], "pattern": "cloth_stripe" } }, { "hat": { "inks": ["mustard", "navy"], "pattern": "cloth_check" }, "skirt": ["navy", "navy"], "shirt": ["milk", "milk", "milk"] }],
+    [{ "hat": null }, { "hat": null, "spectacles": true }],
+    [{ "hair": "ink" }],
+    [{ "peg": null, "shoe": ["ink", "ink", "ink"] }]
   ]
 }

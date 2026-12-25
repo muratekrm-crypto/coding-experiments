@@ -1,0 +1,35 @@
+{
+  "kind": "pensioner",
+  "name": "The ship's cook",
+  "age": 67,
+  "height": 1.67,
+  "eyes": 1.5,
+  "skin": "clay",
+  "brows": "milk",
+  "iris": "cocoa",
+  "head": { "odd": -0.9, "flush": 0.8, "width": 1.07, "height": 0.99, "depth": 1.02, "crown": 0.6, "square": 2.5, "jaw": 1.08, "chin": 1.0, "cheeks": 0.8, "jowls": 0.4, "age": 0.7, "nose": "potato", "nose_out": 1.05, "ears": 1.15, "ear_out": 1.2, "eye": 1.0, "eye_gap": 1.0, "lid": 32, "bags": 0.7, "brow": 1.7, "brow_arch": 0.8, "mouth": 1.1, "ridge": 0.5 },
+  "resting": { "brow_l": [3, 0], "brow_r": [7, -2] },
+  "mouth": "smile",
+  "hair": { "style": "wreath", "ink": "steel", "second": "milk", "fine": 330 },
+  "beard": { "style": "full", "ink": "steel", "second": "milk", "fine": 380, "with": { "long": 0.026, "lip": "walrus" } },
+  "build": { "base": "heavy", "scale": { "thigh_l": [1.14, 0.92, 1.12], "calf_l": [1.1, 0.92, 1.1], "spine_03": [1.24, 1, 1.2], "clavicle_l": [1.14, 1, 1.12], "belly": [1.3, 1.04, 1.62], "upperarm_l": [1.3, 0.98, 1.3], "lowerarm_l": [1.34, 0.98, 1.3] } },
+  "posture": { "spine_01": [-4, 0, 0], "spine_02": [0, 0, 0], "spine_03": [4, 0, 0], "neck": [6, 0, 0], "head": [-8, 0, 0], "clavicle_l": [0, 0, -7], "upperarm_l": [0, 0, 7] },
+  "idle": "idle_1",
+  "walk": "walk_heavy",
+  "fine": 1000,
+  "wear": [
+    { "part": "shirt", "inks": ["milk", "sea", "milk"], "pattern": "cloth_stripe", "fine": 860, "with": { "neck": "open", "low": 1.225, "sleeves": "rolled", "tucked": true, "hem": 0.94, "buttons": 3 } },
+    { "part": "trousers", "inks": ["cocoa"], "fine": 460, "with": { "bottom": 0.074, "waist": 0.985, "wide": 0.012 } },
+    { "part": "boot", "inks": ["ink", "ink", "ink"], "with": { "high": 0.105, "laces": 3, "rim": 0 } }
+  ],
+  "items": [
+    { "part": "braces", "inks": ["tomato", "walnut", "brass"] },
+    { "part": "spectacles", "inks": ["soot"], "worn": false, "with": { "kind": "half" } }
+  ],
+  "vary": [
+    [{ "shirt": { "inks": ["milk", "tomato", "milk"], "pattern": "cloth_check" }, "braces": ["navy", "walnut", "brass"], "trousers": ["navy"] }, { "shirt": { "inks": ["sea", "sea", "milk"], "pattern": null }, "braces": ["mustard", "ink", "steel"], "trousers": ["soot"] }],
+    [{ "braces": null }],
+    [{ "spectacles": true }],
+    [{ "hair": ["oat", "milk"] }]
+  ]
+}

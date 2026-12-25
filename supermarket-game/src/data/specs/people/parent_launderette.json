@@ -1,0 +1,34 @@
+{
+  "kind": "parent",
+  "name": "The launderette",
+  "age": 38,
+  "height": 1.76,
+  "eyes": 1.53,
+  "skin": "cocoa",
+  "brows": "ink",
+  "iris": "ink",
+  "head": { "odd": 0.7, "flush": 0.6, "width": 1.03, "height": 0.98, "depth": 1.0, "crown": 0.5, "square": 2.1, "jaw": 0.98, "chin": 0.92, "double": 0.4, "cheeks": 1.05, "nose": "broad", "nose_out": 0.95, "ears": 0.95, "eye": 1.1, "eye_gap": 1.03, "lid": 42, "brow": 1.0, "brow_arch": 1.2, "mouth": 1.15, "lips": 1.7 },
+  "resting": { "brow_l": [4, 0], "brow_r": [7, 0] },
+  "mouth": "grin",
+  "hair": { "style": "cloud", "ink": "ink", "fine": 760 },
+  "build": { "base": "heavy", "scale": { "pelvis": [1.32, 1, 1.3], "thigh_l": [1.26, 0.96, 1.24], "calf_l": [1.18, 0.96, 1.16], "belly": [1.26, 1.0, 1.36], "spine_01": [1.26, 1, 1.3], "spine_02": [1.22, 1, 1.26], "spine_03": [1.18, 1, 1.22], "clavicle_l": [1.0, 1, 1.1], "upperarm_l": [1.3, 0.98, 1.3], "lowerarm_l": [1.18, 0.98, 1.16], "hand_l": [1.06, 1.0, 1.04], "foot_l": [1.0, 1.0, 1.0], "ball_l": [1.0, 1.0, 1.0], "neck": [1.02, 0.98, 1.04], "fingers_01_l": [1, 1, 1], "fingers_02_l": [1, 1, 1], "thumb_l": [1, 1, 1], "head": [1, 1, 1] } },
+  "posture": { "spine_01": [-4, 0, 0], "spine_02": [-1, 0, 0], "spine_03": [1, 0, 0], "neck": [3, 0, 0], "head": [-1, 0, 0], "upperarm_l": [0, 0, 10] },
+  "idle": "idle_3",
+  "walk": "walk_easy",
+  "fine": 940,
+  "wear": [
+    { "part": "dress", "inks": ["mustard", "tomato", "walnut"], "pattern": "cloth_awning", "fine": 1000, "with": { "hem": 0.3, "flare": 0.06, "sleeves": "short", "buttons": 4, "belt": 0.036, "pockets": true } },
+    { "part": "legs", "inks": ["tomato", "tomato"], "with": { "socks": [0, 0] } },
+    { "part": "shoe", "inks": ["tomato", "milk", "milk"], "with": { "laces": 0, "high": 0.06 } }
+  ],
+  "items": [
+    { "part": "shoulderbag", "inks": ["teal", "teal", "brass"], "with": { "over": 0.026, "wide": 0.18, "high": 0.24, "y": 0.74 } },
+    { "part": "spectacles", "inks": ["butter"], "worn": false, "with": { "kind": "wing" } }
+  ],
+  "vary": [
+    [{ "dress": { "inks": ["teal", "milk", "tomato"], "pattern": "cloth_flower" }, "legs": ["mustard", "mustard"], "shoe": ["mustard", "milk", "milk"] }, { "dress": { "inks": ["coral", "navy", "navy"], "pattern": "cloth_dot" }, "legs": ["navy", "navy"], "shoe": ["navy", "milk", "milk"] }],
+    [{ "shoulderbag": null }],
+    [{ "spectacles": true }],
+    [{ "hair": "cocoa" }]
+  ]
+}

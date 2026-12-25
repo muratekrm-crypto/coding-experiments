@@ -10,7 +10,7 @@ import wardrobe
 from body import ARM, AT, RIG
 from cloth import Part, is_far, join, nothing, onto, patch, ribbon
 from items import block, rod
-from volume import bell, box, gradient
+from volume import Stack, bell, box, gradient
 
 GRIP = RIG.sockets['grip_l'][1]
 
@@ -251,16 +251,17 @@ def key(over=0.034, y=1.075, size=1.0, bit=True):
     return join(string, string.flipped(), hung)
 
 
-def scarf(over=0.030, long=(0.80, 0.93), wide=0.105, thick=0.024, x=0.052, up=0.0, fringe=True):
-    """A knitted scarf, once round the neck, its ends down the front to these heights. Slot 1 the wool, pattern allowed; slot 2 the fringe."""
+def scarf(over=0.030, long=(0.80, 0.93), wide=0.105, thick=0.024, x=0.052, up=0.0, fringe=True, turns=(14, 8)):
+    """A knitted scarf, once round the neck, its ends down the front to these heights. Slot 1 the wool, pattern allowed; slot 2 the fringe.
+    turns: corners round the neck and round the wool."""
     f = shell(over)
-    n = 14
+    n, sides = turns
     b = np.linspace(0, 2 * np.pi, n + 1)[:-1]
     ring = wardrobe.ring(f, b, thick * 0.60, up, wardrobe.beside_neck(over) + 0.004, (0.42, 0.10))
-    loop = rod(ring, thick, 8, closed=True, mat='knit', slot=1, squash=((0, 0.35, 0.94), 0.82))
-    s = 2 * np.pi * np.arange(8 if not is_far() else 4) / (8 if not is_far() else 4)
+    loop = rod(ring, thick, sides, closed=True, mat='knit', slot=1, squash=((0, 0.35, 0.94), 0.82))
+    s = 2 * np.pi * np.arange(sides if not is_far() else 4) / (sides if not is_far() else 4)
     k = len(s)
-    loop.uv = np.stack([np.tile(s * thick, n), np.repeat(np.arange(n) * 0.036, k)], 1)
+    loop.uv = np.stack([np.tile(s * thick, n), np.repeat(np.arange(n) * 0.504 / n, k)], 1)
     parts = [loop.weigh()]
     for side, low, top_ in ((1, long[0], 1.330), (-1, long[1], 1.326)):
         ys = np.linspace(top_, low, 5)
@@ -274,6 +275,61 @@ def scarf(over=0.030, long=(0.80, 0.93), wide=0.105, thick=0.024, x=0.052, up=0.
                 q = onto(f, q[None], (0, 0, 1), 0.012, 0.2)[0]
                 parts.append(rod([q, q + [i * 0.01, -0.022, 0.001], q + [i * 0.03, -0.040, -0.001]], [0.0050, 0.0060, 0.0030], 4, mat='knit', slot=2).weigh())
     return join(*parts)
+
+
+def braces(over=0.021, wide=0.027, y=0.965, x=0.070):
+    """Braces over a shirt: up the front, over the shoulders, and crossed on the back. Slot 1 the bands, slot 2 their leather
+    ends, slot 3 the clips."""
+    f = shell(over)
+    band = strap(f, [(x, y, 0.12), (x + 0.006, 1.10, 0.12), (x + 0.018, 1.23, 0.10), (x + 0.020, 1.31, 0.005), (x - 0.004, 1.235, -0.10), (0.012, 1.110, -0.12), (-0.040, y + 0.050, -0.11), (-0.052, y, -0.11)], wide, slot=1, mat='cloth', lift=0.0035, columns=16)
+    parts = [band]
+    if not is_far():
+        for at, way in (((x, y + 0.004, 0.0), (0.2, 0, 1)), ((-0.052, y + 0.004, 0.0), (-0.2, 0, -1))):
+            c = onto(f, np.array([at]), way, 0.0, 0.25)[0]
+            parts.append(patch(f, c, way, (0, 1, 0), wide * 0.56, 0.017, 0.0062, nx=1, ny=1, slot=2, mat='leather'))
+            d = onto(f, c[None] + [0, 0.024, 0], way, 0.0, 0.10)[0]
+            parts.append(patch(f, d, way, (0, 1, 0), wide * 0.62, 0.0060, 0.0085, nx=1, ny=1, slot=3, mat='metal'))
+    p = join(*[q.weigh() for q in parts])
+    return join(p, p.flipped())
+
+
+def kitbag(over=0.034, long=0.420, thick=0.105, y=0.790, tilt=32, side=-1):
+    """A sailor's bag across the back: soft canvas that has settled, drawn together at the top, its rope over the right
+    shoulder (side -1). Slot 1 the canvas, slot 2 rope, slot 3 the round bottom."""
+    f, r = shell(over), thick
+    rows = np.array([(0.02, 0.60), (0.00, 0.78), (0.05, 0.97), (0.22, 1.05), (0.50, 1.03), (0.72, 0.97), (0.84, 0.76), (0.89, 0.40), (0.99, 0.66), (0.965, 0.50), (0.90, 0.10)])
+    n = 7 if is_far() else 14
+    b = 2 * np.pi * np.arange(n) / n
+    # The rope gathers the canvas, and its folds run down from there.
+    wave = 1 + (0 if is_far() else 0.20) * np.cos(n / 2 * b)[None] * np.interp(rows[:, 0], [0.5, 0.86, 1.0], [0, 1, 0.8])[:, None]
+    wide = r * rows[:, 1:] * wave
+    v = np.stack([np.cos(b) * wide * 1.08, np.repeat(rows[:, :1] * long, n, 1), np.sin(b) * wide * 0.90], 2)
+    i, j = np.meshgrid(np.arange(len(rows) - 1), np.arange(n), indexing='ij')
+    i, j, k = i.ravel(), j.ravel(), (j.ravel() + 1) % n
+    p, q, u, w = i * n + j, i * n + k, (i + 1) * n + j, (i + 1) * n + k
+    t = np.concatenate([np.stack([p, u, q], 1), np.stack([q, u, w], 1), [[0, m, m + 1] for m in range(1, n - 1)]])
+    flat = v.reshape(-1, 3)
+    c = np.cross(flat[t[:, 1]] - flat[t[:, 0]], flat[t[:, 2]] - flat[t[:, 0]])
+    normal = np.zeros_like(flat)
+    for m in range(3):
+        np.add.at(normal, t[:, m], c)
+    normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12)
+    normal[:n] = [0, -1, 0]
+    dark = np.repeat(np.interp(np.arange(len(rows)), [0, 5, 6, 7, 8, 9, 10], [1, 1, 0.85, 0.45, 0.9, 0.5, 0.2]), n)
+    bag = Part(flat, t, normal, np.stack([np.tile(b * r, len(rows)), flat[:, 1]], 1), 'cloth', 1, open=dark)
+    ends = bag.t.max(1) < 2 * n           # the round bottom is a piece of its own
+    bottom = Part(bag.v, bag.t[ends], bag.n, bag.uv, 'cloth', 3).compact()
+    bag.t = bag.t[~ends]
+    parts = [bag.compact(), bottom]
+    if not is_far():
+        c = 2 * np.pi * np.arange(9) / 9
+        parts.append(rod([(np.cos(m) * r * 0.46, long * 0.888, np.sin(m) * r * 0.39) for m in c], 0.0062, 5, closed=True, slot=2))
+    z = onto(f, np.array([[0.0, y + long * 0.62, 0.0]]), (0, 0, -1), 0.0, 0.3)[0, 2]
+    bag = turned(join(*parts), about(0, 0, tilt), (0.115, y, z - r * 0.90 - 0.002))
+    bag.hold('spine_02')
+    rope = strap(f, [(-0.078, 1.105, -0.12), (-0.070, 1.200, -0.12), (-0.084, 1.275, -0.08), (-0.096, 1.31, -0.005), (-0.080, 1.245, 0.10), (-0.010, 1.130, 0.12), (0.080, 1.020, 0.11), (0.150, 0.955, 0.03), (0.130, 0.900, -0.09)], 0.020, slot=2, mat='cloth', lift=0.002, columns=19, thick=0.007).weigh()
+    p = join(bag, rope)
+    return p if side < 0 else p.flipped()
 
 
 def cloth_over(over=0.032, side=1, wide=0.115, front=1.115, back=1.105, x=0.098):
@@ -298,17 +354,18 @@ def peg(over=0.030, x=0.105, y=1.225, turn=35):
     return turned(join(*halves, spring), about(0, way, turn), at).weigh()
 
 
-def clips(over=0.022, y=0.130):
-    """Clips round the ankles: somebody has come by bicycle. Slot 1."""
+def clips(over=0.0125, y=0.130):
+    """Clips round the ankles: somebody has come by bicycle. Slot 1. Trousers with `clip` lie flat below them."""
     if is_far():
         return nothing()
-    b = np.radians(np.linspace(-150, 150, 11))
-    f = body.leg(over)
+    b = 2 * np.pi * np.arange(12) / 12
+    leg = Stack([(*row[:4], 2.0, row[5]) for row in wardrobe.LEG])
+    f = lambda q: leg(q, over)
     out = np.stack([np.sin(b), 0 * b, np.cos(b)], 1)
-    p = np.stack([0.100 + 0.09 * np.sin(b), np.full(11, y), -0.018 + 0.09 * np.cos(b)], 1)
+    p = np.stack([0.100 + 0.09 * np.sin(b), np.full(12, y), -0.018 + 0.09 * np.cos(b)], 1)
     for _ in range(50):
-        p = p - out * np.clip(f(p) - 0.002, -0.02, 0.02)[:, None] * 0.8
-    q = rod(p, 0.0060, 4, slot=1, squash=((0, 1, 0), 1.9)).hold('calf_l')
+        p = p - out * np.clip(f(p), -0.02, 0.02)[:, None] * 0.8
+    q = rod(p, 0.0060, 4, closed=True, slot=1, squash=((0, 1, 0), 1.9)).hold('calf_l')
     return join(q, q.flipped())
 
 
@@ -329,7 +386,7 @@ def newspaper(over=0.036, x=0.105, y=0.840, turn=-14, side=-1, long=0.215, thick
 
 # --- in the hand -----------------------------------------------------------------------------------------------
 
-HELD = ('briefcase', 'handbag', 'stick')
+HELD = ('briefcase', 'handbag', 'stick', 'umbrella')
 
 
 def held(part):
@@ -381,6 +438,20 @@ def stick(long=0.800, thick=0.0095):
     parts = [rod(line, np.interp(np.linspace(0, 1, 11), [0, 0.7, 1], [thick * 1.02, thick, thick * 0.80]), 7, mat='wood', slot=1),
              rod([(0, -long + 0.036, r), (0, -long + 0.004, r), (0, -long, r)], [thick * 1.05, thick * 1.35, thick * 1.15], 7, mat='rubber', slot=2),
              rod([(0, -r - 0.066, r), (0, -r - 0.050, r)], thick * 1.18, 7, slot=3)]
+    return held(join(*parts))
+
+
+def umbrella(long=0.640, full=1.0):
+    """A rolled umbrella by its crook. long: from the hand to the tip. Slot 1 the cloth, slot 2 the wood, slot 3 metal and band."""
+    r = 0.026
+    a = np.radians([-30, 0, 45, 90, 135, 180])
+    crook = [(0, np.sin(b) * r - r, -np.cos(b) * r) for b in a]
+    parts = [rod([*crook, (0, -0.110, r)], 0.0085, 6, mat='wood', slot=2)]
+    ys = np.array([0.100, 0.118, 0.20, 0.36, long * 0.80, long * 0.885])
+    parts.append(rod([(0, -y, r) for y in ys], np.array([0.0120, 0.0205, 0.0250, 0.0270, 0.0165, 0.0060]) * full, 8, mat='cloth', slot=1))
+    parts.append(rod([(0, -long * 0.875, r), (0, -long * 0.96, r), (0, -long, r)], [0.0060, 0.0048, 0.0030], 5, slot=3))
+    if not is_far():
+        parts.append(rod([(0, -0.190, r), (0, -0.204, r)], 0.0268 * full, 8, mat='cloth', slot=3))
     return held(join(*parts))
 
 

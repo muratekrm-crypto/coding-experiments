@@ -32,11 +32,13 @@
     { "part": "boot", "inks": ["walnut", "ink", "ink"], "with": { "high": 0.13, "laces": 3, "rim": 0 } }
   ],
   "items": [
-    { "part": "cloth_over", "inks": ["milk", "sky"], "pattern": "cloth_check", "with": { "over": 0.038 } }
+    { "part": "cloth_over", "inks": ["milk", "sky"], "pattern": "cloth_check", "with": { "over": 0.038 } },
+    { "part": "spectacles", "inks": ["walnut"], "worn": false, "with": { "kind": "square" } }
   ],
   "vary": [
-    [{ "jumper": ["leaf", "oat", "oat"] }, { "jumper": ["lilac", "oat", "oat"], "trousers": ["cocoa", "clay"] }],
+    [{ "jumper": { "inks": ["leaf", "oat", "oat"], "pattern": "cloth_band" } }, { "jumper": { "inks": ["lilac", "navy", "navy"], "pattern": "cloth_stripe" }, "trousers": ["cocoa", "clay"] }],
+    [{ "cloth_over": null, "spectacles": true }, { "cloth_over": { "inks": ["butter", "berry"], "pattern": "cloth_dot" } }],
     [{ "hair": "walnut" }],
-    [{ "cloth_over": ["butter", "berry"] }]
+    [{ "boot": ["ink", "soot", "soot"] }]
   ]
 }
