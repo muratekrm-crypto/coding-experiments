@@ -172,7 +172,8 @@ export const life = (play) => {
       await until('he sets out with it', ({ people }) => people.some(({ who: one, act }) => one === 'sabri' && / key$/.test(act ?? '')), 30);
       await step(2);
       await shot('24-sets-out');
-      await step(4);
+      await until('it is in his hand', ({ people }) => people.some(({ who: one, act, stage }) => one === 'sabri' && / key$/.test(act ?? '') && stage === 'does'), 30);
+      await step(2);
       await shot('25-key');
       await closes();
       await until('that was it', ({ stage }) => stage === 'over', 5);

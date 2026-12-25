@@ -50,6 +50,10 @@ export default async (play) => {
       await until('it is brought', ({ hands: { lies: all } }) => all.includes('new:lead_2'), 3);
       await pullsOff('lead_2');
       await putsOn('lead_2');
+      // It sits on the other side of the engine, a step further round.
+      await key('KeyA');
+      await until('one leans in from there', ({ dock, hands: { here } }) => dock === 'bay_right' && here, 5);
+      await step(0.6);
       await claims('battery', 'battery', 'It needs a new one', { picture: 'c3-second-line' });
       await step(0.6);
       const both = await agrees('fikret', 'c4-hand-again');
