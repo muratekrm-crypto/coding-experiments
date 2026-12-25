@@ -6,6 +6,8 @@ import { materials } from '../../src/content/materials.ts';
 import { STUFFS } from '../../src/hands/patch/stuffs.ts';
 import { turnsOf } from '../../src/world/car/patches/handwork.ts';
 import type { Command, Game, SlotId } from '../../src/sim/index.ts';
+import { manage } from '../../tools/sim/hands.ts';
+import { arrive, DRY, live, machine } from '../../tools/sim/lab.ts';
 import { spec } from '../car-view/lab.ts';
 import { arrived } from '../verbs/lab.ts';
 import { lab } from './lab.ts';
@@ -18,6 +20,16 @@ function gone(game: Game, slot: SlotId): void {
   act({ type: 'part.off', slot });
   assert.equal(game.state.cars['car']!.parts[slot]!.fitted, false);
   game.drain();
+}
+
+/** Kilometres somebody comes with tape on a hose that was put on so well. */
+function lasts(care: number): number {
+  const game = arrive(3);
+  game.dispatch({ type: 'car.break', car: 'car', cause: 'hose_split' });
+  const slot = ['hose_top', 'hose_bottom', 'hose_heater'].find((one) => machine(game).car.parts[one]!.damage > 0.3)!;
+  manage(game, { type: 'patch.put', slot, material: 'tape', place: 'tube', care });
+  const gone = live(game, 'fikret', 4, DRY).find(({ what }) => what.type === 'patch.failed');
+  return gone?.driven ?? Infinity;
 }
 
 test('hands know what to do with every material there is, and with no other', () => {
@@ -46,6 +58,8 @@ test('tape goes on turn by turn, where it is led, and whoever takes care does it
   l.lets(3);
   const hurried = l.care('hose_top')!;
   assert.ok(neat > 0.6 && hurried < 0.35, `${neat} and ${hurried}`);
+  const [long, short] = [lasts(neat), lasts(hurried)];
+  assert.ok(long > 1.4 * short, `one comes ${long.toFixed(1)} km with it, or ${short.toFixed(1)}`);
   assert.ok(l.sounds.some(({ event }) => event === 'tape.pull') && l.sounds.some(({ event }) => event === 'paper.tear'));
 });
 
@@ -168,4 +182,48 @@ test('tights do for a belt, and run', async () => {
   assert.equal(patch?.place, 'link');
   const mesh = l.patches.meshOn('belt')!;
   assert.ok(mesh.geometry.boundingBox!.getSize(new Vector3()).length() > 0.2, 'round all the wheels');
+});
+
+test('what is strung there comes off again, although nothing of the car is behind it', async () => {
+  const game = arrived();
+  gone(game, 'belt');
+  game.dispatch({ type: 'patch.put', car: 'car', by: 'you', slot: 'belt', material: 'tights', place: 'link', care: 0.7 } as Command);
+  game.drain();
+  const l = await lab([], { game });
+  l.step(0.3);
+  l.go('patch:belt');
+  l.browser.down();
+  l.step(0.1);
+  l.moveTo(l.browser.x + 420, l.browser.y - 160, 1.2);
+  l.lets(0.5);
+  assert.equal(l.rules.part('belt').patch, null);
+});
+
+test('an egg goes into an open radiator, and then it is in there', async () => {
+  const game = arrived('hose_split');
+  game.dispatch({ type: 'bolt.turn', car: 'car', by: 'you', bolt: 'rad_cap_thread', to: 0 });
+  game.dispatch({ type: 'part.off', car: 'car', by: 'you', slot: 'rad_cap' });
+  game.drain();
+  const l = await lab(['egg'], { game });
+  l.take('egg');
+  l.go('patch:rad_cap');
+  l.browser.down();
+  l.step(0.2);
+  l.lets(1);
+  assert.ok(l.rules.car.fluids.coolant.stirred['egg']! > 0.5);
+  assert.deepEqual(l.patching.fetched, [], 'nobody gets it out again');
+});
+
+test('whatever a part needs room for on the cloth, the tape makes room', async () => {
+  const l = await lab(['tape', 'tube'], { game: arrived('hose_split') });
+  for (const at of ['bay_left', 'bay_right', 'bay_front']) {
+    l.player.goTo(at);
+    l.step(2.5);
+    const lies = l.verbs.point('on:tape')!;
+    assert.ok(lies.y > 0.75 && lies.y < 1.1, `at ${at} it lies ${lies.y.toFixed(3)} m over the ground`);
+    l.take('tape');
+    assert.equal(l.verbs.tool, 'patch:tape', at);
+    l.verbs.take(null);
+    l.step(0.8);
+  }
 });

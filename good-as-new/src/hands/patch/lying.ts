@@ -2,8 +2,8 @@
  * What somebody has fetched, on the cloth beside the engine. A roll or a packet stays there while a hand takes a
  * piece of it, and what there is only one of is gone when it has been used.
  */
-import { Box3, Matrix4, Mesh, Quaternion, Ray, Vector3 } from 'three';
-import type { Object3D } from 'three';
+import { Box3, Matrix4, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
+import type { Intersection, Object3D, Ray } from 'three';
 import type { Pointer } from '../../input/pointer.ts';
 import type { MaterialId } from '../../sim/index.ts';
 import type { Stage } from '../../world/render/stage.ts';
@@ -17,10 +17,15 @@ import type { Verbs } from '../verbs/verbs.ts';
 import { STUFFS, toolOf } from './stuffs.ts';
 
 const ONE = new Vector3(1, 1, 1);
-const DOWN = new Vector3(0, -1, 0);
 const UP = new Vector3(0, 1, 0);
-/** Metres round it that still mean it, above the cloth where it is looked for, and that a cloth is thick. */
-const [NEAR, OVER, THICK] = [0.009, 0.25, 0.002];
+/** Metres round it that still mean it, and that a cloth is thick. */
+const [NEAR, THICK] = [0.009, 0.002];
+/** Metres over the ground from where somebody looks what is under it, the share of its half that it stands on, and how far it follows an edge down. */
+const [ABOVE, SOLE, DROPS] = [1.4, 0.4, 0.012];
+/** Metres by which something counts as further away that a ray only passes. */
+const MISSED = 0.2;
+/** Metres over the dish and under it where the car still is what it lies on. */
+const CLOSE = 0.09;
 /** Metres from the middle of the cloth to its ends and edges, how far something may stick out over them, and between two places that are tried. */
 const [LONG, DEEP, HANGS, FINE] = [0.13, 0.066, 0.035, 0.01];
 /** What a square metre costs on top of a part, on top of another thing, and in the air: nobody lays anything on a part if there is room beside it. */
@@ -64,6 +69,30 @@ export function roomFor([long, short]: readonly [number, number], parts: readonl
   return best;
 }
 
+const [caster, down] = [new Raycaster(), new Vector3(0, -1, 0)];
+
+/** How high and how steep it is there, in the space of the cloth: on the cloth, or on the car where that ends. */
+function restsOn({ x, z, wide, deep }: Plot, { cloth, dish, tris }: Verbs['bench']): { readonly high: number; readonly up: Vector3 } {
+  const ground = cloth.getWorldPosition(new Vector3()).y;
+  const high = [-1, 0, 1].map((i) => [-1, 0, 1].map((j) => {
+    const from = new Vector3(x + i * SOLE * wide, 0, z + j * SOLE * deep).applyMatrix4(cloth.matrixWorld).setY(ground + ABOVE);
+    caster.set(from, down);
+    const [hit] = caster.intersectObject(cloth, false);
+    if (hit !== undefined) return hit.point.y + THICK - ground;
+    // Not from as high as that: the bonnet may be over it.
+    const far = tris.cast(from.setY(dish.position.y + CLOSE), down, 2 * CLOSE);
+    return far === null ? null : from.y - far - ground;
+  }));
+  const known = high.flat().filter((one) => one !== null);
+  const middle = known.reduce((sum, one) => sum + one, 0) / Math.max(1, known.length);
+  // What hangs over the edge of a wing has nothing under it there.
+  const at = (i: number, j: number): number => Math.max(high[i + 1]![j + 1] ?? middle, middle - DROPS);
+  const slope = (side: (n: number, k: number) => number, long: number): number => [-1, 0, 1].reduce((sum, k) => sum + side(1, k) - side(-1, k), 0) / 3 / (2 * SOLE * long);
+  const [sx, sz] = [slope((n, k) => at(n, k), wide), slope((n, k) => at(k, n), deep)];
+  const lift = Math.max(...[-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => at(i, j) - sx * i * SOLE * wide - sz * j * SOLE * deep)));
+  return { high: lift, up: new Vector3(-sx, 1, -sz).normalize() };
+}
+
 /** Fingers that close on nothing in particular: a strip, a wad, a lump. */
 const holdOf = (name: unknown): Hold => ({ grip: GRIPS[typeof name === 'string' && name in GRIPS ? name as GripName : 'nut'], round: null });
 
@@ -79,6 +108,8 @@ export class Lying {
   readonly #stage: Stage;
   /** How it lies on the cloth, wherever that is, and how it lay before somebody shoved it aside. */
   readonly #lies = { at: new Vector3(), turn: new Quaternion() };
+  /** Its shape, for a ray that comes to where it lies. */
+  readonly #probe = new Mesh();
   readonly #lay = { at: new Vector3(), turn: new Quaternion(), t: 1 };
 
   constructor(stuff: MaterialId, stage: Stage, pack: Model, pointer: Pointer) {
@@ -99,6 +130,7 @@ export class Lying {
     const geometry = pack.geometry(`take:${stuff}`);
     geometry.computeBoundingBox();
     this.#box = geometry.boundingBox!;
+    this.#probe.geometry = geometry;
     const size = this.#box.getSize(new Vector3());
     const object = make(whole ? `take:${stuff}` : name);
     this.piece = new Piece({ name: toolOf(stuff), hold: holdOf(pack.props(`grip:${name}`)['hold']), tall: size.y, wide: Math.max(size.x, size.z) / 2, homes: {}, sounds }, object, grip, pointer);
@@ -113,14 +145,10 @@ export class Lying {
 
   /** Lies down there, on whatever lies there already. If it lay somewhere else, somebody shoves it over. */
   lies(plot: Plot & { readonly turned: boolean }, things: readonly Plot[], { bench }: Verbs): void {
-    const { matrixWorld } = bench.cloth;
-    const at = new Vector3(plot.x, 0, plot.z).applyMatrix4(matrixWorld);
-    at.y += OVER;
-    const far = bench.tris.cast(at, DOWN, OVER * 2);
-    at.y -= far === null ? OVER : far - THICK;
-    at.applyMatrix4(matrixWorld.clone().invert());
-    at.y += HIGHER * things.filter((one) => shared(plot, one) > 1e-4).length;
-    const turn = new Quaternion().setFromAxisAngle(UP, (plot.turned ? Math.PI / 2 : 0) + ASKEW * Math.sin(5 * this.stuff.length + this.stuff.charCodeAt(0)));
+    const { high, up } = restsOn(plot, bench);
+    const at = new Vector3(plot.x, high + HIGHER * things.filter((one) => shared(plot, one) > 1e-4).length, plot.z);
+    const turn = new Quaternion().setFromAxisAngle(UP, (plot.turned ? Math.PI / 2 : 0) + ASKEW * Math.sin(5 * this.stuff.length + this.stuff.charCodeAt(0)))
+      .premultiply(new Quaternion().setFromUnitVectors(UP, up));
     Object.assign(this.#lay, { at: this.#lies.at.clone(), turn: this.#lies.turn.clone(), t: this.plot === null ? 1 : 0 });
     this.#lies.at.copy(at);
     this.#lies.turn.copy(turn);
@@ -138,11 +166,15 @@ export class Lying {
     this.rest.visible = cloth.visible;
   }
 
-  /** Metres along a ray to it, where it lies. */
+  /** Metres along a ray to it, where it lies. One that goes through the hole of a roll, or passes it by a little, still means it, unless there is something else that it hits. */
   under(ray: Ray): number | null {
-    const back = this.piece.home.clone().invert();
-    const hit = ray.clone().applyMatrix4(back).intersectBox(this.#box.clone().expandByScalar(NEAR), new Vector3());
-    return hit === null ? null : hit.applyMatrix4(this.piece.home).distanceTo(ray.origin);
+    const own = ray.clone().applyMatrix4(this.piece.home.clone().invert());
+    const near = own.intersectBox(this.#box.clone().expandByScalar(NEAR), new Vector3());
+    if (near === null) return null;
+    const hits: Intersection[] = [];
+    caster.ray.copy(own);
+    this.#probe.raycast(caster, hits);
+    return hits.length > 0 ? Math.min(...hits.map(({ distance }) => distance)) : own.origin.distanceTo(near) + MISSED;
   }
 
   /** Its middle, and then more and more of its edges. */
