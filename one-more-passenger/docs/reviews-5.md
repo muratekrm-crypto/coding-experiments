@@ -7,3 +7,5 @@ Three fresh players who had not seen the code, on build `2c19412`. Pictures only
 - **Newcomer 2.** Understood goal, money, shop and breath within the first minute (newcomer 1 learned the breath only after the second burst). Open: a mistimed shove gets no word; a burst reason not believed; passenger labels on busy ground; the shoehorn's help is not seen; two parts called "+2 places"; FULL at 23, then at 18.
 
 What was done: tasks T67 and T68 in `plan.md`.
+
+After T67 and T68, on the final build: 55 test files, 12 checks of `verify`, 28 of 28 played scenarios, no console error. The fixes themselves have not been seen by another fresh critic.
