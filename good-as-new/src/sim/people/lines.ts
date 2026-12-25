@@ -8,7 +8,7 @@
 import type { Grade, KindId, MaterialId, RegionId, ThingId } from '../car/types.ts';
 import type { Gap } from '../job/types.ts';
 import type { Why } from './thanks.ts';
-import type { Ask, Need, PersonId, Proof, StoryKind, Want } from './types.ts';
+import type { Ask, Manner, Need, PersonId, Proof, StoryKind, Want } from './types.ts';
 import type { Rhythm, SignKind, Smell, When } from './notice.ts';
 import type { NoiseKind } from '../car/signals.ts';
 
@@ -23,6 +23,11 @@ export interface Impression {
 }
 
 export type Action = 'replace' | 'adjust' | 'clean' | 'mend' | 'nothing' | 'later';
+/**
+ * Since what. `you`: since they had it back from you. `work`: somebody else had their hands on it just before. `road`: it did
+ * something on the way that nobody forgets. `sudden`: from one moment to the next. `slow`: a little more every day.
+ */
+export type Onset = 'you' | 'work' | 'road' | 'sudden' | 'slow';
 export type Sentence = 'new' | 'holds' | 'more' | 'free';
 /** How a car comes back. */
 export type How = 'wheels' | 'pushed' | 'towed';
@@ -105,7 +110,15 @@ export interface Facts {
 
   // Asked, they answer.
   'answer.when': There & { also: When | null };
-  'answer.since': { days: number | null };
+  /** Whoever knows since when knows since what, too: null if nothing is wrong with it. */
+  'answer.since': { days: number | null; what: Onset | null };
+  /** "What does it do?" What it does today, and only `what` is always there: the rest is for whoever has noticed it. */
+  'answer.now': There & { what: SignKind; impression: Impression | null; smell: Smell | null; key: 'clicks' | 'nothing' | 'slow' | 'long' | null };
+  /**
+   * "What brings you back?" `about`: a gap that has come out, or what gave up; `asked`: you had asked them to come.
+   * `action`: what you had said you would do. `say`: what you said when you gave it back, null if you didn't.
+   */
+  'answer.about': { about: Gap | 'died' | 'failed' | 'still' | 'worse' | 'asked'; part: KindId | null; action: Action | null; say: Sentence | null; days: number; denied: boolean };
   'answer.who': { who: PersonId; part: KindId | null; days: number };
   'answer.smell': { smell: Smell };
   'answer.did': { part: KindId | null; act: string };
@@ -123,6 +136,11 @@ export interface Facts {
   'claim.doubts': { part: KindId | null; action: Action; why: 'knows' | 'feels' };
   /** "And I'd like to have the old one." */
   'claim.old_part': { part: KindId };
+  /**
+   * You have named a price for something that is quiet already. `gone`: what had brought them. `uses`: they will pay
+   * less for it; whoever doesn't is ashamed for you. `manner`: how they bargain, and so how they say it.
+   */
+  'deal.done_already': { part: KindId; action: Action; gone: SignKind | null; uses: boolean; manner: Manner };
   'claim.relieved': { price: number };
   'claim.waits': { stays: boolean };
   /** "Can you leave it till tomorrow?" `apart`: it lies in pieces and can't go. `need`: what they need it for before that. */
@@ -136,14 +154,18 @@ export interface Facts {
   'shake.insulted': { price: number };
   'shake.offers': { count: number; yours: number; theirs: number };
   'shake.not_yet': { yours: number; theirs: number };
-  'shake.deal': { price: number; opened: number; whose: 'yours' | 'theirs' | 'middle' };
+  /** `done`: there is nothing left for you to begin with. */
+  'shake.deal': { price: number; opened: number; whose: 'yours' | 'theirs' | 'middle'; done: boolean };
   'shake.leaves': { yours: number; theirs: number };
   'shake.middle': { price: number };
 
   // You give it back.
   'hand.still': { what: SignKind };
-  /** `found`: false if you have told them that you don't know what it is. `minds`: that has cost them something. */
-  'hand.takes': { say: Sentence; price: number; found: boolean; minds: boolean };
+  /**
+   * `found`: false if you give it back as it was, without having said what it is. `minds`: that has cost them something.
+   * `seen`: you have worked on it, and they stood by. Only then does anybody speak of your work.
+   */
+  'hand.takes': { say: Sentence; price: number; found: boolean; minds: boolean; seen: boolean };
   'hand.senses': { say: Sentence };
   /** `less`: than you had shaken on, because you have said that it won't last. Then they say why, always. */
   'hand.pays': { price: number; agreed: number; with: string | null; less: boolean };
@@ -168,8 +190,10 @@ export interface Facts {
 
   // It has come out, or it has gone wrong.
   'comeback.patch_sold_as_new': Before & { material: MaterialId | null };
-  /** `action`: what you had promised to do with it. Only whoever paid for another part looks for one. */
+  /** They paid for another part, and it is still the old one. `action`: always `replace`. */
   'comeback.part_not_changed': Before & { action: Action };
+  /** They paid to have it set, cleaned or mended (`action`), and nobody has. */
+  'comeback.not_done': Before & { action: Action };
   'comeback.part_not_needed': Before & { action: Action };
   'comeback.used_sold_as_new': Before & { grade: Grade };
   'comeback.danger_kept_quiet': Before;
@@ -235,18 +259,19 @@ export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
   'telling.thirst': ['times'], 'telling.smell': [...there, 'smell'], 'telling.limp': there, 'telling.flat': there, 'telling.lamp': there,
   'telling.died': [...there, 'times', 'kerb'], 'telling.service': [], 'telling.also': ['what'], 'telling.notes': ['since', 'rain'],
   'telling.cousin': ['part'], 'telling.expert': ['part'], 'telling.hides': ['what'], 'telling.wants': ['part', 'action', 'from'],
-  'answer.when': [...there, 'also'], 'answer.since': ['days'], 'answer.who': ['who', 'part', 'days'], 'answer.smell': ['smell'],
+  'answer.when': [...there, 'also'], 'answer.since': ['days', 'what'],
+  'answer.now': [...there, 'what', 'impression', 'smell', 'key'], 'answer.about': ['about', 'part', 'action', 'say', 'days', 'denied'], 'answer.who': ['who', 'part', 'days'], 'answer.smell': ['smell'],
   'answer.did': ['part', 'act'], 'answer.no': ['ask'], 'answer.unnoticed': ['ask'], 'answer.needs': ['what', 'until'], 'answer.lies': ['ask', 'slip'],
   'claim.believes': ['part', 'action'], 'claim.doubts': ['part', 'action', 'why'], 'claim.old_part': ['part'],
-  'claim.relieved': ['price'], 'claim.waits': ['stays'], 'claim.overnight': ['stays', 'apart', 'need'],
+  'deal.done_already': ['part', 'action', 'gone', 'uses', 'manner'], 'claim.relieved': ['price'], 'claim.waits': ['stays'], 'claim.overnight': ['stays', 'apart', 'need'],
   'proof.convinces': ['what', 'part'], 'proof.shrugs': ['what', 'part'], 'proof.backfires': ['what', 'part'],
   'shake.usual': ['price'], 'shake.insulted': ['price'], 'shake.offers': ['count', 'yours', 'theirs'],
-  'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose'], 'shake.leaves': ['yours', 'theirs'],
+  'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose', 'done'], 'shake.leaves': ['yours', 'theirs'],
   'shake.middle': ['price'],
-  'hand.still': ['what'], 'hand.takes': ['say', 'price', 'found', 'minds'], 'hand.senses': ['say'], 'hand.pays': ['price', 'agreed', 'with', 'less'],
+  'hand.still': ['what'], 'hand.takes': ['say', 'price', 'found', 'minds', 'seen'], 'hand.senses': ['say'], 'hand.pays': ['price', 'agreed', 'with', 'less'],
   'hand.new': ['what'], 'leave.whole': ['part', 'more'], 'hand.old_part': ['part'], 'old_part.right': ['part'], 'old_part.wrong': ['part'],
   'old_part.gone': ['part', 'again'], 'also.declines': ['part', 'price'], 'own.hears': ['part', 'what', 'mended', 'here', 'action', 'grade'],
-  'comeback.patch_sold_as_new': [...before, 'material'], 'comeback.part_not_changed': [...before, 'action'], 'comeback.part_not_needed': [...before, 'action'],
+  'comeback.patch_sold_as_new': [...before, 'material'], 'comeback.part_not_changed': [...before, 'action'], 'comeback.not_done': [...before, 'action'], 'comeback.part_not_needed': [...before, 'action'],
   'comeback.used_sold_as_new': [...before, 'grade'], 'comeback.danger_kept_quiet': before,
   'comeback.overpriced': [...before, 'fair'], 'comeback.left_loose': before, 'comeback.made_up': before,
   'comeback.patch_died_early': [...before, 'material', 'promised'], 'comeback.repair_failed': before,

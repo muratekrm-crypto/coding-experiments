@@ -195,6 +195,30 @@ scene('what you show counts by what there is to see, and by who is looking', () 
   return [fikret, bayram];
 });
 
+scene('whoever comes to a price with the noise gone already says so', () => {
+  const one = new Scene('fikret', LEAD);
+  const slot = one.slot(LEAD);
+  one.mend(LEAD, slot);
+  one.claim(slot, 'replace', 40);
+  assert.equal(one.find('deal.done_already')!.uses, true);
+  return [one];
+});
+
+scene('whoever is back about a bolt nobody has set says that, and says it when asked', () => {
+  const one = new Scene('bayram', 'belt_slack');
+  one.agree('belt', 'adjust', 30);
+  one.say('new');
+  if (one.job.stage !== 'done') one.say('free');
+  while (!one.state.desk.due.some(({ day }) => day <= one.state.clock.day)) {
+    one.do({ type: 'job.look', car: one.car, by: 'cengiz', via: 'mechanic' });
+    one.nights(1);
+  }
+  one.back();
+  one.ask('what');
+  assert.ok(one.find('answer.about') !== undefined && one.find('answer.now') !== undefined);
+  return [one];
+});
+
 scene('"nothing wrong with it" for a cup of tea does more for your word than a repair', () => {
   const one = new Scene('hayri', null);
   one.claim(null, 'later', 0);

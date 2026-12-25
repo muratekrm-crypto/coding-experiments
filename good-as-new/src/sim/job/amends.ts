@@ -3,7 +3,8 @@ import type { How } from '../people/lines.ts';
 import type { Want } from '../people/types.ts';
 import { agreedFor, lineFor, linesOf } from './bill.ts';
 import { comeAbout, due, isLie, isOut, reveal, struck, wantOf, worstFirst } from './back.ts';
-import { leftAt } from './harm.ts';
+import { leavesHow } from './ears.ts';
+import { leftAt, pieces } from './harm.ts';
 import { carOf, drivesOff, jobOf, kindOf, pay, said, who } from './inside.ts';
 import type { Amends, Here } from './inside.ts';
 import { open, stillSo } from './truth.ts';
@@ -30,13 +31,15 @@ export function complain(game: Here, job: Job, visit: Due): void {
   const facts = before(game, old, slot, how, visit.denied);
   const material = slot === null ? null : old.patched[slot] ?? null;
   const main = open(old).find((one) => one.what === about && one.slot === slot);
-  const promised = lineFor(old, slot)?.action ?? old.claim!.action;
+  // Only a bill can be unkept, or longer than it had to be. Whoever left without a price was promised nothing.
+  const promised = () => lineFor(old, slot)?.action ?? old.claim!.action;
   const say = <L extends Parameters<typeof said>[2]>(line: L, facts: Parameters<typeof said<L>>[3]) => said(game, job.who, line, facts, job.id);
   job.came = { about, slot };
   switch (about) {
     case 'patch': say('comeback.patch_sold_as_new', { ...facts, material }); break;
-    case 'unchanged': say('comeback.part_not_changed', { ...facts, action: promised }); break;
-    case 'needless': say('comeback.part_not_needed', { ...facts, action: promised }); break;
+    // Nobody looks for a new part who was promised a spanner or a brush.
+    case 'unchanged': say(promised() === 'replace' ? 'comeback.part_not_changed' : 'comeback.not_done', { ...facts, action: promised() }); break;
+    case 'needless': say('comeback.part_not_needed', { ...facts, action: promised() }); break;
     case 'used': say('comeback.used_sold_as_new', { ...facts, grade: main?.grade ?? 'used' }); break;
     case 'danger': say('comeback.danger_kept_quiet', facts); break;
     case 'broken': say('comeback.broken', facts); break;
@@ -160,9 +163,11 @@ function deny(game: Here, job: Job, visit: Job | undefined, how: 'deny' | 'charg
   if (how === 'deny') job.denied = true;
   game.emit({ type: 'job.denied', job: job.id, who: job.who, how, what: about, slot });
   if (how === 'deny' && visit !== undefined) {
+    const run = carOf(game, visit);
+    const how = leavesHow(run, visit.how, run === null || pieces(run, visit).missing.length === 0);
     Object.assign(visit, { stage: 'done', outcome: 'left', near: [] });
     drivesOff(game, visit);
-    game.emit({ type: 'job.left', job: visit.id, who: visit.who });
+    game.emit({ type: 'job.left', job: visit.id, who: visit.who, how });
   }
 }
 

@@ -27,7 +27,7 @@ Everything is in `state.days`, or in an event. Load anywhere: `callers[].stage` 
 | `rent.taken` {amount} | You had it and didn't put it down. In the morning it is gone from the tin, and a receipt lies under the glass |
 | `rent.due / paid / owed / worked` | Money on a table under a glass. `worked`: a crate of bolts (`minutes`), or an oil change next time |
 | `day.arrives` {visit, who, car, why, how, from, late} | They roll in, push, hang on the hook, walk, or (`here`) have never left. Answer with `day.greet` when you turn round. `from`: who sent them. `late`: they come today because it had got too late, so nobody has agreed on anything |
-| `day.waits` {until} · `day.gone` {why, late} | A stool. `tired`, `no`, `shut`: a little less yours. `late`: they never got as far as the door |
+| `day.waits` {until} · `day.gone` {why, late, how} | A stool. `tired`, `no`, `shut`: a little less yours. `late`: they never got as far as the door. `how`: as in `day.arrives`; what doesn't start is pushed or towed |
 | `day.across` {who, why} | You see them turn in at the glass door |
 | `day.quiet` | Nobody else is coming. The shutter is yours |
 | `day.overnight` {stays} | You have asked whether the car can stay (`day.overnight {visit}`, any time before they have it back). They walk home, or they take it: at once if nothing was agreed yet, and otherwise when the shutter comes down |
@@ -63,16 +63,19 @@ New for this, next door: `clock.aside {on}` (work takes nobody's time: nights an
 
 ## 4. What comes out
 
-Ten seeds each, by the four mechanics in `tests/day/habits.ts`. Mean, and the least and most in brackets. The money was counted again in forty lives each once the street had learned to answer (1.25c): honest 2147 on day 20, crooked 2508, patching 1183. That table, day by day, is in [`people-logic.md`](people-logic.md), section 3.
+Ten seeds each, by the five mechanics in `tests/day/habits.ts`. Mean, and the least and most in brackets. The money was counted again in forty lives each once the street had learned to answer (1.25c): honest 2147 on day 20, crooked 2508, patching 1183. That table, day by day, is in [`people-logic.md`](people-logic.md), section 3.
 
 | | visits | come back | of those on the hook | in the tin on day 20 | of the price |
 |---|---|---|---|---|---|
-| honest | 50 (46–52) | 3.0 (0–7) | 0.1 | 2241 (1900–2506) | 90 % |
-| careless | 50 (46–53) | 7.2 (3–11) | 0.3 | 1758 (1437–2403) | 70 % |
-| patching, and says so | 52 (49–55) | 13 (11–18) | 0.1 | 1051 (718–1563) | 42 % |
-| crooked | 46 (45–48) | 15 (13–17) | 3.0 (2–5) | 2539 (2285–2759) | 102 % |
+| honest | 50 (46–52) | 3.1 (0–7) | 0.1 | 2227 (1900–2494) | 89 % |
+| honest, and does the work before naming a price | 50 (46–52) | 3.4 (0–5) | 0.6 (0–2) | 1529 (1299–1886) | 61 % |
+| careless | 50 (46–53) | 7.2 (2–11) | 0.4 (0–2) | 1738 (1507–2349) | 70 % |
+| patching, and says so | 52 (49–55) | 13 (11–15) | 0.1 | 1191 (1023–1563) | 48 % |
+| crooked | 46 (44–48) | 15 (14–17) | 2.7 (0–5) | 2481 (2325–2758) | 99 % |
 
-The crooked one has the money on day 15 on average (13–19). Up to then it was 188 a day, and from then on he loses 45. Six of ten still end above the price: what they lose is the street, not the shop.
+The table was counted again after 1.25f. Then three of ten crooks ended above the price. The count before had six, and there the crooked one had the money on day 15 on average (13–19), at 188 a day, and lost 45 a day from then on; those three numbers haven't been counted again. What they lose is the street, not the shop.
+
+**Working first** (`first`) leaves nearly a third less in the tin on day 20 (the takings of the first five days are a fifth smaller, and the rent is the same) and costs hardly any goodwill: whoever sees that it is done already pays less for it, each in their own way (`TUNE.shake.manners.*.done`), and comes back as often as before. This one never learns; for a player it is meant to happen once.
 
 **This will move.** Half of the plan's dear jobs (clutch, valve, head gasket, starter) can't be built yet, and what stands in for them (`instead`) is cheaper. When they come, honest people will earn several hundred more: turn `RENT` up.
 

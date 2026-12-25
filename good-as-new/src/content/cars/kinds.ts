@@ -15,7 +15,7 @@
  */
 import type { KindSpec } from '../../sim/car/types.ts';
 
-const mm = (right: number, high: number) => ({ right, low: 0, high, unit: 'mm' });
+const mm = (right: number, high: number, off: number) => ({ right, low: 0, high, unit: 'mm', off });
 
 export const kinds: Record<string, KindSpec> = {
   // Electrics
@@ -41,7 +41,7 @@ export const kinds: Record<string, KindSpec> = {
   },
   dist_cap: { name: 'distributor cap', shows: { damage: 'cracked', dirt: 'corroded' }, life: 60_000 },
   rotor: { name: 'rotor arm', shows: { wear: 'burnt', damage: 'cracked' }, life: 50_000 },
-  points: { name: 'contact points', shows: { wear: 'burnt', dirt: 'greasy' }, life: 18_000, adjust: mm(0.4, 1), files: 0.5 },
+  points: { name: 'contact points', shows: { wear: 'burnt', dirt: 'greasy' }, life: 18_000, adjust: mm(0.4, 1, 0.06), files: 0.5 },
   coil: { name: 'ignition coil', shows: { dirt: 'greasy' }, life: 160_000 },
   lead: { name: 'plug lead', shows: { wear: 'perished', damage: 'cracked' }, life: 70_000, bends: true },
   plug: {
@@ -54,7 +54,7 @@ export const kinds: Record<string, KindSpec> = {
   air_box: { name: 'air filter housing', shows: { damage: 'cracked' }, life: 500_000 },
   carburettor: {
     name: 'carburettor', shows: { dirt: 'greasy' }, life: 200_000,
-    adjust: { right: 1, low: 0, high: 2, unit: 'idle screw' },
+    adjust: { right: 1, low: 0, high: 2, unit: 'idle screw', off: 0.08 },
   },
   cable: { name: 'cable', shows: { damage: 'frayed', dirt: 'rusty' }, life: 150_000, bends: true },
   fuel_pump: { name: 'fuel pump', shows: { dirt: 'greasy' }, life: 120_000 },
@@ -73,7 +73,8 @@ export const kinds: Record<string, KindSpec> = {
     name: 'gasket', shows: { wear: 'perished', damage: 'burnt' }, life: 160_000,
     adjust: { right: 0, low: 0, high: 8, unit: 'port' },
   },
-  tappet: { name: 'tappet', shows: { wear: 'worn' }, life: 250_000, adjust: mm(0.3, 1.2) },
+  // All eight wear at the same pace, and eight that are a hair too wide tick together.
+  tappet: { name: 'tappet', shows: { wear: 'worn' }, life: 250_000, adjust: mm(0.3, 1.2, 0.015) },
   valve: { name: 'valve', shows: { damage: 'burnt', dirt: 'sooty' }, life: 220_000 },
   cap: { name: 'cap', shows: { damage: 'gone', dirt: 'greasy' }, life: 300_000, lid: true },
   dipstick: { name: 'dipstick', shows: { damage: 'bent' }, life: 900_000 },

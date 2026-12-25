@@ -3,10 +3,11 @@ import { TUNE } from '../people/tune.ts';
 import { regard } from '../people/opinion.ts';
 import type { Proof } from '../people/types.ts';
 import { clamp } from '../num.ts';
+import { doneAlready, leaves, usesIt } from './already.ts';
 import { agreedFor, costOf, lineFor, linesOf, MOST, outlay, share } from './bill.ts';
 import { carOf, jobOf, kindOf, said, trustOf, who } from './inside.ts';
 import type { Hands, Here, JobCommand } from './inside.ts';
-import { leave } from './leave.ts';
+import { hearsNothing, leave } from './leave.ts';
 import { strengthOf } from './proof.ts';
 import { insults, pump, showThem, takeHand } from './shake.ts';
 import type { Move, Stance } from './shake.ts';
@@ -46,7 +47,8 @@ function stance(game: Here, job: Job): Stance {
     ...trustOf(game, job.who), mood: game.state.people[job.who]!.mood, doubt: job.doubt, proof, tea: job.tea,
     siftah: siftah !== null && siftah.day === day && siftah.kind,
   });
-  return { ...at, cost: outlay(lines), patience: at.patience * (job.extra ? DOOR.again.patience : 1) };
+  const cards = job.already === true && !job.extra && usesIt(person) ? { limit: at.limit * leaves(person), before: at.limit } : {};
+  return { ...at, ...cards, cost: outlay(lines), patience: at.patience * (job.extra ? DOOR.again.patience : 1) };
 }
 
 /** The line this one takes the place of: the same part, or "nothing wrong with it" after all. */
@@ -69,6 +71,7 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
   if (job.stage !== 'talk' && job.stage !== 'work' && !early) throw new Error(`Job ${id} is past that`);
   const needs = action !== 'nothing' && action !== 'later';
   if (needs !== (slot !== null)) throw new Error(`'${action}' ${needs ? 'needs a part' : 'is about no part'}`);
+  delete job.homeIn;
   const person = who(game, job.who);
   const part = kindOf(carOf(game, job)!, slot);
   if (needs && part === null) throw new Error(`There is no slot '${slot}'`);
@@ -93,9 +96,15 @@ export function claim(game: Here, { job: id, slot, action, price, grade = 'origi
   // "And while I'm in there." Everybody has heard that one before.
   job.doubt = also ? Math.max(job.doubt, doubt, job.extra ? clamp(DOOR.again.doubt * (1.3 - word)) : 0) : doubt;
   game.emit({ type: 'job.claimed', job: id, who: job.who, part, action, price, cost: line.cost ?? null, also });
-  if (action === 'nothing' && job.doubt < 0.5) said(game, job.who, 'claim.relieved', { price }, id);
-  else if (job.doubt < 0.35 || person.poker) said(game, job.who, 'claim.believes', { part, action }, id);
-  else said(game, job.who, 'claim.doubts', { part, action, why: person.cars >= P.knows ? 'knows' : 'feels' }, id);
+  if (needs && price > 0 && job.already !== true && doneAlready(game, job, carOf(game, job)!)) {
+    // "Fine, do it" is not what anybody says about something that is done.
+    job.already = true;
+    said(game, job.who, 'deal.done_already', { part: part!, action, gone: job.signs[0]?.what ?? null, uses: usesIt(person), manner: person.manner }, id);
+  } else if (action === 'nothing' && job.doubt < 0.5) said(game, job.who, 'claim.relieved', { price }, id);
+  else if (job.already !== true || job.extra) {
+    if (job.doubt < 0.35 || person.poker) said(game, job.who, 'claim.believes', { part, action }, id);
+    else said(game, job.who, 'claim.doubts', { part, action, why: person.cars >= P.knows ? 'knows' : 'feels' }, id);
+  }
   if (action === 'replace' && word < street.oldPart && job.old === undefined) {
     job.old = { slot: slot!, how: 'asked' };
     said(game, job.who, 'claim.old_part', { part: part! }, id);
@@ -140,6 +149,7 @@ function putOut(game: Here, job: Job, price: number): void {
     game.emit({ type: 'job.insulted', job: id, who: job.who, price });
     said(game, job.who, 'shake.insulted', { price }, id);
     at.limit *= S.insulted.limit;
+    if (at.before !== undefined) at.before *= S.insulted.limit;
     at.patience *= S.insulted.patience;
     if (game.state.desk.siftah?.day !== game.state.clock.day) game.state.desk.siftah = { day: game.state.clock.day, kind: false };
   }
@@ -181,7 +191,7 @@ function after(game: Here, job: Job, act: Move | null, before?: number): void {
   if (end === 'deal') {
     // Whoever comes down to a number that has already been said takes the other one's.
     const whose = middle !== null && price === middle ? 'middle' : before !== undefined && price <= before ? 'theirs' : 'yours';
-    said(game, job.who, 'shake.deal', { price, opened, whose }, job.id);
+    said(game, job.who, 'shake.deal', { price, opened, whose, done: job.already === true && !job.extra }, job.id);
     return agree(game, job, price);
   }
   if (end === 'off') {
@@ -218,6 +228,7 @@ export function agree(game: Here, job: Job, price: number): void {
     job.stayed = job.near.includes(job.who);
   }
   job.stage = 'work';
+  if (hearsNothing(game, job)) job.homeIn = DOOR.homeIn;
   if (desk.siftah?.day !== day) desk.siftah = { day, kind: price <= 1.1 * linesOf(job).reduce((sum, { fair }) => sum + fair, 0) };
   game.emit({ type: 'job.agreed', job: job.id, who: job.who, price: job.price! });
 }

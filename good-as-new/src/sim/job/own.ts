@@ -10,6 +10,7 @@ import type { CarRun } from '../car/run.ts';
 import type { Grade, SlotId } from '../car/types.ts';
 import type { Action } from '../people/lines.ts';
 import { TUNE } from '../people/tune.ts';
+import { needed } from './already.ts';
 import { agreedFor, lineFor } from './bill.ts';
 import { comeAbout, due, reveal, worstFirst } from './back.ts';
 import { broken, leftAt, meanwhile } from './harm.ts';
@@ -58,7 +59,7 @@ function now(game: Here, job: Job, run: CarRun, slot: SlotId, region: string): T
   const { day, minute } = game.state.clock;
   const shop = isShop(game, job);
   const as = { ...job, claim: job.price === null ? null : job.claim, said: { say: 'new', slot: null, day, minute } } as const;
-  const found = truthOf(run, as, game.content.prices, shop)
+  const found = needed(game, job, run, truthOf(run, as, game.content.prices, shop))
     // Half done isn't left undone. A nut that is only finger tight is something your own hand can find.
     .filter((one) => isAbout(run, slot, region)(one) && !['dear', 'danger', 'loose'].includes(one.what));
   const mended = broken(run, job, shop).get(slot) === true && !(job.told ?? []).some((one) => one.slot === slot && one.what === 'broken');

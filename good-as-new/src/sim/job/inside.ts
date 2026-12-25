@@ -85,7 +85,7 @@ export type JobEvent =
   | { type: 'job.insulted'; job: number; who: PersonId; price: number }
   | { type: 'job.shaken'; job: number; who: PersonId; hands: Hands }
   | { type: 'job.agreed'; job: number; who: PersonId; price: number }
-  | { type: 'job.left'; job: number; who: PersonId }
+  | { type: 'job.left'; job: number; who: PersonId; how: How }
   /** It stands there in pieces, and they with it. */
   | ({ type: 'job.whole'; job: number; who: PersonId } & Pieces)
   /**
@@ -98,7 +98,8 @@ export type JobEvent =
   | { type: 'job.old_part'; job: number; who: PersonId; part: KindId; give: Given }
   /** They don't take it: it is still there, or something is that wasn't, or something is owed. */
   | { type: 'job.refused'; job: number; who: PersonId }
-  | { type: 'job.handed'; job: number; who: PersonId; say: Sentence; paid: number; told: boolean; minutes: number }
+  /** `alone`: there was nothing wrong with it, and they went before you had said anything else. `say` is only what it comes to. */
+  | { type: 'job.handed'; job: number; who: PersonId; say: Sentence; paid: number; told: boolean; how: How; minutes: number; alone?: true }
   | { type: 'job.sensed'; job: number; who: PersonId }
   | { type: 'job.held'; job: number; who: PersonId }
   | { type: 'job.failed'; job: number; who: PersonId; how: 'died' | 'failed' | 'still' | 'worse' }

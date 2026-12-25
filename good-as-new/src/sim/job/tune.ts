@@ -6,6 +6,8 @@ export const DOOR = {
   passing: 0.05,
   /** What was at least this much as strong when it came isn't new, unless there is so much more of it now. */
   louder: 0.6, oftener: 0.2,
+  /** Seconds between "Nothing? Really nothing?" and the key, if you say no more than that. */
+  homeIn: 5,
   /**
    * How good an ear it takes to say "And that?" about a noise that is only just there. The louder, the
    * less it takes, and what roars nobody misses.

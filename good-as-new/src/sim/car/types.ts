@@ -94,8 +94,11 @@ export interface KindSpec {
   shows: { wear?: Sign; damage?: Sign; dirt?: Sign };
   /** Kilometres of ordinary use that wear it out. */
   life: number;
-  /** How it can be set. `right` is what a good mechanic aims for. */
-  adjust?: { right: number; low: number; high: number; unit: string };
+  /**
+   * How it can be set. `right` is what a good mechanic aims for. `off`: how far from that it is wrong, where the
+   * eye has to be finer than `OFF`, because the ear is.
+   */
+  adjust?: { right: number; low: number; high: number; unit: string; off?: number };
   /** Bends or moves in use, which breaks everything that sets hard. */
   bends?: boolean;
   /** Can only be cleaned or set lying on the cloth. */

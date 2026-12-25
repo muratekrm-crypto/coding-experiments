@@ -32,6 +32,8 @@ export interface Habit {
   shows?: boolean;
   /** What is done about a comeback. */
   deal(want: Want, old: Visit, tin: number): Amends;
+  /** Does the work before a price has been named. */
+  first?: boolean;
   /** Says "that was me": to whoever sits there again before they find out, and in the evening to one of those who were sent away. */
   ownsUp?: boolean;
 }
@@ -192,6 +194,8 @@ function talk(life: Life, job: Visit): void {
   const [first] = found;
   if (first?.slot != null && first.shows !== null) own.do({ type: 'car.test', car, by: 'you', test: { kind: first.shows, slot: first.slot } });
   const { fair, action, ...what } = claimFor(life, job, found);
+  // Whoever hears that it is quiet has the better cards.
+  if (habit.first === true) for (const one of found) if (one.slot === null || one.action !== 'replace' || buy(life, one.slot, one.slot === what.slot ? what.grade : 'original')) one.mend();
   own.do({ type: 'job.claim', job: id, action, ...what, price: Math.round((fair * habit.opening) / 5) * 5 });
   haggle(life, job);
 }
@@ -248,7 +252,7 @@ function serve(life: Life, job: Visit): void {
   if (!habit.truth && !job.owed) own.do({ type: 'job.near', job: job.id, who: job.who, here: false });
 
   // The wrong part first. It is a good part, and it has cost them good money.
-  if (claim?.action === 'replace' && !habit.pads && !lookOver(hands).some(({ slot }) => slot === claim.slot) && buy(life, claim.slot!)) renew(hands, claim.slot!);
+  if (claim?.action === 'replace' && !habit.pads && habit.first !== true && !lookOver(hands).some(({ slot }) => slot === claim.slot) && buy(life, claim.slot!)) renew(hands, claim.slot!);
   let holds = false;
   const mend = (all: readonly Found[], really: boolean): void => {
     for (const { slot, action, ...one } of all) {
@@ -269,6 +273,8 @@ function serve(life: Life, job: Visit): void {
   }
   if (roll.chance(habit.slips)) forget(life, car, claim?.slot ?? all[0]?.slot ?? null);
 
+  // Whoever has heard that nothing is wrong with it doesn't stay to watch, and the car is out of your hands.
+  if (done()) return;
   start(life, car);
   say(life, job, holds && habit.truth ? 'holds' : 'new');
   if (done()) return;

@@ -163,7 +163,7 @@
 | 1.29d | 4 | What people say when it matters: the words for 1.25b and 1.25c | 1.29e, 1.25b, 1.25c | done |
 | 1.31b | 3 | A week in words, and a second round of strangers | 1.31a, 2.15 | done |
 | 1.25e | 3 | What a week in words found: a starter told as a noise, praise for a quiet that isn't there, a car that may stay till tomorrow | 1.29d, 1.31b | done |
-| 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | doing |
+| 1.25f | 3 | Small rules that two strangers missed: done before the price, "what brings you back?", dead cars leave on the hook | 1.25e, 1.30a | done |
 | 1.29f | 4 | The bride: rules, words and acts of the slice's last visit, and sentences nobody has written yet | 1.25f, 1.30a | todo |
 | 1.33 | 4 | You answer: nod, shake your head, do the noise yourself · a: rules and words · b: head, mouth and sound | a: 1.29f · b: 1.30b, a | todo |
 | 1.31c | 2 | The shop in words, third round: what two strangers typed in their first week | 1.25e, 1.30a | todo |

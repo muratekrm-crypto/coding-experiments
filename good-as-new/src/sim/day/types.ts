@@ -328,7 +328,8 @@ export type DayEvent =
   | { type: 'day.arrives'; visit: number; who: PersonId; car: CarId; why: Why; how: Comes; from: PersonId | null; late?: true }
   /** They sit on a stool. `until`: how long they mean to. */
   | { type: 'day.waits'; visit: number; who: PersonId; until: number }
-  | { type: 'day.gone'; visit: number; who: PersonId; car: CarId; why: Gone; late: boolean }
+  /** `how`: a car that doesn't start leaves pushed, or on the hook. `late`: they never got as far as your gate. */
+  | { type: 'day.gone'; visit: number; who: PersonId; car: CarId; why: Gone; late: boolean; how: Comes }
   /** They have been asked whether it can stay until tomorrow. If not, they fetch it when the shutter comes down, finished or not. */
   | { type: 'day.overnight'; visit: number; who: PersonId; car: CarId; stays: boolean }
   /** You see them turn in at the glass door. */
