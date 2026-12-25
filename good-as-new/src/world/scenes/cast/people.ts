@@ -11,8 +11,9 @@ import type { First } from '../../people/puppet-firsts.ts';
 import { stranger } from '../../people/puppet-stranger.ts';
 import type { Season, Told } from '../../people/puppet-stranger.ts';
 
-const CAST: Readonly<Record<string, First>> = FIRSTS;
-const VOICES: Readonly<Record<string, VoiceTraits>> = voices;
+/** The story calls him by what he is to her. */
+const CAST: Readonly<Record<string, First>> = { ...FIRSTS, father: FIRSTS.bride_father };
+const VOICES: Readonly<Record<string, VoiceTraits>> = { ...voices, father: voices.bride_father };
 
 /** Who of the crowd looks most like them, until somebody makes them. */
 const STANDS_IN: Readonly<Record<string, Told & { readonly seed: number }>> = {
