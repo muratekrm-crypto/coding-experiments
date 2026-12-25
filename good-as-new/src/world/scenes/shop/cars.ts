@@ -258,6 +258,8 @@ export class Cars {
 
   /** Backwards, and out by the arch, as soon as nobody is in the way. */
   leave(id: CarId): void {
+    const view = this.get(id)?.view;
+    for (const door of view?.doors ?? []) view!.open(door, 0);
     this.#traffic.leave(id);
   }
 
